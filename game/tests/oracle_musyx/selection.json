@@ -21,7 +21,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "audio_buffer_manage": {
+ "voice_request_volume_set": {
   "addr": "0x80095BFC",
   "diff_pass": 48,
   "diff_total": 48,
@@ -30,14 +30,14 @@
   "note": "",
   "path": "cloud/work/ipa-groups/codex_audio_value_a158/group.c",
   "size": 236,
-  "sym": "audio_buffer_manage",
+  "sym": "voice_request_volume_set",
   "tried": [
    {
     "diff": "20/48",
     "k": 1,
     "kind": "attempt",
-    "note": "audio_buffer_manage(direct)@a1.bin #1: diff 26 B ret same",
-    "path": "work/game/entity/audio_buffer_manage/base.c",
+    "note": "voice_request_volume_set(direct)@a1.bin #1: diff 26 B ret same",
+    "path": "work/game/entity/voice_request_volume_set/base.c",
     "verdict": "FAIL"
    },
    {
@@ -73,7 +73,7 @@
   ],
   "verdict": "PASS"
  },
- "audio_bus_route": {
+ "voice_request_doppler_set": {
   "addr": "0x8009570C",
   "diff_pass": 48,
   "diff_total": 48,
@@ -82,14 +82,14 @@
   "note": "",
   "path": "cloud/work/ipa-groups/codex_audio_value_a158/group.c",
   "size": 236,
-  "sym": "audio_bus_route",
+  "sym": "voice_request_doppler_set",
   "tried": [
    {
     "diff": "20/48",
     "k": 1,
     "kind": "attempt",
-    "note": "audio_bus_route(direct)@a1.bin #1: diff 26 B ret same",
-    "path": "work/game/entity/audio_bus_route/base.c",
+    "note": "voice_request_doppler_set(direct)@a1.bin #1: diff 26 B ret same",
+    "path": "work/game/entity/voice_request_doppler_set/base.c",
     "verdict": "FAIL"
    },
    {
@@ -103,23 +103,23 @@
   ],
   "verdict": "PASS"
  },
- "audio_channel_priority": {
+ "records_remove_owner": {
   "addr": "0x80094A54",
   "diff_pass": 48,
   "diff_total": 48,
   "k": 1,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/frontier/w2h/audio_channel_priority/best.c",
+  "path": "cloud/work/frontier/w2h/records_remove_owner/best.c",
   "size": 468,
-  "sym": "audio_channel_priority",
+  "sym": "records_remove_owner",
   "tried": [
    {
     "diff": "42/48",
     "k": 0,
     "kind": "attempt",
-    "note": "audio_channel_priority(direct)@a1.bin #1: diff 720 B ret same",
-    "path": "work/game/entity/audio_channel_priority/base.c",
+    "note": "records_remove_owner(direct)@a1.bin #1: diff 720 B ret same",
+    "path": "work/game/entity/records_remove_owner/base.c",
     "verdict": "FAIL"
    },
    {
@@ -127,29 +127,29 @@
     "k": 1,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/frontier/w2h/audio_channel_priority/best.c",
+    "path": "cloud/work/frontier/w2h/records_remove_owner/best.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "audio_channel_setup": {
+ "effect_node_texture_anim_step": {
   "addr": "0x80094888",
   "diff_pass": 36,
   "diff_total": 36,
   "k": 2,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/frontier/w11h/audio_channel_setup/best.c",
+  "path": "cloud/work/frontier/w11h/effect_node_texture_anim_step/best.c",
   "size": 332,
-  "sym": "audio_channel_setup",
+  "sym": "effect_node_texture_anim_step",
   "tried": [
    {
     "diff": "36/36",
     "k": 2,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/frontier/w11h/audio_channel_setup/best.c",
+    "path": "cloud/work/frontier/w11h/effect_node_texture_anim_step/best.c",
     "verdict": "PASS"
    }
   ],
@@ -177,29 +177,29 @@
   ],
   "verdict": "UNTESTED"
  },
- "audio_doppler_full": {
+ "race_countdown_numbers_draw": {
   "addr": "0x800B61FC",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 1,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/frontier/w10b/audio_doppler_full/base.c",
+  "path": "cloud/work/frontier/w10b/race_countdown_numbers_draw/base.c",
   "size": 952,
-  "sym": "audio_doppler_full",
+  "sym": "race_countdown_numbers_draw",
   "tried": [
    {
     "diff": "20/20",
     "k": 1,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/frontier/w10b/audio_doppler_full/base.c",
+    "path": "cloud/work/frontier/w10b/race_countdown_numbers_draw/base.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "audio_effect_apply": {
+ "road_data_load": {
   "addr": "0x800BAAA0",
   "diff_pass": 57,
   "diff_total": 57,
@@ -208,14 +208,14 @@
   "note": "",
   "path": "cloud/work/ipa-groups/codex_physics_a13/group.c",
   "size": 696,
-  "sym": "audio_effect_apply",
+  "sym": "road_data_load",
   "tried": [
    {
     "diff": "44/57",
     "k": 1,
     "kind": "attempt",
-    "note": "audio_effect_apply(direct)@fr_1200.bin #1: diff 173 B ret same",
-    "path": "work/game/audio/audio_effect_apply/base.c",
+    "note": "road_data_load(direct)@fr_1200.bin #1: diff 173 B ret same",
+    "path": "work/game/audio/road_data_load/base.c",
     "verdict": "FAIL"
    },
    {
@@ -229,7 +229,7 @@
   ],
   "verdict": "PASS"
  },
- "audio_effect_setup": {
+ "snd_node_free": {
   "addr": "0x80095800",
   "diff_pass": 8,
   "diff_total": 8,
@@ -238,7 +238,7 @@
   "note": "",
   "path": "cloud/work/ipa-groups/codex_effect_lists_b132/group.c",
   "size": 184,
-  "sym": "audio_effect_setup",
+  "sym": "snd_node_free",
   "tried": [
    {
     "diff": "8/8",
@@ -297,22 +297,22 @@
   ],
   "verdict": "UNTESTED"
  },
- "audio_frame_update": {
+ "car_scene_slots_init": {
   "addr": "0x800B0C48",
   "diff_pass": 80,
   "diff_total": 80,
   "k": 1,
   "kind": "draft_c",
   "note": "",
-  "path": "src/blob/groups/audio_frame_update/group.c",
+  "path": "src/blob/groups/car_scene_slots_init/group.c",
   "size": 600,
-  "sym": "audio_frame_update",
+  "sym": "car_scene_slots_init",
   "tried": [
    {
     "diff": "0/80",
     "k": 0,
     "kind": "draft_c",
-    "note": "audio_frame_update<-800B1B48@ai_live.bin #1: diff 270 B ret same",
+    "note": "car_scene_slots_init<-800B1B48@ai_live.bin #1: diff 270 B ret same",
     "path": "src/game/game.c",
     "verdict": "FAIL"
    },
@@ -321,7 +321,7 @@
     "k": 1,
     "kind": "draft_c",
     "note": "",
-    "path": "src/blob/groups/audio_frame_update/group.c",
+    "path": "src/blob/groups/car_scene_slots_init/group.c",
     "verdict": "PASS"
    }
   ],
@@ -349,23 +349,23 @@
   ],
   "verdict": "UNTESTED"
  },
- "audio_mixer_main": {
+ "gate_cross_indices_update": {
   "addr": "0x800BA7C4",
   "diff_pass": 20,
   "diff_total": 20,
   "k": 2,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/frontier/w2b/audio_mixer_main/best.c",
+  "path": "cloud/work/frontier/w2b/gate_cross_indices_update/best.c",
   "size": 732,
-  "sym": "audio_mixer_main",
+  "sym": "gate_cross_indices_update",
   "tried": [
    {
     "diff": "18/20",
     "k": 1,
     "kind": "attempt",
-    "note": "audio_mixer_main<-800BAAA0@rdram_carselect.bin #1: diff 105 B ret same",
-    "path": "work/game/audio/audio_mixer_main/base.c",
+    "note": "gate_cross_indices_update<-800BAAA0@rdram_carselect.bin #1: diff 105 B ret same",
+    "path": "work/game/audio/gate_cross_indices_update/base.c",
     "verdict": "FAIL"
    },
    {
@@ -373,13 +373,13 @@
     "k": 2,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/frontier/w2b/audio_mixer_main/best.c",
+    "path": "cloud/work/frontier/w2b/gate_cross_indices_update/best.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "audio_priority_find": {
+ "gate_node_cross_find": {
   "addr": "0x800BA46C",
   "diff_pass": 160,
   "diff_total": 160,
@@ -388,7 +388,7 @@
   "note": "",
   "path": "cloud/work/frontier/w2b/groups/frontier_route_cross/group.c",
   "size": 432,
-  "sym": "audio_priority_find",
+  "sym": "gate_node_cross_find",
   "tried": [
    {
     "diff": "160/160",
@@ -401,7 +401,7 @@
   ],
   "verdict": "PASS"
  },
- "audio_state_save": {
+ "voice_request_start": {
   "addr": "0x80095D04",
   "diff_pass": 48,
   "diff_total": 48,
@@ -410,14 +410,14 @@
   "note": "",
   "path": "cloud/work/ipa-groups/codex_audio_state_b113/group.c",
   "size": 436,
-  "sym": "audio_state_save",
+  "sym": "voice_request_start",
   "tried": [
    {
     "diff": "0/48",
     "k": 1,
     "kind": "attempt",
-    "note": "audio_state_save(direct)@a1.bin #1: diff 29 B ret same",
-    "path": "work/game/entity/audio_state_save/base.c",
+    "note": "voice_request_start(direct)@a1.bin #1: diff 29 B ret same",
+    "path": "work/game/entity/voice_request_start/base.c",
     "verdict": "FAIL"
    },
    {
@@ -431,7 +431,7 @@
   ],
   "verdict": "PASS"
  },
- "audio_stream_control": {
+ "voice_request_pan_set": {
   "addr": "0x80095B10",
   "diff_pass": 0,
   "diff_total": 0,
@@ -440,7 +440,7 @@
   "note": "",
   "path": "src/game/game.c",
   "size": 236,
-  "sym": "audio_stream_control",
+  "sym": "voice_request_pan_set",
   "tried": [
    {
     "diff": "0/0",
@@ -475,7 +475,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "audio_timing_sync": {
+ "voice_request_stop": {
   "addr": "0x80095924",
   "diff_pass": 48,
   "diff_total": 48,
@@ -484,14 +484,14 @@
   "note": "",
   "path": "cloud/work/ipa-groups/codex_audio_queue_a31/group.c",
   "size": 184,
-  "sym": "audio_timing_sync",
+  "sym": "voice_request_stop",
   "tried": [
    {
     "diff": "20/48",
     "k": 1,
     "kind": "attempt",
-    "note": "audio_timing_sync(direct)@a1.bin #1: diff 23 B ret same",
-    "path": "work/game/entity/audio_timing_sync/base.c",
+    "note": "voice_request_stop(direct)@a1.bin #1: diff 23 B ret same",
+    "path": "work/game/entity/voice_request_stop/base.c",
     "verdict": "FAIL"
    },
    {
@@ -505,45 +505,45 @@
   ],
   "verdict": "PASS"
  },
- "audio_update_d": {
+ "results_menu_close": {
   "addr": "0x800F8754",
   "diff_pass": 43,
   "diff_total": 48,
   "k": 0,
   "kind": "attempt",
-  "note": "audio_update_d(direct)@fr_1200.bin #1: diff 37 B ret same",
-  "path": "work/game/race/audio_update_d/base.c",
+  "note": "results_menu_close(direct)@fr_1200.bin #1: diff 37 B ret same",
+  "path": "work/game/race/results_menu_close/base.c",
   "size": 76,
-  "sym": "audio_update_d",
+  "sym": "results_menu_close",
   "tried": [
    {
     "diff": "43/48",
     "k": 0,
     "kind": "attempt",
-    "note": "audio_update_d(direct)@fr_1200.bin #1: diff 37 B ret same",
-    "path": "work/game/race/audio_update_d/base.c",
+    "note": "results_menu_close(direct)@fr_1200.bin #1: diff 37 B ret same",
+    "path": "work/game/race/results_menu_close/base.c",
     "verdict": "FAIL"
    }
   ],
   "verdict": "FAIL"
  },
- "engine_sound_sync": {
+ "sound_emitters_spatialize": {
   "addr": "0x80098AE4",
   "diff_pass": 61,
   "diff_total": 68,
   "k": 0,
   "kind": "attempt",
-  "note": "engine_sound_sync(direct)@fr_1500.bin #1: diff 189 B ret same",
-  "path": "work/game/entity/engine_sound_sync/base.c",
+  "note": "sound_emitters_spatialize(direct)@fr_1500.bin #1: diff 189 B ret same",
+  "path": "work/game/entity/sound_emitters_spatialize/base.c",
   "size": 1236,
-  "sym": "engine_sound_sync",
+  "sym": "sound_emitters_spatialize",
   "tried": [
    {
     "diff": "61/68",
     "k": 0,
     "kind": "attempt",
-    "note": "engine_sound_sync(direct)@fr_1500.bin #1: diff 189 B ret same",
-    "path": "work/game/entity/engine_sound_sync/base.c",
+    "note": "sound_emitters_spatialize(direct)@fr_1500.bin #1: diff 189 B ret same",
+    "path": "work/game/entity/sound_emitters_spatialize/base.c",
     "verdict": "FAIL"
    }
   ],
@@ -9649,7 +9649,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "music_control": {
+ "car_models_quads_create": {
   "addr": "0x800B1B48",
   "diff_pass": 37,
   "diff_total": 37,
@@ -9658,13 +9658,13 @@
   "note": "",
   "path": "cloud/work/near_miss_B97/music_control_calls.c",
   "size": 992,
-  "sym": "music_control",
+  "sym": "car_models_quads_create",
   "tried": [
    {
     "diff": "9/37",
     "k": 0,
     "kind": "draft_c",
-    "note": "music_control(direct)@ai_live.bin #1: diff 4245 B ret same",
+    "note": "car_models_quads_create(direct)@ai_live.bin #1: diff 4245 B ret same",
     "path": "src/game/game.c",
     "verdict": "FAIL"
    },
@@ -9680,8 +9680,8 @@
     "diff": "9/37",
     "k": 2,
     "kind": "attempt",
-    "note": "music_control(direct)@ai_live.bin #1: diff 4245 B ret same",
-    "path": "work/game/audio/music_control/base.c",
+    "note": "car_models_quads_create(direct)@ai_live.bin #1: diff 4245 B ret same",
+    "path": "work/game/audio/car_models_quads_create/base.c",
     "verdict": "FAIL"
    },
    {
@@ -9725,22 +9725,22 @@
   ],
   "verdict": "PASS"
  },
- "sound_bank_unload": {
+ "car_paint_palette_build": {
   "addr": "0x800B10D4",
   "diff_pass": 80,
   "diff_total": 80,
   "k": 2,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/frontier/w10e/sound_bank_unload/best.c",
+  "path": "cloud/work/frontier/w10e/car_paint_palette_build/best.c",
   "size": 1248,
-  "sym": "sound_bank_unload",
+  "sym": "car_paint_palette_build",
   "tried": [
    {
     "diff": "0/80",
     "k": 0,
     "kind": "draft_c",
-    "note": "sound_bank_unload<-800B1B48@ai_live.bin #1: diff 16 B ret same",
+    "note": "car_paint_palette_build<-800B1B48@ai_live.bin #1: diff 16 B ret same",
     "path": "src/game/game.c",
     "verdict": "FAIL"
    },
@@ -9748,8 +9748,8 @@
     "diff": "0/80",
     "k": 1,
     "kind": "attempt",
-    "note": "sound_bank_unload<-800B1B48@ai_live.bin #1: diff 16 B ret same",
-    "path": "work/game/audio/sound_bank_unload/base.c",
+    "note": "car_paint_palette_build<-800B1B48@ai_live.bin #1: diff 16 B ret same",
+    "path": "work/game/audio/car_paint_palette_build/base.c",
     "verdict": "FAIL"
    },
    {
@@ -9757,28 +9757,28 @@
     "k": 2,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/frontier/w10e/sound_bank_unload/best.c",
+    "path": "cloud/work/frontier/w10e/car_paint_palette_build/best.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "sound_position_update": {
+ "snd_voice_rank_apply": {
   "addr": "0x800951E0",
   "diff_pass": 147,
   "diff_total": 147,
   "k": 2,
   "kind": "attempt",
   "note": "",
-  "path": "cloud/work/frontier/w7b/sound_position_update/best.c",
+  "path": "cloud/work/frontier/w7b/snd_voice_rank_apply/best.c",
   "size": 444,
-  "sym": "sound_position_update",
+  "sym": "snd_voice_rank_apply",
   "tried": [
    {
     "diff": "19/147",
     "k": 0,
     "kind": "draft_c",
-    "note": "sound_position_update<-80098FB8@ai_live.bin #2: bad address (0x00000001); diff 0 B ret same",
+    "note": "snd_voice_rank_apply<-80098FB8@ai_live.bin #2: bad address (0x00000001); diff 0 B ret same",
     "path": "src/game/game.c",
     "verdict": "FAIL"
    },
@@ -9786,8 +9786,8 @@
     "diff": "146/147",
     "k": 1,
     "kind": "attempt",
-    "note": "sound_position_update<-80098FB8@fl_k0_007.bin.gz #1: diff 8 B ret same",
-    "path": "work/game/entity/sound_position_update/base.c",
+    "note": "snd_voice_rank_apply<-80098FB8@fl_k0_007.bin.gz #1: diff 8 B ret same",
+    "path": "work/game/entity/snd_voice_rank_apply/base.c",
     "verdict": "FAIL"
    },
    {
@@ -9795,13 +9795,13 @@
     "k": 2,
     "kind": "attempt",
     "note": "",
-    "path": "cloud/work/frontier/w7b/sound_position_update/best.c",
+    "path": "cloud/work/frontier/w7b/snd_voice_rank_apply/best.c",
     "verdict": "PASS"
    }
   ],
   "verdict": "PASS"
  },
- "sound_priority_set": {
+ "voice_request_surround_pan_set": {
   "addr": "0x80095A24",
   "diff_pass": 48,
   "diff_total": 48,
@@ -9810,22 +9810,22 @@
   "note": "",
   "path": "cloud/work/ipa-groups/codex_audio_value_a158/group.c",
   "size": 236,
-  "sym": "sound_priority_set",
+  "sym": "voice_request_surround_pan_set",
   "tried": [
    {
     "diff": "20/48",
     "k": 0,
     "kind": "attempt",
-    "note": "sound_priority_set(direct)@a1.bin #1: diff 26 B ret same",
-    "path": "work/game/audio/sound_priority_set/base.c",
+    "note": "voice_request_surround_pan_set(direct)@a1.bin #1: diff 26 B ret same",
+    "path": "work/game/audio/voice_request_surround_pan_set/base.c",
     "verdict": "FAIL"
    },
    {
     "diff": "20/48",
     "k": 1,
     "kind": "attempt",
-    "note": "sound_priority_set(direct)@a1.bin #1: diff 26 B ret same",
-    "path": "work/game/entity/sound_priority_set/base.c",
+    "note": "voice_request_surround_pan_set(direct)@a1.bin #1: diff 26 B ret same",
+    "path": "work/game/entity/voice_request_surround_pan_set/base.c",
     "verdict": "FAIL"
    },
    {

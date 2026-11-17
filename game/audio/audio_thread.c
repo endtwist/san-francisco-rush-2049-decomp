@@ -153,7 +153,7 @@ s32 gc_audio_ai_step(void)
  * every message waiting on its queue — start the next PI request of the list (dma_list_next);
  * when the list is done, mark it idle and jam a message to the list's own completion queue.
  * MusyX streams its sample-cache lines and codebooks through this list (callback *0x80038010
- * = struct_init_and_call 0x8010FD1C, which starts the first request). */
+ * = dma_list_start 0x8010FD1C, which starts the first request). */
 s32 gc_dma_thread_step(void)
 {
     s32 n = 0;

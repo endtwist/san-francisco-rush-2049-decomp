@@ -2,14 +2,14 @@
 # gating. Each line: a capture on an archived NEW state (booted game dumps/ported/boot, emulator
 # dumps/physai, dumps/render/live) that the ROM runs cleanly, the C port agrees on, and that adds
 # evidence the function lacked (ROM-written bytes for VACUOUS; new ROM branch outcomes / a 2nd dump for V1).
-capture entity_process_main ${ROOT}/dumps/physai/race/attract_full_4700.bin 800B0180 4  # newcaps: 28 new ROM branch outcomes (parent car_effects_update)
-capture entity_process_main ${ROOT}/dumps/physai/race/attract_full_7000.bin 800B0180 4  # newcaps: 1 new ROM branch outcomes (parent car_effects_update)
-capture entity_process_main ${ROOT}/dumps/physai/walls/battle1_t0001.bin 800B0180 4  # newcaps: 1 new ROM branch outcomes (parent car_effects_update)
-capture entity_process_main ${ROOT}/dumps/physai/walls/obstacle1_t0264.bin 800B0180 4  # newcaps: 6 new ROM branch outcomes (parent car_effects_update)
-capture entity_process_main ${ROOT}/dumps/physai/walls/obstacle1_t0144.bin 800B0180 4  # newcaps: 2 new ROM branch outcomes (parent car_effects_update)
-capture entity_process_main ${ROOT}/dumps/physai/walls/obstacle1_t0264.bin 800F8D9C 4  # newcaps: 2 new ROM branch outcomes (parent camera_race_setup)
-capture audio_options_input ${ROOT}/dumps/ported/boot/menu_audio_f00600.bin.gz 800FD238 4  # newcaps: 1 new ROM branch outcomes (parent input_aux_handler)
-capture options_menu_input ${ROOT}/dumps/ported/boot/menu_options_f01700.bin.gz 800FD238 4  # newcaps: 1 new ROM branch outcomes (parent input_aux_handler)
+capture car_shadow_quad_update ${ROOT}/dumps/physai/race/attract_full_4700.bin 800B0180 4  # newcaps: 28 new ROM branch outcomes (parent car_effects_update)
+capture car_shadow_quad_update ${ROOT}/dumps/physai/race/attract_full_7000.bin 800B0180 4  # newcaps: 1 new ROM branch outcomes (parent car_effects_update)
+capture car_shadow_quad_update ${ROOT}/dumps/physai/walls/battle1_t0001.bin 800B0180 4  # newcaps: 1 new ROM branch outcomes (parent car_effects_update)
+capture car_shadow_quad_update ${ROOT}/dumps/physai/walls/obstacle1_t0264.bin 800B0180 4  # newcaps: 6 new ROM branch outcomes (parent car_effects_update)
+capture car_shadow_quad_update ${ROOT}/dumps/physai/walls/obstacle1_t0144.bin 800B0180 4  # newcaps: 2 new ROM branch outcomes (parent car_effects_update)
+capture car_shadow_quad_update ${ROOT}/dumps/physai/walls/obstacle1_t0264.bin 800F8D9C 4  # newcaps: 2 new ROM branch outcomes (parent camera_race_setup)
+capture audio_options_input ${ROOT}/dumps/ported/boot/menu_audio_f00600.bin.gz 800FD238 4  # newcaps: 1 new ROM branch outcomes (parent fe_screen_dispatch)
+capture options_menu_input ${ROOT}/dumps/ported/boot/menu_options_f01700.bin.gz 800FD238 4  # newcaps: 1 new ROM branch outcomes (parent fe_screen_dispatch)
 capture wheel_surface_flags_update ${ROOT}/dumps/physai/walls/obstacle1_t0264.bin 800E847C 4  # newcaps: 2 new ROM branch outcomes (parent update_game_data)
 capture wheel_surface_flags_update ${ROOT}/dumps/physai/walls/battle1_t0361.bin 800E847C 4  # newcaps: 4 new ROM branch outcomes (parent update_game_data)
 capture wheel_surface_flags_update ${ROOT}/dumps/physai/walls/obstacle1_t0000.bin 800E847C 4  # newcaps: 1 new ROM branch outcomes (parent update_game_data)

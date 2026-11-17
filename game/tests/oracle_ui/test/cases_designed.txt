@@ -32,7 +32,7 @@ direct playgame_state_change ${M64CTL}/menu_dl_main_ds.bin poke=0x801174B8:4:8,0
 direct playgame_state_change ${M64CTL}/rdram_carselect.bin poke=0x801174B8:4:8,0x8002EB70:2:0 os=1 stopat=0x800A0FDC:1  # designed: display_enable -> heap free 0x80095FD8(0x8038A400, 0)
 direct playgame_state_change ${M64CTL}/rdram_carselect_ds.bin poke=0x801174B8:4:8,0x8002EB70:2:0 os=1 stopat=0x800A0FDC:1  # designed: display_enable -> heap free 0x80095FD8(0x8038A400, 0)
 #
-# race_state_update 0x800FBF88 (overrides/race_state_update.c): speed_set 0x800C9210(f20 = 0.0, f22 = 3.0,
+# race_state_update 0x800FBF88 (overrides/race_state_update.c): snd_master_volume_queue 0x800C9210(f20 = 0.0, f22 = 3.0,
 # s1 = 1, s2 = 0). Pokes reach the state-0x400000 block: start 0x8014401C = 0, now
 # 0x801543CC = 1000.0 (> start + 3.0), 0x8013FECB = 0, 0x80142699 = 0, every car's byte +239
 # set (0x80152907, 8 x 952). Mode 0x8014A110 in {0,1,3}: first call site; mode 2 with the VI

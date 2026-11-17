@@ -107,7 +107,7 @@ void kills_table_draw(void)
                     s32 x = 0xA0 - (s32)((u32)C * 60u) / 2;
                     colour(pp_ld_u32(0x801146ACu + 4u * (u32)team));
                     s3 = pp_ld_u32(pp_ld_u32(rec - 4)) + 0x14;
-                    CV(0x800BE7BCu, "iii", "race_position_update", 3, A(fp + 0xD0), A(s3), A(0x3C));
+                    CV(0x800BE7BCu, "iii", "text_ellipsize_to_width", 3, A(fp + 0xD0), A(s3), A(0x3C));
                     text(x + c * 60 + 0x1E, y + 8, fp + 0xD0);
                     continue;
                 }
@@ -121,7 +121,7 @@ void kills_table_draw(void)
                         s32 x = 0xA0 - (s32)((u32)C * 60u) / 2;
                         colour(pp_ld_u32(0x801146ACu + 4u * (u32)team));
                         s3 = pp_ld_u32(pp_ld_u32(rec - 0x50)) + 0x14;
-                        CV(0x800BE7BCu, "iii", "race_position_update", 3, A(fp + 0x40), A(s3), A(0x3C));
+                        CV(0x800BE7BCu, "iii", "text_ellipsize_to_width", 3, A(fp + 0x40), A(s3), A(0x3C));
                         text(x + 0x1E, y + 8, fp + 0x40);
                         continue;
                     }
@@ -272,7 +272,7 @@ static void gs_box(s32 lines, u32 str)
         h = line_h();
     }
     s32 hh = (s16)(u32)(h * lines);
-    CV(0x800BE078u, "iiiiiii", "func_800BE078", 7, A(0xA0), A(0x6E), A(0x82), A((u32)hh), A(0xFFFFFFFFu), A(0), A(str));
+    CV(0x800BE078u, "iiiiiii", "text_draw_wrapped", 7, A(0xA0), A(0x6E), A(0x82), A((u32)hh), A(0xFFFFFFFFu), A(0), A(str));
     pp_st_u32(0x80118E20u, 0);
     pp_st_u32(0x80118E24u, 3);
 }
@@ -447,7 +447,7 @@ u32 pak_ghost_entry_add(u32 entry)
     }
     CV(0x80091FBCu, "iii", "list_insert_before", 3, A(L), A(S), A(node));
     CV(0x800C734Cu, "i", "records_merge_player", 1, A(S));
-    CV(0x800C7308u, "i", "object_render_cleanup", 1, A(S));
+    CV(0x800C7308u, "i", "pak_note_image_release", 1, A(S));
     return S;
 }
 

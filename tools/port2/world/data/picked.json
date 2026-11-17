@@ -51,7 +51,7 @@
   "total": 12,
   "verdict": "PASS"
  },
- "entity_anim_texture": {
+ "car_anim_slot_update": {
   "cand": 1,
   "err": "",
   "invalid": 0,
@@ -59,8 +59,8 @@
   "note": "",
   "ok": true,
   "pass": 32,
-  "path": "src/blob/groups/codex_visual_tire_module_20261002/entity_anim_texture.c",
-  "sym": "entity_anim_texture",
+  "path": "src/blob/groups/codex_visual_tire_module_20261002/car_anim_slot_update.c",
+  "sym": "car_anim_slot_update",
   "total": 32,
   "verdict": "PASS"
  },
@@ -285,7 +285,7 @@
   "total": 12,
   "verdict": "PASS"
  },
- "gfx_setup_e700": {
+ "snd_cmd_music_fade_handle": {
   "cand": 1,
   "err": "",
   "invalid": 0,
@@ -294,11 +294,11 @@
   "ok": true,
   "pass": 12,
   "path": "cloud/work/ipa-groups/codex_audio_queue_a31/group.c",
-  "sym": "gfx_setup_e700",
+  "sym": "snd_cmd_music_fade_handle",
   "total": 12,
   "verdict": "PASS"
  },
- "graphics_chunk": {
+ "profile_battle_stats_accumulate": {
   "cand": 2,
   "err": "",
   "invalid": 0,
@@ -307,7 +307,7 @@
   "ok": true,
   "pass": 10,
   "path": "cloud/work/near_miss_B61/graphics_chunk_O2.c",
-  "sym": "graphics_chunk",
+  "sym": "profile_battle_stats_accumulate",
   "total": 10,
   "verdict": "PASS"
  },
@@ -324,7 +324,7 @@
   "total": 8,
   "verdict": "PASS"
  },
- "particle_lifetime_set": {
+ "view_frame_quads_create": {
   "cand": 1,
   "err": "",
   "invalid": 0,
@@ -332,12 +332,12 @@
   "note": "",
   "ok": true,
   "pass": 20,
-  "path": "cloud/work/frontier/w10b/particle_lifetime_set/base.c",
-  "sym": "particle_lifetime_set",
+  "path": "cloud/work/frontier/w10b/view_frame_quads_create/base.c",
+  "sym": "view_frame_quads_create",
   "total": 20,
   "verdict": "PASS"
  },
- "place_cars_in_order": {
+ "race_distance_stats_commit": {
   "cand": 2,
   "err": "",
   "invalid": 0,
@@ -346,7 +346,7 @@
   "ok": true,
   "pass": 8,
   "path": "cloud/work/near_miss_B56/place_cars_in_order_accumulate.c",
-  "sym": "place_cars_in_order",
+  "sym": "race_distance_stats_commit",
   "total": 8,
   "verdict": "PASS"
  },

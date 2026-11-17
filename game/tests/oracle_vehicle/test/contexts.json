@@ -213,7 +213,7 @@
    "w2": 0,
    "os": 5
   },
-  "entity_tick_main": {
+  "car_exhaust_flames_update": {
    "fixture": 48,
    "m64ctl": 40,
    "w2": 0,
@@ -225,7 +225,7 @@
    "w2": 0,
    "os": 0
   },
-  "physics_response": {
+  "gate_path_lengths_compute": {
    "fixture": 31,
    "m64ctl": 38,
    "w2": 0,
@@ -243,7 +243,7 @@
    "w2": 0,
    "os": 1
   },
-  "entity_update_callback": {
+  "car_explosion_particles_update": {
    "fixture": 0,
    "m64ctl": 1,
    "w2": 0,
@@ -267,7 +267,7 @@
    "w2": 0,
    "os": 20
   },
-  "race_position_update": {
+  "text_ellipsize_to_width": {
    "fixture": 12,
    "m64ctl": 10,
    "w2": 0,
@@ -279,14 +279,14 @@
    "w2": 0,
    "os": 32
   },
-  "assign_drones": {
+  "race_stats_commit_mode2": {
    "fixture": 0,
    "m64ctl": 0,
    "w2": 0,
    "os": 0,
    "direct": 48
   },
-  "stat_race_start": {
+  "circuit_code_apply": {
    "fixture": 0,
    "m64ctl": 0,
    "w2": 0,
@@ -304,7 +304,7 @@
    "w2": 0,
    "os": 0
   },
-  "differential_output": {
+  "model_node_tree_create": {
    "fixture": 3,
    "m64ctl": 12,
    "w2": 0,
@@ -317,13 +317,13 @@
    "os": 20,
    "direct": 48
   },
-  "car_render_full": {
+  "split_views_setup_2p_full_width": {
    "fixture": 0,
    "m64ctl": 0,
    "w2": 0,
    "os": 0
   },
-  "wheel_render_full": {
+  "split_views_setup_2p_narrow": {
    "fixture": 41,
    "m64ctl": 57,
    "w2": 0,
@@ -335,25 +335,25 @@
    "w2": 0,
    "os": 0
   },
-  "camera_follow_path": {
+  "car_orient_on_path": {
    "fixture": 4,
    "m64ctl": 14,
    "w2": 0,
    "os": 10
   },
-  "entity_physics_update": {
+  "explosion_flipbook_update": {
    "fixture": 3,
    "m64ctl": 0,
    "w2": 0,
    "os": 0
   },
-  "res_release_by_owner": {
+  "res_release_by_id": {
    "fixture": 0,
    "m64ctl": 4,
    "w2": 0,
    "os": 2
   },
-  "camera_auto_follow": {
+  "text_draw_wrapped": {
    "fixture": 27,
    "m64ctl": 26,
    "w2": 0,
@@ -396,7 +396,7 @@
    "w2": 0,
    "os": 12
   },
-  "camera_transform": {
+  "voices_update": {
    "fixture": 42,
    "m64ctl": 54,
    "w2": 0,
@@ -475,13 +475,13 @@
    "w2": 0,
    "os": 0
   },
-  "world_velocity_integrate": {
+  "text_cmd_queue_replay": {
    "fixture": 21,
    "m64ctl": 27,
    "w2": 0,
    "os": 48
   },
-  "countdown_handler": {
+  "controller_missing_ticker": {
    "fixture": 0,
    "m64ctl": 0,
    "w2": 0,
@@ -494,7 +494,7 @@
    "w2": 0,
    "os": 0
   },
-  "race_finish": {
+  "hud_place_counter_draw": {
    "fixture": 0,
    "m64ctl": 0,
    "w2": 0,
@@ -506,14 +506,14 @@
    "w2": 0,
    "os": 14
   },
-  "world_collision_response": {
+  "frame_task_submit": {
    "fixture": 0,
    "m64ctl": 0,
    "w2": 0,
    "os": 0,
    "direct": 48
   },
-  "game_timer_display": {
+  "audio_options_boxes_create_once": {
    "fixture": 24,
    "m64ctl": 20,
    "w2": 0,
@@ -543,7 +543,7 @@
    "w2": 0,
    "os": 10
   },
-  "particle_collision": {
+  "video_options_screen_setup": {
    "fixture": 14,
    "m64ctl": 14,
    "w2": 0,

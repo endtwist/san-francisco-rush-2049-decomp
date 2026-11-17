@@ -28,7 +28,7 @@ void pp_car_place_on_path(s16 mode, u32 state, u32 callbackFlag)
             {
                 if (pp_ld_u32(0x801174B4u) & 8)
                     {
-                        pp_call_v(0x800C46D0u, "iiii", "camera_follow_path", 4, pp_ai(1), pp_ai((u32)(s32)pp_ld_s16(0x80154348u)), pp_ai((u32)-1), pp_ai(state + 1656 /*Vehicle2056.matrix*/));
+                        pp_call_v(0x800C46D0u, "iiii", "car_orient_on_path", 4, pp_ai(1), pp_ai((u32)(s32)pp_ld_s16(0x80154348u)), pp_ai((u32)-1), pp_ai(state + 1656 /*Vehicle2056.matrix*/));
                         for (i = pp_ld_s16(0x80151CE8u + 8 * 1u) - 1; i >= 0; i--)
                             {
                                 if (pp_ld_s16(0x80154348u) >= pp_ld_s16(0x80151CE8u + (u32)i * 80u + 46 * 1u))
@@ -54,7 +54,7 @@ void pp_car_place_on_path(s16 mode, u32 state, u32 callbackFlag)
                             pp_st_f32(state + 1644 /*Vehicle2056.position*/ + 0 * 4u, pp_ld_f32(0x80151CE8u + (u32)(pp_ld_s16(state + 1990 /*Vehicle2056.player*/) == 0 ? 0 : (pp_ld_s16(state + 1990 /*Vehicle2056.player*/) == 1 ? 2 : (pp_ld_s16(state + 1990 /*Vehicle2056.player*/) == 2 ? 1 : 3))) * 80u + 12 * 1u));
                             pp_st_f32(state + 1644 /*Vehicle2056.position*/ + 1 * 4u, pp_ld_f32(0x80151CE8u + (u32)(pp_ld_s16(state + 1990 /*Vehicle2056.player*/) == 0 ? 0 : (pp_ld_s16(state + 1990 /*Vehicle2056.player*/) == 1 ? 2 : (pp_ld_s16(state + 1990 /*Vehicle2056.player*/) == 2 ? 1 : 3))) * 80u + 16 * 1u));
                             pp_st_f32(state + 1644 /*Vehicle2056.position*/ + 2 * 4u, pp_ld_f32(0x80151CE8u + (u32)(pp_ld_s16(state + 1990 /*Vehicle2056.player*/) == 0 ? 0 : (pp_ld_s16(state + 1990 /*Vehicle2056.player*/) == 1 ? 2 : (pp_ld_s16(state + 1990 /*Vehicle2056.player*/) == 2 ? 1 : 3))) * 80u + 20 * 1u));
-                            pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai(0x8011418Cu), pp_ai(state + 1656 /*Vehicle2056.matrix*/));
+                            pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(0x8011418Cu), pp_ai(state + 1656 /*Vehicle2056.matrix*/));
                             pp_st_f32(state + 1656 /*Vehicle2056.matrix*/ + 6 * 4u, pp_ld_f32(0x80151CE8u + (u32)(pp_ld_s16(state + 1990 /*Vehicle2056.player*/) == 0 ? 0 : (pp_ld_s16(state + 1990 /*Vehicle2056.player*/) == 1 ? 2 : (pp_ld_s16(state + 1990 /*Vehicle2056.player*/) == 2 ? 1 : 3))) * 80u + 24 * 1u));
                             pp_st_f32(state + 1656 /*Vehicle2056.matrix*/ + 7 * 4u, pp_ld_f32(0x80151CE8u + (u32)(pp_ld_s16(state + 1990 /*Vehicle2056.player*/) == 0 ? 0 : (pp_ld_s16(state + 1990 /*Vehicle2056.player*/) == 1 ? 2 : (pp_ld_s16(state + 1990 /*Vehicle2056.player*/) == 2 ? 1 : 3))) * 80u + 28 * 1u));
                             pp_st_f32(state + 1656 /*Vehicle2056.matrix*/ + 8 * 4u, pp_ld_f32(0x80151CE8u + (u32)(pp_ld_s16(state + 1990 /*Vehicle2056.player*/) == 0 ? 0 : (pp_ld_s16(state + 1990 /*Vehicle2056.player*/) == 1 ? 2 : (pp_ld_s16(state + 1990 /*Vehicle2056.player*/) == 2 ? 1 : 3))) * 80u + 32 * 1u));
@@ -73,7 +73,7 @@ void pp_car_place_on_path(s16 mode, u32 state, u32 callbackFlag)
                             pp_st_f32(state + 1644 /*Vehicle2056.position*/ + 0 * 4u, (f32)pp_ld_s16(pp_ld_u32(0x801407F0u + 4 /*Header16.points*/) + (u32)pp_ld_s16(0x80151CE8u + (u32)pp_ld_s16(state + 2018 /*Vehicle2056.current*/) * 80u + 46 * 1u) * 6u + 0 /*Position.x*/));
                             pp_st_f32(state + 1644 /*Vehicle2056.position*/ + 1 * 4u, (f32)pp_ld_s16(pp_ld_u32(0x801407F0u + 4 /*Header16.points*/) + (u32)pp_ld_s16(0x80151CE8u + (u32)pp_ld_s16(state + 2018 /*Vehicle2056.current*/) * 80u + 46 * 1u) * 6u + 2 /*Position.y*/));
                             pp_st_f32(state + 1644 /*Vehicle2056.position*/ + 2 * 4u, (f32)pp_ld_s16(pp_ld_u32(0x801407F0u + 4 /*Header16.points*/) + (u32)pp_ld_s16(0x80151CE8u + (u32)pp_ld_s16(state + 2018 /*Vehicle2056.current*/) * 80u + 46 * 1u) * 6u + 4 /*Position.z*/));
-                            pp_call_v(0x800C46D0u, "iiii", "camera_follow_path", 4, pp_ai(1), pp_ai((u32)(s32)pp_ld_s16(0x80151CE8u + (u32)pp_ld_s16(state + 2018 /*Vehicle2056.current*/) * 80u + 46 * 1u)), pp_ai((u32)-1), pp_ai(state + 1656 /*Vehicle2056.matrix*/));
+                            pp_call_v(0x800C46D0u, "iiii", "car_orient_on_path", 4, pp_ai(1), pp_ai((u32)(s32)pp_ld_s16(0x80151CE8u + (u32)pp_ld_s16(state + 2018 /*Vehicle2056.current*/) * 80u + 46 * 1u)), pp_ai((u32)-1), pp_ai(state + 1656 /*Vehicle2056.matrix*/));
                             pp_call_v(0x800C4078u, "i", "car_path_point_from_section", 1, pp_ai((u32)pp_ld_s16(state + 1990 /*Vehicle2056.player*/)));
                         }
                 pp_st_f32(state + 1728 /*Vehicle2056.speed*/, 0.0f);

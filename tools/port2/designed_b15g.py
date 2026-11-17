@@ -353,7 +353,7 @@ def race_lines():
             what = 'accept (sorted descending)'
         vals = [v & 0x1FF for v in vals]
         b = bits([(mode, 3), (option, 1), (length, 5), (seed, 20), (level, 3)] + [(v, 9) for v in vals])
-        L = Line('direct', 'stat_race_start', sp, '0x%08X' % (SCR + 0x300),
+        L = Line('direct', 'circuit_code_apply', sp, '0x%08X' % (SCR + 0x300),
                  '%s: mode %d opt %d len %d level %d values %s' % (what, mode, option, length, level, vals))
         L.pokes += words(DECODE, DECODE_CODE) + words(0x800DC248, [j(DECODE), NOP])
         L.pokes += ['0x%08X:4:0x%08X' % (SCR + 0x200 + 4 * i, struct.unpack('>I', b[4 * i:4 * i + 4])[0]) for i in range(4)]

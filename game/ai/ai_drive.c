@@ -35,7 +35,7 @@
 
 static s16 next_pt(s16 i, s16 path)
 {
-    return (s16)pp_call_i(0x800B9338u, "ii", "path_section_next", 2, pp_ai((u32)(s32)i), pp_ai((u32)(s32)path));
+    return (s16)pp_call_i(0x800B9338u, "ii", "path_point_next", 2, pp_ai((u32)(s32)i), pp_ai((u32)(s32)path));
 }
 static u32 pts_of(s16 path) { return LDUW(PATHS + 8 * (u32)(s32)path + 4); }
 static void path_search(u32 flag, u32 car, u32 nav)

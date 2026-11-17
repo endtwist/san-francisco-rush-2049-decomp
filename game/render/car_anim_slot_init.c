@@ -32,7 +32,7 @@ void pp_car_anim_slot_init(s16 slot, s16 idx)
         pp_st_s16(0x80152818u + (u32)slot * 952u + 704 * 1u + (u32)idx * 24u + 8 /*SndSlot.slot*/, slot);
         pp_st_s32(0x80152818u + (u32)slot * 952u + 704 * 1u + (u32)idx * 24u + 12 /*SndSlot.idx*/, idx);
         k = pp_ld_s8(0x80111299u + (u32)(slot * 13 + pp_ld_u8(h + 8 /*HudRec.b8*/)) * 1u) * 4 + idx + 226;
-        pp_st_s16(0x80152818u + (u32)slot * 952u + 704 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/, (s16)(s32)pp_call_i(0x800AF5E0u, "iiiiiii", "save_slot_valid", 7, pp_ai((u32)(s32)pp_ld_u16(0x801427C0u + (u32)k * 2u)), pp_ai(15), pp_ai((u32)(s32)pp_ld_s16(0x80152818u + (u32)slot * 952u + 656 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/)), pp_ai(0), pp_ai((u32)(s32)slot), pp_ai((u32)-1), pp_ai(1)));
+        pp_st_s16(0x80152818u + (u32)slot * 952u + 704 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/, (s16)(s32)pp_call_i(0x800AF5E0u, "iiiiiii", "scene_node_create_owned", 7, pp_ai((u32)(s32)pp_ld_u16(0x801427C0u + (u32)k * 2u)), pp_ai(15), pp_ai((u32)(s32)pp_ld_s16(0x80152818u + (u32)slot * 952u + 656 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/)), pp_ai(0), pp_ai((u32)(s32)slot), pp_ai((u32)-1), pp_ai(1)));
         hd = pp_ld_s16(0x80152818u + (u32)slot * 952u + 704 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/);
         pp_st_f32((u32)(pp_scene_node_matrix_get(hd) + 40), pp_ld_f32(0x80123C1Cu));
         pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s16(0x80152818u + (u32)slot * 952u + 704 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/)), pp_ai(1), pp_ai(15));

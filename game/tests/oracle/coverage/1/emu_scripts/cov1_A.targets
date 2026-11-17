@@ -43,7 +43,7 @@
 800B7438 frame_callback_add 2 1 211
 800B74A0 text_color_set 2 1 211
 800B78F0 player_coin_count 2 1 211
-800BC21C persp_divide_clamped 2 1 211
+800BC21C tire_slip_alpha_calc 2 1 211
 800BE4F0 text_strcat 2 1 211
 800BE6A4 text_strcpy 2 1 211
 800BE744 text_char_count 4 0 41
@@ -93,7 +93,7 @@
 800F2888 name_entry_init 2 1 211
 800F42C8 circuit_code_build 4 0 41
 800F43B8 circuit_stats_add 4 0 41
-800F4B8C graphics_chunk_b 4 0 41
+800F4B8C profile_obstacle_stats_accumulate 4 0 41
 800F56E0 race_stats_commit 2 1 211
 800F7448 gfx_fill_screen 4 0 41
 800F7564 unl_any_circuit 4 0 41

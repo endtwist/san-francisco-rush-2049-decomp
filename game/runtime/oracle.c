@@ -200,7 +200,7 @@ static void analyze(FnStatic *st, uint32_t addr)
     /* frame-derived base registers (final lane P): a callee-saved register (s0..s7, fp) whose every
      * write in the function is `addiu r, sp, imm` (the address of a frame slot) or the reload of its own save
      * slot (`lw r, k(sp)` with the prologue's `sw r, k(sp)`) only ever holds a stack address while the function
-     * runs, so a store through it is a stack store, like one through sp (string_copy_format copies its name into
+     * runs, so a store through it is a stack store, like one through sp (res_record_find_by_name copies its name into
      * a frame buffer through s5 = sp + 68). Calls preserve callee-saved registers. */
     int fbase[32] = {0}, fbad[32] = {0}, fsave[32];
     for (int r = 0; r < 32; r++) fsave[r] = -1;

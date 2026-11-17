@@ -35,8 +35,8 @@ void pp_voice_manager_shutdown(void)
                         pp_call_v(0x800960D4u, "i", "heap_free_locked", 1, pp_ai(pp_ld_u32(0x80110260u)));
                         pp_st_u32(0x80110260u, 0);
                     }
-                pp_call_v(0x800C87F4u, "", "object_type1_create", 0);
-                pp_call_v(0x800C878Cu, "", "object_type7_create", 0);
+                pp_call_v(0x800C87F4u, "", "snd_cmd_post_music_stop", 0);
+                pp_call_v(0x800C878Cu, "", "snd_cmd_post_stop_all", 0);
                 end = 0x801439D8u;
                 do
                     {

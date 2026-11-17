@@ -417,7 +417,7 @@ for dm in ['s_before', 'c1', 'a1', 'fr_900']:
     for held, ver in [(0, 0), (0x3C000, 0), (0x3C000, 1), (1, 1)]:
         case('fe_start_text', dm, [0x80400000], pokes=[(0x80156978, 4, held), (0x80156994, 1, ver)], stubs=DRAW, note='pad %X flag %d' % (held, ver))
     for n, tg in [(0, 0), (1, 0), (2, 1), (1, 1)]:
-        case('fe_title_text', dm, [0x80400000], pokes=[(0x803B83A0, 1, n), (0x803B839C, 1, tg)], stubs=DRAW + ['800B3F50:2'], note='usable %d toggle %d' % (n, tg))
+        case('fe_pak_check_text', dm, [0x80400000], pokes=[(0x803B83A0, 1, n), (0x803B839C, 1, tg)], stubs=DRAW + ['800B3F50:2'], note='usable %d toggle %d' % (n, tg))
     for alt in (0, 1):
         case('fe_after_text', dm, [0x80400000], pokes=[(0x801613E8, 1, alt)], stubs=DRAW, note='variant %d' % alt)
 TS = ['800A35F8:0/1', '80094FC4:0/1', '800A35BC:5/1', '800A3508:3/1', '800B37E8:4567/4', '800C9158/2', '800C84C0/2', '800B5F4C/1', '800B5FC4/1', '800B358C/1', '800B5570/1']
@@ -1098,7 +1098,7 @@ for dm in THD:
     for a0 in (0, 0xCAFE):
         case('th_idle', dm, [a0], stubs=['80008210/4', SPRI, CRT], stop='80007080/1', note='arg %X, halt at osStartThread' % a0)
 # 0x80002238 main thread: queues, scheduler, code image, loader / sim / game threads, wait for message 0xABE,
-# audio start, then world_trigger_activate forever (halt at its 2nd call)
+# audio start, then frame_event_dispatch forever (halt at its 2nd call)
 MQM = 0x8002ECF8
 M_ABE, M_OTHER = 0x807F2000, 0x807F2010
 MAIN_ST = [FPCSR, MKQ, '80000450/5', '80008460/2', '800084E0/2', '80006814:4000/3', '80008590/2', '800005D4/3', CRT, SEND_,

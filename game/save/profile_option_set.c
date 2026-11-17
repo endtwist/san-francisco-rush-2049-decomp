@@ -14,15 +14,15 @@
  * Includes a private copy of pak_block_checksum (ROM 0x800B466C): a running
  * value updated per byte, the byte's low three bits choosing subtract, or,
  * and, xor, multiply, divide or add.
- * The table at +80 is written by a helper named voice_stop_2 in the code.
+ * The table at +80 is written by a helper named profile_track_option_set in the code.
  *
  * ROM: 0x800B4818 (720 bytes)
- * ROM: 0x800B4738  voice_stop_2
+ * ROM: 0x800B4738  profile_track_option_set
  */
 #include "pp_rt.h"
 
 static u32 pp_pak_block_checksum(u32 data, u32 size);
-static void pp_voice_stop_2(u32 handle, u8 selector, s8 value);
+static void pp_profile_track_option_set(u32 handle, u8 selector, s8 value);
 static void pp_profile_option_primary_set(u32 handle, u8 selector, s8 value);
 static void pp_profile_option_secondary_set(u32 handle, u8 selector, s8 value);
 static void pp_profile_option_fallback_set(u32 handle, u8 selector, s8 value);
@@ -76,7 +76,7 @@ u32 pp_pak_block_checksum(u32 data, u32 size)
 }
 
 static
-void pp_voice_stop_2(u32 handle, u8 selector, s8 value)
+void pp_profile_track_option_set(u32 handle, u8 selector, s8 value)
 {
     {
         u32 data = pp_ld_u32(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 44 /*Object.resource*/) + 0 /*Resource.data*/);
@@ -266,13 +266,13 @@ void pp_profile_option_set(u32 handle, u8 selector, s8 value)
         mode = pp_ld_s8(0x8014978Cu);
         if (mode >= 0 && mode < 6)
             {
-                pp_voice_stop_2(handle, selector, value);
+                pp_profile_track_option_set(handle, selector, value);
                 return;
             }
         else
             if (mode >= 19 && mode < 25)
                 {
-                    pp_voice_stop_2(handle, selector, value);
+                    pp_profile_track_option_set(handle, selector, value);
                     return;
                 }
             else

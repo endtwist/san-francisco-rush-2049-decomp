@@ -8,7 +8,7 @@ direct text_draw ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 100 80 0x80400000
 direct text_draw ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 200 120 0x80400000 patch=w:80400000:41424300,w:80118E20:00000002,w:80118E24:00000004  # right / bottom aligned
 direct text_draw ${ROOT}/game/battle/fixtures/battle_k1.bin.gz -32768 -32768 0x80400000 patch=w:80400000:41424300,w:80118E20:00000000,w:80118E24:00000000  # x, y == -32768: positions kept
 direct text_draw ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 40 -32768 0x80400000 patch=w:80400000:41000000,w:80118E20:00000003,w:80118E24:00000002  # other alignments (3 / 2): no adjust; y kept
-capture world_trigger_check ${ROOT}/game/frontend/fixtures/players.bin.gz 800EDDC0 8 patch=w:8002AFC4:000000F0  # video lines 0x8002AFC4 = 240 (>= 221): 0x80149B88 = 32768
-capture world_trigger_check ${ROOT}/game/frontend/fixtures/track.bin.gz 800EDDC0 8 patch=w:8002AFC4:000000F0  # video lines 0x8002AFC4 = 240 (>= 221): 0x80149B88 = 32768
+capture text_style_reset ${ROOT}/game/frontend/fixtures/players.bin.gz 800EDDC0 8 patch=w:8002AFC4:000000F0  # video lines 0x8002AFC4 = 240 (>= 221): 0x80149B88 = 32768
+capture text_style_reset ${ROOT}/game/frontend/fixtures/track.bin.gz 800EDDC0 8 patch=w:8002AFC4:000000F0  # video lines 0x8002AFC4 = 240 (>= 221): 0x80149B88 = 32768
 direct attract_demo_race ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 1 patch=b:8011415C:00,w:801174B4:02000000,b:80114154:01  # first start call, flag bit 25 set: no reset
 direct attract_demo_race ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 1 patch=b:8011415C:01,b:80114154:00,w:801174B4:00000008  # set-up pass with flag 8

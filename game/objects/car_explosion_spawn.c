@@ -1,7 +1,7 @@
 /*
  * car_explosion_spawn — creates the explosion particles of a car.
  *
- * Allocates an effect node (callback entity_update_callback, state = car
+ * Allocates an effect node (callback car_explosion_particles_update, state = car
  * slot) and fills the car's four particles (84 bytes each at 0x80154660 +
  * car * 400): a scene node per particle at the car's position lowered by 3,
  * orange-yellow colour (244, 205, 20, alpha 128), with random stretch, spin and
@@ -42,7 +42,7 @@ void pp_car_explosion_spawn(s16 car)
                         u32 current = p;
                         if (pp_ld_s32(p + 0 /*Particle.handle*/ + 0 /*Handle.word*/) != -1)
                             pp_call_v(0x80090088u, "iii", "scene_node_free", 3, pp_ai((u32)(s16)pp_ld_s32(p + 0 /*Particle.handle*/ + 0 /*Handle.word*/)), pp_ai(0), pp_ai(0));
-                        pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai(0x8011418Cu), pp_ai(p + 4 /*Particle.matrix*/));
+                        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(0x8011418Cu), pp_ai(p + 4 /*Particle.matrix*/));
                         pp_st_f32(p + 40 /*Particle.pos*/ + 0 * 4u, pp_ld_f32(vehicle + 8 /*Car952.pos*/ + 0 * 4u));
                         pp_st_f32(p + 40 /*Particle.pos*/ + 1 * 4u, pp_ld_f32(vehicle + 8 /*Car952.pos*/ + 1 * 4u) - 3.0f);
                         pp_st_f32(p + 40 /*Particle.pos*/ + 2 * 4u, pp_ld_f32(vehicle + 8 /*Car952.pos*/ + 2 * 4u));
@@ -66,7 +66,7 @@ void pp_car_explosion_spawn(s16 car)
                 if (pp_ld_s16(0x8014A108u) < 4 && (pp_ld_s8(0x80156994u) || pp_ld_s8(0x8014978Cu) >= 6))
                     {
                         u32 extra = 0x80154660u + (u32)car * 400u + 336 /*ParticlePool.extra*/;
-                        pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai(0x8011418Cu), pp_ai(extra + 4 /*ExtraParticle.matrix*/));
+                        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(0x8011418Cu), pp_ai(extra + 4 /*ExtraParticle.matrix*/));
                         pp_st_f32(extra + 40 /*ExtraParticle.pos*/ + 0 * 4u, pp_ld_f32(vehicle + 8 /*Car952.pos*/ + 0 * 4u));
                         pp_st_f32(extra + 40 /*ExtraParticle.pos*/ + 1 * 4u, pp_ld_f32(vehicle + 8 /*Car952.pos*/ + 1 * 4u));
                         pp_st_f32(extra + 40 /*ExtraParticle.pos*/ + 2 * 4u, pp_ld_f32(vehicle + 8 /*Car952.pos*/ + 2 * 4u));

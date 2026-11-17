@@ -6,7 +6,7 @@
  * when selector is negative. It searches the 8-byte search points of the car's
  * path (0x8012E5EC, range from the waypoint indices of the state's next and
  * previous waypoints) for the one nearest to it, then steps that point forward
- * once per player index with path_section_next and calls car_route_marker_init
+ * once per player index with path_point_next and calls car_route_marker_init
  * with the result.
  *
  * ROM: 0x800C4CF8 (624 bytes)
@@ -76,7 +76,7 @@ void pp_path_nearest_point_set(u32 state, s16 selector, s16 point)
         i = 0;
         while (i < pp_ld_s16(state + 1990 /*State.player*/))
             {
-                nextPoint = (s16)pp_call_i(0x800B9338u, "ii", "path_section_next", 2, pp_ai((u32)point), pp_ai((u32)pp_ld_s16(region + 40 /*Region.path*/)));
+                nextPoint = (s16)pp_call_i(0x800B9338u, "ii", "path_point_next", 2, pp_ai((u32)point), pp_ai((u32)pp_ld_s16(region + 40 /*Region.path*/)));
                 i++;
                 point = nextPoint;
             }

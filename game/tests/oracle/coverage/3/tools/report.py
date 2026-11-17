@@ -16,9 +16,9 @@ GROUPS = ['physics', 'frontend', 'objects', 'camera', 'track', 'input', 'inflate
 FINDINGS = {'sound_node_state_assign', 'scene_node_flags_get', 'scene_node_model_id_set', 'func_800D18C8'}
 UNREACH = {
     'voices_shutdown': 'single-threaded oracle cannot run it: voices_stop_all sets 0x8011028C=1 and only the audio thread clears it; the ROM then spins forever (REF budget exhausted; the port would hang the same way)',
-    'menu_confirm_dialog': 'object pool 0x8013F1F8 empty in every dump; on synthetic objects the ROM reaches the async loader drone_set_catchup / OS thread dispatch (eret) or null slot chains',
-    'menu_item_value_get': 'object pool 0x8013F1F8 empty in every dump; on synthetic objects the ROM reaches OS thread dispatch (eret) via drone_set_catchup/menu_transition or null slot chains',
-    'object_render': 'FINDING (cases_findings.txt): reads uninitialized mode when type is not 0/2/3/4/5; REF==CAND only at -O0',
+    'profile_progress_erase': 'object pool 0x8013F1F8 empty in every dump; on synthetic objects the ROM reaches the async loader drone_set_catchup / OS thread dispatch (eret) or null slot chains',
+    'ghost_slot_bind_back_select': 'object pool 0x8013F1F8 empty in every dump; on synthetic objects the ROM reaches OS thread dispatch (eret) via drone_set_catchup/ghost_entry_images_release or null slot chains',
+    'tex_image_load_emit': 'FINDING (cases_findings.txt): reads uninitialized mode when type is not 0/2/3/4/5; REF==CAND only at -O0',
 }
 
 

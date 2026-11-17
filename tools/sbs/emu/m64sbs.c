@@ -165,10 +165,10 @@ static const uint32_t sync_targets[] = { 0x800FD464u /* game_loop */, 0x80001350
                                          0x800014F0u /* viScheduleTick */, 0x8000153Cu /* viDeadlineAdd */,
                                          0x80007270u /* osRecvMesg */, 0x800075E0u /* osSendMesg */,
     /* the game_loop phases (its direct callees): the emulator spends CPU time (= VI fields) between them */
-    0x800C9AE0u /* game_mode_handler */, 0x800EDDC0u /* attract_or_transition */, 0x800C997Cu /* process_inputs */,
-    0x800CA3B4u /* playgame_state_change */, 0x800FD238u /* input_aux_handler */, 0x800DB81Cu /* RaceStateMachine_Update */,
-    0x800FBF88u /* countdown */, 0x800FBC30u /* countdown_handler */, 0x800F733Cu /* UpdateActiveObjects */,
-    0x800B0868u /* PhysicsObjectList_Update */, 0x800B811Cu /* Effects_UpdateEmitters */, 0x800A04C4u /* Input_ProcessGameplayPad */,
+    0x800C9AE0u /* frame_submit_and_poll_inputs */, 0x800EDDC0u /* gfx_frame_begin */, 0x800C997Cu /* process_inputs */,
+    0x800CA3B4u /* playgame_state_change */, 0x800FD238u /* fe_screen_dispatch */, 0x800DB81Cu /* RaceStateMachine_Update */,
+    0x800FBF88u /* countdown */, 0x800FBC30u /* controller_missing_ticker */, 0x800F733Cu /* UpdateActiveObjects */,
+    0x800B0868u /* PhysicsObjectList_Update */, 0x800B811Cu /* view_records_update */, 0x800A04C4u /* Input_ProcessGameplayPad */,
     /* resource requests and the venue loader (where the game thread hands work to the loader thread) */
     0x80097798u /* resource_request */, 0x800BB9B0u /* race_load_venue */,
     0x800E6AF8u /* race_sim_step: sim thread only, its order against the game thread's points */,
@@ -187,7 +187,7 @@ static void on_sync(uint32_t target, uint32_t pc)
     /* message ops: the game thread (0x800344E0) and the loader thread (0x80034690, its osSendMesg =
      * "resource loaded": where the emulator's load time ends) */
     /* every other sync point: the game thread only. Other threads (the main thread's event loop calls
-     * attract_or_transition 0x800EDDC0 on a retrace) are woken by hardware events, which the host
+     * gfx_frame_begin 0x800EDDC0 on a retrace) are woken by hardware events, which the host
      * delivers at the same VI anyway; a busy wait there would starve the loader */
     if (target == 0x800E6AF8u) { if (thr == 0x80034840u && sync_f) fprintf(sync_f, "%08X %u %u %08X\n", target, *sbs_vi_count, sbsn, thr); return; }
     if (target == 0x8008ABE4u) { if (thr == 0x80035260u && sync_f) fprintf(sync_f, "%08X %u %u %08X\n", target, *sbs_vi_count, sbsn, thr); return; }

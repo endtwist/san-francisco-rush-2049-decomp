@@ -6,7 +6,7 @@
  * first two bytes are swapped. The low 3 bits of each value are written
  * into that racer's 9-byte packed field of the session, at 3-bit slot
  * number s8 0x80154628. The race time is added to the session score and
- * its length is incremented; net_session_update is called and the slot
+ * its length is incremented; circuit_session_rebuild is called and the slot
  * counter 0x80154628 is decremented. Once the length reaches the s8 at
  * 0x80154640, circuit_stats_add is called. In session mode 3 the session
  * level is raised by one when the player's placing (the better of the two
@@ -54,7 +54,7 @@ void pp_circuit_code_pack(u32 values, f32 time)
             }
         pp_st_f32(session + 16 /*Session76.score*/, pp_ld_f32(session + 16 /*Session76.score*/) + time);
         pp_st_s8(session + 9 /*Session76.length*/, (s8)(pp_ld_s8(session + 9 /*Session76.length*/) + 1));
-        pp_call_v(0x800F34D8u, "", "net_session_update", 0);
+        pp_call_v(0x800F34D8u, "", "circuit_session_rebuild", 0);
         pp_st_s8(0x80154628u, (s8)(pp_ld_s8(0x80154628u) - 1));
         if (pp_ld_s8(session + 9 /*Session76.length*/) >= pp_ld_s8(0x80154640u))
             pp_call_v(0x800F43B8u, "", "circuit_stats_add", 0);

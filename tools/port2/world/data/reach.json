@@ -459,7 +459,7 @@
 [
 "${ROOT}/game/frontend/fixtures/title.bin.gz",
 "fixture",
-"debug_collision",
+"attract_state_run",
 2148519972,
 24,
 101865
@@ -467,7 +467,7 @@
 [
 "${ROOT}/game/frontend/fixtures/title.bin.gz",
 "fixture",
-"input_aux_handler",
+"fe_screen_dispatch",
 2148520504,
 24,
 102426
@@ -635,7 +635,7 @@
 [
 "${M64CTL}/fr_600.bin",
 "m64ctl",
-"debug_collision",
+"attract_state_run",
 2148519972,
 24,
 107454
@@ -643,7 +643,7 @@
 [
 "${M64CTL}/fr_600.bin",
 "m64ctl",
-"input_aux_handler",
+"fe_screen_dispatch",
 2148520504,
 24,
 108030
@@ -851,7 +851,7 @@
 [
 "${M64CTL}/test_d.bin",
 "m64ctl",
-"debug_collision",
+"attract_state_run",
 2148519972,
 24,
 60868
@@ -859,7 +859,7 @@
 [
 "${M64CTL}/test_d.bin",
 "m64ctl",
-"input_aux_handler",
+"fe_screen_dispatch",
 2148520504,
 24,
 61432
@@ -1601,7 +1601,7 @@
 14499
 ]
 ],
-"entity_anim_texture": [
+"car_anim_slot_update": [
 [
 "${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
@@ -2379,7 +2379,7 @@
 [
 "${ROOT}/game/frontend/fixtures/title.bin.gz",
 "fixture",
-"display_list_flush",
+"race_prepare_step",
 2148512456,
 1,
 655351
@@ -2387,7 +2387,7 @@
 [
 "${M64CTL}/fr_600.bin",
 "m64ctl",
-"display_list_flush",
+"race_prepare_step",
 2148512456,
 1,
 605419
@@ -2395,7 +2395,7 @@
 [
 "${M64CTL}/test_d.bin",
 "m64ctl",
-"display_list_flush",
+"race_prepare_step",
 2148512456,
 1,
 596247
@@ -2831,7 +2831,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 283211
@@ -2847,7 +2847,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 283211
@@ -2863,7 +2863,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 283211
@@ -2879,7 +2879,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 283211
@@ -2895,7 +2895,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 283211
@@ -2911,7 +2911,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 283211
@@ -2927,7 +2927,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 283211
@@ -2943,7 +2943,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 283211
@@ -2959,7 +2959,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 283211
@@ -2975,7 +2975,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 283211
@@ -2991,7 +2991,7 @@
 [
 "${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 283121
@@ -2999,7 +2999,7 @@
 [
 "${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz",
 "fixture",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 282011
@@ -3015,7 +3015,7 @@
 [
 "${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz",
 "fixture",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 282011
@@ -3031,7 +3031,7 @@
 [
 "${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz",
 "fixture",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 281921
@@ -3047,7 +3047,7 @@
 [
 "${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 282281
@@ -3063,7 +3063,7 @@
 [
 "${ROOT}/game/frontend/fixtures/mainmenu.bin.gz",
 "fixture",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 282011
@@ -3079,7 +3079,7 @@
 [
 "${ROOT}/game/frontend/fixtures/mode.bin.gz",
 "fixture",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 282071
@@ -3095,7 +3095,7 @@
 [
 "${ROOT}/game/frontend/fixtures/players.bin.gz",
 "fixture",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 282071
@@ -3111,7 +3111,7 @@
 [
 "${ROOT}/game/frontend/fixtures/title.bin.gz",
 "fixture",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 282221
@@ -3127,7 +3127,7 @@
 [
 "${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 282378
@@ -3143,7 +3143,7 @@
 [
 "${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 283121
@@ -3151,7 +3151,7 @@
 [
 "${M64CTL}/a1.bin",
 "m64ctl",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 281771
@@ -3159,7 +3159,7 @@
 [
 "${M64CTL}/a2.bin",
 "m64ctl",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 281771
@@ -3167,7 +3167,7 @@
 [
 "${M64CTL}/ai_live.bin",
 "m64ctl",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 283121
@@ -3175,7 +3175,7 @@
 [
 "${M64CTL}/b1.bin",
 "m64ctl",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 281771
@@ -3183,7 +3183,7 @@
 [
 "${M64CTL}/b2.bin",
 "m64ctl",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 281771
@@ -3191,7 +3191,7 @@
 [
 "${M64CTL}/b3.bin",
 "m64ctl",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 281771
@@ -3199,7 +3199,7 @@
 [
 "${M64CTL}/c1.bin",
 "m64ctl",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 282011
@@ -3207,7 +3207,7 @@
 [
 "${M64CTL}/fr_1200.bin",
 "m64ctl",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 282071
@@ -3223,7 +3223,7 @@
 [
 "${M64CTL}/fr_1500.bin",
 "m64ctl",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 283121
@@ -3231,7 +3231,7 @@
 [
 "${M64CTL}/fr_1800.bin",
 "m64ctl",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 283121
@@ -3239,7 +3239,7 @@
 [
 "${M64CTL}/fr_600.bin",
 "m64ctl",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 282221
@@ -3255,7 +3255,7 @@
 [
 "${M64CTL}/fr_900.bin",
 "m64ctl",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 282011
@@ -3271,7 +3271,7 @@
 [
 "${M64CTL}/full_a.bin",
 "m64ctl",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 283121
@@ -3279,7 +3279,7 @@
 [
 "${M64CTL}/full_b.bin",
 "m64ctl",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 283121
@@ -3287,7 +3287,7 @@
 [
 "${M64CTL}/menu_dl_main.bin",
 "m64ctl",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 282011
@@ -3295,7 +3295,7 @@
 [
 "${M64CTL}/menu_dl_p1.bin",
 "m64ctl",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 282071
@@ -3303,7 +3303,7 @@
 [
 "${M64CTL}/rdram_T4.bin",
 "m64ctl",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 283121
@@ -3311,7 +3311,7 @@
 [
 "${M64CTL}/rdram_carselect.bin",
 "m64ctl",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 282378
@@ -3319,7 +3319,7 @@
 [
 "${M64CTL}/rdram_carselect_ds.bin",
 "m64ctl",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 282281
@@ -3327,7 +3327,7 @@
 [
 "${M64CTL}/rdram_menu.bin",
 "m64ctl",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 283121
@@ -3335,7 +3335,7 @@
 [
 "${M64CTL}/rdram_new.bin",
 "m64ctl",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 283121
@@ -3343,7 +3343,7 @@
 [
 "${M64CTL}/rdram_now.bin",
 "m64ctl",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 281771
@@ -3351,7 +3351,7 @@
 [
 "${M64CTL}/rdram_race.bin",
 "m64ctl",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 283121
@@ -3359,7 +3359,7 @@
 [
 "${M64CTL}/rdram_race3.bin",
 "m64ctl",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 283121
@@ -3367,7 +3367,7 @@
 [
 "${M64CTL}/s_after.bin",
 "m64ctl",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 282011
@@ -3383,7 +3383,7 @@
 [
 "${M64CTL}/s_before.bin",
 "m64ctl",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 282041
@@ -3399,7 +3399,7 @@
 [
 "${M64CTL}/test_d.bin",
 "m64ctl",
-"menu_save_options",
+"profile_slots_init",
 2148327148,
 624,
 282221
@@ -3417,7 +3417,7 @@
 [
 "${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
-"linear_interp",
+"track_coin_mark_collected",
 2148498464,
 1,
 1528
@@ -3425,7 +3425,7 @@
 [
 "${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
-"linear_interp",
+"track_coin_mark_collected",
 2148498464,
 1,
 1528
@@ -3433,7 +3433,7 @@
 [
 "${ROOT}/game/frontend/fixtures/mode.bin.gz",
 "fixture",
-"linear_interp",
+"track_coin_mark_collected",
 2148498464,
 1,
 1528
@@ -3441,7 +3441,7 @@
 [
 "${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
-"linear_interp",
+"track_coin_mark_collected",
 2148498464,
 1,
 1528
@@ -3449,7 +3449,7 @@
 [
 "${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
-"linear_interp",
+"track_coin_mark_collected",
 2148498464,
 1,
 1528
@@ -3457,7 +3457,7 @@
 [
 "${M64CTL}/ai_live.bin",
 "m64ctl",
-"linear_interp",
+"track_coin_mark_collected",
 2148498464,
 1,
 1528
@@ -3465,7 +3465,7 @@
 [
 "${M64CTL}/fr_1500.bin",
 "m64ctl",
-"linear_interp",
+"track_coin_mark_collected",
 2148498464,
 1,
 1528
@@ -3473,7 +3473,7 @@
 [
 "${M64CTL}/fr_1800.bin",
 "m64ctl",
-"linear_interp",
+"track_coin_mark_collected",
 2148498464,
 1,
 1528
@@ -3481,7 +3481,7 @@
 [
 "${M64CTL}/full_a.bin",
 "m64ctl",
-"linear_interp",
+"track_coin_mark_collected",
 2148498464,
 1,
 1528
@@ -3489,7 +3489,7 @@
 [
 "${M64CTL}/full_b.bin",
 "m64ctl",
-"linear_interp",
+"track_coin_mark_collected",
 2148498464,
 1,
 1528
@@ -3497,7 +3497,7 @@
 [
 "${M64CTL}/rdram_T4.bin",
 "m64ctl",
-"linear_interp",
+"track_coin_mark_collected",
 2148498464,
 1,
 1528
@@ -3505,7 +3505,7 @@
 [
 "${M64CTL}/rdram_carselect.bin",
 "m64ctl",
-"linear_interp",
+"track_coin_mark_collected",
 2148498464,
 1,
 1528
@@ -3513,7 +3513,7 @@
 [
 "${M64CTL}/rdram_carselect_ds.bin",
 "m64ctl",
-"linear_interp",
+"track_coin_mark_collected",
 2148498464,
 1,
 1528
@@ -3521,7 +3521,7 @@
 [
 "${M64CTL}/rdram_menu.bin",
 "m64ctl",
-"linear_interp",
+"track_coin_mark_collected",
 2148498464,
 1,
 1528
@@ -3529,7 +3529,7 @@
 [
 "${M64CTL}/rdram_new.bin",
 "m64ctl",
-"linear_interp",
+"track_coin_mark_collected",
 2148498464,
 1,
 1528
@@ -3537,7 +3537,7 @@
 [
 "${M64CTL}/rdram_race.bin",
 "m64ctl",
-"linear_interp",
+"track_coin_mark_collected",
 2148498464,
 1,
 1528
@@ -3545,7 +3545,7 @@
 [
 "${M64CTL}/rdram_race3.bin",
 "m64ctl",
-"linear_interp",
+"track_coin_mark_collected",
 2148498464,
 1,
 1528
@@ -3555,7 +3555,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 2,
 679
@@ -3563,7 +3563,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 2,
 540
@@ -3571,7 +3571,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 2,
 772
@@ -3579,7 +3579,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 2,
 717
@@ -3587,7 +3587,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 2,
 563
@@ -3603,7 +3603,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 2,
 697
@@ -3627,7 +3627,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 2,
 679
@@ -3635,7 +3635,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 2,
 540
@@ -3643,7 +3643,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 2,
 772
@@ -3651,7 +3651,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 2,
 717
@@ -3659,7 +3659,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 2,
 563
@@ -3675,7 +3675,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 2,
 697
@@ -3699,7 +3699,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 2,
 679
@@ -3707,7 +3707,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 2,
 540
@@ -3715,7 +3715,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 2,
 772
@@ -3723,7 +3723,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 2,
 717
@@ -3731,7 +3731,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 2,
 563
@@ -3747,7 +3747,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 2,
 697
@@ -3771,7 +3771,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 2,
 679
@@ -3779,7 +3779,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 2,
 540
@@ -3787,7 +3787,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 2,
 772
@@ -3795,7 +3795,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 2,
 717
@@ -3803,7 +3803,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 2,
 563
@@ -3819,7 +3819,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 2,
 697
@@ -3843,7 +3843,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 2,
 679
@@ -3851,7 +3851,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 2,
 540
@@ -3859,7 +3859,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 2,
 772
@@ -3867,7 +3867,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 2,
 717
@@ -3875,7 +3875,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 2,
 563
@@ -3891,7 +3891,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 2,
 697
@@ -3915,7 +3915,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 2,
 679
@@ -3923,7 +3923,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 2,
 540
@@ -3931,7 +3931,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 2,
 772
@@ -3939,7 +3939,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 2,
 717
@@ -3947,7 +3947,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 2,
 563
@@ -3963,7 +3963,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 2,
 697
@@ -3987,7 +3987,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 2,
 679
@@ -3995,7 +3995,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 2,
 540
@@ -4003,7 +4003,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 2,
 772
@@ -4011,7 +4011,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 2,
 717
@@ -4019,7 +4019,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 2,
 563
@@ -4035,7 +4035,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 2,
 697
@@ -4059,7 +4059,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 2,
 679
@@ -4067,7 +4067,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 2,
 540
@@ -4075,7 +4075,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 2,
 772
@@ -4083,7 +4083,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 2,
 717
@@ -4091,7 +4091,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 2,
 563
@@ -4107,7 +4107,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 2,
 697
@@ -4131,7 +4131,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 2,
 679
@@ -4139,7 +4139,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 2,
 540
@@ -4147,7 +4147,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 2,
 772
@@ -4155,7 +4155,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 2,
 717
@@ -4163,7 +4163,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 2,
 563
@@ -4179,7 +4179,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 2,
 697
@@ -4203,7 +4203,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 2,
 679
@@ -4211,7 +4211,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 2,
 540
@@ -4219,7 +4219,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 2,
 772
@@ -4227,7 +4227,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 2,
 717
@@ -4235,7 +4235,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 2,
 563
@@ -4251,7 +4251,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 2,
 697
@@ -4275,7 +4275,7 @@
 [
 "${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 1,
 1571
@@ -4283,7 +4283,7 @@
 [
 "${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 1,
 1549
@@ -4291,7 +4291,7 @@
 [
 "${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 1,
 1663
@@ -4299,7 +4299,7 @@
 [
 "${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 1,
 1639
@@ -4307,7 +4307,7 @@
 [
 "${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 1,
 1562
@@ -4323,7 +4323,7 @@
 [
 "${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 1660
@@ -4331,7 +4331,7 @@
 [
 "${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 1,
 1571
@@ -4339,7 +4339,7 @@
 [
 "${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 1,
 1549
@@ -4347,7 +4347,7 @@
 [
 "${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 1,
 1663
@@ -4355,7 +4355,7 @@
 [
 "${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 1,
 1633
@@ -4363,7 +4363,7 @@
 [
 "${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 1,
 1556
@@ -4379,7 +4379,7 @@
 [
 "${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 1654
@@ -4403,7 +4403,7 @@
 [
 "${ROOT}/game/frontend/fixtures/mode.bin.gz",
 "fixture",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 1,
 1571
@@ -4411,7 +4411,7 @@
 [
 "${ROOT}/game/frontend/fixtures/mode.bin.gz",
 "fixture",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 1,
 1549
@@ -4419,7 +4419,7 @@
 [
 "${ROOT}/game/frontend/fixtures/mode.bin.gz",
 "fixture",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 1,
 1663
@@ -4427,7 +4427,7 @@
 [
 "${ROOT}/game/frontend/fixtures/mode.bin.gz",
 "fixture",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 1,
 1633
@@ -4435,7 +4435,7 @@
 [
 "${ROOT}/game/frontend/fixtures/mode.bin.gz",
 "fixture",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 1,
 1556
@@ -4451,7 +4451,7 @@
 [
 "${ROOT}/game/frontend/fixtures/mode.bin.gz",
 "fixture",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 1654
@@ -4475,7 +4475,7 @@
 [
 "${ROOT}/game/frontend/fixtures/players.bin.gz",
 "fixture",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 1,
 1577
@@ -4483,7 +4483,7 @@
 [
 "${ROOT}/game/frontend/fixtures/players.bin.gz",
 "fixture",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 1,
 1555
@@ -4491,7 +4491,7 @@
 [
 "${ROOT}/game/frontend/fixtures/players.bin.gz",
 "fixture",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 1,
 1670
@@ -4499,7 +4499,7 @@
 [
 "${ROOT}/game/frontend/fixtures/players.bin.gz",
 "fixture",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 1,
 1639
@@ -4507,7 +4507,7 @@
 [
 "${ROOT}/game/frontend/fixtures/players.bin.gz",
 "fixture",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 1,
 1562
@@ -4523,7 +4523,7 @@
 [
 "${ROOT}/game/frontend/fixtures/players.bin.gz",
 "fixture",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 1660
@@ -4547,7 +4547,7 @@
 [
 "${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 1,
 1571
@@ -4555,7 +4555,7 @@
 [
 "${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 1,
 1549
@@ -4563,7 +4563,7 @@
 [
 "${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 1,
 1663
@@ -4571,7 +4571,7 @@
 [
 "${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 1,
 1633
@@ -4579,7 +4579,7 @@
 [
 "${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 1,
 1556
@@ -4595,7 +4595,7 @@
 [
 "${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 1654
@@ -4619,7 +4619,7 @@
 [
 "${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 1,
 1571
@@ -4627,7 +4627,7 @@
 [
 "${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 1,
 1549
@@ -4635,7 +4635,7 @@
 [
 "${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 1,
 1663
@@ -4643,7 +4643,7 @@
 [
 "${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 1,
 1639
@@ -4651,7 +4651,7 @@
 [
 "${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 1,
 1562
@@ -4667,7 +4667,7 @@
 [
 "${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 1660
@@ -4675,7 +4675,7 @@
 [
 "${M64CTL}/ai_live.bin",
 "m64ctl",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 1,
 1571
@@ -4683,7 +4683,7 @@
 [
 "${M64CTL}/ai_live.bin",
 "m64ctl",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 1,
 1549
@@ -4691,7 +4691,7 @@
 [
 "${M64CTL}/ai_live.bin",
 "m64ctl",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 1,
 1663
@@ -4699,7 +4699,7 @@
 [
 "${M64CTL}/ai_live.bin",
 "m64ctl",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 1,
 1633
@@ -4707,7 +4707,7 @@
 [
 "${M64CTL}/ai_live.bin",
 "m64ctl",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 1,
 1556
@@ -4723,7 +4723,7 @@
 [
 "${M64CTL}/ai_live.bin",
 "m64ctl",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 1654
@@ -4731,7 +4731,7 @@
 [
 "${M64CTL}/fr_1200.bin",
 "m64ctl",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 1,
 1577
@@ -4739,7 +4739,7 @@
 [
 "${M64CTL}/fr_1200.bin",
 "m64ctl",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 1,
 1555
@@ -4747,7 +4747,7 @@
 [
 "${M64CTL}/fr_1200.bin",
 "m64ctl",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 1,
 1670
@@ -4755,7 +4755,7 @@
 [
 "${M64CTL}/fr_1200.bin",
 "m64ctl",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 1,
 1639
@@ -4763,7 +4763,7 @@
 [
 "${M64CTL}/fr_1200.bin",
 "m64ctl",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 1,
 1562
@@ -4779,7 +4779,7 @@
 [
 "${M64CTL}/fr_1200.bin",
 "m64ctl",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 1660
@@ -4803,7 +4803,7 @@
 [
 "${M64CTL}/fr_1500.bin",
 "m64ctl",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 1,
 1571
@@ -4811,7 +4811,7 @@
 [
 "${M64CTL}/fr_1500.bin",
 "m64ctl",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 1,
 1549
@@ -4819,7 +4819,7 @@
 [
 "${M64CTL}/fr_1500.bin",
 "m64ctl",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 1,
 1663
@@ -4827,7 +4827,7 @@
 [
 "${M64CTL}/fr_1500.bin",
 "m64ctl",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 1,
 1639
@@ -4835,7 +4835,7 @@
 [
 "${M64CTL}/fr_1500.bin",
 "m64ctl",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 1,
 1562
@@ -4851,7 +4851,7 @@
 [
 "${M64CTL}/fr_1500.bin",
 "m64ctl",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 1660
@@ -4875,7 +4875,7 @@
 [
 "${M64CTL}/fr_1800.bin",
 "m64ctl",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 1,
 1571
@@ -4883,7 +4883,7 @@
 [
 "${M64CTL}/fr_1800.bin",
 "m64ctl",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 1,
 1549
@@ -4891,7 +4891,7 @@
 [
 "${M64CTL}/fr_1800.bin",
 "m64ctl",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 1,
 1663
@@ -4899,7 +4899,7 @@
 [
 "${M64CTL}/fr_1800.bin",
 "m64ctl",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 1,
 1639
@@ -4907,7 +4907,7 @@
 [
 "${M64CTL}/fr_1800.bin",
 "m64ctl",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 1,
 1562
@@ -4923,7 +4923,7 @@
 [
 "${M64CTL}/fr_1800.bin",
 "m64ctl",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 1660
@@ -4947,7 +4947,7 @@
 [
 "${M64CTL}/full_a.bin",
 "m64ctl",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 1,
 1571
@@ -4955,7 +4955,7 @@
 [
 "${M64CTL}/full_a.bin",
 "m64ctl",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 1,
 1549
@@ -4963,7 +4963,7 @@
 [
 "${M64CTL}/full_a.bin",
 "m64ctl",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 1,
 1663
@@ -4971,7 +4971,7 @@
 [
 "${M64CTL}/full_a.bin",
 "m64ctl",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 1,
 1633
@@ -4979,7 +4979,7 @@
 [
 "${M64CTL}/full_a.bin",
 "m64ctl",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 1,
 1556
@@ -4995,7 +4995,7 @@
 [
 "${M64CTL}/full_a.bin",
 "m64ctl",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 1654
@@ -5003,7 +5003,7 @@
 [
 "${M64CTL}/full_b.bin",
 "m64ctl",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 1,
 1571
@@ -5011,7 +5011,7 @@
 [
 "${M64CTL}/full_b.bin",
 "m64ctl",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 1,
 1549
@@ -5019,7 +5019,7 @@
 [
 "${M64CTL}/full_b.bin",
 "m64ctl",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 1,
 1663
@@ -5027,7 +5027,7 @@
 [
 "${M64CTL}/full_b.bin",
 "m64ctl",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 1,
 1639
@@ -5035,7 +5035,7 @@
 [
 "${M64CTL}/full_b.bin",
 "m64ctl",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 1,
 1562
@@ -5051,7 +5051,7 @@
 [
 "${M64CTL}/full_b.bin",
 "m64ctl",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 1660
@@ -5059,7 +5059,7 @@
 [
 "${M64CTL}/menu_dl_p1.bin",
 "m64ctl",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 1,
 1577
@@ -5067,7 +5067,7 @@
 [
 "${M64CTL}/menu_dl_p1.bin",
 "m64ctl",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 1,
 1555
@@ -5075,7 +5075,7 @@
 [
 "${M64CTL}/menu_dl_p1.bin",
 "m64ctl",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 1,
 1670
@@ -5083,7 +5083,7 @@
 [
 "${M64CTL}/menu_dl_p1.bin",
 "m64ctl",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 1,
 1639
@@ -5091,7 +5091,7 @@
 [
 "${M64CTL}/menu_dl_p1.bin",
 "m64ctl",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 1,
 1562
@@ -5107,7 +5107,7 @@
 [
 "${M64CTL}/menu_dl_p1.bin",
 "m64ctl",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 1660
@@ -5115,7 +5115,7 @@
 [
 "${M64CTL}/rdram_T4.bin",
 "m64ctl",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 1,
 1571
@@ -5123,7 +5123,7 @@
 [
 "${M64CTL}/rdram_T4.bin",
 "m64ctl",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 1,
 1549
@@ -5131,7 +5131,7 @@
 [
 "${M64CTL}/rdram_T4.bin",
 "m64ctl",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 1,
 1663
@@ -5139,7 +5139,7 @@
 [
 "${M64CTL}/rdram_T4.bin",
 "m64ctl",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 1,
 1639
@@ -5147,7 +5147,7 @@
 [
 "${M64CTL}/rdram_T4.bin",
 "m64ctl",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 1,
 1562
@@ -5163,7 +5163,7 @@
 [
 "${M64CTL}/rdram_T4.bin",
 "m64ctl",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 1660
@@ -5171,7 +5171,7 @@
 [
 "${M64CTL}/rdram_carselect.bin",
 "m64ctl",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 1,
 1571
@@ -5179,7 +5179,7 @@
 [
 "${M64CTL}/rdram_carselect.bin",
 "m64ctl",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 1,
 1549
@@ -5187,7 +5187,7 @@
 [
 "${M64CTL}/rdram_carselect.bin",
 "m64ctl",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 1,
 1663
@@ -5195,7 +5195,7 @@
 [
 "${M64CTL}/rdram_carselect.bin",
 "m64ctl",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 1,
 1633
@@ -5203,7 +5203,7 @@
 [
 "${M64CTL}/rdram_carselect.bin",
 "m64ctl",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 1,
 1556
@@ -5219,7 +5219,7 @@
 [
 "${M64CTL}/rdram_carselect.bin",
 "m64ctl",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 1654
@@ -5227,7 +5227,7 @@
 [
 "${M64CTL}/rdram_carselect_ds.bin",
 "m64ctl",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 1,
 1571
@@ -5235,7 +5235,7 @@
 [
 "${M64CTL}/rdram_carselect_ds.bin",
 "m64ctl",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 1,
 1549
@@ -5243,7 +5243,7 @@
 [
 "${M64CTL}/rdram_carselect_ds.bin",
 "m64ctl",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 1,
 1663
@@ -5251,7 +5251,7 @@
 [
 "${M64CTL}/rdram_carselect_ds.bin",
 "m64ctl",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 1,
 1639
@@ -5259,7 +5259,7 @@
 [
 "${M64CTL}/rdram_carselect_ds.bin",
 "m64ctl",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 1,
 1562
@@ -5275,7 +5275,7 @@
 [
 "${M64CTL}/rdram_carselect_ds.bin",
 "m64ctl",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 1660
@@ -5283,7 +5283,7 @@
 [
 "${M64CTL}/rdram_menu.bin",
 "m64ctl",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 1,
 1571
@@ -5291,7 +5291,7 @@
 [
 "${M64CTL}/rdram_menu.bin",
 "m64ctl",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 1,
 1549
@@ -5299,7 +5299,7 @@
 [
 "${M64CTL}/rdram_menu.bin",
 "m64ctl",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 1,
 1663
@@ -5307,7 +5307,7 @@
 [
 "${M64CTL}/rdram_menu.bin",
 "m64ctl",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 1,
 1640
@@ -5315,7 +5315,7 @@
 [
 "${M64CTL}/rdram_menu.bin",
 "m64ctl",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 1,
 1563
@@ -5331,7 +5331,7 @@
 [
 "${M64CTL}/rdram_menu.bin",
 "m64ctl",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 1661
@@ -5339,7 +5339,7 @@
 [
 "${M64CTL}/rdram_new.bin",
 "m64ctl",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 1,
 1571
@@ -5347,7 +5347,7 @@
 [
 "${M64CTL}/rdram_new.bin",
 "m64ctl",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 1,
 1549
@@ -5355,7 +5355,7 @@
 [
 "${M64CTL}/rdram_new.bin",
 "m64ctl",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 1,
 1663
@@ -5363,7 +5363,7 @@
 [
 "${M64CTL}/rdram_new.bin",
 "m64ctl",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 1,
 1640
@@ -5371,7 +5371,7 @@
 [
 "${M64CTL}/rdram_new.bin",
 "m64ctl",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 1,
 1563
@@ -5387,7 +5387,7 @@
 [
 "${M64CTL}/rdram_new.bin",
 "m64ctl",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 1661
@@ -5395,7 +5395,7 @@
 [
 "${M64CTL}/rdram_race.bin",
 "m64ctl",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 1,
 1571
@@ -5403,7 +5403,7 @@
 [
 "${M64CTL}/rdram_race.bin",
 "m64ctl",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 1,
 1549
@@ -5411,7 +5411,7 @@
 [
 "${M64CTL}/rdram_race.bin",
 "m64ctl",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 1,
 1663
@@ -5419,7 +5419,7 @@
 [
 "${M64CTL}/rdram_race.bin",
 "m64ctl",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 1,
 1639
@@ -5427,7 +5427,7 @@
 [
 "${M64CTL}/rdram_race.bin",
 "m64ctl",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 1,
 1562
@@ -5443,7 +5443,7 @@
 [
 "${M64CTL}/rdram_race.bin",
 "m64ctl",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 1660
@@ -5451,7 +5451,7 @@
 [
 "${M64CTL}/rdram_race3.bin",
 "m64ctl",
-"graphics_chunk",
+"profile_battle_stats_accumulate",
 2148485500,
 1,
 1571
@@ -5459,7 +5459,7 @@
 [
 "${M64CTL}/rdram_race3.bin",
 "m64ctl",
-"graphics_chunk_b",
+"profile_obstacle_stats_accumulate",
 2148486028,
 1,
 1549
@@ -5467,7 +5467,7 @@
 [
 "${M64CTL}/rdram_race3.bin",
 "m64ctl",
-"audio_update_a",
+"stunt_stats_add",
 2148486548,
 1,
 1663
@@ -5475,7 +5475,7 @@
 [
 "${M64CTL}/rdram_race3.bin",
 "m64ctl",
-"assign_drones",
+"race_stats_commit_mode2",
 2148487148,
 1,
 1639
@@ -5483,7 +5483,7 @@
 [
 "${M64CTL}/rdram_race3.bin",
 "m64ctl",
-"place_cars_in_order",
+"race_distance_stats_commit",
 2148488384,
 1,
 1562
@@ -5499,7 +5499,7 @@
 [
 "${M64CTL}/rdram_race3.bin",
 "m64ctl",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 1660
@@ -5685,7 +5685,7 @@
 [
 "${ROOT}/game/frontend/fixtures/title.bin.gz",
 "fixture",
-"display_list_flush",
+"race_prepare_step",
 2148512456,
 6,
 655351
@@ -5741,7 +5741,7 @@
 [
 "${M64CTL}/fr_600.bin",
 "m64ctl",
-"display_list_flush",
+"race_prepare_step",
 2148512456,
 6,
 605419
@@ -5765,7 +5765,7 @@
 [
 "${M64CTL}/test_d.bin",
 "m64ctl",
-"display_list_flush",
+"race_prepare_step",
 2148512456,
 6,
 596247
@@ -6177,11 +6177,11 @@
 14499
 ]
 ],
-"graphics_chunk": [
+"profile_battle_stats_accumulate": [
 [
 "${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 697
@@ -6205,7 +6205,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 697
@@ -6229,7 +6229,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 697
@@ -6253,7 +6253,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 697
@@ -6277,7 +6277,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 697
@@ -6301,7 +6301,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 697
@@ -6325,7 +6325,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 697
@@ -6349,7 +6349,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 697
@@ -6373,7 +6373,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 697
@@ -6397,7 +6397,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
-"track_lighting_setup",
+"results_stats_commit_by_mode",
 2148491000,
 1,
 697
@@ -6419,7 +6419,7 @@
 7224
 ]
 ],
-"particle_lifetime_set": [
+"view_frame_quads_create": [
 [
 "${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz",
 "fixture",
@@ -6455,7 +6455,7 @@
 [
 "${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 48333
@@ -6551,7 +6551,7 @@
 [
 "${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 46550
@@ -6599,7 +6599,7 @@
 [
 "${M64CTL}/c1.bin",
 "m64ctl",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 35671
@@ -6679,7 +6679,7 @@
 [
 "${M64CTL}/rdram_carselect.bin",
 "m64ctl",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 46550
@@ -6727,7 +6727,7 @@
 [
 "${M64CTL}/rdram_carselect_ds.bin",
 "m64ctl",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 48333
@@ -6791,7 +6791,7 @@
 [
 "${M64CTL}/s_before.bin",
 "m64ctl",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 35569
@@ -6821,11 +6821,11 @@
 44538
 ]
 ],
-"particle_render": [
+"video_options_names_layout": [
 [
 "${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 20187
@@ -6841,7 +6841,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 20187
@@ -6857,7 +6857,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 20187
@@ -6873,7 +6873,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 20187
@@ -6889,7 +6889,7 @@
 [
 "${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 20187
@@ -6905,7 +6905,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 20187
@@ -6921,7 +6921,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 20187
@@ -6937,7 +6937,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 20187
@@ -6953,7 +6953,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 20187
@@ -6969,7 +6969,7 @@
 [
 "${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 20187
@@ -6985,7 +6985,7 @@
 [
 "${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 28150
@@ -7001,7 +7001,7 @@
 [
 "${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 48333
@@ -7017,7 +7017,7 @@
 [
 "${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 46550
@@ -7033,7 +7033,7 @@
 [
 "${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 28150
@@ -7049,7 +7049,7 @@
 [
 "${M64CTL}/ai_live.bin",
 "m64ctl",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 28150
@@ -7065,7 +7065,7 @@
 [
 "${M64CTL}/c1.bin",
 "m64ctl",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 35671
@@ -7081,7 +7081,7 @@
 [
 "${M64CTL}/fr_1500.bin",
 "m64ctl",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 28150
@@ -7097,7 +7097,7 @@
 [
 "${M64CTL}/fr_1800.bin",
 "m64ctl",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 28150
@@ -7113,7 +7113,7 @@
 [
 "${M64CTL}/full_a.bin",
 "m64ctl",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 28150
@@ -7129,7 +7129,7 @@
 [
 "${M64CTL}/full_b.bin",
 "m64ctl",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 28150
@@ -7145,7 +7145,7 @@
 [
 "${M64CTL}/rdram_T4.bin",
 "m64ctl",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 28150
@@ -7161,7 +7161,7 @@
 [
 "${M64CTL}/rdram_carselect.bin",
 "m64ctl",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 46550
@@ -7177,7 +7177,7 @@
 [
 "${M64CTL}/rdram_carselect_ds.bin",
 "m64ctl",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 48333
@@ -7193,7 +7193,7 @@
 [
 "${M64CTL}/rdram_menu.bin",
 "m64ctl",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 28150
@@ -7209,7 +7209,7 @@
 [
 "${M64CTL}/rdram_new.bin",
 "m64ctl",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 28150
@@ -7225,7 +7225,7 @@
 [
 "${M64CTL}/rdram_race.bin",
 "m64ctl",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 28150
@@ -7241,7 +7241,7 @@
 [
 "${M64CTL}/rdram_race3.bin",
 "m64ctl",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 28150
@@ -7257,7 +7257,7 @@
 [
 "${M64CTL}/s_before.bin",
 "m64ctl",
-"particle_collision",
+"video_options_screen_setup",
 2148239392,
 1,
 35569
@@ -7275,7 +7275,7 @@
 [
 "${ROOT}/game/frontend/fixtures/title.bin.gz",
 "fixture",
-"display_list_flush",
+"race_prepare_step",
 2148512456,
 1,
 655351
@@ -7283,7 +7283,7 @@
 [
 "${M64CTL}/fr_600.bin",
 "m64ctl",
-"display_list_flush",
+"race_prepare_step",
 2148512456,
 1,
 605419
@@ -7291,13 +7291,13 @@
 [
 "${M64CTL}/test_d.bin",
 "m64ctl",
-"display_list_flush",
+"race_prepare_step",
 2148512456,
 1,
 596247
 ]
 ],
-"skid_mark_render": [
+"race_hud_and_hint_update": [
 [
 "${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
@@ -7469,7 +7469,7 @@
 [
 "${ROOT}/game/frontend/fixtures/title.bin.gz",
 "fixture",
-"debug_collision",
+"attract_state_run",
 2148519972,
 1,
 101865
@@ -7477,7 +7477,7 @@
 [
 "${ROOT}/game/frontend/fixtures/title.bin.gz",
 "fixture",
-"input_aux_handler",
+"fe_screen_dispatch",
 2148520504,
 1,
 102426
@@ -7525,7 +7525,7 @@
 [
 "${M64CTL}/fr_600.bin",
 "m64ctl",
-"debug_collision",
+"attract_state_run",
 2148519972,
 1,
 107454
@@ -7533,7 +7533,7 @@
 [
 "${M64CTL}/fr_600.bin",
 "m64ctl",
-"input_aux_handler",
+"fe_screen_dispatch",
 2148520504,
 1,
 108030
@@ -7549,7 +7549,7 @@
 [
 "${M64CTL}/test_d.bin",
 "m64ctl",
-"debug_collision",
+"attract_state_run",
 2148519972,
 1,
 60868
@@ -7557,13 +7557,13 @@
 [
 "${M64CTL}/test_d.bin",
 "m64ctl",
-"input_aux_handler",
+"fe_screen_dispatch",
 2148520504,
 1,
 61432
 ]
 ],
-"time_result_display": [
+"options_title_box_place": [
 [
 "${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",

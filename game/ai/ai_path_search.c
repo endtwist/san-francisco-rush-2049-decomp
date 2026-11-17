@@ -30,7 +30,7 @@
 
 static s16 next_point(s16 i, s16 path)
 {
-    return (s16)pp_call_i(0x800B9338u, "ii", "path_section_next", 2, pp_ai((u32)(s32)i), pp_ai((u32)(s32)path));
+    return (s16)pp_call_i(0x800B9338u, "ii", "path_point_next", 2, pp_ai((u32)(s32)i), pp_ai((u32)(s32)path));
 }
 static u32 point_addr(s16 path, s16 i) { return LDUW(PATHS + 8 * (u32)(s32)path + 4) + (u32)(s32)i * 8u; }
 

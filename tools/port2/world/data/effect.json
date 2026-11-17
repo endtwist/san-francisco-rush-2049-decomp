@@ -35,7 +35,7 @@
   "paths": 7,
   "writing": 12
  },
- "display_list_flush": {
+ "race_prepare_step": {
   "bytes": 68588,
   "diffs": 6,
   "paths": 6,
@@ -47,13 +47,13 @@
   "paths": 1,
   "writing": 12
  },
- "emitter_update": {
+ "hud_time_remaining_clock": {
   "bytes": 1504,
   "diffs": 8,
   "paths": 2,
   "writing": 8
  },
- "entity_anim_texture": {
+ "car_anim_slot_update": {
   "bytes": 144,
   "diffs": 32,
   "paths": 3,
@@ -203,19 +203,19 @@
   "paths": 1,
   "writing": 12
  },
- "game_results_render": {
+ "audio_options_draw": {
   "bytes": 2856,
   "diffs": 10,
   "paths": 1,
   "writing": 10
  },
- "gfx_setup_e700": {
+ "snd_cmd_music_fade_handle": {
   "bytes": 311,
   "diffs": 12,
   "paths": 2,
   "writing": 12
  },
- "graphics_chunk": {
+ "profile_battle_stats_accumulate": {
   "bytes": 70,
   "diffs": 10,
   "paths": 1,
@@ -227,13 +227,13 @@
   "paths": 2,
   "writing": 0
  },
- "particle_lifetime_set": {
+ "view_frame_quads_create": {
   "bytes": 7947,
   "diffs": 20,
   "paths": 7,
   "writing": 20
  },
- "particle_render": {
+ "video_options_names_layout": {
   "bytes": 80,
   "diffs": 20,
   "paths": 1,
@@ -245,19 +245,19 @@
   "paths": 3,
   "writing": 28
  },
- "place_cars_in_order": {
+ "race_distance_stats_commit": {
   "bytes": 29,
   "diffs": 8,
   "paths": 3,
   "writing": 8
  },
- "skid_mark_render": {
+ "race_hud_and_hint_update": {
   "bytes": 6458,
   "diffs": 22,
   "paths": 4,
   "writing": 2
  },
- "time_result_display": {
+ "options_title_box_place": {
   "bytes": 2020,
   "diffs": 20,
   "paths": 2,

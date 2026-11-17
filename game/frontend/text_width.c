@@ -20,7 +20,7 @@ s32 pp_text_width(u32 str, s16 maxlen)
         s32 step;
         s32 prev;
         u32 s;
-        pp_call_v(0x800B3D18u, "i", "sound_update_channel", 1, pp_ai(0));
+        pp_call_v(0x800B3D18u, "i", "text_font_tables_refresh", 1, pp_ai(0));
         pos = 0;
         if (pp_ld_u8(str + 0 * 1u) == 255)
             {

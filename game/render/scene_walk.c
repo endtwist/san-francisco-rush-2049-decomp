@@ -21,7 +21,7 @@
  *   render_display_list emits the display list of one texture or model part
  *   asin_acos_kernel    asin (flag 0) or acos (flag 1) by a rational
  *                       approximation, with the constants at 0x8011F010
- *   node-model routine  (pp_particle_system) draws one node's model: picks the
+ *   node-model routine  (pp_scene_node_model_draw) draws one node's model: picks the
  *                       level of detail from its distance to the view, fades the
  *                       primitive alpha, sets the texture and palette and emits
  *                       the display list; returns 1 if it drew
@@ -30,14 +30,14 @@
  * ROM: 0x80099B30 (204 bytes)  tex_tlut_load
  * ROM: 0x80099BFC (10236 bytes)  render_display_list
  * ROM: 0x8009C3F8 (452 bytes)  asin_acos_kernel
- * ROM: 0x8009C8F0 (2900 bytes)  particle_system
+ * ROM: 0x8009C8F0 (2900 bytes)  scene_node_model_draw
  */
 #include "pp_rt.h"
 
 static void pp_tex_tlut_load(u32 gfxp, u32 tex);
 static void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 palettes);
 static f32 pp_asin_acos_kernel(f32 x, s32 flag);
-static s32 pp_particle_system(u32 gp, u32 parent, s32 count, s32 flag, u32 node, s32 view, u32 pal);
+static s32 pp_scene_node_model_draw(u32 gp, u32 parent, s32 count, s32 flag, u32 node, s32 view, u32 pal);
 s32 pp_scene_walk(u32 gp, u32 parent, u32 node, s32 view, s32 count, s32 more_in, s32 flags6, u32 pal);
 
 /* tex_tlut_load: see game/render/tex_tlut_load.c. */
@@ -1166,9 +1166,9 @@ f32 pp_asin_acos_kernel(f32 x, s32 flag)
     }
 }
 
-/* particle_system: draws one scene node's model (level of detail, alpha fade, texture, display list). */
+/* scene_node_model_draw: draws one scene node's model (level of detail, alpha fade, texture, display list). */
 static
-s32 pp_particle_system(u32 gp, u32 parent, s32 count, s32 flag, u32 node, s32 view, u32 pal)
+s32 pp_scene_node_model_draw(u32 gp, u32 parent, s32 count, s32 flag, u32 node, s32 view, u32 pal)
 {
     PP_FRAME(_fp, 40);
     {
@@ -1253,7 +1253,7 @@ s32 pp_particle_system(u32 gp, u32 parent, s32 count, s32 flag, u32 node, s32 vi
                                 if (pp_ld_u32(node + 0 /*Node.flags*/) & 524288)
                                     {
                                         v = 0x80150B70u + (u32)view * 152u;
-                                        pp_call_v(0x8009C5E0u, "ifffffffff", "camera_update_d", 10, pp_ai(pp_ld_u32(0x8015B250u) + 640 /*.la*/ + (u32)pp_ld_s8(0x80124F84u) * 32u), pp_af(-pp_ld_f32(v + 36 /*.pos*/ + 0 * 4u)), pp_af(pp_ld_f32(v + 36 /*.pos*/ + 1 * 4u)), pp_af(pp_ld_f32(v + 36 /*.pos*/ + 2 * 4u)), pp_af(-pp_ld_f32(0x80124F78u + 0 * 4u)), pp_af(pp_ld_f32(0x80124F78u + 1 * 4u)), pp_af(pp_ld_f32(0x80124F78u + 2 * 4u)), pp_af(0.0f), pp_af(1.0f), pp_af(0.0f));
+                                        pp_call_v(0x8009C5E0u, "ifffffffff", "gfx_lookat_build", 10, pp_ai(pp_ld_u32(0x8015B250u) + 640 /*.la*/ + (u32)pp_ld_s8(0x80124F84u) * 32u), pp_af(-pp_ld_f32(v + 36 /*.pos*/ + 0 * 4u)), pp_af(pp_ld_f32(v + 36 /*.pos*/ + 1 * 4u)), pp_af(pp_ld_f32(v + 36 /*.pos*/ + 2 * 4u)), pp_af(-pp_ld_f32(0x80124F78u + 0 * 4u)), pp_af(pp_ld_f32(0x80124F78u + 1 * 4u)), pp_af(pp_ld_f32(0x80124F78u + 2 * 4u)), pp_af(0.0f), pp_af(1.0f), pp_af(0.0f));
                                         {
                                             {
                                                 u32 _g = ({ u32 _t1 = _fp + 0; u32 _o = pp_ld_u32(_t1); u32 _n = _o + 8; pp_st_u32(_t1, _n); _o; });
@@ -1762,7 +1762,7 @@ s32 pp_scene_walk(u32 gp, u32 parent, u32 node, s32 view, s32 count, s32 more_in
                                     ;
                                     total = 0;
                                 }
-                        total = total + pp_particle_system(_fp + 0, parent, count, flags6, node, view, pp_ld_u32(node + 56 /*Node.pal*/) != 0 ? pp_ld_u32(node + 56 /*Node.pal*/) : pal);
+                        total = total + pp_scene_node_model_draw(_fp + 0, parent, count, flags6, node, view, pp_ld_u32(node + 56 /*Node.pal*/) != 0 ? pp_ld_u32(node + 56 /*Node.pal*/) : pal);
                     }
                 else
                     {

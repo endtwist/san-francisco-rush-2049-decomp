@@ -23,7 +23,7 @@
 static void font(u32 f) { CI(0x800B42F0u, "i", "font_size_set", 1, A(f)); }
 static void colour(u32 c) { CV(0x800B74A0u, "i", "text_color_set", 1, A(c)); }
 static void text_at(s32 x, s32 y, u32 s) { CV(0x800B71D4u, "iii", "text_draw", 3, A((u32)(s32)(s16)x), A((u32)(s32)(s16)y), A(s)); }
-static s32 centre_x(u32 s, s32 x) { return (s32)CI(0x800B71A0u, "ii", "sound_pitch_diff_halved", 2, A(s), A((u32)(s32)(s16)x)); }
+static s32 centre_x(u32 s, s32 x) { return (s32)CI(0x800B71A0u, "ii", "text_center_x", 2, A(s), A((u32)(s32)(s16)x)); }
 static u32 width(u32 s) { return CI(0x800B3FA4u, "ii", "text_width", 2, A(s), A(0xFFFFFFFFu)); }
 static s32 line_h(void) { return (s32)CI(0x800B3F50u, "", "text_line_height", 0); }
 static void mode(u32 a, u32 b) { CV(0x800B669Cu, "ii", "text_mode_set", 2, A(a), A(b)); }
@@ -137,7 +137,7 @@ s32 fe_cir_draw(u32 a0)
         mode(1, 3);
         font(0xB);
         colour(1);
-        CV(0x800BE078u, "iiiiiii", "camera_auto_follow", 7, A(0xA0), A(0x3B), A(0x8C), A(0x4E), A(0xFFFFFFFFu), A(0), A(txt(0x180)));
+        CV(0x800BE078u, "iiiiiii", "text_draw_wrapped", 7, A(0xA0), A(0x3B), A(0x8C), A(0x4E), A(0xFFFFFFFFu), A(0), A(txt(0x180)));
         s32 h = line_h();
         s32 s5 = h * 5 + 0x3B;
         colour(pp_ld_s8(0x803BADC4u) != 0 ? 0x16 : 1);
@@ -332,7 +332,7 @@ void fe_cir_standings(void)
         else
             CI(0x800BE6A4u, "ii", "text_strcpy", 2, A(s7), A(pp_ld_u32(0x801147C8u + 4u * pp_ld_u8(rec))));
         s32 x1 = (s16)(x0 + 0xF);
-        CV(0x800BE9A0u, "iiii", "text_clip", 4, A((u32)(s32)(s16)x1), A((u32)(s32)(s16)(y + 2)), A(0x78), A(s7));
+        CV(0x800BE9A0u, "iiii", "text_draw_fitted", 4, A((u32)(s32)(s16)x1), A((u32)(s32)(s16)(y + 2)), A(0x78), A(s7));
         race = pp_ld_s16(0x803B9A84u);
         u32 pts = pp_ld_s8(pp_ld_u32(PROG) + 9) == race ? pp_ld_u16(rec + 2) : pp_ld_u8(rec + (u32)race + 0x1C);
         CV(0x800B4360u, "iii", "text_sprintf", 3, A(s4), A(0x803B8790u), A(pts));

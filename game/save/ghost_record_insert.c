@@ -62,7 +62,7 @@ void pp_ghost_record_insert(u32 entry, u32 payload)
                 pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(pp_ld_u32(row + (u32)i * 4u) + 10 /*Record44.name*/), pp_ai(entry + 22 /*Header88.name*/), pp_ai(13));
                 pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(pp_ld_u32(row + (u32)i * 4u) + 24 /*Record44.ident*/), pp_ai(entry + 40 /*Header88.ident*/), pp_ai(8));
                 pp_st_f32(pp_ld_u32(row + (u32)i * 4u) + 32 /*Record44.score*/, pp_ld_f32(entry + 56 /*Header88.score*/));
-                pp_st_u32(pp_ld_u32(row + (u32)i * 4u) + 40 /*Record44.handle*/, pp_call_i(0x800974ECu, "ii", "heap_alloc_clear", 2, pp_ai(0), pp_ai((u32)(s32)(pp_ld_u32(entry + 60 /*Header88.bytes*/) + 88u))));
+                pp_st_u32(pp_ld_u32(row + (u32)i * 4u) + 40 /*Record44.handle*/, pp_call_i(0x800974ECu, "ii", "heap_handle_alloc", 2, pp_ai(0), pp_ai((u32)(s32)(pp_ld_u32(entry + 60 /*Header88.bytes*/) + 88u))));
                 pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(pp_ld_u32(pp_ld_u32(pp_ld_u32(row + (u32)i * 4u) + 40 /*Record44.handle*/))), pp_ai(entry), pp_ai(88u));
                 pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(pp_ld_u32(pp_ld_u32(pp_ld_u32(row + (u32)i * 4u) + 40 /*Record44.handle*/)) + 88u * 1u), pp_ai(payload), pp_ai(pp_ld_u32(entry + 60 /*Header88.bytes*/)));
                 pp_st_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(row + (u32)i * 4u) + 40 /*Record44.handle*/)) + 76 /*Header88.offset*/, 0);

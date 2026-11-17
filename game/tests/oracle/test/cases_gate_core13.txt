@@ -15,25 +15,25 @@ direct PointInBody ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_menus_fun
 direct PointInBody ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_menus_func_800CEC8C_0.bin.gz 0x8014B260 0x80032488 f:0x1.4000000000000p+2 patch=w:8014B354:41C80000  # core13 killgen read2: kills ' + ' -> ' - ' line 20, ' + ' -> ' - ' line 24
 direct PointInBody ${COV1_PATCHED}/dlhead_race_t1.bin 0x80142728 0x80151AA8 f:0.0  # core13 killgen arg: kills ' < ' -> ' <= ' line 25
 direct UpdateActiveObjects ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_01.bin.gz patch=w:80149788:0  # core13 killgen read2: kills ' > ' -> ' >= ' line 21
-capture camera_follow_target ${ROOT}/dumps/m64ctl/fr_1800.bin 800E56F8 1 0 patch=w:8014A888:80000000  # core13 killgen read2: kills ' < ' -> ' <= ' line 62
-capture camera_follow_target ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 3 patch=w:8014A888:80000000  # core13 killgen read2: kills ' < ' -> ' <= ' line 62
-capture camera_zoom_fov ${ROOT}/dumps/m64ctl/cars/car_06.bin 800DD0C0 1 0 patch=b:802EF7F4:E  # core13 killgen const: kills ' * ' -> ' + ' line 66
-capture camera_zoom_fov ${ROOT}/dumps/m64ctl/cars/car_06.bin 800DD0C0 1 0 patch=b:802EF80A:99  # core13 killgen read2: kills ' * ' -> ' + ' line 66
-entry camera_zoom_fov ${ROOT}/dumps/harvest10/walls/keep/r1/attract/cap/camera_zoom_fov_0.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/attract/cap/camera_zoom_fov_0.regs patch=h:80149914:802D,h:801498FE:8022  # core13 killgen pair: kills 'pp_ld_u8(' -> 'pp_ld_s8(' line 62
-entry camera_zoom_fov ${ROOT}/dumps/harvest10/walls/keep/r1/attract/cap/camera_zoom_fov_0.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/attract/cap/camera_zoom_fov_0.regs patch=b:80279E2E:13  # core13 killgen read2: kills 'pp_ld_u8(' -> 'pp_ld_s8(' line 62
-capture physics_velocity_integrate_b ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800B1F30 1 0 patch=h:801529A8:FFFF  # core13 killgen read: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 150, 'pp_ld_s16(' -> 'pp_ld_u16(' line 151, 'pp_ld_s16(' -> 'pp_ld_u16(' line 152
-capture physics_velocity_integrate_b ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_stunt1_t04.bin.gz 800B1F30 1 0 patch=h:801529A8:FFFF  # core13 killgen read: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 150, 'pp_ld_s16(' -> 'pp_ld_u16(' line 151, 'pp_ld_s16(' -> 'pp_ld_u16(' line 152
-capture physics_velocity_integrate_c ${ROOT}/game/tests/oracle/coverage/3/fixtures/modes_sr6.bin.gz 800B0180 1 0 patch=h:80152990:FF  # core13 killgen read2: kills ' + ' -> ' - ' line 154
-capture physics_velocity_integrate_d ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_obstacle1_t08.bin.gz 800B1F30 1 0 patch=h:80152978:49  # core13 killgen equal: kills ' + ' -> ' - ' line 154
-capture physics_velocity_integrate_d ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_obstacle1_t08.bin.gz 800B1F30 1 0 regs=a0:8015296E  # core13 killgen arg2: kills ' + ' -> ' - ' line 154
-capture physics_velocity_integrate_d ${ROOT}/dumps/m64ctl/rdram_race3.bin 800B1F30 1 0 patch=h:80152978:15  # core13 killgen const: kills ' + ' -> ' - ' line 155
-capture physics_velocity_integrate_d ${ROOT}/dumps/m64ctl/rdram_T4.bin 800B1F30 1 0 patch=h:80152978:15  # core13 killgen const: kills ' + ' -> ' - ' line 155
-capture physics_velocity_integrate_e ${ROOT}/dumps/m64ctl/full_a.bin 800B1F30 1 0 patch=h:80152960:FF  # core13 killgen read2: kills ' + ' -> ' - ' line 155
-capture physics_velocity_integrate_e ${ROOT}/dumps/m64ctl/full_a.bin 800B1F30 1 0 patch=h:80152960:15  # core13 killgen const: kills ' + ' -> ' - ' line 155
-capture physics_velocity_integrate_e ${ROOT}/dumps/m64ctl/full_a.bin 800B1F30 1 0 patch=h:80152960:FFFF  # core13 killgen read: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 153
-capture physics_velocity_integrate_e ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800B1F30 1 0 patch=h:80152960:FFFF  # core13 killgen read: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 153
-capture physics_velocity_integrate_f ${ROOT}/dumps/m64ctl/fr_1500.bin 800B1F30 1 0 patch=h:80152948:FF  # core13 killgen read2: kills ' + ' -> ' - ' line 155
-capture physics_velocity_integrate_f ${ROOT}/dumps/m64ctl/fr_1500.bin 800B1F30 1 0 patch=h:80152948:15  # core13 killgen const: kills ' + ' -> ' - ' line 155
+capture tire_force_calc ${ROOT}/dumps/m64ctl/fr_1800.bin 800E56F8 1 0 patch=w:8014A888:80000000  # core13 killgen read2: kills ' < ' -> ' <= ' line 62
+capture tire_force_calc ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 3 patch=w:8014A888:80000000  # core13 killgen read2: kills ' < ' -> ' <= ' line 62
+capture text_wrap_line_count ${ROOT}/dumps/m64ctl/cars/car_06.bin 800DD0C0 1 0 patch=b:802EF7F4:E  # core13 killgen const: kills ' * ' -> ' + ' line 66
+capture text_wrap_line_count ${ROOT}/dumps/m64ctl/cars/car_06.bin 800DD0C0 1 0 patch=b:802EF80A:99  # core13 killgen read2: kills ' * ' -> ' + ' line 66
+entry text_wrap_line_count ${ROOT}/dumps/harvest10/walls/keep/r1/attract/cap/camera_zoom_fov_0.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/attract/cap/camera_zoom_fov_0.regs patch=h:80149914:802D,h:801498FE:8022  # core13 killgen pair: kills 'pp_ld_u8(' -> 'pp_ld_s8(' line 62
+entry text_wrap_line_count ${ROOT}/dumps/harvest10/walls/keep/r1/attract/cap/camera_zoom_fov_0.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/attract/cap/camera_zoom_fov_0.regs patch=b:80279E2E:13  # core13 killgen read2: kills 'pp_ld_u8(' -> 'pp_ld_s8(' line 62
+capture car_spark_bottom_update ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800B1F30 1 0 patch=h:801529A8:FFFF  # core13 killgen read: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 150, 'pp_ld_s16(' -> 'pp_ld_u16(' line 151, 'pp_ld_s16(' -> 'pp_ld_u16(' line 152
+capture car_spark_bottom_update ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_stunt1_t04.bin.gz 800B1F30 1 0 patch=h:801529A8:FFFF  # core13 killgen read: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 150, 'pp_ld_s16(' -> 'pp_ld_u16(' line 151, 'pp_ld_s16(' -> 'pp_ld_u16(' line 152
+capture car_spark_update_tire2 ${ROOT}/game/tests/oracle/coverage/3/fixtures/modes_sr6.bin.gz 800B0180 1 0 patch=h:80152990:FF  # core13 killgen read2: kills ' + ' -> ' - ' line 154
+capture car_spark_update_tire0 ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_obstacle1_t08.bin.gz 800B1F30 1 0 patch=h:80152978:49  # core13 killgen equal: kills ' + ' -> ' - ' line 154
+capture car_spark_update_tire0 ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_obstacle1_t08.bin.gz 800B1F30 1 0 regs=a0:8015296E  # core13 killgen arg2: kills ' + ' -> ' - ' line 154
+capture car_spark_update_tire0 ${ROOT}/dumps/m64ctl/rdram_race3.bin 800B1F30 1 0 patch=h:80152978:15  # core13 killgen const: kills ' + ' -> ' - ' line 155
+capture car_spark_update_tire0 ${ROOT}/dumps/m64ctl/rdram_T4.bin 800B1F30 1 0 patch=h:80152978:15  # core13 killgen const: kills ' + ' -> ' - ' line 155
+capture car_spark_update_tire3 ${ROOT}/dumps/m64ctl/full_a.bin 800B1F30 1 0 patch=h:80152960:FF  # core13 killgen read2: kills ' + ' -> ' - ' line 155
+capture car_spark_update_tire3 ${ROOT}/dumps/m64ctl/full_a.bin 800B1F30 1 0 patch=h:80152960:15  # core13 killgen const: kills ' + ' -> ' - ' line 155
+capture car_spark_update_tire3 ${ROOT}/dumps/m64ctl/full_a.bin 800B1F30 1 0 patch=h:80152960:FFFF  # core13 killgen read: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 153
+capture car_spark_update_tire3 ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800B1F30 1 0 patch=h:80152960:FFFF  # core13 killgen read: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 153
+capture car_spark_update_tire1 ${ROOT}/dumps/m64ctl/fr_1500.bin 800B1F30 1 0 patch=h:80152948:FF  # core13 killgen read2: kills ' + ' -> ' - ' line 155
+capture car_spark_update_tire1 ${ROOT}/dumps/m64ctl/fr_1500.bin 800B1F30 1 0 patch=h:80152948:15  # core13 killgen const: kills ' + ' -> ' - ' line 155
 capture scene_node_find_prev ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800D58CC 1 0 patch=w:80156990:3D  # core13 killgen read: kills ' < ' -> ' <= ' line 32
 capture scene_node_find_prev ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800D58CC 1 0 regs=a0:FFFFFFFF  # core13 killgen arg2: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 25
 capture scene_node_find_prev ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800D58CC 1 1 regs=a0:FFFFFFFF  # core13 killgen arg2: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 25
@@ -57,8 +57,8 @@ direct track_coin_collected ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_
 direct track_coin_collected ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_stunt_func_800F7A98_0.bin.gz 0x0 0x0 patch=h:80218F68:FFFF  # core13 killgen read: kills ' + ' -> ' - ' line 39
 direct pak_insert_poll ${ROOT}/game/battle/fixtures/battle_k1.bin.gz patch=b:80144336:2  # core13 killgen read: kills ' + ' -> ' - ' line 23
 direct pak_insert_poll ${ROOT}/game/battle/fixtures/battle_k1.bin.gz patch=b:80144336:81  # core13 killgen read: kills ' + ' -> ' - ' line 23
-capture entity_collision_detect ${ROOT}/dumps/physai/walls/battle1_t0361.bin 800B0868 1 0 patch=h:80138A08:3  # core13 killgen read: kills ' + ' -> ' - ' line 22
-capture entity_collision_detect ${ROOT}/dumps/physai/walls/battle1_t0361.bin 800B0868 1 0 patch=h:80138A08:1  # core13 killgen read: kills ' + ' -> ' - ' line 22
+capture explosion_ring_update ${ROOT}/dumps/physai/walls/battle1_t0361.bin 800B0868 1 0 patch=h:80138A08:3  # core13 killgen read: kills ' + ' -> ' - ' line 22
+capture explosion_ring_update ${ROOT}/dumps/physai/walls/battle1_t0361.bin 800B0868 1 0 patch=h:80138A08:1  # core13 killgen read: kills ' + ' -> ' - ' line 22
 capture DeathCam ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00200_ds.bin.gz 800EB90C 1 0 patch=b:80152B74:1  # core13 killgen read: kills ' + ' -> ' - ' line 119, ' + ' -> ' - ' line 121, ' + ' -> ' - ' line 124
 capture DeathCam ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00200_ds.bin.gz 800EB90C 1 0 patch=b:80152B74:FF  # core13 killgen read: kills ' + ' -> ' - ' line 119, ' + ' -> ' - ' line 121, ' + ' -> ' - ' line 124
 capture model_record_f10_get ${ROOT}/dumps/m64ctl/test_d.bin 800B2DF8 1 2 patch=b:80140BDC:C  # core13 killgen read2: kills ' >= ' -> ' > ' line 20
@@ -74,13 +74,13 @@ capture path_point_prev ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-stunt_
 capture path_point_prev ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-stunt_obstacle1riceb_t02.bin.gz 800E6AF8 1 1 patch=h:80151CEA:8000  # core13 killgen read: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 16
 capture matrix_heading ${ROOT}/dumps/m64ctl/fr_1500.bin 800E543C 1 0 patch=w:8014A8E0:0  # core13 killgen read: kills ' + ' -> ' - ' line 17
 direct matrix_heading ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800C4180_0.bin.gz 0x8014A8C8 0x800323E4 patch=w:8014A8E0:0  # core13 killgen read: kills ' + ' -> ' - ' line 17
-direct listener_position_set ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_obstacle1_t04.bin.gz 0x0  # core13 killgen arg: kills ' < ' -> ' <= ' line 33
-direct listener_position_set ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_4700.bin.gz 0  # core13 killgen arg: kills ' < ' -> ' <= ' line 33
+direct movcoll_restore_tag ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_obstacle1_t04.bin.gz 0x0  # core13 killgen arg: kills ' < ' -> ' <= ' line 33
+direct movcoll_restore_tag ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_4700.bin.gz 0  # core13 killgen arg: kills ' < ' -> ' <= ' line 33
 direct path_nearest_point_set ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 0x8013B048 0xFFFFFFFF 0xFFFFCA78 patch=h:801535C8:FFFF  # core13 killgen read2: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 49
 capture longest_match ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_car_12_race.bin.gz 800AAE68 1 2 pregs=a0:0x80700000,a1:0x900,a2:0x80740000,a3:0x900,sp+16:9,sp+20:10,sp+24:4 args=a1,a0 patch=w:80385994:103  # core13 killgen read: kills ' > ' -> ' >= ' line 51
 capture longest_match ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_car_12_race.bin.gz 800AAE68 1 2 pregs=a0:0x80700000,a1:0x900,a2:0x80740000,a3:0x900,sp+16:9,sp+20:10,sp+24:4 args=a1,a0 patch=w:80385994:80000102  # core13 killgen read: kills ' > ' -> ' >= ' line 51
-capture race_setup_2 ${ROOT}/dumps/m64ctl/test_d.bin 800FD024 1 1 patch=w:8014DF14:43C2EB88  # core13 killgen equal: kills ' == ' -> ' != ' line 33, ' + ' -> ' - ' line 82, ' + ' -> ' - ' line 115
-capture race_setup_2 ${ROOT}/dumps/m64ctl/fr_600.bin 800FD024 1 2 patch=w:8014DAB4:42C80000  # core13 killgen read2: kills ' == ' -> ' != ' line 33, ' + ' -> ' - ' line 82, ' + ' -> ' - ' line 115
+capture race_car_object_hit_test ${ROOT}/dumps/m64ctl/test_d.bin 800FD024 1 1 patch=w:8014DF14:43C2EB88  # core13 killgen equal: kills ' == ' -> ' != ' line 33, ' + ' -> ' - ' line 82, ' + ' -> ' - ' line 115
+capture race_car_object_hit_test ${ROOT}/dumps/m64ctl/fr_600.bin 800FD024 1 2 patch=w:8014DAB4:42C80000  # core13 killgen read2: kills ' == ' -> ' != ' line 33, ' + ' -> ' - ' line 82, ' + ' -> ' - ' line 115
 entry pqdownheap ${ROOT}/dumps/harvest10/misc/ghost/cap/func_800A928C_0.bin.gz ${ROOT}/dumps/harvest10/misc/ghost/cap/func_800A928C_0.regs patch=w:803BC7D4:74  # core13 killgen read: kills ' <= ' -> ' < ' line 18
 direct surface_push_apply ${ROOT}/game/frontend/fixtures/car.bin.gz 0x80146150 patch=w:80146798:80000000  # core13 killgen read2: kills ' + ' -> ' - ' line 62
 capture players_frame_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 800D5A04 1 0 patch=b:80152744:7  # core13 killgen read: kills ' < ' -> ' <= ' line 19
@@ -118,9 +118,9 @@ direct asin_acos_kernel ${ROOT}/game/battle/fixtures/race_t1.bin.gz f:-0x0p+0 1 
 direct pak_note_block_checksum_update ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 0x80146150 patch=w:8013A71C:FFFFFFFF  # core13 killgen poison: kills ' + ' -> ' - ' line 65
 direct pak_note_block_checksum_update ${ROOT}/dumps/m64ctl/fr_1500.bin 0x80146150 patch=w:8013A71C:FFFFFFFF  # core13 killgen poison: kills ' + ' -> ' - ' line 65
 direct frame_callbacks_init ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_menus_func_800B73E4_0.bin.gz patch=w:80155210:FFFFFFFF  # core13 designed: the word just past the 10-slot table (slot 10) set; the ROM clears slots 0..9 only (line 20 i < 10 vs i <= 10)
-capture mode_byte2_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800ED804 1 0 regs=a0:0  # core13 designed: a = 0 (line 100 a < 0 vs a <= 0: sound update + byte store only for negative a)
-capture mode_byte2_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800EDACC 1 0 regs=a0:0  # core13 designed: a = 0 (line 100 a < 0 vs a <= 0: sound update + byte store only for negative a)
-capture mode_byte2_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800ED804 1 0 regs=a0:0 patch=b:80149B60:5A  # core13 designed: a = 0 with the mode byte 0x80149B60 != the bank's f4 byte (line 100 a < 0 vs a <= 0: only a negative a copies it)
-capture mode_byte2_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800EDACC 1 0 regs=a0:0 patch=b:80149B60:5A  # core13 designed: a = 0 with the mode byte 0x80149B60 != the bank's f4 byte (line 100 a < 0 vs a <= 0: only a negative a copies it)
-capture mode_byte2_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800ED804 1 0 regs=a0:0 patch=b:8021BF84:5A  # core13 designed: a = 0 with the bank's f4 byte (bank 0x8021BF80 in this dump) nonzero (line 100 a < 0 vs a <= 0: a negative a copies f4, else a is stored)
-capture mode_byte2_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800EDACC 1 0 regs=a0:0 patch=b:8021BF84:5A  # core13 designed: a = 0 with the bank's f4 byte (bank 0x8021BF80 in this dump) nonzero (line 100 a < 0 vs a <= 0: a negative a copies f4, else a is stored)
+capture text_line_spacing_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800ED804 1 0 regs=a0:0  # core13 designed: a = 0 (line 100 a < 0 vs a <= 0: sound update + byte store only for negative a)
+capture text_line_spacing_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800EDACC 1 0 regs=a0:0  # core13 designed: a = 0 (line 100 a < 0 vs a <= 0: sound update + byte store only for negative a)
+capture text_line_spacing_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800ED804 1 0 regs=a0:0 patch=b:80149B60:5A  # core13 designed: a = 0 with the mode byte 0x80149B60 != the bank's f4 byte (line 100 a < 0 vs a <= 0: only a negative a copies it)
+capture text_line_spacing_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800EDACC 1 0 regs=a0:0 patch=b:80149B60:5A  # core13 designed: a = 0 with the mode byte 0x80149B60 != the bank's f4 byte (line 100 a < 0 vs a <= 0: only a negative a copies it)
+capture text_line_spacing_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800ED804 1 0 regs=a0:0 patch=b:8021BF84:5A  # core13 designed: a = 0 with the bank's f4 byte (bank 0x8021BF80 in this dump) nonzero (line 100 a < 0 vs a <= 0: a negative a copies f4, else a is stored)
+capture text_line_spacing_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800EDACC 1 0 regs=a0:0 patch=b:8021BF84:5A  # core13 designed: a = 0 with the bank's f4 byte (bank 0x8021BF80 in this dump) nonzero (line 100 a < 0 vs a <= 0: a negative a copies f4, else a is stored)

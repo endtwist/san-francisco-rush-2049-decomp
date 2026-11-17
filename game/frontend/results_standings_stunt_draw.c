@@ -71,7 +71,7 @@ void pp_results_standings_stunt_draw(void)
                     s6 = 0x80120344u;
                     pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai(4));
                 }
-                pp_call_v(0x800BE7BCu, "iii", "race_position_update", 3, pp_ai(name), pp_ai(s6), pp_ai(60));
+                pp_call_v(0x800BE7BCu, "iii", "text_ellipsize_to_width", 3, pp_ai(name), pp_ai(s6), pp_ai(60));
                 pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)x), pp_ai((u32)y), pp_ai(name));
                 goto unlock;
             }

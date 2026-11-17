@@ -14,9 +14,9 @@
 #define CALL3(addr, lab, a, b, c) pp_call_v(addr, "iii", lab, 3, pp_ai(a), pp_ai(b), pp_ai(c))
 #define CALL2(addr, lab, a, b) pp_call_v(addr, "ii", lab, 2, pp_ai(a), pp_ai(b))
 
-static void w2_mu(u32 a, u32 b) { CALL2(0x8008D6B0u, "math_utility", a, b); }
+static void w2_mu(u32 a, u32 b) { CALL2(0x8008D6B0u, "mat3_copy", a, b); }
 static void w2_xf(u32 in, u32 out, u32 m) { CALL3(0x8009E820u, "vec3_mul_mat3", in, out, m); }
-static void w2_ei(u32 a, u32 b) { CALL2(0x800C69C0u, "entity_iterate", a, b); }
+static void w2_ei(u32 a, u32 b) { CALL2(0x800C69C0u, "pos_pull_toward_target_if_blocked", a, b); }
 /* cam eye += xf result (sp+0x40), operand order out + eye */
 static void w2_add_eye(u32 cam, u32 v)
 {

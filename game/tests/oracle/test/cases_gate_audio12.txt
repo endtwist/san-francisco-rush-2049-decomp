@@ -26,9 +26,9 @@ direct ui_box_create ${ROOT}/game/battle/fixtures/race_t1.bin.gz 10 20 30 40 1 0
 direct heap_find ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8017A680  # address == pool start (>= -> >)
 direct heap_find ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80800000  # address == pool end (< -> <=)
 direct heap_find ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x20000000  # address below the pool (the lo field read at +8)
-# sound_bank_load / MBOX_FindTexture_Err (name lookup over banks lo..hi): hi == 0 (hi < 0 -> <=)
-capture sound_bank_load ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800B1B48 1 1 regs=a3:0  # hi 0
-capture sound_bank_load ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800B1B48 1 1 regs=a2:0,a3:0  # lo 0, hi 0
+# res_palette_find / MBOX_FindTexture_Err (name lookup over banks lo..hi): hi == 0 (hi < 0 -> <=)
+capture res_palette_find ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800B1B48 1 1 regs=a3:0  # hi 0
+capture res_palette_find ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800B1B48 1 1 regs=a2:0,a3:0  # lo 0, hi 0
 capture MBOX_FindTexture_Err ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800B2658 1 0 regs=a3:0  # hi 0
 capture MBOX_FindTexture_Err ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800B2658 1 0 regs=a2:0,a3:0  # lo 0, hi 0
 
@@ -60,12 +60,12 @@ direct results_menu_row_enabled ${ROOT}/game/battle/fixtures/race_t1.bin.gz 5 pa
 # heap_system_init (audio heap init): first call (flag 0: creates the lock queue) and later call
 direct heap_system_init ${ROOT}/game/battle/fixtures/race_t1.bin.gz 4 0 patch=b:80116488:0  # first call
 direct heap_system_init ${ROOT}/game/battle/fixtures/race_t1.bin.gz 4 0 patch=b:80116488:1  # queue exists
-# audio_loop_control (heap block use count +/- 1 under the 0x80152770 lock; race_t1 heap 0x8017A640, address
+# heap_block_use_count_adjust (heap block use count +/- 1 under the 0x80152770 lock; race_t1 heap 0x8017A640, address
 # 0x8017AE00 lies in block 0x8017ADE0, use count 1): block word +16 set (early return; the +16 offset sign),
 # use count 255 (no increment: < 255 -> <=, and the u8 vs s8 load)
-direct audio_loop_control ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8017AE00 0 patch=w:8017ADF0:1  # block busy (+16 non-zero)
-direct audio_loop_control ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8017AE00 0 patch=b:8017ADF6:FF  # use count 255: saturated
-direct audio_loop_control ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8017AE00 1 patch=b:8017ADF6:0  # decrement at 0
+direct heap_block_use_count_adjust ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8017AE00 0 patch=w:8017ADF0:1  # block busy (+16 non-zero)
+direct heap_block_use_count_adjust ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8017AE00 0 patch=b:8017ADF6:FF  # use count 255: saturated
+direct heap_block_use_count_adjust ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8017AE00 1 patch=b:8017ADF6:0  # decrement at 0
 # heap_block_find (heap block of an address or a handle; heap 0x8017A640: handle pool of 50 at 0x8017A6A0)
 direct heap_block_find ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8017A640 0x8017A6A0 0  # address == handle pool base: dereferenced (>= -> >)
 direct heap_block_find ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8017A640 0x8017A6A4 0  # handle 1: dereferenced (the p == 0 test)
@@ -94,12 +94,12 @@ entry profile_option_get ${ROOT}/dumps/harvest10/musyx/battle2p/cap/reverb_setup
 entry profile_option_get ${ROOT}/dumps/harvest10/musyx/battle2p/cap/reverb_setup_2.bin.gz ${ROOT}/dumps/harvest10/musyx/battle2p/cap/reverb_setup_2.regs regs=a1:1C patch=b:8014978C:18  # selector 0x1C, mode byte 0x18
 entry profile_option_get ${ROOT}/dumps/harvest10/musyx/battle2p/cap/reverb_setup_2.bin.gz ${ROOT}/dumps/harvest10/musyx/battle2p/cap/reverb_setup_2.regs regs=a1:5 patch=b:8014978C:19  # selector 0x5, mode byte 0x19
 entry profile_option_get ${ROOT}/dumps/harvest10/musyx/battle2p/cap/reverb_setup_2.bin.gz ${ROOT}/dumps/harvest10/musyx/battle2p/cap/reverb_setup_2.regs regs=a1:1C patch=b:8014978C:19  # selector 0x1C, mode byte 0x19
-# music_track_control (music / sfx volume to MusyX): one or the other target, conversion >= 2^31 and < 0
-direct music_track_control ${ROOT}/game/battle/fixtures/race_t1.bin.gz f:0.5 2 1 0  # first only
-direct music_track_control ${ROOT}/game/battle/fixtures/race_t1.bin.gz f:0.5 2 0 1  # second only
-direct music_track_control ${ROOT}/game/battle/fixtures/race_t1.bin.gz f:3.0e7 2 0 1  # value * 127 >= 2^31
-direct music_track_control ${ROOT}/game/battle/fixtures/race_t1.bin.gz f:-0.5 2 0 1  # negative
-direct music_track_control ${ROOT}/game/battle/fixtures/race_t1.bin.gz f:0.5 2 0 0  # neither
+# snd_master_volume_set (music / sfx volume to MusyX): one or the other target, conversion >= 2^31 and < 0
+direct snd_master_volume_set ${ROOT}/game/battle/fixtures/race_t1.bin.gz f:0.5 2 1 0  # first only
+direct snd_master_volume_set ${ROOT}/game/battle/fixtures/race_t1.bin.gz f:0.5 2 0 1  # second only
+direct snd_master_volume_set ${ROOT}/game/battle/fixtures/race_t1.bin.gz f:3.0e7 2 0 1  # value * 127 >= 2^31
+direct snd_master_volume_set ${ROOT}/game/battle/fixtures/race_t1.bin.gz f:-0.5 2 0 1  # negative
+direct snd_master_volume_set ${ROOT}/game/battle/fixtures/race_t1.bin.gz f:0.5 2 0 0  # neither
 # car_anim_slot_init / car_trail_slot_init (HUD sound-slot record setup; race_t1 HUD slot 1 is in its "s7CA set" state):
 # slot 1 normal path (s7CA cleared; the slot * 952 record offset sign, the per-slot s8 table index), and the
 # early path in mode 2 with the callback word poisoned

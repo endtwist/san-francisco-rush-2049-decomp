@@ -6,14 +6,14 @@ capture hud_elapsed_bg_anim ${M64CTL}/full_a.bin 800F733C 1 0 patch=w:801174B4:2
 entry hud_elapsed_bg_anim ${ROOT}/dumps/harvest10/walls/keep/r1/circuit/cap/checkpoint_hit_0.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/circuit/cap/checkpoint_hit_0.regs patch=h:80141000:60  # core13 killgen read2: kills ' != ' -> ' == ' line 31, ' + ' -> ' - ' line 36
 entry hud_elapsed_bg_anim ${ROOT}/dumps/harvest10/walls/keep/r1/race2p/cap/checkpoint_hit_0.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/race2p/cap/checkpoint_hit_0.regs patch=h:80146A5E:8000,h:80141020:D0  # core13 killgen pair: kills ' + ' -> ' - ' line 19
 entry hud_elapsed_bg_anim ${ROOT}/dumps/harvest10/walls/keep/r1/race2p/cap/checkpoint_hit_0.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/race2p/cap/checkpoint_hit_0.regs patch=h:80151AD0:4  # core13 killgen read2: kills ' + ' -> ' - ' line 19
-# res_release_by_owner: core13 killgen (batch 13 lane E, ; dumps/b13e/killgen_w2.py)
-capture res_release_by_owner ${M64CTL}/rdram_carselect.bin 800CA300 1 0 regs=a0:0  # core13 killgen arg: kills ' + ' -> ' - ' line 20, ' + 12 /*.h*/)' -> ' + 16 /*.h*/)' line 20
-capture res_release_by_owner ${M64CTL}/rdram_carselect_ds.bin 800CA300 1 0 regs=a0:0  # core13 killgen arg: kills ' + ' -> ' - ' line 20, ' + 12 /*.h*/)' -> ' + 16 /*.h*/)' line 20
-# race_finish: core13 killgen (batch 13 lane E, ; dumps/b13e/killgen_w2.py)
-entry race_finish ${ROOT}/dumps/harvest10/walls/keep/r1/race2p/cap/race_finish_0.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/race2p/cap/race_finish_0.regs patch=b:80149B49:66,b:8014AA2F:80  # core13 killgen pair: kills ' + ' -> ' - ' line 48
-entry race_finish ${ROOT}/dumps/harvest10/walls/keep/r1/race2p/cap/race_finish_0.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/race2p/cap/race_finish_0.regs patch=w:80156E34:1  # core13 killgen equal: kills ' + ' -> ' - ' line 48
-entry race_finish ${ROOT}/dumps/harvest10/walls/keep/r1/circuit/cap/race_finish_5.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/circuit/cap/race_finish_5.regs patch=w:801461DC:BF800000,h:801543CA:8006  # core13 killgen pair: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 35
-entry race_finish ${ROOT}/dumps/harvest10/walls/keep/r1/circuit/cap/race_finish_6.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/circuit/cap/race_finish_6.regs patch=b:80156EA6:98,h:801543CA:8006  # core13 killgen pair: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 35
+# res_release_by_id: core13 killgen (batch 13 lane E, ; dumps/b13e/killgen_w2.py)
+capture res_release_by_id ${M64CTL}/rdram_carselect.bin 800CA300 1 0 regs=a0:0  # core13 killgen arg: kills ' + ' -> ' - ' line 20, ' + 12 /*.h*/)' -> ' + 16 /*.h*/)' line 20
+capture res_release_by_id ${M64CTL}/rdram_carselect_ds.bin 800CA300 1 0 regs=a0:0  # core13 killgen arg: kills ' + ' -> ' - ' line 20, ' + 12 /*.h*/)' -> ' + 16 /*.h*/)' line 20
+# hud_place_counter_draw: core13 killgen (batch 13 lane E, ; dumps/b13e/killgen_w2.py)
+entry hud_place_counter_draw ${ROOT}/dumps/harvest10/walls/keep/r1/race2p/cap/race_finish_0.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/race2p/cap/race_finish_0.regs patch=b:80149B49:66,b:8014AA2F:80  # core13 killgen pair: kills ' + ' -> ' - ' line 48
+entry hud_place_counter_draw ${ROOT}/dumps/harvest10/walls/keep/r1/race2p/cap/race_finish_0.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/race2p/cap/race_finish_0.regs patch=w:80156E34:1  # core13 killgen equal: kills ' + ' -> ' - ' line 48
+entry hud_place_counter_draw ${ROOT}/dumps/harvest10/walls/keep/r1/circuit/cap/race_finish_5.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/circuit/cap/race_finish_5.regs patch=w:801461DC:BF800000,h:801543CA:8006  # core13 killgen pair: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 35
+entry hud_place_counter_draw ${ROOT}/dumps/harvest10/walls/keep/r1/circuit/cap/race_finish_6.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/circuit/cap/race_finish_6.regs patch=b:80156EA6:98,h:801543CA:8006  # core13 killgen pair: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 35
 # audio_options_layout_measure: core13 killgen (batch 13 lane E, ; dumps/b13e/killgen_w2.py)
 capture audio_options_layout_measure ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800D71D0 1 0 patch=w:8019DB80:8019F841  # core13 killgen read: kills ' == ' -> ' != ' line 58, ' == ' -> ' != ' line 63
 capture audio_options_layout_measure ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 800D7634 1 0 patch=b:80287094:CA  # core13 killgen read: kills ' == ' -> ' != ' line 58, ' == ' -> ' != ' line 63

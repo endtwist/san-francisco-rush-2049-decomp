@@ -142,18 +142,18 @@ via	offset	acc	sites	hints	functions
 *[0x80050C54]	12	s32	1	12:SequenceNode.value	vidMakeNew@0x8001ECE0
 *[0x80110244]	12	s32	10	12:Entity.id	snd_handle_lookup@0x80091BA8
 *[0x80110248]	8	u32	2	8:TreeNode.object	sound_frame_update@0x80098FB8
-*[0x8011025C]	8	s8	1	8:.unk8	hud_speed_display@0x800C84FC
-*[0x8011025C]	9	s8	1	9:.unk9	hud_speed_display@0x800C84FC
-*[0x80110260]	8	s8	1	8:.unk8	hud_speed_display@0x800C84FC
-*[0x80110260]	9	s8	1	9:.unk9	hud_speed_display@0x800C84FC
+*[0x8011025C]	8	s8	1	8:.unk8	snd_listener_voice_pools_init@0x800C84FC
+*[0x8011025C]	9	s8	1	9:.unk9	snd_listener_voice_pools_init@0x800C84FC
+*[0x80110260]	8	s8	1	8:.unk8	snd_listener_voice_pools_init@0x800C84FC
+*[0x80110260]	9	s8	1	9:.unk9	snd_listener_voice_pools_init@0x800C84FC
 *[0x80110270]	8	u32	1	8:Event.handle	func_800FE79C@0x800FE79C
 *[0x80114638]	16	u16	5	16:.width	screen_point_lists_scroll@0x800FC9F8
 *[0x80114638]	18	u16	5	18:.height	screen_point_lists_scroll@0x800FC9F8
-*[0x8012E5EC]	0	s16	4		physics_response@0x800B93A8
-*[0x8012E5EC]	2	s16	4		physics_response@0x800B93A8
-*[0x8012E5EC]	4	s16	4		physics_response@0x800B93A8
-*[0x8012E5EC]	6	u8	3		physics_response@0x800B93A8;race_respawn_place@0x800D3B28
-*[0x8012E6F8]	0	u32	1		menu_save_options@0x800CDEEC
+*[0x8012E5EC]	0	s16	4		gate_path_lengths_compute@0x800B93A8
+*[0x8012E5EC]	2	s16	4		gate_path_lengths_compute@0x800B93A8
+*[0x8012E5EC]	4	s16	4		gate_path_lengths_compute@0x800B93A8
+*[0x8012E5EC]	6	u8	3		gate_path_lengths_compute@0x800B93A8;race_respawn_place@0x800D3B28
+*[0x8012E6F8]	0	u32	1		profile_slots_init@0x800CDEEC
 *[0x801391F0]	0	s32	1		PhysicsObjectList_Update@0x800B0868
 *[0x801392C8]	0	u32	2	0:Node.next	effect_node_alloc@0x80090284
 *[0x801392C8]	4	s16	1	4:Node.field4	effect_node_alloc@0x80090284
@@ -164,22 +164,22 @@ via	offset	acc	sites	hints	functions
 *[0x801392C8]	20	u32	1	20:Node.field14	effect_node_alloc@0x80090284
 *[0x801392D0]	24	u32	2		res_slot_fixup@0x80096CA8
 *[0x801392D0]	28	u32	2		res_slot_fixup@0x80096CA8
-*[0x801392D0]	32	s32	2	32:Scene36.key	transmission_ratio_get@0x800ABCC8
+*[0x801392D0]	32	s32	2	32:Scene36.key	venue_object_spawn_node@0x800ABCC8
 *[0x801407F4]	0	s16	36	4:PathGraph.points,0:PathPoint.pos,4:.points	race_road_length@0x800BA00C;road_graph_nearest@0x800B9B64;gate_road_cross_find@0x800BA61C;path_nearest_point_set@0x800C4CF8;car_place_on_path@0x800C4F68;race_route_progress@0x800D169C;respawn_node_select@0x800D348C;AnimateTrackMap@0x80109468 (+8)
 *[0x801407F4]	2	s16	27	4:PathGraph.points,0:PathPoint.pos,4:.points	race_road_length@0x800BA00C;road_graph_nearest@0x800B9B64;path_nearest_point_set@0x800C4CF8;car_place_on_path@0x800C4F68;race_route_progress@0x800D169C;race_car_reset_check@0x800CF69C;race_distance_update@0x800ECC18;race_route_progress@0x800D169C (+3)
 *[0x801407F4]	4	s16	36	4:PathGraph.points,0:PathPoint.pos,4:.points	race_road_length@0x800BA00C;road_graph_nearest@0x800B9B64;gate_road_cross_find@0x800BA61C;path_nearest_point_set@0x800C4CF8;car_place_on_path@0x800C4F68;race_route_progress@0x800D169C;respawn_node_select@0x800D348C;AnimateTrackMap@0x80109468 (+8)
 *[0x801407F4]	6	s16	2		race_route_progress@0x800D169C;race_route_progress@0x800D169C
 *[0x801407F4]	8	s16	2		race_route_progress@0x800D169C;race_route_progress@0x800D169C
 *[0x801407F4]	10	s16	2		race_route_progress@0x800D169C;race_route_progress@0x800D169C
-*[0x801407FC]	0	u8	31	0:.type,12:.nodes,1:.next	audio_priority_find@0x800BA46C;road_node_walk_check@0x800B98D8;race_branch_map@0x800D2FA8;race_branch_remap@0x800D3430;respawn_node_select@0x800D348C;AnimateTrackMap@0x80109468;path_walk_prev@0x800D2E94;physics_friction_apply@0x800B9D68 (+5)
-*[0x801407FC]	1	s8	22	12:.nodes,1:.next,12:Header.nodes	road_node_walk_check@0x800B98D8;road_graph_nearest@0x800B9B64;race_branch_map@0x800D2FA8;physics_friction_apply@0x800B9D68;physics_velocity_clamp@0x800B9A0C;race_branch_map@0x800D2FA8;path_pos_retreat@0x800D2CDC;path_walk_next@0x800D2DCC
-*[0x801407FC]	2	u16	14	12:.nodes,2:.nextPos,12:Header.nodes	road_graph_nearest@0x800B9B64;race_branch_map@0x800D2FA8;physics_friction_apply@0x800B9D68;physics_velocity_clamp@0x800B9A0C;race_branch_map@0x800D2FA8;path_pos_retreat@0x800D2CDC;path_walk_next@0x800D2DCC
-*[0x801407FC]	4	s8	22	12:.nodes,4:.prev,12:Header.nodes	camera_follow_path@0x800C46D0;path_dist_to_section@0x800D2A74;road_node_walk_check@0x800B98D8;road_graph_nearest@0x800B9B64;race_road_next@0x800B9F60;race_branch_map@0x800D2FA8;path_pos_advance@0x800D2928;path_walk_prev@0x800D2E94 (+3)
-*[0x801407FC]	6	u16	15	12:.nodes,6:.prevPos,12:Header.nodes	camera_follow_path@0x800C46D0;path_dist_to_section@0x800D2A74;road_graph_nearest@0x800B9B64;race_road_next@0x800B9F60;race_branch_map@0x800D2FA8;path_pos_advance@0x800D2928;path_walk_prev@0x800D2E94;physics_friction_apply@0x800B9D68 (+2)
-*[0x801407FC]	8	s8	4	12:.nodes,8:.section	respawn_node_select@0x800D348C;physics_friction_apply@0x800B9D68
-*[0x801407FC]	10	u16	26	12:.nodes,10:.numPoints,12:PathGraph.sets	audio_priority_find@0x800BA46C;camera_follow_path@0x800C46D0;path_dist_to_section@0x800D2A74;road_graph_nearest@0x800B9B64;race_road_next@0x800B9F60;race_branch_map@0x800D2FA8;AnimateTrackMap@0x80109468;path_pos_advance@0x800D2928 (+5)
+*[0x801407FC]	0	u8	31	0:.type,12:.nodes,1:.next	gate_node_cross_find@0x800BA46C;road_node_walk_check@0x800B98D8;race_branch_map@0x800D2FA8;race_branch_remap@0x800D3430;respawn_node_select@0x800D348C;AnimateTrackMap@0x80109468;path_walk_prev@0x800D2E94;road_graph_link_build@0x800B9D68 (+5)
+*[0x801407FC]	1	s8	22	12:.nodes,1:.next,12:Header.nodes	road_node_walk_check@0x800B98D8;road_graph_nearest@0x800B9B64;race_branch_map@0x800D2FA8;road_graph_link_build@0x800B9D68;road_node_section_find@0x800B9A0C;race_branch_map@0x800D2FA8;path_pos_retreat@0x800D2CDC;path_walk_next@0x800D2DCC
+*[0x801407FC]	2	u16	14	12:.nodes,2:.nextPos,12:Header.nodes	road_graph_nearest@0x800B9B64;race_branch_map@0x800D2FA8;road_graph_link_build@0x800B9D68;road_node_section_find@0x800B9A0C;race_branch_map@0x800D2FA8;path_pos_retreat@0x800D2CDC;path_walk_next@0x800D2DCC
+*[0x801407FC]	4	s8	22	12:.nodes,4:.prev,12:Header.nodes	car_orient_on_path@0x800C46D0;path_dist_to_section@0x800D2A74;road_node_walk_check@0x800B98D8;road_graph_nearest@0x800B9B64;race_road_next@0x800B9F60;race_branch_map@0x800D2FA8;path_pos_advance@0x800D2928;path_walk_prev@0x800D2E94 (+3)
+*[0x801407FC]	6	u16	15	12:.nodes,6:.prevPos,12:Header.nodes	car_orient_on_path@0x800C46D0;path_dist_to_section@0x800D2A74;road_graph_nearest@0x800B9B64;race_road_next@0x800B9F60;race_branch_map@0x800D2FA8;path_pos_advance@0x800D2928;path_walk_prev@0x800D2E94;road_graph_link_build@0x800B9D68 (+2)
+*[0x801407FC]	8	s8	4	12:.nodes,8:.section	respawn_node_select@0x800D348C;road_graph_link_build@0x800B9D68
+*[0x801407FC]	10	u16	26	12:.nodes,10:.numPoints,12:PathGraph.sets	gate_node_cross_find@0x800BA46C;car_orient_on_path@0x800C46D0;path_dist_to_section@0x800D2A74;road_graph_nearest@0x800B9B64;race_road_next@0x800B9F60;race_branch_map@0x800D2FA8;AnimateTrackMap@0x80109468;path_pos_advance@0x800D2928 (+5)
 *[0x801407FC]	12	s32	4		race_respawn_place@0x800D3B28
-*[0x801407FC]	12	u32	33	12:.nodes,12:.points,12:PathGraph.sets	audio_priority_find@0x800BA46C;camera_follow_path@0x800C46D0;road_graph_nearest@0x800B9B64;path_nearest_point_set@0x800C4CF8;respawn_node_select@0x800D348C;AnimateTrackMap@0x80109468;race_car_reset_check@0x800CF69C;node_pt@race/respawn.c (+3)
+*[0x801407FC]	12	u32	33	12:.nodes,12:.points,12:PathGraph.sets	gate_node_cross_find@0x800BA46C;car_orient_on_path@0x800C46D0;road_graph_nearest@0x800B9B64;path_nearest_point_set@0x800C4CF8;respawn_node_select@0x800D348C;AnimateTrackMap@0x80109468;race_car_reset_check@0x800CF69C;node_pt@race/respawn.c (+3)
 *[0x801409E8]	0	s16	4		track_bounds_compute@0x800B9740
 *[0x80144000]	8	u32	4	8:Node68.list	snd_node_alloc@0x80092278
 *[0x80144000]	12	u32	8	12:Node68.tag	snd_node_alloc@0x80092278
@@ -189,26 +189,26 @@ via	offset	acc	sites	hints	functions
 *[0x80144000]	44	f32	4	44:Node68.f44	snd_node_alloc@0x80092278
 *[0x80144000]	48	f32	4	48:Node68.f48	snd_node_alloc@0x80092278
 *[0x80144000]	64	u32	4	64:Node68.p64	snd_node_alloc@0x80092278
-*[0x80144C48]	0	s8	4	0:.active,0:ResourceEntry24.flags	audio_state_save@0x80095D04;voices_stop_all@0x800958B8;func_800FE73C@0x800FE73C
-*[0x80144C48]	1	s8	2	0:ResourceEntry24.flags,1:.b1	audio_state_save@0x80095D04;voice_is_active@0x800987E8
-*[0x80144C48]	2	s8	1	0:ResourceEntry24.flags	audio_state_save@0x80095D04
-*[0x80144C48]	3	s8	1	0:ResourceEntry24.flags	audio_state_save@0x80095D04
-*[0x80144C48]	4	s8	1	0:ResourceEntry24.flags	audio_state_save@0x80095D04
+*[0x80144C48]	0	s8	4	0:.active,0:ResourceEntry24.flags	voice_request_start@0x80095D04;voices_stop_all@0x800958B8;func_800FE73C@0x800FE73C
+*[0x80144C48]	1	s8	2	0:ResourceEntry24.flags,1:.b1	voice_request_start@0x80095D04;voice_is_active@0x800987E8
+*[0x80144C48]	2	s8	1	0:ResourceEntry24.flags	voice_request_start@0x80095D04
+*[0x80144C48]	3	s8	1	0:ResourceEntry24.flags	voice_request_start@0x80095D04
+*[0x80144C48]	4	s8	1	0:ResourceEntry24.flags	voice_request_start@0x80095D04
 *[0x80144C48]	4	u8	1	4:.flag	voices_stop_all@0x800958B8
-*[0x80144C48]	5	s8	1	0:ResourceEntry24.flags	audio_state_save@0x80095D04
-*[0x80144C48]	8	s32	7	8:ResourceEntry24.handle,8:.id	audio_buffer_manage@0x80095BFC;audio_bus_route@0x8009570C;audio_state_save@0x80095D04;audio_stream_control@0x80095B10;audio_timing_sync@0x80095924;voice_is_active@0x800987E8;sound_priority_set@0x80095A24
-*[0x80144C48]	16	s32	1	16:ResourceEntry24.state16	audio_state_save@0x80095D04
+*[0x80144C48]	5	s8	1	0:ResourceEntry24.flags	voice_request_start@0x80095D04
+*[0x80144C48]	8	s32	7	8:ResourceEntry24.handle,8:.id	voice_request_volume_set@0x80095BFC;voice_request_doppler_set@0x8009570C;voice_request_start@0x80095D04;voice_request_pan_set@0x80095B10;voice_request_stop@0x80095924;voice_is_active@0x800987E8;voice_request_surround_pan_set@0x80095A24
+*[0x80144C48]	16	s32	1	16:ResourceEntry24.state16	voice_request_start@0x80095D04
 *[0x80144C48]	16	u32	1	16:.handle	voice_is_active@0x800987E8
 *[0x801460E8]	0	u32	2		track_process_main_port@frontend/fe10_ptpak.c;pak_poll@0x800A377C
-*[0x80146144]	8	u8	4	8:Node.kind,0:Submission24.prefix	audio_state_save@0x80095D04;audio_stream_control@0x80095B10;audio_timing_sync@0x80095924;gfx_setup_e700@0x800954A8
-*[0x80146144]	9	u8	4	9:Node.busy,0:Submission24.prefix	audio_state_save@0x80095D04;audio_stream_control@0x80095B10;audio_timing_sync@0x80095924;gfx_setup_e700@0x800954A8
-*[0x80146144]	12	u32	6	12:Node.entry,0:Submission24.prefix	audio_state_save@0x80095D04;audio_stream_control@0x80095B10;audio_timing_sync@0x80095924;gfx_setup_e700@0x800954A8
-*[0x80146144]	16	f32	2	16:Node.value,0:Submission24.prefix	audio_state_save@0x80095D04;gfx_setup_e700@0x800954A8
-*[0x80146144]	16	u32	1		audio_stream_control@0x80095B10
-*[0x80146144]	20	f32	1	20:Submission24.stream	audio_state_save@0x80095D04
-*[0x80146144]	20	u32	1		audio_stream_control@0x80095B10
-*[0x80146144]	24	u32	1		audio_stream_control@0x80095B10
-*[0x80146144]	28	u32	1		audio_stream_control@0x80095B10
+*[0x80146144]	8	u8	4	8:Node.kind,0:Submission24.prefix	voice_request_start@0x80095D04;voice_request_pan_set@0x80095B10;voice_request_stop@0x80095924;snd_cmd_music_fade_handle@0x800954A8
+*[0x80146144]	9	u8	4	9:Node.busy,0:Submission24.prefix	voice_request_start@0x80095D04;voice_request_pan_set@0x80095B10;voice_request_stop@0x80095924;snd_cmd_music_fade_handle@0x800954A8
+*[0x80146144]	12	u32	6	12:Node.entry,0:Submission24.prefix	voice_request_start@0x80095D04;voice_request_pan_set@0x80095B10;voice_request_stop@0x80095924;snd_cmd_music_fade_handle@0x800954A8
+*[0x80146144]	16	f32	2	16:Node.value,0:Submission24.prefix	voice_request_start@0x80095D04;snd_cmd_music_fade_handle@0x800954A8
+*[0x80146144]	16	u32	1		voice_request_pan_set@0x80095B10
+*[0x80146144]	20	f32	1	20:Submission24.stream	voice_request_start@0x80095D04
+*[0x80146144]	20	u32	1		voice_request_pan_set@0x80095B10
+*[0x80146144]	24	u32	1		voice_request_pan_set@0x80095B10
+*[0x80146144]	28	u32	1		voice_request_pan_set@0x80095B10
 *[0x80146178]	8	u8	1	8:Packet.type	snd_listener_add@0x800D63EC
 *[0x80146178]	9	u8	1	9:Packet.ready	snd_listener_add@0x800D63EC
 *[0x80146178]	12	f32	1	12:Packet.a,0:Vec3.x	snd_listener_add@0x800D63EC
@@ -226,34 +226,34 @@ via	offset	acc	sites	hints	functions
 *[0x801461A8]	0	u32	2		ghost_save_draw@frontend/fe10_ptu.c
 *[0x801461B8]	8	s8	1		voice_entity_alloc@0x800AED20
 *[0x80149438]	0	s32	7		ui_dl_end@0x800A48C8;ui_prim_depth_set@0x8008A644;results_cell_box_draw@0x80100D5C
-*[0x80149438]	0	u32	219	0:.w0,0:.words,0:Gfx.words	dl@frontend/fe10_video.c;ui_draw_mode_set@0x80086A50;ui_draw_flags_clear@0x8008705C;draw_tex_rect@0x80087110;ui_draw_flags_set@0x800878E0;ui_palette_set@0x8008A148;ui_fill_rect@0x8008A46C;object_render@0x80087A08 (+1)
+*[0x80149438]	0	u32	219	0:.w0,0:.words,0:Gfx.words	dl@frontend/fe10_video.c;ui_draw_mode_set@0x80086A50;ui_draw_flags_clear@0x8008705C;draw_tex_rect@0x80087110;ui_draw_flags_set@0x800878E0;ui_palette_set@0x8008A148;ui_fill_rect@0x8008A46C;tex_image_load_emit@0x80087A08 (+1)
 *[0x80149438]	4	s32	7		ui_dl_end@0x800A48C8;ui_prim_depth_set@0x8008A644;results_cell_box_draw@0x80100D5C
-*[0x80149438]	4	u32	219	4:.w1,0:.words,0:Gfx.words	dl@frontend/fe10_video.c;ui_draw_mode_set@0x80086A50;ui_draw_flags_clear@0x8008705C;draw_tex_rect@0x80087110;ui_draw_flags_set@0x800878E0;ui_palette_set@0x8008A148;ui_fill_rect@0x8008A46C;object_render@0x80087A08 (+1)
-*[0x80149770]	3	u8	1	3:Tree.flags	race_setup_2@0x800BEAA0
-*[0x80149770]	4	f32	1	4:Tree.minx	race_setup_2@0x800BEAA0
-*[0x80149770]	8	f32	2	8:Tree.maxx,24:Tree.child2	race_setup_2@0x800BEAA0
-*[0x80149770]	12	f32	1	12:Tree.minz	race_setup_2@0x800BEAA0
-*[0x80149770]	16	f32	2	16:Tree.maxz,24:Tree.child2	race_setup_2@0x800BEAA0
-*[0x80149770]	20	u16	2	20:Tree.count	race_setup_2@0x800BEAA0
-*[0x80149770]	22	u16	2	22:Tree.first	race_setup_2@0x800BEAA0
-*[0x80149770]	24	u16	3	24:Tree.child2	race_setup_2@0x800BEAA0
-*[0x80149770]	26	u16	1	26:Tree.child3	race_setup_2@0x800BEAA0
-*[0x801497C0]	0	u32	5	22:Tree.first	engine_sound_update@0x800B2DF8;race_setup_2@0x800BEAA0
-*[0x801497C8]	0	u32	115	0:.w0,0:.words,0:Gfx.w0	ui_frame_draw@0x800A04C4;attract_or_transition@0x800EDDC0;render_view@0x8009F058;gfx_fill_screen@0x800F7448;world_collision_response@0x800EDACC
-*[0x801497C8]	4	u32	115	4:.w1,0:.words,4:Gfx.w1	ui_frame_draw@0x800A04C4;attract_or_transition@0x800EDDC0;render_view@0x8009F058;gfx_fill_screen@0x800F7448;world_collision_response@0x800EDACC
-*[0x801497F0]	1	u8	20	1:Bank.mode	sound_update_channel@0x800B3D18
-*[0x801497F0]	2	u8	4		text_glyphs_emit@0x800B6788;AnimateSpeed@0x800EF8F4;text_line_height@0x800B3F50;object_type_byte2_get@0x800B3F00
+*[0x80149438]	4	u32	219	4:.w1,0:.words,0:Gfx.words	dl@frontend/fe10_video.c;ui_draw_mode_set@0x80086A50;ui_draw_flags_clear@0x8008705C;draw_tex_rect@0x80087110;ui_draw_flags_set@0x800878E0;ui_palette_set@0x8008A148;ui_fill_rect@0x8008A46C;tex_image_load_emit@0x80087A08 (+1)
+*[0x80149770]	3	u8	1	3:Tree.flags	race_car_object_hit_test@0x800BEAA0
+*[0x80149770]	4	f32	1	4:Tree.minx	race_car_object_hit_test@0x800BEAA0
+*[0x80149770]	8	f32	2	8:Tree.maxx,24:Tree.child2	race_car_object_hit_test@0x800BEAA0
+*[0x80149770]	12	f32	1	12:Tree.minz	race_car_object_hit_test@0x800BEAA0
+*[0x80149770]	16	f32	2	16:Tree.maxz,24:Tree.child2	race_car_object_hit_test@0x800BEAA0
+*[0x80149770]	20	u16	2	20:Tree.count	race_car_object_hit_test@0x800BEAA0
+*[0x80149770]	22	u16	2	22:Tree.first	race_car_object_hit_test@0x800BEAA0
+*[0x80149770]	24	u16	3	24:Tree.child2	race_car_object_hit_test@0x800BEAA0
+*[0x80149770]	26	u16	1	26:Tree.child3	race_car_object_hit_test@0x800BEAA0
+*[0x801497C0]	0	u32	5	22:Tree.first	venue_placements_spawn@0x800B2DF8;race_car_object_hit_test@0x800BEAA0
+*[0x801497C8]	0	u32	115	0:.w0,0:.words,0:Gfx.w0	ui_frame_draw@0x800A04C4;gfx_frame_begin@0x800EDDC0;render_view@0x8009F058;gfx_fill_screen@0x800F7448;frame_task_submit@0x800EDACC
+*[0x801497C8]	4	u32	115	4:.w1,0:.words,4:Gfx.w1	ui_frame_draw@0x800A04C4;gfx_frame_begin@0x800EDDC0;render_view@0x8009F058;gfx_fill_screen@0x800F7448;frame_task_submit@0x800EDACC
+*[0x801497F0]	1	u8	20	1:Bank.mode	text_font_tables_refresh@0x800B3D18
+*[0x801497F0]	2	u8	4		text_glyphs_emit@0x800B6788;AnimateSpeed@0x800EF8F4;text_line_height@0x800B3F50;text_glyph_height@0x800B3F00
 *[0x801497F0]	3	u8	4		text_glyphs_emit@0x800B6788;AnimateSpeed@0x800EF8F4;text_line_height@0x800B3F50;object_type_byte3_get@0x800B3F28
-*[0x801497F0]	4	u8	11	4:Bank.f4	mode_byte2_set@0x800ED7B4;sound_update_channel@0x800B3D18
+*[0x801497F0]	4	u8	11	4:Bank.f4	text_line_spacing_set@0x800ED7B4;text_font_tables_refresh@0x800B3D18
 *[0x801497F0]	6	u8	5	6:FontHdr.fixedWidth,6:Bank.f6	text_glyphs_emit@0x800B6788;font_char_width@0x800BDDFC;text_width@0x800B3FA4
 *[0x801497F0]	7	u8	5	7:FontHdr.spaceWidth,7:Bank.f7	text_glyphs_emit@0x800B6788;font_char_width@0x800BDDFC;text_width@0x800B3FA4
-*[0x801497F0]	8	u8	11	8:Bank.f8	mode_byte_set@0x800ED764;sound_update_channel@0x800B3D18
+*[0x801497F0]	8	u8	11	8:Bank.f8	text_char_spacing_set@0x800ED764;text_font_tables_refresh@0x800B3D18
 *[0x801497F0]	9	s8	3	9:Bank.f9	font_char_width@0x800BDDFC;text_spacing_set@0x800B41C0
 *[0x801497F0]	9	u8	5	9:FontHdr.monospace	text_glyphs_emit@0x800B6788;text_width@0x800B3FA4
-*[0x801497F0]	10	u8	12	10:Bank.f10,10:FontHdr.kerning	text_glyphs_emit@0x800B6788;text_width@0x800B3FA4;sound_update_channel@0x800B3D18
-*[0x801497F0]	11	u8	10	11:Bank.f11	sound_update_channel@0x800B3D18
-*[0x801497F0]	12	u8	41	12:Bank.f12	func_800F68A4@0x800F68A4;sound_update_channel@0x800B3D18
-*[0x801497F8]	0	u16	24	0:Poly.type,2:.slot,0:.mode	camera_trigger_check@0x800C4200;wheel_pre_pass@0x800C6404;movcoll_disable_tag@0x800B2CB4;world_raycast@0x800ADD58;phys_wheel_force@0x800C6AA0;wheel_pre_pass@0x800C6404;wheel_force@0x800C6AA0
+*[0x801497F0]	10	u8	12	10:Bank.f10,10:FontHdr.kerning	text_glyphs_emit@0x800B6788;text_width@0x800B3FA4;text_font_tables_refresh@0x800B3D18
+*[0x801497F0]	11	u8	10	11:Bank.f11	text_font_tables_refresh@0x800B3D18
+*[0x801497F0]	12	u8	41	12:Bank.f12	func_800F68A4@0x800F68A4;text_font_tables_refresh@0x800B3D18
+*[0x801497F8]	0	u16	24	0:Poly.type,2:.slot,0:.mode	trk_surface_probe@0x800C4200;wheel_pre_pass@0x800C6404;movcoll_disable_tag@0x800B2CB4;world_raycast@0x800ADD58;phys_wheel_force@0x800C6AA0;wheel_pre_pass@0x800C6404;wheel_force@0x800C6AA0
 *[0x801497F8]	2	u16	6	1440:Car.wheelPoly,2:Poly24.flags,1440:.surface	car_skids_update@0x800AFD5C;surface_push_apply@0x800E1F80;camera_scene_trigger_update@0x8010C2E4
 *[0x801497F8]	4	s16	1		movcoll_rotate@0x800BF838
 *[0x801497F8]	6	s16	1		movcoll_rotate@0x800BF838
@@ -265,8 +265,8 @@ via	offset	acc	sites	hints	functions
 *[0x801497F8]	18	s16	1		movcoll_rotate@0x800BF838
 *[0x801497F8]	20	s16	1		movcoll_rotate@0x800BF838
 *[0x801497FC]	0	u32	2		race_load_venue@0x800BB9B0
-*[0x80149800]	0	u32	12	0:.ptr,0:Glyph.kern	text_glyphs_emit@0x800B6788;text_width@0x800B3FA4;sound_update_channel@0x800B3D18
-*[0x80149800]	4	u8	10	4:.id	sound_update_channel@0x800B3D18
+*[0x80149800]	0	u32	12	0:.ptr,0:Glyph.kern	text_glyphs_emit@0x800B6788;text_width@0x800B3FA4;text_font_tables_refresh@0x800B3D18
+*[0x80149800]	4	u8	10	4:.id	text_font_tables_refresh@0x800B3D18
 *[0x80149800]	5	u8	1		text_glyphs_emit@0x800B6788
 *[0x80149800]	6	u8	4	6:Glyph.left,5:.pad	text_glyphs_emit@0x800B6788;font_char_width@0x800BDDFC;text_width@0x800B3FA4
 *[0x80149800]	7	u8	1		text_glyphs_emit@0x800B6788
@@ -275,20 +275,20 @@ via	offset	acc	sites	hints	functions
 *[0x80149810]	8	u32	2	8:Node16.value	event_alloc@0x800D18D8
 *[0x80149810]	12	u8	1	12:Node16.busy	event_alloc@0x800D18D8
 *[0x8014A160]	0	u32	2		fe_car_ghosts@0x803A0498;ghost_record_match@0x800F0F44
-*[0x80150E7C]	0	s32	1	0:Slot136.object	engine_sound_update@0x800B2DF8
-*[0x80150E7C]	4	s32	1	0:Slot136.object	engine_sound_update@0x800B2DF8
-*[0x80150E7C]	8	s32	1	0:Slot136.object	engine_sound_update@0x800B2DF8
-*[0x80150E7C]	134	s16	1	134:Slot136.active	engine_sound_update@0x800B2DF8
+*[0x80150E7C]	0	s32	1	0:Slot136.object	venue_placements_spawn@0x800B2DF8
+*[0x80150E7C]	4	s32	1	0:Slot136.object	venue_placements_spawn@0x800B2DF8
+*[0x80150E7C]	8	s32	1	0:Slot136.object	venue_placements_spawn@0x800B2DF8
+*[0x80150E7C]	134	s16	1	134:Slot136.active	venue_placements_spawn@0x800B2DF8
 *[0x80150F38]	0	f32	6		movcoll_body_set@0x800AB750
 *[0x80150F38]	0	u32	11	0:.body,0:Matrix64.record	sound_node_state_assign@0x800AB7D0;object_box_car_collide@0x8010C02C
 *[0x80150F38]	40	f32	6	40:Matrix64.position,40:.position	sound_node_state_assign@0x800AB7D0;object_box_car_collide@0x8010C02C
 *[0x80150F38]	44	f32	2	40:.position	object_box_car_collide@0x8010C02C
 *[0x80150F38]	48	f32	2	40:.position	object_box_car_collide@0x8010C02C
 *[0x80150F38]	52	f32	4	52:Matrix64.velocity	sound_node_state_assign@0x800AB7D0
-*[0x8015201C]	0	s16	12	0:PV.x,0:.pos,0:OutPoint.pos	movcoll_rotate@0x800BF838;movcoll_translate@0x800C0294;trk_poly_test@0x800C3AD0;input_process_controller@0x800AD734
-*[0x8015201C]	2	s16	12	2:PV.y,0:.pos,0:OutPoint.pos	movcoll_rotate@0x800BF838;movcoll_translate@0x800C0294;trk_poly_test@0x800C3AD0;input_process_controller@0x800AD734
-*[0x8015201C]	4	s16	12	4:PV.z,0:.pos,0:OutPoint.pos	movcoll_rotate@0x800BF838;movcoll_translate@0x800C0294;trk_poly_test@0x800C3AD0;input_process_controller@0x800AD734
-*[0x8015201C]	6	u16	32	6:PV.w,6:.frac,6:OutPoint.frac	movcoll_rotate@0x800BF838;movcoll_translate@0x800C0294;trk_poly_test@0x800C3AD0;input_process_controller@0x800AD734
+*[0x8015201C]	0	s16	12	0:PV.x,0:.pos,0:OutPoint.pos	movcoll_rotate@0x800BF838;movcoll_translate@0x800C0294;trk_poly_test@0x800C3AD0;trk_poly_segment_test@0x800AD734
+*[0x8015201C]	2	s16	12	2:PV.y,0:.pos,0:OutPoint.pos	movcoll_rotate@0x800BF838;movcoll_translate@0x800C0294;trk_poly_test@0x800C3AD0;trk_poly_segment_test@0x800AD734
+*[0x8015201C]	4	s16	12	4:PV.z,0:.pos,0:OutPoint.pos	movcoll_rotate@0x800BF838;movcoll_translate@0x800C0294;trk_poly_test@0x800C3AD0;trk_poly_segment_test@0x800AD734
+*[0x8015201C]	6	u16	32	6:PV.w,6:.frac,6:OutPoint.frac	movcoll_rotate@0x800BF838;movcoll_translate@0x800C0294;trk_poly_test@0x800C3AD0;trk_poly_segment_test@0x800AD734
 *[0x80152034]	0	f32	2	0:.pos	fPathInterp@0x800ACC18
 *[0x80152034]	48	f32	2	48:.right	fPathInterp@0x800ACC18
 *[0x80152034]	84	f32	5	84:.halfWidth	trk_road_tube@0x800AD128;fPathInterp@0x800ACC18
@@ -348,7 +348,7 @@ via	offset	acc	sites	hints	functions
 *[0x8017A4E4]	124	u32	4		confirmed_box@frontend/fe10_car.c;fe_cd_names@0x803A44FC;fe_md_wait@0x803A87D4
 *[0x8017A4E4]	128	u32	2		fe_after_title_text@boot/boot_frontend.c;title_text_draw@0x80100B8C
 *[0x8017A4E4]	132	u32	1		title_text_draw@0x80100B8C
-*[0x8017A4E4]	136	u32	2		audio_options_layout_measure@0x800D6E7C;game_results_update@0x800FEE04
+*[0x8017A4E4]	136	u32	2		audio_options_layout_measure@0x800D6E7C;audio_options_slide_draw@0x800FEE04
 *[0x8017A4E4]	148	u32	1		results_player_panel_anim@0x80100564
 *[0x8017A4E4]	152	u32	2		results_player_panel_anim@0x80100564;game_results_exit@0x800FFDE8
 *[0x8017A4E4]	156	u32	3		fe_menu_draw_3d@boot/boot_menu.c;fe_menu_screen@boot/boot_menu.c
@@ -356,10 +356,10 @@ via	offset	acc	sites	hints	functions
 *[0x8017A4E4]	168	u32	3		fe_records_p10@0x803AB848;fe_records_page@0x803AD57C;unlocks_draw@frontend/fe10_ptu.c
 *[0x8017A4E4]	180	u32	1		fe_td_text@0x803AECE4
 *[0x8017A4E4]	188	u32	1		fe_records_list@0x803AA3D8
-*[0x8017A4E4]	200	u32	3	4:MenuAssets.labels	options_hud_list_draw@0x8010A8D0;options_screen_draw@0x8010AEAC;time_result_display@0x800DA174
+*[0x8017A4E4]	200	u32	3	4:MenuAssets.labels	options_hud_list_draw@0x8010A8D0;options_screen_draw@0x8010AEAC;options_title_box_place@0x800DA174
 *[0x8017A4E4]	204	u32	1		fe_md_panel@0x803A7B58
-*[0x8017A4E4]	208	u32	3		credits_scroll@0x800D67C0;game_results_update@0x800FEE04
-*[0x8017A4E4]	212	u32	3		fe_video_adjust@0x8010EA08;fe_video_draw@0x8010F218;sound_loop_set@0x800B574C
+*[0x8017A4E4]	208	u32	3		audio_options_title_box_set@0x800D67C0;audio_options_slide_draw@0x800FEE04
+*[0x8017A4E4]	212	u32	3		fe_video_adjust@0x8010EA08;fe_video_draw@0x8010F218;video_options_title_box_set@0x800B574C
 *[0x8017A4E4]	216	u32	2		fe_md_cheats_draw@0x803A5358
 *[0x8017A4E4]	220	u32	2		unlocks_msg_draw@frontend/fe10_ptu.c
 *[0x8017A4E4]	224	u32	2		unlocks_msg_draw@frontend/fe10_ptu.c
@@ -371,38 +371,38 @@ via	offset	acc	sites	hints	functions
 *[0x8017A4E4]	332	u32	2		fe_pak_draw_notes@0x803A7180
 *[0x8017A4E4]	336	u32	1		fe_pak_draw_notes@0x803A7180
 *[0x8017A4E4]	340	u32	1		fe_pak_draw_notes@0x803A7180
-*[0x8017A4E4]	344	u32	4		fe_pak_draw_notes@0x803A7180;fe_title_text@boot/boot_frontend.c
+*[0x8017A4E4]	344	u32	4		fe_pak_draw_notes@0x803A7180;fe_pak_check_text@boot/boot_frontend.c
 *[0x8017A4E4]	348	u32	2		fe_pak_draw_notes@0x803A7180
-*[0x8017A4E4]	352	u32	3		fe_pak_draw_notes@0x803A7180;fe_title_text@boot/boot_frontend.c
-*[0x8017A4E4]	360	u32	3		fe_pak_draw_notes@0x803A7180;fe_title_text@boot/boot_frontend.c
+*[0x8017A4E4]	352	u32	3		fe_pak_draw_notes@0x803A7180;fe_pak_check_text@boot/boot_frontend.c
+*[0x8017A4E4]	360	u32	3		fe_pak_draw_notes@0x803A7180;fe_pak_check_text@boot/boot_frontend.c
 *[0x8017A4E4]	364	u32	1		fe_pak_draw_notes@0x803A7180
 *[0x8017A4E4]	368	u32	1		fe_pak_draw_notes@0x803A7180
 *[0x8017A4E4]	380	u32	1		fe_md_panel@0x803A7B58
-*[0x8017A4E4]	404	s32	1		control_settings@0x800DD4AC
-*[0x8017A4E4]	408	s32	2		control_settings@0x800DD4AC
+*[0x8017A4E4]	404	s32	1		prompt_box_update@0x800DD4AC
+*[0x8017A4E4]	408	s32	2		prompt_box_update@0x800DD4AC
 *[0x8017A4E4]	408	u32	1		msg_panel@frontend/fe10_ptpak.c
 *[0x8017A4E4]	416	u32	1		prompt_box_text_draw@0x800DD0C0
-*[0x8017A4E4]	424	s32	1		control_settings@0x800DD4AC
-*[0x8017A4E4]	428	s32	1		control_settings@0x800DD4AC
-*[0x8017A4E4]	432	s32	1		control_settings@0x800DD4AC
-*[0x8017A4E4]	436	s32	1		control_settings@0x800DD4AC
-*[0x8017A4E4]	440	s32	2		control_settings@0x800DD4AC
-*[0x8017A4E4]	444	s32	1		control_settings@0x800DD4AC
-*[0x8017A4E4]	444	u32	1		control_settings@0x800DD4AC
-*[0x8017A4E4]	448	u32	1		control_settings@0x800DD4AC
-*[0x8017A4E4]	452	s32	1		control_settings@0x800DD4AC
-*[0x8017A4E4]	456	s32	1		control_settings@0x800DD4AC
-*[0x8017A4E4]	460	s32	1		control_settings@0x800DD4AC
-*[0x8017A4E4]	472	s32	1		control_settings@0x800DD4AC
-*[0x8017A4E4]	476	u32	1		control_settings@0x800DD4AC
-*[0x8017A4E4]	480	u32	1		control_settings@0x800DD4AC
-*[0x8017A4E4]	484	u32	1		control_settings@0x800DD4AC
+*[0x8017A4E4]	424	s32	1		prompt_box_update@0x800DD4AC
+*[0x8017A4E4]	428	s32	1		prompt_box_update@0x800DD4AC
+*[0x8017A4E4]	432	s32	1		prompt_box_update@0x800DD4AC
+*[0x8017A4E4]	436	s32	1		prompt_box_update@0x800DD4AC
+*[0x8017A4E4]	440	s32	2		prompt_box_update@0x800DD4AC
+*[0x8017A4E4]	444	s32	1		prompt_box_update@0x800DD4AC
+*[0x8017A4E4]	444	u32	1		prompt_box_update@0x800DD4AC
+*[0x8017A4E4]	448	u32	1		prompt_box_update@0x800DD4AC
+*[0x8017A4E4]	452	s32	1		prompt_box_update@0x800DD4AC
+*[0x8017A4E4]	456	s32	1		prompt_box_update@0x800DD4AC
+*[0x8017A4E4]	460	s32	1		prompt_box_update@0x800DD4AC
+*[0x8017A4E4]	472	s32	1		prompt_box_update@0x800DD4AC
+*[0x8017A4E4]	476	u32	1		prompt_box_update@0x800DD4AC
+*[0x8017A4E4]	480	u32	1		prompt_box_update@0x800DD4AC
+*[0x8017A4E4]	484	u32	1		prompt_box_update@0x800DD4AC
 *[0x8017A4E4]	492	u32	1		fe_pak_draw_ctrls@0x803A7620
-*[0x8017A4E4]	496	u32	1		countdown_handler@0x800FBC30
-*[0x8017A4E4]	500	u32	1		countdown_handler@0x800FBC30
-*[0x8017A4E4]	504	u32	1		countdown_handler@0x800FBC30
-*[0x8017A4E4]	508	u32	1		countdown_handler@0x800FBC30
-*[0x8017A4E4]	512	u32	1		countdown_handler@0x800FBC30
+*[0x8017A4E4]	496	u32	1		controller_missing_ticker@0x800FBC30
+*[0x8017A4E4]	500	u32	1		controller_missing_ticker@0x800FBC30
+*[0x8017A4E4]	504	u32	1		controller_missing_ticker@0x800FBC30
+*[0x8017A4E4]	508	u32	1		controller_missing_ticker@0x800FBC30
+*[0x8017A4E4]	512	u32	1		controller_missing_ticker@0x800FBC30
 *[0x8017A4E4]	520	u32	6		battle_results_draw@frontend/fe10_ptend.c;results_standings_stunt_draw@0x80101D84;kills_table_draw@frontend/fe10_ptu.c;row_value@frontend/fe10_trackdraw.c;stunt_results_draw@frontend/fe10_ptend.c
 *[0x8017A4E4]	560	u32	1		fe_md_9088@0x803A9088
 *[0x8017A4E4]	564	u32	2		fe_md_9088@0x803A9088;fe_pak_draw_delete@0x803A6F2C
@@ -412,11 +412,11 @@ via	offset	acc	sites	hints	functions
 *[0x8017A4E4]	596	u32	1		fe_pak_draw_notes@0x803A7180
 *[0x8017A4E4]	600	u32	4		fe_md_name@0x803A8B74;hs_entry_draw@frontend/fe10_ptend.c
 *[0x8017A4E4]	604	u32	3		confirmed_box@frontend/fe10_car.c;fe_cd_names@0x803A44FC;fe_md_wait@0x803A87D4
-*[0x8017A4E4]	608	u32	1		fe_title_text@boot/boot_frontend.c
-*[0x8017A4E4]	612	u32	1		fe_title_text@boot/boot_frontend.c
-*[0x8017A4E4]	616	u32	1		fe_title_text@boot/boot_frontend.c
+*[0x8017A4E4]	608	u32	1		fe_pak_check_text@boot/boot_frontend.c
+*[0x8017A4E4]	612	u32	1		fe_pak_check_text@boot/boot_frontend.c
+*[0x8017A4E4]	616	u32	1		fe_pak_check_text@boot/boot_frontend.c
 *[0x8017A4E4]	620	u32	1		fe_pak_draw_notes@0x803A7180
-*[0x8017A4E4]	624	u32	1		fe_title_text@boot/boot_frontend.c
+*[0x8017A4E4]	624	u32	1		fe_pak_check_text@boot/boot_frontend.c
 *[0x8017A4E4]	628	u32	2		fe_pak_draw@0x803A7918
 *[0x8017A4E4]	640	u32	1		ghost_save_draw@frontend/fe10_ptu.c
 *[0x8017A4E4]	644	u32	3		fe_md_9088@0x803A9088;fe_md_panel@0x803A7B58
@@ -447,24 +447,24 @@ via	offset	acc	sites	hints	functions
 *[0x8017A4E4]	904	u32	5		hud_rumble_insert_prompt@0x80106874;hud_player_name_anim@0x80106B3C;pause_rumble_draw@frontend/fe10_ptrum.c
 *[0x8017A4E4]	920	u32	2		dm_midway_screen_draw@debugmenu/debugmenu.c;fe_startup_text@boot/boot_frontend.c
 *[0x8017A4E4]	928	u32	1		fe_td_text@0x803AECE4
-*[0x8017A4E4]	932	u32	8	4:MenuAssets.labels	credits_scroll@0x800D67C0;fe_video_draw@0x8010F218;results_player_panel_anim@0x80100564;options_screen_draw@0x8010AEAC;battle_round_text_draw@0x8010B5D0;msg_box_draw@frontend/fe10_ptend.c;sound_loop_set@0x800B574C;time_result_display@0x800DA174
+*[0x8017A4E4]	932	u32	8	4:MenuAssets.labels	audio_options_title_box_set@0x800D67C0;fe_video_draw@0x8010F218;results_player_panel_anim@0x80100564;options_screen_draw@0x8010AEAC;battle_round_text_draw@0x8010B5D0;msg_box_draw@frontend/fe10_ptend.c;video_options_title_box_set@0x800B574C;options_title_box_place@0x800DA174
 *[0x8017A4E4]	936	u32	2		dm_midway_screen_draw@debugmenu/debugmenu.c;fe_startup_text@boot/boot_frontend.c
 *[0x8017A4E4]	940	u32	1		fe_after_title_text@boot/boot_frontend.c
-*[0x8017A4E4]	944	s32	3		control_settings@0x800DD4AC
-*[0x8017A4E4]	944	u32	3		attract_video_handler@0x800DCDF4;fe_title_text@boot/boot_frontend.c;prompt_box_text_draw@0x800DD0C0
-*[0x8017A4EC]	0	u16	2		attract_text_draw@0x8010A53C;skid_mark_render@0x800F0100
+*[0x8017A4E4]	944	s32	3		prompt_box_update@0x800DD4AC
+*[0x8017A4E4]	944	u32	3		prompt_box_title_two_options_draw@0x800DCDF4;fe_pak_check_text@boot/boot_frontend.c;prompt_box_text_draw@0x800DD0C0
+*[0x8017A4EC]	0	u16	2		attract_text_draw@0x8010A53C;race_hud_and_hint_update@0x800F0100
 *[0x8017A4EC]	2	u16	2		fe_td_arrow@0x803AE940;fe_td_text@0x803AECE4
 *[0x8017A4EC]	4	u16	1		unlocks_draw@frontend/fe10_ptu.c
 *[0x8017A4EC]	26	u16	1		fe_cd_labels@0x803A4340
 *[0x8017A4EC]	30	u16	1		ghost_name@0x800BE6A4
-*[0x8017A4EC]	32	u16	28	12:MenuAssets.header,32:ResourceHeader.string_offset	audio_options_layout_measure@0x800D6E7C;options_hud_list_draw@0x8010A8D0;options_screen_draw@0x8010AEAC;game_results_update@0x800FEE04
+*[0x8017A4EC]	32	u16	28	12:MenuAssets.header,32:ResourceHeader.string_offset	audio_options_layout_measure@0x800D6E7C;options_hud_list_draw@0x8010A8D0;options_screen_draw@0x8010AEAC;audio_options_slide_draw@0x800FEE04
 *[0x8017A4EC]	36	u16	1		row_value@frontend/fe10_trackdraw.c
 *[0x8017A4EC]	40	u16	3		fe_md_mode_draw@0x803A6B50;main_menu_row5@boot/boot_online.c;row_label@boot/boot_menu.c
 *[0x8017A4EC]	42	u16	2		fe_md_9088@0x803A9088;fe_md_panel@0x803A7B58
 *[0x8017A4EC]	44	u16	1		fe_md_mode_draw@0x803A6B50
-*[0x8017A4EC]	48	u16	13	12:.unkC	box@frontend/fe10_video.c;control_settings@0x800DD4AC;fe_md_9088@0x803A9088;fe_pak_draw_delete@0x803A6F2C;pause_confirm_draw@0x8010B9C8;ghost_save_draw@frontend/fe10_ptu.c
-*[0x8017A4EC]	50	u16	3	12:.unkC	attract_video_handler@0x800DCDF4;control_settings@0x800DD4AC;prompt_box_text_draw@0x800DD0C0
-*[0x8017A4EC]	52	u16	2	12:.unkC	control_settings@0x800DD4AC
+*[0x8017A4EC]	48	u16	13	12:.unkC	box@frontend/fe10_video.c;prompt_box_update@0x800DD4AC;fe_md_9088@0x803A9088;fe_pak_draw_delete@0x803A6F2C;pause_confirm_draw@0x8010B9C8;ghost_save_draw@frontend/fe10_ptu.c
+*[0x8017A4EC]	50	u16	3	12:.unkC	prompt_box_title_two_options_draw@0x800DCDF4;prompt_box_update@0x800DD4AC;prompt_box_text_draw@0x800DD0C0
+*[0x8017A4EC]	52	u16	2	12:.unkC	prompt_box_update@0x800DD4AC
 *[0x8017A4EC]	54	u16	4		results_standings_text@0x800F0914;results_screen_mode_set@0x800F1210;postrace_screen_draw@0x80105480
 *[0x8017A4EC]	56	u16	1		fe_records_totals@0x803AD0D4
 *[0x8017A4EC]	58	u16	1		fe_records_counts@0x803ACD5C
@@ -472,10 +472,10 @@ via	offset	acc	sites	hints	functions
 *[0x8017A4EC]	70	u16	1		row_value@frontend/fe10_trackdraw.c
 *[0x8017A4EC]	74	u16	2		page6@frontend/fe10_ptpg.c;stunt_results_draw@frontend/fe10_ptend.c
 *[0x8017A4EC]	76	u16	2		b_80392894_stunt_hud@battle/src/battle_hud2.c
-*[0x8017A4EC]	78	u16	3		audio_options_layout_measure@0x800D6E7C;game_results_update@0x800FEE04
-*[0x8017A4EC]	80	u16	6		audio_options_layout_measure@0x800D6E7C;game_results_render@0x800FF298;game_results_update@0x800FEE04
-*[0x8017A4EC]	82	u16	4		fe_video_adjust@0x8010EA08;fe_video_draw@0x8010F218;particle_render@0x800B8650
-*[0x8017A4EC]	84	u16	1		particle_render@0x800B8650
+*[0x8017A4EC]	78	u16	3		audio_options_layout_measure@0x800D6E7C;audio_options_slide_draw@0x800FEE04
+*[0x8017A4EC]	80	u16	6		audio_options_layout_measure@0x800D6E7C;audio_options_draw@0x800FF298;audio_options_slide_draw@0x800FEE04
+*[0x8017A4EC]	82	u16	4		fe_video_adjust@0x8010EA08;fe_video_draw@0x8010F218;video_options_names_layout@0x800B8650
+*[0x8017A4EC]	84	u16	1		video_options_names_layout@0x800B8650
 *[0x8017A4EC]	86	u16	1		fe_cir_draw@0x803A5948
 *[0x8017A4EC]	88	u16	1		fe_records_page@0x803AD57C
 *[0x8017A4EC]	90	u16	2	12:.unkC,90:.unk5A	results_menu_boxes_set@0x800F857C;results_menu_draw@0x8010221C
@@ -488,10 +488,10 @@ via	offset	acc	sites	hints	functions
 *[0x8017A4EC]	112	u16	6		pause_panel_setup@0x800B4FB0;battle_round_text_draw@0x8010B5D0;pause_menu_draw@0x8010B7FC;msg_box_draw@frontend/fe10_ptend.c
 *[0x8017A4F0]	-28	u32	1		fe_md_panel@0x803A7B58
 *[0x8017A4F0]	-12	u32	3		b_80392894_stunt_hud@battle/src/battle_hud2.c;stunt_results_draw@frontend/fe10_ptend.c
-*[0x8017A4F0]	0	s32	3	16:.unk10,12:.unkC	control_settings@0x800DD4AC
-*[0x8017A4F0]	0	u32	92	16:MenuAssets.values,12:MenuAssets.header,32:ResourceHeader.string_offset	attract_video_handler@0x800DCDF4;box@frontend/fe10_video.c;audio_options_layout_measure@0x800D6E7C;fe_cd_labels@0x803A4340;fe_cd_names@0x803A44FC;fe_cir_draw@0x803A5948;fe_cir_str_988@0x8039B988;fe_md_9088@0x803A9088 (+41)
-*[0x8017A4F0]	4	s32	3	16:.unk10,12:.unkC	control_settings@0x800DD4AC
-*[0x8017A4F0]	4	u32	11		box@frontend/fe10_video.c;audio_options_layout_measure@0x800D6E7C;fe_md_9088@0x803A9088;fe_pak_draw_delete@0x803A6F2C;fe_pak_draw_notes@0x803A7180;pause_confirm_draw@0x8010B9C8;ghost_save_draw@frontend/fe10_ptu.c;particle_render@0x800B8650
+*[0x8017A4F0]	0	s32	3	16:.unk10,12:.unkC	prompt_box_update@0x800DD4AC
+*[0x8017A4F0]	0	u32	92	16:MenuAssets.values,12:MenuAssets.header,32:ResourceHeader.string_offset	prompt_box_title_two_options_draw@0x800DCDF4;box@frontend/fe10_video.c;audio_options_layout_measure@0x800D6E7C;fe_cd_labels@0x803A4340;fe_cd_names@0x803A44FC;fe_cir_draw@0x803A5948;fe_cir_str_988@0x8039B988;fe_md_9088@0x803A9088 (+41)
+*[0x8017A4F0]	4	s32	3	16:.unk10,12:.unkC	prompt_box_update@0x800DD4AC
+*[0x8017A4F0]	4	u32	11		box@frontend/fe10_video.c;audio_options_layout_measure@0x800D6E7C;fe_md_9088@0x803A9088;fe_pak_draw_delete@0x803A6F2C;fe_pak_draw_notes@0x803A7180;pause_confirm_draw@0x8010B9C8;ghost_save_draw@frontend/fe10_ptu.c;video_options_names_layout@0x800B8650
 *[0x8017A4F0]	8	u32	1		row_value@frontend/fe10_trackdraw.c
 *[0x8017A4F0]	12	u32	1		fe_md_panel@0x803A7B58
 *[0x8017A4F0]	20	u32	1		main_menu_row5@boot/boot_online.c
@@ -520,50 +520,50 @@ via	offset	acc	sites	hints	functions
 *[0x803BAD90]	9	s8	15		fe_cir_code_input@0x8039B214;fe_cir_draw@0x803A5948;fe_cir_screen@0x8039C140;fe_cir_setup@0x8039BE48;fe_cir_standings@0x803A5658;fe_cir_str_a28@0x8039BA28;fe_cir_str_ae0@0x8039BAE0;fe_cir_unl_progress@0x8039B120 (+1)
 *[computed]	-4294965507	s8	1		circuit_code_build@0x800F42C8
 *[computed]	-2	u16	5	44:internal_state.head,52:internal_state.hash_size,8:PaletteAnimation20.step	deflate_mem@0x800AAE68;tex_anim_update@0x800BD2C8;tex_anim_update@objects/texanim.c
-*[computed]	0	f32	25	0:CamKey.pos,28:CamScene.keys,12:CamCtl.idx	anim_path_position@objects/anim_path.c;anim_path_reset@objects/anim_path.c;anim_state_update@0x8008D93C;att_pos@0x800C04CC;anim_path_reset@0x800C085C;camera_process_input@0x800C1604;entity_tick_main@0x800930A4;forces2@0x800E1C30 (+9)
-*[computed]	0	s16	51	0:.x,0:.count,0:Position.x	ai_drive@0x800E4B58;ai_path_nearest@0x800E4300;ai_path_search@0x800E451C;audio_priority_find@0x800BA46C;bsp_main@boot/boot_spine.c;bsp_pad_read@boot/boot_spine.c;audio_thread_main@0x8008AA40;vsprintf@0x80002CD0 (+19)
+*[computed]	0	f32	25	0:CamKey.pos,28:CamScene.keys,12:CamCtl.idx	anim_path_position@objects/anim_path.c;anim_path_reset@objects/anim_path.c;anim_state_update@0x8008D93C;att_pos@0x800C04CC;anim_path_reset@0x800C085C;anim_object_start@0x800C1604;car_exhaust_flames_update@0x800930A4;forces2@0x800E1C30 (+9)
+*[computed]	0	s16	51	0:.x,0:.count,0:Position.x	ai_drive@0x800E4B58;ai_path_nearest@0x800E4300;ai_path_search@0x800E451C;gate_node_cross_find@0x800BA46C;bsp_main@boot/boot_spine.c;bsp_pad_read@boot/boot_spine.c;audio_thread_main@0x8008AA40;vsprintf@0x80002CD0 (+19)
 *[computed]	0	s32	33	0:Coin.model,36:Obj.h36,8:.tbl	UpdateActiveObjects@0x800F733C;b_80392894_stunt_hud@battle/src/battle_hud2.c;race_state_update@0x800FBF88;vsprintf@0x80002CD0;fe_car_rows_update@0x8039D6A4;ghost_ref_replace@0x800949D4;res_chunk_find@0x80096B00;res_chunks_rebase@0x80096BBC (+14)
-*[computed]	0	s8	21	0:Entry.flags	audio_fade_control@0x800953CC;camera_transform@0x80097CA0;race_state_update@0x800FBF88;fe_car_rows_update@0x8039D6A4;fe_car_frame@0x8039EF08;fe_car_setup@0x803A0FD8
+*[computed]	0	s8	21	0:Entry.flags	voice_request_post@0x800953CC;voices_update@0x80097CA0;race_state_update@0x800FBF88;fe_car_rows_update@0x8039D6A4;fe_car_frame@0x8039EF08;fe_car_setup@0x803A0FD8
 *[computed]	0	u16	83	0:ct_data_s.fc,0:.freq,5768:internal_state.d_buf	boot_vimgr@boot/boot_os.c;build_tree@0x800A9390;deflate_slow@0x800AA708;fe_car_stats@0x8039E444;seq_program_change@0x80017720;seq_track_events_handle@0x80017D38;render_view@0x8009F058;compress_block@0x800A8284 (+9)
-*[computed]	0	u32	1077	0:.words,0:.w0,0:Link.next	pak_note_delete@0x800A2680;anim_object_update@objects/anim_path.c;anim_path_orient@objects/anim_path.c;anim_path_position@objects/anim_path.c;anim_path_reset@objects/anim_path.c;assign_drones@0x800F4FEC;att_pos@0x800C04CC;att_rot@0x800C00E0 (+203)
-*[computed]	0	u8	36	1384:Context.tracks,16:Track.first10,20:Track.second14	audio_fade_control@0x800953CC;car_draw_cb@0x80093B20;fe_car_setup@0x803A0FD8;hw_ai_thread@0x80010A40;seqStartPlay@0x800178B0;seq_pitchbend_stream_handle@0x8001824C;seq_modwheel_stream_handle@0x80018448;FilterBadChars@0x800F084C (+3)
-*[computed]	1	s8	6	12:Node.entry,0:Entry.flags	audio_fade_control@0x800953CC
+*[computed]	0	u32	1077	0:.words,0:.w0,0:Link.next	pak_note_delete@0x800A2680;anim_object_update@objects/anim_path.c;anim_path_orient@objects/anim_path.c;anim_path_position@objects/anim_path.c;anim_path_reset@objects/anim_path.c;race_stats_commit_mode2@0x800F4FEC;att_pos@0x800C04CC;att_rot@0x800C00E0 (+203)
+*[computed]	0	u8	36	1384:Context.tracks,16:Track.first10,20:Track.second14	voice_request_post@0x800953CC;car_draw_cb@0x80093B20;fe_car_setup@0x803A0FD8;hw_ai_thread@0x80010A40;seqStartPlay@0x800178B0;seq_pitchbend_stream_handle@0x8001824C;seq_modwheel_stream_handle@0x80018448;FilterBadChars@0x800F084C (+3)
+*[computed]	1	s8	6	12:Node.entry,0:Entry.flags	voice_request_post@0x800953CC
 *[computed]	1	u8	14	1384:Context.tracks,20:SequenceOptions.map,1:GroupMap.group	bi_inflate_dynamic@0x80005D44;car_draw_cb@0x80093B20;seqStartPlay@0x800178B0;seq_pitchbend_stream_handle@0x8001824C;seq_modwheel_stream_handle@0x80018448;update_model@0x800E56F8
 *[computed]	2	s16	25	2:.y,4:.points,12:.nodes	ai_drive@0x800E4B58;ai_path_nearest@0x800E4300;b_8010C974_bomb@battle/src/battle_main2.c;road_graph_nearest@0x800B9B64;path_nearest_point_set@0x800C4CF8;car_place_on_path@0x800C4F68;ai_path_nearest@0x800E4300;ai_drive@0x800E4B58 (+6)
-*[computed]	2	s8	2	12:Node.entry,0:Entry.flags	audio_timing_sync@0x80095924;camera_transform@0x80097CA0
-*[computed]	2	u16	75	2:ct_data_s.dl,0:.len,0:.dad	audio_doppler_full@0x800B61FC;build_tree@0x800A9390;render_view@0x8009F058;gen_bitlen@0x800A9054;surface_push_apply@0x800E1F80;particle_lifetime_set@0x800B8374;particle_system@0x8009C8F0;tex_anim_update@0x800BD2C8 (+3)
+*[computed]	2	s8	2	12:Node.entry,0:Entry.flags	voice_request_stop@0x80095924;voices_update@0x80097CA0
+*[computed]	2	u16	75	2:ct_data_s.dl,0:.len,0:.dad	race_countdown_numbers_draw@0x800B61FC;build_tree@0x800A9390;render_view@0x8009F058;gen_bitlen@0x800A9054;surface_push_apply@0x800E1F80;view_frame_quads_create@0x800B8374;scene_node_model_draw@0x8009C8F0;tex_anim_update@0x800BD2C8 (+3)
 *[computed]	2	u8	7	2:ProgramEntry.middle,4:Context.primary,136:Context.secondary	car_draw_cb@0x80093B20;seq_program_change@0x80017720;seq_track_events_handle@0x80017D38
-*[computed]	3	s8	2		camera_transform@0x80097CA0
+*[computed]	3	s8	2		voices_update@0x80097CA0
 *[computed]	3	u8	4	3:ProgramEntry.low,4:Context.primary,136:Context.secondary	seq_program_change@0x80017720;seq_track_events_handle@0x80017D38;wheel_pre_pass@0x800C6404
-*[computed]	4	f32	43	0:CamKey.pos,28:CamScene.keys,12:CamCtl.idx	anim_object_update@objects/anim_path.c;anim_path_position@objects/anim_path.c;anim_path_reset@objects/anim_path.c;att_pos@0x800C04CC;att_rot@0x800C00E0;anim_path_reset@0x800C085C;camera_process_input@0x800C1604;entity_tick_main@0x800930A4 (+11)
-*[computed]	4	s16	32	4:.z,4:Push.dir,4:.points	ai_drive@0x800E4B58;ai_path_nearest@0x800E4300;ai_path_search@0x800E451C;audio_priority_find@0x800BA46C;road_graph_nearest@0x800B9B64;gate_route_cross_find@0x800BA2B8;path_nearest_point_set@0x800C4CF8;car_place_on_path@0x800C4F68 (+8)
+*[computed]	4	f32	43	0:CamKey.pos,28:CamScene.keys,12:CamCtl.idx	anim_object_update@objects/anim_path.c;anim_path_position@objects/anim_path.c;anim_path_reset@objects/anim_path.c;att_pos@0x800C04CC;att_rot@0x800C00E0;anim_path_reset@0x800C085C;anim_object_start@0x800C1604;car_exhaust_flames_update@0x800930A4 (+11)
+*[computed]	4	s16	32	4:.z,4:Push.dir,4:.points	ai_drive@0x800E4B58;ai_path_nearest@0x800E4300;ai_path_search@0x800E451C;gate_node_cross_find@0x800BA46C;road_graph_nearest@0x800B9B64;gate_route_cross_find@0x800BA2B8;path_nearest_point_set@0x800C4CF8;car_place_on_path@0x800C4F68 (+8)
 *[computed]	4	s32	7		obj_pool_alloc@0x8008E3C0;ghost_ref_replace@0x800949D4;res_chunks_rebase@0x80096BBC;res_chunks_init@0x80096C28;pak_note_scan@0x800C813C
 *[computed]	4	s8	1		pak_ghost_compress@0x800CC50C
-*[computed]	4	u16	23	4:.x1,4:PaletteAnimation20.first,4:Record.bounds	bi_inflate_dynamic@0x80005D44;sndPopGroup@0x800154A4;seqPlaySong@0x8001558C;seq_track_events_handle@0x80017D38;render_view@0x8009F058;car_engine_sound_update@0x800E0050;particle_system@0x8009C8F0;tex_anim_update@0x800BD2C8 (+3)
-*[computed]	4	u32	664	0:.words,4:.w1,4:Block.next	heap_alloc_at@0x800A0FDC;ui_box_create@0x800B3B4C;heap_free@0x80095FD8;heap_alloc_clear@0x800974EC;ghost_entries_drop@0x80094C28;b_8010C974_bomb@battle/src/battle_main2.c;b_8038D498_sonic_ring@battle/src/battle_weapons.c;b_8038E114_weapons_update@battle/src/battle_update.c (+56)
+*[computed]	4	u16	23	4:.x1,4:PaletteAnimation20.first,4:Record.bounds	bi_inflate_dynamic@0x80005D44;sndPopGroup@0x800154A4;seqPlaySong@0x8001558C;seq_track_events_handle@0x80017D38;render_view@0x8009F058;car_engine_sound_update@0x800E0050;scene_node_model_draw@0x8009C8F0;tex_anim_update@0x800BD2C8 (+3)
+*[computed]	4	u32	664	0:.words,4:.w1,4:Block.next	heap_alloc_at@0x800A0FDC;ui_box_create@0x800B3B4C;heap_free@0x80095FD8;heap_handle_alloc@0x800974EC;ghost_entries_drop@0x80094C28;b_8010C974_bomb@battle/src/battle_main2.c;b_8038D498_sonic_ring@battle/src/battle_weapons.c;b_8038E114_weapons_update@battle/src/battle_update.c (+56)
 *[computed]	4	u8	25	4:Entity.flags,4:SequenceEvent.program,4:.flags	anim_object_update@objects/anim_path.c;b_8010C974_bomb@battle/src/battle_main2.c;pak_block_verify@0x800C7110;anim_object_update@0x800C0AC0;seq_pattern_list_handle@0x80018634;track_prop_car_match_update@0x8010D680;track_prop_sound_init@0x8010D85C;coin_object_update@0x8010E0FC (+1)
-*[computed]	5	s8	13	5:ReplayStream.mode,5:MenuData.loaded	camera_transform@0x80097CA0;update_model@0x800E56F8;ghost_frame@0x800E5D64;ghost_race_setup_port@frontend/fe10_ptpak.c;ghost_load_inflate@0x800CBE08;other_end@race/race_state.c;race_frame_update@0x800FA9B4;ghost_frame@0x800E5D64 (+1)
+*[computed]	5	s8	13	5:ReplayStream.mode,5:MenuData.loaded	voices_update@0x80097CA0;update_model@0x800E56F8;ghost_frame@0x800E5D64;ghost_race_setup_port@frontend/fe10_ptpak.c;ghost_load_inflate@0x800CBE08;other_end@race/race_state.c;race_frame_update@0x800FA9B4;ghost_frame@0x800E5D64 (+1)
 *[computed]	5	u8	3	5:SequenceEvent.controller	seq_pattern_list_handle@0x80018634;race_load_ghosts@0x800F6AB8
 *[computed]	6	s16	9	4:Push.dir	b_8010C974_bomb@battle/src/battle_main2.c;b_8038E114_weapons_update@battle/src/battle_update.c;surface_push_apply@0x800E1F80
 *[computed]	6	s8	4	6:Header88.player	pak_note_scan@0x800C813C;ghost_record_insert@0x800CB748;pak_ghost_compress@0x800CC50C;race_load_ghosts@0x800F6AB8
-*[computed]	6	u16	10	6:.y1,4:Record.bounds,52:Node.clip	sndPopGroup@0x800154A4;seqPlaySong@0x8001558C;render_view@0x8009F058;car_engine_sound_update@0x800E0050;particle_system@0x8009C8F0;track_geometry_process@0x8009C8F0;viewport_scale@0x800A7508
+*[computed]	6	u16	10	6:.y1,4:Record.bounds,52:Node.clip	sndPopGroup@0x800154A4;seqPlaySong@0x8001558C;render_view@0x8009F058;car_engine_sound_update@0x800E0050;scene_node_model_draw@0x8009C8F0;scene_node_model_draw@0x8009C8F0;viewport_scale@0x800A7508
 *[computed]	6	u8	13	6:.flag,4:.points,36:Nav.pt	ai_drive@0x800E4B58;ai_path_search@0x800E451C;ai_steer_target@0x800E398C;ai_steer_target@0x800E398C;ai_path_search@0x800E451C;ai_drive@0x800E4B58;race_load_ghosts@0x800F6AB8;race_respawn_place@0x800D3B28
 *[computed]	7	s8	2	40:Nav.sel,4:.points,36:Nav.pt	ai_steer_target@0x800E398C;ai_steer_target@0x800E398C
 *[computed]	7	u8	4	7:Header88.mode	pak_note_scan@0x800C813C;ghost_record_insert@0x800CB748;pak_ghost_compress@0x800CC50C;race_load_ghosts@0x800F6AB8
-*[computed]	8	f32	26	0:CamKey.pos,28:CamScene.keys,12:CamCtl.idx	anim_path_position@objects/anim_path.c;anim_path_reset@objects/anim_path.c;att_pos@0x800C04CC;b_8038E114_weapons_update@battle/src/battle_update.c;anim_path_reset@0x800C085C;camera_process_input@0x800C1604;entity_tick_main@0x800930A4;skid_quad_init@0x800AF8C0 (+9)
+*[computed]	8	f32	26	0:CamKey.pos,28:CamScene.keys,12:CamCtl.idx	anim_path_position@objects/anim_path.c;anim_path_reset@objects/anim_path.c;att_pos@0x800C04CC;b_8038E114_weapons_update@battle/src/battle_update.c;anim_path_reset@0x800C085C;anim_object_start@0x800C1604;car_exhaust_flames_update@0x800930A4;skid_quad_init@0x800AF8C0 (+9)
 *[computed]	8	s16	3	4:Push.dir	surface_push_apply@0x800E1F80
-*[computed]	8	s32	23	8:Entry.handle,8:tree_desc_s.stat_desc,8:static_tree_desc_s.extra_base	audio_fade_control@0x800953CC;audio_timing_sync@0x80095924;camera_transform@0x80097CA0;ghost_ref_replace@0x800949D4;gen_bitlen@0x800A9054;pak_note_scan@0x800C813C;profile_load_or_init@0x800CD058;name_entry_init@0x800F2888 (+4)
-*[computed]	8	s8	7	8:Record44.player,8:Obj.b8	audio_effect_setup@0x80095800;fe_car_ghost_next@0x8039E200;pak_note_scan@0x800C813C;ghost_record_insert@0x800CB748;pak_ghost_compress@0x800CC50C;ghost_record_match@0x800F0F44;object_action_clear@0x800D63B8
+*[computed]	8	s32	23	8:Entry.handle,8:tree_desc_s.stat_desc,8:static_tree_desc_s.extra_base	voice_request_post@0x800953CC;voice_request_stop@0x80095924;voices_update@0x80097CA0;ghost_ref_replace@0x800949D4;gen_bitlen@0x800A9054;pak_note_scan@0x800C813C;profile_load_or_init@0x800CD058;name_entry_init@0x800F2888 (+4)
+*[computed]	8	s8	7	8:Record44.player,8:Obj.b8	snd_node_free@0x80095800;fe_car_ghost_next@0x8039E200;pak_note_scan@0x800C813C;ghost_record_insert@0x800CB748;pak_ghost_compress@0x800CC50C;ghost_record_match@0x800F0F44;object_action_clear@0x800D63B8
 *[computed]	8	u16	5	8:.b0,8:SequenceEvent.code	seq_pattern_list_handle@0x80018634;car_engine_sound_update@0x800E0050
-*[computed]	8	u32	176	0:Handle.object,8:Object.lookup,4:Block.next	pak_note_delete@0x800A2680;heap_alloc_at@0x800A0FDC;assign_drones@0x800F4FEC;profile_option_set@0x800B4818;audio_fade_control@0x800953CC;heap_block_alloc@0x80097384;heap_free@0x80095FD8;heap_alloc_clear@0x800974EC (+68)
+*[computed]	8	u32	176	0:Handle.object,8:Object.lookup,4:Block.next	pak_note_delete@0x800A2680;heap_alloc_at@0x800A0FDC;race_stats_commit_mode2@0x800F4FEC;profile_option_set@0x800B4818;voice_request_post@0x800953CC;heap_block_alloc@0x80097384;heap_free@0x80095FD8;heap_handle_alloc@0x800974EC (+68)
 *[computed]	8	u64	2		bl_timer_interrupt@boot/boot_libultra.c
 *[computed]	8	u8	4		fe_car_frame@0x8039EF08;race_load_ghosts@0x800F6AB8
-*[computed]	9	s8	2		audio_effect_setup@0x80095800
+*[computed]	9	s8	2		snd_node_free@0x80095800
 *[computed]	9	u8	7	9:Record44.mode,9:Obj.b9	fe_car_ghost_next@0x8039E200;pak_note_scan@0x800C813C;ghost_record_insert@0x800CB748;pak_ghost_compress@0x800CC50C;ghost_record_match@0x800F0F44;race_load_ghosts@0x800F6AB8
 *[computed]	10	s8	2	10:SequenceEvent.value,0:.bytes,0:.first	seq_pattern_list_handle@0x80018634;race_load_ghosts@0x800F6AB8
 *[computed]	10	u16	5	10:.b1,10:SequenceEvent.value,0:.jump	seq_pattern_list_handle@0x80018634;car_engine_sound_update@0x800E0050
 *[computed]	11	s8	2	10:SequenceEvent.value,0:.bytes,1:.second	seq_pattern_list_handle@0x80018634;race_load_ghosts@0x800F6AB8
-*[computed]	12	f32	31	20:.lv,8:.dist,0:.body	anim_object_update@objects/anim_path.c;anim_path_position@objects/anim_path.c;att_pos@0x800C04CC;b_8010C974_bomb@battle/src/battle_main2.c;voice_position_set@0x800BF2B8;entity_tick_main@0x800930A4;anim_object_update@0x800C0AC0;camera_scene_dir_get@0x800C1A00 (+9)
+*[computed]	12	f32	31	20:.lv,8:.dist,0:.body	anim_object_update@objects/anim_path.c;anim_path_position@objects/anim_path.c;att_pos@0x800C04CC;b_8010C974_bomb@battle/src/battle_main2.c;voice_position_set@0x800BF2B8;car_exhaust_flames_update@0x800930A4;anim_object_update@0x800C0AC0;camera_scene_dir_get@0x800C1A00 (+9)
 *[computed]	12	s16	44	12:CamCtl.idx	anim_object_update@objects/anim_path.c;anim_path_orient@objects/anim_path.c;anim_path_position@objects/anim_path.c;anim_path_reset@objects/anim_path.c;att_pos@0x800C04CC;att_rot@0x800C00E0;anim_path_reset@0x800C085C;anim_object_update@0x800C0AC0 (+2)
 *[computed]	12	s32	21	24:VoiceState.entry18,12:SequenceNode.value,24:z_stream_s.state	flush_pending@0x800A80D0;build_tree@0x800A9390;vidRemoveVoiceReferences@0x8001EB10;pak_note_scan@0x800C813C;ghost_record_match@0x800F0F44;track_prop_car_match_update@0x8010D680;coin_object_update@0x8010E0FC;pak_poll@0x800A377C
 *[computed]	12	s8	2		fe_car_frame@0x8039EF08;race_load_ghosts@0x800F6AB8
@@ -572,46 +572,46 @@ via	offset	acc	sites	hints	functions
 *[computed]	12	u8	3		draw_speedometer_port@frontend/fe10_ptpak.c;profile_init@0x800CCCCC
 *[computed]	13	s8	1		race_load_ghosts@0x800F6AB8
 *[computed]	13	u8	7		fe_car_setup@0x803A0FD8
-*[computed]	14	s16	19	12:Entity.id,0:Id.part,2:.index	audio_channel_setup@0x80094888;b_8010C974_bomb@battle/src/battle_main2.c;ui_box_move@0x800B39BC;anim_object_update@0x800C0AC0;NewBlit@0x800B3704;track_prop_sound_init@0x8010D85C;coin_object_update@0x8010E0FC;pickup_respawn@battle/src/battle_main.c
+*[computed]	14	s16	19	12:Entity.id,0:Id.part,2:.index	effect_node_texture_anim_step@0x80094888;b_8010C974_bomb@battle/src/battle_main2.c;ui_box_move@0x800B39BC;anim_object_update@0x800C0AC0;NewBlit@0x800B3704;track_prop_sound_init@0x8010D85C;coin_object_update@0x8010E0FC;pickup_respawn@battle/src/battle_main.c
 *[computed]	14	s8	1		race_load_ghosts@0x800F6AB8
-*[computed]	14	u16	36	14:CamCtl.mode,8:PaletteAnimation20.step	anim_object_update@objects/anim_path.c;anim_path_reset@objects/anim_path.c;att_ctrl@frontend/fe10_attract.c;att_pos@0x800C04CC;att_rot@0x800C00E0;anim_path_reset@0x800C085C;camera_process_input@0x800C1604;anim_object_update@0x800C0AC0 (+4)
+*[computed]	14	u16	36	14:CamCtl.mode,8:PaletteAnimation20.step	anim_object_update@objects/anim_path.c;anim_path_reset@objects/anim_path.c;att_ctrl@frontend/fe10_attract.c;att_pos@0x800C04CC;att_rot@0x800C00E0;anim_path_reset@0x800C085C;anim_object_start@0x800C1604;anim_object_update@0x800C0AC0 (+4)
 *[computed]	15	s8	1		race_load_ghosts@0x800F6AB8
 *[computed]	15	u8	1		fe_car_frame@0x8039EF08
 *[computed]	16	f32	41	16:CamCtl.f10,0:Pose.values,16:.p0	anim_object_update@objects/anim_path.c;anim_path_position@objects/anim_path.c;anim_path_reset@objects/anim_path.c;att_pos@0x800C04CC;b_8010C974_bomb@battle/src/battle_main2.c;b_8038E114_weapons_update@battle/src/battle_update.c;anim_path_reset@0x800C085C;voice_position_set@0x800BF2B8 (+14)
-*[computed]	16	s16	14	16:Model.type,16:PoolObject.y,12:.part	anim_object_update@objects/anim_path.c;audio_channel_setup@0x80094888;ui_box_move@0x800B39BC;anim_object_update@0x800C0AC0;NewBlit@0x800B3704;debris_object_update@0x8010E4E4
-*[computed]	16	s32	43	16:CamScene.flags,16:Sound.state,8:tree_desc_s.stat_desc	anim_path_reset@0x800C085C;camera_process_input@0x800C1604;voice_play_3d@0x800AED64;camera_transform@0x80097CA0;snd_play@0x80092360;gen_bitlen@0x800A9054;ghost_record_match@0x800F0F44;snd_start_cmd@0x800D5C90 (+2)
+*[computed]	16	s16	14	16:Model.type,16:PoolObject.y,12:.part	anim_object_update@objects/anim_path.c;effect_node_texture_anim_step@0x80094888;ui_box_move@0x800B39BC;anim_object_update@0x800C0AC0;NewBlit@0x800B3704;debris_object_update@0x8010E4E4
+*[computed]	16	s32	43	16:CamScene.flags,16:Sound.state,8:tree_desc_s.stat_desc	anim_path_reset@0x800C085C;anim_object_start@0x800C1604;voice_play_3d@0x800AED64;voices_update@0x80097CA0;snd_play@0x80092360;gen_bitlen@0x800A9054;ghost_record_match@0x800F0F44;snd_start_cmd@0x800D5C90 (+2)
 *[computed]	16	s8	3		race_load_ghosts@0x800F6AB8;pak_poll@0x800A377C
-*[computed]	16	u16	12	16:.width,8:Blit.Info,16:TexDef.Width	ui_frame_draw@0x800A04C4;InitBlit@0x800B362C;particle_system@0x8009C8F0;stat_race_update@0x800FE5B0;track_geometry_process@0x8009C8F0
+*[computed]	16	u16	12	16:.width,8:Blit.Info,16:TexDef.Width	ui_frame_draw@0x800A04C4;InitBlit@0x800B362C;scene_node_model_draw@0x8009C8F0;stat_race_update@0x800FE5B0;scene_node_model_draw@0x8009C8F0
 *[computed]	16	u32	72	108:Node.state,16:Scene36.flags,0:internal_state.strm	anim_object_update@objects/anim_path.c;anim_path_orient@objects/anim_path.c;anim_path_position@objects/anim_path.c;anim_path_reset@objects/anim_path.c;att_ctrl@frontend/fe10_attract.c;att_pos@0x800C04CC;att_rot@0x800C00E0;bs_yield@boot/boot_sched.c (+13)
 *[computed]	16	u64	5		bl_timer_interrupt@boot/boot_libultra.c
 *[computed]	16	u8	47	0:Handle.object,16:Slot.id,16:Object.port	pak_note_delete@0x800A2680;pak_note_image_free@0x800A25C0;car_search@frontend/fe10_menudraw.c;pak_note_load@0x800A2990;fe_car_frame@0x8039EF08;fe_car_screen@0x803A1EAC;fe_cir_screen@0x8039C140;fe_mainui_frame@0x800D91A0 (+25)
 *[computed]	17	s8	3		fe_car_frame@0x8039EF08;race_load_ghosts@0x800F6AB8;pak_poll@0x800A377C
 *[computed]	17	u8	23	0:Handle.object,17:Object.file,17:Slot.seat	pak_note_delete@0x800A2680;pak_note_image_free@0x800A25C0;pak_note_load@0x800A2990;fe_pak_note_find@0x80398BF0;func_800A1A60@0x800A1A60;pak_port_dirty_refresh@0x800A1BB4;pak_file_active_set@0x800A3424;ghost_note_create_port@frontend/fe10_ptpak.c (+8)
 *[computed]	18	s8	2		fe_car_frame@0x8039EF08;race_load_ghosts@0x800F6AB8
-*[computed]	18	u16	10	18:.height,32:Node.tex,8:Blit.info	ui_frame_draw@0x800A04C4;InitBlit@0x800B362C;particle_system@0x8009C8F0;track_geometry_process@0x8009C8F0
+*[computed]	18	u16	10	18:.height,32:Node.tex,8:Blit.info	ui_frame_draw@0x800A04C4;InitBlit@0x800B362C;scene_node_model_draw@0x8009C8F0;scene_node_model_draw@0x8009C8F0
 *[computed]	19	s8	1		race_load_ghosts@0x800F6AB8
-*[computed]	20	f32	29	20:.p1,0:Node.m,28:CamScene.keys	anim_object_update@objects/anim_path.c;anim_path_position@objects/anim_path.c;att_pos@0x800C04CC;b_8010C974_bomb@battle/src/battle_main2.c;b_8038E114_weapons_update@battle/src/battle_update.c;car_visuals_update@0x800924F4;voice_position_set@0x800BF2B8;obj_sound_update@0x800BF45C (+12)
-*[computed]	20	s16	29	20:CamScene.count,12:.part,20:.width	anim_object_update@objects/anim_path.c;anim_path_orient@objects/anim_path.c;anim_path_position@objects/anim_path.c;anim_path_reset@objects/anim_path.c;att_pos@0x800C04CC;att_rot@0x800C00E0;anim_path_reset@0x800C085C;camera_process_input@0x800C1604 (+4)
-*[computed]	20	s32	4	20:Object24.node,20:Node68.p20,20:Sound.mode	voice_play_3d@0x800AED64;snd_play@0x80092360;snd_start_cmd@0x800D5C90;sound_position_update@0x800951E0
-*[computed]	20	s8	26	20:Block.pad14,8:Heap.first,20:Block.used	heap_free@0x80095FD8;fe_car_frame@0x8039EF08;heap_init@0x800E7B44;menu_item_select@0x800CBBD4;race_load_ghosts@0x800F6AB8
+*[computed]	20	f32	29	20:.p1,0:Node.m,28:CamScene.keys	anim_object_update@objects/anim_path.c;anim_path_position@objects/anim_path.c;att_pos@0x800C04CC;b_8010C974_bomb@battle/src/battle_main2.c;b_8038E114_weapons_update@battle/src/battle_update.c;car_visuals_update@0x800924F4;voice_position_set@0x800BF2B8;anim_object_sound_update@0x800BF45C (+12)
+*[computed]	20	s16	29	20:CamScene.count,12:.part,20:.width	anim_object_update@objects/anim_path.c;anim_path_orient@objects/anim_path.c;anim_path_position@objects/anim_path.c;anim_path_reset@objects/anim_path.c;att_pos@0x800C04CC;att_rot@0x800C00E0;anim_path_reset@0x800C085C;anim_object_start@0x800C1604 (+4)
+*[computed]	20	s32	4	20:Object24.node,20:Node68.p20,20:Sound.mode	voice_play_3d@0x800AED64;snd_play@0x80092360;snd_start_cmd@0x800D5C90;snd_voice_rank_apply@0x800951E0
+*[computed]	20	s8	26	20:Block.pad14,8:Heap.first,20:Block.used	heap_free@0x80095FD8;fe_car_frame@0x8039EF08;heap_init@0x800E7B44;heap_block_resize@0x800CBBD4;race_load_ghosts@0x800F6AB8
 *[computed]	20	u32	5	268:Context.sequence,20:SequenceHeader.loop_time,8:ResourceGroup.offsets	sndPopGroup@0x800154A4;seq_pattern_list_handle@0x80018634;res_slot_fixup@0x80096CA8
 *[computed]	20	u8	11	20:.siz	ui_frame_draw@0x800A04C4
 *[computed]	21	s8	2		fe_car_frame@0x8039EF08;race_load_ghosts@0x800F6AB8
 *[computed]	21	u8	13	21:.fmt,8:Heap.first,21:Block.tag	ui_frame_draw@0x800A04C4;heap_init@0x800E7B44
-*[computed]	22	s16	41	20:.lv,2:.count,22:CamScene.id	ui_frame_draw@0x800A04C4;anim_object_update@objects/anim_path.c;anim_path_orient@objects/anim_path.c;anim_path_position@objects/anim_path.c;att_pos@0x800C04CC;att_rot@0x800C00E0;camera_process_input@0x800C1604;ui_box_move@0x800B39BC (+8)
+*[computed]	22	s16	41	20:.lv,2:.count,22:CamScene.id	ui_frame_draw@0x800A04C4;anim_object_update@objects/anim_path.c;anim_path_orient@objects/anim_path.c;anim_path_position@objects/anim_path.c;att_pos@0x800C04CC;att_rot@0x800C00E0;anim_object_start@0x800C1604;ui_box_move@0x800B39BC (+8)
 *[computed]	22	u8	3	8:Heap.first,22:Block.pad16	heap_init@0x800E7B44
-*[computed]	24	f32	28	24:CamCtl.look,28:CamScene.keys,12:CamCtl.idx	anim_object_update@objects/anim_path.c;anim_path_position@objects/anim_path.c;anim_path_reset@objects/anim_path.c;att_pos@0x800C04CC;b_8038E114_weapons_update@battle/src/battle_update.c;anim_path_reset@0x800C085C;camera_follow_target@0x800BCBB8;entity_tick_main@0x800930A4 (+6)
+*[computed]	24	f32	28	24:CamCtl.look,28:CamScene.keys,12:CamCtl.idx	anim_object_update@objects/anim_path.c;anim_path_position@objects/anim_path.c;anim_path_reset@objects/anim_path.c;att_pos@0x800C04CC;b_8038E114_weapons_update@battle/src/battle_update.c;anim_path_reset@0x800C085C;tire_force_calc@0x800BCBB8;car_exhaust_flames_update@0x800930A4 (+6)
 *[computed]	24	s32	3	24:Obj.w24	pak_note_scan@0x800C813C;pak_ghost_compress@0x800CC50C;ghost_record_match@0x800F0F44
 *[computed]	24	s8	1		op_update_sound@wave2/musyx/overrides/sound_cmd_thread.c
-*[computed]	24	u16	6	20:.lv,4:.tex,24:.part	model_part_set@0x8008B000;particle_system@0x8009C8F0;track_geometry_process@0x8009C8F0
+*[computed]	24	u16	6	20:.lv,4:.tex,24:.part	model_part_set@0x8008B000;scene_node_model_draw@0x8009C8F0;scene_node_model_draw@0x8009C8F0
 *[computed]	24	u32	15	24:.image,24:ObjectView.commands,8:Blit.info	ui_frame_draw@0x800A04C4;bl_timer_interrupt@boot/boot_libultra.c;fe_track_leave@0x8038B940;sndPopGroup@0x800154A4;res_slot_fixup@0x80096CA8;AnimateTrackMap@0x80109468;hud_minimap_raster@hud/hud.c;tex_anim_update@0x800BD2C8 (+1)
-*[computed]	24	u8	6	20:Object24.node,24:Node68.flag,12:.part	ui_box_create@0x800B3B4C;voice_play_3d@0x800AED64;snd_play@0x80092360;snd_start_cmd@0x800D5C90;tournament_unlock_check@0x800DC794
-*[computed]	25	s8	3	25:Sound.looped	op_stop_sound@wave2/musyx/overrides/sound_cmd_thread.c;sound_position_update@0x800951E0
+*[computed]	24	u8	6	20:Object24.node,24:Node68.flag,12:.part	ui_box_create@0x800B3B4C;voice_play_3d@0x800AED64;snd_play@0x80092360;snd_start_cmd@0x800D5C90;ui_box_text_pair_set@0x800DC794
+*[computed]	25	s8	3	25:Sound.looped	op_stop_sound@wave2/musyx/overrides/sound_cmd_thread.c;snd_voice_rank_apply@0x800951E0
 *[computed]	25	u8	4	20:Object24.node,25:Node68.code,25:PoolObject.field19	voice_play_3d@0x800AED64;snd_play@0x80092360;NewBlit@0x800B3704;snd_start_cmd@0x800D5C90
-*[computed]	26	u16	16	20:.lv,6:.flags	model_part_set@0x8008B000;particle_system@0x8009C8F0;track_geometry_process@0x8009C8F0
+*[computed]	26	u16	16	20:.lv,6:.flags	model_part_set@0x8008B000;scene_node_model_draw@0x8009C8F0;scene_node_model_draw@0x8009C8F0
 *[computed]	26	u8	18	20:Object24.node,26:Node68.live,26:PoolObject.field1a	voice_play_3d@0x800AED64;snd_play@0x80092360;NewBlit@0x800B3704;snd_start_cmd@0x800D5C90;op_free_sound@wave2/musyx/overrides/sound_cmd_thread.c;op_start_sound@wave2/musyx/overrides/sound_cmd_thread.c;op_stop_sound@wave2/musyx/overrides/sound_cmd_thread.c;op_update_sound@wave2/musyx/overrides/sound_cmd_thread.c (+2)
 *[computed]	27	u8	4	20:Object24.node,27:Node68.mode,27:PoolObject.active	voice_play_3d@0x800AED64;snd_play@0x80092360;NewBlit@0x800B3704;snd_start_cmd@0x800D5C90
-*[computed]	28	f32	29	20:.lv,8:.dist,28:CamSlot.blend	anim_path_position@objects/anim_path.c;anim_path_reset@objects/anim_path.c;att_pos@0x800C04CC;b_8010C974_bomb@battle/src/battle_main2.c;anim_path_reset@0x800C085C;voice_position_set@0x800BF2B8;camera_follow_target@0x800BCBB8;entity_tick_main@0x800930A4 (+5)
+*[computed]	28	f32	29	20:.lv,8:.dist,28:CamSlot.blend	anim_path_position@objects/anim_path.c;anim_path_reset@objects/anim_path.c;att_pos@0x800C04CC;b_8010C974_bomb@battle/src/battle_main2.c;anim_path_reset@0x800C085C;voice_position_set@0x800BF2B8;tire_force_calc@0x800BCBB8;car_exhaust_flames_update@0x800930A4 (+5)
 *[computed]	28	s32	5	28:Obj.w28	snd_priority_cmp@0x8009539C;pak_note_scan@0x800C813C;pak_ghost_compress@0x800CC50C;ghost_record_match@0x800F0F44
 *[computed]	28	u16	1		tex_anim_update@0x800BD2C8
 *[computed]	28	u32	61	28:CamScene.keys,28:.bank_a,28:ObjectView.flags	anim_object_update@objects/anim_path.c;anim_path_orient@objects/anim_path.c;anim_path_position@objects/anim_path.c;anim_path_reset@objects/anim_path.c;att_pos@0x800C04CC;att_rot@0x800C00E0;profile_option_set@0x800B4818;bl_timer_interrupt@boot/boot_libultra.c (+10)
@@ -619,19 +619,19 @@ via	offset	acc	sites	hints	functions
 *[computed]	29	u8	3	28:EffectObj.color	skid_quad_init@0x800AF8C0
 *[computed]	30	u8	3	28:EffectObj.color	skid_quad_init@0x800AF8C0
 *[computed]	31	u8	3	28:EffectObj.color	skid_quad_init@0x800AF8C0
-*[computed]	32	f32	37	24:CamCtl.look,28:CamScene.keys,12:CamCtl.idx	anim_path_position@objects/anim_path.c;anim_path_reset@objects/anim_path.c;att_pos@0x800C04CC;b_8010C974_bomb@battle/src/battle_main2.c;b_8038D200_place_object@battle/src/battle_weapons.c;anim_path_reset@0x800C085C;entity_tick_main@0x800930A4;anim_object_update@0x800C0AC0 (+13)
-*[computed]	32	u32	13	20:.lv,12:.dl,32:CamScene.cur	anim_path_reset@objects/anim_path.c;att_ctrl@frontend/fe10_attract.c;anim_path_reset@0x800C085C;fe_track_leave@0x8038B940;seqPlaySong@0x8001558C;res_slot_fixup@0x80096CA8;segment_midpoint_store@0x800AF844;particle_system@0x8009C8F0 (+2)
-*[computed]	36	f32	39	8:Node.obj,36:.pos,36:Node.t	anim_path_orient@objects/anim_path.c;anim_path_reset@objects/anim_path.c;b_8010C974_bomb@battle/src/battle_main2.c;b_8038D200_place_object@battle/src/battle_weapons.c;voice_position_set@0x800BF2B8;entity_physics_update@0x800908A0;entity_tick_main@0x800930A4;fe_car_setup@0x803A0FD8 (+17)
+*[computed]	32	f32	37	24:CamCtl.look,28:CamScene.keys,12:CamCtl.idx	anim_path_position@objects/anim_path.c;anim_path_reset@objects/anim_path.c;att_pos@0x800C04CC;b_8010C974_bomb@battle/src/battle_main2.c;b_8038D200_place_object@battle/src/battle_weapons.c;anim_path_reset@0x800C085C;car_exhaust_flames_update@0x800930A4;anim_object_update@0x800C0AC0 (+13)
+*[computed]	32	u32	13	20:.lv,12:.dl,32:CamScene.cur	anim_path_reset@objects/anim_path.c;att_ctrl@frontend/fe10_attract.c;anim_path_reset@0x800C085C;fe_track_leave@0x8038B940;seqPlaySong@0x8001558C;res_slot_fixup@0x80096CA8;segment_midpoint_store@0x800AF844;scene_node_model_draw@0x8009C8F0 (+2)
+*[computed]	36	f32	39	8:Node.obj,36:.pos,36:Node.t	anim_path_orient@objects/anim_path.c;anim_path_reset@objects/anim_path.c;b_8010C974_bomb@battle/src/battle_main2.c;b_8038D200_place_object@battle/src/battle_weapons.c;voice_position_set@0x800BF2B8;explosion_flipbook_update@0x800908A0;car_exhaust_flames_update@0x800930A4;fe_car_setup@0x803A0FD8 (+17)
 *[computed]	36	s32	1		pak_note_scan@0x800C813C
-*[computed]	36	u32	17	36:Obj.h36,36:.programs	fe_car_ghost_next@0x8039E200;fe_track_leave@0x8038B940;seqPlaySong@0x8001558C;res_slot_fixup@0x80096CA8;ghost_slot_bind@0x800CBF2C;ghost_load_inflate@0x800CBE08;menu_transition@0x800CBE8C;race_load_ghosts@0x800F6AB8
-*[computed]	40	f32	38	8:Node.obj,36:.pos,36:Node.t	b_8038D200_place_object@battle/src/battle_weapons.c;b_8038E114_weapons_update@battle/src/battle_update.c;entity_physics_update@0x800908A0;entity_tick_main@0x800930A4;fe_car_setup@0x803A0FD8;car_anim_slot_init@0x800B08FC;forces1@0x800E23A4;CheckCameraView@0x800EB90C (+12)
+*[computed]	36	u32	17	36:Obj.h36,36:.programs	fe_car_ghost_next@0x8039E200;fe_track_leave@0x8038B940;seqPlaySong@0x8001558C;res_slot_fixup@0x80096CA8;ghost_slot_bind@0x800CBF2C;ghost_load_inflate@0x800CBE08;ghost_entry_images_release@0x800CBE8C;race_load_ghosts@0x800F6AB8
+*[computed]	40	f32	38	8:Node.obj,36:.pos,36:Node.t	b_8038D200_place_object@battle/src/battle_weapons.c;b_8038E114_weapons_update@battle/src/battle_update.c;explosion_flipbook_update@0x800908A0;car_exhaust_flames_update@0x800930A4;fe_car_setup@0x803A0FD8;car_anim_slot_init@0x800B08FC;forces1@0x800E23A4;CheckCameraView@0x800EB90C (+12)
 *[computed]	40	s32	6	40:PoolObject.field28,12:.part,40:.word40	UpdateActiveObjects@0x800F733C;ui_box_create@0x800B3B4C;race_state_update@0x800FBF88;NewBlit@0x800B3704;pak_note_scan@0x800C813C;pak_ghost_compress@0x800CC50C
 *[computed]	40	u32	60	40:Record44.handle,40:Obj.h40,0:ReplaySlot.owner	pak_block_verify@0x800C7110;fe_car_ghosts@0x803A0498;fe_car_frame@0x8039EF08;pak_note_scan@0x800C813C;ghost_record_insert@0x800CB748;ghost_slot_bind@0x800CBF2C;pak_ghost_compress@0x800CC50C;update_model@0x800E56F8 (+11)
 *[computed]	43	s8	5		fe_mainui_frame@0x800D91A0;update_model@0x800E56F8;results_player_panel_anim@0x80100564;game_results_exit@0x800FFDE8
 *[computed]	43	u8	3		draw_speedometer_port@frontend/fe10_ptpak.c;fe_mainui_frame@0x800D91A0
-*[computed]	44	f32	36	8:Node.obj,36:.pos,36:Node.t	b_8038D200_place_object@battle/src/battle_weapons.c;b_8038D498_sonic_ring@battle/src/battle_weapons.c;b_8038E114_weapons_update@battle/src/battle_update.c;entity_physics_update@0x800908A0;entity_tick_main@0x800930A4;anim_object_update@0x800C0AC0;fe_car_setup@0x803A0FD8;scene_node_pose_set@0x8008D6FC (+13)
-*[computed]	44	s32	8	44:PoolObject.field2c,12:.part,44:.word44	ui_box_create@0x800B3B4C;NewBlit@0x800B3704;pak_note_scan@0x800C813C;pak_ghost_compress@0x800CC50C;steady_move_cam@0x800E95DC;CheckCameraView@0x800EB90C;object_render_cleanup@0x800C7308
-*[computed]	44	u32	111	44:Object.resource,0:Handle.object,72:Player.handle	assign_drones@0x800F4FEC;profile_option_set@0x800B4818;audio_update_a@0x800F4D94;draw_speedometer_port@frontend/fe10_ptpak.c;records_merge_player@0x800C734C;fe_cir_screen@0x8039C140;fe_rec_records_input@0x8039338C;fe_records_counts@0x803ACD5C (+56)
+*[computed]	44	f32	36	8:Node.obj,36:.pos,36:Node.t	b_8038D200_place_object@battle/src/battle_weapons.c;b_8038D498_sonic_ring@battle/src/battle_weapons.c;b_8038E114_weapons_update@battle/src/battle_update.c;explosion_flipbook_update@0x800908A0;car_exhaust_flames_update@0x800930A4;anim_object_update@0x800C0AC0;fe_car_setup@0x803A0FD8;scene_node_pose_set@0x8008D6FC (+13)
+*[computed]	44	s32	8	44:PoolObject.field2c,12:.part,44:.word44	ui_box_create@0x800B3B4C;NewBlit@0x800B3704;pak_note_scan@0x800C813C;pak_ghost_compress@0x800CC50C;steady_move_cam@0x800E95DC;CheckCameraView@0x800EB90C;pak_note_image_release@0x800C7308
+*[computed]	44	u32	111	44:Object.resource,0:Handle.object,72:Player.handle	race_stats_commit_mode2@0x800F4FEC;profile_option_set@0x800B4818;stunt_stats_add@0x800F4D94;draw_speedometer_port@frontend/fe10_ptpak.c;records_merge_player@0x800C734C;fe_cir_screen@0x8039C140;fe_rec_records_input@0x8039338C;fe_records_counts@0x803ACD5C (+56)
 *[computed]	48	f32	10	0:VehicleModel.parameters,0:Parameters.values,40:Coin.position	b_8038D200_place_object@battle/src/battle_weapons.c;b_8038D498_sonic_ring@battle/src/battle_weapons.c;b_8038E114_weapons_update@battle/src/battle_update.c;forces1@0x800E23A4;coin_object_update@0x8010E0FC;op_start_sound@wave2/musyx/overrides/sound_cmd_thread.c;op_update_sound@wave2/musyx/overrides/sound_cmd_thread.c;op_voice_start@wave2/musyx/overrides/sound_cmd_thread.c (+1)
 *[computed]	48	s32	1	48:PoolObject.field30	NewBlit@0x800B3704
 *[computed]	48	u32	4	12:.part,48:.link48	ui_box_create@0x800B3B4C;b_8038FCE0_battle_frame@battle/src/battle_update.c;race_load_ghosts@0x800F6AB8
@@ -643,13 +643,13 @@ via	offset	acc	sites	hints	functions
 *[computed]	56	f32	22	56:Header88.score,0:VehicleModel.parameters,0:Parameters.values	anim_object_update@objects/anim_path.c;att_keys@frontend/fe10_attract.c;att_pos@0x800C04CC;att_rot@0x800C00E0;b_8010C974_bomb@battle/src/battle_main2.c;pak_note_scan@0x800C813C;ghost_record_insert@0x800CB748;pak_ghost_compress@0x800CC50C (+6)
 *[computed]	56	s32	4	56:PoolObject.field38	NewBlit@0x800B3704;profile_init@0x800CCCCC;profile_ctrl_config_set@0x800CCE5C
 *[computed]	56	u32	5	20:Object24.node,56:Node68.value	voice_play_3d@0x800AED64;draw_speedometer_port@frontend/fe10_ptpak.c;snd_play@0x80092360;snd_start_cmd@0x800D5C90
-*[computed]	60	f32	13	28:CamScene.keys,60:CamKey.f3C,0:VehicleModel.parameters	anim_path_position@objects/anim_path.c;att_pos@0x800C04CC;b_8010C974_bomb@battle/src/battle_main2.c;camera_process_input@0x800C1604;forces1@0x800E23A4;coin_object_update@0x8010E0FC
+*[computed]	60	f32	13	28:CamScene.keys,60:CamKey.f3C,0:VehicleModel.parameters	anim_path_position@objects/anim_path.c;att_pos@0x800C04CC;b_8010C974_bomb@battle/src/battle_main2.c;anim_object_start@0x800C1604;forces1@0x800E23A4;coin_object_update@0x8010E0FC
 *[computed]	60	s32	3	60:PoolObject.field3c,60:MenuData.size	NewBlit@0x800B3704;pak_ghost_compress@0x800CC50C;ghost_load_inflate@0x800CBE08
 *[computed]	60	u16	1	60:Emitter.identifier	s3d_emitters_start@0x8001DC08
 *[computed]	60	u32	13		b_8038E114_weapons_update@battle/src/battle_update.c;b_8038FCE0_battle_frame@battle/src/battle_update.c;pak_block_verify@0x800C7110;op_free_sound@wave2/musyx/overrides/sound_cmd_thread.c;op_stop_sound@wave2/musyx/overrides/sound_cmd_thread.c;op_update_sound@wave2/musyx/overrides/sound_cmd_thread.c;op_voice_start@wave2/musyx/overrides/sound_cmd_thread.c
 *[computed]	62	u16	4	24:SpatialEntry.emitter,62:Emitter.counter	s3d_emitters_start@0x8001DC08
 *[computed]	64	f32	6	64:Emitter.fade,0:VehicleModel.parameters,0:Parameters.values	s3d_emitters_start@0x8001DC08;forces1@0x800E23A4;coin_object_update@0x8010E0FC;tire_force@physics/pa_phase_b.c
-*[computed]	64	s32	14	28:CamScene.keys,64:CamKey.flags,64:MenuData.tag	camera_process_input@0x800C1604;pak_note_load@0x800A2990;ghost_slot_bind@0x800CBF2C;pak_ghost_compress@0x800CC50C;profile_load@0x800CCEFC;ghost_load_inflate@0x800CBE08;set_catchup_800A2CE4@0x800A2CE4;pak_poll@0x800A377C
+*[computed]	64	s32	14	28:CamScene.keys,64:CamKey.flags,64:MenuData.tag	anim_object_start@0x800C1604;pak_note_load@0x800A2990;ghost_slot_bind@0x800CBF2C;pak_ghost_compress@0x800CC50C;profile_load@0x800CCEFC;ghost_load_inflate@0x800CBE08;set_catchup_800A2CE4@0x800A2CE4;pak_poll@0x800A377C
 *[computed]	64	u16	2	896:.pad380	race_state_update@0x800FBF88;stunt_end@race/race_state.c
 *[computed]	64	u32	30	28:Scene36.resources,64:Resource68.flags,20:Object24.node	anim_object_update@objects/anim_path.c;anim_path_orient@objects/anim_path.c;anim_path_position@objects/anim_path.c;att_keys@frontend/fe10_attract.c;att_pos@0x800C04CC;att_rot@0x800C00E0;voice_play_3d@0x800AED64;pak_note_load@0x800A2990 (+9)
 *[computed]	66	u8	2	896:Player.reference,66:Reference.flags	init_slot@race/race_init.c;race_init@0x800EC2F8
@@ -665,14 +665,14 @@ via	offset	acc	sites	hints	functions
 *[computed]	74	s16	2	74:Coin.number	coin_object_update@0x8010E0FC
 *[computed]	74	u16	2		target_pickup_collect@0x8010DF90
 *[computed]	76	f32	4	0:VehicleModel.parameters,0:Parameters.values	b_8010C974_bomb@battle/src/battle_main2.c;forces1@0x800E23A4
-*[computed]	76	s32	10	76:MenuData.buffer,76:Slot.f76,40:Obj.h40	pak_note_scan@0x800C813C;ghost_slot_bind@0x800CBF2C;pak_ghost_compress@0x800CC50C;ghost_load_inflate@0x800CBE08;menu_transition@0x800CBE8C
+*[computed]	76	s32	10	76:MenuData.buffer,76:Slot.f76,40:Obj.h40	pak_note_scan@0x800C813C;ghost_slot_bind@0x800CBF2C;pak_ghost_compress@0x800CC50C;ghost_load_inflate@0x800CBE08;ghost_entry_images_release@0x800CBE8C
 *[computed]	76	u32	23	76:ReplayStream.data,40:Record44.handle,76:Header88.offset	ghost_record_insert@0x800CB748;ghost_frame@0x800E5D64;ghost_race_setup_port@frontend/fe10_ptpak.c;race_load_ghosts@0x800F6AB8;ghost_frame@0x800E5D64
 *[computed]	76	u8	3	0:.mid,44:.inner,76:.b76	profile_track_get@0x800CDC3C;profile_track_set@0x800CDAE0
 *[computed]	77	u8	3	77:.b77	profile_car_set@0x800CCA04;profile_car_get@0x800CDE88
 *[computed]	78	u8	3		profile_colour_get@0x800CDDE8;profile_colour_set@0x800CDCAC
 *[computed]	79	u8	3		profile_view_set@0x800CC8C8;profile_view_get@0x800CDE38
 *[computed]	80	f32	3		b_8010C974_bomb@battle/src/battle_main2.c;steer_constants@0x800D0894
-*[computed]	80	s16	6	80:Model.cur,80:.type	anim_object_update@objects/anim_path.c;audio_channel_setup@0x80094888;anim_object_update@0x800C0AC0;track_prop_car_match_update@0x8010D680
+*[computed]	80	s16	6	80:Model.cur,80:.type	anim_object_update@objects/anim_path.c;effect_node_texture_anim_step@0x80094888;anim_object_update@0x800C0AC0;track_prop_car_match_update@0x8010D680
 *[computed]	80	s32	1		pak_ghost_compress@0x800CC50C
 *[computed]	80	s8	2	80:Fields.modeA	profile_track_option_get@0x800B4B00
 *[computed]	80	u16	2		anim_object_update@objects/anim_path.c;pickup_respawn@battle/src/battle_main.c
@@ -688,10 +688,10 @@ via	offset	acc	sites	hints	functions
 *[computed]	86	s8	2	80:Fields.modeA	profile_track_option_get@0x800B4B00
 *[computed]	87	s8	2	80:Fields.modeA	profile_track_option_get@0x800B4B00
 *[computed]	88	f32	3	0:VehicleModel.parameters,0:Parameters.values	fe_car_setup@0x803A0FD8;forces1@0x800E23A4;forces1@0x800E23A4
-*[computed]	88	s16	3	88:Model.base	anim_object_update@objects/anim_path.c;audio_channel_setup@0x80094888;anim_object_update@0x800C0AC0
+*[computed]	88	s16	3	88:Model.base	anim_object_update@objects/anim_path.c;effect_node_texture_anim_step@0x80094888;anim_object_update@0x800C0AC0
 *[computed]	88	s8	2	80:Fields.modeA	profile_track_option_get@0x800B4B00
 *[computed]	89	s8	2	80:Fields.modeA	profile_track_option_get@0x800B4B00
-*[computed]	90	s16	7	90:Model.count,90:Model.f5A	anim_object_update@objects/anim_path.c;audio_channel_setup@0x80094888;anim_object_update@0x800C0AC0;track_prop_sound_init@0x8010D85C;object_rotate_countdown_update@0x8010E828
+*[computed]	90	s16	7	90:Model.count,90:Model.f5A	anim_object_update@objects/anim_path.c;effect_node_texture_anim_step@0x80094888;anim_object_update@0x800C0AC0;track_prop_sound_init@0x8010D85C;object_rotate_countdown_update@0x8010E828
 *[computed]	92	f32	5	0:VehicleModel.parameters,0:Parameters.values	fe_car_setup@0x803A0FD8;forces1@0x800E23A4;forces1@0x800E23A4
 *[computed]	92	u32	5		profile_option_primary_set@0x800B4720;profile_view_set@0x800CC8C8;profile_car_set@0x800CCA04;profile_colour_set@0x800CDCAC;profile_track_set@0x800CDAE0
 *[computed]	96	f32	1	120:Car.tire_positions,0:Vec3.x	carsetup@0x800D0BA0
@@ -763,43 +763,43 @@ via	offset	acc	sites	hints	functions
 *[computed]	220	u16	1	140:Statistics.a,68:StatsA.count	stats_totals_accumulate@0x800F769C
 *[computed]	222	u16	1	140:Statistics.a,68:StatsA.count	stats_totals_accumulate@0x800F769C
 *[computed]	224	u16	2	140:Statistics.a,68:StatsA.count	stats_totals_accumulate@0x800F769C;race_load_ghosts@0x800F6AB8
-*[computed]	228	s32	1	0:.base,140:.tracks,88:.unk58	net_state_validate@0x800F2A28
+*[computed]	228	s32	1	0:.base,140:.tracks,88:.unk58	unl_recompute@0x800F2A28
 *[computed]	228	u32	2	140:Statistics.a,88:StatsA.sum	stats_totals_accumulate@0x800F769C;unl_recompute@0x800F2A28
-*[computed]	232	u16	11	92:.unk5C,0:Data.base,92:Record96.bits	player_coin_count@0x800B78F0;stats_totals_accumulate@0x800F769C;track_coin_collected@0x800F7A98;linear_interp@0x800F7C20;net_state_validate@0x800F2A28;unl_recompute@0x800F2A28
-*[computed]	320	u16	5	320:.v	audio_frame_update@0x800B0C48;car_light_tex_select@0x8008BEA4
-*[computed]	322	u16	5	320:.v	audio_frame_update@0x800B0C48;car_light_tex_select@0x8008BEA4
-*[computed]	324	u16	5	320:.v	audio_frame_update@0x800B0C48;car_light_tex_select@0x8008BEA4
-*[computed]	326	u16	5	320:.v	audio_frame_update@0x800B0C48;car_light_tex_select@0x8008BEA4
-*[computed]	328	u16	5	320:.v	audio_frame_update@0x800B0C48;car_light_tex_select@0x8008BEA4
-*[computed]	330	u16	5	320:.v	audio_frame_update@0x800B0C48;car_light_tex_select@0x8008BEA4
-*[computed]	332	u16	5	320:.v	audio_frame_update@0x800B0C48;car_light_tex_select@0x8008BEA4
-*[computed]	334	u16	5	320:.v	audio_frame_update@0x800B0C48;car_light_tex_select@0x8008BEA4
-*[computed]	336	u16	1		audio_frame_update@0x800B0C48
-*[computed]	338	u16	1		audio_frame_update@0x800B0C48
-*[computed]	340	u16	1		audio_frame_update@0x800B0C48
-*[computed]	342	u16	1		audio_frame_update@0x800B0C48
-*[computed]	344	u16	1		audio_frame_update@0x800B0C48
-*[computed]	346	u16	1		audio_frame_update@0x800B0C48
-*[computed]	348	u16	1		audio_frame_update@0x800B0C48
-*[computed]	350	u16	1		audio_frame_update@0x800B0C48
-*[computed]	456	u16	7	44:Car.data,0:Data.base,60:Record64.bits	player_coin_count@0x800B78F0;track_coin_collected@0x800F7A98;linear_interp@0x800F7C20
-*[computed]	808	u16	4		linear_interp@0x800F7C20
+*[computed]	232	u16	11	92:.unk5C,0:Data.base,92:Record96.bits	player_coin_count@0x800B78F0;stats_totals_accumulate@0x800F769C;track_coin_collected@0x800F7A98;track_coin_mark_collected@0x800F7C20;unl_recompute@0x800F2A28;unl_recompute@0x800F2A28
+*[computed]	320	u16	5	320:.v	car_scene_slots_init@0x800B0C48;car_light_tex_select@0x8008BEA4
+*[computed]	322	u16	5	320:.v	car_scene_slots_init@0x800B0C48;car_light_tex_select@0x8008BEA4
+*[computed]	324	u16	5	320:.v	car_scene_slots_init@0x800B0C48;car_light_tex_select@0x8008BEA4
+*[computed]	326	u16	5	320:.v	car_scene_slots_init@0x800B0C48;car_light_tex_select@0x8008BEA4
+*[computed]	328	u16	5	320:.v	car_scene_slots_init@0x800B0C48;car_light_tex_select@0x8008BEA4
+*[computed]	330	u16	5	320:.v	car_scene_slots_init@0x800B0C48;car_light_tex_select@0x8008BEA4
+*[computed]	332	u16	5	320:.v	car_scene_slots_init@0x800B0C48;car_light_tex_select@0x8008BEA4
+*[computed]	334	u16	5	320:.v	car_scene_slots_init@0x800B0C48;car_light_tex_select@0x8008BEA4
+*[computed]	336	u16	1		car_scene_slots_init@0x800B0C48
+*[computed]	338	u16	1		car_scene_slots_init@0x800B0C48
+*[computed]	340	u16	1		car_scene_slots_init@0x800B0C48
+*[computed]	342	u16	1		car_scene_slots_init@0x800B0C48
+*[computed]	344	u16	1		car_scene_slots_init@0x800B0C48
+*[computed]	346	u16	1		car_scene_slots_init@0x800B0C48
+*[computed]	348	u16	1		car_scene_slots_init@0x800B0C48
+*[computed]	350	u16	1		car_scene_slots_init@0x800B0C48
+*[computed]	456	u16	7	44:Car.data,0:Data.base,60:Record64.bits	player_coin_count@0x800B78F0;track_coin_collected@0x800F7A98;track_coin_mark_collected@0x800F7C20
+*[computed]	808	u16	4		track_coin_mark_collected@0x800F7C20
 *[computed]	928	u32	2		phys_wheel_force@0x800C6AA0
 *[computed]	1296	u32	2	1292:Statistics.b,4:StatsB.max0	stats_totals_accumulate@0x800F769C
 *[computed]	1300	u32	2	1292:Statistics.b,8:StatsB.max1	stats_totals_accumulate@0x800F769C
-*[computed]	1304	s32	1	12:.unk0C	net_state_validate@0x800F2A28
+*[computed]	1304	s32	1	12:.unk0C	unl_recompute@0x800F2A28
 *[computed]	1304	u32	2	1292:Statistics.b,12:StatsB.total	stats_totals_accumulate@0x800F769C;unl_recompute@0x800F2A28
 *[computed]	1308	u16	1	1292:Statistics.b,16:StatsB.count0	stats_totals_accumulate@0x800F769C
 *[computed]	1310	u16	1	1292:Statistics.b,18:StatsB.count1	stats_totals_accumulate@0x800F769C
 *[computed]	1312	u32	1	1292:Statistics.b,20:StatsB.sum	stats_totals_accumulate@0x800F769C
-*[computed]	1352	u16	4	60:.unk3C,1292:Statistics.b,60:StatsB.flags	stats_totals_accumulate@0x800F769C;net_state_validate@0x800F2A28;unl_recompute@0x800F2A28
+*[computed]	1352	u16	4	60:.unk3C,1292:Statistics.b,60:StatsB.flags	stats_totals_accumulate@0x800F769C;unl_recompute@0x800F2A28;unl_recompute@0x800F2A28
 *[computed]	1368	u32	1		unl_recompute@0x800F2A28
 *[computed]	1432	u32	1		unl_recompute@0x800F2A28
 *[computed]	1440	u16	2		phys_wheel_force@0x800C6AA0
 *[computed]	1496	u32	1		unl_recompute@0x800F2A28
 *[computed]	1552	u16	1	1548:Statistics.c,4:StatsC.count	stats_totals_accumulate@0x800F769C
 *[computed]	1554	u16	1	1548:Statistics.c,4:StatsC.count	stats_totals_accumulate@0x800F769C
-*[computed]	1556	u16	4	8:.unk8,1548:Statistics.c,4:StatsC.count	fe_records_p9@0x803ABEC8;stats_totals_accumulate@0x800F769C;net_state_validate@0x800F2A28;unl_recompute@0x800F2A28
+*[computed]	1556	u16	4	8:.unk8,1548:Statistics.c,4:StatsC.count	fe_records_p9@0x803ABEC8;stats_totals_accumulate@0x800F769C;unl_recompute@0x800F2A28;unl_recompute@0x800F2A28
 *[computed]	1558	u16	1	1548:Statistics.c,4:StatsC.count	stats_totals_accumulate@0x800F769C
 *[computed]	1564	s16	2		phys_wheel_force@0x800C6AA0
 *[computed]	1572	s16	4		phys_wheel_force@0x800C6AA0
@@ -815,33 +815,33 @@ via	offset	acc	sites	hints	functions
 *[computed]	1664	u16	1	1644:Statistics.d,12:StatsD.count	stats_totals_accumulate@0x800F769C
 *[computed]	1668	u32	1		profile_circuit_commit@0x800CD6E0
 *[computed]	1672	u16	1	1668:Statistics.e,4:StatsE.count	stats_totals_accumulate@0x800F769C
-*[computed]	1674	u16	3	1644:.modes,2:.unk2,1668:Statistics.e	stats_totals_accumulate@0x800F769C;net_state_validate@0x800F2A28;unl_recompute@0x800F2A28
-*[computed]	1676	u16	3	1644:.modes,4:.unk4,1668:Statistics.e	stats_totals_accumulate@0x800F769C;net_state_validate@0x800F2A28;unl_recompute@0x800F2A28
-*[computed]	1678	u16	3	1644:.modes,6:.unk6,1668:Statistics.e	stats_totals_accumulate@0x800F769C;net_state_validate@0x800F2A28;unl_recompute@0x800F2A28
+*[computed]	1674	u16	3	1644:.modes,2:.unk2,1668:Statistics.e	stats_totals_accumulate@0x800F769C;unl_recompute@0x800F2A28;unl_recompute@0x800F2A28
+*[computed]	1676	u16	3	1644:.modes,4:.unk4,1668:Statistics.e	stats_totals_accumulate@0x800F769C;unl_recompute@0x800F2A28;unl_recompute@0x800F2A28
+*[computed]	1678	u16	3	1644:.modes,6:.unk6,1668:Statistics.e	stats_totals_accumulate@0x800F769C;unl_recompute@0x800F2A28;unl_recompute@0x800F2A28
 *[computed]	1680	u16	1	1668:Statistics.e,4:StatsE.count	stats_totals_accumulate@0x800F769C
 *[computed]	1682	u16	1	1668:Statistics.e,4:StatsE.count	stats_totals_accumulate@0x800F769C
 *[computed]	1684	u16	2	1668:Statistics.e,16:StatsE.maximum	stats_totals_accumulate@0x800F769C
 *[computed]	1692	u32	1	1668:Statistics.e,24:StatsE.total	stats_totals_accumulate@0x800F769C
-*[computed]	1702	u16	4	1644:.modes,2:.unk2	net_state_validate@0x800F2A28;unl_recompute@0x800F2A28
-*[computed]	1704	u16	4	1644:.modes,4:.unk4	net_state_validate@0x800F2A28;unl_recompute@0x800F2A28
-*[computed]	1706	u16	4	1644:.modes,6:.unk6	net_state_validate@0x800F2A28;unl_recompute@0x800F2A28
-*[computed]	1730	u16	2	1644:.modes,2:.unk2	net_state_validate@0x800F2A28;unl_recompute@0x800F2A28
+*[computed]	1702	u16	4	1644:.modes,2:.unk2	unl_recompute@0x800F2A28;unl_recompute@0x800F2A28
+*[computed]	1704	u16	4	1644:.modes,4:.unk4	unl_recompute@0x800F2A28;unl_recompute@0x800F2A28
+*[computed]	1706	u16	4	1644:.modes,6:.unk6	unl_recompute@0x800F2A28;unl_recompute@0x800F2A28
+*[computed]	1730	u16	2	1644:.modes,2:.unk2	unl_recompute@0x800F2A28;unl_recompute@0x800F2A28
 *[computed]	1732	s16	1		phys_wheel_force@0x800C6AA0
-*[computed]	1732	u16	2	1644:.modes,4:.unk4	net_state_validate@0x800F2A28;unl_recompute@0x800F2A28
-*[computed]	1734	u16	2	1644:.modes,6:.unk6	net_state_validate@0x800F2A28;unl_recompute@0x800F2A28
+*[computed]	1732	u16	2	1644:.modes,4:.unk4	unl_recompute@0x800F2A28;unl_recompute@0x800F2A28
+*[computed]	1734	u16	2	1644:.modes,6:.unk6	unl_recompute@0x800F2A28;unl_recompute@0x800F2A28
 *[computed]	1741	s8	2		phys_wheel_force@0x800C6AA0
 *[computed]	1780	u32	1		pak_note_block_checksum_update@0x800CD748
 *[computed]	1784	s8	1		race_record_begin@0x800FDF88
 *[computed]	1785	s8	1		race_record_begin@0x800FDF88
-*[computed]	1785	u8	4	44:PlayerState.profile,0:Profile.stats,1785:Stats.option_a	fe_track_screen@0x8038E5DC;circuit_code_build@0x800F42C8;init_state_begin@0x800C9BE0;stat_race_start@0x800FE080
-*[computed]	1786	u8	3	6:.flag6	net_session_update@0x800F34D8;stat_race_start@0x800FE080
+*[computed]	1785	u8	4	44:PlayerState.profile,0:Profile.stats,1785:Stats.option_a	fe_track_screen@0x8038E5DC;circuit_code_build@0x800F42C8;init_state_begin@0x800C9BE0;circuit_code_apply@0x800FE080
+*[computed]	1786	u8	3	6:.flag6	circuit_session_rebuild@0x800F34D8;circuit_code_apply@0x800FE080
 *[computed]	1787	s8	1		race_record_begin@0x800FDF88
-*[computed]	1787	u8	10	7:Session76.level,44:PlayerState.profile,0:Profile.stats	circuit_code_build@0x800F42C8;circuit_code_pack@0x800F45F8;init_state_begin@0x800C9BE0;stat_race_start@0x800FE080
-*[computed]	1788	s8	10	8:.mode,44:.data,0:.base	circuit_code_build@0x800F42C8;circuit_stats_add@0x800F43B8;circuit_code_pack@0x800F45F8;race_record_begin@0x800FDF88;net_session_update@0x800F34D8
-*[computed]	1789	s8	6	9:.lim,9:Session76.length	circuit_code_pack@0x800F45F8;net_session_update@0x800F34D8
-*[computed]	1789	u8	1		stat_race_start@0x800FE080
+*[computed]	1787	u8	10	7:Session76.level,44:PlayerState.profile,0:Profile.stats	circuit_code_build@0x800F42C8;circuit_code_pack@0x800F45F8;init_state_begin@0x800C9BE0;circuit_code_apply@0x800FE080
+*[computed]	1788	s8	10	8:.mode,44:.data,0:.base	circuit_code_build@0x800F42C8;circuit_stats_add@0x800F43B8;circuit_code_pack@0x800F45F8;race_record_begin@0x800FDF88;circuit_session_rebuild@0x800F34D8
+*[computed]	1789	s8	6	9:.lim,9:Session76.length	circuit_code_pack@0x800F45F8;circuit_session_rebuild@0x800F34D8
+*[computed]	1789	u8	1		circuit_code_apply@0x800FE080
 *[computed]	1792	s32	1		race_record_begin@0x800FDF88
-*[computed]	1792	u32	3	12:.seed	circuit_code_build@0x800F42C8;net_session_update@0x800F34D8;stat_race_start@0x800FE080
+*[computed]	1792	u32	3	12:.seed	circuit_code_build@0x800F42C8;circuit_session_rebuild@0x800F34D8;circuit_code_apply@0x800FE080
 *[computed]	1796	f32	5	44:.data,0:.base,1796:.unk704	circuit_stats_add@0x800F43B8;circuit_code_pack@0x800F45F8;race_record_begin@0x800FDF88
 *[computed]	1856	u32	2		draw_speedometer_port@frontend/fe10_ptpak.c;profile_car_part_set@0x800C7578
 *[computed]	1990	s16	1		phys_wheel_force@0x800C6AA0
@@ -904,7 +904,7 @@ struct BankRecord	2	u8	1	0:BankRecord.identifier	seqStartPlay@0x800178B0
 struct BankRecord	3	u8	1	0:BankRecord.identifier	seqStartPlay@0x800178B0
 struct BankRecord	4	u8	2	4:BankRecord.channel	seqStartPlay@0x800178B0
 struct Blit	0	u32	6	0:Blit.name,0:Blit.Name	InitBlit@0x800B362C;RenameBlit@0x800EF5B0;stat_race_update@0x800FE5B0
-struct Blit	4	u32	4	4:Blit.image	InitBlit@0x800B362C;state_update_global@0x8010B560
+struct Blit	4	u32	4	4:Blit.image	InitBlit@0x800B362C;blit_hide_callback@0x8010B560
 struct Blit	8	u32	13	8:Blit.info,8:Blit.Info	InitBlit@0x800B362C;RenameBlit@0x800EF5B0;AnimateTrackMap@0x80109468;stat_race_update@0x800FE5B0
 struct Blit	12	s16	2	12:Blit.texIndex	InitBlit@0x800B362C
 struct Blit	14	s16	10	14:Blit.X	AnimateTach@0x800EF62C;hud_odometer_anim@0x80106D94;AnimateTraffic@0x80108F40;AnimateTrackMap@0x80109468;AnimateDot@0x80109A60
@@ -923,7 +923,7 @@ struct Blit	32	s16	10	32:Blit.Left,32:Blit.left	InitBlit@0x800B362C;hud_odometer
 struct Blit	34	s16	5	34:Blit.Right,34:Blit.right	InitBlit@0x800B362C;AnimateTach@0x800EF62C;hud_odometer_anim@0x80106D94;stat_race_update@0x800FE5B0
 struct Blit	36	s16	1	36:Blit.color	InitBlit@0x800B362C
 struct Blit	40	s32	1	40:Blit.AnimDTA	hud_odometer_anim@0x80106D94
-struct Blit	40	u32	4	40:Blit.AnimFunc	AnimateTach@0x800EF62C;AnimateTraffic@0x80108F40;state_update_global@0x8010B560
+struct Blit	40	u32	4	40:Blit.AnimFunc	AnimateTach@0x800EF62C;AnimateTraffic@0x80108F40;blit_hide_callback@0x8010B560
 struct Blit	44	u32	11	44:Blit.AnimID	AnimateTach@0x800EF62C;hud_odometer_anim@0x80106D94;AnimateTraffic@0x80108F40;AnimateTrackMap@0x80109468;AnimateDot@0x80109A60
 struct Blit	52	u16	1	52:Blit.render_slot	AnimateDot@0x80109A60
 struct Blit	60	u32	1	60:Blit.child	NewMultiBlit@0x800B37E8
@@ -999,21 +999,21 @@ struct CCol	20	f32	3	4:CCol.m	phys_contact_apply@0x800C36A0
 struct CCol	24	f32	3	4:CCol.m	phys_contact_apply@0x800C36A0
 struct CCol	40	s16	1	40:CCol.idx	phys_contact_apply@0x800C36A0
 struct CCol	44	f32	1	44:CCol.k	phys_contact_apply@0x800C36A0
-struct Camera	4	u8	1	4:Camera.flags	camera_process_input@0x800C1604
-struct Camera	14	s16	1	14:Camera.slot	camera_process_input@0x800C1604
-struct Camera	16	s16	3	16:Camera.tbl	obj_sound_start_a@0x800BF394;obj_sound_start_b@0x800BF1C8;camera_process_input@0x800C1604
+struct Camera	4	u8	1	4:Camera.flags	anim_object_start@0x800C1604
+struct Camera	14	s16	1	14:Camera.slot	anim_object_start@0x800C1604
+struct Camera	16	s16	3	16:Camera.tbl	anim_object_sound_start_a@0x800BF394;anim_object_sound_start_b@0x800BF1C8;anim_object_start@0x800C1604
 struct Camera	20	f32	4	20:Camera.m	anim_path_reset@0x800C085C
 struct Camera	32	f32	4	20:Camera.m	anim_path_reset@0x800C085C
-struct Camera	36	f32	1	36:Camera.pos	car_lights_render@0x800A6094
-struct Camera	40	f32	1	36:Camera.pos	car_lights_render@0x800A6094
-struct Camera	44	f32	5	20:Camera.m,36:Camera.pos	anim_path_reset@0x800C085C;car_lights_render@0x800A6094
-struct Camera	56	f32	4	56:Camera.pos	anim_path_reset@0x800C085C;camera_process_input@0x800C1604
-struct Camera	60	f32	4	56:Camera.pos	anim_path_reset@0x800C085C;camera_process_input@0x800C1604
-struct Camera	64	f32	4	56:Camera.pos	anim_path_reset@0x800C085C;camera_process_input@0x800C1604
-struct Camera	90	s16	2	90:Camera.s5A	camera_process_input@0x800C1604
-struct Camera	96	s32	7	96:Camera.handle	obj_sound_start_a@0x800BF394;obj_sound_start_b@0x800BF1C8
-struct Camera	100	s8	5	100:Camera.state	obj_sound_start_a@0x800BF394;obj_sound_start_b@0x800BF1C8;camera_process_input@0x800C1604
-struct Camera	108	u32	6	108:Camera.ctl	anim_path_reset@0x800C085C;camera_process_input@0x800C1604;camera_scene_trigger_update@0x8010C2E4
+struct Camera	36	f32	1	36:Camera.pos	view_screen_point_unproject@0x800A6094
+struct Camera	40	f32	1	36:Camera.pos	view_screen_point_unproject@0x800A6094
+struct Camera	44	f32	5	20:Camera.m,36:Camera.pos	anim_path_reset@0x800C085C;view_screen_point_unproject@0x800A6094
+struct Camera	56	f32	4	56:Camera.pos	anim_path_reset@0x800C085C;anim_object_start@0x800C1604
+struct Camera	60	f32	4	56:Camera.pos	anim_path_reset@0x800C085C;anim_object_start@0x800C1604
+struct Camera	64	f32	4	56:Camera.pos	anim_path_reset@0x800C085C;anim_object_start@0x800C1604
+struct Camera	90	s16	2	90:Camera.s5A	anim_object_start@0x800C1604
+struct Camera	96	s32	7	96:Camera.handle	anim_object_sound_start_a@0x800BF394;anim_object_sound_start_b@0x800BF1C8
+struct Camera	100	s8	5	100:Camera.state	anim_object_sound_start_a@0x800BF394;anim_object_sound_start_b@0x800BF1C8;anim_object_start@0x800C1604
+struct Camera	108	u32	6	108:Camera.ctl	anim_path_reset@0x800C085C;anim_object_start@0x800C1604;camera_scene_trigger_update@0x8010C2E4
 struct Car	4	u32	1	4:Car.sub	antispin@0x800E1AA0
 struct Car	16	f32	1	16:Car.vectors	initialize@0x800D1004
 struct Car	20	f32	1	16:Car.vectors	initialize@0x800D1004
@@ -1171,14 +1171,14 @@ struct Entry	0	u32	2	0:Entry.owner	records_merge_player@0x800C734C
 struct GameCar	8	f32	2	8:GameCar.RWR	OverlapTarget@0x8010C448;target_overlap_low@0x8010C588
 struct GameCar	12	f32	2	8:GameCar.RWR	OverlapTarget@0x8010C448;target_overlap_low@0x8010C588
 struct GameCar	16	f32	2	8:GameCar.RWR	OverlapTarget@0x8010C448;target_overlap_low@0x8010C588
-struct Gfx	0	u32	1	0:Gfx.w0	entity_cull_check@0x80096A00
-struct Gfx	4	u32	6	4:Gfx.w1	entity_cull_check@0x80096A00
-struct Gfx	8	u32	1	0:Gfx.w0	entity_cull_check@0x80096A00
+struct Gfx	0	u32	1	0:Gfx.w0	dl_image_addrs_rebase@0x80096A00
+struct Gfx	4	u32	6	4:Gfx.w1	dl_image_addrs_rebase@0x80096A00
+struct Gfx	8	u32	1	0:Gfx.w0	dl_image_addrs_rebase@0x80096A00
 struct Handle	0	s32	3	0:Particle.handle,0:Handle.word	car_explosion_spawn@0x80090308
 struct Handle	0	u32	59	0:Handle.object	profile_option_set@0x800B4818;ghost_entries_drop@0x80094C28;func_800A1A60@0x800A1A60;pak_file_active_set@0x800A3424;pak_notes_close_all@0x800A3640;profile_option_primary_set@0x800B4720;profile_option_secondary_set@0x800B4728;profile_option_fallback_set@0x800B4730 (+9)
-struct HandleTable	0	u32	3	0:HandleTable.count	heap_alloc_clear@0x800974EC
-struct HandleTable	4	u32	4	4:HandleTable.slots	heap_alloc_clear@0x800974EC
-struct HandleTable	8	u32	8	8:HandleTable.next	heap_alloc_clear@0x800974EC
+struct HandleTable	0	u32	3	0:HandleTable.count	heap_handle_alloc@0x800974EC
+struct HandleTable	4	u32	4	4:HandleTable.slots	heap_handle_alloc@0x800974EC
+struct HandleTable	8	u32	8	8:HandleTable.next	heap_handle_alloc@0x800974EC
 struct HandleTable	24	u32	3	24:Heap.tbl,0:HandleTable.count	heap_init@0x800E7B44
 struct HandleTable	28	u32	9	24:Heap.tbl,4:HandleTable.slots	heap_init@0x800E7B44
 struct HandleTable	32	u32	3	24:Heap.tbl,8:HandleTable.next	heap_init@0x800E7B44
@@ -1194,7 +1194,7 @@ struct Heap	8	u32	52	8:Heap.first,8:Heap.blocks	heap_block_alloc@0x80097384;heap
 struct Heap	12	u32	11	12:Heap.last	heap_block_alloc@0x80097384;heap_init@0x800E7B44;heap_alloc_top@0x800CC3C0
 struct Heap	16	u32	3	16:Heap.end	heap_init@0x800E7B44
 struct Heap	20	u16	3	20:Heap.maxHandles	heap_init@0x800E7B44
-struct Id	52	s32	11	52:Puff.id,0:Id.handle	hud_render@0x800CADA4
+struct Id	52	s32	11	52:Puff.id,0:Id.handle	car_effect_entities_update@0x800CADA4
 struct Impact24	0	f32	3	0:Impact24.force	car_impact_feedback@0x800DEF68
 struct Impact24	20	s32	3	20:Impact24.flag	car_impact_feedback@0x800DEF68
 struct Item	0	u16	1	0:Item.tag	movcoll_rotate@0x800BF838
@@ -1474,10 +1474,10 @@ struct Model2056	1616	f32	1	1616:Model2056.contact_magnitude	forces2@0x800E1C30
 struct Model2056	1990	s16	1	1990:Model2056.player	forces2@0x800E1C30
 struct Model2056	1996	s8	1	1996:Model2056.mode	forces2@0x800E1C30
 struct ModelLink	0	u32	1	0:ModelLink.data	pak_port_dirty_refresh@0x800A1BB4
-struct ModelObj	6	s16	8	6:ModelObj.model	entity_anim_texture@0x80091874
-struct ModelObj	8	s16	1	8:ModelObj.player	entity_anim_texture@0x80091874
-struct ModelObj	12	u32	1	12:ModelObj.flags	entity_anim_texture@0x80091874
-struct ModelObj	20	u32	1	20:ModelObj.active	entity_anim_texture@0x80091874
+struct ModelObj	6	s16	8	6:ModelObj.model	car_anim_slot_update@0x80091874
+struct ModelObj	8	s16	1	8:ModelObj.player	car_anim_slot_update@0x80091874
+struct ModelObj	12	u32	1	12:ModelObj.flags	car_anim_slot_update@0x80091874
+struct ModelObj	20	u32	1	20:ModelObj.active	car_anim_slot_update@0x80091874
 struct ModelSnapshot	1256	f32	1	1256:ModelSnapshot.rear2_radius	car_reckon_snapshot@0x800D4DFC
 struct ModelSnapshot	1328	f32	1	1328:ModelSnapshot.rear2_angvel	car_reckon_snapshot@0x800D4DFC
 struct ModelSnapshot	1348	f32	1	1348:ModelSnapshot.rear3_radius	car_reckon_snapshot@0x800D4DFC
@@ -1556,73 +1556,73 @@ struct Nav	36	s16	4	36:Nav.pt	ai_path_search@0x800E451C
 struct Nav	38	s16	3	38:Nav.flag	ai_path_search@0x800E451C
 struct Nav	40	s16	8	40:Nav.sel	ai_path_search@0x800E451C
 struct Nav	42	s16	1	42:Nav.tk	ai_path_search@0x800E451C
-struct Node	0	u32	61	0:Node.flags,0:Node.prev,0:Node.next	tree_walk@0x80098574;tree_insert@0x80098620;engine_sound_update@0x800B2DF8;effect_node_free@0x8009079C;pool_node_remove@0x800AFA84;particle_system@0x8009C8F0;race_setup_2@0x800BEAA0;scene_walk@0x8009DD88 (+1)
-struct Node	4	s16	4	4:Node.count	entity_physics_update@0x800908A0
-struct Node	4	u32	16	4:Node.next,4:Node.lights,4:Node.obj	audio_fade_control@0x800953CC;tree_walk@0x80098574;voice_req_find@0x800956BC;pool_node_remove@0x800AFA84;race_setup_2@0x800BEAA0;scene_walk@0x8009DD88
-struct Node	4	u8	8	4:Node.flags	engine_sound_update@0x800B2DF8;engine_torque_calc@0x800AB7D8;sound_node_state_assign@0x800AB7D0
-struct Node	6	s16	11	6:Node.id,6:Node.handle	entity_physics_update@0x800908A0;effect_node_free@0x8009079C
-struct Node	8	s16	36	8:Node.index,8:Node.state	entity_collision_detect@0x80090B68;entity_physics_update@0x800908A0
-struct Node	8	s32	1	8:Node.key	engine_sound_update@0x800B2DF8
-struct Node	8	u32	30	8:Node.obj,8:Node.next	audio_pitch_adjust@0x800959DC;particle_system@0x8009C8F0;scene_walk@0x8009DD88;track_geometry_process@0x8009C8F0
-struct Node	8	u8	17	8:Node.kind	audio_buffer_manage@0x80095BFC;audio_bus_route@0x8009570C;audio_fade_control@0x800953CC;voice_req_find@0x800956BC;sound_priority_set@0x80095A24
-struct Node	9	u8	3	9:Node.busy	audio_buffer_manage@0x80095BFC;audio_bus_route@0x8009570C;sound_priority_set@0x80095A24
-struct Node	12	f32	7	12:Node.scale,12:Node.a	main_menu_input@0x800DEBAC;particle_system@0x8009C8F0;scene_walk@0x8009DD88;track_geometry_process@0x8009C8F0
-struct Node	12	s32	4	12:Node.handle,12:Node.key	engine_torque_calc@0x800AB7D8;voice_req_find@0x800956BC
-struct Node	12	u32	27	12:Node.entry,12:Node.entity	audio_buffer_manage@0x80095BFC;audio_bus_route@0x8009570C;audio_fade_control@0x800953CC;voice_req_find@0x800956BC;coin_object_update@0x8010E0FC;sound_priority_set@0x80095A24
-struct Node	16	f32	12	16:Node.value,16:Node.w,12:Node.a	audio_buffer_manage@0x80095BFC;audio_bus_route@0x8009570C;entity_physics_update@0x800908A0;main_menu_input@0x800DEBAC;scene_walk@0x8009DD88;sound_priority_set@0x80095A24
-struct Node	16	s16	7	16:Node.metadata	engine_torque_calc@0x800AB7D8;sound_node_state_assign@0x800AB7D0
-struct Node	16	s32	1	16:Node.state	audio_pitch_adjust@0x800959DC
-struct Node	20	f32	4	20:Node.stream,12:Node.a	audio_buffer_manage@0x80095BFC;audio_bus_route@0x8009570C;main_menu_input@0x800DEBAC;sound_priority_set@0x80095A24
+struct Node	0	u32	61	0:Node.flags,0:Node.prev,0:Node.next	tree_walk@0x80098574;tree_insert@0x80098620;venue_placements_spawn@0x800B2DF8;effect_node_free@0x8009079C;pool_node_remove@0x800AFA84;scene_node_model_draw@0x8009C8F0;race_car_object_hit_test@0x800BEAA0;scene_walk@0x8009DD88 (+1)
+struct Node	4	s16	4	4:Node.count	explosion_flipbook_update@0x800908A0
+struct Node	4	u32	16	4:Node.next,4:Node.lights,4:Node.obj	voice_request_post@0x800953CC;tree_walk@0x80098574;voice_req_find@0x800956BC;pool_node_remove@0x800AFA84;race_car_object_hit_test@0x800BEAA0;scene_walk@0x8009DD88
+struct Node	4	u8	8	4:Node.flags	venue_placements_spawn@0x800B2DF8;venue_object_node_activate@0x800AB7D8;sound_node_state_assign@0x800AB7D0
+struct Node	6	s16	11	6:Node.id,6:Node.handle	explosion_flipbook_update@0x800908A0;effect_node_free@0x8009079C
+struct Node	8	s16	36	8:Node.index,8:Node.state	explosion_ring_update@0x80090B68;explosion_flipbook_update@0x800908A0
+struct Node	8	s32	1	8:Node.key	venue_placements_spawn@0x800B2DF8
+struct Node	8	u32	30	8:Node.obj,8:Node.next	snd_node_requeue_state3@0x800959DC;scene_node_model_draw@0x8009C8F0;scene_walk@0x8009DD88;scene_node_model_draw@0x8009C8F0
+struct Node	8	u8	17	8:Node.kind	voice_request_volume_set@0x80095BFC;voice_request_doppler_set@0x8009570C;voice_request_post@0x800953CC;voice_req_find@0x800956BC;voice_request_surround_pan_set@0x80095A24
+struct Node	9	u8	3	9:Node.busy	voice_request_volume_set@0x80095BFC;voice_request_doppler_set@0x8009570C;voice_request_surround_pan_set@0x80095A24
+struct Node	12	f32	7	12:Node.scale,12:Node.a	snd_listener_vectors_set@0x800DEBAC;scene_node_model_draw@0x8009C8F0;scene_walk@0x8009DD88;scene_node_model_draw@0x8009C8F0
+struct Node	12	s32	4	12:Node.handle,12:Node.key	venue_object_node_activate@0x800AB7D8;voice_req_find@0x800956BC
+struct Node	12	u32	27	12:Node.entry,12:Node.entity	voice_request_volume_set@0x80095BFC;voice_request_doppler_set@0x8009570C;voice_request_post@0x800953CC;voice_req_find@0x800956BC;coin_object_update@0x8010E0FC;voice_request_surround_pan_set@0x80095A24
+struct Node	16	f32	12	16:Node.value,16:Node.w,12:Node.a	voice_request_volume_set@0x80095BFC;voice_request_doppler_set@0x8009570C;explosion_flipbook_update@0x800908A0;snd_listener_vectors_set@0x800DEBAC;scene_walk@0x8009DD88;voice_request_surround_pan_set@0x80095A24
+struct Node	16	s16	7	16:Node.metadata	venue_object_node_activate@0x800AB7D8;sound_node_state_assign@0x800AB7D0
+struct Node	16	s32	1	16:Node.state	snd_node_requeue_state3@0x800959DC
+struct Node	20	f32	4	20:Node.stream,12:Node.a	voice_request_volume_set@0x80095BFC;voice_request_doppler_set@0x8009570C;snd_listener_vectors_set@0x800DEBAC;voice_request_surround_pan_set@0x80095A24
 struct Node	20	s32	1	20:Node.state	effect_node_free@0x8009079C
-struct Node	20	u16	6	20:Node.model	particle_system@0x8009C8F0;track_geometry_process@0x8009C8F0
+struct Node	20	u16	6	20:Node.model	scene_node_model_draw@0x8009C8F0;scene_node_model_draw@0x8009C8F0
 struct Node	22	s16	3	22:Node.child	scene_walk@0x8009DD88
-struct Node	24	f32	5	24:Node.priority,24:Node.b	audio_buffer_manage@0x80095BFC;audio_bus_route@0x8009570C;main_menu_input@0x800DEBAC;sound_priority_set@0x80095A24
+struct Node	24	f32	5	24:Node.priority,24:Node.b	voice_request_volume_set@0x80095BFC;voice_request_doppler_set@0x8009570C;snd_listener_vectors_set@0x800DEBAC;voice_request_surround_pan_set@0x80095A24
 struct Node	24	s16	4	24:Node.next	scene_walk@0x8009DD88
 struct Node	26	s16	2	26:Node.mode	scene_walk@0x8009DD88
-struct Node	28	f32	5	28:Node.route,24:Node.b	audio_buffer_manage@0x80095BFC;audio_bus_route@0x8009570C;main_menu_input@0x800DEBAC;sound_priority_set@0x80095A24
+struct Node	28	f32	5	28:Node.route,24:Node.b	voice_request_volume_set@0x80095BFC;voice_request_doppler_set@0x8009570C;snd_listener_vectors_set@0x800DEBAC;voice_request_surround_pan_set@0x80095A24
 struct Node	28	u32	7	28:Node.light	scene_walk@0x8009DD88
-struct Node	32	f32	1	24:Node.b	main_menu_input@0x800DEBAC
-struct Node	32	u32	10	32:Node.tex	particle_system@0x8009C8F0;track_geometry_process@0x8009C8F0
-struct Node	36	f32	1	36:Node.c	main_menu_input@0x800DEBAC
-struct Node	40	f32	1	36:Node.c	main_menu_input@0x800DEBAC
-struct Node	44	f32	1	36:Node.c	main_menu_input@0x800DEBAC
-struct Node	48	f32	1	48:Node.d	main_menu_input@0x800DEBAC
-struct Node	48	u32	14	48:Node.rect	particle_system@0x8009C8F0;track_geometry_process@0x8009C8F0
-struct Node	52	f32	1	48:Node.d	main_menu_input@0x800DEBAC
-struct Node	52	u32	18	52:Node.clip	particle_system@0x8009C8F0;track_geometry_process@0x8009C8F0
-struct Node	56	f32	1	48:Node.d	main_menu_input@0x800DEBAC
-struct Node	56	u32	10	56:Node.pal	particle_system@0x8009C8F0;scene_walk@0x8009DD88;track_geometry_process@0x8009C8F0
-struct Node	60	u8	2	60:Node.prim	particle_system@0x8009C8F0;track_geometry_process@0x8009C8F0
-struct Node	61	u8	2	60:Node.prim	particle_system@0x8009C8F0;track_geometry_process@0x8009C8F0
-struct Node	62	u8	2	60:Node.prim	particle_system@0x8009C8F0;track_geometry_process@0x8009C8F0
-struct Node	63	u8	2	60:Node.prim	particle_system@0x8009C8F0;track_geometry_process@0x8009C8F0
-struct Node	64	u8	2	64:Node.env	particle_system@0x8009C8F0;track_geometry_process@0x8009C8F0
-struct Node	65	u8	2	64:Node.env	particle_system@0x8009C8F0;track_geometry_process@0x8009C8F0
-struct Node	66	u8	2	64:Node.env	particle_system@0x8009C8F0;track_geometry_process@0x8009C8F0
-struct Node	67	u8	2	64:Node.env	particle_system@0x8009C8F0;track_geometry_process@0x8009C8F0
-struct Node	88	s16	6	88:Node.texture	engine_torque_calc@0x800AB7D8
-struct Node	101	s8	15	101:Node.index	engine_torque_calc@0x800AB7D8;sound_node_state_assign@0x800AB7D0
+struct Node	32	f32	1	24:Node.b	snd_listener_vectors_set@0x800DEBAC
+struct Node	32	u32	10	32:Node.tex	scene_node_model_draw@0x8009C8F0;scene_node_model_draw@0x8009C8F0
+struct Node	36	f32	1	36:Node.c	snd_listener_vectors_set@0x800DEBAC
+struct Node	40	f32	1	36:Node.c	snd_listener_vectors_set@0x800DEBAC
+struct Node	44	f32	1	36:Node.c	snd_listener_vectors_set@0x800DEBAC
+struct Node	48	f32	1	48:Node.d	snd_listener_vectors_set@0x800DEBAC
+struct Node	48	u32	14	48:Node.rect	scene_node_model_draw@0x8009C8F0;scene_node_model_draw@0x8009C8F0
+struct Node	52	f32	1	48:Node.d	snd_listener_vectors_set@0x800DEBAC
+struct Node	52	u32	18	52:Node.clip	scene_node_model_draw@0x8009C8F0;scene_node_model_draw@0x8009C8F0
+struct Node	56	f32	1	48:Node.d	snd_listener_vectors_set@0x800DEBAC
+struct Node	56	u32	10	56:Node.pal	scene_node_model_draw@0x8009C8F0;scene_walk@0x8009DD88;scene_node_model_draw@0x8009C8F0
+struct Node	60	u8	2	60:Node.prim	scene_node_model_draw@0x8009C8F0;scene_node_model_draw@0x8009C8F0
+struct Node	61	u8	2	60:Node.prim	scene_node_model_draw@0x8009C8F0;scene_node_model_draw@0x8009C8F0
+struct Node	62	u8	2	60:Node.prim	scene_node_model_draw@0x8009C8F0;scene_node_model_draw@0x8009C8F0
+struct Node	63	u8	2	60:Node.prim	scene_node_model_draw@0x8009C8F0;scene_node_model_draw@0x8009C8F0
+struct Node	64	u8	2	64:Node.env	scene_node_model_draw@0x8009C8F0;scene_node_model_draw@0x8009C8F0
+struct Node	65	u8	2	64:Node.env	scene_node_model_draw@0x8009C8F0;scene_node_model_draw@0x8009C8F0
+struct Node	66	u8	2	64:Node.env	scene_node_model_draw@0x8009C8F0;scene_node_model_draw@0x8009C8F0
+struct Node	67	u8	2	64:Node.env	scene_node_model_draw@0x8009C8F0;scene_node_model_draw@0x8009C8F0
+struct Node	88	s16	6	88:Node.texture	venue_object_node_activate@0x800AB7D8
+struct Node	101	s8	15	101:Node.index	venue_object_node_activate@0x800AB7D8;sound_node_state_assign@0x800AB7D0
 struct Node	108	u32	20	108:Node.state	sound_node_state_assign@0x800AB7D0
-struct Node104	64	u32	2	64:Node104.flags	differential_output@0x800AC3D8;node_flags@0x00000000
-struct Node104	68	s16	4	68:Node104.sibling	differential_output@0x800AC3D8
-struct Node104	70	s16	2	70:Node104.child	differential_output@0x800AC3D8
-struct Node104	80	f32	1	80:Node104.minimum	differential_output@0x800AC3D8
-struct Node104	84	f32	1	80:Node104.minimum	differential_output@0x800AC3D8
-struct Node104	92	f32	1	92:Node104.maximum	differential_output@0x800AC3D8
-struct Node104	96	f32	1	92:Node104.maximum	differential_output@0x800AC3D8
+struct Node104	64	u32	2	64:Node104.flags	model_node_tree_create@0x800AC3D8;node_flags@0x00000000
+struct Node104	68	s16	4	68:Node104.sibling	model_node_tree_create@0x800AC3D8
+struct Node104	70	s16	2	70:Node104.child	model_node_tree_create@0x800AC3D8
+struct Node104	80	f32	1	80:Node104.minimum	model_node_tree_create@0x800AC3D8
+struct Node104	84	f32	1	80:Node104.minimum	model_node_tree_create@0x800AC3D8
+struct Node104	92	f32	1	92:Node104.maximum	model_node_tree_create@0x800AC3D8
+struct Node104	96	f32	1	92:Node104.maximum	model_node_tree_create@0x800AC3D8
 struct OSScClient_s	0	u32	1	0:OSScClient_s.next	osScAddClient@0x800005D4
 struct OSScClient_s	4	u32	1	4:OSScClient_s.msgQueue	osScAddClient@0x800005D4
 struct OSThread_s	20	s32	1	20:OSThread_s.id	osGetThreadId@0x8000BE50
-struct Obj	4	s16	4	4:Obj.frame,4:Obj.team	audio_channel_setup@0x80094888;track_prop_sound_init@0x8010D85C
-struct Obj	12	u32	3	12:Obj.model	audio_channel_setup@0x80094888;track_prop_sound_init@0x8010D85C;debris_object_update@0x8010E4E4
-struct Obj	16	f32	4	16:Obj.timer,16:Obj.f10	audio_channel_setup@0x80094888;track_prop_sound_init@0x8010D85C;debris_object_update@0x8010E4E4
+struct Obj	4	s16	4	4:Obj.frame,4:Obj.team	effect_node_texture_anim_step@0x80094888;track_prop_sound_init@0x8010D85C
+struct Obj	12	u32	3	12:Obj.model	effect_node_texture_anim_step@0x80094888;track_prop_sound_init@0x8010D85C;debris_object_update@0x8010E4E4
+struct Obj	16	f32	4	16:Obj.timer,16:Obj.f10	effect_node_texture_anim_step@0x80094888;track_prop_sound_init@0x8010D85C;debris_object_update@0x8010E4E4
 struct Obj	20	u32	1	20:Obj.fn	track_prop_sound_init@0x8010D85C
 struct Obj	52	s32	1	52:Obj.w52	attach@0x00000000
 struct Obj	86	s16	1	86:Obj.h86	attach@0x00000000
 struct Object	0	u32	2	0:Object.model	stats_totals_accumulate@0x800F769C
-struct Object	4	u8	2	4:Object.flags	race_setup_2@0x800BEAA0
-struct Object	16	s16	2	16:Object.type	race_setup_2@0x800BEAA0
-struct Object	92	s8	2	92:Object.player	race_setup_2@0x800BEAA0
+struct Object	4	u8	2	4:Object.flags	race_car_object_hit_test@0x800BEAA0
+struct Object	16	s16	2	16:Object.type	race_car_object_hit_test@0x800BEAA0
+struct Object	92	s8	2	92:Object.player	race_car_object_hit_test@0x800BEAA0
 struct Object	248	s16	1	248:Object.speed	init_camera_on_track@0x800EB690
 struct Object	824	s16	1	824:Object.path_index	init_camera_on_track@0x800EB690
 struct Object	828	s16	3	828:Object.track	init_camera_on_track@0x800EB690
@@ -1663,14 +1663,14 @@ struct PitchCommand	0	u32	1	0:PitchCommand.word	synth_mcmd_set_pitch@0x80022CD4
 struct PitchState	80	u16	3	80:PitchState.note50	synth_mcmd_set_pitch@0x80022CD4
 struct PitchState	92	u32	4	92:PitchState.sample5C	synth_mcmd_set_pitch@0x80022CD4
 struct PitchState	192	s8	3	192:PitchState.detuneC0	synth_mcmd_set_pitch@0x80022CD4
-struct Place	52	f32	2	52:Place.pos	transmission_ratio_get@0x800ABCC8
-struct Place	56	f32	2	52:Place.pos	transmission_ratio_get@0x800ABCC8
-struct Place	60	f32	2	52:Place.pos	transmission_ratio_get@0x800ABCC8
-struct Place	64	u32	2	64:Place.flags	transmission_ratio_get@0x800ABCC8
-struct Place	76	s32	2	76:Place.key	transmission_ratio_get@0x800ABCC8
-struct Poly	0	u16	12	0:Poly.type	camera_trigger_check@0x800C4200;trk_poly_test@0x800C3AD0;world_raycast@0x800ADD58;wheel_force@0x800C6AA0
-struct Poly	2	u16	5	2:Poly.cnt	trk_poly_test@0x800C3AD0;input_process_controller@0x800AD734;wheel_force@0x800C6AA0
-struct Poly	22	u16	2	22:Poly.off	trk_poly_test@0x800C3AD0;input_process_controller@0x800AD734
+struct Place	52	f32	2	52:Place.pos	venue_object_spawn_node@0x800ABCC8
+struct Place	56	f32	2	52:Place.pos	venue_object_spawn_node@0x800ABCC8
+struct Place	60	f32	2	52:Place.pos	venue_object_spawn_node@0x800ABCC8
+struct Place	64	u32	2	64:Place.flags	venue_object_spawn_node@0x800ABCC8
+struct Place	76	s32	2	76:Place.key	venue_object_spawn_node@0x800ABCC8
+struct Poly	0	u16	12	0:Poly.type	trk_surface_probe@0x800C4200;trk_poly_test@0x800C3AD0;world_raycast@0x800ADD58;wheel_force@0x800C6AA0
+struct Poly	2	u16	5	2:Poly.cnt	trk_poly_test@0x800C3AD0;trk_poly_segment_test@0x800AD734;wheel_force@0x800C6AA0
+struct Poly	22	u16	2	22:Poly.off	trk_poly_test@0x800C3AD0;trk_poly_segment_test@0x800AD734
 struct Pool	0	s32	13	0:Pool.count	heap_block_find@0x80095EF4
 struct Pool	0	u8	1	0:Pool.doubly	pool_node_remove@0x800AFA84
 struct Pool	4	u32	39	4:Pool.base	heap_block_find@0x80095EF4
@@ -1681,18 +1681,18 @@ struct Position16	0	s8	1	0:Position16.flag	init_camera_on_track@0x800EB690
 struct Position16	4	f32	1	4:Position16.position	init_camera_on_track@0x800EB690
 struct Position16	8	f32	2	4:Position16.position	init_camera_on_track@0x800EB690
 struct Position16	12	f32	1	4:Position16.position	init_camera_on_track@0x800EB690
-struct Puff	0	u32	1	0:Puff.next	hud_render@0x800CADA4
-struct Puff	40	f32	2	40:Puff.position	hud_render@0x800CADA4
-struct Puff	44	f32	2	40:Puff.position	hud_render@0x800CADA4
-struct Puff	48	f32	2	40:Puff.position	hud_render@0x800CADA4
-struct Puff	60	f32	3	60:Puff.life	hud_render@0x800CADA4
-struct Puff	64	f32	4	64:Puff.timer	hud_render@0x800CADA4
-struct Puff	68	f32	4	68:Puff.velocity	hud_render@0x800CADA4
-struct Puff	72	f32	1	68:Puff.velocity	hud_render@0x800CADA4
-struct Puff	76	f32	4	68:Puff.velocity	hud_render@0x800CADA4
-struct Puff	80	u32	3	80:Puff.flags	hud_render@0x800CADA4
-struct Puff	84	s16	1	84:Puff.car	hud_render@0x800CADA4
-struct Puff	86	s16	13	86:Puff.frame	hud_render@0x800CADA4
+struct Puff	0	u32	1	0:Puff.next	car_effect_entities_update@0x800CADA4
+struct Puff	40	f32	2	40:Puff.position	car_effect_entities_update@0x800CADA4
+struct Puff	44	f32	2	40:Puff.position	car_effect_entities_update@0x800CADA4
+struct Puff	48	f32	2	40:Puff.position	car_effect_entities_update@0x800CADA4
+struct Puff	60	f32	3	60:Puff.life	car_effect_entities_update@0x800CADA4
+struct Puff	64	f32	4	64:Puff.timer	car_effect_entities_update@0x800CADA4
+struct Puff	68	f32	4	68:Puff.velocity	car_effect_entities_update@0x800CADA4
+struct Puff	72	f32	1	68:Puff.velocity	car_effect_entities_update@0x800CADA4
+struct Puff	76	f32	4	68:Puff.velocity	car_effect_entities_update@0x800CADA4
+struct Puff	80	u32	3	80:Puff.flags	car_effect_entities_update@0x800CADA4
+struct Puff	84	s16	1	84:Puff.car	car_effect_entities_update@0x800CADA4
+struct Puff	86	s16	13	86:Puff.frame	car_effect_entities_update@0x800CADA4
 struct QNode	0	s16	2	0:QNode.next	coll_quad_find@0x800ACA9C
 struct QNode	3	u8	1	3:QNode.mask	trk_grid_descend@0x800AC9BC
 struct QNode	4	s16	2	4:QNode.x0	coll_quad_find@0x800ACA9C;trk_grid_descend@0x800AC9BC
@@ -1713,20 +1713,20 @@ struct Record	25	s8	1	25:Record.flag	snd_priority_calc@0x80098710
 struct Record	27	u8	2	27:Record.value	snd_priority_calc@0x80098710
 struct Record	32	f32	2	32:Record.start	snd_priority_calc@0x80098710
 struct Record	36	f32	1	36:Record.scale	snd_priority_calc@0x80098710
-struct Record24	4	s16	1	4:Record24.target	music_control@0x800B1B48
-struct Record24	6	s16	2	6:Record24.handle	music_control@0x800B1B48
-struct Record24	8	s16	1	8:Record24.owner	music_control@0x800B1B48
-struct Record24	20	u32	2	20:Record24.callback	music_control@0x800B1B48
+struct Record24	4	s16	1	4:Record24.target	car_models_quads_create@0x800B1B48
+struct Record24	6	s16	2	6:Record24.handle	car_models_quads_create@0x800B1B48
+struct Record24	8	s16	1	8:Record24.owner	car_models_quads_create@0x800B1B48
+struct Record24	20	u32	2	20:Record24.callback	car_models_quads_create@0x800B1B48
 struct Record88	0	s16	2	0:Record88.count	poly_record_set@0x8008C074
 struct Record88	2	u16	4	2:Record88.flags	poly_record_set@0x8008C074
 struct Record88	4	u16	3	4:Record88.parameter	poly_record_set@0x8008C074
 struct RelativeEntry	0	u32	1	0:RelativeEntry.next_offset	snd_pool_find@0x80014E1C
 struct RelativeEntry	4	u16	1	4:RelativeEntry.id	snd_pool_find@0x80014E1C
-struct Resource32	20	u32	1	20:Resource32.bank	camera_shake_start@0x800BDAA8
-struct Resource32	24	u32	2	24:Resource32.data	camera_shake_start@0x800BDAA8
-struct Resource32	28	u32	1	28:Resource32.flags	camera_shake_start@0x800BDAA8
-struct ResourceEntry24	8	s32	1	8:ResourceEntry24.handle	audio_state_save@0x80095D04
-struct ResourceEntry24	12	s32	1	12:ResourceEntry24.resource	audio_state_save@0x80095D04
+struct Resource32	20	u32	1	20:Resource32.bank	tex_anim_init@0x800BDAA8
+struct Resource32	24	u32	2	24:Resource32.data	tex_anim_init@0x800BDAA8
+struct Resource32	28	u32	1	28:Resource32.flags	tex_anim_init@0x800BDAA8
+struct ResourceEntry24	8	s32	1	8:ResourceEntry24.handle	voice_request_start@0x80095D04
+struct ResourceEntry24	12	s32	1	12:ResourceEntry24.resource	voice_request_start@0x80095D04
 struct ResourceGroup	0	u32	2	0:ResourceGroup.next_offset	sndPushGroup@0x8001536C
 struct ResourceGroup	4	u16	1	4:ResourceGroup.identifier	sndPushGroup@0x8001536C
 struct ResourceGroup	6	u16	1	6:ResourceGroup.type	sndPushGroup@0x8001536C
@@ -1740,10 +1740,10 @@ struct ResourceOffsets	0	u32	1	0:ResourceOffsets.offsets	snd_pool_find_macro@0x8
 struct ResourceOffsets	4	u32	1	0:ResourceOffsets.offsets	snd_pool_find_curve@0x80014E90
 struct ResourceOffsets	8	u32	1	0:ResourceOffsets.offsets	snd_pool_find_keymap@0x80014EBC
 struct ResourceOffsets	12	u32	1	0:ResourceOffsets.offsets	snd_pool_find_layer@0x80014EE8
-struct Row20	0	u32	3	0:Row20.name	camera_shake_start@0x800BDAA8
-struct Row20	9	s8	1	9:Row20.kind	camera_shake_start@0x800BDAA8
-struct Row20	12	f32	1	12:Row20.time	camera_shake_start@0x800BDAA8
-struct Row20	16	u32	2	16:Row20.data	camera_shake_start@0x800BDAA8
+struct Row20	0	u32	3	0:Row20.name	tex_anim_init@0x800BDAA8
+struct Row20	9	s8	1	9:Row20.kind	tex_anim_init@0x800BDAA8
+struct Row20	12	f32	1	12:Row20.time	tex_anim_init@0x800BDAA8
+struct Row20	16	u32	2	16:Row20.data	tex_anim_init@0x800BDAA8
 struct SalMatrix	0	f32	1	0:SalMatrix.m	salApplyMatrix@0x80024BF0
 struct SalMatrix	4	f32	1	0:SalMatrix.m	salApplyMatrix@0x80024BF0
 struct SalMatrix	8	f32	1	0:SalMatrix.m	salApplyMatrix@0x80024BF0
@@ -1773,12 +1773,12 @@ struct SampleRecord	8	u32	1	8:SampleRecord.data	dataAddSampleReference@0x800162A
 struct SearchPoint	0	s16	1	0:SearchPoint.x	path_nearest_point_set@0x800C4CF8
 struct SearchPoint	2	s16	1	2:SearchPoint.y	path_nearest_point_set@0x800C4CF8
 struct SearchPoint	4	s16	1	4:SearchPoint.z	path_nearest_point_set@0x800C4CF8
-struct Sequence20	0	s16	2	0:Sequence20.count	camera_shake_start@0x800BDAA8
-struct Sequence20	2	s16	1	2:Sequence20.maximum	camera_shake_start@0x800BDAA8
-struct Sequence20	6	s16	1	6:Sequence20.current	camera_shake_start@0x800BDAA8
-struct Sequence20	8	f32	1	8:Sequence20.time	camera_shake_start@0x800BDAA8
-struct Sequence20	12	f32	1	12:Sequence20.default_time	camera_shake_start@0x800BDAA8
-struct Sequence20	16	u32	8	16:Sequence20.items	camera_shake_start@0x800BDAA8
+struct Sequence20	0	s16	2	0:Sequence20.count	tex_anim_init@0x800BDAA8
+struct Sequence20	2	s16	1	2:Sequence20.maximum	tex_anim_init@0x800BDAA8
+struct Sequence20	6	s16	1	6:Sequence20.current	tex_anim_init@0x800BDAA8
+struct Sequence20	8	f32	1	8:Sequence20.time	tex_anim_init@0x800BDAA8
+struct Sequence20	12	f32	1	12:Sequence20.default_time	tex_anim_init@0x800BDAA8
+struct Sequence20	16	u32	8	16:Sequence20.items	tex_anim_init@0x800BDAA8
 struct SequenceContext	3960	u32	4	3960:SequenceContext.active	seq_notes_release@0x8001729C;seq_notes_kill@0x8001734C
 struct SequenceContext	3964	u32	4	3964:SequenceContext.pending	seq_notes_release@0x8001729C;seq_notes_kill@0x8001734C
 struct SequenceData	0	u32	1	0:SequenceData.track_offsets	seqStartPlay@0x800178B0
@@ -1822,13 +1822,13 @@ struct SpatialEntry	12	f32	1	12:SpatialEntry.span	s3d_emitters_start@0x8001DC08
 struct SpatialEntry	16	f32	1	16:SpatialEntry.send	s3d_emitters_start@0x8001DC08
 struct SpatialEntry	20	f32	1	20:SpatialEntry.pitch	s3d_emitters_start@0x8001DC08
 struct SpatialEntry	24	u32	4	24:SpatialEntry.emitter	s3d_emitters_start@0x8001DC08
-struct Sprite	14	s16	3	14:Sprite.x	game_results_input@0x800FF724
-struct Sprite	16	s16	3	16:Sprite.y	game_results_input@0x800FF724
-struct Sprite	18	u16	1	18:Sprite.half18	game_results_input@0x800FF724
-struct Sprite	22	s16	4	22:Sprite.height	game_results_input@0x800FF724
-struct Sprite	24	u8	5	24:Sprite.alpha	game_results_input@0x800FF724
-struct Sprite	26	s8	6	26:Sprite.hidden	game_results_input@0x800FF724
-struct Sprite	44	u32	6	44:Sprite.selector	game_results_input@0x800FF724
+struct Sprite	14	s16	3	14:Sprite.x	results_menu_row_blit_update@0x800FF724
+struct Sprite	16	s16	3	16:Sprite.y	results_menu_row_blit_update@0x800FF724
+struct Sprite	18	u16	1	18:Sprite.half18	results_menu_row_blit_update@0x800FF724
+struct Sprite	22	s16	4	22:Sprite.height	results_menu_row_blit_update@0x800FF724
+struct Sprite	24	u8	5	24:Sprite.alpha	results_menu_row_blit_update@0x800FF724
+struct Sprite	26	s8	6	26:Sprite.hidden	results_menu_row_blit_update@0x800FF724
+struct Sprite	44	u32	6	44:Sprite.selector	results_menu_row_blit_update@0x800FF724
 struct State	0	u32	2	0:State.parameters	torques@0x800E15A0
 struct State	28	f32	5	28:State.sum	torques@0x800E15A0
 struct State	32	f32	5	28:State.sum	torques@0x800E15A0
@@ -1863,10 +1863,10 @@ struct StateNode	8	u32	12	8:StateNode.flags08	s3dHandle@0x8001DDE0
 struct StateNode	52	u32	14	52:StateNode.identifier34	s3d_emitter_shutdown@0x8001D084;s3dHandle@0x8001DDE0
 struct StateNode	60	u16	1	60:StateNode.sound_id	s3dHandle@0x8001DDE0
 struct StateNode	64	f32	1	64:StateNode.fade	s3dHandle@0x8001DDE0
-struct Stats24	4	f32	3	4:Stats24.minimum	graphics_chunk_b@0x800F4B8C
-struct Stats96	40	f32	1	44:Stats96.ranks	assign_drones@0x800F4FEC
-struct Stats96	44	f32	4	44:Stats96.ranks	assign_drones@0x800F4FEC
-struct Stats96	88	u32	2	88:Stats96.distance	assign_drones@0x800F4FEC
+struct Stats24	4	f32	3	4:Stats24.minimum	profile_obstacle_stats_accumulate@0x800F4B8C
+struct Stats96	40	f32	1	44:Stats96.ranks	race_stats_commit_mode2@0x800F4FEC
+struct Stats96	44	f32	4	44:Stats96.ranks	race_stats_commit_mode2@0x800F4FEC
+struct Stats96	88	u32	2	88:Stats96.distance	race_stats_commit_mode2@0x800F4FEC
 struct StreamState	358	u16	1	358:StreamState.block_count	func_80025EB0@0x80025EB0
 struct StreamState	400	u32	1	400:StreamState.callback	func_80025EB0@0x80025EB0
 struct StreamState	404	u32	1	404:StreamState.data	func_80025EB0@0x80025EB0
@@ -2090,25 +2090,25 @@ struct Vertex20	24	u32	1	8:Record88.vertices,16:Vertex20.color	poly_record_set@0
 struct VertexRange	0	u8	1	0:VertexRange.kind	track_bounds_compute@0x800B9740
 struct VertexRange	10	u16	1	10:VertexRange.count	track_bounds_compute@0x800B9740
 struct VertexRange	12	u32	2	12:VertexRange.points	track_bounds_compute@0x800B9740
-struct View	28	f32	1	28:View.scale_x	car_lights_render@0x800A6094
-struct View	32	f32	1	32:View.scale_y	car_lights_render@0x800A6094
-struct View	36	f32	1	36:View.proj_x	car_lights_render@0x800A6094
-struct View	40	f32	1	40:View.proj_y	car_lights_render@0x800A6094
-struct View	44	f32	1	44:View.center_x	car_lights_render@0x800A6094
-struct View	48	f32	1	48:View.center_y	car_lights_render@0x800A6094
+struct View	28	f32	1	28:View.scale_x	view_screen_point_unproject@0x800A6094
+struct View	32	f32	1	32:View.scale_y	view_screen_point_unproject@0x800A6094
+struct View	36	f32	1	36:View.proj_x	view_screen_point_unproject@0x800A6094
+struct View	40	f32	1	40:View.proj_y	view_screen_point_unproject@0x800A6094
+struct View	44	f32	1	44:View.center_x	view_screen_point_unproject@0x800A6094
+struct View	48	f32	1	48:View.center_y	view_screen_point_unproject@0x800A6094
 struct Visual	4	s16	1	4:Visual.tire	anim_state_update@0x8008D93C
-struct Visual	6	s16	18	6:Visual.object,6:Visual.objnum	anim_state_update@0x8008D93C;entity_process_main@0x8008D120;visual_part_show_set@0x8008D8D8;visual_show_set@0x8008B26C
-struct Visual	8	s16	3	8:Visual.slot	anim_state_update@0x8008D93C;entity_process_main@0x8008D120
+struct Visual	6	s16	18	6:Visual.object,6:Visual.objnum	anim_state_update@0x8008D93C;car_shadow_quad_update@0x8008D120;visual_part_show_set@0x8008D8D8;visual_show_set@0x8008B26C
+struct Visual	8	s16	3	8:Visual.slot	anim_state_update@0x8008D93C;car_shadow_quad_update@0x8008D120
 struct Visual	12	f32	2	12:Visual.angle	anim_state_update@0x8008D93C
 struct Visual	16	f32	2	16:Visual.time	anim_state_update@0x8008D93C
-struct Visual	20	u32	2	20:Visual.func,20:Visual.callback	anim_state_update@0x8008D93C;entity_process_main@0x8008D120
+struct Visual	20	u32	2	20:Visual.func,20:Visual.callback	anim_state_update@0x8008D93C;car_shadow_quad_update@0x8008D120
 struct VisualNode	0	u32	2	0:VisualNode.body	visual_objects_update@0x800B55FC
-struct Voice	0	u32	4	0:Voice.next	audio_voice_set@0x800B066C
-struct Voice	8	f32	1	8:Voice.start	audio_voice_set@0x800B066C
-struct Voice	8	u32	3	8:Voice.sound	sound_position_update@0x800951E0
-struct Voice	12	s32	2	12:Voice.handle	audio_voice_set@0x800B066C
-struct Voice	31	u8	3	28:Voice.bytes	audio_voice_set@0x800B066C
-struct Voice	32	s32	1	32:Voice.enabled	audio_voice_set@0x800B066C
+struct Voice	0	u32	4	0:Voice.next	skid_marks_fade@0x800B066C
+struct Voice	8	f32	1	8:Voice.start	skid_marks_fade@0x800B066C
+struct Voice	8	u32	3	8:Voice.sound	snd_voice_rank_apply@0x800951E0
+struct Voice	12	s32	2	12:Voice.handle	skid_marks_fade@0x800B066C
+struct Voice	31	u8	3	28:Voice.bytes	skid_marks_fade@0x800B066C
+struct Voice	32	s32	1	32:Voice.enabled	skid_marks_fade@0x800B066C
 struct Voice	52	u16	1	52:Voice.slot	RemoveBlit@0x800B358C
 struct Voice	60	u32	1	60:Voice.next	RemoveBlit@0x800B358C
 struct VoicePrefix	46	u8	2	46:VoicePrefix.channel2E	voiceSetPriority@0x8001EF8C

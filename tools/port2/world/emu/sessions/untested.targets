@@ -11,7 +11,7 @@
 800CBF2C func_800CBF2C 4 0 1 e
 800F6AB8 props_render 4 0 1 e
 800B7A40 particles_update 5 300 1200 e
-800EEDB0 emitter_update 5 300 1200 e
+800EEDB0 hud_time_remaining_clock 5 300 1200 e
 80100B8C func_80100B8C 5 0 100 e
 80100E58 func_80100E58 4 0 1 e
 80101904 func_80101904 4 0 1 e
@@ -27,9 +27,9 @@
 8010B7FC func_8010B7FC 4 0 1 e
 8010BC84 func_8010BC84 4 0 1 e
 8010EA08 func_8010EA08 4 0 1 e
-800FF298 game_results_render 4 0 1 e
+800FF298 audio_options_draw 4 0 1 e
 8010221C func_8010221C 4 0 1 e
 80105480 func_80105480 4 0 1 e
 8010F218 func_8010F218 4 0 1 e
-800F0100 skid_mark_render 5 300 1200 e
+800F0100 race_hud_and_hint_update 5 300 1200 e
 80102F30 func_80102F30 4 0 1 e

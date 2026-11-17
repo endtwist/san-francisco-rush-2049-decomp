@@ -44,7 +44,7 @@ static void wheels_part(u32 v0, u32 tbl, s32 i, u32 opt)
     pp_st_f32(v0 + 0x28, pp_ld_f32(v1 + 0x74) + 1.25f);
     pp_st_f32(v0 + 0x2C, pp_ld_f32(v1 + 0x78));
     f32 f0 = pp_ld_f32(opt);
-    if (f0 == 1.0f) CV(0x8008D6B0u, "ii", "math_utility", 2, A(IDMTX), A(v0));
+    if (f0 == 1.0f) CV(0x8008D6B0u, "ii", "mat3_copy", 2, A(IDMTX), A(v0));
     else CV(0x8008B32Cu, "iif", "mat3_scale", 3, A(IDMTX), A(v0), F(f0));
 }
 void fe_car_wheels(u32 a0, u32 s3)
@@ -214,7 +214,7 @@ void fe_car_model(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7
         s32 c = pp_ld_s16(fp + 0xEA);
         s32 r = (s16)pp_rem_s32(c, 13);
         pp_st_u8(s0 + 2, 1);
-        CV(0x800B2828u, "iii", "sfx_volume_set", 3, A((u32)c), A((u32)r), A((u32)(s32)pp_ld_s16(0x80142B08u + ((u32)c << 1))));
+        CV(0x800B2828u, "iii", "car_model_ids_lookup", 3, A((u32)c), A((u32)r), A((u32)(s32)pp_ld_s16(0x80142B08u + ((u32)c << 1))));
     }
     s32 t1 = pp_ld_s16(fp + 0xEA);
     s32 shown = pp_ld_s8(s0);
@@ -234,7 +234,7 @@ void fe_car_model(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7
         pp_st_u32(fp + 0x70, s0);
         CV(0x80390A28u, "ii", "fe_car_wheels", 2, A(c), A(sl));
         s0 = pp_ld_u32(fp + 0x70);
-        CV(0x800B2658u, "iii", "sfx_stop", 3, A(MODEL_I(0x5E)), A(MODEL_I(0xEE)), A((u32)(s32)(s16)a5));
+        CV(0x800B2658u, "iii", "car_part_texture_set", 3, A(MODEL_I(0x5E)), A(MODEL_I(0xEE)), A((u32)(s32)(s16)a5));
         t1 = pp_ld_s16(fp + 0xEA);
     }
     v1 = CARMDL(t1);
@@ -253,7 +253,7 @@ void fe_car_model(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7
             pp_st_u32(fp + 0x6C, v1);
             pp_st_u32(fp + 0x60, b);
             pp_st_u32(fp + 0x64, g);
-            CV(0x800B10D4u, "iiiii", "sound_bank_unload", 5, A((u32)t1), A(MODEL_I(0x5E)), A(r), A(g), A(b));
+            CV(0x800B10D4u, "iiiii", "car_paint_palette_build", 5, A((u32)t1), A(MODEL_I(0x5E)), A(r), A(g), A(b));
             u32 x = pp_ld_u32(fp + 0x68), y = pp_ld_u32(fp + 0x64), z = pp_ld_u32(fp + 0x60);
             v1 = pp_ld_u32(fp + 0x6C);
             t1 = pp_ld_s16(fp + 0xEA);
@@ -265,7 +265,7 @@ void fe_car_model(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7
     pp_st_u32(fp + 0x6C, v1);
     pp_st_u8(fp + 0xBB, (u8)a8);
     CV(0x80092FE0u, "ii", "car_parts_color_set", 2, A((u32)t1), A(fp + 0xB8));
-    CV(0x8008D6B0u, "ii", "math_utility", 2, A(a7), A(fp + 0xC4));
+    CV(0x8008D6B0u, "ii", "mat3_copy", 2, A(a7), A(fp + 0xC4));
     {
         s32 sc = pp_ld_s8(0x801613ABu);
         v1 = pp_ld_u32(fp + 0x6C);
@@ -427,9 +427,9 @@ void fe_car_stats(u32 s6)
     u32 s3 = ((u32)(s32)pp_ld_s8(s5) << 6) + 0x340u * s6 + 0x80139320u;
     if (pp_ld_s32(0x803B25C8u) == -1) {
         s32 lang = (s8)(pp_ld_u8(0x80140BDCu) - 1);
-        u32 str = CI(0x80092E2Cu, "iiii", "string_copy_format", 4, A(0x803B85CCu), A(0), A((u32)lang), A(1));
+        u32 str = CI(0x80092E2Cu, "iiii", "res_record_find_by_name", 4, A(0x803B85CCu), A(0), A((u32)lang), A(1));
         u32 part = CI(0x8008B3A0u, "i", "scene_node_matrix_get", 1, A((u32)(s32)pp_ld_s16(s3 + 2)));
-        u32 h = CI(0x800AB70Cu, "iiiii", "engine_rpm_calc", 5, A(str), A(part), A(0xF), A(0xFFFFFFFFu), A(0));
+        u32 h = CI(0x800AB70Cu, "iiiii", "scene_node_create_for_views", 5, A(str), A(part), A(0xF), A(0xFFFFFFFFu), A(0));
         pp_st_u32(0x803B25C8u, h);
         CV(0x8008AE8Cu, "iii", "scene_node_hide", 3, A(h), A(1), A(0xF));
     } else {
@@ -484,7 +484,7 @@ void fe_car_stats(u32 s6)
                 pp_st_u16(s0 + 2, 0xFFFF);
             }
             s32 lang = (s8)(pp_ld_u8(0x80140BDCu) - 1);
-            u32 str = CI(0x80092E2Cu, "iiii", "string_copy_format", 4, A(fp + 0x54), A(0), A((u32)lang), A(1));
+            u32 str = CI(0x80092E2Cu, "iiii", "res_record_find_by_name", 4, A(fp + 0x54), A(0), A((u32)lang), A(1));
             /* 0x8008E398 returns 0x8008E26C's v0 (registry sig says 'v') */
             u32 obj = CI(0x8008E398u, "iiii", "sign_extend_call", 4, A(str), A(s1b), A(0xFFFFFFFFu), A(0));
             pp_st_u16(s0, (u16)obj);
@@ -832,7 +832,7 @@ static const PPPortInfo e_wheels = { "fe_car_wheels", 0x80390A28u, "ii", 'v', 32
  * faulted after a car change; the cause was not this function: 0x800AF5E0 (the node allocator wrapper the car-model
  * builder 0x800B15B4 calls) returned nothing in its generated port, so the car's node handles 0x80139320 + 64 car were 0
  * and the release path's 0x80090228 (CARMDL+2, 1) freed node 0 instead of the car's node, leaving the car's nodes
- * linked to the released model directory. Fixed by game/save/save_slot_valid.c (returns v0).
+ * linked to the released model directory. Fixed by game/save/scene_node_create_owned.c (returns v0).
  * fe10_carfns2_pending[] is kept, empty, for any future held-back entry. */
 const PPPortInfo *const fe10_carfns2_entries[] = { &e_frame, &e_model, &e_snd, &e_tint, &e_stats, &e_wheels, &e_sndrel, NULL };
 const PPPortInfo *const fe10_carfns2_pending[] = { NULL };

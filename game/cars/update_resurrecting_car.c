@@ -83,10 +83,10 @@ void pp_update_resurrecting_car(u32 m)
                                             }
                                     }
                             }
-                        pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai(_fp + 24 + 0 * 12u + 0 * 4u), pp_ai(m + 748 /*.uvs*/ + 0 * 12u + 0 * 4u));
+                        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(_fp + 24 + 0 * 12u + 0 * 4u), pp_ai(m + 748 /*.uvs*/ + 0 * 12u + 0 * 4u));
                         if (pp_ld_s8(0x801427A1u))
                             {
-                                pp_call_v(0x800CF290u, "i", "menu_video_settings", 1, pp_ai(m));
+                                pp_call_v(0x800CF290u, "i", "car_orientation_renormalize", 1, pp_ai(m));
                             }
                     }
                 else

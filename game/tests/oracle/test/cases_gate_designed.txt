@@ -5,14 +5,14 @@
 # case: the ROM (mipsi) and the port run from the identical state; kept only if they agree.
 # The comment names the survivors each line is aimed at.
 #
-# Input_SetAnalogBounds(pad, x0, x1, y0, y1): PadConfig[pad] at 0x80140BF0 + 32*pad;
+# blit_slot_crop_set(pad, x0, x1, y0, y1): PadConfig[pad] at 0x80140BF0 + 32*pad;
 # unk18/1A/1C/1E (+24..+30) written, unk10/unk12 (+16/+18) read for negative maxima.
 # Poison the written halfwords AND the words below the record (an address-arithmetic
 # mutant writes there), set unk10/unk12 to values that differ from 0 and from the args.
-direct Input_SetAnalogBounds ${ROOT}/game/tests/oracle/coverage/3/fixtures/debugmenu_d12_after_debug.bin.gz 1 -1 0 -1 0 patch=w:80140C28:5A5A5A5A,w:80140C2C:5A5A5A5A,w:80140BF4:5A5A5A5A,w:80140BF8:5A5A5A5A,h:80140C20:0030,h:80140C22:0040  # x0<0 / y0<0 store 0 at +24/+26 (addr mutants hit the poison below), x1=0 / y1=0 boundary (<= mutants store unk-1)
-direct Input_SetAnalogBounds ${ROOT}/game/tests/oracle/coverage/3/fixtures/debugmenu_d12_after_debug.bin.gz 2 0 -1 0 -1 patch=w:80140C48:5A5A5A5A,w:80140C4C:5A5A5A5A,h:80140C40:0123,h:80140C42:0456  # x1<0 / y1<0 take unk12-1 / unk10-1; x0=0 / y0=0 boundary
-direct Input_SetAnalogBounds ${ROOT}/game/tests/oracle/coverage/3/fixtures/debugmenu_d12_after_debug.bin.gz 3 -5 77 -6 99 patch=w:80140C68:5A5A5A5A,w:80140C6C:5A5A5A5A,w:80140C34:5A5A5A5A,w:80140C38:5A5A5A5A  # negative minima, positive maxima on pad 3
-direct Input_SetAnalogBounds ${ROOT}/game/tests/oracle/coverage/3/fixtures/debugmenu_d12_after_debug.bin.gz 0 12 -1 34 -1 patch=w:80140C08:5A5A5A5A,w:80140C0C:5A5A5A5A,h:80140C00:8001,h:80140C02:8002  # negative unk10/unk12 (s16 sign) feed the -1 maxima
+direct blit_slot_crop_set ${ROOT}/game/tests/oracle/coverage/3/fixtures/debugmenu_d12_after_debug.bin.gz 1 -1 0 -1 0 patch=w:80140C28:5A5A5A5A,w:80140C2C:5A5A5A5A,w:80140BF4:5A5A5A5A,w:80140BF8:5A5A5A5A,h:80140C20:0030,h:80140C22:0040  # x0<0 / y0<0 store 0 at +24/+26 (addr mutants hit the poison below), x1=0 / y1=0 boundary (<= mutants store unk-1)
+direct blit_slot_crop_set ${ROOT}/game/tests/oracle/coverage/3/fixtures/debugmenu_d12_after_debug.bin.gz 2 0 -1 0 -1 patch=w:80140C48:5A5A5A5A,w:80140C4C:5A5A5A5A,h:80140C40:0123,h:80140C42:0456  # x1<0 / y1<0 take unk12-1 / unk10-1; x0=0 / y0=0 boundary
+direct blit_slot_crop_set ${ROOT}/game/tests/oracle/coverage/3/fixtures/debugmenu_d12_after_debug.bin.gz 3 -5 77 -6 99 patch=w:80140C68:5A5A5A5A,w:80140C6C:5A5A5A5A,w:80140C34:5A5A5A5A,w:80140C38:5A5A5A5A  # negative minima, positive maxima on pad 3
+direct blit_slot_crop_set ${ROOT}/game/tests/oracle/coverage/3/fixtures/debugmenu_d12_after_debug.bin.gz 0 12 -1 34 -1 patch=w:80140C08:5A5A5A5A,w:80140C0C:5A5A5A5A,h:80140C00:8001,h:80140C02:8002  # negative unk10/unk12 (s16 sign) feed the -1 maxima
 #
 # lang_update: compares s16 0x8013FEC8 with u8 0x80140A10 and calls lang_res_swap on change.
 direct lang_update ${M64CTL}/full_a.bin patch=b:80140A10:80,h:8013FEC8:0080  # 128 == 128: no call; a u8->s8 load mutant sees -128 and calls
@@ -26,9 +26,9 @@ direct pad_stick_scale ${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz f:0.0
 direct pad_stick_scale ${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz f:64.0 f:80.0 -200 ipa=f12,f14,a0  # clamps low
 direct pad_stick_scale ${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz f:64.0 f:80.0 200 ipa=f12,f14,a0  # clamps high
 #
-# input_init_flag_get: calls every non-null pointer of the 10-slot table 0x801551E8..0x80155210.
+# frame_callbacks_run: calls every non-null pointer of the 10-slot table 0x801551E8..0x80155210.
 # Slot 1 -> lang_update with a pending change, so a loop-exit mutant (one iteration) misses its write.
-direct input_init_flag_get ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz patch=w:801551E8:0,w:801551EC:800A510C,w:801551F0:0,w:801551F4:0,w:801551F8:0,w:801551FC:0,w:80155200:0,w:80155204:0,w:80155208:0,w:8015520C:800A510C,b:80140A10:01,h:8013FEC8:0002  # slots 1 and 9 called
+direct frame_callbacks_run ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz patch=w:801551E8:0,w:801551EC:800A510C,w:801551F0:0,w:801551F4:0,w:801551F8:0,w:801551FC:0,w:80155200:0,w:80155204:0,w:80155208:0,w:8015520C:800A510C,b:80140A10:01,h:8013FEC8:0002  # slots 1 and 9 called
 #
 # snd_listeners_free: for i < count (s16 0x8014A108): object_activate(entry[i].object); entry[i].object = -1.
 # Objects -1 (object_activate returns at once); the words an address mutant would read/write poisoned.

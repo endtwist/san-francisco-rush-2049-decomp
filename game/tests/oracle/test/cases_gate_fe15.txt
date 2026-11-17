@@ -144,30 +144,30 @@ direct memcmp ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x80700000 0x8070004
 direct memcmp ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x80700000 0x80700040 0 patch=b:80700000:01,b:80700040:02  # count 0: 0 without reading
 direct memcmp ${ROOT}/game/frontend/fixtures/mode.bin.gz 0x80700000 0x80700040 3 patch=b:80700000:A1,b:80700001:B2,b:80700002:C3,b:80700040:A1,b:80700041:B2,b:80700042:C3  # count 3, all equal: 0 after the remainder bytes
 #
-# save_load_data(slot) (menu model slot setup): V2, mutation 5/7. Survivors: `state == 6 || state == 4` (0x8014A110)
+# car_slot_nodes_init(slot) (menu model slot setup): V2, mutation 5/7. Survivors: `state == 6 || state == 4` (0x8014A110)
 # with the model count s16 0x8014A108 >= 3 (only one arm seen), and the s16 reload of the model id (+614, from
 # the s32 at 0x80139320 + 64 slot): an id >= 0x8000 makes the u16 mutant pass 0x0000FFxx to 0x8008B0D8.
-entry save_load_data ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_0.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_0.regs patch=w:8014A110:00000006,h:8014A108:0003  # state 6, count 3 (slot 0)
-entry save_load_data ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_0.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_0.regs patch=w:8014A110:00000004,h:8014A108:0003  # state 4, count 3 (slot 0)
-entry save_load_data ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_0.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_0.regs patch=w:8014A110:00000004,h:8014A108:0002  # state 4, count 2 (slot 0)
-entry save_load_data ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_0.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_0.regs patch=w:8014A110:00000006,h:8014A108:7FFF  # state 6, count 0x7FFF (slot 0)
-entry save_load_data ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_0.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_0.regs patch=w:8014A110:00000005,h:8014A108:0004  # state 5, count 4 (slot 0)
-entry save_load_data ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_0.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_0.regs patch=w:8014A110:00000004,h:8014A108:FFFF  # state 4, count -1 (slot 0)
-entry save_load_data ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_0.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_0.regs patch=w:80139320:0000FFFF  # model id word 0000FFFF: s16 -1 (slot 0)
-entry save_load_data ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_1.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_1.regs patch=w:8014A110:00000006,h:8014A108:0003  # state 6, count 3 (slot 0)
-entry save_load_data ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_1.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_1.regs patch=w:8014A110:00000004,h:8014A108:0003  # state 4, count 3 (slot 0)
-entry save_load_data ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_1.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_1.regs patch=w:8014A110:00000004,h:8014A108:0002  # state 4, count 2 (slot 0)
-entry save_load_data ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_1.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_1.regs patch=w:8014A110:00000006,h:8014A108:7FFF  # state 6, count 0x7FFF (slot 0)
-entry save_load_data ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_1.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_1.regs patch=w:8014A110:00000005,h:8014A108:0004  # state 5, count 4 (slot 0)
-entry save_load_data ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_1.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_1.regs patch=w:8014A110:00000004,h:8014A108:FFFF  # state 4, count -1 (slot 0)
-entry save_load_data ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_1.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_1.regs patch=w:80139320:0000FFFF  # model id word 0000FFFF: s16 -1 (slot 0)
-entry save_load_data ${ROOT}/dumps/harvest10/fe15/ghost2/cap/save_load_data_0.bin.gz ${ROOT}/dumps/harvest10/fe15/ghost2/cap/save_load_data_0.regs patch=w:8014A110:00000006,h:8014A108:0003  # state 6, count 3 (slot 0)
-entry save_load_data ${ROOT}/dumps/harvest10/fe15/ghost2/cap/save_load_data_0.bin.gz ${ROOT}/dumps/harvest10/fe15/ghost2/cap/save_load_data_0.regs patch=w:8014A110:00000004,h:8014A108:0003  # state 4, count 3 (slot 0)
-entry save_load_data ${ROOT}/dumps/harvest10/fe15/ghost2/cap/save_load_data_0.bin.gz ${ROOT}/dumps/harvest10/fe15/ghost2/cap/save_load_data_0.regs patch=w:8014A110:00000004,h:8014A108:0002  # state 4, count 2 (slot 0)
-entry save_load_data ${ROOT}/dumps/harvest10/fe15/ghost2/cap/save_load_data_0.bin.gz ${ROOT}/dumps/harvest10/fe15/ghost2/cap/save_load_data_0.regs patch=w:8014A110:00000006,h:8014A108:7FFF  # state 6, count 0x7FFF (slot 0)
-entry save_load_data ${ROOT}/dumps/harvest10/fe15/ghost2/cap/save_load_data_0.bin.gz ${ROOT}/dumps/harvest10/fe15/ghost2/cap/save_load_data_0.regs patch=w:8014A110:00000005,h:8014A108:0004  # state 5, count 4 (slot 0)
-entry save_load_data ${ROOT}/dumps/harvest10/fe15/ghost2/cap/save_load_data_0.bin.gz ${ROOT}/dumps/harvest10/fe15/ghost2/cap/save_load_data_0.regs patch=w:8014A110:00000004,h:8014A108:FFFF  # state 4, count -1 (slot 0)
-entry save_load_data ${ROOT}/dumps/harvest10/fe15/ghost2/cap/save_load_data_0.bin.gz ${ROOT}/dumps/harvest10/fe15/ghost2/cap/save_load_data_0.regs patch=w:80139320:0000FFFF  # model id word 0000FFFF: s16 -1 (slot 0)
+entry car_slot_nodes_init ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_0.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_0.regs patch=w:8014A110:00000006,h:8014A108:0003  # state 6, count 3 (slot 0)
+entry car_slot_nodes_init ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_0.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_0.regs patch=w:8014A110:00000004,h:8014A108:0003  # state 4, count 3 (slot 0)
+entry car_slot_nodes_init ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_0.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_0.regs patch=w:8014A110:00000004,h:8014A108:0002  # state 4, count 2 (slot 0)
+entry car_slot_nodes_init ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_0.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_0.regs patch=w:8014A110:00000006,h:8014A108:7FFF  # state 6, count 0x7FFF (slot 0)
+entry car_slot_nodes_init ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_0.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_0.regs patch=w:8014A110:00000005,h:8014A108:0004  # state 5, count 4 (slot 0)
+entry car_slot_nodes_init ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_0.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_0.regs patch=w:8014A110:00000004,h:8014A108:FFFF  # state 4, count -1 (slot 0)
+entry car_slot_nodes_init ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_0.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_0.regs patch=w:80139320:0000FFFF  # model id word 0000FFFF: s16 -1 (slot 0)
+entry car_slot_nodes_init ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_1.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_1.regs patch=w:8014A110:00000006,h:8014A108:0003  # state 6, count 3 (slot 0)
+entry car_slot_nodes_init ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_1.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_1.regs patch=w:8014A110:00000004,h:8014A108:0003  # state 4, count 3 (slot 0)
+entry car_slot_nodes_init ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_1.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_1.regs patch=w:8014A110:00000004,h:8014A108:0002  # state 4, count 2 (slot 0)
+entry car_slot_nodes_init ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_1.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_1.regs patch=w:8014A110:00000006,h:8014A108:7FFF  # state 6, count 0x7FFF (slot 0)
+entry car_slot_nodes_init ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_1.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_1.regs patch=w:8014A110:00000005,h:8014A108:0004  # state 5, count 4 (slot 0)
+entry car_slot_nodes_init ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_1.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_1.regs patch=w:8014A110:00000004,h:8014A108:FFFF  # state 4, count -1 (slot 0)
+entry car_slot_nodes_init ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_1.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/save_load_data_1.regs patch=w:80139320:0000FFFF  # model id word 0000FFFF: s16 -1 (slot 0)
+entry car_slot_nodes_init ${ROOT}/dumps/harvest10/fe15/ghost2/cap/save_load_data_0.bin.gz ${ROOT}/dumps/harvest10/fe15/ghost2/cap/save_load_data_0.regs patch=w:8014A110:00000006,h:8014A108:0003  # state 6, count 3 (slot 0)
+entry car_slot_nodes_init ${ROOT}/dumps/harvest10/fe15/ghost2/cap/save_load_data_0.bin.gz ${ROOT}/dumps/harvest10/fe15/ghost2/cap/save_load_data_0.regs patch=w:8014A110:00000004,h:8014A108:0003  # state 4, count 3 (slot 0)
+entry car_slot_nodes_init ${ROOT}/dumps/harvest10/fe15/ghost2/cap/save_load_data_0.bin.gz ${ROOT}/dumps/harvest10/fe15/ghost2/cap/save_load_data_0.regs patch=w:8014A110:00000004,h:8014A108:0002  # state 4, count 2 (slot 0)
+entry car_slot_nodes_init ${ROOT}/dumps/harvest10/fe15/ghost2/cap/save_load_data_0.bin.gz ${ROOT}/dumps/harvest10/fe15/ghost2/cap/save_load_data_0.regs patch=w:8014A110:00000006,h:8014A108:7FFF  # state 6, count 0x7FFF (slot 0)
+entry car_slot_nodes_init ${ROOT}/dumps/harvest10/fe15/ghost2/cap/save_load_data_0.bin.gz ${ROOT}/dumps/harvest10/fe15/ghost2/cap/save_load_data_0.regs patch=w:8014A110:00000005,h:8014A108:0004  # state 5, count 4 (slot 0)
+entry car_slot_nodes_init ${ROOT}/dumps/harvest10/fe15/ghost2/cap/save_load_data_0.bin.gz ${ROOT}/dumps/harvest10/fe15/ghost2/cap/save_load_data_0.regs patch=w:8014A110:00000004,h:8014A108:FFFF  # state 4, count -1 (slot 0)
+entry car_slot_nodes_init ${ROOT}/dumps/harvest10/fe15/ghost2/cap/save_load_data_0.bin.gz ${ROOT}/dumps/harvest10/fe15/ghost2/cap/save_load_data_0.regs patch=w:80139320:0000FFFF  # model id word 0000FFFF: s16 -1 (slot 0)
 #
 # scene_node_link(a, b) (append node a to list b; b < 0 = the root list s16 0x8015B254): every capture had
 # b = -1 and an empty root (-1). Root non-empty (the 0x8008E144 tail walk), b >= 0 with head -1 / not, and a
@@ -189,34 +189,34 @@ entry scene_node_link ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/render_mode_sel
 entry scene_node_link ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/render_mode_select_9.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/render_mode_select_9.regs patch=h:8012E79E:FFFE,h:8012E690:FFFF regs=r4:6,r5:2  # list 2 head -2 (< 0, != -1): tail walk from -2
 entry scene_node_link ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/render_mode_select_9.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/render_mode_select_9.regs patch=h:8012EB56:FFFF regs=r4:FFFF8001,r5:10  # list 16 empty, a = -32767
 #
-# main_menu_render (for each of the s16 0x8014A108 menu models with a node: 0x800DEBAC): V2, mutation 4/8; every
+# snd_listeners_update (for each of the s16 0x8014A108 menu models with a node: 0x800DEBAC): V2, mutation 4/8; every
 # capture had one model. Survivors: `i < count` -> `<=`, the record index `+ i * 76` -> `-`, the u8 model byte
 # and the s16 count. Real pakcreate entries (model 0 with node 0x80217E90) with 2 / 3 records, a record past the
 # count that has a node, a model byte >= 0x80, and counts 0 / -1.
-entry main_menu_render ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_2.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_2.regs patch=h:8014A108:0002,w:8014A1A8:80217E90,b:8014A164:01  # 2 models, both with node 80217E90
-entry main_menu_render ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_2.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_2.regs patch=h:8014A108:0002,w:8014A1A8:FFFFFFFF,w:8014A1F4:80217E90  # 2 models (model 1 no node); record 2 past the count has a node
-entry main_menu_render ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_2.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_2.regs patch=h:8014A108:0003,w:8014A1A8:80217E90,w:8014A1F4:80217E90,b:8014A164:02,b:8014A1B0:01  # 3 models with nodes
-entry main_menu_render ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_2.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_2.regs patch=b:8014A118:81  # model byte 0x81
-entry main_menu_render ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_2.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_2.regs patch=h:8014A108:0000  # count 0
-entry main_menu_render ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_2.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_2.regs patch=h:8014A108:FFFF  # count -1 (s16)
-entry main_menu_render ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_8.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_8.regs patch=h:8014A108:0002,w:8014A1A8:80217E90,b:8014A164:01  # 2 models, both with node 80217E90
-entry main_menu_render ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_8.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_8.regs patch=h:8014A108:0002,w:8014A1A8:FFFFFFFF,w:8014A1F4:80217E90  # 2 models (model 1 no node); record 2 past the count has a node
-entry main_menu_render ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_8.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_8.regs patch=h:8014A108:0003,w:8014A1A8:80217E90,w:8014A1F4:80217E90,b:8014A164:02,b:8014A1B0:01  # 3 models with nodes
-entry main_menu_render ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_8.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_8.regs patch=b:8014A118:81  # model byte 0x81
-entry main_menu_render ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_8.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_8.regs patch=h:8014A108:0000  # count 0
-entry main_menu_render ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_8.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_8.regs patch=h:8014A108:FFFF  # count -1 (s16)
+entry snd_listeners_update ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_2.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_2.regs patch=h:8014A108:0002,w:8014A1A8:80217E90,b:8014A164:01  # 2 models, both with node 80217E90
+entry snd_listeners_update ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_2.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_2.regs patch=h:8014A108:0002,w:8014A1A8:FFFFFFFF,w:8014A1F4:80217E90  # 2 models (model 1 no node); record 2 past the count has a node
+entry snd_listeners_update ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_2.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_2.regs patch=h:8014A108:0003,w:8014A1A8:80217E90,w:8014A1F4:80217E90,b:8014A164:02,b:8014A1B0:01  # 3 models with nodes
+entry snd_listeners_update ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_2.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_2.regs patch=b:8014A118:81  # model byte 0x81
+entry snd_listeners_update ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_2.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_2.regs patch=h:8014A108:0000  # count 0
+entry snd_listeners_update ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_2.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_2.regs patch=h:8014A108:FFFF  # count -1 (s16)
+entry snd_listeners_update ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_8.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_8.regs patch=h:8014A108:0002,w:8014A1A8:80217E90,b:8014A164:01  # 2 models, both with node 80217E90
+entry snd_listeners_update ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_8.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_8.regs patch=h:8014A108:0002,w:8014A1A8:FFFFFFFF,w:8014A1F4:80217E90  # 2 models (model 1 no node); record 2 past the count has a node
+entry snd_listeners_update ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_8.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_8.regs patch=h:8014A108:0003,w:8014A1A8:80217E90,w:8014A1F4:80217E90,b:8014A164:02,b:8014A1B0:01  # 3 models with nodes
+entry snd_listeners_update ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_8.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_8.regs patch=b:8014A118:81  # model byte 0x81
+entry snd_listeners_update ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_8.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_8.regs patch=h:8014A108:0000  # count 0
+entry snd_listeners_update ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_8.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/main_menu_render_8.regs patch=h:8014A108:FFFF  # count -1 (s16)
 #
-# menu_item_value_get (= 0x800CBF2C(h, back 1, select 1)): UNTESTED. Real ghost2 results-screen entries; needs the
+# ghost_slot_bind_back_select (= 0x800CBF2C(h, back 1, select 1)): UNTESTED. Real ghost2 results-screen entries; needs the
 # 0x800CBF2C register map s1, s0, s3 (tools/port/data/argmaps.txt, batch 15) for the ROM callee of the C side.
-entry menu_item_value_get ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_item_value_get_0.bin.gz ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_item_value_get_0.regs  # ghost2 results entry
-entry menu_item_value_get ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_item_value_get_1.bin.gz ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_item_value_get_1.regs  # ghost2 results entry
+entry ghost_slot_bind_back_select ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_item_value_get_0.bin.gz ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_item_value_get_0.regs  # ghost2 results entry
+entry ghost_slot_bind_back_select ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_item_value_get_1.bin.gz ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_item_value_get_1.regs  # ghost2 results entry
 #
-# menu_transition (release the item's old object +36, then its slot +4 through 0x800A25C0): the slot arm was never
+# ghost_entry_images_release (release the item's old object +36, then its slot +4 through 0x800A25C0): the slot arm was never
 # taken. Real ghost2 entries (object 0x8017A7F8, +36 = 0x8017A6A0, slot 0): a slot record at 0x80700000 (free RDRAM)
 # whose own +72 data is 0 (0x800A25C0 returns at once, +40 is cleared), and +36 == 0 (nothing to release).
-entry menu_transition ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_0.bin.gz ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_0.regs patch=w:8017A7FC:80700000,w:80700000:80700010,w:80700058:00000000  # slot set: +40 cleared
-entry menu_transition ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_1.bin.gz ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_1.regs patch=w:8017A7FC:80700000,w:80700000:80700010,w:80700058:00000000  # slot set (2nd capture)
-entry menu_transition ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_0.bin.gz ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_0.regs patch=w:8017A81C:00000000  # +36 == 0: no release
+entry ghost_entry_images_release ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_0.bin.gz ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_0.regs patch=w:8017A7FC:80700000,w:80700000:80700010,w:80700058:00000000  # slot set: +40 cleared
+entry ghost_entry_images_release ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_1.bin.gz ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_1.regs patch=w:8017A7FC:80700000,w:80700000:80700010,w:80700058:00000000  # slot set (2nd capture)
+entry ghost_entry_images_release ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_0.bin.gz ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_0.regs patch=w:8017A81C:00000000  # +36 == 0: no release
 #
 # profile_load (menu item bind: when the item has no object +44 yet, read it from the pak slot and draw it): VACUOUS,
 # every capture already had +44 set. Real pakcreate entries (slot 0x80144D5C) with +44 cleared: the bind path runs
@@ -224,19 +224,19 @@ entry menu_transition ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_0.
 entry profile_load ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/func_800CCEFC_0.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/func_800CCEFC_0.regs patch=w:8013E604:00000000  # +44 cleared: bind path
 entry profile_load ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/func_800CCEFC_1.bin.gz ${ROOT}/dumps/harvest10/fe15/pakcreate/cap/func_800CCEFC_1.regs patch=w:8013E604:00000000  # +44 cleared: bind path
 #
-# menu_item_select(address, size) (resize the tag-0 heap block holding address, merging / splitting with the next
+# heap_block_resize(address, size) (resize the tag-0 heap block holding address, merging / splitting with the next
 # block): 75 %. Real ghost2 entry dump, the tag-0 block 0x8017A780 (size 0x640; next 0x8017ADE0, size 0xA0, in use):
 # next freed (+20 = 0) and / or its next cleared, shrink / grow / grow past the free neighbour.
-direct menu_item_select ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_0.bin.gz 0x8017A7A0 0x20 patch=b:8017ADF4:00,w:8017ADE4:00000000  # designed resize
-direct menu_item_select ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_0.bin.gz 0x8017A7A0 0x20 patch=b:8017ADF4:00  # designed resize
-direct menu_item_select ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_0.bin.gz 0x8017A7A0 0x680 patch=b:8017ADF4:00  # designed resize
-direct menu_item_select ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_0.bin.gz 0x8017A7A0 0x680 patch=b:8017ADF4:00,w:8017ADE4:00000000  # designed resize
-direct menu_item_select ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_0.bin.gz 0x8017A7A0 0x680  # designed resize
-direct menu_item_select ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_0.bin.gz 0x8017A7A0 0x900 patch=b:8017ADF4:00  # designed resize
-direct menu_item_select ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_0.bin.gz 0x8017A7A0 0x700 patch=b:8017ADF4:00  # designed resize
-direct menu_item_select ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_0.bin.gz 0x8017A7A0 0x6E0 patch=b:8017ADF4:00  # designed resize
-direct menu_item_select ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_0.bin.gz 0x8017A7A0 0x600  # designed resize
-direct menu_item_select ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_0.bin.gz 0x8017A7A0 0x5F0  # designed resize
+direct heap_block_resize ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_0.bin.gz 0x8017A7A0 0x20 patch=b:8017ADF4:00,w:8017ADE4:00000000  # designed resize
+direct heap_block_resize ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_0.bin.gz 0x8017A7A0 0x20 patch=b:8017ADF4:00  # designed resize
+direct heap_block_resize ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_0.bin.gz 0x8017A7A0 0x680 patch=b:8017ADF4:00  # designed resize
+direct heap_block_resize ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_0.bin.gz 0x8017A7A0 0x680 patch=b:8017ADF4:00,w:8017ADE4:00000000  # designed resize
+direct heap_block_resize ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_0.bin.gz 0x8017A7A0 0x680  # designed resize
+direct heap_block_resize ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_0.bin.gz 0x8017A7A0 0x900 patch=b:8017ADF4:00  # designed resize
+direct heap_block_resize ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_0.bin.gz 0x8017A7A0 0x700 patch=b:8017ADF4:00  # designed resize
+direct heap_block_resize ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_0.bin.gz 0x8017A7A0 0x6E0 patch=b:8017ADF4:00  # designed resize
+direct heap_block_resize ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_0.bin.gz 0x8017A7A0 0x600  # designed resize
+direct heap_block_resize ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_transition_0.bin.gz 0x8017A7A0 0x5F0  # designed resize
 #
 # stunt_award(idx, code, hits) (stunt scorer; IPA t1, a0, a1): 71 % of the outcomes; the end-of-stunt (code 11)
 # bonus table was barely reached. Direct calls with the Stunt record 0x80152038 + 120 * idx written: the per-trick
@@ -507,96 +507,96 @@ direct stunt_detect_flip ${ROOT}/game/frontend/fixtures/mode.bin.gz 1 ipa=t1 pat
 direct stunt_detect_flip ${ROOT}/game/frontend/fixtures/mode.bin.gz 1 ipa=t1 patch=w:80156A34:000000C0,w:80156A44:00000000,w:80156A48:00000000,w:80156A4C:00000000,w:80156BC8:00000000,w:80157238:00000000,w:80152CB8:00000000,w:80152F38:40266666,w:80152F3C:3DCCCCCD,w:80152F40:3E4CCCCD  # velocity accumulated (idx 1)
 direct stunt_detect_flip ${ROOT}/game/frontend/fixtures/mode.bin.gz 1 ipa=t1 patch=w:80156A34:00000080,w:80156A44:40266666,w:80156A48:3E99999A,w:80156A4C:3E99999A,w:80156BC8:00000000,w:80157238:00000000,w:80152CB8:00000000,w:80152F38:00000000,w:80152F3C:00000000,w:80152F40:00000000  # flag 0x40 clear (idx 1)
 #
-# hud_render (smoke puffs / skid marks per car): V1 79 %, mutation 5/7. The existing captures had frame dt 0x8002EB94 = 0,
+# car_effect_entities_update (smoke puffs / skid marks per car): V1 79 %, mutation 5/7. The existing captures had frame dt 0x8002EB94 = 0,
 # so the puff timer store (+64) never changed a byte (the `puff + 64` -> `puff - 64` survivor), and the venue byte
 # 0x8014978C never sat on the `>= 6` edge. Each real capture again with dt = 1/60 and 1/15, venue 6 / 5 and 0x80156994 = 0.
-capture hud_render ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889  # dt / venue designed
-capture hud_render ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800FA9B4 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800FBF88 8 patch=w:8002EB94:3C888889  # dt / venue designed
-capture hud_render ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800FBF88 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800FBF88 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889  # dt / venue designed
-capture hud_render ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800FA9B4 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800FBF88 8 patch=w:8002EB94:3C888889  # dt / venue designed
-capture hud_render ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800FBF88 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800FBF88 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889  # dt / venue designed
-capture hud_render ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800FA9B4 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889  # dt / venue designed
-capture hud_render ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800FA9B4 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800FBF88 8 patch=w:8002EB94:3C888889  # dt / venue designed
-capture hud_render ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800FBF88 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800FBF88 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800FBF88 8 patch=w:8002EB94:3C888889  # dt / venue designed
-capture hud_render ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800FBF88 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800FBF88 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/dumps/m64ctl/test_d.bin 800FA9B4 8 patch=w:8002EB94:3C888889  # dt / venue designed
-capture hud_render ${ROOT}/dumps/m64ctl/test_d.bin 800FA9B4 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/dumps/m64ctl/test_d.bin 800FA9B4 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/dumps/m64ctl/test_d.bin 800FD024 8 patch=w:8002EB94:3C888889  # dt / venue designed
-capture hud_render ${ROOT}/dumps/m64ctl/test_d.bin 800FD024 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/dumps/m64ctl/test_d.bin 800FD024 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/dumps/m64ctl/fr_1500.bin 800FA9B4 8 patch=w:8002EB94:3C888889  # dt / venue designed
-capture hud_render ${ROOT}/dumps/m64ctl/fr_1500.bin 800FA9B4 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/dumps/m64ctl/fr_1500.bin 800FA9B4 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/dumps/m64ctl/fr_1500.bin 800FBF88 8 patch=w:8002EB94:3C888889  # dt / venue designed
-capture hud_render ${ROOT}/dumps/m64ctl/fr_1500.bin 800FBF88 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/dumps/m64ctl/fr_1500.bin 800FBF88 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/dumps/m64ctl/fr_1800.bin 800FA9B4 8 patch=w:8002EB94:3C888889  # dt / venue designed
-capture hud_render ${ROOT}/dumps/m64ctl/fr_1800.bin 800FA9B4 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/dumps/m64ctl/fr_1800.bin 800FA9B4 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/dumps/m64ctl/fr_1800.bin 800FBF88 8 patch=w:8002EB94:3C888889  # dt / venue designed
-capture hud_render ${ROOT}/dumps/m64ctl/fr_1800.bin 800FBF88 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/dumps/m64ctl/fr_1800.bin 800FBF88 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/dumps/m64ctl/fr_600.bin 800FA9B4 8 patch=w:8002EB94:3C888889  # dt / venue designed
-capture hud_render ${ROOT}/dumps/m64ctl/fr_600.bin 800FA9B4 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/dumps/m64ctl/fr_600.bin 800FA9B4 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/dumps/m64ctl/fr_600.bin 800FD024 8 patch=w:8002EB94:3C888889  # dt / venue designed
-capture hud_render ${ROOT}/dumps/m64ctl/fr_600.bin 800FD024 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/dumps/m64ctl/fr_600.bin 800FD024 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
-entry hud_render ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_4.bin.gz ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_4.regs patch=w:8002EB94:3C888889  # dt / venue designed
-entry hud_render ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_4.bin.gz ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_4.regs patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
-entry hud_render ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_4.bin.gz ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_4.regs patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
-entry hud_render ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_5.bin.gz ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_5.regs patch=w:8002EB94:3C888889  # dt / venue designed
-entry hud_render ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_5.bin.gz ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_5.regs patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
-entry hud_render ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_5.bin.gz ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_5.regs patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
-entry hud_render ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_6.bin.gz ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_6.regs patch=w:8002EB94:3C888889  # dt / venue designed
-entry hud_render ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_6.bin.gz ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_6.regs patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
-entry hud_render ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_6.bin.gz ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_6.regs patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
-entry hud_render ${ROOT}/dumps/harvest10/render/render_battle1/cap/hud_render_4.bin.gz ${ROOT}/dumps/harvest10/render/render_battle1/cap/hud_render_4.regs patch=w:8002EB94:3C888889  # dt / venue designed
-entry hud_render ${ROOT}/dumps/harvest10/render/render_battle1/cap/hud_render_4.bin.gz ${ROOT}/dumps/harvest10/render/render_battle1/cap/hud_render_4.regs patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
-entry hud_render ${ROOT}/dumps/harvest10/render/render_battle1/cap/hud_render_4.bin.gz ${ROOT}/dumps/harvest10/render/render_battle1/cap/hud_render_4.regs patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
-entry hud_render ${ROOT}/dumps/harvest10/render/render_stunt2/cap/hud_render_8.bin.gz ${ROOT}/dumps/harvest10/render/render_stunt2/cap/hud_render_8.regs patch=w:8002EB94:3C888889  # dt / venue designed
-entry hud_render ${ROOT}/dumps/harvest10/render/render_stunt2/cap/hud_render_8.bin.gz ${ROOT}/dumps/harvest10/render/render_stunt2/cap/hud_render_8.regs patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
-entry hud_render ${ROOT}/dumps/harvest10/render/render_stunt2/cap/hud_render_8.bin.gz ${ROOT}/dumps/harvest10/render/render_stunt2/cap/hud_render_8.regs patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
-entry hud_render ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_8.bin.gz ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_8.regs patch=w:8002EB94:3C888889  # dt / venue designed
-entry hud_render ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_8.bin.gz ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_8.regs patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
-entry hud_render ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_8.bin.gz ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_8.regs patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
-entry hud_render ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_9.bin.gz ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_9.regs patch=w:8002EB94:3C888889  # dt / venue designed
-entry hud_render ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_9.bin.gz ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_9.regs patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
-entry hud_render ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_9.bin.gz ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_9.regs patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
-entry hud_render ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_10.bin.gz ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_10.regs patch=w:8002EB94:3C888889  # dt / venue designed
-entry hud_render ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_10.bin.gz ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_10.regs patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
-entry hud_render ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_10.bin.gz ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_10.regs patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_4700.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889  # dt / venue designed
-capture hud_render ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_4700.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_4700.bin.gz 800FA9B4 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_01.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889  # dt / venue designed
-capture hud_render ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_01.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_01.bin.gz 800FA9B4 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/game/tests/oracle/coverage/3/fixtures/modes_gh8_t.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889  # dt / venue designed
-capture hud_render ${ROOT}/game/tests/oracle/coverage/3/fixtures/modes_gh8_t.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/game/tests/oracle/coverage/3/fixtures/modes_gh8_t.bin.gz 800FA9B4 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_obstacle1_t08.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889  # dt / venue designed
-capture hud_render ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_obstacle1_t08.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_obstacle1_t08.bin.gz 800FA9B4 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_stunt1_t04.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889  # dt / venue designed
-capture hud_render ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_stunt1_t04.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
-capture hud_render ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_stunt1_t04.bin.gz 800FA9B4 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800FA9B4 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800FBF88 8 patch=w:8002EB94:3C888889  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800FBF88 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800FBF88 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800FA9B4 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800FBF88 8 patch=w:8002EB94:3C888889  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800FBF88 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800FBF88 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800FA9B4 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800FA9B4 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800FBF88 8 patch=w:8002EB94:3C888889  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800FBF88 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800FBF88 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800FBF88 8 patch=w:8002EB94:3C888889  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800FBF88 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800FBF88 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/dumps/m64ctl/test_d.bin 800FA9B4 8 patch=w:8002EB94:3C888889  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/dumps/m64ctl/test_d.bin 800FA9B4 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/dumps/m64ctl/test_d.bin 800FA9B4 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/dumps/m64ctl/test_d.bin 800FD024 8 patch=w:8002EB94:3C888889  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/dumps/m64ctl/test_d.bin 800FD024 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/dumps/m64ctl/test_d.bin 800FD024 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/dumps/m64ctl/fr_1500.bin 800FA9B4 8 patch=w:8002EB94:3C888889  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/dumps/m64ctl/fr_1500.bin 800FA9B4 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/dumps/m64ctl/fr_1500.bin 800FA9B4 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/dumps/m64ctl/fr_1500.bin 800FBF88 8 patch=w:8002EB94:3C888889  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/dumps/m64ctl/fr_1500.bin 800FBF88 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/dumps/m64ctl/fr_1500.bin 800FBF88 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/dumps/m64ctl/fr_1800.bin 800FA9B4 8 patch=w:8002EB94:3C888889  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/dumps/m64ctl/fr_1800.bin 800FA9B4 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/dumps/m64ctl/fr_1800.bin 800FA9B4 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/dumps/m64ctl/fr_1800.bin 800FBF88 8 patch=w:8002EB94:3C888889  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/dumps/m64ctl/fr_1800.bin 800FBF88 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/dumps/m64ctl/fr_1800.bin 800FBF88 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/dumps/m64ctl/fr_600.bin 800FA9B4 8 patch=w:8002EB94:3C888889  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/dumps/m64ctl/fr_600.bin 800FA9B4 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/dumps/m64ctl/fr_600.bin 800FA9B4 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/dumps/m64ctl/fr_600.bin 800FD024 8 patch=w:8002EB94:3C888889  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/dumps/m64ctl/fr_600.bin 800FD024 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/dumps/m64ctl/fr_600.bin 800FD024 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
+entry car_effect_entities_update ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_4.bin.gz ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_4.regs patch=w:8002EB94:3C888889  # dt / venue designed
+entry car_effect_entities_update ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_4.bin.gz ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_4.regs patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
+entry car_effect_entities_update ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_4.bin.gz ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_4.regs patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
+entry car_effect_entities_update ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_5.bin.gz ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_5.regs patch=w:8002EB94:3C888889  # dt / venue designed
+entry car_effect_entities_update ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_5.bin.gz ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_5.regs patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
+entry car_effect_entities_update ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_5.bin.gz ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_5.regs patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
+entry car_effect_entities_update ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_6.bin.gz ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_6.regs patch=w:8002EB94:3C888889  # dt / venue designed
+entry car_effect_entities_update ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_6.bin.gz ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_6.regs patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
+entry car_effect_entities_update ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_6.bin.gz ${ROOT}/dumps/harvest10/render/circuit/cap/hud_render_6.regs patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
+entry car_effect_entities_update ${ROOT}/dumps/harvest10/render/render_battle1/cap/hud_render_4.bin.gz ${ROOT}/dumps/harvest10/render/render_battle1/cap/hud_render_4.regs patch=w:8002EB94:3C888889  # dt / venue designed
+entry car_effect_entities_update ${ROOT}/dumps/harvest10/render/render_battle1/cap/hud_render_4.bin.gz ${ROOT}/dumps/harvest10/render/render_battle1/cap/hud_render_4.regs patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
+entry car_effect_entities_update ${ROOT}/dumps/harvest10/render/render_battle1/cap/hud_render_4.bin.gz ${ROOT}/dumps/harvest10/render/render_battle1/cap/hud_render_4.regs patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
+entry car_effect_entities_update ${ROOT}/dumps/harvest10/render/render_stunt2/cap/hud_render_8.bin.gz ${ROOT}/dumps/harvest10/render/render_stunt2/cap/hud_render_8.regs patch=w:8002EB94:3C888889  # dt / venue designed
+entry car_effect_entities_update ${ROOT}/dumps/harvest10/render/render_stunt2/cap/hud_render_8.bin.gz ${ROOT}/dumps/harvest10/render/render_stunt2/cap/hud_render_8.regs patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
+entry car_effect_entities_update ${ROOT}/dumps/harvest10/render/render_stunt2/cap/hud_render_8.bin.gz ${ROOT}/dumps/harvest10/render/render_stunt2/cap/hud_render_8.regs patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
+entry car_effect_entities_update ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_8.bin.gz ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_8.regs patch=w:8002EB94:3C888889  # dt / venue designed
+entry car_effect_entities_update ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_8.bin.gz ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_8.regs patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
+entry car_effect_entities_update ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_8.bin.gz ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_8.regs patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
+entry car_effect_entities_update ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_9.bin.gz ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_9.regs patch=w:8002EB94:3C888889  # dt / venue designed
+entry car_effect_entities_update ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_9.bin.gz ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_9.regs patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
+entry car_effect_entities_update ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_9.bin.gz ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_9.regs patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
+entry car_effect_entities_update ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_10.bin.gz ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_10.regs patch=w:8002EB94:3C888889  # dt / venue designed
+entry car_effect_entities_update ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_10.bin.gz ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_10.regs patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
+entry car_effect_entities_update ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_10.bin.gz ${ROOT}/dumps/harvest10/render/render_t5/cap/hud_render_10.regs patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_4700.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_4700.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_4700.bin.gz 800FA9B4 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_01.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_01.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_01.bin.gz 800FA9B4 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/tests/oracle/coverage/3/fixtures/modes_gh8_t.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/tests/oracle/coverage/3/fixtures/modes_gh8_t.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/tests/oracle/coverage/3/fixtures/modes_gh8_t.bin.gz 800FA9B4 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_obstacle1_t08.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_obstacle1_t08.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_obstacle1_t08.bin.gz 800FA9B4 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_stunt1_t04.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_stunt1_t04.bin.gz 800FA9B4 8 patch=w:8002EB94:3C888889,b:8014978C:06,b:80156994:00  # dt / venue designed
+capture car_effect_entities_update ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_stunt1_t04.bin.gz 800FA9B4 8 patch=w:8002EB94:3D888889,b:8014978C:05,b:80156994:00  # dt / venue designed
 #
 # text_width(str, maxlen) (text width in the current font, inventory name): 71 %, mutation 4/7. Direct calls
 # on real entry dumps with designed strings at 0x80700000: the 0xFF two-byte form (a first byte >= 0x80: the u8

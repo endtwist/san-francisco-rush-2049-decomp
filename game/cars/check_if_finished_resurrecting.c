@@ -41,7 +41,7 @@ void pp_check_if_finished_resurrecting(u32 arg0)
         pp_st_f32(arg0 + 1748 * 1u, pp_ld_f32(arg0 + 1632 * 1u));
         pp_st_f32(arg0 + 1752 * 1u, pp_ld_f32(arg0 + 1636 * 1u));
         pp_st_f32(arg0 + 1756 * 1u, pp_ld_f32(arg0 + 1640 * 1u));
-        pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai(arg0 + 1656 * 1u), pp_ai(arg0 + 1760 * 1u));
+        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(arg0 + 1656 * 1u), pp_ai(arg0 + 1760 * 1u));
         pp_call_v(0x800D11BCu, "i", "syminit", 1, pp_ai(arg0));
         if ((f32)pp_ld_s32(arg0 + 1724 * 1u) >= 44.0f)
             {

@@ -106,7 +106,7 @@ void rs_race_draw(void)
                     s6 = 0x8012031Cu;
                     CV(0x800B74A0u, "i", "text_color_set", 1, A(4));
                 }
-                CV(0x800BE7BCu, "iii", "race_position_update", 3, A(fp + 0xD0), A(s6), A(0x3C));
+                CV(0x800BE7BCu, "iii", "text_ellipsize_to_width", 3, A(fp + 0xD0), A(s6), A(0x3C));
                 CV(0x800B71D4u, "iii", "text_draw", 3, A((u32)(s32)(s16)(x + 0x1E)), A((u32)y), A(fp + 0xD0));
                 continue;
             }
@@ -226,7 +226,7 @@ static void lap_table(u32 fp)
                 lock(0xB);
                 CV(0x800B74A0u, "i", "text_color_set", 1, A(pp_ld_u32(0x801146ACu + 4u * (u32)s0 - 4)));
                 s5 = pp_ld_u32(pp_ld_u32(0x8014A118u + 0x4Cu * (u32)s0 - 4)) + 0x14;
-                CV(0x800BE7BCu, "iii", "race_position_update", 3, A(fp + 0x128), A(s5), A(0x3C));
+                CV(0x800BE7BCu, "iii", "text_ellipsize_to_width", 3, A(fp + 0x128), A(s5), A(0x3C));
                 CV(0x800B71D4u, "iii", "text_draw", 3, A((u32)(s32)(s16)(s7 + s0 * 60 + 0x1E)),
                    A((u32)(s32)(s16)(pp_ld_u32(fp + 0x26C) + 8)), A(fp + 0x128));
                 continue;

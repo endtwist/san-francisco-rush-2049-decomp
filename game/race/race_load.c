@@ -194,8 +194,8 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
     }
     if (pp_ld_s8(VT + 0) != 0) return 1;
     pp_st_u8(VT + 0, 1);
-    pp_call_v(0x800BB834u, "i", "camera_lerp_position", 1, pp_ai((u32)(s32)pp_ld_s16(sp + 0xAA)));
-    pp_call_v(0x800BB69Cu, "", "camera_reset", 0);
+    pp_call_v(0x800BB834u, "i", "level_object_pools_init", 1, pp_ai((u32)(s32)pp_ld_s16(sp + 0xAA)));
+    pp_call_v(0x800BB69Cu, "", "view_scene_nodes_create", 0);
     u32 ent = 0x8011A924u + (u32)pp_ld_s32(sp + 0xA8) * 4u;
     pp_st_s16(0x80149D90u, -1);   /* 800BC0A4: lui 0x8015 + -0x6270 (load10: was 0x80159D90) */
     pp_st_u32(sp + 0x20, ent);
@@ -203,25 +203,25 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
     u32 r = pp_call_i(0x80092C58u, "iiiii", "bsearch", 5, pp_ai(sp + 0x30), pp_ai(pp_ld_u32(0x80149818u)),
                       pp_ai(pp_ld_u32(pp_ld_u32(0x801497FCu))), pp_ai(0x14), pp_ai(0x8008AD48u));
     pp_st_u32(0x80149B80u, pp_ld_u32(r));
-    pp_call_v(0x800AC3D8u, "ii", "differential_output", 2, pp_ai(pp_ld_u32(0x80149B80u)), pp_ai((u32)-1));
+    pp_call_v(0x800AC3D8u, "ii", "model_node_tree_create", 2, pp_ai(pp_ld_u32(0x80149B80u)), pp_ai((u32)-1));
     pp_call_v(0x800AB638u, "", "road_tables_init", 0);
-    pp_call_v(0x800B2BDCu, "", "obj_task_list_init", 0);
-    pp_call_v(0x800B338Cu, "", "tire_sound_update", 0);
+    pp_call_v(0x800B2BDCu, "", "effect_node_pool_init", 0);
+    pp_call_v(0x800B338Cu, "", "venue_ids_init_and_spawn", 0);
     u32 nomenu = pp_ld_u32(0x801174B4u) & 0x100u;
     if (nomenu == 0 && pp_ld_u32(sp + 0xB0) == 0) {
         pp_call_v(0x800BB140u, "i", "car_slots_shuffle_load", 1, pp_ai(0));
         nomenu = pp_ld_u32(0x801174B4u) & 0x100u;
     }
-    pp_call_v(0x800B2928u, "i", "sfx_position_3d", 1, pp_ai(nomenu == 0));
+    pp_call_v(0x800B2928u, "i", "car_model_tables_init", 1, pp_ai(nomenu == 0));
     pp_st_u8(0x80110680u, 0);
     pp_st_u8(0x80110681u, 0);
-    pp_call_v(0x800BADE0u, "", "audio_dsp_process", 0);
-    pp_call_v(0x800BAD58u, "", "audio_effect_remove", 0);
+    pp_call_v(0x800BADE0u, "", "gate_table_load", 0);
+    pp_call_v(0x800BAD58u, "", "road_data_load_and_ai_reset", 0);
     s32 v = pp_ld_s8(0x8014978Cu);
     if (v >= 0 && v < 6) pp_call_v(0x800B9284u, "", "track_point_list_advance", 0);
     pp_call_v(0x800B0580u, "", "poly_pool_reset", 0);
-    pp_call_v(0x800B9194u, "", "physics_collision_test", 0);
-    pp_call_v(0x800AF51Cu, "", "camera_smooth_lerp", 0);
+    pp_call_v(0x800B9194u, "", "effect_entity_pool_init", 0);
+    pp_call_v(0x800AF51Cu, "", "car_effect_pools_init", 0);
     if (pp_ld_s8(0x80156994u) != 0 || !(pp_ld_u32(sp + 0x20) < 0x8011A93Cu))
         pp_call_v(0x8038A8CCu, "", "battle_scorch_reset", 0);
     return 1;

@@ -1,10 +1,10 @@
 name	subsystem	verdict_before	verdict	diffs	invalid	cases_std	cases_real	cases_direct	cases_perturbed	cases_ipa_direct	cases_pregs	cases_synth	lines_before	lines_after	coverable	mutants	killed	kill_rate	survivors	weak	note
-Effects_UpdateEmitters	effects	PASS	PASS	24/24	0	16	8	0	0	0	0	0	26	26	26	12	11	92%	line 27: ' + 52 /*.f34*/)' -> ' + 56 /*.f34*/)': SURVIVED		
+view_records_update	effects	PASS	PASS	24/24	0	16	8	0	0	0	0	0	26	26	26	12	11	92%	line 27: ' + 52 /*.f34*/)' -> ' + 56 /*.f34*/)': SURVIVED		
 effect_cleanup	effects	UNTESTED	PASS	4/4	0	0	0	4	0	0	0	0	0	8	8	2	2	100%			
-effect_spawn	effects	PASS	PASS	22/22	0	14	8	0	0	0	0	0	18	18	18	2	1	50%	line 27: ' != ' -> ' == ': SURVIVED		
+input_and_ctrl_configs_reset	effects	PASS	PASS	22/22	0	14	8	0	0	0	0	0	18	18	18	2	1	50%	line 27: ' != ' -> ' == ': SURVIVED		
 effect_system_init	effects	UNTESTED	PASS	4/4	0	0	0	4	0	0	0	0	0	20	20	2	2	100%			
 exhaust_smoke_effect	effects	PASS	PASS	25/25	0	16	8	0	1	0	0	0	30	33	53	12	10	83%	line 26: '0x1.0000000000000p+1f' -> '(0x1.0000000000000p+1f * 1.0001f)': SURVIVED | line 24: ' > ' -> ' >= ': SURVIVED		
 func_80099B30	effects	PASS	PASS	176/176	0	14	8	0	0	0	0	0	49	49	49	12	10	83%	line 35: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED | line 30: ' + ' -> ' - ': SURVIVED		
 func_800AF8C0	effects	PASS	PASS	96/96	0	16	8	0	0	0	0	0	31	31	31	12	10	83%	line 40: 'pp_ld_u8(' -> 'pp_ld_s8(': SURVIVED | line 38: ' + ' -> ' - ': SURVIVED		
 func_800B7FF8	effects	PASS	PASS	24/24	0	16	8	0	0	0	0	0	5	13	13	10	9	90%	line 22: ' == ' -> ' != ': SURVIVED		
-particles_spawn_emitter	effects	PASS	PASS	32/32	0	16	8	0	0	0	0	0	10	15	15	12	12	100%			
+view_record_pos_to_player_node	effects	PASS	PASS	32/32	0	16	8	0	0	0	0	0	10	15	15	12	12	100%			

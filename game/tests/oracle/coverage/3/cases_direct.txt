@@ -1,9 +1,9 @@
 # coverage/3 direct cases on REAL dumps with argument vectors the ROM computed on that dump
 # (tools/argpool.c + tools/fuzzdirect.py); standard oracle format
 direct PhysicsObjectList_Update ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_01.bin.gz  # args from game_loop
-direct PhysicsObjectList_Update ${M64CTL}/fr_900.bin  # args from audio_voice_set
+direct PhysicsObjectList_Update ${M64CTL}/fr_900.bin  # args from skid_marks_fade
 direct PhysicsObjectList_Update ${M64CTL}/full_a.bin  # args from game_loop
-direct PhysicsObjectList_Update ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmA_17.bin.gz  # args from audio_voice_set
+direct PhysicsObjectList_Update ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmA_17.bin.gz  # args from skid_marks_fade
 direct UpdateActiveObjects ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_01.bin.gz  # args from game_loop
 direct UpdateActiveObjects ${M64CTL}/cars/car_10.bin  # args from RemoveBlit
 direct UpdateActiveObjects ${M64CTL}/cars/car_06.bin  # args from game_loop
@@ -24,10 +24,10 @@ direct path_dist_to_section ${M64CTL}/full_b.bin 0x00000002 0x00000001 0x0000000
 direct path_dist_to_section ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmT2_05.bin.gz 0x00000000 0x00000000 0x00000000 0x00000000 # generic args
 direct path_dist_to_section ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_01.bin.gz 0x00000001 0x00000001 0x00000001 0x00000001 # generic args
 direct path_dist_to_section ${M64CTL}/cars/car_08.bin 0x00000000 0x00000000 0x00000000 0x00000000 # generic args
-direct engine_rpm_calc ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 # args from scene_node_create
-direct engine_rpm_calc ${M64CTL}/cars/car_08.bin 0x00000001 0x00000001 0x00000001 0x00000001 0x00000000 # generic args
-direct engine_rpm_calc ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 0x00000003 0x00000000 0x00000001 0x00000000 0x00000000 # generic args
-direct engine_rpm_calc ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 # generic args
+direct scene_node_create_for_views ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 # args from scene_node_create
+direct scene_node_create_for_views ${M64CTL}/cars/car_08.bin 0x00000001 0x00000001 0x00000001 0x00000001 0x00000000 # generic args
+direct scene_node_create_for_views ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 0x00000003 0x00000000 0x00000001 0x00000000 0x00000000 # generic args
+direct scene_node_create_for_views ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 # generic args
 direct scene_mtx_far ${M64CTL}/fr_1800.bin 0x00000000 0x80345BD8 0x8005A710 f:1.0 0x00000000 # args from scene_mtx_far
 direct scene_mtx_far ${M64CTL}/fr_1500.bin 0x00000000 0x80345BD8 0x8005A890 f:1.0 0x00000000 # args from scene_mtx_far
 direct scene_mtx_far ${M64CTL}/full_a.bin 0x00000000 0x80346738 0x8006D290 f:1.0 0x00000000 # args from scene_mtx_far
@@ -63,47 +63,47 @@ direct snd_listeners_free ${M64CTL}/cars/car_06.bin  # args from list_remove
 direct snd_listeners_free ${M64CTL}/cars/car_11.bin  # args from attract_demo_race
 direct snd_listeners_free ${M64CTL}/fr_600.bin  # args from snd_listeners_free
 direct prompt_box_mark_done ${M64CTL}/b3.bin 0x00000003 0x00000000 # generic args
-direct prompt_box_mark_done ${M64CTL}/fr_1200.bin 0x00000000 0x00000000 # args from resource_type_select
-direct prompt_box_mark_done ${M64CTL}/cars/car_10.bin 0x00000000 0x00000000 # args from resource_type_select
-direct prompt_box_mark_done ${M64CTL}/cars/car_06.bin 0x00000000 0x00000000 # args from resource_type_select
+direct prompt_box_mark_done ${M64CTL}/fr_1200.bin 0x00000000 0x00000000 # args from menu_input_sound_play
+direct prompt_box_mark_done ${M64CTL}/cars/car_10.bin 0x00000000 0x00000000 # args from menu_input_sound_play
+direct prompt_box_mark_done ${M64CTL}/cars/car_06.bin 0x00000000 0x00000000 # args from menu_input_sound_play
 direct prompt_box_toggle_enable ${ROOT}/game/tests/oracle/coverage/3/fixtures/modes_gh8_t.bin.gz 0x00000001 0x00000001 # generic args
 direct prompt_box_toggle_enable ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 0x00000000 0x00000000 # args from snd_play
 direct prompt_box_toggle_enable ${M64CTL}/cars/car_10.bin 0x00000002 0x00000001 # generic args
-direct prompt_box_toggle_enable ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 0x00000000 0x00000000 # args from control_settings
-direct prompt_box_mode_clear ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmN2_07.bin.gz 0x00000000 # args from control_settings
+direct prompt_box_toggle_enable ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 0x00000000 0x00000000 # args from prompt_box_update
+direct prompt_box_mode_clear ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmN2_07.bin.gz 0x00000000 # args from prompt_box_update
 direct prompt_box_mode_clear ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_obstacle1_t08.bin.gz 0x00000001 # generic args
 direct prompt_box_mode_clear ${M64CTL}/menu_dl_p1.bin 0x00000000 # generic args
 direct prompt_box_mode_clear ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov2_st_m64-modes_st_abc_created.bin.gz 0x00000002 # generic args
-direct hud_speed_display ${ROOT}/game/tests/oracle/coverage/3/fixtures/frontend_track.bin.gz 0x00000002 0x00000001 f:0.0 f:0.0 0x00000000 # generic args
-direct hud_speed_display ${M64CTL}/cars/car_13.bin 0x00000000 0x00000000 f:0.0 f:0.0 0x00000000 # generic args
-direct hud_speed_display ${ROOT}/game/tests/oracle/coverage/3/fixtures/debugmenu_d12_after_debug.bin.gz 0x00000000 0x00000000 f:0.0 f:0.0 0x00000000 # generic args
-direct hud_speed_display ${M64CTL}/fr_900.bin 0x00000002 0x00000001 f:0.0 f:0.0 0x00000000 # generic args
-direct input_aux_handler ${ROOT}/game/battle/fixtures/battle_k7.bin.gz  # args from game_loop
-direct input_aux_handler ${M64CTL}/s_after.bin  # args from res_models_mirror_apply
-direct input_aux_handler ${ROOT}/game/tests/oracle/coverage/3/fixtures/frontend_track.bin.gz  # args from func_800D91A0
-direct input_aux_handler ${M64CTL}/test_d.bin  # args from debug_collision
-direct input_aux_handler ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmC_02.bin.gz  # args from func_800D91A0
-direct input_aux_handler ${M64CTL}/s_before.bin  # generic args
-direct input_aux_handler ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmN2_07.bin.gz  # args from func_800D91A0
-direct input_aux_handler ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmA_25.bin.gz  # args from video_options_screen
-direct input_aux_handler ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmA_17.bin.gz  # args from func_800D91A0
-direct input_init_flag_get ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz  # generic args
-direct input_init_flag_get ${M64CTL}/cars/car_07.bin  # args from game_mode_handler
-direct input_init_flag_get ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz  # args from game_mode_handler
-direct input_init_flag_get ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle3_race.bin.gz  # args from game_mode_handler
-direct listener_position_set ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_obstacle1_t04.bin.gz 0x00000001 # generic args
-direct listener_position_set ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_01.bin.gz 0x8083FE7F # args from engine_sound_update
-direct listener_position_set ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_4700.bin.gz 0x00000002 # generic args
-direct listener_position_set ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 0x80138A60 # args from camera_update
-direct menu_item_select ${M64CTL}/rdram_carselect.bin 0x802E89A0 0x00000000 # args from heap_free_locked
-direct menu_item_select ${M64CTL}/cars/car_10.bin 0x802EDCA0 0x00000000 # args from heap_free_locked
-direct menu_item_select ${M64CTL}/cars/car_09.bin 0x802E89A0 0x00000000 # args from heap_free_locked
-direct menu_item_select ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmN2_07.bin.gz 0x8027A6C0 0x00000000 # args from heap_free
+direct snd_listener_voice_pools_init ${ROOT}/game/tests/oracle/coverage/3/fixtures/frontend_track.bin.gz 0x00000002 0x00000001 f:0.0 f:0.0 0x00000000 # generic args
+direct snd_listener_voice_pools_init ${M64CTL}/cars/car_13.bin 0x00000000 0x00000000 f:0.0 f:0.0 0x00000000 # generic args
+direct snd_listener_voice_pools_init ${ROOT}/game/tests/oracle/coverage/3/fixtures/debugmenu_d12_after_debug.bin.gz 0x00000000 0x00000000 f:0.0 f:0.0 0x00000000 # generic args
+direct snd_listener_voice_pools_init ${M64CTL}/fr_900.bin 0x00000002 0x00000001 f:0.0 f:0.0 0x00000000 # generic args
+direct fe_screen_dispatch ${ROOT}/game/battle/fixtures/battle_k7.bin.gz  # args from game_loop
+direct fe_screen_dispatch ${M64CTL}/s_after.bin  # args from res_models_mirror_apply
+direct fe_screen_dispatch ${ROOT}/game/tests/oracle/coverage/3/fixtures/frontend_track.bin.gz  # args from func_800D91A0
+direct fe_screen_dispatch ${M64CTL}/test_d.bin  # args from attract_state_run
+direct fe_screen_dispatch ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmC_02.bin.gz  # args from func_800D91A0
+direct fe_screen_dispatch ${M64CTL}/s_before.bin  # generic args
+direct fe_screen_dispatch ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmN2_07.bin.gz  # args from func_800D91A0
+direct fe_screen_dispatch ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmA_25.bin.gz  # args from video_options_screen
+direct fe_screen_dispatch ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmA_17.bin.gz  # args from func_800D91A0
+direct frame_callbacks_run ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz  # generic args
+direct frame_callbacks_run ${M64CTL}/cars/car_07.bin  # args from frame_submit_and_poll_inputs
+direct frame_callbacks_run ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz  # args from frame_submit_and_poll_inputs
+direct frame_callbacks_run ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle3_race.bin.gz  # args from frame_submit_and_poll_inputs
+direct movcoll_restore_tag ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_obstacle1_t04.bin.gz 0x00000001 # generic args
+direct movcoll_restore_tag ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_01.bin.gz 0x8083FE7F # args from venue_placements_spawn
+direct movcoll_restore_tag ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_4700.bin.gz 0x00000002 # generic args
+direct movcoll_restore_tag ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 0x80138A60 # args from camera_update
+direct heap_block_resize ${M64CTL}/rdram_carselect.bin 0x802E89A0 0x00000000 # args from heap_free_locked
+direct heap_block_resize ${M64CTL}/cars/car_10.bin 0x802EDCA0 0x00000000 # args from heap_free_locked
+direct heap_block_resize ${M64CTL}/cars/car_09.bin 0x802E89A0 0x00000000 # args from heap_free_locked
+direct heap_block_resize ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmN2_07.bin.gz 0x8027A6C0 0x00000000 # args from heap_free
 direct ForceApart ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_5700.bin.gz 0x8014A250 0x8014A250 0x8014B260 0x8083FDC0 # args from setFBCollisionForce
-direct profile_track_set ${M64CTL}/cars/car_11.bin 0x80146150 0x00000000 0x00000000 # args from object_byte71_set_sync
-direct profile_track_set ${M64CTL}/rdram_carselect.bin 0x80146150 0x00000000 0x00000000 # args from object_byte71_set_sync
-direct profile_track_set ${M64CTL}/rdram_carselect_ds.bin 0x80146150 0x00000000 0x00000000 # args from object_byte71_set_sync
-direct profile_track_set ${ROOT}/game/tests/oracle/coverage/3/fixtures/frontend_track.bin.gz 0x80146150 0x00000000 0x00000000 # args from object_byte71_set_sync
+direct profile_track_set ${M64CTL}/cars/car_11.bin 0x80146150 0x00000000 0x00000000 # args from profile_mode_set
+direct profile_track_set ${M64CTL}/rdram_carselect.bin 0x80146150 0x00000000 0x00000000 # args from profile_mode_set
+direct profile_track_set ${M64CTL}/rdram_carselect_ds.bin 0x80146150 0x00000000 0x00000000 # args from profile_mode_set
+direct profile_track_set ${ROOT}/game/tests/oracle/coverage/3/fixtures/frontend_track.bin.gz 0x80146150 0x00000000 0x00000000 # args from profile_mode_set
 direct make_uvs_from_quat ${M64CTL}/a1.bin 0x8014A250 0x8014A250 # args from update_resurrecting_car
 direct make_uvs_from_quat ${M64CTL}/b1.bin 0x8014A250 0x8014A250 # args from update_resurrecting_car
 direct make_uvs_from_quat ${M64CTL}/b3.bin 0x8014A250 0x8014A250 # args from update_resurrecting_car
@@ -115,30 +115,30 @@ direct pak_note_block_checksum_update ${ROOT}/game/battle/fixtures/battle_k7.bin
 direct pak_note_block_checksum_update ${M64CTL}/cars/car_02.bin 0x80146150 # args from profile_circuit_commit
 direct pak_note_block_checksum_update ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0x80146150 # args from profile_circuit_commit
 direct pak_note_block_checksum_update ${M64CTL}/fr_1500.bin 0x80146150 # args from profile_circuit_commit
-direct object_type1_create ${M64CTL}/fr_1800.bin  # args from snd_cmd_alloc
-direct object_type1_create ${M64CTL}/s_before.bin  # generic args
-direct object_type1_create ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz  # args from snd_cmd_alloc
-direct object_type1_create ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz  # args from snd_cmd_alloc
-direct object_type7_create ${M64CTL}/s_before.bin  # generic args
-direct object_type7_create ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmT2_05.bin.gz  # args from snd_cmd_alloc
-direct object_type7_create ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz  # args from snd_cmd_alloc
-direct object_type7_create ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_obstacle1_t04.bin.gz  # args from snd_cmd_alloc
-direct object_type_byte2_get ${M64CTL}/rdram_T4.bin  # args from sound_update_channel
-direct object_type_byte2_get ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle3_race.bin.gz  # args from slot_deactivate
-direct object_type_byte2_get ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmC_02.bin.gz  # args from object_type_byte2_get
-direct object_type_byte2_get ${M64CTL}/cars/car_12.bin  # args from object_type_byte2_get
-direct object_type_byte3_get ${M64CTL}/cars/car_03.bin  # args from object_type_byte2_get
-direct object_type_byte3_get ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_car_12_race.bin.gz  # args from mode_byte_set
+direct snd_cmd_post_music_stop ${M64CTL}/fr_1800.bin  # args from snd_cmd_alloc
+direct snd_cmd_post_music_stop ${M64CTL}/s_before.bin  # generic args
+direct snd_cmd_post_music_stop ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz  # args from snd_cmd_alloc
+direct snd_cmd_post_music_stop ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz  # args from snd_cmd_alloc
+direct snd_cmd_post_stop_all ${M64CTL}/s_before.bin  # generic args
+direct snd_cmd_post_stop_all ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmT2_05.bin.gz  # args from snd_cmd_alloc
+direct snd_cmd_post_stop_all ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz  # args from snd_cmd_alloc
+direct snd_cmd_post_stop_all ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_obstacle1_t04.bin.gz  # args from snd_cmd_alloc
+direct text_glyph_height ${M64CTL}/rdram_T4.bin  # args from text_font_tables_refresh
+direct text_glyph_height ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle3_race.bin.gz  # args from slot_deactivate
+direct text_glyph_height ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmC_02.bin.gz  # args from text_glyph_height
+direct text_glyph_height ${M64CTL}/cars/car_12.bin  # args from text_glyph_height
+direct object_type_byte3_get ${M64CTL}/cars/car_03.bin  # args from text_glyph_height
+direct object_type_byte3_get ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_car_12_race.bin.gz  # args from text_char_spacing_set
 direct object_type_byte3_get ${M64CTL}/s_after.bin  # args from player_state_get
 direct object_type_byte3_get ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_01.bin.gz  # args from slot_deactivate
-direct process_inputs ${M64CTL}/rdram_carselect_ds.bin  # args from game_mode_handler
-direct process_inputs ${M64CTL}/cars/car_05.bin  # args from game_mode_handler
-direct process_inputs ${ROOT}/game/battle/fixtures/battle_k2.bin.gz  # args from game_mode_handler
-direct process_inputs ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_5700.bin.gz  # args from control_settings
-direct resource_type_select_simple ${M64CTL}/test_d.bin 0x00000002 # generic args
-direct resource_type_select_simple ${M64CTL}/fr_600.bin 0x00000001 # generic args
-direct resource_type_select_simple ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0000002C # args from snd_play
-direct resource_type_select_simple ${M64CTL}/fr_1200.bin 0x00000026 # args from snd_play
+direct process_inputs ${M64CTL}/rdram_carselect_ds.bin  # args from frame_submit_and_poll_inputs
+direct process_inputs ${M64CTL}/cars/car_05.bin  # args from frame_submit_and_poll_inputs
+direct process_inputs ${ROOT}/game/battle/fixtures/battle_k2.bin.gz  # args from frame_submit_and_poll_inputs
+direct process_inputs ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_5700.bin.gz  # args from prompt_box_update
+direct menu_input_sound_play_two_way ${M64CTL}/test_d.bin 0x00000002 # generic args
+direct menu_input_sound_play_two_way ${M64CTL}/fr_600.bin 0x00000001 # generic args
+direct menu_input_sound_play_two_way ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0000002C # args from snd_play
+direct menu_input_sound_play_two_way ${M64CTL}/fr_1200.bin 0x00000026 # args from snd_play
 direct sync_acquire_menu ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz  # generic args
 direct sync_acquire_menu ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmA_25.bin.gz  # generic args
 direct sync_acquire_menu ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_obstacle1_t08.bin.gz  # args from sync_acquire_menu

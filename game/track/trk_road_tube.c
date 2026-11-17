@@ -13,7 +13,7 @@
 static void pp_trk_seg_local(u32 origin, u32 basis, u32 position, u32 out);
 void pp_trk_road_tube(s32 arg0, u16 idx, u32 position, u32 outPosition, u32 outMatrix, f32 threshold);
 static void pp_mat3_mul_vec3(u32 arg0, u32 arg1, u32 arg2);
-static void pp_math_utility(u32 arg0, u32 arg1);
+static void pp_mat3_copy(u32 arg0, u32 arg1);
 
 static /* vector_diff_process @ 0x800ACB74 */
 void pp_trk_seg_local(u32 origin, u32 basis, u32 position, u32 out)
@@ -51,7 +51,7 @@ void pp_trk_road_tube(s32 arg0, u16 idx, u32 position, u32 outPosition, u32 outM
             {
                 r1 = pp_ld_u32(0x80152034u);
             }
-        pp_math_utility(r0 + 12 /*.uvs*/, outMatrix);
+        pp_mat3_copy(r0 + 12 /*.uvs*/, outMatrix);
         pp_trk_seg_local(r0 + 0 /*.pos*/, r0 + 12 /*.uvs*/ + 0 * 12u, position, _fp + 0);
         frac = pp_ld_f32(r0 + 96 /*.skew1*/);
         z = pp_ld_f32(_fp + 0 + 2 * 4u);
@@ -153,8 +153,8 @@ void pp_mat3_mul_vec3(u32 arg0, u32 arg1, u32 arg2)
     }
 }
 
-static /* math_utility @ 0x8008D6B0 */
-void pp_math_utility(u32 arg0, u32 arg1)
+static /* mat3_copy @ 0x8008D6B0 */
+void pp_mat3_copy(u32 arg0, u32 arg1)
 {
     {
         pp_st_f32(arg1 + 0 * 1u, pp_ld_f32(arg0 + 0 * 1u));

@@ -5,7 +5,7 @@
  * runs state_change_preprocess, copies the request into gstate and sets up the
  * new state by its bit: state bit 1 resets the load slots, restarts the voice manager
  * (unless 0x80156994), enables the display, sets one human player, runs init_state_begin,
- * settles the frame timing with three game_mode_handler calls, resets the records and
+ * settles the frame timing with three frame_submit_and_poll_inputs calls, resets the records and
  * requests state 2. The other states (2, 4, 8, 0x10, 0x20, 0x40, 0x80, 0x100,
  * 0x4000, 0x40000, 0x800000, 0x1000000, 0x20000000, 0x40000000 and the 0x1E00-range
  * screens) clean up the scene and player slots, restart the voice manager, set the
@@ -14,7 +14,7 @@
  * The file keeps private copies of the helpers it calls: game_load_overlay (0x800A11E4),
  * overlay_b_load (0x800A1244), display_enable (0x800C8FA4), a font reload used by
  * text_font_set (0x800B4200), res_slot_find (0x80097694), res_request (0x80097798)
- * and speed_set (0x800C9210). display_enable frees the overlay region by calling the
+ * and snd_master_volume_queue (0x800C9210). display_enable frees the overlay region by calling the
  * heap free at 0x80095FD8 with the address 0x8038A400.
  *
  * ROM: 0x800CA3B4 (2544 bytes)
@@ -25,10 +25,10 @@ static void pp_game_load_overlay(u32 dst, u32 dst_end, u32 clear_start, u32 clea
 static void pp_overlay_b_load(void);
 static void pp_display_enable(s32 arg0);
 static void pp_res_debug_hook(s32 a, s32 b, s32 c);
-static void pp_sound_update_channel(s32 force);
+static void pp_text_font_tables_refresh(s32 force);
 static s32 pp_res_slot_find(s32 arg0, s8 arg1);
 static s32 pp_res_request(s32 kind, s32 skip, s32 async, s32 flag, u32 buf);
-static void pp_speed_set(f32 blend, f32 amount, s8 first, s8 second);
+static void pp_snd_master_volume_queue(f32 blend, f32 amount, s8 first, s8 second);
 static s32 pp_text_font_set(s32 selection);
 void pp_playgame_state_change(void);
 
@@ -40,7 +40,7 @@ void pp_game_load_overlay(u32 dst, u32 dst_end, u32 clear_start, u32 clear_end, 
         if (pp_ld_s8(loaded) == 0)
             {
                 reserved = pp_call_i(0x800A0FDCu, "ii", "heap_alloc_at", 2, pp_ai(dst), pp_ai((u32)((s32)(dst_end - dst) / 1)));
-                (s32)pp_call_i(0x800962D4u, "ii", "audio_loop_control", 2, pp_ai(reserved), pp_ai(0));
+                (s32)pp_call_i(0x800962D4u, "ii", "heap_block_use_count_adjust", 2, pp_ai(reserved), pp_ai(0));
                 (s32)pp_call_i(0x800026C0u, "iii", "inflate_decompress", 3, pp_ai(rom), pp_ai(dst), pp_ai(1));
                 pp_call_v(0x80008590u, "ii", "bzero", 2, pp_ai(clear_start), pp_ai((u32)((s32)(clear_end - clear_start) / 1)));
                 pp_st_s8(loaded, 1);
@@ -101,8 +101,8 @@ void pp_res_debug_hook(s32 a, s32 b, s32 c)
     }
 }
 
-static /* sound_update_channel @ 0x800B3D18: reloads the current text font */
-void pp_sound_update_channel(s32 force)
+static /* text_font_tables_refresh @ 0x800B3D18: reloads the current text font */
+void pp_text_font_tables_refresh(s32 force)
 {
     {
         u32 b;
@@ -199,7 +199,7 @@ s32 pp_res_request(s32 kind, s32 skip, s32 async, s32 flag, u32 buf)
                         pp_st_s8(r + 5 /*ResSlot.f5*/, (s8)flag);
                         if (flag != 0)
                             {
-                                pp_st_u32(r + 12 /*ResSlot.p0C*/, (u32)(s32)pp_call_i(0x800974ECu, "ii", "heap_alloc_clear", 2, pp_ai(buf), pp_ai((u32)((pp_ld_s32(0x8002E580u + (u32)kind * 4u) + 31) & ~31))));
+                                pp_st_u32(r + 12 /*ResSlot.p0C*/, (u32)(s32)pp_call_i(0x800974ECu, "ii", "heap_handle_alloc", 2, pp_ai(buf), pp_ai((u32)((pp_ld_s32(0x8002E580u + (u32)kind * 4u) + 31) & ~31))));
                             }
                         else
                             {
@@ -227,8 +227,8 @@ done:
     }
 }
 
-static /* speed_set @ 0x800C9210 */
-void pp_speed_set(f32 blend, f32 amount, s8 first, s8 second)
+static /* snd_master_volume_queue @ 0x800C9210 */
+void pp_snd_master_volume_queue(f32 blend, f32 amount, s8 first, s8 second)
 {
     {
         f32 var_f0;
@@ -296,7 +296,7 @@ s32 pp_text_font_set(s32 selection)
                         pp_st_s32(0x801497A4u, temp_v0_4);
                         (s32)pp_call_i(0x8009638Cu, "i", "res_slot_activate", 1, pp_ai((u32)temp_v0_4));
                     }
-                pp_sound_update_channel(temp_s3 != selection);
+                pp_text_font_tables_refresh(temp_s3 != selection);
             }
         if (selection == 0)
             {
@@ -344,9 +344,9 @@ void pp_playgame_state_change(void)
                         pp_st_u16(0x80151AD0u, 1);
                         pp_call_v(0x800C9BE0u, "", "init_state_begin", 0);
                         pp_call_v(0x800014F0u, "f", "viScheduleTick", 1, pp_af(3.0e1f));
-                        pp_call_v(0x800C9AE0u, "", "game_mode_handler", 0);
-                        pp_call_v(0x800C9AE0u, "", "game_mode_handler", 0);
-                        pp_call_v(0x800C9AE0u, "", "game_mode_handler", 0);
+                        pp_call_v(0x800C9AE0u, "", "frame_submit_and_poll_inputs", 0);
+                        pp_call_v(0x800C9AE0u, "", "frame_submit_and_poll_inputs", 0);
+                        pp_call_v(0x800C9AE0u, "", "frame_submit_and_poll_inputs", 0);
                         (s32)pp_call_i(0x800C9480u, "", "records_reset", 0);
                         var_v1 = pp_ld_s32(0x801174B4u);
                         pp_st_s32(0x801174B8u, 2);
@@ -362,9 +362,9 @@ void pp_playgame_state_change(void)
                                         pp_call_v(0x800C8B8Cu, "iiiiiffi", "voice_manager_start", 8, pp_ai(32), pp_ai(16), pp_ai(16), pp_ai(5), pp_ai(64), pp_af(1.0f), pp_af(2.0e2f), pp_ai(0));
                                         (s32)pp_call_i(0x800C885Cu, "", "voice_buffers_free", 0);
                                     }
-                                pp_speed_set((f32)pp_ld_s8(0x80146115u) / 1.0e1f, pp_ld_f32(0x80123FB4u), 0, 1);
+                                pp_snd_master_volume_queue((f32)pp_ld_s8(0x80146115u) / 1.0e1f, pp_ld_f32(0x80123FB4u), 0, 1);
                                 pp_display_enable(1);
-                                pp_call_v(0x800C937Cu, "", "resource_slots_clear_multiple", 0);
+                                pp_call_v(0x800C937Cu, "", "frontend_res_ensure_active", 0);
                                 pp_call_v(0x800C9158u, "ii", "player_state_set", 2, pp_ai((u32)-1), pp_ai(0));
                                 pp_call_v(0x800C9158u, "ii", "player_state_set", 2, pp_ai(0), pp_ai(1));
                                 pp_call_v(0x800C84C0u, "ii", "player_mode_set", 2, pp_ai((u32)-1), pp_ai(1));
@@ -381,9 +381,9 @@ void pp_playgame_state_change(void)
                                                 pp_call_v(0x800C8B8Cu, "iiiiiffi", "voice_manager_start", 8, pp_ai(32), pp_ai(16), pp_ai(16), pp_ai(5), pp_ai(64), pp_af(1.0f), pp_af(2.0e2f), pp_ai(0));
                                                 (s32)pp_call_i(0x800C885Cu, "", "voice_buffers_free", 0);
                                             }
-                                        pp_speed_set((f32)pp_ld_s8(0x80146115u) / 1.0e1f, pp_ld_f32(0x80123FB8u), 0, 1);
+                                        pp_snd_master_volume_queue((f32)pp_ld_s8(0x80146115u) / 1.0e1f, pp_ld_f32(0x80123FB8u), 0, 1);
                                         pp_display_enable(1);
-                                        pp_call_v(0x800C937Cu, "", "resource_slots_clear_multiple", 0);
+                                        pp_call_v(0x800C937Cu, "", "frontend_res_ensure_active", 0);
                                         if (!(pp_ld_s32(0x801174BCu) & 8183744))
                                             {
                                                 var_a2 = 0;
@@ -406,7 +406,7 @@ void pp_playgame_state_change(void)
                                         pp_call_v(0x800C84C0u, "ii", "player_mode_set", 2, pp_ai((u32)-1), pp_ai(1));
                                         if ((s8)pp_ld_u8(0x80156994u) != 0 && !(pp_ld_s32(0x801174BCu) & 8126464) && (s8)pp_ld_u8(0x80146108u + 14 /*.unk0E*/) < 13)
                                             {
-                                                pp_speed_set((f32)pp_ld_s8(0x80146108u + 12 * 1u) / 1.0e1f, pp_ld_f32(0x80123FBCu), 1, 0);
+                                                pp_snd_master_volume_queue((f32)pp_ld_s8(0x80146108u + 12 * 1u) / 1.0e1f, pp_ld_f32(0x80123FBCu), 1, 0);
                                                 pp_call_v(0x800C9194u, "ii", "sync_entry_register", 2, pp_ai(6), pp_ai(1));
                                             }
                                         var_v1 = pp_ld_s32(0x801174B4u);
@@ -421,7 +421,7 @@ void pp_playgame_state_change(void)
                                                     {
                                                         do
                                                             {
-                                                                (s32)pp_call_i(0x800C7308u, "i", "object_render_cleanup", 1, pp_ai(var_s0));
+                                                                (s32)pp_call_i(0x800C7308u, "i", "pak_note_image_release", 1, pp_ai(var_s0));
                                                                 var_s0 = pp_ld_u32(pp_ld_u32(var_s0 + 0 /*D_8012E6E0_Node.next*/) + 0 /*D_8012E6E0_Node.next*/);
                                                             }
                                                         while (var_s0 != 0);
@@ -534,7 +534,7 @@ void pp_playgame_state_change(void)
                                                                     }
                                                                 if (temp_v1 == 0 && pp_ld_s32(0x8014A110u) == 6)
                                                                     {
-                                                                        pp_call_v(0x800C84FCu, "iiiii", "hud_speed_display", 5, pp_ai(5), pp_ai(64), pp_ai(1065353216), pp_ai(1128792064), pp_ai(0));
+                                                                        pp_call_v(0x800C84FCu, "iiiii", "snd_listener_voice_pools_init", 5, pp_ai(5), pp_ai(64), pp_ai(1065353216), pp_ai(1128792064), pp_ai(0));
                                                                     }
                                                                 pp_call_v(0x800B55FCu, "i", "visual_objects_update", 1, pp_ai(1));
                                                             }

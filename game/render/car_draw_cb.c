@@ -71,7 +71,7 @@ void pp_car_draw_cb(u32 ent, s16 alive)
         st = 0x8014A250u + (u32)(car * 2056) * 1u;
         if (pp_ld_u8(st + 8 * 1u) == 2)
             {
-                pp_call_v(0x800930A4u, "ii", "entity_tick_main", 2, pp_ai((u32)car), pp_ai((u32)hidden));
+                pp_call_v(0x800930A4u, "ii", "car_exhaust_flames_update", 2, pp_ai((u32)car), pp_ai((u32)hidden));
             }
         pal = pp_ld_u32(0x8011AF90u + (u32)pp_ld_s8(0x8014978Cu) * 4u);
         p0 = pal + (u32)(((pp_ld_u16(c + 836 * 1u) & 63488) >> 11) * 4) * 1u;
@@ -165,7 +165,7 @@ have_col:
         v1 = (s32)(pp_ld_u32(0x801174B4u) & 256);
         if (v1 != 0 && pp_ld_s8(0x8013FECDu) != 0 && pp_ld_s8(c + 863 * 1u) == 0)
             {
-                pp_st_u16(0x80142998u, (u16)pp_call_i(0x80092E2Cu, "iiii", "string_copy_format", 4, pp_ai(0x801234A4u), pp_ai(0), pp_ai((u32)(s32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(0)));
+                pp_st_u16(0x80142998u, (u16)pp_call_i(0x80092E2Cu, "iiii", "res_record_find_by_name", 4, pp_ai(0x801234A4u), pp_ai(0), pp_ai((u32)(s32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(0)));
                 pp_st_u8(c + 863 * 1u, 1);
                 v1 = (s32)(pp_ld_u32(0x801174B4u) & 256);
             }

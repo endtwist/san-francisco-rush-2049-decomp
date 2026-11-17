@@ -2,7 +2,7 @@
 # (findings; GATED by game/tests/oracle/test.sh since : xfail=TAG lines are listed in
 # game/tests/oracle/known_failures.txt as NAME@TAG; untagged lines now agree: snd_voice_start, ghost_frame
 # (IDO float->unsigned sequence) and target_pickup_collect (variable shift count & 31) were fixed in port.py / rt).
-capture snd_voice_start ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 80097CA0 1 0 args=s0,f20,f22 regs=f22:C61C4000  # reg-arg2 r1 of ctx 1/1 (parent camera_transform, cov2)
+capture snd_voice_start ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 80097CA0 1 0 args=s0,f20,f22 regs=f22:C61C4000  # reg-arg2 r1 of ctx 1/1 (parent voices_update, cov2)
 direct pak_str_decode ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x80700000 0x8011B438 0xff  # arg2 r1 of ctx 2/1
 direct pak_str_decode ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80700000 0x80121DA0 0xff  # arg2 r1 of ctx 1/1
 direct pak_str_decode ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80700000 0x80121DA0 0xb7  # arg2 r1 of ctx 1/1
@@ -46,16 +46,16 @@ capture stunt_award ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.g
 capture stunt_award ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 800C54F0 1 0 args=t1,a0,a1 regs=a0:FFFFFFFF patch=h:80152056:1F58  # pert r2 of reg-arg1 r1 of ctx 3/1 (parent car_respawn_start, cov2)
 capture stunt_award ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 800C54F0 1 0 args=t1,a0,a1 regs=a0:FFFFFFFF patch=h:80152056:27  # pert r2 of reg-arg1 r1 of ctx 3/1 (parent car_respawn_start, cov2)
 capture stunt_award ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 800C54F0 1 0 args=t1,a0,a1 regs=a0:FFFFFFFF patch=h:80152056:8000  # pert r2 of reg-arg1 r1 of ctx 3/1 (parent car_respawn_start, cov2)
-capture race_lap_state_reset ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 800FB2C8 1 0 patch=h:8014A108:7FFF xfail=ALIAS  # pert r1 of ctx 1/1 (parent display_list_flush, cov2)
-capture race_lap_state_reset ${M64CTL}/test_d.bin 800FB2C8 1 0 patch=h:8014A108:7F11 xfail=ALIAS  # pert r1 of ctx 5/1 (parent display_list_flush, m64ctl)
-capture race_lap_state_reset ${M64CTL}/test_d.bin 800FB2C8 1 0 patch=h:8014A108:7FFF xfail=ALIAS  # pert r1 of ctx 5/1 (parent display_list_flush, m64ctl)
-capture race_lap_state_reset ${M64CTL}/test_d.bin 800FB2C8 1 0 patch=h:8014A108:1AC5 xfail=ALIAS  # pert r1 of ctx 5/1 (parent display_list_flush, m64ctl)
-capture race_lap_state_reset ${M64CTL}/test_d.bin 800FB2C8 1 0 patch=h:8014A108:5938 xfail=ALIAS  # pert r1 of ctx 5/1 (parent display_list_flush, m64ctl)
-capture race_lap_state_reset ${M64CTL}/test_d.bin 800FB2C8 1 0 patch=h:8014A108:4B12 xfail=ALIAS  # pert r1 of ctx 5/1 (parent display_list_flush, m64ctl)
-capture race_lap_state_reset ${COV2VAR}/dl_title.bin 800FB2C8 1 0 patch=h:8014A108:7FFF xfail=ALIAS  # pert r1 of ctx 2/1 (parent display_list_flush, variant)
-capture race_lap_state_reset ${COV2VAR}/dl_title.bin 800FB2C8 1 0 patch=h:8014A108:1F53 xfail=ALIAS  # pert r1 of ctx 2/1 (parent display_list_flush, variant)
-capture race_lap_state_reset ${M64CTL}/fr_600.bin 800FB2C8 1 0 patch=h:8014A108:258D xfail=ALIAS  # pert r1 of ctx 4/1 (parent display_list_flush, m64ctl)
-capture race_lap_state_reset ${M64CTL}/fr_600.bin 800FB2C8 1 0 patch=h:8014A108:541E xfail=ALIAS  # pert r1 of ctx 4/1 (parent display_list_flush, m64ctl)
+capture race_lap_state_reset ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 800FB2C8 1 0 patch=h:8014A108:7FFF xfail=ALIAS  # pert r1 of ctx 1/1 (parent race_prepare_step, cov2)
+capture race_lap_state_reset ${M64CTL}/test_d.bin 800FB2C8 1 0 patch=h:8014A108:7F11 xfail=ALIAS  # pert r1 of ctx 5/1 (parent race_prepare_step, m64ctl)
+capture race_lap_state_reset ${M64CTL}/test_d.bin 800FB2C8 1 0 patch=h:8014A108:7FFF xfail=ALIAS  # pert r1 of ctx 5/1 (parent race_prepare_step, m64ctl)
+capture race_lap_state_reset ${M64CTL}/test_d.bin 800FB2C8 1 0 patch=h:8014A108:1AC5 xfail=ALIAS  # pert r1 of ctx 5/1 (parent race_prepare_step, m64ctl)
+capture race_lap_state_reset ${M64CTL}/test_d.bin 800FB2C8 1 0 patch=h:8014A108:5938 xfail=ALIAS  # pert r1 of ctx 5/1 (parent race_prepare_step, m64ctl)
+capture race_lap_state_reset ${M64CTL}/test_d.bin 800FB2C8 1 0 patch=h:8014A108:4B12 xfail=ALIAS  # pert r1 of ctx 5/1 (parent race_prepare_step, m64ctl)
+capture race_lap_state_reset ${COV2VAR}/dl_title.bin 800FB2C8 1 0 patch=h:8014A108:7FFF xfail=ALIAS  # pert r1 of ctx 2/1 (parent race_prepare_step, variant)
+capture race_lap_state_reset ${COV2VAR}/dl_title.bin 800FB2C8 1 0 patch=h:8014A108:1F53 xfail=ALIAS  # pert r1 of ctx 2/1 (parent race_prepare_step, variant)
+capture race_lap_state_reset ${M64CTL}/fr_600.bin 800FB2C8 1 0 patch=h:8014A108:258D xfail=ALIAS  # pert r1 of ctx 4/1 (parent race_prepare_step, m64ctl)
+capture race_lap_state_reset ${M64CTL}/fr_600.bin 800FB2C8 1 0 patch=h:8014A108:541E xfail=ALIAS  # pert r1 of ctx 4/1 (parent race_prepare_step, m64ctl)
 direct target_pickup_collect ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014D440 patch=b:801527BC:34  # pert r1 of ctx 2/1
 direct target_pickup_collect ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014D440 patch=b:801527BC:34,h:80384892:3,b:80153E87:1  # pert r2 of pert r1 of ctx 2/1
 direct target_pickup_collect ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014D440 patch=b:801527BC:34,w:8014D44C:1  # pert r2 of pert r1 of ctx 2/1

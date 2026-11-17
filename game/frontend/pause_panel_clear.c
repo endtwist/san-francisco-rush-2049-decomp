@@ -2,7 +2,7 @@
  * pause_panel_clear — removes the pause panel's blits.
  *
  * Switches on the panel kind (0x801170FC). Kind 0 removes the panel blit (0x80117338) and runs profile_options_sync for each player with a profile; other kinds remove their blits (0x8011733C..0x80117348) and clear sounds
- * (sound_handles_clear).
+ * (ui_boxes_release_all).
  *
  * ROM: 0x800B4E68 (328 bytes)
  */
@@ -59,7 +59,7 @@ void pp_pause_panel_clear(void)
                     }
                 break;
             }
-        pp_call_v(0x800B45BCu, "i", "sound_handles_clear", 1, pp_ai(0));
+        pp_call_v(0x800B45BCu, "i", "ui_boxes_release_all", 1, pp_ai(0));
         pp_st_u32(0x8011734Cu, 0);
     }
 }

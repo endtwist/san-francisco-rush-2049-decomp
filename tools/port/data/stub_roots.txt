@@ -7,15 +7,15 @@
 # ported. Left out: NewMultiBlit 0x800B37E8 / RemoveBlit 0x800B358C (state-
 # transition sound commands, not per-frame).
 800FD464 -  game_loop
-800C9AE0 -  game_mode_handler
-800EDDC0 -  attract_or_transition
+800C9AE0 -  frame_submit_and_poll_inputs
+800EDDC0 -  gfx_frame_begin
 800C997C -  process_inputs
 800CA3B4 -  playgame_state_change
-800FD238 -  input_aux_handler
+800FD238 -  fe_screen_dispatch
 800DB81C -  RaceStateMachine_Update
 800F733C -  UpdateActiveObjects
 800B0868 -  PhysicsObjectList_Update
-800B811C -  Effects_UpdateEmitters
+800B811C -  view_records_update
 800A04C4 i  ui_frame_draw 0
 800FBF88 -  race_state_update
-800FBC30 -  countdown_handler
+800FBC30 -  controller_missing_ticker

@@ -1,5 +1,5 @@
 /*
- * phys_contact_impulse — builds a wheel's contact frame and a point in it.
+ * wheel_contact_frame_build — builds a wheel's contact frame and a point in it.
  *
  * Takes an origin, two vectors u and v, an angle, a basis, a source frame, an output
  * frame and an output point. t = origin + v x u. Output row 1 is the source frame's

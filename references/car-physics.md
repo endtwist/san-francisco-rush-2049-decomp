@@ -301,7 +301,7 @@ The pipeline 0x800E2A64 runs seven phases and the integrator.
 - Phase A ends with the car-vs-car contact test.
 
 **Phase B, `forces1`** (0x800E23A4): tire forces and drag.
-- For each wheel it builds a contact frame with `phys_contact_impulse` (0x800BCEE4), using
+- For each wheel it builds a contact frame with `wheel_contact_frame_build` (0x800BCEE4), using
   the steer angle for the front wheels and 0 for the rear.
 - It then computes the tire force. The two front forces' z part is scaled by
   1 - throttle when negative.
@@ -360,7 +360,7 @@ inertia of the car type.
   skipped inside a +/-1e-4 dead zone);
 - in stunt mode (game mode 4) also adds to the Euler angle sum car+0x2E0;
 - re-normalises the matrix every 1,024th step (frame counter & 1023 == 1023), with the
-  three factors at 0x80124118 (`phys_flag_reset`, 0x800CF290) or by 1/|row|;
+  three factors at 0x80124118 (`car_orientation_renormalize`, 0x800CF290) or by 1/|row|;
 - takes the world velocity back into the car's frame;
 - turns the largest tire compression excess over 0.5 into a lift of the car along its up
   axis, and resets the four entries to 0.5;
@@ -473,11 +473,11 @@ These names in the ROM's function list do not describe what the function does:
 
 | address | name | what it is |
 |---|---|---|
-| 0x800AB70C | `engine_rpm_calc` | creates a scene node and returns its handle (car-select stat bars) |
-| 0x800AB7D8 | `engine_torque_calc` | initialises a level object node from its metadata |
-| 0x800ABCC8 | `transmission_ratio_get` | spawns one level object from a placement record |
-| 0x8010C6C8 | `steering_apply` | tests whether a car is within reach of a point |
-| 0x800B9A0C | `physics_velocity_clamp` | finds the route section that contains a position |
+| 0x800AB70C | `scene_node_create_for_views` | creates a scene node and returns its handle (car-select stat bars) |
+| 0x800AB7D8 | `venue_object_node_activate` | initialises a level object node from its metadata |
+| 0x800ABCC8 | `venue_object_spawn_node` | spawns one level object from a placement record |
+| 0x8010C6C8 | `car_proximity_test` | tests whether a car is within reach of a point |
+| 0x800B9A0C | `road_node_section_find` | finds the route section that contains a position |
 | 0x800A9390 / 0x800A99C8 | `build_tree` / `_tr_flush_block` | zlib deflate, not crash code |
 | 0x800A51E0 | `heap_compact` | heap compaction, not damage visuals |
 

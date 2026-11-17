@@ -16,7 +16,7 @@
 # preempted somewhere in the first race frame; the app's dump is taken after the whole frame. Unwinding the emulator's saved
 # game-thread context: v00 c02 c03 c07 c08 c12 inside PhysicsObjectList_Update 0x800B0868 before the animation tasks,
 # v05 / c11 in race_state_update 0x800FBF88 (before the walk); c01 c04 c05 c06 c09 c10: unwind inconclusive, but every animation
-# task at time 0 in the emulator -> one step in ours (+29 bytes; v05 +91); v02 / v04 after the walk (Effects_UpdateEmitters,
+# task at time 0 in the emulator -> one step in ours (+29 bytes; v05 +91); v02 / v04 after the walk (view_records_update,
 # game_loop+0x260) and v18 (every task moved) -> those runs' former deviations vanished entirely (v02 84, v04 69, v18 266
 # bytes). Same call count (0 before the first race frame, one per frame), different sampling point: not a call-path
 # difference.

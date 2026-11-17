@@ -21,7 +21,7 @@ tools/port/ or test.sh. Two oracle binaries:
 | `patch=w:ADDR:HEX,h:..,b:..,f:ADDR:FLOAT` | perturbed real state, applied identically for ROM and C (direct: after load; capture: at the real call's entry) |
 | `pre=OPS` | same, applied before a capture's parent runs (steer a real parent into a branch) |
 | `regs=a2:HEX,f12:HEX` | perturb a captured call's entry registers (its real arguments) |
-| direct `args=MAP` | IPA functions: REF gets argument i in the mapped register (audio_pitch_adjust takes n in `$s0`) |
+| direct `args=MAP` | IPA functions: REF gets argument i in the mapped register (snd_node_requeue_state3 takes n in `$s0`) |
 | `stopat=ADDR:K` | both sides stop at the K-th entry of ROM routine/pc ADDR (blocking libultra call or spin) and RDRAM is compared there |
 | `inject=ADDR:V1:V2..` | thread loops: the first N entries of ADDR (osRecvMesg) are emulated as "message Vi arrived" for both sides, then stop |
 | `ignore=ADDR:LEN` | exclude one word holding the **address of a stack local** (osScAddClient / osJamMesg of `&local`): ROM stack and C shadow frame differ by construction |
@@ -39,7 +39,7 @@ tools/port/ or test.sh. Two oracle binaries:
 | `cases_direct.txt` | hand-written direct calls on real states (probed real arguments, branch values) |
 | `cases_struct.txt` | GENERATED (`tools/structcases.py`): direct calls on real structures found in captures (list nodes, pool objects, heap-backed slots) |
 | `cases_pert.txt` | GENERATED (`tools/pert.py`): perturbed real states, see below |
-| `cases_pert_hand.txt` | hand-written perturbations with one rationale per group (pak paths, thread loops, game_mode_handler) |
+| `cases_pert_hand.txt` | hand-written perturbations with one rationale per group (pak paths, thread loops, frame_submit_and_poll_inputs) |
 | `cases_pert_findings.txt` | GENERATED: perturbed states where C != ROM (findings; never gating) |
 | `variants.txt` | perturbed real states materialized as dump files (`tools/variants.py`; `${COV2VAR}`) |
 | `argmaps2.txt` | IPA capture maps missing from tools/port/data/argmaps.txt |

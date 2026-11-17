@@ -5,8 +5,8 @@ dl_tri_winding_flip 2 PASS 192/192
 ZOID_AddBlit 0 PASS 20/20 
 track_bounds_compute 0 PASS 20/20 
 wheel_surface_flags_update 0 PASS 80/80 
-init_state_continue 1 PASS 48/48 # (manual: k=0 refused as empty stub)
-entity_process_main 2 PASS 20/20 
+race_slot_configs_assign 1 PASS 48/48 # (manual: k=0 refused as empty stub)
+car_shadow_quad_update 2 PASS 20/20 
 pak_note_mark_dirty override
 ghost_record_match 0 PASS 20/20 
 res_slot_fixup 0 PASS 20/20 
@@ -15,7 +15,7 @@ options_menu_leave 0 PASS 48/48
 fp_call_wrapper 1 PASS 96/96 
 entity_spawn_init 0 FAIL # (manual: k=1 refused as empty stub; k=0 = src/game/game.c draft diverges)
 view_setup 1 PASS 20/20 
-entity_iterate override
+pos_pull_toward_target_if_blocked override
 update_game_data 0 PASS 20/20 
 circuit_code_pack 2 PASS 54/54 
 car_explosion_spawn 0 PASS 96/96 
@@ -44,10 +44,10 @@ music_start 0 PASS 22/22
 video_options_exit 0 PASS 48/48 
 func_800BB9B0 - NOCAND
 pak_ghost_entry_add - NOCAND
-world_trigger_check 1 PASS 20/20 
+text_style_reset 1 PASS 20/20 
 AnimateShifter override
 results_standings_text override
-game_results_update override
+audio_options_slide_draw override
 game_results_exit override
 hud_rumble_insert_prompt 0 UNTESTED 0/0
 hud_player_name_anim override
@@ -57,7 +57,7 @@ pause_panel_setup override
 pak_note_scan override # cand 0 + "ii" pass-through fix
 results_screen_mode_set override
 results_player_panel_anim override
-world_trigger_activate override # (manual: k=1 refused as empty stub; k=2 toggled 0x80115BCC, ROM 0x801161CC: harvest misc)
+frame_event_dispatch override # (manual: k=1 refused as empty stub; k=2 toggled 0x80115BCC, ROM 0x801161CC: harvest misc)
 ghost_save_update 0 PASS 27/27 
 game_late_init 1 PASS 25/25 # (manual: k=0 refused as empty stub; tools/port2/loop/try.sh)
 attract_demo_race 2 PASS 6/6 
@@ -65,4 +65,4 @@ race_teardown 0 UNTESTED 0/0
 audio_options_input 0 PASS 37/37 
 options_menu_input override
 RaceStateMachine_Update override
-results_menu_input override # cand 0 + audio_distance_atten(buttons) argument fix
+results_menu_input override # cand 0 + menu_input_sound_updown(buttons) argument fix

@@ -14,7 +14,7 @@ FX = os.path.join(ROOT, 'game/tests/oracle_world/test/fixtures')
 
 # function -> one capture (session/NAME_K): 8 MB images are ~1.3-1.6 MB gz, one per function keeps the repo subset ~32 MB
 PICK = {
-    'emitter_update': ['stunt/emitter_update_0'],
+    'hud_time_remaining_clock': ['stunt/emitter_update_0'],
     'func_80087110': ['race/func_80087110_0'],
     'func_800D348C': ['stunt/func_800D348C_0'],
     'func_80100B8C': ['race/func_80100B8C_1'],
@@ -27,10 +27,10 @@ PICK = {
     'func_80108AB0': ['init/func_80108AB0_0'],
     'func_8010B5D0': ['battle/func_8010B5D0_0'],
     'func_8010B7FC': ['battle/func_8010B7FC_0'],
-    'game_results_render': ['menus/game_results_render_0'],
+    'audio_options_draw': ['menus/game_results_render_0'],
     'particles_update': ['race/particles_update_0'],
     'world_object_destroy': ['race/world_object_destroy_0'],
-    'skid_mark_render': ['init/skid_mark_render_0'],
+    'race_hud_and_hint_update': ['init/skid_mark_render_0'],
     'func_800DA2C0': ['menus/func_800DA2C0_0'],
     'func_800A3724': ['battle/func_800A3724_0'],
     'func_800CD8EC': ['longrace/func_800CD8EC_0'],

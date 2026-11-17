@@ -3806,7 +3806,7 @@
    "batch": "musyx",
    "image": "game",
    "addr": "0x80094A54",
-   "name": "audio_channel_priority",
+   "name": "records_remove_owner",
    "size": 468,
    "subsystem": "audio",
    "pop": "a",
@@ -3818,24 +3818,24 @@
    "candidates": [
     {
      "kind": "attempt",
-     "path": "work/game/entity/audio_channel_priority/base.c",
-     "sym": "audio_channel_priority",
+     "path": "work/game/entity/records_remove_owner/base.c",
+     "sym": "records_remove_owner",
      "key": "0x80094A54_0",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/frontier/w2h/audio_channel_priority/best.c",
-     "sym": "audio_channel_priority",
+     "path": "cloud/work/frontier/w2h/records_remove_owner/best.c",
+     "sym": "records_remove_owner",
      "key": "0x80094A54_1",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/frontier/w4a/audio_channel_priority/best.c",
-     "sym": "audio_channel_priority",
+     "path": "cloud/work/frontier/w4a/records_remove_owner/best.c",
+     "sym": "records_remove_owner",
      "key": "0x80094A54_2",
      "status": "P",
      "why": ""
@@ -3882,7 +3882,7 @@
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/frontier/w10e/sound_bank_unload/best.c",
+     "path": "cloud/work/frontier/w10e/car_paint_palette_build/best.c",
      "sym": "func_800B0EA0",
      "key": "0x800B0EA0_3",
      "status": "P",
@@ -3894,7 +3894,7 @@
    "batch": "musyx",
    "image": "game",
    "addr": "0x800BA46C",
-   "name": "audio_priority_find",
+   "name": "gate_node_cross_find",
    "size": 432,
    "subsystem": "audio",
    "pop": "a",
@@ -3907,23 +3907,23 @@
     {
      "kind": "provisional",
      "path": "cloud/work/frontier/w2b/groups/frontier_route_cross/group.c",
-     "sym": "audio_priority_find",
+     "sym": "gate_node_cross_find",
      "key": "0x800BA46C_0",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "work/game/audio/audio_priority_find/base.c",
-     "sym": "audio_priority_find",
+     "path": "work/game/audio/gate_node_cross_find/base.c",
+     "sym": "gate_node_cross_find",
      "key": "0x800BA46C_1",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/frontier/w2b/audio_priority_find/best.c",
-     "sym": "audio_priority_find",
+     "path": "cloud/work/frontier/w2b/gate_node_cross_find/best.c",
+     "sym": "gate_node_cross_find",
      "key": "0x800BA46C_2",
      "status": "P",
      "why": ""
@@ -3931,7 +3931,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/near_miss_B72/audio_priority_find_O2.c",
-     "sym": "audio_priority_find",
+     "sym": "gate_node_cross_find",
      "key": "0x800BA46C_3",
      "status": "P",
      "why": ""
@@ -5366,7 +5366,7 @@
    "batch": "musyx",
    "image": "game",
    "addr": "0x800951E0",
-   "name": "sound_position_update",
+   "name": "snd_voice_rank_apply",
    "size": 444,
    "subsystem": "audio",
    "pop": "a",
@@ -5379,31 +5379,31 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "sound_position_update",
+     "sym": "snd_voice_rank_apply",
      "key": "0x800951E0_0",
      "status": "S",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified"
     },
     {
      "kind": "attempt",
-     "path": "work/game/entity/sound_position_update/base.c",
-     "sym": "sound_position_update",
+     "path": "work/game/entity/snd_voice_rank_apply/base.c",
+     "sym": "snd_voice_rank_apply",
      "key": "0x800951E0_1",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/frontier/w7b/sound_position_update/best.c",
-     "sym": "sound_position_update",
+     "path": "cloud/work/frontier/w7b/snd_voice_rank_apply/best.c",
+     "sym": "snd_voice_rank_apply",
      "key": "0x800951E0_2",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/game_C65/sound_position_update.O3.c",
-     "sym": "sound_position_update",
+     "path": "cloud/work/game_C65/snd_voice_rank_apply.O3.c",
+     "sym": "snd_voice_rank_apply",
      "key": "0x800951E0_3",
      "status": "P",
      "why": ""
@@ -5414,7 +5414,7 @@
    "batch": "musyx",
    "image": "game",
    "addr": "0x800953CC",
-   "name": "audio_fade_control",
+   "name": "voice_request_post",
    "size": 212,
    "subsystem": "audio",
    "pop": "a",
@@ -5427,15 +5427,15 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "audio_fade_control",
+     "sym": "voice_request_post",
      "key": "0x800953CC_0",
      "status": "S",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified"
     },
     {
      "kind": "attempt",
-     "path": "work/game/entity/audio_fade_control/base.c",
-     "sym": "audio_fade_control",
+     "path": "work/game/entity/voice_request_post/base.c",
+     "sym": "voice_request_post",
      "key": "0x800953CC_1",
      "status": "P",
      "why": ""
@@ -5443,7 +5443,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/ipa-groups/codex_audio_queue_a31/group.c",
-     "sym": "audio_fade_control",
+     "sym": "voice_request_post",
      "key": "0x800953CC_2",
      "status": "P",
      "why": ""
@@ -5451,7 +5451,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/ipa-groups/codex_audio_state_b113/group.c",
-     "sym": "audio_fade_control",
+     "sym": "voice_request_post",
      "key": "0x800953CC_3",
      "status": "P",
      "why": ""
@@ -5462,7 +5462,7 @@
    "batch": "musyx",
    "image": "game",
    "addr": "0x80095800",
-   "name": "audio_effect_setup",
+   "name": "snd_node_free",
    "size": 184,
    "subsystem": "audio",
    "pop": "a",
@@ -5475,15 +5475,15 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "audio_effect_setup",
+     "sym": "snd_node_free",
      "key": "0x80095800_0",
      "status": "p",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified; slice port: no address for symbol effects_config_changed"
     },
     {
      "kind": "attempt",
-     "path": "work/game/entity/audio_effect_setup/base.c",
-     "sym": "audio_effect_setup",
+     "path": "work/game/entity/snd_node_free/base.c",
+     "sym": "snd_node_free",
      "key": "0x80095800_1",
      "status": "P",
      "why": ""
@@ -5491,7 +5491,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/ipa-groups/codex_effect_lists_b132/group.c",
-     "sym": "audio_effect_setup",
+     "sym": "snd_node_free",
      "key": "0x80095800_2",
      "status": "P",
      "why": ""
@@ -5499,7 +5499,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/ipa-groups/codex_effect_owner_b132/group.c",
-     "sym": "audio_effect_setup",
+     "sym": "snd_node_free",
      "key": "0x80095800_3",
      "status": "P",
      "why": ""
@@ -7214,7 +7214,7 @@
    "batch": "musyx",
    "image": "game",
    "addr": "0x80094888",
-   "name": "audio_channel_setup",
+   "name": "effect_node_texture_anim_step",
    "size": 332,
    "subsystem": "audio",
    "pop": "a",
@@ -7227,31 +7227,31 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "audio_channel_setup",
+     "sym": "effect_node_texture_anim_step",
      "key": "0x80094888_0",
      "status": "p",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified; slice port: no address for symbol audio_buffer_ptr"
     },
     {
      "kind": "attempt",
-     "path": "work/game/entity/audio_channel_setup/base.c",
-     "sym": "audio_channel_setup",
+     "path": "work/game/entity/effect_node_texture_anim_step/base.c",
+     "sym": "effect_node_texture_anim_step",
      "key": "0x80094888_1",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/frontier/w11h/audio_channel_setup/best.c",
-     "sym": "audio_channel_setup",
+     "path": "cloud/work/frontier/w11h/effect_node_texture_anim_step/best.c",
+     "sym": "effect_node_texture_anim_step",
      "key": "0x80094888_2",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/frontier/w12e/audio_channel_setup/best.c",
-     "sym": "audio_channel_setup",
+     "path": "cloud/work/frontier/w12e/effect_node_texture_anim_step/best.c",
+     "sym": "effect_node_texture_anim_step",
      "key": "0x80094888_3",
      "status": "P",
      "why": ""
@@ -7262,7 +7262,7 @@
    "batch": "musyx",
    "image": "game",
    "addr": "0x8009570C",
-   "name": "audio_bus_route",
+   "name": "voice_request_doppler_set",
    "size": 236,
    "subsystem": "audio",
    "pop": "a",
@@ -7275,15 +7275,15 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "audio_bus_route",
+     "sym": "voice_request_doppler_set",
      "key": "0x8009570C_0",
      "status": "p",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified; slice port: no address for symbol bus_config_changed"
     },
     {
      "kind": "attempt",
-     "path": "work/game/entity/audio_bus_route/base.c",
-     "sym": "audio_bus_route",
+     "path": "work/game/entity/voice_request_doppler_set/base.c",
+     "sym": "voice_request_doppler_set",
      "key": "0x8009570C_1",
      "status": "P",
      "why": ""
@@ -7291,7 +7291,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/ipa-groups/codex_audio_value_a158/group.c",
-     "sym": "audio_bus_route",
+     "sym": "voice_request_doppler_set",
      "key": "0x8009570C_2",
      "status": "P",
      "why": ""
@@ -7299,7 +7299,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/ipa-groups/codex_audio_values_a139/group.c",
-     "sym": "audio_bus_route",
+     "sym": "voice_request_doppler_set",
      "key": "0x8009570C_3",
      "status": "P",
      "why": ""
@@ -7310,7 +7310,7 @@
    "batch": "musyx",
    "image": "game",
    "addr": "0x80095924",
-   "name": "audio_timing_sync",
+   "name": "voice_request_stop",
    "size": 184,
    "subsystem": "audio",
    "pop": "a",
@@ -7323,15 +7323,15 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "audio_timing_sync",
+     "sym": "voice_request_stop",
      "key": "0x80095924_0",
      "status": "p",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified; slice port: no address for symbol audio_video_frame"
     },
     {
      "kind": "attempt",
-     "path": "work/game/entity/audio_timing_sync/base.c",
-     "sym": "audio_timing_sync",
+     "path": "work/game/entity/voice_request_stop/base.c",
+     "sym": "voice_request_stop",
      "key": "0x80095924_1",
      "status": "P",
      "why": ""
@@ -7339,7 +7339,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/ipa-groups/codex_audio_queue_a31/group.c",
-     "sym": "audio_timing_sync",
+     "sym": "voice_request_stop",
      "key": "0x80095924_2",
      "status": "P",
      "why": ""
@@ -7347,7 +7347,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/ipa-groups/codex_audio_state_b113/group.c",
-     "sym": "audio_timing_sync",
+     "sym": "voice_request_stop",
      "key": "0x80095924_3",
      "status": "P",
      "why": ""
@@ -7358,7 +7358,7 @@
    "batch": "musyx",
    "image": "game",
    "addr": "0x80095A24",
-   "name": "sound_priority_set",
+   "name": "voice_request_surround_pan_set",
    "size": 236,
    "subsystem": "audio",
    "pop": "a",
@@ -7370,16 +7370,16 @@
    "candidates": [
     {
      "kind": "attempt",
-     "path": "work/game/audio/sound_priority_set/base.c",
-     "sym": "sound_priority_set",
+     "path": "work/game/audio/voice_request_surround_pan_set/base.c",
+     "sym": "voice_request_surround_pan_set",
      "key": "0x80095A24_0",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "work/game/entity/sound_priority_set/base.c",
-     "sym": "sound_priority_set",
+     "path": "work/game/entity/voice_request_surround_pan_set/base.c",
+     "sym": "voice_request_surround_pan_set",
      "key": "0x80095A24_1",
      "status": "P",
      "why": ""
@@ -7387,7 +7387,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/ipa-groups/codex_audio_value_a158/group.c",
-     "sym": "sound_priority_set",
+     "sym": "voice_request_surround_pan_set",
      "key": "0x80095A24_2",
      "status": "P",
      "why": ""
@@ -7398,7 +7398,7 @@
    "batch": "musyx",
    "image": "game",
    "addr": "0x80095B10",
-   "name": "audio_stream_control",
+   "name": "voice_request_pan_set",
    "size": 236,
    "subsystem": "audio",
    "pop": "a",
@@ -7411,15 +7411,15 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "audio_stream_control",
+     "sym": "voice_request_pan_set",
      "key": "0x80095B10_0",
      "status": "S",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified"
     },
     {
      "kind": "attempt",
-     "path": "work/game/entity/audio_stream_control/base.c",
-     "sym": "audio_stream_control",
+     "path": "work/game/entity/voice_request_pan_set/base.c",
+     "sym": "voice_request_pan_set",
      "key": "0x80095B10_1",
      "status": "P",
      "why": ""
@@ -7427,7 +7427,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/ipa-groups/codex_audio_value_a158/group.c",
-     "sym": "audio_stream_control",
+     "sym": "voice_request_pan_set",
      "key": "0x80095B10_2",
      "status": "P",
      "why": ""
@@ -7435,7 +7435,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/ipa-groups/codex_audio_values_a139/group.c",
-     "sym": "audio_stream_control",
+     "sym": "voice_request_pan_set",
      "key": "0x80095B10_3",
      "status": "P",
      "why": ""
@@ -7446,7 +7446,7 @@
    "batch": "musyx",
    "image": "game",
    "addr": "0x80095BFC",
-   "name": "audio_buffer_manage",
+   "name": "voice_request_volume_set",
    "size": 236,
    "subsystem": "audio",
    "pop": "a",
@@ -7459,15 +7459,15 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "audio_buffer_manage",
+     "sym": "voice_request_volume_set",
      "key": "0x80095BFC_0",
      "status": "p",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified; slice port: no address for symbol audio_buffer_registered"
     },
     {
      "kind": "attempt",
-     "path": "work/game/entity/audio_buffer_manage/base.c",
-     "sym": "audio_buffer_manage",
+     "path": "work/game/entity/voice_request_volume_set/base.c",
+     "sym": "voice_request_volume_set",
      "key": "0x80095BFC_1",
      "status": "P",
      "why": ""
@@ -7475,7 +7475,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/ipa-groups/codex_audio_value_a158/group.c",
-     "sym": "audio_buffer_manage",
+     "sym": "voice_request_volume_set",
      "key": "0x80095BFC_2",
      "status": "P",
      "why": ""
@@ -7486,7 +7486,7 @@
    "batch": "musyx",
    "image": "game",
    "addr": "0x80095D04",
-   "name": "audio_state_save",
+   "name": "voice_request_start",
    "size": 436,
    "subsystem": "audio",
    "pop": "a",
@@ -7499,15 +7499,15 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "audio_state_save",
+     "sym": "voice_request_start",
      "key": "0x80095D04_0",
      "status": "p",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified; slice port: no address for symbol audio_state_saved"
     },
     {
      "kind": "attempt",
-     "path": "work/game/entity/audio_state_save/base.c",
-     "sym": "audio_state_save",
+     "path": "work/game/entity/voice_request_start/base.c",
+     "sym": "voice_request_start",
      "key": "0x80095D04_1",
      "status": "P",
      "why": ""
@@ -7515,7 +7515,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/ipa-groups/codex_audio_state_b113/group.c",
-     "sym": "audio_state_save",
+     "sym": "voice_request_start",
      "key": "0x80095D04_2",
      "status": "P",
      "why": ""
@@ -7523,7 +7523,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/ipa-groups/codex_audio_state_success_b113/group.c",
-     "sym": "audio_state_save",
+     "sym": "voice_request_start",
      "key": "0x80095D04_3",
      "status": "P",
      "why": ""
@@ -7534,7 +7534,7 @@
    "batch": "musyx",
    "image": "game",
    "addr": "0x800B4738",
-   "name": "voice_stop_2",
+   "name": "profile_track_option_set",
    "size": 224,
    "subsystem": "audio",
    "pop": "a",
@@ -7546,8 +7546,8 @@
    "candidates": [
     {
      "kind": "attempt",
-     "path": "work/game/audio/voice_stop_2/base.c",
-     "sym": "voice_stop_2",
+     "path": "work/game/audio/profile_track_option_set/base.c",
+     "sym": "profile_track_option_set",
      "key": "0x800B4738_0",
      "status": "P",
      "why": ""
@@ -7555,7 +7555,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/frontier/dot_audio_bus_reopen/group.c",
-     "sym": "voice_stop_2",
+     "sym": "profile_track_option_set",
      "key": "0x800B4738_1",
      "status": "P",
      "why": ""
@@ -7563,7 +7563,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/ipa-groups/codex_audio_select_a91/group.c",
-     "sym": "voice_stop_2",
+     "sym": "profile_track_option_set",
      "key": "0x800B4738_2",
      "status": "P",
      "why": ""
@@ -7614,7 +7614,7 @@
    "batch": "musyx",
    "image": "game",
    "addr": "0x800BA7C4",
-   "name": "audio_mixer_main",
+   "name": "gate_cross_indices_update",
    "size": 732,
    "subsystem": "audio",
    "pop": "a",
@@ -7627,31 +7627,31 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "audio_mixer_main",
+     "sym": "gate_cross_indices_update",
      "key": "0x800BA7C4_0",
      "status": "p",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified; slice port: no address for symbol audio_output_buffer_size"
     },
     {
      "kind": "attempt",
-     "path": "work/game/audio/audio_mixer_main/base.c",
-     "sym": "audio_mixer_main",
+     "path": "work/game/audio/gate_cross_indices_update/base.c",
+     "sym": "gate_cross_indices_update",
      "key": "0x800BA7C4_1",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/frontier/w2b/audio_mixer_main/best.c",
-     "sym": "audio_mixer_main",
+     "path": "cloud/work/frontier/w2b/gate_cross_indices_update/best.c",
+     "sym": "gate_cross_indices_update",
      "key": "0x800BA7C4_2",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/frontier/w3b/audio_mixer_main/base.c",
-     "sym": "audio_mixer_main",
+     "path": "cloud/work/frontier/w3b/gate_cross_indices_update/base.c",
+     "sym": "gate_cross_indices_update",
      "key": "0x800BA7C4_3",
      "status": "P",
      "why": ""
@@ -8190,7 +8190,7 @@
    "batch": "musyx",
    "image": "game",
    "addr": "0x800BAAA0",
-   "name": "audio_effect_apply",
+   "name": "road_data_load",
    "size": 696,
    "subsystem": "audio",
    "pop": "a",
@@ -8203,15 +8203,15 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "audio_effect_apply",
+     "sym": "road_data_load",
      "key": "0x800BAAA0_0",
      "status": "p",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified; slice port: no address for symbol audio_fx_active"
     },
     {
      "kind": "attempt",
-     "path": "work/game/audio/audio_effect_apply/base.c",
-     "sym": "audio_effect_apply",
+     "path": "work/game/audio/road_data_load/base.c",
+     "sym": "road_data_load",
      "key": "0x800BAAA0_1",
      "status": "P",
      "why": ""
@@ -8219,15 +8219,15 @@
     {
      "kind": "attempt",
      "path": "cloud/work/ipa-groups/codex_physics_a13/group.c",
-     "sym": "audio_effect_apply",
+     "sym": "road_data_load",
      "key": "0x800BAAA0_2",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/frontier/w2a/groups/physics_response/ctx.c",
-     "sym": "audio_effect_apply",
+     "path": "cloud/work/frontier/w2a/groups/gate_path_lengths_compute/ctx.c",
+     "sym": "road_data_load",
      "key": "0x800BAAA0_3",
      "status": "P",
      "why": ""
@@ -9158,7 +9158,7 @@
    "batch": "musyx",
    "image": "game",
    "addr": "0x800B0C48",
-   "name": "audio_frame_update",
+   "name": "car_scene_slots_init",
    "size": 600,
    "subsystem": "audio",
    "pop": "a",
@@ -9171,15 +9171,15 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "audio_frame_update",
+     "sym": "car_scene_slots_init",
      "key": "0x800B0C48_0",
      "status": "S",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified"
     },
     {
      "kind": "draft_c",
-     "path": "src/blob/groups/audio_frame_update/group.c",
-     "sym": "audio_frame_update",
+     "path": "src/blob/groups/car_scene_slots_init/group.c",
+     "sym": "car_scene_slots_init",
      "key": "0x800B0C48_1",
      "status": "P",
      "why": ""
@@ -9187,31 +9187,31 @@
     {
      "kind": "draft_c",
      "path": "src/blob/groups/codex_audio_frame_a5/group.c",
-     "sym": "audio_frame_update",
+     "sym": "car_scene_slots_init",
      "key": "0x800B0C48_2",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "work/game/audio/audio_frame_update/base.c",
-     "sym": "audio_frame_update",
+     "path": "work/game/audio/car_scene_slots_init/base.c",
+     "sym": "car_scene_slots_init",
      "key": "0x800B0C48_3",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/frontier/w2h/audio_frame_update/best.c",
-     "sym": "audio_frame_update",
+     "path": "cloud/work/frontier/w2h/car_scene_slots_init/best.c",
+     "sym": "car_scene_slots_init",
      "key": "0x800B0C48_4",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/frontier/w2h/audio_frame_update/prev_best_28w.c",
-     "sym": "audio_frame_update",
+     "path": "cloud/work/frontier/w2h/car_scene_slots_init/prev_best_28w.c",
+     "sym": "car_scene_slots_init",
      "key": "0x800B0C48_5",
      "status": "P",
      "why": ""
@@ -10478,7 +10478,7 @@
    "batch": "musyx",
    "image": "game",
    "addr": "0x80098AE4",
-   "name": "engine_sound_sync",
+   "name": "sound_emitters_spatialize",
    "size": 1236,
    "subsystem": "audio",
    "pop": "a",
@@ -10490,8 +10490,8 @@
    "candidates": [
     {
      "kind": "attempt",
-     "path": "work/game/entity/engine_sound_sync/base.c",
-     "sym": "engine_sound_sync",
+     "path": "work/game/entity/sound_emitters_spatialize/base.c",
+     "sym": "sound_emitters_spatialize",
      "key": "0x80098AE4_0",
      "status": "P",
      "why": ""
@@ -10502,7 +10502,7 @@
    "batch": "musyx",
    "image": "game",
    "addr": "0x800B10D4",
-   "name": "sound_bank_unload",
+   "name": "car_paint_palette_build",
    "size": 1248,
    "subsystem": "audio",
    "pop": "a",
@@ -10515,31 +10515,31 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "sound_bank_unload",
+     "sym": "car_paint_palette_build",
      "key": "0x800B10D4_0",
      "status": "S",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified"
     },
     {
      "kind": "attempt",
-     "path": "work/game/audio/sound_bank_unload/base.c",
-     "sym": "sound_bank_unload",
+     "path": "work/game/audio/car_paint_palette_build/base.c",
+     "sym": "car_paint_palette_build",
      "key": "0x800B10D4_1",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/frontier/w10e/sound_bank_unload/best.c",
-     "sym": "sound_bank_unload",
+     "path": "cloud/work/frontier/w10e/car_paint_palette_build/best.c",
+     "sym": "car_paint_palette_build",
      "key": "0x800B10D4_2",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/frontier/w11d/sound_bank_unload/base.c",
-     "sym": "sound_bank_unload",
+     "path": "cloud/work/frontier/w11d/car_paint_palette_build/base.c",
+     "sym": "car_paint_palette_build",
      "key": "0x800B10D4_3",
      "status": "P",
      "why": ""
@@ -10550,7 +10550,7 @@
    "batch": "musyx",
    "image": "game",
    "addr": "0x800B61FC",
-   "name": "audio_doppler_full",
+   "name": "race_countdown_numbers_draw",
    "size": 952,
    "subsystem": "audio",
    "pop": "a",
@@ -10562,24 +10562,24 @@
    "candidates": [
     {
      "kind": "attempt",
-     "path": "work/game/audio/audio_doppler_full/base.c",
-     "sym": "audio_doppler_full",
+     "path": "work/game/audio/race_countdown_numbers_draw/base.c",
+     "sym": "race_countdown_numbers_draw",
      "key": "0x800B61FC_0",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/frontier/w10b/audio_doppler_full/base.c",
-     "sym": "audio_doppler_full",
+     "path": "cloud/work/frontier/w10b/race_countdown_numbers_draw/base.c",
+     "sym": "race_countdown_numbers_draw",
      "key": "0x800B61FC_1",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/frontier/w10b/audio_doppler_full/best.c",
-     "sym": "audio_doppler_full",
+     "path": "cloud/work/frontier/w10b/race_countdown_numbers_draw/best.c",
+     "sym": "race_countdown_numbers_draw",
      "key": "0x800B61FC_2",
      "status": "P",
      "why": ""
@@ -11734,7 +11734,7 @@
    "batch": "musyx",
    "image": "game",
    "addr": "0x800B1B48",
-   "name": "music_control",
+   "name": "car_models_quads_create",
    "size": 992,
    "subsystem": "audio",
    "pop": "a",
@@ -11747,7 +11747,7 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "music_control",
+     "sym": "car_models_quads_create",
      "key": "0x800B1B48_0",
      "status": "S",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified"
@@ -11755,15 +11755,15 @@
     {
      "kind": "draft_c",
      "path": "src/game/music.c",
-     "sym": "music_control",
+     "sym": "car_models_quads_create",
      "key": "0x800B1B48_1",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "work/game/audio/music_control/base.c",
-     "sym": "music_control",
+     "path": "work/game/audio/car_models_quads_create/base.c",
+     "sym": "car_models_quads_create",
      "key": "0x800B1B48_2",
      "status": "P",
      "why": ""
@@ -11771,7 +11771,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/near_miss_B97/music_control_calls.c",
-     "sym": "music_control",
+     "sym": "car_models_quads_create",
      "key": "0x800B1B48_3",
      "status": "P",
      "why": ""
@@ -11779,7 +11779,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/near_miss_B97/music_control_calls_O2.c",
-     "sym": "music_control",
+     "sym": "car_models_quads_create",
      "key": "0x800B1B48_4",
      "status": "P",
      "why": ""
@@ -12126,7 +12126,7 @@
    "batch": "musyx",
    "image": "game",
    "addr": "0x800B574C",
-   "name": "sound_loop_set",
+   "name": "video_options_title_box_set",
    "size": 332,
    "subsystem": "audio",
    "pop": "a",
@@ -12139,15 +12139,15 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "sound_loop_set",
+     "sym": "video_options_title_box_set",
      "key": "0x800B574C_0",
      "status": "p",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified; slice port: no address for symbol sound_effect_play"
     },
     {
      "kind": "attempt",
-     "path": "work/game/audio/sound_loop_set/base.c",
-     "sym": "sound_loop_set",
+     "path": "work/game/audio/video_options_title_box_set/base.c",
+     "sym": "video_options_title_box_set",
      "key": "0x800B574C_1",
      "status": "P",
      "why": ""
@@ -12190,7 +12190,7 @@
    "batch": "musyx",
    "image": "game",
    "addr": "0x800F8754",
-   "name": "audio_update_d",
+   "name": "results_menu_close",
    "size": 76,
    "subsystem": "audio",
    "pop": "a",
@@ -12202,8 +12202,8 @@
    "candidates": [
     {
      "kind": "attempt",
-     "path": "work/game/race/audio_update_d/base.c",
-     "sym": "audio_update_d",
+     "path": "work/game/race/results_menu_close/base.c",
+     "sym": "results_menu_close",
      "key": "0x800F8754_0",
      "status": "P",
      "why": ""
@@ -12406,7 +12406,7 @@
    "batch": "vehicle",
    "image": "game",
    "addr": "0x800930A4",
-   "name": "entity_tick_main",
+   "name": "car_exhaust_flames_update",
    "size": 2684,
    "subsystem": "physics",
    "pop": "a",
@@ -12419,15 +12419,15 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "entity_tick_main",
+     "sym": "car_exhaust_flames_update",
      "key": "0x800930A4_0",
      "status": "x",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified; slice parse: too many arguments to function call, expected single argument 'entity', have 2 arguments"
     },
     {
      "kind": "attempt",
-     "path": "work/game/entity/entity_tick_main/base.c",
-     "sym": "entity_tick_main",
+     "path": "work/game/entity/car_exhaust_flames_update/base.c",
+     "sym": "car_exhaust_flames_update",
      "key": "0x800930A4_1",
      "status": "P",
      "why": ""
@@ -12442,8 +12442,8 @@
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/frontier/w9e/entity_tick_main/best.c",
-     "sym": "entity_tick_main",
+     "path": "cloud/work/frontier/w9e/car_exhaust_flames_update/best.c",
+     "sym": "car_exhaust_flames_update",
      "key": "0x800930A4_3",
      "status": "P",
      "why": ""
@@ -12510,7 +12510,7 @@
    "batch": "vehicle",
    "image": "game",
    "addr": "0x800B93A8",
-   "name": "physics_response",
+   "name": "gate_path_lengths_compute",
    "size": 920,
    "subsystem": "physics",
    "pop": "a",
@@ -12523,7 +12523,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/near_miss_B15/physics_response_baseline.c",
-     "sym": "physics_response",
+     "sym": "gate_path_lengths_compute",
      "key": "0x800B93A8_0",
      "status": "x",
      "why": "parse: indirection requires pointer operand ('int' invalid); slice parse: indirection requires pointer operand ('int' invalid)"
@@ -12531,15 +12531,15 @@
     {
      "kind": "attempt",
      "path": "cloud/work/near_miss_B15/physics_response_recordbase.c",
-     "sym": "physics_response",
+     "sym": "gate_path_lengths_compute",
      "key": "0x800B93A8_1",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "work/game/audio/physics_response/base.c",
-     "sym": "physics_response",
+     "path": "work/game/audio/gate_path_lengths_compute/base.c",
+     "sym": "gate_path_lengths_compute",
      "key": "0x800B93A8_2",
      "status": "P",
      "why": ""
@@ -12662,7 +12662,7 @@
    "batch": "vehicle",
    "image": "game",
    "addr": "0x80090FEC",
-   "name": "entity_update_callback",
+   "name": "car_explosion_particles_update",
    "size": 2184,
    "subsystem": "physics",
    "pop": "a",
@@ -12675,15 +12675,15 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "entity_update_callback",
+     "sym": "car_explosion_particles_update",
      "key": "0x80090FEC_0",
      "status": "S",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified"
     },
     {
      "kind": "attempt",
-     "path": "work/game/entity/entity_update_callback/base.c",
-     "sym": "entity_update_callback",
+     "path": "work/game/entity/car_explosion_particles_update/base.c",
+     "sym": "car_explosion_particles_update",
      "key": "0x80090FEC_1",
      "status": "P",
      "why": ""
@@ -12698,8 +12698,8 @@
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/frontier/w10a/entity_update_callback/best.c",
-     "sym": "entity_update_callback",
+     "path": "cloud/work/frontier/w10a/car_explosion_particles_update/best.c",
+     "sym": "car_explosion_particles_update",
      "key": "0x80090FEC_3",
      "status": "P",
      "why": ""
@@ -12813,7 +12813,7 @@
    "batch": "vehicle",
    "image": "game",
    "addr": "0x800BE7BC",
-   "name": "race_position_update",
+   "name": "text_ellipsize_to_width",
    "size": 484,
    "subsystem": "race",
    "pop": "a",
@@ -12825,24 +12825,24 @@
    "candidates": [
     {
      "kind": "attempt",
-     "path": "work/game/audio/race_position_update/base.c",
-     "sym": "race_position_update",
+     "path": "work/game/audio/text_ellipsize_to_width/base.c",
+     "sym": "text_ellipsize_to_width",
      "key": "0x800BE7BC_0",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/frontier/w4c/race_position_update/best.c",
-     "sym": "race_position_update",
+     "path": "cloud/work/frontier/w4c/text_ellipsize_to_width/best.c",
+     "sym": "text_ellipsize_to_width",
      "key": "0x800BE7BC_1",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/frontier/w4c/race_position_update/a.c",
-     "sym": "race_position_update",
+     "path": "cloud/work/frontier/w4c/text_ellipsize_to_width/a.c",
+     "sym": "text_ellipsize_to_width",
      "key": "0x800BE7BC_2",
      "status": "P",
      "why": ""
@@ -12901,7 +12901,7 @@
    "batch": "vehicle",
    "image": "game",
    "addr": "0x800F4FEC",
-   "name": "assign_drones",
+   "name": "race_stats_commit_mode2",
    "size": 1236,
    "subsystem": "ai",
    "pop": "a",
@@ -12914,15 +12914,15 @@
     {
      "kind": "draft_c",
      "path": "src/game/drone.c",
-     "sym": "assign_drones",
+     "sym": "race_stats_commit_mode2",
      "key": "0x800F4FEC_0",
      "status": "p",
      "why": "port: no address for symbol mpctl; slice port: no address for symbol drone_ctl"
     },
     {
      "kind": "attempt",
-     "path": "work/game/race/assign_drones/base.c",
-     "sym": "assign_drones",
+     "path": "work/game/race/race_stats_commit_mode2/base.c",
+     "sym": "race_stats_commit_mode2",
      "key": "0x800F4FEC_1",
      "status": "P",
      "why": ""
@@ -12930,7 +12930,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/near_miss_B62/assign_drones_O2.c",
-     "sym": "assign_drones",
+     "sym": "race_stats_commit_mode2",
      "key": "0x800F4FEC_2",
      "status": "P",
      "why": ""
@@ -12938,7 +12938,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/near_miss_B62/assign_drones_native.c",
-     "sym": "assign_drones",
+     "sym": "race_stats_commit_mode2",
      "key": "0x800F4FEC_3",
      "status": "P",
      "why": ""
@@ -12949,7 +12949,7 @@
    "batch": "vehicle",
    "image": "game",
    "addr": "0x800FE080",
-   "name": "stat_race_start",
+   "name": "circuit_code_apply",
    "size": 1068,
    "subsystem": "race",
    "pop": "a",
@@ -12961,8 +12961,8 @@
    "candidates": [
     {
      "kind": "attempt",
-     "path": "work/game/race/stat_race_start/base.c",
-     "sym": "stat_race_start",
+     "path": "work/game/race/circuit_code_apply/base.c",
+     "sym": "circuit_code_apply",
      "key": "0x800FE080_0",
      "status": "P",
      "why": ""
@@ -12970,7 +12970,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/near_miss_B73/stat_race_start_dest.c",
-     "sym": "stat_race_start",
+     "sym": "circuit_code_apply",
      "key": "0x800FE080_1",
      "status": "P",
      "why": ""
@@ -12978,7 +12978,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/near_miss_B73/stat_race_start_intloops.c",
-     "sym": "stat_race_start",
+     "sym": "circuit_code_apply",
      "key": "0x800FE080_2",
      "status": "P",
      "why": ""
@@ -13077,7 +13077,7 @@
    "batch": "vehicle",
    "image": "game",
    "addr": "0x800AC3D8",
-   "name": "differential_output",
+   "name": "model_node_tree_create",
    "size": 648,
    "subsystem": "physics",
    "pop": "a",
@@ -13089,16 +13089,16 @@
    "candidates": [
     {
      "kind": "attempt",
-     "path": "work/game/physics/differential_output/base.c",
-     "sym": "differential_output",
+     "path": "work/game/physics/model_node_tree_create/base.c",
+     "sym": "model_node_tree_create",
      "key": "0x800AC3D8_0",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/frontier/w12d/differential_output/best.c",
-     "sym": "differential_output",
+     "path": "cloud/work/frontier/w12d/model_node_tree_create/best.c",
+     "sym": "model_node_tree_create",
      "key": "0x800AC3D8_1",
      "status": "P",
      "why": ""
@@ -13106,7 +13106,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/near_miss_B84/differential_output_corrected.c",
-     "sym": "differential_output",
+     "sym": "model_node_tree_create",
      "key": "0x800AC3D8_2",
      "status": "P",
      "why": ""
@@ -13157,7 +13157,7 @@
    "batch": "vehicle",
    "image": "game",
    "addr": "0x800A6404",
-   "name": "car_render_full",
+   "name": "split_views_setup_2p_full_width",
    "size": 2016,
    "subsystem": "physics",
    "pop": "a",
@@ -13170,15 +13170,15 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "car_render_full",
+     "sym": "split_views_setup_2p_full_width",
      "key": "0x800A6404_0",
      "status": "p",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified; slice port: no address for symbol entity_render_main"
     },
     {
      "kind": "attempt",
-     "path": "work/game/physics/car_render_full/base.c",
-     "sym": "car_render_full",
+     "path": "work/game/physics/split_views_setup_2p_full_width/base.c",
+     "sym": "split_views_setup_2p_full_width",
      "key": "0x800A6404_1",
      "status": "P",
      "why": ""
@@ -13186,7 +13186,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/near_miss_B102/car_render_full_address_view.c",
-     "sym": "car_render_full",
+     "sym": "split_views_setup_2p_full_width",
      "key": "0x800A6404_2",
      "status": "P",
      "why": ""
@@ -13194,7 +13194,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/near_miss_B102/car_render_full_descriptor_cursor.c",
-     "sym": "car_render_full",
+     "sym": "split_views_setup_2p_full_width",
      "key": "0x800A6404_3",
      "status": "P",
      "why": ""
@@ -13205,7 +13205,7 @@
    "batch": "vehicle",
    "image": "game",
    "addr": "0x800A6BE4",
-   "name": "wheel_render_full",
+   "name": "split_views_setup_2p_narrow",
    "size": 2072,
    "subsystem": "physics",
    "pop": "a",
@@ -13217,8 +13217,8 @@
    "candidates": [
     {
      "kind": "attempt",
-     "path": "work/game/physics/wheel_render_full/base.c",
-     "sym": "wheel_render_full",
+     "path": "work/game/physics/split_views_setup_2p_narrow/base.c",
+     "sym": "split_views_setup_2p_narrow",
      "key": "0x800A6BE4_0",
      "status": "P",
      "why": ""
@@ -13226,7 +13226,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/large_viewport/compiler/baseline_corrected.c",
-     "sym": "wheel_render_full",
+     "sym": "split_views_setup_2p_narrow",
      "key": "0x800A6BE4_1",
      "status": "P",
      "why": ""
@@ -13234,7 +13234,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/large_viewport/compiler/baseline_corrected_intptr.c",
-     "sym": "wheel_render_full",
+     "sym": "split_views_setup_2p_narrow",
      "key": "0x800A6BE4_2",
      "status": "P",
      "why": ""
@@ -13285,7 +13285,7 @@
    "batch": "vehicle",
    "image": "game",
    "addr": "0x800C46D0",
-   "name": "camera_follow_path",
+   "name": "car_orient_on_path",
    "size": 1484,
    "subsystem": "camera",
    "pop": "a",
@@ -13298,15 +13298,15 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "camera_follow_path",
+     "sym": "car_orient_on_path",
      "key": "0x800C46D0_0",
      "status": "p",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified; slice port: no address for symbol camera_script_time"
     },
     {
      "kind": "attempt",
-     "path": "work/game/state/camera_follow_path/base.c",
-     "sym": "camera_follow_path",
+     "path": "work/game/state/car_orient_on_path/base.c",
+     "sym": "car_orient_on_path",
      "key": "0x800C46D0_1",
      "status": "P",
      "why": ""
@@ -13314,7 +13314,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/frontier/dot_camera_path_contracts/group.c",
-     "sym": "camera_follow_path",
+     "sym": "car_orient_on_path",
      "key": "0x800C46D0_2",
      "status": "P",
      "why": ""
@@ -13322,7 +13322,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/ipa-groups/codex_camera_reset_b135/group.c",
-     "sym": "camera_follow_path",
+     "sym": "car_orient_on_path",
      "key": "0x800C46D0_3",
      "status": "P",
      "why": ""
@@ -13333,7 +13333,7 @@
    "batch": "vehicle",
    "image": "game",
    "addr": "0x800908A0",
-   "name": "entity_physics_update",
+   "name": "explosion_flipbook_update",
    "size": 712,
    "subsystem": "physics",
    "pop": "a",
@@ -13346,15 +13346,15 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "entity_physics_update",
+     "sym": "explosion_flipbook_update",
      "key": "0x800908A0_0",
      "status": "S",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified"
     },
     {
      "kind": "attempt",
-     "path": "work/game/entity/entity_physics_update/base.c",
-     "sym": "entity_physics_update",
+     "path": "work/game/entity/explosion_flipbook_update/base.c",
+     "sym": "explosion_flipbook_update",
      "key": "0x800908A0_1",
      "status": "P",
      "why": ""
@@ -13370,7 +13370,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/ipa-groups/codex_effect_spawner_a167/effects.c",
-     "sym": "entity_physics_update",
+     "sym": "explosion_flipbook_update",
      "key": "0x800908A0_3",
      "status": "P",
      "why": ""
@@ -13421,7 +13421,7 @@
    "batch": "vehicle",
    "image": "game",
    "addr": "0x800BE078",
-   "name": "camera_auto_follow",
+   "name": "text_draw_wrapped",
    "size": 1084,
    "subsystem": "camera",
    "pop": "a",
@@ -13434,23 +13434,23 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "camera_auto_follow",
+     "sym": "text_draw_wrapped",
      "key": "0x800BE078_0",
      "status": "S",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified"
     },
     {
      "kind": "attempt",
-     "path": "work/game/audio/camera_auto_follow/base.c",
-     "sym": "camera_auto_follow",
+     "path": "work/game/audio/text_draw_wrapped/base.c",
+     "sym": "text_draw_wrapped",
      "key": "0x800BE078_1",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/tiny_A138/camera_auto_follow.c",
-     "sym": "camera_auto_follow",
+     "path": "cloud/work/tiny_A138/text_draw_wrapped.c",
+     "sym": "text_draw_wrapped",
      "key": "0x800BE078_2",
      "status": "P",
      "why": ""
@@ -13458,7 +13458,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/tiny_A138/control.byte_distance.c",
-     "sym": "camera_auto_follow",
+     "sym": "text_draw_wrapped",
      "key": "0x800BE078_3",
      "status": "P",
      "why": ""
@@ -13709,7 +13709,7 @@
    "batch": "vehicle",
    "image": "game",
    "addr": "0x80097CA0",
-   "name": "camera_transform",
+   "name": "voices_update",
    "size": 2228,
    "subsystem": "camera",
    "pop": "a",
@@ -13722,15 +13722,15 @@
     {
      "kind": "draft_c",
      "path": "src/blob/groups/MP_TargetSteerPos/group.c",
-     "sym": "camera_transform",
+     "sym": "voices_update",
      "key": "0x80097CA0_0",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "work/game/entity/camera_transform/base.c",
-     "sym": "camera_transform",
+     "path": "work/game/entity/voices_update/base.c",
+     "sym": "voices_update",
      "key": "0x80097CA0_1",
      "status": "P",
      "why": ""
@@ -13738,7 +13738,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/ipa-groups/MP_TargetSteerPos/group.c",
-     "sym": "camera_transform",
+     "sym": "voices_update",
      "key": "0x80097CA0_2",
      "status": "P",
      "why": ""
@@ -14229,7 +14229,7 @@
    "batch": "vehicle",
    "image": "game",
    "addr": "0x800ED804",
-   "name": "world_velocity_integrate",
+   "name": "text_cmd_queue_replay",
    "size": 712,
    "subsystem": "physics",
    "pop": "a",
@@ -14242,7 +14242,7 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "world_velocity_integrate",
+     "sym": "text_cmd_queue_replay",
      "key": "0x800ED804_0",
      "status": "S",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified"
@@ -14250,15 +14250,15 @@
     {
      "kind": "draft_c",
      "path": "src/blob/groups/codex_defaults_a16/group.c",
-     "sym": "world_velocity_integrate",
+     "sym": "text_cmd_queue_replay",
      "key": "0x800ED804_1",
      "status": "p",
      "why": "port: incomplete record union __anon29; slice port: incomplete record union __anon29"
     },
     {
      "kind": "attempt",
-     "path": "work/game/menu/world_velocity_integrate/base.c",
-     "sym": "world_velocity_integrate",
+     "path": "work/game/menu/text_cmd_queue_replay/base.c",
+     "sym": "text_cmd_queue_replay",
      "key": "0x800ED804_2",
      "status": "P",
      "why": ""
@@ -14266,7 +14266,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/ipa-groups/codex_defaults_a16/group.c",
-     "sym": "world_velocity_integrate",
+     "sym": "text_cmd_queue_replay",
      "key": "0x800ED804_3",
      "status": "p",
      "why": "port: incomplete record union __anon29; slice port: incomplete record union __anon29"
@@ -14277,7 +14277,7 @@
    "batch": "vehicle",
    "image": "game",
    "addr": "0x800FBC30",
-   "name": "countdown_handler",
+   "name": "controller_missing_ticker",
    "size": 496,
    "subsystem": "race",
    "pop": "a",
@@ -14289,8 +14289,8 @@
    "candidates": [
     {
      "kind": "attempt",
-     "path": "work/game/race/countdown_handler/base.c",
-     "sym": "countdown_handler",
+     "path": "work/game/race/controller_missing_ticker/base.c",
+     "sym": "controller_missing_ticker",
      "key": "0x800FBC30_0",
      "status": "P",
      "why": ""
@@ -14349,7 +14349,7 @@
    "batch": "vehicle",
    "image": "game",
    "addr": "0x80107AF4",
-   "name": "race_finish",
+   "name": "hud_place_counter_draw",
    "size": 1000,
    "subsystem": "race",
    "pop": "a",
@@ -14362,15 +14362,15 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "race_finish",
+     "sym": "hud_place_counter_draw",
      "key": "0x80107AF4_0",
      "status": "p",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified; slice port: no address for symbol best_race_times"
     },
     {
      "kind": "attempt",
-     "path": "work/game/vehicle/race_finish/base.c",
-     "sym": "race_finish",
+     "path": "work/game/vehicle/hud_place_counter_draw/base.c",
+     "sym": "hud_place_counter_draw",
      "key": "0x80107AF4_1",
      "status": "P",
      "why": ""
@@ -14421,7 +14421,7 @@
    "batch": "vehicle",
    "image": "game",
    "addr": "0x800EDACC",
-   "name": "world_collision_response",
+   "name": "frame_task_submit",
    "size": 540,
    "subsystem": "physics",
    "pop": "a",
@@ -14434,15 +14434,15 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "world_collision_response",
+     "sym": "frame_task_submit",
      "key": "0x800EDACC_0",
      "status": "S",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified"
     },
     {
      "kind": "attempt",
-     "path": "work/game/menu/world_collision_response/base.c",
-     "sym": "world_collision_response",
+     "path": "work/game/menu/frame_task_submit/base.c",
+     "sym": "frame_task_submit",
      "key": "0x800EDACC_1",
      "status": "P",
      "why": ""
@@ -14450,7 +14450,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/near_miss_B63/world_collision_response_O2.c",
-     "sym": "world_collision_response",
+     "sym": "frame_task_submit",
      "key": "0x800EDACC_2",
      "status": "P",
      "why": ""
@@ -14458,7 +14458,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/near_miss_B63/world_collision_response_native.c",
-     "sym": "world_collision_response",
+     "sym": "frame_task_submit",
      "key": "0x800EDACC_3",
      "status": "P",
      "why": ""
@@ -14469,7 +14469,7 @@
    "batch": "vehicle",
    "image": "game",
    "addr": "0x800FECA4",
-   "name": "game_timer_display",
+   "name": "audio_options_boxes_create_once",
    "size": 352,
    "subsystem": "race",
    "pop": "a",
@@ -14482,15 +14482,15 @@
     {
      "kind": "draft_c",
      "path": "src/blob/groups/credits_scroll_grp/gr3_d.c",
-     "sym": "game_timer_display",
+     "sym": "audio_options_boxes_create_once",
      "key": "0x800FECA4_0",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "work/libultra/timer/game_timer_display/base.c",
-     "sym": "game_timer_display",
+     "path": "work/libultra/timer/audio_options_boxes_create_once/base.c",
+     "sym": "audio_options_boxes_create_once",
      "key": "0x800FECA4_1",
      "status": "P",
      "why": ""
@@ -14498,7 +14498,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/s20261004/E/gr3_d.c",
-     "sym": "game_timer_display",
+     "sym": "audio_options_boxes_create_once",
      "key": "0x800FECA4_2",
      "status": "P",
      "why": ""
@@ -14506,7 +14506,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/s20261004/E/oc2.c",
-     "sym": "game_timer_display",
+     "sym": "audio_options_boxes_create_once",
      "key": "0x800FECA4_3",
      "status": "P",
      "why": ""
@@ -14653,7 +14653,7 @@
    "batch": "vehicle",
    "image": "game",
    "addr": "0x800B8820",
-   "name": "particle_collision",
+   "name": "video_options_screen_setup",
    "size": 1012,
    "subsystem": "track",
    "pop": "a",
@@ -14665,8 +14665,8 @@
    "candidates": [
     {
      "kind": "attempt",
-     "path": "work/game/audio/particle_collision/base.c",
-     "sym": "particle_collision",
+     "path": "work/game/audio/video_options_screen_setup/base.c",
+     "sym": "video_options_screen_setup",
      "key": "0x800B8820_0",
      "status": "P",
      "why": ""
@@ -14917,7 +14917,7 @@
    "batch": "ui",
    "image": "game",
    "addr": "0x800AD734",
-   "name": "input_process_controller",
+   "name": "trk_poly_segment_test",
    "size": 1452,
    "subsystem": "input",
    "pop": "a",
@@ -14930,7 +14930,7 @@
     {
      "kind": "draft_c",
      "path": "src/blob/groups/func_800AD4C8/group.c",
-     "sym": "input_process_controller",
+     "sym": "trk_poly_segment_test",
      "key": "0x800AD734_0",
      "status": "P",
      "why": ""
@@ -14938,7 +14938,7 @@
     {
      "kind": "draft_c",
      "path": "src/blob/groups/frontier_entity_update/group.c",
-     "sym": "input_process_controller",
+     "sym": "trk_poly_segment_test",
      "key": "0x800AD734_1",
      "status": "P",
      "why": ""
@@ -14946,15 +14946,15 @@
     {
      "kind": "provisional",
      "path": "cloud/work/frontier/w1g/groups/func_800AD4C8/group.c",
-     "sym": "input_process_controller",
+     "sym": "trk_poly_segment_test",
      "key": "0x800AD734_2",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "work/game/physics/input_process_controller/base.c",
-     "sym": "input_process_controller",
+     "path": "work/game/physics/trk_poly_segment_test/base.c",
+     "sym": "trk_poly_segment_test",
      "key": "0x800AD734_3",
      "status": "P",
      "why": ""
@@ -14962,7 +14962,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/r5_g/ipc_e.c",
-     "sym": "input_process_controller",
+     "sym": "trk_poly_segment_test",
      "key": "0x800AD734_4",
      "status": "x",
      "why": "parse: unknown type name 's16'; slice parse: unknown type name 's16'"
@@ -14970,7 +14970,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/r5_g/ipc_not.c",
-     "sym": "input_process_controller",
+     "sym": "trk_poly_segment_test",
      "key": "0x800AD734_5",
      "status": "x",
      "why": "parse: unknown type name 's16'; slice parse: unknown type name 's16'"
@@ -15189,7 +15189,7 @@
    "batch": "ui",
    "image": "game",
    "addr": "0x800D58CC",
-   "name": "records_screen",
+   "name": "race_hud_release",
    "size": 312,
    "subsystem": "frontend",
    "pop": "a",
@@ -15202,31 +15202,31 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "records_screen",
+     "sym": "race_hud_release",
      "key": "0x800D58CC_0",
      "status": "p",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified; slice port: no address for symbol ghost_data_buffer"
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/near-miss/records_screen/base.c",
-     "sym": "records_screen",
+     "path": "cloud/work/near-miss/race_hud_release/base.c",
+     "sym": "race_hud_release",
      "key": "0x800D58CC_1",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "work/game/ai/records_screen/base.c",
-     "sym": "records_screen",
+     "path": "work/game/ai/race_hud_release/base.c",
+     "sym": "race_hud_release",
      "key": "0x800D58CC_2",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/tiny_A121/records_screen.c",
-     "sym": "records_screen",
+     "path": "cloud/work/tiny_A121/race_hud_release.c",
+     "sym": "race_hud_release",
      "key": "0x800D58CC_3",
      "status": "P",
      "why": ""
@@ -15381,7 +15381,7 @@
    "batch": "ui",
    "image": "game",
    "addr": "0x800D6698",
-   "name": "credits_screen",
+   "name": "audio_options_exit",
    "size": 296,
    "subsystem": "frontend",
    "pop": "a",
@@ -15394,23 +15394,23 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "credits_screen",
+     "sym": "audio_options_exit",
      "key": "0x800D6698_0",
      "status": "p",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified; slice port: no address for symbol animation_update"
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/near-miss/credits_screen/base.c",
-     "sym": "credits_screen",
+     "path": "cloud/work/near-miss/audio_options_exit/base.c",
+     "sym": "audio_options_exit",
      "key": "0x800D6698_1",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "work/game/ai/credits_screen/base.c",
-     "sym": "credits_screen",
+     "path": "work/game/ai/audio_options_exit/base.c",
+     "sym": "audio_options_exit",
      "key": "0x800D6698_2",
      "status": "P",
      "why": ""
@@ -15421,7 +15421,7 @@
    "batch": "ui",
    "image": "game",
    "addr": "0x800FF724",
-   "name": "game_results_input",
+   "name": "results_menu_row_blit_update",
    "size": 1732,
    "subsystem": "input",
    "pop": "a",
@@ -15433,8 +15433,8 @@
    "candidates": [
     {
      "kind": "attempt",
-     "path": "work/game/race/game_results_input/base.c",
-     "sym": "game_results_input",
+     "path": "work/game/race/results_menu_row_blit_update/base.c",
+     "sym": "results_menu_row_blit_update",
      "key": "0x800FF724_0",
      "status": "P",
      "why": ""
@@ -15442,7 +15442,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/large_hud_marker/reconstruction/baseline.c",
-     "sym": "game_results_input",
+     "sym": "results_menu_row_blit_update",
      "key": "0x800FF724_1",
      "status": "P",
      "why": ""
@@ -15450,7 +15450,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/large_hud_marker/compiler/root_m2c_complete.c",
-     "sym": "game_results_input",
+     "sym": "results_menu_row_blit_update",
      "key": "0x800FF724_2",
      "status": "P",
      "why": ""
@@ -15461,7 +15461,7 @@
    "batch": "ui",
    "image": "game",
    "addr": "0x800AF06C",
-   "name": "save_write_data",
+   "name": "blast_effect_spawn",
    "size": 1200,
    "subsystem": "modes",
    "pop": "a",
@@ -15474,15 +15474,15 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "save_write_data",
+     "sym": "blast_effect_spawn",
      "key": "0x800AF06C_0",
      "status": "S",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified"
     },
     {
      "kind": "attempt",
-     "path": "work/game/physics/save_write_data/base.c",
-     "sym": "save_write_data",
+     "path": "work/game/physics/blast_effect_spawn/base.c",
+     "sym": "blast_effect_spawn",
      "key": "0x800AF06C_1",
      "status": "P",
      "why": ""
@@ -15490,7 +15490,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/frontier/dot_cone_start_donor_20261005/host.c",
-     "sym": "save_write_data",
+     "sym": "blast_effect_spawn",
      "key": "0x800AF06C_2",
      "status": "p",
      "why": "port: clang parse failed: /private/tmp/claude-501/-Users-joshuagross--claude-spares-spare-KKolum/cad4f295-4e49-4feb-bc05-f342dcf7d7d6/scratchpad/p; slice port: clang parse failed: /private/tmp/claude-501/-Users-joshuagross--claude-spares-spare-KKolum/cad4f295-4e49-4feb-bc05-f342dcf7d7d6/scratchpad/p"
@@ -16025,7 +16025,7 @@
     },
     {
      "kind": "draft_c",
-     "path": "src/blob/groups/menu_save_options/group.c",
+     "path": "src/blob/groups/profile_slots_init/group.c",
      "sym": "draw_speedometer",
      "key": "0x800C7818_1",
      "status": "P",
@@ -16113,7 +16113,7 @@
    "candidates": [
     {
      "kind": "draft_c",
-     "path": "src/blob/groups/menu_save_options/group.c",
+     "path": "src/blob/groups/profile_slots_init/group.c",
      "sym": "func_800CD104",
      "key": "0x800CD104_0",
      "status": "P",
@@ -16325,7 +16325,7 @@
    "batch": "ui",
    "image": "game",
    "addr": "0x800DC88C",
-   "name": "attract_mode_handler",
+   "name": "prompt_box_title_draw",
    "size": 264,
    "subsystem": "frontend",
    "pop": "a",
@@ -16337,8 +16337,8 @@
    "candidates": [
     {
      "kind": "attempt",
-     "path": "work/game/ai/attract_mode_handler/base.c",
-     "sym": "attract_mode_handler",
+     "path": "work/game/ai/prompt_box_title_draw/base.c",
+     "sym": "prompt_box_title_draw",
      "key": "0x800DC88C_0",
      "status": "P",
      "why": ""
@@ -16349,7 +16349,7 @@
    "batch": "ui",
    "image": "game",
    "addr": "0x800DC99C",
-   "name": "attract_demo_handler",
+   "name": "prompt_box_title_three_options_draw",
    "size": 820,
    "subsystem": "frontend",
    "pop": "a",
@@ -16361,8 +16361,8 @@
    "candidates": [
     {
      "kind": "attempt",
-     "path": "work/game/ai/attract_demo_handler/base.c",
-     "sym": "attract_demo_handler",
+     "path": "work/game/ai/prompt_box_title_three_options_draw/base.c",
+     "sym": "prompt_box_title_three_options_draw",
      "key": "0x800DC99C_0",
      "status": "P",
      "why": ""
@@ -16373,7 +16373,7 @@
    "batch": "ui",
    "image": "game",
    "addr": "0x800DCDF4",
-   "name": "attract_video_handler",
+   "name": "prompt_box_title_two_options_draw",
    "size": 692,
    "subsystem": "frontend",
    "pop": "a",
@@ -16385,8 +16385,8 @@
    "candidates": [
     {
      "kind": "attempt",
-     "path": "work/game/ai/attract_video_handler/base.c",
-     "sym": "attract_video_handler",
+     "path": "work/game/ai/prompt_box_title_two_options_draw/base.c",
+     "sym": "prompt_box_title_two_options_draw",
      "key": "0x800DCDF4_0",
      "status": "P",
      "why": ""
@@ -16459,7 +16459,7 @@
    "batch": "ui",
    "image": "game",
    "addr": "0x800DD4AC",
-   "name": "control_settings",
+   "name": "prompt_box_update",
    "size": 2552,
    "subsystem": "frontend",
    "pop": "a",
@@ -16472,15 +16472,15 @@
     {
      "kind": "draft_c",
      "path": "src/blob/groups/codex_control_settings_a4/group.c",
-     "sym": "control_settings",
+     "sym": "prompt_box_update",
      "key": "0x800DD4AC_0",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "work/game/ai/control_settings/base.c",
-     "sym": "control_settings",
+     "path": "work/game/ai/prompt_box_update/base.c",
+     "sym": "prompt_box_update",
      "key": "0x800DD4AC_1",
      "status": "P",
      "why": ""
@@ -16495,8 +16495,8 @@
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/bigfish/seeds/control_settings.m2c.c",
-     "sym": "control_settings",
+     "path": "cloud/work/bigfish/seeds/prompt_box_update.m2c.c",
+     "sym": "prompt_box_update",
      "key": "0x800DD4AC_3",
      "status": "x",
      "why": "parse: unknown type name 'M2C_UNK'; slice parse: unknown type name 'M2C_UNK'"
@@ -16507,7 +16507,7 @@
    "batch": "ui",
    "image": "game",
    "addr": "0x800EDDC0",
-   "name": "attract_or_transition",
+   "name": "gfx_frame_begin",
    "size": 2076,
    "subsystem": "frontend",
    "pop": "a",
@@ -16519,8 +16519,8 @@
    "candidates": [
     {
      "kind": "attempt",
-     "path": "work/game/menu/attract_or_transition/base.c",
-     "sym": "attract_or_transition",
+     "path": "work/game/menu/gfx_frame_begin/base.c",
+     "sym": "gfx_frame_begin",
      "key": "0x800EDDC0_0",
      "status": "P",
      "why": ""
@@ -16528,7 +16528,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/near_miss_B136/attract_or_transition_O2.c",
-     "sym": "attract_or_transition",
+     "sym": "gfx_frame_begin",
      "key": "0x800EDDC0_1",
      "status": "P",
      "why": ""
@@ -16536,7 +16536,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/near_miss_B136/attract_or_transition_dispatch.c",
-     "sym": "attract_or_transition",
+     "sym": "gfx_frame_begin",
      "key": "0x800EDDC0_2",
      "status": "P",
      "why": ""
@@ -16754,7 +16754,7 @@
    "batch": "ui",
    "image": "game",
    "addr": "0x800FD024",
-   "name": "debug_collision",
+   "name": "attract_state_run",
    "size": 532,
    "subsystem": "frontend",
    "pop": "a",
@@ -16767,15 +16767,15 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "debug_collision",
+     "sym": "attract_state_run",
      "key": "0x800FD024_0",
      "status": "p",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified; slice port: no address for symbol stunt_menu_selection"
     },
     {
      "kind": "attempt",
-     "path": "work/game/race/debug_collision/base.c",
-     "sym": "debug_collision",
+     "path": "work/game/race/attract_state_run/base.c",
+     "sym": "attract_state_run",
      "key": "0x800FD024_1",
      "status": "P",
      "why": ""
@@ -16783,7 +16783,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/ipa-groups/codex_state_caller_a166/caller.c",
-     "sym": "debug_collision",
+     "sym": "attract_state_run",
      "key": "0x800FD024_2",
      "status": "P",
      "why": ""
@@ -16791,7 +16791,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/ipa-groups/codex_state_calleronly_a166/caller.c",
-     "sym": "debug_collision",
+     "sym": "attract_state_run",
      "key": "0x800FD024_3",
      "status": "P",
      "why": ""
@@ -17154,7 +17154,7 @@
    "batch": "world",
    "image": "game",
    "addr": "0x800954A8",
-   "name": "gfx_setup_e700",
+   "name": "snd_cmd_music_fade_handle",
    "size": 128,
    "subsystem": "render",
    "pop": "a",
@@ -17166,8 +17166,8 @@
    "candidates": [
     {
      "kind": "attempt",
-     "path": "work/game/entity/gfx_setup_e700/base.c",
-     "sym": "gfx_setup_e700",
+     "path": "work/game/entity/snd_cmd_music_fade_handle/base.c",
+     "sym": "snd_cmd_music_fade_handle",
      "key": "0x800954A8_0",
      "status": "P",
      "why": ""
@@ -17175,7 +17175,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/ipa-groups/codex_audio_queue_a31/group.c",
-     "sym": "gfx_setup_e700",
+     "sym": "snd_cmd_music_fade_handle",
      "key": "0x800954A8_1",
      "status": "P",
      "why": ""
@@ -17183,7 +17183,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/ipa-groups/codex_audio_state_b113/group.c",
-     "sym": "gfx_setup_e700",
+     "sym": "snd_cmd_music_fade_handle",
      "key": "0x800954A8_2",
      "status": "P",
      "why": ""
@@ -17474,7 +17474,7 @@
    "batch": "world",
    "image": "game",
    "addr": "0x80091874",
-   "name": "entity_anim_texture",
+   "name": "car_anim_slot_update",
    "size": 636,
    "subsystem": "objects",
    "pop": "a",
@@ -17487,23 +17487,23 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "entity_anim_texture",
+     "sym": "car_anim_slot_update",
      "key": "0x80091874_0",
      "status": "p",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified; slice port: no address for symbol sound_param_set"
     },
     {
      "kind": "draft_c",
-     "path": "src/blob/groups/codex_visual_tire_module_20261002/entity_anim_texture.c",
-     "sym": "entity_anim_texture",
+     "path": "src/blob/groups/codex_visual_tire_module_20261002/car_anim_slot_update.c",
+     "sym": "car_anim_slot_update",
      "key": "0x80091874_1",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "work/game/entity/entity_anim_texture/base.c",
-     "sym": "entity_anim_texture",
+     "path": "work/game/entity/car_anim_slot_update/base.c",
+     "sym": "car_anim_slot_update",
      "key": "0x80091874_2",
      "status": "P",
      "why": ""
@@ -17518,8 +17518,8 @@
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/frontier/w5c/entity_anim_texture/best.c",
-     "sym": "entity_anim_texture",
+     "path": "cloud/work/frontier/w5c/car_anim_slot_update/best.c",
+     "sym": "car_anim_slot_update",
      "key": "0x80091874_4",
      "status": "P",
      "why": ""
@@ -17530,7 +17530,7 @@
    "batch": "world",
    "image": "game",
    "addr": "0x800F497C",
-   "name": "graphics_chunk",
+   "name": "profile_battle_stats_accumulate",
    "size": 528,
    "subsystem": "unknown",
    "pop": "a",
@@ -17542,16 +17542,16 @@
    "candidates": [
     {
      "kind": "attempt",
-     "path": "cloud/work/near-miss/graphics_chunk/base.c",
-     "sym": "graphics_chunk",
+     "path": "cloud/work/near-miss/profile_battle_stats_accumulate/base.c",
+     "sym": "profile_battle_stats_accumulate",
      "key": "0x800F497C_0",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "work/game/race/graphics_chunk/base.c",
-     "sym": "graphics_chunk",
+     "path": "work/game/race/profile_battle_stats_accumulate/base.c",
+     "sym": "profile_battle_stats_accumulate",
      "key": "0x800F497C_1",
      "status": "P",
      "why": ""
@@ -17559,7 +17559,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/near_miss_B61/graphics_chunk_O2.c",
-     "sym": "graphics_chunk",
+     "sym": "profile_battle_stats_accumulate",
      "key": "0x800F497C_2",
      "status": "P",
      "why": ""
@@ -17570,7 +17570,7 @@
    "batch": "world",
    "image": "game",
    "addr": "0x800F54C0",
-   "name": "place_cars_in_order",
+   "name": "race_distance_stats_commit",
    "size": 544,
    "subsystem": "unknown",
    "pop": "a",
@@ -17583,15 +17583,15 @@
     {
      "kind": "draft_c",
      "path": "src/game/drone.c",
-     "sym": "place_cars_in_order",
+     "sym": "race_distance_stats_commit",
      "key": "0x800F54C0_0",
      "status": "p",
      "why": "port: no address for symbol num_active_cars; slice port: no address for symbol num_active_cars"
     },
     {
      "kind": "attempt",
-     "path": "work/game/race/place_cars_in_order/base.c",
-     "sym": "place_cars_in_order",
+     "path": "work/game/race/race_distance_stats_commit/base.c",
+     "sym": "race_distance_stats_commit",
      "key": "0x800F54C0_1",
      "status": "P",
      "why": ""
@@ -17599,7 +17599,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/near_miss_B56/place_cars_in_order_accumulate.c",
-     "sym": "place_cars_in_order",
+     "sym": "race_distance_stats_commit",
      "key": "0x800F54C0_2",
      "status": "P",
      "why": ""
@@ -17607,7 +17607,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/near_miss_B56/place_cars_in_order_byte.c",
-     "sym": "place_cars_in_order",
+     "sym": "race_distance_stats_commit",
      "key": "0x800F54C0_3",
      "status": "P",
      "why": ""
@@ -17698,7 +17698,7 @@
    "batch": "world",
    "image": "game",
    "addr": "0x800B8374",
-   "name": "particle_lifetime_set",
+   "name": "view_frame_quads_create",
    "size": 732,
    "subsystem": "effects",
    "pop": "a",
@@ -17710,24 +17710,24 @@
    "candidates": [
     {
      "kind": "attempt",
-     "path": "work/game/audio/particle_lifetime_set/base.c",
-     "sym": "particle_lifetime_set",
+     "path": "work/game/audio/view_frame_quads_create/base.c",
+     "sym": "view_frame_quads_create",
      "key": "0x800B8374_0",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/frontier/w10b/particle_lifetime_set/base.c",
-     "sym": "particle_lifetime_set",
+     "path": "cloud/work/frontier/w10b/view_frame_quads_create/base.c",
+     "sym": "view_frame_quads_create",
      "key": "0x800B8374_1",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/frontier/w10b/particle_lifetime_set/best.c",
-     "sym": "particle_lifetime_set",
+     "path": "cloud/work/frontier/w10b/view_frame_quads_create/best.c",
+     "sym": "view_frame_quads_create",
      "key": "0x800B8374_2",
      "status": "P",
      "why": ""
@@ -18266,7 +18266,7 @@
    "batch": "world",
    "image": "game",
    "addr": "0x800B8650",
-   "name": "particle_render",
+   "name": "video_options_names_layout",
    "size": 448,
    "subsystem": "effects",
    "pop": "a",
@@ -18278,8 +18278,8 @@
    "candidates": [
     {
      "kind": "attempt",
-     "path": "work/game/audio/particle_render/base.c",
-     "sym": "particle_render",
+     "path": "work/game/audio/video_options_names_layout/base.c",
+     "sym": "video_options_names_layout",
      "key": "0x800B8650_0",
      "status": "P",
      "why": ""
@@ -18290,7 +18290,7 @@
    "batch": "world",
    "image": "game",
    "addr": "0x800DA174",
-   "name": "time_result_display",
+   "name": "options_title_box_place",
    "size": 332,
    "subsystem": "render",
    "pop": "a",
@@ -18303,7 +18303,7 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "time_result_display",
+     "sym": "options_title_box_place",
      "key": "0x800DA174_0",
      "status": "p",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified; slice port: string literal \"%d:%02d.%02d\" found 0 times (need link map)"
@@ -18311,23 +18311,23 @@
     {
      "kind": "draft_c",
      "path": "src/blob/groups/credits_scroll_grp/gr3_c.c",
-     "sym": "time_result_display",
+     "sym": "options_title_box_place",
      "key": "0x800DA174_1",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "work/game/ai/time_result_display/base.c",
-     "sym": "time_result_display",
+     "path": "work/game/ai/options_title_box_place/base.c",
+     "sym": "options_title_box_place",
      "key": "0x800DA174_2",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/s20261004/E/credits_scroll.c",
-     "sym": "time_result_display",
+     "path": "cloud/work/s20261004/E/audio_options_title_box_set.c",
+     "sym": "options_title_box_place",
      "key": "0x800DA174_3",
      "status": "P",
      "why": ""
@@ -18335,7 +18335,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/s20261004/E/gr3_c.c",
-     "sym": "time_result_display",
+     "sym": "options_title_box_place",
      "key": "0x800DA174_4",
      "status": "P",
      "why": ""
@@ -18386,7 +18386,7 @@
    "batch": "world",
    "image": "game",
    "addr": "0x800EEDB0",
-   "name": "emitter_update",
+   "name": "hud_time_remaining_clock",
    "size": 1240,
    "subsystem": "effects",
    "pop": "a",
@@ -18406,8 +18406,8 @@
     },
     {
      "kind": "attempt",
-     "path": "work/game/menu/emitter_update/base.c",
-     "sym": "emitter_update",
+     "path": "work/game/menu/hud_time_remaining_clock/base.c",
+     "sym": "hud_time_remaining_clock",
      "key": "0x800EEDB0_1",
      "status": "P",
      "why": ""
@@ -18911,7 +18911,7 @@
    "batch": "world",
    "image": "game",
    "addr": "0x800FF298",
-   "name": "game_results_render",
+   "name": "audio_options_draw",
    "size": 1164,
    "subsystem": "render",
    "pop": "a",
@@ -18923,8 +18923,8 @@
    "candidates": [
     {
      "kind": "attempt",
-     "path": "work/game/race/game_results_render/base.c",
-     "sym": "game_results_render",
+     "path": "work/game/race/audio_options_draw/base.c",
+     "sym": "audio_options_draw",
      "key": "0x800FF298_0",
      "status": "P",
      "why": ""
@@ -19006,7 +19006,7 @@
    "batch": "world",
    "image": "game",
    "addr": "0x800F0100",
-   "name": "skid_mark_render",
+   "name": "race_hud_and_hint_update",
    "size": 1396,
    "subsystem": "effects",
    "pop": "a",
@@ -19019,15 +19019,15 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "skid_mark_render",
+     "sym": "race_hud_and_hint_update",
      "key": "0x800F0100_0",
      "status": "p",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified; slice port: no address for symbol skid_mark_count"
     },
     {
      "kind": "attempt",
-     "path": "work/game/race/skid_mark_render/base.c",
-     "sym": "skid_mark_render",
+     "path": "work/game/race/race_hud_and_hint_update/base.c",
+     "sym": "race_hud_and_hint_update",
      "key": "0x800F0100_1",
      "status": "P",
      "why": ""
@@ -19118,7 +19118,7 @@
    "batch": "world",
    "image": "game",
    "addr": "0x800FB2C8",
-   "name": "display_list_flush",
+   "name": "race_prepare_step",
    "size": 2356,
    "subsystem": "render",
    "pop": "a",
@@ -19131,15 +19131,15 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "display_list_flush",
+     "sym": "race_prepare_step",
      "key": "0x800FB2C8_0",
      "status": "p",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified; slice port: no address for symbol gfx_task"
     },
     {
      "kind": "attempt",
-     "path": "work/game/race/display_list_flush/base.c",
-     "sym": "display_list_flush",
+     "path": "work/game/race/race_prepare_step/base.c",
+     "sym": "race_prepare_step",
      "key": "0x800FB2C8_1",
      "status": "P",
      "why": ""
@@ -19374,7 +19374,7 @@
    "batch": "loop",
    "image": "game",
    "addr": "0x800FAF6C",
-   "name": "init_state_continue",
+   "name": "race_slot_configs_assign",
    "size": 712,
    "subsystem": "game_loop",
    "pop": "a",
@@ -19386,24 +19386,24 @@
    "candidates": [
     {
      "kind": "attempt",
-     "path": "work/game/race/init_state_continue/base.c",
-     "sym": "init_state_continue",
+     "path": "work/game/race/race_slot_configs_assign/base.c",
+     "sym": "race_slot_configs_assign",
      "key": "0x800FAF6C_0",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/frontier/w2e/init_state_continue/best.c",
-     "sym": "init_state_continue",
+     "path": "cloud/work/frontier/w2e/race_slot_configs_assign/best.c",
+     "sym": "race_slot_configs_assign",
      "key": "0x800FAF6C_1",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/frontier/w2e/init_state_continue/best_prev_57rows.c",
-     "sym": "init_state_continue",
+     "path": "cloud/work/frontier/w2e/race_slot_configs_assign/best_prev_57rows.c",
+     "sym": "race_slot_configs_assign",
      "key": "0x800FAF6C_2",
      "status": "P",
      "why": ""
@@ -19414,7 +19414,7 @@
    "batch": "loop",
    "image": "game",
    "addr": "0x8008D120",
-   "name": "entity_process_main",
+   "name": "car_shadow_quad_update",
    "size": 1424,
    "subsystem": "game_loop",
    "pop": "a",
@@ -19427,31 +19427,31 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "entity_process_main",
+     "sym": "car_shadow_quad_update",
      "key": "0x8008D120_0",
      "status": "S",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified"
     },
     {
      "kind": "attempt",
-     "path": "work/game/render/entity_process_main/base.c",
-     "sym": "entity_process_main",
+     "path": "work/game/render/car_shadow_quad_update/base.c",
+     "sym": "car_shadow_quad_update",
      "key": "0x8008D120_1",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/frontier/w10a/entity_process_main/best.c",
-     "sym": "entity_process_main",
+     "path": "cloud/work/frontier/w10a/car_shadow_quad_update/best.c",
+     "sym": "car_shadow_quad_update",
      "key": "0x8008D120_2",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "cloud/work/frontier/w10a/entity_process_main/w1b_best.c",
-     "sym": "entity_process_main",
+     "path": "cloud/work/frontier/w10a/car_shadow_quad_update/w1b_best.c",
+     "sym": "car_shadow_quad_update",
      "key": "0x8008D120_3",
      "status": "P",
      "why": ""
@@ -19758,7 +19758,7 @@
    "batch": "loop",
    "image": "game",
    "addr": "0x800C69C0",
-   "name": "entity_iterate",
+   "name": "pos_pull_toward_target_if_blocked",
    "size": 224,
    "subsystem": "game_loop",
    "pop": "a",
@@ -19771,15 +19771,15 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "entity_iterate",
+     "sym": "pos_pull_toward_target_if_blocked",
      "key": "0x800C69C0_0",
      "status": "S",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified"
     },
     {
      "kind": "attempt",
-     "path": "work/game/state/entity_iterate/base.c",
-     "sym": "entity_iterate",
+     "path": "work/game/state/pos_pull_toward_target_if_blocked/base.c",
+     "sym": "pos_pull_toward_target_if_blocked",
      "key": "0x800C69C0_1",
      "status": "P",
      "why": ""
@@ -19787,7 +19787,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/near_miss_B76/entity_iterate_O2.c",
-     "sym": "entity_iterate",
+     "sym": "pos_pull_toward_target_if_blocked",
      "key": "0x800C69C0_2",
      "status": "P",
      "why": ""
@@ -19795,7 +19795,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/near_miss_B76/entity_iterate_native.c",
-     "sym": "entity_iterate",
+     "sym": "pos_pull_toward_target_if_blocked",
      "key": "0x800C69C0_3",
      "status": "P",
      "why": ""
@@ -20153,7 +20153,7 @@
    "candidates": [
     {
      "kind": "draft_c",
-     "path": "src/blob/groups/entity_flag_check/group.c",
+     "path": "src/blob/groups/event_free/group.c",
      "sym": "func_800988D8",
      "key": "0x800988D8_0",
      "status": "P",
@@ -20812,7 +20812,7 @@
    "batch": "loop",
    "image": "game",
    "addr": "0x800EDCE8",
-   "name": "world_trigger_check",
+   "name": "text_style_reset",
    "size": 216,
    "subsystem": "game_loop",
    "pop": "a",
@@ -20825,7 +20825,7 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "world_trigger_check",
+     "sym": "text_style_reset",
      "key": "0x800EDCE8_0",
      "status": "p",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified; slice port: no address for symbol trigger_count"
@@ -20833,15 +20833,15 @@
     {
      "kind": "draft_c",
      "path": "src/blob/groups/codex_defaults_a16/group.c",
-     "sym": "world_trigger_check",
+     "sym": "text_style_reset",
      "key": "0x800EDCE8_1",
      "status": "P",
      "why": ""
     },
     {
      "kind": "attempt",
-     "path": "work/game/menu/world_trigger_check/base.c",
-     "sym": "world_trigger_check",
+     "path": "work/game/menu/text_style_reset/base.c",
+     "sym": "text_style_reset",
      "key": "0x800EDCE8_2",
      "status": "P",
      "why": ""
@@ -20849,7 +20849,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/dot_selector_d9058_20261006/context.c",
-     "sym": "world_trigger_check",
+     "sym": "text_style_reset",
      "key": "0x800EDCE8_3",
      "status": "P",
      "why": ""
@@ -20857,7 +20857,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/game_C104/group_complete_callers.c",
-     "sym": "world_trigger_check",
+     "sym": "text_style_reset",
      "key": "0x800EDCE8_4",
      "status": "P",
      "why": ""
@@ -20898,7 +20898,7 @@
    "batch": "loop",
    "image": "game",
    "addr": "0x800FEE04",
-   "name": "game_results_update",
+   "name": "audio_options_slide_draw",
    "size": 1172,
    "subsystem": "game_loop",
    "pop": "a",
@@ -20910,8 +20910,8 @@
    "candidates": [
     {
      "kind": "attempt",
-     "path": "work/game/race/game_results_update/base.c",
-     "sym": "game_results_update",
+     "path": "work/game/race/audio_options_slide_draw/base.c",
+     "sym": "audio_options_slide_draw",
      "key": "0x800FEE04_0",
      "status": "P",
      "why": ""
@@ -21168,7 +21168,7 @@
    "batch": "loop",
    "image": "game",
    "addr": "0x800EE5DC",
-   "name": "world_trigger_activate",
+   "name": "frame_event_dispatch",
    "size": 464,
    "subsystem": "game_loop",
    "pop": "a",
@@ -21181,15 +21181,15 @@
     {
      "kind": "draft_c",
      "path": "src/game/game.c",
-     "sym": "world_trigger_activate",
+     "sym": "frame_event_dispatch",
      "key": "0x800EE5DC_0",
      "status": "x",
      "why": "parse: too few arguments to function call, single argument 'pos' was not specified; slice parse: too many arguments to function call, expected 0, have 1"
     },
     {
      "kind": "attempt",
-     "path": "work/game/menu/world_trigger_activate/base.c",
-     "sym": "world_trigger_activate",
+     "path": "work/game/menu/frame_event_dispatch/base.c",
+     "sym": "frame_event_dispatch",
      "key": "0x800EE5DC_1",
      "status": "P",
      "why": ""
@@ -21197,7 +21197,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/near_miss_B101/world_trigger_activate_address_views.c",
-     "sym": "world_trigger_activate",
+     "sym": "frame_event_dispatch",
      "key": "0x800EE5DC_2",
      "status": "P",
      "why": ""
@@ -21205,7 +21205,7 @@
     {
      "kind": "attempt",
      "path": "cloud/work/near_miss_B101/world_trigger_activate_address_views_O2.c",
-     "sym": "world_trigger_activate",
+     "sym": "frame_event_dispatch",
      "key": "0x800EE5DC_3",
      "status": "P",
      "why": ""

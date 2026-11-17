@@ -62,7 +62,7 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
     }
     u32 pool = CI(0x80097470u, "ii", "heap_alloc", 2, A(0), A((u32)(pp_ld_s32(cnt) * 0x44)));
     pp_st_u32(0x80110244u, pool);
-    CV(0x800962D4u, "ii", "heap_clear", 2, A(pool), A(0));
+    CV(0x800962D4u, "ii", "heap_block_use_count_adjust", 2, A(pool), A(0));
     s32 n = pp_ld_s32(cnt);
     const u32 l1 = 0x80143FF8u;
     list_head_init(l1);
@@ -70,7 +70,7 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
     list_head_init(0x80144C50u);
     u32 pool2 = CI(0x80097470u, "ii", "heap_alloc", 2, A(0), A((u32)(n * 3 * 4)));
     pp_st_u32(0x80110248u, pool2);
-    CV(0x800962D4u, "ii", "heap_clear", 2, A(pool2), A(0));
+    CV(0x800962D4u, "ii", "heap_block_use_count_adjust", 2, A(pool2), A(0));
     pp_st_u32(0x80143F58u, 0x8009539Cu);
     pp_st_u32(0x80143F58u + 8, 0);
     pp_st_u32(0x80143F58u + 4, 0);
@@ -101,7 +101,7 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
     pp_st_s32(0x80146104u, lim - 1);
     u32 pool3 = CI(0x80097470u, "ii", "heap_alloc", 2, A(0), A(0x168));
     pp_st_u32(0x80110270u, pool3);
-    CV(0x800962D4u, "ii", "heap_clear", 2, A(pool3), A(0));
+    CV(0x800962D4u, "ii", "heap_block_use_count_adjust", 2, A(pool3), A(0));
     const u32 l3 = 0x80149808u;
     list_head_init(l3);
     list_head_init(0x80149860u);
@@ -112,6 +112,6 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
         pp_st_u8(pp_ld_u32(0x80110270u) + off + 0xD, 0);
         CV(0x80091FBCu, "iii", "list_insert_before", 3, A(l3), A(off + pp_ld_u32(0x80110270u)), A(pp_ld_u32(l3 + 8)));
     }
-    CV(0x800C84FCu, "iiffi", "gfx_view_init", 5, A(a3), A(s4), pp_af(f5), pp_af(f6), A(s7));
+    CV(0x800C84FCu, "iiffi", "snd_listener_voice_pools_init", 5, A(a3), A(s4), pp_af(f5), pp_af(f6), A(s7));
     pp_st_u8(0x8011023Cu, 1);
 }

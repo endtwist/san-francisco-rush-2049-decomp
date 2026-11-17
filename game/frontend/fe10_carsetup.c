@@ -104,7 +104,7 @@ void fe_car_setup(void)
             pp_st_s16(0x80151AD0u, 2);
         }
     }
-    CI(0x800A6404u, "i", "car_render_full", 1, A((u32)(s32)pp_ld_s16(0x80151AD0u)));
+    CI(0x800A6404u, "i", "split_views_setup_2p_full_width", 1, A((u32)(s32)pp_ld_s16(0x80151AD0u)));
     {
         /* camera floats: rodata 0x803B9720.. (1 view) / 0x803B972C.. (else) */
         u32 k = pp_ld_s16(0x80151AD0u) == 1 ? 0x803B9720u : 0x803B972Cu;
@@ -118,8 +118,8 @@ void fe_car_setup(void)
         pp_st_f32(0x803B25C4u, 11.25f);
     }
     CV(0x800BB140u, "i", "car_slots_shuffle_load", 1, A(1));
-    CV(0x800B2928u, "i", "sfx_position_3d", 1, A(1));
-    CV(0x800B8374u, "", "particle_lifetime_set", 0);
+    CV(0x800B2928u, "i", "car_model_tables_init", 1, A(1));
+    CV(0x800B8374u, "", "view_frame_quads_create", 0);
     for (u32 a = 0x803B9FC0u; a < 0x803B9FD0u; a += 4)
         pp_st_u32(a, CI(0x800B3B4Cu, "iiiiiiii", "ui_box_create", 8, A((u32)-20), A(0), A((u32)-10), A(10),
                         A(0xC0), A(0), A(0), A(0)));
@@ -149,16 +149,16 @@ void fe_car_setup(void)
     pp_st_u32(fp + 0xAC, 0x803B9E40u);
     u32 rec = REC0;   /* s6 */
     do {
-        CV(0x8008D6B0u, "ii", "math_utility", 2, A(0x8011418Cu), A(LS(0xAC)));
-        CV(0x8008D6B0u, "ii", "math_utility", 2, A(0x8011418Cu), A(LS(0xA8)));
+        CV(0x8008D6B0u, "ii", "mat3_copy", 2, A(0x8011418Cu), A(LS(0xAC)));
+        CV(0x8008D6B0u, "ii", "mat3_copy", 2, A(0x8011418Cu), A(LS(0xA8)));
         /* the two objects: 0x8008E398 returns the handle (registry 'v' is
          * wrong: the ROM stores its v0) */
         s32 lang = (s8)(pp_ld_u8(LANG) - 1);
-        u32 s = CI(0x80092E2Cu, "iiii", "string_copy_format", 4, A(0x803B85B0u), A(0), A((u32)lang), A(1));
+        u32 s = CI(0x80092E2Cu, "iiii", "res_record_find_by_name", 4, A(0x803B85B0u), A(0), A((u32)lang), A(1));
         u32 h = CI(0x8008E398u, "iiii", "object_create_s16", 4, A(s), A(LS(0xAC)), A(0xFFFFFFFFu), A(0x40000u));
         pp_st_u32(LS(0xA4), h);
         lang = (s8)(pp_ld_u8(LANG) - 1);
-        s = CI(0x80092E2Cu, "iiii", "string_copy_format", 4, A(0x803B85BCu), A(0), A((u32)lang), A(1));
+        s = CI(0x80092E2Cu, "iiii", "res_record_find_by_name", 4, A(0x803B85BCu), A(0), A((u32)lang), A(1));
         h = CI(0x8008E398u, "iiii", "object_create_s16", 4, A(s), A(LS(0xA8)), A(0xFFFFFFFFu), A(0));
         pp_st_u32(LS(0xA4) + 4, h);
         CV(0x8008AE8Cu, "iii", "scene_node_hide", 3, A(pp_ld_u32(LS(0xA4))), A(1), A(15));
@@ -335,8 +335,8 @@ void fe_car_setup(void)
     } while (p < pp_ld_s16(NPL));
 done:
     pp_st_u32(0x803B28ACu, CI(0x800B37E8u, "iiii", "NewMultiBlit", 4, A(0), A(0), A(0x803B2AB8u), A(0x26)));
-    CV(0x800B82C8u, "", "particle_velocity_set", 0);
-    CV(0x800B811Cu, "", "Effects_UpdateEmitters", 0);
-    CV(0x800B6138u, "", "entity_audio_update", 0);
+    CV(0x800B82C8u, "", "view_records_reset_all", 0);
+    CV(0x800B811Cu, "", "view_records_update", 0);
+    CV(0x800B6138u, "", "controller_and_player_input_clear", 0);
     pp_st_u8(0x803B28A8u, 1);
 }

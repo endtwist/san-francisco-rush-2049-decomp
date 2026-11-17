@@ -61,7 +61,7 @@ void pp_video_options_screen(void)
                 hold = pp_ld_s32(0x80156978u + (u32)pp_ld_s32(0x8015698Cu) * 4u);
             }
         if (pp_ld_s8(0x8011AD30u) == 0)
-            pp_call_v(0x800B8820u, "", "particle_collision", 0);
+            pp_call_v(0x800B8820u, "", "video_options_screen_setup", 0);
         if (pp_ld_s8(0x8011AD54u) == 1)
             {
                 if ((s32)pp_call_i(0x800015BCu, "", "viDeadlinePassed", 0))
@@ -76,7 +76,7 @@ void pp_video_options_screen(void)
                 {
                     if (btn & 7)
                         {
-                            pp_call_v(0x800B5FC4u, "i", "resource_type_select", 1, pp_ai((u32)btn));
+                            pp_call_v(0x800B5FC4u, "i", "menu_input_sound_play", 1, pp_ai((u32)btn));
                             if (btn & 4)
                                 pp_st_s8(0x8011AD5Cu, 0);
                             pp_st_s8(0x8011AD58u, 0);
@@ -84,14 +84,14 @@ void pp_video_options_screen(void)
                     else
                         if (btn & 12288)
                             {
-                                pp_call_v(0x800B5F88u, "i", "audio_doppler", 1, pp_ai((u32)btn));
+                                pp_call_v(0x800B5F88u, "i", "menu_input_sound_leftright", 1, pp_ai((u32)btn));
                                 pp_st_s8(0x8011AD5Cu, (s8)!pp_ld_s8(0x8011AD5Cu));
                             }
                 }
             else
                 if (btn & 5)
                     {
-                        pp_call_v(0x800B5FC4u, "i", "resource_type_select", 1, pp_ai((u32)btn));
+                        pp_call_v(0x800B5FC4u, "i", "menu_input_sound_play", 1, pp_ai((u32)btn));
                         pp_st_s32(0x8011AD3Cu, 2);
                     }
                 else
@@ -100,7 +100,7 @@ void pp_video_options_screen(void)
                             if (rep & 12288)
                                 {
                                     dz = (rep & 4096) ? -1 : 1;
-                                    pp_call_v(0x800B5F88u, "i", "audio_doppler", 1, pp_ai((u32)btn));
+                                    pp_call_v(0x800B5F88u, "i", "menu_input_sound_leftright", 1, pp_ai((u32)btn));
                                     switch (pp_ld_s32(0x8011AD44u))
                                         {
                                             case 0:
@@ -130,7 +130,7 @@ void pp_video_options_screen(void)
                         if (btn & 3072)
                             {
                                 ds = (btn & 1024) ? -1 : 1;
-                                pp_call_v(0x800B5F4Cu, "i", "audio_distance_atten", 1, pp_ai((u32)btn));
+                                pp_call_v(0x800B5F4Cu, "i", "menu_input_sound_updown", 1, pp_ai((u32)btn));
                                 do
                                     {
                                         pp_st_s32(0x8011AD44u, pp_ld_s32(0x8011AD44u) + ds);
@@ -163,7 +163,7 @@ void pp_video_options_screen(void)
                 if (!pp_ld_s8(p + 0 /*.b0*/) != pp_ld_s8(0x8011AD6Cu))
                     {
                         pp_st_s8(0x8011AD6Cu, (s8)!pp_ld_s8(p + 0 /*.b0*/));
-                        pp_call_v(0x800B574Cu, "", "sound_loop_set", 0);
+                        pp_call_v(0x800B574Cu, "", "video_options_title_box_set", 0);
                     }
             }
         if (pp_ld_s8(0x80157244u))

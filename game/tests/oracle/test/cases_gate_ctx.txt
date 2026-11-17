@@ -28,22 +28,22 @@ capture trk_grid_descend ${M64CTL}/fr_1800.bin 800EB90C 8  # via caller coll_qua
 capture trk_grid_descend ${M64CTL}/ai_live.bin 800EB90C 8  # via caller coll_quad_find
 capture trk_grid_descend ${M64CTL}/full_b.bin 800EB90C 8  # via caller coll_quad_find
 capture trk_grid_descend ${M64CTL}/rdram_new.bin 800EB90C 8  # via caller coll_quad_find
-capture res_request ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800C937C 8  # via caller resource_slot_clear
-capture res_request ${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz 800C937C 8  # via caller resource_slot_clear
-capture res_request ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 800C937C 8  # via caller resource_slot_clear
-capture res_request ${ROOT}/game/frontend/fixtures/car.bin.gz 800C937C 8  # via caller resource_slot_clear
-capture res_request ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 800C937C 8  # via caller resource_slot_clear
-capture res_request ${ROOT}/game/frontend/fixtures/mode.bin.gz 800C937C 8  # via caller resource_slot_clear
-capture res_request ${ROOT}/game/frontend/fixtures/players.bin.gz 800C937C 8  # via caller resource_slot_clear
-capture res_request ${ROOT}/game/frontend/fixtures/track.bin.gz 800C937C 8  # via caller resource_slot_clear
-capture res_request ${M64CTL}/c1.bin 800C937C 8  # via caller resource_slot_clear
-capture res_request ${M64CTL}/fr_1200.bin 800C937C 8  # via caller resource_slot_clear
-capture res_request ${M64CTL}/fr_900.bin 800C937C 8  # via caller resource_slot_clear
-capture res_request ${M64CTL}/menu_dl_main.bin 800C937C 8  # via caller resource_slot_clear
-capture res_request ${M64CTL}/menu_dl_p1.bin 800C937C 8  # via caller resource_slot_clear
-capture res_request ${M64CTL}/rdram_carselect.bin 800C937C 8  # via caller resource_slot_clear
-capture res_request ${M64CTL}/rdram_carselect_ds.bin 800C937C 8  # via caller resource_slot_clear
-capture res_request ${M64CTL}/s_after.bin 800C937C 8  # via caller resource_slot_clear
+capture res_request ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800C937C 8  # via caller res_ensure_active
+capture res_request ${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz 800C937C 8  # via caller res_ensure_active
+capture res_request ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 800C937C 8  # via caller res_ensure_active
+capture res_request ${ROOT}/game/frontend/fixtures/car.bin.gz 800C937C 8  # via caller res_ensure_active
+capture res_request ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 800C937C 8  # via caller res_ensure_active
+capture res_request ${ROOT}/game/frontend/fixtures/mode.bin.gz 800C937C 8  # via caller res_ensure_active
+capture res_request ${ROOT}/game/frontend/fixtures/players.bin.gz 800C937C 8  # via caller res_ensure_active
+capture res_request ${ROOT}/game/frontend/fixtures/track.bin.gz 800C937C 8  # via caller res_ensure_active
+capture res_request ${M64CTL}/c1.bin 800C937C 8  # via caller res_ensure_active
+capture res_request ${M64CTL}/fr_1200.bin 800C937C 8  # via caller res_ensure_active
+capture res_request ${M64CTL}/fr_900.bin 800C937C 8  # via caller res_ensure_active
+capture res_request ${M64CTL}/menu_dl_main.bin 800C937C 8  # via caller res_ensure_active
+capture res_request ${M64CTL}/menu_dl_p1.bin 800C937C 8  # via caller res_ensure_active
+capture res_request ${M64CTL}/rdram_carselect.bin 800C937C 8  # via caller res_ensure_active
+capture res_request ${M64CTL}/rdram_carselect_ds.bin 800C937C 8  # via caller res_ensure_active
+capture res_request ${M64CTL}/s_after.bin 800C937C 8  # via caller res_ensure_active
 #
 # res_request direct calls on race_t1 (slot table 0x80156D38, 49 slots live): the
 # found-slot path (res_slot_find hit; f3 != 0 calls res_models_mirror_apply). The allocate

@@ -18,12 +18,12 @@ direct synthKillAllVoices ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x101 patc
 direct synthKillAllVoices ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 patch=b:8004FA18:0  # no voices: loop skipped (0x8001FB0C taken)
 direct synthKillAllVoices ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 patch=b:8004FA18:3  # count 3: voices 0..2 only
 #
-# ---- voice_stop_2(param a0, value a2, ctx t0): selector (a0 & 0xFF) - 21 must be < 11 (switch at 0x800B4780), else nothing
-entry voice_stop_2 ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:14  # selector 20 (< 21): out of range (0x800B4768 taken)
-entry voice_stop_2 ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:20  # selector 32 (> 31): out of range
-entry voice_stop_2 ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:115  # 0x115: low byte 0x15 = first arm (+0x50)
-entry voice_stop_2 ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:1F  # selector 31: last arm (+0x59)
-entry voice_stop_2 ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:1A,a2:17F  # selector 26, value 0x17F -> s8 0x7F
+# ---- profile_track_option_set(param a0, value a2, ctx t0): selector (a0 & 0xFF) - 21 must be < 11 (switch at 0x800B4780), else nothing
+entry profile_track_option_set ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:14  # selector 20 (< 21): out of range (0x800B4768 taken)
+entry profile_track_option_set ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:20  # selector 32 (> 31): out of range
+entry profile_track_option_set ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:115  # 0x115: low byte 0x15 = first arm (+0x50)
+entry profile_track_option_set ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:1F  # selector 31: last arm (+0x59)
+entry profile_track_option_set ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:1A,a2:17F  # selector 26, value 0x17F -> s8 0x7F
 #
 # ---- synth_mcmd_start_sample(state, cmd): sample-select command; mode = cmd >> 24 (0: value, 1: value * (127 - state+0x30 hi) / 127,
 #      2: value * hi / 127, else 0); sample id (cmd >> 8) & 0xFFFF must be found (ids 1.. in the race_t1 table 0x801A5380). state+0x30 hi = 0x7F00?
@@ -34,24 +34,24 @@ direct synth_mcmd_start_sample ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x800
 direct synth_mcmd_start_sample ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8004BEB8 0x80056228 patch=w:80056228:03000110,w:8005622C:00012345  # mode 3: value 0
 direct synth_mcmd_start_sample ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8004BEB8 0x80056228 patch=w:80056228:00000210,w:8005622C:00000005  # mode 0, id 2 found: value stored as is
 #
-# ---- audio_frame_update(player): flag 8 of 0x801174B4 with s8 0x80156994 selects the per-player engine/tire updates;
+# ---- car_scene_slots_init(player): flag 8 of 0x801174B4 with s8 0x80156994 selects the per-player engine/tire updates;
 #      race mode s8 0x8014978C 3 or 5 copies the 2 x 8 halfword tables 0x8011B58C / 0x8011B5AC into the car record.
-entry audio_frame_update ${ROOT}/dumps/harvest10/musyx/attract/cap/audio_frame_update_3.bin.gz ${ROOT}/dumps/harvest10/musyx/attract/cap/audio_frame_update_3.regs patch=b:80156994:0  # flag 8 set, s8 0x80156994 == 0: updates skipped (0x800B0CB8 taken)
-entry audio_frame_update ${ROOT}/dumps/harvest10/musyx/attract/cap/audio_frame_update_3.bin.gz ${ROOT}/dumps/harvest10/musyx/attract/cap/audio_frame_update_3.regs patch=b:8014978C:5  # race mode 5 (0x800B0D50 fallthrough): tables copied
-entry audio_frame_update ${ROOT}/dumps/harvest10/musyx/attract/cap/audio_frame_update_3.bin.gz ${ROOT}/dumps/harvest10/musyx/attract/cap/audio_frame_update_3.regs patch=b:8014978C:4,b:80156994:FF  # mode 4: no copy; s8 0x80156994 = -1 (non-zero)
-entry audio_frame_update ${ROOT}/dumps/harvest10/musyx/attract/cap/audio_frame_update_3.bin.gz ${ROOT}/dumps/harvest10/musyx/attract/cap/audio_frame_update_3.regs patch=w:801174B4:7  # flag 8 clear (other bits set): updates run
+entry car_scene_slots_init ${ROOT}/dumps/harvest10/musyx/attract/cap/audio_frame_update_3.bin.gz ${ROOT}/dumps/harvest10/musyx/attract/cap/audio_frame_update_3.regs patch=b:80156994:0  # flag 8 set, s8 0x80156994 == 0: updates skipped (0x800B0CB8 taken)
+entry car_scene_slots_init ${ROOT}/dumps/harvest10/musyx/attract/cap/audio_frame_update_3.bin.gz ${ROOT}/dumps/harvest10/musyx/attract/cap/audio_frame_update_3.regs patch=b:8014978C:5  # race mode 5 (0x800B0D50 fallthrough): tables copied
+entry car_scene_slots_init ${ROOT}/dumps/harvest10/musyx/attract/cap/audio_frame_update_3.bin.gz ${ROOT}/dumps/harvest10/musyx/attract/cap/audio_frame_update_3.regs patch=b:8014978C:4,b:80156994:FF  # mode 4: no copy; s8 0x80156994 = -1 (non-zero)
+entry car_scene_slots_init ${ROOT}/dumps/harvest10/musyx/attract/cap/audio_frame_update_3.bin.gz ${ROOT}/dumps/harvest10/musyx/attract/cap/audio_frame_update_3.regs patch=w:801174B4:7  # flag 8 clear (other bits set): updates run
 direct synthKillAllVoices ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 patch=w:8004BB78:5A5A5A5A,w:8004BB9C:5A5A5A5F,w:8004BA18:5A5A5A5A,w:8004BA3C:A5A5A5A7  # memory below the voice array poisoned: a store to base - 416 i (voices 2, 3) would show
-entry voice_stop_2 ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:15,a2:33  # selector 0x15, value 0x33: its own byte of obj +0x50..+0x59 (0x19: none)
-entry voice_stop_2 ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:16,a2:33  # selector 0x16, value 0x33: its own byte of obj +0x50..+0x59 (0x19: none)
-entry voice_stop_2 ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:17,a2:33  # selector 0x17, value 0x33: its own byte of obj +0x50..+0x59 (0x19: none)
-entry voice_stop_2 ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:18,a2:33  # selector 0x18, value 0x33: its own byte of obj +0x50..+0x59 (0x19: none)
-entry voice_stop_2 ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:19,a2:33  # selector 0x19, value 0x33: its own byte of obj +0x50..+0x59 (0x19: none)
-entry voice_stop_2 ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:1A,a2:33  # selector 0x1A, value 0x33: its own byte of obj +0x50..+0x59 (0x19: none)
-entry voice_stop_2 ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:1B,a2:33  # selector 0x1B, value 0x33: its own byte of obj +0x50..+0x59 (0x19: none)
-entry voice_stop_2 ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:1C,a2:33  # selector 0x1C, value 0x33: its own byte of obj +0x50..+0x59 (0x19: none)
-entry voice_stop_2 ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:1D,a2:33  # selector 0x1D, value 0x33: its own byte of obj +0x50..+0x59 (0x19: none)
-entry voice_stop_2 ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:1E,a2:33  # selector 0x1E, value 0x33: its own byte of obj +0x50..+0x59 (0x19: none)
-entry voice_stop_2 ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:1F,a2:33  # selector 0x1F, value 0x33: its own byte of obj +0x50..+0x59 (0x19: none)
+entry profile_track_option_set ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:15,a2:33  # selector 0x15, value 0x33: its own byte of obj +0x50..+0x59 (0x19: none)
+entry profile_track_option_set ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:16,a2:33  # selector 0x16, value 0x33: its own byte of obj +0x50..+0x59 (0x19: none)
+entry profile_track_option_set ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:17,a2:33  # selector 0x17, value 0x33: its own byte of obj +0x50..+0x59 (0x19: none)
+entry profile_track_option_set ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:18,a2:33  # selector 0x18, value 0x33: its own byte of obj +0x50..+0x59 (0x19: none)
+entry profile_track_option_set ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:19,a2:33  # selector 0x19, value 0x33: its own byte of obj +0x50..+0x59 (0x19: none)
+entry profile_track_option_set ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:1A,a2:33  # selector 0x1A, value 0x33: its own byte of obj +0x50..+0x59 (0x19: none)
+entry profile_track_option_set ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:1B,a2:33  # selector 0x1B, value 0x33: its own byte of obj +0x50..+0x59 (0x19: none)
+entry profile_track_option_set ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:1C,a2:33  # selector 0x1C, value 0x33: its own byte of obj +0x50..+0x59 (0x19: none)
+entry profile_track_option_set ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:1D,a2:33  # selector 0x1D, value 0x33: its own byte of obj +0x50..+0x59 (0x19: none)
+entry profile_track_option_set ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:1E,a2:33  # selector 0x1E, value 0x33: its own byte of obj +0x50..+0x59 (0x19: none)
+entry profile_track_option_set ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/voice_stop_2_1.regs args=a0,a2,t0 regs=a0:1F,a2:33  # selector 0x1F, value 0x33: its own byte of obj +0x50..+0x59 (0x19: none)
 #
 # ---- video_options_draw(): options-screen carousel (4 rows 0x8011A994 + 64 i {+8 angle, +48 pos}, row 8 = cursor, selected s32
 #      0x8011AD44, snap flag 0x8011AC98, speed 0x80152678, scale 0x8011AC9C, dt 0x8002EB94). Capture _2: snap 0, angle0 = pi.
@@ -97,41 +97,41 @@ direct synth_mcmd_random_note ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8004
 direct synth_mcmd_random_note ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8004BEB8 0x80056228 patch=w:80056228:0A00FF17,w:8005622C:00000100,h:8004BF08:0040  # note 0x40, low 0x40 - 0xFF < 0 -> 0, high 0x4A
 direct synth_mcmd_random_note ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8004BEB8 0x80056228 patch=w:80056228:30004017,w:8005622C:00000000  # absolute range 0x40..0x30 swapped (low > high)
 #
-# ---- audio_mixer_main(mode): per path point i < s16 0x80151CF0 (records 0x80151CE8 + 80 i): mode < 0 refreshes all 20 lookups,
+# ---- gate_cross_indices_update(mode): per path point i < s16 0x80151CF0 (records 0x80151CE8 + 80 i): mode < 0 refreshes all 20 lookups,
 #      0 the nearest + every route (u8 0x801407F8 routes), > 0 one lookup (mode - 1); then sums the segment lengths
 #      (first s16 0x80151CEA, last s16 0x80151CEC).
-direct audio_mixer_main ${ROOT}/dumps/m64-stunt/obstacle1_t02.bin 0  # mode 0 (0x800BA85C taken, 0x800BA8F8 fallthrough): nearest + route loop (0x800BA92C / 0x800BA95C)
-direct audio_mixer_main ${ROOT}/dumps/m64-stunt/obstacle1_t08.bin 0  # mode 0 on a second dump
-direct audio_mixer_main ${ROOT}/dumps/m64-stunt/obstacle1_t02.bin 2  # mode 2 (0x800BA8F8 taken): lookup 1 only
-direct audio_mixer_main ${ROOT}/dumps/m64-stunt/obstacle1_t02.bin 4  # mode 4: lookup 3
-direct audio_mixer_main ${ROOT}/dumps/m64-stunt/obstacle1_t02.bin 0 patch=b:801407F8:0  # mode 0 with no routes (0x800BA92C taken)
-direct audio_mixer_main ${ROOT}/dumps/m64-stunt/obstacle1_t02.bin -1 patch=h:80151CF0:0  # no path points: both loops skipped (0x800BA800 / 0x800BA9C4 taken)
-direct audio_mixer_main ${ROOT}/dumps/m64-stunt/obstacle1_t02.bin 1 patch=h:80151CEA:2  # first = 2: points 0, 1 not in the second sum (0x800BAA40 taken)
-direct audio_mixer_main ${ROOT}/dumps/m64-stunt/obstacle1_t02.bin 1 patch=h:80151CEA:1,h:80151CEC:0  # first 1, last 0: done never set
+direct gate_cross_indices_update ${ROOT}/dumps/m64-stunt/obstacle1_t02.bin 0  # mode 0 (0x800BA85C taken, 0x800BA8F8 fallthrough): nearest + route loop (0x800BA92C / 0x800BA95C)
+direct gate_cross_indices_update ${ROOT}/dumps/m64-stunt/obstacle1_t08.bin 0  # mode 0 on a second dump
+direct gate_cross_indices_update ${ROOT}/dumps/m64-stunt/obstacle1_t02.bin 2  # mode 2 (0x800BA8F8 taken): lookup 1 only
+direct gate_cross_indices_update ${ROOT}/dumps/m64-stunt/obstacle1_t02.bin 4  # mode 4: lookup 3
+direct gate_cross_indices_update ${ROOT}/dumps/m64-stunt/obstacle1_t02.bin 0 patch=b:801407F8:0  # mode 0 with no routes (0x800BA92C taken)
+direct gate_cross_indices_update ${ROOT}/dumps/m64-stunt/obstacle1_t02.bin -1 patch=h:80151CF0:0  # no path points: both loops skipped (0x800BA800 / 0x800BA9C4 taken)
+direct gate_cross_indices_update ${ROOT}/dumps/m64-stunt/obstacle1_t02.bin 1 patch=h:80151CEA:2  # first = 2: points 0, 1 not in the second sum (0x800BAA40 taken)
+direct gate_cross_indices_update ${ROOT}/dumps/m64-stunt/obstacle1_t02.bin 1 patch=h:80151CEA:1,h:80151CEC:0  # first 1, last 0: done never set
 direct synth_mcmd_set_pitch ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8004BEB8 0x80056228 patch=w:80056228:0012341F,w:8004BF14:3C001234,w:8004BE68:5A5A5A5A  # target == current with the word 80 bytes below the state poisoned (store offset)
 direct synth_mcmd_set_pitch ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8004BEB8 0x80056228 patch=w:80056228:0010F31F,w:8004BF14:3C001000  # ratio exactly 0x10F3 (a table entry): the semitone scan stops below it (strict >)
 direct synth_mcmd_set_pitch ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8004BEB8 0x80056228 patch=w:80056228:0010001F,w:8004BF14:3C0010F3  # downwards, ratio 0x10F3 << 12 / 0x1000 = 0x10F3 * 0x1000 / 0x1000: exact table entry
 #
-# ---- audio_effect_setup(obj s0): obj +0x14 == 1 releases the attached node +0x40 (unlinks it from 0x801461E8 when its +9
+# ---- snd_node_free(obj s0): obj +0x14 == 1 releases the attached node +0x40 (unlinks it from 0x801461E8 when its +9
 #      byte is set, then moves it to 0x801461B0); obj +0x1A == 0 moves obj itself to list 0x80143FF8. Capture: obj 0x802177BC.
-entry audio_effect_setup ${W2CAP}/menus/audio_effect_setup_0.bin.gz ${W2CAP}/menus/audio_effect_setup_0.regs args=s0 patch=w:802177D0:1  # +0x14 == 1, no node (0x80095830 taken)
-entry audio_effect_setup ${W2CAP}/menus/audio_effect_setup_0.bin.gz ${W2CAP}/menus/audio_effect_setup_0.regs args=s0 patch=w:802177D0:1,w:802177FC:80401000,w:80401000:0,w:80401004:0,w:80401008:0  # node at 0x80401000, +9 == 0 (0x80095844 taken): moved to 0x801461B0, +8 = 1, obj +0x40 cleared
-entry audio_effect_setup ${W2CAP}/menus/audio_effect_setup_0.bin.gz ${W2CAP}/menus/audio_effect_setup_0.regs args=s0 patch=b:802177D6:1  # +0x1A set (0x8009587C taken): obj stays where it is
-entry audio_effect_setup ${W2CAP}/race/audio_effect_setup_2.bin.gz ${W2CAP}/race/audio_effect_setup_2.regs args=s0 patch=b:802171BA:7,w:801461B4:0  # second capture (obj 0x802171A0), +0x1A set
+entry snd_node_free ${W2CAP}/menus/audio_effect_setup_0.bin.gz ${W2CAP}/menus/audio_effect_setup_0.regs args=s0 patch=w:802177D0:1  # +0x14 == 1, no node (0x80095830 taken)
+entry snd_node_free ${W2CAP}/menus/audio_effect_setup_0.bin.gz ${W2CAP}/menus/audio_effect_setup_0.regs args=s0 patch=w:802177D0:1,w:802177FC:80401000,w:80401000:0,w:80401004:0,w:80401008:0  # node at 0x80401000, +9 == 0 (0x80095844 taken): moved to 0x801461B0, +8 = 1, obj +0x40 cleared
+entry snd_node_free ${W2CAP}/menus/audio_effect_setup_0.bin.gz ${W2CAP}/menus/audio_effect_setup_0.regs args=s0 patch=b:802177D6:1  # +0x1A set (0x8009587C taken): obj stays where it is
+entry snd_node_free ${W2CAP}/race/audio_effect_setup_2.bin.gz ${W2CAP}/race/audio_effect_setup_2.regs args=s0 patch=b:802171BA:7,w:801461B4:0  # second capture (obj 0x802171A0), +0x1A set
 #
-# ---- audio_channel_setup(anim, run): texture/frame animation step. anim 0x80138D00 {+4 s16 frame, +0x10 f32 timer, +0xC def};
+# ---- effect_node_texture_anim_step(anim, run): texture/frame animation step. anim 0x80138D00 {+4 s16 frame, +0x10 f32 timer, +0xC def};
 #      def 0x8014D280 {+0x10 s16 table index (0x80117530 + 48 i, +0x12 flags 0x1000 stop / 0x2000 notify), +0x50 current,
 #      +0x58 base, +0x5A count}; pause flag 0x801170FC.
-entry audio_channel_setup ${W2CAP}/idle/audio_channel_setup_0.bin.gz ${W2CAP}/idle/audio_channel_setup_0.regs regs=a1:0  # run == 0 (0x8009489C fallthrough): 0x8009079C(anim, 1) only
-entry audio_channel_setup ${W2CAP}/idle/audio_channel_setup_0.bin.gz ${W2CAP}/idle/audio_channel_setup_0.regs regs=a1:10000  # run = 0x10000: low half 0 -> same as 0
-entry audio_channel_setup ${W2CAP}/idle/audio_channel_setup_0.bin.gz ${W2CAP}/idle/audio_channel_setup_0.regs patch=w:801170FC:1  # paused (0x800948C8 taken)
-entry audio_channel_setup ${W2CAP}/idle/audio_channel_setup_0.bin.gz ${W2CAP}/idle/audio_channel_setup_0.regs patch=h:8014D2D8:0117  # base + frame == current (0x80094994 taken): nothing loaded
-entry audio_channel_setup ${W2CAP}/idle/audio_channel_setup_0.bin.gz ${W2CAP}/idle/audio_channel_setup_0.regs patch=h:8014D2DA:3,h:801178A2:1000  # last frame, stop flag (0x8009494C taken)
-entry audio_channel_setup ${W2CAP}/idle/audio_channel_setup_0.bin.gz ${W2CAP}/idle/audio_channel_setup_0.regs patch=h:8014D2DA:3,h:801178A2:2000  # last frame, notify flag (0x80094954 fallthrough): 0x80090088
-entry audio_channel_setup ${W2CAP}/idle/audio_channel_setup_0.bin.gz ${W2CAP}/idle/audio_channel_setup_0.regs patch=h:8014D2DA:3,h:801178A2:0  # last frame, no flag: wraps to frame 0
-entry audio_channel_setup ${W2CAP}/idle/audio_channel_setup_2.bin.gz ${W2CAP}/idle/audio_channel_setup_2.regs patch=h:8014D3BA:2,h:801178A2:3000  # second capture: last frame, both flags (stop wins)
+entry effect_node_texture_anim_step ${W2CAP}/idle/audio_channel_setup_0.bin.gz ${W2CAP}/idle/audio_channel_setup_0.regs regs=a1:0  # run == 0 (0x8009489C fallthrough): 0x8009079C(anim, 1) only
+entry effect_node_texture_anim_step ${W2CAP}/idle/audio_channel_setup_0.bin.gz ${W2CAP}/idle/audio_channel_setup_0.regs regs=a1:10000  # run = 0x10000: low half 0 -> same as 0
+entry effect_node_texture_anim_step ${W2CAP}/idle/audio_channel_setup_0.bin.gz ${W2CAP}/idle/audio_channel_setup_0.regs patch=w:801170FC:1  # paused (0x800948C8 taken)
+entry effect_node_texture_anim_step ${W2CAP}/idle/audio_channel_setup_0.bin.gz ${W2CAP}/idle/audio_channel_setup_0.regs patch=h:8014D2D8:0117  # base + frame == current (0x80094994 taken): nothing loaded
+entry effect_node_texture_anim_step ${W2CAP}/idle/audio_channel_setup_0.bin.gz ${W2CAP}/idle/audio_channel_setup_0.regs patch=h:8014D2DA:3,h:801178A2:1000  # last frame, stop flag (0x8009494C taken)
+entry effect_node_texture_anim_step ${W2CAP}/idle/audio_channel_setup_0.bin.gz ${W2CAP}/idle/audio_channel_setup_0.regs patch=h:8014D2DA:3,h:801178A2:2000  # last frame, notify flag (0x80094954 fallthrough): 0x80090088
+entry effect_node_texture_anim_step ${W2CAP}/idle/audio_channel_setup_0.bin.gz ${W2CAP}/idle/audio_channel_setup_0.regs patch=h:8014D2DA:3,h:801178A2:0  # last frame, no flag: wraps to frame 0
+entry effect_node_texture_anim_step ${W2CAP}/idle/audio_channel_setup_2.bin.gz ${W2CAP}/idle/audio_channel_setup_2.regs patch=h:8014D3BA:2,h:801178A2:3000  # second capture: last frame, both flags (stop wins)
 direct synth_mcmd_set_pitch ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8004BEB8 0x80056228 patch=w:80056228:0012341F,w:8004BF14:3C001234,w:8004BDF8:5A5A5A5A  # target == current, word 192 bytes below the state poisoned (detune store offset)
-direct audio_mixer_main ${ROOT}/dumps/m64-stunt/obstacle1_t02.bin 1 patch=h:80151CEA:FFFF  # first = -1 (signed): the last segment wraps to record -1
+direct gate_cross_indices_update ${ROOT}/dumps/m64-stunt/obstacle1_t02.bin 1 patch=h:80151CEA:FFFF  # first = -1 (signed): the last segment wraps to record -1
 #
 # ---- text_glyphs_emit(string s2, length s0): text renderer (not Doppler). Capture _6: "PRACTICE" at 0x8019F990, font
 #      record *0x801497F0 = 0x80286EC0 {+6 cell width, +7 space, +9 monospace, +0xA kerning}, char map s16 0x80149878 + 2 c,
@@ -144,24 +144,24 @@ entry text_glyphs_emit ${ROOT}/dumps/harvest10/musyx/ghost/cap/audio_doppler_cal
 entry text_glyphs_emit ${ROOT}/dumps/harvest10/musyx/ghost/cap/audio_doppler_calc_6.bin.gz ${ROOT}/dumps/harvest10/musyx/ghost/cap/audio_doppler_calc_6.regs args=s2,s0 patch=b:80286EC9:1,b:80286EC6:0  # monospace, cell width 0: negative centring offset (0x800B6B3C fallthrough)
 entry text_glyphs_emit ${ROOT}/dumps/harvest10/musyx/ghost/cap/audio_doppler_calc_6.bin.gz ${ROOT}/dumps/harvest10/musyx/ghost/cap/audio_doppler_calc_6.regs args=s2,s0 patch=b:80286ECA:1  # proportional font with kerning: pair table applied
 #
-# ---- audio_doppler_full(show): race-start race_state_update sprites per player (s16 0x80151AD0 players, handles 0x80154368 + 4 p,
+# ---- race_countdown_numbers_draw(show): race-start race_state_update sprites per player (s16 0x80151AD0 players, handles 0x80154368 + 4 p,
 #      sound flag s8 0x8010FFC0 cleared on the race_state_update lines: with it set the sound call blocks in the capture (eret, REF INVALID),
 #      race_state_update s16 0x80152032, shown u16 0x801543A4). Capture _7: 2 players, both handles, race_state_update 4 == shown 4.
-entry audio_doppler_full ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.bin.gz ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.regs patch=h:80152032:3,b:8010FFC0:0  # race_state_update 3 < shown (0x800B63D8 fallthrough): player 0 not last (0x800B63F0 taken), player 1 prints CNTDWN3, sound 75
-entry audio_doppler_full ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.bin.gz ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.regs patch=h:80152032:2,b:8010FFC0:0  # race_state_update 2: sound 76
-entry audio_doppler_full ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.bin.gz ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.regs patch=h:80152032:1,b:8010FFC0:0  # race_state_update 1: sound 77
-entry audio_doppler_full ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.bin.gz ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.regs patch=h:80152032:0,h:80151AD0:1,b:8010FFC0:0  # one player, race_state_update 0 (the "GO" frame)
+entry race_countdown_numbers_draw ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.bin.gz ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.regs patch=h:80152032:3,b:8010FFC0:0  # race_state_update 3 < shown (0x800B63D8 fallthrough): player 0 not last (0x800B63F0 taken), player 1 prints CNTDWN3, sound 75
+entry race_countdown_numbers_draw ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.bin.gz ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.regs patch=h:80152032:2,b:8010FFC0:0  # race_state_update 2: sound 76
+entry race_countdown_numbers_draw ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.bin.gz ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.regs patch=h:80152032:1,b:8010FFC0:0  # race_state_update 1: sound 77
+entry race_countdown_numbers_draw ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.bin.gz ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.regs patch=h:80152032:0,h:80151AD0:1,b:8010FFC0:0  # one player, race_state_update 0 (the "GO" frame)
 entry text_glyphs_emit ${ROOT}/dumps/harvest10/musyx/ghost/cap/audio_doppler_calc_6.bin.gz ${ROOT}/dumps/harvest10/musyx/ghost/cap/audio_doppler_calc_6.regs args=s2,s0 patch=w:8019F990:FF004100,w:8019F994:42004300,w:8019F998:44004500,w:8019F99C:46004700  # 16-bit string with printable characters past the length (count = length - 2)
 entry text_glyphs_emit ${ROOT}/dumps/harvest10/musyx/ghost/cap/audio_doppler_calc_6.bin.gz ${ROOT}/dumps/harvest10/musyx/ghost/cap/audio_doppler_calc_6.regs args=s2,s0 patch=h:80149D92:FFF0  # start x -16 (signed s16)
-entry audio_doppler_full ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.bin.gz ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.regs patch=h:80152032:3,b:8010FFC0:0,h:8015B3C6:FFFF,h:8015B41E:FFFF  # race_state_update 3, the halfwords before each handle's flags poisoned
-entry audio_doppler_full ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.bin.gz ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.regs regs=a0:0 patch=h:80151AD0:FFFF  # show 0 with players -1 (signed): no player
-entry audio_doppler_full ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.bin.gz ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.regs patch=h:80152032:FFFF,b:8010FFC0:0  # race_state_update -1 (reset value, signed) < shown 4
-entry audio_doppler_full ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.bin.gz ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.regs regs=a0:0 patch=w:80154364:5A5A5A5A  # show 0 with both handles: released, race_state_update reset; the word before the handle table poisoned
+entry race_countdown_numbers_draw ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.bin.gz ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.regs patch=h:80152032:3,b:8010FFC0:0,h:8015B3C6:FFFF,h:8015B41E:FFFF  # race_state_update 3, the halfwords before each handle's flags poisoned
+entry race_countdown_numbers_draw ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.bin.gz ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.regs regs=a0:0 patch=h:80151AD0:FFFF  # show 0 with players -1 (signed): no player
+entry race_countdown_numbers_draw ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.bin.gz ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.regs patch=h:80152032:FFFF,b:8010FFC0:0  # race_state_update -1 (reset value, signed) < shown 4
+entry race_countdown_numbers_draw ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.bin.gz ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_doppler_full_7.regs regs=a0:0 patch=w:80154364:5A5A5A5A  # show 0 with both handles: released, race_state_update reset; the word before the handle table poisoned
 #
-# ---- audio_timing_sync(handle): stop a sound by handle: -1 ignored; slot (handle & 0xFF) of *0x80144C48 (24-byte records) must hold the same handle at +8.
-entry audio_timing_sync ${W2CAP}/race/audio_timing_sync_0.bin.gz ${W2CAP}/race/audio_timing_sync_0.regs regs=a0:FFFFFFFF  # handle -1 (0x80095940 taken): nothing
-entry audio_timing_sync ${W2CAP}/race/audio_timing_sync_0.bin.gz ${W2CAP}/race/audio_timing_sync_0.regs regs=a0:10802  # stale handle (same slot, other generation): slot holds another handle (0x80095968 taken)
-entry audio_timing_sync ${W2CAP}/race/audio_timing_sync_2.bin.gz ${W2CAP}/race/audio_timing_sync_2.regs regs=a0:FFFFFFFF  # second capture, handle -1
+# ---- voice_request_stop(handle): stop a sound by handle: -1 ignored; slot (handle & 0xFF) of *0x80144C48 (24-byte records) must hold the same handle at +8.
+entry voice_request_stop ${W2CAP}/race/audio_timing_sync_0.bin.gz ${W2CAP}/race/audio_timing_sync_0.regs regs=a0:FFFFFFFF  # handle -1 (0x80095940 taken): nothing
+entry voice_request_stop ${W2CAP}/race/audio_timing_sync_0.bin.gz ${W2CAP}/race/audio_timing_sync_0.regs regs=a0:10802  # stale handle (same slot, other generation): slot holds another handle (0x80095968 taken)
+entry voice_request_stop ${W2CAP}/race/audio_timing_sync_2.bin.gz ${W2CAP}/race/audio_timing_sync_2.regs regs=a0:FFFFFFFF  # second capture, handle -1
 #
 # ---- synth_volume_curve(value, curve): curve lookup (pure, returns). Curve id -> table 0x80038610 (race_t1: id 0xC001 ->
 #      curve bytes at 0x801A5304; bytes [0x11], [0x7E], [0x7F] set >= 0x80 (unsigned loads)); value = index << 16 | fraction: index < 127 interpolates bytes [i], [i+1], else byte [i].
@@ -194,38 +194,38 @@ direct synth_mcmd_var_calc ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8004BEB
 direct synth_mcmd_var_calc ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8004BEB8 0x80056228 4 patch=w:80056228:00030060,w:8005622C:00FF8001,h:8004C03A:0005,h:8004C03C:0000  # op 4: 5 + immediate (s16)0xFF80 = -128
 direct synth_mcmd_var_calc ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8004BEB8 0x80056228 0 patch=w:80056228:00031060,w:8005622C:00021001,h:8004C03A:0005,h:8004C03C:0006  # kind 0x10 for b and dest: global variables
 #
-# ---- sound_loop_set(): sizes the lap/position message box: text from cfg (or "%d" of 0x8015698C + 1 when s8 0x8011AD6C),
+# ---- video_options_title_box_set(): sizes the lap/position message box: text from cfg (or "%d" of 0x8015698C + 1 when s8 0x8011AD6C),
 #      box handle 0x8011AD68 moved (0x800B39BC) or created (0x800B3B4C). These dumps hold a real box at 0x80116DE4 (0x8011734C).
-direct sound_loop_set ${ROOT}/dumps/harvest10/musyx/musyx_crash/cap/func_8001EAA0_8.bin.gz patch=w:8011AD68:80116DE4  # box exists (0x800B57F8 fallthrough): moved, width >= 0 (0x800B5818)
-direct sound_loop_set ${ROOT}/dumps/harvest10/musyx/musyx_ready0/cap/func_8001FE58_4.bin.gz patch=w:8011AD68:80116DE4  # box exists, second dump
-direct sound_loop_set ${ROOT}/dumps/harvest10/musyx/musyx_crash/cap/func_8001EAA0_8.bin.gz patch=w:8011AD68:80116DE4,b:8011AD6C:1  # number text (0x800B5798 fallthrough), box moved
-direct sound_loop_set ${ROOT}/dumps/harvest10/musyx/musyx_crash/cap/func_8001EAA0_8.bin.gz patch=b:8011AD6C:1  # number text, no box: created
-direct sound_loop_set ${ROOT}/dumps/harvest10/musyx/musyx_crash/cap/func_8001EAA0_8.bin.gz patch=w:8011AD68:80116DE4,b:80218A28:80,b:80218A29:1,b:8021AA88:80,b:8021AA89:1,b:8021BF88:80,b:8021BF89:1,b:8021CF48:80,b:8021CF49:1,b:8021E148:80,b:8021E149:1,b:8021E928:80,b:8021E929:1  # every font record (0x8017A6A0..B4) spacing -128 + monospace: negative text width, box moved (0x800B5818 fallthrough: signed / 2 fix-up)
-direct sound_loop_set ${ROOT}/dumps/harvest10/musyx/musyx_crash/cap/func_8001EAA0_8.bin.gz patch=b:80218A28:80,b:80218A29:1,b:8021AA88:80,b:8021AA89:1,b:8021BF88:80,b:8021BF89:1,b:8021CF48:80,b:8021CF49:1,b:8021E148:80,b:8021E149:1,b:8021E928:80,b:8021E929:1  # negative width, box created (0x800B5848 fallthrough)
-direct sound_loop_set ${ROOT}/dumps/harvest10/musyx/musyx_crash/cap/func_8001EAA0_8.bin.gz patch=b:80149B70:81,b:8011AD6C:1  # spacing -127, number text, box created
+direct video_options_title_box_set ${ROOT}/dumps/harvest10/musyx/musyx_crash/cap/func_8001EAA0_8.bin.gz patch=w:8011AD68:80116DE4  # box exists (0x800B57F8 fallthrough): moved, width >= 0 (0x800B5818)
+direct video_options_title_box_set ${ROOT}/dumps/harvest10/musyx/musyx_ready0/cap/func_8001FE58_4.bin.gz patch=w:8011AD68:80116DE4  # box exists, second dump
+direct video_options_title_box_set ${ROOT}/dumps/harvest10/musyx/musyx_crash/cap/func_8001EAA0_8.bin.gz patch=w:8011AD68:80116DE4,b:8011AD6C:1  # number text (0x800B5798 fallthrough), box moved
+direct video_options_title_box_set ${ROOT}/dumps/harvest10/musyx/musyx_crash/cap/func_8001EAA0_8.bin.gz patch=b:8011AD6C:1  # number text, no box: created
+direct video_options_title_box_set ${ROOT}/dumps/harvest10/musyx/musyx_crash/cap/func_8001EAA0_8.bin.gz patch=w:8011AD68:80116DE4,b:80218A28:80,b:80218A29:1,b:8021AA88:80,b:8021AA89:1,b:8021BF88:80,b:8021BF89:1,b:8021CF48:80,b:8021CF49:1,b:8021E148:80,b:8021E149:1,b:8021E928:80,b:8021E929:1  # every font record (0x8017A6A0..B4) spacing -128 + monospace: negative text width, box moved (0x800B5818 fallthrough: signed / 2 fix-up)
+direct video_options_title_box_set ${ROOT}/dumps/harvest10/musyx/musyx_crash/cap/func_8001EAA0_8.bin.gz patch=b:80218A28:80,b:80218A29:1,b:8021AA88:80,b:8021AA89:1,b:8021BF88:80,b:8021BF89:1,b:8021CF48:80,b:8021CF49:1,b:8021E148:80,b:8021E149:1,b:8021E928:80,b:8021E929:1  # negative width, box created (0x800B5848 fallthrough)
+direct video_options_title_box_set ${ROOT}/dumps/harvest10/musyx/musyx_crash/cap/func_8001EAA0_8.bin.gz patch=b:80149B70:81,b:8011AD6C:1  # spacing -127, number text, box created
 #
-# ---- audio_fade_control(obj s4): obj +8 == 2 with its voice +0xC whose +1 byte is 0: every node of list 0x80146160 (head +0xC,
+# ---- voice_request_post(obj s4): obj +8 == 2 with its voice +0xC whose +1 byte is 0: every node of list 0x80146160 (head +0xC,
 #      next +4) owned by that voice (+0xC) moves to list 0x80146138; the voice is cleared. Capture _5: obj 0x80215FC0, voice 0x80215BF0.
-entry audio_fade_control ${ROOT}/dumps/harvest10/musyx/circuit/cap/audio_fade_control_5.bin.gz ${ROOT}/dumps/harvest10/musyx/circuit/cap/audio_fade_control_5.regs args=s4 patch=b:80215BF1:0  # voice +1 clear (0x800953F8 fallthrough): list walked, no node owned (0x80095428 taken)
-entry audio_fade_control ${ROOT}/dumps/harvest10/musyx/circuit/cap/audio_fade_control_5.bin.gz ${ROOT}/dumps/harvest10/musyx/circuit/cap/audio_fade_control_5.regs args=s4 patch=b:80215BF1:0,w:8021622C:80215BF0  # second node owned by the voice: moved (0x80095428 fallthrough)
-entry audio_fade_control ${ROOT}/dumps/harvest10/musyx/circuit/cap/audio_fade_control_5.bin.gz ${ROOT}/dumps/harvest10/musyx/circuit/cap/audio_fade_control_5.regs args=s4 patch=b:80215BF1:0,w:8021606C:80215BF0,w:8021622C:80215BF0  # both nodes owned
-entry audio_fade_control ${ROOT}/dumps/harvest10/musyx/circuit/cap/audio_fade_control_5.bin.gz ${ROOT}/dumps/harvest10/musyx/circuit/cap/audio_fade_control_5.regs args=s4 patch=b:80215BF1:0,w:8014616C:0  # empty list (0x80095414 taken)
-entry audio_fade_control ${ROOT}/dumps/harvest10/musyx/circuit/cap/audio_fade_control_1.bin.gz ${ROOT}/dumps/harvest10/musyx/circuit/cap/audio_fade_control_1.regs args=s4 patch=b:80215CC8:2,b:80215B01:0  # capture _1: obj +8 = 2, voice +1 clear, empty list
+entry voice_request_post ${ROOT}/dumps/harvest10/musyx/circuit/cap/audio_fade_control_5.bin.gz ${ROOT}/dumps/harvest10/musyx/circuit/cap/audio_fade_control_5.regs args=s4 patch=b:80215BF1:0  # voice +1 clear (0x800953F8 fallthrough): list walked, no node owned (0x80095428 taken)
+entry voice_request_post ${ROOT}/dumps/harvest10/musyx/circuit/cap/audio_fade_control_5.bin.gz ${ROOT}/dumps/harvest10/musyx/circuit/cap/audio_fade_control_5.regs args=s4 patch=b:80215BF1:0,w:8021622C:80215BF0  # second node owned by the voice: moved (0x80095428 fallthrough)
+entry voice_request_post ${ROOT}/dumps/harvest10/musyx/circuit/cap/audio_fade_control_5.bin.gz ${ROOT}/dumps/harvest10/musyx/circuit/cap/audio_fade_control_5.regs args=s4 patch=b:80215BF1:0,w:8021606C:80215BF0,w:8021622C:80215BF0  # both nodes owned
+entry voice_request_post ${ROOT}/dumps/harvest10/musyx/circuit/cap/audio_fade_control_5.bin.gz ${ROOT}/dumps/harvest10/musyx/circuit/cap/audio_fade_control_5.regs args=s4 patch=b:80215BF1:0,w:8014616C:0  # empty list (0x80095414 taken)
+entry voice_request_post ${ROOT}/dumps/harvest10/musyx/circuit/cap/audio_fade_control_1.bin.gz ${ROOT}/dumps/harvest10/musyx/circuit/cap/audio_fade_control_1.regs args=s4 patch=b:80215CC8:2,b:80215B01:0  # capture _1: obj +8 = 2, voice +1 clear, empty list
 #
-# ---- sound_bank_unload(index, palette, first, second, third): car palette rebuild. first == 0 brightens colours 1..31 (red
+# ---- car_paint_palette_build(index, palette, first, second, third): car palette rebuild. first == 0 brightens colours 1..31 (red
 #      channel * 8 * 1.25, clamped to 255), else second == 0 brightens 33..63; then three fades. Only palette 2 ("C3PALETTE",
 #      data 0x802D0A68) is resident in battle7_race; colours 2, 3, 36, 37 set to full red to reach the clamp.
-direct sound_bank_unload ${ROOT}/dumps/m64-content/battle7_race.bin 1 2 0 3 4  # first == 0 (0x800B117C fallthrough): colours 1..31 brightened
-direct sound_bank_unload ${ROOT}/dumps/m64-content/battle7_race.bin 1 2 3 0 4  # second == 0: colours 33..63 brightened
-direct sound_bank_unload ${ROOT}/dumps/m64-content/battle7_race.bin 1 2 3 4 5  # neither: fades only (0x800B12E4 taken)
-direct sound_bank_unload ${ROOT}/dumps/m64-content/battle7_race.bin 1 2 0 3 4 patch=w:802D0A6C:F801F801  # first == 0, full-red colours: value 310 clamped to 255 (0x800B11C4 / 0x800B1230 / 0x800B1294 fallthrough)
-direct sound_bank_unload ${ROOT}/dumps/m64-content/battle7_race.bin 1 2 3 0 4 patch=w:802D0AB0:F801F801  # second == 0, full-red colours 36, 37: clamped (0x800B1324 / 0x800B1390 / 0x800B13F4 fallthrough)
-direct sound_bank_unload ${ROOT}/dumps/m64-content/battle7_race.bin 2 2 7 9 11 patch=w:802D0AB0:F801F801  # index 2, colours 7 / 9 / 11
-direct sound_bank_unload ${ROOT}/dumps/m64-content/battle7_race.bin 1 2 3 4 5 patch=h:80139362:FFFF  # root handle id -1 (signed): descriptor stored to model -1 (0x8012E700 - 68)
-direct sound_bank_unload ${ROOT}/dumps/m64-content/battle7_race.bin 1 2 3 4 5 patch=h:80139372:FFFE  # secondary handle id -2 (signed)
+direct car_paint_palette_build ${ROOT}/dumps/m64-content/battle7_race.bin 1 2 0 3 4  # first == 0 (0x800B117C fallthrough): colours 1..31 brightened
+direct car_paint_palette_build ${ROOT}/dumps/m64-content/battle7_race.bin 1 2 3 0 4  # second == 0: colours 33..63 brightened
+direct car_paint_palette_build ${ROOT}/dumps/m64-content/battle7_race.bin 1 2 3 4 5  # neither: fades only (0x800B12E4 taken)
+direct car_paint_palette_build ${ROOT}/dumps/m64-content/battle7_race.bin 1 2 0 3 4 patch=w:802D0A6C:F801F801  # first == 0, full-red colours: value 310 clamped to 255 (0x800B11C4 / 0x800B1230 / 0x800B1294 fallthrough)
+direct car_paint_palette_build ${ROOT}/dumps/m64-content/battle7_race.bin 1 2 3 0 4 patch=w:802D0AB0:F801F801  # second == 0, full-red colours 36, 37: clamped (0x800B1324 / 0x800B1390 / 0x800B13F4 fallthrough)
+direct car_paint_palette_build ${ROOT}/dumps/m64-content/battle7_race.bin 2 2 7 9 11 patch=w:802D0AB0:F801F801  # index 2, colours 7 / 9 / 11
+direct car_paint_palette_build ${ROOT}/dumps/m64-content/battle7_race.bin 1 2 3 4 5 patch=h:80139362:FFFF  # root handle id -1 (signed): descriptor stored to model -1 (0x8012E700 - 68)
+direct car_paint_palette_build ${ROOT}/dumps/m64-content/battle7_race.bin 1 2 3 4 5 patch=h:80139372:FFFE  # secondary handle id -2 (signed)
 #
 # ---- profile_option_set(handle, selector, value): selector < 21 sets byte data+32+sel; else by race mode s8 0x8014978C:
-#      0..5 / 19..24 -> voice_stop_2 (+80..89), 6..13 -> +100..107, 14..17 -> +116..124, else +136..139 (inlined switches).
+#      0..5 / 19..24 -> profile_track_option_set (+80..89), 6..13 -> +100..107, 14..17 -> +116..124, else +136..139 (inlined switches).
 #      Each (mode, selector) line names the arm it reaches; value 0x5A differs from every field.
 entry profile_option_set ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_bus_mix_4.bin.gz ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_bus_mix_4.regs regs=a1:5,a2:5A patch=b:8014978C:0  # mode 0, selector 5
 entry profile_option_set ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_bus_mix_4.bin.gz ${ROOT}/dumps/harvest10/musyx/battle2p/cap/audio_bus_mix_4.regs regs=a1:14,a2:5A patch=b:8014978C:0  # mode 0, selector 20
@@ -448,21 +448,21 @@ direct seqVolume ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x55 0 0x80000001 0
 direct seqVolume ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x40 7 0x80000009 0  # bit 31, unknown id: nothing
 direct seqVolume ${ROOT}/game/frontend/fixtures/title.bin.gz 0x40 7 1 0  # second dump
 #
-# ---- audio_priority_find(who, route): first point of route (table 0x801407F0: count u8 +8, 16-byte routes at +12 {+0 type,
+# ---- gate_node_cross_find(who, route): first point of route (table 0x801407F0: count u8 +8, 16-byte routes at +12 {+0 type,
 #      +10 count, +12 points s16 x, _, z}) within range (who record 0x80151CE8 + 80 w: +12 x, +20 z, +24 dx, +32 dz, +36 range)
 #      where the side (sign of the dot with the heading) changes; type 2 routes answer 0 for who 0 only. Route at 0x80401000.
-direct audio_priority_find ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 patch=w:80151CF4:0,w:80151CFC:0,w:80151D00:3F800000,w:80151D08:0,w:80151D0C:000F4240,b:801407F8:1,w:801407FC:80401000,b:80401000:0,h:8040100A:2,w:8040100C:80401100,h:80401100:64,h:80401104:0,h:80401106:FF9C,h:8040110A:0  # points ahead then behind: side changes at point 1 (returns 1)
-direct audio_priority_find ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 patch=w:80151CF4:0,w:80151CFC:0,w:80151D00:3F800000,w:80151D08:0,w:80151D0C:000F4240,b:801407F8:1,w:801407FC:80401000,b:80401000:0,h:8040100A:3,w:8040100C:80401100,h:80401100:64,h:80401104:0,h:80401106:32,h:8040110A:A,h:8040110C:FF9C,h:80401110:0  # change at point 2 after a same-side point
-direct audio_priority_find ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 patch=w:80151CF4:0,w:80151CFC:0,w:80151D00:3F800000,w:80151D08:0,w:80151D0C:000F4240,b:801407F8:1,w:801407FC:80401000,b:80401000:0,h:8040100A:2,w:8040100C:80401100,h:80401100:64,h:80401104:0,h:80401106:3C,h:8040110A:0  # same side throughout: -1
-direct audio_priority_find ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 patch=w:80151CF4:0,w:80151CFC:0,w:80151D00:3F800000,w:80151D08:0,w:80151D0C:000F4240,b:801407F8:1,w:801407FC:80401000,b:80401000:0,h:8040100A:3,w:8040100C:80401100,h:80401100:7D0,h:80401104:0,h:80401106:FF9C,h:8040110A:0,h:8040110C:F448,h:80401110:0  # first point out of range (range 1e6 < 4e6), then -100 and -3000 out: -1
-direct audio_priority_find ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 patch=w:80151CF4:0,w:80151CFC:0,w:80151D00:3F800000,w:80151D08:0,w:80151D0C:00000000,b:801407F8:1,w:801407FC:80401000,b:80401000:0,h:8040100A:2,w:8040100C:80401100,h:80401100:FF9C,h:80401104:0,h:80401106:64,h:8040110A:0  # range 0: every point out of range
-direct audio_priority_find ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 patch=w:80151CF4:0,w:80151CFC:0,w:80151D00:3F800000,w:80151D08:0,w:80151D0C:000F4240,b:801407F8:1,w:801407FC:80401000,b:80401000:0,h:8040100A:2,w:8040100C:80401100,h:80401100:0,h:80401104:0,h:80401106:FFFF,h:8040110A:0  # point at the player: dot 0 counts as ahead
-direct audio_priority_find ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 1 patch=w:80151CF4:0,w:80151CFC:0,w:80151D00:3F800000,w:80151D08:0,w:80151D0C:000F4240,b:801407F8:1,w:801407FC:80401000,b:80401000:0,h:8040100A:2,w:8040100C:80401100,h:80401100:64,h:80401104:0,h:80401106:FF9C,h:8040110A:0  # route 1 >= count 1: -1
-direct audio_priority_find ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 patch=w:80151CF4:0,w:80151CFC:0,w:80151D00:3F800000,w:80151D08:0,w:80151D0C:000F4240,b:801407F8:1,w:801407FC:80401000,b:80401000:2,h:8040100A:1,w:8040100C:80401100,h:80401100:64,h:80401104:0  # type 2, who 0: 0
-direct audio_priority_find ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0 patch=w:80151CF4:0,w:80151CFC:0,w:80151D00:3F800000,w:80151D08:0,w:80151D0C:000F4240,b:801407F8:1,w:801407FC:80401000,b:80401000:2,h:8040100A:1,w:8040100C:80401100,h:80401100:64,h:80401104:0  # type 2, who 1: -1
-direct audio_priority_find ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 patch=w:80151CF4:0,w:80151CFC:0,w:80151D00:3F800000,w:80151D08:0,w:80151D0C:000F4240,b:801407F8:1,w:801407FC:80401000,b:80401000:0,h:8040100A:0,w:8040100C:80401100  # route without points: -1
-entry audio_priority_find ${ROOT}/dumps/harvest10/musyx/cheats/cap/audio_priority_find_0.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/audio_priority_find_0.regs patch=w:80151CF4:0,w:80151CFC:0,w:80151D00:3F800000,w:80151D08:0,w:80151D0C:000F4240,b:801407F8:1,w:801407FC:80401000,b:80401000:0,h:8040100A:2,w:8040100C:80401100,h:80401100:64,h:80401104:0,h:80401106:FF9C,h:8040110A:0  # capture with the designed route
-direct audio_priority_find ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 patch=w:80151CF4:0,w:80151CFC:0,w:80151D00:0,w:80151D08:3F800000,w:80151D0C:000F4240,w:80151CC8:0,b:801407F8:1,w:801407FC:80401000,b:80401000:0,h:8040100A:2,w:8040100C:80401100,h:80401100:0,h:80401104:64,h:80401106:0,h:8040110A:FF9C  # heading along z: points at z +100 / -100 change side at 1 (dz read from +32)
+direct gate_node_cross_find ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 patch=w:80151CF4:0,w:80151CFC:0,w:80151D00:3F800000,w:80151D08:0,w:80151D0C:000F4240,b:801407F8:1,w:801407FC:80401000,b:80401000:0,h:8040100A:2,w:8040100C:80401100,h:80401100:64,h:80401104:0,h:80401106:FF9C,h:8040110A:0  # points ahead then behind: side changes at point 1 (returns 1)
+direct gate_node_cross_find ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 patch=w:80151CF4:0,w:80151CFC:0,w:80151D00:3F800000,w:80151D08:0,w:80151D0C:000F4240,b:801407F8:1,w:801407FC:80401000,b:80401000:0,h:8040100A:3,w:8040100C:80401100,h:80401100:64,h:80401104:0,h:80401106:32,h:8040110A:A,h:8040110C:FF9C,h:80401110:0  # change at point 2 after a same-side point
+direct gate_node_cross_find ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 patch=w:80151CF4:0,w:80151CFC:0,w:80151D00:3F800000,w:80151D08:0,w:80151D0C:000F4240,b:801407F8:1,w:801407FC:80401000,b:80401000:0,h:8040100A:2,w:8040100C:80401100,h:80401100:64,h:80401104:0,h:80401106:3C,h:8040110A:0  # same side throughout: -1
+direct gate_node_cross_find ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 patch=w:80151CF4:0,w:80151CFC:0,w:80151D00:3F800000,w:80151D08:0,w:80151D0C:000F4240,b:801407F8:1,w:801407FC:80401000,b:80401000:0,h:8040100A:3,w:8040100C:80401100,h:80401100:7D0,h:80401104:0,h:80401106:FF9C,h:8040110A:0,h:8040110C:F448,h:80401110:0  # first point out of range (range 1e6 < 4e6), then -100 and -3000 out: -1
+direct gate_node_cross_find ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 patch=w:80151CF4:0,w:80151CFC:0,w:80151D00:3F800000,w:80151D08:0,w:80151D0C:00000000,b:801407F8:1,w:801407FC:80401000,b:80401000:0,h:8040100A:2,w:8040100C:80401100,h:80401100:FF9C,h:80401104:0,h:80401106:64,h:8040110A:0  # range 0: every point out of range
+direct gate_node_cross_find ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 patch=w:80151CF4:0,w:80151CFC:0,w:80151D00:3F800000,w:80151D08:0,w:80151D0C:000F4240,b:801407F8:1,w:801407FC:80401000,b:80401000:0,h:8040100A:2,w:8040100C:80401100,h:80401100:0,h:80401104:0,h:80401106:FFFF,h:8040110A:0  # point at the player: dot 0 counts as ahead
+direct gate_node_cross_find ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 1 patch=w:80151CF4:0,w:80151CFC:0,w:80151D00:3F800000,w:80151D08:0,w:80151D0C:000F4240,b:801407F8:1,w:801407FC:80401000,b:80401000:0,h:8040100A:2,w:8040100C:80401100,h:80401100:64,h:80401104:0,h:80401106:FF9C,h:8040110A:0  # route 1 >= count 1: -1
+direct gate_node_cross_find ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 patch=w:80151CF4:0,w:80151CFC:0,w:80151D00:3F800000,w:80151D08:0,w:80151D0C:000F4240,b:801407F8:1,w:801407FC:80401000,b:80401000:2,h:8040100A:1,w:8040100C:80401100,h:80401100:64,h:80401104:0  # type 2, who 0: 0
+direct gate_node_cross_find ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0 patch=w:80151CF4:0,w:80151CFC:0,w:80151D00:3F800000,w:80151D08:0,w:80151D0C:000F4240,b:801407F8:1,w:801407FC:80401000,b:80401000:2,h:8040100A:1,w:8040100C:80401100,h:80401100:64,h:80401104:0  # type 2, who 1: -1
+direct gate_node_cross_find ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 patch=w:80151CF4:0,w:80151CFC:0,w:80151D00:3F800000,w:80151D08:0,w:80151D0C:000F4240,b:801407F8:1,w:801407FC:80401000,b:80401000:0,h:8040100A:0,w:8040100C:80401100  # route without points: -1
+entry gate_node_cross_find ${ROOT}/dumps/harvest10/musyx/cheats/cap/audio_priority_find_0.bin.gz ${ROOT}/dumps/harvest10/musyx/cheats/cap/audio_priority_find_0.regs patch=w:80151CF4:0,w:80151CFC:0,w:80151D00:3F800000,w:80151D08:0,w:80151D0C:000F4240,b:801407F8:1,w:801407FC:80401000,b:80401000:0,h:8040100A:2,w:8040100C:80401100,h:80401100:64,h:80401104:0,h:80401106:FF9C,h:8040110A:0  # capture with the designed route
+direct gate_node_cross_find ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 patch=w:80151CF4:0,w:80151CFC:0,w:80151D00:0,w:80151D08:3F800000,w:80151D0C:000F4240,w:80151CC8:0,b:801407F8:1,w:801407FC:80401000,b:80401000:0,h:8040100A:2,w:8040100C:80401100,h:80401100:0,h:80401104:64,h:80401106:0,h:8040110A:FF9C  # heading along z: points at z +100 / -100 change side at 1 (dz read from +32)
 direct seqVolume ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x22 0 0x80000007 0 patch=w:80046EA0:7,b:80047E61:0,b:80047E80:5A,b:80041EB0:5A,w:80041EC0:5A5A5A5A,b:80041EBE:0  # mode 0: +0xFE0 of context 3 (index 3; the same fields 3 contexts below the array poisoned)
 direct seqVolume ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x22 0 0x80000007 1 patch=w:80046EA0:7,b:80047E61:0,w:80047E90:5A5A5A5A,b:80041EB0:5A,w:80041EC0:5A5A5A5A,b:80041EBE:0  # mode 1: +0xFF0 of context 3 cleared (index 3; the same fields 3 contexts below the array poisoned)
 direct seqVolume ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x33 0 0x80000007 2 patch=w:80046EA0:7,b:80047E61:0,b:80047E80:5A,b:80047E8E:0,b:80041EB0:5A,w:80041EC0:5A5A5A5A,b:80041EBE:0  # mode 2: context 3 +0xFE0, +0xFEE |= 8 (index 3; the same fields 3 contexts below the array poisoned)

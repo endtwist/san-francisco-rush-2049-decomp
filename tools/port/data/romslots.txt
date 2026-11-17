@@ -9,18 +9,18 @@ func_800D2C10  best     32   6      # sh v0,6(sp) @800D2CB4 in the loop; blez a2
 func_800BA2B8  closest  56   0x12   # sh a2,0x12(sp) @800BA3D4 when dist < best; lh v0,0x12(sp) @800BA45C (no dist < 1e20)
 func_800BA61C  best     56   0x12   # sh a1,0x12(sp) @800BA72C; lh v0,0x12(sp) @800BA7B4 (same shape as func_800BA2B8)
 func_800C1B60  i        32   0x18   # switch(code) stores sw v1,0x18(sp); codes 10/>=12/<0 jump past it (jump table @80123E94 -> 800C1C50) to lw v1,0x18(sp)
-object_render  mode     0x278 0x274 # type 0/2/3/4/5 store sw a1,0x274(sp); type 1 (and >5) reaches lw a1,0x274(sp) @80087C0C unassigned
+tex_image_load_emit  mode     0x278 0x274 # type 0/2/3/4/5 store sw a1,0x274(sp); type 1 (and >5) reaches lw a1,0x274(sp) @80087C0C unassigned
 #
 # Mem-resident locals pinned where the ROM puts them, so an out-of-bounds index
 # aliases the same neighbours as in the ROM (STACKOOB on a perturbed collision
 # quadtree: func_800ADCE0 expands n > 36 poly indices into list[36]; ).
 # Evidence: the `addiu rX,sp,OFF` that forms each local's address.
-camera_trigger_check m      0x140 0x11C   # addiu s7,sp,0x11C (func_800C3AD0 mat)
-camera_trigger_check idx    0x140 0x116   # addiu s5,sp,0x116 (outIdx)
-camera_trigger_check quad   0x140 0x112   # addiu a3,sp,0x112 (handbrake_apply quadrant)
-camera_trigger_check h      0x140 0x108   # addiu fp,sp,0x108 (bound)
-camera_trigger_check pt     0x140 0xF4    # addiu s0,sp,0xF4 (hit point)
-camera_trigger_check list   0x140 0xAC    # addiu a2,sp,0xAC (func_800ADCE0 output; list[36..41] alias pt)
+trk_surface_probe m      0x140 0x11C   # addiu s7,sp,0x11C (func_800C3AD0 mat)
+trk_surface_probe idx    0x140 0x116   # addiu s5,sp,0x116 (outIdx)
+trk_surface_probe quad   0x140 0x112   # addiu a3,sp,0x112 (handbrake_apply quadrant)
+trk_surface_probe h      0x140 0x108   # addiu fp,sp,0x108 (bound)
+trk_surface_probe pt     0x140 0xF4    # addiu s0,sp,0xF4 (hit point)
+trk_surface_probe list   0x140 0xAC    # addiu a2,sp,0xAC (func_800ADCE0 output; list[36..41] alias pt)
 entity_update        m      0x148 0x124   # addiu s7,sp,0x124
 entity_update        idx    0x148 0x11A   # addiu s5,sp,0x11A
 entity_update        quad   0x148 0x116   # addiu a3,sp,0x116

@@ -62,7 +62,7 @@ void race_frame_update(void)
         else pp_call_v(0x800F93A0u, "", "render_large_objects", 0);
         pp_call_v(0x800F8EC8u, "", "race_check_checkpoints", 0);
     }
-    pp_call_v(0x800CADA4u, "", "func_800CADA4", 0);
+    pp_call_v(0x800CADA4u, "", "car_effect_entities_update", 0);
     pp_call_v(0x800AEB54u, "", "func_800AEB54", 0);
 
     u32 rec = G_PREC, car = G_CARS;
@@ -86,7 +86,7 @@ void race_frame_update(void)
                 pp_st_s8(rec + 0x35E, prev);
                 pp_st_f32(m + 0x84, x); pp_st_f32(m + 0x88, y); pp_st_f32(m + 0x8C, z);
             }
-            pp_call_v(0x800AF06Cu, "iifi", "func_800AF06C", 4, pp_ai(slot_at), pp_ai(1), pp_af(1.0f), pp_ai(0));
+            pp_call_v(0x800AF06Cu, "iifi", "blast_effect_spawn", 4, pp_ai(slot_at), pp_ai(1), pp_af(1.0f), pp_ai(0));
             pp_call_v(0x800D5524u, "i", "car_sounds_stop", 1, pp_ai(car));
             s32 m2;
             if (pp_ld_s8(car + 0x7CC) == 2) {
@@ -127,10 +127,10 @@ void race_frame_update(void)
         u32 kind = pp_ld_u8(G_SLOTS + 7 + (u32)(pp_ld_s16(slot_at) * 8));
         if (kind == 0 || kind == 6) {
             if (pp_ld_s32(G_MODE) != 2 || pp_ld_s16(slot_at) == 0)
-                pp_call_v(0x800BEAA0u, "i", "func_800BEAA0", 1, pp_ai((u32)(s32)pp_ld_s16(slot_at)));
+                pp_call_v(0x800BEAA0u, "i", "race_car_object_hit_test", 1, pp_ai((u32)(s32)pp_ld_s16(slot_at)));
         }
     }
     pp_call_v(0x800BD2C8u, "", "tex_anim_update", 0);
     pp_call_v(0x800CF69Cu, "", "race_car_reset_check", 0);
-    if (pp_ld_s8(G_NO_HUD) == 0) pp_call_v(0x800F0100u, "", "func_800F0100", 0);
+    if (pp_ld_s8(G_NO_HUD) == 0) pp_call_v(0x800F0100u, "", "race_hud_and_hint_update", 0);
 }

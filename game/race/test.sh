@@ -89,7 +89,7 @@ if [ -f "$DUMPS/load10/emu/v00_grid.bin.gz" ]; then
       GC_BUILD_DIR="$GCB" python3 "$D/test/mutate_load.py" "$GCB/cases_load.txt" --target "${spec%%:*}" --funcs "${spec#*:}" --max 400 || rc4=1
     done
     GC_BUILD_DIR="$GCB" python3 "$D/test/mutate_load.py" "$GCB/cases_load.txt" --src "$D/load_frame.c" --target visibility --funcs race_frame_human_visibility || rc4=1
-    GC_BUILD_DIR="$GCB" python3 "$D/test/mutate_load.py" "$GCB/cases_load.txt" --src "$D/load_frame.c" --target edge_near --funcs race_frame_edge_near || rc4=1
+    GC_BUILD_DIR="$GCB" python3 "$D/test/mutate_load.py" "$GCB/cases_load.txt" --src "$D/load_frame.c" --target edge_near --funcs trk_edge_near || rc4=1
   fi
 else
   echo "SKIP oracle_load: no captures in $DUMPS/load10/emu (development data)"

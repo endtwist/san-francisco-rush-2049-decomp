@@ -49,7 +49,7 @@ static void leave(u32 next)
         CV(0x800B358Cu, "i", "RemoveBlit", 1, A(h));
         pp_st_u32(SND, 0);
     }
-    CV(0x800B557Cu, "", "ambient_sounds_clear", 0);
+    CV(0x800B557Cu, "", "view_frame_quads_free", 0);
     pp_st_u8(SETUP, 0);
     CV(0x800B5570u, "i", "set_next_game_state", 1, A(next));
 }
@@ -81,7 +81,7 @@ void fe_cheats_screen(void)
         pp_st_s16(VAL(19), (s16)b19);
         if (v >= 9) pp_st_s16(VAL(20), 0);
         else if (v < 0) pp_st_s16(VAL(20), 8);
-        CV(0x800B8374u, "", "particle_lifetime_set", 0);
+        CV(0x800B8374u, "", "view_frame_quads_create", 0);
         pp_st_u32(SND, CI(0x800B37E8u, "iiii", "NewMultiBlit", 4, A(0), A(0), A(0x803B3068u), A(1)));
         pp_st_u32(CURSOR, 0);
         pp_st_u32(EXITREQ, 0);
@@ -119,7 +119,7 @@ void fe_cheats_screen(void)
     if ((pad & 0x3000) && pp_ld_s8(FLAG + (u32)cur) != 0) {
         s32 d = (pad & 0x1000) ? -1 : 1;
         pp_st_s32(fp + 0x1C, d);
-        CV(0x800B5F88u, "i", "audio_doppler", 1, A(pad));
+        CV(0x800B5F88u, "i", "menu_input_sound_leftright", 1, A(pad));
         cur = pp_ld_s32(CURSOR);
         d = pp_ld_s32(fp + 0x1C);
         if ((u32)cur < 0x15) {

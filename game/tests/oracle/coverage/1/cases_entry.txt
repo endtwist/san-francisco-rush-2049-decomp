@@ -32,7 +32,7 @@ direct frame_callbacks_init ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_
 direct frame_callbacks_init ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_menus_func_800B73E4_0.bin.gz  # entry menus.cov1_A frame 0
 direct player_coin_count ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800B78F0_0.bin.gz 0x0 0x2 # entry race_state.cov1_A frame 5
 direct player_coin_count ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_stunt_func_800B78F0_0.bin.gz 0x0 0x2 # entry stunt.cov1_A frame 140
-direct persp_divide_clamped ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_battle_func_800BC21C_0.bin.gz 0x8014A2F0 # entry battle.cov1_A frame 57
+direct tire_slip_alpha_calc ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_battle_func_800BC21C_0.bin.gz 0x8014A2F0 # entry battle.cov1_A frame 57
 direct text_strcpy ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_battle_func_800BE6A4_0.bin.gz 0x80031A38 0x8013920C # entry battle.cov1_A frame 6
 direct car_path_point_from_section ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_tracksel_load_func_800C4078_0.bin.gz 0x1 # entry tracksel_load.cov1_A frame 182
 direct matrix_heading ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800C4180_0.bin.gz 0x8014A8C8 0x800323E4 # entry race_state.cov1_A frame 1738

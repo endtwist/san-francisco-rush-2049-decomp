@@ -31,10 +31,10 @@ void pp_UpdateBlit(u32 spr)
 {
     {
         pp_Input_InitPadHandlers(pp_ld_u16(spr + 52 /*.index*/), pp_ld_u16(spr + 12 /*.unkC*/), pp_ld_u32(spr + 8 /*.unk8*/), pp_ld_u32(spr + 4 /*.unk4*/), (u32)pp_ld_s16(spr + 14 /*.unkE*/), (u32)pp_ld_s16(spr + 16 /*.unk10*/), (u32)pp_ld_s16(spr + 20 /*.unk14*/), (u32)pp_ld_s16(spr + 22 /*.unk16*/));
-        pp_call_v(0x80094E00u, "iiiii", "Input_SetAnalogBounds", 5, pp_ai((u32)(s32)pp_ld_u16(spr + 52 /*.index*/)), pp_ai((u32)(s32)pp_ld_s16(spr + 28 /*.unk1C*/)), pp_ai((u32)(s32)pp_ld_s16(spr + 30 /*.unk1E*/)), pp_ai((u32)(s32)pp_ld_s16(spr + 32 /*.unk20*/)), pp_ai((u32)(s32)pp_ld_s16(spr + 34 /*.unk22*/)));
-        pp_call_v(0x80094DB0u, "iiii", "input_status_update", 4, pp_ai((u32)(s32)pp_ld_u16(spr + 52 /*.index*/)), pp_ai((u32)(s32)pp_ld_s8(spr + 26 /*.unk1A*/)), pp_ai((u32)(s32)pp_ld_u8(spr + 24 /*.unk18*/)), pp_ai(pp_ld_u16(spr + 18 /*.unk12*/)));
-        pp_call_v(0x80094D68u, "ii", "Input_SetPadSecondaryFlag", 2, pp_ai((u32)(s32)pp_ld_u16(spr + 52 /*.index*/)), pp_ai((u32)(s32)pp_ld_u8(spr + 25 /*.unk19*/)));
-        pp_call_v(0x80094D20u, "ii", "Input_SetPadEnabledFlag", 2, pp_ai((u32)(s32)pp_ld_u16(spr + 52 /*.index*/)), pp_ai((u32)(pp_ld_s32(spr + 0 /*.unk0*/) == -1)));
+        pp_call_v(0x80094E00u, "iiiii", "blit_slot_crop_set", 5, pp_ai((u32)(s32)pp_ld_u16(spr + 52 /*.index*/)), pp_ai((u32)(s32)pp_ld_s16(spr + 28 /*.unk1C*/)), pp_ai((u32)(s32)pp_ld_s16(spr + 30 /*.unk1E*/)), pp_ai((u32)(s32)pp_ld_s16(spr + 32 /*.unk20*/)), pp_ai((u32)(s32)pp_ld_s16(spr + 34 /*.unk22*/)));
+        pp_call_v(0x80094DB0u, "iiii", "blit_slot_data_set", 4, pp_ai((u32)(s32)pp_ld_u16(spr + 52 /*.index*/)), pp_ai((u32)(s32)pp_ld_s8(spr + 26 /*.unk1A*/)), pp_ai((u32)(s32)pp_ld_u8(spr + 24 /*.unk18*/)), pp_ai(pp_ld_u16(spr + 18 /*.unk12*/)));
+        pp_call_v(0x80094D68u, "ii", "blit_slot_flip_flag_set", 2, pp_ai((u32)(s32)pp_ld_u16(spr + 52 /*.index*/)), pp_ai((u32)(s32)pp_ld_u8(spr + 25 /*.unk19*/)));
+        pp_call_v(0x80094D20u, "ii", "blit_slot_callback_flag_set", 2, pp_ai((u32)(s32)pp_ld_u16(spr + 52 /*.index*/)), pp_ai((u32)(pp_ld_s32(spr + 0 /*.unk0*/) == -1)));
     }
 }
 

@@ -43,7 +43,7 @@ void pp_game_load_overlay(u32 dst, u32 _a_name, u32 end, u32 bssEnd, u32 romStar
             {
             }
         p = pp_call_i(0x800A0FDCu, "ii", "heap_alloc_at", 2, pp_ai(dst), pp_ai((u32)((s32)(end - dst) / 1)));
-        pp_call_v(0x800962D4u, "ii", "audio_loop_control", 2, pp_ai(p), pp_ai(0));
+        pp_call_v(0x800962D4u, "ii", "heap_block_use_count_adjust", 2, pp_ai(p), pp_ai(0));
         pp_call_v(0x800026C0u, "iii", "inflate_decompress", 3, pp_ai(rom), pp_ai(dst), pp_ai(1));
         pp_call_v(0x80008590u, "ii", "bzero", 2, pp_ai(bssStart), pp_ai((u32)((s32)(bssEnd - bssStart) / 1)));
         pp_st_s8(loaded, 1);

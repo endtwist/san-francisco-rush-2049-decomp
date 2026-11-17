@@ -217,24 +217,18 @@ Everything in phase 1 compiled to identical object code, with RDRAM identical at
 6. Headers. Every function file starts with a comment that says what the function does, in plain words, and gives its
    ROM address and size.
 
-## Next: the wrong-name pass
+## The wrong-name pass (done)
 
-The header rewrite read every function's code and flagged about 200 functions whose name doesn't match what
-the code does. For example, `ambient_sounds_clear` releases a blit handle and four polygon records and touches
-no sound, and `assign_drones` records race results into the per-track stats and assigns no drones. They are the
-rows with a `name-suspect` note in `tools/refactor/headers/H1.tsv` to `H6.tsv`. Most notes propose a new name.
+The header rewrite read every function's code and flagged about 200 functions whose name didn't match what
+the code does (`ambient_sounds_clear` released a blit handle and four polygon records and touched no sound;
+`assign_drones` recorded race results into the per-track stats). Each was checked against the code and named by
+the naming policy. The table is `tools/refactor/renames_2.tsv` (202 rows: image, ROM address, old name, new name,
+reason, confidence). It was applied the same way as the first naming pass: the rewriter's `rename` pass for C
+identifiers, `apply_names.py` for strings, comments, data and file names (194 files renamed), then
+`carry_evidence.py` with the rename maps. G-obj: 427 compile pairs identical under the maps; G-ram 22 of 22.
+Every class in `tools/coverage/data/levels.tsv` is unchanged by ROM address.
 
-The pass:
-
-1. Review each `name-suspect` row against the code and the references, and pick the name by the naming policy.
-   A few notes say "check" or "unknown". Those need a decision before they get a name.
-2. Apply the names with the same method as the earlier naming work: the rewriter's `rename` pass for C
-   identifiers, then `apply_names.py --table FILE` (the new rows only) for strings, comments,
-   data and file names, then `carry_evidence.py` with the rename maps.
-3. Gate: `tools/refactor/gate.sh` with the rename maps in `GOBJ_ARGS`, plus the whole-game gates. Every class in
-   `tools/coverage/data/levels.tsv` must stay the same.
-
-Loose ends that belong in the same pass:
+Loose ends that are still open:
 
 - 113 debug-label strings in 47 files still say `func_XXXXXXXX` (in `pp_call*`, `CV(...)` and the
   `ovl1_func_XXXXXXXX` labels in `frontend/fe10_ptpg.c`). They name 66 live functions whose real name is

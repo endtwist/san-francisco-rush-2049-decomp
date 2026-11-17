@@ -34,7 +34,7 @@ void pp_target_knockdown_start(u32 arg0)
                 pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(temp_v0_2 + 20 * 1u) * 0.125f);
                 pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(temp_v0_2 + 24 * 1u) * 0.125f);
                 pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(temp_v0_2 + 28 * 1u) * 0.125f);
-                pp_call_v(0x8008B4C4u, "ii", "vector_normalize_length", 2, pp_ai(_fp + 0 + 0 * 4u), pp_ai(arg0 + 20 * 1u));
+                pp_call_v(0x8008B4C4u, "ii", "LookInDir", 2, pp_ai(_fp + 0 + 0 * 4u), pp_ai(arg0 + 20 * 1u));
                 pp_st_u8(arg0 + 4 * 1u, (u8)(pp_ld_u8(arg0 + 4 * 1u) & 65529));
                 head = 0x801391F0u;
                 pp_st_u32(temp_v0 + 0 /*BNode.next*/, pp_ld_u32(head));

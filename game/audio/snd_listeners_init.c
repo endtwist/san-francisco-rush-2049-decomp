@@ -27,7 +27,7 @@ void pp_snd_listeners_init(void)
                         else
                             pp_st_s32(record + 68 /*.message*/, -1);
                     }
-                pp_call_v(0x800C9210u, "ffii", "speed_set", 4, pp_af((f32)pp_ld_s8(0x80146115u) / 1.0e1f), pp_af(pp_ld_f32(0x801241ACu)), pp_ai(0), pp_ai(1));
+                pp_call_v(0x800C9210u, "ffii", "snd_master_volume_queue", 4, pp_af((f32)pp_ld_s8(0x80146115u) / 1.0e1f), pp_af(pp_ld_f32(0x801241ACu)), pp_ai(0), pp_ai(1));
             }
     }
 }

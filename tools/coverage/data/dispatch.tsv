@@ -117,7 +117,7 @@ addr	name	sig	ret	origin	tier
 0x800C00E0	att_rot	i	v	h	hand
 0x800C04CC	att_pos	i	v	h	hand
 0x800AEB54	race_frame_human_visibility		v	h	hand
-0x800AD4C8	race_frame_edge_near	iiif	i	h	hand
+0x800AD4C8	trk_edge_near	iiif	i	h	hand
 0x800CF06C	road	i	v	h	hand
 0x800E23A4	forces1	i	v	h	hand
 0x800E1C30	forces2	i	v	h	hand
@@ -127,10 +127,10 @@ addr	name	sig	ret	origin	tier
 0x800E114C	velocities	i	v	h	hand
 0x800C6404	wheel_pre_pass	i	v	h	hand
 0x800C6AA0	phys_wheel_force	iiiiii	v	h	hand
-0x800BCEE4	phys_contact_impulse	iiifiiii	v	h	hand
+0x800BCEE4	wheel_contact_frame_build	iiifiiii	v	h	hand
 0x800E2F00	engine	i	v	h	hand
 0x800E31D4	autoshift	i	v	h	hand
-0x800CF290	phys_flag_reset	i	v	h	hand
+0x800CF290	car_orientation_renormalize	i	v	h	hand
 0x800CED3C	phys_phase_a_tail	i	v	h	hand
 0x800E4B58	ai_drive	i	v	h	hand
 0x800E398C	ai_steer_target	i	v	h	hand
@@ -579,7 +579,7 @@ addr	name	sig	ret	origin	tier
 0x80087110	draw_tex_rect	iiiiii	v	g	registry
 0x80087804	tex_dim_log2	i	i	g	registry
 0x800878E0	ui_draw_flags_set	i	v	g	registry
-0x80087A08	object_render	iiiiiiiiiii	v	g	registry
+0x80087A08	tex_image_load_emit	iiiiiiiiiii	v	g	registry
 0x8008A148	ui_palette_set	iiii	v	g	registry
 0x8008A38C	ui_fade_apply	i	v	g	registry
 0x8008A3E4	ui_clip_rect_set	iiii	v	g	registry
@@ -587,7 +587,7 @@ addr	name	sig	ret	origin	tier
 0x8008A644	ui_prim_depth_set	i	v	g	registry
 0x8008A6A4	pak_is_disabled	i	i	g	registry
 0x8008A704	pak_lock		v	g	registry
-0x8008A77C	pak_thread_main	i	v	g	registry
+0x8008A77C	rumble_thread_main	i	v	g	registry
 0x8008AA40	audio_thread_main	i	v	o	registry
 0x8008ABE4	dma_list_next		i	g	registry
 0x8008AC74	dma_thread_main	i	v	g	registry
@@ -604,14 +604,14 @@ addr	name	sig	ret	origin	tier
 0x8008B3C8	vec3_length	i	f	g	shadowed
 0x8008B424	vec3_inv_len	i	f	g	registry
 0x8008B474	vector_copy_scale	ii	v	g	registry
-0x8008B4C4	vector_normalize_length	ii	v	g	registry
+0x8008B4C4	LookInDir	ii	v	g	registry
 0x8008B640	scene_node_orient_place	iffffff	v	g	registry
-0x8008B69C	physics_velocity_integrate_a	iiifffi	v	g	registry
-0x8008B964	physics_velocity_integrate_b	ii	v	g	registry
-0x8008BA84	physics_velocity_integrate_c	ii	v	g	registry
-0x8008BB8C	physics_velocity_integrate_d	ii	v	g	registry
-0x8008BC94	physics_velocity_integrate_e	ii	v	g	registry
-0x8008BD9C	physics_velocity_integrate_f	ii	v	g	registry
+0x8008B69C	car_spark_update	iiifffi	v	g	registry
+0x8008B964	car_spark_bottom_update	ii	v	g	registry
+0x8008BA84	car_spark_update_tire2	ii	v	g	registry
+0x8008BB8C	car_spark_update_tire0	ii	v	g	registry
+0x8008BC94	car_spark_update_tire3	ii	v	g	registry
+0x8008BD9C	car_spark_update_tire1	ii	v	g	registry
 0x8008BEA4	car_light_tex_select	ii	v	g	registry
 0x8008C074	poly_record_set	iiiiiii	v	g	registry
 0x8008C544	vec3_mul_mat3_signed	iii	v	g	registry
@@ -621,8 +621,8 @@ addr	name	sig	ret	origin	tier
 0x8008C768	atan2f	ff	f	g	registry
 0x8008C874	record_set_flag_8000	i	v	g	registry
 0x8008D0C0	poly_record_free	i	v	g	registry
-0x8008D120	entity_process_main	ii	v	g	registry
-0x8008D6B0	math_utility	ii	v	g	registry
+0x8008D120	car_shadow_quad_update	ii	v	g	registry
+0x8008D6B0	mat3_copy	ii	v	g	registry
 0x8008D6FC	scene_node_pose_set	iii	v	g	registry
 0x8008D764	euler_to_matrix	ii	v	g	registry
 0x8008D870	scene_node_tex_set	iii	v	g	registry
@@ -645,12 +645,12 @@ addr	name	sig	ret	origin	tier
 0x80090308	car_explosion_spawn	i	v	g	registry
 0x80090770	scene_node_id_set	ii	v	g	registry
 0x8009079C	effect_node_free	ii	v	g	registry
-0x800908A0	entity_physics_update	ii	v	o	registry
-0x80090B68	entity_collision_detect	ii	v	g	registry
+0x800908A0	explosion_flipbook_update	ii	v	o	registry
+0x80090B68	explosion_ring_update	ii	v	g	registry
 0x80090E9C	mat3_rotate_y	fi	v	g	registry
 0x80090F44	mat3_rotate_x	fi	v	g	registry
-0x80090FEC	entity_update_callback	ii	v	g	registry
-0x80091874	entity_anim_texture	ii	v	g	registry
+0x80090FEC	car_explosion_particles_update	ii	v	g	registry
+0x80091874	car_anim_slot_update	ii	v	g	registry
 0x80091B00	snd_cmd_alloc		i	g	registry
 0x80091BA8	snd_handle_lookup	i	i	g	registry
 0x80091C04	snd_free	i	v	g	registry
@@ -668,40 +668,40 @@ addr	name	sig	ret	origin	tier
 0x80092C58	bsearch	iiiii	i	g	registry
 0x80092D80	res_slot_loaded_get	i	i	g	registry
 0x80092DCC	strncpy	iii	i	g	registry
-0x80092E2C	string_copy_format	iiii	i	g	registry
+0x80092E2C	res_record_find_by_name	iiii	i	g	registry
 0x80092FE0	car_parts_color_set	ii	v	g	registry
-0x800930A4	entity_tick_main	ii	v	g	registry
+0x800930A4	car_exhaust_flames_update	ii	v	g	registry
 0x80093B20	car_draw_cb	ii	v	g	registry
 0x800947F0	text_pulse_update		v	g	registry
-0x80094888	audio_channel_setup	ii	v	g	registry
+0x80094888	effect_node_texture_anim_step	ii	v	g	registry
 0x800949D4	ghost_ref_replace	ii	v	g	registry
-0x80094A54	audio_channel_priority	i	v	g	registry
+0x80094A54	records_remove_owner	i	v	g	registry
 0x80094C28	ghost_entries_drop	i	v	g	registry
-0x80094D20	Input_SetPadEnabledFlag	ii	v	g	registry
-0x80094D68	Input_SetPadSecondaryFlag	ii	v	g	registry
-0x80094DB0	input_status_update	iiii	v	g	registry
-0x80094E00	Input_SetAnalogBounds	iiiii	v	g	registry
+0x80094D20	blit_slot_callback_flag_set	ii	v	g	registry
+0x80094D68	blit_slot_flip_flag_set	ii	v	g	registry
+0x80094DB0	blit_slot_data_set	iiii	v	g	registry
+0x80094E00	blit_slot_crop_set	iiiii	v	g	registry
 0x80094EC8	UpdateBlit	i	v	g	registry
-0x80094F88	input_new_data_wrapper	ii	i	g	registry
+0x80094F88	blit_hide_set	ii	i	g	registry
 0x80094FC4	pak_state_byte6_get	i	i	g	registry
-0x80094FE8	audio_channel_reset	i	i	g	registry
+0x80094FE8	blit_controllers_present_update	i	i	g	registry
 0x800950AC	strncmp	iii	i	g	registry
 0x80095120	validate_and_call	ii	i	g	registry
-0x800951E0	sound_position_update	ii	v	g	registry
+0x800951E0	snd_voice_rank_apply	ii	v	g	registry
 0x8009539C	snd_priority_cmp	ii	i	g	registry
-0x800953CC	audio_fade_control	i	v	o	registry
-0x800954A8	gfx_setup_e700	i	v	g	registry
-0x80095528	music_track_control	fiii	v	g	registry
+0x800953CC	voice_request_post	i	v	o	registry
+0x800954A8	snd_cmd_music_fade_handle	i	v	g	registry
+0x80095528	snd_master_volume_set	fiii	v	g	registry
 0x800956BC	voice_req_find	i	i	g	registry
-0x8009570C	audio_bus_route	if	v	g	registry
-0x80095800	audio_effect_setup	i	v	g	registry
+0x8009570C	voice_request_doppler_set	if	v	g	registry
+0x80095800	snd_node_free	i	v	g	registry
 0x800958B8	voices_stop_all		v	g	registry
-0x80095924	audio_timing_sync	i	v	g	registry
-0x800959DC	audio_pitch_adjust	i	v	g	registry
-0x80095A24	sound_priority_set	if	v	g	registry
-0x80095B10	audio_stream_control	ii	v	o	registry
-0x80095BFC	audio_buffer_manage	if	v	g	registry
-0x80095D04	audio_state_save	iff	i	g	registry
+0x80095924	voice_request_stop	i	v	g	registry
+0x800959DC	snd_node_requeue_state3	i	v	g	registry
+0x80095A24	voice_request_surround_pan_set	if	v	g	registry
+0x80095B10	voice_request_pan_set	ii	v	o	registry
+0x80095BFC	voice_request_volume_set	if	v	g	registry
+0x80095D04	voice_request_start	iff	i	g	registry
 0x80095EC0	heap_poison	ii	v	g	registry
 0x80095EF4	heap_block_find	iii	i	g	registry
 0x80095F8C	heap_find	i	i	g	registry
@@ -709,14 +709,14 @@ addr	name	sig	ret	origin	tier
 0x800960D4	heap_free_locked	i	v	g	registry
 0x80096238	music_stop		v	g	registry
 0x80096288	res_debug_hook	iii	v	g	registry
-0x80096298	slot_value_get	i	i	g	registry
-0x800962D4	audio_loop_control	ii	v	g	registry
+0x80096298	res_slot_data_get	i	i	g	registry
+0x800962D4	heap_block_use_count_adjust	ii	v	g	registry
 0x8009638C	res_slot_activate	i	v	g	registry
 0x800963E8	display_list_traverse	iiiii	v	g	registry
 0x800965BC	res_models_mirror_apply	i	v	g	registry
 0x800966D8	dl_vtx_records_mark	ii	v	g	registry
 0x80096734	dl_relocate	iiiii	v	g	registry
-0x80096A00	entity_cull_check	iii	v	g	registry
+0x80096A00	dl_image_addrs_rebase	iii	v	g	registry
 0x80096B00	res_chunk_find	ii	i	g	registry
 0x80096B5C	lookup_with_output	iii	i	g	registry
 0x80096BBC	res_chunks_rebase	iii	v	g	registry
@@ -727,25 +727,25 @@ addr	name	sig	ret	origin	tier
 0x8009731C	heap_block_size	i	i	g	registry
 0x80097384	heap_block_alloc	iiii	i	g	registry
 0x80097470	heap_alloc	ii	i	g	registry
-0x800974EC	heap_alloc_clear	ii	i	g	registry
+0x800974EC	heap_handle_alloc	ii	i	g	registry
 0x80097694	res_slot_find	ii	i	g	registry
 0x800979A0	music_start	ii	v	g	registry
 0x80097AFC	snd_voice_start	iff	i	g	registry
-0x80097CA0	camera_transform		v	g	registry
+0x80097CA0	voices_update		v	g	registry
 0x80098574	tree_walk	iiii	v	g	registry
 0x80098620	tree_insert	iii	v	g	registry
 0x80098710	snd_priority_calc	i	i	g	registry
 0x800987E8	voice_is_active	i	i	g	registry
-0x80098874	entity_flag_check	i	v	g	registry
+0x80098874	event_free	i	v	g	registry
 0x800988D8	sound_emitter_schedule		v	g	registry
-0x80098AE4	engine_sound_sync		v	o	registry
+0x80098AE4	sound_emitters_spatialize		v	o	registry
 0x80098FB8	sound_frame_update		v	o	registry
 0x800992AC	sound_cmd_thread	i	v	o	registry
 0x80099B30	tex_tlut_load	ii	v	g	registry
 0x80099BFC	render_display_list	iiiii	v	g	registry
 0x8009C3F8	asin_acos_kernel	fi	f	g	registry
-0x8009C5E0	camera_update_d	ifffffffff	v	g	registry
-0x8009C8F0	track_geometry_process	iiiiiii	i	g	registry
+0x8009C5E0	gfx_lookat_build	ifffffffff	v	g	registry
+0x8009C8F0	scene_node_model_draw	iiiiiii	i	g	registry
 0x8009D45C	scene_mtx_instance	iiifi	i	g	registry
 0x8009D708	scene_mtx_far	iiifi	v	g	registry
 0x8009D99C	scene_mtx_axes	iiiifi	i	g	registry
@@ -756,7 +756,7 @@ addr	name	sig	ret	origin	tier
 0x8009E8B4	mtx_rot_to_fixed	ii	v	g	registry
 0x8009E9D8	billboard_yaw_mtx	i	v	g	registry
 0x8009EA68	mat3_rotate_z	fi	v	g	registry
-0x8009EB10	gfx_setup_fc	fi	v	g	registry
+0x8009EB10	mat3_rows_rotate_y	fi	v	g	registry
 0x8009F058	render_view	ii	v	g	registry
 0x800A04C4	ui_frame_draw	i	v	g	registry
 0x800A0FDC	heap_alloc_at	ii	i	g	registry
@@ -793,7 +793,7 @@ addr	name	sig	ret	origin	tier
 0x800A47C0	memmove	iii	i	g	registry
 0x800A48C8	ui_dl_end		i	g	registry
 0x800A4934	ui_dl_begin		v	g	registry
-0x800A4AC4	res_release_by_owner	i	v	g	registry
+0x800A4AC4	res_release_by_id	i	v	g	registry
 0x800A4B6C	voices_shutdown		v	g	registry
 0x800A4C54	audio_shutdown		v	g	registry
 0x800A4CB8	voices_init	i	v	g	registry
@@ -810,10 +810,10 @@ addr	name	sig	ret	origin	tier
 0x800A5A40	viewport_fullscreen_set		v	g	registry
 0x800A5B3C	scene_reset		v	g	registry
 0x800A5D34	audio_init	iii	v	o	registry
-0x800A6094	car_lights_render	iiifi	v	g	registry
+0x800A6094	view_screen_point_unproject	iiifi	v	g	registry
 0x800A61B0	mat3_mul_vec3	iii	v	g	registry
-0x800A6404	car_render_full	i	i	g	registry
-0x800A6BE4	wheel_render_full	i	i	g	registry
+0x800A6404	split_views_setup_2p_full_width	i	i	g	registry
+0x800A6BE4	split_views_setup_2p_narrow	i	i	g	registry
 0x800A7428	view_fog_get	iiiiiii	v	g	registry
 0x800A7480	view_fog_set	iiiiiii	v	g	registry
 0x800A7508	viewport_scale	ff	v	g	registry
@@ -847,13 +847,13 @@ addr	name	sig	ret	origin	tier
 0x800AB18C	view_fog_update	ii	v	g	registry
 0x800AB53C	road_box_scene_find	i	i	g	registry
 0x800AB638	road_tables_init		v	g	registry
-0x800AB70C	engine_rpm_calc	iiiii	i	o	registry
+0x800AB70C	scene_node_create_for_views	iiiii	i	o	registry
 0x800AB750	movcoll_body_set	iiii	v	g	registry
-0x800AB7D8	engine_torque_calc	i	v	g	registry
+0x800AB7D8	venue_object_node_activate	i	v	g	registry
 0x800ABB58	model_record_f10_get	i	f	g	registry
 0x800ABBD0	scene_node_world_pos	ii	v	g	registry
-0x800ABCC8	transmission_ratio_get	iiiiiii	i	g	registry
-0x800AC3D8	differential_output	ii	v	g	registry
+0x800ABCC8	venue_object_spawn_node	iiiiiii	i	g	registry
+0x800AC3D8	model_node_tree_create	ii	v	g	registry
 0x800AC840	slot_deactivate	i	v	g	registry
 0x800AC898	player_state_get	i	i	g	registry
 0x800AC8D4	car_part_slots_init	i	v	g	registry
@@ -867,16 +867,16 @@ addr	name	sig	ret	origin	tier
 0x800AD128	trk_road_tube	iiiiif	v	g	registry
 0x800AD5D0	trk_vidx_decode	iii	i	g	registry
 0x800AD650	trk_poly_mat	ii	v	g	registry
-0x800AD734	input_process_controller	iiiiiiiif	i	g	registry
+0x800AD734	trk_poly_segment_test	iiiiiiiif	i	g	registry
 0x800ADCE0	trk_polylist_decode	iiii	v	g	registry
 0x800ADD58	world_raycast	iiifii	i	g	registry
 0x800AED20	voice_entity_alloc		i	g	registry
 0x800AED64	voice_play_3d	ifffffiiii	i	g	registry
-0x800AEFE0	camera_collision_check	iiffffiiii	i	g	registry
-0x800AF06C	save_write_data	iifi	v	o	registry
-0x800AF51C	camera_smooth_lerp		v	g	registry
-0x800AF5E0	save_slot_valid	iiiiiii	i	o	registry
-0x800AF690	save_load_data	i	v	g	registry
+0x800AEFE0	voice_play_3d_checked	iiffffiiii	i	g	registry
+0x800AF06C	blast_effect_spawn	iifi	v	o	registry
+0x800AF51C	car_effect_pools_init		v	g	registry
+0x800AF5E0	scene_node_create_owned	iiiiiii	i	o	registry
+0x800AF690	car_slot_nodes_init	i	v	g	registry
 0x800AF844	segment_midpoint_store	i	v	g	registry
 0x800AF8C0	skid_quad_init	iiii	v	g	registry
 0x800AFA84	pool_node_remove	ii	v	g	registry
@@ -884,47 +884,47 @@ addr	name	sig	ret	origin	tier
 0x800AFD5C	car_skids_update	i	v	g	registry
 0x800B0180	car_effects_update	i	v	g	registry
 0x800B04D0	pool_linked_list_init	i	v	g	registry
-0x800B0550	struct_fields_init	iiiii	v	g	registry
+0x800B0550	pool_header_init	iiiii	v	g	registry
 0x800B0580	poly_pool_reset		v	g	registry
-0x800B066C	audio_voice_set		v	g	registry
+0x800B066C	skid_marks_fade		v	g	registry
 0x800B0868	PhysicsObjectList_Update		v	g	registry
 0x800B08FC	car_anim_slot_init	ii	v	g	registry
 0x800B0A88	car_trail_slot_init	ii	v	g	registry
-0x800B0C48	audio_frame_update	i	v	g	registry
+0x800B0C48	car_scene_slots_init	i	v	g	registry
 0x800B0EA0	rgba5551_lerp	iii	i	g	registry
-0x800B0F68	sound_bank_load	iiii	i	g	registry
-0x800B10D4	sound_bank_unload	iiiii	v	g	registry
+0x800B0F68	res_palette_find	iiii	i	g	registry
+0x800B10D4	car_paint_palette_build	iiiii	v	g	registry
 0x800B15B4	car_model_build	iii	v	g	registry
-0x800B1B48	music_control		v	g	registry
-0x800B1F30	car_slots_draw	i	v	g	registry
-0x800B200C	music_tempo_set	iii	v	g	registry
+0x800B1B48	car_models_quads_create		v	g	registry
+0x800B1F30	car_visuals_hide	i	v	g	registry
+0x800B200C	car_model_appearance_set	iii	v	g	registry
 0x800B24EC	MBOX_FindTexture_Err	iiiii	i	g	registry
-0x800B2658	sfx_stop	iii	v	g	registry
+0x800B2658	car_part_texture_set	iii	v	g	registry
 0x800B27E4	car_slots_clear	i	v	g	registry
-0x800B2828	sfx_volume_set	iii	v	g	registry
-0x800B2928	sfx_position_3d	i	v	g	registry
-0x800B2BDC	obj_task_list_init		v	g	registry
+0x800B2828	car_model_ids_lookup	iii	v	g	registry
+0x800B2928	car_model_tables_init	i	v	g	registry
+0x800B2BDC	effect_node_pool_init		v	g	registry
 0x800B2CB4	movcoll_disable_tag	i	v	g	registry
-0x800B2D20	listener_position_set	i	v	g	registry
-0x800B2DF8	engine_sound_update		v	g	registry
-0x800B338C	tire_sound_update		v	g	registry
+0x800B2D20	movcoll_restore_tag	i	v	g	registry
+0x800B2DF8	venue_placements_spawn		v	g	registry
+0x800B338C	venue_ids_init_and_spawn		v	g	registry
 0x800B358C	RemoveBlit	i	v	g	registry
 0x800B362C	InitBlit	i	v	g	registry
 0x800B3704	NewBlit	iii	i	g	registry
 0x800B37E8	NewMultiBlit	iiii	i	g	registry
 0x800B39BC	ui_box_move	iiiii	v	g	registry
 0x800B3B4C	ui_box_create	iiiiiiii	i	g	registry
-0x800B3D18	sound_update_channel	i	v	g	registry
-0x800B3F00	object_type_byte2_get		i	g	registry
+0x800B3D18	text_font_tables_refresh	i	v	g	registry
+0x800B3F00	text_glyph_height		i	g	registry
 0x800B3F28	object_type_byte3_get		i	g	registry
 0x800B3F50	text_line_height		i	g	registry
 0x800B3FA4	text_width	ii	i	g	registry
 0x800B41C0	text_spacing_set	i	i	g	registry
 0x800B4200	text_font_set	i	i	g	registry
 0x800B42F0	font_size_set	i	i	g	registry
-0x800B45BC	sound_handles_clear	i	v	g	registry
+0x800B45BC	ui_boxes_release_all	i	v	g	registry
 0x800B466C	pak_block_checksum	ii	i	g	registry
-0x800B4738	voice_stop_2	iii	v	o	registry
+0x800B4738	profile_track_option_set	iii	v	o	registry
 0x800B4818	profile_option_set	iii	v	g	registry
 0x800B4B00	profile_track_option_get	iii	i	g	registry
 0x800B4B94	profile_option_get	ii	i	g	registry
@@ -932,20 +932,20 @@ addr	name	sig	ret	origin	tier
 0x800B4E68	pause_panel_clear		v	g	registry
 0x800B4FB0	pause_panel_setup	i	v	o	registry
 0x800B5570	set_next_game_state	i	v	g	registry
-0x800B557C	ambient_sounds_clear		v	g	registry
+0x800B557C	view_frame_quads_free		v	g	registry
 0x800B55FC	visual_objects_update	i	v	g	registry
 0x800B5688	video_options_exit		v	g	registry
-0x800B574C	sound_loop_set		v	o	registry
+0x800B574C	video_options_title_box_set		v	o	registry
 0x800B5898	mat3_tilt_x	fi	v	g	registry
 0x800B5940	mat3_turn_z	fi	v	g	registry
 0x800B59F0	video_options_draw		v	g	registry
-0x800B5F4C	audio_distance_atten	i	v	g	registry
-0x800B5F88	audio_doppler	i	v	g	registry
-0x800B5FC4	resource_type_select	i	v	g	registry
-0x800B6024	audio_occlusion		v	g	registry
-0x800B6138	entity_audio_update		v	g	registry
+0x800B5F4C	menu_input_sound_updown	i	v	g	registry
+0x800B5F88	menu_input_sound_leftright	i	v	g	registry
+0x800B5FC4	menu_input_sound_play	i	v	g	registry
+0x800B6024	controller_input_state_clear		v	g	registry
+0x800B6138	controller_and_player_input_clear		v	g	registry
 0x800B61A8	sfx_play	iiii	i	g	registry
-0x800B61FC	audio_doppler_full	i	v	g	registry
+0x800B61FC	race_countdown_numbers_draw	i	v	g	registry
 0x800B65B4	text_depth_set	f	v	g	registry
 0x800B669C	text_mode_set	ii	v	g	registry
 0x800B66B0	text_byte_len	ii	i	g	registry
@@ -953,8 +953,8 @@ addr	name	sig	ret	origin	tier
 0x800B6788	text_glyphs_emit	ii	v	o	registry
 0x800B6BEC	text_draw_string	ii	v	g	registry
 0x800B7128	object_bytes23_sum		i	g	registry
-0x800B7170	sound_pitch_diff_calc	ii	i	g	registry
-0x800B71A0	sound_pitch_diff_halved	ii	i	g	registry
+0x800B7170	text_right_align_x	ii	i	g	registry
+0x800B71A0	text_center_x	ii	i	g	registry
 0x800B71D4	text_draw	iii	v	g	registry
 0x800B7360	set_text_rgba	iiii	v	g	registry
 0x800B73E4	frame_callbacks_init		v	g	registry
@@ -962,69 +962,69 @@ addr	name	sig	ret	origin	tier
 0x800B74A0	text_color_set	i	v	g	registry
 0x800B78A4	unl_bitcount	ii	i	g	registry
 0x800B78F0	player_coin_count	ii	i	g	registry
-0x800B7A40	hud_player_icons	i	i	o	registry
+0x800B7A40	hud_coin_icons_draw	i	i	o	registry
 0x800B7FF8	hud_icons_task		v	g	registry
-0x800B80C8	particles_spawn_emitter	i	v	g	registry
-0x800B811C	Effects_UpdateEmitters		v	g	registry
-0x800B821C	particle_position_set	i	v	g	registry
-0x800B82C8	particle_velocity_set		v	g	registry
-0x800B8374	particle_lifetime_set		v	g	registry
-0x800B8650	particle_render		v	o	registry
-0x800B8820	particle_collision		v	g	registry
+0x800B80C8	view_record_pos_to_player_node	i	v	g	registry
+0x800B811C	view_records_update		v	g	registry
+0x800B821C	view_record_reset	i	v	g	registry
+0x800B82C8	view_records_reset_all		v	g	registry
+0x800B8374	view_frame_quads_create		v	g	registry
+0x800B8650	video_options_names_layout		v	o	registry
+0x800B8820	video_options_screen_setup		v	g	registry
 0x800B8C14	video_options_screen		v	g	registry
 0x800B90F8	player_xform_table_clear		v	g	registry
 0x800B912C	track_data_release	i	v	g	registry
-0x800B9194	physics_collision_test		v	g	registry
+0x800B9194	effect_entity_pool_init		v	g	registry
 0x800B9284	track_point_list_advance		v	g	registry
-0x800B9338	path_section_next	ii	i	g	registry
-0x800B93A8	physics_response		v	g	registry
+0x800B9338	path_point_next	ii	i	g	registry
+0x800B93A8	gate_path_lengths_compute		v	g	registry
 0x800B9740	track_bounds_compute		v	g	registry
 0x800B98D8	road_node_walk_check	ii	i	g	registry
-0x800B9A0C	physics_velocity_clamp	iiii	i	g	registry
+0x800B9A0C	road_node_section_find	iiii	i	g	registry
 0x800B9B64	road_graph_nearest	iiiii	v	g	registry
-0x800B9D68	physics_friction_apply		v	g	registry
+0x800B9D68	road_graph_link_build		v	g	registry
 0x800BA2B8	gate_route_cross_find	ii	i	g	registry
-0x800BA46C	audio_priority_find	ii	i	g	registry
+0x800BA46C	gate_node_cross_find	ii	i	g	registry
 0x800BA61C	gate_road_cross_find	i	i	g	registry
-0x800BA7C4	audio_mixer_main	i	v	g	registry
-0x800BAAA0	audio_effect_apply		v	g	registry
-0x800BAD58	audio_effect_remove		v	g	registry
-0x800BADE0	audio_dsp_process		v	g	registry
-0x800BAF98	audio_output_setup	i	i	g	registry
+0x800BA7C4	gate_cross_indices_update	i	v	g	registry
+0x800BAAA0	road_data_load		v	g	registry
+0x800BAD58	road_data_load_and_ai_reset		v	g	registry
+0x800BADE0	gate_table_load		v	g	registry
+0x800BAF98	heap_free_bytes	i	i	g	registry
 0x800BB02C	car_model_slot_init	iii	v	g	registry
 0x800BB140	car_slots_shuffle_load	i	v	g	registry
-0x800BB69C	camera_reset		v	g	registry
+0x800BB69C	view_scene_nodes_create		v	g	registry
 0x800BB7F4	camera_list_clear		v	g	registry
-0x800BB834	camera_lerp_position	i	v	g	registry
-0x800BC21C	persp_divide_clamped	i	f	g	registry
-0x800BC2BC	camera_dolly	iiffiii	v	g	registry
-0x800BCBB8	camera_follow_target	iiiififfffffi	v	g	registry
+0x800BB834	level_object_pools_init	i	v	g	registry
+0x800BC21C	tire_slip_alpha_calc	i	f	g	registry
+0x800BC2BC	tire_friction_circle	iiffiii	v	g	registry
+0x800BCBB8	tire_force_calc	iiiififfffffi	v	g	registry
 0x800BD080	tex_dl_set_image	ii	v	g	registry
 0x800BD104	tex_dl_scroll	iiiii	v	g	registry
 0x800BD2C8	tex_anim_update		v	g	registry
 0x800BDA24	tex_dl_image_get	i	i	o	registry
-0x800BDAA8	camera_shake_start		v	g	registry
+0x800BDAA8	tex_anim_init		v	g	registry
 0x800BDD90	vec2_normalize	i	f	g	registry
 0x800BDDFC	font_char_width	i	i	g	registry
-0x800BDEBC	camera_zoom_fov	ii	i	g	registry
-0x800BE078	camera_auto_follow	iiiiiii	v	g	registry
+0x800BDEBC	text_wrap_line_count	ii	i	g	registry
+0x800BE078	text_draw_wrapped	iiiiiii	v	g	registry
 0x800BE4F0	text_strcat	ii	i	g	registry
 0x800BE6A4	text_strcpy	ii	i	g	registry
 0x800BE744	text_char_count	i	i	g	registry
-0x800BE7BC	race_position_update	iii	v	g	registry
-0x800BE9A0	music_fade	iiii	v	g	registry
+0x800BE7BC	text_ellipsize_to_width	iii	v	g	registry
+0x800BE9A0	text_draw_fitted	iiii	v	g	registry
 0x800BEA30	text_scale_get		f	g	registry
 0x800BEA3C	text_shadow_set	ii	v	g	registry
-0x800BEAA0	race_setup_2	i	v	g	registry
-0x800BEE2C	camera_blend_between	ii	v	g	registry
+0x800BEAA0	race_car_object_hit_test	i	v	g	registry
+0x800BEE2C	ai_moving_body_slow_factor	ii	v	g	registry
 0x800BF01C	voice_slot_hook_noop		v	g	registry
 0x800BF024	voice_release	i	v	g	registry
 0x800BF0A4	voice_playing_check	i	i	g	registry
 0x800BF148	voice_is_playing	i	i	g	registry
-0x800BF1C8	obj_sound_start_b	i	v	g	registry
+0x800BF1C8	anim_object_sound_start_b	i	v	g	registry
 0x800BF2B8	voice_position_set	iiiff	v	g	registry
-0x800BF394	obj_sound_start_a	i	v	g	registry
-0x800BF45C	obj_sound_update	i	v	o	registry
+0x800BF394	anim_object_sound_start_a	i	v	g	registry
+0x800BF45C	anim_object_sound_update	i	v	o	registry
 0x800BF780	mat3_mul	iii	v	g	registry
 0x800BF838	movcoll_rotate	iiii	v	g	registry
 0x800BFBE8	quat_to_mat3	iii	v	g	registry
@@ -1032,7 +1032,7 @@ addr	name	sig	ret	origin	tier
 0x800C0294	movcoll_translate	ii	v	g	registry
 0x800C0828	mat3_transpose	i	v	g	registry
 0x800C085C	anim_path_reset	ii	v	g	registry
-0x800C1604	camera_process_input	i	v	g	registry
+0x800C1604	anim_object_start	i	v	g	registry
 0x800C1A00	camera_scene_dir_get	ii	v	g	registry
 0x800C1B60	stunt_award	iii	v	g	registry
 0x800C2004	stunt_detect_wheelie	i	v	g	registry
@@ -1046,57 +1046,57 @@ addr	name	sig	ret	origin	tier
 0x800C4078	car_path_point_from_section	i	v	g	registry
 0x800C40E8	mat3_rot02	ffi	v	g	registry
 0x800C4180	matrix_heading	ii	v	g	registry
-0x800C4200	camera_trigger_check	iii	i	g	registry
-0x800C46D0	camera_follow_path	iiii	v	g	registry
+0x800C4200	trk_surface_probe	iii	i	g	registry
+0x800C46D0	car_orient_on_path	iiii	v	g	registry
 0x800C4C9C	car_route_marker_init	ii	v	g	registry
 0x800C4CF8	path_nearest_point_set	iii	v	g	registry
 0x800C4F68	car_place_on_path	iii	v	g	registry
 0x800C54F0	car_respawn_start	ii	v	g	registry
-0x800C69C0	entity_iterate	ii	i	o	registry
+0x800C69C0	pos_pull_toward_target_if_blocked	ii	i	o	registry
 0x800C70BC	scene_cleanup_slots		v	g	registry
 0x800C7110	pak_block_verify	iii	i	o	registry
 0x800C7200	pak_entry_alloc		i	g	registry
-0x800C7308	object_render_cleanup	i	v	g	registry
+0x800C7308	pak_note_image_release	i	v	g	registry
 0x800C734C	records_merge_player	i	v	g	registry
 0x800C7578	profile_car_part_set	iiii	v	g	registry
-0x800C760C	profile_records_rebuild	ii	v	g	registry
+0x800C760C	profile_car_parts_default_set	ii	v	g	registry
 0x800C77C4	profile_controls_default	i	v	g	registry
 0x800C813C	pak_note_scan	ii	v	o	registry
 0x800C84C0	player_mode_set	ii	v	g	registry
-0x800C84FC	hud_speed_display	iiffi	v	g	registry
+0x800C84FC	snd_listener_voice_pools_init	iiffi	v	g	registry
 0x800C8738	highest_set_bit	i	i	g	registry
-0x800C878C	object_type7_create		v	g	registry
-0x800C87F4	object_type1_create		v	g	registry
+0x800C878C	snd_cmd_post_stop_all		v	g	registry
+0x800C87F4	snd_cmd_post_music_stop		v	g	registry
 0x800C885C	voice_buffers_free		v	g	registry
 0x800C8918	voice_manager_shutdown		v	g	registry
 0x800C8FA4	display_enable	i	v	g	registry
 0x800C90E0	player_cleanup_slots		v	g	registry
 0x800C9158	player_state_set	ii	v	g	registry
 0x800C9194	sync_entry_register	ii	v	g	registry
-0x800C9210	speed_set	ffii	v	g	registry
+0x800C9210	snd_master_volume_queue	ffii	v	g	registry
 0x800C92DC	speed_mode0_wrapper	ff	v	g	registry
-0x800C9334	resource_slot_clear	i	v	g	registry
-0x800C937C	resource_slots_clear_multiple		v	g	registry
+0x800C9334	res_ensure_active	i	v	g	registry
+0x800C937C	frontend_res_ensure_active		v	g	registry
 0x800C9404	records_tables_clear		v	g	registry
 0x800C9480	records_reset		v	g	registry
-0x800C9528	input_init_flag_get		v	g	registry
+0x800C9528	frame_callbacks_run		v	g	registry
 0x800C9590	pad_stick_scale	ffi	f	g	registry
 0x800C95DC	controller_poll		v	g	registry
 0x800C997C	process_inputs		v	g	registry
-0x800C9AE0	game_mode_handler		v	g	registry
+0x800C9AE0	frame_submit_and_poll_inputs		v	g	registry
 0x800C9BE0	init_state_begin		v	g	registry
 0x800CA300	state_change_preprocess		v	g	registry
 0x800CA3B4	playgame_state_change		v	o	registry
-0x800CADA4	hud_render		v	g	registry
+0x800CADA4	car_effect_entities_update		v	g	registry
 0x800CB748	ghost_record_insert	ii	v	g	registry
 0x800CB9D0	heap_block_relocate	i	v	g	registry
-0x800CBBD4	menu_item_select	ii	v	g	registry
+0x800CBBD4	heap_block_resize	ii	v	g	registry
 0x800CBE08	ghost_load_inflate	i	v	g	registry
-0x800CBE8C	menu_transition	i	v	g	registry
+0x800CBE8C	ghost_entry_images_release	i	v	g	registry
 0x800CBF2C	ghost_slot_bind	iii	i	o	registry
 0x800CC3C0	heap_alloc_top	ii	i	g	registry
 0x800CC50C	pak_ghost_compress	ii	i	g	registry
-0x800CC804	menu_item_value_get	i	i	g	registry
+0x800CC804	ghost_slot_bind_back_select	i	i	g	registry
 0x800CC8C8	profile_view_set	ii	v	g	registry
 0x800CCA04	profile_car_set	ii	v	g	registry
 0x800CCB40	option_default_get	i	i	g	registry
@@ -1104,13 +1104,13 @@ addr	name	sig	ret	origin	tier
 0x800CCE5C	profile_ctrl_config_set	ii	v	g	registry
 0x800CCEFC	profile_load	i	i	g	registry
 0x800CD058	profile_load_or_init	i	v	g	registry
-0x800CD544	menu_confirm_dialog	i	i	g	registry
+0x800CD544	profile_progress_erase	i	i	g	registry
 0x800CD6E0	profile_circuit_commit	ii	v	g	registry
 0x800CD748	pak_note_block_checksum_update	i	v	g	registry
 0x800CD798	profile_coins_commit	ii	v	g	registry
 0x800CD8EC	profile_stats_commit	ii	v	g	registry
 0x800CDA60	profile_car_part_get	iii	i	g	registry
-0x800CDA90	object_byte71_set_sync	ii	v	g	registry
+0x800CDA90	profile_mode_set	ii	v	g	registry
 0x800CDAE0	profile_track_set	iii	v	g	registry
 0x800CDC3C	profile_track_get	ii	i	g	registry
 0x800CDCAC	profile_colour_set	ii	v	g	registry
@@ -1118,7 +1118,7 @@ addr	name	sig	ret	origin	tier
 0x800CDE38	profile_view_get	i	i	g	registry
 0x800CDE88	profile_car_get	i	i	g	registry
 0x800CDED8	profile_mode_get	i	i	g	registry
-0x800CDEEC	menu_save_options		v	g	registry
+0x800CDEEC	profile_slots_init		v	g	registry
 0x800CE1EC	ForceApart	iiii	v	g	registry
 0x800CE358	setFBCollisionForce	iiiii	v	g	registry
 0x800CEC8C	PointInBody	iif	i	g	registry
@@ -1162,7 +1162,7 @@ addr	name	sig	ret	origin	tier
 0x800D5524	car_sounds_stop	i	v	g	registry
 0x800D5798	players_frame_update		v	g	registry
 0x800D5828	car_sound_reset	i	v	g	registry
-0x800D58CC	records_screen		v	g	registry
+0x800D58CC	race_hud_release		v	g	registry
 0x800D5A04	race_teardown		v	g	registry
 0x800D5BB0	impact_state_reset	i	v	o	registry
 0x800D5C90	snd_start_cmd	iiiifff	i	g	registry
@@ -1171,8 +1171,8 @@ addr	name	sig	ret	origin	tier
 0x800D6160	music_start_selected	i	v	g	registry
 0x800D63EC	snd_listener_add	iiii	i	g	registry
 0x800D6530	snd_listeners_init		v	g	registry
-0x800D6698	credits_screen		v	o	registry
-0x800D67C0	credits_scroll		v	g	registry
+0x800D6698	audio_options_exit		v	o	registry
+0x800D67C0	audio_options_title_box_set		v	g	registry
 0x800D6914	audio_options_anim		v	g	registry
 0x800D6E00	snd_cmd_music_fade_post	i	v	g	registry
 0x800D6E7C	audio_options_layout_measure		v	g	registry
@@ -1183,7 +1183,7 @@ addr	name	sig	ret	origin	tier
 0x800D8154	mainui_column_enabled	i	i	g	registry
 0x800D9058	mainui_ncols_update		v	g	registry
 0x800DA0BC	options_menu_leave		v	g	registry
-0x800DA174	time_result_display		v	o	registry
+0x800DA174	options_title_box_place		v	o	registry
 0x800DA2C0	options_menu_anim		v	g	registry
 0x800DABDC	options_menu_setup		v	g	registry
 0x800DB1E0	options_menu_input		v	o	registry
@@ -1191,27 +1191,27 @@ addr	name	sig	ret	origin	tier
 0x800DC080	path_point_prev	ii	i	g	registry
 0x800DC120	code_bits_checksum		i	g	registry
 0x800DC1AC	code_bits_write	ii	i	g	registry
-0x800DC248	championship_standings	i	i	g	registry
-0x800DC3F8	tournament_trophy_award	i	v	g	registry
+0x800DC248	code_string_decode	i	i	g	registry
+0x800DC3F8	code_string_encode	i	v	g	registry
 0x800DC57C	code_bits_read	ii	i	g	registry
 0x800DC628	code_bits_begin	ii	i	g	registry
-0x800DC720	sound_handles_array_clear	i	v	g	registry
-0x800DC794	tournament_unlock_check	iii	v	g	registry
-0x800DC88C	attract_mode_handler	iii	v	o	registry
-0x800DC99C	attract_demo_handler	iiiiiiii	v	o	registry
+0x800DC720	ui_box_release	i	v	g	registry
+0x800DC794	ui_box_text_pair_set	iii	v	g	registry
+0x800DC88C	prompt_box_title_draw	iii	v	o	registry
+0x800DC99C	prompt_box_title_three_options_draw	iiiiiiii	v	o	registry
 0x800DCCE0	prompt_box_mark_done	ii	v	g	registry
 0x800DCD58	prompt_box_toggle_enable	ii	v	g	registry
-0x800DCDF4	attract_video_handler	iiii	v	o	registry
+0x800DCDF4	prompt_box_title_two_options_draw	iiii	v	o	registry
 0x800DD0C0	prompt_box_text_draw	ii	v	o	registry
 0x800DD45C	prompt_box_mode_clear	i	v	g	registry
-0x800DD4AC	control_settings	iiiii	v	g	registry
+0x800DD4AC	prompt_box_update	iiiii	v	g	registry
 0x800DDEA4	in_stick_dpad_get	i	i	g	registry
 0x800DDF28	in_any_enable_get	i	i	g	registry
 0x800DDFAC	prompt_box_open	iiiiii	v	g	registry
 0x800DE45C	options_defaults_init		v	g	registry
 0x800DE860	set_catchup		v	g	registry
-0x800DEBAC	main_menu_input	iiiii	v	g	registry
-0x800DEC8C	main_menu_render		v	g	registry
+0x800DEBAC	snd_listener_vectors_set	iiiii	v	g	registry
+0x800DEC8C	snd_listeners_update		v	g	registry
 0x800DED78	impact_point_record	iiif	v	o	registry
 0x800DEF68	car_impact_feedback	i	v	g	registry
 0x800E0050	car_engine_sound_update	i	v	g	registry
@@ -1259,23 +1259,23 @@ addr	name	sig	ret	origin	tier
 0x800EC190	attract_slots_setup	i	v	g	registry
 0x800EC914	munge_gLink_data		v	g	registry
 0x800ED66C	screen_fade_set	f	v	g	registry
-0x800ED764	mode_byte_set	i	v	g	registry
-0x800ED7B4	mode_byte2_set	i	v	g	registry
-0x800ED804	world_velocity_integrate	i	v	g	registry
-0x800EDACC	world_collision_response		v	g	registry
-0x800EDCE8	world_trigger_check		v	g	registry
-0x800EDDC0	attract_or_transition		v	g	registry
-0x800EE5DC	world_trigger_activate		v	g	registry
+0x800ED764	text_char_spacing_set	i	v	g	registry
+0x800ED7B4	text_line_spacing_set	i	v	g	registry
+0x800ED804	text_cmd_queue_replay	i	v	g	registry
+0x800EDACC	frame_task_submit		v	g	registry
+0x800EDCE8	text_style_reset		v	g	registry
+0x800EDDC0	gfx_frame_begin		v	g	registry
+0x800EE5DC	frame_event_dispatch		v	g	registry
 0x800EE7AC	exit_game_hook		v	g	registry
-0x800EE820	effect_spawn		v	g	registry
+0x800EE820	input_and_ctrl_configs_reset		v	g	registry
 0x800EEA7C	game_late_init		v	g	registry
-0x800EEDB0	emitter_update	i	i	o	registry
+0x800EEDB0	hud_time_remaining_clock	i	i	o	registry
 0x800EF288	AnimateShifter	i	i	o	registry
 0x800EF5B0	RenameBlit	iii	v	g	registry
 0x800EF62C	AnimateTach	i	i	g	registry
 0x800EF8F4	AnimateSpeed	i	i	o	registry
 0x800EFEA8	hud_speed_bg_anim	i	i	o	registry
-0x800F0100	skid_mark_render		v	o	registry
+0x800F0100	race_hud_and_hint_update		v	o	registry
 0x800F0674	checkword	ii	i	g	registry
 0x800F084C	FilterBadChars	i	i	g	registry
 0x800F0914	results_standings_text		v	o	registry
@@ -1287,18 +1287,18 @@ addr	name	sig	ret	origin	tier
 0x800F207C	GetHighScoreName	i	v	g	registry
 0x800F2718	unlocks_msg_update		v	g	registry
 0x800F2888	name_entry_init		v	g	registry
-0x800F2A28	net_state_validate		v	g	registry
-0x800F34D8	net_session_update		v	g	registry
+0x800F2A28	unl_recompute		v	g	registry
+0x800F34D8	circuit_session_rebuild		v	g	registry
 0x800F42C8	circuit_code_build	i	v	g	registry
 0x800F43B8	circuit_stats_add		v	g	registry
 0x800F45F8	circuit_code_pack	if	v	g	registry
-0x800F497C	graphics_chunk		v	g	registry
-0x800F4B8C	graphics_chunk_b		v	g	registry
-0x800F4D94	audio_update_a		v	g	registry
-0x800F4FEC	assign_drones		v	g	registry
-0x800F54C0	place_cars_in_order		v	g	registry
+0x800F497C	profile_battle_stats_accumulate		v	g	registry
+0x800F4B8C	profile_obstacle_stats_accumulate		v	g	registry
+0x800F4D94	stunt_stats_add		v	g	registry
+0x800F4FEC	race_stats_commit_mode2		v	g	registry
+0x800F54C0	race_distance_stats_commit		v	g	registry
 0x800F56E0	race_stats_commit		v	g	registry
-0x800F5EF8	track_lighting_setup		v	g	registry
+0x800F5EF8	results_stats_commit_by_mode		v	g	registry
 0x800F5F90	results_flow_update		v	g	registry
 0x800F64D4	results_screen_step		v	g	registry
 0x800F6928	screen_dim_curve_set	f	v	g	registry
@@ -1313,12 +1313,12 @@ addr	name	sig	ret	origin	tier
 0x800F7644	unl_any_track	i	i	g	registry
 0x800F769C	stats_totals_accumulate	i	v	g	registry
 0x800F7A98	track_coin_collected	ii	i	g	registry
-0x800F7C20	linear_interp	ii	v	g	registry
+0x800F7C20	track_coin_mark_collected	ii	v	g	registry
 0x800F7EB0	race_lap_state_reset		v	g	registry
 0x800F7F3C	results_sort		v	g	registry
 0x800F84B0	results_menu_row_enabled	i	i	g	registry
 0x800F857C	results_menu_boxes_set	i	v	g	registry
-0x800F8754	audio_update_d		v	o	registry
+0x800F8754	results_menu_close		v	o	registry
 0x800F87A0	results_menu_input		v	o	registry
 0x800F8B70	finish_state_alt		v	g	registry
 0x800F8D9C	camera_race_setup		v	g	registry
@@ -1327,29 +1327,29 @@ addr	name	sig	ret	origin	tier
 0x800FAD50	init_steady_move_cam	i	v	g	registry
 0x800FADE0	init_view		v	g	registry
 0x800FAEE4	view_float_tables_reset		v	g	registry
-0x800FAF6C	init_state_continue		v	g	registry
-0x800FB234	vsync_wait	i	v	g	registry
-0x800FB2C8	display_list_flush	ii	i	o	registry
-0x800FBC30	countdown_handler		v	g	registry
+0x800FAF6C	race_slot_configs_assign		v	g	registry
+0x800FB234	sfx_flag_set_effects_volume	i	v	g	registry
+0x800FB2C8	race_prepare_step	ii	i	o	registry
+0x800FBC30	controller_missing_ticker		v	g	registry
 0x800FBE30	countdown_player_noop		v	g	registry
 0x800FC9F8	screen_point_lists_scroll		v	g	registry
 0x800FCDF8	attract_demo_race	i	v	g	registry
-0x800FD024	debug_collision		v	g	registry
-0x800FD238	input_aux_handler		v	g	registry
+0x800FD024	attract_state_run		v	g	registry
+0x800FD238	fe_screen_dispatch		v	g	registry
 0x800FD754	mat3_scale_rows	iifff	v	g	registry
 0x800FD7E8	player_record_activate	ii	v	g	registry
 0x800FD8DC	car_push_apply	ii	v	g	registry
 0x800FD9F8	car_object_collide	iiiii	v	g	registry
 0x800FDF88	race_record_begin	i	v	g	registry
-0x800FE080	stat_race_start	i	i	g	registry
+0x800FE080	circuit_code_apply	i	i	g	registry
 0x800FE4AC	stat_race_end	i	v	g	registry
 0x800FE5B0	stat_race_update	iiii	v	g	registry
 0x800FEA00	car_sfx_play_at	iiii	i	g	registry
-0x800FEC60	resource_type_select_simple	i	v	g	registry
-0x800FECA4	game_timer_display	i	i	g	registry
-0x800FEE04	game_results_update		v	o	registry
-0x800FF298	game_results_render	i	i	o	registry
-0x800FF724	game_results_input	i	i	g	registry
+0x800FEC60	menu_input_sound_play_two_way	i	v	g	registry
+0x800FECA4	audio_options_boxes_create_once	i	i	g	registry
+0x800FEE04	audio_options_slide_draw		v	o	registry
+0x800FF298	audio_options_draw	i	i	o	registry
+0x800FF724	results_menu_row_blit_update	i	i	g	registry
 0x800FFDE8	game_results_exit	i	v	o	registry
 0x80100564	results_player_panel_anim	i	i	o	registry
 0x80100B8C	title_text_draw	i	i	o	registry
@@ -1366,7 +1366,7 @@ addr	name	sig	ret	origin	tier
 0x80106B3C	hud_player_name_anim	i	i	o	registry
 0x80106D94	hud_odometer_anim	i	i	g	registry
 0x801073D8	hud_elapsed_bg_anim	i	i	g	registry
-0x80107AF4	race_finish		i	g	registry
+0x80107AF4	hud_place_counter_draw		i	g	registry
 0x80107EDC	hud_lap_counter_anim	i	i	g	registry
 0x80108154	hud_laptime_box_anim	i	i	g	registry
 0x801084D4	hud_laptime_popup_anim	i	i	g	registry
@@ -1381,7 +1381,7 @@ addr	name	sig	ret	origin	tier
 0x8010A8D0	options_hud_list_draw		v	g	registry
 0x8010AEAC	options_screen_draw	i	i	g	registry
 0x8010B528	struct_callback_init	i	i	g	registry
-0x8010B560	state_update_global	i	i	g	registry
+0x8010B560	blit_hide_callback	i	i	g	registry
 0x8010B5D0	battle_round_text_draw	i	i	o	registry
 0x8010B7FC	pause_menu_draw	i	i	g	registry
 0x8010B9C8	pause_confirm_draw	i	i	o	registry
@@ -1389,7 +1389,7 @@ addr	name	sig	ret	origin	tier
 0x8010C2E4	camera_scene_trigger_update	iiii	i	g	registry
 0x8010C448	OverlapTarget	iiii	i	g	registry
 0x8010C588	target_overlap_low	iiii	i	g	registry
-0x8010C6C8	steering_apply	iiii	i	g	registry
+0x8010C6C8	car_proximity_test	iiii	i	g	registry
 0x8010C7CC	target_overlap_none	iiii	i	g	registry
 0x8010D680	track_prop_car_match_update	ii	v	g	registry
 0x8010D85C	track_prop_sound_init	ii	v	g	registry
@@ -1408,6 +1408,6 @@ addr	name	sig	ret	origin	tier
 0x8010FC60	audio_frame_callback_set	i	i	g	registry
 0x8010FC70	audio_frame_callback_clear	i	v	g	registry
 0x8010FC80	resource_alloc_init	ii	i	g	registry
-0x8010FCC0	synced_model_render	i	v	g	registry
-0x8010FD1C	struct_init_and_call	iii	i	g	registry
+0x8010FCC0	heap_free_locked_tail	i	v	g	registry
+0x8010FD1C	dma_list_start	iii	i	g	registry
 0x8010FD60	rom_addr_to_pi	i	i	g	registry

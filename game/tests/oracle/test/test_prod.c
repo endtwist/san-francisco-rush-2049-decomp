@@ -3,7 +3,7 @@
  *   1. the MERGED registry (: wave 1 + wave 2) is sorted with one
  *      entry per address, lookups work, and pp_rt_init() installed the hand
  *      adapters (production dispatch = hand > registry > stub);
- *   2. pp_call to a ported address runs the C port natively (math_utility
+ *   2. pp_call to a ported address runs the C port natively (mat3_copy
  *      0x8008D6B0 copies a 3x3 matrix in the mirror; vec3_length returns
  *      |v| as f32);
  *   3. 0x800D1CE0 dispatches to the race lane's race_finish_place hand port;
@@ -33,8 +33,8 @@ int main(void)
     CHECK(pp_registry_count > 0, "empty registry");
     for (int i = 1; i < pp_registry_count; i++)
         CHECK(pp_registry[i - 1]->addr < pp_registry[i]->addr, "registry not sorted at %d", i);
-    CHECK(pp_lookup(0x8008D6B0u) && !strcmp(pp_lookup(0x8008D6B0u)->name, "math_utility"), "lookup math_utility");
-    CHECK(pp_lookup_name("math_utility") == pp_lookup(0x8008D6B0u), "lookup by name");
+    CHECK(pp_lookup(0x8008D6B0u) && !strcmp(pp_lookup(0x8008D6B0u)->name, "mat3_copy"), "lookup math_utility");
+    CHECK(pp_lookup_name("mat3_copy") == pp_lookup(0x8008D6B0u), "lookup by name");
     CHECK(pp_hand_table != NULL && pp_hand_count() > 0, "production did not install the hand adapters (pp_hand_install)");
     CHECK(pp_lookup(0x8009F058u) != NULL, "wave-2 port func_8009F058 (loop) not in the merged registry");
     CHECK(pp_lookup(0x800B6788u) != NULL, "wave-2 port 0x800B6788 (musyx) not in the merged registry");
@@ -42,7 +42,7 @@ int main(void)
     /* 2. native dispatch */
     for (int i = 0; i < 9; i++) gc_wf32(0x80300000u + 4 * i, (f32)(i + 1) * 0.5f);
     long before = pp_port_calls;
-    pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai(0x80300000u), pp_ai(0x80300100u));
+    pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(0x80300000u), pp_ai(0x80300100u));
     CHECK(pp_port_calls == before + 1, "math_utility not dispatched to the C port");
     for (int i = 0; i < 9; i++)
         CHECK(gc_rf32(0x80300100u + 4 * i) == (f32)(i + 1) * 0.5f, "math_utility copy word %d", i);
@@ -56,7 +56,7 @@ int main(void)
           && pp_lookup(0x800D1CE0u)->origin == 'h', "0x800D1CE0 is not the race_finish_place hand port");
 
     /* 4. unported callee: loud stub, zero result, no ROM. Probe = an address
-     *    inside a ported function (math_utility + 4): never a function entry,
+     *    inside a ported function (mat3_copy + 4): never a function entry,
      *    so no future port can make it resolve. */
     const u32 probe = 0x8008D6B4u;
     CHECK(pp_lookup(probe) == NULL, "0x%08X unexpectedly has a port", probe);

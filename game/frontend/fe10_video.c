@@ -90,14 +90,14 @@ static void box(u32 fp, int k)
     if (pp_ld_s8(on) != 1) {
         u32 a0 = pp_ld_u32(hnd);
         if (a0 != 0) {
-            CV(0x800DC720u, "i", "sound_handles_array_clear", 1, A(a0));
+            CV(0x800DC720u, "i", "ui_box_release", 1, A(a0));
             pp_st_u32(hnd, 0);
         }
         return;
     }
     mesg_setup(0xA);
     if (pp_ld_u32(hnd) == 0) {
-        u32 v = CI(0x800BDEBCu, "ii", "camera_zoom_fov", 2, A((u32)(s32)pp_ld_s16(hh)),
+        u32 v = CI(0x800BDEBCu, "ii", "text_wrap_line_count", 2, A((u32)(s32)pp_ld_s16(hh)),
                    A(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + off)));
         s32 s0 = (s16)(k ? v + 1 : v);
         u32 n = CI(0x800B3F50u, "", "text_line_height", 0);
@@ -118,7 +118,7 @@ static void box(u32 fp, int k)
     pp_st_u32(fp + 0x14, 0);
     u32 w = pp_ld_u32(g + off);
     pp_st_u32(fp + 0x18, w);
-    CV(0x800BE078u, "iiiiiii", "camera_auto_follow", 7, A(0xA0), A(0x37), A((u32)(s32)pp_ld_s16(hh)), A((u32)t0),
+    CV(0x800BE078u, "iiiiiii", "text_draw_wrapped", 7, A(0xA0), A(0x37), A((u32)(s32)pp_ld_s16(hh)), A((u32)t0),
        A(0xFFFFFFFFu), A(0), A(w));
     if (!k) return;
     u32 n = CI(0x800B3F50u, "", "text_line_height", 0);

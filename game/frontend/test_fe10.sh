@@ -18,7 +18,7 @@ CF="-O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unu
 SRCS=$(ls "$D"/fe10_*.c | grep -v '/fe10_adapters\.c$')   # the hand ports (fe10_adapters.c is the lane's adapter table; )
 # the production ports a case can run as C (oracle port=, references/race-rules.md): the file production links (runtime/ports.mk)
 PSRCS=""
-for n in engine_rpm_calc sign_extend_call; do
+for n in scene_node_create_for_views sign_extend_call; do
   f=$(grep -oE "[a-z0-9_/]+/$n\.c" "$G/runtime/ports.mk" | head -1)
   [ -n "$f" ] || { echo "FAIL fe10: $n not in runtime/ports.mk"; exit 1; }
   PSRCS="$PSRCS $G/$f"

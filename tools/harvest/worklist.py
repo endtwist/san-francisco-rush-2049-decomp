@@ -15,7 +15,7 @@ Shard = a function subset with its own emulator copy, dumps and case files (run.
   walls   track collision / scene walk, physics, input -> physics, AI, camera, race
   musyx   the MusyX voice engine and the game-side audio (wave2/musyx, audio subsystem)
   render  particle / track geometry, render, effects, objects, HUD
-  misc    everything else: sound_update_channel, name lookup / bsearch, UI, options, pak, loop
+  misc    everything else: text_font_tables_refresh, name lookup / bsearch, UI, options, pak, loop
 Explicit pins in PIN override the subsystem rule."""
 import csv, glob, os, re, sys
 

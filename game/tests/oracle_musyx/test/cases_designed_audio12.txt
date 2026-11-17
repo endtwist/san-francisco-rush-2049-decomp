@@ -41,10 +41,10 @@ direct snd_audio_frame ${ROOT}/game/battle/fixtures/race_t1.bin.gz patch=b:80038
 direct snd_audio_frame ${ROOT}/game/battle/fixtures/race_t1.bin.gz patch=b:800382CD:0,w:80038370:1,w:80038368:8002C3D0,w:8002E928:8002C3D0,w:80153E68:8002C3D0,h:80038360:C8,b:80038288:85  # write index 0x85
 # hw_task_submit (RSP audio task submit): task flags word poisoned (task + 4 -> - 4)
 direct hw_task_submit ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80100000 1 patch=w:800382FC:5A5A5A5A,w:80038000:80096288  # task-start hook -> the ROM no-op 0x80096288 (the real one enters the OS: eret)
-# sound_position_update (real circuit entry, sound 0x80217778 state 3): state 1 with level 0.5
+# snd_voice_rank_apply (real circuit entry, sound 0x80217778 state 3): state 1 with level 0.5
 # (the state-1 early return; s+16 -> s-16), and level 0.5 with the command counter at 2 (enqueue index)
-entry sound_position_update ${ROOT}/dumps/harvest10/musyx/circuit/cap/sound_position_update_4.bin.gz ${ROOT}/dumps/harvest10/musyx/circuit/cap/sound_position_update_4.regs patch=w:80217788:1,f:8021779C:0.5  # state 1: early return
-entry sound_position_update ${ROOT}/dumps/harvest10/musyx/circuit/cap/sound_position_update_4.bin.gz ${ROOT}/dumps/harvest10/musyx/circuit/cap/sound_position_update_4.regs patch=f:8021779C:0.5,w:8011024C:2  # level > 0.1: command enqueued at slot 2
+entry snd_voice_rank_apply ${ROOT}/dumps/harvest10/musyx/circuit/cap/sound_position_update_4.bin.gz ${ROOT}/dumps/harvest10/musyx/circuit/cap/sound_position_update_4.regs patch=w:80217788:1,f:8021779C:0.5  # state 1: early return
+entry snd_voice_rank_apply ${ROOT}/dumps/harvest10/musyx/circuit/cap/sound_position_update_4.bin.gz ${ROOT}/dumps/harvest10/musyx/circuit/cap/sound_position_update_4.regs patch=f:8021779C:0.5,w:8011024C:2  # level > 0.1: command enqueued at slot 2
 # seq_pitchbend_stream_handle (sequencer tracks, real battle2p entry): track 12 deadline == now (now >= deadline -> >);
 # track 11 channel byte 0x85 (u8 vs s8 channel argument)
 entry seq_pitchbend_stream_handle ${ROOT}/dumps/harvest10/musyx/musyx_g_battle2p/cap/func_8001824C_3.bin.gz ${ROOT}/dumps/harvest10/musyx/musyx_g_battle2p/cap/func_8001824C_3.regs patch=w:8004461C:FFFFFEB1  # track 12: deadline exactly now
@@ -184,26 +184,26 @@ direct text_glyphs_emit ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80400200 4
 direct text_glyphs_emit ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80400200 1 args=s2,s0 patch=w:80400200:41000000  # one character: nothing drawn (length - 1 = 0)
 direct text_glyphs_emit ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80400200 3 args=s2,s0 patch=w:80400200:41420000,w:80149B88:20  # render flag 0x20: alpha byte from the float at 0x80114748
 # game-side resource setters (real race entries, W2CAP): handle -1 and a handle whose slot holds another handle
-entry audio_buffer_manage ${W2CAP}/race/audio_buffer_manage_0.bin.gz ${W2CAP}/race/audio_buffer_manage_0.regs regs=a0:FFFFFFFF  # handle -1
-entry audio_buffer_manage ${W2CAP}/race/audio_buffer_manage_0.bin.gz ${W2CAP}/race/audio_buffer_manage_0.regs regs=a0:B04  # same slot, another serial (0xA04): handle mismatch
-entry audio_bus_route ${W2CAP}/race/audio_bus_route_0.bin.gz ${W2CAP}/race/audio_bus_route_0.regs regs=a0:FFFFFFFF  # handle -1
-entry audio_bus_route ${W2CAP}/race/audio_bus_route_0.bin.gz ${W2CAP}/race/audio_bus_route_0.regs regs=a0:700  # same slot, another serial (0x600): handle mismatch
-entry sound_priority_set ${W2CAP}/race/sound_priority_set_0.bin.gz ${W2CAP}/race/sound_priority_set_0.regs regs=a0:FFFFFFFF  # handle -1
-entry sound_priority_set ${W2CAP}/race/sound_priority_set_0.bin.gz ${W2CAP}/race/sound_priority_set_0.regs regs=a0:F08  # same slot, another serial (0xE08): handle mismatch
-# audio_stream_control (4 stream states at 0x80161400 + 32 id): id < 0, id >= 4, every command, cmd 3 from state 2 / not 2
-direct audio_stream_control ${ROOT}/game/battle/fixtures/race_t1.bin.gz -1 0  # id < 0
-direct audio_stream_control ${ROOT}/game/battle/fixtures/race_t1.bin.gz 4 0  # id 4
-direct audio_stream_control ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 poke=0x80161400:4:0x5A5A5A5A:8:4  # stop
-direct audio_stream_control ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 1 poke=0x80161400:4:0x5A5A5A5A:16:4  # start (state 1, position 0)
-direct audio_stream_control ${ROOT}/game/battle/fixtures/race_t1.bin.gz 2 2 poke=0x80161400:4:0x5A5A5A5A:24:4  # pause
-direct audio_stream_control ${ROOT}/game/battle/fixtures/race_t1.bin.gz 3 3 patch=w:80161460:2  # resume from pause
-direct audio_stream_control ${ROOT}/game/battle/fixtures/race_t1.bin.gz 3 3 patch=w:80161460:0  # resume when not paused
-direct audio_stream_control ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 9  # unknown command
-# audio_state_save (claim a free 24-byte resource entry of 16; race_t1: entries 0..3 in use): resource -1, serial wrap,
+entry voice_request_volume_set ${W2CAP}/race/audio_buffer_manage_0.bin.gz ${W2CAP}/race/audio_buffer_manage_0.regs regs=a0:FFFFFFFF  # handle -1
+entry voice_request_volume_set ${W2CAP}/race/audio_buffer_manage_0.bin.gz ${W2CAP}/race/audio_buffer_manage_0.regs regs=a0:B04  # same slot, another serial (0xA04): handle mismatch
+entry voice_request_doppler_set ${W2CAP}/race/audio_bus_route_0.bin.gz ${W2CAP}/race/audio_bus_route_0.regs regs=a0:FFFFFFFF  # handle -1
+entry voice_request_doppler_set ${W2CAP}/race/audio_bus_route_0.bin.gz ${W2CAP}/race/audio_bus_route_0.regs regs=a0:700  # same slot, another serial (0x600): handle mismatch
+entry voice_request_surround_pan_set ${W2CAP}/race/sound_priority_set_0.bin.gz ${W2CAP}/race/sound_priority_set_0.regs regs=a0:FFFFFFFF  # handle -1
+entry voice_request_surround_pan_set ${W2CAP}/race/sound_priority_set_0.bin.gz ${W2CAP}/race/sound_priority_set_0.regs regs=a0:F08  # same slot, another serial (0xE08): handle mismatch
+# voice_request_pan_set (4 stream states at 0x80161400 + 32 id): id < 0, id >= 4, every command, cmd 3 from state 2 / not 2
+direct voice_request_pan_set ${ROOT}/game/battle/fixtures/race_t1.bin.gz -1 0  # id < 0
+direct voice_request_pan_set ${ROOT}/game/battle/fixtures/race_t1.bin.gz 4 0  # id 4
+direct voice_request_pan_set ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 poke=0x80161400:4:0x5A5A5A5A:8:4  # stop
+direct voice_request_pan_set ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 1 poke=0x80161400:4:0x5A5A5A5A:16:4  # start (state 1, position 0)
+direct voice_request_pan_set ${ROOT}/game/battle/fixtures/race_t1.bin.gz 2 2 poke=0x80161400:4:0x5A5A5A5A:24:4  # pause
+direct voice_request_pan_set ${ROOT}/game/battle/fixtures/race_t1.bin.gz 3 3 patch=w:80161460:2  # resume from pause
+direct voice_request_pan_set ${ROOT}/game/battle/fixtures/race_t1.bin.gz 3 3 patch=w:80161460:0  # resume when not paused
+direct voice_request_pan_set ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 9  # unknown command
+# voice_request_start (claim a free 24-byte resource entry of 16; race_t1: entries 0..3 in use): resource -1, serial wrap,
 # no free entry
-direct audio_state_save ${ROOT}/game/battle/fixtures/race_t1.bin.gz -1 f:1.0 f:0.5  # resource -1
-direct audio_state_save ${ROOT}/game/battle/fixtures/race_t1.bin.gz 7 f:1.0 f:0.5 patch=w:80110288:FFFFFF  # serial at its maximum: wraps to 1
-direct audio_state_save ${ROOT}/game/battle/fixtures/race_t1.bin.gz 7 f:0.25 f:2.0 patch=w:801460F4:4  # only the 4 used entries: none free
+direct voice_request_start ${ROOT}/game/battle/fixtures/race_t1.bin.gz -1 f:1.0 f:0.5  # resource -1
+direct voice_request_start ${ROOT}/game/battle/fixtures/race_t1.bin.gz 7 f:1.0 f:0.5 patch=w:80110288:FFFFFF  # serial at its maximum: wraps to 1
+direct voice_request_start ${ROOT}/game/battle/fixtures/race_t1.bin.gz 7 f:0.25 f:2.0 patch=w:801460F4:4  # only the 4 used entries: none free
 # voiceIsLastStarted (mutation round 2 survivors): map entry == index >= 0x80 (u8 vs s8), the word at voice+100 and
 # voice-96 differing from voice+96
 direct voiceIsLastStarted ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8004C6D8 patch=w:8004C738:91,b:8004C722:5,b:8004C723:FF,b:80056271:91,w:8004C73C:FFFFFFFF,w:8004C678:FFFFFFFF  # index 0x91 owns its entry: 1

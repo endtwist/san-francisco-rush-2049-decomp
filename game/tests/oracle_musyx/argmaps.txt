@@ -1,5 +1,5 @@
-voice_stop_2 args=a0,a2,t0
-audio_fade_control args=s4
+profile_track_option_set args=a0,a2,t0
+voice_request_post args=s4
 results_menu_boxes_set args=s0
 text_glyphs_emit args=s2,s0
-audio_effect_setup args=s0
+snd_node_free args=s0

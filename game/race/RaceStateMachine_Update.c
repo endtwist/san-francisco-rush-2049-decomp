@@ -7,7 +7,7 @@
  * back). States 2-5 run their screen updates and 6-8 handle back and select.
  * The tail latches the controller-present flag (0x80117350) and the abort
  * request (0x80157244).
- * audio_distance_atten, audio_doppler and resource_type_select take the pad
+ * menu_input_sound_updown, menu_input_sound_leftright and menu_input_sound_play take the pad
  * word in $a0, which this function leaves there; keep the load order.
  *
  * ROM: 0x800DB81C (2148 bytes)
@@ -54,7 +54,7 @@ void pp_RaceStateMachine_Update(void)
         pp_st_u32(MENUROW, 0);
         call0(0x800013C0u, "func_800013C0");
         w2_msg(7);
-        pp_call_v(0x800C9210u, "ffii", "speed_set", 4, pp_af(0.0f), pp_af(pp_ld_f32(0x801242A8u)), pp_ai(1), pp_ai(0));
+        pp_call_v(0x800C9210u, "ffii", "snd_master_volume_queue", 4, pp_af(0.0f), pp_af(pp_ld_f32(0x801242A8u)), pp_ai(1), pp_ai(0));
         call0(0x800D5374u, "snd_listeners_free");
         call0(0x800D5798u, "players_frame_update");
         for (u32 p = pp_ld_u32(0x80143FD8u); p; p = pp_ld_u32(p)) {
@@ -106,17 +106,17 @@ void pp_RaceStateMachine_Update(void)
             default: break;
             }
         } else if (f & 0x400) {
-            pp_call_v(0x800B5F4Cu, "i", "audio_distance_atten", 1, pp_ai(f));
+            pp_call_v(0x800B5F4Cu, "i", "menu_input_sound_updown", 1, pp_ai(f));
             s32 r = pp_ld_s32(MENUROW) - 1;
             pp_st_u32(MENUROW, (u32)r);
             if (r < 0) pp_st_u32(MENUROW, 7);
         } else if (f & 0x800) {
-            pp_call_v(0x800B5F4Cu, "i", "audio_distance_atten", 1, pp_ai(f));
+            pp_call_v(0x800B5F4Cu, "i", "menu_input_sound_updown", 1, pp_ai(f));
             s32 r = pp_ld_s32(MENUROW) + 1;
             pp_st_u32(MENUROW, (u32)r);
             if (!(r < 8)) pp_st_u32(MENUROW, 0);
         } else if (f & 5) {
-            pp_call_v(0x800B5FC4u, "i", "resource_type_select", 1, pp_ai(f));
+            pp_call_v(0x800B5FC4u, "i", "menu_input_sound_play", 1, pp_ai(f));
             goto row0;
         }
         break;
@@ -127,14 +127,14 @@ void pp_RaceStateMachine_Update(void)
     case 5: call0(0x800DB1E0u, "options_menu_input"); break;
     case 6: {
         u32 f = w2_flags();
-        if (f & 7) { pp_call_v(0x800B5FC4u, "i", "resource_type_select", 1, pp_ai(f)); B4FB0(1); }
+        if (f & 7) { pp_call_v(0x800B5FC4u, "i", "menu_input_sound_play", 1, pp_ai(f)); B4FB0(1); }
         break;
     }
     case 7: case 8: {
         u32 f = w2_flags();
         if (f & 0x3000) {
             pp_st_u8(0x80117354u, pp_ld_s8(0x80117354u) == 0);
-            pp_call_v(0x800B5F88u, "i", "audio_doppler", 1, pp_ai(f));
+            pp_call_v(0x800B5F88u, "i", "menu_input_sound_leftright", 1, pp_ai(f));
             f = w2_flags();
         }
         if (f & 2) {
@@ -147,7 +147,7 @@ void pp_RaceStateMachine_Update(void)
             }
             B4FB0(1);
         } else if (f & 5) {
-            pp_call_v(0x800B5FC4u, "i", "resource_type_select", 1, pp_ai(f));
+            pp_call_v(0x800B5FC4u, "i", "menu_input_sound_play", 1, pp_ai(f));
             B4FB0(1);
         }
         break;

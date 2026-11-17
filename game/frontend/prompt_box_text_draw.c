@@ -1,7 +1,7 @@
 /*
  * prompt_box_text_draw — draws the text of a prompt box slot.
  *
- * row and col come from the caller's argument home slots (control_settings) and select a 44-byte slot record at 0x80153FD8 + 88 * row + 44 * col (x, y, width and height as s16 at +0x18..+0x1E). It builds the
+ * row and col come from the caller's argument home slots (prompt_box_update) and select a 44-byte slot record at 0x80153FD8 + 88 * row + 44 * col (x, y, width and height as s16 at +0x18..+0x1E). It builds the
  * string (text_strcpy and text_strcat) in a 256-byte buffer and draws it centred in the rectangle; outside the front-end states (none of the bits 0x7C03FFFE set in 0x801174B4) it draws two more lines. Each draw runs
  * under the 0x801461D0 text lock.
  *
@@ -43,7 +43,7 @@ void pp_prompt_box_text_draw(s32 row, s32 col)
     h = pp_ld_s16(r + 0x1E);
     x = (s16)(a2 / 2 + pp_ld_s16(r + 0x18));
     y = (s16)((h - v1) / 2 + pp_ld_s16(r + 0x1A) + 20);
-    pp_call_v(0x800BE078u, "iiiiiii", "camera_auto_follow", 7, pp_ai((u32)x), pp_ai((u32)y), pp_ai((u32)a2),
+    pp_call_v(0x800BE078u, "iiiiiii", "text_draw_wrapped", 7, pp_ai((u32)x), pp_ai((u32)y), pp_ai((u32)a2),
               pp_ai((u32)(s32)(s16)(h - s4)), pp_ai((u32)-1), pp_ai(0), pp_ai(buf));
     if (wide) {
         s32 n = (s32)pp_call_i(0x800B3F50u, "", "text_line_height", 0);

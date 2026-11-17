@@ -1,5 +1,5 @@
 {
- "attract_or_transition": {
+ "gfx_frame_begin": {
   "executed_lines": 207,
   "body_lines": 318,
   "sites": 182,
@@ -135,7 +135,7 @@
   ],
   "baseline_pass": true
  },
- "credits_screen": {
+ "audio_options_exit": {
   "executed_lines": 15,
   "body_lines": 49,
   "sites": 7,
@@ -152,7 +152,7 @@
   ],
   "baseline_pass": true
  },
- "debug_collision": {
+ "attract_state_run": {
   "executed_lines": 10,
   "body_lines": 59,
   "sites": 8,
@@ -346,7 +346,7 @@
   ],
   "baseline_pass": true
  },
- "game_results_input": {
+ "results_menu_row_blit_update": {
   "executed_lines": 98,
   "body_lines": 232,
   "sites": 53,
@@ -415,7 +415,7 @@
   "baseline_pass": true,
   "timeouts": 3
  },
- "input_process_controller": {
+ "trk_poly_segment_test": {
   "executed_lines": 93,
   "body_lines": 126,
   "sites": 531,
@@ -584,7 +584,7 @@
   ],
   "baseline_pass": true
  },
- "records_screen": {
+ "race_hud_release": {
   "executed_lines": 50,
   "body_lines": 51,
   "sites": 30,
@@ -712,7 +712,7 @@
   ],
   "baseline_pass": true
  },
- "save_write_data": {
+ "blast_effect_spawn": {
   "executed_lines": 61,
   "body_lines": 90,
   "sites": 82,
@@ -882,7 +882,7 @@
   ],
   "baseline_pass": true
  },
- "attract_video_handler": {
+ "prompt_box_title_two_options_draw": {
   "executed_lines": 28,
   "body_lines": 30,
   "sites": 40,
@@ -916,7 +916,7 @@
   ],
   "baseline_pass": true
  },
- "control_settings": {
+ "prompt_box_update": {
   "executed_lines": 75,
   "body_lines": 275,
   "sites": 115,
@@ -1018,7 +1018,7 @@
   ],
   "baseline_pass": true
  },
- "attract_mode_handler": {
+ "prompt_box_title_draw": {
   "executed_lines": 18,
   "body_lines": 20,
   "sites": 14,
@@ -1042,7 +1042,7 @@
   ],
   "baseline_pass": true
  },
- "attract_demo_handler": {
+ "prompt_box_title_three_options_draw": {
   "executed_lines": 31,
   "body_lines": 33,
   "sites": 38,

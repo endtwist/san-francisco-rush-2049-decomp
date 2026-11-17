@@ -67,5 +67,5 @@ direct hud_player_name_anim ${M64CTL}/rdram_T4.bin 0x801479F0 patch=h:80151AD0:0
 direct hud_player_name_anim ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0x80146670 patch=h:80151AD0:3  # evidence v2: read, +1 branch outcomes
 direct options_row_draw ${ROOT}/game/battle/fixtures/battle_start.bin.gz 2 -20 -5 0x8011F70C 0x8011F71C poke=0x80149438:4:0x80380000,0x80116D0C:4:0,0x80116D9C:2:2 args=a0,s1,s2,s3,s4 patch=h:80116D9C:3  # evidence v2: read, +1 branch outcomes
 direct game_results_exit ${M64CTL}/c1.bin 0xffffffff args=sp+0  # evidence v2: arg, +1 branch outcomes
-direct init_state_continue ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz  patch=w:8014A110:5  # evidence v2: read, +1 branch outcomes
-direct world_trigger_activate ${M64CTL}/rdram_carselect.bin  patch=w:8002ED04:FFFFFFFF  # evidence v2: poison, +4 branch outcomes
+direct race_slot_configs_assign ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz  patch=w:8014A110:5  # evidence v2: read, +1 branch outcomes
+direct frame_event_dispatch ${M64CTL}/rdram_carselect.bin  patch=w:8002ED04:FFFFFFFF  # evidence v2: poison, +4 branch outcomes

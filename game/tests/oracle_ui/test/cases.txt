@@ -30,56 +30,56 @@ entry impact_point_record ${W2CAP}/stunt/func_800DED78_0.bin.gz ${W2CAP}/stunt/f
 entry impact_point_record ${W2CAP}/stunt/func_800DED78_1.bin.gz ${W2CAP}/stunt/func_800DED78_1.regs args=a0,a1,a2,f18 # emulator entry capture, session stunt
 entry impact_point_record ${W2CAP}/stunt/func_800DED78_2.bin.gz ${W2CAP}/stunt/func_800DED78_2.regs args=a0,a1,a2,f18 # emulator entry capture, session stunt
 entry impact_point_record ${W2CAP}/stunt/func_800DED78_3.bin.gz ${W2CAP}/stunt/func_800DED78_3.regs args=a0,a1,a2,f18 # emulator entry capture, session stunt
-capture input_process_controller ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800AEB54 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent camera_position_update, fixture
-capture input_process_controller ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800AEB54 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent camera_position_update, fixture
-capture input_process_controller ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800AEB54 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent camera_position_update, fixture
-capture input_process_controller ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800AEB54 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent camera_position_update, fixture
-capture input_process_controller ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800AEB54 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent camera_position_update, fixture
-capture input_process_controller ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800AEB54 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent camera_position_update, fixture
-capture input_process_controller ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800EB90C 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent CheckCameraView, fixture
-capture input_process_controller ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800AEB54 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent camera_position_update, fixture
-capture input_process_controller ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800AEB54 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent camera_position_update, fixture
-capture input_process_controller ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 800AEB54 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent camera_position_update, fixture
-capture input_process_controller ${M64CTL}/full_a.bin 800EB90C 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent CheckCameraView, m64ctl
-capture input_process_controller ${M64CTL}/fr_1500.bin 800EB90C 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent CheckCameraView, m64ctl
-capture input_process_controller ${M64CTL}/rdram_race.bin 800EB90C 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent CheckCameraView, m64ctl
-capture input_process_controller ${M64CTL}/rdram_race3.bin 800EB90C 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent CheckCameraView, m64ctl
-capture input_process_controller ${M64CTL}/fr_1800.bin 800EB90C 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent CheckCameraView, m64ctl
-capture input_process_controller ${M64CTL}/ai_live.bin 800EB90C 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent CheckCameraView, m64ctl
-capture input_process_controller ${M64CTL}/full_b.bin 800EB90C 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent CheckCameraView, m64ctl
-capture input_process_controller ${M64CTL}/rdram_new.bin 800EB90C 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent CheckCameraView, m64ctl
-capture input_process_controller ${M64CTL}/rdram_T4.bin 800EB90C 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent CheckCameraView, m64ctl
-capture input_process_controller ${M64CTL}/rdram_menu.bin 800EB90C 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent CheckCameraView, m64ctl
-entry input_process_controller ${W2CAP}/dense/input_process_controller_0.bin.gz ${W2CAP}/dense/input_process_controller_0.regs args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # emulator entry capture, session dense
-entry input_process_controller ${W2CAP}/dense/input_process_controller_1.bin.gz ${W2CAP}/dense/input_process_controller_1.regs args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # emulator entry capture, session dense
-entry input_process_controller ${W2CAP}/effect/input_process_controller_0.bin.gz ${W2CAP}/effect/input_process_controller_0.regs args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # emulator entry capture, session effect
-entry input_process_controller ${W2CAP}/effect/input_process_controller_1.bin.gz ${W2CAP}/effect/input_process_controller_1.regs args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # emulator entry capture, session effect
-entry input_process_controller ${W2CAP}/effect/input_process_controller_2.bin.gz ${W2CAP}/effect/input_process_controller_2.regs args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # emulator entry capture, session effect
-entry input_process_controller ${W2CAP}/menus/input_process_controller_0.bin.gz ${W2CAP}/menus/input_process_controller_0.regs args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # emulator entry capture, session menus
-entry input_process_controller ${W2CAP}/race/input_process_controller_0.bin.gz ${W2CAP}/race/input_process_controller_0.regs args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # emulator entry capture, session race
-entry input_process_controller ${W2CAP}/race/input_process_controller_1.bin.gz ${W2CAP}/race/input_process_controller_1.regs args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # emulator entry capture, session race
-entry input_process_controller ${W2CAP}/race/input_process_controller_2.bin.gz ${W2CAP}/race/input_process_controller_2.regs args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # emulator entry capture, session race
-entry input_process_controller ${W2CAP}/race/input_process_controller_3.bin.gz ${W2CAP}/race/input_process_controller_3.regs args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # emulator entry capture, session race
+capture trk_poly_segment_test ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800AEB54 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent camera_position_update, fixture
+capture trk_poly_segment_test ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800AEB54 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent camera_position_update, fixture
+capture trk_poly_segment_test ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800AEB54 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent camera_position_update, fixture
+capture trk_poly_segment_test ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800AEB54 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent camera_position_update, fixture
+capture trk_poly_segment_test ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800AEB54 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent camera_position_update, fixture
+capture trk_poly_segment_test ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800AEB54 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent camera_position_update, fixture
+capture trk_poly_segment_test ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800EB90C 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent CheckCameraView, fixture
+capture trk_poly_segment_test ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800AEB54 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent camera_position_update, fixture
+capture trk_poly_segment_test ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800AEB54 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent camera_position_update, fixture
+capture trk_poly_segment_test ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 800AEB54 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent camera_position_update, fixture
+capture trk_poly_segment_test ${M64CTL}/full_a.bin 800EB90C 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent CheckCameraView, m64ctl
+capture trk_poly_segment_test ${M64CTL}/fr_1500.bin 800EB90C 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent CheckCameraView, m64ctl
+capture trk_poly_segment_test ${M64CTL}/rdram_race.bin 800EB90C 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent CheckCameraView, m64ctl
+capture trk_poly_segment_test ${M64CTL}/rdram_race3.bin 800EB90C 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent CheckCameraView, m64ctl
+capture trk_poly_segment_test ${M64CTL}/fr_1800.bin 800EB90C 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent CheckCameraView, m64ctl
+capture trk_poly_segment_test ${M64CTL}/ai_live.bin 800EB90C 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent CheckCameraView, m64ctl
+capture trk_poly_segment_test ${M64CTL}/full_b.bin 800EB90C 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent CheckCameraView, m64ctl
+capture trk_poly_segment_test ${M64CTL}/rdram_new.bin 800EB90C 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent CheckCameraView, m64ctl
+capture trk_poly_segment_test ${M64CTL}/rdram_T4.bin 800EB90C 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent CheckCameraView, m64ctl
+capture trk_poly_segment_test ${M64CTL}/rdram_menu.bin 800EB90C 8 args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # parent CheckCameraView, m64ctl
+entry trk_poly_segment_test ${W2CAP}/dense/input_process_controller_0.bin.gz ${W2CAP}/dense/input_process_controller_0.regs args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # emulator entry capture, session dense
+entry trk_poly_segment_test ${W2CAP}/dense/input_process_controller_1.bin.gz ${W2CAP}/dense/input_process_controller_1.regs args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # emulator entry capture, session dense
+entry trk_poly_segment_test ${W2CAP}/effect/input_process_controller_0.bin.gz ${W2CAP}/effect/input_process_controller_0.regs args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # emulator entry capture, session effect
+entry trk_poly_segment_test ${W2CAP}/effect/input_process_controller_1.bin.gz ${W2CAP}/effect/input_process_controller_1.regs args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # emulator entry capture, session effect
+entry trk_poly_segment_test ${W2CAP}/effect/input_process_controller_2.bin.gz ${W2CAP}/effect/input_process_controller_2.regs args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # emulator entry capture, session effect
+entry trk_poly_segment_test ${W2CAP}/menus/input_process_controller_0.bin.gz ${W2CAP}/menus/input_process_controller_0.regs args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # emulator entry capture, session menus
+entry trk_poly_segment_test ${W2CAP}/race/input_process_controller_0.bin.gz ${W2CAP}/race/input_process_controller_0.regs args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # emulator entry capture, session race
+entry trk_poly_segment_test ${W2CAP}/race/input_process_controller_1.bin.gz ${W2CAP}/race/input_process_controller_1.regs args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # emulator entry capture, session race
+entry trk_poly_segment_test ${W2CAP}/race/input_process_controller_2.bin.gz ${W2CAP}/race/input_process_controller_2.regs args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # emulator entry capture, session race
+entry trk_poly_segment_test ${W2CAP}/race/input_process_controller_3.bin.gz ${W2CAP}/race/input_process_controller_3.regs args=s1,s2,s3,a3,s5,s6,s7,fp,f24 # emulator entry capture, session race
 capture text_line_height ${ROOT}/game/frontend/fixtures/title.bin.gz 80106874 8  # parent hud_rumble_insert_prompt, fixture
 capture text_line_height ${ROOT}/game/frontend/fixtures/car.bin.gz 80106874 8  # parent hud_rumble_insert_prompt, fixture
 capture text_line_height ${ROOT}/game/frontend/fixtures/track.bin.gz 80106874 8  # parent hud_rumble_insert_prompt, fixture
-capture text_line_height ${ROOT}/game/frontend/fixtures/mode.bin.gz 800D67C0 8  # parent credits_scroll, fixture
-capture text_line_height ${ROOT}/game/frontend/fixtures/mode.bin.gz 800B574C 8  # parent sound_loop_set, fixture
-capture text_line_height ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800D67C0 8  # parent credits_scroll, fixture
-capture text_line_height ${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz 800D67C0 8  # parent credits_scroll, fixture
-capture text_line_height ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 800D67C0 8  # parent credits_scroll, fixture
-capture text_line_height ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800B574C 8  # parent sound_loop_set, fixture
-capture text_line_height ${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz 800B574C 8  # parent sound_loop_set, fixture
+capture text_line_height ${ROOT}/game/frontend/fixtures/mode.bin.gz 800D67C0 8  # parent audio_options_title_box_set, fixture
+capture text_line_height ${ROOT}/game/frontend/fixtures/mode.bin.gz 800B574C 8  # parent video_options_title_box_set, fixture
+capture text_line_height ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800D67C0 8  # parent audio_options_title_box_set, fixture
+capture text_line_height ${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz 800D67C0 8  # parent audio_options_title_box_set, fixture
+capture text_line_height ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 800D67C0 8  # parent audio_options_title_box_set, fixture
+capture text_line_height ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800B574C 8  # parent video_options_title_box_set, fixture
+capture text_line_height ${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz 800B574C 8  # parent video_options_title_box_set, fixture
 capture text_line_height ${M64CTL}/fr_600.bin 80106874 8  # parent hud_rumble_insert_prompt, m64ctl
 capture text_line_height ${M64CTL}/test_d.bin 80106874 8  # parent hud_rumble_insert_prompt, m64ctl
 capture text_line_height ${M64CTL}/rdram_carselect.bin 80106874 8  # parent hud_rumble_insert_prompt, m64ctl
 capture text_line_height ${M64CTL}/rdram_carselect_ds.bin 80106874 8  # parent hud_rumble_insert_prompt, m64ctl
 capture text_line_height ${M64CTL}/c1.bin 80106874 8  # parent hud_rumble_insert_prompt, m64ctl
 capture text_line_height ${M64CTL}/s_before.bin 80106874 8  # parent hud_rumble_insert_prompt, m64ctl
-capture text_line_height ${M64CTL}/fr_900.bin 800D67C0 8  # parent credits_scroll, m64ctl
-capture text_line_height ${M64CTL}/menu_dl_main.bin 800D67C0 8  # parent credits_scroll, m64ctl
-capture text_line_height ${M64CTL}/s_after.bin 800D67C0 8  # parent credits_scroll, m64ctl
-capture text_line_height ${M64CTL}/fr_900.bin 800B574C 8  # parent sound_loop_set, m64ctl
+capture text_line_height ${M64CTL}/fr_900.bin 800D67C0 8  # parent audio_options_title_box_set, m64ctl
+capture text_line_height ${M64CTL}/menu_dl_main.bin 800D67C0 8  # parent audio_options_title_box_set, m64ctl
+capture text_line_height ${M64CTL}/s_after.bin 800D67C0 8  # parent audio_options_title_box_set, m64ctl
+capture text_line_height ${M64CTL}/fr_900.bin 800B574C 8  # parent video_options_title_box_set, m64ctl
 direct text_line_height ${ROOT}/game/battle/fixtures/battle_k1.bin.gz # zero-arg direct call, fixture, 113 instr in survey
 direct text_line_height ${ROOT}/game/battle/fixtures/battle_k2.bin.gz # zero-arg direct call, fixture, 113 instr in survey
 direct text_line_height ${ROOT}/game/battle/fixtures/battle_k3.bin.gz # zero-arg direct call, fixture, 113 instr in survey
@@ -168,40 +168,40 @@ direct render_results_screen ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz # zer
 direct render_results_screen ${ROOT}/game/battle/fixtures/race_t1.bin.gz # zero-arg direct call, fixture, 703 instr in survey
 direct render_results_screen ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz # zero-arg direct call, fixture, 703 instr in survey
 entry render_results_screen ${W2CAP}/dense/render_results_screen_0.bin.gz ${W2CAP}/dense/render_results_screen_0.regs  # emulator entry capture, session dense
-capture records_screen ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800D5A04 8  # parent race_teardown, fixture
-capture records_screen ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800D5A04 8  # parent race_teardown, fixture
-capture records_screen ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800D5A04 8  # parent race_teardown, fixture
-capture records_screen ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 800D5A04 8  # parent race_teardown, fixture
-capture records_screen ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800D5A04 8  # parent race_teardown, fixture
-capture records_screen ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800D5A04 8  # parent race_teardown, fixture
-capture records_screen ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800D5A04 8  # parent race_teardown, fixture
-capture records_screen ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800D5A04 8  # parent race_teardown, fixture
-capture records_screen ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800D5A04 8  # parent race_teardown, fixture
-capture records_screen ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800D5A04 8  # parent race_teardown, fixture
-capture records_screen ${M64CTL}/a1.bin 800D5A04 8  # parent race_teardown, m64ctl
-capture records_screen ${M64CTL}/a2.bin 800D5A04 8  # parent race_teardown, m64ctl
-capture records_screen ${M64CTL}/ai_live.bin 800D5A04 8  # parent race_teardown, m64ctl
-capture records_screen ${M64CTL}/b1.bin 800D5A04 8  # parent race_teardown, m64ctl
-capture records_screen ${M64CTL}/b2.bin 800D5A04 8  # parent race_teardown, m64ctl
-capture records_screen ${M64CTL}/b3.bin 800D5A04 8  # parent race_teardown, m64ctl
-capture records_screen ${M64CTL}/c1.bin 800D5A04 8  # parent race_teardown, m64ctl
-capture records_screen ${M64CTL}/fr_1200.bin 800D5A04 8  # parent race_teardown, m64ctl
-capture records_screen ${M64CTL}/fr_1500.bin 800D5A04 8  # parent race_teardown, m64ctl
-capture records_screen ${M64CTL}/fr_1800.bin 800D5A04 8  # parent race_teardown, m64ctl
-direct records_screen ${ROOT}/game/battle/fixtures/battle_k1.bin.gz # zero-arg direct call, fixture, 3277 instr in survey
-direct records_screen ${ROOT}/game/battle/fixtures/battle_k2.bin.gz # zero-arg direct call, fixture, 4028 instr in survey
-direct records_screen ${ROOT}/game/battle/fixtures/battle_k3.bin.gz # zero-arg direct call, fixture, 4034 instr in survey
-direct records_screen ${ROOT}/game/battle/fixtures/battle_k7.bin.gz # zero-arg direct call, fixture, 3968 instr in survey
-direct records_screen ${ROOT}/game/battle/fixtures/battle_start.bin.gz # zero-arg direct call, fixture, 3163 instr in survey
-direct records_screen ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz # zero-arg direct call, fixture, 4811 instr in survey
-direct records_screen ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz # zero-arg direct call, fixture, 4364 instr in survey
-direct records_screen ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz # zero-arg direct call, fixture, 4370 instr in survey
-direct records_screen ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz # zero-arg direct call, fixture, 4094 instr in survey
-direct records_screen ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz # zero-arg direct call, fixture, 4292 instr in survey
-direct records_screen ${ROOT}/game/battle/fixtures/race_t1.bin.gz # zero-arg direct call, fixture, 26089 instr in survey
-direct records_screen ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz # zero-arg direct call, fixture, 30 instr in survey
-entry records_screen ${W2CAP}/dense/records_screen_0.bin.gz ${W2CAP}/dense/records_screen_0.regs  # emulator entry capture, session dense
-entry records_screen ${W2CAP}/effect/records_screen_0.bin.gz ${W2CAP}/effect/records_screen_0.regs  # emulator entry capture, session effect
+capture race_hud_release ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800D5A04 8  # parent race_teardown, fixture
+capture race_hud_release ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800D5A04 8  # parent race_teardown, fixture
+capture race_hud_release ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800D5A04 8  # parent race_teardown, fixture
+capture race_hud_release ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 800D5A04 8  # parent race_teardown, fixture
+capture race_hud_release ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800D5A04 8  # parent race_teardown, fixture
+capture race_hud_release ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800D5A04 8  # parent race_teardown, fixture
+capture race_hud_release ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800D5A04 8  # parent race_teardown, fixture
+capture race_hud_release ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800D5A04 8  # parent race_teardown, fixture
+capture race_hud_release ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800D5A04 8  # parent race_teardown, fixture
+capture race_hud_release ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800D5A04 8  # parent race_teardown, fixture
+capture race_hud_release ${M64CTL}/a1.bin 800D5A04 8  # parent race_teardown, m64ctl
+capture race_hud_release ${M64CTL}/a2.bin 800D5A04 8  # parent race_teardown, m64ctl
+capture race_hud_release ${M64CTL}/ai_live.bin 800D5A04 8  # parent race_teardown, m64ctl
+capture race_hud_release ${M64CTL}/b1.bin 800D5A04 8  # parent race_teardown, m64ctl
+capture race_hud_release ${M64CTL}/b2.bin 800D5A04 8  # parent race_teardown, m64ctl
+capture race_hud_release ${M64CTL}/b3.bin 800D5A04 8  # parent race_teardown, m64ctl
+capture race_hud_release ${M64CTL}/c1.bin 800D5A04 8  # parent race_teardown, m64ctl
+capture race_hud_release ${M64CTL}/fr_1200.bin 800D5A04 8  # parent race_teardown, m64ctl
+capture race_hud_release ${M64CTL}/fr_1500.bin 800D5A04 8  # parent race_teardown, m64ctl
+capture race_hud_release ${M64CTL}/fr_1800.bin 800D5A04 8  # parent race_teardown, m64ctl
+direct race_hud_release ${ROOT}/game/battle/fixtures/battle_k1.bin.gz # zero-arg direct call, fixture, 3277 instr in survey
+direct race_hud_release ${ROOT}/game/battle/fixtures/battle_k2.bin.gz # zero-arg direct call, fixture, 4028 instr in survey
+direct race_hud_release ${ROOT}/game/battle/fixtures/battle_k3.bin.gz # zero-arg direct call, fixture, 4034 instr in survey
+direct race_hud_release ${ROOT}/game/battle/fixtures/battle_k7.bin.gz # zero-arg direct call, fixture, 3968 instr in survey
+direct race_hud_release ${ROOT}/game/battle/fixtures/battle_start.bin.gz # zero-arg direct call, fixture, 3163 instr in survey
+direct race_hud_release ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz # zero-arg direct call, fixture, 4811 instr in survey
+direct race_hud_release ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz # zero-arg direct call, fixture, 4364 instr in survey
+direct race_hud_release ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz # zero-arg direct call, fixture, 4370 instr in survey
+direct race_hud_release ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz # zero-arg direct call, fixture, 4094 instr in survey
+direct race_hud_release ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz # zero-arg direct call, fixture, 4292 instr in survey
+direct race_hud_release ${ROOT}/game/battle/fixtures/race_t1.bin.gz # zero-arg direct call, fixture, 26089 instr in survey
+direct race_hud_release ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz # zero-arg direct call, fixture, 30 instr in survey
+entry race_hud_release ${W2CAP}/dense/records_screen_0.bin.gz ${W2CAP}/dense/records_screen_0.regs  # emulator entry capture, session dense
+entry race_hud_release ${W2CAP}/effect/records_screen_0.bin.gz ${W2CAP}/effect/records_screen_0.regs  # emulator entry capture, session effect
 capture car_effects_update ${ROOT}/game/frontend/fixtures/car.bin.gz 800F8D9C 8  # parent camera_race_setup, fixture
 capture car_effects_update ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800F8D9C 8  # parent camera_race_setup, fixture
 capture car_effects_update ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800F8D9C 8  # parent camera_race_setup, fixture
@@ -315,65 +315,65 @@ entry controller_poll ${W2CAP}/race/controller_poll_0.bin.gz ${W2CAP}/race/contr
 entry controller_poll ${W2CAP}/race/controller_poll_1.bin.gz ${W2CAP}/race/controller_poll_1.regs  # emulator entry capture, session race
 entry controller_poll ${W2CAP}/race/controller_poll_2.bin.gz ${W2CAP}/race/controller_poll_2.regs  # emulator entry capture, session race
 entry controller_poll ${W2CAP}/race/controller_poll_3.bin.gz ${W2CAP}/race/controller_poll_3.regs  # emulator entry capture, session race
-direct credits_screen ${ROOT}/game/battle/fixtures/battle_k1.bin.gz # zero-arg direct call, fixture, 255 instr in survey
-direct credits_screen ${ROOT}/game/battle/fixtures/battle_k2.bin.gz # zero-arg direct call, fixture, 255 instr in survey
-direct credits_screen ${ROOT}/game/battle/fixtures/battle_k3.bin.gz # zero-arg direct call, fixture, 255 instr in survey
-direct credits_screen ${ROOT}/game/battle/fixtures/battle_k7.bin.gz # zero-arg direct call, fixture, 255 instr in survey
-direct credits_screen ${ROOT}/game/battle/fixtures/battle_start.bin.gz # zero-arg direct call, fixture, 255 instr in survey
-direct credits_screen ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz # zero-arg direct call, fixture, 255 instr in survey
-direct credits_screen ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz # zero-arg direct call, fixture, 255 instr in survey
-direct credits_screen ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz # zero-arg direct call, fixture, 255 instr in survey
-direct credits_screen ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz # zero-arg direct call, fixture, 255 instr in survey
-direct credits_screen ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz # zero-arg direct call, fixture, 255 instr in survey
-direct credits_screen ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz # zero-arg direct call, fixture, 255 instr in survey
-direct credits_screen ${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz # zero-arg direct call, fixture, 255 instr in survey
-capture game_results_input ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800D91A0 8  # parent func_800D91A0, fixture
-capture game_results_input ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800D91A0 8  # parent func_800D91A0, fixture
-capture game_results_input ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800D91A0 8  # parent func_800D91A0, fixture
-capture game_results_input ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800D91A0 8  # parent func_800D91A0, fixture
-capture game_results_input ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800D91A0 8  # parent func_800D91A0, fixture
-capture game_results_input ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 800D91A0 8  # parent func_800D91A0, fixture
-capture game_results_input ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800D91A0 8  # parent func_800D91A0, fixture
-capture game_results_input ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800D91A0 8  # parent func_800D91A0, fixture
-capture game_results_input ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800D91A0 8  # parent func_800D91A0, fixture
-capture game_results_input ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800D91A0 8  # parent func_800D91A0, fixture
-capture game_results_input ${M64CTL}/ai_live.bin 800D91A0 8  # parent func_800D91A0, m64ctl
-capture game_results_input ${M64CTL}/fr_1500.bin 800D91A0 8  # parent func_800D91A0, m64ctl
-capture game_results_input ${M64CTL}/fr_1800.bin 800D91A0 8  # parent func_800D91A0, m64ctl
-capture game_results_input ${M64CTL}/full_a.bin 800D91A0 8  # parent func_800D91A0, m64ctl
-capture game_results_input ${M64CTL}/full_b.bin 800D91A0 8  # parent func_800D91A0, m64ctl
-capture game_results_input ${M64CTL}/rdram_T4.bin 800D91A0 8  # parent func_800D91A0, m64ctl
-capture game_results_input ${M64CTL}/rdram_menu.bin 800D91A0 8  # parent func_800D91A0, m64ctl
-capture game_results_input ${M64CTL}/rdram_new.bin 800D91A0 8  # parent func_800D91A0, m64ctl
-capture game_results_input ${M64CTL}/rdram_race.bin 800D91A0 8  # parent func_800D91A0, m64ctl
-capture game_results_input ${M64CTL}/rdram_race3.bin 800D91A0 8  # parent func_800D91A0, m64ctl
-entry save_write_data ${W2CAP}/effect/save_write_data_0.bin.gz ${W2CAP}/effect/save_write_data_0.regs  # emulator entry capture, session effect
-entry save_write_data ${W2CAP}/idle/save_write_data_0.bin.gz ${W2CAP}/idle/save_write_data_0.regs  # emulator entry capture, session idle
-entry save_write_data ${W2CAP}/pause/save_write_data_0.bin.gz ${W2CAP}/pause/save_write_data_0.regs  # emulator entry capture, session pause
-entry save_write_data ${W2CAP}/race/save_write_data_0.bin.gz ${W2CAP}/race/save_write_data_0.regs  # emulator entry capture, session race
-entry save_write_data ${W2CAP}/stunt/save_write_data_0.bin.gz ${W2CAP}/stunt/save_write_data_0.regs  # emulator entry capture, session stunt
-entry save_write_data ${W2CAP}/stunt2/save_write_data_0.bin.gz ${W2CAP}/stunt2/save_write_data_0.regs  # emulator entry capture, session stunt2
-entry save_write_data ${W2CAP}/stunt3/save_write_data_0.bin.gz ${W2CAP}/stunt3/save_write_data_0.regs  # emulator entry capture, session stunt3
-capture input_init ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800EE820 8  # parent effect_spawn, fixture
-capture input_init ${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz 800EE820 8  # parent effect_spawn, fixture
-capture input_init ${ROOT}/game/frontend/fixtures/car.bin.gz 800EE820 8  # parent effect_spawn, fixture
-capture input_init ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 800EE820 8  # parent effect_spawn, fixture
-capture input_init ${ROOT}/game/frontend/fixtures/mode.bin.gz 800EE820 8  # parent effect_spawn, fixture
-capture input_init ${ROOT}/game/frontend/fixtures/players.bin.gz 800EE820 8  # parent effect_spawn, fixture
-capture input_init ${ROOT}/game/frontend/fixtures/title.bin.gz 800EE820 8  # parent effect_spawn, fixture
-capture input_init ${ROOT}/game/frontend/fixtures/track.bin.gz 800EE820 8  # parent effect_spawn, fixture
-capture input_init ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800EE820 8  # parent effect_spawn, fixture
-capture input_init ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800EE820 8  # parent effect_spawn, fixture
-capture input_init ${M64CTL}/a1.bin 800EE820 8  # parent effect_spawn, m64ctl
-capture input_init ${M64CTL}/a2.bin 800EE820 8  # parent effect_spawn, m64ctl
-capture input_init ${M64CTL}/b1.bin 800EE820 8  # parent effect_spawn, m64ctl
-capture input_init ${M64CTL}/b2.bin 800EE820 8  # parent effect_spawn, m64ctl
-capture input_init ${M64CTL}/b3.bin 800EE820 8  # parent effect_spawn, m64ctl
-capture input_init ${M64CTL}/rdram_now.bin 800EE820 8  # parent effect_spawn, m64ctl
-capture input_init ${M64CTL}/c1.bin 800EE820 8  # parent effect_spawn, m64ctl
-capture input_init ${M64CTL}/fr_1200.bin 800EE820 8  # parent effect_spawn, m64ctl
-capture input_init ${M64CTL}/fr_600.bin 800EE820 8  # parent effect_spawn, m64ctl
-capture input_init ${M64CTL}/full_a.bin 800EE820 8  # parent effect_spawn, m64ctl
+direct audio_options_exit ${ROOT}/game/battle/fixtures/battle_k1.bin.gz # zero-arg direct call, fixture, 255 instr in survey
+direct audio_options_exit ${ROOT}/game/battle/fixtures/battle_k2.bin.gz # zero-arg direct call, fixture, 255 instr in survey
+direct audio_options_exit ${ROOT}/game/battle/fixtures/battle_k3.bin.gz # zero-arg direct call, fixture, 255 instr in survey
+direct audio_options_exit ${ROOT}/game/battle/fixtures/battle_k7.bin.gz # zero-arg direct call, fixture, 255 instr in survey
+direct audio_options_exit ${ROOT}/game/battle/fixtures/battle_start.bin.gz # zero-arg direct call, fixture, 255 instr in survey
+direct audio_options_exit ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz # zero-arg direct call, fixture, 255 instr in survey
+direct audio_options_exit ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz # zero-arg direct call, fixture, 255 instr in survey
+direct audio_options_exit ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz # zero-arg direct call, fixture, 255 instr in survey
+direct audio_options_exit ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz # zero-arg direct call, fixture, 255 instr in survey
+direct audio_options_exit ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz # zero-arg direct call, fixture, 255 instr in survey
+direct audio_options_exit ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz # zero-arg direct call, fixture, 255 instr in survey
+direct audio_options_exit ${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz # zero-arg direct call, fixture, 255 instr in survey
+capture results_menu_row_blit_update ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800D91A0 8  # parent func_800D91A0, fixture
+capture results_menu_row_blit_update ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800D91A0 8  # parent func_800D91A0, fixture
+capture results_menu_row_blit_update ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800D91A0 8  # parent func_800D91A0, fixture
+capture results_menu_row_blit_update ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800D91A0 8  # parent func_800D91A0, fixture
+capture results_menu_row_blit_update ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800D91A0 8  # parent func_800D91A0, fixture
+capture results_menu_row_blit_update ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 800D91A0 8  # parent func_800D91A0, fixture
+capture results_menu_row_blit_update ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800D91A0 8  # parent func_800D91A0, fixture
+capture results_menu_row_blit_update ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800D91A0 8  # parent func_800D91A0, fixture
+capture results_menu_row_blit_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800D91A0 8  # parent func_800D91A0, fixture
+capture results_menu_row_blit_update ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800D91A0 8  # parent func_800D91A0, fixture
+capture results_menu_row_blit_update ${M64CTL}/ai_live.bin 800D91A0 8  # parent func_800D91A0, m64ctl
+capture results_menu_row_blit_update ${M64CTL}/fr_1500.bin 800D91A0 8  # parent func_800D91A0, m64ctl
+capture results_menu_row_blit_update ${M64CTL}/fr_1800.bin 800D91A0 8  # parent func_800D91A0, m64ctl
+capture results_menu_row_blit_update ${M64CTL}/full_a.bin 800D91A0 8  # parent func_800D91A0, m64ctl
+capture results_menu_row_blit_update ${M64CTL}/full_b.bin 800D91A0 8  # parent func_800D91A0, m64ctl
+capture results_menu_row_blit_update ${M64CTL}/rdram_T4.bin 800D91A0 8  # parent func_800D91A0, m64ctl
+capture results_menu_row_blit_update ${M64CTL}/rdram_menu.bin 800D91A0 8  # parent func_800D91A0, m64ctl
+capture results_menu_row_blit_update ${M64CTL}/rdram_new.bin 800D91A0 8  # parent func_800D91A0, m64ctl
+capture results_menu_row_blit_update ${M64CTL}/rdram_race.bin 800D91A0 8  # parent func_800D91A0, m64ctl
+capture results_menu_row_blit_update ${M64CTL}/rdram_race3.bin 800D91A0 8  # parent func_800D91A0, m64ctl
+entry blast_effect_spawn ${W2CAP}/effect/save_write_data_0.bin.gz ${W2CAP}/effect/save_write_data_0.regs  # emulator entry capture, session effect
+entry blast_effect_spawn ${W2CAP}/idle/save_write_data_0.bin.gz ${W2CAP}/idle/save_write_data_0.regs  # emulator entry capture, session idle
+entry blast_effect_spawn ${W2CAP}/pause/save_write_data_0.bin.gz ${W2CAP}/pause/save_write_data_0.regs  # emulator entry capture, session pause
+entry blast_effect_spawn ${W2CAP}/race/save_write_data_0.bin.gz ${W2CAP}/race/save_write_data_0.regs  # emulator entry capture, session race
+entry blast_effect_spawn ${W2CAP}/stunt/save_write_data_0.bin.gz ${W2CAP}/stunt/save_write_data_0.regs  # emulator entry capture, session stunt
+entry blast_effect_spawn ${W2CAP}/stunt2/save_write_data_0.bin.gz ${W2CAP}/stunt2/save_write_data_0.regs  # emulator entry capture, session stunt2
+entry blast_effect_spawn ${W2CAP}/stunt3/save_write_data_0.bin.gz ${W2CAP}/stunt3/save_write_data_0.regs  # emulator entry capture, session stunt3
+capture input_init ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800EE820 8  # parent input_and_ctrl_configs_reset, fixture
+capture input_init ${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz 800EE820 8  # parent input_and_ctrl_configs_reset, fixture
+capture input_init ${ROOT}/game/frontend/fixtures/car.bin.gz 800EE820 8  # parent input_and_ctrl_configs_reset, fixture
+capture input_init ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 800EE820 8  # parent input_and_ctrl_configs_reset, fixture
+capture input_init ${ROOT}/game/frontend/fixtures/mode.bin.gz 800EE820 8  # parent input_and_ctrl_configs_reset, fixture
+capture input_init ${ROOT}/game/frontend/fixtures/players.bin.gz 800EE820 8  # parent input_and_ctrl_configs_reset, fixture
+capture input_init ${ROOT}/game/frontend/fixtures/title.bin.gz 800EE820 8  # parent input_and_ctrl_configs_reset, fixture
+capture input_init ${ROOT}/game/frontend/fixtures/track.bin.gz 800EE820 8  # parent input_and_ctrl_configs_reset, fixture
+capture input_init ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800EE820 8  # parent input_and_ctrl_configs_reset, fixture
+capture input_init ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800EE820 8  # parent input_and_ctrl_configs_reset, fixture
+capture input_init ${M64CTL}/a1.bin 800EE820 8  # parent input_and_ctrl_configs_reset, m64ctl
+capture input_init ${M64CTL}/a2.bin 800EE820 8  # parent input_and_ctrl_configs_reset, m64ctl
+capture input_init ${M64CTL}/b1.bin 800EE820 8  # parent input_and_ctrl_configs_reset, m64ctl
+capture input_init ${M64CTL}/b2.bin 800EE820 8  # parent input_and_ctrl_configs_reset, m64ctl
+capture input_init ${M64CTL}/b3.bin 800EE820 8  # parent input_and_ctrl_configs_reset, m64ctl
+capture input_init ${M64CTL}/rdram_now.bin 800EE820 8  # parent input_and_ctrl_configs_reset, m64ctl
+capture input_init ${M64CTL}/c1.bin 800EE820 8  # parent input_and_ctrl_configs_reset, m64ctl
+capture input_init ${M64CTL}/fr_1200.bin 800EE820 8  # parent input_and_ctrl_configs_reset, m64ctl
+capture input_init ${M64CTL}/fr_600.bin 800EE820 8  # parent input_and_ctrl_configs_reset, m64ctl
+capture input_init ${M64CTL}/full_a.bin 800EE820 8  # parent input_and_ctrl_configs_reset, m64ctl
 direct input_init ${ROOT}/game/battle/fixtures/battle_k1.bin.gz # zero-arg direct call, fixture, 2474 instr in survey
 direct input_init ${ROOT}/game/battle/fixtures/battle_k2.bin.gz # zero-arg direct call, fixture, 2486 instr in survey
 direct input_init ${ROOT}/game/battle/fixtures/battle_k3.bin.gz # zero-arg direct call, fixture, 2474 instr in survey
@@ -504,15 +504,15 @@ capture race_car_reset_check ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800FB
 capture race_car_reset_check ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800FA9B4 8  # parent race_frame_update, fixture
 capture race_car_reset_check ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800FBF88 8  # parent race_state_update, fixture
 capture race_car_reset_check ${M64CTL}/test_d.bin 800FA9B4 8  # parent race_frame_update, m64ctl
-capture race_car_reset_check ${M64CTL}/test_d.bin 800FD024 8  # parent debug_collision, m64ctl
-capture race_car_reset_check ${M64CTL}/test_d.bin 800FD238 8  # parent input_aux_handler, m64ctl
+capture race_car_reset_check ${M64CTL}/test_d.bin 800FD024 8  # parent attract_state_run, m64ctl
+capture race_car_reset_check ${M64CTL}/test_d.bin 800FD238 8  # parent fe_screen_dispatch, m64ctl
 capture race_car_reset_check ${M64CTL}/fr_1500.bin 800FA9B4 8  # parent race_frame_update, m64ctl
 capture race_car_reset_check ${M64CTL}/fr_1500.bin 800FBF88 8  # parent race_state_update, m64ctl
 capture race_car_reset_check ${M64CTL}/fr_1800.bin 800FA9B4 8  # parent race_frame_update, m64ctl
 capture race_car_reset_check ${M64CTL}/fr_1800.bin 800FBF88 8  # parent race_state_update, m64ctl
 capture race_car_reset_check ${M64CTL}/fr_600.bin 800FA9B4 8  # parent race_frame_update, m64ctl
-capture race_car_reset_check ${M64CTL}/fr_600.bin 800FD024 8  # parent debug_collision, m64ctl
-capture race_car_reset_check ${M64CTL}/fr_600.bin 800FD238 8  # parent input_aux_handler, m64ctl
+capture race_car_reset_check ${M64CTL}/fr_600.bin 800FD024 8  # parent attract_state_run, m64ctl
+capture race_car_reset_check ${M64CTL}/fr_600.bin 800FD238 8  # parent fe_screen_dispatch, m64ctl
 direct race_car_reset_check ${ROOT}/game/battle/fixtures/battle_k1.bin.gz # zero-arg direct call, fixture, 912 instr in survey
 direct race_car_reset_check ${ROOT}/game/battle/fixtures/battle_k2.bin.gz # zero-arg direct call, fixture, 888 instr in survey
 direct race_car_reset_check ${ROOT}/game/battle/fixtures/battle_k3.bin.gz # zero-arg direct call, fixture, 889 instr in survey
@@ -654,10 +654,10 @@ capture pak_poll ${M64CTL}/b1.bin 800C813C 8  # parent pak_note_scan, m64ctl
 capture pak_poll ${M64CTL}/b2.bin 800C813C 8  # parent pak_note_scan, m64ctl
 capture pak_poll ${M64CTL}/b3.bin 800C813C 8  # parent pak_note_scan, m64ctl
 capture pak_poll ${M64CTL}/rdram_now.bin 800C813C 8  # parent pak_note_scan, m64ctl
-capture pak_poll ${M64CTL}/a1.bin 800FD238 8  # parent input_aux_handler, m64ctl
-capture pak_poll ${M64CTL}/a2.bin 800FD238 8  # parent input_aux_handler, m64ctl
-capture pak_poll ${M64CTL}/b1.bin 800FD238 8  # parent input_aux_handler, m64ctl
-capture pak_poll ${M64CTL}/b2.bin 800FD238 8  # parent input_aux_handler, m64ctl
+capture pak_poll ${M64CTL}/a1.bin 800FD238 8  # parent fe_screen_dispatch, m64ctl
+capture pak_poll ${M64CTL}/a2.bin 800FD238 8  # parent fe_screen_dispatch, m64ctl
+capture pak_poll ${M64CTL}/b1.bin 800FD238 8  # parent fe_screen_dispatch, m64ctl
+capture pak_poll ${M64CTL}/b2.bin 800FD238 8  # parent fe_screen_dispatch, m64ctl
 entry pak_poll ${W2CAP}/battle/track_render_process_0.bin.gz ${W2CAP}/battle/track_render_process_0.regs  # emulator entry capture, session battle
 entry pak_poll ${W2CAP}/battle/track_render_process_1.bin.gz ${W2CAP}/battle/track_render_process_1.regs  # emulator entry capture, session battle
 entry pak_poll ${W2CAP}/battle/track_render_process_2.bin.gz ${W2CAP}/battle/track_render_process_2.regs  # emulator entry capture, session battle
@@ -712,26 +712,26 @@ entry pak_poll ${W2CAP}/stunt/track_render_process_0.bin.gz ${W2CAP}/stunt/track
 entry pak_poll ${W2CAP}/stunt/track_render_process_1.bin.gz ${W2CAP}/stunt/track_render_process_1.regs  # emulator entry capture, session stunt
 entry pak_poll ${W2CAP}/stunt/track_render_process_2.bin.gz ${W2CAP}/stunt/track_render_process_2.regs  # emulator entry capture, session stunt
 entry pak_poll ${W2CAP}/stunt/track_render_process_3.bin.gz ${W2CAP}/stunt/track_render_process_3.regs  # emulator entry capture, session stunt
-capture text_font_set ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800EDCE8 8 args=s2 # parent world_trigger_check, fixture
-capture text_font_set ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800EDCE8 8 args=s2 # parent world_trigger_check, fixture
-capture text_font_set ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800EDCE8 8 args=s2 # parent world_trigger_check, fixture
-capture text_font_set ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 800EDCE8 8 args=s2 # parent world_trigger_check, fixture
-capture text_font_set ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800EDCE8 8 args=s2 # parent world_trigger_check, fixture
-capture text_font_set ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800EDCE8 8 args=s2 # parent world_trigger_check, fixture
-capture text_font_set ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800EDCE8 8 args=s2 # parent world_trigger_check, fixture
-capture text_font_set ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800EDCE8 8 args=s2 # parent world_trigger_check, fixture
-capture text_font_set ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800EDCE8 8 args=s2 # parent world_trigger_check, fixture
-capture text_font_set ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800EDCE8 8 args=s2 # parent world_trigger_check, fixture
-capture text_font_set ${M64CTL}/a1.bin 800EDCE8 8 args=s2 # parent world_trigger_check, m64ctl
-capture text_font_set ${M64CTL}/a2.bin 800EDCE8 8 args=s2 # parent world_trigger_check, m64ctl
-capture text_font_set ${M64CTL}/ai_live.bin 800EDCE8 8 args=s2 # parent world_trigger_check, m64ctl
-capture text_font_set ${M64CTL}/b1.bin 800EDCE8 8 args=s2 # parent world_trigger_check, m64ctl
-capture text_font_set ${M64CTL}/b2.bin 800EDCE8 8 args=s2 # parent world_trigger_check, m64ctl
-capture text_font_set ${M64CTL}/b3.bin 800EDCE8 8 args=s2 # parent world_trigger_check, m64ctl
-capture text_font_set ${M64CTL}/c1.bin 800EDCE8 8 args=s2 # parent world_trigger_check, m64ctl
-capture text_font_set ${M64CTL}/fr_1200.bin 800EDCE8 8 args=s2 # parent world_trigger_check, m64ctl
-capture text_font_set ${M64CTL}/fr_1500.bin 800EDCE8 8 args=s2 # parent world_trigger_check, m64ctl
-capture text_font_set ${M64CTL}/fr_1800.bin 800EDCE8 8 args=s2 # parent world_trigger_check, m64ctl
+capture text_font_set ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800EDCE8 8 args=s2 # parent text_style_reset, fixture
+capture text_font_set ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800EDCE8 8 args=s2 # parent text_style_reset, fixture
+capture text_font_set ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800EDCE8 8 args=s2 # parent text_style_reset, fixture
+capture text_font_set ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 800EDCE8 8 args=s2 # parent text_style_reset, fixture
+capture text_font_set ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800EDCE8 8 args=s2 # parent text_style_reset, fixture
+capture text_font_set ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800EDCE8 8 args=s2 # parent text_style_reset, fixture
+capture text_font_set ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800EDCE8 8 args=s2 # parent text_style_reset, fixture
+capture text_font_set ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800EDCE8 8 args=s2 # parent text_style_reset, fixture
+capture text_font_set ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800EDCE8 8 args=s2 # parent text_style_reset, fixture
+capture text_font_set ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800EDCE8 8 args=s2 # parent text_style_reset, fixture
+capture text_font_set ${M64CTL}/a1.bin 800EDCE8 8 args=s2 # parent text_style_reset, m64ctl
+capture text_font_set ${M64CTL}/a2.bin 800EDCE8 8 args=s2 # parent text_style_reset, m64ctl
+capture text_font_set ${M64CTL}/ai_live.bin 800EDCE8 8 args=s2 # parent text_style_reset, m64ctl
+capture text_font_set ${M64CTL}/b1.bin 800EDCE8 8 args=s2 # parent text_style_reset, m64ctl
+capture text_font_set ${M64CTL}/b2.bin 800EDCE8 8 args=s2 # parent text_style_reset, m64ctl
+capture text_font_set ${M64CTL}/b3.bin 800EDCE8 8 args=s2 # parent text_style_reset, m64ctl
+capture text_font_set ${M64CTL}/c1.bin 800EDCE8 8 args=s2 # parent text_style_reset, m64ctl
+capture text_font_set ${M64CTL}/fr_1200.bin 800EDCE8 8 args=s2 # parent text_style_reset, m64ctl
+capture text_font_set ${M64CTL}/fr_1500.bin 800EDCE8 8 args=s2 # parent text_style_reset, m64ctl
+capture text_font_set ${M64CTL}/fr_1800.bin 800EDCE8 8 args=s2 # parent text_style_reset, m64ctl
 entry text_font_set ${W2CAP}/dense/slot_state_setup_0.bin.gz ${W2CAP}/dense/slot_state_setup_0.regs args=s2 # emulator entry capture, session dense
 entry text_font_set ${W2CAP}/dense/slot_state_setup_1.bin.gz ${W2CAP}/dense/slot_state_setup_1.regs args=s2 # emulator entry capture, session dense
 entry text_font_set ${W2CAP}/effect/slot_state_setup_0.bin.gz ${W2CAP}/effect/slot_state_setup_0.regs args=s2 # emulator entry capture, session effect
@@ -815,14 +815,14 @@ direct mainui_ncols_update ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz # zero-
 direct mainui_ncols_update ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz # zero-arg direct call, fixture, 454 instr in survey
 direct mainui_ncols_update ${ROOT}/game/battle/fixtures/race_t1.bin.gz # zero-arg direct call, fixture, 454 instr in survey
 direct mainui_ncols_update ${ROOT}/game/frontend/fixtures/car.bin.gz # zero-arg direct call, fixture, 512 instr in survey
-entry attract_video_handler ${W2CAP}/stunt2/attract_video_handler_0.bin.gz ${W2CAP}/stunt2/attract_video_handler_0.regs args=s5,s6,s7,fp # emulator entry capture, session stunt2
-entry attract_video_handler ${W2CAP}/stunt2/attract_video_handler_1.bin.gz ${W2CAP}/stunt2/attract_video_handler_1.regs args=s5,s6,s7,fp # emulator entry capture, session stunt2
-entry attract_video_handler ${W2CAP}/stunt2/attract_video_handler_2.bin.gz ${W2CAP}/stunt2/attract_video_handler_2.regs args=s5,s6,s7,fp # emulator entry capture, session stunt2
-entry attract_video_handler ${W2CAP}/stunt2/attract_video_handler_3.bin.gz ${W2CAP}/stunt2/attract_video_handler_3.regs args=s5,s6,s7,fp # emulator entry capture, session stunt2
-entry attract_video_handler ${W2CAP}/stunt3/attract_video_handler_0.bin.gz ${W2CAP}/stunt3/attract_video_handler_0.regs args=s5,s6,s7,fp # emulator entry capture, session stunt3
-entry attract_video_handler ${W2CAP}/stunt3/attract_video_handler_1.bin.gz ${W2CAP}/stunt3/attract_video_handler_1.regs args=s5,s6,s7,fp # emulator entry capture, session stunt3
-entry attract_video_handler ${W2CAP}/stunt3/attract_video_handler_2.bin.gz ${W2CAP}/stunt3/attract_video_handler_2.regs args=s5,s6,s7,fp # emulator entry capture, session stunt3
-entry attract_video_handler ${W2CAP}/stunt3/attract_video_handler_3.bin.gz ${W2CAP}/stunt3/attract_video_handler_3.regs args=s5,s6,s7,fp # emulator entry capture, session stunt3
+entry prompt_box_title_two_options_draw ${W2CAP}/stunt2/attract_video_handler_0.bin.gz ${W2CAP}/stunt2/attract_video_handler_0.regs args=s5,s6,s7,fp # emulator entry capture, session stunt2
+entry prompt_box_title_two_options_draw ${W2CAP}/stunt2/attract_video_handler_1.bin.gz ${W2CAP}/stunt2/attract_video_handler_1.regs args=s5,s6,s7,fp # emulator entry capture, session stunt2
+entry prompt_box_title_two_options_draw ${W2CAP}/stunt2/attract_video_handler_2.bin.gz ${W2CAP}/stunt2/attract_video_handler_2.regs args=s5,s6,s7,fp # emulator entry capture, session stunt2
+entry prompt_box_title_two_options_draw ${W2CAP}/stunt2/attract_video_handler_3.bin.gz ${W2CAP}/stunt2/attract_video_handler_3.regs args=s5,s6,s7,fp # emulator entry capture, session stunt2
+entry prompt_box_title_two_options_draw ${W2CAP}/stunt3/attract_video_handler_0.bin.gz ${W2CAP}/stunt3/attract_video_handler_0.regs args=s5,s6,s7,fp # emulator entry capture, session stunt3
+entry prompt_box_title_two_options_draw ${W2CAP}/stunt3/attract_video_handler_1.bin.gz ${W2CAP}/stunt3/attract_video_handler_1.regs args=s5,s6,s7,fp # emulator entry capture, session stunt3
+entry prompt_box_title_two_options_draw ${W2CAP}/stunt3/attract_video_handler_2.bin.gz ${W2CAP}/stunt3/attract_video_handler_2.regs args=s5,s6,s7,fp # emulator entry capture, session stunt3
+entry prompt_box_title_two_options_draw ${W2CAP}/stunt3/attract_video_handler_3.bin.gz ${W2CAP}/stunt3/attract_video_handler_3.regs args=s5,s6,s7,fp # emulator entry capture, session stunt3
 entry AnimateSpeed ${W2CAP}/dense/explosion_effect_0.bin.gz ${W2CAP}/dense/explosion_effect_0.regs  # emulator entry capture, session dense
 entry AnimateSpeed ${W2CAP}/dense/explosion_effect_1.bin.gz ${W2CAP}/dense/explosion_effect_1.regs  # emulator entry capture, session dense
 entry AnimateSpeed ${W2CAP}/effect/explosion_effect_0.bin.gz ${W2CAP}/effect/explosion_effect_0.regs  # emulator entry capture, session effect
@@ -856,60 +856,60 @@ entry results_standings_stunt_draw ${W2CAP}/stunt3/func_80101D84_4.bin.gz ${W2CA
 entry results_standings_stunt_draw ${W2CAP}/stunt3/func_80101D84_5.bin.gz ${W2CAP}/stunt3/func_80101D84_5.regs  # emulator entry capture, session stunt3
 entry results_standings_stunt_draw ${W2CAP}/stunt3/func_80101D84_6.bin.gz ${W2CAP}/stunt3/func_80101D84_6.regs  # emulator entry capture, session stunt3
 entry results_standings_stunt_draw ${W2CAP}/stunt3/func_80101D84_7.bin.gz ${W2CAP}/stunt3/func_80101D84_7.regs  # emulator entry capture, session stunt3
-entry control_settings ${W2CAP}/stunt2/control_settings_0.bin.gz ${W2CAP}/stunt2/control_settings_0.regs  # emulator entry capture, session stunt2
-entry control_settings ${W2CAP}/stunt2/control_settings_1.bin.gz ${W2CAP}/stunt2/control_settings_1.regs  # emulator entry capture, session stunt2
-entry control_settings ${W2CAP}/stunt2/control_settings_2.bin.gz ${W2CAP}/stunt2/control_settings_2.regs  # emulator entry capture, session stunt2
-entry control_settings ${W2CAP}/stunt2/control_settings_3.bin.gz ${W2CAP}/stunt2/control_settings_3.regs  # emulator entry capture, session stunt2
-entry control_settings ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs  # emulator entry capture, session stunt3
-entry control_settings ${W2CAP}/stunt3/control_settings_1.bin.gz ${W2CAP}/stunt3/control_settings_1.regs  # emulator entry capture, session stunt3
-entry control_settings ${W2CAP}/stunt3/control_settings_2.bin.gz ${W2CAP}/stunt3/control_settings_2.regs  # emulator entry capture, session stunt3
-entry control_settings ${W2CAP}/stunt3/control_settings_3.bin.gz ${W2CAP}/stunt3/control_settings_3.regs  # emulator entry capture, session stunt3
-capture attract_or_transition ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800EE5DC 8  # parent world_trigger_activate, fixture
-capture attract_or_transition ${ROOT}/game/frontend/fixtures/players.bin.gz 800EE5DC 8  # parent world_trigger_activate, fixture
-capture attract_or_transition ${ROOT}/game/frontend/fixtures/track.bin.gz 800EE5DC 8  # parent world_trigger_activate, fixture
-capture attract_or_transition ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800EE5DC 8  # parent world_trigger_activate, fixture
-capture attract_or_transition ${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz 800EE5DC 8  # parent world_trigger_activate, fixture
-capture attract_or_transition ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 800EE5DC 8  # parent world_trigger_activate, fixture
-capture attract_or_transition ${ROOT}/game/frontend/fixtures/car.bin.gz 800EE5DC 8  # parent world_trigger_activate, fixture
-capture attract_or_transition ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 800EE5DC 8  # parent world_trigger_activate, fixture
-capture attract_or_transition ${ROOT}/game/frontend/fixtures/mode.bin.gz 800EE5DC 8  # parent world_trigger_activate, fixture
-capture attract_or_transition ${ROOT}/game/frontend/fixtures/title.bin.gz 800EE5DC 8  # parent world_trigger_activate, fixture
-capture attract_or_transition ${M64CTL}/rdram_T4.bin 800EE5DC 8  # parent world_trigger_activate, m64ctl
-capture attract_or_transition ${M64CTL}/c1.bin 800EE5DC 8  # parent world_trigger_activate, m64ctl
-capture attract_or_transition ${M64CTL}/full_a.bin 800EE5DC 8  # parent world_trigger_activate, m64ctl
-capture attract_or_transition ${M64CTL}/full_b.bin 800EE5DC 8  # parent world_trigger_activate, m64ctl
-capture attract_or_transition ${M64CTL}/rdram_carselect_ds.bin 800EE5DC 8  # parent world_trigger_activate, m64ctl
-capture attract_or_transition ${M64CTL}/rdram_menu.bin 800EE5DC 8  # parent world_trigger_activate, m64ctl
-capture attract_or_transition ${M64CTL}/rdram_race.bin 800EE5DC 8  # parent world_trigger_activate, m64ctl
-capture attract_or_transition ${M64CTL}/fr_1200.bin 800EE5DC 8  # parent world_trigger_activate, m64ctl
-capture attract_or_transition ${M64CTL}/fr_1500.bin 800EE5DC 8  # parent world_trigger_activate, m64ctl
-capture attract_or_transition ${M64CTL}/fr_1800.bin 800EE5DC 8  # parent world_trigger_activate, m64ctl
-direct attract_or_transition ${ROOT}/game/battle/fixtures/battle_k1.bin.gz # zero-arg direct call, fixture, 902 instr in survey
-direct attract_or_transition ${ROOT}/game/battle/fixtures/battle_k2.bin.gz # zero-arg direct call, fixture, 902 instr in survey
-direct attract_or_transition ${ROOT}/game/battle/fixtures/battle_k3.bin.gz # zero-arg direct call, fixture, 902 instr in survey
-direct attract_or_transition ${ROOT}/game/battle/fixtures/battle_k7.bin.gz # zero-arg direct call, fixture, 900 instr in survey
-direct attract_or_transition ${ROOT}/game/battle/fixtures/battle_start.bin.gz # zero-arg direct call, fixture, 900 instr in survey
-direct attract_or_transition ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz # zero-arg direct call, fixture, 902 instr in survey
-direct attract_or_transition ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz # zero-arg direct call, fixture, 902 instr in survey
-direct attract_or_transition ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz # zero-arg direct call, fixture, 900 instr in survey
-direct attract_or_transition ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz # zero-arg direct call, fixture, 902 instr in survey
-direct attract_or_transition ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz # zero-arg direct call, fixture, 900 instr in survey
-direct attract_or_transition ${ROOT}/game/battle/fixtures/race_t1.bin.gz # zero-arg direct call, fixture, 823 instr in survey
-direct attract_or_transition ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz # zero-arg direct call, fixture, 823 instr in survey
-entry attract_or_transition ${W2CAP}/dense/attract_or_transition_0.bin.gz ${W2CAP}/dense/attract_or_transition_0.regs  # emulator entry capture, session dense
-entry attract_or_transition ${W2CAP}/dense/attract_or_transition_1.bin.gz ${W2CAP}/dense/attract_or_transition_1.regs  # emulator entry capture, session dense
-entry attract_or_transition ${W2CAP}/effect/attract_or_transition_0.bin.gz ${W2CAP}/effect/attract_or_transition_0.regs  # emulator entry capture, session effect
-entry attract_or_transition ${W2CAP}/effect/attract_or_transition_1.bin.gz ${W2CAP}/effect/attract_or_transition_1.regs  # emulator entry capture, session effect
-entry attract_or_transition ${W2CAP}/effect/attract_or_transition_2.bin.gz ${W2CAP}/effect/attract_or_transition_2.regs  # emulator entry capture, session effect
-entry attract_or_transition ${W2CAP}/effect/attract_or_transition_3.bin.gz ${W2CAP}/effect/attract_or_transition_3.regs  # emulator entry capture, session effect
-entry attract_or_transition ${W2CAP}/menus/attract_or_transition_0.bin.gz ${W2CAP}/menus/attract_or_transition_0.regs  # emulator entry capture, session menus
-entry attract_or_transition ${W2CAP}/menus/attract_or_transition_1.bin.gz ${W2CAP}/menus/attract_or_transition_1.regs  # emulator entry capture, session menus
-entry attract_or_transition ${W2CAP}/menus/attract_or_transition_2.bin.gz ${W2CAP}/menus/attract_or_transition_2.regs  # emulator entry capture, session menus
-entry attract_or_transition ${W2CAP}/menus/attract_or_transition_3.bin.gz ${W2CAP}/menus/attract_or_transition_3.regs  # emulator entry capture, session menus
-entry attract_or_transition ${W2CAP}/race/attract_or_transition_0.bin.gz ${W2CAP}/race/attract_or_transition_0.regs  # emulator entry capture, session race
-entry attract_or_transition ${W2CAP}/race/attract_or_transition_1.bin.gz ${W2CAP}/race/attract_or_transition_1.regs  # emulator entry capture, session race
-entry attract_or_transition ${W2CAP}/race/attract_or_transition_2.bin.gz ${W2CAP}/race/attract_or_transition_2.regs  # emulator entry capture, session race
-entry attract_or_transition ${W2CAP}/race/attract_or_transition_3.bin.gz ${W2CAP}/race/attract_or_transition_3.regs  # emulator entry capture, session race
+entry prompt_box_update ${W2CAP}/stunt2/control_settings_0.bin.gz ${W2CAP}/stunt2/control_settings_0.regs  # emulator entry capture, session stunt2
+entry prompt_box_update ${W2CAP}/stunt2/control_settings_1.bin.gz ${W2CAP}/stunt2/control_settings_1.regs  # emulator entry capture, session stunt2
+entry prompt_box_update ${W2CAP}/stunt2/control_settings_2.bin.gz ${W2CAP}/stunt2/control_settings_2.regs  # emulator entry capture, session stunt2
+entry prompt_box_update ${W2CAP}/stunt2/control_settings_3.bin.gz ${W2CAP}/stunt2/control_settings_3.regs  # emulator entry capture, session stunt2
+entry prompt_box_update ${W2CAP}/stunt3/control_settings_0.bin.gz ${W2CAP}/stunt3/control_settings_0.regs  # emulator entry capture, session stunt3
+entry prompt_box_update ${W2CAP}/stunt3/control_settings_1.bin.gz ${W2CAP}/stunt3/control_settings_1.regs  # emulator entry capture, session stunt3
+entry prompt_box_update ${W2CAP}/stunt3/control_settings_2.bin.gz ${W2CAP}/stunt3/control_settings_2.regs  # emulator entry capture, session stunt3
+entry prompt_box_update ${W2CAP}/stunt3/control_settings_3.bin.gz ${W2CAP}/stunt3/control_settings_3.regs  # emulator entry capture, session stunt3
+capture gfx_frame_begin ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800EE5DC 8  # parent frame_event_dispatch, fixture
+capture gfx_frame_begin ${ROOT}/game/frontend/fixtures/players.bin.gz 800EE5DC 8  # parent frame_event_dispatch, fixture
+capture gfx_frame_begin ${ROOT}/game/frontend/fixtures/track.bin.gz 800EE5DC 8  # parent frame_event_dispatch, fixture
+capture gfx_frame_begin ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800EE5DC 8  # parent frame_event_dispatch, fixture
+capture gfx_frame_begin ${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz 800EE5DC 8  # parent frame_event_dispatch, fixture
+capture gfx_frame_begin ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 800EE5DC 8  # parent frame_event_dispatch, fixture
+capture gfx_frame_begin ${ROOT}/game/frontend/fixtures/car.bin.gz 800EE5DC 8  # parent frame_event_dispatch, fixture
+capture gfx_frame_begin ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 800EE5DC 8  # parent frame_event_dispatch, fixture
+capture gfx_frame_begin ${ROOT}/game/frontend/fixtures/mode.bin.gz 800EE5DC 8  # parent frame_event_dispatch, fixture
+capture gfx_frame_begin ${ROOT}/game/frontend/fixtures/title.bin.gz 800EE5DC 8  # parent frame_event_dispatch, fixture
+capture gfx_frame_begin ${M64CTL}/rdram_T4.bin 800EE5DC 8  # parent frame_event_dispatch, m64ctl
+capture gfx_frame_begin ${M64CTL}/c1.bin 800EE5DC 8  # parent frame_event_dispatch, m64ctl
+capture gfx_frame_begin ${M64CTL}/full_a.bin 800EE5DC 8  # parent frame_event_dispatch, m64ctl
+capture gfx_frame_begin ${M64CTL}/full_b.bin 800EE5DC 8  # parent frame_event_dispatch, m64ctl
+capture gfx_frame_begin ${M64CTL}/rdram_carselect_ds.bin 800EE5DC 8  # parent frame_event_dispatch, m64ctl
+capture gfx_frame_begin ${M64CTL}/rdram_menu.bin 800EE5DC 8  # parent frame_event_dispatch, m64ctl
+capture gfx_frame_begin ${M64CTL}/rdram_race.bin 800EE5DC 8  # parent frame_event_dispatch, m64ctl
+capture gfx_frame_begin ${M64CTL}/fr_1200.bin 800EE5DC 8  # parent frame_event_dispatch, m64ctl
+capture gfx_frame_begin ${M64CTL}/fr_1500.bin 800EE5DC 8  # parent frame_event_dispatch, m64ctl
+capture gfx_frame_begin ${M64CTL}/fr_1800.bin 800EE5DC 8  # parent frame_event_dispatch, m64ctl
+direct gfx_frame_begin ${ROOT}/game/battle/fixtures/battle_k1.bin.gz # zero-arg direct call, fixture, 902 instr in survey
+direct gfx_frame_begin ${ROOT}/game/battle/fixtures/battle_k2.bin.gz # zero-arg direct call, fixture, 902 instr in survey
+direct gfx_frame_begin ${ROOT}/game/battle/fixtures/battle_k3.bin.gz # zero-arg direct call, fixture, 902 instr in survey
+direct gfx_frame_begin ${ROOT}/game/battle/fixtures/battle_k7.bin.gz # zero-arg direct call, fixture, 900 instr in survey
+direct gfx_frame_begin ${ROOT}/game/battle/fixtures/battle_start.bin.gz # zero-arg direct call, fixture, 900 instr in survey
+direct gfx_frame_begin ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz # zero-arg direct call, fixture, 902 instr in survey
+direct gfx_frame_begin ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz # zero-arg direct call, fixture, 902 instr in survey
+direct gfx_frame_begin ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz # zero-arg direct call, fixture, 900 instr in survey
+direct gfx_frame_begin ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz # zero-arg direct call, fixture, 902 instr in survey
+direct gfx_frame_begin ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz # zero-arg direct call, fixture, 900 instr in survey
+direct gfx_frame_begin ${ROOT}/game/battle/fixtures/race_t1.bin.gz # zero-arg direct call, fixture, 823 instr in survey
+direct gfx_frame_begin ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz # zero-arg direct call, fixture, 823 instr in survey
+entry gfx_frame_begin ${W2CAP}/dense/attract_or_transition_0.bin.gz ${W2CAP}/dense/attract_or_transition_0.regs  # emulator entry capture, session dense
+entry gfx_frame_begin ${W2CAP}/dense/attract_or_transition_1.bin.gz ${W2CAP}/dense/attract_or_transition_1.regs  # emulator entry capture, session dense
+entry gfx_frame_begin ${W2CAP}/effect/attract_or_transition_0.bin.gz ${W2CAP}/effect/attract_or_transition_0.regs  # emulator entry capture, session effect
+entry gfx_frame_begin ${W2CAP}/effect/attract_or_transition_1.bin.gz ${W2CAP}/effect/attract_or_transition_1.regs  # emulator entry capture, session effect
+entry gfx_frame_begin ${W2CAP}/effect/attract_or_transition_2.bin.gz ${W2CAP}/effect/attract_or_transition_2.regs  # emulator entry capture, session effect
+entry gfx_frame_begin ${W2CAP}/effect/attract_or_transition_3.bin.gz ${W2CAP}/effect/attract_or_transition_3.regs  # emulator entry capture, session effect
+entry gfx_frame_begin ${W2CAP}/menus/attract_or_transition_0.bin.gz ${W2CAP}/menus/attract_or_transition_0.regs  # emulator entry capture, session menus
+entry gfx_frame_begin ${W2CAP}/menus/attract_or_transition_1.bin.gz ${W2CAP}/menus/attract_or_transition_1.regs  # emulator entry capture, session menus
+entry gfx_frame_begin ${W2CAP}/menus/attract_or_transition_2.bin.gz ${W2CAP}/menus/attract_or_transition_2.regs  # emulator entry capture, session menus
+entry gfx_frame_begin ${W2CAP}/menus/attract_or_transition_3.bin.gz ${W2CAP}/menus/attract_or_transition_3.regs  # emulator entry capture, session menus
+entry gfx_frame_begin ${W2CAP}/race/attract_or_transition_0.bin.gz ${W2CAP}/race/attract_or_transition_0.regs  # emulator entry capture, session race
+entry gfx_frame_begin ${W2CAP}/race/attract_or_transition_1.bin.gz ${W2CAP}/race/attract_or_transition_1.regs  # emulator entry capture, session race
+entry gfx_frame_begin ${W2CAP}/race/attract_or_transition_2.bin.gz ${W2CAP}/race/attract_or_transition_2.regs  # emulator entry capture, session race
+entry gfx_frame_begin ${W2CAP}/race/attract_or_transition_3.bin.gz ${W2CAP}/race/attract_or_transition_3.regs  # emulator entry capture, session race
 entry pak_error_box ${W2CAP}/stunt2/save_settings_0.bin.gz ${W2CAP}/stunt2/save_settings_0.regs  # emulator entry capture, session stunt2
 entry pak_error_box ${W2CAP}/stunt3/save_settings_0.bin.gz ${W2CAP}/stunt3/save_settings_0.regs  # emulator entry capture, session stunt3
 capture voice_manager_start ${ROOT}/game/frontend/fixtures/car.bin.gz 800EEA7C 8  # parent game_late_init, fixture
@@ -1035,9 +1035,9 @@ entry options_hud_list_draw ${W2CAP}/menus/func_8010A8D0_0.bin.gz ${W2CAP}/menus
 entry options_hud_list_draw ${W2CAP}/menus/func_8010A8D0_1.bin.gz ${W2CAP}/menus/func_8010A8D0_1.regs  # emulator entry capture, session menus
 entry options_hud_list_draw ${W2CAP}/menus/func_8010A8D0_2.bin.gz ${W2CAP}/menus/func_8010A8D0_2.regs  # emulator entry capture, session menus
 entry options_hud_list_draw ${W2CAP}/menus/func_8010A8D0_3.bin.gz ${W2CAP}/menus/func_8010A8D0_3.regs  # emulator entry capture, session menus
-capture func_800D91A0 ${ROOT}/game/frontend/fixtures/players.bin.gz 800FD238 8  # parent input_aux_handler, fixture
-capture func_800D91A0 ${M64CTL}/fr_1200.bin 800FD238 8  # parent input_aux_handler, m64ctl
-capture func_800D91A0 ${M64CTL}/menu_dl_p1.bin 800FD238 8  # parent input_aux_handler, m64ctl
+capture func_800D91A0 ${ROOT}/game/frontend/fixtures/players.bin.gz 800FD238 8  # parent fe_screen_dispatch, fixture
+capture func_800D91A0 ${M64CTL}/fr_1200.bin 800FD238 8  # parent fe_screen_dispatch, m64ctl
+capture func_800D91A0 ${M64CTL}/menu_dl_p1.bin 800FD238 8  # parent fe_screen_dispatch, m64ctl
 direct func_800D91A0 ${ROOT}/game/battle/fixtures/battle_k1.bin.gz # zero-arg direct call, fixture, 190681 instr in survey
 direct func_800D91A0 ${ROOT}/game/battle/fixtures/battle_k2.bin.gz # zero-arg direct call, fixture, 190681 instr in survey
 direct func_800D91A0 ${ROOT}/game/battle/fixtures/battle_k3.bin.gz # zero-arg direct call, fixture, 190681 instr in survey
@@ -1059,26 +1059,26 @@ entry func_800D91A0 ${W2CAP}/race/func_800D91A0_0.bin.gz ${W2CAP}/race/func_800D
 entry func_800D91A0 ${W2CAP}/race/func_800D91A0_1.bin.gz ${W2CAP}/race/func_800D91A0_1.regs  # emulator entry capture, session race
 entry func_800D91A0 ${W2CAP}/race/func_800D91A0_2.bin.gz ${W2CAP}/race/func_800D91A0_2.regs  # emulator entry capture, session race
 entry func_800D91A0 ${W2CAP}/race/func_800D91A0_3.bin.gz ${W2CAP}/race/func_800D91A0_3.regs  # emulator entry capture, session race
-capture debug_collision ${ROOT}/game/frontend/fixtures/title.bin.gz 800FD238 8  # parent input_aux_handler, fixture
-capture debug_collision ${M64CTL}/test_d.bin 800FD238 8  # parent input_aux_handler, m64ctl
-capture debug_collision ${M64CTL}/fr_600.bin 800FD238 8  # parent input_aux_handler, m64ctl
-direct debug_collision ${ROOT}/game/frontend/fixtures/title.bin.gz # zero-arg direct call, fixture, 101865 instr in survey
-direct debug_collision ${M64CTL}/fr_600.bin # zero-arg direct call, m64ctl, 107454 instr in survey
-direct debug_collision ${M64CTL}/test_d.bin # zero-arg direct call, m64ctl, 60868 instr in survey
-entry debug_collision ${W2CAP}/dense/debug_collision_0.bin.gz ${W2CAP}/dense/debug_collision_0.regs  # emulator entry capture, session dense
-entry debug_collision ${W2CAP}/dense/debug_collision_1.bin.gz ${W2CAP}/dense/debug_collision_1.regs  # emulator entry capture, session dense
-entry debug_collision ${W2CAP}/effect/debug_collision_0.bin.gz ${W2CAP}/effect/debug_collision_0.regs  # emulator entry capture, session effect
-entry debug_collision ${W2CAP}/effect/debug_collision_1.bin.gz ${W2CAP}/effect/debug_collision_1.regs  # emulator entry capture, session effect
-entry debug_collision ${W2CAP}/effect/debug_collision_2.bin.gz ${W2CAP}/effect/debug_collision_2.regs  # emulator entry capture, session effect
-entry debug_collision ${W2CAP}/effect/debug_collision_3.bin.gz ${W2CAP}/effect/debug_collision_3.regs  # emulator entry capture, session effect
-entry debug_collision ${W2CAP}/menus/debug_collision_0.bin.gz ${W2CAP}/menus/debug_collision_0.regs  # emulator entry capture, session menus
-entry debug_collision ${W2CAP}/menus/debug_collision_1.bin.gz ${W2CAP}/menus/debug_collision_1.regs  # emulator entry capture, session menus
-entry debug_collision ${W2CAP}/menus/debug_collision_2.bin.gz ${W2CAP}/menus/debug_collision_2.regs  # emulator entry capture, session menus
-entry debug_collision ${W2CAP}/menus/debug_collision_3.bin.gz ${W2CAP}/menus/debug_collision_3.regs  # emulator entry capture, session menus
-entry debug_collision ${W2CAP}/race/debug_collision_0.bin.gz ${W2CAP}/race/debug_collision_0.regs  # emulator entry capture, session race
-entry debug_collision ${W2CAP}/race/debug_collision_1.bin.gz ${W2CAP}/race/debug_collision_1.regs  # emulator entry capture, session race
-entry debug_collision ${W2CAP}/race/debug_collision_2.bin.gz ${W2CAP}/race/debug_collision_2.regs  # emulator entry capture, session race
-entry debug_collision ${W2CAP}/race/debug_collision_3.bin.gz ${W2CAP}/race/debug_collision_3.regs  # emulator entry capture, session race
+capture attract_state_run ${ROOT}/game/frontend/fixtures/title.bin.gz 800FD238 8  # parent fe_screen_dispatch, fixture
+capture attract_state_run ${M64CTL}/test_d.bin 800FD238 8  # parent fe_screen_dispatch, m64ctl
+capture attract_state_run ${M64CTL}/fr_600.bin 800FD238 8  # parent fe_screen_dispatch, m64ctl
+direct attract_state_run ${ROOT}/game/frontend/fixtures/title.bin.gz # zero-arg direct call, fixture, 101865 instr in survey
+direct attract_state_run ${M64CTL}/fr_600.bin # zero-arg direct call, m64ctl, 107454 instr in survey
+direct attract_state_run ${M64CTL}/test_d.bin # zero-arg direct call, m64ctl, 60868 instr in survey
+entry attract_state_run ${W2CAP}/dense/debug_collision_0.bin.gz ${W2CAP}/dense/debug_collision_0.regs  # emulator entry capture, session dense
+entry attract_state_run ${W2CAP}/dense/debug_collision_1.bin.gz ${W2CAP}/dense/debug_collision_1.regs  # emulator entry capture, session dense
+entry attract_state_run ${W2CAP}/effect/debug_collision_0.bin.gz ${W2CAP}/effect/debug_collision_0.regs  # emulator entry capture, session effect
+entry attract_state_run ${W2CAP}/effect/debug_collision_1.bin.gz ${W2CAP}/effect/debug_collision_1.regs  # emulator entry capture, session effect
+entry attract_state_run ${W2CAP}/effect/debug_collision_2.bin.gz ${W2CAP}/effect/debug_collision_2.regs  # emulator entry capture, session effect
+entry attract_state_run ${W2CAP}/effect/debug_collision_3.bin.gz ${W2CAP}/effect/debug_collision_3.regs  # emulator entry capture, session effect
+entry attract_state_run ${W2CAP}/menus/debug_collision_0.bin.gz ${W2CAP}/menus/debug_collision_0.regs  # emulator entry capture, session menus
+entry attract_state_run ${W2CAP}/menus/debug_collision_1.bin.gz ${W2CAP}/menus/debug_collision_1.regs  # emulator entry capture, session menus
+entry attract_state_run ${W2CAP}/menus/debug_collision_2.bin.gz ${W2CAP}/menus/debug_collision_2.regs  # emulator entry capture, session menus
+entry attract_state_run ${W2CAP}/menus/debug_collision_3.bin.gz ${W2CAP}/menus/debug_collision_3.regs  # emulator entry capture, session menus
+entry attract_state_run ${W2CAP}/race/debug_collision_0.bin.gz ${W2CAP}/race/debug_collision_0.regs  # emulator entry capture, session race
+entry attract_state_run ${W2CAP}/race/debug_collision_1.bin.gz ${W2CAP}/race/debug_collision_1.regs  # emulator entry capture, session race
+entry attract_state_run ${W2CAP}/race/debug_collision_2.bin.gz ${W2CAP}/race/debug_collision_2.regs  # emulator entry capture, session race
+entry attract_state_run ${W2CAP}/race/debug_collision_3.bin.gz ${W2CAP}/race/debug_collision_3.regs  # emulator entry capture, session race
 entry options_screen_draw ${W2CAP}/menus/func_8010AEAC_0.bin.gz ${W2CAP}/menus/func_8010AEAC_0.regs  # emulator entry capture, session menus
 entry options_screen_draw ${W2CAP}/menus/func_8010AEAC_1.bin.gz ${W2CAP}/menus/func_8010AEAC_1.regs  # emulator entry capture, session menus
 entry options_screen_draw ${W2CAP}/menus/func_8010AEAC_2.bin.gz ${W2CAP}/menus/func_8010AEAC_2.regs  # emulator entry capture, session menus
@@ -1125,114 +1125,114 @@ entry game_loop ${W2CAP}/stunt3/game_loop_1.bin.gz ${W2CAP}/stunt3/game_loop_1.r
 entry game_loop ${W2CAP}/stunt3/game_loop_2.bin.gz ${W2CAP}/stunt3/game_loop_2.regs  # emulator entry capture, session stunt3
 entry game_loop ${W2CAP}/stunt3/game_loop_3.bin.gz ${W2CAP}/stunt3/game_loop_3.regs  # emulator entry capture, session stunt3
 # --- hand-written direct cases (test/cases_direct.txt) ---
-direct prompt_box_text_draw ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0 0 # SYNTH row/col (control_settings passes its a0 and 0..1)
-direct prompt_box_text_draw ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0 1 # SYNTH row/col (control_settings passes its a0 and 0..1)
-direct prompt_box_text_draw ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 1 0 # SYNTH row/col (control_settings passes its a0 and 0..1)
-direct prompt_box_text_draw ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 3 1 # SYNTH row/col (control_settings passes its a0 and 0..1)
-direct prompt_box_text_draw ${ROOT}/game/frontend/fixtures/players.bin.gz 0 0 # SYNTH row/col (control_settings passes its a0 and 0..1)
-direct prompt_box_text_draw ${ROOT}/game/frontend/fixtures/players.bin.gz 0 1 # SYNTH row/col (control_settings passes its a0 and 0..1)
-direct prompt_box_text_draw ${ROOT}/game/frontend/fixtures/players.bin.gz 1 0 # SYNTH row/col (control_settings passes its a0 and 0..1)
-direct prompt_box_text_draw ${ROOT}/game/frontend/fixtures/players.bin.gz 3 1 # SYNTH row/col (control_settings passes its a0 and 0..1)
-direct prompt_box_text_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 # SYNTH row/col (control_settings passes its a0 and 0..1)
-direct prompt_box_text_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 1 # SYNTH row/col (control_settings passes its a0 and 0..1)
-direct prompt_box_text_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0 # SYNTH row/col (control_settings passes its a0 and 0..1)
-direct prompt_box_text_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 3 1 # SYNTH row/col (control_settings passes its a0 and 0..1)
-direct prompt_box_text_draw ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 0 # SYNTH row/col (control_settings passes its a0 and 0..1)
-direct prompt_box_text_draw ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 1 # SYNTH row/col (control_settings passes its a0 and 0..1)
-direct prompt_box_text_draw ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 1 0 # SYNTH row/col (control_settings passes its a0 and 0..1)
-direct prompt_box_text_draw ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 3 1 # SYNTH row/col (control_settings passes its a0 and 0..1)
-direct attract_mode_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 0x8019E762 # SYNTH row/col/buf on the control_settings screen state args=s5,s6,s7
-direct prompt_box_text_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 # SYNTH row/col on the control_settings screen state
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 1 0 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 0 1 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 1 1 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_mode_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 0 1 0x8019E762 # SYNTH row/col/buf on the control_settings screen state args=s5,s6,s7
-direct prompt_box_text_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 0 1 # SYNTH row/col on the control_settings screen state
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 1 0 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 0 1 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 1 1 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_mode_handler ${W2CAP}/stunt2/control_settings_1.bin.gz 0 0 0x8019E762 # SYNTH row/col/buf on the control_settings screen state args=s5,s6,s7
-direct prompt_box_text_draw ${W2CAP}/stunt2/control_settings_1.bin.gz 0 0 # SYNTH row/col on the control_settings screen state
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_1.bin.gz 0 0 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_1.bin.gz 1 0 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_1.bin.gz 0 1 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_1.bin.gz 1 1 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_mode_handler ${W2CAP}/stunt2/control_settings_1.bin.gz 0 1 0x8019E762 # SYNTH row/col/buf on the control_settings screen state args=s5,s6,s7
-direct prompt_box_text_draw ${W2CAP}/stunt2/control_settings_1.bin.gz 0 1 # SYNTH row/col on the control_settings screen state
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_1.bin.gz 0 0 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_1.bin.gz 1 0 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_1.bin.gz 0 1 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_1.bin.gz 1 1 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_mode_handler ${W2CAP}/stunt2/control_settings_2.bin.gz 0 0 0x8019E762 # SYNTH row/col/buf on the control_settings screen state args=s5,s6,s7
-direct prompt_box_text_draw ${W2CAP}/stunt2/control_settings_2.bin.gz 0 0 # SYNTH row/col on the control_settings screen state
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_2.bin.gz 0 0 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_2.bin.gz 1 0 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_2.bin.gz 0 1 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_2.bin.gz 1 1 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_mode_handler ${W2CAP}/stunt2/control_settings_2.bin.gz 0 1 0x8019E762 # SYNTH row/col/buf on the control_settings screen state args=s5,s6,s7
-direct prompt_box_text_draw ${W2CAP}/stunt2/control_settings_2.bin.gz 0 1 # SYNTH row/col on the control_settings screen state
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_2.bin.gz 0 0 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_2.bin.gz 1 0 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_2.bin.gz 0 1 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_2.bin.gz 1 1 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_mode_handler ${W2CAP}/stunt2/control_settings_3.bin.gz 0 0 0x8019E762 # SYNTH row/col/buf on the control_settings screen state args=s5,s6,s7
-direct prompt_box_text_draw ${W2CAP}/stunt2/control_settings_3.bin.gz 0 0 # SYNTH row/col on the control_settings screen state
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_3.bin.gz 0 0 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_3.bin.gz 1 0 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_3.bin.gz 0 1 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_3.bin.gz 1 1 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_mode_handler ${W2CAP}/stunt2/control_settings_3.bin.gz 0 1 0x8019E762 # SYNTH row/col/buf on the control_settings screen state args=s5,s6,s7
-direct prompt_box_text_draw ${W2CAP}/stunt2/control_settings_3.bin.gz 0 1 # SYNTH row/col on the control_settings screen state
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_3.bin.gz 0 0 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_3.bin.gz 1 0 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_3.bin.gz 0 1 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_3.bin.gz 1 1 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the control_settings screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_text_draw ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0 0 # SYNTH row/col (prompt_box_update passes its a0 and 0..1)
+direct prompt_box_text_draw ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0 1 # SYNTH row/col (prompt_box_update passes its a0 and 0..1)
+direct prompt_box_text_draw ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 1 0 # SYNTH row/col (prompt_box_update passes its a0 and 0..1)
+direct prompt_box_text_draw ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 3 1 # SYNTH row/col (prompt_box_update passes its a0 and 0..1)
+direct prompt_box_text_draw ${ROOT}/game/frontend/fixtures/players.bin.gz 0 0 # SYNTH row/col (prompt_box_update passes its a0 and 0..1)
+direct prompt_box_text_draw ${ROOT}/game/frontend/fixtures/players.bin.gz 0 1 # SYNTH row/col (prompt_box_update passes its a0 and 0..1)
+direct prompt_box_text_draw ${ROOT}/game/frontend/fixtures/players.bin.gz 1 0 # SYNTH row/col (prompt_box_update passes its a0 and 0..1)
+direct prompt_box_text_draw ${ROOT}/game/frontend/fixtures/players.bin.gz 3 1 # SYNTH row/col (prompt_box_update passes its a0 and 0..1)
+direct prompt_box_text_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 # SYNTH row/col (prompt_box_update passes its a0 and 0..1)
+direct prompt_box_text_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 1 # SYNTH row/col (prompt_box_update passes its a0 and 0..1)
+direct prompt_box_text_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0 # SYNTH row/col (prompt_box_update passes its a0 and 0..1)
+direct prompt_box_text_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 3 1 # SYNTH row/col (prompt_box_update passes its a0 and 0..1)
+direct prompt_box_text_draw ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 0 # SYNTH row/col (prompt_box_update passes its a0 and 0..1)
+direct prompt_box_text_draw ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 1 # SYNTH row/col (prompt_box_update passes its a0 and 0..1)
+direct prompt_box_text_draw ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 1 0 # SYNTH row/col (prompt_box_update passes its a0 and 0..1)
+direct prompt_box_text_draw ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 3 1 # SYNTH row/col (prompt_box_update passes its a0 and 0..1)
+direct prompt_box_title_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 0x8019E762 # SYNTH row/col/buf on the prompt_box_update screen state args=s5,s6,s7
+direct prompt_box_text_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 # SYNTH row/col on the prompt_box_update screen state
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 1 0 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 0 1 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 1 1 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 0 1 0x8019E762 # SYNTH row/col/buf on the prompt_box_update screen state args=s5,s6,s7
+direct prompt_box_text_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 0 1 # SYNTH row/col on the prompt_box_update screen state
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 1 0 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 0 1 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 1 1 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_draw ${W2CAP}/stunt2/control_settings_1.bin.gz 0 0 0x8019E762 # SYNTH row/col/buf on the prompt_box_update screen state args=s5,s6,s7
+direct prompt_box_text_draw ${W2CAP}/stunt2/control_settings_1.bin.gz 0 0 # SYNTH row/col on the prompt_box_update screen state
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_1.bin.gz 0 0 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_1.bin.gz 1 0 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_1.bin.gz 0 1 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_1.bin.gz 1 1 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_draw ${W2CAP}/stunt2/control_settings_1.bin.gz 0 1 0x8019E762 # SYNTH row/col/buf on the prompt_box_update screen state args=s5,s6,s7
+direct prompt_box_text_draw ${W2CAP}/stunt2/control_settings_1.bin.gz 0 1 # SYNTH row/col on the prompt_box_update screen state
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_1.bin.gz 0 0 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_1.bin.gz 1 0 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_1.bin.gz 0 1 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_1.bin.gz 1 1 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_draw ${W2CAP}/stunt2/control_settings_2.bin.gz 0 0 0x8019E762 # SYNTH row/col/buf on the prompt_box_update screen state args=s5,s6,s7
+direct prompt_box_text_draw ${W2CAP}/stunt2/control_settings_2.bin.gz 0 0 # SYNTH row/col on the prompt_box_update screen state
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_2.bin.gz 0 0 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_2.bin.gz 1 0 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_2.bin.gz 0 1 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_2.bin.gz 1 1 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_draw ${W2CAP}/stunt2/control_settings_2.bin.gz 0 1 0x8019E762 # SYNTH row/col/buf on the prompt_box_update screen state args=s5,s6,s7
+direct prompt_box_text_draw ${W2CAP}/stunt2/control_settings_2.bin.gz 0 1 # SYNTH row/col on the prompt_box_update screen state
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_2.bin.gz 0 0 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_2.bin.gz 1 0 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_2.bin.gz 0 1 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_2.bin.gz 1 1 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_draw ${W2CAP}/stunt2/control_settings_3.bin.gz 0 0 0x8019E762 # SYNTH row/col/buf on the prompt_box_update screen state args=s5,s6,s7
+direct prompt_box_text_draw ${W2CAP}/stunt2/control_settings_3.bin.gz 0 0 # SYNTH row/col on the prompt_box_update screen state
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_3.bin.gz 0 0 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_3.bin.gz 1 0 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_3.bin.gz 0 1 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_3.bin.gz 1 1 0 0  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_draw ${W2CAP}/stunt2/control_settings_3.bin.gz 0 1 0x8019E762 # SYNTH row/col/buf on the prompt_box_update screen state args=s5,s6,s7
+direct prompt_box_text_draw ${W2CAP}/stunt2/control_settings_3.bin.gz 0 1 # SYNTH row/col on the prompt_box_update screen state
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_3.bin.gz 0 0 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_3.bin.gz 1 0 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_3.bin.gz 0 1 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_3.bin.gz 1 1 0 1  0x8019E762 0x8019E73E 0x8019E79D 0x80121074 # SYNTH flags/row/col/strings on the prompt_box_update screen state args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20
 entry ghost_load_inflate ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_back_0.bin.gz ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_back_0.regs args=s1  # fe15 ghost2 results entry, added by hand with the promotion of ghost_load_inflate to gen/
 entry ghost_load_inflate ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_back_1.bin.gz ${ROOT}/dumps/harvest10/fe15/ghost2/cap/menu_back_1.regs args=s1  # fe15 ghost2 results entry, added by hand with the promotion of ghost_load_inflate to gen/
-direct attract_mode_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_mode_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0,80153FF4:0xFFFB:h,80153FF6:0xFFF7:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_mode_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0,80153FF4:0x0007:h,80153FF6:0x0009:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_mode_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 0 1 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_mode_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 0 1 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0,80154020:0xFFFB:h,80154022:0xFFF7:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_mode_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 0 1 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0,80154020:0x0007:h,80154022:0x0009:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_mode_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 1 0 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_mode_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 1 0 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0,8015404C:0xFFFB:h,8015404E:0xFFF7:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_mode_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 1 0 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0,8015404C:0x0007:h,8015404E:0x0009:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_mode_handler ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_mode_handler ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0,80153FF4:0xFFFB:h,80153FF6:0xFFF7:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_mode_handler ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0,80153FF4:0x0007:h,80153FF6:0x0009:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_mode_handler ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 1 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_mode_handler ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 1 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0,80154020:0xFFFB:h,80154022:0xFFF7:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_mode_handler ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 1 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0,80154020:0x0007:h,80154022:0x0009:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_mode_handler ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_mode_handler ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0,8015404C:0xFFFB:h,8015404E:0xFFF7:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_mode_handler ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0,8015404C:0x0007:h,8015404E:0x0009:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 0 0 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 1 0 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,80154020:0xFFFB:h,80154022:0xFFF7:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 0 1 0 0 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,8015404C:0x0007:h,8015404E:0x0029:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 1 0 0 0 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 1 0 1 0 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,80154020:0xFFFB:h,80154022:0xFFF7:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 1 1 0 0 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,8015404C:0x0007:h,8015404E:0x0029:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 0 1 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 1 1 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,80154020:0xFFFB:h,80154022:0xFFF7:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 0 1 0 1 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,8015404C:0x0007:h,8015404E:0x0029:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 1 0 0 1 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 1 0 1 1 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,80154020:0xFFFB:h,80154022:0xFFF7:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_demo_handler ${W2CAP}/stunt2/control_settings_0.bin.gz 1 1 0 1 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,8015404C:0x0007:h,8015404E:0x0029:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_demo_handler ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 0 0 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_demo_handler ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 1 0 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,80154020:0xFFFB:h,80154022:0xFFF7:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_demo_handler ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 1 0 0 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,8015404C:0x0007:h,8015404E:0x0029:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_demo_handler ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0 0 0 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_demo_handler ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0 1 0 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,80154020:0xFFFB:h,80154022:0xFFF7:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_demo_handler ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 1 0 0 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,8015404C:0x0007:h,8015404E:0x0029:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_demo_handler ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 0 1 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_demo_handler ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 1 1 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,80154020:0xFFFB:h,80154022:0xFFF7:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_demo_handler ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 1 0 1 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,8015404C:0x0007:h,8015404E:0x0029:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_demo_handler ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0 0 1 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_demo_handler ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0 1 1 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,80154020:0xFFFB:h,80154022:0xFFF7:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
-direct attract_demo_handler ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 1 0 1 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,8015404C:0x0007:h,8015404E:0x0029:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0,80153FF4:0xFFFB:h,80153FF6:0xFFF7:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0,80153FF4:0x0007:h,80153FF6:0x0009:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 0 1 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 0 1 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0,80154020:0xFFFB:h,80154022:0xFFF7:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 0 1 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0,80154020:0x0007:h,80154022:0x0009:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 1 0 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 1 0 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0,8015404C:0xFFFB:h,8015404E:0xFFF7:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 1 0 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0,8015404C:0x0007:h,8015404E:0x0009:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0,80153FF4:0xFFFB:h,80153FF6:0xFFF7:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0,80153FF4:0x0007:h,80153FF6:0x0009:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 1 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 1 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0,80154020:0xFFFB:h,80154022:0xFFF7:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 1 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0,80154020:0x0007:h,80154022:0x0009:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0,8015404C:0xFFFB:h,8015404E:0xFFF7:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0 0x80700000 args=s5,s6,s7 poke=0x80700000:1:67,0x80700001:1:79,0x80700002:1:78,0x80700003:1:84,0x80700004:1:82,0x80700005:1:79,0x80700006:1:76,0x80700007:1:83,0x80700008:1:0,8015404C:0x0007:h,8015404E:0x0009:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 0 0 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 1 0 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,80154020:0xFFFB:h,80154022:0xFFF7:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 0 1 0 0 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,8015404C:0x0007:h,8015404E:0x0029:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 1 0 0 0 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 1 0 1 0 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,80154020:0xFFFB:h,80154022:0xFFF7:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 1 1 0 0 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,8015404C:0x0007:h,8015404E:0x0029:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 0 1 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 0 0 1 1 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,80154020:0xFFFB:h,80154022:0xFFF7:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 0 1 0 1 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,8015404C:0x0007:h,8015404E:0x0029:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 1 0 0 1 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 1 0 1 1 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,80154020:0xFFFB:h,80154022:0xFFF7:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_three_options_draw ${W2CAP}/stunt2/control_settings_0.bin.gz 1 1 0 1 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,8015404C:0x0007:h,8015404E:0x0029:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_three_options_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 0 0 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_three_options_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 1 0 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,80154020:0xFFFB:h,80154022:0xFFF7:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_three_options_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 1 0 0 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,8015404C:0x0007:h,8015404E:0x0029:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_three_options_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0 0 0 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_three_options_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0 1 0 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,80154020:0xFFFB:h,80154022:0xFFF7:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_three_options_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 1 0 0 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,8015404C:0x0007:h,8015404E:0x0029:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_three_options_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 0 1 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_three_options_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 1 1 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,80154020:0xFFFB:h,80154022:0xFFF7:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_three_options_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 1 0 1 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,8015404C:0x0007:h,8015404E:0x0029:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_three_options_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0 0 1 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_three_options_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0 1 1 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,80154020:0xFFFB:h,80154022:0xFFF7:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
+direct prompt_box_title_three_options_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 1 0 1 0x80700000 0x80700040 0x80700080 0x807000C0 args=s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20 poke=0x80700000:1:84,0x80700001:1:73,0x80700002:1:84,0x80700003:1:76,0x80700004:1:69,0x80700005:1:0,0x80700040:1:79,0x80700041:1:78,0x80700042:1:69,0x80700043:1:0,0x80700080:1:84,0x80700081:1:87,0x80700082:1:79,0x80700083:1:0,0x807000C0:1:84,0x807000C1:1:72,0x807000C2:1:82,0x807000C3:1:69,0x807000C4:1:69,0x807000C5:1:0,8015404C:0x0007:h,8015404E:0x0029:h  # designed (lane F final, references/front-end-screens.md): added with the promotion to gen/
 # profile_ctrl_config_set 0x800CCE5C (menu item name store, a0 = handle, a1 = 11-byte name): handle / object / record chain at free RDRAM 0x80700000 (record name at +60), names equal / different / short, object +44 = 0; the pak write 0x800A2504 patched to a logging stub (arguments stored at 0x80700A00..)
 # (moved from cases_gate_harvest_fF.txt by cleanup lane C1, references/boot-and-threads.md: profile_ctrl_config_set promoted to gen/; support/oracle_w2.c now applies poke= / patch= on direct lines)
 direct profile_ctrl_config_set ${ROOT}/game/frontend/fixtures/title.bin.gz 0x80700F00 0x80700800 poke=0x80700000:4:0xA5A5A5A5:256:4,0x80700F00:4:0x80700E00,0x80700E2C:4:0x80700D00,0x80700D00:4:0x80700000,0x80700E08:4:0x80700C00,0x80700C20:4:0x80700A00,0x80700800:1:65,0x80700801:1:66,0x80700802:1:67,0x80700803:1:68,0x80700804:1:69,0x80700805:1:70,0x80700806:1:71,0x80700807:1:72,0x80700808:1:73,0x80700809:1:74,0x8070080A:1:75,0x8070003C:1:65,0x8070003D:1:66,0x8070003E:1:67,0x8070003F:1:68,0x80700040:1:69,0x80700041:1:70,0x80700042:1:71,0x80700043:1:72,0x80700044:1:73,0x80700045:1:74,0x80700046:1:75 patch=w:800A2504:8C880020,w:800A2508:AD050000,w:800A250C:AD060004,w:800A2510:25080008,w:800A2514:03E00008,w:800A2518:AC880020  # fF designed

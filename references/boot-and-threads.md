@@ -24,7 +24,7 @@ The IPL3 copies the first megabyte of game code and data (cartridge 0x1000..0x10
 
 The two overlay ROM offsets are stored at 0x8002B020 (image A) and 0x8002B024 (image B). Both images
 start at 0x8038A400, so the same address is a different function depending on which image is
-resident. For example 0x8038A400 is the title screen `fe_title_screen` in image A and an empty
+resident. For example 0x8038A400 is the title screen `fe_pak_check_screen` in image A and an empty
 function in image B.
 
 RDRAM 0x80000400..0x80002400 is byte-identical to ROM 0x1000..0x3000, and the first word at
@@ -60,7 +60,7 @@ The boot spine is in `game/boot/boot_spine.c`.
      pools, the voice manager and with it the audio threads, the VI tick, the font lock 0x801461D0);
    - creates the game thread (id 7, priority 5) and starts it unless s8 0x8002B028 is set;
    - stores 0xABF at 0x80142D90, waits on queue 0x8002ECF8 for a message whose first halfword
-     is 0xABE, clears 0x80035472 and then calls `world_trigger_activate` 0x800EE5DC in an endless loop.
+     is 0xABE, clears 0x80035472 and then calls `frame_event_dispatch` 0x800EE5DC in an endless loop.
 5. `game_thread` 0x800024FC writes the FPU control register again and calls `game_loop`
    0x800FD464 forever.
 
@@ -114,7 +114,7 @@ Every thread the shipped game creates, with the id and priority it passes to `os
 | id | entry | name | priority | created by | job |
 |---|---|---|---|---|---|
 | 1 | 0x800021A4 | `idle_thread_entry` | 2, then 0 | `main` | starts the PI manager and the main thread, then idles |
-| 6 | 0x80002238 | `game_init` (main thread) | 4 | idle thread | boot, then the `world_trigger_activate` loop |
+| 6 | 0x80002238 | `game_init` (main thread) | 4 | idle thread | boot, then the `frame_event_dispatch` loop |
 | 4 | 0x8000063C | `__scMain` | 12 | `osCreateScheduler` | the scheduler: retrace, RSP and RDP messages, task queue |
 | - | 0x80006BB0 | `viMgrMain` | 254 | `osCreateViManager` (from the scheduler start) | VI manager |
 | - | PI manager | | 150 | `osCreatePiManager` | cartridge DMA requests |
@@ -125,7 +125,7 @@ Every thread the shipped game creates, with the id and priority it passes to `os
 | 3 | 0x8008AC74 | `dma_thread_main` | 10 | `audio_init` 0x800A5D34 | MusyX sample DMA lists |
 | 9 | 0x8008AA40 | `audio_thread_main` | 9 | `audio_init` | one MusyX frame per retrace |
 | 0 | 0x80010A40 | `hw_ai_thread` | 122 | `hw_ai_init` 0x80010C68 | feeds the audio DAC (the only caller of `osAiSetNextBuffer`) |
-| 2 | 0x8008A77C | `pak_thread_main` | 6 | `pak_system_init` 0x800A4508 | Rumble Pak motor pulses |
+| 2 | 0x8008A77C | `rumble_thread_main` | 6 | `pak_system_init` 0x800A4508 | Rumble Pak motor pulses |
 
 `osCreateThread` gives every thread the return address `__osExceptionPanic` 0x8000D298, so a
 thread function that returns ends there. `osCreatePiManager` also installs two PI DMA routines as
@@ -181,7 +181,7 @@ opcode byte at +2 and frees the block.
 
 Starting a song requests its resource synchronously, so this thread also runs the loader and the
 display-list relocator `dl_relocate` 0x80096734 for songs. It is not part of the render path.
-Opcodes 1 and 7 are what `object_type1_create` 0x800C87F4 and `object_type7_create` 0x800C878C post;
+Opcodes 1 and 7 are what `snd_cmd_post_music_stop` 0x800C87F4 and `snd_cmd_post_stop_all` 0x800C878C post;
 the voice-manager shutdown and the hidden EXIT GAME menu item use them. See audio-musyx.md.
 
 ### Audio threads and the Expansion Pak
@@ -219,22 +219,22 @@ one frame every two fields, so the game frame rate is 30 Hz while the simulation
 One pass:
 
 1. On the first pass, clear the frame counter.
-2. If the state has not changed since the last pass, run `game_mode_handler` 0x800C9AE0.
+2. If the state has not changed since the last pass, run `frame_submit_and_poll_inputs` 0x800C9AE0.
    Otherwise busy-wait until no graphics task is in flight, clear the per-pass input latch
-   0x80149438, run `attract_or_transition` 0x800EDDC0, copy 0x801497C8 to 0x801497F4 and run
+   0x80149438, run `gfx_frame_begin` 0x800EDDC0, copy 0x801497C8 to 0x801497F4 and run
    `process_inputs` 0x800C997C.
 3. Measure the time since the menu sound started (scheduler frame count minus 0x80111958, in
    seconds). After 300 seconds outside states 0x4000000F it creates a UI element from the
    descriptor 0x801146C4 (handle at 0x801146E8); otherwise it removes it.
 4. Run `playgame_state_change` 0x800CA3B4, which switches to a requested state and sets it up.
 5. If the state has any bit of 0x7C03FFFE (front-end screens and the other non-race states), run the
-   per-state dispatcher `input_aux_handler` 0x800FD238.
+   per-state dispatcher `fe_screen_dispatch` 0x800FD238.
 6. If bit 21 or 22 is set (the race is running) run `RaceStateMachine_Update` 0x800DB81C and, when
    0x801170FC is non-zero, the object, physics-object and effect updates and the frame draw
    `ui_frame_draw` 0x800A04C4, and return 1 without counting the frame.
 7. If the state has any bit of 0x03FC0000 (race load and race states), run `race_state_update`
    0x800FBF88.
-8. If the state did not change in this pass, run `countdown_handler` 0x800FBC30, the object,
+8. If the state did not change in this pass, run `controller_missing_ticker` 0x800FBC30, the object,
    physics-object and effect updates and `ui_frame_draw`.
 9. Count the frame.
 

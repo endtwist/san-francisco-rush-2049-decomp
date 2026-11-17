@@ -8,14 +8,14 @@ direct results_screen_step ${ROOT}/game/frontend/fixtures/mode.bin.gz  # probe: 
 direct results_screen_step ${M64CTL}/fr_1200.bin  # probe: zero-arg direct call
 direct results_screen_step ${ROOT}/game/frontend/fixtures/players.bin.gz  # probe: zero-arg direct call
 direct results_screen_step ${ROOT}/game/battle/fixtures/battle_k1.bin.gz  # probe: zero-arg direct call
-direct place_cars_in_order ${M64CTL}/rdram_menu.bin  # probe: zero-arg direct call
-direct place_cars_in_order ${ROOT}/game/battle/fixtures/race_t1.bin.gz  # probe: zero-arg direct call
-direct place_cars_in_order ${ROOT}/game/frontend/fixtures/players.bin.gz  # probe: zero-arg direct call
-direct place_cars_in_order ${M64CTL}/full_b.bin  # probe: zero-arg direct call
-direct place_cars_in_order ${M64CTL}/rdram_carselect_ds.bin  # probe: zero-arg direct call
-direct place_cars_in_order ${ROOT}/game/frontend/fixtures/car.bin.gz  # probe: zero-arg direct call
-direct place_cars_in_order ${ROOT}/game/frontend/fixtures/mode.bin.gz  # probe: zero-arg direct call
-direct place_cars_in_order ${ROOT}/game/frontend/fixtures/track.bin.gz  # probe: zero-arg direct call
+direct race_distance_stats_commit ${M64CTL}/rdram_menu.bin  # probe: zero-arg direct call
+direct race_distance_stats_commit ${ROOT}/game/battle/fixtures/race_t1.bin.gz  # probe: zero-arg direct call
+direct race_distance_stats_commit ${ROOT}/game/frontend/fixtures/players.bin.gz  # probe: zero-arg direct call
+direct race_distance_stats_commit ${M64CTL}/full_b.bin  # probe: zero-arg direct call
+direct race_distance_stats_commit ${M64CTL}/rdram_carselect_ds.bin  # probe: zero-arg direct call
+direct race_distance_stats_commit ${ROOT}/game/frontend/fixtures/car.bin.gz  # probe: zero-arg direct call
+direct race_distance_stats_commit ${ROOT}/game/frontend/fixtures/mode.bin.gz  # probe: zero-arg direct call
+direct race_distance_stats_commit ${ROOT}/game/frontend/fixtures/track.bin.gz  # probe: zero-arg direct call
 direct object_bytes23_sum ${ROOT}/game/battle/fixtures/battle_k1.bin.gz  # probe: zero-arg direct call
 direct object_bytes23_sum ${M64CTL}/c1.bin  # probe: zero-arg direct call
 direct object_bytes23_sum ${ROOT}/game/battle/fixtures/battle_k2.bin.gz  # probe: zero-arg direct call
@@ -36,12 +36,12 @@ direct display_enable ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 
 direct display_enable ${M64CTL}/c1.bin 0 # probe: direct call
 direct display_enable ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 0 # probe: direct call
 direct display_enable ${M64CTL}/a1.bin 0 # probe: direct call
-direct display_list_flush ${ROOT}/game/frontend/fixtures/title.bin.gz 1 0 # probe: direct call
-direct display_list_flush ${M64CTL}/fr_600.bin 1 0 # probe: direct call
-direct display_list_flush ${M64CTL}/test_d.bin 1 0 # probe: direct call
-direct display_list_flush ${ROOT}/game/frontend/fixtures/title.bin.gz 0 0 # probe: direct call
-direct display_list_flush ${M64CTL}/fr_600.bin 0 0 # probe: direct call
-direct display_list_flush ${M64CTL}/test_d.bin 0 0 # probe: direct call
+direct race_prepare_step ${ROOT}/game/frontend/fixtures/title.bin.gz 1 0 # probe: direct call
+direct race_prepare_step ${M64CTL}/fr_600.bin 1 0 # probe: direct call
+direct race_prepare_step ${M64CTL}/test_d.bin 1 0 # probe: direct call
+direct race_prepare_step ${ROOT}/game/frontend/fixtures/title.bin.gz 0 0 # probe: direct call
+direct race_prepare_step ${M64CTL}/fr_600.bin 0 0 # probe: direct call
+direct race_prepare_step ${M64CTL}/test_d.bin 0 0 # probe: direct call
 direct race_clock_preset ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 # probe: direct call
 direct race_clock_preset ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 # probe: direct call
 direct race_clock_preset ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 0 # probe: direct call
@@ -54,18 +54,18 @@ direct race_clock_preset ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.
 direct race_clock_preset ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 3 # probe: direct call
 direct race_clock_preset ${M64CTL}/rdram_carselect_ds.bin 3 # probe: direct call
 direct race_clock_preset ${ROOT}/game/battle/fixtures/battle_k1.bin.gz -2 # probe: direct call
-direct gfx_setup_e700 ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 # probe: direct call
-direct gfx_setup_e700 ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0 # probe: direct call
-direct gfx_setup_e700 ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 0 # probe: direct call
-direct gfx_setup_e700 ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 0 # probe: direct call
-direct gfx_setup_e700 ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 0 # probe: direct call
-direct gfx_setup_e700 ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0 # probe: direct call
-direct gfx_setup_e700 ${ROOT}/game/frontend/fixtures/mode.bin.gz 0 # probe: direct call
-direct gfx_setup_e700 ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 0 # probe: direct call
-direct gfx_setup_e700 ${M64CTL}/ai_live.bin 0 # probe: direct call
-direct gfx_setup_e700 ${M64CTL}/full_a.bin 0 # probe: direct call
-direct gfx_setup_e700 ${M64CTL}/full_b.bin 0 # probe: direct call
-direct gfx_setup_e700 ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 0 # probe: direct call
+direct snd_cmd_music_fade_handle ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 # probe: direct call
+direct snd_cmd_music_fade_handle ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0 # probe: direct call
+direct snd_cmd_music_fade_handle ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 0 # probe: direct call
+direct snd_cmd_music_fade_handle ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 0 # probe: direct call
+direct snd_cmd_music_fade_handle ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 0 # probe: direct call
+direct snd_cmd_music_fade_handle ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0 # probe: direct call
+direct snd_cmd_music_fade_handle ${ROOT}/game/frontend/fixtures/mode.bin.gz 0 # probe: direct call
+direct snd_cmd_music_fade_handle ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 0 # probe: direct call
+direct snd_cmd_music_fade_handle ${M64CTL}/ai_live.bin 0 # probe: direct call
+direct snd_cmd_music_fade_handle ${M64CTL}/full_a.bin 0 # probe: direct call
+direct snd_cmd_music_fade_handle ${M64CTL}/full_b.bin 0 # probe: direct call
+direct snd_cmd_music_fade_handle ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 0 # probe: direct call
 direct audio_task_submit ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x80100000 # probe: direct call
 direct audio_task_submit ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x8017A4E0 # probe: direct call
 direct audio_task_submit ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0x80100000 # probe: direct call

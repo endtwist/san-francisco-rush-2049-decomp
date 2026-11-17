@@ -26,7 +26,7 @@
 #define VIEW     0x80150B70u      /* viewports, 0x98 each */
 #define TEXTTAB  0x8017A4E0u      /* text table: +4 strings, +0xC header, +0x10 entries */
 
-static u32 hide_q(u32 e, u32 a1) { return CI(0x80094F88u, "ii", "input_new_data_wrapper", 2, A(e), A(a1)); }
+static u32 hide_q(u32 e, u32 a1) { return CI(0x80094F88u, "ii", "blit_hide_set", 2, A(e), A(a1)); }
 static void commit(u32 e) { CV(0x80094EC8u, "i", "UpdateBlit", 1, A(e)); }
 static void proj(u32 p, u32 pos, u32 out)
 {
@@ -228,7 +228,7 @@ u32 fe_cd_labels(u32 e)
 /* text s at (x measured by 0x800B71A0, y) */
 static void put_text(u32 s, s32 x, s32 y)
 {
-    s32 v = (s32)CI(0x800B71A0u, "ii", "sound_pitch_diff_halved", 2, A(s), A((u32)(s32)(s16)x));
+    s32 v = (s32)CI(0x800B71A0u, "ii", "text_center_x", 2, A(s), A((u32)(s32)(s16)x));
     CV(0x800B71D4u, "iii", "text_draw", 3, A((u32)(s32)(s16)v), A((u32)(s32)(s16)y), A(s));
 }
 
@@ -309,7 +309,7 @@ u32 fe_cd_names(u32 e)
         s32 s1 = pp_ld_s16(fp + 0xD8), s2 = pp_ld_s16(fp + 0xDA);
         u32 s0 = pp_ld_u32(pp_ld_u32(s6 + 0x48)) + 0x14;
         CV(0x800B74A0u, "i", "text_color_set", 1, A(1));
-        CV(0x800BE9A0u, "iiii", "music_fade", 4, A((u32)(s32)(s16)s1), A((u32)(s32)(s16)s2), A((u32)(s32)(s16)s4), A(s0));
+        CV(0x800BE9A0u, "iiii", "text_draw_fitted", 4, A((u32)(s32)(s16)s1), A((u32)(s32)(s16)s2), A((u32)(s32)(s16)s4), A(s0));
         CV(0x800B669Cu, "ii", "text_mode_set", 2, A(0), A(1));
         if (pp_ld_u32(GMODE) == 2 && !(pp_ld_s8(0x803BA00Cu) + 1 < 2)) {
             /* the ghost list rows */

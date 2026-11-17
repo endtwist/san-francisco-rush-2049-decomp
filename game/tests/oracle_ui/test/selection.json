@@ -108,7 +108,7 @@
   "chosen": "vo",
   "file": "gen/impact_point_record.c"
  },
- "input_process_controller": {
+ "trk_poly_segment_test": {
   "addr": 2148194100,
   "size": 1452,
   "live": [
@@ -129,8 +129,8 @@
    {
     "tag": "v0",
     "kind": "draft_c",
-    "path": "src/blob/groups/race_frame_edge_near/group.c",
-    "sym": "input_process_controller",
+    "path": "src/blob/groups/trk_edge_near/group.c",
+    "sym": "trk_poly_segment_test",
     "flavour": "slice",
     "sig": "iiiiiiiif",
     "ret": "i",
@@ -145,8 +145,8 @@
    {
     "tag": "v1",
     "kind": "draft_c",
-    "path": "src/blob/groups/race_frame_edge_near/group.c",
-    "sym": "input_process_controller",
+    "path": "src/blob/groups/trk_edge_near/group.c",
+    "sym": "trk_poly_segment_test",
     "flavour": "whole",
     "sig": "iiiiiiiif",
     "ret": "i",
@@ -161,8 +161,8 @@
    {
     "tag": "v2",
     "kind": "provisional",
-    "path": "cloud/work/frontier/w1g/groups/race_frame_edge_near/group.c",
-    "sym": "input_process_controller",
+    "path": "cloud/work/frontier/w1g/groups/trk_edge_near/group.c",
+    "sym": "trk_poly_segment_test",
     "flavour": "slice",
     "sig": "iiiiiiiif",
     "ret": "i",
@@ -177,8 +177,8 @@
    {
     "tag": "v3",
     "kind": "provisional",
-    "path": "cloud/work/frontier/w1g/groups/race_frame_edge_near/group.c",
-    "sym": "input_process_controller",
+    "path": "cloud/work/frontier/w1g/groups/trk_edge_near/group.c",
+    "sym": "trk_poly_segment_test",
     "flavour": "whole",
     "sig": "iiiiiiiif",
     "ret": "i",
@@ -193,8 +193,8 @@
    {
     "tag": "v4",
     "kind": "attempt",
-    "path": "work/game/physics/input_process_controller/base.c",
-    "sym": "input_process_controller",
+    "path": "work/game/physics/trk_poly_segment_test/base.c",
+    "sym": "trk_poly_segment_test",
     "flavour": "slice",
     "sig": "",
     "ret": "v",
@@ -203,17 +203,17 @@
     "total": 152,
     "ref_changed": 94,
     "ref_max_instr": 632,
-    "note": "input_process_controller~v4(entry)@input_process_controller_0.bin.gz #1: diff 18 B ret same",
+    "note": "trk_poly_segment_test~v4(entry)@input_process_controller_0.bin.gz #1: diff 18 B ret same",
     "rejected": [
      "void, but ROM callers use v0",
      "0 params, ROM reads 1 o32 arg regs (a3,s1,s2,s3,s5,s6,s7,fp,f24)",
-     "incomplete: ROM calls vec3_mul_mat3, mat3_mul_vec3, race_frame_edge_near, trk_vidx_decode, trk_poly_mat, the C never does"
+     "incomplete: ROM calls vec3_mul_mat3, mat3_mul_vec3, trk_edge_near, trk_vidx_decode, trk_poly_mat, the C never does"
     ]
    }
   ],
   "state": "PASS",
   "chosen": "v1",
-  "file": "gen/input_process_controller.c"
+  "file": "gen/trk_poly_segment_test.c"
  },
  "text_line_height": {
   "addr": 2148220752,
@@ -271,7 +271,7 @@
     "note": "",
     "rejected": [
      "void, but ROM callers use v0",
-     "incomplete: ROM calls sound_update_channel, the C never does"
+     "incomplete: ROM calls text_font_tables_refresh, the C never does"
     ]
    },
    {
@@ -290,7 +290,7 @@
     "note": "",
     "rejected": [
      "void, but ROM callers use v0",
-     "incomplete: ROM calls sound_update_channel, the C never does"
+     "incomplete: ROM calls text_font_tables_refresh, the C never does"
     ]
    }
   ],
@@ -439,7 +439,7 @@
     "rejected": [
      "void, but ROM callers use v0",
      "0 params, ROM reads 4 o32 arg regs (a0,a1,a2,a3)",
-     "incomplete: ROM calls math_utility, vec3_normalize, handbrake_apply, fPathInterp, trk_road_tube, input_process_controller, the C never does (+1)"
+     "incomplete: ROM calls mat3_copy, vec3_normalize, handbrake_apply, fPathInterp, trk_road_tube, trk_poly_segment_test, the C never does (+1)"
     ]
    },
    {
@@ -528,7 +528,7 @@
   "chosen": "v2",
   "file": "unvalidated/render_results_screen.c"
  },
- "records_screen": {
+ "race_hud_release": {
   "addr": 2148358348,
   "size": 312,
   "live": [],
@@ -537,8 +537,8 @@
    {
     "tag": "v0",
     "kind": "attempt",
-    "path": "cloud/work/near-miss/records_screen/base.c",
-    "sym": "records_screen",
+    "path": "cloud/work/near-miss/race_hud_release/base.c",
+    "sym": "race_hud_release",
     "flavour": "slice",
     "sig": "",
     "ret": "v",
@@ -553,8 +553,8 @@
    {
     "tag": "v1",
     "kind": "attempt",
-    "path": "work/game/ai/records_screen/base.c",
-    "sym": "records_screen",
+    "path": "work/game/ai/race_hud_release/base.c",
+    "sym": "race_hud_release",
     "flavour": "slice",
     "sig": "",
     "ret": "v",
@@ -563,16 +563,16 @@
     "total": 34,
     "ref_changed": 2594,
     "ref_max_instr": 26173,
-    "note": "records_screen~v1<-800D5A04@battle_k1.bin.gz #1: diff 70 B ret same",
+    "note": "race_hud_release~v1<-800D5A04@battle_k1.bin.gz #1: diff 70 B ret same",
     "rejected": [
-     "incomplete: ROM calls scene_node_free, RemoveBlit, sound_handles_clear, 8039244C, the C never does"
+     "incomplete: ROM calls scene_node_free, RemoveBlit, ui_boxes_release_all, 8039244C, the C never does"
     ]
    },
    {
     "tag": "v2",
     "kind": "attempt",
-    "path": "cloud/work/tiny_A121/records_screen.c",
-    "sym": "records_screen",
+    "path": "cloud/work/tiny_A121/race_hud_release.c",
+    "sym": "race_hud_release",
     "flavour": "slice",
     "sig": "",
     "ret": "v",
@@ -587,7 +587,7 @@
   ],
   "state": "PASS",
   "chosen": "v0",
-  "file": "gen/records_screen.c"
+  "file": "gen/race_hud_release.c"
  },
  "car_effects_update": {
   "addr": 2148204928,
@@ -779,7 +779,7 @@
   "chosen": "v1",
   "file": "gen/controller_poll.c"
  },
- "credits_screen": {
+ "audio_options_exit": {
   "addr": 2148361880,
   "size": 296,
   "live": [],
@@ -788,8 +788,8 @@
    {
     "tag": "v0",
     "kind": "attempt",
-    "path": "cloud/work/near-miss/credits_screen/base.c",
-    "sym": "credits_screen",
+    "path": "cloud/work/near-miss/audio_options_exit/base.c",
+    "sym": "audio_options_exit",
     "flavour": "slice",
     "sig": "",
     "ret": "v",
@@ -804,8 +804,8 @@
    {
     "tag": "v1",
     "kind": "attempt",
-    "path": "work/game/ai/credits_screen/base.c",
-    "sym": "credits_screen",
+    "path": "work/game/ai/audio_options_exit/base.c",
+    "sym": "audio_options_exit",
     "flavour": "slice",
     "sig": "",
     "ret": "v",
@@ -814,17 +814,17 @@
     "total": 12,
     "ref_changed": 51,
     "ref_max_instr": 255,
-    "note": "credits_screen~v1(direct)@battle_k1.bin.gz #1: diff 3 B ret same",
+    "note": "audio_options_exit~v1(direct)@battle_k1.bin.gz #1: diff 3 B ret same",
     "rejected": [
-     "incomplete: ROM calls 80007270, 800075E0, scene_node_free, snd_cmd_alloc, RemoveBlit, sound_handles_clear, the C never does (+1)"
+     "incomplete: ROM calls 80007270, 800075E0, scene_node_free, snd_cmd_alloc, RemoveBlit, ui_boxes_release_all, the C never does (+1)"
     ]
    }
   ],
   "state": "PASS",
   "chosen": "v0",
-  "file": "gen/credits_screen.c"
+  "file": "gen/audio_options_exit.c"
  },
- "game_results_input": {
+ "results_menu_row_blit_update": {
   "addr": 2148529956,
   "size": 1732,
   "live": [
@@ -835,8 +835,8 @@
    {
     "tag": "v0",
     "kind": "attempt",
-    "path": "work/game/race/game_results_input/base.c",
-    "sym": "game_results_input",
+    "path": "work/game/race/results_menu_row_blit_update/base.c",
+    "sym": "results_menu_row_blit_update",
     "flavour": "slice",
     "sig": "",
     "ret": "v",
@@ -845,7 +845,7 @@
     "total": 160,
     "ref_changed": 320,
     "ref_max_instr": 293,
-    "note": "game_results_input~v0<-800D91A0@race_t1.bin.gz #1: diff 2 B ret same",
+    "note": "results_menu_row_blit_update~v0<-800D91A0@race_t1.bin.gz #1: diff 2 B ret same",
     "rejected": [
      "0 params, ROM reads 1 o32 arg regs (a0)",
      "incomplete: ROM calls UpdateBlit, title_pos_calc, RenameBlit, stat_race_update, the C never does"
@@ -855,7 +855,7 @@
     "tag": "v1",
     "kind": "attempt",
     "path": "cloud/work/large_hud_marker/reconstruction/baseline.c",
-    "sym": "game_results_input",
+    "sym": "results_menu_row_blit_update",
     "flavour": "slice",
     "sig": "i",
     "ret": "i",
@@ -871,7 +871,7 @@
     "tag": "v2",
     "kind": "attempt",
     "path": "cloud/work/large_hud_marker/compiler/root_m2c_complete.c",
-    "sym": "game_results_input",
+    "sym": "results_menu_row_blit_update",
     "flavour": "slice",
     "sig": "i",
     "ret": "i",
@@ -886,9 +886,9 @@
   ],
   "state": "PASS",
   "chosen": "v2",
-  "file": "gen/game_results_input.c"
+  "file": "gen/results_menu_row_blit_update.c"
  },
- "save_write_data": {
+ "blast_effect_spawn": {
   "addr": 2148200556,
   "size": 1200,
   "live": [
@@ -902,8 +902,8 @@
    {
     "tag": "vo",
     "kind": "override",
-    "path": "gamecore/wave2/ui/overrides/save_write_data.c",
-    "sym": "save_write_data",
+    "path": "gamecore/wave2/ui/overrides/blast_effect_spawn.c",
+    "sym": "blast_effect_spawn",
     "flavour": "hand",
     "sig": "iifi",
     "ret": "v",
@@ -919,7 +919,7 @@
     "tag": "v0",
     "kind": "draft_c",
     "path": "src/game/game.c",
-    "sym": "save_write_data",
+    "sym": "blast_effect_spawn",
     "flavour": "slice",
     "sig": "i",
     "ret": "v",
@@ -928,17 +928,17 @@
     "total": 7,
     "ref_changed": 698,
     "ref_max_instr": 10100,
-    "note": "save_write_data~v0(entry)@save_write_data_0.bin.gz #1: diff 154 B ret same",
+    "note": "blast_effect_spawn~v0(entry)@save_write_data_0.bin.gz #1: diff 154 B ret same",
     "rejected": [
      "1 params, ROM reads 4 o32 arg regs (a0,a1,a2,a3)",
-     "incomplete: ROM calls math_utility, scene_node_create, scene_node_free, effect_node_alloc, car_explosion_spawn, voice_play_3d, the C never does"
+     "incomplete: ROM calls mat3_copy, scene_node_create, scene_node_free, effect_node_alloc, car_explosion_spawn, voice_play_3d, the C never does"
     ]
    },
    {
     "tag": "v1",
     "kind": "attempt",
-    "path": "work/game/physics/save_write_data/base.c",
-    "sym": "save_write_data",
+    "path": "work/game/physics/blast_effect_spawn/base.c",
+    "sym": "blast_effect_spawn",
     "flavour": "slice",
     "sig": "",
     "ret": "v",
@@ -947,16 +947,16 @@
     "total": 7,
     "ref_changed": 698,
     "ref_max_instr": 10100,
-    "note": "save_write_data~v1(entry)@save_write_data_0.bin.gz #1: diff 92 B ret same",
+    "note": "blast_effect_spawn~v1(entry)@save_write_data_0.bin.gz #1: diff 92 B ret same",
     "rejected": [
      "0 params, ROM reads 4 o32 arg regs (a0,a1,a2,a3)",
-     "incomplete: ROM calls math_utility, scene_node_create, scene_node_free, effect_node_alloc, car_explosion_spawn, voice_play_3d, the C never does"
+     "incomplete: ROM calls mat3_copy, scene_node_create, scene_node_free, effect_node_alloc, car_explosion_spawn, voice_play_3d, the C never does"
     ]
    }
   ],
   "state": "PASS",
   "chosen": "vo",
-  "file": "gen/save_write_data.c"
+  "file": "gen/blast_effect_spawn.c"
  },
  "input_init": {
   "addr": 2148429880,
@@ -1641,7 +1641,7 @@
     "ref_max_instr": 0,
     "note": "",
     "rejected": [
-     "incomplete: ROM calls 8000697C, heap_alloc_clear, pak_block_checksum, the C never does"
+     "incomplete: ROM calls 8000697C, heap_handle_alloc, pak_block_checksum, the C never does"
     ]
    },
    {
@@ -1705,7 +1705,7 @@
     "note": "race_respawn_place~v0<-800E543C@battle_k1.bin.gz #1: diff 729 B ret same",
     "rejected": [
      "0 params, ROM reads 1 o32 arg regs (a0)",
-     "incomplete: ROM calls 800015BC, 80008730, 800088F0, math_utility, vec3_mul_mat3, mat3_rot02, the C never does (+11)"
+     "incomplete: ROM calls 800015BC, 80008730, 800088F0, mat3_copy, vec3_mul_mat3, mat3_rot02, the C never does (+11)"
     ]
    },
    {
@@ -1724,7 +1724,7 @@
     "note": "race_respawn_place~v1<-800E543C@battle_k1.bin.gz #1: diff 729 B ret same",
     "rejected": [
      "0 params, ROM reads 1 o32 arg regs (a0)",
-     "incomplete: ROM calls 800015BC, 80008730, 800088F0, math_utility, vec3_mul_mat3, mat3_rot02, the C never does (+11)"
+     "incomplete: ROM calls 800015BC, 80008730, 800088F0, mat3_copy, vec3_mul_mat3, mat3_rot02, the C never does (+11)"
     ]
    },
    {
@@ -1834,7 +1834,7 @@
    {
     "tag": "v0",
     "kind": "draft_c",
-    "path": "src/blob/groups/menu_save_options/group.c",
+    "path": "src/blob/groups/profile_slots_init/group.c",
     "sym": "pak_note_check_repair",
     "flavour": "slice",
     "sig": "ii",
@@ -1850,7 +1850,7 @@
    {
     "tag": "v1",
     "kind": "draft_c",
-    "path": "src/blob/groups/menu_save_options/group.c",
+    "path": "src/blob/groups/profile_slots_init/group.c",
     "sym": "pak_note_check_repair",
     "flavour": "whole",
     "sig": "ii",
@@ -1998,7 +1998,7 @@
    {
     "tag": "v0",
     "kind": "draft_c",
-    "path": "src/blob/groups/menu_save_options/group.c",
+    "path": "src/blob/groups/profile_slots_init/group.c",
     "sym": "profile_note_create",
     "flavour": "slice",
     "sig": "ii",
@@ -2014,7 +2014,7 @@
    {
     "tag": "v1",
     "kind": "draft_c",
-    "path": "src/blob/groups/menu_save_options/group.c",
+    "path": "src/blob/groups/profile_slots_init/group.c",
     "sym": "profile_note_create",
     "flavour": "whole",
     "sig": "ii",
@@ -2074,7 +2074,7 @@
     "note": "text_font_set~v1(entry)@slot_state_setup_0.bin.gz #1: diff 3 B ret same",
     "rejected": [
      "void, but ROM callers use v0",
-     "incomplete: ROM calls res_slot_activate, res_slot_find, res_request, sound_update_channel, text_spacing_set, the C never does"
+     "incomplete: ROM calls res_slot_activate, res_slot_find, res_request, text_font_tables_refresh, text_spacing_set, the C never does"
     ]
    },
    {
@@ -2319,7 +2319,7 @@
   "chosen": "v0",
   "file": "gen/mainui_ncols_update.c"
  },
- "attract_mode_handler": {
+ "prompt_box_title_draw": {
   "addr": 2148386956,
   "size": 264,
   "live": [
@@ -2331,8 +2331,8 @@
    {
     "tag": "vo",
     "kind": "override",
-    "path": "gamecore/wave2/ui/overrides/attract_mode_handler.c",
-    "sym": "attract_mode_handler",
+    "path": "gamecore/wave2/ui/overrides/prompt_box_title_draw.c",
+    "sym": "prompt_box_title_draw",
     "flavour": "hand",
     "sig": "iii",
     "ret": "v",
@@ -2347,8 +2347,8 @@
    {
     "tag": "v0",
     "kind": "attempt",
-    "path": "work/game/ai/attract_mode_handler/base.c",
-    "sym": "attract_mode_handler",
+    "path": "work/game/ai/prompt_box_title_draw/base.c",
+    "sym": "prompt_box_title_draw",
     "flavour": "slice",
     "sig": "",
     "ret": "v",
@@ -2359,15 +2359,15 @@
     "ref_max_instr": 0,
     "note": "",
     "rejected": [
-     "incomplete: ROM calls 80007270, 800075E0, text_font_set, text_color_set, camera_auto_follow, the C never does"
+     "incomplete: ROM calls 80007270, 800075E0, text_font_set, text_color_set, text_draw_wrapped, the C never does"
     ]
    }
   ],
   "state": "SYNTH-PASS",
   "chosen": "vo",
-  "file": "unvalidated/attract_mode_handler.c"
+  "file": "unvalidated/prompt_box_title_draw.c"
  },
- "attract_demo_handler": {
+ "prompt_box_title_three_options_draw": {
   "addr": 2148387228,
   "size": 820,
   "live": [
@@ -2381,8 +2381,8 @@
    {
     "tag": "vo",
     "kind": "override",
-    "path": "gamecore/wave2/ui/overrides/attract_demo_handler.c",
-    "sym": "attract_demo_handler",
+    "path": "gamecore/wave2/ui/overrides/prompt_box_title_three_options_draw.c",
+    "sym": "prompt_box_title_three_options_draw",
     "flavour": "hand",
     "sig": "iiiiiiii",
     "ret": "v",
@@ -2397,8 +2397,8 @@
    {
     "tag": "v0",
     "kind": "attempt",
-    "path": "work/game/ai/attract_demo_handler/base.c",
-    "sym": "attract_demo_handler",
+    "path": "work/game/ai/prompt_box_title_three_options_draw/base.c",
+    "sym": "prompt_box_title_three_options_draw",
     "flavour": "slice",
     "sig": "",
     "ret": "v",
@@ -2415,9 +2415,9 @@
   ],
   "state": "SYNTH-PASS",
   "chosen": "vo",
-  "file": "unvalidated/attract_demo_handler.c"
+  "file": "unvalidated/prompt_box_title_three_options_draw.c"
  },
- "attract_video_handler": {
+ "prompt_box_title_two_options_draw": {
   "addr": 2148388340,
   "size": 692,
   "live": [
@@ -2430,8 +2430,8 @@
    {
     "tag": "vo",
     "kind": "override",
-    "path": "gamecore/wave2/ui/overrides/attract_video_handler.c",
-    "sym": "attract_video_handler",
+    "path": "gamecore/wave2/ui/overrides/prompt_box_title_two_options_draw.c",
+    "sym": "prompt_box_title_two_options_draw",
     "flavour": "hand",
     "sig": "iiii",
     "ret": "v",
@@ -2446,8 +2446,8 @@
    {
     "tag": "v0",
     "kind": "attempt",
-    "path": "work/game/ai/attract_video_handler/base.c",
-    "sym": "attract_video_handler",
+    "path": "work/game/ai/prompt_box_title_two_options_draw/base.c",
+    "sym": "prompt_box_title_two_options_draw",
     "flavour": "slice",
     "sig": "",
     "ret": "v",
@@ -2456,7 +2456,7 @@
     "total": 8,
     "ref_changed": 472,
     "ref_max_instr": 34443,
-    "note": "attract_video_handler~v0(entry)@attract_video_handler_0.bin.gz #1: diff 173 B ret same",
+    "note": "prompt_box_title_two_options_draw~v0(entry)@attract_video_handler_0.bin.gz #1: diff 173 B ret same",
     "rejected": [
      "incomplete: ROM calls 80007270, 800075E0, text_line_height, text_font_set, text_draw, text_color_set, the C never does (+1)"
     ]
@@ -2464,7 +2464,7 @@
   ],
   "state": "PASS",
   "chosen": "vo",
-  "file": "gen/attract_video_handler.c"
+  "file": "gen/prompt_box_title_two_options_draw.c"
  },
  "prompt_box_text_draw": {
   "addr": 2148389056,
@@ -2533,7 +2533,7 @@
     "note": "AnimateSpeed~v0(entry)@explosion_effect_0.bin.gz #1: diff 30 B ret same",
     "rejected": [
      "0 params, ROM reads 1 o32 arg regs (a0)",
-     "incomplete: ROM calls 80007270, 800075E0, sound_update_channel, text_font_set, text_depth_set, text_draw, the C never does (+2)"
+     "incomplete: ROM calls 80007270, 800075E0, text_font_tables_refresh, text_font_set, text_depth_set, text_draw, the C never does (+2)"
     ]
    }
   ],
@@ -2568,7 +2568,7 @@
   "chosen": "vo",
   "file": "gen/results_standings_stunt_draw.c"
  },
- "control_settings": {
+ "prompt_box_update": {
   "addr": 2148390060,
   "size": 2552,
   "live": [
@@ -2583,7 +2583,7 @@
     "tag": "v0",
     "kind": "draft_c",
     "path": "src/blob/groups/codex_control_settings_a4/group.c",
-    "sym": "control_settings",
+    "sym": "prompt_box_update",
     "flavour": "slice",
     "sig": "iiiii",
     "ret": "v",
@@ -2599,7 +2599,7 @@
     "tag": "v1",
     "kind": "draft_c",
     "path": "src/blob/groups/codex_control_settings_a4/group.c",
-    "sym": "control_settings",
+    "sym": "prompt_box_update",
     "flavour": "whole",
     "sig": "iiiii",
     "ret": "v",
@@ -2614,8 +2614,8 @@
    {
     "tag": "v2",
     "kind": "attempt",
-    "path": "work/game/ai/control_settings/base.c",
-    "sym": "control_settings",
+    "path": "work/game/ai/prompt_box_update/base.c",
+    "sym": "prompt_box_update",
     "flavour": "slice",
     "sig": "",
     "ret": "v",
@@ -2624,7 +2624,7 @@
     "total": 8,
     "ref_changed": 464,
     "ref_max_instr": 39723,
-    "note": "control_settings~v2(entry)@control_settings_0.bin.gz #1: diff 193 B ret same",
+    "note": "prompt_box_update~v2(entry)@control_settings_0.bin.gz #1: diff 193 B ret same",
     "rejected": [
      "0 params, ROM reads 4 o32 arg regs (a0,a1,a2,a3)",
      "incomplete: ROM calls 80004990, 80007270, 800075E0, snd_play, text_width, text_font_set, the C never does (+16)"
@@ -2643,7 +2643,7 @@
     "total": 8,
     "ref_changed": 464,
     "ref_max_instr": 39723,
-    "note": "control_settings~v3(entry)@control_settings_0.bin.gz #1: diff 193 B ret same",
+    "note": "prompt_box_update~v3(entry)@control_settings_0.bin.gz #1: diff 193 B ret same",
     "rejected": [
      "0 params, ROM reads 4 o32 arg regs (a0,a1,a2,a3)",
      "incomplete: ROM calls 80004990, 80007270, 800075E0, snd_play, text_width, text_font_set, the C never does (+16)"
@@ -2652,9 +2652,9 @@
   ],
   "state": "PASS",
   "chosen": "v1",
-  "file": "gen/control_settings.c"
+  "file": "gen/prompt_box_update.c"
  },
- "attract_or_transition": {
+ "gfx_frame_begin": {
   "addr": 2148457920,
   "size": 2076,
   "live": [],
@@ -2663,8 +2663,8 @@
    {
     "tag": "v0",
     "kind": "attempt",
-    "path": "work/game/menu/attract_or_transition/base.c",
-    "sym": "attract_or_transition",
+    "path": "work/game/menu/gfx_frame_begin/base.c",
+    "sym": "gfx_frame_begin",
     "flavour": "slice",
     "sig": "",
     "ret": "v",
@@ -2673,16 +2673,16 @@
     "total": 46,
     "ref_changed": 1747,
     "ref_max_instr": 902,
-    "note": "attract_or_transition~v0<-800EE5DC@rdram_r3_full.bin.gz #1: diff 38 B ret same",
+    "note": "gfx_frame_begin~v0<-800EE5DC@rdram_r3_full.bin.gz #1: diff 38 B ret same",
     "rejected": [
-     "incomplete: ROM calls 80007D20, 8000D5C0, ui_dl_begin, wheel_render_full, world_trigger_check, the C never does"
+     "incomplete: ROM calls 80007D20, 8000D5C0, ui_dl_begin, split_views_setup_2p_narrow, text_style_reset, the C never does"
     ]
    },
    {
     "tag": "v1",
     "kind": "attempt",
     "path": "cloud/work/near_miss_B136/attract_or_transition_O2.c",
-    "sym": "attract_or_transition",
+    "sym": "gfx_frame_begin",
     "flavour": "slice",
     "sig": "",
     "ret": "v",
@@ -2698,7 +2698,7 @@
     "tag": "v2",
     "kind": "attempt",
     "path": "cloud/work/near_miss_B136/attract_or_transition_dispatch.c",
-    "sym": "attract_or_transition",
+    "sym": "gfx_frame_begin",
     "flavour": "slice",
     "sig": "",
     "ret": "v",
@@ -2713,7 +2713,7 @@
   ],
   "state": "PASS",
   "chosen": "v1",
-  "file": "gen/attract_or_transition.c"
+  "file": "gen/gfx_frame_begin.c"
  },
  "pak_error_box": {
   "addr": 2148393484,
@@ -2811,7 +2811,7 @@
     "ref_max_instr": 33,
     "note": "",
     "rejected": [
-     "incomplete: ROM calls 80006A00, 80006F30, 80007080, 800075E0, list_insert_before, audio_loop_control, the C never does (+5)"
+     "incomplete: ROM calls 80006A00, 80006F30, 80007080, 800075E0, list_insert_before, heap_block_use_count_adjust, the C never does (+5)"
     ]
    },
    {
@@ -2830,7 +2830,7 @@
     "note": "",
     "rejected": [
      "0 params, ROM reads 4 o32 arg regs (a0,a1,a2,a3)",
-     "incomplete: ROM calls 80006A00, 80006F30, 80007080, 800075E0, list_insert_before, audio_loop_control, the C never does (+5)"
+     "incomplete: ROM calls 80006A00, 80006F30, 80007080, 800075E0, list_insert_before, heap_block_use_count_adjust, the C never does (+5)"
     ]
    },
    {
@@ -3048,7 +3048,7 @@
   "state": "NO-SOURCE",
   "chosen": null
  },
- "debug_collision": {
+ "attract_state_run": {
   "addr": 2148519972,
   "size": 532,
   "live": [],
@@ -3057,8 +3057,8 @@
    {
     "tag": "v0",
     "kind": "attempt",
-    "path": "work/game/race/debug_collision/base.c",
-    "sym": "debug_collision",
+    "path": "work/game/race/attract_state_run/base.c",
+    "sym": "attract_state_run",
     "flavour": "slice",
     "sig": "",
     "ret": "v",
@@ -3067,16 +3067,16 @@
     "total": 12,
     "ref_changed": 8565,
     "ref_max_instr": 107454,
-    "note": "debug_collision~v0<-800FD238@title.bin.gz #1: diff 2461 B ret same",
+    "note": "attract_state_run~v0<-800FD238@title.bin.gz #1: diff 2461 B ret same",
     "rejected": [
-     "incomplete: ROM calls 800014F0, 800015BC, RemoveBlit, NewMultiBlit, entity_audio_update, attract_demo_race, the C never does"
+     "incomplete: ROM calls 800014F0, 800015BC, RemoveBlit, NewMultiBlit, controller_and_player_input_clear, attract_demo_race, the C never does"
     ]
    },
    {
     "tag": "v1",
     "kind": "attempt",
     "path": "cloud/work/ipa-groups/codex_state_caller_a166/caller.c",
-    "sym": "debug_collision",
+    "sym": "attract_state_run",
     "flavour": "slice",
     "sig": "",
     "ret": "v",
@@ -3091,7 +3091,7 @@
   ],
   "state": "PASS",
   "chosen": "v1",
-  "file": "gen/debug_collision.c"
+  "file": "gen/attract_state_run.c"
  },
  "options_screen_draw": {
   "addr": 2148576940,
@@ -3143,7 +3143,7 @@
     "ref_max_instr": 49133,
     "note": "race_state_update~v0(direct)@battle_k1.bin.gz #1: diff 282 B ret same",
     "rejected": [
-     "incomplete: ROM calls 800014F0, 800015BC, 80002790, view_fog_update, car_effects_update, entity_audio_update, the C never does (+27)"
+     "incomplete: ROM calls 800014F0, 800015BC, 80002790, view_fog_update, car_effects_update, controller_and_player_input_clear, the C never does (+27)"
     ]
    },
    {
@@ -3161,7 +3161,7 @@
     "ref_max_instr": 49133,
     "note": "race_state_update~v1(direct)@battle_k1.bin.gz #1: diff 282 B ret same",
     "rejected": [
-     "incomplete: ROM calls 800014F0, 800015BC, 80002790, view_fog_update, car_effects_update, entity_audio_update, the C never does (+27)"
+     "incomplete: ROM calls 800014F0, 800015BC, 80002790, view_fog_update, car_effects_update, controller_and_player_input_clear, the C never does (+27)"
     ]
    },
    {
@@ -3238,7 +3238,7 @@
     "ref_max_instr": 0,
     "note": "",
     "rejected": [
-     "incomplete: ROM calls ui_frame_draw, PhysicsObjectList_Update, RemoveBlit, NewMultiBlit, Effects_UpdateEmitters, process_inputs, the C never does (+8)"
+     "incomplete: ROM calls ui_frame_draw, PhysicsObjectList_Update, RemoveBlit, NewMultiBlit, view_records_update, process_inputs, the C never does (+8)"
     ]
    }
   ],

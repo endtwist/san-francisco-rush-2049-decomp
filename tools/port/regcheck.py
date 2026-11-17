@@ -16,7 +16,7 @@ Checks, each an ERROR unless allow-listed in tools/port/data/regcheck_allow.txt:
             ported/hand/*_adapters.mk and game/boot/*.c), including calls through a file's own
             wrapper macros (`#define CI(addr, sig, ...) pp_call_i(addr, sig, ...)`): a value read from a
             void port is 0 in production, while the lane's own oracle ran the callee as ROM code and saw
-            the ROM's v0 (the engine_rpm_calc bug, references/race-rules.md)
+            the ROM's v0 (the scene_node_create_for_views bug, references/race-rules.md)
   IPAMAP    two IPA register maps (any lane's ipa/argmap/capture map file) give
             the same ROM address different register orders: the lanes disagree on
             the PPArg order of that function (the 0x800B6788 class of bug)

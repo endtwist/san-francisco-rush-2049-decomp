@@ -192,7 +192,7 @@ void stunt_results_draw(void)
                     u32 rec = 0x8014A118u + 0x4Cu * (u32)c;
                     colour(pp_ld_u32(0x801146A8u + 4u * (u32)c));
                     s2 = pp_ld_u32(pp_ld_u32(rec - 4)) + 0x14;
-                    CV(0x800BE7BCu, "iii", "race_position_update", 3, A(fp + 0x70), A(s2), A(0x3C));
+                    CV(0x800BE7BCu, "iii", "text_ellipsize_to_width", 3, A(fp + 0x70), A(s2), A(0x3C));
                     text(x + c * 60 + 0x1E, ys + 7, fp + 0x70);
                 } else {
                     if (c == 0) {
@@ -273,7 +273,7 @@ void battle_results_draw(void)
                     s1 = 0x80120354u;
                     colour(4);
                 }
-                CV(0x800BE7BCu, "iii", "race_position_update", 3, A(fp + 0x40), A(s1), A(0x3C));
+                CV(0x800BE7BCu, "iii", "text_ellipsize_to_width", 3, A(fp + 0x40), A(s1), A(0x3C));
                 text(0x64, y, fp + 0x40);
                 continue;
             }

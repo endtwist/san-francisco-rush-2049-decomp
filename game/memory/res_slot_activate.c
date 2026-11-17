@@ -1,7 +1,7 @@
 /*
  * res_slot_activate — marks a resource slot active.
  *
- * Calls res_debug_hook, then audio_loop_control(data, 0) on the slot's data word
+ * Calls res_debug_hook, then heap_block_use_count_adjust(data, 0) on the slot's data word
  * (+12), which for a block with no owner slot bumps the lock count so
  * heap_compact leaves the block alone, and sets the slot's active byte (+2).
  * The file includes a private copy of res_debug_hook.
@@ -48,7 +48,7 @@ void pp_res_slot_activate(s32 index)
         u32 slot;
         pp_res_debug_hook(index, 0, 0);
         slot = 0x80156D38u + (u32)index * 20u;
-        pp_call_v(0x800962D4u, "ii", "audio_loop_control", 2, pp_ai(pp_ld_u32(slot + 12 /*ResSlot.data*/)), pp_ai(0));
+        pp_call_v(0x800962D4u, "ii", "heap_block_use_count_adjust", 2, pp_ai(pp_ld_u32(slot + 12 /*ResSlot.data*/)), pp_ai(0));
         do
             {
                 pp_st_u8(slot + 2 /*ResSlot.active*/, 1);

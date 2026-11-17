@@ -36,14 +36,14 @@ void pp_video_options_exit(void)
                     }
                 while (var_s0 != new_var);
                 pp_st_s32(0x8011AC94u, 0);
-                pp_call_v(0x800B45BCu, "i", "sound_handles_clear", 1, pp_ai(0));
+                pp_call_v(0x800B45BCu, "i", "ui_boxes_release_all", 1, pp_ai(0));
                 pp_st_s32(0x8011AD68u, 0);
                 if (pp_ld_s32(0x8011AD34u) != 0)
                     {
                         pp_call_v(0x800B358Cu, "i", "RemoveBlit", 1, pp_ai((u32)pp_ld_s32(0x8011AD34u)));
                         pp_st_s32(0x8011AD34u, 0);
                     }
-                pp_call_v(0x800B557Cu, "", "ambient_sounds_clear", 0);
+                pp_call_v(0x800B557Cu, "", "view_frame_quads_free", 0);
                 pp_st_s8(0x8011AD38u, 0);
                 pp_st_s8(0x8011AD30u, 0);
             }

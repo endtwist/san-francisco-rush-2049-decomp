@@ -188,7 +188,7 @@ static void player_input(u32 fp, s32 p)
     CV(0x800B39BCu, "iiiii", "ui_box_move", 5, A(pp_ld_u32(0x803B9FC0u + 4u * (u32)p)), A(0xFFFFFFECu), A(0), A(0xFFFFFFF6u), A(0xA));
     u32 e = pp_ld_u32(rec + 4);
     if (e & 3) {
-        CV(0x800B5FC4u, "i", "resource_type_select", 1, A(e));
+        CV(0x800B5FC4u, "i", "menu_input_sound_play", 1, A(e));
         u32 v0 = 0x80153E88u + 8u * (u32)p;
         pp_st_u8(CONF(p), 1);
         pp_st_u8(v0 + 6, 0xA0);
@@ -360,7 +360,7 @@ static void player_input(u32 fp, s32 p)
                 pp_st_s16(b, 0);
                 a2 = pp_ld_s16(b);
             }
-            CV(0x800B2658u, "iii", "sfx_stop", 3, A((u32)car), A((u32)p), A((u32)a2));
+            CV(0x800B2658u, "iii", "car_part_texture_set", 3, A((u32)car), A((u32)p), A((u32)a2));
             break;
         }
         case 16: case 17: case 18: {   /* the list cursors 0x8015269C + 4 (kind - 16): 0x8039E200 (s1 cursor, s2 d) */
@@ -371,7 +371,7 @@ static void player_input(u32 fp, s32 p)
         }
         default: break;
         }
-        if (pp_ld_u32(fp + 0x100) != 0) CV(0x800B5F88u, "i", "audio_doppler", 1, A(pp_ld_u32(rec + 0xC)));
+        if (pp_ld_u32(fp + 0x100) != 0) CV(0x800B5F88u, "i", "menu_input_sound_leftright", 1, A(pp_ld_u32(rec + 0xC)));
     }
 window:
     {
@@ -497,10 +497,10 @@ void fe_car_screen(void)
     CV(0x800C92DCu, "ff", "speed_mode0_wrapper", 2, pp_af(0.0f), pp_af(3.0f));
     CV(0x800B5570u, "i", "set_next_game_state", 1, A(0x40000));
     leave();
-    if (pp_ld_s32(MODE) == 3) CV(0x800F34D8u, "", "net_session_update", 0);
+    if (pp_ld_s32(MODE) == 3) CV(0x800F34D8u, "", "circuit_session_rebuild", 0);
     if (pp_ld_s32(MODE) == 2) {
         for (u32 s0 = pp_ld_u32(0x80152028u); s0 != 0; s0 = pp_ld_u32(pp_ld_u32(s0)))
-            CV(0x800CBE8Cu, "i", "menu_transition", 1, A(s0));
+            CV(0x800CBE8Cu, "i", "ghost_entry_images_release", 1, A(s0));
         s32 n = pp_ld_s8(0x803BA00Cu);
         for (int pass = 0; pass < 2; pass++)
             for (s32 k = 1; k < n; k++) {

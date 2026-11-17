@@ -1,7 +1,7 @@
 /*
  * slot_deactivate — marks a resource slot inactive.
  *
- * Calls res_debug_hook, then audio_loop_control(data, 1) on the slot's data word
+ * Calls res_debug_hook, then heap_block_use_count_adjust(data, 1) on the slot's data word
  * (+12), which for a block with no owner slot drops the lock count, and clears
  * the slot's active byte (+2). The file includes a private copy of
  * res_debug_hook.
@@ -48,7 +48,7 @@ void pp_slot_deactivate(s32 index)
         u32 slot;
         pp_res_debug_hook(index, 0, 0);
         slot = 0x80156D38u + (u32)index * 20u;
-        pp_call_v(0x800962D4u, "ii", "audio_loop_control", 2, pp_ai(pp_ld_u32(slot + 12 /*ResSlot.data*/)), pp_ai(1));
+        pp_call_v(0x800962D4u, "ii", "heap_block_use_count_adjust", 2, pp_ai(pp_ld_u32(slot + 12 /*ResSlot.data*/)), pp_ai(1));
         do
             {
                 pp_st_u8(slot + 2 /*ResSlot.active*/, 0);

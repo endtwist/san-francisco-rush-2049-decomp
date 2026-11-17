@@ -4,28 +4,28 @@
 # the port agrees and the line adds evidence: ROM-written bytes for a VACUOUS function, or ROM branch
 # outcomes / a second dump for a function below V2. Re-run after the gate: python3 tools/port/evidence_ctx.py
 direct pak_note_image_free ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 0x80140C10 patch=w:80146298:0  # evidence v2: read, +1 branch outcomes
-capture Input_SetPadEnabledFlag ${ROOT}/dumps/m64ctl/rdram_menu.bin 800B3704 1 0 regs=a1:1  # evidence vacuous: arg, ROM writes 1 B
-capture Input_SetPadEnabledFlag ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 800B3704 1 0 regs=a1:1  # evidence vacuous: arg, ROM writes 1 B
-capture Input_SetPadEnabledFlag ${ROOT}/dumps/m64ctl/b3.bin 800B3704 1 0 regs=a1:1  # evidence vacuous: arg, ROM writes 1 B
-capture Input_SetPadEnabledFlag ${ROOT}/dumps/m64ctl/test_d.bin 800B3704 1 0 regs=a1:1  # evidence vacuous: arg, ROM writes 1 B
-capture Input_SetPadEnabledFlag ${ROOT}/dumps/m64ctl/rdram_menu.bin 800B3704 1 0 patch=w:80141824:FFFFFFFF  # evidence vacuous: poison, ROM writes 1 B
-capture Input_SetPadEnabledFlag ${ROOT}/dumps/m64ctl/rdram_menu.bin 800B3704 1 0 patch=b:80141825:80  # evidence vacuous: read, ROM writes 1 B
-capture Input_SetPadEnabledFlag ${ROOT}/dumps/m64ctl/rdram_menu.bin 800B3704 1 0 regs=a0:60  # evidence vacuous: arg, ROM writes 1 B
-capture Input_SetPadEnabledFlag ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 800B3704 1 0 patch=w:80140C64:FFFFFFFF  # evidence vacuous: poison, ROM writes 1 B
-capture Input_SetPadEnabledFlag ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 800B3704 1 0 patch=b:80140C65:80  # evidence vacuous: read, ROM writes 1 B
-capture Input_SetPadEnabledFlag ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 800B3704 1 0 regs=a0:2  # evidence vacuous: arg, ROM writes 1 B
-capture Input_SetPadEnabledFlag ${ROOT}/dumps/m64ctl/b3.bin 800B3704 1 0 patch=w:80140C04:FFFFFFFF  # evidence vacuous: poison, ROM writes 1 B
-capture Input_SetPadEnabledFlag ${ROOT}/dumps/m64ctl/b3.bin 800B3704 1 0 patch=b:80140C05:80  # evidence vacuous: read, ROM writes 1 B
-capture Input_SetPadSecondaryFlag ${ROOT}/dumps/m64ctl/a1.bin 800B3704 1 0 regs=a1:1  # evidence vacuous: arg, ROM writes 1 B
-capture Input_SetPadSecondaryFlag ${ROOT}/dumps/m64ctl/a1.bin 800B3704 1 0 patch=w:80140C04:FFFFFFFF  # evidence vacuous: poison, ROM writes 1 B
+capture blit_slot_callback_flag_set ${ROOT}/dumps/m64ctl/rdram_menu.bin 800B3704 1 0 regs=a1:1  # evidence vacuous: arg, ROM writes 1 B
+capture blit_slot_callback_flag_set ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 800B3704 1 0 regs=a1:1  # evidence vacuous: arg, ROM writes 1 B
+capture blit_slot_callback_flag_set ${ROOT}/dumps/m64ctl/b3.bin 800B3704 1 0 regs=a1:1  # evidence vacuous: arg, ROM writes 1 B
+capture blit_slot_callback_flag_set ${ROOT}/dumps/m64ctl/test_d.bin 800B3704 1 0 regs=a1:1  # evidence vacuous: arg, ROM writes 1 B
+capture blit_slot_callback_flag_set ${ROOT}/dumps/m64ctl/rdram_menu.bin 800B3704 1 0 patch=w:80141824:FFFFFFFF  # evidence vacuous: poison, ROM writes 1 B
+capture blit_slot_callback_flag_set ${ROOT}/dumps/m64ctl/rdram_menu.bin 800B3704 1 0 patch=b:80141825:80  # evidence vacuous: read, ROM writes 1 B
+capture blit_slot_callback_flag_set ${ROOT}/dumps/m64ctl/rdram_menu.bin 800B3704 1 0 regs=a0:60  # evidence vacuous: arg, ROM writes 1 B
+capture blit_slot_callback_flag_set ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 800B3704 1 0 patch=w:80140C64:FFFFFFFF  # evidence vacuous: poison, ROM writes 1 B
+capture blit_slot_callback_flag_set ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 800B3704 1 0 patch=b:80140C65:80  # evidence vacuous: read, ROM writes 1 B
+capture blit_slot_callback_flag_set ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 800B3704 1 0 regs=a0:2  # evidence vacuous: arg, ROM writes 1 B
+capture blit_slot_callback_flag_set ${ROOT}/dumps/m64ctl/b3.bin 800B3704 1 0 patch=w:80140C04:FFFFFFFF  # evidence vacuous: poison, ROM writes 1 B
+capture blit_slot_callback_flag_set ${ROOT}/dumps/m64ctl/b3.bin 800B3704 1 0 patch=b:80140C05:80  # evidence vacuous: read, ROM writes 1 B
+capture blit_slot_flip_flag_set ${ROOT}/dumps/m64ctl/a1.bin 800B3704 1 0 regs=a1:1  # evidence vacuous: arg, ROM writes 1 B
+capture blit_slot_flip_flag_set ${ROOT}/dumps/m64ctl/a1.bin 800B3704 1 0 patch=w:80140C04:FFFFFFFF  # evidence vacuous: poison, ROM writes 1 B
 capture snd_voice_start ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 80098554 1 0 args=s0,f20,f22 patch=w:8002C5DC:5A5A5A5A,w:80038370:5A5A5A5A,w:80038374:5A5A5A5A,w:80038380:5A5A5A5A,w:80042630:5A5A5A5A,w:80042634:5A5A5A5A,w:8004263C:5A5A5A5A,w:80042640:5A5A5A5A,w:800426A0:5A5A5A5A,w:8004C058:5A5A5A5A,w:8004C05C:5A5A5A5A,w:8004C060:5A5A5A5A,w:8004C068:5A5A5A5A,w:8004C06C:5A5A5A5A,w:8004C070:5A5A5A5A,w:8004C07C:5A5A5A5A,w:8004C080:5A5A5A5A,w:8004C084:5A5A5A5A,w:8004C0A4:5A5A5A5A,w:8004C0A8:5A5A5A5A,w:8004C0AC:5A5A5A5A,w:8004C0B8:5A5A5A5A,w:8004C0BC:5A5A5A5A,w:8004C0F4:5A5A5A5A,w:8004C110:5A5A5A5A,w:8004C114:5A5A5A5A,w:8004C118:5A5A5A5A,w:80050444:5A5A5A5A,w:80050478:5A5A5A5A,w:800504C0:5A5A5A5A,w:800504C8:5A5A5A5A,w:800504CC:5A5A5A5A,w:80050644:5A5A5A5A,w:80050A4C:5A5A5A5A,w:80050A84:5A5A5A5A,w:80050AB0:5A5A5A5A,w:80050AB4:5A5A5A5A,w:80050AB8:5A5A5A5A,w:80050ABC:5A5A5A5A,w:80050AF0:5A5A5A5A,w:80050C54:5A5A5A5A,w:80050CE0:5A5A5A5A,w:80055084:5A5A5A5A,w:80055088:5A5A5A5A,w:8005508C:5A5A5A5A,w:80055090:5A5A5A5A,w:80055094:5A5A5A5A,w:80055098:5A5A5A5A  # evidence v2: poison, +1 branch outcomes
 direct UpdateActiveObjects ${ROOT}/dumps/m64ctl/cars/car_06.bin patch=w:801466B8:1  # evidence v2: read, +1 branch outcomes
 direct UpdateActiveObjects ${ROOT}/game/frontend/fixtures/title.bin.gz patch=w:80149788:0  # evidence v2: read, +1 branch outcomes
 direct heap_free_locked ${ROOT}/game/frontend/fixtures/title.bin.gz *0x8013FEF4 patch=w:80152778:FFFFFFFF  # evidence v2: second dump (poison)
-capture audio_output_setup ${ROOT}/dumps/m64ctl/a2.bin 800BB02C 1 0 patch=w:8017A648:0  # evidence v2: read, +1 branch outcomes
-direct pak_thread_main ${ROOT}/game/frontend/fixtures/title.bin.gz 0x1 inject=80007270:8002E8E8:8002E8E8:8002E8E8 ignore=8002EB48:4  # evidence v2: second dump (arg)
-capture audio_update_a ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 800F64D4 1 0 patch=w:8013E604:0  # evidence v2: read, +1 branch outcomes
-capture audio_update_a ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 800F64D4 1 0 patch=w:8014A160:0  # evidence v2: read, +1 branch outcomes
+capture heap_free_bytes ${ROOT}/dumps/m64ctl/a2.bin 800BB02C 1 0 patch=w:8017A648:0  # evidence v2: read, +1 branch outcomes
+direct rumble_thread_main ${ROOT}/game/frontend/fixtures/title.bin.gz 0x1 inject=80007270:8002E8E8:8002E8E8:8002E8E8 ignore=8002EB48:4  # evidence v2: second dump (arg)
+capture stunt_stats_add ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 800F64D4 1 0 patch=w:8013E604:0  # evidence v2: read, +1 branch outcomes
+capture stunt_stats_add ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 800F64D4 1 0 patch=w:8014A160:0  # evidence v2: read, +1 branch outcomes
 capture ghost_entries_drop ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 800A3640 1 0 regs=a0:80144D5D  # evidence v2: arg, +3 branch outcomes
 capture ghost_entries_drop ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 800A3640 1 0 patch=h:8014A108:2  # evidence v2: read, +2 branch outcomes
 capture ghost_entries_drop ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 800A3640 1 0 patch=w:8012E6E0:00000000  # evidence v2: poison, +1 branch outcomes
@@ -42,23 +42,23 @@ capture game_reckon_all ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov2_st_m6
 capture game_reckon_all ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov2_st_m64-modes_st_abc_created.bin.gz 800E847C 1 0 patch=w:8014CA30:0  # evidence vacuous: read, ROM writes 4 B
 capture game_reckon_all ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov2_st_m64-modes_st_abc_created.bin.gz 800E847C 1 0 patch=w:8014D21C:BED2ACD1  # evidence vacuous: read, ROM writes 1 B
 capture game_reckon_all ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov2_st_m64-modes_st_abc_created.bin.gz 800E847C 1 0 patch=w:8014D21C:3E52ACD1  # evidence vacuous: read, ROM writes 1 B
-capture obj_sound_start_a ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_3700.bin.gz 800B0868 1 0 args=s0 patch=h:8014FD00:0  # evidence v2: read, +2 branch outcomes
+capture anim_object_sound_start_a ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_3700.bin.gz 800B0868 1 0 args=s0 patch=h:8014FD00:0  # evidence v2: read, +2 branch outcomes
 capture anim_path_reset ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_track2rice_race.bin.gz 800B0868 1 0 args=a0,s3 patch=w:80329CD8:1D  # evidence v2: read, +2 branch outcomes
 capture voice_position_set ${ROOT}/dumps/m64ctl/rdram_new.bin 800B0868 1 0 patch=w:80146104:80  # evidence v2: read, +1 branch outcomes
-capture camera_dolly ${ROOT}/dumps/m64ctl/test_d.bin 800E56F8 1 3 patch=w:8014A624:3F800000  # evidence v2: read, +5 branch outcomes
-capture camera_dolly ${ROOT}/dumps/m64ctl/fr_1800.bin 800E6AF8 1 0 patch=w:8014A2E4:BE216149  # evidence v2: read, +2 branch outcomes
-capture camera_dolly ${ROOT}/dumps/m64ctl/rdram_race3.bin 800E56F8 1 3 patch=w:8014A7B4:0  # evidence v2: read, +2 branch outcomes
-capture camera_dolly ${ROOT}/dumps/m64ctl/fr_1800.bin 800E6AF8 1 0 patch=w:8014A6C8:FFFFFFFF  # evidence v2: poison, +1 branch outcomes
-capture camera_dolly ${ROOT}/dumps/m64ctl/fr_1800.bin 800E6AF8 1 0 patch=w:8014A624:3F800000  # evidence v2: read, +1 branch outcomes
-capture camera_dolly ${ROOT}/dumps/m64ctl/fr_1800.bin 800E6AF8 1 0 patch=w:8014A690:C0266666  # evidence v2: read, +1 branch outcomes
-capture camera_dolly ${ROOT}/dumps/m64ctl/test_d.bin 800E56F8 1 3 patch=w:8014A798:C57F0000  # evidence v2: read, +1 branch outcomes
-capture camera_dolly ${ROOT}/dumps/m64ctl/test_d.bin 800E56F8 1 3 patch=w:8014A7A4:0  # evidence v2: read, +1 branch outcomes
-capture camera_dolly ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800E6AF8 1 2 patch=w:8014A884:3F822222  # evidence v2: read, +1 branch outcomes
-capture obj_sound_start_b ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_5700.bin.gz 800B0868 1 1 args=s0 patch=b:8014F264:0  # evidence v2: read, +5 branch outcomes
-capture obj_sound_start_b ${ROOT}/dumps/m64ctl/ai_live.bin 800B0868 1 0 args=s0 patch=b:8014E704:3  # evidence v2: read, +2 branch outcomes
-capture camera_reset ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_obstacle1_t04.bin.gz 800BC1E8 1 0 patch=b:8014978C:11  # evidence v2: read, +1 branch outcomes
-capture camera_reset ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle3_race.bin.gz 800BC1E8 1 0 patch=b:8014978C:9  # evidence v2: read, +1 branch outcomes
-capture camera_reset ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle3_race.bin.gz 800BC1E8 1 0 patch=b:8014978C:7  # evidence v2: read, +1 branch outcomes
+capture tire_friction_circle ${ROOT}/dumps/m64ctl/test_d.bin 800E56F8 1 3 patch=w:8014A624:3F800000  # evidence v2: read, +5 branch outcomes
+capture tire_friction_circle ${ROOT}/dumps/m64ctl/fr_1800.bin 800E6AF8 1 0 patch=w:8014A2E4:BE216149  # evidence v2: read, +2 branch outcomes
+capture tire_friction_circle ${ROOT}/dumps/m64ctl/rdram_race3.bin 800E56F8 1 3 patch=w:8014A7B4:0  # evidence v2: read, +2 branch outcomes
+capture tire_friction_circle ${ROOT}/dumps/m64ctl/fr_1800.bin 800E6AF8 1 0 patch=w:8014A6C8:FFFFFFFF  # evidence v2: poison, +1 branch outcomes
+capture tire_friction_circle ${ROOT}/dumps/m64ctl/fr_1800.bin 800E6AF8 1 0 patch=w:8014A624:3F800000  # evidence v2: read, +1 branch outcomes
+capture tire_friction_circle ${ROOT}/dumps/m64ctl/fr_1800.bin 800E6AF8 1 0 patch=w:8014A690:C0266666  # evidence v2: read, +1 branch outcomes
+capture tire_friction_circle ${ROOT}/dumps/m64ctl/test_d.bin 800E56F8 1 3 patch=w:8014A798:C57F0000  # evidence v2: read, +1 branch outcomes
+capture tire_friction_circle ${ROOT}/dumps/m64ctl/test_d.bin 800E56F8 1 3 patch=w:8014A7A4:0  # evidence v2: read, +1 branch outcomes
+capture tire_friction_circle ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800E6AF8 1 2 patch=w:8014A884:3F822222  # evidence v2: read, +1 branch outcomes
+capture anim_object_sound_start_b ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_5700.bin.gz 800B0868 1 1 args=s0 patch=b:8014F264:0  # evidence v2: read, +5 branch outcomes
+capture anim_object_sound_start_b ${ROOT}/dumps/m64ctl/ai_live.bin 800B0868 1 0 args=s0 patch=b:8014E704:3  # evidence v2: read, +2 branch outcomes
+capture view_scene_nodes_create ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_obstacle1_t04.bin.gz 800BC1E8 1 0 patch=b:8014978C:11  # evidence v2: read, +1 branch outcomes
+capture view_scene_nodes_create ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle3_race.bin.gz 800BC1E8 1 0 patch=b:8014978C:9  # evidence v2: read, +1 branch outcomes
+capture view_scene_nodes_create ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle3_race.bin.gz 800BC1E8 1 0 patch=b:8014978C:7  # evidence v2: read, +1 branch outcomes
 capture font_char_width ${ROOT}/dumps/m64ctl/test_d.bin 800DD0C0 1 3 patch=w:8017A6A0:80218A21  # evidence vacuous: read, ROM writes 180 B
 capture font_char_width ${ROOT}/dumps/m64ctl/full_b.bin 801084D4 1 1 patch=w:8017A6B4:8021E921  # evidence vacuous: read, ROM writes 32 B
 capture font_char_width ${ROOT}/dumps/m64ctl/full_b.bin 801084D4 1 1 patch=w:80149780:10  # evidence vacuous: read, ROM writes 390 B
@@ -72,18 +72,18 @@ capture font_char_width ${ROOT}/dumps/m64ctl/test_d.bin 800DD0C0 1 3 patch=w:801
 capture font_char_width ${ROOT}/dumps/m64ctl/test_d.bin 800DD0C0 1 3 patch=w:801497F0:80218A21  # evidence vacuous: read, ROM writes 1 B
 capture font_char_width ${ROOT}/dumps/m64ctl/test_d.bin 800DD0C0 1 3 patch=w:801497F0:0  # evidence vacuous: read, ROM writes 4 B
 capture voice_play_3d ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800D60AC 1 3 patch=w:801461B8:0  # evidence v2: read, +1 branch outcomes
-capture camera_trigger_check ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_5700.bin.gz 800FB2C8 1 0 patch=b:802978FF:10  # evidence v2: read, +9 branch outcomes
-capture camera_trigger_check ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_3700.bin.gz 800FB2C8 1 3 patch=b:8022B94B:10  # evidence v2: read, +3 branch outcomes
-capture camera_trigger_check ${ROOT}/dumps/m64ctl/fr_600.bin 800FB2C8 1 3 patch=h:80248E24:0  # evidence v2: read, +1 branch outcomes
-capture camera_zoom_fov ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_01.bin.gz 800FFDE8 1 0 patch=w:80149780:7  # evidence vacuous: read, ROM writes 507 B
-capture camera_zoom_fov ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800FFDE8 1 0 patch=w:80149B08:5A5A5A5A,w:80149B28:5A5A5A5A  # evidence vacuous: poison, ROM writes 8 B
-capture camera_zoom_fov ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800FFDE8 1 0 patch=w:80149B08:00000000  # evidence vacuous: poison, ROM writes 1 B
-capture camera_zoom_fov ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800FFDE8 1 0 patch=w:80149B08:FFFFFFFF  # evidence vacuous: poison, ROM writes 4 B
-capture camera_zoom_fov ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800FFDE8 1 0 patch=w:80149B28:FFFFFFFF  # evidence vacuous: poison, ROM writes 4 B
-capture camera_zoom_fov ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800FFDE8 1 0 patch=w:8017A6A8:8021BF81  # evidence vacuous: read, ROM writes 180 B
-capture camera_zoom_fov ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800FFDE8 1 0 patch=w:8017A6A8:8021BF7F  # evidence vacuous: read, ROM writes 180 B
-capture camera_zoom_fov ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_01.bin.gz 800FFDE8 1 0 patch=w:80149780:5  # evidence vacuous: read, ROM writes 437 B
-capture camera_zoom_fov ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_01.bin.gz 800FFDE8 1 0 patch=b:8021AA81:2  # evidence vacuous: read, ROM writes 2 B
+capture trk_surface_probe ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_5700.bin.gz 800FB2C8 1 0 patch=b:802978FF:10  # evidence v2: read, +9 branch outcomes
+capture trk_surface_probe ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_3700.bin.gz 800FB2C8 1 3 patch=b:8022B94B:10  # evidence v2: read, +3 branch outcomes
+capture trk_surface_probe ${ROOT}/dumps/m64ctl/fr_600.bin 800FB2C8 1 3 patch=h:80248E24:0  # evidence v2: read, +1 branch outcomes
+capture text_wrap_line_count ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_01.bin.gz 800FFDE8 1 0 patch=w:80149780:7  # evidence vacuous: read, ROM writes 507 B
+capture text_wrap_line_count ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800FFDE8 1 0 patch=w:80149B08:5A5A5A5A,w:80149B28:5A5A5A5A  # evidence vacuous: poison, ROM writes 8 B
+capture text_wrap_line_count ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800FFDE8 1 0 patch=w:80149B08:00000000  # evidence vacuous: poison, ROM writes 1 B
+capture text_wrap_line_count ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800FFDE8 1 0 patch=w:80149B08:FFFFFFFF  # evidence vacuous: poison, ROM writes 4 B
+capture text_wrap_line_count ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800FFDE8 1 0 patch=w:80149B28:FFFFFFFF  # evidence vacuous: poison, ROM writes 4 B
+capture text_wrap_line_count ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800FFDE8 1 0 patch=w:8017A6A8:8021BF81  # evidence vacuous: read, ROM writes 180 B
+capture text_wrap_line_count ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800FFDE8 1 0 patch=w:8017A6A8:8021BF7F  # evidence vacuous: read, ROM writes 180 B
+capture text_wrap_line_count ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_01.bin.gz 800FFDE8 1 0 patch=w:80149780:5  # evidence vacuous: read, ROM writes 437 B
+capture text_wrap_line_count ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_01.bin.gz 800FFDE8 1 0 patch=b:8021AA81:2  # evidence vacuous: read, ROM writes 2 B
 capture _tr_stored_block ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 800AAE68 1 0 regs=a2:1  # evidence v2: arg, +2 branch outcomes
 capture gen_codes ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov2_st_m64-modes_st_abc_created.bin.gz 800AAE68 1 0 args=t2,t1,a3 patch=w:801249F0:00000000  # evidence v2: poison, +1 branch outcomes
 capture build_tree ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_car_12_race.bin.gz 800AAE68 1 1 pregs=a0:0x80700000,a1:0x900,a2:0x80740000,a3:0x900,sp+16:9,sp+20:10,sp+24:4 args=s4,s7 patch=w:8038628C:00000000  # evidence v2: poison, +1 branch outcomes
@@ -98,7 +98,7 @@ capture InitBlit ${ROOT}/game/frontend/fixtures/mode.bin.gz 800B3704 1 0 patch=w
 capture car_skids_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800B0180 1 0 patch=h:8014A914:0  # evidence v2: read, +4 branch outcomes
 capture car_skids_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800B0180 1 0 regs=a0:1  # evidence v2: arg, +2 branch outcomes
 capture car_skids_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800B0180 1 0 patch=w:801528A8:4479CB7A  # evidence v2: read, +1 branch outcomes
-capture credits_scroll ${ROOT}/dumps/m64ctl/ai_live.bin 800FECA4 1 0 patch=b:80218C18:0  # evidence v2: read, +1 branch outcomes
+capture audio_options_title_box_set ${ROOT}/dumps/m64ctl/ai_live.bin 800FECA4 1 0 patch=b:80218C18:0  # evidence v2: read, +1 branch outcomes
 direct text_color_set ${ROOT}/game/frontend/fixtures/title.bin.gz 0x1 patch=b:80149B49:E7  # evidence v2: second dump (read)
 direct res_slot_activate ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x1a patch=w:80152778:FFFFFFFF  # evidence v2: second dump (poison)
 direct display_list_traverse ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x802A1210 0x80000000 0x80000000 9 0 patch=w:802A12C8:DEFFFFFF  # evidence vacuous: read, ROM writes 1 B
@@ -110,21 +110,21 @@ capture records_tables_clear ${ROOT}/dumps/m64ctl/b2.bin 800C9480 1 0 patch=w:80
 capture records_tables_clear ${ROOT}/dumps/m64ctl/b2.bin 800C9480 1 0 patch=w:80150F94:FFFFFFFF  # evidence vacuous: poison, ROM writes 4 B
 capture records_tables_clear ${ROOT}/dumps/m64ctl/b2.bin 800C9480 1 0 patch=w:80150F98:FFFFFFFF  # evidence vacuous: poison, ROM writes 4 B
 capture records_tables_clear ${ROOT}/dumps/m64ctl/b2.bin 800C9480 1 0 patch=w:80150F9C:FFFFFFFF  # evidence vacuous: poison, ROM writes 4 B
-capture engine_torque_calc ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_obstacle1_t08.bin.gz 800BC1E8 1 2 args=s1 patch=w:801174B4:3FFFFF  # evidence v2: read, +6 branch outcomes
-capture engine_torque_calc ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800B2DF8 1 2 args=s1 patch=w:801174B4:3FFFFF  # evidence v2: read, +2 branch outcomes
-capture engine_torque_calc ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800B2DF8 1 2 args=s1 patch=w:801392C8:0  # evidence v2: read, +1 branch outcomes
-capture engine_torque_calc ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_obstacle1_t08.bin.gz 800BC1E8 1 2 args=s1 patch=w:8012E66C:5A5A5A5A,w:801388B0:5A5A5A5A,w:801388B4:5A5A5A5A,w:801388B8:5A5A5A5A,w:801388BC:5A5A5A5A,w:801388C0:5A5A5A5A,w:801388C4:5A5A5A5A,w:801391F0:5A5A5A5A,w:801392C8:5A5A5A5A,w:8013C308:5A5A5A5A,w:8013F1DC:5A5A5A5A,w:8014D364:5A5A5A5A,w:8014D3C4:5A5A5A5A,w:803268AC:5A5A5A5A,w:803268B4:5A5A5A5A,w:803268BC:5A5A5A5A  # evidence v2: poison, +1 branch outcomes
-capture entity_collision_detect ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_4700.bin.gz 800B0868 1 0 patch=b:80155049:10  # evidence v2: read, +2 branch outcomes
-capture entity_collision_detect ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_4700.bin.gz 800B0868 1 0 patch=b:8014B098:0  # evidence v2: read, +2 branch outcomes
-capture entity_collision_detect ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_4700.bin.gz 800B0868 1 0 patch=w:80132388:5A5A5A5A,w:80155018:5A5A5A5A,w:80155028:5A5A5A5A,w:80155038:5A5A5A5A,w:8015503C:5A5A5A5A,w:80155040:5A5A5A5A,w:80155044:5A5A5A5A,w:80155048:5A5A5A5A,w:8015504C:5A5A5A5A  # evidence v2: poison, +1 branch outcomes
-capture entity_collision_detect ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_4700.bin.gz 800B0868 1 0 patch=b:80155049:0  # evidence v2: read, +1 branch outcomes
-capture entity_collision_detect ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_4700.bin.gz 800B0868 1 0 patch=b:80155048:0  # evidence v2: read, +1 branch outcomes
-capture entity_collision_detect ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_4700.bin.gz 800B0868 1 0 regs=a1:0  # evidence v2: arg, +1 branch outcomes
-direct entity_cull_check ${ROOT}/game/frontend/fixtures/title.bin.gz 0x8037D7F0 0x8037E000 0xff patch=w:8037DED0:80000000  # evidence v2: read, +3 branch outcomes
-direct entity_cull_check ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8037D7F0 0x8037E000 0xff patch=w:8037D9D0:63001001  # evidence v2: read, +1 branch outcomes
-direct entity_cull_check ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8037D7F0 0 0xff  # evidence v2: arg, +1 branch outcomes
-direct entity_flag_check ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_car_12_race.bin.gz 0x80217D2C ipa=s0 poke=80217D39:1:b patch=b:80217D39:0  # evidence v2: read, +1 branch outcomes
-direct entity_flag_check ${ROOT}/game/frontend/fixtures/title.bin.gz 0x80217D2C ipa=s0 poke=80217D39:1:b patch=w:8014980C:00000000  # evidence v2: second dump (poison)
+capture venue_object_node_activate ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_obstacle1_t08.bin.gz 800BC1E8 1 2 args=s1 patch=w:801174B4:3FFFFF  # evidence v2: read, +6 branch outcomes
+capture venue_object_node_activate ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800B2DF8 1 2 args=s1 patch=w:801174B4:3FFFFF  # evidence v2: read, +2 branch outcomes
+capture venue_object_node_activate ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800B2DF8 1 2 args=s1 patch=w:801392C8:0  # evidence v2: read, +1 branch outcomes
+capture venue_object_node_activate ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_obstacle1_t08.bin.gz 800BC1E8 1 2 args=s1 patch=w:8012E66C:5A5A5A5A,w:801388B0:5A5A5A5A,w:801388B4:5A5A5A5A,w:801388B8:5A5A5A5A,w:801388BC:5A5A5A5A,w:801388C0:5A5A5A5A,w:801388C4:5A5A5A5A,w:801391F0:5A5A5A5A,w:801392C8:5A5A5A5A,w:8013C308:5A5A5A5A,w:8013F1DC:5A5A5A5A,w:8014D364:5A5A5A5A,w:8014D3C4:5A5A5A5A,w:803268AC:5A5A5A5A,w:803268B4:5A5A5A5A,w:803268BC:5A5A5A5A  # evidence v2: poison, +1 branch outcomes
+capture explosion_ring_update ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_4700.bin.gz 800B0868 1 0 patch=b:80155049:10  # evidence v2: read, +2 branch outcomes
+capture explosion_ring_update ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_4700.bin.gz 800B0868 1 0 patch=b:8014B098:0  # evidence v2: read, +2 branch outcomes
+capture explosion_ring_update ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_4700.bin.gz 800B0868 1 0 patch=w:80132388:5A5A5A5A,w:80155018:5A5A5A5A,w:80155028:5A5A5A5A,w:80155038:5A5A5A5A,w:8015503C:5A5A5A5A,w:80155040:5A5A5A5A,w:80155044:5A5A5A5A,w:80155048:5A5A5A5A,w:8015504C:5A5A5A5A  # evidence v2: poison, +1 branch outcomes
+capture explosion_ring_update ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_4700.bin.gz 800B0868 1 0 patch=b:80155049:0  # evidence v2: read, +1 branch outcomes
+capture explosion_ring_update ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_4700.bin.gz 800B0868 1 0 patch=b:80155048:0  # evidence v2: read, +1 branch outcomes
+capture explosion_ring_update ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_4700.bin.gz 800B0868 1 0 regs=a1:0  # evidence v2: arg, +1 branch outcomes
+direct dl_image_addrs_rebase ${ROOT}/game/frontend/fixtures/title.bin.gz 0x8037D7F0 0x8037E000 0xff patch=w:8037DED0:80000000  # evidence v2: read, +3 branch outcomes
+direct dl_image_addrs_rebase ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8037D7F0 0x8037E000 0xff patch=w:8037D9D0:63001001  # evidence v2: read, +1 branch outcomes
+direct dl_image_addrs_rebase ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8037D7F0 0 0xff  # evidence v2: arg, +1 branch outcomes
+direct event_free ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_car_12_race.bin.gz 0x80217D2C ipa=s0 poke=80217D39:1:b patch=b:80217D39:0  # evidence v2: read, +1 branch outcomes
+direct event_free ${ROOT}/game/frontend/fixtures/title.bin.gz 0x80217D2C ipa=s0 poke=80217D39:1:b patch=w:8014980C:00000000  # evidence v2: second dump (poison)
 capture snd_params_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 80091F34 1 0 args=a0,f22,f24,f26,f28 patch=w:802162F0:3F800000  # evidence v2: read, +7 branch outcomes
 capture snd_params_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 80091F34 1 0 args=a0,f22,f24,f26,f28 patch=w:802162CC:1  # evidence v2: read, +1 branch outcomes
 capture pak_block_checksum ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 800F43B8 1 0 regs=a1:0  # evidence v2: arg, +1 branch outcomes
@@ -497,12 +497,12 @@ capture debris_object_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_br
 capture object_rotate_by_velocity_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800B0868 1 0 regs=a1:0  # evidence v2: arg, +1 branch outcomes
 direct target_visual_start ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014d43c patch=w:801392C8:0  # evidence v2: read, +1 branch outcomes
 direct audio_frame_callback_clear ${ROOT}/game/frontend/fixtures/title.bin.gz 0x1 patch=w:8011EAA8:5A5A5A5A  # evidence v2: second dump (poison)
-direct graphics_chunk_b ${ROOT}/game/frontend/fixtures/players.bin.gz patch=b:80142760:1  # evidence v2: read, +2 branch outcomes
-direct graphics_chunk_b ${ROOT}/game/frontend/fixtures/players.bin.gz patch=b:80144018:1  # evidence v2: read, +2 branch outcomes
-direct graphics_chunk_b ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-modes_dbg_end.bin.gz patch=w:8013E604:0  # evidence v2: read, +1 branch outcomes
-direct graphics_chunk_b ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-modes_dbg_end.bin.gz patch=h:8014A108:0  # evidence v2: read, +1 branch outcomes
-direct hud_speed_display ${ROOT}/dumps/m64ctl/fr_900.bin 0x1 0x2 f:0.0 f:0.0 0x00000000  # evidence v2: arg, +1 branch outcomes
-direct hud_speed_display ${ROOT}/dumps/m64ctl/fr_900.bin 0x1 0x0 f:0.0 f:0.0 0x00000000  # evidence v2: arg, +1 branch outcomes
+direct profile_obstacle_stats_accumulate ${ROOT}/game/frontend/fixtures/players.bin.gz patch=b:80142760:1  # evidence v2: read, +2 branch outcomes
+direct profile_obstacle_stats_accumulate ${ROOT}/game/frontend/fixtures/players.bin.gz patch=b:80144018:1  # evidence v2: read, +2 branch outcomes
+direct profile_obstacle_stats_accumulate ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-modes_dbg_end.bin.gz patch=w:8013E604:0  # evidence v2: read, +1 branch outcomes
+direct profile_obstacle_stats_accumulate ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-modes_dbg_end.bin.gz patch=h:8014A108:0  # evidence v2: read, +1 branch outcomes
+direct snd_listener_voice_pools_init ${ROOT}/dumps/m64ctl/fr_900.bin 0x1 0x2 f:0.0 f:0.0 0x00000000  # evidence v2: arg, +1 branch outcomes
+direct snd_listener_voice_pools_init ${ROOT}/dumps/m64ctl/fr_900.bin 0x1 0x0 f:0.0 f:0.0 0x00000000  # evidence v2: arg, +1 branch outcomes
 direct path_pos_advance ${ROOT}/game/frontend/fixtures/title.bin.gz 1 -1 0xffffffff 100 0x80700000 0x80700004 patch=w:80700000:5A5A5A5A,w:80700004:5A5A5A5A  # evidence v2: second dump (poison)
 capture voice_is_playing ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-content_car_12_race.bin.gz 800E6AF8 1 1 patch=w:80142730:5A5A5A5A,w:80142734:5A5A5A5A,w:80142768:5A5A5A5A  # evidence vacuous: poison, ROM writes 5 B
 capture voice_is_playing ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-content_car_12_race.bin.gz 800E6AF8 1 1 patch=w:80142734:FFFFFFFF  # evidence vacuous: poison, ROM writes 4 B
@@ -516,15 +516,15 @@ direct voice_is_playing ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-conten
 direct voice_is_playing ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-content_car_10_race.bin.gz 0x1 patch=w:80142730:5A5A5A5A,w:80142734:5A5A5A5A,w:80142768:5A5A5A5A,w:80142738:A5A5A5A5,w:8014276C:A5A5A5A5  # evidence vacuous: poison, ROM writes 5 B
 capture voice_is_playing ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-content_car_08_race.bin.gz 800E6AF8 1 0 patch=w:80142730:5A5A5A5A,w:80142734:5A5A5A5A,w:80142768:5A5A5A5A  # evidence vacuous: poison, ROM writes 5 B
 capture voice_is_playing ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-content_car_08_race.bin.gz 800E6AF8 1 0 patch=w:80142730:5A5A5A5A,w:80142734:5A5A5A5A,w:80142768:5A5A5A5A,w:80142738:A5A5A5A5,w:8014276C:A5A5A5A5  # evidence vacuous: poison, ROM writes 5 B
-direct linear_interp ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0xffffffff 1 patch=b:8014978C:FF  # evidence v2: read, +1 branch outcomes
-direct linear_interp ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0xffffffff 1 patch=w:801174B4:3FFFFF  # evidence v2: read, +1 branch outcomes
+direct track_coin_mark_collected ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0xffffffff 1 patch=b:8014978C:FF  # evidence v2: read, +1 branch outcomes
+direct track_coin_mark_collected ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0xffffffff 1 patch=w:801174B4:3FFFFF  # evidence v2: read, +1 branch outcomes
 direct lookup_with_output ${ROOT}/game/frontend/fixtures/title.bin.gz 0x0 0 0x80149428 patch=w:80149428:5A5A5A5A  # evidence v2: second dump (poison)
 capture init_road ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800E543C 1 0 patch=b:801427A1:1  # evidence v2: read, +1 branch outcomes
-direct menu_item_select ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmN2_07.bin.gz 0x8027A6C0 0x1 patch=w:8027A24C:00000000  # evidence v2: poison, +3 branch outcomes
-direct menu_item_select ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmN2_07.bin.gz 0x8027A6C0 0x1 patch=b:80284E54:0  # evidence v2: read, +3 branch outcomes
-direct menu_item_select ${ROOT}/dumps/m64ctl/cars/car_09.bin 0x802E89A0 0x00000000 patch=w:802E8984:00000000  # evidence v2: poison, +2 branch outcomes
-direct menu_item_select ${ROOT}/dumps/m64ctl/cars/car_09.bin 0x802E89A0 0x00000000 patch=w:802E898C:00000000  # evidence v2: poison, +1 branch outcomes
-direct menu_item_select ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x802E89A0 0x00000000 patch=w:802E0E2C:00000000  # evidence v2: poison, +1 branch outcomes
+direct heap_block_resize ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmN2_07.bin.gz 0x8027A6C0 0x1 patch=w:8027A24C:00000000  # evidence v2: poison, +3 branch outcomes
+direct heap_block_resize ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmN2_07.bin.gz 0x8027A6C0 0x1 patch=b:80284E54:0  # evidence v2: read, +3 branch outcomes
+direct heap_block_resize ${ROOT}/dumps/m64ctl/cars/car_09.bin 0x802E89A0 0x00000000 patch=w:802E8984:00000000  # evidence v2: poison, +2 branch outcomes
+direct heap_block_resize ${ROOT}/dumps/m64ctl/cars/car_09.bin 0x802E89A0 0x00000000 patch=w:802E898C:00000000  # evidence v2: poison, +1 branch outcomes
+direct heap_block_resize ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x802E89A0 0x00000000 patch=w:802E0E2C:00000000  # evidence v2: poison, +1 branch outcomes
 direct ForceApart ${ROOT}/game/frontend/fixtures/title.bin.gz 0x8014A250 0x8014A250 0x8014B260 0x8083FDC0 patch=w:8014A374:00000000  # evidence v2: second dump (poison)
 direct profile_colour_set ${ROOT}/dumps/m64ctl/rdram_carselect_ds.bin 0x8013F1F8 0 poke=8013F1F8:0x8013F390:w,8013F3BC:0x80740500:w,80740500:0x80740540:w patch=b:80740587:FF  # evidence v2: read, +1 branch outcomes
 direct profile_colour_set ${ROOT}/game/frontend/fixtures/title.bin.gz 0x8013F1F8 0 poke=8013F1F8:0x8013F390:w,8013F3BC:0x80740500:w,80740500:0x80740540:w patch=b:8074058E:1  # evidence v2: second dump (read)
@@ -540,7 +540,7 @@ capture setFBCollisionForce ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_a
 capture setFBCollisionForce ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_5700.bin.gz 800E56F8 1 0 patch=w:8014A88C:C8D1F600  # evidence v2: read, +1 branch outcomes
 capture setFBCollisionForce ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_5700.bin.gz 800E56F8 1 0 patch=h:8014AA16:FFFF  # evidence v2: read, +1 branch outcomes
 capture setFBCollisionForce ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_5700.bin.gz 800E56F8 1 0 patch=h:8014BA26:8002  # evidence v2: read, +1 branch outcomes
-capture menu_save_options ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800EEA7C 1 0 patch=b:80156994:0  # evidence v2: read, +6 branch outcomes
+capture profile_slots_init ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800EEA7C 1 0 patch=b:80156994:0  # evidence v2: read, +6 branch outcomes
 direct profile_track_set ${ROOT}/dumps/m64ctl/rdram_carselect_ds.bin 0x80146150 0xffffffff 0x00000000  # evidence v2: arg, +1 branch outcomes
 direct make_uvs_from_quat ${ROOT}/dumps/m64ctl/a1.bin 0x8014A250 0x8014A250 patch=w:8014A250:5A5A5A5A,w:8014A254:5A5A5A5A,w:8014A258:5A5A5A5A,w:8014A25C:5A5A5A5A,w:8014A260:5A5A5A5A,w:8014A264:5A5A5A5A,w:8014A268:5A5A5A5A,w:8014A26C:5A5A5A5A,w:8014A270:5A5A5A5A  # evidence vacuous: poison, ROM writes 36 B
 direct make_uvs_from_quat ${ROOT}/dumps/m64ctl/a1.bin 0x8014A250 0x8014A250 patch=w:8014A250:3F800000  # evidence vacuous: read, ROM writes 4 B
@@ -557,20 +557,20 @@ direct make_uvs_from_quat ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014A250
 capture scene_node_show ${ROOT}/game/frontend/fixtures/title.bin.gz 800AF690 1 0 regs=a1:1  # evidence v2: arg, +8 branch outcomes
 capture scene_node_show ${ROOT}/game/frontend/fixtures/title.bin.gz 800AF690 1 0 regs=a1:FFFFFFFF  # evidence v2: arg, +1 branch outcomes
 capture scene_node_show ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 800930A4 1 1 regs=a1:1  # evidence v2: arg, +1 branch outcomes
-capture music_tempo_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800FB2C8 1 1 regs=a1:D  # evidence v2: arg, +5 branch outcomes
-capture music_tempo_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800FD024 1 2 patch=b:801532E5:1  # evidence v2: read, +3 branch outcomes
-capture music_tempo_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800FB2C8 1 2 patch=b:80156994:0  # evidence v2: read, +2 branch outcomes
-capture music_tempo_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800FB2C8 1 2 regs=a2:0  # evidence v2: arg, +2 branch outcomes
-capture music_tempo_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800FB2C8 1 1 patch=w:80152CB8:FFFFFFFF  # evidence v2: read, +2 branch outcomes
-direct music_track_control ${ROOT}/game/battle/fixtures/race_t1.bin.gz f:-1.0 2 1 1  # evidence v2: arg, +2 branch outcomes
-capture net_state_validate ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800F5F90 1 0 patch=b:80156994:0  # evidence v2: read, +5 branch outcomes
-capture net_state_validate ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800F5F90 1 0 patch=h:8014A108:0  # evidence v2: read, +4 branch outcomes
-capture net_state_validate ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800F5F90 1 0 patch=b:80150F7F:1  # evidence v2: read, +1 branch outcomes
-capture net_state_validate ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800F5F90 1 0 patch=b:80150F7E:1  # evidence v2: read, +1 branch outcomes
-capture net_state_validate ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800F5F90 1 0 patch=b:80150F7D:1  # evidence v2: read, +1 branch outcomes
-capture object_byte71_set_sync ${ROOT}/dumps/m64ctl/cars/car_06.bin 8039C140 1 0 patch=b:8013A06F:1  # evidence vacuous: read, ROM writes 1 B
-capture object_byte71_set_sync ${ROOT}/dumps/m64ctl/cars/car_06.bin 8039C140 1 0 regs=a1:1  # evidence vacuous: arg, ROM writes 1 B
-capture object_byte71_set_sync ${ROOT}/dumps/m64ctl/cars/car_06.bin 8039C140 1 0 regs=a1:FFFFFFFF  # evidence vacuous: arg, ROM writes 1 B
+capture car_model_appearance_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800FB2C8 1 1 regs=a1:D  # evidence v2: arg, +5 branch outcomes
+capture car_model_appearance_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800FD024 1 2 patch=b:801532E5:1  # evidence v2: read, +3 branch outcomes
+capture car_model_appearance_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800FB2C8 1 2 patch=b:80156994:0  # evidence v2: read, +2 branch outcomes
+capture car_model_appearance_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800FB2C8 1 2 regs=a2:0  # evidence v2: arg, +2 branch outcomes
+capture car_model_appearance_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800FB2C8 1 1 patch=w:80152CB8:FFFFFFFF  # evidence v2: read, +2 branch outcomes
+direct snd_master_volume_set ${ROOT}/game/battle/fixtures/race_t1.bin.gz f:-1.0 2 1 1  # evidence v2: arg, +2 branch outcomes
+capture unl_recompute ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800F5F90 1 0 patch=b:80156994:0  # evidence v2: read, +5 branch outcomes
+capture unl_recompute ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800F5F90 1 0 patch=h:8014A108:0  # evidence v2: read, +4 branch outcomes
+capture unl_recompute ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800F5F90 1 0 patch=b:80150F7F:1  # evidence v2: read, +1 branch outcomes
+capture unl_recompute ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800F5F90 1 0 patch=b:80150F7E:1  # evidence v2: read, +1 branch outcomes
+capture unl_recompute ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800F5F90 1 0 patch=b:80150F7D:1  # evidence v2: read, +1 branch outcomes
+capture profile_mode_set ${ROOT}/dumps/m64ctl/cars/car_06.bin 8039C140 1 0 patch=b:8013A06F:1  # evidence vacuous: read, ROM writes 1 B
+capture profile_mode_set ${ROOT}/dumps/m64ctl/cars/car_06.bin 8039C140 1 0 regs=a1:1  # evidence vacuous: arg, ROM writes 1 B
+capture profile_mode_set ${ROOT}/dumps/m64ctl/cars/car_06.bin 8039C140 1 0 regs=a1:FFFFFFFF  # evidence vacuous: arg, ROM writes 1 B
 direct pak_note_block_checksum_update ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 0x80146150 patch=w:8013A71C:5A5A5A5A  # evidence vacuous: poison, ROM writes 4 B
 capture text_width ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle3_race.bin.gz 800B8650 1 1 patch=w:8017A6A8:8021BF81  # evidence vacuous: read, ROM writes 180 B
 capture text_width ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle3_race.bin.gz 800B8650 1 1 patch=w:8017A6A8:8021BF7F  # evidence vacuous: read, ROM writes 180 B
@@ -584,62 +584,62 @@ capture text_width ${ROOT}/dumps/m64ctl/rdram_menu.bin 800B8650 1 1 patch=b:8021
 capture text_width ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle3_race.bin.gz 800B8650 1 1 patch=w:801497F0:8021BF81  # evidence vacuous: read, ROM writes 1 B
 capture text_width ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle3_race.bin.gz 800B8650 1 1 patch=w:801497F0:0  # evidence vacuous: read, ROM writes 4 B
 capture text_width ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle3_race.bin.gz 800B8650 1 1 patch=w:801497F0:21BF80  # evidence vacuous: read, ROM writes 1 B
-direct object_render ${ROOT}/dumps/m64ctl/rdram_new.bin 0x00000002 0x00000001 0x1 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000  # evidence v2: arg, +1 branch outcomes
-direct object_render ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x00000002 0x00000001 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 patch=w:8012E684:5A5A5A5A,w:8012E688:5A5A5A5A,w:8012E68C:5A5A5A5A  # evidence v2: second dump (poison)
-direct object_render_cleanup ${ROOT}/dumps/m64ctl/rdram_carselect_ds.bin 0x8013F1F8 poke=8013F1F8:0x8013F390:w,8013F3BC:0x1:w,8013F398:0x80740480:w,80740480:0x807404C0:w patch=w:8013F3BC:00000000  # evidence v2: poison, +1 branch outcomes
-direct object_render_cleanup ${ROOT}/game/frontend/fixtures/title.bin.gz 0x8013F1F8 poke=8013F1F8:0x8013F390:w,8013F3BC:0x1:w,8013F398:0x80740480:w,80740480:0x807404C0:w patch=w:8013F3BC:5A5A5A5A  # evidence v2: second dump (poison)
-capture track_geometry_process ${ROOT}/game/frontend/fixtures/track.bin.gz 8009F058 1 2 patch=h:802DDADE:8001  # evidence v2: read, +9 branch outcomes
-capture track_geometry_process ${ROOT}/dumps/m64ctl/rdram_carselect_ds.bin 8009F058 1 3 patch=h:8025667A:FFFF  # evidence v2: read, +6 branch outcomes
-capture track_geometry_process ${ROOT}/dumps/m64ctl/rdram_carselect_ds.bin 8009F058 1 3 patch=h:80256676:2  # evidence v2: read, +4 branch outcomes
-capture track_geometry_process ${ROOT}/dumps/m64ctl/rdram_carselect_ds.bin 8009F058 1 3 patch=w:8012F26C:DFF  # evidence v2: read, +3 branch outcomes
-capture track_geometry_process ${ROOT}/dumps/m64ctl/rdram_carselect_ds.bin 8009F058 1 3 patch=h:8025667A:1  # evidence v2: read, +1 branch outcomes
-capture track_geometry_process ${ROOT}/dumps/m64ctl/rdram_carselect_ds.bin 8009F058 1 3 patch=w:8017A638:0  # evidence v2: read, +1 branch outcomes
-capture track_geometry_process ${ROOT}/dumps/m64ctl/rdram_carselect_ds.bin 8009F058 1 3 patch=w:8025667C:3F800000  # evidence v2: read, +1 branch outcomes
-capture particles_spawn_emitter ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800B811C 1 0 patch=w:8015F794:5A5A5A5A,w:8015F79C:5A5A5A5A  # evidence vacuous: poison, ROM writes 8 B
-capture particles_spawn_emitter ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800B811C 1 0 patch=w:8015F794:00000000  # evidence vacuous: poison, ROM writes 4 B
-capture particles_spawn_emitter ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800B811C 1 0 patch=w:8015F79C:00000000  # evidence vacuous: poison, ROM writes 4 B
-capture particles_spawn_emitter ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800B811C 1 0 patch=w:80150B94:C4874D88  # evidence vacuous: read, ROM writes 1 B
-capture particles_spawn_emitter ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800B811C 1 0 patch=w:80150B94:44074D88  # evidence vacuous: read, ROM writes 1 B
-capture particles_spawn_emitter ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800B811C 1 0 patch=w:80150B94:0  # evidence vacuous: read, ROM writes 4 B
-capture particles_spawn_emitter ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800B811C 1 0 patch=w:80150B94:C4070D88  # evidence vacuous: read, ROM writes 1 B
-capture particles_spawn_emitter ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800B811C 1 0 patch=w:80150B9C:C2AE56D0  # evidence vacuous: read, ROM writes 1 B
-capture particles_spawn_emitter ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800B811C 1 0 patch=w:80150B9C:422E56D0  # evidence vacuous: read, ROM writes 1 B
-capture particles_spawn_emitter ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800B811C 1 0 patch=w:80150B9C:0  # evidence vacuous: read, ROM writes 4 B
-capture particles_spawn_emitter ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800B811C 1 0 patch=w:80150B9C:C22A56D0  # evidence vacuous: read, ROM writes 1 B
-capture particles_spawn_emitter ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800B811C 1 1 patch=w:8015F7C4:5A5A5A5A,w:8015F7CC:5A5A5A5A  # evidence vacuous: poison, ROM writes 8 B
-capture physics_collision_test ${ROOT}/game/tests/oracle/coverage/3/fixtures/modes_sr6.bin.gz 800BC1E8 1 0 patch=b:80156994:0  # evidence v2: read, +2 branch outcomes
-capture physics_friction_apply ${ROOT}/dumps/m64ctl/rdram_menu.bin 800BAAA0 1 0 patch=w:80143A88:5A5A5A5A,w:80143A8C:5A5A5A5A,w:80143A90:5A5A5A5A,w:8034A13C:5A5A5A5A,w:8034A140:5A5A5A5A,w:8034A144:5A5A5A5A,w:8034A14C:5A5A5A5A,w:8034A150:5A5A5A5A,w:8034A154:5A5A5A5A,w:8034A15C:5A5A5A5A,w:8034A160:5A5A5A5A,w:8034A164:5A5A5A5A,w:8034A16C:5A5A5A5A,w:8034A170:5A5A5A5A,w:8034A174:5A5A5A5A,w:8034A17C:5A5A5A5A,w:8034A180:5A5A5A5A,w:8034A184:5A5A5A5A,w:8034A18C:5A5A5A5A,w:8034A190:5A5A5A5A,w:8034A194:5A5A5A5A,w:8034A19C:5A5A5A5A,w:8034A1A0:5A5A5A5A,w:8034A1A4:5A5A5A5A,w:8034A1AC:5A5A5A5A,w:8034A1B0:5A5A5A5A,w:8034A1B4:5A5A5A5A,w:8034A1BC:5A5A5A5A,w:8034A1C0:5A5A5A5A,w:8034A1C4:5A5A5A5A,w:8034A1CC:5A5A5A5A,w:8034A1D0:5A5A5A5A,w:8034A1D4:5A5A5A5A  # evidence vacuous: poison, ROM writes 78 B
-capture physics_friction_apply ${ROOT}/dumps/m64ctl/rdram_menu.bin 800BAAA0 1 0 patch=w:80143A88:00000000  # evidence vacuous: poison, ROM writes 1 B
-capture physics_friction_apply ${ROOT}/dumps/m64ctl/rdram_menu.bin 800BAAA0 1 0 patch=w:80143A88:FFFFFFFF  # evidence vacuous: poison, ROM writes 4 B
-capture physics_friction_apply ${ROOT}/dumps/m64ctl/rdram_menu.bin 800BAAA0 1 0 patch=w:80143A8C:00000000  # evidence vacuous: poison, ROM writes 4 B
-capture physics_friction_apply ${ROOT}/dumps/m64ctl/rdram_menu.bin 800BAAA0 1 0 patch=w:80143A90:00000000  # evidence vacuous: poison, ROM writes 4 B
-capture physics_friction_apply ${ROOT}/dumps/m64ctl/rdram_menu.bin 800BAAA0 1 0 patch=w:8034A13C:00000000  # evidence vacuous: poison, ROM writes 2 B
-capture physics_friction_apply ${ROOT}/dumps/m64ctl/rdram_menu.bin 800BAAA0 1 0 patch=w:8034A13C:FFFFFFFF  # evidence vacuous: poison, ROM writes 2 B
-capture physics_friction_apply ${ROOT}/dumps/m64ctl/rdram_menu.bin 800BAAA0 1 0 patch=w:8034A140:00000000  # evidence vacuous: poison, ROM writes 2 B
-capture physics_friction_apply ${ROOT}/dumps/m64ctl/rdram_menu.bin 800BAAA0 1 0 patch=w:8034A140:FFFFFFFF  # evidence vacuous: poison, ROM writes 2 B
-capture physics_friction_apply ${ROOT}/dumps/m64ctl/rdram_menu.bin 800BAAA0 1 0 patch=w:8034A144:00000000  # evidence vacuous: poison, ROM writes 5 B
-capture physics_friction_apply ${ROOT}/dumps/m64ctl/rdram_menu.bin 800BAAA0 1 0 patch=w:8034A144:FFFFFFFF  # evidence vacuous: poison, ROM writes 46 B
-capture physics_friction_apply ${ROOT}/dumps/m64ctl/rdram_menu.bin 800BAAA0 1 0 patch=h:8034B614:0  # evidence vacuous: read, ROM writes 1 B
-capture physics_velocity_integrate_b ${ROOT}/dumps/m64ctl/fr_1500.bin 800B1F30 1 0 patch=b:8014A891:1  # evidence v2: read, +2 branch outcomes
-capture physics_velocity_integrate_d ${ROOT}/dumps/m64ctl/rdram_race3.bin 800B1F30 1 0 patch=w:80131648:5A5A5A5A,w:80152974:5A5A5A5A  # evidence vacuous: poison, ROM writes 3 B
-capture physics_velocity_integrate_d ${ROOT}/dumps/m64ctl/rdram_race3.bin 800B1F30 1 0 patch=w:80131648:00000000  # evidence vacuous: poison, ROM writes 1 B
-capture physics_velocity_integrate_d ${ROOT}/dumps/m64ctl/rdram_race3.bin 800B1F30 1 0 patch=w:80152974:00000000  # evidence vacuous: poison, ROM writes 3 B
-capture physics_velocity_integrate_d ${ROOT}/dumps/m64ctl/rdram_race3.bin 800B1F30 1 0 patch=w:80152974:FFFFFFFF  # evidence vacuous: poison, ROM writes 1 B
-capture physics_velocity_integrate_d ${ROOT}/dumps/m64ctl/rdram_race3.bin 800B1F30 1 0 patch=h:80152976:0  # evidence vacuous: read, ROM writes 1 B
-capture physics_velocity_integrate_d ${ROOT}/dumps/m64ctl/rdram_T4.bin 800B1F30 1 0 patch=w:80132638:5A5A5A5A,w:80152974:5A5A5A5A  # evidence vacuous: poison, ROM writes 3 B
-capture physics_velocity_integrate_d ${ROOT}/dumps/m64ctl/rdram_T4.bin 800B1F30 1 0 patch=w:80132638:00000000  # evidence vacuous: poison, ROM writes 1 B
-capture physics_velocity_integrate_d ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800B1F30 1 0 patch=w:8012EFC4:00000000  # evidence vacuous: poison, ROM writes 1 B
-capture physics_velocity_integrate_d ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_obstacle1_t08.bin.gz 800B1F30 1 0 patch=w:8012FA64:00000000  # evidence vacuous: poison, ROM writes 1 B
-capture physics_velocity_integrate_e ${ROOT}/dumps/m64ctl/full_a.bin 800B1F30 1 0 patch=w:80131604:5A5A5A5A,w:8015295C:5A5A5A5A  # evidence vacuous: poison, ROM writes 3 B
-capture physics_velocity_integrate_e ${ROOT}/dumps/m64ctl/full_a.bin 800B1F30 1 0 patch=w:80131604:00000000  # evidence vacuous: poison, ROM writes 1 B
-capture physics_velocity_integrate_e ${ROOT}/dumps/m64ctl/full_a.bin 800B1F30 1 0 patch=w:8015295C:00000000  # evidence vacuous: poison, ROM writes 3 B
-capture physics_velocity_integrate_e ${ROOT}/dumps/m64ctl/full_a.bin 800B1F30 1 0 patch=w:8015295C:FFFFFFFF  # evidence vacuous: poison, ROM writes 1 B
-capture physics_velocity_integrate_e ${ROOT}/dumps/m64ctl/full_a.bin 800B1F30 1 0 patch=h:8015295E:0  # evidence vacuous: read, ROM writes 1 B
-capture physics_velocity_integrate_f ${ROOT}/dumps/m64ctl/fr_1500.bin 800B1F30 1 0 patch=w:801315C0:5A5A5A5A,w:80152944:5A5A5A5A  # evidence vacuous: poison, ROM writes 3 B
-capture physics_velocity_integrate_f ${ROOT}/dumps/m64ctl/fr_1500.bin 800B1F30 1 0 patch=w:801315C0:00000000  # evidence vacuous: poison, ROM writes 1 B
-capture physics_velocity_integrate_f ${ROOT}/dumps/m64ctl/fr_1500.bin 800B1F30 1 0 patch=w:80152944:00000000  # evidence vacuous: poison, ROM writes 3 B
-capture physics_velocity_integrate_f ${ROOT}/dumps/m64ctl/fr_1500.bin 800B1F30 1 0 patch=w:80152944:FFFFFFFF  # evidence vacuous: poison, ROM writes 1 B
-capture physics_velocity_integrate_f ${ROOT}/dumps/m64ctl/fr_1500.bin 800B1F30 1 0 patch=h:80152946:0  # evidence vacuous: read, ROM writes 1 B
+direct tex_image_load_emit ${ROOT}/dumps/m64ctl/rdram_new.bin 0x00000002 0x00000001 0x1 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000  # evidence v2: arg, +1 branch outcomes
+direct tex_image_load_emit ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x00000002 0x00000001 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 patch=w:8012E684:5A5A5A5A,w:8012E688:5A5A5A5A,w:8012E68C:5A5A5A5A  # evidence v2: second dump (poison)
+direct pak_note_image_release ${ROOT}/dumps/m64ctl/rdram_carselect_ds.bin 0x8013F1F8 poke=8013F1F8:0x8013F390:w,8013F3BC:0x1:w,8013F398:0x80740480:w,80740480:0x807404C0:w patch=w:8013F3BC:00000000  # evidence v2: poison, +1 branch outcomes
+direct pak_note_image_release ${ROOT}/game/frontend/fixtures/title.bin.gz 0x8013F1F8 poke=8013F1F8:0x8013F390:w,8013F3BC:0x1:w,8013F398:0x80740480:w,80740480:0x807404C0:w patch=w:8013F3BC:5A5A5A5A  # evidence v2: second dump (poison)
+capture scene_node_model_draw ${ROOT}/game/frontend/fixtures/track.bin.gz 8009F058 1 2 patch=h:802DDADE:8001  # evidence v2: read, +9 branch outcomes
+capture scene_node_model_draw ${ROOT}/dumps/m64ctl/rdram_carselect_ds.bin 8009F058 1 3 patch=h:8025667A:FFFF  # evidence v2: read, +6 branch outcomes
+capture scene_node_model_draw ${ROOT}/dumps/m64ctl/rdram_carselect_ds.bin 8009F058 1 3 patch=h:80256676:2  # evidence v2: read, +4 branch outcomes
+capture scene_node_model_draw ${ROOT}/dumps/m64ctl/rdram_carselect_ds.bin 8009F058 1 3 patch=w:8012F26C:DFF  # evidence v2: read, +3 branch outcomes
+capture scene_node_model_draw ${ROOT}/dumps/m64ctl/rdram_carselect_ds.bin 8009F058 1 3 patch=h:8025667A:1  # evidence v2: read, +1 branch outcomes
+capture scene_node_model_draw ${ROOT}/dumps/m64ctl/rdram_carselect_ds.bin 8009F058 1 3 patch=w:8017A638:0  # evidence v2: read, +1 branch outcomes
+capture scene_node_model_draw ${ROOT}/dumps/m64ctl/rdram_carselect_ds.bin 8009F058 1 3 patch=w:8025667C:3F800000  # evidence v2: read, +1 branch outcomes
+capture view_record_pos_to_player_node ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800B811C 1 0 patch=w:8015F794:5A5A5A5A,w:8015F79C:5A5A5A5A  # evidence vacuous: poison, ROM writes 8 B
+capture view_record_pos_to_player_node ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800B811C 1 0 patch=w:8015F794:00000000  # evidence vacuous: poison, ROM writes 4 B
+capture view_record_pos_to_player_node ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800B811C 1 0 patch=w:8015F79C:00000000  # evidence vacuous: poison, ROM writes 4 B
+capture view_record_pos_to_player_node ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800B811C 1 0 patch=w:80150B94:C4874D88  # evidence vacuous: read, ROM writes 1 B
+capture view_record_pos_to_player_node ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800B811C 1 0 patch=w:80150B94:44074D88  # evidence vacuous: read, ROM writes 1 B
+capture view_record_pos_to_player_node ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800B811C 1 0 patch=w:80150B94:0  # evidence vacuous: read, ROM writes 4 B
+capture view_record_pos_to_player_node ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800B811C 1 0 patch=w:80150B94:C4070D88  # evidence vacuous: read, ROM writes 1 B
+capture view_record_pos_to_player_node ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800B811C 1 0 patch=w:80150B9C:C2AE56D0  # evidence vacuous: read, ROM writes 1 B
+capture view_record_pos_to_player_node ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800B811C 1 0 patch=w:80150B9C:422E56D0  # evidence vacuous: read, ROM writes 1 B
+capture view_record_pos_to_player_node ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800B811C 1 0 patch=w:80150B9C:0  # evidence vacuous: read, ROM writes 4 B
+capture view_record_pos_to_player_node ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800B811C 1 0 patch=w:80150B9C:C22A56D0  # evidence vacuous: read, ROM writes 1 B
+capture view_record_pos_to_player_node ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800B811C 1 1 patch=w:8015F7C4:5A5A5A5A,w:8015F7CC:5A5A5A5A  # evidence vacuous: poison, ROM writes 8 B
+capture effect_entity_pool_init ${ROOT}/game/tests/oracle/coverage/3/fixtures/modes_sr6.bin.gz 800BC1E8 1 0 patch=b:80156994:0  # evidence v2: read, +2 branch outcomes
+capture road_graph_link_build ${ROOT}/dumps/m64ctl/rdram_menu.bin 800BAAA0 1 0 patch=w:80143A88:5A5A5A5A,w:80143A8C:5A5A5A5A,w:80143A90:5A5A5A5A,w:8034A13C:5A5A5A5A,w:8034A140:5A5A5A5A,w:8034A144:5A5A5A5A,w:8034A14C:5A5A5A5A,w:8034A150:5A5A5A5A,w:8034A154:5A5A5A5A,w:8034A15C:5A5A5A5A,w:8034A160:5A5A5A5A,w:8034A164:5A5A5A5A,w:8034A16C:5A5A5A5A,w:8034A170:5A5A5A5A,w:8034A174:5A5A5A5A,w:8034A17C:5A5A5A5A,w:8034A180:5A5A5A5A,w:8034A184:5A5A5A5A,w:8034A18C:5A5A5A5A,w:8034A190:5A5A5A5A,w:8034A194:5A5A5A5A,w:8034A19C:5A5A5A5A,w:8034A1A0:5A5A5A5A,w:8034A1A4:5A5A5A5A,w:8034A1AC:5A5A5A5A,w:8034A1B0:5A5A5A5A,w:8034A1B4:5A5A5A5A,w:8034A1BC:5A5A5A5A,w:8034A1C0:5A5A5A5A,w:8034A1C4:5A5A5A5A,w:8034A1CC:5A5A5A5A,w:8034A1D0:5A5A5A5A,w:8034A1D4:5A5A5A5A  # evidence vacuous: poison, ROM writes 78 B
+capture road_graph_link_build ${ROOT}/dumps/m64ctl/rdram_menu.bin 800BAAA0 1 0 patch=w:80143A88:00000000  # evidence vacuous: poison, ROM writes 1 B
+capture road_graph_link_build ${ROOT}/dumps/m64ctl/rdram_menu.bin 800BAAA0 1 0 patch=w:80143A88:FFFFFFFF  # evidence vacuous: poison, ROM writes 4 B
+capture road_graph_link_build ${ROOT}/dumps/m64ctl/rdram_menu.bin 800BAAA0 1 0 patch=w:80143A8C:00000000  # evidence vacuous: poison, ROM writes 4 B
+capture road_graph_link_build ${ROOT}/dumps/m64ctl/rdram_menu.bin 800BAAA0 1 0 patch=w:80143A90:00000000  # evidence vacuous: poison, ROM writes 4 B
+capture road_graph_link_build ${ROOT}/dumps/m64ctl/rdram_menu.bin 800BAAA0 1 0 patch=w:8034A13C:00000000  # evidence vacuous: poison, ROM writes 2 B
+capture road_graph_link_build ${ROOT}/dumps/m64ctl/rdram_menu.bin 800BAAA0 1 0 patch=w:8034A13C:FFFFFFFF  # evidence vacuous: poison, ROM writes 2 B
+capture road_graph_link_build ${ROOT}/dumps/m64ctl/rdram_menu.bin 800BAAA0 1 0 patch=w:8034A140:00000000  # evidence vacuous: poison, ROM writes 2 B
+capture road_graph_link_build ${ROOT}/dumps/m64ctl/rdram_menu.bin 800BAAA0 1 0 patch=w:8034A140:FFFFFFFF  # evidence vacuous: poison, ROM writes 2 B
+capture road_graph_link_build ${ROOT}/dumps/m64ctl/rdram_menu.bin 800BAAA0 1 0 patch=w:8034A144:00000000  # evidence vacuous: poison, ROM writes 5 B
+capture road_graph_link_build ${ROOT}/dumps/m64ctl/rdram_menu.bin 800BAAA0 1 0 patch=w:8034A144:FFFFFFFF  # evidence vacuous: poison, ROM writes 46 B
+capture road_graph_link_build ${ROOT}/dumps/m64ctl/rdram_menu.bin 800BAAA0 1 0 patch=h:8034B614:0  # evidence vacuous: read, ROM writes 1 B
+capture car_spark_bottom_update ${ROOT}/dumps/m64ctl/fr_1500.bin 800B1F30 1 0 patch=b:8014A891:1  # evidence v2: read, +2 branch outcomes
+capture car_spark_update_tire0 ${ROOT}/dumps/m64ctl/rdram_race3.bin 800B1F30 1 0 patch=w:80131648:5A5A5A5A,w:80152974:5A5A5A5A  # evidence vacuous: poison, ROM writes 3 B
+capture car_spark_update_tire0 ${ROOT}/dumps/m64ctl/rdram_race3.bin 800B1F30 1 0 patch=w:80131648:00000000  # evidence vacuous: poison, ROM writes 1 B
+capture car_spark_update_tire0 ${ROOT}/dumps/m64ctl/rdram_race3.bin 800B1F30 1 0 patch=w:80152974:00000000  # evidence vacuous: poison, ROM writes 3 B
+capture car_spark_update_tire0 ${ROOT}/dumps/m64ctl/rdram_race3.bin 800B1F30 1 0 patch=w:80152974:FFFFFFFF  # evidence vacuous: poison, ROM writes 1 B
+capture car_spark_update_tire0 ${ROOT}/dumps/m64ctl/rdram_race3.bin 800B1F30 1 0 patch=h:80152976:0  # evidence vacuous: read, ROM writes 1 B
+capture car_spark_update_tire0 ${ROOT}/dumps/m64ctl/rdram_T4.bin 800B1F30 1 0 patch=w:80132638:5A5A5A5A,w:80152974:5A5A5A5A  # evidence vacuous: poison, ROM writes 3 B
+capture car_spark_update_tire0 ${ROOT}/dumps/m64ctl/rdram_T4.bin 800B1F30 1 0 patch=w:80132638:00000000  # evidence vacuous: poison, ROM writes 1 B
+capture car_spark_update_tire0 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800B1F30 1 0 patch=w:8012EFC4:00000000  # evidence vacuous: poison, ROM writes 1 B
+capture car_spark_update_tire0 ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_obstacle1_t08.bin.gz 800B1F30 1 0 patch=w:8012FA64:00000000  # evidence vacuous: poison, ROM writes 1 B
+capture car_spark_update_tire3 ${ROOT}/dumps/m64ctl/full_a.bin 800B1F30 1 0 patch=w:80131604:5A5A5A5A,w:8015295C:5A5A5A5A  # evidence vacuous: poison, ROM writes 3 B
+capture car_spark_update_tire3 ${ROOT}/dumps/m64ctl/full_a.bin 800B1F30 1 0 patch=w:80131604:00000000  # evidence vacuous: poison, ROM writes 1 B
+capture car_spark_update_tire3 ${ROOT}/dumps/m64ctl/full_a.bin 800B1F30 1 0 patch=w:8015295C:00000000  # evidence vacuous: poison, ROM writes 3 B
+capture car_spark_update_tire3 ${ROOT}/dumps/m64ctl/full_a.bin 800B1F30 1 0 patch=w:8015295C:FFFFFFFF  # evidence vacuous: poison, ROM writes 1 B
+capture car_spark_update_tire3 ${ROOT}/dumps/m64ctl/full_a.bin 800B1F30 1 0 patch=h:8015295E:0  # evidence vacuous: read, ROM writes 1 B
+capture car_spark_update_tire1 ${ROOT}/dumps/m64ctl/fr_1500.bin 800B1F30 1 0 patch=w:801315C0:5A5A5A5A,w:80152944:5A5A5A5A  # evidence vacuous: poison, ROM writes 3 B
+capture car_spark_update_tire1 ${ROOT}/dumps/m64ctl/fr_1500.bin 800B1F30 1 0 patch=w:801315C0:00000000  # evidence vacuous: poison, ROM writes 1 B
+capture car_spark_update_tire1 ${ROOT}/dumps/m64ctl/fr_1500.bin 800B1F30 1 0 patch=w:80152944:00000000  # evidence vacuous: poison, ROM writes 3 B
+capture car_spark_update_tire1 ${ROOT}/dumps/m64ctl/fr_1500.bin 800B1F30 1 0 patch=w:80152944:FFFFFFFF  # evidence vacuous: poison, ROM writes 1 B
+capture car_spark_update_tire1 ${ROOT}/dumps/m64ctl/fr_1500.bin 800B1F30 1 0 patch=h:80152946:0  # evidence vacuous: read, ROM writes 1 B
 direct player_conditional_check ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x8002EB94 0  # evidence v2: arg, +1 branch outcomes
 direct player_conditional_check ${ROOT}/game/frontend/fixtures/title.bin.gz 0x8002EB94 0x7 patch=w:8002EB94:5A5A5A5A,w:8002EB98:5A5A5A5A,w:8002EB9C:5A5A5A5A,w:8002EBA0:5A5A5A5A,w:8002EBA4:5A5A5A5A,w:80142730:5A5A5A5A,w:80142734:5A5A5A5A,w:80142768:5A5A5A5A  # evidence v2: second dump (poison)
 capture tex_anim_update ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800FBF88 1 0 patch=b:80156994:0  # evidence v2: read, +3 branch outcomes
@@ -648,13 +648,13 @@ capture tex_anim_update ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crash
 capture tex_anim_update ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=w:801174B4:3FFFFF  # evidence v2: read, +2 branch outcomes
 capture tex_anim_update ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=b:8014978C:FF  # evidence v2: read, +2 branch outcomes
 capture tex_anim_update ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=w:801192B8:5A5A5A5A,w:801192BC:5A5A5A5A,w:801192CC:5A5A5A5A,w:801192D0:5A5A5A5A,w:801192E0:5A5A5A5A,w:801192E4:5A5A5A5A,w:801192F4:5A5A5A5A,w:801192F8:5A5A5A5A,w:80119308:5A5A5A5A,w:8011930C:5A5A5A5A,w:80119320:5A5A5A5A,w:80119334:5A5A5A5A,w:80119348:5A5A5A5A,w:8011935C:5A5A5A5A,w:80119370:5A5A5A5A,w:8011A36C:5A5A5A5A,w:8011A374:5A5A5A5A,w:8011A380:5A5A5A5A,w:8011A388:5A5A5A5A,w:8011A394:5A5A5A5A,w:8011A39C:5A5A5A5A,w:802A0B14:5A5A5A5A,w:802A0CD4:5A5A5A5A,w:802A0E94:5A5A5A5A,w:802A0F74:5A5A5A5A,w:802A1054:5A5A5A5A,w:80356960:5A5A5A5A  # evidence v2: poison, +1 branch outcomes
-capture race_setup_2 ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 800FA9B4 1 3 patch=w:803267E4:454733B0  # evidence v2: read, +1 branch outcomes
-capture race_setup_2 ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 800FA9B4 1 3 patch=h:803267F8:6  # evidence v2: read, +1 branch outcomes
-capture race_setup_2 ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 800FA9B4 1 3 patch=h:8014D4C0:2  # evidence v2: read, +1 branch outcomes
-capture race_setup_2 ${ROOT}/dumps/m64ctl/fr_1500.bin 800FBF88 1 0 patch=w:80349A78:80000000  # evidence v2: read, +1 branch outcomes
-capture race_setup_2 ${ROOT}/dumps/m64ctl/fr_1500.bin 800FBF88 1 0 patch=w:80349C08:C501E062  # evidence v2: read, +1 branch outcomes
-capture race_setup_2 ${ROOT}/dumps/m64ctl/fr_600.bin 800FA9B4 1 2 patch=h:8021DA78:A  # evidence v2: read, +1 branch outcomes
-capture race_setup_2 ${ROOT}/dumps/m64ctl/fr_1800.bin 800FA9B4 1 3 patch=h:80349C44:0  # evidence v2: read, +1 branch outcomes
+capture race_car_object_hit_test ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 800FA9B4 1 3 patch=w:803267E4:454733B0  # evidence v2: read, +1 branch outcomes
+capture race_car_object_hit_test ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 800FA9B4 1 3 patch=h:803267F8:6  # evidence v2: read, +1 branch outcomes
+capture race_car_object_hit_test ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 800FA9B4 1 3 patch=h:8014D4C0:2  # evidence v2: read, +1 branch outcomes
+capture race_car_object_hit_test ${ROOT}/dumps/m64ctl/fr_1500.bin 800FBF88 1 0 patch=w:80349A78:80000000  # evidence v2: read, +1 branch outcomes
+capture race_car_object_hit_test ${ROOT}/dumps/m64ctl/fr_1500.bin 800FBF88 1 0 patch=w:80349C08:C501E062  # evidence v2: read, +1 branch outcomes
+capture race_car_object_hit_test ${ROOT}/dumps/m64ctl/fr_600.bin 800FA9B4 1 2 patch=h:8021DA78:A  # evidence v2: read, +1 branch outcomes
+capture race_car_object_hit_test ${ROOT}/dumps/m64ctl/fr_1800.bin 800FA9B4 1 3 patch=h:80349C44:0  # evidence v2: read, +1 branch outcomes
 direct car_object_collide ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0x8014AA58 0x8014A250 0xffffffff 0x80152820 patch=w:80152828:C4C83851  # evidence v2: read, +4 branch outcomes
 direct car_object_collide ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0x8014AA58 0x8014A250 0x80152BD8 0x80152820 patch=w:80152820:C43AF397  # evidence v2: read, +4 branch outcomes
 direct car_object_collide ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x0 0x8014AA58 0x8014A250 0x80152BD8 0x80152820 patch=w:8014A254:3F800000  # evidence v2: read, +3 branch outcomes
@@ -675,40 +675,40 @@ capture render_display_list ${ROOT}/dumps/m64ctl/menu_dl_main.bin 8009F058 1 2 a
 capture render_display_list ${ROOT}/dumps/m64ctl/menu_dl_main.bin 8009F058 1 2 args=s4,s1,s0,s3,s5 patch=b:80256F29:1  # evidence v2: read, +1 branch outcomes
 capture render_display_list ${ROOT}/dumps/m64ctl/menu_dl_p1.bin 8009F058 1 1 args=s4,s1,s0,s3,s5 patch=h:80256D08:8040  # evidence v2: read, +1 branch outcomes
 capture render_display_list ${ROOT}/dumps/m64ctl/menu_dl_p1.bin 8009F058 1 1 args=s4,s1,s0,s3,s5 patch=b:80256D0D:0  # evidence v2: read, +1 branch outcomes
-capture resource_type_select ${ROOT}/game/frontend/fixtures/track.bin.gz 800F207C 1 0 regs=a0:1  # evidence v2: arg, +1 branch outcomes
+capture menu_input_sound_play ${ROOT}/game/frontend/fixtures/track.bin.gz 800F207C 1 0 regs=a0:1  # evidence v2: arg, +1 branch outcomes
 capture voice_playing_check ${ROOT}/dumps/m64ctl/a1.bin 800BF148 1 0 patch=w:802162CC:1  # evidence v2: read, +1 branch outcomes
 capture voice_playing_check ${ROOT}/dumps/m64ctl/a1.bin 800BF148 1 0 patch=w:802162D0:1  # evidence v2: read, +1 branch outcomes
 capture skid_segment_update ${COV2VAR}/dl_title.bin 800F8D9C 1 1 args=s6,s3,s4,s5 patch=w:80155234:00000000  # evidence v2: poison, +9 branch outcomes
 capture skid_segment_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800F8D9C 1 1 args=s6,s3,s4,s5 patch=w:80155234:00000000  # evidence v2: poison, +1 branch outcomes
-capture sfx_position_3d ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800BC1E8 1 0 patch=b:8037F498:53  # evidence v2: read, +1 branch outcomes
-capture sfx_position_3d ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800BC1E8 1 0 regs=a0:0  # evidence v2: arg, +1 branch outcomes
-direct sfx_stop ${ROOT}/game/frontend/fixtures/car.bin.gz 3 0x3 0x4  # evidence v2: arg, +2 branch outcomes
-direct sfx_stop ${ROOT}/game/frontend/fixtures/car.bin.gz 3 0x1 0x4  # evidence v2: arg, +1 branch outcomes
-direct sfx_stop ${ROOT}/game/frontend/fixtures/car.bin.gz 1 0xffffffff 3  # evidence v2: arg, +1 branch outcomes
-direct sfx_stop ${ROOT}/game/frontend/fixtures/title.bin.gz 3 2 0x4 patch=w:8012E700:5A5A5A5A,w:8012E720:5A5A5A5A,w:8012E724:5A5A5A5A,w:8012E728:5A5A5A5A,w:8012E72C:5A5A5A5A  # evidence v2: second dump (poison)
+capture car_model_tables_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800BC1E8 1 0 patch=b:8037F498:53  # evidence v2: read, +1 branch outcomes
+capture car_model_tables_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800BC1E8 1 0 regs=a0:0  # evidence v2: arg, +1 branch outcomes
+direct car_part_texture_set ${ROOT}/game/frontend/fixtures/car.bin.gz 3 0x3 0x4  # evidence v2: arg, +2 branch outcomes
+direct car_part_texture_set ${ROOT}/game/frontend/fixtures/car.bin.gz 3 0x1 0x4  # evidence v2: arg, +1 branch outcomes
+direct car_part_texture_set ${ROOT}/game/frontend/fixtures/car.bin.gz 1 0xffffffff 3  # evidence v2: arg, +1 branch outcomes
+direct car_part_texture_set ${ROOT}/game/frontend/fixtures/title.bin.gz 3 2 0x4 patch=w:8012E700:5A5A5A5A,w:8012E720:5A5A5A5A,w:8012E724:5A5A5A5A,w:8012E728:5A5A5A5A,w:8012E72C:5A5A5A5A  # evidence v2: second dump (poison)
 direct sign_extend_call ${ROOT}/game/frontend/fixtures/title.bin.gz 0 0xffffffff 0 0 patch=w:8012E714:5A5A5A5A,w:80133D54:5A5A5A5A,w:80133D58:5A5A5A5A,w:80133D5C:5A5A5A5A,w:80133D60:5A5A5A5A,w:80133D64:5A5A5A5A,w:80133D68:5A5A5A5A,w:80133D6C:5A5A5A5A,w:80133D70:5A5A5A5A,w:80133D74:5A5A5A5A,w:80133D78:5A5A5A5A,w:80133D7C:5A5A5A5A,w:80133D80:5A5A5A5A,w:80133D84:5A5A5A5A,w:80133D88:5A5A5A5A,w:80133D8C:5A5A5A5A,w:80133D90:5A5A5A5A,w:80156990:5A5A5A5A,w:801569A8:5A5A5A5A  # evidence v2: second dump (poison)
-capture sound_bank_load ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800B1B48 1 1 regs=a0:8083FD81  # evidence v2: arg, +2 branch outcomes
-capture sound_bank_load ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800B1B48 1 1 regs=a2:FFFFFFFF  # evidence v2: arg, +1 branch outcomes
-capture sound_bank_load ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800B1B48 1 1 regs=a3:2E  # evidence v2: arg, +1 branch outcomes
-direct sound_pitch_diff_calc ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x8019F123 0x2 patch=w:80149B08:5A5A5A5A,w:80149B28:5A5A5A5A  # evidence v2: second dump (poison)
-capture sound_pitch_diff_halved ${ROOT}/dumps/m64ctl/cars/car_01.bin 803A7620 1 2 patch=w:80149B08:5A5A5A5A,w:80149B28:5A5A5A5A  # evidence vacuous: poison, ROM writes 8 B
-capture sound_pitch_diff_halved ${ROOT}/dumps/m64ctl/cars/car_01.bin 803A7620 1 2 patch=w:80149B08:00000000  # evidence vacuous: poison, ROM writes 1 B
-capture sound_pitch_diff_halved ${ROOT}/dumps/m64ctl/cars/car_01.bin 803A7620 1 2 patch=w:80149B08:FFFFFFFF  # evidence vacuous: poison, ROM writes 4 B
-capture sound_pitch_diff_halved ${ROOT}/dumps/m64ctl/cars/car_01.bin 803A7620 1 2 patch=w:80149B28:FFFFFFFF  # evidence vacuous: poison, ROM writes 4 B
-capture sound_pitch_diff_halved ${ROOT}/dumps/m64ctl/cars/car_01.bin 803A7620 1 2 patch=w:80149780:10  # evidence vacuous: read, ROM writes 512 B
-capture sound_pitch_diff_halved ${ROOT}/dumps/m64ctl/cars/car_01.bin 803A7620 1 2 patch=w:80149780:E  # evidence vacuous: read, ROM writes 522 B
-capture sound_pitch_diff_halved ${ROOT}/dumps/m64ctl/cars/car_01.bin 803A7620 1 2 patch=w:8017A6AC:802EF621  # evidence vacuous: read, ROM writes 180 B
-capture sound_pitch_diff_halved ${ROOT}/dumps/m64ctl/cars/car_01.bin 803A7620 1 2 patch=w:8017A6AC:802EF61F  # evidence vacuous: read, ROM writes 180 B
-capture sound_pitch_diff_halved ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmC_02.bin.gz 803A7620 1 1 patch=w:80149B08:5A5A5A5A,w:80149B28:5A5A5A5A  # evidence vacuous: poison, ROM writes 8 B
-capture sound_pitch_diff_halved ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmC_02.bin.gz 803A7620 1 1 patch=w:80149B08:00000000  # evidence vacuous: poison, ROM writes 1 B
-capture sound_pitch_diff_halved ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmC_02.bin.gz 803A7620 1 1 patch=w:80149B08:FFFFFFFF  # evidence vacuous: poison, ROM writes 4 B
-capture sound_pitch_diff_halved ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmC_02.bin.gz 803A7620 1 1 patch=w:80149B28:FFFFFFFF  # evidence vacuous: poison, ROM writes 4 B
+capture res_palette_find ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800B1B48 1 1 regs=a0:8083FD81  # evidence v2: arg, +2 branch outcomes
+capture res_palette_find ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800B1B48 1 1 regs=a2:FFFFFFFF  # evidence v2: arg, +1 branch outcomes
+capture res_palette_find ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800B1B48 1 1 regs=a3:2E  # evidence v2: arg, +1 branch outcomes
+direct text_right_align_x ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x8019F123 0x2 patch=w:80149B08:5A5A5A5A,w:80149B28:5A5A5A5A  # evidence v2: second dump (poison)
+capture text_center_x ${ROOT}/dumps/m64ctl/cars/car_01.bin 803A7620 1 2 patch=w:80149B08:5A5A5A5A,w:80149B28:5A5A5A5A  # evidence vacuous: poison, ROM writes 8 B
+capture text_center_x ${ROOT}/dumps/m64ctl/cars/car_01.bin 803A7620 1 2 patch=w:80149B08:00000000  # evidence vacuous: poison, ROM writes 1 B
+capture text_center_x ${ROOT}/dumps/m64ctl/cars/car_01.bin 803A7620 1 2 patch=w:80149B08:FFFFFFFF  # evidence vacuous: poison, ROM writes 4 B
+capture text_center_x ${ROOT}/dumps/m64ctl/cars/car_01.bin 803A7620 1 2 patch=w:80149B28:FFFFFFFF  # evidence vacuous: poison, ROM writes 4 B
+capture text_center_x ${ROOT}/dumps/m64ctl/cars/car_01.bin 803A7620 1 2 patch=w:80149780:10  # evidence vacuous: read, ROM writes 512 B
+capture text_center_x ${ROOT}/dumps/m64ctl/cars/car_01.bin 803A7620 1 2 patch=w:80149780:E  # evidence vacuous: read, ROM writes 522 B
+capture text_center_x ${ROOT}/dumps/m64ctl/cars/car_01.bin 803A7620 1 2 patch=w:8017A6AC:802EF621  # evidence vacuous: read, ROM writes 180 B
+capture text_center_x ${ROOT}/dumps/m64ctl/cars/car_01.bin 803A7620 1 2 patch=w:8017A6AC:802EF61F  # evidence vacuous: read, ROM writes 180 B
+capture text_center_x ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmC_02.bin.gz 803A7620 1 1 patch=w:80149B08:5A5A5A5A,w:80149B28:5A5A5A5A  # evidence vacuous: poison, ROM writes 8 B
+capture text_center_x ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmC_02.bin.gz 803A7620 1 1 patch=w:80149B08:00000000  # evidence vacuous: poison, ROM writes 1 B
+capture text_center_x ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmC_02.bin.gz 803A7620 1 1 patch=w:80149B08:FFFFFFFF  # evidence vacuous: poison, ROM writes 4 B
+capture text_center_x ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmC_02.bin.gz 803A7620 1 1 patch=w:80149B28:FFFFFFFF  # evidence vacuous: poison, ROM writes 4 B
 capture heap_alloc_top ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 800EE8B4 1 1 patch=w:803BB38C:00000000  # evidence v2: poison, +2 branch outcomes
 capture heap_alloc_top ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 800EE8B4 1 1 patch=w:804BB464:00000000  # evidence v2: poison, +1 branch outcomes
 capture heap_alloc_top ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 800EE8B4 1 1 patch=b:807DD9D4:0  # evidence v2: read, +1 branch outcomes
-capture sound_update_channel ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800B3F00 1 0 patch=w:80149780:A  # evidence v2: read, +12 branch outcomes
-capture sound_update_channel ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800B3F00 1 0 patch=w:8017A6A8:8021BF81  # evidence v2: read, +2 branch outcomes
-capture sound_update_channel ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800B3F00 1 0 patch=w:801497F0:8021BF81  # evidence v2: read, +1 branch outcomes
+capture text_font_tables_refresh ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800B3F00 1 0 patch=w:80149780:A  # evidence v2: read, +12 branch outcomes
+capture text_font_tables_refresh ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800B3F00 1 0 patch=w:8017A6A8:8021BF81  # evidence v2: read, +2 branch outcomes
+capture text_font_tables_refresh ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800B3F00 1 0 patch=w:801497F0:8021BF81  # evidence v2: read, +1 branch outcomes
 direct path_pos_retreat ${ROOT}/game/battle/fixtures/race_t1.bin.gz -1 0x0 30 0x80700000 0x80700004 patch=h:80151CEA:1  # evidence v2: read, +2 branch outcomes
 direct path_pos_retreat ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0xffffffff 500 100 0x80700000 0x80700004  # evidence v2: arg, +1 branch outcomes
 direct path_pos_retreat ${ROOT}/game/frontend/fixtures/title.bin.gz 2 0x28a 300 0x80700000 0x80700004 patch=w:80700000:5A5A5A5A,w:80700004:5A5A5A5A  # evidence v2: second dump (poison)
@@ -720,22 +720,22 @@ capture stat_race_update ${COV2VAR}/rc_lastlap.bin 800F733C 1 1 patch=b:80146DA9
 capture stat_race_update ${COV2VAR}/rc_lastlap.bin 800F733C 1 1 patch=w:80146D98:0  # evidence v2: read, +1 branch outcomes
 capture stat_race_update ${COV2VAR}/rc_lastlap.bin 800F733C 1 1 regs=a0:0  # evidence v2: arg, +1 branch outcomes
 direct state_change_preprocess ${ROOT}/game/battle/fixtures/battle_start.bin.gz patch=w:801174B4:3FFFFF  # evidence v2: read, +1 branch outcomes
-direct synced_model_render ${ROOT}/game/frontend/fixtures/title.bin.gz *0x8013FEF4 patch=w:80152778:FFFFFFFF  # evidence v2: second dump (poison)
-direct tournament_unlock_check ${ROOT}/game/frontend/fixtures/title.bin.gz 0x8013F1EC 0x80111230 0x8011128C poke=8013F1F8:0x8013F390:w,8013F1FC:0x8013F3BC:w,8013F200:0x8013F3E8:w,8013F204:0x8013F414:w,8013F208:0x8013F440:w,8013F20C:0x8013F46C:w,8013F210:0x8013F498:w,8013F214:0x8013F4C4:w patch=w:8013F1EC:5A5A5A5A,w:8013F1F0:5A5A5A5A,w:8013F1F4:5A5A5A5A,w:8013F394:5A5A5A5A,w:8013F3A8:5A5A5A5A,w:8013F3C0:5A5A5A5A,w:8013F3D4:5A5A5A5A,w:8013F3EC:5A5A5A5A,w:8013F400:5A5A5A5A,w:8013F418:5A5A5A5A,w:8013F42C:5A5A5A5A,w:8013F444:5A5A5A5A,w:8013F458:5A5A5A5A,w:80140BF0:5A5A5A5A,w:80140BF4:5A5A5A5A,w:80140BF8:5A5A5A5A,w:80140BFC:5A5A5A5A,w:80140C00:5A5A5A5A,w:80140C04:5A5A5A5A,w:80140C08:5A5A5A5A,w:80140C0C:5A5A5A5A  # evidence v2: second dump (poison)
+direct heap_free_locked_tail ${ROOT}/game/frontend/fixtures/title.bin.gz *0x8013FEF4 patch=w:80152778:FFFFFFFF  # evidence v2: second dump (poison)
+direct ui_box_text_pair_set ${ROOT}/game/frontend/fixtures/title.bin.gz 0x8013F1EC 0x80111230 0x8011128C poke=8013F1F8:0x8013F390:w,8013F1FC:0x8013F3BC:w,8013F200:0x8013F3E8:w,8013F204:0x8013F414:w,8013F208:0x8013F440:w,8013F20C:0x8013F46C:w,8013F210:0x8013F498:w,8013F214:0x8013F4C4:w patch=w:8013F1EC:5A5A5A5A,w:8013F1F0:5A5A5A5A,w:8013F1F4:5A5A5A5A,w:8013F394:5A5A5A5A,w:8013F3A8:5A5A5A5A,w:8013F3C0:5A5A5A5A,w:8013F3D4:5A5A5A5A,w:8013F3EC:5A5A5A5A,w:8013F400:5A5A5A5A,w:8013F418:5A5A5A5A,w:8013F42C:5A5A5A5A,w:8013F444:5A5A5A5A,w:8013F458:5A5A5A5A,w:80140BF0:5A5A5A5A,w:80140BF4:5A5A5A5A,w:80140BF8:5A5A5A5A,w:80140BFC:5A5A5A5A,w:80140C00:5A5A5A5A,w:80140C04:5A5A5A5A,w:80140C08:5A5A5A5A,w:80140C0C:5A5A5A5A  # evidence v2: second dump (poison)
 capture scene_walk ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmC_02.bin.gz 8009F058 1 1 patch=w:8012ED20:1  # evidence v2: read, +5 branch outcomes
 capture scene_walk ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmC_02.bin.gz 8009F058 1 1 patch=w:8012E898:42EFF  # evidence v2: read, +2 branch outcomes
 capture scene_walk ${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz 8009F058 1 1 patch=h:8025682E:2  # evidence v2: read, +1 branch outcomes
 capture scene_walk ${ROOT}/game/frontend/fixtures/car.bin.gz 8009F058 1 3 regs=a3:FFFFFFFF  # evidence v2: arg, +1 branch outcomes
-capture track_lighting_setup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov2_st_m64-modes_st_abc_created.bin.gz 800F5F90 1 0 patch=w:8014A110:FFFFFFFF  # evidence v2: read, +1 branch outcomes
+capture results_stats_commit_by_mode ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov2_st_m64-modes_st_abc_created.bin.gz 800F5F90 1 0 patch=w:8014A110:FFFFFFFF  # evidence v2: read, +1 branch outcomes
 capture update_resurrecting_car ${ROOT}/dumps/m64ctl/b1.bin 800E56F8 1 0 patch=w:8014A47C:5A5A5A5A,w:8014A480:5A5A5A5A,w:8014A484:5A5A5A5A,w:8014A914:5A5A5A5A,w:8014AA24:5A5A5A5A,w:80161450:5A5A5A5A,w:80161454:5A5A5A5A,w:80161458:5A5A5A5A,w:8014A488:A5A5A5A5,w:8014A918:A5A5A5A5,w:8014AA28:A5A5A5A5,w:8016145C:A5A5A5A5  # evidence v2: poison, +5 branch outcomes
 capture update_resurrecting_car ${ROOT}/dumps/m64ctl/b1.bin 800E56F8 1 0 patch=w:8014A918:3F800000  # evidence v2: read, +3 branch outcomes
 capture update_resurrecting_car ${ROOT}/dumps/m64ctl/b1.bin 800E56F8 1 0 patch=w:8014A47C:5A5A5A5A,w:8014A480:5A5A5A5A,w:8014A484:5A5A5A5A,w:8014A914:5A5A5A5A,w:8014AA24:5A5A5A5A,w:80161450:5A5A5A5A,w:80161454:5A5A5A5A,w:80161458:5A5A5A5A  # evidence v2: poison, +1 branch outcomes
 capture update_resurrecting_car ${ROOT}/dumps/m64ctl/b1.bin 800E56F8 1 0 patch=w:8014A964:3F800000  # evidence v2: read, +1 branch outcomes
 capture fPathInterp ${ROOT}/dumps/m64ctl/fr_600.bin 800E56F8 1 3 patch=w:8014A4BC:4488EC56  # evidence v2: read, +1 branch outcomes
 capture fPathInterp ${ROOT}/dumps/m64ctl/rdram_race.bin 800E56F8 1 0 patch=h:803BB3A0:0  # evidence v2: read, +1 branch outcomes
-capture transmission_ratio_get ${ROOT}/game/frontend/fixtures/title.bin.gz 800B2DF8 1 1 regs=a3:1  # evidence v2: arg, +3 branch outcomes
-capture transmission_ratio_get ${ROOT}/game/frontend/fixtures/title.bin.gz 800B2DF8 1 1 regs=a1:0  # evidence v2: arg, +1 branch outcomes
-capture transmission_ratio_get ${ROOT}/game/frontend/fixtures/title.bin.gz 800B2DF8 1 1 regs=a1:FFFFFFFE  # evidence v2: arg, +1 branch outcomes
-capture transmission_ratio_get ${ROOT}/dumps/m64ctl/test_d.bin 800B2DF8 1 2 poke=8014A110:0x2:w patch=b:80156994:0  # evidence v2: read, +1 branch outcomes
+capture venue_object_spawn_node ${ROOT}/game/frontend/fixtures/title.bin.gz 800B2DF8 1 1 regs=a3:1  # evidence v2: arg, +3 branch outcomes
+capture venue_object_spawn_node ${ROOT}/game/frontend/fixtures/title.bin.gz 800B2DF8 1 1 regs=a1:0  # evidence v2: arg, +1 branch outcomes
+capture venue_object_spawn_node ${ROOT}/game/frontend/fixtures/title.bin.gz 800B2DF8 1 1 regs=a1:FFFFFFFE  # evidence v2: arg, +1 branch outcomes
+capture venue_object_spawn_node ${ROOT}/dumps/m64ctl/test_d.bin 800B2DF8 1 2 poke=8014A110:0x2:w patch=b:80156994:0  # evidence v2: read, +1 branch outcomes
 capture scene_node_world_pos ${ROOT}/game/tests/oracle/coverage/3/fixtures/modes_sr6.bin.gz 800BC1E8 1 1 patch=h:8012F78E:41  # evidence v2: read, +3 branch outcomes
 capture viewport_scale ${ROOT}/game/frontend/fixtures/car.bin.gz 800EE8B4 1 0 patch=b:80146204:0  # evidence v2: read, +1 branch outcomes

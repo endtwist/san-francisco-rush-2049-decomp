@@ -1,7 +1,7 @@
 {
- "audio_buffer_manage": {
+ "voice_request_volume_set": {
   "executed_lines": 55,
-  "file": "game/audio/audio_buffer_manage.c",
+  "file": "game/audio/voice_request_volume_set.c",
   "killed": 8,
   "log": [
    "'0x80146138u' -> '0x80146139u' line 74: killed (FAIL)",
@@ -31,9 +31,9 @@
   ],
   "mutants": 8
  },
- "audio_bus_route": {
+ "voice_request_doppler_set": {
   "executed_lines": 55,
-  "file": "game/audio/audio_bus_route.c",
+  "file": "game/audio/voice_request_doppler_set.c",
   "killed": 8,
   "log": [
    "'0' -> '1' line 75: killed (FAIL)",
@@ -47,9 +47,9 @@
   ],
   "mutants": 8
  },
- "audio_channel_setup": {
+ "effect_node_texture_anim_step": {
   "executed_lines": 29,
-  "file": "game/audio/audio_channel_setup.c",
+  "file": "game/audio/effect_node_texture_anim_step.c",
   "killed": 6,
   "log": [
    "'80' -> '81' line 59: killed (FAIL)",
@@ -79,9 +79,9 @@
   ],
   "mutants": 8
  },
- "audio_doppler_full": {
+ "race_countdown_numbers_draw": {
   "executed_lines": 20,
-  "file": "game/audio/audio_doppler_full.c",
+  "file": "game/audio/race_countdown_numbers_draw.c",
   "killed": 1,
   "log": [
    "' + ' -> ' - ' line 80: SURVIVED (PASS)",
@@ -95,9 +95,9 @@
   ],
   "mutants": 8
  },
- "audio_effect_apply": {
+ "road_data_load": {
   "executed_lines": 263,
-  "file": "game/audio/audio_effect_apply.c",
+  "file": "game/audio/road_data_load.c",
   "killed": 6,
   "log": [
    "'0x80153F20u' -> '0x80153F21u' line 200: killed (FAIL)",
@@ -111,9 +111,9 @@
   ],
   "mutants": 8
  },
- "audio_effect_setup": {
+ "snd_node_free": {
   "executed_lines": 93,
-  "file": "game/audio/audio_effect_setup.c",
+  "file": "game/audio/snd_node_free.c",
   "killed": 7,
   "log": [
    "' + ' -> ' - ' line 207: killed (FAIL)",
@@ -127,9 +127,9 @@
   ],
   "mutants": 8
  },
- "audio_fade_control": {
+ "voice_request_post": {
   "executed_lines": 11,
-  "file": "game/audio/audio_fade_control.c",
+  "file": "game/audio/voice_request_post.c",
   "killed": 2,
   "log": [
    "'8' -> '9' line 41: SURVIVED (PASS)",
@@ -143,9 +143,9 @@
   ],
   "mutants": 8
  },
- "audio_frame_update": {
+ "car_scene_slots_init": {
   "executed_lines": 106,
-  "file": "game/audio/audio_frame_update.c",
+  "file": "game/audio/car_scene_slots_init.c",
   "killed": 8,
   "log": [
    "'0x8011B5ACu' -> '0x8011B5ADu' line 101: killed (FAIL)",
@@ -168,9 +168,9 @@
   ],
   "mutants": 1
  },
- "audio_mixer_main": {
+ "gate_cross_indices_update": {
   "executed_lines": 109,
-  "file": "game/audio/audio_mixer_main.c",
+  "file": "game/audio/gate_cross_indices_update.c",
   "killed": 4,
   "log": [
    "'0x80151CE8u' -> '0x80151CE9u' line 83: SURVIVED (PASS)",
@@ -184,9 +184,9 @@
   ],
   "mutants": 8
  },
- "audio_priority_find": {
+ "gate_node_cross_find": {
   "executed_lines": 30,
-  "file": "game/audio/audio_priority_find.c",
+  "file": "game/audio/gate_node_cross_find.c",
   "killed": 1,
   "log": [
    "' + ' -> ' - ' line 40: SURVIVED (PASS)",
@@ -200,9 +200,9 @@
   ],
   "mutants": 8
  },
- "audio_state_save": {
+ "voice_request_start": {
   "executed_lines": 52,
-  "file": "game/audio/audio_state_save.c",
+  "file": "game/audio/voice_request_start.c",
   "killed": 6,
   "log": [
    "'0' -> '1' line 76: SURVIVED (PASS)",
@@ -216,9 +216,9 @@
   ],
   "mutants": 8
  },
- "audio_stream_control": {
+ "voice_request_pan_set": {
   "executed_lines": 26,
-  "file": "game/audio/audio_stream_control.c",
+  "file": "game/audio/voice_request_pan_set.c",
   "killed": 5,
   "log": [
    "'9' -> '10' line 30: SURVIVED (PASS)",
@@ -232,9 +232,9 @@
   ],
   "mutants": 8
  },
- "audio_timing_sync": {
+ "voice_request_stop": {
   "executed_lines": 35,
-  "file": "game/audio/audio_timing_sync.c",
+  "file": "game/audio/voice_request_stop.c",
   "killed": 8,
   "log": [
    "' == ' -> ' != ' line 53: killed (FAIL)",
@@ -248,9 +248,9 @@
   ],
   "mutants": 8
  },
- "audio_update_d": {
+ "results_menu_close": {
   "executed_lines": 10,
-  "file": "game/audio/audio_update_d.c",
+  "file": "game/audio/results_menu_close.c",
   "killed": 3,
   "log": [
    "'0x8011472Cu' -> '0x8011472Du' line 14: SURVIVED (PASS)",
@@ -264,9 +264,9 @@
   ],
   "mutants": 8
  },
- "engine_sound_sync": {
+ "sound_emitters_spatialize": {
   "executed_lines": 75,
-  "file": "game/audio/engine_sound_sync.c",
+  "file": "game/audio/sound_emitters_spatialize.c",
   "killed": 7,
   "log": [
    "' * ' -> ' + ' line 52: killed (FAIL)",
@@ -2536,9 +2536,9 @@
   ],
   "mutants": 2
  },
- "music_control": {
+ "car_models_quads_create": {
   "executed_lines": 70,
-  "file": "game/audio/music_control.c",
+  "file": "game/audio/car_models_quads_create.c",
   "killed": 5,
   "log": [
    "' * ' -> ' + ' line 55: SURVIVED (PASS)",
@@ -2568,9 +2568,9 @@
   ],
   "mutants": 8
  },
- "sound_bank_unload": {
+ "car_paint_palette_build": {
   "executed_lines": 65,
-  "file": "game/audio/sound_bank_unload.c",
+  "file": "game/audio/car_paint_palette_build.c",
   "killed": 6,
   "log": [
    "'0' -> '1' line 100: killed (FAIL)",
@@ -2584,9 +2584,9 @@
   ],
   "mutants": 8
  },
- "sound_loop_set": {
+ "video_options_title_box_set": {
   "executed_lines": 27,
-  "file": "game/audio/sound_loop_set.c",
+  "file": "game/audio/video_options_title_box_set.c",
   "killed": 7,
   "log": [
    "'0' -> '1' line 23: killed (FAIL)",
@@ -2600,9 +2600,9 @@
   ],
   "mutants": 8
  },
- "sound_position_update": {
+ "snd_voice_rank_apply": {
   "executed_lines": 29,
-  "file": "game/audio/sound_position_update.c",
+  "file": "game/audio/snd_voice_rank_apply.c",
   "killed": 3,
   "log": [
    "'8' -> '9' line 61: killed (FAIL)",
@@ -2616,9 +2616,9 @@
   ],
   "mutants": 8
  },
- "sound_priority_set": {
+ "voice_request_surround_pan_set": {
   "executed_lines": 55,
-  "file": "game/audio/sound_priority_set.c",
+  "file": "game/audio/voice_request_surround_pan_set.c",
   "killed": 8,
   "log": [
    "'24' -> '25' line 82: killed (FAIL)",
@@ -2632,9 +2632,9 @@
   ],
   "mutants": 8
  },
- "voice_stop_2": {
+ "profile_track_option_set": {
   "executed_lines": 31,
-  "file": "game/audio/voice_stop_2.c",
+  "file": "game/audio/profile_track_option_set.c",
   "killed": 4,
   "log": [
    "' + ' -> ' - ' line 30: SURVIVED (PASS)",

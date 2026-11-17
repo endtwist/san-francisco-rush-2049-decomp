@@ -24,22 +24,22 @@ addr	part	name	kill	mutants	equivalent	sites_exec	sites_total	sampled_pct	why	di
 0x8008C720	wave1	atanf	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	True	False
 0x80096238	wave1	music_stop	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	True	False
 0x80099BFC	wave1	render_display_list	1/1	1	23	3313	3313	0.7	1 counted mutant (< 3); 24 sampled of 3313 executed sites = 0.7 % (< 5 %)	running	True	True	False
-0x8009C5E0	wave1	camera_update_d	1/1	1	7	233	233	3.4	1 counted mutant (< 3); 8 sampled of 233 executed sites = 3.4 % (< 5 %)	running	True	True	False
+0x8009C5E0	wave1	gfx_lookat_build	1/1	1	7	233	233	3.4	1 counted mutant (< 3); 8 sampled of 233 executed sites = 3.4 % (< 5 %)	running	True	True	False
 0x800A473C	wave1	strcpy	1/1	1	1	2	2	100.0	1 counted mutant (< 3)	running	True	True	False
 0x800A5B3C	wave1	scene_reset	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	True	False
 0x800A8F38	wave1	bi_reverse	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	True	False
 0x800B65B4	wave1	text_depth_set	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	True	False
-0x800B7170	wave1	sound_pitch_diff_calc	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	True	False
-0x800B71A0	wave1	sound_pitch_diff_halved	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	True	False
+0x800B7170	wave1	text_right_align_x	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	True	False
+0x800B71A0	wave1	text_center_x	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	True	False
 0x800BF024	wave1	voice_release	1/1	1	2	3	3	100.0	1 counted mutant (< 3)	running	True	True	False
 0x800BF148	wave1	voice_is_playing	1/1	1	2	3	3	100.0	1 counted mutant (< 3)	running	True	True	False
 0x800C8FA4	wave2/world	display_enable	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	True	False
-0x800C9334	wave1	resource_slot_clear	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	True	False
+0x800C9334	wave1	res_ensure_active	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	True	False
 0x800CCB40	wave1	option_default_get	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	True	False
 0x800E7D0C	wave1	heap_system_init	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	True	False
-0x800EDCE8	wave2/loop	world_trigger_check	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	True	False
-0x800F8754	wave2/musyx	audio_update_d	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	True	False
-0x800FB234	wave1	vsync_wait	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	True	False
+0x800EDCE8	wave2/loop	text_style_reset	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	True	False
+0x800F8754	wave2/musyx	results_menu_close	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	True	False
+0x800FB234	wave1	sfx_flag_set_effects_volume	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	True	False
 0x8010FBE0	wave2/world	audio_task_submit	1/1	1	1	2	2	100.0	1 counted mutant (< 3)	running	True	True	False
 0x80010C68	wave2/musyx	hw_ai_init	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	True	False
 0x80014140	wave2/musyx	hw_frame_callback_remove	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	True	False
@@ -69,51 +69,51 @@ addr	part	name	kill	mutants	equivalent	sites_exec	sites_total	sampled_pct	why	di
 0x80095120	wave1	validate_and_call	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	True	False
 0x8009731C	wave1	heap_block_size	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	True	False
 0x80099B30	wave1	tex_tlut_load	2/2	2	6	94	94	8.5	2 counted mutants (< 3)	running	True	True	False
-0x8009C8F0	wave1	track_geometry_process	2/2	2	6	791	919	1.0	2 counted mutants (< 3); 8 sampled of 791 executed sites = 1.0 % (< 5 %)	running	True	True	False
+0x8009C8F0	wave1	scene_node_model_draw	2/2	2	6	791	919	1.0	2 counted mutants (< 3); 8 sampled of 791 executed sites = 1.0 % (< 5 %)	running	True	True	False
 0x8009DD88	wave1	scene_walk	2/2	2	6	667	775	1.2	2 counted mutants (< 3); 8 sampled of 667 executed sites = 1.2 % (< 5 %)	running	True	True	False
 0x800A3508	wave1	pak_bytes_to_pages	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	True	False
 0x800A4770	wave1	strcat	2/2	2	2	4	4	100.0	2 counted mutants (< 3)	running	True	True	False
 0x800A4C54	wave1	audio_shutdown	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	True	False
 0x800A5158	wave1	lang_init	2/2	2	1	3	3	100.0	2 counted mutants (< 3)	running	True	True	False
 0x800A5A40	wave2/loop	viewport_fullscreen_set	2/2	2	6	24	24	33.3	2 counted mutants (< 3)	running	True	True	False
-0x800B3F00	wave1	object_type_byte2_get	2/2	2	1	3	3	100.0	2 counted mutants (< 3)	running	True	True	False
+0x800B3F00	wave1	text_glyph_height	2/2	2	1	3	3	100.0	2 counted mutants (< 3)	running	True	True	False
 0x800B61A8	wave1	sfx_play	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	True	False
 0x800B78A4	wave1	unl_bitcount	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	True	False
 0x800BE4F0	wave1	text_strcat	2/2	2	6	41	41	19.5	2 counted mutants (< 3)	running	True	True	False
 0x800BE6A4	wave1	text_strcpy	2/2	2	6	15	15	53.3	2 counted mutants (< 3)	running	True	True	False
-0x800BE9A0	wave1	music_fade	2/2	2	2	4	4	100.0	2 counted mutants (< 3)	running	True	True	False
+0x800BE9A0	wave1	text_draw_fitted	2/2	2	2	4	4	100.0	2 counted mutants (< 3)	running	True	True	False
 0x800C40E8	wave1	mat3_rot02	2/2	2	6	90	90	8.9	2 counted mutants (< 3)	running	True	True	False
 0x800C8738	wave1	highest_set_bit	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	True	False
-0x800C9AE0	wave1	game_mode_handler	2/2	2	6	14	14	57.1	2 counted mutants (< 3)	running	True	True	False
+0x800C9AE0	wave1	frame_submit_and_poll_inputs	2/2	2	6	14	14	57.1	2 counted mutants (< 3)	running	True	True	False
 0x800D60AC	wave1	race_go_start	2/2	2	1	3	3	100.0	2 counted mutants (< 3)	running	True	True	False
-0x800EE820	wave1	effect_spawn	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	True	False
-0x8008B4C4	wave1	vector_normalize_length	3/3	3	5	214	214	3.7	8 sampled of 214 executed sites = 3.7 % (< 5 %)	running	True	True	False
+0x800EE820	wave1	input_and_ctrl_configs_reset	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	True	False
+0x8008B4C4	wave1	LookInDir	3/3	3	5	214	214	3.7	8 sampled of 214 executed sites = 3.7 % (< 5 %)	running	True	True	False
 0x800E1F80	wave1	surface_push_apply	3/3	3	5	294	324	2.7	8 sampled of 294 executed sites = 2.7 % (< 5 %)	running	True	True	False
-0x800EDDC0	wave2/ui	attract_or_transition	3/3	3	5	254	254	3.1	8 sampled of 254 executed sites = 3.1 % (< 5 %)	running	True	True	False
+0x800EDDC0	wave2/ui	gfx_frame_begin	3/3	3	5	254	254	3.1	8 sampled of 254 executed sites = 3.1 % (< 5 %)	running	True	True	False
 0x800924F4	wave2/world	car_visuals_update	4/4	4	4	241	253	3.3	8 sampled of 241 executed sites = 3.3 % (< 5 %)	running	True	True	False
 0x800C0294	wave1	movcoll_translate	4/4	4	4	215	215	3.7	8 sampled of 215 executed sites = 3.7 % (< 5 %)	running	True	True	False
 0x80090308	wave2/loop	car_explosion_spawn	5/5	5	3	262	266	3.1	8 sampled of 262 executed sites = 3.1 % (< 5 %)	running	True	True	False
 0x800A04C4	wave1	ui_frame_draw	4/5	5	3	650	650	1.2	8 sampled of 650 executed sites = 1.2 % (< 5 %)	running	True	True	False
-0x800A6404	wave2/vehicle	car_render_full	5/5	5	3	211	211	3.8	8 sampled of 211 executed sites = 3.8 % (< 5 %)	running	True	True	False
+0x800A6404	wave2/vehicle	split_views_setup_2p_full_width	5/5	5	3	211	211	3.8	8 sampled of 211 executed sites = 3.8 % (< 5 %)	running	True	True	False
 0x800AAE68	wave1	deflate_mem	4/5	5	3	197	197	4.1	8 sampled of 197 executed sites = 4.1 % (< 5 %)	running	True	True	False
 0x800ADD58	wave2/ui	world_raycast	4/5	5	3	738	762	1.1	8 sampled of 738 executed sites = 1.1 % (< 5 %)	running	True	True	False
 0x800AF8C0	wave1	skid_quad_init	5/5	5	3	167	167	4.8	8 sampled of 167 executed sites = 4.8 % (< 5 %)	running	True	True	False
-0x800BCBB8	wave1	camera_follow_target	4/5	5	3	165	175	4.8	8 sampled of 165 executed sites = 4.8 % (< 5 %)	running	True	True	False
-0x800C4200	wave1	camera_trigger_check	5/5	5	3	186	232	4.3	8 sampled of 186 executed sites = 4.3 % (< 5 %)	running	True	True	False
+0x800BCBB8	wave1	tire_force_calc	4/5	5	3	165	175	4.8	8 sampled of 165 executed sites = 4.8 % (< 5 %)	running	True	True	False
+0x800C4200	wave1	trk_surface_probe	5/5	5	3	186	232	4.3	8 sampled of 186 executed sites = 4.3 % (< 5 %)	running	True	True	False
 0x800E95DC	wave1	steady_move_cam	4/5	5	3	712	730	1.1	8 sampled of 712 executed sites = 1.1 % (< 5 %)	running	True	True	False
 0x800F7F3C	wave2/musyx	results_sort	4/5	5	3	241	241	3.3	8 sampled of 241 executed sites = 3.3 % (< 5 %)	running	True	True	False
 0x800FD9F8	wave1	car_object_collide	5/5	5	3	490	495	1.6	8 sampled of 490 executed sites = 1.6 % (< 5 %)	running	True	True	False
 0x8010C02C	wave1	object_box_car_collide	5/5	5	3	233	233	3.4	8 sampled of 233 executed sites = 3.4 % (< 5 %)	running	True	True	False
 0x800178B0	wave2/musyx	seqStartPlay	5/6	6	2	305	342	2.6	8 sampled of 305 executed sites = 2.6 % (< 5 %)	running	True	True	False
 0x80086A50	wave1	ui_draw_mode_set	6/6	6	2	411	495	1.9	8 sampled of 411 executed sites = 1.9 % (< 5 %)	running	True	True	False
-0x80087A08	wave1	object_render	6/6	6	2	2563	2563	0.3	8 sampled of 2563 executed sites = 0.3 % (< 5 %)	running	True	True	False
+0x80087A08	wave1	tex_image_load_emit	6/6	6	2	2563	2563	0.3	8 sampled of 2563 executed sites = 0.3 % (< 5 %)	running	True	True	False
 0x80093B20	wave2/vehicle	car_draw_cb	5/6	6	2	454	479	1.8	8 sampled of 454 executed sites = 1.8 % (< 5 %)	running	True	True	False
 0x80096CA8	wave2/loop	res_slot_fixup	6/6	6	2	204	204	3.9	8 sampled of 204 executed sites = 3.9 % (< 5 %)	running	True	True	False
 0x8009D708	wave1	scene_mtx_far	5/6	6	2	163	163	4.9	8 sampled of 163 executed sites = 4.9 % (< 5 %)	running	True	True	False
 0x8009F058	wave2/loop	render_view	5/6	6	2	1672	1788	0.5	8 sampled of 1672 executed sites = 0.5 % (< 5 %)	running	True	True	False
-0x800A6BE4	wave2/vehicle	wheel_render_full	6/6	6	2	170	170	4.7	8 sampled of 170 executed sites = 4.7 % (< 5 %)	running	True	True	False
-0x800B2DF8	wave1	engine_sound_update	6/6	6	2	196	196	4.1	8 sampled of 196 executed sites = 4.1 % (< 5 %)	running	True	True	False
-0x800B8374	wave2/world	particle_lifetime_set	6/6	6	2	171	171	4.7	8 sampled of 171 executed sites = 4.7 % (< 5 %)	running	True	True	False
+0x800A6BE4	wave2/vehicle	split_views_setup_2p_narrow	6/6	6	2	170	170	4.7	8 sampled of 170 executed sites = 4.7 % (< 5 %)	running	True	True	False
+0x800B2DF8	wave1	venue_placements_spawn	6/6	6	2	196	196	4.1	8 sampled of 196 executed sites = 4.1 % (< 5 %)	running	True	True	False
+0x800B8374	wave2/world	view_frame_quads_create	6/6	6	2	171	171	4.7	8 sampled of 171 executed sites = 4.7 % (< 5 %)	running	True	True	False
 0x800BB140	wave2/musyx	car_slots_shuffle_load	6/6	6	2	193	193	4.1	8 sampled of 193 executed sites = 4.1 % (< 5 %)	running	True	True	False
 0x800BD2C8	wave1	tex_anim_update	6/6	6	2	421	421	1.9	8 sampled of 421 executed sites = 1.9 % (< 5 %)	running	True	True	False
 0x800BF838	wave1	movcoll_rotate	6/6	6	2	303	303	2.6	8 sampled of 303 executed sites = 2.6 % (< 5 %)	running	True	True	False
@@ -122,7 +122,7 @@ addr	part	name	kill	mutants	equivalent	sites_exec	sites_total	sampled_pct	why	di
 0x800D0424	wave1	positions	5/6	6	2	504	504	1.6	8 sampled of 504 executed sites = 1.6 % (< 5 %)	running	True	True	False
 0x800E0050	wave2/vehicle	car_engine_sound_update	6/6	6	2	216	239	3.7	8 sampled of 216 executed sites = 3.7 % (< 5 %)	running	True	True	False
 0x800EB690	wave2/world	init_camera_on_track	5/6	6	2	172	176	4.7	8 sampled of 172 executed sites = 4.7 % (< 5 %)	running	True	True	False
-0x800F2A28	wave1	net_state_validate	5/6	6	2	575	575	1.4	8 sampled of 575 executed sites = 1.4 % (< 5 %)	running	True	True	False
+0x800F2A28	wave1	unl_recompute	5/6	6	2	575	575	1.4	8 sampled of 575 executed sites = 1.4 % (< 5 %)	running	True	True	False
 0x800F769C	wave1	stats_totals_accumulate	6/6	6	2	584	584	1.4	8 sampled of 584 executed sites = 1.4 % (< 5 %)	running	True	True	False
 0x801084D4	wave2/world	hud_laptime_popup_anim	5/6	6	2	163	163	4.9	8 sampled of 163 executed sites = 4.9 % (< 5 %)	running	True	True	False
 0x80012D18	wave2/musyx	hw_voice_build_sfd	6/7	7	1	305	305	2.6	8 sampled of 305 executed sites = 2.6 % (< 5 %)	running	True	True	False
@@ -130,9 +130,9 @@ addr	part	name	kill	mutants	equivalent	sites_exec	sites_total	sampled_pct	why	di
 0x80018634	wave2/musyx	seq_pattern_list_handle	6/7	7	1	262	300	3.1	8 sampled of 262 executed sites = 3.1 % (< 5 %)	running	True	True	False
 0x8008C074	wave1	poly_record_set	6/7	7	1	351	380	2.3	8 sampled of 351 executed sites = 2.3 % (< 5 %)	running	True	True	False
 0x8008D93C	wave2/world	anim_state_update	7/7	7	1	243	243	3.3	8 sampled of 243 executed sites = 3.3 % (< 5 %)	running	True	True	False
-0x80097CA0	wave2/vehicle	camera_transform	6/7	7	1	216	228	3.7	8 sampled of 216 executed sites = 3.7 % (< 5 %)	running	True	True	False
+0x80097CA0	wave2/vehicle	voices_update	6/7	7	1	216	228	3.7	8 sampled of 216 executed sites = 3.7 % (< 5 %)	running	True	True	False
 0x800ACC18	wave1	fPathInterp	6/7	7	1	291	291	2.7	8 sampled of 291 executed sites = 2.7 % (< 5 %)	running	True	True	False
-0x800AD734	wave2/ui	input_process_controller	6/7	7	1	543	543	1.5	8 sampled of 543 executed sites = 1.5 % (< 5 %)	running	True	True	False
+0x800AD734	wave2/ui	trk_poly_segment_test	6/7	7	1	543	543	1.5	8 sampled of 543 executed sites = 1.5 % (< 5 %)	running	True	True	False
 0x800C085C	wave1	anim_path_reset	6/7	7	1	209	211	3.8	8 sampled of 209 executed sites = 3.8 % (< 5 %)	running	True	True	False
 0x800C1B60	wave1	stunt_award	7/7	7	1	272	344	2.9	8 sampled of 272 executed sites = 2.9 % (< 5 %)	running	True	True	False
 0x800C4F68	wave2/vehicle	car_place_on_path	7/7	7	1	422	425	1.9	8 sampled of 422 executed sites = 1.9 % (< 5 %)	running	True	True	False
@@ -143,7 +143,7 @@ addr	part	name	kill	mutants	equivalent	sites_exec	sites_total	sampled_pct	why	di
 0x800E3724	wave1	sym	7/7	7	1	173	199	4.6	8 sampled of 173 executed sites = 4.6 % (< 5 %)	running	True	True	False
 0x800E56F8	wave2/vehicle	update_model	6/7	7	1	233	238	3.4	8 sampled of 233 executed sites = 3.4 % (< 5 %)	running	True	True	False
 0x800E92C8	wave1	update_rear_camera	7/7	7	1	286	312	2.8	8 sampled of 286 executed sites = 2.8 % (< 5 %)	running	True	True	False
-0x800F34D8	wave1	net_session_update	6/7	7	1	530	530	1.5	8 sampled of 530 executed sites = 1.5 % (< 5 %)	running	True	True	False
+0x800F34D8	wave1	circuit_session_rebuild	6/7	7	1	530	530	1.5	8 sampled of 530 executed sites = 1.5 % (< 5 %)	running	True	True	False
 0x80106D94	wave1	hud_odometer_anim	7/7	7	1	212	232	3.8	8 sampled of 212 executed sites = 3.8 % (< 5 %)	running	True	True	False
 0x80108F40	wave2/loop	AnimateTraffic	7/7	7	1	195	197	4.1	8 sampled of 195 executed sites = 4.1 % (< 5 %)	running	True	True	False
 0x8010A8D0	wave2/ui	options_hud_list_draw	6/7	7	1	164	261	4.9	8 sampled of 164 executed sites = 4.9 % (< 5 %)	running	True	True	False
@@ -151,23 +151,23 @@ addr	part	name	kill	mutants	equivalent	sites_exec	sites_total	sampled_pct	why	di
 0x8001A658	wave2/musyx	synth_voices_update	7/8	8	0	216	236	3.7	8 sampled of 216 executed sites = 3.7 % (< 5 %)	running	True	True	False
 0x8002106C	wave2/musyx	inpInit	7/8	8	0	324	324	2.5	8 sampled of 324 executed sites = 2.5 % (< 5 %)	running	True	True	False
 0x8008BEA4	wave1	car_light_tex_select	8/8	8	0	166	214	4.8	8 sampled of 166 executed sites = 4.8 % (< 5 %)	running	True	True	False
-0x8008D120	wave2/loop	entity_process_main	8/8	8	0	350	359	2.3	8 sampled of 350 executed sites = 2.3 % (< 5 %)	running	True	True	False
-0x80090B68	wave1	entity_collision_detect	7/8	8	0	270	270	3.0	8 sampled of 270 executed sites = 3.0 % (< 5 %)	running	True	True	False
-0x80090FEC	wave2/vehicle	entity_update_callback	7/8	8	0	527	527	1.5	8 sampled of 527 executed sites = 1.5 % (< 5 %)	running	True	True	False
-0x800930A4	wave2/vehicle	entity_tick_main	7/8	8	0	708	813	1.1	8 sampled of 708 executed sites = 1.1 % (< 5 %)	running	True	True	False
+0x8008D120	wave2/loop	car_shadow_quad_update	8/8	8	0	350	359	2.3	8 sampled of 350 executed sites = 2.3 % (< 5 %)	running	True	True	False
+0x80090B68	wave1	explosion_ring_update	7/8	8	0	270	270	3.0	8 sampled of 270 executed sites = 3.0 % (< 5 %)	running	True	True	False
+0x80090FEC	wave2/vehicle	car_explosion_particles_update	7/8	8	0	527	527	1.5	8 sampled of 527 executed sites = 1.5 % (< 5 %)	running	True	True	False
+0x800930A4	wave2/vehicle	car_exhaust_flames_update	7/8	8	0	708	813	1.1	8 sampled of 708 executed sites = 1.1 % (< 5 %)	running	True	True	False
 0x800A8284	wave1	compress_block	8/8	8	0	425	425	1.9	8 sampled of 425 executed sites = 1.9 % (< 5 %)	running	True	True	False
 0x800A8778	wave1	send_tree	7/8	8	0	461	551	1.7	8 sampled of 461 executed sites = 1.7 % (< 5 %)	running	True	True	False
 0x800A9054	wave1	gen_bitlen	7/8	8	0	174	174	4.6	8 sampled of 174 executed sites = 4.6 % (< 5 %)	running	True	True	False
 0x800A9390	wave1	build_tree	8/8	8	0	197	197	4.1	8 sampled of 197 executed sites = 4.1 % (< 5 %)	running	True	True	False
-0x800ABCC8	wave1	transmission_ratio_get	8/8	8	0	234	243	3.4	8 sampled of 234 executed sites = 3.4 % (< 5 %)	running	True	True	False
-0x800B0C48	wave2/musyx	audio_frame_update	8/8	8	0	168	168	4.8	8 sampled of 168 executed sites = 4.8 % (< 5 %)	running	True	True	False
+0x800ABCC8	wave1	venue_object_spawn_node	8/8	8	0	234	243	3.4	8 sampled of 234 executed sites = 3.4 % (< 5 %)	running	True	True	False
+0x800B0C48	wave2/musyx	car_scene_slots_init	8/8	8	0	168	168	4.8	8 sampled of 168 executed sites = 4.8 % (< 5 %)	running	True	True	False
 0x800B15B4	wave2/musyx	car_model_build	8/8	8	0	243	252	3.3	8 sampled of 243 executed sites = 3.3 % (< 5 %)	running	True	True	False
 0x800B59F0	wave2/musyx	video_options_draw	8/8	8	0	407	407	2.0	8 sampled of 407 executed sites = 2.0 % (< 5 %)	running	True	True	False
-0x800B93A8	wave2/vehicle	physics_response	7/8	8	0	169	174	4.7	8 sampled of 169 executed sites = 4.7 % (< 5 %)	running	True	True	False
-0x800BC2BC	wave1	camera_dolly	7/8	8	0	437	472	1.8	8 sampled of 437 executed sites = 1.8 % (< 5 %)	running	True	True	False
-0x800C1604	wave1	camera_process_input	7/8	8	0	286	291	2.8	8 sampled of 286 executed sites = 2.8 % (< 5 %)	running	True	True	False
-0x800C46D0	wave2/vehicle	camera_follow_path	7/8	8	0	338	427	2.4	8 sampled of 338 executed sites = 2.4 % (< 5 %)	running	True	True	False
-0x800CADA4	wave1	hud_render	8/8	8	0	644	651	1.2	8 sampled of 644 executed sites = 1.2 % (< 5 %)	running	True	True	False
+0x800B93A8	wave2/vehicle	gate_path_lengths_compute	7/8	8	0	169	174	4.7	8 sampled of 169 executed sites = 4.7 % (< 5 %)	running	True	True	False
+0x800BC2BC	wave1	tire_friction_circle	7/8	8	0	437	472	1.8	8 sampled of 437 executed sites = 1.8 % (< 5 %)	running	True	True	False
+0x800C1604	wave1	anim_object_start	7/8	8	0	286	291	2.8	8 sampled of 286 executed sites = 2.8 % (< 5 %)	running	True	True	False
+0x800C46D0	wave2/vehicle	car_orient_on_path	7/8	8	0	338	427	2.4	8 sampled of 338 executed sites = 2.4 % (< 5 %)	running	True	True	False
+0x800CADA4	wave1	car_effect_entities_update	8/8	8	0	644	651	1.2	8 sampled of 644 executed sites = 1.2 % (< 5 %)	running	True	True	False
 0x800CE358	wave1	setFBCollisionForce	8/8	8	0	482	661	1.7	8 sampled of 482 executed sites = 1.7 % (< 5 %)	running	True	True	False
 0x800CF374	wave1	init_road	8/8	8	0	338	338	2.4	8 sampled of 338 executed sites = 2.4 % (< 5 %)	running	True	True	False
 0x800D0BA0	wave1	carsetup	7/8	8	0	526	526	1.5	8 sampled of 526 executed sites = 1.5 % (< 5 %)	running	True	True	False
@@ -183,7 +183,7 @@ addr	part	name	kill	mutants	equivalent	sites_exec	sites_total	sampled_pct	why	di
 0x8010AEAC	wave2/ui	options_screen_draw	7/8	8	0	231	238	3.5	8 sampled of 231 executed sites = 3.5 % (< 5 %)	running	True	True	False
 0x80014C40	wave2/musyx	hwFlushStream	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	False	False
 0x8001E940	wave2/musyx	sndConvertTicks	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	False	False
-0x800AEFE0	wave1	camera_collision_check	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	False	False
+0x800AEFE0	wave1	voice_play_3d_checked	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	False	False
 0x800B7128	wave2/world	object_bytes23_sum	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	False	True
 0x800D8154	wave1	mainui_column_enabled	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	False	False
 0x80014D30	wave2/musyx	hwFrq2Pitch	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	False	False
@@ -201,11 +201,11 @@ addr	part	name	kill	mutants	equivalent	sites_exec	sites_total	sampled_pct	why	di
 0x80023978	wave2/musyx	synth_mcmd_doppler_select	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	False	False
 0x800AD090	wave1	trk_rot01	2/2	2	6	90	90	8.9	2 counted mutants (< 3)	running	True	False	False
 0x800B3F28	wave1	object_type_byte3_get	2/2	2	1	3	3	100.0	2 counted mutants (< 3)	running	True	False	True
-0x800C878C	wave1	object_type7_create	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	False	False
-0x800C87F4	wave1	object_type1_create	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	False	False
+0x800C878C	wave1	snd_cmd_post_stop_all	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	False	False
+0x800C87F4	wave1	snd_cmd_post_music_stop	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	False	False
 0x80100D30	wave1	callback_init	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	False	False
 0x800E8F10	wave1	cam_path_follow	3/3	3	5	233	235	3.4	8 sampled of 233 executed sites = 3.4 % (< 5 %)	running	True	False	False
 0x80019490	wave2/musyx	seqCrossFade	4/5	5	3	201	201	4.0	8 sampled of 201 executed sites = 4.0 % (< 5 %)	running	True	False	False
-0x800DD4AC	wave2/ui	control_settings	6/6	6	2	325	325	2.5	8 sampled of 325 executed sites = 2.5 % (< 5 %)	running	True	False	False
-0x800FF724	wave2/ui	game_results_input	6/7	7	1	223	229	3.6	8 sampled of 223 executed sites = 3.6 % (< 5 %)	running	True	False	False
+0x800DD4AC	wave2/ui	prompt_box_update	6/6	6	2	325	325	2.5	8 sampled of 325 executed sites = 2.5 % (< 5 %)	running	True	False	False
+0x800FF724	wave2/ui	results_menu_row_blit_update	6/7	7	1	223	229	3.6	8 sampled of 223 executed sites = 3.6 % (< 5 %)	running	True	False	False
 0x8008E408	wave1	car_wheel_fx_spawn	8/8	8	0	347	352	2.3	8 sampled of 347 executed sites = 2.3 % (< 5 %)	running	True	False	False

@@ -50,7 +50,7 @@
   "sites_on_executed": 6,
   "source": "game/frontend/attract_demo_race.c"
  },
- "entity_iterate": {
+ "pos_pull_toward_target_if_blocked": {
   "body_lines": 24,
   "cases": 30,
   "executed_lines": 18,
@@ -65,9 +65,9 @@
   ],
   "mutants": 6,
   "sites_on_executed": 44,
-  "source": "game/objects/entity_iterate.c"
+  "source": "game/objects/pos_pull_toward_target_if_blocked.c"
  },
- "entity_process_main": {
+ "car_shadow_quad_update": {
   "body_lines": 113,
   "cases": 8,
   "executed_lines": 31,
@@ -82,7 +82,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 25,
-  "source": "game/objects/entity_process_main.c"
+  "source": "game/objects/car_shadow_quad_update.c"
  },
  "fp_call_wrapper": {
   "body_lines": 7,
@@ -875,7 +875,7 @@
   "sites_on_executed": 55,
   "source": "game/frontend/game_results_exit.c"
  },
- "game_results_update": {
+ "audio_options_slide_draw": {
   "body_lines": 69,
   "cases": 60,
   "executed_lines": 61,
@@ -890,9 +890,9 @@
   ],
   "mutants": 6,
   "sites_on_executed": 62,
-  "source": "game/frontend/game_results_update.c"
+  "source": "game/frontend/audio_options_slide_draw.c"
  },
- "init_state_continue": {
+ "race_slot_configs_assign": {
   "body_lines": 81,
   "cases": 8,
   "executed_lines": 51,
@@ -907,7 +907,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 49,
-  "source": "game/camera/init_state_continue.c"
+  "source": "game/camera/race_slot_configs_assign.c"
  },
  "pak_note_mark_dirty": {
   "body_lines": 14,
@@ -943,7 +943,7 @@
   "sites_on_executed": 6,
   "source": "game/frontend/text_draw.c"
  },
- "world_trigger_activate": {
+ "frame_event_dispatch": {
   "body_lines": 47,
   "cases": 8,
   "executed_lines": 25,
@@ -958,9 +958,9 @@
   ],
   "mutants": 6,
   "sites_on_executed": 29,
-  "source": "gamecore/wave2/loop/gen/world_trigger_activate.c"
+  "source": "gamecore/wave2/loop/gen/frame_event_dispatch.c"
  },
- "world_trigger_check": {
+ "text_style_reset": {
   "body_lines": 17,
   "cases": 8,
   "executed_lines": 12,
@@ -975,6 +975,6 @@
   ],
   "mutants": 6,
   "sites_on_executed": 8,
-  "source": "game/track/world_trigger_check.c"
+  "source": "game/track/text_style_reset.c"
  }
 }

@@ -955,7 +955,7 @@
    0,
    0
   ],
-  "audio_channel_priority": [
+  "records_remove_owner": [
    0,
    0
   ],
@@ -963,7 +963,7 @@
    10,
    10
   ],
-  "audio_priority_find": [
+  "gate_node_cross_find": [
    10,
    10
   ],
@@ -1093,15 +1093,15 @@
    10,
    10
   ],
-  "sound_position_update": [
+  "snd_voice_rank_apply": [
    10,
    10
   ],
-  "audio_fade_control": [
+  "voice_request_post": [
    10,
    10
   ],
-  "audio_effect_setup": [
+  "snd_node_free": [
    0,
    2
   ],
@@ -1252,35 +1252,35 @@
    0,
    0
   ],
-  "audio_channel_setup": [
+  "effect_node_texture_anim_step": [
    0,
    6
   ],
-  "audio_bus_route": [
+  "voice_request_doppler_set": [
    0,
    0
   ],
-  "audio_timing_sync": [
+  "voice_request_stop": [
    0,
    0
   ],
-  "sound_priority_set": [
+  "voice_request_surround_pan_set": [
    0,
    0
   ],
-  "audio_stream_control": [
+  "voice_request_pan_set": [
    0,
    0
   ],
-  "audio_buffer_manage": [
+  "voice_request_volume_set": [
    0,
    0
   ],
-  "audio_state_save": [
+  "voice_request_start": [
    0,
    0
   ],
-  "voice_stop_2": [
+  "profile_track_option_set": [
    10,
    10
   ],
@@ -1289,7 +1289,7 @@
    10,
    146
   ],
-  "audio_mixer_main": [
+  "gate_cross_indices_update": [
    10,
    10
   ],
@@ -1342,7 +1342,7 @@
    10,
    10
   ],
-  "audio_effect_apply": [
+  "road_data_load": [
    10,
    10,
    98
@@ -1434,7 +1434,7 @@
    6,
    10
   ],
-  "audio_frame_update": [
+  "car_scene_slots_init": [
    10,
    10
   ],
@@ -1568,16 +1568,16 @@
    0,
    0
   ],
-  "engine_sound_sync": [
+  "sound_emitters_spatialize": [
    10,
    10,
    146
   ],
-  "sound_bank_unload": [
+  "car_paint_palette_build": [
    10,
    10
   ],
-  "audio_doppler_full": [
+  "race_countdown_numbers_draw": [
    10,
    10
   ],
@@ -1712,7 +1712,7 @@
    0,
    0
   ],
-  "music_control": [
+  "car_models_quads_create": [
    1,
    9,
    107
@@ -1750,7 +1750,7 @@
    0,
    0
   ],
-  "sound_loop_set": [
+  "video_options_title_box_set": [
    10,
    10,
    127
@@ -1759,7 +1759,7 @@
    10,
    10
   ],
-  "audio_update_d": [
+  "results_menu_close": [
    0,
    0,
    146

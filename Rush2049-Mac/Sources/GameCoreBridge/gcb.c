@@ -161,7 +161,7 @@ int gcb_init(void)
     /* snapshot path only (owner decision 2026-11-15): the app's own hand ports of 0x800AC9BC
      * (trk_grid_descend), 0x800AD4C8 (trk_edge_near) and 0x800E681C (in_car_controls). On the boot path
      * the app dispatches what the headless runner dispatches: the credited ports of the merged registry
-     * (trk_grid_descend, car_controls) and of load10_adapters.c (race_frame_edge_near). */
+     * (trk_grid_descend, car_controls) and of load10_adapters.c (trk_edge_near). */
     if (!boot) {
         static const PPPortInfo *const snap[] = { &hi_edge, &hi_grid, &hi_car_controls, 0 };
         pp_hand_add_list(snap);
@@ -459,10 +459,10 @@ static void complete_gfx_task(u32 ostask)
 /* ---- game frame: the three ROM threads around the frame sync ( P6, P7) ----
  * Per game frame the ROM runs, across three threads:
  *   game thread  game_loop 0x800FD464 -> frame sync 0x800C9AE0
- *                (game_mode_handler): render flag 0x80035472 = 1, jam message
+ *                (frame_submit_and_poll_inputs): render flag 0x80035472 = 1, jam message
  *                2750 (0xABE, its own frame) into the main queue 0x8002ECF8,
  *                0x80035471 = 0, drain 0x8002ECC0, BLOCK on 0x8002ECC0 ...
- *   main thread  world_trigger_activate 0x800EE5DC, one message per call
+ *   main thread  frame_event_dispatch 0x800EE5DC, one message per call
  *                (main_thread_msg below, statement for statement):
  *                2750: 0x80035472 = 0, frame end 0x800EDACC, frame index
  *                  0x8015F72D ^= 1, RSP queue depth 0x80114730 += 1;
@@ -609,7 +609,7 @@ static int main_on_retrace(void)
     gc_w32(A_RETRACES, gc_r32(A_RETRACES) + 1u);
     return taken;
 }
-/* world_trigger_activate 0x800EE5DC after its osRecvMesg: one message.
+/* frame_event_dispatch 0x800EE5DC after its osRecvMesg: one message.
  * host = 0: the ROM statements only (tools/gate/main_thread_oracle.c compares
  * them with the ROM function run in mipsi); host = 1: also the HOST parts (the
  * end owed after the draw already applied; frame report + RCP). */
@@ -686,7 +686,7 @@ static void frame_sync(void)
     merged[n] = NULL;
     pp_hand_table = merged;
     g_fs_calls++;
-    pp_call_v(0x800C9AE0u, "", "game_mode_handler", 0);
+    pp_call_v(0x800C9AE0u, "", "frame_submit_and_poll_inputs", 0);
     pp_hand_table = saved;
 }
 static void frame_sync_guarded(void)
@@ -1287,7 +1287,7 @@ static void sa_pad(void *u, int ch, u16 *b, s8 *x, s8 *y, int *present)
     }
     for (int i = 0; i < g_sa_np; i++) if (g_sa_p[i].pad == ch && f >= g_sa_p[i].f0 && f < g_sa_p[i].f1) *b |= g_sa_p[i].b;
 }
-/* game thread: the development pokes at the first car-select frame (game_mode_handler entry) */
+/* game thread: the development pokes at the first car-select frame (frame_submit_and_poll_inputs entry) */
 static void sa_reach(const PPPortInfo *p)
 {
     if (g_sa_injected || !p || p->addr != 0x800C9AE0u) return;

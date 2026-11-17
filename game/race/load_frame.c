@@ -8,13 +8,13 @@
  * and sets the pair's matrix entries to 1 when the test returns nonzero. The ROM
  * starts the inner loop at 1 for every i, so i == j is tested and a pair can be
  * tested twice; the C keeps that.
- * race_frame_edge_near (registry name func_800AD4C8) tests whether point p is
+ * trk_edge_near (registry name func_800AD4C8) tests whether point p is
  * within tol (squared) of an edge in the XZ plane and returns 1 if so, else 0.
  * The offset to the nearest point goes to out. out may alias e or p, so the
  * stores follow the ROM's order.
  *
  * ROM: 0x800AEB54 (452 bytes)  race_frame_human_visibility
- * ROM: 0x800AD4C8 (264 bytes)  race_frame_edge_near
+ * ROM: 0x800AD4C8 (264 bytes)  trk_edge_near
  */
 #include "runtime/pp_rt.h"
 
@@ -66,7 +66,7 @@ void race_frame_human_visibility(void)
     } while (i < last);
 }
 
-/* ---- 0x800AD4C8 race_frame_edge_near -------------------------------------------------------
+/* ---- 0x800AD4C8 trk_edge_near -------------------------------------------------------
  * A leaf with an IPA float: the squared tolerance arrives in f18; it also clobbers f20 (= 0.0, not saved; no
  * host effect). e = a0 (f32 x +0, z +8), p = a1, out = a2:
  *   t = (e.z * p.z + p.x * e.x) / (e.z^2 + e.x^2)

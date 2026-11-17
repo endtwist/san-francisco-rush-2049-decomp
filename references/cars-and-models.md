@@ -167,7 +167,7 @@ A car's scene objects are set up and updated by code in `game/render/`:
   texture), shows or hides two companion objects by game mode and player count, and sets the
   translucency bit (bit 31) of the object.
 - The car record has 21 visual slots of 24 bytes at car+0x110 (`car_slots_clear` 0x800B27E4,
-  `car_slots_draw` 0x800B1F30), five part slots at car+0x12C (`car_part_slots_init` 0x800AC8D4),
+  `car_visuals_hide` 0x800B1F30), five part slots at car+0x12C (`car_part_slots_init` 0x800AC8D4),
   trail slots at car+0x290 (`car_trail_slot_init`) and extra animation slots at car+0x2C0
   (`car_anim_slot_init`).
 - `car_matrix_frame_scale` (0x800E8CB8) poses the car's scene node from its matrix and can squash

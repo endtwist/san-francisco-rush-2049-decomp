@@ -34,22 +34,22 @@
 #define SLOTS  0x80152698u
 #define SBASE  0x803BA010u
 #define SND(h) CV(0x80090254u, "i", "scene_node_release_one", 1, A((u32)(s32)(s16)(h)))
-#define MIVG(n) CI(0x800CC804u, "i", "menu_item_value_get", 1, A(n))
+#define MIVG(n) CI(0x800CC804u, "i", "ghost_slot_bind_back_select", 1, A(n))
 
 /* ---- 0x8039D05C ---------------------------------------------------------- */
 void fe_car_leave(void)
 {
     PP_FRAME_ROM(fp, 0x18); (void)fp;
-    CV(0x800A4AC4u, "i", "res_release_by_owner", 1, A(0x3E));
+    CV(0x800A4AC4u, "i", "res_release_by_id", 1, A(0x3E));
     if (pp_ld_s8(ATTR) != 0) {
-        CV(0x800A4AC4u, "i", "res_release_by_owner", 1, A(0x50));
-        CV(0x800A4AC4u, "i", "res_release_by_owner", 1, A(0x3D));
-    } else if (pp_ld_s8(VENUE) >= 6) CV(0x800A4AC4u, "i", "res_release_by_owner", 1, A(0x50));
-    else CV(0x800A4AC4u, "i", "res_release_by_owner", 1, A(0x51));
+        CV(0x800A4AC4u, "i", "res_release_by_id", 1, A(0x50));
+        CV(0x800A4AC4u, "i", "res_release_by_id", 1, A(0x3D));
+    } else if (pp_ld_s8(VENUE) >= 6) CV(0x800A4AC4u, "i", "res_release_by_id", 1, A(0x50));
+    else CV(0x800A4AC4u, "i", "res_release_by_id", 1, A(0x51));
     for (u32 a = 0x803B9FC0u; a < 0x803B9FD0u; a += 4) {
         u32 h = pp_ld_u32(a);
         if (h == 0) continue;
-        CV(0x800DC720u, "i", "sound_handles_array_clear", 1, A(h));
+        CV(0x800DC720u, "i", "ui_box_release", 1, A(h));
         pp_st_u32(a, 0);
     }
     s32 p = 0;
@@ -95,7 +95,7 @@ void fe_car_leave(void)
         CV(0x800B358Cu, "i", "RemoveBlit", 1, A(pp_ld_u32(0x803B28ACu)));
         pp_st_u32(0x803B28ACu, 0);
     }
-    CV(0x800B557Cu, "", "ambient_sounds_clear", 0);
+    CV(0x800B557Cu, "", "view_frame_quads_free", 0);
     pp_st_f32(0x80154188u, 90.0f);
     pp_st_s16(0x80151AD0u, 1);
     CV(0x800A5A40u, "", "viewport_fullscreen_set", 0);
@@ -268,7 +268,7 @@ void fe_car_ghosts(void)
     for (u32 a = SLOTS + 8; a != SLOTS + 0x10; a += 4) {
         u32 n = pp_ld_u32(a);
         if (n == 0) continue;
-        CV(0x800CBE8Cu, "i", "menu_transition", 1, A(n));
+        CV(0x800CBE8Cu, "i", "ghost_entry_images_release", 1, A(n));
         pp_st_u32(a, 0);
     }
 }
@@ -365,7 +365,7 @@ void fe_car_rows_setup(void)
         u32 s3 = 1u << ((u32)pp_ld_s8(fp + 0x53) & 31);
         ident(s1);
         s32 l = lang1();
-        u32 str = CI(0x80092E2Cu, "iiii", "string_copy_format", 4, A(pp_ld_u32(0x803AF984u + 4u * pp_ld_u32(s0))), A(0), A((u32)l), A(1));
+        u32 str = CI(0x80092E2Cu, "iiii", "res_record_find_by_name", 4, A(pp_ld_u32(0x803AF984u + 4u * pp_ld_u32(s0))), A(0), A((u32)l), A(1));
         u32 v1 = pp_ld_u32(s0), a3 = v1 == 0 || v1 == 1 || v1 == 2 ? 0x42000u : 0;
         u32 h = CI(0x8008E398u, "iiii", "sign_extend_call", 4, A(str), A(s1), A(0xFFFFFFFFu), A(a3));
         pp_st_u32(s0 + 4, h);
@@ -432,7 +432,7 @@ void fe_car_rows_setup(void)
     p = pp_ld_s8(fp + 0x53);
     pp_st_u32(0x803B9B90u + 4u * (u32)p, 1);
     pp_st_u32(0x803B9BA0u + 4u * (u32)p, 1);
-    CV(0x800B82C8u, "", "particle_velocity_set", 0);
+    CV(0x800B82C8u, "", "view_records_reset_all", 0);
 }
 
 /* ---- 0x8039E200 (s1 = cursor, s2 = step; returns the new cursor) ---------- */

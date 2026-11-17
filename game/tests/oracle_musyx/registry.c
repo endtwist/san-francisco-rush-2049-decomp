@@ -335,39 +335,39 @@ extern const PPPortInfo pp_info_macStart;
 extern const PPPortInfo pp_info_salApplyMatrix;
 extern const PPPortInfo pp_info_salNormalizeVector;
 extern const PPPortInfo pp_info_dcache_create_dirty_range;
-extern const PPPortInfo pp_info_audio_channel_setup;
-extern const PPPortInfo pp_info_audio_channel_priority;
-extern const PPPortInfo pp_info_sound_position_update;
-extern const PPPortInfo pp_info_audio_fade_control;
-extern const PPPortInfo pp_info_audio_bus_route;
-extern const PPPortInfo pp_info_audio_effect_setup;
-extern const PPPortInfo pp_info_audio_timing_sync;
-extern const PPPortInfo pp_info_sound_priority_set;
-extern const PPPortInfo pp_info_audio_stream_control;
-extern const PPPortInfo pp_info_audio_buffer_manage;
-extern const PPPortInfo pp_info_audio_state_save;
-extern const PPPortInfo pp_info_engine_sound_sync;
+extern const PPPortInfo pp_info_effect_node_texture_anim_step;
+extern const PPPortInfo pp_info_records_remove_owner;
+extern const PPPortInfo pp_info_snd_voice_rank_apply;
+extern const PPPortInfo pp_info_voice_request_post;
+extern const PPPortInfo pp_info_voice_request_doppler_set;
+extern const PPPortInfo pp_info_snd_node_free;
+extern const PPPortInfo pp_info_voice_request_stop;
+extern const PPPortInfo pp_info_voice_request_surround_pan_set;
+extern const PPPortInfo pp_info_voice_request_pan_set;
+extern const PPPortInfo pp_info_voice_request_volume_set;
+extern const PPPortInfo pp_info_voice_request_start;
+extern const PPPortInfo pp_info_sound_emitters_spatialize;
 extern const PPPortInfo pp_info_sound_cmd_thread;
 extern const PPPortInfo pp_info_audio_init;
-extern const PPPortInfo pp_info_audio_frame_update;
+extern const PPPortInfo pp_info_car_scene_slots_init;
 extern const PPPortInfo pp_info_rgba5551_lerp;
-extern const PPPortInfo pp_info_sound_bank_unload;
+extern const PPPortInfo pp_info_car_paint_palette_build;
 extern const PPPortInfo pp_info_car_model_build;
-extern const PPPortInfo pp_info_music_control;
+extern const PPPortInfo pp_info_car_models_quads_create;
 extern const PPPortInfo pp_info_NewBlit;
-extern const PPPortInfo pp_info_voice_stop_2;
+extern const PPPortInfo pp_info_profile_track_option_set;
 extern const PPPortInfo pp_info_profile_option_set;
-extern const PPPortInfo pp_info_sound_loop_set;
+extern const PPPortInfo pp_info_video_options_title_box_set;
 extern const PPPortInfo pp_info_video_options_draw;
-extern const PPPortInfo pp_info_audio_doppler_full;
+extern const PPPortInfo pp_info_race_countdown_numbers_draw;
 extern const PPPortInfo pp_info_text_glyphs_emit;
-extern const PPPortInfo pp_info_audio_priority_find;
-extern const PPPortInfo pp_info_audio_mixer_main;
-extern const PPPortInfo pp_info_audio_effect_apply;
+extern const PPPortInfo pp_info_gate_node_cross_find;
+extern const PPPortInfo pp_info_gate_cross_indices_update;
+extern const PPPortInfo pp_info_road_data_load;
 extern const PPPortInfo pp_info_car_slots_shuffle_load;
 extern const PPPortInfo pp_info_results_sort;
 extern const PPPortInfo pp_info_results_menu_boxes_set;
-extern const PPPortInfo pp_info_audio_update_d;
+extern const PPPortInfo pp_info_results_menu_close;
 const PPPortInfo *const pp_registry[] = {
     &pp_info_inflate_io_wait,
     &pp_info_osAiSetFrequency,
@@ -704,39 +704,39 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_salApplyMatrix,
     &pp_info_salNormalizeVector,
     &pp_info_dcache_create_dirty_range,
-    &pp_info_audio_channel_setup,
-    &pp_info_audio_channel_priority,
-    &pp_info_sound_position_update,
-    &pp_info_audio_fade_control,
-    &pp_info_audio_bus_route,
-    &pp_info_audio_effect_setup,
-    &pp_info_audio_timing_sync,
-    &pp_info_sound_priority_set,
-    &pp_info_audio_stream_control,
-    &pp_info_audio_buffer_manage,
-    &pp_info_audio_state_save,
-    &pp_info_engine_sound_sync,
+    &pp_info_effect_node_texture_anim_step,
+    &pp_info_records_remove_owner,
+    &pp_info_snd_voice_rank_apply,
+    &pp_info_voice_request_post,
+    &pp_info_voice_request_doppler_set,
+    &pp_info_snd_node_free,
+    &pp_info_voice_request_stop,
+    &pp_info_voice_request_surround_pan_set,
+    &pp_info_voice_request_pan_set,
+    &pp_info_voice_request_volume_set,
+    &pp_info_voice_request_start,
+    &pp_info_sound_emitters_spatialize,
     &pp_info_sound_cmd_thread,
     &pp_info_audio_init,
-    &pp_info_audio_frame_update,
+    &pp_info_car_scene_slots_init,
     &pp_info_rgba5551_lerp,
-    &pp_info_sound_bank_unload,
+    &pp_info_car_paint_palette_build,
     &pp_info_car_model_build,
-    &pp_info_music_control,
+    &pp_info_car_models_quads_create,
     &pp_info_NewBlit,
-    &pp_info_voice_stop_2,
+    &pp_info_profile_track_option_set,
     &pp_info_profile_option_set,
-    &pp_info_sound_loop_set,
+    &pp_info_video_options_title_box_set,
     &pp_info_video_options_draw,
-    &pp_info_audio_doppler_full,
+    &pp_info_race_countdown_numbers_draw,
     &pp_info_text_glyphs_emit,
-    &pp_info_audio_priority_find,
-    &pp_info_audio_mixer_main,
-    &pp_info_audio_effect_apply,
+    &pp_info_gate_node_cross_find,
+    &pp_info_gate_cross_indices_update,
+    &pp_info_road_data_load,
     &pp_info_car_slots_shuffle_load,
     &pp_info_results_sort,
     &pp_info_results_menu_boxes_set,
-    &pp_info_audio_update_d,
+    &pp_info_results_menu_close,
     0
 };
 const int pp_registry_count = 368;

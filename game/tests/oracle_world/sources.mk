@@ -4,7 +4,7 @@ WORLD_GEN_SRCS := \
   render/anim_state_update.c \
   frontend/results_screen_step.c \
   render/display_enable.c \
-  objects/entity_anim_texture.c \
+  objects/car_anim_slot_update.c \
   render/draw_tex_rect.c \
   save/pak_state_reset.c \
   camera/view_fog_set.c \
@@ -19,21 +19,21 @@ WORLD_GEN_SRCS := \
   hud/hud_laptime_box_anim.c \
   frontend/pause_menu_draw.c \
   audio/audio_task_submit.c \
-  render/gfx_setup_e700.c \
-  render/graphics_chunk.c \
+  render/snd_cmd_music_fade_handle.c \
+  render/profile_battle_stats_accumulate.c \
   objects/object_bytes23_sum.c \
-  objects/particle_lifetime_set.c \
-  race/place_cars_in_order.c \
+  objects/view_frame_quads_create.c \
+  race/race_distance_stats_commit.c \
   camera/init_camera_on_track.c
 
 WORLD_OVR_SRCS := \
   physics/impact_state_reset.c \
   render/car_visuals_update.c \
-  objects/obj_sound_update.c \
-  render/display_list_flush.c \
+  objects/anim_object_sound_update.c \
+  render/race_prepare_step.c \
   save/pak_block_verify.c \
   hud/hud_speed_bg_anim.c \
-  objects/emitter_update.c \
+  objects/hud_time_remaining_clock.c \
   cars/respawn_node_select.c \
   race/race_clock_preset.c \
   frontend/title_text_draw.c \
@@ -44,9 +44,9 @@ WORLD_OVR_SRCS := \
   hud/AnimateWrongWay.c \
   hud/AnimateFlag.c \
   battle/battle_round_text_draw.c \
-  frontend/game_results_render.c \
-  objects/particle_render.c \
-  hud/hud_player_icons.c \
-  physics/skid_mark_render.c \
-  frontend/time_result_display.c
+  frontend/audio_options_draw.c \
+  objects/video_options_names_layout.c \
+  hud/hud_coin_icons_draw.c \
+  physics/race_hud_and_hint_update.c \
+  frontend/options_title_box_place.c
 

@@ -1,7 +1,7 @@
 # cleanup lane C3: designed lines for the five wave-2 loop screen handlers audio_options_input (audio options),
 # options_menu_input (options menu), ghost_save_update (ghost / save screen), GetHighScoreName (high-score name entry) and
 # circuit_code_pack (circuit session pack). Every edit (patch=) applies identically to REF and CAND. stub= replaces a
-# callee that is not under test on both sides and logs its arguments: net_session_update 0x800F34D8 (it recomputes the
+# callee that is not under test on both sides and logs its arguments: circuit_session_rebuild 0x800F34D8 (it recomputes the
 # rankings these lines set) and pak_ghost_save (the ghost / pak save routine, returning 1 or 0). h:8002EB70:0 clears the
 # gfx-task count that the row-0 resource reload of options_menu_input waits on. Only lines whose ROM run was clean and whose
 # port run agreed are kept (generators: references/front-end-screens.md).

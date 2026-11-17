@@ -809,7 +809,7 @@
      "entered": true
     },
     {
-     "addr": "0x8009C8F0 track_geometry_process (040)",
+     "addr": "0x8009C8F0 scene_node_model_draw (040)",
      "class": "V3",
      "entered": true
     },
@@ -1570,12 +1570,12 @@
    },
    "anchors": [
     {
-     "addr": "0x800D6698 credits_screen (inventory name)",
+     "addr": "0x800D6698 audio_options_exit (inventory name)",
      "class": "V3",
      "entered": true
     },
     {
-     "addr": "0x800D67C0 credits_scroll (inventory name; KFAIL in )",
+     "addr": "0x800D67C0 audio_options_title_box_set (inventory name; KFAIL in )",
      "class": "V3",
      "entered": false
     }

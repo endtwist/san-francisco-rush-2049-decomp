@@ -190,7 +190,7 @@ void fe_pak_ctrl_input(void)
         return;
     }
     if (!(a0 & 5)) return;
-    CV(0x800B5FC4u, "i", "resource_type_select", 1, A(a0));
+    CV(0x800B5FC4u, "i", "menu_input_sound_play", 1, A(a0));
     u32 nx = pp_ld_s8(0x80149414u) != 0 ? 0x40000000u : 2u;
     CV(0x800B5570u, "i", "set_next_game_state", 1, A(nx));
     if (pp_ld_s8(SETUP) == 0) return;
@@ -200,7 +200,7 @@ void fe_pak_ctrl_input(void)
         CV(0x800B358Cu, "i", "RemoveBlit", 1, A(h));
         pp_st_u32(BLIT, 0);
     }
-    CV(0x800B557Cu, "", "ambient_sounds_clear", 0);
+    CV(0x800B557Cu, "", "view_frame_quads_free", 0);
 }
 
 /* ---- 0x803990D0 --------------------------------------------------------------------------------- */
@@ -214,14 +214,14 @@ void fe_pak_screen(void)
             pp_st_u32(fp + 0x4C + o, pp_ld_u32(0x803B46C0u + o));
         }
         fe_pak_set_page(0);
-        if (pp_ld_u32(0x801174B4u) & 0x7C03FFFEu) CV(0x800B8374u, "", "particle_lifetime_set", 0);
+        if (pp_ld_u32(0x801174B4u) & 0x7C03FFFEu) CV(0x800B8374u, "", "view_frame_quads_create", 0);
         pp_st_u32(BLIT, CI(0x800B37E8u, "iiii", "NewMultiBlit", 4, A(0), A(0), A(fp + 0x44), A(1)));
         CV(0x800C9158u, "ii", "player_state_set", 2, A(0xFFFFFFFFu), A(1));
         pp_st_s8(SETUP, 1);
     }
     if (pp_ld_u32(MSGBOX) != 0) {
         pp_st_u32(fp + 0x10, 0x8039A24Cu);
-        CV(0x800DD4ACu, "iiiii", "control_settings", 5, A((u32)(s32)pp_ld_s16(CTRL)), A(fp + 0x6A), A(fp + 0x69),
+        CV(0x800DD4ACu, "iiiii", "prompt_box_update", 5, A((u32)(s32)pp_ld_s16(CTRL)), A(fp + 0x6A), A(fp + 0x69),
            A(fp + 0x6B), A(0x8039A24Cu));
         if (pp_ld_s8(fp + 0x6B) != 0) pp_st_u32(MSGBOX, 0);
         pp_st_s8(DRAWON, 0);
@@ -243,7 +243,7 @@ void fe_pak_screen(void)
     case 2: {
         u32 e = pp_ld_u32(EDGE);
         if (e & 0x3000) {
-            CV(0x800B5F88u, "i", "audio_doppler", 1, A(e));
+            CV(0x800B5F88u, "i", "menu_input_sound_leftright", 1, A(e));
             s8 c = pp_ld_s8(CONF);
             pp_st_s8(CONF, (s8)((u32)(s32)c < 1u));
             e = pp_ld_u32(EDGE);
@@ -260,7 +260,7 @@ void fe_pak_screen(void)
             return;
         }
         if (e & 5) {
-            CV(0x800B5FC4u, "i", "resource_type_select", 1, A(e));
+            CV(0x800B5FC4u, "i", "menu_input_sound_play", 1, A(e));
             fe_pak_set_page(1);
         }
         return;
@@ -268,7 +268,7 @@ void fe_pak_screen(void)
     default: {   /* 3, 4 */
         u32 e = pp_ld_u32(EDGE);
         if (e & 7) {
-            CV(0x800B5FC4u, "i", "resource_type_select", 1, A(e));
+            CV(0x800B5FC4u, "i", "menu_input_sound_play", 1, A(e));
             fe_pak_set_page(0);
         }
         return;
@@ -276,16 +276,16 @@ void fe_pak_screen(void)
     }
 }
 
-/* the string s centred: sound_pitch_diff_halved (s, w) is the x; state_utility (x, y, s) */
+/* the string s centred: text_center_x (s, w) is the x; state_utility (x, y, s) */
 static void cprint(u32 s, u32 w, u32 y)
 {
-    u32 x = CI(0x800B71A0u, "ii", "sound_pitch_diff_halved", 2, A(s), A(w));
+    u32 x = CI(0x800B71A0u, "ii", "text_center_x", 2, A(s), A(w));
     CV(0x800B71D4u, "iii", "text_draw", 3, A((u32)(s32)(s16)x), A((u32)(s32)(s16)y), A(s));
 }
-/* sound_pitch_diff_halved first, the y read after it (ROM order) */
+/* text_center_x first, the y read after it (ROM order) */
 static u32 spdh_y(u32 s, u32 w)
 {
-    return (u32)(s32)(s16)CI(0x800B71A0u, "ii", "sound_pitch_diff_halved", 2, A(s), A(w));
+    return (u32)(s32)(s16)CI(0x800B71A0u, "ii", "text_center_x", 2, A(s), A(w));
 }
 
 /* ---- 0x803A7180 --------------------------------------------------------------------------------- */
@@ -440,7 +440,7 @@ static void msg_panel(u32 buf, u32 o1, u32 j)
     pp_st_u32(sp + 0x18, buf);
     pp_st_u32(sp + 0x10, 0xFFFFFFFFu);
     pp_st_u32(sp + 0x14, 0);
-    CV(0x800BE078u, "iiiiiii", "camera_auto_follow", 7, A(0xA0), A(0x82), A(0x12C), A(0xA0), A(0xFFFFFFFFu), A(0), A(buf));
+    CV(0x800BE078u, "iiiiiii", "text_draw_wrapped", 7, A(0xA0), A(0x82), A(0x12C), A(0xA0), A(0xFFFFFFFFu), A(0), A(buf));
     CV(0x800B669Cu, "ii", "text_mode_set", 2, A(0), A(3));
 }
 
@@ -509,7 +509,7 @@ void ghost_race_setup_port(void)
                     }
                     a1 = pp_ld_s16(0x8014A108u);
                 } else if (v1 > 0) {
-                    CV(0x800CBE8Cu, "i", "menu_transition", 1, A(a0));
+                    CV(0x800CBE8Cu, "i", "ghost_entry_images_release", 1, A(a0));
                     a1 = pp_ld_s16(0x8014A108u);
                 }
             }
@@ -705,11 +705,11 @@ s32 track_data_decompress_port(u32 a2, u32 mode)
 }
 
 /* ---- 0x800DE20C save_settings = the modal pak message box  ---------------------
- * o32 (a0 box, a1 mode, a2 / a3 unused, args 5..7 = control_settings' pad / edge / poll words), frame 0x98:
+ * o32 (a0 box, a1 mode, a2 / a3 unused, args 5..7 = prompt_box_update' pad / edge / poll words), frame 0x98:
  * sound_control 0x800B37E8 (0, 0, 0x80116DBC, 1) -> sp+0x90; prompt_box_open 0x800DDFAC (a0, a1, 10, 10, 300, 180);
  * per player (s16 0x80151AD0) 0x800A7428 saves the view into six sp arrays, 0x800A7480 (1000, 999, 0, 0, 0, 255, i)
- * hides it; then until control_settings 0x800DD4AC (a0, arg5, arg6, &done sp+0x97, arg7) sets done: osGetThreadPri
- * (0) == 7 -> game_mode_handler 0x800C9AE0 (), and unless mode is 10..13 0x800C813C (0, 0); then sound_stop (sp+0x90)
+ * hides it; then until prompt_box_update 0x800DD4AC (a0, arg5, arg6, &done sp+0x97, arg7) sets done: osGetThreadPri
+ * (0) == 7 -> frame_submit_and_poll_inputs 0x800C9AE0 (), and unless mode is 10..13 0x800C813C (0, 0); then sound_stop (sp+0x90)
  * and 0x800A7480 restores every player's view from the arrays. */
 void save_settings_port(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6)
 {
@@ -732,10 +732,10 @@ void save_settings_port(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6)
     }
     while (pp_ld_s8(fp + 0x97) == 0) {
         if ((s32)CI(0x8000BE50u, "i", "osGetThreadId", 1, A(0)) == 7)
-            CV(0x800C9AE0u, "", "game_mode_handler", 0);
+            CV(0x800C9AE0u, "", "frame_submit_and_poll_inputs", 0);
         if (a1 != 11 && a1 != 12 && a1 != 13 && a1 != 10)
             CV(0x800C813Cu, "ii", "pak_note_scan", 2, A(0), A(0));
-        CV(0x800DD4ACu, "iiiii", "control_settings", 5, A(pp_ld_u32(fp + 0x98)), A(a4), A(a5), A(fp + 0x97), A(a6));
+        CV(0x800DD4ACu, "iiiii", "prompt_box_update", 5, A(pp_ld_u32(fp + 0x98)), A(a4), A(a5), A(fp + 0x97), A(a6));
     }
     CV(0x800B358Cu, "i", "RemoveBlit", 1, A(pp_ld_u32(fp + 0x90)));
     if (pp_ld_s16(0x80151AD0u) > 0) {
@@ -966,7 +966,7 @@ void mines_object_hit(u32 a0)
     if (pp_ld_s8(0x8013FECCu) != 0 && pp_ld_s16(t0 + 0x14) == 0xEC) {
         CV(0x8008AE8Cu, "iii", "scene_node_hide", 3, A(pp_ld_u32(s0 + 0xC)), A(0), A(0xF));
         u32 bits = 0x3ECCCCCDu; f32 f; memcpy(&f, &bits, 4);
-        CV(0x800AF06Cu, "iifi", "save_write_data", 4, A(s0 + 0x44), A(0), pp_af(f), A(1));
+        CV(0x800AF06Cu, "iifi", "blast_effect_spawn", 4, A(s0 + 0x44), A(0), pp_af(f), A(1));
         s32 t1 = pp_ld_s8(s0 + 0x5C);
         u32 v0 = (u32)t1 * 0x808u + 0x8014A250u;
         if (pp_ld_s8(v0 + 0x640) == 0) pp_st_u8(v0 + 0x640, 1);
@@ -995,7 +995,7 @@ void mines_object_hit(u32 a0)
     pp_st_u32(fp + 0x44, p);
     pp_st_u32(fp + 0x84, v1);
     pp_st_u32(fp + 0x40, v0);
-    CV(0x8008B4C4u, "ii", "vector_normalize_length", 2, A(p), A(fp + 0x54));
+    CV(0x8008B4C4u, "ii", "LookInDir", 2, A(p), A(fp + 0x54));
     s32 kind = pp_ld_s16(s0 + 0x50);
     v1 = pp_ld_u32(fp + 0x84);
     p = pp_ld_u32(fp + 0x44);
@@ -1006,7 +1006,7 @@ void mines_object_hit(u32 a0)
     pp_st_f32(a2, 0.0f);
     pp_st_f32(a2 + 8, 15.0f);
     pp_st_u32(fp + 0x84, v1);
-    CV(0x8008D6B0u, "ii", "math_utility", 2, A(fp + 0x54), A(s0 + 0x14));
+    CV(0x8008D6B0u, "ii", "mat3_copy", 2, A(fp + 0x54), A(s0 + 0x14));
     v1 = pp_ld_u32(fp + 0x84);
     pp_st_u32(v1, pp_ld_u32(0x801391F0u));
     pp_st_u32(0x801391F0u, v1);
@@ -1055,7 +1055,7 @@ void fe_pak_draw_delete(void)
     CI(0x800B42F0u, "i", "font_size_set", 1, A(pp_ld_s8(CONF) != 0 ? 0xBu : 0xAu));
     CV(0x800B74A0u, "i", "text_color_set", 1, A(pp_ld_s8(CONF) != 0 ? 1u : 0x16u));
     u32 yes = pp_ld_u32(pp_ld_u32(G + 0x10) + 4u * pp_ld_u16(pp_ld_u32(G + 0xC) + 0x30) + 4);
-    s32 x = (s32)CI(0x800B7170u, "ii", "func_800B7170", 2, A(yes), A(0x91));
+    s32 x = (s32)CI(0x800B7170u, "ii", "text_right_align_x", 2, A(yes), A(0x91));
     s32 d = pp_ld_s8(CONF) != 0 ? 0 : 1;
     CV(0x800B71D4u, "iii", "text_draw", 3, A((u32)(s32)(s16)x), A((u32)(s32)(s16)(0x82 - d)),
        A(pp_ld_u32(pp_ld_u32(G + 0x10) + 4u * pp_ld_u16(pp_ld_u32(G + 0xC) + 0x30) + 4)));
@@ -1067,7 +1067,7 @@ void fe_pak_draw_delete(void)
 }
 
 /* ---- 0x8039A24C (frame 0x18): the message-box callback fe_pak_screen hands to
- * control_settings 0x800DD4AC (5th argument): 1 when the channel a0 has a pak (s8 +0x30 of the channel record
+ * prompt_box_update 0x800DD4AC (5th argument): 1 when the channel a0 has a pak (s8 +0x30 of the channel record
  * 0x80144000 + 0x304 a0, read by 0x800A361C), else, only while the message box 0x803B46B4 is 2, 1 when +0x35
  * (0x800A35F8) is non-zero; 0 otherwise. a0 is spilled to the caller's home slot (sp+0x18). */
 s32 fe_pak_box_cb(s32 a0)
@@ -1221,7 +1221,7 @@ u32 track_process_main_port(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)
     pp_st_u32(o + 0x40, sz);
     u32 slot = s1 + pp_ld_u32(fp + 0x110) * 0x28u;
     pp_st_u16(slot + 0x88, (u16)((((sz + 0x1Fu) >> 5) + 7u) >> 3));
-    u32 img = CI(0x800974ECu, "ii", "heap_alloc_clear", 2, A(0), A(pp_ld_u16(slot + 0x88) + pp_ld_u32(o + 0x40)));
+    u32 img = CI(0x800974ECu, "ii", "heap_handle_alloc", 2, A(0), A(pp_ld_u16(slot + 0x88) + pp_ld_u32(o + 0x40)));
     pp_st_u32(o + 0x48, img);
     CV(0x80002790u, "iii", "memset", 3, A(pp_ld_u32(img)), A(0), A(pp_ld_u32(o + 0x40)));
     u32 b = pp_ld_u32(o + 0x48), sz2 = pp_ld_u32(o + 0x40);
@@ -1354,7 +1354,7 @@ u32 draw_speedometer_port(u32 h, u32 rep)
         if (v != pp_ld_u32(e)) {
             res = 1;
             if (rep != 0) {
-                CV(0x800C760Cu, "ii", "profile_records_rebuild", 2, A(h), A(i));
+                CV(0x800C760Cu, "ii", "profile_car_parts_default_set", 2, A(h), A(i));
                 dsp_write(h, e, 0x10);
             }
         }

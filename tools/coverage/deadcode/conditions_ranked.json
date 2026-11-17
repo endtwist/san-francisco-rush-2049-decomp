@@ -585,7 +585,7 @@
   "n": 3
  },
  {
-  "cond_id": "transmission_ratio_get: NOT(s16 sp+0xA6 != -2) @0x800AC110",
+  "cond_id": "venue_object_spawn_node: NOT(s16 sp+0xA6 != -2) @0x800AC110",
   "functions": [
    "game:0x800A7C9C",
    "game:0x800AB53C"
@@ -641,7 +641,7 @@
   "n": 2
  },
  {
-  "cond_id": "race_setup_2: selected through table entry held by race_setup_2",
+  "cond_id": "race_car_object_hit_test: selected through table entry held by race_car_object_hit_test",
   "functions": [
    "game:0x8010C588",
    "game:0x8010C7CC"
@@ -926,7 +926,7 @@
   "n": 1
  },
  {
-  "cond_id": "countdown_handler: ((((0 + 1) + 1) < s16 0x8014A108[NPL]) != 0) @0x800FBC8C",
+  "cond_id": "controller_missing_ticker: ((((0 + 1) + 1) < s16 0x8014A108[NPL]) != 0) @0x800FBC8C",
   "functions": [
    "game:0x800A4770"
   ],
@@ -1054,7 +1054,7 @@
   "n": 1
  },
  {
-  "cond_id": "race_position_update: NOT(((u8 a0@entry+0x0 ^ 0xFF) < 1) == 0) @0x800BE84C",
+  "cond_id": "text_ellipsize_to_width: NOT(((u8 a0@entry+0x0 ^ 0xFF) < 1) == 0) @0x800BE84C",
   "functions": [
    "game:0x800BE4F0"
   ],
@@ -1598,7 +1598,7 @@
   "n": 1
  },
  {
-  "cond_id": "input_aux_handler: other overlay loaded (address shared by ovl1/ovl2)",
+  "cond_id": "fe_screen_dispatch: other overlay loaded (address shared by ovl1/ovl2)",
   "functions": [
    "ovl2:0x8038A400"
   ],
@@ -1678,7 +1678,7 @@
   "n": 1
  },
  {
-  "cond_id": "world_trigger_activate: (s16 u32 (sp + -56)+0x30+0x0 == 4) @0x800EE618",
+  "cond_id": "frame_event_dispatch: (s16 u32 (sp + -56)+0x30+0x0 == 4) @0x800EE618",
   "functions": [
    "static:0x80001E58"
   ],
@@ -1790,7 +1790,7 @@
   "n": 1
  },
  {
-  "cond_id": "object_render: (u32 (sp + -632)+0x2A0 != 0) @0x80087A2C",
+  "cond_id": "tex_image_load_emit: (u32 (sp + -632)+0x2A0 != 0) @0x80087A2C",
   "functions": [
    "static:0x8000D994"
   ],

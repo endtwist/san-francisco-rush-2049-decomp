@@ -1,5 +1,5 @@
 # ADDR NAME MAXCAP SKIP EVERY [e]: later activations (finish line, results, setup pages)
-800FF298 game_results_render 6 30 40 e
+800FF298 audio_options_draw 6 30 40 e
 800DA2C0 func_800DA2C0 6 30 40 e
 80105EA8 func_80105EA8 6 7400 150 e
 80105480 func_80105480 6 2000 1500 e

@@ -23,7 +23,7 @@ s32 pp_notice_box_create_once(s32 arg0)
                         sp44 = (s32)pp_call_i(0x800B4200u, "i", "text_font_set", 1, pp_ai(13));
                         (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
                         pp_st_s8(0x8011AD6Cu, (s8)(pp_ld_u8(0x80156CF0u + (u32)(pp_ld_s32(0x8015698Cu) * 16) * 1u) == 0));
-                        pp_call_v(0x800B574Cu, "", "sound_loop_set", 0);
+                        pp_call_v(0x800B574Cu, "", "video_options_title_box_set", 0);
                         temp_t0 = (s16)((s32)pp_call_i(0x800B3F50u, "", "text_line_height", 0) * 2 + 10);
                         (s32)pp_call_i(0x800B3B4Cu, "iiiiiiii", "ui_box_create", 8, pp_ai((u32)(pp_ld_s32(0x8011AD70u + 0 * 1u) - 8)), pp_ai((u32)(temp_t0 - 4)), pp_ai((u32)(pp_ld_s32(0x8011AD70u + 0 * 1u) + pp_ld_s32(0x8011AD70u + 4 * 1u) + 8)), pp_ai((u32)(temp_t0 + pp_ld_s32(0x8011AD70u + 8 * 1u) + 4)), pp_ai(176), pp_ai(0), pp_ai(0), pp_ai(0));
                     }

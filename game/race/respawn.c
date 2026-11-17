@@ -136,7 +136,7 @@ static void checkpoint(u32 car)
 }
 static void orient_on_path(s32 arena, s32 idx, s32 node, u32 car)
 {
-    pp_call_v(0x800C46D0u, "iiii", "camera_follow_path", 4, pp_ai((u32)arena), pp_ai((u32)idx), pp_ai((u32)node), pp_ai(car + 0x678));
+    pp_call_v(0x800C46D0u, "iiii", "car_orient_on_path", 4, pp_ai((u32)arena), pp_ai((u32)idx), pp_ai((u32)node), pp_ai(car + 0x678));
 }
 
 void race_respawn_place(u32 car)
@@ -165,7 +165,7 @@ void race_respawn_place(u32 car)
     if (placed == 0.0f) {
         /* first placement of the race: keep the grid position */
         cp3(car + 0x6D4, car + 0x66C);
-        pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai(car + 0x678), pp_ai(car + 0x6E0));
+        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(car + 0x678), pp_ai(car + 0x6E0));
         s32 mode = pp_ld_s32(G_MODE);
         if (mode == 6 || mode == 4 || mode == 5 || (!arena && pp_ld_s16(car + 0x6D0) >= 6)) zero_grid(car);
         else cp3(car + 0x704, G_GRID_OFS + (u32)(pp_ld_s16(car + 0x6D0) * 12));
@@ -200,7 +200,7 @@ void race_respawn_place(u32 car)
         cp3(car + 0x660, car + 0x22C);
         pp_call_v(0x800C4180u, "ii", "matrix_heading", 2, pp_ai(car + 0x7A0), pp_ai(o_head));
         pp_st_f32(o_head, -pp_ld_f32(o_head));
-        u32 hit = pp_call_i(0x800C4200u, "iii", "camera_trigger_check", 3, pp_ai(car + 0x660), pp_ai(o_probe), pp_ai(car + 0x678));
+        u32 hit = pp_call_i(0x800C4200u, "iii", "trk_surface_probe", 3, pp_ai(car + 0x660), pp_ai(o_probe), pp_ai(car + 0x678));
         s32 blocked;
         f32 s, c;
         if (hit) {
@@ -215,7 +215,7 @@ void race_respawn_place(u32 car)
         } else {
             s = pp_call_f(0x80008730u, "f", "sinf", 1, pp_af(pp_ld_f32(o_head)));
             c = pp_call_f(0x800088F0u, "f", "cosf", 1, pp_af(pp_ld_f32(o_head)));
-            pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai(G_UP), pp_ai(car + 0x678));
+            pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(G_UP), pp_ai(car + 0x678));
             pp_call_v(0x800C40E8u, "ffi", "mat3_rot02", 3, pp_af(-s), pp_af(c), pp_ai(car + 0x678));
             blocked = 0;
         }
@@ -359,7 +359,7 @@ tail:
             for (s16 k = 0; k < 4; k = (s16)(k + 1)) pp_st_f32(car + 0x6AC + (u32)k * 4u, -pp_ld_f32(car + 0x6AC + (u32)k * 4u));
     }
     pp_st_s16(car + 0x6C4, 0);
-    pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai(car + 0x7A0), pp_ai(car + 0x6E0));
+    pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(car + 0x7A0), pp_ai(car + 0x6E0));
     cp3(car + 0x6D4, car + 0x794);
     cp3(o_save, car + 0x220);
     pp_call_v(0x800D11BCu, "i", "syminit", 1, pp_ai(car));

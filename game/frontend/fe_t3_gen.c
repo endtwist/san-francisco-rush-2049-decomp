@@ -45645,7 +45645,7 @@ L_803AF710:;
 /*
  * fe_t3_803AF744 — object draw callback of the title screen: the press-start box and the two option lines
  *
- * Register-level translation of the ROM function fe_title_text
+ * Register-level translation of the ROM function fe_pak_check_text
  *
  * ROM: 0x803AF744 (572 bytes)
  */

@@ -78,7 +78,7 @@ s32 pp_hud_rumble_insert_prompt(s32 arg0)
                                         temp_t3 = pp_div_s32(temp_s4, 2);
                                         temp_v0_3 = (s32)pp_call_i(0x800B3B4Cu, "iiiiiiii", "ui_box_create", 8, pp_ai((u32)(temp_v0_2 - temp_t2 - 8)), pp_ai((u32)(temp_t1 - temp_t3 - 4)), pp_ai((u32)(temp_t2 + temp_v0_2 + 8)), pp_ai((u32)(temp_t3 + temp_t1 + 4)), pp_ai(255), pp_ai(0), pp_ai((u32)var_s1), pp_ai(1));
                                         pp_st_s32(var_s2, temp_v0_3);
-                                        pp_call_v(0x800DC794u, "iii", "tournament_unlock_check", 3, pp_ai((u32)temp_v0_3), pp_ai(temp_s0), pp_ai(temp_s0 + 4 * 1u));
+                                        pp_call_v(0x800DC794u, "iii", "ui_box_text_pair_set", 3, pp_ai((u32)temp_v0_3), pp_ai(temp_s0), pp_ai(temp_s0 + 4 * 1u));
                                         goto block_16;
                                     }
                             }
@@ -87,7 +87,7 @@ s32 pp_hud_rumble_insert_prompt(s32 arg0)
                                 temp_a0 = pp_ld_s32(var_s2);
                                 if (temp_a0 != 0)
                                     {
-                                        pp_call_v(0x800DC720u, "i", "sound_handles_array_clear", 1, pp_ai((u32)temp_a0));
+                                        pp_call_v(0x800DC720u, "i", "ui_box_release", 1, pp_ai((u32)temp_a0));
                                         pp_st_s32(var_s2, 0);
 block_16:
                                         var_t4 = (s16)pp_ld_u16(0x80151AD0u);

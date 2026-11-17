@@ -196,13 +196,13 @@ int main(void)
         /* 3. chains (native, production dispatch) */
         static const Chain chains[] = {
             { "race_init",     "game/battle/fixtures/race_t1.bin.gz", 0 },
-            { "physics_collision_test", "game/battle/fixtures/race_t1.bin.gz", 0 },
+            { "effect_entity_pool_init", "game/battle/fixtures/race_t1.bin.gz", 0 },
             { "players_race_update",    "game/battle/fixtures/race_t1.bin.gz", 0 },
             { "players_frame_update",   "game/battle/fixtures/race_t1.bin.gz", 0 },
-            { "hud_render",             "game/battle/fixtures/race_t1.bin.gz", 0 },
+            { "car_effect_entities_update",             "game/battle/fixtures/race_t1.bin.gz", 0 },
             { "MP_TargetSpeed",         "game/battle/fixtures/race_t1.bin.gz", 0 },
             { "player_cleanup_slots",   "game/frontend/fixtures/car.bin.gz",   0 },
-            { "menu_save_options",      "game/frontend/fixtures/mainmenu.bin.gz", 1 },
+            { "profile_slots_init",      "game/frontend/fixtures/mainmenu.bin.gz", 1 },
         };
         for (size_t i = 0; i < sizeof chains / sizeof chains[0]; i++) run_chain(&chains[i], root);
     }

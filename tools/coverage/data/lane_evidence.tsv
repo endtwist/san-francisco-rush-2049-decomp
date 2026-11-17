@@ -69,7 +69,7 @@ image	addr	level	name	source
 *	0x800A5BB8	V3	race_load_slots_reset	L:1
 *	0x800A6244	V3	title_pos_calc	B:27
 *	0x800AC75C	V3	loader_thread_main	L:22
-*	0x800AD4C8	V3	race_frame_edge_near	L:8
+*	0x800AD4C8	V3	trk_edge_near	L:8
 *	0x800AEB54	V3	race_frame_human_visibility	L:7
 *	0x800B4360	V3	text_sprintf	B:61
 *	0x800B438C	V3	pause_msg_box_update	fe10:62
@@ -77,7 +77,7 @@ image	addr	level	name	source
 *	0x800B9F60	V3	race_road_next	race:27
 *	0x800BA00C	V3	race_road_length	race:26
 *	0x800BB9B0	V3	race_load_venue	L:2
-*	0x800BCEE4	V3	phys_contact_impulse	physai:10
+*	0x800BCEE4	V3	wheel_contact_frame_build	physai:10
 *	0x800BE9E8	V3	text_printf / music_tempo_adjust	B:62
 *	0x800C00E0	V3	att_rot	raceframe:6
 *	0x800C04CC	V3	att_pos	raceframe:5
@@ -96,7 +96,7 @@ image	addr	level	name	source
 *	0x800CD104	V3	profile_note_create	H-final:5
 *	0x800CED3C	V3	phys_phase_a_tail	physai:15
 *	0x800CF06C	V3	road	physai:1
-*	0x800CF290	V3	phys_flag_reset	physai:13
+*	0x800CF290	V3	car_orientation_renormalize	physai:13
 *	0x800CF604	V3	race_car_tracked	race:28
 *	0x800D138C	V3	crash_wreck_timer	crash10:2
 *	0x800D169C	V3	race_route_progress	race:11
@@ -178,7 +178,7 @@ image	addr	level	name	source
 *	0x8010EA08	V3	fe_video_adjust	fe10:23
 *	0x8010F218	V3	fe_video_draw	fe10:22
 *	0x80142728	LANE		boot:43
-ovl1	0x8038A400	V3	fe_title_screen	B:31
+ovl1	0x8038A400	V3	fe_pak_check_screen	B:31
 ovl2	0x8038A400	LANE	battle_nop	game/battle/battle_adapters.c
 ovl2	0x8038A408	V3	battle_scorch_place	battle:52
 ovl1	0x8038A634	V3	fe_track_light	fe10:27
@@ -348,4 +348,4 @@ ovl1	0x803AE51C	V3	fe_after_title_text	B:57
 ovl1	0x803AE63C	V3	fe_td_venue_box	fe10:1
 ovl1	0x803AE940	V3	fe_td_arrow	fe10:2
 ovl1	0x803AECE4	V3	fe_td_text	fe10:3
-ovl1	0x803AF744	V3	fe_title_text	B:58
+ovl1	0x803AF744	V3	fe_pak_check_text	B:58

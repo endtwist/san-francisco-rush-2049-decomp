@@ -161,7 +161,7 @@ void fe_records_counts(void)
         if (s1 == 0) { x = 0xBE; y = 0x5A; }
         u32 s0 = pp_ld_u32(pp_ld_u32(G + 0x10) + 4u * pp_ld_u16(pp_ld_u32(G + 0xC) + 0x3A) + s5);
         u32 s7 = S16(x + 4);
-        u32 lx = CI(0x800B7170u, "ii", "sound_pitch_diff_calc", 2, A(s0), A(S16(x - 4)));
+        u32 lx = CI(0x800B7170u, "ii", "text_right_align_x", 2, A(s0), A(S16(x - 4)));
         u32 s4 = S16(y);
         CV(0x800B71D4u, "iii", "text_draw", 3, A(S16(lx)), A(s4), A(s0));
         if (s1 == 0) CV(0x800B4360u, "iii", "text_sprintf", 3, A(fp + 0x34), A(0x803B8B28u), A(pp_ld_u16(s3 + 4)));
@@ -192,7 +192,7 @@ void fe_records_stats(void)
         else if ((s1 == 6 || s1 == 7) && pp_ld_u32(PAK) == 0) continue;
         u32 s0 = pp_ld_u32(pp_ld_u32(G + 0x10) + 4u * pp_ld_u16(pp_ld_u32(G + 0xC) + 0x3C) + 4u * s1);
         u32 s6 = S16(x + 4);
-        u32 lx = CI(0x800B7170u, "ii", "sound_pitch_diff_calc", 2, A(s0), A(S16(x - 4)));
+        u32 lx = CI(0x800B7170u, "ii", "text_right_align_x", 2, A(s0), A(S16(x - 4)));
         u32 s4 = S16(y);
         CV(0x800B71D4u, "iii", "text_draw", 3, A(S16(lx)), A(s4), A(s0));
         switch (s1) {
@@ -249,7 +249,7 @@ void fe_records_totals(void)
         u32 s7 = S16(x + 4);
         u32 s0 = pp_ld_u32(tab + 4u * ix + 4u * s1);
         if (s1 == 11 && pp_ld_s8(0x80146111u) != 0) s0 = pp_ld_u32(tab + 4u * ix + 0x38);
-        u32 lx = CI(0x800B7170u, "ii", "sound_pitch_diff_calc", 2, A(s0), A(S16(x - 4)));
+        u32 lx = CI(0x800B7170u, "ii", "text_right_align_x", 2, A(s0), A(S16(x - 4)));
         u32 s6 = S16(y);
         CV(0x800B71D4u, "iii", "text_draw", 3, A(S16(lx)), A(s6), A(s0));
         switch (s1) {
@@ -304,7 +304,7 @@ static void list_box(u32 fp, s32 x, s32 *py, u32 fmt, u32 alt, u32 extra, int se
         s1 = fp + 0x58;
     } else s1 = pp_ld_u32(pp_ld_u32(G + 4) + alt);
     const u32 s2 = 0x803B8ACCu;
-    s32 s0 = (s16)CI(0x800BDEBCu, "ii", "camera_zoom_fov", 2, A((u32)(s32)pp_ld_s16(s2 + 4)), A(s1));
+    s32 s0 = (s16)CI(0x800BDEBCu, "ii", "text_wrap_line_count", 2, A((u32)(s32)pp_ld_s16(s2 + 4)), A(s1));
     u32 lo = CI(0x800B3F50u, "", "text_line_height", 0) * (u32)(s0 + (s32)extra);
     s32 v1 = pp_ld_s16(s2 + 4);
     s32 half = v1 / 2;
@@ -317,17 +317,17 @@ static void list_box(u32 fp, s32 x, s32 *py, u32 fmt, u32 alt, u32 extra, int se
     pp_st_u32(fp + 0x10, 0xFFFFFFFFu);
     pp_st_u32(fp + 0x14, 0);
     pp_st_u32(fp + 0x18, s1);
-    CV(0x800BE078u, "iiiiiii", "camera_auto_follow", 7, A(S16(x)), A(S16(*py)), A((u32)(s32)pp_ld_s16(s2 + 4)),
+    CV(0x800BE078u, "iiiiiii", "text_draw_wrapped", 7, A(S16(x)), A(S16(*py)), A((u32)(s32)pp_ld_s16(s2 + 4)),
        A((u32)(s32)pp_ld_s16(s2 + 6)), A(0xFFFFFFFFu), A(0), A(s1));
     CV(0x800B669Cu, "ii", "text_mode_set", 2, A(0), A(3));
     if (second) return;
     /* the first box: YES / NO under it */
-    s0 = (s16)CI(0x800BDEBCu, "ii", "camera_zoom_fov", 2, A((u32)(s32)pp_ld_s16(s2 + 4)), A(s1));
+    s0 = (s16)CI(0x800BDEBCu, "ii", "text_wrap_line_count", 2, A((u32)(s32)pp_ld_s16(s2 + 4)), A(s1));
     lo = CI(0x800B3F50u, "", "text_line_height", 0) * (u32)(s0 + 1);
     *py += (s32)lo;
     s1 = label(0x30, 0);
     CV(0x800B74A0u, "i", "text_color_set", 1, A(pp_ld_s8(0x803BA850u) == 1 ? 0x16u : 1u));
-    u32 lx = CI(0x800B7170u, "ii", "sound_pitch_diff_calc", 2, A(s1), A(S16(x - 5)));
+    u32 lx = CI(0x800B7170u, "ii", "text_right_align_x", 2, A(s1), A(S16(x - 5)));
     u32 y2 = S16(*py);
     CV(0x800B71D4u, "iii", "text_draw", 3, A(S16(lx)), A(y2), A(s1));
     s1 = label(0x30, 1);
@@ -390,7 +390,7 @@ void fe_records_list(void)
     CI(0x800B42F0u, "i", "font_size_set", 1, A(0xD));
     CV(0x800B74A0u, "i", "text_color_set", 1, A(1));
     u32 s1 = pp_ld_u32(pp_ld_u32(G + 4) + 0xBC);
-    u32 cx = CI(0x800B71A0u, "ii", "sound_pitch_diff_halved", 2, A(s1), A(S16(x)));
+    u32 cx = CI(0x800B71A0u, "ii", "text_center_x", 2, A(s1), A(S16(x)));
     CV(0x800B71D4u, "iii", "text_draw", 3, A(S16(cx)), A(S16(y)), A(s1));
     y += (s32)(CI(0x800B3F50u, "", "text_line_height", 0) * 2u);
     CI(0x800B42F0u, "i", "font_size_set", 1, A(0xA));
@@ -462,15 +462,15 @@ void fe_records_list(void)
                 s1 = pp_ld_u32(pp_ld_u32(G + 4) + off[sel]);
             }
             CV(0x800B74A0u, "i", "text_color_set", 1, A(0));
-            u32 cx2 = CI(0x800B71A0u, "ii", "sound_pitch_diff_halved", 2, A(s1), A(S16(s5)));
+            u32 cx2 = CI(0x800B71A0u, "ii", "text_center_x", 2, A(s1), A(S16(s5)));
             CV(0x800B71D4u, "iii", "text_draw", 3, A(S16(cx2)), A(y2), A(s1));
         } else if ((s32)s0 >= 3 && (s32)s0 < 0xB) {
             u32 y2 = S16(y);
             s1 = list_note(s0, s1);
             u32 w = CI(0x800B3FA4u, "ii", "text_width", 2, A(s1), A(0xFFFFFFFFu));
-            if (!(w < 0x8D)) CV(0x800ED764u, "i", "mode_byte_set", 1, A(0));
-            CV(0x800BE9A0u, "iiii", "music_fade", 4, A(S16(s5)), A(y2), A(0x62), A(s1));
-            CV(0x800ED764u, "i", "mode_byte_set", 1, A(0xFFFFFFFFu));
+            if (!(w < 0x8D)) CV(0x800ED764u, "i", "text_char_spacing_set", 1, A(0));
+            CV(0x800BE9A0u, "iiii", "text_draw_fitted", 4, A(S16(s5)), A(y2), A(0x62), A(s1));
+            CV(0x800ED764u, "i", "text_char_spacing_set", 1, A(0xFFFFFFFFu));
         }
         CI(0x800B3F50u, "", "text_line_height", 0);
         pp_st_u32(fp + 0x34, pp_ld_u32(fp + 0x34) + 0x40);
@@ -493,7 +493,7 @@ static void page6(u32 fp)
         pp_st_u32(fp + 0x7C, xr);
         pp_st_u32(fp + 0x84, xl);
         CV(0x800B4360u, "iii", "text_sprintf", 3, A(buf), A(0x803B8B60u), A(a2));
-        u32 lx = CI(0x800B7170u, "ii", "sound_pitch_diff_calc", 2, A(buf), A((u32)(s32)pp_ld_s16(fp + 0x86)));
+        u32 lx = CI(0x800B7170u, "ii", "text_right_align_x", 2, A(buf), A((u32)(s32)pp_ld_s16(fp + 0x86)));
         u32 yy = S16(y);
         pp_st_u32(fp + 0x84, yy);
         CV(0x800B71D4u, "iii", "text_draw", 3, A(S16(lx)), A(yy), A(buf));
@@ -533,7 +533,7 @@ s32 fe_records_page(u32 a0)
     u32 p = pp_ld_u32(PAK), a3;
     if (p != 0) a3 = pp_ld_u32(p) + 0x14;
     else a3 = pp_ld_u32(pp_ld_u32(G + 4) + 0x2C0);
-    CV(0x800BE9A0u, "iiii", "music_fade", 4, A(S16(x)), A(S16(y)), A(0x8C), A(a3));
+    CV(0x800BE9A0u, "iiii", "text_draw_fitted", 4, A(S16(x)), A(S16(y)), A(0x8C), A(a3));
     CV(0x800B669Cu, "ii", "text_mode_set", 2, A(0), A(1));
     CI(0x800B3F50u, "", "text_line_height", 0);
     CI(0x800B42F0u, "i", "font_size_set", 1, A(0xB));
@@ -635,7 +635,7 @@ void fe_records_p7(void)
         if (s1 == 0) { x = 0xBE; y = 0x5A; }
         u32 s0 = label(0x3E, s1);
         u32 s6 = S16(x + 4);
-        u32 lx = CI(0x800B7170u, "ii", "sound_pitch_diff_calc", 2, A(s0), A(S16(x - 4)));
+        u32 lx = CI(0x800B7170u, "ii", "text_right_align_x", 2, A(s0), A(S16(x - 4)));
         u32 s4 = S16(y);
         CV(0x800B71D4u, "iii", "text_draw", 3, A(S16(lx)), A(s4), A(s0));
         switch (s1) {   /* jump table 0x803B990C */
@@ -676,7 +676,7 @@ void fe_records_p8(void)
         if (s3 == 0) { x = 0xB4; y = 0x5A; }
         u32 s0 = label(0x40, s3);
         u32 s7 = S16(x + 4);
-        u32 lx = CI(0x800B7170u, "ii", "sound_pitch_diff_calc", 2, A(s0), A(S16(x - 4)));
+        u32 lx = CI(0x800B7170u, "ii", "text_right_align_x", 2, A(s0), A(S16(x - 4)));
         u32 s4 = S16(y);
         CV(0x800B71D4u, "iii", "text_draw", 3, A(S16(lx)), A(s4), A(s0));
         if (s3 < 7)     /* jump table 0x803B98E8 arms 0..6 */
@@ -703,7 +703,7 @@ static s32 p11_line(u32 s, s32 w, s32 *y)
 {
     if (str_w(s) < (u32)w) w = (s16)w;
     else w = (s16)str_w(s);
-    u32 x = CI(0x800B71A0u, "ii", "sound_pitch_diff_halved", 2, A(s), A(0xA0));
+    u32 x = CI(0x800B71A0u, "ii", "text_center_x", 2, A(s), A(0xA0));
     CV(0x800B71D4u, "iii", "text_draw", 3, A(S16(x)), A(S16(*y)), A(s));
     *y = (s16)(*y + (s32)CI(0x800B3F50u, "", "text_line_height", 0));
     return w;
@@ -718,7 +718,7 @@ void fe_records_p11(void)
         s32 s1 = pp_ld_s16(0x8014A108u);
         pp_st_u16(0x8014A108u, 1);
         pp_st_u32(0x8014A160u, pp_ld_u32(PAK));
-        CV(0x800F2A28u, "", "net_state_validate", 0);
+        CV(0x800F2A28u, "", "unl_recompute", 0);
         pp_st_u32(0x8014A160u, s0);
         pp_st_u16(0x8014A108u, (u16)s1);
     }
@@ -791,7 +791,7 @@ void fe_records_p9(void)
         u32 a1 = S16(x - 4);
         u32 s6 = S16(x + 4);
         if (k == 0 && pp_ld_s8(0x80146111u) != 0) s0 = label(0x38, 7);
-        u32 lx = CI(0x800B7170u, "ii", "sound_pitch_diff_calc", 2, A(s0), A(a1));
+        u32 lx = CI(0x800B7170u, "ii", "text_right_align_x", 2, A(s0), A(a1));
         CV(0x800B71D4u, "iii", "text_draw", 3, A(S16(lx)), A(S16(y)), A(s0));
         switch (k) {   /* jump table 0x803B98CC */
         case 0:
@@ -824,7 +824,7 @@ static s32 wline(u32 s, s32 x, s32 w, s32 *y)
 {
     if (str_w(s) < (u32)w) w = (s16)w;
     else w = (s16)str_w(s);
-    u32 cx = CI(0x800B71A0u, "ii", "sound_pitch_diff_halved", 2, A(s), A(S16(x)));
+    u32 cx = CI(0x800B71A0u, "ii", "text_center_x", 2, A(s), A(S16(x)));
     CV(0x800B71D4u, "iii", "text_draw", 3, A(S16(cx)), A(S16(*y)), A(s));
     *y = (s16)(*y + (s32)CI(0x800B3F50u, "", "text_line_height", 0));
     return w;
@@ -848,7 +848,7 @@ void fe_records_p10(void)
         s32 s2 = pp_ld_s16(0x8014A108u);
         pp_st_u16(0x8014A108u, 1);
         pp_st_u32(0x8014A160u, pp_ld_u32(PAK));
-        CV(0x800F2A28u, "", "net_state_validate", 0);
+        CV(0x800F2A28u, "", "unl_recompute", 0);
         pp_st_u32(0x8014A160u, s1);
         pp_st_u16(0x8014A108u, (u16)s2);
     }
@@ -902,7 +902,7 @@ void fe_records_p10(void)
  * listed at all: a gap and *(G[4] + 0xF8) centred at 0xA0. The frame (0xC, 0x56, 0x134, max (s6, y + 4)). */
 static void cline(u32 s, s32 x, s32 *y)
 {
-    u32 cx = CI(0x800B71A0u, "ii", "sound_pitch_diff_halved", 2, A(s), A(S16(x)));
+    u32 cx = CI(0x800B71A0u, "ii", "text_center_x", 2, A(s), A(S16(x)));
     CV(0x800B71D4u, "iii", "text_draw", 3, A(S16(cx)), A(S16(*y)), A(s));
     *y = (s16)(*y + (s32)CI(0x800B3F50u, "", "text_line_height", 0));
 }
@@ -931,7 +931,7 @@ void fe_records_p12(void)
         s32 s1 = pp_ld_s16(0x8014A108u);
         pp_st_u16(0x8014A108u, 1);
         pp_st_u32(0x8014A160u, pp_ld_u32(PAK));
-        CV(0x800F2A28u, "", "net_state_validate", 0);
+        CV(0x800F2A28u, "", "unl_recompute", 0);
         pp_st_u32(0x8014A160u, s0);
         pp_st_u16(0x8014A108u, (u16)s1);
     }
@@ -940,7 +940,7 @@ void fe_records_p12(void)
     s32 y = 0x5A;
     {
         u32 s1 = label(0x44, 0);
-        u32 cx = CI(0x800B71A0u, "ii", "sound_pitch_diff_halved", 2, A(s1), A(0x50));
+        u32 cx = CI(0x800B71A0u, "ii", "text_center_x", 2, A(s1), A(0x50));
         CV(0x800B71D4u, "iii", "text_draw", 3, A(S16(cx)), A(0x5A), A(s1));
         y = (s16)(line_h() + 0x5A);
     }
@@ -955,7 +955,7 @@ void fe_records_p12(void)
     CI(0x800B42F0u, "i", "font_size_set", 1, A(0xB));
     {
         u32 s1 = label(0x44, 2);
-        u32 cx = CI(0x800B71A0u, "ii", "sound_pitch_diff_halved", 2, A(s1), A(0xF0));
+        u32 cx = CI(0x800B71A0u, "ii", "text_center_x", 2, A(s1), A(0xF0));
         CV(0x800B71D4u, "iii", "text_draw", 3, A(S16(cx)), A(0x5A), A(s1));
         y = (s16)(line_h() + 0x5A);
     }

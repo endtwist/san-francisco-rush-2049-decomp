@@ -19,7 +19,7 @@ void pp_prompt_box_toggle_enable(s32 arg0, s32 arg1)
         temp_s0 = pp_ld_s32(temp_s1 + 32 * 1u);
         if (temp_s0 & 3072)
             {
-                pp_call_v(0x800B5F88u, "i", "audio_doppler", 1, pp_ai((u32)pp_ld_s32(temp_s1 + 32 * 1u)));
+                pp_call_v(0x800B5F88u, "i", "menu_input_sound_leftright", 1, pp_ai((u32)pp_ld_s32(temp_s1 + 32 * 1u)));
                 pp_st_s8(temp_s1 + 1 * 1u, (s8)!pp_ld_s8(temp_s1 + 1 * 1u));
             }
         if (pp_ld_s32(temp_s1 + 32 * 1u) & 2)

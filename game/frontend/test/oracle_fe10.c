@@ -20,7 +20,7 @@
  *   port: ADDR,..: in CAND these callees run as their PRODUCTION C ports (the production registry's
  *         entry, the file runtime/ports.mk links; g_prod_ports below) instead of ROM code, so a caller's case
  *         also checks the interface the production dispatcher gives it (a return the port declares void is 0
- *         there: engine_rpm_calc 0x800AB70C, references/race-rules.md).
+ *         there: scene_node_create_for_views 0x800AB70C, references/race-rules.md).
  * Usage: oracle_boot CASEFILE [-f NAME,..] [-v] [-x] [-c covreport]
  */
 #include "runtime/pp_rt.h"
@@ -38,8 +38,8 @@ const int pp_registry_count = 0;
 void pp_hand_install(void) {}
 /* port=ADDR,.. (see the header): the production ports a case can opt into; test_fe10.sh links each one's
  * production source (the file runtime/ports.mk lists) */
-extern const PPPortInfo pp_info_engine_rpm_calc, pp_info_sign_extend_call;
-static const PPPortInfo *const g_prod_ports[] = { &pp_info_engine_rpm_calc, &pp_info_sign_extend_call };
+extern const PPPortInfo pp_info_scene_node_create_for_views, pp_info_sign_extend_call;
+static const PPPortInfo *const g_prod_ports[] = { &pp_info_scene_node_create_for_views, &pp_info_sign_extend_call };
 static const PPPortInfo *g_case_ports[8];
 static int set_ports(const char *spec)
 {

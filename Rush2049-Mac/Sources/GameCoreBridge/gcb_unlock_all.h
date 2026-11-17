@@ -79,7 +79,7 @@ static void gcb_ua_reach(const PPPortInfo *p)
     gcb_ua_last_state = st;
     if (gcb_ua_owed && gcb_ua_menu_state(st) && gcb_ua_players_ok()) {
         gcb_ua_busy = 1;
-        pp_call_v(GCB_UA_RECOMPUTE, "", "net_state_validate", 0);
+        pp_call_v(GCB_UA_RECOMPUTE, "", "unl_recompute", 0);
         gcb_ua_busy = 0;
         gcb_ua_owed = 0;
         gcb_ua_recomputes++;

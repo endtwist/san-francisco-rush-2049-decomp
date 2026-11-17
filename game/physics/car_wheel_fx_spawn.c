@@ -100,8 +100,8 @@ void pp_car_wheel_fx_spawn(s16 idx, u32 type)
         pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(car + 20 /*Car.dir*/ + 1 * 4u));
         pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(car + 20 /*Car.dir*/ + 2 * 4u));
         pp_call_f(0x8008E0B8u, "i", "vec3_normalize", 1, pp_ai(_fp + 0));
-        pp_call_v(0x8008B4C4u, "ii", "vector_normalize_length", 2, pp_ai(_fp + 0), pp_ai(_fp + 12));
-        pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai(_fp + 12), pp_ai(o + 4 /*Obj.m*/));
+        pp_call_v(0x8008B4C4u, "ii", "LookInDir", 2, pp_ai(_fp + 0), pp_ai(_fp + 12));
+        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(_fp + 12), pp_ai(o + 4 /*Obj.m*/));
         if (aspeed < 90)
             {
                 if (speed < 0)
@@ -144,7 +144,7 @@ void pp_car_wheel_fx_spawn(s16 idx, u32 type)
         pp_st_f32(o + 64 /*Obj.f64*/, 0.0333333f);
         pp_st_s32(o + 80 /*Obj.w80*/, flags);
         pp_st_s16(o + 84 /*Obj.h84*/, idx);
-        pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai(_fp + 12), pp_ai(o + 4 /*Obj.m*/));
+        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(_fp + 12), pp_ai(o + 4 /*Obj.m*/));
         if (aspeed < 90)
             {
                 for (i = 0; i < 3; i++)

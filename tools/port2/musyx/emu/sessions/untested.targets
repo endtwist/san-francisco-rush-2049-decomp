@@ -34,7 +34,7 @@
 800262BC func_800262BC 6 0 53
 80026328 func_80026328 6 0 53
 80026348 func_80026348 6 0 53
-80094A54 audio_channel_priority 6 0 53
+80094A54 records_remove_owner 6 0 53
 80010D3C func_80010D3C 6 0 53
 80014C40 func_80014C40 6 0 53
 800162AC func_800162AC 6 0 53
@@ -47,7 +47,7 @@
 8001E940 func_8001E940 6 0 53
 80022C58 func_80022C58 6 0 53
 80024C9C func_80024C9C 6 0 53
-80095800 audio_effect_setup 6 0 53
+80095800 snd_node_free 6 0 53
 80018B3C func_80018B3C 6 0 53
 80019C8C func_80019C8C 6 0 53
 8001B968 func_8001B968 6 0 53
@@ -61,13 +61,13 @@
 80023920 func_80023920 6 0 53
 8002394C func_8002394C 6 0 53
 80023978 func_80023978 6 0 53
-80094888 audio_channel_setup 6 0 53
-8009570C audio_bus_route 6 0 53
-80095924 audio_timing_sync 6 0 53
-80095A24 sound_priority_set 6 0 53
-80095B10 audio_stream_control 6 0 53
-80095BFC audio_buffer_manage 6 0 53
-80095D04 audio_state_save 6 0 53
+80094888 effect_node_texture_anim_step 6 0 53
+8009570C voice_request_doppler_set 6 0 53
+80095924 voice_request_stop 6 0 53
+80095A24 voice_request_surround_pan_set 6 0 53
+80095B10 voice_request_pan_set 6 0 53
+80095BFC voice_request_volume_set 6 0 53
+80095D04 voice_request_start 6 0 53
 800B59F0 func_800B59F0 6 0 53
 800107E0 func_800107E0 6 0 53
 8001D084 func_8001D084 6 0 53
@@ -103,7 +103,7 @@
 80020494 func_80020494 6 0 53
 800259A8 func_800259A8 6 0 53
 80025C68 func_80025C68 6 0 53
-80098AE4 engine_sound_sync 6 0 53
+80098AE4 sound_emitters_spatialize 6 0 53
 8000F680 __osContRamWrite 6 0 53
 800143C0 func_800143C0 6 0 53
 80014488 func_80014488 6 0 53

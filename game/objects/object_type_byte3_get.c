@@ -1,21 +1,21 @@
 /*
  * object_type_byte3_get — returns byte 3 of the current sound bank header.
  *
- * Same as object_type_byte2_get but returns the byte at +3. It runs
- * sound_update_channel(0) first, which refreshes the cached bank pointers when
+ * Same as text_glyph_height but returns the byte at +3. It runs
+ * text_font_tables_refresh(0) first, which refreshes the cached bank pointers when
  * the bank in resource slot *0x80149780 has changed. The file carries private
- * copies of sound_update_channel, slot_value_get and the empty res_debug_hook.
+ * copies of text_font_tables_refresh, res_slot_data_get and the empty res_debug_hook.
  *
  * ROM: 0x800B3F28 (40 bytes)  object_type_byte3_get
- * ROM: 0x800B3D18  sound_update_channel
- * ROM: 0x80096298  slot_value_get
+ * ROM: 0x800B3D18  text_font_tables_refresh
+ * ROM: 0x80096298  res_slot_data_get
  * ROM: 0x80096288  res_debug_hook
  */
 #include "pp_rt.h"
 
 static void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2);
-static u32 pp_slot_value_get(s32 index);
-static void pp_sound_update_channel(s32 force);
+static u32 pp_res_slot_data_get(s32 index);
+static void pp_text_font_tables_refresh(s32 force);
 u8 pp_object_type_byte3_get(void);
 
 static /* res_debug_hook @ 0x80096288 */
@@ -46,8 +46,8 @@ void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2)
     }
 }
 
-static /* slot_value_get @ 0x80096298 */
-u32 pp_slot_value_get(s32 index)
+static /* res_slot_data_get @ 0x80096298 */
+u32 pp_res_slot_data_get(s32 index)
 {
     {
         pp_res_debug_hook(index, 0, 0);
@@ -55,13 +55,13 @@ u32 pp_slot_value_get(s32 index)
     }
 }
 
-static /* sound_update_channel @ 0x800B3D18 */
-void pp_sound_update_channel(s32 force)
+static /* text_font_tables_refresh @ 0x800B3D18 */
+void pp_text_font_tables_refresh(s32 force)
 {
     {
         u32 p;
         s32 i;
-        p = pp_ld_u32(pp_slot_value_get(pp_ld_s32(0x80149780u)));
+        p = pp_ld_u32(pp_res_slot_data_get(pp_ld_s32(0x80149780u)));
         if (force || p != pp_ld_u32(0x801497F0u))
             {
                 pp_st_u32(0x801497F0u, p);
@@ -103,7 +103,7 @@ void pp_sound_update_channel(s32 force)
 u8 pp_object_type_byte3_get(void)
 {
     {
-        pp_sound_update_channel(0);
+        pp_text_font_tables_refresh(0);
         return pp_ld_u8(pp_ld_u32(0x801497F0u) + 3 * 1u);
     }
 }

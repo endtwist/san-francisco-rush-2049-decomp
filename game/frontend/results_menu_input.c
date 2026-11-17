@@ -2,8 +2,8 @@
  * results_menu_input — handles the pad on the results menu.
  *
  * On A or B (pressed bits 0 and 1, word 0x8015694C) it consumes the press and acts on the selected row (0x801391E0); the row actions post sound commands and some tear down the race (track_data_release, effect_node_free,
- * poly_pool_reset, wheel_render_full, RemoveBlit). Up (0x400) and down (0x800) move the selection over enabled rows with the cursor sounds (sound 0x28 and 0x27, the button word passed to
- * audio_distance_atten), then results_menu_boxes_set refreshes the boxes.
+ * poly_pool_reset, split_views_setup_2p_narrow, RemoveBlit). Up (0x400) and down (0x800) move the selection over enabled rows with the cursor sounds (sound 0x28 and 0x27, the button word passed to
+ * menu_input_sound_updown), then results_menu_boxes_set refreshes the boxes.
  *
  * ROM: 0x800F87A0 (968 bytes)
  */
@@ -19,7 +19,7 @@ void pp_results_menu_input(void)
         buttons = pp_ld_s32(0x8015694Cu);
         if (buttons & 3)
             {
-                pp_call_v(0x800B5FC4u, "i", "resource_type_select", 1, pp_ai((u32)buttons));
+                pp_call_v(0x800B5FC4u, "i", "menu_input_sound_play", 1, pp_ai((u32)buttons));
                 switch (pp_ld_s32(0x801391E0u))
                     {
                         case 0:
@@ -39,19 +39,19 @@ void pp_results_menu_input(void)
                                         }
                                     pp_call_v(0x800B0580u, "", "poly_pool_reset", 0);
                                     pp_st_s16(0x80151AD0u, 1);
-                                    (s32)pp_call_i(0x800A6BE4u, "i", "wheel_render_full", 1, pp_ai(1));
+                                    (s32)pp_call_i(0x800A6BE4u, "i", "split_views_setup_2p_narrow", 1, pp_ai(1));
                                     if (pp_ld_s32(0x801541A4u) != 0)
                                         {
                                             pp_call_v(0x800B358Cu, "i", "RemoveBlit", 1, pp_ai((u32)pp_ld_s32(0x801541A4u)));
                                             pp_st_s32(0x801541A4u, 0);
                                         }
-                                    pp_call_v(0x800F8754u, "", "audio_update_d", 0);
+                                    pp_call_v(0x800F8754u, "", "results_menu_close", 0);
                                     pp_st_s32(0x801174BCu, 262144);
                                     pp_st_s32(0x801174B8u, 4);
                                 }
                             else
                                 {
-                                    pp_call_v(0x800F8754u, "", "audio_update_d", 0);
+                                    pp_call_v(0x800F8754u, "", "results_menu_close", 0);
                                     pp_st_u8(0x80114650u, 1);
                                     (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
                                     pp_st_u8((msg = pp_call_i(0x80091B00u, "", "snd_cmd_alloc", 0)) + 2 /*.unk2*/, 7);
@@ -76,7 +76,7 @@ void pp_results_menu_input(void)
                             }
                         pp_call_v(0x800B0580u, "", "poly_pool_reset", 0);
                         pp_st_s16(0x80151AD0u, 1);
-                        (s32)pp_call_i(0x800A6BE4u, "i", "wheel_render_full", 1, pp_ai(1));
+                        (s32)pp_call_i(0x800A6BE4u, "i", "split_views_setup_2p_narrow", 1, pp_ai(1));
                         if (pp_ld_s32(0x801541A4u) != 0)
                             {
                                 pp_call_v(0x800B358Cu, "i", "RemoveBlit", 1, pp_ai((u32)pp_ld_s32(0x801541A4u)));
@@ -106,7 +106,7 @@ void pp_results_menu_input(void)
                                             {
                                                 pp_st_s32(0x801174BCu, 16);
                                             }
-                        pp_call_v(0x800F8754u, "", "audio_update_d", 0);
+                        pp_call_v(0x800F8754u, "", "results_menu_close", 0);
                         pp_st_s32(0x801174B8u, 4);
                         break;
                     }
@@ -116,7 +116,7 @@ void pp_results_menu_input(void)
                 buttons = pp_ld_s32(0x80149784u);
                 if (buttons & 1024)
                     {
-                        pp_call_v(0x800B5F4Cu, "i", "audio_distance_atten", 1, pp_ai((u32)buttons));   /* ROM: a0 = *(s32 *)0x80149784 */
+                        pp_call_v(0x800B5F4Cu, "i", "menu_input_sound_updown", 1, pp_ai((u32)buttons));   /* ROM: a0 = *(s32 *)0x80149784 */
                         do
                             {
                                 if (({ u32 _t1 = 0x801391E0u; s32 _o = pp_ld_s32(_t1); s32 _n = _o - 1; pp_st_s32(_t1, _n); _n; }) < 0)
@@ -129,7 +129,7 @@ void pp_results_menu_input(void)
                 else
                     if (buttons & 2048)
                         {
-                            pp_call_v(0x800B5F4Cu, "i", "audio_distance_atten", 1, pp_ai((u32)buttons));   /* ROM: a0 = *(s32 *)0x80149784 */
+                            pp_call_v(0x800B5F4Cu, "i", "menu_input_sound_updown", 1, pp_ai((u32)buttons));   /* ROM: a0 = *(s32 *)0x80149784 */
                             do
                                 {
                                     if (({ u32 _t2 = 0x801391E0u; s32 _o = pp_ld_s32(_t2); s32 _n = _o + 1; pp_st_s32(_t2, _n); _n; }) >= 7)

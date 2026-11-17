@@ -1,7 +1,7 @@
 /* tools/gate/main_thread_oracle.c — ROM-vs-C oracle of gcb's main-thread
  * message handler ( P7).
  *
- * gcb plays the ROM main thread world_trigger_activate 0x800EE5DC around the
+ * gcb plays the ROM main thread frame_event_dispatch 0x800EE5DC around the
  * frame sync (main_thread_msg in Rush2049-Mac/Sources/GameCoreBridge/gcb.c).
  * Here one message is put in the main queue 0x8002ECF8 of a real start image,
  * then the same 8 MB state is run twice:

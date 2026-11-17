@@ -2,7 +2,7 @@
  * attract_demo_race — runs the attract-mode demo race.
  *
  * Starts the demo (attract_slots_setup), sets up the camera and the race (camera_race_setup, race_init_helper, race_go_reset) and steps the race each frame (race_frame_update, players_frame_update,
- * display_list_flush) until it ends, then cleans up (car sounds, listeners, effect nodes, polygon pool) and returns to the records screen.
+ * race_prepare_step) until it ends, then cleans up (car sounds, listeners, effect nodes, polygon pool) and returns to the records screen.
  *
  * ROM: 0x800FCDF8 (532 bytes)
  */
@@ -26,7 +26,7 @@ void pp_attract_demo_race(s32 start)
                                 pp_call_v(0x800EC190u, "i", "attract_slots_setup", 1, pp_ai((u32)pp_ld_s16(0x80114158u)));
                             }
                     }
-                if (!pp_ld_s8(0x80114154u) && (s32)pp_call_i(0x800FB2C8u, "ii", "display_list_flush", 2, pp_ai((u32)(s32)(pp_ld_u32(0x801174B4u) & 8)), pp_ai(0)))
+                if (!pp_ld_s8(0x80114154u) && (s32)pp_call_i(0x800FB2C8u, "ii", "race_prepare_step", 2, pp_ai((u32)(s32)(pp_ld_u32(0x801174B4u) & 8)), pp_ai(0)))
                     {
                         pp_call_v(0x800F8D9Cu, "", "camera_race_setup", 0);
                         pp_call_v(0x800EC0DCu, "", "race_init_helper", 0);
@@ -47,12 +47,12 @@ void pp_attract_demo_race(s32 start)
                     pp_call_v(0x800D5828u, "i", "car_sound_reset", 1, pp_ai((u32)pp_ld_s16(0x8014A250u + (u32)i * 2056u + 1990 /*ModelSlot.handle*/)));
                 pp_call_v(0x800D5798u, "", "players_frame_update", 0);
                 pp_call_v(0x800D5374u, "", "snd_listeners_free", 0);
-                pp_call_v(0x800D58CCu, "", "records_screen", 0);
+                pp_call_v(0x800D58CCu, "", "race_hud_release", 0);
                 while (pp_ld_u32(0x801391F0u))
                     pp_call_v(0x8009079Cu, "ii", "effect_node_free", 2, pp_ai(pp_ld_u32(0x801391F0u)), pp_ai(1));
                 pp_call_v(0x800B0580u, "", "poly_pool_reset", 0);
                 for (i = 0; i < pp_ld_s8(0x80152744u); i++)
-                    pp_call_v(0x800B1F30u, "i", "car_slots_draw", 1, pp_ai((u32)i));
+                    pp_call_v(0x800B1F30u, "i", "car_visuals_hide", 1, pp_ai((u32)i));
                 for (i = 0; i < 4; i++)
                     pp_st_s8(0x8014A118u + (u32)i * 76u + 0 /*InputSlot.index*/, (s8)i);
                 if (!(pp_ld_u32(0x801174B4u) & 33554432))

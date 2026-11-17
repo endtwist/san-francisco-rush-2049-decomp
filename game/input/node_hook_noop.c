@@ -2,7 +2,7 @@
  * node_hook_noop — empty hook that takes a node and does nothing.
  *
  * The ROM body is just `jr ra; nop`; the C version states the empty body explicitly. Callers
- * (main_menu_input, the sound-listener free path) pass a node pointer and ignore the result.
+ * (snd_listener_vectors_set, the sound-listener free path) pass a node pointer and ignore the result.
  *
  * ROM: 0x800D52CC (8 bytes)
  */

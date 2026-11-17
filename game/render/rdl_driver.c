@@ -3,7 +3,7 @@
  * parameters for game-side culling.
  *
  * 1. Track scene object map. The track scene is drawn by 0x8009C8F0
- *    (track_geometry_process). Its front half (trk_node_lod_select in
+ *    (scene_node_model_draw). Its front half (trk_node_lod_select in
  *    game/track) reads, per scene node, the model record
  *      [TRK_MODEL_TABS + (id>>10)*8] + (id & 0x3FF)*0x58
  *    and emits the level display list at record +0x20 + 16*level. So the

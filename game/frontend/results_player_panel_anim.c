@@ -50,7 +50,7 @@ s32 pp_results_player_panel_anim(u32 blt)
             pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(txt), pp_ai(0x80120240u), pp_ai((u32)(i + 1)),
                       pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x3A4)));
         } else {
-            pp_call_v(0x800BE7BCu, "iii", "race_position_update", 3, pp_ai(tmp), pp_ai(pp_ld_u32(pp_ld_u32(rec + 0x48)) + 0x14), pp_ai(0x45));
+            pp_call_v(0x800BE7BCu, "iii", "text_ellipsize_to_width", 3, pp_ai(tmp), pp_ai(pp_ld_u32(pp_ld_u32(rec + 0x48)) + 0x14), pp_ai(0x45));
             pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(txt), pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x94)), pp_ai(tmp));
         }
         u32 w = w2_width(txt);
@@ -63,7 +63,7 @@ s32 pp_results_player_panel_anim(u32 blt)
             pp_st_u32(0x80118E20u, 1);
             lay = w2_layout(i);
             s32 bw = pp_ld_s32(lay - 0x58);
-            pp_call_v(0x800BE078u, "iiiiiii", "camera_auto_follow", 7,
+            pp_call_v(0x800BE078u, "iiiiiii", "text_draw_wrapped", 7,
                       pp_ai((u32)(s32)pp_ld_s16(lay - 0x4E)), pp_ai((u32)(s32)pp_ld_s16(lay - 0x4A)),
                       pp_ai((u32)(s32)(s16)(bw / 2)), pp_ai((u32)(s32)pp_ld_s16(lay - 0x52)),
                       pp_ai((u32)-1), pp_ai(0), pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x98)));

@@ -140,7 +140,7 @@ Note object fields: +4 node, +8 completion callback, +16 port, +17 file index, +
 
 `pak_system_init` (0x800A4508) stores the error callback, fills the handle free list, initialises the
 four note lists, resets each port record (keeping byte 5), creates and starts the pak thread (thread 2,
-entry `pak_thread_main` 0x8008A77C, priority 6), sets the active flag and runs `pak_insert_poll` once.
+entry `rumble_thread_main` 0x8008A77C, priority 6), sets the active flag and runs `pak_insert_poll` once.
 
 `pak_insert_poll` (0x800A43FC) reads each port's controller status byte: bit 0 set and bit 1 clear sets
 the port's inserted byte; otherwise a previously inserted pak is cleared and the changed byte set.
@@ -199,7 +199,7 @@ Each open note has a RAM image followed by a dirty bitmap: one bit per 32-byte b
 | `pak_port_flush` | 0x800A21A4 | flush every modified note of a port, stopping at the first failure |
 | `pak_port_dirty_refresh` | 0x800A1BB4 | clear the port's modified byte when no note is modified any more |
 
-`pak_error_box` (0x800DE20C) is the modal pak error message, a loop around `control_settings`.
+`pak_error_box` (0x800DE20C) is the modal pak error message, a loop around `prompt_box_update`.
 
 ## Block checksums
 
@@ -215,7 +215,7 @@ note and returns 0.
 ## The player profile
 
 Each player's profile is a 0x810-byte (2064) image of the player note. The four profile slots
-(records 0x801391F8, 48 bytes each) have bodies at 0x8013A028 + 0x810 * i; `menu_save_options`
+(records 0x801391F8, 48 bytes each) have bodies at 0x8013A028 + 0x810 * i; `profile_slots_init`
 (0x800CDEEC) sets them up at start-up.
 
 From a player's record 0x8014A118 + p * 0x4C: `+0x48 -> X`, `*X -> Y`, `*(Y + 0x2C) -> Z`, `*Z` is the
@@ -261,11 +261,11 @@ Accessors (all in `game/save/`):
 | `profile_car_get` / `_set`, `profile_colour_get` / `_set`, `profile_view_get` / `_set` | 0x800CDE88 / 0x800CCA04, 0x800CDDE8, 0x800CDE38 / 0x800CC8C8 | car, colour and view of the current mode block |
 | `profile_mode_get` | 0x800CDED8 | the mode byte +71 |
 | `profile_car_part_get` / `_set` | 0x800CDA60 / 0x800C7578 | one part option of a car |
-| `profile_records_rebuild` | 0x800C760C | default part options of one car (byte tables 0x8011103C .. 0x801115C0, float tables 0x801112DC / 0x801113E0) |
+| `profile_car_parts_default_set` | 0x800C760C | default part options of one car (byte tables 0x8011103C .. 0x801115C0, float tables 0x801112DC / 0x801113E0) |
 | `profile_ctrl_config_set` | 0x800CCE5C | store a new control config |
 | `profile_stats_commit`, `profile_coins_commit`, `profile_circuit_commit` | 0x800CD8EC, 0x800CD798, 0x800CD6E0 | recompute and mark dirty a stats, coin or circuit block |
 | `option_default_get` | 0x800CCB40 | default of option 0..40; option 9 defaults to 1 when the TV type word 0x80000300 is 0 |
-| `menu_confirm_dialog` | 0x800CD544 | erases a profile's progress: clears +140 (1152 bytes), +1292 (256), +1548 (96), +1644 (24), +1668 (112), +1780 (76), then flushes the note |
+| `profile_progress_erase` | 0x800CD544 | erases a profile's progress: clears +140 (1152 bytes), +1292 (256), +1548 (96), +1644 (24), +1668 (112), +1780 (76), then flushes the note |
 
 ## Global records and totals
 
@@ -308,7 +308,7 @@ The ghost save screen (`ghost_save_update` 0x800F1930) keeps a slot (0x801460C0,
 (0x80144DA0). `ghost_record_match` (0x800F0F44) gives each slot a status: -4 no controller, -1 pak not
 enabled, -2 record byte 5 set, -3 a Rumble Pak (byte 6) instead of a memory pak, 0 or more otherwise.
 
-## The Rumble Pak thread (pak_thread_main, 0x8008A77C)
+## The Rumble Pak thread (rumble_thread_main, 0x8008A77C)
 
 Creates the queue 0x80154378 and registers as a scheduler client. On each scheduler message, under the
 pak lock, for every port with a Rumble Pak (+6):

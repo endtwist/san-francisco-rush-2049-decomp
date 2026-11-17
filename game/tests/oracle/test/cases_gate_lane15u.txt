@@ -16,9 +16,9 @@ capture profile_options_sync ${ROOT}/dumps/m64ctl/fr_900.bin 800B4E68 1 0 patch=
 direct tanf ${ROOT}/game/battle/fixtures/race_t1.bin.gz f:2.33e-10  # |xnum| == the 0x80123BA8 limit (2.33e-10): not <, series path
 direct tanf ${ROOT}/game/battle/fixtures/race_t1.bin.gz f:-2.33e-10  # same, negative
 capture prim_alloc ${ROOT}/dumps/m64ctl/c1.bin 800B8374 1 0 poke=0x8015B268:2:1:199:88,0x8015F6D0:2:0,0x801613B4:4:201  # only record 199 free in a 201-entry table: allocated at the end
-capture persp_divide_clamped ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800E56F8 1 0 regs=a0:80400000 patch=w:80400000:41100000,w:80400004:41200000,w:80400008:43C80000  # value 9, z == 400.0 exactly: not < 400, scaled by 0x80123E04 (0.0025: 1 ulp from 9 / 400)
-capture persp_divide_clamped ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800E56F8 1 0 regs=a0:80400000 patch=w:80400000:40200000,w:80400004:41200000,w:80400008:C3C80000  # value 2.5, z == -400.0 exactly: not > -400, scaled by 0x80123E08 (1 ulp from -2.5 / -400)
-capture persp_divide_clamped ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800E56F8 1 0 regs=a0:80400000 patch=w:80400000:C2480000,w:80400004:41200000,w:80400008:43C7FF00  # z just below 400: divided
+capture tire_slip_alpha_calc ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800E56F8 1 0 regs=a0:80400000 patch=w:80400000:41100000,w:80400004:41200000,w:80400008:43C80000  # value 9, z == 400.0 exactly: not < 400, scaled by 0x80123E04 (0.0025: 1 ulp from 9 / 400)
+capture tire_slip_alpha_calc ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800E56F8 1 0 regs=a0:80400000 patch=w:80400000:40200000,w:80400004:41200000,w:80400008:C3C80000  # value 2.5, z == -400.0 exactly: not > -400, scaled by 0x80123E08 (1 ulp from -2.5 / -400)
+capture tire_slip_alpha_calc ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800E56F8 1 0 regs=a0:80400000 patch=w:80400000:C2480000,w:80400004:41200000,w:80400008:43C7FF00  # z just below 400: divided
 capture path_nearest_point_set ${ROOT}/dumps/m64ctl/fr_600.bin 800FB2C8 1 2 regs=a1:0,a2:0 patch=h:80286184:FF38  # selector 0 point 0 with a negative z (-200): sign-extended
 capture path_nearest_point_set ${ROOT}/dumps/m64ctl/fr_600.bin 800FB2C8 1 2 regs=a1:0,a2:0 patch=h:80286180:8001,h:80286182:FC18,h:80286184:8000  # most negative coordinates
 direct code_bits_begin ${ROOT}/game/battle/fixtures/race_t1.bin.gz 249 0  # (a + b + 7) >> 3 == 32 exactly: not > 32, accepted

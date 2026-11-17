@@ -17,7 +17,7 @@ static void w2_clear(u32 slot)
 {
     u32 h = pp_ld_u32(slot);
     if (h) {
-        pp_call_v(0x800DC720u, "i", "sound_handles_array_clear", 1, pp_ai(h));
+        pp_call_v(0x800DC720u, "i", "ui_box_release", 1, pp_ai(h));
         pp_st_u32(slot, 0);
     }
 }

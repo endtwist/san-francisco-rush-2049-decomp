@@ -29,7 +29,7 @@ void pp_ghost_entries_drop(u32 identifier)
                                 if (pp_ld_u32(0x8014A118u + (u32)i * 76u + 72 /*Player76.handle*/) == node)
                                     pp_st_u32(0x8014A118u + (u32)i * 76u + 72 /*Player76.handle*/, 0);
                             }
-                        pp_call_v(0x80094A54u, "i", "audio_channel_priority", 1, pp_ai(node));
+                        pp_call_v(0x80094A54u, "i", "records_remove_owner", 1, pp_ai(node));
                         pp_call_v(0x8009211Cu, "ii", "list_remove", 2, pp_ai(0x8012E6D8u), pp_ai(node));
                         return;
                     }

@@ -9,7 +9,7 @@ ROM entry code by the coverage passes) and coverage/3/capture_maps.txt (ADDR
 MAP; each validated by PASSing differentials there). Before this file a map
 that lived only in a coverage directory was applied to that directory's own
 case lines; test/cases.txt lines of the same function ran with o32 arguments
-(particle_system: 14 cases INVALID, then FAIL once the caller frame was copied).
+(scene_node_model_draw: 14 cases INVALID, then FAIL once the caller frame was copied).
 """
 import os, re
 

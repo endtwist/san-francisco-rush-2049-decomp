@@ -115,7 +115,7 @@ u32 pp_world_raycast(u32 start, u32 end, u32 mat, f32 radius, s32 snap, s32 skip
                                     {
                                         continue;
                                     }
-                                if ((s16)pp_call_i(0x800AD734u, "iiiiiiiif", "input_process_controller", 9, pp_ai(_fp + 44), pp_ai(end), pp_ai(_fp + 68), pp_ai(poly), pp_ai(_fp + 92), pp_ai(0), pp_ai(_fp + 80), pp_ai(_fp + 0), pp_af(radius * radius)) != 0)
+                                if ((s16)pp_call_i(0x800AD734u, "iiiiiiiif", "trk_poly_segment_test", 9, pp_ai(_fp + 44), pp_ai(end), pp_ai(_fp + 68), pp_ai(poly), pp_ai(_fp + 92), pp_ai(0), pp_ai(_fp + 80), pp_ai(_fp + 0), pp_af(radius * radius)) != 0)
                                     {
                                         if (pp_ld_f32(_fp + 68 + 0 * 4u) < (f32)(s32)minx || (f32)(s32)maxx <= pp_ld_f32(_fp + 68 + 0 * 4u) || pp_ld_f32(_fp + 68 + 2 * 4u) < (f32)(s32)minz || (f32)(s32)maxz <= pp_ld_f32(_fp + 68 + 2 * 4u))
                                             {
@@ -124,7 +124,7 @@ u32 pp_world_raycast(u32 start, u32 end, u32 mat, f32 radius, s32 snap, s32 skip
                                         pp_st_f32(end + 0 * 4u, pp_ld_f32(_fp + 68 + 0 * 4u));
                                         pp_st_f32(end + 1 * 4u, pp_ld_f32(_fp + 68 + 1 * 4u));
                                         pp_st_f32(end + 2 * 4u, pp_ld_f32(_fp + 68 + 2 * 4u));
-                                        pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai(_fp + 0), pp_ai(mat));
+                                        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(_fp + 0), pp_ai(mat));
                                         best = poly;
                                         bestIdx = pp_ld_u16(_fp + 92);
                                     }

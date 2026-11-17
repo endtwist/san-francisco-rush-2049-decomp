@@ -1,8 +1,8 @@
 /*
  * game_results_exit — draws one player's results overlay.
  *
- * The player index is read as a byte from the caller's outgoing argument slot (sp+0). It draws the name and position text (race_position_update), then either the "continue" prompt (box drawn with
- * camera_auto_follow) or the 12-row split-time table, with rows filtered by the float at +8 of each row and x positions scaled through title_pos_calc.
+ * The player index is read as a byte from the caller's outgoing argument slot (sp+0). It draws the name and position text (text_ellipsize_to_width), then either the "continue" prompt (box drawn with
+ * text_draw_wrapped) or the 12-row split-time table, with rows filtered by the float at +8 of each row and x positions scaled through title_pos_calc.
  *
  * ROM: 0x800FFDE8 (1916 bytes)
  */
@@ -63,7 +63,7 @@ void pp_game_results_exit(s32 arg)
         w2_colour(1);
         s32 width = pp_ld_s16(W2_NP) == 1 ? 0x96 : 0x45;
         u32 nm = pp_ld_u32(pp_ld_u32(rec + 0x48));
-        pp_call_v(0x800BE7BCu, "iiii", "race_position_update", 4, pp_ai(buf), pp_ai(nm + 0x14),
+        pp_call_v(0x800BE7BCu, "iiii", "text_ellipsize_to_width", 4, pp_ai(buf), pp_ai(nm + 0x14),
                   pp_ai((u32)(s32)(s16)width), pp_ai(nm));
         w2_text(x, y, buf);
         pp_st_s32(0x80118E20u, 0);
@@ -75,7 +75,7 @@ void pp_game_results_exit(s32 arg)
                 u32 b = 0x80113EE0u + (u32)(pp_ld_s16(W2_NP) * 96) + (u32)((s8)arg * 24);
                 pp_st_s32(0x80118E20u, 1);
                 pp_st_s32(0x80118E24u, 1);
-                pp_call_v(0x800BE078u, "iiiiiii", "camera_auto_follow", 7,
+                pp_call_v(0x800BE078u, "iiiiiii", "text_draw_wrapped", 7,
                           pp_ai((u32)(s32)pp_ld_s16(b - 0x4E)), pp_ai((u32)(s32)pp_ld_s16(b - 0x4A)),
                           pp_ai((u32)(s32)pp_ld_s16(b - 0x56)), pp_ai((u32)(s32)pp_ld_s16(b - 0x52)),
                           pp_ai((u32)-1), pp_ai(0), pp_ai(pp_ld_u32(pp_ld_u32(W2_G + 4) + 0x98)));

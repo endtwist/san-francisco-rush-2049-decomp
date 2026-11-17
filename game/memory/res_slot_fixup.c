@@ -96,7 +96,7 @@ void pp_res_slot_fixup(s32 slot, s32 first)
                     }
                 tx = (s32)pp_call_i(0x80096B5Cu, "iii", "lookup_with_output", 3, pp_ai(_fp + 0 + 20 /*ParseCtx.ctx*/), pp_ai(1415072836), pp_ai(_fp + 0 + 8 /*ParseCtx.size*/));
                 img = (s32)pp_call_i(0x80096B5Cu, "iii", "lookup_with_output", 3, pp_ai(_fp + 0 + 20 /*ParseCtx.ctx*/), pp_ai(1229799751), pp_ai(0));
-                pp_call_v(0x80096A00u, "iii", "entity_cull_check", 3, pp_ai((u32)tx), pp_ai((u32)(tx + pp_ld_s32(_fp + 0 + 8 /*ParseCtx.size*/))), pp_ai((u32)img));
+                pp_call_v(0x80096A00u, "iii", "dl_image_addrs_rebase", 3, pp_ai((u32)tx), pp_ai((u32)(tx + pp_ld_s32(_fp + 0 + 8 /*ParseCtx.size*/))), pp_ai((u32)img));
                 for (i = 0; i < pp_ld_s32(texs + 4 /*Tab.count*/); i++)
                     {
                         ({ u32 _t1 = pp_ld_u32(texs + 0 /*Tab.ptr*/) + (u32)i * 36u + 24 /*TexRec.w18*/; pp_st_u32(_t1, pp_ld_u32(_t1) + (u32)img * 1u); });

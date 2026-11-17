@@ -70,12 +70,12 @@ void fe_mode_setup(void)
 {
     PP_FRAME_ROM(fp, 0x50);
     CV(0x800B55FCu, "i", "visual_objects_update", 1, A(1));
-    CV(0x800B8374u, "", "particle_lifetime_set", 0);
+    CV(0x800B8374u, "", "view_frame_quads_create", 0);
     pp_st_u32(fp + 0x44, pp_ld_u32(0x803B46A4u));
     for (u32 r = MREC; r != 0x803B4634u; r += 0x40) {
         if (pp_ld_s32(r + 4) != -1) continue;
         copy_ident(r + 0xC);
-        u32 str = CI(0x80092E2Cu, "iiii", "string_copy_format", 4, A(pp_ld_u32(0x803B42D4u + pp_ld_u32(r) * 4)), A(0), A(lang()), A(1));
+        u32 str = CI(0x80092E2Cu, "iiii", "res_record_find_by_name", 4, A(pp_ld_u32(0x803B42D4u + pp_ld_u32(r) * 4)), A(0), A(lang()), A(1));
         u32 id = pp_ld_u32(r);
         u32 fl = id == 0 || id == 1 ? 0x42000u : 0u;
         u32 h = CI(0x8008E398u, "iiii", "object_create_s16", 4, A(str), A(r + 0xC), A(0xFFFFFFFFu), A(fl));
@@ -118,10 +118,10 @@ void fe_mode_setup(void)
     pp_st_f32(R + 0x338, 200.0f);
     pp_st_u32(0x803B4634u, 1);
     pp_st_u32(0x803B4638u, 1);
-    CV(0x800B82C8u, "", "particle_velocity_set", 0);
+    CV(0x800B82C8u, "", "view_records_reset_all", 0);
     pp_st_u32(0x803B467Cu, CI(0x800B37E8u, "iiii", "NewMultiBlit", 4, A(0), A(0), A(0x803B4654u), A(1)));
     pp_st_u32(MCONF, 0);
-    CV(0x800B6138u, "", "entity_audio_update", 0);
+    CV(0x800B6138u, "", "controller_and_player_input_clear", 0);
     u32 v = CI(0x800CDED8u, "i", "profile_mode_get", 1, A(pp_ld_u32(0x8014A160u)));
     pp_st_u32(MSEL, v);
     pp_st_u32(MSEL, v - 1 < 6 ? v : 0);
@@ -190,7 +190,7 @@ void fe_mode_animate(void)
         f32 f0 = pp_ld_f32(R + 0x1C8);
         if (f2 < f0) pp_st_f32(R + 0x1C8, f0 - f2);
     }
-    CV(0x8008D6B0u, "ii", "math_utility", 2, A(0x8011418Cu), A(bar));
+    CV(0x8008D6B0u, "ii", "mat3_copy", 2, A(0x8011418Cu), A(bar));
     pp_st_f32(R + 0x1F0, pp_ld_f32(0x803B4644u) - 80.0f);
     {
         f32 d = pp_ld_f32(0x803B4650u);
@@ -221,7 +221,7 @@ static void mode_exit(void)
         CV(0x800B358Cu, "i", "RemoveBlit", 1, A(snd));
         pp_st_u32(0x803B467Cu, 0);
     }
-    CV(0x800B557Cu, "", "ambient_sounds_clear", 0);
+    CV(0x800B557Cu, "", "view_frame_quads_free", 0);
     pp_st_u8(0x803B4678u, 0);
 }
 
@@ -258,13 +258,13 @@ void fe_mode_screen(void)
     CV(0x803993ECu, "", "fe_mode_animate", 0);
     u32 ed = pp_ld_u32(0x8015694Cu);
     if (ed & 3) {
-        CV(0x800B5FC4u, "i", "resource_type_select", 1, A(ed));
+        CV(0x800B5FC4u, "i", "menu_input_sound_play", 1, A(ed));
         pp_st_u32(MCONF, 1);
     } else if (ed & 4) {
-        CV(0x800B5FC4u, "i", "resource_type_select", 1, A(ed));
+        CV(0x800B5FC4u, "i", "menu_input_sound_play", 1, A(ed));
         pp_st_u32(MCONF, 2);
     } else if (ed & 0x400) {
-        CV(0x800B5F4Cu, "i", "audio_distance_atten", 1, A(ed));
+        CV(0x800B5F4Cu, "i", "menu_input_sound_updown", 1, A(ed));
         for (;;) {
             s32 a = pp_ld_s32(MSEL) - 1;
             pp_st_u32(MSEL, (u32)a);
@@ -272,7 +272,7 @@ void fe_mode_screen(void)
             if (enabled(a)) break;
         }
     } else if (ed & 0x800) {
-        CV(0x800B5F4Cu, "i", "audio_distance_atten", 1, A(ed));
+        CV(0x800B5F4Cu, "i", "menu_input_sound_updown", 1, A(ed));
         for (;;) {
             s32 a = pp_ld_s32(MSEL) + 1;
             pp_st_u32(MSEL, (u32)a);

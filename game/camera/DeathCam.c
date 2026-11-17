@@ -129,7 +129,7 @@ void pp_DeathCam(u32 car, u32 pos, u32 uvs)
             pp_st_f32(0x80150B70u + (u32)slot * 152u + 132 /*Fx.v84*/ + (u32)i * 4u, pp_ld_f32(0x80150B70u + (u32)slot * 152u + 132 /*Fx.v84*/ + (u32)i * 4u) * (1.0f - pp_ld_f32(0x80152708u + (u32)slot * 4u)) + (pp_ld_f32(pos + (u32)i * 4u) + pp_ld_f32(_fp + 12 + (u32)i * 4u)) * pp_ld_f32(0x80152708u + (u32)slot * 4u));
         for (i = 0; i < 3; i++)
             pp_st_f32(_fp + 0 + (u32)i * 4u, pp_ld_f32(pos + (u32)i * 4u) - pp_ld_f32(0x80150B70u + (u32)slot * 152u + 132 /*Fx.v84*/ + (u32)i * 4u));
-        pp_call_v(0x8008B4C4u, "ii", "vector_normalize_length", 2, pp_ai(_fp + 0), pp_ai(0x80150B70u + (u32)slot * 152u + 96 /*Fx.n60*/));
+        pp_call_v(0x8008B4C4u, "ii", "LookInDir", 2, pp_ai(_fp + 0), pp_ai(0x80150B70u + (u32)slot * 152u + 96 /*Fx.n60*/));
     }
 }
 

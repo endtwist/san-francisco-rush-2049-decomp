@@ -19,7 +19,7 @@
   "game:0x800FD238@0x800FD3D0": {
    "feature": "pak_save",
    "cond_id": "hold START (A/START bit) at power-on -> game state 0x04000000",
-   "condition": "game state 0x04000000 (dispatcher input_aux_handler); set only by state-2 handler 0x8039A2A0 @0x8039A358 on its first pass when a controller's held word (0x80156978+4i) has bit 0 set (references/front-end-screens.md: A/START = bits 0-1)"
+   "condition": "game state 0x04000000 (dispatcher fe_screen_dispatch); set only by state-2 handler 0x8039A2A0 @0x8039A358 on its first pass when a controller's held word (0x80156978+4i) has bit 0 set (references/front-end-screens.md: A/START = bits 0-1)"
   },
   "static:0x80023E9C@0x8002D964:*": {
    "feature": "music",

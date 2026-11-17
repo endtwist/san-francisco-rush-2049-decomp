@@ -1,8 +1,8 @@
 name	subsystem	weak	lines	coverable	kill	note
 func_8010C7F4	battle	kill<50%	18	32	25%	
-camera_lerp_position	camera	kill<50%	46	46	42%	
+level_object_pools_init	camera	kill<50%	46	46	42%	
 camera_shake_update	camera	lines<50%	35	71	50%	
-camera_update_d	camera	kill<50%	48	48	42%	
+gfx_lookat_build	camera	kill<50%	48	48	42%	
 func_800AED18	camera	no mutable site on executed lines	4	4		
 func_800BDEB0	camera	kill<50%	5	5	0%	
 func_800C15FC	camera	unexecuted	0	9		FINDING: ROM at this address is an empty stub (jr ra; nop) but the port has a body (wrong address/lock)
@@ -33,16 +33,16 @@ func_800FCDF0	frontend	no mutable site on executed lines	4	4
 func_800FD00C	frontend	no mutable site on executed lines	4	4		
 func_800FD014	frontend	no mutable site on executed lines	4	4		
 func_800FD01C	frontend	no mutable site on executed lines	4	4		
-input_aux_handler	frontend	kill<50%	73	94	33%	
-menu_confirm_dialog	frontend	unexecuted	0	30		object pool 0x8013F1F8 empty in every dump; on synthetic objects the ROM reaches the async loader drone_set_catchup / OS thread dispatch (eret) or null slot chains
-menu_item_select	frontend	kill<50%	87	160	42%	
-menu_item_value_get	frontend	unexecuted	0	184		object pool 0x8013F1F8 empty in every dump; on synthetic objects the ROM reaches OS thread dispatch (eret) via drone_set_catchup/menu_transition or null slot chains
+fe_screen_dispatch	frontend	kill<50%	73	94	33%	
+profile_progress_erase	frontend	unexecuted	0	30		object pool 0x8013F1F8 empty in every dump; on synthetic objects the ROM reaches the async loader drone_set_catchup / OS thread dispatch (eret) or null slot chains
+heap_block_resize	frontend	kill<50%	87	160	42%	
+ghost_slot_bind_back_select	frontend	unexecuted	0	184		object pool 0x8013F1F8 empty in every dump; on synthetic objects the ROM reaches OS thread dispatch (eret) via drone_set_catchup/ghost_entry_images_release or null slot chains
 menu_options_screen	frontend	lines<50%	89	179	58%	
 menu_render_list	frontend	kill<50%	7	10	33%	
-menu_transition	frontend	lines<50%	6	122	67%	
+ghost_entry_images_release	frontend	lines<50%	6	122	67%	
 menu_vibration_test	frontend	kill<50%	45	45	17%	
 render_mode_select	frontend	lines<50%	12	26	73%	
-resource_type_select	frontend	kill<50%	7	7	40%	
+menu_input_sound_play	frontend	kill<50%	7	7	40%	
 sync_acquire_menu	frontend	kill<50%	5	5	33%	
 time_of_day_select	frontend	lines<50%	16	40	50%	
 draw_minimap	hud	kill<50%	9	9	42%	
@@ -50,7 +50,7 @@ func_80109468	hud	lines<50%,kill<50%	27	127	10%
 minimap_render	hud	lines<50%	16	41	50%	
 func_800A928C	inflate	kill<50%	19	19	42%	
 func_800AA224	inflate	kill<50%	48	53	33%	
-Input_SetPadSecondaryFlag	input	kill<50%	9	14	33%	
+blit_slot_flip_flag_set	input	kill<50%	9	14	33%	
 controller_rumble_thunk	input	kill<50%	5	5	0%	
 func_8008A704	input	kill<50%	17	17	0%	
 func_800C9590	input	kill<50%	10	16	33%	
@@ -65,10 +65,10 @@ func_800AC660	objects	unexecuted	0	5		FINDING: ROM at this address is an empty s
 func_800BF778	objects	no mutable site on executed lines	4	4		
 func_800F92C8	objects	kill<50%	24	27	42%	
 func_800F9398	objects	no mutable site on executed lines	4	4		
-object_byte71_set_sync	objects	kill<50%	7	11	33%	
+profile_mode_set	objects	kill<50%	7	11	33%	
 object_byte9_set	objects	lines<50%	30	64	75%	
 object_data_allocate	objects	kill<50%	27	51	8%	
-object_render	objects	unexecuted	0	1029		FINDING (cases_findings.txt): reads uninitialized mode when type is not 0/2/3/4/5; REF==CAND only at -O0
+tex_image_load_emit	objects	unexecuted	0	1029		FINDING (cases_findings.txt): reads uninitialized mode when type is not 0/2/3/4/5; REF==CAND only at -O0
 car_physics_pipeline	objects	kill<50%	12	12	12%	
 race_setup_1	objects	lines<50%	76	171	58%	
 car_select_handler	physics	kill<50%	22	41	42%	
@@ -92,19 +92,19 @@ func_800E42E8	physics	no mutable site on executed lines	4	4
 func_800E42F0	physics	no mutable site on executed lines	4	4		
 func_800E42F8	physics	no mutable site on executed lines	4	4		
 func_800E4B50	physics	no mutable site on executed lines	4	4		
-physics_velocity_integrate_b	physics	lines<50%,kill<50%	30	118	33%	
-physics_velocity_integrate_d	physics	lines<50%,kill<50%	35	123	17%	
-physics_velocity_integrate_e	physics	lines<50%,kill<50%	35	123	17%	
-physics_velocity_integrate_f	physics	lines<50%,kill<50%	35	123	25%	
+car_spark_bottom_update	physics	lines<50%,kill<50%	30	118	33%	
+car_spark_update_tire0	physics	lines<50%,kill<50%	35	123	17%	
+car_spark_update_tire3	physics	lines<50%,kill<50%	35	123	17%	
+car_spark_update_tire1	physics	lines<50%,kill<50%	35	123	25%	
 wheel_params_set	physics	unexecuted	0	31		single-threaded oracle cannot run it: func_800958B8 sets 0x8011028C=1 and only the audio thread clears it; the ROM then spins forever (REF budget exhausted; the port would hang the same way)
 collision_check_thunk	track	kill<50%	5	5	0%	
 wheel_force	track	kill<50%	99	148	42%	
 func_8009D708	track	kill<50%	62	67	42%	
 func_800D0A1C	track	kill<50%	5	5	25%	
 func_800D0AA0	track	lines<50%	11	23	83%	
-track_geometry_process	track	lines<50%	552	1409	58%	
+scene_node_model_draw	track	lines<50%	552	1409	58%	
 scene_chain_visible	track	kill<50%	17	18	0%	
 scene_node_visible	track	kill<50%	19	22	20%	
 scene_walk	track	lines<50%,kill<50%	641	1772	42%	
-track_lighting_setup	track	kill<50%	26	26	14%	
+results_stats_commit_by_mode	track	kill<50%	26	26	14%	
 track_select_handler	track	kill<50%	52	76	8%	

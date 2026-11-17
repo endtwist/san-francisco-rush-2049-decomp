@@ -7,14 +7,14 @@
  * the current sound is at +56, and +44, +48 and +52 are passed to snd_play as
  * other, value and mode.
  *
- * An emitter is released (its sound freed with snd_free, then entity_flag_check
+ * An emitter is released (its sound freed with snd_free, then event_free
  * called on the emitter) when its stop byte (+14) is set or, before its first
  * sound has started, when its time window (start +16, length +20, on the
  * 14400.0 sound clock 0x80152748) has passed. Otherwise, when its current sound
  * is gone or has ended (state 2, no pending commands, voice no longer active, in
- * which case audio_effect_setup frees the sound node), the next id that is not
+ * which case snd_node_free frees the sound node), the next id that is not
  * -1 is started with snd_play and the emitter is stored in the new node's +64.
- * If no ids are left the emitter is released through entity_flag_check.
+ * If no ids are left the emitter is released through event_free.
  *
  * ROM: 0x800988D8 (380 bytes)
  */
@@ -71,7 +71,7 @@ block_10:
                                     {
                                         if (pp_ld_s32((u32)temp_v0 + 16 * 1u) == 2 && pp_ld_u8((u32)temp_v0 + 26 * 1u) == 0 && (s32)pp_call_i(0x800987E8u, "i", "voice_is_active", 1, pp_ai((u32)pp_ld_s32((u32)temp_v0 + 60 * 1u))) == 0)
                                             {
-                                                pp_call_v(0x80095800u, "i", "audio_effect_setup", 1, pp_ai((u32)temp_v0));
+                                                pp_call_v(0x80095800u, "i", "snd_node_free", 1, pp_ai((u32)temp_v0));
                                                 goto block_15;
                                             }
                                     }
@@ -95,7 +95,7 @@ loop_16:
                                             }
                                         if (var_v0_2 >= 4)
                                             {
-                                                pp_call_v(0x80098874u, "i", "entity_flag_check", 1, pp_ai((u32)var_s3));
+                                                pp_call_v(0x80098874u, "i", "event_free", 1, pp_ai((u32)var_s3));
                                             }
                                         else
                                             {
@@ -110,7 +110,7 @@ loop_16:
                             {
 block_9:
                                 pp_call_v(0x80091C04u, "i", "snd_free", 1, pp_ai((u32)pp_ld_s32((u32)var_s3 + 56 * 1u)));
-                                pp_call_v(0x80098874u, "i", "entity_flag_check", 1, pp_ai((u32)var_s3));
+                                pp_call_v(0x80098874u, "i", "event_free", 1, pp_ai((u32)var_s3));
                             }
                         var_s3 = temp_s5;
                     }

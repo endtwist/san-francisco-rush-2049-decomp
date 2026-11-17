@@ -172,6 +172,6 @@ void race_player_update(void)
         f32 y = pp_ld_f32(obj + 0x28);          /* ROM order: y re-read before z is stored */
         pp_st_f32(obj + 0x2C, pp_ld_f32(rec + 0x10));
         pp_st_f32(obj + 0x28, y + 0.25f);
-        pp_call_v(0x8008D6B0u, "ii", "func_8008D6B0", 2, pp_ai(rec + 0x50), pp_ai(obj));
+        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(rec + 0x50), pp_ai(obj));
     }
 }

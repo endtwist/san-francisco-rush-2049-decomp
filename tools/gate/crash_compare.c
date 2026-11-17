@@ -110,7 +110,7 @@ static void frame_update(void)
     if (frame_objects) {   /* --objects: the game loop's next statements (game/boot/boot_spine.c, ROM 0x800FD464) */
         pp_call_v(0x800F733Cu, "", "UpdateActiveObjects", 0);
         pp_call_v(0x800B0868u, "", "PhysicsObjectList_Update", 0);
-        if (frame_objects > 1) pp_call_v(0x800B811Cu, "", "Effects_UpdateEmitters", 0);
+        if (frame_objects > 1) pp_call_v(0x800B811Cu, "", "view_records_update", 0);
     }
 }
 

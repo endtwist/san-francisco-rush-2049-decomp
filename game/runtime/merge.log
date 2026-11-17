@@ -79,7 +79,7 @@ admit wave2/musyx 0x8001CCC0 s3d_clamp_14bit: UNTESTED, evidence.tsv wave2/musyx
 admit wave2/musyx 0x80021700 macSetExternalKeyoff: UNTESTED, evidence.tsv wave2/musyx PASS V3
 admit wave2/musyx 0x80021F68 synth_mcmd_untrap_event: UNTESTED, evidence.tsv wave2/musyx PASS V3
 admit wave2/musyx 0x80024BF0 salApplyMatrix: UNTESTED, evidence.tsv wave2/musyx PASS V3
-admit wave2/musyx 0x80094A54 audio_channel_priority: UNTESTED, evidence.tsv wave2/musyx PASS V3
+admit wave2/musyx 0x80094A54 records_remove_owner: UNTESTED, evidence.tsv wave2/musyx PASS V3
 admit wave2/musyx 0x80010D3C hw_ai_set_frequency: UNTESTED, evidence.tsv wave2/musyx PASS NOMUT
 admit wave2/musyx 0x80014C40 hwFlushStream: UNTESTED, evidence.tsv wave2/musyx PASS V3
 admit wave2/musyx 0x80019BE4 synthInitPortamento: UNTESTED, evidence.tsv wave2/musyx PASS V3
@@ -127,7 +127,7 @@ admit wave2/musyx 0x80023AD4 synth_var_get: UNTESTED, evidence.tsv wave2/musyx P
 admit wave2/musyx 0x80023B50 synth_var_set: UNTESTED, evidence.tsv wave2/musyx PASS V3
 admit wave2/ui 0x800CCE5C profile_ctrl_config_set: UNTESTED, evidence.tsv wave2/ui PASS V3
 admit wave2/ui 0x800CBE08 menu_back: UNTESTED, evidence.tsv wave2/ui PASS V3
-admit wave2/vehicle 0x800FE080 stat_race_start: UNTESTED, evidence.tsv wave2/vehicle PASS V3
+admit wave2/vehicle 0x800FE080 circuit_code_apply: UNTESTED, evidence.tsv wave2/vehicle PASS V3
 admit wave2/vehicle 0x800A2680 AdjustSpeed: UNTESTED, evidence.tsv wave2/vehicle PASS V3
 admit wave2/vehicle 0x800A2990 drone_set_catchup: UNTESTED, evidence.tsv wave2/vehicle PASS V3
 admit wave2/world 0x800C7110 draw_ui_element: UNTESTED, evidence.tsv wave2/world PASS V3

@@ -251,7 +251,7 @@ The in-race panel kind (s32 0x801170FC) is the game's own pause indicator.
 the pause panel; the pause sub-screens and attract panels use other values.
 
 - While it is nonzero the game loop runs only the object, effect and pad updates and returns
-  before the countdown and the race step. `entity_physics_update` also returns at once.
+  before the countdown and the race step. `explosion_flipbook_update` also returns at once.
 - It reads 0 while driving, 1 from the frame START opens the pause menu, and 0 again after
   CONTINUE or START.
 - The game state stays 0x400000 the whole time, so the state word alone cannot tell a

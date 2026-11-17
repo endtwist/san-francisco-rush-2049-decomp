@@ -62,7 +62,7 @@ The four Track 1 paths, read from a race:
 Every path is a full lap that starts and ends at the start line. Type 2 is the normal point;
 types 3 and 5 are rarer and mark special stretches (jumps and similar). The point type picks
 how the steering target blends (below). Moving from one point to the next wraps at the end
-of the path through `path_section_next` (0x800B9338); `path_point_prev` (0x800DC080) steps
+of the path through `path_point_next` (0x800B9338); `path_point_prev` (0x800DC080) steps
 back.
 
 ## The navigation record
@@ -207,7 +207,7 @@ Some functions are labelled as AI in older lists but do something else:
 | 0x800A2670, 0x800A2678 | | empty functions |
 | 0x800A2378, 0x800A2680, 0x800A2990 | `pak_note_flush_locked`, `pak_note_delete`, `pak_note_load` | Controller Pak note handlers |
 | 0x80093B20 | `car_draw_cb` | the car draw callback of the frame draw |
-| 0x800F4FEC | `assign_drones` | records human race results into the per-track statistics |
+| 0x800F4FEC | `race_stats_commit_mode2` | records human race results into the per-track statistics |
 | 0x800D6E7C, 0x800D71D0 | `audio_options_layout_measure`, `audio_options_setup` | audio options screen |
 | 0x800D7E88 | `controls_map_apply` | loads the controller bindings |
 

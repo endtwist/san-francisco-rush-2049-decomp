@@ -29,10 +29,10 @@ A frame is written in four steps on two threads:
 
 | step | function | thread | writes |
 |---|---|---|---|
-| begin | `attract_or_transition` (0x800EDDC0, `game/frontend/attract_or_transition.c`) | graphics, on the VI event | picks the frame record, points the command, matrix and 2D-list cursors (0x8015B250, 0x8015B260, 0x801497C8) into it, writes the opening RDP setup (colour image, z image, viewport, screen clear), and starts the 2D list |
-| prep | `Effects_UpdateEmitters` (0x800B811C) | game | finishes each view's camera record (0x80150B70), HUD elements and text into the 2D list |
+| begin | `gfx_frame_begin` (0x800EDDC0, `game/frontend/gfx_frame_begin.c`) | graphics, on the VI event | picks the frame record, points the command, matrix and 2D-list cursors (0x8015B250, 0x8015B260, 0x801497C8) into it, writes the opening RDP setup (colour image, z image, viewport, screen clear), and starts the 2D list |
+| prep | `view_records_update` (0x800B811C) | game | finishes each view's camera record (0x80150B70), HUD elements and text into the 2D list |
 | draw | `ui_frame_draw` (0x800A04C4, `game/frontend/ui_frame_draw.c`) | game | per view: lights and `render_view` (the 3D scene, `tracks-and-roads.md`); then the screen objects, textured and filled rectangles and the HUD sprite slots |
-| end | `world_collision_response` (0x800EDACC, `game/track/world_collision_response.c`) | graphics | closes the 2D list, appends `G_DL(2D list)`, FULLSYNC and ENDDL, fills the OSTask (flags 0 or 2 from 0x80114730, reply queue 0x8002ECF8), and posts it to the scheduler queue 0x8002E960. It increments the in-flight task count 0x8002EB70 |
+| end | `frame_task_submit` (0x800EDACC, `game/track/frame_task_submit.c`) | graphics | closes the 2D list, appends `G_DL(2D list)`, FULLSYNC and ENDDL, fills the OSTask (flags 0 or 2 from 0x80114730, reply queue 0x8002ECF8), and posts it to the scheduler queue 0x8002E960. It increments the in-flight task count 0x8002EB70 |
 
 The 2D list is a separate buffer, 0x80124FE8 + 19200 * index, opened by `ui_dl_begin` (0x800A4934)
 and closed by `ui_dl_end` (0x800A48C8). Its write cursor is at 0x80149438.

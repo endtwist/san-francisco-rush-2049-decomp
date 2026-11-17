@@ -246,7 +246,7 @@ void fe_players_entry(s32 p)
         if (pp_ld_s32(r + 4) != -1) continue;
         u32 lay = 1u << (p & 31);
         copy_ident(r + 0xC);
-        u32 str = CI(0x80092E2Cu, "iiii", "string_copy_format", 4, A(pp_ld_u32(0x803B46DCu + pp_ld_u32(r) * 4)), A(0), A(lang()), A(1));
+        u32 str = CI(0x80092E2Cu, "iiii", "res_record_find_by_name", 4, A(pp_ld_u32(0x803B46DCu + pp_ld_u32(r) * 4)), A(0), A(lang()), A(1));
         u32 id = pp_ld_u32(r);
         u32 fl = id == 0 || id == 1 || id == 2 || id == 7 || id == 8 || id == 9 ? 0x42000u : 0u;
         u32 h = CI(0x8008E398u, "iiii", "object_create_s16", 4, A(str), A(r + 0xC), A(0xFFFFFFFFu), A(fl));
@@ -300,7 +300,7 @@ void fe_players_entry(s32 p)
     pp_st_f32(B + 0x574, pp_ld_f32(B + 0x574) * one);
     pp_st_u32(0x803BA868u + 4u * (u32)p, 1);
     pp_st_u32(0x803BA888u + 4u * (u32)p, 1);
-    CV(0x800B82C8u, "", "particle_velocity_set", 0);
+    CV(0x800B82C8u, "", "view_records_reset_all", 0);
 }
 
 /* 0x80395E24 (a0 car object, a2 player p; a1 not read): 1 when the object is
@@ -421,13 +421,13 @@ void fe_players_choose(s32 p)
     }
     u32 in = pp_ld_u32(rec + 4);
     if (in & 1) {
-        CV(0x800B5FC4u, "i", "resource_type_select", 1, A(in));
+        CV(0x800B5FC4u, "i", "menu_input_sound_play", 1, A(in));
         s32 r = pp_ld_s32(rowp);
         pp_st_u32(rec + 0x48, r >= 3 && r < 11 ? pp_ld_u32(sel) : 0x80146150u + 4u * (u32)p);
         pl_refresh();
         pl_entry_update(p, 1);
     } else if (in & 2) {
-        CV(0x800B5FC4u, "i", "resource_type_select", 1, A(in));
+        CV(0x800B5FC4u, "i", "menu_input_sound_play", 1, A(in));
         s32 r = pp_ld_s32(rowp);
         if (r >= 3 && r < 11) {
             pp_st_u32(rec + 0x48, pp_ld_u32(sel));
@@ -457,7 +457,7 @@ void fe_players_choose(s32 p)
             }
         }
     } else if (in & 4) {
-        CV(0x800B5FC4u, "i", "resource_type_select", 1, A(in));
+        CV(0x800B5FC4u, "i", "menu_input_sound_play", 1, A(in));
         pp_st_u32(0x803B5ED4u, 2);
     }
     u32 ev = pp_ld_u32(rec + 0xC);
@@ -477,11 +477,11 @@ void fe_players_choose(s32 p)
             CV(0x80394564u, "ii", "fe_players_row_flags", 2, A(0), A((u32)p));
             pp_st_u32(0x803BA888u + 4u * (u32)p, 1);
         }
-        CV(0x800B5F88u, "i", "audio_doppler", 1, A(pp_ld_u32(rec + 4)));
+        CV(0x800B5F88u, "i", "menu_input_sound_leftright", 1, A(pp_ld_u32(rec + 4)));
         return;
     }
     if (ev & 0x400) {
-        CV(0x800B5F4Cu, "i", "audio_distance_atten", 1, A(pp_ld_u32(rec + 4)));
+        CV(0x800B5F4Cu, "i", "menu_input_sound_updown", 1, A(pp_ld_u32(rec + 4)));
         pp_st_u8(chg, 0);
         for (;;) {
             if (pp_ld_s32(rowp) == 3 && pp_ld_s8(A0 + 3) != 0 && walk_from(sel, 4, padb) != 0) return;
@@ -490,7 +490,7 @@ void fe_players_choose(s32 p)
         }
     }
     if (ev & 0x800) {
-        CV(0x800B5F4Cu, "i", "audio_distance_atten", 1, A(pp_ld_u32(rec + 4)));
+        CV(0x800B5F4Cu, "i", "menu_input_sound_updown", 1, A(pp_ld_u32(rec + 4)));
         pp_st_u8(chg, 0);
         for (;;) {
             if (pp_ld_s32(rowp) == 10 && pp_ld_s8(A0 + 10) != 0 && walk_from(sel, 0, padb) != 0) return;
@@ -558,7 +558,7 @@ void fe_players_leave(void)
         pp_st_u32(0x803BA868u + 4u * (u32)p, 0);
         u32 e = pp_ld_u32(0x803BAC08u + 4u * (u32)i);
         if (e != 0) {
-            CV(0x800DC720u, "i", "sound_handles_array_clear", 1, A(e));
+            CV(0x800DC720u, "i", "ui_box_release", 1, A(e));
             pp_st_u32(0x803BAC08u + 4u * (u32)i, 0);
         }
     }
@@ -568,7 +568,7 @@ void fe_players_leave(void)
         CV(0x800B358Cu, "i", "RemoveBlit", 1, A(snd));
         pp_st_u32(0x803B5ED8u, 0);
     }
-    CV(0x800B557Cu, "", "ambient_sounds_clear", 0);
+    CV(0x800B557Cu, "", "view_frame_quads_free", 0);
     pp_st_f32(0x80154188u, 90.0f);
     pp_st_s16(0x80151AD0u, 1);
     CV(0x800A5A40u, "", "viewport_fullscreen_set", 0);
@@ -631,8 +631,8 @@ void fe_players_setup(void)
     pp_st_f32(L + 0x14, -120.0f);
     pp_st_f32(L + 0x18, 300.0f);
     pp_st_f32(L + 0x1C, 225.0f);
-    CI(0x800A6404u, "i", "car_render_full", 1, A((u32)(s32)c));
-    CV(0x800B8374u, "", "particle_lifetime_set", 0);
+    CI(0x800A6404u, "i", "split_views_setup_2p_full_width", 1, A((u32)(s32)c));
+    CV(0x800B8374u, "", "view_frame_quads_create", 0);
     for (s32 i = 0; i < NPL(); i++) {
         pp_st_u32(fp + 0x10, 0xC0); pp_st_u32(fp + 0x14, 0); pp_st_u32(fp + 0x18, 0); pp_st_u32(fp + 0x1C, 0);
         u32 v = CI(0x800B3B4Cu, "iiiiiiii", "ui_box_create", 8, A((u32)-20), A(0), A((u32)-10), A(10), A(0xC0), A(0), A(0), A(0));
@@ -640,7 +640,7 @@ void fe_players_setup(void)
     }
     pp_st_u32(0x803B5ED8u, CI(0x800B37E8u, "iiii", "NewMultiBlit", 4, A(0), A(0), A(0x803B5D2Cu), A(1)));
     pp_st_u32(0x803B5ED4u, 0);
-    CV(0x800B6138u, "", "entity_audio_update", 0);
+    CV(0x800B6138u, "", "controller_and_player_input_clear", 0);
     pp_st_u8(0x803B5ED0u, 1);
 }
 
@@ -650,14 +650,14 @@ void fe_players_setup(void)
  * 0x80146150[i] or in the car-object list 0x8012E6E0 (else: flag set, run the
  * screen); when all are, the players go straight on (player_mode_set (i, 1)
  * for i >= 2, player_record_activate (i, 1); the rest of the 4 slots off), then
- * net_state_validate and state 0x40 (SELECT MODE). The screen: set up once
+ * unl_recompute and state 0x40 (SELECT MODE). The screen: set up once
  * (0x80397FFC while 0x803B5ED0 == 0); per player the sub-state handler of
  * 0x803BACE0[i] (0: input 0x80396FA0; 1: car object check / refresh; 2:
  * release the car (unless locked 0x8015418C[i]); 3: 0x803968C0; 4:
  * 0x80395E8C; 5 / 6: refresh on input & 7), then its draw 0x80394DD8;
  * 0x800D91A0; all players in sub-state 1 -> confirm request 1. Link flag
  * 0x80157244: leave to state 4. Confirm 1: release the objects not owned by
- * a player (object_render_cleanup), activate each player's car (0x800CCEFC,
+ * a player (pak_note_image_release), activate each player's car (0x800CCEFC,
  * 0x800B4DA4, 0x800A3424 (.., 1), modes); all active -> SELECT MODE (0x40),
  * else every player back to sub-state 3. Confirm 2: back to the main menu
  * (0x10), cars dropped (+0x48 = 0). Then 0x80394834 and the refresh. */
@@ -694,7 +694,7 @@ void fe_players_screen(void)
             } while (i < NPL());
         }
         for (; i < 4; i++) player_modes(i, 0);
-        CV(0x800F2A28u, "", "net_state_validate", 0);
+        CV(0x800F2A28u, "", "unl_recompute", 0);
         CV(0x800B5570u, "i", "set_next_game_state", 1, A(0x40));
         return;
     }
@@ -722,7 +722,7 @@ screen:
                 }
                 if (refresh) {
                     u32 a0 = pp_ld_u32(rec + 4);
-                    if (a0 & 4) CV(0x800B5FC4u, "i", "resource_type_select", 1, A(a0));
+                    if (a0 & 4) CV(0x800B5FC4u, "i", "menu_input_sound_play", 1, A(a0));
                     pl_refresh();
                     pl_entry_update(i, 0);
                 }
@@ -732,7 +732,7 @@ screen:
                 if (pp_ld_s8(0x8015418Cu + (u32)i) != 0) break;
                 CV(0x800B55FCu, "i", "visual_objects_update", 1, A(1));
                 CV(0x800A3424u, "ii", "pak_file_active_set", 2, A(pp_ld_u32(pp_ld_u32(pp_ld_u32(rec + 0x48)) + 8)), A(0));
-                CV(0x800C7308u, "i", "object_render_cleanup", 1, A(pp_ld_u32(rec + 0x48)));
+                CV(0x800C7308u, "i", "pak_note_image_release", 1, A(pp_ld_u32(rec + 0x48)));
                 pl_refresh();
                 pl_entry_update(i, 0);
                 pl_draw(fp, i);
@@ -747,7 +747,7 @@ screen:
             case 6: {
                 u32 a0 = pp_ld_u32(rec + 4);
                 if (a0 & 7) {
-                    CV(0x800B5FC4u, "i", "resource_type_select", 1, A(a0));
+                    CV(0x800B5FC4u, "i", "menu_input_sound_play", 1, A(a0));
                     pl_entry_update(i, 0);
                 }
                 break;
@@ -785,7 +785,7 @@ screen:
                     k++; rec += 0x4C;
                 }
                 if (!(k < n)) {
-                    CV(0x800C7308u, "i", "object_render_cleanup", 1, A(o));
+                    CV(0x800C7308u, "i", "pak_note_image_release", 1, A(o));
                     n = NPL();
                 }
                 o = pp_ld_u32(pp_ld_u32(o));
@@ -814,7 +814,7 @@ screen:
                 }
             } else {
                 for (; k < 4; k++) player_modes(k, 0);
-                CV(0x800F2A28u, "", "net_state_validate", 0);
+                CV(0x800F2A28u, "", "unl_recompute", 0);
                 CV(0x803949CCu, "", "fe_players_leave", 0);
                 CV(0x800B5570u, "i", "set_next_game_state", 1, A(0x40));
             }
@@ -1044,7 +1044,7 @@ void fe_players_car(s32 p)
     pp_st_u32(fp + 0x28, rec);
     u32 b = pp_ld_u32(rec + 4);
     if (b & 1 || (!(b & 2) && (b & 4))) {
-        CV(0x800B5FC4u, "i", "players_sound", 1, A(b));
+        CV(0x800B5FC4u, "i", "menu_input_sound_play", 1, A(b));
         if (pp_ld_s8(dlg) == 1) {
             pp_st_u8(dlg, 0);
             pl_spill4(fp, p, s2, s3, s4);
@@ -1058,13 +1058,13 @@ void fe_players_car(s32 p)
         }
     } else if (b & 2) {
         if (pp_ld_s8(dlg) == 1) {
-            CV(0x800B5FC4u, "i", "players_sound", 1, A(b));
+            CV(0x800B5FC4u, "i", "menu_input_sound_play", 1, A(b));
             pp_st_u8(dlg, 0);
             pl_spill4(fp, p, s2, s3, s4);
             pl_entry_update(p, 0);
         } else if (pp_ld_s8(pend) == 1) {
             if (pp_ld_s8(ans) == 1) {
-                CV(0x800B5FC4u, "i", "players_sound", 1, A(b));
+                CV(0x800B5FC4u, "i", "menu_input_sound_play", 1, A(b));
                 CV(0x800CD058u, "i", "profile_load_or_init", 1, A(pp_ld_u32(fpw)));
                 u32 v = pp_ld_u32(0x8012E6E0u);
                 while (v != 0 && v != pp_ld_u32(fpw)) v = pp_ld_u32(pp_ld_u32(v));
@@ -1090,14 +1090,14 @@ void fe_players_car(s32 p)
                     pp_st_u8(dlg, 1);
                 }
             } else {
-                CV(0x800B5FC4u, "i", "players_sound", 1, A(4));
+                CV(0x800B5FC4u, "i", "menu_input_sound_play", 1, A(4));
             }
             pp_st_u8(pend, 0);
             pp_st_u8(ans, 0);
         } else {
             s32 r = pp_ld_s8(s3);
             if (!(r < 3) && r < 0xB) {
-                CV(0x800B5FC4u, "i", "players_sound", 1, A(b));
+                CV(0x800B5FC4u, "i", "menu_input_sound_play", 1, A(b));
                 CI(0x800BE6A4u, "ii", "text_strcpy", 2, A(13u * (u32)p + 0x803BADD8u), A(pp_ld_u32(pp_ld_u32(fpw)) + 0x14));
                 pp_st_u8(pend, 1);
                 pp_st_u8(ans, 0);
@@ -1108,7 +1108,7 @@ void fe_players_car(s32 p)
     if (e & 0x3000) {
         if (pp_ld_s8(dlg) == 1) return;
         if (pp_ld_s8(pend) == 1) {
-            CV(0x800B5F88u, "i", "players_sound", 1, A(pp_ld_u32(rec + 4)));
+            CV(0x800B5F88u, "i", "menu_input_sound_leftright", 1, A(pp_ld_u32(rec + 4)));
             pp_st_u8(ans, (u8)(pp_ld_s8(ans) == 0));
             return;
         }
@@ -1121,12 +1121,12 @@ void fe_players_car(s32 p)
             if (pp_ld_s8(s2) < 0) pp_st_u8(s2, 3);
         }
         CV(0x80394564u, "ii", "fe_players_row_flags", 2, A(0), A((u32)p));
-        CV(0x800B5F88u, "i", "players_sound", 1, A(pp_ld_u32(rec + 4)));
+        CV(0x800B5F88u, "i", "menu_input_sound_leftright", 1, A(pp_ld_u32(rec + 4)));
         return;
     }
     if (!(e & 0xC00)) return;
     if (pp_ld_s8(dlg) == 1 || pp_ld_s8(pend) == 1) return;
-    CV(0x800B5F4Cu, "i", "players_sound", 1, A(pp_ld_u32(rec + 4)));
+    CV(0x800B5F4Cu, "i", "menu_input_sound_updown", 1, A(pp_ld_u32(rec + 4)));
     const int up = (e & 0x400) != 0;
     const u32 off = up ? 4u : 0u, head = up ? 0x8012E6E4u : 0x8012E6E0u;
     const s32 edge = up ? 3 : 0xA;

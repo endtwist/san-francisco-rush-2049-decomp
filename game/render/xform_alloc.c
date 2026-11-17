@@ -26,7 +26,7 @@ u32 pp_xform_alloc(void)
         pp_st_f32(e + 36 /*.f24*/, 0.0f);
         pp_st_f32(e + 40 /*.f28*/, 0.0f);
         pp_st_f32(e + 44 /*.f2C*/, 0.0f);
-        pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai(0x8011418Cu), pp_ai(e));
+        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(0x8011418Cu), pp_ai(e));
         return e;
     }
 }

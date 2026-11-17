@@ -17,7 +17,7 @@ ovl2	0x8038E088	battle_wrec_release_fx	inside	0x8038E114	b_8038E088_wrec_release
 ovl2	0x8038F938	battle_status_fx	inside	0x8038FCE0	b_8038F938_status_fx (battle_weapons.c) is called only by b_8038FCE0_battle_frame (battle_update.c:488)
 game	0x80104A58	highscore_entry_anim	inside	0x80104704	not a function entry: the tail of 0x80104704 (`b` from 0x80104A48), references/front-end-screens.md; its instructions are ported inside 0x80104704 (game/frontend/fe10_ptend.c)
 game	0x800E56F8	update_model	wrapper	car_update(guard)	gcb.c h_car_update: fault guard + the development "AI off" switch (on by default = every call goes to the port); calls g_car_update_port, the registry port pp_lookup returned before gcb_init's adapters went in
-game	0x800B9338	path_section_next	wrapper	route_next(watchdog)	gcb.c h_route_next: a step counter (fault past 20000 steps per car update), then pp_lookup_generated(0x800B9338)->fn
+game	0x800B9338	path_point_next	wrapper	route_next(watchdog)	gcb.c h_route_next: a step counter (fault past 20000 steps per car update), then pp_lookup_generated(0x800B9338)->fn
 game	0x800E32CC	drivetrain	wrapper	car_pre_phase(hand)	gcb.c h_pre_phase: pp_lookup_generated(0x800E32CC)->fn unless the development switch GCB_STEP_HANDPHYS is set (off by default)
 game	0x800D0424	positions	wrapper	car_integrate(hand)	gcb.c h_integrate: pp_lookup_generated(0x800D0424)->fn unless the development switch GCB_STEP_HANDPHYS is set (off by default)
 static	0x80008730	sinf	wrapper	sinf	gcb.c h_sinf calls gc_rom_sinf (game/physics/helpers.c), the same ROM-exact helper the credited shim calls (shims.c)

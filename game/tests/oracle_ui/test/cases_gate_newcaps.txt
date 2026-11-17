@@ -3,7 +3,7 @@
 # dumps/physai, dumps/render/live) that the ROM runs cleanly, the C port agrees on, and that adds
 # evidence the function lacked (ROM-written bytes for VACUOUS; new ROM branch outcomes / a 2nd dump for V1).
 capture pak_poll ${ROOT}/dumps/ported/boot/attract_f00200.bin.gz 800C813C 4  # newcaps: 1 new ROM branch outcomes (parent pak_note_scan)
-capture input_process_controller ${ROOT}/dumps/physai/walls/obstacle1_t0144.bin 800EB90C 4 args=s1,s2,s3,a3,s5,s6,s7,fp,f24  # newcaps: 3 new ROM branch outcomes (parent CheckCameraView)
+capture trk_poly_segment_test ${ROOT}/dumps/physai/walls/obstacle1_t0144.bin 800EB90C 4 args=s1,s2,s3,a3,s5,s6,s7,fp,f24  # newcaps: 3 new ROM branch outcomes (parent CheckCameraView)
 capture world_raycast ${ROOT}/dumps/physai/walls/battle4_t0120.bin 800EB90C 4  # newcaps: 3 new ROM branch outcomes (parent CheckCameraView)
 capture world_raycast ${ROOT}/dumps/physai/walls/obstacle1_t0000.bin 800EB90C 4  # newcaps: 3 new ROM branch outcomes (parent CheckCameraView)
 capture world_raycast ${ROOT}/dumps/physai/race/attract_full_7000.bin 800EB90C 4  # newcaps: 2 new ROM branch outcomes (parent CheckCameraView)

@@ -135,7 +135,7 @@ race_state_update 0x800FBF88 (racing state)
       other:  race_drone_catchup 0x800F93A0
     race_check_checkpoints 0x800F8EC8 (not in modes 4 and 6)
     re-placement effects for cars just respawned (record +0xED)
-    tex_anim_update 0x800BD2C8, race_car_reset_check 0x800CF69C, skid_mark_render 0x800F0100
+    tex_anim_update 0x800BD2C8, race_car_reset_check 0x800CF69C, race_hud_and_hint_update 0x800F0100
   end-of-race rules per mode
 then, in the game loop:
   UpdateActiveObjects 0x800F733C, PhysicsObjectList_Update 0x800B0868
@@ -252,7 +252,7 @@ captured race the drones stayed on the main road; only human cars took branches.
 The race has at most six cars. With seven or eight, the function's slot-indexed array
 overruns its own list in the ROM.
 
-`race_finish` (0x80107AF4) draws the "2/4" style position counter (`hud-and-minimap.md`).
+`hud_place_counter_draw` (0x80107AF4) draws the "2/4" style position counter (`hud-and-minimap.md`).
 
 ## Finishing
 
@@ -329,7 +329,7 @@ wreck that follows:
      stamps record +0x10C with the car clock and moves to state 1;
    - state 1: after 3.5 s of car clock (2.25 s in battle) it moves to state 2.
 2. Explosion. The race frame update sees record +0xED < 0 and calls the explosion start
-   (0x800AF06C, named `save_write_data` in the function list). It registers two callback
+   (0x800AF06C, named `blast_effect_spawn` in the function list). It registers two callback
    objects, 0x80090B68 and 0x800908A0. Those fill the per-car effect record at
    0x80154660 + slot x 0x190 through `car_explosion_spawn` (0x80090308): fireball entities
    (NEXPLOSION*), a ground glow (NEXPLOSIONG1), fire and smoke. They run in
@@ -421,16 +421,16 @@ in `cars-and-models.md`.
 
 | address | name in the function list | what it does |
 |---|---|---|
-| 0x800FBC30 | `countdown_handler` | scrolls a "controller not connected" message; not the countdown |
-| 0x80107AF4 | `race_finish` | draws the place/total counter for each car |
-| 0x800BE7BC | `race_position_update` | shortens a text string to fit a pixel width |
-| 0x800F54C0 | `place_cars_in_order` | adds distance driven to the track statistics |
-| 0x800F4FEC | `assign_drones` | records race results into the best-time tables |
-| 0x800FE080 | `stat_race_start` | decodes and checks an entered race code |
+| 0x800FBC30 | `controller_missing_ticker` | scrolls a "controller not connected" message; not the countdown |
+| 0x80107AF4 | `hud_place_counter_draw` | draws the place/total counter for each car |
+| 0x800BE7BC | `text_ellipsize_to_width` | shortens a text string to fit a pixel width |
+| 0x800F54C0 | `race_distance_stats_commit` | adds distance driven to the track statistics |
+| 0x800F4FEC | `race_stats_commit_mode2` | records race results into the best-time tables |
+| 0x800FE080 | `circuit_code_apply` | decodes and checks an entered race code |
 | 0x800FE5B0 | `stat_race_update` | sizes a stats-screen image |
-| 0x800AF06C | `save_write_data` | starts a car explosion |
-| 0x800AF5E0 | `save_slot_valid` | allocates a scene node and returns its index |
-| 0x800AB70C | `engine_rpm_calc` | creates a scene node and returns its handle |
+| 0x800AF06C | `blast_effect_spawn` | starts a car explosion |
+| 0x800AF5E0 | `scene_node_create_owned` | allocates a scene node and returns its index |
+| 0x800AB70C | `scene_node_create_for_views` | creates a scene node and returns its handle |
 
 ## Not known
 

@@ -168,7 +168,7 @@ Helpers in `game/render/` create, link, show, hide and pose nodes (`scene_node_c
    offset from the camera's fog range;
 3. loads the projection (guPerspective, or guOrtho for an orthographic camera) and the look-at
    matrix. The look-at matrix is flipped when the mirror flag 0x80140A04 is set;
-4. walks the scene tree with `track_collision_wall` (0x8009DD88, the scene walker,
+4. walks the scene tree with `scene_walk` (0x8009DD88, the scene walker,
    `game/render/scene_walk.c`) from the scene root at 0x8015B254;
 5. emits the 88-byte poly records at 0x8015B268 flagged for this view.
 
@@ -178,7 +178,7 @@ The scene walker skips a node when bit 31 is set or when `track_collision_edge` 
 `game/render/scene_node_visible.c`) reports it hidden in this view. For each node it writes a vertex
 load (flag 0x1000), a matrix (built into the buffer at 0x8015B260 with one of three builders), light
 commands, an optional sub-list, the node's model, the children, and a matrix pop. The model is drawn
-by the node-model routine (0x8009C8F0, `particle_system` in the function list, also in
+by the node-model routine (0x8009C8F0, `scene_node_model_draw` in the function list, also in
 `game/render/scene_walk.c`), which picks the level of detail, fades the primitive alpha and emits the
 level's display list.
 
@@ -409,7 +409,7 @@ suspension.
    list (`trk_vidx_decode`, 0x800AD5D0) and frame (`trk_poly_mat`, 0x800AD650), transform the point
    into the poly frame (`mat3_mul_vec3`, 0x800A61B0), reject it when the local height is -5 ft or
    less or not below the best so far, then test the edges in the poly plane. Edges count as touched
-   within 0.1 ft (`race_frame_edge_near`, 0x800AD4C8).
+   within 0.1 ft (`trk_edge_near`, 0x800AD4C8).
 5. Keep the lowest height in (-5, best).
 6. For a tube poly (0x2000) recompute with `trk_road_tube` (0x800AD128, with `trk_rot12` and
    `trk_rot01`); for a smooth poly (0x1000) recompute with `fPathInterp` and the segment from the

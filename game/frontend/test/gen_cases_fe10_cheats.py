@@ -89,7 +89,7 @@ for k in range(21):
 for k in (3, 13, 14, 15, 16):
     for v in (0, 1, -1):
         cc(MENU, pokes=up((VAL(k), 2, v), cur=k, pad=0x2000, unl=0x80), note='table item %d %d' % (k, v))
-# the call itself as ROM code (audio_doppler) and the edge passed
+# the call itself as ROM code (menu_input_sound_leftright) and the edge passed
 cc(C06, pokes=up(cur=14, pad=0x2000, unl=1), note='right on 14, 0x800B5F88 as ROM')
 cc(C06, pokes=up(cur=20, pad=0x1004 & ~4, unl=1), note='left on 20, 0x800B5F88 as ROM')
 # locked item: no change, the matcher runs

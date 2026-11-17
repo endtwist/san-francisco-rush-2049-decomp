@@ -7,7 +7,7 @@
  * 0x00080000 set-up; 0x00200000 pre-GO grid and countdown; 0x00100000 GO (sets the
  * deadline, requests racing); 0x00400000 racing (checkpoints and end checks);
  * 0x01000000 results; 0x02000000 and 0x00800000 call their own routines. Every
- * viewport is updated in states with 0x00600000 set. speed_set is given 3.0 as
+ * viewport is updated in states with 0x00600000 set. snd_master_volume_queue is given 3.0 as
  * its amount because f22 still holds the 3.0 loaded for the every-three-seconds
  * test (the music fade time).
  *
@@ -42,11 +42,11 @@ static void sfx(s32 id, s32 b) { pp_call_v(0x800B61A8u, "iiii", "sfx_play", 4, p
 static void end_race(void)
 {
     pp_call_v(0x800D510Cu, "", "func_800D510C", 0);
-    pp_call_v(0x800D58CCu, "", "func_800D58CC", 0);
+    pp_call_v(0x800D58CCu, "", "race_hud_release", 0);
 }
 static void music_fade(void)     /* 0x800F7F3C + 0x800C9210 (s1 1, s2 0, f20 0.0, f22 3.0) */
 {
-    pp_call_v(0x800C9210u, "ffii", "func_800C9210", 4, pp_af(0.0f), pp_af(3.0f), pp_ai(1), pp_ai(0));   /* IPA f20,f22,s1,s2 */
+    pp_call_v(0x800C9210u, "ffii", "snd_master_volume_queue", 4, pp_af(0.0f), pp_af(3.0f), pp_ai(1), pp_ai(0));   /* IPA f20,f22,s1,s2 */
 }
 
 static void pre_go(void)
@@ -55,7 +55,7 @@ static void pre_go(void)
     pp_call_v(0x800F8D9Cu, "", "func_800F8D9C", 0);
     pp_call_v(0x800EC0DCu, "", "race_frame_players", 0);
     pp_call_v(0x800BD2C8u, "", "tex_anim_update", 0);
-    pp_call_v(0x800BEAA0u, "i", "func_800BEAA0", 1, pp_ai((u32)(s32)pp_ld_s16(G_CARS + 0x7C6)));
+    pp_call_v(0x800BEAA0u, "i", "race_car_object_hit_test", 1, pp_ai((u32)(s32)pp_ld_s16(G_CARS + 0x7C6)));
     if (pp_ld_s8(G_FIRST) != 0) {
         deadline(3.5f);
         pp_call_v(0x800E762Cu, "i", "race_clock_preset", 1, pp_ai((u32)pp_f2i_s32(3.5f * pp_ld_f32(0x8002AFB4u))));
@@ -231,17 +231,17 @@ void race_state_update(void)
     if (v & 0x40000u) {
         pp_st_s32(0x801174BCu, 1);
         pp_call_v(0x800C9BE0u, "", "func_800C9BE0", 0);
-        pp_call_v(0x800FAF6Cu, "", "func_800FAF6C", 0);
+        pp_call_v(0x800FAF6Cu, "", "race_slot_configs_assign", 0);
         pp_st_s8(0x80150F14u, pp_ld_s8(0x80150EFCu));
         pp_st_u32(G_REQ, 0x80000u);
         goto setup;
     }
     if (v & 0x80000u) {
 setup:
-        if (pp_call_i(0x800FB2C8u, "ii", "func_800FB2C8", 2, pp_ai(1), pp_ai(0)) != 0) {
+        if (pp_call_i(0x800FB2C8u, "ii", "race_prepare_step", 2, pp_ai(1), pp_ai(0)) != 0) {
             pp_st_s8(G_FIRST, 1);
             pp_st_u32(G_REQ, 0x200000u);
-            pp_call_v(0x800B6138u, "", "func_800B6138", 0);   /* a0 = 0 in the ROM; never read */
+            pp_call_v(0x800B6138u, "", "controller_and_player_input_clear", 0);   /* a0 = 0 in the ROM; never read */
             pre_go();
         } else {
             ping();

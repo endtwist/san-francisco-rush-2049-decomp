@@ -30,9 +30,9 @@ aiflags_mainmenu ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz b 8011ED04 1 b 8
 rc_final   ${ROOT}/game/battle/fixtures/race_t1.bin.gz b 8014AA38 2
 rc_unarmed ${ROOT}/game/battle/fixtures/race_t1.bin.gz b 8014AA2C 0
 rc_lastlap ${ROOT}/game/battle/fixtures/race_t1.bin.gz b 8014AA38 1
-# gmq_*: queue 0x8002ECC0 (game_mode_handler's blocking osRecvMesg) has validCount 0
+# gmq_*: queue 0x8002ECC0 (frame_submit_and_poll_inputs's blocking osRecvMesg) has validCount 0
 # in every capture; validCount 2 = the state just after the scheduler posted twice.
-# Used by other functions' capture cases; game_mode_handler itself is tested on the
+# Used by other functions' capture cases; frame_submit_and_poll_inputs itself is tested on the
 # same states in cases_pert_hand.txt (oracle2 ignore= for the stack-local address it
 # jams into queue 0x8002ECF8).
 gmq_battle   ${ROOT}/game/battle/fixtures/battle_start.bin.gz w 8002ECC8 2

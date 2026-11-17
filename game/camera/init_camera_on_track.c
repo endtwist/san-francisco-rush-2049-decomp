@@ -20,7 +20,7 @@ void pp_init_camera_on_track(u32 object)
         u32 entry;
         while (advances >= 0)
             {
-                index = (s16)pp_call_i(0x800B9338u, "ii", "path_section_next", 2, pp_ai((u32)index), pp_ai(0));
+                index = (s16)pp_call_i(0x800B9338u, "ii", "path_point_next", 2, pp_ai((u32)index), pp_ai(0));
                 advances--;
             }
         pp_st_f32(_fp + 36 + 0 * 4u, (f32)pp_ld_s16(pp_ld_u32(0x8012E5E8u + (u32)pp_ld_s16(object + 828 /*Object.track*/) * 8u + 4 /*Path8.points*/) + (u32)index * 8u + 0 /*Point8.x*/));
@@ -49,7 +49,7 @@ void pp_init_camera_on_track(u32 object)
         pp_st_f32(_fp + 48 + 0 * 4u, pp_ld_f32(_fp + 36 + 0 * 4u));
         pp_st_f32(_fp + 48 + 1 * 4u, ((f32)(((s32)pp_ld_u32(0x8011735Cu) >> 16) & 32767) * 1.0e1f) / 32768.0f + (pp_ld_f32(_fp + 36 + 1 * 4u) + 1.0e1f));
         pp_st_f32(_fp + 48 + 2 * 4u, pp_ld_f32(_fp + 36 + 2 * 4u));
-        (s32)pp_call_i(0x800C69C0u, "ii", "entity_iterate", 2, pp_ai(_fp + 48), pp_ai(_fp + 36));
+        (s32)pp_call_i(0x800C69C0u, "ii", "pos_pull_toward_target_if_blocked", 2, pp_ai(_fp + 48), pp_ai(_fp + 36));
         pp_call_v(0x800E9C70u, "iiii", "fix_camera_in_space", 4, pp_ai(0), pp_ai(object), pp_ai(_fp + 48), pp_ai(_fp + 0));
     }
 }

@@ -34,7 +34,7 @@ void pp_results_flow_update(void)
             {
                 pp_call_v(0x800C9194u, "ii", "sync_entry_register", 2, pp_ai(5), pp_ai(1));
                 blend = (f32)pp_ld_s8(0x80146114u) / 1.0e1f;
-                pp_call_v(0x800C9210u, "ffii", "speed_set", 4, pp_af(blend), pp_af(pp_ld_f32(0x80124600u)), pp_ai(1), pp_ai(0));
+                pp_call_v(0x800C9210u, "ffii", "snd_master_volume_queue", 4, pp_af(blend), pp_af(pp_ld_f32(0x80124600u)), pp_ai(1), pp_ai(0));
             }
         pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(0x801426A0u), pp_ai(0x80150DD8u), pp_ai(76));
         pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(0x801426F0u), pp_ai(0x80150E30u), pp_ai(52));
@@ -43,7 +43,7 @@ void pp_results_flow_update(void)
         pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(0x80142AD8u), pp_ai(0x80150ED8u), pp_ai(36));
         pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(0x80142D78u), pp_ai(0x80150F00u), pp_ai(20));
         pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(0x80142DC0u), pp_ai(0x80150F40u), pp_ai(24));
-        pp_call_v(0x800F5EF8u, "", "track_lighting_setup", 0);
+        pp_call_v(0x800F5EF8u, "", "results_stats_commit_by_mode", 0);
         pp_st_s32(0x80140B20u, 0);
         pp_st_u8(0x801148A4u, 1);
         pp_st_s8(0x80143CE8u, 0);
@@ -69,7 +69,7 @@ void pp_results_flow_update(void)
                             }
                     }
             }
-        pp_call_v(0x800F2A28u, "", "net_state_validate", 0);
+        pp_call_v(0x800F2A28u, "", "unl_recompute", 0);
         for (i = 0; i < pp_ld_s16(0x8014A108u); i++)
             {
                 v = (s32)pp_call_i(0x800A1910u, "iii", "memcmp", 3, pp_ai(0x801426A0u + (u32)(i * 19) * 1u), pp_ai(0x80150DD8u + (u32)(i * 19) * 1u), pp_ai(19)) != 0;
@@ -98,7 +98,7 @@ void pp_results_flow_update(void)
             {
                 pp_call_v(0x800F2888u, "", "name_entry_init", 0);
             }
-        pp_call_v(0x800B6138u, "", "set_race_state", 0);
+        pp_call_v(0x800B6138u, "", "controller_and_player_input_clear", 0);
         if (changed)
             {
                 pp_call_v(0x800F1210u, "i", "results_screen_mode_set", 1, pp_ai(1));

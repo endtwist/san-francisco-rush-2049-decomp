@@ -5,7 +5,7 @@
  * Walks the list headed at 0x801391F0 (the records linked there by the
  * object-node initialiser); for each record whose callback at +20 is set,
  * calls it with (record, 1). The next pointer is read before the call.
- * Ends with a call to audio_voice_set.
+ * Ends with a call to skid_marks_fade.
  *
  * ROM: 0x800B0868 (116 bytes)
  */
@@ -46,7 +46,7 @@ void pp_PhysicsObjectList_Update(void)
                     }
                 while (var_a0 != 0);
             }
-        pp_call_v(0x800B066Cu, "", "audio_voice_set", 0);
+        pp_call_v(0x800B066Cu, "", "skid_marks_fade", 0);
     }
 }
 

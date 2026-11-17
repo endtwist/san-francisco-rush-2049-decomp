@@ -5,7 +5,7 @@
 # Snapshot timing (batch 11, 0x800C0AC0 registered): the emulator's NAME_grid is taken at the first controller poll with
 # state 0x200000, i.e. while the sim thread (id 5, RUNNING) reads the pads at a retrace and the game thread (id 7, OSThread
 # 0x800344E0, state RUNNABLE) is preempted in the middle of the first race frame: its saved context unwinds (ROM prologues)
-# to string_copy_format <- 0x8010E0FC <- PhysicsObjectList_Update 0x800B0868 +0x44 (the task fn jalr) <- game_loop +0x258
+# to res_record_find_by_name <- 0x8010E0FC <- PhysicsObjectList_Update 0x800B0868 +0x44 (the task fn jalr) <- game_loop +0x258
 # (v00 and c02 grid), so the object walk is in progress and has not reached the 21 animation tasks (all at S+4 time 0).
 # tools/playable dumps at the retrace AFTER that frame (host threads run a frame between retraces), when the same walk
 # has called 0x800C0AC0 once per task (15 of 21 move: time 0.0333). Call count before the first race frame: 0 on both

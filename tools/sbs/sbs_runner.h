@@ -20,8 +20,8 @@
  *       re-protected at the next port entry / retrace (a later store by the SAME port before
  *       that is not seen again; the "A" line then gives the value after).
  *   --sbs-sync FILE      timing alignment: FILE = the emulator's sync.txt ("target vi n": every call of
- *                        game_loop, of its direct callees (the frame phases: game_mode_handler,
- *                        process_inputs, input_aux_handler, ... Input_ProcessGameplayPad) and of the
+ *                        game_loop, of its direct callees (the frame phases: frame_submit_and_poll_inputs,
+ *                        process_inputs, fe_screen_dispatch, ... Input_ProcessGameplayPad) and of the
  *                        VI-tick time functions viTickStart / viScheduleTick / viDeadlineAdd, in order). At the k-th such port entry, while the host's VI
  *                        field < the emulator's VI count at its k-th call, boot_os_spin() lets hardware
  *                        time pass (the other threads run
@@ -135,10 +135,10 @@ static uint32_t sbs_sync_skips, sbs_sync_misses;
 static int sbs_is_sync(uint32_t a)
 {
     if (pp_ld_u32(0x8002C3E0u) != 0x800344E0u) return 0;   /* game thread only (emulator: the same filter) */
-    static const uint32_t ph[] = { 0x800FD464u, 0x80001350u, 0x800014F0u, 0x8000153Cu, 0x800C9AE0u /* game_mode_handler */, 0x800EDDC0u /* attract_or_transition */, 0x800C997Cu /* process_inputs */,
-    0x800CA3B4u /* playgame_state_change */, 0x800FD238u /* input_aux_handler */, 0x800DB81Cu /* RaceStateMachine_Update */,
-    0x800FBF88u /* countdown */, 0x800FBC30u /* countdown_handler */, 0x800F733Cu /* UpdateActiveObjects */,
-    0x800B0868u /* PhysicsObjectList_Update */, 0x800B811Cu /* Effects_UpdateEmitters */, 0x800A04C4u /* Input_ProcessGameplayPad */,
+    static const uint32_t ph[] = { 0x800FD464u, 0x80001350u, 0x800014F0u, 0x8000153Cu, 0x800C9AE0u /* frame_submit_and_poll_inputs */, 0x800EDDC0u /* gfx_frame_begin */, 0x800C997Cu /* process_inputs */,
+    0x800CA3B4u /* playgame_state_change */, 0x800FD238u /* fe_screen_dispatch */, 0x800DB81Cu /* RaceStateMachine_Update */,
+    0x800FBF88u /* countdown */, 0x800FBC30u /* controller_missing_ticker */, 0x800F733Cu /* UpdateActiveObjects */,
+    0x800B0868u /* PhysicsObjectList_Update */, 0x800B811Cu /* view_records_update */, 0x800A04C4u /* Input_ProcessGameplayPad */,
     0x80097798u /* resource_request */, 0x800BB9B0u /* race_load_venue */ };
     for (unsigned i = 0; i < sizeof ph / sizeof ph[0]; i++) if (a == ph[i]) return 1;
     /* game-thread osRecvMesg / osSendMesg (also in the emulator's sync.txt) as sync points made the

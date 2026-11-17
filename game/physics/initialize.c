@@ -34,7 +34,7 @@ void pp_initialize(u32 car)
         pp_st_f32(car + 16 /*Car.vectors*/ + 5 * 12u + 2 * 4u, pp_st_f32(car + 16 /*Car.vectors*/ + 5 * 12u + 1 * 4u, pp_st_f32(car + 16 /*Car.vectors*/ + 5 * 12u + 0 * 4u, 0.0f)));
         pp_st_f32(car + 16 /*Car.vectors*/ + 4 * 12u + 2 * 4u, pp_st_f32(car + 16 /*Car.vectors*/ + 4 * 12u + 1 * 4u, pp_st_f32(car + 16 /*Car.vectors*/ + 4 * 12u + 0 * 4u, 0.0f)));
         pp_st_f32(car + 1032 /*Car.x1032*/, 0.0f);
-        pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai(0x8011418Cu), pp_ai(car + 748 /*Car.matrix*/));
+        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(0x8011418Cu), pp_ai(car + 748 /*Car.matrix*/));
         if (pp_ld_s8(0x801427A1u))
             {
                 f32 diagonal = pp_ld_f32(0x80124168u);

@@ -1,0 +1,170 @@
+/*
+ * car_spark_update_tire3 — updates the fifth car effect slot from the speed and a car flag.
+ *
+ * Slot callback installed by car_part_slots_init, called with the slot and an enable
+ * halfword. The effect is flagged on when speed is at least 21 and bit 0x2000 of the record flags (+232) is set. It then calls car_spark_update (a static copy is in this
+ * file) with effect id 194, at record +212 minus the constant at 0x80123898, y = record +216 plus twice the value at car+1348, z = record +220. The shared flicker animation and the
+ * helper copies are described in car_spark_update.c.
+ *
+ * ROM: 0x8008BC94 (264 bytes)
+ */
+#include "pp_rt.h"
+
+static s32 pp_visual_show_set(s32 flag, u32 obj);
+static s32 pp_rand(void);
+static f32 pp_Random(f32 max);
+static u32 pp_model_mat(s16 idx);
+static void pp_scene_node_orient_place(s32 idx, f32 x, f32 y, f32 z, f32 nx, f32 ny, f32 nz);
+static void pp_car_spark_update(u32 ipa_s1, s32 arg1, s32 ipa_s2, f32 ipa_f20, f32 ipa_f22, f32 ipa_f24, s16 arg0);
+void pp_car_spark_update_tire3(u32 arg0, s16 arg1);
+
+static
+s32 pp_visual_show_set(s32 flag, u32 obj)
+{
+    {
+        if (flag)
+            {
+                pp_call_v(0x8008B0D8u, "iii", "scene_node_show", 3, pp_ai((u32)pp_ld_s16(obj + 6 /*.model*/)), pp_ai(0), pp_ai(15));
+            }
+        else
+            {
+                pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s16(obj + 6 /*.model*/)), pp_ai(1), pp_ai(15));
+            }
+        return flag;
+    }
+}
+
+static
+s32 pp_rand(void)
+{
+    {
+        pp_st_s32(0x8011735Cu, pp_ld_s32(0x8011735Cu) * 1103515245 + 12345);
+        return (pp_ld_s32(0x8011735Cu) >> 16) & 32767;
+    }
+}
+
+static
+f32 pp_Random(f32 max)
+{
+    {
+        f32 rannum;
+        rannum = ((f32)(pp_rand() & 32767) * max) / 32768.0f;
+        return rannum;
+    }
+}
+
+static
+u32 pp_model_mat(s16 idx)
+{
+    {
+        return pp_ld_u32(0x8012E708u + (u32)idx * 68u + 0 /*.m*/);
+    }
+}
+
+static
+void pp_scene_node_orient_place(s32 idx, f32 x, f32 y, f32 z, f32 nx, f32 ny, f32 nz)
+{
+    {
+        u32 v;
+        v = pp_model_mat((s16)idx);
+        pp_st_f32(v + 9 * 4u, x);
+        pp_st_f32(v + 10 * 4u, y);
+        pp_st_f32(v + 11 * 4u, z);
+        pp_call_v(0x8008B4C4u, "ii", "LookInDir", 2, pp_ai(v + 9 * 4u), pp_ai(v));
+        pp_st_f32(v + 9 * 4u, nx);
+        pp_st_f32(v + 10 * 4u, ny);
+        pp_st_f32(v + 11 * 4u, nz);
+    }
+}
+
+static
+void pp_car_spark_update(u32 ipa_s1, s32 arg1, s32 ipa_s2, f32 ipa_f20, f32 ipa_f22, f32 ipa_f24, s16 arg0)
+{
+    {
+        u32 car;
+        s16 t;
+        u32 m;
+        car = 0x80152818u + (u32)pp_ld_s16(ipa_s1 + 8 /*.player*/) * 952u;
+        if (arg0 != 0 && !(pp_ld_s32(0x801174B4u) & 8))
+            {
+                if (pp_ld_s16(ipa_s1 + 4 /*.state*/) < 0)
+                    {
+                        if (arg1 == 0)
+                            {
+                                goto reload;
+                            }
+                        pp_st_s16(ipa_s1 + 4 /*.state*/, 0);
+                        pp_scene_node_orient_place(pp_ld_s16(ipa_s1 + 6 /*.model*/), pp_ld_f32(car + 164 * 1u), pp_ld_f32(car + 168 * 1u), pp_ld_f32(car + 172 * 1u), ipa_f20, ipa_f22, ipa_f24);
+                        t = (s16)pp_f2i_s32(pp_ld_f32(0x8014A640u + (u32)pp_ld_s16(ipa_s1 + 8 /*.player*/) * 2056u + 0 /*.v*/));
+                        if (t < 100)
+                            {
+                                m = pp_model_mat(pp_ld_s16(ipa_s1 + 6 /*.model*/));
+                                pp_call_v(0x8008B32Cu, "iif", "mat3_scale", 3, pp_ai(m), pp_ai(m), pp_af((f32)t / 1.0e2f));
+                            }
+                    }
+                else
+                    if (arg1 != 0)
+                        {
+                            pp_scene_node_orient_place(pp_ld_s16(ipa_s1 + 6 /*.model*/), pp_ld_f32(car + 164 * 1u), pp_ld_f32(car + 168 * 1u), pp_ld_f32(car + 172 * 1u), ipa_f20, ipa_f22, ipa_f24);
+                            t = (s16)pp_f2i_s32(pp_ld_f32(0x8014A640u + (u32)pp_ld_s16(ipa_s1 + 8 /*.player*/) * 2056u + 0 /*.v*/));
+                            if (t < 100)
+                                {
+                                    m = pp_model_mat(pp_ld_s16(ipa_s1 + 6 /*.model*/));
+                                    pp_call_v(0x8008B32Cu, "iif", "mat3_scale", 3, pp_ai(m), pp_ai(m), pp_af((f32)t / 1.0e2f));
+                                }
+                            pp_st_s16(ipa_s1 + 4 /*.state*/, (s16)(pp_ld_s16(ipa_s1 + 4 /*.state*/) + 1));
+                            if (pp_ld_s16(ipa_s1 + 4 /*.state*/) >= 3)
+                                {
+                                    pp_st_s16(ipa_s1 + 4 /*.state*/, pp_f2i_s16(pp_Random(4.0f) + 2.0f));
+                                }
+                        }
+                    else
+                        if (pp_ld_s16(ipa_s1 + 4 /*.state*/) >= 4)
+                            {
+                                pp_st_s16(ipa_s1 + 4 /*.state*/, 3);
+                            }
+                        else
+                            {
+                                pp_st_s16(ipa_s1 + 4 /*.state*/, (s16)(pp_ld_s16(ipa_s1 + 4 /*.state*/) - 1));
+                            }
+                if (pp_ld_s16(ipa_s1 + 4 /*.state*/) >= 6)
+                    {
+                        pp_st_s16(ipa_s1 + 4 /*.state*/, 5);
+                    }
+                if (pp_visual_show_set(pp_ld_s16(ipa_s1 + 4 /*.state*/) >= 0, ipa_s1) != 0)
+                    {
+                        (s32)pp_call_i(0x8008B000u, "iii", "model_part_set", 3, pp_ai((u32)(s32)pp_ld_u16(0x801427C0u + (u32)ipa_s2 * 2u)), pp_ai(0), pp_ai((u32)(s32)pp_ld_u16(0x80161368u + (u32)pp_ld_s16(ipa_s1 + 4 /*.state*/) * 2u)));
+                        return;
+                    }
+            }
+reload:
+        pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s16(ipa_s1 + 6 /*.model*/)), pp_ai(1), pp_ai(15));
+        pp_st_s16(ipa_s1 + 4 /*.state*/, -1);
+    }
+}
+
+void pp_car_spark_update_tire3(u32 arg0, s16 arg1)
+{
+    {
+        f32 two = 2.0f;
+        u32 rec;
+        u32 car;
+        s32 flag;
+        s16 lvl;
+        f32 f24;
+        car = 0x80152818u + (u32)pp_ld_s16(arg0 + 8 /*.player*/) * 952u;
+        rec = 0x8014A250u + (u32)pp_ld_s16(arg0 + 8 /*.player*/) * 2056u;
+        lvl = (s16)pp_f2i_s32(pp_ld_f32(rec + 1008 * 1u));
+        flag = lvl >= 21 && (pp_ld_s32(car + 232 * 1u) & 8192) != 0;
+        f24 = pp_ld_f32(car + 220 * 1u);
+        pp_car_spark_update(arg0, flag, 194, pp_ld_f32(car + 212 * 1u) - pp_ld_f32(0x80123898u), pp_ld_f32(car + 216 * 1u) + pp_ld_f32(rec + 1348 * 1u) * two, f24, arg1);
+    }
+}
+
+PPRet pp_thunk_car_spark_update_tire3(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    pp_car_spark_update_tire3(a[0].v.i, (s16)a[1].v.i);
+    return r;
+}
+const PPPortInfo pp_info_car_spark_update_tire3 = { "car_spark_update_tire3", 0x8008BC94u, "ii", 'v', 32, pp_thunk_car_spark_update_tire3, 'g' };

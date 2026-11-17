@@ -95,8 +95,8 @@ s32  bl_cont_start_query(u32 mq);
 void bl_cont_get_query(u32 status);
 void fe_startup_screen(void);
 s32  fe_startup_text(u32 obj);
-void fe_title_screen(void);
-s32  fe_title_text(u32 obj);
+void fe_pak_check_screen(void);
+s32  fe_pak_check_text(u32 obj);
 void fe_after_title(void);
 s32  fe_after_title_text(u32 obj);
 s32  fe_menu_row_enabled(s32 row);
@@ -209,8 +209,8 @@ R(start_query,   return (u32)bl_cont_start_query(a[0]))
 R(get_query,     bl_cont_get_query(a[0]); return 0)
 R(fe_startup,    fe_startup_screen(); return 0)
 R(fe_start_text, return (u32)fe_startup_text(a[0]))
-R(fe_title,      fe_title_screen(); return 0)
-R(fe_title_text, return (u32)fe_title_text(a[0]))
+R(fe_title,      fe_pak_check_screen(); return 0)
+R(fe_pak_check_text, return (u32)fe_pak_check_text(a[0]))
 R(fe_after,      fe_after_title(); return 0)
 R(fe_after_text, return (u32)fe_after_title_text(a[0]))
 R(fe_row,        return (u32)fe_menu_row_enabled((s32)a[0]))
@@ -310,7 +310,7 @@ static Target T[] = {
     { "fe_startup",    0x8039A2A0u, 0x1A0u, run_fe_startup,    NULL, 0 },
     { "fe_start_text", 0x803A6A28u, 0x128u, run_fe_start_text, NULL, 1 },
     { "fe_title",      0x8038A400u, 0x22Cu, run_fe_title,      NULL, 0 },
-    { "fe_title_text", 0x803AF744u, 0x23Cu, run_fe_title_text, NULL, 1 },
+    { "fe_pak_check_text", 0x803AF744u, 0x23Cu, run_fe_pak_check_text, NULL, 1 },
     { "fe_after",      0x8038F454u, 0x1F4u, run_fe_after,      NULL, 0 },
     { "fe_after_text", 0x803AE51Cu, 0x110u, run_fe_after_text, NULL, 1 },
     { "fe_row",        0x8038F744u, 0x58u,  run_fe_row,        NULL, 1 },

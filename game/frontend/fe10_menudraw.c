@@ -31,7 +31,7 @@
 #define MODE(a, b) CV(0x800B669Cu, "ii", "text_mode_set", 2, A(a), A(b))
 #define LINEH()  ((s32)CI(0x800B3F50u, "", "text_line_height", 0))
 #define PRINT(x, y, s) CV(0x800B71D4u, "iii", "text_draw", 3, A(S16(x)), A(S16(y)), A(s))
-#define ALIGN(s, x) ((s16)CI(0x800B71A0u, "ii", "text_align", 2, A(s), A(S16(x))))
+#define ALIGN(s, x) ((s16)CI(0x800B71A0u, "ii", "text_center_x", 2, A(s), A(S16(x))))
 #define DEPTH(f) CV(0x800F6928u, "f", "screen_dim_curve_set", 1, pp_af(f))
 #define ALPHA(f) CV(0x800ED66Cu, "f", "screen_fade_set", 1, pp_af(f))
 #define POS(p, v, vp, out) CV(0x800A6244u, "iiiii", "title_pos_calc", 5, A(p), A(v), A(vp), A(0), A(out))
@@ -83,7 +83,7 @@ s32 fe_md_cheats_draw(u32 a0)
         u32 name = pp_ld_u32(strs + id * 4);
         COL(it == cur ? 0xB : 0xC);
         STY(it == pp_ld_s32(0x803B3094u) ? 0x16 : 1);
-        s32 nx = (s16)CI(0x800B7170u, "ii", "text_align_r", 2, A(name), A(0x96));
+        s32 nx = (s16)CI(0x800B7170u, "ii", "text_right_align_x", 2, A(name), A(0x96));
         s32 up = it == pp_ld_s32(0x803B3094u) ? 1 : 0;
         PRINT(nx, y - up, name);
         u32 fl = 0x8011648Cu + (u32)it;
@@ -352,15 +352,15 @@ void fe_md_panel(s32 p)
                 if (np == 1) wd = 0x62;
                 else wd = (s16)(np == 2 ? 0x46 : 0x37);
                 u32 r = CI(0x800B3FA4u, "ii", "text_width", 2, A(str), A(0xFFFFFFFFu));
-                if ((u32)wd < r) CV(0x800ED764u, "i", "mode_byte_set", 1, A(0));
+                if ((u32)wd < r) CV(0x800ED764u, "i", "text_char_spacing_set", 1, A(0));
                 if (row == pp_ld_s32(kp) && s0 == pp_ld_u32(head)) {
                     STY(pp_ld_s8(0x803BADB8u + (u32)p) != 0 ? 1 : 0x16);
                 } else {
                     STY(1);
                     if (CI(0x80395E24u, "iii", "fe_players_car_taken", 3, A(s0), A(0), A((u32)p)) != 0) STY(0);
                 }
-                CV(0x800BE9A0u, "iiii", "text_clip", 4, A(S16(xac)), A(S16(ya8)), A(S16(wd)), A(str));
-                CV(0x800ED764u, "i", "mode_byte_set", 1, A(0xFFFFFFFFu));
+                CV(0x800BE9A0u, "iiii", "text_draw_fitted", 4, A(S16(xac)), A(S16(ya8)), A(S16(wd)), A(str));
+                CV(0x800ED764u, "i", "text_char_spacing_set", 1, A(0xFFFFFFFFu));
             }
         } else {
             STY(row == pp_ld_s32(kp) ? 0x16 : 1);
@@ -423,7 +423,7 @@ void fe_md_wait(s32 p)
     DEPTH(d);
     STY(1);
     s32 x16 = (s16)x;
-    CV(0x800BE9A0u, "iiii", "text_clip", 4, A(S16(x16)), A(S16(y)), A(0x45), A(s1));
+    CV(0x800BE9A0u, "iiii", "text_draw_fitted", 4, A(S16(x16)), A(S16(y)), A(0x45), A(s1));
     y = y + 2 * LINEH();
     s32 y0 = (s16)(y - 4);
     MODE(0, 3);
@@ -479,7 +479,7 @@ void fe_md_name(void)
     STY(0x16);
     s32 wd = pp_ld_s16(NPL) == 1 ? 0x96 : 0x45;
     p = pp_ld_s32(fp + 0x58);
-    CV(0x800BE9A0u, "iiii", "text_clip", 4, A(S16(x)), A(S16(y)), A(S16(wd)), A(0x803BAC98u + (u32)p * 0xD));
+    CV(0x800BE9A0u, "iiii", "text_draw_fitted", 4, A(S16(x)), A(S16(y)), A(S16(wd)), A(0x803BAC98u + (u32)p * 0xD));
     MODE(0, 1);
     COL(0xB);
     DEPTH(0.0f);
@@ -603,11 +603,11 @@ void fe_md_9088(s32 p)
         pp_st_s32(fp + 0x10, -1);
         pp_st_u32(fp + 0x14, 0);
         pp_st_u32(fp + 0x18, buf);
-        CV(0x800BE078u, "iiiiiii", "camera_auto_follow", 7, A(S16(x38)), A(S16(y108)),
+        CV(0x800BE078u, "iiiiiii", "text_draw_wrapped", 7, A(S16(x38)), A(S16(y108)),
            A((u32)(s32)pp_ld_s16(rec - 0x56)), A((u32)bh), A(0xFFFFFFFFu), A(0), A(buf));
         MODE(0, 3);
         rec = 0x803B5D50u + (u32)pp_ld_s16(NPL) * 0x60 + rp;
-        s32 lines = (s16)CI(0x800BDEBCu, "ii", "text_lines", 2, A((u32)(s32)pp_ld_s16(rec - 0x56)), A(buf));
+        s32 lines = (s16)CI(0x800BDEBCu, "ii", "text_wrap_line_count", 2, A((u32)(s32)pp_ld_s16(rec - 0x56)), A(buf));
         s32 lh = LINEH();
         if (ghost) {
             y108 = y108 + (s32)((u32)lh * (u32)(lines + 1));
@@ -615,7 +615,7 @@ void fe_md_9088(s32 p)
             u32 sel = 0x803BADD0u + (u32)p;
             s7 = pp_ld_u32(ls + 4 * (u32)pp_ld_u16(lt + 0x30));
             STY(pp_ld_s8(sel) == 1 ? 0x16 : 1);
-            s32 lx = (s16)CI(0x800B7170u, "ii", "text_align_r", 2, A(s7), A(S16(x104 - 5)));
+            s32 lx = (s16)CI(0x800B7170u, "ii", "text_right_align_x", 2, A(s7), A(S16(x104 - 5)));
             s32 yy = (s16)y108;
             PRINT(lx, yy, s7);
             lt = pp_ld_u32(TB + 0xC); ls = pp_ld_u32(TB + 0x10);
@@ -710,7 +710,7 @@ void fe_md_9088(s32 p)
                     else wd = (s16)(np == 2 ? 0x46 : 0x37);
                     pp_st_u32(fp + 0x34, head);
                     u32 r = CI(0x800B3FA4u, "ii", "text_width", 2, A(s7), A(0xFFFFFFFFu));
-                    if ((u32)wd < r) CV(0x800ED764u, "i", "mode_byte_set", 1, A(0));
+                    if ((u32)wd < r) CV(0x800ED764u, "i", "text_char_spacing_set", 1, A(0));
                     if (row == pp_ld_s8(sel) && s0 == pp_ld_u32(head)) {
                         STY(0x16);
                     } else {
@@ -719,8 +719,8 @@ void fe_md_9088(s32 p)
                         if (CI(0x80395E24u, "iii", "fe_players_car_taken", 3, A(s0), A(0), A((u32)p)) != 0) STY(0);
                         if (pp_ld_s8(lk) == 0) STY(4);
                     }
-                    CV(0x800BE9A0u, "iiii", "text_clip", 4, A(S16(fpv)), A(S16(y108)), A(S16(wd)), A(s7));
-                    CV(0x800ED764u, "i", "mode_byte_set", 1, A(0xFFFFFFFFu));
+                    CV(0x800BE9A0u, "iiii", "text_draw_fitted", 4, A(S16(fpv)), A(S16(y108)), A(S16(wd)), A(s7));
+                    CV(0x800ED764u, "i", "text_char_spacing_set", 1, A(0xFFFFFFFFu));
                 }
             }
             (void)LINEH();

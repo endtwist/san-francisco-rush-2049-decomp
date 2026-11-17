@@ -127,9 +127,9 @@ static void proj(u32 pos, s32 *x, s32 *y)
     CV(0x800A6244u, "iiiii", "title_pos_calc", 5, A(0), A(pos), A(0x80150B70u), A(0), A(H_XY));
     *x = pp_ld_s16(H_XY); *y = pp_ld_s16(H_XY + 2);
 }
-static void snd_ok(u32 b) { CV(0x800B5FC4u, "i", "resource_type_select", 1, A(b)); }
-static void snd_move(u32 b) { CV(0x800B5F4Cu, "i", "audio_distance_atten", 1, A(b)); }
-static void snd_side(u32 b, s32 d) { CV(0x800B5F88u, "ii", "audio_doppler", 2, A(b), A((u32)d)); }
+static void snd_ok(u32 b) { CV(0x800B5FC4u, "i", "menu_input_sound_play", 1, A(b)); }
+static void snd_move(u32 b) { CV(0x800B5F4Cu, "i", "menu_input_sound_updown", 1, A(b)); }
+static void snd_side(u32 b, s32 d) { CV(0x800B5F88u, "ii", "menu_input_sound_leftright", 2, A(b), A((u32)d)); }
 
 /* ---- objects ---------------------------------------------------------------- */
 static void ident(u32 r) { CI(0x80007C68u, "iii", "memcpy", 3, A(r + 0xC), A(0x8011418Cu), A(0x24)); }
@@ -146,7 +146,7 @@ static void obj_new(int i, u32 model)
     pp_st_u32(r + 0, model);
     pp_st_f32(r + 8, 0.0f);
     ident(r);
-    u32 s = CI(0x80092E2Cu, "iiii", "string_copy_format", 4, A(pp_ld_u32(0x801164E8u + model * 4u)), A(0), A(lang()), A(1));
+    u32 s = CI(0x80092E2Cu, "iiii", "res_record_find_by_name", 4, A(pp_ld_u32(0x801164E8u + model * 4u)), A(0), A(lang()), A(1));
     u32 fl = model <= M_S2 ? 0x42000u : 0u;
     s32 h = (s32)CI(0x8008E26Cu, "iiii", "scene_node_create", 4, A(s), A(r + 0xC), A(0xFFFFFFFFu), A(fl));
     pp_st_s32(r + 4, h);
@@ -317,14 +317,14 @@ static void build_rows(void)
 static void screen_free(void)
 {
     if (g_elem) { CV(0x800B358Cu, "i", "RemoveBlit", 1, A((u32)g_elem)); g_elem = 0; }
-    CV(0x800B557Cu, "", "ambient_sounds_clear", 0);
+    CV(0x800B557Cu, "", "view_frame_quads_free", 0);
     obj_free_all();
     g_built = -1;
 }
 static void screen_build(void)
 {
     build_rows();
-    CV(0x800B8374u, "", "particle_lifetime_set", 0);
+    CV(0x800B8374u, "", "view_frame_quads_create", 0);
     /* title pill (OPTIONS record 31: S2, BUTTON_TITLE, (0, 115, 200)) */
     obj_new(R_TITLE, M_S2); obj_orient(R_TITLE, -HALF_PI, 0, 1.0f); obj_pos(R_TITLE, 0.0f, 115.0f, 200.0f);
     texture(REC(R_TITLE), S_BUTTON_TITLE);
@@ -343,12 +343,12 @@ static void screen_build(void)
         else if (g_rows[i].kind == 1) { obj_new(R_ROW + i, M_S3); obj_new(R_VAL + i, M_S1); }
         else obj_new(R_ROW + i, M_S3);
     }
-    CV(0x800B82C8u, "", "particle_velocity_set", 0);
+    CV(0x800B82C8u, "", "view_records_reset_all", 0);
     /* the text layer: a UI element like the OPTIONS screen's (descriptor 0x80116D4C), callback = host */
     pp_copy(H_DESC, 0x80116D4Cu, 0x24);
     pp_st_u32(H_DESC + 0x1C, H_CB);
     g_elem = (int)CI(0x800B37E8u, "iiii", "NewMultiBlit", 4, A(0), A(0), A(H_DESC), A(1));
-    CV(0x800B6138u, "i", "entity_audio_update", 1, A(0));
+    CV(0x800B6138u, "i", "controller_and_player_input_clear", 1, A(0));
     pp_st_f32(H_SPD, 0.0f); pp_st_f32(H_SPD + 4, 180.0f);
     g_snap = 1;
     g_built = g_sc;

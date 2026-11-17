@@ -8,12 +8,12 @@
  * the slot's image (+72) as o+40 and returns 0 when none arrived or when
  * the block fails pak_block_verify (checked without and with delete).
  * With back set it calls ghost_load_inflate; with select set it calls
- * menu_item_select(o+40, 88), relocates both blocks and stores the word
+ * heap_block_resize(o+40, 88), relocates both blocks and stores the word
  * at *(o+36) into the slot's field +76 (one dereference: *(o->h36)).
  * Returns 1 on success.
  *
  * File-local copies: heap_find, heap_block_find and heap_free (the heap
- * routines), pak_note_image_free and menu_transition (frees o+36, clears
+ * routines), pak_note_image_free and ghost_entry_images_release (frees o+36, clears
  * the slot's field +76 and releases the slot image).
  *
  * ROM: 0x800CBF2C (276 bytes)  ghost_slot_bind
@@ -21,7 +21,7 @@
  * ROM: 0x80095EF4  heap_block_find
  * ROM: 0x80095FD8  heap_free
  * ROM: 0x800A25C0  pak_note_image_free
- * ROM: 0x800CBE8C  menu_transition
+ * ROM: 0x800CBE8C  ghost_entry_images_release
  */
 #include "pp_rt.h"
 
@@ -29,7 +29,7 @@ static u32 pp_heap_find(u32 arg0);
 static u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag);
 static void pp_heap_free(u32 address, s32 tag);
 static void pp_pak_note_image_free(u32 h);
-static void pp_menu_transition(u32 h);
+static void pp_ghost_entry_images_release(u32 h);
 s32 pp_ghost_slot_bind(u32 h, s32 back, s32 select);
 
 static
@@ -148,7 +148,7 @@ void pp_pak_note_image_free(u32 h)
 }
 
 static
-void pp_menu_transition(u32 h)
+void pp_ghost_entry_images_release(u32 h)
 {
     {
         u32 o = pp_ld_u32(h);
@@ -184,7 +184,7 @@ s32 pp_ghost_slot_bind(u32 h, s32 back, s32 select)
                             }
                         return 1;
                     }
-                pp_menu_transition(h);
+                pp_ghost_entry_images_release(h);
             }
         pp_call_v(0x800A2990u, "iii", "pak_note_load", 3, pp_ai(pp_ld_u32(o + 4 /*Obj.slot*/)), pp_ai(0), pp_ai((u32)pp_ld_s32(pp_ld_u32(pp_ld_u32(o + 4 /*Obj.slot*/)) + 64 /*Slot.catchup*/)));
         data = pp_ld_u32(pp_ld_u32(pp_ld_u32(o + 4 /*Obj.slot*/)) + 72 /*Slot.data*/);
@@ -204,7 +204,7 @@ s32 pp_ghost_slot_bind(u32 h, s32 back, s32 select)
             }
         if (select)
             {
-                pp_call_v(0x800CBBD4u, "ii", "menu_item_select", 2, pp_ai(pp_ld_u32(o + 40 /*Obj.h40*/)), pp_ai(88));
+                pp_call_v(0x800CBBD4u, "ii", "heap_block_resize", 2, pp_ai(pp_ld_u32(o + 40 /*Obj.h40*/)), pp_ai(88));
                 pp_call_v(0x800CB9D0u, "i", "heap_block_relocate", 1, pp_ai(pp_ld_u32(o + 40 /*Obj.h40*/)));
                 pp_call_v(0x800CB9D0u, "i", "heap_block_relocate", 1, pp_ai(pp_ld_u32(o + 36 /*Obj.h36*/)));
                 pp_st_s32(pp_ld_u32(pp_ld_u32(o + 40 /*Obj.h40*/)) + 76 /*Slot.f76*/, pp_ld_s32(pp_ld_u32(o + 36 /*Obj.h36*/))  /* one dereference: *(o->h36) (ROM 0x800CC018..28) */);

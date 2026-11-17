@@ -7,7 +7,7 @@
  * checksum word is recomputed (over 16, 12, 16 or 8 bytes) and the block marked
  * dirty in the pak note (20, 16, 20 or 12 bytes). In every handled case the
  * selector is then stored as the profile's mode byte at +71 through
- * object_byte71_set_sync.
+ * profile_mode_set.
  * Includes a private copy of pak_block_checksum (ROM 0x800B466C): a running
  * value updated per byte, the byte's low three bits choosing subtract, or,
  * and, xor, multiply, divide or add.
@@ -105,7 +105,7 @@ void pp_profile_track_set(u32 handle, s32 selector, u8 value)
                 default:
                     return;
             }
-        pp_call_v(0x800CDA90u, "ii", "object_byte71_set_sync", 2, pp_ai(handle), pp_ai((u32)selector));
+        pp_call_v(0x800CDA90u, "ii", "profile_mode_set", 2, pp_ai(handle), pp_ai((u32)selector));
     }
 }
 

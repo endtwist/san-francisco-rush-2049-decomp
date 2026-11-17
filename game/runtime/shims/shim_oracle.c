@@ -751,16 +751,16 @@ static int check_addrs(void)
  * is not fully native; production would hit a loud stub there). ---------- */
 static const struct { const char *name, *dump; } g_chains[] = {
     { "race_init",     "${ROOT}/game/battle/fixtures/race_t1.bin.gz" },
-    { "physics_collision_test", "${ROOT}/game/battle/fixtures/race_t1.bin.gz" },
+    { "effect_entity_pool_init", "${ROOT}/game/battle/fixtures/race_t1.bin.gz" },
     { "players_race_update",    "${ROOT}/game/battle/fixtures/race_t1.bin.gz" },
     { "players_frame_update",   "${ROOT}/game/battle/fixtures/race_t1.bin.gz" },
-    { "hud_render",             "${ROOT}/game/battle/fixtures/race_t1.bin.gz" },
-    { "camera_shake_start",     "${ROOT}/game/battle/fixtures/race_t1.bin.gz" },
+    { "car_effect_entities_update",             "${ROOT}/game/battle/fixtures/race_t1.bin.gz" },
+    { "tex_anim_init",     "${ROOT}/game/battle/fixtures/race_t1.bin.gz" },
     { "MP_TargetSpeed",         "${ROOT}/game/battle/fixtures/race_t1.bin.gz" },
     { "players_frame_update",   "${M64CTL}/ai_live.bin" },
     { "MP_TargetSpeed",         "${M64CTL}/ai_live.bin" },
     { "race_init",     "${M64CTL}/ai_live.bin" },
-    { "menu_save_options",      "${ROOT}/game/frontend/fixtures/mainmenu.bin.gz" },
+    { "profile_slots_init",      "${ROOT}/game/frontend/fixtures/mainmenu.bin.gz" },
     { "player_cleanup_slots",   "${ROOT}/game/frontend/fixtures/car.bin.gz" },
 };
 

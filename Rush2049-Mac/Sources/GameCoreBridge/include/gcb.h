@@ -83,7 +83,7 @@ int  gcb_track_id(void);                    /* 0x80151CE8 checkpoint header +0 *
 uint32_t gcb_game_state(void);              /* 0x801174B4 */
 /* the in-race panel kind 0x801170FC (pause_panel_setup stores it; references/input-and-controls.md): 0 = driving, 1 = the pause menu,
  * other values = its sub-screens / panels. While it is nonzero in a race state the game's own game_loop
- * skips the race sim (and entity_physics_update returns), so the race is paused. */
+ * skips the race sim (and explosion_flipbook_update returns), so the race is paused. */
 uint32_t gcb_race_panel(void);
 
 /* TEST DRIVER (host, not ROM code): stick x that steers the player toward
@@ -166,7 +166,7 @@ long gcb_framesync_early(void);
 int  gcb_framesync_phase(void);
 void gcb_main_thread_counts(long o[4]);
 /* tools/gate/main_thread_oracle.c: one main-queue message through the ROM
- * statements of world_trigger_activate 0x800EE5DC (frame_drawn: the 2750 end is
+ * statements of frame_event_dispatch 0x800EE5DC (frame_drawn: the 2750 end is
  * owed). Returns the message type, -1 if the queue is empty. */
 int  gcb_test_main_thread_msg(int frame_drawn);
 

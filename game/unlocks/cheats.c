@@ -53,7 +53,7 @@ s32 unl_cheat_code_step(void)
     return idx == gc_r8(code) ? 1 : 0;
 }
 
-/* tail of main_menu_input 0x80390418 (0x803909C0..0x803909DC): while the
+/* tail of snd_listener_vectors_set 0x80390418 (0x803909C0..0x803909DC): while the
  * CHEATS item is hidden, every main-menu frame feeds the matcher armed with
  * record 21 (0x803B41D4, set up by 0x803903D0 on menu entry). */
 void unl_main_menu_code_tail(void)

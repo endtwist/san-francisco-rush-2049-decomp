@@ -131,7 +131,7 @@ void pp_steady_move_cam(s16 mode, u32 car, u32 pos, s32 uvs)
                 pp_st_f32(pos + 0 * 4u, pp_ld_f32(pos + 0 * 4u) - pp_ld_f32(_fp + 48 + 0 * 4u));
                 pp_st_f32(pos + 1 * 4u, pp_ld_f32(pos + 1 * 4u) - pp_ld_f32(_fp + 48 + 1 * 4u));
                 pp_st_f32(pos + 2 * 4u, pp_ld_f32(pos + 2 * 4u) - pp_ld_f32(_fp + 48 + 2 * 4u));
-                pp_call_v(0x8008B4C4u, "ii", "vector_normalize_length", 2, pp_ai(pos), pp_ai(0x80150B70u + (u32)pl * 152u + 96 /*Fx.n60*/));
+                pp_call_v(0x8008B4C4u, "ii", "LookInDir", 2, pp_ai(pos), pp_ai(0x80150B70u + (u32)pl * 152u + 96 /*Fx.n60*/));
                 pp_st_s16(0x8012E6C8u + (u32)pl * 2u, 0);
                 pp_st_f32(0x8012E6E8u + (u32)pl * 4u, 0.0f);
                 return;

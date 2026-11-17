@@ -29,10 +29,10 @@ void pp_options_menu_input(void)
     }
     if (pp_ld_s8(0x80116D94u) == 0) pp_call_v(0x800DABDCu, "", "options_menu_setup", 0);
     if (held & 5) {
-        pp_call_v(0x800B5FC4u, "i", "resource_type_select", 1, pp_ai(held));
+        pp_call_v(0x800B5FC4u, "i", "menu_input_sound_play", 1, pp_ai(held));
         pp_st_s32(0x80116DA0u, 2);
     } else if (pressed & 0x400) {
-        pp_call_v(0x800B5F4Cu, "i", "audio_distance_atten", 1, pp_ai(pressed));
+        pp_call_v(0x800B5F4Cu, "i", "menu_input_sound_updown", 1, pp_ai(pressed));
         s32 v = pp_ld_s16(W2_CURSOR) - 1;
         for (;;) {
             pp_st_s16(W2_CURSOR, (s16)v);
@@ -42,7 +42,7 @@ void pp_options_menu_input(void)
             v = v - 1;
         }
     } else if (pressed & 0x800) {
-        pp_call_v(0x800B5F4Cu, "i", "audio_distance_atten", 1, pp_ai(pressed));
+        pp_call_v(0x800B5F4Cu, "i", "menu_input_sound_updown", 1, pp_ai(pressed));
         s32 v = pp_ld_s16(W2_CURSOR) + 1;
         for (;;) {
             pp_st_s16(W2_CURSOR, (s16)v);
@@ -63,7 +63,7 @@ void pp_options_menu_input(void)
     if (v < 0) pp_st_s16(sc, 0);
     if (held & 0x3000) {
         s32 dir = (held & 0x1000) ? -1 : 1;
-        pp_call_v(0x800B5F88u, "ii", "audio_doppler", 2, pp_ai(held), pp_ai((u32)dir));
+        pp_call_v(0x800B5F88u, "ii", "menu_input_sound_leftright", 2, pp_ai(held), pp_ai((u32)dir));
         u32 row = pp_ld_u16(W2_CURSOR);
         static const u8 flag_off[14] = { 0, 0x0A, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0x12, 0x0B };
         if (row == 0) {
@@ -89,7 +89,7 @@ void pp_options_menu_input(void)
         s32 none = pp_ld_s8(e) == 0;
         if (none != pp_ld_s8(0x80116DA8u)) {
             pp_st_s8(0x80116DA8u, (s8)(pp_ld_s8(e) == 0));
-            pp_call_v(0x800DA174u, "", "time_result_display", 0);
+            pp_call_v(0x800DA174u, "", "options_title_box_place", 0);
         }
     }
     if (pp_ld_s8(0x80157244u) != 0) {

@@ -110,7 +110,7 @@ void fe_track_screen_objects(void)
         if (pp_ld_s32(r + 4) != -1) continue;
         u32 m = r + 0xC;
         CI(0x80007C68u, "iii", "memcpy", 3, A(m), A(0x8011418Cu), A(0x24));
-        u32 s = CI(0x80092E2Cu, "iiii", "string_copy_format", 4,
+        u32 s = CI(0x80092E2Cu, "iiii", "res_record_find_by_name", 4,
                    A(pp_ld_u32(0x803B6AF0u + 4u * pp_ld_u32(r))), A(0), A((u32)lang1()), A(1));
         u32 kind = pp_ld_u32(r);
         u32 fl = kind == 0 || kind == 1 || kind == 2 ? 0x42000u : 0;
@@ -161,7 +161,7 @@ void fe_track_screen_objects(void)
     pp_st_f32(s0 + 0xBF0, pp_ld_f32(0x803B9328u));
     pp_st_u32(0x803B7714u, 1);
     pp_st_u32(0x803B7718u, 1);
-    CV(0x800B82C8u, "", "particle_velocity_set", 0);
+    CV(0x800B82C8u, "", "view_records_reset_all", 0);
 }
 
 /* the arena objects of 0x8038CD14 (game modes 4 / 6): venues first .. lim - 1
@@ -182,7 +182,7 @@ static void arena_objects(u32 fp, u32 save, s32 first, s32 lim, f32 f_b5898, f32
             u32 ok = CI(0x800F7644u, "i", "unl_any_track", 1, A((u32)s5));
             s5 = pp_ld_s8(VENUE);
             if (ok != 0 && pp_ld_s32(0x803B7CE4u + (u32)s5 * 0x48u) == -1) {
-                u32 s = CI(0x80092E2Cu, "iiii", "string_copy_format", 4,
+                u32 s = CI(0x80092E2Cu, "iiii", "res_record_find_by_name", 4,
                            A(pp_ld_u32(0x803B7738u + ((u32)s5 << 2))), A(0), A((u32)lang1()), A(1));
                 u32 h = CI(0x8008E398u, "iiii", "sign_extend_call", 4, A(s), A(0x803B7CE4u + (u32)pp_ld_s8(VENUE) * 0x48u + 0x18),
                            A(0xFFFFFFFFu), A(0));
@@ -542,9 +542,9 @@ void fe_track_venue_models(void)
                     pp_st_u32(fp + 0x10, 0);
                     u32 h = CI(0x80097798u, "iiiii", "res_request", 5, A((u32)s5 + 0x9E), A(0), A(0), A(0), A(0));
                     pp_st_u32(0x803B7CDCu, h);
-                    pp_st_u32(0x80153F20u, CI(0x80096298u, "i", "slot_value_get", 1, A(h)));
-                    CV(0x800BADE0u, "", "audio_dsp_process", 0);
-                    CV(0x800BAAA0u, "", "audio_effect_apply", 0);
+                    pp_st_u32(0x80153F20u, CI(0x80096298u, "i", "res_slot_data_get", 1, A(h)));
+                    CV(0x800BADE0u, "", "gate_table_load", 0);
+                    CV(0x800BAAA0u, "", "road_data_load", 0);
                     s5 = pp_ld_s8(VENUE);
                 } else pp_st_u32(0x803B7CDCu, 0xFFFFFFFFu);
                 /* centre and scale of the path */
@@ -558,7 +558,7 @@ void fe_track_venue_models(void)
                 pp_st_f32(fp + 0x148, (f32)(-(y0 + y1) / 2));
                 s32 ext = t0 < t1 ? t1 : t0;
                 pp_st_f32(0x803B7CF8u + (u32)s5 * 0x48u, pp_ld_f32(0x803B933Cu) / (f32)ext);
-                u32 str = CI(0x80092E2Cu, "iiii", "string_copy_format", 4, A(pp_ld_u32(0x803B7738u + ((u32)s5 << 2))), A(0), A((u32)lang1()), A(1));
+                u32 str = CI(0x80092E2Cu, "iiii", "res_record_find_by_name", 4, A(pp_ld_u32(0x803B7738u + ((u32)s5 << 2))), A(0), A((u32)lang1()), A(1));
                 u32 g = glyph18(str);
                 pp_st_u32(fp + 0x13C, str);
                 copy16(0x803BAB58u + ((u32)pp_ld_s8(VENUE) << 4), g);
@@ -628,7 +628,7 @@ void fe_track_venue_models(void)
         }
         pp_st_u8(VENUE, (u8)pp_ld_u32(fp + 0x1B4));
         /* the heading (row 6) */
-        u32 str = CI(0x80092E2Cu, "iiii", "string_copy_format", 4, A(pp_ld_u32(0x803B7784u)), A(0), A((u32)lang1()), A(1));
+        u32 str = CI(0x80092E2Cu, "iiii", "res_record_find_by_name", 4, A(pp_ld_u32(0x803B7784u)), A(0), A((u32)lang1()), A(1));
         u32 g = glyph18(str);
         copy16(0x803BABB8u, g);
         u32 b = alloc(((u32)pp_ld_s32(0x803B7CD8u) << 6) + 0x47);
@@ -729,7 +729,7 @@ void fe_track_setup(void)
             pp_st_u8(s0, (u8)CI(0x800B4B94u, "ii", "profile_option_get", 2, A(pp_ld_u32(REC0 + 0x48)), A(k & 0xFF)));
     }
     CV(0x800C9BE0u, "", "init_state_begin", 0);
-    CV(0x800B8374u, "", "particle_lifetime_set", 0);
+    CV(0x800B8374u, "", "view_frame_quads_create", 0);
     CV(0x8038C93Cu, "", "fe_track_screen_objects", 0);
     pp_st_u32(0x803B7CD0u, CI(0x800B37E8u, "iiii", "NewMultiBlit", 4, A(0), A(0), A(0x803B7A6Cu), A(0x11)));
     /* 0x800B37E8 spills its a1 (0) into this frame's home slot sp + 4 (sw a1, 0x44 / sh, frame 0x40).
@@ -794,9 +794,9 @@ void fe_track_setup(void)
         pp_st_s16(0x803BA220u, (s16)v);
         pp_st_s16(0x803BA222u, 0);
     }
-    CV(0x800B821Cu, "i", "particle_position_set", 1, A(1));
-    CV(0x800B811Cu, "", "Effects_UpdateEmitters", 0);
-    CV(0x800B6138u, "", "entity_audio_update", 0);
+    CV(0x800B821Cu, "i", "view_record_reset", 1, A(1));
+    CV(0x800B811Cu, "", "view_records_update", 0);
+    CV(0x800B6138u, "", "controller_and_player_input_clear", 0);
     pp_st_u8(0x803B7CD4u, 1);
     s32 venue = pp_ld_s8(VENUE);
     pp_st_u32(0x803BAC78u, 0xFFFFFFFFu);

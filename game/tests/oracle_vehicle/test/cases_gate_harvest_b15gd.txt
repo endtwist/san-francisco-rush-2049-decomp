@@ -3,29 +3,29 @@
 # structures at 0x80400000; words a wrong store would hit are poisoned (5A5A5A5A). Kept only because the ROM runs them
 # cleanly and the port agrees. The comment names the outcome each line aims at. Gating (w2_evidence.sh globs
 # test/cases_gate_harvest_*.txt).
-direct differential_output ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0  # null record (a0 == 0): nothing
-direct differential_output ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 1  # null record, second dump
+direct model_node_tree_create ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0  # null record (a0 == 0): nothing
+direct model_node_tree_create ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 1  # null record, second dump
 diros pak_system_init ${ROOT}/game/frontend/fixtures/title.bin.gz 0  # pak list / player slot init on the title fixture
 diros pak_system_init ${ROOT}/game/frontend/fixtures/track.bin.gz 1  # track-select fixture
 diros pak_system_init ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 0  # race fixture
 diros pak_system_init ${ROOT}/game/frontend/fixtures/car.bin.gz 0  # car-select fixture
-diros countdown_handler ${ROOT}/game/battle/fixtures/battle_k1.bin.gz patch=w:8014A110:00000002,b:80156CF0:00,w:801174B4:00000000,w:801146F8:00000064  # mode 2 (n = 1), player 0 slot free: ticker text, flags 0 (text_draw 205)
-diros countdown_handler ${ROOT}/game/battle/fixtures/battle_k2.bin.gz patch=w:8014A110:00000000,h:8014A108:0002,b:80156CF0:01,b:80156D00:01,w:801146F8:00000064  # two players, both slots busy: i == n, x = 320
-diros countdown_handler ${ROOT}/game/battle/fixtures/battle_k1.bin.gz patch=w:8014A110:00000000,h:8014A108:0002,b:80156CF0:01,b:80156D00:00,w:801174B4:00000004,w:801146F8:00000064  # second slot free; flag 4: text_draw 8
-diros countdown_handler ${ROOT}/game/battle/fixtures/battle_k1.bin.gz patch=w:8014A110:00000002,b:80156CF0:00,w:801174B4:00000008,w:801146F8:00000064  # flag 8
-diros countdown_handler ${ROOT}/game/battle/fixtures/battle_k1.bin.gz patch=w:8014A110:00000002,b:80156CF0:00,w:801174B4:40000000,w:801146F8:00000064  # flag 0x40000000
-diros countdown_handler ${ROOT}/game/battle/fixtures/battle_k1.bin.gz patch=w:8014A110:00000002,b:80156CF0:00,w:801174B4:00000001,w:801146F8:00000064  # flag 1: no text call
-diros countdown_handler ${ROOT}/game/battle/fixtures/battle_k1.bin.gz patch=w:8014A110:00000002,b:80156CF0:00,w:801174B4:00000002,w:801146F8:00000064  # flag 2: no text call
-diros countdown_handler ${ROOT}/game/battle/fixtures/battle_k3.bin.gz patch=w:8014A110:00000002,b:80156CF0:00,w:801174B4:00000000,w:801146F8:FFFFFC18  # x = -1000: scrolled off, wraps to 320
-capture entity_update_callback ${M64CTL}/fr_1800.bin 800B0868 8 patch=b:80156994:00,b:8014978C:08  # 0x80156994 clear, track 8 (>= 6)
-capture entity_update_callback ${M64CTL}/fr_1800.bin 800B0868 8 patch=b:80156994:00,b:8014978C:02  # 0x80156994 clear, track 2
-capture game_timer_display ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800D71D0 8 patch=b:80110634:01  # 0x80110634 set
-capture game_timer_display ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800D71D0 8 patch=b:80110634:00,w:801174B4:00000002  # 0x80110634 clear, game flags & 0x7C03FFFE
-direct race_position_update ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x80400100 0x80400000 1000 patch=w:80400000:41424344,w:80400004:45464748,w:80400008:494A4B4C,w:8040000C:4D4E4F50,w:80400010:00000000,w:80400100:5A5A5A5A,w:80400104:5A5A5A5A,w:80400108:5A5A5A5A,w:8040010C:5A5A5A5A,w:80400110:5A5A5A5A  # fits: plain copy
-direct race_position_update ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x80400100 0x80400000 40 patch=w:80400000:41424344,w:80400004:45464748,w:80400008:494A4B4C,w:8040000C:4D4E4F50,w:80400010:00000000,w:80400100:5A5A5A5A,w:80400104:5A5A5A5A,w:80400108:5A5A5A5A,w:8040010C:5A5A5A5A,w:80400110:5A5A5A5A  # too wide: truncated with the ellipsis
-direct race_position_update ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0x80400100 0x80400000 40 patch=w:80400000:41424344,w:80400004:45464748,w:80400008:494A4B4C,w:8040000C:4D4E4F50,w:80400010:00000000,w:80400100:5A5A5A5A,w:80400104:5A5A5A5A,w:80400108:5A5A5A5A,w:8040010C:5A5A5A5A,w:80400110:5A5A5A5A,w:80400100:FF5A5A5A  # destination starts 0xFF (wide form)
-direct race_position_update ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0x80400100 0x80400000 1 patch=w:80400000:41000000,w:80400100:5A5A5A5A,w:80400104:5A5A5A5A,w:80400108:5A5A5A5A,w:8040010C:5A5A5A5A,w:80400110:5A5A5A5A  # one character, width 1: length < 2 after copy
-direct race_position_update ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 0x80400100 0x80400000 -5 patch=w:80400000:41424344,w:80400004:45464748,w:80400008:494A4B4C,w:8040000C:4D4E4F50,w:80400010:00000000,w:80400100:5A5A5A5A,w:80400104:5A5A5A5A,w:80400108:5A5A5A5A,w:8040010C:5A5A5A5A,w:80400110:5A5A5A5A  # negative width
+diros controller_missing_ticker ${ROOT}/game/battle/fixtures/battle_k1.bin.gz patch=w:8014A110:00000002,b:80156CF0:00,w:801174B4:00000000,w:801146F8:00000064  # mode 2 (n = 1), player 0 slot free: ticker text, flags 0 (text_draw 205)
+diros controller_missing_ticker ${ROOT}/game/battle/fixtures/battle_k2.bin.gz patch=w:8014A110:00000000,h:8014A108:0002,b:80156CF0:01,b:80156D00:01,w:801146F8:00000064  # two players, both slots busy: i == n, x = 320
+diros controller_missing_ticker ${ROOT}/game/battle/fixtures/battle_k1.bin.gz patch=w:8014A110:00000000,h:8014A108:0002,b:80156CF0:01,b:80156D00:00,w:801174B4:00000004,w:801146F8:00000064  # second slot free; flag 4: text_draw 8
+diros controller_missing_ticker ${ROOT}/game/battle/fixtures/battle_k1.bin.gz patch=w:8014A110:00000002,b:80156CF0:00,w:801174B4:00000008,w:801146F8:00000064  # flag 8
+diros controller_missing_ticker ${ROOT}/game/battle/fixtures/battle_k1.bin.gz patch=w:8014A110:00000002,b:80156CF0:00,w:801174B4:40000000,w:801146F8:00000064  # flag 0x40000000
+diros controller_missing_ticker ${ROOT}/game/battle/fixtures/battle_k1.bin.gz patch=w:8014A110:00000002,b:80156CF0:00,w:801174B4:00000001,w:801146F8:00000064  # flag 1: no text call
+diros controller_missing_ticker ${ROOT}/game/battle/fixtures/battle_k1.bin.gz patch=w:8014A110:00000002,b:80156CF0:00,w:801174B4:00000002,w:801146F8:00000064  # flag 2: no text call
+diros controller_missing_ticker ${ROOT}/game/battle/fixtures/battle_k3.bin.gz patch=w:8014A110:00000002,b:80156CF0:00,w:801174B4:00000000,w:801146F8:FFFFFC18  # x = -1000: scrolled off, wraps to 320
+capture car_explosion_particles_update ${M64CTL}/fr_1800.bin 800B0868 8 patch=b:80156994:00,b:8014978C:08  # 0x80156994 clear, track 8 (>= 6)
+capture car_explosion_particles_update ${M64CTL}/fr_1800.bin 800B0868 8 patch=b:80156994:00,b:8014978C:02  # 0x80156994 clear, track 2
+capture audio_options_boxes_create_once ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800D71D0 8 patch=b:80110634:01  # 0x80110634 set
+capture audio_options_boxes_create_once ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800D71D0 8 patch=b:80110634:00,w:801174B4:00000002  # 0x80110634 clear, game flags & 0x7C03FFFE
+direct text_ellipsize_to_width ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x80400100 0x80400000 1000 patch=w:80400000:41424344,w:80400004:45464748,w:80400008:494A4B4C,w:8040000C:4D4E4F50,w:80400010:00000000,w:80400100:5A5A5A5A,w:80400104:5A5A5A5A,w:80400108:5A5A5A5A,w:8040010C:5A5A5A5A,w:80400110:5A5A5A5A  # fits: plain copy
+direct text_ellipsize_to_width ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x80400100 0x80400000 40 patch=w:80400000:41424344,w:80400004:45464748,w:80400008:494A4B4C,w:8040000C:4D4E4F50,w:80400010:00000000,w:80400100:5A5A5A5A,w:80400104:5A5A5A5A,w:80400108:5A5A5A5A,w:8040010C:5A5A5A5A,w:80400110:5A5A5A5A  # too wide: truncated with the ellipsis
+direct text_ellipsize_to_width ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0x80400100 0x80400000 40 patch=w:80400000:41424344,w:80400004:45464748,w:80400008:494A4B4C,w:8040000C:4D4E4F50,w:80400010:00000000,w:80400100:5A5A5A5A,w:80400104:5A5A5A5A,w:80400108:5A5A5A5A,w:8040010C:5A5A5A5A,w:80400110:5A5A5A5A,w:80400100:FF5A5A5A  # destination starts 0xFF (wide form)
+direct text_ellipsize_to_width ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0x80400100 0x80400000 1 patch=w:80400000:41000000,w:80400100:5A5A5A5A,w:80400104:5A5A5A5A,w:80400108:5A5A5A5A,w:8040010C:5A5A5A5A,w:80400110:5A5A5A5A  # one character, width 1: length < 2 after copy
+direct text_ellipsize_to_width ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 0x80400100 0x80400000 -5 patch=w:80400000:41424344,w:80400004:45464748,w:80400008:494A4B4C,w:8040000C:4D4E4F50,w:80400010:00000000,w:80400100:5A5A5A5A,w:80400104:5A5A5A5A,w:80400108:5A5A5A5A,w:8040010C:5A5A5A5A,w:80400110:5A5A5A5A  # negative width
 diros pak_port_flush ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 1 patch=b:8014403B:00  # channel 0 not modified: result 0, return 1
 diros pak_port_flush ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 1 patch=b:8014403B:01,b:8011194C:00,w:80144D68:00000000  # modified, queue not yet made (created), empty file list
 diros pak_port_flush ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 1 0 patch=b:8014433F:01,b:8011194C:01,w:80144D78:80400000,w:80400000:80400100,w:80400100:00000000,w:80400148:00000000  # modified, one file without data: skipped
@@ -33,5 +33,5 @@ diros pak_port_flush ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 0 1 patch=b:8
 diros finish_state_alt ${ROOT}/game/battle/fixtures/battle_k1.bin.gz patch=b:80114728:00,b:80157244:00,w:80138870:00000001  # first call (menu set up), then state 1
 diros finish_state_alt ${ROOT}/game/battle/fixtures/battle_k2.bin.gz patch=b:80114728:01,b:80157244:00,w:80138870:00000002,w:8015694C:00000001  # state 2 with button bits 0..2
 diros finish_state_alt ${ROOT}/game/battle/fixtures/battle_k3.bin.gz patch=b:80114728:01,b:80157244:00,w:80138870:00000002,w:8015694C:00000000  # state 2, no buttons
-capture entity_physics_update ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800B0868 8 patch=w:801170FC:00000001  # 0x801170FC set: return at once
-capture entity_physics_update ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800B0868 8 regs=a1:00000000  # update flag 0 (a1)
+capture explosion_flipbook_update ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800B0868 8 patch=w:801170FC:00000001  # 0x801170FC set: return at once
+capture explosion_flipbook_update ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800B0868 8 regs=a1:00000000  # update flag 0 (a1)

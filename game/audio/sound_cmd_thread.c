@@ -23,7 +23,7 @@
  *    7  stop everything and free both sound lists
  *    8  pause all sounds
  *    9  resume all sounds
- *   10  music_track_control(+4, +8 * 1000.0, s8 +0xC, s8 +0xD)
+ *   10  snd_master_volume_set(+4, +8 * 1000.0, s8 +0xC, s8 +0xD)
  *   11  0x800954A8(s8 +4)
  *  >=12 nothing
  *
@@ -75,7 +75,7 @@ void musyx_sound_cmd_handle(u32 msg)
 }
 
 /* ---- the command handlers (dispatch and the opcode bodies) ---- */
-static void effect_setup(u32 node) { pp_call_v(0x80095800u, "i", "audio_effect_setup", 1, pp_ai(node)); }
+static void effect_setup(u32 node) { pp_call_v(0x80095800u, "i", "snd_node_free", 1, pp_ai(node)); }
 
 /* the two match loops of opcode 2: a node of `head`'s list other than obj, with the state test
  * `want` (0 = any nonzero state, 1 = state == 1), equal keys +0x34 / +0x38 / +0x14 */
@@ -126,7 +126,7 @@ static void op_start_sound(u32 msg)
                     return;
                 }
                 if (v0 == 2)
-                    pp_call_v(0x80095924u, "i", "audio_timing_sync", 1, pp_ai(pp_ld_u32(s4 + 0x3C)));
+                    pp_call_v(0x80095924u, "i", "voice_request_stop", 1, pp_ai(pp_ld_u32(s4 + 0x3C)));
             }
             effect_setup(s4);
         }
@@ -147,7 +147,7 @@ static void op_voice_start(u32 msg)
     s3 = pp_ld_u32(msg + 4);
     if (pp_ld_u32(s3 + 0x10) == 0) { effect_setup(s3); return; }
     {
-        u32 h = pp_call_i(0x80095D04u, "iff", "audio_state_save", 3, pp_ai(pp_ld_u32(s3 + 0x34)),
+        u32 h = pp_call_i(0x80095D04u, "iff", "voice_request_start", 3, pp_ai(pp_ld_u32(s3 + 0x34)),
                           pp_af(pp_ld_f32(s3 + 0x24)), pp_af(pp_ld_f32(s3 + 0x28)));
         pp_st_u32(pp_ld_u32(msg + 4) + 0x3C, h);
     }
@@ -160,12 +160,12 @@ static void op_voice_start(u32 msg)
     s3 = pp_ld_u32(msg + 4);
     f0 = pp_ld_f32(s3 + 0x2C);
     if (!(0.0f == f0)) {
-        pp_call_v(0x80095A24u, "if", "sound_priority_set", 2, pp_ai(pp_ld_u32(s3 + 0x3C)), pp_af(f0));
+        pp_call_v(0x80095A24u, "if", "voice_request_surround_pan_set", 2, pp_ai(pp_ld_u32(s3 + 0x3C)), pp_af(f0));
         s3 = pp_ld_u32(msg + 4);
     }
     f0 = pp_ld_f32(s3 + 0x30);
     if (!(1.0f == f0)) {
-        pp_call_v(0x8009570Cu, "if", "audio_bus_route", 2, pp_ai(pp_ld_u32(s3 + 0x3C)), pp_af(f0));
+        pp_call_v(0x8009570Cu, "if", "voice_request_doppler_set", 2, pp_ai(pp_ld_u32(s3 + 0x3C)), pp_af(f0));
         s3 = pp_ld_u32(msg + 4);
     }
     pp_st_u32(s3 + 0x10, 2);
@@ -183,7 +183,7 @@ static void op_update_sound(u32 msg)
     f0 = pp_ld_f32(msg + 4);
     if (!(UNCHANGED == f0)) {
         if (v1 == 2) {
-            pp_call_v(0x80095BFCu, "if", "audio_buffer_manage", 2, pp_ai(pp_ld_u32(s3 + 0x3C)), pp_af(f0));
+            pp_call_v(0x80095BFCu, "if", "voice_request_volume_set", 2, pp_ai(pp_ld_u32(s3 + 0x3C)), pp_af(f0));
             s3 = pp_ld_u32(msg + 0x14);
             f0 = pp_ld_f32(msg + 4);
         }
@@ -194,7 +194,7 @@ static void op_update_sound(u32 msg)
         s3 = pp_ld_u32(msg + 0x14);
         if (pp_ld_u32(s3 + 0x10) == 2) {
             u32 bits; memcpy(&bits, &f0, 4);
-            pp_call_v(0x80095B10u, "ii", "audio_stream_control", 2, pp_ai(pp_ld_u32(s3 + 0x3C)), pp_ai(bits));
+            pp_call_v(0x80095B10u, "ii", "voice_request_pan_set", 2, pp_ai(pp_ld_u32(s3 + 0x3C)), pp_ai(bits));
             s3 = pp_ld_u32(msg + 0x14);
             f0 = pp_ld_f32(msg + 8);
         }
@@ -204,7 +204,7 @@ static void op_update_sound(u32 msg)
     if (!(UNCHANGED == f0)) {
         s3 = pp_ld_u32(msg + 0x14);
         if (pp_ld_u32(s3 + 0x10) == 2) {
-            pp_call_v(0x80095A24u, "if", "sound_priority_set", 2, pp_ai(pp_ld_u32(s3 + 0x3C)), pp_af(f0));
+            pp_call_v(0x80095A24u, "if", "voice_request_surround_pan_set", 2, pp_ai(pp_ld_u32(s3 + 0x3C)), pp_af(f0));
             s3 = pp_ld_u32(msg + 0x14);
             f0 = pp_ld_f32(msg + 0xC);
         }
@@ -214,7 +214,7 @@ static void op_update_sound(u32 msg)
     if (UNCHANGED == f0) return;
     s3 = pp_ld_u32(msg + 0x14);
     if (pp_ld_u32(s3 + 0x10) == 2 && pp_ld_s8(s3 + 0x18) == 0) {
-        pp_call_v(0x8009570Cu, "if", "audio_bus_route", 2, pp_ai(pp_ld_u32(s3 + 0x3C)), pp_af(f0));
+        pp_call_v(0x8009570Cu, "if", "voice_request_doppler_set", 2, pp_ai(pp_ld_u32(s3 + 0x3C)), pp_af(f0));
         s3 = pp_ld_u32(msg + 0x14);
         f0 = pp_ld_f32(msg + 0x10);
     }
@@ -227,10 +227,10 @@ static void op_stop_sound(u32 msg)
     pp_st_u8(s3 + 0x1A, (u8)(pp_ld_u8(s3 + 0x1A) - 1));
     s3 = pp_ld_u32(msg + 4);
     if (pp_ld_u32(s3 + 0x10) == 0) { effect_setup(s3); return; }
-    pp_call_v(0x80095924u, "i", "audio_timing_sync", 1, pp_ai(pp_ld_u32(s3 + 0x3C)));
+    pp_call_v(0x80095924u, "i", "voice_request_stop", 1, pp_ai(pp_ld_u32(s3 + 0x3C)));
     s3 = pp_ld_u32(msg + 4);
     if (pp_ld_s8(s3 + 0x19) != 0)
-        pp_call_v(0x800959DCu, "i", "audio_pitch_adjust", 1, pp_ai(s3));
+        pp_call_v(0x800959DCu, "i", "snd_node_requeue_state3", 1, pp_ai(s3));
     else
         effect_setup(s3);
 }
@@ -243,7 +243,7 @@ static void op_free_sound(u32 msg)
     v0 = pp_ld_u32(s3 + 0x10);
     if (v0 == 0) { effect_setup(s3); return; }
     if (v0 == 2) {
-        pp_call_v(0x80095924u, "i", "audio_timing_sync", 1, pp_ai(pp_ld_u32(s3 + 0x3C)));
+        pp_call_v(0x80095924u, "i", "voice_request_stop", 1, pp_ai(pp_ld_u32(s3 + 0x3C)));
         s3 = pp_ld_u32(msg + 4);
     }
     effect_setup(s3);
@@ -274,7 +274,7 @@ static void op_pause_all(void)
         u32 st = pp_ld_u32(s4 + 0x10);
         s3 = pp_ld_u32(s4);
         if (st == 2)
-            pp_call_v(0x8009570Cu, "if", "audio_bus_route", 2, pp_ai(pp_ld_u32(s4 + 0x3C)), pp_af(0.0f));
+            pp_call_v(0x8009570Cu, "if", "voice_request_doppler_set", 2, pp_ai(pp_ld_u32(s4 + 0x3C)), pp_af(0.0f));
         pp_st_u8(s4 + 0x18, 1);
     }
     for (s4 = pp_ld_u32(LIST2); s4 != 0; s4 = s3) {
@@ -291,7 +291,7 @@ static void op_resume_all(void)
         s3 = pp_ld_u32(s4);
         if (paused != 0 && pp_ld_u32(s4 + 0x10) == 2) {
             pp_st_u8(s4 + 0x18, 0);
-            pp_call_v(0x8009570Cu, "if", "audio_bus_route", 2, pp_ai(pp_ld_u32(s4 + 0x3C)), pp_af(pp_ld_f32(s4 + 0x30)));
+            pp_call_v(0x8009570Cu, "if", "voice_request_doppler_set", 2, pp_ai(pp_ld_u32(s4 + 0x3C)), pp_af(pp_ld_f32(s4 + 0x30)));
         }
     }
     for (s4 = pp_ld_u32(LIST2); s4 != 0; s4 = s3) {
@@ -327,12 +327,12 @@ static void dispatch(u32 msg)
     case 9: op_resume_all(); break;
     case 10: {
         f32 ms = pp_ld_f32(msg + 8) * 1000.0f;
-        pp_call_v(0x80095528u, "fiii", "music_track_control", 4, pp_af(pp_ld_f32(msg + 4)), pp_ai(pp_f2i_u32(ms)),
+        pp_call_v(0x80095528u, "fiii", "snd_master_volume_set", 4, pp_af(pp_ld_f32(msg + 4)), pp_ai(pp_f2i_u32(ms)),
                   pp_ai((u32)(s32)pp_ld_s8(msg + 0xC)), pp_ai((u32)(s32)pp_ld_s8(msg + 0xD)));
         break;
     }
     case 11:
-        pp_call_v(0x800954A8u, "i", "gfx_setup_e700", 1, pp_ai((u32)(s32)pp_ld_s8(msg + 4)));
+        pp_call_v(0x800954A8u, "i", "snd_cmd_music_fade_handle", 1, pp_ai((u32)(s32)pp_ld_s8(msg + 4)));
         break;
     default:
         break;

@@ -198,9 +198,9 @@ In the code column, "hold X Y" means keep X held and press Y. Steps are separate
 | # | Item (values) | Code | Switch | Read by |
 |---|---|---|---|---|
 | 0 | CAR COLLISIONS (ON / OFF) | hold L Z, hold R Z, hold L Z, hold R Z | s8 0x8017A4D8 (0 = ON) | `phys_phase_a_tail` 0x800CED3C |
-| 1 | CONE MINES (OFF / ON) | hold Z C-Down, hold L C-Left, hold R C-Up, hold Z C-Right | s8 0x8013FECC | `tire_sound_update` 0x800B338C, `mines_object_hit` 0x8010DCFC |
+| 1 | CONE MINES (OFF / ON) | hold Z C-Down, hold L C-Left, hold R C-Up, hold Z C-Right | s8 0x8013FECC | `venue_ids_init_and_spawn` 0x800B338C, `mines_object_hit` 0x8010DCFC |
 | 2 | CAR MINES (OFF / ON) | hold L+R Z, hold C-Down+C-Left Z, hold C-Up+C-Left Z, hold C-Up+C-Right Z | s8 0x8013FECD | `car_draw_cb` 0x80093B20, 0x800B338C, 0x8010DCFC |
-| 3 | TRACK ORIENTATION (NORMAL / UPSIDE-DOWN) | hold L+R C-Right, hold L+R C-Left, hold L+R C-Up, hold L+R C-Down, hold L+R Z | mirror only, s16 0x801164AA | `display_list_flush` 0x800FB2C8 |
+| 3 | TRACK ORIENTATION (NORMAL / UPSIDE-DOWN) | hold L+R C-Right, hold L+R C-Left, hold L+R C-Up, hold L+R C-Down, hold L+R Z | mirror only, s16 0x801164AA | `race_prepare_step` 0x800FB2C8 |
 | 4 | AUTO-ABORT (OFF / ON) | C-Left, C-Up, C-Right, C-Down, Z, L, R, Z, Z | s8 0x801403D0 | `race_car_reset_check` 0x800CF69C |
 | 5 | SUPER SPEED (OFF / ON) | Z, hold L+R Z, C-Down, hold L+R C-Down, C-Up, C-Up, C-Up | s8 0x801427A1 | `init_road` 0x800CF374, `update_resurrecting_car` 0x800D000C, `positions` 0x800D0424, `initialize` 0x800D1004 |
 | 6 | INVINCIBLE (OFF / ON) | C-Right, L, R, R, L, hold C-Down+C-Left Z | s8 0x80142B00 | `crash_detect` 0x800E0B20 |
@@ -217,7 +217,7 @@ In the code column, "hold X Y" means keep X held and press Y. Steps are separate
 | 17 | RESURRECT IN PLACE (OFF / ON) | hold Z C-Down, hold Z C-Right, hold Z C-Up, hold Z C-Left, hold Z R, hold Z L | s8 0x801407B0 | `race_respawn_place` 0x800D3B28 |
 | 18 | FRAME SCALE (0..3) | C-Left, C-Left, hold L+R C-Right | s8 0x801613AB (0..3, wraps) | `car_matrix_frame_scale` 0x800E8CB8, `fe_car_model` 0x80390DCC, `fe_md_cheats_draw` 0x803A5358 |
 | 19 | TIRE SCALING (OFF / ON) | hold Z+C-Down+C-Left R, hold Z+C-Up+C-Right L, Z, Z, Z | s8 0x801407D0 | `fe_car_row_ok` 0x8039D494, `fe_car_setup` 0x803A0FD8 |
-| 20 | FOG COLOR (NORMAL, BLACK, RED, GREEN, BLUE, YELLOW, WHITE, ORANGE, PINK) | hold C-Up+C-Right L, hold C-Down+C-Left R, C-Right, C-Left, C-Right, C-Left | s8 0x801427A0: 0 = NORMAL, colour k (1..8) stored as k + 18 | `display_list_flush` 0x800FB2C8 |
+| 20 | FOG COLOR (NORMAL, BLACK, RED, GREEN, BLUE, YELLOW, WHITE, ORANGE, PINK) | hold C-Up+C-Right L, hold C-Down+C-Left R, C-Right, C-Left, C-Right, C-Left | s8 0x801427A0: 0 = NORMAL, colour k (1..8) stored as k + 18 | `race_prepare_step` 0x800FB2C8 |
 
 The labels come from the English string table. ALL CARS, ALL TRACKS and ALL PARTS take effect at the
 next `unl_recompute`, not at once.
@@ -275,7 +275,7 @@ How the items are gated:
 - Activation sets 0x803B6A70 = 1, frees the ten item objects and jumps through the table 0x803B9404.
   Afterwards 0x803B65DC = 0, so the next frame re-runs the menu set-up `fe_menu_enter` (0x8038FFD8).
 
-State 0x10000000 is dead: the dispatcher `input_aux_handler` (0x800FD238) has no branch for it, the
+State 0x10000000 is dead: the dispatcher `fe_screen_dispatch` (0x800FD238) has no branch for it, the
 state-change function `playgame_state_change` (0x800CA3B4) has no enter action for it, no read of the
 state word 0x801174B4 tests bit 28, and the only place that produces it is the DEBUG case
 (`lui $a0, 0x1000` at 0x80390984).

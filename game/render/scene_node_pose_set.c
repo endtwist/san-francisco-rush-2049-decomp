@@ -29,7 +29,7 @@ void pp_scene_node_pose_set(s16 arg0, u32 arg1, u32 arg2)
             }
         if (arg2 != 0)
             {
-                pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai(arg2), pp_ai(temp_a3));
+                pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(arg2), pp_ai(temp_a3));
             }
     }
 }

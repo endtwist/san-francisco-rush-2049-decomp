@@ -23,13 +23,13 @@ void pp_init_road(u32 m)
     PP_FRAME(_fp, 16);
     {
         s32 i;
-        pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai(m + 1760 /*.inituvs*/), pp_ai(m + 748 /*.uvs*/));
+        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(m + 1760 /*.inituvs*/), pp_ai(m + 748 /*.uvs*/));
         if (pp_ld_s8(0x801427A1u))
             {
-                pp_call_v(0x800CF290u, "i", "menu_video_settings", 1, pp_ai(m));
+                pp_call_v(0x800CF290u, "i", "car_orientation_renormalize", 1, pp_ai(m));
             }
-        pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai(m + 1760 /*.inituvs*/), pp_ai(m + 1952 /*.uvs2*/));
-        pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai(m + 1760 /*.inituvs*/), pp_ai(0x80152818u + (u32)pp_ld_s16(m + 1990 /*.slot*/) * 952u + 44 /*.uvs*/));
+        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(m + 1760 /*.inituvs*/), pp_ai(m + 1952 /*.uvs2*/));
+        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(m + 1760 /*.inituvs*/), pp_ai(0x80152818u + (u32)pp_ld_s16(m + 1990 /*.slot*/) * 952u + 44 /*.uvs*/));
         pp_call_v(0x8009E820u, "iii", "vec3_mul_mat3", 3, pp_ai(m + 1796 /*.initoffset*/), pp_ai(_fp + 0), pp_ai(m + 748 /*.uvs*/));
         {
             pp_st_f32(m + 556 /*.RWR*/ + 0 * 4u, pp_ld_f32(m + 1748 /*.initpos*/ + 0 * 4u) + pp_ld_f32(_fp + 0 + 0 * 4u));

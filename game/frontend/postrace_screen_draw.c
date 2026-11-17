@@ -3,7 +3,7 @@
  *
  * Task handler (descriptor 0x801148C4; returns 1). Switches on the screen state 0x80140B20: 1 the unlocks message (unlocks_msg_draw); 2 the entered name (0x80143EF0, at most 22 characters) laid out centred in two rows one
  * glyph at a time; 3 for each player whose entry flag (0x80143F18[i]) is 1, highscore_name_entry_draw; 4 ghost_save_draw; 5 the top-5 table for track 0x801148D0 (rank with "%d", team colour from 0x80151AC0, name column,
- * time via race_position_update, score right-aligned at x 0x130).
+ * time via text_ellipsize_to_width, score right-aligned at x 0x130).
  *
  * ROM: 0x80105480 (1780 bytes)
  */
@@ -95,7 +95,7 @@ s32 pp_postrace_screen_draw(s32 arg0)
         for (s32 r = 0; r < 5; r++) {
             LOCK(); SLOT(10); UNLOCK();
             team_color(r);
-            pp_call_v(0x800BE7BCu, "iii", "race_position_update", 3, pp_ai(tb), pp_ai(pp_ld_u32(0x80143FE0u + (u32)r * 4u)),
+            pp_call_v(0x800BE7BCu, "iii", "text_ellipsize_to_width", 3, pp_ai(tb), pp_ai(pp_ld_u32(0x80143FE0u + (u32)r * 4u)),
                       pp_ai(0xA0));
             DRAW(0x45, 0x50 + r * 0x18, tb);
         }

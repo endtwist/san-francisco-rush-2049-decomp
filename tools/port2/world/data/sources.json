@@ -281,36 +281,36 @@
    "sym": "func_800A3724"
   }
  ],
- "gfx_setup_e700": [
+ "snd_cmd_music_fade_handle": [
   {
    "kind": "attempt",
-   "path": "work/game/entity/gfx_setup_e700/base.c",
-   "sym": "gfx_setup_e700"
+   "path": "work/game/entity/snd_cmd_music_fade_handle/base.c",
+   "sym": "snd_cmd_music_fade_handle"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/ipa-groups/codex_audio_queue_a31/group.c",
-   "sym": "gfx_setup_e700"
+   "sym": "snd_cmd_music_fade_handle"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/ipa-groups/codex_audio_state_b113/group.c",
-   "sym": "gfx_setup_e700"
+   "sym": "snd_cmd_music_fade_handle"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/ipa-groups/codex_audio_state_success_b113/group.c",
-   "sym": "gfx_setup_e700"
+   "sym": "snd_cmd_music_fade_handle"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/ipa-groups/codex_audio_value_a158/group.c",
-   "sym": "gfx_setup_e700"
+   "sym": "snd_cmd_music_fade_handle"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/ipa-groups/codex_audio_values_a139/group.c",
-   "sym": "gfx_setup_e700"
+   "sym": "snd_cmd_music_fade_handle"
   }
  ],
  "object_bytes23_sum": [
@@ -630,21 +630,21 @@
    "sym": "anim_state_update"
   }
  ],
- "entity_anim_texture": [
+ "car_anim_slot_update": [
   {
    "kind": "draft_c",
    "path": "src/game/game.c",
-   "sym": "entity_anim_texture"
+   "sym": "car_anim_slot_update"
   },
   {
    "kind": "draft_c",
-   "path": "src/blob/groups/codex_visual_tire_module_20261002/entity_anim_texture.c",
-   "sym": "entity_anim_texture"
+   "path": "src/blob/groups/codex_visual_tire_module_20261002/car_anim_slot_update.c",
+   "sym": "car_anim_slot_update"
   },
   {
    "kind": "attempt",
-   "path": "work/game/entity/entity_anim_texture/base.c",
-   "sym": "entity_anim_texture"
+   "path": "work/game/entity/car_anim_slot_update/base.c",
+   "sym": "car_anim_slot_update"
   },
   {
    "kind": "attempt",
@@ -653,167 +653,167 @@
   },
   {
    "kind": "attempt",
-   "path": "cloud/work/frontier/w5c/entity_anim_texture/best.c",
-   "sym": "entity_anim_texture"
+   "path": "cloud/work/frontier/w5c/car_anim_slot_update/best.c",
+   "sym": "car_anim_slot_update"
   },
   {
    "kind": "attempt",
-   "path": "cloud/work/game_C106/entity_anim_texture.o2.c",
-   "sym": "entity_anim_texture"
+   "path": "cloud/work/game_C106/car_anim_slot_update.o2.c",
+   "sym": "car_anim_slot_update"
   },
   {
    "kind": "attempt",
-   "path": "cloud/work/ipa-groups/codex_visual_motion_context_b137/entity_anim_texture.c",
-   "sym": "entity_anim_texture"
+   "path": "cloud/work/ipa-groups/codex_visual_motion_context_b137/car_anim_slot_update.c",
+   "sym": "car_anim_slot_update"
   },
   {
    "kind": "attempt",
-   "path": "cloud/work/ipa-groups/codex_visual_motion_scoped_b137/entity_anim_texture.c",
-   "sym": "entity_anim_texture"
+   "path": "cloud/work/ipa-groups/codex_visual_motion_scoped_b137/car_anim_slot_update.c",
+   "sym": "car_anim_slot_update"
   },
   {
    "kind": "attempt",
-   "path": "cloud/work/ipa-groups/codex_visual_motion_wrapper_b137/entity_anim_texture.c",
-   "sym": "entity_anim_texture"
+   "path": "cloud/work/ipa-groups/codex_visual_motion_wrapper_b137/car_anim_slot_update.c",
+   "sym": "car_anim_slot_update"
   },
   {
    "kind": "attempt",
-   "path": "cloud/work/frontier/w5c/entity_anim_texture/e0.c",
-   "sym": "entity_anim_texture"
+   "path": "cloud/work/frontier/w5c/car_anim_slot_update/e0.c",
+   "sym": "car_anim_slot_update"
   },
   {
    "kind": "attempt",
-   "path": "cloud/work/frontier/w5c/entity_anim_texture/e1.c",
-   "sym": "entity_anim_texture"
+   "path": "cloud/work/frontier/w5c/car_anim_slot_update/e1.c",
+   "sym": "car_anim_slot_update"
   },
   {
    "kind": "attempt",
-   "path": "cloud/work/frontier/w5c/entity_anim_texture/e1b.c",
-   "sym": "entity_anim_texture"
+   "path": "cloud/work/frontier/w5c/car_anim_slot_update/e1b.c",
+   "sym": "car_anim_slot_update"
   },
   {
    "kind": "attempt",
-   "path": "cloud/work/frontier/w5c/entity_anim_texture/e2.c",
-   "sym": "entity_anim_texture"
+   "path": "cloud/work/frontier/w5c/car_anim_slot_update/e2.c",
+   "sym": "car_anim_slot_update"
   },
   {
    "kind": "attempt",
-   "path": "cloud/work/frontier/w5c/entity_anim_texture/e3.c",
-   "sym": "entity_anim_texture"
+   "path": "cloud/work/frontier/w5c/car_anim_slot_update/e3.c",
+   "sym": "car_anim_slot_update"
   }
  ],
- "graphics_chunk": [
+ "profile_battle_stats_accumulate": [
   {
    "kind": "attempt",
-   "path": "cloud/work/near-miss/graphics_chunk/base.c",
-   "sym": "graphics_chunk"
+   "path": "cloud/work/near-miss/profile_battle_stats_accumulate/base.c",
+   "sym": "profile_battle_stats_accumulate"
   },
   {
    "kind": "attempt",
-   "path": "work/game/race/graphics_chunk/base.c",
-   "sym": "graphics_chunk"
+   "path": "work/game/race/profile_battle_stats_accumulate/base.c",
+   "sym": "profile_battle_stats_accumulate"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/near_miss_B61/graphics_chunk_O2.c",
-   "sym": "graphics_chunk"
+   "sym": "profile_battle_stats_accumulate"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/near_miss_B61/graphics_chunk_byte.c",
-   "sym": "graphics_chunk"
+   "sym": "profile_battle_stats_accumulate"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/near_miss_B61/graphics_chunk_native.c",
-   "sym": "graphics_chunk"
+   "sym": "profile_battle_stats_accumulate"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/near_miss_B61/graphics_chunk_phases.c",
-   "sym": "graphics_chunk"
+   "sym": "profile_battle_stats_accumulate"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/near_miss_B61/graphics_chunk_refresh.c",
-   "sym": "graphics_chunk"
+   "sym": "profile_battle_stats_accumulate"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/near_miss_B61/graphics_chunk_scope.c",
-   "sym": "graphics_chunk"
+   "sym": "profile_battle_stats_accumulate"
   }
  ],
- "place_cars_in_order": [
+ "race_distance_stats_commit": [
   {
    "kind": "draft_c",
    "path": "src/game/drone.c",
-   "sym": "place_cars_in_order"
+   "sym": "race_distance_stats_commit"
   },
   {
    "kind": "attempt",
-   "path": "work/game/race/place_cars_in_order/base.c",
-   "sym": "place_cars_in_order"
+   "path": "work/game/race/race_distance_stats_commit/base.c",
+   "sym": "race_distance_stats_commit"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/near_miss_B56/place_cars_in_order_accumulate.c",
-   "sym": "place_cars_in_order"
+   "sym": "race_distance_stats_commit"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/near_miss_B56/place_cars_in_order_byte.c",
-   "sym": "place_cars_in_order"
+   "sym": "race_distance_stats_commit"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/near_miss_B56/place_cars_in_order_native.c",
-   "sym": "place_cars_in_order"
+   "sym": "race_distance_stats_commit"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/near_miss_B56/place_cars_in_order_records.c",
-   "sym": "place_cars_in_order"
+   "sym": "race_distance_stats_commit"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/near_miss_B56/place_cars_in_order_refresh.c",
-   "sym": "place_cars_in_order"
+   "sym": "race_distance_stats_commit"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/near_miss_B56/place_cars_in_order_symbols.c",
-   "sym": "place_cars_in_order"
+   "sym": "race_distance_stats_commit"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/frontier/w2j/render_large_objects/v/a01.c",
-   "sym": "place_cars_in_order"
+   "sym": "race_distance_stats_commit"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/frontier/w2j/render_large_objects/v/a02.c",
-   "sym": "place_cars_in_order"
+   "sym": "race_distance_stats_commit"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/frontier/w2j/render_large_objects/v/a03.c",
-   "sym": "place_cars_in_order"
+   "sym": "race_distance_stats_commit"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/frontier/w2j/render_large_objects/v/a04.c",
-   "sym": "place_cars_in_order"
+   "sym": "race_distance_stats_commit"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/frontier/w2j/render_large_objects/v/a05.c",
-   "sym": "place_cars_in_order"
+   "sym": "race_distance_stats_commit"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/frontier/w2j/render_large_objects/v/a06.c",
-   "sym": "place_cars_in_order"
+   "sym": "race_distance_stats_commit"
   }
  ],
  "entity_render_setup": [
@@ -900,76 +900,76 @@
    "sym": "func_800D348C"
   }
  ],
- "particle_lifetime_set": [
+ "view_frame_quads_create": [
   {
    "kind": "attempt",
-   "path": "work/game/audio/particle_lifetime_set/base.c",
-   "sym": "particle_lifetime_set"
+   "path": "work/game/audio/view_frame_quads_create/base.c",
+   "sym": "view_frame_quads_create"
   },
   {
    "kind": "attempt",
-   "path": "cloud/work/frontier/w10b/particle_lifetime_set/base.c",
-   "sym": "particle_lifetime_set"
+   "path": "cloud/work/frontier/w10b/view_frame_quads_create/base.c",
+   "sym": "view_frame_quads_create"
   },
   {
    "kind": "attempt",
-   "path": "cloud/work/frontier/w10b/particle_lifetime_set/best.c",
-   "sym": "particle_lifetime_set"
+   "path": "cloud/work/frontier/w10b/view_frame_quads_create/best.c",
+   "sym": "view_frame_quads_create"
   },
   {
    "kind": "attempt",
-   "path": "cloud/work/frontier/w11d/particle_lifetime_set/base.c",
-   "sym": "particle_lifetime_set"
+   "path": "cloud/work/frontier/w11d/view_frame_quads_create/base.c",
+   "sym": "view_frame_quads_create"
   },
   {
    "kind": "attempt",
-   "path": "cloud/work/frontier/w11d/particle_lifetime_set/best.c",
-   "sym": "particle_lifetime_set"
+   "path": "cloud/work/frontier/w11d/view_frame_quads_create/best.c",
+   "sym": "view_frame_quads_create"
   },
   {
    "kind": "attempt",
-   "path": "cloud/work/frontier/w7c/particle_lifetime_set/best.c",
-   "sym": "particle_lifetime_set"
+   "path": "cloud/work/frontier/w7c/view_frame_quads_create/best.c",
+   "sym": "view_frame_quads_create"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/near_miss_B106/particle_lifetime_set_name_cursor.c",
-   "sym": "particle_lifetime_set"
+   "sym": "view_frame_quads_create"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/near_miss_B106/particle_lifetime_set_native.c",
-   "sym": "particle_lifetime_set"
+   "sym": "view_frame_quads_create"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/near_miss_B106/particle_lifetime_set_rgba.c",
-   "sym": "particle_lifetime_set"
+   "sym": "view_frame_quads_create"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/near_miss_B106/particle_lifetime_set_scalar_views.c",
-   "sym": "particle_lifetime_set"
+   "sym": "view_frame_quads_create"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/near_miss_B106/particle_lifetime_set_word_handle.c",
-   "sym": "particle_lifetime_set"
+   "sym": "view_frame_quads_create"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/near_miss_B106/particle_lifetime_set_word_handle_O2.c",
-   "sym": "particle_lifetime_set"
+   "sym": "view_frame_quads_create"
   },
   {
    "kind": "attempt",
-   "path": "cloud/work/frontier/w10b/particle_lifetime_set/alt_motion_pointer.c",
-   "sym": "particle_lifetime_set"
+   "path": "cloud/work/frontier/w10b/view_frame_quads_create/alt_motion_pointer.c",
+   "sym": "view_frame_quads_create"
   },
   {
    "kind": "attempt",
-   "path": "cloud/work/frontier/w10b/particle_lifetime_set/alt_scale_after_address.c",
-   "sym": "particle_lifetime_set"
+   "path": "cloud/work/frontier/w10b/view_frame_quads_create/alt_scale_after_address.c",
+   "sym": "view_frame_quads_create"
   }
  ],
  "world_object_destroy": [
@@ -1536,48 +1536,48 @@
    "sym": "particles_update"
   }
  ],
- "particle_render": [
+ "video_options_names_layout": [
   {
    "kind": "attempt",
-   "path": "work/game/audio/particle_render/base.c",
-   "sym": "particle_render"
+   "path": "work/game/audio/video_options_names_layout/base.c",
+   "sym": "video_options_names_layout"
   }
  ],
- "time_result_display": [
+ "options_title_box_place": [
   {
    "kind": "draft_c",
    "path": "src/game/game.c",
-   "sym": "time_result_display"
+   "sym": "options_title_box_place"
   },
   {
    "kind": "draft_c",
    "path": "src/blob/groups/credits_scroll_grp/gr3_c.c",
-   "sym": "time_result_display"
+   "sym": "options_title_box_place"
   },
   {
    "kind": "attempt",
-   "path": "work/game/ai/time_result_display/base.c",
-   "sym": "time_result_display"
+   "path": "work/game/ai/options_title_box_place/base.c",
+   "sym": "options_title_box_place"
   },
   {
    "kind": "attempt",
-   "path": "cloud/work/s20261004/E/credits_scroll.c",
-   "sym": "time_result_display"
+   "path": "cloud/work/s20261004/E/audio_options_title_box_set.c",
+   "sym": "options_title_box_place"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/s20261004/E/gr3_c.c",
-   "sym": "time_result_display"
+   "sym": "options_title_box_place"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/s20261004/E/credits_scroll_group/gr3_c.c",
-   "sym": "time_result_display"
+   "sym": "options_title_box_place"
   },
   {
    "kind": "attempt",
    "path": "cloud/work/s20261004/E/src/credits2.c",
-   "sym": "time_result_display"
+   "sym": "options_title_box_place"
   }
  ],
  "render_thread_entry": [
@@ -1602,7 +1602,7 @@
    "sym": "render_thread_entry"
   }
  ],
- "emitter_update": [
+ "hud_time_remaining_clock": [
   {
    "kind": "draft_c",
    "path": "src/game/game.c",
@@ -1610,8 +1610,8 @@
   },
   {
    "kind": "attempt",
-   "path": "work/game/menu/emitter_update/base.c",
-   "sym": "emitter_update"
+   "path": "work/game/menu/hud_time_remaining_clock/base.c",
+   "sym": "hud_time_remaining_clock"
   },
   {
    "kind": "attempt",
@@ -1812,11 +1812,11 @@
    "sym": "func_8010EA08"
   }
  ],
- "game_results_render": [
+ "audio_options_draw": [
   {
    "kind": "attempt",
-   "path": "work/game/race/game_results_render/base.c",
-   "sym": "game_results_render"
+   "path": "work/game/race/audio_options_draw/base.c",
+   "sym": "audio_options_draw"
   }
  ],
  "func_8010221C": [],
@@ -1839,16 +1839,16 @@
    "sym": "func_8010F218"
   }
  ],
- "skid_mark_render": [
+ "race_hud_and_hint_update": [
   {
    "kind": "draft_c",
    "path": "src/game/game.c",
-   "sym": "skid_mark_render"
+   "sym": "race_hud_and_hint_update"
   },
   {
    "kind": "attempt",
-   "path": "work/game/race/skid_mark_render/base.c",
-   "sym": "skid_mark_render"
+   "path": "work/game/race/race_hud_and_hint_update/base.c",
+   "sym": "race_hud_and_hint_update"
   }
  ],
  "func_80102F30": [
@@ -1895,16 +1895,16 @@
    "sym": "billboard_render"
   }
  ],
- "display_list_flush": [
+ "race_prepare_step": [
   {
    "kind": "draft_c",
    "path": "src/game/game.c",
-   "sym": "display_list_flush"
+   "sym": "race_prepare_step"
   },
   {
    "kind": "attempt",
-   "path": "work/game/race/display_list_flush/base.c",
-   "sym": "display_list_flush"
+   "path": "work/game/race/race_prepare_step/base.c",
+   "sym": "race_prepare_step"
   },
   {
    "kind": "attempt",

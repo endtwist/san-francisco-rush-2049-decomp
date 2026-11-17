@@ -84,22 +84,22 @@ void pp_coin_object_update(u32 node, s16 update)
                         pp_st_s16(coin + 74 /*Coin.number*/, (s16)number);
                         pp_st_s32(0x80151964u, pp_ld_s32(0x80151964u) + 1);
                     }
-                pp_resource_set_object(pp_ld_s16(entity + 12 /*Entity.id*/ + 0 /*Id.part*/ + 2 /*.index*/), (s16)(s32)pp_call_i(0x80092E2Cu, "iiii", "string_copy_format", 4, pp_ai(0x80121DB0u), pp_ai(0), pp_ai((u32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1)));
+                pp_resource_set_object(pp_ld_s16(entity + 12 /*Entity.id*/ + 0 /*Id.part*/ + 2 /*.index*/), (s16)(s32)pp_call_i(0x80092E2Cu, "iiii", "res_record_find_by_name", 4, pp_ai(0x80121DB0u), pp_ai(0), pp_ai((u32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1)));
                 pp_st_f32(coin + 60 /*Coin.spin*/ + 0 * 4u, 0.0f);
                 pp_st_f32(coin + 60 /*Coin.spin*/ + 2 * 4u, 0.0f);
                 pp_st_f32(coin + 60 /*Coin.spin*/ + 1 * 4u, 3.0f);
-                pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai(0x8011418Cu), pp_ai(coin + 4 /*Coin.matrix*/));
+                pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(0x8011418Cu), pp_ai(coin + 4 /*Coin.matrix*/));
                 pp_st_f32(coin + 40 /*Coin.position*/ + 0 * 4u, pp_ld_f32(entity + 56 /*Entity.position*/ + 0 * 4u));
                 pp_st_f32(coin + 40 /*Coin.position*/ + 1 * 4u, pp_ld_f32(entity + 56 /*Entity.position*/ + 1 * 4u));
                 pp_st_f32(coin + 40 /*Coin.position*/ + 2 * 4u, pp_ld_f32(entity + 56 /*Entity.position*/ + 2 * 4u));
                 if (pp_ld_u8(entity + 4 /*Entity.flags*/) & 64)
                     {
-                        pp_st_s32(coin + 0 /*Coin.model*/, (s32)pp_call_i(0x8008E26Cu, "iiii", "scene_node_create", 4, pp_ai((u32)(s32)pp_call_i(0x80092E2Cu, "iiii", "string_copy_format", 4, pp_ai(0x80121DBCu), pp_ai(0), pp_ai((u32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1))), pp_ai(coin + 4 /*Coin.matrix*/), pp_ai((u32)(s16)-1), pp_ai(262144)));
+                        pp_st_s32(coin + 0 /*Coin.model*/, (s32)pp_call_i(0x8008E26Cu, "iiii", "scene_node_create", 4, pp_ai((u32)(s32)pp_call_i(0x80092E2Cu, "iiii", "res_record_find_by_name", 4, pp_ai(0x80121DBCu), pp_ai(0), pp_ai((u32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1))), pp_ai(coin + 4 /*Coin.matrix*/), pp_ai((u32)(s16)-1), pp_ai(262144)));
                         pp_resource_set_color(pp_ld_s16(entity + 12 /*Entity.id*/ + 0 /*Id.part*/ + 2 /*.index*/), _fp + 12);
                     }
                 else
                     {
-                        pp_st_s32(coin + 0 /*Coin.model*/, (s32)pp_call_i(0x8008E26Cu, "iiii", "scene_node_create", 4, pp_ai((u32)(s32)pp_call_i(0x80092E2Cu, "iiii", "string_copy_format", 4, pp_ai(0x80121DCCu), pp_ai(0), pp_ai((u32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1))), pp_ai(coin + 4 /*Coin.matrix*/), pp_ai((u32)(s16)-1), pp_ai(262144)));
+                        pp_st_s32(coin + 0 /*Coin.model*/, (s32)pp_call_i(0x8008E26Cu, "iiii", "scene_node_create", 4, pp_ai((u32)(s32)pp_call_i(0x80092E2Cu, "iiii", "res_record_find_by_name", 4, pp_ai(0x80121DCCu), pp_ai(0), pp_ai((u32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1))), pp_ai(coin + 4 /*Coin.matrix*/), pp_ai((u32)(s16)-1), pp_ai(262144)));
                         pp_resource_set_color(pp_ld_s16(entity + 12 /*Entity.id*/ + 0 /*Id.part*/ + 2 /*.index*/), _fp + 16);
                     }
                 pp_st_u16(coin + 72 /*Coin.missing*/, 0);

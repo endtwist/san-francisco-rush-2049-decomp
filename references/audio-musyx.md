@@ -32,7 +32,7 @@ When the driver loads the sample directory it writes `0xB0000000 | (0x39B40 + of
 a cartridge (KSEG1) address. `rom_addr_to_pi` (0x8010FD60) makes such addresses as
 `(a & 0x0FFFFFFF) | 0xB0000000`; the PI side uses `devAddr & 0x0FFFFFFF` as the ROM offset. Sample
 lines and codebooks are fetched through the DMA-list thread (the request function pointer
-`*0x80038010` = `struct_init_and_call` 0x8010FD1C).
+`*0x80038010` = `dma_list_start` 0x8010FD1C).
 
 ## Audio files in the ROM
 
@@ -289,7 +289,7 @@ Opcodes (dispatch table 0x80123A8C):
 | 7 | stop everything and free both sound lists |
 | 8 | pause all sounds |
 | 9 | resume all sounds |
-| 10 | `music_track_control(+4, +8 * 1000.0, s8 +0xC, s8 +0xD)` |
+| 10 | `snd_master_volume_set(+4, +8 * 1000.0, s8 +0xC, s8 +0xD)` |
 | 11 | call 0x800954A8 with s8 +4 |
 | 12+ | nothing |
 
@@ -297,9 +297,9 @@ Sound nodes: +0 next, +0x10 state, +0x18 paused, +0x1A pending-command count, +0
 +0x3C voice handle.
 
 On every retrace the thread runs `sound_frame_update` (0x80098FB8): when s8 0x8011023C is set it calls
-`engine_sound_sync` and `sound_emitter_schedule`, rebuilds the priority tree from the playing and
+`sound_emitters_spatialize` and `sound_emitter_schedule`, rebuilds the priority tree from the playing and
 waiting lists (waiting sounds whose +25 byte is clear lose 1.0 from their start time each frame and
-are dropped below -10.0), walks the tree with `sound_position_update`, and sends the queued stop and
+are dropped below -10.0), walks the tree with `snd_voice_rank_apply`, and sends the queued stop and
 start commands.
 
 Game-side functions:
@@ -309,8 +309,8 @@ Game-side functions:
 | `snd_play` | 0x80092360 | Starts a sound effect, returns its handle. Arguments (sfx index, other key, duplicate mode, ...). Mode 0 starts regardless, 1 stops an old one with the same keys first, 2 drops the new request. Volume 1.0. Called from 37 places in the main code. |
 | `music_start` | 0x800979A0 | Starts song n: requests resource n + 10, pushes its group, `sndSeqPlayEx`. Does nothing while 0x80151960 is set or when the same song plays. Song handle 0x8011EAA0, song number 0x80151A6C. |
 | `music_stop` | 0x80096238 | `sndSeqStop`, `sndPopGroup`, releases the song's resource slot, handle -1. |
-| `music_track_control` | 0x80095528 | Sets the music master volume (`value * 127 * f32 0x80123A6C`) and / or the effects master volume (`value * 127`). |
-| `engine_sound_sync` | 0x80098AE4 | For each positioned emitter and each listener, gain falls linearly from near to far gain over the emitter's range; the summed gain is clamped to 0..1 and two pans to -1..1, then sent with `snd_params_set`. |
+| `snd_master_volume_set` | 0x80095528 | Sets the music master volume (`value * 127 * f32 0x80123A6C`) and / or the effects master volume (`value * 127`). |
+| `sound_emitters_spatialize` | 0x80098AE4 | For each positioned emitter and each listener, gain falls linearly from near to far gain over the emitter's range; the summed gain is clamped to 0..1 and two pans to -1..1, then sent with `snd_params_set`. |
 | `car_engine_sound_update` | 0x800E0050 | Engine sound layers of a car from its engine speed and load: rpm floored at 890 outside the race (state bit 0x400000 clear), two layers per car (sound sets at 0x80140420 + slot * 84), volume from an rpm ratio clamped to 0..2, pitch interpolated over three rpm breakpoints and scaled by load. Pitch follows the engine speed during a race. |
 
 Some sound effect numbers seen in the code: 0x27 and 0x28 for the menu cursor, 0x2D / 0x45 / 0x2F for
@@ -318,7 +318,7 @@ effect impacts by strength (1.0 or more, 0.5 or more, less), 98 to 100 random ex
 Engine idle uses samples 213 and 239.
 
 Before a game state change the menus usually send opcode 10 (volume) followed by a song start; for
-example the main menu starts song 6 with `music_track_control(1.0, 100 ms, 0, 1)`,
+example the main menu starts song 6 with `snd_master_volume_set(1.0, 100 ms, 0, 1)`,
 `(1.0, 50, 1, 0)` and `music_start(6, 1)`.
 
 ## The voice records the RSP mixes

@@ -226,8 +226,8 @@ static void differential(const MipsCpu *entry, const PPArg *args, uint32_t below
     if (entry) {          /* replicate the caller's outgoing stack args.
                            * coverage/3: slots 0..15 (the original copies 4..11):
                            * -O3 IPA callees read their first parameter from the
-                           * caller's home slot sp+0 (particle_system) and 13+-arg
-                           * functions read slot 12 (camera_follow_target). */
+                           * caller's home slot sp+0 (scene_node_model_draw) and 13+-arg
+                           * functions read slot 12 (tire_force_calc). */
         for (int i = 0; i < 16; i++)
             pp_st_u32(sp + 4 * i, pp_ld_u32((uint32_t)entry->r[29] + 4 * i));
     } else if (g_direct_ipa[0]) cpu_from_ipa(&r, g_info->sig, args);

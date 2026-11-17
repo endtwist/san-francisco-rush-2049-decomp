@@ -8,8 +8,8 @@
 # void(void) functions newly transformable in port.py 1.1 (static locals /
 # retail-addressed strings). States where REF faults (eret in the overlay /
 # interrupt-mask paths: mipsi has no exception return) are left out.
-direct tire_sound_update ${ROOT}/game/battle/fixtures/battle_k1.bin.gz
-direct tire_sound_update ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz
+direct venue_ids_init_and_spawn ${ROOT}/game/battle/fixtures/battle_k1.bin.gz
+direct venue_ids_init_and_spawn ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz
 direct pad_init ${ROOT}/game/frontend/fixtures/track.bin.gz
 direct pad_init ${ROOT}/game/frontend/fixtures/car.bin.gz
 # overlay loaders: only the already-loaded early return is reachable (the load
@@ -20,9 +20,9 @@ direct sync_maxpath_to_checkpoint ${ROOT}/game/frontend/fixtures/track.bin.gz
 # struct-by-value parameters (two 4-byte Color4 in a0, a1)
 direct text_shadow_set ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x11223344 0xA5B6C7D8
 direct text_shadow_set ${ROOT}/game/frontend/fixtures/track.bin.gz 0xFF000080 0x00FF0040
-# string_copy_format(NULL, ...) -> the strcpy("AAANULLOBJ") intrinsic path
-direct string_copy_format ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 0 -1 0
-direct string_copy_format ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 -1 0
+# res_record_find_by_name(NULL, ...) -> the strcpy("AAANULLOBJ") intrinsic path
+direct res_record_find_by_name ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 0 -1 0
+direct res_record_find_by_name ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 -1 0
 # snd_params_set (IPA a0,f22..f28) is only reached by zero-arg parents,
 # which pass values equal to the (all-zero) entity -> no-update path only. Its
 # o32 wrappers with a real value drive the update path through their static

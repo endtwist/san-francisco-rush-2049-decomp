@@ -1,7 +1,7 @@
 {
-"Effects_UpdateEmitters": {
+"view_records_update": {
 "subsystem": "effects",
-"file": "gen/effects/Effects_UpdateEmitters.c",
+"file": "gen/effects/view_records_update.c",
 "body": [
 12,
 40
@@ -106,9 +106,9 @@
 25
 ]
 },
-"Input_SetAnalogBounds": {
+"blit_slot_crop_set": {
 "subsystem": "input",
-"file": "gen/input/Input_SetAnalogBounds.c",
+"file": "gen/input/blit_slot_crop_set.c",
 "body": [
 12,
 48
@@ -157,9 +157,9 @@
 47
 ]
 },
-"Input_SetPadEnabledFlag": {
+"blit_slot_callback_flag_set": {
 "subsystem": "input",
-"file": "gen/input/Input_SetPadEnabledFlag.c",
+"file": "gen/input/blit_slot_callback_flag_set.c",
 "body": [
 12,
 28
@@ -188,9 +188,9 @@
 23
 ]
 },
-"Input_SetPadSecondaryFlag": {
+"blit_slot_flip_flag_set": {
 "subsystem": "input",
-"file": "gen/input/Input_SetPadSecondaryFlag.c",
+"file": "gen/input/blit_slot_flip_flag_set.c",
 "body": [
 12,
 28
@@ -412,9 +412,9 @@
 46
 ]
 },
-"camera_blend_between": {
+"ai_moving_body_slow_factor": {
 "subsystem": "camera",
-"file": "gen/camera/camera_blend_between.c",
+"file": "gen/camera/ai_moving_body_slow_factor.c",
 "body": [
 12,
 60
@@ -663,9 +663,9 @@
 ],
 "unexecuted": []
 },
-"camera_collision_check": {
+"voice_play_3d_checked": {
 "subsystem": "camera",
-"file": "gen/camera/camera_collision_check.c",
+"file": "gen/camera/voice_play_3d_checked.c",
 "body": [
 12,
 23
@@ -689,9 +689,9 @@
 19
 ]
 },
-"camera_dolly": {
+"tire_friction_circle": {
 "subsystem": "camera",
-"file": "gen/camera/camera_dolly.c",
+"file": "gen/camera/tire_friction_circle.c",
 "body": [
 12,
 230
@@ -998,9 +998,9 @@
 74
 ]
 },
-"camera_follow_target": {
+"tire_force_calc": {
 "subsystem": "camera",
-"file": "gen/camera/camera_follow_target.c",
+"file": "gen/camera/tire_force_calc.c",
 "body": [
 12,
 91
@@ -1141,9 +1141,9 @@
 47
 ]
 },
-"camera_lerp_position": {
+"level_object_pools_init": {
 "subsystem": "camera",
-"file": "gen/camera/camera_lerp_position.c",
+"file": "gen/camera/level_object_pools_init.c",
 "body": [
 13,
 64
@@ -1203,9 +1203,9 @@
 63
 ]
 },
-"camera_process_input": {
+"anim_object_start": {
 "subsystem": "camera",
-"file": "gen/camera/camera_process_input.c",
+"file": "gen/camera/anim_object_start.c",
 "body": [
 14,
 193
@@ -1436,9 +1436,9 @@
 42
 ]
 },
-"camera_reset": {
+"view_scene_nodes_create": {
 "subsystem": "camera",
-"file": "gen/camera/camera_reset.c",
+"file": "gen/camera/view_scene_nodes_create.c",
 "body": [
 12,
 41
@@ -1479,9 +1479,9 @@
 40
 ]
 },
-"camera_shake_start": {
+"tex_anim_init": {
 "subsystem": "camera",
-"file": "gen/camera/camera_shake_start.c",
+"file": "gen/camera/tex_anim_init.c",
 "body": [
 12,
 74
@@ -1711,9 +1711,9 @@
 56
 ]
 },
-"camera_smooth_lerp": {
+"car_effect_pools_init": {
 "subsystem": "camera",
-"file": "gen/camera/camera_smooth_lerp.c",
+"file": "gen/camera/car_effect_pools_init.c",
 "body": [
 12,
 39
@@ -1843,9 +1843,9 @@
 57
 ]
 },
-"camera_trigger_check": {
+"trk_surface_probe": {
 "subsystem": "camera",
-"file": "gen/camera/camera_trigger_check.c",
+"file": "gen/camera/trk_surface_probe.c",
 "body": [
 12,
 143
@@ -2131,9 +2131,9 @@
 76
 ]
 },
-"camera_update_d": {
+"gfx_lookat_build": {
 "subsystem": "camera",
-"file": "gen/camera/camera_update_d.c",
+"file": "gen/camera/gfx_lookat_build.c",
 "body": [
 13,
 63
@@ -2195,9 +2195,9 @@
 ],
 "unexecuted": []
 },
-"camera_zoom_fov": {
+"text_wrap_line_count": {
 "subsystem": "camera",
-"file": "gen/camera/camera_zoom_fov.c",
+"file": "gen/camera/text_wrap_line_count.c",
 "body": [
 13,
 116
@@ -3707,9 +3707,9 @@
 25
 ]
 },
-"car_lights_render": {
+"view_screen_point_unproject": {
 "subsystem": "physics",
-"file": "gen/physics/car_lights_render.c",
+"file": "gen/physics/view_screen_point_unproject.c",
 "body": [
 12,
 37
@@ -4044,9 +4044,9 @@
 21
 ]
 },
-"effect_spawn": {
+"input_and_ctrl_configs_reset": {
 "subsystem": "effects",
-"file": "gen/effects/effect_spawn.c",
+"file": "gen/effects/input_and_ctrl_configs_reset.c",
 "body": [
 12,
 32
@@ -4114,9 +4114,9 @@
 33
 ]
 },
-"engine_rpm_calc": {
+"scene_node_create_for_views": {
 "subsystem": "physics",
-"file": "gen/physics/engine_rpm_calc.c",
+"file": "gen/physics/scene_node_create_for_views.c",
 "body": [
 12,
 21
@@ -4137,9 +4137,9 @@
 20
 ]
 },
-"engine_torque_calc": {
+"venue_object_node_activate": {
 "subsystem": "physics",
-"file": "gen/physics/engine_torque_calc.c",
+"file": "gen/physics/venue_object_node_activate.c",
 "body": [
 13,
 59
@@ -4198,9 +4198,9 @@
 55
 ]
 },
-"entity_collision_detect": {
+"explosion_ring_update": {
 "subsystem": "track",
-"file": "gen/track/entity_collision_detect.c",
+"file": "gen/track/explosion_ring_update.c",
 "body": [
 12,
 73
@@ -4273,9 +4273,9 @@
 72
 ]
 },
-"entity_flag_check": {
+"event_free": {
 "subsystem": "battle",
-"file": "gen/battle/entity_flag_check.c",
+"file": "gen/battle/event_free.c",
 "body": [
 12,
 26
@@ -12112,9 +12112,9 @@
 55
 ]
 },
-"hud_render": {
+"car_effect_entities_update": {
 "subsystem": "hud",
-"file": "gen/hud/hud_render.c",
+"file": "gen/hud/car_effect_entities_update.c",
 "body": [
 16,
 269
@@ -12368,9 +12368,9 @@
 257
 ]
 },
-"hud_speed_display": {
+"snd_listener_voice_pools_init": {
 "subsystem": "hud",
-"file": "gen/hud/hud_speed_display.c",
+"file": "gen/hud/snd_listener_voice_pools_init.c",
 "body": [
 14,
 69
@@ -12431,9 +12431,9 @@
 68
 ]
 },
-"input_aux_handler": {
+"fe_screen_dispatch": {
 "subsystem": "frontend",
-"file": "gen/frontend/input_aux_handler.c",
+"file": "gen/frontend/fe_screen_dispatch.c",
 "body": [
 12,
 108
@@ -12541,9 +12541,9 @@
 107
 ]
 },
-"input_init_flag_get": {
+"frame_callbacks_run": {
 "subsystem": "input",
-"file": "gen/input/input_init_flag_get.c",
+"file": "gen/input/frame_callbacks_run.c",
 "body": [
 12,
 33
@@ -12576,9 +12576,9 @@
 32
 ]
 },
-"input_new_data_wrapper": {
+"blit_hide_set": {
 "subsystem": "input",
-"file": "gen/input/input_new_data_wrapper.c",
+"file": "gen/input/blit_hide_set.c",
 "body": [
 12,
 24
@@ -12603,9 +12603,9 @@
 20
 ]
 },
-"input_status_update": {
+"blit_slot_data_set": {
 "subsystem": "input",
-"file": "gen/input/input_status_update.c",
+"file": "gen/input/blit_slot_data_set.c",
 "body": [
 12,
 34
@@ -12639,9 +12639,9 @@
 ],
 "unexecuted": []
 },
-"listener_position_set": {
+"movcoll_restore_tag": {
 "subsystem": "objects",
-"file": "gen/objects/listener_position_set.c",
+"file": "gen/objects/movcoll_restore_tag.c",
 "body": [
 12,
 37
@@ -12678,9 +12678,9 @@
 36
 ]
 },
-"main_menu_render": {
+"snd_listeners_update": {
 "subsystem": "frontend",
-"file": "gen/frontend/main_menu_render.c",
+"file": "gen/frontend/snd_listeners_update.c",
 "body": [
 12,
 28
@@ -12708,9 +12708,9 @@
 ],
 "unexecuted": []
 },
-"math_utility": {
+"mat3_copy": {
 "subsystem": "objects",
-"file": "gen/objects/math_utility.c",
+"file": "gen/objects/mat3_copy.c",
 "body": [
 12,
 27
@@ -12737,9 +12737,9 @@
 ],
 "unexecuted": []
 },
-"menu_confirm_dialog": {
+"profile_progress_erase": {
 "subsystem": "frontend",
-"file": "gen/frontend/menu_confirm_dialog.c",
+"file": "gen/frontend/profile_progress_erase.c",
 "body": [
 12,
 44
@@ -12935,9 +12935,9 @@
 52
 ]
 },
-"menu_item_select": {
+"heap_block_resize": {
 "subsystem": "frontend",
-"file": "gen/frontend/menu_item_select.c",
+"file": "gen/frontend/heap_block_resize.c",
 "body": [
 14,
 182
@@ -13111,9 +13111,9 @@
 181
 ]
 },
-"menu_item_value_get": {
+"ghost_slot_bind_back_select": {
 "subsystem": "frontend",
-"file": "gen/frontend/menu_item_value_get.c",
+"file": "gen/frontend/ghost_slot_bind_back_select.c",
 "body": [
 19,
 226
@@ -13687,9 +13687,9 @@
 23
 ]
 },
-"menu_save_options": {
+"profile_slots_init": {
 "subsystem": "frontend",
-"file": "gen/frontend/menu_save_options.c",
+"file": "gen/frontend/profile_slots_init.c",
 "body": [
 14,
 73
@@ -13856,9 +13856,9 @@
 102
 ]
 },
-"menu_transition": {
+"ghost_entry_images_release": {
 "subsystem": "frontend",
-"file": "gen/frontend/menu_transition.c",
+"file": "gen/frontend/ghost_entry_images_release.c",
 "body": [
 16,
 152
@@ -14210,9 +14210,9 @@
 31
 ]
 },
-"object_byte71_set_sync": {
+"profile_mode_set": {
 "subsystem": "objects",
-"file": "gen/objects/object_byte71_set_sync.c",
+"file": "gen/objects/profile_mode_set.c",
 "body": [
 12,
 25
@@ -14603,9 +14603,9 @@
 18
 ]
 },
-"object_render": {
+"tex_image_load_emit": {
 "subsystem": "objects",
-"file": "gen/objects/object_render.c",
+"file": "gen/objects/tex_image_load_emit.c",
 "body": [
 12,
 1043
@@ -15648,9 +15648,9 @@
 1042
 ]
 },
-"object_render_cleanup": {
+"pak_note_image_release": {
 "subsystem": "objects",
-"file": "gen/objects/object_render_cleanup.c",
+"file": "gen/objects/pak_note_image_release.c",
 "body": [
 12,
 30
@@ -15680,9 +15680,9 @@
 29
 ]
 },
-"object_type1_create": {
+"snd_cmd_post_music_stop": {
 "subsystem": "frontend",
-"file": "gen/frontend/object_type1_create.c",
+"file": "gen/frontend/snd_cmd_post_music_stop.c",
 "body": [
 12,
 26
@@ -15708,9 +15708,9 @@
 25
 ]
 },
-"object_type7_create": {
+"snd_cmd_post_stop_all": {
 "subsystem": "frontend",
-"file": "gen/frontend/object_type7_create.c",
+"file": "gen/frontend/snd_cmd_post_stop_all.c",
 "body": [
 12,
 26
@@ -15764,9 +15764,9 @@
 25
 ]
 },
-"object_type_byte2_get": {
+"text_glyph_height": {
 "subsystem": "frontend",
-"file": "gen/frontend/object_type_byte2_get.c",
+"file": "gen/frontend/text_glyph_height.c",
 "body": [
 15,
 104
@@ -15978,9 +15978,9 @@
 ],
 "unexecuted": []
 },
-"track_geometry_process": {
+"scene_node_model_draw": {
 "subsystem": "track",
-"file": "gen/track/track_geometry_process.c",
+"file": "gen/track/scene_node_model_draw.c",
 "body": [
 15,
 1435
@@ -17403,9 +17403,9 @@
 1434
 ]
 },
-"particle_velocity_set": {
+"view_records_reset_all": {
 "subsystem": "physics",
-"file": "gen/physics/particle_velocity_set.c",
+"file": "gen/physics/view_records_reset_all.c",
 "body": [
 12,
 54
@@ -17459,9 +17459,9 @@
 ],
 "unexecuted": []
 },
-"particles_spawn_emitter": {
+"view_record_pos_to_player_node": {
 "subsystem": "effects",
-"file": "gen/effects/particles_spawn_emitter.c",
+"file": "gen/effects/view_record_pos_to_player_node.c",
 "body": [
 12,
 29
@@ -17491,9 +17491,9 @@
 26
 ]
 },
-"physics_collision_test": {
+"effect_entity_pool_init": {
 "subsystem": "physics",
-"file": "gen/physics/physics_collision_test.c",
+"file": "gen/physics/effect_entity_pool_init.c",
 "body": [
 12,
 38
@@ -17531,9 +17531,9 @@
 37
 ]
 },
-"physics_friction_apply": {
+"road_graph_link_build": {
 "subsystem": "physics",
-"file": "gen/physics/physics_friction_apply.c",
+"file": "gen/physics/road_graph_link_build.c",
 "body": [
 15,
 138
@@ -17873,9 +17873,9 @@
 114
 ]
 },
-"physics_velocity_clamp": {
+"road_node_section_find": {
 "subsystem": "physics",
-"file": "gen/physics/physics_velocity_clamp.c",
+"file": "gen/physics/road_node_section_find.c",
 "body": [
 13,
 75
@@ -17947,9 +17947,9 @@
 71
 ]
 },
-"physics_velocity_integrate_a": {
+"car_spark_update": {
 "subsystem": "physics",
-"file": "gen/physics/physics_velocity_integrate_a.c",
+"file": "gen/physics/car_spark_update.c",
 "body": [
 17,
 141
@@ -18071,9 +18071,9 @@
 135
 ]
 },
-"physics_velocity_integrate_b": {
+"car_spark_bottom_update": {
 "subsystem": "physics",
-"file": "gen/physics/physics_velocity_integrate_b.c",
+"file": "gen/physics/car_spark_bottom_update.c",
 "body": [
 18,
 156
@@ -18206,9 +18206,9 @@
 136
 ]
 },
-"physics_velocity_integrate_c": {
+"car_spark_update_tire2": {
 "subsystem": "physics",
-"file": "gen/physics/physics_velocity_integrate_c.c",
+"file": "gen/physics/car_spark_update_tire2.c",
 "body": [
 18,
 161
@@ -18346,9 +18346,9 @@
 136
 ]
 },
-"physics_velocity_integrate_d": {
+"car_spark_update_tire0": {
 "subsystem": "physics",
-"file": "gen/physics/physics_velocity_integrate_d.c",
+"file": "gen/physics/car_spark_update_tire0.c",
 "body": [
 18,
 161
@@ -18486,9 +18486,9 @@
 136
 ]
 },
-"physics_velocity_integrate_e": {
+"car_spark_update_tire3": {
 "subsystem": "physics",
-"file": "gen/physics/physics_velocity_integrate_e.c",
+"file": "gen/physics/car_spark_update_tire3.c",
 "body": [
 18,
 161
@@ -18626,9 +18626,9 @@
 136
 ]
 },
-"physics_velocity_integrate_f": {
+"car_spark_update_tire1": {
 "subsystem": "physics",
-"file": "gen/physics/physics_velocity_integrate_f.c",
+"file": "gen/physics/car_spark_update_tire1.c",
 "body": [
 18,
 161
@@ -19438,9 +19438,9 @@
 36
 ]
 },
-"resource_type_select": {
+"menu_input_sound_play": {
 "subsystem": "frontend",
-"file": "gen/frontend/resource_type_select.c",
+"file": "gen/frontend/menu_input_sound_play.c",
 "body": [
 12,
 21
@@ -19461,9 +19461,9 @@
 ],
 "unexecuted": []
 },
-"resource_type_select_simple": {
+"menu_input_sound_play_two_way": {
 "subsystem": "frontend",
-"file": "gen/frontend/resource_type_select_simple.c",
+"file": "gen/frontend/menu_input_sound_play_two_way.c",
 "body": [
 12,
 28
@@ -19633,9 +19633,9 @@
 76
 ]
 },
-"sound_pitch_diff_halved": {
+"text_center_x": {
 "subsystem": "frontend",
-"file": "gen/frontend/sound_pitch_diff_halved.c",
+"file": "gen/frontend/text_center_x.c",
 "body": [
 12,
 21
@@ -19679,9 +19679,9 @@
 ],
 "unexecuted": []
 },
-"sound_update_channel": {
+"text_font_tables_refresh": {
 "subsystem": "frontend",
-"file": "gen/frontend/sound_update_channel.c",
+"file": "gen/frontend/text_font_tables_refresh.c",
 "body": [
 14,
 94
@@ -19974,9 +19974,9 @@
 57
 ]
 },
-"tournament_unlock_check": {
+"ui_box_text_pair_set": {
 "subsystem": "frontend",
-"file": "gen/frontend/tournament_unlock_check.c",
+"file": "gen/frontend/ui_box_text_pair_set.c",
 "body": [
 12,
 47
@@ -22006,9 +22006,9 @@
 ],
 "unexecuted": []
 },
-"track_lighting_setup": {
+"results_stats_commit_by_mode": {
 "subsystem": "track",
-"file": "gen/track/track_lighting_setup.c",
+"file": "gen/track/results_stats_commit_by_mode.c",
 "body": [
 12,
 40
@@ -22268,9 +22268,9 @@
 ],
 "unexecuted": []
 },
-"transmission_ratio_get": {
+"venue_object_spawn_node": {
 "subsystem": "physics",
-"file": "gen/physics/transmission_ratio_get.c",
+"file": "gen/physics/venue_object_spawn_node.c",
 "body": [
 21,
 344

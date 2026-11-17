@@ -1,7 +1,7 @@
 /*
  * object_bytes23_sum — adds two small values.
  *
- * Returns the sum of the results of object_type_byte2_get and
+ * Returns the sum of the results of text_glyph_height and
  * object_type_byte3_get, as a 16-bit value.
  *
  * ROM: 0x800B7128 (72 bytes)
@@ -15,7 +15,7 @@ s16 pp_object_bytes23_sum(void)
 {
     {
         u8 first;
-        first = (u8)pp_call_i(0x800B3F00u, "", "object_type_byte2_get", 0);
+        first = (u8)pp_call_i(0x800B3F00u, "", "text_glyph_height", 0);
         return (s16)(first + (u8)pp_call_i(0x800B3F28u, "", "object_type_byte3_get", 0));
     }
 }

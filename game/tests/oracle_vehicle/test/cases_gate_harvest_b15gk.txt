@@ -1,6 +1,6 @@
-# entity_update_callback: b15g killgen (batch 15 lane G, ; dumps/b15G/killgen_w2.py, from )
-capture entity_update_callback ${ROOT}/dumps/physai/race/attract_full_4700.bin 800B0868 1 0 patch=w:80152BE0:43F3639B  # b15g killgen read2: kills ' + ' -> ' - ' line 78, 'pp_ld_u8(' -> 'pp_ld_s8(' line 75
-capture entity_update_callback ${ROOT}/dumps/physai/race/attract_full_4700.bin 800B0868 1 0 patch=w:801547F8:447A0000  # b15g killgen read2: kills ' + ' -> ' - ' line 78, 'pp_ld_u8(' -> 'pp_ld_s8(' line 75
-# camera_transform: b15g killgen (batch 15 lane G, ; dumps/b15G/killgen_w2.py, from )
-capture camera_transform ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 80098FB8 1 0 patch=w:80215B40:0  # b15g killgen read: kills ' != ' -> ' == ' line 128
-capture camera_transform ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 80098FB8 1 0 patch=w:80215B40:80000563  # b15g killgen read: kills ' != ' -> ' == ' line 128
+# car_explosion_particles_update: b15g killgen (batch 15 lane G, ; dumps/b15G/killgen_w2.py, from )
+capture car_explosion_particles_update ${ROOT}/dumps/physai/race/attract_full_4700.bin 800B0868 1 0 patch=w:80152BE0:43F3639B  # b15g killgen read2: kills ' + ' -> ' - ' line 78, 'pp_ld_u8(' -> 'pp_ld_s8(' line 75
+capture car_explosion_particles_update ${ROOT}/dumps/physai/race/attract_full_4700.bin 800B0868 1 0 patch=w:801547F8:447A0000  # b15g killgen read2: kills ' + ' -> ' - ' line 78, 'pp_ld_u8(' -> 'pp_ld_s8(' line 75
+# voices_update: b15g killgen (batch 15 lane G, ; dumps/b15G/killgen_w2.py, from )
+capture voices_update ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 80098FB8 1 0 patch=w:80215B40:0  # b15g killgen read: kills ' != ' -> ' == ' line 128
+capture voices_update ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 80098FB8 1 0 patch=w:80215B40:80000563  # b15g killgen read: kills ' != ' -> ' == ' line 128

@@ -1,7 +1,7 @@
 /*
  * phys_phase_b — pipeline phase B: tire forces and aerodynamic drag.
  *
- * For each wheel it builds a contact frame (phys_contact_impulse, with the steer angle
+ * For each wheel it builds a contact frame (wheel_contact_frame_build, with the steer angle
  * car+0x3B0 for the front wheels and 0 for the rear) and then a tire force
  * (tire_force) into car+0x64+12i; the two front forces' z is scaled by
  * 1 - throttle when negative. "Poor traction" for the rear wheels is derived from the
@@ -21,7 +21,7 @@
 static void wheel_frame(u32 car, u32 i, f32 steer)
 {
     u32 P = LDUW(car + 0);
-    pp_call_v(0x800BCEE4u, "iiifiiii", "contact_frame", 8, pp_ai(car + 0x40), pp_ai(car + 0x4C), pp_ai(P + 0x70 + 12 * i),
+    pp_call_v(0x800BCEE4u, "iiifiiii", "wheel_contact_frame_build", 8, pp_ai(car + 0x40), pp_ai(car + 0x4C), pp_ai(P + 0x70 + 12 * i),
               pp_af(steer), pp_ai(car + 0x2EC), pp_ai(car + 0x310 + 0x24 * i), pp_ai(car + 0x178 + 0x24 * i),
               pp_ai(car + 0x94 + 12 * i));
 }
@@ -29,7 +29,7 @@ static void wheel_frame(u32 car, u32 i, f32 steer)
 static void tire_force(u32 car, u32 i, u32 other, s32 poor)
 {
     u32 P = LDUW(car + 0);
-    pp_call_v(0x800BCBB8u, "iiiififfffffif", "tire_force", 14, pp_ai(car), pp_ai(car + 0x94 + 12 * i),
+    pp_call_v(0x800BCBB8u, "iiiififfffffif", "tire_force_calc", 14, pp_ai(car), pp_ai(car + 0x94 + 12 * i),
               pp_ai(car + 0x178 + 0x24 * i), pp_ai(car + 0x430 + 0x5C * i), pp_af(LDF(car + 0x3B4 + 4 * i)),
               pp_ai(car + 0x64 + 12 * i), pp_af(LDF(car + 0x5CC + 4 * i)), pp_af(LDF(car + 0x5CC + 4 * other)),
               pp_af(LDF(P + 4 * (6 + i))), pp_af(LDF(P + 4 * 10)), pp_af(LDF(P + 4 * (12 + i))),

@@ -43,7 +43,7 @@ s32 trk_node_visible(u32 node, s32 vp);
  * stretch ordinal chosen (-1 if none) for diagnostics (ROM returns void). */
 s32 trk_scenery_cull(s32 vp, const f32 pos[3], s32 force_all);
 
-/* Front half of 0x8009C8F0 (track_geometry_process): distance cull + LOD
+/* Front half of 0x8009C8F0 (scene_node_model_draw): distance cull + LOD
  * level choice for one node, case depth a2 == 0 (node position relative to
  * camera vp). Returns the chosen level display list (0 = node skipped) and
  * writes the distance the ROM stores at [0x80124EE8] to *dist_out. The DL

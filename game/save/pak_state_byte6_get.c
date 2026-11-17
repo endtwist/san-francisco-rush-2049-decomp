@@ -2,7 +2,7 @@
  * pak_state_byte6_get — returns byte 6 of a port's pak record.
  *
  * Byte 6 is set by pak_poll when osMotorInit succeeds on the port, that
- * is when a Rumble Pak is present; pak_thread_main tests it to drive the
+ * is when a Rumble Pak is present; rumble_thread_main tests it to drive the
  * motor.
  *
  * ROM: 0x80094FC4 (36 bytes)

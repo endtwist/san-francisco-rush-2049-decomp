@@ -1,5 +1,5 @@
 /*
- * phys_flag_reset — re-normalises the car's rotation matrix.
+ * car_orientation_renormalize — re-normalises the car's rotation matrix.
  *
  * For each of the three rows of the matrix at car+0x2EC, scales the row by
  * 1/|row| times a constant (three factors at 0x80124118, each slightly above 1).

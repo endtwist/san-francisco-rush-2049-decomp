@@ -30,7 +30,7 @@ void pp_car_model_slot_init(s32 index, s32 kind, u32 data)
                 pp_st_u32(0x8013FEE0u + (u32)index * 24u + 20 /*Slot24.data*/, data);
             }
         else
-            if (pp_call_i(0x800BAF98u, "i", "audio_output_setup", 1, pp_ai(0)) < 512)
+            if (pp_call_i(0x800BAF98u, "i", "heap_free_bytes", 1, pp_ai(0)) < 512)
                 {
                     for (i = 0; i < index; i++)
                         {

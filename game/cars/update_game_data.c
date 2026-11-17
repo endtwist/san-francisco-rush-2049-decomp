@@ -59,8 +59,8 @@ void pp_update_game_data(void)
                 pp_st_f32(m + 736 /*Model.f2E0*/ + 0 * 4u, (f32)0);
                 pp_st_f32(m + 736 /*Model.f2E0*/ + 1 * 4u, (f32)0);
                 pp_st_f32(m + 736 /*Model.f2E0*/ + 2 * 4u, (f32)0);
-                pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai(m + 1952 /*Model.uvs*/), pp_ai(gc + 44 /*CarData.dr_uvs*/));
-                pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai(m + 1952 /*Model.uvs*/), pp_ai(gc + 80 /*CarData.uvs2*/));
+                pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(m + 1952 /*Model.uvs*/), pp_ai(gc + 44 /*CarData.dr_uvs*/));
+                pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(m + 1952 /*Model.uvs*/), pp_ai(gc + 80 /*CarData.uvs2*/));
                 pp_st_f32(_fp + 8 + 0 * 4u, pp_ld_f32(m + 100 /*Model.force*/ + 0 * 12u + 0 * 4u) + pp_ld_f32(m + 100 /*Model.force*/ + 1 * 12u + 0 * 4u));
                 pp_st_f32(_fp + 8 + 1 * 4u, pp_ld_f32(m + 100 /*Model.force*/ + 0 * 12u + 1 * 4u) + pp_ld_f32(m + 100 /*Model.force*/ + 1 * 12u + 1 * 4u));
                 pp_st_f32(_fp + 8 + 2 * 4u, pp_ld_f32(m + 100 /*Model.force*/ + 0 * 12u + 2 * 4u) + pp_ld_f32(m + 100 /*Model.force*/ + 1 * 12u + 2 * 4u));

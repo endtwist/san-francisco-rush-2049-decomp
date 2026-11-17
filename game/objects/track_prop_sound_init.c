@@ -3,7 +3,7 @@
  *
  * With mode 0 the node is freed. While 0x801170FC is 0, on the first run (model
  * flag bit 1 clear) it picks 2, 1 or 0 from whether the model name contains
- * "BLU", "GRN" or neither, loads a sound bank for that colour (sound_bank_load)
+ * "BLU", "GRN" or neither, loads a sound bank for that colour (res_palette_find)
  * and stores it in the model's resource record (+56 of the 68-byte entry at
  * 0x8012E700), reads the team number that follows "_OFF" in the name (0 if
  * absent) into obj+4, and sets the flag. Every run it sets the object's
@@ -59,7 +59,7 @@ void pp_track_prop_sound_init(u32 obj, s16 mode)
                         {
                             i = 0;
                         }
-                r = (s32)pp_call_i(0x800B0F68u, "iiiii", "sound_bank_load", 5, pp_ai(pp_ld_u32(0x80118E08u + (u32)i * 4u)), pp_ai(_fp + 16), pp_ai(0), pp_ai((u32)(s32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1));
+                r = (s32)pp_call_i(0x800B0F68u, "iiiii", "res_palette_find", 5, pp_ai(pp_ld_u32(0x80118E08u + (u32)i * 4u)), pp_ai(_fp + 16), pp_ai(0), pp_ai((u32)(s32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1));
                 i = pp_ld_s16(m + 14 /*Model.id*/);
                 pp_st_s32(0x8012E700u + (u32)i * 68u + 56 /*Ent.sound*/, r);
                 p = pp_call_i(0x800A464Cu, "ii", "strstr", 2, pp_ai(pp_ld_u32(m + 108 /*Model.name*/)), pp_ai(0x80121DA8u));

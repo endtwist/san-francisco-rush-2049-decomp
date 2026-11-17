@@ -76,20 +76,20 @@ The table below lists the HUD callbacks and their visibility rules. "Player coun
 | Lap-time box | `hud_laptime_box_anim` | 0x80108154 | Player index at +0x2C. Hidden when the lap counter (0x80142740 + 4 * player) is 0, the clock is off, the car is finished or state bit 8 is set. |
 | Lap-time popup | `hud_laptime_popup_anim` | 0x801084D4 | A nine-glyph time for a player who just finished a lap, faded out over the last 3 seconds with `screen_fade_set(t * 255 / 3)`. |
 | Player name | `hud_player_name_anim` | 0x80106B3C | One name per player whose pak slot (0x80144030 + 772 * port) is not flagged, at the split-screen anchors 0x80115FA8. |
-| Coin icons | `hud_player_icons` | 0x800B7A40 | Two spinning 3D coin icons and their counts per player, when the coin display is on (0x80146113). Font 10 with one player, 12 otherwise. Spin angle 0x80116178. |
-| Icons task | `hud_icons_task` | 0x800B7FF8 | Per-frame task for race states 0x200000 / 0x400000: advances the coin spin angle and calls `hud_player_icons` for race kinds 0 to 4. |
+| Coin icons | `hud_coin_icons_draw` | 0x800B7A40 | Two spinning 3D coin icons and their counts per player, when the coin display is on (0x80146113). Font 10 with one player, 12 otherwise. Spin angle 0x80116178. |
+| Icons task | `hud_icons_task` | 0x800B7FF8 | Per-frame task for race states 0x200000 / 0x400000: advances the coin spin angle and calls `hud_coin_icons_draw` for race kinds 0 to 4. |
 | Wrong way | `AnimateWrongWay` | 0x80108AB0 | Not in game mode 5. A player counts as going the wrong way when the value at +0x364 of the race record is outside 0x801248C4..0x801248C8 while the race runs and the car is not finished. The warning is drawn after 2 seconds (flag 0x8013F2F8[i], start time 0x801543B8[i]). |
 | Finish panels | `hud_finish_panel_anim` | 0x80105EA8 | Counts finished players. With two or more and all finished it draws the centre banner box (0x80154360). For each finished player a result panel at anchor 0x80115F28, by game mode (0x8014A110): 4 a score line, 5 a time (m:ss.mmm) or fixed string, 6 a count, otherwise the position with best lap and time or team line. |
 | Insert Rumble Pak | `hud_rumble_insert_prompt` | 0x80106874 | INSERT RUMBLE PAK box (string table +904) for each player without a pak while the race runs. Font 11, or 12 when the text is wider than the screen. |
 | Pause confirm | `pause_confirm_draw` | 0x8010B9C8 | Visible while the pause kind (0x801170FC) is 7 or more: heading (string +0x360) and two choices a quarter width left and right of centre, selected one (0x80117354) in colour 1, the other in 0x16. |
 | Battle round text | `battle_round_text_draw` (`game/battle/`) | 0x8010B5D0 | Round text in battle mode. |
-| Text box helper | `game_timer_display` | 0x800FECA4 | Builds a text box once outside the front-end states (font 13). |
+| Text box helper | `audio_options_boxes_create_once` | 0x800FECA4 | Builds a text box once outside the front-end states (font 13). |
 
-`hud_render` (0x800CADA4) is a different kind of HUD work: it walks the puff list from 0x8013F1F0 and,
+`car_effect_entities_update` (0x800CADA4) is a different kind of HUD work: it walks the puff list from 0x8013F1F0 and,
 for puffs with flag 0x10, hides or shows their scene node per player view (view byte +0x35D) and scales
 them by the car's speed.
 
-`hud_speed_display` (0x800C84FC) sets up the two record pools behind the HUD lists: four list heads
+`snd_listener_voice_pools_init` (0x800C84FC) sets up the two record pools behind the HUD lists: four list heads
 (0x80146170, 0x80146188, 0x801461B0, 0x801461E8), numA records of 60 bytes and numB of 44 bytes.
 
 `time_to_digits` (0x800D2128) splits a number into digits. Format 99 gives three digits of the integer

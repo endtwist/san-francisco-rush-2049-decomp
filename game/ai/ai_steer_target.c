@@ -103,7 +103,7 @@ void ai_steer_target(u32 a_n)
         if (x < LDF(kp))
             STF(kp, x);
     }
-    pp_call_v(0x800BEE2Cu, "ii", "ai_catchup_scale", 2, pp_ai(car), pp_ai(kp));
+    pp_call_v(0x800BEE2Cu, "ii", "ai_moving_body_slow_factor", 2, pp_ai(car), pp_ai(kp));
     f32 k = LDF(kp);
     if (fabsf(t[0]) * 4.0f < fabsf(t[2])) {
         if (t[0] < 0.0f)

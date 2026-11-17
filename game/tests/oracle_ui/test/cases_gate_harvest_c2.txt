@@ -1,25 +1,25 @@
 # cleanup lane C2: designed lines (single-field edits of real captures, applied identically to ROM and port).
-# attract_or_transition: the three mode words 0x8015F738 / 0x80161380 cases; negative screen size 0x8002AFC0/C4 takes the signed-division fix-ups of the w/2, h/2, 3w/4 terms (layouts 0, 1, 2)
-entry attract_or_transition ${W2CAP}/dense/attract_or_transition_0.bin.gz ${W2CAP}/dense/attract_or_transition_0.regs patch=w:8015F738:1  # C2: mode word 0x8015F738 = 1
-entry attract_or_transition ${W2CAP}/dense/attract_or_transition_0.bin.gz ${W2CAP}/dense/attract_or_transition_0.regs patch=w:8015F738:2  # C2: mode word 0x8015F738 = 2
-entry attract_or_transition ${W2CAP}/dense/attract_or_transition_0.bin.gz ${W2CAP}/dense/attract_or_transition_0.regs patch=w:80161380:1  # C2: mode word 0x80161380 = 1
-entry attract_or_transition ${W2CAP}/dense/attract_or_transition_0.bin.gz ${W2CAP}/dense/attract_or_transition_0.regs patch=w:80161380:3  # C2: mode word 0x80161380 = 3
-entry attract_or_transition ${W2CAP}/dense/attract_or_transition_0.bin.gz ${W2CAP}/dense/attract_or_transition_0.regs patch=w:8002AFC0:FFFFFEC0,w:8002AFC4:FFFFFF20  # C2: negative screen width/height, layout 0
-direct attract_or_transition ${ROOT}/game/battle/fixtures/battle_k1.bin.gz patch=w:8002AFC0:FFFFFEC0,w:8002AFC4:FFFFFF20  # C2: negative screen width/height, layout 1 (battle split)
-entry attract_or_transition ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/attract_or_transition_5.bin.gz ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/attract_or_transition_5.regs patch=w:8002AFC0:FFFFFEC0,w:8002AFC4:FFFFFF20  # C2: negative screen width/height, layout 2 (3-player race)
-# debug_collision: the init arm counter wraps (os=1: the libultra stub set, a blocking receive in the callees), the exit request, the button / deadline exits (deadline = 0x8002EB9C - 0x8002EB64 < 1)
-entry debug_collision ${W2CAP}/effect/debug_collision_0.bin.gz ${W2CAP}/effect/debug_collision_0.regs os=1 patch=h:80114158:5  # C2: init arm, frame counter 5 -> 6: wraps at 6
-entry debug_collision ${W2CAP}/effect/debug_collision_0.bin.gz ${W2CAP}/effect/debug_collision_0.regs os=1 patch=h:80114158:3,b:80156994:0  # C2: init arm, flag 0x80156994 clear, counter 3 -> 4 (< 5)
-entry debug_collision ${W2CAP}/effect/debug_collision_0.bin.gz ${W2CAP}/effect/debug_collision_0.regs os=1 patch=h:80114158:4,b:80156994:0  # C2: init arm, flag clear, counter 4 -> 5: wraps at 5
-entry debug_collision ${W2CAP}/effect/debug_collision_0.bin.gz ${W2CAP}/effect/debug_collision_0.regs os=1  # C2: capture as is
-entry debug_collision ${W2CAP}/dense/debug_collision_1.bin.gz ${W2CAP}/dense/debug_collision_1.regs os=1 patch=b:80157244:1  # C2: exit request with sound handle
-entry debug_collision ${W2CAP}/dense/debug_collision_1.bin.gz ${W2CAP}/dense/debug_collision_1.regs os=1 patch=b:80157244:1,w:80114150:0  # C2: exit request, no sound handle
-entry debug_collision ${W2CAP}/dense/debug_collision_1.bin.gz ${W2CAP}/dense/debug_collision_1.regs os=1 patch=w:8015694C:3  # C2: button bits 3 with 0x80114154 set (capture): leave, selected
-entry debug_collision ${W2CAP}/dense/debug_collision_1.bin.gz ${W2CAP}/dense/debug_collision_1.regs os=1 patch=w:8015694C:2,w:80114150:0  # C2: button bit 1: leave, not selected, no handle
-entry debug_collision ${W2CAP}/dense/debug_collision_1.bin.gz ${W2CAP}/dense/debug_collision_1.regs os=1 patch=w:8015694C:1,h:80114158:5,w:8002EB64:10,w:8002EB9C:10  # C2: counter 5 and deadline passed: mode 2
-entry debug_collision ${W2CAP}/dense/debug_collision_1.bin.gz ${W2CAP}/dense/debug_collision_1.regs os=1 patch=w:8015694C:1,h:80114158:5,w:8002EB64:10,w:8002EB9C:20  # C2: counter 5, deadline not passed: mode 4
-entry debug_collision ${W2CAP}/dense/debug_collision_1.bin.gz ${W2CAP}/dense/debug_collision_1.regs os=1 patch=w:8015694C:0,w:8002EB64:10,w:8002EB9C:10  # C2: no buttons, deadline passed: leave
-entry debug_collision ${W2CAP}/dense/debug_collision_1.bin.gz ${W2CAP}/dense/debug_collision_1.regs os=1 patch=w:8015694C:4,b:80114154:0,w:8002EB64:10,w:8002EB9C:20  # C2: buttons but 0x80114154 clear, deadline not passed: stay
-entry debug_collision ${W2CAP}/effect/debug_collision_0.bin.gz ${W2CAP}/effect/debug_collision_0.regs os=1 patch=h:80114158:7FFF,b:80156994:0  # C2: init arm, counter 0x7FFF -> 0x8000: negative as the s16 the ROM reads (lh), so neither wrap test fires
-entry debug_collision ${W2CAP}/effect/debug_collision_0.bin.gz ${W2CAP}/effect/debug_collision_0.regs os=1 patch=w:8002AFB4:447A0000  # C2: init arm with tick rate 0x8002AFB4 = 1000.0, so the 30.0 passed to viScheduleTick shows in the deadline 0x8002EB9C
-entry attract_or_transition ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/attract_or_transition_5.bin.gz ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/attract_or_transition_5.regs patch=w:80073DC4:DEADBEEF  # C2: layout 2 with 0x80151AD0 == 3: the stale display-list word where the 15th command's w1 (0) goes (0x80073D50 + 14 * 8 + 4) set to 0xDEADBEEF, so a w1 written elsewhere shows
+# gfx_frame_begin: the three mode words 0x8015F738 / 0x80161380 cases; negative screen size 0x8002AFC0/C4 takes the signed-division fix-ups of the w/2, h/2, 3w/4 terms (layouts 0, 1, 2)
+entry gfx_frame_begin ${W2CAP}/dense/attract_or_transition_0.bin.gz ${W2CAP}/dense/attract_or_transition_0.regs patch=w:8015F738:1  # C2: mode word 0x8015F738 = 1
+entry gfx_frame_begin ${W2CAP}/dense/attract_or_transition_0.bin.gz ${W2CAP}/dense/attract_or_transition_0.regs patch=w:8015F738:2  # C2: mode word 0x8015F738 = 2
+entry gfx_frame_begin ${W2CAP}/dense/attract_or_transition_0.bin.gz ${W2CAP}/dense/attract_or_transition_0.regs patch=w:80161380:1  # C2: mode word 0x80161380 = 1
+entry gfx_frame_begin ${W2CAP}/dense/attract_or_transition_0.bin.gz ${W2CAP}/dense/attract_or_transition_0.regs patch=w:80161380:3  # C2: mode word 0x80161380 = 3
+entry gfx_frame_begin ${W2CAP}/dense/attract_or_transition_0.bin.gz ${W2CAP}/dense/attract_or_transition_0.regs patch=w:8002AFC0:FFFFFEC0,w:8002AFC4:FFFFFF20  # C2: negative screen width/height, layout 0
+direct gfx_frame_begin ${ROOT}/game/battle/fixtures/battle_k1.bin.gz patch=w:8002AFC0:FFFFFEC0,w:8002AFC4:FFFFFF20  # C2: negative screen width/height, layout 1 (battle split)
+entry gfx_frame_begin ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/attract_or_transition_5.bin.gz ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/attract_or_transition_5.regs patch=w:8002AFC0:FFFFFEC0,w:8002AFC4:FFFFFF20  # C2: negative screen width/height, layout 2 (3-player race)
+# attract_state_run: the init arm counter wraps (os=1: the libultra stub set, a blocking receive in the callees), the exit request, the button / deadline exits (deadline = 0x8002EB9C - 0x8002EB64 < 1)
+entry attract_state_run ${W2CAP}/effect/debug_collision_0.bin.gz ${W2CAP}/effect/debug_collision_0.regs os=1 patch=h:80114158:5  # C2: init arm, frame counter 5 -> 6: wraps at 6
+entry attract_state_run ${W2CAP}/effect/debug_collision_0.bin.gz ${W2CAP}/effect/debug_collision_0.regs os=1 patch=h:80114158:3,b:80156994:0  # C2: init arm, flag 0x80156994 clear, counter 3 -> 4 (< 5)
+entry attract_state_run ${W2CAP}/effect/debug_collision_0.bin.gz ${W2CAP}/effect/debug_collision_0.regs os=1 patch=h:80114158:4,b:80156994:0  # C2: init arm, flag clear, counter 4 -> 5: wraps at 5
+entry attract_state_run ${W2CAP}/effect/debug_collision_0.bin.gz ${W2CAP}/effect/debug_collision_0.regs os=1  # C2: capture as is
+entry attract_state_run ${W2CAP}/dense/debug_collision_1.bin.gz ${W2CAP}/dense/debug_collision_1.regs os=1 patch=b:80157244:1  # C2: exit request with sound handle
+entry attract_state_run ${W2CAP}/dense/debug_collision_1.bin.gz ${W2CAP}/dense/debug_collision_1.regs os=1 patch=b:80157244:1,w:80114150:0  # C2: exit request, no sound handle
+entry attract_state_run ${W2CAP}/dense/debug_collision_1.bin.gz ${W2CAP}/dense/debug_collision_1.regs os=1 patch=w:8015694C:3  # C2: button bits 3 with 0x80114154 set (capture): leave, selected
+entry attract_state_run ${W2CAP}/dense/debug_collision_1.bin.gz ${W2CAP}/dense/debug_collision_1.regs os=1 patch=w:8015694C:2,w:80114150:0  # C2: button bit 1: leave, not selected, no handle
+entry attract_state_run ${W2CAP}/dense/debug_collision_1.bin.gz ${W2CAP}/dense/debug_collision_1.regs os=1 patch=w:8015694C:1,h:80114158:5,w:8002EB64:10,w:8002EB9C:10  # C2: counter 5 and deadline passed: mode 2
+entry attract_state_run ${W2CAP}/dense/debug_collision_1.bin.gz ${W2CAP}/dense/debug_collision_1.regs os=1 patch=w:8015694C:1,h:80114158:5,w:8002EB64:10,w:8002EB9C:20  # C2: counter 5, deadline not passed: mode 4
+entry attract_state_run ${W2CAP}/dense/debug_collision_1.bin.gz ${W2CAP}/dense/debug_collision_1.regs os=1 patch=w:8015694C:0,w:8002EB64:10,w:8002EB9C:10  # C2: no buttons, deadline passed: leave
+entry attract_state_run ${W2CAP}/dense/debug_collision_1.bin.gz ${W2CAP}/dense/debug_collision_1.regs os=1 patch=w:8015694C:4,b:80114154:0,w:8002EB64:10,w:8002EB9C:20  # C2: buttons but 0x80114154 clear, deadline not passed: stay
+entry attract_state_run ${W2CAP}/effect/debug_collision_0.bin.gz ${W2CAP}/effect/debug_collision_0.regs os=1 patch=h:80114158:7FFF,b:80156994:0  # C2: init arm, counter 0x7FFF -> 0x8000: negative as the s16 the ROM reads (lh), so neither wrap test fires
+entry attract_state_run ${W2CAP}/effect/debug_collision_0.bin.gz ${W2CAP}/effect/debug_collision_0.regs os=1 patch=w:8002AFB4:447A0000  # C2: init arm with tick rate 0x8002AFB4 = 1000.0, so the 30.0 passed to viScheduleTick shows in the deadline 0x8002EB9C
+entry gfx_frame_begin ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/attract_or_transition_5.bin.gz ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/attract_or_transition_5.regs patch=w:80073DC4:DEADBEEF  # C2: layout 2 with 0x80151AD0 == 3: the stale display-list word where the 15th command's w1 (0) goes (0x80073D50 + 14 * 8 + 4) set to 0xDEADBEEF, so a w1 written elsewhere shows

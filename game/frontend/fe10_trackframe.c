@@ -211,7 +211,7 @@ void fe_track_venue_load(void)
     } else if (vc >= 6 && vc < 0x12) {
         if (pp_ld_s32(0x803B8284u) == -1) {
             u32 l = lang();
-            u32 str = CI(0x80092E2Cu, "iiii", "string_copy_format", 4, A(pp_ld_u32(0x803B7738u + 4u * (u32)vc)), A(0), A(l), A(1));
+            u32 str = CI(0x80092E2Cu, "iiii", "res_record_find_by_name", 4, A(pp_ld_u32(0x803B7738u + 4u * (u32)vc)), A(0), A(l), A(1));
             u32 h = CI(0x8008E398u, "iiii", "sign_extend_call", 4, A(str), A(0x803BAC30u), A(0xFFFFFFFFu), A(0));
             pp_st_u32(0x803B8284u, h);
             CV(0x8008B32Cu, "iif", "mat3_scale", 3, A(IDENT), A(0x803BAC30u), pp_af(2.0f));
@@ -317,7 +317,7 @@ void fe_track_venue_anim(void)
         f32 f4 = f22 - f20, f0 = F(0x803B8350u);
         f32 f6 = F(S0 + t9 * 0x48u + 0xC) * f4;
         f32 f10 = f0 * f20;
-        CV(0x8009EB10u, "fi", "gfx_setup_fc", 2, pp_af(f6 + f10), A(S2));
+        CV(0x8009EB10u, "fi", "mat3_rows_rotate_y", 2, pp_af(f6 + f10), A(S2));
     }
     f20 = F(S3);
     const f32 f24 = F(0x803B92DCu);
@@ -333,7 +333,7 @@ void fe_track_venue_anim(void)
         f32 f4 = f22 - f20, f0 = F(0x803B8350u);
         f32 f8 = F(S0 + t8 * 0x48u + 0xC) * f4;
         f32 f6 = f0 * f20;
-        CV(0x8009EB10u, "fi", "gfx_setup_fc", 2, pp_af(f8 + f6), A(S4));
+        CV(0x8009EB10u, "fi", "mat3_rows_rotate_y", 2, pp_af(f8 + f6), A(S4));
     }
     {
         f20 = F(S3);
@@ -734,7 +734,7 @@ void fe_track_frame(void)
         const u32 V = 0x803B9A90u;
         f32 f0 = F(V + 4);
         SF(V + 4, f0 + (((f4 - 5.0f) - f0) / 10.0f) * f18);
-        CV(0x8008D6B0u, "ii", "math_utility", 2, A(IDENT), A(fp + 0x5C));
+        CV(0x8008D6B0u, "ii", "mat3_copy", 2, A(IDENT), A(fp + 0x5C));
     }
     CV(0x80090E9Cu, "fi", "mat3_rotate_y", 2, pp_af(F(0x803B8290u)), A(fp + 0x5C));
     pp_st_f32(fp + 0x10, 2.5f);

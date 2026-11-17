@@ -25,7 +25,7 @@ void pp_music_start(s32 arg0, s32 arg1)
                     {
                         pp_st_s32(0x80151AD4u, (s32)pp_call_i(0x80097798u, "iiiii", "res_request", 5, pp_ai((u32)(arg0 + 10)), pp_ai(0), pp_ai(0), pp_ai(0), pp_ai(0)));
                         pp_call_v(0x8009638Cu, "i", "res_slot_activate", 1, pp_ai((u32)pp_ld_s32(0x80151AD4u)));
-                        pp_st_u32(0x80151ADCu, pp_call_i(0x80096298u, "i", "slot_value_get", 1, pp_ai((u32)pp_ld_s32(0x80151AD4u))));
+                        pp_st_u32(0x80151ADCu, pp_call_i(0x80096298u, "i", "res_slot_data_get", 1, pp_ai((u32)pp_ld_s32(0x80151AD4u))));
                         e = 0x8011F070u + (u32)arg0 * 4u;
                         (s32)pp_call_i(0x8001536Cu, "iiiii", "sndPushGroup", 5, pp_ai(pp_ld_u32(0x80152464u)), pp_ai(pp_ld_u16(e + 2 /*SeqEntry.h2*/)), pp_ai(pp_ld_u32(0x801525FCu)), pp_ai(pp_ld_u32(0x80152690u)), pp_ai(pp_ld_u32(0x801526D8u)));
                         pp_st_s32(0x8011EAA0u, (s32)pp_call_i(0x800156E8u, "iiii", "sndSeqPlayEx", 4, pp_ai(pp_ld_u16(e + 2 /*SeqEntry.h2*/)), pp_ai((u16)arg0), pp_ai(pp_ld_u32(0x80151ADCu)), pp_ai(0)));

@@ -11,7 +11,7 @@
 static void page_setup(u32 v0)
 {
     u32 a3 = pp_ld_u16(v0 + 0x10), v1 = pp_ld_u16(v0 + 0x12);
-    pp_call_v(0x80087A08u, "iiiiiiiiiii", "object_render", 11, pp_ai(pp_ld_u32(v0 + 0x18)),
+    pp_call_v(0x80087A08u, "iiiiiiiiiii", "tex_image_load_emit", 11, pp_ai(pp_ld_u32(v0 + 0x18)),
               pp_ai(pp_ld_u16(0x80149B0Au)), pp_ai(pp_ld_u16(0x80149B2Au)), pp_ai(a3), pp_ai(v1),
               pp_ai(0), pp_ai(0), pp_ai(a3 - 1), pp_ai(v1 - 1), pp_ai(0), pp_ai(0));
 }
@@ -37,7 +37,7 @@ void pp_text_glyphs_emit(u32 s0in, u32 s2in)
     u32 s6 = 0;
     const u32 S1 = 0x80149B88u, S5 = 0x801497F0u, S7 = 0x80149B70u, FP = 0x80149800u;
 
-    pp_call_v(0x800B3D18u, "i", "sound_update_channel", 1, pp_ai(0));          /* t0 = 0 */
+    pp_call_v(0x800B3D18u, "i", "text_font_tables_refresh", 1, pp_ai(0));          /* t0 = 0 */
     pp_call_v(0x8008A3E4u, "iiii", "ui_clip_rect_set", 4, pp_ai(0), pp_ai(0),
               pp_ai(pp_ld_u32(0x8002AFC0u) - 1), pp_ai(pp_ld_u32(0x8002AFC4u) - 1));
     pp_call_v(0x800878E0u, "i", "ui_draw_flags_set", 1, pp_ai(pp_ld_u32(S1)));

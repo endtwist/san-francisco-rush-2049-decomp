@@ -311,7 +311,7 @@ void fe_mainui_frame(void)
                     (void)CI(0x80092360u, "iiii", "snd_play", 4, A(0x2A), A(0), A(1), A(0));
                 } else {
                     u32 k = pp_ld_u8(rec + 1);
-                    CV(0x800B5FC4u, "i", "resource_type_select", 1, A(e));
+                    CV(0x800B5FC4u, "i", "menu_input_sound_play", 1, A(e));
                     if (k != 5) {
                         u32 c = pp_ld_u32(rec + 0x48);
                         u32 src = c != 0 ? pp_ld_u32(c) : pp_ld_u32(0x80146150u + 4u * k);
@@ -339,7 +339,7 @@ void fe_mainui_frame(void)
     if (pp_ld_s8(0x80157244u) == 0 && pp_ld_u32(DONE) == 0) return;
     CV(0x800D7DC4u, "", "fe_mainui_close", 0);
     if ((pp_ld_u32(STATE) & SMASK) == 0) {
-        CV(0x800B45BCu, "i", "sound_handles_clear", 1, A(0));
+        CV(0x800B45BCu, "i", "ui_boxes_release_all", 1, A(0));
         CV(0x800B4FB0u, "i", "pause_panel_setup", 1, A(1));
     }
 }
@@ -546,8 +546,8 @@ void fe_mainui_setup(u32 p32)
         if (pp_ld_s32(s0 + 4) != -1) continue;
         u32 s1 = s0 + 0xC;
         u32 m = 1u << ((u32)p & 31);
-        CV(0x8008D6B0u, "ii", "math_utility", 2, A(ORIGIN), A(s1));
-        u32 s = CI(0x80092E2Cu, "iiii", "string_copy_format", 4, A(pp_ld_u32(0x8011196Cu + 4u * pp_ld_u32(s0))), A(0), A(lang()), A(1));
+        CV(0x8008D6B0u, "ii", "mat3_copy", 2, A(ORIGIN), A(s1));
+        u32 s = CI(0x80092E2Cu, "iiii", "res_record_find_by_name", 4, A(pp_ld_u32(0x8011196Cu + 4u * pp_ld_u32(s0))), A(0), A(lang()), A(1));
         u32 id = pp_ld_u32(s0);
         u32 fl = id == 0 || id == 1 || id == 2 || id == 9 || id == 10 ? 0x42000u : 0;
         u32 h = CI(0x8008E26Cu, "iiii", "scene_node_create", 4, A(s), A(s1), A(0xFFFFFFFFu), A(fl));
@@ -561,7 +561,7 @@ void fe_mainui_setup(u32 p32)
     s0 = BOARD(p);
     CV(0x8008D870u, "iii", "scene_node_tex_set", 3, A((u32)(s32)pp_ld_s16(s0 + 0x346)), A(v), A(0xFFFFFFFFu));
     u32 s1 = s0 + 0x34C;
-    CV(0x8008D6B0u, "ii", "math_utility", 2, A(ORIGIN), A(s1));
+    CV(0x8008D6B0u, "ii", "mat3_copy", 2, A(ORIGIN), A(s1));
     f32 f24 = pp_ld_f32(0x801241FCu);
     CV(0x800B5898u, "fi", "mat3_tilt_x", 2, AF(f24), A(s1));
     pp_st_f32(s0 + 0x370, 0.0f);
@@ -579,7 +579,7 @@ void fe_mainui_setup(u32 p32)
     v = CI(0x800B24ECu, "iiiii", "MBOX_FindTexture_Err", 5, A(0x8012026Cu), A(fp + 0x66), A(0), A(lang()), A(1));
     CV(0x8008D870u, "iii", "scene_node_tex_set", 3, A((u32)(s32)pp_ld_s16(s0 + 0x3C6)), A(v), A(0xFFFFFFFFu));
     s1 = s0 + 0x3CC;
-    CV(0x8008D6B0u, "ii", "math_utility", 2, A(ORIGIN), A(s1));
+    CV(0x8008D6B0u, "ii", "mat3_copy", 2, A(ORIGIN), A(s1));
     CV(0x800B5898u, "fi", "mat3_tilt_x", 2, AF(f24), A(s1));
     pp_st_f32(s0 + 0x3F0, pp_ld_f32(0x80124200u));
     if (pp_ld_s16(NPL) >= 2) pp_st_f32(s0 + 0x3F4, pp_ld_f32(0x80124204u));
@@ -592,7 +592,7 @@ void fe_mainui_setup(u32 p32)
     pp_st_f32(s0 + 0x3F8, f22);
     CV(0x8008B32Cu, "iif", "mat3_scale", 3, A(s1), A(s1), AF(fbits(0x3F000000u)));
     s1 = s0 + 0x40C;
-    CV(0x8008D6B0u, "ii", "math_utility", 2, A(ORIGIN), A(s1));
+    CV(0x8008D6B0u, "ii", "mat3_copy", 2, A(ORIGIN), A(s1));
     CV(0x800B5898u, "fi", "mat3_tilt_x", 2, AF(f24), A(s1));
     pp_st_f32(s0 + 0x430, pp_ld_f32(0x8012420Cu));
     if (pp_ld_s16(NPL) >= 2) pp_st_f32(s0 + 0x434, pp_ld_f32(0x80124210u));
@@ -605,7 +605,7 @@ void fe_mainui_setup(u32 p32)
     pp_st_f32(s0 + 0x434, b);
     pp_st_u32(0x80154618u + 4u * (u32)q, 1);
     pp_st_u32(0x80154630u + 4u * (u32)q, 1);
-    CV(0x800B82C8u, "", "particle_velocity_set", 0);
+    CV(0x800B82C8u, "", "view_records_reset_all", 0);
 }
 
 /* 0x800D7D40: release the 17 column objects of player s4, board not built */

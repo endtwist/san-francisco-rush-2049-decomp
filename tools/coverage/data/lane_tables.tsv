@@ -181,7 +181,7 @@ ovl1	0x803A1EAC	V3		fe10:61	0
 *	0x800C8B8C	V3	voice_manager_start	B:28	0
 *	0x800E73D8	V3	pad_read	B:29	0
 *	0x800FD464	V3	game_loop	B:30	0
-ovl1	0x8038A400	V3	fe_title_screen	B:31	0
+ovl1	0x8038A400	V3	fe_pak_check_screen	B:31	0
 ovl1	0x8038F454	V3	fe_after_title_screen	B:32	0
 ovl1	0x8038F648	V3	unl_cheat_code_step	B:33	0
 ovl1	0x8038F744	V3	fe_menu_row_enabled	B:34	0
@@ -208,7 +208,7 @@ ovl1	0x803A6A28	V3	fe_startup_text	B:54	0
 ovl1	0x803ADDA8	V3	fe_menu_draw_3d	B:55	0
 ovl1	0x803AE1C0	V3	fe_menu_draw	B:56	0
 ovl1	0x803AE51C	V3	fe_after_title_text	B:57	0
-ovl1	0x803AF744	V3	fe_title_text	B:58	0
+ovl1	0x803AF744	V3	fe_pak_check_text	B:58	0
 *	0x8000BE70	V3	osAiSetNextBuffer	B:59	0
 *	0x8010761C	V3	hud_race_clock	B:60	32
 *	0x800B4360	V3	text_sprintf	B:61	0
@@ -228,7 +228,7 @@ ovl1	0x803A5948	V3	fe_cir_draw	fe10:67	0
 *	0x8008AD48	V3	race_load_cmp_name4	L:5	0
 *	0x80096130	V3	res_slot_release	L:6	0
 *	0x800AEB54	V3	race_frame_human_visibility	L:7	0
-*	0x800AD4C8	V3	race_frame_edge_near	L:8	0
+*	0x800AD4C8	V3	trk_edge_near	L:8	0
 *	0x80100E58	V3	results_standings_race_draw	L:9	18
 *	0x80102F30	V3	results_laptimes_draw	L:10	27
 *	0x800D510C	V3	ghost_race_setup	L:11	0

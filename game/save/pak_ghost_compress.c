@@ -66,7 +66,7 @@ u32 pp_pak_ghost_compress(u32 arg0, u32 arg1)
         sp60 = temp_v0;
         temp_s2_4 = pp_ld_u32(temp_v0);
         (s32)pp_call_i(0x80002790u, "iii", "func_80002790", 3, pp_ai(temp_s2_4), pp_ai(0), pp_ai(44));
-        temp_v0_3 = (u32)(s32)pp_call_i(0x800974ECu, "ii", "heap_alloc_clear", 2, pp_ai(0), pp_ai((u32)(sp50 + 88)));
+        temp_v0_3 = (u32)(s32)pp_call_i(0x800974ECu, "ii", "heap_handle_alloc", 2, pp_ai(0), pp_ai((u32)(sp50 + 88)));
         pp_st_u32(temp_s2_4 + 40 * 1u, temp_v0_3);
         (s32)pp_call_i(0x80007C68u, "iii", "func_80007c68", 3, pp_ai(pp_ld_u32(temp_v0_3)), pp_ai(arg0), pp_ai(88));
         pp_st_s8(pp_ld_u32(pp_ld_u32(temp_s2_4 + 40 * 1u)) + 4 * 1u, 17);

@@ -7,17 +7,17 @@
  * plays the confirm sound (0x800B5FC4) and sets 0x8011063C to 2 (leave). Button
  * 0x2 on row 2 posts a sound command and starts the chosen song. 0x400 / 0x800
  * move the selected row (0x80110638, 0..3, wrapping) and play the
- * audio_distance_atten sound. 0x1000 / 0x2000 change the selected row's
+ * menu_input_sound_updown sound. 0x1000 / 0x2000 change the selected row's
  * setting: row 0 option byte 13 and row 1 option byte 12 (both 0..10,
  * wrapping), row 2 the song number (0x80110640, 0..13, also stored in
  * 0x80110644 and option byte 14, and the song is started), row 3 toggles option
  * byte 15 and posts snd_cmd_music_fade_post. Volume changes go through
- * speed_set. The options array is opt (0x80146108).
+ * snd_master_volume_queue. The options array is opt (0x80146108).
  *
  * Every frame it then runs audio_options_anim and, in the modes selected by
- * debug_flags & 0x7C0000, flips byte 0x8011064C and calls credits_scroll when
+ * debug_flags & 0x7C0000, flips byte 0x8011064C and calls audio_options_title_box_set when
  * the player's flag changes. When abort_flag is set or the leave value is
- * non-zero it calls credits_screen and either sets gstate_next to 4 / 16 (in
+ * non-zero it calls audio_options_exit and either sets gstate_next to 4 / 16 (in
  * the any_edge modes) or calls pause_panel_setup(1).
  *
  * ROM: 0x800D7634 (1804 bytes)
@@ -69,7 +69,7 @@ void pp_audio_options_input(void)
             }
         if (var_a0 & 5)
             {
-                (s32)pp_call_i(0x800B5FC4u, "i", "resource_type_select", 1, pp_ai((u32)var_a0));
+                (s32)pp_call_i(0x800B5FC4u, "i", "menu_input_sound_play", 1, pp_ai((u32)var_a0));
                 pp_st_s32(0x8011063Cu, 2);
             }
         else
@@ -83,7 +83,7 @@ void pp_audio_options_input(void)
                             pp_st_s8((u32)temp_v0 + 2 * 1u, 1);
                             (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
                             (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801427A8u), pp_ai((u32)spD4), pp_ai(0));
-                            pp_call_v(0x800C9210u, "ffii", "speed_set", 4, pp_af((f32)(s8)pp_ld_u8(0x80146108u + 12 /*.unk0C*/) / 1.0e1f), pp_af(pp_ld_f32(0x801241D4u)), pp_ai(1), pp_ai(0));
+                            pp_call_v(0x800C9210u, "ffii", "snd_master_volume_queue", 4, pp_af((f32)(s8)pp_ld_u8(0x80146108u + 12 /*.unk0C*/) / 1.0e1f), pp_af(pp_ld_f32(0x801241D4u)), pp_ai(1), pp_ai(0));
                             if (pp_ld_s32(0x80110640u) < 12)
                                 {
                                     pp_call_v(0x800C9194u, "ii", "sync_entry_register", 2, pp_ai((u32)pp_ld_s32(0x80110640u)), pp_ai(1));
@@ -111,7 +111,7 @@ void pp_audio_options_input(void)
                                 var_a2 = -1;
                             }
                         spE8 = var_a2;
-                        (s32)pp_call_i(0x800B5F4Cu, "i", "audio_distance_atten", 1, pp_ai((u32)var_a0));
+                        (s32)pp_call_i(0x800B5F4Cu, "i", "menu_input_sound_updown", 1, pp_ai((u32)var_a0));
                         var_v1 = pp_ld_s32(0x80110638u);
                         do
                             {
@@ -133,7 +133,7 @@ void pp_audio_options_input(void)
                         while (1 == 0);
                         if (var_v1 == 1 || var_v1 == 2)
                             {
-                                pp_call_v(0x800C9210u, "ffii", "speed_set", 4, pp_af((f32)(s8)pp_ld_u8(0x80146108u + 12 /*.unk0C*/) / 1.0e1f), pp_af(pp_ld_f32(0x801241D8u)), pp_ai(1), pp_ai(0));
+                                pp_call_v(0x800C9210u, "ffii", "snd_master_volume_queue", 4, pp_af((f32)(s8)pp_ld_u8(0x80146108u + 12 /*.unk0C*/) / 1.0e1f), pp_af(pp_ld_f32(0x801241D8u)), pp_ai(1), pp_ai(0));
                                 if (pp_ld_s32(0x80110640u) < 12)
                                     {
                                         pp_call_v(0x800C9194u, "ii", "sync_entry_register", 2, pp_ai((u32)pp_ld_s32(0x80110640u)), pp_ai(1));
@@ -161,7 +161,7 @@ void pp_audio_options_input(void)
                                     var_a3 = -1;
                                 }
                             spE4 = var_a3;
-                            (s32)pp_call_i(0x800B5F88u, "i", "audio_doppler", 1, pp_ai((u32)var_a0));
+                            (s32)pp_call_i(0x800B5F88u, "i", "menu_input_sound_leftright", 1, pp_ai((u32)var_a0));
                             switch (pp_ld_s32(0x80110638u))
                                 {
                                     case 0:
@@ -175,7 +175,7 @@ void pp_audio_options_input(void)
                                             {
                                                 pp_st_u8(0x80146108u + 13u, 10);
                                             }
-                                    pp_call_v(0x800C9210u, "ffii", "speed_set", 4, pp_af((f32)(s8)pp_ld_u8(0x80146108u + 13u) / 1.0e1f), pp_af(pp_ld_f32(0x801241DCu)), pp_ai(0), pp_ai(1));
+                                    pp_call_v(0x800C9210u, "ffii", "snd_master_volume_queue", 4, pp_af((f32)(s8)pp_ld_u8(0x80146108u + 13u) / 1.0e1f), pp_af(pp_ld_f32(0x801241DCu)), pp_ai(0), pp_ai(1));
                                     break;
                                     case 1:
                                         pp_st_u8(0x80146108u + 12 /*.unk0C*/, (u8)((s8)pp_ld_u8(0x80146108u + 12 /*.unk0C*/) + var_a3));
@@ -188,7 +188,7 @@ void pp_audio_options_input(void)
                                             {
                                                 pp_st_u8(0x80146108u + 12 /*.unk0C*/, 10);
                                             }
-                                    pp_call_v(0x800C9210u, "ffii", "speed_set", 4, pp_af((f32)(s8)pp_ld_u8(0x80146108u + 12 /*.unk0C*/) / 1.0e1f), pp_af(pp_ld_f32(0x801241E0u)), pp_ai(1), pp_ai(0));
+                                    pp_call_v(0x800C9210u, "ffii", "snd_master_volume_queue", 4, pp_af((f32)(s8)pp_ld_u8(0x80146108u + 12 /*.unk0C*/) / 1.0e1f), pp_af(pp_ld_f32(0x801241E0u)), pp_ai(1), pp_ai(0));
                                     break;
                                     case 2:
                                         spE4 = var_a3;
@@ -214,7 +214,7 @@ void pp_audio_options_input(void)
                                             }
                                     pp_st_s32(0x80110644u, var_a0_2);
                                     pp_st_u8(0x80146108u + 14 /*.unk0E*/, (u8)var_a0_2);
-                                    pp_call_v(0x800C9210u, "ffii", "speed_set", 4, pp_af((f32)(s8)pp_ld_u8(0x80146108u + 12 /*.unk0C*/) / 1.0e1f), pp_af(pp_ld_f32(0x801241E4u)), pp_ai(1), pp_ai(0));
+                                    pp_call_v(0x800C9210u, "ffii", "snd_master_volume_queue", 4, pp_af((f32)(s8)pp_ld_u8(0x80146108u + 12 /*.unk0C*/) / 1.0e1f), pp_af(pp_ld_f32(0x801241E4u)), pp_ai(1), pp_ai(0));
                                     if (pp_ld_s32(0x80110640u) < 12)
                                         {
                                             pp_call_v(0x800C9194u, "ii", "sync_entry_register", 2, pp_ai((u32)pp_ld_s32(0x80110640u)), pp_ai(1));
@@ -245,12 +245,12 @@ void pp_audio_options_input(void)
                 if ((pp_ld_s8(temp_v1_2) == 0) != pp_ld_s8(0x8011064Cu))
                     {
                         pp_st_s8(0x8011064Cu, (s8)(pp_ld_s8(temp_v1_2) == 0));
-                        (s32)pp_call_i(0x800D67C0u, "", "credits_scroll", 0);
+                        (s32)pp_call_i(0x800D67C0u, "", "audio_options_title_box_set", 0);
                     }
             }
         if ((s8)pp_ld_u8(0x80157244u) != 0)
             {
-                (s32)pp_call_i(0x800D6698u, "", "credits_screen", 0);
+                (s32)pp_call_i(0x800D6698u, "", "audio_options_exit", 0);
                 if (pp_ld_s32(0x801174B4u) & 2080636926)
                     {
                         pp_st_s32(0x801174B8u, 4);
@@ -261,7 +261,7 @@ void pp_audio_options_input(void)
             }
         if (pp_ld_s32(0x8011063Cu) != 0)
             {
-                (s32)pp_call_i(0x800D6698u, "", "credits_screen", 0);
+                (s32)pp_call_i(0x800D6698u, "", "audio_options_exit", 0);
                 if (pp_ld_s32(0x801174B4u) & 2080636926)
                     {
                         pp_st_s32(0x801174B8u, 16);

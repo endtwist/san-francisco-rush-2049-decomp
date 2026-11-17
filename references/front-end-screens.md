@@ -41,10 +41,10 @@ The main thread runs `while (1) game_loop();`. `game_loop` (0x800FD464):
 
 1. runs the state change `playgame_state_change` (0x800CA3B4): next becomes current, plus the enter
    actions of the new state;
-2. if `state & 0x7C03FFFE`, calls the dispatcher `input_aux_handler` (0x800FD238);
+2. if `state & 0x7C03FFFE`, calls the dispatcher `fe_screen_dispatch` (0x800FD238);
 3. if `state & 0x03FC0000` (race states), calls `race_state_update` (0x800FBF88);
-4. renders: `countdown_handler` 0x800FBC30, `UpdateActiveObjects` 0x800F733C,
-   `PhysicsObjectList_Update` 0x800B0868, `Effects_UpdateEmitters` 0x800B811C and the UI driver
+4. renders: `controller_missing_ticker` 0x800FBC30, `UpdateActiveObjects` 0x800F733C,
+   `PhysicsObjectList_Update` 0x800B0868, `view_records_update` 0x800B811C and the UI driver
    `ui_frame_draw` 0x800A04C4;
 5. returns 1 only when state == next afterwards. If a handler requested a new state, it returns 0
    without rendering and the loop calls it again at once, with no video frame in between.
@@ -59,9 +59,9 @@ The dispatcher calls one handler per state:
 | State | Handler | ROM | Screen |
 |---|---|---|---|
 | 0x2 | `fe_startup_screen` | 0x8039A2A0 | start-up (MIDWAY legal screen) |
-| 0x40000000 | `fe_title_screen` | 0x8038A400 | title |
+| 0x40000000 | `fe_pak_check_screen` | 0x8038A400 | title |
 | 0x4 | `fe_after_title` | 0x8038F454 | screen after the title, forwards to the main menu |
-| 0x8 | `debug_collision` | 0x800FD024 | attract / demo |
+| 0x8 | `attract_state_run` | 0x800FD024 | attract / demo |
 | 0x10 | 0x80097694 / 0x800965BC, then `fe_main_menu` | 0x80390418 | MAIN MENU |
 | 0x20 | `fe_players_screen` | 0x8039842C | PLAYERS ("PLAYER 1") |
 | 0x40 | `fe_mode_screen` | 0x80399D10 | SELECT MODE |
@@ -111,7 +111,7 @@ START (`& 3`) to confirm and B to go back.
 
 Menu sounds are played through three main-image helpers: 0x800B5FC4 (A / B / START; it plays sounds
 0x25, 0x26 or 0x2E), 0x800B5F4C (up / down) and 0x800B5F88 (left / right). In the code they carry the
-names `resource_type_select`, `audio_distance_atten` and `audio_doppler`. Lists elsewhere play sounds
+names `menu_input_sound_play`, `menu_input_sound_updown` and `menu_input_sound_leftright`. Lists elsewhere play sounds
 0x28 (up) and 0x27 (down) with `snd_play` directly.
 
 ## Strings and menu definitions
@@ -202,11 +202,11 @@ position is the top-left of the first glyph.
 
 - **Start-up (0x2):** `fe_startup_screen`; the MIDWAY legal text is drawn by `fe_startup_text`
   (0x803A6A28), which also shows the build stamp (see `unlocks-and-cheats.md`).
-- **Title (0x40000000):** `fe_title_screen` with its "press start" text callback `fe_title_text`
+- **Title (0x40000000):** `fe_pak_check_screen` with its "press start" text callback `fe_pak_check_text`
   (0x803AF744).
 - **After the title (0x4):** `fe_after_title` with its box callback `fe_after_title_text` (0x803AE51C).
   With no input the game goes on to the attract mode by itself; song 6 starts here.
-- **Attract (0x8):** `debug_collision` (0x800FD024) is the demo / attract-exit handler: an init counter
+- **Attract (0x8):** `attract_state_run` (0x800FD024) is the demo / attract-exit handler: an init counter
   that wraps at 6 and 5, exit on a button press or a deadline (`viScheduleTick` with 30.0).
   `attract_demo_race` (0x800FCDF8) runs the demo race; `attract_slots_setup` (0x800EC190) sets six cars
   (count 0x801543CA = 6, slot records 0x80153E88, flags 0xB0) and advances the demo track number
@@ -391,14 +391,14 @@ The OPTIONS screen is in the main image and is built from 3D "pill" objects plus
   (0x8010A7A4: label at x - 105, value at x + 40; selected row colour 0x16), the CONTROLLER n REMOVED
   warning and the fade. In list mode (0x80116D0C == 1) it draws only the HUD option list
   (`options_hud_list_draw` 0x8010A8D0: PLAYER ARROWS, LAP TIMES, TRACK MAP, RADAR and so on).
-- `time_result_display` (0x800DA174) places the title box (0x80116DA4), centred at x 152, y 6: the
+- `options_title_box_place` (0x800DA174) places the title box (0x80116DA4), centred at x 152, y 6: the
   "CONTROLLER %d" string with the player number when 0x80116DA8 is set, otherwise string +0xC8.
 
 Pill pieces (model-name table 0x801164E8): BUTTON_S3G1 label pill, BUTTON_S1G1 value pill, BUTTON_S2G1
 title pill, CURSORG1, AB_BUTTONG1 (A / B badge) and ARROW_FGG1. Geometry: title (0, 115, 200); label
 pill (-90, y, 300); value pill (150, y * 31 / 30, 310); B badge (-75.1, 55.2, 100). The cursor spins at
 2 pi per second (Z turn then X tilt of pi/2), scale 0.4, depth 225. Objects are created with
-`string_copy_format` 0x80092E2C (model by name) and `scene_node_create` 0x8008E26C (flags 0x42000 for
+`res_record_find_by_name` 0x80092E2C (model by name) and `scene_node_create` 0x8008E26C (flags 0x42000 for
 pills), shown and hidden with `scene_node_show` / `scene_node_hide`.
 
 `options_defaults_init` (0x800DE45C) resets the four player records (port 5, inactive), the control
@@ -408,17 +408,17 @@ mapping and the 41 option bytes, and switches the cheats off.
 
 `audio_options_input` (0x800D7634): pending flag 0x8011062C, row 0x80110638 (0..4), song number
 0x80110640, the two volume bytes 0x80146115 (option +13) and 0x80146114 (0, 5 or 10 steps), and a
-toggle at 0x80146117 (option +15). Volume changes are sent through `speed_set` (0x800C9210, arguments
+toggle at 0x80146117 (option +15). Volume changes are sent through `snd_master_volume_queue` (0x800C9210, arguments
 in f20, f22, s1, s2). Changing the music row starts the chosen song (`music_start_selected` 0x800D6160,
 its one parameter in t0), so this screen works as a jukebox for all twelve songs (see
 `audio-musyx.md`).
 
-The page draws through `game_results_render` (0x800FF298): title "CONTROLLER %d %s" in the pad-config
+The page draws through `audio_options_draw` (0x800FF298): title "CONTROLLER %d %s" in the pad-config
 states, otherwise string +0xD0, centred at y 10; four rows with the selected one (0x80110638) in colour
 0x16, labels right-aligned at x `0x8011065C - 5` and values at + 5, upper-cased: the two numbers from
 0x80146115 and 0x80146114, the setting named by 0x80110640 and the choice 0x80146117.
-`game_results_update` (0x800FEE04) draws the slide-in variant from the records at 0x801102B4 + 0x40 i.
-`credits_scroll` (0x800D67C0) places its title box (0x80110648) and `credits_screen` (0x800D6698)
+`audio_options_slide_draw` (0x800FEE04) draws the slide-in variant from the records at 0x801102B4 + 0x40 i.
+`audio_options_title_box_set` (0x800D67C0) places its title box (0x80110648) and `audio_options_exit` (0x800D6698)
 tears the page down.
 
 ## VIDEO (0x1000)
@@ -431,17 +431,17 @@ player) when 0x8011AC94 is 1, or the title ("CONTROLLER %d" in the pad-config st
 
 ## Controller configuration
 
-`control_settings` (0x800DD4AC) runs the prompt boxes of the controller set-up: 44-byte rectangle
+`prompt_box_update` (0x800DD4AC) runs the prompt boxes of the controller set-up: 44-byte rectangle
 records at 0x80153FD8 + row * 88 + col * 44 with row states 1..16. Its helpers draw a box title
-(`attract_mode_handler` 0x800DC88C), a title with three option lines (`attract_demo_handler`
-0x800DC99C) or two (`attract_video_handler` 0x800DCDF4); `prompt_box_text_draw` (0x800DD0C0) draws the
+(`prompt_box_title_draw` 0x800DC88C), a title with three option lines (`prompt_box_title_three_options_draw`
+0x800DC99C) or two (`prompt_box_title_two_options_draw` 0x800DCDF4); `prompt_box_text_draw` (0x800DD0C0) draws the
 box text. The pad-config states are marked by bit 0x7C0000 of the state word and 0x8011064C.
 
 ## RECORDS and TOTALS (0x2000)
 
 `fe_rec_screen` (0x80394058): set-up `fe_rec_setup` (0x80393B3C), page and row movement (`fe_rec_page`
 0x803931C0, `fe_rec_rows` 0x80393004, `fe_rec_page_kind` 0x80392F28), records input with delete
-(`fe_rec_records_input` 0x8039338C, which calls `menu_confirm_dialog` to erase a profile's progress),
+(`fe_rec_records_input` 0x8039338C, which calls `profile_progress_erase` to erase a profile's progress),
 pak note counts (`fe_rec_pak_counts` 0x803930B8), drawing (`fe_rec_draw` 0x803923B0,
 `fe_rec_records_draw` 0x803915E8) and `fe_rec_leave` (0x803932E4). Screen words 0x803BA7D0..0x803BA880.
 
@@ -517,7 +517,7 @@ slot for the ghost save), 5 prints the standings text. It ends by creating a mul
   per-mode table.
 - `results_player_panel_anim` (0x80100564): each player's panel: place and name, then the "press start"
   prompt or the results menu rows from the scroll position (0x8014A100[i]) to 11, row 8 skipped,
-  selected row (0x8014A0F8[i]) in colour 0x16. `game_results_input` (0x800FF724) positions those rows;
+  selected row (0x8014A0F8[i]) in colour 0x16. `results_menu_row_blit_update` (0x800FF724) positions those rows;
   `game_results_exit` (0x800FFDE8) draws a player's overlay with the 12-row split-time table.
 - `results_standings_text` (0x800F0914): the 5 standings rows (0x80143F20, 10 bytes each) with names
   (0x80143FE0[i]) and m:ss.mmm times. Rows without an entry get a random name from the 55-entry table
@@ -551,7 +551,7 @@ How they are wired in:
   overlay is resident) and its label is pointed at a host string ONLINE.
 - A on it runs the ROM's empty case: the menu tears itself down and stays in state 0x10. The host then
   requests state 0x10000000, the unused DEBUG state, which has no handler in the ROM.
-- An extra branch at the dispatcher `input_aux_handler` runs the ONLINE screens for that state, then
+- An extra branch at the dispatcher `fe_screen_dispatch` runs the ONLINE screens for that state, then
   the dispatcher's two trailing calls (`screen_point_lists_scroll` 0x800FC9F8 and `pak_note_scan(0, 0)`
   0x800C813C); every
   other state runs the game's dispatcher unchanged.

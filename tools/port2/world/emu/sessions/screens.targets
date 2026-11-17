@@ -10,5 +10,5 @@
 80104B14 func_80104B14 4 0 1 e
 80105480 func_80105480 6 200 2000 e
 800DA2C0 func_800DA2C0 6 50 60 e
-800FF298 game_results_render 6 50 60 e
+800FF298 audio_options_draw 6 50 60 e
 800CD8EC func_800CD8EC 4 0 1 e

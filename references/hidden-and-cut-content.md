@@ -143,7 +143,7 @@ These run on a real console, but only when something unusual happens.
 | START held at power-on | the CONTROLLER PAK manager screen (10 functions) |
 | RECORDS, TOTALS page | page drawers of the switch in `fe_records_page` 0x803AD57C; the STATS row reaches cases 0, 1 and 4, the others need another selector |
 | object and weapon types an arena does not spawn | entries of the object descriptor table at 0x80117530 (stride 0x30, 232 callback words), for example the contact mine `battle_mine_trigger` 0x8010C7F4 |
-| game mode 5, OBSTACLE | `path_dist_to_section` 0x800D2A74 and `graphics_chunk_b` 0x800F4B8C take their mode-5 cases |
+| game mode 5, OBSTACLE | `path_dist_to_section` 0x800D2A74 and `profile_obstacle_stats_accumulate` 0x800F4B8C take their mode-5 cases |
 | an unlock earned, ghost playback, a circuit row flag | the CONGRATULATIONS screens and the other progression paths |
 | the RESET button | the PRE-NMI paths |
 | `printf` of NaN, infinity or huge values | libc formatting paths |

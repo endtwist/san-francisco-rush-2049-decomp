@@ -19,6 +19,6 @@ stunt_detect_wheelie args=s1
 # because the callers had a0 == s3; perturbing a0 (pert.py regs=) exposed it: REF
 # ignored a0, the C port dereferenced it (cases_pert findings, now fixed by this map).
 fill_window args=s3
-# resource_slot_clear (-O3 group): ROM takes id in $t0 (`or a0,t0,zero` at entry).
+# res_ensure_active (-O3 group): ROM takes id in $t0 (`or a0,t0,zero` at entry).
 # Same story as fill_window: base captures had a0 == t0; regs= perturbation exposed it.
-resource_slot_clear args=t0
+res_ensure_active args=t0

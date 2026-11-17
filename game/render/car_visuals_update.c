@@ -137,7 +137,7 @@ grow:
             }
         if (pp_ld_u32(v + 12 /*B137Visual24.flags*/) & 16)
             {
-                pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai(0x8011418Cu), pp_ai(_fp + 12));
+                pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(0x8011418Cu), pp_ai(_fp + 12));
                 pp_call_v(0x80090F44u, "fi", "mat3_rotate_x", 2, pp_af(pp_ld_f32(pp_ld_u32(0x80152818u + (u32)slot * 952u + 896 /*B137Car952.pose*/) + 20 /*B137Pose.angle*/) * pp_ld_f32(0x801239FCu)), pp_ai(_fp + 12));
                 pp_call_v(0x8008D6FCu, "iii", "scene_node_pose_set", 3, pp_ai((u32)pp_ld_s16(v + 6 /*B137Visual24.object*/)), pp_ai(0), pp_ai(_fp + 12));
                 if (pp_ld_s16(0x8014A108u) == 1)

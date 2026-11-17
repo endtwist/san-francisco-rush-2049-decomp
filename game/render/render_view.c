@@ -131,7 +131,7 @@ void pp_render_view(s32 view, u32 eye)
         ;
         if (pp_ld_s8(0x80151AD8u))
             {
-                pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai(0x80150B70u + (u32)view * 152u), pp_ai(_fp + 4));
+                pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(0x80150B70u + (u32)view * 152u), pp_ai(_fp + 4));
                 pp_call_v(0x8009EA68u, "fi", "mat3_rotate_z", 2, pp_af(3.1415927f), pp_ai(_fp + 4));
                 if (pp_ld_s8(0x80140A04u))
                     {
@@ -198,7 +198,7 @@ void pp_render_view(s32 view, u32 eye)
         pp_st_s16(0x80124FE2u, -1);
         if (pp_ld_s16(0x8015B254u) >= 0)
             {
-                (s32)pp_call_i(0x8009DD88u, "iiiiiiii", "track_collision_wall", 8, pp_ai(0x801497C8u), pp_ai(0), pp_ai(0x8012E700u + (u32)pp_ld_s16(0x8015B254u) * 68u), pp_ai((u32)view), pp_ai(0), pp_ai(1), pp_ai(0), pp_ai(0));
+                (s32)pp_call_i(0x8009DD88u, "iiiiiiii", "scene_walk", 8, pp_ai(0x801497C8u), pp_ai(0), pp_ai(0x8012E700u + (u32)pp_ld_s16(0x8015B254u) * 68u), pp_ai((u32)view), pp_ai(0), pp_ai(1), pp_ai(0), pp_ai(0));
                 pp_st_s32(0x8017A638u, -1);
                 pp_st_u32(0x8017A508u, 0);
             }
@@ -607,7 +607,7 @@ skip:
                 u32 n = 0x8012E700u + (u32)pp_ld_s16(0x80124FCCu) * 68u;
                 pp_st_s16(0x80124FC4u, 1);
                 pp_st_s16(0x80124FE0u, 0);
-                (s32)pp_call_i(0x8009DD88u, "iiiiiiii", "track_collision_wall", 8, pp_ai(0x801497C8u), pp_ai(0), pp_ai(n), pp_ai((u32)view), pp_ai(0), pp_ai(1), pp_ai(0), pp_ai(0));
+                (s32)pp_call_i(0x8009DD88u, "iiiiiiii", "scene_walk", 8, pp_ai(0x801497C8u), pp_ai(0), pp_ai(n), pp_ai((u32)view), pp_ai(0), pp_ai(1), pp_ai(0), pp_ai(0));
                 pp_st_s32(0x8017A638u, -1);
                 pp_st_u32(0x8017A508u, 0);
             }
@@ -616,7 +616,7 @@ skip:
                 u32 n = 0x8012E700u + (u32)pp_ld_s16(0x80124FE2u) * 68u;
                 pp_st_s16(0x80124FC4u, 0);
                 pp_st_s16(0x80124FE0u, 1);
-                (s32)pp_call_i(0x8009DD88u, "iiiiiiii", "track_collision_wall", 8, pp_ai(0x801497C8u), pp_ai(0), pp_ai(n), pp_ai((u32)view), pp_ai(0), pp_ai(1), pp_ai(0), pp_ai(0));
+                (s32)pp_call_i(0x8009DD88u, "iiiiiiii", "scene_walk", 8, pp_ai(0x801497C8u), pp_ai(0), pp_ai(n), pp_ai((u32)view), pp_ai(0), pp_ai(1), pp_ai(0), pp_ai(0));
                 pp_st_s32(0x8017A638u, -1);
                 pp_st_u32(0x8017A508u, 0);
             }

@@ -36,7 +36,7 @@ void pp_results_screen_step(void)
                         {
                             if ((pp_ld_u32(0x8014A118u + (u32)i * 76u + 4 /*Rec76.w4*/) & 3) != 0 || (s32)pp_call_i(0x800015BCu, "", "viDeadlinePassed", 0) != 0)
                                 {
-                                    pp_call_v(0x800B5FC4u, "i", "resource_type_select", 1, pp_ai(pp_ld_u32(0x8014A118u + (u32)i * 76u + 4 /*Rec76.w4*/)));
+                                    pp_call_v(0x800B5FC4u, "i", "menu_input_sound_play", 1, pp_ai(pp_ld_u32(0x8014A118u + (u32)i * 76u + 4 /*Rec76.w4*/)));
                                     pp_call_v(0x800F1210u, "i", "results_screen_mode_set", 1, pp_ai(3));
                                 }
                         }
@@ -53,7 +53,7 @@ void pp_results_screen_step(void)
                         else
                             if (pp_ld_s32(0x80149418u + (u32)i * 4u) != 0)
                                 {
-                                    pp_call_v(0x800DC720u, "i", "sound_handles_array_clear", 1, pp_ai((u32)pp_ld_s32(0x80149418u + (u32)i * 4u)));
+                                    pp_call_v(0x800DC720u, "i", "ui_box_release", 1, pp_ai((u32)pp_ld_s32(0x80149418u + (u32)i * 4u)));
                                     pp_st_s32(0x80149418u + (u32)i * 4u, 0);
                                 }
                     }
@@ -61,7 +61,7 @@ void pp_results_screen_step(void)
                     {
                         if (pp_ld_s32(0x8014A110u) == 2 && pp_ld_s32(0x80140800u) != 0)
                             {
-                                pp_call_v(0x800A4AC4u, "i", "res_release_by_owner", 1, pp_ai((u32)(pp_ld_s8(0x8014978Cu) + 139)));
+                                pp_call_v(0x800A4AC4u, "i", "res_release_by_id", 1, pp_ai((u32)(pp_ld_s8(0x8014978Cu) + 139)));
                                 pp_st_s32(0x801461A8u, (s32)pp_call_i(0x800CC50Cu, "ii", "pak_ghost_compress", 2, pp_ai((u32)pp_ld_s32(0x80140800u)), pp_ai(0x803BA7EBu)));
                                 pp_st_s32(0x80140800u, 0);
                                 if (pp_ld_s8(0x801148E4u) != 0)
@@ -88,7 +88,7 @@ void pp_results_screen_step(void)
                 case 5:
                     if (pp_ld_s32(0x8014A110u) != 2 && (pp_ld_u32(0x8015694Cu) & 12288) != 0)
                         {
-                            pp_call_v(0x800B5F88u, "i", "audio_doppler", 1, pp_ai(pp_ld_u32(0x8015694Cu)));
+                            pp_call_v(0x800B5F88u, "i", "menu_input_sound_leftright", 1, pp_ai(pp_ld_u32(0x8015694Cu)));
                             if (pp_ld_s8(0x801148D0u) == 0)
                                 pp_st_s8(0x801148D0u, 1);
                             else
@@ -107,7 +107,7 @@ void pp_results_screen_step(void)
                                     }
                                 else
                                     {
-                                        pp_call_v(0x800B5FC4u, "i", "resource_type_select", 1, pp_ai(pp_ld_u32(0x8015694Cu)));
+                                        pp_call_v(0x800B5FC4u, "i", "menu_input_sound_play", 1, pp_ai(pp_ld_u32(0x8015694Cu)));
                                         pp_call_v(0x800F1210u, "i", "results_screen_mode_set", 1, pp_ai(0));
                                     }
                             }

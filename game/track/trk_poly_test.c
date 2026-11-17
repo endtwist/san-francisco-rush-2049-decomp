@@ -53,7 +53,7 @@ s16 pp_trk_poly_test(u32 poly, u32 wp, u32 q, u32 pt, u32 bound, u32 outIdx, u32
         c = (pp_ld_f32(_fp + 12 + 2 * 4u) - pp_ld_f32(pt + 2 * 4u)) * pp_ld_f32(_fp + 12 + 0 * 4u) - (pp_ld_f32(_fp + 12 + 0 * 4u) - pp_ld_f32(pt + 0 * 4u)) * pp_ld_f32(_fp + 12 + 2 * 4u);
         if (c < (f32)0)
             {
-                if ((s32)pp_call_i(0x800AD4C8u, "iiif", "race_frame_edge_near", 4, pp_ai(_fp + 12), pp_ai(pt), pp_ai(_fp + 24), pp_af(pp_ld_f32(0x80123F70u))) == 0)
+                if ((s32)pp_call_i(0x800AD4C8u, "iiif", "trk_edge_near", 4, pp_ai(_fp + 12), pp_ai(pt), pp_ai(_fp + 24), pp_af(pp_ld_f32(0x80123F70u))) == 0)
                     {
                         return 0;
                     }
@@ -68,7 +68,7 @@ s16 pp_trk_poly_test(u32 poly, u32 wp, u32 q, u32 pt, u32 bound, u32 outIdx, u32
         c = pp_ld_f32(pt + 2 * 4u) * pp_ld_f32(_fp + 12 + 0 * 4u) - pp_ld_f32(pt + 0 * 4u) * pp_ld_f32(_fp + 12 + 2 * 4u);
         if (c < (f32)0)
             {
-                if ((s32)pp_call_i(0x800AD4C8u, "iiif", "race_frame_edge_near", 4, pp_ai(_fp + 12), pp_ai(pt), pp_ai(_fp + 24), pp_af(pp_ld_f32(0x80123F74u))) == 0)
+                if ((s32)pp_call_i(0x800AD4C8u, "iiif", "trk_edge_near", 4, pp_ai(_fp + 12), pp_ai(pt), pp_ai(_fp + 24), pp_af(pp_ld_f32(0x80123F74u))) == 0)
                     {
                         return 0;
                     }
@@ -93,7 +93,7 @@ s16 pp_trk_poly_test(u32 poly, u32 wp, u32 q, u32 pt, u32 bound, u32 outIdx, u32
                 c = pp_ld_f32(_fp + 36 + 2 * 4u) * pp_ld_f32(_fp + 0 + 0 * 4u) - pp_ld_f32(_fp + 36 + 0 * 4u) * pp_ld_f32(_fp + 0 + 2 * 4u);
                 if (c < (f32)0)
                     {
-                        if ((s32)pp_call_i(0x800AD4C8u, "iiif", "race_frame_edge_near", 4, pp_ai(_fp + 0), pp_ai(_fp + 36), pp_ai(_fp + 24), pp_af(pp_ld_f32(0x80123F78u))) == 0)
+                        if ((s32)pp_call_i(0x800AD4C8u, "iiif", "trk_edge_near", 4, pp_ai(_fp + 0), pp_ai(_fp + 36), pp_ai(_fp + 24), pp_af(pp_ld_f32(0x80123F78u))) == 0)
                             {
                                 return 0;
                             }

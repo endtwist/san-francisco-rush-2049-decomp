@@ -79,11 +79,11 @@ s32 pp_AnimateSpeed(u32 arg0)
         }
 
         x = pp_ld_s32(0x80115A48u + (u32)pp_ld_s16(0x80151AD0u) * 32u + (u32)i * 8u);
-        {   /* inlined object_bytes_sum_global() font metrics (two sound_update_channel(t0=0)) */
+        {   /* inlined object_bytes_sum_global() font metrics (two text_font_tables_refresh(t0=0)) */
             u8 t1;
-            pp_call_v(0x800B3D18u, "i", "sound_update_channel", 1, pp_ai(0));
+            pp_call_v(0x800B3D18u, "i", "text_font_tables_refresh", 1, pp_ai(0));
             t1 = pp_ld_u8(pp_ld_u32(0x801497F0u) + 2);
-            pp_call_v(0x800B3D18u, "i", "sound_update_channel", 1, pp_ai(0));
+            pp_call_v(0x800B3D18u, "i", "text_font_tables_refresh", 1, pp_ai(0));
             d = (s16)(pp_ld_u8(pp_ld_u32(0x801497F0u) + 3) + t1);
         }
         ylab = y + d - 4;

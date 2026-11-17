@@ -2,7 +2,7 @@
  * fe10_ptrec — the RECORDS and TOTALS screen (front-end state 0x2000).
  *
  * fe_rec_screen is the per-frame handler: it runs the set-up (fe_rec_setup), reads the pad, moves between pages and rows (fe_rec_page, fe_rec_rows, fe_rec_page_kind), handles the records input including delete
- * (menu_confirm_dialog) and the profile check, counts the notes on the pak (fe_rec_pak_counts), draws (fe_rec_draw, fe_rec_records_draw) and leaves (fe_rec_leave). The screen's words are at 0x803BA7D0..0x803BA880.
+ * (profile_progress_erase) and the profile check, counts the notes on the pak (fe_rec_pak_counts), draws (fe_rec_draw, fe_rec_records_draw) and leaves (fe_rec_leave). The screen's words are at 0x803BA7D0..0x803BA880.
  *
  * ROM: 0x80394058 (1292 bytes)  fe_rec_screen
  * ROM: 0x80393B3C (1308 bytes)  fe_rec_setup
@@ -317,7 +317,7 @@ void fe_rec_leave(void)
     pp_st_u32(SETUP, 0);
     u32 a0 = pp_ld_u32(0x803B6530u);
     if (a0 != 0) {
-        CV(0x800DC720u, "i", "sound_handles_array_clear", 1, A(a0));
+        CV(0x800DC720u, "i", "ui_box_release", 1, A(a0));
         pp_st_u32(0x803B6530u, 0);
     }
     a0 = pp_ld_u32(0x803B652Cu);
@@ -325,7 +325,7 @@ void fe_rec_leave(void)
         CV(0x800B358Cu, "i", "RemoveBlit", 1, A(a0));
         pp_st_u32(0x803B652Cu, 0);
     }
-    CV(0x800B557Cu, "", "ambient_sounds_clear", 0);
+    CV(0x800B557Cu, "", "view_frame_quads_free", 0);
     pp_st_u8(DONE, 0);
 }
 
@@ -352,7 +352,7 @@ void fe_rec_setup(void)
     pp_st_u32(CURR, 0);
     pp_st_u32(NOTE, 0);
     CV(0x803931C0u, "i", "fe_rec_page", 1, A(0));
-    CV(0x800B8374u, "", "particle_lifetime_set", 0);
+    CV(0x800B8374u, "", "view_frame_quads_create", 0);
     u32 s2 = fp + 0x4C;
     pp_st_u32(s2, pp_ld_u32(0x803B65A8u));
     for (u32 s0 = OBJ; s0 != OBJ_END; s0 += 0x40) {
@@ -360,7 +360,7 @@ void fe_rec_setup(void)
         u32 s1 = s0 + 0xC;
         ident(s1);
         s32 l = lang1();
-        u32 str = CI(0x80092E2Cu, "iiii", "string_copy_format", 4, A(pp_ld_u32(0x803B5EF0u + 4u * pp_ld_u32(s0))), A(0), A((u32)l), A(1));
+        u32 str = CI(0x80092E2Cu, "iiii", "res_record_find_by_name", 4, A(pp_ld_u32(0x803B5EF0u + 4u * pp_ld_u32(s0))), A(0), A((u32)l), A(1));
         u32 v1 = pp_ld_u32(s0);
         u32 a3 = v1 == 0 || v1 == 1 || v1 == 2 || v1 == 7 || v1 == 8 || v1 == 9 || v1 == 10 || v1 == 11 ? 0x42000u : 0;
         u32 h = CI(0x8008E398u, "iiii", "sign_extend_call", 4, A(str), A(s1), A(0xFFFFFFFFu), A(a3));
@@ -411,7 +411,7 @@ void fe_rec_setup(void)
     xyz1(OBJ + 0x5B0, pp_ld_f32(0x803B946Cu), f22, f24);
     pp_st_u32(SETUP, 1);
     pp_st_u32(SNAP, 1);
-    CV(0x800B82C8u, "", "particle_velocity_set", 0);
+    CV(0x800B82C8u, "", "view_records_reset_all", 0);
     pp_st_u32(fp + 0x10, 0xC0);
     pp_st_u32(fp + 0x14, 0);
     pp_st_u32(fp + 0x18, 0);
@@ -455,7 +455,7 @@ void fe_rec_records_input(void)
     if (pp_ld_s8(DLG_A) == 1) {
         u32 w = pp_ld_u32(REPEAT);
         if (w & 0x3000) {
-            CV(0x800B5F88u, "i", "audio_doppler", 1, A(w));
+            CV(0x800B5F88u, "i", "menu_input_sound_leftright", 1, A(w));
             pp_st_u8(DLG_B, pp_ld_s8(DLG_B) == 0);
         }
         goto L38C0;
@@ -463,11 +463,11 @@ void fe_rec_records_input(void)
     if (a0 == 1 && (pp_ld_u32(HELD) & 0x3000)) {
         u32 w = pp_ld_u32(REPEAT);
         if (w & 0x1000) {
-            CV(0x800B5F88u, "i", "audio_doppler", 1, A(w));
+            CV(0x800B5F88u, "i", "menu_input_sound_leftright", 1, A(w));
             pp_st_u8(CTL, (u8)(pp_ld_s8(CTL) - 1));
             if (pp_ld_s8(CTL) < 0) pp_st_u8(CTL, 3);
         } else if (w & 0x2000) {
-            CV(0x800B5F88u, "i", "audio_doppler", 1, A(w));
+            CV(0x800B5F88u, "i", "menu_input_sound_leftright", 1, A(w));
             pp_st_u8(CTL, (u8)(pp_ld_s8(CTL) + 1));
             if (!(pp_ld_s8(CTL) < 4)) pp_st_u8(CTL, 0);
         }
@@ -477,7 +477,7 @@ void fe_rec_records_input(void)
     }
     if (!(a0 < 3) && a0 < 12 && (pp_ld_u32(HELD) & 0x3000)) {
         if (pp_ld_u32(EDGE) & 0x3000) {
-            CV(0x800B5F88u, "i", "audio_doppler", 1, A(pp_ld_u32(REPEAT)));
+            CV(0x800B5F88u, "i", "menu_input_sound_leftright", 1, A(pp_ld_u32(REPEAT)));
             pp_st_u8(CONF, pp_ld_s8(CONF) == 0);
         }
         goto L38C0;
@@ -485,7 +485,7 @@ void fe_rec_records_input(void)
     {
         u32 w = pp_ld_u32(REPEAT);
         if (w & 0x400) {
-            CV(0x800B5F4Cu, "i", "audio_distance_atten", 1, A(w));
+            CV(0x800B5F4Cu, "i", "menu_input_sound_updown", 1, A(w));
             pp_st_u8(CONF, 0);
             a0 = pp_ld_s32(CURR);
             do {
@@ -507,7 +507,7 @@ void fe_rec_records_input(void)
                 a1 = pp_ld_s8(ROWSA + (u32)a0);
             } while (a1 == 0);
         } else if (w & 0x800) {
-            CV(0x800B5F4Cu, "i", "audio_distance_atten", 1, A(w));
+            CV(0x800B5F4Cu, "i", "menu_input_sound_updown", 1, A(w));
             pp_st_u8(CONF, 0);
             a0 = pp_ld_s32(CURR);
             do {
@@ -534,16 +534,16 @@ L38C0:;
     u32 e = pp_ld_u32(EDGE);
     if (e & 2) {
         if (pp_ld_s8(CONF) == 1) {
-            CV(0x800B5FC4u, "i", "resource_type_select", 1, A(e));
+            CV(0x800B5FC4u, "i", "menu_input_sound_play", 1, A(e));
             if (pp_ld_s8(DLG_C) == 1) { pp_st_u8(DLG_C, 0); return; }
             if (pp_ld_s8(DLG_A) == 1) {
                 if (pp_ld_s8(DLG_B) == 1) {
                     u32 a2 = pp_ld_u32(NOTE);
                     if (a2 != 0) {
-                        if (CI(0x800CD544u, "i", "menu_confirm_dialog", 1, A(a2)) != 0) pp_st_u8(DLG_C, 1);
+                        if (CI(0x800CD544u, "i", "profile_progress_erase", 1, A(a2)) != 0) pp_st_u8(DLG_C, 1);
                     } else {
                         for (u32 s0 = 0x80146150u; s0 != 0x80146160u; s0 += 4)
-                            CI(0x800CD544u, "i", "menu_confirm_dialog", 1, A(s0));
+                            CI(0x800CD544u, "i", "profile_progress_erase", 1, A(s0));
                         pp_st_u8(DLG_C, 1);
                     }
                 }
@@ -559,7 +559,7 @@ L38C0:;
         }
         a0 = pp_ld_s32(CURR);
         if (a0 != 0 && (a0 < 3 || !(a0 < 11))) return;
-        CV(0x800B5FC4u, "i", "resource_type_select", 1, A(e));
+        CV(0x800B5FC4u, "i", "menu_input_sound_play", 1, A(e));
         u32 a2 = pp_ld_u32(NOTE);
         if (a2 != 0) {
             if (CI(0x800CCEFCu, "i", "profile_load", 1, A(a2)) == 0) return;
@@ -581,7 +581,7 @@ L38C0:;
                 if (CI(0x800CCEFCu, "i", "profile_load", 1, A(s0)) == 0) return;
                 CV(0x800F769Cu, "i", "stats_totals_accumulate", 1, A(s0));
                 CV(0x800C734Cu, "i", "records_merge_player", 1, A(s0));
-                CV(0x800C7308u, "i", "object_render_cleanup", 1, A(s0));
+                CV(0x800C7308u, "i", "pak_note_image_release", 1, A(s0));
             }
             s0 = pp_ld_u32(pp_ld_u32(s0));
         }
@@ -589,7 +589,7 @@ L38C0:;
         return;
     }
     if (e & 5) {
-        CV(0x800B5FC4u, "i", "resource_type_select", 1, A(e));
+        CV(0x800B5FC4u, "i", "menu_input_sound_play", 1, A(e));
         if (pp_ld_s8(DLG_C) == 1) { pp_st_u8(DLG_C, 0); return; }
         if (pp_ld_s8(DLG_A) == 1) { pp_st_u8(DLG_A, 0); return; }
         CV(0x803932E4u, "", "fe_rec_leave", 0);
@@ -624,7 +624,7 @@ void fe_rec_screen(void)
         if (pp_ld_u32(CURT) == 0) {
             s32 a1 = step_dir(t0);
             if (a1 == 0) goto tail;
-            CV(0x800B5F88u, "i", "audio_doppler", 1, A(t0));
+            CV(0x800B5F88u, "i", "menu_input_sound_leftright", 1, A(t0));
             u32 a2 = pp_ld_u32(NOTE);
             s32 v0 = pp_ld_s8(TRACK);
             do {
@@ -641,7 +641,7 @@ void fe_rec_screen(void)
         } else {
             s32 a2 = step_dir(t0);
             if (a2 == 0) goto tail;
-            CV(0x800B5F88u, "i", "audio_doppler", 1, A(t0));
+            CV(0x800B5F88u, "i", "menu_input_sound_leftright", 1, A(t0));
             u32 k = pp_ld_u32(KIND);
             cyc_val(STATI + 4u * k, 0x803B6554u + k * 13u, a2);
             CV(0x80392F28u, "", "fe_rec_page_kind", 0);
@@ -649,7 +649,7 @@ void fe_rec_screen(void)
     } else {
         u32 t0 = pp_ld_u32(REPEAT);
         if (t0 & 0x400) {
-            CV(0x800B5F4Cu, "i", "audio_distance_atten", 1, A(t0));
+            CV(0x800B5F4Cu, "i", "menu_input_sound_updown", 1, A(t0));
             s32 a0 = pp_ld_s32(CURT);
             do {
                 s32 t6 = (s32)((u32)a0 - 1);
@@ -658,7 +658,7 @@ void fe_rec_screen(void)
                 if (t6 < 0) { pp_st_u32(CURT, 1); a0 = 1; }
             } while (pp_ld_s8(TOTA + (u32)a0) == 0);
         } else if (t0 & 0x800) {
-            CV(0x800B5F4Cu, "i", "audio_distance_atten", 1, A(t0));
+            CV(0x800B5F4Cu, "i", "menu_input_sound_updown", 1, A(t0));
             s32 a0 = pp_ld_s32(CURT);
             do {
                 s32 t6 = (s32)((u32)a0 + 1);
@@ -697,12 +697,12 @@ tail:;
     {
         u32 e = pp_ld_u32(EDGE);
         if (e & 7) {
-            CV(0x800B5FC4u, "i", "resource_type_select", 1, A(e));
+            CV(0x800B5FC4u, "i", "menu_input_sound_play", 1, A(e));
             CV(0x803931C0u, "i", "fe_rec_page", 1, A(0));
             u32 a2 = pp_ld_u32(NOTE);
             if (a2 != 0) {
                 CV(0x800A3424u, "ii", "pak_file_active_set", 2, A(pp_ld_u32(pp_ld_u32(a2) + 8)), A(0));
-                CV(0x800C7308u, "i", "object_render_cleanup", 1, A(pp_ld_u32(NOTE)));
+                CV(0x800C7308u, "i", "pak_note_image_release", 1, A(pp_ld_u32(NOTE)));
             }
         }
     }

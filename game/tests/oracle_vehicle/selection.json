@@ -415,7 +415,7 @@
   "chosen": null,
   "size": 396
  },
- "assign_drones": {
+ "race_stats_commit_mode2": {
   "addr": "0x800F4FEC",
   "candidates": [
    {
@@ -426,9 +426,9 @@
     "mode": "sliced",
     "note": "assign_drones__c1(direct)@battle_k1.bin.gz #1: diff 6 B ret same",
     "pass": 0,
-    "path": "work/game/race/assign_drones/base.c",
+    "path": "work/game/race/race_stats_commit_mode2/base.c",
     "ref_changed": 218,
-    "sym": "assign_drones",
+    "sym": "race_stats_commit_mode2",
     "total": 30,
     "verdict": "FAIL"
    },
@@ -442,7 +442,7 @@
     "pass": 30,
     "path": "cloud/work/near_miss_B62/assign_drones_O2.c",
     "ref_changed": 218,
-    "sym": "assign_drones",
+    "sym": "race_stats_commit_mode2",
     "total": 30,
     "verdict": "PASS"
    },
@@ -456,7 +456,7 @@
     "pass": 30,
     "path": "cloud/work/near_miss_B62/assign_drones_native.c",
     "ref_changed": 218,
-    "sym": "assign_drones",
+    "sym": "race_stats_commit_mode2",
     "total": 30,
     "verdict": "PASS"
    },
@@ -470,7 +470,7 @@
     "pass": 30,
     "path": "cloud/work/near_miss_B62/assign_drones_phases.c",
     "ref_changed": 218,
-    "sym": "assign_drones",
+    "sym": "race_stats_commit_mode2",
     "total": 30,
     "verdict": "PASS"
    }
@@ -485,13 +485,13 @@
    "pass": 30,
    "path": "cloud/work/near_miss_B62/assign_drones_O2.c",
    "ref_changed": 218,
-   "sym": "assign_drones",
+   "sym": "race_stats_commit_mode2",
    "total": 30,
    "verdict": "PASS"
   },
   "size": 1236
  },
- "camera_auto_follow": {
+ "text_draw_wrapped": {
   "addr": "0x800BE078",
   "candidates": [
    {
@@ -502,9 +502,9 @@
     "mode": "sliced",
     "note": "camera_auto_follow__c1<-800FFDE8@battle_start.bin.gz #1: diff 58 B ret same",
     "pass": 0,
-    "path": "work/game/audio/camera_auto_follow/base.c",
+    "path": "work/game/audio/text_draw_wrapped/base.c",
     "ref_changed": 6564,
-    "sym": "camera_auto_follow",
+    "sym": "text_draw_wrapped",
     "total": 56,
     "verdict": "FAIL"
    },
@@ -516,9 +516,9 @@
     "mode": "sliced",
     "note": "",
     "pass": 56,
-    "path": "cloud/work/tiny_A138/camera_auto_follow.c",
+    "path": "cloud/work/tiny_A138/text_draw_wrapped.c",
     "ref_changed": 6564,
-    "sym": "camera_auto_follow",
+    "sym": "text_draw_wrapped",
     "total": 56,
     "verdict": "PASS"
    },
@@ -532,7 +532,7 @@
     "pass": 56,
     "path": "cloud/work/tiny_A138/control.byte_distance.c",
     "ref_changed": 6564,
-    "sym": "camera_auto_follow",
+    "sym": "text_draw_wrapped",
     "total": 56,
     "verdict": "PASS"
    }
@@ -545,15 +545,15 @@
    "mode": "sliced",
    "note": "",
    "pass": 56,
-   "path": "cloud/work/tiny_A138/camera_auto_follow.c",
+   "path": "cloud/work/tiny_A138/text_draw_wrapped.c",
    "ref_changed": 6564,
-   "sym": "camera_auto_follow",
+   "sym": "text_draw_wrapped",
    "total": 56,
    "verdict": "PASS"
   },
   "size": 1084
  },
- "camera_follow_path": {
+ "car_orient_on_path": {
   "addr": "0x800C46D0",
   "candidates": [
    {
@@ -564,9 +564,9 @@
     "mode": "sliced",
     "note": "",
     "pass": 34,
-    "path": "../tools/port2/vehicle/hand/camera_follow_path.c",
+    "path": "../tools/port2/vehicle/hand/car_orient_on_path.c",
     "ref_changed": 577,
-    "sym": "camera_follow_path",
+    "sym": "car_orient_on_path",
     "total": 34,
     "verdict": "PASS"
    },
@@ -578,9 +578,9 @@
     "mode": "sliced",
     "note": "camera_follow_path__c2<-800FB2C8@title.bin.gz #1: diff 18 B ret same",
     "pass": 7,
-    "path": "work/game/state/camera_follow_path/base.c",
+    "path": "work/game/state/car_orient_on_path/base.c",
     "ref_changed": 577,
-    "sym": "camera_follow_path",
+    "sym": "car_orient_on_path",
     "total": 34,
     "verdict": "FAIL"
    },
@@ -594,7 +594,7 @@
     "pass": 0,
     "path": "cloud/work/frontier/dot_camera_path_contracts/group.c",
     "ref_changed": 577,
-    "sym": "camera_follow_path",
+    "sym": "car_orient_on_path",
     "total": 34,
     "verdict": "FAIL"
    },
@@ -608,7 +608,7 @@
     "pass": 0,
     "path": "cloud/work/ipa-groups/codex_camera_reset_b135/group.c",
     "ref_changed": 577,
-    "sym": "camera_follow_path",
+    "sym": "car_orient_on_path",
     "total": 34,
     "verdict": "FAIL"
    }
@@ -621,9 +621,9 @@
    "mode": "sliced",
    "note": "",
    "pass": 34,
-   "path": "../tools/port2/vehicle/hand/camera_follow_path.c",
+   "path": "../tools/port2/vehicle/hand/car_orient_on_path.c",
    "ref_changed": 577,
-   "sym": "camera_follow_path",
+   "sym": "car_orient_on_path",
    "total": 34,
    "verdict": "PASS"
   },
@@ -809,7 +809,7 @@
   },
   "size": 452
  },
- "camera_transform": {
+ "voices_update": {
   "addr": "0x80097CA0",
   "candidates": [
    {
@@ -820,9 +820,9 @@
     "mode": "sliced",
     "note": "",
     "pass": 147,
-    "path": "../tools/port2/vehicle/hand/camera_transform.c",
+    "path": "../tools/port2/vehicle/hand/voices_update.c",
     "ref_changed": 1026,
-    "sym": "camera_transform",
+    "sym": "voices_update",
     "total": 147,
     "verdict": "PASS"
    },
@@ -836,7 +836,7 @@
     "pass": 111,
     "path": "src/blob/groups/snd_voice_start/group.c",
     "ref_changed": 1026,
-    "sym": "camera_transform",
+    "sym": "voices_update",
     "total": 147,
     "verdict": "FAIL"
    },
@@ -848,9 +848,9 @@
     "mode": "sliced",
     "note": "camera_transform__c2<-80098554@battle_k1.bin.gz #1: diff 27 B ret same",
     "pass": 105,
-    "path": "work/game/entity/camera_transform/base.c",
+    "path": "work/game/entity/voices_update/base.c",
     "ref_changed": 1026,
-    "sym": "camera_transform",
+    "sym": "voices_update",
     "total": 147,
     "verdict": "FAIL"
    },
@@ -864,7 +864,7 @@
     "pass": 111,
     "path": "cloud/work/ipa-groups/snd_voice_start/group.c",
     "ref_changed": 1026,
-    "sym": "camera_transform",
+    "sym": "voices_update",
     "total": 147,
     "verdict": "FAIL"
    }
@@ -877,9 +877,9 @@
    "mode": "sliced",
    "note": "",
    "pass": 147,
-   "path": "../tools/port2/vehicle/hand/camera_transform.c",
+   "path": "../tools/port2/vehicle/hand/voices_update.c",
    "ref_changed": 1026,
-   "sym": "camera_transform",
+   "sym": "voices_update",
    "total": 147,
    "verdict": "PASS"
   },
@@ -1023,7 +1023,7 @@
   },
   "size": 324
  },
- "car_render_full": {
+ "split_views_setup_2p_full_width": {
   "addr": "0x800A6404",
   "candidates": [
    {
@@ -1034,9 +1034,9 @@
     "mode": "sliced",
     "note": "",
     "pass": 3,
-    "path": "work/game/physics/car_render_full/base.c",
+    "path": "work/game/physics/split_views_setup_2p_full_width/base.c",
     "ref_changed": 0,
-    "sym": "car_render_full",
+    "sym": "split_views_setup_2p_full_width",
     "total": 3,
     "verdict": "VACUOUS"
    },
@@ -1050,7 +1050,7 @@
     "pass": 3,
     "path": "cloud/work/near_miss_B102/car_render_full_address_view.c",
     "ref_changed": 0,
-    "sym": "car_render_full",
+    "sym": "split_views_setup_2p_full_width",
     "total": 3,
     "verdict": "PASS"
    },
@@ -1064,7 +1064,7 @@
     "pass": 3,
     "path": "cloud/work/near_miss_B102/car_render_full_descriptor_cursor.c",
     "ref_changed": 0,
-    "sym": "car_render_full",
+    "sym": "split_views_setup_2p_full_width",
     "total": 3,
     "verdict": "PASS"
    },
@@ -1078,7 +1078,7 @@
     "pass": 3,
     "path": "cloud/work/near_miss_B102/car_render_full_dimension_captures.c",
     "ref_changed": 0,
-    "sym": "car_render_full",
+    "sym": "split_views_setup_2p_full_width",
     "total": 3,
     "verdict": "PASS"
    },
@@ -1092,7 +1092,7 @@
     "pass": 3,
     "path": "cloud/work/near_miss_B102/car_render_full_native.c",
     "ref_changed": 0,
-    "sym": "car_render_full",
+    "sym": "split_views_setup_2p_full_width",
     "total": 3,
     "verdict": "PASS"
    },
@@ -1106,7 +1106,7 @@
     "pass": 3,
     "path": "cloud/work/near_miss_B102/car_render_full_native_O2.c",
     "ref_changed": 0,
-    "sym": "car_render_full",
+    "sym": "split_views_setup_2p_full_width",
     "total": 3,
     "verdict": "PASS"
    },
@@ -1120,7 +1120,7 @@
     "pass": 3,
     "path": "cloud/work/near_miss_B102/car_render_full_record_views.c",
     "ref_changed": 0,
-    "sym": "car_render_full",
+    "sym": "split_views_setup_2p_full_width",
     "total": 3,
     "verdict": "PASS"
    }
@@ -1135,7 +1135,7 @@
    "pass": 3,
    "path": "cloud/work/near_miss_B102/car_render_full_address_view.c",
    "ref_changed": 0,
-   "sym": "car_render_full",
+   "sym": "split_views_setup_2p_full_width",
    "total": 3,
    "verdict": "PASS"
   },
@@ -1266,7 +1266,7 @@
   },
   "size": 580
  },
- "countdown_handler": {
+ "controller_missing_ticker": {
   "addr": "0x800FBC30",
   "candidates": [
    {
@@ -1277,9 +1277,9 @@
     "mode": "sliced",
     "note": "",
     "pass": 51,
-    "path": "../tools/port2/vehicle/hand/countdown_handler.c",
+    "path": "../tools/port2/vehicle/hand/controller_missing_ticker.c",
     "ref_changed": 6,
-    "sym": "countdown_handler",
+    "sym": "controller_missing_ticker",
     "total": 51,
     "verdict": "PASS"
    },
@@ -1291,9 +1291,9 @@
     "mode": "sliced",
     "note": "countdown_handler__c1(direct)@a1.bin #1: diff 1 B ret same",
     "pass": 45,
-    "path": "work/game/race/countdown_handler/base.c",
+    "path": "work/game/race/controller_missing_ticker/base.c",
     "ref_changed": 6,
-    "sym": "countdown_handler",
+    "sym": "controller_missing_ticker",
     "total": 51,
     "verdict": "FAIL"
    }
@@ -1306,15 +1306,15 @@
    "mode": "sliced",
    "note": "",
    "pass": 51,
-   "path": "../tools/port2/vehicle/hand/countdown_handler.c",
+   "path": "../tools/port2/vehicle/hand/controller_missing_ticker.c",
    "ref_changed": 6,
-   "sym": "countdown_handler",
+   "sym": "controller_missing_ticker",
    "total": 51,
    "verdict": "PASS"
   },
   "size": 496
  },
- "differential_output": {
+ "model_node_tree_create": {
   "addr": "0x800AC3D8",
   "candidates": [
    {
@@ -1325,9 +1325,9 @@
     "mode": "sliced",
     "note": "differential_output__c0<-800BC1E8@title.bin.gz #1: diff 8623 B ret same",
     "pass": 0,
-    "path": "work/game/physics/differential_output/base.c",
+    "path": "work/game/physics/model_node_tree_create/base.c",
     "ref_changed": 139367,
-    "sym": "differential_output",
+    "sym": "model_node_tree_create",
     "total": 121,
     "verdict": "FAIL"
    },
@@ -1339,9 +1339,9 @@
     "mode": "sliced",
     "note": "",
     "pass": 121,
-    "path": "cloud/work/frontier/w12d/differential_output/best.c",
+    "path": "cloud/work/frontier/w12d/model_node_tree_create/best.c",
     "ref_changed": 139367,
-    "sym": "differential_output",
+    "sym": "model_node_tree_create",
     "total": 121,
     "verdict": "PASS"
    },
@@ -1355,7 +1355,7 @@
     "pass": 121,
     "path": "cloud/work/near_miss_B84/differential_output_corrected.c",
     "ref_changed": 139367,
-    "sym": "differential_output",
+    "sym": "model_node_tree_create",
     "total": 121,
     "verdict": "PASS"
    },
@@ -1369,7 +1369,7 @@
     "pass": 121,
     "path": "cloud/work/near_miss_B84/differential_output_corrected_O2.c",
     "ref_changed": 139367,
-    "sym": "differential_output",
+    "sym": "model_node_tree_create",
     "total": 121,
     "verdict": "PASS"
    },
@@ -1379,11 +1379,11 @@
     "k": 4,
     "kind": "attempt+",
     "mode": "sliced",
-    "note": "differential_output__c4<-800BC1E8@title.bin.gz #1: ROM callee transmission_ratio_get 0x800ABCC8: bad address 0x000000A8 at pc 0x800ABCFC; diff 8557 B ret same",
+    "note": "differential_output__c4<-800BC1E8@title.bin.gz #1: ROM callee venue_object_spawn_node 0x800ABCC8: bad address 0x000000A8 at pc 0x800ABCFC; diff 8557 B ret same",
     "pass": 74,
     "path": "cloud/work/near_miss_B84/differential_output_native.c",
     "ref_changed": 139367,
-    "sym": "differential_output",
+    "sym": "model_node_tree_create",
     "total": 121,
     "verdict": "FAIL"
    },
@@ -1397,7 +1397,7 @@
     "pass": 121,
     "path": "cloud/work/near_miss_B84/differential_output_word.c",
     "ref_changed": 139367,
-    "sym": "differential_output",
+    "sym": "model_node_tree_create",
     "total": 121,
     "verdict": "PASS"
    }
@@ -1410,9 +1410,9 @@
    "mode": "sliced",
    "note": "",
    "pass": 121,
-   "path": "cloud/work/frontier/w12d/differential_output/best.c",
+   "path": "cloud/work/frontier/w12d/model_node_tree_create/best.c",
    "ref_changed": 139367,
-   "sym": "differential_output",
+   "sym": "model_node_tree_create",
    "total": 121,
    "verdict": "PASS"
   },
@@ -1965,7 +1965,7 @@
   },
   "size": 716
  },
- "entity_physics_update": {
+ "explosion_flipbook_update": {
   "addr": "0x800908A0",
   "candidates": [
    {
@@ -1976,9 +1976,9 @@
     "mode": "sliced",
     "note": "entity_physics_update__c1<-800B0868@fl_k3_017.bin.gz #1: diff 2 B ret same",
     "pass": 0,
-    "path": "work/game/entity/entity_physics_update/base.c",
+    "path": "work/game/entity/explosion_flipbook_update/base.c",
     "ref_changed": 14,
-    "sym": "entity_physics_update",
+    "sym": "explosion_flipbook_update",
     "total": 4,
     "verdict": "FAIL"
    },
@@ -2006,7 +2006,7 @@
     "pass": 4,
     "path": "cloud/work/ipa-groups/codex_effect_spawner_a167/effects.c",
     "ref_changed": 14,
-    "sym": "entity_physics_update",
+    "sym": "explosion_flipbook_update",
     "total": 4,
     "verdict": "PASS"
    }
@@ -2021,13 +2021,13 @@
    "pass": 4,
    "path": "cloud/work/ipa-groups/codex_effect_spawner_a167/effects.c",
    "ref_changed": 14,
-   "sym": "entity_physics_update",
+   "sym": "explosion_flipbook_update",
    "total": 4,
    "verdict": "PASS"
   },
   "size": 712
  },
- "entity_tick_main": {
+ "car_exhaust_flames_update": {
   "addr": "0x800930A4",
   "candidates": [
    {
@@ -2038,9 +2038,9 @@
     "mode": "sliced",
     "note": "",
     "pass": 121,
-    "path": "../tools/port2/vehicle/hand/entity_tick_main.c",
+    "path": "../tools/port2/vehicle/hand/car_exhaust_flames_update.c",
     "ref_changed": 5398,
-    "sym": "entity_tick_main",
+    "sym": "car_exhaust_flames_update",
     "total": 121,
     "verdict": "PASS"
    },
@@ -2052,9 +2052,9 @@
     "mode": "sliced",
     "note": "entity_tick_main__c2<-800B0180@rdram_r3_full.bin.gz #1: diff 52 B ret same",
     "pass": 16,
-    "path": "work/game/entity/entity_tick_main/base.c",
+    "path": "work/game/entity/car_exhaust_flames_update/base.c",
     "ref_changed": 5398,
-    "sym": "entity_tick_main",
+    "sym": "car_exhaust_flames_update",
     "total": 121,
     "verdict": "FAIL"
    },
@@ -2080,9 +2080,9 @@
     "mode": "sliced",
     "note": "entity_tick_main__c4<-800B0180@rdram_r3_full.bin.gz #1: diff 49 B ret same",
     "pass": 16,
-    "path": "cloud/work/frontier/w9e/entity_tick_main/best.c",
+    "path": "cloud/work/frontier/w9e/car_exhaust_flames_update/best.c",
     "ref_changed": 5398,
-    "sym": "entity_tick_main",
+    "sym": "car_exhaust_flames_update",
     "total": 121,
     "verdict": "FAIL"
    }
@@ -2095,15 +2095,15 @@
    "mode": "sliced",
    "note": "",
    "pass": 121,
-   "path": "../tools/port2/vehicle/hand/entity_tick_main.c",
+   "path": "../tools/port2/vehicle/hand/car_exhaust_flames_update.c",
    "ref_changed": 5398,
-   "sym": "entity_tick_main",
+   "sym": "car_exhaust_flames_update",
    "total": 121,
    "verdict": "PASS"
   },
   "size": 2684
  },
- "entity_update_callback": {
+ "car_explosion_particles_update": {
   "addr": "0x80090FEC",
   "candidates": [
    {
@@ -2114,9 +2114,9 @@
     "mode": "sliced",
     "note": "entity_update_callback__c1<-800B0868@fr_1800.bin #1: diff 10 B ret same",
     "pass": 0,
-    "path": "work/game/entity/entity_update_callback/base.c",
+    "path": "work/game/entity/car_explosion_particles_update/base.c",
     "ref_changed": 414,
-    "sym": "entity_update_callback",
+    "sym": "car_explosion_particles_update",
     "total": 3,
     "verdict": "FAIL"
    },
@@ -2142,9 +2142,9 @@
     "mode": "sliced",
     "note": "",
     "pass": 3,
-    "path": "cloud/work/frontier/w10a/entity_update_callback/best.c",
+    "path": "cloud/work/frontier/w10a/car_explosion_particles_update/best.c",
     "ref_changed": 414,
-    "sym": "entity_update_callback",
+    "sym": "car_explosion_particles_update",
     "total": 3,
     "verdict": "PASS"
    },
@@ -2156,9 +2156,9 @@
     "mode": "sliced",
     "note": "",
     "pass": 3,
-    "path": "cloud/work/frontier/w10a/entity_update_callback/w7d_best.c",
+    "path": "cloud/work/frontier/w10a/car_explosion_particles_update/w7d_best.c",
     "ref_changed": 414,
-    "sym": "entity_update_callback",
+    "sym": "car_explosion_particles_update",
     "total": 3,
     "verdict": "PASS"
    },
@@ -2170,9 +2170,9 @@
     "mode": "sliced",
     "note": "",
     "pass": 3,
-    "path": "cloud/work/frontier/w6d/entity_update_callback/best.c",
+    "path": "cloud/work/frontier/w6d/car_explosion_particles_update/best.c",
     "ref_changed": 414,
-    "sym": "entity_update_callback",
+    "sym": "car_explosion_particles_update",
     "total": 3,
     "verdict": "PASS"
    },
@@ -2184,9 +2184,9 @@
     "mode": "sliced",
     "note": "",
     "pass": 3,
-    "path": "cloud/work/frontier/w7d/entity_update_callback/b0.c",
+    "path": "cloud/work/frontier/w7d/car_explosion_particles_update/b0.c",
     "ref_changed": 414,
-    "sym": "entity_update_callback",
+    "sym": "car_explosion_particles_update",
     "total": 3,
     "verdict": "PASS"
    },
@@ -2198,9 +2198,9 @@
     "mode": "sliced",
     "note": "",
     "pass": 3,
-    "path": "cloud/work/frontier/w7d/entity_update_callback/best.c",
+    "path": "cloud/work/frontier/w7d/car_explosion_particles_update/best.c",
     "ref_changed": 414,
-    "sym": "entity_update_callback",
+    "sym": "car_explosion_particles_update",
     "total": 3,
     "verdict": "PASS"
    }
@@ -2213,9 +2213,9 @@
    "mode": "sliced",
    "note": "",
    "pass": 3,
-   "path": "cloud/work/frontier/w10a/entity_update_callback/best.c",
+   "path": "cloud/work/frontier/w10a/car_explosion_particles_update/best.c",
    "ref_changed": 414,
-   "sym": "entity_update_callback",
+   "sym": "car_explosion_particles_update",
    "total": 3,
    "verdict": "PASS"
   },
@@ -2280,7 +2280,7 @@
     "mode": "sliced",
     "note": "",
     "pass": 627,
-    "path": "src/blob/groups/race_frame_edge_near/group.c",
+    "path": "src/blob/groups/trk_edge_near/group.c",
     "ref_changed": 26,
     "sym": "trk_poly_test",
     "total": 627,
@@ -2308,7 +2308,7 @@
     "mode": "sliced",
     "note": "func_800C3AD0__c2<-800E56F8@battle_k1.bin.gz #1: bad address (0x00000002); diff 0 B ret DIFFERENT",
     "pass": 0,
-    "path": "cloud/work/frontier/w1g/groups/race_frame_edge_near/group.c",
+    "path": "cloud/work/frontier/w1g/groups/trk_edge_near/group.c",
     "ref_changed": 26,
     "sym": "trk_poly_test",
     "total": 627,
@@ -2323,7 +2323,7 @@
    "mode": "sliced",
    "note": "",
    "pass": 627,
-   "path": "src/blob/groups/race_frame_edge_near/group.c",
+   "path": "src/blob/groups/trk_edge_near/group.c",
    "ref_changed": 26,
    "sym": "trk_poly_test",
    "total": 627,
@@ -3964,7 +3964,7 @@
   },
   "size": 340
  },
- "game_timer_display": {
+ "audio_options_boxes_create_once": {
   "addr": "0x800FECA4",
   "candidates": [
    {
@@ -3977,7 +3977,7 @@
     "pass": 44,
     "path": "src/blob/groups/credits_scroll_grp/gr3_d.c",
     "ref_changed": 12996,
-    "sym": "game_timer_display",
+    "sym": "audio_options_boxes_create_once",
     "total": 44,
     "verdict": "PASS"
    },
@@ -3989,9 +3989,9 @@
     "mode": "sliced",
     "note": "game_timer_display__c1<-800D71D0@battle_k1.bin.gz #1: diff 273 B ret same",
     "pass": 0,
-    "path": "work/libultra/timer/game_timer_display/base.c",
+    "path": "work/libultra/timer/audio_options_boxes_create_once/base.c",
     "ref_changed": 12996,
-    "sym": "game_timer_display",
+    "sym": "audio_options_boxes_create_once",
     "total": 44,
     "verdict": "FAIL"
    },
@@ -4005,7 +4005,7 @@
     "pass": 44,
     "path": "cloud/work/s20261004/E/gr3_d.c",
     "ref_changed": 12996,
-    "sym": "game_timer_display",
+    "sym": "audio_options_boxes_create_once",
     "total": 44,
     "verdict": "PASS"
    },
@@ -4019,7 +4019,7 @@
     "pass": 44,
     "path": "cloud/work/s20261004/E/oc2.c",
     "ref_changed": 12996,
-    "sym": "game_timer_display",
+    "sym": "audio_options_boxes_create_once",
     "total": 44,
     "verdict": "PASS"
    }
@@ -4034,7 +4034,7 @@
    "pass": 44,
    "path": "src/blob/groups/credits_scroll_grp/gr3_d.c",
    "ref_changed": 12996,
-   "sym": "game_timer_display",
+   "sym": "audio_options_boxes_create_once",
    "total": 44,
    "verdict": "PASS"
   },
@@ -4228,7 +4228,7 @@
   },
   "size": 440
  },
- "particle_collision": {
+ "video_options_screen_setup": {
   "addr": "0x800B8820",
   "candidates": [
    {
@@ -4239,9 +4239,9 @@
     "mode": "sliced",
     "note": "",
     "pass": 28,
-    "path": "../tools/port2/vehicle/hand/particle_collision.c",
+    "path": "../tools/port2/vehicle/hand/video_options_screen_setup.c",
     "ref_changed": 20126,
-    "sym": "particle_collision",
+    "sym": "video_options_screen_setup",
     "total": 28,
     "verdict": "PASS"
    },
@@ -4253,9 +4253,9 @@
     "mode": "sliced",
     "note": "particle_collision__c1<-800B8C14@battle_k1.bin.gz #1: diff 642 B ret same",
     "pass": 0,
-    "path": "work/game/audio/particle_collision/base.c",
+    "path": "work/game/audio/video_options_screen_setup/base.c",
     "ref_changed": 20126,
-    "sym": "particle_collision",
+    "sym": "video_options_screen_setup",
     "total": 28,
     "verdict": "FAIL"
    }
@@ -4268,15 +4268,15 @@
    "mode": "sliced",
    "note": "",
    "pass": 28,
-   "path": "../tools/port2/vehicle/hand/particle_collision.c",
+   "path": "../tools/port2/vehicle/hand/video_options_screen_setup.c",
    "ref_changed": 20126,
-   "sym": "particle_collision",
+   "sym": "video_options_screen_setup",
    "total": 28,
    "verdict": "PASS"
   },
   "size": 1012
  },
- "physics_response": {
+ "gate_path_lengths_compute": {
   "addr": "0x800B93A8",
   "candidates": [
    {
@@ -4289,7 +4289,7 @@
     "pass": 70,
     "path": "cloud/work/near_miss_B15/physics_response_recordbase.c",
     "ref_changed": 344,
-    "sym": "physics_response",
+    "sym": "gate_path_lengths_compute",
     "total": 70,
     "verdict": "PASS"
    },
@@ -4301,9 +4301,9 @@
     "mode": "sliced",
     "note": "physics_response__c2<-800BAAA0@track.bin.gz #1: diff 33 B ret same",
     "pass": 50,
-    "path": "work/game/audio/physics_response/base.c",
+    "path": "work/game/audio/gate_path_lengths_compute/base.c",
     "ref_changed": 344,
-    "sym": "physics_response",
+    "sym": "gate_path_lengths_compute",
     "total": 70,
     "verdict": "FAIL"
    },
@@ -4315,9 +4315,9 @@
     "mode": "sliced",
     "note": "",
     "pass": 70,
-    "path": "cloud/work/frontier/w2a/groups/physics_response/physics_response.c",
+    "path": "cloud/work/frontier/w2a/groups/gate_path_lengths_compute/gate_path_lengths_compute.c",
     "ref_changed": 344,
-    "sym": "physics_response",
+    "sym": "gate_path_lengths_compute",
     "total": 70,
     "verdict": "PASS"
    },
@@ -4329,9 +4329,9 @@
     "mode": "sliced",
     "note": "",
     "pass": 70,
-    "path": "cloud/work/frontier/w2a/physics_response/alt_early_assign.c",
+    "path": "cloud/work/frontier/w2a/gate_path_lengths_compute/alt_early_assign.c",
     "ref_changed": 344,
-    "sym": "physics_response",
+    "sym": "gate_path_lengths_compute",
     "total": 70,
     "verdict": "PASS"
    },
@@ -4343,9 +4343,9 @@
     "mode": "sliced",
     "note": "",
     "pass": 70,
-    "path": "cloud/work/frontier/w2a/physics_response/best.c",
+    "path": "cloud/work/frontier/w2a/gate_path_lengths_compute/best.c",
     "ref_changed": 344,
-    "sym": "physics_response",
+    "sym": "gate_path_lengths_compute",
     "total": 70,
     "verdict": "PASS"
    },
@@ -4357,9 +4357,9 @@
     "mode": "sliced",
     "note": "",
     "pass": 70,
-    "path": "cloud/work/frontier/w4a/physics_response/best.c",
+    "path": "cloud/work/frontier/w4a/gate_path_lengths_compute/best.c",
     "ref_changed": 344,
-    "sym": "physics_response",
+    "sym": "gate_path_lengths_compute",
     "total": 70,
     "verdict": "PASS"
    },
@@ -4371,9 +4371,9 @@
     "mode": "sliced",
     "note": "",
     "pass": 70,
-    "path": "cloud/work/frontier/w4a/pr/gbest/physics_response.c",
+    "path": "cloud/work/frontier/w4a/pr/gbest/gate_path_lengths_compute.c",
     "ref_changed": 344,
-    "sym": "physics_response",
+    "sym": "gate_path_lengths_compute",
     "total": 70,
     "verdict": "PASS"
    },
@@ -4385,9 +4385,9 @@
     "mode": "sliced",
     "note": "",
     "pass": 70,
-    "path": "cloud/work/frontier/w4a/pr/gearly/physics_response.c",
+    "path": "cloud/work/frontier/w4a/pr/gearly/gate_path_lengths_compute.c",
     "ref_changed": 344,
-    "sym": "physics_response",
+    "sym": "gate_path_lengths_compute",
     "total": 70,
     "verdict": "PASS"
    },
@@ -4401,7 +4401,7 @@
     "pass": 0,
     "path": "cloud/work/near_miss_B15/physics_response_repair1.c",
     "ref_changed": 344,
-    "sym": "physics_response",
+    "sym": "gate_path_lengths_compute",
     "total": 70,
     "verdict": "FAIL"
    }
@@ -4416,7 +4416,7 @@
    "pass": 70,
    "path": "cloud/work/near_miss_B15/physics_response_recordbase.c",
    "ref_changed": 344,
-   "sym": "physics_response",
+   "sym": "gate_path_lengths_compute",
    "total": 70,
    "verdict": "PASS"
   },
@@ -4484,7 +4484,7 @@
   },
   "size": 1252
  },
- "race_finish": {
+ "hud_place_counter_draw": {
   "addr": "0x80107AF4",
   "candidates": [
    {
@@ -4495,9 +4495,9 @@
     "mode": "sliced",
     "note": "",
     "pass": 10,
-    "path": "../tools/port2/vehicle/hand/race_finish.c",
+    "path": "../tools/port2/vehicle/hand/hud_place_counter_draw.c",
     "ref_changed": 2625,
-    "sym": "race_finish",
+    "sym": "hud_place_counter_draw",
     "total": 10,
     "verdict": "PASS"
    },
@@ -4509,9 +4509,9 @@
     "mode": "sliced",
     "note": "race_finish__c2(entry)@race_finish_0.bin.gz #1: diff 477 B ret same",
     "pass": 0,
-    "path": "work/game/vehicle/race_finish/base.c",
+    "path": "work/game/vehicle/hud_place_counter_draw/base.c",
     "ref_changed": 2625,
-    "sym": "race_finish",
+    "sym": "hud_place_counter_draw",
     "total": 10,
     "verdict": "FAIL"
    }
@@ -4524,15 +4524,15 @@
    "mode": "sliced",
    "note": "",
    "pass": 10,
-   "path": "../tools/port2/vehicle/hand/race_finish.c",
+   "path": "../tools/port2/vehicle/hand/hud_place_counter_draw.c",
    "ref_changed": 2625,
-   "sym": "race_finish",
+   "sym": "hud_place_counter_draw",
    "total": 10,
    "verdict": "PASS"
   },
   "size": 1000
  },
- "race_position_update": {
+ "text_ellipsize_to_width": {
   "addr": "0x800BE7BC",
   "candidates": [
    {
@@ -4543,9 +4543,9 @@
     "mode": "sliced",
     "note": "race_position_update__c0(entry)@race_position_update_0.bin.gz #1: diff 8 B ret same",
     "pass": 22,
-    "path": "work/game/audio/race_position_update/base.c",
+    "path": "work/game/audio/text_ellipsize_to_width/base.c",
     "ref_changed": 32,
-    "sym": "race_position_update",
+    "sym": "text_ellipsize_to_width",
     "total": 26,
     "verdict": "FAIL"
    },
@@ -4557,9 +4557,9 @@
     "mode": "sliced",
     "note": "",
     "pass": 26,
-    "path": "cloud/work/frontier/w4c/race_position_update/best.c",
+    "path": "cloud/work/frontier/w4c/text_ellipsize_to_width/best.c",
     "ref_changed": 32,
-    "sym": "race_position_update",
+    "sym": "text_ellipsize_to_width",
     "total": 26,
     "verdict": "PASS"
    },
@@ -4571,9 +4571,9 @@
     "mode": "sliced",
     "note": "",
     "pass": 26,
-    "path": "cloud/work/frontier/w4c/race_position_update/a.c",
+    "path": "cloud/work/frontier/w4c/text_ellipsize_to_width/a.c",
     "ref_changed": 32,
-    "sym": "race_position_update",
+    "sym": "text_ellipsize_to_width",
     "total": 26,
     "verdict": "PASS"
    },
@@ -4585,9 +4585,9 @@
     "mode": "sliced",
     "note": "",
     "pass": 26,
-    "path": "cloud/work/frontier/w4c/race_position_update/b.c",
+    "path": "cloud/work/frontier/w4c/text_ellipsize_to_width/b.c",
     "ref_changed": 32,
-    "sym": "race_position_update",
+    "sym": "text_ellipsize_to_width",
     "total": 26,
     "verdict": "PASS"
    }
@@ -4600,9 +4600,9 @@
    "mode": "sliced",
    "note": "",
    "pass": 26,
-   "path": "cloud/work/frontier/w4c/race_position_update/best.c",
+   "path": "cloud/work/frontier/w4c/text_ellipsize_to_width/best.c",
    "ref_changed": 32,
-   "sym": "race_position_update",
+   "sym": "text_ellipsize_to_width",
    "total": 26,
    "verdict": "PASS"
   },
@@ -4656,7 +4656,7 @@
   },
   "size": 924
  },
- "stat_race_start": {
+ "circuit_code_apply": {
   "addr": "0x800FE080",
   "candidates": [
    {
@@ -4667,8 +4667,8 @@
     "mode": "sliced",
     "note": "",
     "pass": 0,
-    "path": "../tools/port2/vehicle/hand/stat_race_start.c",
-    "sym": "stat_race_start",
+    "path": "../tools/port2/vehicle/hand/circuit_code_apply.c",
+    "sym": "circuit_code_apply",
     "total": 0,
     "verdict": "UNTESTED"
    },
@@ -4680,8 +4680,8 @@
     "mode": "sliced",
     "note": "",
     "pass": 0,
-    "path": "work/game/race/stat_race_start/base.c",
-    "sym": "stat_race_start",
+    "path": "work/game/race/circuit_code_apply/base.c",
+    "sym": "circuit_code_apply",
     "total": 0,
     "verdict": "UNTESTED"
    },
@@ -4694,7 +4694,7 @@
     "note": "",
     "pass": 0,
     "path": "cloud/work/near_miss_B73/stat_race_start_dest.c",
-    "sym": "stat_race_start",
+    "sym": "circuit_code_apply",
     "total": 0,
     "verdict": "UNTESTED"
    },
@@ -4707,7 +4707,7 @@
     "note": "",
     "pass": 0,
     "path": "cloud/work/near_miss_B73/stat_race_start_intloops.c",
-    "sym": "stat_race_start",
+    "sym": "circuit_code_apply",
     "total": 0,
     "verdict": "UNTESTED"
    },
@@ -4720,7 +4720,7 @@
     "note": "",
     "pass": 0,
     "path": "cloud/work/near_miss_B73/stat_race_start_intloops_O2.c",
-    "sym": "stat_race_start",
+    "sym": "circuit_code_apply",
     "total": 0,
     "verdict": "UNTESTED"
    },
@@ -4733,7 +4733,7 @@
     "note": "",
     "pass": 0,
     "path": "cloud/work/near_miss_B73/stat_race_start_native.c",
-    "sym": "stat_race_start",
+    "sym": "circuit_code_apply",
     "total": 0,
     "verdict": "UNTESTED"
    }
@@ -4746,8 +4746,8 @@
    "mode": "sliced",
    "note": "",
    "pass": 0,
-   "path": "../tools/port2/vehicle/hand/stat_race_start.c",
-   "sym": "stat_race_start",
+   "path": "../tools/port2/vehicle/hand/circuit_code_apply.c",
+   "sym": "circuit_code_apply",
    "total": 0,
    "verdict": "UNTESTED"
   },
@@ -4987,7 +4987,7 @@
   },
   "size": 1348
  },
- "wheel_render_full": {
+ "split_views_setup_2p_narrow": {
   "addr": "0x800A6BE4",
   "candidates": [
    {
@@ -4998,9 +4998,9 @@
     "mode": "sliced",
     "note": "",
     "pass": 101,
-    "path": "work/game/physics/wheel_render_full/base.c",
+    "path": "work/game/physics/split_views_setup_2p_narrow/base.c",
     "ref_changed": 0,
-    "sym": "wheel_render_full",
+    "sym": "split_views_setup_2p_narrow",
     "total": 101,
     "verdict": "VACUOUS"
    },
@@ -5014,7 +5014,7 @@
     "pass": 101,
     "path": "cloud/work/large_viewport/compiler/baseline_corrected.c",
     "ref_changed": 0,
-    "sym": "wheel_render_full",
+    "sym": "split_views_setup_2p_narrow",
     "total": 101,
     "verdict": "PASS"
    },
@@ -5028,7 +5028,7 @@
     "pass": 101,
     "path": "cloud/work/large_viewport/compiler/baseline_corrected_intptr.c",
     "ref_changed": 0,
-    "sym": "wheel_render_full",
+    "sym": "split_views_setup_2p_narrow",
     "total": 101,
     "verdict": "PASS"
    }
@@ -5043,13 +5043,13 @@
    "pass": 101,
    "path": "cloud/work/large_viewport/compiler/baseline_corrected.c",
    "ref_changed": 0,
-   "sym": "wheel_render_full",
+   "sym": "split_views_setup_2p_narrow",
    "total": 101,
    "verdict": "PASS"
   },
   "size": 2072
  },
- "res_release_by_owner": {
+ "res_release_by_id": {
   "addr": "0x800A4AC4",
   "candidates": [
    {
@@ -5060,9 +5060,9 @@
     "mode": "sliced",
     "note": "wheel_setup_initial__c0<-800CA300@rdram_carselect.bin #1: diff 383145 B ret same",
     "pass": 0,
-    "path": "work/game/physics/res_release_by_owner/base.c",
+    "path": "work/game/physics/res_release_by_id/base.c",
     "ref_changed": 1327176,
-    "sym": "res_release_by_owner",
+    "sym": "res_release_by_id",
     "total": 5,
     "verdict": "FAIL"
    },
@@ -5074,9 +5074,9 @@
     "mode": "sliced",
     "note": "",
     "pass": 5,
-    "path": "cloud/work/newtargets_lo/res_release_by_owner.c",
+    "path": "cloud/work/newtargets_lo/res_release_by_id.c",
     "ref_changed": 1327176,
-    "sym": "res_release_by_owner",
+    "sym": "res_release_by_id",
     "total": 5,
     "verdict": "PASS"
    }
@@ -5089,9 +5089,9 @@
    "mode": "sliced",
    "note": "",
    "pass": 5,
-   "path": "cloud/work/newtargets_lo/res_release_by_owner.c",
+   "path": "cloud/work/newtargets_lo/res_release_by_id.c",
    "ref_changed": 1327176,
-   "sym": "res_release_by_owner",
+   "sym": "res_release_by_id",
    "total": 5,
    "verdict": "PASS"
   },
@@ -5143,7 +5143,7 @@
   "chosen": null,
   "size": 140
  },
- "world_collision_response": {
+ "frame_task_submit": {
   "addr": "0x800EDACC",
   "candidates": [
    {
@@ -5154,9 +5154,9 @@
     "mode": "sliced",
     "note": "",
     "pass": 51,
-    "path": "../tools/port2/vehicle/hand/world_collision_response.c",
+    "path": "../tools/port2/vehicle/hand/frame_task_submit.c",
     "ref_changed": 1219,
-    "sym": "world_collision_response",
+    "sym": "frame_task_submit",
     "total": 51,
     "verdict": "PASS"
    },
@@ -5170,7 +5170,7 @@
     "pass": 0,
     "path": "src/game/game.c",
     "ref_changed": 1219,
-    "sym": "world_collision_response",
+    "sym": "frame_task_submit",
     "total": 51,
     "verdict": "FAIL"
    },
@@ -5182,9 +5182,9 @@
     "mode": "sliced",
     "note": "world_collision_response__c2(direct)@battle_k1.bin.gz #1: diff 21 B ret same",
     "pass": 0,
-    "path": "work/game/menu/world_collision_response/base.c",
+    "path": "work/game/menu/frame_task_submit/base.c",
     "ref_changed": 1219,
-    "sym": "world_collision_response",
+    "sym": "frame_task_submit",
     "total": 51,
     "verdict": "FAIL"
    },
@@ -5198,7 +5198,7 @@
     "pass": 0,
     "path": "cloud/work/near_miss_B63/world_collision_response_O2.c",
     "ref_changed": 1219,
-    "sym": "world_collision_response",
+    "sym": "frame_task_submit",
     "total": 51,
     "verdict": "FAIL"
    },
@@ -5212,7 +5212,7 @@
     "pass": 0,
     "path": "cloud/work/near_miss_B63/world_collision_response_native.c",
     "ref_changed": 1219,
-    "sym": "world_collision_response",
+    "sym": "frame_task_submit",
     "total": 51,
     "verdict": "FAIL"
    },
@@ -5226,7 +5226,7 @@
     "pass": 0,
     "path": "cloud/work/near_miss_B63/world_collision_response_order.c",
     "ref_changed": 1219,
-    "sym": "world_collision_response",
+    "sym": "frame_task_submit",
     "total": 51,
     "verdict": "FAIL"
    }
@@ -5239,15 +5239,15 @@
    "mode": "sliced",
    "note": "",
    "pass": 51,
-   "path": "../tools/port2/vehicle/hand/world_collision_response.c",
+   "path": "../tools/port2/vehicle/hand/frame_task_submit.c",
    "ref_changed": 1219,
-   "sym": "world_collision_response",
+   "sym": "frame_task_submit",
    "total": 51,
    "verdict": "PASS"
   },
   "size": 540
  },
- "world_velocity_integrate": {
+ "text_cmd_queue_replay": {
   "addr": "0x800ED804",
   "candidates": [
    {
@@ -5258,9 +5258,9 @@
     "mode": "sliced",
     "note": "",
     "pass": 54,
-    "path": "../tools/port2/vehicle/hand/world_velocity_integrate.c",
+    "path": "../tools/port2/vehicle/hand/text_cmd_queue_replay.c",
     "ref_changed": 40,
-    "sym": "world_velocity_integrate",
+    "sym": "text_cmd_queue_replay",
     "total": 54,
     "verdict": "PASS"
    },
@@ -5274,7 +5274,7 @@
     "pass": 0,
     "path": "src/game/game.c",
     "ref_changed": 40,
-    "sym": "world_velocity_integrate",
+    "sym": "text_cmd_queue_replay",
     "total": 54,
     "verdict": "FAIL"
    },
@@ -5286,9 +5286,9 @@
     "mode": "sliced",
     "note": "world_velocity_integrate__c3(entry)@world_velocity_integrate_0.bin.gz #1: diff 20 B ret same",
     "pass": 52,
-    "path": "work/game/menu/world_velocity_integrate/base.c",
+    "path": "work/game/menu/text_cmd_queue_replay/base.c",
     "ref_changed": 40,
-    "sym": "world_velocity_integrate",
+    "sym": "text_cmd_queue_replay",
     "total": 54,
     "verdict": "FAIL"
    }
@@ -5301,9 +5301,9 @@
    "mode": "sliced",
    "note": "",
    "pass": 54,
-   "path": "../tools/port2/vehicle/hand/world_velocity_integrate.c",
+   "path": "../tools/port2/vehicle/hand/text_cmd_queue_replay.c",
    "ref_changed": 40,
-   "sym": "world_velocity_integrate",
+   "sym": "text_cmd_queue_replay",
    "total": 54,
    "verdict": "PASS"
   },

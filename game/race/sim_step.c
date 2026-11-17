@@ -150,5 +150,5 @@ void race_sim_step(void)
         }
     }
     if (pp_ld_s16(G_AI_CURSOR) == 0) pp_call_v(0x800D5050u, "", "players_race_update", 0);
-    pp_call_v(0x800DEC8Cu, "", "main_menu_render", 0);
+    pp_call_v(0x800DEC8Cu, "", "snd_listeners_update", 0);
 }

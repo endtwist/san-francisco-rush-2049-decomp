@@ -74,13 +74,13 @@ void fe_menu_enter(void)
         CV(0x800C92DCu, "ff", "speed_mode0_wrapper", 2, pp_af(a), pp_af(pp_ld_f32(0x803B93DCu)));
         CV(0x800C9194u, "ii", "sync_entry_register", 2, A(6), A(1));
     }
-    CV(0x800B8374u, "", "particle_lifetime_set", 0);
+    CV(0x800B8374u, "", "view_frame_quads_create", 0);
     pp_st_u32(fp + 0x4C, pp_ld_u32(0x803B6A74u));
     for (u32 r = 0x803B6610u; r != 0x803B6A48u; r += 0x3C) {
         if (pp_ld_s32(r + 4) != -1) continue;
         copy_ident(r + 0xC, 0x30);
         u32 str = pp_ld_u32(0x803B65F0u + pp_ld_u32(r) * 4);
-        u32 s = CI(0x80092E2Cu, "iiii", "string_copy_format", 4, A(str), A(0), A(lang()), A(1));
+        u32 s = CI(0x80092E2Cu, "iiii", "res_record_find_by_name", 4, A(str), A(0), A(lang()), A(1));
         u32 id = pp_ld_u32(r);
         u32 fl = id == 0 || id == 1 ? 0x42000u : 0u;
         u32 h = CI(0x8008E398u, "iiii", "sign_extend_call", 4, A(s), A(r + 0xC), A(0xFFFFFFFFu), A(fl));
@@ -125,10 +125,10 @@ void fe_menu_enter(void)
     bind_text(fp, fp + 0x46, 0x803B8CF8u, R + 0x3C6);
     pp_st_u32(0x803B6A48u, 1);
     pp_st_u32(0x803B6A4Cu, 1);
-    CV(0x800B82C8u, "", "particle_velocity_set", 0);
+    CV(0x800B82C8u, "", "view_records_reset_all", 0);
     pp_st_u32(0x803B65E0u, CI(0x800B37E8u, "iiii", "NewMultiBlit", 4, A(0), A(0), A(0x803B65B8u), A(1)));
     pp_st_u32(0x803B6A70u, 0);
-    CV(0x800B6138u, "", "entity_audio_update", 0);
+    CV(0x800B6138u, "", "controller_and_player_input_clear", 0);
     if (pp_ld_s8(0x801164A1u) == 0) {
         pp_st_u32(0x803B4278u, 0x803B41D4u);
         pp_st_f32(0x803B427Cu, 0.0f);

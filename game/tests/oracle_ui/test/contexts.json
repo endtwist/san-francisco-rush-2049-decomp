@@ -208,7 +208,7 @@
    13,
    0
   ],
-  "input_process_controller": [
+  "trk_poly_segment_test": [
    10,
    10,
    0,
@@ -250,7 +250,7 @@
    1,
    0
   ],
-  "records_screen": [
+  "race_hud_release": [
    10,
    10,
    12,
@@ -278,21 +278,21 @@
    14,
    0
   ],
-  "credits_screen": [
+  "audio_options_exit": [
    0,
    0,
    12,
    0,
    0
   ],
-  "game_results_input": [
+  "results_menu_row_blit_update": [
    10,
    10,
    0,
    0,
    0
   ],
-  "save_write_data": [
+  "blast_effect_spawn": [
    0,
    0,
    0,
@@ -432,21 +432,21 @@
    0,
    0
   ],
-  "attract_mode_handler": [
+  "prompt_box_title_draw": [
    0,
    0,
    0,
    0,
    8
   ],
-  "attract_demo_handler": [
+  "prompt_box_title_three_options_draw": [
    0,
    0,
    0,
    0,
    32
   ],
-  "attract_video_handler": [
+  "prompt_box_title_two_options_draw": [
    0,
    0,
    0,
@@ -474,14 +474,14 @@
    8,
    0
   ],
-  "control_settings": [
+  "prompt_box_update": [
    0,
    0,
    0,
    8,
    0
   ],
-  "attract_or_transition": [
+  "gfx_frame_begin": [
    10,
    10,
    12,
@@ -530,7 +530,7 @@
    9,
    0
   ],
-  "debug_collision": [
+  "attract_state_run": [
    1,
    2,
    3,

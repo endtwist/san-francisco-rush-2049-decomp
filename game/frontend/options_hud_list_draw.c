@@ -92,7 +92,7 @@ void pp_options_hud_list_draw(void)
                         break;
                     }
             }
-        pp_call_v(0x800B82C8u, "", "particle_velocity_set", 0);
+        pp_call_v(0x800B82C8u, "", "view_records_reset_all", 0);
         pp_st_s32(0x80118E24u, 3);
         pp_st_s32(0x80118E20u, 0);
         pp_call_v(0x800ED66Cu, "f", "screen_fade_set", 1, pp_af(-1.0f));

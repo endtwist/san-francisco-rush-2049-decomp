@@ -75,7 +75,7 @@
    ]
   }
  },
- "entity_flag_check": {
+ "event_free": {
   "livein": [
    "s0"
   ],

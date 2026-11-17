@@ -13,7 +13,7 @@ wave1	0x800ACA9C	handbrake_apply	coll_quad_find	# references/tracks-and-roads.md
 wave1	0x800BCEE4	camera_collision_avoid	contact_impulse	# references/car-physics.md: contact frame / impulse, physai hand port physics/pa_contact_impulse.c (V3); callee of the wheel/contact code, not the camera
 wave1	0x8009DC50	track_collision	scene_chain_visible	# references/tracks-and-roads.md 1.1: recursive walk over the 0x44-byte scene nodes at 0x8012E700, returns 1 if any node of the chain lacks hidden bit 0x100<<viewport; no geometry, no collision
 wave1	0x8009DD18	track_collision_edge	scene_node_visible	# references/tracks-and-roads.md 1.1: node-visible test used by the scene walker 0x8009DD88 (calls 0x8009DC50)
-wave1	0x8009DD88	track_collision_wall	scene_walk	# references/tracks-and-roads.md 1.1, references/display-lists-and-textures.md call tree: the render scene walker (emits display lists via 0x8009C8F0)
+wave1	0x8009DD88	scene_walk	scene_walk	# references/tracks-and-roads.md 1.1, references/display-lists-and-textures.md call tree: the render scene walker (emits display lists via 0x8009C8F0)
 wave1	0x800C6AA0	entity_update	wheel_force	# references/car-physics.md (physics/pa_wheel_force.c), references/tracks-and-roads.md 1.2: per-wheel road contact (ground query: 0x800ACA9C/0x800AC9BC/0x800ADCE0/0x800C3AD0), called 4x from phase A 0x800CF06C
 wave1	0x800C2BE0	camera_scene_manager	race_stunt_frame	# references/race-rules.md (race/stunt_frame.c), references/stunt-mode-and-ghosts.md: mode-4 per-frame stunt/trick detection
 wave1	0x800EC2F8	world_physics_tick	race_init	# references/race-rules.md (race/race_init.c): race/car init from the slot table
@@ -25,7 +25,7 @@ wave1	0x800D24C8	race_countdown_display	race_passed_checkpoint	# references/race
 wave1	0x800ECC18	world_gravity_apply	race_distance_update	# references/race-rules.md/043 (race/race.c): race distance; branch path calls 0x800D3430
 wave1	0x800EC0DC	race_init_helper	race_frame_players	# references/race-rules.md (race/race_frame.c): calls 0x800E847C, mode-2 extra players, 0x800EB90C each frame
 wave1	0x800E2A64	object_update_full	car_physics_pipeline	# references/car-physics.md/040 A.3: the car physics pipeline (phases A..G) driven per car
-wave1	0x8009C8F0	particle_system	track_geometry_process	# references/tracks-and-roads.md 1.1: per-node LOD/distance decision + DL emission (non-ABI: node in s7); the symbol_addrs name is the correct one, the matched C symbol is not
+wave1	0x8009C8F0	scene_node_model_draw	scene_node_model_draw	# references/tracks-and-roads.md 1.1: per-node LOD/distance decision + DL emission (non-ABI: node in s7); the symbol_addrs name is the correct one, the matched C symbol is not
 ui	0x800D3B28	stunt_combo_display	race_respawn_place	# references/race-rules.md (race/respawn.c), references/car-physics.md: respawn re-placement on the road / arena path
 ui	0x800A377C	track_render_process	pak_manager	# references/tracks-and-roads.md 1.1, references/stunt-mode-and-ghosts.md: controller-pak manager (osPfsInitPak, osPfsFreeBlocks x3, osPfsFileState, rumble state 10); single caller 0x800C816C
 ui	0x800FBF88	countdown	race_state_update	# references/race-rules.md (race/race_state.c): race state machine (setup, pre-GO, GO flip, racing, end rules, results)

@@ -7,7 +7,7 @@
  * main thread (queues, scheduler, game code image, loader thread id 8 at 0x800AC75C priority
  * 3, sim thread id 5 at 0x800E7808 priority 7, game_late_init, sound_init, game thread id 7
  * at 0x800024FC priority 5, then waits for message 0xABE, audio_start and the
- * world_trigger_activate loop); 0x800024FC game thread (FPU mode, then game_loop forever);
+ * frame_event_dispatch loop); 0x800024FC game thread (FPU mode, then game_loop forever);
  * 0x80002540/2598/262C the decompressor lock (queue 0x8002F190); 0x80002660 / 0x800026C0 LZSS
  * and inflate under the lock; 0x800049F0 the FCSR write; 0x80001DFC the VI mode index from
  * osTvType; 0x800FD464 game_loop, the per-frame game-state dispatch. It also holds the two
@@ -129,7 +129,7 @@ void bsp_main(u32 arg)
     } while (pp_ld_s16(pp_ld_u32(fp + 0x2C)) != 0xABE);
     pp_st_u8(0x80035472u, 0);
     CI(0x800A48C8u, "", "ui_dl_end", 0);
-    for (;;) CV(0x800EE5DCu, "", "world_trigger_activate", 0);
+    for (;;) CV(0x800EE5DCu, "", "frame_event_dispatch", 0);
 }
 
 /* game thread 0x800024FC */
@@ -263,12 +263,12 @@ s32 bsp_game_loop(void)
         pp_st_u8(0x801146ECu, 1);
     }
     if (pp_ld_u32(0x801174B4u) == pp_ld_u32(0x801174B8u)) {
-        CV(0x800C9AE0u, "", "game_mode_handler", 0);
+        CV(0x800C9AE0u, "", "frame_submit_and_poll_inputs", 0);
     } else {
         /* wait until no gfx task is in flight (lh / bnel spin: interrupts run) */
         while (pp_ld_s16(0x8002EB70u) != 0) boot_os_spin();
         pp_st_u32(0x80149438u, 0);
-        CV(0x800EDDC0u, "", "attract_or_transition", 0);
+        CV(0x800EDDC0u, "", "gfx_frame_begin", 0);
         pp_st_u32(0x801497F4u, pp_ld_u32(0x801497C8u));
         CV(0x800C997Cu, "", "process_inputs", 0);
     }
@@ -295,7 +295,7 @@ after_sound:
     CV(0x800CA3B4u, "", "playgame_state_change", 0);
     u32 st = pp_ld_u32(0x801174B4u);
     if (st & 0x7C03FFFEu) {
-        CV(0x800FD238u, "", "input_aux_handler", 0);
+        CV(0x800FD238u, "", "fe_screen_dispatch", 0);
         st = pp_ld_u32(0x801174B4u);
     }
     if ((st & (1u << 21)) || (st & (1u << 22))) {   /* sll 10 / sll 9: bits 21, 22 */
@@ -303,7 +303,7 @@ after_sound:
         if (pp_ld_u32(0x801170FCu) != 0) {
             CV(0x800F733Cu, "", "UpdateActiveObjects", 0);
             CV(0x800B0868u, "", "PhysicsObjectList_Update", 0);
-            CV(0x800B811Cu, "", "Effects_UpdateEmitters", 0);
+            CV(0x800B811Cu, "", "view_records_update", 0);
             CV(0x800A04C4u, "i", "ui_frame_draw", 1, A(0));
             pp_st_u32(fp - 0x8C, 0);   /* 0x800A04C4 (frame 0x100) saves the game thread s3 (0) at its sp + 0x5C = ROM sp - 0xA4; shadow - 0x8C: the generated dispatcher 0x800FD238 keeps no 0x18 ROM frame. Read as alpha residue by 0x8038A820 */
             return 1;   /* the ROM returns 1 here without the frame-counter increment */
@@ -315,10 +315,10 @@ after_sound:
         st = pp_ld_u32(0x801174B4u);
     }
     if (st == pp_ld_u32(0x801174B8u)) {
-        CV(0x800FBC30u, "", "countdown_handler", 0);
+        CV(0x800FBC30u, "", "controller_missing_ticker", 0);
         CV(0x800F733Cu, "", "UpdateActiveObjects", 0);
         CV(0x800B0868u, "", "PhysicsObjectList_Update", 0);
-        CV(0x800B811Cu, "", "Effects_UpdateEmitters", 0);
+        CV(0x800B811Cu, "", "view_records_update", 0);
         CV(0x800A04C4u, "i", "ui_frame_draw", 1, A(0));
         pp_st_u32(fp - 0x8C, 0);   /* 0x800A04C4 (frame 0x100) saves the game thread s3 (0) at its sp + 0x5C = ROM sp - 0xA4; shadow - 0x8C: the generated dispatcher 0x800FD238 keeps no 0x18 ROM frame. Read as alpha residue by 0x8038A820 */
         pp_st_u32(fp + 0x54, 1);
@@ -465,7 +465,7 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, u32 arena)
         pp_st_u8(s + 5, (u8)kind);
         u32 size = (pp_ld_u32(0x8002E580u + id * 4u) + 0x1Fu) & ~0x1Fu;
         pp_st_u32(fp + 0x40, s); pp_st_s32(fp + 0x50, i);
-        u32 p = (kind & 0xFF) != 0 ? CI(0x800974ECu, "ii", "heap_alloc_clear", 2, A(arena), A(size))
+        u32 p = (kind & 0xFF) != 0 ? CI(0x800974ECu, "ii", "heap_handle_alloc", 2, A(arena), A(size))
                                    : CI(0x80097470u, "ii", "heap_alloc", 2, A(arena), A(size));
         pp_st_u32(s + 0xC, p);
         pp_st_u32(s + 8, CI(0x8009731Cu, "i", "heap_block_size", 1, A(pp_ld_u32(s + 0xC))));

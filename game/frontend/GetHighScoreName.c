@@ -20,7 +20,7 @@ void pp_GetHighScoreName(s32 player)
         input = 0x8014A118u + (u32)player * 76u;
         if (pp_ld_u32(input + 12 /*InputRecord.repeated*/) & 1024)
             {
-                pp_call_v(0x800B5F4Cu, "i", "audio_distance_atten", 1, pp_ai(pp_ld_u32(input + 12 /*InputRecord.repeated*/)));
+                pp_call_v(0x800B5F4Cu, "i", "menu_input_sound_updown", 1, pp_ai(pp_ld_u32(input + 12 /*InputRecord.repeated*/)));
                 if (pp_ld_s16(0x80144010u + (u32)player * 2u) == -1)
                     pp_st_s16(0x80144010u + (u32)player * 2u, 52);
                 else
@@ -44,7 +44,7 @@ void pp_GetHighScoreName(s32 player)
         else
             if (pp_ld_u32(input + 12 /*InputRecord.repeated*/) & 2048)
                 {
-                    pp_call_v(0x800B5F4Cu, "i", "audio_distance_atten", 1, pp_ai(pp_ld_u32(input + 12 /*InputRecord.repeated*/)));
+                    pp_call_v(0x800B5F4Cu, "i", "menu_input_sound_updown", 1, pp_ai(pp_ld_u32(input + 12 /*InputRecord.repeated*/)));
                     if (pp_ld_s16(0x80144010u + (u32)player * 2u) == -1)
                         pp_st_s16(0x80144010u + (u32)player * 2u, 7);
                     else
@@ -68,7 +68,7 @@ void pp_GetHighScoreName(s32 player)
             else
                 if (pp_ld_u32(input + 12 /*InputRecord.repeated*/) & 4096)
                     {
-                        pp_call_v(0x800B5F88u, "i", "audio_doppler", 1, pp_ai(pp_ld_u32(input + 12 /*InputRecord.repeated*/)));
+                        pp_call_v(0x800B5F88u, "i", "menu_input_sound_leftright", 1, pp_ai(pp_ld_u32(input + 12 /*InputRecord.repeated*/)));
                         if (pp_ld_s16(0x80144010u + (u32)player * 2u) == -1)
                             pp_st_s16(0x80144010u + (u32)player * 2u, -2);
                         else
@@ -86,7 +86,7 @@ void pp_GetHighScoreName(s32 player)
                 else
                     if (pp_ld_u32(input + 12 /*InputRecord.repeated*/) & 8192)
                         {
-                            pp_call_v(0x800B5F88u, "i", "audio_doppler", 1, pp_ai(pp_ld_u32(input + 12 /*InputRecord.repeated*/)));
+                            pp_call_v(0x800B5F88u, "i", "menu_input_sound_leftright", 1, pp_ai(pp_ld_u32(input + 12 /*InputRecord.repeated*/)));
                             if (pp_ld_s16(0x80144010u + (u32)player * 2u) == -1)
                                 pp_st_s16(0x80144010u + (u32)player * 2u, -3);
                             else
@@ -103,7 +103,7 @@ void pp_GetHighScoreName(s32 player)
                         }
         if ((pp_ld_u32(input + 4 /*InputRecord.pressed*/) & 3) || (s32)pp_call_i(0x800015BCu, "", "viDeadlinePassed", 0))
             {
-                pp_call_v(0x800B5FC4u, "i", "resource_type_select", 1, pp_ai(pp_ld_u32(input + 4 /*InputRecord.pressed*/)));
+                pp_call_v(0x800B5FC4u, "i", "menu_input_sound_play", 1, pp_ai(pp_ld_u32(input + 4 /*InputRecord.pressed*/)));
                 if ((pp_ld_u32(input + 4 /*InputRecord.pressed*/) & 1) || (s32)pp_call_i(0x800015BCu, "", "viDeadlinePassed", 0))
                     {
                         pp_st_s16(0x80144010u + (u32)player * 2u, -1);
@@ -159,7 +159,7 @@ void pp_GetHighScoreName(s32 player)
         else
             if (pp_ld_u32(input + 4 /*InputRecord.pressed*/) & 4)
                 {
-                    pp_call_v(0x800B5FC4u, "i", "resource_type_select", 1, pp_ai(pp_ld_u32(input + 4 /*InputRecord.pressed*/)));
+                    pp_call_v(0x800B5FC4u, "i", "menu_input_sound_play", 1, pp_ai(pp_ld_u32(input + 4 /*InputRecord.pressed*/)));
                     if (pp_ld_s16(0x80144C40u + (u32)player * 2u) > 0)
                         {
                             pp_st_s16(0x80144C40u + (u32)player * 2u, (s16)(pp_ld_s16(0x80144C40u + (u32)player * 2u) - 1));

@@ -3,7 +3,7 @@
  *
  * Image A is the front-end code overlay (ROM pointer at 0x8002B020, loaded at
  * 0x8038A400). The functions here are hand-ported from the ROM in the order the boot
- * reaches them: fe_startup_screen (front-end state 2, the start-up screen), fe_title_screen
+ * reaches them: fe_startup_screen (front-end state 2, the start-up screen), fe_pak_check_screen
  * (state 0x40000000, the title) with its "press start" text callback, fe_after_title
  * (state 4, the screen after the title) with its box callback, fe_menu_row_enabled (is
  * main-menu row `row` enabled, from the s8 table at 0x803B65E4), fe_menu_sequence (a
@@ -13,8 +13,8 @@
  *
  * ROM: 0x8039A2A0  fe_startup_screen
  * ROM: 0x803A6A28  fe_startup_text
- * ROM: 0x8038A400  fe_title_screen
- * ROM: 0x803AF744  fe_title_text
+ * ROM: 0x8038A400  fe_pak_check_screen
+ * ROM: 0x803AF744  fe_pak_check_text
  * ROM: 0x8038F454  fe_after_title
  * ROM: 0x803AE51C  fe_after_title_text
  * ROM: 0x8038F744  fe_menu_row_enabled
@@ -27,7 +27,7 @@
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
 #define A pp_ai
 
-/* 0x8039A2A0 (input_aux_handler, front-end state 2): the start-up screen.
+/* 0x8039A2A0 (fe_screen_dispatch, front-end state 2): the start-up screen.
  * First pass: remember whether any of the four pads holds button bit 0 in
  * 0x80156978.. (the per-pad "held" words), install the screen callback
  * 0x800DE20C, start the screen (0x800A377C (1, 0)), mark 0x801497C4 and
@@ -91,14 +91,14 @@ s32 fe_startup_text(u32 obj)
     CV(0x800B65B4u, "f", "text_depth_set", 1, pp_af(0.0f));
     CI(0x800B42F0u, "i", "font_size_set", 1, A(0));
     CI(0x800B41C0u, "i", "text_spacing_set", 1, A(0));
-    CV(0x800ED764u, "i", "mode_byte_set", 1, A(2));
+    CV(0x800ED764u, "i", "text_char_spacing_set", 1, A(2));
     CV(0x800B669Cu, "ii", "text_mode_set", 2, A(1), A(1));
     CV(0x800B74A0u, "i", "text_color_set", 1, A(1));
     pp_st_s32(fp + 0x10, -1);
     pp_st_u32(fp + 0x14, 0);
     u32 str = pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x3A8);
     pp_st_u32(fp + 0x18, str);
-    CV(0x800BE078u, "iiiiiii", "camera_auto_follow", 7, A(0xA0), A(0xA5), A(0x120), A(0x6E), A(0xFFFFFFFFu), A(0), A(str));
+    CV(0x800BE078u, "iiiiiii", "text_draw_wrapped", 7, A(0xA0), A(0xA5), A(0x120), A(0x6E), A(0xFFFFFFFFu), A(0), A(str));
     if (pp_ld_u32(0x80156978u) == 0x3C000u) {
         CV(0x800B74A0u, "i", "text_color_set", 1, A(0xE));
         pp_st_u32(fp + 0x10, pp_ld_u32(0x8002E444u));
@@ -111,12 +111,12 @@ s32 fe_startup_text(u32 obj)
     }
     CV(0x800B669Cu, "ii", "text_mode_set", 2, A(0), A(3));
     CI(0x800B41C0u, "i", "text_spacing_set", 1, A(1));
-    CV(0x800ED764u, "i", "mode_byte_set", 1, A(0xFFFFFFFFu));
+    CV(0x800ED764u, "i", "text_char_spacing_set", 1, A(0xFFFFFFFFu));
     CV(0x800B65B4u, "f", "text_depth_set", 1, pp_af(-1.0f));
     return 1;
 }
 
-/* 0x8038A400 (input_aux_handler, front-end state 0x40000000): the title
+/* 0x8038A400 (fe_screen_dispatch, front-end state 0x40000000): the title
  * ("press start") screen. Needs a connected pad (records 0x80156CF0, 16 B
  * each, byte 0 = connected); per controller 0..3 that is usable
  * (0x800A1A3C, not 0x800A35F8, not 0x80094FC4) count it (-> 0x803B83A0) and
@@ -127,7 +127,7 @@ s32 fe_startup_text(u32 obj)
  * buttons 0x8015694C & 0xC00 toggle 0x803B839C (0x800B5F4C on them); & 3
  * (A / START) -> 0x800B5FC4 and leave. Leaving: stop the music, 0x803BA7EB =
  * 0x800A3508(0x810), request state 0x04000000 (toggle set) or 4. */
-void fe_title_screen(void)
+void fe_pak_check_screen(void)
 {
     PP_FRAME_ROM(fp, 0x28); (void)fp;
     if (pp_ld_u32(0x803B83C8u) == 0) {
@@ -171,13 +171,13 @@ void fe_title_screen(void)
         } else {
             b = pp_ld_u32(0x8015694Cu);
             if (b & 0xC00) {
-                CV(0x800B5F4Cu, "i", "audio_distance_atten", 1, A(b));
+                CV(0x800B5F4Cu, "i", "menu_input_sound_updown", 1, A(b));
                 pp_st_u8(0x803B839Cu, (u8)(pp_ld_s8(0x803B839Cu) == 0));
                 b = pp_ld_u32(0x8015694Cu);
             }
         }
         if ((b & 3) == 0) return;
-        CV(0x800B5FC4u, "i", "resource_type_select", 1, A(b));
+        CV(0x800B5FC4u, "i", "menu_input_sound_play", 1, A(b));
     }
 leave:
     if (pp_ld_u32(0x803B83C8u) != 0) {
@@ -196,7 +196,7 @@ leave:
  * T+0x3B0 / T+0x270 (the second only with a usable controller) at y =
  * 200 - 3 * 0x800B3F50(), the selected one (toggle 0x803B839C) in style
  * 0xB / colour 1, the other 0xA / 0x16, offset by one pixel. Returns 1. */
-s32 fe_title_text(u32 obj)
+s32 fe_pak_check_text(u32 obj)
 {
     PP_FRAME_ROM(fp, 0x140);
     pp_st_u32(fp + 0x140, obj);
@@ -217,7 +217,7 @@ s32 fe_title_text(u32 obj)
     pp_st_s32(fp + 0x10, -1);
     pp_st_u32(fp + 0x14, 0);
     pp_st_u32(fp + 0x18, fp + 0x40);
-    CV(0x800BE078u, "iiiiiii", "camera_auto_follow", 7, A(0xA0), A(0x5A), A(0x12C), A(0xDC), A(0xFFFFFFFFu), A(0), A(fp + 0x40));
+    CV(0x800BE078u, "iiiiiii", "text_draw_wrapped", 7, A(0xA0), A(0x5A), A(0x12C), A(0xDC), A(0xFFFFFFFFu), A(0), A(fp + 0x40));
     s32 v = (s32)CI(0x800B3F50u, "", "text_line_height", 0);
     pp_st_s32(fp + 0x38, v);
     pp_st_s32(fp + 0x3C, 200 - v * 3);
@@ -244,7 +244,7 @@ s32 fe_title_text(u32 obj)
     return 1;
 }
 
-/* 0x8038F454 (input_aux_handler, front-end state 4): the screen after the
+/* 0x8038F454 (fe_screen_dispatch, front-end state 4): the screen after the
  * title. Entered from another state (0x801174BC != 1, != the current state)
  * it requests state 0x10 at once. Otherwise: 0x803B6AEC = -1, 0x80149774
  * counts the visits (up to 2); on first entry the music (0x803B6A78, handle
@@ -280,7 +280,7 @@ void fe_after_title(void)
             pp_st_u8(0x801461F8u, 0);
             pp_st_u8(0x80157244u, 0);
         }
-        CV(0x800B6138u, "", "entity_audio_update", 0);
+        CV(0x800B6138u, "", "controller_and_player_input_clear", 0);
     }
     if (pp_ld_u32(0x8015694Cu) & 1) {
         if (pp_ld_s32(0x803B6AECu) != -1) pp_st_s32(0x803B6AECu, -1);
@@ -322,13 +322,13 @@ s32 fe_after_title_text(u32 obj)
         CI(0x800B42F0u, "i", "font_size_set", 1, A(0xD));
         CV(0x800B74A0u, "i", "text_color_set", 1, A(0x16));
         pp_st_s32(fp + 0x10, -1); pp_st_u32(fp + 0x18, 0x803B8D64u); pp_st_u32(fp + 0x14, 0);
-        CV(0x800BE078u, "iiiiiii", "camera_auto_follow", 7, A(0xA0), A(0xBE), A(0x140), A(0x6E), A(0xFFFFFFFFu), A(0), A(0x803B8D64u));
+        CV(0x800BE078u, "iiiiiii", "text_draw_wrapped", 7, A(0xA0), A(0xBE), A(0x140), A(0x6E), A(0xFFFFFFFFu), A(0), A(0x803B8D64u));
     } else {
         CI(0x800B42F0u, "i", "font_size_set", 1, A(0xB));
         CV(0x800B74A0u, "i", "text_color_set", 1, A(0x16));
         u32 str = pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x80);
         pp_st_s32(fp + 0x10, -1); pp_st_u32(fp + 0x14, 0); pp_st_u32(fp + 0x18, str);
-        CV(0x800BE078u, "iiiiiii", "camera_auto_follow", 7, A(0xA0), A(0xB9), A(0x140), A(0x6E), A(0xFFFFFFFFu), A(0), A(str));
+        CV(0x800BE078u, "iiiiiii", "text_draw_wrapped", 7, A(0xA0), A(0xB9), A(0x140), A(0x6E), A(0xFFFFFFFFu), A(0), A(str));
         CV(0x800B74A0u, "i", "text_color_set", 1, A(0));
         CI(0x800B42F0u, "i", "font_size_set", 1, A(0xC));
         CV(0x800B71D4u, "iii", "text_draw", 3, A(0xA0), A(0xCD), A(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x3AC)));
@@ -382,7 +382,7 @@ static void menu_sounds_off(void)
         CV(0x800B358Cu, "i", "RemoveBlit", 1, A(pp_ld_u32(0x803B65E0u)));
         pp_st_u32(0x803B65E0u, 0);
     }
-    CV(0x800B557Cu, "", "ambient_sounds_clear", 0);
+    CV(0x800B557Cu, "", "view_frame_quads_free", 0);
     for (u32 v = 0x803B6610u; v != 0x803B6A48u; v += 0x3C) {
         s32 h = pp_ld_s32(v + 4);
         if (h != -1) {
@@ -410,7 +410,7 @@ static void menu_next_enabled(u32 dir)
     } while (CI(0x8038F744u, "i", "fe_menu_row_enabled", 1, A((u32)r)) == 0);
 }
 
-/* 0x80390418 (input_aux_handler, front-end state 0x10): the main menu.
+/* 0x80390418 (fe_screen_dispatch, front-end state 0x10): the main menu.
  * Selected row 0x803B6A68 (0..9, disabled rows skipped), connected-player
  * count 0x803B6A6C (leading connected pads) bounds the player count
  * 0x8014A108 (s16; Z / START-row buttons 0x1000 / 0x2000 step it while row
@@ -453,33 +453,33 @@ void fe_main_menu(void)
     }
     u32 b = pp_ld_u32(0x8015694Cu);
     if (b & 1) {
-        CV(0x800B5FC4u, "i", "resource_type_select", 1, A(b));
+        CV(0x800B5FC4u, "i", "menu_input_sound_play", 1, A(b));
         pp_st_u32(sel, 0);
         pp_st_u32(0x803B6A70u, 1);
     } else if (b & 2) {
-        CV(0x800B5FC4u, "i", "resource_type_select", 1, A(b));
+        CV(0x800B5FC4u, "i", "menu_input_sound_play", 1, A(b));
         pp_st_u32(0x803B6A70u, 1);
     } else if (b & 4) {
-        CV(0x800B5FC4u, "i", "resource_type_select", 1, A(b));
+        CV(0x800B5FC4u, "i", "menu_input_sound_play", 1, A(b));
         pp_st_u32(0x803B6A70u, 2);
     } else if (b & 0x1000) {
-        CV(0x800B5F88u, "i", "audio_doppler", 1, A(b));
+        CV(0x800B5F88u, "i", "menu_input_sound_leftright", 1, A(b));
         if (pp_ld_u32(sel) == 0) {
             pp_st_u16(cnt, (u16)(pp_ld_s16(cnt) - 1));
             if (pp_ld_s16(cnt) <= 0) pp_st_u16(cnt, (u16)pp_ld_u32(npl));
         }
     } else if (b & 0x2000) {
-        CV(0x800B5F88u, "i", "audio_doppler", 1, A(b));
+        CV(0x800B5F88u, "i", "menu_input_sound_leftright", 1, A(b));
         if (pp_ld_u32(sel) == 0) {
             s32 n = pp_ld_s32(npl);
             pp_st_u16(cnt, (u16)(pp_ld_s16(cnt) + 1));
             if (n < pp_ld_s16(cnt)) pp_st_u16(cnt, 1);
         }
     } else if (b & 0x400) {
-        CV(0x800B5F4Cu, "i", "audio_distance_atten", 1, A(b));
+        CV(0x800B5F4Cu, "i", "menu_input_sound_updown", 1, A(b));
         menu_next_enabled(0);
     } else if (b & 0x800) {
-        CV(0x800B5F4Cu, "i", "audio_distance_atten", 1, A(b));
+        CV(0x800B5F4Cu, "i", "menu_input_sound_updown", 1, A(b));
         menu_next_enabled(1);
     }
     CV(0x8038F79Cu, "", "fe_menu_update", 0);
@@ -503,8 +503,8 @@ void fe_main_menu(void)
                 case 6: CV(0x800B5570u, "i", "set_next_game_state", 1, A(0x08000000u)); break;
                 case 7: CV(0x800B5570u, "i", "set_next_game_state", 1, A(0x10000000u)); break;
                 case 9:
-                    CV(0x800C87F4u, "", "object_type1_create", 0);
-                    CV(0x800C878Cu, "", "object_type7_create", 0);
+                    CV(0x800C87F4u, "", "snd_cmd_post_music_stop", 0);
+                    CV(0x800C878Cu, "", "snd_cmd_post_stop_all", 0);
                     CV(0x800EE7ACu, "", "exit_game_hook", 0);
                     break;
                 default: break;   /* rows 5 and 8: no action (table -> 0x803909B8) */
@@ -523,11 +523,11 @@ void fe_main_menu(void)
 static PPRet t_startup(const PPArg *a) { RET0; (void)a; fe_startup_screen(); return r; }
 
 static PPRet t_text(const PPArg *a) { RET0; r.i = (u32)fe_startup_text(a[0].v.i); return r; }
-static PPRet t_title(const PPArg *a) { RET0; (void)a; fe_title_screen(); return r; }
+static PPRet t_title(const PPArg *a) { RET0; (void)a; fe_pak_check_screen(); return r; }
 static const PPPortInfo fe_803A6A28 = { "fe_startup_text", 0x803A6A28u, "i", 'i', 32, t_text, 'h' };
-static const PPPortInfo fe_8038A400 = { "fe_title_screen", 0x8038A400u, "", 'v', 32, t_title, 'h' };
-static PPRet t_ttext(const PPArg *a) { RET0; r.i = (u32)fe_title_text(a[0].v.i); return r; }
-static const PPPortInfo fe_803AF744 = { "fe_title_text", 0x803AF744u, "i", 'i', 32, t_ttext, 'h' };
+static const PPPortInfo fe_8038A400 = { "fe_pak_check_screen", 0x8038A400u, "", 'v', 32, t_title, 'h' };
+static PPRet t_ttext(const PPArg *a) { RET0; r.i = (u32)fe_pak_check_text(a[0].v.i); return r; }
+static const PPPortInfo fe_803AF744 = { "fe_pak_check_text", 0x803AF744u, "i", 'i', 32, t_ttext, 'h' };
 static PPRet t_after(const PPArg *a) { RET0; (void)a; fe_after_title(); return r; }
 static const PPPortInfo fe_8038F454 = { "fe_after_title", 0x8038F454u, "", 'v', 32, t_after, 'h' };
 static PPRet t_attext(const PPArg *a) { RET0; r.i = (u32)fe_after_title_text(a[0].v.i); return r; }

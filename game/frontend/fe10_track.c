@@ -58,7 +58,7 @@ void fe_track_leave(void)
         CV(0x800B358Cu, "i", "RemoveBlit", 1, A(pp_ld_u32(0x803B7CD0u)));
         pp_st_u32(0x803B7CD0u, 0);
     }
-    CV(0x800B557Cu, "", "ambient_sounds_clear", 0);
+    CV(0x800B557Cu, "", "view_frame_quads_free", 0);
     CV(0x8038AE50u, "", "fe_track_8038AE50", 0);
     {
         s32 h = pp_ld_s32(0x803B8284u);
@@ -79,7 +79,7 @@ void fe_track_leave(void)
         for (s32 k = 0; k != 7; k++) {
             s32 idx = k < 6 ? k : 0x13;
             s32 lang = (s8)(pp_ld_u8(0x80140BDCu) - 1);
-            s32 v = (s32)CI(0x80092E2Cu, "iiii", "string_copy_format", 4,
+            s32 v = (s32)CI(0x80092E2Cu, "iiii", "res_record_find_by_name", 4,
                             A(pp_ld_u32(0x803B7738u + 4u * (u32)idx)), A(0), A((u32)lang), A(1));
             u32 g = pp_ld_u32(0x801161F4u + ((u32)(v >> 10) << 3)) + ((u32)v & 0x3FFu) * 0x58u;
             u32 src = 0x803BAB58u + 16u * (u32)k;
@@ -199,7 +199,7 @@ void fe_track_screen(void)
     }
     u32 edge = pp_ld_u32(0x8015694Cu);
     if ((edge & 3) && (pp_ld_s8(ATTR) != 0 || pp_ld_s8(VENUE) != 5)) {
-        CV(0x800B5FC4u, "i", "resource_type_select", 1, A(edge));
+        CV(0x800B5FC4u, "i", "menu_input_sound_play", 1, A(edge));
         CV(0x800B5570u, "i", "set_next_game_state", 1, A(0x100));
         leave();
         pp_st_u32(fp + 0x70, 0);
@@ -228,7 +228,7 @@ void fe_track_screen(void)
         else if (d == 0 && pp_ld_s8(0x803BA910u) == 0) skip = 1;
         else skip = a1 == 2 && pp_ld_s16(KIND(pp_ld_s16(CURSOR))) == 2;
         if (skip) goto venue_check;
-        CV(0x800B5F88u, "i", "audio_doppler", 1, A(rep));
+        CV(0x800B5F88u, "i", "menu_input_sound_leftright", 1, A(rep));
         if (pp_ld_s8(0x8013F1D9u) >= 2) d = -d;
         u32 kind = pp_ld_u16(KIND(pp_ld_s16(CURSOR)));
         switch (kind < 21 ? kind : 21) {
@@ -363,6 +363,6 @@ venue_check:;
     CV(0x8038B3ECu, "", "fe_track_8038B3EC", 0);
     CV(0x8038A820u, "", "fe_track_8038A820", 0);
     CV(0x8038A634u, "i", "fe_track_8038A634", 1, A(0));
-    CV(0x800B821Cu, "i", "particle_position_set", 1, A(1));
-    CV(0x800B811Cu, "", "Effects_UpdateEmitters", 0);
+    CV(0x800B821Cu, "i", "view_record_reset", 1, A(1));
+    CV(0x800B811Cu, "", "view_records_update", 0);
 }

@@ -284,10 +284,10 @@ for _c in _dcaps(0x800A2378)[:6:3]:
           (0x80144030 + 0x304 * 2 + 0x28 + 0x85, 1, 1), (0x80144030 + 0x304 * 2 + 0x28 + 0x88, 2, 2), (0x807F3490, 4, 0)],
           note='controller 2 note 1')
 # 0x800DE20C save_settings (the modal pak message box; the error callback *0x80144008 of 0x800A1F18): the two real entry
-# captures (dumps/m64-w2-ui/cap/stunt2|stunt3/save_settings_0, a0 0 / a1 3 from the flush's error path). control_settings
+# captures (dumps/m64-w2-ui/cap/stunt2|stunt3/save_settings_0, a0 0 / a1 3 from the flush's error path). prompt_box_update
 # 0x800DD4AC is jumped to a 15-word routine in free RDRAM 0x807F3500 that counts down the word 0x807F3580, sets the done
 # byte (*a3) when it reaches 0 and records a0 / a1 / a2 / its fifth argument; osGetThreadPri 0x8000BE50 (7 or not),
-# game_mode_handler 0x800C9AE0 and 0x800C813C (a frame of the game / its render) are stubbed, calls logged.
+# frame_submit_and_poll_inputs 0x800C9AE0 and 0x800C813C (a frame of the game / its render) are stubbed, calls logged.
 _W2C = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../../../dumps/m64-w2-ui/cap')
 _CS = [0x3C09807F, 0x8D2A3580, 0x254AFFFF, 0xAD2A3580, 0xAD243584, 0xAD253588, 0xAD26358C, 0x8FAB0010, 0xAD2B3590,
        0x1D400003, 0x00000000, 0x240B0001, 0xA0EB0000, 0x03E00008, 0x00000000]

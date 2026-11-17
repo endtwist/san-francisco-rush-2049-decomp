@@ -12,10 +12,10 @@ capture stunt_detect_wheelie ${ROOT}/game/frontend/fixtures/mode.bin.gz 800C2BE0
 capture stunt_detect_endo ${ROOT}/game/frontend/fixtures/mode.bin.gz 800C2BE0 1 0 patch=w:801569B8:00000002,w:80157238:00000003,w:801543CC:3ECCCCCD,w:801569FC:00000000  # r == 0.4f: loop exit at r == 0
 capture stunt_detect_endo ${ROOT}/game/frontend/fixtures/mode.bin.gz 800C2BE0 1 0 args=s1 patch=w:801569B8:00000002,w:80157238:00000003,w:801543CC:3ECCCCCD,w:801569FC:00000000  # same, idx from s1
 #
-# mode_byte2_set(s16 a): a == 0 is the `a < 0` -> `a <= 0` boundary: the ROM stores 0 to 0x80149B60 (poisoned
-# 5A first); the mutant calls sound_update_channel(0) and stores Bank.f4.
-direct mode_byte2_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 0 patch=b:80149B60:5A  # a == 0
-direct mode_byte2_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz -1 patch=b:80149B60:5A  # a < 0: sound_update_channel + Bank.f4
+# text_line_spacing_set(s16 a): a == 0 is the `a < 0` -> `a <= 0` boundary: the ROM stores 0 to 0x80149B60 (poisoned
+# 5A first); the mutant calls text_font_tables_refresh(0) and stores Bank.f4.
+direct text_line_spacing_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 0 patch=b:80149B60:5A  # a == 0
+direct text_line_spacing_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz -1 patch=b:80149B60:5A  # a < 0: text_font_tables_refresh + Bank.f4
 #
 # pak_state_byte6_get(pad) = s8 0x80144036[pad * 772] (controller-pak state byte): pads 1..3 with the neighbour
 # records set apart, so a `+` -> `-` index mutant reads another byte.
@@ -45,10 +45,10 @@ entry object_box_car_collide ${ROOT}/dumps/harvest10/misc/circuit/cap/func_8010C
 direct atanf_pos ${ROOT}/game/frontend/fixtures/mode.bin.gz f:0.4142135679721832 ipa=f12  # x == tan(pi/8)
 direct atanf_pos ${ROOT}/game/frontend/fixtures/mode.bin.gz f:2.4142136573791504 ipa=f12  # x == tan(3pi/8)
 #
-# Input_SetPadSecondaryFlag(pad, on): PadConfig[pad] = 0x80140BF0 + 32 pad, bit 2 of +21. Pads 1 / 2 with the
+# blit_slot_flip_flag_set(pad, on): PadConfig[pad] = 0x80140BF0 + 32 pad, bit 2 of +21. Pads 1 / 2 with the
 # record below (pad - 1 for a `+` -> `-` mutant: 0x80140BE5) set to the opposite value.
-direct Input_SetPadSecondaryFlag ${ROOT}/game/frontend/fixtures/mode.bin.gz 1 1 patch=b:80140C05:00,b:80140BE5:00  # set on pad 1
-direct Input_SetPadSecondaryFlag ${ROOT}/game/frontend/fixtures/mode.bin.gz 2 0 patch=b:80140C25:FF,b:80140BC5:FF  # clear on pad 2
+direct blit_slot_flip_flag_set ${ROOT}/game/frontend/fixtures/mode.bin.gz 1 1 patch=b:80140C05:00,b:80140BE5:00  # set on pad 1
+direct blit_slot_flip_flag_set ${ROOT}/game/frontend/fixtures/mode.bin.gz 2 0 patch=b:80140C25:FF,b:80140BC5:FF  # clear on pad 2
 #
 # text_pulse_update (triangle wave 0x8017A630 from the clock 0x80118E30 += dt 0x8002EB94): dt 0 and clock 0.250012,
 # so u = frac(2 t) = 0.500024 lies between 0.5 and the 0.5 * 1.0001 constant mutant's bound.
@@ -59,11 +59,11 @@ direct text_pulse_update ${ROOT}/game/frontend/fixtures/mode.bin.gz patch=w:8002
 direct init_view3 ${ROOT}/game/frontend/fixtures/mode.bin.gz 0x80700000 patch=b:8070035C:02,w:801526D8:5A5A5A5A,w:801526E8:5A5A5A5A,w:801526F0:5A5A5A5A,w:80152700:5A5A5A5A  # index 2
 direct init_view3 ${ROOT}/game/frontend/fixtures/mode.bin.gz 0x80700000 patch=b:8070035C:03,w:801174B4:00000008,w:801526D4:5A5A5A5A,w:801526EC:5A5A5A5A,w:801526EC:5A5A5A5A,w:80152704:5A5A5A5A  # index 3, bit 3 set
 #
-# game_mode_handler 0x800C9AE0 (top of the per-frame title / menu / race path): after the blocking receive it drains the
+# frame_submit_and_poll_inputs 0x800C9AE0 (top of the per-frame title / menu / race path): after the blocking receive it drains the
 # retrace queue 0x8002ECC0 with non-blocking receives; with at most one message pending (every capture) the drain loop
 # never runs (0x800C9B80 never taken). Precondition: validCount (+8) = 3 / 4 at entry, so a message is left for the drain
 # (without a pending message the blocking receive faults REF: INVALID). The function first jams the ADDRESS of its stack
 # record (type 2750) into the queue 0x8002ECF8 (message array 0x8002ED10, 60 words): REF's and CAND's stack addresses
 # differ by construction, so that array is ignore= (: bytes holding the address of a stack local).
-capture game_mode_handler ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 800FD464 1 0 patch=w:8002ECC8:00000003 ignore=8002ED10:240  # 3 pending: drain loop runs
-capture game_mode_handler ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 800FD464 1 0 patch=w:8002ECC8:00000004 ignore=8002ED10:240  # 4 pending
+capture frame_submit_and_poll_inputs ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 800FD464 1 0 patch=w:8002ECC8:00000003 ignore=8002ED10:240  # 3 pending: drain loop runs
+capture frame_submit_and_poll_inputs ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 800FD464 1 0 patch=w:8002ECC8:00000004 ignore=8002ED10:240  # 4 pending

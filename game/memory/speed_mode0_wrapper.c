@@ -1,20 +1,20 @@
 /*
- * speed_mode0_wrapper — calls speed_set with its last two arguments fixed.
+ * speed_mode0_wrapper — calls snd_master_volume_queue with its last two arguments fixed.
  *
- * Calls speed_set(blend, amount, 1, 0), which queues a type-10 sound command
+ * Calls snd_master_volume_queue(blend, amount, 1, 0), which queues a type-10 sound command
  * (blend clamped to 0..1, amount floored at 0) on the sound queue at
  * 0x801427A8 under the lock at 0x80142728. The file includes a private copy of
- * speed_set (0x800C9210).
+ * snd_master_volume_queue (0x800C9210).
  *
  * ROM: 0x800C92DC (88 bytes)
  */
 #include "pp_rt.h"
 
-static void pp_speed_set(f32 blend, f32 amount, s32 first, s32 second);
+static void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 void pp_speed_mode0_wrapper(f32 blend, f32 amount);
 
-static /* speed_set @ 0x800C9210 */
-void pp_speed_set(f32 blend, f32 amount, s32 first, s32 second)
+static /* snd_master_volume_queue @ 0x800C9210 */
+void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second)
 {
     {
         f32 var_f0;
@@ -57,7 +57,7 @@ void pp_speed_set(f32 blend, f32 amount, s32 first, s32 second)
 void pp_speed_mode0_wrapper(f32 blend, f32 amount)
 {
     {
-        pp_speed_set(blend, amount, 1, 0);
+        pp_snd_master_volume_queue(blend, amount, 1, 0);
     }
 }
 

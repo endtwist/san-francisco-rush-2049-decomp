@@ -26,9 +26,9 @@ ipa 800A1DD4 a0,a1,a2,t3
 func_80096CA8 fp,t0
 # func_800F857C (menu-page switch): new page in $s0 (800F8590 beql $s0, $v0); called by func_800F87A0.
 ipa 800F857C s0
-# entity_flag_check (0x80098874, sound-node release): node in $s0 (func_800988D8: 80098968 move $s0, $s3 in the jal delay slot).
+# event_free (0x80098874, sound-node release): node in $s0 (func_800988D8: 80098968 move $s0, $s3 in the jal delay slot).
 ipa 80098874 s0
-# audio_effect_setup (0x80095800): voice in $s0 (80095810 lw $t6, 0xc($s0); func_800988D8 sets $s0 = func_80091BA8 result).
+# snd_node_free (0x80095800): voice in $s0 (80095810 lw $t6, 0xc($s0); func_800988D8 sets $s0 = func_80091BA8 result).
 ipa 80095800 s0
 # func_8010A7A4 (options-menu row): index $a0 (8010A7BC sll $t7, $a0, 6), x $s1, y $s2, label $s3, value $s4
 # (8010A880 addiu $a0, $s1, -0x69; 8010A874 sll $s0, $s2, 16; 8010A89C move $a2, $s3; 8010A8BC move $a2, $s4).

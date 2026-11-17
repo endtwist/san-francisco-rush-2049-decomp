@@ -33,7 +33,7 @@ void pp_game_reckon_all(f32 time)
                         pp_st_f32(m + 1940 /*MODELDAT.reckonRWR*/ + 0 * 4u, pp_ld_f32(m + 556 /*MODELDAT.RWR*/ + 0 * 4u) + pp_ld_f32(_fp + 0 + 0 * 4u));
                         pp_st_f32(m + 1940 /*MODELDAT.reckonRWR*/ + 1 * 4u, pp_ld_f32(m + 556 /*MODELDAT.RWR*/ + 1 * 4u) + pp_ld_f32(_fp + 0 + 1 * 4u));
                         pp_st_f32(m + 1940 /*MODELDAT.reckonRWR*/ + 2 * 4u, pp_ld_f32(m + 556 /*MODELDAT.RWR*/ + 2 * 4u) + pp_ld_f32(_fp + 0 + 2 * 4u));
-                        pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai(m + 748 /*MODELDAT.UV*/), pp_ai(m + 1952 /*MODELDAT.reckonUV*/));
+                        pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(m + 748 /*MODELDAT.UV*/), pp_ai(m + 1952 /*MODELDAT.reckonUV*/));
                         pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(m + 76 /*MODELDAT.W*/ + 0 * 4u) * deltime);
                         pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(m + 76 /*MODELDAT.W*/ + 1 * 4u) * deltime);
                         pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(m + 76 /*MODELDAT.W*/ + 2 * 4u) * deltime);

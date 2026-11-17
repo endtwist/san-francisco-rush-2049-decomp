@@ -1,7 +1,7 @@
 /*
  * options_menu_leave — tears down the options screen.
  *
- * Outside the attract states it stops the screen's sounds (sound_handles_clear) and clears 0x80116DA4; then removes the screen's blits and releases its models.
+ * Outside the attract states it stops the screen's sounds (ui_boxes_release_all) and clears 0x80116DA4; then removes the screen's blits and releases its models.
  *
  * ROM: 0x800DA0BC (184 bytes)
  */
@@ -18,7 +18,7 @@ void pp_options_menu_leave(void)
         s32 temp_v0;
         if (!(pp_ld_s32(0x801174B4u) & 2080636926))
             {
-                pp_call_v(0x800B45BCu, "i", "sound_handles_clear", 1, pp_ai(0));
+                pp_call_v(0x800B45BCu, "i", "ui_boxes_release_all", 1, pp_ai(0));
                 pp_st_s32(0x80116DA4u, 0);
             }
         do
@@ -29,7 +29,7 @@ void pp_options_menu_leave(void)
                         pp_st_s32(0x80116D98u, 0);
                     }
                 new_var2 = 0;
-                pp_call_v(0x800B557Cu, "", "ambient_sounds_clear", 0);
+                pp_call_v(0x800B557Cu, "", "view_frame_quads_free", 0);
                 var_s0 = 0x8011650Cu;
                 do
                     {

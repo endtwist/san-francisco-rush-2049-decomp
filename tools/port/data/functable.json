@@ -25,22 +25,6 @@
   "source": "src/blob/AdjustSteer.c",
   "subsystem": "ai"
  },
- "Effects_UpdateEmitters": {
-  "addr": 2148237596,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/Effects_UpdateEmitters.c",
-   "source_sha256": "13bb5aca1026aa051f699f2f630d27994b44a0c66741bab3c4c61d1d6e492da2",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-30"
-  },
-  "matched": true,
-  "size": 256,
-  "source": "src/blob/Effects_UpdateEmitters.c",
-  "subsystem": "effects"
- },
  "InitMaxPath": {
   "addr": 2148143684,
   "dump_word_diffs": 0,
@@ -108,53 +92,21 @@
   "source": "src/blob/Input_ProcessGameplayPad.c",
   "subsystem": "render"
  },
- "Input_SetAnalogBounds": {
-  "addr": 2148093440,
+ "LookInDir": {
+  "addr": 2148054212,
   "dump_word_diffs": 0,
   "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/Input_SetAnalogBounds.c",
-   "source_sha256": "cdb3dca01b32f386f41d245eac7c91754eedd904455db7c8bf8c0a593ddda362",
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/vector_normalize_length.c",
+   "source_sha256": "deb2f02cbc046c7f9be0b30a058cec7af8109c4d73d579902455b9b372dca264",
    "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
    "verified": "image_gate",
-   "verified_at": "2026-09-29"
+   "verified_at": "2026-10-04"
   },
   "matched": true,
-  "size": 136,
-  "source": "src/blob/Input_SetAnalogBounds.c",
-  "subsystem": "input"
- },
- "Input_SetPadEnabledFlag": {
-  "addr": 2148093216,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/Input_SetPadEnabledFlag.c",
-   "source_sha256": "e60135425fe3079d611a863d52b340b9c71ad1f5acd0fae6c9e1d6e63ae75a99",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-23"
-  },
-  "matched": true,
-  "size": 72,
-  "source": "src/blob/Input_SetPadEnabledFlag.c",
-  "subsystem": "input"
- },
- "Input_SetPadSecondaryFlag": {
-  "addr": 2148093288,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/Input_SetPadSecondaryFlag.c",
-   "source_sha256": "863ea4c4d480bbc5639f02e085a4bc6d2dd6a29b904428c84bbd5367ad2fa96d",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-23"
-  },
-  "matched": true,
-  "size": 72,
-  "source": "src/blob/Input_SetPadSecondaryFlag.c",
-  "subsystem": "input"
+  "size": 380,
+  "source": "src/blob/vector_normalize_length.c",
+  "subsystem": "math"
  },
  "MP_TargetSpeed": {
   "addr": 2148142956,
@@ -274,6 +226,22 @@
   "source": "src/blob/UpdateActiveObjects.c",
   "subsystem": "objects"
  },
+ "ai_moving_body_slow_factor": {
+  "addr": 2148265516,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/camera_blend_between.c",
+   "source_sha256": "a5e2bbfb6955370056068a6a43f1172147565f44ee90afe417579d0f33144d82",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-04"
+  },
+  "matched": true,
+  "size": 496,
+  "source": "src/blob/camera_blend_between.c",
+  "subsystem": "camera"
+ },
  "ambient_sound_set": {
   "addr": 2148219724,
   "dump_word_diffs": 0,
@@ -290,21 +258,22 @@
   "source": "src/blob/ambient_sound_set.c",
   "subsystem": "audio"
  },
- "ambient_sounds_clear": {
-  "addr": 2148226428,
+ "anim_object_start": {
+  "addr": 2148275716,
   "dump_word_diffs": 0,
   "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/ambient_sounds_clear.c",
-   "source_sha256": "1247f7c7a4edb1b53837b01d26a80348c6c7a4f34a3e32f83d2f8f07d2208f8e",
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "camera_aspect_ratio",
+   "source": "src/blob/groups/camera_aspect_ratio/group.json",
+   "source_sha256": "d0e03edb0730fe504e9ae76a5b022c0dd9676f95635665eef359f2d13a3b09e5",
    "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
    "verified": "image_gate",
-   "verified_at": "2026-09-28"
+   "verified_at": "2026-10-06"
   },
   "matched": true,
-  "size": 120,
-  "source": "src/blob/ambient_sounds_clear.c",
-  "subsystem": "audio"
+  "size": 1020,
+  "source": "src/blob/camera_process_input.c",
+  "subsystem": "camera"
  },
  "anim_state_update": {
   "addr": 2148063548,
@@ -341,59 +310,14 @@
   "source": "src/blob/assign_default_paths.c",
   "subsystem": "ai"
  },
- "assign_drones": {
-  "addr": 2148487148,
+ "attract_state_run": {
+  "addr": 2148519972,
   "dump_word_diffs": 0,
   "lock": null,
   "matched": false,
-  "size": 1236,
-  "source": null,
-  "subsystem": "ai"
- },
- "attract_demo_handler": {
-  "addr": 2148387228,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 820,
+  "size": 532,
   "source": null,
   "subsystem": "frontend"
- },
- "attract_mode_handler": {
-  "addr": 2148386956,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 264,
-  "source": null,
-  "subsystem": "frontend"
- },
- "attract_or_transition": {
-  "addr": 2148457920,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 2076,
-  "source": null,
-  "subsystem": "frontend"
- },
- "attract_video_handler": {
-  "addr": 2148388340,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 692,
-  "source": null,
-  "subsystem": "frontend"
- },
- "audio_buffer_manage": {
-  "addr": 2148097020,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 236,
-  "source": null,
-  "subsystem": "audio"
  },
  "audio_buffer_sync": {
   "addr": 2148102940,
@@ -421,15 +345,6 @@
   "source": null,
   "subsystem": "audio"
  },
- "audio_bus_route": {
-  "addr": 2148095756,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 236,
-  "source": null,
-  "subsystem": "audio"
- },
  "audio_channel_alloc": {
   "addr": 2148245516,
   "dump_word_diffs": 0,
@@ -445,56 +360,6 @@
   "size": 676,
   "source": "src/blob/audio_channel_alloc.c",
   "subsystem": "race"
- },
- "audio_channel_priority": {
-  "addr": 2148092500,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 468,
-  "source": null,
-  "subsystem": "audio"
- },
- "audio_channel_reset": {
-  "addr": 2148093928,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/audio_channel_reset.c",
-   "source_sha256": "3376e72a34df827c1a0a343b13e377b6d03d7c4a36068bc1c00601380117a40d",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-06"
-  },
-  "matched": true,
-  "size": 164,
-  "source": "src/blob/audio_channel_reset.c",
-  "subsystem": "audio"
- },
- "audio_channel_setup": {
-  "addr": 2148092040,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 332,
-  "source": null,
-  "subsystem": "audio"
- },
- "audio_distance_atten": {
-  "addr": 2148228940,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/audio_distance_atten.c",
-   "source_sha256": "0d322a6d375ded25f17b04f35a7c24d390e3bace5dc3be0d8e87552d125d5b5d",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-27"
-  },
-  "matched": true,
-  "size": 60,
-  "source": "src/blob/audio_distance_atten.c",
-  "subsystem": "audio"
  },
  "audio_dma_sync": {
   "addr": 2148103280,
@@ -513,62 +378,12 @@
   "source": "src/blob/audio_dma_sync.c",
   "subsystem": "audio"
  },
- "audio_doppler": {
-  "addr": 2148229000,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/audio_doppler.c",
-   "source_sha256": "c02ffd76a0b434494c1395d55700018425b1f8f00bcdd6cf954a857c71ed163c",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-27"
-  },
-  "matched": true,
-  "size": 60,
-  "source": "src/blob/audio_doppler.c",
-  "subsystem": "audio"
- },
  "audio_doppler_calc": {
   "addr": 2148231048,
   "dump_word_diffs": 0,
   "lock": null,
   "matched": false,
   "size": 1124,
-  "source": null,
-  "subsystem": "audio"
- },
- "audio_doppler_full": {
-  "addr": 2148229628,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 952,
-  "source": null,
-  "subsystem": "audio"
- },
- "audio_dsp_process": {
-  "addr": 2148249056,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared -Wab,-r4300_mul",
-   "source": "src/blob/audio_dsp_process.c",
-   "source_sha256": "da90c16d7db94a42b3b07c71188e30efa5c4c6e362321a25e65fcd15c292893c",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-02"
-  },
-  "matched": true,
-  "size": 388,
-  "source": "src/blob/audio_dsp_process.c",
-  "subsystem": "audio"
- },
- "audio_effect_apply": {
-  "addr": 2148248224,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 696,
   "source": null,
   "subsystem": "audio"
  },
@@ -587,40 +402,6 @@
   "matched": true,
   "size": 92,
   "source": "src/blob/audio_effect_process.c",
-  "subsystem": "audio"
- },
- "audio_effect_remove": {
-  "addr": 2148248920,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/audio_effect_remove.c",
-   "source_sha256": "2b8317155ece4108f69b6fecaa9501c98529768e5a5f381876f17ed36e076325",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-30"
-  },
-  "matched": true,
-  "size": 136,
-  "source": "src/blob/audio_effect_remove.c",
-  "subsystem": "audio"
- },
- "audio_effect_setup": {
-  "addr": 2148096000,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 184,
-  "source": null,
-  "subsystem": "audio"
- },
- "audio_fade_control": {
-  "addr": 2148094924,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 212,
-  "source": null,
   "subsystem": "audio"
  },
  "audio_frame_callback_clear": {
@@ -664,15 +445,6 @@
   "source": null,
   "subsystem": "audio"
  },
- "audio_frame_update": {
-  "addr": 2148207688,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 600,
-  "source": null,
-  "subsystem": "audio"
- },
  "audio_helper": {
   "addr": 2148103044,
   "dump_word_diffs": 0,
@@ -699,47 +471,32 @@
   "source": null,
   "subsystem": "audio"
  },
- "audio_loop_control": {
-  "addr": 2148098772,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "codex_counter_guard_a30",
-   "source": "src/blob/groups/codex_counter_guard_a30/group.json",
-   "source_sha256": "9c43c251d460c1db647be27f529d9db096fdb6e8466abc40505e993f99e262ba",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-01"
-  },
-  "matched": true,
-  "size": 184,
-  "source": "src/blob/audio_loop_control.c",
-  "subsystem": "audio"
- },
- "audio_mixer_main": {
-  "addr": 2148247492,
+ "audio_options_boxes_create_once": {
+  "addr": 2148527268,
   "dump_word_diffs": 0,
   "lock": null,
   "matched": false,
-  "size": 732,
+  "size": 352,
   "source": null,
-  "subsystem": "audio"
+  "subsystem": "race"
  },
- "audio_occlusion": {
-  "addr": 2148229156,
+ "audio_options_draw": {
+  "addr": 2148528792,
   "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/audio_occlusion.c",
-   "source_sha256": "714bfa3485b9df136dd6c0e228bebe1127dac7f8f8f0371ef47eabbea9f536b2",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "size": 276,
-  "source": "src/blob/audio_occlusion.c",
-  "subsystem": "audio"
+  "lock": null,
+  "matched": false,
+  "size": 1164,
+  "source": null,
+  "subsystem": "render"
+ },
+ "audio_options_exit": {
+  "addr": 2148361880,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 296,
+  "source": null,
+  "subsystem": "frontend"
  },
  "audio_options_layout_measure": {
   "addr": 2148363900,
@@ -759,48 +516,31 @@
   "source": null,
   "subsystem": "ai"
  },
- "audio_output_setup": {
-  "addr": 2148249496,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "frontier_heap_free_total",
-   "source": "src/blob/groups/frontier_heap_free_total/group.json",
-   "source_sha256": "31c8e1aaf5e0f728ca208e8edfd254d19879a2b69827fb65637801d7935c2d00",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "size": 148,
-  "source": "src/blob/audio_output_setup.c",
-  "subsystem": "audio"
- },
- "audio_pitch_adjust": {
-  "addr": 2148096476,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "audio_pitch_adjust",
-   "source": "src/blob/groups/audio_pitch_adjust/group.json",
-   "source_sha256": "56d9911adbfc3629991c6a34dc707b09769fd5e03df11d303718f69406a70278",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-29"
-  },
-  "matched": true,
-  "size": 72,
-  "source": "src/blob/audio_pitch_adjust.c",
-  "subsystem": "audio"
- },
- "audio_priority_find": {
-  "addr": 2148246636,
+ "audio_options_slide_draw": {
+  "addr": 2148527620,
   "dump_word_diffs": 0,
   "lock": null,
   "matched": false,
-  "size": 432,
+  "size": 1172,
   "source": null,
-  "subsystem": "audio"
+  "subsystem": "game_loop"
+ },
+ "audio_options_title_box_set": {
+  "addr": 2148362176,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared -Wab,-r4300_mul",
+   "group": "credits_scroll_grp",
+   "source": "src/blob/groups/credits_scroll_grp/group.json",
+   "source_sha256": "f11668be067b9eccea13d3d5869954a22e0ba4596909a9e803ef1818cf032dfd",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-04"
+  },
+  "matched": true,
+  "size": 332,
+  "source": "src/blob/credits_scroll.c",
+  "subsystem": "game_loop"
  },
  "audio_queue_process": {
   "addr": 2148050812,
@@ -852,24 +592,6 @@
   "source": "src/blob/audio_start.c",
   "subsystem": "audio"
  },
- "audio_state_save": {
-  "addr": 2148097284,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 436,
-  "source": null,
-  "subsystem": "audio"
- },
- "audio_stream_control": {
-  "addr": 2148096784,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 236,
-  "source": null,
-  "subsystem": "audio"
- },
  "audio_task_complete": {
   "addr": 2148103404,
   "dump_word_diffs": 0,
@@ -885,31 +607,6 @@
   "matched": true,
   "size": 416,
   "source": "src/blob/audio_task_complete.c",
-  "subsystem": "audio"
- },
- "audio_timing_sync": {
-  "addr": 2148096292,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 184,
-  "source": null,
-  "subsystem": "audio"
- },
- "audio_update_a": {
-  "addr": 2148486548,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/audio_update_a.c",
-   "source_sha256": "84232f12a5668871657abb057b48623b5db99538bf59e6592f6f75324ef3c051",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-02"
-  },
-  "matched": true,
-  "size": 600,
-  "source": "src/blob/audio_update_a.c",
   "subsystem": "audio"
  },
  "audio_update_b": {
@@ -942,31 +639,6 @@
   "matched": true,
   "size": 64,
   "source": "src/blob/audio_update_c.c",
-  "subsystem": "audio"
- },
- "audio_update_d": {
-  "addr": 2148501332,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 76,
-  "source": null,
-  "subsystem": "audio"
- },
- "audio_voice_set": {
-  "addr": 2148206188,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared -Wab,-r4300_mul",
-   "source": "src/blob/audio_voice_set.c",
-   "source_sha256": "bbf6499a556db8e30742cfe12df0b9c854fcc27b0d587aa06902870254cf1c66",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-01"
-  },
-  "matched": true,
-  "size": 508,
-  "source": "src/blob/audio_voice_set.c",
   "subsystem": "audio"
  },
  "audio_volume_pan": {
@@ -1018,6 +690,127 @@
   "size": 976,
   "source": null,
   "subsystem": "objects"
+ },
+ "blast_effect_spawn": {
+  "addr": 2148200556,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 1200,
+  "source": null,
+  "subsystem": "modes"
+ },
+ "blit_controllers_present_update": {
+  "addr": 2148093928,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/audio_channel_reset.c",
+   "source_sha256": "3376e72a34df827c1a0a343b13e377b6d03d7c4a36068bc1c00601380117a40d",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-06"
+  },
+  "matched": true,
+  "size": 164,
+  "source": "src/blob/audio_channel_reset.c",
+  "subsystem": "audio"
+ },
+ "blit_hide_callback": {
+  "addr": 2148578656,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/state_update_global.c",
+   "source_sha256": "4a55e13ddeffb597529ab15f4208e2fad77fdb481ccb345bf4ee28e549330625",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "size": 112,
+  "source": "src/blob/state_update_global.c",
+  "subsystem": "game_loop"
+ },
+ "blit_hide_set": {
+  "addr": 2148093832,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/input_new_data_wrapper.c",
+   "source_sha256": "32b4dff003b9b02eaf45fe345273652fecc0950a49abaf878dfc111259aeddfe",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-29"
+  },
+  "matched": true,
+  "size": 60,
+  "source": "src/blob/input_new_data_wrapper.c",
+  "subsystem": "input"
+ },
+ "blit_slot_callback_flag_set": {
+  "addr": 2148093216,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/Input_SetPadEnabledFlag.c",
+   "source_sha256": "e60135425fe3079d611a863d52b340b9c71ad1f5acd0fae6c9e1d6e63ae75a99",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-23"
+  },
+  "matched": true,
+  "size": 72,
+  "source": "src/blob/Input_SetPadEnabledFlag.c",
+  "subsystem": "input"
+ },
+ "blit_slot_crop_set": {
+  "addr": 2148093440,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/Input_SetAnalogBounds.c",
+   "source_sha256": "cdb3dca01b32f386f41d245eac7c91754eedd904455db7c8bf8c0a593ddda362",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-29"
+  },
+  "matched": true,
+  "size": 136,
+  "source": "src/blob/Input_SetAnalogBounds.c",
+  "subsystem": "input"
+ },
+ "blit_slot_data_set": {
+  "addr": 2148093360,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/input_status_update.c",
+   "source_sha256": "cc40aa8b2f3eadab326f79cd43639b175eb5eab682c25926ae91ac794ad9c6b0",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-28"
+  },
+  "matched": true,
+  "size": 80,
+  "source": "src/blob/input_status_update.c",
+  "subsystem": "input"
+ },
+ "blit_slot_flip_flag_set": {
+  "addr": 2148093288,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/Input_SetPadSecondaryFlag.c",
+   "source_sha256": "863ea4c4d480bbc5639f02e085a4bc6d2dd6a29b904428c84bbd5367ad2fa96d",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-23"
+  },
+  "matched": true,
+  "size": 72,
+  "source": "src/blob/Input_SetPadSecondaryFlag.c",
+  "subsystem": "input"
  },
  "brake_force_apply": {
   "addr": 2148190044,
@@ -1078,31 +871,6 @@
   "size": 200,
   "source": "src/blob/camera_aspect_ratio.c",
   "subsystem": "objects"
- },
- "camera_auto_follow": {
-  "addr": 2148262008,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 1084,
-  "source": null,
-  "subsystem": "camera"
- },
- "camera_blend_between": {
-  "addr": 2148265516,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/camera_blend_between.c",
-   "source_sha256": "a5e2bbfb6955370056068a6a43f1172147565f44ee90afe417579d0f33144d82",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-04"
-  },
-  "matched": true,
-  "size": 496,
-  "source": "src/blob/camera_blend_between.c",
-  "subsystem": "camera"
  },
  "camera_build_view_matrix": {
   "addr": 2148272220,
@@ -1171,38 +939,6 @@
   "source": "src/blob/camera_collision_avoid.c",
   "subsystem": "camera"
  },
- "camera_collision_check": {
-  "addr": 2148200416,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared -Wab,-r4300_mul",
-   "source": "src/blob/camera_collision_check.c",
-   "source_sha256": "b859e61436a11037a095629c5c7e949396c9e3b5cc19979f157c713591149478",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-01"
-  },
-  "matched": true,
-  "size": 132,
-  "source": "src/blob/camera_collision_check.c",
-  "subsystem": "camera"
- },
- "camera_dolly": {
-  "addr": 2148254396,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared -Wab,-r4300_mul",
-   "source": "src/blob/camera_dolly.c",
-   "source_sha256": "fe70c8677374aecc6cec0e209a8d0b18f744cc4c8c785af2bd9345184dd73f13",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-02"
-  },
-  "matched": true,
-  "size": 2300,
-  "source": "src/blob/camera_dolly.c",
-  "subsystem": "camera"
- },
  "camera_first_person": {
   "addr": 2148268088,
   "dump_word_diffs": 0,
@@ -1219,31 +955,6 @@
   "size": 944,
   "source": "src/blob/camera_first_person.c",
   "subsystem": "objects"
- },
- "camera_follow_path": {
-  "addr": 2148288208,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 1484,
-  "source": null,
-  "subsystem": "camera"
- },
- "camera_follow_target": {
-  "addr": 2148256696,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/camera_follow_target.c",
-   "source_sha256": "f666bdf83eaf1cca2ad9123608ad6f5a6e0e22275c8d065bfba84c6fbd5c1613",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-04"
-  },
-  "matched": true,
-  "size": 812,
-  "source": "src/blob/camera_follow_target.c",
-  "subsystem": "camera"
  },
  "camera_fov_control": {
   "addr": 2148266440,
@@ -1270,22 +981,6 @@
   "size": 436,
   "source": null,
   "subsystem": "objects"
- },
- "camera_lerp_position": {
-  "addr": 2148251700,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/camera_lerp_position.c",
-   "source_sha256": "c68359843553dce48c1c7c8cd3c3884f5c7a3c1c69b5c6f2e21493dc3346ae76",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "size": 380,
-  "source": "src/blob/camera_lerp_position.c",
-  "subsystem": "camera"
  },
  "camera_look_at_point": {
   "addr": 2148267100,
@@ -1314,23 +1009,6 @@
   "source": null,
   "subsystem": "camera"
  },
- "camera_process_input": {
-  "addr": 2148275716,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "camera_aspect_ratio",
-   "source": "src/blob/groups/camera_aspect_ratio/group.json",
-   "source_sha256": "d0e03edb0730fe504e9ae76a5b022c0dd9676f95635665eef359f2d13a3b09e5",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-06"
-  },
-  "matched": true,
-  "size": 1020,
-  "source": "src/blob/camera_process_input.c",
-  "subsystem": "camera"
- },
  "camera_race_setup": {
   "addr": 2148502940,
   "dump_word_diffs": 0,
@@ -1345,22 +1023,6 @@
   "matched": true,
   "size": 244,
   "source": "src/blob/camera_race_setup.c",
-  "subsystem": "camera"
- },
- "camera_reset": {
-  "addr": 2148251292,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/camera_reset.c",
-   "source_sha256": "4afce3a4cf53ec41cf2167753017da498ee17299c3c13a4d9ff73704007b66ea",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-30"
-  },
-  "matched": true,
-  "size": 344,
-  "source": "src/blob/camera_reset.c",
   "subsystem": "camera"
  },
  "camera_scene_manager": {
@@ -1380,22 +1042,6 @@
   "size": 2456,
   "source": "src/blob/camera_scene_manager.c",
   "subsystem": "modes"
- },
- "camera_shake_start": {
-  "addr": 2148260520,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/camera_shake_start.c",
-   "source_sha256": "5d7633a6feadb9f00c8856bb09e5b4ad41238b95719f818103eaf0b4247d0082",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "size": 744,
-  "source": "src/blob/camera_shake_start.c",
-  "subsystem": "camera"
  },
  "camera_shake_update": {
   "addr": 2148261372,
@@ -1430,22 +1076,6 @@
   "source": "src/blob/camera_smooth_follow.c",
   "subsystem": "objects"
  },
- "camera_smooth_lerp": {
-  "addr": 2148201756,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/camera_smooth_lerp.c",
-   "source_sha256": "bbe7bd137a5eea9e96c2c482eb432b6455fa64c9165be2c4ca3ade282ef26885",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-30"
-  },
-  "matched": true,
-  "size": 196,
-  "source": "src/blob/camera_smooth_lerp.c",
-  "subsystem": "camera"
- },
  "camera_target_track": {
   "addr": 2148199780,
   "dump_word_diffs": 0,
@@ -1471,32 +1101,6 @@
   "size": 860,
   "source": null,
   "subsystem": "objects"
- },
- "camera_transform": {
-  "addr": 2148105376,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 2228,
-  "source": null,
-  "subsystem": "camera"
- },
- "camera_trigger_check": {
-  "addr": 2148286976,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "race_frame_edge_near",
-   "source": "src/blob/groups/race_frame_edge_near/group.json",
-   "source_sha256": "11cb6b30f723cd299ee884a43f9d552fd30c5780a611fe517e6b07e96bf1f0c1",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-06"
-  },
-  "matched": true,
-  "size": 1232,
-  "source": "src/blob/camera_trigger_check.c",
-  "subsystem": "camera"
  },
  "camera_update": {
   "addr": 2148272832,
@@ -1556,22 +1160,6 @@
   "source": "src/blob/camera_update_c.c",
   "subsystem": "camera"
  },
- "camera_update_d": {
-  "addr": 2148124128,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/camera_update_d.c",
-   "source_sha256": "d5039d629d1183b71cb6f20e973995e4462651081357d889a80c7352ab1d3be0",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-04"
-  },
-  "matched": true,
-  "size": 784,
-  "source": "src/blob/camera_update_d.c",
-  "subsystem": "camera"
- },
  "camera_victory": {
   "addr": 2148295684,
   "dump_word_diffs": 0,
@@ -1579,22 +1167,6 @@
   "matched": false,
   "size": 1468,
   "source": null,
-  "subsystem": "camera"
- },
- "camera_zoom_fov": {
-  "addr": 2148261564,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/camera_zoom_fov.c",
-   "source_sha256": "0f5168b6da701e50c1350f431f4cb87fdfb325ad607bea215356232c79e60fa0",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-04"
-  },
-  "matched": true,
-  "size": 444,
-  "source": "src/blob/camera_zoom_fov.c",
   "subsystem": "camera"
  },
  "car_angular_velocity_clamp": {
@@ -1630,6 +1202,15 @@
   "size": 396,
   "source": "src/blob/func_800B08FC.c",
   "subsystem": "audio"
+ },
+ "car_anim_slot_update": {
+  "addr": 2148079732,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 636,
+  "source": null,
+  "subsystem": "objects"
  },
  "car_cg_height_set": {
   "addr": 2148171984,
@@ -1733,6 +1314,56 @@
   "source": "src/blob/car_damage_visual.c",
   "subsystem": "physics"
  },
+ "car_effect_entities_update": {
+  "addr": 2148314532,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/hud_render.c",
+   "source_sha256": "e653a0b01692da8b85387bcb30e7194e4390261188c461ec17920861af9bd28e",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-06"
+  },
+  "matched": true,
+  "size": 2420,
+  "source": "src/blob/hud_render.c",
+  "subsystem": "hud"
+ },
+ "car_effect_pools_init": {
+  "addr": 2148201756,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/camera_smooth_lerp.c",
+   "source_sha256": "bbe7bd137a5eea9e96c2c482eb432b6455fa64c9165be2c4ca3ade282ef26885",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-30"
+  },
+  "matched": true,
+  "size": 196,
+  "source": "src/blob/camera_smooth_lerp.c",
+  "subsystem": "camera"
+ },
+ "car_exhaust_flames_update": {
+  "addr": 2148085924,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 2684,
+  "source": null,
+  "subsystem": "physics"
+ },
+ "car_explosion_particles_update": {
+  "addr": 2148077548,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 2184,
+  "source": null,
+  "subsystem": "physics"
+ },
  "car_gear_shift": {
   "addr": 2148170908,
   "dump_word_diffs": 0,
@@ -1747,22 +1378,6 @@
   "matched": true,
   "size": 208,
   "source": "src/blob/car_gear_shift.c",
-  "subsystem": "physics"
- },
- "car_lights_render": {
-  "addr": 2148163732,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/car_lights_render.c",
-   "source_sha256": "c931bbdce07ff8d649c949a7fd531665ab42ec54f6d93b19175283ca8a5ad8ec",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "size": 284,
-  "source": "src/blob/car_lights_render.c",
   "subsystem": "physics"
  },
  "car_lod_select": {
@@ -1806,6 +1421,54 @@
   "source": "src/blob/car_mass_set.c",
   "subsystem": "physics"
  },
+ "car_model_appearance_set": {
+  "addr": 2148212748,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/music_tempo_set.c",
+   "source_sha256": "3694846d5711f0e83acf71066ddb28c8c89ebc6b0db2421ba307fc1407eeeda2",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "size": 980,
+  "source": "src/blob/music_tempo_set.c",
+  "subsystem": "audio"
+ },
+ "car_model_ids_lookup": {
+  "addr": 2148214824,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/sfx_volume_set.c",
+   "source_sha256": "de71f60817c9ae6019e34116b09feffd7c42d381751b687206edec13a7557bb0",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "size": 256,
+  "source": "src/blob/sfx_volume_set.c",
+  "subsystem": "audio"
+ },
+ "car_model_tables_init": {
+  "addr": 2148215080,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/sfx_position_3d.c",
+   "source_sha256": "56f65a3c77e18911f9e7ee170ae6d45a8d6e537bd5072d9580b1a69747f9c0e1",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "size": 692,
+  "source": "src/blob/sfx_position_3d.c",
+  "subsystem": "audio"
+ },
  "car_model_texture_get": {
   "addr": 2148084608,
   "dump_word_diffs": 0,
@@ -1821,6 +1484,33 @@
   "size": 72,
   "source": "src/blob/func_80092B80.c",
   "subsystem": "unknown"
+ },
+ "car_models_quads_create": {
+  "addr": 2148211528,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 992,
+  "source": null,
+  "subsystem": "audio"
+ },
+ "car_orient_on_path": {
+  "addr": 2148288208,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 1484,
+  "source": null,
+  "subsystem": "camera"
+ },
+ "car_paint_palette_build": {
+  "addr": 2148208852,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 1248,
+  "source": null,
+  "subsystem": "audio"
  },
  "car_part_slots_init": {
   "addr": 2148190420,
@@ -1838,6 +1528,22 @@
   "source": "src/blob/func_800AC8D4.c",
   "subsystem": "unknown"
  },
+ "car_part_texture_set": {
+  "addr": 2148214360,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/sfx_stop.c",
+   "source_sha256": "97076af0d7a7f1e6be6c2fdde2b76992fb0bb97c64f9acc0b130a8cf3910cbe9",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "size": 396,
+  "source": "src/blob/sfx_stop.c",
+  "subsystem": "audio"
+ },
  "car_path_point_from_section": {
   "addr": 2148286584,
   "dump_word_diffs": 0,
@@ -1854,14 +1560,21 @@
   "source": "src/blob/func_800C4078.c",
   "subsystem": "unknown"
  },
- "car_render_full": {
-  "addr": 2148164612,
+ "car_proximity_test": {
+  "addr": 2148583112,
   "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 2016,
-  "source": null,
-  "subsystem": "physics"
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/steering_apply.c",
+   "source_sha256": "af00cf5e8216d88c0aa0ffae12a749188064f512892b6729cb2d7ff395441ee1",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "size": 260,
+  "source": "src/blob/steering_apply.c",
+  "subsystem": "game_loop"
  },
  "car_reset_position": {
   "addr": 2148181076,
@@ -1895,6 +1608,15 @@
   "size": 92,
   "source": "src/blob/func_800C4C9C.c",
   "subsystem": "unknown"
+ },
+ "car_scene_slots_init": {
+  "addr": 2148207688,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 600,
+  "source": null,
+  "subsystem": "audio"
  },
  "car_select_handler": {
   "addr": 2148340620,
@@ -1930,6 +1652,15 @@
   "source": "src/blob/car_setup_confirm.c",
   "subsystem": "race"
  },
+ "car_shadow_quad_update": {
+  "addr": 2148061472,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 1424,
+  "source": null,
+  "subsystem": "game_loop"
+ },
  "car_shadow_render": {
   "addr": 2148162868,
   "dump_word_diffs": 0,
@@ -1937,6 +1668,124 @@
   "matched": false,
   "size": 836,
   "source": null,
+  "subsystem": "physics"
+ },
+ "car_slot_nodes_init": {
+  "addr": 2148202128,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/save_load_data.c",
+   "source_sha256": "0e8c41c0efd13707a48e7553a869d1b0328995dabfd3ae32e7de7058771b6058",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-01"
+  },
+  "matched": true,
+  "size": 436,
+  "source": "src/blob/save_load_data.c",
+  "subsystem": "modes"
+ },
+ "car_spark_bottom_update": {
+  "addr": 2148055396,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "scene_node_orient_place",
+   "source": "src/blob/groups/scene_node_orient_place/group.json",
+   "source_sha256": "3a8929980bb8377cd38147c8d144517fc6203dd1835ed874217fb5a45a5c8d7f",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-06"
+  },
+  "matched": true,
+  "size": 288,
+  "source": "src/blob/physics_velocity_integrate_b.c",
+  "subsystem": "physics"
+ },
+ "car_spark_update": {
+  "addr": 2148054684,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "scene_node_orient_place",
+   "source": "src/blob/groups/scene_node_orient_place/group.json",
+   "source_sha256": "3a8929980bb8377cd38147c8d144517fc6203dd1835ed874217fb5a45a5c8d7f",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-06"
+  },
+  "matched": true,
+  "size": 712,
+  "source": "src/blob/physics_velocity_integrate_a.c",
+  "subsystem": "physics"
+ },
+ "car_spark_update_tire0": {
+  "addr": 2148055948,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "scene_node_orient_place",
+   "source": "src/blob/groups/scene_node_orient_place/group.json",
+   "source_sha256": "3a8929980bb8377cd38147c8d144517fc6203dd1835ed874217fb5a45a5c8d7f",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-06"
+  },
+  "matched": true,
+  "size": 264,
+  "source": "src/blob/physics_velocity_integrate_d.c",
+  "subsystem": "physics"
+ },
+ "car_spark_update_tire1": {
+  "addr": 2148056476,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "scene_node_orient_place",
+   "source": "src/blob/groups/scene_node_orient_place/group.json",
+   "source_sha256": "3a8929980bb8377cd38147c8d144517fc6203dd1835ed874217fb5a45a5c8d7f",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-06"
+  },
+  "matched": true,
+  "size": 264,
+  "source": "src/blob/physics_velocity_integrate_f.c",
+  "subsystem": "physics"
+ },
+ "car_spark_update_tire2": {
+  "addr": 2148055684,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "scene_node_orient_place",
+   "source": "src/blob/groups/scene_node_orient_place/group.json",
+   "source_sha256": "3a8929980bb8377cd38147c8d144517fc6203dd1835ed874217fb5a45a5c8d7f",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-06"
+  },
+  "matched": true,
+  "size": 264,
+  "source": "src/blob/physics_velocity_integrate_c.c",
+  "subsystem": "physics"
+ },
+ "car_spark_update_tire3": {
+  "addr": 2148056212,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "scene_node_orient_place",
+   "source": "src/blob/groups/scene_node_orient_place/group.json",
+   "source_sha256": "3a8929980bb8377cd38147c8d144517fc6203dd1835ed874217fb5a45a5c8d7f",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-06"
+  },
+  "matched": true,
+  "size": 264,
+  "source": "src/blob/physics_velocity_integrate_e.c",
   "subsystem": "physics"
  },
  "car_spawn_at_checkpoint": {
@@ -1972,23 +1821,6 @@
   "source": "src/blob/car_stats_display.c",
   "subsystem": "physics"
  },
- "championship_standings": {
-  "addr": 2148385352,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "championship_standings",
-   "source": "src/blob/groups/championship_standings/group.json",
-   "source_sha256": "a4e7ebcacc774650f9dd1d2e44b131478f9d47f9b932a741ee9ae64e346d3109",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "size": 432,
-  "source": "src/blob/championship_standings.c",
-  "subsystem": "game_loop"
- },
  "check_mpath_save": {
   "addr": 2148144104,
   "dump_word_diffs": 0,
@@ -2013,6 +1845,31 @@
   "size": 580,
   "source": null,
   "subsystem": "race"
+ },
+ "circuit_code_apply": {
+  "addr": 2148524160,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 1068,
+  "source": null,
+  "subsystem": "race"
+ },
+ "circuit_session_rebuild": {
+  "addr": 2148480216,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/net_session_update.c",
+   "source_sha256": "8207c4d14fccd60342a552b18c4a2055800f85a614a55ef5d3c9e1fe40dd633c",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-06"
+  },
+  "matched": true,
+  "size": 3568,
+  "source": "src/blob/net_session_update.c",
+  "subsystem": "multiplayer"
  },
  "client_sync": {
   "addr": 2148081244,
@@ -2063,6 +1920,40 @@
   "source": "src/blob/func_800986DC.c",
   "subsystem": "unknown"
  },
+ "code_string_decode": {
+  "addr": 2148385352,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "code_string_decode",
+   "source": "src/blob/groups/code_string_decode/group.json",
+   "source_sha256": "a4e7ebcacc774650f9dd1d2e44b131478f9d47f9b932a741ee9ae64e346d3109",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "size": 432,
+  "source": "src/blob/championship_standings.c",
+  "subsystem": "game_loop"
+ },
+ "code_string_encode": {
+  "addr": 2148385784,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "code_string_decode",
+   "source": "src/blob/groups/code_string_decode/group.json",
+   "source_sha256": "a4e7ebcacc774650f9dd1d2e44b131478f9d47f9b932a741ee9ae64e346d3109",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "size": 388,
+  "source": "src/blob/tournament_trophy_award.c",
+  "subsystem": "game_loop"
+ },
  "collision_check_thunk": {
   "addr": 2148460684,
   "dump_word_diffs": 0,
@@ -2112,14 +2003,46 @@
   "source": "src/blob/continue_prompt.c",
   "subsystem": "game_loop"
  },
- "control_settings": {
-  "addr": 2148390060,
+ "controller_and_player_input_clear": {
+  "addr": 2148229432,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/entity_audio_update.c",
+   "source_sha256": "7d45ff6aa09469950a173f46eb10b098b9a16fb625262b2968bd9bd2544b5737",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-28"
+  },
+  "matched": true,
+  "size": 112,
+  "source": "src/blob/entity_audio_update.c",
+  "subsystem": "audio"
+ },
+ "controller_input_state_clear": {
+  "addr": 2148229156,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/audio_occlusion.c",
+   "source_sha256": "714bfa3485b9df136dd6c0e228bebe1127dac7f8f8f0371ef47eabbea9f536b2",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "size": 276,
+  "source": "src/blob/audio_occlusion.c",
+  "subsystem": "audio"
+ },
+ "controller_missing_ticker": {
+  "addr": 2148514864,
   "dump_word_diffs": 0,
   "lock": null,
   "matched": false,
-  "size": 2552,
+  "size": 496,
   "source": null,
-  "subsystem": "frontend"
+  "subsystem": "race"
  },
  "controller_poll": {
   "addr": 2148308444,
@@ -2155,15 +2078,6 @@
   "source": null,
   "subsystem": "frontend"
  },
- "countdown_handler": {
-  "addr": 2148514864,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 496,
-  "source": null,
-  "subsystem": "race"
- },
  "cpak_init": {
   "addr": 2148203868,
   "dump_word_diffs": 0,
@@ -2190,32 +2104,6 @@
   "source": null,
   "subsystem": "modes"
  },
- "credits_screen": {
-  "addr": 2148361880,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 296,
-  "source": null,
-  "subsystem": "frontend"
- },
- "credits_scroll": {
-  "addr": 2148362176,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared -Wab,-r4300_mul",
-   "group": "credits_scroll_grp",
-   "source": "src/blob/groups/credits_scroll_grp/group.json",
-   "source_sha256": "f11668be067b9eccea13d3d5869954a22e0ba4596909a9e803ef1818cf032dfd",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-04"
-  },
-  "matched": true,
-  "size": 332,
-  "source": "src/blob/credits_scroll.c",
-  "subsystem": "game_loop"
- },
  "crowd_cheer_play": {
   "addr": 2148219324,
   "dump_word_diffs": 0,
@@ -2232,15 +2120,6 @@
   "source": "src/blob/crowd_cheer_play.c",
   "subsystem": "game_loop"
  },
- "debug_collision": {
-  "addr": 2148519972,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 532,
-  "source": null,
-  "subsystem": "frontend"
- },
  "debug_stats": {
   "addr": 2148519416,
   "dump_word_diffs": 0,
@@ -2249,15 +2128,6 @@
   "size": 532,
   "source": null,
   "subsystem": "game_loop"
- },
- "differential_output": {
-  "addr": 2148189144,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 648,
-  "source": null,
-  "subsystem": "physics"
  },
  "difficulty_select": {
   "addr": 2148346484,
@@ -2317,15 +2187,6 @@
   "source": "src/blob/display_list_alloc.c",
   "subsystem": "render"
  },
- "display_list_flush": {
-  "addr": 2148512456,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 2356,
-  "source": null,
-  "subsystem": "render"
- },
  "display_list_traverse": {
   "addr": 2148099048,
   "dump_word_diffs": 0,
@@ -2342,6 +2203,22 @@
   "source": "src/blob/display_list_traverse.c",
   "subsystem": "render"
  },
+ "dl_image_addrs_rebase": {
+  "addr": 2148100608,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/entity_cull_check.c",
+   "source_sha256": "1174ddb02e1dbabc72adcd7b2bedb20b0f36b0bb60a19cc81b256cf28fedafb8",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-04"
+  },
+  "matched": true,
+  "size": 256,
+  "source": "src/blob/entity_cull_check.c",
+  "subsystem": "game_loop"
+ },
  "dl_vtx_records_mark": {
   "addr": 2148099800,
   "dump_word_diffs": 0,
@@ -2357,6 +2234,22 @@
   "size": 92,
   "source": "src/blob/func_800966D8.c",
   "subsystem": "unknown"
+ },
+ "dma_list_start": {
+  "addr": 2148597020,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/struct_init_and_call.c",
+   "source_sha256": "46adc5d1bf446c81b621556088b479ce80710305be9274c5e93393c8eefd53cf",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-30"
+  },
+  "matched": true,
+  "size": 68,
+  "source": "src/blob/struct_init_and_call.c",
+  "subsystem": "game_loop"
  },
  "dma_wait_complete": {
   "addr": 2148051520,
@@ -2518,21 +2411,30 @@
   "source": "src/blob/effect_cleanup.c",
   "subsystem": "effects"
  },
- "effect_spawn": {
-  "addr": 2148460576,
+ "effect_entity_pool_init": {
+  "addr": 2148241812,
   "dump_word_diffs": 0,
   "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/effect_spawn.c",
-   "source_sha256": "55938feccdad2a99d40cb842d1baa126edd00c82b4e848a67fe2c76663ec15bf",
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/physics_collision_test.c",
+   "source_sha256": "59e7f46bb2b65f8e044051e6d3727ef7d5f7520a97d0dc7c7b668f8f8e84ad6f",
    "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
    "verified": "image_gate",
-   "verified_at": "2026-09-28"
+   "verified_at": "2026-10-05"
   },
   "matched": true,
-  "size": 108,
-  "source": "src/blob/effect_spawn.c",
-  "subsystem": "effects"
+  "size": 240,
+  "source": "src/blob/physics_collision_test.c",
+  "subsystem": "physics"
+ },
+ "effect_node_texture_anim_step": {
+  "addr": 2148092040,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 332,
+  "source": null,
+  "subsystem": "audio"
  },
  "effect_system_init": {
   "addr": 2148283924,
@@ -2550,74 +2452,6 @@
   "source": "src/blob/effect_system_init.c",
   "subsystem": "effects"
  },
- "emitter_update": {
-  "addr": 2148462000,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 1240,
-  "source": null,
-  "subsystem": "effects"
- },
- "engine_rpm_calc": {
-  "addr": 2148185868,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/engine_rpm_calc.c",
-   "source_sha256": "ec6a82e547a8b3c37010bbb53d3148ef575125f0f0c8ca4546518754ede56c64",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-30"
-  },
-  "matched": true,
-  "size": 68,
-  "source": "src/blob/engine_rpm_calc.c",
-  "subsystem": "physics"
- },
- "engine_sound_sync": {
-  "addr": 2148109028,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 1236,
-  "source": null,
-  "subsystem": "audio"
- },
- "engine_sound_update": {
-  "addr": 2148216312,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "frontier_level_objects",
-   "source": "src/blob/groups/frontier_level_objects/group.json",
-   "source_sha256": "817469ecbcf6b9edd8e84cfa8c18246fdcbec671547e6570871b929d1a460b0d",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-06"
-  },
-  "matched": true,
-  "size": 1428,
-  "source": "src/blob/engine_sound_update.c",
-  "subsystem": "audio"
- },
- "engine_torque_calc": {
-  "addr": 2148186072,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "frontier_level_objects",
-   "source": "src/blob/groups/frontier_level_objects/group.json",
-   "source_sha256": "817469ecbcf6b9edd8e84cfa8c18246fdcbec671547e6570871b929d1a460b0d",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-06"
-  },
-  "matched": true,
-  "size": 896,
-  "source": "src/blob/engine_torque_calc.c",
-  "subsystem": "physics"
- },
  "entity_ai_pathfind": {
   "addr": 2148111020,
   "dump_word_diffs": 0,
@@ -2626,80 +2460,6 @@
   "size": 2180,
   "source": null,
   "subsystem": "ai"
- },
- "entity_anim_texture": {
-  "addr": 2148079732,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 636,
-  "source": null,
-  "subsystem": "objects"
- },
- "entity_audio_update": {
-  "addr": 2148229432,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/entity_audio_update.c",
-   "source_sha256": "7d45ff6aa09469950a173f46eb10b098b9a16fb625262b2968bd9bd2544b5737",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-28"
-  },
-  "matched": true,
-  "size": 112,
-  "source": "src/blob/entity_audio_update.c",
-  "subsystem": "audio"
- },
- "entity_collision_detect": {
-  "addr": 2148076392,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/entity_collision_detect.c",
-   "source_sha256": "f060e3cfdfa960b5c25d5bf08b8442d3b426848737202023b6726248b3f9f30c",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "size": 820,
-  "source": "src/blob/entity_collision_detect.c",
-  "subsystem": "track"
- },
- "entity_cull_check": {
-  "addr": 2148100608,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/entity_cull_check.c",
-   "source_sha256": "1174ddb02e1dbabc72adcd7b2bedb20b0f36b0bb60a19cc81b256cf28fedafb8",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-04"
-  },
-  "matched": true,
-  "size": 256,
-  "source": "src/blob/entity_cull_check.c",
-  "subsystem": "game_loop"
- },
- "entity_flag_check": {
-  "addr": 2148108404,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "entity_flag_check",
-   "source": "src/blob/groups/entity_flag_check/group.json",
-   "source_sha256": "bc2689a3de793893c833dedfaeb68bdbbb927434842fbcf17e98a277cd711f74",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-29"
-  },
-  "matched": true,
-  "size": 100,
-  "source": "src/blob/entity_flag_check.c",
-  "subsystem": "battle"
  },
  "entity_flags_apply": {
   "addr": 2148082528,
@@ -2735,15 +2495,6 @@
   "source": "src/blob/entity_hierarchy_update.c",
   "subsystem": "race"
  },
- "entity_iterate": {
-  "addr": 2148297152,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 224,
-  "source": null,
-  "subsystem": "game_loop"
- },
  "entity_lod_select": {
   "addr": 2148099892,
   "dump_word_diffs": 0,
@@ -2768,24 +2519,6 @@
   "size": 296,
   "source": "src/blob/entity_name_copy.c",
   "subsystem": "unknown"
- },
- "entity_physics_update": {
-  "addr": 2148075680,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 712,
-  "source": null,
-  "subsystem": "physics"
- },
- "entity_process_main": {
-  "addr": 2148061472,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 1424,
-  "source": null,
-  "subsystem": "game_loop"
  },
  "entity_render_mode": {
   "addr": 2148099516,
@@ -2854,15 +2587,6 @@
   "source": "src/blob/entity_state_check.c",
   "subsystem": "game_loop"
  },
- "entity_tick_main": {
-  "addr": 2148085924,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 2684,
-  "source": null,
-  "subsystem": "physics"
- },
  "entity_transform_apply": {
   "addr": 2148075420,
   "dump_word_diffs": 0,
@@ -2914,15 +2638,6 @@
   "source": "src/blob/entity_update.c",
   "subsystem": "track"
  },
- "entity_update_callback": {
-  "addr": 2148077548,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 2184,
-  "source": null,
-  "subsystem": "physics"
- },
  "euler_to_matrix": {
   "addr": 2148063076,
   "dump_word_diffs": 0,
@@ -2938,6 +2653,23 @@
   "size": 268,
   "source": "src/blob/euler_to_matrix.c",
   "subsystem": "render"
+ },
+ "event_free": {
+  "addr": 2148108404,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "event_free",
+   "source": "src/blob/groups/event_free/group.json",
+   "source_sha256": "bc2689a3de793893c833dedfaeb68bdbbb927434842fbcf17e98a277cd711f74",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-29"
+  },
+  "matched": true,
+  "size": 100,
+  "source": "src/blob/entity_flag_check.c",
+  "subsystem": "battle"
  },
  "exhaust_smoke_effect": {
   "addr": 2148161348,
@@ -2964,6 +2696,31 @@
   "source": null,
   "subsystem": "hud"
  },
+ "explosion_flipbook_update": {
+  "addr": 2148075680,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 712,
+  "source": null,
+  "subsystem": "physics"
+ },
+ "explosion_ring_update": {
+  "addr": 2148076392,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/entity_collision_detect.c",
+   "source_sha256": "f060e3cfdfa960b5c25d5bf08b8442d3b426848737202023b6726248b3f9f30c",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "size": 820,
+  "source": "src/blob/entity_collision_detect.c",
+  "subsystem": "track"
+ },
  "fcvt_wrapper": {
   "addr": 2148221792,
   "dump_word_diffs": 0,
@@ -2979,6 +2736,23 @@
   "size": 44,
   "source": "src/blob/fcvt_wrapper.c",
   "subsystem": "unknown"
+ },
+ "fe_screen_dispatch": {
+  "addr": 2148520504,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "codex_input_aux",
+   "source": "src/blob/groups/codex_input_aux/group.json",
+   "source_sha256": "33b725aa15d03f78c4fd25377c6fc3decc8f790a05b475b382111ae3293c3100",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-01"
+  },
+  "matched": true,
+  "size": 484,
+  "source": "src/blob/input_aux_handler.c",
+  "subsystem": "frontend"
  },
  "fill_color_set": {
   "addr": 2148160864,
@@ -3030,6 +2804,73 @@
   "size": 104,
   "source": null,
   "subsystem": "game_loop"
+ },
+ "frame_callbacks_run": {
+  "addr": 2148308264,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/input_init_flag_get.c",
+   "source_sha256": "e12d895a46ba5db629fa5fffdac974a1c006e878ceb3f74449e2326cab0a2ba7",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-30"
+  },
+  "matched": true,
+  "size": 104,
+  "source": "src/blob/input_init_flag_get.c",
+  "subsystem": "input"
+ },
+ "frame_event_dispatch": {
+  "addr": 2148459996,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 464,
+  "source": null,
+  "subsystem": "game_loop"
+ },
+ "frame_submit_and_poll_inputs": {
+  "addr": 2148309728,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/game_mode_handler.c",
+   "source_sha256": "155d6ec725de0da2250a02c9eb7f42f317266f0dd37dcff8e08b99c8f40e807a",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "size": 256,
+  "source": "src/blob/game_mode_handler.c",
+  "subsystem": "game_loop"
+ },
+ "frame_task_submit": {
+  "addr": 2148457164,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 540,
+  "source": null,
+  "subsystem": "physics"
+ },
+ "frontend_res_ensure_active": {
+  "addr": 2148307836,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "res_ensure_active",
+   "source": "src/blob/groups/res_ensure_active/group.json",
+   "source_sha256": "aa65d2d1752cc1c66b784e71aec34bfe2c1270f732574629ed39dd0756bf55e4",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-29"
+  },
+  "matched": true,
+  "size": 48,
+  "source": "src/blob/resource_slots_clear_multiple.c",
+  "subsystem": "memory_res"
  },
  "func_80086A50": {
   "addr": 2148035152,
@@ -4530,8 +4371,8 @@
   "dump_word_diffs": 0,
   "lock": {
    "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "resource_slot_clear",
-   "source": "src/blob/groups/resource_slot_clear/group.json",
+   "group": "res_ensure_active",
+   "source": "src/blob/groups/res_ensure_active/group.json",
    "source_sha256": "aa65d2d1752cc1c66b784e71aec34bfe2c1270f732574629ed39dd0756bf55e4",
    "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
    "verified": "image_gate",
@@ -6424,8 +6265,8 @@
   "dump_word_diffs": 0,
   "lock": {
    "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "race_frame_edge_near",
-   "source": "src/blob/groups/race_frame_edge_near/group.json",
+   "group": "trk_edge_near",
+   "source": "src/blob/groups/trk_edge_near/group.json",
    "source_sha256": "11cb6b30f723cd299ee884a43f9d552fd30c5780a611fe517e6b07e96bf1f0c1",
    "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
    "verified": "image_gate",
@@ -6651,8 +6492,8 @@
   "dump_word_diffs": 0,
   "lock": {
    "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "audio_frame_update",
-   "source": "src/blob/groups/audio_frame_update/group.json",
+   "group": "car_scene_slots_init",
+   "source": "src/blob/groups/car_scene_slots_init/group.json",
    "source_sha256": "f52878f38171b4c6766c415a792d70ef3870f90352c60ebf8b38fdb49c9d5fb6",
    "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
    "verified": "image_gate",
@@ -7987,8 +7828,8 @@
   "dump_word_diffs": 0,
   "lock": {
    "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "race_frame_edge_near",
-   "source": "src/blob/groups/race_frame_edge_near/group.json",
+   "group": "trk_edge_near",
+   "source": "src/blob/groups/trk_edge_near/group.json",
    "source_sha256": "11cb6b30f723cd299ee884a43f9d552fd30c5780a611fe517e6b07e96bf1f0c1",
    "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
    "verified": "image_gate",
@@ -8460,8 +8301,8 @@
   "dump_word_diffs": 0,
   "lock": {
    "flagset": "-g0 -O3 -mips2 -G 0 -non_shared -Wab,-r4300_mul",
-   "group": "menu_save_options",
-   "source": "src/blob/groups/menu_save_options/group.json",
+   "group": "profile_slots_init",
+   "source": "src/blob/groups/profile_slots_init/group.json",
    "source_sha256": "0f2eb3d25861166bf94317ef0726d1685d5edf5a25fadd240c4b329a728a054d",
    "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
    "verified": "image_gate",
@@ -8486,8 +8327,8 @@
   "dump_word_diffs": 0,
   "lock": {
    "flagset": "-g0 -O3 -mips2 -G 0 -non_shared -Wab,-r4300_mul",
-   "group": "menu_save_options",
-   "source": "src/blob/groups/menu_save_options/group.json",
+   "group": "profile_slots_init",
+   "source": "src/blob/groups/profile_slots_init/group.json",
    "source_sha256": "0f2eb3d25861166bf94317ef0726d1685d5edf5a25fadd240c4b329a728a054d",
    "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
    "verified": "image_gate",
@@ -8503,8 +8344,8 @@
   "dump_word_diffs": 0,
   "lock": {
    "flagset": "-g0 -O3 -mips2 -G 0 -non_shared -Wab,-r4300_mul",
-   "group": "menu_save_options",
-   "source": "src/blob/groups/menu_save_options/group.json",
+   "group": "profile_slots_init",
+   "source": "src/blob/groups/profile_slots_init/group.json",
    "source_sha256": "0f2eb3d25861166bf94317ef0726d1685d5edf5a25fadd240c4b329a728a054d",
    "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
    "verified": "image_gate",
@@ -9593,8 +9434,8 @@
   "dump_word_diffs": 0,
   "lock": {
    "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "championship_standings",
-   "source": "src/blob/groups/championship_standings/group.json",
+   "group": "code_string_decode",
+   "source": "src/blob/groups/code_string_decode/group.json",
    "source_sha256": "a4e7ebcacc774650f9dd1d2e44b131478f9d47f9b932a741ee9ae64e346d3109",
    "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
    "verified": "image_gate",
@@ -12747,55 +12588,12 @@
   "source": null,
   "subsystem": "frontend"
  },
- "game_mode_handler": {
-  "addr": 2148309728,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/game_mode_handler.c",
-   "source_sha256": "155d6ec725de0da2250a02c9eb7f42f317266f0dd37dcff8e08b99c8f40e807a",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "size": 256,
-  "source": "src/blob/game_mode_handler.c",
-  "subsystem": "game_loop"
- },
  "game_results_exit": {
   "addr": 2148531688,
   "dump_word_diffs": 0,
   "lock": null,
   "matched": false,
   "size": 1916,
-  "source": null,
-  "subsystem": "game_loop"
- },
- "game_results_input": {
-  "addr": 2148529956,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 1732,
-  "source": null,
-  "subsystem": "input"
- },
- "game_results_render": {
-  "addr": 2148528792,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 1164,
-  "source": null,
-  "subsystem": "render"
- },
- "game_results_update": {
-  "addr": 2148527620,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 1172,
   "source": null,
   "subsystem": "game_loop"
  },
@@ -12814,15 +12612,6 @@
   "size": 52,
   "source": "src/blob/game_state_check_handler.c",
   "subsystem": "game_loop"
- },
- "game_timer_display": {
-  "addr": 2148527268,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 352,
-  "source": null,
-  "subsystem": "race"
  },
  "game_timer_pause": {
   "addr": 2148525988,
@@ -12873,30 +12662,90 @@
   "source": "src/blob/game_timer_resume.c",
   "subsystem": "race"
  },
- "gfx_setup_e700": {
-  "addr": 2148095144,
+ "gate_cross_indices_update": {
+  "addr": 2148247492,
   "dump_word_diffs": 0,
   "lock": null,
   "matched": false,
-  "size": 128,
+  "size": 732,
   "source": null,
-  "subsystem": "render"
+  "subsystem": "audio"
  },
- "gfx_setup_fc": {
-  "addr": 2148133648,
+ "gate_node_cross_find": {
+  "addr": 2148246636,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 432,
+  "source": null,
+  "subsystem": "audio"
+ },
+ "gate_path_lengths_compute": {
+  "addr": 2148242344,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 920,
+  "source": null,
+  "subsystem": "physics"
+ },
+ "gate_table_load": {
+  "addr": 2148249056,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared -Wab,-r4300_mul",
+   "source": "src/blob/audio_dsp_process.c",
+   "source_sha256": "da90c16d7db94a42b3b07c71188e30efa5c4c6e362321a25e65fcd15c292893c",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-02"
+  },
+  "matched": true,
+  "size": 388,
+  "source": "src/blob/audio_dsp_process.c",
+  "subsystem": "audio"
+ },
+ "gfx_frame_begin": {
+  "addr": 2148457920,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 2076,
+  "source": null,
+  "subsystem": "frontend"
+ },
+ "gfx_lookat_build": {
+  "addr": 2148124128,
   "dump_word_diffs": 0,
   "lock": {
    "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/gfx_setup_fc.c",
-   "source_sha256": "b80d0f97c134c3244a1767e3d835672e5fbf824ae7955817f543e320fd209bac",
+   "source": "src/blob/camera_update_d.c",
+   "source_sha256": "d5039d629d1183b71cb6f20e973995e4462651081357d889a80c7352ab1d3be0",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-04"
+  },
+  "matched": true,
+  "size": 784,
+  "source": "src/blob/camera_update_d.c",
+  "subsystem": "camera"
+ },
+ "ghost_entry_images_release": {
+  "addr": 2148318860,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared -Wab,-r4300_mul",
+   "group": "menu_cc040_20261004",
+   "source": "src/blob/groups/menu_cc040_20261004/group.json",
+   "source_sha256": "a3c8f1d90d977c2a7d5c3ccc8883037f4da4f308790460da4a564c4ef2665619",
    "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
    "verified": "image_gate",
    "verified_at": "2026-10-05"
   },
   "matched": true,
-  "size": 168,
-  "source": "src/blob/gfx_setup_fc.c",
-  "subsystem": "render"
+  "size": 160,
+  "source": "src/blob/menu_transition.c",
+  "subsystem": "frontend"
  },
  "ghost_race_setup": {
   "addr": 2148356364,
@@ -12907,38 +12756,30 @@
   "source": null,
   "subsystem": "race"
  },
- "graphics_chunk": {
-  "addr": 2148485500,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 528,
-  "source": null,
-  "subsystem": "unknown"
- },
- "graphics_chunk_b": {
-  "addr": 2148486028,
+ "ghost_slot_bind_back_select": {
+  "addr": 2148321284,
   "dump_word_diffs": 0,
   "lock": {
    "flagset": "-g0 -O3 -mips2 -G 0 -non_shared -Wab,-r4300_mul",
-   "source": "src/blob/graphics_chunk_b.c",
-   "source_sha256": "5e52b2e2d3baabec0519967a90acea51d4db3b00b1d89e98d912d928b81e39ad",
+   "group": "menu_cc040_20261004",
+   "source": "src/blob/groups/menu_cc040_20261004/group.json",
+   "source_sha256": "a3c8f1d90d977c2a7d5c3ccc8883037f4da4f308790460da4a564c4ef2665619",
    "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
    "verified": "image_gate",
-   "verified_at": "2026-10-02"
+   "verified_at": "2026-10-05"
   },
   "matched": true,
-  "size": 520,
-  "source": "src/blob/graphics_chunk_b.c",
-  "subsystem": "unknown"
+  "size": 68,
+  "source": "src/blob/menu_item_value_get.c",
+  "subsystem": "frontend"
  },
  "handbrake_apply": {
   "addr": 2148190876,
   "dump_word_diffs": 0,
   "lock": {
    "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "race_frame_edge_near",
-   "source": "src/blob/groups/race_frame_edge_near/group.json",
+   "group": "trk_edge_near",
+   "source": "src/blob/groups/trk_edge_near/group.json",
    "source_sha256": "11cb6b30f723cd299ee884a43f9d552fd30c5780a611fe517e6b07e96bf1f0c1",
    "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
    "verified": "image_gate",
@@ -12949,6 +12790,57 @@
   "size": 216,
   "source": "src/blob/handbrake_apply.c",
   "subsystem": "track"
+ },
+ "heap_block_resize": {
+  "addr": 2148318164,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "codex_heap_release_a25",
+   "source": "src/blob/groups/codex_heap_release_a25/group.json",
+   "source_sha256": "7496707beebdbb168cc6b8b0c17d2b71a9f55612c6145031f7514e4040e950b1",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "size": 564,
+  "source": "src/blob/menu_item_select.c",
+  "subsystem": "frontend"
+ },
+ "heap_block_use_count_adjust": {
+  "addr": 2148098772,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "codex_counter_guard_a30",
+   "source": "src/blob/groups/codex_counter_guard_a30/group.json",
+   "source_sha256": "9c43c251d460c1db647be27f529d9db096fdb6e8466abc40505e993f99e262ba",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-01"
+  },
+  "matched": true,
+  "size": 184,
+  "source": "src/blob/audio_loop_control.c",
+  "subsystem": "audio"
+ },
+ "heap_free_bytes": {
+  "addr": 2148249496,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "frontier_heap_free_total",
+   "source": "src/blob/groups/frontier_heap_free_total/group.json",
+   "source_sha256": "31c8e1aaf5e0f728ca208e8edfd254d19879a2b69827fb65637801d7935c2d00",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "size": 148,
+  "source": "src/blob/audio_output_setup.c",
+  "subsystem": "audio"
  },
  "heap_free_bytes_sum": {
   "addr": 2148249488,
@@ -12966,6 +12858,23 @@
   "size": 8,
   "source": "src/blob/func_800BAF90.c",
   "subsystem": "memory_res"
+ },
+ "heap_free_locked_tail": {
+  "addr": 2148596928,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "codex_heap_release_a25",
+   "source": "src/blob/groups/codex_heap_release_a25/group.json",
+   "source_sha256": "7496707beebdbb168cc6b8b0c17d2b71a9f55612c6145031f7514e4040e950b1",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "size": 92,
+  "source": "src/blob/synced_model_render.c",
+  "subsystem": "render"
  },
  "heap_free_with_lock": {
   "addr": 2148098252,
@@ -13091,21 +13000,14 @@
   "source": null,
   "subsystem": "objects"
  },
- "hud_render": {
-  "addr": 2148314532,
+ "hud_place_counter_draw": {
+  "addr": 2148563700,
   "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/hud_render.c",
-   "source_sha256": "e653a0b01692da8b85387bcb30e7194e4390261188c461ec17920861af9bd28e",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-06"
-  },
-  "matched": true,
-  "size": 2420,
-  "source": "src/blob/hud_render.c",
-  "subsystem": "hud"
+  "lock": null,
+  "matched": false,
+  "size": 1000,
+  "source": null,
+  "subsystem": "race"
  },
  "hud_setup": {
   "addr": 2148305804,
@@ -13116,21 +13018,14 @@
   "source": null,
   "subsystem": "hud"
  },
- "hud_speed_display": {
-  "addr": 2148304124,
+ "hud_time_remaining_clock": {
+  "addr": 2148462000,
   "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/hud_speed_display.c",
-   "source_sha256": "d2b6d59f664d1b4ee045eacfc9c67de65f5ac0d05ed8b473d695d6773b820895",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "size": 572,
-  "source": "src/blob/hud_speed_display.c",
-  "subsystem": "hud"
+  "lock": null,
+  "matched": false,
+  "size": 1240,
+  "source": null,
+  "subsystem": "effects"
  },
  "init_state_begin": {
   "addr": 2148309984,
@@ -13149,15 +13044,6 @@
   "source": "src/blob/init_state_begin.c",
   "subsystem": "game_loop"
  },
- "init_state_continue": {
-  "addr": 2148511596,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 712,
-  "source": null,
-  "subsystem": "game_loop"
- },
  "init_wait_completion": {
   "addr": 2148158548,
   "dump_word_diffs": 0,
@@ -13174,22 +13060,21 @@
   "source": "src/blob/init_wait_completion.c",
   "subsystem": "game_loop"
  },
- "input_aux_handler": {
-  "addr": 2148520504,
+ "input_and_ctrl_configs_reset": {
+  "addr": 2148460576,
   "dump_word_diffs": 0,
   "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "codex_input_aux",
-   "source": "src/blob/groups/codex_input_aux/group.json",
-   "source_sha256": "33b725aa15d03f78c4fd25377c6fc3decc8f790a05b475b382111ae3293c3100",
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/effect_spawn.c",
+   "source_sha256": "55938feccdad2a99d40cb842d1baa126edd00c82b4e848a67fe2c76663ec15bf",
    "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
    "verified": "image_gate",
-   "verified_at": "2026-10-01"
+   "verified_at": "2026-09-28"
   },
   "matched": true,
-  "size": 484,
-  "source": "src/blob/input_aux_handler.c",
-  "subsystem": "frontend"
+  "size": 108,
+  "source": "src/blob/effect_spawn.c",
+  "subsystem": "effects"
  },
  "input_deadzone_apply": {
   "addr": 2148195672,
@@ -13198,63 +13083,6 @@
   "matched": false,
   "size": 3580,
   "source": null,
-  "subsystem": "input"
- },
- "input_init_flag_get": {
-  "addr": 2148308264,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/input_init_flag_get.c",
-   "source_sha256": "e12d895a46ba5db629fa5fffdac974a1c006e878ceb3f74449e2326cab0a2ba7",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-30"
-  },
-  "matched": true,
-  "size": 104,
-  "source": "src/blob/input_init_flag_get.c",
-  "subsystem": "input"
- },
- "input_new_data_wrapper": {
-  "addr": 2148093832,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/input_new_data_wrapper.c",
-   "source_sha256": "32b4dff003b9b02eaf45fe345273652fecc0950a49abaf878dfc111259aeddfe",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-29"
-  },
-  "matched": true,
-  "size": 60,
-  "source": "src/blob/input_new_data_wrapper.c",
-  "subsystem": "input"
- },
- "input_process_controller": {
-  "addr": 2148194100,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 1452,
-  "source": null,
-  "subsystem": "input"
- },
- "input_status_update": {
-  "addr": 2148093360,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/input_status_update.c",
-   "source_sha256": "cc40aa8b2f3eadab326f79cd43639b175eb5eab682c25926ae91ac794ad9c6b0",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-28"
-  },
-  "matched": true,
-  "size": 80,
-  "source": "src/blob/input_status_update.c",
   "subsystem": "input"
  },
  "interp": {
@@ -13331,29 +13159,29 @@
   "source": "src/blob/leaderboard_update.c",
   "subsystem": "unknown"
  },
- "linear_interp": {
-  "addr": 2148498464,
+ "level_object_pools_init": {
+  "addr": 2148251700,
   "dump_word_diffs": 0,
   "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared -Wab,-r4300_mul",
-   "source": "src/blob/linear_interp.c",
-   "source_sha256": "abc657d25fda2b582f0c8663753b22a4b59036e14c229286d5cbdd0e0f969e28",
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/camera_lerp_position.c",
+   "source_sha256": "c68359843553dce48c1c7c8cd3c3884f5c7a3c1c69b5c6f2e21493dc3346ae76",
    "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
    "verified": "image_gate",
-   "verified_at": "2026-10-02"
+   "verified_at": "2026-10-05"
   },
   "matched": true,
-  "size": 528,
-  "source": "src/blob/linear_interp.c",
-  "subsystem": "ai"
+  "size": 380,
+  "source": "src/blob/camera_lerp_position.c",
+  "subsystem": "camera"
  },
  "list_head_clear": {
   "addr": 2148153100,
   "dump_word_diffs": 0,
   "lock": {
    "flagset": "-g0 -O3 -mips2 -G 0 -non_shared -Wab,-r4300_mul",
-   "group": "menu_save_options",
-   "source": "src/blob/groups/menu_save_options/group.json",
+   "group": "profile_slots_init",
+   "source": "src/blob/groups/profile_slots_init/group.json",
    "source_sha256": "0f2eb3d25861166bf94317ef0726d1685d5edf5a25fadd240c4b329a728a054d",
    "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
    "verified": "image_gate",
@@ -13369,8 +13197,8 @@
   "dump_word_diffs": 0,
   "lock": {
    "flagset": "-g0 -O3 -mips2 -G 0 -non_shared -Wab,-r4300_mul",
-   "group": "menu_save_options",
-   "source": "src/blob/groups/menu_save_options/group.json",
+   "group": "profile_slots_init",
+   "source": "src/blob/groups/profile_slots_init/group.json",
    "source_sha256": "0f2eb3d25861166bf94317ef0726d1685d5edf5a25fadd240c4b329a728a054d",
    "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
    "verified": "image_gate",
@@ -13380,22 +13208,6 @@
   "size": 32,
   "source": "src/blob/func_800A44E8.c",
   "subsystem": "frontend"
- },
- "listener_position_set": {
-  "addr": 2148216096,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/listener_position_set.c",
-   "source_sha256": "39ef252a3ed630aa23e73ada754486584d917b42a37758916677a96e4b8baa64",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-27"
-  },
-  "matched": true,
-  "size": 216,
-  "source": "src/blob/listener_position_set.c",
-  "subsystem": "objects"
  },
  "lookup_with_output": {
   "addr": 2148100956,
@@ -13412,39 +13224,6 @@
   "size": 96,
   "source": "src/blob/lookup_with_output.c",
   "subsystem": "game_loop"
- },
- "main_menu_input": {
-  "addr": 2148395948,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "frontier_main_menu_input",
-   "source": "src/blob/groups/frontier_main_menu_input/group.json",
-   "source_sha256": "7a7deb953591468c99149d08950c0116e92718e5a82f11a973ea799e70f87332",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "size": 224,
-  "source": "src/blob/main_menu_input.c",
-  "subsystem": "input"
- },
- "main_menu_render": {
-  "addr": 2148396172,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/main_menu_render.c",
-   "source_sha256": "3d84077801ece3b08ce2fbdc47525bd554ee5682748f5226bc85c906af782a04",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "size": 236,
-  "source": "src/blob/main_menu_render.c",
-  "subsystem": "frontend"
  },
  "mainui_column_enabled": {
   "addr": 2148368724,
@@ -13471,7 +13250,7 @@
   "source": null,
   "subsystem": "unknown"
  },
- "math_utility": {
+ "mat3_copy": {
   "addr": 2148062896,
   "dump_word_diffs": 0,
   "lock": {
@@ -13486,6 +13265,22 @@
   "size": 76,
   "source": "src/blob/math_utility.c",
   "subsystem": "objects"
+ },
+ "mat3_rows_rotate_y": {
+  "addr": 2148133648,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/gfx_setup_fc.c",
+   "source_sha256": "b80d0f97c134c3244a1767e3d835672e5fbf824ae7955817f543e320fd209bac",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "size": 168,
+  "source": "src/blob/gfx_setup_fc.c",
+  "subsystem": "render"
  },
  "matrix_scale_apply": {
   "addr": 2148063448,
@@ -13528,22 +13323,6 @@
   "matched": false,
   "size": 132,
   "source": null,
-  "subsystem": "frontend"
- },
- "menu_confirm_dialog": {
-  "addr": 2148324676,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/menu_confirm_dialog.c",
-   "source_sha256": "ba681065a9af1a4cb32dddccbe16a27d54c2d53d0f4d053fd17872b021b66078",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-28"
-  },
-  "matched": true,
-  "size": 412,
-  "source": "src/blob/menu_confirm_dialog.c",
   "subsystem": "frontend"
  },
  "menu_control_settings": {
@@ -13597,39 +13376,69 @@
   "source": null,
   "subsystem": "input"
  },
- "menu_item_select": {
-  "addr": 2148318164,
+ "menu_input_sound_leftright": {
+  "addr": 2148229000,
   "dump_word_diffs": 0,
   "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "codex_heap_release_a25",
-   "source": "src/blob/groups/codex_heap_release_a25/group.json",
-   "source_sha256": "7496707beebdbb168cc6b8b0c17d2b71a9f55612c6145031f7514e4040e950b1",
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/audio_doppler.c",
+   "source_sha256": "c02ffd76a0b434494c1395d55700018425b1f8f00bcdd6cf954a857c71ed163c",
    "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
    "verified": "image_gate",
-   "verified_at": "2026-10-05"
+   "verified_at": "2026-09-27"
   },
   "matched": true,
-  "size": 564,
-  "source": "src/blob/menu_item_select.c",
+  "size": 60,
+  "source": "src/blob/audio_doppler.c",
+  "subsystem": "audio"
+ },
+ "menu_input_sound_play": {
+  "addr": 2148229060,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/resource_type_select.c",
+   "source_sha256": "b470df2e2d3df22ced694c77d98a65da1373b408e643b14895497cbdac2f68b3",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-28"
+  },
+  "matched": true,
+  "size": 80,
+  "source": "src/blob/resource_type_select.c",
   "subsystem": "frontend"
  },
- "menu_item_value_get": {
-  "addr": 2148321284,
+ "menu_input_sound_play_two_way": {
+  "addr": 2148527200,
   "dump_word_diffs": 0,
   "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared -Wab,-r4300_mul",
-   "group": "menu_cc040_20261004",
-   "source": "src/blob/groups/menu_cc040_20261004/group.json",
-   "source_sha256": "a3c8f1d90d977c2a7d5c3ccc8883037f4da4f308790460da4a564c4ef2665619",
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/resource_type_select_simple.c",
+   "source_sha256": "6b7d3094a5d301b1e4b65d2950fe333556b4f5c6ebaa153518fa43c8b07d91a6",
    "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
    "verified": "image_gate",
-   "verified_at": "2026-10-05"
+   "verified_at": "2026-09-27"
   },
   "matched": true,
-  "size": 68,
-  "source": "src/blob/menu_item_value_get.c",
+  "size": 60,
+  "source": "src/blob/resource_type_select_simple.c",
   "subsystem": "frontend"
+ },
+ "menu_input_sound_updown": {
+  "addr": 2148228940,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/audio_distance_atten.c",
+   "source_sha256": "0d322a6d375ded25f17b04f35a7c24d390e3bace5dc3be0d8e87552d125d5b5d",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-27"
+  },
+  "matched": true,
+  "size": 60,
+  "source": "src/blob/audio_distance_atten.c",
+  "subsystem": "audio"
  },
  "menu_load_options": {
   "addr": 2148327916,
@@ -13696,23 +13505,6 @@
   "source": "src/blob/menu_render_list.c",
   "subsystem": "frontend"
  },
- "menu_save_options": {
-  "addr": 2148327148,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared -Wab,-r4300_mul",
-   "group": "menu_save_options",
-   "source": "src/blob/groups/menu_save_options/group.json",
-   "source_sha256": "0f2eb3d25861166bf94317ef0726d1685d5edf5a25fadd240c4b329a728a054d",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "size": 768,
-  "source": "src/blob/menu_save_options.c",
-  "subsystem": "frontend"
- },
  "menu_text_input": {
   "addr": 2148326112,
   "dump_word_diffs": 0,
@@ -13729,23 +13521,6 @@
   "size": 348,
   "source": "src/blob/menu_text_input.c",
   "subsystem": "input"
- },
- "menu_transition": {
-  "addr": 2148318860,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared -Wab,-r4300_mul",
-   "group": "menu_cc040_20261004",
-   "source": "src/blob/groups/menu_cc040_20261004/group.json",
-   "source_sha256": "a3c8f1d90d977c2a7d5c3ccc8883037f4da4f308790460da4a564c4ef2665619",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "size": 160,
-  "source": "src/blob/menu_transition.c",
-  "subsystem": "frontend"
  },
  "menu_vibration_test": {
   "addr": 2148335220,
@@ -13796,40 +13571,6 @@
   "size": 276,
   "source": "src/blob/minimap_render.c",
   "subsystem": "hud"
- },
- "mode_byte2_set": {
-  "addr": 2148456372,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "slot_sound",
-   "source": "src/blob/groups/slot_sound/group.json",
-   "source_sha256": "ff088b0b1090913e6d01bef230618a07a36c6b767e5c90feab5ab899625d062d",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "size": 80,
-  "source": "src/blob/mode_byte2_set.c",
-  "subsystem": "game_loop"
- },
- "mode_byte_set": {
-  "addr": 2148456292,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "slot_sound",
-   "source": "src/blob/groups/slot_sound/group.json",
-   "source_sha256": "ff088b0b1090913e6d01bef230618a07a36c6b767e5c90feab5ab899625d062d",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "size": 80,
-  "source": "src/blob/mode_byte_set.c",
-  "subsystem": "game_loop"
  },
  "mode_flags_clear": {
   "addr": 2148249444,
@@ -13898,6 +13639,15 @@
   "source": "src/blob/model_data_load.c",
   "subsystem": "render"
  },
+ "model_node_tree_create": {
+  "addr": 2148189144,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 648,
+  "source": null,
+  "subsystem": "physics"
+ },
  "model_record_f10_get": {
   "addr": 2148186968,
   "dump_word_diffs": 0,
@@ -13930,30 +13680,21 @@
   "source": "src/blob/model_transform_setup.c",
   "subsystem": "render"
  },
- "music_control": {
-  "addr": 2148211528,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 992,
-  "source": null,
-  "subsystem": "audio"
- },
- "music_fade": {
-  "addr": 2148264352,
+ "movcoll_restore_tag": {
+  "addr": 2148216096,
   "dump_word_diffs": 0,
   "lock": {
    "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/music_fade.c",
-   "source_sha256": "d6021f8512ecac7c75752424c83be4c73117d1fda771080e0be6d4057b403074",
+   "source": "src/blob/listener_position_set.c",
+   "source_sha256": "39ef252a3ed630aa23e73ada754486584d917b42a37758916677a96e4b8baa64",
    "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
    "verified": "image_gate",
-   "verified_at": "2026-09-28"
+   "verified_at": "2026-09-27"
   },
   "matched": true,
-  "size": 72,
-  "source": "src/blob/music_fade.c",
-  "subsystem": "audio"
+  "size": 216,
+  "source": "src/blob/listener_position_set.c",
+  "subsystem": "objects"
  },
  "music_seq_load": {
   "addr": 2148210100,
@@ -13979,70 +13720,6 @@
   "size": 72,
   "source": "src/blob/music_tempo_adjust.c",
   "subsystem": "audio"
- },
- "music_tempo_set": {
-  "addr": 2148212748,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/music_tempo_set.c",
-   "source_sha256": "3694846d5711f0e83acf71066ddb28c8c89ebc6b0db2421ba307fc1407eeeda2",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "size": 980,
-  "source": "src/blob/music_tempo_set.c",
-  "subsystem": "audio"
- },
- "music_track_control": {
-  "addr": 2148095272,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared -Wab,-r4300_mul",
-   "source": "src/blob/music_track_control.c",
-   "source_sha256": "3349968fe5e759e259f4bb53abac117b84130d8638f4b376c78b7754b8758769",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-01"
-  },
-  "matched": true,
-  "size": 404,
-  "source": "src/blob/music_track_control.c",
-  "subsystem": "audio"
- },
- "net_session_update": {
-  "addr": 2148480216,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/net_session_update.c",
-   "source_sha256": "8207c4d14fccd60342a552b18c4a2055800f85a614a55ef5d3c9e1fe40dd633c",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-06"
-  },
-  "matched": true,
-  "size": 3568,
-  "source": "src/blob/net_session_update.c",
-  "subsystem": "multiplayer"
- },
- "net_state_validate": {
-  "addr": 2148477480,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/net_state_validate.c",
-   "source_sha256": "22a06a7fbbc1a2af40f11090851259538d2f1da8b39bc8decc0c3c063b7d6291",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-06"
-  },
-  "matched": true,
-  "size": 2728,
-  "source": "src/blob/net_state_validate.c",
-  "subsystem": "multiplayer"
  },
  "no_catchup": {
   "addr": 2148150540,
@@ -14117,22 +13794,6 @@
   "matched": true,
   "size": 152,
   "source": "src/blob/object_activate.c",
-  "subsystem": "objects"
- },
- "object_byte71_set_sync": {
-  "addr": 2148326032,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/object_byte71_set_sync.c",
-   "source_sha256": "11c98f822d9e3633158cd784813805ad6a16e772c7bde42bed87df405482a81b",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-30"
-  },
-  "matched": true,
-  "size": 80,
-  "source": "src/blob/object_byte71_set_sync.c",
   "subsystem": "objects"
  },
  "object_byte9_set": {
@@ -14246,38 +13907,6 @@
   "source": "src/blob/object_process_thunk.c",
   "subsystem": "objects"
  },
- "object_render": {
-  "addr": 2148039176,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/object_render.c",
-   "source_sha256": "df3cecd38a2dbb04656a8f51a8fbd0cc1bbfc500b1db7654194a2bab91d3f762",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "size": 10048,
-  "source": "src/blob/object_render.c",
-  "subsystem": "objects"
- },
- "object_render_cleanup": {
-  "addr": 2148299528,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/object_render_cleanup.c",
-   "source_sha256": "c5c2c3e7056e8f0f00bb26165a7301eb4b0abdb717563e1589e05ab1d392907b",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-28"
-  },
-  "matched": true,
-  "size": 68,
-  "source": "src/blob/object_render_cleanup.c",
-  "subsystem": "objects"
- },
  "object_rotate_by_velocity_update": {
   "addr": 2148591252,
   "dump_word_diffs": 0,
@@ -14310,38 +13939,6 @@
   "source": "src/blob/func_8010E828.c",
   "subsystem": "ai"
  },
- "object_type1_create": {
-  "addr": 2148304884,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/object_type1_create.c",
-   "source_sha256": "11cf6fbd8198461dccce202a51d7e448037ca24cd0c519cc53ff38846d673fba",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-23"
-  },
-  "matched": true,
-  "size": 104,
-  "source": "src/blob/object_type1_create.c",
-  "subsystem": "frontend"
- },
- "object_type7_create": {
-  "addr": 2148304780,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/object_type7_create.c",
-   "source_sha256": "b3a8d1c9769dacdc02426316786b631a9fb3dc9b15962af3d2883b9c576f8915",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-23"
-  },
-  "matched": true,
-  "size": 104,
-  "source": "src/blob/object_type7_create.c",
-  "subsystem": "frontend"
- },
  "object_type7_create_alt": {
   "addr": 2148382644,
   "dump_word_diffs": 0,
@@ -14357,23 +13954,6 @@
   "size": 104,
   "source": "src/blob/object_type7_create_alt.c",
   "subsystem": "objects"
- },
- "object_type_byte2_get": {
-  "addr": 2148220672,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "slot_sound",
-   "source": "src/blob/groups/slot_sound/group.json",
-   "source_sha256": "ff088b0b1090913e6d01bef230618a07a36c6b767e5c90feab5ab899625d062d",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "size": 40,
-  "source": "src/blob/object_type_byte2_get.c",
-  "subsystem": "frontend"
  },
  "object_type_byte3_get": {
   "addr": 2148220712,
@@ -14408,6 +13988,15 @@
   "size": 96,
   "source": "src/blob/object_update_full.c",
   "subsystem": "objects"
+ },
+ "options_title_box_place": {
+  "addr": 2148376948,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 332,
+  "source": null,
+  "subsystem": "render"
  },
  "pak_lock_init": {
   "addr": 2148050684,
@@ -14458,6 +14047,22 @@
   "source": "src/blob/object_data_allocate.c",
   "subsystem": "objects"
  },
+ "pak_note_image_release": {
+  "addr": 2148299528,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/object_render_cleanup.c",
+   "source_sha256": "c5c2c3e7056e8f0f00bb26165a7301eb4b0abdb717563e1589e05ab1d392907b",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-28"
+  },
+  "matched": true,
+  "size": 68,
+  "source": "src/blob/object_render_cleanup.c",
+  "subsystem": "objects"
+ },
  "param_reshuffle_wrapper": {
   "addr": 2148107764,
   "dump_word_diffs": 0,
@@ -14473,99 +14078,6 @@
   "size": 44,
   "source": "src/blob/param_reshuffle_wrapper.c",
   "subsystem": "game_loop"
- },
- "particle_collision": {
-  "addr": 2148239392,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 1012,
-  "source": null,
-  "subsystem": "track"
- },
- "particle_lifetime_set": {
-  "addr": 2148238196,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 732,
-  "source": null,
-  "subsystem": "effects"
- },
- "particle_position_set": {
-  "addr": 2148237852,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/particle_position_set.c",
-   "source_sha256": "f5a61824491401958a3245a21b26fdf85893357b81dc4d7290e27c44f3dd0af0",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-30"
-  },
-  "matched": true,
-  "size": 172,
-  "source": "src/blob/particle_position_set.c",
-  "subsystem": "race"
- },
- "particle_render": {
-  "addr": 2148238928,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 448,
-  "source": null,
-  "subsystem": "effects"
- },
- "particle_system": {
-  "addr": 2148124912,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "frontier_particle_knot",
-   "source": "src/blob/groups/frontier_particle_knot/group.json",
-   "source_sha256": "8e019620c8c461c1946ff7c02b753c6e1b9ed594d3d5d9728e2e54ca8984b150",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "name": "track_geometry_process",
-  "size": 2900,
-  "source": "src/blob/particle_system.c",
-  "subsystem": "track"
- },
- "particle_velocity_set": {
-  "addr": 2148238024,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/particle_velocity_set.c",
-   "source_sha256": "7f25cd8c3da951dd012ea7886236405b57a7f3313e5543ace7c2ff442b0b4245",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-28"
-  },
-  "matched": true,
-  "size": 164,
-  "source": "src/blob/particle_velocity_set.c",
-  "subsystem": "physics"
- },
- "particles_spawn_emitter": {
-  "addr": 2148237512,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/particles_spawn_emitter.c",
-   "source_sha256": "f8204e7cd91178ec974182f723e2606a2f5485ef36c81b4f5714f7b4467d36bf",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-27"
-  },
-  "matched": true,
-  "size": 84,
-  "source": "src/blob/particles_spawn_emitter.c",
-  "subsystem": "effects"
  },
  "particles_update": {
   "addr": 2148235840,
@@ -14585,22 +14097,6 @@
   "source": null,
   "subsystem": "unknown"
  },
- "physics_collision_test": {
-  "addr": 2148241812,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/physics_collision_test.c",
-   "source_sha256": "59e7f46bb2b65f8e044051e6d3727ef7d5f7520a97d0dc7c7b668f8f8e84ad6f",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "size": 240,
-  "source": "src/blob/physics_collision_test.c",
-  "subsystem": "physics"
- },
  "physics_float_calc": {
   "addr": 2148133824,
   "dump_word_diffs": 0,
@@ -14609,23 +14105,6 @@
   "size": 1176,
   "source": null,
   "subsystem": "track"
- },
- "physics_friction_apply": {
-  "addr": 2148244840,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "frontier_path_graph_links",
-   "source": "src/blob/groups/frontier_path_graph_links/group.json",
-   "source_sha256": "4a3610097295e5c7cc5e10d561416b0dd4723edb44168a6f746a5f3526ca212a",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "size": 504,
-  "source": "src/blob/physics_friction_apply.c",
-  "subsystem": "physics"
  },
  "physics_init_mode0": {
   "addr": 2148360848,
@@ -14661,15 +14140,6 @@
   "source": "src/blob/physics_init_mode1.c",
   "subsystem": "physics"
  },
- "physics_response": {
-  "addr": 2148242344,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 920,
-  "source": null,
-  "subsystem": "physics"
- },
  "physics_sym": {
   "addr": 2148240404,
   "dump_word_diffs": 0,
@@ -14678,134 +14148,6 @@
   "size": 1252,
   "source": null,
   "subsystem": "physics"
- },
- "physics_velocity_clamp": {
-  "addr": 2148243980,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "frontier_path_graph_links",
-   "source": "src/blob/groups/frontier_path_graph_links/group.json",
-   "source_sha256": "4a3610097295e5c7cc5e10d561416b0dd4723edb44168a6f746a5f3526ca212a",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "size": 344,
-  "source": "src/blob/physics_velocity_clamp.c",
-  "subsystem": "physics"
- },
- "physics_velocity_integrate_a": {
-  "addr": 2148054684,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "scene_node_orient_place",
-   "source": "src/blob/groups/scene_node_orient_place/group.json",
-   "source_sha256": "3a8929980bb8377cd38147c8d144517fc6203dd1835ed874217fb5a45a5c8d7f",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-06"
-  },
-  "matched": true,
-  "size": 712,
-  "source": "src/blob/physics_velocity_integrate_a.c",
-  "subsystem": "physics"
- },
- "physics_velocity_integrate_b": {
-  "addr": 2148055396,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "scene_node_orient_place",
-   "source": "src/blob/groups/scene_node_orient_place/group.json",
-   "source_sha256": "3a8929980bb8377cd38147c8d144517fc6203dd1835ed874217fb5a45a5c8d7f",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-06"
-  },
-  "matched": true,
-  "size": 288,
-  "source": "src/blob/physics_velocity_integrate_b.c",
-  "subsystem": "physics"
- },
- "physics_velocity_integrate_c": {
-  "addr": 2148055684,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "scene_node_orient_place",
-   "source": "src/blob/groups/scene_node_orient_place/group.json",
-   "source_sha256": "3a8929980bb8377cd38147c8d144517fc6203dd1835ed874217fb5a45a5c8d7f",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-06"
-  },
-  "matched": true,
-  "size": 264,
-  "source": "src/blob/physics_velocity_integrate_c.c",
-  "subsystem": "physics"
- },
- "physics_velocity_integrate_d": {
-  "addr": 2148055948,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "scene_node_orient_place",
-   "source": "src/blob/groups/scene_node_orient_place/group.json",
-   "source_sha256": "3a8929980bb8377cd38147c8d144517fc6203dd1835ed874217fb5a45a5c8d7f",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-06"
-  },
-  "matched": true,
-  "size": 264,
-  "source": "src/blob/physics_velocity_integrate_d.c",
-  "subsystem": "physics"
- },
- "physics_velocity_integrate_e": {
-  "addr": 2148056212,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "scene_node_orient_place",
-   "source": "src/blob/groups/scene_node_orient_place/group.json",
-   "source_sha256": "3a8929980bb8377cd38147c8d144517fc6203dd1835ed874217fb5a45a5c8d7f",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-06"
-  },
-  "matched": true,
-  "size": 264,
-  "source": "src/blob/physics_velocity_integrate_e.c",
-  "subsystem": "physics"
- },
- "physics_velocity_integrate_f": {
-  "addr": 2148056476,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "scene_node_orient_place",
-   "source": "src/blob/groups/scene_node_orient_place/group.json",
-   "source_sha256": "3a8929980bb8377cd38147c8d144517fc6203dd1835ed874217fb5a45a5c8d7f",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-06"
-  },
-  "matched": true,
-  "size": 264,
-  "source": "src/blob/physics_velocity_integrate_f.c",
-  "subsystem": "physics"
- },
- "place_cars_in_order": {
-  "addr": 2148488384,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 544,
-  "source": null,
-  "subsystem": "unknown"
  },
  "player_cleanup_slots": {
   "addr": 2148307168,
@@ -15075,6 +14417,22 @@
   "source": "src/blob/func_800B0580.c",
   "subsystem": "audio"
  },
+ "pool_header_init": {
+  "addr": 2148205904,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/struct_fields_init.c",
+   "source_sha256": "09dd58a9a18fd13530f82786f423b9945516df1b4fb8e5af29122159beac946b",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-23"
+  },
+  "matched": true,
+  "size": 48,
+  "source": "src/blob/struct_fields_init.c",
+  "subsystem": "game_loop"
+ },
  "pool_linked_list_init": {
   "addr": 2148205776,
   "dump_word_diffs": 0,
@@ -15091,6 +14449,15 @@
   "source": "src/blob/pool_linked_list_init.c",
   "subsystem": "memory_res"
  },
+ "pos_pull_toward_target_if_blocked": {
+  "addr": 2148297152,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 224,
+  "source": null,
+  "subsystem": "game_loop"
+ },
  "process_inputs": {
   "addr": 2148309372,
   "dump_word_diffs": 0,
@@ -15106,6 +14473,47 @@
   "size": 356,
   "source": "src/blob/process_inputs.c",
   "subsystem": "input"
+ },
+ "profile_battle_stats_accumulate": {
+  "addr": 2148485500,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 528,
+  "source": null,
+  "subsystem": "unknown"
+ },
+ "profile_mode_set": {
+  "addr": 2148326032,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/object_byte71_set_sync.c",
+   "source_sha256": "11c98f822d9e3633158cd784813805ad6a16e772c7bde42bed87df405482a81b",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-30"
+  },
+  "matched": true,
+  "size": 80,
+  "source": "src/blob/object_byte71_set_sync.c",
+  "subsystem": "objects"
+ },
+ "profile_obstacle_stats_accumulate": {
+  "addr": 2148486028,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared -Wab,-r4300_mul",
+   "source": "src/blob/graphics_chunk_b.c",
+   "source_sha256": "5e52b2e2d3baabec0519967a90acea51d4db3b00b1d89e98d912d928b81e39ad",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-02"
+  },
+  "matched": true,
+  "size": 520,
+  "source": "src/blob/graphics_chunk_b.c",
+  "subsystem": "unknown"
  },
  "profile_option_fallback_get": {
   "addr": 2148223736,
@@ -15206,6 +14614,48 @@
   "source": "src/blob/func_800B4728.c",
   "subsystem": "audio"
  },
+ "profile_progress_erase": {
+  "addr": 2148324676,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/menu_confirm_dialog.c",
+   "source_sha256": "ba681065a9af1a4cb32dddccbe16a27d54c2d53d0f4d053fd17872b021b66078",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-28"
+  },
+  "matched": true,
+  "size": 412,
+  "source": "src/blob/menu_confirm_dialog.c",
+  "subsystem": "frontend"
+ },
+ "profile_slots_init": {
+  "addr": 2148327148,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared -Wab,-r4300_mul",
+   "group": "profile_slots_init",
+   "source": "src/blob/groups/profile_slots_init/group.json",
+   "source_sha256": "0f2eb3d25861166bf94317ef0726d1685d5edf5a25fadd240c4b329a728a054d",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "size": 768,
+  "source": "src/blob/menu_save_options.c",
+  "subsystem": "frontend"
+ },
+ "profile_track_option_set": {
+  "addr": 2148222776,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 224,
+  "source": null,
+  "subsystem": "audio"
+ },
  "prompt_box_mark_done": {
   "addr": 2148388064,
   "dump_word_diffs": 0,
@@ -15264,6 +14714,33 @@
   "source": null,
   "subsystem": "frontend"
  },
+ "prompt_box_title_draw": {
+  "addr": 2148386956,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 264,
+  "source": null,
+  "subsystem": "frontend"
+ },
+ "prompt_box_title_three_options_draw": {
+  "addr": 2148387228,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 820,
+  "source": null,
+  "subsystem": "frontend"
+ },
+ "prompt_box_title_two_options_draw": {
+  "addr": 2148388340,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 692,
+  "source": null,
+  "subsystem": "frontend"
+ },
  "prompt_box_toggle_enable": {
   "addr": 2148388184,
   "dump_word_diffs": 0,
@@ -15281,6 +14758,15 @@
   "source": "src/blob/func_800DCD58.c",
   "subsystem": "frontend"
  },
+ "prompt_box_update": {
+  "addr": 2148390060,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 2552,
+  "source": null,
+  "subsystem": "frontend"
+ },
  "props_render": {
   "addr": 2148494008,
   "dump_word_diffs": 0,
@@ -15289,6 +14775,22 @@
   "size": 2180,
   "source": null,
   "subsystem": "render"
+ },
+ "race_car_object_hit_test": {
+  "addr": 2148264608,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/race_setup_2.c",
+   "source_sha256": "f10f33e9f77c6d5ff0e9d7c243a42d0c482debb5272a727083a5b3b502e65a43",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-04"
+  },
+  "matched": true,
+  "size": 908,
+  "source": "src/blob/race_setup_2.c",
+  "subsystem": "race"
  },
  "race_countdown_display": {
   "addr": 2148345032,
@@ -15308,23 +14810,41 @@
   "source": "src/blob/race_countdown_display.c",
   "subsystem": "race"
  },
- "race_finish": {
-  "addr": 2148563700,
+ "race_countdown_numbers_draw": {
+  "addr": 2148229628,
   "dump_word_diffs": 0,
   "lock": null,
   "matched": false,
-  "size": 1000,
+  "size": 952,
   "source": null,
-  "subsystem": "race"
+  "subsystem": "audio"
  },
- "race_frame_edge_near": {
-  "addr": 2148193480,
+ "race_distance_stats_commit": {
+  "addr": 2148488384,
   "dump_word_diffs": 0,
   "lock": null,
   "matched": false,
-  "size": 264,
+  "size": 544,
   "source": null,
-  "subsystem": "track"
+  "subsystem": "unknown"
+ },
+ "race_hud_and_hint_update": {
+  "addr": 2148466944,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 1396,
+  "source": null,
+  "subsystem": "effects"
+ },
+ "race_hud_release": {
+  "addr": 2148358348,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 312,
+  "source": null,
+  "subsystem": "frontend"
  },
  "race_init_helper": {
   "addr": 2148450524,
@@ -15343,14 +14863,14 @@
   "source": "src/blob/race_init_helper.c",
   "subsystem": "race"
  },
- "race_position_update": {
-  "addr": 2148263868,
+ "race_prepare_step": {
+  "addr": 2148512456,
   "dump_word_diffs": 0,
   "lock": null,
   "matched": false,
-  "size": 484,
+  "size": 2356,
   "source": null,
-  "subsystem": "race"
+  "subsystem": "render"
  },
  "race_setup_1": {
   "addr": 2148258504,
@@ -15368,21 +14888,23 @@
   "source": "src/blob/race_setup_1.c",
   "subsystem": "objects"
  },
- "race_setup_2": {
-  "addr": 2148264608,
+ "race_slot_configs_assign": {
+  "addr": 2148511596,
   "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/race_setup_2.c",
-   "source_sha256": "f10f33e9f77c6d5ff0e9d7c243a42d0c482debb5272a727083a5b3b502e65a43",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-04"
-  },
-  "matched": true,
-  "size": 908,
-  "source": "src/blob/race_setup_2.c",
-  "subsystem": "race"
+  "lock": null,
+  "matched": false,
+  "size": 712,
+  "source": null,
+  "subsystem": "game_loop"
+ },
+ "race_stats_commit_mode2": {
+  "addr": 2148487148,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 1236,
+  "source": null,
+  "subsystem": "ai"
  },
  "rand": {
   "addr": 2148053684,
@@ -15464,14 +14986,14 @@
   "source": "src/blob/func_8008C874.c",
   "subsystem": "unknown"
  },
- "records_screen": {
-  "addr": 2148358348,
+ "records_remove_owner": {
+  "addr": 2148092500,
   "dump_word_diffs": 0,
   "lock": null,
   "matched": false,
-  "size": 312,
+  "size": 468,
   "source": null,
-  "subsystem": "frontend"
+  "subsystem": "audio"
  },
  "render_display_list": {
   "addr": 2148113404,
@@ -15617,6 +15139,72 @@
   "source": "src/blob/replay_update_dual.c",
   "subsystem": "modes"
  },
+ "res_ensure_active": {
+  "addr": 2148307764,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "res_ensure_active",
+   "source": "src/blob/groups/res_ensure_active/group.json",
+   "source_sha256": "aa65d2d1752cc1c66b784e71aec34bfe2c1270f732574629ed39dd0756bf55e4",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-29"
+  },
+  "matched": true,
+  "size": 72,
+  "source": "src/blob/resource_slot_clear.c",
+  "subsystem": "memory_res"
+ },
+ "res_palette_find": {
+  "addr": 2148208488,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/sound_bank_load.c",
+   "source_sha256": "fcfac5f58fec50f70a525b995a451d585e31850f583717457023428cf631a318",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-04"
+  },
+  "matched": true,
+  "size": 364,
+  "source": "src/blob/sound_bank_load.c",
+  "subsystem": "audio"
+ },
+ "res_record_find_by_name": {
+  "addr": 2148085292,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/string_copy_format.c",
+   "source_sha256": "39da5493aa21715ffaf036d8479f446fce60f24f2042dd1501a7b101cbed1e16",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "size": 436,
+  "source": "src/blob/string_copy_format.c",
+  "subsystem": "game_loop"
+ },
+ "res_slot_data_get": {
+  "addr": 2148098712,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "slot_sound",
+   "source": "src/blob/groups/slot_sound/group.json",
+   "source_sha256": "ff088b0b1090913e6d01bef230618a07a36c6b767e5c90feab5ab899625d062d",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "size": 60,
+  "source": "src/blob/slot_value_get.c",
+  "subsystem": "game_loop"
+ },
  "res_slot_loaded_get": {
   "addr": 2148085120,
   "dump_word_diffs": 0,
@@ -15665,23 +15253,6 @@
   "source": "src/blob/resource_process_thunk.c",
   "subsystem": "memory_res"
  },
- "resource_slot_clear": {
-  "addr": 2148307764,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "resource_slot_clear",
-   "source": "src/blob/groups/resource_slot_clear/group.json",
-   "source_sha256": "aa65d2d1752cc1c66b784e71aec34bfe2c1270f732574629ed39dd0756bf55e4",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-29"
-  },
-  "matched": true,
-  "size": 72,
-  "source": "src/blob/resource_slot_clear.c",
-  "subsystem": "memory_res"
- },
  "resource_slot_get": {
   "addr": 2148190240,
   "dump_word_diffs": 0,
@@ -15697,55 +15268,6 @@
   "size": 32,
   "source": "src/blob/resource_slot_get.c",
   "subsystem": "memory_res"
- },
- "resource_slots_clear_multiple": {
-  "addr": 2148307836,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "resource_slot_clear",
-   "source": "src/blob/groups/resource_slot_clear/group.json",
-   "source_sha256": "aa65d2d1752cc1c66b784e71aec34bfe2c1270f732574629ed39dd0756bf55e4",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-29"
-  },
-  "matched": true,
-  "size": 48,
-  "source": "src/blob/resource_slots_clear_multiple.c",
-  "subsystem": "memory_res"
- },
- "resource_type_select": {
-  "addr": 2148229060,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/resource_type_select.c",
-   "source_sha256": "b470df2e2d3df22ced694c77d98a65da1373b408e643b14895497cbdac2f68b3",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-28"
-  },
-  "matched": true,
-  "size": 80,
-  "source": "src/blob/resource_type_select.c",
-  "subsystem": "frontend"
- },
- "resource_type_select_simple": {
-  "addr": 2148527200,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/resource_type_select_simple.c",
-   "source_sha256": "6b7d3094a5d301b1e4b65d2950fe333556b4f5c6ebaa153518fa43c8b07d91a6",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-27"
-  },
-  "matched": true,
-  "size": 60,
-  "source": "src/blob/resource_type_select_simple.c",
-  "subsystem": "frontend"
  },
  "resource_update_global": {
   "addr": 2148158280,
@@ -15763,6 +15285,24 @@
   "source": "src/blob/resource_update_global.c",
   "subsystem": "memory_res"
  },
+ "results_menu_close": {
+  "addr": 2148501332,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 76,
+  "source": null,
+  "subsystem": "audio"
+ },
+ "results_menu_row_blit_update": {
+  "addr": 2148529956,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 1732,
+  "source": null,
+  "subsystem": "input"
+ },
  "results_screen_update": {
   "addr": 2148266020,
   "dump_word_diffs": 0,
@@ -15779,6 +15319,23 @@
   "size": 128,
   "source": "src/blob/results_screen_update.c",
   "subsystem": "frontend"
+ },
+ "results_stats_commit_by_mode": {
+  "addr": 2148491000,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "codex_dispatch_a111",
+   "source": "src/blob/groups/codex_dispatch_a111/group.json",
+   "source_sha256": "54a48eb57ce287cc5f7e6971b2f3ad2e80302cde5d815fc0a390379e1cde20b5",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-02"
+  },
+  "matched": true,
+  "size": 152,
+  "source": "src/blob/track_lighting_setup.c",
+  "subsystem": "track"
  },
  "results_time_display": {
   "addr": 2148266148,
@@ -15813,21 +15370,64 @@
   "source": "src/blob/reverb_setup.c",
   "subsystem": "audio"
  },
- "save_load_data": {
-  "addr": 2148202128,
+ "road_data_load": {
+  "addr": 2148248224,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 696,
+  "source": null,
+  "subsystem": "audio"
+ },
+ "road_data_load_and_ai_reset": {
+  "addr": 2148248920,
   "dump_word_diffs": 0,
   "lock": {
    "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/save_load_data.c",
-   "source_sha256": "0e8c41c0efd13707a48e7553a869d1b0328995dabfd3ae32e7de7058771b6058",
+   "source": "src/blob/audio_effect_remove.c",
+   "source_sha256": "2b8317155ece4108f69b6fecaa9501c98529768e5a5f381876f17ed36e076325",
    "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
    "verified": "image_gate",
-   "verified_at": "2026-10-01"
+   "verified_at": "2026-09-30"
   },
   "matched": true,
-  "size": 436,
-  "source": "src/blob/save_load_data.c",
-  "subsystem": "modes"
+  "size": 136,
+  "source": "src/blob/audio_effect_remove.c",
+  "subsystem": "audio"
+ },
+ "road_graph_link_build": {
+  "addr": 2148244840,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "frontier_path_graph_links",
+   "source": "src/blob/groups/frontier_path_graph_links/group.json",
+   "source_sha256": "4a3610097295e5c7cc5e10d561416b0dd4723edb44168a6f746a5f3526ca212a",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "size": 504,
+  "source": "src/blob/physics_friction_apply.c",
+  "subsystem": "physics"
+ },
+ "road_node_section_find": {
+  "addr": 2148243980,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "frontier_path_graph_links",
+   "source": "src/blob/groups/frontier_path_graph_links/group.json",
+   "source_sha256": "4a3610097295e5c7cc5e10d561416b0dd4723edb44168a6f746a5f3526ca212a",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "size": 344,
+  "source": "src/blob/physics_velocity_clamp.c",
+  "subsystem": "physics"
  },
  "save_settings": {
   "addr": 2148393484,
@@ -15836,22 +15436,6 @@
   "matched": false,
   "size": 584,
   "source": null,
-  "subsystem": "modes"
- },
- "save_slot_valid": {
-  "addr": 2148201952,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/save_slot_valid.c",
-   "source_sha256": "29979ae876733485098c9b75924488a275b7fc6064dd130ab91185305f7db4f9",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-06"
-  },
-  "matched": true,
-  "size": 176,
-  "source": "src/blob/save_slot_valid.c",
   "subsystem": "modes"
  },
  "save_validate": {
@@ -15869,15 +15453,6 @@
   "matched": true,
   "size": 540,
   "source": "src/blob/save_validate.c",
-  "subsystem": "modes"
- },
- "save_write_data": {
-  "addr": 2148200556,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 1200,
-  "source": null,
   "subsystem": "modes"
  },
  "scene_cleanup_slots": {
@@ -15912,6 +15487,38 @@
   "source": "src/blob/func_80092BC8.c",
   "subsystem": "unknown"
  },
+ "scene_node_create_for_views": {
+  "addr": 2148185868,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/engine_rpm_calc.c",
+   "source_sha256": "ec6a82e547a8b3c37010bbb53d3148ef575125f0f0c8ca4546518754ede56c64",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-30"
+  },
+  "matched": true,
+  "size": 68,
+  "source": "src/blob/engine_rpm_calc.c",
+  "subsystem": "physics"
+ },
+ "scene_node_create_owned": {
+  "addr": 2148201952,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/save_slot_valid.c",
+   "source_sha256": "29979ae876733485098c9b75924488a275b7fc6064dd130ab91185305f7db4f9",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-06"
+  },
+  "matched": true,
+  "size": 176,
+  "source": "src/blob/save_slot_valid.c",
+  "subsystem": "modes"
+ },
  "scene_node_fields_1a_1c_set": {
   "addr": 2148170168,
   "dump_word_diffs": 0,
@@ -15944,6 +15551,24 @@
   "size": 8,
   "source": "src/blob/func_800AC660.c",
   "subsystem": "objects"
+ },
+ "scene_node_model_draw": {
+  "addr": 2148124912,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "frontier_particle_knot",
+   "source": "src/blob/groups/frontier_particle_knot/group.json",
+   "source_sha256": "8e019620c8c461c1946ff7c02b753c6e1b9ed594d3d5d9728e2e54ca8984b150",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "name": "scene_node_model_draw",
+  "size": 2900,
+  "source": "src/blob/particle_system.c",
+  "subsystem": "track"
  },
  "scene_node_model_id_set": {
   "addr": 2148275708,
@@ -15994,6 +15619,24 @@
   "size": 8,
   "source": "src/blob/func_800B0F60.c",
   "subsystem": "audio"
+ },
+ "scene_walk": {
+  "addr": 2148130184,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "frontier_particle_knot",
+   "source": "src/blob/groups/frontier_particle_knot/group.json",
+   "source_sha256": "8e019620c8c461c1946ff7c02b753c6e1b9ed594d3d5d9728e2e54ca8984b150",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "name": "scene_walk",
+  "size": 2712,
+  "source": "src/blob/track_collision_wall.c",
+  "subsystem": "track"
  },
  "scheduler_recv": {
   "addr": 2148080644,
@@ -16061,53 +15704,22 @@
   "source": "src/blob/set_catchup.c",
   "subsystem": "render"
  },
- "sfx_position_3d": {
-  "addr": 2148215080,
+ "sfx_flag_set_effects_volume": {
+  "addr": 2148512308,
   "dump_word_diffs": 0,
   "lock": {
    "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/sfx_position_3d.c",
-   "source_sha256": "56f65a3c77e18911f9e7ee170ae6d45a8d6e537bd5072d9580b1a69747f9c0e1",
+   "group": "codex_vsync_a145",
+   "source": "src/blob/groups/codex_vsync_a145/group.json",
+   "source_sha256": "a310c8144e80be0dfdc8d3bc90e8e2b654e645696fdd0fc254242cfe4bbd1808",
    "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
    "verified": "image_gate",
-   "verified_at": "2026-10-05"
+   "verified_at": "2026-10-06"
   },
   "matched": true,
-  "size": 692,
-  "source": "src/blob/sfx_position_3d.c",
-  "subsystem": "audio"
- },
- "sfx_stop": {
-  "addr": 2148214360,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/sfx_stop.c",
-   "source_sha256": "97076af0d7a7f1e6be6c2fdde2b76992fb0bb97c64f9acc0b130a8cf3910cbe9",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "size": 396,
-  "source": "src/blob/sfx_stop.c",
-  "subsystem": "audio"
- },
- "sfx_volume_set": {
-  "addr": 2148214824,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/sfx_volume_set.c",
-   "source_sha256": "de71f60817c9ae6019e34116b09feffd7c42d381751b687206edec13a7557bb0",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "size": 256,
-  "source": "src/blob/sfx_volume_set.c",
-  "subsystem": "audio"
+  "size": 148,
+  "source": "src/blob/vsync_wait.c",
+  "subsystem": "game_loop"
  },
  "sign_extend_call": {
   "addr": 2148066200,
@@ -16142,14 +15754,21 @@
   "source": "src/blob/func_800AFB30.c",
   "subsystem": "unknown"
  },
- "skid_mark_render": {
-  "addr": 2148466944,
+ "skid_marks_fade": {
+  "addr": 2148206188,
   "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 1396,
-  "source": null,
-  "subsystem": "effects"
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared -Wab,-r4300_mul",
+   "source": "src/blob/audio_voice_set.c",
+   "source_sha256": "bbf6499a556db8e30742cfe12df0b9c854fcc27b0d587aa06902870254cf1c66",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-01"
+  },
+  "matched": true,
+  "size": 508,
+  "source": "src/blob/audio_voice_set.c",
+  "subsystem": "audio"
  },
  "skid_tire_update": {
   "addr": 2148203860,
@@ -16202,22 +15821,14 @@
   "source": null,
   "subsystem": "frontend"
  },
- "slot_value_get": {
-  "addr": 2148098712,
+ "snd_cmd_music_fade_handle": {
+  "addr": 2148095144,
   "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "slot_sound",
-   "source": "src/blob/groups/slot_sound/group.json",
-   "source_sha256": "ff088b0b1090913e6d01bef230618a07a36c6b767e5c90feab5ab899625d062d",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "size": 60,
-  "source": "src/blob/slot_value_get.c",
-  "subsystem": "game_loop"
+  "lock": null,
+  "matched": false,
+  "size": 128,
+  "source": null,
+  "subsystem": "render"
  },
  "snd_cmd_music_fade_post": {
   "addr": 2148363776,
@@ -16235,28 +15846,152 @@
   "source": "src/blob/func_800D6E00.c",
   "subsystem": "unknown"
  },
- "sound_bank_load": {
-  "addr": 2148208488,
+ "snd_cmd_post_music_stop": {
+  "addr": 2148304884,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/object_type1_create.c",
+   "source_sha256": "11cf6fbd8198461dccce202a51d7e448037ca24cd0c519cc53ff38846d673fba",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-23"
+  },
+  "matched": true,
+  "size": 104,
+  "source": "src/blob/object_type1_create.c",
+  "subsystem": "frontend"
+ },
+ "snd_cmd_post_stop_all": {
+  "addr": 2148304780,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/object_type7_create.c",
+   "source_sha256": "b3a8d1c9769dacdc02426316786b631a9fb3dc9b15962af3d2883b9c576f8915",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-23"
+  },
+  "matched": true,
+  "size": 104,
+  "source": "src/blob/object_type7_create.c",
+  "subsystem": "frontend"
+ },
+ "snd_listener_vectors_set": {
+  "addr": 2148395948,
   "dump_word_diffs": 0,
   "lock": {
    "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/sound_bank_load.c",
-   "source_sha256": "fcfac5f58fec50f70a525b995a451d585e31850f583717457023428cf631a318",
+   "group": "frontier_main_menu_input",
+   "source": "src/blob/groups/frontier_main_menu_input/group.json",
+   "source_sha256": "7a7deb953591468c99149d08950c0116e92718e5a82f11a973ea799e70f87332",
    "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
    "verified": "image_gate",
-   "verified_at": "2026-10-04"
+   "verified_at": "2026-10-05"
   },
   "matched": true,
-  "size": 364,
-  "source": "src/blob/sound_bank_load.c",
+  "size": 224,
+  "source": "src/blob/main_menu_input.c",
+  "subsystem": "input"
+ },
+ "snd_listener_voice_pools_init": {
+  "addr": 2148304124,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/hud_speed_display.c",
+   "source_sha256": "d2b6d59f664d1b4ee045eacfc9c67de65f5ac0d05ed8b473d695d6773b820895",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "size": 572,
+  "source": "src/blob/hud_speed_display.c",
+  "subsystem": "hud"
+ },
+ "snd_listeners_update": {
+  "addr": 2148396172,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/main_menu_render.c",
+   "source_sha256": "3d84077801ece3b08ce2fbdc47525bd554ee5682748f5226bc85c906af782a04",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "size": 236,
+  "source": "src/blob/main_menu_render.c",
+  "subsystem": "frontend"
+ },
+ "snd_master_volume_queue": {
+  "addr": 2148307472,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "codex_vsync_a145",
+   "source": "src/blob/groups/codex_vsync_a145/group.json",
+   "source_sha256": "a310c8144e80be0dfdc8d3bc90e8e2b654e645696fdd0fc254242cfe4bbd1808",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-06"
+  },
+  "matched": true,
+  "size": 204,
+  "source": "src/blob/speed_set.c",
+  "subsystem": "game_loop"
+ },
+ "snd_master_volume_set": {
+  "addr": 2148095272,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared -Wab,-r4300_mul",
+   "source": "src/blob/music_track_control.c",
+   "source_sha256": "3349968fe5e759e259f4bb53abac117b84130d8638f4b376c78b7754b8758769",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-01"
+  },
+  "matched": true,
+  "size": 404,
+  "source": "src/blob/music_track_control.c",
   "subsystem": "audio"
  },
- "sound_bank_unload": {
-  "addr": 2148208852,
+ "snd_node_free": {
+  "addr": 2148096000,
   "dump_word_diffs": 0,
   "lock": null,
   "matched": false,
-  "size": 1248,
+  "size": 184,
+  "source": null,
+  "subsystem": "audio"
+ },
+ "snd_node_requeue_state3": {
+  "addr": 2148096476,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "snd_node_requeue_state3",
+   "source": "src/blob/groups/snd_node_requeue_state3/group.json",
+   "source_sha256": "56d9911adbfc3629991c6a34dc707b09769fd5e03df11d303718f69406a70278",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-29"
+  },
+  "matched": true,
+  "size": 72,
+  "source": "src/blob/audio_pitch_adjust.c",
+  "subsystem": "audio"
+ },
+ "snd_voice_rank_apply": {
+  "addr": 2148094432,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 444,
   "source": null,
   "subsystem": "audio"
  },
@@ -16308,36 +16043,13 @@
   "source": "src/blob/sound_control.c",
   "subsystem": "audio"
  },
- "sound_handles_array_clear": {
-  "addr": 2148386592,
+ "sound_emitters_spatialize": {
+  "addr": 2148109028,
   "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/sound_handles_array_clear.c",
-   "source_sha256": "712248bd0ec82a91c6840a4f36ff147b864afde85ff4409964c3319c571994c3",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-23"
-  },
-  "matched": true,
-  "size": 116,
-  "source": "src/blob/sound_handles_array_clear.c",
-  "subsystem": "audio"
- },
- "sound_handles_clear": {
-  "addr": 2148222396,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/sound_handles_clear.c",
-   "source_sha256": "eaa5f3041623eeaaca22eb198ab012cd53122318bb7f1e4f3370e330d2e53520",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-28"
-  },
-  "matched": true,
-  "size": 176,
-  "source": "src/blob/sound_handles_clear.c",
+  "lock": null,
+  "matched": false,
+  "size": 1236,
+  "source": null,
   "subsystem": "audio"
  },
  "sound_init": {
@@ -16357,15 +16069,6 @@
   "source": "src/blob/sound_init.c",
   "subsystem": "audio"
  },
- "sound_loop_set": {
-  "addr": 2148226892,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 332,
-  "source": null,
-  "subsystem": "audio"
- },
  "sound_node_state_assign": {
   "addr": 2148186064,
   "dump_word_diffs": 0,
@@ -16382,38 +16085,6 @@
   "size": 8,
   "source": "src/blob/func_800AB7D0.c",
   "subsystem": "objects"
- },
- "sound_pitch_diff_calc": {
-  "addr": 2148233584,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/sound_pitch_diff_calc.c",
-   "source_sha256": "cc75395578fba022d8635cb57366def397e3a0ac2b1081c2c79bbc6ae0ba68e6",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-27"
-  },
-  "matched": true,
-  "size": 48,
-  "source": "src/blob/sound_pitch_diff_calc.c",
-  "subsystem": "audio"
- },
- "sound_pitch_diff_halved": {
-  "addr": 2148233632,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/sound_pitch_diff_halved.c",
-   "source_sha256": "53032562bcb67e790d2eb21c35dc919ec0dc9fdd1d19a35895a7d0449929c7cc",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-27"
-  },
-  "matched": true,
-  "size": 52,
-  "source": "src/blob/sound_pitch_diff_halved.c",
-  "subsystem": "frontend"
  },
  "sound_play_menu": {
   "addr": 2148320192,
@@ -16447,24 +16118,6 @@
   "source": "src/blob/sound_position_set.c",
   "subsystem": "physics"
  },
- "sound_position_update": {
-  "addr": 2148094432,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 444,
-  "source": null,
-  "subsystem": "audio"
- },
- "sound_priority_set": {
-  "addr": 2148096548,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 236,
-  "source": null,
-  "subsystem": "audio"
- },
  "sound_stop": {
   "addr": 2148218252,
   "dump_word_diffs": 0,
@@ -16480,23 +16133,6 @@
   "size": 160,
   "source": "src/blob/sound_stop.c",
   "subsystem": "audio"
- },
- "sound_update_channel": {
-  "addr": 2148220184,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "slot_sound",
-   "source": "src/blob/groups/slot_sound/group.json",
-   "source_sha256": "ff088b0b1090913e6d01bef230618a07a36c6b767e5c90feab5ab899625d062d",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "size": 488,
-  "source": "src/blob/sound_update_channel.c",
-  "subsystem": "frontend"
  },
  "sound_volume_helper": {
   "addr": 2148094292,
@@ -16548,23 +16184,6 @@
   "source": "src/blob/speed_mode1_wrapper.c",
   "subsystem": "game_loop"
  },
- "speed_set": {
-  "addr": 2148307472,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "codex_vsync_a145",
-   "source": "src/blob/groups/codex_vsync_a145/group.json",
-   "source_sha256": "a310c8144e80be0dfdc8d3bc90e8e2b654e645696fdd0fc254242cfe4bbd1808",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-06"
-  },
-  "matched": true,
-  "size": 204,
-  "source": "src/blob/speed_set.c",
-  "subsystem": "game_loop"
- },
  "split_time_display": {
   "addr": 2148347100,
   "dump_word_diffs": 0,
@@ -16580,6 +16199,24 @@
   "size": 240,
   "source": "src/blob/split_time_display.c",
   "subsystem": "render"
+ },
+ "split_views_setup_2p_full_width": {
+  "addr": 2148164612,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 2016,
+  "source": null,
+  "subsystem": "physics"
+ },
+ "split_views_setup_2p_narrow": {
+  "addr": 2148166628,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 2072,
+  "source": null,
+  "subsystem": "physics"
  },
  "stat_lap_complete": {
   "addr": 2148526372,
@@ -16631,15 +16268,6 @@
   "source": "src/blob/stat_race_end.c",
   "subsystem": "race"
  },
- "stat_race_start": {
-  "addr": 2148524160,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 1068,
-  "source": null,
-  "subsystem": "race"
- },
  "stat_race_update": {
   "addr": 2148525488,
   "dump_word_diffs": 0,
@@ -16673,22 +16301,6 @@
   "source": "src/blob/state_change_preprocess.c",
   "subsystem": "game_loop"
  },
- "state_update_global": {
-  "addr": 2148578656,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/state_update_global.c",
-   "source_sha256": "4a55e13ddeffb597529ab15f4208e2fad77fdb481ccb345bf4ee28e549330625",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "size": 112,
-  "source": "src/blob/state_update_global.c",
-  "subsystem": "game_loop"
- },
  "state_utility": {
   "addr": 2148233684,
   "dump_word_diffs": 0,
@@ -16696,22 +16308,6 @@
   "matched": false,
   "size": 396,
   "source": null,
-  "subsystem": "game_loop"
- },
- "steering_apply": {
-  "addr": 2148583112,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/steering_apply.c",
-   "source_sha256": "af00cf5e8216d88c0aa0ffae12a749188064f512892b6729cb2d7ff395441ee1",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "size": 260,
-  "source": "src/blob/steering_apply.c",
   "subsystem": "game_loop"
  },
  "steering_sensitivity": {
@@ -16731,22 +16327,6 @@
   "source": "src/blob/steering_sensitivity.c",
   "subsystem": "track"
  },
- "string_copy_format": {
-  "addr": 2148085292,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/string_copy_format.c",
-   "source_sha256": "39da5493aa21715ffaf036d8479f446fce60f24f2042dd1501a7b101cbed1e16",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "size": 436,
-  "source": "src/blob/string_copy_format.c",
-  "subsystem": "game_loop"
- },
  "struct_callback_init": {
   "addr": 2148578600,
   "dump_word_diffs": 0,
@@ -16763,38 +16343,6 @@
   "source": "src/blob/struct_callback_init.c",
   "subsystem": "game_loop"
  },
- "struct_fields_init": {
-  "addr": 2148205904,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/struct_fields_init.c",
-   "source_sha256": "09dd58a9a18fd13530f82786f423b9945516df1b4fb8e5af29122159beac946b",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-23"
-  },
-  "matched": true,
-  "size": 48,
-  "source": "src/blob/struct_fields_init.c",
-  "subsystem": "game_loop"
- },
- "struct_init_and_call": {
-  "addr": 2148597020,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/struct_init_and_call.c",
-   "source_sha256": "46adc5d1bf446c81b621556088b479ce80710305be9274c5e93393c8eefd53cf",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-09-30"
-  },
-  "matched": true,
-  "size": 68,
-  "source": "src/blob/struct_init_and_call.c",
-  "subsystem": "game_loop"
- },
  "stunt_combo_display": {
   "addr": 2148350760,
   "dump_word_diffs": 0,
@@ -16803,6 +16351,22 @@
   "size": 4700,
   "source": null,
   "subsystem": "modes"
+ },
+ "stunt_stats_add": {
+  "addr": 2148486548,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/audio_update_a.c",
+   "source_sha256": "84232f12a5668871657abb057b48623b5db99538bf59e6592f6f75324ef3c051",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-02"
+  },
+  "matched": true,
+  "size": 600,
+  "source": "src/blob/audio_update_a.c",
+  "subsystem": "audio"
  },
  "suspension_setup": {
   "addr": 2148159516,
@@ -16894,23 +16458,6 @@
   "source": "src/blob/sync_release_video.c",
   "subsystem": "audio"
  },
- "synced_model_render": {
-  "addr": 2148596928,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "codex_heap_release_a25",
-   "source": "src/blob/groups/codex_heap_release_a25/group.json",
-   "source_sha256": "7496707beebdbb168cc6b8b0c17d2b71a9f55612c6145031f7514e4040e950b1",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "size": 92,
-  "source": "src/blob/synced_model_render.c",
-  "subsystem": "render"
- },
  "target_hit_stationary_start": {
   "addr": 2148588280,
   "dump_word_diffs": 0,
@@ -16976,6 +16523,131 @@
   "source": "src/blob/task_complete_signal.c",
   "subsystem": "unknown"
  },
+ "tex_anim_init": {
+  "addr": 2148260520,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/camera_shake_start.c",
+   "source_sha256": "5d7633a6feadb9f00c8856bb09e5b4ad41238b95719f818103eaf0b4247d0082",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "size": 744,
+  "source": "src/blob/camera_shake_start.c",
+  "subsystem": "camera"
+ },
+ "tex_image_load_emit": {
+  "addr": 2148039176,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/object_render.c",
+   "source_sha256": "df3cecd38a2dbb04656a8f51a8fbd0cc1bbfc500b1db7654194a2bab91d3f762",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "size": 10048,
+  "source": "src/blob/object_render.c",
+  "subsystem": "objects"
+ },
+ "text_center_x": {
+  "addr": 2148233632,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/sound_pitch_diff_halved.c",
+   "source_sha256": "53032562bcb67e790d2eb21c35dc919ec0dc9fdd1d19a35895a7d0449929c7cc",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-27"
+  },
+  "matched": true,
+  "size": 52,
+  "source": "src/blob/sound_pitch_diff_halved.c",
+  "subsystem": "frontend"
+ },
+ "text_char_spacing_set": {
+  "addr": 2148456292,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "slot_sound",
+   "source": "src/blob/groups/slot_sound/group.json",
+   "source_sha256": "ff088b0b1090913e6d01bef230618a07a36c6b767e5c90feab5ab899625d062d",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "size": 80,
+  "source": "src/blob/mode_byte_set.c",
+  "subsystem": "game_loop"
+ },
+ "text_cmd_queue_replay": {
+  "addr": 2148456452,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 712,
+  "source": null,
+  "subsystem": "physics"
+ },
+ "text_draw_fitted": {
+  "addr": 2148264352,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/music_fade.c",
+   "source_sha256": "d6021f8512ecac7c75752424c83be4c73117d1fda771080e0be6d4057b403074",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-28"
+  },
+  "matched": true,
+  "size": 72,
+  "source": "src/blob/music_fade.c",
+  "subsystem": "audio"
+ },
+ "text_draw_wrapped": {
+  "addr": 2148262008,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 1084,
+  "source": null,
+  "subsystem": "camera"
+ },
+ "text_ellipsize_to_width": {
+  "addr": 2148263868,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 484,
+  "source": null,
+  "subsystem": "race"
+ },
+ "text_font_tables_refresh": {
+  "addr": 2148220184,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "slot_sound",
+   "source": "src/blob/groups/slot_sound/group.json",
+   "source_sha256": "ff088b0b1090913e6d01bef230618a07a36c6b767e5c90feab5ab899625d062d",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "size": 488,
+  "source": "src/blob/sound_update_channel.c",
+  "subsystem": "frontend"
+ },
  "text_gap_get": {
   "addr": 2148261552,
   "dump_word_diffs": 0,
@@ -16990,6 +16662,81 @@
   "matched": true,
   "size": 12,
   "source": "src/blob/func_800BDEB0.c",
+  "subsystem": "camera"
+ },
+ "text_glyph_height": {
+  "addr": 2148220672,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "slot_sound",
+   "source": "src/blob/groups/slot_sound/group.json",
+   "source_sha256": "ff088b0b1090913e6d01bef230618a07a36c6b767e5c90feab5ab899625d062d",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "size": 40,
+  "source": "src/blob/object_type_byte2_get.c",
+  "subsystem": "frontend"
+ },
+ "text_line_spacing_set": {
+  "addr": 2148456372,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "slot_sound",
+   "source": "src/blob/groups/slot_sound/group.json",
+   "source_sha256": "ff088b0b1090913e6d01bef230618a07a36c6b767e5c90feab5ab899625d062d",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "size": 80,
+  "source": "src/blob/mode_byte2_set.c",
+  "subsystem": "game_loop"
+ },
+ "text_right_align_x": {
+  "addr": 2148233584,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/sound_pitch_diff_calc.c",
+   "source_sha256": "cc75395578fba022d8635cb57366def397e3a0ac2b1081c2c79bbc6ae0ba68e6",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-27"
+  },
+  "matched": true,
+  "size": 48,
+  "source": "src/blob/sound_pitch_diff_calc.c",
+  "subsystem": "audio"
+ },
+ "text_style_reset": {
+  "addr": 2148457704,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 216,
+  "source": null,
+  "subsystem": "game_loop"
+ },
+ "text_wrap_line_count": {
+  "addr": 2148261564,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/camera_zoom_fov.c",
+   "source_sha256": "0f5168b6da701e50c1350f431f4cb87fdfb325ad607bea215356232c79e60fa0",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-04"
+  },
+  "matched": true,
+  "size": 444,
+  "source": "src/blob/camera_zoom_fov.c",
   "subsystem": "camera"
  },
  "time_of_day_select": {
@@ -17009,15 +16756,6 @@
   "source": "src/blob/time_of_day_select.c",
   "subsystem": "frontend"
  },
- "time_result_display": {
-  "addr": 2148376948,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 332,
-  "source": null,
-  "subsystem": "render"
- },
  "tire_compound_set": {
   "addr": 2148162488,
   "dump_word_diffs": 0,
@@ -17027,54 +16765,53 @@
   "source": null,
   "subsystem": "physics"
  },
- "tire_sound_update": {
-  "addr": 2148217740,
+ "tire_force_calc": {
+  "addr": 2148256696,
   "dump_word_diffs": 0,
   "lock": {
    "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/tire_sound_update.c",
-   "source_sha256": "cff94f0f3b0b46df15b818da510e1808ad7efb3a4fd0f77951016462176afc6b",
+   "source": "src/blob/camera_follow_target.c",
+   "source_sha256": "f666bdf83eaf1cca2ad9123608ad6f5a6e0e22275c8d065bfba84c6fbd5c1613",
    "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
    "verified": "image_gate",
-   "verified_at": "2026-10-06"
+   "verified_at": "2026-10-04"
   },
   "matched": true,
-  "size": 504,
-  "source": "src/blob/tire_sound_update.c",
-  "subsystem": "audio"
+  "size": 812,
+  "source": "src/blob/camera_follow_target.c",
+  "subsystem": "camera"
  },
- "tournament_trophy_award": {
-  "addr": 2148385784,
+ "tire_friction_circle": {
+  "addr": 2148254396,
   "dump_word_diffs": 0,
   "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "championship_standings",
-   "source": "src/blob/groups/championship_standings/group.json",
-   "source_sha256": "a4e7ebcacc774650f9dd1d2e44b131478f9d47f9b932a741ee9ae64e346d3109",
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared -Wab,-r4300_mul",
+   "source": "src/blob/camera_dolly.c",
+   "source_sha256": "fe70c8677374aecc6cec0e209a8d0b18f744cc4c8c785af2bd9345184dd73f13",
    "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
    "verified": "image_gate",
-   "verified_at": "2026-10-05"
+   "verified_at": "2026-10-02"
   },
   "matched": true,
-  "size": 388,
-  "source": "src/blob/tournament_trophy_award.c",
-  "subsystem": "game_loop"
+  "size": 2300,
+  "source": "src/blob/camera_dolly.c",
+  "subsystem": "camera"
  },
- "tournament_unlock_check": {
-  "addr": 2148386708,
+ "track_coin_mark_collected": {
+  "addr": 2148498464,
   "dump_word_diffs": 0,
   "lock": {
-   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
-   "source": "src/blob/tournament_unlock_check.c",
-   "source_sha256": "ef0e0eb4a12e07d904eea5488e27f220bc5d17a0ab63bc9532b4aa1e39659f6a",
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared -Wab,-r4300_mul",
+   "source": "src/blob/linear_interp.c",
+   "source_sha256": "abc657d25fda2b582f0c8663753b22a4b59036e14c229286d5cbdd0e0f969e28",
    "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
    "verified": "image_gate",
-   "verified_at": "2026-09-27"
+   "verified_at": "2026-10-02"
   },
   "matched": true,
-  "size": 248,
-  "source": "src/blob/tournament_unlock_check.c",
-  "subsystem": "frontend"
+  "size": 528,
+  "source": "src/blob/linear_interp.c",
+  "subsystem": "ai"
  },
  "track_collision": {
   "addr": 2148129872,
@@ -17119,24 +16856,6 @@
   "source": null,
   "subsystem": "track"
  },
- "track_collision_wall": {
-  "addr": 2148130184,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "frontier_particle_knot",
-   "source": "src/blob/groups/frontier_particle_knot/group.json",
-   "source_sha256": "8e019620c8c461c1946ff7c02b753c6e1b9ed594d3d5d9728e2e54ca8984b150",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-05"
-  },
-  "matched": true,
-  "name": "scene_walk",
-  "size": 2712,
-  "source": "src/blob/track_collision_wall.c",
-  "subsystem": "track"
- },
  "track_data_decompress": {
   "addr": 2148146968,
   "dump_word_diffs": 0,
@@ -17161,23 +16880,6 @@
   "matched": true,
   "size": 1124,
   "source": "src/blob/track_info_display.c",
-  "subsystem": "track"
- },
- "track_lighting_setup": {
-  "addr": 2148491000,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "codex_dispatch_a111",
-   "source": "src/blob/groups/codex_dispatch_a111/group.json",
-   "source_sha256": "54a48eb57ce287cc5f7e6971b2f3ad2e80302cde5d815fc0a390379e1cde20b5",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-02"
-  },
-  "matched": true,
-  "size": 152,
-  "source": "src/blob/track_lighting_setup.c",
   "subsystem": "track"
  },
  "track_point_list_advance": {
@@ -17313,23 +17015,6 @@
   "source": "src/blob/func_800D0A1C.c",
   "subsystem": "track"
  },
- "transmission_ratio_get": {
-  "addr": 2148187336,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "frontier_level_objects",
-   "source": "src/blob/groups/frontier_level_objects/group.json",
-   "source_sha256": "817469ecbcf6b9edd8e84cfa8c18246fdcbec671547e6570871b929d1a460b0d",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-06"
-  },
-  "matched": true,
-  "size": 1808,
-  "source": "src/blob/transmission_ratio_get.c",
-  "subsystem": "physics"
- },
  "transmission_shift": {
   "addr": 2148187088,
   "dump_word_diffs": 0,
@@ -17345,6 +17030,105 @@
   "size": 248,
   "source": "src/blob/transmission_shift.c",
   "subsystem": "physics"
+ },
+ "trk_edge_near": {
+  "addr": 2148193480,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 264,
+  "source": null,
+  "subsystem": "track"
+ },
+ "trk_poly_segment_test": {
+  "addr": 2148194100,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 1452,
+  "source": null,
+  "subsystem": "input"
+ },
+ "trk_surface_probe": {
+  "addr": 2148286976,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "trk_edge_near",
+   "source": "src/blob/groups/trk_edge_near/group.json",
+   "source_sha256": "11cb6b30f723cd299ee884a43f9d552fd30c5780a611fe517e6b07e96bf1f0c1",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-06"
+  },
+  "matched": true,
+  "size": 1232,
+  "source": "src/blob/camera_trigger_check.c",
+  "subsystem": "camera"
+ },
+ "ui_box_release": {
+  "addr": 2148386592,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/sound_handles_array_clear.c",
+   "source_sha256": "712248bd0ec82a91c6840a4f36ff147b864afde85ff4409964c3319c571994c3",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-23"
+  },
+  "matched": true,
+  "size": 116,
+  "source": "src/blob/sound_handles_array_clear.c",
+  "subsystem": "audio"
+ },
+ "ui_box_text_pair_set": {
+  "addr": 2148386708,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/tournament_unlock_check.c",
+   "source_sha256": "ef0e0eb4a12e07d904eea5488e27f220bc5d17a0ab63bc9532b4aa1e39659f6a",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-27"
+  },
+  "matched": true,
+  "size": 248,
+  "source": "src/blob/tournament_unlock_check.c",
+  "subsystem": "frontend"
+ },
+ "ui_boxes_release_all": {
+  "addr": 2148222396,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/sound_handles_clear.c",
+   "source_sha256": "eaa5f3041623eeaaca22eb198ab012cd53122318bb7f1e4f3370e330d2e53520",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-28"
+  },
+  "matched": true,
+  "size": 176,
+  "source": "src/blob/sound_handles_clear.c",
+  "subsystem": "audio"
+ },
+ "unl_recompute": {
+  "addr": 2148477480,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/net_state_validate.c",
+   "source_sha256": "22a06a7fbbc1a2af40f11090851259538d2f1da8b39bc8decc0c3c063b7d6291",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-06"
+  },
+  "matched": true,
+  "size": 2728,
+  "source": "src/blob/net_state_validate.c",
+  "subsystem": "multiplayer"
  },
  "validate_and_call": {
   "addr": 2148094240,
@@ -17428,21 +17212,99 @@
   "source": "src/blob/vector_diff_process.c",
   "subsystem": "track"
  },
- "vector_normalize_length": {
-  "addr": 2148054212,
+ "venue_ids_init_and_spawn": {
+  "addr": 2148217740,
   "dump_word_diffs": 0,
   "lock": {
    "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "source": "src/blob/vector_normalize_length.c",
-   "source_sha256": "deb2f02cbc046c7f9be0b30a058cec7af8109c4d73d579902455b9b372dca264",
+   "source": "src/blob/tire_sound_update.c",
+   "source_sha256": "cff94f0f3b0b46df15b818da510e1808ad7efb3a4fd0f77951016462176afc6b",
    "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
    "verified": "image_gate",
-   "verified_at": "2026-10-04"
+   "verified_at": "2026-10-06"
   },
   "matched": true,
-  "size": 380,
-  "source": "src/blob/vector_normalize_length.c",
-  "subsystem": "math"
+  "size": 504,
+  "source": "src/blob/tire_sound_update.c",
+  "subsystem": "audio"
+ },
+ "venue_object_node_activate": {
+  "addr": 2148186072,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "frontier_level_objects",
+   "source": "src/blob/groups/frontier_level_objects/group.json",
+   "source_sha256": "817469ecbcf6b9edd8e84cfa8c18246fdcbec671547e6570871b929d1a460b0d",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-06"
+  },
+  "matched": true,
+  "size": 896,
+  "source": "src/blob/engine_torque_calc.c",
+  "subsystem": "physics"
+ },
+ "venue_object_spawn_node": {
+  "addr": 2148187336,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "frontier_level_objects",
+   "source": "src/blob/groups/frontier_level_objects/group.json",
+   "source_sha256": "817469ecbcf6b9edd8e84cfa8c18246fdcbec671547e6570871b929d1a460b0d",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-06"
+  },
+  "matched": true,
+  "size": 1808,
+  "source": "src/blob/transmission_ratio_get.c",
+  "subsystem": "physics"
+ },
+ "venue_placements_spawn": {
+  "addr": 2148216312,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "group": "frontier_level_objects",
+   "source": "src/blob/groups/frontier_level_objects/group.json",
+   "source_sha256": "817469ecbcf6b9edd8e84cfa8c18246fdcbec671547e6570871b929d1a460b0d",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-06"
+  },
+  "matched": true,
+  "size": 1428,
+  "source": "src/blob/engine_sound_update.c",
+  "subsystem": "audio"
+ },
+ "video_options_names_layout": {
+  "addr": 2148238928,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 448,
+  "source": null,
+  "subsystem": "effects"
+ },
+ "video_options_screen_setup": {
+  "addr": 2148239392,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 1012,
+  "source": null,
+  "subsystem": "track"
+ },
+ "video_options_title_box_set": {
+  "addr": 2148226892,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 332,
+  "source": null,
+  "subsystem": "audio"
  },
  "view_float_tables_reset": {
   "addr": 2148511460,
@@ -17459,6 +17321,127 @@
   "size": 108,
   "source": "src/blob/func_800FAEE4.c",
   "subsystem": "unknown"
+ },
+ "view_frame_quads_create": {
+  "addr": 2148238196,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 732,
+  "source": null,
+  "subsystem": "effects"
+ },
+ "view_frame_quads_free": {
+  "addr": 2148226428,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/ambient_sounds_clear.c",
+   "source_sha256": "1247f7c7a4edb1b53837b01d26a80348c6c7a4f34a3e32f83d2f8f07d2208f8e",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-28"
+  },
+  "matched": true,
+  "size": 120,
+  "source": "src/blob/ambient_sounds_clear.c",
+  "subsystem": "audio"
+ },
+ "view_record_pos_to_player_node": {
+  "addr": 2148237512,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/particles_spawn_emitter.c",
+   "source_sha256": "f8204e7cd91178ec974182f723e2606a2f5485ef36c81b4f5714f7b4467d36bf",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-27"
+  },
+  "matched": true,
+  "size": 84,
+  "source": "src/blob/particles_spawn_emitter.c",
+  "subsystem": "effects"
+ },
+ "view_record_reset": {
+  "addr": 2148237852,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/particle_position_set.c",
+   "source_sha256": "f5a61824491401958a3245a21b26fdf85893357b81dc4d7290e27c44f3dd0af0",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-30"
+  },
+  "matched": true,
+  "size": 172,
+  "source": "src/blob/particle_position_set.c",
+  "subsystem": "race"
+ },
+ "view_records_reset_all": {
+  "addr": 2148238024,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/particle_velocity_set.c",
+   "source_sha256": "7f25cd8c3da951dd012ea7886236405b57a7f3313e5543ace7c2ff442b0b4245",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-28"
+  },
+  "matched": true,
+  "size": 164,
+  "source": "src/blob/particle_velocity_set.c",
+  "subsystem": "physics"
+ },
+ "view_records_update": {
+  "addr": 2148237596,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/Effects_UpdateEmitters.c",
+   "source_sha256": "13bb5aca1026aa051f699f2f630d27994b44a0c66741bab3c4c61d1d6e492da2",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-30"
+  },
+  "matched": true,
+  "size": 256,
+  "source": "src/blob/Effects_UpdateEmitters.c",
+  "subsystem": "effects"
+ },
+ "view_scene_nodes_create": {
+  "addr": 2148251292,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared",
+   "source": "src/blob/camera_reset.c",
+   "source_sha256": "4afce3a4cf53ec41cf2167753017da498ee17299c3c13a4d9ff73704007b66ea",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-09-30"
+  },
+  "matched": true,
+  "size": 344,
+  "source": "src/blob/camera_reset.c",
+  "subsystem": "camera"
+ },
+ "view_screen_point_unproject": {
+  "addr": 2148163732,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
+   "source": "src/blob/car_lights_render.c",
+   "source_sha256": "c931bbdce07ff8d649c949a7fd531665ab42ec54f6d93b19175283ca8a5ad8ec",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-05"
+  },
+  "matched": true,
+  "size": 284,
+  "source": "src/blob/car_lights_render.c",
+  "subsystem": "physics"
  },
  "view_vec_clear": {
   "addr": 2148503184,
@@ -17508,6 +17491,85 @@
   "source": "src/blob/visual_objects_update.c",
   "subsystem": "objects"
  },
+ "voice_play_3d_checked": {
+  "addr": 2148200416,
+  "dump_word_diffs": 0,
+  "lock": {
+   "flagset": "-g0 -O2 -mips2 -G 0 -non_shared -Wab,-r4300_mul",
+   "source": "src/blob/camera_collision_check.c",
+   "source_sha256": "b859e61436a11037a095629c5c7e949396c9e3b5cc19979f157c713591149478",
+   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
+   "verified": "image_gate",
+   "verified_at": "2026-10-01"
+  },
+  "matched": true,
+  "size": 132,
+  "source": "src/blob/camera_collision_check.c",
+  "subsystem": "camera"
+ },
+ "voice_request_doppler_set": {
+  "addr": 2148095756,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 236,
+  "source": null,
+  "subsystem": "audio"
+ },
+ "voice_request_pan_set": {
+  "addr": 2148096784,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 236,
+  "source": null,
+  "subsystem": "audio"
+ },
+ "voice_request_post": {
+  "addr": 2148094924,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 212,
+  "source": null,
+  "subsystem": "audio"
+ },
+ "voice_request_start": {
+  "addr": 2148097284,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 436,
+  "source": null,
+  "subsystem": "audio"
+ },
+ "voice_request_stop": {
+  "addr": 2148096292,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 184,
+  "source": null,
+  "subsystem": "audio"
+ },
+ "voice_request_surround_pan_set": {
+  "addr": 2148096548,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 236,
+  "source": null,
+  "subsystem": "audio"
+ },
+ "voice_request_volume_set": {
+  "addr": 2148097020,
+  "dump_word_diffs": 0,
+  "lock": null,
+  "matched": false,
+  "size": 236,
+  "source": null,
+  "subsystem": "audio"
+ },
  "voice_slot_hook_noop": {
   "addr": 2148266012,
   "dump_word_diffs": 0,
@@ -17533,31 +17595,14 @@
   "source": null,
   "subsystem": "audio"
  },
- "voice_stop_2": {
-  "addr": 2148222776,
+ "voices_update": {
+  "addr": 2148105376,
   "dump_word_diffs": 0,
   "lock": null,
   "matched": false,
-  "size": 224,
+  "size": 2228,
   "source": null,
-  "subsystem": "audio"
- },
- "vsync_wait": {
-  "addr": 2148512308,
-  "dump_word_diffs": 0,
-  "lock": {
-   "flagset": "-g0 -O3 -mips2 -G 0 -non_shared",
-   "group": "codex_vsync_a145",
-   "source": "src/blob/groups/codex_vsync_a145/group.json",
-   "source_sha256": "a310c8144e80be0dfdc8d3bc90e8e2b654e645696fdd0fc254242cfe4bbd1808",
-   "toolkit_sha": "796ae99a5cb7922e335e3afd87008753c573c82b45d04e8cfbce4f513cdbfbf5",
-   "verified": "image_gate",
-   "verified_at": "2026-10-06"
-  },
-  "matched": true,
-  "size": 148,
-  "source": "src/blob/vsync_wait.c",
-  "subsystem": "game_loop"
+  "subsystem": "camera"
  },
  "wheel_params_set": {
   "addr": 2148158316,
@@ -17574,15 +17619,6 @@
   "matched": true,
   "size": 232,
   "source": "src/blob/wheel_params_set.c",
-  "subsystem": "physics"
- },
- "wheel_render_full": {
-  "addr": 2148166628,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 2072,
-  "source": null,
   "subsystem": "physics"
  },
  "wheel_setup_initial": {
@@ -17618,15 +17654,6 @@
   "size": 176,
   "source": "src/blob/world_bounds_check.c",
   "subsystem": "game_loop"
- },
- "world_collision_response": {
-  "addr": 2148457164,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 540,
-  "source": null,
-  "subsystem": "physics"
  },
  "world_effect_update": {
   "addr": 2148460724,
@@ -17678,33 +17705,6 @@
   "name": "race_init",
   "size": 1564,
   "source": "src/blob/world_physics_tick.c",
-  "subsystem": "physics"
- },
- "world_trigger_activate": {
-  "addr": 2148459996,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 464,
-  "source": null,
-  "subsystem": "game_loop"
- },
- "world_trigger_check": {
-  "addr": 2148457704,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 216,
-  "source": null,
-  "subsystem": "game_loop"
- },
- "world_velocity_integrate": {
-  "addr": 2148456452,
-  "dump_word_diffs": 0,
-  "lock": null,
-  "matched": false,
-  "size": 712,
-  "source": null,
   "subsystem": "physics"
  }
 }

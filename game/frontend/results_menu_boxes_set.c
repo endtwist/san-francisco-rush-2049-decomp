@@ -28,7 +28,7 @@ s32 pp_text_font_set(s32 selection)
                     {
                         pp_call_v(0x8009638Cu, "i", "res_slot_activate", 1, pp_ai((u32)pp_st_s32(0x801497A4u, (s32)pp_call_i(0x80097798u, "iiiii", "res_request", 5, pp_ai((u32)(pp_ld_s8(0x80149DA0u) + 22)), pp_ai(0), pp_ai(0), pp_ai(0), pp_ai((u32)pp_ld_s32(0x80114740u))))));
                     }
-                pp_call_v(0x800B3D18u, "i", "sound_update_channel", 1, pp_ai((u32)(old != selection)));
+                pp_call_v(0x800B3D18u, "i", "text_font_tables_refresh", 1, pp_ai((u32)(old != selection)));
             }
         if (selection == 0)
             {
@@ -54,7 +54,7 @@ void pp_results_menu_boxes_set(s32 mode)
             }
         if (pp_ld_s32(0x80138870u) == 1)
             {
-                pp_call_v(0x800B45BCu, "i", "sound_handles_clear", 1, pp_ai(0));
+                pp_call_v(0x800B45BCu, "i", "ui_boxes_release_all", 1, pp_ai(0));
             }
         pp_st_s32(0x80138870u, mode);
         if (pp_ld_s32(0x80138870u) == 1)

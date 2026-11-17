@@ -10,7 +10,7 @@
 # 3. RUSH_SELFTEST = physics, walls, interp, framesync, hleinterp, audio
 #    (each one process, exit code = verdict);
 # 4. tools/gate/main_thread_oracle.sh (gcb's main-thread handler vs the ROM's
-#    world_trigger_activate in mipsi) and, when the archived live pairs exist
+#    frame_event_dispatch in mipsi) and, when the archived live pairs exist
 #    locally (dumps/render/app_b8/interp), tools/render/test_blend_mid.
 # Logs: $GC_BUILD_DIR/gate/app_selftest/<step>.txt. Exit 0 iff every step passed;
 # the summary lists each step's verdict and its last line.

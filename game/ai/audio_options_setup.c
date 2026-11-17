@@ -40,14 +40,14 @@ void pp_audio_options_setup(void)
         pp_call_v(0x800D6E7Cu, "", "audio_options_layout_measure", 0);
         if (pp_ld_u32(0x801174B4u) & 2080636926)
             {
-                pp_call_v(0x800B8374u, "i", "particle_lifetime_set", 1, pp_ai(0));
+                pp_call_v(0x800B8374u, "i", "view_frame_quads_create", 1, pp_ai(0));
                 keep = pp_ld_u32(0x80110660u);
                 for (rec = 0x801102B4u; rec != 0x801102B4u + 768 * 1u; rec += 64 * 1u)
                     {
                         if (pp_ld_s32(rec + 4 * 1u) == -1)
                             {
                                 pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(rec + 12 * 1u), pp_ai(0x8011418Cu), pp_ai(36));
-                                s = pp_call_i(0x80092E2Cu, "iiii", "string_copy_format", 4, pp_ai(pp_ld_u32(0x80110290u + (u32)pp_ld_s32(rec) * 4u)), pp_ai(0), pp_ai((u32)(s32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1));
+                                s = pp_call_i(0x80092E2Cu, "iiii", "res_record_find_by_name", 4, pp_ai(pp_ld_u32(0x80110290u + (u32)pp_ld_s32(rec) * 4u)), pp_ai(0), pp_ai((u32)(s32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1));
                                 v1 = pp_ld_s32(rec);
                                 flags = v1 == 0 || v1 == 1 || v1 == 2 ? 270336 : 0;
                                 id = (s32)pp_call_i(0x8008E26Cu, "iiii", "scene_node_create", 4, pp_ai(s), pp_ai(rec + 12 * 1u), pp_ai((u32)-1), pp_ai((u32)flags));
@@ -77,14 +77,14 @@ void pp_audio_options_setup(void)
                 pp_st_f32(0x801105ACu, 2.0e2f);
                 pp_st_s32(0x801105B4u, 1);
                 pp_st_s32(0x801105B8u, 1);
-                pp_call_v(0x800B82C8u, "", "particle_velocity_set", 0);
+                pp_call_v(0x800B82C8u, "", "view_records_reset_all", 0);
                 pp_st_s32(0x80110630u, (s32)pp_call_i(0x800B37E8u, "iiii", "NewMultiBlit", 4, pp_ai(0), pp_ai(0), pp_ai(0x801105C0u), pp_ai(1)));
             }
         else
             {
                 pp_st_s32(0x80110630u, (s32)pp_call_i(0x800B37E8u, "iiii", "NewMultiBlit", 4, pp_ai(0), pp_ai(0), pp_ai(0x801105E4u), pp_ai(2)));
             }
-        pp_call_v(0x800B6138u, "", "set_race_state", 0);
+        pp_call_v(0x800B6138u, "", "controller_and_player_input_clear", 0);
         pp_st_s32(0x8011063Cu, 0);
         pp_st_s32(0x80110640u, pp_ld_s8(0x80146116u));
         if (pp_ld_s32(0x80110638u) == 1 || pp_ld_s32(0x80110638u) == 2)
@@ -95,7 +95,7 @@ void pp_audio_options_setup(void)
                 (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
                 (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801427A8u), pp_ai(msg), pp_ai(0));
                 blend = (f32)pp_ld_s8(0x80146114u) / 1.0e1f;
-                pp_call_v(0x800C9210u, "ffii", "speed_set", 4, pp_af(blend), pp_af(pp_ld_f32(0x801241D0u)), pp_ai(1), pp_ai(0));
+                pp_call_v(0x800C9210u, "ffii", "snd_master_volume_queue", 4, pp_af(blend), pp_af(pp_ld_f32(0x801241D0u)), pp_ai(1), pp_ai(0));
                 n = pp_ld_s32(0x80110640u);
                 if (n < 12)
                     {

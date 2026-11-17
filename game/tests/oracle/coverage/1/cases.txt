@@ -22,7 +22,7 @@ capture strstr ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800BC1E8 8
 capture view_fog_get ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800DE20C 8
 capture model_bbox_vertices ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800BC1E8 8
 capture model_bbox_vertices ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800BC1E8 8
-capture obj_task_list_init ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800BC1E8 8
+capture effect_node_pool_init ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800BC1E8 8
 capture text_mode_set ${COV1_PATCHED}/dlhead_battle_k1.bin 800A04C4 8
 capture set_text_rgba ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 80105EA8 8
 capture frame_callback_add ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 8010A7A4 8
@@ -30,7 +30,7 @@ capture text_color_set ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800DD0C0 8
 capture player_coin_count ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800B7A40 8
 capture player_coin_count ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800B7A40 8
 capture player_coin_count ${ROOT}/game/frontend/fixtures/players.bin.gz 800B7A40 8
-capture persp_divide_clamped ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800E56F8 8
+capture tire_slip_alpha_calc ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800E56F8 8
 capture voice_is_playing ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-content_car_12_race.bin.gz 800E6AF8 8
 capture voice_is_playing ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-content_car_08_race.bin.gz 800E6AF8 8
 capture voice_is_playing ${ROOT}/game/tests/oracle/coverage/1/fixtures/emu_run2_f0194.bin.gz 800E6AF8 8
@@ -233,8 +233,8 @@ direct unlocks_msg_update ${ROOT}/game/battle/fixtures/battle_k1.bin.gz
 direct circuit_code_build ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8011418C
 direct circuit_stats_add ${ROOT}/game/battle/fixtures/battle_k1.bin.gz
 direct circuit_stats_add ${ROOT}/game/frontend/fixtures/players.bin.gz
-direct graphics_chunk_b ${ROOT}/game/battle/fixtures/battle_k1.bin.gz
-direct graphics_chunk_b ${ROOT}/game/frontend/fixtures/players.bin.gz
+direct profile_obstacle_stats_accumulate ${ROOT}/game/battle/fixtures/battle_k1.bin.gz
+direct profile_obstacle_stats_accumulate ${ROOT}/game/frontend/fixtures/players.bin.gz
 direct gfx_fill_screen ${COV1_PATCHED}/state00100000_f0286.bin 0x7
 direct unl_any_circuit ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x2
 direct unl_any_circuit ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-content_ts_t3.bin.gz 0x0
@@ -279,4 +279,4 @@ direct unl_engine_unlocked ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-con
 direct unl_car_unlocked ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x8002EB94 0x8013A838
 direct view_vec_clear ${ROOT}/game/tests/oracle/coverage/1/fixtures/emu_run2_f0194.bin.gz 0x20
 direct results_order_build ${ROOT}/game/frontend/fixtures/track.bin.gz 0x6
-direct graphics_chunk_b ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-modes_dbg_end.bin.gz
+direct profile_obstacle_stats_accumulate ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-modes_dbg_end.bin.gz

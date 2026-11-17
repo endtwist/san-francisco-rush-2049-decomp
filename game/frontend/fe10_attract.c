@@ -52,7 +52,7 @@ static int att_ctrl(u32 e, u32 st, u32 d)
                 f = pp_ld_u32(d + 0x10);
             }
             if (f & 0x100) {
-                CV(0x800BF394u, "i", "obj_sound_start_a", 1, A(e));
+                CV(0x800BF394u, "i", "anim_object_sound_start_a", 1, A(e));
                 f = pp_ld_u32(d + 0x10);
             }
             pp_st_u32(d + 0x10, f & 0xFFFFFEFFu);
@@ -60,7 +60,7 @@ static int att_ctrl(u32 e, u32 st, u32 d)
         }
         if (f & 0x400) {
             pp_st_u32(d + 0x10, f & 0xFFFFFAFFu);
-            CV(0x800BF394u, "i", "obj_sound_start_a", 1, A(e));
+            CV(0x800BF394u, "i", "anim_object_sound_start_a", 1, A(e));
             f = pp_ld_u32(d + 0x10);
         }
         pp_st_u32(d + 0x10, f & 0xFFFFFDFFu);
@@ -74,7 +74,7 @@ static int att_ctrl(u32 e, u32 st, u32 d)
             g |= 0x200400u;
             pp_st_u32(d + 0x10, g);
             if (!(g & 0x8000)) colour(e, 0x80142A7Au);
-            CV(0x800BF1C8u, "i", "obj_sound_start_b", 1, A(e));
+            CV(0x800BF1C8u, "i", "anim_object_sound_start_b", 1, A(e));
             return 1;
         }
     }
@@ -100,14 +100,14 @@ static int att_ctrl(u32 e, u32 st, u32 d)
             f |= 0x100000u;
             pp_st_u32(d + 0x10, f);
             if (!(f & 0x8000)) colour(e, 0x80142A78u);
-            CV(0x800BF394u, "i", "obj_sound_start_a", 1, A(e));
+            CV(0x800BF394u, "i", "anim_object_sound_start_a", 1, A(e));
         } else {
             f &= 0xFFEFFFFFu;
             pp_st_u32(d + 0x10, f);
             f |= 0x200000u;
             pp_st_u32(d + 0x10, f);
             if (!(f & 0x8000)) colour(e, 0x80142A7Au);
-            CV(0x800BF1C8u, "i", "obj_sound_start_b", 1, A(e));
+            CV(0x800BF1C8u, "i", "anim_object_sound_start_b", 1, A(e));
         }
     } else if (f & 0x200000) {
         f &= 0xFFDFFFFFu;
@@ -115,7 +115,7 @@ static int att_ctrl(u32 e, u32 st, u32 d)
         f |= 0x100000u;
         pp_st_u32(d + 0x10, f);
         if (!(f & 0x8000)) colour(e, 0x80142A78u);
-        CV(0x800BF394u, "i", "obj_sound_start_a", 1, A(e));
+        CV(0x800BF394u, "i", "anim_object_sound_start_a", 1, A(e));
     }
     return 0;
 }
@@ -124,7 +124,7 @@ static int att_ctrl(u32 e, u32 st, u32 d)
 static void att_sound(u32 d)
 {
     if (pp_ld_u32(d + 0x10) & 0x20)
-        CV(0x800B2D20u, "i", "listener_position_set", 1, A((u32)(s32)pp_ld_s16(d + 0x16)));
+        CV(0x800B2D20u, "i", "movcoll_restore_tag", 1, A((u32)(s32)pp_ld_s16(d + 0x16)));
 }
 
 /* the key steps of one frame; returns the current key's record */
@@ -148,7 +148,7 @@ static u32 att_keys(u32 e, u32 st, u32 d)
                 if (f & 0x4000) {
                     CV(0x800C085Cu, "ii", "anim_path_reset", 2, A(0), A(e));
                     stop = 1;
-                    CV(0x800BF1C8u, "i", "obj_sound_start_b", 1, A(e));
+                    CV(0x800BF1C8u, "i", "anim_object_sound_start_b", 1, A(e));
                 } else {
                     pp_st_u16(st + 0xE, (u16)(sf & 0xFFF7));
                     pp_st_u16(st + 0xE, (u16)((sf & 0xFFF7) | 4));
@@ -356,10 +356,10 @@ void anim_object_update(u32 task, u32 a1)
         CV(0x800C00E0u, "i", "att_rot", 1, A(e));
     }
     if (pp_ld_s8(fp + 0xCF) != 0) {
-        if (pp_ld_u32(d + 0x10) & 0x100) CV(0x800BF1C8u, "i", "obj_sound_start_b", 1, A(e));
-        else CV(0x800BF45Cu, "i", "obj_sound_update", 1, A(e));
+        if (pp_ld_u32(d + 0x10) & 0x100) CV(0x800BF1C8u, "i", "anim_object_sound_start_b", 1, A(e));
+        else CV(0x800BF45Cu, "i", "anim_object_sound_update", 1, A(e));
     } else {
-        CV(0x800BF1C8u, "i", "obj_sound_start_b", 1, A(e));
+        CV(0x800BF1C8u, "i", "anim_object_sound_start_b", 1, A(e));
     }
     u32 ty = 0x80117530u + (u32)(s32)pp_ld_s16(e + 0x10) * 0x30u;
     if (pp_ld_s16(ty + 0x14) != -1) {

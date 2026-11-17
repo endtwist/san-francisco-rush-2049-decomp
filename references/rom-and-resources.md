@@ -170,8 +170,8 @@ and nothing requests it.
 ### Who requests what
 
 Every resource load goes through `res_request` (0x80097798). A scan of all four code images finds 41
-direct calls to it and 6 more through the wrapper `resource_slot_clear` (0x800C9334,
-`game/memory/resource_slot_clear.c`), which requests a resource only if no slot holds it yet and
+direct calls to it and 6 more through the wrapper `res_ensure_active` (0x800C9334,
+`game/memory/res_ensure_active.c`), which requests a resource only if no slot holds it yet and
 then marks the slot active. The id expressions at those call sites are the ones in the table above.
 The only other way an id changes is the language swap `lang_res_swap` (0x800A501C,
 `game/save/lang_res_swap.c`), called from `lang_update` (0x800A510C, `game/frontend/lang_update.c`)
@@ -209,7 +209,7 @@ Loaded resources live in 64 slots of 20 bytes at 0x80156D38:
    the same heap kind. If one is found and its type flag is set, the slot's models are re-flipped to
    the current mirror state (`res_models_mirror_apply`, 0x800965BC), and that slot is returned.
 2. Otherwise the first slot with a null data word is cleared and given the id and heap kind. A buffer
-   of the decoded size rounded up to 32 bytes is allocated from the arena: `heap_alloc_clear`
+   of the decoded size rounded up to 32 bytes is allocated from the arena: `heap_handle_alloc`
    (0x800974EC) for a movable block, `heap_alloc` (0x80097470) otherwise. `res_slot_type_init`
    (0x800972C4) copies the type flag.
 3. With `async` set, the request waits until the loader thread is idle (queue 0x80035440), writes the
@@ -270,8 +270,8 @@ For each slot, `res_slot_fixup` stores the OBHD table pointer and count at 0x801
 TXHD table at 0x80151AE8 + 8*slot and the PLHD table at 0x80138670 + 8*slot. For level geometry
 (ids 101-119) it also stores the PTHD table at 0x801392D0 (count at 0x801392D4) and relocates the
 two pointers at +0x18 and +0x1C of each PTHD record. It adds the IMAG address to word +0x18 of every
-texture record and word +0x14 of every palette record. It also walks the TXLD display lists with `entity_cull_check` (0x80096A00,
-`game/objects/entity_cull_check.c`), which adds the IMAG address to the low 24 bits of every
+texture record and word +0x14 of every palette record. It also walks the TXLD display lists with `dl_image_addrs_rebase` (0x80096A00,
+`game/objects/dl_image_addrs_rebase.c`), which adds the IMAG address to the low 24 bits of every
 G_SETTIMG address and of every 0xE1 word that is followed by opcode 0x04.
 
 On the first load it also adds the data address to the two pointers (+0x20 and +0x24 of each level

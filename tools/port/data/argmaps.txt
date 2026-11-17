@@ -1,7 +1,7 @@
 # IPA argument maps for -O3 group-internal functions (oracle capture only;
 # the C port itself is unchanged). Source: the register-parameter notes in
 # each function's decomp header. NAME args=<one location per C parameter>
-speed_set args=f20,f22,s1,s2
+snd_master_volume_queue args=f20,f22,s1,s2
 game_load_overlay args=s0,k:0,a2,s1,k:0,s2,s3,s4
 trk_seg_local args=t0,a2,a3,a1
 heap_free args=a1,a2
@@ -13,11 +13,11 @@ trk_poly_mat args=a1,a0
 pad_stick_scale args=f12,f14,a0
 visual_show_set args=s0,a3
 flush_pending args=s0
-obj_sound_start_b args=s0
-engine_torque_calc args=s1
+anim_object_sound_start_b args=s0
+venue_object_node_activate args=s1
 asin_acos_kernel args=f16,a0
 visual_part_show_set args=t0,s0,a3
-physics_velocity_integrate_a args=s1,a1,s2,f20,f22,f24,a0
+car_spark_update args=s1,a1,s2,f20,f22,f24,a0
 text_style_defaults args=a0,a1,a2,a3,t0,t1,t2
 map_range_clamped args=f12,f14,f16,f18,f20
 road_graph_nearest args=t1,t2,a0,a3,t0
@@ -28,7 +28,7 @@ stunt_detect_roll args=t1
 car_anim_slot_init args=t0,t3
 car_trail_slot_init args=s1,s2
 heap_init args=t2,a1,a0
-profile_records_rebuild args=s1,s2
+profile_car_parts_default_set args=s1,s2
 trk_poly_test args=s4,s2,s6,s0,fp,s5,s7,f20
 phys_contact_apply args=s1,s2
 snd_params_set args=a0,f22,f24,f26,f28
@@ -43,9 +43,9 @@ music_start_selected args=t0
 # before written, linear from entry) against the C signature's o32 registers.
 prompt_box_mark_done args=a1,a2
 scan_tree args=t4,a0,t0
-sound_update_channel args=t0
-audio_pitch_adjust args=s0
-obj_sound_start_a args=s0
+text_font_tables_refresh args=t0
+snd_node_requeue_state3 args=s0
+anim_object_sound_start_a args=s0
 anim_path_reset args=a0,s3
 # integrate 2026-11-09: score / stunt helpers of race_stunt_frame
 # 0x800C2BE0 (race_stunt_frame group), already in test/capture_maps.txt for
@@ -53,7 +53,7 @@ anim_path_reset args=a0,s3
 stunt_award args=t1,a0,a1
 stunt_detect_wheelie args=s1
 # batch 15 lane F: ghost_slot_bind (menu item activate) reads its handle / back / select flags from
-# s1 / s0 / s3 (callers 0x800CC194, 0x800CC824, 0x800F6F10 set them before the jal); menu_item_value_get's port calls it.
+# s1 / s0 / s3 (callers 0x800CC194, 0x800CC824, 0x800F6F10 set them before the jal); ghost_slot_bind_back_select's port calls it.
 ghost_slot_bind args=s1,s0,s3
 # batch 15 lane F: pak_note_check_repair 0x800C7818 (menu item draw) takes the handle in fp and its flag in
 # the caller's sp+4 (0x800CCF8C / 0x800CCFA0 in profile_load set fp and sw 4(sp) before the jal).

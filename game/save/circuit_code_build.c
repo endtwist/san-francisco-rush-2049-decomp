@@ -7,8 +7,8 @@
  * and the byte at +7 (3 bits), then the 9-bit score of each of the six
  * entries of the ranking table at 0x80154450. The session is found through
  * the player's handle (player table 0x8014A118, current player byte
- * 0x801543D4). Beforehand it calls net_session_update and decrements the
- * s8 at 0x80154628; afterwards it passes arg0 to tournament_trophy_award.
+ * 0x801543D4). Beforehand it calls circuit_session_rebuild and decrements the
+ * s8 at 0x80154628; afterwards it passes arg0 to code_string_encode.
  *
  * ROM: 0x800F42C8 (240 bytes)
  */
@@ -25,7 +25,7 @@ void pp_circuit_code_build(s32 arg0)
         u32 temp_s0;
         s32 new_var;
         temp_s0 = (u32)(pp_ld_s32(pp_ld_u32(pp_ld_u32(pp_ld_u32(0x8014A160u + (u32)(pp_ld_u8(0x801543D4u) * 76) * 1u)) + 44 * 1u)) + 1780);
-        pp_call_v(0x800F34D8u, "", "net_session_update", 0);
+        pp_call_v(0x800F34D8u, "", "circuit_session_rebuild", 0);
         do
             {
                 pp_st_s8(0x80154628u, (s8)(pp_ld_s8(0x80154628u) - 1));
@@ -43,7 +43,7 @@ void pp_circuit_code_build(s32 arg0)
                         var_s0 += 76 * 1u;
                     }
                 while (var_s0 != 0x80154618u);
-                pp_call_v(0x800DC3F8u, "i", "tournament_trophy_award", 1, pp_ai((u32)arg0));
+                pp_call_v(0x800DC3F8u, "i", "code_string_encode", 1, pp_ai((u32)arg0));
             }
         while (0);
     }

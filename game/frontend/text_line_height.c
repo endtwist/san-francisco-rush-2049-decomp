@@ -8,7 +8,7 @@
 #include "pp_rt.h"
 
 static void pp_res_debug_hook(s32 a, s32 b, s32 c);
-static void pp_sound_update_channel(s32 force);
+static void pp_text_font_tables_refresh(s32 force);
 s16 pp_text_line_height(void);
 
 static
@@ -23,7 +23,7 @@ void pp_res_debug_hook(s32 a, s32 b, s32 c)
 }
 
 static
-void pp_sound_update_channel(s32 force)
+void pp_text_font_tables_refresh(s32 force)
 {
     {
         u32 b;
@@ -77,9 +77,9 @@ s16 pp_text_line_height(void)
 {
     {
         u8 first;
-        pp_sound_update_channel(0);
+        pp_text_font_tables_refresh(0);
         first = pp_ld_u8(pp_ld_u32(0x801497F0u) + 3 * 1u);
-        pp_sound_update_channel(0);
+        pp_text_font_tables_refresh(0);
         return (s16)(pp_ld_s8(0x80149B60u) + pp_ld_u8(pp_ld_u32(0x801497F0u) + 2 * 1u) + first);
     }
 }

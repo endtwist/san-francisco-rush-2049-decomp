@@ -328,7 +328,7 @@ void pp_ui_frame_draw(s32 arg0)
                                     {
                                         lines = pp_ld_s16(e + 28 /*.t1*/) - t + 1;
                                     }
-                                pp_call_v(0x80087A08u, "iiiiiiiiiii", "object_render", 11, pp_ai(pp_ld_u32(tex + 24 /*.image*/)), pp_ai(pp_ld_u8(tex + 21 /*.fmt*/)), pp_ai(pp_ld_u8(tex + 20 /*.siz*/)), pp_ai(pp_ld_u16(tex + 16 /*.width*/)), pp_ai(pp_ld_u16(tex + 18 /*.height*/)), pp_ai(0), pp_ai((u16)(pp_ld_u16(tex + 18 /*.height*/) - (t + lines))), pp_ai((u16)(sw - 1)), pp_ai((u16)(pp_ld_u16(tex + 18 /*.height*/) - t - 1)), pp_ai(0), pp_ai((u32)tile));
+                                pp_call_v(0x80087A08u, "iiiiiiiiiii", "tex_image_load_emit", 11, pp_ai(pp_ld_u32(tex + 24 /*.image*/)), pp_ai(pp_ld_u8(tex + 21 /*.fmt*/)), pp_ai(pp_ld_u8(tex + 20 /*.siz*/)), pp_ai(pp_ld_u16(tex + 16 /*.width*/)), pp_ai(pp_ld_u16(tex + 18 /*.height*/)), pp_ai(0), pp_ai((u16)(pp_ld_u16(tex + 18 /*.height*/) - (t + lines))), pp_ai((u16)(sw - 1)), pp_ai((u16)(pp_ld_u16(tex + 18 /*.height*/) - t - 1)), pp_ai(0), pp_ai((u32)tile));
                                 pp_call_v(0x80087110u, "iiiiii", "draw_tex_rect", 6, pp_ai((u32)x), pp_ai((u32)y), pp_ai((u32)(x + sw - 1)), pp_ai((u32)(y + lines - 1)), pp_ai((u32)(s32)pp_ld_s16(e + 26 /*.s0*/)), pp_ai((u32)(pp_ld_u16(tex + 18 /*.height*/) - t - lines)));
                                 if (pp_ld_s32(0x8002AFC4u) > 240)
                                     {
@@ -346,7 +346,7 @@ void pp_ui_frame_draw(s32 arg0)
                                     {
                                         lines = pp_ld_s16(e + 28 /*.t1*/) - t + 1;
                                     }
-                                pp_call_v(0x80087A08u, "iiiiiiiiiii", "object_render", 11, pp_ai(pp_ld_u32(tex + 24 /*.image*/)), pp_ai(pp_ld_u8(tex + 21 /*.fmt*/)), pp_ai(pp_ld_u8(tex + 20 /*.siz*/)), pp_ai(pp_ld_u16(tex + 16 /*.width*/)), pp_ai(pp_ld_u16(tex + 18 /*.height*/)), pp_ai(0), pp_ai((u16)t), pp_ai((u16)(sw - 1)), pp_ai((u16)(t + lines - 1)), pp_ai(0), pp_ai((u32)tile));
+                                pp_call_v(0x80087A08u, "iiiiiiiiiii", "tex_image_load_emit", 11, pp_ai(pp_ld_u32(tex + 24 /*.image*/)), pp_ai(pp_ld_u8(tex + 21 /*.fmt*/)), pp_ai(pp_ld_u8(tex + 20 /*.siz*/)), pp_ai(pp_ld_u16(tex + 16 /*.width*/)), pp_ai(pp_ld_u16(tex + 18 /*.height*/)), pp_ai(0), pp_ai((u16)t), pp_ai((u16)(sw - 1)), pp_ai((u16)(t + lines - 1)), pp_ai(0), pp_ai((u32)tile));
                                 pp_call_v(0x80087110u, "iiiiii", "draw_tex_rect", 6, pp_ai((u32)x), pp_ai((u32)y), pp_ai((u32)(x + sw - 1)), pp_ai((u32)(y + lines - 1)), pp_ai((u32)(s32)pp_ld_s16(e + 26 /*.s0*/)), pp_ai((u32)t));
                                 if (pp_ld_s32(0x8002AFC4u) > 240)
                                     {

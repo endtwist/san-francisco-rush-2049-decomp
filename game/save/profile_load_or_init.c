@@ -6,19 +6,19 @@
  * pak_note_delete. When there is no note a fresh profile is built with
  * profile_init.
  * Includes private copies of profile_load (ROM 0x800CCEFC), profile_init (ROM
- * 0x800CCCCC) and profile_records_rebuild (ROM 0x800C760C).
+ * 0x800CCCCC) and profile_car_parts_default_set (ROM 0x800C760C).
  *
  * ROM: 0x800CD058 (156 bytes)
  */
 #include "pp_rt.h"
 
-static void pp_profile_records_rebuild(u32 p, s32 idx);
+static void pp_profile_car_parts_default_set(u32 p, s32 idx);
 static void pp_profile_init(u32 h);
 static s32 pp_profile_load(u32 h);
 void pp_profile_load_or_init(u32 h);
 
 static
-void pp_profile_records_rebuild(u32 p, s32 idx)
+void pp_profile_car_parts_default_set(u32 p, s32 idx)
 {
     {
         pp_call_v(0x800C7578u, "iiii", "profile_car_part_set", 4, pp_ai(p), pp_ai((u8)idx), pp_ai(0), pp_ai((u32)pp_ld_s8(0x8011103Cu + (u32)idx * 1u)));
@@ -53,7 +53,7 @@ void pp_profile_init(u32 h)
         pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(pp_ld_u32(h) + 33 * 1u), pp_ai(data + 60 * 1u), pp_ai(11));
         for (i = 0; i < 13; i++)
             {
-                pp_profile_records_rebuild(h, i);
+                pp_profile_car_parts_default_set(h, i);
             }
         for (i = 0; i < 21; i++)
             {

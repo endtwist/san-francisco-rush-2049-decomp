@@ -1,5 +1,5 @@
 # coverage/1 IPA argument maps (same format as tools/port/data/argmaps.txt; applied to
 # coverage/1 case lines only). Each one read from the ROM entry code (tools/port/mdis.py).
-# scene_node_orient_place: -O3 group internal of physics_velocity_integrate_a; reads idx=a0,
+# scene_node_orient_place: -O3 group internal of car_spark_update; reads idx=a0,
 #   x/y/z=f12/f14/f16, nx/ny/nz=f20/f22/f24 (not o32: o32 would put floats after an int in a1-a3/stack)
 scene_node_orient_place args=a0,f12,f14,f16,f20,f22,f24

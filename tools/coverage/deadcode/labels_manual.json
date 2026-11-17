@@ -56,7 +56,7 @@
  },
  "ovl2:0x8038A400": {
   "theme": "stubs (compiled-out bodies)",
-  "label": "battle-HUD overlay entry stub (jr ra at the overlay base; called by input_aux_handler for game state 0x40000000, which the battle flow does not use)",
+  "label": "battle-HUD overlay entry stub (jr ra at the overlay base; called by fe_screen_dispatch for game state 0x40000000, which the battle flow does not use)",
   "interesting": ""
  },
  "game:0x800EE8B4": {

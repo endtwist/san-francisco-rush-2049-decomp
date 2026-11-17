@@ -3,10 +3,10 @@
 by scanning real RDRAM captures, for functions no captured caller reaches
 (their ROM callers are unported and never take the branch in any capture).
 Writes cases_struct.txt (no perturbation; run by oracle2 because the
-audio_pitch_adjust lines need direct args=s0: its ROM code takes n in $s0,
+snd_node_requeue_state3 lines need direct args=s0: its ROM code takes n in $s0,
 `sw t6,16(s0)` at entry, an IPA register parameter).
 
-  audio_pitch_adjust(n): n = a node of one of the game's doubly linked lists
+  snd_node_requeue_state3(n): n = a node of one of the game's doubly linked lists
       whose nodes carry their owner list at +8 (List: u8 indirect, u8 doubly,
       s32 count, head, tail; found by scanning 0x80100000-0x80200000 for
       headers whose head and tail point back) — the function moves n into the
@@ -47,7 +47,7 @@ def main():
         def w(a):
             return words[(a & 0x7FFFFF) >> 2]
         dp = '${ROOT}/' + p
-        # audio_pitch_adjust: direct doubly lists with back-pointing nodes
+        # snd_node_requeue_state3: direct doubly lists with back-pointing nodes
         nlists = 0
         for off in range(0x100000, 0x200000, 4):
             a = 0x80000000 | off
@@ -62,7 +62,7 @@ def main():
             while n and len(nodes) < c + 2 and 0x80000000 <= n < 0x80800000:
                 nodes.append(n); n = w(n)
             for nd in dict.fromkeys([nodes[0], nodes[len(nodes) // 2], nodes[-1]]):
-                out.append('direct audio_pitch_adjust %s 0x%08X args=s0  # node of list %08X (%d nodes)' % (dp, nd, a, c))
+                out.append('direct snd_node_requeue_state3 %s 0x%08X args=s0  # node of list %08X (%d nodes)' % (dp, nd, a, c))
             nlists += 1
         # no_catchup: objects of the indirect pool list at 0x801460E0
         pool = 0x801460E0

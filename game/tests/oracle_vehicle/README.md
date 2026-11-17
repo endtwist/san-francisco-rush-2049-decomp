@@ -14,7 +14,7 @@ gen/registry.c        GENERATED pp_call registry of these ports (sorted by addr)
 gen/sources.mk        GENERATED build list
 overrides/<name>.c    host-C hand fixes (replace gen/<name>.c in the build and the
                       registry: tools/port2/vehicle/assemble.py). One so far:
-                      entity_physics_update (the 0x8038A408 overlay call's second
+                      explosion_flipbook_update (the 0x8038A408 overlay call's second
                       argument). Hand decompilations live as IDO-style
                       C in tools/port2/vehicle/hand/ and go through the same transform
 test/cases_designed.txt  hand-designed lines (shared-driver evidence step of test.sh)

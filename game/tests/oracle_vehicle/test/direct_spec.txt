@@ -6,13 +6,13 @@
 # the arguments are the values the ROM call sites pass (noted per line).
 # Dumps where the ROM itself faults are INVALID (no evidence), not FAIL.
 # NAME MODE(direct|diros) ARG...
-assign_drones diros
-world_collision_response diros
+race_stats_commit_mode2 diros
+frame_task_submit diros
 video_options_screen diros
-countdown_handler diros
+controller_missing_ticker diros
 finish_state_alt diros
 camera_position_update diros
-camera_transform diros
+voices_update diros
 ghost_race_setup diros
 # ctrl_map_entry_valid(s8 car): func_800D91A0 passes the player index (sra 24 of a byte)
 ctrl_map_entry_valid diros 0

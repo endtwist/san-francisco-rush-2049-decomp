@@ -40,7 +40,7 @@ void pp_pak_note_load(u32 node, s32 offset, s32 size)
                 return;
             }
         file = 0x80144030u + port * 772 * 1u + index * 40 * 1u;
-        h = pp_call_i(0x800974ECu, "ii", "heap_alloc_clear", 2, pp_ai(0), pp_ai(pp_ld_u16(file + 136 * 1u) + pp_ld_u32(req + 64 * 1u)));
+        h = pp_call_i(0x800974ECu, "ii", "heap_handle_alloc", 2, pp_ai(0), pp_ai(pp_ld_u16(file + 136 * 1u) + pp_ld_u32(req + 64 * 1u)));
         pp_st_u32(req + 72 * 1u, h);
         pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(pp_ld_u32(h) + pp_ld_u32(req + 64 * 1u)), pp_ai(0), pp_ai(pp_ld_u16(file + 136 * 1u)));
         pp_call_v(0x800084E0u, "ii", "osInvalDCache", 2, pp_ai(pp_ld_u32(pp_ld_u32(req + 72 * 1u))), pp_ai((u32)pp_ld_s32(req + 64 * 1u)));
