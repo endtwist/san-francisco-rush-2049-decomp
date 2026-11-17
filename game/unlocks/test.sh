@@ -1,5 +1,5 @@
 #!/bin/sh
-# gamecore/unlocks/test.sh — unlock system + cheats (docs/054).
+# game/unlocks/test.sh — unlock system + cheats (docs/054).
 #  1. ROM differential oracle (test/oracle.c): decompiled C vs the original
 #     MIPS code (main + ovl1, from fixtures/base_carselect.gcfx.gz) run in the
 #     mipsi interpreter, whole-RDRAM byte compare + callee-sequence compare

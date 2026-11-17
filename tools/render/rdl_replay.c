@@ -21,7 +21,7 @@
  * (record +0x20 + 16*level; record +0 = OBJS name).
  *
  * Validation: the emitted stream sequence is compared with the object-call
- * sequence the frame's display list actually contains (gamecore/render
+ * sequence the frame's display list actually contains (game/render
  * interpreter, every G_DL into an identified stream, in execution order), for
  * each gfx task in the dump. A match means the decompiled driver, run on the
  * frame's state, emitted exactly the frame's objects at exactly the frame's
@@ -40,15 +40,15 @@
 #include <setjmp.h>
 #include <zlib.h>
 
-void pp_func_8009F058(s32 view, u32 eye);   /* gamecore/wave2/loop/gen/func_8009F058.c */
-void trk_mem_attach(u8 *image);              /* gamecore/track/track_mem.c */
+void pp_func_8009F058(s32 view, u32 eye);   /* game/render/func_8009F058.c */
+void trk_mem_attach(u8 *image);              /* game/track/track_mem.c */
 extern jmp_buf *pp_fault_jmp;
 extern char pp_fault_msg[200];
-extern long pp_shim_unported_calls;          /* gamecore/ported/shims: loud-stub fall-throughs */
+extern long pp_shim_unported_calls;          /* game/runtime/shims: loud-stub fall-throughs */
 extern long pp_shim_calls;                   /* libultra/libc host shims (gu*, memcpy) */
 
 /* 0x8009EBC0 (per-road-stretch scenery mask) has no generated port; its hand
- * port is gamecore/track trk_scenery_cull, reached through the render lane's
+ * port is game/track trk_scenery_cull, reached through the render lane's
  * host-view wrapper (rdl_hostcull.c) so the widescreen force_all decision is
  * applied at the ROM call site. Installed as a hand-port dispatch target
  * (pp_hand_table: hand ports are primary). */

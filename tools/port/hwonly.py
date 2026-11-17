@@ -58,8 +58,8 @@ Library (tools/port/report.py, dumps/fe12/rows.py, tools/coverage/reachmap.py):
   excluded(addr, uncovered) -> number of tagged outcomes of addr that are uncovered (a tagged outcome the
         oracle DID cover is not excluded: the emulator produced it, so the tag is contradicted and counted
         in `contradicted(...)`)
-Code bytes: de-swapped RDRAM dumps (static + ovl1: gamecore/frontend/fixtures/track.bin.gz, else car.bin.gz;
-ovl2: gamecore/battle/fixtures/battle_start.bin.gz). Analysis tool only (local dumps; the TSV is the record)."""
+Code bytes: de-swapped RDRAM dumps (static + ovl1: game/frontend/fixtures/track.bin.gz, else car.bin.gz;
+ovl2: game/battle/fixtures/battle_start.bin.gz). Analysis tool only (local dumps; the TSV is the record)."""
 import glob, gzip, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -69,7 +69,7 @@ OVL_LO = 0x8038A400
 COLS = ['addr', 'branch_pc', 'outcome', 'reason', 'method']
 
 # KSEG1 hardware status registers and the bits that are DMA-busy / error status (never produced by the
-# oracle's mipsi: every KSEG1 read returns 0, gamecore/ported/rt/mipsi.c addr_ok)
+# oracle's mipsi: every KSEG1 read returns 0, game/runtime/mipsi.c addr_ok)
 HWREG = {
     0xA4600010: ('PI_STATUS', 0x7),          # DMA busy | IO busy | error
     0xA4800018: ('SI_STATUS', 0xB),          # DMA busy | IO read busy | DMA error
@@ -97,8 +97,8 @@ _MEM = {}
 
 def mem(image):
     if image not in _MEM:
-        cands = {'ovl2': ['gamecore/battle/fixtures/battle_start.bin.gz', 'gamecore/battle/fixtures/battle_k1.bin.gz']}.get(
-            image, ['gamecore/frontend/fixtures/track.bin.gz', 'gamecore/frontend/fixtures/car.bin.gz'])
+        cands = {'ovl2': ['game/battle/fixtures/battle_start.bin.gz', 'game/battle/fixtures/battle_k1.bin.gz']}.get(
+            image, ['game/frontend/fixtures/track.bin.gz', 'game/frontend/fixtures/car.bin.gz'])
         _MEM[image] = [_load_dump(os.path.join(ROOT, p)) for p in cands if os.path.exists(os.path.join(ROOT, p))]
     return _MEM[image]
 
@@ -144,7 +144,7 @@ def f(w):
 
 
 def is_cbr(w):
-    """the oracle's conditional-branch rule (gamecore/ported/rt/oracle.c analyze)"""
+    """the oracle's conditional-branch rule (game/runtime/oracle.c analyze)"""
     d = f(w); op, rs, rt = d['op'], d['rs'], d['rt']
     if op in (4, 0x14, 5, 0x15) and rs != rt: return True
     if op in (6, 7, 0x16, 0x17) and rs != 0: return True
@@ -387,7 +387,7 @@ def fpe_outcomes(ws, base):
     (the U/O/Z/V flags; inexact excluded) and `beq(l) x, $zero` / `bne(l) x, $zero`. The outcome taken when the
     flags are non-zero needs the conversion to set O or V, but on the R4300 an out-of-range or NaN cvt.w raises the
     unmaskable Unimplemented Operation exception instead of setting a flag (libultra __osException -> panic), and
-    U/Z cannot come from a conversion; the arm is never reached alive (gamecore/ported/rt/mipsi.c models the trap).
+    U/Z cannot come from a conversion; the arm is never reached alive (game/runtime/mipsi.c models the trap).
     The second conversion of IDO's unsigned sequence lies inside that arm (classify: `arm`)."""
     out = {}
 
@@ -1001,7 +1001,7 @@ def scan(gcb, fe10_unc=None, fe10_log=None, extra=()):
     lacking = sorted(pt for pt, n in have_rows.items() if not inputs.get(pt))
     if lacking:
         print('hwonly: REFUSED: build dir %s has no uncovered-branch list for %s, which %s mechanical rows in %s; '
-              'a scan would delete them. Run those suites in this build dir first (GC_BUILD_DIR=%s bash gamecore/run_all.sh; '
+              'a scan would delete them. Run those suites in this build dir first (GC_BUILD_DIR=%s bash game/run_all.sh; '
               'wave1 = ported, wave2/<b> = wave2/<b>, fe10 = frontend), or scan a build dir that has them. hwonly.tsv unchanged.' % (
                   gcb, ', '.join('%s (%d rows)' % (pt, have_rows[pt]) for pt in lacking), 'has' if len(lacking) == 1 else 'have',
                   os.path.relpath(TSV, ROOT), gcb), file=sys.stderr)
@@ -1080,7 +1080,7 @@ def main():
         return
     def opt(k, d=None):
         return a[a.index(k) + 1] if k in a else d
-    gcb = opt('--gcb', os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'gamecore-build')))
+    gcb = opt('--gcb', os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'game-build')))
     extra = [int(x, 16) for x in (opt('--addrs', '') or '').split(',') if x]
     scan(gcb.rstrip('/'), opt('--fe10'), opt('--fe10-log', os.path.join(gcb, 'logs/frontend.log')), extra)
 

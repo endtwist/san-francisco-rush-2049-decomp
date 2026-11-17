@@ -1,7 +1,7 @@
 #!/bin/sh
-# gamecore/ported/shims/test.sh — validation of the host shims (docs/060).
-# Runs from any cwd. Not picked up by gamecore/run_all.sh (one level deeper
-# than gamecore/*/test.sh); gamecore/ported/test.sh may call it (owner's call).
+# game/runtime/shims/test.sh — validation of the host shims (docs/060).
+# Runs from any cwd. Not picked up by game/run_all.sh (one level deeper
+# than gamecore/*/test.sh); game/tests/oracle/test.sh may call it (owner's call).
 #
 #  1. regenerate-check: gen/*.c must equal what gen_shims.py produces now
 #     (skipped with a note when clang / the decomp checkout are missing);

@@ -2,7 +2,7 @@
  * audio task and forwards all work to the real RSP plugin ($M64REC_RSP, default
  * Homebrew mupen64plus-rsp-hle).
  *
- * Purpose: a validation dataset for the high-level mixer (gamecore/audio/
+ * Purpose: a validation dataset for the high-level mixer (game/audio/
  * mixer.c, docs/063). For each audio task (OSTask type 2) it writes the
  * CPU->RSP inputs the game built in RDRAM (SFD blocks, the per-voice codebook
  * and sample-cache bytes the voices point at, the state block and delay-effect

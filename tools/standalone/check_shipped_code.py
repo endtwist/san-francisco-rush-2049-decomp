@@ -36,7 +36,7 @@ def inventory():
         if len(c) > 2:
             a = int(c[0], 16); rs[a] = max(rs.get(a, 0), a + int(c[1]))
     pat = re.compile(r'\{\s*"\w+",\s*0x([89][0-9A-Fa-f]{7})u?,')
-    for f in glob.glob(os.path.join(ROOT, 'gamecore', '**', '*.c'), recursive=True):
+    for f in glob.glob(os.path.join(ROOT, 'game', '**', '*.c'), recursive=True):
         try:
             t = open(f, errors='replace').read()
         except OSError:

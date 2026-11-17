@@ -9,7 +9,7 @@
 #include <stddef.h>
 #include "gl.h"
 
-/* ---- RDLF v1 packed frame (RHLEDrawList.swift; layout gamecore/render/rdl_pack.c) ---- */
+/* ---- RDLF v1 packed frame (RHLEDrawList.swift; layout game/render/rdl_pack.c) ---- */
 
 typedef struct {
     int fmt, siz, pal, cms, cmt, masks, maskt, shifts, shiftt;

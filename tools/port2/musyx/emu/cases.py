@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""tools/port2/musyx/emu/cases.py [--max N] — gamecore/wave2/musyx/cases_entry.txt from the
+"""tools/port2/musyx/emu/cases.py [--max N] — game/tests/oracle_musyx/cases_entry.txt from the
 real function-entry captures of the musyx capture emulator (/tmp/m64-w2-musyx/cap/<session>/
 NAME_<k>.bin.gz + .regs, written by w2cap; tools/port2/musyx/emu/run_session.sh).
 One `entry` line per capture (at most N per function, default 6, spread over sessions),
-with the function's IPA args map from gamecore/wave2/musyx/argmaps.txt. Paths are written as
+with the function's IPA args map from game/tests/oracle_musyx/argmaps.txt. Paths are written as
 ${W2CAP}/... (oracle_w2 expands it; default /tmp/m64-w2-musyx/cap; lines are skipped when the
 captures are absent)."""
 import os, re, sys

@@ -1,4 +1,4 @@
-# gamecore/ported/test/cases_gate_live.txt — states from the app's live runs (docs/073 sec. 8), gating
+# game/tests/oracle/test/cases_gate_live.txt — states from the app's live runs (docs/073 sec. 8), gating
 # (gather_cases.py globs test/cases_gate*.txt). Same rules as every case: ROM (mipsi) and port run
 # from the identical state and must agree.
 #

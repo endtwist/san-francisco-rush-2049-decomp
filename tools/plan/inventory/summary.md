@@ -50,7 +50,7 @@ Subsystem is a guess; `subsystem_provenance` gives the rule that fired, in this 
 
 | subsystem | functions | KB | matched | standalone/prov/draft | unmatched | unmatched KB | gamecore validated* | provenance mix |
 |---|---|---|---|---|---|---|---|---|
-| audio | 425 | 94.3 | 242 | 2 | 181 | 65.8 | 1 | weak 420, gamecore/audio/STATUS.md 4, name 1 |
+| audio | 425 | 94.3 | 242 | 2 | 181 | 65.8 | 1 | weak 420, game/audio/STATUS.md 4, name 1 |
 | libultra | 155 | 35.1 | 114 | 18 | 23 | 5.4 | 0 | decomp docs/progress.csv 139, name 12, lock path 3 |
 | libm | 8 | 8.0 | 7 | 1 | 0 | 0.0 | 0 | decomp docs/progress.csv 8 |
 | inflate | 16 | 7.7 | 6 | 8 | 2 | 1.6 | 0 | decomp docs/progress.csv 16 |
@@ -58,8 +58,8 @@ Subsystem is a guess; `subsystem_provenance` gives the rule that fired, in this 
 | render | 8 | 2.8 | 8 | 0 | 0 | 0.0 | 0 | decomp docs/progress.csv 7, src 1 |
 | libc | 9 | 1.7 | 6 | 2 | 1 | 0.3 | 0 | decomp docs/progress.csv 7, name 2 |
 | libgcc | 17 | 1.1 | 0 | 16 | 1 | 0.1 | 0 | decomp docs/progress.csv 17 |
-| objects | 1 | 0.4 | 1 | 0 | 0 | 0.0 | 1 | gamecore/objects/STATUS.md 1 |
-| physics | 1 | 0.4 | 1 | 0 | 0 | 0.0 | 1 | gamecore/physics/STATUS.md 1 |
+| objects | 1 | 0.4 | 1 | 0 | 0 | 0.0 | 1 | game/objects/STATUS.md 1 |
+| physics | 1 | 0.4 | 1 | 0 | 0 | 0.0 | 1 | game/physics/STATUS.md 1 |
 | unknown | 5 | 0.2 | 2 | 0 | 3 | 0.2 | 0 | none 5 |
 
 ### game
@@ -67,23 +67,23 @@ Subsystem is a guess; `subsystem_provenance` gives the rule that fired, in this 
 | subsystem | functions | KB | matched | standalone/prov/draft | unmatched | unmatched KB | gamecore validated* | provenance mix |
 |---|---|---|---|---|---|---|---|---|
 | unknown | 428 | 159.1 | 333 | 6 | 89 | 95.9 | 0 | none 428 |
-| physics | 102 | 48.8 | 81 | 11 | 10 | 9.5 | 11 | name 46, neighbors 41, gamecore/physics/STATUS.md 13 |
+| physics | 102 | 48.8 | 81 | 11 | 10 | 9.5 | 11 | name 46, neighbors 41, game/physics/STATUS.md 13 |
 | audio | 143 | 40.5 | 109 | 21 | 13 | 8.4 | 0 | name 75, neighbors 47, lock group 15 |
-| objects | 53 | 34.7 | 41 | 9 | 3 | 0.9 | 11 | name 22, gamecore/objects/STATUS.md 22, neighbors 6 |
-| frontend | 87 | 32.7 | 66 | 9 | 12 | 15.7 | 6 | name 32, neighbors 29, gamecore/frontend/STATUS.md 15 |
+| objects | 53 | 34.7 | 41 | 9 | 3 | 0.9 | 11 | name 22, game/objects/STATUS.md 22, neighbors 6 |
+| frontend | 87 | 32.7 | 66 | 9 | 12 | 15.7 | 6 | name 32, neighbors 29, game/frontend/STATUS.md 15 |
 | render | 44 | 31.1 | 32 | 6 | 6 | 3.7 | 0 | name 30, neighbors 6, lock group 4 |
-| modes | 42 | 30.5 | 27 | 7 | 8 | 4.5 | 8 | gamecore/modes/STATUS.md 20, name 11, neighbors 9 |
+| modes | 42 | 30.5 | 27 | 7 | 8 | 4.5 | 8 | game/modes/STATUS.md 20, name 11, neighbors 9 |
 | camera | 37 | 24.5 | 30 | 4 | 3 | 3.5 | 0 | name 29, neighbors 5, lock group 3 |
 | game_loop | 60 | 22.9 | 46 | 7 | 7 | 7.2 | 0 | weak 37, name 22, neighbors 1 |
-| track | 38 | 22.5 | 30 | 5 | 3 | 2.4 | 19 | gamecore/track/STATUS.md 22, name 10, neighbors 6 |
+| track | 38 | 22.5 | 30 | 5 | 3 | 2.4 | 19 | game/track/STATUS.md 22, name 10, neighbors 6 |
 | ai | 37 | 22.0 | 22 | 10 | 5 | 4.6 | 0 | neighbors 11, name 8, src 7 |
-| race | 45 | 20.5 | 35 | 3 | 7 | 4.4 | 15 | name 23, gamecore/race/STATUS.md 15, neighbors 7 |
-| input | 29 | 16.2 | 19 | 3 | 7 | 8.8 | 8 | name 15, gamecore/input/STATUS.md 9, lock group 3 |
-| hud | 9 | 10.1 | 5 | 4 | 0 | 0.0 | 3 | name 6, gamecore/hud/STATUS.md 3 |
+| race | 45 | 20.5 | 35 | 3 | 7 | 4.4 | 15 | name 23, game/race/STATUS.md 15, neighbors 7 |
+| input | 29 | 16.2 | 19 | 3 | 7 | 8.8 | 8 | name 15, game/input/STATUS.md 9, lock group 3 |
+| hud | 9 | 10.1 | 5 | 4 | 0 | 0.0 | 3 | name 6, game/hud/STATUS.md 3 |
 | effects | 16 | 8.1 | 9 | 5 | 2 | 1.2 | 0 | name 12, lock group 2, src 1 |
 | multiplayer | 5 | 7.0 | 5 | 0 | 0 | 0.0 | 0 | lock group 2, name 2, neighbors 1 |
 | inflate | 11 | 6.4 | 11 | 0 | 0 | 0.0 | 0 | lock group 11 |
-| battle | 6 | 4.1 | 4 | 0 | 2 | 3.3 | 2 | name 3, gamecore/battle/STATUS.md 3 |
+| battle | 6 | 4.1 | 4 | 0 | 2 | 3.3 | 2 | name 3, game/battle/STATUS.md 3 |
 | memory_res | 15 | 3.1 | 15 | 0 | 0 | 0.0 | 0 | lock group 7, name 7, decomp docs/memory_system_mapping.md 1 |
 | math | 7 | 2.5 | 7 | 0 | 0 | 0.0 | 0 | name 5, lock group 2 |
 | boot_sched | 2 | 0.6 | 2 | 0 | 0 | 0.0 | 0 | name 2 |
@@ -92,13 +92,13 @@ Subsystem is a guess; `subsystem_provenance` gives the rule that fired, in this 
 
 | subsystem | functions | KB | matched | standalone/prov/draft | unmatched | unmatched KB | gamecore validated* | provenance mix |
 |---|---|---|---|---|---|---|---|---|
-| frontend | 193 | 149.4 | 0 | 14 | 179 | 145.9 | 9 | image 162, gamecore/frontend/STATUS.md 26, gamecore/debugmenu/STATUS.md 5 |
+| frontend | 193 | 149.4 | 0 | 14 | 179 | 145.9 | 9 | image 162, game/frontend/STATUS.md 26, game/debugmenu/STATUS.md 5 |
 
 ### ovl2
 
 | subsystem | functions | KB | matched | standalone/prov/draft | unmatched | unmatched KB | gamecore validated* | provenance mix |
 |---|---|---|---|---|---|---|---|---|
-| battle | 49 | 37.8 | 0 | 8 | 41 | 36.2 | 42 | gamecore/battle/STATUS.md 49 |
+| battle | 49 | 37.8 | 0 | 8 | 41 | 36.2 | 42 | game/battle/STATUS.md 49 |
 
 ## Top unmatched-and-undecompiled functions by size
 
@@ -108,48 +108,48 @@ Pool: 561 functions, 404,292 B (534 outside library subsystems, 396,808 B).
 
 | # | image | addr | size | name | subsystem (provenance) | gamecore | depth | callers | reach |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | ovl2 | 0x8038AA8C | 7,812 | func_8038AA8C | battle (gamecore/battle/STATUS.md) | not-ported | 4 | 0 | address-taken |
-| 2 | ovl1 | 0x803A1EAC | 7,104 | func_803A1EAC | frontend (gamecore/frontend/STATUS.md) | t3-validated-paths | 22 | 1 | called |
+| 1 | ovl2 | 0x8038AA8C | 7,812 | func_8038AA8C | battle (game/battle/STATUS.md) | not-ported | 4 | 0 | address-taken |
+| 2 | ovl1 | 0x803A1EAC | 7,104 | func_803A1EAC | frontend (game/frontend/STATUS.md) | t3-validated-paths | 22 | 1 | called |
 | 3 | game | 0x8009F058 | 5,228 | func_8009F058 | unknown (none) | - | 6 | 1 | called |
 | 4 | ovl1 | 0x8038CD14 | 4,824 | func_8038CD14 | frontend (image) | t3-mechanical | 15 | 1 | called |
 | 5 | ovl1 | 0x803A5948 | 4,320 | func_803A5948 | frontend (image) | t3-mechanical | 18 | 0 | address-taken |
-| 6 | ovl1 | 0x80394DD8 | 4,156 | func_80394DD8 | frontend (gamecore/frontend/STATUS.md) | t3-validated-paths | 2 | 1 | called |
+| 6 | ovl1 | 0x80394DD8 | 4,156 | func_80394DD8 | frontend (game/frontend/STATUS.md) | t3-validated-paths | 2 | 1 | called |
 | 7 | ovl1 | 0x8039EF08 | 4,092 | func_8039EF08 | frontend (image) | t3-mechanical | 17 | 1 | called |
 | 8 | game | 0x800D91A0 | 3,860 | func_800D91A0 | unknown (none) | source-only | 21 | 3 | called |
 | 9 | static | 0x800268D0 | 3,840 | func_800268D0 | audio (weak: address range, docs/046-audio.md:42) | - | 2 | 1 | called |
 | 10 | ovl1 | 0x803A0FD8 | 3,796 | func_803A0FD8 | frontend (image) | t3-mechanical | 21 | 1 | called |
-| 11 | ovl1 | 0x8038E5DC | 3,704 | func_8038E5DC | frontend (gamecore/frontend/STATUS.md) | t3-validated-paths | 22 | 1 | called |
-| 12 | ovl1 | 0x803A44FC | 3,668 | func_803A44FC | frontend (gamecore/frontend/STATUS.md) | t3-validated-paths | 17 | 0 | address-taken |
+| 11 | ovl1 | 0x8038E5DC | 3,704 | func_8038E5DC | frontend (game/frontend/STATUS.md) | t3-validated-paths | 22 | 1 | called |
+| 12 | ovl1 | 0x803A44FC | 3,668 | func_803A44FC | frontend (game/frontend/STATUS.md) | t3-validated-paths | 17 | 0 | address-taken |
 | 13 | ovl1 | 0x803A9088 | 3,668 | func_803A9088 | frontend (image) | t3-mechanical | 17 | 1 | called |
 | 14 | game | 0x800ADD58 | 3,580 | input_deadzone_apply | input (name:input_deadzone_apply) | source-only | 3 | 3 | called |
 | 15 | game | 0x80102F30 | 3,560 | func_80102F30 | unknown (none) | - | 18 | 0 | address-taken |
 | 16 | ovl1 | 0x803915E8 | 3,528 | func_803915E8 | frontend (image) | t3-mechanical | 2 | 1 | called |
-| 17 | ovl1 | 0x803A7B58 | 3,196 | func_803A7B58 | frontend (gamecore/frontend/STATUS.md) | t3-validated-paths | 17 | 1 | called |
+| 17 | ovl1 | 0x803A7B58 | 3,196 | func_803A7B58 | frontend (game/frontend/STATUS.md) | t3-validated-paths | 17 | 1 | called |
 | 18 | static | 0x80012D18 | 3,148 | func_80012D18 | audio (weak: address range, docs/046-audio.md:42) | - | 2 | 1 | called |
 | 19 | game | 0x800DEF68 | 2,976 | mode_select_handler | frontend (name:mode_select_handler) | - | 7 | 1 | called |
 | 20 | ovl1 | 0x803923B0 | 2,936 | func_803923B0 | frontend (image) | t3-mechanical | 3 | 1 | called |
 | 21 | ovl1 | 0x8039D6A4 | 2,908 | func_8039D6A4 | frontend (image) | t3-mechanical | 2 | 1 | called |
 | 22 | ovl1 | 0x803A0498 | 2,880 | func_803A0498 | frontend (image) | t3-mechanical | 16 | 2 | called |
-| 23 | ovl1 | 0x80396FA0 | 2,872 | func_80396FA0 | frontend (gamecore/frontend/STATUS.md) | t3-validated-paths | 15 | 1 | called |
+| 23 | ovl1 | 0x80396FA0 | 2,872 | func_80396FA0 | frontend (game/frontend/STATUS.md) | t3-validated-paths | 15 | 1 | called |
 | 24 | ovl1 | 0x803AA3D8 | 2,868 | func_803AA3D8 | frontend (image) | t3-mechanical | 17 | 1 | called |
 | 25 | ovl1 | 0x8039A4D4 | 2,864 | func_8039A4D4 | frontend (image) | t3-mechanical | 2 | 1 | called |
 | 26 | static | 0x8001A658 | 2,812 | func_8001A658 | audio (weak: address range, docs/046-audio.md:42) | - | 6 | 1 | called |
 | 27 | static | 0x80023E9C | 2,796 | func_80023E9C | audio (weak: address range, docs/046-audio.md:42) | - | 5 | 1 | called |
 | 28 | game | 0x800D816C | 2,796 | func_800D816C | ai (neighbors) | - | 2 | 1 | called |
 | 29 | game | 0x80100E58 | 2,732 | func_80100E58 | unknown (none) | - | 16 | 1 | called |
-| 30 | game | 0x800FBF88 | 2,672 | countdown | frontend (gamecore/frontend/STATUS.md) | t3-validated-paths | 24 | 1 | called |
-| 31 | ovl1 | 0x803AECE4 | 2,656 | func_803AECE4 | frontend (gamecore/frontend/STATUS.md) | t3-validated-paths | 17 | 0 | address-taken |
-| 32 | game | 0x8010C974 | 2,636 | func_8010C974 | battle (gamecore/battle/STATUS.md) | not-ported | 7 | 0 | address-taken |
+| 30 | game | 0x800FBF88 | 2,672 | countdown | frontend (game/frontend/STATUS.md) | t3-validated-paths | 24 | 1 | called |
+| 31 | ovl1 | 0x803AECE4 | 2,656 | func_803AECE4 | frontend (game/frontend/STATUS.md) | t3-validated-paths | 17 | 0 | address-taken |
+| 32 | game | 0x8010C974 | 2,636 | func_8010C974 | battle (game/battle/STATUS.md) | not-ported | 7 | 0 | address-taken |
 | 33 | ovl1 | 0x8038BBB4 | 2,616 | func_8038BBB4 | frontend (image) | t3-mechanical | 2 | 1 | called |
 | 34 | ovl1 | 0x80395E8C | 2,604 | func_80395E8C | frontend (image) | t3-mechanical | 16 | 1 | called |
 | 35 | game | 0x800DD4AC | 2,552 | control_settings | frontend (name:title_screen_handler) | - | 17 | 2 | called |
-| 36 | game | 0x800CA3B4 | 2,544 | playgame_state_change | frontend (gamecore/frontend/STATUS.md) | t3-validated-paths | 20 | 2 | called |
+| 36 | game | 0x800CA3B4 | 2,544 | playgame_state_change | frontend (game/frontend/STATUS.md) | t3-validated-paths | 20 | 2 | called |
 | 37 | game | 0x80103D28 | 2,516 | func_80103D28 | unknown (none) | - | 16 | 1 | called |
 | 38 | game | 0x80105EA8 | 2,508 | func_80105EA8 | unknown (none) | - | 16 | 0 | address-taken |
 | 39 | game | 0x8010F218 | 2,444 | func_8010F218 | unknown (none) | - | 17 | 0 | address-taken |
 | 40 | game | 0x80104B14 | 2,404 | func_80104B14 | unknown (none) | - | 16 | 1 | called |
 | 41 | game | 0x800E398C | 2,396 | func_800E398C | physics (neighbors) | source-only | 2 | 1 | called |
-| 42 | ovl2 | 0x80391B00 | 2,380 | func_80391B00 | battle (gamecore/battle/STATUS.md) | not-ported | 5 | 1 | called |
+| 42 | ovl2 | 0x80391B00 | 2,380 | func_80391B00 | battle (game/battle/STATUS.md) | not-ported | 5 | 1 | called |
 | 43 | game | 0x800DA2C0 | 2,316 | func_800DA2C0 | unknown (none) | - | 2 | 1 | called |
 | 44 | ovl1 | 0x8039E444 | 2,268 | func_8039E444 | frontend (image) | t3-mechanical | 5 | 1 | called |
 | 45 | game | 0x80097CA0 | 2,228 | camera_transform | camera (name:camera_transform) | - | 9 | 2 | called |

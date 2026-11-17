@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """tools/refactor/run.py -- run rush-rewrite over a tree (or some files) in parallel (docs/131).
 
-  run.py --tree DIR/gamecore [--passes stmtexpr,casts,parens,hexfloat] [--rename map.tsv]
+  run.py --tree DIR/game [--passes stmtexpr,casts,parens,hexfloat] [--rename map.tsv]
          [-j N] [--out DIR] [FILE ...]
 
 Rewrites IN PLACE under --tree (always point it at a scratch copy). With no
@@ -13,7 +13,7 @@ FILE, every .c under the tree. Writes into --out (default <tree>/../rewrite-run)
   stderr.log              parser diagnostics of failing files
   gate.tsv                (--gate) per changed file: object result and the passes kept
 
---gate ORIG/gamecore (a pristine copy of the same tree): after rewriting, every
+--gate ORIG/game (a pristine copy of the same tree): after rewriting, every
 changed file is compiled from both trees with its production command
 (objcmp.py). A file whose object differs is redone from its original with
 smaller pass sets, largest first, in a fixed order (all subsets of the pass
@@ -71,8 +71,8 @@ def main():
     if not os.path.exists(TOOL):
         sys.exit('build the tool first: tools/refactor/build.sh')
     cc = os.path.join(out, 'compile_commands.json')
-    subprocess.run([sys.executable, os.path.join(HERE, 'gen_compdb.py'), '--gamecore',
-                    os.path.join(REPO, 'gamecore'), '--rebase', tree, '-o', cc], check=True,
+    subprocess.run([sys.executable, os.path.join(HERE, 'gen_compdb.py'), '--tree',
+                    os.path.join(REPO, 'game'), '--rebase', tree, '-o', cc], check=True,
                    stdout=subprocess.DEVNULL)
     if a.files:
         files = sorted(os.path.abspath(f) for f in a.files)

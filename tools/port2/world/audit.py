@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """audit.py — guard against vacuous PASSes. Runs the batch oracle (built by
-gamecore/wave2/world/test.sh) verbosely and records per function: differentials,
+game/tests/oracle_world/test.sh) verbosely and records per function: differentials,
 how many of them the ROM reference actually changed RDRAM in, bytes changed, and
 distinct ROM instruction counts (paths). A void function whose REF never writes
 RDRAM on any context passes even as an empty stub, so status.py does not count it

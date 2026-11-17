@@ -7,7 +7,7 @@ disassembly, see regs_in.py), call it directly with no arguments on every distin
 full RDRAM dump (the same set survey.py uses) through the oracle (REF = ROM in mipsi,
 CAND = first transformable candidate). A dump qualifies when REF runs to completion
 without faulting and changes RDRAM; up to 8 qualifying dumps per function (distinct
-REF write sets first) are written to gamecore/wave2/world/test/cases_direct.txt
+REF write sets first) are written to game/tests/oracle_world/test/cases_direct.txt
 (kept: hand-added lines; replaced: earlier probe lines for the same NAME).
 These are *direct* contexts: real memory, but the call timing is ours, not the
 game's (STATUS.md marks them `direct`)."""

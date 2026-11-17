@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pixel check of the decompiled minimap rasteriser against an emulator screenshot (doc 049).
 Usage: pixel_minimap.py <full RDRAM dump> <rice screenshot png> [out.ppm [dx dy]]
-Renders the 0x80109468 texture (python twin of gamecore/hud/hud.c, itself byte-validated) at the
+Renders the 0x80109468 texture (python twin of game/hud/hud.c, itself byte-validated) at the
 element's x/y (320x240 HUD coords, x2 for 640x480) and classifies each texel's screen pixel."""
 import sys, struct, zlib, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

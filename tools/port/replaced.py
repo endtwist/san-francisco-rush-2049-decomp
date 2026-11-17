@@ -28,7 +28,7 @@ How a row is decided (mechanical, regenerate with `python3 tools/port/replaced.p
               REPLACED by that boot file (the replacement), gate GATE[file]. Checked first: it beats every other
               claim on the address (tools/coverage/reachmap.py).
   -           none of the above: stays not done (reason column says why).
-A mention inside a game port (gamecore/wave2/*, gamecore/frontend/*) is a CALL, not a replacement, and does not
+A mention inside a game port (gamecore/wave2/*, game/frontend/*) is a CALL, not a replacement, and does not
 count. The gate link is per file (the gate runs the file), not per line.
 
 Output: tools/port/data/replaced.tsv  (image, addr, name, status, replacement, gate, reason)
@@ -46,31 +46,31 @@ OUT = os.path.join(ROOT, 'tools/port/data/replaced.tsv')
 MODES = 'modes (tools/playable/run --modes: power-on boot through every game mode)'
 PAK = 'pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)'
 GATE = {
-    'gamecore/boot/boot_os.c': MODES,
-    'gamecore/boot/boot_libultra.c': MODES,
-    'gamecore/boot/boot_sched.c': MODES,
-    'gamecore/boot/boot_spine.c': MODES,
-    'gamecore/boot/boot_vi.c': MODES,
-    'gamecore/boot/boot_res.c': MODES + '; norom',
-    'gamecore/core/os_shim.c': MODES,
-    'gamecore/core/core.h': MODES,
-    'gamecore/input/input.c': 'keys (tools/gate playable keys)',
-    'gamecore/ported/shims/shims.c': 'run_all (shim oracle tests)',
-    'gamecore/ported/shims/pp_shims.h': 'run_all (shim oracle tests)',
+    'game/boot/boot_os.c': MODES,
+    'game/boot/boot_libultra.c': MODES,
+    'game/boot/boot_sched.c': MODES,
+    'game/boot/boot_spine.c': MODES,
+    'game/boot/boot_vi.c': MODES,
+    'game/boot/boot_res.c': MODES + '; norom',
+    'game/core/os_shim.c': MODES,
+    'game/core/core.h': MODES,
+    'game/input/input.c': 'keys (tools/gate playable keys)',
+    'game/runtime/shims/shims.c': 'run_all (shim oracle tests)',
+    'game/runtime/shims/pp_shims.h': 'run_all (shim oracle tests)',
     'Rush2049-Mac/Sources/GameCoreBridge/gcb.c': 'selftest (tools/gate/app_selftest.sh)',
     # docs/111: the Controller Pak / Rumble Pak libultra (boot_pfs.c) and the accessory (boot_pak.c) only run
     # with an accessory inserted, which the modes gate never does: their gate is the pak gate
-    'gamecore/boot/boot_pfs.c': PAK,
-    'gamecore/boot/boot_pak.c': PAK,
+    'game/boot/boot_pfs.c': PAK,
+    'game/boot/boot_pak.c': PAK,
 }
 PLATFORM_FILES = list(GATE)
-SHIMGEN = 'gamecore/ported/shims/gen/'
+SHIMGEN = 'game/runtime/shims/gen/'
 
 
 INV = os.path.join(ROOT, 'tools/plan/inventory/functions.csv')
 SHIPPED_PORTS = os.path.join(ROOT, 'tools/coverage/data/shipped_ports.tsv')
 EVIDENCE = os.path.join(ROOT, 'tools/coverage/data/evidence.tsv')
-BOOT_LAYER = ('gamecore/boot/boot_os.c', 'gamecore/boot/boot_libultra.c', 'gamecore/boot/boot_pfs.c')
+BOOT_LAYER = ('game/boot/boot_os.c', 'game/boot/boot_libultra.c', 'game/boot/boot_pfs.c')
 
 
 def boot_front():
@@ -80,7 +80,7 @@ def boot_front():
     if not os.path.exists(SHIPPED_PORTS):
         print('replaced.py: WARNING %s missing (tools/gate/shipped.sh): no boot rows' % os.path.relpath(SHIPPED_PORTS, ROOT))
         return {}
-    st = open(os.path.join(ROOT, 'gamecore/ported/shims/shims.c'), errors='ignore').read()
+    st = open(os.path.join(ROOT, 'game/runtime/shims/shims.c'), errors='ignore').read()
     i = st.find('const PPShim pp_shim_table[] = {')
     shims = {int(x, 16) for x in re.findall(r'0x(8[0-9A-Fa-f]{7})', st[i:st.find('};', i)])} if i >= 0 else set()
     ev = {}
@@ -113,7 +113,7 @@ def boot_front():
 #  - host thread / FPU policy: osYieldThread 0x80010110 (host threads, boot_os.c) and __setfpcsr 0x800049F0
 #    (the FCSR write; the runtime models the FPU rounding / trap state, boot_spine.c), docs/096 sec. 4;
 #  - __write_exponent 0x80004878: printf internal, ported inside the sprintf / fcvt shim
-#    (gamecore/ported/shims/gen/fcvt.c, shim oracle tests).
+#    (game/runtime/shims/gen/fcvt.c, shim oracle tests).
 EXTRA = {0x80006814, 0x80004AFC, 0x80010110, 0x800049F0, 0x80004878}
 
 

@@ -1,7 +1,7 @@
-# gamecore/wave2/loop/Makefile — wave-2 batch `loop` (behavioural-identity ports).
+# game/tests/oracle_loop/Makefile — wave-2 batch `loop` (behavioural-identity ports).
 #
 #   make oracle  -> $(BUILD)/oracle   VALIDATION: our ports + our registry +
-#                   the wave-1 runtime (gamecore/ported/rt, read-only: mipsi,
+#                   the wave-1 runtime (game/runtime, read-only: mipsi,
 #                   ROM fallback, pp_registry dispatch, oracle driver) + core
 #   make lib     -> $(BUILD)/libgamecore_w2loop.a   our ports + registry only
 #                   (production linkage is an integration decision)

@@ -36,7 +36,7 @@ echo -e "${GREEN}✓${NC} Xcode SDK found: $(xcrun --show-sdk-path)"
 # Navigate to project directory
 cd "$(dirname "$0")"
 
-# gamecore (../gamecore, compiled in place; docs/061 sec 2)
+# the game code (../game, compiled in place; docs/061 sec 2)
 echo ""
 echo "Building gamecore -> .gamecore/libgamecore_app.a ..."
 ./scripts/build_gamecore.sh

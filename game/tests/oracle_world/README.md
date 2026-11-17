@@ -13,7 +13,7 @@ gen/NAME.c          candidate C (decomp drafts / attempts / provisional bodies) 
                     tournament (tools/port2/world/gen.py). Build output: regenerate, never edit.
 overrides/NAME.c    hand decompilations from the ROM disassembly (win over gen/)
 rt/hand_stub.c      no hand-adapter cross-check in this batch (pp_hand_install no-op)
-rt/oracle_w2.c      copy of the wave-1 oracle (via gamecore/wave2/ui/support/oracle_w2.c) + `entry`
+rt/oracle_w2.c      copy of the wave-1 oracle (via game/tests/oracle_ui/support/oracle_w2.c) + `entry`
                     lines; only the $W2CAP default differs (/tmp/m64-w2-world/cap)
 test/cases.txt      GENERATED oracle cases: captured real calls (tools/port2/world/survey.py)
                     + test/cases_direct.txt (direct calls on real dumps; `# probe` lines from
@@ -30,10 +30,10 @@ Makefile            libgamecore_w2world.a (production: loud-stub fallback, no mi
 test.sh             build + oracle over every port x every available context
 ```
 
-Runtime is wave 1's (`gamecore/ported/rt/`, read-only reuse; the oracle is the rt/oracle_w2.c copy): N64
+Runtime is wave 1's (`game/runtime/`, read-only reuse; the oracle is the rt/oracle_w2.c copy): N64
 pointers are u32 into the RDRAM mirror, `pp_ld_*`/`pp_st_*` big-endian accesses,
 shadow stack, `pp_call` dispatch (ROM-in-mipsi fallback in the validation build).
 
-`gamecore/run_all.sh` globs `gamecore/*/test.sh` one level deep, so this
-directory's test.sh is picked up only through a `gamecore/wave2/test.sh`
+`game/run_all.sh` globs `gamecore/*/test.sh` one level deep, so this
+directory's test.sh is picked up only through a `game/tests/oracle_all.sh`
 aggregator (not owned by this batch; see the batch report).

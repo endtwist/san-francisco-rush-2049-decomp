@@ -1,167 +1,167 @@
 {
  "dumps": [
   [
-   "${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+   "${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+   "${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+   "${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+   "${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+   "${ROOT}/game/battle/fixtures/battle_start.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+   "${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+   "${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+   "${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+   "${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+   "${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+   "${ROOT}/game/battle/fixtures/race_t1.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz",
+   "${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz",
+   "${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz",
+   "${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/frontend/fixtures/car.bin.gz",
+   "${ROOT}/game/frontend/fixtures/car.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz",
+   "${ROOT}/game/frontend/fixtures/mainmenu.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/frontend/fixtures/mode.bin.gz",
+   "${ROOT}/game/frontend/fixtures/mode.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/frontend/fixtures/players.bin.gz",
+   "${ROOT}/game/frontend/fixtures/players.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/frontend/fixtures/title.bin.gz",
+   "${ROOT}/game/frontend/fixtures/title.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/frontend/fixtures/track.bin.gz",
+   "${ROOT}/game/frontend/fixtures/track.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+   "${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/ported/coverage/2/fixtures/at_100.bin.gz",
+   "${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz",
    "cov2"
   ],
   [
-   "${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire.bin.gz",
+   "${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz",
    "cov2"
   ],
   [
-   "${ROOT}/gamecore/ported/coverage/2/fixtures/bt_fire2.bin.gz",
+   "${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz",
    "cov2"
   ],
   [
-   "${ROOT}/gamecore/ported/coverage/2/fixtures/gh_cdown.bin.gz",
+   "${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz",
    "cov2"
   ],
   [
-   "${ROOT}/gamecore/ported/coverage/2/fixtures/mp_steer.bin.gz",
+   "${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz",
    "cov2"
   ],
   [
-   "${ROOT}/gamecore/ported/coverage/2/fixtures/r0_grid.bin.gz",
+   "${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz",
    "cov2"
   ],
   [
-   "${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_after0.bin.gz",
+   "${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz",
    "cov2"
   ],
   [
-   "${ROOT}/gamecore/ported/coverage/2/fixtures/rs1_armed.bin.gz",
+   "${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz",
    "cov2"
   ],
   [
-   "${ROOT}/gamecore/ported/coverage/2/fixtures/rs2_armed.bin.gz",
+   "${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz",
    "cov2"
   ],
   [
-   "${ROOT}/gamecore/ported/coverage/2/fixtures/s1_go.bin.gz",
+   "${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz",
    "cov2"
   ],
   [
-   "${ROOT}/gamecore/ported/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz",
+   "${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz",
    "cov2"
   ],
   [
-   "${ROOT}/gamecore/ported/coverage/2/fixtures/st_states_battle_after.bin.gz",
+   "${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz",
    "cov2"
   ],
   [
-   "${ROOT}/gamecore/ported/coverage/2/fixtures/su_cdown.bin.gz",
+   "${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz",
    "cov2"
   ],
   [
-   "${ROOT}/gamecore/ported/coverage/2/fixtures/su_r.bin.gz",
+   "${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz",
    "cov2"
   ],
   [
-   "${ROOT}/gamecore/ported/coverage/2/fixtures/t2_go.bin.gz",
+   "${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz",
    "cov2"
   ],
   [
-   "${ROOT}/gamecore/ported/coverage/2/fixtures/t3_late.bin.gz",
+   "${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz",
    "cov2"
   ],
   [
-   "${ROOT}/gamecore/ported/coverage/2/fixtures/t4_brake.bin.gz",
+   "${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz",
    "cov2"
   ],
   [
-   "${ROOT}/gamecore/ported/coverage/2/fixtures/t4_pausesub.bin.gz",
+   "${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz",
    "cov2"
   ],
   [
-   "${ROOT}/gamecore/ported/coverage/2/fixtures/t5_steer.bin.gz",
+   "${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz",
    "cov2"
   ],
   [
-   "${ROOT}/gamecore/ported/coverage/2/fixtures/t6_go.bin.gz",
+   "${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz",
    "cov2"
   ],
   [

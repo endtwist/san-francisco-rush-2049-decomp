@@ -46,7 +46,7 @@ long  gcb_snapshot_read(const char *path, uint32_t addr, void *out, long len);  
 void gcb_set_pad(int port, uint16_t buttons, int8_t sx, int8_t sy);
 
 /* One 1/60 s sim tick: host pad read chain (0x800E73D8, 0x800E7134,
- * 0x800C997C) -> race_sim_step 0x800E6AF8 (gamecore/race, V3: clock, car
+ * 0x800C997C) -> race_sim_step 0x800E6AF8 (game/race, V3: clock, car
  * controls, players, AI round-robin, players_race_update) -> BRIDGE calls
  * still host-side (0x800E847C, race_check_checkpoints, GO flip; docs/064
  * sec. 4). GCB_STEP_AI off = HOST dev switch: AI car updates skipped.
@@ -57,7 +57,7 @@ long gcb_ai_skipped(void);     /* AI car updates skipped by the dev switch */
 #define GCB_STEP_AI       1
 #define GCB_STEP_RACE     2
 #define GCB_STEP_INPUT    4
-#define GCB_STEP_HANDPHYS 8   /* use gamecore/physics hand ports for pre_phase+integrate */
+#define GCB_STEP_HANDPHYS 8   /* use game/physics hand ports for pre_phase+integrate */
 
 int   gcb_num_cars(void);
 int   gcb_player_car(void);
@@ -72,7 +72,7 @@ void  gcb_set_laps_to_win(int n);
 int   gcb_num_checkpoints(void);
 void  gcb_checkpoint(int i, float pos[3]);
 
-/* HUD (gamecore/hud bodies) */
+/* HUD (game/hud bodies) */
 
 /* HOST fault guard (gcb.c): faults caught in ported code, last message */
 long  gcb_fault_count(void);
@@ -92,7 +92,7 @@ uint32_t gcb_race_panel(void);
  * the car is still driven by the ROM physics. */
 int8_t gcb_autopilot_stick(int ahead);
 
-/* ---- audio (docs/063 sec. 5-8): gamecore/audio high-level mixer bridge.
+/* ---- audio (docs/063 sec. 5-8): game/audio high-level mixer bridge.
  * gcb_step drives the audio side once per tick (gc_audio_vi_tick: audio
  * thread -> decompiled MusyX frame callback, AI thread, DMA list, RSP stage ->
  * mixer -> ring). gcb_audio_vi_tick = the same for one VI frame without the
@@ -116,7 +116,7 @@ long     gcb_audio_tasks(void);                     /* audio OSTasks submitted *
 int      gcb_audio_submit_task(uint32_t data_ptr, uint32_t nsfd);
 
 /* ---- HLE renderer feed (docs/065 phase 2) ----
- * The game's frame DL on the mirror -> gamecore/render rdl_run_frame ->
+ * The game's frame DL on the mirror -> game/render rdl_run_frame ->
  * "RDLF" packed blob (rdl_pack_frame) -> RenderHLE RHLEFrame(packed:).
  * Fast probe on the main thread (no texture decode; hash of geometry + draw
  * state; returns draws, 0 = no gfx task; source 1 = task captured at the RSP
@@ -187,7 +187,7 @@ void     gcb_hle_blend_free(void *blend);
 uint32_t gcb_hle_blend_nverts(void *blend);
 void     gcb_hle_blend_match(void *prev, void *cur, GcbBlendStats *st);
 int      gcb_hle_blend_verts(void *prev, void *cur, float t, uint8_t *out, size_t cap, GcbBlendStats *st);
-/* endpoint proof (gamecore/render rdl_blend_selfcheck): t = 1 vs the packed
+/* endpoint proof (game/render rdl_blend_selfcheck): t = 1 vs the packed
  * frame's vertex section (bytes differing), t = 0 vs prev on identical
  * geometry (vertices not bit-identical), t = 0.5 non-finite values */
 typedef struct {
@@ -199,7 +199,7 @@ int      gcb_hle_save_snapshot(void *rdram_copy, const char *path_gz);   /* does
 /* ---- threaded boot path (docs/072, docs/061 P5): the app's default run ----
  * gcb_init must see RUSH_BOOT=1 for this path (GameCore.swift sets it unless
  * RUSH_VENUE / RUSH_SELFTEST select the snapshot path; gcb_standalone_run sets it).
- * The game boots from its own decompiled spine (gamecore/boot boot_run) on a
+ * The game boots from its own decompiled spine (game/boot boot_run) on a
  * host thread; gcb_boot_tick grants one VI field (call at 60 Hz); pads from
  * gcb_set_pad; audio tasks -> mixer; each gfx task -> the HLE feed (source 3).
  * Exclusive with gcb_step / snapshots in one process. */
@@ -239,7 +239,7 @@ void gcb_set_online_option(int on);
 void gcb_set_unlock_all_option(int on);
 void gcb_unlock_all_counts(long *applied, long *recomputes);
 /* Controller accessories (docs/111): the controller's accessory slot, served to the game's own libultra
- * Controller Pak / Rumble Pak code (gamecore/boot boot_pfs.c / boot_pak.c). kind 0 none, 1 Controller Pak
+ * Controller Pak / Rumble Pak code (game/boot boot_pfs.c / boot_pak.c). kind 0 none, 1 Controller Pak
  * (32 KB image file `path`, created blank and formatted when missing; NULL = in memory), 2 Rumble Pak.
  * Any time, also while the game runs (hot-plug). gcb_pak_setup(dir): the app's configuration, from
  * RUSH_PAK ("none" or a list like "1:mem,2:rumble"; default "1:mem": a Controller Pak in controller 1)
@@ -254,7 +254,7 @@ int  gcb_rumble(int port);
 
 /* ---- standalone start (docs/075): no snapshot, no ROM ----
  * A venue starts from the game's OWN code: power-on boot from the resources
- * folder (gamecore/boot boot_run), the game's title / main menu / players
+ * folder (game/boot boot_run), the game's title / main menu / players
  * screen / SELECT MODE / SELECT TRACK / car select (real C, CHEATS when the
  * venue or car is locked) driven by a pad script only (docs/076 sec. 10);
  * then the game's own race load (0x800CA3B4 -> 0x800FBF88 ->

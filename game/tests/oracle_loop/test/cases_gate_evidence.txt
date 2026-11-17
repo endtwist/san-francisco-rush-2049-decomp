@@ -3,69 +3,69 @@
 # perturbation, fed identically to the ROM (mipsi) and the C port, kept only if the ROM runs cleanly,
 # the port agrees and the line adds evidence: ROM-written bytes for a VACUOUS function, or ROM branch
 # outcomes / a second dump for a function below V2. Re-run after the gate: python3 tools/port/evidence_ctx.py
-direct func_80090308 ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 1 args=sp+0 patch=b:80156994:0  # evidence v2: read, +4 branch outcomes
+direct func_80090308 ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 1 args=sp+0 patch=b:80156994:0  # evidence v2: read, +4 branch outcomes
 direct func_80090308 ${M64CTL}/fr_900.bin 0xffffffff args=sp+0  # evidence v2: arg, +2 branch outcomes
-direct func_80096CA8 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 3 1 poke=0x80156D75:1:0 args=fp,t0 patch=w:80156D74:5A5A5A5A  # evidence v2: poison, +9 branch outcomes
+direct func_80096CA8 ${ROOT}/game/battle/fixtures/battle_start.bin.gz 3 1 poke=0x80156D75:1:0 args=fp,t0 patch=w:80156D74:5A5A5A5A  # evidence v2: poison, +9 branch outcomes
 direct func_80096CA8 ${M64CTL}/ai_live.bin 7 0 poke=0x80156DC5:1:0,0x80156DC9:1:1 args=fp,t0 patch=b:80156DCA:E5  # evidence v2: read, +2 branch outcomes
 direct func_80096CA8 ${M64CTL}/ai_live.bin 7 0 poke=0x80156DC5:1:0,0x80156DC9:1:1 args=fp,t0 patch=h:8014A108:0  # evidence v2: read, +1 branch outcomes
 direct func_80096CA8 ${M64CTL}/ai_live.bin 7 0 poke=0x80156DC5:1:0,0x80156DC9:1:1 args=fp,t0 patch=b:80156DC9:0  # evidence v2: read, +1 branch outcomes
 direct func_80096CA8 ${M64CTL}/ai_live.bin 7 0 poke=0x80156DC5:1:0,0x80156DC9:1:1 args=fp,t0 patch=b:80152570:1  # evidence v2: read, +1 branch outcomes
-direct func_80097164 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 3 os=1 args=fp patch=b:80156D7A:9  # evidence v2: read, +2 branch outcomes
-direct func_80097164 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x4 os=1 args=fp  # evidence v2: arg, +1 branch outcomes
+direct func_80097164 ${ROOT}/game/battle/fixtures/battle_start.bin.gz 3 os=1 args=fp patch=b:80156D7A:9  # evidence v2: read, +2 branch outcomes
+direct func_80097164 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x4 os=1 args=fp  # evidence v2: arg, +1 branch outcomes
 direct func_800979A0 ${M64CTL}/rdram_race3.bin 0 0 patch=w:80151A6C:1  # evidence vacuous: read, ROM writes 629 B
 direct func_800979A0 ${M64CTL}/rdram_race3.bin 0 0 patch=w:80151A6C:FFFFFFFF  # evidence vacuous: read, ROM writes 632 B
 direct func_800979A0 ${M64CTL}/rdram_race3.bin 0 0 patch=w:80151A6C:80000000  # evidence vacuous: read, ROM writes 629 B
-direct func_800979A0 ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 0 0 patch=w:80151A6C:1  # evidence vacuous: read, ROM writes 629 B
-direct func_800979A0 ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 0 0 patch=w:80151A6C:FFFFFFFF  # evidence vacuous: read, ROM writes 632 B
-direct func_800979A0 ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 0 0 patch=w:80151A6C:80000000  # evidence vacuous: read, ROM writes 629 B
-direct func_800988D8 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz poke=0x80149868:4:0x803FF000,0x803FF000:4:0,0x803FF004:4:0,0x803FF00E:1:0,0x803FF038:4:0xFFFFFFFF,0x803FF010:4:0x4E6E6B28,0x803FF014:4:0,0x803FF018:1:0,0x803FF01C:4:0x25,0x803FF02C:4:0,0x803FF030:4:1,0x803FF034:1:0 os=1 patch=w:803FF038:0  # evidence v2: read, +3 branch outcomes
-direct func_800988D8 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz poke=0x80149868:4:0x803FF000,0x803FF000:4:0,0x803FF004:4:0,0x803FF00E:1:0,0x803FF038:4:0xFFFFFFFF,0x803FF010:4:0x4E6E6B28,0x803FF014:4:0,0x803FF018:1:0,0x803FF01C:4:0x25,0x803FF02C:4:0,0x803FF030:4:1,0x803FF034:1:0 os=1 patch=w:803FF010:CE6E6B28  # evidence v2: read, +3 branch outcomes
-direct func_800988D8 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz poke=0x80149868:4:0x803FF000,0x803FF000:4:0,0x803FF004:4:0,0x803FF00E:1:0,0x803FF038:4:0xFFFFFFFF,0x803FF010:4:0x4E6E6B28,0x803FF014:4:0,0x803FF018:1:0,0x803FF01C:4:0x25,0x803FF02C:4:0,0x803FF030:4:1,0x803FF034:1:0 os=1 patch=b:803FF00E:1  # evidence v2: read, +1 branch outcomes
-direct func_800988D8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz poke=0x80149868:4:0x803FF000,0x803FF000:4:0,0x803FF004:4:0,0x803FF00E:1:0,0x803FF038:4:0xFFFFFFFF,0x803FF010:4:0x4E6E6B28,0x803FF014:4:0,0x803FF018:1:0,0x803FF01C:4:0xFFFFFFFF:4:4 os=1 patch=w:803FF020:0  # evidence v2: read, +1 branch outcomes
+direct func_800979A0 ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 0 0 patch=w:80151A6C:1  # evidence vacuous: read, ROM writes 629 B
+direct func_800979A0 ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 0 0 patch=w:80151A6C:FFFFFFFF  # evidence vacuous: read, ROM writes 632 B
+direct func_800979A0 ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 0 0 patch=w:80151A6C:80000000  # evidence vacuous: read, ROM writes 629 B
+direct func_800988D8 ${ROOT}/game/battle/fixtures/battle_start.bin.gz poke=0x80149868:4:0x803FF000,0x803FF000:4:0,0x803FF004:4:0,0x803FF00E:1:0,0x803FF038:4:0xFFFFFFFF,0x803FF010:4:0x4E6E6B28,0x803FF014:4:0,0x803FF018:1:0,0x803FF01C:4:0x25,0x803FF02C:4:0,0x803FF030:4:1,0x803FF034:1:0 os=1 patch=w:803FF038:0  # evidence v2: read, +3 branch outcomes
+direct func_800988D8 ${ROOT}/game/battle/fixtures/battle_start.bin.gz poke=0x80149868:4:0x803FF000,0x803FF000:4:0,0x803FF004:4:0,0x803FF00E:1:0,0x803FF038:4:0xFFFFFFFF,0x803FF010:4:0x4E6E6B28,0x803FF014:4:0,0x803FF018:1:0,0x803FF01C:4:0x25,0x803FF02C:4:0,0x803FF030:4:1,0x803FF034:1:0 os=1 patch=w:803FF010:CE6E6B28  # evidence v2: read, +3 branch outcomes
+direct func_800988D8 ${ROOT}/game/battle/fixtures/battle_start.bin.gz poke=0x80149868:4:0x803FF000,0x803FF000:4:0,0x803FF004:4:0,0x803FF00E:1:0,0x803FF038:4:0xFFFFFFFF,0x803FF010:4:0x4E6E6B28,0x803FF014:4:0,0x803FF018:1:0,0x803FF01C:4:0x25,0x803FF02C:4:0,0x803FF030:4:1,0x803FF034:1:0 os=1 patch=b:803FF00E:1  # evidence v2: read, +1 branch outcomes
+direct func_800988D8 ${ROOT}/game/battle/fixtures/race_t1.bin.gz poke=0x80149868:4:0x803FF000,0x803FF000:4:0,0x803FF004:4:0,0x803FF00E:1:0,0x803FF038:4:0xFFFFFFFF,0x803FF010:4:0x4E6E6B28,0x803FF014:4:0,0x803FF018:1:0,0x803FF01C:4:0xFFFFFFFF:4:4 os=1 patch=w:803FF020:0  # evidence v2: read, +1 branch outcomes
 direct func_80098FB8 ${M64CTL}/fr_1800.bin  patch=b:8021741D:0  # evidence v2: read, +4 branch outcomes
-direct func_80098FB8 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz patch=w:80146200:0  # evidence v2: read, +3 branch outcomes
+direct func_80098FB8 ${ROOT}/game/battle/fixtures/battle_start.bin.gz patch=w:80146200:0  # evidence v2: read, +3 branch outcomes
 direct func_80098FB8 ${M64CTL}/fr_1800.bin  patch=w:80215B58:338  # evidence v2: read, +2 branch outcomes
-direct func_800B4FB0 ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 0x1  # evidence v2: arg, +7 branch outcomes
-direct func_800B4FB0 ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 8 patch=b:8021AA8A:1  # evidence v2: read, +1 branch outcomes
+direct func_800B4FB0 ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0x1  # evidence v2: arg, +7 branch outcomes
+direct func_800B4FB0 ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 8 patch=b:8021AA8A:1  # evidence v2: read, +1 branch outcomes
 direct func_800B4FB0 ${M64CTL}/full_a.bin 6 patch=b:8019EE12:0  # evidence v2: read, +1 branch outcomes
-direct func_800D6914 ${ROOT}/gamecore/frontend/fixtures/title.bin.gz poke=0x801105B4:4:1 patch=w:801102BC:00000000  # evidence v2: poison, +23 branch outcomes
-direct func_800D6914 ${ROOT}/gamecore/frontend/fixtures/title.bin.gz poke=0x801105B4:4:1 patch=w:801102BC:5A5A5A5A,w:801102C0:5A5A5A5A,w:801102C4:5A5A5A5A,w:801102C8:5A5A5A5A,w:801102CC:5A5A5A5A,w:801102D0:5A5A5A5A,w:801102D4:5A5A5A5A,w:801102D8:5A5A5A5A,w:801102DC:5A5A5A5A,w:801102E0:5A5A5A5A,w:801102E4:5A5A5A5A,w:801102E8:5A5A5A5A,w:801102EC:5A5A5A5A,w:80110300:5A5A5A5A,w:80110304:5A5A5A5A,w:80110308:5A5A5A5A,w:8011030C:5A5A5A5A,w:80110310:5A5A5A5A,w:80110314:5A5A5A5A,w:80110318:5A5A5A5A,w:8011031C:5A5A5A5A,w:80110320:5A5A5A5A,w:80110324:5A5A5A5A,w:80110328:5A5A5A5A,w:8011032C:5A5A5A5A,w:80110340:5A5A5A5A,w:80110344:5A5A5A5A,w:80110348:5A5A5A5A,w:8011034C:5A5A5A5A,w:80110350:5A5A5A5A,w:80110354:5A5A5A5A,w:80110358:5A5A5A5A,w:8011035C:5A5A5A5A,w:80110360:5A5A5A5A,w:80110364:5A5A5A5A,w:80110368:5A5A5A5A,w:8011036C:5A5A5A5A,w:80110380:5A5A5A5A,w:80110384:5A5A5A5A,w:80110388:5A5A5A5A,w:8011038C:5A5A5A5A,w:80110390:5A5A5A5A,w:80110394:5A5A5A5A,w:80110398:5A5A5A5A,w:8011039C:5A5A5A5A,w:801103A0:5A5A5A5A,w:801103A4:5A5A5A5A,w:801103A8:5A5A5A5A  # evidence v2: poison, +3 branch outcomes
-direct func_800D7634 ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz  patch=w:8011062C:FFFFFFFF  # evidence v2: poison, +1 branch outcomes
+direct func_800D6914 ${ROOT}/game/frontend/fixtures/title.bin.gz poke=0x801105B4:4:1 patch=w:801102BC:00000000  # evidence v2: poison, +23 branch outcomes
+direct func_800D6914 ${ROOT}/game/frontend/fixtures/title.bin.gz poke=0x801105B4:4:1 patch=w:801102BC:5A5A5A5A,w:801102C0:5A5A5A5A,w:801102C4:5A5A5A5A,w:801102C8:5A5A5A5A,w:801102CC:5A5A5A5A,w:801102D0:5A5A5A5A,w:801102D4:5A5A5A5A,w:801102D8:5A5A5A5A,w:801102DC:5A5A5A5A,w:801102E0:5A5A5A5A,w:801102E4:5A5A5A5A,w:801102E8:5A5A5A5A,w:801102EC:5A5A5A5A,w:80110300:5A5A5A5A,w:80110304:5A5A5A5A,w:80110308:5A5A5A5A,w:8011030C:5A5A5A5A,w:80110310:5A5A5A5A,w:80110314:5A5A5A5A,w:80110318:5A5A5A5A,w:8011031C:5A5A5A5A,w:80110320:5A5A5A5A,w:80110324:5A5A5A5A,w:80110328:5A5A5A5A,w:8011032C:5A5A5A5A,w:80110340:5A5A5A5A,w:80110344:5A5A5A5A,w:80110348:5A5A5A5A,w:8011034C:5A5A5A5A,w:80110350:5A5A5A5A,w:80110354:5A5A5A5A,w:80110358:5A5A5A5A,w:8011035C:5A5A5A5A,w:80110360:5A5A5A5A,w:80110364:5A5A5A5A,w:80110368:5A5A5A5A,w:8011036C:5A5A5A5A,w:80110380:5A5A5A5A,w:80110384:5A5A5A5A,w:80110388:5A5A5A5A,w:8011038C:5A5A5A5A,w:80110390:5A5A5A5A,w:80110394:5A5A5A5A,w:80110398:5A5A5A5A,w:8011039C:5A5A5A5A,w:801103A0:5A5A5A5A,w:801103A4:5A5A5A5A,w:801103A8:5A5A5A5A  # evidence v2: poison, +3 branch outcomes
+direct func_800D7634 ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz  patch=w:8011062C:FFFFFFFF  # evidence v2: poison, +1 branch outcomes
 direct func_800DB1E0 ${M64CTL}/fr_1500.bin  patch=w:80116D94:FFFFFFFF  # evidence v2: poison, +3 branch outcomes
-direct func_800EB028 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80152818 poke=0x80152B75:1:1 os=1 patch=w:8014A398:5A5A5A5A,w:8014A3A0:5A5A5A5A,w:8014A3A4:5A5A5A5A,w:8014A3AC:5A5A5A5A,w:8014A3B0:5A5A5A5A,w:8014A3B8:5A5A5A5A,w:8014A3BC:5A5A5A5A,w:8014A3C4:5A5A5A5A,w:80150B70:5A5A5A5A,w:80150B74:5A5A5A5A,w:80150B78:5A5A5A5A,w:80150B7C:5A5A5A5A,w:80150B80:5A5A5A5A,w:80150B84:5A5A5A5A,w:80150B88:5A5A5A5A,w:80150B8C:5A5A5A5A,w:80150B90:5A5A5A5A,w:80150B94:5A5A5A5A,w:80150B98:5A5A5A5A,w:80150B9C:5A5A5A5A,w:801526A8:5A5A5A5A,w:801526AC:5A5A5A5A,w:801526B0:5A5A5A5A,w:80160100:5A5A5A5A,w:80160104:5A5A5A5A,w:80160108:5A5A5A5A,w:8016010C:5A5A5A5A,w:80160110:5A5A5A5A,w:80160114:5A5A5A5A,w:80160118:5A5A5A5A,w:8016011C:5A5A5A5A,w:80160120:5A5A5A5A,w:80160124:5A5A5A5A,w:80160128:5A5A5A5A,w:8016012C:5A5A5A5A  # evidence v2: poison, +3 branch outcomes
-direct func_800EB028 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80152818 poke=0x80152B75:1:1 os=1 patch=b:80152B75:81  # evidence v2: read, +1 branch outcomes
-direct func_800EF288 ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 0 patch=h:80151AD0:0  # evidence v2: read, +2 branch outcomes
+direct func_800EB028 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80152818 poke=0x80152B75:1:1 os=1 patch=w:8014A398:5A5A5A5A,w:8014A3A0:5A5A5A5A,w:8014A3A4:5A5A5A5A,w:8014A3AC:5A5A5A5A,w:8014A3B0:5A5A5A5A,w:8014A3B8:5A5A5A5A,w:8014A3BC:5A5A5A5A,w:8014A3C4:5A5A5A5A,w:80150B70:5A5A5A5A,w:80150B74:5A5A5A5A,w:80150B78:5A5A5A5A,w:80150B7C:5A5A5A5A,w:80150B80:5A5A5A5A,w:80150B84:5A5A5A5A,w:80150B88:5A5A5A5A,w:80150B8C:5A5A5A5A,w:80150B90:5A5A5A5A,w:80150B94:5A5A5A5A,w:80150B98:5A5A5A5A,w:80150B9C:5A5A5A5A,w:801526A8:5A5A5A5A,w:801526AC:5A5A5A5A,w:801526B0:5A5A5A5A,w:80160100:5A5A5A5A,w:80160104:5A5A5A5A,w:80160108:5A5A5A5A,w:8016010C:5A5A5A5A,w:80160110:5A5A5A5A,w:80160114:5A5A5A5A,w:80160118:5A5A5A5A,w:8016011C:5A5A5A5A,w:80160120:5A5A5A5A,w:80160124:5A5A5A5A,w:80160128:5A5A5A5A,w:8016012C:5A5A5A5A  # evidence v2: poison, +3 branch outcomes
+direct func_800EB028 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80152818 poke=0x80152B75:1:1 os=1 patch=b:80152B75:81  # evidence v2: read, +1 branch outcomes
+direct func_800EF288 ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 patch=h:80151AD0:0  # evidence v2: read, +2 branch outcomes
 direct func_800EF288 ${M64CTL}/rdram_carselect.bin 0 patch=b:80161394:0  # evidence v2: read, +1 branch outcomes
-direct func_800F0914 ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz  patch=b:80152570:1  # evidence v2: read, +2 branch outcomes
+direct func_800F0914 ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz  patch=b:80152570:1  # evidence v2: read, +2 branch outcomes
 direct func_800F0914 ${M64CTL}/a1.bin  patch=w:80151690:80000000  # evidence v2: read, +1 branch outcomes
-direct func_800F0F44 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 0 poke=0x80146198:4:0x55,0x801461C0:4:0x77,0x80156CF0:1:1,0x80144031:1:1,0x80144035:1:1 args=fp patch=b:80144031:0  # evidence v2: read, +1 branch outcomes
-direct func_800F0F44 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 0 poke=0x80146198:4:0x55,0x801461C0:4:0x77,0x80156CF0:1:1,0x80144031:1:1,0x80144035:1:1 args=fp patch=b:80156CF0:0  # evidence v2: read, +1 branch outcomes
-direct func_800F1210 ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 0 args=s2 patch=w:80140B20:1  # evidence v2: read, +6 branch outcomes
+direct func_800F0F44 ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0 poke=0x80146198:4:0x55,0x801461C0:4:0x77,0x80156CF0:1:1,0x80144031:1:1,0x80144035:1:1 args=fp patch=b:80144031:0  # evidence v2: read, +1 branch outcomes
+direct func_800F0F44 ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0 poke=0x80146198:4:0x55,0x801461C0:4:0x77,0x80156CF0:1:1,0x80144031:1:1,0x80144035:1:1 args=fp patch=b:80156CF0:0  # evidence v2: read, +1 branch outcomes
+direct func_800F1210 ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0 args=s2 patch=w:80140B20:1  # evidence v2: read, +6 branch outcomes
 direct func_800F1210 ${M64CTL}/rdram_menu.bin 0x4 args=s2  # evidence v2: arg, +6 branch outcomes
-direct func_800F1210 ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 0x1 args=s2  # evidence v2: arg, +4 branch outcomes
-direct func_800F1210 ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 0xffffffff args=s2  # evidence v2: arg, +1 branch outcomes
+direct func_800F1210 ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0x1 args=s2  # evidence v2: arg, +4 branch outcomes
+direct func_800F1210 ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0xffffffff args=s2  # evidence v2: arg, +1 branch outcomes
 direct func_800F1210 ${M64CTL}/rdram_menu.bin 5 args=s2 patch=b:80218C90:0  # evidence v2: read, +1 branch outcomes
-direct func_800F1210 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz 3 args=s2 patch=h:8014A108:2  # evidence v2: read, +1 branch outcomes
-direct func_800F1210 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz 3 args=s2 patch=h:8014A108:0  # evidence v2: read, +1 branch outcomes
-direct func_800F1210 ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz 3 args=s2 patch=w:80149418:1  # evidence v2: read, +1 branch outcomes
-direct func_800F1930 ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz  patch=w:8015694C:FFFFFFFF  # evidence v2: read, +5 branch outcomes
-direct func_800F1930 ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz  patch=w:80144DA0:1  # evidence v2: read, +4 branch outcomes
-direct func_800F1930 ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz  patch=w:8015694C:1  # evidence v2: read, +3 branch outcomes
+direct func_800F1210 ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 3 args=s2 patch=h:8014A108:2  # evidence v2: read, +1 branch outcomes
+direct func_800F1210 ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 3 args=s2 patch=h:8014A108:0  # evidence v2: read, +1 branch outcomes
+direct func_800F1210 ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 3 args=s2 patch=w:80149418:1  # evidence v2: read, +1 branch outcomes
+direct func_800F1930 ${ROOT}/game/battle/fixtures/battle_k2.bin.gz  patch=w:8015694C:FFFFFFFF  # evidence v2: read, +5 branch outcomes
+direct func_800F1930 ${ROOT}/game/battle/fixtures/battle_k2.bin.gz  patch=w:80144DA0:1  # evidence v2: read, +4 branch outcomes
+direct func_800F1930 ${ROOT}/game/battle/fixtures/battle_k2.bin.gz  patch=w:8015694C:1  # evidence v2: read, +3 branch outcomes
 direct func_800F1930 ${M64CTL}/rdram_carselect.bin  patch=w:80156944:FFFFFFFF  # evidence v2: read, +3 branch outcomes
-direct func_800F1930 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz poke=0x801460FC:1:1,0x80156944:4:0x1000,0x8015694C:4:0x1000,0x80146131:1:0 patch=b:801460FC:2  # evidence v2: read, +2 branch outcomes
-direct func_800F1930 ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz  patch=b:801460FC:1  # evidence v2: read, +1 branch outcomes
-direct func_800F1930 ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz  patch=w:80144DA0:FFFFFFFF  # evidence v2: read, +1 branch outcomes
-direct func_800F1930 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz poke=0x801460FC:1:1,0x80156944:4:0x1000,0x8015694C:4:0x1000,0x80146131:1:0 patch=w:8015694C:FFF  # evidence v2: read, +1 branch outcomes
-direct func_800F207C ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 1 args=s0 patch=w:8014A170:FFFFFFFF  # evidence v2: read, +5 branch outcomes
-direct func_800F207C ${ROOT}/gamecore/frontend/fixtures/players.bin.gz 0xffffffff args=s0  # evidence v2: arg, +5 branch outcomes
-direct func_800F207C ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 1 args=s0 patch=w:8014A168:1  # evidence v2: read, +2 branch outcomes
+direct func_800F1930 ${ROOT}/game/battle/fixtures/race_t1.bin.gz poke=0x801460FC:1:1,0x80156944:4:0x1000,0x8015694C:4:0x1000,0x80146131:1:0 patch=b:801460FC:2  # evidence v2: read, +2 branch outcomes
+direct func_800F1930 ${ROOT}/game/battle/fixtures/battle_k2.bin.gz  patch=b:801460FC:1  # evidence v2: read, +1 branch outcomes
+direct func_800F1930 ${ROOT}/game/battle/fixtures/battle_k2.bin.gz  patch=w:80144DA0:FFFFFFFF  # evidence v2: read, +1 branch outcomes
+direct func_800F1930 ${ROOT}/game/battle/fixtures/race_t1.bin.gz poke=0x801460FC:1:1,0x80156944:4:0x1000,0x8015694C:4:0x1000,0x80146131:1:0 patch=w:8015694C:FFF  # evidence v2: read, +1 branch outcomes
+direct func_800F207C ${ROOT}/game/battle/fixtures/battle_start.bin.gz 1 args=s0 patch=w:8014A170:FFFFFFFF  # evidence v2: read, +5 branch outcomes
+direct func_800F207C ${ROOT}/game/frontend/fixtures/players.bin.gz 0xffffffff args=s0  # evidence v2: arg, +5 branch outcomes
+direct func_800F207C ${ROOT}/game/battle/fixtures/battle_start.bin.gz 1 args=s0 patch=w:8014A168:1  # evidence v2: read, +2 branch outcomes
 direct func_800F45F8 ${M64CTL}/rdram_carselect_ds.bin 0x803FF100 f:2.25 patch=w:8013A71C:5A5A5A5A,w:8013A724:5A5A5A5A,w:8013A72C:5A5A5A5A,w:8013A730:5A5A5A5A,w:8013A738:5A5A5A5A,w:8013A740:5A5A5A5A,w:8013A748:5A5A5A5A,w:8013A754:5A5A5A5A,w:8013A75C:5A5A5A5A,w:801543D8:5A5A5A5A,w:801543DC:5A5A5A5A,w:801543E0:5A5A5A5A,w:80154450:5A5A5A5A,w:80154454:5A5A5A5A,w:80154458:5A5A5A5A,w:8015446C:5A5A5A5A,w:80154470:5A5A5A5A,w:8015449C:5A5A5A5A,w:801544A0:5A5A5A5A,w:801544A4:5A5A5A5A,w:801544B8:5A5A5A5A,w:801544BC:5A5A5A5A,w:801544D0:5A5A5A5A,w:801544D4:5A5A5A5A,w:801544D8:5A5A5A5A,w:801544DC:5A5A5A5A,w:801544E0:5A5A5A5A,w:801544E4:5A5A5A5A,w:801544E8:5A5A5A5A,w:801544EC:5A5A5A5A,w:801544F0:5A5A5A5A,w:80154504:5A5A5A5A,w:80154508:5A5A5A5A,w:8015451C:5A5A5A5A,w:80154520:5A5A5A5A,w:80154524:5A5A5A5A,w:80154528:5A5A5A5A,w:8015452C:5A5A5A5A,w:80154530:5A5A5A5A,w:80154534:5A5A5A5A,w:80154538:5A5A5A5A,w:8015453C:5A5A5A5A,w:80154550:5A5A5A5A,w:80154554:5A5A5A5A,w:80154568:5A5A5A5A,w:8015456C:5A5A5A5A,w:80154570:5A5A5A5A,w:80154574:5A5A5A5A  # evidence v2: poison, +1 branch outcomes
 direct func_80106874 ${M64CTL}/c1.bin 0 patch=b:80285028:92  # evidence v2: read, +1 branch outcomes
-direct func_80106B3C ${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz 0x80146670 patch=w:801174B4:3FFFFF  # evidence v2: read, +4 branch outcomes
-direct func_80106B3C ${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz 0x80140E0C patch=b:8021C1CC:B0  # evidence v2: read, +1 branch outcomes
+direct func_80106B3C ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 0x80146670 patch=w:801174B4:3FFFFF  # evidence v2: read, +4 branch outcomes
+direct func_80106B3C ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 0x80140E0C patch=b:8021C1CC:B0  # evidence v2: read, +1 branch outcomes
 direct func_80106B3C ${M64CTL}/rdram_T4.bin 0x801479F0 patch=h:80151AD0:0  # evidence v2: read, +1 branch outcomes
-direct func_80106B3C ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 0x80146670 patch=h:80151AD0:3  # evidence v2: read, +1 branch outcomes
-direct func_8010A7A4 ${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz 2 -20 -5 0x8011F70C 0x8011F71C poke=0x80149438:4:0x80380000,0x80116D0C:4:0,0x80116D9C:2:2 args=a0,s1,s2,s3,s4 patch=h:80116D9C:3  # evidence v2: read, +1 branch outcomes
+direct func_80106B3C ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0x80146670 patch=h:80151AD0:3  # evidence v2: read, +1 branch outcomes
+direct func_8010A7A4 ${ROOT}/game/battle/fixtures/battle_start.bin.gz 2 -20 -5 0x8011F70C 0x8011F71C poke=0x80149438:4:0x80380000,0x80116D0C:4:0,0x80116D9C:2:2 args=a0,s1,s2,s3,s4 patch=h:80116D9C:3  # evidence v2: read, +1 branch outcomes
 direct game_results_exit ${M64CTL}/c1.bin 0xffffffff args=sp+0  # evidence v2: arg, +1 branch outcomes
-direct init_state_continue ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz  patch=w:8014A110:5  # evidence v2: read, +1 branch outcomes
+direct init_state_continue ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz  patch=w:8014A110:5  # evidence v2: read, +1 branch outcomes
 direct world_trigger_activate ${M64CTL}/rdram_carselect.bin  patch=w:8002ED04:FFFFFFFF  # evidence v2: poison, +4 branch outcomes

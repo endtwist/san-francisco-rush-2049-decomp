@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """tools/port2/loop/directs.py — expand tools/port2/loop/direct_specs.txt over
-every dump of gamecore/wave2/loop/test/contexts.json into
-gamecore/wave2/loop/test/cases_direct.txt (then re-run discover.py, which
+every dump of game/tests/oracle_loop/test/contexts.json into
+game/tests/oracle_loop/test/cases_direct.txt (then re-run discover.py, which
 appends it to cases.txt)."""
 import json, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../../..'))
-OUT = os.path.join(ROOT, 'gamecore/wave2/loop/test')
+OUT = os.path.join(ROOT, 'game/tests/oracle_loop/test')
 dumps = [d for d, _ in json.load(open(os.path.join(OUT, 'contexts.json')))['dumps']]
 amaps = {}
 for l in open(os.path.join(HERE, 'argmaps.txt')):

@@ -1,5 +1,5 @@
 #!/bin/sh
-# gamecore/physics/test.sh — tests of the decompiled car physics / AI.
+# game/physics/test.sh — tests of the decompiled car physics / AI.
 #  1. test_physics: legacy fixture replays of the host-struct ports
 #     (fixtures/*.gcfx, de-swapped RDRAM slices cut by tools/make_fixtures.c).
 #  2. test/oracle.c: legacy ROM-vs-C oracle of the host-struct ports
@@ -9,7 +9,7 @@
 #     over real emulator states (dumps/) + designed perturbations;
 #     PHYSAI_MUTATION=1 adds the mutation check.
 #  4. test/scan_literals.py: no ROM-derived literal tables / constants in
-#     gamecore/physics and gamecore/ai (docs/056 sec. 9).
+#     game/physics and game/ai (docs/056 sec. 9).
 # Exit 0 only if every check passes.
 GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -eu

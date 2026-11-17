@@ -9,16 +9,18 @@ Inputs (read-only): tools/port/data/functable.json (functable.py),
 SFRush2049-decomp sources, gamecore/ported/overrides/*.c.
 Outputs (build products — never hand-edit):
   gamecore/ported/gen/<subsystem>/<name>.c   one per transformable function
-  gamecore/ported/gen/registry.c             pp_registry[] sorted by address
-  gamecore/ported/gen/sources.mk             PP_GEN_SRCS / PP_OVR_SRCS
-  gamecore/ported/gen/manifest.json          per-function status
-  gamecore/ported/gen/groups.txt             subsystem -> function count
+  game/tests/oracle/registry.c             pp_registry[] sorted by address
+  game/tests/oracle/sources.mk             PP_GEN_SRCS / PP_OVR_SRCS
+  game/tests/oracle/manifest.json          per-function status
+  game/tests/oracle/groups.txt             subsystem -> function count
 
 Override rule: if gamecore/ported/overrides/<name>.c exists, the generated
 file is still written (reference + staleness check) but the build and the
 registry use the override instead. Every other generated caller that would
 embed a static copy of <name> calls the override's extern pp_<name> instead.
 """
+import sys as _retired_sys
+_retired_sys.exit('retired: this generator wrote the porting-era gen/ and overrides/ directories, which game/ no longer has (docs/133, docs/138). What it produced is ordinary source in game/<subsystem>/ now: edit it there. tools/port/port.py (the transform) still runs on a single function.')
 import concurrent.futures, hashlib, json, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import port
@@ -31,8 +33,8 @@ PORTED = os.path.join(ROOT, 'gamecore/ported')
 GEN = os.path.join(PORTED, 'gen')
 OVR = os.path.join(PORTED, 'overrides')
 RT = os.path.join(PORTED, 'rt')
-CORE = os.path.join(ROOT, 'gamecore/core')
-SCR = os.environ.get('PP_SCRATCH', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'gamecore-build', 'port'))
+CORE = os.path.join(ROOT, 'game/core')
+SCR = os.environ.get('PP_SCRATCH', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'game-build', 'port'))
 CFLAGS = ['-std=gnu11', '-fwrapv', '-ffp-contract=off', '-fno-strict-aliasing', '-O1', '-w']
 
 

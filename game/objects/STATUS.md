@@ -1,9 +1,9 @@
-# gamecore/objects — STATUS
+# game/objects — STATUS
 
 Animated level objects (elevators, trains, gondolas, trolleys, flags, trap
 doors), texture animation (bay-water UV scroll, flames, flipbooks), and the
 ROM animation curves. Findings: `docs/045-animated-objects-water.md`.
-Run: `gamecore/objects/test.sh` (exit 0 = all validations pass; ~80 s, of
+Run: `game/objects/test.sh` (exit 0 = all validations pass; ~80 s, of
 which ~60 s is the mutation check; `OBJECTS_SKIP_MUTANTS=1` skips it).
 
 ## Two kinds of evidence (kept separate on purpose)

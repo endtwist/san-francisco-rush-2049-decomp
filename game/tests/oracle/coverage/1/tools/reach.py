@@ -5,7 +5,7 @@ import json, os, sys, collections
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../../../../../..'))
 table = json.load(open(os.path.join(ROOT, 'tools/port/data/functable.json')))
-man = json.load(open(os.path.join(ROOT, 'game/ported/gen/manifest.json')))['functions']
+man = json.load(open(os.path.join(ROOT, 'game/tests/oracle/manifest.json')))['functions']
 by = {v['addr']: k for k, v in table.items()}
 def load(sd):
     idx = json.load(open(os.path.join(sd, 'index.json')))

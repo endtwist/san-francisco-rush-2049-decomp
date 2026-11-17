@@ -1,6 +1,6 @@
 #!/bin/sh
-# gamecore/wave2/test.sh — runs every wave-2 batch suite (gamecore/wave2/*/test.sh)
-# in sequence; exits nonzero if any batch fails. gamecore/run_all.sh does NOT
+# game/tests/oracle_all.sh — runs every wave-2 batch suite (gamecore/wave2/*/test.sh)
+# in sequence; exits nonzero if any batch fails. game/run_all.sh does NOT
 # call this aggregate: it runs each batch as its own row with its own timeout
 # (docs/071 sec. 5). Logs: $GC_BUILD_DIR/logs/wave2-<batch>.log.
 GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)

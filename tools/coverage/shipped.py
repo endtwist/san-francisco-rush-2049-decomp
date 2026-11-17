@@ -9,7 +9,7 @@ dispatches, read from the running programs themselves (not from source tables):
   ports lists  `tools/playable/run --list-ports FILE` (the headless runner: the apps' boot path, boot_install)
                and `tools/gate/standalone_app.sh --list-ports FILE` (the Mac app's GameCoreBridge: gcb_init +
                boot_install, RUSH_BOOT=1 as GameCore.swift sets it). Both are boot_list_ports() output
-               (gamecore/boot/boot_overlay.c): every ROM address pp_call resolves to C code (hand table >
+               (game/boot/boot_overlay.c): every ROM address pp_call resolves to C code (hand table >
                merged registry > shim table of the production fallback), overlay addresses per image
                (A front end = inventory ovl1, B battle = ovl2), with the registration source.
 
@@ -57,7 +57,7 @@ from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
-GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
+GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'game')   # the tree: game (default) | a path to a scratch copy (tools/refactor/tree.sh)
 GCN = os.path.basename(os.path.normpath(GCT))
 DATA = os.path.join(HERE, 'data')
 DONE = ('V3', 'EMPTY', 'NOMUT', 'NOOUT', 'REPLACED')
@@ -97,7 +97,7 @@ _TREE = None
 
 
 def tree_ports():
-    """{addr: [(file, line, name)]} every PPPortInfo-like definition naming an address in gamecore/ and the apps
+    """{addr: [(file, line, name)]} every PPPortInfo-like definition naming an address in game/ and the apps
     (where a port of a missing address exists in the source tree)"""
     global _TREE
     if _TREE is None:
@@ -121,7 +121,7 @@ def evidence_rows():
 
 
 GATE_PATHS = {'modes': 'tools/playable/run', 'pak': 'tools/gate/pak.sh', 'selftest': 'tools/gate/app_selftest.sh',
-              'run_all': 'gamecore/run_all.sh', 'keys': 'tools/gate/playable_keys.sh', 'norom': 'tools/gate/no_rom.sh'}
+              'run_all': 'game/run_all.sh', 'keys': 'tools/gate/playable_keys.sh', 'norom': 'tools/gate/no_rom.sh'}
 
 
 def check_replaced(rp, by_name_replaced):

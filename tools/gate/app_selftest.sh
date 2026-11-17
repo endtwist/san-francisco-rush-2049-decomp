@@ -4,7 +4,7 @@
 #   GC_BUILD_DIR=/tmp/<key>-build6 tools/gate/app_selftest.sh [--quick]
 #
 # 1. builds the app's gamecore library into $GC_BUILD_DIR
-#    (Rush2049-Mac/scripts/build_gamecore.sh -> Rush2049-Mac/.gamecore/libgamecore_app.a)
+#    (Rush2049-Mac/scripts/build_gamecore.sh -> Rush2049-Mac/.gamecore-game/libgamecore_app.a)
 #    and the app (swift build);
 # 2. swift test;
 # 3. RUSH_SELFTEST = physics, walls, interp, framesync, hleinterp, audio
@@ -17,7 +17,7 @@
 # --quick: skip hleinterp and audio (the two slow self-tests); never for a gate.
 set -u
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-. "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (gamecore default | game; docs/129)
+. "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (default game; a scratch copy: tools/refactor/tree.sh)
 APP="$ROOT/Rush2049-Mac"
 : "${GC_BUILD_DIR:?set GC_BUILD_DIR (e.g. /tmp/<key>-build6)}"
 export GC_BUILD_DIR

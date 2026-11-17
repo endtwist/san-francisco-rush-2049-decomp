@@ -1,4 +1,4 @@
-# gamecore/debugmenu — STATUS
+# game/debugmenu — STATUS
 
 Doc: `docs/055-debug-menu-path-editor.md`. Test: `./test.sh` (178 checks, PASS).
 

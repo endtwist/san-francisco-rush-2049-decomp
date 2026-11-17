@@ -17,7 +17,7 @@
 "mutants": 8,
 "sites_executed": 73,
 "sites_total": 73,
-"src": "gamecore/wave2/vehicle/gen/AdjustSpeed.c",
+"src": "game/save/AdjustSpeed.c",
 "src_sha": "2482f36ec232c29d93756271dcad3e24c9af096f663c54cd87925c623d6bb842"
 },
 "assign_drones": {
@@ -38,7 +38,7 @@
 "mutants": 8,
 "sites_executed": 145,
 "sites_total": 153,
-"src": "gamecore/wave2/vehicle/gen/assign_drones.c",
+"src": "game/ai/assign_drones.c",
 "src_sha": "20d95f34a54036438466e42be347a6e05f92f217b86a71408dbe6ae61b0e7eaf"
 },
 "camera_auto_follow": {
@@ -59,7 +59,7 @@
 "mutants": 7,
 "sites_executed": 71,
 "sites_total": 71,
-"src": "gamecore/wave2/vehicle/gen/camera_auto_follow.c",
+"src": "game/camera/camera_auto_follow.c",
 "src_sha": "a2123055746c9791a9b3fe1e786ee46ea740b361a19ce6992c78ab018c887eda"
 },
 "camera_follow_path": {
@@ -80,7 +80,7 @@
 "mutants": 8,
 "sites_executed": 338,
 "sites_total": 427,
-"src": "gamecore/wave2/vehicle/gen/camera_follow_path.c",
+"src": "game/camera/camera_follow_path.c",
 "src_sha": "9c62d3c16fb65294947c8010280b92fa7b85f8270840f9119252d3aebeb4b448"
 },
 "camera_transform": {
@@ -101,7 +101,7 @@
 "mutants": 7,
 "sites_executed": 216,
 "sites_total": 228,
-"src": "gamecore/wave2/vehicle/gen/camera_transform.c",
+"src": "game/camera/camera_transform.c",
 "src_sha": "ecaebef2f4b801ef440192863c809b62306fd5af4425c405decb24798b967db7"
 },
 "camera_victory": {
@@ -122,7 +122,7 @@
 "mutants": 7,
 "sites_executed": 149,
 "sites_total": 244,
-"src": "gamecore/wave2/vehicle/gen/camera_victory.c",
+"src": "game/physics/camera_victory.c",
 "src_sha": "b36ed37a88e20084bd2c00e749756f87c66c13288330b77735a23330ff921ebd"
 },
 "car_lod_select": {
@@ -143,7 +143,7 @@
 "mutants": 6,
 "sites_executed": 29,
 "sites_total": 29,
-"src": "gamecore/wave2/vehicle/gen/car_lod_select.c",
+"src": "game/save/car_lod_select.c",
 "src_sha": "a7979acab83124304eaba9e0df74d6c58ac664d3198bbeaf48fc6014894ae093"
 },
 "car_render_full": {
@@ -164,7 +164,7 @@
 "mutants": 5,
 "sites_executed": 211,
 "sites_total": 211,
-"src": "gamecore/wave2/vehicle/gen/car_render_full.c",
+"src": "game/render/car_render_full.c",
 "src_sha": "b6c03cd5938d0c1f506df91964dedfa69d38ec39d2dc999ebdcce67e51de5506"
 },
 "checkpoint_hit": {
@@ -185,7 +185,7 @@
 "mutants": 8,
 "sites_executed": 61,
 "sites_total": 61,
-"src": "gamecore/wave2/vehicle/gen/checkpoint_hit.c",
+"src": "game/hud/checkpoint_hit.c",
 "src_sha": "c1d961b30a9365ee533fee3aab23a68b9fda0c0bef6a429f90e34f3d618c1c00"
 },
 "countdown_handler": {
@@ -206,7 +206,7 @@
 "mutants": 8,
 "sites_executed": 8,
 "sites_total": 39,
-"src": "gamecore/wave2/vehicle/gen/countdown_handler.c",
+"src": "game/race/countdown_handler.c",
 "src_sha": "200216a91c84d62b88d9b51e32109877aa0284309068bd123bafa2363c08561e"
 },
 "differential_output": {
@@ -227,7 +227,7 @@
 "mutants": 8,
 "sites_executed": 61,
 "sites_total": 61,
-"src": "gamecore/wave2/vehicle/gen/differential_output.c",
+"src": "game/physics/differential_output.c",
 "src_sha": "815c475a108d814dd2bbf2151de90919df997ff186e9f3f96035b72559529241"
 },
 "drone_ai_update": {
@@ -248,7 +248,7 @@
 "mutants": 7,
 "sites_executed": 454,
 "sites_total": 479,
-"src": "gamecore/wave2/vehicle/gen/drone_ai_update.c",
+"src": "game/render/drone_ai_update.c",
 "src_sha": "6fc7883670d816995bf71bc2d0c01e8121ba5e584a6198d5f5b868cdf7d3db15"
 },
 "drone_collision_avoid": {
@@ -269,7 +269,7 @@
 "mutants": 7,
 "sites_executed": 81,
 "sites_total": 91,
-"src": "gamecore/wave2/vehicle/gen/drone_collision_avoid.c",
+"src": "game/ai/drone_collision_avoid.c",
 "src_sha": "b84ec50badc22e6fde9925c2afde0752213fc8928c06bc74a6ad7e35e4467fec"
 },
 "drone_pathfind_main": {
@@ -290,7 +290,7 @@
 "mutants": 8,
 "sites_executed": 52,
 "sites_total": 52,
-"src": "gamecore/wave2/vehicle/gen/drone_pathfind_main.c",
+"src": "game/ai/drone_pathfind_main.c",
 "src_sha": "cce28e93aef13ffa8bd2c3bf105e4446e314581ad0ca20b2afb82544e9161931"
 },
 "drone_set_catchup": {
@@ -311,7 +311,7 @@
 "mutants": 7,
 "sites_executed": 78,
 "sites_total": 78,
-"src": "gamecore/wave2/vehicle/gen/drone_set_catchup.c",
+"src": "game/save/drone_set_catchup.c",
 "src_sha": "d6da9c372a27f4834603d910fd57af8ce533a7b9dca957ee593afec65cfe8a08"
 },
 "drone_target_update": {
@@ -332,7 +332,7 @@
 "mutants": 7,
 "sites_executed": 47,
 "sites_total": 47,
-"src": "gamecore/wave2/vehicle/gen/drone_target_update.c",
+"src": "game/input/drone_target_update.c",
 "src_sha": "730adadb134af28832cf30b439154316f1f08d53a6f73b84913457be2c69ed44"
 },
 "entity_lod_select": {
@@ -353,7 +353,7 @@
 "mutants": 8,
 "sites_executed": 76,
 "sites_total": 82,
-"src": "gamecore/wave2/vehicle/gen/entity_lod_select.c",
+"src": "game/render/entity_lod_select.c",
 "src_sha": "f29928d384f5fa14735bba6b3022dfd3d3c0d876c1357a0f0dd05c0059d09324"
 },
 "entity_physics_update": {
@@ -374,7 +374,7 @@
 "mutants": 7,
 "sites_executed": 140,
 "sites_total": 140,
-"src": "gamecore/wave2/vehicle/overrides/entity_physics_update.c",
+"src": "game/objects/entity_physics_update.c",
 "src_sha": "6f73788169f5ea645acdd9b2d09b5c319bbc59d362b38c8b465dcb44ef653845"
 },
 "entity_tick_main": {
@@ -395,7 +395,7 @@
 "mutants": 8,
 "sites_executed": 708,
 "sites_total": 813,
-"src": "gamecore/wave2/vehicle/gen/entity_tick_main.c",
+"src": "game/objects/entity_tick_main.c",
 "src_sha": "c9f9f9fb64e009ce315fb323b5f490eef285cf456be37867c5e467c3b79902f4"
 },
 "entity_update_callback": {
@@ -416,7 +416,7 @@
 "mutants": 8,
 "sites_executed": 527,
 "sites_total": 527,
-"src": "gamecore/wave2/vehicle/gen/entity_update_callback.c",
+"src": "game/objects/entity_update_callback.c",
 "src_sha": "5808cbd6e8bb78e57d1bdcd8b5cdd3a1d6896969498668afb45c3d12441b0b89"
 },
 "finish_state_alt": {
@@ -437,7 +437,7 @@
 "mutants": 8,
 "sites_executed": 13,
 "sites_total": 13,
-"src": "gamecore/wave2/vehicle/gen/finish_state_alt.c",
+"src": "game/race/finish_state_alt.c",
 "src_sha": "4dd3328639cbf9530716b6bc7bf652bc9feb21961e2f0e79729192a7ac83c0cb"
 },
 "func_800C3AD0": {
@@ -458,7 +458,7 @@
 "mutants": 6,
 "sites_executed": 469,
 "sites_total": 469,
-"src": "gamecore/wave2/vehicle/gen/func_800C3AD0.c",
+"src": "game/track/func_800C3AD0.c",
 "src_sha": "af9d4a6e9d7c9494d8294221a02ce11bfd574876e25c06257ddc08c78b1a741e"
 },
 "func_800C4F68": {
@@ -479,7 +479,7 @@
 "mutants": 7,
 "sites_executed": 422,
 "sites_total": 425,
-"src": "gamecore/wave2/vehicle/gen/func_800C4F68.c",
+"src": "game/cars/func_800C4F68.c",
 "src_sha": "d770389ea4a1da53f1bdc4a599dfcbd57186076f930b7d57c1ed8becfd554748"
 },
 "func_800CF06C": {
@@ -500,7 +500,7 @@
 "mutants": 8,
 "sites_executed": 116,
 "sites_total": 124,
-"src": "gamecore/wave2/vehicle/gen/func_800CF06C.c",
+"src": "game/physics/func_800CF06C.c",
 "src_sha": "f440849b3054cf94edd56592fdfaaa12271c84b65f528a98668c057ddd96f585"
 },
 "func_800D8078": {
@@ -521,7 +521,7 @@
 "mutants": 7,
 "sites_executed": 32,
 "sites_total": 32,
-"src": "gamecore/wave2/vehicle/gen/func_800D8078.c",
+"src": "game/input/func_800D8078.c",
 "src_sha": "4cc39447e38345b4fa38f1ca7ea3655873fa9e88c524fd7ce82e40f84722fdfa"
 },
 "func_800E0050": {
@@ -542,7 +542,7 @@
 "mutants": 7,
 "sites_executed": 216,
 "sites_total": 239,
-"src": "gamecore/wave2/vehicle/gen/func_800E0050.c",
+"src": "game/audio/func_800E0050.c",
 "src_sha": "199381e59a8d0b84f408ce1d10ac98805a1b826396977e41e2a0d67ed9ded9fa"
 },
 "func_800E05F0": {
@@ -563,7 +563,7 @@
 "mutants": 8,
 "sites_executed": 119,
 "sites_total": 135,
-"src": "gamecore/wave2/vehicle/gen/func_800E05F0.c",
+"src": "game/audio/func_800E05F0.c",
 "src_sha": "fddcbfce83465873d23c30b2867072008a7091f357b2b709536c5ee64c291011"
 },
 "func_800E398C": {
@@ -584,7 +584,7 @@
 "mutants": 8,
 "sites_executed": 620,
 "sites_total": 778,
-"src": "gamecore/wave2/vehicle/gen/func_800E398C.c",
+"src": "game/ai/func_800E398C.c",
 "src_sha": "2a95c0b5e55fbeb4df477505bda22c4f480d37aa03f4d3e86de4ceb6cb3f44ca"
 },
 "func_800E4300": {
@@ -605,7 +605,7 @@
 "mutants": 6,
 "sites_executed": 91,
 "sites_total": 123,
-"src": "gamecore/wave2/vehicle/gen/func_800E4300.c",
+"src": "game/ai/func_800E4300.c",
 "src_sha": "f3ead6a789d64f2458ba7aa039151d2c582a85132bf7dd2476349b7a10f58e40"
 },
 "func_800E451C": {
@@ -626,7 +626,7 @@
 "mutants": 7,
 "sites_executed": 148,
 "sites_total": 375,
-"src": "gamecore/wave2/vehicle/gen/func_800E451C.c",
+"src": "game/ai/func_800E451C.c",
 "src_sha": "75c4f946609504494a38f1dbfaa0425198621c1a15367d2fdd80ed47c5a50589"
 },
 "func_800E4B58": {
@@ -647,7 +647,7 @@
 "mutants": 8,
 "sites_executed": 333,
 "sites_total": 352,
-"src": "gamecore/wave2/vehicle/gen/func_800E4B58.c",
+"src": "game/ai/func_800E4B58.c",
 "src_sha": "da5f6028b280fef969c612713e38d753e7b20e0c2dc4326a5ad0c3c605bcc00b"
 },
 "func_800E543C": {
@@ -668,7 +668,7 @@
 "mutants": 8,
 "sites_executed": 87,
 "sites_total": 144,
-"src": "gamecore/wave2/vehicle/gen/func_800E543C.c",
+"src": "game/race/func_800E543C.c",
 "src_sha": "762003d7289cee354bca47183cf5932f0f9161810037a487ed22c9458ac0d3e1"
 },
 "func_800E56F8": {
@@ -689,7 +689,7 @@
 "mutants": 7,
 "sites_executed": 233,
 "sites_total": 238,
-"src": "gamecore/wave2/vehicle/gen/func_800E56F8.c",
+"src": "game/cars/func_800E56F8.c",
 "src_sha": "4bd1130a413df47ccc8a3691574a77d2eb50aa15fd078f4105f493e77665f16d"
 },
 "func_800EC190": {
@@ -710,7 +710,7 @@
 "mutants": 6,
 "sites_executed": 22,
 "sites_total": 32,
-"src": "gamecore/wave2/vehicle/gen/func_800EC190.c",
+"src": "game/frontend/func_800EC190.c",
 "src_sha": "ff4249653f37e285303139197a0bd9f07a50a3b12b4a25f0be81619932352959"
 },
 "func_8010D680": {
@@ -731,7 +731,7 @@
 "mutants": 5,
 "sites_executed": 54,
 "sites_total": 54,
-"src": "gamecore/wave2/vehicle/gen/func_8010D680.c",
+"src": "game/objects/func_8010D680.c",
 "src_sha": "9f1221223e062c1c76142a00c43a600db51d8887a19e799dfb5f5e6ae4d8e72b"
 },
 "func_8010E8B4": {
@@ -752,7 +752,7 @@
 "mutants": 6,
 "sites_executed": 25,
 "sites_total": 25,
-"src": "gamecore/wave2/vehicle/gen/func_8010E8B4.c",
+"src": "game/frontend/func_8010E8B4.c",
 "src_sha": "4efe87a24d8346eb95b987290d2604dbc1d07059301d90720d15a5bcb0522c37"
 },
 "game_timer_display": {
@@ -773,7 +773,7 @@
 "mutants": 6,
 "sites_executed": 23,
 "sites_total": 23,
-"src": "gamecore/wave2/vehicle/gen/game_timer_display.c",
+"src": "game/hud/game_timer_display.c",
 "src_sha": "2b1f48169baae911bf4a9e31d569056e9f838d85393071b507333d9cd3ac378c"
 },
 "particle_collision": {
@@ -794,7 +794,7 @@
 "mutants": 8,
 "sites_executed": 52,
 "sites_total": 52,
-"src": "gamecore/wave2/vehicle/gen/particle_collision.c",
+"src": "game/objects/particle_collision.c",
 "src_sha": "b65f4b4687419e9bdc57e2578f1e3d09feba4688e375f2d730dcd54f11daf471"
 },
 "physics_response": {
@@ -815,7 +815,7 @@
 "mutants": 8,
 "sites_executed": 169,
 "sites_total": 174,
-"src": "gamecore/wave2/vehicle/gen/physics_response.c",
+"src": "game/physics/physics_response.c",
 "src_sha": "93ef19259e6071cd492285269e2abff8ac040dfe2e28899039a259826498e8f0"
 },
 "physics_sym": {
@@ -836,7 +836,7 @@
 "mutants": 7,
 "sites_executed": 37,
 "sites_total": 37,
-"src": "gamecore/wave2/vehicle/gen/physics_sym.c",
+"src": "game/render/physics_sym.c",
 "src_sha": "4e3c9faf84bbbc8a2b656fc7a4ff5d31c57395c19c313d700fb094ced233a50d"
 },
 "race_finish": {
@@ -857,7 +857,7 @@
 "mutants": 4,
 "sites_executed": 102,
 "sites_total": 102,
-"src": "gamecore/wave2/vehicle/gen/race_finish.c",
+"src": "game/race/race_finish.c",
 "src_sha": "6d6504c08c51ee5b42951b87da5c5acb855e7bea430819a673caec03f02ab14a"
 },
 "race_position_update": {
@@ -878,7 +878,7 @@
 "mutants": 5,
 "sites_executed": 82,
 "sites_total": 82,
-"src": "gamecore/wave2/vehicle/gen/race_position_update.c",
+"src": "game/race/race_position_update.c",
 "src_sha": "cbd391164ce34dcfad97bb5a915cbca2710cd73d465245cde564fb63f7c5c4d7"
 },
 "render_viewport_init": {
@@ -899,7 +899,7 @@
 "mutants": 8,
 "sites_executed": 39,
 "sites_total": 127,
-"src": "gamecore/wave2/vehicle/gen/render_viewport_init.c",
+"src": "game/race/render_viewport_init.c",
 "src_sha": "2a9a5658b21f943e3609ef52f2d574679899ec44edbbcb901aec19a011c6eb81"
 },
 "stat_race_start": {
@@ -924,7 +924,7 @@
 "mutants": 12,
 "sites_executed": 175,
 "sites_total": 175,
-"src": "gamecore/wave2/vehicle/gen/stat_race_start.c",
+"src": "game/race/stat_race_start.c",
 "src_sha": "e2b4265e079862858a4c2a40124da515dc4f701535eafbbf6e752466e6d4c8b8"
 },
 "suspension_setup": {
@@ -945,7 +945,7 @@
 "mutants": 5,
 "sites_executed": 16,
 "sites_total": 16,
-"src": "gamecore/wave2/vehicle/gen/suspension_setup.c",
+"src": "game/save/suspension_setup.c",
 "src_sha": "d2dd7aaa8087e3fdcefab4c84eed00ad1d150ab8c0708abdd3c518a2c3b0379a"
 },
 "tire_compound_set": {
@@ -966,7 +966,7 @@
 "mutants": 6,
 "sites_executed": 25,
 "sites_total": 27,
-"src": "gamecore/wave2/vehicle/gen/tire_compound_set.c",
+"src": "game/race/tire_compound_set.c",
 "src_sha": "b76a6af76bcf491875b5dd3d8ba7295cd655b609f8a2411fff7092e9bd124ccd"
 },
 "track_collision_setup": {
@@ -987,7 +987,7 @@
 "mutants": 6,
 "sites_executed": 34,
 "sites_total": 34,
-"src": "gamecore/wave2/vehicle/gen/track_collision_setup.c",
+"src": "game/save/track_collision_setup.c",
 "src_sha": "1ff9add6bb468a441da31eee292d9118542971f4a824788861687655affa396e"
 },
 "track_texture_load": {
@@ -1008,7 +1008,7 @@
 "mutants": 8,
 "sites_executed": 102,
 "sites_total": 102,
-"src": "gamecore/wave2/vehicle/gen/track_texture_load.c",
+"src": "game/frontend/track_texture_load.c",
 "src_sha": "243343bd208c3e2c818b6dcd253bb8b6e0ba0fdfeb02acea546cf7a2d1703138"
 },
 "wheel_render_full": {
@@ -1029,7 +1029,7 @@
 "mutants": 6,
 "sites_executed": 170,
 "sites_total": 170,
-"src": "gamecore/wave2/vehicle/gen/wheel_render_full.c",
+"src": "game/physics/wheel_render_full.c",
 "src_sha": "71cc51092c4e4122535e28b88d05c4c5d138c0f7c9e498a7e34a0abc4efa4066"
 },
 "wheel_setup_initial": {
@@ -1050,7 +1050,7 @@
 "mutants": 8,
 "sites_executed": 8,
 "sites_total": 8,
-"src": "gamecore/wave2/vehicle/gen/wheel_setup_initial.c",
+"src": "game/memory/wheel_setup_initial.c",
 "src_sha": "a70bfcea192a5a00564c3c02283b78470783894a9d4832a26cb2c7e057393575"
 },
 "world_collision_response": {
@@ -1071,7 +1071,7 @@
 "mutants": 5,
 "sites_executed": 155,
 "sites_total": 155,
-"src": "gamecore/wave2/vehicle/gen/world_collision_response.c",
+"src": "game/track/world_collision_response.c",
 "src_sha": "e69ec1c4555f324b81c4b54f141332a8154acfc5157a6f7d315ab09582c17598"
 },
 "world_velocity_integrate": {
@@ -1092,7 +1092,7 @@
 "mutants": 6,
 "sites_executed": 70,
 "sites_total": 70,
-"src": "gamecore/wave2/vehicle/gen/world_velocity_integrate.c",
+"src": "game/track/world_velocity_integrate.c",
 "src_sha": "6bad91a0a12942acc09580db63a71b404c8c0c380740c705d8c13ba991345d1b"
 }
 }

@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
-"""tools/refactor/gen_compdb.py -- compile_commands.json for gamecore's C (docs/131).
+"""tools/refactor/gen_compdb.py -- compile_commands.json for game's C (docs/131).
 
 The database is taken from the build itself, not re-typed: every Makefile that
-compiles gamecore C is dry-run (`make -n -B`) and each `cc ... -c X.c -o Y.o`
+compiles game C is dry-run (`make -n -B`) and each `cc ... -c X.c -o Y.o`
 line becomes one entry. Priority (first one wins for a file):
 
-  1. production   gamecore/Makefile `lib` with the Mac app's CSTD
-                  (Rush2049-Mac/scripts/build_gamecore.sh), gamecore/ported `lib`
+  1. production   game/Makefile `lib` with the Mac app's CSTD
+                  (Rush2049-Mac/scripts/build_gamecore.sh), game/runtime `lib`
                   (the merged production registry, docs/071)
-  2. validation   gamecore/ported `oracle stubscan shimcheck shimoracle regcheck`,
-                  every gamecore/wave2/<batch> `lib oracle`
-  3. fallback     any other .c under gamecore (test drivers, tools, files no
+  2. validation   game/runtime `oracle stubscan shimcheck shimoracle regcheck`,
+                  every game/tests/oracle_<batch> `lib oracle`
+  3. fallback     any other .c under game (test drivers, tools, files no
                   Makefile compiles): the flags of its tree (PP_CFLAGS for
-                  ported/ and wave2/, the library flags elsewhere), marked so.
+                  runtime/ and tests/, the library flags elsewhere), marked so.
 
 Each entry carries "x_source": production | validation | fallback and the make
 goal it came from. Paths are absolute. Usage:
 
-  gen_compdb.py [--gamecore DIR] [--rebase NEWDIR] -o compile_commands.json
+  gen_compdb.py [--tree DIR] [--rebase NEWDIR] -o compile_commands.json
 
---rebase rewrites the gamecore root in files and flags (a scratch copy of the
+--rebase rewrites the tree root in files and flags (a scratch copy of the
 tree gets a database with the same flags at its own path).
 """
 import argparse, json, os, re, shlex, subprocess, sys, tempfile
@@ -57,26 +57,25 @@ def parse_compiles(lines):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--gamecore', default=os.path.join(REPO, 'gamecore'))
+    ap.add_argument('--tree', default=os.path.join(REPO, 'game'))
     ap.add_argument('--rebase', default=None)
     ap.add_argument('-o', '--out', required=True)
     a = ap.parse_args()
-    gc = os.path.abspath(a.gamecore)
+    gc = os.path.abspath(a.tree)
     env = dict(os.environ)
     tmp = tempfile.mkdtemp(prefix='compdb-')
     env['GC_BUILD_DIR'] = tmp
     env.pop('MAKEFLAGS', None)
 
     runs = [
-        ('production', gc, ['lib'], ['BUILD=' + tmp + '/lib',
-                                     'CSTD=-std=gnu11 -I%s/ported/rt -I%s/ported' % (gc, gc)]),
-        ('production', gc + '/ported', ['lib'], []),
-        ('validation', gc + '/ported', ['oracle'], []),
-        ('validation', gc + '/ported', ['stubscan', 'shimcheck', 'shimoracle', 'regcheck'], []),
+        ('production', gc, ['lib'], ['BUILD=' + tmp + '/lib', 'CSTD=-std=gnu11 -I%s/runtime' % gc]),
+        ('production', gc + '/runtime', ['lib'], []),
+        ('validation', gc + '/runtime', ['oracle'], []),
+        ('validation', gc + '/runtime', ['stubscan', 'shimcheck', 'shimoracle', 'regcheck'], []),
     ]
-    for b in sorted(os.listdir(gc + '/wave2')):
-        if os.path.exists(os.path.join(gc, 'wave2', b, 'Makefile')):
-            runs.append(('validation', os.path.join(gc, 'wave2', b), ['lib', 'oracle'], []))
+    for b in sorted(os.listdir(gc + '/tests')):
+        if b.startswith('oracle_') and os.path.exists(os.path.join(gc, 'tests', b, 'Makefile')):
+            runs.append(('validation', os.path.join(gc, 'tests', b), ['lib', 'oracle'], []))
 
     db, seen = [], set()
     for kind, cwd, goals, extra in runs:
@@ -88,9 +87,9 @@ def main():
                        'x_source': kind, 'x_goal': os.path.relpath(cwd, gc) + ':' + '+'.join(goals)})
 
     pp = ['cc', '-O2', '-std=gnu11', '-fwrapv', '-ffp-contract=off', '-fno-strict-aliasing', '-w',
-          '-I%s/ported/rt' % gc, '-I%s/core' % gc, '-I%s' % gc]
+          '-I%s/runtime' % gc, '-I%s/core' % gc, '-I%s' % gc]
     lib = ['cc', '-O2', '-Wall', '-Wextra', '-Wno-unused-parameter', '-Wno-unused-but-set-variable',
-           '-std=gnu11', '-I%s/ported/rt' % gc, '-I%s/ported' % gc, '-ffp-contract=off', '-I%s' % gc, '-I%s/core' % gc]
+           '-std=gnu11', '-I%s/runtime' % gc, '-ffp-contract=off', '-I%s' % gc, '-I%s/core' % gc]
     for root, dirs, files in os.walk(gc):
         dirs.sort()
         for f in sorted(files):
@@ -98,8 +97,8 @@ def main():
             if not f.endswith('.c') or p in seen:
                 continue
             rel = os.path.relpath(p, gc)
-            base = pp if rel.startswith(('ported/', 'wave2/')) else lib
-            # the file's own directory and its parents up to the gamecore root
+            base = pp if rel.startswith(('runtime/', 'tests/')) else lib
+            # the file's own directory and its parents up to the tree root
             # (test drivers include "../x.h" or a sibling subsystem's header)
             inc, d = [], root
             while d.startswith(gc):

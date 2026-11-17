@@ -4,28 +4,30 @@ wave-2 vehicle batch.
 
 Every transformed candidate (gen.py -> $BUILD/cands/<name>/c<k>.c) is compiled
 under a unique name <name>__c<k> into ONE selection oracle (wave-1 rt/oracle.c
-+ mipsi + ROM fallback, linked read-only from gamecore/ported/rt). Each case of
-gamecore/wave2/vehicle/test/cases.txt is replicated per candidate. A candidate
++ mipsi + ROM fallback, linked read-only from game/runtime). Each case of
+game/tests/oracle_vehicle/test/cases.txt is replicated per candidate. A candidate
 is acceptable iff it PASSes (every differential byte-identical: 8 MB RDRAM +
 return, isolation mode: callees = ROM code). Chosen per function: an override
-in gamecore/wave2/vehicle/overrides/ if present (never replaced), else the
+in game/objects/ if present (never replaced), else the
 first PASSing candidate in priority order (draft_c > provisional > attempt);
 with no PASS the candidate with the most passing differentials is kept as the
 reference (FAIL); VACUOUS / UNTESTED choices are recorded but not copied to gen/
 (not registered) unless --untested.
 
-Writes gamecore/wave2/vehicle/gen/<name>.c (chosen candidate, real names) and
-gamecore/wave2/vehicle/selection.json (every candidate's verdict).
+Writes game/tests/oracle_vehicle/gen/<name>.c (chosen candidate, real names) and
+game/tests/oracle_vehicle/selection.json (every candidate's verdict).
   choose.py [NAME ...] [-j N] [--untested]
 """
+import sys as _retired_sys
+_retired_sys.exit('retired: this generator wrote the porting-era gen/ and overrides/ directories, which game/ no longer has (docs/133, docs/138). What it produced is ordinary source in game/<subsystem>/ now: edit it there. tools/port/port.py (the transform) still runs on a single function.')
 import concurrent.futures, json, os, re, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../../..'))
-W2 = os.path.join(ROOT, 'gamecore/wave2/vehicle')
-RT = os.path.join(ROOT, 'gamecore/ported/rt')
-GC = os.path.join(ROOT, 'gamecore')
-GCB = os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'gamecore-build'))
+W2 = os.path.join(ROOT, 'game/tests/oracle_vehicle')
+RT = os.path.join(ROOT, 'game/runtime')
+GC = os.path.join(ROOT, 'game')
+GCB = os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'game-build'))
 BUILD = os.path.join(GCB, 'wave2-vehicle')
 SEL = os.path.join(BUILD, 'sel')
 CFLAGS = ['-O2', '-std=gnu11', '-fwrapv', '-ffp-contract=off', '-fno-strict-aliasing', '-w',

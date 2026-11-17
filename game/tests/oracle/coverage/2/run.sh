@@ -1,5 +1,5 @@
 #!/bin/sh
-# gamecore/ported/coverage/2/run.sh — coverage group 2 oracle run (audio,
+# game/tests/oracle/coverage/2/run.sh — coverage group 2 oracle run (audio,
 # game_loop, race, render, modes, ai, memory_res, math, multiplayer, boot_sched).
 #
 #  1. STOCK gamecore/ported oracle (ROM in mipsi vs generated C, 8 MB RDRAM +
@@ -15,8 +15,8 @@
 #       cases_pert.txt       perturbed real states (tools/pert.py, generated);
 #       cases_pert_hand.txt  hand-written perturbations / thread-loop bounds.
 #  3. cases_pert_findings.txt (C port disagrees with ROM on a perturbed state):
-#     informational here; it GATES in gamecore/ported/test.sh (xfail=TAG lines
-#     listed as NAME@TAG in gamecore/ported/known_failures.txt, docs/059 sec. 8).
+#     informational here; it GATES in game/tests/oracle/test.sh (xfail=TAG lines
+#     listed as NAME@TAG in game/tests/oracle/known_failures.txt, docs/059 sec. 8).
 # Exit 1 on any FAIL not in known_failures2.txt (steps 1 and 2).
 #   env: GC_BUILD_DIR (default $TMPDIR/game-build), COV=1 also line coverage
 #        (instrumented build in GC_COV_BUILD_DIR, see README.md)

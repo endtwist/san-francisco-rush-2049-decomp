@@ -1,6 +1,6 @@
 /* tools/playable/run.c — headless playable runner (docs/072).
  *
- * Boots the decompiled game from its own spine (gamecore/boot: power-on ->
+ * Boots the decompiled game from its own spine (game/boot: power-on ->
  * boot thread -> idle / main / scheduler / loader / sim / game threads ->
  * game_loop 0x800FD464) with scripted controller input, and records every
  * stub the game reaches in reach order (field = VI retrace since power-on,

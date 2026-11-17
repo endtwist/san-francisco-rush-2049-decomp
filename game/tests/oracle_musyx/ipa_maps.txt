@@ -40,4 +40,4 @@
 800C9210 f20,f22,s1,s2
 800ACB74 t0,a2,a3,a1
 800959DC s0
-# merged: gamecore/wave2/musyx entries (first; IPA register params of musyx functions called as ROM code) + gamecore/ported/test/ipa_maps.txt (wave 1, read-only); this comment must stay LAST
+# merged: gamecore/wave2/musyx entries (first; IPA register params of musyx functions called as ROM code) + game/tests/oracle/test/ipa_maps.txt (wave 1, read-only); this comment must stay LAST

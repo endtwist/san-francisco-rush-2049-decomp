@@ -1,4 +1,4 @@
-# tools/port2/loop/notes.txt — per-function notes for gamecore/wave2/loop/STATUS.md (NAME text)
+# tools/port2/loop/notes.txt — per-function notes for game/tests/oracle_loop/STATUS.md (NAME text)
 func_800D6160 IPA arg `mode` in $t0 (argmaps.txt); draft body correct once captured from $t0.
 func_800F0F44 IPA arg `idx` in $fp (argmaps.txt).
 func_800F207C IPA arg `player` in $s0 (argmaps.txt).

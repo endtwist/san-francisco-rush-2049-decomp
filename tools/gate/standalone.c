@@ -1,6 +1,6 @@
 /* tools/gate/standalone.c — snapshot-free venue start experiment / gate (docs/075).
  *
- * Boots the decompiled game from power-on (gamecore/boot boot_run, resources
+ * Boots the decompiled game from power-on (game/boot boot_run, resources
  * folder only), drives pad 1 to the main menu with the title_menu script, then at
  * --inject FIELD writes the menu outputs of a venue (file: "ADDR SIZE VALUE" lines,
  * the addresses the ROM's own menus write, docs/075 sec. 2) and the state request
@@ -31,7 +31,7 @@ static const char *g_dump_inject, *g_dump_grid, *g_name = "venue";
 static int g_nstubs_seen, g_injected, g_dumped;
 static u32 g_last_state = 0xFFFFFFFFu, g_last_prev = 0xFFFFFFFFu;
 
-extern void (*race_load_spin_hook)(void);   /* gamecore/race/race_load.c */
+extern void (*race_load_spin_hook)(void);   /* game/race/race_load.c */
 
 static void dump_mirror(const char *p);
 static void poll_stubs(u32 field)

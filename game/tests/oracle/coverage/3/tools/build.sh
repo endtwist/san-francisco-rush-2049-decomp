@@ -1,5 +1,5 @@
 #!/bin/sh
-# coverage/3 build: the standard ported objects (gamecore/ported/Makefile,
+# coverage/3 build: the standard ported objects (game/runtime/Makefile,
 # into a PRIVATE build dir) + oracle3 (oracle.c copy with poke=) + oracle3cov
 # (same, with clang source coverage on the ported files of coverage/3's
 # subsystems, for executed-line reports) + survey3.

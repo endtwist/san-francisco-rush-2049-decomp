@@ -16,6 +16,8 @@ Writes: $PP2M_SCRATCH/cand/<name>/<k>.c (+ cand.json index). Read-only:
 SFRush2049-decomp/, tools/port/, tools/port2/triage.py.
 usage: gen.py [-j N] [--only NAME,...]
 """
+import sys as _retired_sys
+_retired_sys.exit('retired: this generator wrote the porting-era gen/ and overrides/ directories, which game/ no longer has (docs/133, docs/138). What it produced is ordinary source in game/<subsystem>/ now: edit it there. tools/port/port.py (the transform) still runs on a single function.')
 import concurrent.futures, json, os, re, shutil, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))

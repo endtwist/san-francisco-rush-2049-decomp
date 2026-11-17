@@ -2,7 +2,7 @@
  * group draft against the ROM disassembly (the name is historical: it is the
  * game-object/controller list init + audio thread start). Fixes: the flag at
  * 0x8011EAE0 (lui 0x8012 - 0x1520; the draft wrote 0x8012EAE0); func_800A3724
- * takes the port in $a3 (IPA map in gamecore/wave2/vehicle/argmaps.txt). */
+ * takes the port in $a3 (IPA map in game/tests/oracle_vehicle/argmaps.txt). */
 #include "types.h"
 
 extern void func_80091FBC(void *list, void *slot, void *head);

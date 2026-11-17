@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """mips2c_fe.py — static 1:1 translator: ROM MIPS function -> C over FeCpu.
 
-Produces T3 ("mechanical translation") functions for gamecore/frontend.
+Produces T3 ("mechanical translation") functions for game/frontend.
 Every instruction becomes one C statement on the register file c->r/c->f
 and the RDRAM mirror accessors; branches become gotos with the delay slot
 emitted in the architecturally correct place. Independent of the test

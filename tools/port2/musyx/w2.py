@@ -1,17 +1,17 @@
 """tools/port2/musyx/w2.py — build helpers for the musyx wave-2 oracle.
 
-The oracle binary = rt/oracle_w2.c (wave-1 oracle.c + `entry` lines) + gamecore/ported/rt/{mipsi,pp_registry,pp_fallback_rom}.c
-(wave-1 runtime, compiled read-only from its tree) + gamecore/core/{core,os_shim}.c
+The oracle binary = rt/oracle_w2.c (wave-1 oracle.c + `entry` lines) + game/runtime/{mipsi,pp_registry,pp_fallback_rom}.c
+(wave-1 runtime, compiled read-only from its tree) + game/core/{core,os_shim}.c
 + our hand stub + one C file per musyx function + a registry generated here.
 Objects are cached by content hash in $GC_BUILD_DIR/wave2-musyx/obj."""
 import hashlib, os, re, subprocess, concurrent.futures
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../../..'))
-GC = os.path.join(ROOT, 'gamecore')
+GC = os.path.join(ROOT, 'game')
 RT = os.path.join(GC, 'ported/rt')
 OUT = os.path.join(GC, 'wave2/musyx')
-BUILD = os.path.join(os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp').rstrip('/'), 'gamecore-build')), 'wave2-musyx')
+BUILD = os.path.join(os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp').rstrip('/'), 'game-build')), 'wave2-musyx')
 PP_CFLAGS = ['-O2', '-std=gnu11', '-fwrapv', '-ffp-contract=off', '-fno-strict-aliasing', '-w',
              '-I', RT, '-I', os.path.join(GC, 'core'), '-I', GC]
 HOST_CFLAGS = ['-O2', '-std=c11', '-ffp-contract=off', '-w', '-I', RT, '-I', os.path.join(GC, 'core'), '-I', GC]
@@ -22,7 +22,7 @@ FIXED = [(os.path.join(OUT, 'rt/oracle_w2.c'), PP_CFLAGS)] + \
 
 
 def fixed_srcs():
-    """MUSYX_SHARED_ORACLE=1: link the shared driver gamecore/ported/rt/oracle.c (docs/059:
+    """MUSYX_SHARED_ORACLE=1: link the shared driver game/runtime/oracle.c (docs/059:
     patch=/poke= designed cases, caller-frame replication, evidence rule) instead of the
     batch's rt/oracle_w2.c — what tools/port/w2_evidence.sh does for the gate."""
     if os.environ.get('MUSYX_SHARED_ORACLE') == '1':

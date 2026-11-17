@@ -1,4 +1,4 @@
-# gen_cases_fe10_ptu.py — cases of gamecore/frontend/fe10_ptu.c (batch 15 lane U, docs/110); exec'd by gen_cases_fe10.py
+# gen_cases_fe10_ptu.py — cases of game/frontend/fe10_ptu.c (batch 15 lane U, docs/110); exec'd by gen_cases_fe10.py
 # with its globals (case, d, out).
 #
 # None of the four functions is entered by a recorded session, so there is no entry capture at them. Base states are the

@@ -300,7 +300,7 @@ void hle_draw(HleView *h, int width, int height, int has_tick, double present_ti
     if (!h || !h->frame) return;
     HleFrame *f = h->frame;
     h->rhle.config.aspect = (float)width / (float)(height > 1 ? height : 1);   /* widescreen: 3D widened, 2D 4:3 centred */
-    gcb_hle_set_aspect(h->rhle.config.aspect);                                  /* gamecore/render host view (x clip) for the next build */
+    gcb_hle_set_aspect(h->rhle.config.aspect);                                  /* game/render host view (x clip) for the next build */
     memset(&h->rhle.stats, 0, sizeof h->rhle.stats);
     const uint8_t *verts = NULL;
     h->lastFactor = 1;

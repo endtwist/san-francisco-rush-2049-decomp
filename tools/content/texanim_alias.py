@@ -2,7 +2,7 @@
 """Animated textures of a venue -> stable keys for the renderer (docs/062 sec. 8).
 
 The game animates textures by rewriting texture display lists every frame
-(tex_anim_update 0x800BD2C8, gamecore/objects/texanim.c, docs/045 sec. 5):
+(tex_anim_update 0x800BD2C8, game/objects/texanim.c, docs/045 sec. 5):
 
   table 0x8011A840[track]  0x14-byte entries {name*, s16 cur, s16 period,
       s8 step, u8 type, s16 rate, f32 timer, ptr}: types 9/10 = UV scroll

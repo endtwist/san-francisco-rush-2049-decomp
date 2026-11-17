@@ -6,7 +6,7 @@ wave-2 batch, through the SAME shared-driver evidence oracle that judged them
   mutgate_w2.py BATCH[,BATCH..] [--per N] [--jobs J] [--names a,b,..]
       -> <batch build>/evidence/mutation_gate.json   (read by tools/port/report.py)
 
-Inputs: the batch's last `gamecore/wave2/<batch>/test.sh` run, i.e.
+Inputs: the batch's last `game/tests/oracle_<batch>/test.sh` run, i.e.
 $GC_BUILD_DIR/wave2-<batch>/*/evidence/ with report.tsv, cases_all.txt and the
 manifest tools/port/w2_evidence.sh writes (objs.txt: link objects; opts.txt:
 oracle options; batch_dir.txt; env.txt: M64CTL / W2CAP).
@@ -27,7 +27,7 @@ import concurrent.futures, hashlib, json, os, re, shlex, subprocess, sys, time, 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
-GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
+GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'game')   # the tree: game (default) | a path to a scratch copy (tools/refactor/tree.sh)
 GCN = os.path.basename(os.path.normpath(GCT))
 TMP = os.environ.get('TMPDIR', '/tmp')
 GCB = os.environ.get('GC_BUILD_DIR', os.path.join(TMP, GCN + '-build')).rstrip('/')
@@ -92,13 +92,13 @@ class Batch:
     def __init__(self, b):
         cand = sorted(glob.glob(os.path.join(GCB, 'wave2-%s/*/evidence/report.tsv' % b)), key=os.path.getmtime)
         if not cand:
-            sys.exit('mutgate_w2: no evidence report for %s (run gamecore/wave2/%s/test.sh)' % (b, b))
+            sys.exit('mutgate_w2: no evidence report for %s (run game/tests/oracle_%s/test.sh)' % (b, b))
         self.name = b
         self.E = os.path.dirname(cand[-1])
         self.B = os.path.dirname(self.E)
         for f in ('objs.txt', 'opts.txt', 'batch_dir.txt', 'env.txt'):
             if not os.path.exists(os.path.join(self.E, f)):
-                sys.exit('mutgate_w2: %s/%s missing (re-run gamecore/wave2/%s/test.sh: w2_evidence.sh writes it)' % (self.E, f, b))
+                sys.exit('mutgate_w2: %s/%s missing (re-run game/tests/oracle_%s/test.sh: w2_evidence.sh writes it)' % (self.E, f, b))
         self.D = open(os.path.join(self.E, 'batch_dir.txt')).read().strip()
         self.objs = open(os.path.join(self.E, 'objs.txt')).read().split()
         self.opts = [l for l in open(os.path.join(self.E, 'opts.txt')).read().split('\n') if l]

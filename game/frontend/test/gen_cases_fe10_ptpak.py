@@ -1,4 +1,4 @@
-# gen_cases_fe10_ptpak.py — cases of gamecore/frontend/fe10_ptpak.c (lane b13a, docs/095); exec'd by gen_cases_fe10.py
+# gen_cases_fe10_ptpak.py — cases of game/frontend/fe10_ptpak.c (lane b13a, docs/095); exec'd by gen_cases_fe10.py
 # Base states: real emulator entry captures (dumps/b13a/emucap.py, sessions race1p ghost circuit stunt battle2p
 # pakcreate), linked as dumps/b13a/ptpak/caps/<session>_f<ADDR>_<k>.bin.gz; designed pokes on top.
 import os as _os, gzip as _gz, struct as _st

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""capmaps.py — gamecore/ported/test/capture_maps.txt: the IPA argument map of
+"""capmaps.py — game/tests/oracle/test/capture_maps.txt: the IPA argument map of
 every -O3 function whose ROM entry does not take o32 arguments, by ROM address
 (oracle -A: applied to capture/entry lines that carry no args=).
 
@@ -15,7 +15,7 @@ import os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
-P = os.path.join(ROOT, 'gamecore/ported')
+P = os.path.join(ROOT, 'game/tests/oracle')      # the wave-1 oracle suite (ported/ before docs/133)
 
 
 def main():
@@ -24,8 +24,8 @@ def main():
         if not l.startswith('#'):
             t = l.split('\t'); addr.setdefault(t[2], int(t[0], 16))
     maps, src = {}, {}
-    for f in ('tools/port/data/argmaps.txt', 'gamecore/ported/coverage/1/argmaps.txt',
-              'gamecore/ported/coverage/2/argmaps2.txt'):
+    for f in ('tools/port/data/argmaps.txt', 'game/tests/oracle/coverage/1/argmaps.txt',
+              'game/tests/oracle/coverage/2/argmaps2.txt'):
         for l in open(os.path.join(ROOT, f)):
             m = re.match(r'(\S+)\s+args=(\S+)', l)
             if m and m.group(1) in addr:

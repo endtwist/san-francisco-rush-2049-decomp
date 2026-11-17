@@ -1,4 +1,4 @@
-/* gamecore/ported/shims/shims.c — handwritten shims + the shim table (docs/060).
+/* game/runtime/shims/shims.c — handwritten shims + the shim table (docs/060).
  *
  * Generated shims (byte-matched C, gen/NAME.c) are only listed here. The
  * handwritten ones are 1:1 from the ROM disassembly (SFRush2049-decomp
@@ -11,12 +11,12 @@
 #include <stdio.h>
 #include <math.h>
 
-/* gamecore/physics/helpers.c: ROM-exact libultra __sinf/__cosf (validated
+/* game/physics/helpers.c: ROM-exact libultra __sinf/__cosf (validated
  * there on 75,023 inputs; re-validated in shim_oracle.c). Linked from
  * libgamecore.a (physics) or $(BUILD)/host/physics/helpers.o. */
 float gc_rom_sinf(float x);
 float gc_rom_cosf(float x);
-/* gamecore/core: cache maintenance is a no-op on the host */
+/* game/core: cache maintenance is a no-op on the host */
 void osWritebackDCache(void *p, s32 len);
 
 long pp_shim_calls, pp_shim_hw_calls, pp_shim_unported_calls;
@@ -115,7 +115,7 @@ s32 pp_shim_sprintf(int n, const char *sig, const PPArg *args)
     return pp_fcvt(pp_ld_u32(fr), pp_ld_u32(fr + 4), fr + 8);
 }
 
-/* libultra __sinf 0x80008730 / __cosf 0x800088F0 -> gamecore/physics */
+/* libultra __sinf 0x80008730 / __cosf 0x800088F0 -> game/physics */
 static PPRet t_sinf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = gc_rom_sinf(a[0].v.f); return r; }
 static PPRet t_cosf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = gc_rom_cosf(a[0].v.f); return r; }
 /* libm sqrtf 0x8000E3C0: the ROM body is `jr ra; sqrt.s f0, f12` (16 bytes incl. 2 nops), one
@@ -259,7 +259,7 @@ u32 pp_shim_osVirtualToPhysical(u32 a)
 }
 
 /* ======================================================================
- * class 'b' — bound to gamecore/core
+ * class 'b' — bound to game/core
  * ==================================================================== */
 
 /* 0x80008630 (decomp "__osPiRawStartDma", really osPiStartDma(mb, pri,
@@ -348,7 +348,7 @@ static PPRet h_stopthread(const PPArg *a) { (void)a; return hw(0x8000BD90u,
     "0x8000BD90 (decomp \"osPfsChecker_full\", really osStopThread): thread scheduling — no-op (docs/060)", 0); }
 static PPRet h_continit(const PPArg *a) { (void)a; return hw(0x80009450u,
     "0x80009450 (decomp \"__osContBuildPacket\", really osContInit): SI/PIF controller hardware — "
-    "no-op, returns 0, bitpattern/status untouched; host input binds at gamecore/input (docs/060)", 0); }
+    "no-op, returns 0, bitpattern/status untouched; host input binds at game/input (docs/060)", 0); }
 static PPRet h_motorinit(const PPArg *a) { (void)a; return hw(0x80009F20u,
     "osMotorInit: rumble pak over SI — hardware-only, returns PFS_ERR_NOPACK=1 (docs/060)", 1); }
 static PPRet h_motorstart(const PPArg *a) { (void)a; return hw(0x8000A194u,
@@ -356,7 +356,7 @@ static PPRet h_motorstart(const PPArg *a) { (void)a; return hw(0x8000A194u,
 static PPRet h_pfsdelete(const PPArg *a) { (void)a; return hw(0x8000A520u,
     "osPfsDeleteFile: controller pak over SI — hardware-only, returns PFS_ERR_NOPACK=1 (docs/060)", 1); }
 /* 0x8000D2A0 (inventory name "bzero_alt"; really __osSpGetStatus: `lw v0, SP_STATUS_REG`, its only caller is
- * osSpTaskYielded, which the boot layer replaces, gamecore/boot/boot_os.c): the host has no RSP status
+ * osSpTaskYielded, which the boot layer replaces, game/boot/boot_os.c): the host has no RSP status
  * register. It reports SP_STATUS_HALT (1): halted, never YIELDED (0x100) or TASKDONE (0x80), as the host's
  * osSpTaskYielded assumes (tasks complete atomically). Batch 14, docs/105. */
 static PPRet h_spgetstatus(const PPArg *a) { (void)a; return hw(0x8000D2A0u,

@@ -1,5 +1,5 @@
 #!/bin/sh
-# gamecore/render/test.sh — renderer lane checks (docs/065 sec. 8 + phase 2 sec. 13).
+# game/render/test.sh — renderer lane checks (docs/065 sec. 8 + phase 2 sec. 13).
 #   1. build librender.a + rdl_dump (-Werror) and the offscreen Metal tool
 #   2. every paired capture (screen + RDRAM from the SAME frame callback;
 #      tools/render/pairs = phase 1, dumps/render/pairs = phase 2: battle,
@@ -7,7 +7,7 @@
 #      the locked draw-list shape
 #   3. object-call sequence == independent Python walker (tools/content/framedl.py)
 #   4. object identity from the draw-driver tables (track scene nodes + model
-#      tables, gamecore/track layout): every call except documented scan
+#      tables, game/track layout): every call except documented scan
 #      fallbacks; driver-chosen levels agree with the decompiled LOD select
 #      (child nodes excepted)
 #   5. textures == tools/content docs/062-keyed manifests
@@ -29,7 +29,7 @@
 #      at 16:9 the host scenery decision reaches the ROM call site
 #  13. live per-frame gfx-task build (docs/065 sec. 16): the ROM's frame
 #      begin/prep/draw/end in mipsi vs the production C dispatch (hand ports
-#      gamecore/ported/hand/render_adapters.c), whole 8 MB identical on real
+#      game/render/render_adapters.c), whole 8 MB identical on real
 #      states + designed perturbations (tools/render/cases_live.txt); and
 #      rdl_live: the bytes written equal the ROM's own frame in each dump
 #      (main DL on every pair); TMEM bound: a live state with a stray-written

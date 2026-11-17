@@ -6,179 +6,179 @@
 #      0x80010110 enqueue-and-yield, an eret thread switch mipsi cannot run, so the state is "thread already
 #      stopped", 0x800382CD = 0), 0x80011848 (waits for 0x800382CC = 0), then the game's free / destroy callbacks
 #      *(0x80038000 + 4k). The callbacks free the heap: hundreds of KB written.
-direct func_800109C0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=b:8002C630:1,h:80038292:0,b:800382CC:0,b:800382CD:0  # flag set: whole teardown, flag cleared
+direct func_800109C0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz patch=b:8002C630:1,h:80038292:0,b:800382CC:0,b:800382CD:0  # flag set: whole teardown, flag cleared
 direct func_800109C0 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin patch=b:8002C630:1,h:80038292:0,b:800382CC:0,b:800382CD:0  # flag set, second dump
-direct func_800109C0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=b:8002C630:0  # flag clear: nothing
+direct func_800109C0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz patch=b:8002C630:0  # flag clear: nothing
 direct func_800109C0 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin patch=b:8002C630:2,h:80038292:0,b:800382CC:0,b:800382CD:0,w:8003801C:8001E0D4  # flag 2 (any non-zero), destroy callback a no-op: only the store-0 and the list callbacks
-direct func_800144F0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=b:8002C630:1,h:80038292:0,b:800382CC:0,b:800382CD:0  # flag set: teardown chain
+direct func_800144F0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz patch=b:8002C630:1,h:80038292:0,b:800382CC:0,b:800382CD:0  # flag set: teardown chain
 direct func_800144F0 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin patch=b:8002C630:1,h:80038292:0,b:800382CC:0,b:800382CD:0  # flag set, second dump
-direct func_800144F0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=b:8002C630:0  # flag clear: nothing
-direct func_800144F0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=b:8002C630:1,h:80038292:0,b:800382CC:0,b:800382CD:0,w:8003801C:8001E0D4  # destroy callback a no-op: the store pattern of the other callbacks only
+direct func_800144F0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz patch=b:8002C630:0  # flag clear: nothing
+direct func_800144F0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz patch=b:8002C630:1,h:80038292:0,b:800382CC:0,b:800382CD:0,w:8003801C:8001E0D4  # destroy callback a no-op: the store pattern of the other callbacks only
 #
 # ---- func_80014140(): counter 0x80038362 <- 0x80038292; spins while > 0 (another thread decrements it), then
 #      the callback *(0x8003800C)(0x80013DEC)
-direct func_80014140 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=h:80038292:0  # counter 0: no wait
+direct func_80014140 ${ROOT}/game/battle/fixtures/race_t1.bin.gz patch=h:80038292:0  # counter 0: no wait
 direct func_80014140 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin patch=h:80038292:0  # counter 0, second dump
-direct func_80014140 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=h:80038292:FFFF  # counter -1 (u16 0xFFFF stored as s16): blez taken
+direct func_80014140 ${ROOT}/game/battle/fixtures/race_t1.bin.gz patch=h:80038292:FFFF  # counter -1 (u16 0xFFFF stored as s16): blez taken
 direct func_80014140 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin patch=h:80038292:8000  # counter -32768
 #
 # ---- func_80010D3C(&frequency): osAiSetFrequency(*p) -> 0x8003828C and *p
-direct func_80010D3C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401000 patch=w:80401000:7D00  # 32000 Hz
+direct func_80010D3C ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80401000 patch=w:80401000:7D00  # 32000 Hz
 direct func_80010D3C ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 0x80401000 patch=w:80401000:5622  # 22050 Hz
-direct func_80010D3C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401010 patch=w:80401010:AC44,w:8003828C:5A5A5A5A  # 44100 Hz, global poisoned
+direct func_80010D3C ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80401010 patch=w:80401010:AC44,w:8003828C:5A5A5A5A  # 44100 Hz, global poisoned
 #
 # ---- func_80014434(&frequency, count, size, flags): audio init chain (0x80014550, 0x80010D3C, 0x80014374(flags),
 #      0x80014198), returns 0
-direct func_80014434 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401000 0x10 0x20 0 patch=w:80401000:7D00  # flags 0
+direct func_80014434 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80401000 0x10 0x20 0 patch=w:80401000:7D00  # flags 0
 direct func_80014434 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 0x80401000 0x10 0x20 1 patch=w:80401000:5622  # flags 1, second dump
-direct func_80014434 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401000 0x8 0x40 3 patch=w:80401000:AC44  # flags 3, other count / size
+direct func_80014434 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80401000 0x8 0x40 3 patch=w:80401000:AC44  # flags 3, other count / size
 #
 # ---- func_80014C18(voice): *(*(0x80038294) + 104 v + 20) (return only)
-direct func_80014C18 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0  # voice 0
-direct func_80014C18 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 3 patch=w:801A8540:0,w:801A85BC:12345678  # voice 3 (+332) read; voice 0 +0 and voice 1 +124 changed, not read
-direct func_80014C18 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 patch=w:801A85BC:12345678  # voice 1: +124 = 0x12345678
+direct func_80014C18 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0  # voice 0
+direct func_80014C18 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 3 patch=w:801A8540:0,w:801A85BC:12345678  # voice 3 (+332) read; voice 0 +0 and voice 1 +124 changed, not read
+direct func_80014C18 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 patch=w:801A85BC:12345678  # voice 1: +124 = 0x12345678
 direct func_80014C18 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 2 patch=w:80038294:80401000,w:804010E4:CAFEF00D  # base moved to 0x80401000, voice 2 (+228)
 direct func_80014C18 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 5 patch=w:80038294:80401000,w:80401224:0BADBEEF  # voice 5 (+540)
 #
 # ---- func_80014C60(buffer, samples): copies 4 halfwords buffer[0..3] to buffer[samples..], writeback
-direct func_80014C60 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401000 0x40 patch=w:80401000:11112222,w:80401004:33334444  # 4 halfwords to +0x80
+direct func_80014C60 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80401000 0x40 patch=w:80401000:11112222,w:80401004:33334444  # 4 halfwords to +0x80
 direct func_80014C60 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 0x80401100 0x3 patch=w:80401100:8001FFFF,w:80401104:7FFE0102  # samples 3: overlapping copy
-direct func_80014C60 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401200 0x1 patch=w:80401200:A1B2C3D4,w:80401204:E5F60718  # samples 1: each copy reads what the previous one wrote
+direct func_80014C60 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80401200 0x1 patch=w:80401200:A1B2C3D4,w:80401204:E5F60718  # samples 1: each copy reads what the previous one wrote
 #
 # ---- func_80014C40(buffer, samples): osWritebackDCache(buffer, 2 samples): no RDRAM effect (NOOUT candidate)
-direct func_80014C40 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401000 0x40  # writeback only
+direct func_80014C40 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80401000 0x40  # writeback only
 direct func_80014C40 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 0x80401000 0x200  # second dump
 #
 # ---- func_80014D30(rate): u32(rate * 4096.0f / (f32)(s32)*0x8004F800) (return only); 0x8004F800 = 22047
-direct func_80014D30 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x5622  # rate 22050 -> 4096
+direct func_80014D30 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x5622  # rate 22050 -> 4096
 direct func_80014D30 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 0x7D00  # 32000
-direct func_80014D30 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80000000 patch=w:8004F800:7FFFFFFF  # rate >= 2^31: bgez fall-through adds 2^32 (u32 -> f32)
-direct func_80014D30 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0xFFFF0000 patch=w:8004F800:40000000  # rate >= 2^31, result 16383.9
-direct func_80014D30 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x5622 patch=w:8004F800:FFFFA9DE  # negative mixer rate: negative result, bltzl -> -1
+direct func_80014D30 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80000000 patch=w:8004F800:7FFFFFFF  # rate >= 2^31: bgez fall-through adds 2^32 (u32 -> f32)
+direct func_80014D30 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0xFFFF0000 patch=w:8004F800:40000000  # rate >= 2^31, result 16383.9
+direct func_80014D30 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x5622 patch=w:8004F800:FFFFA9DE  # negative mixer rate: negative result, bltzl -> -1
 direct func_80014D30 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 0 patch=w:8004F800:7D00  # rate 0 -> 0
 direct func_80014D30 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 0x3 patch=w:8004F800:7D00  # 0.384 truncates to 0
 direct func_80014D30 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 0x1F40 patch=w:8004F800:3  # 8000*4096/3 = 10922666.7: truncation, 24-bit mantissa
 #
 # ---- func_80014EBC / func_80014EE8(id, resource): 0x80014E1C(id, resource + offsets[2] / [3]); relative-offset list
 #      {+0 next offset (-1 ends), +4 id u16}
-direct func_80014EBC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 7 0x80401300 patch=w:80401308:100,w:80401400:10,h:80401404:3,w:80401410:10,h:80401414:7,w:80401420:FFFFFFFF  # list at +0x100: match on the second entry (returns its address)
+direct func_80014EBC ${ROOT}/game/battle/fixtures/race_t1.bin.gz 7 0x80401300 patch=w:80401308:100,w:80401400:10,h:80401404:3,w:80401410:10,h:80401414:7,w:80401420:FFFFFFFF  # list at +0x100: match on the second entry (returns its address)
 direct func_80014EBC ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 3 0x80401300 patch=w:80401308:200,w:8040130C:100,w:80401400:10,h:80401404:5,w:80401410:FFFFFFFF,w:80401500:10,h:80401504:3,w:80401510:FFFFFFFF  # offsets[2] (+0x200) used, not [3]: match on the first entry
-direct func_80014EBC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x10003 0x80401300 patch=w:80401308:100,w:80401400:20,h:80401404:3,w:80401420:FFFFFFFF  # id masked to u16: 0x10003 -> 3 matches
-direct func_80014EBC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 9 0x80401300 patch=w:80401308:100,w:80401400:10,h:80401404:3,w:80401410:FFFFFFFF  # no match -> 0
-direct func_80014EE8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 7 0x80401300 patch=w:8040130C:100,w:80401400:10,h:80401404:3,w:80401410:10,h:80401414:7,w:80401420:FFFFFFFF  # offsets[3]: match on the second entry
+direct func_80014EBC ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x10003 0x80401300 patch=w:80401308:100,w:80401400:20,h:80401404:3,w:80401420:FFFFFFFF  # id masked to u16: 0x10003 -> 3 matches
+direct func_80014EBC ${ROOT}/game/battle/fixtures/race_t1.bin.gz 9 0x80401300 patch=w:80401308:100,w:80401400:10,h:80401404:3,w:80401410:FFFFFFFF  # no match -> 0
+direct func_80014EE8 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 7 0x80401300 patch=w:8040130C:100,w:80401400:10,h:80401404:3,w:80401410:10,h:80401414:7,w:80401420:FFFFFFFF  # offsets[3]: match on the second entry
 direct func_80014EE8 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 5 0x80401300 patch=w:80401308:100,w:8040130C:200,w:80401400:10,h:80401404:5,w:80401410:FFFFFFFF,w:80401500:30,h:80401504:3,w:80401530:FFFFFFFF  # offsets[3] (+0x200) used, not [2]: no match -> 0
 direct func_80014EE8 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 3 0x80401300 patch=w:80401308:100,w:8040130C:200,w:80401400:10,h:80401404:5,w:80401410:FFFFFFFF,w:80401500:30,h:80401504:3,w:80401530:FFFFFFFF  # offsets[3]: match on the first entry
-direct func_80014EE8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x20005 0x80401300 patch=w:8040130C:100,w:80401400:20,h:80401404:5,w:80401420:FFFFFFFF  # id masked to u16
+direct func_80014EE8 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x20005 0x80401300 patch=w:8040130C:100,w:80401400:20,h:80401404:5,w:80401420:FFFFFFFF  # id masked to u16
 #
 # ---- func_80015720(id, payload) / func_800158D8(id): sorted id table, count s32 0x8003C610 (max 2048), entries
 #      0x8003C618 + 8 i {+0 payload, +4 id u16, +6 references u16}; 0x80014594 / 0x800145DC bracket the update.
 #      Table T3 = ids 2, 5, 9 (references 2, 2, 1).
-direct func_80015720 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 7 0x12345678 patch=w:8003C610:0  # empty table: appended as entry 0, count 1, returns 1
+direct func_80015720 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 7 0x12345678 patch=w:8003C610:0  # empty table: appended as entry 0, count 1, returns 1
 direct func_80015720 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 7 0x12345678 patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001  # 7 between 5 and 9: entry 9 shifted up, count 4, returns 1
-direct func_80015720 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 5 0x0BADF00D patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001  # id 5 present: references 2 -> 3, returns 0
+direct func_80015720 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 5 0x0BADF00D patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001  # id 5 present: references 2 -> 3, returns 0
 direct func_80015720 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 12 0x0BADF00D patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001  # larger than every id: appended at index 3 (else arm), count 4
-direct func_80015720 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 0x0BADF00D patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001  # smaller than the first id: every entry shifted, inserted at 0
-direct func_80015720 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 2 0x0BADF00D patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001,w:8003C61C:0002FFFF  # id 2 present with references 0xFFFF: wraps to 0
-direct func_80015720 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0xFFFE 0x0BADF00D patch=w:8003C610:800,w:8003C61C:FFFF0001  # table full (2048), insert before entry 0: refused, 0
+direct func_80015720 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0x0BADF00D patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001  # smaller than the first id: every entry shifted, inserted at 0
+direct func_80015720 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 2 0x0BADF00D patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001,w:8003C61C:0002FFFF  # id 2 present with references 0xFFFF: wraps to 0
+direct func_80015720 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0xFFFE 0x0BADF00D patch=w:8003C610:800,w:8003C61C:FFFF0001  # table full (2048), insert before entry 0: refused, 0
 direct func_80015720 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 0xFFFF 0x0BADF00D patch=w:8003C610:800  # table full, id larger than every entry: refused (else arm), 0
-direct func_80015720 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0xFFFF 0x0BADF00D patch=w:8003C610:7FF  # 2047 entries, id larger than all: appended at 2047, count 2048
-direct func_80015720 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8001 0x0BADF00D patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001,w:8003C62C:80000001  # u16 ids above 0x7FFF: 0x8001 == 0x8000+1, unsigned compare
-direct func_80015720 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 3 0x11223344 patch=w:8003C610:FFFFFFFB  # negative count: loop not entered, appended at 0, count -4
-direct func_800158D8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 5 patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001  # id 5, references 2 -> 1: stays, returns 0
+direct func_80015720 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0xFFFF 0x0BADF00D patch=w:8003C610:7FF  # 2047 entries, id larger than all: appended at 2047, count 2048
+direct func_80015720 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8001 0x0BADF00D patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001,w:8003C62C:80000001  # u16 ids above 0x7FFF: 0x8001 == 0x8000+1, unsigned compare
+direct func_80015720 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 3 0x11223344 patch=w:8003C610:FFFFFFFB  # negative count: loop not entered, appended at 0, count -4
+direct func_800158D8 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 5 patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001  # id 5, references 2 -> 1: stays, returns 0
 direct func_800158D8 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 9 patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001  # id 9 (last), references 1 -> 0: removed, count 2, returns 1
-direct func_800158D8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 2 patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001,w:8003C61C:00020001  # id 2 (first), references 1 -> 0: entries 5, 9 shifted down
+direct func_800158D8 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 2 patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001,w:8003C61C:00020001  # id 2 (first), references 1 -> 0: entries 5, 9 shifted down
 direct func_800158D8 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 7 patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001  # id 7 absent: loop to the end, returns 0
-direct func_800158D8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 7 patch=w:8003C610:0  # empty table: returns 0
-direct func_800158D8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 5 patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001,w:8003C624:00050000  # references 0 -> 0xFFFF (u16 wrap): stays
-direct func_800158D8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 5 patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001,w:8003C624:00050100  # references 0x100 -> 0xFF: high byte 0, low non-zero: stays
-direct func_800158D8 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 5 patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001,w:8003C624:00050101  # references 0x101 -> 0x100: low byte 0, high non-zero: stays
+direct func_800158D8 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 7 patch=w:8003C610:0  # empty table: returns 0
+direct func_800158D8 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 5 patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001,w:8003C624:00050000  # references 0 -> 0xFFFF (u16 wrap): stays
+direct func_800158D8 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 5 patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001,w:8003C624:00050100  # references 0x100 -> 0xFF: high byte 0, low non-zero: stays
+direct func_800158D8 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 5 patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001,w:8003C624:00050101  # references 0x101 -> 0x100: low byte 0, high non-zero: stays
 #
 # ---- func_80015A0C(id, payload, parameter) / func_80015C0C(id): sorted id table, count s32 0x8003CE18 (max 256),
 #      entries 0x8003CE20 + 12 i {+0 payload, +4 id u16, +6 parameter u16, +8 references u16, +10 pad}.
 #      Table T3 = ids 2, 5, 9 (references 2, 2, 1; pad 0xEEEE).
-direct func_80015A0C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 7 0x12345678 0x4444 patch=w:8003CE18:0  # empty table: appended as entry 0, returns 1
+direct func_80015A0C ${ROOT}/game/battle/fixtures/race_t1.bin.gz 7 0x12345678 0x4444 patch=w:8003CE18:0  # empty table: appended as entry 0, returns 1
 direct func_80015A0C ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 7 0x12345678 0x4444 patch=w:8003CE18:3,w:8003CE20:AAAA0001,w:8003CE24:00021111,w:8003CE28:0002EEEE,w:8003CE2C:BBBB0002,w:8003CE30:00052222,w:8003CE34:0002EEEE,w:8003CE38:CCCC0003,w:8003CE3C:00093333,w:8003CE40:0001EEEE  # 7 between 5 and 9: entry 9 (12 bytes incl. pad) shifted up
-direct func_80015A0C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 5 0x0BADF00D 0x4444 patch=w:8003CE18:3,w:8003CE20:AAAA0001,w:8003CE24:00021111,w:8003CE28:0002EEEE,w:8003CE2C:BBBB0002,w:8003CE30:00052222,w:8003CE34:0002EEEE,w:8003CE38:CCCC0003,w:8003CE3C:00093333,w:8003CE40:0001EEEE  # id 5 present: references 2 -> 3, returns 0, parameter kept
+direct func_80015A0C ${ROOT}/game/battle/fixtures/race_t1.bin.gz 5 0x0BADF00D 0x4444 patch=w:8003CE18:3,w:8003CE20:AAAA0001,w:8003CE24:00021111,w:8003CE28:0002EEEE,w:8003CE2C:BBBB0002,w:8003CE30:00052222,w:8003CE34:0002EEEE,w:8003CE38:CCCC0003,w:8003CE3C:00093333,w:8003CE40:0001EEEE  # id 5 present: references 2 -> 3, returns 0, parameter kept
 direct func_80015A0C ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 12 0x0BADF00D 0x5555 patch=w:8003CE18:3,w:8003CE20:AAAA0001,w:8003CE24:00021111,w:8003CE28:0002EEEE,w:8003CE2C:BBBB0002,w:8003CE30:00052222,w:8003CE34:0002EEEE,w:8003CE38:CCCC0003,w:8003CE3C:00093333,w:8003CE40:0001EEEE  # larger than every id: appended at index 3
-direct func_80015A0C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 0x0BADF00D 0x5555 patch=w:8003CE18:3,w:8003CE20:AAAA0001,w:8003CE24:00021111,w:8003CE28:0002EEEE,w:8003CE2C:BBBB0002,w:8003CE30:00052222,w:8003CE34:0002EEEE,w:8003CE38:CCCC0003,w:8003CE3C:00093333,w:8003CE40:0001EEEE  # smaller than the first id: every entry shifted
-direct func_80015A0C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0xFFFE 0x0BADF00D 0x5555 patch=w:8003CE18:100,w:8003CE24:FFFF0000  # table full (256), insert before entry 0: refused, 0
+direct func_80015A0C ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0x0BADF00D 0x5555 patch=w:8003CE18:3,w:8003CE20:AAAA0001,w:8003CE24:00021111,w:8003CE28:0002EEEE,w:8003CE2C:BBBB0002,w:8003CE30:00052222,w:8003CE34:0002EEEE,w:8003CE38:CCCC0003,w:8003CE3C:00093333,w:8003CE40:0001EEEE  # smaller than the first id: every entry shifted
+direct func_80015A0C ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0xFFFE 0x0BADF00D 0x5555 patch=w:8003CE18:100,w:8003CE24:FFFF0000  # table full (256), insert before entry 0: refused, 0
 direct func_80015A0C ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 0xFFFF 0x0BADF00D 0x5555 patch=w:8003CE18:100  # table full, id larger than all: refused (else arm)
-direct func_80015A0C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0xFFFF 0x0BADF00D 0x5555 patch=w:8003CE18:FF  # 255 entries: appended at 255, count 256
-direct func_80015A0C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x8001 0x0BADF00D 0x5555 patch=w:8003CE18:3,w:8003CE20:AAAA0001,w:8003CE24:00021111,w:8003CE28:0002EEEE,w:8003CE2C:BBBB0002,w:8003CE30:00052222,w:8003CE34:0002EEEE,w:8003CE38:CCCC0003,w:8003CE3C:00093333,w:8003CE40:0001EEEE,w:8003CE3C:80003333  # u16 ids above 0x7FFF compare unsigned
-direct func_80015A0C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 9 0x0BADF00D 0x5555 patch=w:8003CE18:3,w:8003CE20:AAAA0001,w:8003CE24:00021111,w:8003CE28:0002EEEE,w:8003CE2C:BBBB0002,w:8003CE30:00052222,w:8003CE34:0002EEEE,w:8003CE38:CCCC0003,w:8003CE3C:00093333,w:8003CE40:0001EEEE,w:8003CE40:FFFFEEEE  # id 9 present with references 0xFFFF: wraps to 0
-direct func_80015C0C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 5 patch=w:8003CE18:3,w:8003CE20:AAAA0001,w:8003CE24:00021111,w:8003CE28:0002EEEE,w:8003CE2C:BBBB0002,w:8003CE30:00052222,w:8003CE34:0002EEEE,w:8003CE38:CCCC0003,w:8003CE3C:00093333,w:8003CE40:0001EEEE  # id 5, references 2 -> 1: stays, returns 0
+direct func_80015A0C ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0xFFFF 0x0BADF00D 0x5555 patch=w:8003CE18:FF  # 255 entries: appended at 255, count 256
+direct func_80015A0C ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8001 0x0BADF00D 0x5555 patch=w:8003CE18:3,w:8003CE20:AAAA0001,w:8003CE24:00021111,w:8003CE28:0002EEEE,w:8003CE2C:BBBB0002,w:8003CE30:00052222,w:8003CE34:0002EEEE,w:8003CE38:CCCC0003,w:8003CE3C:00093333,w:8003CE40:0001EEEE,w:8003CE3C:80003333  # u16 ids above 0x7FFF compare unsigned
+direct func_80015A0C ${ROOT}/game/battle/fixtures/race_t1.bin.gz 9 0x0BADF00D 0x5555 patch=w:8003CE18:3,w:8003CE20:AAAA0001,w:8003CE24:00021111,w:8003CE28:0002EEEE,w:8003CE2C:BBBB0002,w:8003CE30:00052222,w:8003CE34:0002EEEE,w:8003CE38:CCCC0003,w:8003CE3C:00093333,w:8003CE40:0001EEEE,w:8003CE40:FFFFEEEE  # id 9 present with references 0xFFFF: wraps to 0
+direct func_80015C0C ${ROOT}/game/battle/fixtures/race_t1.bin.gz 5 patch=w:8003CE18:3,w:8003CE20:AAAA0001,w:8003CE24:00021111,w:8003CE28:0002EEEE,w:8003CE2C:BBBB0002,w:8003CE30:00052222,w:8003CE34:0002EEEE,w:8003CE38:CCCC0003,w:8003CE3C:00093333,w:8003CE40:0001EEEE  # id 5, references 2 -> 1: stays, returns 0
 direct func_80015C0C ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 9 patch=w:8003CE18:3,w:8003CE20:AAAA0001,w:8003CE24:00021111,w:8003CE28:0002EEEE,w:8003CE2C:BBBB0002,w:8003CE30:00052222,w:8003CE34:0002EEEE,w:8003CE38:CCCC0003,w:8003CE3C:00093333,w:8003CE40:0001EEEE  # id 9 (last), references 1 -> 0: removed, count 2, returns 1
-direct func_80015C0C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 2 patch=w:8003CE18:3,w:8003CE20:AAAA0001,w:8003CE24:00021111,w:8003CE28:0002EEEE,w:8003CE2C:BBBB0002,w:8003CE30:00052222,w:8003CE34:0002EEEE,w:8003CE38:CCCC0003,w:8003CE3C:00093333,w:8003CE40:0001EEEE,w:8003CE28:0001EEEE  # id 2 (first) removed: entries 5, 9 (with pads) shifted down
+direct func_80015C0C ${ROOT}/game/battle/fixtures/race_t1.bin.gz 2 patch=w:8003CE18:3,w:8003CE20:AAAA0001,w:8003CE24:00021111,w:8003CE28:0002EEEE,w:8003CE2C:BBBB0002,w:8003CE30:00052222,w:8003CE34:0002EEEE,w:8003CE38:CCCC0003,w:8003CE3C:00093333,w:8003CE40:0001EEEE,w:8003CE28:0001EEEE  # id 2 (first) removed: entries 5, 9 (with pads) shifted down
 direct func_80015C0C ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 7 patch=w:8003CE18:3,w:8003CE20:AAAA0001,w:8003CE24:00021111,w:8003CE28:0002EEEE,w:8003CE2C:BBBB0002,w:8003CE30:00052222,w:8003CE34:0002EEEE,w:8003CE38:CCCC0003,w:8003CE3C:00093333,w:8003CE40:0001EEEE  # id 7 absent: returns 0
-direct func_80015C0C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 7 patch=w:8003CE18:0  # empty table: returns 0
-direct func_80015C0C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 5 patch=w:8003CE18:3,w:8003CE20:AAAA0001,w:8003CE24:00021111,w:8003CE28:0002EEEE,w:8003CE2C:BBBB0002,w:8003CE30:00052222,w:8003CE34:0002EEEE,w:8003CE38:CCCC0003,w:8003CE3C:00093333,w:8003CE40:0001EEEE,w:8003CE34:0000EEEE  # references 0 -> 0xFFFF: stays
-direct func_80015C0C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 5 patch=w:8003CE18:3,w:8003CE20:AAAA0001,w:8003CE24:00021111,w:8003CE28:0002EEEE,w:8003CE2C:BBBB0002,w:8003CE30:00052222,w:8003CE34:0002EEEE,w:8003CE38:CCCC0003,w:8003CE3C:00093333,w:8003CE40:0001EEEE,w:8003CE34:0100EEEE  # references 0x100 -> 0xFF: stays
+direct func_80015C0C ${ROOT}/game/battle/fixtures/race_t1.bin.gz 7 patch=w:8003CE18:0  # empty table: returns 0
+direct func_80015C0C ${ROOT}/game/battle/fixtures/race_t1.bin.gz 5 patch=w:8003CE18:3,w:8003CE20:AAAA0001,w:8003CE24:00021111,w:8003CE28:0002EEEE,w:8003CE2C:BBBB0002,w:8003CE30:00052222,w:8003CE34:0002EEEE,w:8003CE38:CCCC0003,w:8003CE3C:00093333,w:8003CE40:0001EEEE,w:8003CE34:0000EEEE  # references 0 -> 0xFFFF: stays
+direct func_80015C0C ${ROOT}/game/battle/fixtures/race_t1.bin.gz 5 patch=w:8003CE18:3,w:8003CE20:AAAA0001,w:8003CE24:00021111,w:8003CE28:0002EEEE,w:8003CE2C:BBBB0002,w:8003CE30:00052222,w:8003CE34:0002EEEE,w:8003CE38:CCCC0003,w:8003CE3C:00093333,w:8003CE40:0001EEEE,w:8003CE34:0100EEEE  # references 0x100 -> 0xFF: stays
 #
 # ---- func_800161A0(records): registered sample sets, count s32 0x800385A0, entries 0x800385A8 + 12 i {+0 records};
 #      found -> later entries shifted down, count - 1, returns 1. Table T3 = records 0x80401000, 0x80402000, 0x80403000.
-direct func_800161A0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x801A5380  # race_t1's only entry: removed, count 0
+direct func_800161A0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x801A5380  # race_t1's only entry: removed, count 0
 direct func_800161A0 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 0x80402000 patch=w:800385A0:3,w:800385A8:80401000,w:800385AC:11111111,w:800385B0:22222222,w:800385B4:80402000,w:800385B8:33333333,w:800385BC:44444444,w:800385C0:80403000,w:800385C4:55555555,w:800385C8:66666666  # middle entry: the last one shifted down
-direct func_800161A0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401000 patch=w:800385A0:3,w:800385A8:80401000,w:800385AC:11111111,w:800385B0:22222222,w:800385B4:80402000,w:800385B8:33333333,w:800385BC:44444444,w:800385C0:80403000,w:800385C4:55555555,w:800385C8:66666666  # first entry: two shifted
+direct func_800161A0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80401000 patch=w:800385A0:3,w:800385A8:80401000,w:800385AC:11111111,w:800385B0:22222222,w:800385B4:80402000,w:800385B8:33333333,w:800385BC:44444444,w:800385C0:80403000,w:800385C4:55555555,w:800385C8:66666666  # first entry: two shifted
 direct func_800161A0 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 0x80403000 patch=w:800385A0:3,w:800385A8:80401000,w:800385AC:11111111,w:800385B0:22222222,w:800385B4:80402000,w:800385B8:33333333,w:800385BC:44444444,w:800385C0:80403000,w:800385C4:55555555,w:800385C8:66666666  # last entry: no shift
-direct func_800161A0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80404000 patch=w:800385A0:3,w:800385A8:80401000,w:800385AC:11111111,w:800385B0:22222222,w:800385B4:80402000,w:800385B8:33333333,w:800385BC:44444444,w:800385C0:80403000,w:800385C4:55555555,w:800385C8:66666666  # absent: returns 0, nothing written
-direct func_800161A0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401000 patch=w:800385A0:0  # empty table: returns 0
-direct func_800161A0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401000 patch=w:800385A0:FFFFFFFF  # negative count: returns 0
+direct func_800161A0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80404000 patch=w:800385A0:3,w:800385A8:80401000,w:800385AC:11111111,w:800385B0:22222222,w:800385B4:80402000,w:800385B8:33333333,w:800385BC:44444444,w:800385C0:80403000,w:800385C4:55555555,w:800385C8:66666666  # absent: returns 0, nothing written
+direct func_800161A0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80401000 patch=w:800385A0:0  # empty table: returns 0
+direct func_800161A0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80401000 patch=w:800385A0:FFFFFFFF  # negative count: returns 0
 #
 # ---- func_800108E0(frequency, voices, setting1, setting2, count, flags): audio start; flag 0x8002C630 <- 0, voices
 #      clamped to 32 (0x8004FA18), settings 0x8004FA19/A, 0x80014434(&frequency, voices, count, flags) (always 0)
 #      then 0x800107E0(frequency)
-direct func_800108E0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x7D00 24 1 2 0x10 0  # 24 voices (<= 32 arm)
+direct func_800108E0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x7D00 24 1 2 0x10 0  # 24 voices (<= 32 arm)
 direct func_800108E0 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 0x5622 40 3 4 0x20 1  # 40 voices: clamped to 32
-direct func_800108E0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0xAC44 32 0 0 0x8 3  # 32 voices: boundary, kept
+direct func_800108E0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0xAC44 32 0 0 0x8 3  # 32 voices: boundary, kept
 direct func_800108E0 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 0x7D00 33 0xFF 0x80 0x40 0  # 33: boundary, clamped
-direct func_800108E0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x7D00 0x120 5 6 0x10 0  # voices passed 0x120: u8 0x20 (andi 0xff before the compare)
+direct func_800108E0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x7D00 0x120 5 6 0x10 0  # voices passed 0x120: u8 0x20 (andi 0xff before the compare)
 #
 # ---- func_80018FA4(id, value) / func_8001906C(id) / func_80019144(id, first, second): when the engine flag
 #      0x8002C630 is set, look up the sequence context (0x80043EB8 + 4088 i, i < 8: +0 identifier, +4033 inactive)
 #      with identifier == id & 0x7FFFFFFF; id bit 31 selects the second set of fields (+4076 / +4068.. and a flag in
 #      +4078). race_t1: context 0 = identifier 1, active. C2 = context 2 identifier 0x42 active, context 0 renamed 0x42
 #      but inactive (skipped); C7 = only context 7 (the last) holds 0x42, flags 0x81.
-direct func_80018FA4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 0x1234  # context 0, bit 31 clear: value -> +4034
-direct func_80018FA4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80000001 0xBEEF patch=b:80044EA6:F  # bit 31: value -> +4076, flags 0x0F | 0x20
-direct func_80018FA4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 7 0x1234  # no context: nothing
-direct func_80018FA4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 0x1234 patch=b:8002C630:0  # engine off: nothing
+direct func_80018FA4 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0x1234  # context 0, bit 31 clear: value -> +4034
+direct func_80018FA4 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80000001 0xBEEF patch=b:80044EA6:F  # bit 31: value -> +4076, flags 0x0F | 0x20
+direct func_80018FA4 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 7 0x1234  # no context: nothing
+direct func_80018FA4 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0x1234 patch=b:8002C630:0  # engine off: nothing
 direct func_80018FA4 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 0x42 0x5678 patch=w:80045EA8:42,b:80046E69:0,w:80043EB8:42,b:80044E79:1  # inactive context 0 skipped, context 2 written
 direct func_80018FA4 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 0x80000042 0x9ABC patch=w:8004AE80:42,b:8004BE41:0,b:8004BE6E:81  # last context (7), bit 31 path, flags 0x81 | 0x20
-direct func_80018FA4 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80000001 0xFFFF patch=b:80044EA6:20  # flag already set: unchanged byte, value written
-direct func_8001906C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 patch=b:80044E78:0  # context 0, bit 31 clear: active byte <- 1
-direct func_8001906C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80000001 patch=b:80044EA6:FF  # bit 31: flags &= ~8 -> 0xF7
-direct func_8001906C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 9  # no context: nothing
-direct func_8001906C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 patch=b:8002C630:0,b:80044E78:0  # engine off: nothing
+direct func_80018FA4 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80000001 0xFFFF patch=b:80044EA6:20  # flag already set: unchanged byte, value written
+direct func_8001906C ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 patch=b:80044E78:0  # context 0, bit 31 clear: active byte <- 1
+direct func_8001906C ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80000001 patch=b:80044EA6:FF  # bit 31: flags &= ~8 -> 0xF7
+direct func_8001906C ${ROOT}/game/battle/fixtures/race_t1.bin.gz 9  # no context: nothing
+direct func_8001906C ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 patch=b:8002C630:0,b:80044E78:0  # engine off: nothing
 direct func_8001906C ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 0x42 patch=w:80045EA8:42,b:80046E69:0,w:80043EB8:42,b:80044E79:1,b:80046E68:0  # context 2 activated
 direct func_8001906C ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 0x80000042 patch=w:8004AE80:42,b:8004BE41:0,b:8004BE6E:81,b:8004BE6E:8F  # context 7: flags 0x8F -> 0x87
-direct func_80019144 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 0x11223344 0x55667788  # context 0: +272 / +276
-direct func_80019144 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80000001 0x11223344 0x55667788 patch=b:80044EA6:3  # bit 31: +4068 / +4072, flags | 0x10
-direct func_80019144 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 3 0x11223344 0x55667788  # no context
-direct func_80019144 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 1 0x11223344 0x55667788 patch=b:8002C630:0  # engine off
+direct func_80019144 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0x11223344 0x55667788  # context 0: +272 / +276
+direct func_80019144 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80000001 0x11223344 0x55667788 patch=b:80044EA6:3  # bit 31: +4068 / +4072, flags | 0x10
+direct func_80019144 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 3 0x11223344 0x55667788  # no context
+direct func_80019144 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0x11223344 0x55667788 patch=b:8002C630:0  # engine off
 direct func_80019144 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 0x42 0xCAFEBABE 0x0BADF00D patch=w:80045EA8:42,b:80046E69:0,w:80043EB8:42,b:80044E79:1  # context 2 (context 0 skipped)
 direct func_80019144 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 0x80000042 0xCAFEBABE 0x0BADF00D patch=w:8004AE80:42,b:8004BE41:0,b:8004BE6E:81  # context 7, bit 31
 #
 # ---- func_80016F58(left, right): u16 key at +4 of each, difference (qsort / bsearch compare; return only)
-direct func_80016F58 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401000 0x80401010 patch=w:80401004:00050000,w:80401014:00030000  # 5 - 3 = 2
+direct func_80016F58 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80401000 0x80401010 patch=w:80401004:00050000,w:80401014:00030000  # 5 - 3 = 2
 direct func_80016F58 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 0x80401000 0x80401010 patch=w:80401004:00030000,w:80401014:FFFF0000  # 3 - 65535: negative
-direct func_80016F58 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401001 0x80401011 patch=w:80401004:00123400,w:80401014:00567800  # unaligned records: bytes +4/+5 = 0x3400 vs 0x7800
-direct func_80016F58 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x80401000 0x80401000 patch=w:80401004:12340000  # same record: 0
+direct func_80016F58 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80401001 0x80401011 patch=w:80401004:00123400,w:80401014:00567800  # unaligned records: bytes +4/+5 = 0x3400 vs 0x7800
+direct func_80016F58 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80401000 0x80401000 patch=w:80401004:12340000  # same record: 0
 #
 # ---- func_80016EE0(key): bsearch (0x8001E864) of the 0x8003C618 table (count 0x8003C610, 8-byte entries,
 #      compare 0x80016E40) for key; the result pointer -> 0x80042688, key -> 0x80042684; returns the entry's payload
-direct func_80016EE0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 5 patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001  # key 5 found: payload 0xBBBB0002
+direct func_80016EE0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 5 patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001  # key 5 found: payload 0xBBBB0002
 direct func_80016EE0 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 9 patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001  # last entry
-direct func_80016EE0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 2 patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001  # first entry
-direct func_80016EE0 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 7 patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001  # absent: 0, pointer 0
+direct func_80016EE0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 2 patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001  # first entry
+direct func_80016EE0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 7 patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001  # absent: 0, pointer 0
 direct func_80016EE0 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 7 patch=w:8003C610:0  # empty table: 0
 #
 # ---- func_800177EC / func_80017824(channel, value): 0x80020610(command 0x82 / 7, value, *(u8 *)0x8004BE7B, channel)
-direct func_800177EC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 3 0x40
+direct func_800177EC ${ROOT}/game/battle/fixtures/race_t1.bin.gz 3 0x40
 direct func_800177EC ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 0x103 0x1FF  # u8 masks: channel 3, value 0xFF
-direct func_800177EC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 9 0 patch=b:8004BE7B:2
-direct func_80017824 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 3 0x40
+direct func_800177EC ${ROOT}/game/battle/fixtures/race_t1.bin.gz 9 0 patch=b:8004BE7B:2
+direct func_80017824 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 3 0x40
 direct func_80017824 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 0x10F 0x17F  # u8 masks
-direct func_80017824 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 0x7F patch=b:8004BE7B:5
+direct func_80017824 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0x7F patch=b:8004BE7B:5
 #
 # ---- __osContRamWrite(mq, channel, address, buffer, force): Controller Pak write over SI (libultra). Every
 #      osRecvMesg (SI access, DMA completions) is answered by inject=0x80007270 (message 0); the oracle compares at
@@ -220,10 +220,10 @@ entry __osContRamWrite ${W2CAP}/race/__osContRamWrite_2.bin.gz ${W2CAP}/race/__o
 entry __osContRamWrite ${W2CAP}/idle/__osContRamWrite_0.bin.gz ${W2CAP}/idle/__osContRamWrite_0.regs regs=a1:9 patch=b:80037AE0:0 inject=80007270:0:0:0:0  # channel 9: remainder 1, then the 4-byte loop twice (bne taken)
 #
 # ---- mutation round 2 (u1): stale entries past the end of the tables, sign-extended engine byte
-direct func_80015720 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 12 0x0BADF00D patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001,w:8003C630:DDDD0004,w:8003C634:00010007  # stale entry [3] (id 1 < 12) past the end: the search must stop at count
+direct func_80015720 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 12 0x0BADF00D patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001,w:8003C630:DDDD0004,w:8003C634:00010007  # stale entry [3] (id 1 < 12) past the end: the search must stop at count
 direct func_80015A0C ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 12 0x0BADF00D 0x5555 patch=w:8003CE18:3,w:8003CE20:AAAA0001,w:8003CE24:00021111,w:8003CE28:0002EEEE,w:8003CE2C:BBBB0002,w:8003CE30:00052222,w:8003CE34:0002EEEE,w:8003CE38:CCCC0003,w:8003CE3C:00093333,w:8003CE40:0001EEEE,w:8003CE44:DDDD0004,w:8003CE48:00014444,w:8003CE4C:0007EEEE  # stale entry [3] (id 1) past the end: search stops at count
-direct func_80015A0C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 7 0x12345678 0x4444 patch=w:8003CE18:3,w:8003CE20:AAAA0001,w:8003CE24:00021111,w:8003CE28:0002EEEE,w:8003CE2C:BBBB0002,w:8003CE30:00052222,w:8003CE34:0002EEEE,w:8003CE38:CCCC0003,w:8003CE3C:00093333,w:8003CE40:0001EEEE,w:8003CE44:DDDD0004,w:8003CE48:000A4444,w:8003CE4C:0007EEEE,w:8003CE50:EEEE0005,w:8003CE54:000B5555,w:8003CE58:0008FFFF  # stale entries [3], [4]: the shift starts at count - 1 (no copy from beyond the end)
-direct func_800177EC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 3 0x40 patch=b:8004BE7B:85  # engine byte 0x85 passed zero-extended
+direct func_80015A0C ${ROOT}/game/battle/fixtures/race_t1.bin.gz 7 0x12345678 0x4444 patch=w:8003CE18:3,w:8003CE20:AAAA0001,w:8003CE24:00021111,w:8003CE28:0002EEEE,w:8003CE2C:BBBB0002,w:8003CE30:00052222,w:8003CE34:0002EEEE,w:8003CE38:CCCC0003,w:8003CE3C:00093333,w:8003CE40:0001EEEE,w:8003CE44:DDDD0004,w:8003CE48:000A4444,w:8003CE4C:0007EEEE,w:8003CE50:EEEE0005,w:8003CE54:000B5555,w:8003CE58:0008FFFF  # stale entries [3], [4]: the shift starts at count - 1 (no copy from beyond the end)
+direct func_800177EC ${ROOT}/game/battle/fixtures/race_t1.bin.gz 3 0x40 patch=b:8004BE7B:85  # engine byte 0x85 passed zero-extended
 direct func_80017824 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 3 0x40 patch=b:8004BE7B:C0  # engine byte 0xC0 passed zero-extended
 direct func_80015720 ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 12 0x0BADF00D patch=w:8003C610:3,w:8003C618:AAAA0001,w:8003C61C:00020001,w:8003C620:BBBB0002,w:8003C624:00050002,w:8003C628:CCCC0003,w:8003C62C:00090001,w:8003C630:DDDD0004,w:8003C634:000C0007  # stale entry [3] with the same id 12 past the end: appended (i == count), not a reference bump
-direct func_80015A0C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 12 0x0BADF00D 0x5555 patch=w:8003CE18:3,w:8003CE20:AAAA0001,w:8003CE24:00021111,w:8003CE28:0002EEEE,w:8003CE2C:BBBB0002,w:8003CE30:00052222,w:8003CE34:0002EEEE,w:8003CE38:CCCC0003,w:8003CE3C:00093333,w:8003CE40:0001EEEE,w:8003CE44:DDDD0004,w:8003CE48:000C4444,w:8003CE4C:0007EEEE  # stale entry [3] with id 12 past the end: appended, not a reference bump
+direct func_80015A0C ${ROOT}/game/battle/fixtures/race_t1.bin.gz 12 0x0BADF00D 0x5555 patch=w:8003CE18:3,w:8003CE20:AAAA0001,w:8003CE24:00021111,w:8003CE28:0002EEEE,w:8003CE2C:BBBB0002,w:8003CE30:00052222,w:8003CE34:0002EEEE,w:8003CE38:CCCC0003,w:8003CE3C:00093333,w:8003CE40:0001EEEE,w:8003CE44:DDDD0004,w:8003CE48:000C4444,w:8003CE4C:0007EEEE  # stale entry [3] with id 12 past the end: appended, not a reference bump

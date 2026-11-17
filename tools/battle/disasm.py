@@ -16,7 +16,7 @@ from capstone import Cs, CS_ARCH_MIPS, CS_MODE_MIPS64, CS_MODE_BIG_ENDIAN
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 DEC = os.path.join(REPO, "SFRush2049-decomp")
-IMG = os.path.join(REPO, "gamecore", "battle", "fixtures", "ovl2_image.bin")
+IMG = os.path.join(REPO, "game", "battle", "fixtures", "ovl2_image.bin")
 BASE = 0x8038A400
 DEFAULT_RDRAM = "/tmp/m64ctl/rdram_race2_true.bin"
 

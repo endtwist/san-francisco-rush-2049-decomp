@@ -2,13 +2,13 @@
 // high-level MusyX mixer (docs/063 sec. 5).
 //
 // Pull model: an AVAudioSourceNode render block (CoreAudio real-time thread) calls
-// the C bridge gc_audio_render() (gamecore/audio/audio_out.h), which copies float
+// the C bridge gc_audio_render() (game/audio/audio_out.h), which copies float
 // stereo frames out of a lock-free ring that the game thread fills through
 // gc_audio_submit_task() each time the game starts a MusyX audio task. This file
 // adds no game logic: what plays is whatever the ROM's MusyX engine wrote into the
-// RDRAM mirror, synthesised by gamecore/audio/mixer.c.
+// RDRAM mirror, synthesised by game/audio/mixer.c.
 //
-// The bridge is linked: GameCoreBridge (gcb.c) wraps gamecore/audio/audio_out.h
+// The bridge is linked: GameCoreBridge (gcb.c) wraps game/audio/audio_out.h
 // (gcb_audio_*), so the symbols are always present in the app.
 //
 // WHAT YOU HEAR: the decompiled MusyX engine (audio thread -> frame callback

@@ -4,7 +4,7 @@ library, unmodified) -> ROM-vs-C oracle tournament -> chosen port.
 
 Bar (docs/040 A.2/B.4, docs/041 sec 4): behavioural identity with the ROM on
 real states — 8 MB RDRAM + return identical in the mipsi differential oracle
-(gamecore/ported/rt/oracle.c, linked read-only into our own binary).
+(game/runtime/oracle.c, linked read-only into our own binary).
 
   gen.py index            every C definition of every batch function in the decomp
                           (all attempt files, not only triage's best 3) -> data/sources.json
@@ -15,10 +15,12 @@ real states — 8 MB RDRAM + return identical in the mipsi differential oracle
                           candidate of every function, run the batch cases; record verdicts
                           -> data/tourney.json
   gen.py pick             first candidate that PASSes every differential (>=1) ->
-                          gamecore/wave2/world/gen/NAME.c (unless overrides/NAME.c exists)
+                          game/tests/oracle_world/gen/NAME.c (unless overrides/NAME.c exists)
 
-Writes only tools/port2/world/ and gamecore/wave2/world/ (+ build dir).
+Writes only tools/port2/world/ and game/tests/oracle_world/ (+ build dir).
 """
+import sys as _retired_sys
+_retired_sys.exit('retired: this generator wrote the porting-era gen/ and overrides/ directories, which game/ no longer has (docs/133, docs/138). What it produced is ordinary source in game/<subsystem>/ now: edit it there. tools/port/port.py (the transform) still runs on a single function.')
 import concurrent.futures, json, os, re, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -30,10 +32,10 @@ import port as P          # noqa: E402  (read-only library use)
 import triage as T        # noqa: E402  (read-only library use: stage/slice/index)
 
 DECOMP = P.DECOMP
-OUT = os.path.join(ROOT, 'gamecore/wave2/world')
-RT = os.path.join(ROOT, 'gamecore/ported/rt')
-CORE = os.path.join(ROOT, 'gamecore/core')
-BUILD = os.path.join(os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'gamecore-build')).rstrip('/'), 'wave2-world')
+OUT = os.path.join(ROOT, 'game/tests/oracle_world')
+RT = os.path.join(ROOT, 'game/runtime')
+CORE = os.path.join(ROOT, 'game/core')
+BUILD = os.path.join(os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'game-build')).rstrip('/'), 'wave2-world')
 DATA = os.path.join(HERE, 'data')
 MAXC = 14
 
@@ -86,7 +88,7 @@ def header(name, addr, size, src):
     return ('/* wave-2 port (tools/port2/world/gen.py; transform %s).\n'
             ' *   function : %s   ROM addr : 0x%08X   size: %d bytes\n'
             ' *   source   : %s (NOT byte-matched; accepted on ROM-vs-C oracle identity)\n'
-            ' * Hand fixes go in gamecore/wave2/world/overrides/%s.c. */\n'
+            ' * Hand fixes go in game/tests/oracle_world/overrides/%s.c. */\n'
             % (P.GEN_VERSION, name, addr, size, src, name))
 
 
@@ -135,7 +137,7 @@ def gen_one(job):
 
 
 CFLAGS = ['-O2', '-std=gnu11', '-fwrapv', '-ffp-contract=off', '-fno-strict-aliasing', '-w',
-          '-I' + RT, '-I' + CORE, '-I' + os.path.join(ROOT, 'gamecore')]
+          '-I' + RT, '-I' + CORE, '-I' + os.path.join(ROOT, 'game')]
 
 
 def cmd_cands(only):

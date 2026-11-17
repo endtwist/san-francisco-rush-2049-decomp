@@ -4,7 +4,7 @@
 # is expanded by tools/port2/loop/directs.py over EVERY distinct dump in (or, with a
 # leading dumps=a,b token, only dumps whose basename contains a or b; a following
 # capture=PARENTHEX:MAXHITS token makes it a capture case under that parent instead)
-# gamecore/wave2/loop/test/contexts.json: the target is called directly on that
+# game/tests/oracle_loop/test/contexts.json: the target is called directly on that
 # real RDRAM state. Where the ROM itself faults (state the call never sees) the
 # oracle marks the differential INVALID, so over-broad lines cost time, not truth.
 # zero-argument functions (signature from the candidate C, checked against the asm)

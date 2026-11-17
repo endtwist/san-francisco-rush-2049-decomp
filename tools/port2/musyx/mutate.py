@@ -8,7 +8,7 @@ function's file, run its cases, read the executed line set of the pp_<name> body
 take up to --per of them (deterministic shuffle), and for each mutant rebuild the
 one-function oracle and rerun the cases; killed = the oracle no longer PASSes
 (any differential differs, or the C faults/hangs). kill rate = killed / mutants.
-Writes gamecore/wave2/musyx/mutation.json.
+Writes game/tests/oracle_musyx/mutation.json.
 usage: mutate.py [--per N] [-j J] [NAME ...]
 """
 import concurrent.futures, json, os, random, re, subprocess, sys

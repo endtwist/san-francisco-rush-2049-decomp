@@ -1,5 +1,5 @@
-/* deepsurvey.c — wave-1 rt/survey.c (read-only, gamecore/ported/rt) plus
- * libultra stubs (gamecore/wave2/vehicle/test/os_stubs.txt: return 0 immediately), so top-level game
+/* deepsurvey.c — wave-1 rt/survey.c (read-only, game/runtime) plus
+ * libultra stubs (game/tests/oracle_vehicle/test/os_stubs.txt: return 0 immediately), so top-level game
  * functions that block on messages / touch cop0 run further in mipsi.
  * usage: deepsurvey DUMP ADDRLIST STUBLIST [BUDGET] [PARENTLIST] > tsv
  *   out: parent \t ok \t icount \t target:hits,... (targets = ADDRLIST) */

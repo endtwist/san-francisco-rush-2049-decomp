@@ -2,9 +2,9 @@
 # Rush2049-Win/build.sh — Windows build (Git Bash on Windows, or cross-compiled
 # from macOS / Linux with the same llvm-mingw toolchain). Twin of Rush2049-Mac/build.sh.
 #
-#   ./build.sh            gamecore (in place, its own Makefiles) + the app -> build/Rush2049.exe
-#   ./build.sh release    -O2 app build (gamecore is always -O2)
-#   ./build.sh clean      drop build/ and the gamecore intermediates first
+#   ./build.sh            the game code (in place, its own Makefiles) + the app -> build-game/Rush2049.exe
+#   ./build.sh release    -O2 app build (the game code is always -O2)
+#   ./build.sh clean      drop build-game/ and the game intermediates first
 #
 # Toolchain (portable, no install; defaults under $RUSH_TOOLS, default D:/Tools):
 #   LLVM_MINGW  llvm-mingw (clang, lld, llvm-ar/nm, winpthreads)   https://github.com/mstorsjo/llvm-mingw
@@ -12,16 +12,16 @@
 #   ZLIB_DIR    zlib source tree (libz.a is built here if missing)  https://zlib.net
 #   MAKE_DIR    GNU make for Windows (bin/make.exe)                 ezwinports make 4.4
 #               (macOS / Linux host: the system make)
-#   python3 on PATH (gamecore's port merge, tools/port/merge.py)
-#   GC_BUILD_DIR  gamecore intermediates (default Rush2049-Win/.gcbuild)
+#   python3 on PATH
+#   GC_BUILD_DIR  game intermediates (default Rush2049-Win/.gcbuild-game)
 set -euo pipefail
 cd "$(dirname "$0")"
 APP="$(pwd)"
 ROOT="$(cd .. && pwd)"
-# GC_TREE=gamecore (default) | game: which tree is linked (tools/refactor/tree.sh, docs/129)
+# GC_TREE=game (default) | a path to a scratch copy: which tree is linked (tools/refactor/tree.sh)
 . "$ROOT/tools/refactor/tree.sh"
 GCLIB="$(gc_tree_default .gamecore)"
-BD="$(gc_tree_default build)"     # build/ for gamecore, build-<tree>/ otherwise
+BD="$(gc_tree_default build)"     # build-<tree>/
 # native Windows tools need Windows-style paths (Git Bash); other hosts: plain paths
 winpath() { (cd "$1" && { pwd -W 2>/dev/null || pwd; }); }
 

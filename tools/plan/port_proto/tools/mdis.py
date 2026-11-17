@@ -8,7 +8,7 @@ OPS = {0x20: 'lb', 0x21: 'lh', 0x23: 'lw', 0x24: 'lbu', 0x25: 'lhu', 0x28: 'sb',
        0x04: 'beq', 0x05: 'bne', 0x03: 'jal', 0x02: 'j', 0x0A: 'slti', 0x0B: 'sltiu', 0x0C: 'andi'}
 SP = {0x21: 'addu', 0x23: 'subu', 0x25: 'or', 0x24: 'and', 0x08: 'jr', 0x09: 'jalr', 0x00: 'sll', 0x2A: 'slt',
       0x2B: 'sltu', 0x02: 'srl', 0x03: 'sra', 0x18: 'mult', 0x12: 'mflo'}
-d = gzip.open(os.path.join(os.path.dirname(__file__), '../../../../gamecore/battle/fixtures/race_t1.bin.gz')).read()
+d = gzip.open(os.path.join(os.path.dirname(__file__), '../../../../game/battle/fixtures/race_t1.bin.gz')).read()
 a = int(sys.argv[1], 16)
 for i in range(int(sys.argv[2]) if len(sys.argv) > 2 else 16):
     pc = a + 4 * i

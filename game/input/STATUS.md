@@ -1,4 +1,4 @@
-# gamecore/input — STATUS
+# game/input — STATUS
 
 Doc: `docs/049-hud-minimap-input.md`. Test: `./test.sh` (RDRAM replay of
 `fixtures/input_run2.hifx`: 553 consecutive VI frames of a real race, m64hi

@@ -8,7 +8,7 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
-GC="$ROOT/gamecore"
+GC="$ROOT/game"
 APP="$ROOT/Rush2049-Mac"
 export GC_BUILD_DIR="${GC_BUILD_DIR:-/tmp/audio-build6}"
 B="$GC_BUILD_DIR"
@@ -17,6 +17,6 @@ O="$B/appaudio"; mkdir -p "$O"
 sed -e "s#^APP=.*#APP=\"$APP\"#" -e "s#^OUT=.*#OUT=\"$B/appout\"#" "$APP/scripts/build_gamecore.sh" > "$O/build_gamecore.sh"
 bash "$O/build_gamecore.sh" >&2
 CF="-O2 -g -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w"
-INC="-I$APP/Sources/GameCoreBridge/include -I$GC -I$GC/core -I$GC/ported/rt -I$GC/ported"
+INC="-I$APP/Sources/GameCoreBridge/include -I$GC -I$GC/core -I$GC/runtime"
 cc $CF $INC -o "$O/appaudio" "$HERE/appaudio.c" "$APP/Sources/GameCoreBridge/gcb.c" "$B/appout/libgamecore_app.a" -lz -lm -lpthread
 echo "$O/appaudio"

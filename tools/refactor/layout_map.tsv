@@ -1488,6 +1488,7 @@ ported/known_failures.txt	tests/oracle/known_failures.txt	move		tests	the wave-1
 ported/overrides/README.md	tests/oracle/OVERRIDES.md	move		tests	the override policy of the wave-1 oracle
 ported/overrides/car_stats_display.c	memory/car_stats_display.c	move		memory	kw; production (wave1)
 ported/overrides/dma_wait_complete.c	audio/dma_wait_complete.c	move		audio	kw; production (wave1)
+ported/overrides/engine_rpm_calc.c	physics/engine_rpm_calc.c	move		physics	added after the map (docs/135): the override of the car-setup band fix; game/ has it as physics/engine_rpm_calc.c
 ported/overrides/func_800BDA24.c	render/func_800BDA24.c	move		render	name; production (wave1)
 ported/overrides/func_800CBF2C.c	save/func_800CBF2C.c	move		save	name; production (wave1)
 ported/overrides/func_800D52CC.c	input/func_800D52CC.c	move		input	nbr; production (wave1)
@@ -1542,6 +1543,7 @@ ported/test/cases_gate_b15g2.txt	tests/oracle/test/cases_gate_b15g2.txt	move		te
 ported/test/cases_gate_b15g3_designed.txt	tests/oracle/test/cases_gate_b15g3_designed.txt	move		tests	the wave-1 port oracle suite
 ported/test/cases_gate_b15g4_designed.txt	tests/oracle/test/cases_gate_b15g4_designed.txt	move		tests	the wave-1 port oracle suite
 ported/test/cases_gate_b15g_designed.txt	tests/oracle/test/cases_gate_b15g_designed.txt	move		tests	the wave-1 port oracle suite
+ported/test/cases_gate_band.txt	tests/oracle/test/cases_gate_band.txt	move		tests	added after the map (docs/135)
 ported/test/cases_gate_c1.txt	tests/oracle/test/cases_gate_c1.txt	move		tests	the wave-1 port oracle suite
 ported/test/cases_gate_c1b.txt	tests/oracle/test/cases_gate_c1b.txt	move		tests	the wave-1 port oracle suite
 ported/test/cases_gate_c4.txt	tests/oracle/test/cases_gate_c4.txt	move		tests	the wave-1 port oracle suite

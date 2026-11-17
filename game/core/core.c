@@ -1,4 +1,4 @@
-/* gamecore/core/core.c — RDRAM mirror, dump loader, ROM image, test helpers.
+/* game/core/core.c — RDRAM mirror, dump loader, ROM image, test helpers.
  * API + contracts: core.h. Validation: core/test_core.c (run by core/test.sh). */
 #ifndef _DEFAULT_SOURCE
 #define _DEFAULT_SOURCE 1   /* MAP_ANON, sigaction on glibc under -std=c11 */

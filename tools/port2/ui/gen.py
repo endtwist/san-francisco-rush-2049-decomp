@@ -19,15 +19,17 @@ Post-processing (our own path; port.py untouched):
     ($GC_BUILD_DIR/wave2-ui/variants/<name>/v<k>.c, registry entry
     "<name>~v<k>") so ONE oracle binary can differential-test every variant.
 
-Hand decompilations live in gamecore/wave2/ui/overrides/<name>.c (define
+Hand decompilations live in game/tests/oracle_ui/overrides/<name>.c (define
 pp_<name>, pp_thunk_<name>, pp_info_<name> with origin 'o'); they are always
 variant "o" and win when they pass.
 
 Selection (tools/port2/ui/choose.py, after the variant oracle) copies the
-chosen variant to gamecore/wave2/ui/gen/<name>.c.
+chosen variant to game/tests/oracle_ui/gen/<name>.c.
 
   gen.py [NAME ...]
 """
+import sys as _retired_sys
+_retired_sys.exit('retired: this generator wrote the porting-era gen/ and overrides/ directories, which game/ no longer has (docs/133, docs/138). What it produced is ordinary source in game/<subsystem>/ now: edit it there. tools/port/port.py (the transform) still runs on a single function.')
 import hashlib, json, os, re, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -38,8 +40,8 @@ sys.dont_write_bytecode = True
 import port as P          # wave-1 transform, read-only
 import triage as T        # wave-2 triage staging, read-only
 
-W2 = os.path.join(ROOT, 'gamecore/wave2/ui')
-GCB = os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'gamecore-build'))
+W2 = os.path.join(ROOT, 'game/tests/oracle_ui')
+GCB = os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'game-build'))
 B = os.path.join(GCB, 'wave2-ui')
 SCR = os.path.join(B, 'stage')
 
@@ -153,7 +155,7 @@ def main():
         if os.path.exists(ov):
             t = open(ov).read()
             open(os.path.join(vd, 'vo.c'), 'w').write(variantize(t, name, 'vo'))
-            rec['variants'].append({'tag': 'vo', 'kind': 'override', 'path': 'gamecore/wave2/ui/overrides/%s.c' % name,
+            rec['variants'].append({'tag': 'vo', 'kind': 'override', 'path': 'game/tests/oracle_ui/overrides/%s.c' % name,
                                     'sym': name, 'flavour': 'hand'})
         for ci, job in enumerate(candidates(name)):
             job['key'] = '%s_%d' % (name, ci)

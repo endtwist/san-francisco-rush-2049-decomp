@@ -1,5 +1,5 @@
 # gen_cases_fe10_cheats.py — cases of the CHEATS screen handler 0x8039C910
-# (gamecore/frontend/fe10_cheats.c); exec'd by gen_cases_fe10.py with its
+# (game/frontend/fe10_cheats.c); exec'd by gen_cases_fe10.py with its
 # globals (case, d, out).
 #
 # Base states: the load10 emulator dumps (dumps/load10/emu): menu.bin.gz (main

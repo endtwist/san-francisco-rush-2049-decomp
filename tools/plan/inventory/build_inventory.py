@@ -40,7 +40,7 @@ sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]                      # rush-2149-rebuild
 DECOMP = ROOT / "SFRush2049-decomp"
-GAMECORE = ROOT / "gamecore"
+GAMECORE = ROOT / "game"                    # the game code tree (was gamecore/; docs/138)
 DOCS = ROOT / "docs"
 ROM_PATH = ROOT / "San Francisco Rush 2049 (USA).z64"
 ROM_SHA1 = "3f99351d7bb61656614bdb2aa1a90cfe55d1922c"
@@ -375,7 +375,7 @@ def gamecore_status():
                     state = "note"
             out.append({"dir": d, "label": cells[0], "addrs": addrs,
                         "state": state, "raw": raw,
-                        "ref": f"gamecore/{d}/STATUS.md:{i}",
+                        "ref": f"game/{d}/STATUS.md:{i}",
                         "text": line})
     return out
 
@@ -400,7 +400,7 @@ T3_DEF_RE = re.compile(r"^void fe_t3_([0-9A-F]{8})\(FeCpu \*c\)\s*\{?\s*$")
 def gamecore_t3_defs():
     """{addr: relpath} for the generated 1:1 mechanical translations
     (tools/frontend/mips2c_fe.py -> fe_t3_gen.c; register-level C, not hand
-    decompiled; see gamecore/frontend/STATUS.md 'Tiers')."""
+    decompiled; see game/frontend/STATUS.md 'Tiers')."""
     out = {}
     for p in sorted(GAMECORE.rglob("*_gen.c")):
         if "/test" in str(p):
@@ -875,7 +875,7 @@ def main():
         sub = prov_s = None
         if r["_gcdir"]:
             d = r["_gcdir"].most_common(1)[0][0]
-            sub, prov_s = GC_LABEL.get(d, d), f"gamecore/{d}/STATUS.md"
+            sub, prov_s = GC_LABEL.get(d, d), f"game/{d}/STATUS.md"
         if not sub and r["image"] == "static":
             cat = prog.get(r["addr"])
             if cat in PROGRESS_CAT:
@@ -1050,7 +1050,7 @@ def write_summary(rows, recon, static_cov, opaque, ovl1_meta, ovl2_meta, blob_lo
 
     gstates = ["validated", "validated-partial", "compiled-only", "t3-validated-paths", "t3-mechanical", "stub", "not-ported", "source-only", "note", "other"]
     P("## gamecore state per image\n")
-    P("From `gamecore/*/STATUS.md` table rows (address column; state = last column, classified) and "
+    P("From `game/*/STATUS.md` table rows (address column; state = last column, classified) and "
       "8-digit addresses in gamecore `*.c/*.h` (tests/fixtures excluded). `(sub-block)` = the STATUS "
       "row names an address inside the function, not its start. `t3-validated-paths` = frontend T3 "
       "register-level mechanical translation (`fe_t3_gen.c`) validated on the paths its scenarios cover "

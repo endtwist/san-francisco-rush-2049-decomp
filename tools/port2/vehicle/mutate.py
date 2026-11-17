@@ -4,7 +4,7 @@ lines the oracle inputs actually execute.
 
 Per function NAME (default: every PASSing function of the final build):
   1. coverage: rebuild NAME's host C with clang source-based coverage, link the
-     oracle, run NAME's cases (gamecore/wave2/vehicle/test/cases.txt), and take
+     oracle, run NAME's cases (game/tests/oracle_vehicle/test/cases.txt), and take
      the lines of pp_NAME (and its static helpers) with execution count > 0;
   2. mutants: small source mutations (comparison/arithmetic/logic operator
      swaps, constant +-1 / float scale, load signedness/width swaps, dropped
@@ -20,13 +20,13 @@ import concurrent.futures, json, os, random, re, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../../..'))
-W2 = os.path.join(ROOT, 'gamecore/wave2/vehicle')
-GCB = os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'gamecore-build'))
+W2 = os.path.join(ROOT, 'game/tests/oracle_vehicle')
+GCB = os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'game-build'))
 B = os.path.join(GCB, 'wave2-vehicle')
 FIN = os.path.join(B, 'final')
 CFLAGS = ['-O2', '-std=gnu11', '-fwrapv', '-ffp-contract=off', '-fno-strict-aliasing', '-w',
-          '-I', os.path.join(ROOT, 'gamecore/ported/rt'), '-I', os.path.join(ROOT, 'gamecore/core'),
-          '-I', os.path.join(ROOT, 'gamecore')]
+          '-I', os.path.join(ROOT, 'game/runtime'), '-I', os.path.join(ROOT, 'game/core'),
+          '-I', os.path.join(ROOT, 'game')]
 COV = ['-fprofile-instr-generate', '-fcoverage-mapping']
 PROFDATA = subprocess.run(['xcrun', '--find', 'llvm-profdata'], capture_output=True, text=True).stdout.strip()
 LLVMCOV = subprocess.run(['xcrun', '--find', 'llvm-cov'], capture_output=True, text=True).stdout.strip()

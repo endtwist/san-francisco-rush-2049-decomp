@@ -14,7 +14,7 @@ else:
     addr = int(a, 16); size = t[by[addr]]['size'] if addr in by else 256
 if len(sys.argv) > 2:
     size = int(sys.argv[2], 0)
-d = gzip.open(os.path.join(ROOT, 'gamecore/battle/fixtures/race_t1.bin.gz')).read()
+d = gzip.open(os.path.join(ROOT, 'game/battle/fixtures/race_t1.bin.gz')).read()
 code = d[addr & 0x1FFFFFFF:(addr & 0x1FFFFFFF) + size]
 md = capstone.Cs(capstone.CS_ARCH_MIPS, capstone.CS_MODE_MIPS32 | capstone.CS_MODE_BIG_ENDIAN)
 for i in md.disasm(code, addr):

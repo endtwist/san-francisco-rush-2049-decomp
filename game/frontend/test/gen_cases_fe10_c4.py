@@ -1,4 +1,4 @@
-# gen_cases_fe10_c4.py — cases of the cleanup lane C4 hand ports in gamecore/frontend/fe10_ptpak.c (docs/125); exec'd by
+# gen_cases_fe10_c4.py — cases of the cleanup lane C4 hand ports in game/frontend/fe10_ptpak.c (docs/125); exec'd by
 # gen_cases_fe10.py (helpers case / d / out of that file).
 #
 # 0x800A2D4C track_process_main (the pak note open / create). Base: the real emulator entry capture of the PAK CREATE

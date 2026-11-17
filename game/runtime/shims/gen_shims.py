@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""gamecore/ported/shims/gen_shims.py — mechanically port the BYTE-MATCHED
+"""game/runtime/shims/gen_shims.py — mechanically port the BYTE-MATCHED
 static-image library functions (libc / libm / libultra gu / a few libultra
 os helpers) that the production ported library calls, into
-gamecore/ported/shims/gen/<name>.c (docs/060).
+game/runtime/shims/gen/<name>.c (docs/060).
 
 Same transform as wave 1 (tools/port/port.py, used as a library, UNMODIFIED)
 plus the wave-2 staging pre-pass (tools/port2/triage.py stage(): libc stubs,
@@ -27,8 +27,8 @@ judge, not this comment):
       fcvt still calls them directly.
 
 Inputs are READ-ONLY (SFRush2049-decomp/, tools/port/, tools/port2/).
-Output: gamecore/ported/shims/gen/*.c (checked in; build output; never edit).
-usage: python3 -B gamecore/ported/shims/gen_shims.py
+Output: game/runtime/shims/gen/*.c (checked in; build output; never edit).
+usage: python3 -B game/runtime/shims/gen_shims.py
 """
 import os, re, shutil, sys, tempfile
 
@@ -109,7 +109,7 @@ FIXUPS = {'src/rom/lib_34a0.c': fix_34a0, 'src/rom/lib_21f0.c': fix_inline_m2c,
 
 
 def header(name, addr, src, note):
-    return ('/* GENERATED FILE — build output of gamecore/ported/shims/gen_shims.py. DO NOT EDIT.\n'
+    return ('/* GENERATED FILE — build output of game/runtime/shims/gen_shims.py. DO NOT EDIT.\n'
             ' *   function : %s   (%s)\n'
             ' *   ROM addr : 0x%08X   image: static (boot segment, 0x80000400)\n'
             ' *   source   : SFRush2049-decomp/%s (byte-matched: PROMOTED, full-ROM SHA-1 gate)\n'

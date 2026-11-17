@@ -5,7 +5,7 @@ The executed-line mutation passes (tools/port/mutgate.py for wave 1,
 tools/port/mutgate_w2.py per wave-2 batch) take 30-60 min and write into a
 build directory ($GC_BUILD_DIR/ported/mutation_gate.json,
 $GC_BUILD_DIR/wave2-<batch>/*/evidence/mutation_gate.json). The default scripts
-(gamecore/run_all.sh) do not run them, so a fresh build dir had no V3 at all and
+(game/run_all.sh) do not run them, so a fresh build dir had no V3 at all and
 two counts of the same tree disagreed (docs/070 vs docs/059: wave-2 V3).
 
 This tool archives each lane's mutation results in the repository,
@@ -34,6 +34,8 @@ import glob, hashlib, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
+import layout   # noqa: E402  (docs/133)
 ARCH = os.path.join(HERE, 'data', 'mutation')
 BATCHES = ['loop', 'musyx', 'ui', 'vehicle', 'world']
 
@@ -43,12 +45,12 @@ def sha(path):
 
 
 def wave1_sources():
-    man = json.load(open(os.path.join(ROOT, 'gamecore/ported/gen/manifest.json')))['functions']
+    man = json.load(open(os.path.join(ROOT, 'game/tests/oracle/manifest.json')))['functions']
     out = {}
     for n, r in man.items():
         f = r.get('override_file') if r.get('override') else r.get('file')
         if f:
-            out[n] = os.path.join(ROOT, 'gamecore/ported', f)
+            out[n] = layout.path(os.path.join(ROOT, os.environ.get('GC_TREE') or 'game'), 'ported/' + f)
     return out
 
 
@@ -118,7 +120,7 @@ def main():
     gcbs = [a[i + 1] for i, x in enumerate(a) if x == '--gcb']
     parts = [a[i + 1] for i, x in enumerate(a) if x == '--part']
     if not gcbs and not parts:
-        gcbs = [os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'gamecore-build'))]
+        gcbs = [os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'game-build'))]
     w1 = wave1_sources()
     todo = []
     for g in gcbs:

@@ -144,7 +144,7 @@ int main(int argc, char **argv)
     for (const GcStubSite *st = gc_stub_sites(); st; st = st->next) {
         const char *f = strrchr(st->file, '/');
         const char *g = f ? f : st->file;
-        if (f) { const char *p = st->file; const char *q = NULL; for (; (p = strstr(p, "gamecore/")); p++) q = p; if (q) g = q; }
+        if (f) { const char *p = st->file; const char *q = NULL; for (; (p = strstr(p, "game/")); p++) q = p; if (q) g = q; }
         fprintf(o, "GCSTUB\t%s:%d\t%s\t%ld\n", g, st->line, st->why, st->count);
     }
     if (stat) {

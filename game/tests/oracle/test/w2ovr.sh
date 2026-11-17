@@ -1,10 +1,10 @@
 #!/bin/sh
-# gamecore/ported/test/w2ovr.sh — validation of the wave-2 integration overrides
+# game/tests/oracle/test/w2ovr.sh — validation of the wave-2 integration overrides
 # (gamecore/ported/overrides/wave2/<batch>/<name>.c, docs/073 sec. 4).
 #
 # tools/port/merge.py compiles such a file INSTEAD of the batch's own port of the
 # same name in the production registry. This script validates it with the shared
-# ROM-vs-C driver (gamecore/ported/rt/oracle.c, as tools/port/w2_evidence.sh):
+# ROM-vs-C driver (game/runtime/oracle.c, as tools/port/w2_evidence.sh):
 #   1. builds the batch's validation objects (make -C gamecore/wave2/<batch> oracle);
 #   2. relinks them with the override object in place of the batch's object
 #      ("ovr") and, for comparison, unchanged ("orig"), each with the shared driver;
@@ -13,7 +13,7 @@
 #   4. PASS iff "ovr" agrees with the ROM on every differential (verdict PASS,
 #      evidence VALIDATED) AND "orig" disagrees on at least one designed line
 #      (the designed lines discriminate: they would have caught the defect).
-# Called by gamecore/ported/test.sh. GC_BUILD_DIR as everywhere.
+# Called by game/tests/oracle/test.sh. GC_BUILD_DIR as everywhere.
 GC_TREE=$(cd "$(dirname "$0")/../../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -u
 D=$(cd "$(dirname "$0")/.." && pwd)          # game/tests/oracle

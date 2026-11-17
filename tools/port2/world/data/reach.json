@@ -1,7 +1,7 @@
 {
 "anim_state_update": [
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "cpak_read",
 2148204928,
@@ -9,7 +9,7 @@
 8486
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "func_800B1F30",
 2148212528,
@@ -17,7 +17,7 @@
 2425
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "camera_race_setup",
 2148502940,
@@ -25,7 +25,7 @@
 15809
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -33,7 +33,7 @@
 31559
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -41,7 +41,7 @@
 31821
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "cpak_read",
 2148204928,
@@ -49,7 +49,7 @@
 8493
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "func_800B1F30",
 2148212528,
@@ -57,7 +57,7 @@
 2426
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "camera_race_setup",
 2148502940,
@@ -65,7 +65,7 @@
 15791
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -73,7 +73,7 @@
 38947
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -81,7 +81,7 @@
 39209
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "cpak_read",
 2148204928,
@@ -89,7 +89,7 @@
 8480
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "func_800B1F30",
 2148212528,
@@ -97,7 +97,7 @@
 2426
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "camera_race_setup",
 2148502940,
@@ -105,7 +105,7 @@
 17030
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -113,7 +113,7 @@
 43497
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -121,7 +121,7 @@
 43759
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "cpak_read",
 2148204928,
@@ -129,7 +129,7 @@
 8498
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "func_800B1F30",
 2148212528,
@@ -137,7 +137,7 @@
 2426
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "camera_race_setup",
 2148502940,
@@ -145,7 +145,7 @@
 17044
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -153,7 +153,7 @@
 40522
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -161,7 +161,7 @@
 40784
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "cpak_read",
 2148204928,
@@ -169,7 +169,7 @@
 7080
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "func_800B1F30",
 2148212528,
@@ -177,7 +177,7 @@
 2423
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "camera_race_setup",
 2148502940,
@@ -185,7 +185,7 @@
 14270
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -193,7 +193,7 @@
 48871
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -201,7 +201,7 @@
 49133
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "cpak_read",
 2148204928,
@@ -209,7 +209,7 @@
 10151
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "func_800B1F30",
 2148212528,
@@ -217,7 +217,7 @@
 9721
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "camera_race_setup",
 2148502940,
@@ -225,7 +225,7 @@
 17471
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -233,7 +233,7 @@
 34110
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -241,7 +241,7 @@
 34372
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "cpak_read",
 2148204928,
@@ -249,7 +249,7 @@
 7227
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "func_800B1F30",
 2148212528,
@@ -257,7 +257,7 @@
 2451
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "camera_race_setup",
 2148502940,
@@ -265,7 +265,7 @@
 14790
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -273,7 +273,7 @@
 39314
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -281,7 +281,7 @@
 39576
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "cpak_read",
 2148204928,
@@ -289,7 +289,7 @@
 7213
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "func_800B1F30",
 2148212528,
@@ -297,7 +297,7 @@
 2451
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "camera_race_setup",
 2148502940,
@@ -305,7 +305,7 @@
 14538
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -313,7 +313,7 @@
 48335
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -321,7 +321,7 @@
 48597
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "cpak_read",
 2148204928,
@@ -329,7 +329,7 @@
 7187
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "func_800B1F30",
 2148212528,
@@ -337,7 +337,7 @@
 2425
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "camera_race_setup",
 2148502940,
@@ -345,7 +345,7 @@
 14511
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -353,7 +353,7 @@
 33045
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -361,7 +361,7 @@
 33307
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "cpak_read",
 2148204928,
@@ -369,7 +369,7 @@
 7228
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "func_800B1F30",
 2148212528,
@@ -377,7 +377,7 @@
 2451
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "camera_race_setup",
 2148502940,
@@ -385,7 +385,7 @@
 14552
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -393,7 +393,7 @@
 34246
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -401,7 +401,7 @@
 34508
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+"${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
 "cpak_read",
 2148204928,
@@ -409,7 +409,7 @@
 7006
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+"${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
 "func_800B1F30",
 2148212528,
@@ -417,7 +417,7 @@
 2029
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+"${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
 "camera_race_setup",
 2148502940,
@@ -425,7 +425,7 @@
 48241
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/title.bin.gz",
+"${ROOT}/game/frontend/fixtures/title.bin.gz",
 "fixture",
 "cpak_read",
 2148204928,
@@ -433,7 +433,7 @@
 5031
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/title.bin.gz",
+"${ROOT}/game/frontend/fixtures/title.bin.gz",
 "fixture",
 "func_800B1F30",
 2148212528,
@@ -441,7 +441,7 @@
 973
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/title.bin.gz",
+"${ROOT}/game/frontend/fixtures/title.bin.gz",
 "fixture",
 "camera_race_setup",
 2148502940,
@@ -449,7 +449,7 @@
 39220
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/title.bin.gz",
+"${ROOT}/game/frontend/fixtures/title.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -457,7 +457,7 @@
 101800
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/title.bin.gz",
+"${ROOT}/game/frontend/fixtures/title.bin.gz",
 "fixture",
 "debug_collision",
 2148519972,
@@ -465,7 +465,7 @@
 101865
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/title.bin.gz",
+"${ROOT}/game/frontend/fixtures/title.bin.gz",
 "fixture",
 "input_aux_handler",
 2148520504,
@@ -473,7 +473,7 @@
 102426
 ],
 [
-"${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+"${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
 "cpak_read",
 2148204928,
@@ -481,7 +481,7 @@
 6965
 ],
 [
-"${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+"${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
 "func_800B1F30",
 2148212528,
@@ -489,7 +489,7 @@
 2029
 ],
 [
-"${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+"${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
 "camera_race_setup",
 2148502940,
@@ -867,7 +867,7 @@
 ],
 "best_times_display": [
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "func_800D60AC",
 2148360364,
@@ -875,7 +875,7 @@
 2678
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "func_800E543C",
 2148422716,
@@ -883,7 +883,7 @@
 27222
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "func_800D60AC",
 2148360364,
@@ -891,7 +891,7 @@
 2678
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "func_800E543C",
 2148422716,
@@ -899,7 +899,7 @@
 27222
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "func_800D60AC",
 2148360364,
@@ -907,7 +907,7 @@
 2678
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "func_800E543C",
 2148422716,
@@ -915,7 +915,7 @@
 27222
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "func_800D60AC",
 2148360364,
@@ -923,7 +923,7 @@
 2678
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "func_800E543C",
 2148422716,
@@ -931,7 +931,7 @@
 27222
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "func_800D60AC",
 2148360364,
@@ -939,7 +939,7 @@
 2678
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "func_800E543C",
 2148422716,
@@ -947,7 +947,7 @@
 27226
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "func_800D60AC",
 2148360364,
@@ -955,7 +955,7 @@
 2679
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "func_800E543C",
 2148422716,
@@ -963,7 +963,7 @@
 27223
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "func_800D60AC",
 2148360364,
@@ -971,7 +971,7 @@
 2678
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "func_800E543C",
 2148422716,
@@ -979,7 +979,7 @@
 27222
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "func_800D60AC",
 2148360364,
@@ -987,7 +987,7 @@
 2678
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "func_800E543C",
 2148422716,
@@ -995,7 +995,7 @@
 27222
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "func_800D60AC",
 2148360364,
@@ -1003,7 +1003,7 @@
 2678
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "func_800E543C",
 2148422716,
@@ -1011,7 +1011,7 @@
 27222
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "func_800D60AC",
 2148360364,
@@ -1019,7 +1019,7 @@
 2679
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "func_800E543C",
 2148422716,
@@ -1061,7 +1061,7 @@
 ],
 "buffer_swap": [
 [
-"${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+"${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
 "cpak_read",
 2148204928,
@@ -1069,7 +1069,7 @@
 7006
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+"${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
 "func_800B1F30",
 2148212528,
@@ -1077,7 +1077,7 @@
 2029
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+"${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
 "camera_race_setup",
 2148502940,
@@ -1085,7 +1085,7 @@
 48241
 ],
 [
-"${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+"${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
 "cpak_read",
 2148204928,
@@ -1093,7 +1093,7 @@
 6965
 ],
 [
-"${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+"${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
 "func_800B1F30",
 2148212528,
@@ -1101,7 +1101,7 @@
 2029
 ],
 [
-"${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+"${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
 "camera_race_setup",
 2148502940,
@@ -1383,7 +1383,7 @@
 ],
 "camera_look_at_point": [
 [
-"${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+"${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
 "PhysicsObjectList_Update",
 2148206696,
@@ -1391,7 +1391,7 @@
 36360
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/title.bin.gz",
+"${ROOT}/game/frontend/fixtures/title.bin.gz",
 "fixture",
 "PhysicsObjectList_Update",
 2148206696,
@@ -1399,7 +1399,7 @@
 21254
 ],
 [
-"${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+"${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
 "PhysicsObjectList_Update",
 2148206696,
@@ -1505,7 +1505,7 @@
 ],
 "dust_cloud_effect": [
 [
-"${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+"${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
 "UpdateActiveObjects",
 2148496188,
@@ -1513,7 +1513,7 @@
 14499
 ],
 [
-"${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+"${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
 "UpdateActiveObjects",
 2148496188,
@@ -1603,7 +1603,7 @@
 ],
 "entity_anim_texture": [
 [
-"${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+"${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
 "cpak_read",
 2148204928,
@@ -1611,7 +1611,7 @@
 7006
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+"${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
 "func_800B1F30",
 2148212528,
@@ -1619,7 +1619,7 @@
 2029
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+"${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
 "camera_race_setup",
 2148502940,
@@ -1627,7 +1627,7 @@
 48241
 ],
 [
-"${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+"${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
 "cpak_read",
 2148204928,
@@ -1635,7 +1635,7 @@
 6965
 ],
 [
-"${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+"${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
 "func_800B1F30",
 2148212528,
@@ -1643,7 +1643,7 @@
 2029
 ],
 [
-"${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+"${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
 "camera_race_setup",
 2148502940,
@@ -1925,7 +1925,7 @@
 ],
 "entity_render_setup": [
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "cpak_read",
 2148204928,
@@ -1933,7 +1933,7 @@
 8486
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "func_800B1F30",
 2148212528,
@@ -1941,7 +1941,7 @@
 2425
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "camera_race_setup",
 2148502940,
@@ -1949,7 +1949,7 @@
 15809
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -1957,7 +1957,7 @@
 31559
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -1965,7 +1965,7 @@
 31821
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "cpak_read",
 2148204928,
@@ -1973,7 +1973,7 @@
 8493
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "func_800B1F30",
 2148212528,
@@ -1981,7 +1981,7 @@
 2426
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "camera_race_setup",
 2148502940,
@@ -1989,7 +1989,7 @@
 15791
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -1997,7 +1997,7 @@
 38947
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -2005,7 +2005,7 @@
 39209
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "cpak_read",
 2148204928,
@@ -2013,7 +2013,7 @@
 8480
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "func_800B1F30",
 2148212528,
@@ -2021,7 +2021,7 @@
 2426
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "camera_race_setup",
 2148502940,
@@ -2029,7 +2029,7 @@
 17030
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -2037,7 +2037,7 @@
 43497
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -2045,7 +2045,7 @@
 43759
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "cpak_read",
 2148204928,
@@ -2053,7 +2053,7 @@
 8498
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "func_800B1F30",
 2148212528,
@@ -2061,7 +2061,7 @@
 2426
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "camera_race_setup",
 2148502940,
@@ -2069,7 +2069,7 @@
 17044
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -2077,7 +2077,7 @@
 40522
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -2085,7 +2085,7 @@
 40784
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "cpak_read",
 2148204928,
@@ -2093,7 +2093,7 @@
 7080
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "func_800B1F30",
 2148212528,
@@ -2101,7 +2101,7 @@
 2423
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "camera_race_setup",
 2148502940,
@@ -2109,7 +2109,7 @@
 14270
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -2117,7 +2117,7 @@
 48871
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -2125,7 +2125,7 @@
 49133
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "cpak_read",
 2148204928,
@@ -2133,7 +2133,7 @@
 10151
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "func_800B1F30",
 2148212528,
@@ -2141,7 +2141,7 @@
 9721
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "camera_race_setup",
 2148502940,
@@ -2149,7 +2149,7 @@
 17471
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -2157,7 +2157,7 @@
 34110
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -2165,7 +2165,7 @@
 34372
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "cpak_read",
 2148204928,
@@ -2173,7 +2173,7 @@
 7227
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "func_800B1F30",
 2148212528,
@@ -2181,7 +2181,7 @@
 2451
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "camera_race_setup",
 2148502940,
@@ -2189,7 +2189,7 @@
 14790
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -2197,7 +2197,7 @@
 39314
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -2205,7 +2205,7 @@
 39576
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "cpak_read",
 2148204928,
@@ -2213,7 +2213,7 @@
 7213
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "func_800B1F30",
 2148212528,
@@ -2221,7 +2221,7 @@
 2451
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "camera_race_setup",
 2148502940,
@@ -2229,7 +2229,7 @@
 14538
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -2237,7 +2237,7 @@
 48335
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -2245,7 +2245,7 @@
 48597
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "cpak_read",
 2148204928,
@@ -2253,7 +2253,7 @@
 7187
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "func_800B1F30",
 2148212528,
@@ -2261,7 +2261,7 @@
 2425
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "camera_race_setup",
 2148502940,
@@ -2269,7 +2269,7 @@
 14511
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -2277,7 +2277,7 @@
 33045
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -2285,7 +2285,7 @@
 33307
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "cpak_read",
 2148204928,
@@ -2293,7 +2293,7 @@
 7228
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "func_800B1F30",
 2148212528,
@@ -2301,7 +2301,7 @@
 2451
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "camera_race_setup",
 2148502940,
@@ -2309,7 +2309,7 @@
 14552
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -2317,7 +2317,7 @@
 34246
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -2377,7 +2377,7 @@
 ],
 "func_800A7480": [
 [
-"${ROOT}/gamecore/frontend/fixtures/title.bin.gz",
+"${ROOT}/game/frontend/fixtures/title.bin.gz",
 "fixture",
 "display_list_flush",
 2148512456,
@@ -2403,7 +2403,7 @@
 ],
 "func_800B66B0": [
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "func_800DD0C0",
 2148389056,
@@ -2411,7 +2411,7 @@
 27409
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "game_results_exit",
 2148531688,
@@ -2419,7 +2419,7 @@
 15392
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "func_800DD0C0",
 2148389056,
@@ -2427,7 +2427,7 @@
 27409
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "game_results_exit",
 2148531688,
@@ -2435,7 +2435,7 @@
 15392
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "func_800DD0C0",
 2148389056,
@@ -2443,7 +2443,7 @@
 27409
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "game_results_exit",
 2148531688,
@@ -2451,7 +2451,7 @@
 15392
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "func_800DD0C0",
 2148389056,
@@ -2459,7 +2459,7 @@
 27409
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "game_results_exit",
 2148531688,
@@ -2467,7 +2467,7 @@
 15392
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "func_800DD0C0",
 2148389056,
@@ -2475,7 +2475,7 @@
 27409
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "game_results_exit",
 2148531688,
@@ -2483,7 +2483,7 @@
 15391
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "func_800DD0C0",
 2148389056,
@@ -2491,7 +2491,7 @@
 27409
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "game_results_exit",
 2148531688,
@@ -2499,7 +2499,7 @@
 15392
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "func_800DD0C0",
 2148389056,
@@ -2507,7 +2507,7 @@
 27409
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "game_results_exit",
 2148531688,
@@ -2515,7 +2515,7 @@
 15392
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "func_800DD0C0",
 2148389056,
@@ -2523,7 +2523,7 @@
 27409
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "game_results_exit",
 2148531688,
@@ -2531,7 +2531,7 @@
 15392
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "func_800DD0C0",
 2148389056,
@@ -2539,7 +2539,7 @@
 27409
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "game_results_exit",
 2148531688,
@@ -2547,7 +2547,7 @@
 15392
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "func_800DD0C0",
 2148389056,
@@ -2555,7 +2555,7 @@
 27409
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "game_results_exit",
 2148531688,
@@ -2563,7 +2563,7 @@
 15392
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+"${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
 "func_800DD0C0",
 2148389056,
@@ -2571,7 +2571,7 @@
 27409
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+"${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
 "game_results_exit",
 2148531688,
@@ -2579,7 +2579,7 @@
 18841
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/car.bin.gz",
+"${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
 "func_800DD0C0",
 2148389056,
@@ -2587,7 +2587,7 @@
 21968
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/title.bin.gz",
+"${ROOT}/game/frontend/fixtures/title.bin.gz",
 "fixture",
 "func_800DD0C0",
 2148389056,
@@ -2595,7 +2595,7 @@
 21772
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/track.bin.gz",
+"${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
 "func_800DD0C0",
 2148389056,
@@ -2603,7 +2603,7 @@
 21962
 ],
 [
-"${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+"${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
 "func_800DD0C0",
 2148389056,
@@ -2611,7 +2611,7 @@
 27409
 ],
 [
-"${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+"${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
 "game_results_exit",
 2148531688,
@@ -2829,7 +2829,7 @@
 ],
 "func_800C7578": [
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "menu_save_options",
 2148327148,
@@ -2837,7 +2837,7 @@
 283211
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "game_late_init",
 2148461180,
@@ -2845,7 +2845,7 @@
 294557
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "menu_save_options",
 2148327148,
@@ -2853,7 +2853,7 @@
 283211
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "game_late_init",
 2148461180,
@@ -2861,7 +2861,7 @@
 294582
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "menu_save_options",
 2148327148,
@@ -2869,7 +2869,7 @@
 283211
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "game_late_init",
 2148461180,
@@ -2877,7 +2877,7 @@
 294562
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "menu_save_options",
 2148327148,
@@ -2885,7 +2885,7 @@
 283211
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "game_late_init",
 2148461180,
@@ -2893,7 +2893,7 @@
 294571
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "menu_save_options",
 2148327148,
@@ -2901,7 +2901,7 @@
 283211
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "game_late_init",
 2148461180,
@@ -2909,7 +2909,7 @@
 294525
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "menu_save_options",
 2148327148,
@@ -2917,7 +2917,7 @@
 283211
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "game_late_init",
 2148461180,
@@ -2925,7 +2925,7 @@
 294566
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "menu_save_options",
 2148327148,
@@ -2933,7 +2933,7 @@
 283211
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "game_late_init",
 2148461180,
@@ -2941,7 +2941,7 @@
 294556
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "menu_save_options",
 2148327148,
@@ -2949,7 +2949,7 @@
 283211
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "game_late_init",
 2148461180,
@@ -2957,7 +2957,7 @@
 294556
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "menu_save_options",
 2148327148,
@@ -2965,7 +2965,7 @@
 283211
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "game_late_init",
 2148461180,
@@ -2973,7 +2973,7 @@
 294556
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "menu_save_options",
 2148327148,
@@ -2981,7 +2981,7 @@
 283211
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "game_late_init",
 2148461180,
@@ -2989,7 +2989,7 @@
 294566
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+"${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
 "menu_save_options",
 2148327148,
@@ -2997,7 +2997,7 @@
 283121
 ],
 [
-"${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz",
+"${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz",
 "fixture",
 "menu_save_options",
 2148327148,
@@ -3005,7 +3005,7 @@
 282011
 ],
 [
-"${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz",
+"${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz",
 "fixture",
 "game_late_init",
 2148461180,
@@ -3013,7 +3013,7 @@
 291481
 ],
 [
-"${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz",
+"${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz",
 "fixture",
 "menu_save_options",
 2148327148,
@@ -3021,7 +3021,7 @@
 282011
 ],
 [
-"${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz",
+"${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz",
 "fixture",
 "game_late_init",
 2148461180,
@@ -3029,7 +3029,7 @@
 291468
 ],
 [
-"${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz",
+"${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz",
 "fixture",
 "menu_save_options",
 2148327148,
@@ -3037,7 +3037,7 @@
 281921
 ],
 [
-"${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz",
+"${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz",
 "fixture",
 "game_late_init",
 2148461180,
@@ -3045,7 +3045,7 @@
 291535
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/car.bin.gz",
+"${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
 "menu_save_options",
 2148327148,
@@ -3053,7 +3053,7 @@
 282281
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/car.bin.gz",
+"${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
 "game_late_init",
 2148461180,
@@ -3061,7 +3061,7 @@
 291466
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz",
+"${ROOT}/game/frontend/fixtures/mainmenu.bin.gz",
 "fixture",
 "menu_save_options",
 2148327148,
@@ -3069,7 +3069,7 @@
 282011
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz",
+"${ROOT}/game/frontend/fixtures/mainmenu.bin.gz",
 "fixture",
 "game_late_init",
 2148461180,
@@ -3077,7 +3077,7 @@
 291468
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/mode.bin.gz",
+"${ROOT}/game/frontend/fixtures/mode.bin.gz",
 "fixture",
 "menu_save_options",
 2148327148,
@@ -3085,7 +3085,7 @@
 282071
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/mode.bin.gz",
+"${ROOT}/game/frontend/fixtures/mode.bin.gz",
 "fixture",
 "game_late_init",
 2148461180,
@@ -3093,7 +3093,7 @@
 291466
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/players.bin.gz",
+"${ROOT}/game/frontend/fixtures/players.bin.gz",
 "fixture",
 "menu_save_options",
 2148327148,
@@ -3101,7 +3101,7 @@
 282071
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/players.bin.gz",
+"${ROOT}/game/frontend/fixtures/players.bin.gz",
 "fixture",
 "game_late_init",
 2148461180,
@@ -3109,7 +3109,7 @@
 291468
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/title.bin.gz",
+"${ROOT}/game/frontend/fixtures/title.bin.gz",
 "fixture",
 "menu_save_options",
 2148327148,
@@ -3117,7 +3117,7 @@
 282221
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/title.bin.gz",
+"${ROOT}/game/frontend/fixtures/title.bin.gz",
 "fixture",
 "game_late_init",
 2148461180,
@@ -3125,7 +3125,7 @@
 291478
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/track.bin.gz",
+"${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
 "menu_save_options",
 2148327148,
@@ -3133,7 +3133,7 @@
 282378
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/track.bin.gz",
+"${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
 "game_late_init",
 2148461180,
@@ -3141,7 +3141,7 @@
 291466
 ],
 [
-"${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+"${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
 "menu_save_options",
 2148327148,
@@ -3415,7 +3415,7 @@
 ],
 "func_800CD798": [
 [
-"${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+"${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
 "linear_interp",
 2148498464,
@@ -3423,7 +3423,7 @@
 1528
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/car.bin.gz",
+"${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
 "linear_interp",
 2148498464,
@@ -3431,7 +3431,7 @@
 1528
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/mode.bin.gz",
+"${ROOT}/game/frontend/fixtures/mode.bin.gz",
 "fixture",
 "linear_interp",
 2148498464,
@@ -3439,7 +3439,7 @@
 1528
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/track.bin.gz",
+"${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
 "linear_interp",
 2148498464,
@@ -3447,7 +3447,7 @@
 1528
 ],
 [
-"${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+"${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
 "linear_interp",
 2148498464,
@@ -3553,7 +3553,7 @@
 ],
 "func_800CD8EC": [
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "graphics_chunk",
 2148485500,
@@ -3561,7 +3561,7 @@
 679
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "graphics_chunk_b",
 2148486028,
@@ -3569,7 +3569,7 @@
 540
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "audio_update_a",
 2148486548,
@@ -3577,7 +3577,7 @@
 772
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "assign_drones",
 2148487148,
@@ -3585,7 +3585,7 @@
 717
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "place_cars_in_order",
 2148488384,
@@ -3593,7 +3593,7 @@
 563
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "func_800F56E0",
 2148488928,
@@ -3601,7 +3601,7 @@
 721
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "track_lighting_setup",
 2148491000,
@@ -3609,7 +3609,7 @@
 697
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "track_texture_load",
 2148491152,
@@ -3617,7 +3617,7 @@
 6645
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "billboard_render",
 2148492500,
@@ -3625,7 +3625,7 @@
 7224
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "graphics_chunk",
 2148485500,
@@ -3633,7 +3633,7 @@
 679
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "graphics_chunk_b",
 2148486028,
@@ -3641,7 +3641,7 @@
 540
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "audio_update_a",
 2148486548,
@@ -3649,7 +3649,7 @@
 772
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "assign_drones",
 2148487148,
@@ -3657,7 +3657,7 @@
 717
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "place_cars_in_order",
 2148488384,
@@ -3665,7 +3665,7 @@
 563
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "func_800F56E0",
 2148488928,
@@ -3673,7 +3673,7 @@
 721
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "track_lighting_setup",
 2148491000,
@@ -3681,7 +3681,7 @@
 697
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "track_texture_load",
 2148491152,
@@ -3689,7 +3689,7 @@
 6645
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "billboard_render",
 2148492500,
@@ -3697,7 +3697,7 @@
 7224
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "graphics_chunk",
 2148485500,
@@ -3705,7 +3705,7 @@
 679
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "graphics_chunk_b",
 2148486028,
@@ -3713,7 +3713,7 @@
 540
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "audio_update_a",
 2148486548,
@@ -3721,7 +3721,7 @@
 772
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "assign_drones",
 2148487148,
@@ -3729,7 +3729,7 @@
 717
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "place_cars_in_order",
 2148488384,
@@ -3737,7 +3737,7 @@
 563
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "func_800F56E0",
 2148488928,
@@ -3745,7 +3745,7 @@
 721
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "track_lighting_setup",
 2148491000,
@@ -3753,7 +3753,7 @@
 697
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "track_texture_load",
 2148491152,
@@ -3761,7 +3761,7 @@
 6645
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "billboard_render",
 2148492500,
@@ -3769,7 +3769,7 @@
 7224
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "graphics_chunk",
 2148485500,
@@ -3777,7 +3777,7 @@
 679
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "graphics_chunk_b",
 2148486028,
@@ -3785,7 +3785,7 @@
 540
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "audio_update_a",
 2148486548,
@@ -3793,7 +3793,7 @@
 772
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "assign_drones",
 2148487148,
@@ -3801,7 +3801,7 @@
 717
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "place_cars_in_order",
 2148488384,
@@ -3809,7 +3809,7 @@
 563
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "func_800F56E0",
 2148488928,
@@ -3817,7 +3817,7 @@
 721
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "track_lighting_setup",
 2148491000,
@@ -3825,7 +3825,7 @@
 697
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "track_texture_load",
 2148491152,
@@ -3833,7 +3833,7 @@
 6645
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "billboard_render",
 2148492500,
@@ -3841,7 +3841,7 @@
 7224
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "graphics_chunk",
 2148485500,
@@ -3849,7 +3849,7 @@
 679
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "graphics_chunk_b",
 2148486028,
@@ -3857,7 +3857,7 @@
 540
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "audio_update_a",
 2148486548,
@@ -3865,7 +3865,7 @@
 772
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "assign_drones",
 2148487148,
@@ -3873,7 +3873,7 @@
 717
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "place_cars_in_order",
 2148488384,
@@ -3881,7 +3881,7 @@
 563
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "func_800F56E0",
 2148488928,
@@ -3889,7 +3889,7 @@
 721
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "track_lighting_setup",
 2148491000,
@@ -3897,7 +3897,7 @@
 697
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "track_texture_load",
 2148491152,
@@ -3905,7 +3905,7 @@
 6645
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "billboard_render",
 2148492500,
@@ -3913,7 +3913,7 @@
 7224
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "graphics_chunk",
 2148485500,
@@ -3921,7 +3921,7 @@
 679
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "graphics_chunk_b",
 2148486028,
@@ -3929,7 +3929,7 @@
 540
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "audio_update_a",
 2148486548,
@@ -3937,7 +3937,7 @@
 772
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "assign_drones",
 2148487148,
@@ -3945,7 +3945,7 @@
 717
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "place_cars_in_order",
 2148488384,
@@ -3953,7 +3953,7 @@
 563
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "func_800F56E0",
 2148488928,
@@ -3961,7 +3961,7 @@
 721
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "track_lighting_setup",
 2148491000,
@@ -3969,7 +3969,7 @@
 697
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "track_texture_load",
 2148491152,
@@ -3977,7 +3977,7 @@
 6645
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "billboard_render",
 2148492500,
@@ -3985,7 +3985,7 @@
 7224
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "graphics_chunk",
 2148485500,
@@ -3993,7 +3993,7 @@
 679
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "graphics_chunk_b",
 2148486028,
@@ -4001,7 +4001,7 @@
 540
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "audio_update_a",
 2148486548,
@@ -4009,7 +4009,7 @@
 772
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "assign_drones",
 2148487148,
@@ -4017,7 +4017,7 @@
 717
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "place_cars_in_order",
 2148488384,
@@ -4025,7 +4025,7 @@
 563
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "func_800F56E0",
 2148488928,
@@ -4033,7 +4033,7 @@
 721
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "track_lighting_setup",
 2148491000,
@@ -4041,7 +4041,7 @@
 697
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "track_texture_load",
 2148491152,
@@ -4049,7 +4049,7 @@
 6645
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "billboard_render",
 2148492500,
@@ -4057,7 +4057,7 @@
 7224
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "graphics_chunk",
 2148485500,
@@ -4065,7 +4065,7 @@
 679
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "graphics_chunk_b",
 2148486028,
@@ -4073,7 +4073,7 @@
 540
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "audio_update_a",
 2148486548,
@@ -4081,7 +4081,7 @@
 772
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "assign_drones",
 2148487148,
@@ -4089,7 +4089,7 @@
 717
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "place_cars_in_order",
 2148488384,
@@ -4097,7 +4097,7 @@
 563
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "func_800F56E0",
 2148488928,
@@ -4105,7 +4105,7 @@
 721
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "track_lighting_setup",
 2148491000,
@@ -4113,7 +4113,7 @@
 697
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "track_texture_load",
 2148491152,
@@ -4121,7 +4121,7 @@
 6645
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "billboard_render",
 2148492500,
@@ -4129,7 +4129,7 @@
 7224
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "graphics_chunk",
 2148485500,
@@ -4137,7 +4137,7 @@
 679
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "graphics_chunk_b",
 2148486028,
@@ -4145,7 +4145,7 @@
 540
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "audio_update_a",
 2148486548,
@@ -4153,7 +4153,7 @@
 772
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "assign_drones",
 2148487148,
@@ -4161,7 +4161,7 @@
 717
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "place_cars_in_order",
 2148488384,
@@ -4169,7 +4169,7 @@
 563
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "func_800F56E0",
 2148488928,
@@ -4177,7 +4177,7 @@
 721
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "track_lighting_setup",
 2148491000,
@@ -4185,7 +4185,7 @@
 697
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "track_texture_load",
 2148491152,
@@ -4193,7 +4193,7 @@
 6645
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "billboard_render",
 2148492500,
@@ -4201,7 +4201,7 @@
 7224
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "graphics_chunk",
 2148485500,
@@ -4209,7 +4209,7 @@
 679
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "graphics_chunk_b",
 2148486028,
@@ -4217,7 +4217,7 @@
 540
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "audio_update_a",
 2148486548,
@@ -4225,7 +4225,7 @@
 772
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "assign_drones",
 2148487148,
@@ -4233,7 +4233,7 @@
 717
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "place_cars_in_order",
 2148488384,
@@ -4241,7 +4241,7 @@
 563
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "func_800F56E0",
 2148488928,
@@ -4249,7 +4249,7 @@
 721
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "track_lighting_setup",
 2148491000,
@@ -4257,7 +4257,7 @@
 697
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "track_texture_load",
 2148491152,
@@ -4265,7 +4265,7 @@
 6645
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "billboard_render",
 2148492500,
@@ -4273,7 +4273,7 @@
 7224
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+"${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
 "graphics_chunk",
 2148485500,
@@ -4281,7 +4281,7 @@
 1571
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+"${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
 "graphics_chunk_b",
 2148486028,
@@ -4289,7 +4289,7 @@
 1549
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+"${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
 "audio_update_a",
 2148486548,
@@ -4297,7 +4297,7 @@
 1663
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+"${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
 "assign_drones",
 2148487148,
@@ -4305,7 +4305,7 @@
 1639
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+"${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
 "place_cars_in_order",
 2148488384,
@@ -4313,7 +4313,7 @@
 1562
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+"${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
 "func_800F56E0",
 2148488928,
@@ -4321,7 +4321,7 @@
 1641
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+"${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
 "track_lighting_setup",
 2148491000,
@@ -4329,7 +4329,7 @@
 1660
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/car.bin.gz",
+"${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
 "graphics_chunk",
 2148485500,
@@ -4337,7 +4337,7 @@
 1571
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/car.bin.gz",
+"${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
 "graphics_chunk_b",
 2148486028,
@@ -4345,7 +4345,7 @@
 1549
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/car.bin.gz",
+"${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
 "audio_update_a",
 2148486548,
@@ -4353,7 +4353,7 @@
 1663
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/car.bin.gz",
+"${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
 "assign_drones",
 2148487148,
@@ -4361,7 +4361,7 @@
 1633
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/car.bin.gz",
+"${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
 "place_cars_in_order",
 2148488384,
@@ -4369,7 +4369,7 @@
 1556
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/car.bin.gz",
+"${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
 "func_800F56E0",
 2148488928,
@@ -4377,7 +4377,7 @@
 1635
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/car.bin.gz",
+"${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
 "track_lighting_setup",
 2148491000,
@@ -4385,7 +4385,7 @@
 1654
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/car.bin.gz",
+"${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
 "track_texture_load",
 2148491152,
@@ -4393,7 +4393,7 @@
 11168
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/car.bin.gz",
+"${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
 "billboard_render",
 2148492500,
@@ -4401,7 +4401,7 @@
 31061
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/mode.bin.gz",
+"${ROOT}/game/frontend/fixtures/mode.bin.gz",
 "fixture",
 "graphics_chunk",
 2148485500,
@@ -4409,7 +4409,7 @@
 1571
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/mode.bin.gz",
+"${ROOT}/game/frontend/fixtures/mode.bin.gz",
 "fixture",
 "graphics_chunk_b",
 2148486028,
@@ -4417,7 +4417,7 @@
 1549
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/mode.bin.gz",
+"${ROOT}/game/frontend/fixtures/mode.bin.gz",
 "fixture",
 "audio_update_a",
 2148486548,
@@ -4425,7 +4425,7 @@
 1663
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/mode.bin.gz",
+"${ROOT}/game/frontend/fixtures/mode.bin.gz",
 "fixture",
 "assign_drones",
 2148487148,
@@ -4433,7 +4433,7 @@
 1633
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/mode.bin.gz",
+"${ROOT}/game/frontend/fixtures/mode.bin.gz",
 "fixture",
 "place_cars_in_order",
 2148488384,
@@ -4441,7 +4441,7 @@
 1556
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/mode.bin.gz",
+"${ROOT}/game/frontend/fixtures/mode.bin.gz",
 "fixture",
 "func_800F56E0",
 2148488928,
@@ -4449,7 +4449,7 @@
 1635
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/mode.bin.gz",
+"${ROOT}/game/frontend/fixtures/mode.bin.gz",
 "fixture",
 "track_lighting_setup",
 2148491000,
@@ -4457,7 +4457,7 @@
 1654
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/mode.bin.gz",
+"${ROOT}/game/frontend/fixtures/mode.bin.gz",
 "fixture",
 "track_texture_load",
 2148491152,
@@ -4465,7 +4465,7 @@
 9087
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/mode.bin.gz",
+"${ROOT}/game/frontend/fixtures/mode.bin.gz",
 "fixture",
 "billboard_render",
 2148492500,
@@ -4473,7 +4473,7 @@
 23118
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/players.bin.gz",
+"${ROOT}/game/frontend/fixtures/players.bin.gz",
 "fixture",
 "graphics_chunk",
 2148485500,
@@ -4481,7 +4481,7 @@
 1577
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/players.bin.gz",
+"${ROOT}/game/frontend/fixtures/players.bin.gz",
 "fixture",
 "graphics_chunk_b",
 2148486028,
@@ -4489,7 +4489,7 @@
 1555
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/players.bin.gz",
+"${ROOT}/game/frontend/fixtures/players.bin.gz",
 "fixture",
 "audio_update_a",
 2148486548,
@@ -4497,7 +4497,7 @@
 1670
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/players.bin.gz",
+"${ROOT}/game/frontend/fixtures/players.bin.gz",
 "fixture",
 "assign_drones",
 2148487148,
@@ -4505,7 +4505,7 @@
 1639
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/players.bin.gz",
+"${ROOT}/game/frontend/fixtures/players.bin.gz",
 "fixture",
 "place_cars_in_order",
 2148488384,
@@ -4513,7 +4513,7 @@
 1562
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/players.bin.gz",
+"${ROOT}/game/frontend/fixtures/players.bin.gz",
 "fixture",
 "func_800F56E0",
 2148488928,
@@ -4521,7 +4521,7 @@
 1641
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/players.bin.gz",
+"${ROOT}/game/frontend/fixtures/players.bin.gz",
 "fixture",
 "track_lighting_setup",
 2148491000,
@@ -4529,7 +4529,7 @@
 1660
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/players.bin.gz",
+"${ROOT}/game/frontend/fixtures/players.bin.gz",
 "fixture",
 "track_texture_load",
 2148491152,
@@ -4537,7 +4537,7 @@
 8783
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/players.bin.gz",
+"${ROOT}/game/frontend/fixtures/players.bin.gz",
 "fixture",
 "billboard_render",
 2148492500,
@@ -4545,7 +4545,7 @@
 9419
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/track.bin.gz",
+"${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
 "graphics_chunk",
 2148485500,
@@ -4553,7 +4553,7 @@
 1571
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/track.bin.gz",
+"${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
 "graphics_chunk_b",
 2148486028,
@@ -4561,7 +4561,7 @@
 1549
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/track.bin.gz",
+"${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
 "audio_update_a",
 2148486548,
@@ -4569,7 +4569,7 @@
 1663
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/track.bin.gz",
+"${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
 "assign_drones",
 2148487148,
@@ -4577,7 +4577,7 @@
 1633
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/track.bin.gz",
+"${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
 "place_cars_in_order",
 2148488384,
@@ -4585,7 +4585,7 @@
 1556
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/track.bin.gz",
+"${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
 "func_800F56E0",
 2148488928,
@@ -4593,7 +4593,7 @@
 1635
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/track.bin.gz",
+"${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
 "track_lighting_setup",
 2148491000,
@@ -4601,7 +4601,7 @@
 1654
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/track.bin.gz",
+"${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
 "track_texture_load",
 2148491152,
@@ -4609,7 +4609,7 @@
 9740
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/track.bin.gz",
+"${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
 "billboard_render",
 2148492500,
@@ -4617,7 +4617,7 @@
 25607
 ],
 [
-"${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+"${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
 "graphics_chunk",
 2148485500,
@@ -4625,7 +4625,7 @@
 1571
 ],
 [
-"${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+"${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
 "graphics_chunk_b",
 2148486028,
@@ -4633,7 +4633,7 @@
 1549
 ],
 [
-"${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+"${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
 "audio_update_a",
 2148486548,
@@ -4641,7 +4641,7 @@
 1663
 ],
 [
-"${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+"${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
 "assign_drones",
 2148487148,
@@ -4649,7 +4649,7 @@
 1639
 ],
 [
-"${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+"${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
 "place_cars_in_order",
 2148488384,
@@ -4657,7 +4657,7 @@
 1562
 ],
 [
-"${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+"${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
 "func_800F56E0",
 2148488928,
@@ -4665,7 +4665,7 @@
 1641
 ],
 [
-"${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+"${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
 "track_lighting_setup",
 2148491000,
@@ -5507,7 +5507,7 @@
 ],
 "func_800D5E64": [
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "func_800D60AC",
 2148360364,
@@ -5515,7 +5515,7 @@
 2678
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "func_800E543C",
 2148422716,
@@ -5523,7 +5523,7 @@
 27222
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "func_800D60AC",
 2148360364,
@@ -5531,7 +5531,7 @@
 2678
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "func_800E543C",
 2148422716,
@@ -5539,7 +5539,7 @@
 27222
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "func_800D60AC",
 2148360364,
@@ -5547,7 +5547,7 @@
 2678
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "func_800E543C",
 2148422716,
@@ -5555,7 +5555,7 @@
 27222
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "func_800D60AC",
 2148360364,
@@ -5563,7 +5563,7 @@
 2678
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "func_800E543C",
 2148422716,
@@ -5571,7 +5571,7 @@
 27222
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "func_800D60AC",
 2148360364,
@@ -5579,7 +5579,7 @@
 2678
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "func_800E543C",
 2148422716,
@@ -5587,7 +5587,7 @@
 27226
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "func_800D60AC",
 2148360364,
@@ -5595,7 +5595,7 @@
 2679
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "func_800E543C",
 2148422716,
@@ -5603,7 +5603,7 @@
 27223
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "func_800D60AC",
 2148360364,
@@ -5611,7 +5611,7 @@
 2678
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "func_800E543C",
 2148422716,
@@ -5619,7 +5619,7 @@
 27222
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "func_800D60AC",
 2148360364,
@@ -5627,7 +5627,7 @@
 2678
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "func_800E543C",
 2148422716,
@@ -5635,7 +5635,7 @@
 27222
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "func_800D60AC",
 2148360364,
@@ -5643,7 +5643,7 @@
 2678
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "func_800E543C",
 2148422716,
@@ -5651,7 +5651,7 @@
 27222
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "func_800D60AC",
 2148360364,
@@ -5659,7 +5659,7 @@
 2679
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "func_800E543C",
 2148422716,
@@ -5667,7 +5667,7 @@
 27223
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/title.bin.gz",
+"${ROOT}/game/frontend/fixtures/title.bin.gz",
 "fixture",
 "func_800D60AC",
 2148360364,
@@ -5675,7 +5675,7 @@
 283
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/title.bin.gz",
+"${ROOT}/game/frontend/fixtures/title.bin.gz",
 "fixture",
 "func_800E543C",
 2148422716,
@@ -5683,7 +5683,7 @@
 29654
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/title.bin.gz",
+"${ROOT}/game/frontend/fixtures/title.bin.gz",
 "fixture",
 "display_list_flush",
 2148512456,
@@ -5773,7 +5773,7 @@
 ],
 "func_800DA2C0": [
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "func_800DB1E0",
 2148381152,
@@ -5781,7 +5781,7 @@
 17266
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "func_800DB1E0",
 2148381152,
@@ -5789,7 +5789,7 @@
 17266
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "func_800DB1E0",
 2148381152,
@@ -5797,7 +5797,7 @@
 17266
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "func_800DB1E0",
 2148381152,
@@ -5805,7 +5805,7 @@
 17266
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "func_800DB1E0",
 2148381152,
@@ -5813,7 +5813,7 @@
 17266
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "func_800DB1E0",
 2148381152,
@@ -5821,7 +5821,7 @@
 17266
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "func_800DB1E0",
 2148381152,
@@ -5829,7 +5829,7 @@
 17266
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "func_800DB1E0",
 2148381152,
@@ -5837,7 +5837,7 @@
 17266
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "func_800DB1E0",
 2148381152,
@@ -5845,7 +5845,7 @@
 17266
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "func_800DB1E0",
 2148381152,
@@ -5853,7 +5853,7 @@
 17266
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+"${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
 "func_800DB1E0",
 2148381152,
@@ -5861,7 +5861,7 @@
 22415
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/car.bin.gz",
+"${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
 "func_800DB1E0",
 2148381152,
@@ -5869,7 +5869,7 @@
 114949
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/track.bin.gz",
+"${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
 "func_800DB1E0",
 2148381152,
@@ -5877,7 +5877,7 @@
 114854
 ],
 [
-"${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+"${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
 "func_800DB1E0",
 2148381152,
@@ -5983,7 +5983,7 @@
 ],
 "func_80108154": [
 [
-"${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+"${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
 "UpdateActiveObjects",
 2148496188,
@@ -5991,7 +5991,7 @@
 14499
 ],
 [
-"${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+"${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
 "UpdateActiveObjects",
 2148496188,
@@ -6081,7 +6081,7 @@
 ],
 "func_80109F54": [
 [
-"${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+"${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
 "UpdateActiveObjects",
 2148496188,
@@ -6089,7 +6089,7 @@
 14499
 ],
 [
-"${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+"${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
 "UpdateActiveObjects",
 2148496188,
@@ -6179,7 +6179,7 @@
 ],
 "graphics_chunk": [
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "track_lighting_setup",
 2148491000,
@@ -6187,7 +6187,7 @@
 697
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "track_texture_load",
 2148491152,
@@ -6195,7 +6195,7 @@
 6645
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "billboard_render",
 2148492500,
@@ -6203,7 +6203,7 @@
 7224
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "track_lighting_setup",
 2148491000,
@@ -6211,7 +6211,7 @@
 697
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "track_texture_load",
 2148491152,
@@ -6219,7 +6219,7 @@
 6645
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "billboard_render",
 2148492500,
@@ -6227,7 +6227,7 @@
 7224
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "track_lighting_setup",
 2148491000,
@@ -6235,7 +6235,7 @@
 697
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "track_texture_load",
 2148491152,
@@ -6243,7 +6243,7 @@
 6645
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "billboard_render",
 2148492500,
@@ -6251,7 +6251,7 @@
 7224
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "track_lighting_setup",
 2148491000,
@@ -6259,7 +6259,7 @@
 697
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "track_texture_load",
 2148491152,
@@ -6267,7 +6267,7 @@
 6645
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "billboard_render",
 2148492500,
@@ -6275,7 +6275,7 @@
 7224
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "track_lighting_setup",
 2148491000,
@@ -6283,7 +6283,7 @@
 697
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "track_texture_load",
 2148491152,
@@ -6291,7 +6291,7 @@
 6645
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "billboard_render",
 2148492500,
@@ -6299,7 +6299,7 @@
 7224
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "track_lighting_setup",
 2148491000,
@@ -6307,7 +6307,7 @@
 697
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "track_texture_load",
 2148491152,
@@ -6315,7 +6315,7 @@
 6645
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "billboard_render",
 2148492500,
@@ -6323,7 +6323,7 @@
 7224
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "track_lighting_setup",
 2148491000,
@@ -6331,7 +6331,7 @@
 697
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "track_texture_load",
 2148491152,
@@ -6339,7 +6339,7 @@
 6645
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "billboard_render",
 2148492500,
@@ -6347,7 +6347,7 @@
 7224
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "track_lighting_setup",
 2148491000,
@@ -6355,7 +6355,7 @@
 697
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "track_texture_load",
 2148491152,
@@ -6363,7 +6363,7 @@
 6645
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "billboard_render",
 2148492500,
@@ -6371,7 +6371,7 @@
 7224
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "track_lighting_setup",
 2148491000,
@@ -6379,7 +6379,7 @@
 697
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "track_texture_load",
 2148491152,
@@ -6387,7 +6387,7 @@
 6645
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "billboard_render",
 2148492500,
@@ -6395,7 +6395,7 @@
 7224
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "track_lighting_setup",
 2148491000,
@@ -6403,7 +6403,7 @@
 697
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "track_texture_load",
 2148491152,
@@ -6411,7 +6411,7 @@
 6645
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "billboard_render",
 2148492500,
@@ -6421,7 +6421,7 @@
 ],
 "particle_lifetime_set": [
 [
-"${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz",
+"${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz",
 "fixture",
 "drone_pathfind_main",
 2148364752,
@@ -6429,7 +6429,7 @@
 42556
 ],
 [
-"${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz",
+"${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz",
 "fixture",
 "func_800D7634",
 2148365876,
@@ -6437,7 +6437,7 @@
 48939
 ],
 [
-"${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz",
+"${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz",
 "fixture",
 "drone_pathfind_main",
 2148364752,
@@ -6445,7 +6445,7 @@
 42556
 ],
 [
-"${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz",
+"${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz",
 "fixture",
 "func_800D7634",
 2148365876,
@@ -6453,7 +6453,7 @@
 48939
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/car.bin.gz",
+"${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
 "particle_collision",
 2148239392,
@@ -6461,7 +6461,7 @@
 48333
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/car.bin.gz",
+"${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
 "physics_sym",
 2148240404,
@@ -6469,7 +6469,7 @@
 54765
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/car.bin.gz",
+"${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
 "drone_pathfind_main",
 2148364752,
@@ -6477,7 +6477,7 @@
 52429
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/car.bin.gz",
+"${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
 "func_800D7634",
 2148365876,
@@ -6485,7 +6485,7 @@
 58812
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/car.bin.gz",
+"${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
 "replay_save_prompt",
 2148379612,
@@ -6493,7 +6493,7 @@
 91310
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/car.bin.gz",
+"${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
 "func_800DB1E0",
 2148381152,
@@ -6501,7 +6501,7 @@
 114949
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz",
+"${ROOT}/game/frontend/fixtures/mainmenu.bin.gz",
 "fixture",
 "drone_pathfind_main",
 2148364752,
@@ -6509,7 +6509,7 @@
 42556
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz",
+"${ROOT}/game/frontend/fixtures/mainmenu.bin.gz",
 "fixture",
 "func_800D7634",
 2148365876,
@@ -6517,7 +6517,7 @@
 48939
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/mode.bin.gz",
+"${ROOT}/game/frontend/fixtures/mode.bin.gz",
 "fixture",
 "drone_pathfind_main",
 2148364752,
@@ -6525,7 +6525,7 @@
 41533
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/mode.bin.gz",
+"${ROOT}/game/frontend/fixtures/mode.bin.gz",
 "fixture",
 "func_800D7634",
 2148365876,
@@ -6533,7 +6533,7 @@
 47916
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/players.bin.gz",
+"${ROOT}/game/frontend/fixtures/players.bin.gz",
 "fixture",
 "drone_pathfind_main",
 2148364752,
@@ -6541,7 +6541,7 @@
 43462
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/players.bin.gz",
+"${ROOT}/game/frontend/fixtures/players.bin.gz",
 "fixture",
 "func_800D7634",
 2148365876,
@@ -6549,7 +6549,7 @@
 49845
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/track.bin.gz",
+"${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
 "particle_collision",
 2148239392,
@@ -6557,7 +6557,7 @@
 46550
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/track.bin.gz",
+"${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
 "physics_sym",
 2148240404,
@@ -6565,7 +6565,7 @@
 52982
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/track.bin.gz",
+"${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
 "drone_pathfind_main",
 2148364752,
@@ -6573,7 +6573,7 @@
 52074
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/track.bin.gz",
+"${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
 "func_800D7634",
 2148365876,
@@ -6581,7 +6581,7 @@
 58457
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/track.bin.gz",
+"${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
 "replay_save_prompt",
 2148379612,
@@ -6589,7 +6589,7 @@
 91215
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/track.bin.gz",
+"${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
 "func_800DB1E0",
 2148381152,
@@ -6823,7 +6823,7 @@
 ],
 "particle_render": [
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "particle_collision",
 2148239392,
@@ -6831,7 +6831,7 @@
 20187
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "physics_sym",
 2148240404,
@@ -6839,7 +6839,7 @@
 20307
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "particle_collision",
 2148239392,
@@ -6847,7 +6847,7 @@
 20187
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "physics_sym",
 2148240404,
@@ -6855,7 +6855,7 @@
 20307
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "particle_collision",
 2148239392,
@@ -6863,7 +6863,7 @@
 20187
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "physics_sym",
 2148240404,
@@ -6871,7 +6871,7 @@
 20307
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "particle_collision",
 2148239392,
@@ -6879,7 +6879,7 @@
 20187
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "physics_sym",
 2148240404,
@@ -6887,7 +6887,7 @@
 20307
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "particle_collision",
 2148239392,
@@ -6895,7 +6895,7 @@
 20187
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "physics_sym",
 2148240404,
@@ -6903,7 +6903,7 @@
 20307
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "particle_collision",
 2148239392,
@@ -6911,7 +6911,7 @@
 20187
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "physics_sym",
 2148240404,
@@ -6919,7 +6919,7 @@
 20307
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "particle_collision",
 2148239392,
@@ -6927,7 +6927,7 @@
 20187
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "physics_sym",
 2148240404,
@@ -6935,7 +6935,7 @@
 20307
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "particle_collision",
 2148239392,
@@ -6943,7 +6943,7 @@
 20187
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "physics_sym",
 2148240404,
@@ -6951,7 +6951,7 @@
 20307
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "particle_collision",
 2148239392,
@@ -6959,7 +6959,7 @@
 20187
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "physics_sym",
 2148240404,
@@ -6967,7 +6967,7 @@
 20307
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "particle_collision",
 2148239392,
@@ -6975,7 +6975,7 @@
 20187
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "physics_sym",
 2148240404,
@@ -6983,7 +6983,7 @@
 20307
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+"${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
 "particle_collision",
 2148239392,
@@ -6991,7 +6991,7 @@
 28150
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+"${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
 "physics_sym",
 2148240404,
@@ -6999,7 +6999,7 @@
 28270
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/car.bin.gz",
+"${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
 "particle_collision",
 2148239392,
@@ -7007,7 +7007,7 @@
 48333
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/car.bin.gz",
+"${ROOT}/game/frontend/fixtures/car.bin.gz",
 "fixture",
 "physics_sym",
 2148240404,
@@ -7015,7 +7015,7 @@
 54765
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/track.bin.gz",
+"${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
 "particle_collision",
 2148239392,
@@ -7023,7 +7023,7 @@
 46550
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/track.bin.gz",
+"${ROOT}/game/frontend/fixtures/track.bin.gz",
 "fixture",
 "physics_sym",
 2148240404,
@@ -7031,7 +7031,7 @@
 52982
 ],
 [
-"${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+"${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
 "particle_collision",
 2148239392,
@@ -7039,7 +7039,7 @@
 28150
 ],
 [
-"${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+"${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
 "physics_sym",
 2148240404,
@@ -7273,7 +7273,7 @@
 ],
 "props_render": [
 [
-"${ROOT}/gamecore/frontend/fixtures/title.bin.gz",
+"${ROOT}/game/frontend/fixtures/title.bin.gz",
 "fixture",
 "display_list_flush",
 2148512456,
@@ -7299,7 +7299,7 @@
 ],
 "skid_mark_render": [
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -7307,7 +7307,7 @@
 31559
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -7315,7 +7315,7 @@
 31821
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -7323,7 +7323,7 @@
 38947
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -7331,7 +7331,7 @@
 39209
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -7339,7 +7339,7 @@
 43497
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -7347,7 +7347,7 @@
 43759
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -7355,7 +7355,7 @@
 40522
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -7363,7 +7363,7 @@
 40784
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -7371,7 +7371,7 @@
 48871
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -7379,7 +7379,7 @@
 49133
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -7387,7 +7387,7 @@
 34110
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -7395,7 +7395,7 @@
 34372
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -7403,7 +7403,7 @@
 39314
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -7411,7 +7411,7 @@
 39576
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -7419,7 +7419,7 @@
 48335
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -7427,7 +7427,7 @@
 48597
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -7435,7 +7435,7 @@
 33045
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -7443,7 +7443,7 @@
 33307
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -7451,7 +7451,7 @@
 34246
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "countdown",
 2148515720,
@@ -7459,7 +7459,7 @@
 34508
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/title.bin.gz",
+"${ROOT}/game/frontend/fixtures/title.bin.gz",
 "fixture",
 "render_viewport_init",
 2148510132,
@@ -7467,7 +7467,7 @@
 101800
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/title.bin.gz",
+"${ROOT}/game/frontend/fixtures/title.bin.gz",
 "fixture",
 "debug_collision",
 2148519972,
@@ -7475,7 +7475,7 @@
 101865
 ],
 [
-"${ROOT}/gamecore/frontend/fixtures/title.bin.gz",
+"${ROOT}/game/frontend/fixtures/title.bin.gz",
 "fixture",
 "input_aux_handler",
 2148520504,
@@ -7565,7 +7565,7 @@
 ],
 "time_result_display": [
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "replay_save_prompt",
 2148379612,
@@ -7573,7 +7573,7 @@
 17132
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
 "fixture",
 "func_800DB1E0",
 2148381152,
@@ -7581,7 +7581,7 @@
 17266
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "replay_save_prompt",
 2148379612,
@@ -7589,7 +7589,7 @@
 17132
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
 "fixture",
 "func_800DB1E0",
 2148381152,
@@ -7597,7 +7597,7 @@
 17266
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "replay_save_prompt",
 2148379612,
@@ -7605,7 +7605,7 @@
 17132
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
 "fixture",
 "func_800DB1E0",
 2148381152,
@@ -7613,7 +7613,7 @@
 17266
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "replay_save_prompt",
 2148379612,
@@ -7621,7 +7621,7 @@
 17132
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
 "fixture",
 "func_800DB1E0",
 2148381152,
@@ -7629,7 +7629,7 @@
 17266
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "replay_save_prompt",
 2148379612,
@@ -7637,7 +7637,7 @@
 17132
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+"${ROOT}/game/battle/fixtures/battle_start.bin.gz",
 "fixture",
 "func_800DB1E0",
 2148381152,
@@ -7645,7 +7645,7 @@
 17266
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "replay_save_prompt",
 2148379612,
@@ -7653,7 +7653,7 @@
 17132
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
 "fixture",
 "func_800DB1E0",
 2148381152,
@@ -7661,7 +7661,7 @@
 17266
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "replay_save_prompt",
 2148379612,
@@ -7669,7 +7669,7 @@
 17132
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
 "fixture",
 "func_800DB1E0",
 2148381152,
@@ -7677,7 +7677,7 @@
 17266
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "replay_save_prompt",
 2148379612,
@@ -7685,7 +7685,7 @@
 17132
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
 "fixture",
 "func_800DB1E0",
 2148381152,
@@ -7693,7 +7693,7 @@
 17266
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "replay_save_prompt",
 2148379612,
@@ -7701,7 +7701,7 @@
 17132
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
 "fixture",
 "func_800DB1E0",
 2148381152,
@@ -7709,7 +7709,7 @@
 17266
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "replay_save_prompt",
 2148379612,
@@ -7717,7 +7717,7 @@
 17132
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+"${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
 "fixture",
 "func_800DB1E0",
 2148381152,
@@ -7725,7 +7725,7 @@
 17266
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+"${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
 "replay_save_prompt",
 2148379612,
@@ -7733,7 +7733,7 @@
 22281
 ],
 [
-"${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+"${ROOT}/game/battle/fixtures/race_t1.bin.gz",
 "fixture",
 "func_800DB1E0",
 2148381152,
@@ -7741,7 +7741,7 @@
 22415
 ],
 [
-"${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+"${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
 "replay_save_prompt",
 2148379612,
@@ -7749,7 +7749,7 @@
 22281
 ],
 [
-"${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+"${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
 "fixture",
 "func_800DB1E0",
 2148381152,

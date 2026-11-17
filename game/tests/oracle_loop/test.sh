@@ -1,12 +1,12 @@
 #!/bin/sh
-# gamecore/wave2/loop/test.sh — validation of the wave-2 `loop` batch:
+# game/tests/oracle_loop/test.sh — validation of the wave-2 `loop` batch:
 # non-byte-matched C (drafts / attempts / hand decompilation) accepted on
 # BEHAVIOURAL identity with the ROM (docs/040 A.2/B.4, docs/041 sec 4).
 #
 #  1. builds our ports (gen/ = chosen candidate per function, overrides/ = hand
 #     fixes; list in gen/sources.mk, written by tools/port2/loop/gen.py select)
 #     into libgamecore_w2loop.a and into the validation oracle, which links the
-#     wave-1 runtime read-only (gamecore/ported/rt: mipsi, ROM fallback,
+#     wave-1 runtime read-only (game/runtime: mipsi, ROM fallback,
 #     pp_call dispatch) with our oracle driver rt/w2_oracle.c (wave-1 driver +
 #     IPA register placement for direct cases);
 #  2. runs the ROM-vs-C differential over every case in test/cases.txt
@@ -54,7 +54,7 @@ grep -E '^(FAIL|KFAIL|XPASS) ' "$B/oracle.log"
 sed -n '/^functions: /,$p' "$B/oracle.log" | sed 's/ported oracle/wave2\/loop oracle/'
 echo "per-function report: $B/report.tsv   full log: $B/oracle.log"
 # docs/059 evidence gate: the same ports + cases through the shared driver
-# gamecore/ported/rt/oracle.c (caller frame from the ROM disassembly, caller
+# game/runtime/oracle.c (caller frame from the ROM disassembly, caller
 # stack compared, VACUOUS = all-pass but the ROM wrote 0 compared bytes: not a pass)
 echo "== evidence (shared oracle, docs/059; VACUOUS is not counted as validated) =="
 M64CTL="$M64CTL" W2CAP="$W2CAP" sh "$ROOT/tools/port/w2_evidence.sh" loop "$D" "$B" -- "$D/test/cases.txt" "$D/test/cases_designed.txt" "$D"/test/cases_designed_audio16*.txt -- -a "$D/test/ipa_maps.txt" -s "$D/test/os_stubs.txt" || rc=1

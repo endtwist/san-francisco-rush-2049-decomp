@@ -1,5 +1,5 @@
 # gen_cases_fe10_trackframe.py — cases of the SELECT TRACK per-frame statics
-# (gamecore/frontend/fe10_trackframe.c); exec'd by gen_cases_fe10.py with its
+# (game/frontend/fe10_trackframe.c); exec'd by gen_cases_fe10.py with its
 # globals (case, GFX, ATTR, VENUE, MODE, NPL, REC, OPT, CUR, CNT, KIND).
 #
 # Base state: the SELECT TRACK dump (fx:track): rows set up (0x803B7714 = 1),

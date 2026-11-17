@@ -5,7 +5,7 @@
  * which copies float stereo frames out of the lock-free ring the game thread
  * fills each time the game starts a MusyX audio task. No game logic here:
  * what plays is whatever the ROM's MusyX engine wrote into the RDRAM mirror,
- * synthesised by gamecore/audio/mixer.c.
+ * synthesised by game/audio/mixer.c.
  *
  * Env: RUSH_AUDIO=0 disables output; RUSH_AUDIO_GAIN=<linear> master gain;
  * RUSH_AUDIO_REC=<file.wav> records what the device pulls (16-bit WAV at quit,

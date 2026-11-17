@@ -1,5 +1,5 @@
 #!/bin/bash
-# gamecore/race/rftest/run_rf.sh — build + run the raceframe ROM-vs-C oracle (docs/082) over
+# game/race/rftest/run_rf.sh — build + run the raceframe ROM-vs-C oracle (docs/082) over
 # the real-state and designed case files rftest/cases_rf_*.txt. Targets anim / pos / orient run the
 # registered port frontend/fe10_attract.c (batch 11; also validated by frontend/test_fe10.sh).
 #   RF_MUTATION=1   also run the mutation check (rftest/mutate_rf.py)

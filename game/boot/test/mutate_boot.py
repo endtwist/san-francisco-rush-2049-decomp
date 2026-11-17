@@ -2,7 +2,7 @@
 """mutate_boot.py [--file SRC.c] [--max N] [--jobs J]   (docs/072)
 
 Mutation check of the boot lane's hand ports against oracle_boot (same
-method as the race lane's gamecore/race/test/mutate_hand.py, docs/064):
+method as the race lane's game/race/test/mutate_hand.py, docs/064):
 every mutant of SRC.c (one operator at one site, sites in the code body only,
 comments and the #define block excluded) is compiled into a private
 oracle_hand and run over CASES; killed = the oracle FAILs (or crashes /
@@ -49,9 +49,9 @@ FUNCS = {
     "audio_adapters.c": "audio_ai_set_next_buffer",
     "boot_inflate.c": "bi_word,bi_need,bi_huft_pool_init,bi_huft_alloc,bi_huft_build,bi_inflate_codes,bi_inflate_stored,bi_inflate_fixed,bi_inflate_dynamic,bi_inflate_block,bi_inflate_loop,bi_inflate_refill,bi_inflate_ram",
 }
-# sources outside gamecore/boot (batch 13, docs/096 sec. 3): the production hand port at a boot-oracle address;
+# sources outside game/boot (batch 13, docs/096 sec. 3): the production hand port at a boot-oracle address;
 # test/oracle_boot.c #includes it unless BOOT_ORACLE_NO_AUDIO is defined (set below while it is mutated)
-PATHS = {"audio_adapters.c": os.path.join(GC, "ported", "hand", "audio_adapters.c")}
+PATHS = {"audio_adapters.c": os.path.join(GC, "audio", "audio_adapters.c")}
 
 
 def path(f):
@@ -75,11 +75,11 @@ CFLAGS = "-O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -w".spli
 
 
 def incs():
-    return ["-I" + GC + "/ported", "-I" + GC + "/ported/rt", "-I" + GC + "/core", "-I" + GC, "-I" + BOOT, "-I" + HERE]
+    return ["-I" + GC + "/runtime", "-I" + GC + "/core", "-I" + GC, "-I" + BOOT, "-I" + HERE]
 
 
 def others(src):
-    rt = GC + "/ported/rt/"
+    rt = GC + "/runtime/"
     hand = [os.path.join(BOOT, f) for f in FUNCS if f not in PATHS]
     hand = [h for h in hand if os.path.abspath(h) != os.path.abspath(src)]
     return [HERE + "/oracle_boot.c", HERE + "/oracle_stubs.c", rt + "pp_registry.c", rt + "pp_fallback_rom.c", rt + "mipsi.c",
@@ -216,7 +216,7 @@ def main():
             # the DEFLATE decoder's cases are generated at test time (gen_cases_inflate.py, docs/119): test.sh exports them
             cases = os.environ.get("BOOT_INFLATE_CASES")
             if not cases:
-                print("SKIP boot_inflate.c: BOOT_INFLATE_CASES not set (gamecore/boot/test.sh generates them)")
+                print("SKIP boot_inflate.c: BOOT_INFLATE_CASES not set (game/boot/test.sh generates them)")
                 continue
         ok = run_file(f, cases, a.max, a.jobs, scratch, a.funcs, a.targets) and ok
     return 0 if ok else 1

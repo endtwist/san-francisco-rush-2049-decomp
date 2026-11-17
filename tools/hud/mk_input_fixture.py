@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build gamecore/input fixtures from an m64hi run (per-frame RDRAM windows, de-swapped).
+"""Build game/input fixtures from an m64hi run (per-frame RDRAM windows, de-swapped).
 Format HIFX (all big-endian): 'HIFX' u32 nseg {u32 addr,u32 len}*nseg u32 nframes
   {u32 frame, bytes[sum len]}*nframes
 Usage: mk_input_fixture.py <rundir> <out.bin> [fullDump] [consts_out.bin]"""

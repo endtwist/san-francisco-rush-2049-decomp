@@ -1,4 +1,4 @@
-/* gamecore/ported/hand/hand_adapters.c — PPArg adapters for hand-written,
+/* game/runtime/hand_adapters.c — PPArg adapters for hand-written,
  * validated gamecore ports that run on the RDRAM mirror (docs/058 sec. 5).
  *
  * Rule (docs/058): where gamecore already has a hand-written validated port
@@ -13,10 +13,10 @@
  * generated code's callee runs (ROM in mipsi under isolation; the C port when
  * pp_prefer_ports), and in a production build the ported C or a loud stub.
  *
- * Covered so far: gamecore/race (13 of its 14 ROM functions; 0x800D1CE0 has
+ * Covered so far: game/race (13 of its 14 ROM functions; 0x800D1CE0 has
  * no generated port to compare with) and the racebattle hand ports of
  * docs/064 that have NO generated port (sim step 0x800E6AF8): those are
- * validated by gamecore/race/test/oracle_hand.c (this oracle's -x needs a
+ * validated by game/race/test/oracle_hand.c (this oracle's -x needs a
  * generated twin) and registered here for dispatch. Other subsystems' hand ports use host
  * structs (physics CarPhysics*), host pointers or bespoke harness state and
  * need per-function marshalling: listed as pending in docs/058.
@@ -68,7 +68,7 @@ static int g_hooks_done;
 #define HOOKS() do { if (!g_hooks_done) { g_hooks_done = 1; pp_hand_install_hooks(); } } while (0)
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
 
-/* ---- race (gamecore/race/race.c, docs/043) -------------------------------- */
+/* ---- race (game/race/race.c, docs/043) -------------------------------- */
 static PPRet hand_race_check_checkpoints(const PPArg *a) { RET0; (void)a; HOOKS(); race_check_checkpoints(); return r; }
 static PPRet hand_race_passed_checkpoint(const PPArg *a) { RET0; HOOKS(); race_passed_checkpoint(a[0].v.i, a[1].v.f); return r; }
 static PPRet hand_race_rank_update(const PPArg *a) { RET0; (void)a; HOOKS(); race_rank_update(); return r; }
@@ -207,7 +207,7 @@ void pp_hand_install(void)
     pp_hand_table = g_hand_tab;
     if (done) return;
     done = 1;
-    pp_hand_add_list_from("gamecore/ported/hand/hand_adapters.c (built-ins)", pp_hand_builtin);
+    pp_hand_add_list_from("game/runtime/hand_adapters.c (built-ins)", pp_hand_builtin);
     pp_hand_install_hooks();
     g_hooks_done = 1;
     pp_hand_discovered_register();

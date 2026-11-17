@@ -8,6 +8,8 @@ override, then run tools/port/regen.sh: the build and the registry use the
 override instead of the generated file, and gen_all.py warns when the
 generated body changes later (stale override). See docs/058 sec. 4.
 """
+import sys as _retired_sys
+_retired_sys.exit('retired: this generator wrote the porting-era gen/ and overrides/ directories, which game/ no longer has (docs/133, docs/138). What it produced is ordinary source in game/<subsystem>/ now: edit it there. tools/port/port.py (the transform) still runs on a single function.')
 import json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))

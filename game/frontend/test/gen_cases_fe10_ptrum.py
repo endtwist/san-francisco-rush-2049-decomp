@@ -1,4 +1,4 @@
-# gen_cases_fe10_ptrum.py — cases of gamecore/frontend/fe10_ptrum.c (batch 14, docs/105); exec'd by gen_cases_fe10.py
+# gen_cases_fe10_ptrum.py — cases of game/frontend/fe10_ptrum.c (batch 14, docs/105); exec'd by gen_cases_fe10.py
 # with its globals (case, d, out) after gen_cases_fe10_ptend.py (its helpers _ecaps, _eregs, ec, _recs).
 #
 # Base states: the 4 real entry captures of 0x8010BC84 (cov10 session rumble: pause -> RUMBLE PAK, from power-on

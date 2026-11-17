@@ -4,7 +4,7 @@
 usage: make_fixture.py TRACE OUT FULLDUMP [control_step]
 (FULLDUMP = word-swapped 8 MB dump of the same race, for static globals)
        [--tracks=dump1,dump2,...] appends per-track road graph blocks
-Writes gamecore/race fixture format RACEFIX1 (all payload bytes big-endian,
+Writes game/race fixture format RACEFIX1 (all payload bytes big-endian,
 already de-swapped, at their N64 addresses):
   char magic[8] = "RACEFIX1"
   u32  nstatic;  nstatic x {u32 addr, u32 len, bytes}          (frame-0 copy)

@@ -1,5 +1,5 @@
 #!/bin/bash
-# gamecore/physics/test/run_physai.sh — build + run the physai ROM-vs-C oracle
+# game/physics/test/run_physai.sh — build + run the physai ROM-vs-C oracle
 # (docs/067) over the real-state and designed case files test/cases_physai_*.txt.
 #   PHYSAI_MUTATION=1  also run the mutation check (test/mutate_physai.py)
 #   ONLY=name[,name]   restrict to targets

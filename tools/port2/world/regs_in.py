@@ -6,7 +6,7 @@ import capstone, gzip, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../../..'))
 t = json.load(open(os.path.join(ROOT, 'tools/port/data/functable.json')))
-d = gzip.open(os.path.join(ROOT, 'gamecore/battle/fixtures/race_t1.bin.gz')).read()
+d = gzip.open(os.path.join(ROOT, 'game/battle/fixtures/race_t1.bin.gz')).read()
 md = capstone.Cs(capstone.CS_ARCH_MIPS, capstone.CS_MODE_MIPS32 | capstone.CS_MODE_BIG_ENDIAN)
 import re
 STORE = {'sb', 'sh', 'sw', 'swc1', 'sdc1', 'swl', 'swr'}

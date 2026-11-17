@@ -1,4 +1,4 @@
-# gamecore/render/Makefile — renderer lane phase 1 (docs/065).
+# game/render/Makefile — renderer lane phase 1 (docs/065).
 #   make        -> $(BUILD)/librender.a + $(BUILD)/rdl_dump (tools/render)
 # BUILD defaults to $(GC_BUILD_DIR)/render (GC_BUILD_DIR default /tmp/render-build).
 HERE  := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
@@ -8,7 +8,7 @@ BUILD ?= $(GC_BUILD_DIR)/render
 CC    ?= cc
 CFLAGS ?= -std=c11 -O2 -g -Wall -Wextra -Werror -Wno-unused-parameter -ffp-contract=off
 SRCS  := $(HERE)/rdl_interp.c $(HERE)/rdl_tmem.c $(HERE)/rdl_obj.c $(HERE)/rdl_util.c $(HERE)/rdl_driver.c $(HERE)/rdl_pack.c $(HERE)/rdl_hostcull.c $(HERE)/rdl_blend.c
-# gamecore/track (read-only, another lane): the decompiled LOD select, linked
+# game/track (read-only, another lane): the decompiled LOD select, linked
 # into the CLI only for --driver-check
 TRK   := $(ROOT)/game/track/track_render.c $(ROOT)/game/track/track_mem.c
 OBJS  := $(patsubst $(HERE)/%.c,$(BUILD)/%.o,$(SRCS))
@@ -31,7 +31,7 @@ replay: $(BUILD)/rdl_replay
 
 # The production lib carries the render hand adapters (gamecore/ported/hand/
 # render_adapters.c: 0x8009EBC0 track scenery mask, 0x8010761C race clock) and
-# gamecore/track via HAND_SRCS, so rdl_live / rdl_frame_oracle do not link $(TRK).
+# game/track via HAND_SRCS, so rdl_live / rdl_frame_oracle do not link $(TRK).
 # rdl_live (docs/065 sec. 16): the ROM's per-frame gfx-task build (frame begin
 # 0x800EDDC0, draw 0x800A04C4, end 0x800EDACC) through the production dispatch,
 # byte-compared with the ROM's DL / 2D list / pool / OSTask in a dump.

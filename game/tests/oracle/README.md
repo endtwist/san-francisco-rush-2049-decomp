@@ -47,5 +47,5 @@ deps (`physics/helpers.c`, `pa_flag_reset.c`, `pa_input_smooth.c`,
 `pa_pre_sub.c`, `physics_host.c`). Checks: `make prodcheck`, `make regcheck`;
 stub inventory: `sh stubs.sh`.
 
-Not in `libgamecore.a`: `gamecore/Makefile` globs `gamecore/*/*.c` one level
+Not in `libgamecore.a`: `game/Makefile` globs `gamecore/*/*.c` one level
 deep and this directory has no top-level `.c`.

@@ -2,7 +2,7 @@
 """tools/audio/native/gen_table.py OUT.c LIB.a — the musyx batch's ports as a counted hand table
 for the native audio driver (tools/audio/native/native.c).
 
-Every function of gamecore/wave2/musyx/sources.mk (override wins over gen) gets a wrapper
+Every function of game/tests/oracle_musyx/sources.mk (override wins over gen) gets a wrapper
 thunk that counts its calls and forwards to the port's own thunk. Ports the production
 library (LIB.a, merged registry) already carries are referenced from it; the others (batch
 verdict UNTESTED, kept out of production by tools/port/merge.py) are compiled by build.sh
@@ -14,7 +14,7 @@ import os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../../..'))
-MX = os.path.join(ROOT, 'gamecore/wave2/musyx')
+MX = os.path.join(ROOT, 'game/tests/oracle_musyx')
 out, lib = sys.argv[1], sys.argv[2]
 have = set(re.findall(r' [DSR] _(pp_info_\w+)', subprocess.run(['nm', lib], capture_output=True, text=True).stdout))
 srcs = re.findall(r'^\s+(\S+\.c)', open(os.path.join(MX, 'sources.mk')).read(), re.M)

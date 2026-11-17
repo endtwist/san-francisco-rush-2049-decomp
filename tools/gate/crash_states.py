@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tools/gate/crash_states.py — DEVELOPMENT ONLY (docs/078). Cuts single-poll RDRAM states out
-of the crash10 frame streams for the hand-port oracle (gamecore/crash/test): for each
+of the crash10 frame streams for the hand-port oracle (game/crash/test): for each
 scenario the polls trigger-1 (the tick in which the crash byte is set runs on it), trigger,
 trigger+1, the poll before the wreck state returns to 0 (the respawn tick: 1 -> 2 -> respawn
 in one tick), that poll, and every 100th poll of the stream; raw 8 MB big-endian files dumps/crash10/states/NAME_pPOLL.bin and

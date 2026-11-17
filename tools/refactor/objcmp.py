@@ -5,7 +5,7 @@ Not the official G-obj gate (another lane builds that): just enough to prove a
 rewrite. Each file is compiled twice with its production command from
 compile_commands.json (the build's own compiler, `cc`, and flags): once from the
 original tree, once from the rewritten tree. Both compiles add only
--ffile-prefix-map=<tree>=/gamecore so path strings (__FILE__) match. Then:
+-ffile-prefix-map=<tree>=/game so path strings (__FILE__) match. Then:
 
   identical   the two .o files are byte-identical
   same-code   bytes differ, but every section's contents, relocations and the
@@ -18,8 +18,8 @@ Warnings: the compiler's warning lines are counted for both; a change is
 reported (new warnings never change code, but a hand-written file must not
 gain any).
 
-  objcmp.py --orig ORIG/gamecore --new NEW/gamecore [-j N] [--out report.tsv] [REL ...]
-REL are paths relative to the gamecore root (default: every .c that differs).
+  objcmp.py --orig ORIG/game --new NEW/game [-j N] [--out report.tsv] [REL ...]
+REL are paths relative to the tree root (default: every .c that differs).
 """
 import argparse, concurrent.futures as cf, json, os, shutil, subprocess, sys, tempfile
 
@@ -39,7 +39,7 @@ def compile_one(argv, root, src, obj):
             skip = True
             continue
         a.append(x)
-    a += ['-ffile-prefix-map=%s=/gamecore' % root, '-o', obj]
+    a += ['-ffile-prefix-map=%s=/game' % root, '-o', obj]
     p = subprocess.run(a, capture_output=True, text=True, cwd=os.path.dirname(src))
     warns = len([l for l in p.stderr.splitlines() if ': warning:' in l])
     return p.returncode == 0, warns, p.stderr
@@ -58,7 +58,7 @@ def compare(orig, new, rels=None, jobs=os.cpu_count() or 4):
     orig, new = os.path.abspath(orig), os.path.abspath(new)
     work = tempfile.mkdtemp(prefix='objcmp-')
     dbo = os.path.join(work, 'orig.json')
-    subprocess.run([sys.executable, os.path.join(HERE, 'gen_compdb.py'), '--gamecore', os.path.join(REPO, 'gamecore'),
+    subprocess.run([sys.executable, os.path.join(HERE, 'gen_compdb.py'), '--tree', os.path.join(REPO, 'game'),
                     '--rebase', orig, '-o', dbo], check=True, stdout=subprocess.DEVNULL)
     db = {e['file']: e for e in json.load(open(dbo))}
     rels = list(rels or [])

@@ -1,4 +1,4 @@
-# gen_cases_fe10_attract.py — cases of gamecore/frontend/fe10_attract.c (the animation task
+# gen_cases_fe10_attract.py — cases of game/frontend/fe10_attract.c (the animation task
 # 0x800C0AC0 and its statics 0x800C00E0 / 0x800C04CC); exec'd by gen_cases_fe10.py with its globals
 # (case, d, out).
 #

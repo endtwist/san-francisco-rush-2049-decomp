@@ -1,5 +1,5 @@
-# gamecore/wave2/world/known_failures.txt — ports whose ROM-vs-C oracle FAILs, with
-# the reason (format of gamecore/ported/known_failures.txt: NAME reason). test.sh
+# game/tests/oracle_world/known_failures.txt — ports whose ROM-vs-C oracle FAILs, with
+# the reason (format of game/tests/oracle/known_failures.txt: NAME reason). test.sh
 # reports them as KFAIL and does not fail on them. Empty: every port in this batch
 # passes every captured/direct context. Functions with NO port (no validated C) are
 # not listed here; they are in STATUS.md with the reason.

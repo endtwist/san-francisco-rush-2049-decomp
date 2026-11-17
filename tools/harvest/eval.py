@@ -5,7 +5,7 @@
 
 For each oracle part of the shard, runs the part's oracle (as feed.py finds it in
 $GC_BUILD_DIR) over ALL gating lines of the shard's functions: the build's cases_all.txt
-plus every gamecore/.../test/cases_gate_harvest_*.txt of that part (de-duplicated), and
+plus every game/.../test/cases_gate_harvest_*.txt of that part (de-duplicated), and
 writes the per-function report. eval.tsv: before (worklist class) -> after, with
   VACUOUS / V1 (VALIDATED) / V2 (V1 + >= 80 % ROM branch outcomes + >= 2 dumps) /
   FAIL / KFAIL, and the docs/059 numbers behind it. V3 needs the mutation gate
@@ -62,7 +62,7 @@ def main():
         cf = os.path.join(wd, 'cases_%s.txt' % part.replace('/', '_'))
         open(cf, 'w').write('\n'.join(lines) + '\n')
         rep = os.path.join(wd, 'report_%s.tsv' % part.replace('/', '_'))
-        kn = os.path.join(ROOT, 'gamecore/ported/known_failures.txt') if part == 'wave1' else \
+        kn = os.path.join(ROOT, 'game/tests/oracle/known_failures.txt') if part == 'wave1' else \
             os.path.join(os.path.dirname(exe), 'known.txt')
         brf = os.path.join(wd, 'branches_%s.txt' % part.replace('/', '_'))
         subprocess.run(['sh', os.path.join(HERE, 'slot.sh'), 'timeout', '7200', exe, cf, '-f', ','.join(names), '-r', rep, '-k', kn, '-C', brf] + opts,

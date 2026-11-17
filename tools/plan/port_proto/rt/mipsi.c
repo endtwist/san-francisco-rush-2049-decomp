@@ -1,5 +1,5 @@
 /* mipsi — R4300 user-mode interpreter (validation oracle only). See mipsi.h.
- * Copy of gamecore/physics/test/mipsi.c (itself battle/test + RDRAM write-range
+ * Copy of game/physics/test/mipsi.c (itself battle/test + RDRAM write-range
  * tracking); port_proto adds the optional per-byte write map mipsi_wmap. */
 #include "mipsi.h"
 #include <math.h>

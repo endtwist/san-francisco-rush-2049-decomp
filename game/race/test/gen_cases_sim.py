@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """gen_cases_sim.py — designed perturbations of real states for the sim step
-0x800E6AF8 (docs/064 sec. 2). Writes gamecore/race/test/cases_sim_pert.txt.
+0x800E6AF8 (docs/064 sec. 2). Writes game/race/test/cases_sim_pert.txt.
 
 Every line is a real emulator RDRAM dump (dumps/, ${DUMPS}) plus pokes that
 drive one ROM branch outcome the captures never reach. Addresses are the

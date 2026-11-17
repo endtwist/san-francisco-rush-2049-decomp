@@ -7,9 +7,9 @@ identical to the ROM.
   gen.py cands     generate ALL candidates -> $W2_BUILD/cand/<k>/<name>.c
                    (+ $W2_BUILD/cands.json); k = candidate index in loop.txt
   gen.py select    write the chosen candidate of each function (from
-                   gamecore/wave2/loop/choice.txt) to gamecore/wave2/loop/gen/,
+                   game/tests/oracle_loop/choice.txt) to game/tests/oracle_loop/gen/,
                    plus gen/registry.c and gen/sources.mk; overrides in
-                   gamecore/wave2/loop/overrides/<name>.c win over gen/.
+                   game/tests/oracle_loop/overrides/<name>.c win over gen/.
 
 Pre-passes (tools/port2, not in tools/port): stage() (local headers, libc
 stubs, __unaligned), slice_to() (the target body only; every other body in
@@ -19,8 +19,10 @@ attempt files — dispatch through pp_call to the ROM), canonical renaming
 and the inventory address).
 
 Read-only: SFRush2049-decomp/, tools/port/, tools/port2/{triage.py,batches}.
-Writes: gamecore/wave2/loop/gen/, $W2_BUILD (default $TMPDIR/gamecore-build/wave2-loop).
+Writes: game/tests/oracle_loop/gen/, $W2_BUILD (default $TMPDIR/game-build/wave2-loop).
 """
+import sys as _retired_sys
+_retired_sys.exit('retired: this generator wrote the porting-era gen/ and overrides/ directories, which game/ no longer has (docs/133, docs/138). What it produced is ordinary source in game/<subsystem>/ now: edit it there. tools/port/port.py (the transform) still runs on a single function.')
 import concurrent.futures, json, os, re, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -31,14 +33,14 @@ sys.path.insert(0, os.path.join(ROOT, 'tools/port'))
 import triage as T          # noqa: E402  (stage, slice_to, DECOMP)
 import port as P            # noqa: E402
 
-OUT = os.path.join(ROOT, 'gamecore/wave2/loop')
+OUT = os.path.join(ROOT, 'game/tests/oracle_loop')
 GEN = os.path.join(OUT, 'gen')
 OVR = os.path.join(OUT, 'overrides')
 TMPB = os.environ.get('TMPDIR', '/tmp').rstrip('/')
-BUILD = os.environ.get('W2_BUILD', os.path.join(os.environ.get('GC_BUILD_DIR', TMPB + '/gamecore-build'), 'wave2-loop'))
+BUILD = os.environ.get('W2_BUILD', os.path.join(os.environ.get('GC_BUILD_DIR', TMPB + '/game-build'), 'wave2-loop'))
 WORK = os.path.join(ROOT, 'tools/port2/batches/loop.txt')
 CFLAGS = ['-std=gnu11', '-fwrapv', '-ffp-contract=off', '-fno-strict-aliasing', '-O1', '-w',
-          '-I', os.path.join(ROOT, 'gamecore/ported/rt'), '-I', os.path.join(ROOT, 'gamecore/core')]
+          '-I', os.path.join(ROOT, 'game/runtime'), '-I', os.path.join(ROOT, 'game/core')]
 
 
 def worklist():
@@ -72,8 +74,8 @@ def header(f, c, how):
             ' *   ROM addr : 0x%08X   size: %d bytes   batch: wave2/loop\n'
             ' *   source   : SFRush2049-decomp/%s:%s (%s candidate, NOT byte-matched; %s)\n'
             ' *   generator: %s via tools/port2 pre-pass\n'
-            ' * Bar: behavioural identity with the ROM (gamecore/wave2/loop/test.sh oracle).\n'
-            ' * Hand fixes go in gamecore/wave2/loop/overrides/%s.c. */\n'
+            ' * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).\n'
+            ' * Hand fixes go in game/tests/oracle_loop/overrides/%s.c. */\n'
             % (f['name'], f['addr'], f['size'], c['path'], c['sym'], c['kind'], how, P.GEN_VERSION, f['name']))
 
 

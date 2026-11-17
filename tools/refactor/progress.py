@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """tools/refactor/progress.py -- readability progress report per subsystem (docs/121 sec. 5, docs/130).
 
-For a tree (gamecore/ = the frozen reference, or game/ = the updated version) it counts, per
+For a tree (game/, or a scratch copy of it) it counts, per
 subsystem (rtree.subsystem: top directory, ported/gen/<sub>, wave2/<part>):
 
   access     RDRAM load/store sites (pp_ld_*/pp_st_*, gc_r*/gc_w*, after macro expansion)
@@ -14,7 +14,7 @@ subsystem (rtree.subsystem: top directory, ported/gen/<sub>, wave2/<part>):
   regcall    registry calls pp_call / pp_call_<r> left (phase 4 turns them into direct calls)
   func_      function definitions still named func_XXXXXXXX / pp_func_XXXXXXXX (one per ROM address)
 
-  python3 tools/refactor/progress.py [--tree gamecore] [--set prod|all] [--accesses FILE] [--json OUT]
+  python3 tools/refactor/progress.py [--tree game] [--set prod|all] [--accesses FILE] [--json OUT]
 --accesses reuses a scan.py table of the same tree; otherwise scan.py runs first (about 20 s).
 """
 import argparse, collections, json, os, re, subprocess, sys, tempfile
@@ -66,7 +66,7 @@ def place(addr, S, arrays):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--tree', default=os.path.join(rtree.REPO, 'gamecore'))
+    ap.add_argument('--tree', default=os.path.join(rtree.REPO, 'game'))
     ap.add_argument('--set', default='prod', choices=['prod', 'all'])
     ap.add_argument('--accesses')
     ap.add_argument('--manifest')

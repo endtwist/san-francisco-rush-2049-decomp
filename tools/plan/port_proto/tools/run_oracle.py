@@ -33,9 +33,9 @@ SELECTION = {
     'large': ['camera_follow_target', 'func_800E23A4', 'world_gravity_apply', 'camera_dolly'],
 }
 
-DUMPS = [os.path.join(ROOT, 'gamecore/battle/fixtures', f) for f in
+DUMPS = [os.path.join(ROOT, 'game/battle/fixtures', f) for f in
          ('race_t1.bin.gz', 'battle_k1.bin.gz', 'fl_k2_005.bin.gz', 'fl_k4_007.bin.gz')]
-DUMPS += [os.path.join(ROOT, 'gamecore/battle/fixtures', f) for f in
+DUMPS += [os.path.join(ROOT, 'game/battle/fixtures', f) for f in
           ('battle_k3.bin.gz', 'battle_k7.bin.gz', 'fl_k0_007.bin.gz', 'fl_k3_017.bin.gz')]
 # optional extra real dumps (mupen64plus, /tmp: skipped when absent)
 DUMPS += ['/tmp/m64ctl/%s.bin' % f for f in

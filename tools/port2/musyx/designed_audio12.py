@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """tools/port2/musyx/designed_audio12.py — designed MIDI-controller cases (batch 12 audio lane, docs/086).
 
-  python3 tools/port2/musyx/designed_audio12.py   -> gamecore/wave2/musyx/test/cases_designed_audio12_cc.txt
+  python3 tools/port2/musyx/designed_audio12.py   -> game/tests/oracle_musyx/test/cases_designed_audio12_cc.txt
 
 The MusyX controller path (func_80020A04 controller value, func_80021150 control-input combiner, the nine
 per-voice accessors func_80021428 .. func_80021528, func_80021028 / func_80020FDC CC-table byte get/set,
@@ -22,8 +22,8 @@ scale s16}, count u8 at +16).
 import os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..'))
-OUT = os.path.join(ROOT, 'gamecore/wave2/musyx/test/cases_designed_audio12_cc.txt')
-DUMP = '${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz'
+OUT = os.path.join(ROOT, 'game/tests/oracle_musyx/test/cases_designed_audio12_cc.txt')
+DUMP = '${ROOT}/game/battle/fixtures/race_t1.bin.gz'
 V0 = 0x8004BEB8                       # voice 0 of race_t1 (channel 4, set 0, all nine inputs count 1)
 SCR = 0x80400000                      # scratch control-input record (unused RDRAM in race_t1)
 

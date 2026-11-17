@@ -1,5 +1,5 @@
 #!/bin/sh
-# gamecore/ported/coverage/1/run.sh — the "unknown"-group coverage cases on the stock oracle.
+# game/tests/oracle/coverage/1/run.sh — the "unknown"-group coverage cases on the stock oracle.
 #   1. builds gamecore/ported's validation oracle (same Makefile as test.sh);
 #   2. materializes the perturbed dumps (coverage/1/patches/*.txt -> $C/patched/*.bin);
 #   3. expands ${COV1_PATCHED} and runs the oracle over coverage/1/cases.txt + cases_entry.txt

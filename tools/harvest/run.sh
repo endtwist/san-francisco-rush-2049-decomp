@@ -6,13 +6,13 @@
 #
 # A shard is a function subset (tools/harvest/shards/NAME.tsv, from worklist.py) with its own
 # emulator copy /tmp/m64-harvest-NAME, its own dumps dumps/harvest10/NAME/ and its own case
-# files gamecore/{ported,wave2/<b>}/test/cases_gate_harvest_NAME.txt: shards never write the
+# files game/tests/oracle{,_<b>}/test/cases_gate_harvest_NAME.txt: shards never write the
 # same file and can run in parallel. Every heavy job (emulator session, oracle run) takes a
 # machine-wide slot (tools/harvest/slot.sh, HARVEST_SLOTS=4 by default).
 # Steps: capture (capture.py: scripted sessions + entry captures), feed (feed.py: judge every
 # capture ROM vs C, keep agreeing evidence-adding lines, FINDINGs aside), eval (eval.py:
 # reclassify the shard's functions). feed/eval need the part oracles built in GC_BUILD_DIR
-# (gamecore/ported/test.sh, gamecore/wave2/<b>/test.sh). Mutation for newly V2 functions:
+# (game/tests/oracle/test.sh, game/tests/oracle_<b>/test.sh). Mutation for newly V2 functions:
 #   GC_BUILD_DIR=... python3 tools/port/mutgate.py --names a,b   (wave 1)
 #   GC_BUILD_DIR=... python3 tools/port/mutgate_w2.py --batch B --names a,b   (wave 2)
 set -eu

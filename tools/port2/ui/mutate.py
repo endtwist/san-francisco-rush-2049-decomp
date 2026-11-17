@@ -9,7 +9,7 @@ For each named function (default: every validated gen/ function):
      plus constant/logic flips), only on executed lines, up to --per N;
      each mutant is compiled, the oracle relinked with it in place of the
      real object, and the function's cases rerun; killed = oracle FAIL.
-Executed-line kill rate = killed / mutants. Needs gamecore/wave2/ui/test.sh
+Executed-line kill rate = killed / mutants. Needs game/tests/oracle_ui/test.sh
 to have built the oracle objects first.
 
   mutate.py [--per N] [NAME ...]  -> $GC_BUILD_DIR/wave2-ui/mutation.json
@@ -18,17 +18,17 @@ import json, os, random, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../../..'))
-W2 = os.path.join(ROOT, 'gamecore/wave2/ui')
-GCB = os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'gamecore-build'))
+W2 = os.path.join(ROOT, 'game/tests/oracle_ui')
+GCB = os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'game-build'))
 B = os.path.join(GCB, 'wave2-ui', 'build')
 MB = os.path.join(GCB, 'wave2-ui', 'mut')
-RT = os.path.join(ROOT, 'gamecore/ported/rt')
+RT = os.path.join(ROOT, 'game/runtime')
 LLVM = '/opt/homebrew/opt/llvm/bin'
 TIMEOUT = int(os.environ.get('W2UI_MUT_TIMEOUT', '90'))
 SDK = subprocess.run(['xcrun', '--show-sdk-path'], capture_output=True, text=True).stdout.strip()
 LCC = [os.path.join(LLVM, 'clang')] + (['-isysroot', SDK] if SDK else [])
 CFLAGS = ['-O2', '-std=gnu11', '-fwrapv', '-ffp-contract=off', '-fno-strict-aliasing', '-w',
-          '-I', RT, '-I', os.path.join(ROOT, 'gamecore/core'), '-I', os.path.join(ROOT, 'gamecore')]
+          '-I', RT, '-I', os.path.join(ROOT, 'game/core'), '-I', os.path.join(ROOT, 'game')]
 OPS = [
     (r' < ', ' <= '), (r' > ', ' >= '), (r' <= ', ' < '), (r' >= ', ' > '),
     (r' == ', ' != '), (r' != ', ' == '), (r' && ', ' || '), (r' \|\| ', ' && '),
@@ -45,7 +45,7 @@ OPS = [
 
 
 def objs():
-    """oracle objects as built by gamecore/wave2/ui/Makefile (test.sh), from the
+    """oracle objects as built by game/tests/oracle_ui/Makefile (test.sh), from the
     CURRENT source lists (stale objects of moved files are ignored)."""
     out = []
     for d in ('gen', 'unvalidated'):

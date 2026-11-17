@@ -1,4 +1,4 @@
-# gamecore/Makefile — builds libgamecore.a from every subsystem's C files.
+# game/Makefile — builds libgamecore.a from every subsystem's C files.
 # Owner: core workstream (docs/041). Works with macOS clang and Linux gcc
 # (GNU make 3.81+). Subsystem directories that don't exist yet are fine.
 #

@@ -5,12 +5,12 @@
 # (the app's RenderHLE) to SHOTDIR/c25.png, c55.png, and the effect-record handles printed.
 # --objects: link a private copy of GameCoreBridge/gcb.c in which gcb_step also runs the game
 # loop's per-frame object updates after the race frame update (UpdateActiveObjects 0x800F733C,
-# PhysicsObjectList_Update 0x800B0868; ROM order: gamecore/boot/boot_spine.c) — the gap
+# PhysicsObjectList_Update 0x800B0868; ROM order: game/boot/boot_spine.c) — the gap
 # docs/078 sec. 6 found (the explosion's callback objects are never run); the shipped gcb.c is
 # not modified by this script.
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$HERE/../.." && pwd)"
-APP="$ROOT/Rush2049-Mac"; . "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (gamecore default | game; docs/129)
+APP="$ROOT/Rush2049-Mac"; . "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (default game; a scratch copy: tools/refactor/tree.sh)
 B="${GC_BUILD_DIR:-$(gc_tree_default /tmp/crash10-build)}/crash"; mkdir -p "$B"
 OBJ=0; [ "${1:-}" = "--objects" ] && { OBJ=1; shift; }
 SHOTS="${1:?SHOTDIR}"; mkdir -p "$SHOTS"

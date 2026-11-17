@@ -1,9 +1,9 @@
-# gamecore/ported/test/cases_gate_ctx.txt — real call contexts of the context ports
+# game/tests/oracle/test/cases_gate_ctx.txt — real call contexts of the context ports
 # (tools/port/data/context_ports.txt, docs/059 sec. 13): each caller's capture line
 # re-targeted at the callee (the capture runs the same parent on the same dump and
 # records every call of the callee below it). Gating (globbed as cases_gate*).
-capture audio_frame_sync ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800A5BB8 8  # via caller func_800A5158
-capture audio_frame_sync ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz 800A5BB8 8  # via caller func_800A5158
+capture audio_frame_sync ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800A5BB8 8  # via caller func_800A5158
+capture audio_frame_sync ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800A5BB8 8  # via caller func_800A5158
 capture audio_frame_sync ${M64CTL}/c1.bin 800A5BB8 8  # via caller func_800A5158
 capture audio_frame_sync ${M64CTL}/menu_dl_main.bin 800A5BB8 8  # via caller func_800A5158
 capture audio_frame_sync ${M64CTL}/menu_dl_p1.bin 800A5BB8 8  # via caller func_800A5158
@@ -12,14 +12,14 @@ capture audio_frame_sync ${M64CTL}/rdram_carselect_ds.bin 800A5BB8 8  # via call
 capture audio_frame_sync ${M64CTL}/rdram_carselect_ds.bin 800CA300 8  # via caller func_800A5158
 capture audio_frame_sync ${M64CTL}/rdram_T4.bin 800A5BB8 8  # via caller func_800A5158
 capture audio_frame_sync ${M64CTL}/full_a.bin 800A5BB8 8  # via caller func_800A5158
-capture func_800AC9BC ${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz 800AEB54 8  # via caller coll_quad_find
-capture func_800AC9BC ${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz 800AEB54 8  # via caller coll_quad_find
-capture func_800AC9BC ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz 800AEB54 8  # via caller coll_quad_find
-capture func_800AC9BC ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz 800AEB54 8  # via caller coll_quad_find
-capture func_800AC9BC ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800AEB54 8  # via caller coll_quad_find
-capture func_800AC9BC ${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz 800AEB54 8  # via caller coll_quad_find
-capture func_800AC9BC ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800EB90C 8  # via caller coll_quad_find
-capture func_800AC9BC ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800AEB54 8  # via caller coll_quad_find
+capture func_800AC9BC ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800AEB54 8  # via caller coll_quad_find
+capture func_800AC9BC ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800AEB54 8  # via caller coll_quad_find
+capture func_800AC9BC ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800AEB54 8  # via caller coll_quad_find
+capture func_800AC9BC ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800AEB54 8  # via caller coll_quad_find
+capture func_800AC9BC ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800AEB54 8  # via caller coll_quad_find
+capture func_800AC9BC ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800AEB54 8  # via caller coll_quad_find
+capture func_800AC9BC ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800EB90C 8  # via caller coll_quad_find
+capture func_800AC9BC ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800AEB54 8  # via caller coll_quad_find
 capture func_800AC9BC ${M64CTL}/full_a.bin 800EB90C 8  # via caller coll_quad_find
 capture func_800AC9BC ${M64CTL}/fr_1500.bin 800EB90C 8  # via caller coll_quad_find
 capture func_800AC9BC ${M64CTL}/rdram_race.bin 800EB90C 8  # via caller coll_quad_find
@@ -28,14 +28,14 @@ capture func_800AC9BC ${M64CTL}/fr_1800.bin 800EB90C 8  # via caller coll_quad_f
 capture func_800AC9BC ${M64CTL}/ai_live.bin 800EB90C 8  # via caller coll_quad_find
 capture func_800AC9BC ${M64CTL}/full_b.bin 800EB90C 8  # via caller coll_quad_find
 capture func_800AC9BC ${M64CTL}/rdram_new.bin 800EB90C 8  # via caller coll_quad_find
-capture audio_frame_sync ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800C937C 8  # via caller resource_slot_clear
-capture audio_frame_sync ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz 800C937C 8  # via caller resource_slot_clear
-capture audio_frame_sync ${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz 800C937C 8  # via caller resource_slot_clear
-capture audio_frame_sync ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 800C937C 8  # via caller resource_slot_clear
-capture audio_frame_sync ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 800C937C 8  # via caller resource_slot_clear
-capture audio_frame_sync ${ROOT}/gamecore/frontend/fixtures/mode.bin.gz 800C937C 8  # via caller resource_slot_clear
-capture audio_frame_sync ${ROOT}/gamecore/frontend/fixtures/players.bin.gz 800C937C 8  # via caller resource_slot_clear
-capture audio_frame_sync ${ROOT}/gamecore/frontend/fixtures/track.bin.gz 800C937C 8  # via caller resource_slot_clear
+capture audio_frame_sync ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800C937C 8  # via caller resource_slot_clear
+capture audio_frame_sync ${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz 800C937C 8  # via caller resource_slot_clear
+capture audio_frame_sync ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 800C937C 8  # via caller resource_slot_clear
+capture audio_frame_sync ${ROOT}/game/frontend/fixtures/car.bin.gz 800C937C 8  # via caller resource_slot_clear
+capture audio_frame_sync ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 800C937C 8  # via caller resource_slot_clear
+capture audio_frame_sync ${ROOT}/game/frontend/fixtures/mode.bin.gz 800C937C 8  # via caller resource_slot_clear
+capture audio_frame_sync ${ROOT}/game/frontend/fixtures/players.bin.gz 800C937C 8  # via caller resource_slot_clear
+capture audio_frame_sync ${ROOT}/game/frontend/fixtures/track.bin.gz 800C937C 8  # via caller resource_slot_clear
 capture audio_frame_sync ${M64CTL}/c1.bin 800C937C 8  # via caller resource_slot_clear
 capture audio_frame_sync ${M64CTL}/fr_1200.bin 800C937C 8  # via caller resource_slot_clear
 capture audio_frame_sync ${M64CTL}/fr_900.bin 800C937C 8  # via caller resource_slot_clear
@@ -49,8 +49,8 @@ capture audio_frame_sync ${M64CTL}/s_after.bin 800C937C 8  # via caller resource
 # found-slot path (func_80097694 hit; f3 != 0 calls entity_render_mode). The allocate
 # path (no live slot of that kind) runs audio_dma_sync's PI DMA + thread switch, which
 # mipsi cannot execute (REF fault "eret"): that path has NO oracle evidence yet.
-direct audio_frame_sync ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 6 0 0 0 0   # slot 1, f3 = 0: returns 1
-direct audio_frame_sync ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 35 0 0 0 0  # slot 5, f3 = 1: entity_render_mode(5)
-direct audio_frame_sync ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 51 0 0 1 0  # slot 4, flag 1 must match f5
-direct audio_frame_sync ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 6 0 0 -1 0  # flag < 0 matches any f5
-direct audio_frame_sync ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 33 0 1 0 0  # async ignored on the found path
+direct audio_frame_sync ${ROOT}/game/battle/fixtures/race_t1.bin.gz 6 0 0 0 0   # slot 1, f3 = 0: returns 1
+direct audio_frame_sync ${ROOT}/game/battle/fixtures/race_t1.bin.gz 35 0 0 0 0  # slot 5, f3 = 1: entity_render_mode(5)
+direct audio_frame_sync ${ROOT}/game/battle/fixtures/race_t1.bin.gz 51 0 0 1 0  # slot 4, flag 1 must match f5
+direct audio_frame_sync ${ROOT}/game/battle/fixtures/race_t1.bin.gz 6 0 0 -1 0  # flag < 0 matches any f5
+direct audio_frame_sync ${ROOT}/game/battle/fixtures/race_t1.bin.gz 33 0 1 0 0  # async ignored on the found path

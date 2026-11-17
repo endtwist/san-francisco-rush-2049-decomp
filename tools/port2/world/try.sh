@@ -1,10 +1,10 @@
 #!/bin/sh
 # try.sh NAME [CFILE] [oracle args...] — build a one-function oracle for NAME from
-# CFILE (default: gamecore/wave2/world/overrides/NAME.c, else gen/NAME.c) and run
-# every case of NAME in gamecore/wave2/world/test/cases.txt with -v (failures only).
+# CFILE (default: game/tests/oracle_world/overrides/NAME.c, else gen/NAME.c) and run
+# every case of NAME in game/tests/oracle_world/test/cases.txt with -v (failures only).
 set -eu
 H=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$H/../../.." && pwd)
-W=$ROOT/gamecore/wave2/world
+W=$ROOT/game/tests/oracle_world
 N=$1; shift
 C=""
 if [ $# -gt 0 ]; then case "$1" in *.c) C=$1; shift ;; esac; fi

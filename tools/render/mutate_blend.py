@@ -4,7 +4,7 @@
 reference) plus tools/render/test_blend.c (endpoints, snaps, purity) on the
 archived live pairs dumps/render/app_b8/interp/*_live_{a,b}.bin.gz.
 
-Each mutant is one textual change of gamecore/render/rdl_blend.c, compiled as
+Each mutant is one textual change of game/render/rdl_blend.c, compiled as
 a separate object linked ahead of librender.a (Makefile BLEND_SRC); KILLED when
 either test fails on any pair. The unmutated source must pass first. Copies
 live in $GC_BUILD_DIR/render/mut/; nothing in the repo is written.
@@ -13,7 +13,7 @@ Exit 0 iff every mutant is killed (equivalent mutants are listed separately)."""
 import glob, os, subprocess, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
-GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
+GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'game')   # the tree: game (default) | a path to a scratch copy (tools/refactor/tree.sh)
 GCN = os.path.basename(os.path.normpath(GCT))
 SRC = os.path.join(GCT, 'render/rdl_blend.c')
 GCB = os.environ.get('GC_BUILD_DIR', '/tmp/appfix-build6')

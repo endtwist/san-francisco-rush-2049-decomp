@@ -8,7 +8,7 @@ words the ROM code can read (o32 stack args, IPA parameters in sp+N, address of
 a caller local), so REF gets the full caller frame, (2) decide whether the ROM
 code has non-stack stores or calls (return-only evidence rule, docs/059), and
 (3) count conditional branches / instructions for ROM-side coverage.
-Sources (first wins): gamecore/ported/gen/manifest.json (wave 1),
+Sources (first wins): game/tests/oracle/manifest.json (wave 1),
 tools/port/data/functable.json (game image), tools/port2/triage.json (wave 2,
 includes the static MusyX image), then the ROM range each wave-2 port header
 states (`function : NAME  ROM addr [:] 0x...  size[:] N`, gamecore/wave2/<b>/{gen,overrides}/*.c,
@@ -25,7 +25,7 @@ BATCHES = ['musyx', 'loop', 'ui', 'vehicle', 'world']
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
-GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
+GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'game')   # the tree: game (default) | a path to a scratch copy (tools/refactor/tree.sh)
 GCN = os.path.basename(os.path.normpath(GCT))
 import sys   # noqa: E402
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))

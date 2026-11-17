@@ -3,11 +3,11 @@
 image) + which callers the survey reached (any dump, any budget cached)."""
 import glob, gzip, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '../../..'))
-GCB = os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'gamecore-build'))
+GCB = os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'game-build'))
 t = json.load(open(os.path.join(ROOT, 'tools/port/data/functable.json')))
 fns = sorted((v['addr'], v['size'], k) for k, v in t.items())
 by = {a: k for a, s, k in fns}
-d = gzip.open(os.path.join(ROOT, 'gamecore/battle/fixtures/race_t1.bin.gz')).read()
+d = gzip.open(os.path.join(ROOT, 'game/battle/fixtures/race_t1.bin.gz')).read()
 callers, ptrs = {}, {}
 for a, s, k in fns:
     for pc in range(a, a + s, 4):

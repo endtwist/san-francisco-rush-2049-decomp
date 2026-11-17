@@ -1,8 +1,8 @@
 # coverage/3 cases on which the PORT disagrees (REF != CAND). GATED since docs/059 sec. 8: the four IPA-STUB
-# functions are function-level KFAILs and object_render is in gamecore/ported/known_failures.txt
+# functions are function-level KFAILs and object_render is in game/tests/oracle/known_failures.txt
 direct func_800AB7D0 ${M64CTL}/test_d.bin 0x00000002 0x00000001 0x00000000 # generic args [FINDING: ROM at this address is jr ra; nop but the port has a body (lock/address mismatch)]
 direct func_800AB7D0 ${M64CTL}/test_d.bin 0x00000001 0x00000001 0x00000001 # generic args [FINDING: ROM at this address is jr ra; nop but the port has a body (lock/address mismatch)]
-direct func_800AC660 ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 0x00000001 # generic args [FINDING: ROM at this address is jr ra; nop but the port has a body (lock/address mismatch)]
+direct func_800AC660 ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x00000001 # generic args [FINDING: ROM at this address is jr ra; nop but the port has a body (lock/address mismatch)]
 direct func_800AC660 ${M64CTL}/rdram_T4.bin 0x80346AE0 # args from transmission_ratio_get [FINDING: ROM at this address is jr ra; nop but the port has a body (lock/address mismatch)]
 direct func_800C15FC ${M64CTL}/s_after.bin 0x00000001 0x00000001 # generic args [FINDING: ROM at this address is jr ra; nop but the port has a body (lock/address mismatch)]
 direct func_800C15FC ${M64CTL}/full_b.bin 0x0000000D 0x00000001 # args from camera_fov_control [FINDING: ROM at this address is jr ra; nop but the port has a body (lock/address mismatch)]

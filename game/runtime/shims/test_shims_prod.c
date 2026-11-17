@@ -1,4 +1,4 @@
-/* gamecore/ported/shims/test_shims_prod.c — PRODUCTION smoke test of the host
+/* game/runtime/shims/test_shims_prod.c — PRODUCTION smoke test of the host
  * shims (libgamecore_ported.a + core + physics helpers; NO mipsi, NO ROM
  * code) — docs/060.
  *   1. shim table: sorted, every generated entry carries its own address,
@@ -101,7 +101,7 @@ int main(void)
     const char *root = getenv("GC_REPO_ROOT");
     if (!root) {
         snprintf(rootbuf, sizeof rootbuf, "%s", __FILE__);
-        char *k = strstr(rootbuf, "/gamecore/ported/shims/");
+        char *k = strstr(rootbuf, "/game/runtime/shims/");
         if (k) *k = 0; else snprintf(rootbuf, sizeof rootbuf, ".");
         root = rootbuf;
     }
@@ -121,7 +121,7 @@ int main(void)
     /* 2. functional spot checks (fresh mirror + a dump for the static data the
      *    formatter reads: blanks/zeroes/"NaN"/hex digits at 0x8002D4D0..) */
     char rp[1024];
-    snprintf(rp, sizeof rp, "%s/gamecore/battle/fixtures/race_t1.bin.gz", root);
+    snprintf(rp, sizeof rp, "%s/game/battle/fixtures/race_t1.bin.gz", root);
     u8 *d = load_dump(rp);
     if (!d) printf("SKIP functional checks + chains: %s missing\n", rp);
     else {
@@ -196,14 +196,14 @@ int main(void)
 
         /* 3. chains (native, production dispatch) */
         static const Chain chains[] = {
-            { "race_init",     "gamecore/battle/fixtures/race_t1.bin.gz", 0 },
-            { "physics_collision_test", "gamecore/battle/fixtures/race_t1.bin.gz", 0 },
-            { "players_race_update",    "gamecore/battle/fixtures/race_t1.bin.gz", 0 },
-            { "players_frame_update",   "gamecore/battle/fixtures/race_t1.bin.gz", 0 },
-            { "hud_render",             "gamecore/battle/fixtures/race_t1.bin.gz", 0 },
-            { "MP_TargetSpeed",         "gamecore/battle/fixtures/race_t1.bin.gz", 0 },
-            { "player_cleanup_slots",   "gamecore/frontend/fixtures/car.bin.gz",   0 },
-            { "menu_save_options",      "gamecore/frontend/fixtures/mainmenu.bin.gz", 1 },
+            { "race_init",     "game/battle/fixtures/race_t1.bin.gz", 0 },
+            { "physics_collision_test", "game/battle/fixtures/race_t1.bin.gz", 0 },
+            { "players_race_update",    "game/battle/fixtures/race_t1.bin.gz", 0 },
+            { "players_frame_update",   "game/battle/fixtures/race_t1.bin.gz", 0 },
+            { "hud_render",             "game/battle/fixtures/race_t1.bin.gz", 0 },
+            { "MP_TargetSpeed",         "game/battle/fixtures/race_t1.bin.gz", 0 },
+            { "player_cleanup_slots",   "game/frontend/fixtures/car.bin.gz",   0 },
+            { "menu_save_options",      "game/frontend/fixtures/mainmenu.bin.gz", 1 },
         };
         for (size_t i = 0; i < sizeof chains / sizeof chains[0]; i++) run_chain(&chains[i], root);
     }

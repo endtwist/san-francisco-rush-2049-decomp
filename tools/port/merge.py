@@ -2,7 +2,7 @@
 """tools/port/merge.py — builds the ONE production registry (docs/071).
 
 Collects every registered port of every lane that is not a runtime hand adapter:
-  wave1   gamecore/ported/gen/sources.mk (generated + overrides/)
+  wave1   game/tests/oracle/sources.mk (generated + overrides/)
   wave2   gamecore/wave2/<batch>: `make -s -C <batch> list-ports` (same set as the
           batch's `lib` archive), minus the batch's known-wrong functions
           (STATUS.md verdict KFAIL/FAIL, or a bare NAME line in known_failures.txt)
@@ -17,7 +17,7 @@ and writes, into OUT (a build directory, never the source tree):
   merge.log         what was excluded / resolved and why
 Wave-2 integration overrides (docs/073 sec. 4): gamecore/ported/overrides/wave2/
 <batch>/<file>.c is compiled INSTEAD of the batch's <file>.c (same symbols); its
-validation is gamecore/ported/test/w2ovr.sh; an override that replaces nothing
+validation is game/tests/oracle/test/w2ovr.sh; an override that replaces nothing
 is an error.
 Hand adapters (gamecore/ported/hand/*_adapters.c) are NOT listed here: they are
 installed at run time by pp_hand_install() (searched before pp_registry).
@@ -28,11 +28,13 @@ Conflicts (fail, exit 1) unless resolved in tools/port/data/merge_policy.txt:
 Policy lines:  0xADDR  KEEP  <part>  reason...   (part = wave1 | wave2/<batch>)
                0xADDR  DROP  <part>  reason...   (exclude that part's port; others stay)
 """
+import sys as _retired_sys
+_retired_sys.exit('retired: the merged production registry and its source list are checked-in files of game/runtime now (ports.mk, registry_prod.c, manifest.tsv, merge.log; docs/133 sec. 4, docs/138). Edit them with the port that changes; tools/port/regcheck.py checks them.')
 import glob, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
-GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
+GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'game')   # the tree: game (default) | a path to a scratch copy (tools/refactor/tree.sh)
 GCN = os.path.basename(os.path.normpath(GCT))
 GC = GCT
 BATCHES = ['loop', 'musyx', 'ui', 'vehicle', 'world']

@@ -2,7 +2,7 @@
 """gen_cases_fe10.py — writes the case file of oracle_fe10 (lane fe10, docs/076).
 
 States: the front-end lane's emulator dumps of the SELECT TRACK and car-select
-screens (gamecore/frontend/fixtures/track.bin.gz, car.bin.gz) and the archived
+screens (game/frontend/fixtures/track.bin.gz, car.bin.gz) and the archived
 m64ctl front-end dumps, plus designed perturbations (input words, cursor row /
 row kinds, option bytes, game mode, players, attract, venue, entry state,
 sound handles, list contents) that drive every ROM branch outcome. Callees the
@@ -15,7 +15,7 @@ out = []
 
 def d(name):
     if name.startswith('fx:'):
-        return '${DUMPS}/../gamecore/frontend/fixtures/%s.bin.gz' % name[3:]
+        return '${DUMPS}/../game/frontend/fixtures/%s.bin.gz' % name[3:]
     return '${DUMPS}/m64ctl/%s.bin' % name
 
 

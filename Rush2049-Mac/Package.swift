@@ -2,22 +2,21 @@
 import PackageDescription
 import Foundation
 
-// gamecore integration (docs/061 sec 2). gamecore is NOT copied into the app:
-// scripts/build_gamecore.sh compiles it in place (../gamecore, its own
-// Makefiles) and merges the archives into .gamecore/libgamecore_app.a, which
+// Game core integration (docs/061 sec 2). The game code is NOT copied into the app:
+// scripts/build_gamecore.sh compiles it in place (../game, its own
+// Makefiles) and merges the archives into .gamecore-game/libgamecore_app.a, which
 // the GameCoreBridge target links by path. GameCoreBridge's C includes the
-// gamecore headers straight from ../gamecore.
+// game headers straight from ../game.
 //
-// Tree switch (docs/121 sec. 3, docs/129): GC_TREE=gamecore (default, the frozen reference) | game (the updated
-// version) | an absolute path. Build with the same GC_TREE for both steps: GC_TREE=game ./build.sh. Another tree
-// than gamecore links .gamecore-<tree>/libgamecore_app.a (scripts/build_gamecore.sh writes it there).
+// Tree: GC_TREE=game (default) | an absolute path to a scratch copy of it. Build with the same GC_TREE for
+// both steps. The library is .gamecore-<tree>/libgamecore_app.a (scripts/build_gamecore.sh writes it there).
 let pkgDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent().path
-let gcTree = ProcessInfo.processInfo.environment["GC_TREE"].flatMap { $0.isEmpty ? nil : $0 } ?? "gamecore"
+let gcTree = ProcessInfo.processInfo.environment["GC_TREE"].flatMap { $0.isEmpty ? nil : $0 } ?? "game"
 let gamecore = URL(fileURLWithPath: gcTree.hasPrefix("/") ? gcTree : pkgDir + "/../" + gcTree).standardizedFileURL.path
 let gcTreeName = URL(fileURLWithPath: gamecore).lastPathComponent
-let gcLibDir = pkgDir + (gcTreeName == "gamecore" ? "/.gamecore" : "/.gamecore-" + gcTreeName)
-// the runtime headers (pp_rt.h): ported/rt in the porting-era layout, runtime/ in the subsystem layout (docs/133)
-let gcRuntime = FileManager.default.fileExists(atPath: gamecore + "/ported/rt/pp_rt.h") ? gamecore + "/ported/rt" : gamecore + "/runtime"
+let gcLibDir = pkgDir + "/.gamecore-" + gcTreeName
+// the runtime headers (pp_rt.h)
+let gcRuntime = gamecore + "/runtime"
 
 let package = Package(
     name: "Rush2049",

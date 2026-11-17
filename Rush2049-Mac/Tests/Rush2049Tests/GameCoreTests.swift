@@ -87,7 +87,7 @@ final class GameCoreTests: XCTestCase {
         XCTAssertEqual(gcb_ai_skipped() - skipped0, 0, "AI switch untouched")
     }
 
-    /// race_sim_step (0x800E6AF8, gamecore/race V3) is the per-tick driver:
+    /// race_sim_step (0x800E6AF8, game/race V3) is the per-tick driver:
     /// one gcb_step = one ROM tick (ticks 0x80143FF4 += 1, race clock = ticks
     /// x tick length 0x8002AFB8); AI cars are stepped by the ROM round-robin,
     /// so an AI car's timebase +0x710 trails the tick counter by at most the
@@ -244,7 +244,7 @@ final class GameCoreTests: XCTestCase {
         XCTAssertGreaterThan(steer, 0.5)
     }
 
-    /// Hand ports (gamecore/physics car_pre_phase + car_integrate) and the
+    /// Hand ports (game/physics car_pre_phase + car_integrate) and the
     /// wave-1 ports of the same ROM functions give the same trajectory.
     func testHandPhysicsMatchesPortedPhysics() {
         func run(_ hand: Bool) -> [Float] {

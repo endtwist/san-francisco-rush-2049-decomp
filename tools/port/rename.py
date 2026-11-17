@@ -27,7 +27,7 @@ are recorded in names.tsv and wait for their batch's regen, see docs/059 sec. 14
     tools/port/data/mutation/wave1.json (keys + src; the archived sha no longer
     matches the renamed source, so the function loses V3 until mutgate.py
     measures it again — never re-stamped by hand);
-  - registry-name string literals in gamecore/ported/shims/*.c and test/*.c
+  - registry-name string literals in game/runtime/shims/*.c and test/*.c
     (pp_lookup_name roots).
 Other ports' pp_call labels ("SYMBOL") are diagnostic strings of THEIR sources and
 are left alone (changing them would change those sources and their evidence).
@@ -38,7 +38,7 @@ import names as N
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
-GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
+GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'game')   # the tree: game (default) | a path to a scratch copy (tools/refactor/tree.sh)
 GCN = os.path.basename(os.path.normpath(GCT))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
 import layout   # noqa: E402  the tree's layout (docs/133): every ported/ path goes through layout.path / glob

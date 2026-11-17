@@ -1,4 +1,4 @@
-/* gamecore/boot/boot_frontend.c — front-end overlay (image A, ROM
+/* game/boot/boot_frontend.c — front-end overlay (image A, ROM
  * *(0x8002B020), loaded at 0x8038A400) functions on the boot path, hand-
  * ported 1:1 from the ROM disassembly in reach order (docs/072). They are
  * registered through boot_overlay_add(.., 1): dispatched only while image A
@@ -532,5 +532,5 @@ const PPPortInfo *const boot_frontend_entries[] = { &fe_8039842C, &fe_80397FFC, 
 void boot_frontend_install(void)
 {
     for (int i = 0; boot_frontend_entries[i]; i++)
-        boot_overlay_add_from(boot_frontend_entries[i], 1, "gamecore/boot/boot_frontend.c boot_frontend_entries");
+        boot_overlay_add_from(boot_frontend_entries[i], 1, "game/boot/boot_frontend.c boot_frontend_entries");
 }

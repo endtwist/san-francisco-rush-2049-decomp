@@ -2,7 +2,7 @@
 """tools/standalone/scan_code_reads.py [--manifest M] [--json OUT] — static half of the
 docs/074 sec. 5 check "no ported / hand C reads instruction bytes from the mirror".
 
-Scans every C source the game links (gamecore/**, the app bridge) for memory READS
+Scans every C source the game links (game/**, the app bridge) for memory READS
 whose address expression contains a constant inside a code range of the resources
 manifest (kinds text / ucode: the bytes the resources folder does not ship). Reads =
 the first argument of pp_ld_* / pp_p / gc_r* / gc_ptr / gc_read*, the source argument
@@ -13,14 +13,14 @@ Ranges shared by the two overlays: [0x8038A400, 0x80393B34) is code in both; a c
 in [0x80393B34, 0x803AF978) is code of overlay A but data of overlay B, so it is reported
 as 'ovl_a-text/ovl_b-data' with the file, to be judged by which image the code runs with.
 
-The dynamic half is the code guard (RUSH_GUARD_CODE=1, gamecore/core) in
+The dynamic half is the code guard (RUSH_GUARD_CODE=1, game/core) in
 tools/gate/no_rom.sh. Exit 0 iff no unexplained CODE read is found; the known, shipped
 exceptions (data sections inside code: manifest kind data) are not code and pass.
 """
 import json, os, re, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-SCAN = ['gamecore', 'Rush2049-Mac/Sources/GameCoreBridge']
+SCAN = ['game', 'Rush2049-Mac/Sources/GameCoreBridge']
 SKIP_DIR = re.compile(r'/(test|tests|fixtures|tools|harness|upstream|coverage)(/|$)')
 READ_FN = re.compile(r'\b(pp_ld_[usf](?:8|16|32|64)|pp_p|pp_p_slow|gc_r(?:s?(?:8|16|32|64)|f32|f64)|gc_ptr|gc_read|gc_read_words|gc_read_f32s|pp_copy)\s*\(')
 WRITE_DST = re.compile(r'\b(memcpy|memset|fread)\(\s*$')

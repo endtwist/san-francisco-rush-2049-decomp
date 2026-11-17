@@ -1,6 +1,6 @@
 #!/bin/sh
-# gamecore/ported/test.sh — validation gate of the mechanically ported functions
-# (docs/058; gate rules docs/059). Runs from any cwd; picked up by gamecore/run_all.sh.
+# game/tests/oracle/test.sh — validation gate of the mechanically ported functions
+# (docs/058; gate rules docs/059). Runs from any cwd; picked up by game/run_all.sh.
 #
 #  1. builds the production library (libgamecore_ported.a: generated + override
 #     ports, registry, loud-stub fallback) and runs the production smoke test;

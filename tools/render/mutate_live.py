@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tools/render/mutate_live.py — mutation kill check for the renderer lane's
-hand ports (gamecore/render/rdl_hud.c, gamecore/ported/hand/render_adapters.c)
+hand ports (game/render/rdl_hud.c, game/render/render_adapters.c)
 against the whole-frame ROM oracle (tools/render/rdl_frame_oracle, docs/065
 sec. 16).
 
@@ -18,12 +18,12 @@ is written to $OUT/mutate_live.txt.
 tell the ROM's trunc.w.s from round-to-nearest; each such case is run ALONE
 against every trunc.w.s -> round.w.s mutant and must kill it (exit 1 if any
 claimed case lets one survive). Result: $OUT/mutate_live_claims.txt.
-Needs `make -C gamecore/render oracle` built first (same GC_BUILD_DIR).
+Needs `make -C game/render oracle` built first (same GC_BUILD_DIR).
 """
 import os, re, subprocess, sys, shutil, tempfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
-GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
+GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'game')   # the tree: game (default) | a path to a scratch copy (tools/refactor/tree.sh)
 GCN = os.path.basename(os.path.normpath(GCT))
 GCB = os.environ.get('GC_BUILD_DIR', '/tmp/render-build')
 args = sys.argv[1:]
@@ -112,7 +112,7 @@ def mutants(src, tag):
 def main():
     oracle_src = os.path.join(ROOT, 'tools/render/rdl_frame_oracle.c')
     lib = os.path.join(PB, 'libgamecore_ported.a')
-    if not os.path.exists(lib): sys.exit('build first: make -C gamecore/render oracle GC_BUILD_DIR=' + GCB)
+    if not os.path.exists(lib): sys.exit('build first: make -C game/render oracle GC_BUILD_DIR=' + GCB)
     tmp = tempfile.mkdtemp(prefix='mutlive-')
     os.makedirs(os.path.join(tmp, 'render')); os.makedirs(os.path.dirname(os.path.join(tmp, ADP_REL)), exist_ok=True)
     # fixed objects

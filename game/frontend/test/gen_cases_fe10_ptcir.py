@@ -1,4 +1,4 @@
-# gen_cases_fe10_ptcir.py — cases of gamecore/frontend/fe10_ptcir.c (lane b13a, docs/095; batch 14, docs/104);
+# gen_cases_fe10_ptcir.py — cases of game/frontend/fe10_ptcir.c (lane b13a, docs/095; batch 14, docs/104);
 # exec'd by gen_cases_fe10.py with its globals (case, d, out).
 # Base states: real emulator entry captures (dumps/b13a/emucap.py, cov10 session circuit from power-on with pad
 # input only), linked under unique names as $DUMPS/b104/ptcir/caps/<session>_f<ADDR>_<k>.bin.gz (+ .regs); second

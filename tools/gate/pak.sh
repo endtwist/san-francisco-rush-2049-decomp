@@ -4,7 +4,7 @@
 #   GC_BUILD_DIR=/tmp/<key> tools/gate/pak.sh
 #
 # 1. selftest: tools/gate/pak_selftest.c, the host libultra Controller Pak / Rumble Pak library
-#    (gamecore/boot/boot_pfs.c) called at the ROM addresses the game calls, against the host accessory
+#    (game/boot/boot_pfs.c) called at the ROM addresses the game calls, against the host accessory
 #    (boot_pak.c) through the PIF model of boot_os.c: init, allocate, write / read back, find, state, free
 #    blocks, directory full, delete, pull / put back from the image file, swap (NEW_PACK), broken primary
 #    ID (backup copy), broken chain (osPfsChecker), every ID broken (ID_FATAL, osPfsRepairId), Rumble Pak
@@ -27,7 +27,7 @@ set -u
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 : "${GC_BUILD_DIR:?set GC_BUILD_DIR}"
 export GC_BUILD_DIR
-. "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (gamecore default | game; docs/129)
+. "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (default game; a scratch copy: tools/refactor/tree.sh)
 gc_tree_claim "$GC_BUILD_DIR"   # its objects belong to one tree (tools/refactor/tree.sh)
 OUT="$GC_BUILD_DIR/gate/pak"; rm -rf "$OUT"; mkdir -p "$OUT/st"
 RES="$ROOT/Rush2049-Mac/Resources"

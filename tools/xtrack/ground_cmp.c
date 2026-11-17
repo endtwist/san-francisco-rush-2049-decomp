@@ -1,5 +1,5 @@
 /* tools/xtrack/ground_cmp.c — run the decompiled wheel ground query 0x800C6AA0
- * (gamecore/track/track_collision.c, bit-exact against the ROM, docs/044) on a road
+ * (game/track/track_collision.c, bit-exact against the ROM, docs/044) on a road
  * resource file, for query points read from stdin ("x y z" per line, N64 world feet).
  * Dev tool for the extra-track lane (docs/093-n64-road-format.md sec. 4). No game boot: an 8 MB image
  * holds the game's data section (code/gamecode/data_8010FD80.bin: the identity matrix

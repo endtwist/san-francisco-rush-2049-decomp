@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gamecore/battle/test/mutate.py — mutation kill rate for battle hand ports
+"""game/battle/test/mutate.py — mutation kill rate for battle hand ports
 (docs/059 V3 criterion; docs/068).
 
 usage: mutate.py <c-function-name> <case-prefix> [--per N] [--seed S]

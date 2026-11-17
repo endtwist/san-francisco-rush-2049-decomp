@@ -1,9 +1,9 @@
-# gamecore/race — STATUS
+# game/race — STATUS
 
 Docs: `docs/043-race-logic.md` (race.c, emulator replay), `docs/064-racebattle-sim-step.md`
 (sim step), `docs/066-race-completion.md` (respawn, init, replay reader, per-frame race
 update, modes 4/5, drone catch-up, race state machine / GO flip, branch remap; results
-table and INVALID classes). Test: `gamecore/race/test.sh` (GC_BUILD_DIR scratch;
+table and INVALID classes). Test: `game/race/test.sh` (GC_BUILD_DIR scratch;
 `RACE_MUTATION=1` adds the mutation kill rates). Captures: `dumps/race/` (DUMPS_RACE).
 
 Three validations run:
@@ -37,7 +37,7 @@ outcomes, mutation kill rate):
 | race_finish_place | 0x800D1CE0 | race.c | V3 (oracle_hand 720/720, docs/066 sec. 13) |
 | race_rank_update | 0x800D1AB0 | race.c | V3 (ROM frame arrays; registered from race_adapters.c) |
 
-Registered: `gamecore/ported/hand/race_adapters.c` (`hand_race_register()`).
+Registered: `game/race/race_adapters.c` (`hand_race_register()`).
 
 race.c functions (docs/043):
 
@@ -48,7 +48,7 @@ race.c functions (docs/043):
 | race_rank_update | 0x800D1AB0 | 448 | T1 | **V3** (docs/066: 2 oracle bases, ROM branch outcomes 21/24 = 87.5 %, race.c mutation set 91.4 %; arrays in the ROM's 0x48-byte frame since docs/066 sec. 13, gamecore/ported -x 92/92). replay: places exact on every running frame (9,337 + 5,733); tie-break (`<`, mutation to `<=` fails both tests). Oracle: 4,000 states == ROM (3,941 with ties, permuted slots, locked/out/excluded cars, 1-6 cars). The ROM's triple-XOR swap is reproduced on the frame words but is NOT observable (zeroes list[i] only when best == i; list[i] is never re-read; stack local) — deleting one XOR store survives every test, by construction | **V3** (XOR quirk: unobservable) |
 | race_finish_place | 0x800D1CE0 | 884 | T1 | replay: locked places + finish times exact at all 5 AI finishes. Oracle: via 0x800D24C8, 196 finish locks incl. 14 human music-fade calls == ROM (music get/set hooked); direct oracle_hand target 720/720 (ROM frame arrays, docs/066 sec. 13) | **V3** |
 | race_distance_update | 0x800ECC18 | 2644 | T1 | REC_DIST + branch/node/mainnode bit-exact every replayed frame on 6 tracks; oracle_hand 5,580/5,580 incl. the branch path (0x800D3430 is now the ROM call, not a stub) and 4 real branch states, 95 % outcomes, mutation 85.5 % | **V3** |
-| race_road_length | 0x800BA00C | 676 | T1 | through REC_DIST | DONE **V3** (docs/088 sec. 4: wave-1 oracle `-x` 184/184 on the real cases of the shadowed `audio_channel_alloc` + 12 designed wrap-around lines (`gamecore/ported/test/cases_gate_core12.txt`), ROM branch outcomes 100 %, 34 dumps; race.c mutation of this body, ALL sites: 8/8 = 100 %; real cases alone 6/8) |
+| race_road_length | 0x800BA00C | 676 | T1 | through REC_DIST | DONE **V3** (docs/088 sec. 4: wave-1 oracle `-x` 184/184 on the real cases of the shadowed `audio_channel_alloc` + 12 designed wrap-around lines (`game/tests/oracle/test/cases_gate_core12.txt`), ROM branch outcomes 100 %, 34 dumps; race.c mutation of this body, ALL sites: 8/8 = 100 %; real cases alone 6/8) |
 | race_road_next | 0x800B9F60 | 172 | T1 | through REC_DIST (main-road branch only) | DONE **V3** (docs/088 sec. 4: wave-1 oracle `-x` 314/314 on the real cases of the shadowed `func_800B9F60`, ROM branch outcomes 100 %, 39 dumps; race.c mutation of this body, ALL sites: 12/13 = 92 %) |
 | race_car_tracked | 0x800CF604 | 152 | T1 | through REC_DIST | DONE **V3** (docs/088 sec. 4: wave-1 oracle `-x` 177/177 on the real cases of the shadowed `func_800CF604`, ROM branch outcomes 100 %, 40 dumps; race.c mutation of this body, ALL sites: 10/10 = 100 %) |
 | race_vec_normalize | 0x80098A54 | 136 | T1 | through REC_DIST | DONE **V3** (docs/088 sec. 4: wave-1 oracle `-x` 197/197 on the real cases of the shadowed `func_80098A54`, ROM branch outcomes 100 %, 38 dumps; race.c mutation of this body, ALL sites: 9/9 = 100 %) |

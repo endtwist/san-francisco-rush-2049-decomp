@@ -14,7 +14,7 @@ reaches the function. Status per function: `STATUS.md` (generated).
 | `gen/registry.c` | `pp_registry` of the validated functions (production dispatch table) |
 | `overrides/<name>.c` | HAND decompilations / fixes (header says what was wrong vs the ROM). Always tried as variant `vo`. |
 | `unvalidated/<name>.c` | best candidate of every FAIL / UNTESTED / REJECTED / VACUOUS / UNTESTABLE function (oracle only, never production) + `registry_all.c` |
-| `support/oracle_w2.c` | copy of the wave-1 oracle (`gamecore/ported/rt/oracle.c`) + `entry` case lines (emulator-captured function-entry states) |
+| `support/oracle_w2.c` | copy of the wave-1 oracle (`game/runtime/oracle.c`) + `entry` case lines (emulator-captured function-entry states) |
 | `support/hand_none.c` | no hand-port adapters in this batch |
 | `test/cases.txt` | GENERATED oracle cases (see `test/README.md`) |
 | `test/ipa_maps_ui.txt` | register maps of IPA ROM callees our C calls |
@@ -23,7 +23,7 @@ reaches the function. Status per function: `STATUS.md` (generated).
 | `known_failures.txt` | GENERATED: candidates that diverge, with diagnosis + first divergence |
 | `test.sh` | build production lib (no mipsi) + oracle; every validated function must PASS |
 
-The wave-1 runtime (`gamecore/ported/rt`: `pp_rt.h`, `pp_registry.c`,
+The wave-1 runtime (`game/runtime`: `pp_rt.h`, `pp_registry.c`,
 `pp_fallback_rom.c`, `pp_fallback_stub.c`, `mipsi.c`) is used read-only and
 compiled into this directory's build (`$GC_BUILD_DIR/wave2-ui/build`).
 
@@ -58,7 +58,7 @@ Hand-decompilation loop: `fork.py NAME TAG "why"` -> edit
 every differing byte).
 
 Full regeneration: `wrap.py; gen.py; discover.py; vtest.py; choose.py;`
-`gamecore/wave2/ui/test.sh; mutate.py; status.py`.
+`game/tests/oracle_ui/test.sh; mutate.py; status.py`.
 
 ## Capture emulator (tools/port2/ui/emu, runtime in /tmp/m64-w2-ui)
 

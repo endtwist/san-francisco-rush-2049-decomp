@@ -1,9 +1,9 @@
 #!/bin/sh
-# gamecore/wave2/vehicle/test.sh — ROM-vs-C oracle for the wave-2 vehicle batch
+# game/tests/oracle_vehicle/test.sh — ROM-vs-C oracle for the wave-2 vehicle batch
 # (tools/port2/batches/vehicle.txt; README.md, STATUS.md). Runs from any cwd.
 #
 #  1. builds the production object library (no mipsi symbols allowed);
-#  2. builds the validation oracle (same objects + gamecore/ported/rt runtime,
+#  2. builds the validation oracle (same objects + game/runtime runtime,
 #     ROM-in-mipsi fallback) and runs every case of test/cases.txt (real call
 #     contexts found by tools/port2/vehicle/discover.py on the repo fixtures,
 #     /tmp/m64ctl and /tmp/m64-w2-vehicle dumps; missing dumps are skipped);
@@ -43,7 +43,7 @@ grep -E '^(FAIL|KFAIL|XPASS) ' "$B/oracle.log" | grep -v ' oracle: '
 sed -n '/^functions: /,$p' "$B/oracle.log" | sed 's/ported oracle/wave2\/vehicle oracle/; s/ ported | / vehicle ports | /'
 echo "per-function report: $B/report.tsv   full log: $B/oracle.log"
 # docs/059 evidence gate: the same ports + cases through the shared driver
-# gamecore/ported/rt/oracle.c (caller frame from the ROM disassembly, caller
+# game/runtime/oracle.c (caller frame from the ROM disassembly, caller
 # stack compared, VACUOUS = all-pass but the ROM wrote 0 compared bytes: not a pass)
 echo "== evidence (shared oracle, docs/059; VACUOUS is not counted as validated) =="
 M64CTL="$M64CTL" W2CAP="$W2CAP" sh "$ROOT/tools/port/w2_evidence.sh" vehicle "$D" "$B" -- "$D/test/cases.txt" "$D/test/cases_designed.txt" "$D"/test/cases_designed_audio16*.txt -- -a "$D/test/ipa_maps.txt" -s "$D/test/os_stubs.txt" || rc=1

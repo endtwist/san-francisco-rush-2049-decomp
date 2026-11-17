@@ -7,7 +7,7 @@
  * activations that change RDRAM outside the stack before returning are kept)
  *   OUTDIR/NAME_<k>.bin.gz  8 MB RDRAM at entry (big-endian, de-swapped)
  *   OUTDIR/NAME_<k>.regs    "r<i> <hex64>" x32, "f<i> <hex32>" x32, hi, lo, pc, frame
- * The oracle (gamecore/wave2/ui/support/oracle_w2.c `entry` lines) restores
+ * The oracle (game/tests/oracle_ui/support/oracle_w2.c `entry` lines) restores
  * both and runs REF (ROM) and CAND (C) from that exact state.
  * Everything lives in /tmp/m64-w2-vehicle (core copy, config, plugin, captures). */
 #include <dlfcn.h>

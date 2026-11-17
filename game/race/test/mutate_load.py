@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """mutate_load.py CASES --funcs F1[,F2] --target NAME [--max N] [--jobs J]
 
-Mutation check of the race-load hand ports (gamecore/race/race_load.c, docs/077 sec. 2)
+Mutation check of the race-load hand ports (game/race/race_load.c, docs/077 sec. 2)
 against oracle_load: the operators and site rules of mutate_hand.py (docs/064; lines marked
 /* frame */ get no mutants), restricted to the bodies of the named C functions (and the
 static helpers they own, listed with them); every mutant is compiled into a private
@@ -22,7 +22,7 @@ SRC = os.path.join(GC, 'race', 'race_load.c')
 
 
 def others():
-    rt = GC + '/ported/rt/'
+    rt = GC + '/runtime/'
     return [HERE + '/oracle_load.c', rt + 'pp_registry.c', rt + 'pp_fallback_rom.c', rt + 'mipsi.c',
             GC + '/core/core.c', GC + '/core/os_shim.c']
 

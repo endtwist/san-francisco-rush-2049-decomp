@@ -1,30 +1,30 @@
 #!/bin/bash
 # Rush2049-Win/scripts/build_gamecore.sh — Windows twin of
 # Rush2049-Mac/scripts/build_gamecore.sh: ONE static library with all of
-# gamecore that the Windows app links (docs/061 sec 2). Sources are compiled
-# in place from ../gamecore by gamecore's own Makefiles (GNU make + llvm-mingw
+# the game code that the Windows app links (docs/061 sec 2). Sources are compiled
+# in place from ../game by game's own Makefiles (GNU make + llvm-mingw
 # clang); this script only merges the resulting archives.
 #
-#   gamecore/Makefile          -> libgamecore.a          (hand ports)
-#   gamecore/ported/Makefile   -> libgamecore_ported.a   (merged registry: wave 1 +
+#   game/Makefile          -> libgamecore.a          (hand ports)
+#   game/runtime/Makefile   -> libgamecore_ported.a   (merged registry: wave 1 +
 #                                                        wave 2 + hand adapter lanes)
 #
-# Output: Rush2049-Win/.gamecore/libgamecore_app.a
+# Output: Rush2049-Win/.gamecore-game/libgamecore_app.a
 # Intermediates: $GC_BUILD_DIR (default <repo>/Rush2049-Win/.gcbuild).
 # Needs on PATH: make, python3, x86_64-w64-mingw32-clang, llvm-ar, llvm-nm
 # (Rush2049-Win/build.sh sets that up).
 set -euo pipefail
 APP="$(cd "$(dirname "$0")/.." && pwd)"
-# tree: $GC_TREE (tools/refactor/tree.sh, docs/129): gamecore (default) | game; another tree than gamecore
-# builds into .gcbuild-<tree> and .gamecore-<tree>/ (Rush2049-Win/build.sh links from the same place)
+# tree: $GC_TREE (tools/refactor/tree.sh): game (default) | a path to a scratch copy; the library goes to
+# .gcbuild-<tree> and .gamecore-<tree>/ (Rush2049-Win/build.sh links from the same place)
 ROOT="$(cd "$APP/.." && pwd)"
 . "$ROOT/tools/refactor/tree.sh"
 # native tools (clang, make) need Windows-style paths, not /d/...
 winpath() { (cd "$1" && { pwd -W 2>/dev/null || pwd; }); }   # Git Bash; other hosts: plain paths
 GCW="$(winpath "$GC")"
-# the tree's layout (tools/refactor/tree.sh; docs/133): the port-library Makefile dir and the runtime -I flags
+# the port-library Makefile dir and the runtime -I flags (tools/refactor/tree.sh)
 GCW_PROD="$(winpath "$GC_PROD")"
-if [ "$GC_LAYOUT" = old ]; then GCW_RT_IFLAGS="-I$GCW/ported/rt -I$GCW/ported"; else GCW_RT_IFLAGS="-I$(winpath "$GC_RT")"; fi
+GCW_RT_IFLAGS="-I$(winpath "$GC_RT")"
 mkdir -p "$APP/$(gc_tree_default .gcbuild)"
 export GC_BUILD_DIR="${GC_BUILD_DIR:-$(winpath "$APP/$(gc_tree_default .gcbuild)")}"
 gc_tree_claim "$GC_BUILD_DIR"
@@ -37,7 +37,7 @@ AR="${AR:-llvm-ar}"
 NM="${NM:-llvm-nm}"
 
 echo "[gamecore] hand ports"
-# gamecore/Makefile does not track headers: an edited gamecore/render header
+# game/Makefile does not track headers: an edited game/render header
 # must rebuild every render object (stale RdlFrame / RdlCtx layouts)
 for h in "$GC"/render/*.h; do
   for o in "$B"/lib/obj/render/*.o; do [ -f "$o" ] && [ "$h" -nt "$o" ] && rm -f "$o"; done

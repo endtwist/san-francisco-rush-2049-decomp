@@ -118,7 +118,7 @@ def capture_car(c, secs=1.5, track=0):
 def capture_battle_mode(idx, name, secs=8.0, rice=False):
     """BATTLE 7/8 hang the game when started from SINGLE RACE; enter real
     BATTLE mode instead: SELECT MODE activity row byte 0x803B4679 + 7*progress
-    (0x8014A108 = 1) + item 6 -> 1 (gamecore/frontend/fe_mode_select.c),
+    (0x8014A108 = 1) + item 6 -> 1 (game/frontend/fe_mode_select.c),
     selection 0x803B469C = 6, A -> battle SELECT TRACK (idx 0x14), poke the
     track index like capture_track, A -> SELECT CAR (0x3C), A -> race (screen idx 0x17 in battle mode)."""
     p = emu.start(gfx='rice' if rice else 'glide',

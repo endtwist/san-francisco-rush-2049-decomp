@@ -4,10 +4,10 @@ wave-2 `ui` batch in one binary.
 
 Builds (in $GC_BUILD_DIR/wave2-ui/vt/): each variant object from
 $GC_BUILD_DIR/wave2-ui/variants/<name>/<tag>.c, a registry of all variants,
-the wave-1 validation runtime (gamecore/ported/rt: pp_registry.c,
+the wave-1 validation runtime (game/runtime: pp_registry.c,
 pp_fallback_rom.c, mipsi.c, oracle.c — compiled read-only from their place)
-+ gamecore/core, and links `oracle_variants`. Each case line of
-gamecore/wave2/ui/test/cases.txt is replicated per variant (NAME -> NAME~tag).
++ game/core, and links `oracle_variants`. Each case line of
+game/tests/oracle_ui/test/cases.txt is replicated per variant (NAME -> NAME~tag).
 Writes $GC_BUILD_DIR/wave2-ui/vt/report.tsv and variant_results.json.
 
   vtest.py [-f NAME,NAME] [-v]
@@ -16,12 +16,12 @@ import json, os, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../../..'))
-W2 = os.path.join(ROOT, 'gamecore/wave2/ui')
-GCB = os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'gamecore-build'))
+W2 = os.path.join(ROOT, 'game/tests/oracle_ui')
+GCB = os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'game-build'))
 B = os.path.join(GCB, 'wave2-ui')
 VT = os.path.join(B, 'vt')
-RT = os.path.join(ROOT, 'gamecore/ported/rt')
-GC = os.path.join(ROOT, 'gamecore')
+RT = os.path.join(ROOT, 'game/runtime')
+GC = os.path.join(ROOT, 'game')
 CFLAGS = ['-O2', '-std=gnu11', '-fwrapv', '-ffp-contract=off', '-fno-strict-aliasing', '-w',
           '-I', RT, '-I', os.path.join(GC, 'core'), '-I', GC]
 
@@ -114,7 +114,7 @@ def main():
     env = dict(os.environ, ROOT=ROOT, M64CTL=os.environ.get('M64CTL', '/tmp/m64ctl'))
     ipa = os.path.join(VT, 'ipa_maps.txt')
     open(ipa, 'w').write(open(os.path.join(W2, 'test', 'ipa_maps_ui.txt')).read() +
-                         open(os.path.join(ROOT, 'gamecore/ported/test/ipa_maps.txt')).read())
+                         open(os.path.join(ROOT, 'game/tests/oracle/test/ipa_maps.txt')).read())
     cmd = [exe, cf, '-a', ipa, '-r', rep, '-q']
     cmd.append('-v')     # per-differential lines: REF instruction count + bytes changed (vacuity evidence)
     r = subprocess.run(cmd, capture_output=True, text=True, env=env)

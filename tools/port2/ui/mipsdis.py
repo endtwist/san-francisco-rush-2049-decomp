@@ -21,7 +21,7 @@ _IMG = None
 def img():
     global _IMG
     if _IMG is None:
-        _IMG = gzip.open(os.path.join(ROOT, 'gamecore/battle/fixtures/race_t1.bin.gz')).read()
+        _IMG = gzip.open(os.path.join(ROOT, 'game/battle/fixtures/race_t1.bin.gz')).read()
     return _IMG
 
 

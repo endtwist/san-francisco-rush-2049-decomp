@@ -7,28 +7,28 @@ return value on real states; byte-identical compilation is not required.
 
 Read-only inputs: `SFRush2049-decomp/` (sources, `asm/us/blob/*.s` words), `tools/port/`
 (`port.py` transform, `discover.py` helpers — imported, never modified),
-`gamecore/ported/rt/` (mipsi, ROM fallback, pp_call registry dispatch — linked, never
+`game/runtime/` (mipsi, ROM fallback, pp_call registry dispatch — linked, never
 modified), `tools/port2/{triage.py,batches/loop.txt}`.
 
 ## Pipeline
 
 ```
 python3 -B tools/port2/loop/gen.py cands      # every candidate C body -> host C ($W2_BUILD/cand/<k>/)
-python3 -B tools/port2/loop/directs.py        # direct_specs.txt -> gamecore/wave2/loop/test/cases_direct.txt
+python3 -B tools/port2/loop/directs.py        # direct_specs.txt -> game/tests/oracle_loop/test/cases_direct.txt
 python3 -B tools/port2/loop/discover.py       # survey all dumps -> test/cases.txt (+ directs), test/ipa_maps.txt
-python3 -B tools/port2/loop/pick.py           # oracle per candidate index -> gamecore/wave2/loop/choice.txt
+python3 -B tools/port2/loop/pick.py           # oracle per candidate index -> game/tests/oracle_loop/choice.txt
 python3 -B tools/port2/loop/gen.py select     # chosen candidates -> gen/, registry, sources.mk
-sh gamecore/wave2/loop/test.sh                # build + oracle (gates on FAIL not in known_failures.txt)
-python3 -B tools/port2/loop/mutate.py NAME... # executed-line mutation kill rate -> gamecore/wave2/loop/mutation.json
-python3 -B tools/port2/loop/status.py         # gamecore/wave2/loop/STATUS.md
+sh game/tests/oracle_loop/test.sh                # build + oracle (gates on FAIL not in known_failures.txt)
+python3 -B tools/port2/loop/mutate.py NAME... # executed-line mutation kill rate -> game/tests/oracle_loop/mutation.json
+python3 -B tools/port2/loop/status.py         # game/tests/oracle_loop/STATUS.md
 ```
-`$W2_BUILD` defaults to `$TMPDIR/gamecore-build/wave2-loop` (build products never go in the tree).
+`$W2_BUILD` defaults to `$TMPDIR/game-build/wave2-loop` (build products never go in the tree).
 
 | file | role |
 |---|---|
 | `gen.py` | candidate transform: `triage.stage()` (headers, libc stubs, `__unaligned`), `triage.slice_to()` (target body only — other bodies in the candidate file, often stand-in callees, become prototypes so they dispatch to the ROM), string-literal pins (`strings.txt`), canonical renaming to the inventory name/address, host compile check; `select` writes `gamecore/wave2/loop/gen/` |
 | `discover.py` | capture contexts (wave-1 survey method; `rt/survey.c` compiled into our build dir), argmaps applied, merged IPA map file |
-| `directs.py`, `direct_specs.txt` | direct cases (target called on every dump with given args) for functions no capture parent reaches; per line optional `dumps=a,b` (dump subset), `capture=PARENT:MAXHITS` (capture case instead), `poke=ADDR:SIZE:VAL[:COUNT:STRIDE],...` (perturbed real state: game-state bytes, a scratch display-list pointer 0x80149438, synthetic list nodes in free RAM 0x803FF000) and `os=1` (libultra stubs, `gamecore/wave2/loop/test/os_stubs.txt`) |
+| `directs.py`, `direct_specs.txt` | direct cases (target called on every dump with given args) for functions no capture parent reaches; per line optional `dumps=a,b` (dump subset), `capture=PARENT:MAXHITS` (capture case instead), `poke=ADDR:SIZE:VAL[:COUNT:STRIDE],...` (perturbed real state: game-state bytes, a scratch display-list pointer 0x80149438, synthetic list nodes in free RAM 0x803FF000) and `os=1` (libultra stubs, `game/tests/oracle_loop/test/os_stubs.txt`) |
 | `argmaps.txt` | IPA register/stack parameter maps (evidence = disassembly line in the comment) |
 | `strings.txt` | string literals pinned to the address the ROM code loads |
 | `pick.py` | one oracle run per candidate index; per function first PASS, else best |
@@ -43,10 +43,10 @@ python3 -B tools/port2/loop/status.py         # gamecore/wave2/loop/STATUS.md
 
 ## Upstream fixes this batch needed (implemented here as pre/post-processing)
 
-1. **Direct cases ignore `args=`** (`gamecore/ported/rt/oracle.c`): a direct case always
+1. **Direct cases ignore `args=`** (`game/runtime/oracle.c`): a direct case always
    places arguments o32, so a function whose ROM code takes IPA register parameters
    ($s0/$fp/$t0/$s2, or the caller's outgoing-arg stack slot) cannot be diffed directly.
-   Fix here: `gamecore/wave2/loop/rt/w2_oracle.c` (copy of the wave-1 driver + `cpu_from_map`
+   Fix here: `game/tests/oracle_loop/rt/w2_oracle.c` (copy of the wave-1 driver + `cpu_from_map`
    for direct cases, + `W2_DIFFDUMP`). Upstream: same change in `rt/oracle.c`.
 2. **String literals found 0 or >1 times** (`port.py string_addr`): needs a link map;
    here pinned per function from the disassembly (`strings.txt`). Upstream: accept a
@@ -55,8 +55,8 @@ python3 -B tools/port2/loop/status.py         # gamecore/wave2/loop/STATUS.md
    callees that port.py would embed as static C copies; slicing to the target body makes
    every callee dispatch through `pp_call`. Upstream: a `--no-static-copies` mode.
 4. **IPA parameter maps for non-ported callees**: the ROM fallback only knows maps listed
-   in `gamecore/ported/test/ipa_maps.txt`; this batch adds its own functions' maps
-   (`func_800F0F44 fp`, `func_800F1210 s2`, ...) in `gamecore/wave2/loop/test/ipa_maps.txt`.
+   in `game/tests/oracle/test/ipa_maps.txt`; this batch adds its own functions' maps
+   (`func_800F0F44 fp`, `func_800F1210 s2`, ...) in `game/tests/oracle_loop/test/ipa_maps.txt`.
    Upstream: merge wave-2 argmaps into `tools/port/data/argmaps.txt`.
 5. **mipsi FPU flags**: `cvt.w.s`/`trunc.w.s` out of range returns 0x7FFFFFFF but never
    sets the FCSR Invalid flag, so IDO's float->unsigned sequence (cfc1 + `andi 0x78`) takes
@@ -73,6 +73,6 @@ python3 -B tools/port2/loop/status.py         # gamecore/wave2/loop/STATUS.md
    `800F857C s0`, `80098874 s0`, `80095800 s0`, and target maps `80096CA8 fp,t0`. A port that
    calls one of these as ROM code passes wrong registers without them (two drafts looked wrong
    only because of this). Upstream: `tools/port/data/argmaps.txt`.
-8. **run_all.sh discovery**: `gamecore/run_all.sh` globs `gamecore/*/test.sh` one level
-   deep, so `gamecore/wave2/loop/test.sh` is NOT picked up unless `gamecore/wave2/test.sh`
+8. **run_all.sh discovery**: `game/run_all.sh` globs `gamecore/*/test.sh` one level
+   deep, so `game/tests/oracle_loop/test.sh` is NOT picked up unless `game/tests/oracle_all.sh`
    (owned by whoever owns `gamecore/wave2/`) runs every `gamecore/wave2/*/test.sh`.

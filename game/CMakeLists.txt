@@ -1,4 +1,4 @@
-# gamecore/CMakeLists.txt — CMake equivalent of gamecore/Makefile (docs/041).
+# game/CMakeLists.txt — CMake equivalent of game/Makefile (docs/041).
 #   cmake -S gamecore -B /tmp/gc-cmake && cmake --build /tmp/gc-cmake && ctest --test-dir /tmp/gc-cmake
 # Builds static libgamecore from gamecore/<subsystem>/*.c (excluding test_*.c
 # and files that define main), and registers every <subsystem>/test.sh as a

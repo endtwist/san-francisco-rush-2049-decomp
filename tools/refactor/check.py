@@ -14,8 +14,8 @@ sys.path.insert(0, HERE)
 import rtree
 import statemap
 
-G = os.path.join(rtree.REPO, 'gamecore')
-FILES = ['race/race_countdown.c', 'race/race.c', 'ported/gen/race/car_spawn_at_checkpoint.c']
+G = os.path.join(rtree.REPO, 'game')
+FILES = ['race/race_countdown.c', 'race/race.c', 'inflate/car_spawn_at_checkpoint.c']
 
 # (func, kind, acc, cls, addr, stride) that must be present
 EXPECT = [

@@ -1,7 +1,7 @@
 /* tools/port/bootcap.c — RDRAM captures + port reach of the BOOTED game (docs/059 sec. 14).
  *
  * Boots the decompiled game from its own spine exactly as tools/playable/run does
- * (same gamecore/boot sources, same script format, same production library) and
+ * (same game/boot sources, same script format, same production library) and
  *   --at F1,F2,..  writes the 8 MB mirror (big-endian; the oracle auto-detects) at
  *                  the start of each listed field to OUT/NAME_fNNNNN.bin;
  *   --reach FILE   writes every port the run entered through the dispatch

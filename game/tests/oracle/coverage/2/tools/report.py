@@ -10,7 +10,7 @@ Inputs ($GC_BUILD_DIR/ported/cov2):
   mutation_base.json   executed-line mutants on the starting case set [optional]
   mutation2.json       executed-line mutants on all case files (final)
 coverage/2: cases_*.txt, notes.json, known_failures2.txt, reports/pert_stats.json;
-stock gamecore/ported/test/contexts.json (stock contexts, the "before" column).
+stock game/tests/oracle/test/contexts.json (stock contexts, the "before" column).
 Outputs: reports/<group>.md, reports/summary.md, reports/functions.tsv
 """
 import json, os
@@ -18,7 +18,7 @@ from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__)); COV = os.path.dirname(HERE)
 ROOT = os.path.abspath(os.path.join(COV, '../../../../..'))
-P = os.path.join(ROOT, 'game/ported')
+P = os.path.join(ROOT, 'game/tests/oracle')
 B = os.path.join(os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'game-build')), 'ported')
 C2 = os.path.join(B, 'cov2')
 GROUPS = ["audio", "game_loop", "race", "render", "modes", "ai", "memory_res", "math", "multiplayer", "boot_sched"]
@@ -71,7 +71,7 @@ def surv_kinds(log):
 
 
 def main():
-    man = json.load(open(os.path.join(P, 'gen/manifest.json')))['functions']
+    man = json.load(open(os.path.join(P, 'manifest.json')))['functions']
     names = sorted((n for n, r in man.items() if r.get('subsystem') in GROUPS and r.get('compiles')),
                    key=lambda n: int(man[n]['addr'], 16))
     stock_ctx = json.load(open(os.path.join(P, 'test/contexts.json')))['contexts']
@@ -210,7 +210,7 @@ def main():
             summ.append('| %s | %s | %s | %s -> %s | %s | %s |' % (r['name'], r['group'], r['lines'], r['mut0'], r['mut'],
                                                                  r['weak'], why))
     summ += ['', '## For other owners (not changed here)', '',
-             '1. **Stock oracle blind spot** (`gamecore/ported/rt/oracle.c`, tools/port): only RDRAM is compared, so a',
+             '1. **Stock oracle blind spot** (`game/runtime/oracle.c`, tools/port): only RDRAM is compared, so a',
              '   captured call writing through a pointer to its caller\'s stack-local (vectors, matrices; the oracle stack',
              '   lives above 8 MB) is never checked. oracle2 `-K` compares the caller frames above sp+48 (sp+16..47 hold',
              '   stack args the oracle replicates for REF only, after the snapshot). No new FAIL appeared with `-K`;',

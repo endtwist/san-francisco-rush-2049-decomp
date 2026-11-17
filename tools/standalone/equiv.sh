@@ -3,22 +3,22 @@
 # the docs/074 loader (resources folder of data sections, no code) leaves the RDRAM mirror
 # byte-identical to the pre-074 loader (whole decoded code images + the IPL3's 1 MB
 # boot.bin copy) everywhere outside the code ranges, at every checkpoint of every pad
-# script. The pre-074 loader is gamecore/boot/boot_res.c + boot_os.c and
+# script. The pre-074 loader is game/boot/boot_res.c + boot_os.c and
 # tools/playable/make_resources.py as of git HEAD (read with `git show`, nothing checked out).
 #   GC_BUILD_DIR=/tmp/<key>-build6 tools/standalone/equiv.sh [script names...]
 set -eu
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-GC="$ROOT/gamecore"
+GC="$ROOT/game"
 : "${GC_BUILD_DIR:?set GC_BUILD_DIR}"
 OUT="$GC_BUILD_DIR/equiv"; mkdir -p "$OUT/old" "$OUT/dumps"
 REV=${EQUIV_REV:-HEAD}
-make -s -C "$GC/ported" lib GC_BUILD_DIR="$GC_BUILD_DIR" >/dev/null
-CF="-O2 -g -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w -I$GC/ported/rt -I$GC/ported -I$GC/core -I$GC/boot -I$GC"
+make -s -C "$GC/runtime" lib GC_BUILD_DIR="$GC_BUILD_DIR" >/dev/null
+CF="-O2 -g -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w -I$GC/runtime -I$GC/core -I$GC/boot -I$GC"
 B="$GC/boot"
 COMMON="$B/boot_spine.c $B/boot_inflate.c $B/boot_sched.c $B/boot_libultra.c $B/boot_vi.c $B/boot_gfx.c $B/boot_overlay.c $B/boot_frontend.c $B/boot_menu.c $B/boot_players.c $B/boot_mode.c $B/boot_adapters.c $B/boot_online.c $B/boot_pak.c $B/boot_pfs.c $HERE/equiv.c"
 LIBS="$GC_BUILD_DIR/ported/libgamecore_ported.a $GC/core/core.c $GC/core/os_shim.c $GC/physics/helpers.c $GC/physics/pa_flag_reset.c $GC/physics/pa_input_smooth.c $GC/physics/pa_pre_sub.c $GC/physics/physics_host.c -lz -lm -lpthread"
-(cd "$ROOT" && git show "$REV:gamecore/boot/boot_res.c" > "$OUT/old/boot_res.c" && git show "$REV:gamecore/boot/boot_os.c" > "$OUT/old/boot_os.c" \
+(cd "$ROOT" && git show "$REV:game/boot/boot_res.c" > "$OUT/old/boot_res.c" && git show "$REV:game/boot/boot_os.c" > "$OUT/old/boot_os.c" \
    && git show "$REV:tools/playable/make_resources.py" > "$OUT/old/make_resources.py")
 cc $CF -o "$OUT/equiv_new" $B/boot_os.c $B/boot_res.c $COMMON $LIBS
 cc $CF -I"$B" -o "$OUT/equiv_old" "$OUT/old/boot_os.c" "$OUT/old/boot_res.c" $COMMON $LIBS

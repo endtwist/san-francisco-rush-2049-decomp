@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """mutgate.py — executed-line mutation pass over every VALIDATED wave-1 function
-(docs/059 sec. 4; run by `gamecore/ported/test.sh --mutation`).
+(docs/059 sec. 4; run by `game/tests/oracle/test.sh --mutation`).
 
   mutgate.py [--per N] [--jobs J] [--names a,b,..] [--no-cov] [--subsys s,..]
       -> $GC_BUILD_DIR/ported/mutation_gate.json  (merged into the existing file)
@@ -24,7 +24,7 @@ import concurrent.futures, hashlib, json, os, re, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
-GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
+GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'game')   # the tree: game (default) | a path to a scratch copy (tools/refactor/tree.sh)
 GCN = os.path.basename(os.path.normpath(GCT))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
 import layout   # noqa: E402  the tree's layout (docs/133)

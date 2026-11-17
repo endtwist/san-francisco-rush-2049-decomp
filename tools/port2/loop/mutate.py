@@ -5,7 +5,7 @@ on EXECUTED lines only.
 Per function (the file the build uses: overrides/NAME.c, else gen/NAME.c):
   1. coverage build: that one function compiled with
      -fprofile-instr-generate -fcoverage-mapping into a one-function oracle,
-     run on its cases (gamecore/wave2/loop/test/cases.txt) -> the set of C
+     run on its cases (game/tests/oracle_loop/test/cases.txt) -> the set of C
      lines of pp_NAME the real contexts executed (xcrun llvm-cov);
   2. every mutation site (operator flips, constant nudges, signedness of
      loads, offset +4 — same operator set as tools/port/mutate.py) that lies on
@@ -19,7 +19,7 @@ captured contexts do not pin, not a wrong port.
 (--cases: at most that many of the function's case lines — perturbed-state
 (poke=) cases first, then capture contexts, then direct cases spread over the dumps — for both the coverage run and
 every mutant, so the kill rate and the executed-line set are measured on the
-same inputs.)   -> gamecore/wave2/loop/mutation.json (merged)
+same inputs.)   -> game/tests/oracle_loop/mutation.json (merged)
 """
 import json, os, random, re, shutil, subprocess, sys
 
@@ -30,9 +30,9 @@ import gen as G   # noqa: E402
 
 ROOT = G.ROOT
 OUT = G.OUT
-RT = os.path.join(ROOT, 'gamecore/ported/rt')
+RT = os.path.join(ROOT, 'game/runtime')
 CF = ['-O1', '-std=gnu11', '-fwrapv', '-ffp-contract=off', '-fno-strict-aliasing', '-w',
-      '-I', RT, '-I', os.path.join(ROOT, 'gamecore/core'), '-I', os.path.join(ROOT, 'gamecore')]
+      '-I', RT, '-I', os.path.join(ROOT, 'game/core'), '-I', os.path.join(ROOT, 'game')]
 OPS = [
     (r' < ', ' <= '), (r' > ', ' >= '), (r' <= ', ' < '), (r' >= ', ' > '),
     (r' == ', ' != '), (r' != ', ' == '), (r' && ', ' || '), (r' \|\| ', ' && '),
@@ -58,7 +58,7 @@ def build_base(b):
     objs.append((os.path.join(OUT, 'rt/w2_oracle.c'), os.path.join(b, 'w2_oracle.o')))
     objs.append((os.path.join(OUT, 'rt/w2_hand_stub.c'), os.path.join(b, 'w2_hand_stub.o')))
     for s in ('core.c', 'os_shim.c'):
-        objs.append((os.path.join(ROOT, 'gamecore/core', s), os.path.join(b, s[:-2] + '.o')))
+        objs.append((os.path.join(ROOT, 'game/core', s), os.path.join(b, s[:-2] + '.o')))
     for s, o in objs:
         if not os.path.exists(o) or os.path.getmtime(o) < os.path.getmtime(s):
             subprocess.run(['cc', '-O2'] + CF[1:] + ['-c', s, '-o', o], check=True)
@@ -73,8 +73,8 @@ def registry(path, n):
 
 def run_oracle(exe, cases, timeout, env):
     try:
-        r = subprocess.run([exe, cases, '-a', os.path.join(ROOT, 'gamecore/wave2/loop/test/ipa_maps.txt'),
-                            '-s', os.path.join(ROOT, 'gamecore/wave2/loop/test/os_stubs.txt'), '-q'],
+        r = subprocess.run([exe, cases, '-a', os.path.join(ROOT, 'game/tests/oracle_loop/test/ipa_maps.txt'),
+                            '-s', os.path.join(ROOT, 'game/tests/oracle_loop/test/os_stubs.txt'), '-q'],
                            capture_output=True, text=True, env=env, timeout=timeout)
         return r.stdout
     except subprocess.TimeoutExpired:

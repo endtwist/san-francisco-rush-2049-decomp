@@ -12,7 +12,7 @@
 # Every run has a wall-clock limit (PLAYABLE_TIMEOUT, default 600 s). Logs: $GC_BUILD_DIR/gate/playable_keys/.
 set -u
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-. "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (gamecore default | game; docs/129)
+. "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (default game; a scratch copy: tools/refactor/tree.sh)
 : "${GC_BUILD_DIR:?set GC_BUILD_DIR}"
 RUNS="${1:-c02,v00,v14}"
 OUT="$GC_BUILD_DIR/gate/playable_keys"; rm -rf "$OUT"; mkdir -p "$OUT"

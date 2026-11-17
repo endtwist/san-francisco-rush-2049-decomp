@@ -1,40 +1,28 @@
 #!/bin/sh
-# tools/refactor/link_game_data.sh — give game/ the untracked test data gamecore/ has (docs/129 sec. 2).
+# tools/refactor/link_game_data.sh — put the untracked test data (ROM-derived fixtures) at game/'s paths.
 #
-# The fixtures, RDRAM excerpts and captures the suites read are gitignored (ROM-derived, never committed),
-# so `git` gives game/ none of them. They are frozen ROM data, identical for both trees: this script makes
-# every untracked, ignored data file under gamecore/ (fixtures/, test/fixtures/, coverage/*/fixtures/,
-# test/*.bin ...) visible at the same path under game/ as a RELATIVE symlink into gamecore/, so it works in
-# the main checkout and in any worktree whose gamecore/ data is present (links or files). Build outputs
-# (__pycache__, *.o, *.a) are skipped. Idempotent; existing files are left alone. The links are gitignored.
-#   tools/refactor/link_game_data.sh [TREE]     (TREE default game; a directory at the repo root)
+# The fixtures, RDRAM excerpts and captures the suites read are gitignored (ROM-derived, never committed), so a
+# fresh checkout or worktree has none of them. They live in the main checkout, once, under game/ (docs/138). This
+# script links them into this checkout:
+#
+#   tools/refactor/link_game_data.sh [MAIN_CHECKOUT]     link (default: the main checkout of this repository)
+#
+# It is rehome_data.py with the data source filled in (see its header for the old gamecore/ paths it also
+# understands). The links are gitignored. Idempotent; a path that already exists is left alone.
 set -eu
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-TREE=${1:-game}
-cd "$ROOT"
-[ -d "$TREE" ] || { echo "no tree $TREE" >&2; exit 1; }
-n=0; k=0
-L="${TMPDIR:-/tmp}/lgd.$$"
-git ls-files --others --ignored --exclude-standard gamecore | grep -vE '(/__pycache__/|\.pyc$|\.o$|\.a$|/\.DS_Store$)' > "$L" || true
-# a tree in the subsystem layout (docs/133) keeps the data at the mapped path (tools/refactor/layout_map.tsv);
-# gamecore/ itself is read in its own layout (while it is in the porting-era one, every rel is an old path)
-M="${TMPDIR:-/tmp}/lgd-map.$$"
-python3 - "$L" "$ROOT/$TREE" > "$M" <<'PY'
-import os, sys
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(sys.argv[2])), 'tools', 'refactor'))
-import layout
-new = layout.is_new(sys.argv[2])
-for f in open(sys.argv[1]):
-    rel = f.rstrip('\n')[len('gamecore/'):]
-    print('%s\t%s' % (rel, (layout.map_rel(rel) or rel) if new else rel))
-PY
-while IFS="$(printf '\t')" read -r rel nrel; do
-  dst="$TREE/$nrel"
-  if [ -e "$dst" ] || [ -L "$dst" ]; then k=$((k + 1)); continue; fi
-  mkdir -p "$(dirname "$dst")"
-  up=$(echo "$dst" | sed 's#[^/]*/#../#g; s#[^/]*$##')   # one ../ per directory level of $dst
-  ln -s "${up}gamecore/$rel" "$dst"
-  n=$((n + 1))
-done < "$M"
-rm -f "$L" "$M"
-echo "link_game_data: $n linked, $k already present ($TREE <- gamecore)"
+MAIN=${1:-}
+if [ -z "$MAIN" ]; then
+  # the main checkout: the directory that holds the repository's .git directory
+  COMMON=$(cd "$ROOT" && git rev-parse --git-common-dir)
+  MAIN=$(cd "$ROOT" && cd "$COMMON/.." && pwd)
+fi
+if [ "$MAIN" = "$ROOT" ]; then
+  exec python3 "$ROOT/tools/refactor/rehome_data.py"
+fi
+# the other gitignored data of the main checkout a worktree needs (RAM dumps, harness, the decomp checkout,
+# ROM files, the render comparison pairs): linked when absent
+for f in dumps harness SFRush2049-decomp dc-versions sf2049-chd sf2049.u27 "San Francisco Rush 2049 (USA).z64" tools/render/pairs; do
+  [ -e "$MAIN/$f" ] && [ ! -e "$ROOT/$f" ] && [ ! -L "$ROOT/$f" ] && ln -s "$MAIN/$f" "$ROOT/$f" && echo "linked $f"
+done
+exec python3 "$ROOT/tools/refactor/rehome_data.py" --from "$MAIN"

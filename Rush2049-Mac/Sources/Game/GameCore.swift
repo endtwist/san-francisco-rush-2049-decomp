@@ -59,7 +59,7 @@ final class GameCore {
     private(set) var loaded = false
     var aiEnabled = true
     private(set) var xtrackActive = false   // DEV-ONLY prototype (RUSH_XTRACK) applied to this session
-    var useHandPhysics = false     // GCB_STEP_HANDPHYS: gamecore/physics hand ports for pre_phase + integrate
+    var useHandPhysics = false     // GCB_STEP_HANDPHYS: game/physics hand ports for pre_phase + integrate
     var frame = 0
 
     private init() {

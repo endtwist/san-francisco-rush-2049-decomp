@@ -1,14 +1,14 @@
 #!/bin/sh
-# gamecore/wave2/musyx/test.sh — wave-2 batch musyx: ROM-vs-C oracle over every real context.
+# game/tests/oracle_musyx/test.sh — wave-2 batch musyx: ROM-vs-C oracle over every real context.
 # Builds the musyx oracle (Makefile: our ports + rt/oracle_w2.c + the wave-1 validation
-# runtime from gamecore/ported/rt, read-only) and runs every line of cases.txt (captures
+# runtime from game/runtime, read-only) and runs every line of cases.txt (captures
 # under real parents + direct0 calls of zero-parameter functions on real dumps; ${M64CTL}
 # lines are skipped when /tmp/m64ctl is absent) and cases_entry.txt (real function-entry
 # captures from the musyx capture emulator; ${W2CAP} lines skipped when absent), sharded by function over the CPUs, with argmaps and
 # IPA maps. Gate: exit 1 on any FAIL not listed in known_failures.txt (KFAIL).
-# Verdicts: $B/report.tsv (merged); logs: $B/shard*.log. Also runs gamecore/audio/test.sh (mixer
+# Verdicts: $B/report.tsv (merged); logs: $B/shard*.log. Also runs game/audio/test.sh (mixer
 # fixtures + mixer mutants) and the evidence pass over cases_designed.txt. Picked up by run_all.sh through a
-# gamecore/wave2/test.sh that runs gamecore/wave2/*/test.sh (run_all globs one level deep).
+# game/tests/oracle_all.sh that runs gamecore/wave2/*/test.sh (run_all globs one level deep).
 GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -u
 D=$(cd "$(dirname "$0")" && pwd)
@@ -63,7 +63,7 @@ awk -F'\t' -v nreg="$NREG" 'NR > 1 { v[$4]++; dp += $5; dt += $6; inv += $12 }
         printf "differentials: %d pass, %d fail, %d invalid (REF faulted)\n", dp, dt - dp, inv }' "$B/report.tsv"
 grep -h 'case lines skipped' "$B"/shard*.log | awk '{s += $(NF-5)} END {if (s) print s " case lines skipped (dump missing)"}'
 # docs/059 evidence gate: the same ports + cases through the shared driver
-# gamecore/ported/rt/oracle.c (caller frame from the ROM disassembly, caller
+# game/runtime/oracle.c (caller frame from the ROM disassembly, caller
 # stack compared, VACUOUS = all-pass but the ROM wrote 0 compared bytes: not a pass)
 echo "== evidence (shared oracle, docs/059; VACUOUS is not counted as validated) =="
 # + cases_designed.txt (tools/port2/musyx/designed.py): patch= perturbations of real dumps for
@@ -80,11 +80,11 @@ echo "== evidence (shared oracle, docs/059; VACUOUS is not counted as validated)
 M64CTL="$M64CTL" W2CAP="$W2CAP" sh "$ROOT/tools/port/w2_evidence.sh" musyx "$D" "$B" -- "$D/cases.txt" "$D/cases_entry.txt" "$D/cases_designed.txt" "$D/cases_boot.txt" "$D/cases_boot_designed.txt" "$D/test/cases_designed_audio12.txt" "$D/test/cases_designed_audio12_cc.txt" "$D/test/cases_designed_audio13.txt" "$D/test/cases_designed_audio13_v1.txt" "$D"/test/cases_designed_audio15_*.txt "$D"/test/cases_designed_audio16*.txt -- -a "$D/ipa_maps.txt" || rc=1
 # high-level mixer (docs/063): fixture checks + the mixer mutants (release decay constant,
 # multi-wrap loop modulo, sinc vs cubic at 48 kHz) that its test must kill; archived fixtures
-echo "== audio mixer (gamecore/audio/test.sh: fixtures + 6 mixer mutants) =="
+echo "== audio mixer (game/audio/test.sh: fixtures + 6 mixer mutants) =="
 if GC_BUILD_DIR="$GCB" sh "$ROOT/game/audio/test.sh" > "$B/audio_test.log" 2>&1; then
   grep -E "^test_mixer:|^mixer mutants:" "$B/audio_test.log"
 else
-  tail -20 "$B/audio_test.log"; echo "FAIL wave2-musyx: gamecore/audio/test.sh ($B/audio_test.log)"; rc=1
+  tail -20 "$B/audio_test.log"; echo "FAIL wave2-musyx: game/audio/test.sh ($B/audio_test.log)"; rc=1
 fi
 if [ $rc -ne 0 ]; then echo "FAIL wave2-musyx oracle: unexpected FAIL (not in known_failures.txt)"; exit 1; fi
 P=$(awk -F'\t' 'NR > 1 && ($4 == "PASS" || $4 == "XPASS")' "$B/report.tsv" | wc -l | tr -d ' ')

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """gen_cases_race.py — oracle_hand cases for the docs/066 race hand ports.
-Writes gamecore/race/test/cases_race_<target>.txt. Inputs are real emulator
+Writes game/race/test/cases_race_<target>.txt. Inputs are real emulator
 RDRAM dumps (${DUMPS}) and arguments taken from the state itself (every road
 node of every track's graph); designed perturbations are marked. The ROM and
 the C run on the same state and must agree byte for byte + return value."""

@@ -4,7 +4,7 @@ Copy of /tmp/m64ctl's m64play/m64fakeinput, re-pathed to its own control dir
 `/tmp/m64-race` (never touches /tmp/m64ctl). Adds a `trace <path>` command:
 every frame callback appends `u32 'RTRC', u32 frame` + the raw (word-swapped)
 RDRAM ranges 0x8002EB80+0x20, 0x8010FFC0+0x740, 0x8014A100+0x41A0,
-0x80151C00+0x2C00 (read by tools/race/tracelib.py and gamecore/race/test_race.c).
+0x80151C00+0x2C00 (read by tools/race/tracelib.py and game/race/test_race.c).
 
 Build (macOS, mupen64plus 2.6.0 from Homebrew):
 

@@ -4,7 +4,7 @@ wave-1 functions that lack evidence: VACUOUS (the ROM wrote nothing on every
 captured context) and V1-only (< 80 % ROM branch outcomes, or contexts from < 2 dumps).
 
   newcaps.py [--names a,b] [--reach F1,F2] [--per-dump N] [--hits H] [--keep K] [--jobs J]
-      -> gamecore/ported/test/cases_gate_newcaps.txt   (gating; gather_cases.py globs cases_gate*)
+      -> game/tests/oracle/test/cases_gate_newcaps.txt   (gating; gather_cases.py globs cases_gate*)
 
 New states (all archived in the repo, oracle starting states only):
   dumps/ported/boot/*.bin.gz     the BOOTED decompiled game (tools/port/bootcap.sh: title,
@@ -14,7 +14,7 @@ New states (all archived in the repo, oracle starting states only):
   dumps/render/live/*.bin.gz     emulator: live track-2 race (render lane)
   dumps/boot/*.bin.gz            (if any)
 Method (same as tools/port/discover.py, restricted to the new states and the targets):
-  1. survey (gamecore/ported/rt/survey.c): which ROM functions each function reaches when
+  1. survey (game/runtime/survey.c): which ROM functions each function reaches when
      run in mipsi from the dump -> capture parents for every target;
   2. per target, up to --per-dump parents per new dump (cheapest first), `capture` lines
      with the IPA argument map of tools/port/data/argmaps.txt;
@@ -138,15 +138,15 @@ def main():
     EVB, allc = B, os.path.join(B, 'cases_all.txt')
     if '--batch' in sys.argv:
         # wave 2: the batch's shared-driver evidence run (tools/port/w2_evidence.sh): its oracle,
-        # options, cases and report; output gamecore/wave2/<batch>/test/cases_gate_newcaps.txt,
+        # options, cases and report; output game/tests/oracle_<batch>/test/cases_gate_newcaps.txt,
         # which the batch's test.sh passes to its evidence step
         bt = opt('--batch', '')
         ev = glob.glob(os.path.join(discrim.GCB, 'wave2-%s' % bt, '*', 'evidence', 'report.tsv'))
         if not ev:
-            sys.exit('no evidence run for wave2/%s: run gamecore/wave2/%s/test.sh' % (bt, bt))
+            sys.exit('no evidence run for wave2/%s: run game/tests/oracle_%s/test.sh' % (bt, bt))
         EVB = os.path.dirname(ev[0])
         allc = os.path.join(EVB, 'cases_all.txt')
-        OUT = os.path.join(ROOT, 'gamecore/wave2', bt, 'test/cases_gate_newcaps.txt')
+        OUT = os.path.join(ROOT, 'game', 'tests', 'oracle_' + bt, 'test/cases_gate_newcaps.txt')
         discrim.OPTS = [x for x in open(os.path.join(EVB, 'opts.txt')).read().split('\n') if x] + \
             ['-z', os.path.join(HERE, 'data/fninfo.tsv'), '-q']
         for kv in open(os.path.join(EVB, 'env.txt')):

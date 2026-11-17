@@ -132,7 +132,7 @@ Kill rate = mutants killed / mutants applied on source lines the captured contex
 <!-- evidence:begin -->
 ## Evidence (docs/059) — reclassification by the shared oracle
 
-Written by `tools/port/report.py --w2-status` from `tools/port/w2_evidence.sh` (run by this batch's `test.sh`). The verdict above is this batch's own oracle; this section is the gate's: the same ports and cases through `gamecore/ported/rt/oracle.c` (caller frame replicated from the ROM disassembly, caller stack compared). **VACUOUS** = every differential identical but the ROM wrote 0 compared bytes in all of them (and no varying return from store/call-free code): no evidence, not counted as validated.
+Written by `tools/port/report.py --w2-status` from `tools/port/w2_evidence.sh` (run by this batch's `test.sh`). The verdict above is this batch's own oracle; this section is the gate's: the same ports and cases through `game/runtime/oracle.c` (caller frame replicated from the ROM disassembly, caller stack compared). **VACUOUS** = every differential identical but the ROM wrote 0 compared bytes in all of them (and no varying return from store/call-free code): no evidence, not counted as validated.
 
 | subsystem | ported | VALIDATED (V2+) | V1 only | V2 | V3 | VACUOUS | FAIL | KFAIL | UNTESTED |
 |---|---|---|---|---|---|---|---|---|---|

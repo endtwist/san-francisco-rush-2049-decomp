@@ -1,5 +1,5 @@
 #!/bin/sh
-# gamecore/audio/test.sh — validation for the audio workstream (docs/046).
+# game/audio/test.sh — validation for the audio workstream (docs/046).
 # Fixture checks (in-repo, always run):
 #   rush LZ (func_80004AFC) vs RDRAM-resident MusyX pool/proj/sdir,
 #   MusyX ADPCM decode vs reference (HLE) decoder (sample 260),

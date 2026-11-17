@@ -87,7 +87,7 @@ def collect(tree, jobs=8):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--tree', default=os.path.join(rtree.REPO, 'gamecore'))
+    ap.add_argument('--tree', default=os.path.join(rtree.REPO, 'game'))
     ap.add_argument('--out')
     ap.add_argument('--jobs', type=int, default=8)
     o = ap.parse_args()

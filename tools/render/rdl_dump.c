@@ -1,4 +1,4 @@
-/* tools/render/rdl_dump.c — run the gamecore/render F3DEX2 interpreter on an
+/* tools/render/rdl_dump.c — run the game/render F3DEX2 interpreter on an
  * RDRAM dump and write the normalized draw list (docs/065).
  *
  *   rdl_dump DUMP.bin [--task auto|0|1|ADDR] [--dl ADDR] [--out DIR] [-q]
@@ -402,10 +402,10 @@ static int export_glb(const RdlFrame *fr, uint32_t ci, const char *path)
 
 /* ---- draw-driver identity check --------------------------------------------
  * Every call attributed by the driver map must be a level the decompiled LOD
- * select (gamecore/track trk_node_lod_select, 0x8009C8F0 front half) chooses
+ * select (game/track trk_node_lod_select, 0x8009C8F0 front half) chooses
  * for some scene node of that model in this frame. Run on a private copy of
  * the RDRAM (the LOD select writes its distance global). */
-#include "../../gamecore/track/track_render.h"
+#include "../../game/track/track_render.h"
 static void driver_check(const uint8_t *r, uint32_t size, const RdlFrame *fr, const char *json_path)
 {
     uint8_t *img = malloc(0x800000);

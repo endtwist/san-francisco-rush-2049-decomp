@@ -1,4 +1,4 @@
-# gen_cases_fe10_menudraw.py — cases of gamecore/frontend/fe10_menudraw.c (lane fedraw: the CHEATS /
+# gen_cases_fe10_menudraw.py — cases of game/frontend/fe10_menudraw.c (lane fedraw: the CHEATS /
 # SELECT MODE / players-screen draw callbacks and the players screen's panel statics); exec'd by
 # gen_cases_fe10.py with its globals (case, d, out).
 #

@@ -4,7 +4,7 @@ at a KSEG0 address from the race_t1 fixture RDRAM (ROM data is loaded there)."""
 import gzip, os, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../../..'))
-dump = os.environ.get('W2_DUMP', os.path.join(ROOT, 'gamecore/battle/fixtures/race_t1.bin.gz'))
+dump = os.environ.get('W2_DUMP', os.path.join(ROOT, 'game/battle/fixtures/race_t1.bin.gz'))
 m = gzip.open(dump).read() if dump.endswith('.gz') else open(dump, 'rb').read()
 a = int(sys.argv[1], 16) & 0x7FFFFF
 n = int(sys.argv[2]) if len(sys.argv) > 2 else 1

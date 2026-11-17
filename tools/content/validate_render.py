@@ -3,7 +3,7 @@
 and place it beside the emulator screenshot taken in the same session.
 
 Camera: player car struct 0x8014A250 (+0x22C position ft, doc 021; +0x2EC
-orientation matrix M[9], gamecore/physics/car_physics.h). Heading = row 2 of M
+orientation matrix M[9], game/physics/car_physics.h). Heading = row 2 of M
 (= world image of local +z, the nose): checked against velLocal/velWorld in
 the track2 dump (velLocal (0,0,33.5) -> velWorld (-33.5,0,0) = 33.5*M[6..8]).
 Velocity is NOT a heading (track5's car was rolling backwards). The chase-cam

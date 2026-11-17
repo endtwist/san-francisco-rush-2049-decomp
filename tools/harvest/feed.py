@@ -21,8 +21,8 @@ for diagnosis; a port is fixed only through its overrides/ dir, with the ROM evi
 Poked bytes (manifest `pokes`) are preconditions: ignore=ADDR:LEN on the line, so they
 are never compared nor counted as written.
 Output (one file per shard and part, no two shards share a file; gating, auto-globbed):
-    gamecore/ported/test/cases_gate_harvest_NAME.txt
-    gamecore/wave2/<b>/test/cases_gate_harvest_NAME.txt
+    game/tests/oracle/test/cases_gate_harvest_NAME.txt
+    game/tests/oracle_<b>/test/cases_gate_harvest_NAME.txt
 --prune deletes captures that no kept line and no finding uses (disk)."""
 import argparse, glob, os, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
@@ -42,9 +42,9 @@ def part_env(part):
     """(oracle exe, opts, cases_all.txt, env, output case file dir)"""
     if part == 'wave1':
         B = os.path.join(GCB, 'ported')
-        opts = ['-a', os.path.join(ROOT, 'gamecore/ported/test/ipa_maps.txt'),
-                '-A', os.path.join(ROOT, 'gamecore/ported/test/capture_maps.txt'), '-z', FNINFO, '-q']
-        return os.path.join(B, 'oracle'), opts, os.path.join(B, 'cases_all.txt'), {}, os.path.join(ROOT, 'gamecore/ported/test')
+        opts = ['-a', os.path.join(ROOT, 'game/tests/oracle/test/ipa_maps.txt'),
+                '-A', os.path.join(ROOT, 'game/tests/oracle/test/capture_maps.txt'), '-z', FNINFO, '-q']
+        return os.path.join(B, 'oracle'), opts, os.path.join(B, 'cases_all.txt'), {}, os.path.join(ROOT, 'game/tests/oracle/test')
     b = part.split('/')[1]
     ev = glob.glob(os.path.join(GCB, 'wave2-%s' % b, '*', 'evidence', 'oracle'))
     if not ev:
@@ -56,7 +56,7 @@ def part_env(part):
         k, _, v = kv.strip().partition('=')
         if v:
             env[k] = v
-    return ev[0], opts, os.path.join(E, 'cases_all.txt'), env, os.path.join(ROOT, 'gamecore/wave2', b, 'test')
+    return ev[0], opts, os.path.join(E, 'cases_all.txt'), env, os.path.join(ROOT, 'game/tests/oracle_' + b, 'test')
 
 
 def expand(l, env):
@@ -78,7 +78,7 @@ def oc(br):
     return s
 
 
-MAX_IGNORE = 64     # gamecore/ported/rt/oracle.c ORACLE_MAX_IGN (the oracle exits on more)
+MAX_IGNORE = 64     # game/runtime/oracle.c ORACLE_MAX_IGN (the oracle exits on more)
 
 
 def ignore_ranges(pokes):
@@ -278,8 +278,8 @@ def main():
     if a.prune:
         # a capture is in use if ANY harvest case file of any part / shard references it (not just
         # the files this run wrote), or a finding of this run does
-        for cf in (glob.glob(os.path.join(ROOT, 'gamecore/ported/test/cases_gate_harvest_*.txt')) +
-                   glob.glob(os.path.join(ROOT, 'gamecore/wave2/*/test/cases_gate_harvest_*.txt'))):
+        for cf in (glob.glob(os.path.join(ROOT, 'game/tests/oracle/test/cases_gate_harvest_*.txt')) +
+                   glob.glob(os.path.join(ROOT, 'game/tests/oracle_*/test/cases_gate_harvest_*.txt'))):
             for l in open(cf):
                 for tok in l.split('  #')[0].split():
                     used.add(tok)

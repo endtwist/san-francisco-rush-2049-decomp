@@ -17,7 +17,7 @@
 "mutants": 8,
 "sites_executed": 37,
 "sites_total": 37,
-"src": "gamecore/wave2/ui/gen/attract_demo_handler.c",
+"src": "game/frontend/attract_demo_handler.c",
 "src_sha": "e1d11291a4e18a4d9723af61a5c1e997ea0be6e688ae1ee68c960e0c6111b1b8"
 },
 "attract_mode_handler": {
@@ -38,7 +38,7 @@
 "mutants": 7,
 "sites_executed": 14,
 "sites_total": 14,
-"src": "gamecore/wave2/ui/gen/attract_mode_handler.c",
+"src": "game/frontend/attract_mode_handler.c",
 "src_sha": "1e64c80e45a9cca37ba29f907aaaed398de02d93b697a9a60f8365b48a5a6172"
 },
 "attract_or_transition": {
@@ -59,7 +59,7 @@
 "mutants": 3,
 "sites_executed": 254,
 "sites_total": 254,
-"src": "gamecore/wave2/ui/gen/attract_or_transition.c",
+"src": "game/frontend/attract_or_transition.c",
 "src_sha": "ad6fb8a5c809db7fced82b3220576114b9398952fe2faaac99c95453645f3ea2"
 },
 "attract_video_handler": {
@@ -80,7 +80,7 @@
 "mutants": 8,
 "sites_executed": 40,
 "sites_total": 40,
-"src": "gamecore/wave2/ui/gen/attract_video_handler.c",
+"src": "game/frontend/attract_video_handler.c",
 "src_sha": "3355e008ad70a217deab827e6b2a766ca30416002cab515ba8fb1417c74e2f05"
 },
 "control_settings": {
@@ -101,7 +101,7 @@
 "mutants": 6,
 "sites_executed": 325,
 "sites_total": 325,
-"src": "gamecore/wave2/ui/gen/control_settings.c",
+"src": "game/input/control_settings.c",
 "src_sha": "13f1972df288d8cc9f7fd499ffeb1a15e2021f01bf3af738668744092ed085df"
 },
 "controller_poll": {
@@ -122,7 +122,7 @@
 "mutants": 8,
 "sites_executed": 75,
 "sites_total": 94,
-"src": "gamecore/wave2/ui/gen/controller_poll.c",
+"src": "game/input/controller_poll.c",
 "src_sha": "2d682e9440c80998bbc5a01ac66988670c0b369eef5cd178a196c9db4bd9d46b"
 },
 "countdown": {
@@ -143,7 +143,7 @@
 "mutants": 8,
 "sites_executed": 97,
 "sites_total": 164,
-"src": "gamecore/wave2/ui/gen/countdown.c",
+"src": "game/race/countdown.c",
 "src_sha": "a139a9aec5238702048f25a30620fe4608acfe8c8ab276445b2961a1749419e6"
 },
 "cpak_read": {
@@ -164,7 +164,7 @@
 "mutants": 8,
 "sites_executed": 52,
 "sites_total": 52,
-"src": "gamecore/wave2/ui/gen/cpak_read.c",
+"src": "game/objects/cpak_read.c",
 "src_sha": "b8d447d37d01de05dd7464bba6b5f30e80ddc655cb36bb5ab59038c074dd9117"
 },
 "credits_screen": {
@@ -185,7 +185,7 @@
 "mutants": 8,
 "sites_executed": 13,
 "sites_total": 14,
-"src": "gamecore/wave2/ui/gen/credits_screen.c",
+"src": "game/frontend/credits_screen.c",
 "src_sha": "20dab39f4b202d4fff8263a8452a416caaae787f4941c3a42c59f40697330950"
 },
 "debug_collision": {
@@ -206,7 +206,7 @@
 "mutants": 6,
 "sites_executed": 11,
 "sites_total": 11,
-"src": "gamecore/wave2/ui/gen/debug_collision.c",
+"src": "game/physics/debug_collision.c",
 "src_sha": "0a4c6d10b7bd44dddc11e625c3b9977cdbd1cedd95183a56ca4a48361f77c404"
 },
 "explosion_effect": {
@@ -227,7 +227,7 @@
 "mutants": 6,
 "sites_executed": 66,
 "sites_total": 66,
-"src": "gamecore/wave2/ui/gen/explosion_effect.c",
+"src": "game/hud/explosion_effect.c",
 "src_sha": "32ca6a982ce2d90d3b77188ec564e87d5c25f33157c4a0807325a6d5d2aab801"
 },
 "func_800A1BB4": {
@@ -248,7 +248,7 @@
 "mutants": 6,
 "sites_executed": 34,
 "sites_total": 34,
-"src": "gamecore/wave2/ui/gen/func_800A1BB4.c",
+"src": "game/save/func_800A1BB4.c",
 "src_sha": "15a77ef8c8bd1d839db7a912d361739980b91ba54f5f494f960b5238d44a1ef3"
 },
 "func_800CCE5C": {
@@ -269,7 +269,7 @@
 "mutants": 8,
 "sites_executed": 20,
 "sites_total": 20,
-"src": "gamecore/wave2/ui/gen/func_800CCE5C.c",
+"src": "game/save/func_800CCE5C.c",
 "src_sha": "4b5284e3907ef260d2c79b88f16c61869ba0e99d9820621f2e3ce45c542f2bf1"
 },
 "func_800D9058": {
@@ -290,7 +290,7 @@
 "mutants": 8,
 "sites_executed": 9,
 "sites_total": 9,
-"src": "gamecore/wave2/ui/gen/func_800D9058.c",
+"src": "game/ai/func_800D9058.c",
 "src_sha": "eb25af1e648cf3ddd3d114f7006322b1407bb400b58f1ed7a1e54f6a17990b1d"
 },
 "func_800DD0C0": {
@@ -311,7 +311,7 @@
 "mutants": 8,
 "sites_executed": 61,
 "sites_total": 61,
-"src": "gamecore/wave2/ui/gen/func_800DD0C0.c",
+"src": "game/frontend/func_800DD0C0.c",
 "src_sha": "eadad3c5308899581192d1357ee3f631f60547d4ae82bcc44a04a6627c931302"
 },
 "func_800DED78": {
@@ -344,7 +344,7 @@
 "mutants": 17,
 "sites_executed": 184,
 "sites_total": 184,
-"src": "gamecore/wave2/ui/gen/func_800DED78.c",
+"src": "game/physics/func_800DED78.c",
 "src_sha": "a3dc788a1fd0e22b533a42df3b98ae2d1095d8ea2076d19051b35b0b617af907"
 },
 "func_800DFBA0": {
@@ -384,7 +384,7 @@
 "mutants": 6,
 "sites_executed": 6,
 "sites_total": 6,
-"src": "gamecore/wave2/ui/gen/func_800E7038.c",
+"src": "game/input/func_800E7038.c",
 "src_sha": "5f895b55311e69978e1f9166a566d7c06121388da376b6b408a841d0a74039f6"
 },
 "func_800E7134": {
@@ -405,7 +405,7 @@
 "mutants": 7,
 "sites_executed": 84,
 "sites_total": 88,
-"src": "gamecore/wave2/ui/gen/func_800E7134.c",
+"src": "game/input/func_800E7134.c",
 "src_sha": "ed59ea577b7721543d666f55c1a543d7c607579f83be23443fa648cbf50549b4"
 },
 "func_80101D84": {
@@ -426,7 +426,7 @@
 "mutants": 6,
 "sites_executed": 73,
 "sites_total": 75,
-"src": "gamecore/wave2/ui/gen/func_80101D84.c",
+"src": "game/frontend/func_80101D84.c",
 "src_sha": "8e847a611b2f4c1e853acc256bc05322b0b72050f1d08239e613116f49a87d51"
 },
 "func_8010A8D0": {
@@ -447,7 +447,7 @@
 "mutants": 7,
 "sites_executed": 164,
 "sites_total": 261,
-"src": "gamecore/wave2/ui/gen/func_8010A8D0.c",
+"src": "game/frontend/func_8010A8D0.c",
 "src_sha": "10dd7b431a45b665d34003b80c19e30fd9fbb958a1b3b90716adbbe563f70a8a"
 },
 "func_8010AEAC": {
@@ -468,7 +468,7 @@
 "mutants": 8,
 "sites_executed": 231,
 "sites_total": 238,
-"src": "gamecore/wave2/ui/gen/func_8010AEAC.c",
+"src": "game/frontend/func_8010AEAC.c",
 "src_sha": "768412adbf55d2a41a5d2e4d24c87b2e462f4a16cb8a25f9fa7fc0efde6e5394"
 },
 "game_results_input": {
@@ -489,7 +489,7 @@
 "mutants": 7,
 "sites_executed": 223,
 "sites_total": 229,
-"src": "gamecore/wave2/ui/gen/game_results_input.c",
+"src": "game/frontend/game_results_input.c",
 "src_sha": "e960d317d8a3331831588e2309b066ee1e6ca709dff0b56d37f5f128ee737e79"
 },
 "input_deadzone_apply": {
@@ -510,7 +510,7 @@
 "mutants": 5,
 "sites_executed": 738,
 "sites_total": 762,
-"src": "gamecore/wave2/ui/gen/input_deadzone_apply.c",
+"src": "game/track/input_deadzone_apply.c",
 "src_sha": "889679a340131a2565ab8168ff003a0070612434b76baa0c24a77e1f173dc653"
 },
 "input_process_controller": {
@@ -531,7 +531,7 @@
 "mutants": 8,
 "sites_executed": 543,
 "sites_total": 543,
-"src": "gamecore/wave2/ui/gen/input_process_controller.c",
+"src": "game/input/input_process_controller.c",
 "src_sha": "99949fbd9cf6a9c4a360f067fced4b222ae291c00d8df8910f00ad20cfb881e3"
 },
 "menu_back": {
@@ -552,7 +552,7 @@
 "mutants": 8,
 "sites_executed": 25,
 "sites_total": 25,
-"src": "gamecore/wave2/ui/gen/menu_back.c",
+"src": "game/save/menu_back.c",
 "src_sha": "4279195db1445af77aba4444654402ec9224830a979af69fbd2299a002e32776"
 },
 "menu_controller_remap": {
@@ -573,7 +573,7 @@
 "mutants": 7,
 "sites_executed": 309,
 "sites_total": 318,
-"src": "gamecore/wave2/ui/gen/menu_controller_remap.c",
+"src": "game/race/menu_controller_remap.c",
 "src_sha": "08e799b0ef7681b83b513b4f029ac3c873b8923526ce81d4ce1ef4f669ac0189"
 },
 "menu_input_process": {
@@ -594,7 +594,7 @@
 "mutants": 8,
 "sites_executed": 109,
 "sites_total": 132,
-"src": "gamecore/wave2/ui/gen/menu_input_process.c",
+"src": "game/frontend/menu_input_process.c",
 "src_sha": "3a7ff40d341c554b9e2f6b5f3d770e6f237d6f5d823cc4e8d1168607a2d12a74"
 },
 "mode_select_handler": {
@@ -615,7 +615,7 @@
 "mutants": 8,
 "sites_executed": 327,
 "sites_total": 359,
-"src": "gamecore/wave2/ui/gen/mode_select_handler.c",
+"src": "game/input/mode_select_handler.c",
 "src_sha": "c45835584011b7b9cf619810f60fa07483b50c3e1e19b9fd4ddc17119d05020f"
 },
 "mode_select_input": {
@@ -657,7 +657,7 @@
 "mutants": 7,
 "sites_executed": 8,
 "sites_total": 8,
-"src": "gamecore/wave2/ui/gen/object_bytes_sum_global.c",
+"src": "game/frontend/object_bytes_sum_global.c",
 "src_sha": "f14d369de04d8dcfa6b3999e559fe81d8d675aa54270ba63a400c6759008a7f1"
 },
 "object_create": {
@@ -669,7 +669,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/ui/gen/object_create.c",
+"src": "game/frontend/object_create.c",
 "src_sha": "f70de4c53b5bd3a6209d2237293f8ff0a4d24c2b5cef6041ea2430571b9ef9a9"
 },
 "playgame_state_change": {
@@ -690,7 +690,7 @@
 "mutants": 7,
 "sites_executed": 103,
 "sites_total": 103,
-"src": "gamecore/wave2/ui/gen/playgame_state_change.c",
+"src": "game/modes/playgame_state_change.c",
 "src_sha": "94a8263ef4811c96acdc93eba143ae2e0bb18c1c3ed9ba08b7e5e6f45c79fff3"
 },
 "records_screen": {
@@ -711,7 +711,7 @@
 "mutants": 6,
 "sites_executed": 16,
 "sites_total": 16,
-"src": "gamecore/wave2/ui/gen/records_screen.c",
+"src": "game/save/records_screen.c",
 "src_sha": "7b72d12c64023175bcee24228292625690a8ac3cb471ce73d52f18ff1d99b26d"
 },
 "replay_save_prompt": {
@@ -732,7 +732,7 @@
 "mutants": 8,
 "sites_executed": 108,
 "sites_total": 108,
-"src": "gamecore/wave2/ui/gen/replay_save_prompt.c",
+"src": "game/frontend/replay_save_prompt.c",
 "src_sha": "9a7b2ea49c4712df3e418a562f74901a6b84ff511990a58a54058c4a0f5a9b02"
 },
 "save_write_data": {
@@ -753,7 +753,7 @@
 "mutants": 7,
 "sites_executed": 98,
 "sites_total": 98,
-"src": "gamecore/wave2/ui/gen/save_write_data.c",
+"src": "game/save/save_write_data.c",
 "src_sha": "0692b02677e2bcfc0244f4709bd12ca912e6695356d530cf43c5b8ecb55bdfcc"
 },
 "slot_state_setup": {
@@ -774,7 +774,7 @@
 "mutants": 8,
 "sites_executed": 13,
 "sites_total": 13,
-"src": "gamecore/wave2/ui/gen/slot_state_setup.c",
+"src": "game/frontend/slot_state_setup.c",
 "src_sha": "6049858b1e7c241111a89a8401c9b50e5941b6d6ccccf2ce6b5593e75f9af0d6"
 },
 "stunt_combo_display": {
@@ -795,7 +795,7 @@
 "mutants": 8,
 "sites_executed": 156,
 "sites_total": 998,
-"src": "gamecore/wave2/ui/gen/stunt_combo_display.c",
+"src": "game/race/stunt_combo_display.c",
 "src_sha": "f2af92184fc690cf1cf9ea72ef09a9aee45e5748e647293324ab498dcaa63e6e"
 },
 "track_render_process": {
@@ -848,7 +848,7 @@
 "mutants": 30,
 "sites_executed": 479,
 "sites_total": 496,
-"src": "gamecore/wave2/ui/gen/track_render_process.c",
+"src": "game/save/track_render_process.c",
 "src_sha": "f1a5d7c445c6c0182f84e8e189bd07f8da26c6656f7bec4748821fa393b24565"
 }
 }

@@ -26,7 +26,7 @@ def main():
     k, mx = opt('--k', 3), opt('--max', 20)
     budget = opt('--budget', 50000000)
     table = json.load(open(os.path.join(ROOT, 'tools/port/data/functable.json')))
-    man = json.load(open(os.path.join(ROOT, 'game/ported/gen/manifest.json')))['functions']
+    man = json.load(open(os.path.join(ROOT, 'game/tests/oracle/manifest.json')))['functions']
     targets = {n for n, r in man.items() if r.get('compiles') and r.get('subsystem') in discover2.GROUPS}
     by_addr = {v['addr']: n for n, v in table.items()}
     cache = os.path.join(B, 'cov2', 'survey_cache')

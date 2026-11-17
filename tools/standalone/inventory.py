@@ -2,7 +2,7 @@
 """tools/standalone/inventory.py MANIFEST OUT.md LOG... — the docs/074 cartridge-read
 inventory: one row per cartridge range the game reads (ROM range -> purpose -> consumer
 -> resources-folder file), merged from the v2 manifest and RUSH_CARTLOG access logs
-(gamecore/core). A log's runs are named by an optional "NAME=" prefix (e.g.
+(game/core). A log's runs are named by an optional "NAME=" prefix (e.g.
 modes=/tmp/x/cart_modes.log); a row lists every run that touched it, and a resource no
 run touched is marked "loader closure only" (tools/standalone/closure.py proves it
 resolves). Development tool; reads no ROM."""

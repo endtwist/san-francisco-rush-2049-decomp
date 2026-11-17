@@ -7,7 +7,7 @@
 set -e
 export PP_STUB_QUIET=1
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-APP="$ROOT/Rush2049-Mac"; . "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (gamecore default | game; docs/129)
+APP="$ROOT/Rush2049-Mac"; . "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (default game; a scratch copy: tools/refactor/tree.sh)
 B="${GC_BUILD_DIR:-$(gc_tree_default /tmp/snapfree-build9)}/gate"; mkdir -p "$B"
 CF="-O1 -g -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -w -I$GC -I$GC/core $GC_RT_IFLAGS -I$APP/Sources/GameCoreBridge/include"
 cc $CF -Dpp_unported_call=pp_rom_unported_call -Dpp_set_ipa_map=pp_rom_set_ipa_map -c "$GC_RT/pp_fallback_rom.c" -o "$B/rom.o"

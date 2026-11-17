@@ -1,4 +1,4 @@
-# gamecore/battle — STATUS (image B 49/49 complete; docs/047-battle-mode.md, docs/068-battle-completion.md)
+# game/battle — STATUS (image B 49/49 complete; docs/047-battle-mode.md, docs/068-battle-completion.md)
 
 Validation = `test.sh` differential execution: original MIPS (oracle interpreter
 on a real RDRAM dump) vs decompiled C, whole 8 MB RDRAM + return value identical.
@@ -61,7 +61,7 @@ printed by test.sh (COV lines); V2/V3 status and the V1 worklist: docs/068 sec. 
 Totals: image B 49/49 (10 empty + 39 hand ports, all validated); main-image
 battle handlers 3/3 (0x8010C7F4, 0x8010C974, 0x8010D3C0) and battle rules 3
 (0x800F7E30, 0x800F7E70, 0x800C55E4). Registered for pp_call dispatch:
-gamecore/ported/hand/battle_adapters.c (48 entries; 7 IPA image-B internals
+game/battle/battle_adapters.c (48 entries; 7 IPA image-B internals
 are called only from C).
 
 Open outside this lane (docs/068 sec. 1.2, 4.3): the merge of 6 wave-2 ports the

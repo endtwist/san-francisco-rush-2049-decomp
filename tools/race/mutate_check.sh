@@ -1,13 +1,13 @@
 #!/bin/bash
 # Mutation check for the race tests (docs/043 section 4a).
-# Builds the race tests against MUTATED COPIES of gamecore/race/race.c in a
+# Builds the race tests against MUTATED COPIES of game/race/race.c in a
 # temp dir (the real source is never edited) and reports, per mutation,
 # whether test_race (emulator replay) and oracle_race (ROM-vs-C on synthetic
 # states) catch it. Exit 0 iff every mutation marked "must fail" is caught by
 # at least one test and the known-unobservable mutation survives as expected.
 set -u
 R=$(cd "$(dirname "$0")/../.." && pwd)
-G=$R/gamecore
+G=$R/game
 T=$(mktemp -d "${TMPDIR:-/tmp}/race_mut.XXXXXX")
 trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/race/test" "$T/race/fixtures"

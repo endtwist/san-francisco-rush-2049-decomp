@@ -1,10 +1,10 @@
 # gen_cases_fe10_plydraw.py — cases of the players-screen draw 0x80394DD8
-# (gamecore/frontend/fe10_plydraw.c); exec'd by gen_cases_fe10.py with its
+# (game/frontend/fe10_plydraw.c); exec'd by gen_cases_fe10.py with its
 # globals (case, d, out). The player index is the low byte of the caller's
 # outgoing word sp+0 (target argregs "sp+0": args=WORD).
 #
 # Base states: the players-screen emulator dumps (players screen live, state
-# 0x20, player 1 drawn, sub-state 0): gamecore/frontend/fixtures/players.bin.gz,
+# 0x20, player 1 drawn, sub-state 0): game/frontend/fixtures/players.bin.gz,
 # dumps/m64ctl/fr_1200.bin, menu_dl_p1.bin. Every callee (model show / hide,
 # transforms, text objects, colour) runs as ROM code unless noted.
 PD_DUMPS = ['fx:players', 'fr_1200', 'menu_dl_p1']

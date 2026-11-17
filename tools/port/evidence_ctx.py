@@ -3,9 +3,9 @@
 variants of REAL contexts that give a wave-1 function the evidence it lacks.
 
   evidence_ctx.py [--mode vacuous|v2|both] [--names a,b] [--jobs J] [--keep K] [--oracle EXE]
-      -> gamecore/ported/test/cases_gate_evidence.txt   (gating; gather_cases.py globs cases_gate*)
+      -> game/tests/oracle/test/cases_gate_evidence.txt   (gating; gather_cases.py globs cases_gate*)
 
-Targets, from $GCB/ported/report.tsv (the last gamecore/ported/test.sh run):
+Targets, from $GCB/ported/report.tsv (the last game/tests/oracle/test.sh run):
   vacuous  every VACUOUS function: all its differentials agree but the ROM wrote
            0 compared bytes in each (an early-out on the captured state);
   v2       every VALIDATED function below V2: < 80 % ROM branch outcomes, or
@@ -23,7 +23,7 @@ agrees, and it adds evidence:
            line) took, greedily, or it is the first agreeing context on a new
            dump.
 C != ROM on a candidate is printed (FINDING) and NOT written: diagnose it
-(gamecore/ported/test/cases_gate_findings.txt + known_failures.txt NAME@TAG).
+(game/tests/oracle/test/cases_gate_findings.txt + known_failures.txt NAME@TAG).
 """
 import concurrent.futures, json, os, sys
 
@@ -134,15 +134,15 @@ def main():
     if '--batch' in a:
         # wave 2 (docs/059 sec. 13): the batch's shared-driver evidence run
         # (tools/port/w2_evidence.sh) -- its oracle, options, cases and report;
-        # output gamecore/wave2/<batch>/test/cases_gate_evidence.txt, which
+        # output game/tests/oracle_<batch>/test/cases_gate_evidence.txt, which
         # w2_evidence.sh adds to the batch's evidence case set.
         import glob
         bt = a[a.index('--batch') + 1]
         ev = glob.glob(os.path.join(discrim.GCB, 'wave2-%s' % bt, '*', 'evidence', 'report.tsv'))
         if not ev:
-            sys.exit('no evidence run for wave2/%s under %s: run gamecore/wave2/%s/test.sh' % (bt, discrim.GCB, bt))
+            sys.exit('no evidence run for wave2/%s under %s: run game/tests/oracle_%s/test.sh' % (bt, discrim.GCB, bt))
         EVB = os.path.dirname(ev[0])
-        OUT = os.path.join(ROOT, 'gamecore/wave2', bt, 'test/cases_gate_evidence.txt')
+        OUT = os.path.join(ROOT, 'game', 'tests', 'oracle_' + bt, 'test/cases_gate_evidence.txt')
         discrim.OPTS = [x for x in open(os.path.join(EVB, 'opts.txt')).read().split('\n') if x] + \
             ['-z', os.path.join(HERE, 'data/fninfo.tsv'), '-q']
         for kv in open(os.path.join(EVB, 'env.txt')):

@@ -20,12 +20,14 @@ Per candidate (tools/port2/triage.json + extra attempt files found here):
 Output: $GC_BUILD_DIR/wave2-vehicle/cands/<name>/c<k>.c + cands.json.
   gen.py [NAME ...] [-j N]
 """
+import sys as _retired_sys
+_retired_sys.exit('retired: this generator wrote the porting-era gen/ and overrides/ directories, which game/ no longer has (docs/133, docs/138). What it produced is ordinary source in game/<subsystem>/ now: edit it there. tools/port/port.py (the transform) still runs on a single function.')
 import concurrent.futures, glob, json, os, re, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../../..'))
 DECOMP = os.path.join(ROOT, 'SFRush2049-decomp')
-GCB = os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'gamecore-build'))
+GCB = os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'game-build'))
 BUILD = os.path.join(GCB, 'wave2-vehicle')
 CANDS = os.path.join(BUILD, 'cands')
 sys.dont_write_bytecode = True
@@ -154,7 +156,7 @@ def postpass(code, sym, fn, cand, mode):
            ' *   function : %s\n *   ROM addr : 0x%08X   size: %d bytes   image: game\n'
            ' *   source   : SFRush2049-decomp/%s : %s  (%s, NOT byte-matched; %s)\n'
            ' *   generator: %s + tools/port2/vehicle pre/post-pass\n'
-           ' * Accepted only on oracle behavioural identity (gamecore/wave2/vehicle/test.sh). */\n'
+           ' * Accepted only on oracle behavioural identity (game/tests/oracle_vehicle/test.sh). */\n'
            % (name, addr, fn['size'], cand['path'], sym, cand['kind'], mode, P.GEN_VERSION))
     return hdr + code[code.index('#include "pp_rt.h"'):]
 

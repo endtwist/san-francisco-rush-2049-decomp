@@ -1,4 +1,4 @@
-# gamecore/modes — STATUS (docs/048-stunt-ghost-save.md)
+# game/modes — STATUS (docs/048-stunt-ghost-save.md)
 
 `test.sh` builds `test_modes.c` + `stunt.c` + `ghost.c` + `pak.c` + core and must print 11 PASS lines.
 

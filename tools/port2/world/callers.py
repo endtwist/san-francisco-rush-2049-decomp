@@ -7,7 +7,7 @@ ROOT = os.path.abspath(os.path.join(HERE, '../../..'))
 t = json.load(open(os.path.join(ROOT, 'tools/port/data/functable.json')))
 fs = sorted((v['addr'], v['size'], k) for k, v in t.items())
 starts = [f[0] for f in fs]
-d = gzip.open(os.path.join(ROOT, 'gamecore/battle/fixtures/race_t1.bin.gz')).read()
+d = gzip.open(os.path.join(ROOT, 'game/battle/fixtures/race_t1.bin.gz')).read()
 md = capstone.Cs(capstone.CS_ARCH_MIPS, capstone.CS_MODE_MIPS32 | capstone.CS_MODE_BIG_ENDIAN)
 lo, hi = fs[0][0], fs[-1][0] + fs[-1][1]
 for n in sys.argv[1:]:

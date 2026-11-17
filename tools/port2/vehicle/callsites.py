@@ -4,7 +4,7 @@ instructions before it (argument setup), disassembled by mdis2's engine."""
 import gzip, json, os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '../../..'))
 t = json.load(open(os.path.join(ROOT, 'tools/port/data/functable.json')))
-d = gzip.open(os.path.join(ROOT, 'gamecore/battle/fixtures/race_t1.bin.gz')).read()
+d = gzip.open(os.path.join(ROOT, 'game/battle/fixtures/race_t1.bin.gz')).read()
 a = t[sys.argv[1]]['addr']; N = int(sys.argv[2]) if len(sys.argv) > 2 else 10
 for k, v in sorted(t.items(), key=lambda x: x[1]['addr']):
     for pc in range(v['addr'], v['addr'] + v['size'], 4):

@@ -1,5 +1,5 @@
 #!/bin/bash
-# gamecore/crash/test/run_crash.sh — build + run the crash10 ROM-vs-C oracle (docs/078) over
+# game/crash/test/run_crash.sh — build + run the crash10 ROM-vs-C oracle (docs/078) over
 # the real-state and designed case files test/cases_crash_*.txt.
 #   CRASH_MUTATION=1  also run the mutation check (test/mutate_crash.py)
 #   ONLY=name[,name]  restrict to targets

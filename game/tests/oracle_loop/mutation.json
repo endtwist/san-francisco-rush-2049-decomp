@@ -14,7 +14,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 68,
-  "source": "gamecore/wave2/loop/overrides/RaceStateMachine_Update.c"
+  "source": "game/race/RaceStateMachine_Update.c"
  },
  "arb_rate_set": {
   "body_lines": 23,
@@ -31,7 +31,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 93,
-  "source": "gamecore/wave2/loop/gen/arb_rate_set.c"
+  "source": "game/camera/arb_rate_set.c"
  },
  "debug_stats": {
   "body_lines": 51,
@@ -48,7 +48,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 6,
-  "source": "gamecore/wave2/loop/gen/debug_stats.c"
+  "source": "game/frontend/debug_stats.c"
  },
  "entity_iterate": {
   "body_lines": 24,
@@ -65,7 +65,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 44,
-  "source": "gamecore/wave2/loop/overrides/entity_iterate.c"
+  "source": "game/objects/entity_iterate.c"
  },
  "entity_process_main": {
   "body_lines": 113,
@@ -82,7 +82,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 25,
-  "source": "gamecore/wave2/loop/gen/entity_process_main.c"
+  "source": "game/objects/entity_process_main.c"
  },
  "fp_call_wrapper": {
   "body_lines": 7,
@@ -94,7 +94,7 @@
   ],
   "mutants": 1,
   "sites_on_executed": 1,
-  "source": "gamecore/wave2/loop/gen/fp_call_wrapper.c"
+  "source": "game/memory/fp_call_wrapper.c"
  },
  "func_8008AD6C": {
   "body_lines": 21,
@@ -111,7 +111,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 7,
-  "source": "gamecore/wave2/loop/gen/func_8008AD6C.c"
+  "source": "game/render/func_8008AD6C.c"
  },
  "func_80090308": {
   "body_lines": 74,
@@ -128,7 +128,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 314,
-  "source": "gamecore/wave2/loop/gen/func_80090308.c"
+  "source": "game/objects/func_80090308.c"
  },
  "func_80096CA8": {
   "body_lines": 108,
@@ -145,7 +145,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 155,
-  "source": "gamecore/wave2/loop/gen/func_80096CA8.c"
+  "source": "game/memory/func_80096CA8.c"
  },
  "func_80097164": {
   "body_lines": 64,
@@ -162,7 +162,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 42,
-  "source": "gamecore/wave2/loop/gen/func_80097164.c"
+  "source": "game/memory/func_80097164.c"
  },
  "func_800979A0": {
   "body_lines": 20,
@@ -178,7 +178,7 @@
   ],
   "mutants": 5,
   "sites_on_executed": 5,
-  "source": "gamecore/wave2/loop/gen/func_800979A0.c"
+  "source": "game/audio/func_800979A0.c"
  },
  "func_800988D8": {
   "body_lines": 97,
@@ -195,7 +195,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 81,
-  "source": "gamecore/wave2/loop/gen/func_800988D8.c"
+  "source": "game/audio/func_800988D8.c"
  },
  "func_80098FB8": {
   "body_lines": 78,
@@ -212,7 +212,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 69,
-  "source": "gamecore/wave2/loop/overrides/func_80098FB8.c"
+  "source": "game/audio/func_80098FB8.c"
  },
  "func_8009F058": {
   "body_lines": 599,
@@ -229,7 +229,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 703,
-  "source": "gamecore/wave2/loop/gen/func_8009F058.c"
+  "source": "game/render/func_8009F058.c"
  },
  "func_800A3640": {
   "body_lines": 31,
@@ -246,7 +246,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 29,
-  "source": "gamecore/wave2/loop/gen/func_800A3640.c"
+  "source": "game/save/func_800A3640.c"
  },
  "func_800A5A40": {
   "body_lines": 19,
@@ -263,7 +263,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 35,
-  "source": "gamecore/wave2/loop/gen/func_800A5A40.c"
+  "source": "game/camera/func_800A5A40.c"
  },
  "func_800A79F4": {
   "body_lines": 61,
@@ -280,7 +280,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 59,
-  "source": "gamecore/wave2/loop/gen/func_800A79F4.c"
+  "source": "game/hud/func_800A79F4.c"
  },
  "func_800B4FB0": {
   "body_lines": 75,
@@ -297,7 +297,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 40,
-  "source": "gamecore/wave2/loop/overrides/func_800B4FB0.c"
+  "source": "game/frontend/func_800B4FB0.c"
  },
  "func_800B5688": {
   "body_lines": 37,
@@ -314,7 +314,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 16,
-  "source": "gamecore/wave2/loop/gen/func_800B5688.c"
+  "source": "game/render/func_800B5688.c"
  },
  "func_800B9740": {
   "body_lines": 41,
@@ -331,7 +331,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 60,
-  "source": "gamecore/wave2/loop/gen/func_800B9740.c"
+  "source": "game/track/func_800B9740.c"
  },
  "func_800C813C": {
   "body_lines": 151,
@@ -365,7 +365,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 25,
-  "source": "gamecore/wave2/loop/gen/func_800D11BC.c"
+  "source": "game/physics/func_800D11BC.c"
  },
  "func_800D5A04": {
   "body_lines": 41,
@@ -382,7 +382,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 23,
-  "source": "gamecore/wave2/loop/gen/func_800D5A04.c"
+  "source": "game/race/func_800D5A04.c"
  },
  "func_800D6160": {
   "body_lines": 35,
@@ -399,7 +399,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 17,
-  "source": "gamecore/wave2/loop/gen/func_800D6160.c"
+  "source": "game/audio/func_800D6160.c"
  },
  "func_800D63EC": {
   "body_lines": 31,
@@ -416,7 +416,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 90,
-  "source": "gamecore/wave2/loop/gen/func_800D63EC.c"
+  "source": "game/audio/func_800D63EC.c"
  },
  "func_800D6530": {
   "body_lines": 18,
@@ -433,7 +433,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 21,
-  "source": "gamecore/wave2/loop/gen/func_800D6530.c"
+  "source": "game/audio/func_800D6530.c"
  },
  "func_800D6914": {
   "body_lines": 90,
@@ -450,7 +450,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 415,
-  "source": "gamecore/wave2/loop/gen/func_800D6914.c"
+  "source": "game/audio/func_800D6914.c"
  },
  "func_800D7634": {
   "body_lines": 246,
@@ -484,7 +484,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 15,
-  "source": "gamecore/wave2/loop/gen/func_800DA0BC.c"
+  "source": "game/frontend/func_800DA0BC.c"
  },
  "func_800DB1E0": {
   "body_lines": 91,
@@ -501,7 +501,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 28,
-  "source": "gamecore/wave2/loop/overrides/func_800DB1E0.c"
+  "source": "game/frontend/func_800DB1E0.c"
  },
  "func_800DE45C": {
   "body_lines": 90,
@@ -518,7 +518,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 305,
-  "source": "gamecore/wave2/loop/gen/func_800DE45C.c"
+  "source": "game/frontend/func_800DE45C.c"
  },
  "func_800E7FA0": {
   "body_lines": 135,
@@ -535,7 +535,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 144,
-  "source": "gamecore/wave2/loop/gen/func_800E7FA0.c"
+  "source": "game/physics/func_800E7FA0.c"
  },
  "func_800E847C": {
   "body_lines": 231,
@@ -552,7 +552,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 768,
-  "source": "gamecore/wave2/loop/gen/func_800E847C.c"
+  "source": "game/cars/func_800E847C.c"
  },
  "func_800EB028": {
   "body_lines": 116,
@@ -569,7 +569,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 123,
-  "source": "gamecore/wave2/loop/overrides/func_800EB028.c"
+  "source": "game/camera/func_800EB028.c"
  },
  "func_800EB90C": {
   "body_lines": 188,
@@ -586,7 +586,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 184,
-  "source": "gamecore/wave2/loop/gen/func_800EB90C.c"
+  "source": "game/camera/func_800EB90C.c"
  },
  "func_800EF288": {
   "body_lines": 42,
@@ -603,7 +603,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 12,
-  "source": "gamecore/wave2/loop/overrides/func_800EF288.c"
+  "source": "game/hud/func_800EF288.c"
  },
  "func_800F0914": {
   "body_lines": 59,
@@ -620,7 +620,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 31,
-  "source": "gamecore/wave2/loop/overrides/func_800F0914.c"
+  "source": "game/frontend/func_800F0914.c"
  },
  "func_800F0F44": {
   "body_lines": 55,
@@ -654,7 +654,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 35,
-  "source": "gamecore/wave2/loop/overrides/func_800F1210.c"
+  "source": "game/frontend/func_800F1210.c"
  },
  "func_800F1930": {
   "body_lines": 119,
@@ -671,7 +671,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 100,
-  "source": "gamecore/wave2/loop/gen/func_800F1930.c"
+  "source": "game/save/func_800F1930.c"
  },
  "func_800F207C": {
   "body_lines": 159,
@@ -688,7 +688,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 69,
-  "source": "gamecore/wave2/loop/gen/func_800F207C.c"
+  "source": "game/frontend/func_800F207C.c"
  },
  "func_800F45F8": {
   "body_lines": 58,
@@ -705,7 +705,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 69,
-  "source": "gamecore/wave2/loop/gen/func_800F45F8.c"
+  "source": "game/save/func_800F45F8.c"
  },
  "func_800F87A0": {
   "body_lines": 132,
@@ -739,7 +739,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 88,
-  "source": "gamecore/wave2/loop/overrides/func_80100564.c"
+  "source": "game/frontend/func_80100564.c"
  },
  "func_80106874": {
   "body_lines": 102,
@@ -756,7 +756,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 36,
-  "source": "gamecore/wave2/loop/gen/func_80106874.c"
+  "source": "game/hud/func_80106874.c"
  },
  "func_80106B3C": {
   "body_lines": 46,
@@ -773,7 +773,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 35,
-  "source": "gamecore/wave2/loop/overrides/func_80106B3C.c"
+  "source": "game/hud/func_80106B3C.c"
  },
  "func_80108F40": {
   "body_lines": 66,
@@ -788,7 +788,7 @@
   ],
   "mutants": 4,
   "sites_on_executed": 209,
-  "source": "gamecore/wave2/loop/gen/func_80108F40.c"
+  "source": "game/hud/func_80108F40.c"
  },
  "func_8010A53C": {
   "body_lines": 38,
@@ -805,7 +805,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 29,
-  "source": "gamecore/wave2/loop/overrides/func_8010A53C.c"
+  "source": "game/frontend/func_8010A53C.c"
  },
  "func_8010A7A4": {
   "body_lines": 22,
@@ -822,7 +822,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 7,
-  "source": "gamecore/wave2/loop/overrides/func_8010A7A4.c"
+  "source": "game/frontend/func_8010A7A4.c"
  },
  "func_8010B9C8": {
   "body_lines": 38,
@@ -839,7 +839,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 29,
-  "source": "gamecore/wave2/loop/overrides/func_8010B9C8.c"
+  "source": "game/hud/func_8010B9C8.c"
  },
  "game_late_init": {
   "body_lines": 69,
@@ -856,7 +856,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 67,
-  "source": "gamecore/wave2/loop/gen/game_late_init.c"
+  "source": "game/boot/game_late_init.c"
  },
  "game_results_exit": {
   "body_lines": 94,
@@ -873,7 +873,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 55,
-  "source": "gamecore/wave2/loop/overrides/game_results_exit.c"
+  "source": "game/frontend/game_results_exit.c"
  },
  "game_results_update": {
   "body_lines": 69,
@@ -890,7 +890,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 62,
-  "source": "gamecore/wave2/loop/overrides/game_results_update.c"
+  "source": "game/frontend/game_results_update.c"
  },
  "init_state_continue": {
   "body_lines": 81,
@@ -907,7 +907,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 49,
-  "source": "gamecore/wave2/loop/gen/init_state_continue.c"
+  "source": "game/camera/init_state_continue.c"
  },
  "slot_state_lookup": {
   "body_lines": 14,
@@ -924,7 +924,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 26,
-  "source": "gamecore/wave2/loop/overrides/slot_state_lookup.c"
+  "source": "game/save/slot_state_lookup.c"
  },
  "state_utility": {
   "body_lines": 29,
@@ -941,7 +941,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 6,
-  "source": "gamecore/wave2/loop/gen/state_utility.c"
+  "source": "game/frontend/state_utility.c"
  },
  "world_trigger_activate": {
   "body_lines": 47,
@@ -975,6 +975,6 @@
   ],
   "mutants": 6,
   "sites_on_executed": 8,
-  "source": "gamecore/wave2/loop/gen/world_trigger_check.c"
+  "source": "game/track/world_trigger_check.c"
  }
 }

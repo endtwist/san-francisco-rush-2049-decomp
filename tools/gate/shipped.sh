@@ -16,7 +16,7 @@
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-. "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (gamecore default | game; docs/129)
+. "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (default game; a scratch copy: tools/refactor/tree.sh)
 export GC_BUILD_DIR="${GC_BUILD_DIR:-$(gc_tree_default /tmp/shipped-build)}"
 APP=1; RES="${RUSH_RESOURCES:-}"; LEVELS=()
 while [ $# -gt 0 ]; do

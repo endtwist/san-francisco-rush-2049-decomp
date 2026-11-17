@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""scan_literals_crash.py — no ROM-derived literal tables or constants in gamecore/crash
-(docs/056 sec. 9, docs/078): the checks of gamecore/physics/test/scan_literals.py (float
+"""scan_literals_crash.py — no ROM-derived literal tables or constants in game/crash
+(docs/056 sec. 9, docs/078): the checks of game/physics/test/scan_literals.py (float
 literals must be lui-buildable, no literal tables, no packed constants), run over every
-.c/.h of gamecore/crash (test/ excluded). Exit 1 on any finding."""
+.c/.h of game/crash (test/ excluded). Exit 1 on any finding."""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 GC = os.path.abspath(os.path.join(HERE, '..', '..'))
@@ -16,5 +16,5 @@ for p in sl.files():
     n += 1
     found += sl.scan_text(open(p).read(), os.path.relpath(p, GC))
 for f in found: print('FAIL ' + f)
-print('%s scan_literals: %d files in gamecore/crash, %d findings' % ('PASS' if not found else 'FAIL', n, len(found)))
+print('%s scan_literals: %d files in game/crash, %d findings' % ('PASS' if not found else 'FAIL', n, len(found)))
 sys.exit(1 if found else 0)

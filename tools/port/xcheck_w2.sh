@@ -5,8 +5,8 @@
 # merged production dispatch (docs/071 sec. 1: a hand port wins over the
 # generated/wave-2 port only where it agrees with the ROM). Called by a wave-2
 # batch test.sh AFTER tools/port/w2_evidence.sh (whose relinked objects it
-# reuses): relinks them with the shared driver gamecore/ported/rt/oracle.c, the
-# REAL hand adapters (gamecore/ported/hand: every lane, the hand-port sources
+# reuses): relinks them with the shared driver game/runtime/oracle.c, the
+# REAL hand adapters (the game/*/*_adapters.c registries: every lane, the hand-port sources
 # they need, the host shims) instead of the batch's empty hand stub, and runs
 # the batch's cases of every shadowed function with -x. Exit 1 if any hand port
 # disagrees with the ROM on a line where the batch's port is compared.
@@ -18,14 +18,14 @@ while [ $# -gt 0 ] && [ "$1" != "--" ]; do CASES="$CASES $1"; shift; done
 [ "${1:-}" = "--" ] && shift
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
-. "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (gamecore default | game; docs/129)
+. "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (default game; a scratch copy: tools/refactor/tree.sh)
 GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/$GC_TREE_NAME-build}
 GCB=$(echo "$GCB" | sed 's#//*#/#g; s#/$##')
 E="$B/evidence"; X="$B/xcheck"
 mkdir -p "$X"
 [ -f "$E/objs.txt" ] || { echo "SKIP wave2/$BATCH xcheck: no evidence build ($E/objs.txt)"; exit 0; }
 PB="$GCB/ported"
-# the production hand objects (built by gamecore/ported's lib target)
+# the production hand objects (built by game/runtime's lib target)
 make -s -C "$GC_PROD" GC_BUILD_DIR="$GCB" lib >/dev/null 2>"$X/make.log" || { echo "FAIL wave2/$BATCH xcheck: ported lib build"; exit 1; }
 HOBJS=$(ls "$PB"/obj/hand/*.o "$PB"/obj/gen_hand/hand_discovered.o)
 # hand-port sources (HAND_SRCS) + shim deps, compiled by the ported Makefile under host/ (core/ excluded:

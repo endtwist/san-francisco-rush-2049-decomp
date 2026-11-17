@@ -4,16 +4,16 @@
 set -eu
 H=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$H/../../.." && pwd)
-GC=$ROOT/gamecore
+GC=$ROOT/game
 GCB=${GC_BUILD_DIR:-/tmp/audio-build6}
 O=$GCB/audio-boot
 mkdir -p "$O"
-make -s -C "$GC/ported" lib GC_BUILD_DIR="$GCB" >/dev/null
-# BOOT_DIR: an alternative copy of gamecore/boot (experiments for the boot lane, e.g. the AI interrupt
+make -s -C "$GC/runtime" lib GC_BUILD_DIR="$GCB" >/dev/null
+# BOOT_DIR: an alternative copy of game/boot (experiments for the boot lane, e.g. the AI interrupt
 # proposal tools/audio/boot/boot_ai_event.patch); OUT: binary name
 BD=${BOOT_DIR:-$GC/boot}
 OUTB=${OUT:-bootaudio}
-CF="-O2 -g -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w -I$GC/ported/rt -I$GC/ported -I$GC/core -I$BD -I$GC"
+CF="-O2 -g -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w -I$GC/runtime -I$GC/core -I$BD -I$GC"
 # the boot sources exactly as the playable runner links them (tools/playable/run SRCS=, minus run.c)
 BOOT=$(grep '^SRCS=' "$ROOT/tools/playable/run" | head -1 | sed 's/^SRCS="//; s/"$//' | tr ' ' '\n' | grep -v 'run\.c$' | sed "s#\$GC/boot#$BD#g; s#\$GC#$GC#g" | tr '\n' ' ')
 cc $CF -o "$O/$OUTB" "$H/bootaudio.c" $BOOT \

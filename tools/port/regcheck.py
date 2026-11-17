@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """tools/port/regcheck.py DISPATCH.tsv MERGE_SOURCES.mk — static half of the
 registry conflict check (docs/071 sec. 4). The runtime half is
-gamecore/ported/test/regcheck.c (duplicate addresses, duplicate hand
+game/tests/oracle/test/regcheck.c (duplicate addresses, duplicate hand
 registrations, hand-vs-registry signature), which writes DISPATCH.tsv.
 
 Checks, each an ERROR unless allow-listed in tools/port/data/regcheck_allow.txt:
@@ -13,7 +13,7 @@ Checks, each an ERROR unless allow-listed in tools/port/data/regcheck_allow.txt:
             value read from a void port: the port returns 0 where the ROM leaves a
             register)
   HANDRET   CALLRET in the hand-port lanes (frontend, boot, crash, track, race ...: the HAND_SRCS of
-            ported/hand/*_adapters.mk and gamecore/boot/*.c), including calls through a file's own
+            ported/hand/*_adapters.mk and game/boot/*.c), including calls through a file's own
             wrapper macros (`#define CI(addr, sig, ...) pp_call_i(addr, sig, ...)`): a value read from a
             void port is 0 in production, while the lane's own oracle ran the callee as ROM code and saw
             the ROM's v0 (the engine_rpm_calc bug, docs/135)
@@ -51,7 +51,7 @@ import os, re, sys, glob
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
-GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
+GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'game')   # the tree: game (default) | a path to a scratch copy (tools/refactor/tree.sh)
 GCN = os.path.basename(os.path.normpath(GCT))
 GC = GCT
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))

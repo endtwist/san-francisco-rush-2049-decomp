@@ -5,7 +5,7 @@ entry attract_or_transition ${W2CAP}/dense/attract_or_transition_0.bin.gz ${W2CA
 entry attract_or_transition ${W2CAP}/dense/attract_or_transition_0.bin.gz ${W2CAP}/dense/attract_or_transition_0.regs patch=w:80161380:1  # C2: mode word 0x80161380 = 1
 entry attract_or_transition ${W2CAP}/dense/attract_or_transition_0.bin.gz ${W2CAP}/dense/attract_or_transition_0.regs patch=w:80161380:3  # C2: mode word 0x80161380 = 3
 entry attract_or_transition ${W2CAP}/dense/attract_or_transition_0.bin.gz ${W2CAP}/dense/attract_or_transition_0.regs patch=w:8002AFC0:FFFFFEC0,w:8002AFC4:FFFFFF20  # C2: negative screen width/height, layout 0
-direct attract_or_transition ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz patch=w:8002AFC0:FFFFFEC0,w:8002AFC4:FFFFFF20  # C2: negative screen width/height, layout 1 (battle split)
+direct attract_or_transition ${ROOT}/game/battle/fixtures/battle_k1.bin.gz patch=w:8002AFC0:FFFFFEC0,w:8002AFC4:FFFFFF20  # C2: negative screen width/height, layout 1 (battle split)
 entry attract_or_transition ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/attract_or_transition_5.bin.gz ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/attract_or_transition_5.regs patch=w:8002AFC0:FFFFFEC0,w:8002AFC4:FFFFFF20  # C2: negative screen width/height, layout 2 (3-player race)
 # debug_collision: the init arm counter wraps (os=1: the libultra stub set, a blocking receive in the callees), the exit request, the button / deadline exits (deadline = 0x8002EB9C - 0x8002EB64 < 1)
 entry debug_collision ${W2CAP}/effect/debug_collision_0.bin.gz ${W2CAP}/effect/debug_collision_0.regs os=1 patch=h:80114158:5  # C2: init arm, frame counter 5 -> 6: wraps at 6

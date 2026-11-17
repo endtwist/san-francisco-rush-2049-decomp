@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """mdisasm.py ADDR|NAME [SIZE] [--dump PATH] — capstone MIPS32 BE disassembly of ROM code
-resident in a real RDRAM dump (default gamecore/battle/fixtures/race_t1.bin.gz).
+resident in a real RDRAM dump (default game/battle/fixtures/race_t1.bin.gz).
 NAME/SIZE are looked up in tools/port2/batches/musyx.txt and tools/port2/musyx/batch_engine.txt."""
 import gzip, os, sys, capstone
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../../..'))
 a = sys.argv[1:]
-dump = a[a.index('--dump') + 1] if '--dump' in a else os.path.join(ROOT, 'gamecore/battle/fixtures/race_t1.bin.gz')
+dump = a[a.index('--dump') + 1] if '--dump' in a else os.path.join(ROOT, 'game/battle/fixtures/race_t1.bin.gz')
 a = [x for i, x in enumerate(a) if x != '--dump' and (i == 0 or a[i - 1] != '--dump')]
 size = None
 try:

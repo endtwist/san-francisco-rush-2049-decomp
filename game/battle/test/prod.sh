@@ -1,5 +1,5 @@
 #!/bin/bash
-# gamecore/battle/test/prod.sh — production battle build check (docs/068):
+# game/battle/test/prod.sh — production battle build check (docs/068):
 # battle_adapters.c (battle sources, BX_ON_PP) + gamecore/ported production
 # library; lists how every battle external resolves and smoke-runs the frame.
 #

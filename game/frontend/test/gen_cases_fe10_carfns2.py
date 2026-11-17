@@ -1,6 +1,6 @@
 # gen_cases_fe10_carfns2.py — cases of the car-select per-frame function
 # 0x8039EF08 and its overlay callees 0x80390DCC / 0x80390BC0 / 0x8039ED20 /
-# 0x8039E444 / 0x80390A28 (lane fe10, docs/076; gamecore/frontend/fe10_carfns2.c);
+# 0x8039E444 / 0x80390A28 (lane fe10, docs/076; game/frontend/fe10_carfns2.c);
 # exec'd by gen_cases_fe10.py with its globals (case, d, out).
 # State: the car-select fixture (fx:car: one player, attract, mode 0, car 2,
 # 13-entry car list, model slots of car 2 / 28 shown, sound records 0 / 1 in

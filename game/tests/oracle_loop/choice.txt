@@ -1,4 +1,4 @@
-# gamecore/wave2/loop/choice.txt — chosen source per function (tools/port2/loop/pick.py).
+# game/tests/oracle_loop/choice.txt — chosen source per function (tools/port2/loop/pick.py).
 # NAME K VERDICT pass/total  [note]   K = candidate index in tools/port2/batches/loop.txt;
 # K=override: hand fix in overrides/NAME.c (kept by pick.py); K=- : no usable C yet.
 func_8008AD6C 2 PASS 192/192 

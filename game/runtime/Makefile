@@ -1,5 +1,5 @@
 # game/runtime/Makefile — the production port library and the wave-1 validation builds (docs/058, docs/071,
-# docs/133: the subsystem layout; this was gamecore/ported/Makefile).
+# docs/133: the subsystem layout; this was game/runtime/Makefile).
 #
 #   make            -> $(BUILD)/libgamecore_ported.a   THE PRODUCTION LIBRARY (docs/071):
 #                      the merged registry (registry_prod.c, one entry per ROM address) and every port it

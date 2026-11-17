@@ -2,7 +2,7 @@
 """mutate_physai.py CASES [--only t1,t2] [--per N] [--jobs J]
 
 Mutation check of the physai hand ports (docs/067), method of
-gamecore/race/test/mutate_hand.py (docs/064) and tools/port/mutgate.py
+game/race/test/mutate_hand.py (docs/064) and tools/port/mutgate.py
 (docs/059 sec. 4): for each hand-port source (one ROM function per file),
 mutants = one operator at one site of the function body (comments, #defines
 and the header excluded), at most --per (default 16) per function, spread
@@ -41,7 +41,7 @@ CFLAGS = "-O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -w".spli
 
 
 def incs():
-    return ["-I" + GC, "-I" + GC + "/core", "-I" + GC + "/ported/rt"]
+    return ["-I" + GC, "-I" + GC + "/core", "-I" + GC + "/runtime"]
 
 
 def all_srcs():
@@ -99,8 +99,8 @@ def main():
     a = ap.parse_args()
     scratch = os.path.join(os.environ.get("GC_BUILD_DIR", "/tmp/physai-build"), "mut")
     os.makedirs(scratch, exist_ok=True)
-    rt = GC + "/ported/rt/"
-    maps = ["-m", GC + "/ported/test/capture_maps.txt", "-m", HERE + "/ipa_maps_physai.txt"]
+    rt = GC + "/runtime/"
+    maps = ["-m", GC + "/tests/oracle/test/capture_maps.txt", "-m", HERE + "/ipa_maps_physai.txt"]
     # objects of every source once
     objs = {}
     for s in all_srcs():

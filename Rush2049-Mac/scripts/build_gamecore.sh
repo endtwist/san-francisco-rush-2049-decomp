@@ -1,21 +1,18 @@
 #!/bin/bash
 # Rush2049-Mac/scripts/build_gamecore.sh — builds ONE static library with all
-# of gamecore that the app links (docs/061 sec 2). Sources are NOT copied into
-# the app: they are compiled in place from ../gamecore by gamecore's own
+# of the game code that the app links (docs/061 sec 2). Sources are NOT copied into
+# the app: they are compiled in place from ../game by game's own
 # Makefiles; this script only merges the resulting archives.
 #
-#   gamecore/Makefile          -> libgamecore.a          (hand ports: core, physics,
-#                                                        race, hud, input, track, ...)
-#   gamecore/ported/Makefile   -> libgamecore_ported.a   (wave 1, 917 matched fns +
-#                                                        pp runtime + LOUD stub fallback)
-#                                                        (merged registry since docs/071:
-#                                                        wave 1 + wave 2 + hand adapter lanes)
+#   game/Makefile          -> libgamecore.a          (hand ports: core, physics,
+#                                                      race, hud, input, track, ...)
+#   game/runtime/Makefile  -> libgamecore_ported.a   (the ported functions + pp runtime + LOUD stub fallback:
+#                                                      the ONE merged registry, wave 1 + wave 2 + hand adapter lanes)
 #
-# Output: Rush2049-Mac/.gamecore/libgamecore_app.a (Package.swift links it).
-# Intermediates: $GC_BUILD_DIR (default /tmp/app-build).
-# Tree: $GC_TREE (tools/refactor/tree.sh, docs/129): gamecore (default, the frozen reference) or game (the
-# updated version). Another tree builds into /tmp/app-build-<tree> and .gamecore-<tree>/; build the app with the
-# same GC_TREE set (Package.swift reads it): GC_TREE=game ./build.sh
+# Output: Rush2049-Mac/.gamecore-game/libgamecore_app.a (Package.swift links it).
+# Intermediates: $GC_BUILD_DIR (default /tmp/app-build-game).
+# Tree: $GC_TREE (tools/refactor/tree.sh): game (default) or a path to a scratch copy; another tree builds
+# into /tmp/app-build-<tree> and .gamecore-<tree>/. Build the app with the same GC_TREE set (Package.swift reads it).
 set -euo pipefail
 APP="$(cd "$(dirname "$0")/.." && pwd)"
 ROOT="$(cd "$APP/.." && pwd)"
@@ -28,19 +25,19 @@ mkdir -p "$OUT" "$B/app"
 J=${JOBS:-8}
 
 echo "[gamecore] hand ports"
-# gamecore/Makefile does not track headers: an edited gamecore/render header
+# game/Makefile does not track headers: an edited game/render header
 # (rdl.h / rdl_internal.h change RdlFrame / RdlCtx layouts) must rebuild every
 # render object, or stale objects with the old layout get linked
 for h in "$GC"/render/*.h; do
   for o in "$B"/lib/obj/render/*.o; do [ -f "$o" ] && [ "$h" -nt "$o" ] && rm -f "$o"; done
 done
-# gamecore units that run on the ported runtime (render/rdl_live.c, audio/...)
+# game units that run on the ported runtime (render/rdl_live.c, audio/...)
 # include pp_rt.h: give libgamecore the runtime include dir (CSTD is the one
 # Makefile variable that is appended to CFLAGS and may be set from here)
 make -s -C "$GC" BUILD="$B/lib" CSTD="-std=gnu11 $GC_RT_IFLAGS" -j$J lib >/dev/null 2>"$B/app/make_lib.log" || { cat "$B/app/make_lib.log"; exit 1; }
 echo "[gamecore] wave 1 (ported)"
-# ported/Makefile does not track sources an adapter unit #includes from another
-# directory (render_adapters.c -> gamecore/render/rdl_hud.c): drop stale objects
+# runtime/Makefile does not track sources an adapter unit #includes from another
+# directory (render_adapters.c -> game/render/rdl_hud.c): drop stale objects
 for pair in render:render/rdl_hud.c; do
   k=${pair%%:*}; src=$GC/${pair#*:}; o="$B/ported/obj/hand/${k}_adapters.o"
   [ -f "$o" ] && [ "$src" -nt "$o" ] && rm -f "$o"

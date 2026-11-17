@@ -45,12 +45,12 @@ Licenses:
 
 ## Notes
 
-- Sources read (local, read-only): docs/040 (sections A.1 and B.1), docs/034, docs/041 section 4.1 (mipsi ROM oracle), docs/046, docs/051, gamecore/README.md, gamecore/core/core.h, SFRush2049-decomp/CLAUDE.md, SFRush2049-decomp/docs/plans/2026-10-06-frontier-handoff.md (929/1216 game, 399/668 static).
+- Sources read (local, read-only): docs/040 (sections A.1 and B.1), docs/034, docs/041 section 4.1 (mipsi ROM oracle), docs/046, docs/051, game/README.md, game/core/core.h, SFRush2049-decomp/CLAUDE.md, SFRush2049-decomp/docs/plans/2026-10-06-frontier-handoff.md (929/1216 game, 399/668 static).
 - Sources read from the pre-existing n64hub/rush-2049-recomp tree at /tmp/rush-recomp (commit 046ecae2): README.md, CLAUDE.md, us.toml, musyx.toml, patches.toml, src/code_loading.cpp, src/register_overlays.cpp, src/gsm_decoder.cpp, src/musyx_hle.cpp, tools/gen_syms.py, docs/ruled-out.md. Its submodules are empty there.
 - Sources read via gh api: N64Recomp README and include/recomp.h (the MEM_W/MEM_H/MEM_B macros), N64ModernRuntime README, rt64 README (Metal and macOS listed), Zelda64Recomp latest release (v1.2.2 includes a macOS zip), bryantmh/rush2recompiled docs/BUILDING.md, and repo license metadata.
 - Open risk: the n64hub port has no native macOS target, and its runtime-patches (for example rt64-0008 view test, rt64-0011 see-through sort) are unverified on RT64's Metal backend. A 1-week spike settles this.
 - Spike pass criteria: (1) a native macOS build with RT64 Metal drives the Track 1 attract race; (2) shadow-calling gamecore car_integrate in place of func_800D0424 is byte-identical in the 0x80140000..0x80160000 window on every call. Stop if either fails.
-- Memory bridge: the recomp's RDRAM is native 32-bit words with ^2/^3 for sub-word access, while gamecore uses a de-swapped big-endian image behind accessors. A 'recomp' build flavour of gamecore/core/core.c is needed, plus an audit of raw RDRAM memcpys into structs with sub-word fields.
+- Memory bridge: the recomp's RDRAM is native 32-bit words with ^2/^3 for sub-word access, while gamecore uses a de-swapped big-endian image behind accessors. A 'recomp' build flavour of game/core/core.c is needed, plus an audit of raw RDRAM memcpys into structs with sub-word fields.
 - rush2recompiled contains src/rush2049/track2049.cpp, which ports a 2049 track into Rush 2. It has no license, so facts only.
 - Ask the owner before any spike: will the harness stay dev-only, GPLv3 and outside the product tree (recommended), or should licensing be settled first? The rebuild project has no license file.
 - Proposed report path: /Users/joshuagross/Source/rush-2149-rebuild/tools/plan/n64recomp/REPORT.md. The Write was refused by the harness and the empty directory was removed. Re-issue the Write from a context that permits it if the file is required.

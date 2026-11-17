@@ -1,4 +1,4 @@
-/* tools/render/test_blend_mid.c — draw-time HLE interpolation (gamecore/render
+/* tools/render/test_blend_mid.c — draw-time HLE interpolation (game/render
  * rdl_blend.c, docs/065 sec. 17) at mid-points t in (0, 1), against an
  * INDEPENDENT reference (docs/061 P7).
  *

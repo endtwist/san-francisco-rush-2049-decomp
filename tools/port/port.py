@@ -80,7 +80,7 @@ def dump_image():
     global _IMG
     if _IMG is None:
         import gzip
-        d = gzip.open(os.path.join(ROOT, 'gamecore/battle/fixtures/race_t1.bin.gz')).read()
+        d = gzip.open(os.path.join(ROOT, 'game/battle/fixtures/race_t1.bin.gz')).read()
         _IMG = d[IMG_LO:IMG_HI]
     return _IMG
 

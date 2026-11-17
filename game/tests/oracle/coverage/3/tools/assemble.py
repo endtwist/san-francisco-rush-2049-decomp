@@ -4,7 +4,7 @@ the selection outputs (choose.py / fuzzdirect.py / ipafit.py / pokefuzz.py).
 
   assemble.py BASE.json PERTURBED.json FINDINGS.json [EXTRA_CASES.txt]
 
-Writes (all under gamecore/ported/coverage/3/):
+Writes (all under game/tests/oracle/coverage/3/):
   cases_real.txt       capture cases on real dumps (standard oracle format;
                        args= only where an IPA map was identified)
   cases_direct.txt     direct cases on real dumps, ROM-harvested argument vectors

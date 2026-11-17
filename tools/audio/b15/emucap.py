@@ -4,7 +4,7 @@ oracle. Copy of the lane-b13a capture driver (docs/095): runs a session (tools/a
 tools/coverage/sessions/NAME.txt) from power-on in the cov10 frontend + harvest10 entry-capture core (private copy
 /tmp/m64-harvest-b13a, tools/harvest/emu/build.sh), with the functions of V1A_TARGETS (comma list of addresses)
 armed. Output dumps/b15a/emu/<NAME>/ (cap/*.bin.gz + .regs + manifest.tsv, trace.log); the case lines of
-gamecore/wave2/musyx/test/cases_designed_audio15_v1a.txt name these captures (they SKIP when dumps/ is absent).
+game/tests/oracle_musyx/test/cases_designed_audio15_v1a.txt name these captures (they SKIP when dumps/ is absent).
   V1A_TARGETS=0x80010C68,0x800143C0,... python3 tools/audio/b15/emucap.py audio15_boot"""
 import json, os, re, shutil, subprocess, sys, time
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))

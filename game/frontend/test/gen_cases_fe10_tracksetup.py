@@ -1,5 +1,5 @@
 # gen_cases_fe10_tracksetup.py — cases of the SELECT TRACK set-up group
-# (gamecore/frontend/fe10_tracksetup.c); exec'd by gen_cases_fe10.py with its
+# (game/frontend/fe10_tracksetup.c); exec'd by gen_cases_fe10.py with its
 # globals (case, GFX, ATTR, VENUE, MODE, NPL, REC, PROF0, OPT).
 #
 # Base state: the SELECT TRACK dump (fx:track: attract, mode 0, 1 player,

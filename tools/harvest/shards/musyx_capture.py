@@ -29,8 +29,8 @@ HDR = re.compile(r'function\s*:\s*(\S+)\s+ROM addr\s+0x([0-9A-Fa-f]{8})\s+size\s
 def fninfo():
     out = _orig()
     added = 0
-    for p in (glob.glob(os.path.join(ROOT, 'gamecore/wave2/musyx/overrides/*.c')) +
-              glob.glob(os.path.join(ROOT, 'gamecore/wave2/musyx/gen/*.c'))):
+    for p in (glob.glob(os.path.join(ROOT, 'game/tests/oracle_musyx/overrides/*.c')) +
+              glob.glob(os.path.join(ROOT, 'game/tests/oracle_musyx/gen/*.c'))):
         with open(p) as f:
             m = HDR.search(f.read(2048))
         if m and int(m.group(3)) > 0:
@@ -39,7 +39,7 @@ def fninfo():
                 out[k] = int(m.group(3))
                 added += 1
     if not getattr(fninfo, 'said', False):
-        print('musyx_capture: %d ROM sizes added from gamecore/wave2/musyx/{overrides,gen} headers' % added, flush=True)
+        print('musyx_capture: %d ROM sizes added from game/tests/oracle_musyx/{overrides,gen} headers' % added, flush=True)
         fninfo.said = True
     return out
 

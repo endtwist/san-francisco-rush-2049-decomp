@@ -6,7 +6,7 @@
 # Needs Rush2049-Mac/.gamecore/libgamecore_app.a. Build dir: $GC_BUILD_DIR (default /tmp/appfix-build6).
 set -e
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-APP="$ROOT/Rush2049-Mac"; . "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (gamecore default | game; docs/129)
+APP="$ROOT/Rush2049-Mac"; . "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (default game; a scratch copy: tools/refactor/tree.sh)
 B="${GC_BUILD_DIR:-$(gc_tree_default /tmp/snapfree-build9)}/gate"; mkdir -p "$B"
 GCBC="${1:-$APP/Sources/GameCoreBridge/gcb.c}"
 CF="-O1 -g -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -w -I$GC -I$GC/core $GC_RT_IFLAGS -I$GC_SHIMS -I$APP/Sources/GameCoreBridge/include"

@@ -1,5 +1,5 @@
 #!/bin/sh
-# tools/audio/rec/validate.sh — validate gamecore/audio/mixer.c against emulator recordings
+# tools/audio/rec/validate.sh — validate game/audio/mixer.c against emulator recordings
 # (docs/063 sec. 4). Needs the sessions recorded by run.sh (idle, menus, race; race with
 # M64DUMPS=4000) — archived in dumps/musyx/rec/<session>/ (default; $AUDIO_REC overrides,
 # e.g. /tmp/m64-audio2/cap for a fresh recording) — and python3.13 with numpy. SKIPs when absent.
@@ -18,7 +18,7 @@ mkdir -p "$B"
 for s in idle menus race; do [ -f $C/$s/tasks.bin ] || { echo "SKIP: $C/$s/tasks.bin missing (tools/audio/rec/run.sh)"; exit 0; }; done
 DUMP=$C/race/rdram_f04000.bin
 [ -f "$DUMP" ] || { echo "SKIP: $DUMP missing"; exit 0; }
-cc -std=c11 -O2 -o "$B/mixval" "$H/mixval.c" "$R/gamecore/audio/mixer.c" "$R/gamecore/audio/musyx_adpcm.c" -lm
+cc -std=c11 -O2 -o "$B/mixval" "$H/mixval.c" "$R/game/audio/mixer.c" "$R/game/audio/musyx_adpcm.c" -lm
 cc -O2 -I/opt/homebrew/include/mupen64plus -o "$B/hleref" "$H/hleref.c"
 OUT=$B/results.txt; : > "$OUT"
 echo "== N64-rate, every recorded SFD (cubic, effects on): gate SNR >= 24 dB, subframe corr p10 >= 0.99 ==" | tee -a "$OUT"

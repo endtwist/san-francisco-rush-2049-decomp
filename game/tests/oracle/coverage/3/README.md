@@ -1,4 +1,4 @@
-# gamecore/ported/coverage/3: oracle coverage for physics, frontend, objects, camera, track, input, inflate, effects, hud, battle
+# game/tests/oracle/coverage/3: oracle coverage for physics, frontend, objects, camera, track, input, inflate, effects, hud, battle
 
 Run: `sh run.sh` (oracle verdicts) / `sh run.sh --cov` (executed lines) / `sh run.sh --findings`.
 The build goes to `/tmp/m64-cov3/build/ported` and nothing is written to the tree. `${M64CTL}` dumps are read only.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """mutate.py — oracle teeth for the wave-2 world ports, on EXECUTED lines.
 
-For each NAME (its port: gamecore/wave2/world/overrides/NAME.c, else gen/NAME.c):
+For each NAME (its port: game/tests/oracle_world/overrides/NAME.c, else gen/NAME.c):
   1. coverage: build a one-function oracle with the port compiled with clang
      source-based coverage, run NAME's cases, keep the body lines with count > 0;
   2. mutants: the operator set of tools/port/mutate.py (relational/arith flips,

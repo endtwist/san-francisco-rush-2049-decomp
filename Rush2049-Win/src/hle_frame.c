@@ -1,6 +1,6 @@
 /* Rush2049-Win/src/hle_frame.c — "RDLF" v1 packed-frame parser (port of
  * Rush2049-Mac/Sources/RenderHLE/RHLEDrawList.swift, RHLEFrame(packed:)).
- * Byte offsets: gamecore/render/rdl_pack.c. Little-endian, all offsets from
+ * Byte offsets: game/render/rdl_pack.c. Little-endian, all offsets from
  * the blob start. Host code; runs on the HLE worker thread. */
 #include "hle_internal.h"
 #include "gcb.h"

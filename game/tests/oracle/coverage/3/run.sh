@@ -1,5 +1,5 @@
 #!/bin/sh
-# gamecore/ported/coverage/3/run.sh — run coverage/3's oracle cases (real
+# game/tests/oracle/coverage/3/run.sh — run coverage/3's oracle cases (real
 # captures, direct cases on real dumps, perturbed real states) for its 293
 # functions (physics frontend objects camera track input inflate effects hud
 # battle). Round 2 adds cases_pregs.txt (parent-register-seeded real paths, IPA

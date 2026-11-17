@@ -8,11 +8,9 @@
 #             game/ can reach, compiled before and after with its production flags; the object code must be
 #             identical. Phase 1 (syntax, names, constants): a difference FAILS the gate. Phase 2 (typed state):
 #             object code may change, so G-obj is reported but not required.
-#   2. G-ram  tools/refactor/gram.py: the runner built from gamecore/ (the frozen reference) and from game/ play
+#   2. G-ram  tools/refactor/gram.py: the runner built from game/ at that revision and from the working tree play
 #             every modes, playthrough and pak session; the 8 MB RDRAM and the scratch region must hash the same
 #             at every field. Required in both phases.
-#             Across the phase-1 step-1 layout move (docs/133) G-obj pairs the units of the two layouts through
-#             tools/refactor/layout_map.tsv by itself (the merge base is in the porting-era layout).
 #   --quick   G-ram on the modes sessions only (a few minutes; for iterating, never for a merge)
 # Env: GRAM_WORK (default $TMPDIR/gram-gate), GOBJ_ARGS / GRAM_ARGS (extra arguments).
 # Exit 0 iff the required gates pass. The ROM oracles and the whole-game gates (game/run_all.sh, docs/121 sec. 4)
@@ -35,18 +33,13 @@ done
 cd "$ROOT" || exit 2
 [ -n "$REV" ] || REV=$(git merge-base HEAD main 2>/dev/null) || { echo "gate: no merge base with main (use --base-rev)" >&2; exit 2; }
 T0=$(date +%s)
-if git cat-file -e "$REV:game" 2>/dev/null; then
-  echo "== G-obj (game/ at $REV vs the working tree) =="
-  python3 "$ROOT/tools/refactor/gobj.py" --base-rev "$REV" -j "$J" ${GOBJ_ARGS:-}
-else   # the merge base predates game/ (phase 0 itself): against the reference
-  echo "== G-obj (no game/ at $REV: gamecore/ vs game/, every unit) =="
-  python3 "$ROOT/tools/refactor/gobj.py" --all -j "$J" ${GOBJ_ARGS:-}
-fi
+echo "== G-obj (game/ at $REV vs the working tree) =="
+python3 "$ROOT/tools/refactor/gobj.py" --base-rev "$REV" -j "$J" ${GOBJ_ARGS:-}
 RO=$?
 T1=$(date +%s)
-echo "== G-ram (gamecore/ vs game/, every field) =="
+echo "== G-ram (game/ at $REV vs the working tree, every field) =="
 SETS=modes,playthru,pak; [ $QUICK = 1 ] && SETS=modes
-python3 "$ROOT/tools/refactor/gram.py" --sets "$SETS" -j "$J" --work "${GRAM_WORK:-${TMPDIR:-/tmp}/gram-gate}" ${GRAM_ARGS:-}
+python3 "$ROOT/tools/refactor/gram.py" --base-rev "$REV" --sets "$SETS" -j "$J" --work "${GRAM_WORK:-${TMPDIR:-/tmp}/gram-gate}" ${GRAM_ARGS:-}
 RR=$?
 T2=$(date +%s)
 vo=PASS; [ $RO -ne 0 ] && vo="FAIL (rc $RO)"

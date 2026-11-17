@@ -1,13 +1,13 @@
-# gamecore/wave2/ui/Makefile — wave-2 `ui` batch (behavioural-identity ports).
+# game/tests/oracle_ui/Makefile — wave-2 `ui` batch (behavioural-identity ports).
 #
 #   make lib     -> $(BUILD)/libgamecore_w2ui.a  PRODUCTION: gen/*.c (oracle-PASS
 #                   functions) + gen/registry.c + wave-1 pp_registry.c + loud-stub
 #                   fallback (no mipsi)
 #   make oracle  -> $(BUILD)/oracle  VALIDATION: gen/ + unvalidated/ candidates,
 #                   unvalidated/registry_all.c, wave-1 ROM-in-mipsi fallback
-#                   (gamecore/ported/rt, read-only, compiled here) and support/oracle_w2.c
+#                   (game/runtime, read-only, compiled here) and support/oracle_w2.c
 #                   (copy of the wave-1 oracle + `entry` lines for emulator-captured contexts)
-# The wave-1 runtime is used as a library from gamecore/ported/rt (never edited).
+# The wave-1 runtime is used as a library from game/runtime (never edited).
 ROOT    := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
 GC      := $(abspath $(ROOT)/../..)
 RT      := $(GC)/runtime

@@ -1,6 +1,6 @@
-# gamecore/track — STATUS
+# game/track — STATUS
 
-Doc: `docs/044-track-render-collision.md`. Test: `gamecore/track/test.sh` (green).
+Doc: `docs/044-track-render-collision.md`. Test: `game/track/test.sh` (green).
 Fixtures: `fixtures/coll_*.pages|txt` (wheel queries, consecutive-frame race
 dumps), `fixtures/render_*.pages(.start)` (Track 1 + Track 4 frame state).
 

@@ -50,7 +50,7 @@ def load_names():
         if m and "type:func" not in line:
             names.setdefault(int(m.group(2), 16), m.group(1))
     cnt = collections.defaultdict(collections.Counter)
-    for p in glob.glob(str(ROOT / "gamecore/**/*.[ch]"), recursive=True):
+    for p in glob.glob(str(ROOT / "game/**/*.[ch]"), recursive=True):
         try:
             txt = open(p, errors="ignore").read()
         except OSError:

@@ -2,7 +2,7 @@
  "assign_drones": {
   "baseline": "PASS 30/30",
   "executed_lines": 43,
-  "file": "gamecore/wave2/vehicle/gen/assign_drones.c",
+  "file": "game/ai/assign_drones.c",
   "kill_rate": 0.667,
   "killed": 8,
   "log": [
@@ -24,7 +24,7 @@
  "camera_auto_follow": {
   "baseline": "PASS 53/53",
   "executed_lines": 112,
-  "file": "gamecore/wave2/vehicle/gen/camera_auto_follow.c",
+  "file": "game/camera/camera_auto_follow.c",
   "kill_rate": 0.5,
   "killed": 6,
   "log": [
@@ -46,7 +46,7 @@
  "camera_follow_path": {
   "baseline": "PASS 33/33",
   "executed_lines": 47,
-  "file": "gamecore/wave2/vehicle/gen/camera_follow_path.c",
+  "file": "game/camera/camera_follow_path.c",
   "kill_rate": 0.917,
   "killed": 11,
   "log": [
@@ -68,7 +68,7 @@
  "camera_transform": {
   "baseline": "PASS 144/144",
   "executed_lines": 260,
-  "file": "gamecore/wave2/vehicle/gen/camera_transform.c",
+  "file": "game/camera/camera_transform.c",
   "kill_rate": 0.917,
   "killed": 11,
   "log": [
@@ -90,7 +90,7 @@
  "camera_victory": {
   "baseline": "PASS 138/138",
   "executed_lines": 109,
-  "file": "gamecore/wave2/vehicle/gen/camera_victory.c",
+  "file": "game/physics/camera_victory.c",
   "kill_rate": 0.5,
   "killed": 6,
   "log": [
@@ -112,7 +112,7 @@
  "car_lod_select": {
   "baseline": "PASS 2/2",
   "executed_lines": 48,
-  "file": "gamecore/wave2/vehicle/gen/car_lod_select.c",
+  "file": "game/save/car_lod_select.c",
   "kill_rate": 0.583,
   "killed": 7,
   "log": [
@@ -134,7 +134,7 @@
  "car_render_full": {
   "baseline": "PASS 3/3",
   "executed_lines": 28,
-  "file": "gamecore/wave2/vehicle/gen/car_render_full.c",
+  "file": "game/render/car_render_full.c",
   "kill_rate": 0.333,
   "killed": 4,
   "log": [
@@ -156,7 +156,7 @@
  "checkpoint_hit": {
   "baseline": "PASS 12/12",
   "executed_lines": 34,
-  "file": "gamecore/wave2/vehicle/gen/checkpoint_hit.c",
+  "file": "game/hud/checkpoint_hit.c",
   "kill_rate": 0.667,
   "killed": 8,
   "log": [
@@ -178,7 +178,7 @@
  "countdown_handler": {
   "baseline": "PASS 48/48",
   "executed_lines": 24,
-  "file": "gamecore/wave2/vehicle/gen/countdown_handler.c",
+  "file": "game/race/countdown_handler.c",
   "kill_rate": 0.583,
   "killed": 7,
   "log": [
@@ -200,7 +200,7 @@
  "differential_output": {
   "baseline": "PASS 120/120",
   "executed_lines": 60,
-  "file": "gamecore/wave2/vehicle/gen/differential_output.c",
+  "file": "game/physics/differential_output.c",
   "kill_rate": 0.417,
   "killed": 5,
   "log": [
@@ -222,7 +222,7 @@
  "drone_ai_update": {
   "baseline": "PASS 398/398",
   "executed_lines": 166,
-  "file": "gamecore/wave2/vehicle/gen/drone_ai_update.c",
+  "file": "game/render/drone_ai_update.c",
   "kill_rate": 0.667,
   "killed": 8,
   "log": [
@@ -244,7 +244,7 @@
  "drone_collision_avoid": {
   "baseline": "PASS 74/74",
   "executed_lines": 95,
-  "file": "gamecore/wave2/vehicle/gen/drone_collision_avoid.c",
+  "file": "game/ai/drone_collision_avoid.c",
   "kill_rate": 0.5,
   "killed": 6,
   "log": [
@@ -266,7 +266,7 @@
  "drone_pathfind_main": {
   "baseline": "PASS 37/37",
   "executed_lines": 72,
-  "file": "gamecore/wave2/vehicle/gen/drone_pathfind_main.c",
+  "file": "game/ai/drone_pathfind_main.c",
   "kill_rate": 0.75,
   "killed": 9,
   "log": [
@@ -288,7 +288,7 @@
  "drone_target_update": {
   "baseline": "PASS 84/84",
   "executed_lines": 24,
-  "file": "gamecore/wave2/vehicle/gen/drone_target_update.c",
+  "file": "game/input/drone_target_update.c",
   "kill_rate": 0.333,
   "killed": 4,
   "log": [
@@ -310,7 +310,7 @@
  "entity_lod_select": {
   "baseline": "PASS 10/10",
   "executed_lines": 67,
-  "file": "gamecore/wave2/vehicle/gen/entity_lod_select.c",
+  "file": "game/render/entity_lod_select.c",
   "kill_rate": 0.417,
   "killed": 5,
   "log": [
@@ -354,7 +354,7 @@
  "entity_tick_main": {
   "baseline": "PASS 118/118",
   "executed_lines": 147,
-  "file": "gamecore/wave2/vehicle/gen/entity_tick_main.c",
+  "file": "game/objects/entity_tick_main.c",
   "kill_rate": 0.75,
   "killed": 9,
   "log": [
@@ -376,7 +376,7 @@
  "entity_update_callback": {
   "baseline": "PASS 1/1",
   "executed_lines": 60,
-  "file": "gamecore/wave2/vehicle/gen/entity_update_callback.c",
+  "file": "game/objects/entity_update_callback.c",
   "kill_rate": 0.583,
   "killed": 7,
   "log": [
@@ -398,7 +398,7 @@
  "finish_state_alt": {
   "baseline": "PASS 36/36",
   "executed_lines": 26,
-  "file": "gamecore/wave2/vehicle/gen/finish_state_alt.c",
+  "file": "game/race/finish_state_alt.c",
   "kill_rate": 0.75,
   "killed": 9,
   "log": [
@@ -420,7 +420,7 @@
  "func_800C3AD0": {
   "baseline": "PASS 624/624",
   "executed_lines": 88,
-  "file": "gamecore/wave2/vehicle/gen/func_800C3AD0.c",
+  "file": "game/track/func_800C3AD0.c",
   "kill_rate": 0.75,
   "killed": 9,
   "log": [
@@ -442,7 +442,7 @@
  "func_800C4F68": {
   "baseline": "PASS 82/82",
   "executed_lines": 72,
-  "file": "gamecore/wave2/vehicle/gen/func_800C4F68.c",
+  "file": "game/cars/func_800C4F68.c",
   "kill_rate": 0.583,
   "killed": 7,
   "log": [
@@ -464,7 +464,7 @@
  "func_800CF06C": {
   "baseline": "PASS 138/138",
   "executed_lines": 37,
-  "file": "gamecore/wave2/vehicle/gen/func_800CF06C.c",
+  "file": "game/physics/func_800CF06C.c",
   "kill_rate": 0.917,
   "killed": 11,
   "log": [
@@ -486,7 +486,7 @@
  "func_800D8078": {
   "baseline": "PASS 96/96",
   "executed_lines": 11,
-  "file": "gamecore/wave2/vehicle/gen/func_800D8078.c",
+  "file": "game/input/func_800D8078.c",
   "kill_rate": 0.333,
   "killed": 4,
   "log": [
@@ -508,7 +508,7 @@
  "func_800E0050": {
   "baseline": "PASS 45/45",
   "executed_lines": 98,
-  "file": "gamecore/wave2/vehicle/gen/func_800E0050.c",
+  "file": "game/audio/func_800E0050.c",
   "kill_rate": 0.583,
   "killed": 7,
   "log": [
@@ -530,7 +530,7 @@
  "func_800E05F0": {
   "baseline": "PASS 118/118",
   "executed_lines": 70,
-  "file": "gamecore/wave2/vehicle/gen/func_800E05F0.c",
+  "file": "game/audio/func_800E05F0.c",
   "kill_rate": 0.417,
   "killed": 5,
   "log": [
@@ -552,7 +552,7 @@
  "func_800E398C": {
   "baseline": "PASS 41/41",
   "executed_lines": 167,
-  "file": "gamecore/wave2/vehicle/gen/func_800E398C.c",
+  "file": "game/ai/func_800E398C.c",
   "kill_rate": 0.833,
   "killed": 10,
   "log": [
@@ -574,7 +574,7 @@
  "func_800E4300": {
   "baseline": "PASS 4/4",
   "executed_lines": 65,
-  "file": "gamecore/wave2/vehicle/gen/func_800E4300.c",
+  "file": "game/ai/func_800E4300.c",
   "kill_rate": 0.25,
   "killed": 3,
   "log": [
@@ -596,7 +596,7 @@
  "func_800E451C": {
   "baseline": "PASS 54/54",
   "executed_lines": 49,
-  "file": "gamecore/wave2/vehicle/gen/func_800E451C.c",
+  "file": "game/ai/func_800E451C.c",
   "kill_rate": 0.75,
   "killed": 9,
   "log": [
@@ -618,7 +618,7 @@
  "func_800E4B58": {
   "baseline": "PASS 41/41",
   "executed_lines": 187,
-  "file": "gamecore/wave2/vehicle/gen/func_800E4B58.c",
+  "file": "game/ai/func_800E4B58.c",
   "kill_rate": 0.583,
   "killed": 7,
   "log": [
@@ -640,7 +640,7 @@
  "func_800E543C": {
   "baseline": "PASS 18/18",
   "executed_lines": 42,
-  "file": "gamecore/wave2/vehicle/gen/func_800E543C.c",
+  "file": "game/race/func_800E543C.c",
   "kill_rate": 0.417,
   "killed": 5,
   "log": [
@@ -662,7 +662,7 @@
  "func_800E56F8": {
   "baseline": "PASS 70/70",
   "executed_lines": 118,
-  "file": "gamecore/wave2/vehicle/gen/func_800E56F8.c",
+  "file": "game/cars/func_800E56F8.c",
   "kill_rate": 0.417,
   "killed": 5,
   "log": [
@@ -684,7 +684,7 @@
  "func_800EC190": {
   "baseline": "PASS 5/5",
   "executed_lines": 30,
-  "file": "gamecore/wave2/vehicle/gen/func_800EC190.c",
+  "file": "game/frontend/func_800EC190.c",
   "kill_rate": 0.667,
   "killed": 8,
   "log": [
@@ -706,7 +706,7 @@
  "func_8010D680": {
   "baseline": "PASS 80/80",
   "executed_lines": 40,
-  "file": "gamecore/wave2/vehicle/gen/func_8010D680.c",
+  "file": "game/objects/func_8010D680.c",
   "kill_rate": 0.5,
   "killed": 6,
   "log": [
@@ -728,7 +728,7 @@
  "func_8010E8B4": {
   "baseline": "PASS 56/56",
   "executed_lines": 26,
-  "file": "gamecore/wave2/vehicle/gen/func_8010E8B4.c",
+  "file": "game/frontend/func_8010E8B4.c",
   "kill_rate": 0.833,
   "killed": 10,
   "log": [
@@ -750,7 +750,7 @@
  "game_timer_display": {
   "baseline": "PASS 44/44",
   "executed_lines": 42,
-  "file": "gamecore/wave2/vehicle/gen/game_timer_display.c",
+  "file": "game/hud/game_timer_display.c",
   "kill_rate": 0.75,
   "killed": 9,
   "log": [
@@ -772,7 +772,7 @@
  "particle_collision": {
   "baseline": "PASS 28/28",
   "executed_lines": 75,
-  "file": "gamecore/wave2/vehicle/gen/particle_collision.c",
+  "file": "game/objects/particle_collision.c",
   "kill_rate": 0.75,
   "killed": 9,
   "log": [
@@ -794,7 +794,7 @@
  "physics_response": {
   "baseline": "PASS 69/69",
   "executed_lines": 141,
-  "file": "gamecore/wave2/vehicle/gen/physics_response.c",
+  "file": "game/physics/physics_response.c",
   "kill_rate": 0.917,
   "killed": 11,
   "log": [
@@ -816,7 +816,7 @@
  "physics_sym": {
   "baseline": "PASS 28/28",
   "executed_lines": 52,
-  "file": "gamecore/wave2/vehicle/gen/physics_sym.c",
+  "file": "game/render/physics_sym.c",
   "kill_rate": 0.083,
   "killed": 1,
   "log": [
@@ -838,7 +838,7 @@
  "race_finish": {
   "baseline": "PASS 10/10",
   "executed_lines": 68,
-  "file": "gamecore/wave2/vehicle/gen/race_finish.c",
+  "file": "game/race/race_finish.c",
   "kill_rate": 0.833,
   "killed": 10,
   "log": [
@@ -860,7 +860,7 @@
  "race_position_update": {
   "baseline": "PASS 26/26",
   "executed_lines": 23,
-  "file": "gamecore/wave2/vehicle/gen/race_position_update.c",
+  "file": "game/race/race_position_update.c",
   "kill_rate": 0.0,
   "killed": 0,
   "log": [
@@ -872,7 +872,7 @@
  "render_viewport_init": {
   "baseline": "PASS 28/28",
   "executed_lines": 70,
-  "file": "gamecore/wave2/vehicle/gen/render_viewport_init.c",
+  "file": "game/race/render_viewport_init.c",
   "kill_rate": 0.167,
   "killed": 2,
   "log": [
@@ -894,7 +894,7 @@
  "suspension_setup": {
   "baseline": "PASS 2/2",
   "executed_lines": 26,
-  "file": "gamecore/wave2/vehicle/gen/suspension_setup.c",
+  "file": "game/save/suspension_setup.c",
   "kill_rate": 0.333,
   "killed": 4,
   "log": [
@@ -916,7 +916,7 @@
  "tire_compound_set": {
   "baseline": "PASS 16/16",
   "executed_lines": 35,
-  "file": "gamecore/wave2/vehicle/gen/tire_compound_set.c",
+  "file": "game/race/tire_compound_set.c",
   "kill_rate": 0.583,
   "killed": 7,
   "log": [
@@ -938,7 +938,7 @@
  "track_collision_setup": {
   "baseline": "PASS 2/2",
   "executed_lines": 16,
-  "file": "gamecore/wave2/vehicle/gen/track_collision_setup.c",
+  "file": "game/save/track_collision_setup.c",
   "kill_rate": 0.2,
   "killed": 2,
   "log": [
@@ -958,7 +958,7 @@
  "track_texture_load": {
   "baseline": "PASS 30/30",
   "executed_lines": 87,
-  "file": "gamecore/wave2/vehicle/gen/track_texture_load.c",
+  "file": "game/frontend/track_texture_load.c",
   "kill_rate": 0.833,
   "killed": 10,
   "log": [
@@ -980,7 +980,7 @@
  "wheel_render_full": {
   "baseline": "PASS 98/98",
   "executed_lines": 28,
-  "file": "gamecore/wave2/vehicle/gen/wheel_render_full.c",
+  "file": "game/physics/wheel_render_full.c",
   "kill_rate": 0.25,
   "killed": 3,
   "log": [
@@ -1002,7 +1002,7 @@
  "wheel_setup_initial": {
   "baseline": "PASS 4/4",
   "executed_lines": 18,
-  "file": "gamecore/wave2/vehicle/gen/wheel_setup_initial.c",
+  "file": "game/memory/wheel_setup_initial.c",
   "kill_rate": 0.583,
   "killed": 7,
   "log": [
@@ -1024,7 +1024,7 @@
  "world_collision_response": {
   "baseline": "PASS 48/48",
   "executed_lines": 53,
-  "file": "gamecore/wave2/vehicle/gen/world_collision_response.c",
+  "file": "game/track/world_collision_response.c",
   "kill_rate": 0.75,
   "killed": 9,
   "log": [
@@ -1046,7 +1046,7 @@
  "world_velocity_integrate": {
   "baseline": "PASS 54/54",
   "executed_lines": 69,
-  "file": "gamecore/wave2/vehicle/gen/world_velocity_integrate.c",
+  "file": "game/track/world_velocity_integrate.c",
   "kill_rate": 0.091,
   "killed": 1,
   "log": [

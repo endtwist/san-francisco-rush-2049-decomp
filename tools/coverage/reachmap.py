@@ -22,7 +22,7 @@ the project evidence levels (docs/079).
                                      another findings file; --no-shipped skips the audit (exploration only)
 
 `report` needs only committed files (works from a clean checkout); `build` needs the local
-session output of run_sessions.py; `evidence` needs a gamecore build dir.
+session output of run_sessions.py; `evidence` needs a game build dir (GC_BUILD_DIR of a run_all.sh run).
 
 Batch 12 (docs/085):
   - dead code out of the denominators: docs/083 classes a / b / e (tools/coverage/deadcode/classify.tsv,
@@ -30,7 +30,7 @@ Batch 12 (docs/085):
   - counter blind spots: docs/083 class f (thread entries, entrypoint, exception, jr targets, inventory
     split) count as entered (entered_by = blind-spot); 0x801046FC / 0x80104704 added (extra_functions.csv)
   - per-implementation attribution: when a hand adapter runs at an address (data/dispatch.tsv, the
-    production table of `make -C gamecore/ported regcheck`, copied by `evidence`), the shadowed
+    production table of `make -C game/runtime regcheck`, copied by `evidence`), the shadowed
     registry port's report row is not evidence, and only lane claims of the running hand port count;
     data/attribution.tsv lists every such address, with the counted-before class
   - data/thin_evidence.tsv: V3 rows on < 3 counted mutants or sampled mutants < 5 % of executed sites
@@ -50,7 +50,7 @@ from collections import defaultdict, Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
-GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
+GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'game')   # the tree: game (default) | a path to a scratch copy (tools/refactor/tree.sh)
 GCN = os.path.basename(os.path.normpath(GCT))
 DATA = os.path.join(HERE, 'data')
 REACH = os.path.join(DATA, 'reach')
@@ -231,11 +231,11 @@ def cmd_evidence(a):
     os.replace(tmp, EVID)
     gcb = env.get('GC_BUILD_DIR') or os.path.join(os.environ.get('TMPDIR', '/tmp'), GCN + '-build')
     dsp = os.path.join(gcb, 'ported/dispatch.tsv')
-    if os.path.exists(dsp):           # production dispatch table (gamecore/ported `make regcheck`, docs/071 sec. 4)
+    if os.path.exists(dsp):           # production dispatch table (game/runtime `make regcheck`, docs/071 sec. 4)
         import shutil
         shutil.copyfile(dsp, DISPATCH)
     else:
-        print('WARNING: no %s (run make -C gamecore/ported regcheck with this GC_BUILD_DIR): data/dispatch.tsv kept' % dsp)
+        print('WARNING: no %s (run make -C game/runtime regcheck with this GC_BUILD_DIR): data/dispatch.tsv kept' % dsp)
     meta = {'source': 'tools/port/report.py --tsv', 'GC_BUILD_DIR': env.get('GC_BUILD_DIR', '(default)'),
             'rows': sum(1 for _ in open(EVID)) - 1, 'dispatch': dsp if os.path.exists(dsp) else '(kept)'}
     json.dump(meta, open(os.path.join(DATA, 'evidence.meta.json'), 'w'), indent=1)
@@ -256,15 +256,12 @@ _PROD = None
 
 def prod_registry():
     """{addr: (part, name)} of the ONE production registry (registry_prod.c, docs/071): the port that ships
-    for each address of the merged wave 1 + wave 2 table. tools/port/merge.py writes it into a scratch dir."""
+    for each address of the merged wave 1 + wave 2 table. Read from game/runtime/manifest.tsv, the checked-in
+    manifest of the production registry (docs/133 sec. 4)."""
     global _PROD
     if _PROD is None:
-        import tempfile
-        out = tempfile.mkdtemp(prefix='reachmap-merge-')
-        subprocess.check_call([sys.executable, os.path.join(ROOT, 'tools/port/merge.py'), '--out', out],
-                              stdout=subprocess.DEVNULL)
         _PROD = {int(r['addr'], 16): (r['part'], r['name'])
-                 for r in csv.DictReader(open(os.path.join(out, 'manifest.tsv')), delimiter='\t')}
+                 for r in csv.DictReader(open(os.path.join(GCT, 'runtime', 'manifest.tsv')), delimiter='\t')}
     return _PROD
 
 
@@ -277,21 +274,28 @@ def shipped(r):
 CRANK = {'EMPTY': 10, 'V3': 10, 'NOMUT': 10, 'NOOUT': 10, 'V2': 9, 'V1': 8, 'LANE': 7, 'VACUOUS': 6, 'E2E': 5, 'KFAIL': 4, 'UNTESTED': 3, 'FAIL': 2}
 
 # lane of a claim source / hand registry file (per-implementation attribution, batch 12)
-LANE_OF = [('gamecore/ported/hand/hand_adapters.c', 'race'), ('gamecore/ported/hand/race_adapters.c', 'race'),
-           ('gamecore/race/', 'race'), ('docs/066', 'race'), ('docs/043', 'race'), ('docs/064', 'race'),
-           ('gamecore/ported/hand/physai_adapters.c', 'physai'), ('docs/067', 'physai'), ('docs/077', 'physai'),
-           ('gamecore/ported/hand/battle_adapters.c', 'battle'), ('gamecore/battle/', 'battle'), ('docs/068', 'battle'),
-           ('gamecore/ported/hand/raceframe_adapters.c', 'raceframe'), ('docs/082', 'raceframe+fe10'),
-           ('gamecore/ported/hand/fe10_adapters.c', 'fe10'), ('gamecore/frontend/fe10_', 'fe10'), ('docs/076', 'fe10'),
+LANE_OF = [('game/runtime/hand_adapters.c', 'race'), ('game/race/race_adapters.c', 'race'),
+           ('game/race/', 'race'), ('docs/066', 'race'), ('docs/043', 'race'), ('docs/064', 'race'),
+           ('game/physics/physai_adapters.c', 'physai'), ('docs/067', 'physai'), ('docs/077', 'physai'),
+           ('game/battle/battle_adapters.c', 'battle'), ('game/battle/', 'battle'), ('docs/068', 'battle'),
+           ('game/race/raceframe_adapters.c', 'raceframe'), ('docs/082', 'raceframe+fe10'),
+           ('game/frontend/fe10_adapters.c', 'fe10'), ('game/frontend/fe10_', 'fe10'), ('docs/076', 'fe10'),
            ('docs/105', 'fe10'), ('docs/110', 'fe10'),
-           ('gamecore/ported/hand/crash10_adapters.c', 'crash10'), ('docs/078', 'crash10'),
-           ('gamecore/ported/hand/snapfree_adapters.c', 'load'), ('gamecore/ported/hand/load10_adapters.c', 'load'),
-           ('docs/075', 'load'), ('gamecore/ported/hand/render_adapters.c', 'render'),
-           ('gamecore/ported/hand/audio_adapters.c', 'audio'), ('docs/072', 'boot'), ('docs/054', 'unlocks')]
+           ('game/crash/crash10_adapters.c', 'crash10'), ('docs/078', 'crash10'),
+           ('game/race/snapfree_adapters.c', 'load'), ('game/race/load10_adapters.c', 'load'),
+           ('docs/075', 'load'), ('game/render/render_adapters.c', 'render'),
+           ('game/audio/audio_adapters.c', 'audio'), ('docs/072', 'boot'), ('docs/054', 'unlocks')]
 PREFIXES = ('race_', 'phys_', 'battle_', 'crash_', 'hand_', 'rf_', 'fe10_')
 
 
 def lane_of(src):
+    if src.endswith('_adapters.c'):
+        # a hand-adapter registry is matched by its own entry only: the adapters sit in their subsystem
+        # directories (game/race/raceframe_adapters.c), so the directory prefixes below must not claim them
+        for pre, ln in LANE_OF:
+            if src == pre:
+                return ln
+        return '?'
     for pre, ln in LANE_OF:
         if src.startswith(pre):
             return ln
@@ -451,7 +455,7 @@ _BOOTREG = None
 def production_port(image, a, lane):
     """is a port of this address installed in production? (batch 15, docs/106 sec. 1): the production dispatch
     table (data/dispatch.tsv, main image: hand or registry tier), a hand registry (lane.reg: hand/*_adapters.c
-    and the fe10 lists they register), or a boot-lane registry entry (gamecore/boot/*.c: PPPortInfo / E(...))"""
+    and the fe10 lists they register), or a boot-lane registry entry (game/boot/*.c: PPPortInfo / E(...))"""
     global _BOOTREG
     if _BOOTREG is None:
         _BOOTREG = set()
@@ -482,7 +486,7 @@ def load_dead():
 
 def _addrs(path, lo=None, hi=None):
     """every 0x8XXXXXXX literal in a file (optionally between two marker lines)"""
-    p = os.path.join(GCT, path[len('gamecore/'):]) if path.startswith('gamecore/') else os.path.join(ROOT, path)
+    p = os.path.join(GCT, path[len('game/'):]) if path.startswith('game/') else os.path.join(ROOT, path)
     if not os.path.exists(p):
         return set()
     t = open(p).read()
@@ -492,7 +496,7 @@ def _addrs(path, lo=None, hi=None):
     return {int(x, 16) for x in re.findall(r'0x(8[0-9A-Fa-f]{7})', t)}
 
 
-SHIMS = _addrs('gamecore/ported/shims/shims.c', 'const PPShim pp_shim_table[] = {', '};')   # the table only (docs/126 sec. 2.2, docs/127)
+SHIMS = _addrs('game/runtime/shims/shims.c', 'const PPShim pp_shim_table[] = {', '};')   # the table only (docs/126 sec. 2.2, docs/127)
 REPLACED = {(r['image'], int(r['addr'], 16)): r for r in csv.DictReader(
     (l for l in open(os.path.join(ROOT, 'tools/port/data/replaced.tsv')) if not l.startswith('#')), delimiter='\t')
     if r['status'] == 'REPLACED'} if os.path.exists(os.path.join(ROOT, 'tools/port/data/replaced.tsv')) else {}

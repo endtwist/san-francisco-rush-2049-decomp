@@ -8,7 +8,7 @@
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-. "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (gamecore default | game; docs/129)
+. "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (default game; a scratch copy: tools/refactor/tree.sh)
 GCB="${GC_BUILD_DIR:-$(gc_tree_default /tmp/snapfree-build6)}"
 OUT="$GCB/standalone"; mkdir -p "$OUT"
 make -s -C "$GC_PROD" lib GC_BUILD_DIR="$GCB" >/dev/null

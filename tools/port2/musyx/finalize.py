@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """tools/port2/musyx/finalize.py — write the build list + registry of the musyx batch:
-gamecore/wave2/musyx/sources.mk (gen/<name>.c for every function without an
-override, plus every overrides/<name>.c) and gamecore/wave2/musyx/registry.c.
+game/tests/oracle_musyx/sources.mk (gen/<name>.c for every function without an
+override, plus every overrides/<name>.c) and game/tests/oracle_musyx/registry.c.
 Run after choose.py / after adding an override."""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))

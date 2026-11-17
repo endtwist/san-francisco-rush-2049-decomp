@@ -2,7 +2,7 @@
 """mutate_rf.py CASES [--only t1,t2] [--per N] [--jobs J]
 
 Mutation check of the raceframe hand ports (docs/082): an adapted copy of
-gamecore/crash/test/mutate_crash.py (docs/078, method of docs/064 / docs/059 sec. 4):
+game/crash/test/mutate_crash.py (docs/078, method of docs/064 / docs/059 sec. 4):
 for each target, mutants = one operator at one site of the bodies of the target's own
 functions (TARGETS: source file + the C functions that implement it), at
 most --per (default 16) per function, stratified over the whole body (evenly spaced lines
@@ -53,7 +53,7 @@ CFLAGS = "-O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -w".spli
 
 
 def incs():
-    return ["-I" + GC, "-I" + GC + "/core", "-I" + GC + "/ported/rt"]
+    return ["-I" + GC, "-I" + GC + "/core", "-I" + GC + "/runtime"]
 
 
 def all_srcs():
@@ -125,7 +125,7 @@ def main():
     a = ap.parse_args()
     scratch = os.path.join(os.environ.get("GC_BUILD_DIR", "/tmp/raceframe-build"), "rf_mut")
     os.makedirs(scratch, exist_ok=True)
-    rt = GC + "/ported/rt/"
+    rt = GC + "/runtime/"
     maps = ["-m", HERE + "/ipa_maps_rf.txt"]
     # objects of every source once
     objs = {}

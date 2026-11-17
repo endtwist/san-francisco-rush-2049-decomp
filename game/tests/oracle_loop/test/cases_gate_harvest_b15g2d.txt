@@ -1,10 +1,10 @@
 # batch 15 lane G2 (docs/112): designed lines, render functions of wave2/loop (real captures + recorded patch= edits on both sides)
 # func_800A5A40: negative screen width / height words 0x8002AFC0 / 0x8002AFC4 (the signed /2 rounding arms)
-capture func_800A5A40 ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800A5B3C 8 patch=w:8002AFC0:FFFFFEBF,w:8002AFC4:FFFFFF0F
-capture func_800A5A40 ${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz 800A5B3C 8 patch=w:8002AFC0:FFFFFEC0,w:8002AFC4:FFFFFF11
+capture func_800A5A40 ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800A5B3C 8 patch=w:8002AFC0:FFFFFEBF,w:8002AFC4:FFFFFF0F
+capture func_800A5A40 ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800A5B3C 8 patch=w:8002AFC0:FFFFFEC0,w:8002AFC4:FFFFFF11
 # func_800D63EC: the packet-system enable word 0x8011025C clear (returns -1) / set
-capture func_800D63EC ${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz 800D6530 8 patch=w:8011025C:0
-capture func_800D63EC ${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz 800D6530 8 patch=w:8011025C:1
+capture func_800D63EC ${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz 800D6530 8 patch=w:8011025C:0
+capture func_800D63EC ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 800D6530 8 patch=w:8011025C:1
 # func_8009F058 (per-view render setup and the 2D / 3D poly list 0x8015B268, stride 88, count 0x801613B4): view 0 (regs a0 = 0) on two battle2p entry captures; DL state, orthographic view (cam +8), mirror / flip flags, view scale, player count, sky object, and designed two-poly lists (flags 0x2000 depth, 0x4000 rect, 0x10 transformed, 0x100 fog off, 0x8000 hidden, view bits; generators .build/g2/gen058.py / gen058b.py)
 entry func_8009F058 ${ROOT}/dumps/harvest10/misc/battle2p/cap/func_8009F058_5.bin.gz ${ROOT}/dumps/harvest10/misc/battle2p/cap/func_8009F058_5.regs args=a0,a3 regs=a0:0 patch=w:8017A638:0  # view 0, DL state 0x8017A638 != 1
 entry func_8009F058 ${ROOT}/dumps/harvest10/misc/battle2p/cap/func_8009F058_5.bin.gz ${ROOT}/dumps/harvest10/misc/battle2p/cap/func_8009F058_5.regs args=a0,a3 regs=a0:0 patch=w:8017A518:1  # view 0, view 0 orthographic

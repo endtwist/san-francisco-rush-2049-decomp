@@ -7,11 +7,11 @@ archived under dumps/musyx/cap/<session>/ (`--archive` copies the referenced one
 $W2_HOME/cap, default /tmp/m64-audio/w2/cap).
 
 Writes
-  gamecore/wave2/musyx/cases_boot.txt           `entry` lines (both the batch oracle and the shared
+  game/tests/oracle_musyx/cases_boot.txt           `entry` lines (both the batch oracle and the shared
                                                  evidence oracle): every start-up function at its
                                                  real power-on entry, the engine stack pops
                                                  (func_800154A4) in play
-  gamecore/wave2/musyx/cases_boot_designed.txt  shared evidence oracle only (inject= / patch= /
+  game/tests/oracle_musyx/cases_boot_designed.txt  shared evidence oracle only (inject= / patch= /
                                                  stopat=): the start-up functions that start a
                                                  thread (made runnable without a context switch),
                                                  the sound-command thread func_800992AC on every
@@ -31,8 +31,8 @@ CAP = os.path.join(ROOT, 'dumps/musyx/cap')
 # (e.g. /tmp/m64-audio/w2/cap, a fresh w2cap run) re-selects from a full capture set (--archive)
 CAP_SRC = os.environ.get('BOOT_CASES_SRC', CAP)
 FULL = CAP_SRC != CAP
-OUT1 = os.path.join(ROOT, 'gamecore/wave2/musyx/cases_boot.txt')
-OUT2 = os.path.join(ROOT, 'gamecore/wave2/musyx/cases_boot_designed.txt')
+OUT1 = os.path.join(ROOT, 'game/tests/oracle_musyx/cases_boot.txt')
+OUT2 = os.path.join(ROOT, 'game/tests/oracle_musyx/cases_boot_designed.txt')
 SESSIONS = ('bootmenus', 'race', 'pause')
 # reach sessions (sessions/reach.targets, W2_OUT=reach_<session>): the UNTESTED musyx functions under
 # the song-start / command / frame paths, at their real entries in play

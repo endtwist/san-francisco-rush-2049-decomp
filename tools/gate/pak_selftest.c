@@ -1,5 +1,5 @@
 /* tools/gate/pak_selftest.c — the Controller Pak / Rumble Pak library of the
- * host (gamecore/boot/boot_pfs.c, libultra hand-ported from the ROM) against
+ * host (game/boot/boot_pfs.c, libultra hand-ported from the ROM) against
  * the host accessory (boot_pak.c) through the PIF model of boot_os.c, called
  * through the dispatch table at the ROM addresses the game calls (docs/111).
  *

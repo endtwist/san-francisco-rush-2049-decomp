@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """scan_literals.py — no ROM-derived literal tables or constants in
-gamecore/physics and gamecore/ai (docs/056 sec. 9, docs/067).
+game/physics and game/ai (docs/056 sec. 9, docs/067).
 
 A value the ROM keeps in .rodata/.data (a table, a tuning constant, an
 epsilon) must be read from the RDRAM mirror at the ROM's address, never
@@ -145,7 +145,7 @@ def main():
         found += scan_text(open(p).read(), os.path.relpath(p, GC))
     for f in found:
         print('FAIL ' + f)
-    print('%s scan_literals: %d files in gamecore/physics + gamecore/ai, %d findings' % ('PASS' if not found else 'FAIL', n, len(found)))
+    print('%s scan_literals: %d files in game/physics + game/ai, %d findings' % ('PASS' if not found else 'FAIL', n, len(found)))
     return 1 if found else 0
 
 

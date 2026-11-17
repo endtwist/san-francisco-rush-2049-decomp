@@ -6,8 +6,8 @@ production flags of each build that compiles it, and compares the object code. E
 identical, 1 on a difference (with a per-function report), 2 on a usage / build error, 3 when some changed
 file could not be checked (see UNCHECKED below; --allow-unchecked turns that into 0).
 
-  tools/refactor/gobj.py                          base gamecore/, head game/  (default)
-  tools/refactor/gobj.py --base-rev main          base = game/ at a git revision (what a phase-1 lane uses)
+  tools/refactor/gobj.py                          base = game/ at the merge base of HEAD and main, head = game/ (default)
+  tools/refactor/gobj.py --base-rev REV           base = game/ at that git revision
   tools/refactor/gobj.py --base DIR --head DIR    any two trees (directories; relative to the repo root)
   tools/refactor/gobj.py ... FILE...              only these files (tree-relative, e.g. input/input.c), plus
                                                   every unit that includes them
@@ -59,6 +59,14 @@ def shadow_root(tmp, tree_name, src_tree):
     if os.path.abspath(src_tree) != dst:      # moved, not linked: make -C resolves symlinks, so <tree>/.. must be tmp
         shutil.move(src_tree, dst)
     return dst
+
+
+def merge_base(ref='main'):
+    """the revision a lane's changes are measured against: the merge base of HEAD and main"""
+    r = subprocess.run(['git', '-C', ROOT, 'merge-base', 'HEAD', ref], capture_output=True, text=True)
+    if r.returncode:
+        die('no merge base of HEAD and %s (use --base-rev REV): %s' % (ref, r.stderr.strip()))
+    return r.stdout.strip()
 
 
 def export_rev(rev, tree, tmp):
@@ -361,9 +369,9 @@ def compile_one(src, flags, tree, build, out, unit_token=False):
 def main():
     ap = argparse.ArgumentParser(description='G-obj: identical object code between two versions of a game tree')
     ap.add_argument('files', nargs='*')
-    ap.add_argument('--base', default='gamecore')
+    ap.add_argument('--base', default=None, help='base tree: a directory (relative to the repo root), instead of a revision')
     ap.add_argument('--head', default='game')
-    ap.add_argument('--base-rev', help='base = HEAD tree (default game) at this git revision')
+    ap.add_argument('--base-rev', help='base = the head tree (default game) at this git revision (default: the merge base of HEAD and main)')
     ap.add_argument('--renames', help='TSV old<TAB>new: function renames to pair in the report')
     ap.add_argument('-j', type=int, default=5)
     ap.add_argument('-v', action='store_true')
@@ -384,10 +392,12 @@ def main():
     os.makedirs(tmp, exist_ok=True)
     try:
         head = os.path.abspath(os.path.join(ROOT, a.head))
-        if a.base_rev:
-            base = export_rev(a.base_rev, os.path.relpath(head, ROOT), os.path.join(tmp, 'base'))
-        else:
+        if a.base:
             base = os.path.abspath(os.path.join(ROOT, a.base))
+        else:
+            rev = a.base_rev or merge_base()
+            print('G-obj: base = %s at %s' % (os.path.relpath(head, ROOT), rev), file=sys.stderr)
+            base = export_rev(rev, os.path.relpath(head, ROOT), os.path.join(tmp, 'base'))
         layout_of = lambda t: 'old' if os.path.isdir(os.path.join(t, 'ported')) else (
             'new' if os.path.isfile(os.path.join(t, 'runtime', 'pp_rt.h')) else None)
         for t in (base, head):
@@ -639,7 +649,7 @@ def run_layout(a, base, head, tmp, renames, bb, hb, dbb, dbh):
 
 
 def selftest(a):
-    """three scratch copies of the head tree (default game/) against base (default gamecore/), on input/input.c:
+    """three scratch copies of the head tree (default game/) against the head tree itself, on input/input.c:
     identical copy -> PASS; comment / blank-line / whitespace / redundant-parenthesis edit -> PASS;
     one constant changed (the remap loop bound 19 -> 18) -> FAIL naming in_read_pads' function."""
     head = os.path.abspath(os.path.join(ROOT, a.head))
@@ -665,7 +675,7 @@ def selftest(a):
             shutil.copytree(head, copy, symlinks=True)
             open(os.path.join(copy, f), 'w').write(text)
             troot = shadow_root(os.path.join(tmp, 'root'), name, copy)
-            cmd = [sys.executable, os.path.abspath(__file__), '--base', a.base, '--head', troot, f]
+            cmd = [sys.executable, os.path.abspath(__file__), '--base', a.base or a.head, '--head', troot, f]
             r = subprocess.run(cmd, capture_output=True, text=True)
             out = r.stdout + r.stderr
             got = r.returncode

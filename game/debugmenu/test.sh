@@ -1,5 +1,5 @@
 #!/bin/sh
-# gamecore/debugmenu validation (docs/055). Exit 0 only if every check passes.
+# game/debugmenu validation (docs/055). Exit 0 only if every check passes.
 #  - differential: C port vs the ROM's own code (vendored mipsi oracle) on
 #    emulator RDRAM dumps (fixtures/*.bin.gz), identical calls/returns/RDRAM
 #  - emulator replay: button scripts of real mupen64plus runs reproduce the

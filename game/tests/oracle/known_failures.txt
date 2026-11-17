@@ -1,4 +1,4 @@
-# gamecore/ported/known_failures.txt — ported functions whose ROM-vs-port
+# game/tests/oracle/known_failures.txt — ported functions whose ROM-vs-port
 # oracle currently FAILs, with the reason. test.sh reports them as KFAIL and
 # does not fail on them; any FAIL NOT listed here fails the test. A listed
 # function that starts passing is reported as XPASS: delete its line.

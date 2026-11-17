@@ -11,7 +11,7 @@ in `docs/061-app-integration.md` sec. P5 (current), P4, P3 and sec. 0.
 - Audio: the decompiled MusyX engine is driven once per tick (gc_audio_vi_tick
   sequence in gcb) and synthesised by the high-level mixer -> CoreAudio. The
   booted game posts its own audio tasks; quick-start races play from their start.
-- **Default (batch 12): the game boots from its own decompiled spine** (gamecore/boot
+- **Default (batch 12): the game boots from its own decompiled spine** (game/boot
   `boot_run` on a host thread: power-on, start-up screens, controller-pak notice,
   title, the game's own menus, SELECT TRACK / car select, race load), shown through
   the live renderer. There is no host-drawn front end any more (the old Swift title /
@@ -23,7 +23,7 @@ in `docs/061-app-integration.md` sec. P5 (current), P4, P3 and sec. 0.
   **H** AI on/off, **P** pause, **F5** live / captured frame, **F6** draw-time
   interpolation.
 - Rendering: one view, the game's own display lists (live frame build) through
-  gamecore/render + `Sources/RenderHLE`, with per-object model / texture
+  game/render + `Sources/RenderHLE`, with per-object model / texture
   replacement and draw-time interpolation (`RUSH_HLE_INTERP=0` off; F6 toggles in a
   quick-start race; F5 live / captured frame). The extracted-mesh stand-in view was
   removed (owner decision, docs/056 sec. 9; docs/084).

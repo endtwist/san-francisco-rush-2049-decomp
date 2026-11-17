@@ -1,87 +1,87 @@
 {
  "dumps": [
   [
-   "${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz",
+   "${ROOT}/game/battle/fixtures/battle_k1.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/battle/fixtures/battle_k2.bin.gz",
+   "${ROOT}/game/battle/fixtures/battle_k2.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/battle/fixtures/battle_k3.bin.gz",
+   "${ROOT}/game/battle/fixtures/battle_k3.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/battle/fixtures/battle_k7.bin.gz",
+   "${ROOT}/game/battle/fixtures/battle_k7.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/battle/fixtures/battle_start.bin.gz",
+   "${ROOT}/game/battle/fixtures/battle_start.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/battle/fixtures/fl_k0_007.bin.gz",
+   "${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/battle/fixtures/fl_k2_005.bin.gz",
+   "${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz",
+   "${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/battle/fixtures/fl_k3_017.bin.gz",
+   "${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz",
+   "${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz",
+   "${ROOT}/game/battle/fixtures/race_t1.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/debugmenu/fixtures/mainmenu_patched_L.bin.gz",
+   "${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/debugmenu/fixtures/mainmenu_rom.bin.gz",
+   "${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/debugmenu/fixtures/midway_allC.bin.gz",
+   "${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/frontend/fixtures/car.bin.gz",
+   "${ROOT}/game/frontend/fixtures/car.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz",
+   "${ROOT}/game/frontend/fixtures/mainmenu.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/frontend/fixtures/mode.bin.gz",
+   "${ROOT}/game/frontend/fixtures/mode.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/frontend/fixtures/players.bin.gz",
+   "${ROOT}/game/frontend/fixtures/players.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/frontend/fixtures/title.bin.gz",
+   "${ROOT}/game/frontend/fixtures/title.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/frontend/fixtures/track.bin.gz",
+   "${ROOT}/game/frontend/fixtures/track.bin.gz",
    "fixture"
   ],
   [
-   "${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz",
+   "${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz",
    "fixture"
   ],
   [

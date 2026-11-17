@@ -10,7 +10,7 @@ for s in race menus idle; do sh tools/port2/musyx/emu/run_session.sh $s 7000 too
 python3 -B tools/port2/musyx/emu/cases.py      # real function-entry captures -> cases_entry.txt
 python3 -B tools/port2/musyx/choose.py         # per function: first candidate the oracle accepts -> gen/, selection.json
 python3 -B tools/port2/musyx/finalize.py       # sources.mk + registry.c (override wins over gen)
-sh gamecore/wave2/musyx/test.sh                # oracle, sharded; gate = known_failures.txt
+sh game/tests/oracle_musyx/test.sh                # oracle, sharded; gate = known_failures.txt
 python3 -B tools/port2/musyx/mutate.py --per 8 # executed-line mutation kill rate -> mutation.json
 python3 -B tools/port2/musyx/status.py         # this file
 ```
@@ -137,7 +137,7 @@ early return (ROM writes 0 B), so its PASS covers only that path.
    `functions.csv` image=static) so calls to libultra/MusyX functions by name resolve.
 3. `tools/port/discover.py`: keep parents that fault after reaching the target (hits are
    valid), drop budget-exhausted parents, and include static-image functions as parents.
-4. `gamecore/ported/rt/oracle.c`: `direct` cases set no registers but the ones in the
+4. `game/runtime/oracle.c`: `direct` cases set no registers but the ones in the
    signature; an IPA function called directly gets zeros for its real register inputs. Gate
    direct cases on ROM live-ins (as `tools/port2/musyx/livein.py` does) or accept an args map.
    The dump cache holds one dump, so case files should be grouped by dump (we sort).
@@ -146,9 +146,9 @@ early return (ROM writes 0 B), so its PASS covers only that path.
 7. `tools/port2/ui/emu/w2cap.c capture()`: `gzwrite(g, buf, sizeof buf)` writes 8 bytes (buf
    is a pointer) — a binary built from that source produces empty captures. Our copy uses
    `sizeof g_snap`.
-8. `gamecore/ported/rt/oracle.c`: adopt the `entry NAME DUMP REGS [args=MAP]` case type (real
+8. `game/runtime/oracle.c`: adopt the `entry NAME DUMP REGS [args=MAP]` case type (real
    function-entry states) so wave-2 batches stop carrying oracle copies (ours:
-   `gamecore/wave2/musyx/rt/oracle_w2.c`).
-6. `gamecore/run_all.sh` globs `gamecore/*/test.sh` one level deep, so
-   `gamecore/wave2/musyx/test.sh` is only picked up through a `gamecore/wave2/test.sh` that
+   `game/tests/oracle_musyx/rt/oracle_w2.c`).
+6. `game/run_all.sh` globs `gamecore/*/test.sh` one level deep, so
+   `game/tests/oracle_musyx/test.sh` is only picked up through a `game/tests/oracle_all.sh` that
    runs `gamecore/wave2/*/test.sh` (not created here: outside the owned paths).

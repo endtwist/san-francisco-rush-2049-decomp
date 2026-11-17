@@ -1,4 +1,4 @@
-/* gamecore/ported/shims/shim_oracle.c — ROM-vs-shim differential oracle for
+/* game/runtime/shims/shim_oracle.c — ROM-vs-shim differential oracle for
  * every shim that has a ROM counterpart (docs/060). Validation build only
  * (links mipsi; never part of libgamecore_ported.a).
  *
@@ -16,7 +16,7 @@
  *   Both must pass.
  *
  * Contexts:
- *   capture  every distinct (parent, dump) of gamecore/ported/test/cases.txt
+ *   capture  every distinct (parent, dump) of game/tests/oracle/test/cases.txt
  *            is run in mipsi with a hook on every shim address; each real
  *            call (real args, real memory) is a differential (cap per shim
  *            per dump and per shim overall);
@@ -764,18 +764,18 @@ static int check_addrs(void)
  * port nor a shim runs as ROM code here (counted: "rom" > 0 means the chain
  * is not fully native; production would hit a loud stub there). ---------- */
 static const struct { const char *name, *dump; } g_chains[] = {
-    { "race_init",     "${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz" },
-    { "physics_collision_test", "${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz" },
-    { "players_race_update",    "${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz" },
-    { "players_frame_update",   "${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz" },
-    { "hud_render",             "${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz" },
-    { "camera_shake_start",     "${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz" },
-    { "MP_TargetSpeed",         "${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz" },
+    { "race_init",     "${ROOT}/game/battle/fixtures/race_t1.bin.gz" },
+    { "physics_collision_test", "${ROOT}/game/battle/fixtures/race_t1.bin.gz" },
+    { "players_race_update",    "${ROOT}/game/battle/fixtures/race_t1.bin.gz" },
+    { "players_frame_update",   "${ROOT}/game/battle/fixtures/race_t1.bin.gz" },
+    { "hud_render",             "${ROOT}/game/battle/fixtures/race_t1.bin.gz" },
+    { "camera_shake_start",     "${ROOT}/game/battle/fixtures/race_t1.bin.gz" },
+    { "MP_TargetSpeed",         "${ROOT}/game/battle/fixtures/race_t1.bin.gz" },
     { "players_frame_update",   "${M64CTL}/ai_live.bin" },
     { "MP_TargetSpeed",         "${M64CTL}/ai_live.bin" },
     { "race_init",     "${M64CTL}/ai_live.bin" },
-    { "menu_save_options",      "${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz" },
-    { "player_cleanup_slots",   "${ROOT}/gamecore/frontend/fixtures/car.bin.gz" },
+    { "menu_save_options",      "${ROOT}/game/frontend/fixtures/mainmenu.bin.gz" },
+    { "player_cleanup_slots",   "${ROOT}/game/frontend/fixtures/car.bin.gz" },
 };
 
 static int run_chains(void)
@@ -852,7 +852,7 @@ int main(int argc, char **argv)
 
     /* direct suites + address check on a fixture dump */
     char base[1200];
-    expand("${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz", base, sizeof base);
+    expand("${ROOT}/game/battle/fixtures/race_t1.bin.gz", base, sizeof base);
     uint8_t *d = load_dump(base);
     int bad = 0;
     if (!d) printf("SKIP direct suites: %s missing\n", base);

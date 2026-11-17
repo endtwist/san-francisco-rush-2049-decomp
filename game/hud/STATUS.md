@@ -1,4 +1,4 @@
-# gamecore/hud — STATUS
+# game/hud — STATUS
 
 Doc: `docs/049-hud-minimap-input.md`. Test: `./test.sh`.
 

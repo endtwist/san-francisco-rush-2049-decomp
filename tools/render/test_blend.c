@@ -1,4 +1,4 @@
-/* tools/render/test_blend.c — draw-time HLE interpolation (gamecore/render
+/* tools/render/test_blend.c — draw-time HLE interpolation (game/render
  * rdl_blend.c, docs/065 sec. 17) on archived pairs of consecutive LIVE frames
  * (the game's own frame build in the app, saved by RUSH_SELFTEST=hleinterp
  * with RUSH_SELFTEST_DUMPDIR: 8 MB mirror + the 32-byte trailer

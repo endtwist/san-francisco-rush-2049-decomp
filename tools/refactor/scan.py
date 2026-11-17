@@ -26,7 +26,7 @@ Classes:
   opaque   anything else (non-linear: loaded index tables, masks of variables ...)
 
 Output (TSV, one row per access site): file line func rom kind acc cls addr anchor stride terms hint
-  python3 tools/refactor/scan.py [--tree gamecore] [--set prod|all] [--out FILE] [--jobs N]
+  python3 tools/refactor/scan.py [--tree game] [--set prod|all] [--out FILE] [--jobs N]
 """
 import argparse, glob, multiprocessing as mp, os, re, subprocess, sys
 
@@ -50,7 +50,7 @@ GCACC = {'gc_r8': ('ld', 'u8'), 'gc_r16': ('ld', 'u16'), 'gc_r32': ('ld', 'u32')
          'gc_w64': ('st', 'u64'), 'gc_wf32': ('st', 'f32'), 'gc_wf64': ('st', 'f64'),
          'gc_read': ('ld', 'blk'), 'gc_write': ('st', 'blk'), 'gc_read_words': ('ld', 'blk'),
          'gc_read_f32s': ('ld', 'blk'),
-         # battle code (gamecore/battle/src/bx_mem.h, on the mirror via pp_p in production)
+         # battle code (game/battle/src/bx_mem.h, on the mirror via pp_p in production)
          'BU8': ('ld', 'u8'), 'BS8': ('ld', 's8'), 'BU16': ('ld', 'u16'), 'BS16': ('ld', 's16'), 'BU32': ('ld', 'u32'),
          'BS32': ('ld', 's32'), 'BF32': ('ld', 'f32'), 'WU8': ('st', 'u8'), 'WU16': ('st', 'u16'),
          'WU32': ('st', 'u32'), 'WF32': ('st', 'f32')}
@@ -666,7 +666,7 @@ def scan_file(job):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--tree', default=os.path.join(rtree.REPO, 'gamecore'))
+    ap.add_argument('--tree', default=os.path.join(rtree.REPO, 'game'))
     ap.add_argument('--set', default='prod', choices=['prod', 'all'])
     ap.add_argument('--manifest', help='tools/port/merge.py manifest.tsv (default: run merge.py)')
     ap.add_argument('--out', required=True)

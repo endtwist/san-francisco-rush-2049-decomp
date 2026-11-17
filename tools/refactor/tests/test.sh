@@ -10,13 +10,13 @@
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 RF="$(cd "$HERE/.." && pwd)"
-GC="$(cd "$RF/../../gamecore" && pwd)"
+GC="$(cd "$RF/../../game" && pwd)"
 TOOL="$RF/build/rush-rewrite"
 [ -x "$TOOL" ] || "$RF/build.sh" >/dev/null || exit 1
 . "$RF/build/rush-rewrite.env"
 UPDATE=0; [ "${1:-}" = "--update" ] && UPDATE=1
 W="$(mktemp -d "${TMPDIR:-/tmp}/rrtest.XXXXXX")"
-INC="-I$GC/ported/rt -I$GC/core -I$GC"
+INC="-I$GC/runtime -I$GC/core -I$GC"
 PP_CFLAGS="-O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w"
 OD=/opt/homebrew/opt/llvm/bin/llvm-objdump
 fail=0

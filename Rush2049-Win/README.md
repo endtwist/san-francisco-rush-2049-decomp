@@ -5,7 +5,7 @@ place from `../gamecore`) driven by a native C host on **SDL2 + OpenGL 3.3** ins
 Swift + Metal. It tracks the **batch 12** Mac app (docs/061 sec. P9, docs/084, the docs/056
 owner decisions): what is ROM logic and what is host is the same as there.
 
-- **Default: the game boots from its own decompiled spine** (gamecore/boot `boot_run` on a
+- **Default: the game boots from its own decompiled spine** (game/boot `boot_run` on a
   host thread: power-on, start-up screens, controller-pak notice, title, the game's own
   menus, SELECT TRACK / car select, race load), shown through the live renderer. There is
   no host-drawn front end. The app sets `RUSH_BOOT=1` itself before `gcb_init` (the
@@ -14,7 +14,7 @@ owner decisions): what is ROM logic and what is host is the same as there.
 - **Developer quick start:** `RUSH_VENUE=<key|index> [RUSH_CAR=n]` goes straight into a race
   started by the game's own code (`gcb_standalone_start`, docs/075) and stepped by `gcb_step`.
 - **Rendering:** one view, the game's own display lists (live frame build) through
-  gamecore/render + `src/hle*.c`, with draw-time interpolation. The game draws its own HUD.
+  game/render + `src/hle*.c`, with draw-time interpolation. The game draws its own HUD.
   The debug labels (renderer, audio path, a debug line) are off by default: `RUSH_DEBUG_OVERLAY=1`
   starts with them on, **F3** toggles them (docs/134).
 - **Optional extra, NOT original behaviour, off by default:** `RUSH_SHOW_EXIT_GAME=1`
@@ -29,7 +29,7 @@ owner decisions): what is ROM logic and what is host is the same as there.
 |---|---|
 | `main.swift` (AppKit window, MTKView loop, screenshots) | `main.c` |
 | `Game/Game.swift`, `Game/GameCore.swift`, `Input/PadInput.swift`, `Core/Settings.swift` | `game.c` |
-| `Rendering/Renderer.swift`, `RenderHLE/*` (game's own frame DL via gamecore/render) | `hle*.c` |
+| `Rendering/Renderer.swift`, `RenderHLE/*` (game's own frame DL via game/render) | `hle*.c` |
 | `UI/MenuOverlay.swift`, `UI/ROMFont.swift` (labels only) | `overlay.c` |
 | `Audio/AudioOutput.swift` (CoreAudio) | `audio.c` (SDL audio) |
 | `GameCoreBridge/gcb.c` | compiled in place from the Mac tree |
@@ -109,7 +109,7 @@ captured frame, **F6** draw-time interpolation. **F11** toggles fullscreen (Wind
   own boot, docs/075) runs the boot in a child copy of the executable (`--gcb-sa-child`),
   which hands the info and the RDRAM image back through a temp file. Same request, same
   bytes; a failed child write is reported (exit 3), as the fork child's pipe write.
-- `gamecore/core`: the RDRAM mirror is `VirtualAlloc`ed; the `RUSH_GUARD_CODE` code guard
+- `game/core`: the RDRAM mirror is `VirtualAlloc`ed; the `RUSH_GUARD_CODE` code guard
   (SIGSEGV + mprotect) is POSIX-only and off on Windows (no guarded spans pass from the
   start child).
 - HLE renderer: one GLSL uber combiner (the Mac app also precompiles specialised combiner

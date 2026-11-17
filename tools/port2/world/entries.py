@@ -8,17 +8,19 @@ CPU register file). This script lists every capture of a batch function as
 
     entry NAME ${W2CAP}/SESSION/NAME_K.bin.gz ${W2CAP}/SESSION/NAME_K.regs [args=MAP]
 
-into gamecore/wave2/world/test/cases_entry.txt (MAP from data/argmaps.txt for IPA
+into game/tests/oracle_world/test/cases_entry.txt (MAP from data/argmaps.txt for IPA
 functions; o32 otherwise). survey.py --cases-only folds it into test/cases.txt.
-In-repo fixtures (gamecore/wave2/world/test/fixtures/, a curated subset that runs
+In-repo fixtures (game/tests/oracle_world/test/fixtures/, a curated subset that runs
 without /tmp) are listed as ${ROOT}/... and always run.
 
   entries.py [--cap DIR]   (default /tmp/m64-w2-world/cap)
 """
+import sys as _retired_sys
+_retired_sys.exit('retired: this generator wrote the porting-era gen/ and overrides/ directories, which game/ no longer has (docs/133, docs/138). What it produced is ordinary source in game/<subsystem>/ now: edit it there. tools/port/port.py (the transform) still runs on a single function.')
 import os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../../..'))
-OUT = os.path.join(ROOT, 'gamecore/wave2/world')
+OUT = os.path.join(ROOT, 'game/tests/oracle_world')
 sys.path.insert(0, HERE)
 
 
@@ -54,7 +56,7 @@ def main():
         dup = {l.split()[1] for l in open(mf) if l.strip() and not l.startswith('#')}
     srcs = []
     if os.path.isdir(fx):
-        srcs.append(('${ROOT}/gamecore/wave2/world/test/fixtures', fx, 'in-repo fixture'))
+        srcs.append(('${ROOT}/game/tests/oracle_world/test/fixtures', fx, 'in-repo fixture'))
     if os.path.isdir(cap):
         for s in sorted(os.listdir(cap)):
             if os.path.isdir(os.path.join(cap, s)):

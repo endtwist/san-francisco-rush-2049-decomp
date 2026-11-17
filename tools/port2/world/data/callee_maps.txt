@@ -1,5 +1,5 @@
 # ROM-callee IPA maps for batch functions called as ROM code by our C (format of
-# gamecore/ported/test/ipa_maps.txt: ADDR comma-list of registers per C param).
+# game/tests/oracle/test/ipa_maps.txt: ADDR comma-list of registers per C param).
 800D5BB0 s2
 800BF394 s0
 800F1210 s2

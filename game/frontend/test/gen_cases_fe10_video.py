@@ -1,4 +1,4 @@
-# gen_cases_fe10_video.py — cases of gamecore/frontend/fe10_video.c (the VIDEO screen's blit draw
+# gen_cases_fe10_video.py — cases of game/frontend/fe10_video.c (the VIDEO screen's blit draw
 # 0x8010F218 and its static 0x8010EA08); exec'd by gen_cases_fe10.py with its globals (case, d, out).
 #
 # Base states: emulator captures of the VIDEO screen (state 0x1000), made with controller input only

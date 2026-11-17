@@ -2,7 +2,7 @@
 # Re-capture the doc-055 emulator runs into /tmp/m64-debugmenu/run{1,2}
 # (screens .raw -> .png, RDRAM dumps, trace.log). One emulator instance at a time.
 set -e
-D=$(cd "$(dirname "$0")" && pwd); F=$D/../../gamecore/debugmenu/fixtures
+D=$(cd "$(dirname "$0")" && pwd); F=$D/../../game/debugmenu/fixtures
 ROM=${GC_ROM:-$D/../../San Francisco Rush 2049 (USA).z64}
 "$D/build_emu.sh"
 for r in 1 2; do

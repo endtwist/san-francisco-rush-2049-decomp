@@ -17,7 +17,7 @@ SAVED = {'s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'fp', 's8', 'ra'} | {'f
 def image():
     global _D
     if _D is None:
-        _D = gzip.open(os.path.join(ROOT, 'gamecore/battle/fixtures/race_t1.bin.gz')).read()
+        _D = gzip.open(os.path.join(ROOT, 'game/battle/fixtures/race_t1.bin.gz')).read()
     return _D
 
 

@@ -1,4 +1,4 @@
-/* gamecore/core/os_shim.c — host replacements for the libultra os* calls the
+/* game/core/os_shim.c — host replacements for the libultra os* calls the
  * game makes. Single-threaded and deterministic: the host shell drives the
  * virtual clock with gc_vi_retrace(). Semantics follow libultra (osSendMesg
  * appends, osJamMesg prepends, osRecvMesg pops the oldest) except that a

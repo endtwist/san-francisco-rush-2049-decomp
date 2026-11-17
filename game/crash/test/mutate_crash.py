@@ -2,7 +2,7 @@
 """mutate_crash.py CASES [--only t1,t2] [--per N] [--jobs J]
 
 Mutation check of the crash10 hand ports (docs/078): an adapted copy of
-gamecore/physics/test/mutate_physai.py (docs/067, method of docs/064 / docs/059 sec. 4):
+game/physics/test/mutate_physai.py (docs/067, method of docs/064 / docs/059 sec. 4):
 for each hand-port source, mutants = one operator at one site of the function body, at
 most --per (default 16) per function, stratified over the whole body (evenly spaced lines
 first; --per 100000 runs every site); identical
@@ -31,7 +31,7 @@ CFLAGS = "-O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -w".spli
 
 
 def incs():
-    return ["-I" + GC, "-I" + GC + "/core", "-I" + GC + "/ported/rt"]
+    return ["-I" + GC, "-I" + GC + "/core", "-I" + GC + "/runtime"]
 
 
 def all_srcs():
@@ -99,8 +99,8 @@ def main():
     a = ap.parse_args()
     scratch = os.path.join(os.environ.get("GC_BUILD_DIR", "/tmp/crash10-build"), "crash_mut")
     os.makedirs(scratch, exist_ok=True)
-    rt = GC + "/ported/rt/"
-    maps = ["-m", GC + "/ported/test/capture_maps.txt"]
+    rt = GC + "/runtime/"
+    maps = ["-m", GC + "/tests/oracle/test/capture_maps.txt"]
     # objects of every source once
     objs = {}
     for s in all_srcs():

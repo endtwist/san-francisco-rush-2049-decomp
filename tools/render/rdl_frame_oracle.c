@@ -35,7 +35,7 @@
 #include "pp_rt.h"
 const PPPortInfo *const *rdl_hud_vararg_ports(void);
 #include "mipsi.h"
-#include "../../gamecore/ported/shims/pp_shims.h"
+#include "../../game/runtime/shims/pp_shims.h"
 
 #include <stdio.h>
 #include <stdlib.h>

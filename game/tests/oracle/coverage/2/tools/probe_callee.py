@@ -10,7 +10,7 @@ AP = os.environ.get('ARGPROBE', os.path.join(B, 'cov2', 'argprobe'))
 table = json.load(open(os.path.join(ROOT, 'tools/port/data/functable.json')))
 name = sys.argv[1]; n = int(sys.argv[2]) if len(sys.argv) > 2 else 6
 seen = 0
-for f in (os.path.join(ROOT, 'game/ported/test/cases.txt'), os.path.join(COV, 'cases_capture.txt')):
+for f in (os.path.join(ROOT, 'game/tests/oracle/test/cases.txt'), os.path.join(COV, 'cases_capture.txt')):
     for l in open(f):
         p = l.split()
         if len(p) > 4 and p[0] == 'capture' and p[1] == name:

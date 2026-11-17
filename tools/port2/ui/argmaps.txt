@@ -1,6 +1,6 @@
 # wave-2 ui: IPA register-parameter maps (oracle capture args), from the ROM
 # arity check (tools/port2/ui/mipsdis.py --args NAME: registers read before
-# written at entry). NAME args=MAP (map syntax: gamecore/ported/rt/oracle.c).
+# written at entry). NAME args=MAP (map syntax: game/runtime/oracle.c).
 render_replay_ui args=s4
 slot_state_setup args=s2
 mode_select_handler args=s1

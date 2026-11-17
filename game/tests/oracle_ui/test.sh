@@ -1,10 +1,10 @@
 #!/bin/sh
-# gamecore/wave2/ui/test.sh — validation of the wave-2 `ui` batch
+# game/tests/oracle_ui/test.sh — validation of the wave-2 `ui` batch
 # (behavioural identity with the ROM; docs/040 A.2/B.4, docs/041 sec 4).
 #  1. builds the production library (gen/: oracle-PASS functions only, loud
 #     stub fallback) and refuses it if it references mipsi;
 #  2. builds the validation oracle (gen/ + unvalidated/ candidates, wave-1
-#     ROM-in-mipsi fallback, gamecore/ported/rt/oracle.c) and runs the ROM-vs-C
+#     ROM-in-mipsi fallback, game/runtime/oracle.c) and runs the ROM-vs-C
 #     differential over every case in test/cases.txt (captured real calls with
 #     IPA register maps, and zero-arg direct calls of input-free functions on
 #     real dumps; lines whose dump is missing are skipped);
@@ -57,7 +57,7 @@ done
 # docs/059 evidence gate: the same ports + cases through the shared driver
 # (+ test/cases_designed.txt: hand-designed perturbations, docs/073 sec. 13; their os=1
 # lines use test/os_stubs.txt)
-# gamecore/ported/rt/oracle.c (caller frame from the ROM disassembly, caller
+# game/runtime/oracle.c (caller frame from the ROM disassembly, caller
 # stack compared, VACUOUS = all-pass but the ROM wrote 0 compared bytes: not a pass)
 echo "== evidence (shared oracle, docs/059; VACUOUS is not counted as validated) =="
 M64CTL="$M64CTL" W2CAP="$W2CAP" sh "$ROOT/tools/port/w2_evidence.sh" ui "$D" "$B" -- "$D/test/cases.txt" "$D/test/cases_designed.txt" -- -a "$B/ipa_maps.txt" -s "$D/test/os_stubs.txt" || rc=1

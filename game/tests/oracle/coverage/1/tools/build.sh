@@ -1,6 +1,6 @@
 #!/bin/sh
 # coverage/1/tools/build.sh — build (outside the tree, in $GC_BUILD_DIR):
-#   ported/oracle           the stock oracle (gamecore/ported/Makefile)
+#   ported/oracle           the stock oracle (game/runtime/Makefile)
 #   cov1/covtool            coverage-guided case selector (port objects of GROUP instrumented)
 #   cov1/oracle_cov         the stock oracle.c linked with the same instrumented objects
 #                           (LLVM_PROFILE_FILE -> llvm-cov line/branch report)

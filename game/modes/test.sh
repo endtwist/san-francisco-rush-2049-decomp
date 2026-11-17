@@ -1,5 +1,5 @@
 #!/bin/bash
-# gamecore/modes validation (docs/048): stunt scoring + controller-pak layer.
+# game/modes validation (docs/048): stunt scoring + controller-pak layer.
 # Every fixture is ground truth from the ROM: differential cases produced by
 # running the ROM machine code (tools/modes/mipsemu.py) over live RDRAM, a live
 # emulator breakpoint capture, and an emulator-written controller-pak image.

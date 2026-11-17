@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tools/port2/ui/choose.py — choose one implementation per `ui` function from
-the variant oracle results and write gamecore/wave2/ui/{gen,unvalidated}/.
+the variant oracle results and write game/tests/oracle_ui/{gen,unvalidated}/.
 
 A variant is ACCEPTED when
   - its oracle verdict is PASS (every captured differential byte-identical:
@@ -20,6 +20,8 @@ unvalidated/<name>.c  best candidate of a FAIL/UNTESTED function (oracle only;
                       FAIL ones are listed in known_failures.txt)
 Writes $GC_BUILD_DIR/wave2-ui/selection.json (read by status.py).
 """
+import sys as _retired_sys
+_retired_sys.exit('retired: this generator wrote the porting-era gen/ and overrides/ directories, which game/ no longer has (docs/133, docs/138). What it produced is ordinary source in game/<subsystem>/ now: edit it there. tools/port/port.py (the transform) still runs on a single function.')
 import json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -28,8 +30,8 @@ sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import mipsdis
 
-W2 = os.path.join(ROOT, 'gamecore/wave2/ui')
-GCB = os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'gamecore-build'))
+W2 = os.path.join(ROOT, 'game/tests/oracle_ui')
+GCB = os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'game-build'))
 B = os.path.join(GCB, 'wave2-ui')
 KIND_RANK = {'override': 0, 'draft_c': 1, 'provisional': 2, 'standalone': 3, 'attempt': 4, 'm2c': 5}
 O32 = ['a0', 'a1', 'a2', 'a3']
@@ -58,11 +60,11 @@ def info(text, name):
 def header(name, addr, size, v, verdict, ctx):
     src = v['path'] if v['kind'] == 'override' else (os.path.relpath(v['path'], ROOT) if os.path.isabs(v['path'])
                                                        else 'SFRush2049-decomp/%s' % v['path'])
-    return ('/* wave-2 ui (docs/040 A.2/B.4 behavioural identity; gamecore/wave2/ui/STATUS.md)\n'
+    return ('/* wave-2 ui (docs/040 A.2/B.4 behavioural identity; game/tests/oracle_ui/STATUS.md)\n'
             ' *   function : %s\n *   ROM addr : 0x%08X   size: %d bytes   image: game\n'
             ' *   source   : %s : %s (%s, %s)\n *   oracle   : %s on %s\n'
             ' * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a\n'
-            ' * hand override in gamecore/wave2/ui/overrides/). Do not edit: fix the override. */\n'
+            ' * hand override in game/tests/oracle_ui/overrides/). Do not edit: fix the override. */\n'
             % (name, addr, size, src, v['sym'], v['kind'], v['flavour'], verdict, ctx))
 
 
@@ -171,7 +173,7 @@ def main():
         verdict = '%s %d/%d differentials' % (ch['r']['verdict'], ch['r']['pass'], ch['r']['total'])
         t = strip_variant_header(ch['text']) if ch['tag'] != 'vo' else ch['text']
         if ch['tag'] != 'vo':
-            t = header(name, addr, size, ch['v'], verdict, 'gamecore/wave2/ui/test/cases.txt') + t
+            t = header(name, addr, size, ch['v'], verdict, 'game/tests/oracle_ui/test/cases.txt') + t
         open(out, 'w').write(t)
         sel[name] = dict(rec_out, state=state, chosen=ch['tag'], file=os.path.relpath(out, W2))
         print('%-26s %-9s %s %s %s' % (name, state, ch['tag'], verdict, '; '.join(ch['why'])))

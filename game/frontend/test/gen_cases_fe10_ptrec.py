@@ -1,4 +1,4 @@
-# gen_cases_fe10_ptrec.py — cases of gamecore/frontend/fe10_ptrec.c (lane b13a, docs/095); exec'd by gen_cases_fe10.py
+# gen_cases_fe10_ptrec.py — cases of game/frontend/fe10_ptrec.c (lane b13a, docs/095); exec'd by gen_cases_fe10.py
 # Batch 15 (docs/106 sec. 5): also the cases of the other lane b13a draft groups (fe10_ptpg / ptcir / ptpak drafts).
 # Base states: the lane b13a real emulator entry captures (dumps/b13a/emucap.py: cov10 sessions from power-on with
 # pad input only; RDRAM + register file at the function's entry), linked under unique names as

@@ -376,20 +376,21 @@ def info_sources():
     global _SRC
     if _SRC is None:
         _SRC = {}
-        # overrides first: an override replaces its generated body in the build and the registry (docs/058),
-        # so its PPPortInfo is the one that runs (batch 12 core lane, docs/088: the gen file used to win)
-        for base in ('gamecore/ported/overrides', 'gamecore/ported/gen', 'gamecore/wave2'):
-            for dp, _, fs in os.walk(os.path.join(ROOT, base)):
-                for f in fs:
-                    if not f.endswith('.c'):
-                        continue
-                    p = os.path.join(dp, f)
-                    try:
-                        s = open(p, errors='replace').read()
-                    except OSError:
-                        continue
-                    for m in re.finditer(r"PPPortInfo pp_info_(\w+)\s*=\s*\{\s*\"[^\"]*\",\s*0x([0-9A-Fa-f]+)u?,\s*\"([^\"]*)\",\s*'(.)',\s*\d+,\s*(\w+)", s):
-                        _SRC.setdefault(m.group(1), (p, m.group(5), m.group(4), int(m.group(2), 16), s))
+        # game/ keeps one copy of each port (docs/133; the generated draft of an overridden function is gone), so
+        # every .c file of the tree is read; the validation-only ports (<sub>/unshipped/) last, so a production
+        # port wins over an unshipped draft of the same name
+        files = []
+        for dp, dns, fs in os.walk(os.path.join(ROOT, 'game')):
+            dns[:] = sorted(d for d in dns if d not in ('fixtures', '__pycache__'))
+            files += [os.path.join(dp, f) for f in sorted(fs) if f.endswith('.c')]
+        files.sort(key=lambda p: ('/unshipped/' in p, p))
+        for p in files:
+            try:
+                s = open(p, errors='replace').read()
+            except OSError:
+                continue
+            for m in re.finditer(r"PPPortInfo pp_info_(\w+)\s*=\s*\{\s*\"[^\"]*\",\s*0x([0-9A-Fa-f]+)u?,\s*\"([^\"]*)\",\s*'(.)',\s*\d+,\s*(\w+)", s):
+                _SRC.setdefault(m.group(1), (p, m.group(5), m.group(4), int(m.group(2), 16), s))
     return _SRC
 
 
@@ -476,10 +477,10 @@ NOT_CALL_TARGET = {
                 'game_load_overlay 0x800A11E4); no data word holds it, so no pointer call can reach it',
 }
 
-# Hand ports (gamecore/ported/hand registries) that report.py does not list (no registry row): checked here with
+# Hand ports (the hand adapter registries, game/*/*_adapters.c) that report.py does not list (no registry row): checked here with
 # the same rules, written to data/hand_empty.tsv (committed; tools/coverage/reachmap.py reads it). Entries:
 # (image, addr, origin, C source of the port, C function the registry thunk calls).
-HAND = [('ovl2', 0x8038A400, 'B', 'gamecore/battle/src/battle_core.c', 'b_8038A400')]
+HAND = [('ovl2', 0x8038A400, 'B', 'game/battle/src/battle_core.c', 'b_8038A400')]
 
 
 def classify_hand():

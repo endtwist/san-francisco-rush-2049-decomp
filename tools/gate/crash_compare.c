@@ -100,14 +100,14 @@ R(0)R(1)R(2)R(3)R(4)R(5)R(6)R(7)R(8)R(9)R(10)R(11)R(12)R(13)R(14)R(15)
 static PPRet (*rom_fn[NROM])(const PPArg *) = { rom0,rom1,rom2,rom3,rom4,rom5,rom6,rom7,rom8,rom9,rom10,rom11,rom12,rom13,rom14,rom15 };
 
 /* the game thread's per-frame race update (ROM 0x800FA9B4 race_frame_update, the hand port in
- * gamecore/race through the production dispatch), as the race state handler calls it once per
+ * game/race through the production dispatch), as the race state handler calls it once per
  * game frame. HOST (this tool): the frame sync / frame draw around it are not run here. */
 static int sched_host, frames_marker = 1;
 static int frame_objects;
 static void frame_update(void)
 {
     pp_call_v(0x800FA9B4u, "", "race_frame_update", 0);
-    if (frame_objects) {   /* --objects: the game loop's next statements (gamecore/boot/boot_spine.c, ROM 0x800FD464) */
+    if (frame_objects) {   /* --objects: the game loop's next statements (game/boot/boot_spine.c, ROM 0x800FD464) */
         pp_call_v(0x800F733Cu, "", "UpdateActiveObjects", 0);
         pp_call_v(0x800B0868u, "", "PhysicsObjectList_Update", 0);
         if (frame_objects > 1) pp_call_v(0x800B811Cu, "", "Effects_UpdateEmitters", 0);

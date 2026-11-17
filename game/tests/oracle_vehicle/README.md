@@ -19,7 +19,7 @@ overrides/<name>.c    host-C hand fixes (replace gen/<name>.c in the build and t
                       C in tools/port2/vehicle/hand/ and go through the same transform
 test/cases_designed.txt  hand-designed lines (shared-driver evidence step of test.sh)
 mutation.json         executed-line mutation results (copy of the build-dir file, status.py)
-rt/w2_oracle.c        oracle: copy of gamecore/ported/rt/oracle.c + OS-stub case
+rt/w2_oracle.c        oracle: copy of game/runtime/oracle.c + OS-stub case
                       modes (capos/diros), VACUOUS verdict, W2_DIFF/W2_TRACE/W2_PEEK
                       debug output, stack slots 0..3 replicated for IPA stack params,
                       `entry`/`entryos` case modes (emulator entry captures)
@@ -37,7 +37,7 @@ Makefile, test.sh     build + oracle (test.sh exits nonzero on an unlisted FAIL)
 ```
 
 The runtime (`pp_rt.h`, `pp_registry.c`, `pp_fallback_rom.c`, `mipsi.c`) is
-compiled read-only from `gamecore/ported/rt`. The production objects
+compiled read-only from `game/runtime`. The production objects
 (`libgamecore_w2_vehicle.a`) contain no mipsi symbols (test.sh checks).
 
 Pipeline (scripts in `tools/port2/vehicle/`):
@@ -51,13 +51,13 @@ discover.py --budget 40000000   contexts: plain survey + deep survey (OS stubs) 
 gen.py [NAME..]                 transform every candidate (triage.json + extra attempt files + hand/)
 choose.py [NAME..]              one selection oracle with every candidate; pick the PASSing one
                                 (hand > draft > provisional > attempt), write gen/, run assemble.py
-test.sh                         final oracle (gamecore/wave2/vehicle/test.sh)
+test.sh                         final oracle (game/tests/oracle_vehicle/test.sh)
 mutate.py [NAME..]              executed-line mutation kill rate -> $GC_BUILD_DIR/wave2-vehicle/mutation.json
 status.py                       STATUS.md
 helpers: mdis2.py (capstone disassembly with constants/symbols), livein.py (entry live-in
 registers = IPA parameters), callsites.py, callers.py, dbg.sh (byte diffs of one function)
 ```
 
-`gamecore/run_all.sh` globs `gamecore/*/test.sh` (one level), so this test is
-picked up only once `gamecore/wave2/test.sh` exists to run `gamecore/wave2/*/test.sh`
+`game/run_all.sh` globs `gamecore/*/test.sh` (one level), so this test is
+picked up only once `game/tests/oracle_all.sh` exists to run `gamecore/wave2/*/test.sh`
 (outside this batch's owned paths; see STATUS.md / the wave-2 report).

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """mutate_fe10.py [ORACLE] [CASES] [--file SRC.c] [--max N] [--jobs J]   (lane fe10, docs/076)
 
-Copy of gamecore/boot/test/mutate_boot.py; targets / functions per file from
+Copy of game/boot/test/mutate_boot.py; targets / functions per file from
 the file's own "fe10-mutate" marker comment.
 
 Mutation check of the boot lane's hand ports against oracle_boot (same
-method as the race lane's gamecore/race/test/mutate_hand.py, docs/064):
+method as the race lane's game/race/test/mutate_hand.py, docs/064):
 every mutant of SRC.c (one operator at one site, sites in the code body only,
 comments and the #define block excluded) is compiled into a private
 oracle_hand and run over CASES; killed = the oracle FAILs (or crashes /
@@ -43,11 +43,11 @@ CFLAGS = "-O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -w".spli
 
 
 def incs():
-    return ["-I" + GC + "/ported", "-I" + GC + "/ported/rt", "-I" + GC + "/core", "-I" + GC, "-I" + BOOT, "-I" + HERE]
+    return ["-I" + GC + "/runtime", "-I" + GC + "/core", "-I" + GC, "-I" + BOOT, "-I" + HERE]
 
 
 def others(src):
-    rt = GC + "/ported/rt/"
+    rt = GC + "/runtime/"
     hand = [os.path.join(BOOT, f) for f in sorted(os.listdir(BOOT)) if f.startswith("fe10_") and f.endswith(".c")]
     hand = [h for h in hand if os.path.abspath(h) != os.path.abspath(src)]
     return [HERE + "/oracle_fe10.c", HERE + "/fe10_stubs.c", rt + "pp_registry.c", rt + "pp_fallback_rom.c", rt + "mipsi.c",

@@ -6,7 +6,7 @@ attribution.tsv had agreement (-x) but no mutation of the hand code.
 
   mut_hand_x.py NAME SRC CFUNC [--max N] [--extra CASEFILE]   (--extra: gating lines not yet in cases_all.txt)
      NAME   the shadowed registry port (its gating cases in $GCB/ported/cases_all.txt are the inputs)
-     SRC    the hand-port source compiled into the oracle as a HOST object (e.g. gamecore/race/race.c)
+     SRC    the hand-port source compiled into the oracle as a HOST object (e.g. game/race/race.c)
      CFUNC  the C function whose body is mutated (e.g. race_road_next)
   mut_hand_x.py --all                the 10 race.c hand ports of docs/088 sec. 4 (SPECS below; race_road_length
                                      once on the real cases and once with the designed wrap-around lines)
@@ -32,15 +32,26 @@ SPECS = [('func_8008B3C8', 'race_vec_mag'), ('func_80098A54', 'race_vec_normaliz
          ('audio_channel_alloc', 'race_road_length'), ('func_800CF604', 'race_car_tracked'), ('func_800B9F60', 'race_road_next'),
          ('func_800EC270', 'race_record_init'), ('func_800D2054', 'race_lap_time_record'), ('func_800D4D84', 'race_car_snapshot'),
          ('func_800F8EC8', 'race_check_checkpoints')]
-DESIGNED = {'audio_channel_alloc': 'gamecore/ported/test/cases_gate_core12.txt'}   # race_road_length wrap-around lines
-P = os.path.join(ROOT, 'gamecore/ported')
-GCB = os.environ.get('GC_BUILD_DIR', '/tmp/gamecore-build').rstrip('/')
+DESIGNED = {'audio_channel_alloc': 'game/tests/oracle/test/cases_gate_core12.txt'}   # race_road_length wrap-around lines
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
+import layout   # noqa: E402  (docs/133: where a porting-era path of ported/ lives in game/)
+GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'game')
+
+
+def PP(rel):
+    """game/ path of a porting-era path relative to ported/ (tools/refactor/layout_map.tsv)"""
+    return layout.path(GCT, 'ported/' + rel)
+
+
+P = os.path.join(GCT, 'tests/oracle')      # the wave-1 oracle suite (ported/ before docs/133)
+RT = os.path.join(GCT, 'runtime')
+GCB = os.environ.get('GC_BUILD_DIR', '/tmp/game-build').rstrip('/')
 B = os.path.join(GCB, 'ported')
 sys.path.insert(0, os.path.join(ROOT, 'tools/port'))
 from mutate import OPS  # noqa: E402  (read-only reuse of the shared operator list)
 
-HOST_CFLAGS = ['-O2', '-std=c11', '-ffp-contract=off', '-w', '-I', os.path.join(P, 'rt'),
-               '-I', os.path.join(ROOT, 'gamecore/core'), '-I', os.path.join(ROOT, 'gamecore')]
+HOST_CFLAGS = ['-O2', '-std=c11', '-ffp-contract=off', '-w', '-I', RT,
+               '-I', os.path.join(GCT, 'core'), '-I', GCT]
 OPTS = ['-k', os.path.join(P, 'known_failures.txt'), '-a', os.path.join(P, 'test/ipa_maps.txt'),
         '-A', os.path.join(P, 'test/capture_maps.txt'), '-z', os.path.join(ROOT, 'tools/port/data/fninfo.tsv'), '-q', '-x']
 
@@ -127,9 +138,9 @@ def main():
     if a[:1] == ['--all']:
         rc = 0
         for n, cf in SPECS:
-            rc |= subprocess.run([sys.executable, os.path.abspath(__file__), n, 'gamecore/race/race.c', cf]).returncode
+            rc |= subprocess.run([sys.executable, os.path.abspath(__file__), n, 'game/race/race.c', cf]).returncode
             if n in DESIGNED:
-                rc |= subprocess.run([sys.executable, os.path.abspath(__file__), n, 'gamecore/race/race.c', cf,
+                rc |= subprocess.run([sys.executable, os.path.abspath(__file__), n, 'game/race/race.c', cf,
                                       '--extra', os.path.join(ROOT, DESIGNED[n])]).returncode
         sys.exit(rc)
     mx = int(a[a.index('--max') + 1]) if '--max' in a else 100000
@@ -145,8 +156,8 @@ def main():
     for f in [os.path.join(B, 'cases_all.txt')] + extra:
         lines += [l.replace('${ROOT}', ROOT) for l in open(f) if not l.startswith('#') and len(l.split()) > 2 and l.split()[1] == name]
     open(cases, 'w').writelines(lines)
-    hosto = os.path.join(B, 'host', os.path.relpath(srcp, os.path.join(ROOT, 'gamecore'))[:-2] + '.o')
-    link = sh(['make', '-s', '-C', P, 'BUILD=' + B, 'list-oracle-link']).stdout.split()
+    hosto = os.path.join(B, 'host', os.path.relpath(srcp, GCT)[:-2] + '.o')
+    link = sh(['make', '-s', '-C', RT, 'BUILD=' + B, 'list-oracle-link']).stdout.split()
     if hosto not in link:
         sys.exit('%s not an oracle link input' % hosto)
     env = dict(os.environ, ROOT=ROOT)

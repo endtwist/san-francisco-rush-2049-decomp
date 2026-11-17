@@ -7,7 +7,7 @@
 #   - wave 2: the batch worklist tools/port2/batches/<batch>.txt carries NAME in column 2 (the
 #     candidates keep the decomp symbol); the batch gen.py emits under the inventory name.
 # Applied once by tools/port/rename.py (idempotent). Names follow the validated hand ports of the
-# owning lane where one exists (gamecore/race, gamecore/physics: same address, same name).
+# owning lane where one exists (game/race, game/physics: same address, same name).
 # PART ADDR SYMBOL NAME  # evidence
 wave1	0x800ACA9C	handbrake_apply	coll_quad_find	# docs/044 1.2: from a start node (0 = root *0x80124EEC) climb QNode.next until (x,y) is inside, then 0x800AC9BC descends to the leaf; caller 0x800C6AA0 wheel ground query fetches the leaf's collision-poly list. No handbrake.
 wave1	0x800BCEE4	camera_collision_avoid	contact_impulse	# docs/067 sec. 1: contact frame / impulse, physai hand port physics/pa_contact_impulse.c (V3); callee of the wheel/contact code, not the camera

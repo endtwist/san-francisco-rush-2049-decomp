@@ -4,7 +4,7 @@ order, up to its first jal), i.e. its real parameter registers. Used to build ar
 maps for -O3 static callees with non-o32 conventions. Reads the race_t1 fixture."""
 import gzip,sys,struct
 R='zero at v0 v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 t6 t7 s0 s1 s2 s3 s4 s5 s6 s7 t8 t9 k0 k1 gp sp fp ra'.split()
-d=gzip.open('/Users/joshuagross/Source/rush-2149-rebuild/gamecore/battle/fixtures/race_t1.bin.gz').read()
+d=gzip.open('/Users/joshuagross/Source/rush-2149-rebuild/game/battle/fixtures/race_t1.bin.gz').read()
 def scan(a,n):
   n//=4
   wr=set([0,29,31]); first={}

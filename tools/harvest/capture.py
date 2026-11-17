@@ -66,7 +66,7 @@ def unexecuted(shard):
     """name -> WANT list 'PC:t|f|x,..' (outcomes no gating line took yet): the shard's last eval
     (eval.py -C), else the wave-1 build's branches_unexecuted.txt; absent = '-' (any new outcome)"""
     files = sorted(glob.glob(os.path.join(ROOT, 'dumps/harvest10', shard, 'eval', 'branches_*.txt')))
-    gcb = os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'gamecore-build')).rstrip('/')
+    gcb = os.environ.get('GC_BUILD_DIR', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'game-build')).rstrip('/')
     if not files and os.path.exists(os.path.join(gcb, 'ported/branches_unexecuted.txt')):
         files = [os.path.join(gcb, 'ported/branches_unexecuted.txt')]
     out = {}

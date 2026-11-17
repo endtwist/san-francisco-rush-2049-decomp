@@ -18,7 +18,7 @@ entry func_800EF288 ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/func_800EF288_0
 entry func_800EF288 ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/func_800EF288_0.bin.gz ${ROOT}/dumps/harvest10/misc/misc_race3p/cap/func_800EF288_0.regs patch=b:80161394:01,h:80151AD0:FFFF  # players -1
 # func_80108F40 (the other player's name tag): race_t1 hit 0 (element 0x80146D10) as player 2's tag in a 2-player
 # view (AnimID word 0x80146D3C = 0x101: view 1, slot 1; record 1 in game, car 1 not in mode 1), drone type 0 / 1 / 2
-capture func_80108F40 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800F733C 1 0 patch=h:80151AD0:0002,w:80146D3C:00000101,h:8014B220:0001,b:80152CBF:00,b:8014B224:00  # view 1 slot 1, drone type 0
-capture func_80108F40 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800F733C 1 0 patch=h:80151AD0:0002,w:80146D3C:00000101,h:8014B220:0001,b:80152CBF:00,b:8014B224:01  # view 1 slot 1, drone type 1
-capture func_80108F40 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800F733C 1 0 patch=h:80151AD0:0002,w:80146D3C:00000101,h:8014B220:0001,b:80152CBF:00,b:8014B224:02  # view 1 slot 1, drone type 2
-capture func_80108F40 ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 800F733C 1 0 patch=h:80151AD0:0002,w:80146D3C:00000100  # view 1, slot 0
+capture func_80108F40 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800F733C 1 0 patch=h:80151AD0:0002,w:80146D3C:00000101,h:8014B220:0001,b:80152CBF:00,b:8014B224:00  # view 1 slot 1, drone type 0
+capture func_80108F40 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800F733C 1 0 patch=h:80151AD0:0002,w:80146D3C:00000101,h:8014B220:0001,b:80152CBF:00,b:8014B224:01  # view 1 slot 1, drone type 1
+capture func_80108F40 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800F733C 1 0 patch=h:80151AD0:0002,w:80146D3C:00000101,h:8014B220:0001,b:80152CBF:00,b:8014B224:02  # view 1 slot 1, drone type 2
+capture func_80108F40 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800F733C 1 0 patch=h:80151AD0:0002,w:80146D3C:00000100  # view 1, slot 0

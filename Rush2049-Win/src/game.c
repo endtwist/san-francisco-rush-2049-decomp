@@ -141,7 +141,7 @@ static int game_is_racing(void)
 /* ------------------------------------------------- N64 pad synthesis
  * (docs/061 sec 5). The host only produces what osContGetReadData would
  * deliver: a raw OSContPad button word + stick bytes for port 0. Everything
- * after that is ROM code in gamecore/input (incl. the button remap and the
+ * after that is ROM code in game/input (incl. the button remap and the
  * player's control config: gas = A, brake = B, gear up = R, gear down =
  * C-down, reverse = C-left). */
 

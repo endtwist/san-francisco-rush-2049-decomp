@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pack an emulator frame sequence (run_rec.sh output: f_<frame>.bin, raw
 word-swapped region concatenations described by regions.txt) into the
-OBJSEQ1 fixture format used by gamecore/objects/test_objects.c:
+OBJSEQ1 fixture format used by game/objects/test_objects.c:
 
   u32 magic 'OBS1', u32 nregions, u32 nframes,
   nregions * (u32 phys, u32 len),

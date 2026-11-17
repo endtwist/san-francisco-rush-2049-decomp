@@ -4,7 +4,7 @@
  *   native DUMP FRAMES OUTDIR [ROM]
  *
  * Loads DUMP (8 MB RDRAM, any byte order) into the mirror, then for every VI frame does what
- * the N64 does around the audio thread (gamecore/audio/audio_thread.h):
+ * the N64 does around the audio thread (game/audio/audio_thread.h):
  *   - AI "buffer done" interrupts at the DAC rate (22047 Hz / 192 frames per buffer, i.e.
  *     1.914 per 60 Hz frame; fractional carry) -> gc_audio_ai_step (AI thread body);
  *   - the scheduler's retrace message -> the sound-command thread (gc_sound_cmd_drain: per-frame
@@ -23,9 +23,9 @@
  * count + {u32 addr, u32 len, bytes} of every sample-cache piece / codebook a voice references), calls.tsv (musyx calls).
  */
 #include "pp_rt.h"
-#include "../../../gamecore/audio/audio_thread.h"
-#include "../../../gamecore/audio/audio_out.h"
-#include "../../../gamecore/audio/mixer.h"
+#include "../../../game/audio/audio_thread.h"
+#include "../../../game/audio/audio_out.h"
+#include "../../../game/audio/mixer.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

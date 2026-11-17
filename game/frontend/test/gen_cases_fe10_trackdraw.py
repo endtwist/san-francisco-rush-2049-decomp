@@ -1,4 +1,4 @@
-# gen_cases_fe10_trackdraw.py — cases of gamecore/frontend/fe10_trackdraw.c; exec'd by gen_cases_fe10.py with its
+# gen_cases_fe10_trackdraw.py — cases of game/frontend/fe10_trackdraw.c; exec'd by gen_cases_fe10.py with its
 # globals (case, d, out).
 #
 # The SELECT TRACK UI draw callbacks 0x803AE63C (tdbox), 0x803AE940 (tdarrow), 0x803AECE4 (tdtext), called by the
@@ -77,7 +77,7 @@ def F(x):
 
 TDUMPS = ['${DUMPS}/load10/emu/%s_track.bin.gz' % n for n in
           ['c%02d' % i for i in range(1, 13)] + ['v%02d' % i for i in range(19)] + ['x00']]
-TFIX = '${DUMPS}/../gamecore/frontend/fixtures/track.bin.gz'
+TFIX = '${DUMPS}/../game/frontend/fixtures/track.bin.gz'
 C02 = TDUMPS[1]
 V06 = '${DUMPS}/load10/emu/v06_track.bin.gz'
 V05 = '${DUMPS}/load10/emu/v05_track.bin.gz'

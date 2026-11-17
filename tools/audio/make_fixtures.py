@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate gamecore/audio/fixtures/ (small ground-truth files).
+"""Regenerate game/audio/fixtures/ (small ground-truth files).
 
 Inputs (reference only, never shipped as assets):
   ROM                                     (rush_rom.DEFAULT_ROM)
@@ -9,7 +9,7 @@ Inputs (reference only, never shipped as assets):
                                           docs/046-audio.md, "reference decoder")
   /tmp/m64-audio/emu/capA.raw, capB.raw   AI DAC captures (tools/audio/emu)
 
-Outputs (gamecore/audio/fixtures/):
+Outputs (game/audio/fixtures/):
   pool.lz proj.lz sdir.lz                 ROM bytes of files 7/6/8
   pool_rdram.bin proj_rdram.bin sdir_rdram.bin
                                           the same files as resident in RDRAM
@@ -35,7 +35,7 @@ import rush_rom  # noqa: E402
 import musyx  # noqa: E402
 import musyx_song  # noqa: E402
 
-FIX = os.path.normpath(os.path.join(HERE, "../../gamecore/audio/fixtures"))
+FIX = os.path.normpath(os.path.join(HERE, "../../game/audio/fixtures"))
 RDRAM = "/tmp/m64ctl/rdram_menu.bin"
 ORACLE = "/tmp/m64-audio/oracle"
 CAP = "/tmp/m64-audio/emu"

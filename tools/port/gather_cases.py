@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""gather_cases.py — every gating oracle case source of gamecore/ported, merged.
+"""gather_cases.py — every gating oracle case source of game/tests/oracle, merged.
 
   gather_cases.py OUT_CASES OUT_SHARD_PREFIX NSHARDS
 
-Sources (docs/059 sec. 2): gamecore/ported/test/cases.txt, the gate's own
-discriminating contexts gamecore/ported/test/cases_gate*.txt, plus EVERY
-gamecore/ported/coverage/*/cases*.txt (auto-globbed, so a new case file gates
+Sources (docs/059 sec. 2): game/tests/oracle/test/cases.txt, the gate's own
+discriminating contexts game/tests/oracle/test/cases_gate*.txt, plus EVERY
+game/tests/oracle/coverage/*/cases*.txt (auto-globbed, so a new case file gates
 the day it lands), INCLUDING the files that hold findings (`*finding*`,
 `*failing*`: real ROM-vs-port disagreements). Since docs/059 sec. 8 every one
 of those lines gates: a disagreement fails unless the line carries
@@ -26,7 +26,7 @@ import glob, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
-GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
+GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'game')   # the tree: game (default) | a path to a scratch copy (tools/refactor/tree.sh)
 GCN = os.path.basename(os.path.normpath(GCT))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
 import layout   # noqa: E402  the tree's layout (docs/133): ported/ is tests/oracle/ in the subsystem layout

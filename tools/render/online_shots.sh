@@ -13,7 +13,7 @@ RES="${2:-${RUSH_RESOURCES:-$ROOT/Rush2049-Mac/Resources}}"
 GCB="${GC_BUILD_DIR:?set GC_BUILD_DIR}"
 RB="$GCB/render"
 mkdir -p "$OUT" "$GCB/online"
-[ -x "$RB/rhle_render" ] || { make -s -C "$ROOT/gamecore/render" BUILD="$RB" >/dev/null; GC_BUILD_DIR="$RB" sh "$HERE/build_viewer.sh" >/dev/null; }
+[ -x "$RB/rhle_render" ] || { make -s -C "$ROOT/game/render" BUILD="$RB" >/dev/null; GC_BUILD_DIR="$RB" sh "$HERE/build_viewer.sh" >/dev/null; }
 for s in "$ROOT"/tools/playable/scripts/online/*.txt; do
   n=$(basename "$s" .txt)
   f=$(grep -oE '^# dump [0-9]+' "$s" | grep -oE '[0-9]+')

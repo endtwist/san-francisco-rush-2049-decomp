@@ -1,5 +1,5 @@
 # Direct oracle cases owned by the port workstream (tools/port), appended to
-# gamecore/ported/test/cases.txt by discover.py after test/cases_direct.txt.
+# game/tests/oracle/test/cases.txt by discover.py after test/cases_direct.txt.
 # direct NAME DUMP ARG...   (ints, f:<float>, d:<double>, *ADDR = word at ADDR)
 # For functions no real context reaches; real captured contexts are preferred.
 # Direct mode sets o32 registers for REF, so it cannot drive an IPA (-O3
@@ -8,32 +8,32 @@
 # void(void) functions newly transformable in port.py 1.1 (static locals /
 # retail-addressed strings). States where REF faults (eret in the overlay /
 # interrupt-mask paths: mipsi has no exception return) are left out.
-direct tire_sound_update ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz
-direct tire_sound_update ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz
-direct func_800E7710 ${ROOT}/gamecore/frontend/fixtures/track.bin.gz
-direct func_800E7710 ${ROOT}/gamecore/frontend/fixtures/car.bin.gz
+direct tire_sound_update ${ROOT}/game/battle/fixtures/battle_k1.bin.gz
+direct tire_sound_update ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz
+direct func_800E7710 ${ROOT}/game/frontend/fixtures/track.bin.gz
+direct func_800E7710 ${ROOT}/game/frontend/fixtures/car.bin.gz
 # overlay loaders: only the already-loaded early return is reachable (the load
 # path ends in eret on every dump) -> these PASSes are weak
-direct InitMaxPath ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz
-direct InitMaxPath ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz
-direct sync_maxpath_to_checkpoint ${ROOT}/gamecore/frontend/fixtures/track.bin.gz
+direct InitMaxPath ${ROOT}/game/battle/fixtures/race_t1.bin.gz
+direct InitMaxPath ${ROOT}/game/battle/fixtures/battle_k1.bin.gz
+direct sync_maxpath_to_checkpoint ${ROOT}/game/frontend/fixtures/track.bin.gz
 # struct-by-value parameters (two 4-byte Color4 in a0, a1)
-direct func_800BEA3C ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x11223344 0xA5B6C7D8
-direct func_800BEA3C ${ROOT}/gamecore/frontend/fixtures/track.bin.gz 0xFF000080 0x00FF0040
+direct func_800BEA3C ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x11223344 0xA5B6C7D8
+direct func_800BEA3C ${ROOT}/game/frontend/fixtures/track.bin.gz 0xFF000080 0x00FF0040
 # string_copy_format(NULL, ...) -> the strcpy("AAANULLOBJ") intrinsic path
-direct string_copy_format ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 0 0 -1 0
-direct string_copy_format ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 0 -1 0
+direct string_copy_format ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 0 -1 0
+direct string_copy_format ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 -1 0
 # entity_transform_calc (IPA a0,f22..f28) is only reached by zero-arg parents,
 # which pass values equal to the (all-zero) entity -> no-update path only. Its
 # o32 wrappers with a real value drive the update path through their static
 # copy of entity_transform_calc (entity 0 has id 0 in every dump).
-direct entity_hierarchy_update ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 0 f:0.5
-direct entity_hierarchy_update ${ROOT}/gamecore/battle/fixtures/fl_k3_006.bin.gz 0 f:-0.25
-direct client_sync ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 0 f:0.75
-direct stat_lap_complete ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 0 f:-0.5
-direct game_timer_resume ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 0 f:2.0
+direct entity_hierarchy_update ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 f:0.5
+direct entity_hierarchy_update ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 0 f:-0.25
+direct client_sync ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 f:0.75
+direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 f:-0.5
+direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 f:2.0
 # race_finish_place(slot, score) is held back (data/holdback.txt); its cases
 # live here so they run the moment it is released
-direct race_finish_place ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0 f:123.5
-direct race_finish_place ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 6 f:99.25
-direct race_finish_place ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 2 f:10.0
+direct race_finish_place ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 f:123.5
+direct race_finish_place ${ROOT}/game/battle/fixtures/race_t1.bin.gz 6 f:99.25
+direct race_finish_place ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 2 f:10.0

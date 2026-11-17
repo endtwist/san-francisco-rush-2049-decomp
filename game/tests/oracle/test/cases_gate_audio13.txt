@@ -151,13 +151,13 @@ entry reverb_setup ${ROOT}/dumps/harvest10/musyx/battle2p/cap/reverb_setup_2.bin
 #
 # audio_update_a (per-player race stats, race_t1 direct): one player, record 0x8014A118, live 0x80152038; the captures
 #   always had record+72 set and live peaks (+8, +20) 0, so the "record pointer empty" and "new maximum" arms never ran
-direct audio_update_a ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=w:8014A160:0  # record+72 empty: re-derived from record+1
-direct audio_update_a ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=w:80152040:100,w:8015204C:50,w:80151094:0,w:80151098:0  # live peaks 0x100 / 0x50 (/5 = 0x10): new maxima stored
-direct audio_update_a ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=w:80152040:100,w:8015204C:50,w:80151094:200,w:80151098:20  # stored maxima already larger: kept
-direct audio_update_a ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=b:8014978C:F,w:80152040:7,w:8015204C:FFFFFFF6  # mode 15 (offset 64), negative live value
+direct audio_update_a ${ROOT}/game/battle/fixtures/race_t1.bin.gz patch=w:8014A160:0  # record+72 empty: re-derived from record+1
+direct audio_update_a ${ROOT}/game/battle/fixtures/race_t1.bin.gz patch=w:80152040:100,w:8015204C:50,w:80151094:0,w:80151098:0  # live peaks 0x100 / 0x50 (/5 = 0x10): new maxima stored
+direct audio_update_a ${ROOT}/game/battle/fixtures/race_t1.bin.gz patch=w:80152040:100,w:8015204C:50,w:80151094:200,w:80151098:20  # stored maxima already larger: kept
+direct audio_update_a ${ROOT}/game/battle/fixtures/race_t1.bin.gz patch=b:8014978C:F,w:80152040:7,w:8015204C:FFFFFFF6  # mode 15 (offset 64), negative live value
 # sound_volume_helper(object): flag bit 0x02000000 of 0x801174B4 (clear in every capture) and object byte +26
-direct sound_volume_helper ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x801391F8 patch=w:801174B4:02400000,b:80139212:3  # flag set, byte 3: cleared, pad config applied
-direct sound_volume_helper ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x801391F8 patch=w:801174B4:02400000,b:80139212:0  # flag set, byte 0: nothing
-direct sound_volume_helper ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz 0x801391F8 patch=w:801174B4:00400000,b:80139212:3  # flag clear: nothing
-direct audio_update_a ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=h:8014A108:0  # no players: loop skipped (blez arm)
-direct audio_update_a ${ROOT}/gamecore/battle/fixtures/race_t1.bin.gz patch=w:80140804:FFFFFFFF,w:8015204C:50  # divisor -1 (IDO div check: -1 arm, numerator not INT_MIN)
+direct sound_volume_helper ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x801391F8 patch=w:801174B4:02400000,b:80139212:3  # flag set, byte 3: cleared, pad config applied
+direct sound_volume_helper ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x801391F8 patch=w:801174B4:02400000,b:80139212:0  # flag set, byte 0: nothing
+direct sound_volume_helper ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x801391F8 patch=w:801174B4:00400000,b:80139212:3  # flag clear: nothing
+direct audio_update_a ${ROOT}/game/battle/fixtures/race_t1.bin.gz patch=h:8014A108:0  # no players: loop skipped (blez arm)
+direct audio_update_a ${ROOT}/game/battle/fixtures/race_t1.bin.gz patch=w:80140804:FFFFFFFF,w:8015204C:50  # divisor -1 (IDO div check: -1 arm, numerator not INT_MIN)

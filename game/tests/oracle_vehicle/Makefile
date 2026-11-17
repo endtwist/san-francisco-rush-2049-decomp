@@ -1,11 +1,11 @@
-# gamecore/wave2/vehicle/Makefile — wave-2 vehicle ports (behavioural-identity
+# game/tests/oracle_vehicle/Makefile — wave-2 vehicle ports (behavioural-identity
 # ports of non-matched game functions; see README.md).
 #
 #   make            -> $(BUILD)/libgamecore_w2_vehicle.a   PRODUCTION objects:
 #                      chosen generated candidates + overrides + registry
 #                      (no runtime: links against gamecore/ported's runtime)
 #   make oracle     -> $(BUILD)/oracle   VALIDATION: the same objects + the
-#                      wave-1 runtime (gamecore/ported/rt, compiled read-only
+#                      wave-1 runtime (game/runtime, compiled read-only
 #                      from there) + rt/w2_oracle.c (wave-1 oracle + OS-stub
 #                      case modes) + ROM-in-mipsi fallback
 #   make clean

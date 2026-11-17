@@ -1,5 +1,5 @@
 #!/bin/bash
-# gamecore/race validation: replay of a real emulator race (docs/043-race-logic.md).
+# game/race validation: replay of a real emulator race (docs/043-race-logic.md).
 # Fixture replay always runs; the full 6,900-frame trace replay runs if
 # dumps/race/trace_race1.bin exists (otherwise prints SKIP for that part).
 # Then the ROM-vs-C oracle runs (always; fixture fixtures/oracle_base.fix).

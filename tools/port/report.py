@@ -4,9 +4,9 @@
   report.py [--short] [--md FILE] [--tsv FILE] [--w2-status]
 
 Reads the per-function oracle reports of the last runs in $GC_BUILD_DIR
-(default $TMPDIR/gamecore-build):
-  wave 1   ported/report.tsv                     (gamecore/ported/test.sh)
-  wave 2   wave2-<batch>/*/evidence/report.tsv   (gamecore/wave2/<batch>/test.sh,
+(default $TMPDIR/game-build):
+  wave 1   ported/report.tsv                     (game/tests/oracle/test.sh)
+  wave 2   wave2-<batch>/*/evidence/report.tsv   (game/tests/oracle_<batch>/test.sh,
                                                   tools/port/w2_evidence.sh)
   mutation ported/mutation_gate.json             (tools/port/mutgate.py, test.sh --mutation)
            wave2-<batch>/*/evidence/mutation_gate.json (tools/port/mutgate_w2.py)
@@ -46,13 +46,13 @@ HWONLY (owner decision 2026-11-11, docs/056 sec. 9; batch 12 integration, docs/0
 VACUOUS (all differentials identical, no evidence), FAIL, KFAIL and UNTESTED are
 never counted. --tsv writes one row per function (default $GCB/evidence.tsv);
 --md writes the tables as Markdown; --w2-status rewrites the "Evidence
-(docs/059)" section of every gamecore/wave2/<batch>/STATUS.md.
+(docs/059)" section of every game/tests/oracle_<batch>/STATUS.md.
 """
 import glob, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
-GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
+GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'game')   # the tree: game (default) | a path to a scratch copy (tools/refactor/tree.sh)
 GCN = os.path.basename(os.path.normpath(GCT))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
 import layout   # noqa: E402  the tree's layout (docs/133): ported/, wave2/<batch> -> tests/oracle, tests/oracle_<batch>
@@ -295,7 +295,7 @@ def empty_reference(rows):
 
 
 def production_dispatch(rows):
-    """r['dispatch'] from $GCB/ported/dispatch.tsv (gamecore/ported make regcheck: the production hand table +
+    """r['dispatch'] from $GCB/ported/dispatch.tsv (game/runtime make regcheck: the production hand table +
     registry_prod.c with tier hand / registry / shadowed)."""
     p = os.path.join(GCB, 'ported/dispatch.tsv')
     for r in rows:
@@ -415,7 +415,7 @@ def main():
                      % (GCB, len(sh), sum(r['level'] == 'V3' for r in sh), sum(r['level'] == 'V2' for r in sh),
                         sum(r['level'] == 'V1' for r in sh), len(nip), sum(r['level'] == 'V3' for r in nip)))
     else:
-        lines.append('production dispatch: no %s/ported/dispatch.tsv (make -C gamecore/ported regcheck) - not checked' % GCB)
+        lines.append('production dispatch: no %s/ported/dispatch.tsv (make -C game/runtime regcheck) - not checked' % GCB)
     dq = [r for r in rows if r.get('empty', '').startswith('DISQUALIFIED')]
     if dq:
         lines.append('jr-ra-nop bodies NOT EMPTY (%d): %s' % (len(dq), '; '.join('%s (%s)' % (r['name'], r['empty'][14:]) for r in dq)))
@@ -465,7 +465,7 @@ def main():
         print('markdown: %s' % md)
     if '--w2-status' in a:
         for b in BATCHES:
-            if b == 'musyx':     # gamecore/wave2/musyx belongs to the musyx lane: its STATUS.md is theirs
+            if b == 'musyx':     # game/tests/oracle_musyx belongs to the musyx lane: its STATUS.md is theirs
                 continue
             p = layout.path(GCT, 'wave2/%s/STATUS.md' % b)
             rs = [r for r in rows if r['part'] == 'wave2/' + b]
@@ -477,7 +477,7 @@ def main():
             sec = ['', '<!-- evidence:begin -->', '## Evidence (docs/059) — reclassification by the shared oracle', '',
                    'Written by `tools/port/report.py --w2-status` from `tools/port/w2_evidence.sh` (run by this batch\'s '
                    '`test.sh`). The verdict above is this batch\'s own oracle; this section is the gate\'s: the same ports and '
-                   'cases through `gamecore/ported/rt/oracle.c` (caller frame replicated from the ROM disassembly, caller '
+                   'cases through `game/runtime/oracle.c` (caller frame replicated from the ROM disassembly, caller '
                    'stack compared). **VACUOUS** = every differential identical but the ROM wrote 0 compared bytes in all of '
                    'them (and no varying return from store/call-free code): no evidence, not counted as validated.', '',
                    fmt_md(t, 'subsystem')]

@@ -3,12 +3,12 @@
 (docs/079 sec. 3.3). Used by reachmap.py; run alone to rewrite data/lane_evidence.tsv.
 
 Sources, machine-readable first:
-  1. production adapter registries gamecore/ported/hand/*_adapters.c (every `"name", 0xADDRu`
+  1. production adapter registries game/*/*_adapters.c (every `"name", 0xADDRu`
      PPPortInfo / HI() entry) -> the function has a registered hand port (class LANE); also the
-     fe10 / fedraw group files gamecore/frontend/fe10_*.c (entries of their fe10_<group>_entries[]);
+     fe10 / fedraw group files game/frontend/fe10_*.c (entries of their fe10_<group>_entries[]);
      snapfree_/load10_adapters.c (race-load ports) are end-to-end checked only -> E2E.
   2. per-function level tables (markdown rows holding an address and a V1/V2/V3 token; the
-     last token of the row wins): gamecore/race/STATUS.md, docs/066 (race), docs/067 (physai),
+     last token of the row wins): game/race/STATUS.md, docs/066 (race), docs/067 (physai),
      docs/077 sec. 10 (0x800C5644 face contact), docs/078 sec. 4 (crash10 V3 table: crash_detect,
      crash_wreck_timer, crash_effect_spawn; batch 12 core lane, docs/088), docs/082 item 1 (raceframe: sec. 1.2 table and the
      shipped fe10_attract.c per-function table sec. 1.3.1; rows of sec. 1.4 on are not read) and
@@ -16,13 +16,13 @@ Sources, machine-readable first:
      front-end boot ports, osAiSetNextBuffer, the renderer lane's hand ports; per-function V3 tables), docs/105 sec. 2
      (batch 14 post-race ports, per-function table),
      docs/104 sec. 2 (batch 15 drafts: the lane b13a RECORDS / TOTALS / circuit / pak drafts registered at V3),
-     docs/119 sec. 2 (final pass lane A: the ported DEFLATE decoder gamecore/boot/boot_inflate.c, per-function table),
+     docs/119 sec. 2 (final pass lane A: the ported DEFLATE decoder game/boot/boot_inflate.c, per-function table),
      docs/106 secs. 2-4 (batch 15 lane L: the race-load ports re-measured on oracle_load, the playthrough
      ports of fe10_ptres / ptpak_validated, the boot thread bodies; per-function tables), docs/114 sec. 5, docs/117 sec. 2
      (batch 15 lane G4: MaxPathZeroControls / mines_object_hit added to fe10_ptpak_validated), docs/116 sec. 2
      (lane F final: the fe10 / boot front-end overlay ports re-measured or newly ported and registered).
      fe10 lists that no hand registry registers (lane b13a drafts) are drafts, not LANE (docs/106 sec. 1).
-  3. battle (docs/068 sec. 8 rule): every `validated` row of gamecore/battle/STATUS.md is V2
+  3. battle (docs/068 sec. 8 rule): every `validated` row of game/battle/STATUS.md is V2
      ("V2 until mutation is run"), the docs/068 mutation table rows with kill >= 80 % are V3,
      the docs/068 "still below 80 %" table rows are V1. ovl2 addresses.
   4. boot lane docs/072 (`boot_*.c` file table: boot spine, scheduler, VI, gfx, libultra,
@@ -32,7 +32,7 @@ import glob, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
-GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
+GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'game')   # the tree: game (default) | a path to a scratch copy (tools/refactor/tree.sh)
 GCN = os.path.basename(os.path.normpath(GCT))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
 import layout   # noqa: E402  the tree's layout (docs/133)
@@ -42,7 +42,7 @@ ADDR = re.compile(r'0x(8[0-9A-Fa-f]{7})')
 
 
 def _rd(p):
-    p = os.path.join(GCT, p[len('gamecore/'):]) if p.startswith('gamecore/') else os.path.join(ROOT, p)
+    p = os.path.join(GCT, p[len('game/'):]) if p.startswith('game/') else os.path.join(ROOT, p)
     return open(p).read().splitlines() if os.path.exists(p) else []
 
 
@@ -100,11 +100,11 @@ def load():
             a = int(m.group(2), 16)
             L.put(_img(a, hint), a, lvl, rel, m.group(1))
             L.reg.setdefault((_img(a, hint), a), rel)
-    # 1b. the fe10 / fedraw group files (gamecore/frontend/fe10_<group>.c): their PPPortInfo entries are
+    # 1b. the fe10 / fedraw group files (game/frontend/fe10_<group>.c): their PPPortInfo entries are
     # registered through the fe10_<group>_entries[] lists that hand/fe10_adapters.c concatenates; entries
     # kept in a *_pending[] list are not registered and not counted (batch 11).
     # Batch 15 (docs/106): a list counts only when a production registry really registers it, i.e. it is named
-    # in the `lists[]` initializer of a gamecore/ported/hand/*_adapters.c registry (fe10_adapters.c,
+    # in the `lists[]` initializer of a game/*/*_adapters.c registry (fe10_adapters.c,
     # playthru_adapters.c). The lane b13a draft lists fe10_ptrec / ptpg / ptcir / ptpak_entries compile but are
     # not registered (docs/095 sec. 2.2): their functions are drafts (L.draft), production runs a stub there.
     registered_lists = set()
@@ -132,7 +132,7 @@ def load():
             del L.draft[k]            # also in a registered list (fe10_ptpak_validated: 0x800D510C)
     # 2. level tables
     # (source, overlay hint, first line of the read section, first line after it); None = whole file
-    for src, hint, beg, end in (('gamecore/race/STATUS.md', 'ovl1', None, None),
+    for src, hint, beg, end in (('game/race/STATUS.md', 'ovl1', None, None),
                                 ('docs/066-race-completion.md', 'ovl1', None, None),
                                 ('docs/067-physai-physics-ai-v3.md', 'ovl1', None, None),
                                 ('docs/077-race-load-v3.md', 'ovl1', None, None),
@@ -170,12 +170,12 @@ def load():
                 a = int(a_, 16)
                 L.put(_img(a, hint), a, 'V' + lv[-1], '%s:%d' % (src, i), nm)
     # 3. battle
-    for i, l in enumerate(_rd('gamecore/battle/STATUS.md'), 1):
+    for i, l in enumerate(_rd('game/battle/STATUS.md'), 1):
         if l.startswith('|') and 'validated' in l:
             cells = [c.strip() for c in l.strip('|').split('|')]
             for a_ in ADDR.findall(cells[1] if len(cells) > 1 else ''):
                 a = int(a_, 16)
-                L.put(_img(a, 'ovl2'), a, 'V2', 'gamecore/battle/STATUS.md:%d (V2 per docs/068 sec. 8)' % i,
+                L.put(_img(a, 'ovl2'), a, 'V2', 'game/battle/STATUS.md:%d (V2 per docs/068 sec. 8)' % i,
                       cells[0].replace('**main**', '').strip())
     d68 = _rd('docs/068-battle-completion.md')
     sect = None

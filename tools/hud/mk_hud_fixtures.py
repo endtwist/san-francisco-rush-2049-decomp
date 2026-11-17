@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build gamecore/hud fixtures (doc 049).
+"""Build game/hud fixtures (doc 049).
  minimap: hud_map_<tag>.hifx from full RDRAM dumps (one frame, segments needed by 0x80109468
           + the expected texture as the 'expect' segment list in a sidecar .txt)
  text:    hud_text_static.hifx (static data from a full dump of the traced run) and
@@ -8,7 +8,7 @@
 import sys, os, struct, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mk_input_fixture import write
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../gamecore/hud/fixtures")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../game/hud/fixtures")
 def load(p):
     d = open(p, "rb").read()
     if d[0x400:0x404] != bytes.fromhex("3c088003"): d = b"".join(d[i:i+4][::-1] for i in range(0, len(d), 4))

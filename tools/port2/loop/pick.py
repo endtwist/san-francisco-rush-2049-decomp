@@ -3,11 +3,11 @@
 says is behaviourally identical to the ROM.
 
 For every candidate index k: build an oracle over $W2_BUILD/cand/<k>/*.c
-(gamecore/wave2/loop/Makefile, SRCDIR=cand/<k>), run it on
-gamecore/wave2/loop/test/cases.txt, keep report_<k>.tsv. Then per function:
+(game/tests/oracle_loop/Makefile, SRCDIR=cand/<k>), run it on
+game/tests/oracle_loop/test/cases.txt, keep report_<k>.tsv. Then per function:
 first PASS candidate; else (no PASS) the candidate with the most passing
 differentials (recorded as FAIL with its divergence); UNTESTED -> first
-candidate that transformed. Writes gamecore/wave2/loop/choice.txt, except
+candidate that transformed. Writes game/tests/oracle_loop/choice.txt, except
 lines marked `override` (hand fixes) which are kept.
 
   pick.py [-f NAME,NAME]   (restrict the oracle runs)
@@ -45,8 +45,8 @@ def run_k(k, flt, addr):
     rep = os.path.join(G.BUILD, 'report_%d.tsv' % k)
     env = dict(os.environ, ROOT=ROOT, M64CTL=os.environ.get('M64CTL', '/tmp/m64ctl'))
     cmd = [os.path.join(b, 'oracle'), os.path.join(G.OUT, 'test/cases.txt'), '-a',
-           os.path.join(ROOT, 'gamecore/wave2/loop/test/ipa_maps.txt'), '-s',
-           os.path.join(ROOT, 'gamecore/wave2/loop/test/os_stubs.txt'), '-r', rep, '-q']
+           os.path.join(ROOT, 'game/tests/oracle_loop/test/ipa_maps.txt'), '-s',
+           os.path.join(ROOT, 'game/tests/oracle_loop/test/os_stubs.txt'), '-r', rep, '-q']
     if flt:
         cmd += ['-f', flt]
     out = subprocess.run(cmd, capture_output=True, text=True, env=env).stdout
@@ -72,7 +72,7 @@ def main():
     for r in res:
         if 'file' in r:
             have.setdefault(r['name'], []).append(r['k'])
-    lines = ['# gamecore/wave2/loop/choice.txt — chosen source per function (tools/port2/loop/pick.py).',
+    lines = ['# game/tests/oracle_loop/choice.txt — chosen source per function (tools/port2/loop/pick.py).',
              '# NAME K VERDICT pass/total  [note]   K = candidate index in tools/port2/batches/loop.txt;',
              '# K=override: hand fix in overrides/NAME.c (kept by pick.py); K=- : no usable C yet.']
     summary = {}

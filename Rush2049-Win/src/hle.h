@@ -1,6 +1,6 @@
 /* Rush2049-Win/src/hle.h — HLE display path (port of the Mac app's HLEView +
  * Sources/RenderHLE): the game's own frame display list, interpreted by
- * gamecore/render (gcb_hle_* in GameCoreBridge), drawn with OpenGL 3.3.
+ * game/render (gcb_hle_* in GameCoreBridge), drawn with OpenGL 3.3.
  * Presentation only; no game logic. */
 #ifndef RUSH_HLE_H
 #define RUSH_HLE_H

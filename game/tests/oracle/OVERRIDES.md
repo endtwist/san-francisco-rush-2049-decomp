@@ -24,7 +24,7 @@ Contract for an override file:
    ret and origin `'o'`.
 2. Header comment: function, ROM address, `generated-hash:`, and the
    **reason** (what the generator gets wrong, with evidence).
-3. Validation is the same oracle: `gamecore/ported/test.sh` runs the override
+3. Validation is the same oracle: `game/tests/oracle/test.sh` runs the override
    against the ROM on every context. If it fixes a known failure, delete the
    line from `known_failures.txt` (the oracle reports it as XPASS until you do).
 

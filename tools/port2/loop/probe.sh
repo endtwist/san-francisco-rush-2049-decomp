@@ -1,12 +1,12 @@
 #!/bin/sh
 # tools/port2/loop/probe.sh NAME FILE.c SPECFILE [oracle args...] — like try.sh, but the
 # cases come from SPECFILE (direct_specs.txt syntax, incl. dumps= and poke=), expanded
-# over the dumps of gamecore/wave2/loop/test/contexts.json. For trying perturbed-state
+# over the dumps of game/tests/oracle_loop/test/contexts.json. For trying perturbed-state
 # direct cases before adding them to direct_specs.txt.
 set -eu
 N=$1; F=$2; SPEC=$3; shift 3
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
-GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}
+GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}
 B=$(echo "$GCB/wave2-loop/try/$N" | sed 's#//*#/#g')
 mkdir -p "$B/src"
 cp "$F" "$B/src/$N.c"
@@ -16,11 +16,11 @@ extern const PPPortInfo pp_info_$N;
 const PPPortInfo *const pp_registry[] = { &pp_info_$N, 0 };
 const int pp_registry_count = 1;
 R
-make -s -C "$ROOT/gamecore/wave2/loop" oracle BUILD="$B" SRCDIR="$B/src" W2_SRCS="$N.c registry.c" >/dev/null
+make -s -C "$ROOT/game/tests/oracle_loop" oracle BUILD="$B" SRCDIR="$B/src" W2_SRCS="$N.c registry.c" >/dev/null
 python3 -B - "$SPEC" "$ROOT" > "$B/probe_cases.txt" <<'P'
 import json, os, sys
 spec, root = sys.argv[1], sys.argv[2]
-dumps = [d for d, _ in json.load(open(os.path.join(root, 'gamecore/wave2/loop/test/contexts.json')))['dumps']]
+dumps = [d for d, _ in json.load(open(os.path.join(root, 'game/tests/oracle_loop/test/contexts.json')))['dumps']]
 am = {}
 for l in open(os.path.join(root, 'tools/port2/loop/argmaps.txt')):
     if l.strip() and not l.startswith('#') and not l.startswith('ipa '):
@@ -41,4 +41,4 @@ for l in open(spec):
         else:
             print('direct %s %s %s%s' % (t[0], d, ' '.join(t[1:]), a))
 P
-ROOT="$ROOT" M64CTL=${M64CTL:-/tmp/m64ctl} "$B/oracle" "$B/probe_cases.txt" -a "$ROOT/gamecore/wave2/loop/test/ipa_maps.txt" -s "$ROOT/gamecore/wave2/loop/test/os_stubs.txt" ${*:--v}
+ROOT="$ROOT" M64CTL=${M64CTL:-/tmp/m64ctl} "$B/oracle" "$B/probe_cases.txt" -a "$ROOT/game/tests/oracle_loop/test/ipa_maps.txt" -s "$ROOT/game/tests/oracle_loop/test/os_stubs.txt" ${*:--v}

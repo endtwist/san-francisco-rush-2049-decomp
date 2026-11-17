@@ -75,7 +75,7 @@ func_803ACF5C args=s4
 func_803AC330 args=a0,f12
 # final pass lane H (docs/117): the pak flush 0x800A1F18 (handle in a2, mode in the caller's sp+4) and its two leaves
 # 0x800A1C6C (a0 handle, a1 length out, t1 offset out, t2 address out) / 0x800A1DD4 (a0 handle, a1 address, a2 length,
-# t3 set): the fe10 hand ports (gamecore/frontend/fe10_ptpak.c) call them through pp_call, the ROM fallback needs the maps
+# t3 set): the fe10 hand ports (game/frontend/fe10_ptpak.c) call them through pp_call, the ROM fallback needs the maps
 track_data_decompress args=a2,sp+4
 func_800A1C6C args=a0,a1,t1,t2
 func_800A1DD4 args=a0,a1,a2,t3

@@ -48,11 +48,11 @@ static	0x80002C60	__isnan	NOMUT	SHIM: docs/060 shim table, tested against the RO
 static	0x80002CD0	fcvt	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	613423	-	counter	-
 static	0x80003C3C	__ecvt_internal	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	0	-	-	-
 static	0x80004674	__round_helper	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	0	-	-	-
-static	0x80004878	__write_exponent	REPLACED	replaced.tsv: gamecore/ported/shims/gen/fcvt.c (direct); gate run_all (shim oracle tests)	0	-	-	-
+static	0x80004878	__write_exponent	REPLACED	replaced.tsv: game/runtime/shims/gen/fcvt.c (direct); gate run_all (shim oracle tests)	0	-	-	-
 static	0x80004990	sprintf	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	45150	-	counter	-
-static	0x800049F0	__setfpcsr	REPLACED	replaced.tsv: gamecore/boot/boot_spine.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	84	-	counter	-
+static	0x800049F0	__setfpcsr	REPLACED	replaced.tsv: game/boot/boot_spine.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	84	-	counter	-
 static	0x80004A10	inflate_io_wait	V3	report:wave2/musyx	5939	-	counter	-
-static	0x80004AFC	lzss_decode	REPLACED	replaced.tsv: gamecore/boot/boot_spine.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	1052	-	counter	-
+static	0x80004AFC	lzss_decode	REPLACED	replaced.tsv: game/boot/boot_spine.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	1052	-	counter	-
 static	0x80004D50	inflate_flush_window	V3	lane:docs/119-final-audio-deflate.md:44	2059	-	counter	-
 static	0x80004D6C	huft_alloc	V3	lane:docs/119-final-audio-deflate.md:45	366091	-	counter	-
 static	0x80004D98	huft_build	V3	lane:docs/119-final-audio-deflate.md:46	27297	-	counter	-
@@ -63,53 +63,53 @@ static	0x80005D44	inflate_dynamic	V3	lane:docs/119-final-audio-deflate.md:50	906
 static	0x800064D4	inflate_block	V3	lane:docs/119-final-audio-deflate.md:51	9114	-	counter	-
 static	0x80006678	inflate_loop	V3	lane:docs/119-final-audio-deflate.md:52	2059	-	counter	-
 static	0x800066D4	inflate_read_bits	V3	lane:docs/119-final-audio-deflate.md:53	25250	-	counter	-
-static	0x80006814	inflate_entry	REPLACED	replaced.tsv: gamecore/boot/boot_spine.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	2058	-	counter	-
+static	0x80006814	inflate_entry	REPLACED	replaced.tsv: game/boot/boot_spine.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	2058	-	counter	-
 static	0x8000697C	inflate_entry_alt	V3	lane:docs/119-final-audio-deflate.md:54	1	-	counter	-
 static	0x80006A00	osCreateMesgQueue	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	846	-	counter	-
-static	0x80006A30	osSetEventMesg	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter	-
-static	0x80006BB0	vi_manager_main	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	blind-spot (docs/083 class f)	-
-static	0x80006D40	osSetThreadPri	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	81	-	counter	-
-static	0x80006DA0	osSetIntMask	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	81	-	counter	-
+static	0x80006A30	osSetEventMesg	REPLACED	replaced.tsv: game/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter	-
+static	0x80006BB0	vi_manager_main	REPLACED	replaced.tsv: game/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	blind-spot (docs/083 class f)	-
+static	0x80006D40	osSetThreadPri	REPLACED	replaced.tsv: game/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	81	-	counter	-
+static	0x80006DA0	osSetIntMask	REPLACED	replaced.tsv: game/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	81	-	counter	-
 static	0x80006E10	osSetEventMesgAlt	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	252	-	counter	-
-static	0x80006ED0	osSetTimerIntr	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter	-
-static	0x80006F30	osCreateThread	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	364	-	counter	-
-static	0x80007080	osStartThread	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (boot); gate modes (tools/playable/run --modes: power-on boot through every game mode)	4520749	-	counter	-
-static	0x800071D0	osSetGlobalIntMask	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (boot); gate modes (tools/playable/run --modes: power-on boot through every game mode)	438	-	counter	-
-static	0x80007270	osRecvMesg	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (boot); gate modes (tools/playable/run --modes: power-on boot through every game mode)	18044493	-	counter	-
-static	0x800073B0	osGetTime	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	916470	-	counter	-
-static	0x80007440	osSendMesg	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (boot); gate modes (tools/playable/run --modes: power-on boot through every game mode)	123692	-	counter	-
-static	0x80007590	osViSetMode	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	179426	-	counter	-
-static	0x800075E0	osJamMesg	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (boot); gate modes (tools/playable/run --modes: power-on boot through every game mode)	13706043	-	counter	-
-static	0x80007730	osSpTaskYielded	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-	-
-static	0x80007790	osViGetCurrentFramebuffer	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	547395	-	counter	-
-static	0x800077D0	osViGetFramebuffer	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	547395	-	counter	-
-static	0x80007810	osInvalICache	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	547533	-	counter	-
+static	0x80006ED0	osSetTimerIntr	REPLACED	replaced.tsv: game/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter	-
+static	0x80006F30	osCreateThread	REPLACED	replaced.tsv: game/boot/boot_os.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	364	-	counter	-
+static	0x80007080	osStartThread	REPLACED	replaced.tsv: game/boot/boot_os.c (boot); gate modes (tools/playable/run --modes: power-on boot through every game mode)	4520749	-	counter	-
+static	0x800071D0	osSetGlobalIntMask	REPLACED	replaced.tsv: game/boot/boot_os.c (boot); gate modes (tools/playable/run --modes: power-on boot through every game mode)	438	-	counter	-
+static	0x80007270	osRecvMesg	REPLACED	replaced.tsv: game/boot/boot_os.c (boot); gate modes (tools/playable/run --modes: power-on boot through every game mode)	18044493	-	counter	-
+static	0x800073B0	osGetTime	REPLACED	replaced.tsv: game/boot/boot_os.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	916470	-	counter	-
+static	0x80007440	osSendMesg	REPLACED	replaced.tsv: game/boot/boot_os.c (boot); gate modes (tools/playable/run --modes: power-on boot through every game mode)	123692	-	counter	-
+static	0x80007590	osViSetMode	REPLACED	replaced.tsv: game/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	179426	-	counter	-
+static	0x800075E0	osJamMesg	REPLACED	replaced.tsv: game/boot/boot_os.c (boot); gate modes (tools/playable/run --modes: power-on boot through every game mode)	13706043	-	counter	-
+static	0x80007730	osSpTaskYielded	REPLACED	replaced.tsv: game/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-	-
+static	0x80007790	osViGetCurrentFramebuffer	REPLACED	replaced.tsv: game/boot/boot_os.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	547395	-	counter	-
+static	0x800077D0	osViGetFramebuffer	REPLACED	replaced.tsv: game/boot/boot_os.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	547395	-	counter	-
+static	0x80007810	osInvalICache	REPLACED	replaced.tsv: game/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	547533	-	counter	-
 static	0x80007840	osViModeTableGet	REPLACED	replaced.tsv: inside osViModeNtscLan1 (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	547533	-	counter	-
-static	0x8000794C	osViModeNtscLan1	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	547533	-	counter	-
-static	0x80007AB4	osViModeNtscLpn1	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	547533	-	counter	-
-static	0x80007B00	osDpSetNextBuffer	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-	-
-static	0x80007B80	osDpWait	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-	-
+static	0x8000794C	osViModeNtscLan1	REPLACED	replaced.tsv: game/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	547533	-	counter	-
+static	0x80007AB4	osViModeNtscLpn1	REPLACED	replaced.tsv: game/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	547533	-	counter	-
+static	0x80007B00	osDpSetNextBuffer	REPLACED	replaced.tsv: game/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-	-
+static	0x80007B80	osDpWait	REPLACED	replaced.tsv: game/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-	-
 static	0x80007C00	strchr	UNPORTED	-	0	e	-	-
 static	0x80007C40	strlen	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	1798359	-	counter	-
 static	0x80007C68	memcpy	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	38862942	-	counter	-
 static	0x80007CA0	osWritebackDCache	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	946171	-	counter	-
-static	0x80007D20	osViSetSpecialFeatures	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	359943	-	counter	-
-static	0x80007E80	__osInitialize_common	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter	-
+static	0x80007D20	osViSetSpecialFeatures	REPLACED	replaced.tsv: game/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	359943	-	counter	-
+static	0x80007E80	__osInitialize_common	REPLACED	replaced.tsv: game/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter	-
 static	0x80008128	__osPiReadDeviceType	REPLACED	replaced.tsv: inside __osInitialize_common (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter	-
-static	0x800081D0	osPiRawReadWord	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	448	-	counter	-
-static	0x80008210	osCreatePiManager	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter	-
-static	0x80008380	osCreateViManager	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	168	-	counter	-
-static	0x80008460	osInvalICache_full	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	2113	-	counter	-
-static	0x800084E0	osInvalDCache	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	420634	-	counter	-
+static	0x800081D0	osPiRawReadWord	REPLACED	replaced.tsv: game/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	448	-	counter	-
+static	0x80008210	osCreatePiManager	REPLACED	replaced.tsv: game/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter	-
+static	0x80008380	osCreateViManager	REPLACED	replaced.tsv: game/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	168	-	counter	-
+static	0x80008460	osInvalICache_full	REPLACED	replaced.tsv: game/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	2113	-	counter	-
+static	0x800084E0	osInvalDCache	REPLACED	replaced.tsv: game/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	420634	-	counter	-
 static	0x80008590	bzero	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	286	-	counter	-
-static	0x80008630	__osPiRawStartDma	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (boot); gate modes (tools/playable/run --modes: power-on boot through every game mode)	157981	-	counter	-
+static	0x80008630	__osPiRawStartDma	REPLACED	replaced.tsv: game/boot/boot_os.c (boot); gate modes (tools/playable/run --modes: power-on boot through every game mode)	157981	-	counter	-
 static	0x800086F0	osWritebackDCache_full	PLATFORM	libultra, docs/056 sec. 9	0	e	-	-
-static	0x8000870C	osWritebackDCacheAll	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+3) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	e	-	-
+static	0x8000870C	osWritebackDCacheAll	REPLACED	replaced.tsv: game/boot/boot_os.c (+3) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	e	-	-
 static	0x80008730	sinf	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	12531571	-	counter	-
 static	0x800088F0	cosf	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	11881498	-	counter	-
-static	0x80008A60	guOrthoF	REPLACED	replaced.tsv: gamecore/ported/shims/gen/guOrtho.c (direct); gate run_all (shim oracle tests)	0	-	-	-
+static	0x80008A60	guOrthoF	REPLACED	replaced.tsv: game/runtime/shims/gen/guOrtho.c (direct); gate run_all (shim oracle tests)	0	-	-	-
 static	0x80008BB4	guOrtho	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	0	-	-	-
-static	0x80008C20	guPerspectiveF	REPLACED	replaced.tsv: gamecore/ported/shims/gen/guPerspective.c (direct); gate run_all (shim oracle tests)	226331	-	counter	-
+static	0x80008C20	guPerspectiveF	REPLACED	replaced.tsv: game/runtime/shims/gen/guPerspective.c (direct); gate run_all (shim oracle tests)	226331	-	counter	-
 static	0x80008E50	guPerspective	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	226331	-	counter	-
 static	0x80008EB0	guLookAtF	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	452662	-	counter	-
 static	0x80009168	guLookAt	PLATFORM	libultra, docs/056 sec. 9	0	e	-	-
@@ -117,14 +117,14 @@ static	0x800091E0	guMtxF2L	NOMUT	SHIM: docs/060 shim table, tested against the R
 static	0x800092E0	guMtxL2F	PLATFORM	libultra, docs/056 sec. 9	0	e	-	-
 static	0x80009394	guMtxIdentF	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	905324	-	counter	-
 static	0x8000941C	guMtxIdent	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	226331	-	counter	-
-static	0x80009450	__osContBuildPacket	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (boot); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter	-
-static	0x800095AC	__osContGetStatus	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	12316	-	counter	-
-static	0x80009658	__osContRamReset	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	12288	-	counter	-
-static	0x80009730	osContStartQuery	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	12288	-	counter	-
-static	0x800097AC	osContGetQuery	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	12288	-	counter	-
-static	0x800097D0	osContStartReadData2	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	368292	-	counter	-
-static	0x80009854	osContGetReadData	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	368292	-	counter	-
-static	0x800098E0	__osPackReadData	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	12487	-	counter	-
+static	0x80009450	__osContBuildPacket	REPLACED	replaced.tsv: game/boot/boot_libultra.c (boot); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter	-
+static	0x800095AC	__osContGetStatus	REPLACED	replaced.tsv: game/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	12316	-	counter	-
+static	0x80009658	__osContRamReset	REPLACED	replaced.tsv: game/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	12288	-	counter	-
+static	0x80009730	osContStartQuery	REPLACED	replaced.tsv: game/boot/boot_libultra.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	12288	-	counter	-
+static	0x800097AC	osContGetQuery	REPLACED	replaced.tsv: game/boot/boot_libultra.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	12288	-	counter	-
+static	0x800097D0	osContStartReadData2	REPLACED	replaced.tsv: game/boot/boot_libultra.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	368292	-	counter	-
+static	0x80009854	osContGetReadData	REPLACED	replaced.tsv: game/boot/boot_libultra.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	368292	-	counter	-
+static	0x800098E0	__osPackReadData	REPLACED	replaced.tsv: game/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	12487	-	counter	-
 static	0x800099B0	osDpGetCounters	PLATFORM	libultra, docs/056 sec. 9	0	e	-	-
 static	0x800099F0	__fixdfdi	REPLACED	replaced.tsv: host C compiler native 64-bit / float conversion ops (native); gate run_all (every oracle comparison)	0	e	-	-
 static	0x80009A0C	__fixsfdi	REPLACED	replaced.tsv: host C compiler native 64-bit / float conversion ops (native); gate run_all (every oracle comparison)	0	e	-	-
@@ -134,49 +134,49 @@ static	0x80009B64	__floatdidf	REPLACED	replaced.tsv: host C compiler native 64-b
 static	0x80009B7C	__floatdisf	REPLACED	replaced.tsv: host C compiler native 64-bit / float conversion ops (native); gate run_all (every oracle comparison)	0	e	-	-
 static	0x80009B94	__floatundidf	REPLACED	replaced.tsv: host C compiler native 64-bit / float conversion ops (native); gate run_all (every oracle comparison)	0	e	-	-
 static	0x80009BC8	__floatundisf	REPLACED	replaced.tsv: host C compiler native 64-bit / float conversion ops (native); gate run_all (every oracle comparison)	419565	-	counter	-
-static	0x80009C00	osPhysicalToVirtual	REPLACED	replaced.tsv: gamecore/core/os_shim.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	e	-	-
-static	0x80009C10	osPfsInitPak	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	58	-	counter	-
-static	0x80009E18	__osTimerInterrupt	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	58	-	counter	-
-static	0x80009F20	osMotorInit	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (boot); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	113	-	counter	-
-static	0x8000A088	__osMotorAccess	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	8	-	counter	-
-static	0x8000A194	osMotorStart	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (boot); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	20	-	counter	-
-static	0x8000A2F0	osMotorStop	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	0	-	-	-
-static	0x8000A350	osPfsAllocate	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	2	-	counter	-
-static	0x8000A520	osPfsDeleteFile	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (boot); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	849	-	counter	-
-static	0x8000A700	osPfsRename	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	0	-	-	-
-static	0x8000A8D8	osPfsFindFile	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	0	-	-	-
-static	0x8000A970	osPfsReadWriteFile	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	1	-	counter	-
-static	0x8000ACA4	__osPfsDeclearPage	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	1	-	counter	-
-static	0x8000ADF0	osPfsGetFileStat	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	22	-	counter	-
-static	0x8000AEC4	osPfsGetFileSize	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	4	-	counter	-
-static	0x8000B240	osPfsFreeBlocks	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	55	-	counter	-
-static	0x8000B3E0	osPfsChecker	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	53	-	counter	-
-static	0x8000B918	__osPfsCheckPages	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	53	-	counter	-
-static	0x8000BBF0	__osPfsPageCheck	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	0	-	-	-
-static	0x8000BD90	osPfsChecker_full	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (boot); gate modes (tools/playable/run --modes: power-on boot through every game mode)	282163	-	counter	-
+static	0x80009C00	osPhysicalToVirtual	REPLACED	replaced.tsv: game/core/os_shim.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	e	-	-
+static	0x80009C10	osPfsInitPak	REPLACED	replaced.tsv: game/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	58	-	counter	-
+static	0x80009E18	__osTimerInterrupt	REPLACED	replaced.tsv: game/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	58	-	counter	-
+static	0x80009F20	osMotorInit	REPLACED	replaced.tsv: game/boot/boot_pfs.c (boot); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	113	-	counter	-
+static	0x8000A088	__osMotorAccess	REPLACED	replaced.tsv: game/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	8	-	counter	-
+static	0x8000A194	osMotorStart	REPLACED	replaced.tsv: game/boot/boot_pfs.c (boot); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	20	-	counter	-
+static	0x8000A2F0	osMotorStop	REPLACED	replaced.tsv: game/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	0	-	-	-
+static	0x8000A350	osPfsAllocate	REPLACED	replaced.tsv: game/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	2	-	counter	-
+static	0x8000A520	osPfsDeleteFile	REPLACED	replaced.tsv: game/boot/boot_pfs.c (boot); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	849	-	counter	-
+static	0x8000A700	osPfsRename	REPLACED	replaced.tsv: game/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	0	-	-	-
+static	0x8000A8D8	osPfsFindFile	REPLACED	replaced.tsv: game/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	0	-	-	-
+static	0x8000A970	osPfsReadWriteFile	REPLACED	replaced.tsv: game/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	1	-	counter	-
+static	0x8000ACA4	__osPfsDeclearPage	REPLACED	replaced.tsv: game/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	1	-	counter	-
+static	0x8000ADF0	osPfsGetFileStat	REPLACED	replaced.tsv: game/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	22	-	counter	-
+static	0x8000AEC4	osPfsGetFileSize	REPLACED	replaced.tsv: game/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	4	-	counter	-
+static	0x8000B240	osPfsFreeBlocks	REPLACED	replaced.tsv: game/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	55	-	counter	-
+static	0x8000B3E0	osPfsChecker	REPLACED	replaced.tsv: game/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	53	-	counter	-
+static	0x8000B918	__osPfsCheckPages	REPLACED	replaced.tsv: game/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	53	-	counter	-
+static	0x8000BBF0	__osPfsPageCheck	REPLACED	replaced.tsv: game/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	0	-	-	-
+static	0x8000BD90	osPfsChecker_full	REPLACED	replaced.tsv: game/boot/boot_os.c (boot); gate modes (tools/playable/run --modes: power-on boot through every game mode)	282163	-	counter	-
 static	0x8000BE50	osPfsReAllocate	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	0	-	-	-
 static	0x8000BE70	osAiSetNextBuffer	V3	lane:docs/096-lane-b-evidence.md:148	704857	-	counter	-
 static	0x8000BF00	osAiSetFrequency	V3	report:wave2/musyx	31	-	counter	-
-static	0x8000C050	dll_remove	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	282163	-	counter	-
-static	0x8000C090	dll_init	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter	-
-static	0x8000C11C	dll_update	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	59	-	counter	-
-static	0x8000C294	dll_reschedule	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-	-
-static	0x8000C308	dll_insert	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-	-
+static	0x8000C050	dll_remove	REPLACED	replaced.tsv: game/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	282163	-	counter	-
+static	0x8000C090	dll_init	REPLACED	replaced.tsv: game/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter	-
+static	0x8000C11C	dll_update	REPLACED	replaced.tsv: game/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	59	-	counter	-
+static	0x8000C294	dll_reschedule	REPLACED	replaced.tsv: game/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-	-
+static	0x8000C308	dll_insert	REPLACED	replaced.tsv: game/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-	-
 static	0x8000C490	dll_get_priority	REPLACED	replaced.tsv: inside osCreatePiManager, osSetEventMesg (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	56	-	counter	-
-static	0x8000C4B0	__osDisableInt	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (boot); gate modes (tools/playable/run --modes: power-on boot through every game mode)	40048139	-	counter	-
-static	0x8000C520	__osRestoreInt	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (boot); gate modes (tools/playable/run --modes: power-on boot through every game mode)	40047804	-	counter	-
-static	0x8000C540	osViInit	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter	-
-static	0x8000C660	osGetActiveQueue	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	368963	-	counter	-
-static	0x8000C670	__osViSwapContext	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	368963	-	counter	-
-static	0x8000C970	osGetCount	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	1285405	-	counter	-
-static	0x8000C980	__osException	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	blind-spot (docs/083 class f)	-
-static	0x8000C990	__osExceptionPreamble	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	blind-spot (docs/083 class f)	-
-static	0x8000CEDC	__osSendInterrupt	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	2375428	-	counter	-
-static	0x8000CFC4	__osCleanupThread	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	9210660	-	counter	-
-static	0x8000D0C4	__osEnqueueThread	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	18749199	-	counter	-
-static	0x8000D10C	__osPopThread	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	18475268	-	counter	-
-static	0x8000D11C	__osDispatchThread	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	11583842	-	counter	-
-static	0x8000D298	__osExceptionPanic	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-	-
+static	0x8000C4B0	__osDisableInt	REPLACED	replaced.tsv: game/boot/boot_os.c (boot); gate modes (tools/playable/run --modes: power-on boot through every game mode)	40048139	-	counter	-
+static	0x8000C520	__osRestoreInt	REPLACED	replaced.tsv: game/boot/boot_os.c (boot); gate modes (tools/playable/run --modes: power-on boot through every game mode)	40047804	-	counter	-
+static	0x8000C540	osViInit	REPLACED	replaced.tsv: game/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter	-
+static	0x8000C660	osGetActiveQueue	REPLACED	replaced.tsv: game/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	368963	-	counter	-
+static	0x8000C670	__osViSwapContext	REPLACED	replaced.tsv: game/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	368963	-	counter	-
+static	0x8000C970	osGetCount	REPLACED	replaced.tsv: game/boot/boot_os.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	1285405	-	counter	-
+static	0x8000C980	__osException	REPLACED	replaced.tsv: game/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	blind-spot (docs/083 class f)	-
+static	0x8000C990	__osExceptionPreamble	REPLACED	replaced.tsv: game/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	blind-spot (docs/083 class f)	-
+static	0x8000CEDC	__osSendInterrupt	REPLACED	replaced.tsv: game/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	2375428	-	counter	-
+static	0x8000CFC4	__osCleanupThread	REPLACED	replaced.tsv: game/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	9210660	-	counter	-
+static	0x8000D0C4	__osEnqueueThread	REPLACED	replaced.tsv: game/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	18749199	-	counter	-
+static	0x8000D10C	__osPopThread	REPLACED	replaced.tsv: game/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	18475268	-	counter	-
+static	0x8000D11C	__osDispatchThread	REPLACED	replaced.tsv: game/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	11583842	-	counter	-
+static	0x8000D298	__osExceptionPanic	REPLACED	replaced.tsv: game/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-	-
 static	0x8000D2A0	bzero_alt	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	0	-	blind-spot (docs/083 class f)	-
 static	0x8000D2B0	bcopy	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	553263	-	counter	-
 static	0x8000D5C0	osVirtualToPhysical	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	5643769	-	counter	-
@@ -188,7 +188,7 @@ static	0x8000D740	osDpIsBusy	REPLACED	replaced.tsv: inside osDpSetNextBuffer (vi
 static	0x8000D770	__osSetSR	REPLACED	replaced.tsv: inside __osInitialize_common (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter	-
 static	0x8000D780	__osGetSR	REPLACED	replaced.tsv: inside __osInitialize_common (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter	-
 static	0x8000D790	__osSetFpcCsr	REPLACED	replaced.tsv: inside __osInitialize_common (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter	-
-static	0x8000D7A0	osPiReadIo	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter	-
+static	0x8000D7A0	osPiReadIo	REPLACED	replaced.tsv: game/boot/boot_os.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter	-
 static	0x8000D7F0	osPiWriteWord	REPLACED	replaced.tsv: inside __osInitialize_common (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter	-
 static	0x8000D840	__osTlbFlush	REPLACED	replaced.tsv: inside __osInitialize_common (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter	-
 static	0x8000D890	__osTlbInit	REPLACED	replaced.tsv: inside __osInitialize_common (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter	-
@@ -203,46 +203,46 @@ static	0x8000DA88	__qdivrem	REPLACED	replaced.tsv: host C compiler native 64-bit
 static	0x8000DAE8	__moddi3	REPLACED	replaced.tsv: host C compiler native 64-bit / float conversion ops (native); gate run_all (every oracle comparison)	0	e	-	-
 static	0x8000DB84	__ashrdi3	REPLACED	replaced.tsv: host C compiler native 64-bit / float conversion ops (native); gate run_all (every oracle comparison)	0	e	-	-
 static	0x8000DBB0	osCauseGet	REPLACED	replaced.tsv: inside __osInitialize_common (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter	-
-static	0x8000DBC0	osPiInit	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter	-
+static	0x8000DBC0	osPiInit	REPLACED	replaced.tsv: game/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter	-
 static	0x8000DC10	osPiGetAccess	REPLACED	replaced.tsv: inside osPiRawReadWord (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	448	-	counter	-
 static	0x8000DC54	osPiReleaseAccess	REPLACED	replaced.tsv: inside osPiRawReadWord (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	448	-	counter	-
-static	0x8000DC80	osPiReadWord	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	448	-	counter	-
-static	0x8000DCD0	osPiStartDma	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	157981	-	counter	-
-static	0x8000DDA0	osPiSetDeviceTiming	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	blind-spot (docs/083 class f)	-
+static	0x8000DC80	osPiReadWord	REPLACED	replaced.tsv: game/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	448	-	counter	-
+static	0x8000DCD0	osPiStartDma	REPLACED	replaced.tsv: game/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	157981	-	counter	-
+static	0x8000DDA0	osPiSetDeviceTiming	REPLACED	replaced.tsv: game/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	blind-spot (docs/083 class f)	-
 static	0x8000DF80	osSpTaskLoad_full	REPLACED	replaced.tsv: Rush2049-Mac/Sources/GameCoreBridge/gcb.c (direct); gate selftest (tools/gate/app_selftest.sh)	0	-	blind-spot (docs/083 class f)	-
-static	0x8000E390	__osInsertTimer	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	157981	-	counter	-
+static	0x8000E390	__osInsertTimer	REPLACED	replaced.tsv: game/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	157981	-	counter	-
 static	0x8000E3C0	sqrtf	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	1357986	-	counter	-
-static	0x8000E3D0	osSetTimer	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-	-
-static	0x8000E4B0	__osSiRawStartDma	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	416657	-	counter	-
-static	0x8000E560	osSiInit	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter	-
-static	0x8000E5B0	__osSiGetAccess	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	386192	-	counter	-
-static	0x8000E5F4	__osSiRelAccess	REPLACED	replaced.tsv: gamecore/boot/boot_libultra.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	386192	-	counter	-
-static	0x8000E620	osContStartReadData	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	83	-	counter	-
-static	0x8000E6F0	__osContBuildRequest	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	83	-	counter	-
-static	0x8000E7B4	__osContParseResponse	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	83	-	counter	-
-static	0x8000E850	__osPfsSelectBank	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	148	-	counter	-
-static	0x8000E8D0	__osContRamRead	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	4249	-	counter	-
-static	0x8000EB00	__osSumcalc	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	112	-	counter	-
-static	0x8000EB74	__osIdCheckSum	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	53	-	counter	-
-static	0x8000EC70	__osRepairId	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	0	-	-	-
-static	0x8000EFC0	__osCheckId	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	0	-	-	-
-static	0x8000F124	__osGetId	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	0	-	-	-
-static	0x8000F2D0	osPfsReadWriteFile_pages	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	963	-	counter	-
-static	0x8000F3A4	__osPfsRWInode	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	220	-	counter	-
-static	0x8000F680	__osContRamWrite	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (boot); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	1204	-	counter	-
+static	0x8000E3D0	osSetTimer	REPLACED	replaced.tsv: game/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-	-
+static	0x8000E4B0	__osSiRawStartDma	REPLACED	replaced.tsv: game/boot/boot_os.c (+2) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	416657	-	counter	-
+static	0x8000E560	osSiInit	REPLACED	replaced.tsv: game/boot/boot_libultra.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	28	-	counter	-
+static	0x8000E5B0	__osSiGetAccess	REPLACED	replaced.tsv: game/boot/boot_libultra.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	386192	-	counter	-
+static	0x8000E5F4	__osSiRelAccess	REPLACED	replaced.tsv: game/boot/boot_libultra.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	386192	-	counter	-
+static	0x8000E620	osContStartReadData	REPLACED	replaced.tsv: game/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	83	-	counter	-
+static	0x8000E6F0	__osContBuildRequest	REPLACED	replaced.tsv: game/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	83	-	counter	-
+static	0x8000E7B4	__osContParseResponse	REPLACED	replaced.tsv: game/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	83	-	counter	-
+static	0x8000E850	__osPfsSelectBank	REPLACED	replaced.tsv: game/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	148	-	counter	-
+static	0x8000E8D0	__osContRamRead	REPLACED	replaced.tsv: game/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	4249	-	counter	-
+static	0x8000EB00	__osSumcalc	REPLACED	replaced.tsv: game/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	112	-	counter	-
+static	0x8000EB74	__osIdCheckSum	REPLACED	replaced.tsv: game/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	53	-	counter	-
+static	0x8000EC70	__osRepairId	REPLACED	replaced.tsv: game/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	0	-	-	-
+static	0x8000EFC0	__osCheckId	REPLACED	replaced.tsv: game/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	0	-	-	-
+static	0x8000F124	__osGetId	REPLACED	replaced.tsv: game/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	0	-	-	-
+static	0x8000F2D0	osPfsReadWriteFile_pages	REPLACED	replaced.tsv: game/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	963	-	counter	-
+static	0x8000F3A4	__osPfsRWInode	REPLACED	replaced.tsv: game/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	220	-	counter	-
+static	0x8000F680	__osContRamWrite	REPLACED	replaced.tsv: game/boot/boot_pfs.c (boot); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	1204	-	counter	-
 static	0x8000F8D0	bcmp	NOMUT	SHIM: docs/060 shim table, tested against the ROM, nothing to mutate (docs/056 sec. 9)	1021	-	counter	-
-static	0x8000F9F0	__osContAddressCrc	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	5461	-	counter	-
-static	0x8000FAC0	__osContDataCrc	REPLACED	replaced.tsv: gamecore/boot/boot_pfs.c (+1) (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	5453	-	counter	-
-static	0x8000FB60	__osAiDeviceBusy	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	704857	-	counter	-
-static	0x8000FB90	__osSetCompare	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-	-
-static	0x8000FBA0	osDestroyThread	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-	-
-static	0x8000FCB0	__osProbeTLB	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-	-
+static	0x8000F9F0	__osContAddressCrc	REPLACED	replaced.tsv: game/boot/boot_pfs.c (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	5461	-	counter	-
+static	0x8000FAC0	__osContDataCrc	REPLACED	replaced.tsv: game/boot/boot_pfs.c (+1) (direct); gate pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	5453	-	counter	-
+static	0x8000FB60	__osAiDeviceBusy	REPLACED	replaced.tsv: game/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	704857	-	counter	-
+static	0x8000FB90	__osSetCompare	REPLACED	replaced.tsv: game/boot/boot_os.c (+1) (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-	-
+static	0x8000FBA0	osDestroyThread	REPLACED	replaced.tsv: game/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-	-
+static	0x8000FCB0	__osProbeTLB	REPLACED	replaced.tsv: game/boot/boot_os.c (doc); gate modes (tools/playable/run --modes: power-on boot through every game mode)	0	-	-	-
 static	0x8000FD70	__osSiDeviceBusy	REPLACED	replaced.tsv: inside osPiReadIo, osPiWriteWord (via); gate modes (tools/playable/run --modes: power-on boot through every game mode)	56	-	counter	-
 static	0x8000FDA0	__osResetGlobalIntMask	REPLACED	replaced.tsv: inside osSpTaskLoad_full (via); gate selftest (tools/gate/app_selftest.sh)	0	-	-	-
 static	0x8000FE00	__osEPiRawWriteIo	REPLACED	replaced.tsv: inside osSpTaskLoad_full (via); gate selftest (tools/gate/app_selftest.sh)	0	-	-	-
 static	0x8000FF60	__osEPiRawReadIo	REPLACED	replaced.tsv: inside osSpTaskLoad_full (via); gate selftest (tools/gate/app_selftest.sh)	0	-	-	-
 static	0x800100C0	__osSetGlobalIntMask	REPLACED	replaced.tsv: inside osSpTaskLoad_full (via); gate selftest (tools/gate/app_selftest.sh)	0	-	-	-
-static	0x80010110	osYieldThread	REPLACED	replaced.tsv: gamecore/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	451077	-	counter	-
+static	0x80010110	osYieldThread	REPLACED	replaced.tsv: game/boot/boot_os.c (direct); gate modes (tools/playable/run --modes: power-on boot through every game mode)	451077	-	counter	-
 static	0x80010160	osPfsIsPlug	PLATFORM	libultra, docs/056 sec. 9	0	e	-	-
 static	0x800102EC	__osPfsRequestData	PLATFORM	libultra, docs/056 sec. 9	0	e	-	-
 static	0x800103A0	func_800103A0	PLATFORM	libultra, docs/056 sec. 9	0	e	-	-
@@ -707,7 +707,7 @@ game	0x8008B2B4	func_8008B2B4	V3	report:wave1	0	a	-	-
 game	0x8008B2E4	func_8008B2E4	V3	report:wave1	4	-	counter	-
 game	0x8008B32C	func_8008B32C	V3	report:wave1	1023024	-	counter	-
 game	0x8008B3A0	func_8008B3A0	V3	report:wave1	13628	-	counter	-
-game	0x8008B3C8	race_vec_mag	V3	lane:gamecore/race/STATUS.md:55	2972069	-	counter	-
+game	0x8008B3C8	race_vec_mag	V3	lane:game/race/STATUS.md:55	2972069	-	counter	-
 game	0x8008B3F4	func_8008B3F4	VACUOUS	report:wave1	0	a	-	-
 game	0x8008B424	func_8008B424	V3	report:wave1	416923	-	counter	-
 game	0x8008B474	vector_copy_scale	V3	report:wave1	415243	-	counter	-
@@ -895,7 +895,7 @@ game	0x80098860	func_80098860	V3	report:wave1	0	a	-	-
 game	0x8009886C	func_8009886C	EMPTY	report:wave1	0	a	-	-
 game	0x80098874	entity_flag_check	V3	report:wave1	9	-	counter	-
 game	0x800988D8	func_800988D8	V3	report:wave2/loop	368214	-	counter	-
-game	0x80098A54	race_vec_normalize	V3	lane:gamecore/race/STATUS.md:54	2624241	-	counter	-
+game	0x80098A54	race_vec_normalize	V3	lane:game/race/STATUS.md:54	2624241	-	counter	-
 game	0x80098ADC	func_80098ADC	EMPTY	report:wave1	0	a	-	-
 game	0x80098AE4	engine_sound_sync	V3	report:wave2/musyx	368214	-	counter	-
 game	0x80098FB8	func_80098FB8	V3	report:wave2/loop	368237	-	counter	-
@@ -1242,8 +1242,8 @@ game	0x800B98D8	func_800B98D8	V3	report:wave1	2943	-	counter	-
 game	0x800B9A0C	physics_velocity_clamp	V3	report:wave1	1132	-	counter	-
 game	0x800B9B64	func_800B9B64	V3	report:wave1	2264	-	counter	-
 game	0x800B9D68	physics_friction_apply	V3	report:wave1	143	-	counter	-
-game	0x800B9F60	race_road_next	V3	lane:gamecore/race/STATUS.md:52	25857426	-	counter	-
-game	0x800BA00C	race_road_length	V3	lane:gamecore/race/STATUS.md:51	355067	-	counter	-
+game	0x800B9F60	race_road_next	V3	lane:game/race/STATUS.md:52	25857426	-	counter	-
+game	0x800BA00C	race_road_length	V3	lane:game/race/STATUS.md:51	355067	-	counter	-
 game	0x800BA2B0	func_800BA2B0	EMPTY	report:wave1	0	a	-	-
 game	0x800BA2B8	func_800BA2B8	V3	report:wave1	3488	-	counter	-
 game	0x800BA46C	audio_priority_find	V3	report:wave2/musyx	13080	-	counter	-
@@ -1321,7 +1321,7 @@ game	0x800C2428	func_800C2428	EMPTY	report:wave1	0	a	-	-
 game	0x800C2430	func_800C2430	V3	report:wave1	13021	-	counter	-
 game	0x800C26C4	func_800C26C4	V3	report:wave1	13021	-	counter	-
 game	0x800C2944	func_800C2944	V3	report:wave1	13021	-	counter	-
-game	0x800C2BE0	race_stunt_frame	V3	lane:gamecore/race/STATUS.md:31	7606	-	counter	-
+game	0x800C2BE0	race_stunt_frame	V3	lane:game/race/STATUS.md:31	7606	-	counter	-
 game	0x800C3578	func_800C3578	V3	report:wave1	13	-	counter	-
 game	0x800C360C	func_800C360C	EMPTY	report:wave1	0	a	-	-
 game	0x800C3614	effect_system_init	V3	report:wave1	0	a	-	-
@@ -1431,7 +1431,7 @@ game	0x800CED3C	phys_phase_a_tail	V3	lane:docs/067-physai-physics-ai-v3.md:181	5
 game	0x800CF06C	phys_phase_a	V3	lane:docs/067-physai-physics-ai-v3.md:167	558252	-	counter	-
 game	0x800CF290	phys_flag_reset	V3	lane:docs/067-physai-physics-ai-v3.md:179	28	-	counter	-
 game	0x800CF374	menu_control_settings	V3	report:wave1	523	-	counter	-
-game	0x800CF604	race_car_tracked	V3	lane:gamecore/race/STATUS.md:53	1249302	-	counter	-
+game	0x800CF604	race_car_tracked	V3	lane:game/race/STATUS.md:53	1249302	-	counter	-
 game	0x800CF69C	menu_controller_remap	V3	report:wave2/ui	98347	-	counter	-
 game	0x800CFCA8	func_800CFCA8	V3	report:wave1	117228	-	counter	-
 game	0x800CFDEC	func_800CFDEC	V3	report:wave1	22150	-	counter	-
@@ -1456,17 +1456,17 @@ game	0x800D11BC	func_800D11BC	V3	report:wave2/loop	523	-	counter	-
 game	0x800D1248	func_800D1248	V3	report:wave1	559039	-	counter	-
 game	0x800D138C	crash_wreck_timer	V3	lane:docs/078-crash-wreck-respawn.md:108	559039	-	counter	-
 game	0x800D14F4	func_800D14F4	V3	report:wave1	138	-	counter	-
-game	0x800D169C	race_route_progress	V3	lane:gamecore/race/STATUS.md:32	0	-	-	-
+game	0x800D169C	race_route_progress	V3	lane:game/race/STATUS.md:32	0	-	-	-
 game	0x800D18C8	func_800D18C8	KFAIL	report:wave1	0	a	-	-
 game	0x800D18D0	func_800D18D0	EMPTY	report:wave1	0	a	-	-
 game	0x800D18D8	func_800D18D8	V3	report:wave1	9	-	counter	-
 game	0x800D197C	car_stats_display	V3	report:wave1	9	-	counter	-
-game	0x800D1AB0	race_rank_update	V3	lane:gamecore/race/STATUS.md:38	80938	-	counter	-
-game	0x800D1CE0	race_finish_place	V3	lane:gamecore/race/STATUS.md:37	27	-	counter	-
-game	0x800D2054	race_lap_time_record	V3	lane:gamecore/race/STATUS.md:59	104	-	counter	-
+game	0x800D1AB0	race_rank_update	V3	lane:game/race/STATUS.md:38	80938	-	counter	-
+game	0x800D1CE0	race_finish_place	V3	lane:game/race/STATUS.md:37	27	-	counter	-
+game	0x800D2054	race_lap_time_record	V3	lane:game/race/STATUS.md:59	104	-	counter	-
 game	0x800D2128	func_800D2128	V3	report:wave1	340158	-	counter	-
-game	0x800D2458	race_split_time	V3	lane:gamecore/race/STATUS.md:61	38	-	counter	-
-game	0x800D24C8	race_passed_checkpoint	V3	lane:gamecore/race/STATUS.md:47	1009	-	counter	-
+game	0x800D2458	race_split_time	V3	lane:game/race/STATUS.md:61	38	-	counter	-
+game	0x800D24C8	race_passed_checkpoint	V3	lane:game/race/STATUS.md:47	1009	-	counter	-
 game	0x800D2928	lap_count_select	V3	report:wave1	69	-	counter	-
 game	0x800D2A74	difficulty_select	V3	report:wave1	0	-	-	-
 game	0x800D2C10	func_800D2C10	V3	report:wave1	37	-	counter	-
@@ -1474,12 +1474,12 @@ game	0x800D2CD4	func_800D2CD4	EMPTY	report:wave1	0	a	-	-
 game	0x800D2CDC	split_time_display	V3	report:wave1	87	-	counter	-
 game	0x800D2DCC	time_of_day_select	V3	report:wave1	174	-	counter	-
 game	0x800D2E94	minimap_render	V3	report:wave1	87	-	counter	-
-game	0x800D2FA8	race_branch_map	V3	lane:gamecore/race/STATUS.md:30	290	-	counter	-
-game	0x800D3430	race_branch_remap	V3	lane:gamecore/race/STATUS.md:30	290	-	counter	-
+game	0x800D2FA8	race_branch_map	V3	lane:game/race/STATUS.md:30	290	-	counter	-
+game	0x800D3430	race_branch_remap	V3	lane:game/race/STATUS.md:30	290	-	counter	-
 game	0x800D348C	func_800D348C	V3	report:wave2/world	52	-	counter	-
 game	0x800D3B20	func_800D3B20	EMPTY	report:wave1	0	a	-	-
-game	0x800D3B28	race_respawn_place	V3	lane:gamecore/race/STATUS.md:24	455	-	counter	-
-game	0x800D4D84	race_car_snapshot	V3	lane:gamecore/race/STATUS.md:56	559036	-	counter	-
+game	0x800D3B28	race_respawn_place	V3	lane:game/race/STATUS.md:24	455	-	counter	-
+game	0x800D4D84	race_car_snapshot	V3	lane:game/race/STATUS.md:56	559036	-	counter	-
 game	0x800D4DFC	func_800D4DFC	V3	report:wave1	514131	-	counter	-
 game	0x800D4EF4	battle_mode_setup	V3	report:wave1	100641	-	counter	-
 game	0x800D5050	players_race_update	V3	report:wave1	148040	-	counter	-
@@ -1619,18 +1619,18 @@ game	0x800E451C	ai_path_search	V3	lane:docs/067-physai-physics-ai-v3.md:184	3953
 game	0x800E4B50	func_800E4B50	EMPTY	report:wave1	0	a	-	-
 game	0x800E4B58	ai_drive	V3	lane:docs/067-physai-physics-ai-v3.md:182	303924	-	counter	-
 game	0x800E5434	func_800E5434	EMPTY	report:wave1	0	a	-	-
-game	0x800E543C	race_car_reset	V3	lane:gamecore/race/STATUS.md:25	455	-	counter	-
+game	0x800E543C	race_car_reset	V3	lane:game/race/STATUS.md:25	455	-	counter	-
 game	0x800E56F8	func_800E56F8	V3	report:wave2/vehicle	559039	-	counter	-
 game	0x800E5C94	func_800E5C94	EMPTY	report:wave1	0	a	-	-
 game	0x800E5C9C	func_800E5C9C	V3	report:wave1	255079	-	counter	-
-game	0x800E5D64	race_replay_step	V3	lane:gamecore/race/STATUS.md:27	54492	-	counter	-
+game	0x800E5D64	race_replay_step	V3	lane:game/race/STATUS.md:27	54492	-	counter	-
 game	0x800E6274	func_800E6274	EMPTY	report:wave1	0	a	-	-
 game	0x800E627C	func_800E627C	V3	report:wave1	255079	-	counter	-
 game	0x800E6460	func_800E6460	V3	report:wave1	255079	-	counter	-
 game	0x800E681C	func_800E681C	V3	report:wave1	206184	-	counter	-
 game	0x800E6AE8	func_800E6AE8	EMPTY	report:wave1	0	a	-	-
 game	0x800E6AF0	func_800E6AF0	EMPTY	report:wave1	0	a	-	-
-game	0x800E6AF8	race_sim_step	V3	lane:gamecore/race/STATUS.md:23	206231	-	counter	-
+game	0x800E6AF8	race_sim_step	V3	lane:game/race/STATUS.md:23	206231	-	counter	-
 game	0x800E7030	func_800E7030	EMPTY	report:wave1	0	a	-	-
 game	0x800E7038	func_800E7038	V3	report:wave2/ui	56	-	counter	-
 game	0x800E7134	func_800E7134	V3	report:wave2/ui	368292	-	counter	-
@@ -1665,14 +1665,14 @@ game	0x800EA3F4	func_800EA3F4	V3	report:wave1	108142	-	counter	-
 game	0x800EAFDC	func_800EAFDC	V3	report:wave1	2261	-	counter	-
 game	0x800EB028	func_800EB028	V3	report:wave2/loop	132931	-	counter	-
 game	0x800EB690	world_object_destroy	V3	report:wave2/world	146	-	counter	-
-game	0x800EB90C	race_player_update	V3	lane:gamecore/race/STATUS.md:28	100641	-	counter	-
-game	0x800EC0DC	race_frame_players	V3	lane:gamecore/race/STATUS.md:33	100641	-	counter	-
+game	0x800EB90C	race_player_update	V3	lane:game/race/STATUS.md:28	100641	-	counter	-
+game	0x800EC0DC	race_frame_players	V3	lane:game/race/STATUS.md:33	100641	-	counter	-
 game	0x800EC190	func_800EC190	V3	report:wave2/vehicle	51	-	counter	-
-game	0x800EC270	race_record_init	V3	lane:gamecore/race/STATUS.md:57	386	-	counter	-
-game	0x800EC2F8	race_init	V3	lane:gamecore/race/STATUS.md:26	71	-	counter	-
+game	0x800EC270	race_record_init	V3	lane:game/race/STATUS.md:57	386	-	counter	-
+game	0x800EC2F8	race_init	V3	lane:game/race/STATUS.md:26	71	-	counter	-
 game	0x800EC914	func_800EC914	V3	report:wave1	72	-	counter	-
 game	0x800ECB68	world_bounds_check	V1	report:wave1	0	a	-	-
-game	0x800ECC18	race_distance_update	V3	lane:gamecore/race/STATUS.md:36	80911	-	counter	-
+game	0x800ECC18	race_distance_update	V3	lane:game/race/STATUS.md:36	80911	-	counter	-
 game	0x800ED66C	func_800ED66C	V3	report:wave1	262750	-	counter	-
 game	0x800ED764	mode_byte_set	V3	report:wave1	11784	-	counter	-
 game	0x800ED7B4	mode_byte2_set	V3	report:wave1	6230	-	counter	-
@@ -1753,11 +1753,11 @@ game	0x800F8B68	func_800F8B68	EMPTY	report:wave1	0	a	-	-
 game	0x800F8B70	finish_state_alt	V3	report:wave2/vehicle	16587	-	counter	-
 game	0x800F8D9C	camera_race_setup	V3	report:wave1	2294	-	counter	-
 game	0x800F8E90	func_800F8E90	V3	report:wave1	52	-	counter	-
-game	0x800F8EC8	race_check_checkpoints	V3	lane:gamecore/race/STATUS.md:46	84215	-	counter	-
+game	0x800F8EC8	race_check_checkpoints	V3	lane:game/race/STATUS.md:46	84215	-	counter	-
 game	0x800F92C8	func_800F92C8	V3	report:wave1	167147	-	counter	-
 game	0x800F9398	func_800F9398	EMPTY	report:wave1	0	a	-	-
-game	0x800F93A0	race_drone_catchup	V3	lane:gamecore/race/STATUS.md:29	84215	-	counter	-
-game	0x800FA9B4	race_frame_update	V3	lane:gamecore/race/STATUS.md:33	98347	-	counter	-
+game	0x800F93A0	race_drone_catchup	V3	lane:game/race/STATUS.md:29	84215	-	counter	-
+game	0x800FA9B4	race_frame_update	V3	lane:game/race/STATUS.md:33	98347	-	counter	-
 game	0x800FAD50	func_800FAD50	V3	report:wave1	81	-	counter	-
 game	0x800FADE0	render_post_process	V3	report:wave1	71	-	counter	-
 game	0x800FAEE4	func_800FAEE4	V3	report:wave1	71	-	counter	-
@@ -1770,10 +1770,10 @@ game	0x800FBC30	countdown_handler	V3	report:wave2/vehicle	174894	-	counter	-
 game	0x800FBE20	func_800FBE20	EMPTY	report:wave1	0	a	-	-
 game	0x800FBE28	func_800FBE28	EMPTY	report:wave1	0	a	-	-
 game	0x800FBE30	func_800FBE30	NOOUT	report:wave1	80587	-	counter	-
-game	0x800FBE60	race_go_reset	V3	lane:gamecore/race/STATUS.md:35	71	-	counter	-
-game	0x800FBED8	race_time_limit	V3	lane:gamecore/race/STATUS.md:35	16	-	counter	-
-game	0x800FBF2C	race_countdown	V3	lane:gamecore/race/STATUS.md:35	2244	-	counter	-
-game	0x800FBF88	race_state_update	V3	lane:gamecore/race/STATUS.md:34	106134	-	counter	-
+game	0x800FBE60	race_go_reset	V3	lane:game/race/STATUS.md:35	71	-	counter	-
+game	0x800FBED8	race_time_limit	V3	lane:game/race/STATUS.md:35	16	-	counter	-
+game	0x800FBF2C	race_countdown	V3	lane:game/race/STATUS.md:35	2244	-	counter	-
+game	0x800FBF88	race_state_update	V3	lane:game/race/STATUS.md:34	106134	-	counter	-
 game	0x800FC9F8	func_800FC9F8	V3	report:wave1	69198	-	counter	-
 game	0x800FCDF0	func_800FCDF0	EMPTY	report:wave1	0	a	-	-
 game	0x800FCDF8	debug_stats	V3	report:wave2/loop	21803	-	counter	-
@@ -1890,7 +1890,7 @@ game	0x8010FCC0	synced_model_render	NOMUT	report:wave1	27	-	counter	-
 game	0x8010FD1C	struct_init_and_call	V3	report:wave1	83027	-	counter	-
 game	0x8010FD60	func_8010FD60	NOMUT	report:wave1	192	-	counter	-
 ovl1	0x8038A400	func_8038A400	V3	lane:docs/096-lane-b-evidence.md:92	270	-	counter	-
-ovl2	0x8038A400	ovl2_empty_8038A400	EMPTY	hand_empty.tsv: ROM jr ra; nop, C body of b_8038A400 (gamecore/battle/src/battle_core.c) empty, no caller reads v0/f0; address taken, never a call target: the overlay load base	0	-	-	-
+ovl2	0x8038A400	ovl2_empty_8038A400	EMPTY	hand_empty.tsv: ROM jr ra; nop, C body of b_8038A400 (game/battle/src/battle_core.c) empty, no caller reads v0/f0; address taken, never a call target: the overlay load base (st	0	-	-	-
 ovl2	0x8038A408	battle_scorch_place	V3	lane:docs/068-battle-completion.md:387	54	-	counter	-
 ovl1	0x8038A62C	func_8038A62C	UNPORTED	-	0	a	-	-
 ovl1	0x8038A634	fe_track_light	V3	lane:docs/076-select-track-car-select.md:353	3037	-	counter	-
@@ -1915,8 +1915,8 @@ ovl2	0x8038C910	battle_hud_attach	V3	lane:docs/068-battle-completion.md:391	2	-	
 ovl1	0x8038C934	func_8038C934	UNPORTED	-	0	a	-	-
 ovl1	0x8038C93C	fe_track_screen_objects	V3	lane:docs/076-select-track-car-select.md:364	20	-	counter	-
 ovl2	0x8038CA24	battle_player_reset	V3	lane:docs/068-battle-completion.md:392	2	-	counter	-
-ovl2	0x8038CB10	ovl2_empty_8038CB10	LANE	lane:gamecore/ported/hand/battle_adapters.c	0	a	-	-
-ovl2	0x8038CB18	ovl2_empty_8038CB18	LANE	lane:gamecore/ported/hand/battle_adapters.c	0	a	-	-
+ovl2	0x8038CB10	ovl2_empty_8038CB10	LANE	lane:game/battle/battle_adapters.c	0	a	-	-
+ovl2	0x8038CB18	ovl2_empty_8038CB18	LANE	lane:game/battle/battle_adapters.c	0	a	-	-
 ovl2	0x8038CB20	battle_smoke_trails	V3	lane:docs/068-battle-completion.md:419	6526	-	counter	-
 ovl1	0x8038CCE4	func_8038CCE4	UNPORTED	-	0	a	-	-
 ovl1	0x8038CCEC	func_8038CCEC	UNPORTED	-	0	a	-	-
@@ -1939,7 +1939,7 @@ ovl2	0x8038E088	wrec_release_fx (IPA)	V3	lane:docs/068-battle-completion.md:400	
 ovl2	0x8038E114	battle_weapons_update	V3	lane:docs/068-battle-completion.md:422	6526	-	counter	-
 ovl1	0x8038E5DC	fe_track_screen	V3	lane:docs/076-select-track-car-select.md:367	3037	-	counter	-
 ovl1	0x8038F454	func_8038F454	V3	lane:docs/096-lane-b-evidence.md:93	7728	-	counter	-
-ovl2	0x8038F560	ovl2_empty_8038F560	LANE	lane:gamecore/ported/hand/battle_adapters.c	0	a	-	-
+ovl2	0x8038F560	ovl2_empty_8038F560	LANE	lane:game/battle/battle_adapters.c	0	a	-	-
 ovl2	0x8038F568	battle_auto_aim	V3	lane:docs/068-battle-completion.md:423	11356	-	counter	-
 ovl1	0x8038F648	unl_cheat_code_step	V3	lane:docs/096-lane-b-evidence.md:94	5297	-	counter	-
 ovl1	0x8038F734	func_8038F734	UNPORTED	-	0	a	-	-
@@ -1947,7 +1947,7 @@ ovl1	0x8038F73C	func_8038F73C	UNPORTED	-	0	a	-	-
 ovl1	0x8038F744	func_8038F744	V3	lane:docs/096-lane-b-evidence.md:95	99858	-	counter	-
 ovl1	0x8038F79C	func_8038F79C	V3	lane:docs/096-lane-b-evidence.md:96	4767	-	counter	-
 ovl2	0x8038F938	status_fx (IPA)	V3	lane:docs/068-battle-completion.md:401	0	-	-	-
-ovl2	0x8038FCD8	ovl2_empty_8038FCD8	LANE	lane:gamecore/ported/hand/battle_adapters.c	0	a	-	-
+ovl2	0x8038FCD8	ovl2_empty_8038FCD8	LANE	lane:game/battle/battle_adapters.c	0	a	-	-
 ovl2	0x8038FCE0	battle_frame	V3	lane:docs/068-battle-completion.md:424	6526	-	counter	-
 ovl1	0x8038FF90	func_8038FF90	UNPORTED	inventory gamecore_state validated is stale: no port registered in production (docs/106 sec. 1)	0	a	-	-
 ovl1	0x8038FFD0	func_8038FFD0	UNPORTED	-	0	a	-	-
@@ -1955,8 +1955,8 @@ ovl1	0x8038FFD8	func_8038FFD8	V3	lane:docs/096-lane-b-evidence.md:97	33	-	counte
 ovl1	0x80390418	func_80390418	V3	lane:docs/096-lane-b-evidence.md:98	4768	-	counter	-
 ovl2	0x803908D0	battle_init	V3	lane:docs/068-battle-completion.md:402	1	-	counter	-
 ovl1	0x80390A28	fe_car_wheels	V3	lane:docs/076-select-track-car-select.md:368	90	-	counter	-
-ovl2	0x80390B00	ovl2_empty_80390B00	LANE	lane:gamecore/ported/hand/battle_adapters.c	0	a	-	-
-ovl2	0x80390B08	ovl2_empty_80390B08	LANE	lane:gamecore/ported/hand/battle_adapters.c	0	a	-	-
+ovl2	0x80390B00	ovl2_empty_80390B00	LANE	lane:game/battle/battle_adapters.c	0	a	-	-
+ovl2	0x80390B08	ovl2_empty_80390B08	LANE	lane:game/battle/battle_adapters.c	0	a	-	-
 ovl2	0x80390B10	battle_shield_respawn	V3	lane:docs/068-battle-completion.md:417	6526	-	counter	-
 ovl1	0x80390BB8	func_80390BB8	UNPORTED	-	0	a	-	-
 ovl1	0x80390BC0	fe_car_snd_alloc	V3	lane:docs/076-select-track-car-select.md:369	45	-	counter	-
@@ -1972,14 +1972,14 @@ ovl2	0x803914B4	battle_hit_event	V3	lane:docs/068-battle-completion.md:407	8	-	c
 ovl1	0x8039156C	fe_car_8039156C	V3	lane:docs/076-select-track-car-select.md:373	19	-	counter	-
 ovl1	0x803915E0	func_803915E0	UNPORTED	-	0	a	-	-
 ovl1	0x803915E8	fe_rec_records_draw	V3	lane:docs/104-draft-ports-validated.md:61	672	-	counter	-
-ovl2	0x80391640	ovl2_empty_80391640	LANE	lane:gamecore/ported/hand/battle_adapters.c	0	a	-	-
-ovl2	0x80391648	ovl2_empty_80391648	LANE	lane:gamecore/ported/hand/battle_adapters.c	0	a	-	-
+ovl2	0x80391640	ovl2_empty_80391640	LANE	lane:game/battle/battle_adapters.c	0	a	-	-
+ovl2	0x80391648	ovl2_empty_80391648	LANE	lane:game/battle/battle_adapters.c	0	a	-	-
 ovl2	0x80391650	battle_status_icons	V3	lane:docs/068-battle-completion.md:408	7124	-	counter	-
 ovl2	0x80391864	battle_weapon_icons	V3	lane:docs/068-battle-completion.md:409	7124	-	counter	-
 ovl2	0x80391B00	battle_icons	V3	lane:docs/068-battle-completion.md:410	15644	-	counter	-
 ovl1	0x803923B0	fe_rec_draw	V3	lane:docs/104-draft-ports-validated.md:60	10975	-	counter	-
 ovl2	0x8039244C	battle_hud_teardown	V3	lane:docs/068-battle-completion.md:411	3	-	counter	-
-ovl2	0x803925C8	ovl2_empty_803925C8	LANE	lane:gamecore/ported/hand/battle_adapters.c	0	a	-	-
+ovl2	0x803925C8	ovl2_empty_803925C8	LANE	lane:game/battle/battle_adapters.c	0	a	-	-
 ovl2	0x803925D0	battle_hud_setup	V3	lane:docs/068-battle-completion.md:412	3	-	counter	-
 ovl2	0x80392894	stunt_score_hud	V3	lane:docs/068-battle-completion.md:413	8520	-	counter	-
 ovl1	0x80392F28	fe_rec_page_kind	V3	lane:docs/104-draft-ports-validated.md:59	199	-	counter	-

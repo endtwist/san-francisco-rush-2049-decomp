@@ -1,5 +1,5 @@
 #!/bin/sh
-# gamecore/ported/stubs.sh — production stub inventory (docs/071 sec. 6):
+# game/tests/oracle/stubs.sh — production stub inventory (docs/071 sec. 6):
 # builds the production library + stubscan + regcheck in $GC_BUILD_DIR/ported,
 # runs tools/port/stubs.py over every real dump and rewrites STUBS.md
 # (--check: write only into the build dir).

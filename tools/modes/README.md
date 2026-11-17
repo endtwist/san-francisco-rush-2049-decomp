@@ -4,7 +4,7 @@
   functions out of a de-swapped RDRAM dump. It was cross-checked against a live emulator capture:
   stunt_award, run on the captured pre-landing state, gives the post-landing state byte-for-byte.
 - `gen_stunt_fixtures.py`, `gen_stunt_det_fixtures.py`, `gen_ghost_fixtures.py`, `gen_pak_fixtures.py`:
-  differential fixtures (ROM code vs C) written to gamecore/modes/fixtures. Inputs are
+  differential fixtures (ROM code vs C) written to game/modes/fixtures. Inputs are
   `/tmp/m64-modes/dbg_end_t.bin` (stunt race), `gh10_t.bin` (ghost race) and `rdram_after_create_true.bin`
   (menu, after creating a player note). Those inputs live in /tmp. The fixtures are committed, so
   test.sh runs without them.

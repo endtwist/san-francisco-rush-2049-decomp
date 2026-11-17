@@ -2,7 +2,7 @@
 """mpk_check.py IMAGE... [--expect-notes N] — an independent check of 32 KB Controller Pak images (docs/111).
 
 Written from the libultra file-system layout (os_pfs.h; the checks osPfsInitPak / __osCheckPackId /
-__osPfsRWInode / osPfsChecker make), not from gamecore/boot, so it can judge what boot_pak.c formats and
+__osPfsRWInode / osPfsChecker make), not from game/boot, so it can judge what boot_pak.c formats and
 what the game's own library (boot_pfs.c) writes:
   * pack ID: blocks 1, 3, 4, 6; at least one copy with a good checksum (14 big-endian halfwords: sum and sum
     of complements at +0x1C / +0x1E), the formatted bit (deviceid bit 0), one bank on a 32 KB pak;

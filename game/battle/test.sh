@@ -1,5 +1,5 @@
 #!/bin/bash
-# gamecore/battle/test.sh — build + run the battle/ovl2 differential validation.
+# game/battle/test.sh — build + run the battle/ovl2 differential validation.
 # Exits 0 only if every case passes (cases whose fixture is missing SKIP).
 GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -e
@@ -14,7 +14,7 @@ $CC $CFLAGS -o "$OUT/battle_harness" \
     "$HERE/test/mipsi.c" "$HERE/test/bx_ext_oracle.c" "$HERE/test/harness.c" "$HERE/test/cases.c" "$HERE/test/cases2.c" "$HERE/test/cases3.c" "$HERE/test/cases4.c" \
     -lz -lm
 # The production build (no oracle, no battle-local stub) is
-# gamecore/ported/hand/battle_adapters.c + battle/prod/bx_ext_pp.c, checked by
+# game/battle/battle_adapters.c + battle/prod/bx_ext_pp.c, checked by
 # test/prod.sh (external resolution + smoke run on real dumps; docs/068 sec. 4).
 set +e
 if [ "$1" = "--scan" ]; then "$OUT/battle_harness" "$@"; elif [ "$1" = "--trace" ]; then "$OUT/battle_harness" "$@" -d "$HERE/../../dumps"; else "$OUT/battle_harness" -f "$HERE/fixtures" -d "$HERE/../../dumps" "$@"; fi

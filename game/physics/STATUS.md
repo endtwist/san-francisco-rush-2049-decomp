@@ -1,6 +1,6 @@
 # physics — STATUS (docs/041, docs/067)
 
-The mirror hand ports of this directory and gamecore/ai (docs/067) are the
+The mirror hand ports of this directory and game/ai (docs/067) are the
 validated implementation of the physics pipeline and the AI driver; the
 host-struct ports below remain for the legacy fixture tests. No ROM-derived
 literal tables/constants: `test/scan_literals.py`.

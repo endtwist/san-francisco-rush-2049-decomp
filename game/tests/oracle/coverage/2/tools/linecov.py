@@ -14,7 +14,14 @@ import json, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 COV = os.path.dirname(HERE)
 ROOT = os.path.abspath(os.path.join(COV, '../../../../..'))
-P = os.path.join(ROOT, 'game/ported')
+P = os.path.join(ROOT, 'game/tests/oracle')
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
+import layout   # noqa: E402  (docs/133)
+
+
+def _ported(rel):
+    """game/ path of a manifest path (relative to the porting-era ported/)"""
+    return layout.path(os.path.join(ROOT, 'game'), 'ported/' + rel)
 TMP = os.environ.get('TMPDIR', '/tmp')
 B = os.path.join(os.environ.get('GC_BUILD_DIR', os.path.join(TMP, 'game-build')), 'ported')
 BC = os.path.join(os.environ.get('GC_COV_BUILD_DIR', os.path.join(TMP, 'game-build-cov')), 'ported')
@@ -28,13 +35,13 @@ def body_range(src, name):
 
 
 def main():
-    man = json.load(open(os.path.join(P, 'gen/manifest.json')))['functions']
+    man = json.load(open(os.path.join(P, 'manifest.json')))['functions']
     names = [n for n, r in man.items() if r.get('subsystem') in GROUPS and r.get('compiles')] \
         if '--groups' in sys.argv else [x for x in sys.argv[1:] if not x.startswith('--')]
     files = {}
     for n in names:
         rel = man[n]['override_file'] if man[n].get('override') else man[n]['file']
-        files.setdefault(os.path.join(P, rel), []).append(n)
+        files.setdefault(_ported(rel), []).append(n)
     prof = os.path.join(B, 'cov2', 'cov.profdata')
     exe = os.path.join(BC, 'cov2/oracle2/oracle2') if '--o2' in sys.argv else os.path.join(BC, 'oracle')
     out = subprocess.run(['xcrun', 'llvm-cov', 'show', exe, '-instr-profile', prof,

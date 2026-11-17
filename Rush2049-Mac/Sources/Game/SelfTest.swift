@@ -13,7 +13,7 @@ import Metal
 //          old Swift approximation column was removed with Sources/Physics
 //          (invented behaviour, moved to Legacy/ and deleted in batch 12, docs/061 sec. 0)
 //   ROM  = gamecore (decompiled per-car update on the RDRAM mirror)
-//   HAND = gamecore with gamecore/physics hand ports for car_pre_phase and
+//   HAND = gamecore with game/physics hand ports for car_pre_phase and
 //          car_integrate (GCB_STEP_HANDPHYS) — must equal ROM bit for bit.
 // Prints a table and writes CSV to $RUSH_SELFTEST_OUT (if set). Exit 0 iff
 // ROM == HAND exactly and the ROM car moved forward on the road.

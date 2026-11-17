@@ -1,6 +1,6 @@
 # candidate-specific IPA argument maps for choose.py (candidates order their
 # C parameters differently): NAME K args=MAP   (K = candidate index in cands.json)
-# The chosen candidate's map must also be in gamecore/wave2/vehicle/argmaps.txt.
+# The chosen candidate's map must also be in game/tests/oracle_vehicle/argmaps.txt.
 func_800E451C 0 args=s5,s6,a0
 func_800E451C 1 args=a0,s5,s6
 func_800E451C 2 args=s5,s6,a0

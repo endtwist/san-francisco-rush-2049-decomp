@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """fixtures.py — copy a curated subset of emulator entry captures into the repo
-(gamecore/wave2/world/test/fixtures/) so test.sh validates every port that depends on
+(game/tests/oracle_world/test/fixtures/) so test.sh validates every port that depends on
 them even without /tmp/m64-w2-world. Per function in PICK: the listed SESSION/NAME_K
 captures (8 MB RDRAM gz + register file) become fixtures/NAME_9K<n>.{bin.gz,regs};
 fixtures/MANIFEST.txt records the origin and entries.py skips the /tmp duplicate.
@@ -10,7 +10,7 @@ fixtures/MANIFEST.txt records the origin and entries.py skips the /tmp duplicate
 import os, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../../..'))
-FX = os.path.join(ROOT, 'gamecore/wave2/world/test/fixtures')
+FX = os.path.join(ROOT, 'game/tests/oracle_world/test/fixtures')
 
 # function -> one capture (session/NAME_K): 8 MB images are ~1.3-1.6 MB gz, one per function keeps the repo subset ~32 MB
 PICK = {

@@ -1,5 +1,5 @@
 # gen_cases_fe10_carsetup.py — cases of the car-select set-up 0x803A0FD8
-# (gamecore/frontend/fe10_carsetup.c); exec'd by gen_cases_fe10.py with its
+# (game/frontend/fe10_carsetup.c); exec'd by gen_cases_fe10.py with its
 # globals (case, GFX, ATTR, VENUE, MODE, NPL, REC, PROF0).
 #
 # Base states: the car-select dumps (fx:car, m64ctl rdram_carselect_ds /

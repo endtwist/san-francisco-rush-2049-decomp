@@ -1,9 +1,9 @@
-# gen_cases_fe10_mainui.py — cases of gamecore/frontend/fe10_mainui.c (the name-entry board
+# gen_cases_fe10_mainui.py — cases of game/frontend/fe10_mainui.c (the name-entry board
 # 0x800D91A0 and its IPA statics 0x800D816C / 0x800D8C58 / 0x800D7D40 / 0x800D7DC4); exec'd by
 # gen_cases_fe10.py with its globals (case, d, out).
 #
-# Base states: the front-end players-screen dump (gamecore/frontend/fixtures/players.bin.gz,
-# state 0x20, board never set up) and race dumps (gamecore/battle/fixtures/race_t1.bin.gz one
+# Base states: the front-end players-screen dump (game/frontend/fixtures/players.bin.gz,
+# state 0x20, board never set up) and race dumps (game/battle/fixtures/race_t1.bin.gz one
 # player, battle_k1.bin.gz two players; state 0x400000). Every captured state has the board
 # idle (set-up 0, no player active), so the board paths are driven by designed pokes: set-up
 # flag, active / shown bytes, pad edge words (record +4), cursor / scroll / marks, the name
@@ -12,9 +12,9 @@
 # eret in mipsi; also reached from 0x800B5FC4), 0x800D9058 (osRecvMesg) where the set-up runs,
 # and the object / text allocators where the dump has no live pool for them.
 MU = 'mainui'
-PLY = '${DUMPS}/../gamecore/frontend/fixtures/players.bin.gz'
-RACE = '${DUMPS}/../gamecore/battle/fixtures/race_t1.bin.gz'
-BAT = '${DUMPS}/../gamecore/battle/fixtures/battle_k1.bin.gz'
+PLY = '${DUMPS}/../game/frontend/fixtures/players.bin.gz'
+RACE = '${DUMPS}/../game/battle/fixtures/race_t1.bin.gz'
+BAT = '${DUMPS}/../game/battle/fixtures/battle_k1.bin.gz'
 STATE, NPL, ACT, SETUP, SND, DONE = 0x801174B4, 0x80151AD0, 0x8015418C, 0x80113ED4, 0x80113ED8, 0x80113EDC
 SHOWN, NCOLS, LINK = 0x8014A10C, 0x8014A10A, 0x80157244
 REC = lambda i: 0x8014A118 + 0x4C * i

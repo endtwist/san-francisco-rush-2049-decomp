@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate gamecore/audio/fixtures/seq_snapshots.bin: the game's own MusyX
+"""Regenerate game/audio/fixtures/seq_snapshots.bin: the game's own MusyX
 sequencer per-track state, read from RDRAM dumps of the running game
 (real CPU code in mupen64plus; the RSP plugin is irrelevant to this state).
 
@@ -30,7 +30,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import rush_rom  # noqa: E402
 
-FIX = os.path.normpath(os.path.join(HERE, "../../gamecore/audio/fixtures"))
+FIX = os.path.normpath(os.path.join(HERE, "../../game/audio/fixtures"))
 SLOTS, NSLOT, SLOTSZ = 0x80044450, 32, 0x28
 # Every 8 MB dump found here; word order (raw mupen vs de-swapped) is
 # auto-detected: the orientation in which a song file is resident and

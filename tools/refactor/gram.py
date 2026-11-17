@@ -6,7 +6,9 @@ sessions on both and compares a hash of the whole 8 MB RDRAM mirror and of the s
 stacks) at every VI field (run.c --ram-hash). On the first mismatch it replays both sessions to that field,
 dumps both images (run.c --ram-dump-at) and prints the differing address ranges with the names it can attach.
 
-  tools/refactor/gram.py                          base gamecore/, head game/, every session
+  tools/refactor/gram.py                          base = game/ at the merge base of HEAD and main, head = game/ (the working
+                                                  tree), every session
+  tools/refactor/gram.py --base-rev REV           base = game/ at that git revision
   tools/refactor/gram.py --determinism            the HEAD tree against itself (two runs of one runner)
   tools/refactor/gram.py --base X --head Y        trees: names under the repo root or paths (a scratch tree
                                                   must sit in a stand-in repo root: see --selftest)
@@ -216,7 +218,8 @@ def explain(names, kind, field, pa, pb, limit=40):
 # ---------------------------------------------------------------- main --------------------------------------
 def main():
     ap = argparse.ArgumentParser(description='G-ram: identical RDRAM every field between two trees')
-    ap.add_argument('--base', default='gamecore')
+    ap.add_argument('--base', default=None, help='base tree (a directory) instead of a revision')
+    ap.add_argument('--base-rev', help='base = game/ at this git revision (default: the merge base of HEAD and main)')
     ap.add_argument('--head', default='game')
     ap.add_argument('--determinism', action='store_true', help='HEAD against itself (two runs)')
     ap.add_argument('--sets', default='modes,playthru,pak')
@@ -235,12 +238,30 @@ def gate(a):
     work = os.path.abspath(a.work)
     os.makedirs(work, exist_ok=True)
     t0 = time.time()
-    base, head = tree_path(a.base), tree_path(a.head)
+    head = tree_path(a.head)
+    scratch = None
+    if a.determinism:
+        base = head
+    elif a.base:
+        base = tree_path(a.base)
+    else:
+        sys.path.insert(0, HERE)
+        import gobj
+        rev = a.base_rev or gobj.merge_base()
+        scratch = tempfile.mkdtemp(prefix='gram-base.', dir=os.environ.get('TMPDIR'))
+        print('G-ram: base = %s at %s' % (os.path.relpath(head, ROOT), rev), flush=True)
+        base = gobj.export_rev(rev, os.path.relpath(head, ROOT), scratch)
+    try:
+        return gate2(a, work, t0, base, head)
+    finally:
+        if scratch:
+            shutil.rmtree(scratch, ignore_errors=True)
+
+
+def gate2(a, work, t0, base, head):
     for t in (base, head):
         if not os.path.isdir(os.path.join(t, 'ported')) and not os.path.isfile(os.path.join(t, 'runtime', 'pp_rt.h')):
             sys.exit('gram: no game tree at %s' % t)
-    if a.determinism:
-        base = head
     res = resources(work)
     nm = lambda t: os.path.basename(t) if os.path.dirname(t) == os.path.realpath(ROOT) else 'scratch-' + os.path.basename(t)
     with cf.ThreadPoolExecutor(2) as ex:   # the two runners build side by side (separate build dirs)

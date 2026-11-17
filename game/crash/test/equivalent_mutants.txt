@@ -1,4 +1,4 @@
-# gamecore/crash/test/equivalent_mutants.txt — reviewed semantic equivalents (docs/078 sec. 4).
+# game/crash/test/equivalent_mutants.txt — reviewed semantic equivalents (docs/078 sec. 4).
 # TARGET<TAB>source-line substring<TAB>mutation<TAB>reason
 crash_detect	static f32 vmag(u32 v)	1 -> 2	pp_call argument count beyond the signature: 0x8008B3C8 reads only a0 (lwc1 0/4/8(a0), 11 insns)
 crash_detect	pp_call_v(0x803914B4u	3 -> 4	pp_call argument count: the overlay's 0x803914B4 overwrites a3 before reading it (sll a3, a0, 24 first)

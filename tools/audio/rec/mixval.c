@@ -1,4 +1,4 @@
-/* tools/audio/rec/mixval.c — run gamecore/audio/mixer.c on recorded MusyX
+/* tools/audio/rec/mixval.c — run game/audio/mixer.c on recorded MusyX
  * tasks (rsprec tasks.bin) and compare each SFD's output with the reference
  * block the emulator's RSP (HLE, comparison only) wrote for the same inputs.
  *
@@ -13,7 +13,7 @@
 #include <string.h>
 #include <math.h>
 #include <stdint.h>
-#include "../../../gamecore/audio/mixer.h"
+#include "../../../game/audio/mixer.h"
 #include "voicesel.h"
 
 extern double gc_mixer_center_bias;

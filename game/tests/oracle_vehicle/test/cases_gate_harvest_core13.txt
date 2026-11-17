@@ -15,7 +15,7 @@ entry race_finish ${ROOT}/dumps/harvest10/walls/keep/r1/race2p/cap/race_finish_0
 entry race_finish ${ROOT}/dumps/harvest10/walls/keep/r1/circuit/cap/race_finish_5.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/circuit/cap/race_finish_5.regs patch=w:801461DC:BF800000,h:801543CA:8006  # core13 killgen pair: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 35
 entry race_finish ${ROOT}/dumps/harvest10/walls/keep/r1/circuit/cap/race_finish_6.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/circuit/cap/race_finish_6.regs patch=b:80156EA6:98,h:801543CA:8006  # core13 killgen pair: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 35
 # drone_collision_avoid: core13 killgen (batch 13 lane E, docs/099; dumps/b13e/killgen_w2.py)
-capture drone_collision_avoid ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz 800D71D0 1 0 patch=w:8019DB80:8019F841  # core13 killgen read: kills ' == ' -> ' != ' line 58, ' == ' -> ' != ' line 63
-capture drone_collision_avoid ${ROOT}/gamecore/frontend/fixtures/mainmenu.bin.gz 800D7634 1 0 patch=b:80287094:CA  # core13 killgen read: kills ' == ' -> ' != ' line 58, ' == ' -> ' != ' line 63
-capture drone_collision_avoid ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz 800D71D0 1 0 patch=b:8021AD08:0  # core13 killgen read: kills ' < ' -> ' <= ' line 53
-capture drone_collision_avoid ${ROOT}/gamecore/battle/fixtures/fl_k4_007.bin.gz 800D71D0 1 0 patch=b:8021AD08:CE  # core13 killgen read: kills ' < ' -> ' <= ' line 53
+capture drone_collision_avoid ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800D71D0 1 0 patch=w:8019DB80:8019F841  # core13 killgen read: kills ' == ' -> ' != ' line 58, ' == ' -> ' != ' line 63
+capture drone_collision_avoid ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 800D7634 1 0 patch=b:80287094:CA  # core13 killgen read: kills ' == ' -> ' != ' line 58, ' == ' -> ' != ' line 63
+capture drone_collision_avoid ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800D71D0 1 0 patch=b:8021AD08:0  # core13 killgen read: kills ' < ' -> ' <= ' line 53
+capture drone_collision_avoid ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800D71D0 1 0 patch=b:8021AD08:CE  # core13 killgen read: kills ' < ' -> ' <= ' line 53

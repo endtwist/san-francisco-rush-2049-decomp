@@ -7,7 +7,7 @@ import GameCoreBridge
 //
 // ONE view (owner decision 2026-11-11, docs/056 sec. 9 "One renderer"): the
 // game's own F3DEX2 frame display list, taken from the RDRAM mirror
-// (gcb_hle_frame -> gamecore/render rdl_run_frame), drawn by Sources/RenderHLE
+// (gcb_hle_frame -> game/render rdl_run_frame), drawn by Sources/RenderHLE
 // (RHLERenderer) into the MTKView. LIVE (default, L toggles): gcb_step runs the
 // game's own per-frame gfx-task build (frame begin/draw/end, decompiled;
 // docs/065 sec. 16) once per game frame and that task is drawn. CAPTURED: the
@@ -65,7 +65,7 @@ struct LiveBlendClock {
     }
 }
 
-/// HLE display path: gamecore/render draw list -> RenderHLE -> MTKView.
+/// HLE display path: game/render draw list -> RenderHLE -> MTKView.
 /// Probe (fast, main thread, every `every` frames) -> on a new content hash,
 /// build (texture decode + docs/062 keys, on a copy of the mirror) and parse
 /// the packed "RDLF" blob on a background queue -> RHLERenderer.encode() into
@@ -191,7 +191,7 @@ final class HLEView {
     func encode(into enc: MTLRenderCommandEncoder, width: Int, height: Int, presentTick: Double? = nil) {
         guard let f = frame else { return }
         rhle.config.aspect = Float(width) / Float(max(height, 1))   // widescreen: 3D widened, 2D 4:3 centred
-        gcb_hle_set_aspect(rhle.config.aspect)                       // gamecore/render host view (x clip) for the next build
+        gcb_hle_set_aspect(rhle.config.aspect)                       // game/render host view (x clip) for the next build
         rhle.stats = RHLERenderStats()
         var verts: Data? = nil
         lastFactor = 1

@@ -1,5 +1,5 @@
 #!/bin/sh
-# gamecore/frontend validation: builds the ports + the MIPS reference
+# game/frontend validation: builds the ports + the MIPS reference
 # interpreter and runs every differential scenario against the ROM's own code
 # on real emulator RDRAM dumps (fixtures/*.bin.gz). Exit 0 only if all pass.
 GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
@@ -55,8 +55,8 @@ else
 fi
 # lane fe10 (docs/076): the SELECT TRACK / car-select hand ports, ROM-vs-C oracle over every fe10_*.c
 # target (FE10_MUTATION=1 adds the mutation check). Fails the suite on any FAIL.
-echo "fe10 oracle (gamecore/frontend/test_fe10.sh)"
+echo "fe10 oracle (game/frontend/test_fe10.sh)"
 fe10_rc=0; sh "$HERE/test_fe10.sh" > "$WORK/fe10.log" 2>&1 || fe10_rc=$?
 grep -E '^(VALIDATED|FAIL|UNTESTED|VACUOUS|COVER|PASS fe10)' "$WORK/fe10.log" || true
 [ "$fe10_rc" = 0 ] || { tail -20 "$WORK/fe10.log"; echo "FAIL: fe10 oracle"; exit 1; }
-echo "gamecore/frontend: ALL VALIDATIONS PASSED"
+echo "game/frontend: ALL VALIDATIONS PASSED"

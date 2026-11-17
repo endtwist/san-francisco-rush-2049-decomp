@@ -1,5 +1,5 @@
---- a/gamecore/boot/boot_os.c
-+++ b/gamecore/boot/boot_os.c
+--- a/game/boot/boot_os.c
++++ b/game/boot/boot_os.c
 @@ -96,6 +96,19 @@
  static int g_sp_pending, g_dp_pending, g_si_pending;
  static u32 g_compare;                  /* COP0 Compare (__osSetCompare) */

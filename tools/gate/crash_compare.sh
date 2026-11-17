@@ -6,7 +6,7 @@
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-APP="$ROOT/Rush2049-Mac"; . "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (gamecore default | game; docs/129)
+APP="$ROOT/Rush2049-Mac"; . "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (default game; a scratch copy: tools/refactor/tree.sh)
 export GC_BUILD_DIR="${GC_BUILD_DIR:-$(gc_tree_default /tmp/crash10-build)}"
 OUT="$GC_BUILD_DIR/crash"; mkdir -p "$OUT"
 if [ "$1" = "--nobuild" ]; then shift; else

@@ -1,5 +1,5 @@
 #!/bin/bash
-# gamecore/hud validation: minimap texture vs RDRAM + text-call traces (docs/049).
+# game/hud validation: minimap texture vs RDRAM + text-call traces (docs/049).
 GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs (docs/129)
 set -e
 D=$(cd "$(dirname "$0")" && pwd)

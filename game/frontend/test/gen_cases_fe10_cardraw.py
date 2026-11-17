@@ -1,4 +1,4 @@
-# gen_cases_fe10_cardraw.py — cases of the car-select UI draw callbacks (gamecore/frontend/fe10_cardraw.c);
+# gen_cases_fe10_cardraw.py — cases of the car-select UI draw callbacks (game/frontend/fe10_cardraw.c);
 # exec'd by gen_cases_fe10.py with its globals (case, d, out).
 #
 # Base states: the load10 emulator dumps of the car-select screen (dumps/load10/emu/*_car.bin.gz: c01..c12 /
@@ -57,7 +57,7 @@ def cc(fn, rel, e, pokes=None, stubs=None, note=''):
 
 CDUMPS = ['load10/emu/%s_car.bin.gz' % r for r in
           ['c%02d' % i for i in range(1, 13)] + ['v%02d' % i for i in list(range(0, 19))]]
-CDUMPS.append('../gamecore/frontend/fixtures/car.bin.gz')
+CDUMPS.append('../game/frontend/fixtures/car.bin.gz')
 
 # ---- as captured: every element of every callback in every dump ----------------------------------
 for rel in CDUMPS:

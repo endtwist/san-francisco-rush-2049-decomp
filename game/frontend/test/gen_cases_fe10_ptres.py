@@ -1,4 +1,4 @@
-# gen_cases_fe10_ptres.py — cases of gamecore/frontend/fe10_ptres.c (lane b13a, docs/095); exec'd by gen_cases_fe10.py
+# gen_cases_fe10_ptres.py — cases of game/frontend/fe10_ptres.c (lane b13a, docs/095); exec'd by gen_cases_fe10.py
 # with its globals (case, d, out).
 #
 # Base states: real emulator entry captures of each function (dumps/b13a/emucap.py: the cov10 sessions race1p, ghost,

@@ -1,5 +1,5 @@
 #!/bin/bash
-# gamecore/boot/test.sh — boot lane validation (docs/072):
+# game/boot/test.sh — boot lane validation (docs/072):
 #  1. ROM-vs-C oracle of the boot hand ports (test/oracle_boot.c) on real
 #     emulator states + designed perturbations (test/cases_boot.txt),
 #     ROM branch coverage per function (uncovered outcomes -> $OUT/branches_unexecuted.txt);

@@ -30,11 +30,11 @@ CFLAGS = "-O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -w".spli
 
 def incs():
     # -I race/: race.c includes "race.h" by its own name (the mutant is compiled from a scratch copy)
-    return ["-I" + GC + "/ported", "-I" + GC + "/ported/rt", "-I" + GC + "/core", "-I" + GC, "-I" + GC + "/race", "-I" + HERE]
+    return ["-I" + GC + "/runtime", "-I" + GC + "/core", "-I" + GC, "-I" + GC + "/race", "-I" + HERE]
 
 
 def others(src):
-    rt = GC + "/ported/rt/"
+    rt = GC + "/runtime/"
     # every race hand port with a Target row (docs/064, docs/066)
     hand = [GC + "/race/" + f for f in ("race.c", "sim_step.c", "branch.c", "replay.c", "respawn.c", "race_modes.c", "race_frame.c", "player_update.c", "race_init.c", "stunt_frame.c", "drone_catchup.c", "race_state.c", "race_countdown.c")]
     hand = [h for h in hand if os.path.exists(h) and os.path.abspath(h) != os.path.abspath(src)]

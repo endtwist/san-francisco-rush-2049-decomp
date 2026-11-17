@@ -71,7 +71,7 @@ def parse(d):
                 vidx_bytes=d[vo:], polylist_bytes=d[L['polylist'][0]:L['polylist'][0] + L['polylist'][1]])
 
 def decode_vidx(b, p, n):
-    """Port of N64 0x800AD5D0 (gamecore/track/track_collision.c trk_vidx_decode):
+    """Port of N64 0x800AD5D0 (game/track/track_collision.c trk_vidx_decode):
     BE u16 start index, optional run byte 0xE0|r (r more consecutive indices);
     trailing BE u16 = road segment index."""
     out = []

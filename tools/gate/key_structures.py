@@ -26,7 +26,7 @@ GATED = [
     ('carslots', [(0x80153E88, 64)]),
     ('playerrecs', [(0x8014A118, 0x4C * 4)]),
     ('table_E78', [(0x80110E78, 0x34)]),
-    # race load (gamecore/race/race_load.c): 0x800A5BB8 globals, the 64 resource slots and
+    # race load (game/race/race_load.c): 0x800A5BB8 globals, the 64 resource slots and
     # their object / texture / palette directories (0x80096130), the venue record and the
     # venue pointers 0x800BB9B0 sets, the ghost tables of 0x800F6AB8
     ('load_globals', [(0x801613B8, 4), (0x8015B254, 2), (0x80140618, 2), (0x801406B8, 4), (0x80140BDC, 1),

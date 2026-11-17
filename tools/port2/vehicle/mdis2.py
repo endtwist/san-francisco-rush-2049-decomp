@@ -18,7 +18,7 @@ arg = sys.argv[1]
 if arg in t: a, n = t[arg]['addr'], t[arg]['size']
 else:
     a = int(arg, 16); n = next((v['size'] for v in t.values() if v['addr'] == a), 256)
-dp = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, 'gamecore/battle/fixtures/race_t1.bin.gz')
+dp = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, 'game/battle/fixtures/race_t1.bin.gz')
 d = gzip.open(dp).read() if dp.endswith('.gz') else open(dp, 'rb').read()
 code = d[a & 0x1FFFFFFF:(a & 0x1FFFFFFF) + n]
 md = capstone.Cs(capstone.CS_ARCH_MIPS, capstone.CS_MODE_MIPS32 + capstone.CS_MODE_BIG_ENDIAN)

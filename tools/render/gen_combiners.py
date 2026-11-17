@@ -13,7 +13,7 @@ RHLERenderer.blendKind does. Every census pipeline is created at start-up.
 
 The selector -> expression tables are the gbi.h G_CCMUX_* / G_ACMUX_* inputs,
 evaluated exactly like the uber shader (RHLEShaders.uber): the generated
-functions must render identically to it (gamecore/render/test.sh checks).
+functions must render identically to it (game/render/test.sh checks).
 """
 import os, sys
 

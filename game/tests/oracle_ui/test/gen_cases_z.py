@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gamecore/wave2/ui/test/gen_cases_z.py -- cleanup lane Z (docs/128): designed lines for
+"""game/tests/oracle_ui/test/gen_cases_z.py -- cleanup lane Z (docs/128): designed lines for
 track_render_process 0x800A377C, the per-controller Controller Pak poll.
 
 Base states: the real entry captures of the pak sessions (dumps/b15F/emu/<session>/cap/f800A377C_N,

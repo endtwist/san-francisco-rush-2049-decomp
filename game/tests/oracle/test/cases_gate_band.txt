@@ -4,8 +4,8 @@
 # 15, -1, 0: a2 is an s16 shifted into the flags, a3 an s16 index, sp+16 the extra flag bits) on the car-select
 # fixture (header object 0x803B25C8 = -1, 60 object records in use: the ROM returns 0x3C). The generated port was
 # typed void (return 0), so the caller stored object 0 (docs/134 bug 2). The same lines with other flags / index.
-direct engine_rpm_calc ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 0x803B85CC 0x8011418C 15 0xFFFFFFFF 0  # header string, identity matrix, as the stat bars
-direct engine_rpm_calc ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 0x803B85CC 0x8011418C 15 0xFFFFFFFF 0x42000  # extra flag bits
-direct engine_rpm_calc ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 0x803B85CC 0x8011418C 0x10003 0xFFFFFFFF 0  # a2 s16 3 (upper half dropped)
-direct engine_rpm_calc ${ROOT}/gamecore/frontend/fixtures/car.bin.gz 0x803B85CC 0x8011418C 15 0x20007 0  # index s16 7 (upper half dropped)
-direct engine_rpm_calc ${ROOT}/gamecore/frontend/fixtures/mode.bin.gz 0x803B85CC 0x8011418C 15 0xFFFFFFFF 0  # another screen's object table
+direct engine_rpm_calc ${ROOT}/game/frontend/fixtures/car.bin.gz 0x803B85CC 0x8011418C 15 0xFFFFFFFF 0  # header string, identity matrix, as the stat bars
+direct engine_rpm_calc ${ROOT}/game/frontend/fixtures/car.bin.gz 0x803B85CC 0x8011418C 15 0xFFFFFFFF 0x42000  # extra flag bits
+direct engine_rpm_calc ${ROOT}/game/frontend/fixtures/car.bin.gz 0x803B85CC 0x8011418C 0x10003 0xFFFFFFFF 0  # a2 s16 3 (upper half dropped)
+direct engine_rpm_calc ${ROOT}/game/frontend/fixtures/car.bin.gz 0x803B85CC 0x8011418C 15 0x20007 0  # index s16 7 (upper half dropped)
+direct engine_rpm_calc ${ROOT}/game/frontend/fixtures/mode.bin.gz 0x803B85CC 0x8011418C 15 0xFFFFFFFF 0  # another screen's object table

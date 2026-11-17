@@ -3,9 +3,9 @@
 #
 #   w2_evidence.sh BATCH BATCH_DIR BUILD_DIR -- CASEFILE... -- ORACLE_OPTS...
 #
-# Called by gamecore/wave2/<batch>/test.sh AFTER the batch's own oracle build
+# Called by game/tests/oracle_<batch>/test.sh AFTER the batch's own oracle build
 # (BUILD_DIR holds its objects). Relinks the batch's validation objects with the
-# shared driver gamecore/ported/rt/oracle.c in place of the batch's copy of it
+# shared driver game/runtime/oracle.c in place of the batch's copy of it
 # (same ports, registry, mipsi, ROM fallback), and runs the batch's case files
 # through it, sharded by function. The shared driver adds what the batch copies
 # lack: per-function caller-frame replication from the ROM disassembly, caller
@@ -24,7 +24,7 @@ while [ $# -gt 0 ] && [ "$1" != "--" ]; do CASES="$CASES $1"; shift; done
 [ "${1:-}" = "--" ] && shift
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
-. "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (gamecore default | game; docs/129)
+. "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (default game; a scratch copy: tools/refactor/tree.sh)
 PRT="$GC_RT"   # ported/rt | runtime (tree.sh; docs/133)
 E="$B/evidence"
 mkdir -p "$E"

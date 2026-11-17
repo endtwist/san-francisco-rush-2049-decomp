@@ -13,7 +13,7 @@
 # XOR against the car_00 image (snap_t1_car00.gz) -> snap_t1_carNN.xor.gz.
 set -euo pipefail
 APP="$(cd "$(dirname "$0")/.." && pwd)"
-GC="$(cd "$APP/../gamecore" && pwd)"
+GC="$(cd "$APP/../game" && pwd)"
 B="${GC_BUILD_DIR:-/tmp/app-build}/snap"; mkdir -p "$B"
 OUT="$APP/../dumps/standalone/fixtures/start"; mkdir -p "$OUT"
 cc -O2 -std=c11 -I"$GC/core" "$APP/Tools/snapshot_tool.c" "$GC/core/core.c" "$GC/core/os_shim.c" -lz -o "$B/snapshot_tool"

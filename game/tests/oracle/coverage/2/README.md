@@ -1,4 +1,4 @@
-# gamecore/ported/coverage/2 — oracle coverage, group 2
+# game/tests/oracle/coverage/2 — oracle coverage, group 2
 
 Subsystems: audio, game_loop, race, render, modes, ai, memory_res, math,
 multiplayer, boot_sched (300 ported functions). Results: `reports/summary.md`
@@ -75,20 +75,20 @@ value in KSEG1 (mipsi treats it as MMIO, the C mirror does not).
 ## Line coverage / mutation
 
 ```
-GC_COV_BUILD_DIR=$TMPDIR/gamecore-build-cov
+GC_COV_BUILD_DIR=$TMPDIR/game-build-cov
 make -C gamecore/ported BUILD=$GC_COV_BUILD_DIR/ported CC="cc -fprofile-instr-generate" \
   PP_CFLAGS="-O1 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w -fprofile-instr-generate \
-  -fcoverage-mapping -I$PWD/gamecore/ported/rt -I$PWD/gamecore/core -I$PWD/gamecore" oracle
-COV=1 gamecore/ported/coverage/2/run.sh            # builds the instrumented oracle2 too
-python3 gamecore/ported/coverage/2/tools/mutate2.py --groups --per 30 --fresh
-python3 gamecore/ported/coverage/2/tools/report.py
+  -fcoverage-mapping -I$PWD/game/runtime -I$PWD/game/core -I$PWD/gamecore" oracle
+COV=1 game/tests/oracle/coverage/2/run.sh            # builds the instrumented oracle2 too
+python3 game/tests/oracle/coverage/2/tools/mutate2.py --groups --per 30 --fresh
+python3 game/tests/oracle/coverage/2/tools/report.py
 ```
 (PP_CFLAGS on the command line replaces the Makefile's `+=` include flags, so
 the include paths must be absolute.)
 
 ## test.sh hook (not done here: test.sh is not owned)
 
-`gamecore/ported/test.sh` does not glob `coverage/*/`. Proposed addition at its end:
+`game/tests/oracle/test.sh` does not glob `coverage/*/`. Proposed addition at its end:
 ```
 for c in "$D"/coverage/*/run.sh; do [ -x "$c" ] && { GC_BUILD_DIR="$GCB" "$c" || rc=1; }; done
 ```

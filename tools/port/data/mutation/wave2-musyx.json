@@ -17,7 +17,7 @@
 "mutants": 6,
 "sites_executed": 29,
 "sites_total": 29,
-"src": "gamecore/wave2/musyx/overrides/__osContRamWrite.c",
+"src": "game/libultra/__osContRamWrite.c",
 "src_sha": "4ae8dd9fcf217e6ce16a74e360e8951ca1561fbfced50c4bcc28a0613b960065"
 },
 "audio_buffer_manage": {
@@ -38,7 +38,7 @@
 "mutants": 8,
 "sites_executed": 33,
 "sites_total": 33,
-"src": "gamecore/wave2/musyx/gen/audio_buffer_manage.c",
+"src": "game/audio/audio_buffer_manage.c",
 "src_sha": "af66bb3035cb03ba355e85035cf401afc9e336edc5a12774d230e0d533a5512a"
 },
 "audio_bus_mix": {
@@ -59,7 +59,7 @@
 "mutants": 6,
 "sites_executed": 35,
 "sites_total": 35,
-"src": "gamecore/wave2/musyx/gen/audio_bus_mix.c",
+"src": "game/save/audio_bus_mix.c",
 "src_sha": "fefea64b30a8fe0defc242b807058402a229d76e5db0379a9db9cba52deae6b4"
 },
 "audio_bus_route": {
@@ -80,7 +80,7 @@
 "mutants": 8,
 "sites_executed": 33,
 "sites_total": 33,
-"src": "gamecore/wave2/musyx/gen/audio_bus_route.c",
+"src": "game/audio/audio_bus_route.c",
 "src_sha": "795094f64e7d5e230af05cfe18af05258e6df9890b1ffaac7d312b234b90896b"
 },
 "audio_channel_priority": {
@@ -101,7 +101,7 @@
 "mutants": 8,
 "sites_executed": 34,
 "sites_total": 34,
-"src": "gamecore/wave2/musyx/gen/audio_channel_priority.c",
+"src": "game/audio/audio_channel_priority.c",
 "src_sha": "e9a86dab6839487676a1e784395cb52e49dd6627e0647982dc14120d46ca401c"
 },
 "audio_channel_setup": {
@@ -122,7 +122,7 @@
 "mutants": 7,
 "sites_executed": 61,
 "sites_total": 61,
-"src": "gamecore/wave2/musyx/gen/audio_channel_setup.c",
+"src": "game/audio/audio_channel_setup.c",
 "src_sha": "897f30c53283e33e55e8fb2517c9bdab383e922b736408135b4fe9b62f7b5f74"
 },
 "audio_doppler_calc": {
@@ -143,7 +143,7 @@
 "mutants": 6,
 "sites_executed": 111,
 "sites_total": 111,
-"src": "gamecore/wave2/musyx/overrides/audio_doppler_calc.c",
+"src": "game/frontend/audio_doppler_calc.c",
 "src_sha": "65aec040156e1fb13ca763aace820347f118e91a4e3e8c5834f53f3dc6be8f65"
 },
 "audio_doppler_full": {
@@ -164,7 +164,7 @@
 "mutants": 6,
 "sites_executed": 110,
 "sites_total": 110,
-"src": "gamecore/wave2/musyx/gen/audio_doppler_full.c",
+"src": "game/audio/audio_doppler_full.c",
 "src_sha": "0dc721a6f997333f848fbb065e5832c0ac11109f9b046fe0ec32b5217999d16a"
 },
 "audio_effect_apply": {
@@ -185,7 +185,7 @@
 "mutants": 6,
 "sites_executed": 87,
 "sites_total": 87,
-"src": "gamecore/wave2/musyx/gen/audio_effect_apply.c",
+"src": "game/audio/audio_effect_apply.c",
 "src_sha": "ef263b2ed1b95be988efb3bc5f4446dbc1888fdf0a0ca51f987a679a8e9ecb9d"
 },
 "audio_effect_setup": {
@@ -206,7 +206,7 @@
 "mutants": 7,
 "sites_executed": 28,
 "sites_total": 28,
-"src": "gamecore/wave2/musyx/gen/audio_effect_setup.c",
+"src": "game/audio/audio_effect_setup.c",
 "src_sha": "47ed93f25e3957041765e59d7ee50c5c7aac88a26a59daf7486eaee8c5df295e"
 },
 "audio_fade_control": {
@@ -227,7 +227,7 @@
 "mutants": 8,
 "sites_executed": 22,
 "sites_total": 22,
-"src": "gamecore/wave2/musyx/overrides/audio_fade_control.c",
+"src": "game/audio/audio_fade_control.c",
 "src_sha": "7ee5ec78543218f1adfbcef89358c251ae2915ee55e71a69817b91ec54b2b0ab"
 },
 "audio_frame_update": {
@@ -248,7 +248,7 @@
 "mutants": 8,
 "sites_executed": 168,
 "sites_total": 168,
-"src": "gamecore/wave2/musyx/gen/audio_frame_update.c",
+"src": "game/audio/audio_frame_update.c",
 "src_sha": "95c8bdb173f4ab3bc7ffe9688b4671ddc4eee5d215980c1ddf0eede0a7166647"
 },
 "audio_interrupt_handler": {
@@ -269,7 +269,7 @@
 "mutants": 8,
 "sites_executed": 193,
 "sites_total": 193,
-"src": "gamecore/wave2/musyx/gen/audio_interrupt_handler.c",
+"src": "game/cars/audio_interrupt_handler.c",
 "src_sha": "859a82eec821f2045d8fb79234395fe87a18a418140db88f336b7bbe59f63b4c"
 },
 "audio_mixer_main": {
@@ -290,7 +290,7 @@
 "mutants": 8,
 "sites_executed": 134,
 "sites_total": 142,
-"src": "gamecore/wave2/musyx/gen/audio_mixer_main.c",
+"src": "game/audio/audio_mixer_main.c",
 "src_sha": "043b84c5e251eb1369c374451ba5d221c3c8265816a25f2487c94f157166a48e"
 },
 "audio_priority_find": {
@@ -311,7 +311,7 @@
 "mutants": 4,
 "sites_executed": 110,
 "sites_total": 110,
-"src": "gamecore/wave2/musyx/gen/audio_priority_find.c",
+"src": "game/audio/audio_priority_find.c",
 "src_sha": "a742db8e369ccdd372e0241b50b493ff6596f51ebd618f7d60135a273174a99f"
 },
 "audio_state_save": {
@@ -332,7 +332,7 @@
 "mutants": 6,
 "sites_executed": 86,
 "sites_total": 86,
-"src": "gamecore/wave2/musyx/gen/audio_state_save.c",
+"src": "game/audio/audio_state_save.c",
 "src_sha": "230ec3ffb2bd32cbba2bbe1272ae9f68198d19926040d73697241301533e50fb"
 },
 "audio_stream_control": {
@@ -353,7 +353,7 @@
 "mutants": 8,
 "sites_executed": 17,
 "sites_total": 17,
-"src": "gamecore/wave2/musyx/overrides/audio_stream_control.c",
+"src": "game/audio/audio_stream_control.c",
 "src_sha": "76e6aae9f062349b6058b0522f9bb4542b7a90576e8b7e70370b7f2d5facb6c3"
 },
 "audio_timing_sync": {
@@ -374,7 +374,7 @@
 "mutants": 8,
 "sites_executed": 27,
 "sites_total": 27,
-"src": "gamecore/wave2/musyx/gen/audio_timing_sync.c",
+"src": "game/audio/audio_timing_sync.c",
 "src_sha": "9a4a2f20e7e103ab32b16fa09ef4b2fd79a04ad7d8da44dee3fd603a3746d1fb"
 },
 "audio_update_d": {
@@ -388,7 +388,7 @@
 "mutants": 1,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/overrides/audio_update_d.c",
+"src": "game/audio/audio_update_d.c",
 "src_sha": "e6da11a16cb40a627fc6dd3237ec8efb146e5f0e06ad9f301f0d42a952454b72"
 },
 "engine_sound_sync": {
@@ -409,7 +409,7 @@
 "mutants": 8,
 "sites_executed": 101,
 "sites_total": 101,
-"src": "gamecore/wave2/musyx/overrides/engine_sound_sync.c",
+"src": "game/audio/engine_sound_sync.c",
 "src_sha": "394698713779aa0796a1ab5200cf414f9276249f0e1b1c462629f1341c304742"
 },
 "func_800105C4": {
@@ -423,7 +423,7 @@
 "mutants": 1,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_800105C4.c",
+"src": "game/audio/musyx/func_800105C4.c",
 "src_sha": "ed8d62bcb9b5138fcaef522e69f1598a1fef4e980eb9b184becf7d56c977c2e3"
 },
 "func_80010714": {
@@ -444,7 +444,7 @@
 "mutants": 7,
 "sites_executed": 21,
 "sites_total": 21,
-"src": "gamecore/wave2/musyx/gen/func_80010714.c",
+"src": "game/audio/musyx/func_80010714.c",
 "src_sha": "47a23e9148992f98917e9593612491ee925499092261ec2381da376bee05e152"
 },
 "func_800107E0": {
@@ -456,7 +456,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/gen/func_800107E0.c",
+"src": "game/audio/musyx/func_800107E0.c",
 "src_sha": "50b40edd5e0cf877db39ef1e63dccb13d0b75b1a4425f458ff3d7a021a944c89"
 },
 "func_80010840": {
@@ -477,7 +477,7 @@
 "mutants": 5,
 "sites_executed": 8,
 "sites_total": 8,
-"src": "gamecore/wave2/musyx/gen/func_80010840.c",
+"src": "game/audio/musyx/func_80010840.c",
 "src_sha": "6586255dfc55fa0f28a9606e1e6427330a90fedbba7183837f88429d8ca99d22"
 },
 "func_800108E0": {
@@ -498,7 +498,7 @@
 "mutants": 5,
 "sites_executed": 8,
 "sites_total": 8,
-"src": "gamecore/wave2/musyx/gen/func_800108E0.c",
+"src": "game/audio/musyx/func_800108E0.c",
 "src_sha": "2197f6f6f1e85da1f35fca8cf668ba0d944308ba7204349ef4b9512e96f2a1e4"
 },
 "func_800109C0": {
@@ -513,7 +513,7 @@
 "mutants": 1,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_800109C0.c",
+"src": "game/audio/musyx/func_800109C0.c",
 "src_sha": "9d83883da52eff8e97996f953bd28581e1acc6cda64c11e7b6c12034f20eb7b3"
 },
 "func_80010A40": {
@@ -534,7 +534,7 @@
 "mutants": 5,
 "sites_executed": 36,
 "sites_total": 36,
-"src": "gamecore/wave2/musyx/gen/func_80010A40.c",
+"src": "game/audio/musyx/func_80010A40.c",
 "src_sha": "91fb573f90b384e88555b14dc1edaa6e79425ca54043a4938a86298a7426f35f"
 },
 "func_80010C68": {
@@ -549,7 +549,7 @@
 "mutants": 2,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_80010C68.c",
+"src": "game/audio/musyx/func_80010C68.c",
 "src_sha": "adda326d2a08f3fe615884c2e55d6d9fbf371272165626868f215fe1b09785f9"
 },
 "func_80010D3C": {
@@ -561,7 +561,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/gen/func_80010D3C.c",
+"src": "game/audio/musyx/func_80010D3C.c",
 "src_sha": "9daaaeab11eee0dabf489f38b4fb055a0945c8d6ec834794e5ca4ebc266f3505"
 },
 "func_80010DD8": {
@@ -579,7 +579,7 @@
 "mutants": 5,
 "sites_executed": 5,
 "sites_total": 5,
-"src": "gamecore/wave2/musyx/gen/func_80010DD8.c",
+"src": "game/audio/musyx/func_80010DD8.c",
 "src_sha": "df79c10edbf9fb2dc15bdeca2ee4563365007647654b228686c3672d65a51c82"
 },
 "func_80011074": {
@@ -593,7 +593,7 @@
 "mutants": 1,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_80011074.c",
+"src": "game/audio/musyx/func_80011074.c",
 "src_sha": "e0414cdb061a2da46237968e4b0b129a34f7a6dc3da9754d4262611093fd6c53"
 },
 "func_800110C4": {
@@ -607,7 +607,7 @@
 "mutants": 1,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_800110C4.c",
+"src": "game/audio/musyx/func_800110C4.c",
 "src_sha": "52a56189a285bc2ee1b0b77b6ea580642828ca86f8ed26c9df4a21c05e79f29f"
 },
 "func_80011104": {
@@ -628,7 +628,7 @@
 "mutants": 6,
 "sites_executed": 30,
 "sites_total": 30,
-"src": "gamecore/wave2/musyx/gen/func_80011104.c",
+"src": "game/audio/musyx/func_80011104.c",
 "src_sha": "0ed07c660cb4fe38753fb8551a476d45009d5abfc73f6985c980e669125560df"
 },
 "func_8001144C": {
@@ -645,7 +645,7 @@
 "mutants": 3,
 "sites_executed": 4,
 "sites_total": 4,
-"src": "gamecore/wave2/musyx/gen/func_8001144C.c",
+"src": "game/audio/musyx/func_8001144C.c",
 "src_sha": "bd7926ff1424874d24b080fb5a551ff87de8c0bc255959f4a8059f400eece766"
 },
 "func_800114C0": {
@@ -666,7 +666,7 @@
 "mutants": 7,
 "sites_executed": 25,
 "sites_total": 25,
-"src": "gamecore/wave2/musyx/gen/func_800114C0.c",
+"src": "game/audio/musyx/func_800114C0.c",
 "src_sha": "e9c2c13d5a867662d21d92a260318943788257ef41a0fa523f016c4b965efa29"
 },
 "func_80011848": {
@@ -681,7 +681,7 @@
 "mutants": 1,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/overrides/func_80011848.c",
+"src": "game/audio/musyx/func_80011848.c",
 "src_sha": "21511ef0e2aac1551e25d74b7ce27c324332c2f158e2936dc173de743833b384"
 },
 "func_80011894": {
@@ -693,7 +693,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/gen/func_80011894.c",
+"src": "game/audio/musyx/func_80011894.c",
 "src_sha": "dd6f419a45e061442e54922365a23d5f454bcf08e597cbbd98b1be07add13a82"
 },
 "func_800118C0": {
@@ -708,7 +708,7 @@
 "mutants": 1,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_800118C0.c",
+"src": "game/audio/musyx/func_800118C0.c",
 "src_sha": "ed8e9ace75e62ea86fa79d60d1baf34c353eb8b48023a4930ccbf9aa9dfae5e0"
 },
 "func_80011910": {
@@ -729,7 +729,7 @@
 "mutants": 8,
 "sites_executed": 23,
 "sites_total": 23,
-"src": "gamecore/wave2/musyx/gen/func_80011910.c",
+"src": "game/audio/musyx/func_80011910.c",
 "src_sha": "c201577b2f9e7a01f4c58274b9d8801b2a95f13d97cba9e8e271af12bbba459c"
 },
 "func_800119E0": {
@@ -741,7 +741,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/gen/func_800119E0.c",
+"src": "game/audio/musyx/func_800119E0.c",
 "src_sha": "5916cd420f4a5a9bdbf0daad6c8ad48835c332d32fbd29e5faac517aa00879f3"
 },
 "func_80011A10": {
@@ -762,7 +762,7 @@
 "mutants": 8,
 "sites_executed": 15,
 "sites_total": 15,
-"src": "gamecore/wave2/musyx/gen/func_80011A10.c",
+"src": "game/audio/musyx/func_80011A10.c",
 "src_sha": "b712929e488c6e3946ef3cf959303ed6632468ab07e3555af1dc27bf74bafccb"
 },
 "func_80011A3C": {
@@ -783,7 +783,7 @@
 "mutants": 8,
 "sites_executed": 14,
 "sites_total": 14,
-"src": "gamecore/wave2/musyx/gen/func_80011A3C.c",
+"src": "game/audio/musyx/func_80011A3C.c",
 "src_sha": "091339e0dc899cfca1bea9044e9e7bc2a68daf8816535e8fb76bc352eeadc537"
 },
 "func_80011A64": {
@@ -804,7 +804,7 @@
 "mutants": 8,
 "sites_executed": 86,
 "sites_total": 86,
-"src": "gamecore/wave2/musyx/gen/func_80011A64.c",
+"src": "game/audio/musyx/func_80011A64.c",
 "src_sha": "8d5fb06c6953dfcf1b9b7bd8ca0bfaa910fda257c27b4016009f3547a021cd4a"
 },
 "func_80011C1C": {
@@ -825,7 +825,7 @@
 "mutants": 7,
 "sites_executed": 42,
 "sites_total": 42,
-"src": "gamecore/wave2/musyx/gen/func_80011C1C.c",
+"src": "game/audio/musyx/func_80011C1C.c",
 "src_sha": "aa736110e1156d96733e677ff533c2d59a6d5ac041278e4deed2b81ef923786c"
 },
 "func_80011C84": {
@@ -842,7 +842,7 @@
 "mutants": 3,
 "sites_executed": 4,
 "sites_total": 4,
-"src": "gamecore/wave2/musyx/gen/func_80011C84.c",
+"src": "game/audio/musyx/func_80011C84.c",
 "src_sha": "d2cacb70e5588ad3ff3147983850fa577140b9e9909b3a23a853b9aa06baf388"
 },
 "func_80011CD8": {
@@ -857,7 +857,7 @@
 "mutants": 1,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_80011CD8.c",
+"src": "game/audio/musyx/func_80011CD8.c",
 "src_sha": "a94edc1f7e626cb82575157bc6309a0e5d1aec9ddbb712347291c33bbaceb680"
 },
 "func_80011D24": {
@@ -871,7 +871,7 @@
 "mutants": 1,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_80011D24.c",
+"src": "game/audio/musyx/func_80011D24.c",
 "src_sha": "4a60a1e14c8a66683f3fd785e693b8dd813989ba40da94c7db23f26778ad9995"
 },
 "func_80011D74": {
@@ -892,7 +892,7 @@
 "mutants": 8,
 "sites_executed": 63,
 "sites_total": 63,
-"src": "gamecore/wave2/musyx/gen/func_80011D74.c",
+"src": "game/audio/musyx/func_80011D74.c",
 "src_sha": "751f352bbbaba7057d6e2c9bba8c8e8016f8cbe08319ebeda7b1e022a412a579"
 },
 "func_80011F60": {
@@ -913,7 +913,7 @@
 "mutants": 6,
 "sites_executed": 38,
 "sites_total": 38,
-"src": "gamecore/wave2/musyx/gen/func_80011F60.c",
+"src": "game/audio/musyx/func_80011F60.c",
 "src_sha": "ad530ae76fa3958004c3713dea0cd5bf364934ae3d5bfe33189ff9f9e218597a"
 },
 "func_800121BC": {
@@ -925,7 +925,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/gen/func_800121BC.c",
+"src": "game/audio/musyx/func_800121BC.c",
 "src_sha": "6a74d13b6d6169a4f0318089cf9a29de5dda35b72003d208f152aee0aa32c651"
 },
 "func_80012200": {
@@ -946,7 +946,7 @@
 "mutants": 7,
 "sites_executed": 9,
 "sites_total": 9,
-"src": "gamecore/wave2/musyx/gen/func_80012200.c",
+"src": "game/audio/musyx/func_80012200.c",
 "src_sha": "9c41a808eb3781d80e2180e595bbc085d74df974434cc36e0b88431da2c88357"
 },
 "func_80012234": {
@@ -967,7 +967,7 @@
 "mutants": 8,
 "sites_executed": 33,
 "sites_total": 33,
-"src": "gamecore/wave2/musyx/overrides/func_80012234.c",
+"src": "game/audio/musyx/func_80012234.c",
 "src_sha": "4488266a961e902ff82746bc296e5782a3c60b45ec20bed908977ce9a59dfd60"
 },
 "func_800123A8": {
@@ -988,7 +988,7 @@
 "mutants": 6,
 "sites_executed": 38,
 "sites_total": 38,
-"src": "gamecore/wave2/musyx/gen/func_800123A8.c",
+"src": "game/audio/musyx/func_800123A8.c",
 "src_sha": "cb9198fb93770b14bfe2cd169bfaade731dac70f0a9891c60f59c7099604777a"
 },
 "func_8001261C": {
@@ -1000,7 +1000,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/gen/func_8001261C.c",
+"src": "game/audio/musyx/func_8001261C.c",
 "src_sha": "b039b329c7ec5fa955f6dfcbe4769e655f6d492eea4981cca48831d0682cdfd0"
 },
 "func_80012660": {
@@ -1021,7 +1021,7 @@
 "mutants": 4,
 "sites_executed": 30,
 "sites_total": 32,
-"src": "gamecore/wave2/musyx/gen/func_80012660.c",
+"src": "game/audio/musyx/func_80012660.c",
 "src_sha": "3c03da3206c18b21211c6339e72773e0063a9da3bff36e3c32dd2b3e1ab4fe3a"
 },
 "func_80012730": {
@@ -1042,7 +1042,7 @@
 "mutants": 8,
 "sites_executed": 176,
 "sites_total": 176,
-"src": "gamecore/wave2/musyx/overrides/func_80012730.c",
+"src": "game/audio/musyx/func_80012730.c",
 "src_sha": "9c512d606449a52143baf93158ff4a3e6841d62cdf3eaaf13a3605f2fe6a3f72"
 },
 "func_80012D18": {
@@ -1063,7 +1063,7 @@
 "mutants": 7,
 "sites_executed": 305,
 "sites_total": 305,
-"src": "gamecore/wave2/musyx/overrides/func_80012D18.c",
+"src": "game/audio/musyx/func_80012D18.c",
 "src_sha": "159810010023b1cc40aedae6fb623e2bf4fb6bd5bd99fefa1ab96ec4a4ef4300"
 },
 "func_80013964": {
@@ -1083,7 +1083,7 @@
 "mutants": 7,
 "sites_executed": 7,
 "sites_total": 7,
-"src": "gamecore/wave2/musyx/gen/func_80013964.c",
+"src": "game/audio/musyx/func_80013964.c",
 "src_sha": "171fa4721aa1a6b2d68d7a34904997480e39112e4b2234502ab0d9d7af0bfa9c"
 },
 "func_800139D4": {
@@ -1104,7 +1104,7 @@
 "mutants": 6,
 "sites_executed": 102,
 "sites_total": 102,
-"src": "gamecore/wave2/musyx/gen/func_800139D4.c",
+"src": "game/audio/musyx/func_800139D4.c",
 "src_sha": "1db9ac86fb118e2545cad8cc76ffbb768ff5a30079085acbf705d560041bcd39"
 },
 "func_80013C84": {
@@ -1125,7 +1125,7 @@
 "mutants": 7,
 "sites_executed": 23,
 "sites_total": 23,
-"src": "gamecore/wave2/musyx/gen/func_80013C84.c",
+"src": "game/audio/musyx/func_80013C84.c",
 "src_sha": "618739c7c9eb20dd3116f82c31cc84f9fe7d13bf292857b7b04a211d8eda8c75"
 },
 "func_80013D70": {
@@ -1144,7 +1144,7 @@
 "mutants": 5,
 "sites_executed": 6,
 "sites_total": 6,
-"src": "gamecore/wave2/musyx/gen/func_80013D70.c",
+"src": "game/audio/musyx/func_80013D70.c",
 "src_sha": "fb031b105bd28c745629746dc446a0c3a6d96100d5d372127446881882ef8b3f"
 },
 "func_80013DEC": {
@@ -1165,7 +1165,7 @@
 "mutants": 8,
 "sites_executed": 31,
 "sites_total": 31,
-"src": "gamecore/wave2/musyx/gen/func_80013DEC.c",
+"src": "game/audio/musyx/func_80013DEC.c",
 "src_sha": "66adca2a33fad40419f9225fdb9971ec2945c35b4d98afb1d017f2bb0d585522"
 },
 "func_800140F8": {
@@ -1177,7 +1177,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/gen/func_800140F8.c",
+"src": "game/audio/musyx/func_800140F8.c",
 "src_sha": "8cfa1998a1aa7be6b29e844bc37ce0bffb96fa98ccc94a74628636c82ce36b37"
 },
 "func_80014140": {
@@ -1192,7 +1192,7 @@
 "mutants": 2,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/overrides/func_80014140.c",
+"src": "game/audio/musyx/func_80014140.c",
 "src_sha": "a4aaf3319d9a70dee91e32a71923ed6c7ff066ee2c4bf41c2566f0bd06fab80f"
 },
 "func_80014198": {
@@ -1213,7 +1213,7 @@
 "mutants": 6,
 "sites_executed": 25,
 "sites_total": 25,
-"src": "gamecore/wave2/musyx/gen/func_80014198.c",
+"src": "game/audio/musyx/func_80014198.c",
 "src_sha": "a8cfc25cdb5196143be8f4b96e5c50d6d5acd0ed9df8e5789e474b3e20ef05ee"
 },
 "func_80014374": {
@@ -1225,7 +1225,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/gen/func_80014374.c",
+"src": "game/audio/musyx/func_80014374.c",
 "src_sha": "8ef33d536ba3f633649efbf7a74659fbb7badaa54e4d6bc9c1e4e8437025e257"
 },
 "func_800143C0": {
@@ -1239,7 +1239,7 @@
 "mutants": 1,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_800143C0.c",
+"src": "game/audio/musyx/func_800143C0.c",
 "src_sha": "ab13ef2a424790d23e75d9686988038ace1cf98a471dd4463da5c16da05b2fb0"
 },
 "func_80014434": {
@@ -1251,7 +1251,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/gen/func_80014434.c",
+"src": "game/audio/musyx/func_80014434.c",
 "src_sha": "123782069f55353711a77b701f660dec29d4320db14f348e7669387f3ced611a"
 },
 "func_800144F0": {
@@ -1266,7 +1266,7 @@
 "mutants": 1,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_800144F0.c",
+"src": "game/audio/musyx/func_800144F0.c",
 "src_sha": "ecd3e29104a811521dc19769d1d822c894192c7d302689ba1de6293c44e78937"
 },
 "func_80014550": {
@@ -1278,7 +1278,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/gen/func_80014550.c",
+"src": "game/audio/musyx/func_80014550.c",
 "src_sha": "2b2369a028de3a77c1c7595ee3632c70788c2d4a2caccf03eecf52ac90880d06"
 },
 "func_80014594": {
@@ -1294,7 +1294,7 @@
 "mutants": 3,
 "sites_executed": 3,
 "sites_total": 3,
-"src": "gamecore/wave2/musyx/gen/func_80014594.c",
+"src": "game/audio/musyx/func_80014594.c",
 "src_sha": "99ff2693e2b45816ba35ff6f7e1842f5bba6be398b927418df1c8d49d8ab6926"
 },
 "func_800145DC": {
@@ -1310,7 +1310,7 @@
 "mutants": 3,
 "sites_executed": 3,
 "sites_total": 3,
-"src": "gamecore/wave2/musyx/gen/func_800145DC.c",
+"src": "game/audio/musyx/func_800145DC.c",
 "src_sha": "6aa8f9c5a872e48fa3beab9c9a554509d3efd79d671ead9118206ad950912e89"
 },
 "func_80014624": {
@@ -1322,7 +1322,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/gen/func_80014624.c",
+"src": "game/audio/musyx/func_80014624.c",
 "src_sha": "10f9de5f2f945b7e5d23a0fa2a29f04d9271898169f4b2601b22168d6462fdec"
 },
 "func_80014650": {
@@ -1334,7 +1334,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/overrides/func_80014650.c",
+"src": "game/audio/musyx/func_80014650.c",
 "src_sha": "d41709eb36a9c5e89def40f54adf248ca19e056ee98014f347b2247d4bf60acb"
 },
 "func_8001467C": {
@@ -1353,7 +1353,7 @@
 "mutants": 4,
 "sites_executed": 6,
 "sites_total": 6,
-"src": "gamecore/wave2/musyx/gen/func_8001467C.c",
+"src": "game/audio/musyx/func_8001467C.c",
 "src_sha": "96c1fd415b1b62c75565ab3ee76f1d315db55ee10aefd28ee6188807819e043d"
 },
 "func_800146B4": {
@@ -1374,7 +1374,7 @@
 "mutants": 8,
 "sites_executed": 107,
 "sites_total": 107,
-"src": "gamecore/wave2/musyx/gen/func_800146B4.c",
+"src": "game/audio/musyx/func_800146B4.c",
 "src_sha": "e07953e72c696395c651732adb3d95923b84e73eef1591743bfd913b58aa0e1c"
 },
 "func_8001489C": {
@@ -1393,7 +1393,7 @@
 "mutants": 6,
 "sites_executed": 6,
 "sites_total": 6,
-"src": "gamecore/wave2/musyx/gen/func_8001489C.c",
+"src": "game/audio/musyx/func_8001489C.c",
 "src_sha": "66395c11c92a8de73010b618a868cb65dc7df96293dcd3c9a482a913a4f73ab5"
 },
 "func_800148F8": {
@@ -1414,7 +1414,7 @@
 "mutants": 8,
 "sites_executed": 25,
 "sites_total": 25,
-"src": "gamecore/wave2/musyx/gen/func_800148F8.c",
+"src": "game/audio/musyx/func_800148F8.c",
 "src_sha": "6ab33cdb7dbb10ffaf00d5789c5e971fd383c96ec2c04c85069c593569dc1aa4"
 },
 "func_800149BC": {
@@ -1426,7 +1426,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/gen/func_800149BC.c",
+"src": "game/audio/musyx/func_800149BC.c",
 "src_sha": "3eca37b682c3da766939794f98e9da6b7c3d84c143d9f36e1a7cbba91b1cad5d"
 },
 "func_800149DC": {
@@ -1443,7 +1443,7 @@
 "mutants": 4,
 "sites_executed": 4,
 "sites_total": 4,
-"src": "gamecore/wave2/musyx/gen/func_800149DC.c",
+"src": "game/audio/musyx/func_800149DC.c",
 "src_sha": "4ceb87fb461efb9c153d1ace8442a344ff3d717296046d3d86389940fef5dd99"
 },
 "func_80014A0C": {
@@ -1464,7 +1464,7 @@
 "mutants": 8,
 "sites_executed": 9,
 "sites_total": 9,
-"src": "gamecore/wave2/musyx/gen/func_80014A0C.c",
+"src": "game/audio/musyx/func_80014A0C.c",
 "src_sha": "dccba314e2537b53a6e58d6069164c6e13b0ff9dcb9c5985b3464d1209c126aa"
 },
 "func_80014A74": {
@@ -1485,7 +1485,7 @@
 "mutants": 8,
 "sites_executed": 10,
 "sites_total": 10,
-"src": "gamecore/wave2/musyx/gen/func_80014A74.c",
+"src": "game/audio/musyx/func_80014A74.c",
 "src_sha": "63d7c4ffebfadfaa4b90efe6acfa91059c6a500b2325bc3d0c10de5d1d0cb3c1"
 },
 "func_80014AF0": {
@@ -1506,7 +1506,7 @@
 "mutants": 7,
 "sites_executed": 13,
 "sites_total": 13,
-"src": "gamecore/wave2/musyx/gen/func_80014AF0.c",
+"src": "game/audio/musyx/func_80014AF0.c",
 "src_sha": "6682e0da4efc18f2428e14d56b8825d7334448e0b1bb1a53ea4e9a0a7fb80b91"
 },
 "func_80014B3C": {
@@ -1527,7 +1527,7 @@
 "mutants": 6,
 "sites_executed": 22,
 "sites_total": 22,
-"src": "gamecore/wave2/musyx/gen/func_80014B3C.c",
+"src": "game/audio/musyx/func_80014B3C.c",
 "src_sha": "8de2b9ce0a02a5b4b3d26d42a30ad04b74f3f9d7f3a40c81078e87191ec2179f"
 },
 "func_80014C18": {
@@ -1544,7 +1544,7 @@
 "mutants": 4,
 "sites_executed": 4,
 "sites_total": 4,
-"src": "gamecore/wave2/musyx/gen/func_80014C18.c",
+"src": "game/audio/musyx/func_80014C18.c",
 "src_sha": "41f6180048bb6e6efbc5827ddde376c34e9c7e744d21d97d7cf144e6d018a5f2"
 },
 "func_80014C40": {
@@ -1558,7 +1558,7 @@
 "mutants": 1,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_80014C40.c",
+"src": "game/audio/musyx/func_80014C40.c",
 "src_sha": "c6bf360e8e65ca2df8f8575927df413b1c96772c415945f363f12822ca924598"
 },
 "func_80014C60": {
@@ -1579,7 +1579,7 @@
 "mutants": 7,
 "sites_executed": 22,
 "sites_total": 22,
-"src": "gamecore/wave2/musyx/gen/func_80014C60.c",
+"src": "game/audio/musyx/func_80014C60.c",
 "src_sha": "3fb4c2f00e87a3367a1b63390275bfe3b3235954a99c07616dd0f9d0d349ce61"
 },
 "func_80014CAC": {
@@ -1594,7 +1594,7 @@
 "mutants": 2,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_80014CAC.c",
+"src": "game/audio/musyx/func_80014CAC.c",
 "src_sha": "b07907df8de9c216a1a9ece51583f3841a169ac79b471e15bd1218cd0b5b2a50"
 },
 "func_80014D1C": {
@@ -1606,7 +1606,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/gen/func_80014D1C.c",
+"src": "game/audio/musyx/func_80014D1C.c",
 "src_sha": "06b19783d21a86fee2ce067af6e853d3acec0ad363bc59c94816b9ddffe48f6a"
 },
 "func_80014D30": {
@@ -1621,7 +1621,7 @@
 "mutants": 2,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_80014D30.c",
+"src": "game/audio/musyx/func_80014D30.c",
 "src_sha": "2f7ccf3609598d30b4333a8d84ecf7a67c78989a95ba65ececaf518e16a071ac"
 },
 "func_80014E10": {
@@ -1633,7 +1633,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/gen/func_80014E10.c",
+"src": "game/audio/musyx/func_80014E10.c",
 "src_sha": "98a3ebeae5873daa8341f4afa40f7d85b1497cbc852736276400fcae04d17589"
 },
 "func_80014E1C": {
@@ -1654,7 +1654,7 @@
 "mutants": 7,
 "sites_executed": 8,
 "sites_total": 8,
-"src": "gamecore/wave2/musyx/gen/func_80014E1C.c",
+"src": "game/audio/musyx/func_80014E1C.c",
 "src_sha": "1ddc3dda218e4ae4d792dce9030106f2da432da5eab3c767d3bbd969002d8ceb"
 },
 "func_80014E64": {
@@ -1673,7 +1673,7 @@
 "mutants": 4,
 "sites_executed": 6,
 "sites_total": 6,
-"src": "gamecore/wave2/musyx/gen/func_80014E64.c",
+"src": "game/audio/musyx/func_80014E64.c",
 "src_sha": "f01b2b6e55b456b741b8905badfd5ca351243bde19af22b1bf73198e875c83e3"
 },
 "func_80014E90": {
@@ -1692,7 +1692,7 @@
 "mutants": 5,
 "sites_executed": 6,
 "sites_total": 6,
-"src": "gamecore/wave2/musyx/gen/func_80014E90.c",
+"src": "game/audio/musyx/func_80014E90.c",
 "src_sha": "414f5f71b8851a9282815197587dda0c232f50c88f7c01c5c3b8d293961e906c"
 },
 "func_80014EBC": {
@@ -1711,7 +1711,7 @@
 "mutants": 5,
 "sites_executed": 6,
 "sites_total": 6,
-"src": "gamecore/wave2/musyx/gen/func_80014EBC.c",
+"src": "game/audio/musyx/func_80014EBC.c",
 "src_sha": "83bcca6f7f8bb9aec80d9e39981962bb661806d787b809be4f864d0e701eff2c"
 },
 "func_80014EE8": {
@@ -1730,7 +1730,7 @@
 "mutants": 5,
 "sites_executed": 6,
 "sites_total": 6,
-"src": "gamecore/wave2/musyx/gen/func_80014EE8.c",
+"src": "game/audio/musyx/func_80014EE8.c",
 "src_sha": "7d44edeb24f61376df2e7d43a7bcc3158135ea86efa4eeb7a085f50a7d499d89"
 },
 "func_80014F14": {
@@ -1747,7 +1747,7 @@
 "mutants": 4,
 "sites_executed": 4,
 "sites_total": 4,
-"src": "gamecore/wave2/musyx/gen/func_80014F14.c",
+"src": "game/audio/musyx/func_80014F14.c",
 "src_sha": "8e1f9fe10ae217505b94a08fe355b84fc0fbd7a564573ec665f1955c7850538d"
 },
 "func_80014F80": {
@@ -1764,7 +1764,7 @@
 "mutants": 4,
 "sites_executed": 4,
 "sites_total": 4,
-"src": "gamecore/wave2/musyx/gen/func_80014F80.c",
+"src": "game/audio/musyx/func_80014F80.c",
 "src_sha": "e9de4668b1093f0916a4dd1d081062f79424e7dff595adf1966e66c8cd32948f"
 },
 "func_80014FEC": {
@@ -1781,7 +1781,7 @@
 "mutants": 4,
 "sites_executed": 4,
 "sites_total": 4,
-"src": "gamecore/wave2/musyx/gen/func_80014FEC.c",
+"src": "game/audio/musyx/func_80014FEC.c",
 "src_sha": "26e556b6fe106bf8c8de4e0623461836bcd1e60f628903b330ce4e05561616e6"
 },
 "func_80015058": {
@@ -1800,7 +1800,7 @@
 "mutants": 6,
 "sites_executed": 6,
 "sites_total": 6,
-"src": "gamecore/wave2/musyx/gen/func_80015058.c",
+"src": "game/audio/musyx/func_80015058.c",
 "src_sha": "5ebe9b7cf51691b18312010d4dad9520c8087e15b6c6173d6b3323db94e2296b"
 },
 "func_800150C8": {
@@ -1814,7 +1814,7 @@
 "mutants": 1,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_800150C8.c",
+"src": "game/audio/musyx/func_800150C8.c",
 "src_sha": "40494421def6bcd46fa58c6c36cafd8d5c6ad4e5af49b53a6443ffe73e07b04f"
 },
 "func_80015120": {
@@ -1828,7 +1828,7 @@
 "mutants": 1,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_80015120.c",
+"src": "game/audio/musyx/func_80015120.c",
 "src_sha": "b55f9ccadf7e06155be342cb779e5d30f66317d5072f2f18fc8b3435aa36c601"
 },
 "func_80015178": {
@@ -1842,7 +1842,7 @@
 "mutants": 1,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_80015178.c",
+"src": "game/audio/musyx/func_80015178.c",
 "src_sha": "5064629512bd59f365e897e04d1aa9f252fc49c207f2fbf58b91bf3676dd6e9e"
 },
 "func_800151D0": {
@@ -1856,7 +1856,7 @@
 "mutants": 1,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_800151D0.c",
+"src": "game/audio/musyx/func_800151D0.c",
 "src_sha": "76441b8ea844f5c4501ad41af811cf150643084153902a79fc1da8d0a06315c2"
 },
 "func_80015228": {
@@ -1870,7 +1870,7 @@
 "mutants": 1,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_80015228.c",
+"src": "game/audio/musyx/func_80015228.c",
 "src_sha": "04b0280fe60d446d2470490fce4fb299559cfbae68f4f42b6709c46e2457344d"
 },
 "func_800152A8": {
@@ -1885,7 +1885,7 @@
 "mutants": 2,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_800152A8.c",
+"src": "game/audio/musyx/func_800152A8.c",
 "src_sha": "5e7373b5dc5888d54e9adf52c3bc5fb03c3c29e63ab6554ddf5d5216d7073e45"
 },
 "func_80015318": {
@@ -1901,7 +1901,7 @@
 "mutants": 1,
 "sites_executed": 3,
 "sites_total": 3,
-"src": "gamecore/wave2/musyx/gen/func_80015318.c",
+"src": "game/audio/musyx/func_80015318.c",
 "src_sha": "24d135539c8a38ce6e239b21e20c83851fd9afbee2ad24824b4e421fe295c59d"
 },
 "func_80015348": {
@@ -1913,7 +1913,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/gen/func_80015348.c",
+"src": "game/audio/musyx/func_80015348.c",
 "src_sha": "a26ee240a41b32e788fb6e155b32d318832086051693ccc5749ec640b773e0da"
 },
 "func_8001536C": {
@@ -1934,7 +1934,7 @@
 "mutants": 7,
 "sites_executed": 70,
 "sites_total": 70,
-"src": "gamecore/wave2/musyx/gen/func_8001536C.c",
+"src": "game/audio/musyx/func_8001536C.c",
 "src_sha": "ce799eadcbc7c1bd7e92d2fd7e9528f421e463ad2bd495f8d0f4cc0666d13b4a"
 },
 "func_800154A4": {
@@ -1955,7 +1955,7 @@
 "mutants": 7,
 "sites_executed": 53,
 "sites_total": 53,
-"src": "gamecore/wave2/musyx/gen/func_800154A4.c",
+"src": "game/audio/musyx/func_800154A4.c",
 "src_sha": "6066302d17213707604f640287a07ad5d38428b3adc932b645a3f0f57414fa0d"
 },
 "func_8001558C": {
@@ -1976,7 +1976,7 @@
 "mutants": 6,
 "sites_executed": 35,
 "sites_total": 35,
-"src": "gamecore/wave2/musyx/gen/func_8001558C.c",
+"src": "game/audio/musyx/func_8001558C.c",
 "src_sha": "ab8eaaa0aee9669145a2f36100dc2fc2bc4bbbe5a836c6464960f1e7d204a529"
 },
 "func_800156E8": {
@@ -1988,7 +1988,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/gen/func_800156E8.c",
+"src": "game/audio/musyx/func_800156E8.c",
 "src_sha": "ee4f964dd946943fdfd503580233a12b03c3254064d4bc4cbb522e7946afead7"
 },
 "func_80015720": {
@@ -2009,7 +2009,7 @@
 "mutants": 8,
 "sites_executed": 44,
 "sites_total": 44,
-"src": "gamecore/wave2/musyx/gen/func_80015720.c",
+"src": "game/audio/musyx/func_80015720.c",
 "src_sha": "7ef86f467483e2cfd9e079f38b54ed8f99dc429c73092f414aed460ed4755794"
 },
 "func_800158D8": {
@@ -2030,7 +2030,7 @@
 "mutants": 8,
 "sites_executed": 22,
 "sites_total": 22,
-"src": "gamecore/wave2/musyx/gen/func_800158D8.c",
+"src": "game/audio/musyx/func_800158D8.c",
 "src_sha": "0d0fd8d1a1aa43af28fb35be637a3897ad3d5b3dda1138223d152fac49f86357"
 },
 "func_80015A0C": {
@@ -2051,7 +2051,7 @@
 "mutants": 8,
 "sites_executed": 40,
 "sites_total": 40,
-"src": "gamecore/wave2/musyx/gen/func_80015A0C.c",
+"src": "game/audio/musyx/func_80015A0C.c",
 "src_sha": "50fe379b85dc9bbf9129ecab417c4f9f2306501e6d38fd2ab034c013775bac87"
 },
 "func_80015C0C": {
@@ -2072,7 +2072,7 @@
 "mutants": 8,
 "sites_executed": 22,
 "sites_total": 22,
-"src": "gamecore/wave2/musyx/gen/func_80015C0C.c",
+"src": "game/audio/musyx/func_80015C0C.c",
 "src_sha": "191c977edcac6c2e7f464e8b05f27aa08f66067c3564e603af9596f75cc5fac3"
 },
 "func_80015D68": {
@@ -2093,7 +2093,7 @@
 "mutants": 8,
 "sites_executed": 38,
 "sites_total": 38,
-"src": "gamecore/wave2/musyx/gen/func_80015D68.c",
+"src": "game/audio/musyx/func_80015D68.c",
 "src_sha": "3efd02dd2c8e9169936180e2bad691625fc2cb7083be2beba81a37a92854a950"
 },
 "func_80015F28": {
@@ -2114,7 +2114,7 @@
 "mutants": 8,
 "sites_executed": 22,
 "sites_total": 22,
-"src": "gamecore/wave2/musyx/gen/func_80015F28.c",
+"src": "game/audio/musyx/func_80015F28.c",
 "src_sha": "b2aae38988404b2e6d869ceb5cb19c0bbf10905259a19f662784e552d3f9dd17"
 },
 "func_8001605C": {
@@ -2135,7 +2135,7 @@
 "mutants": 7,
 "sites_executed": 28,
 "sites_total": 28,
-"src": "gamecore/wave2/musyx/gen/func_8001605C.c",
+"src": "game/audio/musyx/func_8001605C.c",
 "src_sha": "c463f12c8039c065560b74ca7ca382eb54f0de56803aac91baa4b43fb0bbdcc4"
 },
 "func_800161A0": {
@@ -2156,7 +2156,7 @@
 "mutants": 8,
 "sites_executed": 16,
 "sites_total": 16,
-"src": "gamecore/wave2/musyx/gen/func_800161A0.c",
+"src": "game/audio/musyx/func_800161A0.c",
 "src_sha": "a8cbe29cdb2e9ff2bb138e91c07a900049dea336542ae015180916f359168932"
 },
 "func_800162AC": {
@@ -2177,7 +2177,7 @@
 "mutants": 4,
 "sites_executed": 37,
 "sites_total": 37,
-"src": "gamecore/wave2/musyx/gen/func_800162AC.c",
+"src": "game/audio/musyx/func_800162AC.c",
 "src_sha": "ba0f4800d5931f835c9a6d873dee9d16f7e04e6dae0dda4e0e8f253229238530"
 },
 "func_800163A8": {
@@ -2198,7 +2198,7 @@
 "mutants": 7,
 "sites_executed": 26,
 "sites_total": 26,
-"src": "gamecore/wave2/musyx/gen/func_800163A8.c",
+"src": "game/audio/musyx/func_800163A8.c",
 "src_sha": "c39c7d02f6f1c17fd4988d5d0d1dd2b48334ed94e4c4c41f962acec4e790a4aa"
 },
 "func_800164D0": {
@@ -2219,7 +2219,7 @@
 "mutants": 8,
 "sites_executed": 25,
 "sites_total": 25,
-"src": "gamecore/wave2/musyx/gen/func_800164D0.c",
+"src": "game/audio/musyx/func_800164D0.c",
 "src_sha": "62210b04a961ec42a5033f15b2f53b889fbe2a466a9c255dc9cdac315de44b5b"
 },
 "func_8001661C": {
@@ -2240,7 +2240,7 @@
 "mutants": 8,
 "sites_executed": 16,
 "sites_total": 16,
-"src": "gamecore/wave2/musyx/gen/func_8001661C.c",
+"src": "game/audio/musyx/func_8001661C.c",
 "src_sha": "e63ac80630ec86250ecc9a9106585646a183cee2f8914362389d13d4b5cdd684"
 },
 "func_8001671C": {
@@ -2261,7 +2261,7 @@
 "mutants": 6,
 "sites_executed": 64,
 "sites_total": 64,
-"src": "gamecore/wave2/musyx/gen/func_8001671C.c",
+"src": "game/audio/musyx/func_8001671C.c",
 "src_sha": "8e0b1f24fe245fe97d6fd9f47f203c32cce29df528fb603e7b5b98383eba8aa8"
 },
 "func_80016998": {
@@ -2282,7 +2282,7 @@
 "mutants": 7,
 "sites_executed": 52,
 "sites_total": 52,
-"src": "gamecore/wave2/musyx/gen/func_80016998.c",
+"src": "game/audio/musyx/func_80016998.c",
 "src_sha": "e1a2e1a438bfe7c4ce849b3b73a73cc6bcb8380a30d008bea509d1dec2da5bd4"
 },
 "func_80016BF8": {
@@ -2300,7 +2300,7 @@
 "mutants": 5,
 "sites_executed": 5,
 "sites_total": 5,
-"src": "gamecore/wave2/musyx/gen/func_80016BF8.c",
+"src": "game/audio/musyx/func_80016BF8.c",
 "src_sha": "2cf619ca17001b2a66b30aa7918175359ad7d71f6d767f5158ff480ad920dcf2"
 },
 "func_80016C20": {
@@ -2321,7 +2321,7 @@
 "mutants": 7,
 "sites_executed": 14,
 "sites_total": 14,
-"src": "gamecore/wave2/musyx/gen/func_80016C20.c",
+"src": "game/audio/musyx/func_80016C20.c",
 "src_sha": "ee431687a12e5dd79466f69e32db34dbb7cae68bc4ec4bba81d8bd073e6e8d4c"
 },
 "func_80016CE0": {
@@ -2335,7 +2335,7 @@
 "mutants": 1,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_80016CE0.c",
+"src": "game/audio/musyx/func_80016CE0.c",
 "src_sha": "d35606b787cc3d35426d2c175f2b67da552c3f89b161233ecdb1f527c7ccd2da"
 },
 "func_80016CF0": {
@@ -2356,7 +2356,7 @@
 "mutants": 7,
 "sites_executed": 38,
 "sites_total": 38,
-"src": "gamecore/wave2/musyx/gen/func_80016CF0.c",
+"src": "game/audio/musyx/func_80016CF0.c",
 "src_sha": "606a4cdcd8ef3807ad073c354ec15413ed32eeecc4ffe1788bef588833953131"
 },
 "func_80016E40": {
@@ -2374,7 +2374,7 @@
 "mutants": 5,
 "sites_executed": 5,
 "sites_total": 5,
-"src": "gamecore/wave2/musyx/gen/func_80016E40.c",
+"src": "game/audio/musyx/func_80016E40.c",
 "src_sha": "b8c9a9c60de846d9ed6cb9acf354ef8cb701917669ba7a213111c244af4545bc"
 },
 "func_80016E68": {
@@ -2390,7 +2390,7 @@
 "mutants": 2,
 "sites_executed": 3,
 "sites_total": 3,
-"src": "gamecore/wave2/musyx/gen/func_80016E68.c",
+"src": "game/audio/musyx/func_80016E68.c",
 "src_sha": "f2b318938e4c9daaa043a4f7fa89c358e8cba65f359661c42d03afdb2a8dd0b5"
 },
 "func_80016EE0": {
@@ -2406,7 +2406,7 @@
 "mutants": 2,
 "sites_executed": 3,
 "sites_total": 3,
-"src": "gamecore/wave2/musyx/gen/func_80016EE0.c",
+"src": "game/audio/musyx/func_80016EE0.c",
 "src_sha": "4f636219cc0bea6e3cab41cf86d40fc344fc6f802c5bd31135a5198fb7af6999"
 },
 "func_80016F58": {
@@ -2424,7 +2424,7 @@
 "mutants": 5,
 "sites_executed": 5,
 "sites_total": 5,
-"src": "gamecore/wave2/musyx/gen/func_80016F58.c",
+"src": "game/audio/musyx/func_80016F58.c",
 "src_sha": "349d1feabdab1d2d0a3fe6ebed3a33c51c7526227b80ed58c34b8e7e6fe16354"
 },
 "func_80016F80": {
@@ -2442,7 +2442,7 @@
 "mutants": 4,
 "sites_executed": 5,
 "sites_total": 5,
-"src": "gamecore/wave2/musyx/gen/func_80016F80.c",
+"src": "game/audio/musyx/func_80016F80.c",
 "src_sha": "c1ab0f96226050394a3b5a643bf3d2625184e2fc19265c242cb85aad723f5675"
 },
 "func_80017018": {
@@ -2460,7 +2460,7 @@
 "mutants": 3,
 "sites_executed": 5,
 "sites_total": 5,
-"src": "gamecore/wave2/musyx/gen/func_80017018.c",
+"src": "game/audio/musyx/func_80017018.c",
 "src_sha": "c79d179aaefb8352a4390b2d448402a7f13840c0a885832b4c09faaff23a69a3"
 },
 "func_80017040": {
@@ -2481,7 +2481,7 @@
 "mutants": 8,
 "sites_executed": 10,
 "sites_total": 10,
-"src": "gamecore/wave2/musyx/gen/func_80017040.c",
+"src": "game/audio/musyx/func_80017040.c",
 "src_sha": "08b1f6aaea2d1875406bab1c28e96fab9cae4e80abeafd925bc3788d52a5bf41"
 },
 "func_80017108": {
@@ -2502,7 +2502,7 @@
 "mutants": 7,
 "sites_executed": 9,
 "sites_total": 9,
-"src": "gamecore/wave2/musyx/gen/func_80017108.c",
+"src": "game/audio/musyx/func_80017108.c",
 "src_sha": "694375a715129a92cf0abd1f051a4d74e030b2b4b730af926e37a81cfed31402"
 },
 "func_800171C0": {
@@ -2523,7 +2523,7 @@
 "mutants": 6,
 "sites_executed": 14,
 "sites_total": 14,
-"src": "gamecore/wave2/musyx/gen/func_800171C0.c",
+"src": "game/audio/musyx/func_800171C0.c",
 "src_sha": "52a76f27bdedfffdf86f9f60b8b7784808c1c00934913bebab97fd2b22a8ccbb"
 },
 "func_8001729C": {
@@ -2544,7 +2544,7 @@
 "mutants": 6,
 "sites_executed": 34,
 "sites_total": 34,
-"src": "gamecore/wave2/musyx/gen/func_8001729C.c",
+"src": "game/audio/musyx/func_8001729C.c",
 "src_sha": "9515bd8a4e215a24490c7c8607b2006d6022259f46815ee614b4ffc68c5722e2"
 },
 "func_8001734C": {
@@ -2565,7 +2565,7 @@
 "mutants": 6,
 "sites_executed": 14,
 "sites_total": 14,
-"src": "gamecore/wave2/musyx/gen/func_8001734C.c",
+"src": "game/audio/musyx/func_8001734C.c",
 "src_sha": "26bf368c9969d1552ec4e28745458e13689e2eae3b49493b5a867eb655e64199"
 },
 "func_800173B4": {
@@ -2586,7 +2586,7 @@
 "mutants": 6,
 "sites_executed": 19,
 "sites_total": 19,
-"src": "gamecore/wave2/musyx/gen/func_800173B4.c",
+"src": "game/audio/musyx/func_800173B4.c",
 "src_sha": "d551485a0b22ad5cc2749989687f002e1084a1a3a1ab8d25c9522c703dc758c3"
 },
 "func_80017410": {
@@ -2607,7 +2607,7 @@
 "mutants": 4,
 "sites_executed": 31,
 "sites_total": 31,
-"src": "gamecore/wave2/musyx/gen/func_80017410.c",
+"src": "game/audio/musyx/func_80017410.c",
 "src_sha": "585495304acfe73ed1bd8af1461e6e0365b8b7d6d9dc4998103400d41aec1c60"
 },
 "func_80017470": {
@@ -2628,7 +2628,7 @@
 "mutants": 4,
 "sites_executed": 31,
 "sites_total": 31,
-"src": "gamecore/wave2/musyx/gen/func_80017470.c",
+"src": "game/audio/musyx/func_80017470.c",
 "src_sha": "48c8216ae27084ad3d82d428719fa0d02ab0b34a4e095181ff647612e5894404"
 },
 "func_800174D0": {
@@ -2649,7 +2649,7 @@
 "mutants": 6,
 "sites_executed": 35,
 "sites_total": 35,
-"src": "gamecore/wave2/musyx/gen/func_800174D0.c",
+"src": "game/audio/musyx/func_800174D0.c",
 "src_sha": "8a3210e41856433b6530272e2f45eb6c458e5654ac864e7fba011f7ec25b22ac"
 },
 "func_80017540": {
@@ -2670,7 +2670,7 @@
 "mutants": 7,
 "sites_executed": 8,
 "sites_total": 8,
-"src": "gamecore/wave2/musyx/gen/func_80017540.c",
+"src": "game/audio/musyx/func_80017540.c",
 "src_sha": "fe9720b43d788c52ae7ce40027258dcebcfb27c760006fbf3e35c029a6923ffa"
 },
 "func_800175A8": {
@@ -2682,7 +2682,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/gen/func_800175A8.c",
+"src": "game/audio/musyx/func_800175A8.c",
 "src_sha": "d7af6ccdaecd2b300daa08832e270852e88510fa995f880236102588adabf1b0"
 },
 "func_800175B4": {
@@ -2703,7 +2703,7 @@
 "mutants": 7,
 "sites_executed": 19,
 "sites_total": 19,
-"src": "gamecore/wave2/musyx/gen/func_800175B4.c",
+"src": "game/audio/musyx/func_800175B4.c",
 "src_sha": "397329028cc1b834b0c1637d4038464ef1a092ca5e636d930e96ae0f98840d9d"
 },
 "func_80017644": {
@@ -2724,7 +2724,7 @@
 "mutants": 7,
 "sites_executed": 12,
 "sites_total": 12,
-"src": "gamecore/wave2/musyx/gen/func_80017644.c",
+"src": "game/audio/musyx/func_80017644.c",
 "src_sha": "960ed535d5e9c75150ebf3f49305c6a3641e2072781269311ff0ecbec43be3b7"
 },
 "func_80017720": {
@@ -2745,7 +2745,7 @@
 "mutants": 6,
 "sites_executed": 61,
 "sites_total": 61,
-"src": "gamecore/wave2/musyx/gen/func_80017720.c",
+"src": "game/audio/musyx/func_80017720.c",
 "src_sha": "523e1a8308b1c5d2723ddabbf11759038ac660e9530d65f1f82ea946f367bc89"
 },
 "func_800177EC": {
@@ -2759,7 +2759,7 @@
 "mutants": 1,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_800177EC.c",
+"src": "game/audio/musyx/func_800177EC.c",
 "src_sha": "b11c6e335c9390049e0fabf8fe54feb45e5acc87f24a44b335091f79d6164f07"
 },
 "func_80017824": {
@@ -2773,7 +2773,7 @@
 "mutants": 1,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_80017824.c",
+"src": "game/audio/musyx/func_80017824.c",
 "src_sha": "e673251d2fa09c2f6c7a00a3a971ac1fd6585e771f58909741ff7811e7f36e90"
 },
 "func_8001785C": {
@@ -2794,7 +2794,7 @@
 "mutants": 8,
 "sites_executed": 12,
 "sites_total": 12,
-"src": "gamecore/wave2/musyx/gen/func_8001785C.c",
+"src": "game/audio/musyx/func_8001785C.c",
 "src_sha": "5c47538e4eee42cfb0cd50dd84cd537f987ae7832d0bc4b8f85638f6a833cad9"
 },
 "func_800178B0": {
@@ -2815,7 +2815,7 @@
 "mutants": 6,
 "sites_executed": 305,
 "sites_total": 342,
-"src": "gamecore/wave2/musyx/gen/func_800178B0.c",
+"src": "game/audio/musyx/func_800178B0.c",
 "src_sha": "4a90a2874f4eec10001fca42d769ae610e84403c96c900014be15ad778bb8ea2"
 },
 "func_80017D38": {
@@ -2836,7 +2836,7 @@
 "mutants": 7,
 "sites_executed": 169,
 "sites_total": 169,
-"src": "gamecore/wave2/musyx/gen/func_80017D38.c",
+"src": "game/audio/musyx/func_80017D38.c",
 "src_sha": "f7d98b1b09029014a67d4464c4808a61ff2b913f9e60dd6982f4534822397440"
 },
 "func_800180A0": {
@@ -2857,7 +2857,7 @@
 "mutants": 8,
 "sites_executed": 50,
 "sites_total": 50,
-"src": "gamecore/wave2/musyx/gen/func_800180A0.c",
+"src": "game/audio/musyx/func_800180A0.c",
 "src_sha": "ebe68dedc750e951d8aa08f8735d1a0ada11dd9b4eeb4f9801417ba220504082"
 },
 "func_80018184": {
@@ -2878,7 +2878,7 @@
 "mutants": 7,
 "sites_executed": 33,
 "sites_total": 33,
-"src": "gamecore/wave2/musyx/gen/func_80018184.c",
+"src": "game/audio/musyx/func_80018184.c",
 "src_sha": "94110ea1f788f16a0cc73b335a065e1d1c32846f0fabe4d04da84bc31000ba6e"
 },
 "func_8001824C": {
@@ -2899,7 +2899,7 @@
 "mutants": 6,
 "sites_executed": 132,
 "sites_total": 132,
-"src": "gamecore/wave2/musyx/gen/func_8001824C.c",
+"src": "game/audio/musyx/func_8001824C.c",
 "src_sha": "8f8fe325645361e46e2cb60e4db031517556fd74ccc150cd92b2c26756452535"
 },
 "func_80018448": {
@@ -2920,7 +2920,7 @@
 "mutants": 5,
 "sites_executed": 132,
 "sites_total": 132,
-"src": "gamecore/wave2/musyx/gen/func_80018448.c",
+"src": "game/audio/musyx/func_80018448.c",
 "src_sha": "ecb750d6867968cb1ccf02c7183f5292d6d04085b0357035aabf36cc37473099"
 },
 "func_80018634": {
@@ -2941,7 +2941,7 @@
 "mutants": 7,
 "sites_executed": 262,
 "sites_total": 300,
-"src": "gamecore/wave2/musyx/gen/func_80018634.c",
+"src": "game/audio/musyx/func_80018634.c",
 "src_sha": "3400ebf64845b507b2e8f4d230c5322c47b8c4d28f94965f36b6b0447cd2c044"
 },
 "func_8001897C": {
@@ -2962,7 +2962,7 @@
 "mutants": 8,
 "sites_executed": 15,
 "sites_total": 15,
-"src": "gamecore/wave2/musyx/gen/func_8001897C.c",
+"src": "game/audio/musyx/func_8001897C.c",
 "src_sha": "a48f297b96d280c97aebed402cd939a0627d739d3e92618f047911370c5b230b"
 },
 "func_80018A30": {
@@ -2983,7 +2983,7 @@
 "mutants": 8,
 "sites_executed": 27,
 "sites_total": 27,
-"src": "gamecore/wave2/musyx/gen/func_80018A30.c",
+"src": "game/audio/musyx/func_80018A30.c",
 "src_sha": "6577b67bebe5d2c989714d8f1c83ead3989093364eb83f968e4ce0231170bce5"
 },
 "func_80018AEC": {
@@ -3004,7 +3004,7 @@
 "mutants": 8,
 "sites_executed": 17,
 "sites_total": 17,
-"src": "gamecore/wave2/musyx/gen/func_80018AEC.c",
+"src": "game/audio/musyx/func_80018AEC.c",
 "src_sha": "d0345878d8ce7eb9bbeebdb79c3c3a8b701b0aaf1e943d79b889be92b27be187"
 },
 "func_80018B3C": {
@@ -3025,7 +3025,7 @@
 "mutants": 8,
 "sites_executed": 10,
 "sites_total": 10,
-"src": "gamecore/wave2/musyx/gen/func_80018B3C.c",
+"src": "game/audio/musyx/func_80018B3C.c",
 "src_sha": "0bc80b3c56594a98f8eb36046b3e4138be9659447cb077f6482fdae892f301a1"
 },
 "func_80018C2C": {
@@ -3046,7 +3046,7 @@
 "mutants": 6,
 "sites_executed": 35,
 "sites_total": 35,
-"src": "gamecore/wave2/musyx/gen/func_80018C2C.c",
+"src": "game/audio/musyx/func_80018C2C.c",
 "src_sha": "87fcd2761ee798044901bddee85227900556d100732b45cad8a8abba25031db4"
 },
 "func_80018D40": {
@@ -3067,7 +3067,7 @@
 "mutants": 6,
 "sites_executed": 38,
 "sites_total": 38,
-"src": "gamecore/wave2/musyx/gen/func_80018D40.c",
+"src": "game/audio/musyx/func_80018D40.c",
 "src_sha": "447884e0621f16d3c331df7e56569c55c8522111dd750f51bb08eed19c5bdbe3"
 },
 "func_80018E2C": {
@@ -3081,7 +3081,7 @@
 "mutants": 0,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_80018E2C.c",
+"src": "game/audio/musyx/func_80018E2C.c",
 "src_sha": "d3eeef9b0eebb558b2278d7b1d7813d2ccdb6c43d9bf6a0dfc2251219c6181a0"
 },
 "func_80018E6C": {
@@ -3099,7 +3099,7 @@
 "mutants": 4,
 "sites_executed": 5,
 "sites_total": 5,
-"src": "gamecore/wave2/musyx/gen/func_80018E6C.c",
+"src": "game/audio/musyx/func_80018E6C.c",
 "src_sha": "ca41535fcb4e3636f301d7e1dd60fcfa6d738e2123fdf8814d2fd70035af21f1"
 },
 "func_80018F20": {
@@ -3120,7 +3120,7 @@
 "mutants": 8,
 "sites_executed": 15,
 "sites_total": 15,
-"src": "gamecore/wave2/musyx/gen/func_80018F20.c",
+"src": "game/audio/musyx/func_80018F20.c",
 "src_sha": "83e9598cf946b216571e232f56772f006f671f23e0388f24fa80a39e19251fe4"
 },
 "func_80018FA4": {
@@ -3134,7 +3134,7 @@
 "mutants": 0,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_80018FA4.c",
+"src": "game/audio/musyx/func_80018FA4.c",
 "src_sha": "97984fd8848ad46276d884b0ade93706990c07bbfbd1c9a6c8f1e4808df9569c"
 },
 "func_80018FEC": {
@@ -3155,7 +3155,7 @@
 "mutants": 8,
 "sites_executed": 11,
 "sites_total": 11,
-"src": "gamecore/wave2/musyx/gen/func_80018FEC.c",
+"src": "game/audio/musyx/func_80018FEC.c",
 "src_sha": "97d49445343b26d91fc401ff96ee13d4abf8422d57f9e906f2ebc6b90e6aa783"
 },
 "func_8001906C": {
@@ -3169,7 +3169,7 @@
 "mutants": 0,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_8001906C.c",
+"src": "game/audio/musyx/func_8001906C.c",
 "src_sha": "bf7abbd53a73a1ad5bbe4f4904c4fc08952ea73b7237efb4dc821db1c64da7cc"
 },
 "func_800190AC": {
@@ -3190,7 +3190,7 @@
 "mutants": 8,
 "sites_executed": 23,
 "sites_total": 23,
-"src": "gamecore/wave2/musyx/gen/func_800190AC.c",
+"src": "game/audio/musyx/func_800190AC.c",
 "src_sha": "94c64bd826caba784d256ca6d8a2d520fb039e9f11b5313948524166822cbb7e"
 },
 "func_80019144": {
@@ -3204,7 +3204,7 @@
 "mutants": 0,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_80019144.c",
+"src": "game/audio/musyx/func_80019144.c",
 "src_sha": "6b34a1967d13901772dcde712615508611b953ab4df3cd661be1586ff5a972fe"
 },
 "func_80019194": {
@@ -3225,7 +3225,7 @@
 "mutants": 8,
 "sites_executed": 53,
 "sites_total": 53,
-"src": "gamecore/wave2/musyx/gen/func_80019194.c",
+"src": "game/audio/musyx/func_80019194.c",
 "src_sha": "1a62996cb41de28ed141325e985d782da10fccccf5f05312d4240d0fa1fadf8c"
 },
 "func_80019370": {
@@ -3239,7 +3239,7 @@
 "mutants": 0,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_80019370.c",
+"src": "game/audio/musyx/func_80019370.c",
 "src_sha": "f64ca78b4f3e6c78c3161f1c09ad77ec3b8adcba4d817af92b489c923674c560"
 },
 "func_80019490": {
@@ -3260,7 +3260,7 @@
 "mutants": 5,
 "sites_executed": 201,
 "sites_total": 201,
-"src": "gamecore/wave2/musyx/gen/func_80019490.c",
+"src": "game/audio/musyx/func_80019490.c",
 "src_sha": "367eb7097c687b4edf0bead53eaf5a917fd67b016e3abf994bbf35c8119813bc"
 },
 "func_800198C8": {
@@ -3281,7 +3281,7 @@
 "mutants": 7,
 "sites_executed": 21,
 "sites_total": 21,
-"src": "gamecore/wave2/musyx/gen/func_800198C8.c",
+"src": "game/audio/musyx/func_800198C8.c",
 "src_sha": "609e7bd25e4512443395ac5ae745de970f03f6f3cf8566b72f3cc8cfd5bfdebf"
 },
 "func_800199F4": {
@@ -3302,7 +3302,7 @@
 "mutants": 8,
 "sites_executed": 9,
 "sites_total": 9,
-"src": "gamecore/wave2/musyx/gen/func_800199F4.c",
+"src": "game/audio/musyx/func_800199F4.c",
 "src_sha": "49774d1d26e39183ea8ecc95d9b6e95bcd3a7d9434a04a907e20d42d7332e9df"
 },
 "func_80019A60": {
@@ -3320,7 +3320,7 @@
 "mutants": 5,
 "sites_executed": 5,
 "sites_total": 5,
-"src": "gamecore/wave2/musyx/gen/func_80019A60.c",
+"src": "game/audio/musyx/func_80019A60.c",
 "src_sha": "5c522876ef2a16765cc3ba6c9a3edd43e553cf0bb7482344f1382f394b1f4a1a"
 },
 "func_80019AA8": {
@@ -3341,7 +3341,7 @@
 "mutants": 8,
 "sites_executed": 9,
 "sites_total": 9,
-"src": "gamecore/wave2/musyx/gen/func_80019AA8.c",
+"src": "game/audio/musyx/func_80019AA8.c",
 "src_sha": "cbc6d2d771e06e9e98d5d3f86473c6e4dfc993301c3d541734e970ead237707d"
 },
 "func_80019AD4": {
@@ -3362,7 +3362,7 @@
 "mutants": 8,
 "sites_executed": 32,
 "sites_total": 32,
-"src": "gamecore/wave2/musyx/gen/func_80019AD4.c",
+"src": "game/audio/musyx/func_80019AD4.c",
 "src_sha": "ae7e00e4ce0c0ef9624b56bed83f392bf8161b75f3020c277a75ae6dee413cf0"
 },
 "func_80019BE4": {
@@ -3383,7 +3383,7 @@
 "mutants": 7,
 "sites_executed": 33,
 "sites_total": 33,
-"src": "gamecore/wave2/musyx/gen/func_80019BE4.c",
+"src": "game/audio/musyx/func_80019BE4.c",
 "src_sha": "026049640478e6c17938ab1a310247248fa6076c2907a181f273d4ecbf30cf00"
 },
 "func_80019C8C": {
@@ -3404,7 +3404,7 @@
 "mutants": 8,
 "sites_executed": 67,
 "sites_total": 77,
-"src": "gamecore/wave2/musyx/gen/func_80019C8C.c",
+"src": "game/audio/musyx/func_80019C8C.c",
 "src_sha": "329937770d23432197f6804bf72d1ce33e3949da7efde4217cdea3437406ac84"
 },
 "func_80019ED0": {
@@ -3420,7 +3420,7 @@
 "mutants": 3,
 "sites_executed": 3,
 "sites_total": 3,
-"src": "gamecore/wave2/musyx/gen/func_80019ED0.c",
+"src": "game/audio/musyx/func_80019ED0.c",
 "src_sha": "e26152a4bd135af1510f09ba54efd8545660198dbe94c38ae6f178eb6d17e6e6"
 },
 "func_80019F48": {
@@ -3441,7 +3441,7 @@
 "mutants": 5,
 "sites_executed": 62,
 "sites_total": 62,
-"src": "gamecore/wave2/musyx/gen/func_80019F48.c",
+"src": "game/audio/musyx/func_80019F48.c",
 "src_sha": "b012551e360a8d445e522361b06ade6d29cdeb2054dd0e530ed9710c82ca92e6"
 },
 "func_8001A270": {
@@ -3462,7 +3462,7 @@
 "mutants": 7,
 "sites_executed": 50,
 "sites_total": 50,
-"src": "gamecore/wave2/musyx/gen/func_8001A270.c",
+"src": "game/audio/musyx/func_8001A270.c",
 "src_sha": "a4d13acd1aeb989a555ce0ecec70a6f4c70d9ff6aa4d49210305ed0d0c22773a"
 },
 "func_8001A5D8": {
@@ -3481,7 +3481,7 @@
 "mutants": 6,
 "sites_executed": 6,
 "sites_total": 6,
-"src": "gamecore/wave2/musyx/gen/func_8001A5D8.c",
+"src": "game/audio/musyx/func_8001A5D8.c",
 "src_sha": "3722a7f9e6a50244efe4339d230339d17c14c47e28935643d71b530d47a06ea8"
 },
 "func_8001A658": {
@@ -3502,7 +3502,7 @@
 "mutants": 8,
 "sites_executed": 216,
 "sites_total": 236,
-"src": "gamecore/wave2/musyx/overrides/func_8001A658.c",
+"src": "game/audio/musyx/func_8001A658.c",
 "src_sha": "0c41a0f1e6e4a4eb7f062e9c70aa96752462e86d02a376aa2326d8acd1583aa3"
 },
 "func_8001B154": {
@@ -3517,7 +3517,7 @@
 "mutants": 2,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_8001B154.c",
+"src": "game/audio/musyx/func_8001B154.c",
 "src_sha": "f0a5a51ce3545838287ad21c7429e5950a6d9e99d36fd0e51382f6e8559720c4"
 },
 "func_8001B1D0": {
@@ -3538,7 +3538,7 @@
 "mutants": 6,
 "sites_executed": 23,
 "sites_total": 23,
-"src": "gamecore/wave2/musyx/gen/func_8001B1D0.c",
+"src": "game/audio/musyx/func_8001B1D0.c",
 "src_sha": "425b6e9791eb0abf25edd4079dd5482f110f01120022fab402320908e1fca8c1"
 },
 "func_8001B29C": {
@@ -3559,7 +3559,7 @@
 "mutants": 8,
 "sites_executed": 24,
 "sites_total": 24,
-"src": "gamecore/wave2/musyx/gen/func_8001B29C.c",
+"src": "game/audio/musyx/func_8001B29C.c",
 "src_sha": "e4fe75c93d58b4200258f71854d93ec6e8fcfb39b6a8a9f740b6d33a120591ac"
 },
 "func_8001B3A0": {
@@ -3580,7 +3580,7 @@
 "mutants": 8,
 "sites_executed": 24,
 "sites_total": 24,
-"src": "gamecore/wave2/musyx/gen/func_8001B3A0.c",
+"src": "game/audio/musyx/func_8001B3A0.c",
 "src_sha": "704f11b00c85ecf5d44cb1984e8618ea03616be4ae08eff0f6e0925ddeb3d87e"
 },
 "func_8001B4A4": {
@@ -3601,7 +3601,7 @@
 "mutants": 8,
 "sites_executed": 34,
 "sites_total": 34,
-"src": "gamecore/wave2/musyx/gen/func_8001B4A4.c",
+"src": "game/audio/musyx/func_8001B4A4.c",
 "src_sha": "63758fcd01fe972948ab204bff738ffd7121d7f66c0a223130988ca3fac35dfc"
 },
 "func_8001B744": {
@@ -3613,7 +3613,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/gen/func_8001B744.c",
+"src": "game/audio/musyx/func_8001B744.c",
 "src_sha": "58708802f57d36957f57f8cbaaac73b3283bf89d95115c396650c4f2dcb3e0f6"
 },
 "func_8001B7C0": {
@@ -3634,7 +3634,7 @@
 "mutants": 8,
 "sites_executed": 24,
 "sites_total": 24,
-"src": "gamecore/wave2/musyx/gen/func_8001B7C0.c",
+"src": "game/audio/musyx/func_8001B7C0.c",
 "src_sha": "6f611ad8343c8af70f274687c4ab002e88a16bd6e9db101f4cdc10124d2ddd00"
 },
 "func_8001B8C4": {
@@ -3655,7 +3655,7 @@
 "mutants": 7,
 "sites_executed": 15,
 "sites_total": 15,
-"src": "gamecore/wave2/musyx/gen/func_8001B8C4.c",
+"src": "game/audio/musyx/func_8001B8C4.c",
 "src_sha": "5e31a0f668d36749917e7aa833ff93f8791d443359abb3135786ed0bd9fb0ca4"
 },
 "func_8001B9F8": {
@@ -3676,7 +3676,7 @@
 "mutants": 6,
 "sites_executed": 150,
 "sites_total": 150,
-"src": "gamecore/wave2/musyx/gen/func_8001B9F8.c",
+"src": "game/audio/musyx/func_8001B9F8.c",
 "src_sha": "6fecae09b9729d91513faf6d09e4f5fb678232a0feafa5078e972c1321b72946"
 },
 "func_8001BDB8": {
@@ -3697,7 +3697,7 @@
 "mutants": 7,
 "sites_executed": 12,
 "sites_total": 12,
-"src": "gamecore/wave2/musyx/gen/func_8001BDB8.c",
+"src": "game/audio/musyx/func_8001BDB8.c",
 "src_sha": "7821fc50ea7aa5f5239b1f65f27c58a18fcd12d13a0f977dc2df33c5ae543f55"
 },
 "func_8001BE14": {
@@ -3718,7 +3718,7 @@
 "mutants": 6,
 "sites_executed": 28,
 "sites_total": 130,
-"src": "gamecore/wave2/musyx/gen/func_8001BE14.c",
+"src": "game/audio/musyx/func_8001BE14.c",
 "src_sha": "0de675493826cf3eb4c867980ff8fce1b77a7cad611f999d6d6e2c991b25c42f"
 },
 "func_8001C19C": {
@@ -3736,7 +3736,7 @@
 "mutants": 3,
 "sites_executed": 5,
 "sites_total": 5,
-"src": "gamecore/wave2/musyx/gen/func_8001C19C.c",
+"src": "game/audio/musyx/func_8001C19C.c",
 "src_sha": "6d40c679be2acfb29be9c45d52b9b48197f84b0ccdd0158168e4ee60d50dfe8c"
 },
 "func_8001C1D8": {
@@ -3757,7 +3757,7 @@
 "mutants": 8,
 "sites_executed": 140,
 "sites_total": 140,
-"src": "gamecore/wave2/musyx/gen/func_8001C1D8.c",
+"src": "game/audio/musyx/func_8001C1D8.c",
 "src_sha": "503ac615482ea03edfd01ff5ab95cbf30f9b31c28f5193034b32861ad3b048f6"
 },
 "func_8001C390": {
@@ -3776,7 +3776,7 @@
 "mutants": 6,
 "sites_executed": 6,
 "sites_total": 6,
-"src": "gamecore/wave2/musyx/overrides/func_8001C390.c",
+"src": "game/audio/musyx/func_8001C390.c",
 "src_sha": "a09a11dadaa1e426707b83b8f67daf2d1324cecbb9772617274bc54eb9ea3df3"
 },
 "func_8001C3CC": {
@@ -3797,7 +3797,7 @@
 "mutants": 7,
 "sites_executed": 114,
 "sites_total": 114,
-"src": "gamecore/wave2/musyx/gen/func_8001C3CC.c",
+"src": "game/audio/musyx/func_8001C3CC.c",
 "src_sha": "e3c7b26c22393676d812cd32d8590fcefc9587409ba2d0058553739583a624cc"
 },
 "func_8001C508": {
@@ -3818,7 +3818,7 @@
 "mutants": 7,
 "sites_executed": 16,
 "sites_total": 16,
-"src": "gamecore/wave2/musyx/gen/func_8001C508.c",
+"src": "game/audio/musyx/func_8001C508.c",
 "src_sha": "975754280d7322a65f2dfa58a373c93fe3968a7e3ce599c767726f2004de8805"
 },
 "func_8001C860": {
@@ -3839,7 +3839,7 @@
 "mutants": 8,
 "sites_executed": 107,
 "sites_total": 107,
-"src": "gamecore/wave2/musyx/overrides/func_8001C860.c",
+"src": "game/audio/musyx/func_8001C860.c",
 "src_sha": "3d6a96e4c38f62146cc291725163e44bbe5552a881f49680bd6c7c2bcd269132"
 },
 "func_8001CC9C": {
@@ -3853,7 +3853,7 @@
 "mutants": 0,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_8001CC9C.c",
+"src": "game/audio/musyx/func_8001CC9C.c",
 "src_sha": "3de76e79b93bd89993617f5f6c55ed49f68dfd0adebc99b22f4c4b2920b67fa8"
 },
 "func_8001CCC0": {
@@ -3867,7 +3867,7 @@
 "mutants": 1,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_8001CCC0.c",
+"src": "game/audio/musyx/func_8001CCC0.c",
 "src_sha": "f0e02a9eb3009358757e318d47fb6126b155c38fe933fec58c86ce0456606145"
 },
 "func_8001CCDC": {
@@ -3888,7 +3888,7 @@
 "mutants": 8,
 "sites_executed": 21,
 "sites_total": 21,
-"src": "gamecore/wave2/musyx/gen/func_8001CCDC.c",
+"src": "game/audio/musyx/func_8001CCDC.c",
 "src_sha": "ddb76e0650b99921ce1ea7615c583575455da347ba3c7b5ec1fbef6d755acb0c"
 },
 "func_8001D084": {
@@ -3909,7 +3909,7 @@
 "mutants": 5,
 "sites_executed": 27,
 "sites_total": 27,
-"src": "gamecore/wave2/musyx/gen/func_8001D084.c",
+"src": "game/audio/musyx/func_8001D084.c",
 "src_sha": "ba6ef173e9b6d36a6c626044f717bc29ae15eaba448840ab6d03d8b2cf89e1ff"
 },
 "func_8001D4CC": {
@@ -3923,7 +3923,7 @@
 "mutants": 0,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_8001D4CC.c",
+"src": "game/audio/musyx/func_8001D4CC.c",
 "src_sha": "8a9c3418c2089f766cf1fccf3763b8ca72114be841982d440a14536dab3a9bbf"
 },
 "func_8001D578": {
@@ -3939,7 +3939,7 @@
 "mutants": 2,
 "sites_executed": 3,
 "sites_total": 3,
-"src": "gamecore/wave2/musyx/gen/func_8001D578.c",
+"src": "game/audio/musyx/func_8001D578.c",
 "src_sha": "762d5c8b771cee676f6b67fea9c39d8eef8cb8a128960b9272032afda8801d91"
 },
 "func_8001D928": {
@@ -3951,7 +3951,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/gen/func_8001D928.c",
+"src": "game/audio/musyx/func_8001D928.c",
 "src_sha": "24eb8497ce03da201140273855359145480a4d9a71f2af8ca34a34dd3778f029"
 },
 "func_8001D944": {
@@ -3972,7 +3972,7 @@
 "mutants": 7,
 "sites_executed": 61,
 "sites_total": 61,
-"src": "gamecore/wave2/musyx/gen/func_8001D944.c",
+"src": "game/audio/musyx/func_8001D944.c",
 "src_sha": "b11a9eaf60f32a3ef39450c6f926c7c425ba888c927405570258a3a62fa0549a"
 },
 "func_8001DA74": {
@@ -3993,7 +3993,7 @@
 "mutants": 5,
 "sites_executed": 73,
 "sites_total": 73,
-"src": "gamecore/wave2/musyx/gen/func_8001DA74.c",
+"src": "game/audio/musyx/func_8001DA74.c",
 "src_sha": "dc7ca1ef174d586e2d970caf321b9d0b0c96b53e434316e836e82339ae0974b7"
 },
 "func_8001DC08": {
@@ -4014,7 +4014,7 @@
 "mutants": 8,
 "sites_executed": 76,
 "sites_total": 76,
-"src": "gamecore/wave2/musyx/gen/func_8001DC08.c",
+"src": "game/audio/musyx/func_8001DC08.c",
 "src_sha": "60f32417e92c6096707baa4da83747cd0641c1f54ecd5c32613f3eeb60e9368a"
 },
 "func_8001DDE0": {
@@ -4035,7 +4035,7 @@
 "mutants": 7,
 "sites_executed": 102,
 "sites_total": 114,
-"src": "gamecore/wave2/musyx/gen/func_8001DDE0.c",
+"src": "game/audio/musyx/func_8001DDE0.c",
 "src_sha": "1dd1deff929785c8372256bd857611fc7bc0b87816c80403b0ea8fa2f565ccf2"
 },
 "func_8001E0C0": {
@@ -4047,7 +4047,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/gen/func_8001E0C0.c",
+"src": "game/audio/musyx/func_8001E0C0.c",
 "src_sha": "cc022857b824c19b3093175f743d0004636f2f2e3b4dae87709da49ca88dceab"
 },
 "func_8001E0E0": {
@@ -4068,7 +4068,7 @@
 "mutants": 7,
 "sites_executed": 105,
 "sites_total": 105,
-"src": "gamecore/wave2/musyx/gen/func_8001E0E0.c",
+"src": "game/audio/musyx/func_8001E0E0.c",
 "src_sha": "7c10043c210722887ca7ab02b0cd29320e4e6dc40ee632205a5a3f1bccb5f63d"
 },
 "func_8001E440": {
@@ -4082,7 +4082,7 @@
 "mutants": 1,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_8001E440.c",
+"src": "game/audio/musyx/func_8001E440.c",
 "src_sha": "90a69be8f4b1c0f382bfc9b92bb9d7d7fcd19e39ce9e9ebb250b25a65d5bd269"
 },
 "func_8001E50C": {
@@ -4103,7 +4103,7 @@
 "mutants": 8,
 "sites_executed": 12,
 "sites_total": 12,
-"src": "gamecore/wave2/musyx/gen/func_8001E50C.c",
+"src": "game/audio/musyx/func_8001E50C.c",
 "src_sha": "6c688935e06f1f664aa192ae660e9d18085282ce58826f7d26d07ca4df1afdef"
 },
 "func_8001E688": {
@@ -4115,7 +4115,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/gen/func_8001E688.c",
+"src": "game/audio/musyx/func_8001E688.c",
 "src_sha": "56237315b2c01cb94744d3f61104b914f7968c9dce3ca12e44902cec528afa55"
 },
 "func_8001E790": {
@@ -4129,7 +4129,7 @@
 "mutants": 1,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_8001E790.c",
+"src": "game/audio/musyx/func_8001E790.c",
 "src_sha": "b5755feb089e988b756f12beef6c2e9cf8bae386354fe7935b655e0f9aa72d8f"
 },
 "func_8001E7BC": {
@@ -4150,7 +4150,7 @@
 "mutants": 4,
 "sites_executed": 17,
 "sites_total": 17,
-"src": "gamecore/wave2/musyx/gen/func_8001E7BC.c",
+"src": "game/audio/musyx/func_8001E7BC.c",
 "src_sha": "412a093d44c8a84bf0662e5cfa9475b00434c9b33c9962c65510f9fc951af7ff"
 },
 "func_8001E864": {
@@ -4171,7 +4171,7 @@
 "mutants": 8,
 "sites_executed": 12,
 "sites_total": 12,
-"src": "gamecore/wave2/musyx/gen/func_8001E864.c",
+"src": "game/audio/musyx/func_8001E864.c",
 "src_sha": "d60d683a04c6cd8714f168f1bbaeaa04b97547e0084a584df51964abd4ad1780"
 },
 "func_8001E930": {
@@ -4185,7 +4185,7 @@
 "mutants": 1,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_8001E930.c",
+"src": "game/audio/musyx/func_8001E930.c",
 "src_sha": "566902ce0d1c3f18f695a67deaab77b2a12e54e412d76fa7e33abd4d377a60ba"
 },
 "func_8001E940": {
@@ -4199,7 +4199,7 @@
 "mutants": 1,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_8001E940.c",
+"src": "game/audio/musyx/func_8001E940.c",
 "src_sha": "edbbfd2219a15b05668622d755514e7ef74226d043cd7ef7c9b4b23178e0063e"
 },
 "func_8001E9A0": {
@@ -4211,7 +4211,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/gen/func_8001E9A0.c",
+"src": "game/audio/musyx/func_8001E9A0.c",
 "src_sha": "1f41d366c5e82364d141db1999797a195346cb1b11042c5bbdba7a212e3840b9"
 },
 "func_8001E9B0": {
@@ -4232,7 +4232,7 @@
 "mutants": 6,
 "sites_executed": 14,
 "sites_total": 14,
-"src": "gamecore/wave2/musyx/gen/func_8001E9B0.c",
+"src": "game/audio/musyx/func_8001E9B0.c",
 "src_sha": "ace9f7d2a2901233a6bbee21b2d8e8b43d5323813766f7702050f35044f9687d"
 },
 "func_8001EAA0": {
@@ -4253,7 +4253,7 @@
 "mutants": 7,
 "sites_executed": 9,
 "sites_total": 9,
-"src": "gamecore/wave2/musyx/gen/func_8001EAA0.c",
+"src": "game/audio/musyx/func_8001EAA0.c",
 "src_sha": "04a78a459872d873ddd45b2df8afd62bd5dbc00fc9cf4d471ee797eb0ad5074d"
 },
 "func_8001EAEC": {
@@ -4269,7 +4269,7 @@
 "mutants": 3,
 "sites_executed": 3,
 "sites_total": 3,
-"src": "gamecore/wave2/musyx/gen/func_8001EAEC.c",
+"src": "game/audio/musyx/func_8001EAEC.c",
 "src_sha": "7317e149db3e1333baedff09602270ab7c399a61b3e284e824068650b2347063"
 },
 "func_8001EB10": {
@@ -4290,7 +4290,7 @@
 "mutants": 8,
 "sites_executed": 97,
 "sites_total": 97,
-"src": "gamecore/wave2/musyx/gen/func_8001EB10.c",
+"src": "game/audio/musyx/func_8001EB10.c",
 "src_sha": "7cd5b23d28b848b6dec5af5bb4fdf7bde0868bd30d15167f4904c5f67aee9380"
 },
 "func_8001ECE0": {
@@ -4311,7 +4311,7 @@
 "mutants": 7,
 "sites_executed": 33,
 "sites_total": 33,
-"src": "gamecore/wave2/musyx/gen/func_8001ECE0.c",
+"src": "game/audio/musyx/func_8001ECE0.c",
 "src_sha": "26ada78f109950a23af175b3fab6d4aa3a79231778aceb3b52a0ad6e383700e8"
 },
 "func_8001EDF4": {
@@ -4328,7 +4328,7 @@
 "mutants": 4,
 "sites_executed": 4,
 "sites_total": 4,
-"src": "gamecore/wave2/musyx/gen/func_8001EDF4.c",
+"src": "game/audio/musyx/func_8001EDF4.c",
 "src_sha": "9910e1fd68b3d53e666a9516603860d0e6fa030d1b8bfae44bbe27845364e166"
 },
 "func_8001EE34": {
@@ -4349,7 +4349,7 @@
 "mutants": 8,
 "sites_executed": 9,
 "sites_total": 9,
-"src": "gamecore/wave2/musyx/gen/func_8001EE34.c",
+"src": "game/audio/musyx/func_8001EE34.c",
 "src_sha": "eab0a36268805a84190d039a339b145291e3d2cbc9773ffe21eb22f4a460aab2"
 },
 "func_8001EE9C": {
@@ -4370,7 +4370,7 @@
 "mutants": 8,
 "sites_executed": 70,
 "sites_total": 78,
-"src": "gamecore/wave2/musyx/gen/func_8001EE9C.c",
+"src": "game/audio/musyx/func_8001EE9C.c",
 "src_sha": "5bc49deef8e5ddbb491cf4fbb2ede0895a612544993186cbea9aa228b77408f5"
 },
 "func_8001EF8C": {
@@ -4391,7 +4391,7 @@
 "mutants": 8,
 "sites_executed": 80,
 "sites_total": 80,
-"src": "gamecore/wave2/musyx/gen/func_8001EF8C.c",
+"src": "game/audio/musyx/func_8001EF8C.c",
 "src_sha": "dd577a101040504514520e56343d315891332cd013e79254020e0624fe143751"
 },
 "func_8001F13C": {
@@ -4412,7 +4412,7 @@
 "mutants": 5,
 "sites_executed": 95,
 "sites_total": 101,
-"src": "gamecore/wave2/musyx/overrides/func_8001F13C.c",
+"src": "game/audio/musyx/func_8001F13C.c",
 "src_sha": "92c33b781cb0203c4c43297249a133366a2ab34d4b8f278373dbbc1ad98c5486"
 },
 "func_8001F6EC": {
@@ -4433,7 +4433,7 @@
 "mutants": 5,
 "sites_executed": 34,
 "sites_total": 38,
-"src": "gamecore/wave2/musyx/gen/func_8001F6EC.c",
+"src": "game/audio/musyx/func_8001F6EC.c",
 "src_sha": "53a246bee1e4aa9f695226c0517ba9effa161095e0696532dfd6cf950d0e0900"
 },
 "func_8001F7EC": {
@@ -4454,7 +4454,7 @@
 "mutants": 6,
 "sites_executed": 28,
 "sites_total": 28,
-"src": "gamecore/wave2/musyx/gen/func_8001F7EC.c",
+"src": "game/audio/musyx/func_8001F7EC.c",
 "src_sha": "2fc11de9d2e9c6ae1dfb22c631c4b2aa7174ff8a98ba98100f29e280665b7256"
 },
 "func_8001F864": {
@@ -4466,7 +4466,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/gen/func_8001F864.c",
+"src": "game/audio/musyx/func_8001F864.c",
 "src_sha": "397f8f6dadcd9a36507f7f94c48ce2d638d927c96b5d776487b494128b8cc9ee"
 },
 "func_8001F898": {
@@ -4487,7 +4487,7 @@
 "mutants": 7,
 "sites_executed": 11,
 "sites_total": 11,
-"src": "gamecore/wave2/musyx/gen/func_8001F898.c",
+"src": "game/audio/musyx/func_8001F898.c",
 "src_sha": "bc49f461b9d9f6769525d6c8c9fb21548c0983374adb1b234904171d2467621f"
 },
 "func_8001F9D0": {
@@ -4504,7 +4504,7 @@
 "mutants": 4,
 "sites_executed": 4,
 "sites_total": 4,
-"src": "gamecore/wave2/musyx/gen/func_8001F9D0.c",
+"src": "game/audio/musyx/func_8001F9D0.c",
 "src_sha": "cb00f759af69cd007b5c4d58371c2972ac9daec2c9f7b8752c5495e921ddb981"
 },
 "func_8001FA18": {
@@ -4525,7 +4525,7 @@
 "mutants": 7,
 "sites_executed": 18,
 "sites_total": 18,
-"src": "gamecore/wave2/musyx/gen/func_8001FA18.c",
+"src": "game/audio/musyx/func_8001FA18.c",
 "src_sha": "b4a5b0c459fdea886d119819e2e0d91255cb640d2fb0e11f2c92c2efb3de4e6e"
 },
 "func_8001FAE4": {
@@ -4546,7 +4546,7 @@
 "mutants": 7,
 "sites_executed": 22,
 "sites_total": 22,
-"src": "gamecore/wave2/musyx/gen/func_8001FAE4.c",
+"src": "game/audio/musyx/func_8001FAE4.c",
 "src_sha": "8dc23a083053f6b5b29f4579c10e328db4694c72876f7bd955b2b573e684ee2f"
 },
 "func_8001FE58": {
@@ -4560,7 +4560,7 @@
 "mutants": 0,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_8001FE58.c",
+"src": "game/audio/musyx/func_8001FE58.c",
 "src_sha": "ad231e0b341174ce6f0fa70f2bcb29771fae6a2d9aec6f5fe72b9ab5280ee025"
 },
 "func_8001FEA4": {
@@ -4574,7 +4574,7 @@
 "mutants": 0,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_8001FEA4.c",
+"src": "game/audio/musyx/func_8001FEA4.c",
 "src_sha": "8d52ed075b28a38b5717bc21d204376b585b85a1116f478fa18e9d2cc0e355c6"
 },
 "func_8001FF4C": {
@@ -4588,7 +4588,7 @@
 "mutants": 0,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_8001FF4C.c",
+"src": "game/audio/musyx/func_8001FF4C.c",
 "src_sha": "7bd39a4026b205c7479a2c269088c1c8818f46a9435b57bf60d3d6f3ee517403"
 },
 "func_8001FFA0": {
@@ -4602,7 +4602,7 @@
 "mutants": 0,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_8001FFA0.c",
+"src": "game/audio/musyx/func_8001FFA0.c",
 "src_sha": "05860a27a57b5c63d2cbb502e2b7ed7898a307648e1f1be88efe29866a3e2df3"
 },
 "func_8001FFF4": {
@@ -4616,7 +4616,7 @@
 "mutants": 0,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_8001FFF4.c",
+"src": "game/audio/musyx/func_8001FFF4.c",
 "src_sha": "61378b2f973ecabbd9a01e6952e4e7e078c051a97939b7f9e743ea9d6d49532e"
 },
 "func_80020174": {
@@ -4630,7 +4630,7 @@
 "mutants": 0,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_80020174.c",
+"src": "game/audio/musyx/func_80020174.c",
 "src_sha": "58c9340cfa8c0cb5b4fb73cba6df1ec86f721e43d3758c9e98e8565a78803754"
 },
 "func_800201D0": {
@@ -4644,7 +4644,7 @@
 "mutants": 1,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_800201D0.c",
+"src": "game/audio/musyx/func_800201D0.c",
 "src_sha": "9f24083be621b6195eb31267ad6f773a91d8927ed36a4150444776838fbe5f94"
 },
 "func_80020274": {
@@ -4658,7 +4658,7 @@
 "mutants": 0,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_80020274.c",
+"src": "game/audio/musyx/func_80020274.c",
 "src_sha": "577bb3ab1971616af713f80e951512435b05629d9e48a203cc47b8304ed4dced"
 },
 "func_800202C4": {
@@ -4676,7 +4676,7 @@
 "mutants": 4,
 "sites_executed": 5,
 "sites_total": 5,
-"src": "gamecore/wave2/musyx/gen/func_800202C4.c",
+"src": "game/audio/musyx/func_800202C4.c",
 "src_sha": "83fc29deb841687ab6c0d9e72da28c11d037430fa6ceb75c98ece9e437a8c925"
 },
 "func_8002043C": {
@@ -4690,7 +4690,7 @@
 "mutants": 0,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_8002043C.c",
+"src": "game/audio/musyx/func_8002043C.c",
 "src_sha": "6a2640427656e06de0c40027481ef79698690f90645363c126fbe8bd49e32c05"
 },
 "func_80020494": {
@@ -4704,7 +4704,7 @@
 "mutants": 0,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/gen/func_80020494.c",
+"src": "game/audio/musyx/func_80020494.c",
 "src_sha": "1170d1cce7c959826a047668971cd554baeb330d5f917cd4f35afde32bbccd4f"
 },
 "func_80020518": {
@@ -4716,7 +4716,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/gen/func_80020518.c",
+"src": "game/audio/musyx/func_80020518.c",
 "src_sha": "65a6f226d908530d281fac4940efecbbb1e74d1668ba64925b46898e0dec756d"
 },
 "func_80020598": {
@@ -4728,7 +4728,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/gen/func_80020598.c",
+"src": "game/audio/musyx/func_80020598.c",
 "src_sha": "068c77fa5055b4a3bdaa1352c9a2355641dfa7657f187b0786c05e82ed722dec"
 },
 "func_800205E4": {
@@ -4740,7 +4740,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/overrides/func_800205E4.c",
+"src": "game/audio/musyx/func_800205E4.c",
 "src_sha": "0de01864a103d06edc9d5a55373b4957cdaf1c7f909ea99c2dc383ff375b1052"
 },
 "func_80020610": {
@@ -4761,7 +4761,7 @@
 "mutants": 8,
 "sites_executed": 11,
 "sites_total": 11,
-"src": "gamecore/wave2/musyx/gen/func_80020610.c",
+"src": "game/audio/musyx/func_80020610.c",
 "src_sha": "276b9b1e9a10d6ba45adc513fb450e926316786d5f1524bfb45b52d7bda32131"
 },
 "func_800206AC": {
@@ -4782,7 +4782,7 @@
 "mutants": 8,
 "sites_executed": 11,
 "sites_total": 11,
-"src": "gamecore/wave2/musyx/gen/func_800206AC.c",
+"src": "game/audio/musyx/func_800206AC.c",
 "src_sha": "5d2669d92f869009ed47c676c748757c3215b726301b4b7c49f82c18d9980ad1"
 },
 "func_80020820": {
@@ -4803,7 +4803,7 @@
 "mutants": 8,
 "sites_executed": 13,
 "sites_total": 13,
-"src": "gamecore/wave2/musyx/gen/func_80020820.c",
+"src": "game/audio/musyx/func_80020820.c",
 "src_sha": "29450cc161c7c1c363d4e5726f869c867f636eb528efe7fb99d5604ff77eadf0"
 },
 "func_80020A04": {
@@ -4824,7 +4824,7 @@
 "mutants": 8,
 "sites_executed": 109,
 "sites_total": 109,
-"src": "gamecore/wave2/musyx/gen/func_80020A04.c",
+"src": "game/audio/musyx/func_80020A04.c",
 "src_sha": "f84fd0f09299293585584fb73206e8e65a3e318b7547829d067dd3ab7be1e35f"
 },
 "func_80020DA8": {
@@ -4845,7 +4845,7 @@
 "mutants": 7,
 "sites_executed": 72,
 "sites_total": 72,
-"src": "gamecore/wave2/musyx/gen/func_80020DA8.c",
+"src": "game/audio/musyx/func_80020DA8.c",
 "src_sha": "84aefde7ed53783231099c6a7fe24627efbbfb2ab33ee0051fac914f6f58901d"
 },
 "func_80020F4C": {
@@ -4865,7 +4865,7 @@
 "mutants": 7,
 "sites_executed": 7,
 "sites_total": 7,
-"src": "gamecore/wave2/musyx/gen/func_80020F4C.c",
+"src": "game/audio/musyx/func_80020F4C.c",
 "src_sha": "917ae2d2a47b5a7d3f2518cf65f20a44ccaf1d4f6ffce6a7f2dc3ab1c649ad40"
 },
 "func_80020F98": {
@@ -4886,7 +4886,7 @@
 "mutants": 6,
 "sites_executed": 9,
 "sites_total": 9,
-"src": "gamecore/wave2/musyx/gen/func_80020F98.c",
+"src": "game/audio/musyx/func_80020F98.c",
 "src_sha": "a918e43b8c87cfa7a9f18a6c5e15a0ec547f7c7d9cfb07274ecee86609d7b2da"
 },
 "func_80020FDC": {
@@ -4906,7 +4906,7 @@
 "mutants": 7,
 "sites_executed": 7,
 "sites_total": 7,
-"src": "gamecore/wave2/musyx/gen/func_80020FDC.c",
+"src": "game/audio/musyx/func_80020FDC.c",
 "src_sha": "c5576f1a32343833924a0856830840d250f5fe4f0ef1a6d8ffdd5d3d7544faa6"
 },
 "func_80021028": {
@@ -4927,7 +4927,7 @@
 "mutants": 6,
 "sites_executed": 9,
 "sites_total": 9,
-"src": "gamecore/wave2/musyx/gen/func_80021028.c",
+"src": "game/audio/musyx/func_80021028.c",
 "src_sha": "da6ca00e1624ea3a0a0b9725fe0093463628b40888f4bb54d28a46dce9165037"
 },
 "func_8002106C": {
@@ -4948,7 +4948,7 @@
 "mutants": 8,
 "sites_executed": 324,
 "sites_total": 324,
-"src": "gamecore/wave2/musyx/gen/func_8002106C.c",
+"src": "game/audio/musyx/func_8002106C.c",
 "src_sha": "f6cc69193e5097fec14bf10034ef489e2134d7d183971a7801dd4eae87952760"
 },
 "func_80021150": {
@@ -4969,7 +4969,7 @@
 "mutants": 5,
 "sites_executed": 86,
 "sites_total": 86,
-"src": "gamecore/wave2/musyx/gen/func_80021150.c",
+"src": "game/audio/musyx/func_80021150.c",
 "src_sha": "7f0229bf6706ce5d3f6d60ae26bde3ac697d1a6ab6cc668690a36fff2daa7f58"
 },
 "func_80021428": {
@@ -4984,7 +4984,7 @@
 "mutants": 2,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_80021428.c",
+"src": "game/audio/musyx/func_80021428.c",
 "src_sha": "ac04df7f6db560f30f9ed2ba083a149b18892b5c1a86f5b2ab5983fc832302ac"
 },
 "func_80021448": {
@@ -4999,7 +4999,7 @@
 "mutants": 2,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_80021448.c",
+"src": "game/audio/musyx/func_80021448.c",
 "src_sha": "993208c48426e66d550793ad66e916d00d4da741e7fa51e0781ce89c2aba652f"
 },
 "func_80021468": {
@@ -5014,7 +5014,7 @@
 "mutants": 2,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_80021468.c",
+"src": "game/audio/musyx/func_80021468.c",
 "src_sha": "8af7f6d31d02b25f577128d63a2139c3053b744179351b20d18b73d55dcabd36"
 },
 "func_80021488": {
@@ -5029,7 +5029,7 @@
 "mutants": 2,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_80021488.c",
+"src": "game/audio/musyx/func_80021488.c",
 "src_sha": "689f8ebdc3033e6e523b76f489c3e9eff95c91e15d5d3856f6e9f4af9fe031d6"
 },
 "func_800214A8": {
@@ -5044,7 +5044,7 @@
 "mutants": 2,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_800214A8.c",
+"src": "game/audio/musyx/func_800214A8.c",
 "src_sha": "9119d4620dadb6bf2f94b260956815373acf29d1883a819d813d04b5c2e97901"
 },
 "func_800214C8": {
@@ -5059,7 +5059,7 @@
 "mutants": 2,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_800214C8.c",
+"src": "game/audio/musyx/func_800214C8.c",
 "src_sha": "1b9a009484878e3afc46595210af5fbda4816542d9d1f66f5587ffef9ef6a45e"
 },
 "func_800214E8": {
@@ -5074,7 +5074,7 @@
 "mutants": 2,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_800214E8.c",
+"src": "game/audio/musyx/func_800214E8.c",
 "src_sha": "24b97908aa24ce07544c6d32b0d21eea5447f8d932f9ac1efb7f3f2cf5b9fbfc"
 },
 "func_80021508": {
@@ -5089,7 +5089,7 @@
 "mutants": 2,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_80021508.c",
+"src": "game/audio/musyx/func_80021508.c",
 "src_sha": "d7715f06f617de891d9a33b6914ec24aa22198e708b1f16c3300135f3c071b99"
 },
 "func_80021528": {
@@ -5104,7 +5104,7 @@
 "mutants": 2,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_80021528.c",
+"src": "game/audio/musyx/func_80021528.c",
 "src_sha": "0765cda33beefb60ced09a0ae024df1bb6daacf60aeca883e4e4fd3df1ac4945"
 },
 "func_80021548": {
@@ -5116,7 +5116,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/gen/func_80021548.c",
+"src": "game/audio/musyx/func_80021548.c",
 "src_sha": "f7ff4c6c915741e6f7c67884f404cb582a62b557d7732966114dac91b2ce0407"
 },
 "func_800215A8": {
@@ -5137,7 +5137,7 @@
 "mutants": 6,
 "sites_executed": 22,
 "sites_total": 22,
-"src": "gamecore/wave2/musyx/gen/func_800215A8.c",
+"src": "game/audio/musyx/func_800215A8.c",
 "src_sha": "b47e2097b5f0ef28d568a0e1540900e128245f9b0b1479d33ebd47a896ac9f1d"
 },
 "func_8002165C": {
@@ -5158,7 +5158,7 @@
 "mutants": 6,
 "sites_executed": 12,
 "sites_total": 12,
-"src": "gamecore/wave2/musyx/gen/func_8002165C.c",
+"src": "game/audio/musyx/func_8002165C.c",
 "src_sha": "a15dd888d3c8c84c061ad7accd9e7f85d1ba990db37e800a1688c6229678dca2"
 },
 "func_80021700": {
@@ -5179,7 +5179,7 @@
 "mutants": 8,
 "sites_executed": 8,
 "sites_total": 8,
-"src": "gamecore/wave2/musyx/gen/func_80021700.c",
+"src": "game/audio/musyx/func_80021700.c",
 "src_sha": "6765e5ea6f895c6b8bffdef7af645d66b4a2f527eeff5e209ffb7d8396de4f23"
 },
 "func_80021764": {
@@ -5200,7 +5200,7 @@
 "mutants": 8,
 "sites_executed": 29,
 "sites_total": 29,
-"src": "gamecore/wave2/musyx/gen/func_80021764.c",
+"src": "game/audio/musyx/func_80021764.c",
 "src_sha": "db317354d8b2e09a8d74a887a1f7ad5ae34b0267046fa68dd74fa680dd385ea2"
 },
 "func_800217E4": {
@@ -5221,7 +5221,7 @@
 "mutants": 8,
 "sites_executed": 25,
 "sites_total": 25,
-"src": "gamecore/wave2/musyx/gen/func_800217E4.c",
+"src": "game/audio/musyx/func_800217E4.c",
 "src_sha": "3fb7246af0aceea3b80cb08526b4c94c214dec6ab8a7cf1e620f4213a55a6174"
 },
 "func_80021844": {
@@ -5242,7 +5242,7 @@
 "mutants": 8,
 "sites_executed": 41,
 "sites_total": 41,
-"src": "gamecore/wave2/musyx/gen/func_80021844.c",
+"src": "game/audio/musyx/func_80021844.c",
 "src_sha": "e68b6ed32deedb5d4741e8cf1c879cb48906e300778441817bcaa6bf97ba1d79"
 },
 "func_800218CC": {
@@ -5263,7 +5263,7 @@
 "mutants": 8,
 "sites_executed": 9,
 "sites_total": 9,
-"src": "gamecore/wave2/musyx/gen/func_800218CC.c",
+"src": "game/audio/musyx/func_800218CC.c",
 "src_sha": "1ddd8204ce703728d2cd87276a1e1c9ba89f3cf9665bfd2ff8457a92038c843b"
 },
 "func_8002193C": {
@@ -5284,7 +5284,7 @@
 "mutants": 5,
 "sites_executed": 80,
 "sites_total": 80,
-"src": "gamecore/wave2/musyx/gen/func_8002193C.c",
+"src": "game/audio/musyx/func_8002193C.c",
 "src_sha": "4a275d0d9f3f439b5440211c274987d59715691d7c56a7454287e2fc846c3fcf"
 },
 "func_80021B9C": {
@@ -5299,7 +5299,7 @@
 "mutants": 2,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_80021B9C.c",
+"src": "game/audio/musyx/func_80021B9C.c",
 "src_sha": "b52bf12e376ad92edfb4c2b9d287caa1d18740a6aed7bca93d48f93725dad217"
 },
 "func_80021BC0": {
@@ -5311,7 +5311,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/gen/func_80021BC0.c",
+"src": "game/audio/musyx/func_80021BC0.c",
 "src_sha": "caacce48ec855b756e22bf89f9164c462e6d483c928ab284e3eca2cb7d66f3ac"
 },
 "func_80021BF0": {
@@ -5332,7 +5332,7 @@
 "mutants": 6,
 "sites_executed": 16,
 "sites_total": 16,
-"src": "gamecore/wave2/musyx/gen/func_80021BF0.c",
+"src": "game/audio/musyx/func_80021BF0.c",
 "src_sha": "0f2ecfa2f63b181ad416785ee5b3b46a3644ee70951ad14bd6437cb3f199b1b7"
 },
 "func_80021C58": {
@@ -5353,7 +5353,7 @@
 "mutants": 6,
 "sites_executed": 22,
 "sites_total": 22,
-"src": "gamecore/wave2/musyx/gen/func_80021C58.c",
+"src": "game/audio/musyx/func_80021C58.c",
 "src_sha": "c328f7b1f4f53d833303d755a8ee8fe489a67e59540f80e15afbc7a3032d5d3c"
 },
 "func_80021CDC": {
@@ -5374,7 +5374,7 @@
 "mutants": 6,
 "sites_executed": 22,
 "sites_total": 22,
-"src": "gamecore/wave2/musyx/gen/func_80021CDC.c",
+"src": "game/audio/musyx/func_80021CDC.c",
 "src_sha": "b163db222d77bd27877ef077688fc5180101db5bb029c8891ae056363f56e1d9"
 },
 "func_80021D5C": {
@@ -5395,7 +5395,7 @@
 "mutants": 6,
 "sites_executed": 24,
 "sites_total": 24,
-"src": "gamecore/wave2/musyx/gen/func_80021D5C.c",
+"src": "game/audio/musyx/func_80021D5C.c",
 "src_sha": "ecd9c16bb5bb865a55109237eead9069d6687c0c2c60ca5f62bfc19871235e0e"
 },
 "func_80021DF8": {
@@ -5416,7 +5416,7 @@
 "mutants": 5,
 "sites_executed": 20,
 "sites_total": 20,
-"src": "gamecore/wave2/musyx/gen/func_80021DF8.c",
+"src": "game/audio/musyx/func_80021DF8.c",
 "src_sha": "6276654a473b846dfec519c6f373fe41ab20375ebbdee23bec17032b7ba569f1"
 },
 "func_80021E74": {
@@ -5437,7 +5437,7 @@
 "mutants": 6,
 "sites_executed": 23,
 "sites_total": 23,
-"src": "gamecore/wave2/musyx/gen/func_80021E74.c",
+"src": "game/audio/musyx/func_80021E74.c",
 "src_sha": "cea0f88f784efcec33bd786d7e6f61214673f785f8db7e9b56c09a0b930d19e0"
 },
 "func_80021F08": {
@@ -5458,7 +5458,7 @@
 "mutants": 6,
 "sites_executed": 15,
 "sites_total": 15,
-"src": "gamecore/wave2/musyx/gen/func_80021F08.c",
+"src": "game/audio/musyx/func_80021F08.c",
 "src_sha": "9c741829f8272974a1795ea43f0242b1a26b9b4856c3fdad4492d62846b48acf"
 },
 "func_80021F68": {
@@ -5475,7 +5475,7 @@
 "mutants": 4,
 "sites_executed": 4,
 "sites_total": 4,
-"src": "gamecore/wave2/musyx/gen/func_80021F68.c",
+"src": "game/audio/musyx/func_80021F68.c",
 "src_sha": "b3fb7836a9cb789fc9ef18bc465d27a5910e6aa9219f9678d80cf40fd778b09b"
 },
 "func_80021F84": {
@@ -5496,7 +5496,7 @@
 "mutants": 6,
 "sites_executed": 64,
 "sites_total": 64,
-"src": "gamecore/wave2/musyx/gen/func_80021F84.c",
+"src": "game/audio/musyx/func_80021F84.c",
 "src_sha": "fb7dc6fbfe76366a67d1edfa831c18ce08a51c9ec620b2d54eb74246a4a60b76"
 },
 "func_80022160": {
@@ -5517,7 +5517,7 @@
 "mutants": 4,
 "sites_executed": 65,
 "sites_total": 79,
-"src": "gamecore/wave2/musyx/gen/func_80022160.c",
+"src": "game/audio/musyx/func_80022160.c",
 "src_sha": "5887fc3cb7aaf9868a5cb7b178ee58520459d05c4d5aa9f6a976def8e292014c"
 },
 "func_80022324": {
@@ -5538,7 +5538,7 @@
 "mutants": 6,
 "sites_executed": 14,
 "sites_total": 14,
-"src": "gamecore/wave2/musyx/gen/func_80022324.c",
+"src": "game/audio/musyx/func_80022324.c",
 "src_sha": "1bbeac24b3f18d4086f369d28c678a2998156aeeb92da374d2de188690387943"
 },
 "func_800223D0": {
@@ -5559,7 +5559,7 @@
 "mutants": 7,
 "sites_executed": 15,
 "sites_total": 15,
-"src": "gamecore/wave2/musyx/gen/func_800223D0.c",
+"src": "game/audio/musyx/func_800223D0.c",
 "src_sha": "583766c6ddd3597f1edeec5ffa598272dd0ee1ad0b470ef8de7d4890fa9c2049"
 },
 "func_8002243C": {
@@ -5578,7 +5578,7 @@
 "mutants": 4,
 "sites_executed": 6,
 "sites_total": 6,
-"src": "gamecore/wave2/musyx/gen/func_8002243C.c",
+"src": "game/audio/musyx/func_8002243C.c",
 "src_sha": "783019a88f26743c0e126778dc174b40829274540e569f22993c0c59f3018dce"
 },
 "func_8002245C": {
@@ -5599,7 +5599,7 @@
 "mutants": 7,
 "sites_executed": 11,
 "sites_total": 11,
-"src": "gamecore/wave2/musyx/gen/func_8002245C.c",
+"src": "game/audio/musyx/func_8002245C.c",
 "src_sha": "d99b47936e4feaa08339285a1bc18ff55fedefc5f04a2e0c86ab563549c4910b"
 },
 "func_800224B0": {
@@ -5620,7 +5620,7 @@
 "mutants": 6,
 "sites_executed": 17,
 "sites_total": 17,
-"src": "gamecore/wave2/musyx/gen/func_800224B0.c",
+"src": "game/audio/musyx/func_800224B0.c",
 "src_sha": "8e7fb037f555f8f3ce6f10b810b2188f550bc5a5849bfa81aa2039159c6fc214"
 },
 "func_80022514": {
@@ -5641,7 +5641,7 @@
 "mutants": 4,
 "sites_executed": 10,
 "sites_total": 10,
-"src": "gamecore/wave2/musyx/gen/func_80022514.c",
+"src": "game/audio/musyx/func_80022514.c",
 "src_sha": "456af9668ab47c2c9e707355996c562a2cdc2ec4edce8459fd68f1d5c9409e7a"
 },
 "func_80022580": {
@@ -5658,7 +5658,7 @@
 "mutants": 2,
 "sites_executed": 4,
 "sites_total": 4,
-"src": "gamecore/wave2/musyx/gen/func_80022580.c",
+"src": "game/audio/musyx/func_80022580.c",
 "src_sha": "128ae46eafaa7c4c9b9ec9f8432b965450fa6560df791e3558de61647d332a10"
 },
 "func_800225AC": {
@@ -5679,7 +5679,7 @@
 "mutants": 5,
 "sites_executed": 10,
 "sites_total": 10,
-"src": "gamecore/wave2/musyx/gen/func_800225AC.c",
+"src": "game/audio/musyx/func_800225AC.c",
 "src_sha": "d699b360b658b2f99db387126c7cd0249c31060f8fb8cee7162c5130aada9ec2"
 },
 "func_800225DC": {
@@ -5700,7 +5700,7 @@
 "mutants": 6,
 "sites_executed": 12,
 "sites_total": 12,
-"src": "gamecore/wave2/musyx/gen/func_800225DC.c",
+"src": "game/audio/musyx/func_800225DC.c",
 "src_sha": "0d3fd0af13be052f61646bb37ffe55c4f824ab0b5f6161efa7ad6535358b5678"
 },
 "func_800225FC": {
@@ -5721,7 +5721,7 @@
 "mutants": 7,
 "sites_executed": 24,
 "sites_total": 24,
-"src": "gamecore/wave2/musyx/gen/func_800225FC.c",
+"src": "game/audio/musyx/func_800225FC.c",
 "src_sha": "07038ef8099ad9dcb79d2ea354857e965dc969c85903ed1153fc1c196cc16368"
 },
 "func_80022678": {
@@ -5742,7 +5742,7 @@
 "mutants": 6,
 "sites_executed": 49,
 "sites_total": 49,
-"src": "gamecore/wave2/musyx/gen/func_80022678.c",
+"src": "game/audio/musyx/func_80022678.c",
 "src_sha": "32de3d46458bb44ee9f2854bd131b81a57c6562eece8645caf33e9c5709442ac"
 },
 "func_8002279C": {
@@ -5763,7 +5763,7 @@
 "mutants": 7,
 "sites_executed": 42,
 "sites_total": 42,
-"src": "gamecore/wave2/musyx/gen/func_8002279C.c",
+"src": "game/audio/musyx/func_8002279C.c",
 "src_sha": "08d2856b3d0761b1cb5c533130cfdf5179d67294d3838bda8210b20bc9e3fd64"
 },
 "func_80022874": {
@@ -5784,7 +5784,7 @@
 "mutants": 6,
 "sites_executed": 61,
 "sites_total": 61,
-"src": "gamecore/wave2/musyx/gen/func_80022874.c",
+"src": "game/audio/musyx/func_80022874.c",
 "src_sha": "c629335e3f93633e0cb0b1776a5f60c1a023d0102279316b31aec94828c00a5f"
 },
 "func_80022A40": {
@@ -5799,7 +5799,7 @@
 "mutants": 2,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_80022A40.c",
+"src": "game/audio/musyx/func_80022A40.c",
 "src_sha": "75657a1a81ef31e02e5dbc74a971709142a6eb5471b8e3301dd6f7fe68fd8604"
 },
 "func_80022A78": {
@@ -5814,7 +5814,7 @@
 "mutants": 2,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_80022A78.c",
+"src": "game/audio/musyx/func_80022A78.c",
 "src_sha": "ad01ae37b469a75a2897752be6b55c746d4b0896fa04a41cc658748ef6c476a6"
 },
 "func_80022A98": {
@@ -5835,7 +5835,7 @@
 "mutants": 5,
 "sites_executed": 64,
 "sites_total": 71,
-"src": "gamecore/wave2/musyx/gen/func_80022A98.c",
+"src": "game/audio/musyx/func_80022A98.c",
 "src_sha": "2c658b463094bff96e1071e86160e7cfd0f8a9d811121b63e61565f36fd1307f"
 },
 "func_80022C58": {
@@ -5856,7 +5856,7 @@
 "mutants": 4,
 "sites_executed": 25,
 "sites_total": 25,
-"src": "gamecore/wave2/musyx/gen/func_80022C58.c",
+"src": "game/audio/musyx/func_80022C58.c",
 "src_sha": "a370dee9e6b16bfd6926de3a3883224a663ec793a9701c8f0cf2ceb71bb6d755"
 },
 "func_80022CD4": {
@@ -5877,7 +5877,7 @@
 "mutants": 8,
 "sites_executed": 52,
 "sites_total": 52,
-"src": "gamecore/wave2/musyx/gen/func_80022CD4.c",
+"src": "game/audio/musyx/func_80022CD4.c",
 "src_sha": "4245c3b2ce62f1df92a8a4c40b1aa98053d2a4184bd9520bffc61eb9adf41588"
 },
 "func_80022F24": {
@@ -5898,7 +5898,7 @@
 "mutants": 3,
 "sites_executed": 43,
 "sites_total": 43,
-"src": "gamecore/wave2/musyx/gen/func_80022F24.c",
+"src": "game/audio/musyx/func_80022F24.c",
 "src_sha": "b611d4d2555d96cc52d51415cd978feb2e2b156053197375a94a558d4e72912c"
 },
 "func_8002300C": {
@@ -5919,7 +5919,7 @@
 "mutants": 6,
 "sites_executed": 35,
 "sites_total": 35,
-"src": "gamecore/wave2/musyx/gen/func_8002300C.c",
+"src": "game/audio/musyx/func_8002300C.c",
 "src_sha": "ba471ad8e903ec56e82e28b740998efbd762fc77cee09bbd4258d05f7377af9a"
 },
 "func_800230B0": {
@@ -5940,7 +5940,7 @@
 "mutants": 8,
 "sites_executed": 26,
 "sites_total": 26,
-"src": "gamecore/wave2/musyx/gen/func_800230B0.c",
+"src": "game/audio/musyx/func_800230B0.c",
 "src_sha": "674d178c97cd45db2810b01d2d41cb61bc5449e2da3d6766c60e6c9af673b1dd"
 },
 "func_80023190": {
@@ -5961,7 +5961,7 @@
 "mutants": 5,
 "sites_executed": 13,
 "sites_total": 13,
-"src": "gamecore/wave2/musyx/gen/func_80023190.c",
+"src": "game/audio/musyx/func_80023190.c",
 "src_sha": "1548f13aa98d17e9826b92627de519b829bc58ee45e0007a8c7562bb57c32b2b"
 },
 "func_8002321C": {
@@ -5982,7 +5982,7 @@
 "mutants": 8,
 "sites_executed": 19,
 "sites_total": 19,
-"src": "gamecore/wave2/musyx/gen/func_8002321C.c",
+"src": "game/audio/musyx/func_8002321C.c",
 "src_sha": "ad1bfffabab04ee692fbb10d8aded1081e5dbfc322d1b978da3350709766a4d1"
 },
 "func_800232A4": {
@@ -6003,7 +6003,7 @@
 "mutants": 6,
 "sites_executed": 47,
 "sites_total": 47,
-"src": "gamecore/wave2/musyx/gen/func_800232A4.c",
+"src": "game/audio/musyx/func_800232A4.c",
 "src_sha": "e876516fcaf290c854efe984322619dd720e832bb33028725d3f3a217f6d33f9"
 },
 "func_800233B0": {
@@ -6024,7 +6024,7 @@
 "mutants": 6,
 "sites_executed": 47,
 "sites_total": 47,
-"src": "gamecore/wave2/musyx/gen/func_800233B0.c",
+"src": "game/audio/musyx/func_800233B0.c",
 "src_sha": "84476846f09b84737dca542f38f08bf32f7dceaf0c121ba436d15436e72b79d1"
 },
 "func_80023520": {
@@ -6039,7 +6039,7 @@
 "mutants": 2,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_80023520.c",
+"src": "game/audio/musyx/func_80023520.c",
 "src_sha": "da3209dc6968f9af8329138356de0e20fbd03c5bff43ec85011c701c1098d817"
 },
 "func_80023544": {
@@ -6051,7 +6051,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/gen/func_80023544.c",
+"src": "game/audio/musyx/func_80023544.c",
 "src_sha": "5b1af77d1d328243a2ab1c9110398af290275680c4858cf27db41dc82bdb6c46"
 },
 "func_80023564": {
@@ -6072,7 +6072,7 @@
 "mutants": 3,
 "sites_executed": 54,
 "sites_total": 54,
-"src": "gamecore/wave2/musyx/gen/func_80023564.c",
+"src": "game/audio/musyx/func_80023564.c",
 "src_sha": "eacf654611d67957aee59c7403fdb74c2224114574e711288fbb8041f50aea2a"
 },
 "func_80023710": {
@@ -6087,7 +6087,7 @@
 "mutants": 2,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_80023710.c",
+"src": "game/audio/musyx/func_80023710.c",
 "src_sha": "5373e81d508a1bb05301e57d9e8af82f4f0a39cc6c2510f04e06b44bd5f02630"
 },
 "func_80023734": {
@@ -6108,7 +6108,7 @@
 "mutants": 6,
 "sites_executed": 12,
 "sites_total": 12,
-"src": "gamecore/wave2/musyx/gen/func_80023734.c",
+"src": "game/audio/musyx/func_80023734.c",
 "src_sha": "e49bf1d21e2b975ef2f83ca3695051f301635be56f87529910aecdfcef295342"
 },
 "func_80023754": {
@@ -6129,7 +6129,7 @@
 "mutants": 4,
 "sites_executed": 47,
 "sites_total": 47,
-"src": "gamecore/wave2/musyx/gen/func_80023754.c",
+"src": "game/audio/musyx/func_80023754.c",
 "src_sha": "06bf44da7dfdd1f098e844631675d0c0353112312ee96ac4cdc0f94f62b10b53"
 },
 "func_80023818": {
@@ -6144,7 +6144,7 @@
 "mutants": 2,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_80023818.c",
+"src": "game/audio/musyx/func_80023818.c",
 "src_sha": "1125a67938f27124ec94f6503f7b4f580ca957f634b6f182f1f38a4b25264d7d"
 },
 "func_80023844": {
@@ -6159,7 +6159,7 @@
 "mutants": 2,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_80023844.c",
+"src": "game/audio/musyx/func_80023844.c",
 "src_sha": "ed68b6b8732a1765bff9eae9a046e86e5b5327692cc6387447b105504886ffc1"
 },
 "func_80023870": {
@@ -6174,7 +6174,7 @@
 "mutants": 2,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_80023870.c",
+"src": "game/audio/musyx/func_80023870.c",
 "src_sha": "dda09530add6b4a2a5f809d7d27dc9e855c6ac90b3b6fb07c3380f108a7f9efe"
 },
 "func_8002389C": {
@@ -6189,7 +6189,7 @@
 "mutants": 2,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_8002389C.c",
+"src": "game/audio/musyx/func_8002389C.c",
 "src_sha": "53a99f8589a11f8ae16f56686dd68d7b971e91555706cdd0712dd4735b0cb9ad"
 },
 "func_800238C8": {
@@ -6204,7 +6204,7 @@
 "mutants": 2,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_800238C8.c",
+"src": "game/audio/musyx/func_800238C8.c",
 "src_sha": "8a2591748b80083ccd6a72e1c046939a3631c7babbebf5a15b119c825960b9c8"
 },
 "func_800238F4": {
@@ -6219,7 +6219,7 @@
 "mutants": 2,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_800238F4.c",
+"src": "game/audio/musyx/func_800238F4.c",
 "src_sha": "ca851ddf41778c537fb101de6a4e5ca1ab9fcc43908107b1cb9e17d85806c6c5"
 },
 "func_80023920": {
@@ -6234,7 +6234,7 @@
 "mutants": 2,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_80023920.c",
+"src": "game/audio/musyx/func_80023920.c",
 "src_sha": "8b0e05e6bf01ec69b570808e34dc56a2308d18b157efe4437c9a03f3e201532b"
 },
 "func_8002394C": {
@@ -6249,7 +6249,7 @@
 "mutants": 2,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_8002394C.c",
+"src": "game/audio/musyx/func_8002394C.c",
 "src_sha": "1b337ef51dbd8a003c44c40c00e7b94939aab2bb7df2a159586917909035467d"
 },
 "func_80023978": {
@@ -6264,7 +6264,7 @@
 "mutants": 2,
 "sites_executed": 2,
 "sites_total": 2,
-"src": "gamecore/wave2/musyx/gen/func_80023978.c",
+"src": "game/audio/musyx/func_80023978.c",
 "src_sha": "6393fa045033d108000862708789487eb70583def5b3d7a927ec887979116dce"
 },
 "func_800239A4": {
@@ -6285,7 +6285,7 @@
 "mutants": 4,
 "sites_executed": 46,
 "sites_total": 46,
-"src": "gamecore/wave2/musyx/gen/func_800239A4.c",
+"src": "game/audio/musyx/func_800239A4.c",
 "src_sha": "aafcc1fdb1ec7d3875ea1fde951a88c1b6141d38346beb73b593defc6c550cd6"
 },
 "func_80023AD4": {
@@ -6306,7 +6306,7 @@
 "mutants": 7,
 "sites_executed": 10,
 "sites_total": 10,
-"src": "gamecore/wave2/musyx/gen/func_80023AD4.c",
+"src": "game/audio/musyx/func_80023AD4.c",
 "src_sha": "3ca59b45bafdd888834c857ff901a5955d4af34572a8f76d4804cedba13507c7"
 },
 "func_80023B50": {
@@ -6327,7 +6327,7 @@
 "mutants": 8,
 "sites_executed": 8,
 "sites_total": 8,
-"src": "gamecore/wave2/musyx/gen/func_80023B50.c",
+"src": "game/audio/musyx/func_80023B50.c",
 "src_sha": "7efc009e40c77d000f4e0128d86e7c46be6539428b35c896b0148810a3483e01"
 },
 "func_80023BDC": {
@@ -6348,7 +6348,7 @@
 "mutants": 6,
 "sites_executed": 21,
 "sites_total": 21,
-"src": "gamecore/wave2/musyx/gen/func_80023BDC.c",
+"src": "game/audio/musyx/func_80023BDC.c",
 "src_sha": "1e1cb91b85dc76684cec939ab00e061a256dd47469b2f0f6778c4fd6b6aff391"
 },
 "func_80023D70": {
@@ -6369,7 +6369,7 @@
 "mutants": 4,
 "sites_executed": 12,
 "sites_total": 12,
-"src": "gamecore/wave2/musyx/gen/func_80023D70.c",
+"src": "game/audio/musyx/func_80023D70.c",
 "src_sha": "4bf2616b05ca15def445c427f483523d5e220f02be70d9945ed459904a219417"
 },
 "func_80023DB8": {
@@ -6390,7 +6390,7 @@
 "mutants": 6,
 "sites_executed": 20,
 "sites_total": 20,
-"src": "gamecore/wave2/musyx/gen/func_80023DB8.c",
+"src": "game/audio/musyx/func_80023DB8.c",
 "src_sha": "72c78d8050de52e6c05b0170044ad7f83bdcb20ee3fc1f27f547793c0a3fe49a"
 },
 "func_80023E9C": {
@@ -6411,7 +6411,7 @@
 "mutants": 8,
 "sites_executed": 114,
 "sites_total": 119,
-"src": "gamecore/wave2/musyx/overrides/func_80023E9C.c",
+"src": "game/audio/musyx/func_80023E9C.c",
 "src_sha": "8da2455850805e19d4fc6ce68847c6f11da2a12090e39c28e248e9b5816c7242"
 },
 "func_80024988": {
@@ -6432,7 +6432,7 @@
 "mutants": 8,
 "sites_executed": 60,
 "sites_total": 62,
-"src": "gamecore/wave2/musyx/gen/func_80024988.c",
+"src": "game/audio/musyx/func_80024988.c",
 "src_sha": "60d0cc73e55a01abc7e231491b30fde7dedab2dc36bde579a794d09f3d890d36"
 },
 "func_80024BF0": {
@@ -6453,7 +6453,7 @@
 "mutants": 5,
 "sites_executed": 108,
 "sites_total": 108,
-"src": "gamecore/wave2/musyx/gen/func_80024BF0.c",
+"src": "game/audio/musyx/func_80024BF0.c",
 "src_sha": "9d1b9d497a8fe47b93557f0e57f6b3463711b4000a779102f91f8f41a62548d7"
 },
 "func_80024C9C": {
@@ -6474,7 +6474,7 @@
 "mutants": 6,
 "sites_executed": 23,
 "sites_total": 23,
-"src": "gamecore/wave2/musyx/gen/func_80024C9C.c",
+"src": "game/audio/musyx/func_80024C9C.c",
 "src_sha": "a83f4a6becd033279125833740e82aa578372dafc838624560ce8f8cdcbee8d4"
 },
 "func_800250AC": {
@@ -6486,7 +6486,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/gen/func_800250AC.c",
+"src": "game/audio/musyx/func_800250AC.c",
 "src_sha": "6dc9a63ce841d2108bfdbd6e6247927dad7709f49e276cbb41869fbf696440fe"
 },
 "func_8002517C": {
@@ -6498,7 +6498,7 @@
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
-"src": "gamecore/wave2/musyx/overrides/func_8002517C.c",
+"src": "game/audio/musyx/func_8002517C.c",
 "src_sha": "af0a5489f286fee5b71745509f3025e74c072f68b02b751d3eca74dee5bc41aa"
 },
 "func_80025EB0": {
@@ -6519,7 +6519,7 @@
 "mutants": 8,
 "sites_executed": 42,
 "sites_total": 42,
-"src": "gamecore/wave2/musyx/gen/func_80025EB0.c",
+"src": "game/audio/musyx/func_80025EB0.c",
 "src_sha": "a4c2afb336cd6e9d28fddbb029dd9fdd92df21f662346d1ffaa9225d9249a9eb"
 },
 "func_80026360": {
@@ -6540,7 +6540,7 @@
 "mutants": 8,
 "sites_executed": 16,
 "sites_total": 17,
-"src": "gamecore/wave2/musyx/overrides/func_80026360.c",
+"src": "game/audio/musyx/func_80026360.c",
 "src_sha": "84f67536a3e566c0b5dadc13a8faf03cd8e1b82f582f9b1b13497ffec333731f"
 },
 "func_80026558": {
@@ -6559,7 +6559,7 @@
 "mutants": 6,
 "sites_executed": 6,
 "sites_total": 6,
-"src": "gamecore/wave2/musyx/overrides/func_80026558.c",
+"src": "game/audio/musyx/func_80026558.c",
 "src_sha": "c99f5d4431ee25c2bc131a77302effa98ca1a92ff503f94c1db96e60b3e52c98"
 },
 "func_80026640": {
@@ -6580,7 +6580,7 @@
 "mutants": 7,
 "sites_executed": 40,
 "sites_total": 40,
-"src": "gamecore/wave2/musyx/overrides/func_80026640.c",
+"src": "game/audio/musyx/func_80026640.c",
 "src_sha": "6a582447c594a1b4ef5dcaa884c6da0c9a95f307fad0eeaa3a6385d14737f1a9"
 },
 "func_800268D0": {
@@ -6601,7 +6601,7 @@
 "mutants": 7,
 "sites_executed": 59,
 "sites_total": 59,
-"src": "gamecore/wave2/musyx/overrides/func_800268D0.c",
+"src": "game/audio/musyx/func_800268D0.c",
 "src_sha": "04a4c5a85869098798a242298e7b817a96cb91726107ce1693c97a5a904b8e71"
 },
 "func_800277D0": {
@@ -6622,7 +6622,7 @@
 "mutants": 8,
 "sites_executed": 27,
 "sites_total": 27,
-"src": "gamecore/wave2/musyx/overrides/func_800277D0.c",
+"src": "game/audio/musyx/func_800277D0.c",
 "src_sha": "543554b88af5d0b6ac2d73369297e9f1307f0f2f74dcd7bd872a348001db35a1"
 },
 "func_800278C4": {
@@ -6643,7 +6643,7 @@
 "mutants": 8,
 "sites_executed": 31,
 "sites_total": 31,
-"src": "gamecore/wave2/musyx/overrides/func_800278C4.c",
+"src": "game/audio/musyx/func_800278C4.c",
 "src_sha": "98083b0efac4e9b97f26903a3b83e70ed5aa78d9bd64026a9ceca4d7a1041b49"
 },
 "func_80027B44": {
@@ -6664,7 +6664,7 @@
 "mutants": 7,
 "sites_executed": 47,
 "sites_total": 47,
-"src": "gamecore/wave2/musyx/overrides/func_80027B44.c",
+"src": "game/audio/musyx/func_80027B44.c",
 "src_sha": "b404a59e149a18dd9dfdc44ee38e93c848870d14994d484081f892159eb0a3f1"
 },
 "func_8002C5E0": {
@@ -6678,7 +6678,7 @@
 "mutants": 1,
 "sites_executed": 1,
 "sites_total": 1,
-"src": "gamecore/wave2/musyx/overrides/func_8002C5E0.c",
+"src": "game/libultra/func_8002C5E0.c",
 "src_sha": "bb08e2fe2c326eee4070ee7cd3e47badabb4f8e725274009c8866b16ee0f07c5"
 },
 "func_80096130": {
@@ -6699,7 +6699,7 @@
 "mutants": 7,
 "sites_executed": 14,
 "sites_total": 14,
-"src": "gamecore/wave2/musyx/overrides/func_80096130.c",
+"src": "game/memory/func_80096130.c",
 "src_sha": "99ab0a8e1c959bdce196c762b0f1afa2bcbacdf103c2286abf408109f653fac9"
 },
 "func_800992AC": {
@@ -6942,7 +6942,7 @@
 "mutants": 223,
 "sites_executed": 230,
 "sites_total": 236,
-"src": "gamecore/wave2/musyx/overrides/func_800992AC.c",
+"src": "game/audio/func_800992AC.c",
 "src_sha": "bd41b1c3aa508d678b7b8da309616d1fed33e769e94aa3e521b59b0a8411d21c"
 },
 "func_800A5D34": {
@@ -6986,7 +6986,7 @@
 "mutants": 31,
 "sites_executed": 31,
 "sites_total": 31,
-"src": "gamecore/wave2/musyx/overrides/func_800A5D34.c",
+"src": "game/audio/func_800A5D34.c",
 "src_sha": "9adbf0600ef054e0168730f1f7106c1a8277807164100b8fc98426003c10b86b"
 },
 "func_800B0EA0": {
@@ -7007,7 +7007,7 @@
 "mutants": 8,
 "sites_executed": 12,
 "sites_total": 12,
-"src": "gamecore/wave2/musyx/gen/func_800B0EA0.c",
+"src": "game/render/func_800B0EA0.c",
 "src_sha": "860ec3bb516cce9124ebf39dbaaa9f9d43b362c2b7ed5775e0a0a1a2ef4e744c"
 },
 "func_800B3704": {
@@ -7028,7 +7028,7 @@
 "mutants": 8,
 "sites_executed": 31,
 "sites_total": 31,
-"src": "gamecore/wave2/musyx/gen/func_800B3704.c",
+"src": "game/hud/func_800B3704.c",
 "src_sha": "28584d0c52afd01198313cad22105c176c2e7dc331fc674523535b5e9add8e21"
 },
 "func_800B59F0": {
@@ -7049,7 +7049,7 @@
 "mutants": 8,
 "sites_executed": 407,
 "sites_total": 407,
-"src": "gamecore/wave2/musyx/gen/func_800B59F0.c",
+"src": "game/render/func_800B59F0.c",
 "src_sha": "97b389fb0a1fd5c73e3507e57c5aacc46e6cb88de53270c2bc5ec00ad2369310"
 },
 "func_800F7F3C": {
@@ -7070,7 +7070,7 @@
 "mutants": 5,
 "sites_executed": 241,
 "sites_total": 241,
-"src": "gamecore/wave2/musyx/gen/func_800F7F3C.c",
+"src": "game/frontend/func_800F7F3C.c",
 "src_sha": "3d25f0317ce97a76733d6db159face48785c130536e42df81cd9b7eda86013a9"
 },
 "func_800F857C": {
@@ -7091,7 +7091,7 @@
 "mutants": 7,
 "sites_executed": 42,
 "sites_total": 42,
-"src": "gamecore/wave2/musyx/gen/func_800F857C.c",
+"src": "game/frontend/func_800F857C.c",
 "src_sha": "5d0cc9e48a975a70add751f072bde524bd1f68426d36f64918f39cfd6cfbda48"
 },
 "inflate_io_wait": {
@@ -7109,7 +7109,7 @@
 "mutants": 4,
 "sites_executed": 5,
 "sites_total": 5,
-"src": "gamecore/wave2/musyx/gen/inflate_io_wait.c",
+"src": "game/inflate/inflate_io_wait.c",
 "src_sha": "28703e6d4f519ab5ad38ee5f251a2b96fd2a45318a57aa1f29aa91955e68044b"
 },
 "music_control": {
@@ -7130,7 +7130,7 @@
 "mutants": 6,
 "sites_executed": 122,
 "sites_total": 162,
-"src": "gamecore/wave2/musyx/gen/music_control.c",
+"src": "game/audio/music_control.c",
 "src_sha": "264b7ea93d21859f5741ad76f49b5cfd0da693160202ae37aa2fca65bdced485"
 },
 "music_seq_load": {
@@ -7151,7 +7151,7 @@
 "mutants": 8,
 "sites_executed": 243,
 "sites_total": 252,
-"src": "gamecore/wave2/musyx/gen/music_seq_load.c",
+"src": "game/cars/music_seq_load.c",
 "src_sha": "996c85f3666a341c70357c7e4127261658ea537e87d22689652de588fb786d91"
 },
 "osAiSetFrequency": {
@@ -7171,7 +7171,7 @@
 "mutants": 6,
 "sites_executed": 7,
 "sites_total": 7,
-"src": "gamecore/wave2/musyx/overrides/osAiSetFrequency.c",
+"src": "game/libultra/osAiSetFrequency.c",
 "src_sha": "eeeb3ede4992c6b4bcafe8547125d5f179a8c6e7308cbe9a36f0aee86697f5bf"
 },
 "sound_bank_unload": {
@@ -7192,7 +7192,7 @@
 "mutants": 8,
 "sites_executed": 82,
 "sites_total": 82,
-"src": "gamecore/wave2/musyx/gen/sound_bank_unload.c",
+"src": "game/audio/sound_bank_unload.c",
 "src_sha": "3788b4ea8e5aded9f8de8f83c9cb6872b168678a1b5639084f4dc44042114f4b"
 },
 "sound_loop_set": {
@@ -7213,7 +7213,7 @@
 "mutants": 8,
 "sites_executed": 13,
 "sites_total": 13,
-"src": "gamecore/wave2/musyx/overrides/sound_loop_set.c",
+"src": "game/audio/sound_loop_set.c",
 "src_sha": "1a490475120c70d2199de6a5d2a14305874cf49f1c0598a2e160a09093f942e8"
 },
 "sound_position_update": {
@@ -7234,7 +7234,7 @@
 "mutants": 8,
 "sites_executed": 71,
 "sites_total": 71,
-"src": "gamecore/wave2/musyx/gen/sound_position_update.c",
+"src": "game/audio/sound_position_update.c",
 "src_sha": "240bd495c48fe0de99f60e2553b1fd97f1da189a1c88e402d9d1bf331f76e49b"
 },
 "sound_priority_set": {
@@ -7255,7 +7255,7 @@
 "mutants": 8,
 "sites_executed": 33,
 "sites_total": 33,
-"src": "gamecore/wave2/musyx/gen/sound_priority_set.c",
+"src": "game/audio/sound_priority_set.c",
 "src_sha": "c7af8ed77ef098fdcb049f61c07140846d688095970150882c2acd94fef9de0d"
 },
 "voice_stop_2": {
@@ -7276,7 +7276,7 @@
 "mutants": 8,
 "sites_executed": 19,
 "sites_total": 19,
-"src": "gamecore/wave2/musyx/overrides/voice_stop_2.c",
+"src": "game/audio/voice_stop_2.c",
 "src_sha": "08c03296a80a36371546e35e636c2822dd478b81b92ec37540ccb1628a8a6188"
 }
 }

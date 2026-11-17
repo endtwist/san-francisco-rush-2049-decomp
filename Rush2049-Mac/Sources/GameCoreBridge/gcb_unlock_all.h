@@ -19,7 +19,7 @@
  *   3. an owed recompute runs in a front-end menu state (MAIN MENU, PLAYERS, SELECT MODE, SELECT TRACK,
  *      car select, CHEATS: never in a race or the results flow) when every active player's profile
  *      handle chain points into RDRAM: the game's own 0x800F2A28 through the port dispatch (pp_call_v).
- *   The game also runs 0x800F2A28 itself when the PLAYERS screen is left (gamecore/boot/boot_players.c)
+ *   The game also runs 0x800F2A28 itself when the PLAYERS screen is left (game/boot/boot_players.c)
  *   and after every race (results flow 0x800F5F90), with the switches already on.
  * Not set: the CHEATS menu switch 0x801164A1 and 0x801148E4 (the backdoor's "do not save the ghost"
  * flag, read by the results flow 0x800F64D4): saving stays exactly as without the option. */

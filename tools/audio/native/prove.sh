@@ -15,7 +15,7 @@
 set -eu
 H=$(cd "$(dirname "$0")" && pwd)
 R=$(cd "$H/../../.." && pwd)
-GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/gamecore-build}
+GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}
 B=$GCB/audio-native/prove
 PY=${PY:-/opt/homebrew/bin/python3.13}
 F=${1:-4500}
@@ -38,7 +38,7 @@ set -e
 AL=$(grep '^ALIGN' "$B/sfd.txt" || true)
 [ -n "$AL" ] || { echo "FAIL: no alignment"; exit 1; }
 FIRST=$(echo "$AL" | awk '{print $2}'); CNT=$(echo "$AL" | awk '{print $3}')
-cc -std=c11 -O2 -o "$B/mixval" "$R/tools/audio/rec/mixval.c" "$R/gamecore/audio/mixer.c" "$R/gamecore/audio/musyx_adpcm.c" -lm
+cc -std=c11 -O2 -o "$B/mixval" "$R/tools/audio/rec/mixval.c" "$R/game/audio/mixer.c" "$R/game/audio/musyx_adpcm.c" -lm
 MIX_WAV_REF="$B/ref22.wav" "$B/mixval" "$B/tasks.bin" 0 1 "$FIRST" "$CNT" | sed 's/^/mixer on the recorded SFDs: /'
 echo "== N64 rate: native22.wav vs the emulator's RSP output =="
 $PY "$H/snr.py" "$B/native22.wav" "$B/ref22.wav"

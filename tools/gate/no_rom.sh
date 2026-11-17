@@ -8,7 +8,7 @@
 # ROM image (*.z64 / *.n64 / *.v64 / *.u27 anywhere), the ROM-derived dev folders
 # (dumps/, sf2049-*, dc-versions/, harness/, /tmp/m64ctl) and Rush2049-Mac/Resources/start
 # (the RAM snapshots). Nothing is renamed, so parallel lanes are not disturbed. Each run
-# writes the cartridge access log (RUSH_CARTLOG, gamecore/core) and runs with the code
+# writes the cartridge access log (RUSH_CARTLOG, game/core) and runs with the code
 # guard (RUSH_GUARD_CODE=1: code pages of the RDRAM mirror are PROT_NONE).
 #
 #  0. sandbox canary: reading the ROM / a snapshot inside the sandbox must fail;
@@ -35,7 +35,7 @@
 # Logs: $GC_BUILD_DIR/gate/no_rom/. Exit 0 iff steps 0-2 and 4 pass (and 3 has no FAIL).
 set -u
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-. "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (gamecore default | game; docs/129)
+. "$ROOT/tools/refactor/tree.sh"   # GC_TREE -> GC (default game; a scratch copy: tools/refactor/tree.sh)
 APP="$ROOT/Rush2049-Mac"
 RES="$APP/Resources"
 : "${GC_BUILD_DIR:?set GC_BUILD_DIR (e.g. /tmp/<key>-build6)}"

@@ -1,7 +1,7 @@
-# gamecore/wave2/musyx/Makefile — wave-2 batch musyx (MusyX + game audio), behavioural-identity ports.
+# game/tests/oracle_musyx/Makefile — wave-2 batch musyx (MusyX + game audio), behavioural-identity ports.
 #   make oracle -> $(BUILD)/oracle : our ports + registry.c + the wave-1 validation runtime
-#                  (rt/oracle_w2.c = wave-1 oracle + `entry` lines; gamecore/ported/rt: mipsi, pp_registry, pp_fallback_rom; compiled
-#                  read-only from that tree) + gamecore/core + rt/hand_stub.c
+#                  (rt/oracle_w2.c = wave-1 oracle + `entry` lines; game/runtime: mipsi, pp_registry, pp_fallback_rom; compiled
+#                  read-only from that tree) + game/core + rt/hand_stub.c
 #   make lib    -> $(BUILD)/libgamecore_w2_musyx.a : ports + registry only (no runtime; the
 #                  integration links it with ported/rt and a fallback of its choice)
 # Sources: sources.mk (tools/port2/musyx/finalize.py).

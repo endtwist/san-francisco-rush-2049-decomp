@@ -1,10 +1,10 @@
 // RenderHLE — frame model (docs/065 sec. 12, "app API").
 //
 // The renderer consumes one interpreted frame as an `RHLEFrame`: the
-// normalized draw list the gamecore F3DEX2 interpreter (gamecore/render)
+// normalized draw list the gamecore F3DEX2 interpreter (game/render)
 // produced. The seam between gamecore (C) and Swift is ONE contiguous blob,
 // the "RDLF" v1 packed frame written by `rdl_pack_frame()` (layout:
-// gamecore/render/rdl_pack.c). The app passes the blob's bytes; nothing here
+// game/render/rdl_pack.c). The app passes the blob's bytes; nothing here
 // imports C headers, parses JSON or touches the file system.
 //
 //   let frame = try RHLEFrame(packed: bytes)        // from rdl_pack_frame

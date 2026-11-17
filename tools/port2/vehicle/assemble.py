@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""assemble.py — gamecore/wave2/vehicle/gen/{registry.c,sources.mk} from the
+"""assemble.py — game/tests/oracle_vehicle/gen/{registry.c,sources.mk} from the
 chosen generated files (gen/<name>.c) and hand overrides (overrides/<name>.c;
 an override replaces gen/<name>.c in the build and the registry)."""
+import sys as _retired_sys
+_retired_sys.exit('retired: this generator wrote the porting-era gen/ and overrides/ directories, which game/ no longer has (docs/133, docs/138). What it produced is ordinary source in game/<subsystem>/ now: edit it there. tools/port/port.py (the transform) still runs on a single function.')
 import glob, os, re
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '../../..'))
-W2 = os.path.join(ROOT, 'gamecore/wave2/vehicle')
+W2 = os.path.join(ROOT, 'game/tests/oracle_vehicle')
 
 
 def main():

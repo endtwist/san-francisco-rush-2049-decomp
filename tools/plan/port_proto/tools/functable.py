@@ -12,7 +12,7 @@ import glob, gzip, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../../../..'))
 DECOMP = os.path.join(ROOT, 'SFRush2049-decomp')
-DUMP = os.path.join(ROOT, 'gamecore/battle/fixtures/race_t1.bin.gz')
+DUMP = os.path.join(ROOT, 'game/battle/fixtures/race_t1.bin.gz')
 
 
 def main():

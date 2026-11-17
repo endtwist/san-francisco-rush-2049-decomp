@@ -33,5 +33,5 @@ ipa 80095800 s0
 # func_8010A7A4 (options-menu row): index $a0 (8010A7BC sll $t7, $a0, 6), x $s1, y $s2, label $s3, value $s4
 # (8010A880 addiu $a0, $s1, -0x69; 8010A874 sll $s0, $s2, 16; 8010A89C move $a2, $s3; 8010A8BC move $a2, $s4).
 func_8010A7A4 a0,s1,s2,s3,s4
-# draw_ui_element (0x800C7110): register parameters $t0, $t1, $t2, the row of gamecore/ported/test/ipa_maps.txt; func_800C813C calls it (cleanup C1, docs/122).
+# draw_ui_element (0x800C7110): register parameters $t0, $t1, $t2, the row of game/tests/oracle/test/ipa_maps.txt; func_800C813C calls it (cleanup C1, docs/122).
 ipa 800C7110 t0,t1,t2

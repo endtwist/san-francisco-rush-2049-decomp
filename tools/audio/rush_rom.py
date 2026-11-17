@@ -15,7 +15,7 @@ Everything here is read from the ROM alone (no RDRAM dumps):
 * decompressed size table: 183 x u32 at 0x8002E580 (boot segment data,
   ROM offset 0x1000 + (0x8002E580 - 0x80000400) = 0x2F180).
 
-rush LZ (func_80004AFC, decompiled 1:1 in gamecore/audio/rush_lz.c):
+rush LZ (func_80004AFC, decompiled 1:1 in game/audio/rush_lz.c):
   flag byte, consumed LSB first; bit 1 = literal byte, bit 0 = match.
   match = 2 bytes a,b: dist = ((a & 0xF0) << 4) | b  (12 bit),
                        len  = (a & 0x0F) + 2.

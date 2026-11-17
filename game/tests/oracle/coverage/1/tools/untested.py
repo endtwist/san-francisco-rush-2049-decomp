@@ -3,8 +3,8 @@
 static callers (prototype callgraph) and their verdicts."""
 import json, os, re, sys, glob
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../../../..'))
-P = os.path.join(ROOT, 'game/ported')
-man = json.load(open(os.path.join(P, 'gen/manifest.json')))['functions']
+P = os.path.join(ROOT, 'game/tests/oracle')
+man = json.load(open(os.path.join(P, 'manifest.json')))['functions']
 cg = json.load(open(os.path.join(ROOT, 'tools/plan/port_proto/callgraph.json')))
 rep = {}
 for l in open(sys.argv[1]).read().splitlines()[1:]:

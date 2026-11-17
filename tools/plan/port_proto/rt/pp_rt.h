@@ -2,7 +2,7 @@
  *
  * Model: N64 pointers are u32 N64 virtual addresses; every memory access is a
  * typed big-endian load/store on one flat RDRAM mirror (`pp_mem`, the same
- * byte image as gamecore/core's gc_rdram and as mipsi_mem). Mem-resident
+ * byte image as game/core's gc_rdram and as mipsi_mem). Mem-resident
  * locals live in a shadow stack frame inside the mirror (PP_FRAME), so a
  * callee that writes through &local sees N64 semantics. Calls to functions
  * that are not in the same generated file go through pp_call_<ret>(), which

@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """dis.py ADDR [NWORDS|fn] [--dump PATH] — MIPS disassembly of game code for the
 boot lane (docs/072). Reads code bytes from a de-swapped 8 MB RDRAM dump
-(default: gamecore/battle/fixtures/race_t1.bin.gz; front-end overlay code needs a
+(default: game/battle/fixtures/race_t1.bin.gz; front-end overlay code needs a
 menu dump, e.g. dumps/m64ctl/rdram_menu.bin after de-swap detection). Function
 names: SFRush2049-decomp/data/rom_symbols.json (facts only) + the production
-dispatch table (gamecore/ported, `dispatch.tsv` in $GC_BUILD_DIR/ported).
+dispatch table (game/runtime, `dispatch.tsv` in $GC_BUILD_DIR/ported).
 Analysis tool only; never part of the game."""
 import gzip, json, os, sys
 import capstone
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
-GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'gamecore')   # the tree: gamecore (reference, default) | game | a path (tools/refactor/tree.sh, docs/129)
+GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'game')   # the tree: game (default) | a path to a scratch copy (tools/refactor/tree.sh)
 GCN = os.path.basename(os.path.normpath(GCT))
 
 

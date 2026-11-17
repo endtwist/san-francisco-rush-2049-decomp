@@ -1,4 +1,4 @@
-/* tools/audio/boot/bootaudio.c — the decompiled boot (gamecore/boot, docs/072) with the audio
+/* tools/audio/boot/bootaudio.c — the decompiled boot (game/boot, docs/072) with the audio
  * path heard: every audio RSP task the game's own scheduler starts goes through the high-level
  * mixer (gc_audio_sp_task_start -> gc_audio_submit_task), the AI buffers the AI thread queues
  * are logged, and the 48 kHz output is written as a WAV (docs/063 sec. 11).

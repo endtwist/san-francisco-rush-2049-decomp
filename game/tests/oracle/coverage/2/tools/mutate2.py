@@ -17,12 +17,19 @@ import concurrent.futures, json, os, random, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 COV = os.path.dirname(HERE)
 ROOT = os.path.abspath(os.path.join(COV, '../../../../..'))
-P = os.path.join(ROOT, 'game/ported')
+P = os.path.join(ROOT, 'game/tests/oracle')
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
+import layout   # noqa: E402  (docs/133)
+
+
+def _ported(rel):
+    """game/ path of a manifest path (relative to the porting-era ported/)"""
+    return layout.path(os.path.join(ROOT, 'game'), 'ported/' + rel)
 TMP = os.environ.get('TMPDIR', '/tmp')
 B = os.path.join(os.environ.get('GC_BUILD_DIR', os.path.join(TMP, 'game-build')), 'ported')
 GROUPS = ["audio", "game_loop", "race", "render", "modes", "ai", "memory_res", "math", "multiplayer", "boot_sched"]
 CFLAGS = ['-O2', '-std=gnu11', '-fwrapv', '-ffp-contract=off', '-fno-strict-aliasing', '-w',
-          '-I', os.path.join(P, 'rt'), '-I', os.path.join(ROOT, 'game/core'), '-I', os.path.join(ROOT, 'game')]
+          '-I', os.path.join(ROOT, 'game/runtime'), '-I', os.path.join(ROOT, 'game/core'), '-I', os.path.join(ROOT, 'game')]
 sys.path.insert(0, os.path.join(ROOT, 'tools/port'))
 from mutate import OPS  # noqa: E402  (same operator set as the stock tool)
 
@@ -30,7 +37,7 @@ from mutate import OPS  # noqa: E402  (same operator set as the stock tool)
 def objs():
     """object set of oracle2 (tools/oracle2/build.sh): stock port objects with
     registry2 (+ held-back ports) in place of gen/registry.o, mipsi2 + oracle2."""
-    srcs = subprocess.run(['make', '-s', '-C', P, 'list'], capture_output=True, text=True).stdout.split()
+    srcs = subprocess.run(['make', '-s', '-C', os.path.join(ROOT, 'game/runtime'), 'list'], capture_output=True, text=True).stdout.split()
     O2 = os.path.join(B, 'cov2', 'oracle2')
     port = [os.path.join(B, 'obj', s[:-2] + '.o') for s in srcs if s != 'gen/registry.c']
     port += [os.path.join(O2, os.path.basename(f.strip())[:-2] + '.o')
@@ -44,7 +51,7 @@ def objs():
 def one(name, man, lc, port, rest, per, cases):
     rec = man[name]
     rel = rec['override_file'] if rec.get('override') else rec['file']
-    src = open(os.path.join(P, rel)).read()
+    src = open(_ported(rel)).read()
     i = src.find(' pp_%s(' % name, src.find('mechanically ported'))
     j = src.find('\nPPRet pp_thunk_%s' % name)
     exe_lines = set(lc.get(name, {}).get('executed', []))
@@ -100,7 +107,7 @@ def one(name, man, lc, port, rest, per, cases):
 def main():
     sys.exit('mutate2.py is RETIRED (docs/059 sec. 10): it relinked the old oracle2 objects '
              '(registry2/mipsi2/oracle2.o), which no longer exist. Use tools/port/mutgate.py '
-             '(gamecore/ported/test.sh --mutation), which covers every gating case file incl. coverage/2.')
+             '(game/tests/oracle/test.sh --mutation), which covers every gating case file incl. coverage/2.')
     a = sys.argv[1:]
     per, jobs = 8, os.cpu_count() or 4
     if '--per' in a:
@@ -112,7 +119,7 @@ def main():
         i = a.index('--cases'); cases_opt = a[i + 1]; del a[i:i + 2]
     if '--out' in a:
         i = a.index('--out'); outf_opt = a[i + 1]; del a[i:i + 2]
-    man = json.load(open(os.path.join(P, 'gen/manifest.json')))['functions']
+    man = json.load(open(os.path.join(P, 'manifest.json')))['functions']
     names = [n for n, r in man.items() if r.get('subsystem') in GROUPS and r.get('compiles')] if '--groups' in a else a
     names = [n for n in names if n not in ('--groups', '--fresh')]
     lc = json.load(open(os.path.join(B, 'cov2', 'linecov.json')))

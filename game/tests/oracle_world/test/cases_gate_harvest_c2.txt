@@ -1,6 +1,6 @@
 # cleanup lane C2 (docs/123): designed lines for the world functions of its scope.
 # func_80100B8C: flag 0x801613E8 == 1 arm; slot_state_setup (0x800B4200) is a logging stub (its resource load is a cartridge DMA the oracle cannot serve), so its argument (13 vs 11) is compared.
-entry func_80100B8C ${ROOT}/gamecore/wave2/world/test/fixtures/func_80100B8C_90.bin.gz ${ROOT}/gamecore/wave2/world/test/fixtures/func_80100B8C_90.regs patch=b:801613E8:1 stub=80097798/5:5A,8009638C/1:0,800B3D18/0:0  # C2: flag == 1 arm, slot_state_setup stubbed
+entry func_80100B8C ${ROOT}/game/tests/oracle_world/test/fixtures/func_80100B8C_90.bin.gz ${ROOT}/game/tests/oracle_world/test/fixtures/func_80100B8C_90.regs patch=b:801613E8:1 stub=80097798/5:5A,8009638C/1:0,800B3D18/0:0  # C2: flag == 1 arm, slot_state_setup stubbed
 entry func_80100B8C ${W2CAP}/init/func_80100B8C_1.bin.gz ${W2CAP}/init/func_80100B8C_1.regs patch=b:801613E8:1 stub=80097798/5:5A,8009638C/1:0,800B3D18/0:0  # C2: flag == 1 arm, slot_state_setup stubbed
 entry func_80105480 ${W2CAP}/screens/func_80105480_0.bin.gz ${W2CAP}/screens/func_80105480_0.regs patch=b:80143F19:1  # C2: state 3, count 1, flag[1] = 1: the loop bound is count (exclusive)
 entry func_80105480 ${W2CAP}/screens/func_80105480_0.bin.gz ${W2CAP}/screens/func_80105480_0.regs patch=h:8014A108:2,b:80143F19:1  # C2: state 3, two players flagged
