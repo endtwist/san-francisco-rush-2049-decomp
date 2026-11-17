@@ -242,7 +242,7 @@ wave1	trk_vidx_decode	0x800AD5D0	track	PASS	VALIDATED	V3	238	238	23	1083	230	2	1
 wave1	trk_poly_mat	0x800AD650	track	PASS	VALIDATED	V3	166	166	23	2910	162	0	9	0	0	100	100	7/7				running	7	1	63	63	0	0			V3
 wave1	trk_polylist_decode	0x800ADCE0	track	PASS	VALIDATED	V3	60	60	23	462	42	0	2	0	4	88	100	8/8				running	8	0	17	17	0	0			V3
 wave1	voice_entity_alloc	0x800AED20	camera	PASS	VALIDATED	V3	67	67	9	489	66	2	1	1	1	100	100	8/8				running	8	0	9	9	0	0			V3
-wave1	voice_play_3d	0x800AED64	camera	PASS	VALIDATED	V3	72	72	13	5881	70	2	26	10	7	93	98	8/8				running	8	0	102	102	0	0			V3
+wave1	voice_play_3d	0x800AED64	camera	PASS	VALIDATED	V3	72	72	13	5881	70	2	26	10	7	93	98	8/8				running	8	0	72	72	0	0			V3
 wave1	voice_play_3d_checked	0x800AEFE0	camera	PASS	VALIDATED	V3	7	7	3	267	3	2	0	1	2	100	97	1/1				running	1	0	1	1	0	0			V3
 wave1	car_effect_pools_init	0x800AF51C	camera	PASS	VALIDATED	V3	6	6	6	6163	6	0	8	1	2	100	100	8/8				running	8	0	31	31	0	0			V3
 wave1	scene_node_create_owned	0x800AF5E0	modes	PASS	VALIDATED	V3	124	124	39	2766	124	2	0	2	2	100	100	6/6				running	6	0	6	6	0	0			V3
