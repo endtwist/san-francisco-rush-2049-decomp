@@ -1,12 +1,12 @@
-/* game/audio/musyx/hwRemoveSample.c — HAND decompilation (MusyX engine residue).
- *   function : hwRemoveSample   ROM addr 0x80014D08   size 12
- *   why      : no C candidate in the matching repo; written from the disassembly
- *              (tools/port2/musyx/mdisasm.py hwRemoveSample).
- *   what     : empty hook that only spills a0/a1 to the caller frame home slots.
+/*
+ * hwRemoveSample — MusyX hardware layer: empty hook, called when a sample
+ * loses its last reference. The N64 build has nothing to unload; the ROM
+ * routine only spills its two arguments.
+ *
+ * ROM: 0x80014D08 (12 bytes)
  */
 #include "pp_rt.h"
 
-/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_hwRemoveSample(u32 a0, u32 a1)
 {
     /* sw a0,0(sp); sw a1,4(sp): spills both arguments to the caller's home slots */

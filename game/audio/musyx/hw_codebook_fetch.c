@@ -1,17 +1,16 @@
-/* game/audio/musyx/hw_codebook_fetch.c — HAND decompilation (MusyX engine residue).
- *   function : hw_codebook_fetch   ROM addr 0x80012234   size 372
- *   why      : no C candidate in the matching repo; written from the disassembly
- *              (tools/port2/musyx/mdisasm.py hw_codebook_fetch).
- *   what     : find-or-allocate the node for id a0 in the doubly linked list at
- *              0x80038344 (nodes: +0 next, +4 prev, +8 value, +0xC id, +0x10 u16 state).
- *              Found: state = 2, return +8. Else take a node from the free list
- *              0x80038348 and push it on the front, or (free list empty) reuse the first
- *              node with state 0 (NULL when none: the ROM then stores through NULL, as
- *              modelled here); mark it (state 2, id), advance the counter 0x80038038 by
- *              12, call dcache_create_dirty_range(*0x8003803C, counter) -> *0x8003803C, append
- *              {0x100, id, value} to the 12-byte record table *0x8003802C[*0x80038028++]
- *              and return the node's +8. The ROM spills a0 to the caller's home slot
- *              (sw a2,0x20(sp) with a 0x20-byte frame) on the allocate path.
+/*
+ * hw_codebook_fetch — MusyX hardware layer: returns the RDRAM copy of a
+ * sample's ADPCM codebook.
+ *
+ * `id` is the codebook's ROM address. A cached node for it gets its
+ * countdown reset to 2 and its buffer is returned. On a miss a node is taken
+ * from the free list (or, if that is empty, the first active node whose
+ * countdown is 0), moved to the head of the active list, and a 12-byte
+ * request {0x100 bytes, ROM address, buffer} is appended to the PI DMA
+ * request list; the buffer is returned straight away and is filled when the
+ * list runs.
+ *
+ * ROM: 0x80012234 (372 bytes)
  */
 #include "pp_rt.h"
 
@@ -22,7 +21,6 @@
 #define NREC     0x80038028u
 #define RECS     0x8003802Cu
 
-/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 u32 pp_hw_codebook_fetch(u32 id)
 {
     u32 head = pp_ld_u32(ACTIVE), n, fr, c, r;

@@ -1,27 +1,21 @@
-/* game/audio/musyx/voiceAllocate.c — HAND decompilation (MusyX voice allocation).
- *   function : voiceAllocate   ROM addr 0x8001F13C   size 1456
- *   why      : no C anywhere in the matching repo; written from the disassembly
- *              (tools/port2/musyx/mdisasm.py voiceAllocate).
- *   what     : voice allocation: (prio u8, max instances u8, id u16, music u8) -> voice
- *              index or -1.  Voices 0x8004BEB8 + 0x1A0 * i (+0x24 flags bit 1 = protected,
- *              +0x28 u32 start time, +0x2E u8 priority, +0x4C u8 music, +0xBA u16 id,
- *              +0xBD u8 busy).  Priority chains: first voice per level u8 [0x80050548 +
- *              level], next level u16 [0x80050648 + 4 * level] (0xFFFF ends), lowest level
- *              u16 0x80050A48, next voice in a level u8 [0x800504C8 + 4 * v + 1] (0xFF ends).
- *              Free list 0x80050440 + 4 * v = {u8 prev, u8 next, u16 free}, head u8
- *              0x800504C0, tail u8 0x800504C1.  Voices in use: music u8 0x800504C2 / sfx u8
- *              0x800504C3 against the limits u8 0x8004FA1A / 0x8004FA19 (total 0x8004FA18).
- *              1. allocation locked (u8 0x8004BE94) -> -1;
- *              2. "class full" = in-use count >= class limit and the limit < total voices;
- *              3. if max instances < class limit: count the voices playing this id (levels
- *                 <= prio first, remembering the oldest unprotected one of the class, then
- *                 the rest); at the limit the oldest same-id voice is taken (or -1);
- *              4. else take the free-list head (unless the class is full) or steal the
- *                 oldest unprotected voice of level <= prio (of this class if full);
- *                 a voice whose own priority +0x2E is above prio is refused (-1);
- *              5. unlink the voice from the free list, or decrement its old class count;
- *                 increment the new class count.
- *              Control flow kept as in the ROM (labels = ROM addresses).
+/*
+ * voiceAllocate — MusyX synth: picks a voice for a new sound.
+ *
+ * Arguments are the priority, the maximum number of instances of this macro
+ * id, the id, and a flag for external (sound effect) voices. Two voice
+ * classes are limited separately: sequenced voices (in use at 0x800504C3,
+ * limit 0x8004FA19) and external voices (in use at 0x800504C2, limit
+ * 0x8004FA1A). Returns -1 while allocation is locked (0x8004BE94). If the
+ * number of instances of this id would pass the maximum, the oldest
+ * unprotected one at an equal or lower priority is taken. Otherwise the head
+ * of the free list is used, or, if the class is full or no voice is free,
+ * the oldest unprotected voice at an equal or lower priority (of the same
+ * class if it is full) is stolen; a voice whose own priority is above the
+ * new one is never taken. The chosen voice is unlinked from the free list
+ * (or its old class count reduced) and the new class count raised. Returns
+ * the voice index, or -1.
+ *
+ * ROM: 0x8001F13C (1456 bytes)
  */
 #include "pp_rt.h"
 
@@ -31,7 +25,6 @@
 #define NEXTV(v)   (0x800504C8u + 4u * (u32)(v) + 1u)
 #define FREEL(v)   (0x80050440u + 4u * (u32)(v))
 
-/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 s32 pp_voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3)
 {
     const s32 prio = (s32)(a0 & 0xFF), maxinst = (s32)(a1 & 0xFF);

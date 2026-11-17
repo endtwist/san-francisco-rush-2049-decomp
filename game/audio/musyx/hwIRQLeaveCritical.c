@@ -1,12 +1,13 @@
-/* game/audio/musyx/hwIRQLeaveCritical.c — HAND decompilation (MusyX engine residue).
- *   function : hwIRQLeaveCritical   ROM addr 0x80014650   size 44
- *   why      : no C candidate in the matching repo; written from the disassembly
- *              (tools/port2/musyx/mdisasm.py hwIRQLeaveCritical).
- *   what     : calls func_800075E0(0x80038368, 0, 0).
+/*
+ * hwIRQLeaveCritical — MusyX hardware layer: leaves the audio frame critical
+ * section.
+ *
+ * Sends the engine lock token back to the message queue at 0x80038368.
+ *
+ * ROM: 0x80014650 (44 bytes)
  */
 #include "pp_rt.h"
 
-/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_hwIRQLeaveCritical(void)
 {
     /* func_800075E0(0x80038368, 0, 0) — libultra osRecvMesg-style call on the audio queue */

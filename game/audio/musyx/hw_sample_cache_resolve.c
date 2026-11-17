@@ -1,28 +1,21 @@
-/* game/audio/musyx/hw_sample_cache_resolve.c — HAND decompilation (MusyX sample cache).
- *   function : hw_sample_cache_resolve   ROM addr 0x80012730   size 1512
- *   why      : no C anywhere in the matching repo; written from the disassembly
- *              (tools/port2/musyx/mdisasm.py hw_sample_cache_resolve).
- *   what     : resolve a sample byte range [a1, a1 + a2) of the sample at ROM address a3
- *              into cache-line pieces for the RSP "catsrc" record a0 = {u32 p1, u32 p2,
- *              u16 n1, u16 n2} (docs/063 sec. 2: +0x24 catsrc), issuing PI DMA requests
- *              for the bytes that are not resident yet.
- *              Cache lines (0x600 bytes, aligned to the sample start a3): list head
- *              0x80038358 (most recent first), tail 0x80038354; node +0 prev, +4 next,
- *              +8 ROM base, +0xC sample, +0x10 bytes filled, +0x14 RAM buffer.
- *              DMA requests: u16 count 0x80038028, 12-byte entries {len, src, dst} at
- *              *0x8003802C; each request first calls 0x8002C5E0(*0x8003803C, *0x80038038 +=
- *              0xC) and stores its result at 0x8003803C.
- *              1. every line of this sample overlapping the original range: top up its fill
- *                 (to 0x600, or to the request end rounded up to 0x100), move it to the
- *                 front, and cut the covered piece off the request (front or tail piece);
- *              2. what remains is loaded into new lines (hw_sample_cache_take_line(a3)): full 0x600
- *                 lines, the last one filled to the end rounded up to 0x100;
- *              3. one piece -> {p1, n1, n2 = 0}; two pieces -> ordered by ROM address.
- *              The pieces live in three 2-entry arrays of the ROM frame (sp+0x5C src,
- *              sp+0x64 len, sp+0x6C ram), kept at the same frame offsets here, as is the
- *              a2 spill at sp+0x78 that a third piece would overwrite (a request is at most
- *              two pieces in practice).  A zero-length request with no resident line reads
- *              the uninitialised arrays in the ROM (stack garbage): not reproducible.
+/*
+ * hw_sample_cache_resolve — MusyX hardware layer: maps a byte range of a
+ * streamed sample to cached RAM.
+ *
+ * `out` receives {ram1, ram2, len1, len2} (two u32 addresses and two u16
+ * lengths) describing where the range [offset, offset + length) of the
+ * sample whose ROM address is `tag` can be read. The cache is a list of
+ * 0x600-byte lines (most recently used at 0x80038358); each node holds the
+ * ROM base, the sample tag, the bytes filled and the RAM buffer. Lines of
+ * this sample that overlap the range are topped up (to 0x600, or to the end
+ * of the request rounded up to 0x100), moved to the front, and the part they
+ * cover is cut off the request. What is left is loaded into lines taken with
+ * hw_sample_cache_take_line(). Every load appends a 12-byte {length, ROM
+ * source, RAM destination} request to the PI request list. One piece gives
+ * {ram1, len1, 0}; two pieces are ordered by ROM address. A request is
+ * assumed to need at most two pieces.
+ *
+ * ROM: 0x80012730 (1512 bytes)
  */
 #include "pp_rt.h"
 
@@ -45,7 +38,6 @@ static void dma_call(void)
 #define DMA_ENTRY(len, src, dst) do { pp_st_u32(REQ(4), (src)); pp_st_u32(REQ(0), (len)); pp_st_u32(REQ(8), (dst)); \
                                       pp_st_u16(NREQ, (u16)(pp_ld_u16(NREQ) + 1)); } while (0)
 
-/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_hw_sample_cache_resolve(u32 out, u32 a1, u32 a2, u32 tag)
 {
     PP_FRAME(fp, 0x80);

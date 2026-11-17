@@ -1,24 +1,20 @@
-/* game/audio/musyx/s3d_emitter_calc.c — HAND decompilation (MusyX 3D emitter).
- *   function : s3d_emitter_calc   ROM addr 0x8001C860   size 1084
- *   why      : no C anywhere in the matching repo; written from the disassembly
- *              (tools/port2/musyx/mdisasm.py s3d_emitter_calc).
- *   what     : 3D emitter parameters over every listener of the list at *0x8004FD54
- *              (args: emitter, f32 *vol, f32 *doppler, f32 *pan_x, f32 *pan_y, f32 *pan_z;
- *              the last two are o32 stack words).
- *              Emitter: +0x08 flags, +0x0C pos[3], +0x18 vel[3], +0x24 max distance,
- *              +0x28 max vol, +0x2C min vol, +0x30 curve.  Listener: +0x00 next, +0x08 flags,
- *              +0x0C pos[3], +0x18 vel[3], +0x48 3x4 matrix, +0x78 front / +0x7C back
- *              distance, +0x80 sound speed, +0x84 volume.
- *              Per listener within range (d <= max): vol += lvol * (minv + (maxv - minv) *
- *              (1 - ((1 - c) t + c t^2))), t = d / max; unless emitter flag 0x80000:
- *              doppler (emitter flag 8 or listener flag 1, relative speed > 0) =
- *              speed / (speed -+ |dv|) by comparing the distance one 1/60 s step ahead;
- *              if d != 0 the listener-space position (salApplyMatrix) gives the z pan
- *              (z / front or z / back, clamped to +-1, summed in double) and the x/y pan
- *              from the normalised vector (salNormalizeVector; skipped for the zero vector).
- *              Every listener counts in the average: pan_* = sums / count (u32 -> float).
- *              *vol = 0 and *doppler = 1 first.  Single-precision arithmetic in the ROM
- *              operation order (build with -ffp-contract=off); the z-pan sum is in double.
+/*
+ * s3d_emitter_calc — MusyX 3D sound: works out an emitter's volume, doppler
+ * and pan.
+ *
+ * Loops over every listener (list at 0x8004FD54). A listener within the
+ * emitter's maximum distance adds to the volume: its gain times a fall-off
+ * between the emitter's minimum and maximum volume, shaped by a curve factor
+ * over distance / maximum distance. Unless the emitter is silenced (flag
+ * 0x80000), the doppler factor comes from the relative speed along the line
+ * between emitter and listener against the listener's speed of sound. The
+ * emitter position is moved into the listener's frame with salApplyMatrix():
+ * the front/back part is scaled by the listener's front and back ranges, and
+ * the normalised x and y give the pan. Volume is summed over the listeners;
+ * pan x, y and z are averaged over them. Results: *vol, *dop (1.0 if none),
+ * *px, *py, *pz.
+ *
+ * ROM: 0x8001C860 (1084 bytes)
  */
 #include "pp_rt.h"
 
@@ -29,7 +25,6 @@ static f32 sqrt_rom(f32 x)        /* 0x8000E3C0 (sqrtf) */
 
 static f32 bits_f32(u32 u) { f32 f; memcpy(&f, &u, 4); return f; }
 
-/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_s3d_emitter_calc(u32 e, u32 vol, u32 dop, u32 px, u32 py, u32 pz)
 {
     PP_FRAME(fp, 0xC8);

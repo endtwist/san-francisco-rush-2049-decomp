@@ -1,39 +1,28 @@
-/* game/audio/musyx/synth_voices_update.c — HAND decompilation (MusyX per-voice update).
- *   function : synth_voices_update   ROM addr 0x8001A658   size 2812
- *   why      : no C anywhere in the matching repo (m2c draft unusable: lwl/lwr pairs); written
- *              from the disassembly (tools/port2/musyx/mdisasm.py synth_voices_update), block by block.
- *   what     : once per synth tick (callers synth_update / hw_subframe_process):
- *              for every voice v < u8 0x8004FA18 (records 0x8004BEB8 + 0x1A0 * v):
- *                - live voice (+0x00 macro pc != 0): run the SoundMacro VM macHandle,
- *                  else only if hwIsActive(v) (voice still sounding);
- *                - skip busy voices (+0xBD);
- *                - two LFOs (+0x168 phase += tick, +0x16C period) -> sine table sndSin
- *                  -> s16 at +0x170 / +0x17C;
- *                - vibrato LFO (flag 0x4000: +0x6C phase, +0x70 period -> +0x74);
- *                - two step counters (+0x48 reload, +0xB0 count, +0x40 accumulators += +0x7C);
- *                - MIDI controller tests (channel +0x4A, 0xFF = none): sustain >= 0x1F81
- *                  -> flag 0x40000000; hold pedal 0x800 / 0x2000 / 0x1000 handling;
- *                - key-off 0x20 -> 0x10 + hwStart; release 0x80 (not sustained)
- *                  -> hw_voice_hold_clear;
- *                - +0x28 timer -= u16 +0x2C * tick (floored at 0);
- *                - volume ramp 0x20000 (+0x30 <- +0x88, +0x84 rate, +0xB4 time) and pan
- *                  ramp 0x10000 (+0x38 <- +0xAC, +0x3C rate, +0xA8 time), clamped 0..0x7F0000;
- *                - pitch: note u16 +0x50 << 16 + s8 +0xC0 cents, pitch wheel (+0xB8, range
- *                  +0x6A down / +0x6B up), vibrato -> synth_portamento_apply / synth_key_to_pitch ->
- *                  + the two accumulators -> (x pitch-wheel scale inpGetDoppler) ->
- *                  hwSetPitch(v, pitch);
- *                - volume = +0x30 x group vol / fade (0x8004F300 + 0x28 * group u8 +0xBE)
- *                  x music/sfx master (group 0x16 / 0x15 by +0x4C) x curve u8 0x8004F2B8[+0x2F]
- *                  x channel volume inpGetVolume; pan / span / aux from the channel
- *                  (inpGetPanning / 80021468 / 80021528, +0x99 / +0x9A); mono mode
- *                  u8 0x8004F2F8 forces pan 0x400000, span 0;  -> +0xC2 = vol >> 8;
- *                  hwSetVolume(v, vol, pan, span, aux);
- *              then the 32 group faders 0x8004F300..0x8004F800 (0x28 each: two ramps, the first
- *              one fires a completion action +0x15: 1 seqStop, 2 seqPause,
- *              3 seqMute(id, 0, 0)), then hw_voices_update_done_noop().
- *              Divisions keep the ROM's trap (break 7) as a fault: pp_div_u32 / pp_rem_u32.
- *              Callees whose port takes fewer arguments than the ROM call leaves in a1
- *              (inpGetVolume etc. ignore a1) are called with the port's signature.
+/*
+ * synth_voices_update — MusyX synth: the per-tick update of every voice.
+ *
+ * For each voice record (416 bytes from 0x8004BEB8, one per voice up to the
+ * count at 0x8004FA18): runs the SoundMacro interpreter (macHandle) for a
+ * live voice, or skips an idle one whose hardware voice has stopped; skips
+ * voices marked busy (offset 0xBD). It advances the two LFOs and the vibrato
+ * LFO through the sine table, steps the two pitch sweep counters, reads the
+ * sustain pedal (setting flag 0x40000000) and portamento controllers, starts
+ * the hardware voice for a pending start (flag 0x20) and clears the hold for
+ * a pending release (0x80, unless the pedal holds it). Volume and pan ramps
+ * (flags 0x20000 and 0x10000) and the age counter (offset 0x28) are stepped.
+ * The pitch is the note plus detune, pitch wheel, vibrato, portamento,
+ * converted with synth_key_to_pitch(), the two sweep offsets and the doppler
+ * input, and goes to hwSetPitch(). The volume is the voice volume times its
+ * fader group, the music or effects master fader (groups 21 and 22, by the
+ * external flag at offset 0x4C), an optional curve byte and the channel
+ * volume; pan, surround pan and reverb send come from the channel's
+ * controllers (mono mode, 0x8004F2F8, forces pan centre and no surround) and
+ * everything goes to hwSetVolume(). After the voices, the 32 fader groups
+ * (40 bytes each from 0x8004F300) are stepped, and when a fade ends its
+ * action runs: 1 seqStop, 2 seqPause, 3 seqMute(id, 0, 0). It ends with
+ * hw_voices_update_done_noop().
+ *
+ * ROM: 0x8001A658 (2812 bytes)
  */
 #include "pp_rt.h"
 
@@ -62,7 +51,6 @@ static void ramp(u32 s2, u32 dst, u32 target, u32 rate, u32 time)
     }
 }
 
-/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_synth_voices_update(void)
 {
     u32 s2 = 0x8004BEB8u;
