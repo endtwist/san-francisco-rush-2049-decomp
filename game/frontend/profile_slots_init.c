@@ -46,7 +46,7 @@ void pp_profile_slots_init(void)
                 pp_st_u32(0x801392F0u + (u32)i * 4u, 0x8013A028u + (u32)i * 2064u);
                 profile_init(0x80146150u + (u32)i * 4u);
                 rom_sprintf(pp_ld_u32(0x80146150u + (u32)i * 4u) + 20 /*SaveSlot.name*/, 0x801211B0u, i + 1);
-                pp_call_v(0x800A473Cu, "ii", "strcpy", 2, pp_ai(pp_ld_u32(pp_ld_u32(pp_ld_u32(0x80146150u + (u32)i * 4u) + 44 /*SaveSlot.data*/)) + 13 /*SaveData.name*/), pp_ai(pp_ld_u32(0x80146150u + (u32)i * 4u) + 20 /*SaveSlot.name*/));
+                rom_strcpy(pp_ld_u32(pp_ld_u32(pp_ld_u32(0x80146150u + (u32)i * 4u) + 44 /*SaveSlot.data*/)) + 13 /*SaveData.name*/, pp_ld_u32(0x80146150u + (u32)i * 4u) + 20 /*SaveSlot.name*/);
             }
         pp_list_head_init(0x8012E6D8u, 1, 1);
         pp_list_head_init(0x80152020u, 1, 0);

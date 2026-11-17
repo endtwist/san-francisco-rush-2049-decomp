@@ -124,7 +124,6 @@ addr	part	name	kill	mutants	equivalent	sites_exec	sites_total	sampled_pct	why	di
 0x800EB690	wave2/world	init_camera_on_track	5/6	6	2	172	176	4.7	8 sampled of 172 executed sites = 4.7 % (< 5 %)	running	True	True	False
 0x800F2A28	wave1	unl_recompute	5/6	6	2	575	575	1.4	8 sampled of 575 executed sites = 1.4 % (< 5 %)	running	True	True	False
 0x800F769C	wave1	stats_totals_accumulate	6/6	6	2	584	584	1.4	8 sampled of 584 executed sites = 1.4 % (< 5 %)	running	True	True	False
-0x801084D4	wave2/world	hud_laptime_popup_anim	5/6	6	2	163	163	4.9	8 sampled of 163 executed sites = 4.9 % (< 5 %)	running	True	True	False
 0x80012D18	wave2/musyx	hw_voice_build_sfd	6/7	7	1	305	305	2.6	8 sampled of 305 executed sites = 2.6 % (< 5 %)	running	True	True	False
 0x80017D38	wave2/musyx	seq_track_events_handle	6/7	7	1	169	169	4.7	8 sampled of 169 executed sites = 4.7 % (< 5 %)	running	True	True	False
 0x80018634	wave2/musyx	seq_pattern_list_handle	6/7	7	1	262	300	3.1	8 sampled of 262 executed sites = 3.1 % (< 5 %)	running	True	True	False

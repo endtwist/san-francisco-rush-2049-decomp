@@ -48,10 +48,10 @@ u32 pp_pak_ghost_compress(u32 arg0, u32 arg1)
         sp58 = temp_s2;
         temp_a2 = pp_ld_s32(arg0 + 84 * 1u);
         sp5C = temp_f10;
-        pp_call_v(0x800A47C0u, "iii", "memmove", 3, pp_ai(temp_s2 + (u32)temp_a2 * 1u), pp_ai(temp_s2 + (u32)temp_f10 * 1u), pp_ai((u32)temp_a2));
+        rom_memmove(temp_s2 + (u32)temp_a2 * 1u, temp_s2 + (u32)temp_f10 * 1u, temp_a2);
         temp_a2_2 = pp_ld_s32(arg0 + 84 * 1u);
         temp_s2_2 = pp_ld_u32(arg0 + 76 * 1u);
-        pp_call_v(0x800A47C0u, "iii", "memmove", 3, pp_ai(temp_s2_2 + (u32)(temp_a2_2 * 2) * 1u), pp_ai(temp_s2_2 + (u32)(temp_f10 * 2) * 1u), pp_ai((u32)temp_a2_2));
+        rom_memmove(temp_s2_2 + (u32)(temp_a2_2 * 2) * 1u, temp_s2_2 + (u32)(temp_f10 * 2) * 1u, temp_a2_2);
         temp_a1 = pp_ld_s32(arg0 + 84 * 1u) * 3;
         sp44 = pak_block_checksum(sp58, temp_a1);
         pp_st_s16(arg0 + 36 * 1u, 0);

@@ -37,8 +37,7 @@ void pp_video_options_title_box_set(void)
     v0 = text_line_height();
     v1 = s0 / 2;                                        /* sra with round-toward-zero fixup */
     if (pp_ld_u32(hslot) != 0) {
-        pp_call_i(0x800B39BCu, "iiiii", "ui_box_move", 5, pp_ai(pp_ld_u32(hslot)),
-                  pp_ai((u32)(0x98 - v1)), pp_ai(6), pp_ai((u32)(v1 + 0xA8)), pp_ai(v0 + 0xE));
+        ui_box_move(pp_ld_u32(hslot), 0x98 - v1, 6, v1 + 0xA8, v0 + 0xE);
     } else {
         u32 h = ui_box_create(0x98 - v1, 6, v1 + 0xA8, v0 + 0xE, 0xB0, 0, 0, 0);
         pp_st_u32(hslot, h);

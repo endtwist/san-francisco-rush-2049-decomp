@@ -57,11 +57,11 @@ void pp_audio_init(u32 a0, u32 a1, u32 a2)
         v = (u32)(s32)pp_ld_s8(0x8011EAA4u);
     }
     if (v != 0) {
-        pp_call_v(0x80020274u, "", "sndSilence", 0);
+        sndSilence();
         while (sndIsIdle() == 0)
             pp_spin();   /* ROM 0x800A5F5C..64: polls until the audio thread has idled every voice */
         for (s0 = 0; s0 != 4; s0++)
-            pp_call_v(0x800154A4u, "", "sndPopGroup", 0);
+            sndPopGroup();
         sndQuit();
         snd_reinit(0x5622, pp_ld_u8(fp + 0x33), pp_ld_u8(fp + 0x3B), pp_ld_u8(fp + 0x37), 0, pp_ld_u32(fp + 0x2C));
     } else {
@@ -69,8 +69,7 @@ void pp_audio_init(u32 a0, u32 a1, u32 a2)
         pp_st_u8(0x8011EAA4u, 1);
     }
     for (s0 = 0x8011F0A0u; s0 != 0x8011F0B0u; s0 += 4)
-        pp_call_v(0x8001536Cu, "iiiii", "sndPushGroup", 5, pp_ai(pp_ld_u32(0x80152464u)), pp_ai(pp_ld_u16(s0 + 2)),
-                  pp_ai(pp_ld_u32(0x801525FCu)), pp_ai(pp_ld_u32(0x80152690u)), pp_ai(pp_ld_u32(0x801526D8u)));
+        sndPushGroup(pp_ld_u32(0x80152464u), pp_ld_u16(s0 + 2), pp_ld_u32(0x801525FCu), pp_ld_u32(0x80152690u), pp_ld_u32(0x801526D8u));
     sndVolume(0x7F, 0, 0xFF);
     sndMasterVolume(0x7F, 0, 1, 1);
     voices_init(pp_ld_u32(fp + 0x34));

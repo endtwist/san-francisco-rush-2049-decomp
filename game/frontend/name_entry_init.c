@@ -52,14 +52,14 @@ void pp_name_entry_init(void)
                             }
                         else
                             {
-                                pp_call_v(0x800A473Cu, "ii", "strcpy", 2, pp_ai(0x80143A50u + (u32)i * 13u), pp_ai(0x80151968u + (u32)pp_ld_s32(0x801424F0u + (u32)i * 4u) * 13u));
+                                rom_strcpy(0x80143A50u + (u32)i * 13u, 0x80151968u + (u32)pp_ld_s32(0x801424F0u + (u32)i * 4u) * 13u);
                             }
                         pp_st_s16(0x80144C40u + (u32)i * 2u, (s16)rom_strlen(0x80143A50u + (u32)i * 13u));
                     }
                 else
                     {
                         pp_st_s8(0x80143F18u + (u32)i * 1u, 0);
-                        pp_call_v(0x800A473Cu, "ii", "strcpy", 2, pp_ai(0x80143A50u + (u32)i * 13u), pp_ai(pp_ld_u32(profile) + 20 /*.name*/));
+                        rom_strcpy(0x80143A50u + (u32)i * 13u, pp_ld_u32(profile) + 20 /*.name*/);
                     }
             }
     }

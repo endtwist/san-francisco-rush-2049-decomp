@@ -83,7 +83,7 @@ def others(src):
     hand = [os.path.join(BOOT, f) for f in FUNCS if f not in PATHS]
     hand = [h for h in hand if os.path.abspath(h) != os.path.abspath(src)]
     return [HERE + "/oracle_boot.c", HERE + "/oracle_stubs.c", rt + "pp_registry.c", rt + "pp_fallback_rom.c", rt + "mipsi.c",
-            GC + "/core/core.c", GC + "/core/os_shim.c"] + hand
+            GC + "/core/core.c", GC + "/core/os_shim.c", GC + "/math/sign_extend_call.c"] + hand   # sign_extend_call.c: as game/boot/test.sh links it
 
 
 def mutants(lines):

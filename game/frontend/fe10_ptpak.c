@@ -763,7 +763,7 @@ u32 ghost_note_create_port(u32 a0, u32 a1)
     const u32 nm = fp + 0xB8, s6 = 0x801211DCu;
     u32 s0 = 0, s2 = 0;
     for (;;) {
-        CV(0x80002790u, "iii", "memset", 3, A(nm), A(0), A(0x11));
+        rom_memset(nm, 0, 0x11);
         for (u32 k = 0; k < 9; k++) pp_st_u8(nm + k, pp_ld_u8(0x801211F8u + k));
         u32 p = a1;
         do {
@@ -824,14 +824,14 @@ u32 ghost_note_create_port(u32 a0, u32 a1)
     pp_st_u32(pp_ld_u32(pp_ld_u32(rec + 8)) + 0xC, 0x800949D4u);
     pp_st_u32(s0 + 4, pp_ld_u32(0x8002EB64u));
     pp_st_u32(s0 + 8, (s3 << 3) | pp_ld_u32(fp + 0xE0));
-    CV(0x800A473Cu, "ii", "strcpy", 2, A(s0 + 0xD), A(a1));
+    rom_strcpy(s0 + 0xD, a1);
     pp_st_u32(s0, pak_block_checksum(s0 + 4, 0x18));
     u32 s2n = rec + 0x14;
-    CV(0x80007C68u, "iii", "bcopy", 3, A(s2n), A(s0 + 0xD), A(0xD));
-    CV(0x80007C68u, "iii", "bcopy", 3, A(rec + 0xC), A(s0 + 4), A(8));
+    rom_memcpy(s2n, s0 + 0xD, 0xD);
+    rom_memcpy(rec + 0xC, s0 + 4, 8);
     pak_note_mark_dirty(pp_ld_u32(rec + 8), s0, 0x810);
     pak_note_flush_locked(pp_ld_u32(rec + 8), 0);
-    CV(0x800A21A4u, "ii", "pak_port_flush", 2, A(pp_ld_u8(pp_ld_u32(pp_ld_u32(rec + 8)) + 0x10)), A(1));
+    pak_port_flush(pp_ld_u8(pp_ld_u32(pp_ld_u32(rec + 8)) + 0x10), 1);
     s0 = pp_ld_u32(0x8012E6D8u + 8);
     while (s0 != 0) {
         if (rom_strcmp(pp_ld_u32(s0) + 0x14, s2n) > 0) break;
@@ -913,8 +913,7 @@ u32 ghost_record_save_port(u32 a0, u32 a1, u32 a2, u32 a3)
     pp_st_u32(s4 + 4, s5);
     pp_st_u32(pp_ld_u32(s5) + 8, 0x80094C28u);
     pp_st_u32(pp_ld_u32(pp_ld_u32(s4 + 4)) + 0xC, 0x800949D4u);
-    CV(0x80007C68u, "iii", "bcopy", 3, A(pp_ld_u32(pp_ld_u32(pp_ld_u32(s5) + 0x48))), A(pp_ld_u32(pp_ld_u32(s4 + 0x28))),
-       A(pp_ld_u32(fp + 0x84)));
+    rom_memcpy(pp_ld_u32(pp_ld_u32(pp_ld_u32(s5) + 0x48)), pp_ld_u32(pp_ld_u32(s4 + 0x28)), pp_ld_u32(fp + 0x84));
     pp_st_u32(fp + 0x50, pp_ld_u32(s4 + 0x28));
     rom_osRecvMesg(0x80152770u, 0, 1);
     heap_free(pp_ld_u32(fp + 0x50), 0);
@@ -923,7 +922,7 @@ u32 ghost_record_save_port(u32 a0, u32 a1, u32 a2, u32 a3)
     pp_st_u32(s4 + 0x28, img);
     pak_note_mark_dirty(s5, pp_ld_u32(img), pp_ld_u32(fp + 0x84));
     pak_note_flush_locked(s5, 0);
-    CV(0x800A21A4u, "ii", "pak_port_flush", 2, A(pp_ld_u32(fp + 0xB8)), A(1));
+    pak_port_flush(pp_ld_u32(fp + 0xB8), 1);
     pak_note_image_free(s5);
     pp_st_u32(s4 + 0x28, 0);
     pp_st_u32(s4 + 0x24, 0);
@@ -1212,17 +1211,17 @@ u32 track_process_main_port(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)
     pp_st_u16(slot + 0x88, (u16)((((sz + 0x1Fu) >> 5) + 7u) >> 3));
     u32 img = heap_handle_alloc(0, pp_ld_u16(slot + 0x88) + pp_ld_u32(o + 0x40));
     pp_st_u32(o + 0x48, img);
-    CV(0x80002790u, "iii", "memset", 3, A(pp_ld_u32(img)), A(0), A(pp_ld_u32(o + 0x40)));
+    rom_memset(pp_ld_u32(img), 0, pp_ld_u32(o + 0x40));
     u32 b = pp_ld_u32(o + 0x48), sz2 = pp_ld_u32(o + 0x40);
     slot = s1 + pp_ld_u32(fp + 0x110) * 0x28u;
-    CV(0x80002790u, "iii", "memset", 3, A(pp_ld_u32(b) + sz2), A(0xFF), A(pp_ld_u16(slot + 0x88)));
+    rom_memset(pp_ld_u32(b) + sz2, 0xFF, pp_ld_u16(slot + 0x88));
     slot = s1 + pp_ld_u32(fp + 0x110) * 0x28u;
     pp_st_u8(slot + 0x84, 0);
     pp_st_u8(slot + 0x85, 0);
     pp_st_u8(slot + 0x86, 0);
-    CV(0x800A1644u, "iii", "pak_str_decode", 3, A(o + 0x12), A(slot + 0x9A), A(0x10));
-    CV(0x800A1644u, "iii", "pak_str_decode", 3, A(o + 0x35), A(s1 + pp_ld_u32(fp + 0x110) * 0x28u + 0x96), A(4));
-    CV(0x800A2D0Cu, "ii", "pak_note_link", 2, A(0), A(s3));
+    pak_str_decode(o + 0x12, slot + 0x9A, 0x10);
+    pak_str_decode(o + 0x35, s1 + pp_ld_u32(fp + 0x110) * 0x28u + 0x96, 4);
+    pak_note_link(0, s3);
     tpm_unlock();
     return s3;
 }
@@ -1256,7 +1255,7 @@ static void dsp_reset_opts(u32 h, u32 k, u32 blk, u32 n)
     for (u32 i = 0x15; i != 0x29; i++, s1++)
         profile_option_set(h, i & 0xFF, (s32)pp_ld_s8(s1));
     pp_st_u8(0x8014978Cu, (u8)s3);
-    CV(0x80002790u, "iii", "memset", 3, A(blk), A(0), A(n));
+    rom_memset(blk, 0, n);
     dsp_write(h, blk, n);
 }
 
@@ -1274,7 +1273,7 @@ static u32 dsp_table(u32 h, u32 rep, u32 s7, u32 off, u32 stride, u32 lim)
         if (v != pp_ld_u32(e)) {
             bad = 1;
             if (rep != 0) {
-                CV(0x80002790u, "iii", "memset", 3, A(e), A(0), A(stride));
+                rom_memset(e, 0, stride);
                 dsp_write(h, e, stride);
             }
         }
@@ -1317,7 +1316,7 @@ u32 draw_speedometer_port(u32 h, u32 rep)
         if (rep != 0) {
             profile_controls_default(pp_ld_u32(h) + 0x21);
             pp_st_u8(pp_ld_u32(h) + 0x2B, 1);
-            CV(0x80007C68u, "iii", "bcopy", 3, A(s7 + 0x3C), A(pp_ld_u32(h) + 0x21), A(0xB));
+            rom_memcpy(s7 + 0x3C, pp_ld_u32(h) + 0x21, 0xB);
             pp_st_u32(s7 + 0x38, dsp_sum(s7 + 0x3C, 0xB));
             dsp_write(h, s7 + 0x38, 0xF);
         }

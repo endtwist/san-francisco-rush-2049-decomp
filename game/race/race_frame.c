@@ -96,7 +96,7 @@ void race_frame_update(void)
                     if (r && pp_ld_s8(pp_ld_u32(pp_ld_u32(pp_ld_u32(r) + 0x28)) + 5) >= 0) quiet = 1;   /* replay playing */
                 }
                 if (!quiet && pp_ld_s8(G_SFX_ON) != 0) {
-                    pp_call_v(0x80092360u, "iiii", "snd_play", 4, pp_ai(0x2D), pp_ai((u32)(s32)pp_ld_s16(car + 0x7C6)), pp_ai(1), pp_ai(1));
+                    snd_play(0x2D, (s32)pp_ld_s16(car + 0x7C6), 1, 1);
                     m2 = pp_ld_s32(G_MODE);
                 }
             } else {
@@ -105,9 +105,7 @@ void race_frame_update(void)
                     /* a1 is an int the ROM never reads (it stores it to its frame and does not load it back;
                      * the ROM caller loads it with the word 0x801141B0); args 3..6 are f32 (o32: after the
                      * int first arguments they travel in a2, a3 and the stack as raw words) */
-                    pp_call_v(0x800AED64u, "iiffffiiii", "voice_play_3d", 10, pp_ai(car + 0x22C), pp_ai(0x801141B0u),
-                              pp_af(400.0f), pp_af(0.0f), pp_af(1.0f), pp_af(0.0f), pp_ai(0x2D), pp_ai((u32)sl),
-                              pp_ai(0), pp_ai(0x80));
+                    voice_play_3d(car + 0x22C, 0x801141B0u, 400.0f, 0.0f, 1.0f, 0.0f, 0x2D, sl, 0, 0x80);
                 m2 = pp_ld_s32(G_MODE);
             }
             if (m2 == 4) stunt_abort((s32)pp_ld_s16(slot_at));

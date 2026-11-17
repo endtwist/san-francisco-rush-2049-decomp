@@ -32,9 +32,8 @@ void pp_prompt_box_text_draw(s32 row, s32 col)
 
     slot_locked(11);
     text_color_set(1);
-    pp_call_v(0x800BE6A4u, "ii", "text_strcpy", 2, pp_ai(buf), pp_ai(pp_ld_u32(pp_ld_u32(UI + 4) + 0x1A0)));
-    pp_call_v(0x800BE4F0u, "ii", "text_strcat", 2, pp_ai(buf),
-              pp_ai(pp_ld_u32(pp_ld_u32(UI + 4) + (wide ? 0x19C : 0x198))));
+    text_strcpy(buf, pp_ld_u32(pp_ld_u32(UI + 4) + 0x1A0));
+    text_strcat(buf, pp_ld_u32(pp_ld_u32(UI + 4) + (wide ? 0x19C : 0x198)));
     pp_st_u32(0x80118E20u, 1);
     pp_st_u32(0x80118E24u, 1);
     v1 = wide ? 40 : 20;

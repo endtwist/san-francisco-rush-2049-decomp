@@ -64,13 +64,13 @@ void pp_RaceStateMachine_Update(void)
         }
         player_mode_set(-1, 1);
         visual_objects_update(1);
-        pp_call_v(0x80092360u, "iiii", "snd_play", 4, pp_ai(0x2E), pp_ai(0), pp_ai(1), pp_ai(0));
+        snd_play(0x2E, 0, 1, 0);
         break;
     }
     case 1: {
         u32 f = w2_flags();
         if (f & 2) {
-            pp_call_v(0x80092360u, "iiii", "snd_play", 4, pp_ai(0x25), pp_ai(0), pp_ai(1), pp_ai(0));
+            snd_play(0x25, 0, 1, 0);
             switch (pp_ld_u32(MENUROW)) {
             case 0:
             row0:

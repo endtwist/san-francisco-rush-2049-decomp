@@ -185,7 +185,7 @@ static u32 onoff(u32 off, s32 on)
 
 static void printv(u32 fp, s32 s1, s32 s2, u32 fmt, s32 val)
 {
-    CV(0x80004990u, "iii", "sprintf", 3, A(fp + 0x7C), A(fmt), A((u32)val));
+    rom_sprintf(fp + 0x7C, fmt, val);
     put(s1, s2, fp + 0x7C);
 }
 

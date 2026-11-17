@@ -74,8 +74,7 @@ static void call_branch_remap(s32 b, s32 n, s32* ob, s32* on)
     pp_st_s32(fp + 0xC4, b);
     pp_st_s32(fp + 0xC0, n);
     pp_st_s32(fp + 0x10, 0);
-    pp_call_v(0x800D3430u, "iiiii", "race_branch_remap", 5, pp_ai((u32)b), pp_ai((u32)n), pp_ai(fp + 0xC4u),
-              pp_ai(fp + 0xC0u), pp_ai(0));
+    rom_race_branch_remap(b, n, fp + 0xC4u, fp + 0xC0u, 0);
     *ob = pp_ld_s32(fp + 0xC4);
     *on = pp_ld_s32(fp + 0xC0);
 }

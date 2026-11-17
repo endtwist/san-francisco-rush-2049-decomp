@@ -97,30 +97,30 @@ void pp_options_menu_setup(void)
                         var_s0 = var_s0 + 16 * 4u;
                     }
                 while (var_s0 != 0x80116D0Cu);
-                (s32)pp_call_i(0x8008D870u, "iii", "scene_node_tex_set", 3, pp_ai((u32)(s32)pp_ld_s16(0x8011650Cu + 1798 * 1u)), pp_ai((u32)MBOX_FindTexture_Err(0x8012102Cu, _fp + 0, 0, (s32)(s8)(pp_ld_u8(0x80140BDCu) - 1), 1)), pp_ai((u32)-1));
-                (s32)pp_call_i(0x8008D870u, "iii", "scene_node_tex_set", 3, pp_ai((u32)(s32)pp_ld_s16(0x8011650Cu + 1862 * 1u)), pp_ai((u32)MBOX_FindTexture_Err(0x80121034u, _fp + 0, 0, (s32)(s8)(pp_ld_u8(0x80140BDCu) - 1), 1)), pp_ai((u32)-1));
+                scene_node_tex_set((s32)pp_ld_s16(0x8011650Cu + 1798 * 1u), MBOX_FindTexture_Err(0x8012102Cu, _fp + 0, 0, (s32)(s8)(pp_ld_u8(0x80140BDCu) - 1), 1), -1);
+                scene_node_tex_set((s32)pp_ld_s16(0x8011650Cu + 1862 * 1u), MBOX_FindTexture_Err(0x80121034u, _fp + 0, 0, (s32)(s8)(pp_ld_u8(0x80140BDCu) - 1), 1), -1);
                 rom_memcpy(0x80116C58u, 0x8011418Cu, 36);
                 temp_f20 = pp_ld_f32(0x80124238u);
-                (s32)pp_call_i(0x800B5898u, "fi", "mat3_tilt_x", 2, pp_af(temp_f20), pp_ai(0x80116C58u));
+                mat3_tilt_x(temp_f20, 0x80116C58u);
                 temp_f22 = pp_ld_f32(0x8012423Cu);
                 pp_st_f32(0x8011650Cu + 1908 * 1u, temp_f22);
                 pp_st_f32(0x8011650Cu + 1912 * 1u, 1.0e2f);
                 pp_st_f32(0x8011650Cu + 1904 * 1u, pp_ld_f32(0x80124240u));
                 (s32)pp_call_i(0x8008B32Cu, "iii", "mat3_scale", 3, pp_ai(0x80116C58u), pp_ai(0x80116C58u), pp_ai(1056964608));
                 rom_memcpy(0x80116C98u, 0x8011418Cu, 36);
-                (s32)pp_call_i(0x800B5898u, "fi", "mat3_tilt_x", 2, pp_af(temp_f20), pp_ai(0x80116C98u));
+                mat3_tilt_x(temp_f20, 0x80116C98u);
                 pp_st_f32(0x8011650Cu + 1972 * 1u, temp_f22);
                 pp_st_f32(0x8011650Cu + 1976 * 1u, 1.0e2f);
                 pp_st_f32(0x8011650Cu + 1968 * 1u, pp_ld_f32(0x80124244u));
-                (s32)pp_call_i(0x8008D870u, "iii", "scene_node_tex_set", 3, pp_ai((u32)(s32)pp_ld_s16(0x8011650Cu + 1990 * 1u)), pp_ai((u32)MBOX_FindTexture_Err(0x80121038u, _fp + 0, 0, (s32)(s8)(pp_ld_u8(0x80140BDCu) - 1), 1)), pp_ai((u32)-1));
+                scene_node_tex_set((s32)pp_ld_s16(0x8011650Cu + 1990 * 1u), MBOX_FindTexture_Err(0x80121038u, _fp + 0, 0, (s32)(s8)(pp_ld_u8(0x80140BDCu) - 1), 1), -1);
                 rom_memcpy(0x80116CD8u, 0x8011418Cu, 36);
-                (s32)pp_call_i(0x800B5898u, "fi", "mat3_tilt_x", 2, pp_af(temp_f20), pp_ai(0x80116CD8u));
+                mat3_tilt_x(temp_f20, 0x80116CD8u);
                 pp_st_f32(0x8011650Cu + 2036 * 1u, 115.0f);
                 pp_st_s32(0x80116CFCu + 0 * 1u, 0);
                 pp_st_f32(0x8011650Cu + 2040 * 1u, 2.0e2f);
                 pp_st_s32(0x80116D0Cu, 1);
                 pp_st_s32(0x80116D10u, 1);
-                (s32)pp_call_i(0x800B82C8u, "", "view_records_reset_all", 0);
+                view_records_reset_all();
                 var_v0 = NewMultiBlit(0, 0, 0x80116D4Cu, 1);
             }
         else

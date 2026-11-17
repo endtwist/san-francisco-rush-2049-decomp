@@ -62,17 +62,17 @@ void pp_audio_options_layout_measure(void)
                                 {
                                     if (i < 12)
                                         {
-                                            pp_call_v(0x800BE6A4u, "ii", "text_strcpy", 2, pp_ai(_fp + 0), pp_ai(pp_ld_u32(0x80110030u + (u32)i * 4u)));
+                                            text_strcpy(_fp + 0, pp_ld_u32(0x80110030u + (u32)i * 4u));
                                         }
                                     else
                                         if (i == 12)
                                             {
-                                                pp_call_v(0x800BE6A4u, "ii", "text_strcpy", 2, pp_ai(_fp + 0), pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 136 * 1u)));
+                                                text_strcpy(_fp + 0, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 136 * 1u));
                                             }
                                         else
                                             if (i == 13)
                                                 {
-                                                    pp_call_v(0x800BE6A4u, "ii", "text_strcpy", 2, pp_ai(_fp + 0), pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4F0u) + pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 32 * 1u) * 4u)));
+                                                    text_strcpy(_fp + 0, pp_ld_u32(pp_ld_u32(0x8017A4F0u) + pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 32 * 1u) * 4u));
                                                 }
                                     for (p = _fp + 0; (c = pp_ld_u8(p)) != 0; p++)
                                         {

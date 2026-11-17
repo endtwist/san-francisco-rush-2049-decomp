@@ -7,11 +7,12 @@
  * ROM: 0x80014650 (44 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_hwIRQLeaveCritical(void)
 {
     /* func_800075E0(0x80038368, 0, 0) — libultra osRecvMesg-style call on the audio queue */
-    pp_call_v(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80038368u), pp_ai(0), pp_ai(0));
+    rom_osSendMesg(0x80038368u, 0, 0);
 }
 
 PPRet pp_thunk_hwIRQLeaveCritical(const PPArg *a)

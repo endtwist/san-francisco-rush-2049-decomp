@@ -75,13 +75,13 @@ void pp_audio_options_slide_draw(void)
             if (m == 12) s = pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x88);
             else if (m == 13) s = pp_ld_u32(pp_ld_u32(0x8017A4F0u) + (u32)pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x20) * 4);
             else s = pp_ld_u32(0x80110030u + (u32)(m * 4));
-            pp_call_v(0x800BE6A4u, "ii", "text_strcpy", 2, pp_ai(buf), pp_ai(s));
+            text_strcpy(buf, s);
             break;
         }
         default: {
             u32 s = pp_ld_u32(pp_ld_u32(0x8017A4F0u) + (u32)(pp_ld_s8(0x80146117u) * 4)
                               + (u32)pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x50) * 4);
-            pp_call_v(0x800BE6A4u, "ii", "text_strcpy", 2, pp_ai(buf), pp_ai(s));
+            text_strcpy(buf, s);
             break;
         }
         }

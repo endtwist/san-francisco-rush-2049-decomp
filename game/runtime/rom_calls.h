@@ -629,7 +629,7 @@
 #define pak_dirty_mark(a0, a1, a2, a3) pp_call_v(0x800A1DD4u, "iiii", "pak_dirty_mark", 4, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3)) /* 0x800A1DD4 void(u32, u32, u32, u32) */
 #define pak_err_map(a0) ((s32)pp_call_i(0x800A1E94u, "i", "pak_err_map", 1, pp_ai(a0))) /* 0x800A1E94 s32(s32) */
 #define pak_note_flush(a0, a1) ((s32)pp_call_i(0x800A1F18u, "ii", "pak_note_flush", 2, pp_ai(a0), pp_ai(a1))) /* 0x800A1F18 s32(u32, u32) */
-#define pak_port_flush(a0, a1) ((s32)pp_call_i(0x800A21A4u, "ii", "pak_port_flush", 2, pp_ai(a0), pp_ai(a1))) /* 0x800A21A4 s32(s32, u32) */
+#define pak_port_flush(a0, a1) ((s32)pp_call_i(0x800A21A4u, "ii", "pak_port_flush", 2, pp_ai(a0), pp_ai(a1))) /* 0x800A21A4 s32(u32, u32) */
 #define pak_note_flush_locked(a0, a1) pp_call_i(0x800A2378u, "ii", "pak_note_flush_locked", 2, pp_ai(a0), pp_ai(a1)) /* 0x800A2378 u32(u32, s32) */
 #define pak_note_mark_dirty(a0, a1, a2) pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x800A2504 void(u32, u32, u32) */
 #define pak_note_image_free(a0) pp_call_v(0x800A25C0u, "i", "pak_note_image_free", 1, pp_ai(a0)) /* 0x800A25C0 void(u32) */
@@ -752,7 +752,7 @@
 #define NewBlit(a0, a1, a2) pp_call_i(0x800B3704u, "iii", "NewBlit", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x800B3704 u32(u32, u32, u32) */
 #define NewMultiBlit(a0, a1, a2, a3) ((s32)pp_call_i(0x800B37E8u, "iiii", "NewMultiBlit", 4, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3))) /* 0x800B37E8 s32(u32, u32, u32, u32) */
 #define ui_box_move(a0, a1, a2, a3, a4) pp_call_v(0x800B39BCu, "iiiii", "ui_box_move", 5, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4)) /* 0x800B39BC void(u32, u32, u32, u32, u32) */
-#define ui_box_create(a0, a1, a2, a3, a4, a5, a6, a7) ((s32)pp_call_i(0x800B3B4Cu, "iiiiiiii", "ui_box_create", 8, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4), pp_ai(a5), pp_ai(a6), pp_ai(a7))) /* 0x800B3B4C s32(s32, s32, u32, u32, u32, u32, s32, u32) */
+#define ui_box_create(a0, a1, a2, a3, a4, a5, a6, a7) ((s32)pp_call_i(0x800B3B4Cu, "iiiiiiii", "ui_box_create", 8, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4), pp_ai(a5), pp_ai(a6), pp_ai(a7))) /* 0x800B3B4C s32(u32, u32, u32, u32, u32, u32, s32, u32) */
 #define text_font_tables_refresh(a0) pp_call_v(0x800B3D18u, "i", "text_font_tables_refresh", 1, pp_ai(a0)) /* 0x800B3D18 void(s32) */
 #define text_glyph_height() ((s32)pp_call_i(0x800B3F00u, "", "text_glyph_height", 0)) /* 0x800B3F00 s32() */
 #define object_type_byte3_get() pp_call_i(0x800B3F28u, "", "object_type_byte3_get", 0) /* 0x800B3F28 u32() */
@@ -782,7 +782,7 @@
 #define menu_input_sound_play(a0) pp_call_v(0x800B5FC4u, "i", "menu_input_sound_play", 1, pp_ai(a0)) /* 0x800B5FC4 void(u32) */
 #define controller_input_state_clear() pp_call_v(0x800B6024u, "", "controller_input_state_clear", 0) /* 0x800B6024 void() */
 #define controller_and_player_input_clear() pp_call_v(0x800B6138u, "", "controller_and_player_input_clear", 0) /* 0x800B6138 void() */
-#define rom_sfx_play(a0, a1, a2, a3) ((s32)pp_call_i(0x800B61A8u, "iiii", "sfx_play", 4, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3))) /* 0x800B61A8 s32(u32, u32, u32, u32) */
+#define rom_sfx_play(a0, a1, a2, a3) ((s32)pp_call_i(0x800B61A8u, "iiii", "sfx_play", 4, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3))) /* 0x800B61A8 s32(s32, u32, s32, u32) */
 #define race_countdown_numbers_draw(a0) pp_call_v(0x800B61FCu, "i", "race_countdown_numbers_draw", 1, pp_ai(a0)) /* 0x800B61FC void(s32) */
 #define text_depth_set(a0) pp_call_v(0x800B65B4u, "f", "text_depth_set", 1, pp_af(a0)) /* 0x800B65B4 void(f32) */
 #define text_mode_set(a0, a1) pp_call_v(0x800B669Cu, "ii", "text_mode_set", 2, pp_ai(a0), pp_ai(a1)) /* 0x800B669C void(u32, u32) */
@@ -1141,7 +1141,7 @@
 #define RenameBlit(a0, a1, a2) pp_call_v(0x800EF5B0u, "iii", "RenameBlit", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x800EF5B0 void(u32, u32, u32) */
 #define race_hud_and_hint_update() pp_call_v(0x800F0100u, "", "race_hud_and_hint_update", 0) /* 0x800F0100 void() */
 #define checkword(a0, a1) pp_call_i(0x800F0674u, "ii", "checkword", 2, pp_ai(a0), pp_ai(a1)) /* 0x800F0674 u32(u32, s32) */
-#define FilterBadChars(a0) pp_call_i(0x800F084Cu, "i", "FilterBadChars", 1, pp_ai(a0)) /* 0x800F084C u32(s32) */
+#define FilterBadChars(a0) pp_call_i(0x800F084Cu, "i", "FilterBadChars", 1, pp_ai(a0)) /* 0x800F084C u32(u32) */
 #define results_standings_text() pp_call_v(0x800F0914u, "", "results_standings_text", 0) /* 0x800F0914 void() */
 #define ghost_record_match(a0) pp_call_v(0x800F0F44u, "i", "ghost_record_match", 1, pp_ai(a0)) /* 0x800F0F44 void(s32) */
 #define results_boxes_free() pp_call_v(0x800F1114u, "", "results_boxes_free", 0) /* 0x800F1114 void() */

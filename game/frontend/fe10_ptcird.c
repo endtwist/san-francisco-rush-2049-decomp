@@ -202,11 +202,10 @@ s32 fe_cir_draw(u32 a0)
             text_at(centre_x(buf, 0xA0), 0x99, buf);
             s32 s5 = line_h() + 0x99;
             s5 += line_h();
-            CV(0x800BE6A4u, "ii", "text_strcpy", 2, A(buf), A(txt(0x138)));
-            CV(0x800BE4F0u, "ii", "text_strcat", 2, A(buf),
-               A(pp_ld_u32(pp_ld_u32(TXT + 0x10) + 4u * pp_ld_u8(0x80154451u) + 4u * pp_ld_u16(pp_ld_u32(TXT + 0xC) + 0x6C))));
-            CV(0x800BE4F0u, "ii", "text_strcat", 2, A(buf), A(0x803B87A4u));
-            CV(0x800BE4F0u, "ii", "text_strcat", 2, A(buf), A(txt(0x204)));
+            text_strcpy(buf, txt(0x138));
+            text_strcat(buf, pp_ld_u32(pp_ld_u32(TXT + 0x10) + 4u * pp_ld_u8(0x80154451u) + 4u * pp_ld_u16(pp_ld_u32(TXT + 0xC) + 0x6C)));
+            text_strcat(buf, 0x803B87A4u);
+            text_strcat(buf, txt(0x204));
             w = max_w(w, buf);
             s5 = msg_line(buf, s5);
             pp_st_s16(sp + 0x7A, (s16)w);

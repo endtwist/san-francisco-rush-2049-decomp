@@ -48,15 +48,15 @@ s32 pp_hud_laptime_popup_anim(s32 arg0)
         pp_st_s32(0x80118E20u + 0 * 4u, 1);
         if (pp_ld_s16(0x80151AD0u) == 1)
             {
-                pp_call_v(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
+                rom_osRecvMesg(0x801461D0u, 0, 1);
                 s = (s8)text_font_set(1);
-                pp_call_v(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
+                rom_osSendMesg(0x801461D0u, 0, 0);
             }
         else
             {
-                pp_call_v(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
+                rom_osRecvMesg(0x801461D0u, 0, 1);
                 s = (s8)text_font_set(2);
-                pp_call_v(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
+                rom_osSendMesg(0x801461D0u, 0, 0);
             }
         w1 = (u8)font_char_width(56) + 1;
         old = (s8)text_spacing_set(0);

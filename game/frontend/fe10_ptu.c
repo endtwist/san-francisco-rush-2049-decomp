@@ -426,9 +426,9 @@ u32 pak_ghost_entry_add(u32 entry)
         if (v == 0) return 0;
     }
     u32 name = R + 0x14;
-    CV(0x80007C68u, "iii", "memcpy", 3, A(name), A(pp_ld_u32(pp_ld_u32(R + 0x2C)) + 0xD), A(0xD));
-    CV(0x80007C68u, "iii", "memcpy", 3, A(R + 0xC), A(pp_ld_u32(pp_ld_u32(R + 0x2C)) + 4), A(8));
-    CV(0x80007C68u, "iii", "memcpy", 3, A(R + 0x21), A(pp_ld_u32(pp_ld_u32(R + 0x2C)) + 0x3C), A(0xB));
+    rom_memcpy(name, pp_ld_u32(pp_ld_u32(R + 0x2C)) + 0xD, 0xD);
+    rom_memcpy(R + 0xC, pp_ld_u32(pp_ld_u32(R + 0x2C)) + 4, 8);
+    rom_memcpy(R + 0x21, pp_ld_u32(pp_ld_u32(R + 0x2C)) + 0x3C, 0xB);
     u32 node;
     if (pp_ld_s8(0x80117428u) == 0 && pp_ld_u32(L + 8) == 0) {
         for (u32 i = 0; i != 0x15; i++)

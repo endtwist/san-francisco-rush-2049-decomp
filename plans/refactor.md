@@ -9,8 +9,8 @@ the commit before it, so the code stays identical in behaviour to the ROM-verifi
 - Phase 0 (tools and gates) is done.
 - Phase 1 (layout, syntax, comment paths, names, headers) is done.
 - The wrong-name pass is done.
-- Typed call wrappers are done (`game/` in two steps: the object-identical rewrite, then the `voice_play_3d`
-  signature fix).
+- Typed call wrappers are done (`game/` in three steps: the object-identical rewrite, the `voice_play_3d`
+  signature fix, then the discarded-result sites with their evidence re-measured).
 - Next: phase 2.
 
 The progress report (`tools/refactor/progress.py`) on the production files of `game/`, November 2026:
@@ -299,7 +299,8 @@ address with the reason). About 690 call sites are left, of about 7,000:
   signature differs, e.g. `sprintf` with its variadic words; `regcheck_allow.txt` lists them) or on kind. A
   `pp_call_v` of an address whose wrapper is `pp_call_i` (or the reverse) is the same dispatch with the result
   discarded, but it calls another function, so the object code differs and the mutation evidence of the file can't
-  be carried over by G-obj: 163 sites in 48 files stay (a rewrite of them needs the mutation passes re-run);
+  be carried over by G-obj: 163 sites in 48 files stayed after checkpoint 2b; checkpoint 3 (below) wrapped them
+  (104 call edits in 44 files) except 22 edits in 5 files;
 - bespoke call macros that take the callee as an argument (`H(addr, nm)`, `CALL0(addr, nm)` in
   `audio/musyx/macHandle.c`, `render/race_prepare_step.c`, `camera/setcamview.c` ...) and calls through a computed
   address (`pp_call_i(pp_ld_u32(table + i * 4), ...)`): about 175 sites;
@@ -364,6 +365,41 @@ Four names differed between `game/runtime/manifest.tsv` and `tools/coverage/data
 0x800ACA9C, 0x800E2A64). The manifest names are the reviewed ones (`tools/port/data/names.tsv` records each rename and
 why); `levels.tsv` is generated from `functions.csv`, which still had the decomp's names. `functions.csv` has the
 manifest names now.
+
+**Checkpoint 3: the discarded-result sites.** `run.py --passes callwrap --callwrap-loose-kind` converted 126 call
+edits in 49 files, at sites whose result is discarded and whose address has a wrapper of the other kind (`pp_call_v` ->
+`pp_call_i` or the reverse). It is not object-identical (G-obj shows another runtime entry in every one of those
+files), so the evidence of each file was measured again instead of carried:
+
+- G-ram 22 of 22 sessions identical every field against the base (the whole-game proof that the behaviour is the
+  same); `run_all.sh` 21 pass, 0 fail, 2 skip (case lines 84 and 282 only); playthrough 6 of 6, `run --modes`,
+  `no_rom --strict`, pak gate; Mac app builds.
+- Oracle suites: every suite that covers a changed function passes (wave 1, the five wave-2 batches, the race,
+  physics, boot and front-end lanes).
+- Mutation, re-measured for every changed function: wave-1 `mutgate.py` and wave-2 `mutgate_w2.py --names`;
+  the race lane (`mutate_hand.py` on `race.c` 85.9 %, `race_frame.c` 87.8 %, `race_state.c` 85.6 %), physics
+  (`mutate_physai.py --only wheel_force` 9 of 9), boot (`bi_huft_build` 91.5 %) and front end (`mutate_fe10.py` per
+  function, 82.6 % to 100 %). The line numbers of a file move when a call collapses to one line, and the sample of a
+  function (8 mutants, chosen by hash of function name and line) changes with them. A function that fell under 80 %
+  on the new sample was measured again over up to 40 mutants, and the reviewed equivalents of
+  `equivalent_manual.tsv` were re-keyed to the new line of the same mutant (`audio_init`: the three `pp_ld_u8` loads
+  of each of two calls now sit on one line each). Where it still fell under 80 % the file was put back as it was
+  and its archive entry restored: `frontend/options_menu_input.c` (67 %), `modes/playgame_state_change.c` (66 %),
+  `hud/hud_speed_bg_anim.c` (79 %), `frontend/results_screen_step.c` (75 %) and `render/race_prepare_step.c` (70 %),
+  22 sites that stay `pp_call_*`. The mutation sample they fell short on is the real weak spot, not the wrapper.
+- Result: 44 files changed object code (G-obj: the 44 files only, 45 units, nothing else), every class unchanged by
+  ROM address (`reachmap.py report` 1664 of 1664, `levels.tsv` identical), regcheck 3469 sites 1541 copies 0 errors,
+  voidret 0, hwonly 824 rows with the same keys.
+- Three mutation tools had been left behind by earlier changes and are fixed here: `mutgate_w2.py` looked for the
+  port sources under the batch directory (they are in the subsystem directories), `mutate_boot.py` did not link
+  `math/sign_extend_call.c`, and `mutate_fe10.py` neither linked `scene_node_create_for_views.c` /
+  `sign_extend_call.c`, nor passed the IPA map path to the oracle, and took its targets from marker comments that
+  the header lane removed (it still takes `--file --funcs --targets`; the per-function targets of the front-end
+  mutation runs are in the git history of the markers, commit 41e93b86).
+- Raw `pp_call_*` sites left in `game/`: 540 (203 spelled `pp_call_*`, 337 through a call macro): overlay
+  addresses 183, vararg functions 119, calls through a computed address 68, forms that differ from the wrapper of
+  their address 155 (92 of them through bespoke call macros that take the callee as an argument; the 22 reverted
+  above), registry signature differs 13, name not usable 2.
 
 ## Phase 2: typed state over the current addresses
 
