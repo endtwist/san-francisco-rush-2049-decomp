@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : visual_objects_update
- *   ROM addr : 0x800B55FC   size: 140 bytes   image: game (0x80086A50)
- *   subsystem: objects
- *   source   : SFRush2049-decomp/src/blob/visual_objects_update.c (byte-matched; lock src/blob/visual_objects_update.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/visual_objects_update.c (see docs/058). */
+/*
+ * visual_objects_update — calls a handler on every enabled visual node.
+ *
+ * Walks the four lists of visual nodes at 0x80144D60 (16 bytes apiece, head
+ * at +8) and, for every node whose body has a non-zero word at +72, calls
+ * 0x800A2378 with the node and `action`. The body's word +0 links to the next
+ * node.
+ *
+ * ROM: 0x800B55FC (140 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_visual_objects_update(s32 action);
 
-/* visual_objects_update @ 0x800B55FC: mechanically ported by port.py */
 void pp_visual_objects_update(s32 action)
 {
     {

@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : poly_record_free
- *   ROM addr : 0x8008D0C0   size: 96 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_8008D0C0.c (byte-matched; lock src/blob/func_8008D0C0.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/poly_record_free.c (see docs/058). */
+/*
+ * poly_record_free — releases a polygon record.
+ *
+ * Clears the record's active field (s16 at +0). If it was the last record in
+ * use of the pool at 0x8015B268 (88 bytes each), shrinks the pool count at
+ * 0x801613B4 past it and past any inactive records just before it.
+ *
+ * ROM: 0x8008D0C0 (96 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_poly_record_free(u32 arg0);
 
-/* poly_record_free @ 0x8008D0C0: mechanically ported by port.py */
 void pp_poly_record_free(u32 arg0)
 {
     {

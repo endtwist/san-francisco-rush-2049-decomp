@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_physics_pipeline
- *   ROM addr : 0x800E2A64   size: 96 bytes   image: game (0x80086A50)
- *   subsystem: objects
- *   source   : SFRush2049-decomp/src/blob/object_update_full.c (byte-matched; lock src/blob/object_update_full.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/car_physics_pipeline.c (see docs/058). */
+/*
+ * car_physics_pipeline — runs the physics steps for one car.
+ *
+ * Calls, in order: road, forces1, forces2, antispin, torques,
+ * accelerations, velocities, positions.
+ *
+ * ROM: 0x800E2A64 (96 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_car_physics_pipeline(u32 arg0);
 
-/* car_physics_pipeline @ 0x800E2A64: mechanically ported by port.py */
+
 void pp_car_physics_pipeline(u32 arg0)
 {
     {

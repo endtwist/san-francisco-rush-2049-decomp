@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : mainui_column_enabled
- *   ROM addr : 0x800D8154   size: 24 bytes   image: game (0x80086A50)
- *   subsystem: ai
- *   source   : SFRush2049-decomp/src/blob/func_800D8154.c (byte-matched; lock src/blob/func_800D8154.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/ai/mainui_column_enabled.c (see docs/058). */
+/*
+ * mainui_column_enabled — says whether a main-menu column is shown.
+ *
+ * Returns 0 for column 8 and 1 for every other column.
+ *
+ * ROM: 0x800D8154 (24 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_mainui_column_enabled(s32 arg0);
 
-/* mainui_column_enabled @ 0x800D8154: mechanically ported by port.py */
+
 s32 pp_mainui_column_enabled(s32 arg0)
 {
     {

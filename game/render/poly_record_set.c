@@ -1,15 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : poly_record_set
- *   ROM addr : 0x8008C074   size: 1232 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/groups/codex_vertices_b88/group.c (byte-matched; lock src/blob/groups/codex_vertices_b88/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/poly_record_set.c (see docs/058). */
+/*
+ * poly_record_set — fills in an 88-byte polygon record.
+ *
+ * Stores `count` (kept if zero), `flags` (kept if zero) and, when `indexed`, the
+ * texture index `parameter` with flag 0x400. For a textured record it looks the
+ * texture up (list 0x80151AE8, parameter >> 10 and & 1023, 36-byte entries) and
+ * sets each vertex's s, t to the corners of the texture, honouring the texture's
+ * flip flags; vertices 4-7 of the corner table (the mirrored order) are used when
+ * 0x80140A04 is nonzero and the record has flag 0x80. `positions` copies
+ * x, y, z from a float triple array, times 16 (flag 0x4000: x and y copied as
+ * they are, z untouched), and `color` copies one colour word into every vertex.
+ * A record holds up to four 20-byte vertices from +8.
+ *
+ * ROM: 0x8008C074 (1232 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_poly_record_set(u32 record, s32 count, u32 positions, u16 parameter, u32 color, u16 flags, s32 indexed);
 
-/* poly_record_set @ 0x8008C074: mechanically ported by port.py */
 void pp_poly_record_set(u32 record, s32 count, u32 positions, u16 parameter, u32 color, u16 flags, s32 indexed)
 {
     {

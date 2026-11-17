@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_vis_flag_clear
- *   ROM addr : 0x80092484   size: 112 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_80092484.c (byte-matched; lock src/blob/func_80092484.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/car_vis_flag_clear.c (see docs/058). */
+/*
+ * car_vis_flag_clear — clears one visibility flag of a car.
+ *
+ * Works on the word at 0x801392D8 + 4 * car: with arg1 nonzero it clears bit
+ * 0x8000, otherwise bit 0x4000.
+ *
+ * ROM: 0x80092484 (112 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_car_vis_flag_clear(s16 arg0, s16 arg1);
 
-/* car_vis_flag_clear @ 0x80092484: mechanically ported by port.py */
+/* car_vis_flag_clear @ 0x80092484 */
 void pp_car_vis_flag_clear(s16 arg0, s16 arg1)
 {
     {

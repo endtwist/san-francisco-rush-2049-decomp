@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : model_record_f10_get
- *   ROM addr : 0x800ABB58   size: 120 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/func_800ABB58.c (byte-matched; lock src/blob/func_800ABB58.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/model_record_f10_get.c (see docs/058). */
+/*
+ * model_record_f10_get — reads the float at offset 16 of a model record.
+ *
+ * `arg0` selects the record as in model_part_set (list = arg0 >> 10, below the
+ * list count byte 0x80140BDC; index = arg0 & 1023 below that list's count).
+ * Returns 0.0 for an out-of-range id.
+ *
+ * ROM: 0x800ABB58 (120 bytes)
+ */
 #include "pp_rt.h"
 
 f32 pp_model_record_f10_get(s32 arg0);
 
-/* model_record_f10_get @ 0x800ABB58: mechanically ported by port.py */
 f32 pp_model_record_f10_get(s32 arg0)
 {
     {

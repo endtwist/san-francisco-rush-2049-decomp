@@ -1,33 +1,20 @@
-/* game/physics/physai_adapters.c — the physai hand ports (docs/067)
- * registered for pp_call dispatch (hand ports are primary, docs/058 sec. 5):
- * the car physics pipeline phases A-G and their callees
- * (game/physics/pa_*.c) and the AI driver with its steering target and
- * path search (game/ai/ai_*.c). All of them run on the RDRAM mirror and
- * take the ROM's arguments as N64 values; their own callees go through
- * pp_call.
+/*
+ * physai_adapters — registers the physics and AI hand ports for pp_call dispatch.
  *
- * Registration: hand_physai_register() returns this file's NULL-terminated
- * PPPortInfo table (origin 'h'); the gatefix owner's auto-discovery merges
- * it into pp_hand_table. Nothing here edits hand_adapters.c. Sources:
- * hand/physai_adapters.mk (HAND_SRCS).
+ * Covers the car physics phases A to G and their callees (pa_*.c) and the AI
+ * driver with its steering target and path search (game/ai). Each adapter unpacks
+ * the PPArg values and calls the C function; hand_physai_register() returns the
+ * NULL-terminated PPPortInfo table (origin 'h'), which the auto-discovery merges
+ * into the hand table. The four AI functions are called with ROM-internal
+ * (IPA) register arguments (0x800E398C: slot in s7; 0x800E451C: flag a0, car s5,
+ * nav s6; 0x800E4300: a2, t2, t5, a1, t0); their only callers pass them as plain
+ * arguments in that order, so the adapters take them as o32 arguments.
+ * phys_face_contact (0x800C5644) takes a0..a2 as its caller passes them and
+ * recurses through this table. 0x8008B3C8 is not registered here because it is
+ * already registered as race_vec_mag.
  *
- * Signatures are those of the generated twins where one exists. The four
- * AI functions are IPA in the ROM (0x800E398C: slot in s7; 0x800E451C:
- * flag a0, car s5, nav s6; 0x800E4300: a2,t2,t5,a1,t0 — see
- * game/physics/test/ipa_maps_physai.txt); their only callers are the
- * AI driver 0x800E4B58 and the path search, which pass them as plain
- * arguments in that order (as do the wave2/vehicle generated callers), so
- * the adapters take them as o32 arguments.
- * 0x800C5644 (car body vs one collision face, recursive; the decomp's
- * "camera_play_script" label is wrong) takes o32 a0..a2 as its caller
- * 0x800C6404 passes them; its recursion goes through pp_call, i.e. back
- * through this table.
- * Not registered: 0x8008B3C8 (|v|): already registered as race_vec_mag by
- * hand_adapters.c; phys_ground_speed is the same function.
- *
- * Validation of every function: game/physics/test.sh ->
- * test/run_physai.sh (ROM-vs-C oracle on real RDRAM dumps + designed
- * perturbations, ROM branch coverage) and test/mutate_physai.py. */
+ * ROM: none (C adapters; the registered ROM addresses are in the table below)
+ */
 #include "pp_rt.h"
 #include "physics/physai.h"
 #include "ai/ai.h"
@@ -83,5 +70,5 @@ static const PPPortInfo *const pp_hand_physai_registry[] = {
     &hpi_E451C, &hpi_E4300, &hpi_C5644,
     0 };
 
-/* Auto-discovery entry point (docs/059 sec. 12). */
+/* Auto-discovery entry point. */
 const PPPortInfo *const *hand_physai_register(void) { return pp_hand_physai_registry; }

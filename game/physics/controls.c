@@ -1,15 +1,25 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : controls
- *   ROM addr : 0x800E3430   size: 756 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_sym_controls/group.c (byte-matched; lock src/blob/groups/frontier_sym_controls/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/controls.c (see docs/058). */
+/*
+ * controls — copies the player's inputs into the car model and derives the
+ * braking torques.
+ *
+ * Sets dt from the model time and 1/dt, the steering angle as steer gain *
+ * wheel input, the clutch and the throttle (zero while the car is place
+ * locked) and the brake. While 0x80152718 or the lock is set the brake is
+ * 0.7 with no throttle and the clutch engaged; while 0x8013FECB is set it
+ * is 0.33 likewise; a brake above 0.99 becomes 1.0. The commanded gear is
+ * the input gear (also the current gear without automatic transmission);
+ * a negative flags word forces neutral, clutch in and full brake. For each
+ * tyre the brake torque is -brake gain * brake * a roll-off factor that is
+ * 0 below |angular velocity| 2, grows by 0.05 per unit and saturates at
+ * +/-1 from 10.
+ *
+ * ROM: 0x800E3430 (756 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_controls(u32 m);
 
-/* controls @ 0x800E3430: mechanically ported by port.py */
+
 void pp_controls(u32 m)
 {
     {

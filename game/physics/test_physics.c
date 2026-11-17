@@ -1,24 +1,23 @@
-/* game/physics/test_physics.c — fixture tests for the decompiled car
- * physics / AI. Every check compares the compiled decomp against RDRAM
- * captured from the real game (fixtures/<name>.gcfx, cut from mupen64plus dumps
- * by tools/make_fixtures.c). See docs/041 for what each check proves.
+/*
+ * test_physics — fixture tests for the car physics and AI.
  *
- * Method: a dump is a POST-frame state. For each function we either
- *  (a) re-run it on a host Car whose inputs are recovered from the post state
- *      (inputs the function does not overwrite) and require the outputs to
- *      match the dump BIT-EXACTLY ("replay"), or
- *  (b) recompute the function's output equations from the dump's own fields
- *      with the decomp's operation order and require bit-exact agreement
- *      ("post-state identity").
- * Build: -ffp-contract=off (MIPS FPU has no FMA).
+ * Each check compares the compiled code against RDRAM captured from the real
+ * game (fixtures/<name>.gcfx, cut from emulator dumps). A dump is a
+ * post-frame state. For each function the test either re-runs it on a host
+ * Car whose inputs are recovered from the post state and requires the outputs
+ * to match the dump bit for bit ("replay"), or recomputes its output equations
+ * from the dump's own fields in the same operation order and requires bit-exact
+ * agreement ("post-state identity"). Built with -ffp-contract=off since the
+ * MIPS FPU has no fused multiply-add.
  *
- * Scope (docs/041 sec. 4): these are checks against REAL frames. Branches the
- * captured frames never take, and every function whose pre-state cannot be
- * recovered from one dump (car_pre_phase, the AI throttle block, the
- * rotators), are validated by the ROM differential oracle instead
- * (physics/test/oracle.c: decompiled C vs the original MIPS code run in an
- * interpreter on identical states, byte-identical). Dump-vs-dump identities
- * that ran no C (pre-phase tail, AI gasFlag == IntB) were removed. */
+ * Only real frames are covered here. Branches those frames never take, and
+ * functions whose pre-state cannot be recovered from one dump (car_pre_phase,
+ * the AI throttle block, the rotators), are checked by the ROM differential
+ * oracle (physics/test/oracle.c: the C against the original MIPS code run in an
+ * interpreter on identical states).
+ *
+ * ROM: none (C helper)
+ */
 #include "car_physics.h"
 #include <zlib.h>
 
@@ -242,7 +241,7 @@ static void test_integrator(const char* tag, int k, const Car* post)
     n_integ_replay++;
 }
 
-/* docs/067: the ports read .rodata constants (libultra trig tables, ...)
+/* The ports read .rodata constants (libultra trig tables, ...)
  * from the mirror: put the ROM-resident code image (RDRAM 0x80000000..
  * 0x80140000 of rdram_race2_true, fixtures/code_race2.bin.gz) under every
  * fixture, as the game has it. */
@@ -291,7 +290,7 @@ int main(int argc, char** argv)
     for (size_t i = 0; i < GC_ARRAY_COUNT(names); i++) ran += run_fixture(dir, names[i]);
     if (!ran) { printf("SKIP: no fixtures\n"); return 0; }
 
-    /* struct load sanity: known car-0 fields of rdram_race2_true (doc 024) */
+    /* struct load sanity: known car-0 fields of rdram_race2_true */
     gc_rdram_clear(); physics_unbind_all();
     char p[1024]; snprintf(p, sizeof p, "%s/rdram_race2_true.gcfx", dir);
     if (gc_fixture_load(p) > 0) {

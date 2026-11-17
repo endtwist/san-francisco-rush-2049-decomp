@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_slots_draw
- *   ROM addr : 0x800B1F30   size: 220 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/func_800B1F30.c (byte-matched; lock src/blob/func_800B1F30.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/car_slots_draw.c (see docs/058). */
+/*
+ * car_slots_draw — hides a car's visuals and releases its slots.
+ *
+ * If the car has a scene node (car+244 not negative) it hides the player's
+ * main scene object, then goes through the 21 slots from car+272: a slot with
+ * a callback has it called with op 0 (as anim_state_update does to hide
+ * itself); one without a callback but with a valid handle gets that node
+ * hidden and the handle set to -1. Despite the name nothing is drawn.
+ *
+ * ROM: 0x800B1F30 (220 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_car_slots_draw(s16 arg0);
 
-/* car_slots_draw @ 0x800B1F30: mechanically ported by port.py */
+/* car_slots_draw @ 0x800B1F30 */
 void pp_car_slots_draw(s16 arg0)
 {
     {

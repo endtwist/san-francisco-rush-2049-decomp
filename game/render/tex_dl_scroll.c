@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : camera_smooth_follow
- *   ROM addr : 0x800BD104   size: 452 bytes   image: game (0x80086A50)
- *   subsystem: objects
- *   source   : SFRush2049-decomp/src/blob/camera_smooth_follow.c (byte-matched; lock src/blob/camera_smooth_follow.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/tex_dl_scroll.c (see docs/058). */
+/*
+ * tex_dl_scroll — rewrites the tile sizes of a texture display list to scroll it.
+ *
+ * Rewrites the G_SETTILESIZE (0xF2) commands of a display list to scroll a
+ * texture, up to the G_ENDDL. `x` and `y` replace the upper-left coordinates
+ * (first word, bits 12-23 and 0-11), `right` and `bottom` the lower-right ones
+ * (second word); a negative argument leaves that field alone. For each later
+ * tile whose size is smaller than the first one's, x and y are halved to match
+ * (the smaller levels of a mipmapped texture).
+ *
+ * ROM: 0x800BD104 (452 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_tex_dl_scroll(u32 commands, s32 x, s32 y, s32 right, s32 bottom);
 
-/* camera_smooth_follow @ 0x800BD104: mechanically ported by port.py */
 void pp_tex_dl_scroll(u32 commands, s32 x, s32 y, s32 right, s32 bottom)
 {
     {

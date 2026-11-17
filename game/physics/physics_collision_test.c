@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : physics_collision_test
- *   ROM addr : 0x800B9194   size: 240 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/physics_collision_test.c (byte-matched; lock src/blob/physics_collision_test.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/physics_collision_test.c (see docs/058). */
+/*
+ * physics_collision_test — initialises a 100-entry pool and looks up six textures.
+ *
+ * Sets up the pool at 0x8013F1E0 (memory at 0x8013C378, 100 entries of 88 bytes)
+ * as a linked list, clears six words at 0x801392D8, and, when the byte at
+ * 0x80156994 is set or the track index (0x8014978C) is at least 6, looks up six
+ * texture names (the table at 0x80117480) in the resource banks and stores the
+ * indices at 0x8013F380 (u16 each). Nothing in it tests a collision.
+ *
+ * ROM: 0x800B9194 (240 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_physics_collision_test(void);
 
-/* physics_collision_test @ 0x800B9194: mechanically ported by port.py */
 void pp_physics_collision_test(void)
 {
     {

@@ -228,7 +228,7 @@
 "sites_executed": 11,
 "sites_total": 11,
 "src": "game/physics/debug_collision.c",
-"src_sha": "774dc5952c91f4ae729725ead0013f039b98541e8099bda750356c560f03a556"
+"src_sha": "aef027246769c9752d152506f1a5351f2fbf021bcd2350cf61cacf9074ba9784"
 },
 "font_size_set": {
 "code_lines": 9,
@@ -315,7 +315,7 @@
 "sites_executed": 184,
 "sites_total": 184,
 "src": "game/physics/impact_point_record.c",
-"src_sha": "32080683e822e60cb90ad62a77823e42beeea9ba55b7b75595c15ed9fb96681b"
+"src_sha": "943c994c4569fb38ae1fd66102bbda674dc4a8eef8ca55a1ce88d4fcb88718d6"
 },
 "input_init": {
 "code_lines": 33,
@@ -376,7 +376,7 @@
 "sites_executed": 9,
 "sites_total": 9,
 "src": "game/ai/mainui_ncols_update.c",
-"src_sha": "5734dac721db8a7b95bfb81c850bb9e3e60f59702fdcf409f75aae0590f44884"
+"src_sha": "31afd878d73c52d82bff1dcbeb296ae244142284db88ef30b98eb898377555e0"
 },
 "options_hud_list_draw": {
 "code_lines": 90,

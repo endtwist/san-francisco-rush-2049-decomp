@@ -1,15 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : scene_node_create
- *   ROM addr : 0x8008E26C   size: 300 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_8008E26C.c (byte-matched; lock src/blob/func_8008E26C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/scene_node_create.c (see docs/058). */
+/*
+ * scene_node_create — allocates and initialises a scene node and links it under a parent.
+ *
+ * Arguments: key/id, owner (matrix) pointer, parent node and the flags word.
+ * Takes the first free record (id 0xFFFF) of the 68-byte table at 0x8012E700,
+ * growing the live count at 0x80156990 (and the high-water mark at 0x801569A8)
+ * when the table has no gap. The node gets the flags, a zero second word, the
+ * owner, scale 1.0 twice, the id, child / sibling / +0x1A links of -1 and
+ * its 36 bytes from +0x1C zeroed, then is linked as the last child of
+ * parent (scene_node_link). Returns the new node's index.
+ *
+ * ROM: 0x8008E26C (300 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_scene_node_create(s32 a, u32 b, s16 parent, s32 d);
 
-/* scene_node_create @ 0x8008E26C: mechanically ported by port.py */
 s32 pp_scene_node_create(s32 a, u32 b, s16 parent, s32 d)
 {
     {

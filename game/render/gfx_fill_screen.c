@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : gfx_fill_screen
- *   ROM addr : 0x800F7448   size: 284 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800F7448.c (byte-matched; lock src/blob/func_800F7448.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/gfx_fill_screen.c (see docs/058). */
+/*
+ * gfx_fill_screen — fills the whole frame buffer with one colour.
+ *
+ * Appends to the display list at 0x801497C8: pipe sync, set-colour-image to the
+ * current frame buffer (found through 0x8015F72D; width at 0x8002AFC0),
+ * set-fill-colour with `color` in both halves, a fill rectangle from (0, 0) to
+ * (width-1, height-1) (height at 0x8002AFC4) and a final pipe sync.
+ *
+ * ROM: 0x800F7448 (284 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_gfx_fill_screen(u16 color);
 
-/* gfx_fill_screen @ 0x800F7448: mechanically ported by port.py */
 void pp_gfx_fill_screen(u16 color)
 {
     {

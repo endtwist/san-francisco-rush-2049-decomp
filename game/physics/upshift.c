@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : upshift
- *   ROM addr : 0x800E30F4   size: 72 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/func_800E30F4.c (byte-matched; lock src/blob/func_800E30F4.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/upshift.c (see docs/058). */
+/*
+ * upshift — moves a car up one gear when the shift timer allows it.
+ *
+ * If the gear (s16 +0x3F4) is below 4 and the shift-lockout time (+0x658) is
+ * earlier than the model clock (+0x714), the gear goes up by one and the
+ * lockout is set to the clock plus 1.0.
+ *
+ * ROM: 0x800E30F4 (72 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_upshift(u32 arg0);
 
-/* upshift @ 0x800E30F4: mechanically ported by port.py */
+/* upshift @ 0x800E30F4 */
 void pp_upshift(u32 arg0)
 {
     {

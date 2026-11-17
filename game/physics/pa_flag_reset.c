@@ -1,13 +1,12 @@
-/* game/physics/pa_flag_reset.c — 0x800CF290 (228 bytes): re-normalise
- * the car's rotation matrix (docs/067). Was "car_flag_reset" (a GC_STUB in
- * gamecore; the generated port carries the misattributed name
- * menu_video_settings). Called by the integrator 0x800D0424 and 0x800CF3CC.
+/*
+ * phys_flag_reset — re-normalises the car's rotation matrix.
  *
- * For each row r of the 3x3 matrix at car+0x2EC (rows +0x2EC/+0x2F8/+0x304):
- *   k = 0x8008B424(row) (1/|row|, floored) * [0x80124118 + 4r]
- *   row *= k
- * The three .rodata factors (1.00025 each in the ROM image) are read from
- * the mirror at the ROM's addresses. */
+ * For each of the three rows of the matrix at car+0x2EC, scales the row by
+ * 1/|row| times a constant (three factors at 0x80124118, each slightly above 1).
+ * Called by the integrator and by init_road.
+ *
+ * ROM: 0x800CF290 (228 bytes)
+ */
 #include "physics/physai.h"
 
 void phys_flag_reset(u32 car)

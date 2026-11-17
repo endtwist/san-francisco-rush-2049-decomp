@@ -1,15 +1,14 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : scene_node_id_set
- *   ROM addr : 0x80090770   size: 44 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_80090770.c (byte-matched; lock src/blob/func_80090770.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/scene_node_id_set.c (see docs/058). */
+/*
+ * scene_node_id_set — sets the id field of a scene node.
+ *
+ * Stores `value` in the 16-bit id field (+20) of scene node `index`.
+ *
+ * ROM: 0x80090770 (44 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_scene_node_id_set(s16 index, u16 value);
 
-/* scene_node_id_set @ 0x80090770: mechanically ported by port.py */
 void pp_scene_node_id_set(s16 index, u16 value)
 {
     {

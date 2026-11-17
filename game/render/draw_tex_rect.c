@@ -1,12 +1,23 @@
-/* wave-2 port (tools/port2/world/gen.py; transform port.py 1.1 (d2313233b2)).
- *   function : draw_tex_rect   ROM addr : 0x80087110   size: 1780 bytes
- *   source   : cloud/work/frontier/w1c/draw_tex_rect/base.c (NOT byte-matched; accepted on ROM-vs-C oracle identity)
- * Hand fixes go in game/render/draw_tex_rect.c. */
+/*
+ * draw_tex_rect — draws a clipped textured screen rectangle.
+ *
+ * Clips (x, y, right, bottom) against the screen clip box (left 0x8012E60C,
+ * top 0x8012E668, right 0x8012E610, bottom 0x8012E674), shifting the texture
+ * coordinates s, t to follow, and returns when nothing is left. Then appends a
+ * texture-rectangle command (0xE4), its two follow-up words (0xE1 with s, t in
+ * 5-bit fractions; 0xF1 with the s and t steps) to the display list at
+ * 0x80149438. Flag word 0x8012E608 selects the mirrored variants: bit 4 flips
+ * horizontally, bit 8 vertically, bit 0x8000 doubles the height and halves
+ * the vertical step. When 0x8014A248 is nonzero the rectangle is drawn one pixel
+ * larger on the right and bottom with the step in 1024ths or 512ths (copy mode).
+ * Used for HUD, menu and font rectangles.
+ *
+ * ROM: 0x80087110 (1780 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_draw_tex_rect(s32 x, s32 y, s32 right, s32 bottom, s32 s, s32 t);
 
-/* draw_tex_rect @ 0x80087110: mechanically ported by port.py */
 void pp_draw_tex_rect(s32 x, s32 y, s32 right, s32 bottom, s32 s, s32 t)
 {
     {

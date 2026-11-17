@@ -1,16 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_anim_slot_init
- *   ROM addr : 0x800B08FC   size: 396 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/groups/codex_audio_frame_a5/group.c (byte-matched; lock src/blob/groups/codex_audio_frame_a5/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/car_anim_slot_init.c (see docs/058). */
+/*
+ * car_anim_slot_init — sets up one extra visual slot (index idx) of a car.
+ *
+ * The slot lives in the car record at +704 + 24 * idx. In game modes 2 and 6,
+ * or when the car's +0x7CA word is nonzero, it only clears the slot callback.
+ * Otherwise it sets the callback (0x80091874), slot and index, creates a scene
+ * object whose texture id comes from the table at 0x801427C0 (entry chosen
+ * from the car type plus idx, base 226), moves the node by a constant
+ * (0x80123C1C) and hides it.
+ *
+ * ROM: 0x800B08FC (396 bytes)  car_anim_slot_init
+ * ROM: 0x8008B3A0 (40 bytes)  scene_node_matrix_get
+ */
 #include "pp_rt.h"
 
 void pp_car_anim_slot_init(s16 slot, s16 idx);
 static s32 pp_scene_node_matrix_get(s16 arg0);
 
-/* car_anim_slot_init @ 0x800B08FC: mechanically ported by port.py */
+/* car_anim_slot_init @ 0x800B08FC */
 void pp_car_anim_slot_init(s16 slot, s16 idx)
 {
     {
@@ -41,7 +47,7 @@ PPRet pp_thunk_car_anim_slot_init(const PPArg *a)
 }
 const PPPortInfo pp_info_car_anim_slot_init = { "car_anim_slot_init", 0x800B08FCu, "ii", 'v', 32, pp_thunk_car_anim_slot_init, 'g' };
 
-static /* scene_node_matrix_get @ 0x8008B3A0: mechanically ported by port.py */
+static /* scene_node_matrix_get @ 0x8008B3A0 */
 s32 pp_scene_node_matrix_get(s16 arg0)
 {
     {

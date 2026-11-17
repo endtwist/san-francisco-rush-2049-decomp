@@ -1,15 +1,27 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : random_float
- *   ROM addr : 0x800FD9F8   size: 1424 bytes   image: game (0x80086A50)
- *   subsystem: math
- *   source   : SFRush2049-decomp/src/blob/random_float.c (byte-matched; lock src/blob/random_float.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/car_object_collide.c (see docs/058). */
+/*
+ * car_object_collide — collision response between a car and a moving
+ * collision body.
+ *
+ * Puts the car's position relative to the body in the body's frame and
+ * checks it against the body's x and z limits (inside both: the car is
+ * overlapping the box). With the flag at car+0x640 set and the car inside,
+ * it calls car_push_apply and stops. Otherwise it builds a force: along
+ * x and z a spring-like term from the relative velocity (x2500, clamped
+ * to +/-4000) and, when beside the box, a penetration term; along y 100
+ * times the relative velocity. The force is carried back into the car
+ * frame, scaled by the body's mass over the mean of both masses, and
+ * subtracted from the car's force at +0x124. The flag at +0x640 is then
+ * set, unless already set, game mode 0x8014A110 is 6 or the car's record
+ * state is 2, when 0x8017A634 is 1, is 2 for a mode-2 car, or the force
+ * exceeds 0.8 of the car value at +0x63C.
+ *
+ * ROM: 0x800FD9F8 (1424 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_car_object_collide(s32 arg0, u32 m, u32 m2, u32 dir, u32 pos);
 
-/* random_float @ 0x800FD9F8: mechanically ported by port.py */
+
 void pp_car_object_collide(s32 arg0, u32 m, u32 m2, u32 dir, u32 pos)
 {
     PP_FRAME(_fp, 64);

@@ -1,15 +1,24 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : phys_contact_apply
- *   ROM addr : 0x800C36A0   size: 1072 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/groups/race_frame_edge_near/group.c (byte-matched; lock src/blob/groups/race_frame_edge_near/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/phys_contact_apply.c (see docs/058). */
+/*
+ * phys_contact_apply — applies one body-vs-face contact to a car.
+ *
+ * Takes the car and the contact record (face, face basis at +4, corner index at
+ * +40, depth at +44). The car and all of its tire and body corner positions are moved out of the
+ * face by depth along the face normal (matrix row 1), and bit 0x100000 is set in
+ * car+2004. The velocity of the contact corner (linear plus angular x arm) is
+ * brought into face space; the response there is -v times a factor k that depends on
+ * the face type (types 5 and 6 and wall faces use the constants at 0x80123F58, the
+ * rest 0x80123F5C), on mass (car+1472) and car+1592, and on the corner's
+ * alignment with the normal for the vertical part. The result is taken back to
+ * the car's frame and added to the corner's force accumulator at car+196+12*corner.
+ * For faces of type 5 or 6, when that wheel's road code is 8 and the values are small
+ * (under 4000), the z part goes to car+300 instead.
+ *
+ * ROM: 0x800C36A0 (1072 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_phys_contact_apply(u32 car, u32 col);
 
-/* phys_contact_apply @ 0x800C36A0: mechanically ported by port.py */
 void pp_phys_contact_apply(u32 car, u32 col)
 {
     PP_FRAME(_fp, 24);

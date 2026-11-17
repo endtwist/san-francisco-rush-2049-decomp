@@ -1,6 +1,11 @@
-/* game/render/rdl_util.c — GBI naming and combiner / blender decoding
- * (standard RDP bit layouts, gbi.h). Shared by the interpreter, the census
- * tool and the shader generator. */
+/*
+ * rdl_util — names of the F3DEX2 commands, and combiner / blender decoding.
+ *
+ * Uses the standard RDP bit layouts. Shared by the display-list interpreter
+ * and the tools that read its output.
+ *
+ * ROM: none (C helper)
+ */
 #include "rdl.h"
 #include "rdl_internal.h"
 

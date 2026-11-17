@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : scene_node_tex_set
- *   ROM addr : 0x8008D870   size: 104 bytes   image: game (0x80086A50)
- *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/func_8008D870.c (byte-matched; lock src/blob/func_8008D870.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/scene_node_tex_set.c (see docs/058). */
+/*
+ * scene_node_tex_set — sets one or all of a scene node's texture words.
+ *
+ * Sets a texture word of scene node `arg0`. With `arg2` < 0 the value `arg1` is
+ * stored in all four words at +0x20..+0x2C of the node; otherwise only in word
+ * number `arg2` of that block.
+ *
+ * ROM: 0x8008D870 (104 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_scene_node_tex_set(s16 arg0, s32 arg1, s32 arg2);
 
-/* scene_node_tex_set @ 0x8008D870: mechanically ported by port.py */
 void pp_scene_node_tex_set(s16 arg0, s32 arg1, s32 arg2)
 {
     {

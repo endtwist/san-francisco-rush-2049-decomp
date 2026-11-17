@@ -1,12 +1,20 @@
-/* wave-2 hand port (game/render).
- *   function : display_list_flush   ROM addr : 0x800FB2C8   size: 2356 bytes
- *   source   : hand-decompiled from the ROM disassembly. No candidate is real code:
- *              work/game/race/display_list_flush/base.c and setup_state_main/base.c are
- *              empty stubs, the src/game/game.c draft is an invented OSTask body.
- * (Name is the decomp's guess.) Really the race-start state step: on the first call
- * (latch 0x801146F4) it resets per-player race records, (re)builds the player order
- * tables and loads the track; then it starts the countdown (cameras, HUD, lap state).
- * Returns 1 when the step completed, 0 when func_800BB9B0 reports "not ready yet". */
+/*
+ * display_list_flush — race start step: sets up the race and starts the countdown.
+ *
+ * Called with arg1 != 0 it only clears the latch 0x801146F4 and returns 0.
+ * On the first call (latch clear) it begins state init and, when debug_flags
+ * bit 25 marks a restart, resets each player's race records, rebuilds the two
+ * order tables (0x801527D8 and 0x80152808), resets view tables and the race
+ * cars, calls skid_mark_render and returns 1. Otherwise it resets the
+ * viewport, HUD and lap state, then sets one full-screen view per player
+ * (wheel_render_full, 1 view in mode 2), loads the track state through
+ * 0x800BB9B0 (returns 0 while it is not ready), sets fog per view, resets the
+ * cars, music and HUD, and for modes 6 and 4 clears the extra battle and
+ * stunt state. Returns 1 when the step completed. The name is wrong: it
+ * flushes no display list.
+ *
+ * ROM: 0x800FB2C8 (2356 bytes)
+ */
 #include "pp_rt.h"
 
 #define LB(a)  pp_ld_s8(a)

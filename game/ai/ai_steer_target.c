@@ -1,43 +1,23 @@
-/* game/ai/ai_steer_target.c — 0x800E398C (2396 bytes): AI steering
- * target and target speed, with traffic avoidance (docs/067). IPA in the
- * ROM: car index in s7 (s16). Called by the AI driver 0x800E4B58.
+/*
+ * ai_steer_target — turns the AI's path target into a steering target and
+ * target speed, with traffic avoidance.
  *
- *   car = 0x8014A250 + n*0x808, rec = 0x80152818 + n*0x3B8, nav = rec+0x314
- *   (+0x10 target speed, +0x14 target vec3, s16 +0x24 point, +0x28 path);
- *   prev[n] = 0x80153F88 + 12n (last target), base[n] = 0x80154138 + 12n.
- *   l = Mᵀ·(nav.target - pos car+0x794) (0x800A61B0, basis car+0x7A0)
- *   exit A: car+0x638 == 0 or speed car+0x3F0 < [0x80124408]:
- *     car+0x7DE = 0, l.x = 0, nav speed = 100, nav target = l, prev = 0
- *   f = u8 point flag (+6) * [0x8012440C]
- *   exit B: speed < f*0.5: l.x *= [0x80124410], nav speed = f*1.5,
- *     nav target = l, prev = 0, car+0x7DE = 0
- *   exit C: l.z < |l.x + l.x|: nav target = l, prev = 0, car+0x7DE = 0
- *   t = raw = l * (speed * dt car+0x634 / |l|) ; k = 1; avoid = 1
- *   other cars i < s8 [0x80152744] (re-read each pass), slot o = s16 +0x7C6 != n:
- *     last = o's car (kept in the ROM's frame slot sp+0x3C: see below)
- *     q = Mᵀ·(o.pos - pos); skip unless !([0x80124418] < q.z² + q.x²)
- *     o mode s8 +0x7CC == 2 && |q.x| < 60 && |q.z| < 200: avoid = 0
- *     skip if q.z < 0 or 8 < |q.x|
- *     x = q.z < 20 ? [0x8012441C] : q.z < 100 ? 1 - (100 - q.z)*[0x80124414] : 1
- *     k = min(k, x)
- *   0x800BEE2C(car, &k)
- *   4|t.x| < |t.z|: t.x -= (1-k)*8 (t.x >= 0) / += (t.x < 0)
- *   else k < [0x80124420]: t.x = (t.x < 0 ? 1 : -1) * (1-k)*4
- *   ty = s8 point flag (+7):
- *     prev.x == 0 && prev.z == 0: t.x = 0, speed *= 1 - (1-k)*[0x80124424]
- *     ty == 5 or s16 last+0x6C4 >= 0: t.x *= [0x80124428]
- *     ty == 2 (or prev zero, unreachable): t = raw, speed *= 1 - (1-k)*[0x8012442C]
- *     ty == 1: t.x = prev.x*[0x80124434] + raw.x*[0x80124430] (prev zero:
- *              t = raw), speed *= 1 - (1-k)*[0x80124438]
- *     ty == 3: t.x = raw.x - base.x; raw = base
- *     ty == 4: t.x = raw.x - base.x
- *     else:    t.x = prev.x*0.5 + t.x*0.5
- *   car+0x7DE = avoid; nav target = t; prev = t; base = raw.
- * ROM quirk kept: the respawn test reads +0x6C4 of the LAST other car the
- * loop looked at (the frame slot holding the car pointer is reused), not of
- * this car; the generated port's source used this car. The car count is a
- * signed byte (lb) and the distance test is !(lim < d2) (NaN passes), as in
- * the ROM; the generated port's source had u8 and <=. */
+ * The target point is moved into the car's frame. Three early exits
+ * (car+0x638 clear or speed below a constant; speed below half the point's
+ * speed flag; target behind the car) replace the target with the local
+ * vector and reset the previous target. Otherwise the target is scaled to
+ * speed * dt and every other car within a distance limit and ahead of this
+ * one reduces a factor k (full speed far away, a smaller one close in),
+ * which slows the target speed and nudges the target sideways (x). The
+ * point's type byte (+7) then picks how the new target blends with the
+ * previous one and the stored base. car+0x7DE records whether the car may
+ * keep avoiding (cleared when a mode-2 car is alongside).
+ * ROM quirks kept: the respawn test reads +0x6C4 of the last other car the
+ * loop looked at, not of this car; the car count is a signed byte and the
+ * distance test is !(limit < d2), so NaN passes.
+ *
+ * ROM: 0x800E398C (2396 bytes)
+ */
 #include "ai/ai.h"
 
 #define AI_PREV   0x80153F88u

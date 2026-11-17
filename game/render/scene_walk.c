@@ -1,10 +1,37 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : scene_walk
- *   ROM addr : 0x8009DD88   size: 2712 bytes   image: game (0x80086A50)
- *   subsystem: track
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_particle_knot/group.c (byte-matched; lock src/blob/groups/frontier_particle_knot/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/scene_walk.c (see docs/058). */
+/*
+ * scene_walk — walks the scene node tree and builds the display list for one view.
+ *
+ * Recursive walk over a chain of scene nodes (68-byte records at 0x8012E700,
+ * child s16 +22, sibling s16 +24) for view `view`. Nodes with bit 31 set, or
+ * that scene_node_visible rejects, are skipped. For each node it writes into the
+ * display list at `gp`: a vertex load for flag 0x1000, a matrix (built into the
+ * matrix buffer at 0x8015B260, 64 bytes a step, with scene_mtx_axes,
+ * scene_mtx_far or scene_mtx_instance depending on the node flags; flag 0x80
+ * means no matrix; it is pushed only when more nodes follow in the chain),
+ * light commands chosen by the node's mode field (+26), a pushed sub-list
+ * (flags 0x10 and 0x20, or a light-vertex block culled by distance when the
+ * lights field is set), then the node's model through the static node-model
+ * routine below, then its children, then a matrix pop for a pushed matrix. A
+ * pushed sub-list is dropped again if nothing was drawn into it. Returns the
+ * number of models drawn. Nodes can also be skipped by the filters 0x80124FC4 and
+ * 0x80124FE0, which remember the first skipped node in 0x80124FCC / 0x80124FE2.
+ *
+ * The static functions are copies of routines that also exist on their own:
+ *   tex_tlut_load       appends the palette load for a texture
+ *   render_display_list emits the display list of one texture or model part
+ *   asin_acos_kernel    asin (flag 0) or acos (flag 1) by a rational
+ *                       approximation, with the constants at 0x8011F010
+ *   node-model routine  (pp_particle_system) draws one node's model: picks the
+ *                       level of detail from its distance to the view, fades the
+ *                       primitive alpha, sets the texture and palette and emits
+ *                       the display list; returns 1 if it drew
+ *
+ * ROM: 0x8009DD88 (2712 bytes)  scene_walk
+ * ROM: 0x80099B30 (204 bytes)  tex_tlut_load
+ * ROM: 0x80099BFC (10236 bytes)  render_display_list
+ * ROM: 0x8009C3F8 (452 bytes)  asin_acos_kernel
+ * ROM: 0x8009C8F0 (2900 bytes)  particle_system
+ */
 #include "pp_rt.h"
 
 static void pp_tex_tlut_load(u32 gfxp, u32 tex);
@@ -13,7 +40,8 @@ static f32 pp_asin_acos_kernel(f32 x, s32 flag);
 static s32 pp_particle_system(u32 gp, u32 parent, s32 count, s32 flag, u32 node, s32 view, u32 pal);
 s32 pp_scene_walk(u32 gp, u32 parent, u32 node, s32 view, s32 count, s32 more_in, s32 flags6, u32 pal);
 
-static /* tex_tlut_load @ 0x80099B30: mechanically ported by port.py */
+/* tex_tlut_load: see game/render/tex_tlut_load.c. */
+static
 void pp_tex_tlut_load(u32 gfxp, u32 tex)
 {
     {
@@ -65,7 +93,8 @@ void pp_tex_tlut_load(u32 gfxp, u32 tex)
     }
 }
 
-static /* render_display_list @ 0x80099BFC: mechanically ported by port.py */
+/* render_display_list: see game/render/render_display_list.c. */
+static
 void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 palettes)
 {
     PP_FRAME(_fp, 8);
@@ -1079,7 +1108,8 @@ void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 palettes)
     }
 }
 
-static /* asin_acos_kernel @ 0x8009C3F8: mechanically ported by port.py */
+/* asin_acos_kernel: asin (flag 0) or acos (flag 1). */
+static
 f32 pp_asin_acos_kernel(f32 x, s32 flag)
 {
     {
@@ -1136,7 +1166,8 @@ f32 pp_asin_acos_kernel(f32 x, s32 flag)
     }
 }
 
-static /* particle_system @ 0x8009C8F0: mechanically ported by port.py */
+/* particle_system: draws one scene node's model (level of detail, alpha fade, texture, display list). */
+static
 s32 pp_particle_system(u32 gp, u32 parent, s32 count, s32 flag, u32 node, s32 view, u32 pal)
 {
     PP_FRAME(_fp, 40);
@@ -1434,7 +1465,6 @@ s32 pp_particle_system(u32 gp, u32 parent, s32 count, s32 flag, u32 node, s32 vi
     }
 }
 
-/* scene_walk @ 0x8009DD88: mechanically ported by port.py */
 s32 pp_scene_walk(u32 gp, u32 parent, u32 node, s32 view, s32 count, s32 more_in, s32 flags6, u32 pal)
 {
     PP_FRAME(_fp, 24);

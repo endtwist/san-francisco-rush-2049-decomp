@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_slots_clear
- *   ROM addr : 0x800B27E4   size: 52 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/func_800B27E4.c (byte-matched; lock src/blob/func_800B27E4.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/car_slots_clear.c (see docs/058). */
+/*
+ * car_slots_clear — empties the 21 visual slots of a car record.
+ *
+ * Starting at arg0+272, for each of 21 slots of 24 bytes it sets the callback
+ * word (+20) to 0 and the scene handle (+6) to -1.
+ *
+ * ROM: 0x800B27E4 (52 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_car_slots_clear(s32 arg0);
 
-/* car_slots_clear @ 0x800B27E4: mechanically ported by port.py */
+/* car_slots_clear @ 0x800B27E4 */
 void pp_car_slots_clear(s32 arg0)
 {
     {

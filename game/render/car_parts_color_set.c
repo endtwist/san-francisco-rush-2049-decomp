@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_parts_color_set
- *   ROM addr : 0x80092FE0   size: 188 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_80092FE0.c (byte-matched; lock src/blob/func_80092FE0.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/car_parts_color_set.c (see docs/058). */
+/*
+ * car_parts_color_set — gives six scene entries of a car the same colour word.
+ *
+ * The player's record at 0x80139320 + idx * 64 holds six scene object ids (at
+ * +2, +18, +30, +34, +38, +42); the u32 read from val is stored in field +0x3C
+ * of each object's entry in the scene table at 0x8012E700.
+ *
+ * ROM: 0x80092FE0 (188 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_car_parts_color_set(s16 idx, u32 val);
 
-/* car_parts_color_set @ 0x80092FE0: mechanically ported by port.py */
+/* car_parts_color_set @ 0x80092FE0 */
 void pp_car_parts_color_set(s16 idx, u32 val)
 {
     {

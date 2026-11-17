@@ -1,15 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : graphics_chunk_b
- *   ROM addr : 0x800F4B8C   size: 520 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/graphics_chunk_b.c (byte-matched; lock src/blob/graphics_chunk_b.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/graphics_chunk_b.c (see docs/058). */
+/*
+ * graphics_chunk_b — adds the finished race to each player's time statistics.
+ *
+ * For every player in the race, in both the saved profile block (24 bytes per
+ * entry from +1644) and the session copy at 0x801515F8, for entry
+ * (0x8014978C - 18): adds the player's race time (+240 of the 952-byte car
+ * record) to the total, bumps the count, and when the player finished
+ * (0x80144018 == 1) bumps the finished count and lowers the minimum time.
+ * Also adds the player's counter (+64 of the player record) to a sum and, when
+ * 0x80142760 is set, bumps two further counters. Finishes by calling
+ * profile_stats_commit for the player. Stops at once if a profile has no
+ * resource.
+ *
+ * ROM: 0x800F4B8C (520 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_graphics_chunk_b(void);
 
-/* graphics_chunk_b @ 0x800F4B8C: mechanically ported by port.py */
 void pp_graphics_chunk_b(void)
 {
     {

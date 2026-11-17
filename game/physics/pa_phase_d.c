@@ -1,17 +1,16 @@
-/* game/physics/pa_phase_d.c — pipeline phase D, 0x800E1AA0 (400 bytes):
- * yaw assist / anti-spin torque on the yaw accumulator car+0x140 (docs/067).
+/*
+ * phys_phase_d — pipeline phase D: steering yaw torque and anti-spin on the yaw accumulator.
  *
- * Skipped when car flags +0x7D4 & 0x10. Unless both front wheel codes
- * (+0x60C, +0x610) are 8 (airborne):
- *   s = min(1, car+0x5AC + throttle car+0x3D4 * 0.5)
- *   speed car+0x3F0 > 100: yaw -= steer car+0x720 * [.rodata 0x801243C0] * s
- *   else                 : yaw -= steer * speed * 120 * s
- * Then, moving forward (velLocal.z car+0x48 >= 0, i.e. not < 0):
- *   car+0x7CA != 0 : if velLocal.x * yawRate (+0x40 * +0x50) > 0: yaw -= vx*100
- *   else           : if vx*yawRate > 0 && throttle < 0.5:
- *                      yaw -= vx * 100 * tune(car+4)+0x24
- * (the upstream transcription had the regimes, the airborne test and the
- *  car+0x7CA branch inverted; all literals are ROM immediates.) */
+ * Skipped when car+0x7D4 & 0x10 is set. Unless both front road codes (car+0x60C,
+ * +0x610) are 8 (airborne), the yaw accumulator car+0x140 is reduced by the steer
+ * input (car+0x720) times a speed term and s = min(1, car+0x5AC + throttle*0.5):
+ * the constant at 0x801243C0 above speed 100, speed*120 below. When driving
+ * forward (car+0x48 >= 0) it subtracts lateral velocity * 100 when the sideways
+ * velocity and yaw rate agree in sign (car+0x7CA set), or, with car+0x7CA clear and
+ * throttle below 0.5, the same scaled by tune +0x24.
+ *
+ * ROM: 0x800E1AA0 (400 bytes)
+ */
 #include "physics/physai.h"
 
 void phys_phase_d(u32 car)

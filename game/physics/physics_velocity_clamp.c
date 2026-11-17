@@ -1,16 +1,23 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : physics_velocity_clamp
- *   ROM addr : 0x800B9A0C   size: 344 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_path_graph_links/group.c (byte-matched; lock src/blob/groups/frontier_path_graph_links/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/physics_velocity_clamp.c (see docs/058). */
+/*
+ * physics_velocity_clamp — finds the route section that contains a position along a road node.
+ *
+ * Takes a node, a position along it, an output index and a recursion depth. A
+ * walk guard (road_node_walk_check) rejects dead-end or already visited nodes. For
+ * node -1 it returns the section whose start is the last one not past the
+ * position. Otherwise it takes the section with the greatest start offset for
+ * this node not past the position, and if none exists follows the node's "next"
+ * link (and its position) one level deeper. Returns 1 when a section was stored.
+ * Nothing is clamped.
+ *
+ * ROM: 0x800B9A0C (344 bytes)  physics_velocity_clamp
+ * ROM: 0x800B98D8 (308 bytes)  road_node_walk_check
+ */
 #include "pp_rt.h"
 
 static s32 pp_road_node_walk_check(s32 node, s32 depth);
 s32 pp_physics_velocity_clamp(s32 node, s32 pos, u32 out, s32 depth);
 
-static /* road_node_walk_check @ 0x800B98D8: mechanically ported by port.py */
+static
 s32 pp_road_node_walk_check(s32 node, s32 depth)
 {
     {
@@ -34,7 +41,6 @@ s32 pp_road_node_walk_check(s32 node, s32 depth)
     }
 }
 
-/* physics_velocity_clamp @ 0x800B9A0C: mechanically ported by port.py */
 s32 pp_physics_velocity_clamp(s32 node, s32 pos, u32 out, s32 depth)
 {
     {

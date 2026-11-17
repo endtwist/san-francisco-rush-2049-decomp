@@ -1,7 +1,9 @@
-/* game/render/rdl_pack.c — serialise an RdlFrame into one contiguous blob
- * for the Metal renderer (RenderHLE RHLEPackedFrame). This is the seam
- * between gamecore (C) and the app (Swift): the app hands the renderer a
- * pointer + length, no JSON, no files, no C header import on the Swift side.
+/*
+ * rdl_pack — serialises an RdlFrame into one contiguous blob for the Metal renderer.
+ *
+ * This is the seam between the game core (C) and the app (Swift): the app
+ * hands the renderer a pointer and a length, with no JSON, no files and no
+ * C header import on the Swift side.
  *
  * Format "RDLF" version 1, little-endian, all offsets from the blob start:
  *
@@ -36,6 +38,8 @@
  *   176 u32 geom 180 u8 nlights 184 f32 light_col[3][3] 220 f32 light_dir[3][3]
  *   256 f32 lookat[2][3]
  *  pixels: RGBA8 per texture, concatenated
+ *
+ * ROM: none (C helper)
  */
 #include "rdl.h"
 

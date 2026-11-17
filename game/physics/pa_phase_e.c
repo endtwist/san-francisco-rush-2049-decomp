@@ -1,22 +1,17 @@
-/* game/physics/pa_phase_e.c — pipeline phase E, 0x800E15A0 (1280 bytes):
- * torque sum (docs/067). The upstream "throttle gating" transcription
- * (car_pipeline.c, removed) was wrong: this phase accumulates the torque.
+/*
+ * phys_phase_e — pipeline phase E: sums the torque on the car.
  *
- *   torque car+0x1C = 0
- *   wheels i = 0..3, arm r = params(car+0)+0x70 + 12i:
- *     tire force  f = car+0x64 + 12i, arm.y += suspension car+0x5CC[i];
- *     body force  f = car+0xC4 + 12i, arm.y = 0;
- *     torque += f x arm  (x: f.y*r.z - f.z*r.y, y: f.z*r.x - f.x*r.z,
- *                         z: f.x*r.y - f.y*r.x)
- *   if !(car+0x7D4 & 0x10) && all wheel heights car+0x5EC[i] > 5 && game
- *   mode [0x8014A110] != 6:
- *     gear-lock s16 car+0x3F8 = (car+0x731 != 0);
- *     if set and the record's (0x80152818 + slot*0x3B8) +0x380 model m != 0:
- *       g = car+0x5B8, k = speed car+0x3F0:
- *       torque.x -= m+0x14 * g * k
- *       torque.z += m+0x10 * g * k * (s8 [0x80140A04] ? -1 : 1)
- *   else car+0x3F8 = 0
- *   torque += car+0x13C. */
+ * Clears the torque at car+0x1C and adds force x arm for each wheel: the four tire
+ * forces (car+0x64) with the arm's y raised by the suspension compression, then the
+ * four body forces (car+0xC4) with arm y = 0. The arms are the table at
+ * params+0x70. When car+0x7D4 & 0x10 is clear, all four wheel heights exceed 5 and
+ * game_mode is not 6, car+0x3F8 is set from car+0x731; if set and the car's record
+ * (0x80152818 + slot*0x3B8) has a model pointer at +0x380, a pitch and roll term
+ * (model +0x14 and +0x10 times car+0x5B8 and speed, with the sign flipped by the byte
+ * at 0x80140A04) is added. Otherwise car+0x3F8 is cleared. car+0x13C is added last.
+ *
+ * ROM: 0x800E15A0 (1280 bytes)
+ */
 #include "physics/physai.h"
 
 static void add_cross(u32 car, u32 f, const f32 r[3])

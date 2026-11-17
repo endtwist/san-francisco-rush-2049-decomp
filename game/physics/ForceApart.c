@@ -1,15 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : menu_load_options
- *   ROM addr : 0x800CE1EC   size: 364 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/menu_load_options.c (byte-matched; lock src/blob/menu_load_options.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/ForceApart.c (see docs/058). */
+/*
+ * ForceApart — pushes the two cars of a collision pair apart.
+ *
+ * Takes the pair (a, b) and the contact direction; the car that is not the
+ * `car` argument is the other one. The direction is normalised and scaled
+ * by a constant (when its squared length is below a constant the push is
+ * a fixed vector along x), rotated into each car's frame with the car's
+ * basis (+0x7A0), and added to the force at +0x124 of `car` and subtracted
+ * from that of the other car.
+ *
+ * ROM: 0x800CE1EC (364 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_ForceApart(u32 car, u32 a, u32 b, u32 dir);
 
-/* menu_load_options @ 0x800CE1EC: mechanically ported by port.py */
+
 void pp_ForceApart(u32 car, u32 a, u32 b, u32 dir)
 {
     PP_FRAME(_fp, 24);

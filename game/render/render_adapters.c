@@ -1,28 +1,24 @@
-/* game/render/render_adapters.c — renderer lane (docs/065 sec. 16)
- * hand ports reached by the live per-frame gfx-task build, registered for
- * pp_call dispatch (auto-discovery, docs/059 sec. 12; origin 'h').
+/*
+ * render_adapters — registers the hand-written render functions for the per-frame graphics-task build.
  *
- *   0x8009EBC0  per-road-stretch scenery mask (render_view's only callee
- *               without a port). Hand port: game/track trk_scenery_cull
- *               (track lane, FLAGS-validated, track/STATUS.md). The ROM passes
- *               force_all = 0; a host may widen it for views wider than 4:3
- *               through rdl_scenery_cull_hook (the app points it at librender's
- *               rdl_host_scenery_cull_rom, docs/065 sec. 7). NULL = ROM call.
- *   0x8010761C  race clock HUD element (game/render/rdl_hud.c).
- *   0x800B4360  sprintf wrapper and 0x800BE9E8 text printf (rdl_hud.c vararg
- *               ports). Registered here since docs/073 sec. 5: the gate's
- *               capture harness now passes every o32 word the ROM caller placed
- *               (rt/oracle.c args_from_cpu) and pp_call_* carry PP_MAXARGS
- *               zero-filled PPArgs, so the -x cross-check validates them against
- *               the ROM; they shadow the generated fcvt_wrapper /
- *               music_tempo_adjust (KFAIL VARARGS). rdl_hud_vararg_ports() stays
- *               for the app / tools that install them explicitly (re-adding the
- *               same entry is a no-op).
+ * ROM functions reached by the frame build that are replaced here:
+ *   0x8009EBC0  per-road-stretch scenery mask (the one callee of the view
+ *               renderer without a generated port); calls trk_scenery_cull
+ *               from the track code. The ROM passes force_all = 0; a host may
+ *               widen it for views wider than 4:3 through
+ *               rdl_scenery_cull_hook (the app points it at rdl_host_scenery_cull_rom).
+ *               NULL = the ROM behaviour.
+ *   0x8010761C  race clock HUD element (rdl_hud.c).
+ *   0x800B4360  sprintf wrapper and 0x800BE9E8 text printf (the variadic
+ *               ports in rdl_hud.c). They take every argument word the ROM
+ *               caller placed, so they can shadow the generated
+ *               fcvt_wrapper / music_tempo_adjust entries. rdl_hud_vararg_ports()
+ *               stays for the app and tools that install them explicitly
+ *               (re-adding the same entry is a no-op).
+ * rdl_hud.c is compiled into this unit.
  *
- * Validation: tools/render/rdl_frame_oracle — the ROM frame build in mipsi vs
- * the production dispatch, whole 8 MB equal (game/render/test.sh step 13).
- * Sources: rdl_hud.c is compiled into this unit; track_render.c/track_mem.c
- * come from render_adapters.mk (HAND_SRCS). */
+ * ROM: none (C helper)
+ */
 #include "pp_rt.h"
 #include "track/track_render.h"
 #include "track/track_mem.h"

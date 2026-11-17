@@ -1,15 +1,20 @@
-/* wave-2 ui (docs/040 A.2/B.4 behavioural identity; game/tests/oracle_ui/STATUS.md)
- *   function : mainui_ncols_update
- *   ROM addr : 0x800D9058   size: 328 bytes   image: game
- *   source   : SFRush2049-decomp/cloud/work/dot_selector_d9058_20261006/candidate.c : mainui_ncols_update (attempt, slice)
- *   oracle   : PASS 32/32 differentials on game/tests/oracle_ui/test/cases.txt
- * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
- * hand override in game/ai/). Do not edit: fix the override. */
+/*
+ * mainui_ncols_update — sets the number of visible main-menu columns.
+ *
+ * Under the graphics lock it selects font 11, then sets ncols to
+ * (menu height - 24) / 16, where the height comes from the table at
+ * 0x80113E8C indexed by the s16 at 0x80151AD0. The value is lowered to
+ * the number of enabled columns plus 2 (columns 0-11, column 8 disabled)
+ * when that is smaller, or always when any debug_flags bit of the mask
+ * 0x7C03FFFE is set.
+ *
+ * ROM: 0x800D9058 (328 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_mainui_ncols_update(void);
 
-/* mainui_ncols_update @ 0x800D9058: mechanically ported by port.py */
+
 void pp_mainui_ncols_update(void)
 {
     {

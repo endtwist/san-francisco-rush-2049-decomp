@@ -1,22 +1,18 @@
-/* ============================================================================
- * Rush 2049 — car physics pipeline (decompiled from ROM)
+/*
+ * car_physics.h — the host-side car struct and car-physics declarations.
  *
- * Pipeline fn 0x800E2A64 (called per car per frame from 0x800E3724):
- *   1. 0x800CF06C  phase A — wheel/suspension force pass
- *   2. 0x800E23A4  phase B — (calls 0x800BCEE4 ×2)
- *   3. 0x800E1C30  phase C — suspension geometry / spring states
- *   4. 0x800E1AA0  phase D — steering assist / anti-spin
- *   5. 0x800E15A0  phase E — throttle gating (writes +0x3F8)
- *   6. 0x800E1540  phase F — COM rescale
- *   7. 0x800E114C  phase G — force accumulation → velocity
- *   8. 0x800D0424  integrator (see car_integrate.c)
+ * Car is the 0x808-byte car record (array at 0x8014A250, stride 2056) with
+ * its fields at the ROM offsets; the first 16 bytes hold N64 addresses and
+ * type bytes so that the car-type tables resolve through car_type_ptr.
+ * The per-car pipeline (0x800E2A64) runs road, forces1, forces2, antispin,
+ * torques, accelerations, velocities and positions; the pre-phase
+ * (0x800E32CC) runs the engine and transmission before it and the post
+ * phase 0x800E0B20 after. Offsets are checked at build time. Also declares
+ * the conversions between the RDRAM mirror and the host Car, the table
+ * binding and the AI throttle controller.
  *
- * Engine/throttle: 0x800E2AC4 (called from pre-phase 0x800E32CC)
- * Pre:  0x800E32CC (calls 0x800E31D4, 0x800E2F00, 0x800E2C70, 0x800E2AC4)
- * Post: 0x800E0B20
- *
- * Car struct: 0x808 bytes (2056), array base 0x8014A250, stride 2056.
- * ==========================================================================*/
+ * ROM: none (C header)
+ */
 #ifndef CAR_PHYSICS_H
 #define CAR_PHYSICS_H
 
@@ -25,12 +21,10 @@
 
 typedef struct { float x, y, z; } Vec3;
 
-/* gamecore change vs SFRush2049-decomp/src/car_physics.h (docs/041):
- * the first 16 bytes are now BYTE-EXACT to the ROM. Upstream put two 8-byte
- * host pointers at +0x0/+0x8, which shifted type2 (ROM +0x4) and clobbered
- * the ROM byte fields at +0x8..+0xB (driveType at +0x9 read by 0x800E2C70,
- * flag at +0xA read by 0x800E32CC). The car-type tables are now N64
- * addresses resolved through car_type_ptr() (physics_host.c). */
+/* The first 16 bytes are byte-exact to the ROM: two N64 addresses at +0x0
+ * and +0x4 and the byte fields at +0x8..+0xB (driveType at +0x9, read by
+ * 0x800E2C70; the flag at +0xA, read by 0x800E32CC). The car-type tables are
+ * N64 addresses resolved through car_type_ptr() (physics_host.c). */
 typedef struct {
     /* 0x000 */ u32 typeAddr;    /* N64 ptr: car-type table (ROCKET ZX 0x801108D0) */
     /* 0x004 */ u32 type2Addr;   /* N64 ptr: second tune table (0x801116D0)       */
@@ -132,7 +126,7 @@ typedef struct {
     /* 0x7F8 */ float f7F8[4];
 } Car;
 
-/* ---- byte-exact layout checks (A.2 rule 4) ---- */
+/* ---- byte-exact layout checks ---- */
 GC_ASSERT_OFFSET(Car, typeAddr, 0x000);
 GC_ASSERT_OFFSET(Car, type2Addr, 0x004);
 GC_ASSERT_OFFSET(Car, driveType, 0x009);
@@ -227,7 +221,7 @@ void car_flag_reset(Car* car);       /* 0x800CF290 (helpers.c -> pa_flag_reset.c
 u32 physics_car_addr(const Car* car);
 
 /* libultra trig, ports of the ROM's __sinf 0x80008730 / __cosf 0x800088F0
- * (helpers.c; bit-exact vs the ROM in physics/test/oracle.c). */
+ * (helpers.c). */
 float gc_rom_sinf(float x);
 float gc_rom_cosf(float x);
 /* Test seam (helpers.c): NULL in production. When set, the callees

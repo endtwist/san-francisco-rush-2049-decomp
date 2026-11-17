@@ -1,15 +1,21 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : entity_spawn_callback
- *   ROM addr : 0x80090088   size: 416 bytes   image: game (0x80086A50)
- *   subsystem: objects
- *   source   : SFRush2049-decomp/src/blob/entity_spawn_callback.c (byte-matched; lock src/blob/entity_spawn_callback.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/scene_node_free.c (see docs/058). */
+/*
+ * scene_node_free — frees a scene node, optionally with its children and later siblings.
+ *
+ * Arguments: node index, free-children flag, free-siblings flag. Later
+ * siblings (+24) are freed first (recursively, children and siblings
+ * included), then the first child chain (+22). The node is then unlinked: if
+ * it is some node's first child that node takes over its sibling; otherwise
+ * if it is the scene root (0x8015B254) the root moves to its sibling;
+ * otherwise the previous sibling's link skips it. Its id is set to 0xFFFF and
+ * its links to -1, and when it was the last record the live count at
+ * 0x80156990 shrinks past trailing free records.
+ *
+ * ROM: 0x80090088 (416 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_scene_node_free(s16 idx, s32 freeChildren, s32 freeSiblings);
 
-/* entity_spawn_callback @ 0x80090088: mechanically ported by port.py */
 void pp_scene_node_free(s16 idx, s32 freeChildren, s32 freeSiblings)
 {
     {

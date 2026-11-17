@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : screen_fade_set
- *   ROM addr : 0x800ED66C   size: 248 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800ED66C.c (byte-matched; lock src/blob/func_800ED66C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/screen_fade_set.c (see docs/058). */
+/*
+ * screen_fade_set — sets the screen fade level and its render flag.
+ *
+ * Sets the screen fade level `x`, stored at 0x80114748. A level from 0 up to
+ * but not including 255 sets bit 0x20 of the render flags 0x80149B88 and passes
+ * the level, as a u16, to 0x8008A38C; any other level clears the bit.
+ *
+ * ROM: 0x800ED66C (248 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_screen_fade_set(f32 x);
 
-/* screen_fade_set @ 0x800ED66C: mechanically ported by port.py */
 void pp_screen_fade_set(f32 x)
 {
     {

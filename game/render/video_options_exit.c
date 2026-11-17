@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : video_options_exit
- *   ROM addr : 0x800B5688   size: 196 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/near-miss/video_options_exit/base.c:video_options_exit (attempt candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/render/video_options_exit.c. */
+/*
+ * video_options_exit — closes the VIDEO options screen.
+ *
+ * Closes the VIDEO options screen, if it is open (the s8 at 0x8011AD30).
+ * Calls visual_objects_update with action 1, frees the scene nodes of the twelve
+ * 64-byte records from 0x8011A994 (handle at +4, reset to -1), clears 0x8011AC94,
+ * clears the sound handles, removes the blit at 0x8011AD34 if there is one,
+ * calls 0x800B557C, and clears 0x8011AD30, 0x8011AD38 and 0x8011AD68.
+ *
+ * ROM: 0x800B5688 (196 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_video_options_exit(void);
 
-/* video_options_exit @ 0x800B5688: mechanically ported by port.py */
 void pp_video_options_exit(void)
 {
     {

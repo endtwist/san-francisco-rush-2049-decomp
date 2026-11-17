@@ -1,17 +1,14 @@
-/* game/physics/pa_contact_impulse.c — 0x800BCEE4 (412 bytes): builds a
- * wheel contact frame and moves a point into it; called 4x by phase B
- * 0x800E23A4 (docs/067). Was "contact_impulse" (a GC_STUB); the generated
- * port carries the misattributed name camera_collision_avoid.
+/*
+ * phys_contact_impulse — builds a wheel's contact frame and a point in it.
  *
- * Args (o32): a0 origin, a1 u, a2 v, a3 angle (float in a3),
- *             sp+0x10 basis B, sp+0x14 src frame S, sp+0x18 out frame O,
- *             sp+0x1C out point P.
- *   t = origin + v x u   (t.x = v.y*u.z - u.y*v.z, t.y = v.z*u.x - u.z*v.x,
- *                         t.z = v.x*u.y - u.x*v.y)
- *   O.row1 = Bᵀ·S.row1 (0x800A61B0)
- *   O.row0 = (cos a, 0, -sin a)        (libultra cosf/sinf 0x800088F0/0x80008730)
- *   O.row2 = O.row0 x O.row1 ; O.row0 = O.row1 x O.row2
- *   P = Oᵀ·t (0x800A61B0) */
+ * Takes an origin, two vectors u and v, an angle, a basis, a source frame, an output
+ * frame and an output point. t = origin + v x u. Output row 1 is the source frame's
+ * row 1 taken into the basis' frame; row 0 is (cos a, 0, -sin a); row 2 = row 0 x
+ * row 1 and row 0 = row 1 x row 2 re-orthogonalise it. The output point is t
+ * expressed in the output frame. Called four times by phase B.
+ *
+ * ROM: 0x800BCEE4 (412 bytes)
+ */
 #include "physics/physai.h"
 
 static void cross_into(u32 dst, u32 a, u32 b)  /* dst = a x b, ROM operand order */

@@ -1,32 +1,20 @@
-/* game/physics/pa_wheel_pre_pass.c — 0x800C6404 (1468 bytes): car-vs-
- * track collision pre-pass of phase A (docs/067). Was "wheel_pre_pass" (a
- * GC_STUB); the wave-2 port carries the misattributed name camera_victory.
+/*
+ * phys_wheel_pre_pass — car-vs-track collision pre-pass of phase A.
  *
- * Local frame (shadow stack, 392 bytes):
- *   hit  +0   48-byte contact record, initialised from the template at
- *             0x801174DC (data in the mirror): +0 face, +4 basis[9],
- *             +40/+42 s16 wheel, +44 depth
- *   +48  s16 cell slot written by 0x800ACA9C;  +52 u16 face list
- *   +336 s16 slot[4]; +344 u32 cell[4]; +360/+372 vec3; +384 f32; +388 u16
+ * Takes the car. The four wheels' world positions (car+0x274) pick distinct cells
+ * of the collision grid; the face lists of those cells are decoded, and each face
+ * that is not already the pending one, not a wall (0x2000), not type 15 and not
+ * marked 0x4000 is tested with face_contact (against a contact record initialised
+ * from the template at 0x801174DC) and marked. A pending contact is then applied
+ * (phys_contact_apply). Finally the marks are cleared, and for each wall face every
+ * wheel's movement since the previous tick (car+0x2A4) is tested against it
+ * (0x800C3AD0, 0x800AD128); a wheel that crossed into the wall
+ * produces a contact that is applied. At the end the previous positions
+ * (car+0x2A4, 12 floats) are overwritten with the current ones.
+ * 250, -5 and 1 are ROM immediates.
  *
- *  1. wheel i = 0..3: x, z = floor(world pos car+0x274+12i .x/.z) (ROM inline
- *     floor: trunc, minus 1 for non-integral negatives); cell =
- *     0x800ACA9C(grid car+0x3A0[i], (s16)x, (s16)z, &slot); keep distinct
- *     (cell, slot) pairs.
- *  2. per cell: t = u16 cell+12[slot] | (0x10 << slot & u8 cell+3 ? 0x10000 : 0);
- *     t != 0: src = [0x80152460] + t, n = *src; 0x800ADCE0(src+1, n, &list[cnt], 0)
- *     appends n face indices; face = [0x801497F8] + 24*idx; a face other than
- *     hit.face, without flags 0x4000/0x2000 and type (flags & 15) != 15:
- *     0x800C5644(car, face, &hit) and flags |= 0x4000.
- *  3. hit.face != 0 -> 0x800C36A0(car, &hit).
- *  4. every listed face: flags &= ~0x4000; if flags & 0x2000 (wall), each
- *     wheel j (index table s8 0x801174C4[j]): 250 -> +384;
- *     0x800C3AD0(face, pos_w, prev_w car+0x2A4+12w, &v360, &f384, &u388, hit.basis, -5)
- *     != 0: 0x800AD128(face, u388, pos_j, &v360, hit.basis, 0); f384 = v360.y;
- *     if -5 <= v360.y < 0: v360 = pos_w - prev_w; 0x800A61B0(v360 -> v372, hit.basis);
- *     v372.y < 0: hit = {face, wheel j, j, depth -f384}; 0x800C36A0(car, &hit).
- *  5. previous positions car+0x2A4[12 floats] = world positions car+0x274.
- * 250, -5, 1 are ROM immediates; tables and the template come from the mirror. */
+ * ROM: 0x800C6404 (1468 bytes)
+ */
 #include "physics/physai.h"
 
 #define HIT_TEMPLATE  0x801174DCu

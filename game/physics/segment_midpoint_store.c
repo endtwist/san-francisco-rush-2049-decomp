@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : segment_midpoint_store
- *   ROM addr : 0x800AF844   size: 124 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800AF844.c (byte-matched; lock src/blob/func_800AF844.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/segment_midpoint_store.c (see docs/058). */
+/*
+ * segment_midpoint_store — stores the midpoint of two points into a destination record.
+ *
+ * Takes a record whose word +0 points at the destination, with a point at +4
+ * and another at +16. Writes their midpoint to destination+16..24, sets
+ * destination+32 to 1 and clears the record's destination pointer.
+ *
+ * ROM: 0x800AF844 (124 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_segment_midpoint_store(u32 p);
 
-/* segment_midpoint_store @ 0x800AF844: mechanically ported by port.py */
 void pp_segment_midpoint_store(u32 p)
 {
     {

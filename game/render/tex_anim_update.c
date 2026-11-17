@@ -1,15 +1,29 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : race_setup_1
- *   ROM addr : 0x800BD2C8   size: 1884 bytes   image: game (0x80086A50)
- *   subsystem: objects
- *   source   : SFRush2049-decomp/src/blob/race_setup_1.c (byte-matched; lock src/blob/race_setup_1.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/tex_anim_update.c (see docs/058). */
+/*
+ * tex_anim_update — per-frame palette and texture animation update.
+ *
+ * Per-frame update of the track's texture animations. The track number is the
+ * s8 at 0x8014978C. It returns at once when bit 8 of 0x801174B4 is set and
+ * 0x80156994 is zero.
+ * First the palette animations (20-byte records at 0x8011A840[track], ended by a
+ * null owner), each with a countdown that is refilled when it runs out. Actions:
+ * 0 and 1 rotate the palette entries first..last up or down by one; 2 and 3 swap
+ * or rotate blocks of entries; 4, 5 and 6 cycle three fixed palette entries
+ * through three colour states with different delays; 7 and 8 light up a row of
+ * entries step by step; 9 and 10 move the first/last field and scroll the
+ * texture's display list in x or y with tex_dl_scroll.
+ * Then the object animations (20-byte records at 0x8011A31C[track], ended by a
+ * zero count): when the delay has run out, the frame index steps up or down
+ * (wrapping) and the object's image address is set from the frame table, with
+ * tex_dl_set_image, or its commands pointer when flag 0x8000000 is set.
+ * Records using the frame table 0x8011905C are skipped when 0x80156994 is zero
+ * and the track number is 0 to 5.
+ *
+ * ROM: 0x800BD2C8 (1884 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_tex_anim_update(void);
 
-/* race_setup_1 @ 0x800BD2C8: mechanically ported by port.py */
 void pp_tex_anim_update(void)
 {
     {

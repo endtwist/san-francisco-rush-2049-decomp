@@ -1,15 +1,21 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : skid_quad_init
- *   ROM addr : 0x800AF8C0   size: 452 bytes   image: game (0x80086A50)
- *   subsystem: effects
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_skid_marks/group.c (byte-matched; lock src/blob/groups/frontier_skid_marks/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/skid_quad_init.c (see docs/058). */
+/*
+ * skid_quad_init — starts the quad of a skid mark under one wheel.
+ *
+ * slot is the skid slot, player the car index, wheel the tire index and color
+ * the RGB of the mark. It takes the slot position from the wheel position,
+ * puts the left and right edge points 0.75 of the axle vector either side of
+ * it (the axle runs from wheel|1 to wheel&2, corrected for wheel height) and
+ * lifts both by a small constant (0x80123C08) to keep them off the road. The
+ * effect object gets the current timer_sec, the colour with alpha 192, and its
+ * display-list record is set from the quad.
+ *
+ * ROM: 0x800AF8C0 (452 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_skid_quad_init(u32 slot, s16 player, u32 wheel, u32 color);
 
-/* skid_quad_init @ 0x800AF8C0: mechanically ported by port.py */
+/* skid_quad_init @ 0x800AF8C0 */
 void pp_skid_quad_init(u32 slot, s16 player, u32 wheel, u32 color)
 {
     PP_FRAME(_fp, 24);

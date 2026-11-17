@@ -1,11 +1,15 @@
-/* wave-2 hand port (game/physics).
- *   function : best_times_display   ROM addr : 0x800D5BB0   size: 224 bytes
- *   source   : hand-decompiled from the ROM disassembly; every candidate body
- *              (13 drafts/attempts) is for a different function or empty.
- * IPA (-O3 group with car_sounds_start): the slot arrives in s2 (sign-extended s16),
- * s0/s1/s2/f20 are clobbered unsaved. Oracle argmap `args=s2`; ROM-callee map
- * 800D5BB0 s2. Resets one player's 5 lap records (24 B each, 120 B per player at
- * 0x80140808) and per-player timers; releases its scheduler message slot. */
+/*
+ * impact_state_reset — clears one player's impact records and sound state.
+ *
+ * Takes a player slot. Zeroes the five 24-byte records of that player (stride 120
+ * from 0x80140808: a force float, a timestamp float, a flag word), releases the
+ * sound handle held in the word at 0x80140AE0[slot] (snd_free) and sets it to -1,
+ * then zeroes the player's per-slot values at 0x80140A08 (u16), 0x80140B10,
+ * 0x80140BE0 and 0x80142518 (floats). The IPA calling convention of the ROM passes
+ * the slot in s2.
+ *
+ * ROM: 0x800D5BB0 (224 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_impact_state_reset(s16 slot)

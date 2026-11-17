@@ -1,20 +1,19 @@
-/* game/physics/pa_phase_g.c — pipeline phase G, 0x800E114C (948 bytes):
- * velocity / angular velocity update, speed cap and rest damping (docs/067).
+/*
+ * phys_phase_g — pipeline phase G: velocity update, speed cap and rest damping.
  *
- *   velLocal car+0x40 += acc car+0x28 * dt car+0x634
- *   throttle car+0x3D0 < [.rodata 0x801243B4]: |v.x|, |v.z| < [0x801243B8] -> 0
- *   speed car+0x3F0 = |velLocal| (0x8008B3C8) unless the car's record
- *     (0x80152818 + slot car+0x7C6 * 0x3B8) +0x359 == 2
- *   speed > 300: velLocal *= 300 / speed; done.
- *   d = angular acc car+0x34 * dt; if car+0x650 (|body force|) != 0:
- *     d -= angVel car+0x4C * [0x801243BC]
- *   angVel += d
- *   all four wheel heights car+0x5EC..0x5F8 > 0 (airborne) or car+0x640:
- *     k = |angVel|^2 * (car+0x640 ? [0x80114188] : [0x80114184]); angVel -= angVel*k
- *   speed < 3 && (car+0x3D4 > 0.5 || up.y car+0x2FC < 0): v.x = v.z = 0
- *   speed < 3 && up.y < -0.75 && |angVel| < 0.5: angVel = 0
- * The upstream transcription (car_pipeline.c, removed) read the record byte
- * from car+0 and stopped after the speed. .rodata values from the mirror. */
+ * Local velocity (car+0x40) += acceleration (car+0x28) * dt (car+0x634). With
+ * throttle below a constant the tiny x and z components are zeroed. Speed car+0x3F0
+ * is the length of the velocity unless the car's record +0x359 is 2. Over 300 the
+ * velocity is scaled back to 300 and the phase ends. Otherwise the angular
+ * velocity (car+0x4C) gains angular acceleration * dt, minus damping by the
+ * constant at 0x801243BC when car+0x650 (body force length) is nonzero; with all four
+ * wheel heights above 0 or car+0x640 set it is also reduced by |w|^2 times a drag
+ * constant (0x80114188 or 0x80114184). At speed under 3 the car is stopped when
+ * throttle (car+0x3D4) exceeds 0.5 or the up y (car+0x2FC) is negative, and the spin
+ * is zeroed when upside down (up y < -0.75) and slow.
+ *
+ * ROM: 0x800E114C (948 bytes)
+ */
 #include "physics/physai.h"
 
 static f32 mag(u32 v) { return pp_call_f(0x8008B3C8u, "i", "vec3_length", 1, pp_ai(v)); }

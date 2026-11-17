@@ -1,23 +1,20 @@
-/* OVERRIDE of engine_rpm_calc (ROM 0x800AB70C, 68 bytes, subsystem physics) — hand-maintained.
- *   forked from: gen/physics/engine_rpm_calc.c (reference: game/physics/engine_rpm_calc.c)
- *   generated-hash: 6da47fed9268
- *   reason: returns the v0 of 0x8008E26C (the text-object handle), like sign_extend_call (docs/127 sec. 5).
- *   ROM 0x800AB70C is addiu sp,-0x18 / sll t1,a2,16 / sra t6,t1,16 / sw a2,0x20(sp) / lw t2,0x28(sp) /
- *   sll a2,a3,16 / sll t8,t6,8 / sw ra / xori t9,t8,0xF00 / sra t7,a2,16 / move a2,t7 / jal 0x8008E26C with
- *   or a3,t9,t2 in the delay slot / lw ra / addiu sp,+0x18 / jr ra: nothing touches v0 after the jal. Its one
- *   caller, the car-select stat bars 0x8039E444 (jal at 0x8039E5FC, fe10_carfns2.c fe_car_stats), stores that
- *   v0 as the header object 0x803B25C8 and later writes the part matrix into that object's record
- *   (0x8012E708 + 68 h). The decomp names it engine_rpm_calc and types it void, so the generated port
- *   returned 0: the header became object 0 and the parts view's matrix went into record 0 (BAR_FGG1),
- *   which drew the long blue/green band on the car setup rows (docs/134 bug 2, docs/135). Fixed here:
- *   registry ret 'i', the handle returned.
- * Replaces the generated body in the build and the registry (docs/058).
- * Keep the pp_engine_rpm_calc signature, pp_thunk_engine_rpm_calc and pp_info_engine_rpm_calc (origin 'o'). */
+/*
+ * engine_rpm_calc — thin wrapper that creates a scene node and returns its
+ * handle.
+ *
+ * Calls scene_node_create(arg0, arg1, (s16)arg3, ((arg2 << 8) ^ 0xF00) |
+ * arg4) and returns the result; the ROM leaves the callee's return value
+ * in v0. The only caller is the car-select stat bar code, which uses the
+ * returned handle as the bars' header object. The name is the original's;
+ * nothing here computes engine rpm.
+ *
+ * ROM: 0x800AB70C (68 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_engine_rpm_calc(s32 arg0, s32 arg1, s16 arg2, s32 arg3, s32 arg4);
 
-/* engine_rpm_calc @ 0x800AB70C: mechanically ported by port.py; returns the callee's v0 (see header) */
+
 s32 pp_engine_rpm_calc(s32 arg0, s32 arg1, s16 arg2, s32 arg3, s32 arg4)
 {
     {

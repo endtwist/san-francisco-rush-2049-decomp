@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : scene_reset
- *   ROM addr : 0x800A5B3C   size: 116 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800A5B3C.c (byte-matched; lock src/blob/func_800A5B3C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/scene_reset.c (see docs/058). */
+/*
+ * scene_reset — resets the scene graph counters and root.
+ *
+ * Resets the scene graph state: zeroes the node count (0x80156990) and four
+ * other counters (0x80156CE0, 0x801613AC, 0x80156BAC, 0x801613B4), sets the root
+ * chain head 0x8015B254 to -1, calls 0x800A5A40 to set the full-screen view,
+ * sets 0x801613B8 to 1.0, clears the u16 at 0x80140618 and points 0x801406B8 at
+ * 0x8011EA18.
+ *
+ * ROM: 0x800A5B3C (116 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_scene_reset(void);
 
-/* scene_reset @ 0x800A5B3C: mechanically ported by port.py */
 void pp_scene_reset(void)
 {
     {

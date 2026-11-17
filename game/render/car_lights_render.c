@@ -1,15 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_lights_render
- *   ROM addr : 0x800A6094   size: 284 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/car_lights_render.c (byte-matched; lock src/blob/car_lights_render.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/car_lights_render.c (see docs/058). */
+/*
+ * car_lights_render — converts a screen point to a world point at a given depth.
+ *
+ * view is the view index (descriptor at 0x8017A510, 72 bytes each), screen two
+ * s16 pixel coordinates, cam the camera record and depth the distance along
+ * the view axis. The point is un-projected through the view's centre, scale
+ * and projection factors, mirrored in x when 0x80140A04 is set and in x and y
+ * when 0x80151AD8 is set, rotated by the camera matrix and offset by the camera
+ * position into out. Nothing is drawn; the name does not describe it.
+ *
+ * ROM: 0x800A6094 (284 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_car_lights_render(s32 view, u32 screen, u32 cam, f32 depth, u32 out);
 
-/* car_lights_render @ 0x800A6094: mechanically ported by port.py */
+/* car_lights_render @ 0x800A6094 */
 void pp_car_lights_render(s32 view, u32 screen, u32 cam, f32 depth, u32 out)
 {
     PP_FRAME(_fp, 24);

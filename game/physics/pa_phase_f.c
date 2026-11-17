@@ -1,14 +1,12 @@
-/* game/physics/pa_phase_f.c — pipeline phase F, 0x800E1540 (96 bytes):
- * linear acceleration from the summed force, then the angular term
- * (docs/067).
+/*
+ * phys_phase_f — pipeline phase F: linear and angular acceleration.
  *
- * ROM:  s = [0x80142764] / car+0x5BC          (mass scale: global / mass)
- *       car+0x28..0x30 (acceleration) = car+0x10..0x18 (force sum) * s
- *       0x800E1500(car, car+0x1C, car+0x34)   (per-axis: out[i] = type[3+i] * in[i],
- *                                              type = *(car+0); torque -> angular acc)
- * The upstream transcription (car_pipeline.c, removed) had acc *= s: wrong,
- * the ROM reads the force at +0x10. [0x80142764] is BSS (a gravity/scale
- * value the game sets at run time), read from the mirror. */
+ * Acceleration (car+0x28) = force sum (car+0x10) * (force_scale 0x80142764 / mass
+ * car+0x5BC); then calcaa turns the torque (car+0x1C) into the angular acceleration
+ * (car+0x34) using per-axis factors of the car type.
+ *
+ * ROM: 0x800E1540 (96 bytes)
+ */
 #include "physics/physai.h"
 
 #define G_FORCE_SCALE  0x80142764u

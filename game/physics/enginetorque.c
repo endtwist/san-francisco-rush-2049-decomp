@@ -1,16 +1,21 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : enginetorque
- *   ROM addr : 0x800E2D18   size: 488 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/func_800E2D18.c (byte-matched; lock src/blob/func_800E2D18.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/enginetorque.c (see docs/058). */
+/*
+ * enginetorque — engine torque from rpm and throttle.
+ *
+ * Reads a torque curve of s16 rows (12 entries per throttle step) with
+ * bilinear interpolation: the rpm splits into steps of 1150 (clamped to
+ * 0..10) and the throttle into steps of 14 (clamped to 0..8). The
+ * interpolated value is multiplied by the car type's factor (+8 of the
+ * tune table) and a table value from 0x801110C4 indexed by two bytes of
+ * the model, and returned as an s16.
+ *
+ * ROM: 0x800E2D18 (488 bytes)
+ */
 #include "pp_rt.h"
 
 static s16 pp_interp(s32 a, s32 b, s32 rem, s32 total);
 s16 pp_enginetorque(u32 m, s16 rpm, s16 throttle, u32 torquecurve);
 
-static /* interp @ 0x800E2CC0: mechanically ported by port.py */
+static
 s16 pp_interp(s32 a, s32 b, s32 rem, s32 total)
 {
     {
@@ -18,7 +23,7 @@ s16 pp_interp(s32 a, s32 b, s32 rem, s32 total)
     }
 }
 
-/* enginetorque @ 0x800E2D18: mechanically ported by port.py */
+
 s16 pp_enginetorque(u32 m, s16 rpm, s16 throttle, u32 torquecurve)
 {
     {

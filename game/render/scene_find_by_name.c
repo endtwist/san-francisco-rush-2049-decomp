@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_gear_shift
- *   ROM addr : 0x800A7C9C   size: 208 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/car_gear_shift.c (byte-matched; lock src/blob/car_gear_shift.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/scene_find_by_name.c (see docs/058). */
+/*
+ * scene_find_by_name — finds the scene node whose model name matches a string.
+ *
+ * Scans the live scene nodes (count at 0x80156990, 68-byte records at
+ * 0x8012E700) and compares the given string, with strcmp, against the model
+ * name that each node's key (+20) selects in the model tables at 0x801161F4
+ * (table = key >> 10, entry = key & 0x3FF). Returns the index of the first
+ * match, or -1 when none matches.
+ *
+ * ROM: 0x800A7C9C (208 bytes)
+ */
 #include "pp_rt.h"
 
 s16 pp_scene_find_by_name(u32 a);
 
-/* car_gear_shift @ 0x800A7C9C: mechanically ported by port.py */
 s16 pp_scene_find_by_name(u32 a)
 {
     {

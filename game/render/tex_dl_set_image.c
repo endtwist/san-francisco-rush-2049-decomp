@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : tex_dl_set_image
- *   ROM addr : 0x800BD080   size: 132 bytes   image: game (0x80086A50)
- *   subsystem: objects
- *   source   : SFRush2049-decomp/src/blob/func_800BD080.c (byte-matched; lock src/blob/func_800BD080.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/tex_dl_set_image.c (see docs/058). */
+/*
+ * tex_dl_set_image — sets the image address of a texture display list.
+ *
+ * Stores `value` as the image address (second word) of the first G_SETTIMG
+ * (0xFD) in a display list. Commands are 8 bytes; the scan stops at G_ENDDL
+ * (0xDF) without writing anything.
+ *
+ * ROM: 0x800BD080 (132 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_tex_dl_set_image(u32 dl, u32 value);
 
-/* tex_dl_set_image @ 0x800BD080: mechanically ported by port.py */
 void pp_tex_dl_set_image(u32 dl, u32 value)
 {
     {

@@ -1,21 +1,18 @@
-/* game/ai/ai_path_nearest.c — 0x800E4300 (540 bytes): nearest point of
- * a maxpath to a position, searched in a window around the expected index
- * (docs/067). Called by the path search 0x800E451C.
+/*
+ * ai_path_nearest — finds the point of an AI path nearest to a position.
  *
- * Args: pos (s16[3] position), prev, pt (current point index), row, cur
- * (path ids, s16; IPA registers a2,t2,t5,a1,t0). The ROM spills t2/t5/a1/t0
- * to the caller's sp+4/+8/+0xC/+0x10 (no frame of its own); so does this port.
- *   rows: 0x80151CE8 + 80*row, s16 start[] at +48 (per-path start index),
- *         s16 +8 row count (row 0), s16 +2 last row (row 0)
- *   paths: 0x8012E5E8 + 8*path: u16 +0 point count, u32 +4 points (s16 x,y,z,pad)
- *   d = start[row][cur] - start[row][prev]
- *   diff = |(row + 1 == count ? n[cur] - n[prev] : start[row+1][cur] -
- *          start[row+1][prev]) - d|
- *   best distance = [.rodata 0x8012443C] (a large value, read from the mirror)
- *   win = max(diff, 5); i = pt + d - win wrapped into [0, n[cur]); 2*win + 1
- *   points scanned: dist = dx² + dy² + dz² (float of the s16 differences),
- *   strict < keeps the first minimum; after the last point i continues at
- *   start[last row][cur]. Returns the best index (s16). */
+ * Searches a window of 2*win+1 points (win = max(difference, 5)) around the
+ * expected index on path `cur`, wrapping at the point count; the expected
+ * index is the current point shifted by the difference between the paths'
+ * row start indices. Distances are squared (float of the s16 differences)
+ * and the first strict minimum wins. After the last point the scan
+ * continues at the start index of the last row. Returns the best index.
+ * The ROM has no frame of its own and spills its four register arguments
+ * into the caller's argument area; this port does the same, so the spill
+ * is visible in memory. Called by ai_path_search.
+ *
+ * ROM: 0x800E4300 (540 bytes)
+ */
 #include "ai/ai.h"
 
 #define AI_ROWS   0x80151CE8u

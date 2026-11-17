@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : scene_chain_visible
- *   ROM addr : 0x8009DC50   size: 200 bytes   image: game (0x80086A50)
- *   subsystem: track
- *   source   : SFRush2049-decomp/src/blob/track_collision.c (byte-matched; lock src/blob/track_collision.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/scene_chain_visible.c (see docs/058). */
+/*
+ * scene_chain_visible — tells whether any node of a scene sibling chain is visible for a view.
+ *
+ * Takes a scene node (68-byte records at 0x8012E700) and a view number.
+ * A node is hidden for the view when bit (8 + view) of its flags is set.
+ * Walks the node and its later siblings (+24); returns 1 as soon as a node is
+ * not hidden, or when the chain below a node's first child (+22) holds a
+ * visible one (recursive), and 0 when the whole chain is hidden.
+ *
+ * ROM: 0x8009DC50 (200 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_scene_chain_visible(u32 node, s32 type);
 
-/* scene_chain_visible @ 0x8009DC50: mechanically ported by port.py */
 s32 pp_scene_chain_visible(u32 node, s32 type)
 {
     {

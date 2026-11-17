@@ -1,16 +1,24 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_wheel_fx_spawn
- *   ROM addr : 0x8008E408   size: 1544 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_func_8008E408/car_wheel_fx_spawn.c (byte-matched; lock src/blob/groups/frontier_func_8008E408/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/car_wheel_fx_spawn.c (see docs/058). */
+/*
+ * car_wheel_fx_spawn — spawns two effect objects at a wheel.
+ *
+ * Takes the wheel number (type 0..3); each wheel has a flag bit
+ * (256 << type) in 0x801392D8[car] that makes it fire once until cleared.
+ * Takes two objects from the pool at 0x8013F1E0. Each gets the car's
+ * heading as its matrix (scaled down at low speed: reversing
+ * 0.25 + 0.75 * speed / 70, forward 0.15 + 0.85 * speed / 90, below
+ * speed 90), the wheel position as its position, the car's velocity times
+ * a random factor in [-0.5, 0.5) as its velocity, and is lifted by 1.25.
+ * The first object gets a scene node of texture 0 and the second one with
+ * variant 4 (the node's model comes from the table at 0x8014295A).
+ *
+ * ROM: 0x8008E408 (1544 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_attach(u32 o);
 void pp_car_wheel_fx_spawn(s16 idx, u32 type);
 
-static /* attach @ 0x00000000: mechanically ported by port.py */
+static
 void pp_attach(u32 o)
 {
     {
@@ -20,7 +28,7 @@ void pp_attach(u32 o)
     }
 }
 
-/* car_wheel_fx_spawn @ 0x8008E408: mechanically ported by port.py */
+
 void pp_car_wheel_fx_spawn(s16 idx, u32 type)
 {
     PP_FRAME(_fp, 48);

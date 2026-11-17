@@ -1,30 +1,21 @@
-/* game/physics/pa_phase_b.c — pipeline phase B, 0x800E23A4 (1688 bytes):
- * tire forces and aerodynamic drag (docs/067).
+/*
+ * phys_phase_b — pipeline phase B: tire forces and aerodynamic drag.
  *
- *   P = params car+0 (float table), B = basis car+0x2EC
- *   wheel i: 0x800BCEE4(vel car+0x40, angVel car+0x4C, arm P+0x70+12i,
- *            steer car+0x3B0 (front) / 0 (rear), B, road basis car+0x310+0x24i,
- *            tire basis car+0x178+0x24i, tire velocity car+0x94+12i)
- *   front wheels i = 0, 1: 0x800BCBB8(car, tv_i, tb_i, wheel state car+0x430+0x5C i,
- *            torque car+0x3B4[i], tire force car+0x64+12i, susp car+0x5CC[i],
- *            susp[other], P[6+i], P[10], P[12+i], P[16+i], poor traction 0, 1.0)
- *   t = 1 - throttle car+0x3D0: front tire force .z < 0 -> .z *= t
- *   poor = (code[2] in {1,2}) && (code[3] == 1 || code[0] == 2)  (codes s32 car+0x60C)
- *   rear wheels i = 2, 3: as front with P[6+i], P[10], P[12+i], P[16+i], poor
- *   car+0x648 != 0 -> 0x800E1F80(car)
- *   rec = 0x80152818 + slot car+0x7C6 * 0x3B8
- *   wind car+0x58/+0x5C: all codes == 8 and !rec+0x35A:
- *     B[0].x * w * w * 80, B[1].x * w * w * 80 with w = (f32)(s8 [0x80142726]); else 0
- *   s = v.z car+0x48 (- B[2].x * w * 20 unless rec+0x35A)
- *   flags car+0x7D4 & 0x10: base [.rodata 0x801243CC], k = 10; else base 30, k = P[22]
- *   drag car+0x60 = ±(P[23] + base + k*s*s) (negated for s > 0)
- *   gear s16 car+0x3F8: drag *= [0x8011416C + 4*tab[row*13 + type car+8]]
- *     (tab s8 0x8011128C, row = mode car+0x7CC == 2 ? slot + 1 : 0)
- *   rear codes both 1: drag += [0x80114160] * (s8 [0x80142DB0] == 2 ? [0x801243D0] : 1 - slip car+0x5B4) * s
- *   both 2:            drag += [0x80114164] * (... [0x801243D4] ...) * s
- *   else:              drag += [0x80114168] * (s8 [0x80142DB0] == 2 ? 0 : slip) * s
- * Every table / .rodata value is read from the mirror; 1, 10, 20, 30, 80 are
- * ROM immediates. */
+ * For each wheel it builds a contact frame (phys_contact_impulse, with the steer angle
+ * car+0x3B0 for the front wheels and 0 for the rear) and then a tire force
+ * (tire_force) into car+0x64+12i; the two front forces' z is scaled by
+ * 1 - throttle when negative. "Poor traction" for the rear wheels is derived from the
+ * road codes (car+0x60C). If car+0x648 is set it calls surface_push_apply.
+ * Wind (car+0x58, +0x5C) is applied only when all four road codes are 8 (airborne)
+ * and the record flag +0x35A is clear. The drag force car+0x60 is
+ * +-(P[23] + base + k*s*s) with s the forward speed (car+0x48) less a wind term,
+ * negated for s > 0 (base and k depend on car+0x7D4 & 0x10), scaled by a per-car
+ * gear table when car+0x3F8 is set, and then added to by a road-code dependent
+ * term with the slip car+0x5B4. All tables and constants come from the mirror;
+ * 1, 10, 20, 30 and 80 are ROM immediates.
+ *
+ * ROM: 0x800E23A4 (1688 bytes)
+ */
 #include "physics/physai.h"
 
 static void wheel_frame(u32 car, u32 i, f32 steer)

@@ -1,15 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : drivetrain
- *   ROM addr : 0x800E32CC   size: 356 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/func_800E32CC.c (byte-matched; lock src/blob/func_800E32CC.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/drivetrain.c (see docs/058). */
+/*
+ * drivetrain — per-car drivetrain step: engine, transmission and torque
+ * split.
+ *
+ * Runs the automatic shift (when the model's autotrans byte is set), the
+ * engine, the transmission and the clutch slip, setting the driveshaft
+ * angular velocity from the two rear tyres. The drive torque is then added
+ * to the rear tyres' torques: evenly when the limited-slip flag is off or
+ * the rear load is below 500, all to one tyre when the other has no load,
+ * else in proportion to the loads. The rear tyres' inverse inertia is set
+ * to twice the effective driveshaft value.
+ *
+ * ROM: 0x800E32CC (356 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_drivetrain(u32 m);
 
-/* drivetrain @ 0x800E32CC: mechanically ported by port.py */
+
 void pp_drivetrain(u32 m)
 {
     {

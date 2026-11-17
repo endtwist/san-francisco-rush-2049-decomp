@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : transmission_shift
- *   ROM addr : 0x800ABBD0   size: 248 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/transmission_shift.c (byte-matched; lock src/blob/transmission_shift.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/scene_node_world_pos.c (see docs/058). */
+/*
+ * scene_node_world_pos — sums a scene node's position with its ancestors'.
+ *
+ * Writes into the vec3 `arg0` the position of scene node `arg1`: the sum of
+ * the positions (transform record +36..+44) of the node and of each ancestor,
+ * found one at a time with scene_parent_find until it returns -1.
+ *
+ * ROM: 0x800ABBD0 (248 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_scene_node_world_pos(u32 arg0, s32 arg1);
 
-/* transmission_shift @ 0x800ABBD0: mechanically ported by port.py */
 void pp_scene_node_world_pos(u32 arg0, s32 arg1)
 {
     {

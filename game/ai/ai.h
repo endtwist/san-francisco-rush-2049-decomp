@@ -1,7 +1,12 @@
-/* game/ai/ai.h — physai hand ports of the AI driver and its path search
- * on the RDRAM mirror (docs/067). Conventions as game/physics/physai.h:
- * N64 addresses in, callees through pp_call, .rodata constants read from the
- * mirror where the ROM reads them. */
+/*
+ * ai.h — declarations for the AI driver and its path search.
+ *
+ * The functions work on the RDRAM mirror: N64 addresses go in, callees are
+ * reached through pp_call, and .rodata constants are read from the mirror
+ * where the ROM reads them (conventions as physics/physai.h).
+ *
+ * ROM: none (C header)
+ */
 #ifndef GC_AI_H
 #define GC_AI_H
 #include "physics/physai.h"

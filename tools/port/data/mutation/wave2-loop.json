@@ -246,7 +246,7 @@
 "sites_executed": 5,
 "sites_total": 5,
 "src": "game/render/dl_tri_winding_flip.c",
-"src_sha": "d3aacfd830da69303b0947defa6972796d10e08a69597bb3374334675f536d0a"
+"src_sha": "189096ca016785abfd346ff0a8a81e4fc652123c9f1b9a1780542e629014f494"
 },
 "entity_iterate": {
 "code_lines": 18,
@@ -749,7 +749,7 @@
 "sites_executed": 1672,
 "sites_total": 1788,
 "src": "game/render/render_view.c",
-"src_sha": "2744c890bad8e7d4cd5f1692df73cf9c8c140b18fb3cb78b90ec0e17b171bda1"
+"src_sha": "1eac12964009318d2a52dbdc4f7c1057de1b2d9eda6a34ee7ac6ba252ec14ac9"
 },
 "res_load": {
 "code_lines": 62,
@@ -1001,7 +1001,7 @@
 "sites_executed": 17,
 "sites_total": 17,
 "src": "game/physics/syminit.c",
-"src_sha": "80d9a5ec8a4e3841cce9de8175f3c19dab302055df4f4a7ca98f4bd4fd3a6004"
+"src_sha": "9ad6f71cf827f5db27d42dd22f4e48c29b2571d678f2fc7b1c0e25f6a55727b0"
 },
 "text_draw": {
 "code_lines": 27,
@@ -1083,7 +1083,7 @@
 "sites_executed": 10,
 "sites_total": 10,
 "src": "game/render/video_options_exit.c",
-"src_sha": "aa2c85920ceb90509b9f39a1e475e9ef1ebc80d1e7cfb21a3c865d91b25a70b4"
+"src_sha": "7219995b27e5715115bdfb49e16ddbbf7a2c12ae0e2bdf02e03817091d8b22ee"
 },
 "view_setup": {
 "code_lines": 21,
@@ -1164,7 +1164,7 @@
 "sites_executed": 187,
 "sites_total": 187,
 "src": "game/physics/wheel_surface_flags_update.c",
-"src_sha": "af12b8a7452fd43cd8e593d08fb9861cf1a3dadfaf3b39d9ab383dae3899362d"
+"src_sha": "2095fa65ac135e572ff1a78b2d14acb5ddd2b2c0b4c8cb5f94d942186f1006e2"
 },
 "world_trigger_activate": {
 "code_lines": 45,

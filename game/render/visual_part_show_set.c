@@ -1,16 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : matrix_scale_apply
- *   ROM addr : 0x8008D8D8   size: 100 bytes   image: game (0x80086A50)
- *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/groups/codex_visual_tire_module_20261002/visibility_wrappers.c (byte-matched; lock src/blob/groups/codex_visual_tire_module_20261002/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/visual_part_show_set.c (see docs/058). */
+/*
+ * visual_part_show_set — shows or hides one part of a visual record.
+ *
+ * Shows or hides one part of a visual record (the s16 at +6 is its scene node).
+ * With part < 0 it shows or hides the whole visual, as visual_show_set. Otherwise
+ * it calls scene_node_show (mode 0) or scene_node_hide (mode 1) with the mask
+ * 1 << part. Returns `show`.
+ *
+ * ROM: 0x8008D8D8 (100 bytes)
+ */
 #include "pp_rt.h"
 
 static s32 pp_visual_show_set(s32 show, u32 v);
 s32 pp_visual_part_show_set(u32 v, s32 show, s32 part);
 
-static /* model_bounds_calc @ 0x8008B26C: mechanically ported by port.py */
+/* visual_show_set: show or hide the whole visual (ROM 0x8008B26C, 72 bytes). */
+static
 s32 pp_visual_show_set(s32 show, u32 v)
 {
     {
@@ -22,7 +26,6 @@ s32 pp_visual_show_set(s32 show, u32 v)
     }
 }
 
-/* matrix_scale_apply @ 0x8008D8D8: mechanically ported by port.py */
 s32 pp_visual_part_show_set(u32 v, s32 show, s32 part)
 {
     {

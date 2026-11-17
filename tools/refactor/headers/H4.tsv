@@ -1,0 +1,202 @@
+path	functions	confidence	note
+game/ai/ai.h	declarations (ai_drive, ai_steer_target, ai_path_search, ai_path_nearest)	high	
+game/ai/ai_drive.c	ai_drive	high	
+game/ai/ai_path_nearest.c	ai_path_nearest	high	
+game/ai/ai_path_search.c	ai_path_search	high	
+game/ai/ai_steer_target.c	ai_steer_target	high	
+game/ai/assign_drones.c	assign_drones	medium	name-suspect: records player race results into per-track stats/best-time tables, assigns no drones; propose race_results_stats_record
+game/ai/audio_options_layout_measure.c	audio_options_layout_measure	medium	row/column semantics of the measured strings inferred
+game/ai/audio_options_setup.c	audio_options_setup	medium	some state words (0x80110638, 0x8011062C) unnamed
+game/ai/mainui_column_enabled.c	mainui_column_enabled	high	
+game/ai/mainui_ncols_update.c	mainui_ncols_update	high	
+game/ai/set_catchup.c	set_catchup	high	
+game/physics/ForceApart.c	ForceApart	high	
+game/physics/PhysicsObjectList_Update.c	PhysicsObjectList_Update	medium	list holds animation records linked by engine_torque_calc; name may be loose
+game/physics/PointInBody.c	PointInBody	high	
+game/physics/ai_driver.c	ai_throttle_control (host-struct)	high	slice of ai_drive 0x800E4B58; no own ROM function
+game/physics/antispin_gain_get.c	antispin_gain_get	medium	index fields of the descriptor not named
+game/physics/calcaa.c	calcaa	high	
+game/physics/car_auto_clutch.c	car_auto_clutch	medium	+0x7D0 treated as rpm per the existing name map; gas/brake roles from offsets
+game/physics/car_engine.c	car_engine_update (host-struct)	medium	host-struct port of whatslips 0x800E2AC4
+game/physics/car_integrate.c	car_integrate (host-struct)	high	host-struct port of positions 0x800D0424
+game/physics/car_object_collide.c	car_object_collide	medium	meaning of flag +0x640 not established
+game/physics/car_physics.h	Car struct, declarations	high	
+game/physics/car_physics_pipeline.c	car_physics_pipeline	high	
+game/physics/car_prephase.c	car_pre_phase, car_steer_torque (host-struct)	high	host-struct ports of drivetrain 0x800E32CC and transmission 0x800E2C70
+game/physics/car_push_apply.c	car_push_apply	high	
+game/physics/car_reckon_snapshot.c	car_reckon_snapshot	high	
+game/physics/car_skids_update.c	car_skids_update (+ static helpers)	high	
+game/physics/car_wheel_fx_spawn.c	car_wheel_fx_spawn	medium	effect kind (smoke/dust) not stated
+game/physics/controls.c	controls	high	
+game/physics/debug_collision.c	debug_collision	medium	name-suspect: attract-mode state handler, nothing collision related; propose attract_state_run
+game/physics/differential_output.c	differential_output	medium	name-suspect: builds scene nodes for a model-node tree; propose model_node_tree_create
+game/physics/downshift.c	downshift	high	
+game/physics/drivetrain.c	drivetrain	high	
+game/physics/engine_rpm_calc.c	engine_rpm_calc	high	name-suspect: wraps scene_node_create and returns the handle; propose scene_node_create_tagged
+game/physics/engine_torque_calc.c	engine_torque_calc	medium	name-suspect: initialises a world object node from its metadata; propose object_node_init
+game/physics/enginetorque.c	enginetorque	high	
+game/physics/find_best_gear.c	find_best_gear	medium	third argument unused; ratio product factors not named
+game/physics/game_reckon_all.c	game_reckon_all	high	
+game/physics/helpers.c	math helpers and shims	high	
+game/physics/impact_point_record.c	impact_point_record	low	condition on a point with timestamp but no force inferred; purpose of the 5 points not established
+game/physics/impact_state_reset.c	impact_state_reset	medium	old header named it best_times_display; body clears impact records + sound handle, name fits
+game/physics/init_collision.c	init_collision	medium	purpose of the five vectors inferred from rushtherock names only
+game/physics/init_road.c	init_road	high	matches rushtherock init_road field for field
+game/physics/initialize.c	initialize	medium	most scalar fields are unnamed; meaning of 800 in record+902 unknown
+game/physics/movcoll_body_set.c	movcoll_body_set	high	arg1/arg2 roles (velocity at +52, position at +40) from the order of stores
+game/physics/movcoll_disable_tag.c	movcoll_disable_tag	medium	mode 15 meaning (skipped face) from callers only
+game/physics/movcoll_rotate.c	movcoll_rotate, trk_poly_mat (static)	medium	trk_poly_mat is a file-local copy of the track function
+game/physics/movcoll_translate.c	movcoll_translate	high	
+game/physics/pa_contact_impulse.c	phys_contact_impulse	high	name suggests an impulse but it builds a contact frame; ROM-side name was contact_impulse placeholder. name-suspect: wheel_contact_frame
+game/physics/pa_face_contact.c	phys_face_contact	medium	body followed closely; trigger types named by effect only; edge-table loop bounds (8 entries) as in code
+game/physics/pa_flag_reset.c	phys_flag_reset	high	name-suspect: car_orientation_renormalize (nothing flag-related in the body)
+game/physics/pa_ground_speed.c	phys_ground_speed	high	name-suspect: vec3_length (it is a plain vector magnitude, not a ground speed)
+game/physics/pa_input_smooth.c	phys_input_smooth	medium	name-suspect: engine_torque_apply (it computes engine torque, no input smoothing)
+game/physics/pa_phase_a.c	phys_phase_a	high	
+game/physics/pa_phase_a_tail.c	phys_phase_a_tail	high	
+game/physics/pa_phase_b.c	phys_phase_b	medium	drag branch structure followed; meaning of the road-code (1/2) terms not identified
+game/physics/pa_phase_c.c	phys_phase_c	high	
+game/physics/pa_phase_d.c	phys_phase_d	medium	purpose of car+0x7CA and the yaw sign logic not independently identified
+game/physics/pa_phase_e.c	phys_phase_e	medium	meaning of car+0x731 / +0x3F8 (gear-lock?) uncertain
+game/physics/pa_phase_f.c	phys_phase_f	high	
+game/physics/pa_phase_g.c	phys_phase_g	high	
+game/physics/pa_pre_sub.c	phys_pre_sub	high	name-suspect: auto_gear_select
+game/physics/pa_wheel_force.c	phys_wheel_force	medium	trigger branch follows ROM disassembly; ROM-side hand-checked in old header
+game/physics/pa_wheel_pre_pass.c	phys_wheel_pre_pass	medium	wall pass described from the code; per-wheel index table 0x801174C4
+game/physics/phys_contact_apply.c	phys_contact_apply	medium	constants at 0x80123F54-0x80123F6C not individually named
+game/physics/physai.h	physai.h	high	
+game/physics/physai_adapters.c	physai_adapters (table)	high	
+game/physics/physics_collision_test.c	physics_collision_test	medium	name-suspect: pool_and_texture_init (body initialises a pool and looks up textures; no collision test)
+game/physics/physics_friction_apply.c	physics_friction_apply (+ static copies road_node_walk_check, road_graph_nearest, physics_velocity_clamp)	medium	name-suspect: road_graph_link_build (nothing about friction)
+game/physics/physics_host.c	physics_host	high	
+game/physics/physics_response.c	physics_response	low	name-suspect: route_section_lengths_compute (nothing about physics response); body is hard to read - section field meanings unclear
+game/physics/physics_velocity_clamp.c	physics_velocity_clamp (+ static road_node_walk_check)	medium	name-suspect: road_node_section_find; road_node_walk_check size (308) is the gap to the next function, file-local copy
+game/physics/physics_velocity_integrate_a.c	physics_velocity_integrate_a (+ static helpers)	medium	name-suspect: car_effect_slot_update (nothing integrates a velocity); flicker interpretation from the state sequence
+game/physics/physics_velocity_integrate_b.c	physics_velocity_integrate_b (+ static copy of integrate_a and helpers)	medium	name-suspect: car_effect_slot_b_update
+game/physics/physics_velocity_integrate_c.c	physics_velocity_integrate_c (+ static copy of integrate_a and helpers)	medium	name-suspect: wheel_effect_slot_update
+game/physics/physics_velocity_integrate_d.c	physics_velocity_integrate_d (+ static copy of integrate_a and helpers)	medium	name-suspect: wheel_effect_slot_update
+game/physics/physics_velocity_integrate_e.c	physics_velocity_integrate_e (+ static copy of integrate_a and helpers)	medium	name-suspect: wheel_effect_slot_update
+game/physics/physics_velocity_integrate_f.c	physics_velocity_integrate_f (+ static copy of integrate_a and helpers)	medium	name-suspect: wheel_effect_slot_update
+game/physics/player_xform_table_clear.c	player_xform_table_clear	high	
+game/physics/positions.c	positions	medium	tpcomp lift logic described from the code; physical meaning inferred
+game/physics/segment_midpoint_store.c	segment_midpoint_store	high	
+game/physics/setFBCollisionForce.c	setFBCollisionForce	medium	battle-mode (+0x384/+0x3AC) semantics partly inferred
+game/physics/skid_mark_render.c	skid_mark_render	medium	name-suspect: code is race HUD start-up and hint box, no skid marks; proposed hud_hint_box_update
+game/physics/skid_quad_init.c	skid_quad_init	high	
+game/physics/skid_segment_update.c	skid_segment_update	high	also holds static copies of skid_quad_init and skid_mark_alloc
+game/physics/steer_constants.c	steer_constants	high	
+game/physics/steering_apply.c	steering_apply	high	name-suspect: it is a car-within-radius test, no steering; proposed car_proximity_test
+game/physics/surface_push_apply.c	surface_push_apply	medium	push record layout inferred from field use
+game/physics/sym.c	sym; controls	high	static copy of controls inside
+game/physics/syminit.c	syminit	high	
+game/physics/test_physics.c	test_physics (main)	high	test file in game/physics, not a test/ dir
+game/physics/tire_constants.c	tire_constants	high	
+game/physics/tire_desc_copy.c	tire_desc_copy	high	
+game/physics/tire_slip_factor_get.c	tire_slip_factor_get	high	
+game/physics/tire_sound_update.c	tire_sound_update	medium	name-suspect: fills u16 id table 0x801427C0 via 0x80092E2C then calls engine sound update; proposed texture_id_table_load (purpose of the table not confirmed)
+game/physics/transmission.c	transmission	high	
+game/physics/transmission_ratio_get.c	transmission_ratio_get; engine_torque_calc; sound_node_state_assign; scene_node_flags_get	medium	name-suspect: spawns a level object from a placement record; proposed level_object_spawn (static engine_torque_calc similarly a node initialiser, proposed level_object_init)
+game/physics/upshift.c	upshift	high	
+game/physics/upstream/retired/car_pipeline.c	car_phase_a, c, d, e, f, g	medium	retired earlier transcription, bodies partly traced
+game/physics/upstream/retired/harness/harness_main.c	harness_main	high	
+game/physics/whatslips.c	whatslips	high	
+game/physics/wheel_render_full.c	wheel_render_full	high	name-suspect: sets up split-screen views; proposed split_views_setup_wide
+game/physics/wheel_surface_flags_update.c	wheel_surface_flags_update	medium	purpose of the four channels not identified; described observably
+game/render/anim_state_update.c	anim_state_update	medium	some constants unnamed
+game/render/car_anim_slot_init.c	car_anim_slot_init; scene_node_matrix_get	medium	slot role (callback 0x80091874) not identified
+game/render/car_draw_cb.c	car_draw_cb	medium	large; companion objects described by id only
+game/render/car_light_tex_select.c	car_light_tex_select	medium	meaning of the three value tables not checked
+game/render/car_lights_render.c	car_lights_render	high	name-suspect: unprojects a screen point to world space; proposed screen_point_unproject
+game/render/car_matrix_frame_scale.c	car_matrix_frame_scale	high	
+game/render/car_model_texture_get.c	car_model_texture_get	high	
+game/render/car_part_slots_init.c	car_part_slots_init	high	
+game/render/car_parts_color_set.c	car_parts_color_set	high	
+game/render/car_render_full.c	car_render_full	high	name-suspect: sets up split-screen views; proposed split_views_setup
+game/render/car_slots_clear.c	car_slots_clear	high	
+game/render/car_slots_draw.c	car_slots_draw	high	name-suspect: releases/hides slots, draws nothing; proposed car_slots_release
+game/render/car_trail_slot_init.c	car_trail_slot_init	medium	
+game/render/car_vis_flag_clear.c	car_vis_flag_clear	high	
+game/render/car_visuals_update.c	car_visuals_update	medium	effect kind not identified (sound 61, grows in 6 steps)
+game/render/display_enable.c	display_enable	medium	purpose of buffer at 0x8038A400 not confirmed
+game/render/display_list_flush.c	display_list_flush	medium	name-suspect: race start step; proposed race_start_step
+game/render/display_list_traverse.c	pp_display_list_traverse	medium	opcode 0xE1/0x04 branch semantic inferred from flags use; 0xE1 is RDPHALF_1 in F3DEX2
+game/render/dl_relocate.c	pp_dl_relocate	medium	0xE0 sub-code 1 rewrite to 0xDE01 described as observed; purpose of mask not certain
+game/render/dl_tri_winding_flip.c	pp_dl_tri_winding_flip	high	
+game/render/dl_vtx_records_mark.c	pp_dl_vtx_records_mark	medium	meaning of the +6 low 9 bits / +8 rewrite not known; described as observed
+game/render/draw_tex_rect.c	pp_draw_tex_rect	high	
+game/render/gfx_fill_screen.c	pp_gfx_fill_screen	high	
+game/render/gfx_setup_e700.c	pp_gfx_setup_e700	high	name-suspect: handles sound-thread music-fade command; propose music_fade_cmd_handle
+game/render/gfx_setup_fc.c	pp_gfx_setup_fc	medium	name-suspect: rotates 3 vec3 in x/z, not gfx setup; propose vec3x3_rotate_y
+game/render/graphics_chunk.c	pp_graphics_chunk	medium	name-suspect: per-player win/count stats accumulation; propose profile_stats_accumulate_wins; meaning of 0x80149428 matrix guessed only as observed
+game/render/graphics_chunk_b.c	pp_graphics_chunk_b	medium	name-suspect: per-player time stats accumulation; propose profile_stats_accumulate_times
+game/render/model_bbox_vertices.c	pp_model_bbox_vertices	high	
+game/render/model_part_set.c	pp_model_part_set	high	part<0 loop flags the negative-index entry (original behaviour)
+game/render/model_record_f10_get.c	pp_model_record_f10_get	high	meaning of the float at +16 unknown
+game/render/poly_record_free.c	pp_poly_record_free	high	
+game/render/poly_record_set.c	pp_poly_record_set	high	
+game/render/prim_alloc.c	pp_prim_alloc	high	
+game/render/prompt_box_open.c	pp_prompt_box_open	medium	purpose of the player/mode calls and slot overflow into next player observed only
+game/render/rdl.h	(public API)	high	
+game/render/rdl_blend.c	rdl_blend_*	high	C helper
+game/render/rdl_driver.c	rdl_driver_track_objmap, host view	high	C helper
+game/render/rdl_hostcull.c	rdl_host_scenery_cull, rdl_host_scenery_cull_rom	high	C helper
+game/render/rdl_hud.c	rdl_hud_race_clock, rdl_sprintf_wrapper, rdl_text_printf	high	ROM sizes of the two varargs ports not recorded; clock size from old header (1240 vs end-start 1232)
+game/render/rdl_internal.h	(shared state)	high	C helper
+game/render/rdl_interp.c	rdl_run_frame and interpreter	high	C helper; header summarised, bodies not audited in depth
+game/render/rdl_live.c	rdl_live_build, rdl_live_check	high	host helper; no ROM address
+game/render/rdl_live.h	(header)	high	"three steps" in old text listed four; reworded to four
+game/render/rdl_obj.c	rdl_scan_objects, rdl_object_*	high	
+game/render/rdl_pack.c	rdl_pack	high	
+game/render/rdl_tmem.c	rdl_tmem_*, texture key	high	
+game/render/rdl_util.c	rdl_op_name and combiner decode	high	
+game/render/record_set_flag_8000.c	record_set_flag_8000	high	
+game/render/render_adapters.c	hand_render_register	medium	
+game/render/render_display_list.c	render_display_list, tex_tlut_load	medium	big GBI emit; per-format branches only summarised (fmt 0/2/4/3); tex_tlut_load size 204 derived from next function address
+game/render/render_view.c	render_view	medium	generated callee label 0x8009EBC0 "physics_float_calc" and 0x8009DD88 "track_collision_wall" look wrong (adapters call 0x8009EBC0 a scenery cull); not in this file's name but in its call labels
+game/render/rgba5551_lerp.c	rgba5551_lerp	high	
+game/render/scene_chain_visible.c	scene_chain_visible	high	
+game/render/scene_cleanup_slots.c	scene_cleanup_slots	medium	slot ids 54/58/59 purpose unknown
+game/render/scene_find_by_name.c	scene_find_by_name	high	old header named car_gear_shift (wrong)
+game/render/scene_mtx_axes.c	scene_mtx_axes	high	
+game/render/scene_mtx_far.c	scene_mtx_far	high	
+game/render/scene_mtx_instance.c	scene_mtx_instance	high	
+game/render/scene_node_color2_set.c	scene_node_color2_set	high	
+game/render/scene_node_color_set.c	scene_node_color_set	high	
+game/render/scene_node_create.c	scene_node_create	high	
+game/render/scene_node_fields_1a_1c_set.c	scene_node_fields_1a_1c_set	high	
+game/render/scene_node_find_parent.c	scene_node_find_parent	high	
+game/render/scene_node_find_prev.c	scene_node_find_prev	high	
+game/render/scene_node_free.c	scene_node_free	high	old header named entity_spawn_callback (wrong)
+game/render/scene_node_hide.c	scene_node_hide	medium	mode 2/3 recursion described from code; node field names are state_map low-confidence
+game/render/scene_node_id_set.c	scene_node_id_set	high	
+game/render/scene_node_last_sibling.c	scene_node_last_sibling	high	
+game/render/scene_node_link.c	scene_node_link	high	
+game/render/scene_node_matrix_get.c	scene_node_matrix_get	medium	returns the record pointer at node+8
+game/render/scene_node_orient_place.c	scene_node_orient_place	medium	0x8008B4C4 (vector_normalize_length) argument roles inferred; described as turning the direction into the 3x3
+game/render/scene_node_pose_set.c	scene_node_pose_set	medium	0x8008D6B0 described as a 3x3 copy per function_names.tsv
+game/render/scene_node_release.c	scene_node_release	high	
+game/render/scene_node_release_one.c	scene_node_release_one	high	
+game/render/scene_node_reparent.c	scene_node_reparent	medium	parent unlink assumes node is parent first child (code replaces parent child link by node sibling link); stated as observed
+game/render/scene_node_show.c	scene_node_show	medium	third mode==0 branch is dead code in the original; documented as such
+game/render/scene_node_tex_set.c	scene_node_tex_set	medium	meaning of the four words (+0x20..+0x2C) taken as texture words from function_names.tsv; only their store pattern is certain
+game/render/scene_node_visible.c	scene_node_visible	medium	callee 0x8009DC50 not analysed; described only by call
+game/render/scene_node_world_pos.c	scene_node_world_pos	high	
+game/render/scene_parent_find.c	scene_parent_find	high	
+game/render/scene_reset.c	scene_reset	medium	purposes of 0x80156CE0 0x801613AC 0x801613B4 0x801613B8 0x80140618 0x801406B8 unknown; listed by address
+game/render/scene_walk.c	scene_walk; tex_tlut_load; render_display_list; asin_acos_kernel; particle_system(track_geometry_process)	medium	node-model static (pp_particle_system / track_geometry_process) is a wrong name: it picks a model level of detail and emits its display list; scene_walk body described from code; flag bit meanings partly unknown. name-suspect: pp_particle_system / track_geometry_process -> scene_node_model_draw
+game/render/screen_dim_curve_set.c	screen_dim_curve_set	medium	callee 0x8008A644 (old label ui_prim_depth_set) not analysed
+game/render/screen_fade_set.c	screen_fade_set	medium	callee 0x8008A38C not analysed
+game/render/synced_model_render.c	synced_model_render; heap_find; heap_block_find; heap_free	medium	name-suspect: code frees a heap block under a lock (osRecvMesg/heap_free/osSendMesg); proposed heap_free_locked
+game/render/tex_anim_update.c	tex_anim_update	medium	palette actions 4-8 described by observable effect only
+game/render/tex_dim_log2.c	tex_dim_log2	high	
+game/render/tex_dl_image_get.c	tex_dl_image_get	high	
+game/render/tex_dl_scroll.c	tex_dl_scroll	high	
+game/render/tex_dl_set_image.c	tex_dl_set_image	high	
+game/render/tex_tlut_load.c	tex_tlut_load	high	
+game/render/video_options_draw.c	video_options_draw	medium	row/cursor roles inferred from the buttons and textures; record layout at 0x8011A994 from the code
+game/render/video_options_exit.c	video_options_exit	medium	
+game/render/video_options_screen.c	video_options_screen	medium	0x801174B4 mask bits not named; button bit meanings (0x400/0x800 up/down, 0x1000/0x2000 left/right) from the code
+game/render/visual_objects_update.c	visual_objects_update	medium	callee 0x800A2378 (old label pak_note_flush_locked) not analysed
+game/render/visual_part_show_set.c	visual_part_show_set; visual_show_set	high	
+game/render/visual_show_set.c	visual_show_set	high	
+game/render/xform_alloc.c	xform_alloc	medium	pool/high-water roles from function_names.tsv and the code

@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : model_bbox_vertices
- *   ROM addr : 0x800A7E10   size: 704 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800A7E10.c (byte-matched; lock src/blob/func_800A7E10.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/model_bbox_vertices.c (see docs/058). */
+/*
+ * model_bbox_vertices — writes a bounding box as eight vertices.
+ *
+ * Appends the eight corners of the box from `min` to `max` (float triples) to
+ * the vertex pool at 0x80157248 starting at slot 0x80156CE0, each coordinate
+ * multiplied by 16 and stored as an s16. ORs ((slot << 3) | 7) into the second
+ * flag word of scene node `idx`, advances the slot counter by 8 and raises the
+ * high-water mark 0x80156D30.
+ *
+ * ROM: 0x800A7E10 (704 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_model_bbox_vertices(u32 min, u32 max, s16 idx);
 
-/* model_bbox_vertices @ 0x800A7E10: mechanically ported by port.py */
 void pp_model_bbox_vertices(u32 min, u32 max, s16 idx)
 {
     {

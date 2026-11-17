@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : calcaa
- *   ROM addr : 0x800E1500   size: 64 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800E1500.c (byte-matched; lock src/blob/func_800E1500.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/calcaa.c (see docs/058). */
+/*
+ * calcaa — angular acceleration from a moment.
+ *
+ * out[i] = moment[i] * inverse inertia[i], the diagonal inverse inertia
+ * being the floats 3..5 of the record that the first argument points at.
+ * Arguments: (model, moment, out).
+ *
+ * ROM: 0x800E1500 (64 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_calcaa(u32 arg0, u32 arg1, u32 arg2);
 
-/* calcaa @ 0x800E1500: mechanically ported by port.py */
+
 void pp_calcaa(u32 arg0, u32 arg1, u32 arg2)
 {
     {

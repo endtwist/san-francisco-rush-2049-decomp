@@ -1,32 +1,24 @@
-/* game/ai/ai_path_search.c — 0x800E451C (1588 bytes): AI maxpath search
- * and path-relative position (docs/067). IPA in the ROM: flag in a0, car in
- * s5, nav (AI navigation record) in s6. Called 3x by the AI driver 0x800E4B58.
+/*
+ * ai_path_search — scores the four AI paths against the car and fills in
+ * the car's position along the chosen path.
  *
- * nav: +0 along, +4 across, +8 across of the next segment, +0xC segment
- *      length, +0x20 time of the last path switch, s16 +0x24 point,
- *      +0x26 switch flag, +0x28 selected path, +0x2A preferred path.
- *  1. nav+0x26 >= 0: nav+0x26 = -1, nav+0x20 = race clock [0x801543CC].
- *  2. flag && clock - [0x80154190] > 0.5 && (s16 [0x80154182] == -1 ||
- *     car slot +0x7C6 == s16 [0x801527D8 + 2*[0x80154182]]):
- *     round robin: for up to s16 [0x80152768] steps advance [0x80154182]
- *     (wrap at that count) until the car of that list entry has s16 +0x7CA != 0;
- *     [0x80154190] = clock.
- *     For each of the 4 paths (0x8012E5E8 + 8*cur: u16 count, u32 points of
- *     s16 x,y,z,u8 flag): i = 0x800E4300(pos (s16)car+0x794, nav+0x28,
- *     nav+0x24, row car+0x7E2, cur); p = point i, q = next (0x800B9338);
- *     score = (|p - car|xz² < 400 and |pq| > [0x80124448]: line distance
- *       d < 10 -> 1 - d*[0x8012444C])
- *       + (|v|² - (flag*[0x80124450])²| < [0x80124444] -> (1 - x/thr)*0.5)
- *       + (cur == nav+0x2A) + (heading: |v_xz|² < [0x80124440] -> 1,
- *         else (dir·pq/|pq| + 1) * 0.5);   strict > keeps the first best.
- *     best path != -1 and != nav+0x28: nav+0x24 = its point, +0x26 = -1,
- *     +0x28 = path, +0x20 = clock.
- *  3. v = next - point (path nav+0x28, point nav+0x24) as floats;
- *     nav+0xC = 0x800BDD90(&v) (normalises v); d = car+0x22C/+0x234 - point;
- *     nav+0 = v·d, nav+4 = v x d, nav+8 = v x (next2 - point).
- * The generated port's source reads [0x80152768] as a word: the ROM loads a
- * halfword (lh 0x800E45AC), as here. Constants 0.5, 400, 10, 1 are ROM
- * immediates; the .rodata ones are read from the mirror. */
+ * nav (the AI navigation record): +0 distance along the segment, +4 across,
+ * +8 across of the next segment, +0xC segment length, +0x20 time of the
+ * last path switch, +0x24 point, +0x26 switch flag, +0x28 selected path,
+ * +0x2A preferred path. When the flag argument is set, more than half a
+ * second has passed since the last search and it is this car's turn in the
+ * round-robin list (0x80154182 steps through 0x801527D8), every path is
+ * scored from the nearest point to the car (ai_path_nearest): closeness to
+ * the line, how well the car's speed matches the point's speed flag, a
+ * bonus for the preferred path and one for matching the heading. The first
+ * best score wins and, if it differs from the current path, switches the
+ * navigation record to it. Finally the segment vector, its normalised
+ * length and the car's offset along and across it are computed. Constants
+ * 0.5, 400, 10 and 1 are ROM immediates. The path-count word at
+ * 0x80152768 is read as a halfword, as in the ROM.
+ *
+ * ROM: 0x800E451C (1588 bytes)
+ */
 #include "ai/ai.h"
 
 #define CLOCK      0x801543CCu

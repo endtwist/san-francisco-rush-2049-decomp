@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : render_mode_select
- *   ROM addr : 0x8008E19C   size: 208 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/render_mode_select.c (byte-matched; lock src/blob/render_mode_select.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/scene_node_link.c (see docs/058). */
+/*
+ * scene_node_link — appends a scene node to a parent's child chain or to the root chain.
+ *
+ * Appends scene node `a` to a child chain. With a parent b >= 0 it becomes the
+ * last child of b (the first one if b has none). With b < 0 it goes at the end
+ * of the root chain whose first node index is the s16 at 0x8015B254. The end of
+ * a chain is found with scene_node_last_sibling.
+ *
+ * ROM: 0x8008E19C (208 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_scene_node_link(s16 a, s16 b);
 
-/* render_mode_select @ 0x8008E19C: mechanically ported by port.py */
 void pp_scene_node_link(s16 a, s16 b)
 {
     {

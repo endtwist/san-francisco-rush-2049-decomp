@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : scene_node_pose_set
- *   ROM addr : 0x8008D6FC   size: 104 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_8008D6FC.c (byte-matched; lock src/blob/func_8008D6FC.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/scene_node_pose_set.c (see docs/058). */
+/*
+ * scene_node_pose_set — sets a scene node's position and orientation.
+ *
+ * Sets the pose of scene node `arg0`. A non-null `arg1` is a vec3 copied to the
+ * position slot (+36..+44) of the node's transform record; a non-null `arg2` is
+ * a 3x3 matrix copied into the record by 0x8008D6B0.
+ *
+ * ROM: 0x8008D6FC (104 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_scene_node_pose_set(s16 arg0, u32 arg1, u32 arg2);
 
-/* scene_node_pose_set @ 0x8008D6FC: mechanically ported by port.py */
 void pp_scene_node_pose_set(s16 arg0, u32 arg1, u32 arg2)
 {
     {

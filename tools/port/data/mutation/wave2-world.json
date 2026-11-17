@@ -60,7 +60,7 @@
 "sites_executed": 243,
 "sites_total": 243,
 "src": "game/render/anim_state_update.c",
-"src_sha": "6fb1ffc86c88ba5f8890db11898d390100d73d5d35592579c334ca51b13d20c4"
+"src_sha": "78b795d37ab8744a6f7476c71e035689f456a2c12530bf484953327d24049753"
 },
 "audio_task_submit": {
 "code_lines": 11,
@@ -138,7 +138,7 @@
 "sites_executed": 241,
 "sites_total": 253,
 "src": "game/render/car_visuals_update.c",
-"src_sha": "e0378f3254b9ab90ee2b9d970db2874e0c5a9e8632239196a047249bac090d79"
+"src_sha": "d3a3d83d09d6f9327f7251d8d75e2248ecacdfe1d38d8991f7b1b188a88bdf5a"
 },
 "display_enable": {
 "code_lines": 31,
@@ -152,7 +152,7 @@
 "sites_executed": 1,
 "sites_total": 1,
 "src": "game/render/display_enable.c",
-"src_sha": "5f38c1c41e699ae56415e0a6ded805289c4d2018f522be934f7aa980f2e7054b"
+"src_sha": "a418544257d4a87bd70bb4055d551a2af0c307558f8b8e3b19398a3edd0bd0d4"
 },
 "display_list_flush": {
 "code_lines": 253,
@@ -173,7 +173,7 @@
 "sites_executed": 92,
 "sites_total": 92,
 "src": "game/render/display_list_flush.c",
-"src_sha": "530da0993b8576b79bf58214af96d1ddadfd657ce4e56bb1aec7dfe5e6cda30e"
+"src_sha": "a5c39c142f3470df2faf78b3b23dfbd72f88c8a08f57b8223099ff7fe1417e8c"
 },
 "draw_tex_rect": {
 "code_lines": 236,
@@ -194,7 +194,7 @@
 "sites_executed": 386,
 "sites_total": 386,
 "src": "game/render/draw_tex_rect.c",
-"src_sha": "fea886e8cb290a0a35e953ba098915f564d9abcf91ce38bbecdcddecbda5a301"
+"src_sha": "6cf982b2cd2ebe0e9ecf83f3f1faf421c2f2323d18345b5aa7df97261df6a2da"
 },
 "emitter_update": {
 "code_lines": 84,
@@ -278,7 +278,7 @@
 "sites_executed": 10,
 "sites_total": 10,
 "src": "game/render/gfx_setup_e700.c",
-"src_sha": "7c9cc62effc513dfe8cf22c7133ada42746a38a631e9288a404d7d7703d2629f"
+"src_sha": "e5a7a31307aa2c3e4a2f483d17793470faa33b1ff4b6421af540e0b75575db45"
 },
 "graphics_chunk": {
 "code_lines": 39,
@@ -299,7 +299,7 @@
 "sites_executed": 76,
 "sites_total": 76,
 "src": "game/render/graphics_chunk.c",
-"src_sha": "8847f878f8a1d78f139e1ebd3673439e5bb292d0024aad1738c86e8117057c66"
+"src_sha": "48f58330671599a2c0a35732d537df4b5c06f4af8ce1ffc97a625c976f726b89"
 },
 "hud_finish_panel_anim": {
 "code_lines": 149,
@@ -446,7 +446,7 @@
 "sites_executed": 24,
 "sites_total": 24,
 "src": "game/physics/impact_state_reset.c",
-"src_sha": "240d65d06b7c31a64ff354b99ae826b7418849910116dfd2cf51f88e3a46af78"
+"src_sha": "db83e9f3752d1b054f291dc6fdccc21ba9f7758d7b55d1508aafcd0ca7f0224b"
 },
 "init_camera_on_track": {
 "code_lines": 41,
@@ -857,7 +857,7 @@
 "sites_executed": 51,
 "sites_total": 51,
 "src": "game/physics/skid_mark_render.c",
-"src_sha": "cddf63146917a2cce59792378844386ef524c09efa75cd39e5fada806fd69a54"
+"src_sha": "95f33625848fcd9b20b72d3b9d476f100cd387d10feb7feef73f5efa03ba93e3"
 },
 "text_byte_len": {
 "code_lines": 39,

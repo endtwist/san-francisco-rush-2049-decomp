@@ -1,17 +1,24 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : save_validate
- *   ROM addr : 0x800AFB38   size: 540 bytes   image: game (0x80086A50)
- *   subsystem: modes
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_skid_marks/group.c (byte-matched; lock src/blob/groups/frontier_skid_marks/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/skid_segment_update.c (see docs/058). */
+/*
+ * skid_segment_update — begins a new skid-mark segment for a wheel.
+ *
+ * Allocates an effect object from the pool at 0x80155220 (when the pool is
+ * full it frees the object farthest from the camera and takes its place),
+ * gives it a 4-vertex display-list primitive in the mark colour (alpha 192),
+ * runs skid_quad_init on the slot, then seeds the segment: start = current
+ * position, quad corners = right edge then left edge, and sets the record
+ * from the quad. Returns without effect if no primitive can be allocated. The
+ * static helpers skid_quad_init and skid_mark_alloc are local copies of that
+ * code.
+ *
+ * ROM: 0x800AFB38 (540 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_skid_quad_init(u32 slot, s16 player, u32 wheel, u32 color);
 static u32 pp_skid_mark_alloc(u32 color);
 void pp_skid_segment_update(u32 ns, s16 slot, u32 tire, u32 color);
 
-static /* skid_quad_init @ 0x800AF8C0: mechanically ported by port.py */
+static /* skid_quad_init @ 0x800AF8C0 */
 void pp_skid_quad_init(u32 slot, s16 player, u32 wheel, u32 color)
 {
     PP_FRAME(_fp, 24);
@@ -45,7 +52,7 @@ void pp_skid_quad_init(u32 slot, s16 player, u32 wheel, u32 color)
     }
 }
 
-static /* skid_mark_alloc @ 0x800AFB30: mechanically ported by port.py */
+static /* skid_mark_alloc @ 0x800AFB30 */
 u32 pp_skid_mark_alloc(u32 color)
 {
     {
@@ -93,7 +100,7 @@ u32 pp_skid_mark_alloc(u32 color)
     }
 }
 
-/* save_validate @ 0x800AFB38: mechanically ported by port.py */
+/* save_validate @ 0x800AFB38 */
 void pp_skid_segment_update(u32 ns, s16 slot, u32 tire, u32 color)
 {
     {

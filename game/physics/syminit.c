@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : syminit
- *   ROM addr : 0x800D11BC   size: 140 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/near-miss/syminit/base.c:syminit (attempt candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/physics/syminit.c. */
+/*
+ * syminit — initialises the physics state of a car.
+ *
+ * Calls initialize on the body, sets the input fields to neutral (wheel,
+ * clutch and brake 0, throttle 1.0, gear 1), then runs road and positions and
+ * sets the rpm (s16 at +0x7D0) from the engine angular velocity scaled by two
+ * constants.
+ *
+ * ROM: 0x800D11BC (140 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_syminit(u32 arg0);
 
-/* syminit @ 0x800D11BC: mechanically ported by port.py */
+/* syminit @ 0x800D11BC */
 void pp_syminit(u32 arg0)
 {
     {

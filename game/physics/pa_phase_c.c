@@ -1,20 +1,17 @@
-/* game/physics/pa_phase_c.c — pipeline phase C, 0x800E1C30 (848 bytes):
- * total body force (docs/067).
+/*
+ * phys_phase_c — pipeline phase C: total body force.
  *
- *   car+0x5A9 (no-thrust flag): t = (tire_force[2].z + tire_force[3].z) * 0.5
- *     (tire forces: float[4][3] at car+0x64); if t > 0, per rear wheel w = 2, 3:
- *     road code (+0x618 for w=2, +0x614 for w=3) == 8 (airborne) -> its .z = 0,
- *     else .z = .z * b + t * (1 - b), b = params(car+4)+0 (blend).
- *   force car+0x10 = tf[0] + tf[1], then += tf[2], += tf[3].
- *   world gravity car+0x2D4: .y = mass car+0x5C0 * g [0x80142764] * -1;
- *     if gear s16 car+0x3F8 != 0 and pos.x car+0x230 <= prev.x car+0x23C:
- *     .y *= scale [0x80114178 + 4*row_tab[row*13 + car type +8]], row_tab
- *     0x8011128C (s8), row = (car+0x7CC mode == 2) ? player car+0x7C6 + 1 : 0.
- *   0x800A61B0(world gravity, car+0x208, basis car+0x2EC)   (to car frame)
- *   force += gravity car+0x208; force += drag car+0x58;
- *   body = bf[0] + bf[1] (+bf[2] +bf[3]) of float[4][3] car+0xC4 (stack temp)
- *   car+0x650 = |body| (0x8008B3C8); force += body; force += car+0x124.
- * Tables and g are data in the mirror. */
+ * If the no-thrust flag car+0x5A9 is set and the mean of the two rear tire forces'
+ * z is positive, each rear wheel's z is blended toward it (zeroed when that wheel's
+ * road code is 8). The force car+0x10 is then the sum of the four tire forces plus
+ * gravity, drag (car+0x58) and the summed body forces (whose length goes to
+ * car+0x650) and car+0x124. Gravity is mass (car+0x5C0) times force_scale
+ * (0x80142764) down the world y axis, scaled through a per-car table when the gear
+ * car+0x3F8 is nonzero and the car is moving in -x, then taken into the car's frame
+ * (car+0x2EC) at car+0x208.
+ *
+ * ROM: 0x800E1C30 (848 bytes)
+ */
 #include "physics/physai.h"
 
 static void vadd_to(u32 dst, u32 a)            /* dst = a + dst (ROM operand order) */

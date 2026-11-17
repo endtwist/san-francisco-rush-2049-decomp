@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : sound_call_minimal
- *   ROM addr : 0x80090254   size: 48 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/sound_call_minimal.c (byte-matched; lock src/blob/sound_call_minimal.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/scene_node_release_one.c (see docs/058). */
+/*
+ * scene_node_release_one — frees a single scene node.
+ *
+ * Frees the single scene node `arg0` through scene_node_free, with both of its
+ * other arguments zero.
+ *
+ * ROM: 0x80090254 (48 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_scene_node_release_one(s16 arg0);
 
-/* sound_call_minimal @ 0x80090254: mechanically ported by port.py */
 void pp_scene_node_release_one(s16 arg0)
 {
     {

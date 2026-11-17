@@ -1,15 +1,21 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_mass_set
- *   ROM addr : 0x800A7AE4   size: 276 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/car_mass_set.c (byte-matched; lock src/blob/car_mass_set.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/scene_node_reparent.c (see docs/058). */
+/*
+ * scene_node_reparent — moves a scene node under a new parent.
+ *
+ * Moves scene node `arg0` under parent `arg1`. Does nothing if its current
+ * parent (scene_node_find_parent) is already arg1. Otherwise it unlinks the node:
+ * with a parent, the parent's child link is replaced by the node's own sibling
+ * link without looking for a previous sibling, so the node is expected to be its
+ * parent's first child; without one the node is removed from the root chain
+ * (head 0x8015B254, or after its predecessor from scene_node_find_prev). Then the
+ * node's sibling link is cleared and it is appended under arg1 with
+ * scene_node_link.
+ *
+ * ROM: 0x800A7AE4 (276 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_scene_node_reparent(s16 arg0, s16 arg1);
 
-/* car_mass_set @ 0x800A7AE4: mechanically ported by port.py */
 void pp_scene_node_reparent(s16 arg0, s16 arg1)
 {
     {

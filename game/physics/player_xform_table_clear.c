@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : player_xform_table_clear
- *   ROM addr : 0x800B90F8   size: 52 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/func_800B90F8.c (byte-matched; lock src/blob/func_800B90F8.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/player_xform_table_clear.c (see docs/058). */
+/*
+ * player_xform_table_clear — empties the per-player transform pointer table.
+ *
+ * Zeroes the first N words of the table at 0x80124FD0 where N is the signed
+ * halfword at 0x80151AD0 (the number of human players).
+ *
+ * ROM: 0x800B90F8 (52 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_player_xform_table_clear(void);
 
-/* player_xform_table_clear @ 0x800B90F8: mechanically ported by port.py */
 void pp_player_xform_table_clear(void)
 {
     {

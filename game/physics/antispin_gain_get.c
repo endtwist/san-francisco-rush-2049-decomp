@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : antispin_gain_get
- *   ROM addr : 0x800D0A34   size: 108 bytes   image: game (0x80086A50)
- *   subsystem: track
- *   source   : SFRush2049-decomp/src/blob/func_800D0A34.c (byte-matched; lock src/blob/func_800D0A34.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/antispin_gain_get.c (see docs/058). */
+/*
+ * antispin_gain_get — gain of the yaw-assist (anti-spin) moment.
+ *
+ * Looks the gain up in the table at 0x801111E0 by two indices of the car
+ * descriptor (s8 +13 as the row of 3 floats, s8 +11 as the column), then
+ * adds one constant when the s8 from table 0x8011156C (indexed by the
+ * descriptor's u8 +8) is 0 and subtracts another when it is 2. The result
+ * is stored at car+0x5AC and read only by the yaw-assist phase.
+ *
+ * ROM: 0x800D0A34 (108 bytes)
+ */
 #include "pp_rt.h"
 
 f32 pp_antispin_gain_get(u32 arg0);
 
-/* antispin_gain_get @ 0x800D0A34: mechanically ported by port.py */
+
 f32 pp_antispin_gain_get(u32 arg0)
 {
     {

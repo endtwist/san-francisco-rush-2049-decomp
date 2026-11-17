@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : dl_vtx_records_mark
- *   ROM addr : 0x800966D8   size: 92 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800966D8.c (byte-matched; lock src/blob/func_800966D8.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/dl_vtx_records_mark.c (see docs/058). */
+/*
+ * dl_vtx_records_mark — marks the 16-byte vertex records of a vertex block.
+ *
+ * Starting at the block address (forced into the 0x80000000 range), sets bit
+ * 0x4000 in the u16 at record+6 of each record that does not have it yet and,
+ * when arg1 is nonzero and the low 9 bits of that field are nonzero, replaces the
+ * s16 at +8 with (low 9 bits << 5) minus its old value. Records are visited
+ * until one has bit 0x8000 clear in the field at +6.
+ *
+ * ROM: 0x800966D8 (92 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_dl_vtx_records_mark(s32 arg0, s32 arg1);
 
-/* dl_vtx_records_mark @ 0x800966D8: mechanically ported by port.py */
 void pp_dl_vtx_records_mark(s32 arg0, s32 arg1)
 {
     {

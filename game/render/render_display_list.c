@@ -1,16 +1,30 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : render_display_list
- *   ROM addr : 0x80099BFC   size: 10236 bytes   image: game (0x80086A50)
- *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_particle_knot/group.c (byte-matched; lock src/blob/groups/frontier_particle_knot/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/render_display_list.c (see docs/058). */
+/*
+ * render_display_list — appends the commands that bind a texture to the display list.
+ *
+ * Arguments: display-list cursor pointer, texture record, optional rect and
+ * clip rectangles, and the palette table. A texture flagged as a display-list
+ * image gets a single G_DL to its image. Otherwise the texture is loaded:
+ * the tile size masks come from tex_dim_log2 of its width and height (or of
+ * the rect extent, minus 5, when a rect is given), the clamp and mirror
+ * flags set the cm/mask fields, and a SETTIMG / LOADBLOCK / SETTILE
+ * sequence is emitted for each supported format and texel size (one
+ * branch per format 0, 2, 4 and 3). When the texture uses a palette
+ * (index >= 0, not flagged otherwise) a TLUT load is appended for it. A
+ * clip (or, failing that, the rect) is applied as a G_SETTILESIZE (0xF2)
+ * built from its x0/y0/x1/y1 shifted down by 3. The updated cursor is
+ * written back.
+ *
+ * ROM: 0x80099BFC (10236 bytes)  render_display_list
+ * ROM: 0x80099B30 (204 bytes)  tex_tlut_load
+ */
 #include "pp_rt.h"
 
 static void pp_tex_tlut_load(u32 gfxp, u32 tex);
 void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 palettes);
 
-static /* tex_tlut_load @ 0x80099B30: mechanically ported by port.py */
+/* tex_tlut_load: emits G_SETTIMG / G_LOADTLUT for a texture's palette, but only when
+ * its table differs from the one cached at 0x8017A4B0 (or 0x80161430 is set). */
+static
 void pp_tex_tlut_load(u32 gfxp, u32 tex)
 {
     {
@@ -62,7 +76,6 @@ void pp_tex_tlut_load(u32 gfxp, u32 tex)
     }
 }
 
-/* render_display_list @ 0x80099BFC: mechanically ported by port.py */
 void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 palettes)
 {
     PP_FRAME(_fp, 8);

@@ -1,12 +1,19 @@
-/* wave-2 port (tools/port2/world/gen.py; transform port.py 1.1 (d2313233b2)).
- *   function : display_enable   ROM addr : 0x800C8FA4   size: 316 bytes
- *   source   : cloud/work/frontier/w3c/display_enable/best.c (NOT byte-matched; accepted on ROM-vs-C oracle identity)
- * Hand fixes go in game/render/display_enable.c. */
+/*
+ * display_enable — turns the 3D display state on or off.
+ *
+ * With on set and 0x801174C0 clear, it frees the heap block at 0x8038A400
+ * (under the lock queue 0x80152770) if the byte 0x8011ED04 is set, clears that
+ * byte, calls sync_maxpath_to_checkpoint (0x800A133C) and sets 0x801174C0. With
+ * on clear and 0x801174C0 set, it does the same free using byte 0x8011ED00 and
+ * clears 0x801174C0.
+ *
+ * ROM: 0x800C8FA4 (316 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_display_enable(s32 on);
 
-/* display_enable @ 0x800C8FA4: mechanically ported by port.py */
+/* display_enable @ 0x800C8FA4 */
 void pp_display_enable(s32 on)
 {
     {

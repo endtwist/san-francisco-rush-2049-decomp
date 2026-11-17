@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_part_slots_init
- *   ROM addr : 0x800AC8D4   size: 232 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800AC8D4.c (byte-matched; lock src/blob/func_800AC8D4.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/car_part_slots_init.c (see docs/058). */
+/*
+ * car_part_slots_init — sets up the five part slots of a car.
+ *
+ * Does nothing when debug_flags bit 3 is set. Otherwise fills the five
+ * 24-byte slots at car+300: callback (0x8008BD9C, 0x8008BC94, 0x8008BB8C,
+ * 0x8008BA84, 0x8008B964), state -1, owner idx and id taken from the
+ * player's record at 0x80139320 + idx * 64 (+44, one word per slot).
+ *
+ * ROM: 0x800AC8D4 (232 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_car_part_slots_init(s16 idx);
 
-/* car_part_slots_init @ 0x800AC8D4: mechanically ported by port.py */
+/* car_part_slots_init @ 0x800AC8D4 */
 void pp_car_part_slots_init(s16 idx)
 {
     {

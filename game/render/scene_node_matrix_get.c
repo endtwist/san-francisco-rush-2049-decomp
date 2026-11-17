@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : scene_node_matrix_get
- *   ROM addr : 0x8008B3A0   size: 40 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_8008B3A0.c (byte-matched; lock src/blob/func_8008B3A0.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/scene_node_matrix_get.c (see docs/058). */
+/*
+ * scene_node_matrix_get — returns a scene node's transform record pointer.
+ *
+ * Returns the word at +8 of scene node `arg0` (the pointer to the node's
+ * transform record: a 3x3 matrix followed by the position at +36).
+ *
+ * ROM: 0x8008B3A0 (40 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_scene_node_matrix_get(s16 arg0);
 
-/* scene_node_matrix_get @ 0x8008B3A0: mechanically ported by port.py */
 s32 pp_scene_node_matrix_get(s16 arg0)
 {
     {

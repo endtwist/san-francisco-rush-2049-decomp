@@ -1,24 +1,29 @@
-/* game/render/rdl_hud.c — hand ports of the per-frame 2D-list writers the
- * live gfx-task build reaches (docs/065 sec. 16). Runtime: the ported mirror
- * (rt/pp_rt.h); callees go through pp_call (production dispatch).
- * 0x8010761C is registered by game/render/render_adapters.c, and
- * since the integration pass (docs/073 sec. 5) so are the two vararg ports at
- * the end (0x800B4360, 0x800BE9E8): rt/oracle.c now passes every argument the
- * ROM caller placed (PP_MAXARGS 32) and the -x cross-check agrees with the
- * ROM. rdl_hud_vararg_ports() stays for tools that install them by hand
- * (pp_hand_add of an installed entry is a no-op) — docs/065 sec. 16.2.
+/*
+ * rdl_hud — the race clock and the two varargs text routines of the 2D HUD.
  *
- * 0x8010761C race clock "MM:SS.hh" (HUD element callback; matched-decomp name
- *   "lap_complete" is wrong, docs/049 "hud_elapsed_time"). Hand port from the
- *   ROM machine code 0x8010761C..0x80107AEC (1240 bytes). game/hud
- *   hud_elapsed_time is the call-level model of the same code; this port adds
- *   what that model leaves to its sink: the gfx-lock message pair around the
- *   font select, the IPA font argument (s2) and the N64 string buffers on the
- *   ROM's own stack frame. Validation: tools/render/rdl_frame_oracle (ROM in
- *   mipsi vs this chain, whole 8 MB) on the race frames + perturbations
- *   (game/render/test.sh step 13, tools/render/cases_live.txt).
+ * rdl_hud_race_clock draws the race time as "MM:SS.hh" in LCD style. It does
+ * nothing unless the game-state word 0x801174B4 has bit 0x400000 set and bit 8
+ * clear and the clock option (0x8015723C) is on. The time (0x801543CC, seconds)
+ * is turned into milliseconds and into the characters of the string; every
+ * digit is drawn twice, first as an '8' in colour 0 (the unlit segments), then
+ * the real digit in colour 1, while ':' and '.' are drawn once. The string is
+ * centred on the per-screen position in the table at 0x80115C80 and uses font 1
+ * for one player, font 2 otherwise. The hundredths digit is written to the
+ * buffer but not drawn. It runs under the gfx lock queue 0x801461D0 only for
+ * the font select.
+ *
+ * rdl_sprintf_wrapper is sprintf(dst, fmt, ...) and rdl_text_printf is
+ * printf(x, y, fmt, ...) into a 256-byte buffer followed by text_draw. Both
+ * call vsprintf (0x80002CD0) with the extra arguments laid out in memory as the
+ * ROM caller's argument slots, so "%d" and "%f" read the right values; the
+ * number of slots is bounded from the format string. rdl_hud_vararg_ports lists
+ * the two as installable ports.
+ *
+ * ROM: 0x8010761C (1240 bytes)  rdl_hud_race_clock
+ * ROM: 0x800B4360 (size not recorded)  rdl_sprintf_wrapper
+ * ROM: 0x800BE9E8 (size not recorded)  rdl_text_printf
  */
-#include "../runtime/pp_rt.h"   /* ported runtime (also builds under game/Makefile: -I gamecore -I core) */
+#include "../runtime/pp_rt.h"
 
 #define A_GSTATE     0x801174B4u   /* u32 game state bits                       */
 #define A_CLOCK_ON   0x8015723Cu   /* s8  clock HUD option                      */
@@ -99,21 +104,19 @@ s32 rdl_hud_race_clock(u32 obj)
     return 1;
 }
 
-/* 0x800B4360 sprintf wrapper (matched-decomp name "fcvt_wrapper"): the ROM
+/* 0x800B4360 sprintf wrapper: the ROM
  * spills a1..a3 to its caller's argument home slots and calls the BSD vsprintf
  * 0x80002CD0 (shim "fcvt") with ap = &a2 — so the varargs continue into the
  * caller's outgoing-argument area (a4.. at caller sp+0x10..):
  *     800B4368 sw a2,0x28(sp); sw a1,0x24(sp); sw a3,0x2C(sp)
  *     800B4374 jal 0x80002CD0 ; addiu a2,sp,0x28
- * The generated port (gen/unknown/text_sprintf.c) passes only arg1, so every
- * "%d" read garbage (e.g. the race lap counter "%d/8" printed "1073741824/8").
  * Here the caller's PPArgs are laid out as the o32 slots the ROM would walk
  * (double/long 8-aligned, as the sprintf shim does). A port thunk is not told
  * how many args the caller passed, so the count is bounded from the format
  * string: every '%' and every '*' may consume one argument. That never
  * under-counts ("%%" is counted twice; extra slots are shadow-stack words
  * vsprintf does not read). The cap of 14 format slots keeps text_printf at 17
- * PPArgs, inside PP_MAXARGS (32, docs/073 sec. 5). */
+ * PPArgs, inside PP_MAXARGS (32). */
 static int fmt_nargs(u32 fmt)
 {
     int n = 0;
@@ -158,14 +161,12 @@ s32 rdl_sprintf_wrapper(const PPArg *a)
     return (s32)pp_call_i(0x80002CD0u, "iii", "vsprintf", 3, pp_ai(a[0].v.i), pp_ai(a[1].v.i), pp_ai(fr));
 }
 
-/* 0x800BE9E8 text printf (matched-decomp name "music_tempo_adjust"):
+/* 0x800BE9E8 text printf:
  * (x, y, fmt, ...) -> vsprintf into a 256-byte buffer on its frame, then
  * draw_text 0x800B71D4((s16)x, (s16)y, buf). ROM:
  *     800BE9E8 addiu sp,-0x120; sw a0..a3 to the home slots 0x120..0x12C
  *     800BEA04 addiu a2,sp,0x12C (ap = &a3); jal 0x80002CD0; addiu a0,sp,0x20
- *     800BEA10 lh a0,0x122(sp); lh a1,0x126(sp); jal 0x800B71D4; addiu a2,sp,0x20
- * Same vararg loss in the generated port as 0x800B4360 ("LAP %d/%d" drew
- * "LAP 1279348768/8"). */
+ *     800BEA10 lh a0,0x122(sp); lh a1,0x126(sp); jal 0x800B71D4; addiu a2,sp,0x20 */
 void rdl_text_printf(const PPArg *a)
 {
     int n = 3 + fmt_nargs(a[2].v.i);
@@ -178,7 +179,7 @@ void rdl_text_printf(const PPArg *a)
     pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)(s32)(s16)a[0].v.i), pp_ai((u32)(s32)(s16)a[1].v.i), pp_ai(buf));
 }
 
-/* ---- registration of the vararg ports (see the header) ------------------ */
+/* ---- registration of the vararg ports ------------------------------------ */
 static PPRet hr_sprintf(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);

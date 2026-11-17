@@ -1,25 +1,27 @@
-/* game/render/rdl_blend.c — draw-time HLE interpolation (docs/065 sec. 17).
+/*
+ * rdl_blend — draw-time interpolation between two interpreted game frames.
  *
- * Owner decision (docs/056 sec. 9 graphics + the batch-8 task): the game runs
- * its 30 Hz frame build unchanged; the HLE view keeps the last two interpreted
+ * The game builds its frame at 30 Hz; the view keeps the last two interpreted
  * frames A (older) and B (newer) and, at every display refresh (60/120 Hz),
  * draws B with each vertex re-transformed by a blend of the two frames'
  * matrices at t = the tick-accumulator fraction. Presentation only: this file
- * reads the two frame copies the interpreter produced and nothing else; it has
- * no access to the game's memory (RdlBlendFrame is a private copy).
+ * reads the two frame copies the interpreter produced (RdlBlendFrame is a
+ * private copy) and has no access to the game's memory.
  *
- * Contract (checked by tools/render/test_blend.c and RUSH_SELFTEST=hleinterp):
+ * Contract:
  *   t <= 0: every matched, unsnapped vertex is transformed with A's own MVP in
- *           the interpreter's arithmetic order -> bit-identical to frame A for
- *           the same model vertex;
- *   t >= 1: B's vertices verbatim -> bit-identical to frame B (and to its
+ *           the interpreter's arithmetic order, so it is bit-identical to frame
+ *           A for the same model vertex;
+ *   t >= 1: B's vertices verbatim, bit-identical to frame B (and to its
  *           rdl_pack_frame vertex section);
  *   between: modelview = lerp(T), slerp(R), lerp(S) of A's and B's; projection
  *           = blend(camera pmul, same decomposition) * lerp(pload).
- * No blend (B exact): screen-space rects (vxf -1), orthographic states (2D /
+ * Not blended (B exact): screen-space rects (vxf -1), orthographic states (2D /
  * HUD), forced MVPs (G_MV_MATRIX), unmatched states (pop-in, new objects),
  * snaps (translation or camera eye jump > move_snap, rotation > rot_snap_deg:
  * teleport / respawn / camera cut). Pop-out needs nothing: only B is drawn.
+ *
+ * ROM: none (C helper)
  */
 #include "rdl.h"
 

@@ -1,10 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : synced_model_render
- *   ROM addr : 0x8010FCC0   size: 92 bytes   image: game (0x80086A50)
- *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/group.c (byte-matched; lock src/blob/groups/codex_heap_release_a25/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/synced_model_render.c (see docs/058). */
+/*
+ * synced_model_render — frees a heap block under a lock.
+ *
+ * Frees a heap block under a lock: waits on the message queue at 0x80152770
+ * (osRecvMesg, blocking), frees `address` with tag 0 through the heap_free
+ * routine below, then posts a message back (osSendMesg). Nothing is rendered.
+ * The three static helpers in this file are the heap routines: heap_find returns
+ * the heap in the list at 0x801527C8 whose range holds an address,
+ * heap_block_find finds the block holding an address with a given tag (looking
+ * through handle pools first), and heap_free poisons the block and merges it
+ * with free neighbours.
+ *
+ * ROM: 0x8010FCC0 (92 bytes)  synced_model_render
+ * ROM: 0x80095F8C (76 bytes)  heap_find
+ * ROM: 0x80095EF4 (152 bytes)  heap_block_find
+ * ROM: 0x80095FD8 (244 bytes)  heap_free
+ */
 #include "pp_rt.h"
 
 static u32 pp_heap_find(u32 arg0);
@@ -12,7 +22,8 @@ static u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag);
 static void pp_heap_free(u32 address, s32 tag);
 void pp_synced_model_render(u32 address);
 
-static /* heap_find @ 0x80095F8C: mechanically ported by port.py */
+/* heap_find: the heap of the list at 0x801527C8 whose range holds the address (ROM 0x80095F8C, 76 bytes). */
+static
 u32 pp_heap_find(u32 arg0)
 {
     {
@@ -36,7 +47,8 @@ u32 pp_heap_find(u32 arg0)
     }
 }
 
-static /* heap_block_find @ 0x80095EF4: mechanically ported by port.py */
+/* heap_block_find: the block holding an address with the given tag, looking through handle pools first (ROM 0x80095EF4, 152 bytes). */
+static
 u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag)
 {
     {
@@ -68,7 +80,8 @@ u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag)
     }
 }
 
-static /* audio_reverb_update @ 0x80095FD8: mechanically ported by port.py */
+/* heap_free: poisons the block, merges it with free neighbours (ROM 0x80095FD8, 244 bytes). */
+static
 void pp_heap_free(u32 address, s32 tag)
 {
     {
@@ -110,7 +123,6 @@ void pp_heap_free(u32 address, s32 tag)
     }
 }
 
-/* synced_model_render @ 0x8010FCC0: mechanically ported by port.py */
 void pp_synced_model_render(u32 address)
 {
     {

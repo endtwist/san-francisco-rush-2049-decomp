@@ -1,7 +1,15 @@
-/* game/physics/physics_host.c — host glue for the decompiled car code:
- * N64-address -> host-table registry (car-type tables) and Car <-> RDRAM
- * mirror conversion. Not ROM code. Validated by physics/test_physics.c
- * (loads cars from RDRAM dumps and checks known fields). */
+/*
+ * physics_host — host glue for the decompiled car code.
+ *
+ * A registry from N64 table addresses to host tables (car-type tables, bound by
+ * hand or pulled as a 0xB0-byte window from the RDRAM mirror on first use) and the
+ * conversion between the host Car struct and the RDRAM mirror (big-endian words,
+ * with the byte and halfword fields listed in kSubword kept in place). Also
+ * remembers which mirror address each host Car was loaded from so callees that are
+ * mirror ports can run on it.
+ *
+ * ROM: none (C helper)
+ */
 #include "car_physics.h"
 
 #include <stdio.h>
@@ -67,7 +75,7 @@ static const struct { u16 off; u8 size; u8 count; } kSubword[] = {
     { 0x7E0, 1, 8 },   /* engFlags[8] */
 };
 
-/* docs/067: the mirror address each host Car was loaded from, so callees
+/* The mirror address each host Car was loaded from, so callees
  * that are mirror hand ports (helpers.c via_mirror) can run on it. */
 #define MAX_CAR_ADDRS 16
 static struct { const Car* car; u32 addr; } s_car_addr[MAX_CAR_ADDRS];

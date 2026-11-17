@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : screen_dim_curve_set
- *   ROM addr : 0x800F6928   size: 400 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800F6928.c (byte-matched; lock src/blob/func_800F6928.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/screen_dim_curve_set.c (see docs/058). */
+/*
+ * screen_dim_curve_set — sets the screen dimming level through a lookup curve.
+ *
+ * Sets the screen dimming level through a lookup curve. The curve is a table
+ * of (x, y) float pairs at 0x80114750, ended by an x of 32000 or more. The input
+ * is interpolated linearly between the two pairs around it (left unchanged if
+ * it is at or below the first x) and the result is stored at 0x80114744. A
+ * result above zero sets bit 0x10 of the render flags 0x80149B88 and passes the
+ * level, as a u16, to 0x8008A644; otherwise the bit is cleared.
+ *
+ * ROM: 0x800F6928 (400 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_screen_dim_curve_set(f32 value);
 
-/* screen_dim_curve_set @ 0x800F6928: mechanically ported by port.py */
 void pp_screen_dim_curve_set(f32 value)
 {
     {

@@ -1,16 +1,23 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : camera_first_person
- *   ROM addr : 0x800BF838   size: 944 bytes   image: game (0x80086A50)
- *   subsystem: objects
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_camera_first_person/movcoll_rotate.c (byte-matched; lock src/blob/groups/frontier_camera_first_person/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/movcoll_rotate.c (see docs/058). */
+/*
+ * movcoll_rotate — rotates the moving-collision items of one object.
+ *
+ * Takes a tag, an origin vector and two 3x3 matrices. For every item in the
+ * moving-collision table (word at 0x801525EC, 32-byte items, count at 0x8015267C)
+ * with that tag: the item's rest-pose face matrix (nine s16 at 2^-14) is
+ * multiplied by both matrices and stored in the output record (0x801497F8, 24 bytes
+ * per record) as nine s16 scaled by 16384; the item's rest vertex (position s16 with
+ * 5-bit fractions, 1/32 units) is moved relative to the origin through both
+ * matrices and stored back into the vertex table (word at 0x8015201C, 8 bytes per
+ * vertex).
+ *
+ * ROM: 0x800BF838 (944 bytes)  movcoll_rotate
+ * ROM: 0x800AD650 (228 bytes)  trk_poly_mat
+ */
 #include "pp_rt.h"
 
 void pp_movcoll_rotate(s32 tag, u32 origin, u32 m1, u32 m2);
 static void pp_trk_poly_mat(u32 p, u32 o);
 
-/* camera_first_person @ 0x800BF838: mechanically ported by port.py */
 void pp_movcoll_rotate(s32 tag, u32 origin, u32 m1, u32 m2)
 {
     PP_FRAME(_fp, 112);
@@ -81,7 +88,7 @@ PPRet pp_thunk_movcoll_rotate(const PPArg *a)
 }
 const PPPortInfo pp_info_movcoll_rotate = { "movcoll_rotate", 0x800BF838u, "iiii", 'v', 32, pp_thunk_movcoll_rotate, 'g' };
 
-static /* trk_poly_mat @ 0x800AD650: mechanically ported by port.py */
+static
 void pp_trk_poly_mat(u32 p, u32 o)
 {
     {

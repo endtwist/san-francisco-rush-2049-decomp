@@ -1,10 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : cpak_init
- *   ROM addr : 0x800AFD5C   size: 1060 bytes   image: game (0x80086A50)
- *   subsystem: modes
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_skid_marks/group.c (byte-matched; lock src/blob/groups/frontier_skid_marks/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/car_skids_update.c (see docs/058). */
+/*
+ * car_skids_update — grows or ends the skid marks of one car's four tyres.
+ *
+ * Does nothing with three or more human players. For each tyre, "on" means
+ * the tyre's bit in the car's wheel flags (record +232), car+1732 == -1,
+ * a terrain value other than 8 and a surface whose flag bits 48 are clear.
+ * Not marking yet and on: start a new mark (take a node from the skid
+ * pool 0x80155220, evicting the one farthest from the camera when it is
+ * full, and initialise its quad at the wheel: edges 0.75 of the axle
+ * width, lifted by a constant, alpha 192). Marking and on: extend it,
+ * starting a new segment once the tyre has moved a unit past the last
+ * one. Marking and off: close it with the midpoint. The mark colour comes
+ * from 0x8011AD8C for terrain 0 and 0x80117438 otherwise.
+ *
+ * ROM: 0x800AFD5C (1060 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_skid_quad_init(u32 slot, s16 player, u32 wheel, u32 color);
@@ -13,7 +22,7 @@ static void pp_skid_segment_update(u32 ns, s16 slot, u32 tire, u32 color);
 static void pp_skid_tire_update(u32 ns, s16 slot, u32 tire, u32 color);
 void pp_car_skids_update(s32 slot);
 
-static /* skid_quad_init @ 0x800AF8C0: mechanically ported by port.py */
+static
 void pp_skid_quad_init(u32 slot, s16 player, u32 wheel, u32 color)
 {
     PP_FRAME(_fp, 24);
@@ -47,7 +56,7 @@ void pp_skid_quad_init(u32 slot, s16 player, u32 wheel, u32 color)
     }
 }
 
-static /* skid_mark_alloc @ 0x800AFB30: mechanically ported by port.py */
+static
 u32 pp_skid_mark_alloc(u32 color)
 {
     {
@@ -95,7 +104,7 @@ u32 pp_skid_mark_alloc(u32 color)
     }
 }
 
-static /* save_validate @ 0x800AFB38: mechanically ported by port.py */
+static
 void pp_skid_segment_update(u32 ns, s16 slot, u32 tire, u32 color)
 {
     {
@@ -121,7 +130,7 @@ void pp_skid_segment_update(u32 ns, s16 slot, u32 tire, u32 color)
     }
 }
 
-static /* skid_tire_update @ 0x800AFD54: mechanically ported by port.py */
+static
 void pp_skid_tire_update(u32 ns, s16 slot, u32 tire, u32 color)
 {
     PP_FRAME(_fp, 24);
@@ -163,7 +172,7 @@ void pp_skid_tire_update(u32 ns, s16 slot, u32 tire, u32 color)
     }
 }
 
-/* cpak_init @ 0x800AFD5C: mechanically ported by port.py */
+
 void pp_car_skids_update(s32 slot)
 {
     {

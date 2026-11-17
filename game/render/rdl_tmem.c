@@ -1,19 +1,23 @@
-/* game/render/rdl_tmem.c — 4 KB TMEM emulation, tile decode, texture
- * keys. The texture cache of the shipping renderer works on the same model:
- * loads write TMEM, draws decode the tiles they sample (docs/065 sec. 5).
+/*
+ * rdl_tmem — 4 KB TMEM emulation, tile decode and texture keys.
  *
- * TMEM model (RDP behaviour as documented by the N64 programming manual and
- * re-verified by the tools/content decoders against Rice, docs/050/053):
+ * Loads write TMEM and draws decode the tiles they sample; the renderer's
+ * texture cache works on the same model. A texture key is the first 8 bytes
+ * of a SHA-256 over the decoded texels (see the key comment below).
+ *
+ * TMEM model (RDP behaviour as documented by the N64 programming manual):
  *  - 512 x 64-bit words; tile.tmem is a word address, tile.line a row pitch in
  *    words.
  *  - LOADBLOCK writes consecutive words; word j is on an "odd line" when
  *    ((j*dxt) >> 11) & 1, and odd-line words are stored with their 32-bit
  *    halves swapped. LOADTILE swaps odd rows the same way. Sampling odd rows
  *    reads byte address ^ 4, which undoes the swap (dxt == 0 data is stored
- *    pre-interleaved in RDRAM; docs/050 finding 5).
+ *    pre-interleaved in RDRAM).
  *  - 32-bit texels are split: RG in the low 2 KB, BA at +0x800.
  *  - LOADTLUT writes each 16-bit entry quadricated (4 copies per word) at the
  *    tile's tmem; entry i of the palette lives at byte 0x800 + 8*i.
+ *
+ * ROM: none (C helper)
  */
 #include "rdl.h"
 #include "rdl_internal.h"
@@ -48,7 +52,7 @@ void rdl_tmem_loadblock(RdlCtx *c, uint32_t w0, uint32_t w1)
     /* the 12-bit fields wrap; TMEM holds 4 KB, so no LOADBLOCK can deposit
      * more than 2048 texels (4096 bytes at 16 bit) — bound the copy there.
      * A garbage command (lrs < uls: seen when ported per-frame code wrote a
-     * stray word into a scene DL, docs/065 sec. 16.6) otherwise asked for
+     * stray word into a scene DL) otherwise asked for
      * ~2^32 texels and took seconds per frame. */
     uint32_t texels = ((lrs - uls) & 0xFFFu) + 1;
     if (texels > 2048) texels = 2048;
@@ -89,8 +93,8 @@ void rdl_tmem_loadblock(RdlCtx *c, uint32_t w0, uint32_t w1)
  * with the same swap, so only the last 2T rows can survive; inside a row, byte
  * k and k + 4096 land on the same byte, so only the last 4096 bytes of a row
  * survive (a row is at most 1024 texels = 2048 bytes at 16 bit, so that bound
- * never cuts real data). (Not reached by any captured frame: docs/065 sec. 3
- * census, LOADTILE never seen.) */
+ * never cuts real data). (No captured frame
+ * issues LOADTILE.) */
 static uint32_t gcd_u32(uint32_t a, uint32_t b) { while (b) { uint32_t t = a % b; a = b; b = t; } return a; }
 void rdl_tmem_loadtile(RdlCtx *c, uint32_t w0, uint32_t w1)
 {
@@ -165,8 +169,7 @@ static const RdlLoad *covering_load(const RdlCtx *c, uint32_t byte, int tlut)
 }
 
 /* Rice CalculateRDRAMCRC (C path) over the big-endian image, reproducing its
- * host-endian u32 reads from mupen's word-swapped RDRAM (tools/content
- * rice_compare.rice_crc). */
+ * host-endian u32 reads from mupen's word-swapped RDRAM. */
 static uint32_t rice_crc(const RdlCtx *c, uint32_t addr, uint32_t w, uint32_t h, uint32_t size, uint32_t pitch)
 {
     int32_t bpl = (int32_t)(((w << size) + 1) / 2);
@@ -190,7 +193,7 @@ static uint32_t rice_crc(const RdlCtx *c, uint32_t addr, uint32_t w, uint32_t h,
 
 static inline uint8_t c5(uint32_t v) { v &= 31; return (uint8_t)((v << 3) | (v >> 2)); }
 
-/* ---- SHA-256 (FIPS 180-4) for the docs/062 texture key ------------------ */
+/* ---- SHA-256 (FIPS 180-4) for the texture key ------------------ */
 typedef struct { uint32_t h[8]; uint64_t len; uint8_t buf[64]; size_t n; } Sha256;
 static const uint32_t SHA_K[64] = {
     0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
@@ -244,8 +247,7 @@ static uint64_t sha_final64(Sha256 *c)
     return ((uint64_t)c->h[0] << 32) | c->h[1];   /* first 8 digest bytes */
 }
 
-/* Texture key and decode, docs/062 sec. 2-3 (spec + C reference:
- * tools/content/texkey.c, rdp.decode_tile). Shared with the extractor so a
+/* Texture key and decode. Shared with the offline texture extractor so a
  * resources-folder texture extracted offline is found by the renderer:
  *   key = SHA-256("R2049TEX1" | fmt siz w h mode_s mode_t tlut | texel values
  *         [| u16 n | n palette entries])[0:8]

@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : tire_slip_factor_get
- *   ROM addr : 0x800D0AA0   size: 116 bytes   image: game (0x80086A50)
- *   subsystem: track
- *   source   : SFRush2049-decomp/src/blob/func_800D0AA0.c (byte-matched; lock src/blob/func_800D0AA0.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/tire_slip_factor_get.c (see docs/058). */
+/*
+ * tire_slip_factor_get — returns a slip factor for a tire from its type byte.
+ *
+ * Reads the signed byte at +13 of the descriptor: 4 gives 0.75, 3 gives 0.5,
+ * 1 gives -0.25, 2 gives -0.5, anything else 0.
+ *
+ * ROM: 0x800D0AA0 (116 bytes)
+ */
 #include "pp_rt.h"
 
 f32 pp_tire_slip_factor_get(u32 arg0);
 
-/* tire_slip_factor_get @ 0x800D0AA0: mechanically ported by port.py */
+/* tire_slip_factor_get @ 0x800D0AA0 */
 f32 pp_tire_slip_factor_get(u32 arg0)
 {
     {

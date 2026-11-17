@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : scene_node_visible
- *   ROM addr : 0x8009DD18   size: 112 bytes   image: game (0x80086A50)
- *   subsystem: track
- *   source   : SFRush2049-decomp/src/blob/track_collision_edge.c (byte-matched; lock src/blob/track_collision_edge.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/scene_node_visible.c (see docs/058). */
+/*
+ * scene_node_visible — tells whether a scene node is visible in a view.
+ *
+ * Tells whether scene node `arg0` counts as visible in view `arg1`: 1 if the
+ * node's flag bit (256 << view) is clear. If it is set and the node has a child
+ * (s16 +22), the result is whatever 0x8009DC50 says about that child for the
+ * same view; otherwise 0.
+ *
+ * ROM: 0x8009DD18 (112 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_scene_node_visible(u32 arg0, s32 arg1);
 
-/* scene_node_visible @ 0x8009DD18: mechanically ported by port.py */
 s32 pp_scene_node_visible(u32 arg0, s32 arg1)
 {
     {

@@ -1,11 +1,13 @@
-/* game/physics/pa_ground_speed.c — 0x8008B3C8 (44 bytes): |v| of a
- * float[3] (docs/067). Used by phase G (car speed from the local velocity),
- * phase C, 0x800CE358 and the AI. Same function as race_vec_mag
- * (game/race/race.c), which is the address's registered hand adapter;
- * this one takes the mirror address as the ROM does.
+/*
+ * phys_ground_speed — length of a float[3] vector.
  *
- * ROM: f4 = x*x; f6 = y*y; f8 = f4 + f6; f10 = z*z; f0 = f10 + f8; sqrt.s.
- * The sum order is the ROM's (z² + (x² + y²)). */
+ * Computes sqrt(z*z + (x*x + y*y)) in the ROM's operand order. Used by phase G
+ * (speed from the local velocity), phase C, the car-car collision code and the AI.
+ * Same function as race_vec_mag in game/race/race.c, which is the address's
+ * registered adapter; this one takes the RDRAM mirror address as the ROM does.
+ *
+ * ROM: 0x8008B3C8 (44 bytes)
+ */
 #include "physics/physai.h"
 
 f32 phys_ground_speed(u32 v)

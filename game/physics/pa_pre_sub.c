@@ -1,15 +1,15 @@
-/* game/physics/pa_pre_sub.c — 0x800E31D4 (248 bytes): automatic gear
- * selection, called from the pre-phase 0x800E32CC when car+0xA is set
- * (docs/067). Was "car_pre_sub" (a GC_STUB with a ROM seam) in gamecore.
+/*
+ * phys_pre_sub — automatic gear selection.
  *
- *   fact   = (throttle car+0x3D0 + 3.0) * 0.25          (immediates)
- *   up     = tune(car+4)+0x14 * params(car+0)+0xAC * fact   (shift gain x upshift rpm)
- *   down   = tune(car+4)+0x14 * params(car+0)+0xB0 * fact   (x downshift rpm)
- *   commanded gear s16 car+0x3F6 == 0 (neutral) or -1 (reverse): gear
- *     car+0x3F4 = commanded, done;
- *   else: gear 0 / -1 -> 0x800E313C(car, up, down) (pick the forward gear);
- *         engine speed car+0x408 > up   -> 0x800E30F4(car) (upshift);
- *         car+0x408 (re-read) < down    -> 0x800E30AC(car) (downshift). */
+ * Called from the pre-phase when car+0xA is set. factor = (throttle car+0x3D0 + 3)
+ * / 4; the upshift and downshift engine speeds are tune+0x14 times params+0xAC (and
+ * +0xB0) times factor. If the commanded gear car+0x3F6 is 0 or -1 it is copied to
+ * car+0x3F4. Otherwise, from neutral or reverse it picks a gear with find_best_gear;
+ * engine speed (car+0x408) above the upshift speed calls upshift and below the
+ * downshift speed calls downshift.
+ *
+ * ROM: 0x800E31D4 (248 bytes)
+ */
 #include "physics/physai.h"
 
 void phys_pre_sub(u32 car)

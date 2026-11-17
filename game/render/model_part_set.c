@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : model_part_set
- *   ROM addr : 0x8008B000   size: 216 bytes   image: game (0x80086A50)
- *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/func_8008B000.c (byte-matched; lock src/blob/func_8008B000.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/model_part_set.c (see docs/058). */
+/*
+ * model_part_set — sets a model part's value and marks it changed.
+ *
+ * `id` selects an 88-byte model record (id >> 10 picks the list in 0x801161F4,
+ * id & 1023 the record). With part >= 0 and inside the record's part count (s16
+ * at +22) the 16-byte part entry gets `value` and flag 0x8000 and 1 is returned;
+ * past the count it returns 0. With part < 0 every part gets `value`, but the
+ * flag is set on the entry at the negative index each time (the original does
+ * this), and 1 is returned.
+ *
+ * ROM: 0x8008B000 (216 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_model_part_set(u16 id, s16 part, u16 value);
 
-/* model_part_set @ 0x8008B000: mechanically ported by port.py */
 s32 pp_model_part_set(u16 id, s16 part, u16 value)
 {
     {

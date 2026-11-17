@@ -1,20 +1,18 @@
-/* game/physics/physai.h — physai hand ports of the car physics pipeline
- * on the RDRAM mirror (docs/067).
+/*
+ * physai — declarations of the car physics pipeline on the RDRAM mirror.
  *
- * Every function takes N64 addresses (u32) into the gamecore RDRAM mirror
- * (gc_rdram, accessed through game/runtime/pp_rt.h) exactly as the ROM
- * function takes them in a0..a3 / the stack, and every callee is reached
- * through pp_call (validation: the ROM callee in mipsi; production: the
- * registered C port, e.g. these hand ports through physai_adapters.c).
+ * Every function takes N64 addresses (u32) into the mirror, as the ROM function takes
+ * them in a0..a3 or on the stack, and reaches its callees through pp_call. A
+ * constant the ROM loads from .rodata is read from the mirror at that address
+ * (RO_F32 / RO_F64) rather than compiled in; literals left in the code are the
+ * ROM's own instruction immediates (floats from lui/mtc1, strides, loop bounds,
+ * struct offsets). Also defines the short accessors (LDF, STF, LDW, ...) and the
+ * car (0x808 bytes from 0x8014A250) and race record (0x3B8 bytes from 0x80152818)
+ * strides used by the pa_*.c files. The pipeline runs phases A to G, then the
+ * integrator.
  *
- * Constants: a value the ROM loads from .rodata (lwc1/ldc1 of a lui-based
- * address) is read from the mirror at that address (RO_F32/RO_F64), never
- * compiled in (docs/056 sec. 9); literals left in the code are the ROM's
- * own instruction immediates (lui/mtc1 floats, strides, loop bounds, struct
- * offsets). game/physics/test/scan_literals.py enforces this.
- *
- * Validation: game/physics/test/oracle_physai.c (ROM-vs-C, real states
- * + designed perturbations, branch coverage), test/mutate_physai.py. */
+ * ROM: none (C header; ROM addresses are in the comments on the declarations)
+ */
 #ifndef GC_PHYSAI_H
 #define GC_PHYSAI_H
 #include "runtime/pp_rt.h"

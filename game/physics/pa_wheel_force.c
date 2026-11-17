@@ -1,50 +1,26 @@
-/* game/physics/pa_wheel_force.c — 0x800C6AA0 (1564 bytes): road contact
- * of one wheel, called 4x by phase A (docs/067). Was "wheel_force" (a
- * GC_STUB); the generated port carries the misattributed name entity_update
- * and its byte-matched source is WRONG on the hazard-surface branch (it calls
- * 0x800C55E4 / 0x800B61A8; the ROM calls 0x803914B4 / 0x80092360): this port
- * follows the ROM disassembly there.
+/*
+ * phys_wheel_force — finds the road under one wheel and fills its contact state.
  *
- * Args: car, pos (wheel world position), out (vec3: road point), road code
- * (s32*), basis (road basis out, 3x3), wheel.
- *   x, z = ROM inline floor of pos.x / pos.z
- *   cell = 0x800ACA9C(grid car+0x3A0[w], (s16)x, (s16)z, &slot); 0 -> miss
- *   car+0x3A0[w] = cell; t = u16 cell+12[slot] | (0x10<<slot & u8 cell+3 ? 0x10000 : 0)
- *   t == 0 -> miss. n = u8 *([0x80152460]+t); 0x800ADCE0(src+1, n, list,
- *     hint u16 car+0x5A0[w]) fills n face indices.
- *   best depth b = 250. each face (type = flags & 15 not 5/6/15):
- *     d = 250 ... 0x800C3AD0(face, pos, 0, &p, &d, &idx, basis', -5) (IPA)
- *     != 0 && -5 < d < b: best = face, idx, b = d, out = p,
- *       0x8008D6B0(basis', basis) (copy), hint[w] = list[i]
- *   b == 250 -> miss.
- *   out.y < 1 && best attr u16 +2 & 0x30: car+0x648 = best
- *   flags & 0x2000 (wall): 0x800AD128(best, idx, pos, out, basis, 250); out.y < -5 -> miss
- *   else flags & 0x1000:   0x800ACC18(best, idx, pos, out, basis)
- *   *code = flags & 15; kind s16 car+0x61C[w] = (flags & 0xF0) >> 4;
- *   slope s16 car+0x624[w] = (flags & 0xF00) >> 8, negated if flags & 0x8000;
- *   attr u16 car+0x62C[w] = attr (& 0x7FF if attr & 0x30)
- *   hazard: code 3/4/7 && out.y < 0.25 && record(slot car+0x7C6) +0x359 == 0
- *   && +0x358 == 0 && s16 car+0x6C4 == -1:
- *     4 (water): mode [0x8014A110] 6 or 4 -> 0x803914B4((s8)slot, (s8)slot, -1);
- *                car+0x640 = 1
- *     7:         car+0x6CD = 1; 0x800C54F0(slot, 1)        (respawn)
- *     3:         car+0x6CD = 1; 0x800C54F0(slot, 1); s8 [0x8010FFC0] ->
- *                0x80092360(0x15, 0, 1, 2)                 (sound)
- *   miss: *code = 0, kind = slope = attr = 0, out = pos with .y = pos.y - -200,
- *         0x8008D6B0(identity 0x8011418C, basis).
- * 250, -5, 1, 0.25, -200 are ROM immediates.
+ * Called four times by phase A. Takes the car, the wheel's world position, an output
+ * point, an output road code, an output basis and the wheel number. The position's x
+ * and z (floored the way the ROM does) select a cell of the collision grid
+ * (per-wheel cache at car+0x3A0), which gives a list of face indices. Each face whose
+ * type (flags & 15) is not 5, 6 or 15 is tested with 0x800C3AD0; the nearest hit
+ * deeper than -5 (250 as the start depth) provides the road point, basis and the
+ * face hint at car+0x5A0. Wall faces (0x2000) and path faces (0x1000) are refined
+ * with 0x800AD128 and 0x800ACC18. The face fills the road code (type), the
+ * visual code (+0x61C), the slope (+0x624, negated by flag 0x8000) and the surface
+ * attribute (+0x62C). Faces of type 3, 4 and 7 under 0.25 are triggers handled as
+ * in face_contact (water, respawn, respawn with sound). With no face, the code and
+ * attributes are 0, the point is the wheel position 200 units down and the basis
+ * is the identity at 0x8011418C.
+ * The frame mirrors the ROM's: the face list sits in the frame with locals above it,
+ * so a list longer than 36 entries overwrites them, and the code re-reads them
+ * from memory where the ROM does. The hazard branch calls 0x803914B4 and 0x80092360,
+ * as the ROM does.
  *
- * Frame (ROM-exact, addiu sp,-0x148): the face list is at sp+0xB4 and the
- * locals the loop writes lie above it: p sp+0xFC, d sp+0x10C, slot sp+0x116,
- * best idx sp+0x118 (sh), idx sp+0x11A, loop counter sp+0x120 (sw), basis'
- * sp+0x124; the ROM spills car/pos/code into the caller's home slots
- * (sp+0x148/+0x14C/+0x154, out at +0x150) and reads basis/wheel from the
- * caller's argument words sp+0x158/+0x15C. It re-reads all of these from
- * memory after 0x800ADCE0 fills the list, so a list longer than 36 entries
- * (n is a u8) overwrites them and the ROM goes on with the overwritten
- * values: this port keeps the same layout and re-reads them where the ROM
- * does (the ported/ oracle's poly-list perturbations exercise it). The
- * caller (phase A) reserves the argument words as the ROM's frame does. */
+ * ROM: 0x800C6AA0 (1564 bytes)
+ */
 #include "physics/physai.h"
 
 static f32 rom_floor(f32 f)

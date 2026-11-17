@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : tex_dim_log2
- *   ROM addr : 0x80087804   size: 220 bytes   image: game (0x80086A50)
- *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/func_80087804.c (byte-matched; lock src/blob/func_80087804.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/tex_dim_log2.c (see docs/058). */
+/*
+ * tex_dim_log2 — returns the log2 size of a texture dimension.
+ *
+ * Returns ceil(log2(|n|)) for a texture dimension: 0 for |n| of 0 or 1, 1 for
+ * 2, 2 for 3-4, and so on up to 10, which every |n| above 512 gives. Used for
+ * the tile mask sizes.
+ *
+ * ROM: 0x80087804 (220 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_tex_dim_log2(s32 arg0);
 
-/* tex_dim_log2 @ 0x80087804: mechanically ported by port.py */
 s32 pp_tex_dim_log2(s32 arg0)
 {
     {

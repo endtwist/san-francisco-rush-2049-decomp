@@ -1,10 +1,31 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : transmission_ratio_get
- *   ROM addr : 0x800ABCC8   size: 1808 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_level_objects/group.c (byte-matched; lock src/blob/groups/frontier_level_objects/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/transmission_ratio_get.c (see docs/058). */
+/*
+ * transmission_ratio_get — spawns one level object from a placement record.
+ *
+ * rec is the placement record (name at +0, matrix +0x10, position +0x34, flags
+ * +0x40, key +0x4C). It searches the 122 object descriptors at 0x80117530 for
+ * the one whose name is a prefix of the record's name and returns 0 if none
+ * matches. Otherwise it returns 1 whether or not it creates anything: it skips
+ * the object in some conditions (debug_flags bit 3 with 0x80156994 clear, mode
+ * 2 for kind-4 objects when `other` is set, descriptors without flag 0x20) and
+ * for the wrong team (names containing "_BW" or "_FW" against 0x80152570). When it does
+ * create one it takes a node from the pool at 0x80143FC8, fills it from the
+ * descriptor (texture, scale, flags, category counters, position and
+ * matrix), makes the scene node under the parent found from the road (or
+ * the given parent), and in battle mode runs the node initialiser
+ * engine_torque_calc. The name has nothing to do with a transmission.
+ *
+ * engine_torque_calc (static here) finishes a node: assigns its state from the
+ * category tables, copies its texture id from the table at 0x801427C0 into
+ * the scene entry, and for descriptors with flag 2 links a new animation
+ * record onto the list at 0x801391F0; callbacks and moving-body setup follow
+ * from the descriptor flags. sound_node_state_assign hands out the per-category
+ * state slot for a node.
+ *
+ * ROM: 0x800ABCC8 (1808 bytes)  transmission_ratio_get
+ * ROM: 0x800AB7D8 (896 bytes)  engine_torque_calc
+ * ROM: none (C helper)  sound_node_state_assign
+ * ROM: none (C helper)  scene_node_flags_get
+ */
 #include "pp_rt.h"
 
 static void pp_engine_torque_calc(u32 node);
@@ -18,7 +39,7 @@ static u32 pp_scene_node_flags_get(s16 id);
 
 /* NOTE: string "_BW" located in dump at 0x80121D40 */
 
-static /* engine_torque_calc @ 0x800AB7D8: mechanically ported by port.py */
+static /* engine_torque_calc @ 0x800AB7D8 */
 void pp_engine_torque_calc(u32 node)
 {
     PP_FRAME(_fp, 16);
@@ -65,7 +86,7 @@ void pp_engine_torque_calc(u32 node)
     }
 }
 
-static /* sound_node_state_assign @ 0x800AB7D0: mechanically ported by port.py */
+static /* sound_node_state_assign @ 0x800AB7D0 */
 void pp_sound_node_state_assign(u32 node, u32 metadata, s32 category)
 {
     {
@@ -125,7 +146,7 @@ void pp_sound_node_state_assign(u32 node, u32 metadata, s32 category)
     }
 }
 
-/* transmission_ratio_get @ 0x800ABCC8: mechanically ported by port.py */
+/* transmission_ratio_get @ 0x800ABCC8 */
 s32 pp_transmission_ratio_get(u32 rec, s16 parent, u32 pos, u32 src, s8 index, s32 place, s32 other)
 {
     PP_FRAME(_fp, 32);
@@ -350,7 +371,7 @@ PPRet pp_thunk_transmission_ratio_get(const PPArg *a)
 }
 const PPPortInfo pp_info_transmission_ratio_get = { "transmission_ratio_get", 0x800ABCC8u, "iiiiiii", 'i', 32, pp_thunk_transmission_ratio_get, 'g' };
 
-static /* scene_node_flags_get @ 0x800AC660: mechanically ported by port.py */
+static /* scene_node_flags_get @ 0x800AC660 */
 u32 pp_scene_node_flags_get(s16 id)
 {
     {

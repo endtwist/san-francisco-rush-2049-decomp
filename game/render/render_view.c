@@ -1,15 +1,29 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : render_view
- *   ROM addr : 0x8009F058   size: 5228 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_particle_knot/group.c:render_view (draft_c candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/render/render_view.c. */
+/*
+ * render_view — draws one camera view into the display list.
+ *
+ * Arguments: view index and the eye record. Sets up the view and then
+ * emits it in this order: the scenery cull for the view (0x8009EBC0); the
+ * viewport (the camera's scale and translation, doubled and quadrupled for
+ * the RSP) and the scissor from the camera record; fog colour and the
+ * fog multiplier/offset from the camera's min and max; the projection
+ * (guOrtho when the camera is orthographic, otherwise guPerspective with the
+ * fov in degrees); the look-at matrix (flipped when 0x80140A04 is set, and
+ * rebuilt from the camera when 0x80151AD8 is set), whose rotation is
+ * also scaled by 0x801613B8 when that is not 1 and converted to a fixed-point
+ * Mtx; and an identity matrix. The scene walk (0x8009DD88) then draws
+ * the main scene root (0x8015B254), followed by the list of 88-byte
+ * poly records at 0x8015B268 that are flagged for this view (flag bit 1<<view),
+ * each emitted as a filled rectangle, a textured quad or a vertex list
+ * according to its flags and the fog state, and finally the two extra scene
+ * roots at 0x80124FCC and 0x80124FE2 (each with its own flag at
+ * 0x80124FC4 / 0x80124FE0).
+ *
+ * ROM: 0x8009F058 (5228 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_render_view(s32 view, u32 eye);
 
-/* render_view @ 0x8009F058: mechanically ported by port.py */
 void pp_render_view(s32 view, u32 eye)
 {
     PP_FRAME(_fp, 56);

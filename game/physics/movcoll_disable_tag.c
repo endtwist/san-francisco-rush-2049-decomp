@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : movcoll_disable_tag
- *   ROM addr : 0x800B2CB4   size: 108 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800B2CB4.c (byte-matched; lock src/blob/func_800B2CB4.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/movcoll_disable_tag.c (see docs/058). */
+/*
+ * movcoll_disable_tag — switches off the moving-collision faces that carry a tag.
+ *
+ * Walks the moving-collision item table (word at 0x801525EC, 32-byte items, count
+ * at 0x8015267C) and, for each item whose id equals the argument, sets the mode
+ * halfword of its output record (word at 0x801497F8, 24 bytes per record, +0) to
+ * 15.
+ *
+ * ROM: 0x800B2CB4 (108 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_movcoll_disable_tag(u32 id);
 
-/* movcoll_disable_tag @ 0x800B2CB4: mechanically ported by port.py */
 void pp_movcoll_disable_tag(u32 id)
 {
     {

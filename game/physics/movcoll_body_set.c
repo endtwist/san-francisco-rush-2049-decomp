@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : movcoll_body_set
- *   ROM addr : 0x800AB750   size: 128 bytes   image: game (0x80086A50)
- *   subsystem: objects
- *   source   : SFRush2049-decomp/src/blob/func_800AB750.c (byte-matched; lock src/blob/func_800AB750.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/movcoll_body_set.c (see docs/058). */
+/*
+ * movcoll_body_set — fills one moving-collision body record.
+ *
+ * Takes an index, a velocity vector, a position vector and a matrix. The record is
+ * the 64-byte entry at (word at 0x80150F38) + index*64: the matrix is copied to
+ * +4, the position to +40 and the vector to +52.
+ *
+ * ROM: 0x800AB750 (128 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_movcoll_body_set(s32 arg0, u32 arg1, u32 arg2, u32 arg3);
 
-/* movcoll_body_set @ 0x800AB750: mechanically ported by port.py */
 void pp_movcoll_body_set(s32 arg0, u32 arg1, u32 arg2, u32 arg3)
 {
     {

@@ -1,26 +1,20 @@
-/* game/physics/pa_phase_a.c — pipeline phase A, 0x800CF06C (548 bytes):
- * wheel / suspension pass (docs/067).
+/*
+ * phys_phase_a — pipeline phase A: wheel and suspension pass.
  *
- *   body forces float[4][3] car+0xC4 = 0
- *   0x800C6404(car)            wheel pre-pass (road contact per wheel)
- *   car+0x648 = 0
- *   wheel i = 0..3:
- *     0x800C6AA0(car, tire world car+0x244+12i, &out (stack vec3),
- *                road code car+0x60C+4i, road basis car+0x310+0x24i, i)
- *     last = height car+0x5EC[i]
- *     comp car+0x5CC[i] = tire compression car+0x5DC[i] - out.y
- *     height[i] = -comp
- *     comp clamped to [-3, 3]
- *     tire compression[i] = comp < 0 ? 0 : comp
- *     comp < 0: visual code u16 car+0x61C[i] = 8, road code s32 [i] = 8
- *     air velocity car+0x5FC[i] = (height[i] - last) * 1/dt car+0x638,
- *       clamped to [-40, 40]
- *   0x800CED3C(car)            phase A tail (contact frames)
- * Literals 3, 40 are ROM immediates. The upstream transcription had the
- * height / compression roles mixed (car_pipeline.c, removed).
- * Frame (ROM, addiu sp,-0xC0): the road point out is at sp+0xA8 and the
- * stack argument words of 0x800C6AA0 (basis, wheel) at sp+0x10/+0x14, which
- * the callee reads from memory (see pa_wheel_force.c). */
+ * Zeroes the four body forces (car+0xC4), runs the wheel pre-pass, then for each
+ * wheel calls wheel_force with the tire world position (car+0x244+12i) to get the
+ * road point. Compression car+0x5CC[i] = tire compression car+0x5DC[i] - road y;
+ * car+0x5EC[i] (height) = -compression, the last value kept for the air velocity;
+ * compression is clamped to [-3, 3] and the tire compression stored as max(0,
+ * compression). A negative compression marks the wheel airborne (visual code 8
+ * and road code 8). The air velocity car+0x5FC[i] is the height change times
+ * 1/dt (car+0x638), clamped to [-40, 40]. Ends with the car-car contact test
+ * (phase A tail).
+ * The frame is the ROM's: the road point sits at sp+0xA8 and the two stack
+ * arguments of wheel_force (basis, wheel) at sp+0x10 and +0x14.
+ *
+ * ROM: 0x800CF06C (548 bytes)
+ */
 #include "physics/physai.h"
 
 void phys_phase_a(u32 car)

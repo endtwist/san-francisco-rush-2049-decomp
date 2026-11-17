@@ -1,12 +1,25 @@
-/* wave-2 port (tools/port2/world/gen.py; transform port.py 1.1 (d2313233b2)).
- *   function : anim_state_update   ROM addr : 0x8008D93C   size: 1840 bytes
- *   source   : src/blob/groups/codex_visual_tire_module_20261002/anim_tire_donor.c (NOT byte-matched; accepted on ROM-vs-C oracle identity)
- * Hand fixes go in game/render/anim_state_update.c. */
+/*
+ * anim_state_update — per-frame update of one wheel visual of a car.
+ *
+ * v is the visual record (tire index, car slot, scene object id, accumulated
+ * spin angle and its last update time). With op 0 it hides the scene object,
+ * clears the callback and object id and returns. Otherwise it shows or hides
+ * the object (visual_show_set, visual_part_show_set), takes the wheel height
+ * from the suspension plus the tire radius and position from the car config
+ * (clamped to 0..0.5, with random jitter when the surface code is 1), adds a
+ * camera-shake term for the controlling player's front-left wheel, advances
+ * the spin angle by angular velocity times elapsed time (a fixed step above
+ * 64 rad/s), steers the front wheels, and for tire 0 picks the blurred or
+ * sharp tire texture. It then builds the rotation, applies a per-car-type
+ * scale and sets the scene node pose; translucency toggles node flag bit 31.
+ *
+ * ROM: 0x8008D93C (1840 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_anim_state_update(u32 v, s16 op);
 
-/* anim_state_update @ 0x8008D93C: mechanically ported by port.py */
+/* anim_state_update @ 0x8008D93C */
 void pp_anim_state_update(u32 v, s16 op)
 {
     PP_FRAME(_fp, 64);

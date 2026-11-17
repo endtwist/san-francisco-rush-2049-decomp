@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : movcoll_translate
- *   ROM addr : 0x800C0294   size: 568 bytes   image: game (0x80086A50)
- *   subsystem: objects
- *   source   : SFRush2049-decomp/src/blob/func_800C0294.c (byte-matched; lock src/blob/func_800C0294.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/movcoll_translate.c (see docs/058). */
+/*
+ * movcoll_translate — moves the vertices of the moving-collision items with an id.
+ *
+ * Takes an id and an offset vector. For every item in the moving-collision table
+ * (word at 0x801525EC, 32-byte items, count at 0x8015267C) with that id, the
+ * vertex in the vertex table (word at 0x8015201C, 8 bytes per vertex; s16 position
+ * with 5-bit fractions in 1/32 units) is decoded, offset, rounded to nearest and
+ * packed back.
+ *
+ * ROM: 0x800C0294 (568 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_movcoll_translate(s32 id, u32 off);
 
-/* movcoll_translate @ 0x800C0294: mechanically ported by port.py */
 void pp_movcoll_translate(s32 id, u32 off)
 {
     PP_FRAME(_fp, 32);

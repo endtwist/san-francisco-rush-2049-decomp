@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : PhysicsObjectList_Update
- *   ROM addr : 0x800B0868   size: 116 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/PhysicsObjectList_Update.c (byte-matched; lock src/blob/PhysicsObjectList_Update.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/PhysicsObjectList_Update.c (see docs/058). */
+/*
+ * PhysicsObjectList_Update — runs the callback of every record on the
+ * effect-animation list, then updates the audio voices.
+ *
+ * Walks the list headed at 0x801391F0 (the records linked there by the
+ * object-node initialiser); for each record whose callback at +20 is set,
+ * calls it with (record, 1). The next pointer is read before the call.
+ * Ends with a call to audio_voice_set.
+ *
+ * ROM: 0x800B0868 (116 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_PhysicsObjectList_Update(void);
 
-/* PhysicsObjectList_Update @ 0x800B0868: mechanically ported by port.py */
+
 void pp_PhysicsObjectList_Update(void)
 {
     {

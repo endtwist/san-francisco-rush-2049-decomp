@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_light_tex_select
- *   ROM addr : 0x8008BEA4   size: 464 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_8008BEA4.c (byte-matched; lock src/blob/func_8008BEA4.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/car_light_tex_select.c (see docs/058). */
+/*
+ * car_light_tex_select — chooses the eight 16-bit values of a car light object.
+ *
+ * in+8 is the car index; the light object comes from the table at 0x8013FEF4
+ * (24 bytes each). The eight u16 values at object+320 are copied from one of
+ * three tables: 0x8011B57C or 0x8011B58C when the light is off (flag 0 or the
+ * car's flags lack bit 0x1000 or have bit 0x10), 0x8011B58C or 0x8011B59C when
+ * on. The second of each pair is used when the byte at 0x8014978C is 3 or 5.
+ *
+ * ROM: 0x8008BEA4 (464 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_car_light_tex_select(u32 in, s16 flag);
 
-/* car_light_tex_select @ 0x8008BEA4: mechanically ported by port.py */
+/* car_light_tex_select @ 0x8008BEA4 */
 void pp_car_light_tex_select(u32 in, s16 flag)
 {
     {

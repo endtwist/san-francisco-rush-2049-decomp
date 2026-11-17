@@ -1,15 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_trail_slot_init
- *   ROM addr : 0x800B0A88   size: 448 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/groups/audio_frame_update/group.c (byte-matched; lock src/blob/groups/audio_frame_update/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/car_trail_slot_init.c (see docs/058). */
+/*
+ * car_trail_slot_init — sets up one trail visual slot (index idx) of a car.
+ *
+ * The slot lives in the car record at +656 + 24 * idx. In game modes 2 and 6,
+ * or when the car's +0x7CA word is nonzero, it only clears the callback.
+ * Otherwise it sets the callback (0x800924F4), slot and index, creates a
+ * scene object with a texture id from the table at 0x801427C0 (base 224),
+ * poses it at a height read from 0x8011B4B8 per car type, hides it and calls
+ * car_vis_flag_clear for the slot.
+ *
+ * ROM: 0x800B0A88 (448 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_car_trail_slot_init(s16 slot, s16 idx);
 
-/* car_trail_slot_init @ 0x800B0A88: mechanically ported by port.py */
+/* car_trail_slot_init @ 0x800B0A88 */
 void pp_car_trail_slot_init(s16 slot, s16 idx)
 {
     PP_FRAME(_fp, 16);

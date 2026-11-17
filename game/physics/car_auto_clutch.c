@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_auto_clutch
- *   ROM addr : 0x800E5C9C   size: 200 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800E5C9C.c (byte-matched; lock src/blob/func_800E5C9C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/car_auto_clutch.c (see docs/058). */
+/*
+ * car_auto_clutch — sets the automatic clutch input (car+0x724).
+ *
+ * With m = |s16 at car+0x7D0|: if m < 1000 and the gas value (+0x72C) is
+ * below a constant, the clutch is 1.0. Otherwise, when the brake value
+ * (+0x728) is above a constant, the clutch is 1.0 below 4000, 0.0 from
+ * 5000 and falls linearly in between ((5000 - m) * constant); with the
+ * brake value at or below it the clutch is 0.
+ *
+ * ROM: 0x800E5C9C (200 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_car_auto_clutch(u32 object);
 
-/* car_auto_clutch @ 0x800E5C9C: mechanically ported by port.py */
+
 void pp_car_auto_clutch(u32 object)
 {
     {

@@ -1,15 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : model_data_load
- *   ROM addr : 0x8008AE8C   size: 372 bytes   image: game (0x80086A50)
- *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/model_data_load.c (byte-matched; lock src/blob/model_data_load.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/scene_node_hide.c (see docs/058). */
+/*
+ * scene_node_hide — sets the hidden bits of a scene node, and optionally of its children and siblings.
+ *
+ * Sets the hidden bits of a scene node. Nodes are 68-byte records in the table at
+ * 0x8012E700; flags is the first word, child is s16 +22, sibling is s16 +24
+ * (-1 ends a chain). Node `a`, mode and mask `v`:
+ *   mode 0  sets bit 31 (hidden everywhere) on this node only;
+ *   mode 1  sets the per-view bits `v << 8` on this node only;
+ *   mode 2  sets `v << 8` on this node and hides its whole child chain (mode 3);
+ *   mode 3  sets `v << 8` on this node, recurses into its children and goes on
+ *           to its siblings until the chain ends.
+ * Other mode values do nothing.
+ *
+ * ROM: 0x8008AE8C (372 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_scene_node_hide(s32 a, s32 mode, u32 v);
 
-/* model_data_load @ 0x8008AE8C: mechanically ported by port.py */
 void pp_scene_node_hide(s32 a, s32 mode, u32 v)
 {
     {

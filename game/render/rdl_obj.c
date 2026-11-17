@@ -1,19 +1,18 @@
-/* game/render/rdl_obj.c — map drawn streams back to OBHD object names
- * and LOD slots (docs/056 sec. 9 per-object model substitution).
+/*
+ * rdl_obj — maps drawn display-list streams back to model-record names and LOD slots.
  *
- * Phase-1 method (V1): scan the RDRAM image for OBHD-shaped records
- * (docs/017/025/050: 88-byte entries, NUL-terminated [A-Z0-9_]{2,15} name
- * overlaying +0x0C, +0x10 f32 radius, LOD records of 16 B from +0x1C =
- * f32 switch distance, u32 stream, u32 vertex pool, u32 flags). A frame-DL
- * G_DL whose target equals a LOD stream is attributed to that object/LOD.
- * Phase 2: draw-driver identity. A decompiled draw driver supplies
- * RdlParams.objmap (stream -> model record + level). Today that is the track
- * scene (rdl_driver.c: scene nodes + model tables, the data the decompiled
- * LOD select 0x8009C8F0 front half / game/track reads). Note: 0x800992AC
- * is NOT track_render (docs/041, docs/044: it is a thread entry). Streams of
- * drivers whose DL emission is not decompiled yet (cars 0x800A6404, wheels
- * 0x800A6BE4, HUD 3D icons, props) still come from the OBHD scan, which is
- * labelled scaffolding (RDL_OBJSRC_SCAN; removal item in docs/065 sec. 11).
+ * Two sources are merged. A scan of the RDRAM image looks for 88-byte
+ * object-header records (a NUL-terminated [A-Z0-9_]{2,15} name at +0x0C,
+ * f32 radius at +0x10, then 16-byte LOD records from +0x1C holding switch
+ * distance, stream, vertex pool and flags); a frame display list G_DL whose
+ * target equals a LOD stream is attributed to that object and LOD. A draw
+ * driver can also supply an explicit map (RdlParams.objmap: stream to model
+ * record and level), which wins over the scan and is ranked by provenance:
+ * emit (3) > driver tables (2) > scan (1). Streams from drivers that supply
+ * no map (cars, wheels, HUD 3D icons, props) rely on the scan alone.
+ * The track scene's entry 0x800992AC is a thread entry, not the track renderer.
+ *
+ * ROM: none (C helper)
  */
 #include "rdl.h"
 #include "rdl_internal.h"

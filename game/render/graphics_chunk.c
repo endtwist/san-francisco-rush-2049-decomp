@@ -1,12 +1,22 @@
-/* wave-2 port (tools/port2/world/gen.py; transform port.py 1.1 (d2313233b2)).
- *   function : graphics_chunk   ROM addr : 0x800F497C   size: 528 bytes
- *   source   : cloud/work/near_miss_B61/graphics_chunk_O2.c (NOT byte-matched; accepted on ROM-vs-C oracle identity)
- * Hand fixes go in game/render/graphics_chunk.c. */
+/*
+ * graphics_chunk — adds the finished race to each player's win/count statistics.
+ *
+ * For every player in the race (count 0x8014A108), in both the saved profile
+ * block (found through the player's handle, +1548 bytes plus 12 per entry) and
+ * the session copy at 0x80151578, for entry (0x8014978C - 6): adds the other
+ * players' entries of the 0x80149428 score matrix (player's row, "others") and
+ * the absolute values of the matching column ("absolute"), bumps the count, and
+ * bumps the win count when the player is the one in 0x80143F54, shares its team
+ * (0x8012E67C) or has 0x80150B68 equal to 1. Finishes by calling
+ * profile_stats_commit for the player. Stops at once if a profile has no
+ * resource.
+ *
+ * ROM: 0x800F497C (528 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_graphics_chunk(void);
 
-/* graphics_chunk @ 0x800F497C: mechanically ported by port.py */
 void pp_graphics_chunk(void)
 {
     {

@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : scene_mtx_instance
- *   ROM addr : 0x8009D45C   size: 684 bytes   image: game (0x80086A50)
- *   subsystem: track
- *   source   : SFRush2049-decomp/src/blob/func_8009D45C.c (byte-matched; lock src/blob/func_8009D45C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/scene_mtx_instance.c (see docs/058). */
+/*
+ * scene_mtx_instance — builds a fixed-point Mtx from an instance record's rotation and position.
+ *
+ * Arguments: view index, the instance record (3x3 float rotation at +0,
+ * position at +36), the output Mtx, a w value and an "absolute" flag. The
+ * position is taken relative to the view's camera position unless absolute is
+ * set. Returns 0 without writing when any component of the position is
+ * outside +-2048. Otherwise writes the rotation scaled by 65536, the position
+ * scaled by 2^20 and w scaled by 65536 into the Mtx and returns 1.
+ *
+ * ROM: 0x8009D45C (684 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_scene_mtx_instance(s32 idx, u32 src, u32 out, f32 w, s32 absolute);
 
-/* scene_mtx_instance @ 0x8009D45C: mechanically ported by port.py */
 s32 pp_scene_mtx_instance(s32 idx, u32 src, u32 out, f32 w, s32 absolute)
 {
     {

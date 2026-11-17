@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : init_collision
- *   ROM addr : 0x800D0810   size: 132 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800D0810.c (byte-matched; lock src/blob/func_800D0810.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/init_collision.c (see docs/058). */
+/*
+ * init_collision — clears a car's collision accumulators at race start.
+ *
+ * Takes the car. Zeroes the five float vectors at car+292, +328, +340, +352 and
+ * +364 and the four 12-byte vectors at car+196, and points each of the four
+ * per-wheel grid-cell words at car+928 (0x3A0) back at the track grid base
+ * (word at 0x80124EEC) so the next collision lookup starts from the root.
+ * Called by initialize.
+ *
+ * ROM: 0x800D0810 (132 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_init_collision(u32 p);
 
-/* init_collision @ 0x800D0810: mechanically ported by port.py */
 void pp_init_collision(u32 p)
 {
     {

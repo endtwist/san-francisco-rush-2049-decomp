@@ -1,17 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : tire_sound_update
- *   ROM addr : 0x800B338C   size: 504 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/tire_sound_update.c (byte-matched; lock src/blob/tire_sound_update.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/tire_sound_update.c (see docs/058). */
+/*
+ * tire_sound_update — fills a table of 16-bit ids from string-pointer tables, then updates engine sound.
+ *
+ * Entries 157..385 of the u16 table at 0x801427C0 are each set to the low 16
+ * bits of 0x80092E2C(name, 0, byte 0x80140BDC - 1, 0), taking the names from
+ * the pointer tables at 0x8011B02C (59), 0x8011AFDC (8), 0x8011AFFC (12),
+ * 0x8011B118 (150); one more name (0x8012325C) is added after the third table
+ * when 0x8013FECC or 0x8013FECD is set. It ends by calling the engine sound
+ * update at 0x800B2DF8. Despite the name it has no tire sounds of its own.
+ *
+ * ROM: 0x800B338C (504 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_tire_sound_update(void);
 
 /* NOTE: string "MINEG1": 2 copies in the image; the retail code of tire_sound_update addresses 0x8012325C */
 
-/* tire_sound_update @ 0x800B338C: mechanically ported by port.py */
+/* tire_sound_update @ 0x800B338C */
 void pp_tire_sound_update(void)
 {
     {

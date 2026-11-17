@@ -1,11 +1,17 @@
-/* game/render/rdl_internal.h — interpreter state shared by the rdl_*.c
- * files. Not part of the public API. */
+/*
+ * rdl_internal — interpreter state shared by the rdl_*.c files.
+ *
+ * Constants (geometry-mode bits, buffer sizes) and the interpreter context
+ * RdlCtx. Not part of the public API; see rdl.h.
+ *
+ * ROM: none (C helper)
+ */
 #ifndef GC_RENDER_RDL_INTERNAL_H
 #define GC_RENDER_RDL_INTERNAL_H
 
 #include "rdl.h"
 
-#define RDL_VBUF       64   /* F3DEX2 has 32; 64 tolerates the docs/018 range */
+#define RDL_VBUF       64   /* F3DEX2 has 32; 64 gives headroom        */
 #define RDL_MSTACK     32
 #define RDL_CALLSTACK  32   /* F3DEX2 DL stack is 18 deep                     */
 #define RDL_MAXLIGHTS  7
@@ -28,7 +34,7 @@ typedef struct {
     float clip[4], world[3], st[2];
     uint8_t rgba[4];
     uint8_t cc, valid;
-    float model[3];     /* model-space position (docs/065 sec. 17)          */
+    float model[3];     /* model-space position                          */
     int32_t xf;         /* RdlFrame.xforms index at load                   */
 } RdlVtxSlot;
 
@@ -62,7 +68,7 @@ typedef struct RdlCtx {
     /* RSP */
     float mv[4][4], proj[4][4], mvp[4][4];
     float stack[RDL_MSTACK][4][4];
-    uint32_t stack_src[RDL_MSTACK];     /* mv_src per pushed matrix (sec. 17) */
+    uint32_t stack_src[RDL_MSTACK];     /* mv_src per pushed matrix  */
     int sp, mvp_dirty;
     RdlVtxSlot vbuf[RDL_VBUF];
     uint32_t geom;
@@ -96,7 +102,7 @@ typedef struct RdlCtx {
     int state_dirty;
     uint32_t tcache_sig[64][6]; int32_t tcache_idx[64]; int tcache_n, tcache_pos;
     RdlObjIndex *objidx;
-    /* docs/065 sec. 17: transform provenance */
+    /* transform provenance */
     float pload[4][4], pmul[4][4];
     int pmul_n, forced_mvp, xf_dirty;
     int32_t xf_cur;

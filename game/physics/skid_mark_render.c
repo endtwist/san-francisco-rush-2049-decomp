@@ -1,17 +1,18 @@
-/* wave-2 hand port (game/physics).
- *   function : skid_mark_render   ROM addr : 0x800F0100   size: 1396 bytes
- *   source   : hand-decompiled from the ROM disassembly (the only transformable candidate
- *              is an empty stub). The inventory name is a guess: this is the race HUD
- *              start-up + rotating "hint" box.
- * Called (return value ignored, so void here) from render_viewport_init / display_list_flush.
- * First call of a race (0x80154198 == 0): clears the four HUD icon slots (f32 x3 and
- * the two s16 model ids each), then starts the HUD sounds/loops through sound_control
- * (pad-config / flag-8 variants; 2-3 player loops into 0x801541A4; modes 4/6 call the
- * overlay 0x803925D0 instead of the 0x80114C58 cue) and resets 0x80142D70. Afterwards,
- * with HUD flag 8 and 0x80138660 set, every 0x8015462C seconds (func_80001578()/13,
- * first scheduled after func_800014F0(90)) picks the next hint (0x80154394, random
- * corner 0..3 from the LCG 0x8011735C), measures its title/lines (0x80114A0C, 11 x 4 B
- * per hint) and opens a box via ambient_sound_set at that corner. */
+/*
+ * skid_mark_render — race HUD start-up and the rotating hint box.
+ *
+ * The first time through a race (0x80154198 == 0) it clears the four HUD icon
+ * slots (three floats and two s16 model ids each) and starts the HUD sounds
+ * and loops (variants for the pad configuration, debug_flags bit 3 and 2 or 3
+ * players; modes 4 and 6 call the overlay 0x803925D0 instead of cue
+ * 0x80114C58). With debug_flags bit 3 and 0x80138660 set, every 0x8015462C
+ * seconds it advances to the next hint text, picks a random screen corner
+ * (0..3) from the LCG at 0x8011735C, measures the title and lines (up to 11
+ * pointers per hint) and opens a text box at that corner. Despite the name
+ * it draws no skid marks.
+ *
+ * ROM: 0x800F0100 (1396 bytes)
+ */
 #include "pp_rt.h"
 
 static u32 width(u32 s) { return pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(s), pp_ai((u32)-1)); }

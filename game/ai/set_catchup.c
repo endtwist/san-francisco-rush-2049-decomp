@@ -1,15 +1,23 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : set_catchup
- *   ROM addr : 0x800DE860   size: 844 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800DE860.c (byte-matched; lock src/blob/func_800DE860.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/ai/set_catchup.c (see docs/058). */
+/*
+ * set_catchup — rubber-band catch-up: scales each drone car by how far it
+ * is behind the leader.
+ *
+ * With a single human player below difficulty 5, or with 0x80150F14 clear,
+ * every slot of 0x80153E88 whose flag byte (+7) is 0 or 6 gets scale
+ * (car+0x400) 1.0. Otherwise the leading active car is the one with the
+ * largest distance (record +0x100) among cars that are active, have state
+ * below 2 and are kind 2 (or difficulty 5). Each of those cars then gets
+ * s = 1 + 0.1 * gap / 1500 (1.1 when the gap to the leader exceeds 1500),
+ * turned into 1 + (1 - s) / 2 when 0x80150F14 is 1, and its scale moves
+ * 3% toward s each call (scale * 0.97 + s * 0.03).
+ *
+ * ROM: 0x800DE860 (844 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_set_catchup(void);
 
-/* set_catchup @ 0x800DE860: mechanically ported by port.py */
+
 void pp_set_catchup(void)
 {
     {

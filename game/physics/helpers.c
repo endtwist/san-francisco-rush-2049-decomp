@@ -1,7 +1,16 @@
-/* Helper shims for the decompiled Rush 2049 car physics.
- * These implement the documented semantics of ROM subroutines that are
- * referenced by the decompiled pipeline but not yet decompiled themselves.
- * Contracts come from disassembly comments in car_integrate.c / car_physics.h.
+/*
+ * helpers — math helpers and callee shims for the host-struct car ports.
+ *
+ * mat3_mul_vec3 and car_vel_remap (3x3 times vector, plain and transposed),
+ * vec3_inv_len / vec3_normalize (squared length floored at 1e-4),
+ * copies of the libultra __sinf and __cosf (double-precision range
+ * reduction and polynomial, constants read from the mirror), the three-axis
+ * rotation car_rotate_euler (each axis skipped inside a +/-1e-4 dead zone)
+ * and the car_flag_reset / car_input_smooth / car_pre_sub shims that run
+ * the mirror ports on a Car copied back to its mirror address. The hook
+ * gc_physics_rom_callee, when set, takes precedence over the shims.
+ *
+ * ROM: none (C helper)
  */
 #include "car_physics.h"
 #include "physai.h"
@@ -28,7 +37,7 @@ void mat3_mul_vec3(Vec3* out, const Vec3* v, const float* M)
 }
 
 /* 0x8008B424: 1/sqrt(|v|^2), |v|^2 floored at [0x80123888] = 1e-4f
- * (bits 0x38D1B717, read from RDRAM; upstream used 1e-9). */
+ * (bits 0x38D1B717, read from RDRAM). */
 float vec3_inv_len(const Vec3* v)
 {
     const float eps = gc_rf32(0x80123888u);          /* .rodata, read from the mirror */
@@ -47,10 +56,8 @@ void vec3_normalize(Vec3* v)
  * Double-precision range reduction + odd polynomial. Constants are the ROM's
  * own doubles (read from RDRAM: P[1..4] at 0x8002D758.. (sin) and
  * 0x8002D7A8.. (cos, same values), 1/pi 0x8002D778, pi_hi 0x8002D780,
- * pi_lo 0x8002D788). Operation order follows the disassembly; results are
- * bit-exact against the ROM code run in physics/test/oracle.c (sweep over
- * every exponent range, plus every call made by the rotators). */
-/* docs/067: no ROM constant is compiled in. Each function reads its own
+ * pi_lo 0x8002D788). Operation order follows the ROM code. */
+/* No ROM constant is compiled in. Each function reads its own
  * .rodata (sin: table 0x8002D750, cos: 0x8002D7A0) from the mirror, at the
  * addresses its ldc1/lwc1 use: P1..P4 at table+0x08/+0x10/+0x18/+0x20,
  * 1/pi, pi_hi, pi_lo, the zero result and the quiet NaN 0x8002D880. */
@@ -110,11 +117,9 @@ float gc_rom_cosf(float x)   /* 0x800088F0 */
 /* 0x800D03DC: rotate M (col-major) about Y by d.y (0x80090E9C), then X by
  * d.x (0x80090F44), then Z by d.z (0x8009EA68). Each axis helper skips the
  * rotation when -1e-4 <= a <= 1e-4 (thresholds [0x801239D0/D4],
- * [0x801239D8/DC], [0x80123B04/B08], all +-0x38D1B717 in RDRAM) - upstream
- * had no dead-zone. sin/cos are the ROM's libultra __sinf/__cosf ports above
+ * [0x801239D8/DC], [0x80123B04/B08], all +-0x38D1B717 in RDRAM). sin/cos are the ROM's libultra __sinf/__cosf ports above
  * (host sinf/cosf differ in the last bit). Per-element operand order is the
- * disassembly's (s = __sinf result kept in f16, c = __cosf result in f0).
- * Bit-exact against the ROM rotators in physics/test/oracle.c. */
+ * ROM's (s = __sinf result kept in f16, c = __cosf result in f0). */
 /* dead-zone bounds read from the mirror where each rotator reads them */
 static void rot_y(float a, float* M)
 {
@@ -153,7 +158,7 @@ void car_rotate_euler(const Vec3* d, float* M)
 
 /* 0x800A61B0(a0 = in, a1 = out, a2 = M): out[c] = in . column c, i.e.
  * out = M^T * in. Called as (velWorld, velLocal, M): body velocity is
- * re-derived from world velocity after M rotates (upstream had M * in). */
+ * re-derived from world velocity after M rotates. */
 void car_vel_remap(const Vec3* vw, Vec3* vl, const float* M)
 {
     vl->x = (vw->x*M[0] + vw->y*M[1]) + M[2]*vw->z;
@@ -163,20 +168,19 @@ void car_vel_remap(const Vec3* vw, Vec3* vl, const float* M)
 
 
 /* ---- test seam for not-yet-decompiled callees ----
- * NULL in production (the stubs below run). physics/test/oracle.c sets it so
- * a decompiled caller (car_pre_phase, car_integrate) can be diffed against
- * the ROM with its undecompiled callees executed as original ROM code.
+ * NULL in production (the stubs below run). A test can set it so a caller
+ * (car_pre_phase, car_integrate) runs its callees as original ROM code.
  * Returns nonzero if it handled the call. */
 int (*gc_physics_rom_callee)(u32 romAddr, Car* car) = 0;
 #define ROM_CALLEE(addr, car) \
     do { if (gc_physics_rom_callee && gc_physics_rom_callee((addr), (car))) return; } while (0)
 
 /* ---- callees of the host-struct ports (car_pre_phase, car_integrate) ----
- * docs/067: these are the mirror hand ports (pa_*.c), reached through the
+ * These are the mirror ports (pa_*.c), reached through the
  * RDRAM mirror: the Car is written back to its mirror address (recorded by
  * physics_car_from_rdram, physics_host.c), the port runs on the mirror, and
  * the Car is reloaded. The seam (gc_physics_rom_callee, set by the legacy
- * oracle test/oracle.c and by the app bridge) still takes precedence. */
+ * tests and by the app bridge) still takes precedence. */
 static void via_mirror(Car* c, u32 rom, void (*port)(u32))
 {
     u32 m = physics_car_addr(c);
@@ -189,7 +193,7 @@ void car_flag_reset(Car* c)   { ROM_CALLEE(0x800CF290u, c); via_mirror(c, 0x800C
 void car_input_smooth(Car* c) { ROM_CALLEE(0x800E2F00u, c); via_mirror(c, 0x800E2F00u, phys_input_smooth); }
 void car_pre_sub(Car* c)      { ROM_CALLEE(0x800E31D4u, c); via_mirror(c, 0x800E31D4u, phys_pre_sub); }
 
-/* The pipeline globals the upstream code cached here (g_minRPM, the gear
+/* The pipeline globals once cached here (g_minRPM, the gear
  * table, the deadzones, ...) are no longer copied: every use reads the
- * RDRAM mirror at the ROM's address (docs/067). Kept for API compatibility. */
+ * RDRAM mirror at the ROM's address. Kept for API compatibility. */
 void physics_load_globals_from_rdram(void) {}

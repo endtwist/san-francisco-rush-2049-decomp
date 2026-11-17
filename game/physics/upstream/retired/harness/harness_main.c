@@ -1,16 +1,14 @@
-/* Harness: run the DECOMPILED Rush 2049 car physics (gas held) and dump
- * the trajectory. Compiles the actual decompiled functions:
- *   car_pre_phase (0x800E32CC)  -> car_steer_torque + car_engine_update
- *   car_phase_g   (0x800E114C)  -> velLocal += acc*dt
- *   car_integrate (0x800D0424)  -> pos += (M x velLocal) * dt
+/*
+ * harness_main — standalone run of the car physics with the gas held.
  *
- * Validation targets (RDRAM ground truth, doc 021/024):
- *   throttleState = -1000.0, engBig = -11253.0 under full throttle;
- *   car reaches ~130 ft/s local +z from standing start.
+ * Compiles the car pre-phase (0x800E32CC: steer torque and engine), phase G
+ * (velLocal += acc * dt) and car_integrate (position += M * velLocal * dt)
+ * for a car standing at the start line, applies the engine axle force
+ * directly to the acceleration in place of phases A and B, and prints the
+ * speed every 30 frames, expecting about 130 ft/s local +z. It writes the
+ * trajectory to a JSON file. Mass is the one calibrated parameter.
  *
- * The one calibrated parameter: axle-force -> acc conversion mass
- * (phases A/B contact solver not yet decompiled; straight-road harness
- * applies engBig's axle split directly to acc).
+ * ROM: none (C helper)
  */
 #include "../car_physics.h"
 #include <stdio.h>
@@ -48,7 +46,7 @@ int main(int argc, char** argv)
     int   frames = argc > 2 ? atoi(argv[2]) : 900;   /* 30 s at 30 Hz */
     float radius = 1.2f;    /* ROCKET ZX wheel radius (ft) */
 
-    /* ---- car-type tables (ROM values, doc 024 validation) ---- */
+    /* ---- car-type tables (ROM values) ---- */
     static float type_tab[64];    /* ROCKET ZX 0x801108D0 */
     static float type2_tab[64];   /* 0x801116D0 */
     type_tab[0xA0/4]  = 2.5f;     /* engine tune */

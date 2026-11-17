@@ -1,16 +1,28 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : sym
- *   ROM addr : 0x800E3724   size: 600 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_sym_controls/group.c (byte-matched; lock src/blob/groups/frontier_sym_controls/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/sym.c (see docs/058). */
+/*
+ * sym — per-car physics step.
+ *
+ * Runs controls on the body, zeroes steer, clutch, brake and throttle when the
+ * crash flag or the car's +0x359 state is set, then calls drivetrain, the
+ * body update at 0x800E2A64 and crash_detect. It sets rpm from engine angular
+ * velocity (x 9.5493 x 0.9), moves the engine-bog state (+0x65C) to 1 or 3 for
+ * a manual car held at full throttle, and in mode 2 tracks the peak centre and
+ * body forces. Finally it saves the centre force as lastforce and clears it.
+ *
+ * controls (static here) copies the input fields into the body: dt and 1/dt,
+ * steer angle = gain * wheel, clutch, throttle (zero while the place is
+ * locked), brake (0.7 with clutch in when locked or at 0x80152718, 0.33 when
+ * 0x8013FECB is set), gear, and a per-tire brake torque rolled off with wheel
+ * speed.
+ *
+ * ROM: 0x800E3724 (600 bytes)  sym
+ * ROM: 0x800E3430 (756 bytes)  controls
+ */
 #include "pp_rt.h"
 
 static void pp_controls(u32 m);
 void pp_sym(u32 m);
 
-static /* controls @ 0x800E3430: mechanically ported by port.py */
+static /* controls @ 0x800E3430 */
 void pp_controls(u32 m)
 {
     {
@@ -109,7 +121,7 @@ void pp_controls(u32 m)
     }
 }
 
-/* sym @ 0x800E3724: mechanically ported by port.py */
+/* sym @ 0x800E3724 */
 void pp_sym(u32 m)
 {
     {

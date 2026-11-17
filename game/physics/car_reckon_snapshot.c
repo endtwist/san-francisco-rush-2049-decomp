@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_reckon_snapshot
- *   ROM addr : 0x800D4DFC   size: 248 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800D4DFC.c (byte-matched; lock src/blob/func_800D4DFC.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/car_reckon_snapshot.c (see docs/058). */
+/*
+ * car_reckon_snapshot — copies a car's state into its dead-reckoning copy.
+ *
+ * Copies the orientation (+748) to +1952, computes the scaled speed at
+ * +1880 as the mean of the two rear wheels' radius * angular velocity
+ * times a constant, copies the four suspension compressions (+1484) to
+ * +1884 and the four air distances (+1516) to +1900, and the three base
+ * vectors (+1844) to +1916.
+ *
+ * ROM: 0x800D4DFC (248 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_car_reckon_snapshot(u32 object);
 
-/* car_reckon_snapshot @ 0x800D4DFC: mechanically ported by port.py */
+
 void pp_car_reckon_snapshot(u32 object)
 {
     {

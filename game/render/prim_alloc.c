@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : prim_alloc
- *   ROM addr : 0x800A78BC   size: 252 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800A78BC.c (byte-matched; lock src/blob/func_800A78BC.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/prim_alloc.c (see docs/058). */
+/*
+ * prim_alloc — allocates a polygon record and fills it.
+ *
+ * Finds the first inactive record in the pool at 0x8015B268 (88 bytes each, at
+ * most 200; returns 0 if full), grows the pool count 0x801613B4 and its
+ * high-water mark 0x8014269C when needed, stores `flags` (plus 0x400 and the
+ * texture index `parameter` when `indexed`), then calls poly_record_set with the
+ * vertex count `active`, positions `vertices`, and colour. Returns the record.
+ *
+ * ROM: 0x800A78BC (252 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_prim_alloc(s32 active, u32 vertices, u16 parameter, u32 color, u16 flags, s32 indexed);
 
-/* prim_alloc @ 0x800A78BC: mechanically ported by port.py */
 u32 pp_prim_alloc(s32 active, u32 vertices, u16 parameter, u32 color, u16 flags, s32 indexed)
 {
     {

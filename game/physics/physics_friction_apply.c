@@ -1,10 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : physics_friction_apply
- *   ROM addr : 0x800B9D68   size: 504 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_path_graph_links/group.c (byte-matched; lock src/blob/groups/frontier_path_graph_links/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/physics_friction_apply.c (see docs/058). */
+/*
+ * physics_friction_apply — links the road-node graph and assigns each node its route section.
+ *
+ * The road graph at 0x801407F0 has 16-byte nodes (type, next, nextPos, prev,
+ * prevPos, section, point count, point list). For each node that is not type 2, the
+ * nearest point (among the plain road points and the points of the other nodes,
+ * skipping nodes that already link to it) to its first point gives its
+ * "next" node and position and the nearest to its last point gives "prev"; type 2
+ * nodes get next -1 and prev -1. A second pass then stores in each node's section
+ * byte the route section found by following the links (road_node_section_find), or
+ * -1.
+ * The file carries file-local copies of road_node_walk_check, road_graph_nearest and
+ * physics_velocity_clamp.
+ *
+ * ROM: 0x800B9D68 (504 bytes)
+ */
 #include "pp_rt.h"
 
 static s32 pp_road_node_walk_check(s32 node, s32 depth);
@@ -12,7 +21,7 @@ static void pp_road_graph_nearest(s32 skip, s32 atStart, u32 outNode, u32 pos, u
 void pp_physics_friction_apply(void);
 static s32 pp_physics_velocity_clamp(s32 node, s32 pos, u32 out, s32 depth);
 
-static /* road_node_walk_check @ 0x800B98D8: mechanically ported by port.py */
+static
 s32 pp_road_node_walk_check(s32 node, s32 depth)
 {
     {
@@ -36,7 +45,7 @@ s32 pp_road_node_walk_check(s32 node, s32 depth)
     }
 }
 
-static /* road_graph_nearest @ 0x800B9B64: mechanically ported by port.py */
+static
 void pp_road_graph_nearest(s32 skip, s32 atStart, u32 outNode, u32 pos, u32 outIdx)
 {
     {
@@ -92,7 +101,6 @@ void pp_road_graph_nearest(s32 skip, s32 atStart, u32 outNode, u32 pos, u32 outI
     }
 }
 
-/* physics_friction_apply @ 0x800B9D68: mechanically ported by port.py */
 void pp_physics_friction_apply(void)
 {
     PP_FRAME(_fp, 16);
@@ -144,7 +152,7 @@ PPRet pp_thunk_physics_friction_apply(const PPArg *a)
 }
 const PPPortInfo pp_info_physics_friction_apply = { "physics_friction_apply", 0x800B9D68u, "", 'v', 32, pp_thunk_physics_friction_apply, 'g' };
 
-static /* physics_velocity_clamp @ 0x800B9A0C: mechanically ported by port.py */
+static
 s32 pp_physics_velocity_clamp(s32 node, s32 pos, u32 out, s32 depth)
 {
     {

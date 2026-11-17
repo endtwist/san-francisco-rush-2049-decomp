@@ -1,15 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : find_best_gear
- *   ROM addr : 0x800E313C   size: 152 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/func_800E313C.c (byte-matched; lock src/blob/func_800E313C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/find_best_gear.c (see docs/058). */
+/*
+ * find_best_gear — picks the lowest gear whose ratio product keeps the
+ * scaled driveshaft speed below a limit.
+ *
+ * Starts at gear 1 and, while the gear is below 4, multiplies the
+ * driveshaft angular velocity (+1052) by a per-gear ratio product (tune
+ * and type values times a table entry at 0x80110EBC); if the result is not
+ * below the second argument the gear goes up by one. The chosen gear is
+ * stored in the model (+1012). The third argument is not used.
+ *
+ * ROM: 0x800E313C (152 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_find_best_gear(u32 arg0, f32 arg1, f32 arg2);
 
-/* find_best_gear @ 0x800E313C: mechanically ported by port.py */
+
 void pp_find_best_gear(u32 arg0, f32 arg1, f32 arg2)
 {
     {

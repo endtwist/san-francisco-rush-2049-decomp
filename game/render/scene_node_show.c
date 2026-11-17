@@ -1,15 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : model_transform_setup
- *   ROM addr : 0x8008B0D8   size: 404 bytes   image: game (0x80086A50)
- *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/model_transform_setup.c (byte-matched; lock src/blob/model_transform_setup.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/scene_node_show.c (see docs/058). */
+/*
+ * scene_node_show — clears the hidden bits of a scene node, and optionally of its children and siblings.
+ *
+ * Clears the hidden bits of a scene node; the counterpart of scene_node_hide.
+ * Node `a`, mode and mask `v`; the bits cleared are `(v << 8) | 0x80000000`:
+ *   mode 0  this node only;
+ *   mode 1  this node and its child chain (the children are walked with mode 2);
+ *   mode 2  this node, its children and then its siblings, until the chain ends.
+ * The original has a third `mode == 0` branch that can never run (it would clear
+ * bit 31 and set `v << 8`); it is kept as it is. Other modes do nothing.
+ *
+ * ROM: 0x8008B0D8 (404 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_scene_node_show(s32 a, s32 mode, u32 v);
 
-/* model_transform_setup @ 0x8008B0D8: mechanically ported by port.py */
 void pp_scene_node_show(s32 a, s32 mode, u32 v)
 {
     {

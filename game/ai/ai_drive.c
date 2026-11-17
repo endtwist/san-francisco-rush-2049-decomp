@@ -1,39 +1,27 @@
-/* game/ai/ai_drive.c — the AI driver 0x800E4B58 (2268 bytes), whole
- * function: path following, look-ahead target, target speed, the throttle
- * law (0x800E5074..0x800E52C4, previously the only decompiled block:
- * game/physics/ai_driver.c ai_throttle_control) and steering (docs/067).
- * Called by the car update 0x800E56F8 for AI cars.
+/*
+ * ai_drive — the per-step driver for one AI car: path following, target
+ * speed, throttle/brake and steering.
  *
- *   nav = record(slot car+0x7C6) + 0x314 (see ai_path_search.c)
- *   0x800E451C(1, car, nav)                                  (path search)
- *   d <= along (nav+0xC <= nav+0): point = next (0x800B9338), nav+0x20 =
- *     clock, 0x800E451C(0, ...); else along < 0: point = prev (0x800DC080),
- *     0x800E451C(0, ...)
- *   t = clamp(along / d, 0, 1); speed nav+0x10 = lerp of the two point flags
- *     (u8 +6) * [0x80124454]; |across| a: a < [0x80124458] -> x1, 80 < a ->
- *     x[0x8012445C], else x(1 - a²[0x80124460]); floor 28.
- *   look-ahead: rem = along + 80 - d, seg = d; while 0 < rem: step one point
- *     (0x800B9338 on path nav+0x28, re-read each step), seg = |q - p|
- *     (float of the s16 deltas), rem -= seg.
- *   seg < [0x80124464]: 0x800B74A0(5); 0x800B71D4(0x50, 0xA0, 0x80120E50)
- *     (debug message: zero-length segment), w = 1; else w = (seg + rem)/seg
- *   target nav+0x14 = p + (q - p) * clamp(w, 0, 1)
- *   0x800E398C(slot) (IPA s7)                                (steer target)
- *   throttle law: s = nav speed; vy car+0x224 < 0: s *= [0x801161D4 + 4*dif]
- *     else s = max(s, [0x801161E4 + 4*dif]) (speed floor per difficulty,
- *     dif = s8 [0x801543C8]); s *= car+0x7EC.
- *     dif < 2 && (s8 car+0x488 == 40 || s8 car+0x4E4 == 40): gas G
- *     (0x80153F68 + 4 slot) = 0, brake B (0x80153F48 + 4 slot) = 0;
- *     else e = s*[0x80124468] - |v car+0x220|; G += (e or e/2 when
- *     negative) * [0x8012446C]; G < -0.75: B -= (G + 0.75)/4 else B = 0.
- *     G, B clamped to [0, 1]; car+0x72C = G, car+0x728 = B.
- *   steering: target.x *= dt car+0x634 * [0x80124470];
- *     a = 0x8008C768(target.z, target.x) (atan2), clamped to [0, [0x80124474]];
- *     st = 1 - a*[0x80124478] -> 0x80153F28 + 4 slot and car+0x720.
- *   car+0x7E0 = (clock - nav+0x20 > 1) ? point >= 11 : 0; set to 1 when
- *     |along| > 100 or |across| > 100.
- * All tables (speed factors / floors per difficulty) and .rodata constants
- * are read from the mirror; 1, 0.5, 0.75, 4, 28, 80, 100 are ROM immediates. */
+ * Runs the path search on the car's navigation record (the record of the
+ * car's slot at car+0x7C6, +0x314), advances to the next or previous path
+ * point when the car has passed the end of its segment, and sets the target
+ * speed (nav+0x10) from the speed flags of the two bounding points, reduced
+ * for a large sideways offset and floored at 28. A look-ahead of 80 units
+ * along the path gives the target point (nav+0x14), which ai_steer_target
+ * then turns into a steering target. The throttle law compares the target
+ * speed (scaled per difficulty, 0x801543C8; reversing uses a separate
+ * factor table, forward travel a per-difficulty floor) with the car's
+ * speed: gas (0x80153F68[slot], car+0x72C) integrates the error, brake
+ * (0x80153F48[slot], car+0x728) takes over below -0.75, both clamped to
+ * [0,1]. Steering (0x80153F28[slot], car+0x720) is 1 minus the target
+ * heading angle scaled by a constant. car+0x7E0 is set when the car has
+ * been off the path for over a second at point 11 or later, or is more
+ * than 100 units along/across from it. A segment shorter than a constant
+ * prints a debug message. The speed tables and constants are read from
+ * the mirror; 28, 80, 100 and 0.75 are ROM immediates.
+ *
+ * ROM: 0x800E4B58 (2268 bytes)
+ */
 #include "ai/ai.h"
 
 #define CLOCK     0x801543CCu

@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : PointInBody
- *   ROM addr : 0x800CEC8C   size: 176 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800CEC8C.c (byte-matched; lock src/blob/func_800CEC8C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/PointInBody.c (see docs/058). */
+/*
+ * PointInBody — tests whether a point lies inside a car's body box.
+ *
+ * Returns 1 when the point's x is between the body limits at +244 and +280,
+ * its z between those at +252 and +288, and its y between -1 and the third
+ * argument; otherwise 0.
+ *
+ * ROM: 0x800CEC8C (176 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_PointInBody(u32 arg0, u32 arg1, f32 arg2);
 
-/* PointInBody @ 0x800CEC8C: mechanically ported by port.py */
+
 s32 pp_PointInBody(u32 arg0, u32 arg1, f32 arg2)
 {
     {

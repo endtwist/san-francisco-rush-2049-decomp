@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : random_int
- *   ROM addr : 0x800FD8DC   size: 284 bytes   image: game (0x80086A50)
- *   subsystem: math
- *   source   : SFRush2049-decomp/src/blob/random_int.c (byte-matched; lock src/blob/random_int.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/car_push_apply.c (see docs/058). */
+/*
+ * car_push_apply — shoves a car along a direction.
+ *
+ * The magnitude is one constant when the car's flag at +0x640 is 0 and
+ * another otherwise. The direction is normalised and scaled by it (a
+ * fixed vector along x when its squared length is below a constant),
+ * rotated into the car's frame with the basis at +0x7A0 and added to the
+ * car's force at +0x124.
+ *
+ * ROM: 0x800FD8DC (284 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_car_push_apply(u32 car, u32 dir);
 
-/* random_int @ 0x800FD8DC: mechanically ported by port.py */
+
 void pp_car_push_apply(u32 car, u32 dir)
 {
     PP_FRAME(_fp, 24);

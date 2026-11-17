@@ -1,14 +1,23 @@
-/* game/physics/impact_point_record.c — HAND override (wave-2 ui).
- *   ROM addr : 0x800DED78   size: 488 bytes
- *   started from: SFRush2049-decomp/cloud/work/frontier/dot_audio_force_20261005/candidate.c : impact_point_record (provisional, port.py slice)
- *   why: candidate swaps player/index (ROM: a0*120 + (s16)a1*24) and takes the threshold from the o32 stack; the ROM reads it from f18 (IPA register parameter)
- * Fixed by hand against the ROM disassembly (tools/port2/ui/mipsdis.py impact_point_record);
- * validated by the oracle (game/tests/oracle_ui/test.sh). */
+/*
+ * impact_point_record — tracks the strongest impact at one contact point.
+ *
+ * Each player has five 24-byte points at 0x80140808 + player * 120 (force,
+ * vector, timestamp at +16, flag at +20), updated from a force vector and
+ * a threshold. A flagged point is left alone. A point holding a timestamp
+ * but no force just follows the input: a non-zero vector refreshes the
+ * timestamp, a zero one for over half a second clears it. Otherwise a
+ * vector whose length exceeds both the threshold and the stored force
+ * replaces the force, vector and timestamp; a point whose timestamp is
+ * older than a constant gets its flag set and the timestamp refreshed.
+ * Times come from timer_sec (0x8002EB90).
+ *
+ * ROM: 0x800DED78 (488 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_impact_point_record(s32 player, s16 index, u32 vec, f32 threshold);
 
-/* impact_point_record @ 0x800DED78: mechanically ported by port.py */
+
 void pp_impact_point_record(s32 player, s16 index, u32 vec, f32 threshold)
 {
     {

@@ -1,16 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : scene_node_orient_place
- *   ROM addr : 0x8008B640   size: 92 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/groups/scene_node_orient_place/group.c (byte-matched; lock src/blob/groups/scene_node_orient_place/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/scene_node_orient_place.c (see docs/058). */
+/*
+ * scene_node_orient_place — orients a scene node along a direction and places it.
+ *
+ * Sets up the transform of scene node `idx` from a direction and a position.
+ * Writes the direction (x, y, z) into the position slot (+36) of the node's
+ * transform record, has 0x8008B4C4 turn it into the record's 3x3 orientation,
+ * then overwrites the position slot with (nx, ny, nz).
+ *
+ * ROM: 0x8008B640 (92 bytes)
+ */
 #include "pp_rt.h"
 
 static u32 pp_model_mat(s16 idx);
 void pp_scene_node_orient_place(s32 idx, f32 x, f32 y, f32 z, f32 nx, f32 ny, f32 nz);
 
-static /* model_mat @ 0x00000000: mechanically ported by port.py */
+/* model_mat: the transform record pointer of a scene node (inlined, no ROM function of its own). */
+static
 u32 pp_model_mat(s16 idx)
 {
     {
@@ -18,7 +22,6 @@ u32 pp_model_mat(s16 idx)
     }
 }
 
-/* scene_node_orient_place @ 0x8008B640: mechanically ported by port.py */
 void pp_scene_node_orient_place(s32 idx, f32 x, f32 y, f32 z, f32 nx, f32 ny, f32 nz)
 {
     {

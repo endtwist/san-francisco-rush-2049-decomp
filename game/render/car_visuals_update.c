@@ -1,17 +1,24 @@
-/* wave-2 hand fix (game/render), batch 15 lane G2 (docs/112).
- *   function : buffer_swap   ROM addr : 0x800924F4   size: 1676 bytes
- *   base     : gen/car_visuals_update.c (tools/port2/world/gen.py), unchanged except one address:
- *   FIX      : the player-count test before entity_spawn_init 0x8008EA10 reads s16 0x8014A108 (ROM:
- *              `lui t7, 0x8015; lh t7, -0x5EF8(t7)` at 0x80092A1C/20 = 0x8014A108, the number of players),
- *              not 0x8015A108 as the generated candidate had. Found by a designed state (model state != 0,
- *              flags without bit 0x10: the flag-0x10 block runs) in which the ROM called 0x8008EA10 on a
- *              1-player race and the candidate did not.
+/*
+ * car_visuals_update — update callback of a car's trail effect object (op 0 hides it).
+ *
+ * v is the 24-byte visual slot (callback set by car_trail_slot_init). With
+ * op 0 it hides the scene object and clears the callback and object id.
+ * Otherwise, while the car's model state (s16 +0x3F8) is nonzero it shows the
+ * object, plays sound 61 for the car (kept in model +0x3FC), and scales the
+ * object up in six steps (index 0..6, one step per timer interval from
+ * 0x801239F4); when the state returns to zero it steps back down to nothing,
+ * frees the sound and clears the flags. While active it also poses the object
+ * from the car's pose angle and, in a one-player game (s16 0x8014A108 == 1),
+ * calls entity_spawn_init 0x8008EA10 for the car. Visibility and translucency
+ * follow the car flags (0x10 hides, 0x08 makes translucent).
+ *
+ * ROM: 0x800924F4 (1676 bytes)
  */
 #include "pp_rt.h"
 
 void pp_car_visuals_update(u32 v, s16 op);
 
-/* buffer_swap @ 0x800924F4: mechanically ported by port.py */
+/* buffer_swap @ 0x800924F4 */
 void pp_car_visuals_update(u32 v, s16 op)
 {
     PP_FRAME(_fp, 48);

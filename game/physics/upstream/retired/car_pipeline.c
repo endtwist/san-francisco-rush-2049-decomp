@@ -1,14 +1,21 @@
-/* ============================================================================
- * Rush 2049 — pipeline phases (decompiled from ROM)
- * See car_physics.h for the phase list and struct map.
- * Each function below mirrors the ROM control flow 1:1 where traced;
- * confidence notes inline.
+/*
+ * car_pipeline — earlier transcription of the car pipeline phases (retired).
  *
- * gamecore status (docs/041): NOT VALIDATED. Phases A-G compile and run but
- * no fixture compares them to RDRAM yet; several depend on stubbed callees
- * (helpers.c GC_STUBs). Phase G's velLocal += acc*dt was the only part
- * exercised by the original trajectory harness.
- * ==========================================================================*/
+ * Phases A (suspension pass), C (spring state), D (steering assist and
+ * anti-spin), E (throttle gating), F (centre-of-mass rescale) and G (force
+ * accumulation into velocity), written from the ROM disassembly with the
+ * control flow followed one to one. Never checked against captured game
+ * frames, and phase G stops after the ground-speed step; it reads the car
+ * type from the wrong place (car+0 instead of the player state +0x359). The
+ * live ports are the pa_phase_* files.
+ *
+ * ROM: 0x800CF06C  car_phase_a
+ * ROM: 0x800E1C30  car_phase_c
+ * ROM: 0x800E1AA0  car_phase_d
+ * ROM: 0x800E15A0  car_phase_e
+ * ROM: 0x800E1540  car_phase_f
+ * ROM: 0x800E114C  car_phase_g
+ */
 
 #include "car_physics.h"
 #include <math.h>
@@ -89,7 +96,7 @@ void car_phase_c(Car* car)   /* 0x800E1C30 */
     if (0.0f < f12) {
         /* wheel-state checks against 8 (touching); spring relaxation via
          * type2[0] (mass); per-wheel contact projection through M. */
-        /* (body partially traced — see doc 024 "remaining tails") */
+        /* (body partially traced) */
     }
 tail: ;
 }
@@ -202,7 +209,7 @@ void car_phase_g(Car* car)   /* 0x800E114C */
     /* UNVALIDATED upstream transcription: the ROM reads this byte through
      * gPlayerCarState1[car]+0x359, not from the car struct. Reading +0 here
      * returns the high byte of typeAddr (0x80). Kept as-is pending decomp of
-     * phase G (docs/041 open items). */
+     * phase G (open item). */
     GC_STUB("0x800E114C phase G cartype source unresolved (reads car+0)");
     int cartype = *(u8*)(void*)((char*)car + 0); /* via gPlayerCarState1[car]+0x359 */
     if (cartype != 2) {

@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : scene_node_find_prev
- *   ROM addr : 0x8008FFD0   size: 92 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_8008FFD0.c (byte-matched; lock src/blob/func_8008FFD0.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/scene_node_find_prev.c (see docs/058). */
+/*
+ * scene_node_find_prev — finds the scene node whose next sibling is a given node.
+ *
+ * Scans the live scene nodes (68-byte records at 0x8012E700, count at
+ * 0x80156990) for one whose sibling field (+24) equals the argument. Returns
+ * its index, or -1 when there is none.
+ *
+ * ROM: 0x8008FFD0 (92 bytes)
+ */
 #include "pp_rt.h"
 
 s16 pp_scene_node_find_prev(s16 arg0);
 
-/* scene_node_find_prev @ 0x8008FFD0: mechanically ported by port.py */
 s16 pp_scene_node_find_prev(s16 arg0)
 {
     {

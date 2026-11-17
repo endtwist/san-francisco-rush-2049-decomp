@@ -1,15 +1,21 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : scene_mtx_axes
- *   ROM addr : 0x8009D99C   size: 692 bytes   image: game (0x80086A50)
- *   subsystem: track
- *   source   : SFRush2049-decomp/src/blob/func_8009D99C.c (byte-matched; lock src/blob/func_8009D99C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/scene_mtx_axes.c (see docs/058). */
+/*
+ * scene_mtx_axes — builds a fixed-point N64 Mtx from a float basis matrix and a position.
+ *
+ * Arguments: view index, a 4x4 float matrix whose first three columns give
+ * the axes, a position (vec3), the output Mtx, a w value and an "absolute"
+ * flag. The position is taken relative to the view's camera position
+ * (0x80150B70 + 152*view + 36) unless absolute is set. Returns 0 without
+ * writing when any component of the position is outside +-2048. Otherwise it
+ * writes the 3x3 axes scaled by 65536, the position scaled by 2^20 and w
+ * scaled by 65536 into the Mtx (integer halves in words 0-7, fraction halves
+ * in words 8-15) and returns 1.
+ *
+ * ROM: 0x8009D99C (692 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_scene_mtx_axes(s32 idx, u32 m, u32 pos, u32 out, f32 w, s32 absolute);
 
-/* scene_mtx_axes @ 0x8009D99C: mechanically ported by port.py */
 s32 pp_scene_mtx_axes(s32 idx, u32 m, u32 pos, u32 out, f32 w, s32 absolute)
 {
     {

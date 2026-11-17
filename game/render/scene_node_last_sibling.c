@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : scene_node_last_sibling
- *   ROM addr : 0x8008E144   size: 88 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_8008E144.c (byte-matched; lock src/blob/func_8008E144.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/scene_node_last_sibling.c (see docs/058). */
+/*
+ * scene_node_last_sibling — finds the last node of a sibling chain.
+ *
+ * Returns the last node of a sibling chain, starting at node `arg0`.
+ * Follows the sibling link (s16 +24) until it is negative or comes back round
+ * to the starting node, so a circular chain also terminates.
+ *
+ * ROM: 0x8008E144 (88 bytes)
+ */
 #include "pp_rt.h"
 
 s16 pp_scene_node_last_sibling(s16 arg0);
 
-/* scene_node_last_sibling @ 0x8008E144: mechanically ported by port.py */
 s16 pp_scene_node_last_sibling(s16 arg0)
 {
     {

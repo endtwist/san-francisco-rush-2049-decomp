@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : scene_node_fields_1a_1c_set
- *   ROM addr : 0x800A79B8   size: 36 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800A79B8.c (byte-matched; lock src/blob/func_800A79B8.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/scene_node_fields_1a_1c_set.c (see docs/058). */
+/*
+ * scene_node_fields_1a_1c_set — sets two data fields of a scene node.
+ *
+ * Stores a halfword at offset 0x1A and a word at offset 0x1C of scene node
+ * index (68-byte records at 0x8012E700).
+ *
+ * ROM: 0x800A79B8 (36 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_scene_node_fields_1a_1c_set(s32 index, s32 halfword, u32 word);
 
-/* scene_node_fields_1a_1c_set @ 0x800A79B8: mechanically ported by port.py */
 void pp_scene_node_fields_1a_1c_set(s32 index, s32 halfword, u32 word)
 {
     {

@@ -1,15 +1,24 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : positions
- *   ROM addr : 0x800D0424   size: 996 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/func_800D0424.c (byte-matched; lock src/blob/func_800D0424.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/positions.c (see docs/058). */
+/*
+ * positions — car integrator: moves the car by its velocity and spin for one step.
+ *
+ * Takes the car. Saves the last world position (car+568), takes the local
+ * acceleration and velocity into world space (car+532, +544), advances the world
+ * position (car+556) by velocity * dt (car+1588) and rotates the orientation
+ * (car+748) by angular velocity * dt via rotateuv; in game mode 4 the Euler angle
+ * sum at car+736 is also advanced. Every 1024th frame (frame counter car+1808 & 1023
+ * == 1023) the orientation is re-normalised (phys_flag_reset when the byte at
+ * 0x801427A1 is set, otherwise each row by 1/|row|). The world velocity is taken
+ * back into the car's frame, the largest tire-pressure excess over 0.5 (car+1500[4])
+ * is turned into a lift of the car and the four tire entries are reset to 0.5, and
+ * the world positions of the four tire contact points and four body corners are
+ * rebuilt.
+ *
+ * ROM: 0x800D0424 (996 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_positions(u32 m);
 
-/* positions @ 0x800D0424: mechanically ported by port.py */
 void pp_positions(u32 m)
 {
     PP_FRAME(_fp, 72);

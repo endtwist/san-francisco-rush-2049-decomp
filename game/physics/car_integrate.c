@@ -1,42 +1,21 @@
-/* ============================================================================
- * Rush 2049 car physics — INTEGRATOR (decompiled 1:1 from ROM)
+/*
+ * car_integrate — car position and orientation integrator on the host car
+ * struct.
  *
- * ROM: 0x800D0424 .. 0x800D0800 (478 instructions)
- * Disassembly source: /tmp/integrator_disasm.txt
+ * Saves the position, converts local vectors to world (M is the 3x3
+ * orientation, column-major), advances the position by world velocity * dt
+ * and rotates M by the body angular velocity * dt (also accumulating euler
+ * angles when the mode word 0x8014A110 is 4). When the low 10 bits of the
+ * flags (+0x710) are all set, the matrix is either reset (0x801427A1 set)
+ * or its columns renormalised. The body velocity is re-derived from the
+ * world velocity, the four suspension values (+0x5DC..) are clamped to
+ * 0.5 with a running-max rule (only a value that raises the maximum is
+ * clamped) and the excess lifts the position along the car's up axis.
+ * Finally the two sets of four contact points are rebuilt in world space.
+ * Local +z is the car's forward direction.
  *
- * Car struct (base = 0x8014A250 in race state; "gTrackDataB"):
- *   +0x028  Vec3  localVecA        (COM offset? local-frame vector A)
- *   +0x040  Vec3  velLocal         BODY-FRAME velocity
- *   +0x04C  Vec3  angVelLocal      BODY-FRAME angular velocity (Euler rates)
- *   +0x0F4  Vec3  contactsLocal[4] local-frame contact vectors (set 1)
- *   +0x214  Vec3  worldVecA        = M * localVecA
- *   +0x220  Vec3  velWorld         = M * velLocal
- *   +0x22C  Vec3  pos              world position (E, U, S)
- *   +0x238  Vec3  prevPos          copy of pos at frame start
- *   +0x244  Vec3  contactsWorld1[4]
- *   +0x274  Vec3  contactsWorld2[4]
- *   +0x2E0  Vec3  euler             (integrated from angVel when mode==4)
- *   +0x2EC  Mtx3  M                orientation matrix (3x3, col-major,
- *                                     0x2EC/0x2F8/0x304 = the 3 columns)
- *   +0x5DC  f32   timers[4]  (= suspA[0..3]; clamp loop reads only 4)
- *   +0x634  f32   dt
- *   +0x710  u32   flags             (low 10 bits: 0x3FF = active/airborne?)
- *   +0x720  Quat  q                 orientation quaternion (init path only)
- *
- * Helpers:
- *   0x8009E820  mat3_mul_vec3(out, v, M)     out[r] = sum_c v[c]*M[c][r]
- *   0x8008B424  vec3_inv_len(v)               1/sqrt(|v|^2) w/ epsilon at 0x80123888
- *   0x800D03DC  car_rotate_euler(dAngles, M) applies per-axis rotations:
- *                 0x80090E9C (Y), 0x80090F44 (X), 0x8009EA68 (Z);
- *                 sin @ 0x80008730, cos @ 0x800088F0
- *   0x800A61B0  (velWorld, velLocal, M) — velocity re-map
- *   0x800CF290  car_flag_reset(car)
- *
- * Globals:
- *   0x8014A110  gTrackDataA->word0 — compared to 4 (game mode?)
- *   0x801427A1  byte flag (reinit control)
- * ==========================================================================*/
-
+ * ROM: 0x800D0424 (996 bytes)
+ */
 #include <math.h>
 #include "car_physics.h"  /* shared ROM-offset Car struct */
 
@@ -49,16 +28,14 @@ extern void car_flag_reset(Car* c);                                   /* 0x800CF
 #define gTrackDataA_word0 gc_r32(0x8014A110u)    /* game mode word, read from the mirror */
 #define gReinitFlag       gc_rs8(0x801427A1u)    /* lb 0x801427A1 */
 
-/* gamecore rewrite (docs/041), 1:1 against the ROM disassembly of
- * 0x800D0424..0x800D07FC. Fixes vs upstream:
+/* Notes on the ROM code 0x800D0424..0x800D07FC:
  *   - 0x800A61B0 is velLocal = M^T * velWorld (transpose), not M * velLocal;
  *   - timer correction adds M * (0, maxExcess, 0), not M * posDelta (the ROM
  *     reuses the stack temp: x,z zeroed, y = running max);
  *   - contact set 1 source rows are type+0x70+i*0xC (car->typeAddr table),
  *     not car+0x34;
  *   - the stack temp holds posDelta, then angDelta, then the timer max, as in
- *     the ROM.
- * Validation: physics/test/oracle.c (C == ROM) and test_physics.c replays. */
+ *     the ROM. */
 void car_integrate(Car* car)   /* 0x800D0424 */
 {
     Vec3 t;                                           /* sp+0xA4 */
@@ -104,9 +81,7 @@ void car_integrate(Car* car)   /* 0x800D0424 */
     /* 4 "timers" (+0x5DC..+0x5E8 = suspA[0..3]): running-max clamp (ROM
      * quirk: only a timer that raises the running max is clamped to 0.5).
      * The ROM loop 0x800D0660..0x800D068C runs v0 = 0,4,8,12 (slti v0,0x10
-     * after v0 += 4): FOUR passes, one lwc1 0x5DC(s1) each, s1 += 4. An
-     * earlier gamecore version looped 16 times (wrong; refuted in docs/051,
-     * now checked against the ROM by physics/test/oracle.c). */
+     * after v0 += 4): FOUR passes, one lwc1 0x5DC(s1) each, s1 += 4. */
     maxExcess = 0.0f;
     for (int i = 0; i < 4; i++) {
         float e = car->timers[i] - 0.5f;
@@ -142,30 +117,3 @@ void car_integrate(Car* car)   /* 0x800D0424 */
     }
 }
 
-/* Validation (RDRAM dumps win_*.bin, car @ 0x8014A250, base 0x8013C000):
- *
- *   velLocal at win_600 = (-x, ~0, +130) ft/s  → local +z = FORWARD,
- *   matching the car model's local frame (nose = +z) exactly.
- *
- *   M (col-major, +0x2EC) is a perfect rotation matrix (all column
- *   norms = 1.000) in every dump.
- *
- *   Consecutive-dump test (30 frames = 0.5 s apart):
- *     actual_move(600→630) = (-142.9,   8.6, -140.0)
- *     M×velLocal           = (-128.5,  16.6, -150.4)  ← same direction
- *     ratio actual/(velWorld×0.5s) ≈ 2.0-2.2× in every pair
- *
- *   ⇒ pos += velWorld × dt holds with dt = 1/30 (field +0x634), and the
- *   physics effectively advances 2× wall-clock time (dt=1/30 at 60 fps,
- *   or double-stepping per frame). The famous "Rush speed feel": 130 ft/s
- *   body velocity ≈ 260 ft/s world traversal per wall second.
- *
- *   Store PCs match watchpoint hits: 0x800D04E4 (pos.x), 0x800D04F8
- *   (pos.y), 0x800D0508 (pos.z) — seen firing at 60 Hz in sessions 4/6.
- *
- * gamecore validation (docs/041 sec. 4.1): the whole function, with its
- *   callees, is byte-identical to the ROM code run in the physics oracle
- *   (test/oracle.c) across clamp/correction, euler, renormalize, flag-reset,
- *   dead-zone and large-angle variants. (The "dt = 1/30" note above is from
- *   upstream: dt is per car and variable, docs/041 sec. 3.3.)
- */

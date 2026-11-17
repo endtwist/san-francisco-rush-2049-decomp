@@ -1,15 +1,24 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : wheel_surface_flags_update
- *   ROM addr : 0x800E7FA0   size: 1244 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/frontier/w2e/wheel_surface_flags_update/grp/group.c:wheel_surface_flags_update (provisional candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/physics/wheel_surface_flags_update.c. */
+/*
+ * wheel_surface_flags_update — per-car wheel effect levels and their flag bits.
+ *
+ * index is the car. From the four per-wheel surface codes (car+0x61C) it sets
+ * or clears flag bits in the effect flags (+0x7D4) for wheels on surface 1.
+ * For each of four force channels it takes the larger absolute force of a pair
+ * of wheel values, runs it through a five-point curve (table at 0x80120EEC,
+ * 28 bytes per channel; thresholds scaled by params +0x20, or 3.0 in
+ * battle mode) to get a level 0..1 stored at +0x7F8 + 4 * channel, and sets
+ * the channel's two flag bits when the level passes the curve's first and
+ * second thresholds. With no force the level falls by 0.125 a step and the
+ * bits clear at zero. All levels and bits are cleared when a rear wheel
+ * is on surface 8 or 2, or 0x8013FECB is set.
+ *
+ * ROM: 0x800E7FA0 (1244 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_wheel_surface_flags_update(s16 index);
 
-/* wheel_surface_flags_update @ 0x800E7FA0: mechanically ported by port.py */
+/* wheel_surface_flags_update @ 0x800E7FA0 */
 void pp_wheel_surface_flags_update(s16 index)
 {
     {

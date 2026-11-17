@@ -1,16 +1,17 @@
-/* OVERRIDE of tex_dl_image_get (ROM 0x800BDA24, 132 bytes, subsystem unknown) — hand-maintained.
- *   forked from: gen/unknown/tex_dl_image_get.c
- *   generated-hash: 6fbf18339674
- *   reason: K&R `return;` on G_ENDDL (op 0xDF): the ROM returns the stale v0, which holds `op` (0x800BDA4C or v0,t8,zero), i.e. 0xDF; port.py emits return 0. Override returns op. Evidence: coverage/1 direct cases, REF v0=0xDF, port 0.
- * Replaces the generated body in the build and the registry (docs/058).
- * Keep the pp_tex_dl_image_get signature, pp_thunk_tex_dl_image_get and pp_info_tex_dl_image_get (origin 'o'). */
+/*
+ * tex_dl_image_get — reads the image address of a texture display list.
+ *
+ * Returns the image address of the first G_SETTIMG (0xFD) in a display list,
+ * reading it from the second word of the command. Commands are 8 bytes; the scan
+ * ends at G_ENDDL (0xDF), where it returns 0xDF, the value the original leaves
+ * in its result register there (not zero).
+ *
+ * ROM: 0x800BDA24 (132 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_tex_dl_image_get(u32 dl);
 
-/* NOTE: tex_dl_image_get: K&R `return;` in non-void function -> returns 0 (N64 returns stale v0) */
-
-/* tex_dl_image_get @ 0x800BDA24: mechanically ported by port.py */
 u32 pp_tex_dl_image_get(u32 dl)
 {
     {
@@ -30,7 +31,7 @@ u32 pp_tex_dl_image_get(u32 dl)
                     else
                         if (op == 223)
                             {
-                                return op;  /* OVERRIDE: ROM returns the stale v0 = op (0xDF) */
+                                return op;  /* the ROM returns the stale op (0xDF) here */
                             }
                         else
                             {

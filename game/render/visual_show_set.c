@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : model_bounds_calc
- *   ROM addr : 0x8008B26C   size: 72 bytes   image: game (0x80086A50)
- *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/groups/scene_node_orient_place/group.c (byte-matched; lock src/blob/groups/scene_node_orient_place/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/visual_show_set.c (see docs/058). */
+/*
+ * visual_show_set — shows or hides the scene node of a visual record.
+ *
+ * Shows (flag non-zero) or hides the scene node of a visual record: the node
+ * index is the s16 at +6 of `obj`. Shows it with scene_node_show mode 0 and
+ * hides it with scene_node_hide mode 1, both with mask 15. Returns `flag`.
+ *
+ * ROM: 0x8008B26C (72 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_visual_show_set(s32 flag, u32 obj);
 
-/* model_bounds_calc @ 0x8008B26C: mechanically ported by port.py */
 s32 pp_visual_show_set(s32 flag, u32 obj)
 {
     {

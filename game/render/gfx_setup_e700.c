@@ -1,12 +1,16 @@
-/* wave-2 port (tools/port2/world/gen.py; transform port.py 1.1 (d2313233b2)).
- *   function : gfx_setup_e700   ROM addr : 0x800954A8   size: 128 bytes
- *   source   : cloud/work/ipa-groups/codex_audio_queue_a31/group.c (NOT byte-matched; accepted on ROM-vs-C oracle identity)
- * Hand fixes go in game/render/gfx_setup_e700.c. */
+/*
+ * gfx_setup_e700 — handles the music-fade command on the sound thread.
+ *
+ * Takes the head node of the command list at 0x80146138, clears its busy byte,
+ * unlinks it with list_remove, sets its kind to 4 and its value to `value` as a
+ * float, then hands it to audio_fade_control. Sent by sound-thread command 11.
+ *
+ * ROM: 0x800954A8 (128 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_gfx_setup_e700(s32 value);
 
-/* gfx_setup_e700 @ 0x800954A8: mechanically ported by port.py */
 void pp_gfx_setup_e700(s32 value)
 {
     {

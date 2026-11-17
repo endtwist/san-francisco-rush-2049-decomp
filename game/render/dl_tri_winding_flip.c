@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : dl_tri_winding_flip
- *   ROM addr : 0x8008AD6C   size: 164 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/tiny_A44/dl_tri_winding_flip.c:dl_tri_winding_flip (attempt candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/render/dl_tri_winding_flip.c. */
+/*
+ * dl_tri_winding_flip — display-list callback that reverses triangle winding.
+ *
+ * For a one-triangle command (0x05) it swaps the two low vertex-index bytes of
+ * the first word; for the 0x06 and 0x07 commands it swaps them in both words.
+ * Returns 2, the command length in words, as display_list_traverse expects.
+ *
+ * ROM: 0x8008AD6C (164 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_dl_tri_winding_flip(u32 command);
 
-/* dl_tri_winding_flip @ 0x8008AD6C: mechanically ported by port.py */
 s32 pp_dl_tri_winding_flip(u32 command)
 {
     {

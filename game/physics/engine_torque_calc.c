@@ -1,16 +1,26 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : engine_torque_calc
- *   ROM addr : 0x800AB7D8   size: 896 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_level_objects/group.c (byte-matched; lock src/blob/groups/frontier_level_objects/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/engine_torque_calc.c (see docs/058). */
+/*
+ * engine_torque_calc — initialises a world object node from its metadata
+ * record.
+ *
+ * Looks up the node's 48-byte metadata record (table 0x80117530) and
+ * assigns the node's state from its category (a per-category cursor that
+ * advances by the category's entry size). A node with a texture index
+ * gets its scene record id from the table at 0x801427C0. When metadata
+ * flag 2 is set an animation record is taken from the effect free list,
+ * given the metadata's animation data and linked at the head of the list
+ * at 0x801391F0 (calling the metadata callback when flag 4 is set). With
+ * flag 0x4000 it calls the metadata callback, or for a node with flag
+ * bit 16 sets up a moving collision body from the node's transform. The
+ * name is the original's; nothing here computes torque.
+ *
+ * ROM: 0x800AB7D8 (896 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_engine_torque_calc(u32 node);
 static void pp_sound_node_state_assign(u32 node, u32 metadata, s32 category);
 
-/* engine_torque_calc @ 0x800AB7D8: mechanically ported by port.py */
+
 void pp_engine_torque_calc(u32 node)
 {
     PP_FRAME(_fp, 16);
@@ -65,7 +75,7 @@ PPRet pp_thunk_engine_torque_calc(const PPArg *a)
 }
 const PPPortInfo pp_info_engine_torque_calc = { "engine_torque_calc", 0x800AB7D8u, "i", 'v', 32, pp_thunk_engine_torque_calc, 'g' };
 
-static /* sound_node_state_assign @ 0x800AB7D0: mechanically ported by port.py */
+static
 void pp_sound_node_state_assign(u32 node, u32 metadata, s32 category)
 {
     {

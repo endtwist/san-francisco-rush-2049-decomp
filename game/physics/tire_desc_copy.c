@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : tire_desc_copy
- *   ROM addr : 0x800D09E8   size: 52 bytes   image: game (0x80086A50)
- *   subsystem: track
- *   source   : SFRush2049-decomp/src/blob/func_800D09E8.c (byte-matched; lock src/blob/func_800D09E8.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/tire_desc_copy.c (see docs/058). */
+/*
+ * tire_desc_copy — copies the first six floats of a tire descriptor.
+ *
+ * Copies 24 bytes from the descriptor at arg0 to the one at arg1.
+ *
+ * ROM: 0x800D09E8 (52 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_tire_desc_copy(u32 arg0, u32 arg1);
 
-/* tire_desc_copy @ 0x800D09E8: mechanically ported by port.py */
+/* tire_desc_copy @ 0x800D09E8 */
 void pp_tire_desc_copy(u32 arg0, u32 arg1)
 {
     {

@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : steer_constants
- *   ROM addr : 0x800D0894   size: 80 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800D0894.c (byte-matched; lock src/blob/func_800D0894.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/steer_constants.c (see docs/058). */
+/*
+ * steer_constants — derives the steering constants of a car from its parameters.
+ *
+ * Reads the car's parameter block (car+0) and writes two floats: car+0x3C4
+ * (the steering gain used by the controls: steer angle = gain * wheel input)
+ * = 540 / params[+0x50] * a constant at 0x80124134, and car+0x3C8 = params[+0x54]
+ * * params[+0x50] / (mass car+0x5BC * params[+0x90] / wheelbase car+0x5C8).
+ *
+ * ROM: 0x800D0894 (80 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_steer_constants(u32 arg0);
 
-/* steer_constants @ 0x800D0894: mechanically ported by port.py */
+/* steer_constants @ 0x800D0894 */
 void pp_steer_constants(u32 arg0)
 {
     {

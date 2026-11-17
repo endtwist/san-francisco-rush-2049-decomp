@@ -1,10 +1,18 @@
-/* game/render/rdl_interp.c — F3DEX2 (NoN.fifo 2.08) display-list
- * interpreter producing a normalized draw list. See rdl.h and docs/065.
+/*
+ * rdl_interp — F3DEX2 (NoN.fifo 2.08) display-list interpreter producing a
+ * normalized draw list; see rdl.h.
  *
- * Conventions (gbi.h, F3DEX_GBI_2; N64 row-vector matrices):
+ * Reads the display list from a big-endian RDRAM image, executes the RSP
+ * commands (matrices, vertex loads with lighting and fog, triangles, texture
+ * and combiner state, rectangles) and records each draw with its transformed
+ * vertices, RDP state, texture references and the object it came from.
+ *
+ * Conventions (F3DEX_GBI_2; N64 row-vector matrices):
  *   clip = v * MV * P ; MV/P are s15.16 Mtx (16 s16 int halves, 16 u16 fracs).
- *   Rush 2049 multiplies the camera into P (DA380007 load P, DA380005 mul P;
- *   docs/053), so MV maps model -> world and `world` = v * MV.
+ *   Rush 2049 multiplies the camera into P (0xDA380007 loads P, 0xDA380005
+ *   multiplies P), so MV maps model -> world and `world` = v * MV.
+ *
+ * ROM: none (C helper)
  */
 #include "rdl.h"
 #include "rdl_internal.h"
@@ -91,7 +99,7 @@ static RdlVertex *push_verts(RdlCtx *c, uint32_t n)
     RdlVertex *v = grow(f->verts, &f->cap_verts, f->nverts + n, sizeof *v);
     if (!v) return NULL;
     f->verts = v;
-    /* per-vertex transform provenance (docs/065 sec. 17), parallel arrays */
+    /* per-vertex transform provenance, parallel arrays */
     if (f->nverts + n > f->cap_vaux) {
         uint32_t cap = f->cap_verts;
         float (*m)[3] = realloc(f->vmodel, cap * sizeof *m);
@@ -233,7 +241,7 @@ static void fb_pos(const RdlCtx *c, const float clip[4], float out[4])
     out[3] = w;
 }
 
-/* Instance identity of the innermost DL call (docs/065 sec. 17). */
+/* Instance identity of the innermost DL call. */
 static void inst_enter(RdlCtx *c, int depth, uint32_t key)
 {
     uint32_t h = (key * 2654435761u) >> 20 & (RDL_INST_HASH - 1);
@@ -322,7 +330,7 @@ static void load_vertices(RdlCtx *c, uint32_t addr, int n, int v0)
                  * convention gSPTexture((w-1)<<6) for a w-texel sphere map:
                  * n.x in [-1,1] spans (scale/64) texels, i.e. s10.5 =
                  * (n.x+1) * 2^14 * scale/2^16 / ... -> (n.x+1)*16384. Checked
-                 * visually on the CARnSHEEN layers (boot_8s pair, docs/065). */
+                 * visually on the CARnSHEEN layers (boot_8s pair). */
                 if (c->geom & RDL_G_TEXTURE_GEN_LINEAR) {
                     sc = acosf(-lx) * 325.94931f * 32.f; tc = acosf(-ly) * 325.94931f * 32.f;
                 } else {
@@ -545,7 +553,7 @@ int rdl_run_frame(const RdlParams *p, RdlFrame *f)
     c->tex_sc = c->tex_tc = 1.f;
     c->vp_scale[0] = 160 * 4; c->vp_scale[1] = 120 * 4; c->vp_trans[0] = 160 * 4; c->vp_trans[1] = 120 * 4;
     c->state_dirty = 1;
-    /* object identity (docs/065 sec. 6): caller map, else the track-scene draw
+    /* object identity: caller map, else the track-scene draw
      * driver tables; the OBHD scan only on request (build_objects & 2) */
     if ((p->build_objects & 2) && !(p->objmap && p->no_scan)) rdl_scan_objects(p->rdram, p->rdram_size, f);
     if (p->objmap && p->nobjmap) rdl_object_apply_map(c, p->objmap, p->nobjmap);
@@ -681,7 +689,7 @@ int rdl_run_frame(const RdlParams *p, RdlFrame *f)
             if (pr & 4) {                      /* projection */
                 if (pr & 2) {
                     memcpy(c->proj, m, sizeof m);
-                    memcpy(c->pload, m, sizeof m);   /* sec. 17: proj = pmul * pload */
+                    memcpy(c->pload, m, sizeof m);   /* proj = pmul * pload */
                     for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) c->pmul[i][j] = i == j;
                     c->pmul_n = 0;
                 } else {
@@ -720,7 +728,7 @@ int rdl_run_frame(const RdlParams *p, RdlFrame *f)
                     ci = new_call(c, tgt, oi, ol, at);
                 }
             }
-            /* instance identity (sec. 17): object record when identified, else the target */
+            /* instance identity: object record when identified, else the target */
             uint32_t ikey = ci >= 0 && f->calls[ci].object_idx >= 0 ? f->objects[f->calls[ci].object_idx].entry
                                                                     : tgt | 0x80000000u;
             if (push) {
@@ -748,7 +756,7 @@ int rdl_run_frame(const RdlParams *p, RdlFrame *f)
         enddl:
             if (c->call_depth == 0) goto done;
             c->call_depth--;
-            c->xf_dirty = 1;   /* sec. 17: back in the parent instance */
+            c->xf_dirty = 1;   /* back in the parent instance */
             pc = c->ret[c->call_depth];
             if (c->call_idx[c->call_depth] >= 0) c->state_dirty = 1;   /* call edge */
             c->call_idx[c->call_depth] = -1;

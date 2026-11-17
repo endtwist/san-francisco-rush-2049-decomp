@@ -2637,7 +2637,7 @@
 "sites_executed": 12,
 "sites_total": 12,
 "src": "game/render/rgba5551_lerp.c",
-"src_sha": "9b1f09a0a4ee077356b2824058cb06860324338addefbd4054d89367d793aefa"
+"src_sha": "8bf6e3c8985fe43e4d2e0d2291424b49c1bd7966de538d073b69fab7aca9698f"
 },
 "s3dHandle": {
 "code_lines": 108,
@@ -6687,7 +6687,7 @@
 "sites_executed": 407,
 "sites_total": 407,
 "src": "game/render/video_options_draw.c",
-"src_sha": "6b4143b0d0812226d92d21848ab62acdeb7efb24ee8973907ddf1bc9590a19ad"
+"src_sha": "9774970e0bb1aaeef02e20e7564d3056398f4a064c1c272082e1ec070f0336fc"
 },
 "voiceAllocate": {
 "code_lines": 108,

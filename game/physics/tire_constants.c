@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : track_preview_handler
- *   ROM addr : 0x800D08E4   size: 260 bytes   image: game (0x80086A50)
- *   subsystem: track
- *   source   : SFRush2049-decomp/src/blob/track_preview_handler.c (byte-matched; lock src/blob/track_preview_handler.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/tire_constants.c (see docs/058). */
+/*
+ * tire_constants — fills in the derived constants of one tire descriptor.
+ *
+ * m is the car body and tdes the tire (Cstiff and Cfmax already set); otw is
+ * a weight-distribution factor. Zforce (static load) = load * otw / wheelbase
+ * * 0.5, then Afmax = 3 * Cfmax * Zforce / Cstiff, the cubic friction-curve
+ * coefficients k1, k2, k3, l2, l3, and m1..m4 (m1 = 4.16 / Cfmax). patchy
+ * is cleared. The coefficient names follow the arcade tire model.
+ *
+ * ROM: 0x800D08E4 (260 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_tire_constants(u32 m, u32 tdes, f32 otw);
 
-/* track_preview_handler @ 0x800D08E4: mechanically ported by port.py */
+/* track_preview_handler @ 0x800D08E4 */
 void pp_tire_constants(u32 m, u32 tdes, f32 otw)
 {
     {

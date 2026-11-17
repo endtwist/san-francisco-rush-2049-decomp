@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : scene_parent_find
- *   ROM addr : 0x800A7BF8   size: 164 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/func_800A7BF8.c (byte-matched; lock src/blob/func_800A7BF8.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/scene_parent_find.c (see docs/058). */
+/*
+ * scene_parent_find — finds the parent of a scene node.
+ *
+ * Returns the index of the scene node that has `child` in its child chain, or
+ * -1. Searches the nodes 0 to count-1 (count at 0x80156990) in order, checking
+ * each node's first child and then that child's siblings.
+ *
+ * ROM: 0x800A7BF8 (164 bytes)
+ */
 #include "pp_rt.h"
 
 s16 pp_scene_parent_find(s16 child);
 
-/* scene_parent_find @ 0x800A7BF8: mechanically ported by port.py */
 s16 pp_scene_parent_find(s16 child)
 {
     {

@@ -1,15 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : display_list_traverse
- *   ROM addr : 0x800963E8   size: 468 bytes   image: game (0x80086A50)
- *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/display_list_traverse.c (byte-matched; lock src/blob/display_list_traverse.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/display_list_traverse.c (see docs/058). */
+/*
+ * display_list_traverse — walks an N64 display list, recursing into sub-lists.
+ *
+ * Reads 32-bit words from dl until the end-display-list command (0xDF). A
+ * branch/call command (0xDE) has its address resolved (segment nibble cleared,
+ * or 0x80000000 added when the top byte is zero); with flags & 8 an address equal
+ * to `match` is overwritten with `replace`. A call recurses unless flags & 4;
+ * a branch (word0 bit 16 set) continues at the target. A 0xE1 command whose
+ * second word is an address, followed by an opcode 0x04 command, is followed
+ * when flags & 2 (continue there) or flags & 1 (recurse) and skipped otherwise.
+ * Any other command goes to the callback `cb` (if nonzero), which returns its
+ * length in words, else it is skipped as two words.
+ *
+ * ROM: 0x800963E8 (468 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_display_list_traverse(u32 dl, u32 match, u32 replace, s32 flags, u32 cb);
 
-/* display_list_traverse @ 0x800963E8: mechanically ported by port.py */
 void pp_display_list_traverse(u32 dl, u32 match, u32 replace, s32 flags, u32 cb)
 {
     {

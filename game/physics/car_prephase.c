@@ -1,15 +1,25 @@
-/* ============================================================================
- * Rush 2049 — pre-phase (decompiled 1:1 from ROM 0x800E32CC)
- * Runs before the physics pipeline, per car per frame. Computes the engine
- * throttle demand and distributes engine force to the axle accumulators.
- * ==========================================================================*/
-
+/*
+ * car_prephase — per-car pre-phase on the host car struct: engine throttle
+ * and the distribution of drive force to the axles.
+ *
+ * car_steer_torque: the steer-selected ratio from the table at 0x80110EC0
+ * (rows of 6 floats by drive type) times the tune value gives +0x428 and
+ * times the type's +0xA4 gives +0x42C. car_pre_phase: runs the optional
+ * auto-shift sub (when the byte at +0xA is set), input smoothing and the
+ * steer torque, sets +0x41C to the mean rear wheel spin, runs the engine,
+ * then adds the drive force +0x410 to the rear/front axle values (+0x3BC /
+ * +0x3C0): half and half when the gate byte +0x5A8 is clear or the wheel
+ * loads sum below 500, otherwise all to one axle or in proportion to the
+ * loads. Finally +0x4FC and +0x558 are set to twice +0x418.
+ *
+ * ROM: 0x800E32CC (356 bytes)  car_pre_phase
+ * ROM: 0x800E2C70 (80 bytes)  car_steer_torque
+ */
 #include "car_physics.h"
 
 /* 0x800E2C70 — steer → drive geometry (torque table lookup)
  * Table at 0x80110EC0, byte offset driveType*24 + steer*4 (ROM: sll/subu/sll
- * = ×24), i.e. rows of 6 floats {0, 3.1, 1.78, 1.29, 1.0, -3.1}. Upstream
- * used a 14-float (56-byte) row — fixed (docs/041). */
+ * = ×24), i.e. rows of 6 floats {0, 3.1, 1.78, 1.29, 1.0, -3.1}. */
 void car_steer_torque(Car* car)   /* 0x800E2C70 */
 {
     int driveType = car->driveType;             /* lb 9(a0): SIGNED byte */
@@ -29,10 +39,8 @@ void car_input_smooth(Car* car);   /* 0x800E2F00 */
 /* 0x800E31D4 — optional sub (gated on car->byte_A) */
 void car_pre_sub(Car* car);        /* 0x800E31D4 */
 
-/* 0x800E32CC — the pre-phase. gamecore rewrite 1:1 from the ROM
- * disassembly 0x800E32CC..0x800E3424 (docs/041). Upstream wrote the wheel
- * average to +0x418 (engB) instead of +0x41C (engB2), dropped the two
- * single-axle branches and the +0x4FC/+0x558 tail. */
+/* 0x800E32CC — the pre-phase (ROM code 0x800E32CC..0x800E3424). The wheel
+ * average goes to +0x41C (engB2); the tail sets +0x4FC and +0x558. */
 void car_pre_phase(Car* car)   /* 0x800E32CC */
 {
     float f0, f2, f12, f14;
@@ -71,4 +79,4 @@ void car_pre_phase(Car* car)   /* 0x800E32CC */
     *(float*)((char*)car + 0x558) = f0;
 }
 
-/* Phase B 0x800E23A4: game/physics/pa_phase_b.c (mirror hand port, docs/067). */
+/* Phase B 0x800E23A4: game/physics/pa_phase_b.c (mirror port). */

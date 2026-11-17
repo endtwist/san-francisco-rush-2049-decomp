@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : xform_alloc
- *   ROM addr : 0x800A7D6C   size: 132 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800A7D6C.c (byte-matched; lock src/blob/func_800A7D6C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/xform_alloc.c (see docs/058). */
+/*
+ * xform_alloc — allocates a transform record from the pool.
+ *
+ * Takes the next 48-byte transform record from the pool at 0x8015F740. The
+ * count at 0x80156BAC is incremented first and used as the index, and the
+ * high-water mark 0x80156BD0 follows it. The record's position (+36..+44) is
+ * zeroed and the 36-byte identity matrix at 0x8011418C is copied into it
+ * (through 0x8008D6B0). Returns the record's address.
+ *
+ * ROM: 0x800A7D6C (132 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_xform_alloc(void);
 
-/* xform_alloc @ 0x800A7D6C: mechanically ported by port.py */
 u32 pp_xform_alloc(void)
 {
     {

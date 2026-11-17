@@ -1,15 +1,24 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : whatslips
- *   ROM addr : 0x800E2AC4   size: 428 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/groups/codex_physics_clutch/group.c (byte-matched; lock src/blob/groups/codex_physics_clutch/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/whatslips.c (see docs/058). */
+/*
+ * whatslips — clutch and engine speed step.
+ *
+ * Works out the clutch torque limit from the clutch pedal (zero above 0.8,
+ * else (0.8 - clutch) * 1.25 * params clutchmaxt, scaled by the tuning clutch
+ * gain) and decides whether the engine is slipping against the driveline
+ * (engine speed above clutch speed = driveshaft speed * total ratio). With
+ * the clutch fully out or in neutral it frees the engine: no clutch torque,
+ * engine speed integrated from engine torque alone. Otherwise it applies the
+ * clutch torque (positive while slipping, negative when not), and locks the
+ * engine speed to the clutch speed when one step would cross it. It also
+ * stores the effective driveline inverse inertia and the torque passed to the
+ * driveline. Engine speed is never allowed below 1000 rpm.
+ *
+ * ROM: 0x800E2AC4 (428 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_whatslips(u32 m);
 
-/* whatslips @ 0x800E2AC4: mechanically ported by port.py */
+/* whatslips @ 0x800E2AC4 */
 void pp_whatslips(u32 m)
 {
     {

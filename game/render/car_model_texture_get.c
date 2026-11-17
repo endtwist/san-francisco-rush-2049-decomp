@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_model_texture_get
- *   ROM addr : 0x80092B80   size: 72 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_80092B80.c (byte-matched; lock src/blob/func_80092B80.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/car_model_texture_get.c (see docs/058). */
+/*
+ * car_model_texture_get — returns the texture id of a car's model.
+ *
+ * For kind 13 it returns the fixed entry at 0x801428FA, otherwise the u16
+ * entry of the table at 0x801427C0 for player * 3.
+ *
+ * ROM: 0x80092B80 (72 bytes)
+ */
 #include "pp_rt.h"
 
 u16 pp_car_model_texture_get(s16 arg0, u8 arg1);
 
-/* car_model_texture_get @ 0x80092B80: mechanically ported by port.py */
+/* car_model_texture_get @ 0x80092B80 */
 u16 pp_car_model_texture_get(s16 arg0, u8 arg1)
 {
     {

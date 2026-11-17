@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : transmission
- *   ROM addr : 0x800E2C70   size: 80 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/func_800E2C70.c (byte-matched; lock src/blob/func_800E2C70.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/transmission.c (see docs/058). */
+/*
+ * transmission — sets the gear ratio and total drive ratio of a car.
+ *
+ * ratio (car+0x428) = params[+0x0C] * the entry of the gear-ratio table at
+ * 0x80110EC0 for the current gear (s16 +0x3F4) and the transmission type
+ * byte (+9); total ratio (+0x42C) = params[+0xA4] (final drive) * ratio.
+ *
+ * ROM: 0x800E2C70 (80 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_transmission(u32 arg0);
 
-/* transmission @ 0x800E2C70: mechanically ported by port.py */
+/* transmission @ 0x800E2C70 */
 void pp_transmission(u32 arg0)
 {
     {

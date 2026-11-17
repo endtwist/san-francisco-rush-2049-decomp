@@ -1,61 +1,27 @@
-/* game/physics/pa_face_contact.c — 0x800C5644 (3520 bytes): car body vs
- * one collision face, called by the wall pre-pass 0x800C6404 for every
- * nearby face and by itself (docs/067 sec. 10). The decomp labels it
- * "camera_play_script"; it is not camera code.
+/*
+ * phys_face_contact — tests a car's body box against one collision face and records the deepest contact.
  *
- * Args (o32, as 0x800C6404 passes them: a0 car, a1 face, a2 the pre-pass's
- * 48-byte contact record "hit"): car, face (24-byte collision face: u16 +0
- * flags (& 15 = type), u16 +2 (& 15 = vertex count n), s16 +4 [9] basis,
- * u16 +22 index-list offset), hit (+0 face, +4 basis[9], s16 +40 corner,
- * s16 +42 edge, f32 +44 depth).
+ * Takes the car, a 24-byte collision face and the 48-byte contact record "hit"
+ * that the wall pre-pass shares between faces. Vertex 0 of the face is the origin
+ * of face space. The four body corners (car+0x274) are taken into face space; a
+ * second set, pushed along the car's up axis (by -3 for face types 5 and 6, else
+ * -4.5 or -0.5 depending on how upright the face is against the car), completes an
+ * 8-corner box. Each of the 8 box edges (table at 0x801174CC) that crosses the face plane is
+ * clipped against the face outline, and the deepest one whose moving corner heads
+ * into the face wins.
+ * Faces of type 4, 7 and 3 are triggers instead of surfaces (armed only when the
+ * car's race record has +0x358 and +0x359 clear and car+0x6C4 is -1): type 4 sets
+ * car+0x640 (and in game modes 4 and 6 calls 0x803914B4); type 7 sets car+0x6CD and
+ * starts a respawn; type 3 does the same, plays sound 21 for a local player when
+ * sound is on, and returns at its first clipped edge.
+ * A winning contact is stored in hit when hit is empty. Otherwise the shallower of
+ * the two is applied (phys_contact_apply) and the function calls itself for the
+ * other, so at most one face stays pending.
+ * The stack frame mirrors the ROM's, so the callees (which run at the ROM's sp)
+ * see the same stack contents.
  *
- *  1. 0x800AD5D0([0x80152568] + face+22, n, idx) unpacks the n vertex
- *     indices; vertex 0 (8-byte record of [0x8015201C]: s16 x,y,z, u16 w with
- *     5-bit fractions) decoded to org = ((c << 5) + frac) * 1/32;
- *     0x800AD650(face+4 -> mtx) the face basis (s16 / 16384).
- *  2. the four body corners car+0x274 + 12*W[i] (W = s8 0x801174C4[i])
- *     minus org, into face space: pts[0..3] = 0x800A61B0(d, mtx).
- *  3. scale = -3 for type 5/6, else -4.5 if mtx row 1 . car up (car+0x2F8)
- *     < [0x80123F8C], else -0.5; d = 0x800A61B0(car up, mtx);
- *     pts[4+i] = d * scale + pts[i] (the corners pushed along the up axis).
- *  4. edges e = 0..7 of the box (s8 table 0x801174CC: ka = [e], kb = [e+8])
- *     with pts[ka].y * pts[kb].y < 0 (crossing the face plane): on the first
- *     one the face outline is decoded lazily into pv[n-1..1] (x, z of each
- *     vertex, absolute, as the ROM does); the crossing point h is clipped
- *     against the outline (edge 0 from (0,0) to pv[1].x, edges k = 2..n-1,
- *     the closing edge) and the smallest edge parameter t kept; an outside
- *     point skips the edge.
- *     Types 4 / 7 / 3 are triggers for the car's slot (s16 car+0x7C6) if its
- *     record (0x80152818 + 952*slot) +0x359 == 0, +0x358 == 0 and s16
- *     car+0x6C4 == -1: 4 -> 0x803914B4((s8)slot, (s8)slot, -1, (s8)slot) in
- *     modes 4/6 ([0x8014A110]), car+0x640 = 1; 7 -> car+0x6CD = 1,
- *     0x800C54F0(slot, 1); 3 -> the same, then 0x80092360(21, 0, 1, 2) if
- *     u8 0x80153E8F[8*slot] == 6 and s8 [0x8010FFC0] != 0, and RETURN (type 3
- *     returns at its first clipped edge even when the trigger is not armed).
- *     Other types: depth = |t * dy|; deeper than best and the moving corner
- *     (ka if -da/db < 1 else kb; its motion car+0x274 - car+0x2A4 at W[k],
- *     W read with k up to 7 as the ROM does) heading into the face
- *     (0x800A61B0(motion, mtx).y < 0): best = depth, beste = e, bestk = k.
- *  5. bestk >= 0: hit empty -> hit = {face, mtx (0x8008D6B0 copy), bestk,
- *     beste, best}. hit holds a shallower face -> 0x800C36A0(car, hit) applies
- *     it, hit.face = 0, recurse on this face. Otherwise store this face,
- *     apply it, hit.face = 0 and recurse on the old face.
- * 0x800C36A0 is IPA in the ROM (car in s1, hit in s2; capture_maps.txt).
- * 1/32, -3, -4.5, -0.5, 1, 21/0/1/2, 952 are ROM immediates; the threshold
- * 0x80123F8C and every table come from the mirror.
- *
- * Frame: ROM-exact (addiu sp,-608, PP_FRAME_ROM), locals at the ROM's
- * offsets so the ROM callees (and the recursive call) run at the ROM's sp
- * and see the same stack: idx 568, org 552, d 540, pts[8] 444 (+12 each),
- * pv[16] 316 (+8), mtx 280, conv 276, ka/kb spills 272/268, k 264, best
- * 256, da 252, db 248, dx 240, dz/scale 236, bestk 220, beste 216, hx 204,
- * hz 200, old 188, dy 148. Values the ROM keeps in memory are re-read from
- * there. The ROM also spills car/face/hit into the CALLER's home slots
- * (sp+608/612/616 = entry sp+0/4/8) and reads them back unchanged (nothing
- * can write them meanwhile); the port keeps them in C variables instead,
- * because the C pre-pass 0x800C6404 has a packed frame whose contact record
- * starts at its sp (the ROM's caller home slots are outside the compared
- * frame, docs/067 sec. 2: FRAME). */
+ * ROM: 0x800C5644 (3520 bytes)
+ */
 #include "physics/physai.h"
 
 #define FC_IDX_BASE   0x80152568u  /* u32: base of the packed vertex-index lists */

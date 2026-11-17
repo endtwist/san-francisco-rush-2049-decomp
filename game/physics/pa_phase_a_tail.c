@@ -1,21 +1,17 @@
-/* game/physics/pa_phase_a_tail.c — 0x800CED3C (816 bytes): car-vs-car
- * contact test, the tail of phase A and called by the sim step for cars not
- * stepped this tick (docs/067). Was "phase_a_tail" (a GC_STUB); the
- * generated port carries the misattributed name menu_audio_settings.
+/*
+ * phys_phase_a_tail — car-vs-car contact test at the end of phase A.
  *
- *   return if (s8 [0x8017A4D8] && mode [0x8014A110] != 1), if car+0x7EA == 0,
- *   or if mode == 2.
- *   for every later car o (car + 0x808 .. < 0x8014D280, the 6-car array end)
- *   with s16 o+0x7C8 and s8 o+0x7EA set:
- *     d = pos car+0x794 - pos o+0x794 ; l = 0 + dx² + dy² + dz²
- *     skip if l > (radius car+0x654 + radius o+0x654)²
- *     for each of the 4 corners c of car (car+0xF4 + 12k):
- *       p = M(car)·c (0x8009E820, basis car+0x7A0) + pos(car) - pos(o)
- *       q = M(o)ᵀ·p (0x800A61B0, basis o+0x7A0)
- *       0x800CEC8C(o, &q, 5.0) -> 0x800CE358(car, car, o, &d, &q, 5.0); return
- *     the same with the roles swapped (o's corners in car's frame):
- *       -> 0x800CE358(car, o, car, &d, &q, 5.0); return
- * 5.0 is a ROM immediate; the end address is the ROM's lui/addiu constant. */
+ * Also called by the sim step for cars not stepped this tick. Returns at once if
+ * the lock byte at 0x8017A4D8 is set and game_mode is not 1, if car+0x7EA is 0, or
+ * if game_mode is 2. Otherwise, for every later car in the six-car array (ending
+ * at 0x8014D280) that has car+0x7C8 and +0x7EA set, and whose bounding spheres
+ * (radius car+0x654) overlap, it takes each of the four body corners of this car
+ * into the other car's frame and calls PointInBody; the first corner inside calls
+ * setFBCollisionForce and ends the test. The same is then tried with the roles
+ * swapped. The 5.0 passed to both is a ROM immediate.
+ *
+ * ROM: 0x800CED3C (816 bytes)
+ */
 #include "physics/physai.h"
 
 #define G_TAIL_LOCK  0x8017A4D8u

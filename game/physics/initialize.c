@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : initialize
- *   ROM addr : 0x800D1004   size: 440 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800D1004.c (byte-matched; lock src/blob/func_800D1004.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/initialize.c (see docs/058). */
+/*
+ * initialize — resets a car's dynamic state for a new run.
+ *
+ * Takes the car. Zeroes velocities, forces and several scalar fields, loads a
+ * few constants from 0x80124160-0x80124168, builds the identity orientation at
+ * car+748 (when the byte at 0x801427A1 is set the diagonal is scaled by the
+ * constant at 0x80124168), then calls carsetup, init_road and init_collision.
+ * Finally it resets fields of the car's race record (0x80152818 + slot*952: +902
+ * is set to 800, the others to 0).
+ *
+ * ROM: 0x800D1004 (440 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_initialize(u32 car);
 
-/* initialize @ 0x800D1004: mechanically ported by port.py */
 void pp_initialize(u32 car)
 {
     {

@@ -1,10 +1,13 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : physics_velocity_integrate_e
- *   ROM addr : 0x8008BC94   size: 264 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/groups/scene_node_orient_place/group.c (byte-matched; lock src/blob/groups/scene_node_orient_place/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/physics_velocity_integrate_e.c (see docs/058). */
+/*
+ * physics_velocity_integrate_e — updates the fifth car effect slot from the speed and a car flag.
+ *
+ * Slot callback installed by car_part_slots_init, called with the slot and an enable
+ * halfword. The effect is flagged on when speed is at least 21 and bit 0x2000 of the record flags (+232) is set. It then calls physics_velocity_integrate_a (a static copy is in this
+ * file) with effect id 194, at record +212 minus the constant at 0x80123898, y = record +216 plus twice the value at car+1348, z = record +220. The shared flicker animation and the
+ * helper copies are described in physics_velocity_integrate_a.c.
+ *
+ * ROM: 0x8008BC94 (264 bytes)
+ */
 #include "pp_rt.h"
 
 static s32 pp_visual_show_set(s32 flag, u32 obj);
@@ -15,7 +18,7 @@ static void pp_scene_node_orient_place(s32 idx, f32 x, f32 y, f32 z, f32 nx, f32
 static void pp_physics_velocity_integrate_a(u32 ipa_s1, s32 arg1, s32 ipa_s2, f32 ipa_f20, f32 ipa_f22, f32 ipa_f24, s16 arg0);
 void pp_physics_velocity_integrate_e(u32 arg0, s16 arg1);
 
-static /* model_bounds_calc @ 0x8008B26C: mechanically ported by port.py */
+static
 s32 pp_visual_show_set(s32 flag, u32 obj)
 {
     {
@@ -31,7 +34,7 @@ s32 pp_visual_show_set(s32 flag, u32 obj)
     }
 }
 
-static /* rand @ 0x00000000: mechanically ported by port.py */
+static
 s32 pp_rand(void)
 {
     {
@@ -40,7 +43,7 @@ s32 pp_rand(void)
     }
 }
 
-static /* Random @ 0x00000000: mechanically ported by port.py */
+static
 f32 pp_Random(f32 max)
 {
     {
@@ -50,7 +53,7 @@ f32 pp_Random(f32 max)
     }
 }
 
-static /* model_mat @ 0x00000000: mechanically ported by port.py */
+static
 u32 pp_model_mat(s16 idx)
 {
     {
@@ -58,7 +61,7 @@ u32 pp_model_mat(s16 idx)
     }
 }
 
-static /* scene_node_orient_place @ 0x8008B640: mechanically ported by port.py */
+static
 void pp_scene_node_orient_place(s32 idx, f32 x, f32 y, f32 z, f32 nx, f32 ny, f32 nz)
 {
     {
@@ -74,7 +77,7 @@ void pp_scene_node_orient_place(s32 idx, f32 x, f32 y, f32 z, f32 nx, f32 ny, f3
     }
 }
 
-static /* physics_velocity_integrate_a @ 0x8008B69C: mechanically ported by port.py */
+static
 void pp_physics_velocity_integrate_a(u32 ipa_s1, s32 arg1, s32 ipa_s2, f32 ipa_f20, f32 ipa_f22, f32 ipa_f24, s16 arg0)
 {
     {
@@ -140,7 +143,6 @@ reload:
     }
 }
 
-/* physics_velocity_integrate_e @ 0x8008BC94: mechanically ported by port.py */
 void pp_physics_velocity_integrate_e(u32 arg0, s16 arg1)
 {
     {

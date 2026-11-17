@@ -1,15 +1,24 @@
-/* wave-2 ui (docs/040 A.2/B.4 behavioural identity; game/tests/oracle_ui/STATUS.md)
- *   function : debug_collision
- *   ROM addr : 0x800FD024   size: 532 bytes   image: game
- *   source   : SFRush2049-decomp/cloud/work/ipa-groups/codex_state_caller_a166/caller.c : debug_collision (attempt, slice)
- *   oracle   : PASS 12/12 differentials on game/tests/oracle_ui/test/cases.txt
- * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
- * hand override in game/physics/). Do not edit: fix the override. */
+/*
+ * debug_collision — the attract-mode state: runs the demo race and decides
+ * what follows it.
+ *
+ * On the first call it creates the on-screen element 0x80114150, schedules
+ * a tick of 30 and steps a counter (0x80114158, 0..5) that sets 0x80138660
+ * to 1 when it wraps (at 5 if 0x80156994 is clear). Every call runs the
+ * demo race. When the demo has finished (0x80157244 and 0x80114154), it
+ * removes the element, ends the demo and sets the next state (0x801174B8)
+ * to 4. A press of a button (0x8015694C bits 0-2, or the deadline) does
+ * the same, except that counter 5 with a passed deadline selects state 2;
+ * otherwise state 4, and with bit 0 pressed 0x801174BC is set to 16.
+ * The name is the original's; nothing here is collision related.
+ *
+ * ROM: 0x800FD024 (532 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_debug_collision(void);
 
-/* debug_collision @ 0x800FD024: mechanically ported by port.py */
+
 void pp_debug_collision(void)
 {
     {

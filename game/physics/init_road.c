@@ -1,15 +1,23 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : menu_control_settings
- *   ROM addr : 0x800CF374   size: 656 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/menu_control_settings.c (byte-matched; lock src/blob/menu_control_settings.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/init_road.c (see docs/058). */
+/*
+ * init_road — places a car at its start position and resets its per-wheel road state.
+ *
+ * Takes the car. Copies the start orientation (car+1760) to the live orientation
+ * (car+748), to the second copy at car+1952 and to the car's race record
+ * (0x80152818 + slot*952 + 44); when the byte at 0x801427A1 is set it also
+ * re-normalises the orientation. The world position (car+556) is the start
+ * position (car+1748) plus the start offset (car+1796) rotated by the orientation;
+ * it is copied to car+1940, car+1868 and the record's +8. For each of the four
+ * wheels it then builds the world positions of the tire and body corners (rotated
+ * corner offset plus the car position, with the body corner copied to its
+ * "last" slot), zeroes suspension compression, tire compression, road boost and
+ * sound flags, and sets the road code to 8 (airborne).
+ *
+ * ROM: 0x800CF374 (656 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_init_road(u32 m);
 
-/* menu_control_settings @ 0x800CF374: mechanically ported by port.py */
 void pp_init_road(u32 m)
 {
     PP_FRAME(_fp, 16);

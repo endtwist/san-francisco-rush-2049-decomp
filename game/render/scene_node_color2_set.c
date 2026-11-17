@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : scene_node_color2_set
- *   ROM addr : 0x80092BC8   size: 44 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_80092BC8.c (byte-matched; lock src/blob/func_80092BC8.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/scene_node_color2_set.c (see docs/058). */
+/*
+ * scene_node_color2_set — stores a second colour word in a scene node.
+ *
+ * Copies the 32-bit value at *src into offset 0x40 of scene node idx
+ * (68-byte records at 0x8012E700). scene_node_color_set writes offset 0x3C.
+ *
+ * ROM: 0x80092BC8 (44 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_scene_node_color2_set(s16 arg0, u32 arg1);
 
-/* scene_node_color2_set @ 0x80092BC8: mechanically ported by port.py */
 void pp_scene_node_color2_set(s16 arg0, u32 arg1)
 {
     {

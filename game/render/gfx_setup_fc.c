@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : gfx_setup_fc
- *   ROM addr : 0x8009EB10   size: 168 bytes   image: game (0x80086A50)
- *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/gfx_setup_fc.c (byte-matched; lock src/blob/gfx_setup_fc.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/gfx_setup_fc.c (see docs/058). */
+/*
+ * gfx_setup_fc — rotates three float triples in their x/z components.
+ *
+ * For `angle` beyond +-0.001 rad, each of the three 12-byte vectors at `uv`
+ * gets (x, z) replaced by (x*cos + z*sin, z*cos - x*sin); y is untouched.
+ * Smaller angles leave the vectors alone.
+ *
+ * ROM: 0x8009EB10 (168 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_gfx_setup_fc(f32 angle, u32 uv);
 
-/* gfx_setup_fc @ 0x8009EB10: mechanically ported by port.py */
 void pp_gfx_setup_fc(f32 angle, u32 uv)
 {
     {

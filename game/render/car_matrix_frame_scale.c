@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_matrix_frame_scale
- *   ROM addr : 0x800E8CB8   size: 152 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/groups/View3Cam/group.c (byte-matched; lock src/blob/groups/View3Cam/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/car_matrix_frame_scale.c (see docs/058). */
+/*
+ * car_matrix_frame_scale — poses a car's scene node from a matrix, with a y squash.
+ *
+ * Converts mat to a 3x3 (math_utility 0x8008D6B0). If the byte at 0x801613AB is
+ * nonzero, the y components (elements 1, 4, 7) are multiplied by the entry of
+ * the table at 0x801106C0 for that value. When the car has a scene node
+ * (word at car+244 not negative) it sets the node's pose from position vel and
+ * the matrix.
+ *
+ * ROM: 0x800E8CB8 (152 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_car_matrix_frame_scale(u32 car, u32 vel, u32 mat);
 
-/* car_matrix_frame_scale @ 0x800E8CB8: mechanically ported by port.py */
+/* car_matrix_frame_scale @ 0x800E8CB8 */
 void pp_car_matrix_frame_scale(u32 car, u32 vel, u32 mat)
 {
     PP_FRAME(_fp, 40);

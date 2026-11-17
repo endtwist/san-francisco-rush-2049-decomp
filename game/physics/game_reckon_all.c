@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : battle_mode_setup
- *   ROM addr : 0x800D4EF4   size: 348 bytes   image: game (0x80086A50)
- *   subsystem: battle
- *   source   : SFRush2049-decomp/src/blob/battle_mode_setup.c (byte-matched; lock src/blob/battle_mode_setup.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/game_reckon_all.c (see docs/058). */
+/*
+ * game_reckon_all — dead-reckons all six cars to a given time.
+ *
+ * For each of the six cars that are in the game with state below 2:
+ * deltime = (time - last time) * the car's time fudge; the reckoned
+ * position (+1940) is the position plus velocity * deltime, the reckoned
+ * orientation (+1952) is the orientation rotated by the angular velocity
+ * * deltime.
+ *
+ * ROM: 0x800D4EF4 (348 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_game_reckon_all(f32 time);
 
-/* battle_mode_setup @ 0x800D4EF4: mechanically ported by port.py */
+
 void pp_game_reckon_all(f32 time)
 {
     PP_FRAME(_fp, 16);

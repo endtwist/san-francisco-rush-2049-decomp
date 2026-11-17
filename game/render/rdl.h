@@ -1,25 +1,20 @@
-/* game/render/rdl.h — high-level F3DEX2 display-list interpreter
- * ("RDL" = render draw list). Phase-1 prototype of the renderer lane
- * (docs/065, docs/056 sec. 9 "Graphics: high-level translation").
+/*
+ * rdl — high-level F3DEX2 display-list interpreter ("RDL" = render draw list).
  *
- * Input : a big-endian 8 MB RDRAM image (gamecore's gc_rdram layout, or a
- *         de-swapped emulator dump) + the address of a frame display list
- *         (OSTask.data_ptr of the game's gfx task).
- * Output: a normalized draw list — triangles with clip-space + world-space
- *         positions, texel-space ST, shade colour, fog; per draw the full
- *         RDP state (combiner, othermode, colours, tiles), texture
- *         references (decoded from an emulated 4 KB TMEM, keyed), and the
- *         object (OBHD name + LOD) the geometry came from.
+ * Input: a big-endian 8 MB RDRAM image plus the address of a frame display list
+ * (OSTask.data_ptr of the game's gfx task). Output: a normalized draw list:
+ * triangles with clip-space and world-space positions, texel-space ST, shade
+ * colour and fog; per draw the full RDP state (combiner, othermode, colours,
+ * tiles), texture references (decoded from an emulated 4 KB TMEM, keyed), and
+ * the object (OBHD name and LOD) the geometry came from.
  *
  * The microcode is stock F3DEX2.NoN.fifo 2.08 (ucode text XXH3 =
- * 0x4C12DAE0534D7135, data = 0x3BE3FAD9073FEB78: both match RT64's GBI
- * database entry F3DEX2_NON_FIFO_2_08; docs/065 sec. 2), so the command
- * semantics below are standard GBI (gbi.h F3DEX_GBI_2).
+ * 0x4C12DAE0534D7135, data = 0x3BE3FAD9073FEB78; both match RT64's GBI database
+ * entry F3DEX2_NON_FIFO_2_08), so the command semantics are standard GBI
+ * (F3DEX_GBI_2). Nothing here is ROM-derived data: every table the interpreter
+ * uses (OBHD catalog, matrices, vertices, textures) is read from the RDRAM image.
  *
- * Nothing here is ROM-derived data: every table the interpreter uses (OBHD
- * catalog, matrices, vertices, textures) is read from the RDRAM image.
- * Evidence level of this module: V1 (structural agreement with emulator
- * frames + independent walkers; docs/065 sec. 8).
+ * ROM: none (C helper)
  */
 #ifndef GC_RENDER_RDL_H
 #define GC_RENDER_RDL_H
@@ -39,7 +34,7 @@ typedef struct {
     float clip[4];   /* N64 clip space: v * MV * P (row vectors), z in [-w,w]   */
     float pos[4];    /* framebuffer clip space: viewport applied, x/w,y/w in
                         [-1,1] over the colour image (y up), z' = (z+w)/2       */
-    float world[3];  /* v * MV (MV = model->world in this game, docs/053)      */
+    float world[3];  /* v * MV (MV = model->world in this game)      */
     float st[2];     /* texel units after G_TEXTURE scale (before tile shift /
                         uls); rects: texel coords of the corner                 */
     uint8_t rgba[4]; /* shade colour (vertex colour or lit); a = fog when G_FOG */
@@ -52,12 +47,12 @@ typedef struct {
 } RdlTile;
 
 typedef struct {
-    uint64_t key;        /* docs/062 texture key (first 8 bytes of SHA-256 of
-                            the canonical tile image), shared with tools/content */
+    uint64_t key;        /* texture key (first 8 bytes of SHA-256 of the
+                            canonical tile image)                               */
     uint32_t src;        /* RDRAM address the covering TMEM load read from     */
     uint32_t tlut_src;   /* RDRAM address of the TLUT load (CI), else 0        */
     uint32_t rice_crc;   /* Rice CalculateRDRAMCRC over the source rows (cross-
-                            reference with Rice dumps / tools/content manifests) */
+                            reference with Rice texture dumps)                   */
     uint16_t w, h;       /* effective dims (2^mask on wrapped axes, else tile) */
     uint8_t fmt, siz;    /* tile G_IM_FMT / G_IM_SIZ                           */
     uint8_t mode_s, mode_t; /* 0 wrap, 1 mirror, 2 clamp (effective)           */
@@ -107,7 +102,7 @@ typedef struct {
     uint8_t  source;          /* RDL_OBJSRC_*: where the identity came from    */
 } RdlObject;
 
-/* Object identity provenance (docs/065 phase 2, sec. 6). */
+/* Object identity provenance. */
 enum {
     RDL_OBJSRC_SCAN   = 1,   /* OBHD-shaped record found by the RDRAM scan
                                 (labelled scaffolding: draw drivers whose DL
@@ -118,12 +113,12 @@ enum {
     RDL_OBJSRC_EMIT   = 3    /* emission time: the G_DLs the decompiled scene
                                 draw driver (render_view -> 0x8009DD88 ->
                                 0x8009C8F0) actually emitted this frame,
-                                rdl_emit_objmap(); docs/065 sec. 15          */
+                                rdl_emit_objmap()                       */
 };
 
 /* One entry of a draw-driver object map: "a G_DL into `stream` draws level
  * `lod` of the model record at `record`" (record +0x00 = NUL-terminated
- * OBJS name, docs/044 model record / docs/050 OBHD). */
+ * OBJS name; the OBHD model record). */
 typedef struct {
     uint32_t stream;
     uint32_t record;
@@ -133,7 +128,7 @@ typedef struct {
 
 /* One G_DL into an identified object stream, with the RSP state the game had
  * set up for it: what a per-object GLB substitute needs to be drawn with the
- * game's own transform, viewport, lights and fog (docs/065 sec. 6). */
+ * game's own transform, viewport, lights and fog. */
 typedef struct {
     int32_t  object_idx;      /* RdlFrame.objects index                        */
     int32_t  lod;
@@ -165,7 +160,7 @@ typedef struct {
     char     first_error[160];
 } RdlStats;
 
-/* Draw-time interpolation support (docs/065 sec. 17). One record per distinct
+/* Draw-time interpolation support. One record per distinct
  * vertex transform state the interpreter used (a new one at every matrix /
  * viewport change and at every DL-call edge): what rdl_blend needs to
  * re-transform a vertex with a blend of two frames' matrices. Presentation
@@ -203,7 +198,7 @@ typedef struct {
     uint16_t    fb_w, fb_h;  /* framebuffer dims used for pos[] (scissor)  */
     /* viewport as last set (s16, 1/4 px) */
     int16_t     vp_scale[4], vp_trans[4];
-    /* --- docs/065 sec. 17 (append-only): per-vertex transform provenance --- */
+    /* --- per-vertex transform provenance (append-only) --- */
     RdlXform   *xforms;  uint32_t nxforms,  cap_xforms;
     float     (*vmodel)[3];   /* per vertex (parallel to verts): model-space x,y,z */
     int32_t    *vxf;          /* per vertex: xforms index, -1 = screen space (rects) */
@@ -218,12 +213,12 @@ typedef struct {
     uint32_t       dl_start;  /* frame DL (virtual 0x80xxxxxx or physical)     */
     int            build_objects; /* object identity: bit0 = draw-driver tables
                                      (track scene nodes + model tables, default),
-                                     bit1 = OBHD RDRAM scan (phase-1 scaffolding) */
+                                     bit1 = OBHD RDRAM scan (scaffolding) */
     int            decode_textures;
     uint32_t       max_cmds;  /* 0 -> 2,000,000                                */
     void          *trace;     /* FILE*: one line per executed command, or NULL */
     int            no_culldl; /* validation: ignore G_CULLDL (walk every object) */
-    /* --- phase 2 (append-only; zero = phase-1 behaviour) --- */
+    /* --- append-only; zero = default behaviour --- */
     float          clip_x_scale;  /* widescreen: x frustum planes at |x| <= k*w for
                                      G_CULLDL and off-screen triangle rejection
                                      (k = target aspect / (4/3); 0 or 1 = N64)  */
@@ -231,7 +226,7 @@ typedef struct {
                                      OBHD scan only fills streams the map lacks */
     uint32_t       nobjmap;
     int            no_scan;       /* with objmap: do not run the OBHD scan at all */
-    /* --- docs/065 sec. 17 (append-only) --- */
+    /* --- append-only --- */
     uint32_t       hud_lo, hud_hi;/* the game's 2D / HUD list [lo, hi) (live build: 0x80124FE8
                                      buffer the frame end called); transform states created
                                      inside a call into it are marked hud (never blended) */
@@ -243,7 +238,7 @@ int  rdl_run_frame(const RdlParams *p, RdlFrame *frame);
 void rdl_frame_free(RdlFrame *frame);
 
 /* OBHD scan (also used by rdl_run_frame when build_objects): every record of
- * the shape docs/017/025/050 describe (NUL-terminated [A-Z0-9_]{2,15} name,
+ * the shape (NUL-terminated [A-Z0-9_]{2,15} name,
  * +0x20 LOD0 stream whose first opcode is a known F3DEX2 command, LOD records
  * of 16 B from +0x1C). Returns the number of records found. */
 uint32_t rdl_scan_objects(const uint8_t *rdram, uint32_t size, RdlFrame *frame);
@@ -254,13 +249,13 @@ int  rdl_find_gfx_tasks(const uint8_t *rdram, uint32_t size, uint32_t out[4]);
 void rdl_task_dl(const uint8_t *rdram, uint32_t task, uint32_t *data_ptr, uint32_t *data_size,
                  uint32_t *ucode, uint32_t *ucode_data);
 
-/* Draw-driver object map for the track scene (docs/044 scene nodes + model
+/* Draw-driver object map for the track scene (scene nodes + model
  * tables): every model record reachable from the scene nodes, all levels.
  * Uses the decompiled LOD select's data layout (game/track/track_render.h).
  * Writes up to `cap` entries, returns the count. rdram is big-endian. */
 uint32_t rdl_driver_track_objmap(const uint8_t *rdram, uint32_t size, RdlObjMapEntry *out, uint32_t cap);
 
-/* Emission-time object identity (docs/065 sec. 15). `dl` is the display list
+/* Emission-time object identity. `dl` is the display list
  * the scene draw driver just emitted (big-endian Gfx words, `dl_bytes` long:
  * in production the bytes between the gfx cursor 0x801497C8 before and after
  * the per-view render_view loop). Every G_DL whose target is a level stream
@@ -272,7 +267,7 @@ uint32_t rdl_driver_track_objmap(const uint8_t *rdram, uint32_t size, RdlObjMapE
 uint32_t rdl_emit_objmap(const uint8_t *rdram, uint32_t size, const uint8_t *dl, uint32_t dl_bytes,
                          RdlObjMapEntry *out, uint32_t cap, uint32_t *ambiguous);
 
-/* Host view parameters for game-side culling (docs/065 sec. 7, widescreen).
+/* Host view parameters for game-side culling (widescreen).
  * The N64 game culls for a 4:3 view in two places: the RSP frustum (G_CULLDL
  * and triangle clip, handled here by RdlParams.clip_x_scale) and the CPU-side
  * per-road-stretch scenery mask (0x8009EBC0, game/track
@@ -297,7 +292,7 @@ int rdl_host_scenery_cull_rom(int vp, const float eye[3], int rom_force_all);
 /* x clip scale for RdlParams.clip_x_scale from the host aspect (>= 1). */
 float rdl_host_clip_x_scale(void);
 
-/* ---- draw-time HLE interpolation (docs/065 sec. 17, rdl_blend.c) ----------
+/* ---- draw-time HLE interpolation (rdl_blend.c) ----------
  * The app keeps the last two interpreted game frames A (older) and B (newer)
  * and draws B with its vertices re-transformed by a blend of the two frames'
  * matrices at the present time t in [0,1] (tick-accumulator fraction):
@@ -348,8 +343,7 @@ enum { RDL_SNAP_2D = 1, RDL_SNAP_FORCED, RDL_SNAP_PROJ_SHAPE, RDL_SNAP_MV_NOT_TR
 int      rdl_blend_snap_reason(const RdlBlendFrame *a, const RdlBlendFrame *b, uint32_t i, const RdlBlendParams *p);
 /* Index of the A state matched to B's state i (-1 none), and whether it snaps. */
 int32_t  rdl_blend_matched(const RdlBlendFrame *b, uint32_t i, int *snap);
-/* Endpoint proof on a matched pair (tools/render/test_blend.c, the app's
- * RUSH_SELFTEST=hleinterp):
+/* Endpoint proof on a matched pair (the blend self-test):
  *   t1_*: rdl_blend_verts(t = 1) vs `packed_b_verts` (the RDLF vertex section
  *         rdl_pack_frame wrote for B; NULL = B's own vertices): bytes differing;
  *   t0_*: rdl_blend_verts(t = 0) vs frame A, over every matched, unsnapped
@@ -365,7 +359,7 @@ typedef struct {
 void     rdl_blend_selfcheck(const RdlBlendFrame *a, const RdlBlendFrame *b, const uint8_t *packed_b_verts, RdlBlendCheck *o);
 
 /* Serialise a frame into one contiguous little-endian blob ("RDLF" v1, layout
- * in rdl_pack.c / docs/065 sec. 12) that the Metal renderer reads directly
+ * in rdl_pack.c) that the Metal renderer reads directly
  * (RHLEPackedFrame). *out is malloc'd. Returns 0 on success. */
 int  rdl_pack_frame(const RdlFrame *f, uint8_t **out, size_t *len);
 

@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : downshift
- *   ROM addr : 0x800E30AC   size: 72 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/func_800E30AC.c (byte-matched; lock src/blob/func_800E30AC.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/downshift.c (see docs/058). */
+/*
+ * downshift — drops one gear when the shift timer allows.
+ *
+ * If the gear (+0x3F4) is 2 or higher and the shift time (+0x658) is
+ * before the model clock (+0x714), the gear goes down by one and the shift
+ * time is set to the clock plus 1.0.
+ *
+ * ROM: 0x800E30AC (72 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_downshift(u32 arg0);
 
-/* downshift @ 0x800E30AC: mechanically ported by port.py */
+
 void pp_downshift(u32 arg0)
 {
     {

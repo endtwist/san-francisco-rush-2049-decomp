@@ -1,15 +1,24 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : menu_options_screen
- *   ROM addr : 0x800CE358   size: 2356 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/menu_options_screen.c (byte-matched; lock src/blob/menu_options_screen.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/setFBCollisionForce.c (see docs/058). */
+/*
+ * setFBCollisionForce — car-to-car contact force for one corner hit.
+ *
+ * m1 and m2 are the two car bodies and pos is the contact point in m2's frame.
+ * The relative position and velocity are rotated into m2's frame; if the
+ * contact lies inside m2's body box both ways it calls ForceApart instead.
+ * Otherwise it builds a force from the relative velocity (x/z clamped to
+ * +-4000, a 20000 * |overlap| spring term at the box edge, y = 100 * velocity),
+ * splits it by the mass ratio and applies it as opposite centre forces on the
+ * two cars. A hard hit sets each body's damage flag (+0x640). In battle mode
+ * (game_mode 6) a car carrying the attack state (0x384 == 5) hitting an
+ * opposing-team car with its charge timer at zero or below sets the timer to
+ * 1/3, takes one off its counter and calls the battle hit function 0x8038D3A4.
+ *
+ * ROM: 0x800CE358 (2356 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_setFBCollisionForce(u32 m, u32 m1, u32 m2, u32 dir, u32 pos);
 
-/* menu_options_screen @ 0x800CE358: mechanically ported by port.py */
+/* menu_options_screen @ 0x800CE358 */
 void pp_setFBCollisionForce(u32 m, u32 m1, u32 m2, u32 dir, u32 pos)
 {
     PP_FRAME(_fp, 72);

@@ -1,15 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : tex_tlut_load
- *   ROM addr : 0x80099B30   size: 204 bytes   image: game (0x80086A50)
- *   subsystem: effects
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_particle_knot/group.c (byte-matched; lock src/blob/groups/frontier_particle_knot/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/tex_tlut_load.c (see docs/058). */
+/*
+ * tex_tlut_load — appends the palette load commands for a texture.
+ *
+ * Appends the commands that load a texture's palette to the display list
+ * whose write pointer is at `gfxp`, unless the same palette table is already
+ * loaded. The table pointer is at +20 of the texture record and the entry range
+ * is bytes +16 (first) to +17 (last). The loaded table is remembered at
+ * 0x8017A4B0 and is reloaded anyway while 0x80161430 is non-zero. Six commands
+ * are written: G_SETTIMG of the table, tile sync, G_SETTILE at TMEM address
+ * 256 + first, load sync, G_LOADTLUT of last - first + 1 entries, pipe sync.
+ *
+ * ROM: 0x80099B30 (204 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_tex_tlut_load(u32 gfxp, u32 tex);
 
-/* tex_tlut_load @ 0x80099B30: mechanically ported by port.py */
 void pp_tex_tlut_load(u32 gfxp, u32 tex)
 {
     {

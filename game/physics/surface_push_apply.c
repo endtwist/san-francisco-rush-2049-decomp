@@ -1,15 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : surface_push_apply
- *   ROM addr : 0x800E1F80   size: 1060 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800E1F80.c (byte-matched; lock src/blob/func_800E1F80.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/physics/surface_push_apply.c (see docs/058). */
+/*
+ * surface_push_apply — applies a push from the surface under a car (boost or wind strip).
+ *
+ * m is the car body; its push record (car+0x648) gives a magnitude (flags bits
+ * 11-15) and a direction (three s16 scaled by 1/16384, or a scene direction
+ * when flag 0x20 is set). When flag 0x10 is set and the magnitude (x8) exceeds
+ * 50 it adds a force that drives the car's speed along the direction towards
+ * magnitude * 1.4667 (mass-scaled) and returns. Otherwise it counts the wheels
+ * that carry no load and sit on a surface with flag 0x30: three or more of
+ * them add x and z torque from the push, and fewer add a 30 * mass force to
+ * each such wheel.
+ *
+ * ROM: 0x800E1F80 (1060 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_surface_push_apply(u32 m);
 
-/* surface_push_apply @ 0x800E1F80: mechanically ported by port.py */
+/* surface_push_apply @ 0x800E1F80 */
 void pp_surface_push_apply(u32 m)
 {
     PP_FRAME(_fp, 24);

@@ -1,5 +1,16 @@
-/* game/render/rdl_live.c — live per-frame gfx task build (docs/065 sec. 16).
- * See rdl_live.h for the ROM sequence. Links against the ported runtime. */
+/*
+ * rdl_live — builds one frame's graphics task (begin, prep/draw, end) on the RDRAM mirror.
+ *
+ * rdl_live_build() calls the ROM frame functions in the order the two ROM
+ * threads do and reports the main display list, the 2D/HUD list, the
+ * OSTask address and the range emitted by the per-view scene call (that
+ * call is wrapped while the build runs). A fault in a ported function
+ * (bad N64 pointer) aborts the build and is reported in the result.
+ * rdl_live_check() rebuilds the newest frame of a memory dump and compares
+ * the bytes written with the ones in the dump.
+ *
+ * ROM: none (C helper)
+ */
 #include "rdl_live.h"
 #include "../runtime/pp_rt.h"   /* ported runtime (also builds under game/Makefile: -I gamecore -I core) */
 
@@ -48,7 +59,7 @@ static void collect_stubs(RdlLiveFrame *o)
     static u32 addr[256];
     static long cnt[256];
     static const char *lab[256];
-    int n = pp_stub_frame_stats(addr, cnt, lab, 256);   /* this frame's window; totals stay cumulative (docs/073 sec. 7) */
+    int n = pp_stub_frame_stats(addr, cnt, lab, 256);   /* this frame's window; totals stay cumulative */
     o->nstubs = 0;
     o->stub_calls = 0;
     for (int i = 0; i < n; i++) {
@@ -63,7 +74,7 @@ int rdl_live_build(unsigned steps, RdlLiveFrame *o)
     pp_rt_init();
     o->idx = pp_ld_s8(A_FRAMEIDX) & 1;
     o->task = A_TASKREC + (u32)o->idx * 128u + 16u;
-    pp_stub_frame_mark();   /* per-frame window only: never resets the process totals (docs/073 sec. 7) */
+    pp_stub_frame_mark();   /* per-frame window only: never resets the process totals */
 
     /* per-view wrapper: same address/signature as the dispatch target */
     const PPPortInfo *view = pp_lookup(F_VIEW);

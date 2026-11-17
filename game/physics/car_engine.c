@@ -1,35 +1,30 @@
-/* ============================================================================
- * Rush 2049 — engine/throttle model (decompiled 1:1 from ROM 0x800E2AC4)
- * ROM: 0x800E2AC4 .. 0x800E2C6C (~105 instructions)
+/*
+ * car_engine — engine speed and drive force on the host car struct.
  *
- * Validated against clean-race RDRAM dumps (A held vs no button):
- *   +0x404: −25.9 (idle) → +536.5 (throttle)     — engForce
- *   +0x408: 103.6 (idle) → 292.8                 — engSpeed
- *   +0x410: 0 → −11253                            — engBig (force out)
- *   +0x420: 0 → −1000 (fwd) / +1000 (reverse)     — throttleState
+ * Clamps the engine speed (+0x408) to a minimum, derives the throttle
+ * state (+0x420, plus/minus the torque scale) from the throttle demand
+ * (+0x3CC) against a torque limit, advances the engine speed by
+ * (engine force - throttle state) * type gain * dt, and snaps it to the
+ * driveline speed (+0x424 = wheel speed * +0x42C) when the two cross. The
+ * output drive force (+0x410) is throttle state * +0x42C and +0x418 is
+ * 1 / (1/+0x414 + (+0x42C)^2 / type gain). With no steer selection or
+ * zero demand the engine coasts. Statement order follows the ROM so
+ * single-precision rounding matches (no fused multiply-add).
  *
- * Tuning globals: [0x801243D8] min RPM, [0x801243DC] torque limit,
- * [0x801243C0] steer-throttle factor. Car-type tables via car->type,
- * car->type2 (gear ratio at type2+0x10, steer tune at type2+0x24,
- * torque tune at type+0xA0, wheel radius-ish at type+0xA8).
- * ==========================================================================*/
-
+ * ROM: 0x800E2AC4 (428 bytes)  car_engine_update
+ */
 #include "car_physics.h"
 
 /* .rodata constants are read from the RDRAM mirror where the ROM reads them
- * (docs/067: no ROM-derived value compiled into gamecore). */
+ * (no ROM-derived value is compiled in). */
 #define RO_MIN_RPM       gc_rf32(0x801243D8u)
 #define RO_TORQUE_LIMIT  gc_rf32(0x801243DCu)
 
-/* gamecore rewrite (docs/041): re-transcribed 1:1 from the ROM disassembly
- * of 0x800E2AC4..0x800E2C6C (race dump rdram_race2_true.bin). The upstream
- * C had four offset/formula errors, all fixed here:
- *   - f0 = f42C*f42C (+0x42C), upstream used engD (+0x424);
- *   - drivetrain wheel speed = (+0x41C) * (+0x42C), upstream used +0x418/+0x424;
- *   - engBig (+0x410) = throttleState * f42C, upstream used throttleState * f6;
- *   - +0x418 = f6 = 1/(1/engA + f42C^2/type[0xA0]) (upstream kept that one).
- * Validation: physics/test_physics.c "engine" fixtures (RDRAM post-state
- * replay, bit-exact).
+/* The ROM code 0x800E2AC4..0x800E2C6C:
+ *   - f0 = f42C*f42C (+0x42C);
+ *   - driveline wheel speed = (+0x41C) * (+0x42C);
+ *   - engBig (+0x410) = throttleState * f42C;
+ *   - +0x418 = f6 = 1/(1/engA + f42C^2/type[0xA0]).
  * Statement order mirrors the ROM so single-precision rounding matches
  * (build with -ffp-contract=off: MIPS has no fused multiply-add). */
 void car_engine_update(Car* car)   /* 0x800E2AC4 */
@@ -120,29 +115,9 @@ void car_engine_update(Car* car)   /* 0x800E2AC4 */
 }
 
 /* Notes:
- * - The −11253 observed at +0x410 under full throttle is this engBig output.
  * - torqueState ±1000: the "throttle applied" indicator (sign = direction).
  * - engC (+0x3CC) is the throttle DEMAND (set from the gas flag +0x72C by
  *   the pre-phase chain — see car_pre_phase.c).
  * - Constants: 1.25 (0x3FA00000), 120.0 (0x42F0), 100.0 (0x42C8).
  */
 
-/* ==== VALIDATION (clean-race dump raceA.bin, A held, car0) ====
- *
- * ROM constants (read from raceA.bin):
- *   g_minRPM      [0x801243D8] = 104.72      (idle engine speed)
- *   g_torqueLimit [0x801243DC] = 0.80
- *   type  = 0x801108D0 (ROCKET ZX): +0xA0 = 2.5, +0xA4 = 3.3,
- *                                  +0xA8 = 1000.0 (torque scale)
- *   type2 = 0x801116D0: +0x0C = 1.1, +0x10 = 1.0 (gear ratio), +0x24 = 1.0
- *   steer table [0x80110EC0] = {0, 3.1, 1.78, 1.29, 1.0, -3.1, 0, 3.1, 1.78, ...}
- *
- * Observed vs formula (dump values):
- *   f3CC (demand) = 0.0 (full throttle)
- *   f14  = (0.80 - 0.0) * 1.25 * 1000.0 = 1000.0
- *   throttleState (+0x420) = -1000.0            EXACT MATCH
- *   f428 = 3.1 * 1.1 = 3.410                    EXACT MATCH (observed 3.410)
- *   f42C = 3.410 * 3.3 = 11.253                 EXACT MATCH (observed 11.253)
- *   engBig (+0x410) = -1000.0 * 11.253 = -11253.0  EXACT MATCH (observed -11253.0)
- *   idle engSpeed ~103.6  <-> g_minRPM 104.72   MATCH (free-rev decay)
- */

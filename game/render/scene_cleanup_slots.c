@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : scene_cleanup_slots
- *   ROM addr : 0x800C70BC   size: 84 bytes   image: game (0x80086A50)
- *   subsystem: game_loop
- *   source   : SFRush2049-decomp/src/blob/scene_cleanup_slots.c (byte-matched; lock src/blob/scene_cleanup_slots.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/render/scene_cleanup_slots.c (see docs/058). */
+/*
+ * scene_cleanup_slots — deactivates the three resource slots with ids 54, 58 and 59.
+ *
+ * Looks each id up with res_slot_find (default -1) and passes the result to
+ * slot_deactivate. Takes no arguments and returns nothing.
+ *
+ * ROM: 0x800C70BC (84 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_scene_cleanup_slots(void);
 
-/* scene_cleanup_slots @ 0x800C70BC: mechanically ported by port.py */
 void pp_scene_cleanup_slots(void)
 {
     {
