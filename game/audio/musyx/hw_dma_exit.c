@@ -1,11 +1,16 @@
-/* game/audio/musyx/hw_dma_exit.c — the generated port + pp_spin() in its busy wait (final pass lane A,
- * docs/119 sec. 7): the ROM spins on a value another thread changes (lbu / bnel self on 0x800382CC, cleared by the audio thread on its exit); the generated empty
- * loop never yields. pp_spin() lets the boot kernel run the other threads; the oracle's spin= models the writer. */
+/*
+ * hw_dma_exit — MusyX hardware layer: shuts the DMA request list down.
+ *
+ * Waits until the busy flag 0x800382CC is cleared by the audio thread
+ * (pp_spin() lets the other threads run meanwhile), then frees the request
+ * list (0x8003802C) through the free callback.
+ *
+ * ROM: 0x80011848 (76 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_hw_dma_exit(void);
 
-/* hw_dma_exit @ 0x80011848: mechanically ported by port.py */
 void pp_hw_dma_exit(void)
 {
     {

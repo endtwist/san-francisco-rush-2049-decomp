@@ -1,29 +1,21 @@
-/* game/audio/musyx/macHandle.c — HAND decompilation (MusyX engine residue).
- *   function : macHandle   ROM addr 0x80023E9C   size 2796
- *   what     : the MusyX SoundMacro interpreter, one voice per call (a0 = voice record).
- *              1. start/stop requests in flags +0x24: bit 0 -> hwBreak(voice id),
- *                 bit 6 -> clear flags and release the voice (voiceFree), else
- *                 (any of bits 0..1) re-initialise the voice from its start parameters
- *                 (+0x52..+0x56), resolve its key group (inpGetMidiLastNote/inpSetMidiLastNote,
- *                 inpInit, voiceSetLastStarted) and reset the per-voice state;
- *              2. a pending jump (+0x20, not when flag bit 30 or not bit 3) loads the
- *                 macro pc +0x04 / return +0x00;
- *              3. not waiting (+0x9C == 0): execute up to 32 eight-byte macro commands:
- *                 copy the command to the shared buffer 0x80056228, pc += 8, dispatch on
- *                 opcode (word0 & 0x7F) through the 0x72-entry table at 0x8002D964 to the
- *                 command handlers (voice, cmd[, sub-op]); a handler returning non-zero
- *                 (u8) ends the slice; unused opcodes (0x15, 0x16, 0x20-0x27, 0x2A-0x2F,
- *                 0x3A-0x3F, 0x49-0x4F, 0x51-0x5F, 0x66-0x6F) and opcodes >= 0x72 are
- *                 no-ops that continue; then time +0xA4 += *0x8004BE90 (frame ticks);
- *              4. waiting: time += ticks; key-off (flag bit 2) and sample-end (bit 20,
- *                 hwIsActive) end the wait; a wait deadline +0x9C (not -1) that the
- *                 time reached ends it (+0xA0 = deadline).
- *   why      : no C candidate anywhere in the matching repo (unmatched; 0 attempts).
- *              Written from the disassembly (SFRush2049-decomp asm/us/nonmatchings/rom/
- *              lib_22300/macHandle.s, read-only) and the jump table read from a real
- *              RDRAM dump (the table itself is code structure here: the switch below).
- *              The voice record's 32-bit fields are accessed with lwl/lwr in the ROM
- *              (packed struct); pp_ld/st_u32 are byte-wise big-endian, so identical.
+/*
+ * macHandle — MusyX: runs the SoundMacro interpreter for one voice.
+ *
+ * Called once per voice per tick with the 416-byte voice state `v`. A
+ * pending start or stop request (flag bits 1 and 2 of offset 0x24) is
+ * handled first: a stop frees the voice, a start loads the voice's default
+ * controllers (inpInit), volume, pan, key and last-note state and clears the
+ * working fields. A pending trap jump (offset 0x20) is taken if the voice
+ * has been keyed off. If the voice is not waiting, up to 32 commands are
+ * fetched per call from the program counter (8 bytes each), dispatched on
+ * the low 7 bits of the first word to the synth_mcmd_* handlers, and the
+ * slice ends early when a handler returns non-zero. A waiting voice only
+ * advances its clock (offset 0xA4, by the ticks per frame at 0x8004BE90);
+ * the wait ends when the deadline (offset 0x9C) is reached, on key-off for a
+ * wait-for-key-off, or when the hardware voice goes inactive for a
+ * wait-for-sample-end; a deadline of 0xFFFFFFFF waits forever.
+ *
+ * ROM: 0x80023E9C (2796 bytes)
  */
 #include "pp_rt.h"
 
@@ -102,7 +94,6 @@ static u32 handler(u32 v, u32 op)
 #undef H3
 }
 
-/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_macHandle(u32 v)
 {
     u32 f = pp_ld_u32(v + 0x24), t, i;

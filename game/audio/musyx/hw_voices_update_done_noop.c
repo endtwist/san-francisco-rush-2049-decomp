@@ -1,12 +1,11 @@
-/* game/audio/musyx/hw_voices_update_done_noop.c — HAND decompilation (MusyX engine residue).
- *   function : hw_voices_update_done_noop   ROM addr 0x80014D14   size 8
- *   why      : no C candidate in the matching repo; written from the disassembly
- *              (tools/port2/musyx/mdisasm.py hw_voices_update_done_noop).
- *   what     : empty hook (jr ra): the ROM function itself is a no-op.
+/*
+ * hw_voices_update_done_noop — MusyX hardware layer: empty hook that
+ * synth_voices_update() calls after its last voice.
+ *
+ * ROM: 0x80014D14 (8 bytes)
  */
 #include "pp_rt.h"
 
-/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_hw_voices_update_done_noop(void)
 {
 }

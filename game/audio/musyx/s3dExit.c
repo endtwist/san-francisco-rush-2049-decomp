@@ -1,12 +1,10 @@
-/* game/audio/musyx/s3dExit.c — HAND decompilation (MusyX engine residue).
- *   function : s3dExit   ROM addr 0x8001E0D4   size 12
- *   why      : no C candidate in the matching repo; written from the disassembly
- *              (tools/port2/musyx/mdisasm.py s3dExit).
- *   what     : empty hook (jr ra; nop padding): the ROM function itself is a no-op.
+/*
+ * s3dExit — MusyX 3D sound: empty hook, called when the engine shuts down.
+ *
+ * ROM: 0x8001E0D4 (12 bytes)
  */
 #include "pp_rt.h"
 
-/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_s3dExit(void)
 {
 }

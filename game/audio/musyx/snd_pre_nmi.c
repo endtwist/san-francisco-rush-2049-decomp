@@ -1,12 +1,11 @@
-/* game/audio/musyx/snd_pre_nmi.c — HAND decompilation (MusyX engine residue).
- *   function : snd_pre_nmi   ROM addr 0x800205E4   size 44
- *   why      : no C candidate in the matching repo; written from the disassembly
- *              (tools/port2/musyx/mdisasm.py snd_pre_nmi).
- *   what     : wrapper: calls hw_ai_halt() (no arguments set up).
+/*
+ * snd_pre_nmi — MusyX: reset (pre-NMI) hook. Calls hw_ai_halt() so the AI
+ * thread stops reacting to events.
+ *
+ * ROM: 0x800205E4 (44 bytes)
  */
 #include "pp_rt.h"
 
-/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_snd_pre_nmi(void)
 {
     pp_call_v(0x80014D1Cu, "", "hw_ai_halt", 0);

@@ -1,11 +1,18 @@
-/* game/audio/musyx/hw_frame_callback_remove.c — the generated port + pp_spin() in its busy wait (final pass lane A,
- * docs/119 sec. 7): the ROM spins on a value another thread changes (lh / bgtzl self on 0x80038362, counted down by the audio thread); the generated empty
- * loop never yields. pp_spin() lets the boot kernel run the other threads; the oracle's spin= models the writer. */
+/*
+ * hw_frame_callback_remove — MusyX hardware layer: unregisters the per-frame
+ * callback.
+ *
+ * Sets the counter at 0x80038362 to the AI buffer count (0x80038292) and
+ * waits (pp_spin() lets the other threads run) for the audio thread to count
+ * it down to 0, then removes snd_audio_frame (0x80013DEC) through the
+ * callback at 0x8003800C.
+ *
+ * ROM: 0x80014140 (88 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_hw_frame_callback_remove(void);
 
-/* hw_frame_callback_remove @ 0x80014140: mechanically ported by port.py */
 void pp_hw_frame_callback_remove(void)
 {
     {

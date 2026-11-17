@@ -1,13 +1,11 @@
-/* game/audio/musyx/streamInit.c — HAND decompilation (MusyX engine residue).
- *   function : streamInit   ROM addr 0x8001C390   size 60
- *   why      : the only C in the matching repo is a host-behaviour model (not a candidate);
- *              written from the disassembly (tools/port2/musyx/mdisasm.py streamInit).
- *   what     : clears byte 0 of every 0x18-byte record of the table at 0x8004FA50, one
- *              record per voice (count = u8 at 0x8004FA18, the voice count).
+/*
+ * streamInit — MusyX: marks every stream record (24 bytes each from
+ * 0x8004FA50, one per voice) as unused by clearing its mode byte.
+ *
+ * ROM: 0x8001C390 (60 bytes)
  */
 #include "pp_rt.h"
 
-/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_streamInit(void)
 {
     u32 n = pp_ld_u8(0x8004FA18u);

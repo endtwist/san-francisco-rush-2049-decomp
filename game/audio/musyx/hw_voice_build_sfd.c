@@ -1,32 +1,24 @@
-/* game/audio/musyx/hw_voice_build_sfd.c — HAND decompilation (MusyX: one voice -> SFD).
- *   function : hw_voice_build_sfd   ROM addr 0x80012D18   size 3148
- *   why      : no usable C candidate (the BT02 attempt is a host-behaviour sketch); written from the
- *              disassembly (tools/port2/musyx/mdisasm.py hw_voice_build_sfd).
- *   what     : called by hw_subframe_build for every active voice state (a0 = 104-byte record at
- *              u32 0x80038294 + 104 * i, a1 = samples (unused), a2 = output slot): appends one
- *              0x50-byte voice to the current SFD block (u32 0x800382D0 + 0xA10 * u16 [u32
- *              0x800382D4]; voice n at +0x10 + 0x50 * n, n = u16 block +0), i.e. the record the
- *              high-level mixer consumes (docs/063 sec. 2):
- *                - DMA pointer bump: u32 0x80038030 += 0x50, u32 0x80038034 =
- *                  dcache_create_dirty_range(old 0x80038034, new 0x80038030) (cache line walk);
- *                - frames needed this subframe n = ((u16 +4 pitch * 192 + 0xFFF) >> 12) + 6;
- *                  position p = (u32)floor(f64 +8) (f64_trunc_u32);
- *                - loop (+0x34 loop start, +0x38 loop length, +0x01 held, +0x3C): one-shot
- *                  window / window inside the loop / loop wrap (second piece = loop start) /
- *                  end of a one-shot (+0x30 length, tail +0x20, result byte 0);
- *                - sample pieces: +0x5D format 3 = ADPCM (64-sample blocks of 0x28 bytes after
- *                  the 0x100-byte codebook, resident flag +2 bit 0 -> hw_sample_cache_resolve streams
- *                  them into cache lines, codebook via hw_codebook_fetch) or 0 = PCM16 (bytes = 2 *
- *                  samples); other formats leave the frame's +0x3C/+0x3E slots unwritten and
- *                  read them back (the ROM's uninitialised locals, kept in the ROM frame);
- *                - +0x48 end / +0x4A restart (bit 15: second piece) / +0x4E bias;
- *                - envelope hw_env_update(a0, 192, &result) (result: 2 = playing);
- *                - gains: 4 x s16 (+0x40.. x f32 +0x4C) -> voice env[4] (<< 16) and per-frame
- *                  steps (difference / 192) unless the state just started (+0 == 1);
- *                - +0x22 pitch, +0x20 phase = frac(+8) * 65536, +0x4C = n * pitch * 16 + phase;
- *                - block count += 1, hw_voice_advance(a0, 192), state +0 = result.
- *              Locals live in the ROM's 0x78-byte frame at the ROM offsets (sp+0x6B is passed
- *              by address; +0x3C/+0x3E are read uninitialised on the unknown-format path).
+/*
+ * hw_voice_build_sfd — MusyX hardware layer: builds the RSP command record
+ * for one active voice.
+ *
+ * Appends a 0x50-byte record to the current command block for the 104-byte
+ * voice record `a0`, and moves the request cursor on (0x80038030). It works
+ * out how many source samples this subframe needs (pitch * 192 / 4096, plus
+ * 6) and the integer play position, then splits the read into one or two
+ * pieces depending on whether it runs past the loop end, wraps, or hits the
+ * end of a one-shot. For ADPCM data (format 3: 64-sample blocks of 0x28
+ * bytes after a 0x100-byte codebook) or PCM16 (format 0) it records the
+ * source addresses and lengths, going through hw_sample_cache_resolve() for
+ * streamed samples (flag bit 0) and hw_codebook_fetch() for the codebook, or
+ * pointing straight into RAM otherwise. It then steps the envelope with
+ * hw_env_update(), converts the four voice gains into the record's start
+ * values and per-frame steps (the steps are skipped for a voice that has
+ * only just started), stores the pitch and sub-sample phase, bumps the
+ * block's command count, advances the voice with hw_voice_advance() and
+ * stores the resulting active state in the voice.
+ *
+ * ROM: 0x80012D18 (3148 bytes)
  */
 #include "pp_rt.h"
 
@@ -47,7 +39,6 @@ static s32 gain16(u32 s0, u32 k)
     return (s16)pp_f2i_s32(p);
 }
 
-/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_hw_voice_build_sfd(u32 a0, u32 a1, u32 a2)
 {
     PP_FRAME_ROM(fp, 0x78);
