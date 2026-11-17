@@ -10,7 +10,7 @@
  *
  * ROM: 0x800C9590 (76 bytes)  pad_stick_scale
  * ROM: 0x800E7038 (252 bytes)  input_init
- * ROM: 0x800E73D8  pad_read (the part after osContGetReadData)
+ * ROM: 0x800E73D8 (596 bytes)  pad_read (the part after osContGetReadData)
  * ROM: 0x800E7134 (676 bytes)  pad_process
  * ROM: 0x800C95DC (928 bytes)  controller_poll
  * ROM: 0x800C997C (356 bytes)  process_inputs

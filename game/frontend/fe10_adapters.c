@@ -1,13 +1,13 @@
-/* game/frontend/fe10_adapters.c — dispatch entries of lane fe10
- * (SELECT TRACK and car select, docs/076). Registered by the auto-discovery of
- * game/runtime/Makefile (hand_fe10_register(): main-image ports, valid in
- * any build).
+/*
+ * fe10_adapters — dispatch entries for the SELECT TRACK and car-select ports.
  *
- * The front-end overlay (image A) ports share the overlay address range with the
- * battle HUD image B (docs/072 sec. 3). They carry origin 'A': boot_overlay_install()
- * installs them for image A only (image B resident -> the battle port / loud stub).
- * None of their addresses is a registry or image-B entry, so a build without the
- * boot layer that dispatches them by address only reaches them from image-A code.
+ * Registers the ports of fe10_track*, fe10_car* and fe10_attract (main-image ports valid in any build, and front-end overlay ports with origin 'A'). The overlay ports share the overlay address range with the
+ * battle HUD image, so they are installed for the front-end image only; none of their addresses is a registry or battle-image entry.
+ *
+ * ROM: 0x803A1EAC (car select screen)  fe_car_screen
+ * ROM: 0x803A0FD8 (car select set-up)  fe_car_setup
+ * ROM: 0x8038E5DC (track select screen)  fe_track_screen
+ * ROM: 0x8038B940 (track select leave)  fe_track_leave
  */
 #include "pp_rt.h"
 #include <string.h>
@@ -33,7 +33,7 @@ static const PPPortInfo *const g_core[] = { &fe10_8038E5DC, &fe10_8038B940, &fe1
 /* per-group lists of the further SELECT TRACK / car-select statics (game/frontend/fe10_<group>.c) */
 extern const PPPortInfo *const fe10_tracksetup_entries[], *const fe10_trackframe_entries[],
     *const fe10_carfns1_entries[], *const fe10_carfns2_entries[], *const fe10_cheats_entries[];
-/* lane fedraw (docs/076 sec. 11): the UI draw callbacks and the remaining menu functions */
+/* the UI draw callbacks and the remaining menu functions */
 extern const PPPortInfo *const fe10_trackdraw_entries[], *const fe10_cardraw_entries[], *const fe10_plydraw_entries[],
     *const fe10_menudraw_entries[], *const fe10_mainui_entries[], *const fe10_video_entries[], *const fe10_attract_entries[];
 const PPPortInfo *const *hand_fe10_register(void)

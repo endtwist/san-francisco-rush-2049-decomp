@@ -1,60 +1,14 @@
-/* game/frontend/fe10_ptend.c — batch 14 "post-race" ports (docs/105): the end-of-race screens a real
- * player reaches that had no C version (playthrough gate, docs/095 sec. 2.3), hand-ported 1:1 from the ROM
- * disassembly (tools/playable/mdis.py ADDR N; dumps/b13a/dis/ADDR.s). Every ROM store and call kept in ROM order,
- * every value read from the mirror (no ROM data compiled in). Registered (origin 'h', main image) through
- * game/frontend/playthru_adapters.c (fe10_ptend_entries). Oracle: game/frontend/test_fe10.sh
- * (targets fe10_t_ptend.inc, cases gen_cases_fe10_ptend.py).
+/*
+ * fe10_ptend — end-of-race screens.
  *
- * Shared helpers (as fe10_ptres.c): lock(font) = osRecvMesg (0x801461D0, 0, 1); 0x800B4200 slot_state_setup
- * (font in s2, its IPA register); osSendMesg (0x801461D0, 0, 0). bgbox = 0x80100D5C (IPA t1 x, t2 w, a2 colour
- * bytes, t3 y, t4 h; the production port's C order (x, w, colour, y, h), tools/port2/world/data/argmaps.txt).
- * 0x800B74A0 text colour, 0x800B71D4 text at (x, y, str), 0x800B3FA4 string width (str, -1), 0x800B4360 sprintf,
- * 0x800BE7BC copy at most n bytes, 0x800B65B4 render_helper (f32).
+ * pause_msg_box_update (0x800B438C) is the message box; highscore_name_entry_draw draws the high-score name entry; results_stunts_table_draw and results_standings_battle_draw draw the stunt and battle
+ * results tables. They share the text lock helper (osRecvMesg on 0x801461D0, set the font, osSendMesg) and the results background box (0x80100D5C).
  *
- * 0x800B438C "voice_stop" (inventory name; really the message box behind "CONTROLLER n ..." / "<player> ..."
- *   messages; frame 0x98, s0..s4 used unsaved, no argument). lock (0xD). Width w of the message:
- *   s8 0x80117350 != 0: sprintf (sp+0x48, 0x801210B0 "CONTROLLER %d %s", s32 0x8015698C + 1,
- *   *(*0x8017A4E4 + 0x3A4)), w = width; else by u32 0x801170FC: 7 / 8: w = width of the string table entry
- *   *(*0x8017A4F0 + 4 u16 *(*0x8017A4EC + 0x70) + 4 state); 6: w = 0; other: sprintf (sp+0x48, 0x801210C4
- *   "%s %s", *(*(0x8014A160 + 0x4C s32 0x8015698C)) + 0x14, *(*0x8017A4F0 + 4 u16 *(*0x8017A4EC + 0x70))),
- *   w = width. The box handle u32 0x8011734C: 0 -> 0x800B3B4C (-0x14, 0, -10, 10, 0xB0, 0, 0, 0) stored there.
- *   w == 0: 0x800B39BC (box, -0x14, 0, -10, 10) (hidden); else with x = s16 0x80117280, y = s16 0x80117282,
- *   h = 0x800B3F50 () (line height): 0x800B39BC (box, x - w/2 - 8, y - 4, w/2 + x + 8, h + y + 4) (w/2 signed).
- *
- * 0x80104704 highscore_name_entry_draw (IPA: player p in s5; frame 0x88; s0..s7, fp used unsaved; the tail
- *   0x80104A58 is the inventory's "highscore_entry_anim", not a function entry: wave2/world STATUS.md). lock
- *   (0xC). Layout record B = 0x801148E8 + 0x30 * s16 0x80151AD0 + 12 p (re-read before each use): y = s16 B-0x2E,
- *   x = s16 B-0x28. Title: colour 1, *(*0x8017A4E4 + 0x258) centred at (x, y + 4). Name so far: colour 0x16,
- *   the string 0x80143A50 + 13 p centred at (x, y + 0xF). The 54 characters of the table *0x80117420 (one-byte
- *   strings at sp+0x84) in rows of 9, 12 apart, the first at x - 0x30, rows 10 apart from y + 0x1E; colour 0x16
- *   for the cursor s16 0x80144010 [p], else 1. Then the three keys at x - 0x24 / x / x + 0x24 on the last row:
- *   0x801149B0 (cursor -3), 0x801149A8 (-2), 0x801149AC (-1), colour 0x16 when the cursor is on it, else 0x10.
- *   Every text is centred: x - (u32)width >> 1, both coordinates truncated to s16.
- *
- * 0x80102448 stunt_results_table_draw (IPA leaf of 0x80102F30, frame 0x178, no argument). rows 13 (s5), columns
- *   c = s16 0x8014A108 + 1 (s4; players + the label column). Pass 1: a box per cell except (0,0):
- *   x = 0xA0 - c*60/2 + s4*60, y = s5*14 + 0x13 (+7 from row 3 on; row 3 col 0 also draws a full-width
- *   separator (x, c*60, y, 7) first), 60 x 14, colour {0,0,0,0xC0} tinted for s4, s5 > 0 by s4 (1 byte 2,
- *   2 byte 0, 3 bytes 1+0, 4 byte 1). render_helper (0), 0x80118E20 = 0x80118E24 = 1, lock (0xB). Pass 2 (cells
- *   except (0,0), each followed by lock (0xB)): row 0: colour s32 0x801146A8 [s4], name **(0x8014A114 + 0x4C s4)
- *   + 0x14 copied (0x3C) to sp+0x70 at (x + 0x1E, y + 7); col 0: lock (0xC), colour 1, label row 1
- *   *(*0x8017A4E4 + 0x208), row 2 *(... + 0x354), rows >= 3 sprintf (sp+0x140, *(*0x8017A4F0 + 4 u16
- *   *(*0x8017A4EC + 0x4A) + 4 s5 - 0xC)); other cells: colour 1, sprintf "%d" of s32 0x80151FD4 [0x78 s4]
- *   (row 1), s32 0x80151FC8 [0x78 s4] (row 2), s16 0x80152002 [0x78 s4 + 2 s5] (rows >= 3); rows > 0 printed
- *   at ((s16)(s4*60 - c*60/2 + 0xBE), (s16)(y + 7)). render_helper (-1), 0x80118E24 = 3, 0x80118E20 = 0.
- *
- * 0x80101904 battle_results_table_draw (IPA, frame 0x168, no argument). rows r = s8 0x80152744 + 1, 3 columns.
- *   Pass 1: boxes except (0,0) at (s4*60 + 0x46, s6*14 + 0x24), 60 x 14, {0,0,0,0xC0} tinted for s4, s6 > 0 by
- *   the team s8 0x8012E67C [s8 0x80143F53 [s6]] (0 byte 2, 1 byte 0, 2 bytes 1+0, 3 byte 1). render_helper (0),
- *   0x80118E20 = 0x80118E24 = 1, lock (0xB). Pass 2 (cells except (0,0)): col 0: lock (0xB), player
- *   v = s8 0x80143F53 [s6]; v < s16 0x8014A108: colour s32 0x801146AC [team], name **(0x8014A160 + 0x4C v) +
- *   0x14; else colour 4, 0x80120354 ("DRONE"); copied (0x3C) to sp+0x40, at (0x64, s6*14 + 0x2B). Row 0: colour
- *   1, headers *(*0x8017A4E4 + 0x208) / + 0x30. Other cells: colour 1, sprintf (sp+0x130, 0x8012035C "%d", n):
- *   col 1 n = s8 0x80152BBB [0x3B8 u8 0x8014A118 [0x4C v]]; col 2 n = sum over k < players of
- *   |s8 0x80149428 [4 k + v]|; printed at (s4*60 + 0x64, s6*14 + 0x2B). The string pointer is kept in sp+0x158.
- *   render_helper (-1), 0x80118E24 = 3, 0x80118E20 = 0.
- *
- * fe10-mutate targets: end_msg,end_hs,end_stunt,end_battle ; funcs: lock,bgbox,width,colour,text,box4,tint4,msg_box_draw,hs_rec,hs_text,hs_key,hs_entry_draw,stunt_results_draw,battle_results_draw */
+ * ROM: 0x800B438C (552 bytes)  pause_msg_box_update
+ * ROM: 0x80104704  highscore_name_entry_draw
+ * ROM: 0x80102448 (1336 bytes)  results_stunts_table_draw
+ * ROM: 0x80101904 (1152 bytes)  results_standings_battle_draw
+ */
 #include "runtime/pp_rt.h"
 #include <string.h>
 

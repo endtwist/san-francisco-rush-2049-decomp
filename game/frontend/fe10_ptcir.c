@@ -1,54 +1,25 @@
-/* game/frontend/fe10_ptcir.c — lane b13a "playthrough" (docs/095): the CIRCUIT select screen
- * (front-end state 0x4000, ovl1 image A), hand-ported 1:1 from the ROM disassembly
- * (tools/playable/mdis.py ADDR fn --dump game/frontend/fixtures/mainmenu.bin.gz). Every ROM store and
- * call is kept in ROM order, every value is read from the mirror (no ROM data compiled in). Registered
- * (origin 'A') through game/frontend/playthru_adapters.c (fe10_ptcir_entries).
+/*
+ * fe10_ptcir — the CIRCUIT select screen (front-end state 0x4000).
  *
- * Globals (ovl1 data):
- *   0x803B30C0..0x803B33C0  12 model records of 0x40 bytes: +0 s32 text index, +4 s32 model handle
- *                           (-1 = none), +6 s16 its text handle, +8 f32 highlight, +0xC 0x24-byte
- *                           transform, +0x30 / +0x34 / +0x38 f32 position, +0x3C u8 alpha
- *   0x803B33C0 s32 models built   0x803B33C4 s32 "snap" (first frame)   0x803B33C8 f32 scale
- *   0x803B33CC f32 row pitch      0x803B33D0 f32 x   0x803B33D4 / 0x803B33D8 f32 visible y range
- *   0x803B33DC / 0x803B33E0 f32   0x803B33E4 blit list   0x803B3408 s32 blit handle
- *   0x803B340C s8 set up          0x803B3410 s32 leave request (1 forward, 2 back)
- *   0x803B3414 s8 confirm dialog  0x803B3418 s8 second dialog  0x803B341C / 0x803B3420 s8
- *   0x803B3424 / 0x803B3428 s8 circuit kinds offered   0x803B342C s8 "circuit complete" spin
- *   0x803B3430 / 0x803B343C text tables   0x803B3448 / 0x803B344C s32 trophy model / text handle
- *   0x803B3450 / 0x803B3458 / 0x803B345C colour words   0x803B9A50 trophy transform
- *   0x803B9A80..0x803B9A8C s16 layout   0x803BA228 / 0x803BA22C f32 follow speeds
- *   0x803BACF0 s32 box handle   0x803BACF8 s32 cursor row (0..3)   0x803BAD38 s32 circuit index
- *   0x803BAD90 circuit progress record pointer (+4 u8 started, +9 s8 race)   0x803BADC4 s8 YES/NO
- * Globals (main): 0x801174B4 / B8 / BC game state / next / entry latch, 0x8015694C edge buttons,
- *   0x8014A108 s16 players, 0x8014A110 game mode, 0x8014A118 + 0x4C k player records (+0x48 profile),
- *   0x801543D4 u8 the master player, 0x80140BDC u8 language, 0x8002EB94 f32 frame time,
- *   0x8011418C identity transform, 0x80157244 s8 link flag.
+ * fe_cir_screen is the per-frame handler; fe_cir_setup, fe_cir_models, fe_cir_layout and fe_cir_build create the 12 model records (0x803B30C0, 0x40 bytes each) and lay out the circuits; fe_cir_row_ok tells whether
+ * a circuit is offered; fe_cir_code_input handles the cheat-code matcher for the screen; fe_cir_leave closes it; unl_circuit_progress opens the next circuit when a circuit is won; the fe_cir_str_* functions
+ * format the screen's text lines. fe_cir_draw is the blit draw callback (also defined in fe10_ptcird.c).
  *
- * Functions:
- *   0x8039A448 fe_cir_row_ok (row a0): row 3 needs the master profile's +8 word 0; row 0 needs
- *              s8 0x803B3424, row 1 s8 0x803B3428; every other row (2, and 3 when allowed) 1.
- *   0x8039A4D4 fe_cir_models: per-frame model animation (highlight, scroll, alpha, the two
- *              circuit-kind sub-models of rows 1 / 2, the trophy 0x803B3240+0x1C8..).
- *              Uses f28 = 0 it sets itself and the caller's s0..s7 / f20..f30 unsaved.
- *   0x8039B00C fe_cir_leave: releases the 12 models' text handles (0x80090254 only while a state
- *              bit of 0x7C03FFFE is set), the blit 0x803B3408 (0x800B358C), the box 0x803BACF0
- *              (0x800DC720), the trophy handles, 0x800B557C; clears 0x803B33C0 / 0x803B340C.
- *   0x8039B560 fe_cir_build: the 12 records' texts / models and the 5 fixed sub-models.
- *   0x8039BB80 fe_cir_layout: box widths from the circuit-kind and player-name texts.
- *   0x8039BE48 fe_cir_setup: per-player 0x800CDA90, circuit progress, trophy, the three builders,
- *              the box (0x800B3B4C) and the blit list (0x800B37E8).
- *   0x8039C140 fe_cir_screen: the state-0x4000 handler.
- *   0x803A5948 fe_cir_draw: the blit Info callback (a0 = the blit, spilled only; returns 1).
- *   0x8039B120 unl_circuit_progress: circuit kinds offered and unlock bytes from the progress record.
- *   0x8039B908 / 0x8039B988 / 0x8039BA28 / 0x8039BAE0 fe_cir_str_*: the layout / draw text builders
- *              (buffer[, player]; ROM s0 [, s1 / s2]).
- *
- * Implicit interfaces (batch 14, docs/104): fe_cir_layout's ovl1 helpers 0x8039BAE0 / 0x8039BA28 take the text
- * buffer in s0, 0x8039B988 (buffer, player) in s0 / s2 and 0x8039B908 (buffer, player) in s0 / s1 (the ROM's
- * delay-slot moves before each jal): the C calls below pass (buffer[, player]); the register maps are the oracle
- * target's IPA field (test/fe10_t_ptcir.inc) and belong in game/tests/oracle/test/ipa_maps.txt.
- *
- * fe10-mutate targets: cir_row,cir_models,cir_leave,cir_build,cir_layout,cir_setup,cir_screen,cir_unl,cir_s908,cir_s988,cir_sa28,cir_sae0,cir_code ; funcs: fe_cir_row_ok,fe_cir_models,follow_speed,fe_cir_leave,fe_cir_build,fe_cir_layout,fe_cir_setup,fe_cir_screen,lang,prof,txt,maxw,step_row,row_ok,fe_cir_unl_progress,fe_cir_str_908,fe_cir_str_988,fe_cir_str_a28,fe_cir_str_ae0,fe_cir_code_input,code_sfx,strcpy_,strcat_,sprintf_,str_ */
+ * ROM: 0x8039A448 (140 bytes)  fe_cir_row_ok
+ * ROM: 0x8039A4D4 (2864 bytes)  fe_cir_models
+ * ROM: 0x8039B00C (276 bytes)  fe_cir_leave
+ * ROM: 0x8039B560 (936 bytes)  fe_cir_build
+ * ROM: 0x8039BB80 (712 bytes)  fe_cir_layout
+ * ROM: 0x8039BE48 (760 bytes)  fe_cir_setup
+ * ROM: 0x8039C140 (1984 bytes)  fe_cir_screen
+ * ROM: 0x8039B120 (244 bytes)  unl_circuit_progress
+ * ROM: 0x8039B214 (836 bytes)  fe_cir_code_input
+ * ROM: 0x8039B908 (128 bytes)  fe_cir_str_908
+ * ROM: 0x8039B988 (152 bytes)  fe_cir_str_988
+ * ROM: 0x8039BA28 (184 bytes)  fe_cir_str_a28
+ * ROM: 0x8039BAE0 (160 bytes)  fe_cir_str_ae0
+ * ROM: 0x803A5948 (4320 bytes)  fe_cir_draw
+ */
 #include "runtime/pp_rt.h"
 #include <string.h>
 #include <math.h>
@@ -775,7 +746,7 @@ void fe_cir_models(void)
 s32 fe_cir_draw(u32 a0);
 
 /* ---- dispatch entries ------------------------------------------------------------------------ */
-/* ---- 0x8039B214 (frame 0x18; batch 15 final lane F, docs/116): the code-entry dialog of the circuit screen
+/* ---- 0x8039B214 (frame 0x18): the code-entry dialog of the circuit screen
  * (fe_cir_screen while DLG 0x803B3414 is set). Cursor s16 0x803B9A80 on a 3 x 12 key grid (0..31) or -2 (the
  * delete key); the repeat word 0x80149784, first match only: 0x400 (sound 0x28) -2 -> 21, < 8 -> +24, < 12 -> -2,
  * else -12; 0x800 (0x27) -2 -> 9, < 20 -> +12, < 24 -> -2, else -24; 0x1000 (0x29) -2 -> 31, 24 -> -2, % 12 == 0 ->
@@ -883,7 +854,6 @@ static const PPPortInfo c_5948 = { "fe_cir_draw", 0x803A5948u, "i", 'i', 32, t_d
 #endif
 const PPPortInfo *const fe10_ptcir_entries[] = { &c_A448, &c_A4D4, &c_B00C, &c_B560, &c_BB80, &c_BE48, &c_C140, &c_B120, &c_B908, &c_B988, &c_BA28,
     &c_BAE0, &c_B214, NULL };
-/* the oracle-validated subset registered in production (batch 15 drafts, docs/104): all twelve, + 0x8039B214 fe_cir_code_input (batch 15 final lane F, docs/116) (V3; fe10 oracle
- * targets cir_*; the text helpers' implicit inputs: game/tests/oracle/test/ipa_maps.txt) */
+/* the ports registered in production: all twelve, plus 0x8039B214 fe_cir_code_input */
 const PPPortInfo *const fe10_ptcir_validated[] = { &c_A448, &c_A4D4, &c_B00C, &c_B560, &c_BB80, &c_BE48, &c_C140, &c_B120, &c_B908, &c_B988,
     &c_BA28, &c_BAE0, &c_B214, NULL };

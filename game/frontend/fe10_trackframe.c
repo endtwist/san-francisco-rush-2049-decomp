@@ -1,49 +1,18 @@
-/* game/frontend/fe10_trackframe.c — the per-frame functions of the SELECT
- * TRACK screen (front-end state 0x80, overlay image A), hand-ported 1:1 from
- * the ROM disassembly (tools/playable/mdis.py ADDR fn --dump
- * game/frontend/fixtures/track.bin.gz), lane fe10 (docs/076). Every ROM
- * store and call is kept, in ROM order; every value is read from the mirror
- * (no ROM data compiled in; only code immediates appear as literals).
- * Registered for image A (origin 'A') through fe10_trackframe_entries[]
- * (game/frontend/fe10_adapters.c; boot_overlay_install() routes it).
- * Several of these ROM functions use s0..s7 / fp / f20..f30 without saving
- * them (their callers reload what they need): no register effect survives a
- * call, so the ports have none either.
+/*
+ * fe10_trackframe — per-frame functions of the SELECT TRACK screen.
  *
- * Data (overlay .data/.bss, read from the mirror):
- *   0x803B6B14  21 0x40-byte row records R[k]: +4 / +0x544 object handles,
- *               +6 / +0x546 s16 text handles, +8 f32 highlight, +0xC / +0x54C
- *               transforms, +0x30..+0x38 position, +0x3C u8 alpha,
- *               +0x548 f32 second highlight, +0x570..+0x578 second position,
- *               +0x57C u8 second alpha; R+0xAC8 f32 spin, R+0xAF0..AF8 = the
- *               list origin 0x803B7604 (x, y, z), 0x803B75E0 its transform
- *   0x803B7714  s32 rows set up   0x803B7718 s32 snap (cleared here)
- *   0x803B771C  f32 scale  0x803B7720 row pitch  0x803B7724 x  0x803B7728 /
- *               0x803B772C top / bottom of the window  0x803B7730 z  0x803B7734
- *   0x803B7CD8  s32 vertex rows  0x803B7CE0 f32 colour phase
- *   0x803B7CE4  20 0x48-byte venue records V[k]: +0 handle, +4/8 x/y, +0xC
- *               angle, +0x10 scale, +0x14 blend scale, +0x18 transform,
- *               +0x3C..+0x44 position; V+0x558 handle of venue 6, V+0x594..
- *   0x803B8254 / 0x803BAC30  the two venue-name objects (transforms)
- *   0x803B8284  name sound handle  0x803B8288 / 0x803B828C venue sounds
- *   0x803B8290  f32 sky angle  0x803B8350 f32 venue spin  0x803B9A90 camera
- *   0x803BA1E0  colour light (rgb, +3 alpha, +8 ...), 0x803BA1FC its pointer
- *   0x803BA852 / 0x803BA856  s16 count / index of the 0x18-byte records 0x803BA918
- *   0x803BA85A  s16 cursor row  0x803BA85C / 0x803BA87C f32 follow speeds
- *   0x803BA898  s16 row count  0x803BA8B0 s16 row kind [row]
- *   0x803BAAE0  s8 venue models loaded  0x803BAAE8 + 16 k (+8 present, +0xC vertices)
- *   0x803BAB50  display list  0x803BABC8 / 0x803BABE8 (+4 k) venue vertex / colour
- *               sources, 0x803BABE0 / 0x803BAC00 their destinations
- *   0x803BAC78  s32 venue shown by the model  0x803BAC90 s32 venue (copy)
- *   0x803BACCC  f32 blend (0..1)
- * Globals: 0x8002EB94 f32 frame time, 0x8002EB70 s16 gfx tasks in flight,
- * 0x8014978C s8 venue, 0x8014A110 s32 game mode, 0x80146108 race options
- * (+0x1B mirror, +0x1C), 0x80154628 s8, 0x801543DA u8 [5 p], 0x80140BDC u8
- * language, 0x801427A0 s8 light venue, 0x80114658 3-byte light colours,
- * 0x8013F1D8 s8, 0x80152570 s8, 0x80140A04 s8, 0x80140BF0 0x20-byte sound
- * records.
+ * fe_track_frame is the screen's per-frame update; fe_track_rows updates the rows, fe_track_light the lighting, fe_track_venue_load, fe_track_venue_anim and fe_track_venue_draw load, animate and draw the venue
+ * model, and fe_track_snd_stop and fe_track_snd_release stop and release the screen's sounds. The functions use the screen words at 0x803B7718 and following, the camera (0x803B9A90) and the frame time (0x8002EB94).
  *
- * fe10-mutate targets: tf_frame,tf_rows,tf_snd_stop,tf_snd_release,tf_venue_load,tf_venue_anim,tf_venue_draw,tf_light ; funcs: tf_gfx_wait,fe_track_snd_stop,fe_track_snd_release,fe_track_light,fe_track_venue_load,fe_track_venue_anim,fe_track_venue_draw,fe_track_rows,fe_track_frame */
+ * ROM: 0x8038C5EC (840 bytes)  fe_track_frame
+ * ROM: 0x8038BBB4 (2616 bytes)  fe_track_rows
+ * ROM: 0x8038AE50 (88 bytes)  fe_track_snd_stop
+ * ROM: 0x8038B388 (100 bytes)  fe_track_snd_release
+ * ROM: 0x8038AEB0 (1240 bytes)  fe_track_venue_load
+ * ROM: 0x8038B3EC (1096 bytes)  fe_track_venue_anim
+ * ROM: 0x8038A820 (1168 bytes)  fe_track_venue_draw
+ * ROM: 0x8038A634 (492 bytes)  fe_track_light
+ */
 #include "runtime/pp_rt.h"
 #include <math.h>
 #include <string.h>

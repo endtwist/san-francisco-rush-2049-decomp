@@ -1,21 +1,12 @@
-/* game/frontend/fe10_ptrum.c — batch 14 post-race ports (docs/105): the pause menu's RUMBLE PAK page, hand-
- * ported 1:1 from the ROM disassembly (dumps/b13a/dis/8010BC84.s). Every ROM store and call kept in ROM order, every
- * value read from the mirror (no ROM data compiled in). Registered (origin 'h') through
- * game/frontend/playthru_adapters.c (fe10_ptrum_entries). Oracle: game/frontend/test_fe10.sh (target
- * rum_draw, cases gen_cases_fe10_ptrum.py).
+/*
+ * fe10_ptrum — the RUMBLE PAK page of the pause menu.
  *
- * 0x8010BC84 pause_rumble_draw (the blit's draw callback, called by the blit list runner 0x800A08D8 through jalr; a0 =
- *   the blit; saves s0..s7, fp; returns 1). hidden = (u32 0x801170FC == 6) ? 0 : 1; when it differs from the blit's
- *   s8 +0x1A the byte is set and 0x80094EC8 (blit) runs (show / hide). A hidden blit draws nothing. Else
- *   render_helper (0); "all paks" = 1, cleared when any player's pak record (0x80144030 + 0x304 u8 0x8014A119
- *   [0x4C p]) has s8 +6 == 0 (no pak). No pak at all: lock (0xA), colour 0x16, the text *(*0x8017A4E4 + 0x388)
- *   centred on x = s16 0x8011712A at y = (s16)(s32 0x8011712C - line height / 2). Then lock (0xB), colour 1 and per
- *   player p (u16 counter): layout L = 0x80117100 + 0x60 players + 0x18 p: x = s16 L-0x4E, y = (s16)(s32 L-0x4C -
- *   line height); colour s32 0x801146AC [p], the name **(0x8014A160 + 0x4C p) + 0x14 centred at (x, y); y += line
- *   height; colour 1, *(*0x8017A4E4 + 0x2A8) (pak s8 +6 == 0) or + 0x2AC centred at (x, y). render_helper (-1).
- *   Text is centred as x - (u32)width >> 1, coordinates truncated to s16.
+ * pause_rumble_status_draw is the blit's draw callback (called by the blit list runner 0x800A08D8; returns 1). It is hidden unless the pause kind (0x801170FC) is 6 (updating the blit's hide byte and UpdateBlit on a change).
+ * Otherwise it checks whether every player has a pak; with none it draws the string at +0x388 of the text table centred at (0x8011712A, 0x8011712C), then for each player draws the player's name and the pak status line
+ * (+0x2A8 without a pak, +0x2AC with one) centred on the player's layout position, in the player's colour.
  *
- * fe10-mutate targets: rum_draw ; funcs: lock,centre,pause_rumble_draw */
+ * ROM: 0x8010BC84 (928 bytes)  pause_rumble_status_draw
+ */
 #include "runtime/pp_rt.h"
 #include <string.h>
 

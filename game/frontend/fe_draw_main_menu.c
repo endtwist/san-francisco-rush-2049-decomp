@@ -7,7 +7,7 @@
  * player count (0x8014A108) unless the lock flag 0x803B6A68 is set (then 0). Positions come from title_pos_calc.
  *
  * ROM: 0x8038F744 (88 bytes)  main_menu_item_active
- * ROM: 0x803ADDA8  draw_main_menu
+ * ROM: 0x803ADDA8 (1048 bytes)  draw_main_menu
  */
 #include "fe_native.h"
 

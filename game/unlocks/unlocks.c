@@ -11,7 +11,7 @@
  * string at 0x801211CC. The query functions read one flag or ask whether any active player has it.
  *
  * ROM: 0x800B78A4 (76 bytes)  unl_bitcount
- * ROM: 0x800A1910  unl_memcmp (unsigned byte difference)
+ * ROM: 0x800A1910 (300 bytes)  unl_memcmp (unsigned byte difference)
  * ROM: 0x800F2A28 (2728 bytes)  unl_recompute
  * ROM: 0x800F7564 (76 bytes)  unl_any_circuit
  * ROM: 0x800F7644 (88 bytes)  unl_any_track

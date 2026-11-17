@@ -1,68 +1,23 @@
-/* game/frontend/fe10_ptpg.c — lane b13a "playthrough" (docs/095): the RECORDS / TOTALS screen's
- * page draw callback 0x803AD57C and the page drawers it owns, ovl1 (front-end overlay, image A,
- * origin 'A'), hand-ported 1:1 from the ROM disassembly (tools/playable/mdis.py ADDR fn --dump
- * game/frontend/fixtures/mainmenu.bin.gz). Every ROM store and call is kept in ROM order; every
- * value is read from the mirror (no ROM data compiled in; the jump tables 0x803B998C / 0x803B9928 /
- * 0x803B9948 / 0x803B98B8 are switch statements). The drawers use the caller's s / fp registers
- * unsaved (their caller 0x803AD57C saves them), which is not observable.
+/*
+ * fe10_ptpg — page drawers of the RECORDS and TOTALS screen.
  *
- * Common words: G = 0x8017A4E0 (G+4 the string struct, G+0xC the language-index struct (u16 per
- * page), G+0x10 the string-pointer table): LABEL(off, k) = *(G[0x10] + 4 * u16 *(G[0xC] + off) + 4k).
- * 0x803BA800 = the Controller Pak record set (0: the RAM records 0x80150F88.. / 0x80151410.. /
- * 0x80151578..), s8 0x803BA858 = the TRACK row value, 0x803BA880 = the STATS row value, the page
- * index = *(0x803BA818 + 4 * STATS). The record base of the selected track:
- *   v = s8 0x803BA858, t = v / 2 (toward zero) + (v & 1 ? 6 : 0) (forward / mirror track),
- *   pak ? **(*(pak) + 0x2C) + 0x60 t + 0x8C : 0x60 t + 0x80150F88.
+ * fe_records_page (0x803AD57C) is the page draw callback; it dispatches to the page drawers: fe_records_list, fe_records_time, fe_records_laps, fe_records_counts, fe_records_stats, fe_records_totals and the
+ * numbered pages fe_records_p7 to fe_records_p12. The pages draw their rows through the string structures at 0x8017A4E0 (+4 strings, +0xC language indices) and framed text (0x800BE078).
  *
- * 0x803AD57C (a0 = the blit, saved only in the caller's home slot; returns 1): render_helper (0.0f);
- *   page mode 0x803BA804: 0 -> 0x803AA3D8; 1 -> the TOTALS page: 0x800B669C (1, 1), the title at the
- *   projection (0x800A6244) of 0x803B6398, 0x800F6928 (*0x803B63A0 - 10), colour 1, font 13, colour 1,
- *   the pak's name (*pak + 0x14) or *(G[4] + 0x2C0) clipped (0x800BE9A0) at that point, 0x800B669C (0, 1),
- *   0x800B3F50, font 11; the two selector rows TRACK / STATS (records 0x803B5F28 + 0x40 k, k = 0, 1):
- *   hidden while (f32 *0x803B9980 < +0x2C8 < *0x803B9984) or alpha u8 +0x2FC == 0; else fade
- *   0x800ED66C (alpha), the shadow pair 0x801146BC / C0 (0x800BEA3C) and colour 1 (+0x2C8 < *0x803B9988)
- *   or 0x16, 0x800F6928 (+0x2F8 - 10), the label LABEL(0x66, k) at the projection of +0x2F0 shifted by
- *   35 * f*0x803B64E8 * 300 / f*0x803B64FC px, the value at the projection of 0x803B6318 shifted by 55 *
- *   (same): TRACK: STATS 4 -> sprintf ("%s.." 0x803B8AD8, LABEL(0x58, s8 0x803BA860), *(G[4] + 0xA8)),
- *   STATS 5 -> *(G[4] + 0x2C0), else the track name *(0x8011A8D8 + 4 t') (t' = v < 13 ? v / 2 : v - 6),
- *   for odd v < 12 through sprintf (0x803B8AE0, name, *(G[4] + 0x18)); STATS: LABEL(0x68, page index).
- *   Then 0x800B669C (0, 3), 0x800ED66C (-1), render_helper (0.0f) and the page: 0 0x803AD0D4, 1..3
- *   0x803ACF5C (s4 = 0..2), 4 0x803ACD5C, 5 0x803ACA94, 6 inline (ten best-score rows: "%s" 0x803B8B60
- *   LABEL(0x4A, k) right-aligned at x 0x6E / 0xFA - 4, "%d" 0x803B8B64 the record word +0x14 + 4k at +4,
- *   then the frame 0x800B39BC (*0x803B6530, 0x14, 0x56, 0x12C, 5 h + 0x5E)), 7..12 0x803AC7F4,
- *   0x803AC54C, 0x803ABEC8, 0x803AB848, 0x803AB5FC, 0x803AAF0C (not this file), then 0x800B669C (0, 3).
- *   Last render_helper (-1.0f). Mode not 0 / 1: only the two render_helper calls.
- * 0x803AA3D8 (the RECORDS list): title *(G[4] + 0xBC) centred at the projection of 0x803B6398; mode
- *   s8 0x803BA84D == 1: the "erase" dialog (pak name sprintf'd with *(G[4]+0x23C) or *(G[4]+0x240), box
- *   0x800B39BC / 0x800BE078 sized by 0x800BDEBC, YES / NO = LABEL(0x30, 0 / 1) coloured by s8
- *   0x803BA850); s8 0x803BA854 == 1: the same box with *(G[4]+0x248) / +0x24C; else eleven rows
- *   (records 0x803B5F28 + 0x40 k, node +0x30): frame, 0x800F6928 (+0x38 - 10), the row label x (row kind
- *   +0 == 11: projected x; 9: x - 65 s; else x - 45 s, s = f*0x803B64E8 * 300 / f*0x803B64FC) and value x
- *   (projection of 0x803B62D8 - 25 s for row 1, 0x803B6298 - 45 s else); the cursor row 0x803BA808
- *   (3..10) also the marker 0x803B6270 / 0x803B62A4; visible rows (not inside (*0x803B98B4,
- *   *0x803B98B0), alpha +0x3C != 0): fade, shadow, colour (+8 < *0x803B98AC: 1 else 0x16), row 0
- *   LABEL(0x64, 0), row 1 LABEL(0x64, 1) and *(0x8011EAD0 + 4 s8 0x803B65A4), row 2 one of five strings
- *   by *(0x803BA830 + 4 s8 0x803B65A4) + 4 (G[4] + 0x294 / 2A4 / 298 / 2A0 / 250) centred, rows 3..10
- *   the k-th pak note of the current player (list 0x8012E6E0, or the pak list walked both ways from
- *   the cursor) clipped (0x800BE9A0, width 0x62; mode_byte_set 0 when wider than 0x8C).
- * 0x803AC330 (a0 = buffer, f12 = seconds; implicit, not o32): 0 -> 0x800BE6A4 (buf, 0x803B8BF4);
- *   else f -> f32 0x803BA90C and sprintf (buf, 0x803B8C00, (u32)(f / 60) % 100, (u32) f % 60,
- *   (u32)(f * 1000) % 1000) (IDO float->unsigned, pp_f2i_u32).
- * 0x803ACF5C (s4 = 0..2: the lap / race / best-lap page): 0x800B669C (1, 3), LABEL(0x36, s4) at
- *   (0xA0, 0x5A), five times (0x803AC330 of the record f32 +4 + 20 s4 + 4 k) centred, frame (0x64,
- *   0x56, 0xDC, 6 h + 0x5E).
- * 0x803ACD5C (three counters of the pak / RAM block 0x80151578 + 12 v - 0x90): labels LABEL(0x3A, k)
- *   right-aligned at 0xBE - 4, values "%d" (0x803B8B28 / 2C / 30, u16 +4 / +6 / +8) at 0xBE + 4,
- *   frame (0x50, 0x56, 0xF0, y + 4).
- * 0x803ACA94 (eight stats of the block 0x80151410 + 64 v - 0x500; rows 4 / 5 never, 6 / 7 only with a
- *   pak): LABEL(0x3C, k) / "%..." 0x803B8B38.. of +4 / 8 / C (word), +0x10 / +0x12 (u16), +0x14,
- *   0x800B78A4 (u16 +0x3C & 0xFF / & 0xFF00, 16); frame (0x50, 0x56, 0xF0, h * rows + 0x5E).
- * 0x803AD0D4 (the TOTALS page, fourteen rows of the track record): times through 0x803AC330 (+0x40,
- *   +0x40 / u16 +0x44), u16 counters +0x44..+0x54 (0x803B8AE8..), the word +0x58 as %d.%d (x 10 / 6
- *   when s8 0x80146111: km/h), 0x800B78A4 of u16 +0x5C; rows 12 / 13 only with a pak, row 10 never;
- *   row 11's label is LABEL(0x38, 14) when s8 0x80146111.
- *
- * fe10-mutate targets: pgpage,pglist,pgtime,pglaps,pgcounts,pgstats,pgtotals,pgp7,pgp8,pgp11,pgp9,pgp10,pgp12 ; funcs: fe_records_page,fe_records_list,fe_records_time,fe_records_laps,fe_records_counts,fe_records_stats,fe_records_totals,label,shadow,proj,u2f,track_rec,frame_box,rec_block,pg_scale,list_box,list_note,fe_records_p7,fe_records_p8,fe_records_p11,str_w,p11_line,fe_records_p9,bits16,fe_records_p10,wline,fe_records_p12,cline,line_h,p12_list */
+ * ROM: 0x803AD57C (2092 bytes)  fe_records_page
+ * ROM: 0x803AA3D8 (2868 bytes)  fe_records_list
+ * ROM: 0x803AC330 (540 bytes)  fe_records_time
+ * ROM: 0x803ACF5C (376 bytes)  fe_records_laps
+ * ROM: 0x803ACD5C (512 bytes)  fe_records_counts
+ * ROM: 0x803ACA94 (712 bytes)  fe_records_stats
+ * ROM: 0x803AD0D4 (1184 bytes)  fe_records_totals
+ * ROM: 0x803AC7F4 (664 bytes)  fe_records_p7
+ * ROM: 0x803AC54C (680 bytes)  fe_records_p8
+ * ROM: 0x803AB5FC (588 bytes)  fe_records_p11
+ * ROM: 0x803ABEC8 (1128 bytes)  fe_records_p9
+ * ROM: 0x803AB848 (1664 bytes)  fe_records_p10
+ * ROM: 0x803AAF0C (1776 bytes)  fe_records_p12
+ */
 #include "runtime/pp_rt.h"
 #include <string.h>
 
@@ -653,7 +608,7 @@ s32 fe_records_page(u32 a0)
     return 1;
 }
 
-/* ==== batch 15 final lane F (docs/116): the RECORDS / TOTALS pages 7, 8 and 11 of fe_records_page ============ */
+/* ==== the RECORDS / TOTALS pages 7, 8 and 11 of fe_records_page ============ */
 /* the width of a string (0x800B3FA4 (s, -1)) */
 static u32 str_w(u32 s) { return CI(0x800B3FA4u, "ii", "text_width", 2, A(s), A(0xFFFFFFFFu)); }
 
@@ -1049,7 +1004,6 @@ static const PPPortInfo pg_803AB848 = { "fe_records_p10", 0x803AB848u, "", 'v', 
 static const PPPortInfo pg_803AAF0C = { "fe_records_p12", 0x803AAF0Cu, "", 'v', 32, t_p12, 'A' };
 const PPPortInfo *const fe10_ptpg_entries[] = { &pg_803AD57C, &pg_803AA3D8, &pg_803AC330, &pg_803ACF5C, &pg_803ACD5C,
                                                 &pg_803ACA94, &pg_803AD0D4, &pg_803AC7F4, &pg_803AC54C, &pg_803AB5FC, &pg_803ABEC8, &pg_803AB848, &pg_803AAF0C, NULL };
-/* the oracle-validated subset registered in production (batch 15 drafts, docs/104): all seven (V3; fe10 oracle
- * targets pg*; implicit inputs 0x803AC330 a0 / f12 and 0x803ACF5C s4: game/tests/oracle/test/ipa_maps.txt) */
+/* the ports registered in production: the seven page functions (implicit inputs: 0x803AC330 a0 / f12 and 0x803ACF5C s4) */
 const PPPortInfo *const fe10_ptpg_validated[] = { &pg_803AD57C, &pg_803AA3D8, &pg_803AC330, &pg_803ACF5C, &pg_803ACD5C,
                                                   &pg_803ACA94, &pg_803AD0D4, &pg_803AC7F4, &pg_803AC54C, &pg_803AB5FC, &pg_803ABEC8, &pg_803AB848, &pg_803AAF0C, NULL };

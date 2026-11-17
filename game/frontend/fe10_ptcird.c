@@ -1,41 +1,12 @@
-/* game/frontend/fe10_ptcird.c — batch 14 post-race ports (docs/105): the body of the CIRCUIT select screen's
- * draw callback 0x803A5948 (declared in fe10_ptcir.c, whose other functions are lane b13a drafts validated
- * separately). Hand-ported 1:1 from the ROM disassembly (dumps/b13a/dis/803A5948.s; ovl1 image A). Every ROM store
- * and call kept in ROM order, every value read from the mirror (no ROM data compiled in). Registered (origin 'A')
- * through game/frontend/playthru_adapters.c (fe10_ptcird_entries). Oracle: game/frontend/test_fe10.sh
- * (target cird_draw, cases gen_cases_fe10_ptcird.py).
+/*
+ * fe10_ptcird — draw callbacks of the CIRCUIT select screen.
  *
- * 0x803A5948 fe_cir_draw (the blit's draw callback, a0 = the blit, spilled to its home slot only; frame 0x158; saves
- *   s0..s7, fp; returns 1). Nothing unless u32 0x803B33C0 (models built) == 1. render_helper (0), 0x800B669C (0, 1);
- *   the title: 0x800A6244 (0, 0x803B3270, 0x80150B70, 0, sp+0x84) projects the anchor to s16 (x, y) at sp+0x84;
- *   0x800B42F0 (0xD) font, colour 1, the string *(*0x8017A4E4 + 0xA8) at (0x800B71A0 (str, x), y) (0x800B71A0 =
- *   the left x that centres str on x). Then one of:
- *   - s8 0x803B3414 (name entry): 0x800B669C (0, 3), font 0xB, colour 1, *(T + 0xB0) centred on 0xA0 at y 0x3B
- *     (T = *0x8017A4E4); s8 0x803B341C or 0x803B3420: colour 5, *(T + 0x218) centred at y 0x4B. Colour 0xC, the 20
- *     typed characters u8 0x803BAD98 [i] (one-byte strings at sp+0x8C) centred on 0x77 + 9 (i % 10) at rows 9 apart
- *     from 0x5B (0x4B + 0x10). Colour 1, the 32 keys u8 *0x80116FE4 [k] centred on 0x63 + 0xB (k % 12), rows 0xB
- *     apart from 0x7E, colour 0x16 on the cursor s16 0x803B9A80; the END key *0x803B3454 (colour 0x16 on cursor
- *     -2) after the last key (+0xC). The box u32 0x803BACF0 (when non-zero): 0x800B39BC (box, 0x50, 0x37, 0xF0, 0xA5).
- *   - s8 0x803B3418 (YES / NO): 0x800B669C (1, 3), font 0xB, colour 1, 0x800BE078 (0xA0, 0x3B, 0x8C, 0x4E, -1, 0,
- *     *(T + 0x180)) (boxed text); y = 5 * line height + 0x3B; YES at x 0x91 and NO at 0xAF from the string table
- *     S = *0x8017A4F0 + 4 u16 *(*0x8017A4EC + 0x30) (+0 / +4), colour 0x16 on the choice s8 0x803BADC4 (0: NO).
- *     0x800B669C (0, 3); box: 0x800B39BC (box, 0x3C, 0x37, 0x104, 0x82).
- *   - else the list: font 0xB; for the 4 rows k (records 0x803B30C0 + 0x40 k): skipped when f32 0x803B9814 < hl <
- *     f32 0x803B9818 (hl = f32 +8) or when the alpha u8 +0x3C is 0; else 0x800ED66C ((f32) alpha), project +0x30,
- *     x = trunc ((f32) px - 35.0f * f32 0x803B33C8), 0x800BEA3C (s32 0x801146BC, s32 0x801146C0), colour 1 (hl <
- *     f32 0x803B981C) or 0x16, the row's text *(*0x8017A4F0 + 4 u16 *(*0x8017A4EC + 0x56) + 4 k) at (x, py). Row 1
- *     also the race count at the anchor 0x803B31F0: *(T + 0x2C0) when s8 (*0x803BAD90)[9] == s16 0x803B9A84, else
- *     sprintf (sp+0x8C, 0x803B875C, *(T + 0x148), s16 0x803B9A84 + 1); row 2 the circuit kind at 0x803B3230
- *     *(S' + 4 s32 0x803BAD38), S' = *0x8017A4F0 + 4 u16 *(*0x8017A4EC + 0x58). 0x800ED66C (-1.0f). Then the
- *     message box by s8 0x803B342C (circuit complete), u32 0x803BACF8 == 2 (points needed), s8 0x803B3428 (circuit
- *     kind info; u32 0x803BACF8 == 1: 0x803A5658 (), else the lines built by 0x8039BAE0 / 0x8039BA28 (s8 0x803B3424)
- *     or *(T + 0x130), then 0x8039B988 / 0x8039B908): each line sprintf'd / built into sp+0x8C, centred on 0xA0 from
- *     y 0x99 / 0x81, the box width w = max (0x14, widths) (compared unsigned, then s16), 0x800B39BC (box, 0x9C - w/2,
- *     0x95 / 0x7D, w/2 + 0xA4, y + 4); no message: 0x800B39BC (box, -0x14, 0x64, -0xA, 0x78).
- *   Every path ends with 0x800B669C (0, 3), render_helper (-1). The IPA helpers 0x8039B908 (s0 buffer, s1 player),
- *   0x8039B988 (s0, s2 player), 0x8039BA28 / 0x8039BAE0 (s0) take their inputs in s registers.
+ * fe_cir_draw (0x803A5948) is the blit draw callback: it draws nothing unless the models are built (0x803B33C0 == 1), then draws the circuits with the text primitives; fe_cir_standings draws the
+ * circuit standings.
  *
- * fe10-mutate targets: cird_draw,cird_stand ; funcs: font,colour,text_at,centre_x,width,max_w,project,list_x,msg_line,fe_cir_draw,fe_cir_standings */
+ * ROM: 0x803A5948 (4320 bytes)  fe_cir_draw
+ * ROM: 0x803A5658 (736 bytes)  fe_cir_standings
+ */
 #include "runtime/pp_rt.h"
 #include <string.h>
 
@@ -315,7 +286,7 @@ s32 fe_cir_draw(u32 a0)
     return 1;
 }
 
-/* ---- 0x803A5658 (frame 0xC0; batch 15 final lane F, docs/116): the circuit standings (fe_cir_draw while u32
+/* ---- 0x803A5658 (frame 0xC0): the circuit standings (fe_cir_draw while u32
  * 0x803BACF8 == 1). Font 10, colour 1, 0x800B3F00 (); then the six circuit records 0x80154450 + 0x4C k (loop limit 6 at
  * sp+0x4C): place p = +1 when the progress record's race (s8 +9 of *0x803BAD90) equals the race s16 0x803B9A84, else
  * the per-race place +4 + race (p >= 6: the "no result" text *(G[4] + 0x144) centred at y 0xA5 in font 10 / colour 1,
@@ -376,4 +347,4 @@ static PPRet t_draw(const PPArg *a) { RET0; r.i = (u32)fe_cir_draw(a[0].v.i); re
 static PPRet t_stand(const PPArg *a) { RET0; (void)a; fe_cir_standings(); return r; }
 static const PPPortInfo c_5948 = { "fe_cir_draw", 0x803A5948u, "i", 'i', 32, t_draw, 'A' };
 static const PPPortInfo c_5658 = { "fe_cir_standings", 0x803A5658u, "", 'v', 32, t_stand, 'A' };
-const PPPortInfo *const fe10_ptcird_entries[] = { &c_5948, &c_5658, NULL };   /* + 0x803A5658 batch 15 final lane F, docs/116 */
+const PPPortInfo *const fe10_ptcird_entries[] = { &c_5948, &c_5658, NULL };

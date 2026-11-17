@@ -1,57 +1,13 @@
-/* game/frontend/fe10_plydraw.c — the players-screen draw 0x80394DD8
- * (front-end state 0x20, overlay image A; frame 0xA0, saves only ra: it
- * uses s0..s7 / fp / f20..f30 without saving them, its caller reloads what it
- * needs, so no register effect survives), hand-ported 1:1 from the ROM
- * disassembly (tools/playable/mdis.py 0x80394DD8 fn --dump
- * game/frontend/fixtures/players.bin.gz), lane fedraw (docs/076 sec. 11).
- * Called once per player per frame by the players screen 0x8039842C
- * (game/boot/boot_players.c pl_draw). Every value is read from the mirror
- * (no ROM data compiled in; only code immediates appear as literals). ROM
- * order of calls and stores is kept; a value stored and reloaded at once (the
- * clamps) is written once, with its final value (same memory).
+/*
+ * fe10_plydraw — draws one player's panel of the players screen (front-end state 0x20).
  *
- * Implicit interface: the player index p is the low byte (lb, sign-extended)
- * of the caller's outgoing word sp+0 (ROM sp+0xA3 after the frame); here an
- * explicit parameter (the oracle passes it with argregs "sp+0").
+ * Called once per player per frame by the players screen. The player index is the low byte of the caller's outgoing word. Player blocks live at 0x803B470C + 0x580 * player, each with 22 row entries of 0x40 bytes
+ * (row type, object handle, text handle, highlight, transform, position, alpha). When the player's panel is not drawn it returns. In sub-states 1 and 3 it shows or hides entries by sub-state; otherwise it spins and eases the
+ * block towards its target, eases the highlight of 14 rows (the cursor row, unless confirmed, rises to its maximum), lays the rows out down the list, and sets each row's text, alpha (full inside the window, ramped at the edges) and
+ * shown state, plus the cursor markers.
  *
- * Data (overlay .data/.bss, read from the mirror):
- *   0x803B470C + 0x580 p  player block B: 22 0x40-byte row entries E[k]:
- *               +0 s32 row type (9 / 7 / other: x offset), +4 object handle,
- *               +6 s16 text handle, +8 f32 highlight, +0xC transform (0x24),
- *               +0x30..+0x38 position, +0x3C u8 alpha. Inside entry 14 / 15 /
- *               17: B+0x384 / +0x386 / +0x388 / +0x38C.. / +0x3B0.. / +0x3BC
- *               (cursor marker), B+0x3C4 / +0x3C6 / +0x3C8 / +0x3CC.. /
- *               +0x3F0.. / +0x3FC (second marker), B+0x448 f32 spin,
- *               B+0x44C transform, B+0x470..+0x478 the block's position
- *   0x803BA868 [p] s32 drawn (0: nothing)    0x803BACE0 [p] s32 sub-state
- *   0x803BA888 [p] s32 snap request (cleared at the end)
- *   0x803BA8A0 [p] / 0x803BA8F8 [p] f32 follow speeds (block / rows)
- *   0x803BAD40 + 14 p  s8 row shown flags   0x803BAD78 [p] s8 rows shown
- *   0x803BAD80 [p] s32 cursor row   0x803BADB8 [p] s8 confirmed
- *   0x803BADC8 [p] s8 sub-state-4 cursor   0x803BADCC / 0x803BADD4 [p] s8
- *   0x803B5D10 scale, 5D14 row pitch, 5D18 x, 5D1C top, 5D20 bottom,
- *   5D24 depth, 5D28 f32; 0x803B5EEC colour word; 0x803B9470.. rodata
- *   (spin step, highlight base, scale, fade rate, highlight max);
- *   0x803B89F4 / 8A04 / 8A0C / 8A1C strings (highlighted / not, two sets)
- * Globals: 0x8002EB94 f32 frame time, 0x80140BDC u8 language, 0x8011418C
- * identity transform.
- *
- * Behaviour: not drawn -> return. Sub-state 1: every entry shown (object
- * 0x8008B0D8 (h, 0, 1 << p) for entries 16, 20, 21; else hidden 0x8008AE8C
- * (h, 1, 0xF)); sub-state 3 (or 4 with 0x803BADD4 / 0x803BADCC [p] == 1):
- * the same with entries 16, 18, 19, 20, 21 shown; 2 / 5 / 6 / 7: all hidden.
- * Otherwise the list: all entries shown, the block spins (0x448) and its
- * position eases toward its target with a clamped follow speed; then 14 rows:
- * highlight eased (row at the cursor and not confirmed: up to the max, else
- * down to 0), x by type, y down the list (row pitch per shown row), each
- * row's y eases too; transform, text (highlighted string when the highlight
- * is above the base), alpha from the y window (255 inside, ramps at the edges,
- * 0 outside or not shown), object shown iff the row is shown with alpha > 0.
- * Row 1 carries a second marker; the cursor row (sub-state 0) the cursor
- * marker. A row y that moved clears the rows' follow speed; the snap request
- * is cleared.
- *
- * fe10-mutate targets: plydraw ; funcs: fe_players_draw */
+ * ROM: 0x80394DD8 (4156 bytes)  fe_players_draw
+ */
 #include "runtime/pp_rt.h"
 #include <string.h>
 

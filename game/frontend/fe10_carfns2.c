@@ -1,45 +1,18 @@
-/* game/frontend/fe10_carfns2.c — front-end overlay (image A): the car-select
- * per-frame function 0x8039EF08 and its overlay callees 0x80390DCC, 0x80390BC0,
- * 0x8039ED20, 0x8039E444, 0x80390A28, hand-ported 1:1 from the ROM disassembly
- * (tools/playable/mdis.py ADDR fn --dump game/frontend/fixtures/car.bin.gz),
- * lane fe10 (docs/076). Every ROM store and call is kept, in ROM order; every
- * value is read from the mirror (no ROM data compiled in; float constants of
- * the overlay .rodata read with pp_ld_f32, lui-immediates as literals). Callees
- * that are separate ROM functions (the overlay statics of this file included)
- * are called through pp_call. Registered for image A (origin 'A') by
- * game/frontend/fe10_adapters.c (fe10_carfns2_entries[]).
+/*
+ * fe10_carfns2 — per-frame update of the car-select screen and its car model helpers.
  *
- * Interfaces (only 0x8039EF08 is called from outside this group; every other
- * function has its callers here, so the implicit inputs are explicit C args):
- *   0x8039EF08 ()                         frame 0xF8, saves only ra (clobbers s0..s7 / fp, f20..f30)
- *   0x80390DCC (car, slot, r, g, b, mask_word, vec, mtx, alpha)  o32, 9 words (a0..a3, sp+0x10..0x20)
- *   0x80390BC0 (car, car % 13, out) -> 1 found / allocated, 0 table full
- *   0x8039ED20 (flag)                     clobbers s0..s2
- *   0x8039E444 (player)                   the player in s6 (oracle argregs s6); clobbers s0..s7 / fp, f20..f30
- *   0x80390A28 (car, slot)                car in a0, slot in s3 (oracle argregs a0,s3); spills both to its
- *                                         caller's sp + 0 / + 4; clobbers s0..s7 / fp, f20 / f22
+ * fe_car_frame is the screen's per-frame function. It animates the shown cars (spin, follow speed, colour tint, wheels), updates the stat bars, and allocates and releases the car sounds. The helpers:
+ * fe_car_model places and shows a car model, fe_car_snd_alloc and fe_car_snd_release start and stop the car sound, fe_car_tint sets the car colour from the player's colour bytes, fe_car_stats updates the
+ * stat values from the option tables, fe_car_wheels positions the wheels.
  *
- * Data (p = player, k = car-list entry):
- *   0x803B9BC8 + 0x9C p + 12 k  car-list entries: +0 f32 highlight 0..1, +4 f32 heading, +9 s8 car id
- *   0x803BA020 s16 [p] car-list length  0x803B9FD4 s8 [p] car-list index  0x803B9FD0 s8 [p] car
- *   0x803BA028 s8 [p] confirmed         0x803BA030 s32 frames since the last change
- *   0x803B28B0 s16 [p] (row kind 15)    0x803B28B8 s32 [p] cursor row  0x803BA060 s32 [p][19] row kind
- *   0x803B9E40 + 0x60 p two 0x30-byte matrices (the name boards)
- *   0x803BA00C s8 extra slot count (mode 2)  0x8015269C u32 [k] slots 1..  0x803BA018 s16 [k] car shown
- *   0x803BA2F0 + 24 car model slots: +0 s8 shown, +1 s8 hide pending, +2 s8 sound on, +3 s8 sound
- *     allocated, +4 sound handle, +8..+A colour, +C s32 tyre, +10 / +14 f32 the two option floats
- *   0x803BA230 16 x 12-byte sound records: +0 handle, +4 s8 in use, +5 s8 car
- *   0x80139320 + 64 car  car model records (+0 model, +2 sound, +0x10 model, +0x12.. parts, +0x1E wheels)
- *   0x803B2618 + 0x23C p  11 x 0x34-byte stat bars (+0 s16 object, +2 s16 value, +4 matrix)
- *   0x803B2600 u16 [11] bar kind (jump table 0x803B962C), 0x803B25EC u32 [kind] format strings
- *   0x803B25C8 s32 header object (-1 none)  0x803B2880 u8 header alpha  0x803B2868.. / 0x803B2890.. u8 xyz
- *   0x803B9674 / 78 / 7C f32 -pi, pi, 2 pi (reloaded from 0x803B96F4 / F0 / EC after 0x8039E444)
- * Globals: 0x8014A108 s16 players, 0x8014A110 s32 game mode, 0x80151AD0 s16 views,
- * 0x8002EB94 f32 frame time, 0x801164BE s16, 0x8012E67C s8 [p] team, 0x80138664 u8 [team] colour,
- * 0x80111611 / 0x80111655 / 0x80111699 colour bytes [13 p + car], 0x801112DC / 0x801113E0 f32 option
- * tables (+0x34 + 52 p + 4 car), 0x80111310 / 0x80111414 (= the same rows), 0x8011418C identity matrix.
- *
- * fe10-mutate targets: carfrm,carmodel,carsnd,cartint,carstats,carwheels,carsndrel ; funcs: fe_car_snd_release,wheels_part,fe_car_wheels,fe_car_snd_alloc,fe_car_model,fe_car_tint,stat_value,stat_place,fe_car_stats,wrap_pi,fe_car_frame */
+ * ROM: 0x8039EF08 (4092 bytes)  fe_car_frame
+ * ROM: 0x80390DCC (1700 bytes)  fe_car_model
+ * ROM: 0x80390BC0 (364 bytes)  fe_car_snd_alloc
+ * ROM: 0x8039ED20 (480 bytes)  fe_car_tint
+ * ROM: 0x8039E444 (2268 bytes)  fe_car_stats
+ * ROM: 0x80390D2C (160 bytes)  fe_car_snd_release
+ * ROM: 0x80390A28 (400 bytes)  fe_car_wheels
+ */
 #include "runtime/pp_rt.h"
 #include <string.h>
 
@@ -855,7 +828,7 @@ static const PPPortInfo e_stats = { "fe_car_stats", 0x8039E444u, "i", 'v', 32, t
 static PPRet t_sndrel(const PPArg *a) { RET0; fe_car_snd_release((s32)a[0].v.i); return r; }
 static const PPPortInfo e_sndrel = { "fe_car_snd_release", 0x80390D2Cu, "i", 'v', 32, t_sndrel, 'A' };
 static const PPPortInfo e_wheels = { "fe_car_wheels", 0x80390A28u, "ii", 'v', 32, t_wheels, 'A' };
-/* 0x80390D2C (fe_car_snd_release) is registered (docs/082 item 2). It used to be held back because the render walk
+/* 0x80390D2C (fe_car_snd_release) is registered. It used to be held back because the render walk
  * faulted after a car change; the cause was not this function: 0x800AF5E0 (the node allocator wrapper the car-model
  * builder 0x800B15B4 calls) returned nothing in its generated port, so the car's node handles 0x80139320 + 64 car were 0
  * and the release path's 0x80090228 (CARMDL+2, 1) freed node 0 instead of the car's node, leaving the car's nodes

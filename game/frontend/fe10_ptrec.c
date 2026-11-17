@@ -1,73 +1,20 @@
-/* game/frontend/fe10_ptrec.c — front-end overlay (image A, ovl1) RECORDS / TOTALS screen (front-end
- * state 0x2000), hand-ported 1:1 from the ROM disassembly (tools/playable/mdis.py ADDR fn --dump
- * game/frontend/fixtures/mainmenu.bin.gz), lane b13a "playthrough" (docs/095). Every ROM store and call
- * is kept, in ROM order; every value is read from the mirror (no ROM data compiled in; the only literals are
- * the ROM's own lui/li immediates). Callees that are separate ROM functions (the overlay statics below
- * included) are called through pp_call. Registered for image A (origin 'A') through
- * game/frontend/playthru_adapters.c (fe10_ptrec_entries[]).
+/*
+ * fe10_ptrec — the RECORDS and TOTALS screen (front-end state 0x2000).
  *
- * Screen words (0x803BA7D0..0x803BA880, s = s8, w = s32, f = f32): w 7D0 set up, w 7D4 snap (the scroll
- * animations jump to their targets on the next draw), f 7D8 / f 7DC scroll speeds (title / rows), s 7E0[11]
- * RECORDS rows offered, s 7F0[11] rows shown, s 7FC[2] / 7FE[2] TOTALS rows offered / shown, w 800 the
- * selected Controller Pak note (node of the list 0x8012E6D8 +8 head / +0xC tail; node +0 next, +4 prev,
- * +8 -> data, *data +0x10 = controller), w 804 page (0 RECORDS, 1 TOTALS), w 808 RECORDS cursor, s 80C
- * confirm flag, w 810 TOTALS cursor, w 818[6] TOTALS STATS index per page kind, w 830[4] notes per
- * controller (-4 no controller, -1 no pak, -2 / -3 pak errors), s 84D / 850 / 854 dialog flags,
- * s 858 TRACK value, s 860, w 880 page kind (0..5, from TRACK). Objects: the 24 0x40-byte text records
- * 0x803B5F28.. (+0 kind, +4 handle, +6 s16 text slot, +8 f32 tilt, +0xC matrix, +0x30 position, +0x3C alpha).
- * s8 0x803B6528 = screen set up; s8 0x803B65A4 = controller shown.
+ * fe_rec_screen is the per-frame handler: it runs the set-up (fe_rec_setup), reads the pad, moves between pages and rows (fe_rec_page, fe_rec_rows, fe_rec_page_kind), handles the records input including delete
+ * (menu_confirm_dialog) and the profile check, counts the notes on the pak (fe_rec_pak_counts), draws (fe_rec_draw, fe_rec_records_draw) and leaves (fe_rec_leave). The screen's words are at 0x803BA7D0..0x803BA880.
  *
- * 0x80394058 fe_rec_screen() (state 0x2000 handler; frame 0x80, saves s0..s7 / fp / f20..f30 for its
- *   callees, which clobber them): not set up: 0x80393B3C. 0x803930B8, 0x80393004. Notes of the shown
- *   controller <= 0: a selected note -> 0x803931C0 (0); 0x803BA800 = 0. B (s8 0x80157244): 0x803932E4,
- *   0x800B5570 (0x10). Page 0: 0x8039338C. Page 1 (TOTALS): held 0x3000: TRACK row (cursor 0) or STATS
- *   row stepped by the repeat word 0x80149784 (0x1000 -1, else 0x2000 +1; 0x800B5F88 (word)), skipping
- *   values whose byte (0x803B6534 [track] / 0x803B6554 [13 kind + stat]) is 0, wrapping (TRACK 0..0x1C,
- *   0x1D with a selected note; STATS 0..12), then 0x80392F28; else 0x400 / 0x800 move the cursor over the
- *   offered rows 0x803BA7FC (0x800B5F4C (word)). Then the STATS index and the cursor are moved onto an
- *   offered value; an edge (0x8015694C & 7): 0x800B5FC4 (edge), 0x803931C0 (0), and a selected note is
- *   released (0x800A3424 (**note +8, 0), 0x800C7308 (note)). Last: 0x803923B0.
- * 0x80393B3C fe_rec_setup() (frame 0x58): page words, 0x803931C0 (0), 0x800B8374; the word 0x803B65A8
- *   into sp+0x4C; every text record without an object (+4 == -1): identity matrix (memcpy 0x8011418C),
- *   text id 0x803B5EF0 [kind] -> 0x80092E2C -> 0x8008E398 (kinds 0..2, 7..11: 0x42000) -> +4,
- *   0x8008E06C, 0x8008AE8C (h, 1, 15), 0x8008B0D8 (h, 0, 15); the title / header texts (0x800B24EC +
- *   0x8008D870) and matrices of the records +0x440 / +0x4C0 / +0x500 / +0x540 / +0x580 (0x800B5898,
- *   0x800B5940, 0x8008B32C, constants 0x803B9454..0x803B946C), set up / snap = 1, 0x800B82C8, the box
- *   0x800B3B4C (-0x14, 0, -0xA, 0xA, 0xC0, 0, 0, 0) -> 0x803B6530, 0x800B37E8 (0, 0, 0x803B6504, 1) ->
- *   0x803B652C, dialog flags 0, 0x803B6528 = 1.
- * 0x8039338C fe_rec_records_input() (frame 0x18): the RECORDS page input: cursor onto an offered row
- *   (rows 3..10 are notes: the selected note follows the shown controller's notes); the dialog
- *   (0x803BA84D / 850 / 854) toggles; held 0x3000: on row 1 the shown controller (0..3) by repeat
- *   0x1000 / 0x2000 (0x80393004, snap); on rows 3..11 the confirm flag; else 0x400 / 0x800 move the
- *   cursor (and the note) up / down. Edge 2 (A): the dialog actions (0x800CD544 delete, 0x800BE6A4
- *   message) or row 0 / note rows: 0x800CCEFC check, 0x800A3424 (.., 1) + 0x803931C0 (1), else the
- *   whole list redrawn (0x800C9404, 0x800F769C / 0x800C734C, 0x800C7308) and 0x803931C0 (1); edge 5
- *   (B / START): close a dialog or leave (0x803932E4, 0x800B5570 (0x10)).
- * 0x803932E4 fe_rec_leave() (frame 0x18): every text object released (0x80090254 ((s16)h), +4 = -1),
- *   set up = 0, the box (0x800DC720) and sound (0x800B358C) handles released, 0x800B557C, 0x803B6528 = 0.
- * 0x803931C0 fe_rec_page(page) (frame 0x18): 0x803BA804 = page; 0: 0x803930B8, 0x80393004, dialog
- *   flags 0; 1: TRACK >= 0x1D without a note -> 0, the STATS index onto an offered value, 0x80392F28;
- *   snap = 1 (every path).
- * 0x803930B8 fe_rec_pak_counts() (frame 0x18): per controller 0..3 (record 0x80156CF0 + 16 c): no
- *   controller -4, 0x800A1A3C (c) == 0 -1, 0x800A35F8 (c) != 0 -2, 0x80094FC4 (c) != 0 -3, else the number
- *   of list nodes whose controller byte is c.
- * 0x80393004 fe_rec_rows() (leaf): RECORDS / TOTALS rows offered / shown from the shown controller's
- *   note count n: rows 0 / 1 always, row 2 only when n < 1, note rows 3 + k when k < n.
- * 0x80392F28 fe_rec_page_kind() (leaf): page kind from TRACK (< 12: 0, < 20: 1, < 24: 2, < 25: 3, < 29:
- *   4 and 0x803BA860 = TRACK - 25, else 5); TOTALS rows 0x803BA7FC..7FF = 1.
- * 0x803923B0 fe_rec_draw() (frame 0x90): set up only; page 0: 0x803915E8; page 1: the title matrix
- *   (tilt +0x488 by f32 0x803B9440 x dt 0x8002EB94, wrapped), its position follows the cursor row with a
- *   clamped speed (0x803BA7D8: |d| x 60 x scale / 10 within [180, 540] x scale), the TOTALS rows 11 / 12
- *   tilt towards the cursor row (f32 0x803B944C x dt, limit 0x803B9450), follow their target y (speed
- *   0x803BA7DC), their alpha from the y window (0x803B64F4 / 64F8, 255 ramp; hidden rows 0), texts
- *   0x800B24EC / 0x8008D870 / 0x8008E06C, shown (0x8008B0D8) or hidden (0x8008AE8C); the value records
- *   +0x3C0 / +0x400 follow rows 11 / 12; the other records: rows 0x803BA80B.. (2 hidden, 8 shown).
- * 0x803915E8 fe_rec_records_draw() (frame 0x80): a dialog up: the dialog records (+0x440 / +0x4C0 /
- *   +0x540 / +0x580) shown, all others hidden. Else the RECORDS page: as 0x803923B0 over the 11 rows
- *   0x803B5F28.. (x by kind: 11 base, 9 -80, else -120 x scale), the controller row's value record
- *   +0x380, the selected note's record +0x340, then the 2 rows 0x803BA7FB / 7FC hidden.
- *
- * fe10-mutate targets: rec_screen,rec_setup,rec_input,rec_leave,rec_page,rec_counts,rec_rows,rec_kind,rec_draw,rec_rdraw ; funcs: fe_rec_screen,fe_rec_setup,fe_rec_records_input,fe_rec_leave,fe_rec_page,fe_rec_pak_counts,fe_rec_rows,fe_rec_page_kind,fe_rec_draw,fe_rec_records_draw,cyc_val,step_dir,walk,walk_wrap,ident,lang1,text,f2a,alpha_of,hdr_follow,row_follow,tilt_to,ffwd,show,node_ctl,title_block,title_matrix,value_rec,row_text */
+ * ROM: 0x80394058 (1292 bytes)  fe_rec_screen
+ * ROM: 0x80393B3C (1308 bytes)  fe_rec_setup
+ * ROM: 0x8039338C (1960 bytes)  fe_rec_records_input
+ * ROM: 0x803932E4 (168 bytes)  fe_rec_leave
+ * ROM: 0x803931C0 (276 bytes)  fe_rec_page
+ * ROM: 0x803930B8 (264 bytes)  fe_rec_pak_counts
+ * ROM: 0x80393004 (180 bytes)  fe_rec_rows
+ * ROM: 0x80392F28 (220 bytes)  fe_rec_page_kind
+ * ROM: 0x803923B0 (2936 bytes)  fe_rec_draw
+ * ROM: 0x803915E8 (3528 bytes)  fe_rec_records_draw
+ */
 #include "runtime/pp_rt.h"
 #include <math.h>
 #include <string.h>
@@ -999,7 +946,6 @@ static const PPPortInfo e_draw = { "fe_rec_draw", 0x803923B0u, "", 'v', 32, t_dr
 static const PPPortInfo e_rdraw = { "fe_rec_records_draw", 0x803915E8u, "", 'v', 32, t_rdraw, 'A' };
 const PPPortInfo *const fe10_ptrec_entries[] = { &e_screen, &e_setup, &e_input, &e_leave, &e_page, &e_counts, &e_rows,
                                                  &e_kind, &e_draw, &e_rdraw, NULL };
-/* the oracle-validated subset registered in production: batch 15 lane L (docs/106 sec. 5) 0x80393B3C fe_rec_setup,
- * 0x80393004 fe_rec_rows; batch 15 drafts (docs/104) the other eight (V3) */
+/* the ports registered in production: all ten RECORDS-screen functions */
 const PPPortInfo *const fe10_ptrec_validated[] = { &e_setup, &e_rows, &e_screen, &e_input, &e_leave, &e_page, &e_counts,
                                                    &e_kind, &e_draw, &e_rdraw, NULL };

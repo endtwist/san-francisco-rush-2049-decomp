@@ -46,7 +46,7 @@ void pp_results_standings_stunt_draw(void)
             }
             /* argument order = the port's signature (x, w, colour, y, h; IPA t1, t2, a2, t3, t4:
              * tools/port2/world/data/argmaps.txt). The old order (x, y, w, h, colour) passed the width
-             * as the colour pointer to the production port: stunt results faulted at 60+3 (batch 14). */
+             * as the colour pointer to the production port: stunt results faulted. */
             pp_call_v(0x80100D5Cu, "iiiii", "results_cell_box_draw", 5, pp_ai((u32)(c * 60 + 70)), pp_ai(60), pp_ai(col),
                       pp_ai((u32)(r * 14 + 36)), pp_ai(14));
         }

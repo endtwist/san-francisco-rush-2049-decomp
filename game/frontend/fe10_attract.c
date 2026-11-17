@@ -1,84 +1,15 @@
-/* game/frontend/fe10_attract.c — main image: the keyframe-animation task
- * 0x800C0AC0 of animated scene objects (reached on the title / attract state 8
- * through the object task list) and its two statics 0x800C00E0 / 0x800C04CC,
- * hand-ported 1:1 from the ROM disassembly (tools/playable/mdis.py 0x800C0AC0
- * fn --dump dumps/load10/emu/menu.bin.gz), lane fedraw (docs/076 sec. 11).
- * Every ROM store and call is kept, in ROM order; every value is read from
- * the mirror (no ROM data compiled in). Registered (origin 'h') through
- * game/frontend/fe10_adapters.c.
+/*
+ * fe10_attract — the keyframe animation task of animated scene objects.
  *
- * Interface. 0x800C0AC0 (frame 0xF8) is the function word +0xC of the
- * 0x30-byte object-type records 0x80117530 + 0x30 * type; the object set-up
- * (0x8010E768) copies it into the task's +0x14, and the task walkers call it
- * as (task, 1) (0x800B0868) or (task, 0) (0x800B1F30). Task: +0x4 s16 frame
- * counter, +0xC the entity E, +0x10 f32 frame timer. a0 / a1 are saved in the
- * caller's home slots (sp+0xF8 / 0xFC); no return value.
- * E: +0xE s16 slot, +0x10 s16 type, +0x14..+0x34 3x3 matrix (columns of
- * 3 f32 at +0x14 / +0x20 / +0x2C), +0x38 position, +0x50 s16 shown frame,
- * +0x58 / +0x5A s16 first frame / frame count, +0x65 s8, +0x6C the animation
- * state S. S: +0 the animation D, +4 f32 time in the key, +0xC s16 key, +0xE
- * u16 flags (8 = running backward, 4 = forward), +0x10 f32 speed, +0x18 f32[3]
- * previous position, +0x24 rotation. D: +0x10 u32 flags, +0x14 s16 key count,
- * +0x16 s16 sound, +0x18 the linked animation D2, +0x1C keys (0x44 bytes:
- * +0 f32[3] position, +0xC f32[3] spin axis, +0x18 f32[3] scale, +0x24
- * rotation, +0x34 f32 speed, +0x38 f32 duration, +0x3C f32 speed, +0x40 u32
- * flags), +0x20 (D2) the state. The colour table 0x8012E714 + 0x44 * slot
- * (s16 at +0) gets the words 0x80142A78 / 0x80142A7A / 0x801427C0 [frame].
+ * anim_object_update (0x800C0AC0) is the per-object task reached on the title and attract state (8) through the object task list; it is word +0xC of the 0x30-byte object type records at 0x80117530 + 0x30 * type. It advances the
+ * object's animation state each frame by the frame time (0x8002EB94): it steps through the keys of the animation (each key has a position, spin axis, scale, rotation, speed and duration, plus flags for stopping, reversing and sounds),
+ * interpolates the key's scale, position step and rotation, handles backward and forward play and the linked animation, advances frame-animated types, and updates the object's matrix and position. att_rot (0x800C00E0)
+ * applies the rotation of a key and att_pos (0x800C04CC) the position step, rounding each component to 1/32.
  *
- * Behaviour (0x800C0AC0):
- *   (s16) a1 == 0: 0x8009079C (task, 1), done. Not in a game state of
- *   0x7C0000 | 8, or s32 0x801170FC != 0: done.
- *   Control flags of D (bit 0x40): 0x4000 set: 0x200 clear: 0x400 -> skip;
- *   else S running forward (4) is turned backward (8) with the time mirrored
- *   (key duration - time); 0x100 -> 0x800BF394 (E, in s0); clear 0x100.
- *   0x200 set: 0x400 -> clear 0x500, 0x800BF394 (E); clear 0x200. 0x4000
- *   clear: 0x2000 with 0x100000 and D2 flag 0x100: flags & ~0x100000 |
- *   0x200400, the colour word 0x80142A7A unless 0x8000, 0x800BF1C8 (E, in
- *   s0), done. Else 0x400 with 0x200: D2's 0x100 cleared, or (0x1000) D2's
- *   state turned around (8 <-> 4, time mirrored); clear 0x700; then 0x1000:
- *   0x200000 -> & ~0x200000 | 0x100000, colour 0x80142A78, 0x800BF394 (E),
- *   else & ~0x100000 | 0x200000, colour 0x80142A7A, 0x800BF1C8 (E); without
- *   0x1000 a set 0x200000 -> the 0x100000 / 0x80142A78 / 0x800BF394 step.
- *   D flag 0x100 (stopped): done.
- *   Time += f32 0x8002EB94 (frame time). While time >= the key's duration:
- *   time -= duration; backward: key - 1, at key 0: D flag 0x4000 ->
- *   0x800C085C (0, E in s3) + 0x800BF1C8 (E) and stop; else S forward, D flag
- *   0x80 -> stopped (D | 0x100, time 0); sound 0x800B2D20 (s16 D+0x16) on D
- *   flag 0x20. Forward: last key: D 0x80 -> turn backward (key - 1), else key
- *   0 (+ sound on 0x20); else key + 1, key flag 0x40 -> stopped; the new key
- *   last: D 0x1 -> backward, 0x4000 -> backward + stopped, not 0x2 ->
- *   0x800C085C (0, E) + sound on 0x20.
- *   Key flag 0x2 clear: 0x800C04CC (E in a3) (position step), moved = 1. Key
- *   flag 0x10 clear or 0x4 clear: moved = 1, 0x800C00E0 (E in s1) (rotation
- *   step). moved: D 0x100 -> 0x800BF1C8 (E), else 0x800BF45C (E); not moved:
- *   0x800BF1C8 (E).
- *   Type record +0x14 s16 != -1 (frame-animated): task timer -= frame time;
- *   at <= 0: reloaded (type sound 0x169: 0.25, 0x16D: f32 0x80123E8C), the
- *   frame counter + 1 wrapped at E+0x5A, the frame E+0x58 + counter shown
- *   (colour word 0x801427C0 [frame] unless D 0x8000) when it changed.
- *   Type record +0x10 s16 == 4: the spin vector key axis * (S speed, negated
- *   when backward) -> 0x800AB750 (s8 E+0x65, vec, E+0x38, E+0x14).
- *   Key flag 0x10 clear: the scale interpolated between this key and the
- *   next (wrapping to 0) by time / duration (mirrored backward), applied to
- *   the three matrix columns. E+4 bit 2 clear: 0x80090088 (s16 E+0xE, 0, 0)
- *   unless D 0x8000; 0x800AFA84 (0x80143FC8, E); 0x8009079C (task, 1).
- *
- * 0x800C00E0 (E in s1; frame 0x60, uses s0, s2..s4 unsaved): the rotation of
- * key k: key flag 0x20 or zero duration -> 0x800BFBE8 (E+0x14, key+0x24, 1);
- * else 0x800BFD8C (t, key+0x24, next key+0x24, out sp+0x50) with t = time /
- * duration (mirrored backward), the next key wrapping when D flag 2, then
- * 0x800BFBE8 (E+0x14, out, 1). D flag 0x20: 0x800BF838 (s16 D+0x16, E+0x38,
- * S+0x24, E+0x14), in game mode 5 only within f32 0x80123E84 (squared
- * distance to the camera 0x80152818 +8).
- * 0x800C04CC (E in a3; frame 0x80): last key without D flag 2 and with 0x80:
- * nothing. Speed: key flag 0x10000008 -> key +0x34 * t (t = time / duration,
- * mirrored), else the constant-acceleration distance between the speeds +0x3C
- * of this and the next key. Step = key axis +0xC * speed, each component
- * rounded to 1/32 (trunc (x * 32) / 32); S+0x18 = old position; position =
- * step + key position; S+0x10 = |position - old| / frame time; D flag 0x20:
- * 0x800C0294 (s16 D+0x16, step) (game mode 5: within f32 0x80123E88).
- *
- * fe10-mutate targets: attract,att_rot,att_pos ; funcs: colour,turn,att_ctrl,att_sound,att_keys,att_rot,att_pos,anim_object_update */
+ * ROM: 0x800C0AC0 (2876 bytes)  anim_object_update
+ * ROM: 0x800C00E0 (436 bytes)  att_rot
+ * ROM: 0x800C04CC (860 bytes)  att_pos
+ */
 #include "runtime/pp_rt.h"
 #include <string.h>
 #include <math.h>
@@ -496,10 +427,9 @@ static PPRet t_att_pos(const PPArg *a) { RET0; att_pos(a[0].v.i); return r; }
 static const PPPortInfo at_800C0AC0 = { "anim_object_update", 0x800C0AC0u, "ii", 'v', 32, t_att, 'h' };
 static const PPPortInfo at_800C00E0 = { "att_rot", 0x800C00E0u, "i", 'v', 32, t_att_rot, 'h' };
 static const PPPortInfo at_800C04CC = { "att_pos", 0x800C04CCu, "i", 'v', 32, t_att_pos, 'h' };
-/* Registered (batch 11). The one port of these three addresses: the raceframe lane's duplicate (race/rf_anim.c)
- * was cross-run on this file's case set and failed 6 attract cases (frame-animated objects with task frame counter and frame count 0x7FFF):
+/* The one port of these three addresses. An earlier duplicate that truncated the next frame to 16 bits (-0x8000) failed 6 attract cases
+ * (frame-animated objects with task frame counter and frame count 0x7FFF):
  * the ROM computes the next frame t9 + 1 as 32 bits (0x8000) and compares it with slt, so it resets the counter
- * and leaves the colour table 0x8012E714 + 0x44 * slot alone; rf_anim.c truncated it to 16 bits (-0x8000), kept
- * counting and wrote the colour table (0x80130EA8: ROM 0x30, rf_anim.c 0x00). This port passed the raceframe set too
- * (game/race/rftest: 2690 / 1253 / 1525 cases), so rf_anim.c was deleted and rftest runs this file (docs/082 sec. 1.4). */
+ * and leaves the colour table 0x8012E714 + 0x44 * slot alone; the truncating version kept counting and wrote the colour table
+ * (0x80130EA8: ROM 0x30, the other 0x00). */
 const PPPortInfo *const fe10_attract_entries[] = { &at_800C0AC0, &at_800C00E0, &at_800C04CC, NULL };

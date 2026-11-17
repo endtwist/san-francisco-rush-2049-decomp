@@ -1,44 +1,13 @@
-/* game/frontend/fe10_cheats.c — front-end overlay (image A): the CHEATS
- * screen handler 0x8039C910 (front-end state 0x08000000; frame 0x20, saves
- * only ra), hand-ported 1:1 from the ROM disassembly (tools/playable/mdis.py
- * 0x8039C910 fn --dump dumps/load10/emu/menu.bin.gz), lane fe10 (docs/076).
- * Reached from the main menu with the CHEATS-menu code. Every ROM store and
- * call is kept, in ROM order; every value is read from the mirror (no ROM data
- * compiled in). Its UI draw callback 0x803A5358 is a separate function (not
- * here). Registered for image A (origin 'A') by
- * game/frontend/fe10_adapters.c; boot_overlay_install() routes it.
+/*
+ * fe10_cheats — the CHEATS screen handler (front-end state 0x08000000).
  *
- * Behaviour (ROM order):
- *   Set-up (s8 0x803B308C == 0): the 21 shown item values (s16 table
- *   0x801164A4 [k]) from the game's cheat bytes: [0] s8 0x8017A4D8, [1]
- *   0x8013FECC, [2] 0x8013FECD, [4] 0x801403D0, [5] 0x801427A1, [6] 0x80142B00,
- *   [7] 0x80140418, [8] 0x8014061A, [9] 0x8013F2FC, [10] (s8 0x80142DB0 == 2),
- *   [11] 0x80143F1C, [12] 0x8017A634, [17] 0x801407B0, [18] 0x801613AB, [20]
- *   0x801427A0 (>= 9 -> 0, < 0 -> 8), [19] 0x801407D0 ([3], [13..16] are kept
- *   in the table itself); 0x800B8374 (); 0x800B37E8 (0, 0, 0x803B3068, 1) ->
- *   the screen sound 0x803B3090; cursor s32 0x803B3094 = 0, exit request s32
- *   0x803B3098 = 0; the code matcher's record 0x803B4278 = 0x803B3460 + 0xA4 x
- *   cursor (0xA4-byte code records: +0 u8 count, +4 held words, +0x54 pressed
- *   words), its f32 timer 0x803B427C = 0, its step 0x803B4280 = 0; set up = 1.
- *   Pad-1 edge word s32 0x8015694C: A|START (& 5): 0x80092360 (A ? 0x2E :
- *   0x26, 0, 1, 0), exit request = 2. Else the repeat word 0x80149784 & 0xC00:
- *   0x400 -> 0x80092360 (0x28, 0, 1, 0), cursor - 1 (< 0 -> 20); 0x800 ->
- *   0x80092360 (0x27, 0, 1, 0), cursor + 1 (> 20 -> 0); the matcher record
- *   for the new cursor, timer 0, step 0.
- *   Edge & 0x3000 (left 0x1000 d = -1 / right 0x2000 d = +1, d kept in the
- *   frame at sp + 0x1C) on an unlocked item (s8 0x8011648C [cursor] != 0):
- *   0x800B5F88 (edge); cursor < 21 (unsigned, jump table 0x803B95BC): items
- *   0..2, 4..9, 17, 19 flip their byte (^ 1) and copy it into the table; 3,
- *   13..16 flip the table entry; 10: byte 0 -> 2, else 0, table = (byte == 2);
- *   11 / 12 / 18: byte + d wrapped to 0..2 / 0..2 / 0..3; 20: byte 0x801427A0
- *   (>= 0x13 -> - 0x12, else 0) + d wrapped to 0..8, table = it, non-zero ->
- *   + 0x12.
- *   Item at the cursor still locked: 0x8038F648 () (the code matcher: 1 = the
- *   record's code completed) -> 0x8011648C [cursor].
- *   Link flag s8 0x80157244 != 0, else exit request != 0: the screen sound
- *   (0x800B358C, = 0), 0x800B557C (), set up = 0, 0x800B5570 (4 / 0x10).
+ * fe_cheats_screen is reached from the main menu with the CHEATS code. On the first frame (flag 0x803B308C) it mirrors the 21 cheat values (table 0x801164A4) from the game's cheat bytes, creates the screen
+ * sound and clears the cursor, exit request and code matcher. Each frame: START or A leaves (exit request 2) with a sound; up and down move the cursor over the 21 items (wrapping) and arm that item's code record;
+ * left and right change an unlocked item (flip its byte, step through 0..2 or 0..3, or step the fog colour 0..8); a locked item runs the code matcher (0x8038F648) to unlock it. The link flag (0x80157244) or an
+ * exit request closes the screen (next state 4 or 0x10). The draw callback is separate (fe_md_cheats_draw).
  *
- * fe10-mutate targets: cheats ; funcs: flip,step,leave,fe_cheats_screen */
+ * ROM: 0x8039C910 (1844 bytes)  fe_cheats_screen
+ */
 #include "runtime/pp_rt.h"
 #include <string.h>
 

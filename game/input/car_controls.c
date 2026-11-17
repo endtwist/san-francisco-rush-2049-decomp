@@ -10,7 +10,7 @@
  * car_steer_input.c and car_pedal_input.c.
  *
  * ROM: 0x800E681C (716 bytes)  car_controls
- * ROM: 0x800E6AE8  car_manual_gear_update (called from car_controls)
+ * ROM: 0x800E6AE8 (8 bytes)  car_manual_gear_update (called from car_controls)
  */
 #include "pp_rt.h"
 

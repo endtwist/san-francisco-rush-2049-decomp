@@ -6,7 +6,7 @@
  * hud_speed_digits and hud_clock_chars are the pure formatting helpers. All run on the RDRAM mirror.
  *
  * ROM: 0x800EF8F4 (1460 bytes)  hud_speedo_digits
- * ROM: 0x8010761C  hud_elapsed_time
+ * ROM: 0x8010761C (1232 bytes)  hud_elapsed_time
  * ROM: 0x80109468 (1528 bytes)  hud_minimap_raster
  */
 #include "hud.h"

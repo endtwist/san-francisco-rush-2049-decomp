@@ -5,8 +5,8 @@
  * set-up flag 0x803B4678 (0 runs the setup at 0x803998C0), item-activity rows 0x803B4679 [progress index * 7 + item], screen object handle 0x803B467C, selection 0x803B469C (0..6) and confirm 0x803B46A0 (1 = A,
  * 2 = B). Input comes from the controller edge word 0x8015694C (A / B = 3 / 4, up 0x400, down 0x800). Confirming writes the selected game mode to 0x8014A110; the abort flag 0x80157244 returns to state 4.
  *
- * ROM: 0x80399D10  mode_select_input
- * ROM: 0x80399394  mode_item_active
+ * ROM: 0x80399D10 (1340 bytes)  mode_select_input
+ * ROM: 0x80399394 (88 bytes)  mode_item_active
  */
 #include "fe_native.h"
 

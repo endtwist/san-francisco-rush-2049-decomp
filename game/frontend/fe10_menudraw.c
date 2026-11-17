@@ -1,57 +1,17 @@
-/* game/frontend/fe10_menudraw.c — front-end overlay (image A) UI draw
- * callbacks of the CHEATS, SELECT MODE and players screens and the players
- * screen's panel statics, hand-ported 1:1 from the ROM disassembly
- * (tools/playable/mdis.py ADDR fn --dump game/frontend/fixtures/players.bin.gz),
- * lane fedraw (docs/076 sec. 11). Every ROM store and call is kept, in ROM
- * order; every value (tables, strings, float constants of the overlay's
- * .rodata) is read from the mirror; only code immediates are literals.
- * Registered for image A (origin 'A') by game/frontend/fe10_adapters.c.
+/*
+ * fe10_menudraw — draw callbacks of the CHEATS, SELECT MODE and players screens.
  *
- * Text primitives (all main image): 0x800B65B4 (f12) begin / end text layer,
- * 0x800B42F0 colour, 0x800B74A0 style, 0x800B669C (a0, a1) mode, 0x800B71A0
- * (str, x) / 0x800B7170 (str, x) aligned x, 0x800B71D4 (x, y, str) print,
- * 0x800B3F50 () line height, 0x800B3F00 () glyph height, 0x800B3FA4 (str, -1)
- * width, 0x800B4360 sprintf, 0x800BE9A0 (x, y, w, str) clipped print,
- * 0x800BE078 7-word box print, 0x800BDEBC (w, str) line count, 0x800B39BC
- * (box, x0, y0, x1, y1) frame, 0x800ED66C (f12) / 0x800F6928 (f12) alpha /
- * depth, 0x800ED764 clip mode, 0x800BEA3C (pair by value: the ROM also stores
- * it into its own outgoing slots sp+0 / sp+4) shadow, 0x800A6244 (p, vec,
- * viewport, 0, out) screen position. Text table T = *(0x8017A4E4); the
- * language tables *(0x8017A4EC) / *(0x8017A4F0) / *(0x8017A4FC..).
+ * fe_md_cheats_draw draws the cheat list, fe_md_mode_draw the SELECT MODE screen, fe_md_players_draw the players screen; fe_md_panel, fe_md_wait, fe_md_name and fe_md_9088 are the players screen's
+ * panel pieces. The drawing uses the text primitives of the main image (text layer begin and end, colour, style, mode, aligned print, sprintf, line height) with strings, tables and float constants read from the overlay data.
  *
- * 0x803A5358 CHEATS draw (frame 0x88): title *(T+0xD8) centred at 0x97, y =
- *   (0x12 - glyph height) / 2 + 6; 13 rows of the 21 items around the cursor
- *   s32 0x803B3094 (item = row + cursor - 6, wrapped into 0..20), y from 0x2F
- *   by line height: name = strings[id] (id = s16 (*(0x8017A4FC))[ *(0x8017A4F8)
- *   [0] + item ]), value = strings[id + value + 1] (value s16 0x801164A4[item]),
- *   item 18 instead the number sprintf'd from s8 0x801613AB ("%d" 0x803B8668);
- *   colour 0xB/0xC (cursor), style 0x16/1, value colour/style by the unlock
- *   byte 0x8011648C[item]; the cursor row one pixel up. Returns 1.
- * 0x803A6B50 SELECT MODE draw (frame 0x90): title *(T+0xA0) at (0xA0, 0xA) or
- *   the 3-D anchor 0x803B4624 when s32 0x803B4634 == 1; the players line
- *   sprintf'd (0x803B8854 / 0x803B885C); the 7 mode rows enabled by 0x80399394
- *   (strings *(0x8017A4F0)[*(0x8017A4EC)+0x2C][row]), the cursor row
- *   0x803B469C in style 0x16; 3-D rows: skipped while their f32 +8 is inside
- *   (0x803B9820, 0x803B9824), alpha 128 inside (0x803B9828, 0x803B982C) else
- *   -1, shadow + style 1 below 0x803B9830, position from the row's +0x30
- *   anchor - 0x2D. Returns 1.
- * 0x803A9EEC players-screen draw (frame 0x118): per player p < s16 0x8014A108
- *   by its panel kind s32 0x803BACE0[p] (jump table 0x803B9890): 0 the panel
- *   0x803A7B58 (s2 = p), 1 the wait panel 0x803A87D4 (s3 = p), 2 an empty
- *   frame 0x800B39BC (*(0x803BAC08)[p], -20, 0, -10, 10), 3 the name entry
- *   0x803A8B74 (p in the caller's sp+0 word), 4 0x803A9088 (s2 = p), 5 / 6
- *   the "PLAYER n" header + line (sprintf 0x803B89AC / 0x803B89C0, strings
- *   0x803B89B4 / 0x803B89C8) at the panel record 0x803B5D50 + players * 0x60
- *   + p * 0x18 (-0x5C x, -0x50 y); others nothing. Returns 1.
- * The statics (no own register saves: the caller saves s0..s7, fp, f20..f30;
- * implicit inputs as noted) draw one player's panel: the per-player block
- * B = 0x803B470C + p * 0x580 (+0x430 / +0x3F0 / +0x3B0 anchors, +0x438 depth,
- * +0x388 f32 / +0x3BC u8 footer alpha, 14 rows of 0x40 bytes: +0 kind, +8 f32
- * fade, +0x30 anchor, +0x38 depth, +0x3C u8 alpha) and viewport
- * 0x80150B70 + p * 0x98; scale f22 = *(0x803B5D10) (x 0.5 with >= 2 players),
- * divisor *(0x803B5D24), 300.0.
- *
- * fe10-mutate targets: md_cheats,md_mode,md_players,md_panel,md_wait,md_name,md_9088 ; funcs: shadow,fe_md_cheats_draw,fe_md_mode_draw,fe_md_players_draw,trunc_off,car_search,fe_md_panel,fe_md_wait,fe_md_name,fe_md_9088 */
+ * ROM: 0x803A5358 (768 bytes)  fe_md_cheats_draw
+ * ROM: 0x803A6B50 (964 bytes)  fe_md_mode_draw
+ * ROM: 0x803A9EEC (1260 bytes)  fe_md_players_draw
+ * ROM: 0x803A7B58 (3196 bytes)  fe_md_panel
+ * ROM: 0x803A87D4 (920 bytes)  fe_md_wait
+ * ROM: 0x803A8B74 (1300 bytes)  fe_md_name
+ * ROM: 0x803A9088 (3668 bytes)  fe_md_9088
+ */
 #include "runtime/pp_rt.h"
 #include <string.h>
 
