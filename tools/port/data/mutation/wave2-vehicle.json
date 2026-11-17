@@ -39,7 +39,7 @@
 "sites_executed": 22,
 "sites_total": 32,
 "src": "game/frontend/attract_slots_setup.c",
-"src_sha": "b8eaaa5500ca039310a181d233fff8d83096749b91aa6533e176490c66f70873"
+"src_sha": "4e01806dbb8f25799ce438fe55837a8b59861e8b0d9a4287b042e645345422ad"
 },
 "audio_options_layout_measure": {
 "code_lines": 97,
@@ -270,7 +270,7 @@
 "sites_executed": 47,
 "sites_total": 47,
 "src": "game/input/controls_map_apply.c",
-"src_sha": "4d88c87131311c43fba2a9ee5facc3f4b989f3ebb920dd8031a8a6fa58cb2483"
+"src_sha": "3ce22728b311618f236a0b3d87eb8db0e8866a88ee3072f3a57648ef1a569de2"
 },
 "countdown_handler": {
 "code_lines": 52,
@@ -312,7 +312,7 @@
 "sites_executed": 32,
 "sites_total": 32,
 "src": "game/input/ctrl_map_entry_valid.c",
-"src_sha": "b11a9bddf158e6323d8d13c81496a3349b892a4db7c454eb0d996554432c415c"
+"src_sha": "a807a6b3d62eec9fd01e391e589e0465d526b305c4fc9afa000516132da75de7"
 },
 "differential_output": {
 "code_lines": 50,
@@ -459,7 +459,7 @@
 "sites_executed": 23,
 "sites_total": 23,
 "src": "game/hud/game_timer_display.c",
-"src_sha": "ec93b37efc07285c4fcf255fc6421a04f1a3543e95b2086770fe4f5f4a7f28e4"
+"src_sha": "f63072b5bb885f55f36ea26c5c6788cc4f17c6854d72f8e37b14853a030f6e91"
 },
 "hud_elapsed_bg_anim": {
 "code_lines": 49,
@@ -480,7 +480,7 @@
 "sites_executed": 61,
 "sites_total": 61,
 "src": "game/hud/hud_elapsed_bg_anim.c",
-"src_sha": "69e6c55df8ec94544efa9c5e7a8d9a0d578f63d3959d682e8d79a273aae50168"
+"src_sha": "2713f3b75dcf0872ac1b032a3f6bdbe41c1a9c46c11d31406da86363949ae9c4"
 },
 "lang_res_swap": {
 "code_lines": 29,
@@ -522,7 +522,7 @@
 "sites_executed": 25,
 "sites_total": 25,
 "src": "game/frontend/notice_box_create_once.c",
-"src_sha": "9e0cc942a2e83ff5c5ce3b77795823e5282ad0cdc4de7b6631b3a5a2e3992afd"
+"src_sha": "057838f79ee0f00512b77fee8d614b2d51149f24e0b7ba0b846e745c641ee6a5"
 },
 "pak_note_delete": {
 "code_lines": 79,
@@ -732,7 +732,7 @@
 "sites_executed": 102,
 "sites_total": 102,
 "src": "game/frontend/results_flow_update.c",
-"src_sha": "956f8d6d410daa09745867fd23fe13f47ab809f243574f948c83f83e72bc24b4"
+"src_sha": "c06ed24a0f84cbf2a7efa7d8f428db7cd1047e006ab019446274d6f3e32ea3bd"
 },
 "stat_race_start": {
 "code_lines": 82,
