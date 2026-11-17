@@ -4,7 +4,7 @@
  *   subsystem: frontend
  *   source   : SFRush2049-decomp/src/blob/resource_type_select_simple.c (byte-matched; lock src/blob/resource_type_select_simple.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/resource_type_select_simple.c (see docs/058). */
+ * Hand fixes go in game/memory/resource_type_select_simple.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_resource_type_select_simple(s32 arg0);
@@ -14,15 +14,15 @@ void pp_resource_type_select_simple(s32 arg0)
 {
     {
         s32 var_a0;
-        if ((arg0 & 1))
+        if (arg0 & 1)
             {
-                (var_a0 = (s32)(46));
+                var_a0 = 46;
             }
         else
             {
-                (var_a0 = (s32)(38));
+                var_a0 = 38;
             }
-        ((s32)pp_call_i(0x80092360u, "iiii", "entity_flags_apply", 4, pp_ai((u32)(var_a0)), pp_ai((u32)(0)), pp_ai((u32)(1)), pp_ai((u32)(((u8)(0u))))));
+        (s32)pp_call_i(0x80092360u, "iiii", "entity_flags_apply", 4, pp_ai((u32)var_a0), pp_ai(0), pp_ai(1), pp_ai(0u));
     }
 }
 

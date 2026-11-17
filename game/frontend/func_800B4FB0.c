@@ -8,7 +8,7 @@
  *              object_manager_update text widths and object_bytes_sum_global line
  *              heights) and starts the panel sounds (sound_control).
  *   IPA      : slot_state_setup (0x800B4200) takes its argument in $s2.
- * Bar: behavioural identity with the ROM (gamecore/wave2/loop/test.sh oracle). */
+ * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
 #include "pp_rt.h"
 
 #define W2_G 0x8017A4E0u
@@ -58,7 +58,7 @@ void pp_func_800B4FB0(s32 kind)
         w2_lock(0xA);
         s32 wmax = 0;
         for (u32 off = 0; off != 0x20; off += 4) {
-            u32 tab = pp_ld_u32(W2_G + 0x10) + (u32)pp_ld_u16(pp_ld_u32(W2_G + 0xC) + 0x70) * 4u;
+            u32 tab = pp_ld_u32(W2_G + 0x10) + pp_ld_u16(pp_ld_u32(W2_G + 0xC) + 0x70) * 4u;
             s32 w = w2_width(pp_ld_u32(tab + off + 4));
             if (wmax < w) wmax = w;
         }
@@ -89,7 +89,7 @@ void pp_func_800B4FB0(s32 kind)
             for (s32 i = 0; i < n; i++, off += 0x18) {
                 s32 px = pp_ld_s32(0x80117100u + (u32)(n * 96) + off - 0x50);
                 s32 h1 = w2_sum();
-                s32 py = pp_ld_s32(0x80117100u + (u32)((s32)pp_ld_s16(0x8014A108u) * 96) + off - 0x4C) - h1;
+                s32 py = pp_ld_s32(0x80117100u + (u32)(pp_ld_s16(0x8014A108u) * 96) + off - 0x4C) - h1;
                 s32 h2 = w2_sum();
                 w2_box(px - half - 8, py - 4, half + px + 8, h2 * 2 + py + 4, 0);
                 n = pp_ld_s16(0x8014A108u);

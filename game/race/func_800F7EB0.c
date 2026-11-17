@@ -4,7 +4,7 @@
  *   subsystem: audio
  *   source   : SFRush2049-decomp/src/blob/func_800F7EB0.c (byte-matched; lock src/blob/func_800F7EB0.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800F7EB0.c (see docs/058). */
+ * Hand fixes go in game/race/func_800F7EB0.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_800F7EB0(void);
@@ -15,16 +15,16 @@ void pp_func_800F7EB0(void)
     {
         s32 i;
         s32 j;
-        for ((i = (s32)(0)); (i < ((s32)(pp_ld_s16(0x8014A108u)))); (i++))
+        for (i = 0; i < pp_ld_s16(0x8014A108u); i++)
             {
-                pp_st_u8((0x80144018u + (u32)(i) * 1u), ((u8)(0)));
-                pp_st_f32((0x80144DA8u + (u32)(i) * 4u), 0x1.76fffc0000000p+12f);
+                pp_st_u8(0x80144018u + (u32)i * 1u, 0);
+                pp_st_f32(0x80144DA8u + (u32)i * 4u, 5999.999f);
             }
-        for ((i = (s32)(0)); (i < 3); (i++))
+        for (i = 0; i < 3; i++)
             {
-                for ((j = (s32)(0)); (j < 5); (j++))
+                for (j = 0; j < 5; j++)
                     {
-                        pp_st_s8(((0x80151AC0u + (u32)(i) * 5u) + (u32)(j) * 1u), ((s8)((-1))));
+                        pp_st_s8(0x80151AC0u + (u32)i * 5u + (u32)j * 1u, -1);
                     }
             }
     }

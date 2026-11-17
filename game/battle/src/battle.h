@@ -31,7 +31,7 @@
 #define PL_3A3            0x3A3u
 #define PL_3A4            0x3A4u
 
-/* ---- car records (0x808 bytes, gamecore/physics car_physics.h) ---- */
+/* ---- car records (0x808 bytes, game/physics car_physics.h) ---- */
 #define CAR_ARRAY         0x8014A250u
 #define CAR_SIZE          0x808u
 #define CAR_DEAD          0x640u        /* s8: nonzero = no further damage */

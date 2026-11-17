@@ -1,11 +1,11 @@
-/* gamecore/ported/hand/crash10_adapters.c — the crash10 hand ports (docs/078) registered
+/* game/crash/crash10_adapters.c — the crash10 hand ports (docs/078) registered
  * for pp_call dispatch (hand ports are primary, docs/058 sec. 5):
- *   0x800E0B20 crash detection   (gamecore/crash/crash_detect.c; no decomp name; caller:
+ *   0x800E0B20 crash detection   (game/crash/crash_detect.c; no decomp name; caller:
  *                                 the per-car physics step 0x800E3724)
- *   0x800D138C wreck timer       (gamecore/crash/crash_wreck.c; the decomp label
+ *   0x800D138C wreck timer       (game/crash/crash_wreck.c; the decomp label
  *                                 "car_select_handler" is wrong; caller: the car update
  *                                 0x800E56F8, a0 = s16 car index)
- *   0x8008EA10 car effect spawner (gamecore/crash/crash_effect.c; the explosion particles of a
+ *   0x8008EA10 car effect spawner (game/crash/crash_effect.c; the explosion particles of a
  *                                 wreck are its type 5; the decomp label "entity_spawn_init"
  *                                 is wrong; o32 a0..a3 as every caller passes them)
  * The addresses the task named for this lane (0x800A9390 "car_crash_detect", 0x800A99C8
@@ -14,7 +14,7 @@
  * their generated ports.
  * Registration: hand_crash10_register() returns this file's NULL-terminated PPPortInfo
  * table (origin 'h'), auto-discovered (docs/059 sec. 12). Sources: crash10_adapters.mk.
- * Validation: gamecore/crash/test.sh (ROM-vs-C oracle on the wreck captures + designed
+ * Validation: game/crash/test.sh (ROM-vs-C oracle on the wreck captures + designed
  * perturbations, branch coverage, mutation). */
 #include "pp_rt.h"
 #include "crash/crash.h"

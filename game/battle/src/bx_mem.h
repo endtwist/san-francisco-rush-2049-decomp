@@ -8,7 +8,7 @@
  * addresses (u32), never host pointers.
  *
  * bx_mem must point at >= BX_MEM_SIZE bytes. The integration layer binds it to
- * gamecore/core's mirror; the test harness binds it to a de-swapped RDRAM dump.
+ * game/core's mirror; the test harness binds it to a de-swapped RDRAM dump.
  */
 #ifndef BX_MEM_H
 #define BX_MEM_H
@@ -29,7 +29,7 @@ typedef float    f32;
 
 void bx_fault(const char *what) __attribute__((noreturn));
 #ifdef BX_ON_PP
-/* Production binding (docs/068): the battle code runs on gamecore/core's
+/* Production binding (docs/068): the battle code runs on game/core's
  * mirror through rt/pp_rt.h (gc_rdram + the 256 KB shadow scratch at phys
  * 8 MB, which also holds the shadow stack frames passed as `sp`). */
 #include "pp_rt.h"

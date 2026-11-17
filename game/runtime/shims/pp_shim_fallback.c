@@ -1,4 +1,4 @@
-/* gamecore/ported/shims/pp_shim_fallback.c — PRODUCTION pp_unported_call
+/* game/runtime/shims/pp_shim_fallback.c — PRODUCTION pp_unported_call
  * with the shim table in front of the loud stub (docs/060).
  *
  * pp_call(addr) -> hand port / registry (rt/pp_registry.c) -> miss ->

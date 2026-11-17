@@ -1,4 +1,4 @@
-/* gamecore/wave2/musyx/overrides/func_800268D0.c — HAND decompilation (speech stream -> GSM).
+/* game/audio/musyx/func_800268D0.c — HAND decompilation (speech stream -> GSM).
  *   function : func_800268D0   ROM addr 0x800268D0   size 3840
  *   why      : no C anywhere in the matching repo (no asm split either); written from the
  *              disassembly (tools/port2/musyx/mdisasm.py func_800268D0).

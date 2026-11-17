@@ -1,4 +1,4 @@
-/* gamecore/boot/boot_gfx.c — graphics / audio-list start-up, hand-ported 1:1
+/* game/boot/boot_gfx.c — graphics / audio-list start-up, hand-ported 1:1
  * from the ROM disassembly (docs/072).
  *
  *   0x800C8B8C gfx_init(a0, a1, a2, a3, s4, f5, f6, s7)   ["hud_setup" in the

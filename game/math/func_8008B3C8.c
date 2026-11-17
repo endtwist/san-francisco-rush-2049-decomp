@@ -4,7 +4,7 @@
  *   subsystem: race
  *   source   : SFRush2049-decomp/src/blob/func_8008B3C8.c (byte-matched; lock src/blob/func_8008B3C8.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_8008B3C8.c (see docs/058). */
+ * Hand fixes go in game/math/func_8008B3C8.c (see docs/058). */
 #include "pp_rt.h"
 
 f32 pp_func_8008B3C8(u32 v);
@@ -13,14 +13,14 @@ f32 pp_func_8008B3C8(u32 v);
 f32 pp_func_8008B3C8(u32 v)
 {
     {
-        return sqrtf((((pp_ld_f32((v + (u32)(0) * 4u)) * pp_ld_f32((v + (u32)(0) * 4u))) + (pp_ld_f32((v + (u32)(1) * 4u)) * pp_ld_f32((v + (u32)(1) * 4u)))) + (pp_ld_f32((v + (u32)(2) * 4u)) * pp_ld_f32((v + (u32)(2) * 4u)))));
+        return sqrtf((pp_ld_f32(v + 0 * 4u) * pp_ld_f32(v + 0 * 4u) + pp_ld_f32(v + 1 * 4u) * pp_ld_f32(v + 1 * 4u)) + pp_ld_f32(v + 2 * 4u) * pp_ld_f32(v + 2 * 4u));
     }
 }
 
 PPRet pp_thunk_func_8008B3C8(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.f = pp_func_8008B3C8((u32)a[0].v.i);
+    r.f = pp_func_8008B3C8(a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_func_8008B3C8 = { "func_8008B3C8", 0x8008B3C8u, "i", 'f', 32, pp_thunk_func_8008B3C8, 'g' };

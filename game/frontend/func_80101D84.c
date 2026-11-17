@@ -1,4 +1,4 @@
-/* gamecore/wave2/ui/overrides/func_80101D84.c — HAND decompilation (wave-2 ui).
+/* game/frontend/func_80101D84.c — HAND decompilation (wave-2 ui).
  *   ROM addr : 0x80101D84   size: 1176 bytes
  *   started from: nothing (no C source anywhere)
  *   what it is: the stunt-results table draw (docs/048: prints SR_TOTAL / SR_BEST with "%d").
@@ -13,7 +13,7 @@
  *     0x8015204C + slot*120). Each print runs under the 0x801461D0 lock with slot_state_setup
  *     (IPA s2) 11 or 12; render_helper(0) / render_helper(-1) bracket the table.
  *   Written instruction by instruction from tools/port2/ui/mipsdis.py func_80101D84.
- * validated by the oracle (gamecore/wave2/ui/test.sh). */
+ * validated by the oracle (game/tests/oracle_ui/test.sh). */
 #include "pp_rt.h"
 
 void pp_func_80101D84(void);

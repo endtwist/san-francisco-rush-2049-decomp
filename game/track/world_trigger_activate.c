@@ -8,7 +8,7 @@
  *              misc_pakpoke): REF 0x801161CC 1->0 and 0x80115BCC untouched, CAND 0x80115BCC
  *              6->7 and 0x801161CC untouched (dumps/harvest10/misc/findings.txt). The 48 old
  *              direct cases never delivered a type-2 message. Only change: that address.
- * Bar: behavioural identity with the ROM (gamecore/wave2/loop/test.sh oracle). */
+ * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
 #include "pp_rt.h"
 
 void pp_world_trigger_activate(void);
@@ -18,44 +18,44 @@ void pp_world_trigger_activate(void)
 {
     PP_FRAME(_fp, 8);
     {
-        pp_st_u32((_fp + 0), ((u32)(0)));
+        pp_st_u32(_fp + 0, 0);
         u32 framebuffer;
-        u32 pending = (u32)(((u32)(((u32)(0x80035471u)))));
-        u32 current = (u32)(((u32)(((u32)(0x80035470u)))));
-        u32 render = (u32)(((u32)(((u32)(0x80035472u)))));
-        ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(0x8002ECF8u)), pp_ai((u32)((_fp + 0))), pp_ai((u32)(1))));
-        switch (((s32)(pp_ld_s16(((((u32)(pp_ld_u32((_fp + 0))))) + 0 /*EventMessage.type*/)))))
+        u32 pending = 0x80035471u;
+        u32 current = 0x80035470u;
+        u32 render = 0x80035472u;
+        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x8002ECF8u), pp_ai(_fp + 0), pp_ai(1));
+        switch ((s32)pp_ld_s16(pp_ld_u32(_fp + 0) + 0 /*EventMessage.type*/))
             {
                 case 4:
                     pp_call_v(0x800205E4u, "", "func_800205E4", 0);
                 pp_call_v(0x80001E58u, "", "apply_display_mode", 0);
-                pp_call_i(0x80006DA0u, "i", "osSetIntMask", 1, pp_ai((u32)(((u32)(1)))));
-                pp_st_s16(((u32)(((u32)(0x801525F0u)))), ((s16)(0)));
+                pp_call_i(0x80006DA0u, "i", "osSetIntMask", 1, pp_ai(1));
+                pp_st_s16(0x801525F0u, 0);
                 pp_call_v(0x800A13E8u, "", "check_mpath_save", 0);
-                pp_st_s8(0x8011EAE0u, ((s8)(0)));
+                pp_st_s8(0x8011EAE0u, 0);
                 for (; ; )
                     {
                     }
                 case 1:
-                    (framebuffer = (u32)(pp_call_i(0x80007790u, "", "osViGetCurrentFramebuffer", 0)));
-                if (((((((pp_call_i(0x800077D0u, "", "osViGetFramebuffer", 0) == framebuffer) && (!pp_ld_s8(pending))) && (!pp_ld_s8(current))) && (!pp_ld_s8(render))) && (pp_ld_u32(((((u32)(((u32)(0x8002E8E8u))))) + 636 /*FrameOwnerView.framebuffer*/)) != pp_ld_u32(((u32)(((u32)(0x8002EB98u))))))) && (pp_ld_u32(((u32)(((u32)(0x80114730u))))) < ((u32)(2)))))
+                    framebuffer = pp_call_i(0x80007790u, "", "osViGetCurrentFramebuffer", 0);
+                if (pp_call_i(0x800077D0u, "", "osViGetFramebuffer", 0) == framebuffer && !pp_ld_s8(pending) && !pp_ld_s8(current) && !pp_ld_s8(render) && pp_ld_u32(0x8002E8E8u + 636 /*FrameOwnerView.framebuffer*/) != pp_ld_u32(0x8002EB98u) && pp_ld_u32(0x80114730u) < 2)
                     {
                         pp_st_s32(0x80151AE0u, 0);
                         pp_call_v(0x800EDDC0u, "", "attract_or_transition", 0);
-                        pp_st_s8(current, ((s8)(1)));
-                        ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(0x8002ECC0u)), pp_ai((u32)(((u32)(0x80142D90u)))), pp_ai((u32)(1))));
+                        pp_st_s8(current, 1);
+                        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x8002ECC0u), pp_ai(0x80142D90u), pp_ai(1));
                     }
-                ({ u32 _t1 = 0x80151AE0u; s32 _o = pp_ld_s32(_t1); s32 _n = (s32)(_o + 1); pp_st_s32(_t1, _n); _o; });
+                pp_st_s32(0x80151AE0u, pp_ld_s32(0x80151AE0u) + 1);
                 break;
                 case 2750:
-                    pp_st_s8(render, ((s8)(0)));
+                    pp_st_s8(render, 0);
                 pp_call_v(0x800EDACCu, "", "world_collision_response", 0);
-                ({ u32 _t2 = 0x8015F72Du; pp_st_s8(_t2, (s8)((s32)pp_ld_s8(_t2) ^ (s32)(1))); });
-                ({ u32 _t3 = 0x80114730u; u32 _o = pp_ld_u32(_t3); u32 _n = (u32)(_o + 1); pp_st_u32(_t3, _n); _o; });
+                pp_st_s8(0x8015F72Du, (s8)(pp_ld_s8(0x8015F72Du) ^ 1));
+                pp_st_u32(0x80114730u, pp_ld_u32(0x80114730u) + 1);
                 break;
                 case 2:
-                    ({ u32 _t4 = 0x801161CCu; pp_st_s32(_t4, (s32)((s32)pp_ld_s32(_t4) ^ (s32)(1))); });
-                ({ u32 _t5 = 0x80114730u; u32 _o = pp_ld_u32(_t5); u32 _n = (u32)(_o - 1); pp_st_u32(_t5, _n); _o; });
+                    pp_st_s32(0x801161CCu, pp_ld_s32(0x801161CCu) ^ 1);
+                pp_st_u32(0x80114730u, pp_ld_u32(0x80114730u) - 1);
                 break;
             }
     }

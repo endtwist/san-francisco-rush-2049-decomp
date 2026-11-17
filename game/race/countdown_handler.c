@@ -3,7 +3,7 @@
  *   ROM addr : 0x800FBC30   size: 496 bytes   image: game
  *   source   : SFRush2049-decomp/../tools/port2/vehicle/hand/countdown_handler.c : countdown_handler  (hand, NOT byte-matched; sliced)
  *   generator: port.py 1.1 (c17a3b7533) + tools/port2/vehicle pre/post-pass
- * Accepted only on oracle behavioural identity (gamecore/wave2/vehicle/test.sh). */
+ * Accepted only on oracle behavioural identity (game/tests/oracle_vehicle/test.sh). */
 #include "pp_rt.h"
 
 void pp_countdown_handler(void);
@@ -19,44 +19,44 @@ void pp_countdown_handler(void)
         u32 v;
         s32 x;
         s32 w;
-        (n = (s32)((((pp_ld_s32(0x8014A110u) == 2)) ? 1 : ((s32)(pp_ld_s16(0x8014A108u))))));
-        for ((i = (s32)(0)); (i < n); (i++))
+        n = pp_ld_s32(0x8014A110u) == 2 ? 1 : (s32)pp_ld_s16(0x8014A108u);
+        for (i = 0; i < n; i++)
             {
-                if ((((s32)(pp_ld_s8((0x80156CF0u + (u32)((i * 16)) * 1u)))) == 0))
+                if (pp_ld_s8(0x80156CF0u + (u32)(i * 16) * 1u) == 0)
                     {
                         break;
                     }
             }
         pp_st_s32(0x801613B0u, i);
-        if ((!((i < n))))
+        if (!(i < n))
             {
                 pp_st_s32(0x801146F8u, 320);
                 return;
             }
-        ((s32)pp_call_i(0x80004990u, "iii", "sprintf", 3, pp_ai((u32)((_fp + 0))), pp_ai((u32)(((u32)(0x80120308u)))), pp_ai((u32)((i + 1)))));
-        (obj = (u32)(pp_ld_u32(0x8017A4E4u)));
-        ((s32)pp_call_i(0x80004990u, "iiiiiiiii", "sprintf", 9, pp_ai((u32)((_fp + 8))), pp_ai((u32)(((u32)(0x8012030Cu)))), pp_ai((u32)(pp_ld_u32(((u32)((((u32)(obj) + (u32)(496) * 1u))))))), pp_ai((u32)((_fp + 0))), pp_ai((u32)(pp_ld_u32(((u32)((((u32)(obj) + (u32)(500) * 1u))))))), pp_ai((u32)((_fp + 0))), pp_ai((u32)(pp_ld_u32(((u32)((((u32)(obj) + (u32)(504) * 1u))))))), pp_ai((u32)(n)), pp_ai((u32)(pp_ld_u32(((u32)((((u32)(obj) + (u32)(508) * 1u)))))))));
-        pp_call_v(0x800A4770u, "ii", "func_800A4770", 2, pp_ai((u32)((_fp + 8))), pp_ai((u32)(pp_ld_u32(((u32)((((u32)(pp_ld_u32(0x8017A4E4u)) + (u32)(512) * 1u))))))));
-        ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(((u32)(0x801461D0u)))), pp_ai((u32)(((u32)(0)))), pp_ai((u32)(1))));
-        ((s32)pp_call_i(0x800B4200u, "i", "slot_state_setup", 1, pp_ai((u32)(11))));
-        ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(((u32)(0x801461D0u)))), pp_ai((u32)(((u32)(0)))), pp_ai((u32)(0))));
-        pp_call_v(0x800B74A0u, "i", "dispatch_handler", 1, pp_ai((u32)(22)));
-        (v = (u32)(pp_ld_u32(0x801174B4u)));
-        if (((!((v & ((u32)(1))))) && (!((v & ((u32)(2)))))))
+        (s32)pp_call_i(0x80004990u, "iii", "sprintf", 3, pp_ai(_fp + 0), pp_ai(0x80120308u), pp_ai((u32)(i + 1)));
+        obj = pp_ld_u32(0x8017A4E4u);
+        (s32)pp_call_i(0x80004990u, "iiiiiiiii", "sprintf", 9, pp_ai(_fp + 8), pp_ai(0x8012030Cu), pp_ai(pp_ld_u32(obj + 496 * 1u)), pp_ai(_fp + 0), pp_ai(pp_ld_u32(obj + 500 * 1u)), pp_ai(_fp + 0), pp_ai(pp_ld_u32(obj + 504 * 1u)), pp_ai((u32)n), pp_ai(pp_ld_u32(obj + 508 * 1u)));
+        pp_call_v(0x800A4770u, "ii", "func_800A4770", 2, pp_ai(_fp + 8), pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 512 * 1u)));
+        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
+        (s32)pp_call_i(0x800B4200u, "i", "slot_state_setup", 1, pp_ai(11));
+        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
+        pp_call_v(0x800B74A0u, "i", "dispatch_handler", 1, pp_ai(22));
+        v = pp_ld_u32(0x801174B4u);
+        if (!(v & 1) && !(v & 2))
             {
-                if (((((v & ((u32)(1073741824)))) || ((v & ((u32)(4))))) || ((v & ((u32)(8))))))
+                if ((v & 1073741824) || (v & 4) || (v & 8))
                     {
-                        pp_call_v(0x800B71D4u, "iii", "state_utility", 3, pp_ai((u32)(((s32)(((s16)(pp_ld_s32(0x801146F8u))))))), pp_ai((u32)(8)), pp_ai((u32)((_fp + 8))));
+                        pp_call_v(0x800B71D4u, "iii", "state_utility", 3, pp_ai((u32)(s32)(s16)pp_ld_s32(0x801146F8u)), pp_ai(8), pp_ai(_fp + 8));
                     }
                 else
                     {
-                        pp_call_v(0x800B71D4u, "iii", "state_utility", 3, pp_ai((u32)(((s32)(((s16)(pp_ld_s32(0x801146F8u))))))), pp_ai((u32)(205)), pp_ai((u32)((_fp + 8))));
+                        pp_call_v(0x800B71D4u, "iii", "state_utility", 3, pp_ai((u32)(s32)(s16)pp_ld_s32(0x801146F8u)), pp_ai(205), pp_ai(_fp + 8));
                     }
             }
-        (x = (s32)(pp_ld_s32(0x801146F8u)));
-        (w = (s32)(((s32)(pp_call_i(0x800B3FA4u, "ii", "object_utility", 2, pp_ai((u32)((_fp + 8))), pp_ai((u32)((-1))))))));
-        pp_st_s32(0x801146F8u, (x - 1));
-        if (((x - 1) < (-w)))
+        x = pp_ld_s32(0x801146F8u);
+        w = (s32)pp_call_i(0x800B3FA4u, "ii", "object_utility", 2, pp_ai(_fp + 8), pp_ai((u32)-1));
+        pp_st_s32(0x801146F8u, x - 1);
+        if (x - 1 < -w)
             {
                 pp_st_s32(0x801146F8u, 320);
             }

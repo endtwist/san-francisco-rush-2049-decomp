@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/func_800FBE60.c (byte-matched; lock src/blob/func_800FBE60.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800FBE60.c (see docs/058). */
+ * Hand fixes go in game/race/func_800FBE60.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_800FBE60(void);
@@ -14,14 +14,14 @@ void pp_func_800FBE60(void)
 {
     {
         s32 i;
-        pp_st_f32(0x80152018u, ((f32)(0)));
-        pp_st_s8(0x80152031u, ((s8)(0)));
-        for ((i = (s32)(0)); (i < ((s32)(((s8)(pp_ld_u8(0x80152744u)))))); (i++))
+        pp_st_f32(0x80152018u, (f32)0);
+        pp_st_s8(0x80152031u, 0);
+        for (i = 0; i < (s8)pp_ld_u8(0x80152744u); i++)
             {
-                pp_st_f32(((u32)((((u32)(((u32)(0x80152818u) + (u32)((i * 952)) * 1u)) + (u32)(264) * 1u)))), 0x0.0p+0f);
-                pp_st_f32(((u32)((((u32)(((u32)(0x80152218u))) + (u32)((i * 12)) * 1u)))), pp_ld_f32(((u32)((((u32)(((u32)(0x80152818u) + (u32)((i * 952)) * 1u)) + (u32)(8) * 1u))))));
-                pp_st_f32(((u32)((((u32)(((u32)(((u32)(0x80152218u))) + (u32)((i * 12)) * 1u)) + (u32)(4) * 1u)))), pp_ld_f32(((u32)((((u32)(((u32)(0x80152818u) + (u32)((i * 952)) * 1u)) + (u32)(12) * 1u))))));
-                pp_st_f32(((u32)((((u32)(((u32)(((u32)(0x80152218u))) + (u32)((i * 12)) * 1u)) + (u32)(8) * 1u)))), pp_ld_f32(((u32)((((u32)(((u32)(0x80152818u) + (u32)((i * 952)) * 1u)) + (u32)(16) * 1u))))));
+                pp_st_f32(0x80152818u + (u32)(i * 952) * 1u + 264 * 1u, 0.0f);
+                pp_st_f32(0x80152218u + (u32)(i * 12) * 1u, pp_ld_f32(0x80152818u + (u32)(i * 952) * 1u + 8 * 1u));
+                pp_st_f32(0x80152218u + (u32)(i * 12) * 1u + 4 * 1u, pp_ld_f32(0x80152818u + (u32)(i * 952) * 1u + 12 * 1u));
+                pp_st_f32(0x80152218u + (u32)(i * 12) * 1u + 8 * 1u, pp_ld_f32(0x80152818u + (u32)(i * 952) * 1u + 16 * 1u));
             }
     }
 }

@@ -4,7 +4,7 @@
  *   subsystem: physics
  *   source   : SFRush2049-decomp/src/blob/func_800B90F8.c (byte-matched; lock src/blob/func_800B90F8.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800B90F8.c (see docs/058). */
+ * Hand fixes go in game/physics/func_800B90F8.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_800B90F8(void);
@@ -14,9 +14,9 @@ void pp_func_800B90F8(void)
 {
     {
         s32 i;
-        for ((i = (s32)(0)); (i < ((s32)(((s16)(pp_ld_u16(0x80151AD0u)))))); (i++))
+        for (i = 0; i < (s16)pp_ld_u16(0x80151AD0u); i++)
             {
-                pp_st_s32(((0x80124FD0u) + (u32)(i) * 4u), ((s32)(0)));
+                pp_st_s32(0x80124FD0u + (u32)i * 4u, 0);
             }
     }
 }

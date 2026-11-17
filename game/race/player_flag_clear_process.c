@@ -4,7 +4,7 @@
  *   subsystem: battle
  *   source   : SFRush2049-decomp/src/blob/player_flag_clear_process.c (byte-matched; lock src/blob/player_flag_clear_process.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/player_flag_clear_process.c (see docs/058). */
+ * Hand fixes go in game/race/player_flag_clear_process.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_player_flag_clear_process(void);
@@ -13,8 +13,8 @@ void pp_player_flag_clear_process(void);
 void pp_player_flag_clear_process(void)
 {
     {
-        pp_st_s8(0x80143A10u, ((s8)(0)));
-        ((s32)pp_call_i(0x800BB9B0u, "iii", "func_800BB9B0", 3, pp_ai((u32)(((s32)(pp_ld_s8(0x8014978Cu))))), pp_ai((u32)(0)), pp_ai((u32)(1))));
+        pp_st_s8(0x80143A10u, 0);
+        (s32)pp_call_i(0x800BB9B0u, "iii", "func_800BB9B0", 3, pp_ai((u32)(s32)pp_ld_s8(0x8014978Cu)), pp_ai(0), pp_ai(1));
     }
 }
 

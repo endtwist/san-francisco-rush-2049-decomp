@@ -72,7 +72,7 @@ s32 b_80392FE4_healthbar(u32 obj)
     y = BS32(0x80394150u + (u32)(nv * 32) + (u32)(p * 8) - 0x1C);
     WU16(obj + 0x10, (u32)(y - h / 2));
     if (kind == 0) {
-        u32 pc = 0x80140BF0u + (u32)BU16(obj + 0x34) * 32u;
+        u32 pc = 0x80140BF0u + BU16(obj + 0x34) * 32u;
         WU8(pc + 0x15, BU8(pc + 0x15) | 1u);
     } else {
         f32 c08 = BF32(0x80394F54u);
@@ -324,7 +324,7 @@ void b_80391B00_battle_icons(u32 sp)
             WU32(sp + 0x88, alpha);
             WU8(sp + 0xD3, alpha);
             if (BS16(rec) == 0) reset = 1;
-            else if (!((BF32(0x801543CCu) - BF32(rec + 4)) < BF32(0x80394F4Cu)) && BU32(rec + 0x18) == 0) reset = 1;
+            else if (!(BF32(0x801543CCu) - BF32(rec + 4) < BF32(0x80394F4Cu)) && BU32(rec + 0x18) == 0) reset = 1;
             if (!reset) {
                 s32 k;
                 for (k = 0; k != 10; k++) {
@@ -476,7 +476,7 @@ void b_8038A408_scorch_place(u32 pos, s32 car, u32 sp)
     }
     if (BS8(ring) != 0) {
         u32 nx;
-        ext_call4(0x8008C874u, BU32(ring + 4 + (u32)BU16(ring + 2) * 4u), 0x80394888u, 0, 0);
+        ext_call4(0x8008C874u, BU32(ring + 4 + BU16(ring + 2) * 4u), 0x80394888u, 0, 0);
         idx = BU16(ring + 2);
         nx = (u32)idx + 1;
         WU16(ring + 2, nx);
@@ -554,7 +554,7 @@ s32 b_80392894_stunt_hud(u32 a0, u32 sp)
             WU32(sp + 0x94, (u32)p);
             ext_800B74A0_text_color(1);
             if (BS16(rec) != 0 &&
-                ((BF32(0x801543CCu) - BF32(rec + 4)) < BF32(0x80394F50u) || BU32(rec + 0x18) != 0)) {
+                (BF32(0x801543CCu) - BF32(rec + 4) < BF32(0x80394F50u) || BU32(rec + 0x18) != 0)) {
                 u32 s0 = 0x803950C0u + (u32)(p * 0x2D0);
                 s32 s1;
                 for (s1 = 0; s1 != 0x2D0; s1 += 0x48, s0 += 0x48) {
@@ -624,9 +624,9 @@ s32 b_80392894_stunt_hud(u32 a0, u32 sp)
                 }
                 v = BS8(rec + 0x67);
                 if (v != 0) {
-                    u32 t = BU32(0x8017A4F0u) + (u32)BU16(BU32(0x8017A4ECu) + 0x4C) * 4u;
+                    u32 t = BU32(0x8017A4F0u) + BU16(BU32(0x8017A4ECu) + 0x4C) * 4u;
                     s32 x = ext_800B71A0(BU32(t + (u32)(v * 4) - 0xC), (s16)s2);
-                    t = BU32(0x8017A4F0u) + (u32)BU16(BU32(0x8017A4ECu) + 0x4C) * 4u;
+                    t = BU32(0x8017A4F0u) + BU16(BU32(0x8017A4ECu) + 0x4C) * 4u;
                     ext_800B71D4_draw_text((s16)x, (s16)s3, BU32(t + (u32)(BS8(rec + 0x67) * 4) - 0xC));
                     s3 += ext_800B3F50_line_height();
                 }

@@ -1,4 +1,4 @@
-/* gamecore/physics/test_physics.c — fixture tests for the decompiled car
+/* game/physics/test_physics.c — fixture tests for the decompiled car
  * physics / AI. Every check compares the compiled decomp against RDRAM
  * captured from the real game (fixtures/<name>.gcfx, cut from mupen64plus dumps
  * by tools/make_fixtures.c). See docs/041 for what each check proves.
@@ -69,7 +69,7 @@ static void test_engine(const char* tag, int k, const Car* post)
     float limit = gc_rf32(0x801243DCu), f14;
     if (limit < post->engC) f14 = 0.0f;
     else f14 = ((limit - post->engC) * 1.25f) * CAR_TYPE_F(post, 0xA8);
-    int freeRev = (post->steerA == 0 || f14 == 0.0f);
+    int freeRev = post->steerA == 0 || f14 == 0.0f;
 
     in = *post;
     if (freeRev) {
@@ -210,7 +210,7 @@ static void test_integrator(const char* tag, int k, const Car* post)
      * (expected never: with the 4-pass loop all 66 cars apply). */
     {
         int ok = 0;
-        for (int j = (along > 1e-4f ? 0 : -1); j < 4 && !ok; j++) {
+        for (int j = along > 1e-4f ? 0 : -1; j < 4 && !ok; j++) {
             float tt[4], mx = 0.0f;
             memcpy(tt, post->timers, sizeof tt);
             if (j >= 0) { if (tt[j] != 0.5f) continue; tt[j] = 0.5f + along; }

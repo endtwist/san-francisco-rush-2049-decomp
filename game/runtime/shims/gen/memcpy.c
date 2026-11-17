@@ -1,4 +1,4 @@
-/* GENERATED FILE — build output of gamecore/ported/shims/gen_shims.py. DO NOT EDIT.
+/* GENERATED FILE — build output of game/runtime/shims/gen_shims.py. DO NOT EDIT.
  *   function : memcpy   (libc memcpy (byte loop))
  *   ROM addr : 0x80007C68   image: static (boot segment, 0x80000400)
  *   source   : SFRush2049-decomp/src/rom/lib_8800.c (byte-matched: PROMOTED, full-ROM SHA-1 gate)
@@ -12,23 +12,23 @@ u32 pp_memcpy(u32 s1, u32 s2, u32 n);
 u32 pp_memcpy(u32 s1, u32 s2, u32 n)
 {
     {
-        u32 su1 = (u32)(((u32)(s1)));
-        u32 su2 = (u32)(((u32)(s2)));
-        while ((n > ((u32)(0))))
+        u32 su1 = s1;
+        u32 su2 = s2;
+        while (n > 0)
             {
                 pp_st_u8(su1, pp_ld_u8(su2));
-                (su1++);
-                (su2++);
-                (n--);
+                su1++;
+                su2++;
+                n--;
             }
-        return ((u32)(s1));
+        return s1;
     }
 }
 
 PPRet pp_thunk_memcpy(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_memcpy((u32)a[0].v.i, (u32)a[1].v.i, (u32)a[2].v.i);
+    r.i = pp_memcpy(a[0].v.i, a[1].v.i, a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_memcpy = { "memcpy", 0x80007C68u, "iii", 'i', 32, pp_thunk_memcpy, 'g' };

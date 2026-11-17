@@ -1,7 +1,7 @@
 /* wave-2 port (tools/port2/world/gen.py; transform port.py 1.1 (d2313233b2)).
  *   function : display_enable   ROM addr : 0x800C8FA4   size: 316 bytes
  *   source   : cloud/work/frontier/w3c/display_enable/best.c (NOT byte-matched; accepted on ROM-vs-C oracle identity)
- * Hand fixes go in gamecore/wave2/world/overrides/display_enable.c. */
+ * Hand fixes go in game/render/display_enable.c. */
 #include "pp_rt.h"
 
 void pp_display_enable(s32 on);
@@ -12,14 +12,14 @@ void pp_display_enable(s32 on)
     {
         if (on)
             {
-                if ((pp_ld_s32(0x801174C0u) == 0))
+                if (pp_ld_s32(0x801174C0u) == 0)
                     {
                         if (pp_ld_s8(0x8011ED04u))
                             {
-                                ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(0x80152770u)), pp_ai((u32)(0)), pp_ai((u32)(1))));
-                                pp_call_v(0x80095FD8u, "ii", "audio_reverb_update", 2, pp_ai((u32)(((u32)(0x8038A400u)))), pp_ai((u32)(0)));
-                                ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(0x80152770u)), pp_ai((u32)(0)), pp_ai((u32)(0))));
-                                pp_st_s8(0x8011ED04u, ((s8)(0)));
+                                (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
+                                pp_call_v(0x80095FD8u, "ii", "audio_reverb_update", 2, pp_ai(0x8038A400u), pp_ai(0));
+                                (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+                                pp_st_s8(0x8011ED04u, 0);
                             }
                         pp_call_v(0x800A133Cu, "", "sync_maxpath_to_checkpoint", 0);
                         pp_st_s32(0x801174C0u, 1);
@@ -30,10 +30,10 @@ void pp_display_enable(s32 on)
                 {
                     if (pp_ld_s8(0x8011ED00u))
                         {
-                            ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(0x80152770u)), pp_ai((u32)(0)), pp_ai((u32)(1))));
-                            pp_call_v(0x80095FD8u, "ii", "audio_reverb_update", 2, pp_ai((u32)(((u32)(0x8038A400u)))), pp_ai((u32)(0)));
-                            ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(0x80152770u)), pp_ai((u32)(0)), pp_ai((u32)(0))));
-                            pp_st_s8(0x8011ED00u, ((s8)(0)));
+                            (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
+                            pp_call_v(0x80095FD8u, "ii", "audio_reverb_update", 2, pp_ai(0x8038A400u), pp_ai(0));
+                            (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
+                            pp_st_s8(0x8011ED00u, 0);
                         }
                     pp_st_s32(0x801174C0u, 0);
                 }

@@ -1,7 +1,7 @@
-/* gamecore/race/sim_step.c — hand decompilation of the per-tick simulation
+/* game/race/sim_step.c — hand decompilation of the per-tick simulation
  * step func_800E6AF8 (ROM 0x800E6AF8..0x800E702F, 1336 bytes), docs/064.
  *
- * Runs on the gamecore RDRAM mirror (gamecore/ported/rt/pp_rt.h accessors);
+ * Runs on the gamecore RDRAM mirror (game/runtime/pp_rt.h accessors);
  * every callee goes through pp_call, so in the validation build the callee is
  * the ROM code in mipsi (isolation) and in production the C port registered
  * for its address (or a LOUD stub). No ROM-derived constant is compiled in:
@@ -119,7 +119,7 @@ void race_sim_step(void)
     s32 n = 0;
     for (s32 p = 0; p < pp_ld_s16(G_NPLAYERS); p++) {
         u32 pl = G_PLAYERS + (u32)p * PL_STRIDE;
-        u32 car = G_CARS + (u32)pp_ld_u8(pl) * CAR_STRIDE;
+        u32 car = G_CARS + pp_ld_u8(pl) * CAR_STRIDE;
         s32 again = 0;
         for (;;) {
             s32 mode = pp_ld_s32(G_MODE);
@@ -140,7 +140,7 @@ void race_sim_step(void)
                 if ((mode != 6 || pp_ld_s8(car + 0x640) != 0)
                     && (pp_ld_u32(G_STATE) & 0x00400000u)
                     && pp_ld_s16(car + 0x6C4) == -1) {
-                    u32 rec = G_PREC + (u32)pp_ld_u8(pl) * REC_STRIDE;
+                    u32 rec = G_PREC + pp_ld_u8(pl) * REC_STRIDE;
                     if (pp_ld_s8(rec + 0xEF) == 0 && pp_ld_s8(rec + 0x359) == 0 && pp_ld_s8(G_NOSTART) == 0) {
                         int go = 1;
                         if (pp_ld_s8(G_RESET_SPEED) != 0)

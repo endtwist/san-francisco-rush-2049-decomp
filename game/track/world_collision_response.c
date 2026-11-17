@@ -3,7 +3,7 @@
  *   ROM addr : 0x800EDACC   size: 540 bytes   image: game
  *   source   : SFRush2049-decomp/../tools/port2/vehicle/hand/world_collision_response.c : world_collision_response  (hand, NOT byte-matched; sliced)
  *   generator: port.py 1.1 (c17a3b7533) + tools/port2/vehicle pre/post-pass
- * Accepted only on oracle behavioural identity (gamecore/wave2/vehicle/test.sh). */
+ * Accepted only on oracle behavioural identity (game/tests/oracle_vehicle/test.sh). */
 #include "pp_rt.h"
 
 void pp_world_collision_response(void);
@@ -17,46 +17,46 @@ void pp_world_collision_response(void)
         u32 display;
         pp_st_u32(0x80156BA8u, pp_ld_u32(0x801497C8u));
         pp_st_u32(0x80156BCCu, pp_ld_u32(0x80149438u));
-        (record = (u32)((0x80156BE0u + (u32)(pp_ld_s8(0x8015F72Du)) * 128u)));
-        pp_call_v(0x800ED804u, "i", "world_velocity_integrate", 1, pp_ai((u32)(1)));
-        (display = (u32)(pp_call_i(0x800A48C8u, "", "audio_start", 0)));
-        (command = (u32)(({ u32 _t1 = 0x801497C8u; u32 _o = pp_ld_u32(_t1); u32 _n = (u32)(_o + 8); pp_st_u32(_t1, _n); _o; })));
-        pp_st_u32(((command + 0 /*Gfx.words*/) + 4 /*.w1*/), display);
-        pp_st_u32(((command + 0 /*Gfx.words*/) + 0 /*.w0*/), 3724541952u);
-        (command = (u32)(({ u32 _t2 = 0x801497C8u; u32 _o = pp_ld_u32(_t2); u32 _n = (u32)(_o + 8); pp_st_u32(_t2, _n); _o; })));
-        pp_st_u32(((command + 0 /*Gfx.words*/) + 4 /*.w1*/), ((u32)(0)));
-        pp_st_u32(((command + 0 /*Gfx.words*/) + 0 /*.w0*/), 3909091328u);
-        (command = (u32)(({ u32 _t3 = 0x801497C8u; u32 _o = pp_ld_u32(_t3); u32 _n = (u32)(_o + 8); pp_st_u32(_t3, _n); _o; })));
-        pp_st_u32(((command + 0 /*Gfx.words*/) + 4 /*.w1*/), ((u32)(0)));
-        pp_st_u32(((command + 0 /*Gfx.words*/) + 0 /*.w0*/), 3741319168u);
-        pp_st_u32((((record + 16 /*TaskRecord128.list*/) + 0 /*OSTask.t*/) + 48 /*Task.data_ptr*/), ((u32)((((u32)(pp_ld_u32(0x8015B250u)) + (u32)(40128) * 1u)))));
-        pp_st_u32((((record + 16 /*TaskRecord128.list*/) + 0 /*OSTask.t*/) + 52 /*Task.data_size*/), (((u32)((((s32)((u32)(pp_ld_u32(0x801497C8u)) - (u32)(((u32)((((u32)(pp_ld_u32(0x8015B250u)) + (u32)(40128) * 1u)))))) / 8)))) * 8u));
-        pp_st_u32((((record + 16 /*TaskRecord128.list*/) + 0 /*OSTask.t*/) + 0 /*Task.type*/), ((u32)(1)));
-        pp_st_u32((((record + 16 /*TaskRecord128.list*/) + 0 /*OSTask.t*/) + 8 /*Task.ucode_boot*/), ((u32)(0x80027DD0u)));
-        pp_st_u32((((record + 16 /*TaskRecord128.list*/) + 0 /*OSTask.t*/) + 12 /*Task.ucode_boot_size*/), ((u32)(((s32)((u32)(0x80027EA0u) - (u32)(0x80027DD0u)) / 1))));
-        pp_st_u32((((record + 16 /*TaskRecord128.list*/) + 0 /*OSTask.t*/) + 28 /*Task.ucode_data_size*/), ((u32)(2048)));
-        pp_st_u32((((record + 16 /*TaskRecord128.list*/) + 0 /*OSTask.t*/) + 32 /*Task.dram_stack*/), ((u32)(0x8007BA50u)));
-        pp_st_u32((((record + 16 /*TaskRecord128.list*/) + 0 /*OSTask.t*/) + 36 /*Task.dram_stack_size*/), ((u32)(1024)));
-        if ((pp_ld_u32(0x80114730u) == ((u32)(0))))
-            pp_st_u32((((record + 16 /*TaskRecord128.list*/) + 0 /*OSTask.t*/) + 4 /*Task.flags*/), ((u32)(0)));
+        record = 0x80156BE0u + (u32)pp_ld_s8(0x8015F72Du) * 128u;
+        pp_call_v(0x800ED804u, "i", "world_velocity_integrate", 1, pp_ai(1));
+        display = pp_call_i(0x800A48C8u, "", "audio_start", 0);
+        command = ({ u32 _t1 = 0x801497C8u; u32 _o = pp_ld_u32(_t1); u32 _n = _o + 8; pp_st_u32(_t1, _n); _o; });
+        pp_st_u32(command + 0 /*Gfx.words*/ + 4 /*.w1*/, display);
+        pp_st_u32(command + 0 /*Gfx.words*/ + 0 /*.w0*/, 3724541952u);
+        command = ({ u32 _t2 = 0x801497C8u; u32 _o = pp_ld_u32(_t2); u32 _n = _o + 8; pp_st_u32(_t2, _n); _o; });
+        pp_st_u32(command + 0 /*Gfx.words*/ + 4 /*.w1*/, 0);
+        pp_st_u32(command + 0 /*Gfx.words*/ + 0 /*.w0*/, 3909091328u);
+        command = ({ u32 _t3 = 0x801497C8u; u32 _o = pp_ld_u32(_t3); u32 _n = _o + 8; pp_st_u32(_t3, _n); _o; });
+        pp_st_u32(command + 0 /*Gfx.words*/ + 4 /*.w1*/, 0);
+        pp_st_u32(command + 0 /*Gfx.words*/ + 0 /*.w0*/, 3741319168u);
+        pp_st_u32(record + 16 /*TaskRecord128.list*/ + 0 /*OSTask.t*/ + 48 /*Task.data_ptr*/, pp_ld_u32(0x8015B250u) + 40128 * 1u);
+        pp_st_u32(record + 16 /*TaskRecord128.list*/ + 0 /*OSTask.t*/ + 52 /*Task.data_size*/, (u32)((s32)(pp_ld_u32(0x801497C8u) - (pp_ld_u32(0x8015B250u) + 40128 * 1u)) / 8) * 8u);
+        pp_st_u32(record + 16 /*TaskRecord128.list*/ + 0 /*OSTask.t*/ + 0 /*Task.type*/, 1);
+        pp_st_u32(record + 16 /*TaskRecord128.list*/ + 0 /*OSTask.t*/ + 8 /*Task.ucode_boot*/, 0x80027DD0u);
+        pp_st_u32(record + 16 /*TaskRecord128.list*/ + 0 /*OSTask.t*/ + 12 /*Task.ucode_boot_size*/, (s32)(0x80027EA0u - 0x80027DD0u) / 1);
+        pp_st_u32(record + 16 /*TaskRecord128.list*/ + 0 /*OSTask.t*/ + 28 /*Task.ucode_data_size*/, 2048);
+        pp_st_u32(record + 16 /*TaskRecord128.list*/ + 0 /*OSTask.t*/ + 32 /*Task.dram_stack*/, 0x8007BA50u);
+        pp_st_u32(record + 16 /*TaskRecord128.list*/ + 0 /*OSTask.t*/ + 36 /*Task.dram_stack_size*/, 1024);
+        if (pp_ld_u32(0x80114730u) == 0)
+            pp_st_u32(record + 16 /*TaskRecord128.list*/ + 0 /*OSTask.t*/ + 4 /*Task.flags*/, 0);
         else
-            pp_st_u32((((record + 16 /*TaskRecord128.list*/) + 0 /*OSTask.t*/) + 4 /*Task.flags*/), ((u32)(2)));
-        pp_st_u32((((record + 16 /*TaskRecord128.list*/) + 0 /*OSTask.t*/) + 24 /*Task.ucode_data*/), ((u32)(0x8002DDF0u)));
-        pp_st_u32((((record + 16 /*TaskRecord128.list*/) + 0 /*OSTask.t*/) + 16 /*Task.ucode*/), ((u32)(0x80028CC0u)));
-        pp_st_u32((((record + 16 /*TaskRecord128.list*/) + 0 /*OSTask.t*/) + 40 /*Task.output_buff*/), ((u32)(0x8007CA50u)));
-        pp_st_u32((((record + 16 /*TaskRecord128.list*/) + 0 /*OSTask.t*/) + 44 /*Task.output_buff_size*/), ((u32)(0x80084A50u)));
-        pp_st_u32((((record + 16 /*TaskRecord128.list*/) + 0 /*OSTask.t*/) + 56 /*Task.yield_data_ptr*/), ((u32)(0x8007BE50u)));
-        pp_st_u32((((record + 16 /*TaskRecord128.list*/) + 0 /*OSTask.t*/) + 60 /*Task.yield_data_size*/), ((u32)(3072)));
-        pp_st_u32((record + 0 /*TaskRecord128.next*/), ((u32)(0)));
-        pp_st_u32((record + 8 /*TaskRecord128.flags*/), ((u32)(99)));
-        pp_st_u32((record + 80 /*TaskRecord128.msgq*/), ((u32)(0x8002ECF8u)));
-        pp_st_u32((record + 84 /*TaskRecord128.message*/), ((u32)((record + 92 /*TaskRecord128.event*/))));
-        pp_st_u32((record + 12 /*TaskRecord128.framebuffer*/), pp_ld_u32((record + 124 /*TaskRecord128.next_framebuffer*/)));
-        pp_call_v(0x8000BD90u, "i", "osPfsChecker_full", 1, pp_ai((u32)(((u32)(0x8002E998u)))));
-        ({ u32 _t4 = 0x8002EB70u; s16 _o = pp_ld_s16(_t4); s16 _n = (s16)(_o + 1); pp_st_s16(_t4, _n); _o; });
-        pp_call_v(0x80007080u, "i", "osStartThread", 1, pp_ai((u32)(((u32)(0x8002E998u)))));
-        ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(((u32)(0x8002E960u)))), pp_ai((u32)(((u32)(record)))), pp_ai((u32)(1))));
-        pp_st_u32(0x8002EB98u, pp_ld_u32(((u32)((((u32)(0x8002E8E8u) + (u32)(636) * 1u))))));
+            pp_st_u32(record + 16 /*TaskRecord128.list*/ + 0 /*OSTask.t*/ + 4 /*Task.flags*/, 2);
+        pp_st_u32(record + 16 /*TaskRecord128.list*/ + 0 /*OSTask.t*/ + 24 /*Task.ucode_data*/, 0x8002DDF0u);
+        pp_st_u32(record + 16 /*TaskRecord128.list*/ + 0 /*OSTask.t*/ + 16 /*Task.ucode*/, 0x80028CC0u);
+        pp_st_u32(record + 16 /*TaskRecord128.list*/ + 0 /*OSTask.t*/ + 40 /*Task.output_buff*/, 0x8007CA50u);
+        pp_st_u32(record + 16 /*TaskRecord128.list*/ + 0 /*OSTask.t*/ + 44 /*Task.output_buff_size*/, 0x80084A50u);
+        pp_st_u32(record + 16 /*TaskRecord128.list*/ + 0 /*OSTask.t*/ + 56 /*Task.yield_data_ptr*/, 0x8007BE50u);
+        pp_st_u32(record + 16 /*TaskRecord128.list*/ + 0 /*OSTask.t*/ + 60 /*Task.yield_data_size*/, 3072);
+        pp_st_u32(record + 0 /*TaskRecord128.next*/, 0);
+        pp_st_u32(record + 8 /*TaskRecord128.flags*/, 99);
+        pp_st_u32(record + 80 /*TaskRecord128.msgq*/, 0x8002ECF8u);
+        pp_st_u32(record + 84 /*TaskRecord128.message*/, record + 92 /*TaskRecord128.event*/);
+        pp_st_u32(record + 12 /*TaskRecord128.framebuffer*/, pp_ld_u32(record + 124 /*TaskRecord128.next_framebuffer*/));
+        pp_call_v(0x8000BD90u, "i", "osPfsChecker_full", 1, pp_ai(0x8002E998u));
+        pp_st_s16(0x8002EB70u, (s16)(pp_ld_s16(0x8002EB70u) + 1));
+        pp_call_v(0x80007080u, "i", "osStartThread", 1, pp_ai(0x8002E998u));
+        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x8002E960u), pp_ai(record), pp_ai(1));
+        pp_st_u32(0x8002EB98u, pp_ld_u32(0x8002E8E8u + 636 * 1u));
     }
 }
 

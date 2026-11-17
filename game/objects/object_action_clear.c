@@ -4,7 +4,7 @@
  *   subsystem: objects
  *   source   : SFRush2049-decomp/src/blob/object_action_clear.c (byte-matched; lock src/blob/object_action_clear.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/object_action_clear.c (see docs/058). */
+ * Hand fixes go in game/objects/object_action_clear.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_object_action_clear(void);
@@ -17,11 +17,11 @@ void pp_object_action_clear(void)
         u32 new_var3;
         u32 new_var2;
         u32 new_var;
-        pp_st_u32((_fp + 0), pp_ld_u32((((u32)((((u32)((((u32)((0x80146170u))))) + (u32)(8) * 1u)))))));
-        pp_call_v(0x8009211Cu, "ii", "func_8009211C", 2, pp_ai((u32)(((u32)(0x80146170u)))), pp_ai((u32)(pp_ld_u32((_fp + 0)))));
-        (new_var = (u32)(((u32)(pp_ld_u32(((new_var3 = (u32)((_fp + 0)))))))));
-        (new_var2 = (u32)(((u32)((((u32)(new_var) + (u32)(8) * 1u))))));
-        pp_st_s8(new_var2, ((s8)(0)));
+        pp_st_u32(_fp + 0, pp_ld_u32(0x80146170u + 8 * 1u));
+        pp_call_v(0x8009211Cu, "ii", "func_8009211C", 2, pp_ai(0x80146170u), pp_ai(pp_ld_u32(_fp + 0)));
+        new_var = pp_ld_u32(new_var3 = _fp + 0);
+        new_var2 = new_var + 8 * 1u;
+        pp_st_s8(new_var2, 0);
     }
 }
 

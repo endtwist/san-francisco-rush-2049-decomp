@@ -4,7 +4,7 @@
  *   subsystem: camera
  *   source   : SFRush2049-decomp/src/blob/groups/camera_aspect_ratio/group.c (byte-matched; lock src/blob/groups/camera_aspect_ratio/group.json)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800C15FC.c (see docs/058). */
+ * Hand fixes go in game/camera/func_800C15FC.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_800C15FC(s32 slot, u16 v);
@@ -15,8 +15,8 @@ void pp_func_800C15FC(s32 slot, u16 v)
     {
         u32 base;
         u32 p;
-        (base = (u32)(((u32)(0x8012E714u))));
-        (p = (u32)(((u32)((((u32)(base) + (u32)((slot * 68)) * 1u))))));
+        base = 0x8012E714u;
+        p = base + (u32)(slot * 68) * 1u;
         pp_st_u16(p, v);
     }
 }

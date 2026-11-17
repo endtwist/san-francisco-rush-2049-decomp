@@ -3,7 +3,7 @@
  *   ROM addr : 0x800AC3D8   size: 648 bytes   image: game
  *   source   : SFRush2049-decomp/cloud/work/frontier/w12d/differential_output/best.c : differential_output  (attempt, NOT byte-matched; sliced)
  *   generator: port.py 1.1 (c17a3b7533) + tools/port2/vehicle pre/post-pass
- * Accepted only on oracle behavioural identity (gamecore/wave2/vehicle/test.sh). */
+ * Accepted only on oracle behavioural identity (game/tests/oracle_vehicle/test.sh). */
 #include "pp_rt.h"
 
 void pp_differential_output(u32 node, s16 parent);
@@ -17,44 +17,44 @@ void pp_differential_output(u32 node, s16 parent)
         s16 first;
         s32 result;
         s32 model;
-        (first = (s16)(((s16)((-1)))));
-        (current = (u32)(node));
+        first = -1;
+        current = node;
         while (current)
             {
                 pp_st_u32(0x80149D94u, current);
-                if ((!((s32)pp_call_i(0x800ABCC8u, "iiiiiii", "transmission_ratio_get", 7, pp_ai((u32)(current)), pp_ai((u32)(parent)), pp_ai((u32)(0)), pp_ai((u32)(1)), pp_ai((u32)((-1))), pp_ai((u32)(1)), pp_ai((u32)(0))))))
+                if (!(s32)pp_call_i(0x800ABCC8u, "iiiiiii", "transmission_ratio_get", 7, pp_ai(current), pp_ai((u32)parent), pp_ai(0), pp_ai(1), pp_ai((u32)-1), pp_ai(1), pp_ai(0)))
                     {
-                        (result = (s32)(((s32)(parent))));
-                        (model = (s32)(((s32)pp_call_i(0x80092E2Cu, "iiii", "string_copy_format", 4, pp_ai((u32)(((u32)(current)))), pp_ai((u32)(((s8)(0)))), pp_ai((u32)(((s8)((((s32)(pp_ld_u8(0x80140BDCu))) - 1))))), pp_ai((u32)(1))))));
-                        if ((pp_ld_u32(0x801174B4u) & ((u32)(8))))
-                            (result = (s32)(((s32)(((s16)(((s32)pp_call_i(0x8008E26Cu, "iiii", "func_8008E26C", 4, pp_ai((u32)(model)), pp_ai((u32)((current + 16 /*Node104.transform*/))), pp_ai((u32)(((s16)(result)))), pp_ai((u32)((pp_node_flags(current) | ((u32)(3584)))))))))))));
+                        result = parent;
+                        model = (s32)pp_call_i(0x80092E2Cu, "iiii", "string_copy_format", 4, pp_ai(current), pp_ai(0), pp_ai((u32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1));
+                        if (pp_ld_u32(0x801174B4u) & 8)
+                            result = (s16)(s32)pp_call_i(0x8008E26Cu, "iiii", "func_8008E26C", 4, pp_ai((u32)model), pp_ai(current + 16 /*Node104.transform*/), pp_ai((u32)(s16)result), pp_ai(pp_node_flags(current) | 3584));
                         else
-                            (result = (s32)(((s32)(((s16)(((s32)pp_call_i(0x8008E26Cu, "iiii", "func_8008E26C", 4, pp_ai((u32)(model)), pp_ai((u32)((current + 16 /*Node104.transform*/))), pp_ai((u32)(((s16)(result)))), pp_ai((u32)(pp_ld_u32((current + 64 /*Node104.flags*/))))))))))));
-                        if (((pp_ld_f32(((current + 80 /*Node104.minimum*/) + (u32)(0) * 4u)) != pp_ld_f32(((current + 92 /*Node104.maximum*/) + (u32)(0) * 4u))) || (pp_ld_f32(((current + 80 /*Node104.minimum*/) + (u32)(1) * 4u)) != pp_ld_f32(((current + 92 /*Node104.maximum*/) + (u32)(1) * 4u)))))
+                            result = (s16)(s32)pp_call_i(0x8008E26Cu, "iiii", "func_8008E26C", 4, pp_ai((u32)model), pp_ai(current + 16 /*Node104.transform*/), pp_ai((u32)(s16)result), pp_ai(pp_ld_u32(current + 64 /*Node104.flags*/)));
+                        if (pp_ld_f32(current + 80 /*Node104.minimum*/ + 0 * 4u) != pp_ld_f32(current + 92 /*Node104.maximum*/ + 0 * 4u) || pp_ld_f32(current + 80 /*Node104.minimum*/ + 1 * 4u) != pp_ld_f32(current + 92 /*Node104.maximum*/ + 1 * 4u))
                             {
-                                if ((((s32)(parent)) == (-1)))
-                                    pp_call_v(0x800A7E10u, "iii", "func_800A7E10", 3, pp_ai((u32)((current + 80 /*Node104.minimum*/))), pp_ai((u32)((current + 92 /*Node104.maximum*/))), pp_ai((u32)(((s16)(result)))));
+                                if (parent == -1)
+                                    pp_call_v(0x800A7E10u, "iii", "func_800A7E10", 3, pp_ai(current + 80 /*Node104.minimum*/), pp_ai(current + 92 /*Node104.maximum*/), pp_ai((u32)(s16)result));
                             }
-                        if ((((s32)(pp_ld_s16(0x80149D90u))) == (-1)))
-                            pp_st_s16(0x80149D90u, ((s16)(result)));
-                        if ((((s32)(first)) == (-1)))
-                            (first = (s16)(((s16)(result))));
+                        if (pp_ld_s16(0x80149D90u) == -1)
+                            pp_st_s16(0x80149D90u, (s16)result);
+                        if (first == -1)
+                            first = (s16)result;
                     }
-                if ((((s32)(pp_ld_s16((current + 68 /*Node104.sibling*/)))) >= 0))
-                    (current = (u32)((pp_ld_u32(0x80149B80u) + (u32)(pp_ld_s16((current + 68 /*Node104.sibling*/))) * 104u)));
+                if (pp_ld_s16(current + 68 /*Node104.sibling*/) >= 0)
+                    current = pp_ld_u32(0x80149B80u) + (u32)pp_ld_s16(current + 68 /*Node104.sibling*/) * 104u;
                 else
-                    (current = (u32)(((u32)(0))));
+                    current = 0;
             }
-        (current = (u32)(node));
+        current = node;
         while (current)
             {
-                if ((((s32)(pp_ld_s16((current + 70 /*Node104.child*/)))) >= 0))
-                    pp_differential_output((pp_ld_u32(0x80149B80u) + (u32)(pp_ld_s16((current + 70 /*Node104.child*/))) * 104u), first);
-                (first++);
-                if ((((s32)(pp_ld_s16((current + 68 /*Node104.sibling*/)))) >= 0))
-                    (current = (u32)((pp_ld_u32(0x80149B80u) + (u32)(pp_ld_s16((current + 68 /*Node104.sibling*/))) * 104u)));
+                if (pp_ld_s16(current + 70 /*Node104.child*/) >= 0)
+                    pp_differential_output(pp_ld_u32(0x80149B80u) + (u32)pp_ld_s16(current + 70 /*Node104.child*/) * 104u, first);
+                first++;
+                if (pp_ld_s16(current + 68 /*Node104.sibling*/) >= 0)
+                    current = pp_ld_u32(0x80149B80u) + (u32)pp_ld_s16(current + 68 /*Node104.sibling*/) * 104u;
                 else
-                    (current = (u32)(((u32)(0))));
+                    current = 0;
             }
         if (parent)
             {
@@ -65,7 +65,7 @@ void pp_differential_output(u32 node, s16 parent)
 PPRet pp_thunk_differential_output(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_differential_output((u32)a[0].v.i, (s16)a[1].v.i);
+    pp_differential_output(a[0].v.i, (s16)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_differential_output = { "differential_output", 0x800AC3D8u, "ii", 'v', 32, pp_thunk_differential_output, 'g' };
@@ -74,6 +74,6 @@ static /* node_flags @ 0x00000000: mechanically ported by port.py */
 u32 pp_node_flags(u32 n)
 {
     {
-        return pp_ld_u32((n + 64 /*Node104.flags*/));
+        return pp_ld_u32(n + 64 /*Node104.flags*/);
     }
 }

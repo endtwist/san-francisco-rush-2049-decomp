@@ -41,25 +41,25 @@ static u32 cs_body(s32 type, f32 delay, s32 func, s32 data, s32 nargs, const u32
     u32 e;
     s32 i;
     u32 handle;
-    ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(((u32)(0x80142728u)))), pp_ai((u32)(((u32)(0)))), pp_ai((u32)(1))));
-    (e = (u32)(pp_call_i(0x800D18D8u, "", "func_800D18D8", 0)));
-    pp_st_u8((e + 52 /*Event.type*/), ((u8)(type)));
-    pp_st_f32((e + 16 /*Event.start*/), pp_get_time());
-    pp_st_f32((e + 20 /*Event.delay*/), delay);
-    pp_st_s32((e + 48 /*Event.func*/), func);
-    pp_st_s32((e + 44 /*Event.data*/), data);
-    pp_st_u8((e + 14 /*Event.flag14*/), ((u8)(0)));
-    pp_st_u8((e + 24 /*Event.flag24*/), ((u8)(0)));
+    (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
+    e = pp_call_i(0x800D18D8u, "", "func_800D18D8", 0);
+    pp_st_u8(e + 52 /*Event.type*/, (u8)type);
+    pp_st_f32(e + 16 /*Event.start*/, pp_get_time());
+    pp_st_f32(e + 20 /*Event.delay*/, delay);
+    pp_st_s32(e + 48 /*Event.func*/, func);
+    pp_st_s32(e + 44 /*Event.data*/, data);
+    pp_st_u8(e + 14 /*Event.flag14*/, 0);
+    pp_st_u8(e + 24 /*Event.flag24*/, 0);
     /* 0x800D1A08..0x800D1A28: for (i = 0; i < nargs; i++) e->args[i] = va_arg(ap, int) (ROM re-reads nargs each pass) */
     for (i = 0; i < nargs; i++)
-        pp_st_s32((e + 28 /*Event.args*/) + (u32)i * 4u, (s32)va[i]);
+        pp_st_s32(e + 28 /*Event.args*/ + (u32)i * 4u, (s32)va[i]);
     for (; i < 4; i++)
-        pp_st_s32((e + 28 /*Event.args*/) + (u32)i * 4u, (-1));
-    pp_st_s32((e + 56 /*Event.link*/), (-1));
-    pp_call_v(0x80091FBCu, "iii", "func_80091FBC", 3, pp_ai((u32)(0x80149860u)), pp_ai((u32)(e)), pp_ai((u32)(pp_ld_u32((0x80149860u + 8 /*EventList.head*/)))));
-    pp_st_u8((e + 13 /*Event.active*/), ((u8)(1)));
-    (handle = (u32)(pp_ld_u32((e + 8 /*Event.handle*/))));
-    ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(((u32)(0x80142728u)))), pp_ai((u32)(((u32)(0)))), pp_ai((u32)(0))));
+        pp_st_s32(e + 28 /*Event.args*/ + (u32)i * 4u, -1);
+    pp_st_s32(e + 56 /*Event.link*/, -1);
+    pp_call_v(0x80091FBCu, "iii", "func_80091FBC", 3, pp_ai(0x80149860u), pp_ai(e), pp_ai(pp_ld_u32(0x80149860u + 8 /*EventList.head*/)));
+    pp_st_u8(e + 13 /*Event.active*/, 1);
+    handle = pp_ld_u32(e + 8 /*Event.handle*/);
+    (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
     return handle;
 }
 
@@ -70,7 +70,7 @@ PPRet pp_thunk_car_stats_display(const PPArg *a)
     if (n > PP_MAXARGS - 5) n = PP_MAXARGS - 5;     /* a vararg word past the PPArg window: never in the game (max 2) */
     for (i = 0; i < PP_MAXARGS - 5; i++)
         va[i] = a[5 + i].v.i;
-    r.i = (u32)cs_body((s32)a[0].v.i, (f32)a[1].v.f, (s32)a[2].v.i, (s32)a[3].v.i, n, va);
+    r.i = cs_body((s32)a[0].v.i, a[1].v.f, (s32)a[2].v.i, (s32)a[3].v.i, n, va);
     return r;
 }
 const PPPortInfo pp_info_car_stats_display = { "car_stats_display", 0x800D197Cu, "ifiii", 'i', 32, pp_thunk_car_stats_display, 'o' };

@@ -1,4 +1,4 @@
-/* wave-2 hand port (gamecore/wave2/world/overrides).
+/* wave-2 hand port (game/hud).
  *   function : func_80108AB0   ROM addr : 0x80108AB0   size: 760 bytes
  *   source   : the registered-heads seed (cloud/work/registered-heads/seeds/func_80108AB0/group.c)
  *              corrected by hand against the ROM disassembly: the seed passes

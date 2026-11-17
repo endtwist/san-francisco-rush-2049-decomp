@@ -6,7 +6,7 @@
  * workstream's live 8 MB mirror (integration).
  *
  * This is deliberately tiny and self-contained so the track workstream does
- * not depend on gamecore/core while the core agent is still writing it. On
+ * not depend on game/core while the core agent is still writing it. On
  * integration, point trk_mem_attach() at the core mirror's base pointer.
  *
  * Out-of-range accesses abort loudly (they mean a decomp bug or a missing

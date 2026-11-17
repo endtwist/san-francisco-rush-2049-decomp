@@ -4,7 +4,7 @@
  *   subsystem: hud
  *   source   : SFRush2049-decomp/src/blob/draw_minimap.c (byte-matched; lock src/blob/draw_minimap.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/draw_minimap.c (see docs/058). */
+ * Hand fixes go in game/save/draw_minimap.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_draw_minimap(void);
@@ -13,11 +13,11 @@ void pp_draw_minimap(void);
 void pp_draw_minimap(void)
 {
     {
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai((u32)(((u32)(0x80150F88u)))), pp_ai((u32)(0)), pp_ai((u32)(1152u)));
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai((u32)(((u32)(0x80151410u)))), pp_ai((u32)(0)), pp_ai((u32)(256u)));
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai((u32)(((u32)(0x80151578u)))), pp_ai((u32)(0)), pp_ai((u32)(96u)));
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai((u32)(((u32)(0x801515F8u)))), pp_ai((u32)(0)), pp_ai((u32)(24u)));
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai((u32)(((u32)(0x80151618u)))), pp_ai((u32)(0)), pp_ai((u32)(112u)));
+        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(0x80150F88u), pp_ai(0), pp_ai(1152u));
+        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(0x80151410u), pp_ai(0), pp_ai(256u));
+        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(0x80151578u), pp_ai(0), pp_ai(96u));
+        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(0x801515F8u), pp_ai(0), pp_ai(24u));
+        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(0x80151618u), pp_ai(0), pp_ai(112u));
     }
 }
 

@@ -1,4 +1,4 @@
-/* GENERATED FILE — build output of gamecore/ported/shims/gen_shims.py. DO NOT EDIT.
+/* GENERATED FILE — build output of game/runtime/shims/gen_shims.py. DO NOT EDIT.
  *   function : modff   (libm modff)
  *   ROM addr : 0x80002A64   image: static (boot segment, 0x80000400)
  *   source   : SFRush2049-decomp/src/rom/lib_34a0.c (byte-matched: PROMOTED, full-ROM SHA-1 gate)
@@ -14,36 +14,36 @@ f32 pp_modff(f32 input, u32 ip)
     {
         f32 ax;
         f32 t;
-        f32 x = (f32)(input);
-        (ax = (f32)(((x > 0x0.0p+0f) ? x : (-x))));
-        if ((ax >= 0x1.0000000000000p+23f))
+        f32 x = input;
+        ax = x > 0.0f ? x : -x;
+        if (ax >= 8388608.0f)
             {
                 pp_st_f32(ip, x);
-                return 0x0.0p+0f;
+                return 0.0f;
             }
         else
             {
-                (t = (f32)((ax + 0x1.0000000000000p+23f)));
-                (t = (f32)((t - 0x1.0000000000000p+23f)));
-                if ((ax < t))
-                    (t = (f32)((t - 0x1.0000000000000p+0f)));
-                if ((t > 0x0.0p+0f))
+                t = ax + 8388608.0f;
+                t = t - 8388608.0f;
+                if (ax < t)
+                    t = t - 1.0f;
+                if (t > 0.0f)
                     {
                     }
                 else
-                    (t = (f32)((-t)));
+                    t = -t;
             }
-        if (((x - t) == 0x1.0000000000000p+0f))
-            (t = (f32)((t + 0x1.0000000000000p+0f)));
-        if ((x >= 0x0.0p+0f))
+        if (x - t == 1.0f)
+            t = t + 1.0f;
+        if (x >= 0.0f)
             {
                 pp_st_f32(ip, t);
-                return (x - t);
+                return x - t;
             }
         else
             {
-                pp_st_f32(ip, (-t));
-                return (x + t);
+                pp_st_f32(ip, -t);
+                return x + t;
             }
     }
 }
@@ -51,7 +51,7 @@ f32 pp_modff(f32 input, u32 ip)
 PPRet pp_thunk_modff(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.f = pp_modff((f32)a[0].v.f, (u32)a[1].v.i);
+    r.f = pp_modff(a[0].v.f, a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_modff = { "modff", 0x80002A64u, "fi", 'f', 32, pp_thunk_modff, 'g' };

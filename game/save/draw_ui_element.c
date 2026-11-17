@@ -1,4 +1,4 @@
-/* wave-2 hand port (gamecore/wave2/world/overrides).
+/* wave-2 hand port (game/save).
  *   function : draw_ui_element   ROM addr : 0x800C7110   size: 240 bytes
  *   source   : hand-decompiled from the ROM disassembly (batch 15 lane G); the name is
  *              historical: the body VALIDATES a save block (none of the drafts / attempts
@@ -36,14 +36,14 @@ s32 pp_draw_ui_element(u32 handle, s32 del, s32 both)
             return 0;
         }
     }
-    if ((u32)pp_call_i(0x800B466Cu, "ii", "format_string_parse", 2, pp_ai(block + 4), pp_ai(0x40u)) != pp_ld_u32(block)) {
+    if (pp_call_i(0x800B466Cu, "ii", "format_string_parse", 2, pp_ai(block + 4), pp_ai(0x40u)) != pp_ld_u32(block)) {
         bad = 1;
         if (del != 0)
             return fail_delete(handle);
     }
     if (both == 0)
         return bad;
-    if ((u32)pp_call_i(0x800B466Cu, "ii", "format_string_parse", 2, pp_ai(block + 0x58), pp_ai(pp_ld_u32(block + 0x3C)))
+    if (pp_call_i(0x800B466Cu, "ii", "format_string_parse", 2, pp_ai(block + 0x58), pp_ai(pp_ld_u32(block + 0x3C)))
         == pp_ld_u32(block + 0x44))
         return bad;
     if (del != 0)

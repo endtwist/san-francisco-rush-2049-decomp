@@ -4,7 +4,7 @@
  *   subsystem: audio
  *   source   : SFRush2049-decomp/src/blob/groups/frontier_reverb_setup/reverb.c (byte-matched; lock src/blob/groups/frontier_reverb_setup/group.json)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800B4AF8.c (see docs/058). */
+ * Hand fixes go in game/audio/func_800B4AF8.c (see docs/058). */
 #include "pp_rt.h"
 
 s8 pp_func_800B4AF8(u32 owner, u8 selector);
@@ -13,19 +13,19 @@ s8 pp_func_800B4AF8(u32 owner, u8 selector);
 s8 pp_func_800B4AF8(u32 owner, u8 selector)
 {
     {
-        u32 fields = (u32)(pp_ld_u32((pp_ld_u32((pp_ld_u32((owner + 0 /*Owner.object*/)) + 44 /*Object.resource*/)) + 0 /*Resource.fields*/)));
-        switch (((s32)(selector)))
+        u32 fields = pp_ld_u32(pp_ld_u32(pp_ld_u32(owner + 0 /*Owner.object*/) + 44 /*Object.resource*/) + 0 /*Resource.fields*/);
+        switch ((s32)selector)
             {
                 case 23:
-                    return pp_ld_s8(((fields + 136 /*Fields.fallback*/) + (u32)(0) * 1u));
+                    return pp_ld_s8(fields + 136 /*Fields.fallback*/ + 0 * 1u);
                 case 28:
-                    return pp_ld_s8(((fields + 136 /*Fields.fallback*/) + (u32)(1) * 1u));
+                    return pp_ld_s8(fields + 136 /*Fields.fallback*/ + 1 * 1u);
                 case 29:
-                    return pp_ld_s8(((fields + 136 /*Fields.fallback*/) + (u32)(2) * 1u));
+                    return pp_ld_s8(fields + 136 /*Fields.fallback*/ + 2 * 1u);
                 case 30:
-                    return pp_ld_s8(((fields + 136 /*Fields.fallback*/) + (u32)(3) * 1u));
+                    return pp_ld_s8(fields + 136 /*Fields.fallback*/ + 3 * 1u);
                 default:
-                    return ((s8)(0));
+                    return 0;
             }
     }
 }
@@ -33,7 +33,7 @@ s8 pp_func_800B4AF8(u32 owner, u8 selector)
 PPRet pp_thunk_func_800B4AF8(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)(s32)pp_func_800B4AF8((u32)a[0].v.i, (u8)a[1].v.i);
+    r.i = (u32)(s32)pp_func_800B4AF8(a[0].v.i, (u8)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_func_800B4AF8 = { "func_800B4AF8", 0x800B4AF8u, "ii", 'i', 8, pp_thunk_func_800B4AF8, 'g' };

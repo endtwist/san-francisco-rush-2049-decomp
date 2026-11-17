@@ -1,5 +1,5 @@
 /* ============================================================================
- * gamecore/frontend — register context for T3 (mechanically translated)
+ * game/frontend — register context for T3 (mechanically translated)
  * functions.
  *
  * T3 functions are produced by tools/frontend/mips2c_fe.py: a 1:1 static

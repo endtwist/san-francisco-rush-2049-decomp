@@ -1,4 +1,4 @@
-/* gamecore/audio/audio_thread.h — host drivers for the game's two audio threads and the
+/* game/audio/audio_thread.h — host drivers for the game's two audio threads and the
  * RSP stage of the MusyX audio task (docs/063 sec. 5 and 7).
  *
  * The N64 runs the audio path on three threads; the decompiled code is unchanged, the host

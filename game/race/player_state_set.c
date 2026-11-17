@@ -4,7 +4,7 @@
  *   subsystem: game_loop
  *   source   : SFRush2049-decomp/src/blob/groups/controller_poll/group.c (byte-matched; lock src/blob/groups/controller_poll/group.json)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/player_state_set.c (see docs/058). */
+ * Hand fixes go in game/race/player_state_set.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_player_state_set(s32 player, s32 value);
@@ -14,17 +14,17 @@ void pp_player_state_set(s32 player, s32 value)
 {
     {
         s32 i;
-        if ((player == (-1)))
+        if (player == -1)
             {
-                for ((i = (s32)(0)); (i < 4); (i++))
+                for (i = 0; i < 4; i++)
                     {
-                        pp_st_s8((0x80149B64u + (u32)(i) * 1u), ((s8)(value)));
+                        pp_st_s8(0x80149B64u + (u32)i * 1u, (s8)value);
                     }
             }
         else
-            if ((player < 4))
+            if (player < 4)
                 {
-                    pp_st_s8((0x80149B64u + (u32)(player) * 1u), ((s8)(value)));
+                    pp_st_s8(0x80149B64u + (u32)player * 1u, (s8)value);
                 }
     }
 }

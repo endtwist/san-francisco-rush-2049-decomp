@@ -1,8 +1,8 @@
-/* gamecore/race/rftest/oracle_rf.c — ROM-vs-C differential oracle for the raceframe hand
+/* game/race/rftest/oracle_rf.c — ROM-vs-C differential oracle for the raceframe hand
  * ports (docs/082): 0x800C0AC0 / 0x800C04CC / 0x800C00E0 (the registered port
  * frontend/fe10_attract.c, kept over the former race/rf_anim.c in batch 11), 0x800DFBA0 /
  * 0x800DFB08 (rf_sound.c), 0x8008C884 (rf_quad.c). An adapted copy of
- * gamecore/crash/test/oracle_crash.c (method of docs/067 sec. 2 / docs/064): one memory
+ * game/crash/test/oracle_crash.c (method of docs/067 sec. 2 / docs/064): one memory
  * (gc_rdram == mipsi_mem); state = an emulator RDRAM dump (dumps/load10/emu first race
  * frames of every venue, dumps/crash10/states in-race polls), optionally perturbed (poke=,
  * rep=, bits=), optionally advanced to a REAL call of the target (cap=PARENT[:K]: the ROM
@@ -321,7 +321,7 @@ static void case_run(Target *t, const Case *k, int lineno)
     int retbad = t->ret != 'v' && cand_ret != ref_ret;
     if (k->xfail[0]) {
         t->xfail++;
-        if (g_verbose) printf("  xfail %s line %d (%s): %s\n", t->name, lineno, k->xfail, (!cf && !nd && !retbad) ? "agrees" : "disagrees");
+        if (g_verbose) printf("  xfail %s line %d (%s): %s\n", t->name, lineno, k->xfail, !cf && !nd && !retbad ? "agrees" : "disagrees");
         return;
     }
     if (!cf && nd == 0 && !retbad) {
@@ -330,7 +330,7 @@ static void case_run(Target *t, const Case *k, int lineno)
             if (!t->have_ret) { t->first_ret = ref_ret; t->have_ret = 1; }
             else if (ref_ret != t->first_ret) t->rets_varied = 1;
         }
-        if (g_verbose) printf("  ok   %s line %d: ROM changed %ld bytes, %llu ROM insns\n", t->name, lineno, changed, (unsigned long long)c.icount);
+        if (g_verbose) printf("  ok   %s line %d: ROM changed %ld bytes, %llu ROM insns\n", t->name, lineno, changed, c.icount);
     } else {
         t->fail++;
         printf("FAIL %s line %d (%s %s %s %s): %s%ld bytes differ%s, first 0x%08X snap/ref/c %02X/%02X/%02X\n", t->name, lineno,
@@ -485,7 +485,7 @@ int main(int argc, char **argv)
         }
         int stores, calls; scan_code(t, &stores, &calls);
         int leaf_ret = t->ret != 'v' && stores == 0 && calls == 0 && t->rets_varied;
-        const char *ev = t->fail ? "FAIL" : !t->pass ? "UNTESTED" : (t->writes || leaf_ret) ? "VALIDATED" : "VACUOUS";
+        const char *ev = t->fail ? "FAIL" : !t->pass ? "UNTESTED" : t->writes || leaf_ret ? "VALIDATED" : "VACUOUS";
         printf("%-9s %-16s 0x%08X  %d/%d identical, %d invalid, %d xfail, ROM wrote bytes in %d (sum %ld)%s\n", ev,
                t->name, t->addr, t->pass, t->pass + t->fail, t->invalid, t->xfail, t->writes, t->changed,
                leaf_ret ? " [leaf: return varies]" : "");

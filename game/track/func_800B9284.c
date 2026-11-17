@@ -4,7 +4,7 @@
  *   subsystem: physics
  *   source   : SFRush2049-decomp/src/blob/func_800B9284.c (byte-matched; lock src/blob/func_800B9284.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800B9284.c (see docs/058). */
+ * Hand fixes go in game/track/func_800B9284.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_800B9284(void);
@@ -16,14 +16,14 @@ void pp_func_800B9284(void)
         s32 index;
         s32 next;
         if (pp_ld_s8(0x80152570u))
-            (index = (s32)((((s32)(pp_ld_s8(0x8014978Cu))) + 6)));
+            index = pp_ld_s8(0x8014978Cu) + 6;
         else
-            (index = (s32)(((s32)(pp_ld_s8(0x8014978Cu)))));
-        (next = (s32)((((s32)(pp_ld_s16((0x801613D0u + (u32)(index) * 2u)))) + 1)));
-        if (((next < 0) || (next >= ((s32)(pp_ld_s16((0x80117408u + (u32)(index) * 2u)))))))
-            (next = (s32)(0));
-        pp_st_s16((0x801613D0u + (u32)(index) * 2u), ((s16)(next)));
-        pp_st_s16(0x80154348u, pp_ld_s16((pp_ld_u32((0x801173D8u + (u32)(index) * 4u)) + (u32)(next) * 2u)));
+            index = pp_ld_s8(0x8014978Cu);
+        next = pp_ld_s16(0x801613D0u + (u32)index * 2u) + 1;
+        if (next < 0 || next >= pp_ld_s16(0x80117408u + (u32)index * 2u))
+            next = 0;
+        pp_st_s16(0x801613D0u + (u32)index * 2u, (s16)next);
+        pp_st_s16(0x80154348u, pp_ld_s16(pp_ld_u32(0x801173D8u + (u32)index * 4u) + (u32)next * 2u));
     }
 }
 

@@ -1,5 +1,5 @@
-/* gamecore/race/test/oracle_load.c — ROM-vs-C differential oracle of the race-load hand
- * ports of gamecore/race/race_load.c and the race-frame ports of load_frame.c (load10 lane, docs/077).
+/* game/race/test/oracle_load.c — ROM-vs-C differential oracle of the race-load hand
+ * ports of game/race/race_load.c and the race-frame ports of load_frame.c (load10 lane, docs/077).
  *
  * The method of race/test/oracle_hand.c (docs/064), on one memory (gc_rdram == mipsi_mem):
  *   - REF  = the ROM function in mipsi on the (perturbed) real state;
@@ -26,7 +26,7 @@
  *          host spin hook race_load_spin_hook clears it): the two sides end in the same memory,
  *          the ROM's wait loop (both outcomes of its branches) is executed.
  * IPA callees (arguments in other registers than a0..): the target's own map below, plus
- * -i FILE ("ADDR MAP" lines: gamecore/ported/test/ipa_maps.txt, e.g. 80095FD8 a1,a2).
+ * -i FILE ("ADDR MAP" lines: game/tests/oracle/test/ipa_maps.txt, e.g. 80095FD8 a1,a2).
  * Usage: oracle_load CASEFILE [-i IPAFILE] [-f NAME[,NAME...]] [-v] [-x] [-c covreport]   exit 1 on any FAIL. */
 #include "runtime/pp_rt.h"
 #include "runtime/mipsi.h"
@@ -49,7 +49,7 @@ s32 race_load_cmp_name(u32 a, u32 b);
 s32 race_load_cmp_name4(u32 a, u32 b);
 void race_load_slot_release(s32 i);
 extern void (*race_load_spin_hook)(void);
-void race_frame_human_visibility(void);            /* gamecore/race/load_frame.c */
+void race_frame_human_visibility(void);            /* game/race/load_frame.c */
 s32 race_frame_edge_near(u32 e, u32 p, u32 out, f32 tol);
 
 static u32 run_slots_reset(const u32 *a) { (void)a; race_load_slots_reset(); return 0; }
@@ -256,10 +256,10 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
     if (!cf && nd == 0 && !rvd) {
         t->pass++; t->changed += changed; if (changed) t->writes++;
         if (t->retcmp) { if (t->nret++ && ref_v0 != t->ret0) t->rvary = 1; if (t->nret == 1) t->ret0 = ref_v0; }
-        if (g_verbose) printf("  ok   %s line %d: ROM changed %ld bytes, v0 %08X, %llu ROM insns\n", t->name, lineno, changed, ref_v0, (unsigned long long)c.icount);
+        if (g_verbose) printf("  ok   %s line %d: ROM changed %ld bytes, v0 %08X, %llu ROM insns\n", t->name, lineno, changed, ref_v0, c.icount);
     } else {
         t->fail++;
-        if (rvd) printf("FAIL %s line %d: return value ref 0x%08X c 0x%08X\n", t->name, lineno, ref_v0, (u32)c_v0);
+        if (rvd) printf("FAIL %s line %d: return value ref 0x%08X c 0x%08X\n", t->name, lineno, ref_v0, c_v0);
         if (!nd && !cf) return;
         printf("FAIL %s line %d (%s%s%s): %s%ld bytes differ, first 0x%08X snap/ref/c %02X/%02X/%02X\n", t->name, lineno, dump,
                pokes ? " " : "", pokes ? pokes : "", cf ? "C fault: " : "", nd, 0x80000000u | first,

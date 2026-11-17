@@ -1,4 +1,4 @@
-/* wave-2 hand port (gamecore/wave2/world/overrides).
+/* wave-2 hand port (game/frontend).
  *   function : func_8010221C   ROM addr : 0x8010221C   size: 548 bytes
  *   source   : hand-decompiled from the ROM disassembly (no C exists anywhere in the decomp).
  * IPA leaf of func_80102F30 (post-race results screen): no parameters; uses s0-s7/fp
@@ -31,7 +31,7 @@ void pp_func_8010221C(void)
     for (s32 i = 0; i != 7; i++) {
         if (pp_call_i(0x800F84B0u, "i", "func_800F84B0", 1, pp_ai((u32)i)) == 0)
             continue;
-        u32 str = pp_ld_u32(pp_ld_u32(0x8017A4F0u) + (u32)pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x5A) * 4u + (u32)i * 4u);
+        u32 str = pp_ld_u32(pp_ld_u32(0x8017A4F0u) + pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x5A) * 4u + (u32)i * 4u);
         if (i == 0) {
             s32 m = pp_ld_s32(0x8014A110u);
             if (m != 4 && m != 6)

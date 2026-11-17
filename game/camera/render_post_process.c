@@ -4,7 +4,7 @@
  *   subsystem: render
  *   source   : SFRush2049-decomp/src/blob/render_post_process.c (byte-matched; lock src/blob/render_post_process.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/render_post_process.c (see docs/058). */
+ * Hand fixes go in game/camera/render_post_process.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_render_post_process(void);
@@ -15,18 +15,18 @@ void pp_render_post_process(void)
     {
         s32 i;
         u32 b;
-        for ((i = (s32)(0)); (i < ((s32)(pp_ld_s16(0x80151AD0u)))); (i++))
+        for (i = 0; i < pp_ld_s16(0x80151AD0u); i++)
             {
-                (b = (u32)((0x80152818u + (u32)(pp_ld_u8(((0x80150B70u + (u32)(i) * 152u) + 148 /*.idx*/))) * 952u)));
-                pp_st_u8((b + 860 /*.f860*/), ((u8)(i)));
-                pp_call_v(0x800E9234u, "i", "func_800E9234", 1, pp_ai((u32)(b)));
-                pp_st_u8((b + 861 /*.f861*/), ((u8)(7)));
-                pp_call_v(0x800FAD50u, "i", "func_800FAD50", 1, pp_ai((u32)(b)));
-                pp_st_f32((0x801106B4u + (u32)(i) * 4u), 0x0.0p+0f);
+                b = 0x80152818u + pp_ld_u8(0x80150B70u + (u32)i * 152u + 148 /*.idx*/) * 952u;
+                pp_st_u8(b + 860 /*.f860*/, (u8)i);
+                pp_call_v(0x800E9234u, "i", "func_800E9234", 1, pp_ai(b));
+                pp_st_u8(b + 861 /*.f861*/, 7);
+                pp_call_v(0x800FAD50u, "i", "func_800FAD50", 1, pp_ai(b));
+                pp_st_f32(0x801106B4u + (u32)i * 4u, 0.0f);
             }
-        for ((i = (s32)(0)); (i < 6); (i++))
+        for (i = 0; i < 6; i++)
             {
-                pp_st_u8((0x80110680u + (u32)(i) * 1u), ((u8)(0)));
+                pp_st_u8(0x80110680u + (u32)i * 1u, 0);
             }
     }
 }

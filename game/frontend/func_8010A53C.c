@@ -8,7 +8,7 @@
  *              0x801543B0 lines from 0x80114A0C + sel*44 at a corner chosen by
  *              0x801543A0 (0..2 / other). Returns 1.
  *   IPA      : slot_state_setup (0x800B4200) takes its argument in $s2.
- * Bar: behavioural identity with the ROM (gamecore/wave2/loop/test.sh oracle). */
+ * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
 #include "pp_rt.h"
 
 static void w2_text(s32 x, s32 y, u32 s)

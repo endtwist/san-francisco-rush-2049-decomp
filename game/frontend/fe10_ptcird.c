@@ -1,8 +1,8 @@
-/* gamecore/frontend/fe10_ptcird.c — batch 14 post-race ports (docs/105): the body of the CIRCUIT select screen's
+/* game/frontend/fe10_ptcird.c — batch 14 post-race ports (docs/105): the body of the CIRCUIT select screen's
  * draw callback 0x803A5948 (declared in fe10_ptcir.c, whose other functions are lane b13a drafts validated
  * separately). Hand-ported 1:1 from the ROM disassembly (dumps/b13a/dis/803A5948.s; ovl1 image A). Every ROM store
  * and call kept in ROM order, every value read from the mirror (no ROM data compiled in). Registered (origin 'A')
- * through gamecore/ported/hand/playthru_adapters.c (fe10_ptcird_entries). Oracle: gamecore/frontend/test_fe10.sh
+ * through game/frontend/playthru_adapters.c (fe10_ptcird_entries). Oracle: game/frontend/test_fe10.sh
  * (target cird_draw, cases gen_cases_fe10_ptcird.py).
  *
  * 0x803A5948 fe_cir_draw (the blit's draw callback, a0 = the blit, spilled to its home slot only; frame 0x158; saves
@@ -79,7 +79,7 @@ static s32 list_x(u32 sp)
 {
     f32 f8 = 35.0f * pp_ld_f32(0x803B33C8u);
     f32 f6 = (f32)pp_ld_s16(sp + 0x84) - f8;
-    return pp_f2i_s32((f64)f6);
+    return pp_f2i_s32(f6);
 }
 
 /* one centred message line at y, then y += line height */
@@ -353,7 +353,7 @@ void fe_cir_standings(void)
         font(5);
         CV(0x800B4360u, "iii", "fcvt_wrapper", 3, A(s4), A(0x803B878Cu), A((u32)(p + 1)));
         s32 x = centre_x(s4, x0 + 6);
-        s32 y = (p % 3) * 24 + 0x81;
+        s32 y = p % 3 * 24 + 0x81;
         text_at(x, y + 1, s4);
         font(0xB);
         if (s1 < pp_ld_s16(0x8014A108u))

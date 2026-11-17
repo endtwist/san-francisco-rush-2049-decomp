@@ -1,4 +1,4 @@
-/* wave-2 hand port (gamecore/wave2/world/overrides).
+/* wave-2 hand port (game/render).
  *   function : display_list_flush   ROM addr : 0x800FB2C8   size: 2356 bytes
  *   source   : hand-decompiled from the ROM disassembly. No candidate is real code:
  *              work/game/race/display_list_flush/base.c and setup_state_main/base.c are
@@ -55,7 +55,7 @@ s32 pp_display_list_flush(s32 arg0, s32 arg1)
         SB(0x801146F4u, 1);
         CALL0(0x800C9BE0u, "init_state_begin");
         u32 v0 = FLAGS();
-        s32 w = (v0 & 8) ? 0 : ((v0 & 0x02000000u) == 0);
+        s32 w = (v0 & 8) ? 0 : (v0 & 0x02000000u) == 0;
         pp_call_v(0x800FB234u, "i", "vsync_wait", 1, pp_ai((u32)w));
         v0 = FLAGS();
         if (v0 & 0x02000000u) {

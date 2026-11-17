@@ -1,5 +1,5 @@
 /* ============================================================================
- * gamecore/objects/objmath.c — math leaves used by the object path animator.
+ * game/objects/objmath.c — math leaves used by the object path animator.
  *
  * Source: hand decomp (T1) from the disassembly of the race-resident RDRAM
  * image (/tmp/m64ctl/mipsdis.py), docs/045. MIPS FPU semantics: single
@@ -57,14 +57,14 @@ f32 rom_sinf(f32 x)
     s32 e = ((s32)ix >> 22) & 0x1FF;
     if (e < 0xFF) {
         if (e < 0xE6) return x;
-        f64 dx = (f64)x, x2 = dx * dx;
+        f64 dx = x, x2 = dx * dx;
         f64 p = P1 + ((P4 * x2 + P3) * x2 + P2) * x2;
         return (f32)(dx * x2 * p + dx);
     }
     if (e < 0x136) {
-        f64 dx = (f64)x;
+        f64 dx = x;
         f64 q = dx * INVPI;
-        s32 n = (0.0 <= q) ? (s32)(q + 0.5) : (s32)(q - 0.5);
+        s32 n = 0.0 <= q ? (s32)(q + 0.5) : (s32)(q - 0.5);
         f64 dn = (f64)n;
         dx = dx - dn * PIHI;
         dx = dx - dn * PILO;
@@ -145,9 +145,9 @@ void rom_quat_to_mat3(f32 m[9], const f32 q[4], s32 unit)
     g_objmath_counts[3]++;
     if (unit == 0) {
         f32 w = q[3];
-        f32 n = ((x * x + y * y) + z * z);
+        f32 n = (x * x + y * y) + z * z;
         n = w * w + n;
-        s = (0.0f < n) ? 2.0f / n : 0.0f;
+        s = 0.0f < n ? 2.0f / n : 0.0f;
     } else {
         s = 2.0f;
     }

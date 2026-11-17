@@ -1,5 +1,5 @@
 /* ============================================================================
- * gamecore/frontend — external-call ABI for decompiled ovl1 code.
+ * game/frontend — external-call ABI for decompiled ovl1 code.
  *
  * Every call a port makes to a function that is NOT (yet) ported natively
  * goes through fe_ext(addr, args): the ROM address of the callee plus the

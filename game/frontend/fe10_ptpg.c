@@ -1,7 +1,7 @@
-/* gamecore/frontend/fe10_ptpg.c — lane b13a "playthrough" (docs/095): the RECORDS / TOTALS screen's
+/* game/frontend/fe10_ptpg.c — lane b13a "playthrough" (docs/095): the RECORDS / TOTALS screen's
  * page draw callback 0x803AD57C and the page drawers it owns, ovl1 (front-end overlay, image A,
  * origin 'A'), hand-ported 1:1 from the ROM disassembly (tools/playable/mdis.py ADDR fn --dump
- * gamecore/frontend/fixtures/mainmenu.bin.gz). Every ROM store and call is kept in ROM order; every
+ * game/frontend/fixtures/mainmenu.bin.gz). Every ROM store and call is kept in ROM order; every
  * value is read from the mirror (no ROM data compiled in; the jump tables 0x803B998C / 0x803B9928 /
  * 0x803B9948 / 0x803B98B8 are switch statements). The drawers use the caller's s / fp registers
  * unsaved (their caller 0x803AD57C saves them), which is not observable.
@@ -124,7 +124,7 @@ static u32 rec_block(void)
     u32 p = pp_ld_u32(PAK);
     s32 v = pp_ld_s8(0x803BA858u);
     if (p != 0) return pp_ld_u32(pp_ld_u32(pp_ld_u32(p) + 0x2C)) + (u32)v * 64u + 0xCu;
-    return ((u32)v * 64u - 0x500u) + 0x80151410u;
+    return (u32)v * 64u - 0x500u + 0x80151410u;
 }
 
 /* frame 0x800B39BC (*0x803B6530, a1, a2, a3, h) with h also the ROM's sp+0x10 */
@@ -196,7 +196,7 @@ void fe_records_counts(void)
     u32 p = pp_ld_u32(PAK), s3;
     s32 v = pp_ld_s8(0x803BA858u);
     if (p != 0) s3 = pp_ld_u32(pp_ld_u32(pp_ld_u32(p) + 0x2C)) + (u32)v * 12u + 0x57Cu;
-    else s3 = ((u32)v * 12u - 0x90u) + 0x80151578u;
+    else s3 = (u32)v * 12u - 0x90u + 0x80151578u;
     CI(0x800B42F0u, "i", "object_create", 1, A(0xB));
     CV(0x800B74A0u, "i", "dispatch_handler", 1, A(1));
     u32 x = pp_ld_u32(fp + 0x68);            /* the ROM's fp / s6, set on the first row */
@@ -275,7 +275,7 @@ void fe_records_totals(void)
     CV(0x800B669Cu, "ii", "func_800B669C", 2, A(0), A(3));
     u32 s3 = track_rec();
     u32 spd = pp_ld_u32(s3 + 0x58);
-    if (pp_ld_s8(0x80146111u) != 0) spd = (spd * 10u) / 6u;
+    if (pp_ld_s8(0x80146111u) != 0) spd = spd * 10u / 6u;
     CI(0x800B42F0u, "i", "object_create", 1, A(0xB));
     u32 h = CI(0x800B3F50u, "", "object_bytes_sum_global", 0);
     frame_box(fp, 0xC, 0x56, 0x134, h * 8u + 0x5Eu);
@@ -670,7 +670,7 @@ void fe_records_p7(void)
     u32 p = pp_ld_u32(PAK), s3;
     s32 v = pp_ld_s8(0x803BA858u);
     if (p != 0) s3 = pp_ld_u32(pp_ld_u32(pp_ld_u32(p) + 0x2C)) + (u32)v * 24u + 0x42Cu;
-    else s3 = ((u32)v * 24u - 0x240u) + 0x801515F8u;
+    else s3 = (u32)v * 24u - 0x240u + 0x801515F8u;
     CI(0x800B42F0u, "i", "object_create", 1, A(0xB));
     CV(0x800B74A0u, "i", "dispatch_handler", 1, A(1));
     u32 x = pp_ld_u32(fp + 0x60);
@@ -841,7 +841,7 @@ void fe_records_p9(void)
         switch (k) {   /* jump table 0x803B98CC */
         case 0:
             if (pp_ld_s8(0x80146111u) != 0) {
-                u32 v = (s5 * 10u) / 6u;
+                u32 v = s5 * 10u / 6u;
                 CV(0x800B4360u, "iiii", "fcvt_wrapper", 4, A(s1), A(0x803B8B9Cu), A(v / 10u), A(v % 10u));
             } else {
                 CV(0x800B4360u, "iiii", "fcvt_wrapper", 4, A(s1), A(0x803B8BA8u), A(s5 / 10u), A(s5 % 10u));
@@ -1050,6 +1050,6 @@ static const PPPortInfo pg_803AAF0C = { "fe_records_p12", 0x803AAF0Cu, "", 'v', 
 const PPPortInfo *const fe10_ptpg_entries[] = { &pg_803AD57C, &pg_803AA3D8, &pg_803AC330, &pg_803ACF5C, &pg_803ACD5C,
                                                 &pg_803ACA94, &pg_803AD0D4, &pg_803AC7F4, &pg_803AC54C, &pg_803AB5FC, &pg_803ABEC8, &pg_803AB848, &pg_803AAF0C, NULL };
 /* the oracle-validated subset registered in production (batch 15 drafts, docs/104): all seven (V3; fe10 oracle
- * targets pg*; implicit inputs 0x803AC330 a0 / f12 and 0x803ACF5C s4: ported/test/ipa_maps.txt) */
+ * targets pg*; implicit inputs 0x803AC330 a0 / f12 and 0x803ACF5C s4: game/tests/oracle/test/ipa_maps.txt) */
 const PPPortInfo *const fe10_ptpg_validated[] = { &pg_803AD57C, &pg_803AA3D8, &pg_803AC330, &pg_803ACF5C, &pg_803ACD5C,
                                                   &pg_803ACA94, &pg_803AD0D4, &pg_803AC7F4, &pg_803AC54C, &pg_803AB5FC, &pg_803ABEC8, &pg_803AB848, &pg_803AAF0C, NULL };

@@ -1,11 +1,11 @@
-/* gamecore/frontend/fe10_trackframe.c — the per-frame functions of the SELECT
+/* game/frontend/fe10_trackframe.c — the per-frame functions of the SELECT
  * TRACK screen (front-end state 0x80, overlay image A), hand-ported 1:1 from
  * the ROM disassembly (tools/playable/mdis.py ADDR fn --dump
- * gamecore/frontend/fixtures/track.bin.gz), lane fe10 (docs/076). Every ROM
+ * game/frontend/fixtures/track.bin.gz), lane fe10 (docs/076). Every ROM
  * store and call is kept, in ROM order; every value is read from the mirror
  * (no ROM data compiled in; only code immediates appear as literals).
  * Registered for image A (origin 'A') through fe10_trackframe_entries[]
- * (gamecore/ported/hand/fe10_adapters.c; boot_overlay_install() routes it).
+ * (game/frontend/fe10_adapters.c; boot_overlay_install() routes it).
  * Several of these ROM functions use s0..s7 / fp / f20..f30 without saving
  * them (their callers reload what they need): no register effect survives a
  * call, so the ports have none either.
@@ -138,7 +138,7 @@ void fe_track_light(s32 a0)
     pp_st_u8(fp + 0x1C, (u8)r);
     pp_st_u8(fp + 0x1D, (u8)g);
     pp_st_u8(fp + 0x1E, (u8)b);
-    pp_st_u8(L + 3, (u8)((pp_ld_s8(0x8013F1D8u) * 192) / 3));
+    pp_st_u8(L + 3, (u8)(pp_ld_s8(0x8013F1D8u) * 192 / 3));
     u32 o = pp_ld_u32(0x803B828Cu);
     if (o != 0) {
         pp_st_u32(0x803BA1FCu, L);
@@ -566,7 +566,7 @@ void fe_track_rows(void)
     CV(0x800B5940u, "fi", "func_800B5940", 2, pp_af(F(R + 0xAC8)), A(0x803B75E0u));
     const f32 f28 = F(0x803B92ECu);
     CV(0x800B5898u, "fi", "func_800B5898", 2, pp_af(f28), A(0x803B75E0u));
-    f32 f24 = (((f32)pp_ld_s16(CURSOR) * F(0x803B7720u)) * F(S5)) + f20;
+    f32 f24 = ((f32)pp_ld_s16(CURSOR) * F(0x803B7720u)) * F(S5) + f20;
     const f32 f26 = 0.0f, f30 = F(0x803B92F0u);
     u32 s0 = R, sfp = 0x803B6B44u, s3 = 0x803B6B20u, s4 = 0x803B7060u;
     for (s32 s1 = 0; s1 != 0x15; s1++, s0 += 0x40, sfp += 0x40, s3 += 0x40, s4 += 0x40) {
@@ -744,7 +744,7 @@ void fe_track_frame(void)
                     SF(v0 + 4, F(v0 + 4) + f14);
                     f32 f2 = F(v0 + 4);
                     s32 h = w / 2;
-                    if (f2 < (f32)(-h)) {
+                    if (f2 < (f32)-h) {
                         f32 f4 = F(v0 + 0x10), f0 = (f32)w;
                         SF(v0 + 4, f2 + f0);
                         SF(v0 + 0x10, f4 + f0);

@@ -1,4 +1,4 @@
-/* gamecore/objects/objseq.h — loader for OBS1/OBS2 frame-sequence fixtures
+/* game/objects/objseq.h — loader for OBS1/OBS2 frame-sequence fixtures
  * (tools/objects/make_fixture.py). Test-only helper. */
 #ifndef GAMECORE_OBJSEQ_H
 #define GAMECORE_OBJSEQ_H

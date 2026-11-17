@@ -4,7 +4,7 @@
  *   subsystem: render
  *   source   : SFRush2049-decomp/src/blob/groups/slot_sound/entity_render_mode.c (byte-matched; lock src/blob/groups/slot_sound/group.json)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/entity_render_mode.c (see docs/058). */
+ * Hand fixes go in game/memory/entity_render_mode.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_entity_render_mode(s32 index);
@@ -17,25 +17,25 @@ void pp_entity_render_mode(s32 index)
         s32 i;
         s32 j;
         s32 count;
-        pp_call_v(0x80096288u, "iii", "func_80096288", 3, pp_ai((u32)(index)), pp_ai((u32)(1)), pp_ai((u32)(1)));
-        if (pp_ld_s8(((0x80156D38u + (u32)(index) * 20u) + 3 /*ResSlot.loaded*/)))
+        pp_call_v(0x80096288u, "iii", "func_80096288", 3, pp_ai((u32)index), pp_ai(1), pp_ai(1));
+        if (pp_ld_s8(0x80156D38u + (u32)index * 20u + 3 /*ResSlot.loaded*/))
             {
-                if ((((s32)(pp_ld_u8(((0x80156D38u + (u32)(index) * 20u) + 4 /*ResSlot.mode*/)))) != ((((s32)(pp_ld_s8(0x80140A04u))) != 0))))
+                if (pp_ld_u8(0x80156D38u + (u32)index * 20u + 4 /*ResSlot.mode*/) != (pp_ld_s8(0x80140A04u) != 0))
                     {
-                        (m = (u32)(pp_ld_u32(((0x801161F4u + (u32)(index) * 8u) + 0 /*.models*/))));
-                        (count = (s32)(pp_ld_s32(((0x801161F4u + (u32)(index) * 8u) + 4 /*.count*/))));
-                        for ((i = (s32)(0)); (i < count); (i++))
+                        m = pp_ld_u32(0x801161F4u + (u32)index * 8u + 0 /*.models*/);
+                        count = pp_ld_s32(0x801161F4u + (u32)index * 8u + 4 /*.count*/);
+                        for (i = 0; i < count; i++)
                             {
-                                for ((j = (s32)(0)); (j < 4); (j++))
+                                for (j = 0; j < 4; j++)
                                     {
-                                        if (pp_ld_u32((((m + 24 /*.part*/) + (u32)(j) * 16u) + 8 /*.dl*/)))
+                                        if (pp_ld_u32(m + 24 /*.part*/ + (u32)j * 16u + 8 /*.dl*/))
                                             {
-                                                pp_call_v(0x800963E8u, "iiiii", "display_list_traverse", 5, pp_ai((u32)(pp_ld_u32((((m + 24 /*.part*/) + (u32)(j) * 16u) + 8 /*.dl*/)))), pp_ai((u32)(((u32)(0)))), pp_ai((u32)(((u32)(0)))), pp_ai((u32)(2)), pp_ai((u32)(0x8008AD6Cu)));
+                                                pp_call_v(0x800963E8u, "iiiii", "display_list_traverse", 5, pp_ai(pp_ld_u32(m + 24 /*.part*/ + (u32)j * 16u + 8 /*.dl*/)), pp_ai(0), pp_ai(0), pp_ai(2), pp_ai(0x8008AD6Cu));
                                             }
                                     }
                                 ({ u32 _o = m; m += 88u; _o; });
                             }
-                        pp_st_u8(((0x80156D38u + (u32)(index) * 20u) + 4 /*ResSlot.mode*/), ((u8)(((((s32)(pp_ld_s8(0x80140A04u))) != 0)))));
+                        pp_st_u8(0x80156D38u + (u32)index * 20u + 4 /*ResSlot.mode*/, (u8)(pp_ld_s8(0x80140A04u) != 0));
                     }
             }
     }

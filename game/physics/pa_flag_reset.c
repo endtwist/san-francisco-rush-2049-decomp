@@ -1,4 +1,4 @@
-/* gamecore/physics/pa_flag_reset.c — 0x800CF290 (228 bytes): re-normalise
+/* game/physics/pa_flag_reset.c — 0x800CF290 (228 bytes): re-normalise
  * the car's rotation matrix (docs/067). Was "car_flag_reset" (a GC_STUB in
  * gamecore; the generated port carries the misattributed name
  * menu_video_settings). Called by the integrator 0x800D0424 and 0x800CF3CC.

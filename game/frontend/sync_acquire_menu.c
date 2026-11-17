@@ -4,7 +4,7 @@
  *   subsystem: frontend
  *   source   : SFRush2049-decomp/src/blob/sync_acquire_menu.c (byte-matched; lock src/blob/sync_acquire_menu.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/sync_acquire_menu.c (see docs/058). */
+ * Hand fixes go in game/frontend/sync_acquire_menu.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_sync_acquire_menu(void);
@@ -13,7 +13,7 @@ void pp_sync_acquire_menu(void);
 void pp_sync_acquire_menu(void)
 {
     {
-        ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(((u32)(0x80152750u)))), pp_ai((u32)(((u32)((((u32)(0))))))), pp_ai((u32)(1))));
+        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152750u), pp_ai(0), pp_ai(1));
     }
 }
 

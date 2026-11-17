@@ -1,4 +1,4 @@
-/* gamecore/audio/test_audio.c — validation harness for gamecore/audio.
+/* game/audio/test_audio.c — validation harness for game/audio.
  *
  * usage: test_audio <fixtures dir> [ROM path]
  * Fixture checks always run; ROM checks run only when the ROM opens (else
@@ -109,7 +109,7 @@ static void test_lz(const char* fx)
             u32 k, patched_addr = be32(ref + o + 8), romaddr = patched_addr - be32(out + o + 4);
             if (out[o] == 0xFF && out[o + 1] == 0xFF) break;
             for (k = 0; k < MUSYX_SDIR_ENTRY_BYTES; k++) {
-                int patched = (k == 2 || k == 3 || (k >= 8 && k < 12));
+                int patched = k == 2 || k == 3 || (k >= 8 && k < 12);
                 if (!patched && out[o + k] != ref[o + k]) bad++;
                 if (patched && out[o + k] != 0) bad++;     /* ROM has 0 there */
             }
@@ -476,7 +476,7 @@ static void test_rom(const char* fx, const char* rompath)
                                 if (f0) nnz++;
                                 /* every event before this one in its region was sized by the parser */
                                 for (q = e; q >= 0 && ev[q].region == ev[e].region; q--) {
-                                    u32 prev = (q > 0 && ev[q - 1].region == ev[q].region) ? ev[q - 1].rtick : 0;
+                                    u32 prev = q > 0 && ev[q - 1].region == ev[q].region ? ev[q - 1].rtick : 0;
                                     ntype[ev[q].type]++;
                                     nlong += ev[q].rtick - prev >= 0xFFFF; /* needed the 0xFFFF,0 escape */
                                 }

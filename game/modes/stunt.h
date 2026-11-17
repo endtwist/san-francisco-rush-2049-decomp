@@ -1,4 +1,4 @@
-/* gamecore/modes/stunt.h — Rush 2049 stunt-mode trick scoring (docs/048).
+/* game/modes/stunt.h — Rush 2049 stunt-mode trick scoring (docs/048).
  *
  * All state lives in the RDRAM mirror at the ROM's own addresses (core.h
  * gc_r* and gc_w* accessors), so the decompiled code reads/writes exactly what the N64

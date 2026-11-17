@@ -1,4 +1,4 @@
-/* gamecore/physics/pa_wheel_force.c — 0x800C6AA0 (1564 bytes): road contact
+/* game/physics/pa_wheel_force.c — 0x800C6AA0 (1564 bytes): road contact
  * of one wheel, called 4x by phase A (docs/067). Was "wheel_force" (a
  * GC_STUB); the generated port carries the misattributed name entity_update
  * and its byte-matched source is WRONG on the hazard-surface branch (it calls

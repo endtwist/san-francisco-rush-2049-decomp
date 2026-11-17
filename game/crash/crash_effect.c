@@ -1,4 +1,4 @@
-/* gamecore/crash/crash_effect.c — hand decompilation of the car effect spawner 0x8008EA10
+/* game/crash/crash_effect.c — hand decompilation of the car effect spawner 0x8008EA10
  * (ROM 0x8008EA10..0x8008FFB7, 5544 bytes; the decomp label "entity_spawn_init" and its
  * game.c draft are wrong), docs/078.
  *
@@ -193,7 +193,7 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, u32 vec)
             x = (rf(r4) * 7.0f / k32768 - 3.5f) * pp_ld_f32(rec + 0x44) + x;
             y = (rf(r5) * 7.0f / k32768 - 3.5f) * pp_ld_f32(rec + 0x48) + y;
             z = (rf(r6) * 7.0f / k32768 - 3.5f) * pp_ld_f32(rec + 0x4C) + z;
-            f32 h = pp_ld_f32(0x8011744Cu + (u32)pp_ld_u8(car + 8) * 4u);
+            f32 h = pp_ld_f32(0x8011744Cu + pp_ld_u8(car + 8) * 4u);
             x = h * pp_ld_f32(rec + 0x38) + x;
             y = h * pp_ld_f32(rec + 0x3C) + y;
             y = y + 0.75f;
@@ -204,7 +204,7 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, u32 vec)
         case 5: {
             pp_st_f32(model_rec(pp_ld_u32(ent + 0x34)) + 0xC, pp_ld_f32(0x80123990u));
             u32 h = pp_ld_u16(0x8013F380u + (u32)i * 2u);
-            u32 p = (h & 0x3FFu) * 36u + pp_ld_u32(0x80151AE8u + ((u32)((s32)h >> 10)) * 8u);
+            u32 p = (h & 0x3FFu) * 36u + pp_ld_u32(0x80151AE8u + (u32)((s32)h >> 10) * 8u);
             pp_call_v(0x8008D870u, "iii", "func_8008D870", 3, pp_ai((u32)(s32)pp_ld_s16(ent + 0x36)), pp_ai(p), pp_ai((u32)-1));
             x = pp_ld_f32(rec + 8); y = pp_ld_f32(rec + 0xC); z = pp_ld_f32(rec + 0x10);
             pp_st_f32(ent + 0x44, rf(rng()) * 4.0f / k32768 - 2.0f);
@@ -216,7 +216,7 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, u32 vec)
             x = pp_ld_f32(ent + 0x4C) * pp_ld_f32(rec + 0x44) + x;
             y = pp_ld_f32(ent + 0x4C) * pp_ld_f32(rec + 0x48) + y;
             z = pp_ld_f32(ent + 0x4C) * pp_ld_f32(rec + 0x4C) + z;
-            f32 hh = pp_ld_f32(0x8011744Cu + (u32)pp_ld_u8(car + 8) * 4u);
+            f32 hh = pp_ld_f32(0x8011744Cu + pp_ld_u8(car + 8) * 4u);
             x = hh * pp_ld_f32(rec + 0x38) + x;
             y = hh * pp_ld_f32(rec + 0x3C) + y;
             z = hh * pp_ld_f32(rec + 0x40) + z;

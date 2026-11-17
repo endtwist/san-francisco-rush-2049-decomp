@@ -1,5 +1,5 @@
 /* OVERRIDE of engine_rpm_calc (ROM 0x800AB70C, 68 bytes, subsystem physics) — hand-maintained.
- *   forked from: gen/physics/engine_rpm_calc.c (reference: gamecore/ported/overrides/engine_rpm_calc.c)
+ *   forked from: gen/physics/engine_rpm_calc.c (reference: game/physics/engine_rpm_calc.c)
  *   generated-hash: 6da47fed9268
  *   reason: returns the v0 of 0x8008E26C (the text-object handle), like sign_extend_call (docs/127 sec. 5).
  *   ROM 0x800AB70C is addiu sp,-0x18 / sll t1,a2,16 / sra t6,t1,16 / sw a2,0x20(sp) / lw t2,0x28(sp) /
@@ -22,8 +22,8 @@ s32 pp_engine_rpm_calc(s32 arg0, s32 arg1, s16 arg2, s32 arg3, s32 arg4)
 {
     {
         s16 x;
-        (x = (s16)(((s16)(arg3))));
-        return ((s32)pp_call_i(0x8008E26Cu, "iiii", "func_8008E26C", 4, pp_ai((u32)(arg0)), pp_ai((u32)(arg1)), pp_ai((u32)(((s32)(x)))), pp_ai((u32)((((((((s32)(arg2)) << 8)) ^ 3840)) | arg4)))));
+        x = (s16)arg3;
+        return (s32)pp_call_i(0x8008E26Cu, "iiii", "func_8008E26C", 4, pp_ai((u32)arg0), pp_ai((u32)arg1), pp_ai((u32)(s32)x), pp_ai((u32)(((arg2 << 8) ^ 3840) | arg4)));
     }
 }
 

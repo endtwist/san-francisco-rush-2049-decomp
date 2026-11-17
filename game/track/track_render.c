@@ -1,6 +1,6 @@
 /* track_render.c — scene-node visibility / LOD pieces of Rush 2049's track
  * renderer, decompiled by hand from the main segment (T1 for the decision
- * logic). Validation: gamecore/track/test.sh (test_render.c), see docs/044.
+ * logic). Validation: game/track/test.sh (test_render.c), see docs/044.
  */
 #include "track_render.h"
 #include <math.h>
@@ -112,11 +112,11 @@ u32 trk_node_lod_select(u32 node, s32 vp, s32 *level_out, f32 *dist_out)
 
     if (flags & 4) {
         s1 = (s32)(flags & 3);
-        d = (s1 == 0) ? 0.0f : trk_rf(model + (u32)s1 * 16 + 0xC);
+        d = s1 == 0 ? 0.0f : trk_rf(model + (u32)s1 * 16 + 0xC);
         trk_wf(0x80124EE8, d);
     } else {
         f32 cut = trk_rf(model + (u32)s1 * 16 + 0x1C);
-        int measure = (cut == 0.0f || (flags & vpbit)) ? (flags & 8) != 0 : 1;
+        int measure = cut == 0.0f || (flags & vpbit) ? (flags & 8) != 0 : 1;
         if (measure) {
             u32 obj = trk_r32(node + 8);
             u32 cam = TRK_CAMERAS + (u32)vp * TRK_CAMERA_STRIDE;

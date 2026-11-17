@@ -1,4 +1,4 @@
-/* gamecore/render/rdl_live.h — live per-frame gfx task build (docs/065 sec. 16).
+/* game/render/rdl_live.h — live per-frame gfx task build (docs/065 sec. 16).
  *
  * The ROM builds every frame's F3DEX2 task in three steps (traced, sec. 16):
  *   begin  0x800EDDC0  gfx thread on a VI event: main-DL header (segment 6,
@@ -47,7 +47,7 @@ typedef struct {
  * (rdl_emit_objmap). Returns 0 on success, -1 on fault. */
 int rdl_live_build(unsigned steps, RdlLiveFrame *out);
 
-/* Validation (tools/render/rdl_live, gamecore/render/test.sh): rebuild the
+/* Validation (tools/render/rdl_live, game/render/test.sh): rebuild the
  * newest frame of a dump (big-endian 8 MB image) on gc_rdram and compare the
  * bytes written with the ROM's. task < 0 = auto (newest complete task).
  * verbose > 0 prints the first differences. Returns 0 when identical. */

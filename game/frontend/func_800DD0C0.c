@@ -1,4 +1,4 @@
-/* gamecore/wave2/ui/overrides/func_800DD0C0.c — HAND decompilation (wave-2 ui).
+/* game/frontend/func_800DD0C0.c — HAND decompilation (wave-2 ui).
  *   ROM addr : 0x800DD0C0   size: 908 bytes
  *   started from: nothing (no C source anywhere: not in src/, cloud/, work/, m2c/ghidra output)
  *   what it is: IPA helper of control_settings (its only caller). It saves no callee-saved
@@ -10,7 +10,7 @@
  *     0x801174B4 has none of the bits 0x7C03FFFE set) draws two more lines through
  *     state_utility; slot_state_setup (IPA s2) brackets each draw under the 0x801461D0 lock.
  *   Written instruction by instruction from tools/port2/ui/mipsdis.py func_800DD0C0.
- * validated by the oracle (gamecore/wave2/ui/test.sh). */
+ * validated by the oracle (game/tests/oracle_ui/test.sh). */
 #include "pp_rt.h"
 
 void pp_func_800DD0C0(s32 row, s32 col);
@@ -68,7 +68,7 @@ void pp_func_800DD0C0(s32 row, s32 col)
         flag = pp_ld_s8(r + 1);
         pp_call_v(0x800B71D4u, "iii", "state_utility", 3, pp_ai((u32)(s32)(s16)cx),
                   pp_ai((u32)(s32)(s16)(base - (flag ? 1 : 0))),
-                  pp_ai(pp_ld_u32(pp_ld_u32(UI + 0x10) + (u32)pp_ld_u16(pp_ld_u32(UI + 0xC) + 0x32) * 4u)));
+                  pp_ai(pp_ld_u32(pp_ld_u32(UI + 0x10) + pp_ld_u16(pp_ld_u32(UI + 0xC) + 0x32) * 4u)));
     }
     pp_st_u32(0x80118E24u, 3);
     pp_st_u32(0x80118E20u, 0);

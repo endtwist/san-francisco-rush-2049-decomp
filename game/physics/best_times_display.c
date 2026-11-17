@@ -1,4 +1,4 @@
-/* wave-2 hand port (gamecore/wave2/world/overrides).
+/* wave-2 hand port (game/physics).
  *   function : best_times_display   ROM addr : 0x800D5BB0   size: 224 bytes
  *   source   : hand-decompiled from the ROM disassembly; every candidate body
  *              (13 drafts/attempts) is for a different function or empty.

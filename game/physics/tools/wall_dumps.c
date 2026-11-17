@@ -1,4 +1,4 @@
-/* gamecore/physics/tools/wall_dumps.c — the harness that produced the
+/* game/physics/tools/wall_dumps.c — the harness that produced the
  * wall-contact states dumps/physai/walls/ (docs/067 sec. 10). Development
  * tool, not part of any build or test.
  *
@@ -12,7 +12,7 @@
  * before a tick in which 0x800C36A0 ran, at most DUMPMAX, DUMPGAP ticks apart.
  * Build (from the dir holding gcb.c, gcb.h, libgamecore_app.a, rom.o, mipsi.o):
  *   cc -O2 -std=gnu11 -o hd wall_dumps.c gcb.c rom.o mipsi.o libgamecore_app.a \
- *      -I. -I$GC -I$GC/core -I$GC/ported/rt -I$GC/ported -lz -lm
+ *      -I. -I$GC -I$GC/core -I$GC/runtime -lz -lm
  * Used: ROMFC=1 DUMPDIR=.. DUMPNAME=battle1 DUMPGAP=120 DUMPMAX=4 hd snap_battle1.gz 900
  *       (battle4, obstacle1, track2 the same; stunt1: hd snap_stunt1.gz 900 50 200,
  *       DUMPNAME=stunt1s DUMPGAP=60). Without ROMFC the same command is the

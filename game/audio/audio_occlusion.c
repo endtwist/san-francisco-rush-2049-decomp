@@ -4,7 +4,7 @@
  *   subsystem: audio
  *   source   : SFRush2049-decomp/src/blob/audio_occlusion.c (byte-matched; lock src/blob/audio_occlusion.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/audio_occlusion.c (see docs/058). */
+ * Hand fixes go in game/audio/audio_occlusion.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_audio_occlusion(void);
@@ -14,17 +14,17 @@ void pp_audio_occlusion(void)
 {
     {
         s32 i;
-        ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(0x801497A8u)), pp_ai((u32)(((u32)(0)))), pp_ai((u32)(1))));
+        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801497A8u), pp_ai(0), pp_ai(1));
         pp_st_s32(0x8015694Cu, pp_st_s32(0x80149784u, pp_st_s32(0x80156944u, 0)));
-        for ((i = (s32)(0)); (i < 4); (i++))
+        for (i = 0; i < 4; i++)
             {
-                pp_st_f32(((0x80156958u + (u32)(i) * 8u) + (u32)(0) * 4u), pp_st_f32(((0x80156958u + (u32)(i) * 8u) + (u32)(1) * 4u), 0x0.0p+0f));
-                pp_st_s32((0x80149B10u + (u32)(i) * 4u), 0);
-                pp_st_s32((0x80143A00u + (u32)(i) * 4u), 0);
-                pp_st_s32((0x80156978u + (u32)(i) * 4u), 0);
-                pp_st_s32((0x80156998u + (u32)(i) * 4u), 0);
+                pp_st_f32(0x80156958u + (u32)i * 8u + 0 * 4u, pp_st_f32(0x80156958u + (u32)i * 8u + 1 * 4u, 0.0f));
+                pp_st_s32(0x80149B10u + (u32)i * 4u, 0);
+                pp_st_s32(0x80143A00u + (u32)i * 4u, 0);
+                pp_st_s32(0x80156978u + (u32)i * 4u, 0);
+                pp_st_s32(0x80156998u + (u32)i * 4u, 0);
             }
-        ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(0x801497A8u)), pp_ai((u32)(((u32)(0)))), pp_ai((u32)(0))));
+        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x801497A8u), pp_ai(0), pp_ai(0));
     }
 }
 

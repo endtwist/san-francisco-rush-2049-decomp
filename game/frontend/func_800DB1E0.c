@@ -9,7 +9,7 @@
  *              (14-way jump table at 0x80124248: row 0 cycles 0x8013FEC8 in 0..5 and
  *              applies it, the rest flip a byte of 0x80146108), then the common
  *              per-frame calls and the exit path (func_800DA0BC + func_800B4FB0(1)).
- * Bar: behavioural identity with the ROM (gamecore/wave2/loop/test.sh oracle). */
+ * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
 #include "pp_rt.h"
 
 #define W2_MODE   0x801174B4u
@@ -36,7 +36,7 @@ void pp_func_800DB1E0(void)
         pp_st_s32(0x80116DA0u, 2);
     } else if (pressed & 0x400) {
         pp_call_v(0x800B5F4Cu, "i", "audio_distance_atten", 1, pp_ai(pressed));
-        s32 v = (s32)pp_ld_s16(W2_CURSOR) - 1;
+        s32 v = pp_ld_s16(W2_CURSOR) - 1;
         for (;;) {
             pp_st_s16(W2_CURSOR, (s16)v);
             v = pp_ld_s16(W2_CURSOR);
@@ -46,7 +46,7 @@ void pp_func_800DB1E0(void)
         }
     } else if (pressed & 0x800) {
         pp_call_v(0x800B5F4Cu, "i", "audio_distance_atten", 1, pp_ai(pressed));
-        s32 v = (s32)pp_ld_s16(W2_CURSOR) + 1;
+        s32 v = pp_ld_s16(W2_CURSOR) + 1;
         for (;;) {
             pp_st_s16(W2_CURSOR, (s16)v);
             v = pp_ld_s16(W2_CURSOR);
@@ -58,7 +58,7 @@ void pp_func_800DB1E0(void)
     /* scroll offset: centre the cursor in a window of `rows`, clamp to [0, 14-rows] */
     s32 rows = pp_ld_s16(0x80149B84u);
     const u32 sc = 0x80149DA2u;
-    s32 want = (s32)pp_ld_s16(W2_CURSOR) - rows / 2;
+    s32 want = pp_ld_s16(W2_CURSOR) - rows / 2;
     s32 v = pp_ld_s16(sc);
     if (v < want) { pp_st_s16(sc, (s16)want); v = pp_ld_s16(sc); }
     if (want < v) { pp_st_s16(sc, (s16)want); v = pp_ld_s16(sc); }
@@ -71,7 +71,7 @@ void pp_func_800DB1E0(void)
         static const u8 flag_off[14] = { 0, 0x0A, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0x12, 0x0B };
         if (row == 0) {
             const u32 lv = 0x8013FEC8u;
-            pp_st_s16(lv, (s16)((s32)pp_ld_s16(lv) + dir));
+            pp_st_s16(lv, (s16)(pp_ld_s16(lv) + dir));
             s32 x = pp_ld_s16(lv);
             if (x < 0) { pp_st_s16(lv, 5); x = pp_ld_s16(lv); }
             else if (x >= 6) { pp_st_s16(lv, 0); x = pp_ld_s16(lv); }
@@ -90,7 +90,7 @@ void pp_func_800DB1E0(void)
     if (pp_ld_u32(W2_MODE) & 0x7C0000u) {
         u32 e = 0x80156CF0u + (u32)(pp_ld_s32(0x8015698Cu) * 16);
         s32 none = pp_ld_s8(e) == 0;
-        if (none != (s32)pp_ld_s8(0x80116DA8u)) {
+        if (none != pp_ld_s8(0x80116DA8u)) {
             pp_st_s8(0x80116DA8u, (s8)(pp_ld_s8(e) == 0));
             pp_call_v(0x800DA174u, "", "time_result_display", 0);
         }

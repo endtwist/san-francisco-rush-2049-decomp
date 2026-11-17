@@ -4,7 +4,7 @@
  *   subsystem: physics
  *   source   : SFRush2049-decomp/src/blob/func_800D14F4.c (byte-matched; lock src/blob/func_800D14F4.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800D14F4.c (see docs/058). */
+ * Hand fixes go in game/math/func_800D14F4.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_800D14F4(u32 arg0, u32 arg1);
@@ -17,45 +17,45 @@ void pp_func_800D14F4(u32 arg0, u32 arg1)
         f32 temp_f12;
         f32 temp_f2;
         f32 new_var;
-        (temp_f0 = (f32)(pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(0) * 1u))))))));
-        if ((temp_f0 >= 0x0.0p+0f))
+        temp_f0 = pp_ld_f32(arg0 + 0 * 1u);
+        if (temp_f0 >= 0.0f)
             {
-                (temp_f2 = (f32)(pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(32) * 1u))))))));
-                (temp_f12 = (f32)(pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(16) * 1u))))))));
-                if ((((temp_f2 + temp_f12)) >= 0x0.0p+0f))
+                temp_f2 = pp_ld_f32(arg0 + 32 * 1u);
+                temp_f12 = pp_ld_f32(arg0 + 16 * 1u);
+                if (temp_f2 + temp_f12 >= 0.0f)
                     {
-                        (new_var = (f32)((((0x1.0000000000000p+0f + temp_f0)) + temp_f12)));
-                        pp_st_f32((((u32)((((u32)((((u32)(arg1)))) + (u32)(0) * 1u))))), ((f32)(((temp_f2 + new_var)))));
-                        pp_st_f32((((u32)((((u32)((((u32)(arg1)))) + (u32)(4) * 1u))))), ((f32)(((pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(28) * 1u)))))) - pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(20) * 1u)))))))))));
-                        pp_st_f32((((u32)((((u32)((((u32)(arg1)))) + (u32)(8) * 1u))))), ((f32)(((pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(8) * 1u)))))) - pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(24) * 1u)))))))))));
-                        pp_st_f32((((u32)((((u32)((((u32)(arg1)))) + (u32)(12) * 1u))))), ((f32)(((pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(12) * 1u)))))) - pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(4) * 1u)))))))))));
+                        new_var = (1.0f + temp_f0) + temp_f12;
+                        pp_st_f32(arg1 + 0 * 1u, temp_f2 + new_var);
+                        pp_st_f32(arg1 + 4 * 1u, pp_ld_f32(arg0 + 28 * 1u) - pp_ld_f32(arg0 + 20 * 1u));
+                        pp_st_f32(arg1 + 8 * 1u, pp_ld_f32(arg0 + 8 * 1u) - pp_ld_f32(arg0 + 24 * 1u));
+                        pp_st_f32(arg1 + 12 * 1u, pp_ld_f32(arg0 + 12 * 1u) - pp_ld_f32(arg0 + 4 * 1u));
                         return;
                     }
-                pp_st_f32((((u32)((((u32)((((u32)(arg1)))) + (u32)(0) * 1u))))), ((f32)(((pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(28) * 1u)))))) - pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(20) * 1u)))))))))));
-                pp_st_f32((((u32)((((u32)((((u32)(arg1)))) + (u32)(4) * 1u))))), ((f32)(((((((0x1.0000000000000p+0f + pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(0) * 1u)))))))) - pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(16) * 1u)))))))) - pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(32) * 1u)))))))))));
-                pp_st_f32((((u32)((((u32)((((u32)(arg1)))) + (u32)(8) * 1u))))), ((f32)(((pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(12) * 1u)))))) + pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(4) * 1u)))))))))));
-                pp_st_f32((((u32)((((u32)((((u32)(arg1)))) + (u32)(12) * 1u))))), ((f32)(((pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(8) * 1u)))))) + pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(24) * 1u)))))))))));
+                pp_st_f32(arg1 + 0 * 1u, pp_ld_f32(arg0 + 28 * 1u) - pp_ld_f32(arg0 + 20 * 1u));
+                pp_st_f32(arg1 + 4 * 1u, ((1.0f + pp_ld_f32(arg0 + 0 * 1u)) - pp_ld_f32(arg0 + 16 * 1u)) - pp_ld_f32(arg0 + 32 * 1u));
+                pp_st_f32(arg1 + 8 * 1u, pp_ld_f32(arg0 + 12 * 1u) + pp_ld_f32(arg0 + 4 * 1u));
+                pp_st_f32(arg1 + 12 * 1u, pp_ld_f32(arg0 + 8 * 1u) + pp_ld_f32(arg0 + 24 * 1u));
                 return;
             }
-        if ((pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(32) * 1u)))))) <= pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(16) * 1u))))))))
+        if (pp_ld_f32(arg0 + 32 * 1u) <= pp_ld_f32(arg0 + 16 * 1u))
             {
-                pp_st_f32((((u32)((((u32)((((u32)(arg1)))) + (u32)(0) * 1u))))), ((f32)(((pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(8) * 1u)))))) - pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(24) * 1u)))))))))));
-                pp_st_f32((((u32)((((u32)((((u32)(arg1)))) + (u32)(4) * 1u))))), ((f32)(((pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(12) * 1u)))))) + pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(4) * 1u)))))))))));
-                pp_st_f32((((u32)((((u32)((((u32)(arg1)))) + (u32)(8) * 1u))))), ((f32)(((((((0x1.0000000000000p+0f - pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(0) * 1u)))))))) + pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(16) * 1u)))))))) - pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(32) * 1u)))))))))));
-                pp_st_f32((((u32)((((u32)((((u32)(arg1)))) + (u32)(12) * 1u))))), ((f32)(((pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(28) * 1u)))))) + pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(20) * 1u)))))))))));
+                pp_st_f32(arg1 + 0 * 1u, pp_ld_f32(arg0 + 8 * 1u) - pp_ld_f32(arg0 + 24 * 1u));
+                pp_st_f32(arg1 + 4 * 1u, pp_ld_f32(arg0 + 12 * 1u) + pp_ld_f32(arg0 + 4 * 1u));
+                pp_st_f32(arg1 + 8 * 1u, ((1.0f - pp_ld_f32(arg0 + 0 * 1u)) + pp_ld_f32(arg0 + 16 * 1u)) - pp_ld_f32(arg0 + 32 * 1u));
+                pp_st_f32(arg1 + 12 * 1u, pp_ld_f32(arg0 + 28 * 1u) + pp_ld_f32(arg0 + 20 * 1u));
                 return;
             }
-        pp_st_f32((((u32)((((u32)((((u32)(arg1)))) + (u32)(0) * 1u))))), ((f32)(((pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(12) * 1u)))))) - pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(4) * 1u)))))))))));
-        pp_st_f32((((u32)((((u32)((((u32)(arg1)))) + (u32)(4) * 1u))))), ((f32)(((pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(8) * 1u)))))) + pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(24) * 1u)))))))))));
-        pp_st_f32((((u32)((((u32)((((u32)(arg1)))) + (u32)(8) * 1u))))), ((f32)(((pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(28) * 1u)))))) + pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(20) * 1u)))))))))));
-        pp_st_f32((((u32)((((u32)((((u32)(arg1)))) + (u32)(12) * 1u))))), ((f32)(((((((0x1.0000000000000p+0f - pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(0) * 1u)))))))) - pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(16) * 1u)))))))) + pp_ld_f32((((u32)((((u32)((((u32)(arg0)))) + (u32)(32) * 1u)))))))))));
+        pp_st_f32(arg1 + 0 * 1u, pp_ld_f32(arg0 + 12 * 1u) - pp_ld_f32(arg0 + 4 * 1u));
+        pp_st_f32(arg1 + 4 * 1u, pp_ld_f32(arg0 + 8 * 1u) + pp_ld_f32(arg0 + 24 * 1u));
+        pp_st_f32(arg1 + 8 * 1u, pp_ld_f32(arg0 + 28 * 1u) + pp_ld_f32(arg0 + 20 * 1u));
+        pp_st_f32(arg1 + 12 * 1u, ((1.0f - pp_ld_f32(arg0 + 0 * 1u)) - pp_ld_f32(arg0 + 16 * 1u)) + pp_ld_f32(arg0 + 32 * 1u));
     }
 }
 
 PPRet pp_thunk_func_800D14F4(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_func_800D14F4((u32)a[0].v.i, (u32)a[1].v.i);
+    pp_func_800D14F4(a[0].v.i, a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_func_800D14F4 = { "func_800D14F4", 0x800D14F4u, "ii", 'v', 32, pp_thunk_func_800D14F4, 'g' };

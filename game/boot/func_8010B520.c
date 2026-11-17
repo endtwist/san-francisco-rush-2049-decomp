@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/func_8010B520.c (byte-matched; lock src/blob/func_8010B520.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_8010B520.c (see docs/058). */
+ * Hand fixes go in game/boot/func_8010B520.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_8010B520(void);

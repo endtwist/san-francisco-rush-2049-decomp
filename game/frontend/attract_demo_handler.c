@@ -1,4 +1,4 @@
-/* gamecore/wave2/ui/overrides/attract_demo_handler.c — HAND decompilation (wave-2 ui).
+/* game/frontend/attract_demo_handler.c — HAND decompilation (wave-2 ui).
  *   ROM addr : 0x800DC99C   size: 820 bytes
  *   started from: work/game/ai/attract_demo_handler/base.c — an EMPTY body
  *   what it is (historical name): IPA helper of control_settings: one 44-byte rectangle record
@@ -8,7 +8,7 @@
  *     strings are the caller's outgoing stack words sp+8/+12/+16/+20 (argmaps / ROM-callee map
  *     "s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20").
  *   Written instruction by instruction from tools/port2/ui/mipsdis.py attract_demo_handler.
- * validated by the oracle (gamecore/wave2/ui/test.sh). */
+ * validated by the oracle (game/tests/oracle_ui/test.sh). */
 #include "pp_rt.h"
 
 void pp_attract_demo_handler(s32 f1, s32 row, s32 col, s32 f2, u32 buf, u32 str1, u32 str2, u32 str3);
@@ -59,8 +59,8 @@ void pp_attract_demo_handler(s32 f1, s32 row, s32 col, s32 f2, u32 buf, u32 str1
 PPRet pp_thunk_attract_demo_handler(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_attract_demo_handler((s32)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i, (s32)a[3].v.i, (u32)a[4].v.i, (u32)a[5].v.i,
-                            (u32)a[6].v.i, (u32)a[7].v.i);
+    pp_attract_demo_handler((s32)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i, (s32)a[3].v.i, a[4].v.i, a[5].v.i,
+                            a[6].v.i, a[7].v.i);
     return r;
 }
 const PPPortInfo pp_info_attract_demo_handler = { "attract_demo_handler", 0x800DC99Cu, "iiiiiiii", 'v', 32, pp_thunk_attract_demo_handler, 'o' };

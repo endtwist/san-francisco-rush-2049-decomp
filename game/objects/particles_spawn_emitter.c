@@ -4,7 +4,7 @@
  *   subsystem: effects
  *   source   : SFRush2049-decomp/src/blob/particles_spawn_emitter.c (byte-matched; lock src/blob/particles_spawn_emitter.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/particles_spawn_emitter.c (see docs/058). */
+ * Hand fixes go in game/objects/particles_spawn_emitter.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_particles_spawn_emitter(s32 arg0);
@@ -16,13 +16,13 @@ void pp_particles_spawn_emitter(s32 arg0)
         u32 temp_v0;
         s32 temp_v1;
         u32 temp_a1;
-        (temp_v0 = (u32)(((0x80124FD0u) + (u32)(arg0) * 4u)));
-        (temp_v1 = (s32)(pp_ld_s32(temp_v0)));
-        if ((temp_v1 != 0))
+        temp_v0 = 0x80124FD0u + (u32)arg0 * 4u;
+        temp_v1 = pp_ld_s32(temp_v0);
+        if (temp_v1 != 0)
             {
-                (temp_a1 = (u32)(((u32)(((u32)(((arg0 * 152))) * 1u + (u32)((0x80150B70u)))))));
-                pp_st_f32((((u32)((((u32)((((u32)(temp_v1)))) + (u32)(36) * 1u))))), ((f32)(pp_ld_f32((((u32)((((u32)((((u32)(temp_a1)))) + (u32)(36) * 1u)))))))));
-                pp_st_f32((((u32)((((u32)((((u32)(pp_ld_s32(temp_v0))))) + (u32)(44) * 1u))))), ((f32)(pp_ld_f32((((u32)((((u32)((((u32)(temp_a1)))) + (u32)(44) * 1u)))))))));
+                temp_a1 = (u32)(arg0 * 152) * 1u + 0x80150B70u;
+                pp_st_f32((u32)temp_v1 + 36 * 1u, pp_ld_f32(temp_a1 + 36 * 1u));
+                pp_st_f32((u32)pp_ld_s32(temp_v0) + 44 * 1u, pp_ld_f32(temp_a1 + 44 * 1u));
             }
     }
 }

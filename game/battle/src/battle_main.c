@@ -1,6 +1,6 @@
 /* battle_main.c — battle functions that live in the MAIN image (not image B).
  * Hand-decompiled from the ROM listing (tools/battle/disasm.py fn <addr>
- * --rdram <battle dump>). Validation: gamecore/battle/test cases.
+ * --rdram <battle dump>). Validation: game/battle/test cases.
  */
 #include "battle.h"
 #include "bx_ext.h"
@@ -84,7 +84,7 @@ void b_8010D3C0_pickup(u32 obj)
         WF32(car + 0x108, f0);
         WF32(car + 0xFC, f0);
         f2 = BF32(v + 4);
-        f14 = (f2 < f0) ? BF32(car + 0xFC) : f2;
+        f14 = f2 < f0 ? BF32(car + 0xFC) : f2;
         WF32(car + 0x654, sqrtf((f14 * f14 + BF32(v + 8) * BF32(v + 8)) + BF32(v + 0xC) * BF32(v + 0xC)));
     }
 }
@@ -224,7 +224,7 @@ void b_80390F60_pickups_frame(void)
                 f32 t = BF32(pl + 0x3A8);
                 WU8(pl + PL_3A0, 0);
                 if (0.0f < t) {
-                    s32 a = (s32)BU8(pl + 0x3A1) + 8;
+                    s32 a = BU8(pl + 0x3A1) + 8;
                     WU8(pl + 0x3A1, a < 0x100 ? (u32)a : 0xFFu);
                     WF32(pl + 0x3A8, BF32(pl + 0x3A8) - BF32(0x8002EB94u));
                 } else {

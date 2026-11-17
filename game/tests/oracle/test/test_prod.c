@@ -1,4 +1,4 @@
-/* gamecore/ported/test/test_prod.c — PRODUCTION-build smoke test of the
+/* game/tests/oracle/test/test_prod.c — PRODUCTION-build smoke test of the
  * ported library (libgamecore_ported.a + core, NO mipsi, NO ROM code):
  *   1. the MERGED registry (docs/071: wave 1 + wave 2) is sorted with one
  *      entry per address, lookups work, and pp_rt_init() installed the hand

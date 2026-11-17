@@ -1,5 +1,5 @@
-/* gamecore/ported/hand/battle_adapters.c — the battle / image-B ("ovl2") hand
- * ports of gamecore/battle (docs/047, docs/068) registered for pp_call
+/* game/battle/battle_adapters.c — the battle / image-B ("ovl2") hand
+ * ports of game/battle (docs/047, docs/068) registered for pp_call
  * dispatch (hand ports are primary, docs/058 sec. 5).
  *
  * Registration: hand_battle_register() returns this file's NULL-terminated
@@ -7,11 +7,11 @@
  * into pp_hand_table. Nothing here edits hand_adapters.c.
  *
  * Build: one translation unit. The battle sources are compiled here with
- * BX_ON_PP, i.e. on gamecore/core's mirror through rt/pp_rt.h, and their
+ * BX_ON_PP, i.e. on game/core's mirror through rt/pp_rt.h, and their
  * external calls (bx_ext_invoke) go through pp_call (battle/prod/bx_ext_pp.c):
  * no battle-local stub table exists in this build.
  *
- * Validation of every function: gamecore/battle/test.sh (ROM-vs-C oracle on
+ * Validation of every function: game/battle/test.sh (ROM-vs-C oracle on
  * real RDRAM dumps + designed perturbations, ROM branch coverage; mutation:
  * battle/test/mutate.py). Calling conventions: arguments arrive as N64 values;
  * functions whose ROM frame holds locals passed by address (or a carried

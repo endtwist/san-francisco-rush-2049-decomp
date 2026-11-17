@@ -4,7 +4,7 @@
  *   subsystem: track
  *   source   : SFRush2049-decomp/src/blob/collision_check_thunk.c (byte-matched; lock src/blob/collision_check_thunk.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/collision_check_thunk.c (see docs/058). */
+ * Hand fixes go in game/physics/collision_check_thunk.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_collision_check_thunk(void);

@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/func_800A4CA8.c (byte-matched; lock src/blob/func_800A4CA8.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800A4CA8.c (see docs/058). */
+ * Hand fixes go in game/audio/func_800A4CA8.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_800A4CA8(void);
@@ -13,7 +13,7 @@ void pp_func_800A4CA8(void);
 void pp_func_800A4CA8(void)
 {
     {
-        pp_st_s32(0x8011EAA0u, (-1));
+        pp_st_s32(0x8011EAA0u, -1);
     }
 }
 

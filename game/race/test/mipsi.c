@@ -1,5 +1,5 @@
 /* mipsi — R4300 user-mode interpreter (validation oracle only). See mipsi.h.
- * COPY of gamecore/battle/test/mipsi.c (race workstream copy so the two
+ * COPY of game/battle/test/mipsi.c (race workstream copy so the two
  * areas do not edit each other's files). Race change: mipsi_touch page
  * bitmap (every RDRAM page the ROM code fetches/reads/writes), used by
  * oracle_race.c to cut a minimal fixture out of a full RDRAM dump. */
@@ -178,7 +178,7 @@ static void step(MipsCpu *c, uint32_t *npc_p, int *in_delay, uint32_t *delay_tar
         case 0x14: SETR(rd, R[rt] << (RS32 & 63)); break;                   /* dsllv */
         case 0x16: SETR(rd, R[rt] >> (RS32 & 63)); break;                   /* dsrlv */
         case 0x17: SETR(rd, (uint64_t)((int64_t)R[rt] >> (RS32 & 63))); break;
-        case 0x18: { int64_t p = (int64_t)(int32_t)RS32 * (int64_t)(int32_t)RT32;
+        case 0x18: { int64_t p = (int32_t)RS32 * (int64_t)(int32_t)RT32;
                      c->lo = SX32((uint32_t)p); c->hi = SX32((uint32_t)((uint64_t)p >> 32)); } break;
         case 0x19: { uint64_t p = (uint64_t)RS32 * (uint64_t)RT32;
                      c->lo = SX32((uint32_t)p); c->hi = SX32((uint32_t)(p >> 32)); } break;
@@ -286,12 +286,12 @@ static void step(MipsCpu *c, uint32_t *npc_p, int *in_delay, uint32_t *delay_tar
             case 0x0D: c->f[fd] = (uint32_t)round_mode(c, a, 1); break;
             case 0x0E: c->f[fd] = (uint32_t)round_mode(c, a, 2); break;
             case 0x0F: c->f[fd] = (uint32_t)round_mode(c, a, 3); break;
-            case 0x21: fd_set(c, fd, (double)a); break;
+            case 0x21: fd_set(c, fd, a); break;
             case 0x24: c->f[fd] = (uint32_t)round_mode(c, a, c->fcr31 & 3); break;
             default:
                 if (fn >= 0x30) {
                     int r = fcompare(a, b, fn & 7);
-                    c->fcr31 = r ? (c->fcr31 | 0x800000) : (c->fcr31 & ~0x800000u);
+                    c->fcr31 = r ? c->fcr31 | 0x800000 : c->fcr31 & ~0x800000u;
                 } else fault(c, "unimpl cop1.s fn 0x%02X at 0x%08X", fn, pc);
             }
             break;
@@ -316,7 +316,7 @@ static void step(MipsCpu *c, uint32_t *npc_p, int *in_delay, uint32_t *delay_tar
             default:
                 if (fn >= 0x30) {
                     int r = fcompare(a, b, fn & 7);
-                    c->fcr31 = r ? (c->fcr31 | 0x800000) : (c->fcr31 & ~0x800000u);
+                    c->fcr31 = r ? c->fcr31 | 0x800000 : c->fcr31 & ~0x800000u;
                 } else fault(c, "unimpl cop1.d fn 0x%02X at 0x%08X", fn, pc);
             }
             break;
@@ -393,7 +393,7 @@ static void step(MipsCpu *c, uint32_t *npc_p, int *in_delay, uint32_t *delay_tar
     }
     if (branch) {
         if (link) {
-            int lr = (op == 0x00) ? (int)rd : 31;
+            int lr = op == 0x00 ? (int)rd : 31;
             SETR(lr, SX32(pc + 8));
             if (taken && g_obs) g_obs(c, target, pc, g_obs_user);
         }

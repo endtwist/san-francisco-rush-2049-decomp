@@ -4,7 +4,7 @@
  *   subsystem: game_loop
  *   source   : SFRush2049-decomp/src/blob/scene_cleanup_slots.c (byte-matched; lock src/blob/scene_cleanup_slots.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/scene_cleanup_slots.c (see docs/058). */
+ * Hand fixes go in game/render/scene_cleanup_slots.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_scene_cleanup_slots(void);
@@ -13,9 +13,9 @@ void pp_scene_cleanup_slots(void);
 void pp_scene_cleanup_slots(void)
 {
     {
-        pp_call_v(0x800AC840u, "i", "slot_deactivate", 1, pp_ai((u32)(((s32)pp_call_i(0x80097694u, "ii", "func_80097694", 2, pp_ai((u32)(54)), pp_ai((u32)(((s8)((-1))))))))));
-        pp_call_v(0x800AC840u, "i", "slot_deactivate", 1, pp_ai((u32)(((s32)pp_call_i(0x80097694u, "ii", "func_80097694", 2, pp_ai((u32)(58)), pp_ai((u32)(((s8)((-1))))))))));
-        pp_call_v(0x800AC840u, "i", "slot_deactivate", 1, pp_ai((u32)(((s32)pp_call_i(0x80097694u, "ii", "func_80097694", 2, pp_ai((u32)(59)), pp_ai((u32)(((s8)((-1))))))))));
+        pp_call_v(0x800AC840u, "i", "slot_deactivate", 1, pp_ai((u32)(s32)pp_call_i(0x80097694u, "ii", "func_80097694", 2, pp_ai(54), pp_ai((u32)(s8)-1))));
+        pp_call_v(0x800AC840u, "i", "slot_deactivate", 1, pp_ai((u32)(s32)pp_call_i(0x80097694u, "ii", "func_80097694", 2, pp_ai(58), pp_ai((u32)(s8)-1))));
+        pp_call_v(0x800AC840u, "i", "slot_deactivate", 1, pp_ai((u32)(s32)pp_call_i(0x80097694u, "ii", "func_80097694", 2, pp_ai(59), pp_ai((u32)(s8)-1))));
     }
 }
 

@@ -3,7 +3,7 @@
  *   ROM addr : 0x800A4AC4   size: 124 bytes   image: game
  *   source   : SFRush2049-decomp/cloud/work/newtargets_lo/wheel_setup_initial.c : wheel_setup_initial  (attempt, NOT byte-matched; sliced)
  *   generator: port.py 1.1 (c17a3b7533) + tools/port2/vehicle pre/post-pass
- * Accepted only on oracle behavioural identity (gamecore/wave2/vehicle/test.sh). */
+ * Accepted only on oracle behavioural identity (game/tests/oracle_vehicle/test.sh). */
 #include "pp_rt.h"
 
 void pp_wheel_setup_initial(s32 a);
@@ -13,13 +13,13 @@ void pp_wheel_setup_initial(s32 a)
 {
     {
         s32 i;
-        u32 p = (u32)(0x80156D38u);
-        s32 n = (s32)(64);
-        for ((i = (s32)(0)); (i != n); ((i++), ({ u32 _o = p; p += 20u; _o; })))
+        u32 p = 0x80156D38u;
+        s32 n = 64;
+        for (i = 0; i != n; i++, ({ u32 _o = p; p += 20u; _o; }))
             {
-                if (((pp_ld_u32((p + 12 /*.h*/)) != ((u32)(0))) && (((s32)(pp_ld_u8((p + 6 /*.owner*/)))) == a)))
+                if (pp_ld_u32(p + 12 /*.h*/) != 0 && pp_ld_u8(p + 6 /*.owner*/) == a)
                     {
-                        pp_call_v(0x80096130u, "i", "func_80096130", 1, pp_ai((u32)(i)));
+                        pp_call_v(0x80096130u, "i", "func_80096130", 1, pp_ai((u32)i));
                     }
             }
     }

@@ -1,4 +1,4 @@
-/* wave-2 hand port (gamecore/wave2/world/overrides).
+/* wave-2 hand port (game/hud).
  *   function : dust_cloud_effect   ROM addr : 0x800EFEA8   size: 600 bytes
  *   source   : hand-decompiled from the ROM disassembly; all 7 candidates are stubs or
  *              different bodies (0/12). (Name is the decomp's guess: it is a HUD/menu item

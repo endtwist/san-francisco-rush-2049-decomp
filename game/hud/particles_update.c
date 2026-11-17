@@ -1,4 +1,4 @@
-/* wave-2 hand port (gamecore/wave2/world/overrides).
+/* wave-2 hand port (game/hud).
  *   function : particles_update   ROM addr : 0x800B7A40   size: 1464 bytes
  *   source   : hand-decompiled from the ROM disassembly. The inventory name is a guess:
  *              the src/game drafts (a generic particle integrator) describe a different
@@ -58,7 +58,7 @@ s32 pp_particles_update(s32 arg0)
                     pp_st_f32(0x8012E710u + (u32)(s32)pp_ld_s16(s0p) * 68u, 10.0f);
                 }
                 s32 m = pp_ld_s16(0x8014A108u);
-                f32 sc = (m == 1 || m == 2) ? f20 : f26;
+                f32 sc = m == 1 || m == 2 ? f20 : f26;
                 pp_call_v(0x8008B32Cu, "iif", "func_8008B32C", 3, pp_ai(sp6c), pp_ai(s0p + 4), pp_af(sc));
                 pp_call_v(0x80090E9Cu, "fi", "func_80090E9C", 2, pp_af(pp_ld_f32(0x80116178u)), pp_ai(s0p + 4));
                 {

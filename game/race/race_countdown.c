@@ -1,4 +1,4 @@
-/* gamecore/race/race_countdown.c — hand decompilations of the small race
+/* game/race/race_countdown.c — hand decompilations of the small race
  * state helpers called by race_state_update 0x800FBF88 (docs/066 sec. 7):
  *
  *   0x800FBF2C race_countdown (92 B): every pre-GO frame. The countdown digit

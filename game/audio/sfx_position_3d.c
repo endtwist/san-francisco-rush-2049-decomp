@@ -4,7 +4,7 @@
  *   subsystem: audio
  *   source   : SFRush2049-decomp/src/blob/sfx_position_3d.c (byte-matched; lock src/blob/sfx_position_3d.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/sfx_position_3d.c (see docs/058). */
+ * Hand fixes go in game/audio/sfx_position_3d.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_sfx_position_3d(s32 for_game);
@@ -18,53 +18,53 @@ void pp_sfx_position_3d(s32 for_game)
         s32 j;
         s32 k;
         s32 model;
-        for ((i = (s32)(0)); (i < 32); (i++))
+        for (i = 0; i < 32; i++)
             {
-                pp_st_u32((0x8013F300u + (u32)(i) * 4u), ((u32)((((s32)(((u16)(((((((((((s32)(pp_ld_u8(((0x801226C0u + (u32)(i) * 4u) + 0 /*Rgb.r*/)))) << 8)) & 63488)) | ((((((s32)(pp_ld_u8(((0x801226C0u + (u32)(i) * 4u) + 1 /*Rgb.g*/)))) << 3)) & 1984))) | ((((((s32)(pp_ld_u8(((0x801226C0u + (u32)(i) * 4u) + 2 /*Rgb.b*/)))) >> 2)) & 62))) | (((0) & 1)))))))) | 1))));
+                pp_st_u32(0x8013F300u + (u32)i * 4u, (u32)((u16)(((pp_ld_u8(0x801226C0u + (u32)i * 4u + 0 /*Rgb.r*/) << 8) & 63488) | ((pp_ld_u8(0x801226C0u + (u32)i * 4u + 1 /*Rgb.g*/) << 3) & 1984) | ((pp_ld_u8(0x801226C0u + (u32)i * 4u + 2 /*Rgb.b*/) >> 2) & 62) | (0 & 1)) | 1));
             }
-        pp_st_u8((0x80138664u + 0 /*Four.a*/), ((u8)(11)));
-        pp_st_u8((0x80138664u + 1 /*Four.b*/), ((u8)(5)));
-        pp_st_u8((0x80138664u + 2 /*Four.c*/), ((u8)(26)));
-        pp_st_u8((0x80138664u + 3 /*Four.d*/), ((u8)(16)));
-        if ((!for_game))
+        pp_st_u8(0x80138664u + 0 /*Four.a*/, 11);
+        pp_st_u8(0x80138664u + 1 /*Four.b*/, 5);
+        pp_st_u8(0x80138664u + 2 /*Four.c*/, 26);
+        pp_st_u8(0x80138664u + 3 /*Four.d*/, 16);
+        if (!for_game)
             {
                 return;
             }
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai((u32)(((u32)(0x80139320u)))), pp_ai((u32)(0)), pp_ai((u32)(((u32)(3328)))));
-        if ((pp_ld_u32(0x801174B4u) & ((u32)(256))))
+        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(0x80139320u), pp_ai(0), pp_ai(3328));
+        if (pp_ld_u32(0x801174B4u) & 256)
             {
                 pp_call_v(0x80391470u, "", "func_80391470", 0);
-                for ((j = (s32)(0)); (j < 156); (j++))
+                for (j = 0; j < 156; j++)
                     {
-                        pp_st_s16((0x801427C0u + (u32)(j) * 2u), ((s16)(0)));
+                        pp_st_s16(0x801427C0u + (u32)j * 2u, 0);
                     }
             }
         else
             {
-                for ((i = (s32)(0)); (i < 13); (i++))
+                for (i = 0; i < 13; i++)
                     {
-                        pp_call_v(0x800B2828u, "iii", "sfx_volume_set", 3, pp_ai((u32)(((s16)(i)))), pp_ai((u32)(((s16)(pp_ld_u8(((0x80153E88u + (u32)(i) * 8u) + 1 /*CarInfo.car*/)))))), pp_ai((u32)(pp_ld_s16((0x80142B08u + (u32)(i) * 2u)))));
-                        pp_st_u8((0x8013FE90u + (u32)(i) * 1u), ((u8)(0)));
+                        pp_call_v(0x800B2828u, "iii", "sfx_volume_set", 3, pp_ai((u32)(s16)i), pp_ai((u32)(s16)pp_ld_u8(0x80153E88u + (u32)i * 8u + 1 /*CarInfo.car*/)), pp_ai((u32)pp_ld_s16(0x80142B08u + (u32)i * 2u)));
+                        pp_st_u8(0x8013FE90u + (u32)i * 1u, 0);
                     }
             }
-        for ((k = (s32)(0)); (k < 24); (k++))
+        for (k = 0; k < 24; k++)
             {
-                if (pp_call_i(0x800B24ECu, "iiiii", "func_800B24EC", 5, pp_ai((u32)(pp_ld_u32((0x8011B3A0u + (u32)(k) * 4u)))), pp_ai((u32)(((u32)((_fp + 0))))), pp_ai((u32)(((s8)(0)))), pp_ai((u32)(((s8)((((s32)(pp_ld_u8(0x80140BDCu))) - 1))))), pp_ai((u32)(0))))
+                if (pp_call_i(0x800B24ECu, "iiiii", "func_800B24EC", 5, pp_ai(pp_ld_u32(0x8011B3A0u + (u32)k * 4u)), pp_ai(_fp + 0), pp_ai(0), pp_ai((u32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(0)))
                     {
-                        pp_st_u32((0x80143F68u + (u32)(k) * 4u), (pp_ld_u32(((0x80151AE8u + (u32)((((s32)(pp_ld_u16((_fp + 0)))) >> 10)) * 8u) + 0 /*TexTable.defs*/)) + (u32)((((s32)(pp_ld_u16((_fp + 0)))) & 1023)) * 36u));
+                        pp_st_u32(0x80143F68u + (u32)k * 4u, pp_ld_u32(0x80151AE8u + (u32)(pp_ld_u16(_fp + 0) >> 10) * 8u + 0 /*TexTable.defs*/) + (u32)(pp_ld_u16(_fp + 0) & 1023) * 36u);
                     }
                 else
                     {
-                        pp_st_u32((0x80143F68u + (u32)(k) * 4u), ((u32)(0)));
+                        pp_st_u32(0x80143F68u + (u32)k * 4u, 0);
                     }
             }
-        for ((k = (s32)(156)); (k != 157); (k++))
+        for (k = 156; k != 157; k++)
             {
-                pp_st_s16((0x801427C0u + (u32)(k) * 2u), ((s16)pp_call_i(0x80092E2Cu, "iiii", "string_copy_format", 4, pp_ai((u32)(pp_ld_u32((0x8011B400u + (u32)((k - 156)) * 4u)))), pp_ai((u32)(((s8)(0)))), pp_ai((u32)(((s8)((((s32)(pp_ld_u8(0x80140BDCu))) - 1))))), pp_ai((u32)(1)))));
+                pp_st_s16(0x801427C0u + (u32)k * 2u, (s16)pp_call_i(0x80092E2Cu, "iiii", "string_copy_format", 4, pp_ai(pp_ld_u32(0x8011B400u + (u32)(k - 156) * 4u)), pp_ai(0), pp_ai((u32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1)));
             }
-        for ((k = (s32)(0)); (k < 10); (k++))
+        for (k = 0; k < 10; k++)
             {
-                pp_call_i(0x800B24ECu, "iiiii", "func_800B24EC", 5, pp_ai((u32)(pp_ld_u32((0x8011B404u + (u32)(k) * 4u)))), pp_ai((u32)((0x80161368u + (u32)(k) * 2u))), pp_ai((u32)(((s8)(0)))), pp_ai((u32)(((s8)((((s32)(pp_ld_u8(0x80140BDCu))) - 1))))), pp_ai((u32)(0)));
+                pp_call_i(0x800B24ECu, "iiiii", "func_800B24EC", 5, pp_ai(pp_ld_u32(0x8011B404u + (u32)k * 4u)), pp_ai(0x80161368u + (u32)k * 2u), pp_ai(0), pp_ai((u32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(0));
             }
     }
 }

@@ -4,7 +4,7 @@
  *   subsystem: audio
  *   source   : SFRush2049-decomp/src/blob/audio_update_b.c (byte-matched; lock src/blob/audio_update_b.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/audio_update_b.c (see docs/058). */
+ * Hand fixes go in game/audio/audio_update_b.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_audio_update_b(s32 arg0, s32 arg1);
@@ -13,16 +13,16 @@ void pp_audio_update_b(s32 arg0, s32 arg1);
 void pp_audio_update_b(s32 arg0, s32 arg1)
 {
     {
-        if ((arg0 != 0))
+        if (arg0 != 0)
             {
                 pp_call_v(0x800F733Cu, "", "UpdateActiveObjects", 0);
             }
-        if ((arg1 != 0))
+        if (arg1 != 0)
             {
-                ((s32)pp_call_i(0x800B0868u, "", "PhysicsObjectList_Update", 0));
+                (s32)pp_call_i(0x800B0868u, "", "PhysicsObjectList_Update", 0);
             }
         pp_call_v(0x800B811Cu, "", "Effects_UpdateEmitters", 0);
-        pp_call_v(0x800A04C4u, "i", "Input_ProcessGameplayPad", 1, pp_ai((u32)(0)));
+        pp_call_v(0x800A04C4u, "i", "Input_ProcessGameplayPad", 1, pp_ai(0));
     }
 }
 

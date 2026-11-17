@@ -1,6 +1,6 @@
-/* gamecore/boot/test/oracle_boot.c — ROM-vs-C differential oracle for the boot
+/* game/boot/test/oracle_boot.c — ROM-vs-C differential oracle for the boot
  * lane's hand ports (docs/072). Method and case format as the race lane's
- * gamecore/race/test/oracle_hand.c (this file is that driver with the boot
+ * game/race/test/oracle_hand.c (this file is that driver with the boot
  * target table): REF = the ROM function in mipsi on a real (optionally
  * perturbed) emulator state; CAND = the C hand port on the same state with
  * every callee run as ROM code in mipsi (pp_prefer_ports = 0); all 8 MB of
@@ -43,7 +43,7 @@ typedef struct {
     u8 *cov;
 } Target;
 
-/* the boot hand ports under test (gamecore/boot) */
+/* the boot hand ports under test (game/boot) */
 void bs_on_retrace(u32 sc);
 void bs_handle_rsp(u32 sc);
 void bs_handle_rdp(u32 sc);
@@ -60,7 +60,7 @@ u32  bsp_vi_mode_index(void);
 s32  bsp_lzss(u32 rom, u32 dst);
 /* batch 13 (docs/096 sec. 3): the audio lane's hand port of osAiSetNextBuffer 0x8000BE70, the production
  * code at that address, tested here on the boot states (compiled into this unit; the mutation run of
- * gamecore/ported/hand/audio_adapters.c builds with -DBOOT_ORACLE_NO_AUDIO and links the mutant instead) */
+ * game/audio/audio_adapters.c builds with -DBOOT_ORACLE_NO_AUDIO and links the mutant instead) */
 s32  audio_ai_set_next_buffer(u32 vaddr, u32 len);
 #ifndef BOOT_ORACLE_NO_AUDIO
 #include "../../audio/audio_adapters.c"
@@ -107,7 +107,7 @@ void fe_menu_update(void);
 void fe_menu_draw_3d(void);
 s32  fe_menu_screen(u32 elem);
 void fe_title_pos_calc(u32 idx, u32 node, u32 gfx, u32 cam, u32 xy);
-s32  pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);   /* ported/overrides/sign_extend_call.c (docs/127) */
+s32  pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);   /* game/math/sign_extend_call.c (docs/127) */
 void fe_players_screen(void);
 void fe_players_setup(void);
 void fe_players_pads(void);
@@ -581,7 +581,7 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
     char path[1024]; expand(dump, path, sizeof path);
     memset(mipsi_mem, 0, PP_MEM_SIZE);
     if (strlen(path) > 3 && !strcmp(path + strlen(path) - 3, ".gz")) {
-        /* gzip'd emulator dump (gamecore/frontend/fixtures): unpack once next to the oracle binary */
+        /* gzip'd emulator dump (game/frontend/fixtures): unpack once next to the oracle binary */
         static char cache[1100];
         const char *b = strrchr(path, '/');
         snprintf(cache, sizeof cache, "%s/%s", getenv("BOOT_ORACLE_CACHE") ? getenv("BOOT_ORACLE_CACHE") : "/tmp", b ? b + 1 : path);
@@ -659,7 +659,7 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
     if (rr && ref_stopped && c.fault == 2) rr = 0;        /* halted at the stop (stop=ADDR:N) */
     if (rr) { t->invalid++; printf("INVALID %s line %d: REF fault %s\n", t->name, lineno, c.fault_msg); return; }
     memcpy(g_ref, mipsi_mem, PP_MEM_SIZE);
-    u32 ref_v0 = t->retcmp == 2 ? (u32)c.f[0] : (u32)c.r[2];   /* retcmp 2: f32 result in f0 (docs/066) */
+    u32 ref_v0 = t->retcmp == 2 ? c.f[0] : (u32)c.r[2];   /* retcmp 2: f32 result in f0 (docs/066) */
     long changed = 0;
     for (u32 i = 0; i < GC_RDRAM_SIZE; i++) changed += g_ref[i] != g_snap[i];
 
@@ -681,10 +681,10 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
     if (!cf && nd == 0 && !rvd) {
         t->pass++; t->changed += changed; if (changed) t->writes++;
         if (t->retcmp) { if (t->nret++ && ref_v0 != t->ret0) t->rvary = 1; if (t->nret == 1) t->ret0 = ref_v0; }
-        if (g_verbose) printf("  ok   %s line %d: ROM changed %ld bytes, %llu ROM insns\n", t->name, lineno, changed, (unsigned long long)c.icount);
+        if (g_verbose) printf("  ok   %s line %d: ROM changed %ld bytes, %llu ROM insns\n", t->name, lineno, changed, c.icount);
     } else {
         t->fail++;
-        if (rvd) printf("FAIL %s line %d: return value ref 0x%08X c 0x%08X\n", t->name, lineno, ref_v0, (u32)c_v0);
+        if (rvd) printf("FAIL %s line %d: return value ref 0x%08X c 0x%08X\n", t->name, lineno, ref_v0, c_v0);
         if (!nd && !cf) return;
         printf("FAIL %s line %d (%s%s%s): %s%ld bytes differ, first 0x%08X snap/ref/c %02X/%02X/%02X\n", t->name, lineno, dump,
                pokes ? " " : "", pokes ? pokes : "", cf ? "C fault: " : "", nd, 0x80000000u | first,
@@ -712,7 +712,7 @@ static int pure_rom(const Target *t)
         if ((op >= 0x28 && op <= 0x2F) || op == 0x38 || op == 0x39 || op == 0x3C || op == 0x3D || op == 0x3F)
             if (base != 29) return 0;                                   /* store, not sp-relative */
         if (op == 3 || (op == 0 && (w & 0x3F) == 9)) return 0;          /* jal / jalr */
-        if (op == 2) { u32 tg = (0x80000000u | (o & 0xF0000000u)) | ((w & 0x03FFFFFFu) << 2);
+        if (op == 2) { u32 tg = 0x80000000u | (o & 0xF0000000u) | ((w & 0x03FFFFFFu) << 2);
                        if (tg < t->addr || tg >= t->addr + t->size) return 0; }   /* j out */
     }
     return 1;

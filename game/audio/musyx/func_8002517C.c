@@ -1,4 +1,4 @@
-/* gamecore/wave2/musyx/overrides/func_8002517C.c — HAND decompilation (MusyX engine residue).
+/* game/audio/musyx/func_8002517C.c — HAND decompilation (MusyX engine residue).
  *   function : func_8002517C   ROM addr 0x8002517C   size 44
  *   why      : the only C in the matching repo is a host stream model (not a candidate);
  *              written from the disassembly (tools/port2/musyx/mdisasm.py func_8002517C).

@@ -1,4 +1,4 @@
-/* gamecore/crash/crash_wreck.c — hand decompilation of the wreck timer 0x800D138C
+/* game/crash/crash_wreck.c — hand decompilation of the wreck timer 0x800D138C
  * (ROM 0x800D138C..0x800D14F3, 360 bytes; the decomp label "car_select_handler" is
  * wrong), docs/078.
  *

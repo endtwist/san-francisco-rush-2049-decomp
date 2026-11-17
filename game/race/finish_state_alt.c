@@ -3,7 +3,7 @@
  *   ROM addr : 0x800F8B70   size: 556 bytes   image: game
  *   source   : SFRush2049-decomp/../tools/port2/vehicle/hand/finish_state_alt.c : finish_state_alt  (hand, NOT byte-matched; sliced)
  *   generator: port.py 1.1 (c17a3b7533) + tools/port2/vehicle pre/post-pass
- * Accepted only on oracle behavioural identity (gamecore/wave2/vehicle/test.sh). */
+ * Accepted only on oracle behavioural identity (game/tests/oracle_vehicle/test.sh). */
 #include "pp_rt.h"
 
 void pp_finish_state_alt(void);
@@ -15,68 +15,68 @@ void pp_finish_state_alt(void)
         s32 i;
         u32 msg;
         u32 e;
-        if ((((s32)(pp_ld_s8(0x80114728u))) == 0))
+        if (pp_ld_s8(0x80114728u) == 0)
             {
-                pp_call_v(0x800F857Cu, "i", "func_800F857C", 1, pp_ai((u32)(1)));
+                pp_call_v(0x800F857Cu, "i", "func_800F857C", 1, pp_ai(1));
                 pp_st_s32(0x801391E0u, 0);
-                if ((((s32)pp_call_i(0x800F84B0u, "i", "func_800F84B0", 1, pp_ai((u32)(0)))) == 0))
+                if ((s32)pp_call_i(0x800F84B0u, "i", "func_800F84B0", 1, pp_ai(0)) == 0)
                     {
                         for (; ; )
                             {
-                                (i = (s32)((pp_ld_s32(0x801391E0u) + 1)));
+                                i = pp_ld_s32(0x801391E0u) + 1;
                                 pp_st_s32(0x801391E0u, i);
-                                if ((i >= 7))
+                                if (i >= 7)
                                     {
                                         pp_st_s32(0x801391E0u, 0);
                                         break;
                                     }
-                                if ((((s32)pp_call_i(0x800F84B0u, "i", "func_800F84B0", 1, pp_ai((u32)(i)))) != 0))
+                                if ((s32)pp_call_i(0x800F84B0u, "i", "func_800F84B0", 1, pp_ai((u32)i)) != 0)
                                     {
                                         break;
                                     }
                             }
                     }
-                pp_st_s32(0x8011472Cu, ((s32)pp_call_i(0x800B37E8u, "iiii", "sound_control", 4, pp_ai((u32)(0)), pp_ai((u32)(0)), pp_ai((u32)(((u32)(0x80114700u)))), pp_ai((u32)(1)))));
-                pp_st_s8(0x80114728u, ((s8)(1)));
+                pp_st_s32(0x8011472Cu, (s32)pp_call_i(0x800B37E8u, "iiii", "sound_control", 4, pp_ai(0), pp_ai(0), pp_ai(0x80114700u), pp_ai(1)));
+                pp_st_s8(0x80114728u, 1);
             }
         pp_call_v(0x800CFCA8u, "", "func_800CFCA8", 0);
-        if ((((s32)(pp_ld_s8(0x80157244u))) != 0))
+        if (pp_ld_s8(0x80157244u) != 0)
             {
-                ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(((u32)(0x80142728u)))), pp_ai((u32)(((u32)(0)))), pp_ai((u32)(1))));
-                (msg = (u32)(pp_call_i(0x80091B00u, "", "func_80091B00", 0)));
-                pp_st_u8((msg + (u32)(2) * 1u), ((u8)(1)));
-                ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(((u32)(0x80142728u)))), pp_ai((u32)(((u32)(0)))), pp_ai((u32)(0))));
-                ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(((u32)(0x801427A8u)))), pp_ai((u32)(((u32)(msg)))), pp_ai((u32)(0))));
-                pp_call_v(0x800B912Cu, "i", "func_800B912C", 1, pp_ai((u32)(((s32)(pp_ld_s8(0x8014978Cu))))));
-                while ((((e = (u32)(pp_ld_u32(0x801391F0u)))) != ((u32)(0))))
+                (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
+                msg = pp_call_i(0x80091B00u, "", "func_80091B00", 0);
+                pp_st_u8(msg + 2 * 1u, 1);
+                (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
+                (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x801427A8u), pp_ai(msg), pp_ai(0));
+                pp_call_v(0x800B912Cu, "i", "func_800B912C", 1, pp_ai((u32)(s32)pp_ld_s8(0x8014978Cu)));
+                while ((e = pp_ld_u32(0x801391F0u)) != 0)
                     {
-                        pp_call_v(0x8009079Cu, "ii", "entity_transform_apply", 2, pp_ai((u32)(e)), pp_ai((u32)(1)));
+                        pp_call_v(0x8009079Cu, "ii", "entity_transform_apply", 2, pp_ai(e), pp_ai(1));
                     }
                 pp_call_v(0x800B0580u, "", "func_800B0580", 0);
-                pp_st_s16(0x80151AD0u, ((s16)(1)));
-                pp_call_v(0x800A6BE4u, "i", "wheel_render_full", 1, pp_ai((u32)(1)));
-                if ((pp_ld_s32(0x801541A4u) != 0))
+                pp_st_s16(0x80151AD0u, 1);
+                pp_call_v(0x800A6BE4u, "i", "wheel_render_full", 1, pp_ai(1));
+                if (pp_ld_s32(0x801541A4u) != 0)
                     {
-                        pp_call_v(0x800B358Cu, "i", "sound_stop", 1, pp_ai((u32)(pp_ld_s32(0x801541A4u))));
+                        pp_call_v(0x800B358Cu, "i", "sound_stop", 1, pp_ai((u32)pp_ld_s32(0x801541A4u)));
                         pp_st_s32(0x801541A4u, 0);
                     }
-                pp_call_v(0x800F7448u, "i", "func_800F7448", 1, pp_ai((u32)(1)));
+                pp_call_v(0x800F7448u, "i", "func_800F7448", 1, pp_ai(1));
                 pp_st_s32(0x801174BCu, 1);
                 pp_call_v(0x800F8754u, "", "audio_update_d", 0);
                 pp_st_s32(0x801174B8u, 4);
             }
         else
-            if ((pp_ld_s32(0x80138870u) == 1))
+            if (pp_ld_s32(0x80138870u) == 1)
                 {
                     pp_call_v(0x800F87A0u, "", "func_800F87A0", 0);
                 }
             else
-                if ((pp_ld_s32(0x80138870u) == 2))
+                if (pp_ld_s32(0x80138870u) == 2)
                     {
-                        if ((pp_ld_u32(0x8015694Cu) & ((u32)(7))))
+                        if (pp_ld_u32(0x8015694Cu) & 7)
                             {
-                                pp_call_v(0x800B5FC4u, "i", "resource_type_select", 1, pp_ai((u32)(4)));
-                                pp_call_v(0x800F857Cu, "i", "func_800F857C", 1, pp_ai((u32)(1)));
+                                pp_call_v(0x800B5FC4u, "i", "resource_type_select", 1, pp_ai(4));
+                                pp_call_v(0x800F857Cu, "i", "func_800F857C", 1, pp_ai(1));
                             }
                     }
     }

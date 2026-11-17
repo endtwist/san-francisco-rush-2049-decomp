@@ -1,8 +1,8 @@
-/* gamecore/frontend/fe10_carsetup.c — front-end overlay (image A): the
+/* game/frontend/fe10_carsetup.c — front-end overlay (image A): the
  * car-select set-up 0x803A0FD8 (frame 0xD0; saves only ra: s0..s7 / fp and
  * f20 / f22 / f24 are clobbered and every s-register is re-established after
  * each overlay call), hand-ported 1:1 from the ROM disassembly
- * (tools/playable/mdis.py 0x803A0FD8 fn --dump gamecore/frontend/fixtures/car.bin.gz),
+ * (tools/playable/mdis.py 0x803A0FD8 fn --dump game/frontend/fixtures/car.bin.gz),
  * lane fe10 (docs/076). Called by the car-select handler 0x803A1EAC while
  * s8 0x803B28A8 == 0. Every ROM store and call is kept, in ROM order; every
  * value is read from the mirror (no ROM data compiled in). The per-player
@@ -202,11 +202,11 @@ void fe_car_setup(void)
         CV(0x8008D6B0u, "ii", "math_utility", 2, A(0x8011418Cu), A(LS(0xA8)));
         /* the two objects: 0x8008E398 returns the handle (registry 'v' is
          * wrong, docs/072: the ROM stores its v0) */
-        s32 lang = (s32)(s8)(pp_ld_u8(LANG) - 1);
+        s32 lang = (s8)(pp_ld_u8(LANG) - 1);
         u32 s = CI(0x80092E2Cu, "iiii", "string_copy_format", 4, A(0x803B85B0u), A(0), A((u32)lang), A(1));
         u32 h = CI(0x8008E398u, "iiii", "object_create_s16", 4, A(s), A(LS(0xAC)), A(0xFFFFFFFFu), A(0x40000u));
         pp_st_u32(LS(0xA4), h);
-        lang = (s32)(s8)(pp_ld_u8(LANG) - 1);
+        lang = (s8)(pp_ld_u8(LANG) - 1);
         s = CI(0x80092E2Cu, "iiii", "string_copy_format", 4, A(0x803B85BCu), A(0), A((u32)lang), A(1));
         h = CI(0x8008E398u, "iiii", "object_create_s16", 4, A(s), A(LS(0xA8)), A(0xFFFFFFFFu), A(0));
         pp_st_u32(LS(0xA4) + 4, h);
@@ -316,7 +316,7 @@ void fe_car_setup(void)
         {
             s32 cnt = pp_ld_s16(LS(0xB4));
             if (cnt > 0) {
-                s32 a0 = -(s32)pp_ld_s8(LS(0x38)), k = 0;
+                s32 a0 = -pp_ld_s8(LS(0x38)), k = 0;
                 u32 v0 = 0x803B9BC8u + 156u * (u32)p, a1 = 0x803B9FD8u + 13u * (u32)p;
                 do {
                     pp_st_u8(v0 + 8, (u8)a0);

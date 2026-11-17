@@ -8,7 +8,7 @@
  * activations that change RDRAM outside the stack before returning are kept)
  *   OUTDIR/NAME_<k>.bin.gz  8 MB RDRAM at entry (big-endian, de-swapped)
  *   OUTDIR/NAME_<k>.regs    "r<i> <hex64>" x32, "f<i> <hex32>" x32, hi, lo, pc, frame
- * The oracle (gamecore/wave2/musyx/rt/oracle_w2.c `entry` lines) restores
+ * The oracle (game/tests/oracle_musyx/rt/oracle_w2.c `entry` lines) restores
  * both and runs REF (ROM) and CAND (C) from that exact state.
  * Everything lives in /tmp/m64-cov1/dbg (core copy, config, plugin, captures). */
 #include <dlfcn.h>

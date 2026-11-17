@@ -27,7 +27,7 @@ void harness_apply_axle_forces(Car* car, float mass, float radius)
 {
     float rear  = ((float*)((char*)car + 0x3BC))[0];
     float front = ((float*)((char*)car + 0x3C0))[0];
-    float total = (rear + front);          /* engine force on the car */
+    float total = rear + front;          /* engine force on the car */
     car->acc.z += total / mass;            /* local +z = forward        */
     /* drag (phase G tail, not yet decompiled): linear, calibrated to
      * the RDRAM-observed top speed of ~130 ft/s */
@@ -44,8 +44,8 @@ void harness_apply_axle_forces(Car* car, float mass, float radius)
 
 int main(int argc, char** argv)
 {
-    float mass = (argc > 1) ? (float)atof(argv[1]) : 700.0f;
-    int   frames = (argc > 2) ? atoi(argv[2]) : 900;   /* 30 s at 30 Hz */
+    float mass = argc > 1 ? (float)atof(argv[1]) : 700.0f;
+    int   frames = argc > 2 ? atoi(argv[2]) : 900;   /* 30 s at 30 Hz */
     float radius = 1.2f;    /* ROCKET ZX wheel radius (ft) */
 
     /* ---- car-type tables (ROM values, doc 024 validation) ---- */

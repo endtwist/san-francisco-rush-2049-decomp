@@ -1,4 +1,4 @@
-/* wave-2 hand port (gamecore/wave2/world/overrides).
+/* wave-2 hand port (game/frontend).
  *   function : func_80105480   ROM addr : 0x80105480   size: 1780 bytes
  *   source   : hand-decompiled from the ROM disassembly (the registered-heads stand-in
  *              copy in cloud/work/registered-heads/seeds/func_80103D28/group.c differs on
@@ -46,7 +46,7 @@ s32 pp_func_80105480(s32 arg0)
         s32 n = len < 23 ? (s32)pp_call_i(0x800BE744u, "i", "func_800BE744", 1, pp_ai(nm)) : 22;
         s32 per = (n + 1) / 2;
         pp_st_u8(fp + 0x1F1, 0);
-        s32 x0 = 0xA0 - (per * 10) / 2;
+        s32 x0 = 0xA0 - per * 10 / 2;
         s32 x = x0, y = 0x5F;
         if (n > 0) {
             s32 k = 0;
@@ -79,9 +79,9 @@ s32 pp_func_80105480(s32 arg0)
     case 5: {
         LOCK(); SLOT(13); UNLOCK();
         COLOR(1);
-        u32 tt = pp_ld_u32(0x8017A4F0u) + (u32)pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x36) * 4u;
+        u32 tt = pp_ld_u32(0x8017A4F0u) + pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x36) * 4u;
         u32 w = width(pp_ld_u32(tt + (u32)(pp_ld_s8(0x801148D0u) * 4)));
-        tt = pp_ld_u32(0x8017A4F0u) + (u32)pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x36) * 4u;
+        tt = pp_ld_u32(0x8017A4F0u) + pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x36) * 4u;
         DRAW(0xA0 - (w >> 1), 10, pp_ld_u32(tt + (u32)(pp_ld_s8(0x801148D0u) * 4)));
         u32 buf = fp + 0x188;
         s32 y = 0x4C;
@@ -92,7 +92,7 @@ s32 pp_func_80105480(s32 arg0)
             u32 wr = width(buf);
             DRAW(0x10, y, buf);
             LOCK(); SLOT(11); UNLOCK();
-            u32 col = pp_ld_u32(0x8017A4F0u) + (u32)pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x6E) * 4u + (u32)r * 4u;
+            u32 col = pp_ld_u32(0x8017A4F0u) + pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x6E) * 4u + (u32)r * 4u;
             DRAW(wr + 0x10, y + 2, pp_ld_u32(col));
         }
         u32 tb = fp + 0x88;

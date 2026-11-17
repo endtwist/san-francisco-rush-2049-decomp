@@ -1,4 +1,4 @@
-/* gamecore/modes test harness (docs/048). Each check replays ground truth:
+/* game/modes test harness (docs/048). Each check replays ground truth:
  *  - stunt_award: cases produced by running the ROM machine code (mipsemu)
  *  - pak: controller-pak image written by the emulator (.mpk) + RAM mirror
  */

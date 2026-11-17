@@ -1,9 +1,9 @@
 /* ============================================================================
- * dm_diff — validation of gamecore/debugmenu against the ROM's own code.
+ * dm_diff — validation of game/debugmenu against the ROM's own code.
  *
  * 1. Differential scenarios: the same emulator RDRAM dump is loaded twice;
  *    the ROM machine code runs in the vendored mipsi interpreter on one copy,
- *    the C port runs on the gamecore/core mirror (gc_rdram) on the other.
+ *    the C port runs on the game/core mirror (gc_rdram) on the other.
  *    Every call to a function outside the ported set is intercepted on both
  *    sides and logged with the argument registers / stack slots the callee
  *    consumes (signature table below, from the call sites). PASS requires
@@ -425,7 +425,7 @@ static void replay(const char* dump, unsigned from, unsigned to, int check_unloc
         u32 nx = gc_r32(DM_GSTATE_NEXT);
         if (nx != gc_r32(DM_GSTATE)) { P32(DM_GSTATE, nx); ostop = 1; }
         P32(DM_ANY_EDGE, 0);
-        unsigned nextf = (i + 1 < nev) ? ev[i + 1].f : to;
+        unsigned nextf = i + 1 < nev ? ev[i + 1].f : to;
         const TL* t = trace_at(nextf - 1);
         if (!t) continue;
         checked++;

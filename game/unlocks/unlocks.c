@@ -1,6 +1,6 @@
 /* ============================================================================
- * gamecore/unlocks/unlocks.c — progression unlocks (main segment).
- * T1 hand decompilations; validation: gamecore/unlocks/test (ROM oracle,
+ * game/unlocks/unlocks.c — progression unlocks (main segment).
+ * T1 hand decompilations; validation: game/unlocks/test (ROM oracle,
  * byte-identical RDRAM after ROM vs C on the same start state) + docs/054.
  * ==========================================================================*/
 #include "unlocks.h"
@@ -43,7 +43,7 @@ s32 unl_memcmp(u32 a, u32 b, u32 n)
 {
     for (u32 i = 0; i < n; i++) {
         u8 x = gc_r8(a + i), y = gc_r8(b + i);
-        if (x != y) return (s32)x - (s32)y;
+        if (x != y) return x - y;
     }
     return 0;
 }
@@ -96,7 +96,7 @@ void unl_recompute(void)
     if (gc_rs16(UNL_CHEAT_ALLPARTS) == 1) {
         for (p = 0; p < n; p++) {
             if (handle_z(p) == 0) continue;
-            for (s32 i = 0; i < 8; i++) gc_w8(UNL_TRANS + (u32)p * 8u + (u32)i, (i == 6 || i == 7) ? 0 : 1);
+            for (s32 i = 0; i < 8; i++) gc_w8(UNL_TRANS + (u32)p * 8u + (u32)i, i == 6 || i == 7 ? 0 : 1);
             for (s32 i = 0; i < 9; i++) gc_w8(UNL_ENGINES + (u32)p * 9u + (u32)i, 1);
             for (s32 i = 0; i < 5; i++) gc_w8(UNL_TIRES + (u32)p * 5u + (u32)i, 1);
             for (s32 i = 0; i < 6; i++) gc_w8(UNL_FRAMES + (u32)p * 6u + (u32)i, 1);

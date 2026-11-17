@@ -1,4 +1,4 @@
-/* gamecore/wave2/musyx/overrides/func_800205E4.c — HAND decompilation (MusyX engine residue).
+/* game/audio/musyx/func_800205E4.c — HAND decompilation (MusyX engine residue).
  *   function : func_800205E4   ROM addr 0x800205E4   size 44
  *   why      : no C candidate in the matching repo; written from the disassembly
  *              (tools/port2/musyx/mdisasm.py func_800205E4).

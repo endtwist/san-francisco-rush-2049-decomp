@@ -290,7 +290,7 @@ int main(int argc, char **argv)
         }
         closedir(d);
         printf("render fixtures: %d run, %d failed\n", runs, fails);
-        return (runs > 0 && fails == 0) ? 0 : 1;
+        return runs > 0 && fails == 0 ? 0 : 1;
     }
     fprintf(stderr, "usage: see header\n");
     return 2;

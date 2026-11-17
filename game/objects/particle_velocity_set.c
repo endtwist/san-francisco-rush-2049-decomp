@@ -4,7 +4,7 @@
  *   subsystem: physics
  *   source   : SFRush2049-decomp/src/blob/particle_velocity_set.c (byte-matched; lock src/blob/particle_velocity_set.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/particle_velocity_set.c (see docs/058). */
+ * Hand fixes go in game/objects/particle_velocity_set.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_particle_velocity_set(void);
@@ -17,37 +17,37 @@ void pp_particle_velocity_set(void)
         s32 var_v0;
         s32 var_v1;
         s32 var_s0;
-        (var_s0 = (s32)(0));
+        var_s0 = 0;
         do
             {
-                if ((var_s0 == 0))
+                if (var_s0 == 0)
                     {
-                        (var_a0 = (s16)(((s16)(1))));
+                        var_a0 = 1;
                     }
                 else
                     {
-                        if ((var_s0 == 1))
+                        if (var_s0 == 1)
                             {
-                                (var_v0 = (s32)(2));
+                                var_v0 = 2;
                             }
                         else
                             {
-                                if ((var_s0 == 2))
+                                if (var_s0 == 2)
                                     {
-                                        (var_v1 = (s32)(4));
+                                        var_v1 = 4;
                                     }
                                 else
                                     {
-                                        (var_v1 = (s32)(8));
+                                        var_v1 = 8;
                                     }
-                                (var_v0 = (s32)(var_v1));
+                                var_v0 = var_v1;
                             }
-                        (var_a0 = (s16)(((s16)(var_v0))));
+                        var_a0 = (s16)var_v0;
                     }
-                pp_call_v(0x800B821Cu, "i", "particle_position_set", 1, pp_ai((u32)(var_a0)));
-                (var_s0 = (s32)((s32)var_s0 + (s32)(1)));
+                pp_call_v(0x800B821Cu, "i", "particle_position_set", 1, pp_ai((u32)var_a0));
+                var_s0 = var_s0 + 1;
             }
-        while ((var_s0 != 4));
+        while (var_s0 != 4);
         pp_call_v(0x800B811Cu, "", "Effects_UpdateEmitters", 0);
     }
 }

@@ -4,7 +4,7 @@
  *   subsystem: camera
  *   source   : SFRush2049-decomp/src/blob/camera_blend_between.c (byte-matched; lock src/blob/camera_blend_between.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/camera_blend_between.c (see docs/058). */
+ * Hand fixes go in game/camera/camera_blend_between.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_camera_blend_between(u32 car, u32 out);
@@ -16,40 +16,40 @@ void pp_camera_blend_between(u32 car, u32 out)
     {
         u32 p;
         f32 val;
-        if ((pp_ld_s32(0x80150F80u) != 0))
+        if (pp_ld_s32(0x80150F80u) != 0)
             {
-                for ((p = (u32)(pp_ld_u32(0x80150F38u))); (p < (pp_ld_u32(0x80150F38u) + (u32)((pp_ld_s32(0x80150F80u) - 1)) * 64u)); ({ u32 _o = p; p += 64u; _o; }))
+                for (p = pp_ld_u32(0x80150F38u); p < pp_ld_u32(0x80150F38u) + (u32)(pp_ld_s32(0x80150F80u) - 1) * 64u; ({ u32 _o = p; p += 64u; _o; }))
                     {
-                        pp_st_f32(((_fp + 0) + (u32)(0) * 4u), (pp_ld_f32(((p + 40 /*.unk28*/) + (u32)(0) * 4u)) - pp_ld_f32(((car + 1940 /*.unk794*/) + (u32)(0) * 4u))));
-                        pp_st_f32(((_fp + 0) + (u32)(1) * 4u), (pp_ld_f32(((p + 40 /*.unk28*/) + (u32)(1) * 4u)) - pp_ld_f32(((car + 1940 /*.unk794*/) + (u32)(1) * 4u))));
-                        pp_st_f32(((_fp + 0) + (u32)(2) * 4u), (pp_ld_f32(((p + 40 /*.unk28*/) + (u32)(2) * 4u)) - pp_ld_f32(((car + 1940 /*.unk794*/) + (u32)(2) * 4u))));
-                        pp_call_v(0x800A61B0u, "iii", "func_800A61B0", 3, pp_ai((u32)((_fp + 0))), pp_ai((u32)((_fp + 12))), pp_ai((u32)(((car + 1952 /*.unk7A0*/) + (u32)(0) * 12u))));
-                        if ((pp_ld_f32(((_fp + 12) + (u32)(2) * 4u)) < 0x0.0p+0f))
+                        pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(p + 40 /*.unk28*/ + 0 * 4u) - pp_ld_f32(car + 1940 /*.unk794*/ + 0 * 4u));
+                        pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(p + 40 /*.unk28*/ + 1 * 4u) - pp_ld_f32(car + 1940 /*.unk794*/ + 1 * 4u));
+                        pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(p + 40 /*.unk28*/ + 2 * 4u) - pp_ld_f32(car + 1940 /*.unk794*/ + 2 * 4u));
+                        pp_call_v(0x800A61B0u, "iii", "func_800A61B0", 3, pp_ai(_fp + 0), pp_ai(_fp + 12), pp_ai(car + 1952 /*.unk7A0*/ + 0 * 12u));
+                        if (pp_ld_f32(_fp + 12 + 2 * 4u) < 0.0f)
                             {
                                 continue;
                             }
-                        if ((pp_ld_f32(((_fp + 12) + (u32)(2) * 4u)) > 0x1.c200000000000p+7f))
+                        if (pp_ld_f32(_fp + 12 + 2 * 4u) > 225.0f)
                             {
                                 continue;
                             }
-                        if ((fabsf(pp_ld_f32(((_fp + 12) + (u32)(0) * 4u))) > 0x1.c000000000000p+3f))
+                        if (fabsf(pp_ld_f32(_fp + 12 + 0 * 4u)) > 14.0f)
                             {
                                 continue;
                             }
-                        if ((pp_ld_f32(((_fp + 12) + (u32)(2) * 4u)) < 0x1.f400000000000p+6f))
+                        if (pp_ld_f32(_fp + 12 + 2 * 4u) < 125.0f)
                             {
-                                (val = (f32)(0x1.8000000000000p-1f));
+                                val = 0.75f;
                             }
                         else
-                            if ((pp_ld_f32(((_fp + 12) + (u32)(2) * 4u)) < 0x1.c200000000000p+7f))
+                            if (pp_ld_f32(_fp + 12 + 2 * 4u) < 225.0f)
                                 {
-                                    (val = (f32)((0x1.0000000000000p+0f - (((0x1.c200000000000p+7f - pp_ld_f32(((_fp + 12) + (u32)(2) * 4u)))) * 0x1.47ae140000000p-9f))));
+                                    val = 1.0f - (225.0f - pp_ld_f32(_fp + 12 + 2 * 4u)) * 0.0025f;
                                 }
                             else
                                 {
-                                    (val = (f32)(((f32)(1))));
+                                    val = (f32)1;
                                 }
-                        if ((val < pp_ld_f32(out)))
+                        if (val < pp_ld_f32(out))
                             {
                                 pp_st_f32(out, val);
                             }
@@ -61,7 +61,7 @@ void pp_camera_blend_between(u32 car, u32 out)
 PPRet pp_thunk_camera_blend_between(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_camera_blend_between((u32)a[0].v.i, (u32)a[1].v.i);
+    pp_camera_blend_between(a[0].v.i, a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_camera_blend_between = { "camera_blend_between", 0x800BEE2Cu, "ii", 'v', 32, pp_thunk_camera_blend_between, 'g' };

@@ -4,7 +4,7 @@
  *   subsystem: game_loop
  *   source   : SFRush2049-decomp/src/blob/player_state_clear.c (byte-matched; lock src/blob/player_state_clear.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/player_state_clear.c (see docs/058). */
+ * Hand fixes go in game/race/player_state_clear.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_player_state_clear(void);
@@ -14,10 +14,10 @@ void pp_player_state_clear(void)
 {
     {
         s32 handle;
-        (handle = (s32)(pp_ld_s32(0x801541A4u)));
-        if ((handle != 0))
+        handle = pp_ld_s32(0x801541A4u);
+        if (handle != 0)
             {
-                pp_call_v(0x800B358Cu, "i", "sound_stop", 1, pp_ai((u32)(handle)));
+                pp_call_v(0x800B358Cu, "i", "sound_stop", 1, pp_ai((u32)handle));
                 pp_st_s32(0x801541A4u, 0);
             }
     }

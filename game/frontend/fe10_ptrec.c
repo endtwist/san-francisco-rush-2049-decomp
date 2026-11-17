@@ -1,10 +1,10 @@
-/* gamecore/frontend/fe10_ptrec.c — front-end overlay (image A, ovl1) RECORDS / TOTALS screen (front-end
+/* game/frontend/fe10_ptrec.c — front-end overlay (image A, ovl1) RECORDS / TOTALS screen (front-end
  * state 0x2000), hand-ported 1:1 from the ROM disassembly (tools/playable/mdis.py ADDR fn --dump
- * gamecore/frontend/fixtures/mainmenu.bin.gz), lane b13a "playthrough" (docs/095). Every ROM store and call
+ * game/frontend/fixtures/mainmenu.bin.gz), lane b13a "playthrough" (docs/095). Every ROM store and call
  * is kept, in ROM order; every value is read from the mirror (no ROM data compiled in; the only literals are
  * the ROM's own lui/li immediates). Callees that are separate ROM functions (the overlay statics below
  * included) are called through pp_call. Registered for image A (origin 'A') through
- * gamecore/ported/hand/playthru_adapters.c (fe10_ptrec_entries[]).
+ * game/frontend/playthru_adapters.c (fe10_ptrec_entries[]).
  *
  * Screen words (0x803BA7D0..0x803BA880, s = s8, w = s32, f = f32): w 7D0 set up, w 7D4 snap (the scroll
  * animations jump to their targets on the next draw), f 7D8 / f 7DC scroll speeds (title / rows), s 7E0[11]
@@ -115,13 +115,13 @@
 
 /* ---- shared pieces ------------------------------------------------------------------------------- */
 static void ident(u32 dst) { CI(0x80007C68u, "iii", "memcpy", 3, A(dst), A(IDENT), A(0x24)); }
-static s32 lang1(void) { return (s32)(s8)(pp_ld_u8(LANG) - 1); }
+static s32 lang1(void) { return (s8)(pp_ld_u8(LANG) - 1); }
 static u32 text(u32 id, u32 buf)
 {
     return CI(0x800B24ECu, "iiiii", "func_800B24EC", 5, A(id), A(buf), A(0), A((u32)lang1()), A(1));
 }
 /* IDO float -> unsigned (truncate) stored as a byte */
-static u8 f2a(f32 v) { return pp_f2i_u8((f64)v); }
+static u8 f2a(f32 v) { return pp_f2i_u8(v); }
 
 /* the alpha of a row at y = f12: hidden outside [top - h, bot + h] (h = row height x scale), a 255
  * ramp over one row height at each edge */
@@ -415,7 +415,7 @@ void fe_rec_setup(void)
         s32 l = lang1();
         u32 str = CI(0x80092E2Cu, "iiii", "string_copy_format", 4, A(pp_ld_u32(0x803B5EF0u + 4u * pp_ld_u32(s0))), A(0), A((u32)l), A(1));
         u32 v1 = pp_ld_u32(s0);
-        u32 a3 = (v1 == 0 || v1 == 1 || v1 == 2 || v1 == 7 || v1 == 8 || v1 == 9 || v1 == 10 || v1 == 11) ? 0x42000u : 0;
+        u32 a3 = v1 == 0 || v1 == 1 || v1 == 2 || v1 == 7 || v1 == 8 || v1 == 9 || v1 == 10 || v1 == 11 ? 0x42000u : 0;
         u32 h = CI(0x8008E398u, "iiii", "sign_extend_call", 4, A(str), A(s1), A(0xFFFFFFFFu), A(a3));
         pp_st_u32(s0 + 4, h);
         CV(0x8008E06Cu, "ii", "func_8008E06C", 2, A((u32)(s32)(s16)h), A(s2));

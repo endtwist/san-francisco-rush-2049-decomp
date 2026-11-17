@@ -1,4 +1,4 @@
-/* gamecore/wave2/ui/overrides/attract_video_handler.c — HAND decompilation (wave-2 ui).
+/* game/frontend/attract_video_handler.c — HAND decompilation (wave-2 ui).
  *   ROM addr : 0x800DCDF4   size: 692 bytes
  *   started from: work/game/ai/attract_video_handler/base.c — an EMPTY body (port.py output did
  *     nothing; the oracle showed the ROM writing the slot / text state on every stunt2 capture)
@@ -8,7 +8,7 @@
  *     IPA inputs: s5 = flag, s6 = row, s7 = col, fp = string buffer (argmaps / ROM-callee map
  *     "s5,s6,s7,fp"). Same drawing sequence as the wide branch of func_800DD0C0.
  *   Written instruction by instruction from tools/port2/ui/mipsdis.py attract_video_handler.
- * validated by the oracle (gamecore/wave2/ui/test.sh). */
+ * validated by the oracle (game/tests/oracle_ui/test.sh). */
 #include "pp_rt.h"
 
 void pp_attract_video_handler(s32 flag, s32 row, s32 col, u32 buf);
@@ -49,7 +49,7 @@ void pp_attract_video_handler(s32 flag, s32 row, s32 col, u32 buf)
     pp_call_v(0x800B74A0u, "i", "dispatch_handler", 1, pp_ai(flag ? 0x16 : 1));
     pp_call_v(0x800B71D4u, "iii", "state_utility", 3, pp_ai((u32)(s32)(s16)cx),
               pp_ai((u32)(s32)(s16)(base - (flag ? 1 : 0))),
-              pp_ai(pp_ld_u32(pp_ld_u32(UI + 0x10) + (u32)pp_ld_u16(pp_ld_u32(UI + 0xC) + 0x32) * 4u)));
+              pp_ai(pp_ld_u32(pp_ld_u32(UI + 0x10) + pp_ld_u16(pp_ld_u32(UI + 0xC) + 0x32) * 4u)));
     pp_st_u32(0x80118E24u, 3);
     pp_st_u32(0x80118E20u, 0);
 }
@@ -57,7 +57,7 @@ void pp_attract_video_handler(s32 flag, s32 row, s32 col, u32 buf)
 PPRet pp_thunk_attract_video_handler(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_attract_video_handler((s32)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i, (u32)a[3].v.i);
+    pp_attract_video_handler((s32)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i, a[3].v.i);
     return r;
 }
 const PPPortInfo pp_info_attract_video_handler = { "attract_video_handler", 0x800DCDF4u, "iiii", 'v', 32, pp_thunk_attract_video_handler, 'o' };

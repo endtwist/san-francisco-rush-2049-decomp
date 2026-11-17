@@ -1,4 +1,4 @@
-/* gamecore/physics/pa_face_contact.c — 0x800C5644 (3520 bytes): car body vs
+/* game/physics/pa_face_contact.c — 0x800C5644 (3520 bytes): car body vs
  * one collision face, called by the wall pre-pass 0x800C6404 for every
  * nearby face and by itself (docs/067 sec. 10). The decomp labels it
  * "camera_play_script"; it is not camera code.
@@ -237,7 +237,7 @@ void phys_face_contact(u32 car, u32 face, u32 hit)
             t = -t;
         if (!(LDF(sp + 256) < t))
             continue;
-        s32 k = (-LDF(sp + 252) / LDF(sp + 248) < 1.0f) ? ka : kb;
+        s32 k = -LDF(sp + 252) / LDF(sp + 248) < 1.0f ? ka : kb;
         u32 c = car + (u32)(LDB(FC_CORNER + (u32)k) * 12);
         STF(org + 0, LDF(c + 628) - LDF(c + 676));
         STF(org + 4, LDF(c + 632) - LDF(c + 680));

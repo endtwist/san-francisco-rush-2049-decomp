@@ -1,6 +1,6 @@
 /* ============================================================================
- * gamecore/unlocks/cheats.c — cheat codes + CHEATS screen (ovl1 front-end).
- * T1 hand decompilations; validation: gamecore/unlocks/test (ROM oracle) +
+ * game/unlocks/cheats.c — cheat codes + CHEATS screen (ovl1 front-end).
+ * T1 hand decompilations; validation: game/unlocks/test (ROM oracle) +
  * emulator capture replay (docs/054).
  * ==========================================================================*/
 #include "unlocks.h"

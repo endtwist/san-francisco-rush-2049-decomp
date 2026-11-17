@@ -4,7 +4,7 @@
  *   subsystem: audio
  *   source   : SFRush2049-decomp/src/blob/sound_call_simple.c (byte-matched; lock src/blob/sound_call_simple.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/sound_call_simple.c (see docs/058). */
+ * Hand fixes go in game/render/sound_call_simple.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_sound_call_simple(s16 arg0, s32 arg1);
@@ -13,7 +13,7 @@ void pp_sound_call_simple(s16 arg0, s32 arg1);
 void pp_sound_call_simple(s16 arg0, s32 arg1)
 {
     {
-        pp_call_v(0x80090088u, "iii", "entity_spawn_callback", 3, pp_ai((u32)(arg0)), pp_ai((u32)(arg1)), pp_ai((u32)(0)));
+        pp_call_v(0x80090088u, "iii", "entity_spawn_callback", 3, pp_ai((u32)arg0), pp_ai((u32)arg1), pp_ai(0));
     }
 }
 

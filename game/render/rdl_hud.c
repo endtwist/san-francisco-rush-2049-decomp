@@ -1,7 +1,7 @@
-/* gamecore/render/rdl_hud.c — hand ports of the per-frame 2D-list writers the
+/* game/render/rdl_hud.c — hand ports of the per-frame 2D-list writers the
  * live gfx-task build reaches (docs/065 sec. 16). Runtime: the ported mirror
  * (rt/pp_rt.h); callees go through pp_call (production dispatch).
- * 0x8010761C is registered by gamecore/ported/hand/render_adapters.c, and
+ * 0x8010761C is registered by game/render/render_adapters.c, and
  * since the integration pass (docs/073 sec. 5) so are the two vararg ports at
  * the end (0x800B4360, 0x800BE9E8): rt/oracle.c now passes every argument the
  * ROM caller placed (PP_MAXARGS 32) and the -x cross-check agrees with the
@@ -10,15 +10,15 @@
  *
  * 0x8010761C race clock "MM:SS.hh" (HUD element callback; matched-decomp name
  *   "lap_complete" is wrong, docs/049 "hud_elapsed_time"). Hand port from the
- *   ROM machine code 0x8010761C..0x80107AEC (1240 bytes). gamecore/hud
+ *   ROM machine code 0x8010761C..0x80107AEC (1240 bytes). game/hud
  *   hud_elapsed_time is the call-level model of the same code; this port adds
  *   what that model leaves to its sink: the gfx-lock message pair around the
  *   font select, the IPA font argument (s2) and the N64 string buffers on the
  *   ROM's own stack frame. Validation: tools/render/rdl_frame_oracle (ROM in
  *   mipsi vs this chain, whole 8 MB) on the race frames + perturbations
- *   (gamecore/render/test.sh step 13, tools/render/cases_live.txt).
+ *   (game/render/test.sh step 13, tools/render/cases_live.txt).
  */
-#include "../runtime/pp_rt.h"   /* ported runtime (also builds under gamecore/Makefile: -I gamecore -I core) */
+#include "../runtime/pp_rt.h"   /* ported runtime (also builds under game/Makefile: -I gamecore -I core) */
 
 #define A_GSTATE     0x801174B4u   /* u32 game state bits                       */
 #define A_CLOCK_ON   0x8015723Cu   /* s8  clock HUD option                      */
@@ -49,7 +49,7 @@ s32 rdl_hud_race_clock(u32 obj)
     if (pp_ld_s8(A_CLOCK_ON) == 0) return 1;
 
     f32 t = pp_ld_f32(A_RACE_TIME) * 1000.0f;   /* mul.s */
-    s32 ms = pp_f2i_s32((f64)t);                 /* trunc.w.s */
+    s32 ms = pp_f2i_s32(t);                 /* trunc.w.s */
     if (ms < 0) ms = 0;
     const u32 buf = sp + 0xA8u, str = sp + 0xA4u;
     pp_st_u8(buf + 0, (u8)(ms / 600000 % 6 + '0'));
@@ -75,7 +75,7 @@ s32 rdl_hud_race_clock(u32 obj)
     s32 wc = (s32)pp_call_i(F_CHAR_W, "i", "char_width", 1, pp_ai(':')) + 1;
     pp_call_i(F_SPACING, "i", "object_byte9_set", 1, pp_ai((u32)(s32)old));
 
-    u32 row = A_CLOCK_POS + 8u + (u32)((s32)pp_ld_s16(A_NPLAYERS) * 8);
+    u32 row = A_CLOCK_POS + 8u + (u32)(pp_ld_s16(A_NPLAYERS) * 8);
     s16 y = (s16)pp_ld_s32(row - 4u);
     s32 x = pp_ld_s32(row - 8u) - half_s(w8 * 5 + wc * 2);
     pp_st_u8(str + 1, 0);

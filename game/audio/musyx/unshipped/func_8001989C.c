@@ -1,4 +1,4 @@
-/* gamecore/wave2/musyx/overrides/func_8001989C.c — HAND decompilation (MusyX engine residue).
+/* game/audio/musyx/unshipped/func_8001989C.c — HAND decompilation (MusyX engine residue).
  *   function : func_8001989C   ROM addr 0x8001989C   size 44
  *   why      : no C candidate in the matching repo; written from the disassembly
  *              (tools/port2/musyx/mdisasm.py func_8001989C).

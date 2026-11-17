@@ -4,7 +4,7 @@
  *   subsystem: physics
  *   source   : SFRush2049-decomp/src/blob/func_80090F44.c (byte-matched; lock src/blob/func_80090F44.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_80090F44.c (see docs/058). */
+ * Hand fixes go in game/math/func_80090F44.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_80090F44(f32 angle, u32 uv);
@@ -17,15 +17,15 @@ void pp_func_80090F44(f32 angle, u32 uv)
         f32 sint;
         f32 cost;
         s32 i;
-        if ((((angle < (-0x1.a36e2e0000000p-14f))) || ((angle > 0x1.a36e2e0000000p-14f))))
+        if (angle < -0.0001f || angle > 0.0001f)
             {
-                (sint = (f32)(pp_call_f(0x80008730u, "f", "sinf", 1, pp_af(angle))));
-                (cost = (f32)(pp_call_f(0x800088F0u, "f", "cosf", 1, pp_af(angle))));
-                for ((i = (s32)(0)); (i < 3); (i++))
+                sint = pp_call_f(0x80008730u, "f", "sinf", 1, pp_af(angle));
+                cost = pp_call_f(0x800088F0u, "f", "cosf", 1, pp_af(angle));
+                for (i = 0; i < 3; i++)
                     {
-                        (ut = (f32)(((pp_ld_f32(((uv + (u32)(1) * 12u) + (u32)(i) * 4u)) * cost) - (pp_ld_f32(((uv + (u32)(2) * 12u) + (u32)(i) * 4u)) * sint))));
-                        pp_st_f32(((uv + (u32)(2) * 12u) + (u32)(i) * 4u), ((pp_ld_f32(((uv + (u32)(2) * 12u) + (u32)(i) * 4u)) * cost) + (pp_ld_f32(((uv + (u32)(1) * 12u) + (u32)(i) * 4u)) * sint)));
-                        pp_st_f32(((uv + (u32)(1) * 12u) + (u32)(i) * 4u), ut);
+                        ut = pp_ld_f32(uv + 1 * 12u + (u32)i * 4u) * cost - pp_ld_f32(uv + 2 * 12u + (u32)i * 4u) * sint;
+                        pp_st_f32(uv + 2 * 12u + (u32)i * 4u, pp_ld_f32(uv + 2 * 12u + (u32)i * 4u) * cost + pp_ld_f32(uv + 1 * 12u + (u32)i * 4u) * sint);
+                        pp_st_f32(uv + 1 * 12u + (u32)i * 4u, ut);
                     }
             }
     }
@@ -34,7 +34,7 @@ void pp_func_80090F44(f32 angle, u32 uv)
 PPRet pp_thunk_func_80090F44(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_func_80090F44((f32)a[0].v.f, (u32)a[1].v.i);
+    pp_func_80090F44(a[0].v.f, a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_func_80090F44 = { "func_80090F44", 0x80090F44u, "fi", 'v', 32, pp_thunk_func_80090F44, 'g' };

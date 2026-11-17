@@ -4,7 +4,7 @@
  *   subsystem: camera
  *   source   : SFRush2049-decomp/src/blob/camera_smooth_lerp.c (byte-matched; lock src/blob/camera_smooth_lerp.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/camera_smooth_lerp.c (see docs/058). */
+ * Hand fixes go in game/camera/camera_smooth_lerp.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_camera_smooth_lerp(void);
@@ -17,23 +17,23 @@ void pp_camera_smooth_lerp(void)
         u32 p;
         u32 p2;
         u32 p3;
-        (p = (u32)(((u32)((0x8013C238u)))));
-        for ((i = (s16)(((s16)(0)))); (((s32)(i)) < 50); (i++))
+        p = 0x8013C238u;
+        for (i = 0; i < 50; i++)
             {
-                pp_st_s32((((u32)((((u32)(p) + (u32)((((s32)(i)) * 4)) * 1u))))), ((s32)(pp_call_i(0x800A7D6Cu, "", "func_800A7D6C", 0))));
+                pp_st_s32(p + (u32)(i * 4) * 1u, (s32)pp_call_i(0x800A7D6Cu, "", "func_800A7D6C", 0));
             }
-        (p2 = (u32)(((u32)((0x80154FD8u)))));
-        (p3 = (u32)(((u32)((0x80154660u)))));
-        for ((i = (s16)(((s16)(0)))); (((s32)(i)) < 6); (i++))
+        p2 = 0x80154FD8u;
+        p3 = 0x80154660u;
+        for (i = 0; i < 6; i++)
             {
-                pp_st_s32((((u32)((((u32)(p2) + (u32)(((((s32)(i)) * 60))) * 1u))))), (-1));
-                pp_st_s32((((u32)((((u32)(((u32)(p3) + (u32)((((s32)(i)) * 400)) * 1u)) + (u32)(336) * 1u))))), (-1));
-                pp_st_s32((((u32)((((u32)(p3) + (u32)((((s32)(i)) * 400)) * 1u))))), (-1));
-                pp_st_s32((((u32)((((u32)(((u32)(p3) + (u32)((((s32)(i)) * 400)) * 1u)) + (u32)(84) * 1u))))), (-1));
-                pp_st_s32((((u32)((((u32)(((u32)(p3) + (u32)((((s32)(i)) * 400)) * 1u)) + (u32)(168) * 1u))))), (-1));
-                pp_st_s32((((u32)((((u32)(((u32)(p3) + (u32)((((s32)(i)) * 400)) * 1u)) + (u32)(252) * 1u))))), (-1));
+                pp_st_s32(p2 + (u32)(i * 60) * 1u, -1);
+                pp_st_s32(p3 + (u32)(i * 400) * 1u + 336 * 1u, -1);
+                pp_st_s32(p3 + (u32)(i * 400) * 1u, -1);
+                pp_st_s32(p3 + (u32)(i * 400) * 1u + 84 * 1u, -1);
+                pp_st_s32(p3 + (u32)(i * 400) * 1u + 168 * 1u, -1);
+                pp_st_s32(p3 + (u32)(i * 400) * 1u + 252 * 1u, -1);
             }
-        pp_st_s16(0x8013C094u, ((s16)(0)));
+        pp_st_s16(0x8013C094u, 0);
     }
 }
 

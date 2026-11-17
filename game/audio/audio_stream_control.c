@@ -1,4 +1,4 @@
-/* gamecore/wave2/musyx/overrides/audio_stream_control.c — HAND decompilation (wave 2, batch musyx).
+/* game/audio/audio_stream_control.c — HAND decompilation (wave 2, batch musyx).
  *   function : audio_stream_control   ROM addr 0x80095B10   size 236
  *   why      : the only candidate (src/game/game.c draft) describes a different function
  *              (a 4-entry stream-state switch); it FAILed on the first real entry captures

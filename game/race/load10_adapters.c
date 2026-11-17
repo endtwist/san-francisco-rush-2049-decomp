@@ -1,7 +1,7 @@
-/* gamecore/ported/hand/load10_adapters.c — hand ports of the load10 lane (docs/077): race-frame
- * functions the first seconds after the race load reach (gamecore/race/load_frame.c).
+/* game/race/load10_adapters.c — hand ports of the load10 lane (docs/077): race-frame
+ * functions the first seconds after the race load reach (game/race/load_frame.c).
  * The race-load ports themselves stay registered by snapfree_adapters.c (docs/075). Registered by
- * the auto-discovery of gamecore/ported/Makefile (hand_load10_register()). */
+ * the auto-discovery of game/runtime/Makefile (hand_load10_register()). */
 #include "pp_rt.h"
 #include <string.h>
 

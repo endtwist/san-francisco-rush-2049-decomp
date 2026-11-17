@@ -1,4 +1,4 @@
-/* gamecore/boot/test/oracle_stubs.c — the host side of the boot layer is not
+/* game/boot/test/oracle_stubs.c — the host side of the boot layer is not
  * under test in the oracle: these entry points fault if a case reaches them
  * (a case must not: the functions under test only reach them through the
  * blocking spin of game_loop or the resource endpoints, not tested here). */

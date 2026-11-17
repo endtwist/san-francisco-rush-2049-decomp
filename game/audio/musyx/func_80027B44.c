@@ -1,4 +1,4 @@
-/* gamecore/wave2/musyx/overrides/func_80027B44.c — HAND decompilation (GSM 06.10 speech decoder,
+/* game/audio/musyx/func_80027B44.c — HAND decompilation (GSM 06.10 speech decoder,
  * hand-written assembly island; docs/034 sec. 4, docs/063 sec. 6).
  *   function : func_80027B44   ROM addr 0x80027B44   size 652 (entry .. 0x80027DCC; its sample
  *              loop is the code at 0x80027980..0x80027B40, entered with bal)
@@ -48,7 +48,7 @@ static u32 lar_to_rp(s32 t2)
     return (u32)t2 & 0xFFFF;
 }
 
-static s32 sx16(u32 v) { return (s32)(s16)(u16)v; }
+static s32 sx16(u32 v) { return (s16)(u16)v; }
 
 /* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_func_80027B44(u32 a0, u32 a1, u32 a2)

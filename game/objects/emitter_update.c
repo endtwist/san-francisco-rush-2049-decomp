@@ -1,4 +1,4 @@
-/* wave-2 hand port (gamecore/wave2/world/overrides).
+/* wave-2 hand port (game/objects).
  *   function : emitter_update   ROM addr : 0x800EEDB0   size: 1240 bytes
  *   source   : hand-decompiled from the ROM disassembly. The inventory name is a guess;
  *              the src/game/game.c particle_update draft and the work/ attempts describe
@@ -62,9 +62,9 @@ s32 pp_emitter_update(s32 arg0)
     }
     u32 buf = fp + 0xCC;
     pp_st_u8(buf + 0, (u8)(s0 / 600 + '0'));
-    pp_st_u8(buf + 1, (u8)((s0 / 60) % 10 + '0'));
+    pp_st_u8(buf + 1, (u8)(s0 / 60 % 10 + '0'));
     pp_st_u8(buf + 2, ':');
-    pp_st_u8(buf + 3, (u8)((s0 / 10) % 6 + '0'));
+    pp_st_u8(buf + 3, (u8)(s0 / 10 % 6 + '0'));
     pp_st_u8(buf + 4, (u8)(s0 % 10 + '0'));
     s32 n = pp_ld_s16(NPLAYERS);
     s32 slot = n == 1 ? 9 : n < 4 ? 8 : 5;

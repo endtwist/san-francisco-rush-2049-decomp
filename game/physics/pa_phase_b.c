@@ -1,4 +1,4 @@
-/* gamecore/physics/pa_phase_b.c — pipeline phase B, 0x800E23A4 (1688 bytes):
+/* game/physics/pa_phase_b.c — pipeline phase B, 0x800E23A4 (1688 bytes):
  * tire forces and aerodynamic drag (docs/067).
  *
  *   P = params car+0 (float table), B = basis car+0x2EC

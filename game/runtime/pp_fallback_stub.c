@@ -1,4 +1,4 @@
-/* gamecore/ported/rt/pp_fallback_stub.c — PRODUCTION fallback for pp_call to
+/* game/runtime/pp_fallback_stub.c — PRODUCTION fallback for pp_call to
  * an address with no C port: a LOUD stub. Never runs ROM code.
  *
  * Prints "STUB: pp_call unported callee LABEL 0xADDR" once per address (via
@@ -22,7 +22,7 @@ static int g_quiet = -1;
 
 /* docs/073 sec. 7: cumulative per-address call counts (addresses in first-hit
  * order). Nothing resets them: a per-frame consumer that reset the totals once
- * hid stubs hit between its windows (gamecore/render/rdl_live.c). */
+ * hid stubs hit between its windows (game/render/rdl_live.c). */
 int pp_stub_stats(u32 *addr, long *count, const char **label, int max)
 {
     for (int i = 0; i < g_nseen && i < max; i++) {

@@ -9,7 +9,7 @@
  *              camera matrix (math_utility) and eye (cam+0x24). Returns nothing.
  *   floats   : every constant is loaded from its ROM literal (0x80110688.., 0x80124548..)
  *              exactly as the code does; add.s operand order kept.
- * Bar: behavioural identity with the ROM (gamecore/wave2/loop/test.sh oracle). */
+ * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
 #include "pp_rt.h"
 
 #define CALL4(addr, lab, a, b, c, d) pp_call_v(addr, "iiii", lab, 4, pp_ai(a), pp_ai(b), pp_ai(c), pp_ai(d))
@@ -44,7 +44,7 @@ void pp_func_800EB028(u32 e)
 {
     PP_FRAME(_fp, 0x60);
     u32 out = _fp + 0x40, v = _fp + 0x4C;
-    u32 pl = 0x8014A250u + (u32)((s32)pp_ld_s8(e + 0x35B) * 0x808);
+    u32 pl = 0x8014A250u + (u32)(pp_ld_s8(e + 0x35B) * 0x808);
     s32 ci = pp_ld_s8(e + 0x35C);
     u32 cam = 0x80150B70u + (u32)(ci * 0x98);
     pp_st_f32(cam + 0x24, pp_ld_f32(e + 8));

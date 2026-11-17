@@ -1,13 +1,13 @@
 /* bx_ext_pp.c — PRODUCTION dispatch for bx_ext_invoke (docs/068): every call
- * the battle code makes into code outside gamecore/battle goes through
- * gamecore/ported's pp_call, i.e. hand port > override/generated port >
+ * the battle code makes into code outside game/battle goes through
+ * game/runtime's pp_call, i.e. hand port > override/generated port >
  * host shim (docs/060) > loud stub (rt/pp_fallback_stub.c). No battle-local
  * stub remains: an address with no implementation anywhere is reported by
  * pp_fallback_stub.c / counted by pp_shim_unported_calls, and listed by
  * battle/test/prod_check.c at build time.
  *
  * Compiled with BX_ON_PP (memory = gc_rdram via rt/pp_rt.h); included by
- * gamecore/ported/hand/battle_adapters.c. Argument marshalling: the callee's
+ * game/battle/battle_adapters.c. Argument marshalling: the callee's
  * o32 signature comes from its registry entry (pp_lookup / the shim table);
  * a float parameter is in $f12/$f14 only when every earlier parameter is a
  * float, otherwise its bits are in $a0-$a3 / the stack (o32), which is
@@ -29,7 +29,7 @@ void bx_ext_set_impl(u32 addr, bx_ext_impl_fn fn)
 }
 
 /* Contracts for callees that have no entry in the shared registry/shim table
- * in this build (their ports live in gamecore/wave2/<batch>, not yet merged):
+ * in this build (their ports live in game/tests/oracle_<batch>, not yet merged):
  * the call-site register setup (bx_ext.h). Used only to marshal; the call
  * still goes through pp_call, so a merged port is picked up automatically. */
 static const struct { u32 addr; const char *sig; } g_contract[] = {

@@ -12,7 +12,7 @@
  *              (camera_auto_follow) or the 12-row split-time table (rows filtered by
  *              their f32 at +8, scaled x positions through brake_light_update).
  *   IPA      : slot_state_setup (0x800B4200) takes its argument in $s2.
- * Bar: behavioural identity with the ROM (gamecore/wave2/loop/test.sh oracle). */
+ * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
 #include "pp_rt.h"
 
 #define W2_NP 0x80151AD0u
@@ -41,7 +41,7 @@ static void w2_project(s32 player, u32 pos, u32 cam, u32 out)
 static u32 w2_string(u32 idx_off, u32 extra)
 {
     u32 tab = pp_ld_u32(W2_G + 0x10);
-    return pp_ld_u32(tab + (u32)pp_ld_u16(pp_ld_u32(W2_G + 0xC) + idx_off) * 4u + extra);
+    return pp_ld_u32(tab + pp_ld_u16(pp_ld_u32(W2_G + 0xC) + idx_off) * 4u + extra);
 }
 
 void pp_game_results_exit(s32 arg);
@@ -79,7 +79,7 @@ void pp_game_results_exit(s32 arg)
             if ((pp_ld_u32(0x801174B4u) & 0x7C0000u) != 0) {
                 w2_lock(pp_ld_s16(W2_NP) == 1 ? 0xA : 0xB);
                 w2_colour(1);
-                u32 b = 0x80113EE0u + (u32)((s32)pp_ld_s16(W2_NP) * 96) + (u32)((s32)(s8)arg * 24);
+                u32 b = 0x80113EE0u + (u32)(pp_ld_s16(W2_NP) * 96) + (u32)((s8)arg * 24);
                 pp_st_s32(0x80118E20u, 1);
                 pp_st_s32(0x80118E24u, 1);
                 pp_call_v(0x800BE078u, "iiiiiii", "camera_auto_follow", 7,
@@ -125,7 +125,7 @@ void pp_game_results_exit(s32 arg)
                 y = pp_ld_s16(out + 2);
                 u32 s;
                 if (sel == 0) s = w2_string(0x20, 0);
-                else s = w2_string(0x22, (u32)((s32)pp_ld_s8(pp_ld_u32(pp_ld_u32(rec + 0x48)) + 0x2B) * 4));
+                else s = w2_string(0x22, (u32)(pp_ld_s8(pp_ld_u32(pp_ld_u32(rec + 0x48)) + 0x2B) * 4));
                 w2_text(x, y, s);
             }
         }

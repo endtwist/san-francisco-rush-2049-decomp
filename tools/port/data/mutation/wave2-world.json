@@ -18,7 +18,7 @@
 "sites_executed": 243,
 "sites_total": 243,
 "src": "game/render/anim_state_update.c",
-"src_sha": "8f2f545bf7a749bb1c8343787e4b692abb402dc64979ec4683abe4c78aa7b738"
+"src_sha": "020dbc3ae27b6dd1c4b8cd7927f5b4b2b9d2f6872af6c24cab11bd67c2cfd29d"
 },
 "best_times_display": {
 "code_lines": 16,
@@ -39,7 +39,7 @@
 "sites_executed": 24,
 "sites_total": 24,
 "src": "game/physics/best_times_display.c",
-"src_sha": "878097c314cd94423aed864ee142fc19e57ef8666cb993a1a82f168c090cf9c3"
+"src_sha": "5571e2713888e136e2d8eb0ae1aed75c9b2fdc1110b56ae05aaf9fb28bdf39de"
 },
 "billboard_render": {
 "code_lines": 104,
@@ -60,7 +60,7 @@
 "sites_executed": 42,
 "sites_total": 42,
 "src": "game/frontend/billboard_render.c",
-"src_sha": "98fb12a59b53c876a8a62702ce6dd327e8dc994cfeb7248670381105b4cbc5c3"
+"src_sha": "5dc2c675c360206ac51d67009d8b434b01c7fce7c739d700d0b20a3f0e0a5a26"
 },
 "buffer_swap": {
 "code_lines": 136,
@@ -81,7 +81,7 @@
 "sites_executed": 241,
 "sites_total": 253,
 "src": "game/render/buffer_swap.c",
-"src_sha": "8be185f244de1852b29c38eb5dcfcbc866a32e6806b56b85d746579dc913e6f4"
+"src_sha": "604ac3aa0555cc2531ad35a16165e11eabe03a7946ac171619c5199b00044a89"
 },
 "camera_look_at_point": {
 "code_lines": 57,
@@ -102,7 +102,7 @@
 "sites_executed": 49,
 "sites_total": 49,
 "src": "game/objects/camera_look_at_point.c",
-"src_sha": "b7d7b35094e1044ad9b6f52c0717ec808e05ad50941b9e77420b88d3c37ecf5e"
+"src_sha": "558fea0da456a797dc7ca91b462147f5708eceb0c8ae36a690b065653840ef5e"
 },
 "display_enable": {
 "code_lines": 31,
@@ -116,7 +116,7 @@
 "sites_executed": 1,
 "sites_total": 1,
 "src": "game/render/display_enable.c",
-"src_sha": "b5fc21b65f89f0ae3f851171d80eb065de1e88c22646b1489dd76d40f2feb6e1"
+"src_sha": "d52bf249a8d44fcd6b5c7dd08eccc6c869f58f11ab09e4edf44321ae217ef1a9"
 },
 "display_list_flush": {
 "code_lines": 253,
@@ -137,7 +137,7 @@
 "sites_executed": 92,
 "sites_total": 92,
 "src": "game/render/display_list_flush.c",
-"src_sha": "66fb4ed6a8cf94c8217c7f3c1b0b2d790499bd4ddf35b96a9d4a39e3ae02f878"
+"src_sha": "43a3718c96b173a3dd12c73c1964ad19e0813a566387ad5a407983a80f4b7a8a"
 },
 "draw_ui_element": {
 "code_lines": 33,
@@ -158,7 +158,7 @@
 "sites_executed": 22,
 "sites_total": 22,
 "src": "game/save/draw_ui_element.c",
-"src_sha": "e8801a8c11d464966bacd7ecdecfeda3973d0433a8030e8bf74bcf837173507e"
+"src_sha": "6f62fee0d9b0e8d62b72b5c2f970425d37b754faae9128748f4e5f209be28da3"
 },
 "dust_cloud_effect": {
 "code_lines": 33,
@@ -179,7 +179,7 @@
 "sites_executed": 48,
 "sites_total": 48,
 "src": "game/hud/dust_cloud_effect.c",
-"src_sha": "5c5b0da84ce2ae0e3469d3d6ed67317e788d97261252e08f5500d42bcc4dfc5f"
+"src_sha": "731b814db38679df78d91ff923f468a7e3b5614052a7c1b9b720647f74b45083"
 },
 "emitter_update": {
 "code_lines": 84,
@@ -200,7 +200,7 @@
 "sites_executed": 63,
 "sites_total": 66,
 "src": "game/objects/emitter_update.c",
-"src_sha": "efbf9829ce9a9944d2336121346136a2fd4a608e1a257a88bb302b10aa16d823"
+"src_sha": "3483c5b6019610f742561b4fb990206aa71998dafdbf2efa947c84719af8f606"
 },
 "entity_anim_texture": {
 "code_lines": 45,
@@ -221,7 +221,7 @@
 "sites_executed": 82,
 "sites_total": 90,
 "src": "game/objects/entity_anim_texture.c",
-"src_sha": "6c895431f3977c04dc5a16c1fd69519b28eb0cb8bfa6d1cf4163c3ae559b7f0c"
+"src_sha": "7dc05459ffe20026c5936cdf79ee7f9cbb17e4c819ffd88f5e62d5ab68c78df4"
 },
 "func_80087110": {
 "code_lines": 236,
@@ -242,7 +242,7 @@
 "sites_executed": 386,
 "sites_total": 386,
 "src": "game/render/func_80087110.c",
-"src_sha": "627c05ef48cb495b557bfd87a05fccdc054d47154dddffd2674ffe9e0ca0d28b"
+"src_sha": "b9278cdc8aaf57b20703b5fcc136ac0efdaa6953de34a3891141e605cbb20f05"
 },
 "func_800A3724": {
 "code_lines": 8,
@@ -261,7 +261,7 @@
 "sites_executed": 6,
 "sites_total": 6,
 "src": "game/save/func_800A3724.c",
-"src_sha": "6ccdca7a5c408dd598550b43c33d074dbc1f70c7b451b1756435f1a1da8123af"
+"src_sha": "98bedf022219aaa596ee56d06f4a5d71b4aff78f3080902d12bcb48e29f4cf4e"
 },
 "func_800A7480": {
 "code_lines": 21,
@@ -282,7 +282,7 @@
 "sites_executed": 16,
 "sites_total": 16,
 "src": "game/camera/func_800A7480.c",
-"src_sha": "1696e59f33b36531f7ffdd31feb92f5cccc7a52fa7aac09d81c99ef54f089a95"
+"src_sha": "7d5999872803829a451b02da9b1b07517c1823e133842b0692ddfc4468409906"
 },
 "func_800B66B0": {
 "code_lines": 39,
@@ -303,7 +303,7 @@
 "sites_executed": 19,
 "sites_total": 19,
 "src": "game/frontend/func_800B66B0.c",
-"src_sha": "71c6ff4a484459f1f033c2f2e15eec8556d67c39f3c54c7635d5e8a754791b3d"
+"src_sha": "f03a4a425740eed51c4baf7f87eed8d04cb23d149cf03854c7e455641468623c"
 },
 "func_800C7578": {
 "code_lines": 11,
@@ -324,7 +324,7 @@
 "sites_executed": 39,
 "sites_total": 39,
 "src": "game/save/func_800C7578.c",
-"src_sha": "9d1cef667b001ef6e9b96c755ff92a5166730995d95f63e0c085a65d4c182d4c"
+"src_sha": "e05b2aa24f816f846fe7e6d903ff33e8ddc8bb9f114a868c858513e0e13024da"
 },
 "func_800CD798": {
 "code_lines": 29,
@@ -345,7 +345,7 @@
 "sites_executed": 64,
 "sites_total": 64,
 "src": "game/save/func_800CD798.c",
-"src_sha": "acb7d6691ba3d2341bc154d2320109a5827e90cef5ef4002df45fa2e07a2f672"
+"src_sha": "cbb0f25b0d491eb946bdda97b6f6cd041d33fb4bb48317a5eabd51f054aa2f5a"
 },
 "func_800CD8EC": {
 "code_lines": 35,
@@ -366,7 +366,7 @@
 "sites_executed": 70,
 "sites_total": 70,
 "src": "game/save/func_800CD8EC.c",
-"src_sha": "7faa59121d2b3be84e4d8869e3d6ab772c89d609baa17ef28b9f95c1cb5d603f"
+"src_sha": "92d84e6747531b1e6f17d116fd0ddb8ebd96d33c2d9afe06783b37c82d848bae"
 },
 "func_800D348C": {
 "code_lines": 176,
@@ -387,7 +387,7 @@
 "sites_executed": 139,
 "sites_total": 173,
 "src": "game/cars/func_800D348C.c",
-"src_sha": "abb9c69e9a4c62987cde0fe7a7ba996b366e876e2edb3436a8808efc33aefc21"
+"src_sha": "bcece43dc472fca42bbc255ff1177077403630a7ea7245161b8b83147dce6beb"
 },
 "func_800D5E64": {
 "code_lines": 40,
@@ -408,7 +408,7 @@
 "sites_executed": 65,
 "sites_total": 65,
 "src": "game/audio/func_800D5E64.c",
-"src_sha": "26360d7808bd8e20c67fd54cb86d29957202d6b4a5a95daf72578ca6b3fa3563"
+"src_sha": "fc20f993206830774f51f8946805a1fa66d332af91d9310842418582ffba7447"
 },
 "func_800DA2C0": {
 "code_lines": 164,
@@ -429,7 +429,7 @@
 "sites_executed": 575,
 "sites_total": 591,
 "src": "game/frontend/func_800DA2C0.c",
-"src_sha": "044fbb409ea25ec7095073be78d2694d8dfe2ba9072fcbf8584db874f3d2a636"
+"src_sha": "b0ef5893347f06bada3c95674612627a00d18926bb5f312e94f668db6869de09"
 },
 "func_800E762C": {
 "code_lines": 21,
@@ -450,7 +450,7 @@
 "sites_executed": 14,
 "sites_total": 14,
 "src": "game/race/func_800E762C.c",
-"src_sha": "f9b72682bec880aac42c329cc39e637cd2c138199849ff0fe42a1e45ffbadedc"
+"src_sha": "4c55d425ce76e56e82d95e85e1ab1ce2b51f6cb59d3ea3e2fae2f554e0d1a878"
 },
 "func_80100B8C": {
 "code_lines": 30,
@@ -469,7 +469,7 @@
 "sites_executed": 6,
 "sites_total": 6,
 "src": "game/frontend/func_80100B8C.c",
-"src_sha": "4be763bef0bea2aeca7789155ee017f0fabeb87fc0bc404f6ec4d787a86f8025"
+"src_sha": "a10408ceefc876002885b6bfe20ada12f9a4392ab56fe7398dda821374004e18"
 },
 "func_80100D5C": {
 "code_lines": 30,
@@ -490,7 +490,7 @@
 "sites_executed": 46,
 "sites_total": 46,
 "src": "game/frontend/func_80100D5C.c",
-"src_sha": "2dd184d4e196442d61c6d9ec8cb75fdc25d0b57871f4c880974ea82037f787fd"
+"src_sha": "11f4ad32946873c2226c59563916324502ebf48e16ab9757c11f5491b18b099d"
 },
 "func_8010221C": {
 "code_lines": 46,
@@ -511,7 +511,7 @@
 "sites_executed": 15,
 "sites_total": 15,
 "src": "game/frontend/func_8010221C.c",
-"src_sha": "130b7a7d3a54cdc6ed8ce59ab505929bc3348281c31c1069a284477f256769f7"
+"src_sha": "d82ee737620362fe38b1250f756a031ffad4a3da331894e97e78925ddf6c980d"
 },
 "func_80105480": {
 "code_lines": 103,
@@ -532,7 +532,7 @@
 "sites_executed": 65,
 "sites_total": 65,
 "src": "game/frontend/func_80105480.c",
-"src_sha": "1075a5ec94ce3ee8296a338f35f5a36cfa0b6da6f5bf2ee49acda7574471bf46"
+"src_sha": "f996daf8f52be1fbc4916dbae64a7a9e9caa9c15a6b560a3c6a1fe1a51be042d"
 },
 "func_80105EA8": {
 "code_lines": 149,
@@ -553,7 +553,7 @@
 "sites_executed": 117,
 "sites_total": 125,
 "src": "game/hud/func_80105EA8.c",
-"src_sha": "34654345807b6966b800fcfcbb31aa6176bc50aae86d1290e4389e1dc727bc63"
+"src_sha": "5191d466d74dfd6229e246a4f12bc5c63b1ea35f91127adcf664f37708ec164e"
 },
 "func_80107EDC": {
 "code_lines": 48,
@@ -574,7 +574,7 @@
 "sites_executed": 69,
 "sites_total": 69,
 "src": "game/hud/func_80107EDC.c",
-"src_sha": "80d53c5bf2848f02e944b590801424c14b7b7ee95eec2633a7eca8ce45e1f26a"
+"src_sha": "505bf45adc4e8d9d1f38c9d300516d8910671c5acf2525417b875c1f67aed290"
 },
 "func_80108154": {
 "code_lines": 128,
@@ -595,7 +595,7 @@
 "sites_executed": 89,
 "sites_total": 91,
 "src": "game/hud/func_80108154.c",
-"src_sha": "3dfd2b23b09741ef075ed865c8eb828592e514b49d24567fcaaa0eba25fe4d62"
+"src_sha": "3b1f105eabfc9549d2a6c25347d940482bea98efed878f4bb2a49da54498077a"
 },
 "func_801084D4": {
 "code_lines": 110,
@@ -616,7 +616,7 @@
 "sites_executed": 163,
 "sites_total": 163,
 "src": "game/hud/func_801084D4.c",
-"src_sha": "97110b73ab701931fef2aa2d75d127934a80f0124762888028f56c4c327a6e8c"
+"src_sha": "21d5f269f1b992b5fec53926f114a9b5d447cf32cfada108b665545b717bbe43"
 },
 "func_80108AB0": {
 "code_lines": 53,
@@ -637,7 +637,7 @@
 "sites_executed": 28,
 "sites_total": 28,
 "src": "game/hud/func_80108AB0.c",
-"src_sha": "c782202bcc59653a0e258b2b24adaaf17f8b1929cca030c7c469137dfc1a973e"
+"src_sha": "3f9044a9bdca678fd492cc1a179efc0c72216aa094b86e98ef82332a51b113f7"
 },
 "func_80109F54": {
 "code_lines": 161,
@@ -658,7 +658,7 @@
 "sites_executed": 143,
 "sites_total": 148,
 "src": "game/hud/func_80109F54.c",
-"src_sha": "f4952ac18da53daa1460b4e7271361451b1b4f94724b3292e8ac2425420c3ae3"
+"src_sha": "7f4b2670242d0ea0b0f3fa69b15e59b88f2398fdd75a11a4efab0c3aae3faa00"
 },
 "func_8010B5D0": {
 "code_lines": 46,
@@ -679,7 +679,7 @@
 "sites_executed": 34,
 "sites_total": 34,
 "src": "game/battle/func_8010B5D0.c",
-"src_sha": "6720d32f3273c366f7308915266027261720f64731a259d9e1f56a6ac3555b76"
+"src_sha": "44c7ccc82a496b467e9e5b99c38c01ef8058db826a319531a8e39438b880bfe2"
 },
 "func_8010B7FC": {
 "code_lines": 52,
@@ -700,7 +700,7 @@
 "sites_executed": 26,
 "sites_total": 26,
 "src": "game/frontend/func_8010B7FC.c",
-"src_sha": "4c863b1811c012a4388bca1b4d68a1cc2b65e15bdf1962fe8decdf19f7018be9"
+"src_sha": "6a50bb95f178205af3349f346c3b5060a0b02159294344ce7880620a29294e06"
 },
 "func_8010FBE0": {
 "code_lines": 11,
@@ -715,7 +715,7 @@
 "sites_executed": 2,
 "sites_total": 2,
 "src": "game/audio/func_8010FBE0.c",
-"src_sha": "a43513070b8357e965107e97c2fc70150b1ee1a64c51e9e8f96cf3e7cb0ca4c7"
+"src_sha": "f86a24265f47608c25851dae5eb9f84c0f81d84dbfd9aa4dd35695c421a02803"
 },
 "game_results_render": {
 "code_lines": 80,
@@ -736,7 +736,7 @@
 "sites_executed": 42,
 "sites_total": 42,
 "src": "game/frontend/game_results_render.c",
-"src_sha": "2564a900a6fd485d4c5138e04fb478ffbcceb22493cf1e50e3e6dc9eb9933e79"
+"src_sha": "f6954335acf19c21f56a4f382259ce65663e71f5b9e381a7413abac0ad2442ce"
 },
 "gfx_setup_e700": {
 "code_lines": 11,
@@ -757,7 +757,7 @@
 "sites_executed": 10,
 "sites_total": 10,
 "src": "game/render/gfx_setup_e700.c",
-"src_sha": "171fb450425a42dfd40b438970e05da36ed1f52268374f02259580bbe5ece276"
+"src_sha": "341368123fe36b67e261482321f38ebb427afd31a266c4726f8c164ce8adc1a0"
 },
 "graphics_chunk": {
 "code_lines": 39,
@@ -778,7 +778,7 @@
 "sites_executed": 76,
 "sites_total": 76,
 "src": "game/render/graphics_chunk.c",
-"src_sha": "afcf3ed56390f969977a0fb0680397676f93c408d4fa5bfe9d19038f79281d2d"
+"src_sha": "b82863b3ea647faac1fa1aed340c59e65e533b9d6050976fce85905ba52908e5"
 },
 "object_bytes23_sum": {
 "code_lines": 7,
@@ -792,7 +792,7 @@
 "sites_executed": 1,
 "sites_total": 1,
 "src": "game/objects/object_bytes23_sum.c",
-"src_sha": "c1c47837b664d9b80c9890a43f129d4648948e8168b8f6cc31c5073f0fe256d0"
+"src_sha": "22cc60ae101af67d15b1d0e3c2f994a6abd89d6835476b838eeb437eab12d7f2"
 },
 "particle_lifetime_set": {
 "code_lines": 55,
@@ -813,7 +813,7 @@
 "sites_executed": 171,
 "sites_total": 171,
 "src": "game/objects/particle_lifetime_set.c",
-"src_sha": "a1ea4d4ef7e698d5cf816f3350a5ba65d394b53d749a2a086fc86f4a08830dc3"
+"src_sha": "8dc9137bf77344ab8702b7580cd20d8917aaaca79f3f7f31548fbd108afa27a4"
 },
 "particle_render": {
 "code_lines": 42,
@@ -834,7 +834,7 @@
 "sites_executed": 42,
 "sites_total": 42,
 "src": "game/objects/particle_render.c",
-"src_sha": "ffa73d96736cb88d94acb8bf4f09dc2291fa3aff0c007038060b16c8e7ff8977"
+"src_sha": "1f479ba6e85b0cac5104ca55c5be5d345d556dc859382b6b9cd4df49d4f00847"
 },
 "particles_update": {
 "code_lines": 78,
@@ -855,7 +855,7 @@
 "sites_executed": 81,
 "sites_total": 81,
 "src": "game/hud/particles_update.c",
-"src_sha": "7e8955a1ec56618bdc84c5a7924dfb6cafc1b3bc0c0d94b35395a65c17bfb25e"
+"src_sha": "7d0c576b0c7555efe1d7b24b2019950179e97653319b8d0fade5de519c4126ce"
 },
 "place_cars_in_order": {
 "code_lines": 32,
@@ -876,7 +876,7 @@
 "sites_executed": 54,
 "sites_total": 54,
 "src": "game/race/place_cars_in_order.c",
-"src_sha": "522e06a1327acb5578ed34babb7fcbe71e590e5946fae2f98c54f0e36c9cf103"
+"src_sha": "b0de1c8f57e0091db722b657f6b60a97af58f2122e9720384ae75e2d85145676"
 },
 "skid_mark_render": {
 "code_lines": 86,
@@ -897,7 +897,7 @@
 "sites_executed": 51,
 "sites_total": 51,
 "src": "game/physics/skid_mark_render.c",
-"src_sha": "412c65b230e463c2a286e0f0a5e699ef898485b379e42da6c63d736779595a9d"
+"src_sha": "6c44dd2ffbaa4bbebe1f43409ba0fb8422621d476fb3bfa81377b633ff8b7f91"
 },
 "time_result_display": {
 "code_lines": 26,
@@ -918,7 +918,7 @@
 "sites_executed": 14,
 "sites_total": 14,
 "src": "game/frontend/time_result_display.c",
-"src_sha": "e432cd50959e74d668651a36d4e9b3c284277a94576d610e0e44d9f521adac13"
+"src_sha": "21b0eb7b76f5b7c652333680d99e36156c49bc6bddbccc418db40aa1c4fb798e"
 },
 "world_effect_update": {
 "code_lines": 33,
@@ -939,7 +939,7 @@
 "sites_executed": 33,
 "sites_total": 33,
 "src": "game/track/world_effect_update.c",
-"src_sha": "f4941a02f730a1be935f199fa4aab738cc901ff6ee943332cf7e2e0b35a5a6d1"
+"src_sha": "fd96b29b60d634023c015042909b1a5dbd80a6f4057716b47de48976ea9e8f22"
 },
 "world_object_destroy": {
 "code_lines": 41,
@@ -960,6 +960,6 @@
 "sites_executed": 172,
 "sites_total": 176,
 "src": "game/camera/world_object_destroy.c",
-"src_sha": "0e2ff3af2b5f4c63dc4d88d2553f8642283c8bf6e9a82b0b72f51214e9f69822"
+"src_sha": "52fe50e63542f9d4594905e3772faa4134f83b375e2155df83ef40e7a7f5cf48"
 }
 }

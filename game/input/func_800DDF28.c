@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/func_800DDF28.c (byte-matched; lock src/blob/func_800DDF28.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800DDF28.c (see docs/058). */
+ * Hand fixes go in game/input/func_800DDF28.c (see docs/058). */
 #include "pp_rt.h"
 
 s8 pp_func_800DDF28(s32 arg0);
@@ -13,27 +13,27 @@ s8 pp_func_800DDF28(s32 arg0);
 s8 pp_func_800DDF28(s32 arg0)
 {
     {
-        if ((arg0 == (-1)))
+        if (arg0 == -1)
             {
-                if ((((s32)(pp_ld_s8(0x80149B64u))) == 0))
+                if (pp_ld_s8(0x80149B64u) == 0)
                     {
-                        return ((s8)(0));
+                        return 0;
                     }
-                if ((((s32)(pp_ld_s8(0x80149B65u))) == 0))
+                if (pp_ld_s8(0x80149B65u) == 0)
                     {
-                        return ((s8)(0));
+                        return 0;
                     }
-                if ((((s32)(pp_ld_s8(0x80149B66u))) == 0))
+                if (pp_ld_s8(0x80149B66u) == 0)
                     {
-                        return ((s8)(0));
+                        return 0;
                     }
-                if ((((s32)(pp_ld_s8(0x80149B67u))) == 0))
+                if (pp_ld_s8(0x80149B67u) == 0)
                     {
-                        return ((s8)(0));
+                        return 0;
                     }
-                return ((s8)(1));
+                return 1;
             }
-        return pp_ld_s8(((u32)((((u32)(((u32)((((((u32)(arg0)) + 2148859904u)))))) + (u32)(((-25756))) * 1u)))));
+        return pp_ld_s8((u32)arg0 + 2148859904u + (u32)-25756 * 1u);
     }
 }
 

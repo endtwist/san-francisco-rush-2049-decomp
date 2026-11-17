@@ -1,4 +1,4 @@
-/* gamecore/boot/boot_os.c — the N64 CPU's thread machinery and the RCP/VI/SI
+/* game/boot/boot_os.c — the N64 CPU's thread machinery and the RCP/VI/SI
  * hardware, as the host provides them for the game's own boot (docs/072).
  *
  * Threads. Every N64 thread the game creates (osCreateThread) gets a host
@@ -120,9 +120,9 @@ static u64 g_ai_end;                   /* COUNT at which the playing buffer ends
 u64 (*boot_os_ai_len_hook)(u32 len, u64 now, u64 dflt);
 static u64 ai_count_len(u32 len)
 {
-    u64 clock = (u64)(u32)pp_ld_s32(0x8002C368u);    /* osViClock */
-    u64 d = (!clock || !gc_ai_dacrate) ? 781250u     /* no rate programmed yet: one field */
-          : (u64)(len / 4u) * 46875000ull * ((u64)gc_ai_dacrate + 1u) / clock;
+    u64 clock = (u32)pp_ld_s32(0x8002C368u);    /* osViClock */
+    u64 d = !clock || !gc_ai_dacrate ? 781250u     /* no rate programmed yet: one field */
+          : len / 4u * 46875000ull * ((u64)gc_ai_dacrate + 1u) / clock;
     return boot_os_ai_len_hook ? boot_os_ai_len_hook(len, g_count, d) : d;
 }
 
@@ -453,7 +453,7 @@ static void boot_vimgr(u32 mgr)
             }
             pp_st_u32(A_VIINTRCOUNT, pp_ld_u32(A_VIINTRCOUNT) + 1);
             u32 cnt = (u32)g_count, base = pp_ld_u32(A_BASECOUNT);
-            u64 t = pp_ld_u64(A_CURTIME) + (u32)(cnt - base);
+            u64 t = pp_ld_u64(A_CURTIME) + (cnt - base);
             pp_st_u32(A_BASECOUNT, cnt);
             pp_st_u64(A_CURTIME, t);
         } else if (type == 14) {                  /* COUNTER */
@@ -473,7 +473,7 @@ static void k_create_thread(u32 t, s32 id, u32 entry, u32 arg, u32 sp, s32 pri)
     pp_st_u32(t + 0x08, 0);
     pp_st_u32(t + 0x11C, entry);
     pp_st_s32(t + 0x38, (s32)arg >> 31); pp_st_u32(t + 0x3C, arg);
-    pp_st_s32(t + 0xF0, ((s32)sp >> 31) - (s32)(sp < 16u));
+    pp_st_s32(t + 0xF0, ((s32)sp >> 31) - (sp < 16u));
     pp_st_u32(t + 0xF4, sp - 16);
     pp_st_s32(t + 0x100, -1); pp_st_u32(t + 0x104, 0x8000D298u);   /* ra = __osCleanupThread */
     pp_st_u32(t + 0x118, 0xFF03u);
@@ -570,7 +570,7 @@ static void k_sp_task_load(u32 task)
         pp_st_u32(A_TASKTEMP + 0x1C, pp_ld_u32(A_TASKTEMP + 0x3C));
         pp_st_u32(task + 4, pp_ld_u32(task + 4) & ~1u);
         if (pp_ld_u32(A_TASKTEMP + 4) & 4)
-            pp_st_u32(A_TASKTEMP + 0x10, pp_ld_u32(((pp_ld_u32(task + 0x38) + 0xBFC) | 0xA0000000u)));
+            pp_st_u32(A_TASKTEMP + 0x10, pp_ld_u32((pp_ld_u32(task + 0x38) + 0xBFC) | 0xA0000000u));
     }
     g_sp_task = task;
 }
@@ -937,7 +937,7 @@ static PPRet t_get_count(const PPArg *a) { RET0; (void)a; r.i = (u32)g_count; re
 static PPRet t_get_time(const PPArg *a)
 {
     RET0; (void)a;
-    u64 t = pp_ld_u64(A_CURTIME) + (u32)((u32)g_count - pp_ld_u32(A_BASECOUNT));
+    u64 t = pp_ld_u64(A_CURTIME) + ((u32)g_count - pp_ld_u32(A_BASECOUNT));
     r.i = (u32)(t >> 32); r.i2 = (u32)t;
     return r;
 }

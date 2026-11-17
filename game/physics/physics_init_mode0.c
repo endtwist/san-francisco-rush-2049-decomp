@@ -4,7 +4,7 @@
  *   subsystem: physics
  *   source   : SFRush2049-decomp/src/blob/groups/codex_mode_init_a18/group.c (byte-matched; lock src/blob/groups/codex_mode_init_a18/group.json)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/physics_init_mode0.c (see docs/058). */
+ * Hand fixes go in game/physics/physics_init_mode0.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_physics_init_mode0(void);
@@ -13,7 +13,7 @@ void pp_physics_init_mode0(void);
 void pp_physics_init_mode0(void)
 {
     {
-        pp_call_v(0x800D6160u, "i", "func_800D6160", 1, pp_ai((u32)(0)));
+        pp_call_v(0x800D6160u, "i", "func_800D6160", 1, pp_ai(0));
     }
 }
 

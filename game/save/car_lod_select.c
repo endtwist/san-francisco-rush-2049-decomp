@@ -3,7 +3,7 @@
  *   ROM addr : 0x800A4508   size: 324 bytes   image: game
  *   source   : SFRush2049-decomp/../tools/port2/vehicle/hand/car_lod_select.c : car_lod_select  (hand, NOT byte-matched; sliced)
  *   generator: port.py 1.1 (c17a3b7533) + tools/port2/vehicle pre/post-pass
- * Accepted only on oracle behavioural identity (gamecore/wave2/vehicle/test.sh). */
+ * Accepted only on oracle behavioural identity (game/tests/oracle_vehicle/test.sh). */
 #include "pp_rt.h"
 
 void pp_car_lod_select(s32 mode);
@@ -12,45 +12,45 @@ void pp_car_lod_select(s32 mode);
 void pp_car_lod_select(s32 mode)
 {
     {
-        u32 list = (u32)(0x801460E0u);
+        u32 list = 0x801460E0u;
         u32 rec;
         u32 slot;
         s32 port;
         pp_st_s32(0x80144008u, mode);
-        pp_st_u8((list + (u32)(0) * 1u), ((u8)(1)));
-        pp_st_u8((list + (u32)(1) * 1u), ((u8)(1)));
-        pp_st_s32(((u32)((((u32)(list) + (u32)(4) * 1u)))), 0);
-        pp_st_s32(((u32)((((u32)(list) + (u32)(12) * 1u)))), 0);
-        pp_st_s32(((u32)((((u32)(list) + (u32)(8) * 1u)))), 0);
-        (rec = (u32)(0x80144DC0u));
-        (slot = (u32)(0x80144C60u));
+        pp_st_u8(list + 0 * 1u, 1);
+        pp_st_u8(list + 1 * 1u, 1);
+        pp_st_s32(list + 4 * 1u, 0);
+        pp_st_s32(list + 12 * 1u, 0);
+        pp_st_s32(list + 8 * 1u, 0);
+        rec = 0x80144DC0u;
+        slot = 0x80144C60u;
         do
             {
                 pp_st_u32(slot, rec);
-                pp_call_v(0x80091FBCu, "iii", "func_80091FBC", 3, pp_ai((u32)(((u32)(list)))), pp_ai((u32)(((u32)(slot)))), pp_ai((u32)(pp_ld_u32(((u32)((((u32)(list) + (u32)(8) * 1u))))))));
-                (rec += (u32)(76) * 1u);
+                pp_call_v(0x80091FBCu, "iii", "func_80091FBC", 3, pp_ai(list), pp_ai(slot), pp_ai(pp_ld_u32(list + 8 * 1u)));
+                rec += 76 * 1u;
                 ({ u32 _o = slot; slot += 4u; _o; });
             }
-        while ((rec < 0x801460C0u));
+        while (rec < 0x801460C0u);
         {
-            u32 l = (u32)(0x80144D60u);
-            u32 c = (u32)(0x80144030u);
-            for ((port = (s32)(0)); (port < 4); (port++))
+            u32 l = 0x80144D60u;
+            u32 c = 0x80144030u;
+            for (port = 0; port < 4; port++)
                 {
-                    pp_st_u8((l + (u32)(0) * 1u), ((u8)(1)));
-                    pp_st_u8((l + (u32)(1) * 1u), ((u8)(1)));
-                    pp_st_s32(((u32)((((u32)(l) + (u32)(8) * 1u)))), 0);
-                    pp_st_s32(((u32)((((u32)(l) + (u32)(12) * 1u)))), 0);
-                    pp_st_s32(((u32)((((u32)(l) + (u32)(4) * 1u)))), 0);
-                    pp_st_u8((c + (u32)(5) * 1u), ((u8)(0)));
-                    pp_call_v(0x800A3724u, "i", "func_800A3724", 1, pp_ai((u32)(((u32)(((u8)(port)))))));
-                    (l += (u32)(16) * 1u);
-                    (c += (u32)(772) * 1u);
+                    pp_st_u8(l + 0 * 1u, 1);
+                    pp_st_u8(l + 1 * 1u, 1);
+                    pp_st_s32(l + 8 * 1u, 0);
+                    pp_st_s32(l + 12 * 1u, 0);
+                    pp_st_s32(l + 4 * 1u, 0);
+                    pp_st_u8(c + 5 * 1u, 0);
+                    pp_call_v(0x800A3724u, "i", "func_800A3724", 1, pp_ai((u8)port));
+                    l += 16 * 1u;
+                    c += 772 * 1u;
                 }
         }
-        pp_call_v(0x80006F30u, "iiiiii", "osCreateThread", 6, pp_ai((u32)(((u32)(0x800349F0u)))), pp_ai((u32)(2)), pp_ai((u32)(((u32)(0x8008A77Cu)))), pp_ai((u32)(((u32)(0)))), pp_ai((u32)(((u32)(0x800329F0u)))), pp_ai((u32)(6)));
-        pp_call_v(0x80007080u, "i", "osStartThread", 1, pp_ai((u32)(((u32)(0x800349F0u)))));
-        pp_st_u8(0x8011EAE0u, ((u8)(1)));
+        pp_call_v(0x80006F30u, "iiiiii", "osCreateThread", 6, pp_ai(0x800349F0u), pp_ai(2), pp_ai(0x8008A77Cu), pp_ai(0), pp_ai(0x800329F0u), pp_ai(6));
+        pp_call_v(0x80007080u, "i", "osStartThread", 1, pp_ai(0x800349F0u));
+        pp_st_u8(0x8011EAE0u, 1);
         pp_call_v(0x800A43FCu, "", "func_800A43FC", 0);
     }
 }

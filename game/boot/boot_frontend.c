@@ -212,7 +212,7 @@ s32 fe_title_text(u32 obj)
         s32 y = pp_ld_s32(fp + 0x3C) - (tg ? 0 : 1);
         CV(0x800B71D4u, "iii", "state_utility", 3, A(0xA0), A((u32)(s32)(s16)y), A(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x3B0)));
     }
-    if ((s32)pp_ld_u8(0x803B83A0u) > 0) {
+    if (pp_ld_u8(0x803B83A0u) > 0) {
         tg = pp_ld_s8(0x803B839Cu);
         CI(0x800B42F0u, "i", "object_create", 1, A(tg ? 0xA : 0xB));
         tg = pp_ld_s8(0x803B839Cu);

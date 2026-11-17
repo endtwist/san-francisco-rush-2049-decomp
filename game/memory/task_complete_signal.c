@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/groups/codex_task_complete_signal/group.c (byte-matched; lock src/blob/groups/codex_task_complete_signal/group.json)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/task_complete_signal.c (see docs/058). */
+ * Hand fixes go in game/memory/task_complete_signal.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_task_complete_signal(s32 arg0);
@@ -13,15 +13,15 @@ void pp_task_complete_signal(s32 arg0);
 void pp_task_complete_signal(s32 arg0)
 {
     {
-        pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai((u32)(((u32)(0x80153E68u)))), pp_ai((u32)(((u32)(0x80153EF0u)))), pp_ai((u32)(1)));
-        pp_st_s8(((u32)((((u32)(((u32)((0x80153F10u)))) + (u32)((0)) * 1u)))), ((s8)(0)));
+        pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(0x80153E68u), pp_ai(0x80153EF0u), pp_ai(1));
+        pp_st_s8(0x80153F10u + 0 * 1u, 0);
         for (; ; )
             {
-                ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(((u32)(0x80153E68u)))), pp_ai((u32)(((u32)((((u32)(0))))))), pp_ai((u32)(1))));
-                if ((((s32)pp_call_i(0x8008ABE4u, "", "func_8008ABE4", 0)) == 0))
+                (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80153E68u), pp_ai(0), pp_ai(1));
+                if ((s32)pp_call_i(0x8008ABE4u, "", "func_8008ABE4", 0) == 0)
                     {
-                        pp_st_s8(((u32)((((u32)(((u32)((0x80153F10u)))) + (u32)((0)) * 1u)))), ((s8)(0)));
-                        ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(pp_ld_u32(((u32)((((u32)(((u32)((0x80153F10u)))) + (u32)((12)) * 1u))))))), pp_ai((u32)((((u32)(0))))), pp_ai((u32)(1))));
+                        pp_st_s8(0x80153F10u + 0 * 1u, 0);
+                        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(pp_ld_u32(0x80153F10u + 12 * 1u)), pp_ai(0), pp_ai(1));
                     }
             }
     }

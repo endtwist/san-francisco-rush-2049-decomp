@@ -1,5 +1,5 @@
 /* ============================================================================
- * gamecore/objects/texanim.c — per-track texture animation: UV scroll (bay
+ * game/objects/texanim.c — per-track texture animation: UV scroll (bay
  * water BRI_WATER2, flames), palette cycling, and texture flipbooks.
  *
  * Found by diffing two race RDRAM dumps 22 s apart: the only words that
@@ -143,7 +143,7 @@ void tex_anim_update(u32 ticks)
                     break;
                 case 2:
                     b = RS16(e + 6); a = RS16(e + 4); c = gc_rs8(e + 8);
-                    n = (b - a) + c + 1;
+                    n = b - a + c + 1;
                     if (b < a) break;
                     for (i = a; !(RS16(e + 6) < i); i++) {
                         x = R16(TAB(i)); y = R16(TAB(i + n));
@@ -152,7 +152,7 @@ void tex_anim_update(u32 ticks)
                     break;
                 case 3:
                     b = RS16(e + 6); a = RS16(e + 4); c = gc_rs8(e + 8);
-                    n = (b - a) + c + 1;
+                    n = b - a + c + 1;
                     if (b < a) break;
                     for (i = a; !(RS16(e + 6) < i); i++) {
                         x = R16(TAB(i));

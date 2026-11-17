@@ -13,7 +13,7 @@
  *              The blit argument is spilled, never read. Returns 1.
  *   IPA      : slot_state_setup (0x800B4200) takes its argument in $s2;
  *              game_results_exit (0x800FFDE8) reads its player at entry sp+0.
- * Bar: behavioural identity with the ROM (gamecore/wave2/loop/test.sh oracle). */
+ * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
 #include "pp_rt.h"
 
 static void w2_text(s32 x, s32 y, u32 s)
@@ -22,7 +22,7 @@ static void w2_text(s32 x, s32 y, u32 s)
 }
 static void w2_colour(s32 c) { pp_call_v(0x800B74A0u, "i", "dispatch_handler", 1, pp_ai((u32)c)); }
 static u32 w2_width(u32 s) { return pp_call_i(0x800B3FA4u, "ii", "object_manager_update", 2, pp_ai(s), pp_ai((u32)-1)); }
-static u32 w2_layout(s32 i) { return 0x80113EE0u + (u32)((s32)pp_ld_s16(0x80151AD0u) * 96) + (u32)(i * 24); }
+static u32 w2_layout(s32 i) { return 0x80113EE0u + (u32)(pp_ld_s16(0x80151AD0u) * 96) + (u32)(i * 24); }
 static u32 w2_str(u32 idx_off, s32 k)
 {
     return pp_ld_u32(pp_ld_u32(0x8017A4F0u) + (u32)pp_ld_u16(pp_ld_u32(0x8017A4ECu) + idx_off) * 4 + (u32)(k * 4));

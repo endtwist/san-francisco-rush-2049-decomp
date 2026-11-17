@@ -1,4 +1,4 @@
-/* gamecore/wave2/musyx/overrides/audio_fade_control.c — HAND decompilation (wave 2, batch musyx).
+/* game/audio/audio_fade_control.c — HAND decompilation (wave 2, batch musyx).
  *   function : audio_fade_control   ROM addr 0x800953CC   size 212
  *   why      : the decomp draft (src/game/game.c) and every attempt describe a different
  *              function (channel fade with float args); the ROM body is an -O3 IPA group

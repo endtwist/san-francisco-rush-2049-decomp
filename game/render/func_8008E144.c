@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/func_8008E144.c (byte-matched; lock src/blob/func_8008E144.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_8008E144.c (see docs/058). */
+ * Hand fixes go in game/render/func_8008E144.c (see docs/058). */
 #include "pp_rt.h"
 
 s16 pp_func_8008E144(s16 arg0);
@@ -15,13 +15,13 @@ s16 pp_func_8008E144(s16 arg0)
     {
         s16 temp_v1;
         s16 var_v0;
-        (var_v0 = (s16)(arg0));
+        var_v0 = arg0;
 loop_1:
-        (temp_v1 = (s16)(var_v0));
-        (var_v0 = (s16)(pp_ld_s16((((u32)((((u32)((((u32)((((u32)((0x8012E700u)) + (u32)(((((s32)(var_v0)) * 68))) * 1u)))))) + (u32)(24) * 1u))))))));
-        if ((((s32)(var_v0)) >= 0))
+        temp_v1 = var_v0;
+        var_v0 = pp_ld_s16(0x8012E700u + (u32)(var_v0 * 68) * 1u + 24 * 1u);
+        if (var_v0 >= 0)
             {
-                if ((((s32)(var_v0)) != ((s32)(arg0))))
+                if (var_v0 != arg0)
                     {
                         goto loop_1;
                     }

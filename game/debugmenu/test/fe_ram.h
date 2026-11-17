@@ -1,6 +1,6 @@
-/* VENDORED COPY (debugmenu workstream) of gamecore/frontend/fe_ram.h — unmodified except include path. Validation oracle only. */
+/* VENDORED COPY (debugmenu workstream) of game/frontend/fe_ram.h — unmodified except include path. Validation oracle only. */
 /* ============================================================================
- * gamecore/frontend — RDRAM mirror used by every decompiled ovl1 function.
+ * game/frontend — RDRAM mirror used by every decompiled ovl1 function.
  *
  * The N64 front-end code works on absolute KSEG0 addresses (0x80xxxxxx).
  * Ports keep those addresses verbatim and go through these accessors, so a

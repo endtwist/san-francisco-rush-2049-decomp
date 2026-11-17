@@ -1,10 +1,10 @@
 /* ============================================================================
- * gamecore/objects/objects.h — animated level objects (elevators, trains,
+ * game/objects/objects.h — animated level objects (elevators, trains,
  * gondolas, trolleys, flags, trap doors) driven by PTHD/PATH animation data.
  *
  * Findings + validation: docs/045-animated-objects-water.md.
  *
- * All functions here operate on the core RDRAM mirror (gamecore/core) with
+ * All functions here operate on the core RDRAM mirror (game/core) with
  * N64 addresses, exactly like the ROM code: an object is identified by its
  * KSEG0 address and every field read/write goes through the gc_r / gc_w accessors. That
  * keeps the byte layout ROM-exact (A.2 rule 4) and lets the validation

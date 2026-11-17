@@ -1,4 +1,4 @@
-/* cases.c — differential validation cases for gamecore/battle.
+/* cases.c — differential validation cases for game/battle.
  * Dumps (fixtures/ *.bin.gz) are real mupen64plus RDRAM captures:
  *   battle_start : 2P battle, Battle 1 arena, just after spawn (gm 0x8014A110 = 6)
  *   battle_kN    : same session, P1 given weapon kind N (+0x384) and fired once
@@ -365,7 +365,7 @@ static void s_dddc_n0b(MipsCpu *c) { s_dddc_far(c); WU16(0x801543CAu, 0); }
 static void s_dddc_axis(MipsCpu *c)
 {
     uint32_t r = BU32(0x8039A530u);
-    for (int k = 0; k < 9; k++) WF32(r + 0x38 + 4u * (uint32_t)k, (k % 4) == 0 ? 1.0f : 0.0f);
+    for (int k = 0; k < 9; k++) WF32(r + 0x38 + 4u * (uint32_t)k, k % 4 == 0 ? 1.0f : 0.0f);
     WF32(P1 + 8, BF32(r + 0x20)); WF32(P1 + 12, BF32(r + 0x24)); WF32(P1 + 16, BF32(r + 0x28) + 100.0f);
     cpu_set_args(c, r, 0, 0, 0);
 }
@@ -379,7 +379,7 @@ static void dddc_set(MipsCpu *c, int n, const float *off)
 {
     uint32_t r = BU32(0x8039A530u);
     WF32(r + 0x20, 100.0f); WF32(r + 0x24, 20.0f); WF32(r + 0x28, 300.0f);
-    for (int k = 0; k < 9; k++) WF32(r + 0x38 + 4u * (uint32_t)k, (k % 4) == 0 ? 1.0f : 0.0f);
+    for (int k = 0; k < 9; k++) WF32(r + 0x38 + 4u * (uint32_t)k, k % 4 == 0 ? 1.0f : 0.0f);
     WU8(r + 4, 2);
     for (int i = 0; i < 3; i++) {
         uint32_t t = P0 + 0x3B8u * (uint32_t)i;
@@ -470,7 +470,7 @@ static void f568_z(MipsCpu *c, int self, int n, int w, float dx, float dy, float
     }
     WU8(0x8014A250u + 0x808u * (uint32_t)self + 8, 3);
     WU8(pl + 0x384, (uint32_t)w);
-    for (int k = 0; k < 9; k++) WF32(pl + 0x2C + 4u * (uint32_t)k, (k % 4) == 0 ? 1.0f : 0.0f);
+    for (int k = 0; k < 9; k++) WF32(pl + 0x2C + 4u * (uint32_t)k, k % 4 == 0 ? 1.0f : 0.0f);
     WF32(pl + 8, 0); WF32(pl + 12, 0); WF32(pl + 16, 0);
     float lead;
     if (w < 8) lead = (BF32(0x803943A4u + (uint32_t)(w * 156) + 3u * 12u + 4u) + BF32(0x80394B08u + (uint32_t)(w * 12) + 4u)) * -1.0f;

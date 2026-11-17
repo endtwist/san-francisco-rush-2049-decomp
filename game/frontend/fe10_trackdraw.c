@@ -1,10 +1,10 @@
-/* gamecore/frontend/fe10_trackdraw.c — front-end overlay (image A): the three
+/* game/frontend/fe10_trackdraw.c — front-end overlay (image A): the three
  * UI draw callbacks of the SELECT TRACK screen (front-end state 0x80),
  * hand-ported 1:1 from the ROM disassembly (tools/playable/mdis.py ADDR fn
  * --dump dumps/load10/emu/c02_track.bin.gz), lane fedraw (docs/076 sec. 11).
  * Every ROM store and call is kept, in ROM order; every value (rodata floats,
  * strings, tables) is read from the mirror (no ROM data compiled in).
- * Registered for image A (origin 'A') by gamecore/ported/hand/fe10_adapters.c.
+ * Registered for image A (origin 'A') by game/frontend/fe10_adapters.c.
  *
  * The UI element walker calls each with a0 = the element E (0x40-byte
  * records 0x80146200.. in the captures; the callback pointer is E+0x28, the

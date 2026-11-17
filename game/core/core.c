@@ -255,7 +255,7 @@ int gc_dump_read_slice_ex(const char* path, int mode, u32 addr, void* dst, u32 l
     FILE* f = fopen(path, "rb");
     if (!f) return -1;
     u8* tmp = (u8*)malloc(a1 - a0 ? a1 - a0 : 4);
-    int ok = tmp && fseek(f, (long)a0, SEEK_SET) == 0 &&
+    int ok = tmp && fseek(f, a0, SEEK_SET) == 0 &&
              fread(tmp, 1, a1 - a0, f) == a1 - a0;
     fclose(f);
     if (ok) {
@@ -496,11 +496,11 @@ long gc_res_read(const GcResEntry* e, u32 off, void* dst, u32 len)
     FILE* f = res_fopen(e);
     if (!f) return -1;
     long sz = file_size(f);
-    if (len == 0) len = sz > (long)off ? (u32)(sz - (long)off) : 0;
-    if ((long)off + (long)len > sz || fseek(f, (long)off, SEEK_SET) != 0 ||
+    if (len == 0) len = sz > off ? (u32)(sz - off) : 0;
+    if (off + (long)len > sz || fseek(f, off, SEEK_SET) != 0 ||
         fread(dst, 1, len, f) != len) { fclose(f); return -1; }
     fclose(f);
-    return (long)len;
+    return len;
 }
 
 int gc_res_cart_read(u32 rom, void* dst, u32 len)
@@ -517,7 +517,7 @@ int gc_res_cart_read(u32 rom, void* dst, u32 len)
         if (hit->file[0] == '-') return -3;          /* text / ucode: code is not shipped */
         u32 within = rom - hit->rom, n = hit->size - within;
         if (n > len) n = len;
-        if (gc_res_read(hit, within, out, n) != (long)n) return -1;
+        if (gc_res_read(hit, within, out, n) != n) return -1;
         out += n; rom += n; len -= n;
     }
     return 0;
@@ -545,7 +545,7 @@ void gc_cart_log(const char* kind, u32 rom, u32 len, u32 dst, const char* served
         s_cart_log_state = s_cart_log ? 1 : -1;
         if (s_cart_log) {
             setvbuf(s_cart_log, NULL, _IOLBF, 0);
-            fprintf(s_cart_log, "# pid %d kind rom len dst served_by who\n", (int)getpid());
+            fprintf(s_cart_log, "# pid %d kind rom len dst served_by who\n", getpid());
             atexit(cart_log_close);
         }
     }
@@ -715,7 +715,7 @@ int gc_check_f32_impl(f32 got, f32 want, f32 tol, const char* what,
 {
     f32 d = got - want;
     if (d < 0) d = -d;
-    int ok = (d <= tol) && got == got;
+    int ok = d <= tol && got == got;
     gc_test_checks++;
     if (!ok) {
         gc_test_failures++;

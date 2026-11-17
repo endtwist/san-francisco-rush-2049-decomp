@@ -4,7 +4,7 @@
  *   subsystem: modes
  *   source   : SFRush2049-decomp/src/blob/groups/codex_pfs_status_c90/func_800A1E94.o3.c (byte-matched; lock src/blob/groups/codex_pfs_status_c90/group.json)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800A1E94.c (see docs/058). */
+ * Hand fixes go in game/save/func_800A1E94.c (see docs/058). */
 #include "pp_rt.h"
 
 s32 pp_func_800A1E94(s32 error);
@@ -47,7 +47,7 @@ s32 pp_func_800A1E94(s32 error)
 PPRet pp_thunk_func_800A1E94(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)(s32)pp_func_800A1E94((s32)a[0].v.i);
+    r.i = (u32)pp_func_800A1E94((s32)a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_func_800A1E94 = { "func_800A1E94", 0x800A1E94u, "i", 'i', 32, pp_thunk_func_800A1E94, 'g' };

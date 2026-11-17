@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/func_8008D0C0.c (byte-matched; lock src/blob/func_8008D0C0.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_8008D0C0.c (see docs/058). */
+ * Hand fixes go in game/render/func_8008D0C0.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_8008D0C0(u32 arg0);
@@ -13,17 +13,17 @@ void pp_func_8008D0C0(u32 arg0);
 void pp_func_8008D0C0(u32 arg0)
 {
     {
-        pp_st_s16(arg0, ((s16)(0)));
-        if ((((u32)(arg0) + (u32)(44) * 2u) == ((u32)((((u32)((((u32)(0x8015B268u)))) + (u32)(pp_ld_s32(0x801613B4u)) * 88u))))))
+        pp_st_s16(arg0, 0);
+        if (arg0 + 44 * 2u == 0x8015B268u + (u32)pp_ld_s32(0x801613B4u) * 88u)
             {
                 do
                     {
-                        ({ u32 _t1 = 0x801613B4u; s32 _o = pp_ld_s32(_t1); s32 _n = (s32)(_o - 1); pp_st_s32(_t1, _n); _n; });
-                        (arg0 -= (u32)(44) * 2u);
+                        pp_st_s32(0x801613B4u, pp_ld_s32(0x801613B4u) - 1);
+                        arg0 -= 44 * 2u;
                         if (pp_ld_s16(arg0))
                             break;
                     }
-                while ((pp_ld_s32(0x801613B4u) > 0));
+                while (pp_ld_s32(0x801613B4u) > 0);
             }
     }
 }
@@ -31,7 +31,7 @@ void pp_func_8008D0C0(u32 arg0)
 PPRet pp_thunk_func_8008D0C0(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_func_8008D0C0((u32)a[0].v.i);
+    pp_func_8008D0C0(a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_func_8008D0C0 = { "func_8008D0C0", 0x8008D0C0u, "i", 'v', 32, pp_thunk_func_8008D0C0, 'g' };

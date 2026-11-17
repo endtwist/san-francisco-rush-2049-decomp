@@ -1,5 +1,5 @@
-/* gamecore/ported/test/wd_selftest.c — self-test of the per-case C-side watchdog
- * in rt/mipsi.c (docs/059 sec. 15). Built and run by gamecore/ported/test.sh:
+/* game/tests/oracle/test/wd_selftest.c — self-test of the per-case C-side watchdog
+ * in rt/mipsi.c (docs/059 sec. 15). Built and run by game/tests/oracle/test.sh:
  *   1. an armed C run that never returns (the shape of an infinite-loop mutant)
  *      must come back through pp_fault_jmp with the watchdog message, within the
  *      limit + 2 s of CPU;
@@ -8,7 +8,7 @@
  *   3. a second hang right after it is caught as well (the signal stays
  *      deliverable after a longjmp out of the handler).
  * Exit 0 = PASS. Env: PP_CASE_SECONDS is forced to 1 here.
- * Build: cc -Igamecore/ported/rt wd_selftest.c gamecore/ported/rt/mipsi.c -lm */
+ * Build: cc -Igame/runtime wd_selftest.c game/runtime/mipsi.c -lm */
 #include "mipsi.h"
 #include <setjmp.h>
 #include <stdio.h>
@@ -72,6 +72,6 @@ int main(void)
     int ok3 = f3 && strstr(pp_fault_msg, "oracle watchdog") && t < 3.0;
     printf("%s wd_selftest: second hang %s after %.2f s CPU\n", ok3 ? "PASS" : "FAIL", f3 ? "failed" : "returned", t);
     bad |= !ok3;
-    printf("wd_selftest: %lu watchdog firings\n", (unsigned long)mipsi_wd_fired);
+    printf("wd_selftest: %lu watchdog firings\n", mipsi_wd_fired);
     return bad;
 }

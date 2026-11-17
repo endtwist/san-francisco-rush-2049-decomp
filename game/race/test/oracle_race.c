@@ -1,5 +1,5 @@
 /* ============================================================================
- * gamecore/race/test/oracle_race.c — differential test: decompiled C vs the
+ * game/race/test/oracle_race.c — differential test: decompiled C vs the
  * ORIGINAL ROM machine code, run by the mipsi R4300 interpreter on the same
  * start state.
  *
@@ -313,7 +313,7 @@ static void all_cases(int verbose)
                     PassCase p;
                     memset(&p, 0, sizeof p);
                     p.bf = bf; p.fin = 0; p.loop = 0; p.next = nx; p.armed = a; p.laps = 0;
-                    p.mode = 0; p.dbg = 0; p.kind6 = (car_i == 0); p.locked = 0;
+                    p.mode = 0; p.dbg = 0; p.kind6 = car_i == 0; p.locked = 0;
                     p.total = 3; p.out = 0; p.lapsleft = 3;
                     put_pass_case(car_i, &p);
                     run_passed(car_i, rndf(1.0f, 300.0f), verbose);

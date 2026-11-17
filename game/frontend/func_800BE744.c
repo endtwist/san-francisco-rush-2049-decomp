@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/func_800BE744.c (byte-matched; lock src/blob/func_800BE744.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800BE744.c (see docs/058). */
+ * Hand fixes go in game/frontend/func_800BE744.c (see docs/058). */
 #include "pp_rt.h"
 
 s32 pp_func_800BE744(u32 string);
@@ -13,22 +13,22 @@ s32 pp_func_800BE744(u32 string);
 s32 pp_func_800BE744(u32 string)
 {
     {
-        s32 count = (s32)(0);
-        u32 cursor = (u32)(string);
-        if ((((s32)(pp_ld_u8(cursor))) == 255))
+        s32 count = 0;
+        u32 cursor = string;
+        if (pp_ld_u8(cursor) == 255)
             {
-                (cursor++);
-                while ((((s32)(pp_ld_u8((cursor + (u32)(0) * 1u)))) || ((s32)(pp_ld_u8((cursor + (u32)(1) * 1u))))))
+                cursor++;
+                while (pp_ld_u8(cursor + 0 * 1u) || pp_ld_u8(cursor + 1 * 1u))
                     {
-                        (cursor += (u32)(2) * 1u);
-                        (count++);
+                        cursor += 2 * 1u;
+                        count++;
                     }
             }
         else
             {
-                while (pp_ld_u8((cursor++)))
+                while (pp_ld_u8(cursor++))
                     {
-                        (count++);
+                        count++;
                     }
             }
         return count;
@@ -38,7 +38,7 @@ s32 pp_func_800BE744(u32 string)
 PPRet pp_thunk_func_800BE744(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)(s32)pp_func_800BE744((u32)a[0].v.i);
+    r.i = (u32)pp_func_800BE744(a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_func_800BE744 = { "func_800BE744", 0x800BE744u, "i", 'i', 32, pp_thunk_func_800BE744, 'g' };

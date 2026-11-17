@@ -1,4 +1,4 @@
-/* gamecore/ported/rt/pp_fallback_rom.c — VALIDATION-build fallback for
+/* game/runtime/pp_fallback_rom.c — VALIDATION-build fallback for
  * pp_call to an address with no C port (or pp_prefer_ports == 0): run the
  * ORIGINAL ROM code in the mipsi interpreter, on the same memory (gc_rdram ==
  * mipsi_mem), with an o32 argument setup. This is what lets the oracle diff
@@ -101,7 +101,7 @@ static int out_words(int n, const PPArg *args, u32 addr)
         if (k == 'd' || k == 'l') slot = (slot + 1) & ~1;
         if ((k == 'f' || k == 'd') && fp_ok && nf < 2) { nf++; slot += k == 'd' ? 2 : 1; continue; }
         fp_ok = 0;
-        slot += (k == 'd' || k == 'l') ? 2 : 1;
+        slot += k == 'd' || k == 'l' ? 2 : 1;
     }
     return slot > maxw ? slot : maxw;
 }

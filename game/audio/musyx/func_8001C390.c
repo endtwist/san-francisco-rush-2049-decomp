@@ -1,4 +1,4 @@
-/* gamecore/wave2/musyx/overrides/func_8001C390.c — HAND decompilation (MusyX engine residue).
+/* game/audio/musyx/func_8001C390.c — HAND decompilation (MusyX engine residue).
  *   function : func_8001C390   ROM addr 0x8001C390   size 60
  *   why      : the only C in the matching repo is a host-behaviour model (not a candidate);
  *              written from the disassembly (tools/port2/musyx/mdisasm.py func_8001C390).

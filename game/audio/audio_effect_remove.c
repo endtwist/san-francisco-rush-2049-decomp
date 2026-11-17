@@ -4,7 +4,7 @@
  *   subsystem: audio
  *   source   : SFRush2049-decomp/src/blob/audio_effect_remove.c (byte-matched; lock src/blob/audio_effect_remove.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/audio_effect_remove.c (see docs/058). */
+ * Hand fixes go in game/audio/audio_effect_remove.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_audio_effect_remove(void);
@@ -15,14 +15,14 @@ void pp_audio_effect_remove(void)
     {
         s16 i;
         pp_call_v(0x800BAAA0u, "", "audio_effect_apply", 0);
-        for ((i = (s16)(((s16)(0)))); (((s32)(i)) < 6); (i++))
+        for (i = 0; i < 6; i++)
             {
-                pp_st_f32(((((u32)(0x80153F28u))) + (u32)(i) * 4u), 0x0.0p+0f);
-                pp_st_f32(((((u32)(0x80153F48u))) + (u32)(i) * 4u), 0x0.0p+0f);
-                pp_st_f32(((((u32)(0x80153F68u))) + (u32)(i) * 4u), 0x0.0p+0f);
+                pp_st_f32(0x80153F28u + (u32)i * 4u, 0.0f);
+                pp_st_f32(0x80153F48u + (u32)i * 4u, 0.0f);
+                pp_st_f32(0x80153F68u + (u32)i * 4u, 0.0f);
             }
         pp_st_f32(0x80154190u, pp_ld_f32(0x801543CCu));
-        pp_st_s16(0x80154182u, ((s16)((-1))));
+        pp_st_s16(0x80154182u, -1);
     }
 }
 

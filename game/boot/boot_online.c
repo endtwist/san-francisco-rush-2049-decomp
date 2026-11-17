@@ -1,4 +1,4 @@
-/* gamecore/boot/boot_online.c — the ONLINE screens (NEW, not original behaviour;
+/* game/boot/boot_online.c — the ONLINE screens (NEW, not original behaviour;
  * docs/101 sec. 5 owner approved, docs/103). Opt-in: nothing here runs unless the
  * online option is on (boot_online_set(1) before boot_run: the app's "Online"
  * setting, the runner's --online). With the option off boot_online_install() does
@@ -414,8 +414,8 @@ static void row_pill(int i, f32 x, f32 y, f32 z, f32 scale, f32 ang, u32 alpha)
 static u32 edge_alpha(f32 y)
 {
     if (y > 140.0f || y < -160.0f) return 0;
-    if (y > 100.0f) return (u32)pp_f2i_u8(255.0f - (y - 100.0f) * 255.0f / 40.0f);
-    if (y < -120.0f) return (u32)pp_f2i_u8(255.0f - (-120.0f - y) * 255.0f / 40.0f);
+    if (y > 100.0f) return pp_f2i_u8(255.0f - (y - 100.0f) * 255.0f / 40.0f);
+    if (y < -120.0f) return pp_f2i_u8(255.0f - (-120.0f - y) * 255.0f / 40.0f);
     return 255;
 }
 static f32 g_rowy[MAXROWS], g_rowx[MAXROWS];
@@ -761,7 +761,7 @@ static void draw_lobby(void)
     for (int s = 0; s < 16; s++) {
         int col = s / 8, row = s % 8;
         s32 x = col == 0 ? 6 : 162;
-        int you = (g_room < 0) ? s == 0 : s == 1;
+        int you = g_room < 0 ? s == 0 : s == 1;
         int used = s < humans, open = s < maxp;
         cell(x, ty + row * rh, 152, rh - 1, 0, you ? 0x40 : 0, used ? 0x80 : 0x30, open ? 0xC0 : 0x60);
     }
@@ -770,7 +770,7 @@ static void draw_lobby(void)
     for (int s = 0; s < 16; s++) {
         int col = s / 8, row = s % 8;
         s32 x = col == 0 ? 6 : 162, y = ty + row * rh + 5;
-        int you = (g_room < 0) ? s == 0 : s == 1;
+        int you = g_room < 0 ? s == 0 : s == 1;
         int used = s < humans, open = s < maxp;
         snprintf(v, sizeof v, "%d", s + 1);
         colour(3); text_r(x + 13, y, hstr(v));
@@ -782,7 +782,7 @@ static void draw_lobby(void)
             snprintf(v, sizeof v, "CAR %d", you ? g_car + 1 : (s * 5 + 3) % 12 + 1);
             colour(1); text_at(x + 78, y, hstr(v));
             if (s == 0) { colour(C_YELLOW); text_r(x + 149, y, hstr("HOST")); continue; }
-            int rd = you ? g_ready : (s % 3 != 2);
+            int rd = you ? g_ready : s % 3 != 2;
             colour(rd ? C_GREEN : C_GREY); text_r(x + 149, y, hstr(rd ? "READY" : "WAIT"));
         } else if (ai) {
             colour(3); text_at(x + 18, y, hstr("AI DRIVER"));
@@ -876,7 +876,7 @@ static void main_menu_row5(void)
     /* row 5 enabled (as if the image's table byte were 1) and labelled ONLINE */
     pp_st_u8(0x803B65E4u + 5u, 1);
     u32 def = pp_ld_u32(0x8017A4ECu), tab = pp_ld_u32(0x8017A4F0u);
-    pp_st_u32(tab + (u32)pp_ld_u16(def + 0x28) * 4u + 5u * 4u, g_s_online);
+    pp_st_u32(tab + pp_ld_u16(def + 0x28) * 4u + 5u * 4u, g_s_online);
 }
 static int g_init;
 static void host_init(void)                 /* the host page, once the machine is powered on */

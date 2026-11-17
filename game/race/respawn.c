@@ -1,4 +1,4 @@
-/* gamecore/race/respawn.c — hand decompilation of the car reset / respawn
+/* game/race/respawn.c — hand decompilation of the car reset / respawn
  * caller func_800E543C (ROM 0x800E543C..0x800E56F7, 700 bytes), docs/066.
  *
  *   void race_car_reset(s32 action, s32 index)
@@ -125,7 +125,7 @@ void race_car_reset(s32 action_w, s32 index_w)
 
 static f32 u8f(u32 a)                       /* lbu; cvt.s.w; bgez / +2^32 */
 {
-    s32 v = (s32)pp_ld_u8(a);
+    s32 v = pp_ld_u8(a);
     f32 f = (f32)v;
     if (v < 0) f += 4294967296.0f;
     return f;
@@ -292,7 +292,7 @@ void race_respawn_place(u32 car)
         /* walk forward along the road from (node, idx) by the settle distance */
         pp_st_f32(car + 0x6C8, pp_ld_f32(car + 0x714));
         s32 mode = pp_ld_s32(G_MODE);
-        pp_st_f32(G_SETTLE, (mode == 5 || mode == 0 || mode == 1 || mode == 3 || mode == 2) ? pp_ld_f32(K_194) : 1.5f);
+        pp_st_f32(G_SETTLE, mode == 5 || mode == 0 || mode == 1 || mode == 3 || mode == 2 ? pp_ld_f32(K_194) : 1.5f);
         f32 gap = pp_ld_f32(car + 0x6C8) - pp_ld_f32(car + 0x6C0) + pp_ld_f32(G_SETTLE);
         s32 node = pp_ld_s32(o_node), idx = pp_ld_s32(o_idx);
         if (mode_is(mode, 1, 6, 4, 5) || pp_ld_s8(G_ARENA_ON) != 0) pp_st_s32(car + 0x6BC, 0);

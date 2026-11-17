@@ -94,7 +94,7 @@ static int run_case(u8 *B, u32 car, int w, const Case *c, int verbose, f32 *maxd
     if (verbose || (!ok && maxd))
         printf("  car%d w%d poly %4u/%4u bank %d/%d attr %04x/%04x grid %08X/%08X mat %s (maxdiff %.3g) surf %d h %.6f height %s (game h %.6f)\n",
                (int)((car - CAR_BASE) / CAR_STRIDE), w, poly, c->poly, bank, c->bank, attr, c->attr,
-               grid, c->gridOut, bits ? "EXACT" : "diff", md, (int)surf, out[1], hok ? "EXACT" : "diff", c->suspAold + c->suspCnew);
+               grid, c->gridOut, bits ? "EXACT" : "diff", md, surf, out[1], hok ? "EXACT" : "diff", c->suspAold + c->suspCnew);
     /* restore expected so later cars see an unmodified image */
     trk_w16(car + CAR_LAST_POLY + w * 2, c->poly);
     trk_w32(car + CAR_GRID_CACHE + w * 4, c->gridOut);
@@ -214,7 +214,7 @@ int main(int argc, char **argv)
         }
         fclose(f);
         printf("fixture: %d/%d wheel queries exact\n", okc, total);
-        return (okc == total && total > 0) ? 0 : 1;
+        return okc == total && total > 0 ? 0 : 1;
     }
     fprintf(stderr, "bad args\n");
     return 2;

@@ -1,7 +1,7 @@
-/* gamecore/race/test/oracle_hand.c — ROM-vs-C differential oracle for the
+/* game/race/test/oracle_hand.c — ROM-vs-C differential oracle for the
  * racebattle hand ports that have no generated port (docs/064).
  *
- * Same method as the shared driver gamecore/ported/rt/oracle.c (docs/059),
+ * Same method as the shared driver game/runtime/oracle.c (docs/059),
  * reduced to what these functions need:
  *   - one memory: gc_rdram == mipsi_mem, pp_scratch right above it;
  *   - REF  = the ROM function in mipsi on the (perturbed) real state;
@@ -152,7 +152,7 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
     mipsi_cov = NULL; mipsi_cov_n = 0;
     if (rr) { t->invalid++; printf("INVALID %s line %d: REF fault %s\n", t->name, lineno, c.fault_msg); return; }
     memcpy(g_ref, mipsi_mem, PP_MEM_SIZE);
-    u32 ref_v0 = t->retcmp == 2 ? (u32)c.f[0] : (u32)c.r[2];   /* retcmp 2: f32 result in f0 (docs/066) */
+    u32 ref_v0 = t->retcmp == 2 ? c.f[0] : (u32)c.r[2];   /* retcmp 2: f32 result in f0 (docs/066) */
     long changed = 0;
     for (u32 i = 0; i < GC_RDRAM_SIZE; i++) changed += g_ref[i] != g_snap[i];
 
@@ -170,10 +170,10 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
     if (!cf && nd == 0 && !rvd) {
         t->pass++; t->changed += changed; if (changed) t->writes++;
         if (t->retcmp) { if (t->nret++ && ref_v0 != t->ret0) t->rvary = 1; if (t->nret == 1) t->ret0 = ref_v0; }
-        if (g_verbose) printf("  ok   %s line %d: ROM changed %ld bytes, %llu ROM insns\n", t->name, lineno, changed, (unsigned long long)c.icount);
+        if (g_verbose) printf("  ok   %s line %d: ROM changed %ld bytes, %llu ROM insns\n", t->name, lineno, changed, c.icount);
     } else {
         t->fail++;
-        if (rvd) printf("FAIL %s line %d: return value ref 0x%08X c 0x%08X\n", t->name, lineno, ref_v0, (u32)c_v0);
+        if (rvd) printf("FAIL %s line %d: return value ref 0x%08X c 0x%08X\n", t->name, lineno, ref_v0, c_v0);
         if (!nd && !cf) return;
         printf("FAIL %s line %d (%s%s%s): %s%ld bytes differ, first 0x%08X snap/ref/c %02X/%02X/%02X\n", t->name, lineno, dump,
                pokes ? " " : "", pokes ? pokes : "", cf ? "C fault: " : "", nd, 0x80000000u | first,
@@ -201,7 +201,7 @@ static int pure_rom(const Target *t)
         if ((op >= 0x28 && op <= 0x2F) || op == 0x38 || op == 0x39 || op == 0x3C || op == 0x3D || op == 0x3F)
             if (base != 29) return 0;                                   /* store, not sp-relative */
         if (op == 3 || (op == 0 && (w & 0x3F) == 9)) return 0;          /* jal / jalr */
-        if (op == 2) { u32 tg = (0x80000000u | (o & 0xF0000000u)) | ((w & 0x03FFFFFFu) << 2);
+        if (op == 2) { u32 tg = 0x80000000u | (o & 0xF0000000u) | ((w & 0x03FFFFFFu) << 2);
                        if (tg < t->addr || tg >= t->addr + t->size) return 0; }   /* j out */
     }
     return 1;

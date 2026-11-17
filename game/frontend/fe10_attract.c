@@ -1,11 +1,11 @@
-/* gamecore/frontend/fe10_attract.c — main image: the keyframe-animation task
+/* game/frontend/fe10_attract.c — main image: the keyframe-animation task
  * 0x800C0AC0 of animated scene objects (reached on the title / attract state 8
  * through the object task list) and its two statics 0x800C00E0 / 0x800C04CC,
  * hand-ported 1:1 from the ROM disassembly (tools/playable/mdis.py 0x800C0AC0
  * fn --dump dumps/load10/emu/menu.bin.gz), lane fedraw (docs/076 sec. 11).
  * Every ROM store and call is kept, in ROM order; every value is read from
  * the mirror (no ROM data compiled in). Registered (origin 'h') through
- * gamecore/ported/hand/fe10_adapters.c.
+ * game/frontend/fe10_adapters.c.
  *
  * Interface. 0x800C0AC0 (frame 0xF8) is the function word +0xC of the
  * 0x30-byte object-type records 0x80117530 + 0x30 * type; the object set-up
@@ -365,7 +365,7 @@ void att_pos(u32 e)
     pp_st_f32(w + 4, b);
     pp_st_f32(w + 8, pp_ld_f32(w + 8) * sp);
     for (u32 i = 0; i < 3; i++)
-        pp_st_f32(w + 4 * i, (f32)pp_f2i_s32((f64)(pp_ld_f32(w + 4 * i) * 32.0f)) * 0.03125f);
+        pp_st_f32(w + 4 * i, (f32)pp_f2i_s32(pp_ld_f32(w + 4 * i) * 32.0f) * 0.03125f);
     pp_st_f32(e + 0x38, pp_ld_f32(w) + pp_ld_f32(kr));
     pp_st_f32(e + 0x3C, pp_ld_f32(w + 4) + pp_ld_f32(kr + 4));
     pp_st_f32(e + 0x40, pp_ld_f32(w + 8) + pp_ld_f32(kr + 8));
@@ -501,5 +501,5 @@ static const PPPortInfo at_800C04CC = { "att_pos", 0x800C04CCu, "i", 'v', 32, t_
  * the ROM computes the next frame t9 + 1 as 32 bits (0x8000) and compares it with slt, so it resets the counter
  * and leaves the colour table 0x8012E714 + 0x44 * slot alone; rf_anim.c truncated it to 16 bits (-0x8000), kept
  * counting and wrote the colour table (0x80130EA8: ROM 0x30, rf_anim.c 0x00). This port passed the raceframe set too
- * (gamecore/race/rftest: 2690 / 1253 / 1525 cases), so rf_anim.c was deleted and rftest runs this file (docs/082 sec. 1.4). */
+ * (game/race/rftest: 2690 / 1253 / 1525 cases), so rf_anim.c was deleted and rftest runs this file (docs/082 sec. 1.4). */
 const PPPortInfo *const fe10_attract_entries[] = { &at_800C0AC0, &at_800C00E0, &at_800C04CC, NULL };

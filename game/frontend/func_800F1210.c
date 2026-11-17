@@ -6,9 +6,9 @@
  *              case bodies (first switch cases 3-5, second switch 1-5 absent).
  *   IPA      : `mode` arrives in $s2 (tools/port2/loop/argmaps.txt); slot_state_setup
  *              (0x800B4200) takes its argument in $s2 and func_800F0F44 in $fp
- *              (IPA maps in gamecore/wave2/loop/test/ipa_maps.txt).
+ *              (IPA maps in game/tests/oracle_loop/test/ipa_maps.txt).
  *   jump tables: 0x801245B8 (old mode 1..5), 0x801245CC (new mode 0..5).
- * Bar: behavioural identity with the ROM (gamecore/wave2/loop/test.sh oracle). */
+ * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
 #include "pp_rt.h"
 
 #define W2_CUR      0x80140B20u   /* current screen mode */
@@ -45,10 +45,10 @@ static void w2_wait(f32 t) { pp_call_v(0x800014F0u, "f", "func_800014F0", 1, pp_
 /* per-player boxes: rect table 0x801148E8 + layout*48 + i*12 - 48 */
 static void w2_player_boxes(void)
 {
-    for (s32 i = 0; i < (s32)pp_ld_s16(W2_NPLAYERS); i++) {
+    for (s32 i = 0; i < pp_ld_s16(W2_NPLAYERS); i++) {
         u32 slot = 0x80149418u + (u32)i * 4u;
         if (pp_ld_u32(slot) != 0) continue;
-        u32 r = 0x801148E8u + (u32)((s32)pp_ld_s16(0x80151AD0u) * 48) + (u32)(i * 12) - 0x30u;
+        u32 r = 0x801148E8u + (u32)(pp_ld_s16(0x80151AD0u) * 48) + (u32)(i * 12) - 0x30u;
         s32 x = pp_ld_s16(r), y = pp_ld_s16(r + 2), w = pp_ld_s16(r + 4), h = pp_ld_s16(r + 6);
         pp_st_u32(slot, w2_box(x, y, w + x, h + y));
     }
@@ -79,7 +79,7 @@ void pp_func_800F1210(s32 mode)
     switch (cur) {                                   /* tear down the old mode */
     case 1:
     case 3:
-        for (s32 i = 0; i < (s32)pp_ld_s16(W2_NPLAYERS); i++) w2_clear(0x80149418u + (u32)i * 4u);
+        for (s32 i = 0; i < pp_ld_s16(W2_NPLAYERS); i++) w2_clear(0x80149418u + (u32)i * 4u);
         break;
     case 2:
         w2_clear(0x80146208u);
@@ -141,8 +141,8 @@ void pp_func_800F1210(s32 mode)
         if (pp_ld_u32(s) == 0) {
             w2_lock(0xD);
             u32 g = 0x8017A4E0u;
-            u32 tab = pp_ld_u32(g + 0x10) + (u32)pp_ld_u16(pp_ld_u32(g + 0xC) + 0x36) * 4u;
-            u32 obj = pp_ld_u32(tab + (u32)((s32)pp_ld_s8(0x801148D0u) * 4));
+            u32 tab = pp_ld_u32(g + 0x10) + pp_ld_u16(pp_ld_u32(g + 0xC) + 0x36) * 4u;
+            u32 obj = pp_ld_u32(tab + (u32)(pp_ld_s8(0x801148D0u) * 4));
             pp_st_u32(s, w2_title(obj));
         }
         if (pp_ld_u32(s + 4) == 0)

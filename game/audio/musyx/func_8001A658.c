@@ -1,4 +1,4 @@
-/* gamecore/wave2/musyx/overrides/func_8001A658.c — HAND decompilation (MusyX per-voice update).
+/* game/audio/musyx/func_8001A658.c — HAND decompilation (MusyX per-voice update).
  *   function : func_8001A658   ROM addr 0x8001A658   size 2812
  *   why      : no C anywhere in the matching repo (m2c draft unusable: lwl/lwr pairs); written
  *              from the disassembly (tools/port2/musyx/mdisasm.py func_8001A658), block by block.
@@ -46,7 +46,7 @@ static u32 lfo(u32 ph_addr, u32 period)
     pp_st_u32(ph_addr, ph);
     ph = pp_ld_u32(ph_addr);
     u32 a0 = pp_div_u32(pp_rem_u32(ph, period) << 4, period >> 8) & 0xFFFF;
-    return (u32)pp_call_i(0x8001E7BCu, "i", "func_8001E7BC", 1, pp_ai(a0));
+    return pp_call_i(0x8001E7BCu, "i", "func_8001E7BC", 1, pp_ai(a0));
 }
 
 /* ramp: dst = target - (time >> 8) * rate, clamped 0..0x7F0000 (unsigned upper test) */
@@ -96,7 +96,7 @@ void pp_func_8001A658(void)
             pp_st_u32(s2 + 0x6C, ph);
             ph = pp_ld_u32(s2 + 0x6C);
             u32 a0 = pp_div_u32(pp_rem_u32(ph, per) << 4, per >> 8) & 0xFFFF;
-            pp_st_u32(s2 + 0x74, (u32)pp_call_i(0x8001E7BCu, "i", "func_8001E7BC", 1, pp_ai(a0)));
+            pp_st_u32(s2 + 0x74, pp_call_i(0x8001E7BCu, "i", "func_8001E7BC", 1, pp_ai(a0)));
         }
         /* two step counters */
         for (u32 a0 = 0; a0 != 2; a0++) {
@@ -152,7 +152,7 @@ void pp_func_8001A658(void)
         {
             u32 v0 = pp_ld_u32(s2 + 0x28);
             if (v0 != 0) {
-                pp_st_u32(s2 + 0x28, v0 - (u32)pp_ld_u16(s2 + 0x2C) * TICK());
+                pp_st_u32(s2 + 0x28, v0 - pp_ld_u16(s2 + 0x2C) * TICK());
                 if ((s32)pp_ld_u32(s2 + 0x28) < 0)
                     pp_st_u32(s2 + 0x28, 0);
             }
@@ -167,7 +167,7 @@ void pp_func_8001A658(void)
             }
         }
         /* pitch */
-        s1 = (s32)((u32)pp_ld_u16(s2 + 0x50) << 16) + ((s32)pp_ld_s8(s2 + 0xC0) << 16) / 100;
+        s1 = (s32)((u32)pp_ld_u16(s2 + 0x50) << 16) + (pp_ld_s8(s2 + 0xC0) << 16) / 100;
         s0 = pp_ld_u32(s2 + 0x24);
         {
             u32 pb;
@@ -176,7 +176,7 @@ void pp_func_8001A658(void)
                 if (pp_ld_u8(s2 + 0x4A) == 0xFF) {
                     have = 0;
                 } else {
-                    pb = (u32)pp_call_i(0x80021488u, "i", "func_80021488", 1, pp_ai(s2));
+                    pb = pp_call_i(0x80021488u, "i", "func_80021488", 1, pp_ai(s2));
                     pp_st_u8(s2 + 0xB8, (u8)(pb >> 8));
                     pp_st_u8(s2 + 0xB9, (u8)pb);
                     s0 = pp_ld_u32(s2 + 0x24);
@@ -187,16 +187,16 @@ void pp_func_8001A658(void)
             if (have && pb != 0x2000u) {
                 s32 d = (s32)(pb - 0x2000u);
                 if (d >= 0)
-                    s1 += (s32)(((u32)pp_ld_u8(s2 + 0x6B) * (u32)d) << 3);
+                    s1 += (s32)((pp_ld_u8(s2 + 0x6B) * (u32)d) << 3);
                 else
-                    s1 += (s32)(((u32)pp_ld_u8(s2 + 0x6A) * (u32)d) << 3);
+                    s1 += (s32)((pp_ld_u8(s2 + 0x6A) * (u32)d) << 3);
             }
         }
         if (s0 & 0x4000u) {
-            u32 a1v = ((u32)pp_ld_u8(s2 + 0x78) << 8) + (u32)(((s32)pp_ld_u8(s2 + 0x79) << 8) / 100);
+            u32 a1v = ((u32)pp_ld_u8(s2 + 0x78) << 8) + (u32)((pp_ld_u8(s2 + 0x79) << 8) / 100);
             u32 v1;
             if ((s0 & 0x8000u) && pp_ld_u8(s2 + 0x4A) != 0xFF) {
-                u32 m = (u32)pp_call_i(0x800214C8u, "i", "func_800214C8", 1, pp_ai(s2));
+                u32 m = pp_call_i(0x800214C8u, "i", "func_800214C8", 1, pp_ai(s2));
                 v1 = (u32)((s32)((u32)((s32)m >> 7) * pp_ld_u32(s2 + 0x74)) >> 7);
             } else {
                 v1 = pp_ld_u32(s2 + 0x74);
@@ -204,11 +204,11 @@ void pp_func_8001A658(void)
             s1 += (s32)(a1v * v1) >> 4;
         }
         {
-            u32 p = (u32)pp_call_i(0x80019AD4u, "ii", "func_80019AD4", 2, pp_ai(s2), pp_ai((u32)s1));
-            p = (u32)pp_call_i(0x8001A5D8u, "ii", "func_8001A5D8", 2, pp_ai(s2), pp_ai(p));
+            u32 p = pp_call_i(0x80019AD4u, "ii", "func_80019AD4", 2, pp_ai(s2), pp_ai((u32)s1));
+            p = pp_call_i(0x8001A5D8u, "ii", "func_8001A5D8", 2, pp_ai(s2), pp_ai(p));
             p = p + pp_ld_u32(s2 + 0x40) + pp_ld_u32(s2 + 0x44);
             if (pp_ld_u8(s2 + 0x4A) != 0xFF)
-                p = ((u32)pp_call_i(0x800214A8u, "i", "func_800214A8", 1, pp_ai(s2)) * (p >> 16)) >> 13;
+                p = (pp_call_i(0x800214A8u, "i", "func_800214A8", 1, pp_ai(s2)) * (p >> 16)) >> 13;
             else
                 p = p >> 16;
             pp_call_v(0x80014A0Cu, "ii", "func_80014A0C", 2, pp_ai((u32)s6), pp_ai(p & 0xFFFF));
@@ -225,7 +225,7 @@ void pp_func_8001A658(void)
         }
         /* volume chain */
         {
-            u32 g = 0x8004F300u + (u32)pp_ld_u8(s2 + 0xBE) * 0x28u;
+            u32 g = 0x8004F300u + pp_ld_u8(s2 + 0xBE) * 0x28u;
             u32 m = 0x8004F300u + (pp_ld_u8(s2 + 0x4C) ? 0x16u : 0x15u) * 0x28u;
             u32 v1, a0;
             vol = (s32)((u32)((s32)pp_ld_u32(g + 0x18) >> 16) * (u32)((s32)pp_ld_u32(s2 + 0x30) >> 7));
@@ -234,36 +234,36 @@ void pp_func_8001A658(void)
             vol = (s32)((u32)((s32)pp_ld_u32(m) >> 16) * (u32)(vol >> 7));
             v1 = pp_ld_u8(s2 + 0x2F);
             if (v1 != 0xFF)
-                vol = (s32)((u32)pp_ld_u8(0x8004F2B8u + v1) * (u32)(vol >> 7));
+                vol = (s32)(pp_ld_u8(0x8004F2B8u + v1) * (u32)(vol >> 7));
             a0 = pp_ld_u8(s2 + 0x4A);
             a1 = a0;
             if (pp_ld_u8(0x8004F2F8u) == 0) {
                 if (a0 == 0xFF) {
                     a3 = 0;
                 } else {
-                    vol = (s32)((u32)((s32)(u32)pp_call_i(0x80021428u, "i", "func_80021428", 1, pp_ai(s2)) >> 7) * (u32)(vol >> 7));
+                    vol = (s32)((u32)((s32)pp_call_i(0x80021428u, "i", "func_80021428", 1, pp_ai(s2)) >> 7) * (u32)(vol >> 7));
                     if (s1 != 0x800000) {
-                        s32 pn = (s32)(u32)pp_call_i(0x80021448u, "i", "func_80021448", 1, pp_ai(s2));
+                        s32 pn = (s32)pp_call_i(0x80021448u, "i", "func_80021448", 1, pp_ai(s2));
                         s1 = (s32)((u32)s1 + ((u32)((pn >> 7) - 0x40) << 16));
                         if (s1 < 0)
                             s1 = 0;
                         else
                             s1 = CLAMP7F(s1);
                     }
-                    a3 = (u32)pp_call_i(0x80021468u, "i", "func_80021468", 1, pp_ai(s2)) << 9;
+                    a3 = pp_call_i(0x80021468u, "i", "func_80021468", 1, pp_ai(s2)) << 9;
                     a3 = (u32)CLAMP7F(a3);
                 }
             } else {
                 if (a0 != 0xFF)
-                    vol = (s32)((u32)((s32)(u32)pp_call_i(0x80021428u, "i", "func_80021428", 1, pp_ai(s2)) >> 7) * (u32)(vol >> 7));
+                    vol = (s32)((u32)((s32)pp_call_i(0x80021428u, "i", "func_80021428", 1, pp_ai(s2)) >> 7) * (u32)(vol >> 7));
                 s1 = 0x400000;
             }
             v1 = 0;
             if (a1 != 0xFF) {
-                s32 x = (s32)(u32)pp_call_i(0x80021528u, "i", "func_80021528", 1, pp_ai(s2));
+                s32 x = (s32)pp_call_i(0x80021528u, "i", "func_80021528", 1, pp_ai(s2));
                 s32 y = (s32)((u32)(x >> 7) * (u32)vol) >> 7;
                 y = CLAMP7F(y);
-                y = (s32)((u32)(y >> 7) * (u32)pp_ld_u8(s2 + 0x99));
+                y = (s32)((u32)(y >> 7) * pp_ld_u8(s2 + 0x99));
                 y = CLAMP7F(y);
                 y = (s32)(((u32)pp_ld_u8(s2 + 0x9A) << 16) + (u32)y);
                 v1 = (u32)CLAMP7F(y);
@@ -279,7 +279,7 @@ void pp_func_8001A658(void)
     next:
         s6++;
         s2 += 0x1A0;
-    } while (s6 < (s32)pp_ld_u8(0x8004FA18u));
+    } while (s6 < pp_ld_u8(0x8004FA18u));
 groups:
     for (u32 s0 = 0x8004F300u; s0 != 0x8004F800u; s0 += 0x28) {
         u32 v1 = pp_ld_u32(s0 + 0xC);

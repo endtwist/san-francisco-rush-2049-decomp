@@ -4,7 +4,7 @@
  *   subsystem: audio
  *   source   : SFRush2049-decomp/src/blob/func_800B0580.c (byte-matched; lock src/blob/func_800B0580.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800B0580.c (see docs/058). */
+ * Hand fixes go in game/memory/func_800B0580.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_800B0580(void);
@@ -14,21 +14,21 @@ void pp_func_800B0580(void)
 {
     {
         u32 n;
-        while ((pp_ld_u32((0x80155220u + 16 /*Pool.head*/)) != ((u32)(0))))
+        while (pp_ld_u32(0x80155220u + 16 /*Pool.head*/) != 0)
             {
-                (n = (u32)(pp_ld_u32((0x80155220u + 16 /*Pool.head*/))));
-                pp_call_v(0x8008D0C0u, "i", "func_8008D0C0", 1, pp_ai((u32)(pp_ld_u32((n + 12 /*Node.data*/)))));
-                pp_call_v(0x800AFA84u, "ii", "func_800AFA84", 2, pp_ai((u32)(0x80155220u)), pp_ai((u32)(n)));
+                n = pp_ld_u32(0x80155220u + 16 /*Pool.head*/);
+                pp_call_v(0x8008D0C0u, "i", "func_8008D0C0", 1, pp_ai(pp_ld_u32(n + 12 /*Node.data*/)));
+                pp_call_v(0x800AFA84u, "ii", "func_800AFA84", 2, pp_ai(0x80155220u), pp_ai(n));
             }
         {
-            pp_st_u32((0x80155220u + 12 /*Pool.mem*/), ((u32)(0x80155B30u)));
-            pp_st_s32((0x80155220u + 4 /*Pool.count*/), (100));
-            pp_st_s32((0x80155220u + 8 /*Pool.size*/), (36));
-            pp_st_u8((0x80155220u + 0 /*Pool.flag*/), ((u8)((1))));
+            pp_st_u32(0x80155220u + 12 /*Pool.mem*/, 0x80155B30u);
+            pp_st_s32(0x80155220u + 4 /*Pool.count*/, 100);
+            pp_st_s32(0x80155220u + 8 /*Pool.size*/, 36);
+            pp_st_u8(0x80155220u + 0 /*Pool.flag*/, 1);
         }
         ;
-        pp_call_v(0x800B04D0u, "i", "pool_linked_list_init", 1, pp_ai((u32)(0x80155220u)));
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai((u32)(((u32)(0x80155290u)))), pp_ai((u32)(0)), pp_ai((u32)(((u32)(2208)))));
+        pp_call_v(0x800B04D0u, "i", "pool_linked_list_init", 1, pp_ai(0x80155220u));
+        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(0x80155290u), pp_ai(0), pp_ai(2208));
     }
 }
 

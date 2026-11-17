@@ -3,7 +3,7 @@
  * Source: main segment, disassembled with tools/track/trkdis.py from the
  * race-resident RAM image (identical bytes to the inflated main module).
  * Every float op mirrors the MIPS single-precision op order (build with
- * -ffp-contract=off). Validation: gamecore/track/test.sh (test_collision.c)
+ * -ffp-contract=off). Validation: game/track/test.sh (test_collision.c)
  * re-runs the query for every wheel of every car in race RDRAM dumps and
  * compares against what the game itself wrote (see docs/044).
  */
@@ -24,9 +24,9 @@ static void vert(u32 idx, f32 v[3])
     const f32 k = 0.03125f;                    /* lui 0x3D00 */
     u32 a = trk_r32(TRK_G_VERTS) + idx * 8;
     u16 w = trk_r16(a + 6);
-    v[0] = (f32)(s32)(trk_rs16(a + 0) * 32 + ((w & 0x7C00) >> 10)) * k;
-    v[1] = (f32)(s32)(trk_rs16(a + 2) * 32 + ((w & 0x03E0) >> 5)) * k;
-    v[2] = (f32)(s32)(trk_rs16(a + 4) * 32 + (w & 0x001F)) * k;
+    v[0] = (f32)(trk_rs16(a + 0) * 32 + ((w & 0x7C00) >> 10)) * k;
+    v[1] = (f32)(trk_rs16(a + 2) * 32 + ((w & 0x03E0) >> 5)) * k;
+    v[2] = (f32)(trk_rs16(a + 4) * 32 + (w & 0x001F)) * k;
 }
 
 /* ---- 0x800A61B0 ---------------------------------------------------------- */
@@ -43,9 +43,9 @@ u32 trk_grid_descend(u32 node, s16 x, s16 z, s16 *quadrant)
 {
     u32 base = trk_r32(TRK_G_GRID_BASE);
     for (;;) {
-        s32 sx = (s32)trk_rs16(node + 4) + trk_rs16(node + 6);
+        s32 sx = trk_rs16(node + 4) + trk_rs16(node + 6);
         if (sx < 0) sx += 1;
-        s32 sz = (s32)trk_rs16(node + 8) + trk_rs16(node + 10);
+        s32 sz = trk_rs16(node + 8) + trk_rs16(node + 10);
         if (sz < 0) sz += 1;
         s16 q = 1;
         if (x < (sx >> 1)) q = 0;
@@ -145,7 +145,7 @@ s32 trk_edge_near(const f32 e[3], const f32 p[3], f32 tmp[3], f32 tol)
         tmp[2] = e[2] * t - p[2];
     }
     f32 d2 = tmp[2] * tmp[2] + tmp[0] * tmp[0];
-    return (tol <= d2) ? 0 : 1;
+    return tol <= d2 ? 0 : 1;
 }
 
 /* ---- 0x800C3AD0 ----------------------------------------------------------
@@ -257,7 +257,7 @@ static u32 seg_addr(u16 seg, u32 *next)
 {
     u32 base = trk_r32(TRK_G_SEGS);
     u16 count = trk_r16(trk_r32(TRK_G_SEGCOUNT_P));
-    u32 nx = ((s32)seg + 1 < (s32)count) ? (u32)seg + 1 : 0;
+    u32 nx = seg + 1 < count ? (u32)seg + 1 : 0;
     *next = base + nx * TRK_SEG_SIZE;
     return base + (u32)seg * TRK_SEG_SIZE;
 }
@@ -458,6 +458,6 @@ void trk_wheel_ground(u32 car, const f32 pt[3], f32 out[3], s32 *surf, f32 mat[9
          * game mode [0x8014A110]; calls ovl 0x803914B4, 0x800C54F0 (car reset /
          * splash) and sound 0x80092360(0x15,..). Not decompiled yet. */
         static int warned;
-        if (!warned) { warned = 1; fprintf(stderr, "STUB: track wheel special surface %d (0x800C6F20) not decompiled\n", (int)*surf); }
+        if (!warned) { warned = 1; fprintf(stderr, "STUB: track wheel special surface %d (0x800C6F20) not decompiled\n", *surf); }
     }
 }

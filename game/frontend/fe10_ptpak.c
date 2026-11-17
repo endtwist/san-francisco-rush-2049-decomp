@@ -1,10 +1,10 @@
-/* gamecore/frontend/fe10_ptpak.c — lane b13a "playthrough" (docs/095): the CONTROLLER PAK manager screen
+/* game/frontend/fe10_ptpak.c — lane b13a "playthrough" (docs/095): the CONTROLLER PAK manager screen
  * (front-end overlay ovl1, image A, game state 0x04000000; entered by holding START at power-on, docs/083
  * sec. 7.2 / docs/084 sec. 3a) and four main-image functions the game enters on the ghost / pak / cheat /
  * reset paths. Hand-ported 1:1 from the ROM disassembly (tools/playable/mdis.py ADDR fn, dumps/b13a/dis/ADDR.s);
  * every ROM store and call kept in ROM order, every value read from the mirror, no ROM data compiled in
  * (jump tables 0x803B9508 / 0x803B9834 are `switch`es on the same index, their targets read from the code).
- * Registered through gamecore/ported/hand/playthru_adapters.c (overlay ones origin 'A', main image 'h').
+ * Registered through game/frontend/playthru_adapters.c (overlay ones origin 'A', main image 'h').
  *
  * Pak-manager words (ovl1 .bss): s32 0x803B9BB0 page (0 controller list, 1 note list, 2 delete confirm,
  * 3 / 4 message pages), s32 0x803B9BB4 note slots (8), s8 0x803B9BB8 confirm flag, s16 0x803B9BBA selected
@@ -530,7 +530,7 @@ void ghost_race_setup_port(void)
                     } else {
                         u32 s0 = pp_ld_u32(s2 + 0x4C);
                         CI(0x80007270u, "iii", "osRecvMesg", 3, A(0x80152770u), A(0), A(1));
-                        /* heap free (buffer, tag): C args map to ROM a1, a2 (gamecore/ported/test/ipa_maps.txt);
+                        /* heap free (buffer, tag): C args map to ROM a1, a2 (game/tests/oracle/test/ipa_maps.txt);
                          * passing (0, s0) freed address 0 in production (ghost race fault at 0x1C, batch 14) */
                         CV(0x80095FD8u, "ii", "audio_reverb_update", 2, A(s0), A(0));
                         CI(0x800075E0u, "iii", "osSendMesg", 3, A(0x80152770u), A(0), A(0));
@@ -1029,7 +1029,7 @@ void mines_object_hit(u32 a0)
     v1 = pp_ld_u32(fp + 0x84);
     p = pp_ld_u32(fp + 0x44);
     u32 a2 = pp_ld_u32(fp + 0x40);
-    f32 add = (kind == 0x153 || kind == 0xED) ? 1.0f : 2.0f;
+    f32 add = kind == 0x153 || kind == 0xED ? 1.0f : 2.0f;
     pp_st_f32(p + 4, pp_ld_f32(p + 4) + add);
     pp_st_f32(a2 + 4, 12.0f);
     pp_st_f32(a2, 0.0f);

@@ -1,4 +1,4 @@
-/* gamecore/wave2/musyx/overrides/func_8002C5E0.c — HAND decompilation (MusyX engine residue).
+/* game/libultra/func_8002C5E0.c — HAND decompilation (MusyX engine residue).
  *   function : func_8002C5E0   ROM addr 0x8002C5E0   size 28
  *   why      : no C anywhere; the first loud stub the decompiled audio path hits when it runs
  *              natively (tools/audio/native, docs/063 sec. 8); written from the disassembly:

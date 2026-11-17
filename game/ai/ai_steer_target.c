@@ -1,4 +1,4 @@
-/* gamecore/ai/ai_steer_target.c — 0x800E398C (2396 bytes): AI steering
+/* game/ai/ai_steer_target.c — 0x800E398C (2396 bytes): AI steering
  * target and target speed, with traffic avoidance (docs/067). IPA in the
  * ROM: car index in s7 (s16). Called by the AI driver 0x800E4B58.
  *

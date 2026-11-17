@@ -1,4 +1,4 @@
-/* gamecore/wave2/musyx/overrides/func_80023E9C.c — HAND decompilation (MusyX engine residue).
+/* game/audio/musyx/func_80023E9C.c — HAND decompilation (MusyX engine residue).
  *   function : func_80023E9C   ROM addr 0x80023E9C   size 2796
  *   what     : the MusyX SoundMacro interpreter, one voice per call (a0 = voice record).
  *              1. start/stop requests in flags +0x24: bit 0 -> func_80014AF0(voice id),

@@ -1,4 +1,4 @@
-/* gamecore/boot/boot.h — the game boots from its OWN decompiled spine on the
+/* game/boot/boot.h — the game boots from its OWN decompiled spine on the
  * host (docs/072). The host provides only hardware:
  *   - power-on: the IPL3 copy (the boot segment's data sections from the
  *     resources folder, docs/074) and the boot-info words at 0x80000300 (boot_res.c)

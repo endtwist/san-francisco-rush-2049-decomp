@@ -1,11 +1,11 @@
-/* gamecore/race/race_load.c — hand ports on the race-load path (snapfree lane,
+/* game/race/race_load.c — hand ports on the race-load path (snapfree lane,
  * docs/075): the code the ROM runs between the car-select confirm (request
  * 0x40000) and the first race frame, where the production build had a port
  * that cannot run under the threaded boot.
  *
  * 0x800A5BB8 (registry label "tire_compound_set"; it is the resource-slot
  * reset of every state change into a race / the front end): the generated port
- * `gamecore/wave2/vehicle/gen/tire_compound_set.c` translates the ROM's
+ * `game/race/tire_compound_set.c` translates the ROM's
  * busy-wait on the gfx task count (800A5C14..800A5C30: `lh t6,(v0); beqz;
  * lh t7; bnel t7,zero,self; lh t7`) as an empty C loop. On the N64 the game
  * thread spins there while the scheduler / RSP finish the in-flight task; on the
@@ -205,7 +205,7 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
     }
     if (pp_ld_s8(VT + 0) != 0) return 1;
     pp_st_u8(VT + 0, 1);
-    pp_call_v(0x800BB834u, "i", "camera_lerp_position", 1, pp_ai((u32)(s32)(s16)pp_ld_s16(sp + 0xAA)));
+    pp_call_v(0x800BB834u, "i", "camera_lerp_position", 1, pp_ai((u32)(s32)pp_ld_s16(sp + 0xAA)));
     pp_call_v(0x800BB69Cu, "", "camera_reset", 0);
     u32 ent = 0x8011A924u + (u32)pp_ld_s32(sp + 0xA8) * 4u;
     pp_st_s16(0x80149D90u, -1);   /* 800BC0A4: lui 0x8015 + -0x6270 (load10: was 0x80159D90) */
@@ -311,12 +311,12 @@ void race_load_ghosts(void)
             rl_memcpy(s0 + 0x28, RL_LW(RL_LW(s4 + 0x48)) + 0xC, 8);
             pp_st_u8(s0 + 9, (u8)pp_call_i(0x800CDDE8u, "i", "func_800CDDE8", 1, pp_ai(RL_LW(s4 + 0x48))));
             u32 prof = RL_LW(RL_LW(RL_LW(RL_LW(s4 + 0x48)) + 0x2C));
-            rl_memcpy(s0 + 0xA, prof + (u32)pp_ld_u8(s6 + 1) * 16u + 0x744, 0xC);
+            rl_memcpy(s0 + 0xA, prof + pp_ld_u8(s6 + 1) * 16u + 0x744, 0xC);
             pp_st_u8(s0 + 8, pp_ld_u8(s6 + 1));
             pp_st_f32(s0 + 0x34, pp_ld_f32(0x8002AFB8u));
             if (pp_ld_s8(0x80114650u) == 0) {
                 f32 f6 = pp_ld_f32(0x80111754u + (u32)pp_ld_s8(0x8014978Cu) * 4u);
-                f32 f4 = (f32)((f64)f6 + 10.0);
+                f32 f4 = (f32)(f6 + 10.0);
                 s32 t = pp_f2i_s32(f4 * pp_ld_f32(0x8002AFB4u));
                 pp_st_u32(s0 + 0x54, (u32)t);
                 pp_st_u32(s0 + 0x4C, pp_call_i(0x80097470u, "ii", "arena_alloc", 2, pp_ai(0), pp_ai((u32)(t * 3))));
@@ -412,7 +412,7 @@ s32 race_load_cmp_name4(u32 a, u32 b)
 /* ---- 0x80096130 resource slot release -------------------------------------
  * Called for every loaded slot by 0x800A5BB8 above and by the state change's
  * pre-process 0x800CA300 (wheel_setup_initial path) on the way into the race.
- * The wave-2 musyx override (gamecore/wave2/musyx/overrides/func_80096130.c)
+ * The wave-2 musyx override (game/memory/func_80096130.c)
  * has the same empty-C-loop translation of the ROM's gfx-task busy-wait
  * (80096164..80096188), which never ends on the host when a task is in flight
  * (seen on the SELECT TRACK -> 0x40000 transition). ROM order: slot s =

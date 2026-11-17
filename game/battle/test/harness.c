@@ -66,15 +66,15 @@ static void cov_report(const uint8_t *mem)
                 uint32_t pa = a - 4;
                 uint32_t prev = (uint32_t)mem[pa] << 24 | mem[pa + 1] << 16 | mem[pa + 2] << 8 | mem[pa + 3];
                 int d = 0;
-                if ((prev >> 26) == 0x0C && (prev & 0xFFFF) == 0x78) d = ((ins >> 26) == 0x14) ? 1 : 2;
+                if ((prev >> 26) == 0x0C && (prev & 0xFFFF) == 0x78) d = (ins >> 26) == 0x14 ? 1 : 2;
                 nb++; no += !!(b & 2) + !!(b & 4);
                 dead += d;
-                nolive += (d == 2) ? 0 : (d == 1) ? !!(b & 2) : !!(b & 2) + !!(b & 4);
+                nolive += d == 2 ? 0 : d == 1 ? !!(b & 2) : !!(b & 2) + !!(b & 4);
             }
         }
         printf("COV %08X cases %d/%d wrote>0 %d dumps %d bytes %llu | branch outcomes %d/%d = %.0f%% (reachable %d/%d = %.0f%%) | insns %d/%d\n",
                g_ext[i].start, g_tc[i].pass, g_tc[i].cases, g_tc[i].wrote, g_tc[i].nd,
-               (unsigned long long)g_tc[i].bytes, no, 2 * nb, nb ? 100.0 * no / (2 * nb) : 100.0,
+                 g_tc[i].bytes, no, 2 * nb, nb ? 100.0 * no / (2 * nb) : 100.0,
                nolive, 2 * nb - dead, (2 * nb - dead) ? 100.0 * nolive / (2 * nb - dead) : 100.0, ne, ni);
         if (getenv("BX_COV_DETAIL"))
             for (int k = 0; k < ni; k++) {
@@ -299,7 +299,7 @@ static int run_case(const Case *k, int verbose)
         if (!seen && g_tc[ti].nd < 8) snprintf(g_tc[ti].dumps[g_tc[ti].nd++], 40, "%s", k->dump);
     }
     printf("PASS %-28s ref %7llu insns, %6zu bytes written, identical\n", k->name,
-           (unsigned long long)ref_ins, nwritten);
+             ref_ins, nwritten);
     return 0;
 }
 
@@ -320,7 +320,7 @@ static int scan_mode(const char *file, uint32_t entry)
     MipsCpu c; mipsi_init(&c); mipsi_mem = m; bx_mem = m;
     mipsi_set_call_observer(scan_obs, NULL);
     int r = mipsi_call(&c, entry, 200000000ull);
-    printf("\n%s rc=%d insns=%llu %s\n", file, r, (unsigned long long)c.icount, c.fault ? c.fault_msg : "");
+    printf("\n%s rc=%d insns=%llu %s\n", file, r, c.icount, c.fault ? c.fault_msg : "");
     return 0;
 }
 

@@ -1,4 +1,4 @@
-/* gamecore/boot/boot_inflate.c — the ROM's DEFLATE decoder (static image 0x80004D50..0x800069FC), hand-ported
+/* game/boot/boot_inflate.c — the ROM's DEFLATE decoder (static image 0x80004D50..0x800069FC), hand-ported
  * 1:1 from the disassembly (docs/119). It is the classic gzip 1.2.4 inflate.c (Mark Adler) built by IDO with three
  * N64 changes: the bit buffer is filled 16 bits at a time (two input bytes, low byte first), the Huffman tables come
  * from a bump allocator over one caller-supplied block (no free: the pool is reset), and the output is written
@@ -305,7 +305,7 @@ s32 bi_inflate_codes(u32 tl, u32 td, u32 bl, u32 bd)
         b = SR(b, pp_ld_u8(tp + 1));
         k -= pp_ld_u8(tp + 1);
         NEEDBITS(e)
-        dd = -(s32)pp_ld_u16(tp + 4) - (s32)(pp_ld_u16(T_MASK + e * 2) & b);
+        dd = -pp_ld_u16(tp + 4) - (s32)(pp_ld_u16(T_MASK + e * 2) & b);
         k -= e;
         b = SR(b, e);
         if (dd < -8) {

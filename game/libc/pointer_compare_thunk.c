@@ -12,14 +12,14 @@ s32 pp_pointer_compare_thunk(u32 arg0, u32 arg1);
 s32 pp_pointer_compare_thunk(u32 arg0, u32 arg1)
 {
     {
-        return ((s32)pp_call_i(0x8008AD04u, "ii", "func_8008AD04", 2, pp_ai((u32)(arg0)), pp_ai((u32)(arg1))));
+        return (s32)pp_call_i(0x8008AD04u, "ii", "func_8008AD04", 2, pp_ai(arg0), pp_ai(arg1));
     }
 }
 
 PPRet pp_thunk_pointer_compare_thunk(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)(s32)pp_pointer_compare_thunk((u32)a[0].v.i, (u32)a[1].v.i);
+    r.i = (u32)pp_pointer_compare_thunk(a[0].v.i, a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_pointer_compare_thunk = { "pointer_compare_thunk", 0x8009508Cu, "ii", 'i', 32, pp_thunk_pointer_compare_thunk, 'o' };

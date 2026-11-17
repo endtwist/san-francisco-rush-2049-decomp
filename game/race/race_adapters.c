@@ -1,6 +1,6 @@
-/* gamecore/ported/hand/race_adapters.c — PPArg adapters for the docs/066 race
+/* game/race/race_adapters.c — PPArg adapters for the docs/066 race
  * hand ports (workstream "race"). Each is validated ROM-vs-C by
- * gamecore/race/test/oracle_hand.c (gamecore/race/test.sh) and registered
+ * game/race/test/oracle_hand.c (game/race/test.sh) and registered
  * here for dispatch: hand_race_register() returns a NULL-terminated table of
  * PPPortInfo with origin 'h' and the generated port's addr/sig/ret, which the
  * gatefix owner's auto-discovery merges into pp_hand_table (this file does not
@@ -70,7 +70,7 @@ static PPRet h_time_limit(const PPArg *a) { RET0; (void)a; r.f = race_time_limit
 /* race.c race_rank_update (0x800D1AB0): the merge demoted the hand_adapters.c
  * built-in (host arrays list[8]/dist[8] overran on n > 8). race.c now keeps
  * both arrays in the ROM's 0x48-byte frame (PP_FRAME_ROM, slot-indexed dist
- * aliasing list as in the ROM): gamecore/ported -x cross-check 92/92 agree,
+ * aliasing list as in the ROM): game/runtime -x cross-check 92/92 agree,
  * race oracle_race 4,000 states x 2 bases == ROM. Registered here (the
  * built-in entry stays in hand_adapters.c's demoted list). */
 static PPRet h_rank_update(const PPArg *a) { RET0; (void)a; race_rank_update(); return r; }

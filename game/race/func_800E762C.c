@@ -1,4 +1,4 @@
-/* wave-2 hand port (gamecore/wave2/world/overrides).
+/* wave-2 hand port (game/race).
  *   function : func_800E762C   ROM addr : 0x800E762C   size: 228 bytes
  *   source   : hand-decompiled from the ROM disassembly; the 14 attempt bodies all
  *              transform but loop forever on real states (wrong loop bound).

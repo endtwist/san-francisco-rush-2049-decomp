@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/func_80107AEC.c (byte-matched; lock src/blob/func_80107AEC.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_80107AEC.c (see docs/058). */
+ * Hand fixes go in game/race/func_80107AEC.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_80107AEC(void);

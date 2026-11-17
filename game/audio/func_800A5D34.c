@@ -1,4 +1,4 @@
-/* gamecore/wave2/musyx/overrides/func_800A5D34.c — HAND decompilation (game-side audio start-up).
+/* game/audio/func_800A5D34.c — HAND decompilation (game-side audio start-up).
  *   function : func_800A5D34   ROM addr 0x800A5D34   size 836
  *   why      : the first audio stub the decompiled boot reaches (docs/072 sec. 6: called from the
  *              graphics start-up 0x800C8B8C with (a0 & 0xFF, a1, a2)); the vehicle batch lists the

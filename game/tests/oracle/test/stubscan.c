@@ -1,4 +1,4 @@
-/* gamecore/ported/test/stubscan.c — production stub inventory on real dumps
+/* game/tests/oracle/test/stubscan.c — production stub inventory on real dumps
  * (docs/071 sec. 6). Linked exactly like a production consumer
  * (libgamecore_ported.a: merged registry + hand adapters + shims + the loud,
  * counting stub; NO mipsi, no ROM code runs).
@@ -110,7 +110,7 @@ int main(int argc, char **argv)
                 pp_sp = PP_STACK_TOP; pp_port_reset();
                 jmp_buf fj; pp_fault_jmp = &fj;
                 const char *status = "ok"; char detail[220] = "";
-                struct itimerval it = { { 0, 0 }, { ms / 1000, (ms % 1000) * 1000 } };
+                struct itimerval it = { { 0, 0 }, { ms / 1000, ms % 1000 * 1000 } };
                 int rc = sigsetjmp(g_jb, 1);
                 if (rc == 0 && setjmp(fj) == 0) {
                     g_armed = 1; setitimer(ITIMER_REAL, &it, NULL);

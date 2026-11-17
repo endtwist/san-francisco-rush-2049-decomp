@@ -1,4 +1,4 @@
-/* wave-2 hand port (gamecore/wave2/world/overrides).
+/* wave-2 hand port (game/objects).
  *   function : camera_look_at_point   ROM addr : 0x800BF45C   size: 796 bytes
  *   source   : hand-decompiled from the ROM disassembly. Candidates: work/... base.c is an
  *              empty stub, src/game/game.c's draft diverges (39/104).

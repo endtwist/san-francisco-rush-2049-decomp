@@ -1,4 +1,4 @@
-/* gamecore/wave2/musyx/overrides/__osContRamWrite.c — HAND decompilation (wave 2, batch musyx).
+/* game/libultra/__osContRamWrite.c — HAND decompilation (wave 2, batch musyx).
  *   function : __osContRamWrite   ROM addr 0x8000F680   size 592
  *   why      : the draft (src/libultra/os_pfs_rw.c) calls an unresolvable
  *              __osPfsAddressChecksum, drops the early-out on low addresses and
@@ -44,7 +44,7 @@ s32 pp___osContRamWrite(u32 mq, s32 channel, u16 address, u32 buffer, s32 force)
         } else {
             ptr = 0x80037F60u + (u32)channel;
         }
-        pp_st_u8(ptr + 4, (u8)((s32)address >> 3));
+        pp_st_u8(ptr + 4, (u8)(address >> 3));
         {
             u32 ac = pp_call_i(0x8000F9F0u, "i", "__osContAddressCrc", 1, pp_ai(address));
             pp_st_u8(ptr + 5, (u8)(ac | ((u32)address << 5)));
@@ -55,7 +55,7 @@ s32 pp___osContRamWrite(u32 mq, s32 channel, u16 address, u32 buffer, s32 force)
         pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(mq), pp_ai(0), pp_ai(1));
         pp_call_i(0x8000E4B0u, "ii", "__osSiRawStartDma", 2, pp_ai(0), pp_ai(0x80037F60u));
         pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(mq), pp_ai(0), pp_ai(1));
-        ret = (s32)(pp_ld_u8(ptr + 2) & 0xC0) >> 4;
+        ret = (pp_ld_u8(ptr + 2) & 0xC0) >> 4;
         if (ret == 0) {
             if (pp_ld_u8(ptr + 0x26) != crc) {
                 ret = (s32)pp_call_i(0x8000E620u, "ii", "__osPfsGetStatus", 2, pp_ai(mq), pp_ai(channel));

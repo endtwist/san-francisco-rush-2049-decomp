@@ -13,21 +13,21 @@ s32 pp_save_slot_valid(s32 id, s16 layer, s16 parent, s32 flags, s16 row, s16 co
 {
     {
         u32 owner;
-        if ((dynamic != 0))
+        if (dynamic != 0)
             {
-                (owner = (u32)(pp_call_i(0x800A7D6Cu, "", "func_800A7D6C", 0)));
+                owner = pp_call_i(0x800A7D6Cu, "", "func_800A7D6C", 0);
             }
         else
-            if ((((s32)(col)) == (-1)))
+            if (col == -1)
                 {
-                    (owner = (u32)(((u32)(0x8011418Cu))));
-                    (flags = (s32)((s32)flags | (s32)(128)));
+                    owner = 0x8011418Cu;
+                    flags = flags | 128;
                 }
             else
                 {
-                    (owner = (u32)(((u32)(pp_ld_u32((0x803B9AA0u + (u32)(((pp_div_s32(((s32)(row)), 13) * 12) + ((s32)(col)))) * 4u))))));
+                    owner = pp_ld_u32(0x803B9AA0u + (u32)(pp_div_s32(row, 13) * 12 + col) * 4u);
                 }
-        return ((s32)pp_call_i(0x8008E26Cu, "iiii", "func_8008E26C", 4, pp_ai((u32)(id)), pp_ai((u32)(owner)), pp_ai((u32)(parent)), pp_ai((u32)((((((((s32)(layer)) << 8)) ^ 3840)) | flags)))));
+        return (s32)pp_call_i(0x8008E26Cu, "iiii", "func_8008E26C", 4, pp_ai((u32)id), pp_ai(owner), pp_ai((u32)parent), pp_ai((u32)(((layer << 8) ^ 3840) | flags)));
     }
 }
 

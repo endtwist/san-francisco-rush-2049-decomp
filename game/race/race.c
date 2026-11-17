@@ -1,5 +1,5 @@
 /* ============================================================================
- * gamecore/race/race.c — decompiled race logic (doc 043).
+ * game/race/race.c — decompiled race logic (doc 043).
  *
  * Source: hand decompilation (T1) of MIPS read from the resident main segment
  * (/tmp/m64ctl/rdram_race2_true.bin; disassembled with tools/race/mdis.py).
@@ -7,7 +7,7 @@
  * FPU: single precision throughout, separate mul/add rounding (build with
  * -ffp-contract=off), float->int via C cast (= MIPS trunc.w.s).
  *
- * Validation (tools/race + gamecore/race/test_race.c + test/oracle_race.c,
+ * Validation (tools/race + game/race/test_race.c + test/oracle_race.c,
  * doc 043). "replay" = emulator frame-pair replay; "oracle" = the same
  * function run as ROM code (mipsi interpreter) and as C on synthetic states,
  * memory + external-call log compared:
@@ -267,7 +267,7 @@ void race_lap_time_record(s32 slot, f32 t)
     if (!(slot < gc_rs16(RACE_G_NUM_HUMANS))) return;
     idx = gc_r8(RACE_G_LAP_INDEX + (u32)slot);
     base = RACE_G_LAP_TIMES + (u32)slot * 32u;
-    p = base + (u32)idx * 4u;
+    p = base + idx * 4u;
     gc_wf32(p, t);
     for (j = 0; j < idx; j++)
         gc_wf32(p, gc_rf32(p) - gc_rf32(base + j * 4u));
@@ -298,7 +298,7 @@ void race_passed_checkpoint(u32 car, f32 t)
     gc_w16(car + CAR_LAST_CP, gc_r16(car + CAR_NEXT_CP));
     last = gc_rs16(car + CAR_LAST_CP);
     slot = gc_rs16(car + CAR_SLOT);
-    gc_w16(car + CAR_NEXT_CP, (u16)((last + 1 == gc_rs16(h + CPH_COUNT))
+    gc_w16(car + CAR_NEXT_CP, (u16)(last + 1 == gc_rs16(h + CPH_COUNT)
                                     ? gc_rs16(h + CPH_LOOP) : last + 1));
     if (gc_rs16(h + CPH_FINISH) == last && gc_rs8(car + CAR_LAPARMED) != 0 &&
         gc_rs32(RACE_G_GAME_MODE) != 1 && !(gc_r32(RACE_G_DEBUG_FLAGS) & 8)) {
@@ -317,8 +317,8 @@ void race_passed_checkpoint(u32 car, f32 t)
             race_split_time(slot, t);
             fin = gc_rs16(h + CPH_FINISH);
         }
-        v = (fin == gc_rs16(car + CAR_NEXT_CP));
-        if (v) v = (gc_rs16(RACE_G_TOTAL_LAPS) == gc_rs8(car + CAR_LAPS) + 1);
+        v = fin == gc_rs16(car + CAR_NEXT_CP);
+        if (v) v = gc_rs16(RACE_G_TOTAL_LAPS) == gc_rs8(car + CAR_LAPS) + 1;
         gc_w8(RACE_G_FINAL_LAP, (u8)v);
     }
     if (!lapped) return;
@@ -409,7 +409,7 @@ void race_check_checkpoints(void)
                 f32 c = gc_rf32(cp + CP_NORMAL + 8) * dz;
                 dot = c + ab;
             }
-            side = (dot < 0.0f) ? -1 : 1;
+            side = dot < 0.0f ? -1 : 1;
             if (gc_rs8(car + CAR_CP_SIDE) != side) {
                 f32 r2;
                 gc_w8(car + CAR_CP_SIDE, (u8)side);
@@ -489,14 +489,14 @@ static s16 cp_node(s32 c)    { return gc_rs16(race_cp(c) + CP_NODE); }
 void race_road_next(s32 branch, s32 idx, s32* out_branch, s32* out_idx)
 {
     if (branch < 0) {
-        if (idx + 1 == (s32)gc_r16(RACE_ROAD))
+        if (idx + 1 == gc_r16(RACE_ROAD))
             *out_idx = cp_node(gc_rs16(RACE_CP_HDR + CPH_LOOP));
         else
             *out_idx = idx + 1;
         if (out_branch) *out_branch = -1;
     } else {
         u32 br = road_branch(branch);
-        if (idx + 1 == (s32)gc_r16(br + 0xA)) {
+        if (idx + 1 == gc_r16(br + 0xA)) {
             *out_idx = gc_r16(br + 6);
             *out_branch = gc_rs8(br + 4);
         } else {
@@ -525,7 +525,7 @@ f32 race_road_length(s32 from, s32 to)
     f32 sum = 0.0f;
     if (to < from && to < cp_node(gc_rs16(RACE_CP_HDR + CPH_LOOP)))
         return -1.0f;
-    end = (to < from) ? (s32)gc_r16(RACE_ROAD) : to;
+    end = to < from ? (s32)gc_r16(RACE_ROAD) : to;
     for (i = from; i < end; i++) {
         race_road_next(-1, i, NULL, &nxt);
         sum += road_step(i, nxt);
@@ -591,7 +591,7 @@ void race_distance_update(void)
             if (b >= 0) {                         /* along the current branch */
                 s32 n = gc_rs16(rec + REC_NODE);
                 s32 cnt = gc_r16(road_branch(b) + 0xA);
-                s32 lim = (cnt - n < 6) ? (s16)cnt : (s16)(n + 5);
+                s32 lim = cnt - n < 6 ? (s16)cnt : (s16)(n + 5);
                 for (k = n; k < lim; k++) {
                     u32 node = gc_r32(road_branch(gc_rs16(rec + REC_BRANCH)) + 0xC) + (u32)k * 6u;
                     f32 d2 = node_d2(node, p);
@@ -608,7 +608,7 @@ void race_distance_update(void)
         }
         if (gc_rf32(RACE_K_FAR2) < best2) {
             s16 nc = gc_rs16(car + CAR_NEXT_CP), lc = gc_rs16(car + CAR_LAST_CP);
-            s32 s1 = (nc < lc) ? gc_rs16(RACE_ROAD) : cp_node(nc);
+            s32 s1 = nc < lc ? gc_rs16(RACE_ROAD) : cp_node(nc);
             s32 s0 = cp_node(lc);
             for (; s0 < s1; s0++) {               /* current checkpoint segment */
                 f32 d2 = node_d2(road_node(s0), p);
@@ -642,7 +642,7 @@ void race_distance_update(void)
                             if (d2 <= near2) break;
                         }
                         s++;
-                        if (!(s < (s32)gc_r16(RACE_ROAD))) s = 0;
+                        if (!(s < gc_r16(RACE_ROAD))) s = 0;
                         if (s == gc_rs16(rec + REC_MAINNODE)) break;
                     }
                 }
@@ -658,7 +658,7 @@ void race_distance_update(void)
             s32 lim;
             if (best < cp_node(lc)) continue;
             nc = gc_rs16(car + CAR_NEXT_CP);
-            lim = (nc < lc) ? (s32)gc_r16(RACE_ROAD) : cp_node(nc);
+            lim = nc < lc ? (s32)gc_r16(RACE_ROAD) : cp_node(nc);
             if (!(best < lim)) continue;
         }
         gc_w16(rec + REC_MAINNODE, (u16)best);
@@ -694,7 +694,7 @@ void race_distance_update(void)
                 s16 lc = gc_rs16(car + CAR_LAST_CP);
                 s16 fin = gc_rs16(h + CPH_FINISH);
                 gc_wf32(rec + REC_DIST, gc_rf32(rec + REC_DIST) + add);
-                v0 = (lc < fin) ? gc_rs16(h + CPH_COUNT) : lc;
+                v0 = lc < fin ? gc_rs16(h + CPH_COUNT) : lc;
                 for (j = fin; j < v0; j++)
                     gc_wf32(rec + REC_DIST, gc_rf32(rec + REC_DIST) + gc_rf32(race_cp(j) + CP_SEGLEN));
                 if (v0 != gc_rs16(car + CAR_LAST_CP)) {

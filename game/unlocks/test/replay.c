@@ -1,4 +1,4 @@
-/* gamecore/unlocks/test/replay.c — emulator-capture replay + static ROM checks.
+/* game/unlocks/test/replay.c — emulator-capture replay + static ROM checks.
  *
  * Part A (ROM, docs/040 A.2: the ROM is the only asset source):
  *   inflate the gamecode (ROM 0xB0CB10, raw deflate -> 0x80086A50), the ovl1

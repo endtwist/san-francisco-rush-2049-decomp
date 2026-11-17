@@ -1,4 +1,4 @@
-/* gamecore/race/race_frame.c — hand decompilation of the per-frame race
+/* game/race/race_frame.c — hand decompilation of the per-frame race
  * update (docs/066 sec. 7): the ROM code that calls the checkpoint logic,
  * 0x800E847C and the per-player update, so the host no longer has to.
  *

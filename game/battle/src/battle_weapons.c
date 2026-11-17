@@ -1,7 +1,7 @@
 /* battle_weapons.c — image B (ovl2) weapon projectile helpers: spark/debris
  * spawn, effect transform, sonic ring, swept projectile-vs-car collision,
  * homing steer, auto-aim, shield/status effect. Hand-decompiled from the ROM
- * listing (tools/battle/disasm.py). Validation: gamecore/battle/test cases.
+ * listing (tools/battle/disasm.py). Validation: game/battle/test cases.
  *
  * Weapon projectile record (0x68 B, list head 0x8039A530):
  *   +0x00 next, +0x04 s8 owner car, +0x05 u8 hit mask (1<<car), +0x06 kind,

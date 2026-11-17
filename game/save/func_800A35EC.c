@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/func_800A35EC.c (byte-matched; lock src/blob/func_800A35EC.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800A35EC.c (see docs/058). */
+ * Hand fixes go in game/save/func_800A35EC.c (see docs/058). */
 #include "pp_rt.h"
 
 s32 pp_func_800A35EC(s32 arg0);
@@ -20,7 +20,7 @@ s32 pp_func_800A35EC(s32 arg0)
 PPRet pp_thunk_func_800A35EC(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)(s32)pp_func_800A35EC((s32)a[0].v.i);
+    r.i = (u32)pp_func_800A35EC((s32)a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_func_800A35EC = { "func_800A35EC", 0x800A35ECu, "i", 'i', 32, pp_thunk_func_800A35EC, 'g' };

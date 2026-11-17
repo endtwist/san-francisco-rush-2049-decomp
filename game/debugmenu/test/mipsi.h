@@ -1,4 +1,4 @@
-/* VENDORED COPY (debugmenu workstream) of gamecore/frontend/test/mipsi.h — unmodified except include path. Validation oracle only. */
+/* VENDORED COPY (debugmenu workstream) of game/frontend/test/mipsi.h — unmodified except include path. Validation oracle only. */
 /* Minimal R4300 (o32 subset) interpreter used ONLY as a validation oracle:
  * it executes the ROM's own machine code (from an RDRAM dump) so ports can
  * be compared against it instruction-for-instruction in effect.

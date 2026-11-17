@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/func_800B2CB4.c (byte-matched; lock src/blob/func_800B2CB4.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800B2CB4.c (see docs/058). */
+ * Hand fixes go in game/physics/func_800B2CB4.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_800B2CB4(u32 id);
@@ -14,11 +14,11 @@ void pp_func_800B2CB4(u32 id)
 {
     {
         s32 i;
-        u32 p = (u32)(pp_ld_u32(0x801525ECu));
-        for ((i = (s32)(0)); (i < ((s32)(pp_ld_u16(0x8015267Cu)))); ((i++), ({ u32 _o = p; p += 32u; _o; })))
+        u32 p = pp_ld_u32(0x801525ECu);
+        for (i = 0; i < pp_ld_u16(0x8015267Cu); i++, ({ u32 _o = p; p += 32u; _o; }))
             {
-                if ((((u32)(pp_ld_u16((p + 0 /*.id*/)))) == id))
-                    pp_st_u16(((pp_ld_u32(0x801497F8u) + (u32)(pp_ld_u16((p + 2 /*.slot*/))) * 24u) + 0 /*.mode*/), ((u16)(15)));
+                if (pp_ld_u16(p + 0 /*.id*/) == id)
+                    pp_st_u16(pp_ld_u32(0x801497F8u) + pp_ld_u16(p + 2 /*.slot*/) * 24u + 0 /*.mode*/, 15);
             }
     }
 }
@@ -26,7 +26,7 @@ void pp_func_800B2CB4(u32 id)
 PPRet pp_thunk_func_800B2CB4(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_func_800B2CB4((u32)a[0].v.i);
+    pp_func_800B2CB4(a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_func_800B2CB4 = { "func_800B2CB4", 0x800B2CB4u, "i", 'v', 32, pp_thunk_func_800B2CB4, 'g' };

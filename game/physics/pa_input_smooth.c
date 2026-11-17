@@ -1,4 +1,4 @@
-/* gamecore/physics/pa_input_smooth.c — 0x800E2F00 (428 bytes): engine
+/* game/physics/pa_input_smooth.c — 0x800E2F00 (428 bytes): engine
  * torque from the torque curve, called from the pre-phase 0x800E32CC
  * (docs/067). Was "car_input_smooth" (a GC_STUB with a ROM seam).
  *

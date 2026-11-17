@@ -1,4 +1,4 @@
-/* gamecore/physics/pa_wheel_pre_pass.c — 0x800C6404 (1468 bytes): car-vs-
+/* game/physics/pa_wheel_pre_pass.c — 0x800C6404 (1468 bytes): car-vs-
  * track collision pre-pass of phase A (docs/067). Was "wheel_pre_pass" (a
  * GC_STUB); the wave-2 port carries the misattributed name camera_victory.
  *

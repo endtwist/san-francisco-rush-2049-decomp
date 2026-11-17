@@ -4,7 +4,7 @@
  *   subsystem: camera
  *   source   : SFRush2049-decomp/src/blob/groups/frontier_particle_knot/group.c (byte-matched; lock src/blob/groups/frontier_particle_knot/group.json)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/camera_update_c.c (see docs/058). */
+ * Hand fixes go in game/camera/camera_update_c.c (see docs/058). */
 #include "pp_rt.h"
 
 static f32 pp_func_8009C3F8(f32 x, s32 flag);
@@ -18,49 +18,49 @@ f32 pp_func_8009C3F8(f32 x, s32 flag)
         f32 y;
         f32 r;
         s32 i;
-        (y = (f32)(fabsf(x)));
-        (i = (s32)(flag));
-        if ((y < 0x1.f9c67e0000000p-33f))
+        y = fabsf(x);
+        i = flag;
+        if (y < 2.3e-10f)
             {
-                (r = (f32)(y));
+                r = y;
             }
         else
-            if ((y >= 0x1.0000000000000p+0f))
+            if (y >= 1.0f)
                 {
-                    (r = (f32)(0x1.921fb60000000p+0f));
+                    r = 1.5707964f;
                 }
             else
                 {
-                    if ((y > 0x1.0000000000000p-1f))
+                    if (y > 0.5f)
                         {
-                            (i = (s32)((1 - flag)));
-                            (g = (f32)((((((0x1.0000000000000p-1f - y)) + 0x1.0000000000000p-1f)) / 0x1.0000000000000p+1f)));
-                            (y = (f32)(sqrtf(g)));
-                            (y = (f32)((-((y + y)))));
+                            i = 1 - flag;
+                            g = ((0.5f - y) + 0.5f) / 2.0f;
+                            y = sqrtf(g);
+                            y = -(y + y);
                         }
                     else
                         {
-                            (g = (f32)((y * y)));
+                            g = y * y;
                         }
-                    (r = (f32)(((((((((((((((((((-0x1.64bbdc0000000p-1f) * g) + 0x1.44e1760000000p+3f)) * g) + (-0x1.3d82ca0000000p+5f))) * g) + 0x1.c9aa740000000p+5f)) * g) + (-0x1.b5e55a0000000p+4f))) * g)) / ((((((((((((((g + (-0x1.7d2e860000000p+4f))) * g) + 0x1.2de7ca0000000p+7f)) * g) + (-0x1.7ddcf00000000p+8f))) * g) + 0x1.a124f20000000p+8f)) * g) + (-0x1.486c040000000p+7f)))) * y) + y)));
+                    r = ((((((-0.69674575f * g + 10.152522f) * g + -39.68886f) * g + 57.20823f) * g + -27.368494f) * g) / (((((g + -23.823858f) * g + 150.95271f) * g + -381.86304f) * g + 417.14432f) * g + -164.21097f)) * y + y;
                 }
-        if ((flag != 0))
+        if (flag != 0)
             {
-                if ((x < 0x0.0p+0f))
+                if (x < 0.0f)
                     {
-                        (r = (f32)((((pp_ld_f32((0x8011F010u + (u32)((i + 2)) * 4u)) + r)) + pp_ld_f32((0x8011F010u + (u32)((i + 2)) * 4u)))));
+                        r = (pp_ld_f32(0x8011F010u + (u32)(i + 2) * 4u) + r) + pp_ld_f32(0x8011F010u + (u32)(i + 2) * 4u);
                     }
                 else
                     {
-                        (r = (f32)((((pp_ld_f32((0x8011F010u + (u32)(i) * 4u)) - r)) + pp_ld_f32((0x8011F010u + (u32)(i) * 4u)))));
+                        r = (pp_ld_f32(0x8011F010u + (u32)i * 4u) - r) + pp_ld_f32(0x8011F010u + (u32)i * 4u);
                     }
             }
         else
             {
-                (r = (f32)((((pp_ld_f32((0x8011F010u + (u32)(i) * 4u)) + r)) + pp_ld_f32((0x8011F010u + (u32)(i) * 4u)))));
-                if ((x < 0x0.0p+0f))
+                r = (pp_ld_f32(0x8011F010u + (u32)i * 4u) + r) + pp_ld_f32(0x8011F010u + (u32)i * 4u);
+                if (x < 0.0f)
                     {
-                        (r = (f32)((-r)));
+                        r = -r;
                     }
             }
         return r;
@@ -78,7 +78,7 @@ f32 pp_camera_update_c(f32 input)
 PPRet pp_thunk_camera_update_c(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.f = pp_camera_update_c((f32)a[0].v.f);
+    r.f = pp_camera_update_c(a[0].v.f);
     return r;
 }
 const PPPortInfo pp_info_camera_update_c = { "camera_update_c", 0x8009C5BCu, "f", 'f', 32, pp_thunk_camera_update_c, 'g' };

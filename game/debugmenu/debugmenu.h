@@ -1,5 +1,5 @@
 /* ============================================================================
- * gamecore/debugmenu — MAIN MENU hidden entries (WEB SITE / CHEATS / DEBUG /
+ * game/debugmenu — MAIN MENU hidden entries (WEB SITE / CHEATS / DEBUG /
  * PATH EDITOR / EXIT GAME), the main-menu cheat-code detector, and the hidden
  * build stamp on the MIDWAY legal screen. Doc: docs/055-debug-menu-path-editor.md
  *

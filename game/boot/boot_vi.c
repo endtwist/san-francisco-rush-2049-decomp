@@ -1,4 +1,4 @@
-/* gamecore/boot/boot_vi.c — the game's VI mode / screen geometry setup,
+/* game/boot/boot_vi.c — the game's VI mode / screen geometry setup,
  * hand-ported 1:1 from the ROM disassembly (docs/072).
  *
  *   0x80001B44 viewport_setup(tvType, modeIndex, width, height)
@@ -55,7 +55,7 @@ void bv_mode_build(void)
     }
     pp_st_u32(pp_ld_u32(0x8002B014u) + 0x30,
               ((u32)pp_ld_s32(fp + 0x2C) & 0x3FF) << 16 | ((u32)pp_ld_s32(fp + 0x24) & 0x3FF));
-    pp_st_u32(pp_ld_u32(0x8002B014u) + 0x28, (u32)((s32)pp_ld_s16(0x8002ECACu) << 1));
+    pp_st_u32(pp_ld_u32(0x8002B014u) + 0x28, (u32)(pp_ld_s16(0x8002ECACu) << 1));
     {
         f32 v = (f32)pp_ld_s16(0x8002ECAEu) * pp_ld_f32(fp + 0x18);
         v = v * pp_ld_f32(0x8002D4C4u);
@@ -64,11 +64,11 @@ void bv_mode_build(void)
     }
     base = pp_ld_u32(0x8002EBFCu);
     if (pp_ld_u32(base + 0x3C) != pp_ld_u32(base + 0x28)) {
-        pp_st_u32(pp_ld_u32(0x8002B014u) + 0x3C, (u32)((s32)pp_ld_s16(0x8002ECACu) << 2));
-        pp_st_u32(pp_ld_u32(0x8002B014u) + 8, (u32)((s32)pp_ld_s16(0x8002ECACu) << 1));
+        pp_st_u32(pp_ld_u32(0x8002B014u) + 0x3C, (u32)(pp_ld_s16(0x8002ECACu) << 2));
+        pp_st_u32(pp_ld_u32(0x8002B014u) + 8, (u32)(pp_ld_s16(0x8002ECACu) << 1));
         pp_st_u32(fp + 0x20, pp_ld_u32(fp + 0x20) >> 1);
     } else {
-        pp_st_u32(pp_ld_u32(0x8002B014u) + 0x3C, (u32)((s32)pp_ld_s16(0x8002ECACu) << 1));
+        pp_st_u32(pp_ld_u32(0x8002B014u) + 0x3C, (u32)(pp_ld_s16(0x8002ECACu) << 1));
         pp_st_u32(pp_ld_u32(0x8002B014u) + 8, (u32)(s32)pp_ld_s16(0x8002ECACu));
     }
     m = pp_ld_u32(0x8002B014u);
@@ -105,7 +105,7 @@ void bv_viewport_setup(u32 tv, u32 mode, s32 w, s32 h)
     pp_st_u16(0x8002ECA2u, (u16)((pp_ld_u32(b + 0x30) >> 16) & 0x3FF));
     pp_st_u16(0x8002ECA6u, (u16)(pp_ld_u32(b + 0x30) & 0x3FF));
     if (pp_ld_u32(0x8002B014u) == 0) {
-        u32 e = 0x8002AFF8u + (u32)((s32)pp_ld_s16(0x8002EBF8u) * 8);
+        u32 e = 0x8002AFF8u + (u32)(pp_ld_s16(0x8002EBF8u) * 8);
         pp_st_u16(0x8002ECA8u, pp_ld_u16(e + 0));
         pp_st_u16(0x8002ECAAu, pp_ld_u16(e + 2));
         pp_st_u16(0x8002ECB0u, pp_ld_u16(e + 4));

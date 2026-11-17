@@ -1,5 +1,5 @@
-/* gamecore/ai/ai.h — physai hand ports of the AI driver and its path search
- * on the RDRAM mirror (docs/067). Conventions as gamecore/physics/physai.h:
+/* game/ai/ai.h — physai hand ports of the AI driver and its path search
+ * on the RDRAM mirror (docs/067). Conventions as game/physics/physai.h:
  * N64 addresses in, callees through pp_call, .rodata constants read from the
  * mirror where the ROM reads them. */
 #ifndef GC_AI_H

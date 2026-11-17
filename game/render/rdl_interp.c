@@ -1,4 +1,4 @@
-/* gamecore/render/rdl_interp.c — F3DEX2 (NoN.fifo 2.08) display-list
+/* game/render/rdl_interp.c — F3DEX2 (NoN.fifo 2.08) display-list
  * interpreter producing a normalized draw list. See rdl.h and docs/065.
  *
  * Conventions (gbi.h, F3DEX_GBI_2; N64 row-vector matrices):
@@ -79,7 +79,7 @@ static void *grow(void *p, uint32_t *cap, uint32_t need, size_t elt)
     if (need <= *cap) return p;
     uint32_t n = *cap ? *cap : 256;
     while (n < need) n *= 2;
-    void *q = realloc(p, (size_t)n * elt);
+    void *q = realloc(p, n * elt);
     if (!q) return NULL;
     *cap = n;
     return q;
@@ -94,10 +94,10 @@ static RdlVertex *push_verts(RdlCtx *c, uint32_t n)
     /* per-vertex transform provenance (docs/065 sec. 17), parallel arrays */
     if (f->nverts + n > f->cap_vaux) {
         uint32_t cap = f->cap_verts;
-        float (*m)[3] = realloc(f->vmodel, (size_t)cap * sizeof *m);
+        float (*m)[3] = realloc(f->vmodel, cap * sizeof *m);
         if (!m) return NULL;
         f->vmodel = m;
-        int32_t *x = realloc(f->vxf, (size_t)cap * sizeof *x);
+        int32_t *x = realloc(f->vxf, cap * sizeof *x);
         if (!x) return NULL;
         f->vxf = x;
         f->cap_vaux = cap;
@@ -178,7 +178,7 @@ static RdlDraw *batch(RdlCtx *c, int kind, uint32_t at)
     d->prim_z = c->prim_z; d->prim_dz = c->prim_dz;
     memcpy(d->scissor, c->scissor, sizeof d->scissor);
     d->cimg = c->cimg | 0x80000000u; d->zimg = c->zimg | 0x80000000u; d->cimg_w = c->cimg_w;
-    d->texprog = c->texprog ? (c->texprog | 0x80000000u) : 0;
+    d->texprog = c->texprog ? c->texprog | 0x80000000u : 0;
     d->object = obj; d->object_idx = oidx; d->lod = lod; d->call = call;
     if (oidx >= 0) f->objects[oidx].draws++;
     if (call >= 0) {
@@ -189,8 +189,8 @@ static RdlDraw *batch(RdlCtx *c, int kind, uint32_t at)
     /* textures: the tiles the draw samples. Rects use their own tile.
      * Two-cycle + G_TL_LOD (om_h bit 16): mip chain tile..tile+level
      * (G_TEXTURE level field = levels - 1); otherwise TEXEL0/TEXEL1. */
-    int t0 = (kind == RDL_KIND_TEXRECT) ? c->rect_tile : c->tex_tile;
-    int texturing = (kind == RDL_KIND_TEXRECT) ||
+    int t0 = kind == RDL_KIND_TEXRECT ? c->rect_tile : c->tex_tile;
+    int texturing = kind == RDL_KIND_TEXRECT ||
                     (kind == RDL_KIND_TRIS && c->tex_on);
     int lodmode = kind == RDL_KIND_TRIS && ((c->om_h >> 20) & 3) == 1 && (c->om_h & 0x10000);
     int nt = lodmode ? c->tex_level + 1 : 2;
@@ -205,8 +205,8 @@ static RdlDraw *batch(RdlCtx *c, int kind, uint32_t at)
         o->masks = ts->masks; o->maskt = ts->maskt; o->shifts = ts->shifts; o->shiftt = ts->shiftt;
         o->line = ts->line; o->tmem = ts->tmem; o->uls = ts->uls; o->ult = ts->ult;
         o->lrs = ts->lrs; o->lrt = ts->lrt;
-        int need = lodmode ? (rdl_combiner_uses_texel(c->comb_w0, c->comb_w1, c->om_h, 0) ||
-                              rdl_combiner_uses_texel(c->comb_w0, c->comb_w1, c->om_h, 1))
+        int need = lodmode ? rdl_combiner_uses_texel(c->comb_w0, c->comb_w1, c->om_h, 0) ||
+                              rdl_combiner_uses_texel(c->comb_w0, c->comb_w1, c->om_h, 1)
                            : rdl_combiner_uses_texel(c->comb_w0, c->comb_w1, c->om_h, k);
         if (texturing && need)
             d->tex[k] = c->decode ? rdl_tex_for_tile(c, (t0 + k) & 7) : -1;
@@ -442,7 +442,7 @@ static void emit_rect(RdlCtx *c, int kind, float x0, float y0, float x1, float y
 static void othermode(RdlCtx *c, int high, uint32_t w0, uint32_t w1)
 {
     uint32_t len = (w0 & 0xFF) + 1, sft = 32 - ((w0 >> 8) & 0xFF) - len;
-    uint32_t mask = (len >= 32 ? 0xFFFFFFFFu : ((1u << len) - 1u)) << sft;
+    uint32_t mask = (len >= 32 ? 0xFFFFFFFFu : (1u << len) - 1u) << sft;
     if (high) c->om_h = (c->om_h & ~mask) | (w1 & mask);
     else      c->om_l = (c->om_l & ~mask) | (w1 & mask);
     c->state_dirty = 1;
@@ -502,7 +502,7 @@ static void moveword(RdlCtx *c, uint32_t w0, uint32_t w1)
         break;
     case 10: { /* G_MW_LIGHTCOL */
         int n = (int)(offset / 24);
-        if (n < RDL_MAXLIGHTS + 1 && (offset % 24) == 0) {
+        if (n < RDL_MAXLIGHTS + 1 && offset % 24 == 0) {
             c->light[n].col[0] = (w1 >> 24) & 0xFF; c->light[n].col[1] = (w1 >> 16) & 0xFF;
             c->light[n].col[2] = (w1 >> 8) & 0xFF;
         }
@@ -538,7 +538,7 @@ int rdl_run_frame(const RdlParams *p, RdlFrame *f)
     for (int i = 0; i < RDL_CALLSTACK; i++) c->call_idx[i] = -1;
     f->dl_start = p->dl_start | 0x80000000u;
     f->fb_w = 320; f->fb_h = 240;
-    for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) c->mv[i][j] = c->proj[i][j] = c->pload[i][j] = c->pmul[i][j] = (i == j);
+    for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) c->mv[i][j] = c->proj[i][j] = c->pload[i][j] = c->pmul[i][j] = i == j;
     c->mvp_dirty = 1;
     c->xf_cur = -1; c->xf_dirty = 1;
     if (p->hud_hi > p->hud_lo) { c->hud_lo = phys(p->hud_lo); c->hud_hi = phys(p->hud_lo) + (p->hud_hi - p->hud_lo); }
@@ -682,7 +682,7 @@ int rdl_run_frame(const RdlParams *p, RdlFrame *f)
                 if (pr & 2) {
                     memcpy(c->proj, m, sizeof m);
                     memcpy(c->pload, m, sizeof m);   /* sec. 17: proj = pmul * pload */
-                    for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) c->pmul[i][j] = (i == j);
+                    for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) c->pmul[i][j] = i == j;
                     c->pmul_n = 0;
                 } else {
                     mtx_mul(c->proj, m, c->proj); f->stats.mtx_mul++;
@@ -722,7 +722,7 @@ int rdl_run_frame(const RdlParams *p, RdlFrame *f)
             }
             /* instance identity (sec. 17): object record when identified, else the target */
             uint32_t ikey = ci >= 0 && f->calls[ci].object_idx >= 0 ? f->objects[f->calls[ci].object_idx].entry
-                                                                    : (tgt | 0x80000000u);
+                                                                    : tgt | 0x80000000u;
             if (push) {
                 if (c->call_depth >= RDL_CALLSTACK) { rdl_error(c, "DL call stack overflow at %08x", at, 0); goto done; }
                 c->ret[c->call_depth] = pc;
@@ -761,7 +761,7 @@ int rdl_run_frame(const RdlParams *p, RdlFrame *f)
             c->om_h = w0 & 0x00FFFFFFu; c->om_l = w1; c->state_dirty = 1;
             break;
         case 0xE4: case 0xE5: /* G_TEXRECT / G_TEXRECTFLIP */
-            texrect_pending = 1; tr_w0 = w0; tr_w1 = w1; tr_n = 0; tr_flip = (op == 0xE5);
+            texrect_pending = 1; tr_w0 = w0; tr_w1 = w1; tr_n = 0; tr_flip = op == 0xE5;
             break;
         case 0xF6: { /* G_FILLRECT */
             float lrx = ((w0 >> 12) & 0xFFF) / 4.f, lry = (w0 & 0xFFF) / 4.f;

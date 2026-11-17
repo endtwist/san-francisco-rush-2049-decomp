@@ -1,4 +1,4 @@
-/* gamecore/render/rdl_obj.c — map drawn streams back to OBHD object names
+/* game/render/rdl_obj.c — map drawn streams back to OBHD object names
  * and LOD slots (docs/056 sec. 9 per-object model substitution).
  *
  * Phase-1 method (V1): scan the RDRAM image for OBHD-shaped records
@@ -9,7 +9,7 @@
  * Phase 2: draw-driver identity. A decompiled draw driver supplies
  * RdlParams.objmap (stream -> model record + level). Today that is the track
  * scene (rdl_driver.c: scene nodes + model tables, the data the decompiled
- * LOD select 0x8009C8F0 front half / gamecore/track reads). Note: 0x800992AC
+ * LOD select 0x8009C8F0 front half / game/track reads). Note: 0x800992AC
  * is NOT track_render (docs/041, docs/044: it is a thread entry). Streams of
  * drivers whose DL emission is not decompiled yet (cars 0x800A6404, wheels
  * 0x800A6BE4, HUD 3D icons, props) still come from the OBHD scan, which is

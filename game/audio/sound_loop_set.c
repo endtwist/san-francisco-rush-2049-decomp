@@ -1,4 +1,4 @@
-/* gamecore/wave2/musyx/overrides/sound_loop_set.c — HAND decompilation (wave 2, batch musyx).
+/* game/audio/sound_loop_set.c — HAND decompilation (wave 2, batch musyx).
  *   function : sound_loop_set   ROM addr 0x800B574C   size 332
  *   why      : the decomp draft does not parse as a port; the attempt that ports is an empty
  *              stub. The ROM body (no parameters; -O3 IPA group: clobbers s0/s1/s2/s4) takes

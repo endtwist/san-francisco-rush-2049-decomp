@@ -4,7 +4,7 @@
  *   subsystem: game_loop
  *   source   : SFRush2049-decomp/src/blob/game_mode_handler.c (byte-matched; lock src/blob/game_mode_handler.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/game_mode_handler.c (see docs/058). */
+ * Hand fixes go in game/modes/game_mode_handler.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_game_mode_handler(void);
@@ -14,23 +14,23 @@ void pp_game_mode_handler(void)
 {
     PP_FRAME(_fp, 40);
     {
-        pp_st_u8(0x80035472u, ((u8)(1)));
-        pp_st_s16(((_fp + 0) + 0 /*.type*/), ((s16)(2750)));
-        ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(0x8002ECF8u)), pp_ai((u32)(((u32)((_fp + 0))))), pp_ai((u32)(1))));
-        pp_st_u8(0x80035471u, ((u8)(0)));
-        if ((((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(0x8002ECC0u)), pp_ai((u32)((_fp + 32))), pp_ai((u32)(0)))) == (-1)))
+        pp_st_u8(0x80035472u, 1);
+        pp_st_s16(_fp + 0 + 0 /*.type*/, 2750);
+        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x8002ECF8u), pp_ai(_fp + 0), pp_ai(1));
+        pp_st_u8(0x80035471u, 0);
+        if ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x8002ECC0u), pp_ai(_fp + 32), pp_ai(0)) == -1)
             {
             }
-        ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(0x8002ECC0u)), pp_ai((u32)((_fp + 32))), pp_ai((u32)(1))));
-        while ((((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(0x8002ECC0u)), pp_ai((u32)((_fp + 32))), pp_ai((u32)(0)))) != (-1)))
+        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x8002ECC0u), pp_ai(_fp + 32), pp_ai(1));
+        while ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x8002ECC0u), pp_ai(_fp + 32), pp_ai(0)) != -1)
             {
             }
-        pp_st_u8(0x80035471u, ((u8)(1)));
-        pp_st_u8(0x80035470u, ((u8)(0)));
+        pp_st_u8(0x80035471u, 1);
+        pp_st_u8(0x80035470u, 0);
         pp_st_s32(0x801497F4u, pp_ld_s32(0x801497C8u));
         pp_call_v(0x800013F4u, "", "viUpdateTime", 0);
         pp_call_v(0x800C997Cu, "", "process_inputs", 0);
-        ((s32)pp_call_i(0x800C9528u, "", "input_init_flag_get", 0));
+        (s32)pp_call_i(0x800C9528u, "", "input_init_flag_get", 0);
     }
 }
 

@@ -4,7 +4,7 @@
  *   subsystem: boot_sched
  *   source   : SFRush2049-decomp/src/blob/groups/entity_lookup/group.c (byte-matched; lock src/blob/groups/entity_lookup/group.json)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/scheduler_recv.c (see docs/058). */
+ * Hand fixes go in game/audio/scheduler_recv.c (see docs/058). */
 #include "pp_rt.h"
 
 static u32 pp_func_80091BA8(s32 h);
@@ -15,15 +15,15 @@ static /* func_80091BA8 @ 0x80091BA8: mechanically ported by port.py */
 u32 pp_func_80091BA8(s32 h)
 {
     {
-        if ((h == (-1)))
+        if (h == -1)
             {
-                return ((u32)(0));
+                return 0;
             }
-        if ((pp_ld_s32(((pp_ld_u32(0x80110244u) + (u32)((h & pp_ld_s32(0x80146104u))) * 68u) + 12 /*Entity.id*/)) != h))
+        if (pp_ld_s32(pp_ld_u32(0x80110244u) + (u32)(h & pp_ld_s32(0x80146104u)) * 68u + 12 /*Entity.id*/) != h)
             {
-                return ((u32)(0));
+                return 0;
             }
-        return (pp_ld_u32(0x80110244u) + (u32)((h & pp_ld_s32(0x80146104u))) * 68u);
+        return pp_ld_u32(0x80110244u) + (u32)(h & pp_ld_s32(0x80146104u)) * 68u;
     }
 }
 
@@ -32,16 +32,16 @@ u32 pp_func_80091B00(void)
 {
     {
         s32 i;
-        for ((i = (s32)(0)); (i < 128); (i++))
+        for (i = 0; i < 128; i++)
             {
-                if ((((s32)(pp_ld_s8(((0x80142DD8u + (u32)(i) * 24u) + 3 /*Msg.used*/)))) == 0))
+                if (pp_ld_s8(0x80142DD8u + (u32)i * 24u + 3 /*Msg.used*/) == 0)
                     {
-                        pp_st_s8(((0x80142DD8u + (u32)(i) * 24u) + 3 /*Msg.used*/), ((s8)(1)));
-                        pp_st_s16(((0x80142DD8u + (u32)(i) * 24u) + 0 /*Msg.id*/), ((s16)((-1))));
-                        return (0x80142DD8u + (u32)(i) * 24u);
+                        pp_st_s8(0x80142DD8u + (u32)i * 24u + 3 /*Msg.used*/, 1);
+                        pp_st_s16(0x80142DD8u + (u32)i * 24u + 0 /*Msg.id*/, -1);
+                        return 0x80142DD8u + (u32)i * 24u;
                     }
             }
-        return ((u32)(0));
+        return 0;
     }
 }
 
@@ -49,21 +49,21 @@ u32 pp_func_80091B00(void)
 void pp_scheduler_recv(s32 h)
 {
     {
-        u32 m = (u32)(((u32)(0)));
+        u32 m = 0;
         u32 e;
-        ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(0x80142728u)), pp_ai((u32)(0)), pp_ai((u32)(1))));
-        (e = (u32)(pp_func_80091BA8(h)));
-        if ((e != ((u32)(0))))
+        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
+        e = pp_func_80091BA8(h);
+        if (e != 0)
             {
-                (m = (u32)(pp_func_80091B00()));
-                pp_st_s8((m + 2 /*Msg.type*/), ((s8)(6)));
-                pp_st_u32((m + 4 /*Msg.ent*/), e);
-                ({ u32 _t1 = (e + 26 /*Entity.msgCount*/); u8 _o = pp_ld_u8(_t1); u8 _n = (u8)(_o + 1); pp_st_u8(_t1, _n); _o; });
+                m = pp_func_80091B00();
+                pp_st_s8(m + 2 /*Msg.type*/, 6);
+                pp_st_u32(m + 4 /*Msg.ent*/, e);
+                pp_st_u8(e + 26 /*Entity.msgCount*/, (u8)(pp_ld_u8(e + 26 /*Entity.msgCount*/) + 1));
             }
-        ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(0x80142728u)), pp_ai((u32)(0)), pp_ai((u32)(0))));
-        if ((m != ((u32)(0))))
+        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
+        if (m != 0)
             {
-                ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(0x801427A8u)), pp_ai((u32)(m)), pp_ai((u32)(0))));
+                (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x801427A8u), pp_ai(m), pp_ai(0));
             }
     }
 }

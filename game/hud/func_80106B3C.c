@@ -12,7 +12,7 @@
  *              b1*0x304, skipped when slot+6 != 0) draws one name string at the
  *              split-screen position table 0x80115FA8 (n*32 + i*8 - 0x20).
  *   IPA      : slot_state_setup (0x800B4200) takes its argument in $s2.
- * Bar: behavioural identity with the ROM (gamecore/wave2/loop/test.sh oracle). */
+ * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
 #include "pp_rt.h"
 
 static void w2_lock_setup(s32 v)

@@ -1,7 +1,7 @@
-/* gamecore/ai/ai_drive.c — the AI driver 0x800E4B58 (2268 bytes), whole
+/* game/ai/ai_drive.c — the AI driver 0x800E4B58 (2268 bytes), whole
  * function: path following, look-ahead target, target speed, the throttle
  * law (0x800E5074..0x800E52C4, previously the only decompiled block:
- * gamecore/physics/ai_driver.c ai_throttle_control) and steering (docs/067).
+ * game/physics/ai_driver.c ai_throttle_control) and steering (docs/067).
  * Called by the car update 0x800E56F8 for AI cars.
  *
  *   nav = record(slot car+0x7C6) + 0x314 (see ai_path_search.c)

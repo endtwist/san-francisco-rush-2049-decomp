@@ -1,8 +1,8 @@
-/* gamecore/frontend/fe10_ptcir.c — lane b13a "playthrough" (docs/095): the CIRCUIT select screen
+/* game/frontend/fe10_ptcir.c — lane b13a "playthrough" (docs/095): the CIRCUIT select screen
  * (front-end state 0x4000, ovl1 image A), hand-ported 1:1 from the ROM disassembly
- * (tools/playable/mdis.py ADDR fn --dump gamecore/frontend/fixtures/mainmenu.bin.gz). Every ROM store and
+ * (tools/playable/mdis.py ADDR fn --dump game/frontend/fixtures/mainmenu.bin.gz). Every ROM store and
  * call is kept in ROM order, every value is read from the mirror (no ROM data compiled in). Registered
- * (origin 'A') through gamecore/ported/hand/playthru_adapters.c (fe10_ptcir_entries).
+ * (origin 'A') through game/frontend/playthru_adapters.c (fe10_ptcir_entries).
  *
  * Globals (ovl1 data):
  *   0x803B30C0..0x803B33C0  12 model records of 0x40 bytes: +0 s32 text index, +4 s32 model handle
@@ -46,7 +46,7 @@
  * Implicit interfaces (batch 14, docs/104): fe_cir_layout's ovl1 helpers 0x8039BAE0 / 0x8039BA28 take the text
  * buffer in s0, 0x8039B988 (buffer, player) in s0 / s2 and 0x8039B908 (buffer, player) in s0 / s1 (the ROM's
  * delay-slot moves before each jal): the C calls below pass (buffer[, player]); the register maps are the oracle
- * target's IPA field (test/fe10_t_ptcir.inc) and belong in gamecore/ported/test/ipa_maps.txt.
+ * target's IPA field (test/fe10_t_ptcir.inc) and belong in game/tests/oracle/test/ipa_maps.txt.
  *
  * fe10-mutate targets: cir_row,cir_models,cir_leave,cir_build,cir_layout,cir_setup,cir_screen,cir_unl,cir_s908,cir_s988,cir_sa28,cir_sae0,cir_code ; funcs: fe_cir_row_ok,fe_cir_models,follow_speed,fe_cir_leave,fe_cir_build,fe_cir_layout,fe_cir_setup,fe_cir_screen,lang,prof,txt,maxw,step_row,row_ok,fe_cir_unl_progress,fe_cir_str_908,fe_cir_str_988,fe_cir_str_a28,fe_cir_str_ae0,fe_cir_code_input,code_sfx,strcpy_,strcat_,sprintf_,str_ */
 #include "runtime/pp_rt.h"
@@ -148,7 +148,7 @@ void fe_cir_build(void)
         u32 a2 = lang();
         u32 v0 = CI(0x80092E2Cu, "iiii", "string_copy_format", 4, A(pp_ld_u32(0x803B309Cu + 4u * pp_ld_u32(s0))), A(0), A(a2), A(1));
         u32 v1 = pp_ld_u32(s0);
-        u32 a3 = (v1 == 0 || v1 == 1 || v1 == 2) ? 0x00042000u : 0;
+        u32 a3 = v1 == 0 || v1 == 1 || v1 == 2 ? 0x00042000u : 0;
         v0 = CI(0x8008E398u, "iiii", "sign_extend_call", 4, A(v0), A(s1), A(0xFFFFFFFFu), A(a3));
         pp_st_u32(s0 + 4, v0);
         CV(0x8008E06Cu, "ii", "func_8008E06C", 2, A((u32)(s32)(s16)v0), A(s7));
@@ -221,7 +221,7 @@ void fe_cir_build(void)
 /* the circuit kinds offered from the progress record (+4 started, +8 circuits won, +9 race): kind 0 while
  * the race < the limit s8 0x80154640 and started; kind 1 = started; circuits won > 0 / >= 2 (attract only) /
  * == 3 unlock bytes of the tables 0x80150E88 / 0x80150DDC / 0x80150F7C; won == 2 outside attract hides kind 0 */
-void fe_cir_unl_progress(void)   /* 0x8039B120 unl_circuit_progress (renamed: gamecore/unlocks/cheats.c keeps an older, unshipped copy under the ROM name) */
+void fe_cir_unl_progress(void)   /* 0x8039B120 unl_circuit_progress (renamed: game/unlocks/cheats.c keeps an older, unshipped copy under the ROM name) */
 {
     const u32 v1 = pp_ld_u32(PROG);
     u32 v0 = (u32)(pp_ld_s8(v1 + 9) < pp_ld_s8(0x80154640u));
@@ -390,7 +390,7 @@ void fe_cir_setup(void)
         pp_st_u8(v0 + 4, 0);
         v0 = pp_ld_u32(PROG);
     }
-    pp_st_s16(0x803B9A84u, (s16)pp_ld_s8(v0 + 9));
+    pp_st_s16(0x803B9A84u, pp_ld_s8(v0 + 9));
     if (pp_ld_u8(v0 + 4) != 0) {
         CV(0x800F34D8u, "", "net_session_update", 0);
         u32 t8 = pp_ld_u32(PROG);
@@ -527,7 +527,7 @@ void fe_cir_screen(void)
                     if (a1 & 0x1000) pp_st_s16(v1, (s16)(pp_ld_s16(v1) - 1));
                     else if (a1 & 0x2000) pp_st_s16(v1, (s16)(pp_ld_s16(v1) + 1));
                     s32 c = pp_ld_s16(v1);
-                    if (c < 0) { pp_st_s16(v1, (s16)pp_ld_s8(pp_ld_u32(PROG) + 9)); c = pp_ld_s16(v1); }
+                    if (c < 0) { pp_st_s16(v1, pp_ld_s8(pp_ld_u32(PROG) + 9)); c = pp_ld_s16(v1); }
                     if (pp_ld_s8(pp_ld_u32(PROG) + 9) < c) pp_st_s16(v1, 0);
                 }
             }
@@ -884,6 +884,6 @@ static const PPPortInfo c_5948 = { "fe_cir_draw", 0x803A5948u, "i", 'i', 32, t_d
 const PPPortInfo *const fe10_ptcir_entries[] = { &c_A448, &c_A4D4, &c_B00C, &c_B560, &c_BB80, &c_BE48, &c_C140, &c_B120, &c_B908, &c_B988, &c_BA28,
     &c_BAE0, &c_B214, NULL };
 /* the oracle-validated subset registered in production (batch 15 drafts, docs/104): all twelve, + 0x8039B214 fe_cir_code_input (batch 15 final lane F, docs/116) (V3; fe10 oracle
- * targets cir_*; the text helpers' implicit inputs: ported/test/ipa_maps.txt) */
+ * targets cir_*; the text helpers' implicit inputs: game/tests/oracle/test/ipa_maps.txt) */
 const PPPortInfo *const fe10_ptcir_validated[] = { &c_A448, &c_A4D4, &c_B00C, &c_B560, &c_BB80, &c_BE48, &c_C140, &c_B120, &c_B908, &c_B988,
     &c_BA28, &c_BAE0, &c_B214, NULL };

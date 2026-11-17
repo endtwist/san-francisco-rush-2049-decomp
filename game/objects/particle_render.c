@@ -1,4 +1,4 @@
-/* wave-2 hand port (gamecore/wave2/world/overrides).
+/* wave-2 hand port (game/objects).
  *   function : particle_render   ROM addr : 0x800B8650   size: 448 bytes
  *   source   : hand-decompiled from the ROM disassembly (tools/port2/world/wdis.py);
  *              the only C candidate (work/game/audio/particle_render/base.c) is an empty stub.
@@ -23,14 +23,14 @@ void pp_particle_render(void)
         if (pp_ld_s8(0x8011AD40u + (u32)i) != 1)
             continue;
         n++;
-        u32 name = pp_ld_u32(pp_ld_u32(base + 0x10) + (u32)pp_ld_u16(pp_ld_u32(base + 0xC) + 0x52) * 4u + (u32)i * 4u);
+        u32 name = pp_ld_u32(pp_ld_u32(base + 0x10) + pp_ld_u16(pp_ld_u32(base + 0xC) + 0x52) * 4u + (u32)i * 4u);
         v = OBJ_MGR_UPDATE(name);
         if (wname < v) {
-            name = pp_ld_u32(pp_ld_u32(base + 0x10) + (u32)pp_ld_u16(pp_ld_u32(base + 0xC) + 0x52) * 4u + (u32)i * 4u);
+            name = pp_ld_u32(pp_ld_u32(base + 0x10) + pp_ld_u16(pp_ld_u32(base + 0xC) + 0x52) * 4u + (u32)i * 4u);
             wname = OBJ_MGR_UPDATE(name);
         }
         if (i == 2) {
-            u32 e = pp_ld_u32(base + 0x10) + (u32)pp_ld_u16(pp_ld_u32(base + 0xC) + 0x54) * 4u;
+            u32 e = pp_ld_u32(base + 0x10) + pp_ld_u16(pp_ld_u32(base + 0xC) + 0x54) * 4u;
             pp_call_v(0x800B4360u, "iiii", "fcvt_wrapper", 4, pp_ai(buf), pp_ai(0x8012267Cu),
                       pp_ai(pp_ld_u32(e)), pp_ai(pp_ld_u32(e + 4)));
             v = OBJ_MGR_UPDATE(buf);

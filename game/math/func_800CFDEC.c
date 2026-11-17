@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/groups/func_800EA3F4/group.c (byte-matched; lock src/blob/groups/func_800EA3F4/group.json)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800CFDEC.c (see docs/058). */
+ * Hand fixes go in game/math/func_800CFDEC.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_800CFDEC(u32 a, u32 b, s16 n, f32 lo, f32 hi, f32 t, u32 out);
@@ -15,14 +15,14 @@ void pp_func_800CFDEC(u32 a, u32 b, s16 n, f32 lo, f32 hi, f32 t, u32 out)
     {
         f32 k;
         s16 i;
-        (k = (f32)((hi - lo)));
-        if ((hi != lo))
+        k = hi - lo;
+        if (hi != lo)
             {
-                (k = (f32)((((t - lo)) / k)));
+                k = (t - lo) / k;
             }
-        for ((i = (s16)(((s16)(0)))); (((s32)(i)) < ((s32)(n))); (i++))
+        for (i = 0; i < n; i++)
             {
-                pp_st_f32((out + (u32)(i) * 4u), ((((pp_ld_f32((b + (u32)(i) * 4u)) - pp_ld_f32((a + (u32)(i) * 4u)))) * k) + pp_ld_f32((a + (u32)(i) * 4u))));
+                pp_st_f32(out + (u32)i * 4u, (pp_ld_f32(b + (u32)i * 4u) - pp_ld_f32(a + (u32)i * 4u)) * k + pp_ld_f32(a + (u32)i * 4u));
             }
     }
 }
@@ -30,7 +30,7 @@ void pp_func_800CFDEC(u32 a, u32 b, s16 n, f32 lo, f32 hi, f32 t, u32 out)
 PPRet pp_thunk_func_800CFDEC(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_func_800CFDEC((u32)a[0].v.i, (u32)a[1].v.i, (s16)a[2].v.i, (f32)a[3].v.f, (f32)a[4].v.f, (f32)a[5].v.f, (u32)a[6].v.i);
+    pp_func_800CFDEC(a[0].v.i, a[1].v.i, (s16)a[2].v.i, a[3].v.f, a[4].v.f, a[5].v.f, a[6].v.i);
     return r;
 }
 const PPPortInfo pp_info_func_800CFDEC = { "func_800CFDEC", 0x800CFDECu, "iiifffi", 'v', 32, pp_thunk_func_800CFDEC, 'g' };

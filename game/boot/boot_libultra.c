@@ -1,4 +1,4 @@
-/* gamecore/boot/boot_libultra.c — libultra controller (SI) and timer code of
+/* game/boot/boot_libultra.c — libultra controller (SI) and timer code of
  * the ROM, hand-ported 1:1 from its disassembly (docs/072). Hardware
  * boundaries stay in boot_os.c: __osSiRawStartDma 0x8000E4B0 (the PIF),
  * __osSetCompare 0x8000FB90 (COMPARE register), osGetCount,
@@ -57,7 +57,7 @@ void bl_pack_request(u32 cmd)
     pp_st_u32(PIFRAM + 0x3C, 1);
     const u8 blk[8] = { 0xFF, 1, 3, (u8)cmd, 0xFF, 0xFF, 0xFF, 0xFF };
     p = PIFRAM;
-    for (u32 i = 0; (s32)i < (s32)pp_ld_u8(MAXCONT); i++, p += 8)
+    for (u32 i = 0; (s32)i < pp_ld_u8(MAXCONT); i++, p += 8)
         for (int k = 0; k < 8; k++) pp_st_u8(p + (u32)k, blk[k]);
     pp_st_u8(p, 0xFE);
 }
@@ -70,7 +70,7 @@ void bl_pack_read(void)
     pp_st_u32(PIFRAM + 0x3C, 1);
     const u8 blk[8] = { 0xFF, 1, 4, 1, 0xFF, 0xFF, 0xFF, 0xFF };
     p = PIFRAM;
-    for (u32 i = 0; (s32)i < (s32)pp_ld_u8(MAXCONT); i++, p += 8)
+    for (u32 i = 0; (s32)i < pp_ld_u8(MAXCONT); i++, p += 8)
         for (int k = 0; k < 8; k++) pp_st_u8(p + (u32)k, blk[k]);
     pp_st_u8(p, 0xFE);
 }
@@ -79,7 +79,7 @@ void bl_pack_read(void)
 void bl_cont_get_init(u32 bitp, u32 status)
 {
     u32 bits = 0, p = PIFRAM;
-    for (u32 i = 0; (s32)i < (s32)pp_ld_u8(MAXCONT); i++, p += 8, status += 4) {
+    for (u32 i = 0; (s32)i < pp_ld_u8(MAXCONT); i++, p += 8, status += 4) {
         /* the ROM copies the 8-byte block to its frame (lwl/lwr) and reads it there */
         u8 rx = pp_ld_u8(p + 2);
         u8 err = (u8)((rx & 0xC0) >> 4);
@@ -161,7 +161,7 @@ s32 bl_cont_start_read(u32 mq)
 void bl_cont_get_read(u32 pad)
 {
     u32 p = PIFRAM;
-    for (s32 i = 0; i < (s32)pp_ld_u8(MAXCONT); i++, p += 8, pad += 6) {
+    for (s32 i = 0; i < pp_ld_u8(MAXCONT); i++, p += 8, pad += 6) {
         u8 err = (u8)((pp_ld_u8(p + 2) & 0xC0) >> 4);
         pp_st_u8(pad + 4, err);
         if (err == 0) {
@@ -179,7 +179,7 @@ void bl_set_timer_intr(u64 v)
     PP_FRAME_ROM(fp, 0x28);
     pp_st_u32(fp + 0x1C, CI(0x8000C4B0u, "", "__osDisableInt", 0));
     pp_st_u32(TIMERCNT, CI(0x8000C970u, "", "osGetCount", 0));
-    u64 c = (u64)pp_ld_u32(TIMERCNT) + v;
+    u64 c = pp_ld_u32(TIMERCNT) + v;
     pp_st_u64(fp + 0x20, c);
     CV(0x8000FB90u, "i", "__osSetCompare", 1, A((u32)c));
     CV(0x8000C520u, "i", "__osRestoreInt", 1, A(pp_ld_u32(fp + 0x1C)));
@@ -246,7 +246,7 @@ void bl_timer_interrupt(void)
         u32 elapsed = count - pp_ld_u32(TIMERCNT);
         pp_st_u32(fp + 0x1C, elapsed);
         pp_st_u32(TIMERCNT, count);
-        if ((u64)elapsed < pp_ld_u64(t + 0x10)) {
+        if (elapsed < pp_ld_u64(t + 0x10)) {
             pp_st_u64(t + 0x10, pp_ld_u64(t + 0x10) - elapsed);
             u64 v = pp_ld_u64(t + 0x10);
             CV(0x8000C294u, "ii", "__osSetTimerIntr", 2, A((u32)(v >> 32)), A((u32)v));

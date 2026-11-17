@@ -1,5 +1,5 @@
 /* ============================================================================
- * gamecore/frontend — RDRAM mirror used by every decompiled ovl1 function.
+ * game/frontend — RDRAM mirror used by every decompiled ovl1 function.
  *
  * The N64 front-end code works on absolute KSEG0 addresses (0x80xxxxxx).
  * Ports keep those addresses verbatim and go through these accessors, so a

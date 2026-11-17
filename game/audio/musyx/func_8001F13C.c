@@ -1,4 +1,4 @@
-/* gamecore/wave2/musyx/overrides/func_8001F13C.c — HAND decompilation (MusyX voice allocation).
+/* game/audio/musyx/func_8001F13C.c — HAND decompilation (MusyX voice allocation).
  *   function : func_8001F13C   ROM addr 0x8001F13C   size 1456
  *   why      : no C anywhere in the matching repo; written from the disassembly
  *              (tools/port2/musyx/mdisasm.py func_8001F13C).
@@ -41,7 +41,7 @@ s32 pp_func_8001F13C(u32 a0, u32 a1, u32 a2, u32 a3)
     if (pp_ld_u8(0x8004BE94u))
         return -1;
     lim = pp_ld_u8(music ? 0x8004FA1Au : 0x8004FA19u);
-    if (!((s32)pp_ld_u8(music ? 0x800504C2u : 0x800504C3u) < lim) && lim < (s32)pp_ld_u8(0x8004FA18u))
+    if (!(pp_ld_u8(music ? 0x800504C2u : 0x800504C3u) < lim) && lim < pp_ld_u8(0x8004FA18u))
         full = 1;
     if (!(maxinst < lim))
         goto L48C;
@@ -113,7 +113,7 @@ L48C:
     if (best == -1)                                 /* L598 */
         return -1;
 L5A8:
-    if (prio < (s32)pp_ld_u8(VOICE(best) + 0x2E))
+    if (prio < pp_ld_u8(VOICE(best) + 0x2E))
         return -1;
 L5C4:
     if (best == -1)

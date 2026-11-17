@@ -1,8 +1,8 @@
-/* gamecore/frontend/fe10_ptu.c — batch 15 lane U (docs/110): the four functions that were still UNPORTED among the
+/* game/frontend/fe10_ptu.c — batch 15 lane U (docs/110): the four functions that were still UNPORTED among the
  * live functions of no known subsystem, hand-ported 1:1 from the ROM disassembly (tools/playable/mdis.py ADDR fn).
  * Every ROM store and call kept in ROM order, every value read from the mirror (no ROM data compiled in). Registered
- * (origin 'h', main image) through gamecore/ported/hand/playthru_adapters.c (fe10_ptu_entries). Oracle:
- * gamecore/frontend/test_fe10.sh (targets fe10_t_ptu.inc, cases gen_cases_fe10_ptu.py). None of the four is entered
+ * (origin 'h', main image) through game/frontend/playthru_adapters.c (fe10_ptu_entries). Oracle:
+ * game/frontend/test_fe10.sh (targets fe10_t_ptu.inc, cases gen_cases_fe10_ptu.py). None of the four is entered
  * by any recorded session (tools/coverage/data/levels.tsv entered 0): the base states are real emulator captures of
  * the screen each one belongs to, with the state that selects it designed on top.
  *

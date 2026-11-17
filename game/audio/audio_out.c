@@ -1,4 +1,4 @@
-/* gamecore/audio/audio_out.c — see audio_out.h. */
+/* game/audio/audio_out.c — see audio_out.h. */
 #include "audio_out.h"
 #include "mixer.h"
 #include <stdatomic.h>

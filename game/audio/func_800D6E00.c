@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/func_800D6E00.c (byte-matched; lock src/blob/func_800D6E00.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800D6E00.c (see docs/058). */
+ * Hand fixes go in game/audio/func_800D6E00.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_800D6E00(s32 arg0);
@@ -15,13 +15,13 @@ void pp_func_800D6E00(s32 arg0)
     {
         u32 sp1C;
         u32 temp_v0;
-        ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(((u32)(0x80142728u)))), pp_ai((u32)(((u32)((((u32)(0))))))), pp_ai((u32)(1))));
-        (temp_v0 = (u32)(pp_call_i(0x80091B00u, "", "func_80091B00", 0)));
-        (sp1C = (u32)(temp_v0));
-        pp_st_s8(((u32)((((u32)(((u32)(temp_v0))) + (u32)((2)) * 1u)))), ((s8)(11)));
-        pp_st_s8(((u32)((((u32)(((u32)(temp_v0))) + (u32)((4)) * 1u)))), ((s8)(arg0)));
-        ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(((u32)(0x80142728u)))), pp_ai((u32)((((u32)(0))))), pp_ai((u32)(0))));
-        ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(((u32)(0x801427A8u)))), pp_ai((u32)(((u32)(sp1C)))), pp_ai((u32)(0))));
+        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
+        temp_v0 = pp_call_i(0x80091B00u, "", "func_80091B00", 0);
+        sp1C = temp_v0;
+        pp_st_s8(temp_v0 + 2 * 1u, 11);
+        pp_st_s8(temp_v0 + 4 * 1u, (s8)arg0);
+        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
+        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x801427A8u), pp_ai(sp1C), pp_ai(0));
     }
 }
 

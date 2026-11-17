@@ -1,4 +1,4 @@
-/* gamecore/wave2/musyx/overrides/audio_doppler_calc.c — HAND decompilation (wave 2, batch musyx).
+/* game/frontend/audio_doppler_calc.c — HAND decompilation (wave 2, batch musyx).
  *   function : audio_doppler_calc   ROM addr 0x800B6788   size 1124
  *   why      : the only candidate (work/game/audio/audio_doppler_calc/base.c) is an empty stub.
  *              Despite the inventory name this is a text renderer: an -O3 IPA group internal
@@ -71,7 +71,7 @@ void pp_audio_doppler_calc(u32 s0in, u32 s2in)
     if (count <= 0) return;
     do {
         u32 v0;
-        if (wide) s1 = (s32)(pp_ld_u8(t2 + s3) << 8 | pp_ld_u8(t2 + s3 + 1));
+        if (wide) s1 = pp_ld_u8(t2 + s3) << 8 | pp_ld_u8(t2 + s3 + 1);
         else      s1 = pp_ld_u8(t2 + s3);
         if (s1 == 0x0A) {
             v0 = pp_ld_u32(S5);
@@ -100,17 +100,17 @@ void pp_audio_doppler_calc(u32 s0in, u32 s2in)
             t1 = pp_ld_u8(g + 8);
             gw = pp_ld_u8(g + 6);
             if (pp_ld_u8(v0 + 9) != 0)
-                off = ((s32)pp_ld_u8(v0 + 6) - (s32)t1 + (s32)gw - 1) / 2;
+                off = (pp_ld_u8(v0 + 6) - (s32)t1 + (s32)gw - 1) / 2;
             a0 = off + s2;
             {
                 u32 t7 = pp_ld_u8(g + 9), gh = pp_ld_u8(g + 7);
                 pp_call_v(0x80087110u, "iiiiii", "func_80087110", 6, pp_ai((u32)a0), pp_ai((u32)s4),
-                          pp_ai((u32)(t1 + a0 - gw)), pp_ai((u32)(t7 + s4 - gh)), pp_ai(gw), pp_ai(gh));
+                          pp_ai(t1 + a0 - gw), pp_ai(t7 + s4 - gh), pp_ai(gw), pp_ai(gh));
             }
             v0 = pp_ld_u32(S5);
             {
                 s32 adv = pp_ld_u8(v0 + 9) != 0 ? (s32)pp_ld_u8(v0 + 6)
-                                                : (s32)pp_ld_u8(g + 8) - (s32)pp_ld_u8(g + 6) + 1;
+                                                : pp_ld_u8(g + 8) - pp_ld_u8(g + 6) + 1;
                 s2 = s2 + adv + pp_ld_s8(S7);
             }
             goto next;

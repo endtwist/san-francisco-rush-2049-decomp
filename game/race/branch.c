@@ -1,4 +1,4 @@
-/* gamecore/race/branch.c — hand decompilation of the road-branch remap
+/* game/race/branch.c — hand decompilation of the road-branch remap
  * (docs/066 sec. 3):
  *   0x800D3430 race_branch_remap (92 bytes)  — entry used by
  *              race_distance_update 0x800ECC18 when a car is on a branch;
@@ -7,7 +7,7 @@
  *              the node graph recursively until the main road (node < 0) or
  *              a typed node.
  *
- * Runs on the RDRAM mirror (ported/rt/pp_rt.h). Callees through pp_call:
+ * Runs on the RDRAM mirror (game/runtime/pp_rt.h). Callees through pp_call:
  *   0x800D2DCC  node/pos -> main-road position (5 args, a4 = 0)
  *   0x800D2E94  find the branch's merge (7 args)
  *   0x800D2CDC  final interpolation, writes *out_node / *out_pos (5 args)
@@ -34,11 +34,11 @@
 #define G_CPH         0x80151CE8u   /* checkpoint header / entries (0x50) */
 
 static u32 node_rec(s32 n) { return pp_ld_u32(G_ROAD + 0xC) + (u32)n * 16u; }
-static s32 main_len(void) { return (s32)pp_ld_u16(G_ROAD); }
+static s32 main_len(void) { return pp_ld_u16(G_ROAD); }
 /* start point of the last checkpoint segment */
 static s32 last_cp_start(void)
 {
-    return (s32)pp_ld_s16(G_CPH + (u32)(pp_ld_s16(G_CPH + 2) * 0x50) + 0x2E);
+    return pp_ld_s16(G_CPH + (u32)(pp_ld_s16(G_CPH + 2) * 0x50) + 0x2E);
 }
 
 s32 race_branch_map(s32 node, s32 pos, u32 out_node, u32 out_pos, s32 stop_typed, s32 depth)
@@ -55,15 +55,15 @@ s32 race_branch_map(s32 node, s32 pos, u32 out_node, u32 out_pos, s32 stop_typed
     s32 next = pp_ld_s8(r + 1);
     if (next == pp_ld_s8(r + 4)) {
         /* branch that leaves and rejoins the same node: linear remap */
-        s32 a = (s32)pp_ld_u16(r + 2), b = (s32)pp_ld_u16(r + 6);
+        s32 a = pp_ld_u16(r + 2), b = pp_ld_u16(r + 6);
         if (a < b) {
             s32 span = b - a + 1;
-            pp_st_s32(out_pos, a + pp_div_s32(pos * span, (s32)pp_ld_u16(r + 0xA)));
+            pp_st_s32(out_pos, a + pp_div_s32(pos * span, pp_ld_u16(r + 0xA)));
         } else {
             if (next != -1) return 0;
             /* rejoins the main road across the start line: wrap */
             s32 span = b - last_cp_start() + main_len() - a + 1;
-            s32 np = a + pp_div_s32(pos * span, (s32)pp_ld_u16(r + 0xA));
+            s32 np = a + pp_div_s32(pos * span, pp_ld_u16(r + 0xA));
             pp_st_s32(out_pos, np);
             if (np >= main_len()) pp_st_s32(out_pos, np + last_cp_start() - main_len());
         }

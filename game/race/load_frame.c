@@ -1,7 +1,7 @@
-/* gamecore/race/load_frame.c — hand ports of race-frame functions that the first seconds after
+/* game/race/load_frame.c — hand ports of race-frame functions that the first seconds after
  * the race load reach as production stubs (load10 lane, docs/077 sec. 6). Validated by
- * gamecore/race/test/oracle_load.c (ROM-vs-C, real states + designed perturbations, branch
- * coverage) and test/mutate_load.py; registered by gamecore/ported/hand/load10_adapters.c.
+ * game/race/test/oracle_load.c (ROM-vs-C, real states + designed perturbations, branch
+ * coverage) and test/mutate_load.py; registered by game/race/load10_adapters.c.
  *
  * ---- 0x800AEB54 (registry label "camera_position_update"; func_800AEB54) -----------------
  * The battle line-of-sight matrix of the human players, every race frame:
@@ -67,7 +67,7 @@ void race_frame_human_visibility(void)
 
 /* ---- 0x800AD4C8 (func_800AD4C8; the first own stub of every race mode and attract on the
  * power-on path, docs/077 sec. 11.3) ------------------------------------------------------
- * A leaf with an IPA float: the squared tolerance arrives in f18 (gamecore/wave2/vehicle
+ * A leaf with an IPA float: the squared tolerance arrives in f18 (game/tests/oracle_vehicle
  * argmaps.txt "func_800AD4C8 args=a0,a1,a2,f18"); it also clobbers f20 (= 0.0, not saved; no
  * host effect). e = a0 (f32 x +0, z +8), p = a1, out = a2:
  *   t = (e.z * p.z + p.x * e.x) / (e.z^2 + e.x^2)
@@ -97,5 +97,5 @@ s32 race_frame_edge_near(u32 e, u32 p, u32 out, f32 tol)
         pp_st_f32(out + 8, pp_ld_f32(e + 8) * t - pp_ld_f32(p + 8));
     }
     f32 oz = pp_ld_f32(out + 8), ox = pp_ld_f32(out);
-    return (tol <= oz * oz + ox * ox) ? 0 : 1;
+    return tol <= oz * oz + ox * ox ? 0 : 1;
 }

@@ -1,7 +1,7 @@
 /* battle_core.c — image B (ovl2) battle core: damage, player battle reset,
  * effect-object helpers, hit-event ring. Hand-decompiled from the ROM
- * (tools/battle/disasm.py listing of gamecore/battle/fixtures/ovl2_image.bin).
- * Validation: gamecore/battle/test (differential execution vs the original
+ * (tools/battle/disasm.py listing of game/battle/fixtures/ovl2_image.bin).
+ * Validation: game/battle/test (differential execution vs the original
  * MIPS on real battle-mode RDRAM dumps; case names cited per function).
  */
 #include "battle.h"

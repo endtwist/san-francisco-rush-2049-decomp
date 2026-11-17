@@ -1,11 +1,11 @@
-/* gamecore/ported/hand/audio_adapters.c — hand ports on the audio thread's path (docs/063 sec. 7),
+/* game/audio/audio_adapters.c — hand ports on the audio thread's path (docs/063 sec. 7),
  * registered for dispatch by auto-discovery: hand_audio_register().
  *
  * These are the stubs the decompiled audio path hits first when it runs natively
  * (tools/audio/native: real menu dump, audio thread + AI thread + RSP stage), in reach order:
  *
  *   (func_8002C5E0, the D-cache line walk the engine hits first, is a MusyX port:
- *    gamecore/wave2/musyx/overrides/func_8002C5E0.c.)
+ *    game/libultra/func_8002C5E0.c.)
  *   osAiSetNextBuffer 0x8000BE70  libultra: the RDRAM-visible part is ROM-exact (the
  *                  hdwrBugFlag byte 0x8002C3C0: set iff (vaddr + len) & 0x1FFF == 0, and the
  *                  -0x2000 start correction when it was set), osVirtualToPhysical through the

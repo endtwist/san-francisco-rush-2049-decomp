@@ -1,13 +1,13 @@
-/* gamecore/frontend/fe10_carfns1.c — front-end overlay (image A) statics of the
+/* game/frontend/fe10_carfns1.c — front-end overlay (image A) statics of the
  * car-select screen (front-end state 0x100), hand-ported 1:1 from the ROM
  * disassembly (tools/playable/mdis.py ADDR fn --dump
- * gamecore/frontend/fixtures/car.bin.gz), lane fe10 (docs/076). Every ROM
+ * game/frontend/fixtures/car.bin.gz), lane fe10 (docs/076). Every ROM
  * store and call is kept, in ROM order; every value is read from the mirror
  * (no ROM data compiled in). Callers: the car-select handler 0x803A1EAC
  * (fe10_car.c) and its set-up 0x803A0FD8 (fe10_carsetup.c); callees that are
  * separate ROM functions (overlay statics included) are called through
  * pp_call. Registered for image A (origin 'A') by
- * gamecore/ported/hand/fe10_adapters.c (fe10_carfns1_entries[]).
+ * game/frontend/fe10_adapters.c (fe10_carfns1_entries[]).
  *
  * 0x8039D05C fe_car_leave() (frame 0x18; clobbers s0..s7 / fp unsaved):
  *   resource releases 0x800A4AC4 (0x3E; attract: 0x50, 0x3D; else venue s8
@@ -206,7 +206,7 @@ void fe_car_leave(void)
 /* the f32 at +0x20 of the data record of node n (node +0 -> data) */
 static f32 tm(u32 n) { return pp_ld_f32(pp_ld_u32(n) + 0x20); }
 /* data record d matches the venue / 0x80152570 */
-static int here(u32 d) { return pp_ld_s8(VENUE) == pp_ld_s8(d + 8) && pp_ld_s8(F2570) == (s32)pp_ld_u8(d + 9); }
+static int here(u32 d) { return pp_ld_s8(VENUE) == pp_ld_s8(d + 8) && pp_ld_s8(F2570) == pp_ld_u8(d + 9); }
 /* data record d is the profile's own (0x8008AD04 (d + 0xA, prof + 0x14) == 0, +0x18 / +0x1C equal) */
 static int mine(u32 d, u32 prof)
 {
@@ -430,7 +430,7 @@ void fe_car_8039E3BC(s32 p)
 /* ---- 0x8039FF04 (player: the byte at the caller's sp + 3) ------------------ */
 #define SMAT 0x8011418Cu
 static void ident(u32 dst) { CI(0x80007C68u, "iii", "memcpy", 3, A(dst), A(SMAT), A(0x24)); }
-static s32 lang1(void) { return (s32)(s8)(pp_ld_u8(LANG) - 1); }
+static s32 lang1(void) { return (s8)(pp_ld_u8(LANG) - 1); }
 static u32 text(u32 fp, u32 id)
 {
     return CI(0x800B24ECu, "iiiii", "func_800B24EC", 5, A(id), A(fp + 0x46), A(0), A((u32)lang1()), A(1));
@@ -457,7 +457,7 @@ void fe_car_8039FF04(void)
         ident(s1);
         s32 l = lang1();
         u32 str = CI(0x80092E2Cu, "iiii", "string_copy_format", 4, A(pp_ld_u32(0x803AF984u + 4u * pp_ld_u32(s0))), A(0), A((u32)l), A(1));
-        u32 v1 = pp_ld_u32(s0), a3 = (v1 == 0 || v1 == 1 || v1 == 2) ? 0x42000u : 0;
+        u32 v1 = pp_ld_u32(s0), a3 = v1 == 0 || v1 == 1 || v1 == 2 ? 0x42000u : 0;
         u32 h = CI(0x8008E398u, "iiii", "sign_extend_call", 4, A(str), A(s1), A(0xFFFFFFFFu), A(a3));
         pp_st_u32(s0 + 4, h);
         CV(0x8008E06Cu, "ii", "func_8008E06C", 2, A((u32)(s32)(s16)h), A(fp + 0x4C));
@@ -552,7 +552,7 @@ s32 fe_car_8039E200(u32 s1, s32 d)
                 }
             }
         }
-        if (venue == pp_ld_s8(a0 + 8) && pp_ld_s8(F2570) == (s32)pp_ld_u8(a0 + 9)
+        if (venue == pp_ld_s8(a0 + 8) && pp_ld_s8(F2570) == pp_ld_u8(a0 + 9)
             && s1 != pp_ld_u32(SLOTS + 4) && s1 != pp_ld_u32(SLOTS + 8) && s1 != pp_ld_u32(SLOTS + 0xC)) {
             u32 t9;
             if (pp_ld_u32(a0 + 4) == 0) t9 = pp_ld_u32(a0 + 0x24);
@@ -580,7 +580,7 @@ void fe_car_8039156C(void)
     for (s32 v0 = 0; v0 < 13; v0++, v1 += 8) pp_st_u8(v1 + 1, (u8)v0);
     for (u32 r = 0x803BA230u; r != 0x803BA2F0u; r += 0x30) {
         for (u32 k = 0xC; k != 0x3C; k += 0xC) {
-            u32 q = r + (k % 0x30);
+            u32 q = r + k % 0x30;
             pp_st_u32(q, 0xFFFFFFFFu);
             pp_st_u8(q + 5, 0xFF);
             pp_st_u8(q + 4, 0);

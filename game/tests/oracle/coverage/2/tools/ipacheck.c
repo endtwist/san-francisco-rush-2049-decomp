@@ -8,7 +8,7 @@
  * non-o32 register (IPA) and the direct case is flagged.
  *   ipacheck CASEFILE ADDRMAP   (ADDRMAP: "NAME HEXADDR SIG" lines)
  *   prints: NAME DUMP  OK|IPA|FAULT
- * Build: cc -O2 -I gamecore/ported/rt ipacheck.c gamecore/ported/rt/mipsi.c -lz */
+ * Build: cc -O2 -I game/runtime ipacheck.c game/runtime/mipsi.c -lz */
 #include "mipsi.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -102,9 +102,9 @@ int main(int argc, char **argv)
             if (!isjunk) comp++;
         }
         int retdiff = 0;
-        if (rets[fi][0] == 'i') { uint32_t mk = bits[fi] >= 32 ? 0xFFFFFFFFu : ((1u << bits[fi]) - 1); retdiff = (((uint32_t)a0 ^ (uint32_t)b0) & mk) != 0; }
+        if (rets[fi][0] == 'i') { uint32_t mk = bits[fi] >= 32 ? 0xFFFFFFFFu : (1u << bits[fi]) - 1; retdiff = (((uint32_t)a0 ^ (uint32_t)b0) & mk) != 0; }
         else if (rets[fi][0] == 'f' || rets[fi][0] == 'd') retdiff = af != bf;
-        const char *v = (ra || rb) ? "FAULT" : (comp || retdiff) ? "IPA" : "OK";
+        const char *v = ra || rb ? "FAULT" : comp || retdiff ? "IPA" : "OK";
         printf("%s %s %s\n", tok[1], strrchr(d, '/') ? strrchr(d, '/') + 1 : d, v);
     }
     return 0;

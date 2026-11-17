@@ -1,4 +1,4 @@
-/* coverage/3 copy of gamecore/ported/rt/survey.c with MAXF raised (extra overlay parents). */
+/* coverage/3 copy of game/runtime/survey.c with MAXF raised (extra overlay parents). */
 /* survey.c — which game functions does each game function reach when run in
  * mipsi from a real dump with zero args? Used to find capture parents
  * (contexts that reach a target with REAL arguments and memory).
@@ -57,7 +57,7 @@ int main(int argc, char **argv)
         MipsCpu c;
         mipsi_init(&c);
         int r = mipsi_call(&c, g_addr[p], budget);
-        printf("%08X\t%d\t%llu\t", g_addr[p], r == 0, (unsigned long long)c.icount);
+        printf("%08X\t%d\t%llu\t", g_addr[p], r == 0, c.icount);
         int first = 1;
         for (int i = 0; i < g_n; i++)
             if (g_hits[i]) { printf("%s%08X:%ld", first ? "" : ",", g_addr[i], g_hits[i]); first = 0; }

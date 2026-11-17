@@ -1,10 +1,10 @@
-/* gamecore/frontend/fe10_video.c — main image: the VIDEO menu screen's custom
+/* game/frontend/fe10_video.c — main image: the VIDEO menu screen's custom
  * draw 0x8010F218 (front-end state 0x1000) and its static 0x8010EA08,
  * hand-ported 1:1 from the ROM disassembly (tools/playable/mdis.py 0x8010F218
  * fn --dump dumps/load10/emu/menu.bin.gz), lane fedraw (docs/076 sec. 11).
  * Every ROM store and call is kept, in ROM order; every value is read from
  * the mirror (no ROM data compiled in). Registered (origin 'h') through
- * gamecore/ported/hand/fe10_adapters.c.
+ * game/frontend/fe10_adapters.c.
  *
  * 0x8010F218 is a blit "info" callback: its address sits in the screen's
  * blit records (0x8011ACE0 / 0x8011AD28, texname -1: sound_control 0x800B37E8

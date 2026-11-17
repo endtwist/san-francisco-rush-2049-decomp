@@ -1,4 +1,4 @@
-/* gamecore/ai/ai_path_search.c — 0x800E451C (1588 bytes): AI maxpath search
+/* game/ai/ai_path_search.c — 0x800E451C (1588 bytes): AI maxpath search
  * and path-relative position (docs/067). IPA in the ROM: flag in a0, car in
  * s5, nav (AI navigation record) in s6. Called 3x by the AI driver 0x800E4B58.
  *

@@ -1,7 +1,7 @@
-/* gamecore/frontend/fe10_ptrum.c — batch 14 post-race ports (docs/105): the pause menu's RUMBLE PAK page, hand-
+/* game/frontend/fe10_ptrum.c — batch 14 post-race ports (docs/105): the pause menu's RUMBLE PAK page, hand-
  * ported 1:1 from the ROM disassembly (dumps/b13a/dis/8010BC84.s). Every ROM store and call kept in ROM order, every
  * value read from the mirror (no ROM data compiled in). Registered (origin 'h') through
- * gamecore/ported/hand/playthru_adapters.c (fe10_ptrum_entries). Oracle: gamecore/frontend/test_fe10.sh (target
+ * game/frontend/playthru_adapters.c (fe10_ptrum_entries). Oracle: game/frontend/test_fe10.sh (target
  * rum_draw, cases gen_cases_fe10_ptrum.py).
  *
  * 0x8010BC84 pause_rumble_draw (the blit's draw callback, called by the blit list runner 0x800A08D8 through jalr; a0 =

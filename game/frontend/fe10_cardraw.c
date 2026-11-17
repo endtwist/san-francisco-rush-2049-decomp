@@ -1,9 +1,9 @@
-/* gamecore/frontend/fe10_cardraw.c — front-end overlay (image A): the car-select
+/* game/frontend/fe10_cardraw.c — front-end overlay (image A): the car-select
  * UI draw callbacks, hand-ported 1:1 from the ROM disassembly
  * (tools/playable/mdis.py ADDR fn --dump dumps/load10/emu/c02_car.bin.gz),
  * lane fedraw (docs/076 sec. 11). Every ROM store and call is kept, in ROM
  * order; every value is read from the mirror (no ROM data compiled in).
- * Registered for image A (origin 'A') by gamecore/ported/hand/fe10_adapters.c.
+ * Registered for image A (origin 'A') by game/frontend/fe10_adapters.c.
  *
  * The UI element walker calls a callback with a0 = the 0x40-byte element whose
  * +0x28 word holds the callback (car select: elements from 0x80146790 on);
@@ -265,7 +265,7 @@ u32 fe_cd_labels(u32 e)
             u32 lang = (u32)(s32)(s8)(pp_ld_u8(0x80140BDCu) - 1);
             pp_st_u32(fp + 0x10, 1);
             u32 o = CI(0x800B24ECu, "iiiii", "func_800B24EC", 5, A(0x803B85E8u), A(fp + 0x66), A(0), A(lang), A(1));
-            s32 y = (s32)(row * 2u) * ((s32)pp_ld_u16(o + 0x12) / 8) + 0x30;
+            s32 y = (s32)(row * 2u) * (pp_ld_u16(o + 0x12) / 8) + 0x30;
             s32 d = (s32)CI(0x800B3F50u, "", "object_bytes_sum_global", 0);
             u32 str = pp_ld_u32(pp_ld_u32(TEXTTAB + 0x10) + pp_ld_u16(pp_ld_u32(TEXTTAB + 0xC) + 0x1A) * 4u + row * 4u);
             CV(0x800B71D4u, "iii", "state_utility", 3, A(0xA), A((u32)(s32)(s16)(y - d)), A(str));

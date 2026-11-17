@@ -1,4 +1,4 @@
-/* gamecore/audio/test_mixer.c — fixture test of the high-level mixer and the
+/* game/audio/test_mixer.c — fixture test of the high-level mixer and the
  * host output bridge (docs/063 sec. 4/5).
  *
  * usage: test_mixer <fixtures dir>
@@ -73,7 +73,7 @@ static long next_task(long off, Task* t)
         else if (ch[1] == 0x300 && t->nout < 8) t->ref[t->nout++] = p;
         p += ch[1];
     }
-    return (long)(p - g_file);
+    return p - g_file;
 }
 
 static double run_n64(int* nbad, double* snr, double* gain)

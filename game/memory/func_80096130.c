@@ -1,4 +1,4 @@
-/* gamecore/wave2/musyx/overrides/func_80096130.c — HAND fix (wave 2, batch musyx).
+/* game/memory/func_80096130.c — HAND fix (wave 2, batch musyx).
  *   function : func_80096130   ROM addr 0x80096130   size 264
  *   why      : the best attempt (cloud/work/frontier/w11h/func_80096130/best.c) calls
  *              func_800960CC, which in the ROM is an empty `jr ra` stub at 0x800960CC; the

@@ -1,4 +1,4 @@
-/* gamecore/audio/mixer.c — high-level MusyX v1 mixer. See mixer.h and
+/* game/audio/mixer.c — high-level MusyX v1 mixer. See mixer.h and
  * docs/063-audio-mixer-and-engine.md.
  *
  * Voice contract (what the CPU engine writes per voice, 0x50 bytes, BE):
@@ -140,7 +140,7 @@ static float fetch(const Src* s, long k)
 {
     if (k >= s->end) {
         long j = s->restart + (k - s->end);
-        if (s->restart_in_b) return (j >= 0 && j < s->nb) ? s->b[j] : 0.0f;
+        if (s->restart_in_b) return j >= 0 && j < s->nb ? s->b[j] : 0.0f;
         /* loop inside the catsrc[0] frames: may wrap more than once per subframe */
         if (s->end > s->restart) j = s->restart + (k - s->end) % (s->end - s->restart);
         k = j;
@@ -291,12 +291,12 @@ int gc_mixer_render_sfd(GcMixer* m, const u8* r, u32 sfd, float* out, int cap)
             }
             for (i = 0; i < 0x100; i++) bookb[i] = r[(tbl + i) & 0x7FFFFF];
             musyx_load_codebook(bookb, book);
-            gather(r, vp + 0x24, bytes, (int)sizeof bytes, &len);
+            gather(r, vp + 0x24, bytes, sizeof bytes, &len);
             if (fr0) s->na = decode_frames(bytes, len, book, fr0, sk0, s->a);
             else     s->na = decode_pcm(bytes, len, s->a, BUFS);
             s->nb = 0;
             if (fr1 || rd16(r, vp + 0x30 + 8)) {
-                gather(r, vp + 0x30, bytes, (int)sizeof bytes, &len);
+                gather(r, vp + 0x30, bytes, sizeof bytes, &len);
                 if (fr1) s->nb = decode_frames(bytes, len, book, fr1, sk1, s->b);
                 else if (!fr0) s->nb = decode_pcm(bytes, len, s->b, BUFS);
             }

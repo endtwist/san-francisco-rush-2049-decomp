@@ -1,4 +1,4 @@
-/* gamecore/wave2/musyx/overrides/func_800277D0.c — HAND decompilation (GSM 06.10 speech decoder,
+/* game/audio/musyx/func_800277D0.c — HAND decompilation (GSM 06.10 speech decoder,
  * hand-written assembly island; docs/034 sec. 4, docs/063 sec. 6).
  *   function : func_800277D0   ROM addr 0x800277D0   size 236 (+ 8-byte table at 0x800278BC)
  *   why      : assembly in the ROM (no C anywhere); written from the disassembly

@@ -1,5 +1,5 @@
-/* gamecore/audio/musyx_data.c — see musyx_data.h.
- * validation: gamecore/audio/test.sh (sdir fields vs the RDRAM-resident
+/* game/audio/musyx_data.c — see musyx_data.h.
+ * validation: game/audio/test.sh (sdir fields vs the RDRAM-resident
  * sdir; song event totals vs tools/audio/musyx_song.py on all 12 songs with
  * the structural end-of-region check enforced). */
 #include "musyx_data.h"

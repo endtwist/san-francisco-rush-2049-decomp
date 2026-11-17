@@ -1,4 +1,4 @@
-/* gamecore/boot/boot_menu.c — front-end overlay (image A) functions of the
+/* game/boot/boot_menu.c — front-end overlay (image A) functions of the
  * main menu (state 0x10), hand-ported 1:1 from the ROM disassembly
  * (tools/playable/mdis.py ADDR fn --dump dumps/m64ctl/c1.bin) in the boot
  * reach order (docs/072). Registered through boot_overlay_add(.., 1) by
@@ -83,7 +83,7 @@ void fe_menu_enter(void)
         u32 str = pp_ld_u32(0x803B65F0u + pp_ld_u32(r) * 4);
         u32 s = CI(0x80092E2Cu, "iiii", "string_copy_format", 4, A(str), A(0), A(lang()), A(1));
         u32 id = pp_ld_u32(r);
-        u32 fl = (id == 0 || id == 1) ? 0x42000u : 0u;
+        u32 fl = id == 0 || id == 1 ? 0x42000u : 0u;
         u32 h = CI(0x8008E398u, "iiii", "sign_extend_call", 4, A(s), A(r + 0xC), A(0xFFFFFFFFu), A(fl));
         pp_st_u32(r + 4, h);
         CV(0x8008E06Cu, "ii", "func_8008E06C", 2, A((u32)(s32)(s16)h), A(fp + 0x4C));
@@ -493,7 +493,7 @@ void fe_title_pos_calc(u32 idx, u32 node, u32 gfx, u32 cam, u32 xy)
 
 /* 0x8008E398 (main image, "sign_extend_call": 0x8008E26C (a0, a1, (s16)a2, a3), returning its v0, the
  * object-create wrapper the main menu's row set-up stores the handle of) runs the merged registry's port,
- * gamecore/ported/overrides/sign_extend_call.c (registry ret 'i'). The boot layer's substitute that stood
+ * game/math/sign_extend_call.c (registry ret 'i'). The boot layer's substitute that stood
  * here while the generated port dropped the return value (docs/072 sec. 7) is gone (docs/127 sec. 4). */
 
 static PPRet t_draw3d(const PPArg *a) { RET0; (void)a; fe_menu_draw_3d(); return r; }

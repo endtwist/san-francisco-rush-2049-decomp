@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/func_80092DCC.c (byte-matched; lock src/blob/func_80092DCC.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_80092DCC.c (see docs/058). */
+ * Hand fixes go in game/libc/func_80092DCC.c (see docs/058). */
 #include "pp_rt.h"
 
 u32 pp_func_80092DCC(u32 arg0, u32 arg1, u32 arg2);
@@ -17,28 +17,28 @@ u32 pp_func_80092DCC(u32 arg0, u32 arg1, u32 arg2)
         u32 s;
         u8 c;
         u32 n;
-        (d = (u32)(arg0));
-        (s = (u32)(arg1));
-        (n = (u32)(arg2));
-        if ((n != ((u32)(0))))
+        d = arg0;
+        s = arg1;
+        n = arg2;
+        if (n != 0)
             {
                 do
                     {
-                        (c = (u8)(pp_ld_u8(s)));
-                        (n--);
-                        (d++);
-                        (s++);
-                        pp_st_s8((d + (u32)((-1)) * 1u), ((s8)(c)));
-                        if ((((s32)(c)) == 0))
+                        c = pp_ld_u8(s);
+                        n--;
+                        d++;
+                        s++;
+                        pp_st_s8(d + (u32)-1 * 1u, (s8)c);
+                        if (c == 0)
                             {
                                 break;
                             }
                     }
-                while ((n != ((u32)(0))));
+                while (n != 0);
             }
-        while (((n--) > ((u32)(0))))
+        while (n-- > 0)
             {
-                pp_st_s8((d++), ((s8)(0)));
+                pp_st_s8(d++, 0);
             }
         return arg0;
     }
@@ -47,7 +47,7 @@ u32 pp_func_80092DCC(u32 arg0, u32 arg1, u32 arg2)
 PPRet pp_thunk_func_80092DCC(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_func_80092DCC((u32)a[0].v.i, (u32)a[1].v.i, (u32)a[2].v.i);
+    r.i = pp_func_80092DCC(a[0].v.i, a[1].v.i, a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_func_80092DCC = { "func_80092DCC", 0x80092DCCu, "iii", 'i', 32, pp_thunk_func_80092DCC, 'g' };

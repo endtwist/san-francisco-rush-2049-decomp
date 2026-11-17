@@ -1,15 +1,15 @@
-/* gamecore/render/rdl_driver.c — object identity from the decompiled draw
+/* game/render/rdl_driver.c — object identity from the decompiled draw
  * drivers, and host view parameters for game-side culling (docs/065 phase 2).
  *
  * 1. Track scene object map. The track scene is drawn by 0x8009C8F0
- *    (track_geometry_process). Its decompiled front half (gamecore/track
+ *    (track_geometry_process). Its decompiled front half (game/track
  *    trk_node_lod_select, DLLOD-validated: 0 mismatches over 1,481 drawn
  *    nodes, docs/044) reads, per scene node, the model record
  *      [TRK_MODEL_TABS + (id>>10)*8] + (id & 0x3FF)*0x58
  *    and emits the level display list at record +0x20 + 16*level. So the
  *    driver knows, for every stream it can call, which record and level it
  *    is. rdl_driver_track_objmap() walks exactly that data (same constants,
- *    from gamecore/track/track_render.h) and returns stream -> (record, level).
+ *    from game/track/track_render.h) and returns stream -> (record, level).
  *    No RDRAM pattern scan is involved. The record name at +0x00 is the OBJS
  *    object name (docs/050).
  *    When the DL-emission tail of 0x8009C8F0 is decompiled, it should call
@@ -19,7 +19,7 @@
  * 2. Host view (widescreen). See rdl.h RdlHostView.
  *
  * Nothing here is ROM-derived data: addresses are the game's own globals
- * (shared with gamecore/track), contents are read from the RDRAM image.
+ * (shared with game/track), contents are read from the RDRAM image.
  */
 #include "rdl.h"
 #include "../track/track_render.h"
@@ -42,7 +42,7 @@ static uint16_t rd16(const uint8_t *r, uint32_t size, uint32_t a)
 uint32_t rdl_driver_track_objmap(const uint8_t *r, uint32_t size, RdlObjMapEntry *out, uint32_t cap)
 {
     uint32_t n = 0;
-    /* live nodes end at the first all-zero record (gamecore/track test_render
+    /* live nodes end at the first all-zero record (game/track test_render
      * node_count; the ROM walks parent/child links from the scene roots) */
     for (uint32_t i = 0; i < 2048; i++) {
         uint32_t node = TRK_NODES + i * TRK_NODE_STRIDE;

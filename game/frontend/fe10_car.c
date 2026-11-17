@@ -1,6 +1,6 @@
-/* gamecore/frontend/fe10_car.c — front-end overlay (image A) car-select screen
+/* game/frontend/fe10_car.c — front-end overlay (image A) car-select screen
  * handler (front-end state 0x100), hand-ported 1:1 from the ROM disassembly
- * (tools/playable/mdis.py 0x803A1EAC fn --dump gamecore/frontend/fixtures/car.bin.gz),
+ * (tools/playable/mdis.py 0x803A1EAC fn --dump game/frontend/fixtures/car.bin.gz),
  * lane fe10 (docs/076). Every ROM store and call is kept, in ROM order; every
  * value is read from the mirror (no ROM data compiled in). Callees that are
  * separate ROM functions (overlay statics included) are called through

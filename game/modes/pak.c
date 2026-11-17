@@ -1,4 +1,4 @@
-/* gamecore/modes/pak.c — controller-pak layer, decompiled (docs/048).
+/* game/modes/pak.c — controller-pak layer, decompiled (docs/048).
  *
  * pak_err_map    0x800A1E94  132 B  hand T1  validation: mipsemu diff, all inputs 0..15
  * pak_str_encode 0x800A150C  312 B  hand T1  validation: mipsemu diff (random strings) +
@@ -20,7 +20,7 @@ s32 pak_err_map(s32 e)
 {
     /* jump table 0x80123B68; PFS_ERR_* numbering from libultra os_pfs.h */
     static const s32 map[12] = { 0, 2, 3, 4, 5, 7, 9, 6, 6, 8, 10, 10 };
-    return ((u32)e < 12u) ? map[e] : 15;
+    return (u32)e < 12u ? map[e] : 15;
 }
 
 static int pak_char_lookup(u16 code, u8* out)
@@ -87,7 +87,7 @@ s32 pak_dirty_next(u32 handle, u32 len_out, u32 off_out, u32 ptr_out)
     buf = gc_r32(gc_r32(obj + 0x48));
     bitmap = buf + gc_r32(obj + 0x40);
     slot = PAK_STATE_BASE + gc_r8(obj + 0x10) * PAK_STATE_STRIDE + gc_r8(obj + 0x11) * PAK_SLOT_STRIDE;
-    for (byte = 0; byte < (u32)gc_r16(slot + 0x88) && !found; byte++) {
+    for (byte = 0; byte < gc_r16(slot + 0x88) && !found; byte++) {
         const u8 bits = gc_r8(bitmap + byte);
         u32 bit;
         if (bits == 0) continue;      /* NOTE: an all-clean byte does NOT end a run */

@@ -4,7 +4,7 @@
  *   subsystem: audio
  *   source   : SFRush2049-decomp/src/blob/func_800958B8.c (byte-matched; lock src/blob/func_800958B8.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800958B8.c (see docs/058). */
+ * Hand fixes go in game/audio/func_800958B8.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_800958B8(void);
@@ -14,14 +14,14 @@ void pp_func_800958B8(void)
 {
     {
         s32 i;
-        for ((i = (s32)(0)); (i < pp_ld_s32(0x801460F4u)); (i++))
+        for (i = 0; i < pp_ld_s32(0x801460F4u); i++)
             {
-                if (pp_ld_s8(((pp_ld_u32(0x80144C48u) + (u32)(i) * 24u) + 0 /*.active*/)))
+                if (pp_ld_s8(pp_ld_u32(0x80144C48u) + (u32)i * 24u + 0 /*.active*/))
                     {
-                        pp_st_u8(((pp_ld_u32(0x80144C48u) + (u32)(i) * 24u) + 4 /*.flag*/), ((u8)(1)));
+                        pp_st_u8(pp_ld_u32(0x80144C48u) + (u32)i * 24u + 4 /*.flag*/, 1);
                     }
             }
-        pp_st_u8(0x8011028Cu, ((u8)(1)));
+        pp_st_u8(0x8011028Cu, 1);
     }
 }
 

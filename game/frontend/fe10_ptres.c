@@ -1,7 +1,7 @@
-/* gamecore/frontend/fe10_ptres.c — lane b13a "playthrough" (docs/095): main-image results-screen / pause
+/* game/frontend/fe10_ptres.c — lane b13a "playthrough" (docs/095): main-image results-screen / pause
  * drawers, hand-ported 1:1 from the ROM disassembly (tools/playable/mdis.py ADDR fn; dumps/b13a/dis/ADDR.s).
  * Every ROM store and call kept in ROM order; every value read from the mirror (no ROM data compiled in).
- * Registered (origin 'h') through gamecore/ported/hand/playthru_adapters.c. Names: docs/088 Appendix A.
+ * Registered (origin 'h') through game/frontend/playthru_adapters.c. Names: docs/088 Appendix A.
  *
  * Shared helpers: lock(font) = osRecvMesg (0x801461D0, 0, 1); 0x800B4200 slot_state_setup (font in s2, its
  * IPA register); osSendMesg (0x801461D0, 0, 0). bgbox = 0x80100D5C (IPA: t1 x, t2 w, a2 colour bytes, t3 y,
@@ -46,7 +46,7 @@ static u32 lock(u32 font)
 }
 
 /* IDO float -> unsigned (trunc.w under RZ; >= 2^31 via the bias; negative -> 0xFFFFFFFF) */
-static u32 f2u(f32 v) { return pp_f2i_u32((f64)v); }
+static u32 f2u(f32 v) { return pp_f2i_u32(v); }
 
 /* sprintf (buf, fmt, (u32)(t/60), (u32)t % 60, (u32)(t*1000) % 1000); fifth word at sp+0x10 */
 static void timefmt(u32 fp, u32 buf, u32 fmt, f32 t)
@@ -96,7 +96,7 @@ void rs_race_draw(void)
             s32 x = 0xA0 - cols * 60 / 2;
             s32 y = r * 14 + 0x24;
             s32 s1 = c * 60;
-            cell_colour(col, c > 0 && r > 0, (c > 0 && r > 0) ? pp_ld_s8(0x80143F53u + (u32)r) : 0);
+            cell_colour(col, c > 0 && r > 0, c > 0 && r > 0 ? pp_ld_s8(0x80143F53u + (u32)r) : 0);
             pp_st_u32(fp + 0x1CC, (u32)r);
             bgbox((u32)(x + s1), 0x3C, col, (u32)y, 0xE);
         }
@@ -138,7 +138,7 @@ void rs_race_draw(void)
                 else if (c == 3) s6 = pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x58);
             } else if (c == 1) {
                 s32 p = pp_ld_s8(0x80143F53u + (u32)r);
-                if (pp_ld_s16(0x80152734u) == (s32)pp_ld_u8(0x80144018u + (u32)p)) {
+                if (pp_ld_s16(0x80152734u) == pp_ld_u8(0x80144018u + (u32)p)) {
                     f32 t = pp_ld_f32(0x80152908u + 0x3B8u * (u32)p);
                     s6 = fp + 0x1D8;
                     lock(3);
@@ -270,13 +270,13 @@ static void lap_table(u32 fp)
                 u32 v = pp_ld_u8(s4 - 0x4C);
                 f32 t = 0.0f; u32 fmt = 0; int ok;
                 if (s3 == 1) {
-                    ok = pp_ld_s16(0x80152734u) == (s32)pp_ld_u8(0x80144018u + v);
+                    ok = pp_ld_s16(0x80152734u) == pp_ld_u8(0x80144018u + v);
                     if (ok) { t = pp_ld_f32(0x80152908u + 0x3B8u * v); fmt = 0x80120360u; }
                 } else if (s3 == 2) {
                     ok = pp_ld_u8(0x80144018u + pp_ld_u8(s4 - 0x4C)) != 0;
                     if (ok) { t = pp_ld_f32(0x80144DA4u + 4u * (u32)s0); fmt = 0x80120370u; }
                 } else {
-                    ok = s3 - 3 < (s32)pp_ld_u8(0x80144018u + v);
+                    ok = s3 - 3 < pp_ld_u8(0x80144018u + v);
                     if (ok) { t = pp_ld_f32(0x80149A4Cu + 32u * (u32)s0 + 4u * (u32)s3); fmt = 0x80120380u; }
                 }
                 if (ok) {

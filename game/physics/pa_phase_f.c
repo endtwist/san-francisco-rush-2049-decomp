@@ -1,4 +1,4 @@
-/* gamecore/physics/pa_phase_f.c — pipeline phase F, 0x800E1540 (96 bytes):
+/* game/physics/pa_phase_f.c — pipeline phase F, 0x800E1540 (96 bytes):
  * linear acceleration from the summed force, then the angular term
  * (docs/067).
  *

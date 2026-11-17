@@ -4,7 +4,7 @@
  *   subsystem: audio
  *   source   : SFRush2049-decomp/src/blob/groups/audio_frame_sync/group.c (byte-matched; lock src/blob/groups/audio_frame_sync/group.json)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800972C4.c (see docs/058). */
+ * Hand fixes go in game/memory/func_800972C4.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_800972C4(s32 arg0);
@@ -13,11 +13,11 @@ void pp_func_800972C4(s32 arg0);
 void pp_func_800972C4(s32 arg0)
 {
     {
-        if ((((s32)((pp_st_s8(((0x80156D38u + (u32)(arg0) * 20u) + 3 /*ResSlot.f3*/), pp_ld_s8((0x801234ACu + (u32)(pp_ld_u8(((0x80156D38u + (u32)(arg0) * 20u) + 6 /*ResSlot.type*/))) * 1u)))))) != 0))
+        if (pp_st_s8(0x80156D38u + (u32)arg0 * 20u + 3 /*ResSlot.f3*/, pp_ld_s8(0x801234ACu + pp_ld_u8(0x80156D38u + (u32)arg0 * 20u + 6 /*ResSlot.type*/) * 1u)) != 0)
             {
-                if ((!((arg0 < ((s32)(pp_ld_u8(0x80140BDCu)))))))
+                if (!(arg0 < pp_ld_u8(0x80140BDCu)))
                     {
-                        pp_st_u8(0x80140BDCu, ((u8)((arg0 + 1))));
+                        pp_st_u8(0x80140BDCu, (u8)(arg0 + 1));
                     }
             }
     }

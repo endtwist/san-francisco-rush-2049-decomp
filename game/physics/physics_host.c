@@ -1,4 +1,4 @@
-/* gamecore/physics/physics_host.c — host glue for the decompiled car code:
+/* game/physics/physics_host.c — host glue for the decompiled car code:
  * N64-address -> host-table registry (car-type tables) and Car <-> RDRAM
  * mirror conversion. Not ROM code. Validated by physics/test_physics.c
  * (loads cars from RDRAM dumps and checks known fields). */

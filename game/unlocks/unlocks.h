@@ -1,7 +1,7 @@
 /* ============================================================================
- * gamecore/unlocks/unlocks.h — unlock system + cheats (docs/054).
+ * game/unlocks/unlocks.h — unlock system + cheats (docs/054).
  *
- * Decompiled ROM functions, run on the core RDRAM mirror (gamecore/core).
+ * Decompiled ROM functions, run on the core RDRAM mirror (game/core).
  * Every address below was read off the ROM machine code (main segment
  * 0x80086A50.., ovl1 front-end 0x8038A3E0..) — see docs/054 for the
  * derivation and the validation artifacts.

@@ -1,4 +1,4 @@
-/* gamecore/wave2/musyx/overrides/func_80012234.c — HAND decompilation (MusyX engine residue).
+/* game/audio/musyx/func_80012234.c — HAND decompilation (MusyX engine residue).
  *   function : func_80012234   ROM addr 0x80012234   size 372
  *   why      : no C candidate in the matching repo; written from the disassembly
  *              (tools/port2/musyx/mdisasm.py func_80012234).
@@ -59,9 +59,9 @@ u32 pp_func_80012234(u32 id)
     pp_st_u32(COUNTER, c);
     r = pp_call_i(0x8002C5E0u, "ii", "func_8002C5E0", 2, pp_ai(pp_ld_u32(HANDLE)), pp_ai(c));
     pp_st_u32(HANDLE, r);
-    pp_st_u32(pp_ld_u32(RECS) + (u32)pp_ld_u16(NREC) * 12u + 4, id);
-    pp_st_u32(pp_ld_u32(RECS) + (u32)pp_ld_u16(NREC) * 12u + 0, 0x100);
-    pp_st_u32(pp_ld_u32(RECS) + (u32)pp_ld_u16(NREC) * 12u + 8, pp_ld_u32(n + 8));
+    pp_st_u32(pp_ld_u32(RECS) + pp_ld_u16(NREC) * 12u + 4, id);
+    pp_st_u32(pp_ld_u32(RECS) + pp_ld_u16(NREC) * 12u + 0, 0x100);
+    pp_st_u32(pp_ld_u32(RECS) + pp_ld_u16(NREC) * 12u + 8, pp_ld_u32(n + 8));
     pp_st_u16(NREC, (u16)(pp_ld_u16(NREC) + 1));
     return pp_ld_u32(n + 8);
 }

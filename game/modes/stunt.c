@@ -1,4 +1,4 @@
-/* gamecore/modes/stunt.c — stunt trick scoring, decompiled from the N64 ROM.
+/* game/modes/stunt.c — stunt trick scoring, decompiled from the N64 ROM.
  *
  * stunt_award           0x800C1B60  1188 B  hand (T1)
  * stunt_detect_wheelie  0x800C2004   520 B  hand (T1)  validation: mipsemu diff
@@ -6,7 +6,7 @@
  * (all three:)
  *   validation: tools/modes/gen_stunt_fixtures.py runs the ROM machine code
  *   (mipsemu.py over a de-swapped RDRAM dump of a live stunt race) on
- *   randomised records; gamecore/modes/test.sh replays every case through
+ *   randomised records; game/modes/test.sh replays every case through
  *   this C and requires the 0x78-byte record + 0x7C-byte detector slice to
  *   match byte-for-byte. Live anchor: write watchpoint on 0x80152040
  *   (SR_BEST, player 0) fired at PC 0x800C1F20 inside this function during

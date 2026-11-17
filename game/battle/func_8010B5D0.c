@@ -1,4 +1,4 @@
-/* wave-2 hand port (gamecore/wave2/world/overrides).
+/* wave-2 hand port (game/battle).
  *   function : func_8010B5D0   ROM addr : 0x8010B5D0   size: 556 bytes
  *   source   : hand-decompiled from the ROM disassembly (the registered-heads seed
  *              cloud/work/registered-heads/seeds/func_8010B5D0/group.c does not parse).
@@ -62,7 +62,7 @@ s32 pp_func_8010B5D0(u32 rec)
 PPRet pp_thunk_func_8010B5D0(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_func_8010B5D0((u32)a[0].v.i);
+    r.i = (u32)pp_func_8010B5D0(a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_func_8010B5D0 = { "func_8010B5D0", 0x8010B5D0u, "i", 'i', 32, pp_thunk_func_8010B5D0, 'o' };

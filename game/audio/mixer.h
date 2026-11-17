@@ -1,4 +1,4 @@
-/* gamecore/audio/mixer.h — high-level MusyX v1 mixer (docs/063).
+/* game/audio/mixer.h — high-level MusyX v1 mixer (docs/063).
  *
  * Replaces the RSP audio microcode stage (task type 2, ucode 0x8002A050) with
  * a host synthesiser: it reads the voice state the CPU-side MusyX engine

@@ -1,5 +1,5 @@
 /* ============================================================================
- * gamecore/hud/hud.h — Rush 2049 in-race HUD (hand decomp, T1/T2).
+ * game/hud/hud.h — Rush 2049 in-race HUD (hand decomp, T1/T2).
  *
  * The race HUD is a table of elements (ROM defs @ 0x80114C54, 0x24 bytes;
  * runtime objects @ 0x80146210 + k*0x40) each with a per-frame callback.
@@ -13,7 +13,7 @@
  * char_width 0x800BDDFC, set_color 0x800B74A0, draw_text 0x800B71D4, ...),
  * which is NOT decompiled here: callers supply a HudTextSink. The host renders
  * the recorded draw_text calls with the ROM font (Rush2049-Mac ROMFont.swift,
- * doc 036). Validation: gamecore/hud/test.sh (exec-breakpoint traces of every
+ * doc 036). Validation: game/hud/test.sh (exec-breakpoint traces of every
  * text-system call + RDRAM texture compare).
  * ==========================================================================*/
 #ifndef GAMECORE_HUD_H

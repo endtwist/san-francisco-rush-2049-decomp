@@ -4,7 +4,7 @@
  *   subsystem: objects
  *   source   : SFRush2049-decomp/src/blob/object_process_thunk.c (byte-matched; lock src/blob/object_process_thunk.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/object_process_thunk.c (see docs/058). */
+ * Hand fixes go in game/objects/object_process_thunk.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_object_process_thunk(void);

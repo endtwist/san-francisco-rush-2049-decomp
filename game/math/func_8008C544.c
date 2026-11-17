@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/func_8008C544.c (byte-matched; lock src/blob/func_8008C544.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_8008C544.c (see docs/058). */
+ * Hand fixes go in game/math/func_8008C544.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_8008C544(u32 v, u32 out, u32 m);
@@ -13,16 +13,16 @@ void pp_func_8008C544(u32 v, u32 out, u32 m);
 void pp_func_8008C544(u32 v, u32 out, u32 m)
 {
     {
-        pp_st_f32((out + (u32)(0) * 4u), (((pp_ld_f32((v + (u32)(0) * 4u)) * pp_ld_f32((m + (u32)(0) * 4u))) - (pp_ld_f32((v + (u32)(1) * 4u)) * pp_ld_f32((m + (u32)(3) * 4u)))) - (pp_ld_f32((v + (u32)(2) * 4u)) * pp_ld_f32((m + (u32)(6) * 4u)))));
-        pp_st_f32((out + (u32)(1) * 4u), (((((-pp_ld_f32((v + (u32)(0) * 4u))) * pp_ld_f32((m + (u32)(1) * 4u))) + (pp_ld_f32((v + (u32)(1) * 4u)) * pp_ld_f32((m + (u32)(4) * 4u))))) + (pp_ld_f32((v + (u32)(2) * 4u)) * pp_ld_f32((m + (u32)(7) * 4u)))));
-        pp_st_f32((out + (u32)(2) * 4u), (((((-pp_ld_f32((v + (u32)(0) * 4u))) * pp_ld_f32((m + (u32)(2) * 4u))) + (pp_ld_f32((v + (u32)(1) * 4u)) * pp_ld_f32((m + (u32)(5) * 4u))))) + (pp_ld_f32((v + (u32)(2) * 4u)) * pp_ld_f32((m + (u32)(8) * 4u)))));
+        pp_st_f32(out + 0 * 4u, (pp_ld_f32(v + 0 * 4u) * pp_ld_f32(m + 0 * 4u) - pp_ld_f32(v + 1 * 4u) * pp_ld_f32(m + 3 * 4u)) - pp_ld_f32(v + 2 * 4u) * pp_ld_f32(m + 6 * 4u));
+        pp_st_f32(out + 1 * 4u, (-pp_ld_f32(v + 0 * 4u) * pp_ld_f32(m + 1 * 4u) + pp_ld_f32(v + 1 * 4u) * pp_ld_f32(m + 4 * 4u)) + pp_ld_f32(v + 2 * 4u) * pp_ld_f32(m + 7 * 4u));
+        pp_st_f32(out + 2 * 4u, (-pp_ld_f32(v + 0 * 4u) * pp_ld_f32(m + 2 * 4u) + pp_ld_f32(v + 1 * 4u) * pp_ld_f32(m + 5 * 4u)) + pp_ld_f32(v + 2 * 4u) * pp_ld_f32(m + 8 * 4u));
     }
 }
 
 PPRet pp_thunk_func_8008C544(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_func_8008C544((u32)a[0].v.i, (u32)a[1].v.i, (u32)a[2].v.i);
+    pp_func_8008C544(a[0].v.i, a[1].v.i, a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_func_8008C544 = { "func_8008C544", 0x8008C544u, "iii", 'v', 32, pp_thunk_func_8008C544, 'g' };

@@ -1,4 +1,4 @@
-/* gamecore/frontend/fe10_cheats.c — front-end overlay (image A): the CHEATS
+/* game/frontend/fe10_cheats.c — front-end overlay (image A): the CHEATS
  * screen handler 0x8039C910 (front-end state 0x08000000; frame 0x20, saves
  * only ra), hand-ported 1:1 from the ROM disassembly (tools/playable/mdis.py
  * 0x8039C910 fn --dump dumps/load10/emu/menu.bin.gz), lane fe10 (docs/076).
@@ -6,7 +6,7 @@
  * call is kept, in ROM order; every value is read from the mirror (no ROM data
  * compiled in). Its UI draw callback 0x803A5358 is a separate function (not
  * here). Registered for image A (origin 'A') by
- * gamecore/ported/hand/fe10_adapters.c; boot_overlay_install() routes it.
+ * game/frontend/fe10_adapters.c; boot_overlay_install() routes it.
  *
  * Behaviour (ROM order):
  *   Set-up (s8 0x803B308C == 0): the 21 shown item values (s16 table

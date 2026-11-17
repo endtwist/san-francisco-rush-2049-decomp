@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/func_800D2C10.c (byte-matched; lock src/blob/func_800D2C10.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800D2C10.c (see docs/058). */
+ * Hand fixes go in game/track/func_800D2C10.c (see docs/058). */
 #include "pp_rt.h"
 
 s16 pp_func_800D2C10(u32 pos, s16 set);
@@ -24,36 +24,36 @@ s16 pp_func_800D2C10(u32 pos, s16 set)
         f32 dz;
         f32 d;
         f32 min;
-        (min = (f32)(0x1.5af1d80000000p+66f));
-        (i = (s32)(0));
-        if ((((s32)(pp_ld_u16(((0x8012E5E8u + (u32)(set) * 8u) + 0 /*.n*/)))) > 0))
+        min = 1.0e20f;
+        i = 0;
+        if (pp_ld_u16(0x8012E5E8u + (u32)set * 8u + 0 /*.n*/) > 0)
             {
-                (p = (u32)(pp_ld_u32(((0x8012E5E8u + (u32)(set) * 8u) + 4 /*.pts*/))));
+                p = pp_ld_u32(0x8012E5E8u + (u32)set * 8u + 4 /*.pts*/);
 loop:
-                (dx = (f32)(((f32)((((s32)(pp_ld_s16((p + 0 /*.x*/)))) - ((s32)(pp_ld_s16((pos + 0 /*.x*/)))))))));
-                (dy = (f32)(((f32)((((s32)(pp_ld_s16((p + 2 /*.y*/)))) - ((s32)(pp_ld_s16((pos + 2 /*.y*/)))))))));
-                (dz = (f32)(((f32)((((s32)(pp_ld_s16((p + 4 /*.z*/)))) - ((s32)(pp_ld_s16((pos + 4 /*.z*/)))))))));
-                (d = (f32)((((dx * dx) + (dy * dy)) + (dz * dz))));
-                if ((d < min))
+                dx = (f32)(pp_ld_s16(p + 0 /*.x*/) - pp_ld_s16(pos + 0 /*.x*/));
+                dy = (f32)(pp_ld_s16(p + 2 /*.y*/) - pp_ld_s16(pos + 2 /*.y*/));
+                dz = (f32)(pp_ld_s16(p + 4 /*.z*/) - pp_ld_s16(pos + 4 /*.z*/));
+                d = (dx * dx + dy * dy) + dz * dz;
+                if (d < min)
                     {
-                        (min = (f32)(d));
-                        pp_st_s16((_fp_rom + 6), ((s16)(i)));
+                        min = d;
+                        pp_st_s16(_fp_rom + 6, (s16)i);
                     }
-                (i++);
+                i++;
                 ({ u32 _o = p; p += 8u; _o; });
-                if ((i < ((s32)(pp_ld_u16(((0x8012E5E8u + (u32)(set) * 8u) + 0 /*.n*/))))))
+                if (i < pp_ld_u16(0x8012E5E8u + (u32)set * 8u + 0 /*.n*/))
                     {
                         goto loop;
                     }
             }
-        return pp_ld_s16((_fp_rom + 6));
+        return pp_ld_s16(_fp_rom + 6);
     }
 }
 
 PPRet pp_thunk_func_800D2C10(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)(s32)pp_func_800D2C10((u32)a[0].v.i, (s16)a[1].v.i);
+    r.i = (u32)(s32)pp_func_800D2C10(a[0].v.i, (s16)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_func_800D2C10 = { "func_800D2C10", 0x800D2C10u, "ii", 'i', 16, pp_thunk_func_800D2C10, 'g' };

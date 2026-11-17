@@ -4,7 +4,7 @@
  *   subsystem: race
  *   source   : SFRush2049-decomp/src/blob/players_race_update.c (byte-matched; lock src/blob/players_race_update.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/players_race_update.c (see docs/058). */
+ * Hand fixes go in game/race/players_race_update.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_players_race_update(void);
@@ -15,11 +15,11 @@ void pp_players_race_update(void)
     {
         u32 r;
         s32 i;
-        for (((i = (s32)(0)), (r = (u32)(0x8014A250u))); (i != 6); ((i++), (r = (u32)(((u32)((((u32)(((u32)(r))) + (u32)(2056) * 1u))))))))
+        for (i = 0, r = 0x8014A250u; i != 6; i++, r = r + 2056 * 1u)
             {
-                if ((((((s32)(pp_ld_s16(((u32)((((u32)(((u32)(r))) + (u32)(1992) * 1u))))))) != 0)) && ((((s32)(((s8)(pp_ld_u8((((0x80152818u + (u32)(i) * 952u) + 236 /*.pad0EC*/) + (u32)(621) * 1u)))))) < 2))))
+                if (pp_ld_s16(r + 1992 * 1u) != 0 && (s8)pp_ld_u8(0x80152818u + (u32)i * 952u + 236 /*.pad0EC*/ + 621 * 1u) < 2)
                     {
-                        pp_call_v(0x800D4DFCu, "i", "func_800D4DFC", 1, pp_ai((u32)(((u32)(r)))));
+                        pp_call_v(0x800D4DFCu, "i", "func_800D4DFC", 1, pp_ai(r));
                     }
             }
     }

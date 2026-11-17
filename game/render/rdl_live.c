@@ -1,7 +1,7 @@
-/* gamecore/render/rdl_live.c — live per-frame gfx task build (docs/065 sec. 16).
+/* game/render/rdl_live.c — live per-frame gfx task build (docs/065 sec. 16).
  * See rdl_live.h for the ROM sequence. Links against the ported runtime. */
 #include "rdl_live.h"
-#include "../runtime/pp_rt.h"   /* ported runtime (also builds under gamecore/Makefile: -I gamecore -I core) */
+#include "../runtime/pp_rt.h"   /* ported runtime (also builds under game/Makefile: -I gamecore -I core) */
 
 #include <setjmp.h>
 #include <stdio.h>
@@ -151,7 +151,7 @@ static void dl_refs(const uint8_t *r, uint32_t a, int max, uint32_t lo, uint32_t
         uint32_t op = w0 >> 24, n = 0;
         if (op == 0xDF) return;
         if (op == 0xDA) n = 64;
-        else if (op == 0xDC) n = ((((w0 >> 19) & 0x1F) + 1) * 8);
+        else if (op == 0xDC) n = (((w0 >> 19) & 0x1F) + 1) * 8;
         else if (op == 0x01) n = ((w0 >> 12) & 0xFF) * 16;
         else if (op == 0xDE) {
             if (w1 >= lo && w1 < hi && depth < 8) dl_refs(r, w1, 4096, lo, hi, fn, ctx, depth + 1);
@@ -219,7 +219,7 @@ int rdl_live_check(const uint8_t *dump, int task, int verbose, RdlLiveReport *re
     uint32_t d2 = 0;
     if (ds >= 24 && (dbe32(dump, dl + ds - 24) >> 24) == 0xDE) d2 = dbe32(dump, dl + ds - 20);
     int u = d2 ? (int)((d2 - A_GFX2BASE) / GFX2_SIZE) : 0;
-    rep->dl2_cmds_rom = d2 ? dl_len(dump, d2, (int)(GFX2_SIZE / 8)) : 0;
+    rep->dl2_cmds_rom = d2 ? dl_len(dump, d2, (GFX2_SIZE / 8)) : 0;
 
     /* pre-frame state the frame's own steps changed (begin toggles the 2D
      * index, end toggles the frame index) */
@@ -243,7 +243,7 @@ int rdl_live_check(const uint8_t *dump, int task, int verbose, RdlLiveReport *re
     rep->dl_cmds = f.dl_end > f.dl ? (int)((f.dl_end - f.dl) / 8) : 0;
     rep->dl_diff = cmp_list(dump, dl, rep->dl_cmds_rom, rep->dl_cmds, verbose, "dl", &rep->dl_first_diff);
     if (d2) {
-        rep->dl2_cmds = dl_len(gc_rdram, d2, (int)(GFX2_SIZE / 8));
+        rep->dl2_cmds = dl_len(gc_rdram, d2, (GFX2_SIZE / 8));
         rep->dl2_diff = cmp_list(dump, d2, rep->dl2_cmds_rom, rep->dl2_cmds, verbose, "2d", &rep->dl2_first_diff);
     }
     RefCtx rc = { dump, 0, 0, verbose };

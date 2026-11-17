@@ -1,4 +1,4 @@
-/* gamecore/wave2/ui/overrides/explosion_effect.c — HAND decompilation (wave-2 ui).
+/* game/hud/explosion_effect.c — HAND decompilation (wave-2 ui).
  *   ROM addr : 0x800EF8F4   size: 1460 bytes
  *   started from: nothing usable (src/game/game.c's explosion_effect is an invented
  *                 arcade-style body; the work/ attempt is an empty stub)
@@ -12,7 +12,7 @@
  *   Written instruction by instruction from tools/port2/ui/mipsdis.py explosion_effect;
  *   the slot_state_setup calls take their IPA parameter in s2 (wave-1 ROM-callee map),
  *   sound_update_channel its IPA parameter in t0 (test/ipa_maps_ui.txt).
- * validated by the oracle (gamecore/wave2/ui/test.sh). */
+ * validated by the oracle (game/tests/oracle_ui/test.sh). */
 #include "pp_rt.h"
 
 s32 pp_explosion_effect(u32 arg0);
@@ -113,7 +113,7 @@ s32 pp_explosion_effect(u32 arg0)
 PPRet pp_thunk_explosion_effect(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)(s32)pp_explosion_effect((u32)a[0].v.i);
+    r.i = (u32)pp_explosion_effect(a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_explosion_effect = { "explosion_effect", 0x800EF8F4u, "i", 'i', 32, pp_thunk_explosion_effect, 'o' };

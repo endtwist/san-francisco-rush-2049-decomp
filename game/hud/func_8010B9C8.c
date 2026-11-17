@@ -8,7 +8,7 @@
  *              selector (string table entries lhu(*0x8017A4EC+0x30) and +1), the
  *              chosen one (0x80117354) in colour 1, the other in colour 0x16.
  *   IPA      : slot_state_setup (0x800B4200) takes its argument in $s2.
- * Bar: behavioural identity with the ROM (gamecore/wave2/loop/test.sh oracle). */
+ * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
 #include "pp_rt.h"
 
 static void w2_lock_setup(s32 v)
@@ -22,7 +22,7 @@ static s32 w2_lineh(void) { return (s32)pp_call_i(0x800B3F50u, "", "object_bytes
 static void w2_centred(s32 x, s32 y, u32 s)
 {
     u32 w = w2_width(s);
-    pp_call_v(0x800B71D4u, "iii", "state_utility", 3, pp_ai((u32)(s32)(s16)((s32)(s16)x - (s32)(w >> 1))),
+    pp_call_v(0x800B71D4u, "iii", "state_utility", 3, pp_ai((u32)(s32)(s16)((s16)x - (s32)(w >> 1))),
               pp_ai((u32)(s32)(s16)y), pp_ai(s));
 }
 static void w2_colour(s32 c) { pp_call_v(0x800B74A0u, "i", "dispatch_handler", 1, pp_ai((u32)c)); }

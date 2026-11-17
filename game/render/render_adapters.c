@@ -1,14 +1,14 @@
-/* gamecore/ported/hand/render_adapters.c — renderer lane (docs/065 sec. 16)
+/* game/render/render_adapters.c — renderer lane (docs/065 sec. 16)
  * hand ports reached by the live per-frame gfx-task build, registered for
  * pp_call dispatch (auto-discovery, docs/059 sec. 12; origin 'h').
  *
  *   0x8009EBC0  per-road-stretch scenery mask (func_8009F058's only callee
- *               without a port). Hand port: gamecore/track trk_scenery_cull
+ *               without a port). Hand port: game/track trk_scenery_cull
  *               (track lane, FLAGS-validated, track/STATUS.md). The ROM passes
  *               force_all = 0; a host may widen it for views wider than 4:3
  *               through rdl_scenery_cull_hook (the app points it at librender's
  *               rdl_host_scenery_cull_rom, docs/065 sec. 7). NULL = ROM call.
- *   0x8010761C  race clock HUD element (gamecore/render/rdl_hud.c).
+ *   0x8010761C  race clock HUD element (game/render/rdl_hud.c).
  *   0x800B4360  sprintf wrapper and 0x800BE9E8 text printf (rdl_hud.c vararg
  *               ports). Registered here since docs/073 sec. 5: the gate's
  *               capture harness now passes every o32 word the ROM caller placed
@@ -20,7 +20,7 @@
  *               same entry is a no-op).
  *
  * Validation: tools/render/rdl_frame_oracle — the ROM frame build in mipsi vs
- * the production dispatch, whole 8 MB equal (gamecore/render/test.sh step 13).
+ * the production dispatch, whole 8 MB equal (game/render/test.sh step 13).
  * Sources: rdl_hud.c is compiled into this unit; track_render.c/track_mem.c
  * come from render_adapters.mk (HAND_SRCS). */
 #include "pp_rt.h"

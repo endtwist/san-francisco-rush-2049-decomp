@@ -4,7 +4,7 @@
  *   subsystem: input
  *   source   : SFRush2049-decomp/src/blob/Input_SetPadEnabledFlag.c (byte-matched; lock src/blob/Input_SetPadEnabledFlag.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/Input_SetPadEnabledFlag.c (see docs/058). */
+ * Hand fixes go in game/input/Input_SetPadEnabledFlag.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_Input_SetPadEnabledFlag(s32 arg0, s32 arg1);
@@ -15,14 +15,14 @@ void pp_Input_SetPadEnabledFlag(s32 arg0, s32 arg1)
     {
         u32 temp_v0;
         u32 temp_v0_2;
-        if ((arg1 != 0))
+        if (arg1 != 0)
             {
-                (temp_v0 = (u32)(((0x80140BF0u) + (u32)(arg0) * 32u)));
-                ({ u32 _t1 = (temp_v0 + 21 /*PadConfig_s.unk15*/); pp_st_u8(_t1, (u8)((s32)pp_ld_u8(_t1) | (s32)(128))); });
+                temp_v0 = 0x80140BF0u + (u32)arg0 * 32u;
+                pp_st_u8(temp_v0 + 21 /*PadConfig_s.unk15*/, (u8)(pp_ld_u8(temp_v0 + 21 /*PadConfig_s.unk15*/) | 128));
                 return;
             }
-        (temp_v0_2 = (u32)(((0x80140BF0u) + (u32)(arg0) * 32u)));
-        ({ u32 _t2 = (temp_v0_2 + 21 /*PadConfig_s.unk15*/); pp_st_u8(_t2, (u8)((s32)pp_ld_u8(_t2) & (s32)(65407))); });
+        temp_v0_2 = 0x80140BF0u + (u32)arg0 * 32u;
+        pp_st_u8(temp_v0_2 + 21 /*PadConfig_s.unk15*/, (u8)(pp_ld_u8(temp_v0_2 + 21 /*PadConfig_s.unk15*/) & 65407));
     }
 }
 

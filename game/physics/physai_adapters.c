@@ -1,8 +1,8 @@
-/* gamecore/ported/hand/physai_adapters.c — the physai hand ports (docs/067)
+/* game/physics/physai_adapters.c — the physai hand ports (docs/067)
  * registered for pp_call dispatch (hand ports are primary, docs/058 sec. 5):
  * the car physics pipeline phases A-G and their callees
- * (gamecore/physics/pa_*.c) and the AI driver with its steering target and
- * path search (gamecore/ai/ai_*.c). All of them run on the RDRAM mirror and
+ * (game/physics/pa_*.c) and the AI driver with its steering target and
+ * path search (game/ai/ai_*.c). All of them run on the RDRAM mirror and
  * take the ROM's arguments as N64 values; their own callees go through
  * pp_call.
  *
@@ -14,7 +14,7 @@
  * Signatures are those of the generated twins where one exists. The four
  * AI functions are IPA in the ROM (0x800E398C: slot in s7; 0x800E451C:
  * flag a0, car s5, nav s6; 0x800E4300: a2,t2,t5,a1,t0 — see
- * gamecore/physics/test/ipa_maps_physai.txt); their only callers are the
+ * game/physics/test/ipa_maps_physai.txt); their only callers are the
  * AI driver 0x800E4B58 and the path search, which pass them as plain
  * arguments in that order (as do the wave2/vehicle generated callers), so
  * the adapters take them as o32 arguments.
@@ -25,7 +25,7 @@
  * Not registered: 0x8008B3C8 (|v|): already registered as race_vec_mag by
  * hand_adapters.c; phys_ground_speed is the same function.
  *
- * Validation of every function: gamecore/physics/test.sh ->
+ * Validation of every function: game/physics/test.sh ->
  * test/run_physai.sh (ROM-vs-C oracle on real RDRAM dumps + designed
  * perturbations, ROM branch coverage) and test/mutate_physai.py. */
 #include "pp_rt.h"

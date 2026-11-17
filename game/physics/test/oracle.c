@@ -1,4 +1,4 @@
-/* gamecore/physics/test/oracle.c — differential validation of the decompiled
+/* game/physics/test/oracle.c — differential validation of the decompiled
  * car physics against the ORIGINAL ROM machine code.
  *
  * Method (independent ground truth, no dump-vs-dump identities):
@@ -8,7 +8,7 @@
  *   variant = a documented synthetic edit of that real state (to drive the
  *             branches the captured frames never take);
  *   REF     = run the ROM function in mipsi (R4300 interpreter, copied from
- *             gamecore/battle/test) on that state;
+ *             game/battle/test) on that state;
  *   CAND    = run the decompiled C on the same state (callees that are still
  *             stubs in C are executed as ROM code through the
  *             gc_physics_rom_callee seam, identically for REF and CAND);
@@ -180,7 +180,7 @@ static void run_case(int kind, const char* fix, int k, int v)
     g_counting = 1;
     int r = mipsi_call(&c, fn, BUDGET);
     g_counting = 0;
-    int ok = kind == K_AI ? (c.fault == 2) : (r == 0);
+    int ok = kind == K_AI ? c.fault == 2 : r == 0;
     if (!ok) printf("  REF fault (%s): %s\n", what, c.fault_msg);
     char w2[240];
     snprintf(w2, sizeof w2, "%s: ROM ran to completion", what);

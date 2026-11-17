@@ -119,7 +119,7 @@ static void args_from_cpu(const MipsCpu *c, const char *sig, PPArg *a)
         }
         fp_ok = 0;
         uint32_t w[2];
-        int nw = (k == 'd' || k == 'l') ? 2 : 1;
+        int nw = k == 'd' || k == 'l' ? 2 : 1;
         for (int j = 0; j < nw; j++, slot++)
             w[j] = slot < 4 ? (uint32_t)c->r[4 + slot] : pp_ld_u32(sp + 4 * slot);
         if (k == 'i') a[i].v.i = w[0];
@@ -183,7 +183,7 @@ static int run_cand(const PPShim *s, int n, const char *sig, const PPArg *args, 
     char rc = ret_of(s);
     if (rc == 'i') {
         int b = rbits_of(s);
-        uint32_t m = b == 32 ? 0xFFFFFFFFu : ((1u << b) - 1);
+        uint32_t m = b == 32 ? 0xFFFFFFFFu : (1u << b) - 1;
         retok = (((uint32_t)r->r[2] ^ cr.i) & m) == 0;
     } else if (rc == 'f') { uint32_t v; memcpy(&v, &cr.f, 4); retok = r->f[0] == v; }
     else if (rc == 'd') { uint64_t u = (uint64_t)r->f[1] << 32 | r->f[0], v; memcpy(&v, &cr.d, 8); retok = u == v; }
@@ -368,7 +368,7 @@ static void suite_mem(void)
     char ctx[96];
     for (int t = 0; t < 120; t++) {
         u32 dst = SCR + (rnd() & 0x3F), src = SCR + 0x4000 + (rnd() & 0x3F);
-        u32 n = (t < 40) ? (u32)t : (rnd() % 600);
+        u32 n = t < 40 ? (u32)t : rnd() % 600;
         int c = (t & 3) == 0 ? 0 : (int)(rnd() & 0x1FF);
         fill_rand(SCR, 0x8000);
         snprintf(ctx, sizeof ctx, "direct#%d(dst&3=%u,n=%u)", t, dst & 3, n);
@@ -388,11 +388,11 @@ static void suite_mem(void)
      * direction cases (dst below src, dst inside [src, src + n), dst at / past the end, dst == src) with
      * overlapping and disjoint ranges; bcmp on equal ranges with one byte changed at every position class */
     for (int t = 0; t < 400; t++) {
-        u32 n = t < 41 ? (u32)t : (rnd() % 700);
+        u32 n = t < 41 ? (u32)t : rnd() % 700;
         u32 src = SCR + 0x2000 + (rnd() & 0x3F), dst;
         switch (t % 6) {
         case 0: dst = SCR + 0x5000 + (rnd() & 0x3F); break;                 /* disjoint, above */
-        case 1: dst = src - (rnd() % (n + 8)) - 1; break;                   /* below, overlapping when close */
+        case 1: dst = src - rnd() % (n + 8) - 1; break;                   /* below, overlapping when close */
         case 2: dst = src + 1 + (n ? rnd() % n : 0); break;                 /* inside: backward copy */
         case 3: dst = src + n; break;                                       /* just past the end: forward */
         case 4: dst = src; break;
@@ -578,14 +578,14 @@ static void suite_libm_fcvt(void)
     static const f64 vals[] = { 0.0, 0.5, 0.4999999999999999, 0.5000000000000001, 0.05, 0.95, 0.9999999, 0.45, 0.55 };
     for (int t = 0; t < 1400; t++) {
         const char *dg = digs[t % 12];
-        f64 v = vals[(t / 12) % 9];
-        u8 nd = (u8)(t < 1080 ? '0' + (t / 108) % 10 : rnd() & 0xFF);
+        f64 v = vals[t / 12 % 9];
+        u8 nd = (u8)(t < 1080 ? '0' + t / 108 % 10 : rnd() & 0xFF);
         u32 start = SCR + 0x1100 + (rnd() & 7), sign = SCR + 0x100, expo = (t & 1) ? SCR + 0x108 : 0;
         fill_rand(SCR, 0x2000);
         if (t % 9 == 4) for (u32 k = 1; k <= 3; k++) pp_st_u8(start - k, '0');   /* zero run before start */
         put_str(start, dg);
         u32 end = start + (u32)strlen(dg) - 1;
-        pp_st_u8(sign, (u8)((t % 3) == 0 ? '-' : (t % 3) == 1 ? 0 : '+'));
+        pp_st_u8(sign, (u8)(t % 3 == 0 ? '-' : t % 3 == 1 ? 0 : '+'));
         if (expo) pp_st_u32(expo, (u32)((s32)(rnd() % 600) - 300));
         snprintf(ctx, sizeof ctx, "direct(__round_helper \"%s\" v=%.17g nd=%u exp=%s sign=%u)", dg, v, nd, expo ? "ptr" : "NULL", pp_ld_u8(sign));
         PPArg r[6] = { AD(v), AI(expo), AI(start), AI(end), AI(nd), AI(sign) };
@@ -646,7 +646,7 @@ static void suite_os(void)
         PPArg c[3] = { AI(Q), AI(BUF), AI(cnt) };
         D("osCreateMesgQueue", ctx, 3, "iii", c);
         /* osSetEventMesg: random event incl. OS_EVENT_PRENMI (14) with shutdown flags */
-        u32 ev = (t % 4 == 0) ? 14 : rnd() % 15;
+        u32 ev = t % 4 == 0 ? 14 : rnd() % 15;
         pp_st_u32(0x8002C36Cu, rnd() & 1);   /* __osShutdown */
         pp_st_u32(0x8002C350u, rnd() & 1);   /* gEventTypeFlag */
         pp_st_s32(Q + 8, 0);
@@ -664,7 +664,7 @@ static void suite_os(void)
         PPArg v[1] = { AI(va[t % 6] ^ (t >= 6 ? (rnd() & 0x00FFFFFCu) : 0)) };
         D("osVirtualToPhysical", ctx, 1, "i", v);
         /* VI time: random tick globals */
-        pp_st_u32(PPS_gViTickCounter, rnd()); pp_st_u32(PPS_gViLastTick, pp_ld_u32(PPS_gViTickCounter) - (rnd() % 12));
+        pp_st_u32(PPS_gViTickCounter, rnd()); pp_st_u32(PPS_gViLastTick, pp_ld_u32(PPS_gViTickCounter) - rnd() % 12);
         pp_st_u32(PPS_gScTimeEnabled, t & 1); pp_st_u32(PPS_gViAccumTotal, rnd()); pp_st_u32(PPS_gViAccumTime, rnd());
         if (t & 2) pp_st_f32(PPS_gScaleSecondsPerTick, rndf(1e-9f, 1e-6f));
         D("viUpdateTime", ctx, 0, "", NULL);
@@ -731,7 +731,7 @@ static int addr_used(u32 fn, u32 size, u32 want)
         s32 imm = (s16)(w & 0xFFFF);
         if (op == 0x0F) { hi[rt] = (w & 0xFFFF) << 16; hv[rt] = 1; continue; }
         if (hv[rs] && (op == 0x09 || op == 0x23 || op == 0x2B || op == 0x31 || op == 0x39 || op == 0x21 || op == 0x25 || op == 0x35))
-            if ((u32)(hi[rs] + (u32)imm) == want) return 1;
+            if (hi[rs] + (u32)imm == want) return 1;
     }
     return 0;
 }
@@ -811,7 +811,7 @@ static int run_chains(void)
         pp_prefer_ports = 0; g_native = 0; g_nested = 0;
         long nd = 0; u32 first = 0;
         for (u32 k = 0; k < GC_RDRAM_SIZE; k++) if (mipsi_mem[k] != g_ref[k]) { if (!nd) first = k; nd++; }
-        int retok = p->ret != 'i' || ((((u32)r.r[2] ^ cr.i) & (p->rbits == 32 ? 0xFFFFFFFFu : ((1u << p->rbits) - 1))) == 0);
+        int retok = p->ret != 'i' || (((u32)r.r[2] ^ cr.i) & (p->rbits == 32 ? 0xFFFFFFFFu : (1u << p->rbits) - 1)) == 0;
         if (p->ret == 'f') { u32 v; memcpy(&v, &cr.f, 4); retok = r.f[0] == v; }
         int ok = !cf && nd == 0 && retok;
         run++;

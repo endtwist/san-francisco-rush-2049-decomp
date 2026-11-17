@@ -1,4 +1,4 @@
-/* gamecore/ported/hand/raceframe_adapters.c — race-frame hand ports of the raceframe lane
+/* game/race/raceframe_adapters.c — race-frame hand ports of the raceframe lane
  * (docs/082), registered for pp_call dispatch (hand ports are primary, docs/058 sec. 5):
  *   (0x800C0AC0 / 0x800C04CC / 0x800C00E0: one port, frontend/fe10_attract.c, registered by
  *    hand/fe10_adapters.c; the duplicate race/rf_anim.c was dropped in batch 11, docs/082 sec. 1.4)
@@ -7,7 +7,7 @@
  *   0x8008C884 per-car ground quad          (race/rf_quad.c; o32 a0 task, a1 unused)
  * IPA inputs are explicit arguments in the order of the signature.
  * Registration: hand_raceframe_register() (auto-discovered, docs/059 sec. 12); sources:
- * raceframe_adapters.mk. Validation: gamecore/race/rftest (run by gamecore/race/test.sh). */
+ * raceframe_adapters.mk. Validation: game/race/rftest (run by game/race/test.sh). */
 #include "pp_rt.h"
 #include "race/raceframe.h"
 #include <string.h>

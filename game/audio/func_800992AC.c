@@ -1,4 +1,4 @@
-/* gamecore/wave2/musyx/overrides/func_800992AC.c — HAND decompilation (game-side sound-command thread).
+/* game/audio/func_800992AC.c — HAND decompilation (game-side sound-command thread).
  *   function : func_800992AC   ROM addr 0x800992AC   size 2180
  *   why      : the second audio stub of the decompiled boot (docs/072 sec. 6): thread id 10, pri 10,
  *              created by the graphics start-up 0x800C8B8C. The vehicle batch lists the address as
@@ -69,7 +69,7 @@ void pp_func_800992AC(u32 a0)
 }
 
 /* The loop body for one received message (0x800992F8..: everything between two receives on
- * CMDQ). Split out so the host driver of the snapshot path (gamecore/audio audio_thread.c
+ * CMDQ). Split out so the host driver of the snapshot path (game/audio audio_thread.c
  * gc_sound_cmd_step, docs/063 sec. 12) runs exactly this code per message; no frame of its own
  * (the ROM body uses the thread's frame, which only holds the received word). */
 void musyx_sound_cmd_handle(u32 msg)
@@ -337,7 +337,7 @@ static void dispatch(u32 msg)
     case 9: op_resume_all(); break;
     case 10: {
         f32 ms = pp_ld_f32(msg + 8) * 1000.0f;
-        pp_call_v(0x80095528u, "fiii", "music_track_control", 4, pp_af(pp_ld_f32(msg + 4)), pp_ai(pp_f2i_u32((f64)ms)),
+        pp_call_v(0x80095528u, "fiii", "music_track_control", 4, pp_af(pp_ld_f32(msg + 4)), pp_ai(pp_f2i_u32(ms)),
                   pp_ai((u32)(s32)pp_ld_s8(msg + 0xC)), pp_ai((u32)(s32)pp_ld_s8(msg + 0xD)));
         break;
     }

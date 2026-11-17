@@ -1,10 +1,10 @@
-/* gamecore/audio/rush_lz.c
+/* game/audio/rush_lz.c
  *
  * func_80004AFC  ROM boot segment, vram 0x80004AFC, size 0x254 (596 B)
  * source: hand decompiled from the MIPS (disassembly of the de-swapped RDRAM
  *         dump /tmp/m64ctl/rdram_menu.bin, identical bytes in the ROM boot
  *         segment); tier T1.
- * validation: gamecore/audio/test.sh
+ * validation: game/audio/test.sh
  *   - fixtures/pool.lz (ROM file 7 bytes) decompresses byte-exact to
  *     fixtures/pool_rdram.bin (de-swapped RDRAM 0x801A2260..+0x30F8 from the
  *     menu dump: the MusyX pool as the game loaded it);

@@ -381,6 +381,7 @@ def main():
     ap.add_argument('--strict-lines', action='store_true', help='keep __LINE__ (a moved GC_STUB line is a difference)')
     ap.add_argument('--layout', help='old->new path map of a layout move (default tools/refactor/layout_map.tsv, used '
                                      'automatically when base is in the porting-era layout and head in the subsystem one)')
+    ap.add_argument('--json', help='write every compared unit (unit, flags kind, result, differences) and the base/head revisions here')
     ap.add_argument('--selftest', action='store_true', help='prove the gate on scratch copies of the head tree')
     a = ap.parse_args()
     global STRICT_LINES
@@ -396,6 +397,7 @@ def main():
             base = os.path.abspath(os.path.join(ROOT, a.base))
         else:
             rev = a.base_rev or merge_base()
+            a.rev_resolved = subprocess.run(['git', '-C', ROOT, 'rev-parse', rev], capture_output=True, text=True).stdout.strip() or rev
             print('G-obj: base = %s at %s' % (os.path.relpath(head, ROOT), rev), file=sys.stderr)
             base = export_rev(rev, os.path.relpath(head, ROOT), os.path.join(tmp, 'base'))
         layout_of = lambda t: 'old' if os.path.isdir(os.path.join(t, 'ported')) else (
@@ -507,6 +509,13 @@ def run(a, base, head, tmp, renames):
                     print('          ' + d)
     n = {s: sum(1 for r in res if r[2] == s) for s in ('SAME', 'DIFF', 'ERROR', 'UNCHECKED')}
     ndiff = n['DIFF'] + len(only)
+    if getattr(a, 'json', None):
+        import json
+        with open(a.json, 'w') as f:
+            json.dump({'base': show(base), 'head': show(head), 'base_rev': getattr(a, 'rev_resolved', None), 'renames': sorted(renames.items()),
+                       'changed_files': sorted(changed), 'files_only_in_one_tree': only,
+                       'units': [{'unit': r[0], 'kind': r[1], 'result': r[2], 'diffs': r[3]} for r in res]},
+                      f, indent=1, sort_keys=True)
     verdict = 'FAIL' if ndiff or n['ERROR'] else ('UNCHECKED' if n['UNCHECKED'] and not a.allow_unchecked else 'PASS')
     print('%s G-obj: %d identical, %d different, %d compile errors, %d unchecked' % (
         verdict, n['SAME'], ndiff, n['ERROR'], n['UNCHECKED']))

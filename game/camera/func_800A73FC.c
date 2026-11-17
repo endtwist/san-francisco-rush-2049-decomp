@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/func_800A73FC.c (byte-matched; lock src/blob/func_800A73FC.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800A73FC.c (see docs/058). */
+ * Hand fixes go in game/camera/func_800A73FC.c (see docs/058). */
 #include "pp_rt.h"
 
 s32 pp_func_800A73FC(s32 value);
@@ -13,10 +13,10 @@ s32 pp_func_800A73FC(s32 value);
 s32 pp_func_800A73FC(s32 value)
 {
     {
-        if ((value <= 0))
-            return ((s32)(pp_ld_u8(0x80146204u)));
-        pp_st_u8(0x80146204u, ((u8)(value)));
-        pp_st_u8(0x8017A63Cu, ((u8)(0)));
+        if (value <= 0)
+            return pp_ld_u8(0x80146204u);
+        pp_st_u8(0x80146204u, (u8)value);
+        pp_st_u8(0x8017A63Cu, 0);
         return value;
     }
 }
@@ -24,7 +24,7 @@ s32 pp_func_800A73FC(s32 value)
 PPRet pp_thunk_func_800A73FC(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)(s32)pp_func_800A73FC((s32)a[0].v.i);
+    r.i = (u32)pp_func_800A73FC((s32)a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_func_800A73FC = { "func_800A73FC", 0x800A73FCu, "i", 'i', 32, pp_thunk_func_800A73FC, 'g' };

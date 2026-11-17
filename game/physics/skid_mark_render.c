@@ -1,4 +1,4 @@
-/* wave-2 hand port (gamecore/wave2/world/overrides).
+/* wave-2 hand port (game/physics).
  *   function : skid_mark_render   ROM addr : 0x800F0100   size: 1396 bytes
  *   source   : hand-decompiled from the ROM disassembly (the only transformable candidate
  *              is an empty stub). The inventory name is a guess: this is the race HUD
@@ -72,7 +72,7 @@ void pp_skid_mark_render(void)
     pp_st_s32(0x80154394u, pp_ld_s32(0x80154394u) + 1);
     pp_st_u32(0x8011735Cu, seed);
     pp_st_f32(0x80154644u, next + per);
-    f32 r = (f32)(s32)(((s32)seed >> 16) & 0x7FFF);
+    f32 r = (f32)(((s32)seed >> 16) & 0x7FFF);
     f32 m = r * 4.0f;
     f32 q = m / 32768.0f;
     pp_st_s32(0x801543A0u, pp_f2i_s32(q));
@@ -80,7 +80,7 @@ void pp_skid_mark_render(void)
     pp_call_i(0x800B4200u, "i", "slot_state_setup", 1, pp_ai(11));
     pp_call_i(0x800075E0u, "iii", "func_800075E0", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
     u32 hint = 0x80154394u, wmax = 0x801543A8u, cnt = 0x801543B0u, lines = 0x80114A0Cu;
-    u32 title = pp_ld_u32(pp_ld_u32(0x8017A4F0u) + (u32)pp_ld_u16(pp_ld_u32(0x8017A4ECu)) * 4u + pp_ld_u32(hint) * 4u);
+    u32 title = pp_ld_u32(pp_ld_u32(0x8017A4F0u) + pp_ld_u16(pp_ld_u32(0x8017A4ECu)) * 4u + pp_ld_u32(hint) * 4u);
     pp_st_u32(wmax, width(title));
     pp_st_u32(cnt, 0);
     u32 a0 = pp_ld_u32(lines + pp_ld_u32(hint) * 44u);

@@ -1,4 +1,4 @@
-/* gamecore/boot/test/inflate_check.c — gate of the ported DEFLATE decoder (gamecore/boot/boot_inflate.c, docs/119)
+/* game/boot/test/inflate_check.c — gate of the ported DEFLATE decoder (game/boot/boot_inflate.c, docs/119)
  * on real game data, every function of the decoder running as C (the 11 ports installed as hand entries, as
  * boot_install() does in production; their callees memset / memcpy / heap alloc / free run as ROM code in mipsi):
  *
@@ -125,7 +125,7 @@ int main(int argc, char **argv)
             z_stream zs; memset(&zs, 0, sizeof zs);
             static u8 sink[0x10000];
             inflateInit2(&zs, -15);
-            zs.next_in = g_rom + rom; zs.avail_in = (uInt)((u32)g_romlen - rom);
+            zs.next_in = g_rom + rom; zs.avail_in = (u32)g_romlen - rom;
             int zr;
             do { zs.next_out = sink; zs.avail_out = sizeof sink; zr = inflate(&zs, Z_NO_FLUSH); } while (zr == Z_OK);
             len = (u32)zs.total_in + 8;     /* the ROM's 16-bit reads look ahead past the last code */

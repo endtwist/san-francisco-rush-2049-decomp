@@ -1,4 +1,4 @@
-/* gamecore/race/race_init.c — hand decompilation of the race/car init
+/* game/race/race_init.c — hand decompilation of the race/car init
  * 0x800EC2F8 (1,564 bytes, ROM 0x800EC2F8..0x800EC913; docs/066 sec. 9).
  * The generated port calls it `world_physics_tick` (a misnomer from the
  * symbol file): it runs once at race setup and rebuilds every car (0x808
@@ -90,7 +90,7 @@ static void init_slot(s32 i)
     pp_st_s8(rec + 0x35C, -1);
     pp_st_s8(rec + 0x35D, pp_ld_s8(rec + 0x35E));
     s32 grid = pp_ld_u8(slot + 7) == 6 ? 6 - i : i - pp_ld_s16(G_NHUMANS) + 1;
-    pp_st_f32(rec + 0x100, (f32)(-grid));
+    pp_st_f32(rec + 0x100, (f32)-grid);
     pp_st_s8(car + 0x7EB, 1);
     pp_st_s8(car + 0x7EA, 1);
     pp_st_s8(rec + 0x311, -1);
@@ -145,7 +145,7 @@ static void init_slot(s32 i)
     pp_st_s16(car + 0x7E4, (s16)nx);
     pp_call_v(0x800EC270u, "ii", "race_record_init", 2, pp_ai(car), pp_ai(rec));
     if (pp_ld_u32(rec + 0x380) == 0 && pp_ld_s16(car + 0x7CA) == 0) {
-        u32 b = G_BOUNDS + (u32)pp_ld_u8(car + 8) * 16u;
+        u32 b = G_BOUNDS + pp_ld_u8(car + 8) * 16u;
         f32 v;
         v = pp_ld_f32(b + 8);   pp_st_f32(car + 0x10C, v); pp_st_f32(car + 0xF4, v);
         v = -pp_ld_f32(b + 8);  pp_st_f32(car + 0x118, v); pp_st_f32(car + 0x100, v);

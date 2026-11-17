@@ -1,4 +1,4 @@
-/* gamecore/ported/rt/oracle.c — ROM-vs-port differential oracle (docs/058,
+/* game/runtime/oracle.c — ROM-vs-port differential oracle (docs/058,
  * gate rules docs/059). Validation build only. One driver for every case
  * source: wave 1 (test/cases.txt), the coverage passes (coverage/1,2,3: entry
  * captures, perturbed states, IPA maps, bounded loop differentials) and the
@@ -353,7 +353,7 @@ static void args_from_cpu(const MipsCpu *c, const char *sig, PPArg *a)
         }
         fp_ok = 0;
         uint32_t w[2];
-        int nw = (k == 'd' || k == 'l') ? 2 : 1;
+        int nw = k == 'd' || k == 'l' ? 2 : 1;
         for (int j = 0; j < nw; j++, slot++)
             w[j] = slot < 4 ? (uint32_t)c->r[4 + slot] : pp_ld_u32(sp + 4 * slot);
         if (k == 'i') a[i].v.i = w[0];
@@ -674,7 +674,7 @@ static int run_c(const PPPortInfo *impl, const PPArg *args, uint32_t sp, const M
     }
     int retok = 1;
     if (g_info->ret == 'i') {
-        uint32_t m = g_info->rbits == 32 ? 0xFFFFFFFFu : ((1u << g_info->rbits) - 1);
+        uint32_t m = g_info->rbits == 32 ? 0xFFFFFFFFu : (1u << g_info->rbits) - 1;
         retok = (((uint32_t)r->r[g_ret_reg] ^ cr.i) & m) == 0;
     } else if (g_info->ret == 'f') { uint32_t v; memcpy(&v, &cr.f, 4); retok = r->f[0] == v;
         if (!retok && isnan(cr.f) && (r->f[0] & 0x7F800000u) == 0x7F800000u && (r->f[0] & 0x7FFFFFu)) { if (!ndiff) g_nanonly = 1; }
@@ -692,7 +692,7 @@ static int run_c(const PPPortInfo *impl, const PPArg *args, uint32_t sp, const M
         int shown = 0;
         printf("    sp %08X diffs (addr snap/REF/CAND):", sp);
         for (uint32_t i = 0; i < PP_MEM_SIZE && shown < 16; i++)
-            if (mipsi_mem[i] != g_ref[i] && (i < GC_RDRAM_SIZE ? !ignored(i) : (i >= g_cmp_lo && i < g_cmp_hi)))
+            if (mipsi_mem[i] != g_ref[i] && (i < GC_RDRAM_SIZE ? !ignored(i) : i >= g_cmp_lo && i < g_cmp_hi))
                 { printf(" %08X:%02X/%02X/%02X", 0x80000000u | i, g_snap[i], g_ref[i], mipsi_mem[i]); shown++; }
         printf("\n");
         /* the same as aligned words with their float reading (diagnosis: NaN
@@ -700,7 +700,7 @@ static int run_c(const PPPortInfo *impl, const PPArg *args, uint32_t sp, const M
         uint32_t lastw = 0xFFFFFFFFu; shown = 0;
         printf("    words (addr snap/REF/CAND as hex[float]):");
         for (uint32_t i = 0; i < PP_MEM_SIZE && shown < 8; i++)
-            if (mipsi_mem[i] != g_ref[i] && (i < GC_RDRAM_SIZE ? !ignored(i) : (i >= g_cmp_lo && i < g_cmp_hi)) && (i & ~3u) != lastw) {
+            if (mipsi_mem[i] != g_ref[i] && (i < GC_RDRAM_SIZE ? !ignored(i) : i >= g_cmp_lo && i < g_cmp_hi) && (i & ~3u) != lastw) {
                 uint32_t w = lastw = i & ~3u, v[3]; const uint8_t *m[3] = { g_snap, g_ref, mipsi_mem };
                 for (int k = 0; k < 3; k++) v[k] = (uint32_t)m[k][w] << 24 | m[k][w + 1] << 16 | m[k][w + 2] << 8 | m[k][w + 3];
                 printf(" %08X:", 0x80000000u | w);
@@ -732,7 +732,7 @@ static void note_evidence(FnStat *s, long written, const MipsCpu *r, int has_ret
     if (!has_ret || g_info->ret == 'v') return;
     uint64_t v;
     if (g_info->ret == 'i') {
-        uint32_t m = g_info->rbits == 32 ? 0xFFFFFFFFu : ((1u << g_info->rbits) - 1);
+        uint32_t m = g_info->rbits == 32 ? 0xFFFFFFFFu : (1u << g_info->rbits) - 1;
         v = (uint32_t)r->r[g_ret_reg] & m;
     } else if (g_info->ret == 'f') v = r->f[0];
     else v = (uint64_t)r->f[1] << 32 | r->f[0];
@@ -838,7 +838,7 @@ static void differential(const MipsCpu *entry, const PPArg *args, uint32_t below
     if (g_sigs) {
         uint64_t h = 1469598103934665603ull;
         for (uint32_t i = 0; i < PP_MEM_SIZE; i++)
-            if (g_ref[i] != g_snap[i] && (i < GC_RDRAM_SIZE ? !ignored(i) : (i >= g_cmp_lo && i < g_cmp_hi))) {
+            if (g_ref[i] != g_snap[i] && (i < GC_RDRAM_SIZE ? !ignored(i) : i >= g_cmp_lo && i < g_cmp_hi)) {
                 h = (h ^ i) * 1099511628211ull; h = (h ^ g_ref[i]) * 1099511628211ull; }
         if (g_info->ret == 'i') h = (h ^ (uint32_t)r.r[g_ret_reg]) * 1099511628211ull;
         else if (g_info->ret == 'f' || g_info->ret == 'd') h = (h ^ r.f[0] ^ (g_info->ret == 'd' ? r.f[1] : 0)) * 1099511628211ull;
@@ -846,12 +846,12 @@ static void differential(const MipsCpu *entry, const PPArg *args, uint32_t below
     }
     unsigned long ref_mmio = mipsi_mmio_n;
     /* REF return value for -S (harvest10 feed: distinct return values are evidence) */
-    unsigned long long ref_ret = g_info->ret == 'i' ? (unsigned long long)((uint32_t)r.r[g_ret_reg] & (g_info->rbits == 32 ? 0xFFFFFFFFu : ((1u << g_info->rbits) - 1)))
+    unsigned long long ref_ret = g_info->ret == 'i' ? (unsigned long long)((uint32_t)r.r[g_ret_reg] & (g_info->rbits == 32 ? 0xFFFFFFFFu : (1u << g_info->rbits) - 1))
                                : g_info->ret == 'f' ? (unsigned long long)r.f[0]
-                               : g_info->ret == 'd' ? ((unsigned long long)r.f[1] << 32 | r.f[0]) : 0ull;
+                               : g_info->ret == 'd' ? (unsigned long long)r.f[1] << 32 | r.f[0] : 0ull;
     pp_prefer_ports = 0;
     int ok = run_c(g_info, args, sp, &r, &ndiff, &first, &cfault, &retok);
-    if (g_sigs) printf("SIG %d %d %016llx %s mmio=%lu chg=%ld br=%s ret=%llx\n", g_lineno, g_hits, (unsigned long long)g_sigh, ok ? "PASS" : "FAIL", ref_mmio,
+    if (g_sigs) printf("SIG %d %d %016llx %s mmio=%lu chg=%ld br=%s ret=%llx\n", g_lineno, g_hits, g_sigh, ok ? "PASS" : "FAIL", ref_mmio,
                        changed, g_brs[0] ? g_brs : "-", ref_ret);
     if (g_xf && (ok || strcmp(g_xftag, "NAN") || g_nanonly)) {
         /* listed per-case known failure: no evidence, no verdict */
@@ -869,7 +869,7 @@ static void differential(const MipsCpu *entry, const PPArg *args, uint32_t below
     if (!ok && g_exitfirst) { printf("FAIL ported oracle: first failing differential (-X) %s\n", what); fflush(stdout); exit(1); }
     if (!ok || g_verbose)
         printf("  %s %s: REF ok (%llu instr, %ld bytes changed)%s%s; diff %ld bytes%s%06X; ret %s\n",
-               ok ? "PASS" : "FAIL", what, (unsigned long long)r.icount, changed,
+               ok ? "PASS" : "FAIL", what, r.icount, changed,
                cfault ? "; CAND fault: " : "", cfault ? pp_fault_msg : "",
                ndiff, ndiff ? " first @0x80" : "", ndiff ? first : 0, retok ? "same" : "DIFFERENT");
     if (!ok && !s->first_fail[0])
@@ -1039,7 +1039,7 @@ static void loop_case(char *rest)
     if (!ok && g_exitfirst) { printf("FAIL ported oracle: first failing differential (-X) %s\n", g_case); fflush(stdout); exit(1); }
     if (!ok || g_verbose)
         printf("  %s %s: loop stop=%08X K=%d REF %llu instr, %ld bytes changed; CAND %s; diff %ld bytes%s%06X; hooked calls %d/%d args %s\n",
-               ok ? "PASS" : "FAIL", g_case, lp_stop, lp_k, (unsigned long long)r.icount, changed,
+               ok ? "PASS" : "FAIL", g_case, lp_stop, lp_k, r.icount, changed,
                cstopped ? "stopped" : (cfault ? pp_fault_msg : "returned"), nd, nd ? " first @0x80" : "", nd ? first : 0,
                lp_nlog[0], lp_nlog[1], argsok ? "same" : "DIFFERENT");
     if (!ok && !s->first_fail[0])
@@ -1370,7 +1370,7 @@ int main(int argc, char **argv)
         tot_invalid += g_invalid;
         if (!g_quiet || g_fail)
             printf("CASE %-58s %s  %d/%d differentials pass, REF changed %ld bytes total%s%s\n", g_case,
-                   (g_fail == 0 && g_pass > 0) ? "PASS" : (g_pass + g_fail == 0 ? (g_invalid ? "INVALID" : "NOHIT") : "FAIL"),
+                   g_fail == 0 && g_pass > 0 ? "PASS" : (g_pass + g_fail == 0 ? (g_invalid ? "INVALID" : "NOHIT") : "FAIL"),
                    g_pass, g_pass + g_fail, g_changed_total, g_invalid ? " (+REF faults)" : "", g_hand ? " [hand]" : "");
         tot_pass += g_pass; tot_fail += g_fail;
     }

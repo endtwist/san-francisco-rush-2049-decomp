@@ -3,7 +3,7 @@
  *   ROM addr : 0x800EC190   size: 224 bytes   image: game
  *   source   : SFRush2049-decomp/cloud/work/frontier/w8c/func_800EC190/best.c : func_800EC190  (attempt, NOT byte-matched; sliced)
  *   generator: port.py 1.1 (c17a3b7533) + tools/port2/vehicle pre/post-pass
- * Accepted only on oracle behavioural identity (gamecore/wave2/vehicle/test.sh). */
+ * Accepted only on oracle behavioural identity (game/tests/oracle_vehicle/test.sh). */
 #include "pp_rt.h"
 
 void pp_func_800EC190(s8 owner);
@@ -16,30 +16,30 @@ void pp_func_800EC190(s8 owner)
         s16 n;
         s16 v;
         pp_st_s8(0x8014978Cu, owner);
-        pp_st_s16(0x801543CAu, ((s16)(6)));
-        for (((i = (s16)(((s16)(0)))), (n = (s16)(((s16)(0))))); (((s32)(i)) < 6); (i++))
+        pp_st_s16(0x801543CAu, 6);
+        for (i = 0, n = 0; i < 6; i++)
             {
-                if ((((s32)(i)) >= 6))
+                if (i >= 6)
                     {
-                        pp_st_u8(((0x80153E88u + (u32)(i) * 8u) + 6 /*Slot.flags*/), ((u8)(0)));
-                        pp_st_s8(((0x80153E88u + (u32)(i) * 8u) + 7 /*Slot.index*/), ((s8)((((s32)(i)) + 6))));
+                        pp_st_u8(0x80153E88u + (u32)i * 8u + 6 /*Slot.flags*/, 0);
+                        pp_st_s8(0x80153E88u + (u32)i * 8u + 7 /*Slot.index*/, (s8)(i + 6));
                     }
                 else
                     {
-                        pp_st_s8(((0x80153E88u + (u32)(i) * 8u) + 7 /*Slot.index*/), ((s8)(0)));
-                        pp_st_s8(((0x80153E88u + (u32)(i) * 8u) + 5 /*Slot.ordinal*/), ((s8)((n++))));
-                        pp_st_s8(((0x80153E88u + (u32)(i) * 8u) + 0 /*Slot.owner*/), pp_ld_s8(0x8014978Cu));
-                        pp_st_u8(((0x80153E88u + (u32)(i) * 8u) + 6 /*Slot.flags*/), ((u8)(176)));
+                        pp_st_s8(0x80153E88u + (u32)i * 8u + 7 /*Slot.index*/, 0);
+                        pp_st_s8(0x80153E88u + (u32)i * 8u + 5 /*Slot.ordinal*/, (s8)n++);
+                        pp_st_s8(0x80153E88u + (u32)i * 8u + 0 /*Slot.owner*/, pp_ld_s8(0x8014978Cu));
+                        pp_st_u8(0x80153E88u + (u32)i * 8u + 6 /*Slot.flags*/, 176);
                     }
             }
-        (v = (s16)(((s16)((((s32)(pp_ld_s16(0x801163F4u))) + 1)))));
-        if ((((s32)(v)) >= 6))
+        v = (s16)(pp_ld_s16(0x801163F4u) + 1);
+        if (v >= 6)
             {
-                (v = (s16)(((s16)(0))));
+                v = 0;
             }
-        pp_st_s8(0x8014A118u, ((s8)(v)));
-        pp_st_s8(0x80150C04u, ((s8)(v)));
-        pp_st_s8(0x80150F14u, ((s8)(2)));
+        pp_st_s8(0x8014A118u, (s8)v);
+        pp_st_s8(0x80150C04u, (s8)v);
+        pp_st_s8(0x80150F14u, 2);
         pp_st_s16(0x801163F4u, v);
     }
 }

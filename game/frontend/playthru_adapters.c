@@ -1,10 +1,10 @@
-/* gamecore/ported/hand/playthru_adapters.c — dispatch entries of lane b13a "playthrough" (docs/095): the
+/* game/frontend/playthru_adapters.c — dispatch entries of lane b13a "playthrough" (docs/095): the
  * functions a real player reaches after the start of a race (results / high-score entry / GAME OVER,
  * RECORDS / TOTALS pages, pause sub-screens, Controller Pak manager, circuit select, battle / stunt ends).
- * Auto-discovered by gamecore/ported/Makefile (hand_playthru_register()). Main-image ports carry origin 'h';
+ * Auto-discovered by game/runtime/Makefile (hand_playthru_register()). Main-image ports carry origin 'h';
  * front-end overlay (image A, ovl1) ports origin 'A' (boot_overlay_install() installs those for image A only,
- * the battle HUD image B shares the address range: docs/072 sec. 3). Sources: gamecore/frontend/fe10_pt*.c
- * (playthru_adapters.mk), oracle gamecore/frontend/test_fe10.sh. */
+ * the battle HUD image B shares the address range: docs/072 sec. 3). Sources: game/frontend/fe10_pt*.c
+ * (playthru_adapters.mk), oracle game/frontend/test_fe10.sh. */
 #include "pp_rt.h"
 extern const PPPortInfo *const fe10_ptres_entries[], *const fe10_ptrec_entries[], *const fe10_ptpg_entries[],
     *const fe10_ptcir_entries[], *const fe10_ptpak_entries[],

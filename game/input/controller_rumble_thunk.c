@@ -4,7 +4,7 @@
  *   subsystem: input
  *   source   : SFRush2049-decomp/src/blob/controller_rumble_thunk.c (byte-matched; lock src/blob/controller_rumble_thunk.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/controller_rumble_thunk.c (see docs/058). */
+ * Hand fixes go in game/input/controller_rumble_thunk.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_controller_rumble_thunk(void);
@@ -13,7 +13,7 @@ void pp_controller_rumble_thunk(void);
 void pp_controller_rumble_thunk(void)
 {
     {
-        ((s32)pp_call_i(0x800205E4u, "", "func_800205e4", 0));
+        (s32)pp_call_i(0x800205E4u, "", "func_800205e4", 0);
     }
 }
 

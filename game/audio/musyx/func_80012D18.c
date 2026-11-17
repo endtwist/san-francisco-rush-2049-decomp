@@ -1,4 +1,4 @@
-/* gamecore/wave2/musyx/overrides/func_80012D18.c — HAND decompilation (MusyX: one voice -> SFD).
+/* game/audio/musyx/func_80012D18.c — HAND decompilation (MusyX: one voice -> SFD).
  *   function : func_80012D18   ROM addr 0x80012D18   size 3148
  *   why      : no usable C candidate (the BT02 attempt is a host-behaviour sketch); written from the
  *              disassembly (tools/port2/musyx/mdisasm.py func_80012D18).
@@ -44,7 +44,7 @@ static void dma_pieces(u32 fp, u32 dst, u32 a1, u32 a2, u32 a3, u32 v1, u32 t4, 
 static s32 gain16(u32 s0, u32 k)
 {
     f32 p = (f32)(s32)pp_ld_s16(s0 + 0x40 + 2 * k) * pp_ld_f32(s0 + 0x4C);
-    return (s32)(s16)pp_f2i_s32((f64)p);
+    return (s16)pp_f2i_s32(p);
 }
 
 /* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
@@ -57,15 +57,15 @@ void pp_func_80012D18(u32 a0, u32 a1, u32 a2)
     (void)a1;
 
     v0 = BLOCK();
-    v1 = v0 + (u32)pp_ld_u16(v0) * 0x50u + 0x10;
+    v1 = v0 + pp_ld_u16(v0) * 0x50u + 0x10;
     {
         u32 na = pp_ld_u32(0x80038030u) + 0x50;
         pp_st_u32(0x80038030u, na);
         pp_st_u32(fp + 0x40, v1);
-        pp_st_u32(0x80038034u, (u32)pp_call_i(0x8002C5E0u, "ii", "func_8002C5E0", 2,
+        pp_st_u32(0x80038034u, pp_call_i(0x8002C5E0u, "ii", "func_8002C5E0", 2,
                                               pp_ai(pp_ld_u32(0x80038034u)), pp_ai(na)));
     }
-    n = (((u32)pp_ld_u16(s0 + 4) * 192u + 0xFFFu) >> 12) + 6;
+    n = ((pp_ld_u16(s0 + 4) * 192u + 0xFFFu) >> 12) + 6;
     pp_st_u32(fp + 0x74, n);
     f0 = pp_call_d(0x8001E688u, "d", "func_8001E688", 1, pp_ad(pp_ld_f64(s0 + 8)));
     pp_st_u8(fp + 0x6B, 2);
@@ -77,10 +77,10 @@ void pp_func_80012D18(u32 a0, u32 a1, u32 a2)
         if (!(a3 < v0 + n)) {
             sp5C = v0; sp54 = n - 6; sp58 = 0; t4 = (u32)-1;
         } else {
-            u32 lp = pp_ld_u32(s0 + 0x34), a2w = (n - a3) + v0;
+            u32 lp = pp_ld_u32(s0 + 0x34), a2w = n - a3 + v0;
             if (!(lp < v0)) {
                 sp5C = v0; sp58 = 0;
-                sp54 = (pp_ld_u32(s0 + 0x34) - v0) + pp_ld_u32(s0 + 0x38);
+                sp54 = pp_ld_u32(s0 + 0x34) - v0 + pp_ld_u32(s0 + 0x38);
                 t5 = 0;
                 t4 = pp_ld_u32(s0 + 0x34) - v0;
             } else if (t0 < a2w || !(a2w < v0 - lp)) {
@@ -100,7 +100,7 @@ void pp_func_80012D18(u32 a0, u32 a1, u32 a2)
         v0 = pp_f2i_u32(f0);
         if (!(v0 + n < pp_ld_u32(s0 + 0x30))) {
             sp5C = v0; t5 = 0; sp58 = 0;
-            sp54 = (pp_ld_u32(s0 + 0x30) - v0) + 0x20;
+            sp54 = pp_ld_u32(s0 + 0x30) - v0 + 0x20;
             t4 = (u32)-2;
             pp_st_u8(fp + 0x6B, 0);
         } else {
@@ -179,7 +179,7 @@ void pp_func_80012D18(u32 a0, u32 a1, u32 a2)
             dma_pieces(fp, v1 + 0x24, (sp5C >> 6) * 0x28u + base + 0x100,
                        ((((sp44 + t2 + 0x1F) >> 5) + (u32)((s32)t0 >> 5) + 1) >> 1) * 0x28u,
                        base + 0x100, v1, t4, t5);
-            v0 = (u32)pp_call_i(0x80012234u, "i", "func_80012234", 1, pp_ai(pp_ld_u32(s0 + 0x2C)));
+            v0 = pp_call_i(0x80012234u, "i", "func_80012234", 1, pp_ai(pp_ld_u32(s0 + 0x2C)));
             v1 = pp_ld_u32(fp + 0x40); t1 = pp_ld_u16(fp + 0x3E); t2 = pp_ld_u32(fp + 0x2C);
             t4 = pp_ld_u32(fp + 0x4C); t5 = pp_ld_u32(fp + 0x50);
             pp_st_u32(v1 + 0x40, v0);

@@ -1,4 +1,4 @@
-/* gamecore/boot/boot_sched.c — the game's RCP scheduler (docs/072): the
+/* game/boot/boot_sched.c — the game's RCP scheduler (docs/072): the
  * libultra-style "sched" module at 0x80000450..0x80001350, hand-ported 1:1
  * from the ROM disassembly (tools/playable/mdis.py; names after the libultra
  * scheduler the code follows: osCreateScheduler, __scMain, ...; ROM symbol
@@ -79,7 +79,7 @@ void bs_main_cmd(u32 sc)
         CV(0x80000F88u, "i", "scYield", 1, A(sc));
         return;
     }
-    s32 st = (s32)((pp_ld_u32(sc + 0x274) == 0) << 1 | (pp_ld_u32(sc + 0x278) == 0));
+    s32 st = (pp_ld_u32(sc + 0x274) == 0) << 1 | (pp_ld_u32(sc + 0x278) == 0);
     pp_st_s32(fp + 0x20, st);
     if ((s32)CI(0x80000FE8u, "iiii", "scSchedule", 4, A(sc), A(fp + 0x1C), A(fp + 0x18), A((u32)st)) != pp_ld_s32(fp + 0x20))
         CV(0x80000E20u, "iii", "scExec", 3, A(sc), A(pp_ld_u32(fp + 0x1C)), A(pp_ld_u32(fp + 0x18)));
@@ -92,7 +92,7 @@ void bs_on_retrace(u32 sc)
     pp_st_u32(fp + 0x20, 0);
     pp_st_u32(fp + 0x1C, 0);
     pp_st_u32(sc + 0x27C, pp_ld_u32(sc + 0x27C) + 1);
-    if (pp_ld_u32(G_PENDING_FB) != 0 && (u32)(pp_ld_u32(sc + 0x27C) - pp_ld_u32(G_LASTSWAP)) >= 2u) {
+    if (pp_ld_u32(G_PENDING_FB) != 0 && pp_ld_u32(sc + 0x27C) - pp_ld_u32(G_LASTSWAP) >= 2u) {
         CV(0x80007590u, "i", "osViSwapBuffer", 1, A(pp_ld_u32(G_PENDING_FB)));
         CV(0x80001D60u, "", "vi_mode_tick", 0);
         pp_st_u32(G_LASTSWAP, pp_ld_u32(sc + 0x27C));
@@ -109,7 +109,7 @@ void bs_on_retrace(u32 sc)
 
 static void schedule_tail(u32 sc, u32 fp, u32 o_sp, u32 o_dp, u32 o_av)
 {
-    s32 st = (s32)((pp_ld_u32(sc + 0x274) == 0) << 1 | (pp_ld_u32(sc + 0x278) == 0));
+    s32 st = (pp_ld_u32(sc + 0x274) == 0) << 1 | (pp_ld_u32(sc + 0x278) == 0);
     pp_st_s32(fp + o_av, st);
     if ((s32)CI(0x80000FE8u, "iiii", "scSchedule", 4, A(sc), A(fp + o_sp), A(fp + o_dp), A((u32)st)) != pp_ld_s32(fp + o_av))
         CV(0x80000E20u, "iii", "scExec", 3, A(sc), A(pp_ld_u32(fp + o_sp)), A(pp_ld_u32(fp + o_dp)));
@@ -161,7 +161,7 @@ u32 bs_task_ready(u32 sc, u32 t)
     u32 cur = CI(0x80007790u, "", "osViGetCurrentFramebuffer", 0);
     u32 nxt = CI(0x800077D0u, "", "osViGetNextFramebuffer", 0);
     if (nxt != cur) return 0;
-    if (pp_ld_u32(G_PENDING_FB) != 0 && (u32)(pp_ld_u32(sc + 0x27C) - pp_ld_u32(G_LASTSWAP)) < 2u) return 0;
+    if (pp_ld_u32(G_PENDING_FB) != 0 && pp_ld_u32(sc + 0x27C) - pp_ld_u32(G_LASTSWAP) < 2u) return 0;
     return t;
 }
 
@@ -175,7 +175,7 @@ s32 bs_task_complete(u32 sc, u32 t)
         pp_st_u16(G_TASKCOUNT, (u16)(pp_ld_s16(G_TASKCOUNT) - 1));
         u32 fl = pp_ld_u32(t + 8);
         if ((fl & 0x40) && (fl & 0x20)) {
-            if ((u32)(pp_ld_u32(sc + 0x27C) - pp_ld_u32(G_LASTSWAP)) >= 2u) {
+            if (pp_ld_u32(sc + 0x27C) - pp_ld_u32(G_LASTSWAP) >= 2u) {
                 pp_st_u32(G_LASTSWAP, pp_ld_u32(sc + 0x27C));
                 CV(0x80007590u, "i", "osViSwapBuffer", 1, A(pp_ld_u32(t + 0xC)));
                 CV(0x80001D60u, "", "vi_mode_tick", 0);

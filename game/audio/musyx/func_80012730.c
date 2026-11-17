@@ -1,4 +1,4 @@
-/* gamecore/wave2/musyx/overrides/func_80012730.c — HAND decompilation (MusyX sample cache).
+/* game/audio/musyx/func_80012730.c — HAND decompilation (MusyX sample cache).
  *   function : func_80012730   ROM addr 0x80012730   size 1512
  *   why      : no C anywhere in the matching repo; written from the disassembly
  *              (tools/port2/musyx/mdisasm.py func_80012730).
@@ -68,7 +68,7 @@ void pp_func_80012730(u32 out, u32 a1, u32 a2, u32 tag)
                 if (!(rend < base + 0x600u))
                     s1 = 0x600u - fill;
                 else
-                    s1 = ((rend - base) - fill + 0xFFu) & ~0xFFu;
+                    s1 = (rend - base - fill + 0xFFu) & ~0xFFu;
                 pp_st_u32(fp + 0x78u, nx);                 /* spilled across the call */
                 dma_call();
                 DMA_ENTRY(s1, pp_ld_u32(s0 + 8) + pp_ld_u32(s0 + 0x10), pp_ld_u32(s0 + 0x14) + pp_ld_u32(s0 + 0x10));
@@ -96,7 +96,7 @@ void pp_func_80012730(u32 out, u32 a1, u32 a2, u32 tag)
             u32 len;
             pp_st_u32(fp + 0x6Cu + 4u * s4, pp_ld_u32(s0 + 0x14));
             pp_st_u32(fp + 0x5Cu + 4u * s4, pp_ld_u32(s0 + 8));
-            len = (s3 - pp_ld_u32(s0 + 8)) + s5;
+            len = s3 - pp_ld_u32(s0 + 8) + s5;
             pp_st_u32(fp + 0x64u + 4u * s4, len);
             s4 = (s4 + 1) & 0xFFFF;
             s3 -= len;

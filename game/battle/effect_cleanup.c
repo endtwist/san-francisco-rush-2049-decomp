@@ -4,7 +4,7 @@
  *   subsystem: effects
  *   source   : SFRush2049-decomp/src/blob/effect_cleanup.c (byte-matched; lock src/blob/effect_cleanup.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/effect_cleanup.c (see docs/058). */
+ * Hand fixes go in game/battle/effect_cleanup.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_effect_cleanup(s8 arg0, s8 arg1, s8 arg2);
@@ -13,9 +13,9 @@ void pp_effect_cleanup(s8 arg0, s8 arg1, s8 arg2);
 void pp_effect_cleanup(s8 arg0, s8 arg1, s8 arg2)
 {
     {
-        if ((((pp_ld_s32(0x8014A110u) == 6)) || ((pp_ld_s32(0x8014A110u) == 4))))
+        if (pp_ld_s32(0x8014A110u) == 6 || pp_ld_s32(0x8014A110u) == 4)
             {
-                ((s32)pp_call_i(0x803914B4u, "iii", "func_803914b4", 3, pp_ai((u32)(arg0)), pp_ai((u32)(arg1)), pp_ai((u32)(arg2))));
+                (s32)pp_call_i(0x803914B4u, "iii", "func_803914b4", 3, pp_ai((u32)arg0), pp_ai((u32)arg1), pp_ai((u32)arg2));
             }
     }
 }

@@ -1,8 +1,8 @@
 /* ============================================================================
- * gamecore/input/input.c — hand decomp (T1) of the Rush 2049 controller path.
+ * game/input/input.c — hand decomp (T1) of the Rush 2049 controller path.
  * Source: disassembly of gamecode.bin (main segment as resident in RDRAM,
  * base 0x80086A4C) with tools/hud/xref.py + /tmp/m64ctl/mipsdis.py.
- * Validation artifact for every function: gamecore/input/test.sh, which replays
+ * Validation artifact for every function: game/input/test.sh, which replays
  * fixtures/input_run2.hifx (553 consecutive VI frames of RDRAM windows from
  * an m64hi run driven by fixtures/input_run2_script.txt) — see docs/049.
  *
@@ -246,7 +246,7 @@ void in_process_inputs(void)
 static f32 in_quant(f32 v, f32 k)
 {
     f32 g = v * k;
-    f32 r = (g < 0.0f) ? (v * k - 0.5f) : (v * k + 0.5f);
+    f32 r = g < 0.0f ? v * k - 0.5f : v * k + 0.5f;
     return (f32)(s32)r / k;
 }
 
@@ -301,8 +301,8 @@ void in_car_steer(u32 car, u32 rec)
         else if (gc_rf32(IN_A_STEER_K + 8) < s) s = s - gc_rf32(IN_A_STEER_K + 8);
         else s = 0.0f;
     } else {
-        f32 a = (0.0f <= s) ? s : -s;
-        f32 b = (0.0f <= s) ? s : -s;
+        f32 a = 0.0f <= s ? s : -s;
+        f32 b = 0.0f <= s ? s : -s;
         s = (b * a) * s;
     }
     f32 q = in_quant(s, 127.0f);
@@ -312,9 +312,9 @@ void in_car_steer(u32 car, u32 rec)
     else if (d < gc_rf32(IN_A_STEER_K + 16)) out = q;
     s8 ma = gc_rs8(IN_A_MIRROR_A), mb = gc_rs8(IN_A_MIRROR_B);
     int neg;
-    if (ma == 0) neg = (mb != 0);
+    if (ma == 0) neg = mb != 0;
     else if (mb == 0) neg = 1;
-    else neg = (gc_rs8(IN_A_MIRROR_C) != 0);
+    else neg = gc_rs8(IN_A_MIRROR_C) != 0;
     gc_wf32(car + IN_CAR_STEER, neg ? -out : out);
 }
 
@@ -353,7 +353,7 @@ void in_car_controls(void)
             }
             if (pick) {
                 s32 v = gc_rs16(gcar + 0xF8) >> 2;
-                u8 g = (v >= 0x6F) ? 4 : (v >= 0x51) ? 3 : (v >= 0x33) ? 2 : 1;
+                u8 g = v >= 0x6F ? 4 : v >= 0x51 ? 3 : v >= 0x33 ? 2 : 1;
                 gc_w8(car + IN_CAR_GEAR, g);
             }
         }

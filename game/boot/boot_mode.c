@@ -1,9 +1,9 @@
-/* gamecore/boot/boot_mode.c — front-end overlay (image A) functions of the
+/* game/boot/boot_mode.c — front-end overlay (image A) functions of the
  * SELECT MODE screen (front-end state 0x40), hand-ported 1:1 from the ROM
  * disassembly (tools/playable/mdis.py ADDR fn --dump
- * gamecore/frontend/fixtures/mode.bin.gz) in the boot reach order (docs/072
+ * game/frontend/fixtures/mode.bin.gz) in the boot reach order (docs/072
  * sec. 5). They supersede the front-end lane's register-level / mirror-API
- * versions (gamecore/frontend/fe_mode_select.c, fe_t3_gen.c), which the boot
+ * versions (game/frontend/fe_mode_select.c, fe_t3_gen.c), which the boot
  * run does not use. Registered through boot_overlay_add(.., 1).
  *
  * Data (overlay .data/.bss, all read from the mirror):
@@ -81,7 +81,7 @@ void fe_mode_setup(void)
         copy_ident(r + 0xC);
         u32 str = CI(0x80092E2Cu, "iiii", "string_copy_format", 4, A(pp_ld_u32(0x803B42D4u + pp_ld_u32(r) * 4)), A(0), A(lang()), A(1));
         u32 id = pp_ld_u32(r);
-        u32 fl = (id == 0 || id == 1) ? 0x42000u : 0u;
+        u32 fl = id == 0 || id == 1 ? 0x42000u : 0u;
         u32 h = CI(0x8008E398u, "iiii", "object_create_s16", 4, A(str), A(r + 0xC), A(0xFFFFFFFFu), A(fl));
         pp_st_u32(r + 4, h);
         CV(0x8008E06Cu, "ii", "func_8008E06C", 2, A((u32)(s32)(s16)h), A(fp + 0x44));

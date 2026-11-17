@@ -37,7 +37,7 @@ void fe_t3_call(FeCpu *c, u32 addr)
     FeCall k = regs_to_call(c);
     u32 saved = fe_mem->sp;
     fe_mem->sp = c->r[29];
-    FeRet r = (n && allowed) ? n->fn(&k) : fe_ext(addr, &k);
+    FeRet r = n && allowed ? n->fn(&k) : fe_ext(addr, &k);
     fe_mem->sp = saved;
     c->r[2] = r.v0;
     fe_csf(c, 0, r.f0);

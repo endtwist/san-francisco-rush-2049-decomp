@@ -91,7 +91,7 @@ void fe_draw_main_menu_803ADDA8(void)
                 else if (!(j < fe_rs32(0x803B6A6Cu)))
                     col = 3;
                 else
-                    col = (j + 1 == fe_rs16(0x8014A108u)) ? 0x16 : 0;
+                    col = j + 1 == fe_rs16(0x8014A108u) ? 0x16 : 0;
                 fe_inv1(0x800B74A0u, col);
                 s16 cx = (s16)fe_inv2(0x800B71A0u, sp + 0x3C, (u32)(s32)(s16)dx);
                 fe_inv3(0x800B71D4u, (u32)(s32)cx, (u32)(s32)dy, sp + 0x3C);

@@ -1,10 +1,10 @@
-/* gamecore/ported/rt/pp_rt.h — runtime for mechanically ported game functions
- * (tools/port/port.py output in gamecore/ported/gen/, docs/058).
+/* game/runtime/pp_rt.h — runtime for mechanically ported game functions
+ * (tools/port/port.py output in game/runtime/, docs/058).
  *
  * Model
  *   - Every N64 pointer is a u32 N64 virtual address. Every access to
  *     non-register storage is a typed big-endian load/store on the gamecore
- *     RDRAM mirror (gamecore/core: gc_rdram, 8 MB, exact N64 bytes).
+ *     RDRAM mirror (game/core: gc_rdram, 8 MB, exact N64 bytes).
  *   - Mem-resident locals live in a shadow stack frame (PP_FRAME) in a 256 KB
  *     scratch region mapped just above RDRAM (physical 0x00800000..0x0083FFFF),
  *     so a callee that writes through &local sees N64 semantics. The scratch
@@ -183,7 +183,7 @@ extern const int pp_registry_count;
  * sets pp_hand_table), dispatch prefers them. NULL = none installed. */
 extern const PPPortInfo *const *pp_hand_table;
 void pp_hand_install(void);                       /* defined in hand_adapters.c */
-/* Hand-port auto-discovery (docs/059 sec. 12): every gamecore/ported/hand/<key>_adapters.c
+/* Hand-port auto-discovery (docs/059 sec. 12): every game/<subsystem>/<key>_adapters.c
  * (key = [a-z0-9_]+, not "hand") is compiled into the validation build and its
  *     const PPPortInfo *const *hand_<key>_register(void);
  * (a NULL-terminated table: same addr/sig/ret as the generated pp_info_<name>

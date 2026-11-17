@@ -4,7 +4,7 @@
  *   subsystem: race
  *   source   : SFRush2049-decomp/src/blob/game_timer_pause.c (byte-matched; lock src/blob/game_timer_pause.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/game_timer_pause.c (see docs/058). */
+ * Hand fixes go in game/race/game_timer_pause.c (see docs/058). */
 #include "pp_rt.h"
 
 static u32 pp_func_800FE79C(s32 h);
@@ -14,15 +14,15 @@ static /* func_800FE79C @ 0x800FE79C: mechanically ported by port.py */
 u32 pp_func_800FE79C(s32 h)
 {
     {
-        if ((h == (-1)))
+        if (h == -1)
             {
-                return ((u32)(0));
+                return 0;
             }
-        if ((pp_ld_u32(((pp_ld_u32(0x80110270u) + (u32)((((u32)(h)) & pp_ld_u32(0x80146104u))) * 60u) + 8 /*Event.handle*/)) != ((u32)(h))))
+        if (pp_ld_u32(pp_ld_u32(0x80110270u) + ((u32)h & pp_ld_u32(0x80146104u)) * 60u + 8 /*Event.handle*/) != (u32)h)
             {
-                return ((u32)(0));
+                return 0;
             }
-        return (pp_ld_u32(0x80110270u) + (u32)((((u32)(h)) & pp_ld_u32(0x80146104u))) * 60u);
+        return pp_ld_u32(0x80110270u) + ((u32)h & pp_ld_u32(0x80146104u)) * 60u;
     }
 }
 
@@ -31,13 +31,13 @@ void pp_game_timer_pause(s32 h)
 {
     {
         u32 e;
-        ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(((u32)(0x80142728u)))), pp_ai((u32)(((u32)(0)))), pp_ai((u32)(1))));
-        (e = (u32)(pp_func_800FE79C(h)));
-        if ((e != ((u32)(0))))
+        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
+        e = pp_func_800FE79C(h);
+        if (e != 0)
             {
-                pp_st_u8((e + 14 /*Event.flag14*/), ((u8)(1)));
+                pp_st_u8(e + 14 /*Event.flag14*/, 1);
             }
-        ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(((u32)(0x80142728u)))), pp_ai((u32)(((u32)(0)))), pp_ai((u32)(0))));
+        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
     }
 }
 

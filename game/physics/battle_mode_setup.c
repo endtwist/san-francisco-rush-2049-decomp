@@ -4,7 +4,7 @@
  *   subsystem: battle
  *   source   : SFRush2049-decomp/src/blob/battle_mode_setup.c (byte-matched; lock src/blob/battle_mode_setup.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/battle_mode_setup.c (see docs/058). */
+ * Hand fixes go in game/physics/battle_mode_setup.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_battle_mode_setup(f32 time);
@@ -17,23 +17,23 @@ void pp_battle_mode_setup(f32 time)
         u32 m;
         s32 i;
         f32 deltime;
-        for ((i = (s32)(0)); (i < 6); (i++))
+        for (i = 0; i < 6; i++)
             {
-                (m = (u32)((0x8014A250u + (u32)(i) * 2056u)));
-                if ((((s32)(pp_ld_s16((m + 1992 /*MODELDAT.in_game*/)))) && (((s32)(pp_ld_s8(((0x80152818u + (u32)(i) * 952u) + 857 /*CAR_DATA.state*/)))) < 2)))
+                m = 0x8014A250u + (u32)i * 2056u;
+                if (pp_ld_s16(m + 1992 /*MODELDAT.in_game*/) && pp_ld_s8(0x80152818u + (u32)i * 952u + 857 /*CAR_DATA.state*/) < 2)
                     {
-                        (deltime = (f32)((((time - pp_ld_f32((m + 1812 /*MODELDAT.lasttime*/)))) * pp_ld_f32((m + 2036 /*MODELDAT.time_fudge*/)))));
-                        pp_st_f32(((_fp + 0) + (u32)(0) * 4u), (pp_ld_f32(((m + 544 /*MODELDAT.RWV*/) + (u32)(0) * 4u)) * deltime));
-                        pp_st_f32(((_fp + 0) + (u32)(1) * 4u), (pp_ld_f32(((m + 544 /*MODELDAT.RWV*/) + (u32)(1) * 4u)) * deltime));
-                        pp_st_f32(((_fp + 0) + (u32)(2) * 4u), (pp_ld_f32(((m + 544 /*MODELDAT.RWV*/) + (u32)(2) * 4u)) * deltime));
-                        pp_st_f32(((m + 1940 /*MODELDAT.reckonRWR*/) + (u32)(0) * 4u), (pp_ld_f32(((m + 556 /*MODELDAT.RWR*/) + (u32)(0) * 4u)) + pp_ld_f32(((_fp + 0) + (u32)(0) * 4u))));
-                        pp_st_f32(((m + 1940 /*MODELDAT.reckonRWR*/) + (u32)(1) * 4u), (pp_ld_f32(((m + 556 /*MODELDAT.RWR*/) + (u32)(1) * 4u)) + pp_ld_f32(((_fp + 0) + (u32)(1) * 4u))));
-                        pp_st_f32(((m + 1940 /*MODELDAT.reckonRWR*/) + (u32)(2) * 4u), (pp_ld_f32(((m + 556 /*MODELDAT.RWR*/) + (u32)(2) * 4u)) + pp_ld_f32(((_fp + 0) + (u32)(2) * 4u))));
-                        pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai((u32)(((u32)((m + 748 /*MODELDAT.UV*/))))), pp_ai((u32)(((u32)((m + 1952 /*MODELDAT.reckonUV*/))))));
-                        pp_st_f32(((_fp + 0) + (u32)(0) * 4u), (pp_ld_f32(((m + 76 /*MODELDAT.W*/) + (u32)(0) * 4u)) * deltime));
-                        pp_st_f32(((_fp + 0) + (u32)(1) * 4u), (pp_ld_f32(((m + 76 /*MODELDAT.W*/) + (u32)(1) * 4u)) * deltime));
-                        pp_st_f32(((_fp + 0) + (u32)(2) * 4u), (pp_ld_f32(((m + 76 /*MODELDAT.W*/) + (u32)(2) * 4u)) * deltime));
-                        pp_call_v(0x800D03DCu, "ii", "sound_position_set", 2, pp_ai((u32)((_fp + 0))), pp_ai((u32)(((u32)((m + 1952 /*MODELDAT.reckonUV*/))))));
+                        deltime = (time - pp_ld_f32(m + 1812 /*MODELDAT.lasttime*/)) * pp_ld_f32(m + 2036 /*MODELDAT.time_fudge*/);
+                        pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(m + 544 /*MODELDAT.RWV*/ + 0 * 4u) * deltime);
+                        pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(m + 544 /*MODELDAT.RWV*/ + 1 * 4u) * deltime);
+                        pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(m + 544 /*MODELDAT.RWV*/ + 2 * 4u) * deltime);
+                        pp_st_f32(m + 1940 /*MODELDAT.reckonRWR*/ + 0 * 4u, pp_ld_f32(m + 556 /*MODELDAT.RWR*/ + 0 * 4u) + pp_ld_f32(_fp + 0 + 0 * 4u));
+                        pp_st_f32(m + 1940 /*MODELDAT.reckonRWR*/ + 1 * 4u, pp_ld_f32(m + 556 /*MODELDAT.RWR*/ + 1 * 4u) + pp_ld_f32(_fp + 0 + 1 * 4u));
+                        pp_st_f32(m + 1940 /*MODELDAT.reckonRWR*/ + 2 * 4u, pp_ld_f32(m + 556 /*MODELDAT.RWR*/ + 2 * 4u) + pp_ld_f32(_fp + 0 + 2 * 4u));
+                        pp_call_v(0x8008D6B0u, "ii", "math_utility", 2, pp_ai(m + 748 /*MODELDAT.UV*/), pp_ai(m + 1952 /*MODELDAT.reckonUV*/));
+                        pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(m + 76 /*MODELDAT.W*/ + 0 * 4u) * deltime);
+                        pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(m + 76 /*MODELDAT.W*/ + 1 * 4u) * deltime);
+                        pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(m + 76 /*MODELDAT.W*/ + 2 * 4u) * deltime);
+                        pp_call_v(0x800D03DCu, "ii", "sound_position_set", 2, pp_ai(_fp + 0), pp_ai(m + 1952 /*MODELDAT.reckonUV*/));
                     }
             }
     }
@@ -42,7 +42,7 @@ void pp_battle_mode_setup(f32 time)
 PPRet pp_thunk_battle_mode_setup(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_battle_mode_setup((f32)a[0].v.f);
+    pp_battle_mode_setup(a[0].v.f);
     return r;
 }
 const PPPortInfo pp_info_battle_mode_setup = { "battle_mode_setup", 0x800D4EF4u, "f", 'v', 32, pp_thunk_battle_mode_setup, 'g' };

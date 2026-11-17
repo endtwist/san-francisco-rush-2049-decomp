@@ -9,7 +9,7 @@
  *              render_helper(0.0) / render_helper(-1.0); returns 1. a0 is spilled,
  *              never used.
  *   IPA      : slot_state_setup (0x800B4200) takes its argument in $s2.
- * Bar: behavioural identity with the ROM (gamecore/wave2/loop/test.sh oracle). */
+ * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
 #include "pp_rt.h"
 
 static void w2_lock(s32 arg)
@@ -47,7 +47,7 @@ s32 pp_func_800EF288(s32 arg0)
         s32 gear = pp_ld_s8(pl + 0x730);
         if (pp_ld_s8(0x80161394u) == 0) continue;
         if (pp_ld_s8(pl + 0xA) != 0) continue;
-        if (pp_ld_s8(0x80152907u + (u32)((s32)pp_ld_s16(pl + 0x7C6) * 952)) == 1) continue;
+        if (pp_ld_s8(0x80152907u + (u32)(pp_ld_s16(pl + 0x7C6) * 952)) == 1) continue;
         u32 r = 0x80115BE8u + (u32)(np * 32) + (u32)(i * 8);
         s32 x = (s16)(pp_ld_s32(r - 0x20) - 4);
         s32 y = pp_ld_s16(r - 0x1A);
@@ -57,7 +57,7 @@ s32 pp_func_800EF288(s32 arg0)
         w2_colour(1);
         w = w2_width(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x330));
         w2_text(x - w, y, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x330));
-        r = 0x80115BE8u + (u32)((s32)pp_ld_s16(0x80151AD0u) * 32) + (u32)(i * 8);
+        r = 0x80115BE8u + (u32)(pp_ld_s16(0x80151AD0u) * 32) + (u32)(i * 8);
         x = (s16)(pp_ld_s32(r - 0x20) + 4);
         y = pp_ld_s16(r - 0x1A);
         pp_st_u8(_fp + 0, (u8)(gear == -1 ? 'R' : gear == 0 ? 'N' : gear + 0x30));
@@ -75,7 +75,7 @@ s32 pp_func_800EF288(s32 arg0)
 PPRet pp_thunk_func_800EF288(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)(s32)pp_func_800EF288((s32)a[0].v.i);
+    r.i = (u32)pp_func_800EF288((s32)a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_func_800EF288 = { "func_800EF288", 0x800EF288u, "i", 'i', 32, pp_thunk_func_800EF288, 'o' };

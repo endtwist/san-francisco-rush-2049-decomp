@@ -1,6 +1,6 @@
 /* battle_rules.c — main-image battle scoring rules (docs/068 sec. 6): the
  * 4x4 kill/score matrix and the kill-credit gate. Same memory model as the
- * rest of gamecore/battle (bx_mem.h); validated by cases RULE_* (ROM vs C).
+ * rest of game/battle (bx_mem.h); validated by cases RULE_* (ROM vs C).
  * The o32 home-slot stores these ROM functions make into their caller's
  * argument area are not modelled: that area belongs to the callee by the
  * calling convention and no caller reads it back. */

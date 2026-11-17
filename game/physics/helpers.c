@@ -72,16 +72,16 @@ static float trig_nan_or_zero(const TrigRo *t, float x) /* 0x800088C8 / 0x80008A
 float gc_rom_sinf(float x)   /* 0x80008730 */
 {
     u32 ix; memcpy(&ix, &x, 4);
-    int xpt = (int)(((s32)ix >> 22) & 0x1FF);
+    int xpt = ((s32)ix >> 22) & 0x1FF;
     if (xpt < 0xFF) {
         if (xpt < 0xE6) return x;                       /* tiny: sin x = x */
-        double dx = (double)x, xsq = dx * dx;
+        double dx = x, xsq = dx * dx;
         return (float)((dx * xsq) * trig_poly(&kSinRo, xsq) + dx);
     }
     if (xpt >= 0x136) return trig_nan_or_zero(&kSinRo, x);   /* |x| >= 2^28 */
-    double dx = (double)x;
+    double dx = x;
     double dn = dx * ro_f64(kSinRo.rpi);
-    int n = (0.0 <= dn) ? (int)(dn + 0.5) : (int)(dn - 0.5);   /* trunc.w.d */
+    int n = 0.0 <= dn ? (int)(dn + 0.5) : (int)(dn - 0.5);   /* trunc.w.d */
     dn = (double)n;
     dx = dx - dn * ro_f64(kSinRo.pihi);
     dx = dx - dn * ro_f64(kSinRo.pilo);
@@ -93,12 +93,12 @@ float gc_rom_sinf(float x)   /* 0x80008730 */
 float gc_rom_cosf(float x)   /* 0x800088F0 */
 {
     u32 ix; memcpy(&ix, &x, 4);
-    int xpt = (int)(((s32)ix >> 22) & 0x1FF);
+    int xpt = ((s32)ix >> 22) & 0x1FF;
     if (xpt >= 0x136) return trig_nan_or_zero(&kCosRo, x);
-    float xa = (0.0f < x) ? x : -x;                     /* c.lt.s 0,x ; neg.s */
-    double dx = (double)xa;
+    float xa = 0.0f < x ? x : -x;                     /* c.lt.s 0,x ; neg.s */
+    double dx = xa;
     double dn = dx * ro_f64(kCosRo.rpi) + 0.5;
-    int n = (0.0 <= dn) ? (int)(dn + 0.5) : (int)(dn - 0.5);
+    int n = 0.0 <= dn ? (int)(dn + 0.5) : (int)(dn - 0.5);
     dn = (double)n - 0.5;
     dx = dx - dn * ro_f64(kCosRo.pihi);
     dx = dx - dn * ro_f64(kCosRo.pilo);

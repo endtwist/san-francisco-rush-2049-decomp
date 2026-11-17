@@ -1,4 +1,4 @@
-/* gamecore/physics/pa_contact_impulse.c — 0x800BCEE4 (412 bytes): builds a
+/* game/physics/pa_contact_impulse.c — 0x800BCEE4 (412 bytes): builds a
  * wheel contact frame and moves a point into it; called 4x by phase B
  * 0x800E23A4 (docs/067). Was "contact_impulse" (a GC_STUB); the generated
  * port carries the misattributed name camera_collision_avoid.

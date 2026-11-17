@@ -4,7 +4,7 @@
  *   subsystem: memory_res
  *   source   : SFRush2049-decomp/src/blob/groups/frontier_heap_max/heap_max.c (byte-matched; lock src/blob/groups/frontier_heap_max/group.json)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800E79F0.c (see docs/058). */
+ * Hand fixes go in game/memory/func_800E79F0.c (see docs/058). */
 #include "pp_rt.h"
 
 static u32 pp_heap_or_default(u32 heap);
@@ -14,7 +14,7 @@ static /* heap_or_default @ 0x00000000: mechanically ported by port.py */
 u32 pp_heap_or_default(u32 heap)
 {
     {
-        if ((heap != ((u32)(0))))
+        if (heap != 0)
             {
                 return heap;
             }
@@ -28,18 +28,18 @@ u32 pp_func_800E79F0(u32 heap)
     {
         u32 largest;
         u32 block;
-        (block = (u32)(pp_ld_u32((pp_heap_or_default(heap) + 8 /*Heap.first*/))));
-        (largest = (u32)(((u32)(0))));
-        while ((block != ((u32)(0))))
+        block = pp_ld_u32(pp_heap_or_default(heap) + 8 /*Heap.first*/);
+        largest = 0;
+        while (block != 0)
             {
-                if ((((s32)(pp_ld_s8((block + 20 /*Block.used*/)))) == 0))
+                if (pp_ld_s8(block + 20 /*Block.used*/) == 0)
                     {
-                        if ((largest < pp_ld_u32((block + 12 /*Block.size*/))))
+                        if (largest < pp_ld_u32(block + 12 /*Block.size*/))
                             {
-                                (largest = (u32)(pp_ld_u32((block + 12 /*Block.size*/))));
+                                largest = pp_ld_u32(block + 12 /*Block.size*/);
                             }
                     }
-                (block = (u32)(pp_ld_u32((block + 4 /*Block.next*/))));
+                block = pp_ld_u32(block + 4 /*Block.next*/);
             }
         return largest;
     }
@@ -48,7 +48,7 @@ u32 pp_func_800E79F0(u32 heap)
 PPRet pp_thunk_func_800E79F0(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_func_800E79F0((u32)a[0].v.i);
+    r.i = pp_func_800E79F0(a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_func_800E79F0 = { "func_800E79F0", 0x800E79F0u, "i", 'i', 32, pp_thunk_func_800E79F0, 'g' };

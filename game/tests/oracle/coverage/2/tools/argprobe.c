@@ -4,7 +4,7 @@
  * sign_extend_call -> func_8008E26C), so wrapper inputs are genuine.
  *   argprobe DUMP PARENTHEX TARGETHEX [MAXHITS]
  * prints: hit a0 a1 a2 a3 sp+16 sp+20 sp+24 f12 f14 (hex words; floats as bits+value)
- * Build: cc -O2 -I gamecore/ported/rt argprobe.c gamecore/ported/rt/mipsi.c -lz */
+ * Build: cc -O2 -I game/runtime argprobe.c game/runtime/mipsi.c -lz */
 #include "mipsi.h"
 #include <stdio.h>
 #include <stdlib.h>

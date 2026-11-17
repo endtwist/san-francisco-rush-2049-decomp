@@ -1,11 +1,11 @@
-/* gamecore/frontend/fe10_mainui.c — main image: the name-entry board of the
+/* game/frontend/fe10_mainui.c — main image: the name-entry board of the
  * players screen (0x800D91A0, called once per frame by the game loop while the
  * players screen 0x20 runs, and in the race states) and its IPA statics, hand-ported 1:1 from the ROM
  * disassembly (tools/playable/mdis.py ADDR fn --dump dumps/load10/emu/c02_track.bin.gz),
  * lane fedraw (docs/076 sec. 11). Every ROM store and call is kept in ROM
  * order; every value is read from the mirror (no ROM data compiled in; float
  * immediates are the code's own lui constants). Registered with origin 'h'
- * (main image) by gamecore/ported/hand/fe10_adapters.c.
+ * (main image) by game/frontend/fe10_adapters.c.
  *
  * Implicit interfaces (IDO IPA statics; explicit C parameters here, oracle
  * argregs / IPA maps):
@@ -604,7 +604,7 @@ void fe_mainui_setup(u32 p32)
         CV(0x8008D6B0u, "ii", "math_utility", 2, A(ORIGIN), A(s1));
         u32 s = CI(0x80092E2Cu, "iiii", "string_copy_format", 4, A(pp_ld_u32(0x8011196Cu + 4u * pp_ld_u32(s0))), A(0), A(lang()), A(1));
         u32 id = pp_ld_u32(s0);
-        u32 fl = (id == 0 || id == 1 || id == 2 || id == 9 || id == 10) ? 0x42000u : 0;
+        u32 fl = id == 0 || id == 1 || id == 2 || id == 9 || id == 10 ? 0x42000u : 0;
         u32 h = CI(0x8008E26Cu, "iiii", "func_8008E26C", 4, A(s), A(s1), A(0xFFFFFFFFu), A(fl));
         pp_st_u32(s0 + 4, h);
         pp_st_u32(0x8012E73Cu + 0x44u * h, pp_ld_u32(fp + 0x6C));

@@ -1,4 +1,4 @@
-/* gamecore/race/rf_quad.c — hand decompilation of the per-car ground quad task 0x8008C884
+/* game/race/rf_quad.c — hand decompilation of the per-car ground quad task 0x8008C884
  * (ROM 0x8008C884..0x8008D083, 2 048 B; decomp label "entity_render_setup"), docs/082 sec. 1.
  *
  *   void rf_car_quad(u32 task, u32 a1)      a0 = task record, a1 unused (spilled only)
@@ -42,7 +42,7 @@
 static void quad_draw(u32 task, u32 fp, u32 flags_lo)
 {
     s32 k = pp_ld_s32(fp + 0x78);
-    u32 slot = SLOTS + (u32)((s32)pp_ld_s16(task + 6) * 0x58);
+    u32 slot = SLOTS + (u32)(pp_ld_s16(task + 6) * 0x58);
     pp_call_v(0x8008C074u, "iiiiiii", "func_8008C074", 7, pp_ai(slot), pp_ai(4), pp_ai(fp + 0x80), pp_ai(0),
               pp_ai(fp + 0x70), pp_ai((1u << ((u32)k & 31u)) | flags_lo), pp_ai(0));
 }
@@ -62,7 +62,7 @@ void rf_car_quad(u32 task, u32 a1)
     else if (pp_ld_s8(rec + 0x358) == 0 && pp_ld_s16(car + 0x6C4) < 0) hide = 0;
     else hide = pp_ld_s32(G_MODE) == 6;
     if (hide) {
-        u32 s = SLOTS + (u32)((s32)pp_ld_s16(task + 6) * 0x58);
+        u32 s = SLOTS + (u32)(pp_ld_s16(task + 6) * 0x58);
         pp_st_u16(s + 2, (u16)(pp_ld_u16(s + 2) | 0x8000));
         return;
     }
@@ -111,7 +111,7 @@ void rf_car_quad(u32 task, u32 a1)
         f32 f2, f14, f16, f0;
         int v;
         int band;   /* 0: LCFC, 1: LD94, 2: non-battle */
-        if (a < (-f18) * f2c && RF(0x80123910u) < a) {
+        if (a < -f18 * f2c && RF(0x80123910u) < a) {
             f16 = RF(0x80123914u); f14 = -a; v = 3; f2 = (f18 * f16) * 19.0f; band = 1;
         } else if (a < RF(0x80123918u)) {
             f14 = a + RF(0x8012391Cu); band = 0;

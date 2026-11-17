@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/func_800FAEE4.c (byte-matched; lock src/blob/func_800FAEE4.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800FAEE4.c (see docs/058). */
+ * Hand fixes go in game/camera/func_800FAEE4.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_800FAEE4(void);
@@ -14,10 +14,10 @@ void pp_func_800FAEE4(void)
 {
     {
         s32 i;
-        for ((i = (s32)(0)); (i < 6); (i++))
+        for (i = 0; i < 6; i++)
             {
-                pp_st_f32((0x80151510u + (u32)(i) * 4u), 0x1.0000000000000p+0f);
-                pp_st_f32((0x801515D8u + (u32)(i) * 4u), 0x1.0000000000000p+0f);
+                pp_st_f32(0x80151510u + (u32)i * 4u, 1.0f);
+                pp_st_f32(0x801515D8u + (u32)i * 4u, 1.0f);
             }
     }
 }

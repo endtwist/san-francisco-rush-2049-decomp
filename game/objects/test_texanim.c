@@ -1,5 +1,5 @@
 /* ============================================================================
- * gamecore/objects/test_texanim.c — frame-by-frame validation of the track
+ * game/objects/test_texanim.c — frame-by-frame validation of the track
  * texture animator 0x800BD2C8 (UV scroll + flipbook) against emulator RDRAM.
  *
  * Fixture: fixtures/texseq_t1.bin(.gz) — 361 consecutive frames (Track 1,

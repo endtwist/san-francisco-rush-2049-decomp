@@ -1,4 +1,4 @@
-/* wave-2 hand port (gamecore/wave2/world/overrides).
+/* wave-2 hand port (game/hud).
  *   function : func_80105EA8   ROM addr : 0x80105EA8   size: 2508 bytes
  *   source   : hand-decompiled from the ROM disassembly; the registered-heads skeleton
  *              (cloud/work/registered-heads/seeds/func_80105EA8/group.c) has the right
@@ -111,7 +111,7 @@ s32 pp_func_80105EA8(s32 arg0)
                 if (pp_ld_u32(slot) == 0) {
                     u32 s0 = 0x80116148u + (u32)i * 8u;
                     s32 v = (s32)pp_call_i(0x800B3F50u, "", "object_bytes_sum_global", 0);
-                    s32 h = (v * 3) / 2;
+                    s32 h = v * 3 / 2;
                     u32 box = pp_call_i(0x800B3B4Cu, "iiiiiiii", "ambient_sound_set", 8, pp_ai((u32)(x - 0x45)),
                                         pp_ai((u32)(y - h - 4)), pp_ai((u32)(x + 0x45)), pp_ai((u32)(h + y + 4)),
                                         pp_ai(0xC0), pp_ai(0), pp_ai((u32)(i * 16)), pp_ai(1));
@@ -128,19 +128,19 @@ s32 pp_func_80105EA8(s32 arg0)
                         pp_call_v(0x800B4360u, "iiii", "fcvt_wrapper", 4, pp_ai(s7), pp_ai(0x80120DC8u), pp_ai(name),
                                   pp_ai(strtab(0x358)));
                     } else {
-                        f32 t = pp_ld_f32(0x80152908u + (u32)pp_ld_u8(s1) * 952u);
+                        f32 t = pp_ld_f32(0x80152908u + pp_ld_u8(s1) * 952u);
                         u32 sec = w2_f2u(t);
                         u32 ms = w2_f2u(t * 1000.0f);
                         pp_call_v(0x800B4360u, "iiiiiii", "fcvt_wrapper", 7, pp_ai(s7), pp_ai(0x80120DD0u), pp_ai(name),
-                                  pp_ai(strtab(0x340)), pp_ai((sec / 60u) % 100u), pp_ai(sec % 60u), pp_ai(ms % 1000u));
+                                  pp_ai(strtab(0x340)), pp_ai(sec / 60u % 100u), pp_ai(sec % 60u), pp_ai(ms % 1000u));
                     }
                 } else if (mode == 6) {
                     pp_call_v(0x800B4360u, "iiiii", "fcvt_wrapper", 5, pp_ai(s7), pp_ai(0x80120DE4u), pp_ai(name),
                               pp_ai((u32)(s32)pp_ld_s8(0x80152BBBu + (u32)i * 952u)), pp_ai(strtab(0x208)));
                 } else {
-                    u32 rr = (u32)pp_ld_u8(s1) * 952u;
+                    u32 rr = pp_ld_u8(s1) * 952u;
                     s32 pos = pp_ld_s8(0x80152906u + rr);
-                    u32 ord = pp_ld_u32(pp_ld_u32(0x8017A4F0u) + (u32)pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x6E) * 4u +
+                    u32 ord = pp_ld_u32(pp_ld_u32(0x8017A4F0u) + pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x6E) * 4u +
                                         (u32)pos * 4u);
                     pp_call_v(0x800B4360u, "iiii", "fcvt_wrapper", 4, pp_ai(fp + 0xC8), pp_ai(strtab(0x318)),
                               pp_ai((u32)(pos + 1)), pp_ai(ord));
@@ -155,7 +155,7 @@ s32 pp_func_80105EA8(s32 arg0)
                         u32 sec = w2_f2u(t);
                         u32 ms = w2_f2u(t * 1000.0f);
                         pp_call_v(0x800B4360u, "iiiiii", "fcvt_wrapper", 6, pp_ai(fp + 0xA8), pp_ai(0x80120DF0u),
-                                  pp_ai(strtab(0x340)), pp_ai((sec / 60u) % 100u), pp_ai(sec % 60u), pp_ai(ms % 1000u));
+                                  pp_ai(strtab(0x340)), pp_ai(sec / 60u % 100u), pp_ai(sec % 60u), pp_ai(ms % 1000u));
                     }
                     pp_call_v(0x800B4360u, "iiiii", "fcvt_wrapper", 5, pp_ai(s7), pp_ai(0x80120E00u), pp_ai(name),
                               pp_ai(fp + 0xC8), pp_ai(fp + 0xA8));

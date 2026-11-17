@@ -1,6 +1,6 @@
-/* gamecore/crash/crash.h — the wreck chain hand ports (docs/078): crash detection,
+/* game/crash/crash.h — the wreck chain hand ports (docs/078): crash detection,
  * the wreck timer and the explosion effect, on the RDRAM mirror (N64 addresses in,
- * callees through pp_call). Registered by gamecore/ported/hand/crash10_adapters.c. */
+ * callees through pp_call). Registered by game/crash/crash10_adapters.c. */
 #ifndef GC_CRASH_H
 #define GC_CRASH_H
 #include "runtime/pp_rt.h"

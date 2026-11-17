@@ -1,4 +1,4 @@
-/* gamecore/race/raceframe.h — race-frame hand ports of the raceframe lane (docs/082).
+/* game/race/raceframe.h — race-frame hand ports of the raceframe lane (docs/082).
  * Every function runs on the RDRAM mirror (pp_rt); callees go through pp_call (hand port >
  * registry > validation ROM fallback / production loud stub). Implicit (IPA) register inputs
  * of the ROM are explicit parameters here; the register each one comes from is noted. */

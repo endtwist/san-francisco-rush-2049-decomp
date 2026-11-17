@@ -17,7 +17,7 @@ void pp_func_800D52CC(u32 node)
 PPRet pp_thunk_func_800D52CC(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_func_800D52CC((u32)a[0].v.i);
+    pp_func_800D52CC(a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_func_800D52CC = { "func_800D52CC", 0x800D52CCu, "i", 'v', 32, pp_thunk_func_800D52CC, 'o' };

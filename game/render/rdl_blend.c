@@ -1,4 +1,4 @@
-/* gamecore/render/rdl_blend.c — draw-time HLE interpolation (docs/065 sec. 17).
+/* game/render/rdl_blend.c — draw-time HLE interpolation (docs/065 sec. 17).
  *
  * Owner decision (docs/056 sec. 9 graphics + the batch-8 task): the game runs
  * its 30 Hz frame build unchanged; the HLE view keeps the last two interpreted
@@ -393,8 +393,8 @@ void rdl_blend_verts(const RdlBlendFrame *a, const RdlBlendFrame *b, float t, ui
     float (*mv)[4][4] = NULL, (*mvp)[4][4] = NULL;
     uint8_t *use = NULL;
     if (!exact_b && b->nxf) {
-        mv = malloc((size_t)b->nxf * sizeof *mv);
-        mvp = malloc((size_t)b->nxf * sizeof *mvp);
+        mv = malloc(b->nxf * sizeof *mv);
+        mvp = malloc(b->nxf * sizeof *mvp);
         use = calloc(b->nxf, 1);
         if (!mv || !mvp || !use) { exact_b = 1; }
     }

@@ -1,4 +1,4 @@
-/* gamecore/boot/boot_pak.c — the accessory slot of each N64 controller as the
+/* game/boot/boot_pak.c — the accessory slot of each N64 controller as the
  * host provides it: a Controller Pak (32 KB of battery-backed SRAM, kept in an
  * image file), a Rumble Pak (a motor), or nothing (docs/111).
  *
@@ -58,7 +58,7 @@ u8 boot_pak_crc(const u8 *d)
     for (int i = 0; i < 32; i++)
         for (u32 m = 0x80; m; m >>= 1) {
             t <<= 1;
-            if (d[i] & m) t = (t & 0x100) ? (t ^ 0x84) : (t + 1);
+            if (d[i] & m) t = (t & 0x100) ? t ^ 0x84 : t + 1;
             else if (t & 0x100) t ^= 0x85;
         }
     for (int i = 0; i < 8; i++) { t <<= 1; if (t & 0x100) t ^= 0x85; }
@@ -162,9 +162,9 @@ void boot_pak_power_on(void)
     pthread_mutex_unlock(&g_pak_mx);
 }
 
-int boot_pak_kind(int port) { return (port >= 0 && port < 4) ? g_pak[port].kind : 0; }
-int boot_pak_motor(int port) { return (port >= 0 && port < 4) ? g_pak[port].motor : 0; }
-const u8 *boot_pak_image(int port) { return (port >= 0 && port < 4 && g_pak[port].kind == BOOT_PAK_MEM) ? g_pak[port].img : NULL; }
+int boot_pak_kind(int port) { return port >= 0 && port < 4 ? g_pak[port].kind : 0; }
+int boot_pak_motor(int port) { return port >= 0 && port < 4 ? g_pak[port].motor : 0; }
+const u8 *boot_pak_image(int port) { return port >= 0 && port < 4 && g_pak[port].kind == BOOT_PAK_MEM ? g_pak[port].img : NULL; }
 void boot_pak_counts(int port, unsigned long *reads, unsigned long *writes)
 {
     if (port < 0 || port > 3) return;
@@ -205,7 +205,7 @@ int boot_pak_joybus(int port, const u8 *cmd, int tx, u8 *res, int rx)
         if (p->kind == BOOT_PAK_MEM) {
             if (a < PAK_SIZE) {
                 memcpy(p->img + a, d, 32);
-                if (p->f && (fseek(p->f, (long)a, SEEK_SET) != 0 || fwrite(d, 1, 32, p->f) != 32 || fflush(p->f) != 0))
+                if (p->f && (fseek(p->f, a, SEEK_SET) != 0 || fwrite(d, 1, 32, p->f) != 32 || fflush(p->f) != 0))
                     fprintf(stderr, "[pak] port %d: write-through to %s failed\n", port + 1, p->path);
             }
         } else if (a >= 0xC000u && a < 0xD000u) {

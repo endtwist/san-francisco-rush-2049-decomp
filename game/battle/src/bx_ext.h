@@ -1,11 +1,11 @@
 /* bx_ext.h — calls from the battle/ovl2 decomp into code that is NOT (yet)
- * decompiled in gamecore/battle (mostly main-image services: object pools,
+ * decompiled in game/battle (mostly main-image services: object pools,
  * sound, model/transform, math helpers).
  *
  * Every such call goes through ONE dispatch point, bx_ext_invoke(), with the
  * callee's ROM address and its O32 argument registers:
  *   - production build (prod/bx_ext_pp.c, compiled into
- *     gamecore/ported/hand/battle_adapters.c): gamecore/ported's pp_call, i.e.
+ *     game/battle/battle_adapters.c): game/runtime's pp_call, i.e.
  *     hand port > generated/override port > host shim (docs/068 sec. 4);
  *   - test build (test/bx_ext_oracle.c): executes the ORIGINAL MIPS callee from
  *     the RDRAM dump in the oracle interpreter, so a decompiled caller can be

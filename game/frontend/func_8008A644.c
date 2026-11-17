@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/func_8008A644.c (byte-matched; lock src/blob/func_8008A644.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_8008A644.c (see docs/058). */
+ * Hand fixes go in game/frontend/func_8008A644.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_8008A644(u16 arg0);
@@ -14,18 +14,18 @@ void pp_func_8008A644(u16 arg0)
 {
     {
         s32 temp_v1;
-        if ((((s32)(((u16)(pp_ld_s16(0x8012E67Au))))) != ((s32)(arg0))))
+        if ((u16)pp_ld_s16(0x8012E67Au) != arg0)
             {
-                (temp_v1 = (s32)(pp_ld_s32(0x80149438u)));
-                pp_st_s32(0x80149438u, (temp_v1 + 8));
-                if ((((s32)(arg0)) << 16))
+                temp_v1 = pp_ld_s32(0x80149438u);
+                pp_st_s32(0x80149438u, temp_v1 + 8);
+                if (arg0 << 16)
                     {
                     }
-                pp_st_s32((((u32)(((temp_v1 + 0))))), ((s32)(3992977408u)));
-                pp_st_s32((((u32)(((temp_v1 + 4))))), ((s32)(((((((((u32)(arg0)) & ((u32)(65535)))) << 16)) | ((u32)(0)))))));
-                pp_st_s16(0x8012E67Au, ((s16)(arg0)));
+                pp_st_s32((u32)(temp_v1 + 0), (s32)3992977408u);
+                pp_st_s32((u32)(temp_v1 + 4), (s32)(((arg0 & (u32)65535) << 16) | 0));
+                pp_st_s16(0x8012E67Au, (s16)arg0);
             }
-        pp_call_v(0x800878E0u, "i", "func_800878E0", 1, pp_ai((u32)(16)));
+        pp_call_v(0x800878E0u, "i", "func_800878E0", 1, pp_ai(16));
     }
 }
 

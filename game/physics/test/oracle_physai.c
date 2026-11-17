@@ -1,9 +1,9 @@
-/* gamecore/physics/test/oracle_physai.c — ROM-vs-C differential oracle for the
+/* game/physics/test/oracle_physai.c — ROM-vs-C differential oracle for the
  * physai hand ports (docs/067): physics pipeline phases A-G, their callees,
  * and the AI driver / path search, all on the RDRAM mirror.
  *
- * Method = gamecore/race/test/oracle_hand.c (docs/064) = the shared driver
- * gamecore/ported/rt/oracle.c (docs/059), reduced to what these need, plus
+ * Method = game/race/test/oracle_hand.c (docs/064) = the shared driver
+ * game/runtime/oracle.c (docs/059), reduced to what these need, plus
  * entry captures and argument words:
  *   - one memory: gc_rdram == mipsi_mem, pp_scratch right above it;
  *   - state = a real emulator RDRAM dump (dumps/), optionally perturbed
@@ -42,7 +42,7 @@
  *   preg=rN:H,..   parent registers before the capture run (IPA, e.g. s4:2)
  *   xfail=TAG      expected disagreement (not evidence), see docs/059 sec. 8
  * Usage: oracle_physai CASEFILE [-f NAME] [-v] [-c covreport] [-D] [-m ipa_maps]
- *   -m: IPA argument maps of ROM callees (gamecore/ported/test/capture_maps.txt)
+ *   -m: IPA argument maps of ROM callees (game/tests/oracle/test/capture_maps.txt)
  * Exit 1 on any FAIL. */
 #include "runtime/pp_rt.h"
 #include "runtime/mipsi.h"
@@ -365,7 +365,7 @@ static void case_run(Target *t, const Case *k, int lineno)
     int retbad = t->ret != 'v' && cand_ret != ref_ret;
     if (k->xfail[0]) {
         t->xfail++;
-        if (g_verbose) printf("  xfail %s line %d (%s): %s\n", t->name, lineno, k->xfail, (!cf && !nd && !retbad) ? "agrees" : "disagrees");
+        if (g_verbose) printf("  xfail %s line %d (%s): %s\n", t->name, lineno, k->xfail, !cf && !nd && !retbad ? "agrees" : "disagrees");
         return;
     }
     if (!cf && nd == 0 && !retbad) {
@@ -374,7 +374,7 @@ static void case_run(Target *t, const Case *k, int lineno)
             if (!t->have_ret) { t->first_ret = ref_ret; t->have_ret = 1; }
             else if (ref_ret != t->first_ret) t->rets_varied = 1;
         }
-        if (g_verbose) printf("  ok   %s line %d: ROM changed %ld bytes, %llu ROM insns\n", t->name, lineno, changed, (unsigned long long)c.icount);
+        if (g_verbose) printf("  ok   %s line %d: ROM changed %ld bytes, %llu ROM insns\n", t->name, lineno, changed, c.icount);
     } else {
         t->fail++;
         printf("FAIL %s line %d (%s %s %s %s): %s%ld bytes differ%s, first 0x%08X snap/ref/c %02X/%02X/%02X\n", t->name, lineno,
@@ -529,7 +529,7 @@ int main(int argc, char **argv)
         }
         int stores, calls; scan_code(t, &stores, &calls);
         int leaf_ret = t->ret != 'v' && stores == 0 && calls == 0 && t->rets_varied;
-        const char *ev = t->fail ? "FAIL" : !t->pass ? "UNTESTED" : (t->writes || leaf_ret) ? "VALIDATED" : "VACUOUS";
+        const char *ev = t->fail ? "FAIL" : !t->pass ? "UNTESTED" : t->writes || leaf_ret ? "VALIDATED" : "VACUOUS";
         printf("%-9s %-16s 0x%08X  %d/%d identical, %d invalid, %d xfail, ROM wrote bytes in %d (sum %ld)%s\n", ev,
                t->name, t->addr, t->pass, t->pass + t->fail, t->invalid, t->xfail, t->writes, t->changed,
                leaf_ret ? " [leaf: return varies]" : "");

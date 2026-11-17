@@ -1,4 +1,4 @@
-/* gamecore/race/stunt_frame.c — hand decompilation of the mode-4 (stunt)
+/* game/race/stunt_frame.c — hand decompilation of the mode-4 (stunt)
  * per-frame update 0x800C2BE0 (2,456 bytes, ROM 0x800C2BE0..0x800C3577;
  * docs/066 sec. 10). Caller: race_frame_update 0x800FA9B4 when mode
  * 0x8014A110 == 4 (it replaces the place display and the checkpoint check).
@@ -82,10 +82,10 @@ static void spin(s32 i)
             pp_st_f32(p + 0x2C, pp_ld_f32(p + 0x2C) + fabsf(pp_ld_f32(c + 0x36C)));
             pp_st_f32(p + 0x30, pp_ld_f32(p + 0x30) + fabsf(pp_ld_f32(c + 0x370)));
         }
-        if (0x1.e28c74p-2f < pp_ld_f32(p + 0x28)) n = 1;
-        if (0x1.e28c74p-2f < pp_ld_f32(p + 0x2C)) n++;
-        if (0x1.e28c74p-2f < pp_ld_f32(p + 0x30)) n++;
-        if (n >= 2 && 0x1.921fb6p+1f <= pp_ld_f32(p + 0x30) + (pp_ld_f32(p + 0x28) + pp_ld_f32(p + 0x2C))) {
+        if (0.4712389f < pp_ld_f32(p + 0x28)) n = 1;
+        if (0.4712389f < pp_ld_f32(p + 0x2C)) n++;
+        if (0.4712389f < pp_ld_f32(p + 0x30)) n++;
+        if (n >= 2 && 3.1415927f <= pp_ld_f32(p + 0x30) + (pp_ld_f32(p + 0x28) + pp_ld_f32(p + 0x2C))) {
             flags_and(p, ~0x70u);
             score(i, 5);
             pp_st_f32(p + 0x28, 0.0f);
@@ -134,7 +134,7 @@ static void two_wheels(s32 i)
                 r = r - 0.25f;
                 while (r > 0.0f) {
                     score(i, 6);
-                    r = r - 0x1.333334p-3f;
+                    r = r - 0.15f;
                 }
             }
         }
@@ -188,7 +188,7 @@ void race_stunt_frame(void)
         }
         if (ok) {
             pp_st_f32(G_LTIMER, pp_ld_f32(G_LTIMER) + pp_ld_f32(G_DT));
-            if (0x1.5851ecp+1f <= pp_ld_f32(G_LTIMER)) pp_st_s32(G_ROUNDOVER, 1);
+            if (2.69f <= pp_ld_f32(G_LTIMER)) pp_st_s32(G_ROUNDOVER, 1);
         }
     }
     for (i = 0; i < pp_ld_s16(G_NHUMANS); i++) {

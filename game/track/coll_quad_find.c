@@ -4,7 +4,7 @@
  *   subsystem: track
  *   source   : SFRush2049-decomp/src/blob/groups/func_800AD4C8/group.c (byte-matched; lock src/blob/groups/func_800AD4C8/group.json)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/coll_quad_find.c (see docs/058). */
+ * Hand fixes go in game/track/coll_quad_find.c (see docs/058). */
 #include "pp_rt.h"
 
 u32 pp_coll_quad_find(u32 n, s16 x, s16 y, u32 out);
@@ -14,29 +14,29 @@ u32 pp_coll_quad_find(u32 n, s16 x, s16 y, u32 out)
 {
     {
         s16 outside;
-        if ((n == ((u32)(0))))
+        if (n == 0)
             {
-                (n = (u32)(pp_ld_u32(0x80124EECu)));
+                n = pp_ld_u32(0x80124EECu);
             }
         while (1)
             {
-                (outside = (s16)(((s16)((((((((s32)(x)) >= ((s32)(pp_ld_s16((n + 6 /*QNode.x1*/))))) || (((s32)(x)) < ((s32)(pp_ld_s16((n + 4 /*QNode.x0*/)))))) || (((s32)(y)) >= ((s32)(pp_ld_s16((n + 10 /*QNode.y1*/)))))) || (((s32)(y)) < ((s32)(pp_ld_s16((n + 8 /*QNode.y0*/)))))))))));
-                if ((!outside))
+                outside = (s16)(x >= pp_ld_s16(n + 6 /*QNode.x1*/) || x < pp_ld_s16(n + 4 /*QNode.x0*/) || y >= pp_ld_s16(n + 10 /*QNode.y1*/) || y < pp_ld_s16(n + 8 /*QNode.y0*/));
+                if (!outside)
                     break;
-                if ((((s32)(pp_ld_s16((n + 0 /*QNode.next*/)))) == (-1)))
+                if (pp_ld_s16(n + 0 /*QNode.next*/) == -1)
                     {
-                        return ((u32)(0));
+                        return 0;
                     }
-                (n = (u32)((pp_ld_u32(0x80124EECu) + (u32)(pp_ld_s16((n + 0 /*QNode.next*/))) * 20u)));
+                n = pp_ld_u32(0x80124EECu) + (u32)pp_ld_s16(n + 0 /*QNode.next*/) * 20u;
             }
-        return pp_call_i(0x800AC9BCu, "iiii", "func_800AC9BC", 4, pp_ai((u32)(n)), pp_ai((u32)(x)), pp_ai((u32)(y)), pp_ai((u32)(out)));
+        return pp_call_i(0x800AC9BCu, "iiii", "func_800AC9BC", 4, pp_ai(n), pp_ai((u32)x), pp_ai((u32)y), pp_ai(out));
     }
 }
 
 PPRet pp_thunk_coll_quad_find(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_coll_quad_find((u32)a[0].v.i, (s16)a[1].v.i, (s16)a[2].v.i, (u32)a[3].v.i);
+    r.i = pp_coll_quad_find(a[0].v.i, (s16)a[1].v.i, (s16)a[2].v.i, a[3].v.i);
     return r;
 }
 const PPPortInfo pp_info_coll_quad_find = { "coll_quad_find", 0x800ACA9Cu, "iiii", 'i', 32, pp_thunk_coll_quad_find, 'g' };

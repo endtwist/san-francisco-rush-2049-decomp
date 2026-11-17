@@ -4,7 +4,7 @@
  *   subsystem: audio
  *   source   : SFRush2049-decomp/src/blob/func_800BA61C.c (byte-matched; lock src/blob/func_800BA61C.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800BA61C.c (see docs/058). */
+ * Hand fixes go in game/track/func_800BA61C.c (see docs/058). */
 #include "pp_rt.h"
 
 s16 pp_func_800BA61C(s16 arg0);
@@ -26,41 +26,41 @@ s16 pp_func_800BA61C(s16 arg0)
         s16 side;
         s16 i;
         s16 j;
-        pp_st_f32(((_fp + 8) + (u32)(0) * 4u), pp_ld_f32(((0x80151CE8u + (u32)(arg0) * 80u) + 24 /*Obj80.dirx*/)));
-        pp_st_f32(((_fp + 8) + (u32)(1) * 4u), pp_ld_f32(((0x80151CE8u + (u32)(arg0) * 80u) + 32 /*Obj80.dirz*/)));
-        (minDist = (f32)(0x1.5af1d80000000p+66f));
-        for (((i = (s16)(((s16)((-1))))), (j = (s16)(((s16)(0))))); (((s32)(i)) < ((s32)(pp_ld_u16(0x801407F0u)))); ((j++), (i++)))
+        pp_st_f32(_fp + 8 + 0 * 4u, pp_ld_f32(0x80151CE8u + (u32)arg0 * 80u + 24 /*Obj80.dirx*/));
+        pp_st_f32(_fp + 8 + 1 * 4u, pp_ld_f32(0x80151CE8u + (u32)arg0 * 80u + 32 /*Obj80.dirz*/));
+        minDist = 1.0e20f;
+        for (i = -1, j = 0; i < pp_ld_u16(0x801407F0u); j++, i++)
             {
-                if ((((s32)(j)) == ((s32)(pp_ld_u16(0x801407F0u)))))
+                if (j == pp_ld_u16(0x801407F0u))
                     {
-                        (j = (s16)(((s16)(0))));
+                        j = 0;
                     }
-                pp_st_f32(((_fp + 0) + (u32)(0) * 4u), (((f32)(((s32)(pp_ld_s16(((pp_ld_u32(0x801407F4u) + (u32)(j) * 6u) + 0 /*PathPt.x*/)))))) - pp_ld_f32(((0x80151CE8u + (u32)(arg0) * 80u) + 12 /*Obj80.x*/))));
-                pp_st_f32(((_fp + 0) + (u32)(1) * 4u), (((f32)(((s32)(pp_ld_s16(((pp_ld_u32(0x801407F4u) + (u32)(j) * 6u) + 4 /*PathPt.z*/)))))) - pp_ld_f32(((0x80151CE8u + (u32)(arg0) * 80u) + 20 /*Obj80.z*/))));
-                (dist = (f32)(((pp_ld_f32(((_fp + 0) + (u32)(0) * 4u)) * pp_ld_f32(((_fp + 0) + (u32)(0) * 4u))) + (pp_ld_f32(((_fp + 0) + (u32)(1) * 4u)) * pp_ld_f32(((_fp + 0) + (u32)(1) * 4u))))));
-                if ((((pp_ld_f32(((_fp + 0) + (u32)(0) * 4u)) * pp_ld_f32(((_fp + 8) + (u32)(0) * 4u))) + (pp_ld_f32(((_fp + 0) + (u32)(1) * 4u)) * pp_ld_f32(((_fp + 8) + (u32)(1) * 4u)))) < 0x0.0p+0f))
+                pp_st_f32(_fp + 0 + 0 * 4u, (f32)(s32)pp_ld_s16(pp_ld_u32(0x801407F4u) + (u32)j * 6u + 0 /*PathPt.x*/) - pp_ld_f32(0x80151CE8u + (u32)arg0 * 80u + 12 /*Obj80.x*/));
+                pp_st_f32(_fp + 0 + 1 * 4u, (f32)(s32)pp_ld_s16(pp_ld_u32(0x801407F4u) + (u32)j * 6u + 4 /*PathPt.z*/) - pp_ld_f32(0x80151CE8u + (u32)arg0 * 80u + 20 /*Obj80.z*/));
+                dist = pp_ld_f32(_fp + 0 + 0 * 4u) * pp_ld_f32(_fp + 0 + 0 * 4u) + pp_ld_f32(_fp + 0 + 1 * 4u) * pp_ld_f32(_fp + 0 + 1 * 4u);
+                if (pp_ld_f32(_fp + 0 + 0 * 4u) * pp_ld_f32(_fp + 8 + 0 * 4u) + pp_ld_f32(_fp + 0 + 1 * 4u) * pp_ld_f32(_fp + 8 + 1 * 4u) < 0.0f)
                     {
-                        (side = (s16)(((s16)((-1)))));
+                        side = -1;
                     }
                 else
                     {
-                        (side = (s16)(((s16)(1))));
+                        side = 1;
                     }
-                if ((dist < minDist))
+                if (dist < minDist)
                     {
-                        (minDist = (f32)(dist));
-                        pp_st_s16((_fp_rom + 18), j);
+                        minDist = dist;
+                        pp_st_s16(_fp_rom + 18, j);
                     }
-                if (((((((s32)(i)) >= 0) && (dist <= ((f32)(pp_ld_s32(((0x80151CE8u + (u32)(arg0) * 80u) + 36 /*Obj80.radius*/)))))) && (prevDist <= ((f32)(pp_ld_s32(((0x80151CE8u + (u32)(arg0) * 80u) + 36 /*Obj80.radius*/)))))) && (((s32)(side)) != ((s32)(prevSide)))))
+                if (i >= 0 && dist <= (f32)pp_ld_s32(0x80151CE8u + (u32)arg0 * 80u + 36 /*Obj80.radius*/) && prevDist <= (f32)pp_ld_s32(0x80151CE8u + (u32)arg0 * 80u + 36 /*Obj80.radius*/) && side != prevSide)
                     {
                         break;
                     }
-                (prevDist = (f32)(dist));
-                (prevSide = (s16)(side));
+                prevDist = dist;
+                prevSide = side;
             }
-        if ((((s32)(i)) == ((s32)(pp_ld_u16(0x801407F0u)))))
+        if (i == pp_ld_u16(0x801407F0u))
             {
-                return pp_ld_s16((_fp_rom + 18));
+                return pp_ld_s16(_fp_rom + 18);
             }
         return j;
     }

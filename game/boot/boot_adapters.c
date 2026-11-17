@@ -151,7 +151,7 @@ E(game_loop,           0x800FD464u, "",      'i', t_game_loop)
 #undef E
 
 extern const PPPortInfo fe_800A6244;   /* boot_menu.c: main-image helper on the menu path (0x8008E398: the
-                                        * registry override ported/overrides/sign_extend_call.c, docs/127) */
+                                        * registry override game/math/sign_extend_call.c, docs/127) */
 extern const PPPortInfo fe_800D7DC4, fe_800D7D40;   /* boot_players.c: main-image helpers of the players screen */
 
 static const PPPortInfo *const g_boot_hand[] = {

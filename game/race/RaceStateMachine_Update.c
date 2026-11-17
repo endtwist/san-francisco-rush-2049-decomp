@@ -14,7 +14,7 @@
  *              pad-flag word in $a0 (left there by this function's own load).
  *   IPA      : speed_set (0x800C9210) takes f20,f22,s1,s2; func_800D6160 takes $t0
  *              (both via the oracle's ipa_maps.txt).
- * Bar: behavioural identity with the ROM (gamecore/wave2/loop/test.sh oracle). */
+ * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
 #include "pp_rt.h"
 
 #define GSTATE 0x801170FCu

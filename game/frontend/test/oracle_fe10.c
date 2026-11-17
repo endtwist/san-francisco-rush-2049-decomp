@@ -1,7 +1,7 @@
-/* gamecore/frontend/test/oracle_fe10.c — ROM-vs-C differential oracle for lane
+/* game/frontend/test/oracle_fe10.c — ROM-vs-C differential oracle for lane
  * fe10's hand ports (SELECT TRACK / car select, docs/076). Driver copied from
- * gamecore/boot/test/oracle_boot.c (docs/072), Method and case format as the race lane's
- * gamecore/race/test/oracle_hand.c (this file is that driver with the boot
+ * game/boot/test/oracle_boot.c (docs/072), Method and case format as the race lane's
+ * game/race/test/oracle_hand.c (this file is that driver with the boot
  * target table): REF = the ROM function in mipsi on a real (optionally
  * perturbed) emulator state; CAND = the C hand port on the same state with
  * every callee run as ROM code in mipsi (pp_prefer_ports = 0); all 8 MB of
@@ -11,7 +11,7 @@
  * Case lines:  NAME DUMP [poke=ADDR:SIZE:HEX,..] [args=HEX,..] [stub=ADDR[:V0],..] [spin=N]
  *   spin: the gfx-task count s16 0x8002EB70 (poked nonzero by the case) drops to 0 at its N-th
  *         read (REF: mipsi read observer) / at the first host spin-hook call (CAND:
- *         race_load_spin_hook, as gamecore/race/test/oracle_load.c, docs/077): the ROM's busy-wait
+ *         race_load_spin_hook, as game/race/test/oracle_load.c, docs/077): the ROM's busy-wait
  *         runs (both outcomes) instead of being excluded (HWONLY rule, docs/056 sec. 9: force the
  *         status where cheap; batch 12 integration, docs/070).
  *   args: o32 words a0..a3 then stack words sp+16..; a word written f:HEX
@@ -73,7 +73,7 @@ typedef struct {
     u8 *code;                     /* the ROM code bytes, copied from the first case's dump (coverage decode) */
 } Target;
 
-/* the fe10 hand ports under test (gamecore/frontend/fe10_*.c) */
+/* the fe10 hand ports under test (game/frontend/fe10_*.c) */
 #include "fe10_targets.inc"
 static f32 F(u32 w) { f32 f; memcpy(&f, &w, 4); return f; }
 #define NT (int)(sizeof T / sizeof T[0])
@@ -226,7 +226,7 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
     char path[1024]; expand(dump, path, sizeof path);
     memset(mipsi_mem, 0, PP_MEM_SIZE);
     if (strlen(path) > 3 && !strcmp(path + strlen(path) - 3, ".gz")) {
-        /* gzip'd emulator dump (gamecore/frontend/fixtures): unpack once next to the oracle binary */
+        /* gzip'd emulator dump (game/frontend/fixtures): unpack once next to the oracle binary */
         static char cache[1100];
         const char *b = strrchr(path, '/');
         snprintf(cache, sizeof cache, "%s/%s", getenv("BOOT_ORACLE_CACHE") ? getenv("BOOT_ORACLE_CACHE") : "/tmp", b ? b + 1 : path);
@@ -285,7 +285,7 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
     mipsi_cov = NULL; mipsi_cov_n = 0;
     if (rr) { t->invalid++; printf("INVALID %s line %d: REF fault %s\n", t->name, lineno, c.fault_msg); return; }
     memcpy(g_ref, mipsi_mem, PP_MEM_SIZE);
-    u32 ref_v0 = t->retcmp == 2 ? (u32)c.f[0] : (u32)c.r[2];   /* retcmp 2: f32 result in f0 (docs/066) */
+    u32 ref_v0 = t->retcmp == 2 ? c.f[0] : (u32)c.r[2];   /* retcmp 2: f32 result in f0 (docs/066) */
     long changed = 0;
     for (u32 i = 0; i < GC_RDRAM_SIZE; i++) changed += g_ref[i] != g_snap[i];
 
@@ -309,10 +309,10 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
     if (!cf && nd == 0 && !rvd) {
         t->pass++; t->changed += changed; if (changed) t->writes++;
         if (t->retcmp) { if (t->nret++ && ref_v0 != t->ret0) t->rvary = 1; if (t->nret == 1) t->ret0 = ref_v0; }
-        if (g_verbose) printf("  ok   %s line %d: ROM changed %ld bytes, %llu ROM insns\n", t->name, lineno, changed, (unsigned long long)c.icount);
+        if (g_verbose) printf("  ok   %s line %d: ROM changed %ld bytes, %llu ROM insns\n", t->name, lineno, changed, c.icount);
     } else {
         t->fail++;
-        if (rvd) printf("FAIL %s line %d: return value ref 0x%08X c 0x%08X\n", t->name, lineno, ref_v0, (u32)c_v0);
+        if (rvd) printf("FAIL %s line %d: return value ref 0x%08X c 0x%08X\n", t->name, lineno, ref_v0, c_v0);
         if (!nd && !cf) return;
         printf("FAIL %s line %d (%s%s%s): %s%ld bytes differ, first 0x%08X snap/ref/c %02X/%02X/%02X\n", t->name, lineno, dump,
                pokes ? " " : "", pokes ? pokes : "", cf ? "C fault: " : "", nd, 0x80000000u | first,
@@ -363,9 +363,9 @@ static int pure_rom(const Target *t)
         u32 op = w >> 26, base = (w >> 21) & 31;
         if ((op >= 0x28 && op <= 0x2F) || op == 0x38 || op == 0x39 || op == 0x3C || op == 0x3D || op == 0x3F)
             if (base != 29) return 0;                                   /* store, not sp-relative */
-        if (op == 3 && pure_leaf((0x80000000u | (o & 0xF0000000u)) | ((w & 0x03FFFFFFu) << 2))) continue;   /* pure leaf callee */
+        if (op == 3 && pure_leaf(0x80000000u | (o & 0xF0000000u) | ((w & 0x03FFFFFFu) << 2))) continue;   /* pure leaf callee */
         if (op == 3 || (op == 0 && (w & 0x3F) == 9)) return 0;          /* jal / jalr */
-        if (op == 2) { u32 tg = (0x80000000u | (o & 0xF0000000u)) | ((w & 0x03FFFFFFu) << 2);
+        if (op == 2) { u32 tg = 0x80000000u | (o & 0xF0000000u) | ((w & 0x03FFFFFFu) << 2);
                        if (tg < t->addr || tg >= t->addr + t->size) return 0; }   /* j out */
     }
     return 1;
@@ -415,7 +415,7 @@ int main(int argc, char **argv)
     }
     if (!cases) { fprintf(stderr, "usage: oracle_hand CASEFILE [-f NAME] [-v] [-c covreport]\n"); return 2; }
 #ifdef FE10_IPA_MAPS
-    /* callees whose ROM inputs are not a0..a3 (gamecore/ported/test/ipa_maps.txt): a C call's arguments go into
+    /* callees whose ROM inputs are not a0..a3 (game/tests/oracle/test/ipa_maps.txt): a C call's arguments go into
      * the mapped registers when the ROM copy runs, as in the production dispatcher and the other oracles.
      * Without the maps a caller passing arguments in the wrong order could still pass (batch 14: the ghost
      * setup's heap free 0x80095FD8 (buffer, tag) -> ROM a1, a2). */

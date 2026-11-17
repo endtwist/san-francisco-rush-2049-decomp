@@ -4,7 +4,7 @@
  *   subsystem: physics
  *   source   : SFRush2049-decomp/src/blob/func_800A510C.c (byte-matched; lock src/blob/func_800A510C.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800A510C.c (see docs/058). */
+ * Hand fixes go in game/frontend/func_800A510C.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_800A510C(void);
@@ -13,10 +13,10 @@ void pp_func_800A510C(void);
 void pp_func_800A510C(void)
 {
     {
-        if ((((s32)(pp_ld_s16(0x8013FEC8u))) != ((s32)(pp_ld_u8(0x80140A10u)))))
+        if (pp_ld_s16(0x8013FEC8u) != pp_ld_u8(0x80140A10u))
             {
-                pp_call_v(0x800A501Cu, "ii", "suspension_setup", 2, pp_ai((u32)(((s32)(pp_ld_u8(0x80140A10u))))), pp_ai((u32)(((s32)(pp_ld_s16(0x8013FEC8u))))));
-                pp_st_u8(0x80140A10u, ((u8)(pp_ld_s16(0x8013FEC8u))));
+                pp_call_v(0x800A501Cu, "ii", "suspension_setup", 2, pp_ai((u32)(s32)pp_ld_u8(0x80140A10u)), pp_ai((u32)(s32)pp_ld_s16(0x8013FEC8u)));
+                pp_st_u8(0x80140A10u, (u8)pp_ld_s16(0x8013FEC8u));
                 pp_call_v(0x800A4E58u, "", "func_800A4E58", 0);
             }
     }

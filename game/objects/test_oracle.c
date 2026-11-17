@@ -1,5 +1,5 @@
 /* ============================================================================
- * gamecore/objects/test_oracle.c — ROM-oracle differential test.
+ * game/objects/test_oracle.c — ROM-oracle differential test.
  *
  * Runs the ORIGINAL ROM machine code (resident in a real Track 1 race RDRAM
  * dump, fixtures/rdram_r3_full.bin.gz) in the mipsi R4300 interpreter
@@ -318,7 +318,7 @@ static void targeted_cases(void)
             char nm[64];
             snprintf(nm, sizeof nm, "reset %s seg=%s key scale (1.75,.5,3)", pp ? "PINGPONG" : "plain", at_end ? "last" : "1");
             int np = 0;
-            pcs[np++] = (pp && at_end) ? 0x800C0894u : 0x800C08A0u;
+            pcs[np++] = pp && at_end ? 0x800C0894u : 0x800C08A0u;
             if (pp) { pcs[np++] = 0x800C0958u; pcs[np++] = 0x800C0970u; }
             targeted(nm, (Call){ K_RESET, (u32)seg, g_obj[i] }, pcs, np);
         }

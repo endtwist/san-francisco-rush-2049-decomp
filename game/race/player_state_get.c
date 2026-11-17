@@ -4,7 +4,7 @@
  *   subsystem: game_loop
  *   source   : SFRush2049-decomp/src/blob/groups/slot_sound/group.c (byte-matched; lock src/blob/groups/slot_sound/group.json)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/player_state_get.c (see docs/058). */
+ * Hand fixes go in game/race/player_state_get.c (see docs/058). */
 #include "pp_rt.h"
 
 static void pp_func_80096288(s32 arg0, s32 arg1, s32 arg2);
@@ -21,8 +21,8 @@ void pp_func_80096288(s32 arg0, s32 arg1, s32 arg2)
         if (arg1)
             {
             }
-        (t = (s32)((!arg2)));
-        if ((arg2 != 0))
+        t = !arg2;
+        if (arg2 != 0)
             {
                 if (t)
                     {
@@ -43,7 +43,7 @@ s8 pp_player_state_get(s32 index)
 {
     {
         pp_func_80096288(index, 0, 0);
-        return pp_ld_s8(((0x80156D38u + (u32)(index) * 20u) + 1 /*ResSlot.state*/));
+        return pp_ld_s8(0x80156D38u + (u32)index * 20u + 1 /*ResSlot.state*/);
     }
 }
 

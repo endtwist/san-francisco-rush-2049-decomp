@@ -1,4 +1,4 @@
-/* test_input.c — RDRAM-replay validation of gamecore/input (docs/049).
+/* test_input.c — RDRAM-replay validation of game/input (docs/049).
  *
  * Fixture fixtures/input_run2.hifx = de-swapped RDRAM windows for 553
  * consecutive VI frames of a real race (player_race.st) while m64hi injected

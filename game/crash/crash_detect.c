@@ -1,4 +1,4 @@
-/* gamecore/crash/crash_detect.c — hand decompilation of the crash detection 0x800E0B20
+/* game/crash/crash_detect.c — hand decompilation of the crash detection 0x800E0B20
  * (ROM 0x800E0B20..0x800E114B, 1580 bytes; no decomp name), docs/078.
  *
  *   void crash_detect(u32 car)

@@ -1,4 +1,4 @@
-/* gamecore/physics/pa_phase_g.c — pipeline phase G, 0x800E114C (948 bytes):
+/* game/physics/pa_phase_g.c — pipeline phase G, 0x800E114C (948 bytes):
  * velocity / angular velocity update, speed cap and rest damping (docs/067).
  *
  *   velLocal car+0x40 += acc car+0x28 * dt car+0x634

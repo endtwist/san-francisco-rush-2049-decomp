@@ -129,7 +129,7 @@ int main(int argc, char **argv)
                     g_log[0][i][0], g_log[0][i][1], g_log[0][i][2], g_log[0][i][3], g_log[0][i][4], g_log[0][i][5], g_log[0][i][6], g_log[0][i][7],
                     g_log[1][i][0], g_log[1][i][1], g_log[1][i][2], g_log[1][i][3], g_log[1][i][4], g_log[1][i][5], g_log[1][i][6], g_log[1][i][7]);
     printf("%s %s %s stop=%08X K=%d: REF %llu instr, %ld bytes changed; CAND %s; diff %ld bytes%s%06X; hooked calls %d/%d args %s\n",
-           ok ? "PASS" : "FAIL", name, dump, g_stop, g_k, (unsigned long long)r.icount, changed,
+           ok ? "PASS" : "FAIL", name, dump, g_stop, g_k, r.icount, changed,
            cstopped ? "stopped" : (cfault ? pp_fault_msg : "returned"), nd, nd ? " first @0x80" : "", nd ? first : 0,
            g_nlog[0], g_nlog[1], argsok ? "same" : "DIFFERENT");
     return ok ? 0 : 1;

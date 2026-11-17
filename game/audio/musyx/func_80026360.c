@@ -1,4 +1,4 @@
-/* gamecore/wave2/musyx/overrides/func_80026360.c — HAND decompilation (GSM 06.10 decoder).
+/* game/audio/musyx/func_80026360.c — HAND decompilation (GSM 06.10 decoder).
  *   function : func_80026360   ROM addr 0x80026360   size 504
  *   why      : no C anywhere in the matching repo (no asm split either); written from the
  *              disassembly (tools/port2/musyx/mdisasm.py func_80026360).
@@ -24,7 +24,7 @@ void pp_func_80026360(u32 a0, u32 a1, u32 a2, u32 a3)
     u32 dst = a0 + 0x168u + ((u32)(s32)pp_ld_s16(a0 + 0x188u) << 4);
     int i;
     for (i = 0; i < 8; i++) {
-        u32 x = (u32)((s32)pp_ld_s16(a1 + 2u * i) - K[i].mic) << 10;
+        u32 x = (u32)(pp_ld_s16(a1 + 2u * i) - K[i].mic) << 10;
         s32 t = (s32)(x * K[i].inva + K[i].b);
         pp_st_u16(dst + 2u * i, (u16)((u32)(t >> 15) << 1));
     }

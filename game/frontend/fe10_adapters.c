@@ -1,6 +1,6 @@
-/* gamecore/ported/hand/fe10_adapters.c — dispatch entries of lane fe10
+/* game/frontend/fe10_adapters.c — dispatch entries of lane fe10
  * (SELECT TRACK and car select, docs/076). Registered by the auto-discovery of
- * gamecore/ported/Makefile (hand_fe10_register(): main-image ports, valid in
+ * game/runtime/Makefile (hand_fe10_register(): main-image ports, valid in
  * any build).
  *
  * The front-end overlay (image A) ports share the overlay address range with the
@@ -30,7 +30,7 @@ static const PPPortInfo fe10_8038E5DC = { "fe_track_screen", 0x8038E5DCu, "", 'v
 static const PPPortInfo fe10_8038B940 = { "fe_track_leave", 0x8038B940u, "", 'v', 32, t_track_leave, 'A' };
 
 static const PPPortInfo *const g_core[] = { &fe10_8038E5DC, &fe10_8038B940, &fe10_803A1EAC, &fe10_803A0FD8, NULL };
-/* per-group lists of the further SELECT TRACK / car-select statics (gamecore/frontend/fe10_<group>.c) */
+/* per-group lists of the further SELECT TRACK / car-select statics (game/frontend/fe10_<group>.c) */
 extern const PPPortInfo *const fe10_tracksetup_entries[], *const fe10_trackframe_entries[],
     *const fe10_carfns1_entries[], *const fe10_carfns2_entries[], *const fe10_cheats_entries[];
 /* lane fedraw (docs/076 sec. 11): the UI draw callbacks and the remaining menu functions */

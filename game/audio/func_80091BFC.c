@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/func_80091BFC.c (byte-matched; lock src/blob/func_80091BFC.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_80091BFC.c (see docs/058). */
+ * Hand fixes go in game/audio/func_80091BFC.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_80091BFC(void);

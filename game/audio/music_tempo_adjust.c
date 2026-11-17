@@ -4,7 +4,7 @@
  *   subsystem: audio
  *   source   : SFRush2049-decomp/src/blob/music_tempo_adjust.c (byte-matched; lock src/blob/music_tempo_adjust.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/music_tempo_adjust.c (see docs/058). */
+ * Hand fixes go in game/audio/music_tempo_adjust.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_music_tempo_adjust(s16 arg0, s16 arg1, s32 _a_arg2);
@@ -16,9 +16,9 @@ void pp_music_tempo_adjust(s16 arg0, s16 arg1, s32 _a_arg2)
     pp_st_s32(_fp + 0, _a_arg2);
     {
         u32 ap;
-        (ap = (u32)(((u32)(((u32)((_fp + 0)))) + (u32)(4) * 1u)));
-        ((s32)pp_call_i(0x80002CD0u, "iii", "fcvt", 3, pp_ai((u32)((_fp + 4))), pp_ai((u32)(pp_ld_s32((_fp + 0)))), pp_ai((u32)(((u32)(ap))))));
-        pp_call_v(0x800B71D4u, "iii", "state_utility", 3, pp_ai((u32)(arg0)), pp_ai((u32)(((s32)(arg1)))), pp_ai((u32)(((u32)((_fp + 4))))));
+        ap = _fp + 0 + 4 * 1u;
+        (s32)pp_call_i(0x80002CD0u, "iii", "fcvt", 3, pp_ai(_fp + 4), pp_ai((u32)pp_ld_s32(_fp + 0)), pp_ai(ap));
+        pp_call_v(0x800B71D4u, "iii", "state_utility", 3, pp_ai((u32)arg0), pp_ai((u32)(s32)arg1), pp_ai(_fp + 4));
     }
 }
 

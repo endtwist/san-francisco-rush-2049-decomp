@@ -8,7 +8,7 @@
  *              $t3 = 1 (mark); so the C signature is (handle, addr, size) and the
  *              callee map `800A1DD4 a0,a1,a2,t3` is in test/ipa_maps.txt
  *              (tools/port2/loop/argmaps.txt `ipa` line).
- * Bar: behavioural identity with the ROM (gamecore/wave2/loop/test.sh oracle). */
+ * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
 #include "pp_rt.h"
 
 void pp_slot_state_lookup(u32 h, u32 addr, u32 size);
@@ -27,7 +27,7 @@ void pp_slot_state_lookup(u32 h, u32 addr, u32 size)
 PPRet pp_thunk_slot_state_lookup(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_slot_state_lookup((u32)a[0].v.i, (u32)a[1].v.i, (u32)a[2].v.i);
+    pp_slot_state_lookup(a[0].v.i, a[1].v.i, a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_slot_state_lookup = { "slot_state_lookup", 0x800A2504u, "iii", 'v', 32, pp_thunk_slot_state_lookup, 'o' };

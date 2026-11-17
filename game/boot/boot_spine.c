@@ -1,4 +1,4 @@
-/* gamecore/boot/boot_spine.c — the game's own boot spine (docs/072), hand-
+/* game/boot/boot_spine.c — the game's own boot spine (docs/072), hand-
  * ported 1:1 from the ROM disassembly (tools/playable/mdis.py):
  *
  *   0x80000400 entry          clear .bss, sp = 0x80086A50, jump boot_main

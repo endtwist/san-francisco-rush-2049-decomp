@@ -3,7 +3,7 @@
  *   ROM addr : 0x800E4300   size: 540 bytes   image: game
  *   source   : SFRush2049-decomp/cloud/work/ipa-groups/dot_nearest_path_context_20261005/group.c : func_800E4300  (provisional, NOT byte-matched; sliced)
  *   generator: port.py 1.1 (c17a3b7533) + tools/port2/vehicle pre/post-pass
- * Accepted only on oracle behavioural identity (gamecore/wave2/vehicle/test.sh). */
+ * Accepted only on oracle behavioural identity (game/tests/oracle_vehicle/test.sh). */
 #include "pp_rt.h"
 
 s16 pp_func_800E4300(u32 pos, s16 prev, s16 ptIdx, s16 row, s16 cur);
@@ -25,63 +25,63 @@ s16 pp_func_800E4300(u32 pos, s16 prev, s16 ptIdx, s16 row, s16 cur)
         f32 dz;
         f32 dist;
         u32 pt;
-        (ent = (u32)((0x80151CE8u + (u32)(row) * 80u)));
-        (d = (s16)(((s16)((((s32)(pp_ld_s16(((ent + 48 /*.start*/) + (u32)(cur) * 2u)))) - ((s32)(pp_ld_s16(((ent + 48 /*.start*/) + (u32)(prev) * 2u)))))))));
-        if (((((s32)(row)) + 1) == ((s32)(pp_ld_s16(((0x80151CE8u + (u32)(0) * 80u) + 8 /*.count*/))))))
+        ent = 0x80151CE8u + (u32)row * 80u;
+        d = (s16)(pp_ld_s16(ent + 48 /*.start*/ + (u32)cur * 2u) - pp_ld_s16(ent + 48 /*.start*/ + (u32)prev * 2u));
+        if (row + 1 == pp_ld_s16(0x80151CE8u + 0 * 80u + 8 /*.count*/))
             {
-                (diff = (s16)(((s16)((((((s32)(pp_ld_u16(((0x8012E5E8u + (u32)(cur) * 8u) + 0 /*.numPoints*/)))) - ((s32)(pp_ld_u16(((0x8012E5E8u + (u32)(prev) * 8u) + 0 /*.numPoints*/)))))) - ((s32)(d)))))));
+                diff = (s16)(pp_ld_u16(0x8012E5E8u + (u32)cur * 8u + 0 /*.numPoints*/) - pp_ld_u16(0x8012E5E8u + (u32)prev * 8u + 0 /*.numPoints*/) - d);
             }
         else
             {
-                (diff = (s16)(((s16)((((((s32)(pp_ld_s16((((ent + (u32)(1) * 80u) + 48 /*.start*/) + (u32)(cur) * 2u)))) - ((s32)(pp_ld_s16((((ent + (u32)(1) * 80u) + 48 /*.start*/) + (u32)(prev) * 2u)))))) - ((s32)(d)))))));
+                diff = (s16)(pp_ld_s16(ent + 1 * 80u + 48 /*.start*/ + (u32)cur * 2u) - pp_ld_s16(ent + 1 * 80u + 48 /*.start*/ + (u32)prev * 2u) - d);
             }
-        if ((((s32)(diff)) < 0))
+        if (diff < 0)
             {
-                (diff = (s16)(((s16)((-((s32)(diff)))))));
+                diff = (s16)-diff;
             }
-        (bestd = (f32)(pp_ld_f32(0x8012443Cu)));
-        (best = (s16)(((s16)(0))));
-        if ((((s32)(diff)) < 5))
+        bestd = pp_ld_f32(0x8012443Cu);
+        best = 0;
+        if (diff < 5)
             {
-                (win = (s16)(((s16)(5))));
+                win = 5;
             }
         else
             {
-                (win = (s16)(diff));
+                win = diff;
             }
-        (idx = (s32)(((((s32)(ptIdx)) + ((s32)(d))) - ((s32)(win)))));
-        while ((idx < 0))
+        idx = ptIdx + d - win;
+        while (idx < 0)
             {
-                (idx = (s32)((s32)idx + (s32)(((s32)(pp_ld_u16(((0x8012E5E8u + (u32)(cur) * 8u) + 0 /*.numPoints*/)))))));
+                idx = idx + pp_ld_u16(0x8012E5E8u + (u32)cur * 8u + 0 /*.numPoints*/);
             }
-        while ((idx >= ((s32)(pp_ld_u16(((0x8012E5E8u + (u32)(cur) * 8u) + 0 /*.numPoints*/))))))
+        while (idx >= pp_ld_u16(0x8012E5E8u + (u32)cur * 8u + 0 /*.numPoints*/))
             {
-                (idx = (s32)((s32)idx - (s32)(((s32)(pp_ld_u16(((0x8012E5E8u + (u32)(cur) * 8u) + 0 /*.numPoints*/)))))));
+                idx = idx - pp_ld_u16(0x8012E5E8u + (u32)cur * 8u + 0 /*.numPoints*/);
             }
-        (win = (s16)(((s16)(((((s32)(win)) * 2) + 1)))));
-        (k = (s32)(0));
-        if ((((s32)(win)) > 0))
+        win = (s16)(win * 2 + 1);
+        k = 0;
+        if (win > 0)
             for (; ; )
                 {
-                    (pt = (u32)((pp_ld_u32(((0x8012E5E8u + (u32)(cur) * 8u) + 4 /*.points*/)) + (u32)(idx) * 8u)));
-                    (dx = (f32)(((f32)(((((s32)(pp_ld_s16((pt + 0 /*.x*/)))) - ((s32)(pp_ld_s16((pos + (u32)(0) * 2u))))))))));
-                    (dy = (f32)(((f32)(((((s32)(pp_ld_s16((pt + 2 /*.y*/)))) - ((s32)(pp_ld_s16((pos + (u32)(1) * 2u))))))))));
-                    (dz = (f32)(((f32)(((((s32)(pp_ld_s16((pt + 4 /*.z*/)))) - ((s32)(pp_ld_s16((pos + (u32)(2) * 2u))))))))));
-                    (dist = (f32)((((dx * dx) + (dy * dy)) + (dz * dz))));
-                    if ((dist < bestd))
+                    pt = pp_ld_u32(0x8012E5E8u + (u32)cur * 8u + 4 /*.points*/) + (u32)idx * 8u;
+                    dx = (f32)(pp_ld_s16(pt + 0 /*.x*/) - pp_ld_s16(pos + 0 * 2u));
+                    dy = (f32)(pp_ld_s16(pt + 2 /*.y*/) - pp_ld_s16(pos + 1 * 2u));
+                    dz = (f32)(pp_ld_s16(pt + 4 /*.z*/) - pp_ld_s16(pos + 2 * 2u));
+                    dist = (dx * dx + dy * dy) + dz * dz;
+                    if (dist < bestd)
                         {
-                            (bestd = (f32)(dist));
-                            (best = (s16)(((s16)(idx))));
+                            bestd = dist;
+                            best = (s16)idx;
                         }
-                    if ((idx == (((s32)(pp_ld_u16(((0x8012E5E8u + (u32)(cur) * 8u) + 0 /*.numPoints*/)))) - 1)))
+                    if (idx == pp_ld_u16(0x8012E5E8u + (u32)cur * 8u + 0 /*.numPoints*/) - 1)
                         {
-                            (idx = (s32)(((s32)(pp_ld_s16((((0x80151CE8u + (u32)(pp_ld_s16(((0x80151CE8u + (u32)(0) * 80u) + 2 /*.last*/))) * 80u) + 48 /*.start*/) + (u32)(cur) * 2u))))));
+                            idx = pp_ld_s16(0x80151CE8u + (u32)pp_ld_s16(0x80151CE8u + 0 * 80u + 2 /*.last*/) * 80u + 48 /*.start*/ + (u32)cur * 2u);
                         }
                     else
                         {
-                            (idx++);
+                            idx++;
                         }
-                    if (((++k) == ((s32)(win))))
+                    if (++k == win)
                         break;
                 }
         return best;
@@ -91,7 +91,7 @@ s16 pp_func_800E4300(u32 pos, s16 prev, s16 ptIdx, s16 row, s16 cur)
 PPRet pp_thunk_func_800E4300(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)(s32)pp_func_800E4300((u32)a[0].v.i, (s16)a[1].v.i, (s16)a[2].v.i, (s16)a[3].v.i, (s16)a[4].v.i);
+    r.i = (u32)(s32)pp_func_800E4300(a[0].v.i, (s16)a[1].v.i, (s16)a[2].v.i, (s16)a[3].v.i, (s16)a[4].v.i);
     return r;
 }
 const PPPortInfo pp_info_func_800E4300 = { "func_800E4300", 0x800E4300u, "iiiii", 'i', 16, pp_thunk_func_800E4300, 'g' };

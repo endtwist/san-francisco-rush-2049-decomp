@@ -81,8 +81,8 @@ static int dbl_allones(f64 x, u64 *mant)
     *mant = u & 0x000FFFFFFFFFFFFFull;
     return ((u >> 52) & 0x7FF) == 0x7FF;
 }
-s32 pp_shim_isinf(f64 x) { u64 m; return dbl_allones(x, &m) ? (m != 0) : 0; }
-s32 pp_shim_isnan(f64 x) { u64 m; return dbl_allones(x, &m) ? (m == 0) : 0; }
+s32 pp_shim_isinf(f64 x) { u64 m; return dbl_allones(x, &m) ? m != 0 : 0; }
+s32 pp_shim_isnan(f64 x) { u64 m; return dbl_allones(x, &m) ? m == 0 : 0; }
 
 /* sprintf 0x80004990: spills a0..a3 to its arg area and calls
  * fcvt(buf, fmt, &arg2) — the ROM's BSD vsprintf (gen/fcvt.c). Here the
@@ -450,7 +450,7 @@ const PPShim pp_shim_table[] = {
     { 0x8000E3C0u, "sqrtf",               "libm sqrt.s",                          'a', &i_sqrtf, NULL },
     { 0x8000F8D0u, "bcmp",                "0 equal / 1 differ",                   'a', &i_bcmp, NULL },
 };
-const int pp_shim_count = (int)(sizeof pp_shim_table / sizeof pp_shim_table[0]);
+const int pp_shim_count = sizeof pp_shim_table / sizeof pp_shim_table[0];
 
 const PPShim *pp_shim_lookup(u32 addr)
 {

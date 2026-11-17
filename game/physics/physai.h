@@ -1,8 +1,8 @@
-/* gamecore/physics/physai.h — physai hand ports of the car physics pipeline
+/* game/physics/physai.h — physai hand ports of the car physics pipeline
  * on the RDRAM mirror (docs/067).
  *
  * Every function takes N64 addresses (u32) into the gamecore RDRAM mirror
- * (gc_rdram, accessed through gamecore/ported/rt/pp_rt.h) exactly as the ROM
+ * (gc_rdram, accessed through game/runtime/pp_rt.h) exactly as the ROM
  * function takes them in a0..a3 / the stack, and every callee is reached
  * through pp_call (validation: the ROM callee in mipsi; production: the
  * registered C port, e.g. these hand ports through physai_adapters.c).
@@ -11,9 +11,9 @@
  * address) is read from the mirror at that address (RO_F32/RO_F64), never
  * compiled in (docs/056 sec. 9); literals left in the code are the ROM's
  * own instruction immediates (lui/mtc1 floats, strides, loop bounds, struct
- * offsets). gamecore/physics/test/scan_literals.py enforces this.
+ * offsets). game/physics/test/scan_literals.py enforces this.
  *
- * Validation: gamecore/physics/test/oracle_physai.c (ROM-vs-C, real states
+ * Validation: game/physics/test/oracle_physai.c (ROM-vs-C, real states
  * + designed perturbations, branch coverage), test/mutate_physai.py. */
 #ifndef GC_PHYSAI_H
 #define GC_PHYSAI_H

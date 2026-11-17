@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/func_800A5560.c (byte-matched; lock src/blob/func_800A5560.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800A5560.c (see docs/058). */
+ * Hand fixes go in game/libc/func_800A5560.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_800A5560(u16 color);
@@ -13,7 +13,7 @@ void pp_func_800A5560(u16 color);
 void pp_func_800A5560(u16 color)
 {
     {
-        pp_st_u32(0x80124FC8u, ((u32)((((((s32)(color)) << 16)) | ((s32)(color))))));
+        pp_st_u32(0x80124FC8u, (u32)((color << 16) | color));
     }
 }
 

@@ -149,7 +149,7 @@ static uint32_t ring_exact(MipsCpu *c, int who, int axis)
         WF32(t + 8 + 4u * k, RING_C[k] + (k == (uint32_t)axis ? 3.0f : 0.0f));
     }
     WF32(0x8012E70Cu + BU32(o + 4) * 68u, 0.75f);
-    for (uint32_t k = 0; k < 9; k++) WF32(t + 0x2C + 4u * k, (k % 4 == 0) ? 1.0f : 0.0f);
+    for (uint32_t k = 0; k < 9; k++) WF32(t + 0x2C + 4u * k, k % 4 == 0 ? 1.0f : 0.0f);
     WU16(t + 0x386, 2000); WU32(t + 0x38C, 0);
     for (uint32_t k = 0; k < 3; k++) { WF32(car + 0x124 + 4u * k, vel[k]); WF32(car + 0x13C + 4u * k, vel[3 + k]); }
     cpu_set_reg(c, 18, rec);

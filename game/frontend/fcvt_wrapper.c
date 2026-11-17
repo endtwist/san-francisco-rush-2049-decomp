@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/fcvt_wrapper.c (byte-matched; lock src/blob/fcvt_wrapper.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/fcvt_wrapper.c (see docs/058). */
+ * Hand fixes go in game/frontend/fcvt_wrapper.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_fcvt_wrapper(s32 arg0, s32 _a_arg1);
@@ -15,7 +15,7 @@ void pp_fcvt_wrapper(s32 arg0, s32 _a_arg1)
     PP_FRAME(_fp, 8);
     pp_st_s32(_fp + 0, _a_arg1);
     {
-        ((s32)pp_call_i(0x80002CD0u, "iii", "fcvt", 3, pp_ai((u32)(arg0)), pp_ai((u32)(pp_ld_s32((_fp + 0)))), pp_ai((u32)(((u32)(((u32)(((u32)(((_fp + 0))))) + (u32)(4) * 1u)))))));
+        (s32)pp_call_i(0x80002CD0u, "iii", "fcvt", 3, pp_ai((u32)arg0), pp_ai((u32)pp_ld_s32(_fp + 0)), pp_ai(_fp + 0 + 4 * 1u));
     }
 }
 

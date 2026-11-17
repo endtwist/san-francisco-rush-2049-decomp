@@ -1,4 +1,4 @@
-/* gamecore/wave2/musyx/overrides/func_80014BD8.c — HAND decompilation (MusyX engine residue).
+/* game/audio/musyx/func_80014BD8.c — HAND decompilation (MusyX engine residue).
  *   function : func_80014BD8   ROM addr 0x80014BD8   size 32
  *   why      : no C candidate in the matching repo; written from the disassembly
  *              (tools/port2/musyx/mdisasm.py func_80014BD8).

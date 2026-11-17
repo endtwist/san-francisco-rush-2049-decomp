@@ -3,8 +3,8 @@
  *   ROM addr : 0x800AC6F4   size: 104 bytes   batch: wave2/loop
  *   source   : SFRush2049-decomp/src/blob/groups/audio_frame_sync/group.c:fp_call_wrapper (draft_c candidate, NOT byte-matched; sliced)
  *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (gamecore/wave2/loop/test.sh oracle).
- * Hand fixes go in gamecore/wave2/loop/overrides/fp_call_wrapper.c. */
+ * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
+ * Hand fixes go in game/memory/fp_call_wrapper.c. */
 #include "pp_rt.h"
 
 void pp_fp_call_wrapper(s32 arg0);
@@ -13,7 +13,7 @@ void pp_fp_call_wrapper(s32 arg0);
 void pp_fp_call_wrapper(s32 arg0)
 {
     {
-        pp_call_v(0x80096CA8u, "ii", "func_80096CA8", 2, pp_ai((u32)(arg0)), pp_ai((u32)(0)));
+        pp_call_v(0x80096CA8u, "ii", "func_80096CA8", 2, pp_ai((u32)arg0), pp_ai(0));
     }
 }
 

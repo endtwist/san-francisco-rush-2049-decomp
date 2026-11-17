@@ -71,4 +71,4 @@ void car_pre_phase(Car* car)   /* 0x800E32CC */
     *(float*)((char*)car + 0x558) = f0;
 }
 
-/* Phase B 0x800E23A4: gamecore/physics/pa_phase_b.c (mirror hand port, docs/067). */
+/* Phase B 0x800E23A4: game/physics/pa_phase_b.c (mirror hand port, docs/067). */

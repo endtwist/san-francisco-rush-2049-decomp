@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/func_800E7030.c (byte-matched; lock src/blob/func_800E7030.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800E7030.c (see docs/058). */
+ * Hand fixes go in game/input/func_800E7030.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_800E7030(void);

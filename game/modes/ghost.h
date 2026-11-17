@@ -1,4 +1,4 @@
-/* gamecore/modes/ghost.h — ghost race recording/playback (docs/048).
+/* game/modes/ghost.h — ghost race recording/playback (docs/048).
  *
  * A ghost is a per-frame INPUT recording replayed through the normal car
  * physics: three parallel byte streams of `cap` frames each in one heap block

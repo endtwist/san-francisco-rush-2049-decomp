@@ -4,7 +4,7 @@
  *   subsystem: modes
  *   source   : SFRush2049-decomp/src/blob/func_800A14FC.c (byte-matched; lock src/blob/func_800A14FC.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800A14FC.c (see docs/058). */
+ * Hand fixes go in game/modes/func_800A14FC.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_800A14FC(void);
@@ -13,7 +13,7 @@ void pp_func_800A14FC(void);
 void pp_func_800A14FC(void)
 {
     {
-        pp_st_s8(0x8011EAE4u, ((s8)(1)));
+        pp_st_s8(0x8011EAE4u, 1);
     }
 }
 

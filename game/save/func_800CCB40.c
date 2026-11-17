@@ -4,7 +4,7 @@
  *   subsystem: frontend
  *   source   : SFRush2049-decomp/src/blob/func_800CCB40.c (byte-matched; lock src/blob/func_800CCB40.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800CCB40.c (see docs/058). */
+ * Hand fixes go in game/save/func_800CCB40.c (see docs/058). */
 #include "pp_rt.h"
 
 s8 pp_func_800CCB40(s32 selector);
@@ -16,87 +16,87 @@ s8 pp_func_800CCB40(s32 selector)
         switch (selector)
             {
                 case 21:
-                    return ((s8)(3));
+                    return 3;
                 case 22:
-                    return ((s8)(5));
+                    return 5;
                 case 0:
-                    return ((s8)(1));
+                    return 1;
                 case 23:
-                    return ((s8)(1));
+                    return 1;
                 case 1:
-                    return ((s8)(1));
+                    return 1;
                 case 2:
-                    return ((s8)(1));
+                    return 1;
                 case 3:
-                    return ((s8)(1));
+                    return 1;
                 case 4:
-                    return ((s8)(1));
+                    return 1;
                 case 5:
-                    return ((s8)(1));
+                    return 1;
                 case 6:
-                    return ((s8)(1));
+                    return 1;
                 case 7:
-                    return ((s8)(1));
+                    return 1;
                 case 8:
-                    return ((s8)(1));
+                    return 1;
                 case 24:
-                    return ((s8)(2));
+                    return 2;
                 case 25:
-                    return ((s8)(0));
+                    return 0;
                 case 26:
-                    return ((s8)(2));
+                    return 2;
                 case 27:
-                    return ((s8)(0));
+                    return 0;
                 case 28:
-                    return ((s8)(0));
+                    return 0;
                 case 29:
-                    return ((s8)(0));
+                    return 0;
                 case 30:
-                    return ((s8)(0));
+                    return 0;
                 case 9:
-                    return ((s8)(((pp_ld_u32(0x80000300u) == ((u32)(0))) || 0)));
+                    return (s8)(pp_ld_u32(0x80000300u) == 0 || 0);
                 case 31:
-                    return ((s8)(0));
+                    return 0;
                 case 10:
-                    return ((s8)(1));
+                    return 1;
                 case 11:
-                    return ((s8)(1));
+                    return 1;
                 case 12:
-                    return ((s8)(10));
+                    return 10;
                 case 13:
-                    return ((s8)(10));
+                    return 10;
                 case 14:
-                    return ((s8)(12));
+                    return 12;
                 case 15:
-                    return ((s8)(0));
+                    return 0;
                 case 16:
-                    return ((s8)(0));
+                    return 0;
                 case 17:
-                    return ((s8)(0));
+                    return 0;
                 case 18:
-                    return ((s8)(1));
+                    return 1;
                 case 19:
-                    return ((s8)(0));
+                    return 0;
                 case 20:
-                    return ((s8)(0));
+                    return 0;
                 case 32:
-                    return ((s8)(0));
+                    return 0;
                 case 33:
-                    return ((s8)(0));
+                    return 0;
                 case 35:
-                    return ((s8)(5));
+                    return 5;
                 case 34:
-                    return ((s8)(69));
+                    return 69;
                 case 36:
-                    return ((s8)(30));
+                    return 30;
                 case 37:
-                    return ((s8)(0));
+                    return 0;
                 case 39:
-                    return ((s8)(8));
+                    return 8;
                 case 38:
-                    return ((s8)(10));
+                    return 10;
                 case 40:
-                    return ((s8)(0));
+                    return 0;
                 default:
                     break;
             }

@@ -1,8 +1,8 @@
-/* gamecore/unlocks/test/oracle.c — ROM differential oracle for gamecore/unlocks.
+/* game/unlocks/test/oracle.c — ROM differential oracle for game/unlocks.
  *
  * REF  = the ROM's own machine code (main segment + ovl1, resident in the
  *        car-select RDRAM image fixtures/base_carselect.gcfx.gz) executed by
- *        the mipsi R4300 interpreter (copied from gamecore/physics/test).
+ *        the mipsi R4300 interpreter (copied from game/physics/test).
  * CAND = the decompiled C on the core RDRAM mirror.
  * Both start from the same 8 MB state. PASS iff, for every case, the whole
  * 8 MB RDRAM is byte-identical afterwards, return values match, and the
@@ -138,7 +138,7 @@ static int compare(const char *name, int rom_ok, s64 vr, s64 vc)
     if (bad) {
         if (g_fail < 12) {
             fprintf(stderr, "MISMATCH %s (kind %d) ret rom=%lld c=%lld calls %d/%d\n", name, bad,
-                    (long long)vr, (long long)vc, g_nr, g_nc);
+                     vr, vc, g_nr, g_nc);
             if (bad == 4)
                 for (u32 i = 0, shown = 0; i < RAM && shown < 8; i++)
                     if (mipsi_mem[i] != gc_rdram[i]) {
@@ -161,7 +161,7 @@ static s64 rom_fn(u32 fn, u32 a0, u32 a1, int *ok)
     int r = mipsi_call(&c, fn, 2000000);
     *ok = r == 0;
     if (!*ok) fprintf(stderr, "rom fault: %s\n", c.fault_msg);
-    return (s64)(s32)c.r[2];
+    return (s32)c.r[2];
 }
 
 static void reset_base(void) { memcpy(gc_rdram, g_base, RAM); }
@@ -208,7 +208,7 @@ static void random_profile(u32 r)
     u32 m = pick_threshold(miles, 13, 10);
     for (u32 k = 0; k < 12; k++) {
         u32 part = k == 11 ? m : rn(m / 12 + 1);
-        m -= (k == 11) ? 0 : part;
+        m -= k == 11 ? 0 : part;
         gc_w32(r + UNL_PR_RACE_MILES + k * 0x60u, k == 11 ? m : part);
     }
     if (rn(20) == 0) gc_w32(r + UNL_PR_RACE_MILES, 0x80000000u + rnd()); /* negative sums */
@@ -288,7 +288,7 @@ static void t_code_step(void)
         gc_w32(UNL_CODE_CUR, rec);
         u32 idx = rec ? rn(rec_len(rec)) : 0;
         gc_w32(UNL_CODE_IDX, idx);
-        f32 now = (f32)(rn(100000)) / 64.0f;
+        f32 now = (f32)rn(100000) / 64.0f;
         gc_wf32(UNL_TIMER_SEC, now);
         gc_wf32(UNL_CODE_DEADLINE, rn(4) == 0 ? now - 0.01f : rn(8) == 0 ? now : now + 0.5f);
         u32 e = 0, h = 0;
@@ -473,7 +473,7 @@ static void t_snapshot_diff(void)
         gc_put_be32(mipsi_mem + (sp & 0x1FFFFFFFu) + 0x68, 0);
         mipsi_set_hook(0x800F63F0u, hook_stop, NULL);
         r = mipsi_call(&c, 0x800F6234u, 1000000);
-        s64 vr = (s64)gc_be32(mipsi_mem + (sp & 0x1FFFFFFFu) + 0x68);
+        s64 vr = gc_be32(mipsi_mem + (sp & 0x1FFFFFFFu) + 0x68);
         s64 vc = unl_diff_new();
         compare("diff_new", r == 0 || c.fault == 2, vr, vc);
     }
@@ -516,5 +516,5 @@ int main(int argc, char **argv)
     for (int i = 0; i < NCOV; i++)
         if (!g_cov[i].hits) { printf("  uncovered ROM branch 0x%08X %s\n", g_cov[i].pc, g_cov[i].what); miss++; }
     printf("%s unlocks_oracle coverage: %d/%d listed ROM branch targets executed\n", miss ? "FAIL" : "PASS", NCOV - miss, NCOV);
-    return (total_fail || miss) ? 1 : 0;
+    return total_fail || miss ? 1 : 0;
 }

@@ -4,7 +4,7 @@
  *   subsystem: objects
  *   source   : SFRush2049-decomp/src/blob/groups/render_large_objects/group.c (byte-matched; lock src/blob/groups/render_large_objects/group.json)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/race_drone_catchup.c (see docs/058). */
+ * Hand fixes go in game/race/race_drone_catchup.c (see docs/058). */
 #include "pp_rt.h"
 
 static f32 pp_func_800F92C8(f32 in_bound1, f32 in_bound2, f32 input, f32 out_bound1, f32 out_bound2);
@@ -30,27 +30,27 @@ f32 pp_func_800F92C8(f32 in_bound1, f32 in_bound2, f32 input, f32 out_bound1, f3
     {
         f32 slope;
         f32 offset;
-        if ((in_bound1 < in_bound2))
+        if (in_bound1 < in_bound2)
             {
-                if ((input < in_bound1))
+                if (input < in_bound1)
                     return out_bound1;
                 else
-                    if ((input > in_bound2))
+                    if (input > in_bound2)
                         return out_bound2;
             }
         else
             {
-                if ((input < in_bound2))
+                if (input < in_bound2)
                     return out_bound2;
                 else
-                    if ((input > in_bound1))
+                    if (input > in_bound1)
                         return out_bound1;
             }
-        if ((fabsf((in_bound1 - in_bound2)) < 0x1.0624de0000000p-10f))
-            return ((((out_bound1 + out_bound2)) * 0x1.0000000000000p-1f));
-        (slope = (f32)((((out_bound1 - out_bound2)) / ((in_bound1 - in_bound2)))));
-        (offset = (f32)((out_bound1 - (slope * in_bound1))));
-        return (((slope * input) + offset));
+        if (fabsf(in_bound1 - in_bound2) < 0.001f)
+            return (out_bound1 + out_bound2) * 0.5f;
+        slope = (out_bound1 - out_bound2) / (in_bound1 - in_bound2);
+        offset = out_bound1 - slope * in_bound1;
+        return slope * input + offset;
     }
 }
 
@@ -91,298 +91,298 @@ void pp_race_drone_catchup(void)
         u32 m;
         u32 gc;
         pp_call_v(0x800DE860u, "", "func_800DE860", 0);
-        for ((i = (s16)(((s16)(0)))); (((s32)(i)) < ((s32)(pp_ld_s8(0x80152744u)))); (i++))
+        for (i = 0; i < pp_ld_s8(0x80152744u); i++)
             {
-                (high_place = (s16)(pp_ld_s16(((0x8014A250u + (u32)(i) * 2056u) + 1990 /*.slot*/))));
-                pp_st_s16(((_fp_rom + 376) + (u32)(high_place) * 2u), ((s16)(pp_ld_s8(((0x80152818u + (u32)(high_place) * 952u) + 238 /*.place*/)))));
+                high_place = pp_ld_s16(0x8014A250u + (u32)i * 2056u + 1990 /*.slot*/);
+                pp_st_s16(_fp_rom + 376 + (u32)high_place * 2u, pp_ld_s8(0x80152818u + (u32)high_place * 952u + 238 /*.place*/));
             }
-        (num_humans = (s16)((num_drones = (s16)(((s16)(0))))));
-        for ((i = (s16)(((s16)(0)))); (((s32)(i)) < ((s32)(pp_ld_s8(0x80152744u)))); (i++))
+        num_humans = num_drones = 0;
+        for (i = 0; i < pp_ld_s8(0x80152744u); i++)
             {
-                (index = (s16)(((s16)(0))));
-                for ((j = (s16)(((s16)(0)))); (((s32)(j)) < ((s32)(pp_ld_s8(0x80152744u)))); (j++))
+                index = 0;
+                for (j = 0; j < pp_ld_s8(0x80152744u); j++)
                     {
-                        (index = (s16)(pp_ld_s16(((0x8014A250u + (u32)(j) * 2056u) + 1990 /*.slot*/))));
-                        if ((((s32)(pp_ld_s16(((_fp_rom + 376) + (u32)(index) * 2u)))) == ((s32)(i))))
+                        index = pp_ld_s16(0x8014A250u + (u32)j * 2056u + 1990 /*.slot*/);
+                        if (pp_ld_s16(_fp_rom + 376 + (u32)index * 2u) == i)
                             break;
                     }
-                pp_st_s16(((_fp_rom + 392) + (u32)(i) * 2u), index);
-                if ((((s32)(pp_ld_s8(((0x8014A250u + (u32)(index) * 2056u) + 1996 /*.drone_type*/)))) == 2))
-                    pp_st_s16(((_fp_rom + 428) + (u32)((num_humans++)) * 2u), index);
+                pp_st_s16(_fp_rom + 392 + (u32)i * 2u, index);
+                if (pp_ld_s8(0x8014A250u + (u32)index * 2056u + 1996 /*.drone_type*/) == 2)
+                    pp_st_s16(_fp_rom + 428 + (u32)num_humans++ * 2u, index);
                 else
-                    pp_st_s16(((_fp_rom + 416) + (u32)((num_drones++)) * 2u), index);
+                    pp_st_s16(_fp_rom + 416 + (u32)num_drones++ * 2u, index);
             }
-        for (((i = (s16)(((s16)(0)))), (j = (s16)(((s16)(0))))); (((s32)(i)) < ((s32)(num_drones))); (i++))
-            pp_st_s16(((0x80152818u + (u32)(pp_ld_s16(((_fp_rom + 416) + (u32)(i) * 2u))) * 952u) + 854 /*.weight_index*/), i);
-        if ((pp_ld_s32(0x801174B4u) & 8))
+        for (i = 0, j = 0; i < num_drones; i++)
+            pp_st_s16(0x80152818u + (u32)pp_ld_s16(_fp_rom + 416 + (u32)i * 2u) * 952u + 854 /*.weight_index*/, i);
+        if (pp_ld_s32(0x801174B4u) & 8)
             {
-                for ((i = (s16)(((s16)(0)))); (((s32)(i)) < ((s32)(pp_ld_s8(0x80152744u)))); (i++))
+                for (i = 0; i < pp_ld_s8(0x80152744u); i++)
                     {
-                        (index = (s16)(pp_ld_s16(((0x8014A250u + (u32)(i) * 2056u) + 1990 /*.slot*/))));
-                        if ((((s32)(pp_ld_s8(((0x8014A250u + (u32)(index) * 2056u) + 1996 /*.drone_type*/)))) == 1))
-                            pp_st_f32(((0x8014A250u + (u32)(index) * 2056u) + 2028 /*.drone_scale*/), ((f32)(1)));
+                        index = pp_ld_s16(0x8014A250u + (u32)i * 2056u + 1990 /*.slot*/);
+                        if (pp_ld_s8(0x8014A250u + (u32)index * 2056u + 1996 /*.drone_type*/) == 1)
+                            pp_st_f32(0x8014A250u + (u32)index * 2056u + 2028 /*.drone_scale*/, (f32)1);
                     }
                 return;
             }
         if (num_drones)
             {
-                if ((pp_ld_f32(0x801543CCu) < ((f32)(5))))
+                if (pp_ld_f32(0x801543CCu) < (f32)5)
                     {
-                        for ((i = (s16)(((s16)(0)))); (((s32)(i)) < ((s32)(num_drones))); (i++))
+                        for (i = 0; i < num_drones; i++)
                             {
-                                (j = (s16)(((s16)(((((s32)(num_drones)) - ((s32)(i))) - 1)))));
-                                pp_st_f32(((0x8014A250u + (u32)(pp_ld_s16(((_fp_rom + 416) + (u32)(i) * 2u))) * 2056u) + 2032 /*.time_boost*/), (((((f32)(j)) * 0x1.47ae140000000p-6f)) + 0x1.f5c2900000000p-1f));
-                                pp_st_f32(((0x8014A250u + (u32)(pp_ld_s16(((_fp_rom + 416) + (u32)(i) * 2u))) * 2056u) + 2028 /*.drone_scale*/), ((f32)(1)));
+                                j = (s16)(num_drones - i - 1);
+                                pp_st_f32(0x8014A250u + (u32)pp_ld_s16(_fp_rom + 416 + (u32)i * 2u) * 2056u + 2032 /*.time_boost*/, (f32)j * 0.02f + 0.98f);
+                                pp_st_f32(0x8014A250u + (u32)pp_ld_s16(_fp_rom + 416 + (u32)i * 2u) * 2056u + 2028 /*.drone_scale*/, (f32)1);
                             }
                     }
                 else
                     {
-                        for ((i = (s16)(((s16)(0)))); (((s32)(i)) < ((s32)(pp_ld_s8(0x80152744u)))); (i++))
+                        for (i = 0; i < pp_ld_s8(0x80152744u); i++)
                             {
-                                (index = (s16)(pp_ld_s16(((0x8014A250u + (u32)(i) * 2056u) + 1990 /*.slot*/))));
-                                pp_st_s16(((_fp_rom + 404) + (u32)(index) * 2u), ((s16)(0)));
-                                (gc = (u32)((0x80152818u + (u32)(index) * 952u)));
-                                for ((j = (s16)(i)); (((s32)(j)) < ((s32)(pp_ld_s8(0x80152744u)))); (j++))
+                                index = pp_ld_s16(0x8014A250u + (u32)i * 2056u + 1990 /*.slot*/);
+                                pp_st_s16(_fp_rom + 404 + (u32)index * 2u, 0);
+                                gc = 0x80152818u + (u32)index * 952u;
+                                for (j = i; j < pp_ld_s8(0x80152744u); j++)
                                     {
-                                        (index2 = (s16)(pp_ld_s16(((0x8014A250u + (u32)(j) * 2056u) + 1990 /*.slot*/))));
-                                        if ((((s32)(index)) == ((s32)(index2))))
-                                            pp_st_f32((((_fp_rom + 188) + (u32)(index) * 24u) + (u32)(index2) * 4u), ((f32)(99999999)));
+                                        index2 = pp_ld_s16(0x8014A250u + (u32)j * 2056u + 1990 /*.slot*/);
+                                        if (index == index2)
+                                            pp_st_f32(_fp_rom + 188 + (u32)index * 24u + (u32)index2 * 4u, (f32)99999999);
                                         else
                                             {
-                                                for ((k = (s16)(((s16)(0)))); (((s32)(k)) < 3); (k++))
-                                                    pp_st_f32(((_fp_rom + 340) + (u32)(k) * 4u), (pp_ld_f32(((gc + 8 /*.dr_pos*/) + (u32)(k) * 4u)) - pp_ld_f32((((0x80152818u + (u32)(index2) * 952u) + 8 /*.dr_pos*/) + (u32)(k) * 4u))));
-                                                (delta_dist = (f32)((((pp_ld_f32(((_fp_rom + 340) + (u32)(0) * 4u)) * pp_ld_f32(((_fp_rom + 340) + (u32)(0) * 4u))) + (pp_ld_f32(((_fp_rom + 340) + (u32)(1) * 4u)) * pp_ld_f32(((_fp_rom + 340) + (u32)(1) * 4u)))) + (pp_ld_f32(((_fp_rom + 340) + (u32)(2) * 4u)) * pp_ld_f32(((_fp_rom + 340) + (u32)(2) * 4u))))));
-                                                pp_st_f32((((_fp_rom + 188) + (u32)(index) * 24u) + (u32)(index2) * 4u), pp_st_f32((((_fp_rom + 188) + (u32)(index2) * 24u) + (u32)(index) * 4u), delta_dist));
+                                                for (k = 0; k < 3; k++)
+                                                    pp_st_f32(_fp_rom + 340 + (u32)k * 4u, pp_ld_f32(gc + 8 /*.dr_pos*/ + (u32)k * 4u) - pp_ld_f32(0x80152818u + (u32)index2 * 952u + 8 /*.dr_pos*/ + (u32)k * 4u));
+                                                delta_dist = (pp_ld_f32(_fp_rom + 340 + 0 * 4u) * pp_ld_f32(_fp_rom + 340 + 0 * 4u) + pp_ld_f32(_fp_rom + 340 + 1 * 4u) * pp_ld_f32(_fp_rom + 340 + 1 * 4u)) + pp_ld_f32(_fp_rom + 340 + 2 * 4u) * pp_ld_f32(_fp_rom + 340 + 2 * 4u);
+                                                pp_st_f32(_fp_rom + 188 + (u32)index * 24u + (u32)index2 * 4u, pp_st_f32(_fp_rom + 188 + (u32)index2 * 24u + (u32)index * 4u, delta_dist));
                                             }
                                     }
                             }
-                        for ((i = (s16)(((s16)(0)))); (((s32)(i)) < ((s32)(num_drones))); (i++))
-                            pp_st_s16(((0x8014A250u + (u32)(pp_ld_s16(((_fp_rom + 416) + (u32)(i) * 2u))) * 2056u) + 2022 /*.drone_target*/), pp_ld_s16(((_fp_rom + 416) + (u32)(i) * 2u)));
-                        for ((i = (s16)(((s16)(0)))); (((s32)(i)) < ((s32)(num_humans))); (i++))
+                        for (i = 0; i < num_drones; i++)
+                            pp_st_s16(0x8014A250u + (u32)pp_ld_s16(_fp_rom + 416 + (u32)i * 2u) * 2056u + 2022 /*.drone_target*/, pp_ld_s16(_fp_rom + 416 + (u32)i * 2u));
+                        for (i = 0; i < num_humans; i++)
                             {
-                                for ((j = (s16)(((s16)((((s32)(i)) + 1))))); (((s32)(j)) < ((s32)(num_humans))); (j++))
+                                for (j = (s16)(i + 1); j < num_humans; j++)
                                     {
-                                        if ((pp_ld_f32((((_fp_rom + 188) + (u32)(pp_ld_s16(((_fp_rom + 428) + (u32)(i) * 2u))) * 24u) + (u32)(pp_ld_s16(((_fp_rom + 428) + (u32)(j) * 2u))) * 4u)) < ((f32)((70 * 70)))))
+                                        if (pp_ld_f32(_fp_rom + 188 + (u32)pp_ld_s16(_fp_rom + 428 + (u32)i * 2u) * 24u + (u32)pp_ld_s16(_fp_rom + 428 + (u32)j * 2u) * 4u) < (f32)(70 * 70))
                                             {
-                                                ({ u32 _t1 = ((_fp_rom + 404) + (u32)(pp_ld_s16(((_fp_rom + 428) + (u32)(i) * 2u))) * 2u); pp_st_s16(_t1, (s16)((s32)pp_ld_s16(_t1) + (s32)(10))); });
-                                                ({ u32 _t2 = ((_fp_rom + 404) + (u32)(pp_ld_s16(((_fp_rom + 428) + (u32)(j) * 2u))) * 2u); pp_st_s16(_t2, (s16)((s32)pp_ld_s16(_t2) + (s32)(10))); });
+                                                ({ u32 _t1 = _fp_rom + 404 + (u32)pp_ld_s16(_fp_rom + 428 + (u32)i * 2u) * 2u; pp_st_s16(_t1, (s16)(pp_ld_s16(_t1) + 10)); });
+                                                ({ u32 _t2 = _fp_rom + 404 + (u32)pp_ld_s16(_fp_rom + 428 + (u32)j * 2u) * 2u; pp_st_s16(_t2, (s16)(pp_ld_s16(_t2) + 10)); });
                                             }
                                     }
                             }
-                        for ((i = (s16)(((s16)(0)))); (((s32)(i)) < ((s32)(num_humans))); (i++))
+                        for (i = 0; i < num_humans; i++)
                             {
-                                if ((((s32)(pp_ld_s16(((_fp_rom + 404) + (u32)(pp_ld_s16(((_fp_rom + 428) + (u32)(i) * 2u))) * 2u)))) < 10))
+                                if (pp_ld_s16(_fp_rom + 404 + (u32)pp_ld_s16(_fp_rom + 428 + (u32)i * 2u) * 2u) < 10)
                                     {
-                                        (index = (s16)(pp_ld_s16(((_fp_rom + 428) + (u32)(i) * 2u))));
-                                        (my_place = (s16)(pp_ld_s16(((_fp_rom + 376) + (u32)(index) * 2u))));
-                                        (index2 = (s16)((index3 = (s16)(((s16)((-1)))))));
-                                        if ((((s32)(my_place)) > 0))
+                                        index = pp_ld_s16(_fp_rom + 428 + (u32)i * 2u);
+                                        my_place = pp_ld_s16(_fp_rom + 376 + (u32)index * 2u);
+                                        index2 = index3 = -1;
+                                        if (my_place > 0)
                                             {
-                                                (j = (s16)(pp_ld_s16(((_fp_rom + 392) + (u32)((((s32)(my_place)) - 1)) * 2u))));
-                                                if (((((s32)(pp_ld_s8(((0x8014A250u + (u32)(j) * 2056u) + 1996 /*.drone_type*/)))) == 1) && (((s32)(pp_ld_s16(((_fp_rom + 404) + (u32)(j) * 2u)))) == 0)))
-                                                    (index2 = (s16)(j));
+                                                j = pp_ld_s16(_fp_rom + 392 + (u32)(my_place - 1) * 2u);
+                                                if (pp_ld_s8(0x8014A250u + (u32)j * 2056u + 1996 /*.drone_type*/) == 1 && pp_ld_s16(_fp_rom + 404 + (u32)j * 2u) == 0)
+                                                    index2 = j;
                                             }
-                                        if ((((s32)(my_place)) < (((s32)(pp_ld_s8(0x80152744u))) - 1)))
+                                        if (my_place < pp_ld_s8(0x80152744u) - 1)
                                             {
-                                                (j = (s16)(pp_ld_s16(((_fp_rom + 392) + (u32)((((s32)(my_place)) + 1)) * 2u))));
-                                                if (((((s32)(pp_ld_s8(((0x8014A250u + (u32)(j) * 2056u) + 1996 /*.drone_type*/)))) == 1) && (((s32)(pp_ld_s16(((_fp_rom + 404) + (u32)(j) * 2u)))) == 0)))
-                                                    (index3 = (s16)(j));
+                                                j = pp_ld_s16(_fp_rom + 392 + (u32)(my_place + 1) * 2u);
+                                                if (pp_ld_s8(0x8014A250u + (u32)j * 2056u + 1996 /*.drone_type*/) == 1 && pp_ld_s16(_fp_rom + 404 + (u32)j * 2u) == 0)
+                                                    index3 = j;
                                             }
-                                        if (((((s32)(index2)) != (-1)) && (((s32)(index3)) != (-1))))
+                                        if (index2 != -1 && index3 != -1)
                                             {
-                                                if ((pp_ld_f32((((_fp_rom + 188) + (u32)(index3) * 24u) + (u32)(index) * 4u)) < pp_ld_f32((((_fp_rom + 188) + (u32)(index2) * 24u) + (u32)(index) * 4u))))
-                                                    (index2 = (s16)(index3));
+                                                if (pp_ld_f32(_fp_rom + 188 + (u32)index3 * 24u + (u32)index * 4u) < pp_ld_f32(_fp_rom + 188 + (u32)index2 * 24u + (u32)index * 4u))
+                                                    index2 = index3;
                                             }
                                         else
-                                            if ((((s32)(index2)) == (-1)))
-                                                (index2 = (s16)(index3));
-                                        if ((((s32)(index2)) != (-1)))
+                                            if (index2 == -1)
+                                                index2 = index3;
+                                        if (index2 != -1)
                                             {
-                                                ({ u32 _t3 = ((_fp_rom + 404) + (u32)(index) * 2u); s16 _o = pp_ld_s16(_t3); s16 _n = (s16)(_o + 1); pp_st_s16(_t3, _n); _o; });
-                                                ({ u32 _t4 = ((_fp_rom + 404) + (u32)(index2) * 2u); s16 _o = pp_ld_s16(_t4); s16 _n = (s16)(_o + 1); pp_st_s16(_t4, _n); _o; });
-                                                pp_st_s16(((0x8014A250u + (u32)(index2) * 2056u) + 2022 /*.drone_target*/), index);
+                                                ({ u32 _t3 = _fp_rom + 404 + (u32)index * 2u; s16 _o = pp_ld_s16(_t3); s16 _n = (s16)(_o + 1); pp_st_s16(_t3, _n); _o; });
+                                                ({ u32 _t4 = _fp_rom + 404 + (u32)index2 * 2u; s16 _o = pp_ld_s16(_t4); s16 _n = (s16)(_o + 1); pp_st_s16(_t4, _n); _o; });
+                                                pp_st_s16(0x8014A250u + (u32)index2 * 2056u + 2022 /*.drone_target*/, index);
                                             }
                                     }
                             }
-                        for ((indx = (s16)(((s16)(0)))); (((s32)(indx)) < ((s32)(pp_ld_s8(0x80152744u)))); (indx++))
+                        for (indx = 0; indx < pp_ld_s8(0x80152744u); indx++)
                             {
-                                (index = (s16)(pp_ld_s16(((0x8014A250u + (u32)(indx) * 2056u) + 1990 /*.slot*/))));
-                                if (pp_ld_s16(((0x8014A250u + (u32)(index) * 2056u) + 1994 /*.we_control*/)))
+                                index = pp_ld_s16(0x8014A250u + (u32)indx * 2056u + 1990 /*.slot*/);
+                                if (pp_ld_s16(0x8014A250u + (u32)index * 2056u + 1994 /*.we_control*/))
                                     {
-                                        (index2 = (s16)(pp_ld_s16(((0x8014A250u + (u32)(index) * 2056u) + 2022 /*.drone_target*/))));
-                                        (my_place = (s16)(pp_ld_s16(((_fp_rom + 376) + (u32)(index) * 2u))));
-                                        if ((((s32)(pp_ld_s8(0x80152030u))) == 5))
-                                            (place_scale = (f32)(((f32)(0))));
+                                        index2 = pp_ld_s16(0x8014A250u + (u32)index * 2056u + 2022 /*.drone_target*/);
+                                        my_place = pp_ld_s16(_fp_rom + 376 + (u32)index * 2u);
+                                        if (pp_ld_s8(0x80152030u) == 5)
+                                            place_scale = (f32)0;
                                         else
-                                            if ((((s32)(my_place)) == 0))
-                                                (place_scale = (f32)((0x1.0000000000000p-1f / ((f32)(((((s32)(pp_ld_s8(0x80152744u))) - 1)))))));
+                                            if (my_place == 0)
+                                                place_scale = 0.5f / (f32)(pp_ld_s8(0x80152744u) - 1);
                                             else
-                                                (place_scale = (f32)((((f32)(my_place)) / ((f32)(((((s32)(pp_ld_s8(0x80152744u))) - 1)))))));
-                                        (diff_scale = (f32)((0x1.0000000000000p+0f - (((f32)(pp_ld_s8(0x80152030u))) / 0x1.4000000000000p+2f))));
-                                        if ((pp_ld_s32(0x8014A110u) == 3))
+                                                place_scale = (f32)my_place / (f32)(pp_ld_s8(0x80152744u) - 1);
+                                        diff_scale = 1.0f - (f32)pp_ld_s8(0x80152030u) / 5.0f;
+                                        if (pp_ld_s32(0x8014A110u) == 3)
                                             {
-                                                (temp = (s16)(((s16)(pp_ld_s8(0x8014978Cu)))));
+                                                temp = pp_ld_s8(0x8014978Cu);
                                                 if (pp_ld_s8(0x80152570u))
-                                                    (high_index = (s16)(((s16)(6))));
+                                                    high_index = 6;
                                                 else
-                                                    (high_index = (s16)(((s16)(0))));
-                                                (diff_scale = (f32)((f32)diff_scale * (f32)(((((f32)(pp_ld_s16(((0x80154484u + (u32)(pp_ld_s16(((0x8014A250u + (u32)(index) * 2056u) + 1990 /*.slot*/))) * 76u) + (u32)((((s32)(temp)) + ((s32)(high_index)))) * 2u)))) * 0x1.0000000000000p-3f) + 0x1.8000000000000p-1f))));
+                                                    high_index = 0;
+                                                diff_scale = diff_scale * ((f32)pp_ld_s16(0x80154484u + (u32)pp_ld_s16(0x8014A250u + (u32)index * 2056u + 1990 /*.slot*/) * 76u + (u32)(temp + high_index) * 2u) * 0.125f + 0.75f);
                                             }
-                                        (max_boost = (f32)((((((0x1.0000000000000p+0f - 0x1.19999a0000000p+0f)) * diff_scale) + 0x1.19999a0000000p+0f) - (place_scale * (((((0x1.3333340000000p-3f - 0x1.99999a0000000p-5f)) * diff_scale) + 0x1.99999a0000000p-5f))))));
-                                        (min_boost = (f32)((0x1.0000000000000p+0f - (place_scale * (((((0x1.eb851e0000000p-5f - 0x1.47ae140000000p-6f)) * diff_scale) + 0x1.47ae140000000p-6f))))));
-                                        (max_brake = (f32)((0x1.cccccc0000000p-1f - (place_scale * (((((0x1.3333340000000p-1f - 0x1.99999a0000000p-4f)) * diff_scale) + 0x1.99999a0000000p-4f))))));
-                                        (min_brake = (f32)((((((0x1.eb851e0000000p-1f - 0x1.0000000000000p+0f)) * diff_scale) + 0x1.0000000000000p+0f) - (place_scale * (((((0x1.99999a0000000p-5f - 0x1.47ae140000000p-6f)) * diff_scale) + 0x1.47ae140000000p-6f))))));
-                                        if ((((s32)(index2)) != ((s32)(index))))
+                                        max_boost = ((1.0f - 1.1f) * diff_scale + 1.1f) - place_scale * ((0.15f - 0.05f) * diff_scale + 0.05f);
+                                        min_boost = 1.0f - place_scale * ((0.06f - 0.02f) * diff_scale + 0.02f);
+                                        max_brake = 0.9f - place_scale * ((0.6f - 0.1f) * diff_scale + 0.1f);
+                                        min_brake = ((0.96f - 1.0f) * diff_scale + 1.0f) - place_scale * ((0.05f - 0.02f) * diff_scale + 0.02f);
+                                        if (index2 != index)
                                             {
-                                                (delta_dist = (f32)((pp_ld_f32(((0x80152818u + (u32)(index) * 952u) + 256 /*.distance*/)) - pp_ld_f32(((0x80152818u + (u32)(index2) * 952u) + 256 /*.distance*/)))));
-                                                if ((delta_dist < ((f32)((-20)))))
+                                                delta_dist = pp_ld_f32(0x80152818u + (u32)index * 952u + 256 /*.distance*/) - pp_ld_f32(0x80152818u + (u32)index2 * 952u + 256 /*.distance*/);
+                                                if (delta_dist < (f32)-20)
                                                     {
-                                                        (time_scale = (f32)(pp_func_800F92C8(((f32)((-300))), ((f32)((-60))), delta_dist, max_boost, min_boost)));
-                                                        (scale = (f32)(min_brake));
+                                                        time_scale = pp_func_800F92C8((f32)-300, (f32)-60, delta_dist, max_boost, min_boost);
+                                                        scale = min_brake;
                                                     }
                                                 else
                                                     {
-                                                        if ((((s32)(pp_ld_s16(((_fp_rom + 404) + (u32)(index2) * 2u)))) <= 1))
+                                                        if (pp_ld_s16(_fp_rom + 404 + (u32)index2 * 2u) <= 1)
                                                             {
-                                                                (scale = (f32)(pp_func_800F92C8(((f32)(200)), ((f32)(60)), delta_dist, max_brake, min_brake)));
-                                                                (time_scale = (f32)(min_boost));
+                                                                scale = pp_func_800F92C8((f32)200, (f32)60, delta_dist, max_brake, min_brake);
+                                                                time_scale = min_boost;
                                                             }
                                                         else
                                                             {
-                                                                (scale = (f32)(min_brake));
-                                                                (time_scale = (f32)(min_boost));
+                                                                scale = min_brake;
+                                                                time_scale = min_boost;
                                                             }
                                                     }
                                             }
                                         else
                                             {
-                                                if ((((s32)(my_place)) == 0))
+                                                if (my_place == 0)
                                                     {
-                                                        (index2 = (s16)(pp_ld_s16(((_fp_rom + 392) + (u32)(1) * 2u))));
-                                                        (delta_dist = (f32)((pp_ld_f32(((0x80152818u + (u32)(index) * 952u) + 256 /*.distance*/)) - pp_ld_f32(((0x80152818u + (u32)(index2) * 952u) + 256 /*.distance*/)))));
-                                                        if ((delta_dist < ((f32)(200))))
+                                                        index2 = pp_ld_s16(_fp_rom + 392 + 1 * 2u);
+                                                        delta_dist = pp_ld_f32(0x80152818u + (u32)index * 952u + 256 /*.distance*/) - pp_ld_f32(0x80152818u + (u32)index2 * 952u + 256 /*.distance*/);
+                                                        if (delta_dist < (f32)200)
                                                             {
-                                                                (time_scale = (f32)(pp_func_800F92C8(((f32)(200)), ((f32)(0)), delta_dist, min_boost, max_boost)));
-                                                                (scale = (f32)(min_brake));
+                                                                time_scale = pp_func_800F92C8((f32)200, (f32)0, delta_dist, min_boost, max_boost);
+                                                                scale = min_brake;
                                                             }
                                                         else
                                                             {
-                                                                (scale = (f32)(pp_func_800F92C8(((f32)(500)), ((f32)(200)), delta_dist, max_brake, min_brake)));
-                                                                (time_scale = (f32)(min_boost));
+                                                                scale = pp_func_800F92C8((f32)500, (f32)200, delta_dist, max_brake, min_brake);
+                                                                time_scale = min_boost;
                                                             }
                                                     }
                                                 else
-                                                    if ((((s32)(my_place)) == (((s32)(pp_ld_s8(0x80152744u))) - 1)))
+                                                    if (my_place == pp_ld_s8(0x80152744u) - 1)
                                                         {
-                                                            (index2 = (s16)(pp_ld_s16(((_fp_rom + 392) + (u32)((((s32)(pp_ld_s8(0x80152744u))) - 2)) * 2u))));
-                                                            (delta_dist = (f32)((pp_ld_f32(((0x80152818u + (u32)(index) * 952u) + 256 /*.distance*/)) - pp_ld_f32(((0x80152818u + (u32)(index2) * 952u) + 256 /*.distance*/)))));
-                                                            if ((delta_dist < ((f32)((-150)))))
+                                                            index2 = pp_ld_s16(_fp_rom + 392 + (u32)(pp_ld_s8(0x80152744u) - 2) * 2u);
+                                                            delta_dist = pp_ld_f32(0x80152818u + (u32)index * 952u + 256 /*.distance*/) - pp_ld_f32(0x80152818u + (u32)index2 * 952u + 256 /*.distance*/);
+                                                            if (delta_dist < (f32)-150)
                                                                 {
-                                                                    (time_scale = (f32)(pp_func_800F92C8(((f32)((-150))), ((f32)((-300))), delta_dist, min_boost, max_boost)));
-                                                                    (scale = (f32)(min_brake));
+                                                                    time_scale = pp_func_800F92C8((f32)-150, (f32)-300, delta_dist, min_boost, max_boost);
+                                                                    scale = min_brake;
                                                                 }
                                                             else
                                                                 {
-                                                                    (scale = (f32)(pp_func_800F92C8(((f32)((-150))), ((f32)(0)), delta_dist, min_brake, max_brake)));
-                                                                    (time_scale = (f32)(min_boost));
+                                                                    scale = pp_func_800F92C8((f32)-150, (f32)0, delta_dist, min_brake, max_brake);
+                                                                    time_scale = min_boost;
                                                                 }
                                                         }
                                                     else
                                                         {
-                                                            (index2 = (s16)(pp_ld_s16(((_fp_rom + 392) + (u32)((((s32)(my_place)) - 1)) * 2u))));
-                                                            (delta_dist = (f32)((pp_ld_f32(((0x80152818u + (u32)(index) * 952u) + 256 /*.distance*/)) - pp_ld_f32(((0x80152818u + (u32)(index2) * 952u) + 256 /*.distance*/)))));
-                                                            (index2 = (s16)(pp_ld_s16(((_fp_rom + 392) + (u32)((((s32)(my_place)) + 1)) * 2u))));
-                                                            (delta_dist2 = (f32)((pp_ld_f32(((0x80152818u + (u32)(index) * 952u) + 256 /*.distance*/)) - pp_ld_f32(((0x80152818u + (u32)(index2) * 952u) + 256 /*.distance*/)))));
-                                                            if (((delta_dist > ((f32)((-150)))) && (delta_dist2 < ((f32)(150)))))
+                                                            index2 = pp_ld_s16(_fp_rom + 392 + (u32)(my_place - 1) * 2u);
+                                                            delta_dist = pp_ld_f32(0x80152818u + (u32)index * 952u + 256 /*.distance*/) - pp_ld_f32(0x80152818u + (u32)index2 * 952u + 256 /*.distance*/);
+                                                            index2 = pp_ld_s16(_fp_rom + 392 + (u32)(my_place + 1) * 2u);
+                                                            delta_dist2 = pp_ld_f32(0x80152818u + (u32)index * 952u + 256 /*.distance*/) - pp_ld_f32(0x80152818u + (u32)index2 * 952u + 256 /*.distance*/);
+                                                            if (delta_dist > (f32)-150 && delta_dist2 < (f32)150)
                                                                 {
-                                                                    (target_dist = (f32)((((delta_dist + delta_dist2)) / ((f32)(2)))));
-                                                                    if ((target_dist < ((f32)(0))))
+                                                                    target_dist = (delta_dist + delta_dist2) / (f32)2;
+                                                                    if (target_dist < (f32)0)
                                                                         {
-                                                                            (time_scale = (f32)(pp_func_800F92C8((delta_dist - target_dist), ((f32)((-200))), delta_dist, min_boost, max_boost)));
-                                                                            (scale = (f32)(min_brake));
+                                                                            time_scale = pp_func_800F92C8(delta_dist - target_dist, (f32)-200, delta_dist, min_boost, max_boost);
+                                                                            scale = min_brake;
                                                                         }
                                                                     else
                                                                         {
-                                                                            (scale = (f32)(pp_func_800F92C8((delta_dist2 - target_dist), ((f32)(200)), delta_dist2, min_brake, max_brake)));
-                                                                            (time_scale = (f32)(min_boost));
+                                                                            scale = pp_func_800F92C8(delta_dist2 - target_dist, (f32)200, delta_dist2, min_brake, max_brake);
+                                                                            time_scale = min_boost;
                                                                         }
                                                                 }
                                                             else
                                                                 {
-                                                                    for (((i = (s16)(((s16)(0)))), (j = (s16)(((s16)(0))))); (((s32)(i)) < ((s32)(my_place))); (i++))
+                                                                    for (i = 0, j = 0; i < my_place; i++)
                                                                         {
-                                                                            if ((((s32)(pp_ld_s8(((0x8014A250u + (u32)(pp_ld_s16(((_fp_rom + 392) + (u32)(i) * 2u))) * 2056u) + 1996 /*.drone_type*/)))) == 2))
-                                                                                (j++);
+                                                                            if (pp_ld_s8(0x8014A250u + (u32)pp_ld_s16(_fp_rom + 392 + (u32)i * 2u) * 2056u + 1996 /*.drone_type*/) == 2)
+                                                                                j++;
                                                                         }
-                                                                    for (((i = (s16)(my_place)), (k = (s16)(((s16)(0))))); (((s32)(i)) < ((s32)(pp_ld_s8(0x80152744u)))); (i++))
+                                                                    for (i = my_place, k = 0; i < pp_ld_s8(0x80152744u); i++)
                                                                         {
-                                                                            if ((((s32)(pp_ld_s8(((0x8014A250u + (u32)(pp_ld_s16(((_fp_rom + 392) + (u32)(i) * 2u))) * 2056u) + 1996 /*.drone_type*/)))) == 2))
-                                                                                (k++);
+                                                                            if (pp_ld_s8(0x8014A250u + (u32)pp_ld_s16(_fp_rom + 392 + (u32)i * 2u) * 2056u + 1996 /*.drone_type*/) == 2)
+                                                                                k++;
                                                                         }
-                                                                    if ((((s32)(j)) >= ((s32)(k))))
+                                                                    if (j >= k)
                                                                         {
-                                                                            if ((delta_dist < ((f32)((-150)))))
+                                                                            if (delta_dist < (f32)-150)
                                                                                 {
-                                                                                    (time_scale = (f32)(pp_func_800F92C8(((f32)((-150))), ((f32)((-300))), delta_dist, min_boost, max_boost)));
-                                                                                    (scale = (f32)(min_brake));
+                                                                                    time_scale = pp_func_800F92C8((f32)-150, (f32)-300, delta_dist, min_boost, max_boost);
+                                                                                    scale = min_brake;
                                                                                 }
                                                                             else
                                                                                 {
-                                                                                    (scale = (f32)(pp_func_800F92C8(((f32)((-150))), ((f32)(0)), delta_dist, min_brake, max_brake)));
-                                                                                    (time_scale = (f32)(min_boost));
+                                                                                    scale = pp_func_800F92C8((f32)-150, (f32)0, delta_dist, min_brake, max_brake);
+                                                                                    time_scale = min_boost;
                                                                                 }
                                                                         }
                                                                     else
                                                                         {
-                                                                            if ((delta_dist2 < ((f32)(150))))
+                                                                            if (delta_dist2 < (f32)150)
                                                                                 {
-                                                                                    (time_scale = (f32)(pp_func_800F92C8(((f32)(150)), ((f32)(0)), delta_dist2, min_boost, max_boost)));
-                                                                                    (scale = (f32)(min_brake));
+                                                                                    time_scale = pp_func_800F92C8((f32)150, (f32)0, delta_dist2, min_boost, max_boost);
+                                                                                    scale = min_brake;
                                                                                 }
                                                                             else
                                                                                 {
-                                                                                    (scale = (f32)(pp_func_800F92C8(((f32)(500)), ((f32)(150)), delta_dist2, max_brake, min_brake)));
-                                                                                    (time_scale = (f32)(min_boost));
+                                                                                    scale = pp_func_800F92C8((f32)500, (f32)150, delta_dist2, max_brake, min_brake);
+                                                                                    time_scale = min_boost;
                                                                                 }
                                                                         }
                                                                 }
                                                         }
                                             }
-                                        if ((((s32)(pp_ld_s8(0x8013FECBu))) || ((s32)(pp_ld_s8(0x80152718u)))))
-                                            (time_scale = (f32)(min_boost));
-                                        if ((((s32)(pp_ld_s8(0x80152015u))) && (((s32)(pp_ld_s8(((0x80152818u + (u32)(pp_ld_s16(((_fp_rom + 428) + (u32)((((s32)(num_humans)) - 1)) * 2u))) * 952u) + 238 /*.place*/)))) > ((s32)(pp_ld_s16(((_fp_rom + 376) + (u32)(index) * 2u)))))))
+                                        if (pp_ld_s8(0x8013FECBu) || pp_ld_s8(0x80152718u))
+                                            time_scale = min_boost;
+                                        if (pp_ld_s8(0x80152015u) && pp_ld_s8(0x80152818u + (u32)pp_ld_s16(_fp_rom + 428 + (u32)(num_humans - 1) * 2u) * 952u + 238 /*.place*/) > pp_ld_s16(_fp_rom + 376 + (u32)index * 2u))
                                             {
-                                                (scale = (f32)(min_brake));
-                                                (time_scale = (f32)(min_boost));
+                                                scale = min_brake;
+                                                time_scale = min_boost;
                                             }
-                                        (temp1 = (f32)(pp_ld_f32(((0x8014A250u + (u32)(index) * 2056u) + 2028 /*.drone_scale*/))));
-                                        if ((temp1 > scale))
+                                        temp1 = pp_ld_f32(0x8014A250u + (u32)index * 2056u + 2028 /*.drone_scale*/);
+                                        if (temp1 > scale)
                                             {
-                                                (temp1 = (f32)((f32)temp1 - (f32)(0x1.47ae140000000p-7f)));
-                                                if ((temp1 < scale))
-                                                    (temp1 = (f32)(scale));
-                                            }
-                                        else
-                                            {
-                                                (temp1 = (f32)((f32)temp1 + (f32)(0x1.47ae140000000p-7f)));
-                                                if ((temp1 > scale))
-                                                    (temp1 = (f32)(scale));
-                                            }
-                                        pp_st_f32(((0x8014A250u + (u32)(index) * 2056u) + 2028 /*.drone_scale*/), temp1);
-                                        (temp1 = (f32)(pp_ld_f32(((0x8014A250u + (u32)(index) * 2056u) + 2032 /*.time_boost*/))));
-                                        if ((temp1 > time_scale))
-                                            {
-                                                (temp1 = (f32)((f32)temp1 - (f32)(0x1.47ae140000000p-7f)));
-                                                if ((temp1 < time_scale))
-                                                    (temp1 = (f32)(time_scale));
+                                                temp1 = temp1 - 0.01f;
+                                                if (temp1 < scale)
+                                                    temp1 = scale;
                                             }
                                         else
                                             {
-                                                (temp1 = (f32)((f32)temp1 + (f32)(0x1.47ae140000000p-7f)));
-                                                if ((temp1 > time_scale))
-                                                    (temp1 = (f32)(time_scale));
+                                                temp1 = temp1 + 0.01f;
+                                                if (temp1 > scale)
+                                                    temp1 = scale;
                                             }
-                                        pp_st_f32(((0x8014A250u + (u32)(index) * 2056u) + 2032 /*.time_boost*/), temp1);
+                                        pp_st_f32(0x8014A250u + (u32)index * 2056u + 2028 /*.drone_scale*/, temp1);
+                                        temp1 = pp_ld_f32(0x8014A250u + (u32)index * 2056u + 2032 /*.time_boost*/);
+                                        if (temp1 > time_scale)
+                                            {
+                                                temp1 = temp1 - 0.01f;
+                                                if (temp1 < time_scale)
+                                                    temp1 = time_scale;
+                                            }
+                                        else
+                                            {
+                                                temp1 = temp1 + 0.01f;
+                                                if (temp1 > time_scale)
+                                                    temp1 = time_scale;
+                                            }
+                                        pp_st_f32(0x8014A250u + (u32)index * 2056u + 2032 /*.time_boost*/, temp1);
                                     }
                             }
                     }

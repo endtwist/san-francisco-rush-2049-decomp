@@ -4,7 +4,7 @@
  *   subsystem: frontend
  *   source   : SFRush2049-decomp/src/blob/menu_video_settings.c (byte-matched; lock src/blob/menu_video_settings.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/matrix_renormalise.c (see docs/058). */
+ * Hand fixes go in game/math/matrix_renormalise.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_matrix_renormalise(u32 arg0);
@@ -16,25 +16,25 @@ void pp_matrix_renormalise(u32 arg0)
         f32 temp_f2;
         f32 temp_f2_2;
         f32 temp_f2_3;
-        (temp_f2 = (f32)((pp_call_f(0x8008B424u, "i", "func_8008B424", 1, pp_ai((u32)(((u32)((((u32)(((u32)(arg0))) + (u32)(748) * 1u))))))) * pp_ld_f32(0x80124118u))));
-        pp_st_f32(((u32)((((u32)(((u32)(arg0))) + (u32)((748)) * 1u)))), ((f32)(((pp_ld_f32(((u32)((((u32)(((u32)(arg0))) + (u32)((748)) * 1u))))) * temp_f2)))));
-        pp_st_f32(((u32)((((u32)(((u32)(arg0))) + (u32)((752)) * 1u)))), ((f32)(((pp_ld_f32(((u32)((((u32)(((u32)(arg0))) + (u32)((752)) * 1u))))) * temp_f2)))));
-        pp_st_f32(((u32)((((u32)(((u32)(arg0))) + (u32)((756)) * 1u)))), ((f32)(((pp_ld_f32(((u32)((((u32)(((u32)(arg0))) + (u32)((756)) * 1u))))) * temp_f2)))));
-        (temp_f2_2 = (f32)((pp_call_f(0x8008B424u, "i", "func_8008B424", 1, pp_ai((u32)(((u32)((((u32)(((u32)(arg0))) + (u32)(760) * 1u))))))) * pp_ld_f32(0x8012411Cu))));
-        pp_st_f32(((u32)((((u32)(((u32)(arg0))) + (u32)((760)) * 1u)))), ((f32)(((pp_ld_f32(((u32)((((u32)(((u32)(arg0))) + (u32)((760)) * 1u))))) * temp_f2_2)))));
-        pp_st_f32(((u32)((((u32)(((u32)(arg0))) + (u32)((764)) * 1u)))), ((f32)(((pp_ld_f32(((u32)((((u32)(((u32)(arg0))) + (u32)((764)) * 1u))))) * temp_f2_2)))));
-        pp_st_f32(((u32)((((u32)(((u32)(arg0))) + (u32)((768)) * 1u)))), ((f32)(((pp_ld_f32(((u32)((((u32)(((u32)(arg0))) + (u32)((768)) * 1u))))) * temp_f2_2)))));
-        (temp_f2_3 = (f32)((pp_call_f(0x8008B424u, "i", "func_8008B424", 1, pp_ai((u32)(((u32)((((u32)(((u32)(arg0))) + (u32)(772) * 1u))))))) * pp_ld_f32(0x80124120u))));
-        pp_st_f32(((u32)((((u32)(((u32)(arg0))) + (u32)((772)) * 1u)))), ((f32)(((pp_ld_f32(((u32)((((u32)(((u32)(arg0))) + (u32)((772)) * 1u))))) * temp_f2_3)))));
-        pp_st_f32(((u32)((((u32)(((u32)(arg0))) + (u32)((776)) * 1u)))), ((f32)(((pp_ld_f32(((u32)((((u32)(((u32)(arg0))) + (u32)((776)) * 1u))))) * temp_f2_3)))));
-        pp_st_f32(((u32)((((u32)(((u32)(arg0))) + (u32)((780)) * 1u)))), ((f32)(((pp_ld_f32(((u32)((((u32)(((u32)(arg0))) + (u32)((780)) * 1u))))) * temp_f2_3)))));
+        temp_f2 = pp_call_f(0x8008B424u, "i", "func_8008B424", 1, pp_ai(arg0 + 748 * 1u)) * pp_ld_f32(0x80124118u);
+        pp_st_f32(arg0 + 748 * 1u, pp_ld_f32(arg0 + 748 * 1u) * temp_f2);
+        pp_st_f32(arg0 + 752 * 1u, pp_ld_f32(arg0 + 752 * 1u) * temp_f2);
+        pp_st_f32(arg0 + 756 * 1u, pp_ld_f32(arg0 + 756 * 1u) * temp_f2);
+        temp_f2_2 = pp_call_f(0x8008B424u, "i", "func_8008B424", 1, pp_ai(arg0 + 760 * 1u)) * pp_ld_f32(0x8012411Cu);
+        pp_st_f32(arg0 + 760 * 1u, pp_ld_f32(arg0 + 760 * 1u) * temp_f2_2);
+        pp_st_f32(arg0 + 764 * 1u, pp_ld_f32(arg0 + 764 * 1u) * temp_f2_2);
+        pp_st_f32(arg0 + 768 * 1u, pp_ld_f32(arg0 + 768 * 1u) * temp_f2_2);
+        temp_f2_3 = pp_call_f(0x8008B424u, "i", "func_8008B424", 1, pp_ai(arg0 + 772 * 1u)) * pp_ld_f32(0x80124120u);
+        pp_st_f32(arg0 + 772 * 1u, pp_ld_f32(arg0 + 772 * 1u) * temp_f2_3);
+        pp_st_f32(arg0 + 776 * 1u, pp_ld_f32(arg0 + 776 * 1u) * temp_f2_3);
+        pp_st_f32(arg0 + 780 * 1u, pp_ld_f32(arg0 + 780 * 1u) * temp_f2_3);
     }
 }
 
 PPRet pp_thunk_matrix_renormalise(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_matrix_renormalise((u32)a[0].v.i);
+    pp_matrix_renormalise(a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_matrix_renormalise = { "matrix_renormalise", 0x800CF290u, "i", 'v', 32, pp_thunk_matrix_renormalise, 'g' };

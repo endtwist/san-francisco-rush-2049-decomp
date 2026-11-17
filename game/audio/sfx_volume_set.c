@@ -4,7 +4,7 @@
  *   subsystem: audio
  *   source   : SFRush2049-decomp/src/blob/sfx_volume_set.c (byte-matched; lock src/blob/sfx_volume_set.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/sfx_volume_set.c (see docs/058). */
+ * Hand fixes go in game/audio/sfx_volume_set.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_sfx_volume_set(s16 slot, s16 car, s8 model);
@@ -17,11 +17,11 @@ void pp_sfx_volume_set(s16 slot, s16 car, s8 model)
         s32 i;
         s32 j;
         s32 k;
-        (k = (s32)((((s32)(slot)) * 3)));
-        for ((j = (s32)(0)); (j < 3); ((++j), (++k)))
+        k = slot * 3;
+        for (j = 0; j < 3; ++j, ++k)
             {
-                ((s32)pp_call_i(0x80004990u, "iiii", "sprintf", 4, pp_ai((u32)((_fp + 0))), pp_ai((u32)(((u32)(0x801233B8u)))), pp_ai((u32)(pp_ld_u32((0x80110D3Cu + (u32)(car) * 4u)))), pp_ai((u32)(pp_ld_u32((0x8011B42Cu + (u32)(j) * 4u))))));
-                pp_st_u16((0x801427C0u + (u32)(k) * 2u), ((u16)pp_call_i(0x80092E2Cu, "iiii", "string_copy_format", 4, pp_ai((u32)((_fp + 0))), pp_ai((u32)(((s8)(((s32)(model)))))), pp_ai((u32)(((s8)(((s32)(model)))))), pp_ai((u32)(1)))));
+                (s32)pp_call_i(0x80004990u, "iiii", "sprintf", 4, pp_ai(_fp + 0), pp_ai(0x801233B8u), pp_ai(pp_ld_u32(0x80110D3Cu + (u32)car * 4u)), pp_ai(pp_ld_u32(0x8011B42Cu + (u32)j * 4u)));
+                pp_st_u16(0x801427C0u + (u32)k * 2u, (u16)pp_call_i(0x80092E2Cu, "iiii", "string_copy_format", 4, pp_ai(_fp + 0), pp_ai((u32)(s8)(s32)model), pp_ai((u32)(s8)(s32)model), pp_ai(1)));
             }
     }
 }

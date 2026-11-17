@@ -1,4 +1,4 @@
-/* gamecore/race/player_update.c — hand decompilation of the per-viewport
+/* game/race/player_update.c — hand decompilation of the per-viewport
  * player update 0x800EB90C (2,000 bytes, ROM 0x800EB90C..0x800EC0DB; docs/066
  * sec. 8). Caller: race_frame_players 0x800EC0DC (race_frame.c), every
  * rendered frame, after 0x800E847C.
@@ -85,7 +85,7 @@ static u32 f2u_rz(f32 f)
 
 static void viewed_car_cycle(void)
 {
-    s32 v = (s32)pp_ld_u8(G_VIEWED);
+    s32 v = pp_ld_u8(G_VIEWED);
     u32 rec = G_PREC + (u32)v * 0x3B8u;
     pp_st_s8(rec + 0x35C, -1);
     for (;;) {
@@ -109,7 +109,7 @@ static s32 attract_camera(u32 rec, s32 s, s32 m)
     pp_st_f32(last, pp_ld_f32(G_CLOCK));
     u32 r1 = lcg(), r2 = lcg();
     f32 a = (f32)(s32)((r1 >> 16) & 0x7FFF) * 1.0f / 32768.0f;
-    pp_st_f32(delay, (f32)((f64)a + 2.5));
+    pp_st_f32(delay, (f32)(a + 2.5));
     switch (f2u_rz((f32)(s32)((r2 >> 16) & 0x7FFF) * 11.0f / 32768.0f)) {
     case 0: return 0;
     case 1: zero_vec(G_VEC + (u32)s * 12u); return 1;
@@ -193,7 +193,7 @@ void race_player_update(void)
         u32 rec = G_PREC + (u32)i * 0x3B8u;
         s32 model = pp_ld_s32(rec + 0xF4);
         if (model < 0 || pp_ld_s8(car + 0x7CC) == 2 || pp_ld_s8(car + 0x7DF) != 0) continue;
-        u32 obj = pp_ld_u32(G_MODELS + (u32)((s32)(s16)model * 0x44) + 8);
+        u32 obj = pp_ld_u32(G_MODELS + (u32)((s16)model * 0x44) + 8);
         pp_st_f32(obj + 0x24, pp_ld_f32(rec + 8));
         pp_st_f32(obj + 0x28, pp_ld_f32(rec + 0xC));
         f32 y = pp_ld_f32(obj + 0x28);          /* ROM order: y re-read before z is stored */

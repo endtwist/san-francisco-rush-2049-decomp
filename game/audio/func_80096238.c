@@ -4,7 +4,7 @@
  *   subsystem: audio
  *   source   : SFRush2049-decomp/src/blob/func_80096238.c (byte-matched; lock src/blob/func_80096238.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_80096238.c (see docs/058). */
+ * Hand fixes go in game/audio/func_80096238.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_80096238(void);
@@ -14,13 +14,13 @@ void pp_func_80096238(void)
 {
     {
         s32 new_var;
-        if ((pp_ld_s32(0x8011EAA0u) != ((-1))))
+        if (pp_ld_s32(0x8011EAA0u) != -1)
             {
-                (new_var = (s32)(pp_ld_s32(0x8011EAA0u)));
-                ((s32)pp_call_i(0x80018E2Cu, "ii", "func_80018e2c", 2, pp_ai((u32)(new_var)), pp_ai((u32)(pp_ld_s32(0x8011EAA0u)))));
-                ((s32)pp_call_i(0x800154A4u, "", "func_800154a4", 0));
-                pp_call_v(0x80096130u, "i", "func_80096130", 1, pp_ai((u32)(pp_ld_s32(0x80151AD4u))));
-                pp_st_s32(0x8011EAA0u, (-1));
+                new_var = pp_ld_s32(0x8011EAA0u);
+                (s32)pp_call_i(0x80018E2Cu, "ii", "func_80018e2c", 2, pp_ai((u32)new_var), pp_ai((u32)pp_ld_s32(0x8011EAA0u)));
+                (s32)pp_call_i(0x800154A4u, "", "func_800154a4", 0);
+                pp_call_v(0x80096130u, "i", "func_80096130", 1, pp_ai((u32)pp_ld_s32(0x80151AD4u)));
+                pp_st_s32(0x8011EAA0u, -1);
             }
     }
 }

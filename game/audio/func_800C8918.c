@@ -8,7 +8,7 @@
  *              loop never yielded, so the threaded game would spin forever there; it now calls
  *              pp_spin() once per restart (pp_rt.h, as func_800E7038 / wheel_params_set /
  *              init_wait_completion). Tested with the oracle's spin= (docs/118).
- * Bar: behavioural identity with the ROM (gamecore/wave2/loop/test.sh oracle). */
+ * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
 #include "pp_rt.h"
 
 void pp_func_800C8918(void);
@@ -23,37 +23,37 @@ void pp_func_800C8918(void)
             {
                 if (pp_ld_u32(0x8011025Cu))
                     {
-                        pp_call_v(0x800960D4u, "i", "audio_effect_process", 1, pp_ai((u32)(pp_ld_u32(0x8011025Cu))));
-                        pp_st_u32(0x8011025Cu, ((u32)(0)));
+                        pp_call_v(0x800960D4u, "i", "audio_effect_process", 1, pp_ai(pp_ld_u32(0x8011025Cu)));
+                        pp_st_u32(0x8011025Cu, 0);
                     }
                 if (pp_ld_u32(0x80110260u))
                     {
-                        pp_call_v(0x800960D4u, "i", "audio_effect_process", 1, pp_ai((u32)(pp_ld_u32(0x80110260u))));
-                        pp_st_u32(0x80110260u, ((u32)(0)));
+                        pp_call_v(0x800960D4u, "i", "audio_effect_process", 1, pp_ai(pp_ld_u32(0x80110260u)));
+                        pp_st_u32(0x80110260u, 0);
                     }
                 pp_call_v(0x800C87F4u, "", "object_type1_create", 0);
                 pp_call_v(0x800C878Cu, "", "object_type7_create", 0);
-                (end = (u32)(0x801439D8u));
+                end = 0x801439D8u;
                 do
                     {
-                        (m = (u32)(((u32)(0x80142DD8u))));
+                        m = 0x80142DD8u;
                         do
                             {
-                                if (pp_ld_s8((m + 3 /*ShutdownMsg.used*/)))
+                                if (pp_ld_s8(m + 3 /*ShutdownMsg.used*/))
                                     {
                                         break;
                                     }
                                 ({ u32 _o = m; m += 24u; _o; });
                             }
-                        while ((m != ((u32)(end))));
+                        while (m != end);
                         if (m < end) pp_spin();   /* ROM 0x800C8AA4 restart: a slot still in use (C1, docs/122) */
                     }
-                while ((m < ((u32)(end))));
-                pp_st_s8(0x8011023Cu, ((s8)(0)));
+                while (m < end);
+                pp_st_s8(0x8011023Cu, 0);
                 pp_call_v(0x800A4C54u, "", "init_wait_completion", 0);
-                pp_call_v(0x800960D4u, "i", "audio_effect_process", 1, pp_ai((u32)(pp_ld_u32(0x80110244u))));
-                pp_call_v(0x800960D4u, "i", "audio_effect_process", 1, pp_ai((u32)(pp_ld_u32(0x80110248u))));
-                pp_call_v(0x800960D4u, "i", "audio_effect_process", 1, pp_ai((u32)(pp_ld_u32(0x80110270u))));
+                pp_call_v(0x800960D4u, "i", "audio_effect_process", 1, pp_ai(pp_ld_u32(0x80110244u)));
+                pp_call_v(0x800960D4u, "i", "audio_effect_process", 1, pp_ai(pp_ld_u32(0x80110248u)));
+                pp_call_v(0x800960D4u, "i", "audio_effect_process", 1, pp_ai(pp_ld_u32(0x80110270u)));
             }
     }
 }

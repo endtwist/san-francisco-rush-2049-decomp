@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/func_800DC080.c (byte-matched; lock src/blob/func_800DC080.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800DC080.c (see docs/058). */
+ * Hand fixes go in game/track/func_800DC080.c (see docs/058). */
 #include "pp_rt.h"
 
 s16 pp_func_800DC080(s16 arg0, s16 arg1);
@@ -13,15 +13,15 @@ s16 pp_func_800DC080(s16 arg0, s16 arg1);
 s16 pp_func_800DC080(s16 arg0, s16 arg1)
 {
     {
-        if ((((((s32)(arg0)) == 0)) && ((((s32)(pp_ld_s16((((u32)((((u32)((((u32)((0x80151CE8u))))) + (u32)(2) * 1u)))))))) > 0))))
+        if (arg0 == 0 && pp_ld_s16(0x80151CE8u + 2 * 1u) > 0)
             {
                 return arg0;
             }
-        if ((((((s32)(arg0)) == 0)) || ((((s32)(arg0)) == ((s32)(pp_ld_s16((((((u32)((((u32)((((u32)((0x80151CE8u))))) + (u32)(48) * 1u))))) + (u32)(pp_ld_s16((((u32)((((u32)((((u32)((0x80151CE8u))))) + (u32)(2) * 1u))))))) * 80u) + (u32)(arg1) * 2u))))))))
+        if (arg0 == 0 || arg0 == pp_ld_s16(0x80151CE8u + 48 * 1u + (u32)pp_ld_s16(0x80151CE8u + 2 * 1u) * 80u + (u32)arg1 * 2u))
             {
-                return ((s16)(((((s32)(pp_ld_u16((((u32)((((u32)((((u32)((0x8012E5E8u))))) + (u32)(((((s32)(arg1)) * 8))) * 1u)))))))) - 1))));
+                return (s16)(pp_ld_u16(0x8012E5E8u + (u32)(arg1 * 8) * 1u) - 1);
             }
-        return ((s16)(((((s32)(arg0)) - 1))));
+        return (s16)(arg0 - 1);
     }
 }
 

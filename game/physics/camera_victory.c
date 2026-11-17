@@ -3,7 +3,7 @@
  *   ROM addr : 0x800C6404   size: 1468 bytes   image: game
  *   source   : SFRush2049-decomp/../tools/port2/vehicle/hand/camera_victory.c : camera_victory  (hand, NOT byte-matched; sliced)
  *   generator: port.py 1.1 (c17a3b7533) + tools/port2/vehicle pre/post-pass
- * Accepted only on oracle behavioural identity (gamecore/wave2/vehicle/test.sh). */
+ * Accepted only on oracle behavioural identity (game/tests/oracle_vehicle/test.sh). */
 #include "pp_rt.h"
 
 static f32 pp_vfloor(f32 f);
@@ -13,9 +13,9 @@ static /* vfloor @ 0x00000000: mechanically ported by port.py */
 f32 pp_vfloor(f32 f)
 {
     {
-        if (((f < 0x0.0p+0f) && (((f32)(pp_f2i_s32(f))) != f)))
+        if (f < 0.0f && (f32)pp_f2i_s32(f) != f)
             {
-                return (f - 0x1.0000000000000p+0f);
+                return f - 1.0f;
             }
         return f;
     }
@@ -41,105 +41,105 @@ void pp_camera_victory(u32 car)
         u32 wv;
         f32 x;
         f32 z;
-        pp_copy((_fp + 0), 0x801174DCu, 48u);
-        (n = (s32)(0));
-        for ((i = (s32)(0)); (i < 4); (i++))
+        pp_copy(_fp + 0, 0x801174DCu, 48u);
+        n = 0;
+        for (i = 0; i < 4; i++)
             {
-                (x = (f32)(pp_vfloor(pp_ld_f32(((u32)((((u32)(((u32)(car) + (u32)((i * 12)) * 1u)) + (u32)(628) * 1u))))))));
-                (z = (f32)(pp_vfloor(pp_ld_f32(((u32)((((u32)(((u32)(car) + (u32)((i * 12)) * 1u)) + (u32)(636) * 1u))))))));
-                (cell = (u32)(pp_call_i(0x800ACA9Cu, "iiii", "handbrake_apply", 4, pp_ai((u32)(pp_ld_u32(((u32)((((u32)(((u32)(car) + (u32)((i * 4)) * 1u)) + (u32)(928) * 1u))))))), pp_ai((u32)(((s16)(pp_f2i_s32(x))))), pp_ai((u32)(((s16)(pp_f2i_s32(z))))), pp_ai((u32)((_fp + 48))))));
-                if ((cell != ((u32)(0))))
+                x = pp_vfloor(pp_ld_f32(car + (u32)(i * 12) * 1u + 628 * 1u));
+                z = pp_vfloor(pp_ld_f32(car + (u32)(i * 12) * 1u + 636 * 1u));
+                cell = pp_call_i(0x800ACA9Cu, "iiii", "handbrake_apply", 4, pp_ai(pp_ld_u32(car + (u32)(i * 4) * 1u + 928 * 1u)), pp_ai((u32)(s16)pp_f2i_s32(x)), pp_ai((u32)(s16)pp_f2i_s32(z)), pp_ai(_fp + 48));
+                if (cell != 0)
                     {
-                        (dup = (s32)(1));
-                        for ((j = (s32)((n - 1))); (j >= 0); (j--))
+                        dup = 1;
+                        for (j = n - 1; j >= 0; j--)
                             {
-                                if (((cell == pp_ld_u32(((_fp + 344) + (u32)(j) * 4u))) && (((s32)(pp_ld_s16((_fp + 48)))) == ((s32)(pp_ld_s16(((_fp + 336) + (u32)(j) * 2u)))))))
+                                if (cell == pp_ld_u32(_fp + 344 + (u32)j * 4u) && pp_ld_s16(_fp + 48) == pp_ld_s16(_fp + 336 + (u32)j * 2u))
                                     {
-                                        (dup = (s32)(0));
+                                        dup = 0;
                                         break;
                                     }
                             }
                         if (dup)
                             {
-                                pp_st_s16(((_fp + 336) + (u32)(n) * 2u), pp_ld_s16((_fp + 48)));
-                                pp_st_u32(((_fp + 344) + (u32)(n) * 4u), cell);
-                                (n++);
+                                pp_st_s16(_fp + 336 + (u32)n * 2u, pp_ld_s16(_fp + 48));
+                                pp_st_u32(_fp + 344 + (u32)n * 4u, cell);
+                                n++;
                             }
                     }
             }
-        (cnt = (s32)(0));
-        for ((k = (s32)(0)); (k < n); (k++))
+        cnt = 0;
+        for (k = 0; k < n; k++)
             {
-                (cell = (u32)(pp_ld_u32(((_fp + 344) + (u32)(k) * 4u))));
-                (t0 = (s32)(((s32)(pp_ld_u16(((u32)((((u32)(((u32)(cell) + (u32)(12) * 1u)) + (u32)((((s32)(pp_ld_s16(((_fp + 336) + (u32)(k) * 2u)))) * 2)) * 1u)))))))));
-                if ((((16 << ((s32)(pp_ld_s16(((_fp + 336) + (u32)(k) * 2u)))))) & ((s32)(pp_ld_u8((cell + (u32)(3) * 1u))))))
+                cell = pp_ld_u32(_fp + 344 + (u32)k * 4u);
+                t0 = pp_ld_u16(cell + 12 * 1u + (u32)(pp_ld_s16(_fp + 336 + (u32)k * 2u) * 2) * 1u);
+                if ((16 << pp_ld_s16(_fp + 336 + (u32)k * 2u)) & pp_ld_u8(cell + 3 * 1u))
                     {
-                        (t0 = (s32)((s32)t0 | (s32)(65536)));
+                        t0 = t0 | 65536;
                     }
-                if ((t0 != 0))
+                if (t0 != 0)
                     {
-                        (src = (u32)(((u32)(pp_ld_u32(0x80152460u)) + (u32)(t0) * 1u)));
-                        (end = (s32)(((s32)(pp_ld_u8(src)))));
-                        pp_call_v(0x800ADCE0u, "iiii", "func_800ADCE0", 4, pp_ai((u32)(((u32)(src) + (u32)(1) * 1u))), pp_ai((u32)(end)), pp_ai((u32)(((_fp + 52) + (u32)(cnt) * 2u))), pp_ai((u32)(0)));
-                        (end = (s32)((s32)end + (s32)(cnt)));
-                        for ((j = (s32)(cnt)); (j < end); (j++))
+                        src = pp_ld_u32(0x80152460u) + (u32)t0 * 1u;
+                        end = pp_ld_u8(src);
+                        pp_call_v(0x800ADCE0u, "iiii", "func_800ADCE0", 4, pp_ai(src + 1 * 1u), pp_ai((u32)end), pp_ai(_fp + 52 + (u32)cnt * 2u), pp_ai(0));
+                        end = end + cnt;
+                        for (j = cnt; j < end; j++)
                             {
-                                (face = (u32)(((u32)(pp_ld_u32(0x801497F8u)) + (u32)((((s32)(pp_ld_u16(((_fp + 52) + (u32)(j) * 2u)))) * 24)) * 1u)));
-                                if ((pp_ld_u32(((_fp + 0) + 0 /*.face*/)) != face))
+                                face = pp_ld_u32(0x801497F8u) + (u32)(pp_ld_u16(_fp + 52 + (u32)j * 2u) * 24) * 1u;
+                                if (pp_ld_u32(_fp + 0 + 0 /*.face*/) != face)
                                     {
-                                        if ((((!((((s32)(pp_ld_u16(((u32)(face))))) & 16384))) && (!((((s32)(pp_ld_u16(((u32)(face))))) & 8192)))) && (((((s32)(pp_ld_u16(((u32)(face))))) & 15)) != 15)))
+                                        if (!(pp_ld_u16(face) & 16384) && !(pp_ld_u16(face) & 8192) && (pp_ld_u16(face) & 15) != 15)
                                             {
-                                                pp_call_v(0x800C5644u, "iii", "camera_play_script", 3, pp_ai((u32)(car)), pp_ai((u32)(face)), pp_ai((u32)((_fp + 0))));
-                                                ({ u32 _t1 = ((u32)(face)); pp_st_u16(_t1, (u16)((s32)pp_ld_u16(_t1) | (s32)(16384))); });
+                                                pp_call_v(0x800C5644u, "iii", "camera_play_script", 3, pp_ai(car), pp_ai(face), pp_ai(_fp + 0));
+                                                pp_st_u16(face, (u16)(pp_ld_u16(face) | 16384));
                                             }
                                     }
                             }
-                        (cnt = (s32)(end));
+                        cnt = end;
                     }
             }
-        if ((pp_ld_u32(((_fp + 0) + 0 /*.face*/)) != ((u32)(0))))
+        if (pp_ld_u32(_fp + 0 + 0 /*.face*/) != 0)
             {
-                pp_call_v(0x800C36A0u, "ii", "func_800C36A0", 2, pp_ai((u32)(car)), pp_ai((u32)((_fp + 0))));
+                pp_call_v(0x800C36A0u, "ii", "func_800C36A0", 2, pp_ai(car), pp_ai(_fp + 0));
             }
-        for ((k = (s32)(0)); (k < cnt); (k++))
+        for (k = 0; k < cnt; k++)
             {
-                (face = (u32)(((u32)(pp_ld_u32(0x801497F8u)) + (u32)((((s32)(pp_ld_u16(((_fp + 52) + (u32)(k) * 2u)))) * 24)) * 1u)));
-                ({ u32 _t2 = ((u32)(face)); pp_st_u16(_t2, (u16)((s32)pp_ld_u16(_t2) & (s32)(49151))); });
-                if ((((s32)(pp_ld_u16(((u32)(face))))) & 8192))
+                face = pp_ld_u32(0x801497F8u) + (u32)(pp_ld_u16(_fp + 52 + (u32)k * 2u) * 24) * 1u;
+                pp_st_u16(face, (u16)(pp_ld_u16(face) & 49151));
+                if (pp_ld_u16(face) & 8192)
                     {
-                        for ((j = (s32)(0)); (j != 4); (j++))
+                        for (j = 0; j != 4; j++)
                             {
-                                (w = (s32)(((s32)(pp_ld_s8((0x801174C4u + (u32)(j) * 1u))))));
-                                (wv = (u32)(((u32)(car) + (u32)((w * 12)) * 1u)));
-                                pp_st_f32((_fp + 384), 0x1.f400000000000p+7f);
-                                if ((((s32)(((s16)pp_call_i(0x800C3AD0u, "iiiiiiif", "func_800C3AD0", 8, pp_ai((u32)(face)), pp_ai((u32)(((u32)((((u32)(wv) + (u32)(628) * 1u)))))), pp_ai((u32)(((u32)((((u32)(wv) + (u32)(676) * 1u)))))), pp_ai((u32)((_fp + 360))), pp_ai((u32)((_fp + 384))), pp_ai((u32)((_fp + 388))), pp_ai((u32)(((_fp + 0) + 4 /*.buf*/))), pp_af((-0x1.4000000000000p+2f)))))) != 0))
+                                w = pp_ld_s8(0x801174C4u + (u32)j * 1u);
+                                wv = car + (u32)(w * 12) * 1u;
+                                pp_st_f32(_fp + 384, 2.5e2f);
+                                if ((s16)pp_call_i(0x800C3AD0u, "iiiiiiif", "func_800C3AD0", 8, pp_ai(face), pp_ai(wv + 628 * 1u), pp_ai(wv + 676 * 1u), pp_ai(_fp + 360), pp_ai(_fp + 384), pp_ai(_fp + 388), pp_ai(_fp + 0 + 4 /*.buf*/), pp_af(-5.0f)) != 0)
                                     {
-                                        pp_call_v(0x800AD128u, "iiiiif", "steering_sensitivity", 6, pp_ai((u32)(face)), pp_ai((u32)(pp_ld_u16((_fp + 388)))), pp_ai((u32)(((u32)((((u32)(((u32)(car) + (u32)((j * 12)) * 1u)) + (u32)(628) * 1u)))))), pp_ai((u32)((_fp + 360))), pp_ai((u32)(((_fp + 0) + 4 /*.buf*/))), pp_af(0x0.0p+0f));
-                                        pp_st_f32((_fp + 384), pp_ld_f32(((_fp + 360) + (u32)(1) * 4u)));
-                                        if (((!((pp_ld_f32(((_fp + 360) + (u32)(1) * 4u)) < (-0x1.4000000000000p+2f)))) && (!((0x0.0p+0f <= pp_ld_f32(((_fp + 360) + (u32)(1) * 4u)))))))
+                                        pp_call_v(0x800AD128u, "iiiiif", "steering_sensitivity", 6, pp_ai(face), pp_ai(pp_ld_u16(_fp + 388)), pp_ai(car + (u32)(j * 12) * 1u + 628 * 1u), pp_ai(_fp + 360), pp_ai(_fp + 0 + 4 /*.buf*/), pp_af(0.0f));
+                                        pp_st_f32(_fp + 384, pp_ld_f32(_fp + 360 + 1 * 4u));
+                                        if (!(pp_ld_f32(_fp + 360 + 1 * 4u) < -5.0f) && !(0.0f <= pp_ld_f32(_fp + 360 + 1 * 4u)))
                                             {
-                                                (w = (s32)(((s32)(pp_ld_s8((0x801174C4u + (u32)(j) * 1u))))));
-                                                (wv = (u32)(((u32)(car) + (u32)((w * 12)) * 1u)));
-                                                pp_st_f32(((_fp + 360) + (u32)(0) * 4u), (pp_ld_f32(((u32)((((u32)(wv) + (u32)(628) * 1u))))) - pp_ld_f32(((u32)((((u32)(wv) + (u32)(676) * 1u)))))));
-                                                pp_st_f32(((_fp + 360) + (u32)(1) * 4u), (pp_ld_f32(((u32)((((u32)(wv) + (u32)(632) * 1u))))) - pp_ld_f32(((u32)((((u32)(wv) + (u32)(680) * 1u)))))));
-                                                pp_st_f32(((_fp + 360) + (u32)(2) * 4u), (pp_ld_f32(((u32)((((u32)(wv) + (u32)(636) * 1u))))) - pp_ld_f32(((u32)((((u32)(wv) + (u32)(684) * 1u)))))));
-                                                pp_call_v(0x800A61B0u, "iii", "func_800A61B0", 3, pp_ai((u32)((_fp + 360))), pp_ai((u32)((_fp + 372))), pp_ai((u32)(((_fp + 0) + 4 /*.buf*/))));
-                                                if ((!((0x0.0p+0f <= pp_ld_f32(((_fp + 372) + (u32)(1) * 4u))))))
+                                                w = pp_ld_s8(0x801174C4u + (u32)j * 1u);
+                                                wv = car + (u32)(w * 12) * 1u;
+                                                pp_st_f32(_fp + 360 + 0 * 4u, pp_ld_f32(wv + 628 * 1u) - pp_ld_f32(wv + 676 * 1u));
+                                                pp_st_f32(_fp + 360 + 1 * 4u, pp_ld_f32(wv + 632 * 1u) - pp_ld_f32(wv + 680 * 1u));
+                                                pp_st_f32(_fp + 360 + 2 * 4u, pp_ld_f32(wv + 636 * 1u) - pp_ld_f32(wv + 684 * 1u));
+                                                pp_call_v(0x800A61B0u, "iii", "func_800A61B0", 3, pp_ai(_fp + 360), pp_ai(_fp + 372), pp_ai(_fp + 0 + 4 /*.buf*/));
+                                                if (!(0.0f <= pp_ld_f32(_fp + 372 + 1 * 4u)))
                                                     {
-                                                        pp_st_u32(((_fp + 0) + 0 /*.face*/), face);
-                                                        pp_st_s16(((_fp + 0) + 40 /*.w0*/), ((s16)(j)));
-                                                        pp_st_s16(((_fp + 0) + 42 /*.w1*/), ((s16)(j)));
-                                                        pp_st_f32(((_fp + 0) + 44 /*.depth*/), (-pp_ld_f32((_fp + 384))));
-                                                        pp_call_v(0x800C36A0u, "ii", "func_800C36A0", 2, pp_ai((u32)(car)), pp_ai((u32)((_fp + 0))));
+                                                        pp_st_u32(_fp + 0 + 0 /*.face*/, face);
+                                                        pp_st_s16(_fp + 0 + 40 /*.w0*/, (s16)j);
+                                                        pp_st_s16(_fp + 0 + 42 /*.w1*/, (s16)j);
+                                                        pp_st_f32(_fp + 0 + 44 /*.depth*/, -pp_ld_f32(_fp + 384));
+                                                        pp_call_v(0x800C36A0u, "ii", "func_800C36A0", 2, pp_ai(car), pp_ai(_fp + 0));
                                                     }
                                             }
                                     }
                             }
                     }
             }
-        for ((i = (s32)(0)); (i < 12); (i++))
+        for (i = 0; i < 12; i++)
             {
-                pp_st_f32(((u32)((((u32)(((u32)(car) + (u32)(676) * 1u)) + (u32)((i * 4)) * 1u)))), pp_ld_f32(((u32)((((u32)(((u32)(car) + (u32)(628) * 1u)) + (u32)((i * 4)) * 1u))))));
+                pp_st_f32(car + 676 * 1u + (u32)(i * 4) * 1u, pp_ld_f32(car + 628 * 1u + (u32)(i * 4) * 1u));
             }
     }
 }
@@ -147,7 +147,7 @@ void pp_camera_victory(u32 car)
 PPRet pp_thunk_camera_victory(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_camera_victory((u32)a[0].v.i);
+    pp_camera_victory(a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_camera_victory = { "camera_victory", 0x800C6404u, "i", 'v', 32, pp_thunk_camera_victory, 'g' };

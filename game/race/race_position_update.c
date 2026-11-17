@@ -3,7 +3,7 @@
  *   ROM addr : 0x800BE7BC   size: 484 bytes   image: game
  *   source   : SFRush2049-decomp/cloud/work/frontier/w4c/race_position_update/best.c : race_position_update  (attempt, NOT byte-matched; sliced)
  *   generator: port.py 1.1 (c17a3b7533) + tools/port2/vehicle pre/post-pass
- * Accepted only on oracle behavioural identity (gamecore/wave2/vehicle/test.sh). */
+ * Accepted only on oracle behavioural identity (game/tests/oracle_vehicle/test.sh). */
 #include "pp_rt.h"
 
 void pp_race_position_update(u32 dst, u32 src, s16 maxWidth);
@@ -27,69 +27,69 @@ void pp_race_position_update(u32 dst, u32 src, s16 maxWidth)
         s32 q1;
         s32 q2;
         s32 q3;
-        (width = (s32)(((s32)pp_call_i(0x800B3FA4u, "ii", "object_manager_update", 2, pp_ai((u32)(src)), pp_ai((u32)(((s16)((-1)))))))));
-        if ((((s32)(maxWidth)) >= width))
+        width = (s32)pp_call_i(0x800B3FA4u, "ii", "object_manager_update", 2, pp_ai(src), pp_ai((u32)(s16)-1));
+        if (maxWidth >= width)
             {
-                pp_call_i(0x800BE6A4u, "ii", "func_800BE6A4", 2, pp_ai((u32)(dst)), pp_ai((u32)(src)));
+                pp_call_i(0x800BE6A4u, "ii", "func_800BE6A4", 2, pp_ai(dst), pp_ai(src));
                 return;
             }
-        (wide = (s32)((((s32)(pp_ld_u8(dst))) == 255)));
-        pp_call_i(0x800BE6A4u, "ii", "func_800BE6A4", 2, pp_ai((u32)(dst)), pp_ai((u32)(src)));
-        (len = (s32)(((s32)pp_call_i(0x800BE744u, "i", "func_800BE744", 1, pp_ai((u32)(dst))))));
-        if ((len < 2))
+        wide = pp_ld_u8(dst) == 255;
+        pp_call_i(0x800BE6A4u, "ii", "func_800BE6A4", 2, pp_ai(dst), pp_ai(src));
+        len = (s32)pp_call_i(0x800BE744u, "i", "func_800BE744", 1, pp_ai(dst));
+        if (len < 2)
             {
                 return;
             }
-        (len = (s32)((s32)len - (s32)(2)));
+        len = len - 2;
         if (wide)
             {
-                pp_st_u8(((_fp + 0) + (u32)(0) * 1u), ((u8)(255)));
-                pp_call_i(0x800BE4F0u, "ii", "func_800BE4F0", 2, pp_ai((u32)((_fp + 0))), pp_ai((u32)(((u32)(0x80121DE8u)))));
-                (p = (u32)(((u32)(dst) + (u32)((len * 2)) * 1u)));
-                pp_st_u8(((_fp + 0) + (u32)(7) * 1u), pp_ld_u8((p + (u32)(1) * 1u)));
-                pp_st_u8(((_fp + 0) + (u32)(8) * 1u), pp_ld_u8((p + (u32)(2) * 1u)));
-                pp_st_u8(((_fp + 0) + (u32)(9) * 1u), pp_ld_u8((p + (u32)(3) * 1u)));
-                pp_st_u8(((_fp + 0) + (u32)(10) * 1u), pp_ld_u8((p + (u32)(4) * 1u)));
-                pp_st_u8(((_fp + 0) + (u32)(11) * 1u), ((u8)(0)));
-                pp_st_u8(((_fp + 0) + (u32)(12) * 1u), ((u8)(0)));
-                pp_st_u8((p + (u32)(1) * 1u), ((u8)(0)));
-                pp_st_u8((p + (u32)(2) * 1u), ((u8)(0)));
+                pp_st_u8(_fp + 0 + 0 * 1u, 255);
+                pp_call_i(0x800BE4F0u, "ii", "func_800BE4F0", 2, pp_ai(_fp + 0), pp_ai(0x80121DE8u));
+                p = dst + (u32)(len * 2) * 1u;
+                pp_st_u8(_fp + 0 + 7 * 1u, pp_ld_u8(p + 1 * 1u));
+                pp_st_u8(_fp + 0 + 8 * 1u, pp_ld_u8(p + 2 * 1u));
+                pp_st_u8(_fp + 0 + 9 * 1u, pp_ld_u8(p + 3 * 1u));
+                pp_st_u8(_fp + 0 + 10 * 1u, pp_ld_u8(p + 4 * 1u));
+                pp_st_u8(_fp + 0 + 11 * 1u, 0);
+                pp_st_u8(_fp + 0 + 12 * 1u, 0);
+                pp_st_u8(p + 1 * 1u, 0);
+                pp_st_u8(p + 2 * 1u, 0);
             }
         else
             {
-                pp_call_i(0x800BE6A4u, "ii", "func_800BE6A4", 2, pp_ai((u32)((_fp + 0))), pp_ai((u32)(((u32)(0x80121DE8u)))));
-                (p = (u32)(((u32)(dst) + (u32)(len) * 1u)));
-                pp_call_i(0x800BE4F0u, "ii", "func_800BE4F0", 2, pp_ai((u32)((_fp + 0))), pp_ai((u32)(p)));
-                pp_st_u8(p, ((u8)(0)));
+                pp_call_i(0x800BE6A4u, "ii", "func_800BE6A4", 2, pp_ai(_fp + 0), pp_ai(0x80121DE8u));
+                p = dst + (u32)len * 1u;
+                pp_call_i(0x800BE4F0u, "ii", "func_800BE4F0", 2, pp_ai(_fp + 0), pp_ai(p));
+                pp_st_u8(p, 0);
             }
-        (room = (s32)((((s32)(maxWidth)) - ((s32)pp_call_i(0x800B3FA4u, "ii", "object_manager_update", 2, pp_ai((u32)((_fp + 0))), pp_ai((u32)(((s16)((-1))))))))));
-        (n = (s32)(((len * 0) - 1)));
-        while (((room - ((s32)(pp_ld_s8(0x80149B70u)))) < width))
+        room = maxWidth - (s32)pp_call_i(0x800B3FA4u, "ii", "object_manager_update", 2, pp_ai(_fp + 0), pp_ai((u32)(s16)-1));
+        n = len * 0 - 1;
+        while (room - pp_ld_s8(0x80149B70u) < width)
             {
-                (len--);
+                len--;
                 if (wide)
                     {
-                        pp_st_u8((dst + (u32)(((len * 2) + 1)) * 1u), ((u8)(0)));
-                        pp_st_u8((dst + (u32)(((len * 2) + 2)) * 1u), ((u8)(0)));
+                        pp_st_u8(dst + (u32)(len * 2 + 1) * 1u, 0);
+                        pp_st_u8(dst + (u32)(len * 2 + 2) * 1u, 0);
                     }
                 else
                     {
-                        pp_st_u8((dst + (u32)(len) * 1u), ((u8)(0)));
+                        pp_st_u8(dst + (u32)len * 1u, 0);
                     }
-                if ((len == 0))
+                if (len == 0)
                     {
                         break;
                     }
-                (width = (s32)(((s32)pp_call_i(0x800B3FA4u, "ii", "object_manager_update", 2, pp_ai((u32)(dst)), pp_ai((u32)(((s16)(n))))))));
+                width = (s32)pp_call_i(0x800B3FA4u, "ii", "object_manager_update", 2, pp_ai(dst), pp_ai((u32)(s16)n));
             }
-        pp_call_i(0x800BE4F0u, "ii", "func_800BE4F0", 2, pp_ai((u32)(dst)), pp_ai((u32)((_fp + 0))));
+        pp_call_i(0x800BE4F0u, "ii", "func_800BE4F0", 2, pp_ai(dst), pp_ai(_fp + 0));
     }
 }
 
 PPRet pp_thunk_race_position_update(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_race_position_update((u32)a[0].v.i, (u32)a[1].v.i, (s16)a[2].v.i);
+    pp_race_position_update(a[0].v.i, a[1].v.i, (s16)a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_race_position_update = { "race_position_update", 0x800BE7BCu, "iii", 'v', 32, pp_thunk_race_position_update, 'g' };

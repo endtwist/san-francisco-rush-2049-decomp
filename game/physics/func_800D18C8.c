@@ -4,7 +4,7 @@
  *   subsystem: physics
  *   source   : SFRush2049-decomp/src/blob/groups/frontier_path_D169C/path.c (byte-matched; lock src/blob/groups/frontier_path_D169C/group.json)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800D18C8.c (see docs/058). */
+ * Hand fixes go in game/physics/func_800D18C8.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_800D18C8(s32 index);
@@ -13,9 +13,9 @@ void pp_func_800D18C8(s32 index);
 void pp_func_800D18C8(s32 index)
 {
     {
-        if ((((s32)(pp_ld_s16(0x8014AA14u))) < index))
+        if (pp_ld_s16(0x8014AA14u) < index)
             {
-                pp_st_s16(0x8014AA14u, ((s16)(index)));
+                pp_st_s16(0x8014AA14u, (s16)index);
             }
     }
 }

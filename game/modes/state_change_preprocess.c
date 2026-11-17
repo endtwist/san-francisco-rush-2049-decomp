@@ -4,7 +4,7 @@
  *   subsystem: game_loop
  *   source   : SFRush2049-decomp/src/blob/groups/codex_state_audio_a146/group.c (byte-matched; lock src/blob/groups/codex_state_audio_a146/group.json)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/state_change_preprocess.c (see docs/058). */
+ * Hand fixes go in game/modes/state_change_preprocess.c (see docs/058). */
 #include "pp_rt.h"
 
 static s32 pp_func_80097694(s32 arg0, s8 arg1);
@@ -16,14 +16,14 @@ s32 pp_func_80097694(s32 arg0, s8 arg1)
 {
     {
         s32 i;
-        for ((i = (s32)(0)); (i < 64); (i++))
+        for (i = 0; i < 64; i++)
             {
-                if (((((pp_ld_u32(((0x80156D38u + (u32)(i) * 20u) + 12 /*ResSlot.p0C*/)) != ((u32)(0)))) && ((arg0 == ((s32)(pp_ld_u8(((0x80156D38u + (u32)(i) * 20u) + 6 /*ResSlot.type*/))))))) && ((((((s32)(arg1)) < 0)) || ((((s32)(arg1)) == ((s32)(pp_ld_s8(((0x80156D38u + (u32)(i) * 20u) + 5 /*ResSlot.f5*/))))))))))
+                if (pp_ld_u32(0x80156D38u + (u32)i * 20u + 12 /*ResSlot.p0C*/) != 0 && arg0 == pp_ld_u8(0x80156D38u + (u32)i * 20u + 6 /*ResSlot.type*/) && (arg1 < 0 || arg1 == pp_ld_s8(0x80156D38u + (u32)i * 20u + 5 /*ResSlot.f5*/)))
                     {
                         return i;
                     }
             }
-        return (-1);
+        return -1;
     }
 }
 
@@ -31,9 +31,9 @@ static /* resource_slot_clear @ 0x800C9334: mechanically ported by port.py */
 void pp_resource_slot_clear(s32 id)
 {
     {
-        if ((pp_func_80097694(id, ((s8)((-1)))) < 0))
+        if (pp_func_80097694(id, -1) < 0)
             {
-                pp_call_v(0x8009638Cu, "i", "display_list_alloc", 1, pp_ai((u32)(((s32)pp_call_i(0x80097798u, "iiiii", "audio_frame_sync", 5, pp_ai((u32)(id)), pp_ai((u32)(0)), pp_ai((u32)(0)), pp_ai((u32)(0)), pp_ai((u32)(((u32)(0)))))))));
+                pp_call_v(0x8009638Cu, "i", "display_list_alloc", 1, pp_ai((u32)(s32)pp_call_i(0x80097798u, "iiiii", "audio_frame_sync", 5, pp_ai((u32)id), pp_ai(0), pp_ai(0), pp_ai(0), pp_ai(0))));
             }
     }
 }
@@ -42,28 +42,28 @@ void pp_resource_slot_clear(s32 id)
 void pp_state_change_preprocess(void)
 {
     {
-        u32 state = (u32)(pp_ld_u32(0x801174B4u));
-        if ((state & ((u32)(16384))))
-            pp_call_v(0x800A4AC4u, "i", "wheel_setup_initial", 1, pp_ai((u32)(57)));
+        u32 state = pp_ld_u32(0x801174B4u);
+        if (state & 16384)
+            pp_call_v(0x800A4AC4u, "i", "wheel_setup_initial", 1, pp_ai(57));
         else
-            if ((state & ((u32)(256))))
+            if (state & 256)
                 {
-                    pp_call_v(0x800A4AC4u, "i", "wheel_setup_initial", 1, pp_ai((u32)(56)));
+                    pp_call_v(0x800A4AC4u, "i", "wheel_setup_initial", 1, pp_ai(56));
                     pp_call_v(0x800A5BB8u, "", "tire_compound_set", 0);
                 }
             else
-                if ((state & ((u32)(128))))
-                    pp_call_v(0x800A4AC4u, "i", "wheel_setup_initial", 1, pp_ai((u32)(60)));
+                if (state & 128)
+                    pp_call_v(0x800A4AC4u, "i", "wheel_setup_initial", 1, pp_ai(60));
                 else
-                    if ((state & ((u32)(536870912))))
+                    if (state & 536870912)
                         {
-                            pp_call_v(0x800A4AC4u, "i", "wheel_setup_initial", 1, pp_ai((u32)(55)));
+                            pp_call_v(0x800A4AC4u, "i", "wheel_setup_initial", 1, pp_ai(55));
                             pp_resource_slot_clear(54);
                             pp_resource_slot_clear(58);
                             pp_resource_slot_clear(59);
                         }
                     else
-                        if ((state & ((u32)(268435456))))
+                        if (state & 268435456)
                             pp_call_v(0x800C90E0u, "", "player_cleanup_slots", 0);
     }
 }

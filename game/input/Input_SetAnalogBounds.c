@@ -4,7 +4,7 @@
  *   subsystem: input
  *   source   : SFRush2049-decomp/src/blob/Input_SetAnalogBounds.c (byte-matched; lock src/blob/Input_SetAnalogBounds.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/Input_SetAnalogBounds.c (see docs/058). */
+ * Hand fixes go in game/input/Input_SetAnalogBounds.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_Input_SetAnalogBounds(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
@@ -13,36 +13,36 @@ void pp_Input_SetAnalogBounds(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void pp_Input_SetAnalogBounds(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
 {
     {
-        if ((arg1 < 0))
+        if (arg1 < 0)
             {
-                pp_st_s16((((0x80140BF0u) + (u32)(arg0) * 32u) + 24 /*PadConfig_s.unk18*/), ((s16)(0)));
+                pp_st_s16(0x80140BF0u + (u32)arg0 * 32u + 24 /*PadConfig_s.unk18*/, 0);
             }
         else
             {
-                pp_st_s16((((0x80140BF0u) + (u32)(arg0) * 32u) + 24 /*PadConfig_s.unk18*/), ((s16)(arg1)));
+                pp_st_s16(0x80140BF0u + (u32)arg0 * 32u + 24 /*PadConfig_s.unk18*/, (s16)arg1);
             }
-        if ((arg3 < 0))
+        if (arg3 < 0)
             {
-                pp_st_s16((((0x80140BF0u) + (u32)(arg0) * 32u) + 26 /*PadConfig_s.unk1A*/), ((s16)(0)));
-            }
-        else
-            {
-                pp_st_s16((((0x80140BF0u) + (u32)(arg0) * 32u) + 26 /*PadConfig_s.unk1A*/), ((s16)(arg3)));
-            }
-        if ((arg2 < 0))
-            {
-                pp_st_s16((((0x80140BF0u) + (u32)(arg0) * 32u) + 28 /*PadConfig_s.unk1C*/), ((s16)((((s32)(pp_ld_s16((((0x80140BF0u) + (u32)(arg0) * 32u) + 18 /*PadConfig_s.unk12*/)))) - 1))));
+                pp_st_s16(0x80140BF0u + (u32)arg0 * 32u + 26 /*PadConfig_s.unk1A*/, 0);
             }
         else
             {
-                pp_st_s16((((0x80140BF0u) + (u32)(arg0) * 32u) + 28 /*PadConfig_s.unk1C*/), ((s16)(arg2)));
+                pp_st_s16(0x80140BF0u + (u32)arg0 * 32u + 26 /*PadConfig_s.unk1A*/, (s16)arg3);
             }
-        if ((arg4 < 0))
+        if (arg2 < 0)
             {
-                pp_st_s16((((0x80140BF0u) + (u32)(arg0) * 32u) + 30 /*PadConfig_s.unk1E*/), ((s16)((((s32)(pp_ld_s16((((0x80140BF0u) + (u32)(arg0) * 32u) + 16 /*PadConfig_s.unk10*/)))) - 1))));
+                pp_st_s16(0x80140BF0u + (u32)arg0 * 32u + 28 /*PadConfig_s.unk1C*/, (s16)(pp_ld_s16(0x80140BF0u + (u32)arg0 * 32u + 18 /*PadConfig_s.unk12*/) - 1));
+            }
+        else
+            {
+                pp_st_s16(0x80140BF0u + (u32)arg0 * 32u + 28 /*PadConfig_s.unk1C*/, (s16)arg2);
+            }
+        if (arg4 < 0)
+            {
+                pp_st_s16(0x80140BF0u + (u32)arg0 * 32u + 30 /*PadConfig_s.unk1E*/, (s16)(pp_ld_s16(0x80140BF0u + (u32)arg0 * 32u + 16 /*PadConfig_s.unk10*/) - 1));
                 return;
             }
-        pp_st_s16((((0x80140BF0u) + (u32)(arg0) * 32u) + 30 /*PadConfig_s.unk1E*/), ((s16)(arg4)));
+        pp_st_s16(0x80140BF0u + (u32)arg0 * 32u + 30 /*PadConfig_s.unk1E*/, (s16)arg4);
     }
 }
 

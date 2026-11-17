@@ -1,5 +1,5 @@
 /* ============================================================================
- * gamecore/race/race.h — race logic (checkpoints, laps, placing, finish)
+ * game/race/race.h — race logic (checkpoints, laps, placing, finish)
  *
  * Decompiled from the resident main segment of San Francisco Rush 2049 (USA)
  * (code read from the race RDRAM dump; see docs/043-race-logic.md). Every
@@ -194,7 +194,7 @@ void race_record_init(u32 car, u32 rec);           /* 0x800EC270 */
  * by race_sim_step(), kept for the replay test. */
 void race_clock_tick(void);
 
-/* 0x800E6AF8 the whole per-tick sim step (gamecore/race/sim_step.c,
+/* 0x800E6AF8 the whole per-tick sim step (game/race/sim_step.c,
  * docs/064): clock, speed magnitudes, car controls, local players (timebase,
  * auto clutch, reset request, car update), AI round-robin schedule,
  * players_race_update, 0x800DEC8C. Runs on the mirror; callees via pp_call. */
@@ -209,7 +209,7 @@ void race_sim_step(void);
 f32 race_vec_mag(const f32 v[3]);
 
 /* docs/066 hand ports (mirror-based, callees via pp_call; each validated by
- * gamecore/race/test/oracle_hand.c and registered in ported/hand/race_adapters.c) */
+ * game/race/test/oracle_hand.c and registered in game/race/race_adapters.c) */
 s32  race_branch_remap(s32 node, s32 pos, u32 out_node, u32 out_pos, s32 stop_typed);            /* 0x800D3430 */
 s32  race_branch_map(s32 node, s32 pos, u32 out_node, u32 out_pos, s32 stop_typed, s32 depth);  /* 0x800D2FA8 */
 s32  race_replay_step(s32 player, u32 dt_out);  /* 0x800E5D64 mode-2 replay reader */

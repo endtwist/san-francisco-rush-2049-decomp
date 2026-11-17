@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/func_800A5518.c (byte-matched; lock src/blob/func_800A5518.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800A5518.c (see docs/058). */
+ * Hand fixes go in game/libc/func_800A5518.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_800A5518(s32 arg0, s32 arg1, s32 arg2);
@@ -14,9 +14,9 @@ void pp_func_800A5518(s32 arg0, s32 arg1, s32 arg2)
 {
     {
         u32 temp_v0;
-        (temp_v0 = (u32)(((u32)(((u32)((((u32)(((arg0 * 72))) * 1u + (u32)(((u32)(0x8017A510u)))))))))));
-        pp_st_s32(((u32)((((u32)(((u32)(temp_v0))) + (u32)((0)) * 1u)))), arg1);
-        pp_st_s32(((u32)((((u32)(((u32)(temp_v0))) + (u32)((4)) * 1u)))), arg2);
+        temp_v0 = (u32)(arg0 * 72) * 1u + 0x8017A510u;
+        pp_st_s32(temp_v0 + 0 * 1u, arg1);
+        pp_st_s32(temp_v0 + 4 * 1u, arg2);
     }
 }
 

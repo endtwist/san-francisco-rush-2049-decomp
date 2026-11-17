@@ -1,5 +1,5 @@
 /* ============================================================================
- * gamecore/debugmenu — decompiled MAIN MENU handler + hidden developer bits.
+ * game/debugmenu — decompiled MAIN MENU handler + hidden developer bits.
  * Doc: docs/055-debug-menu-path-editor.md. Validation: test/dm_diff.c.
  *
  * Source of every function: hand decompilation of the ROM disassembly

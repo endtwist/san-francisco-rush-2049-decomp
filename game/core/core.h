@@ -1,5 +1,5 @@
 /* ============================================================================
- * gamecore/core/core.h — platform shim shared by every gamecore subsystem.
+ * game/core/core.h — platform shim shared by every gamecore subsystem.
  *
  * Owner: core workstream (docs/041-gamecore-foundation.md). The names below
  * are STABLE: other subsystems compile against them concurrently. Add, don't

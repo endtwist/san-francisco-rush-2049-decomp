@@ -1,4 +1,4 @@
-/* wave-2 hand port (gamecore/wave2/world/overrides).
+/* wave-2 hand port (game/frontend).
  *   function : time_result_display   ROM addr : 0x800DA174   size: 332 bytes
  *   source   : hand-decompiled from the ROM disassembly; the one transformable
  *              candidate (work/game/ai/time_result_display/base.c) has the wrong body

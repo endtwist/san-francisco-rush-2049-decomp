@@ -1,4 +1,4 @@
-/* gamecore/render/rdl_pack.c — serialise an RdlFrame into one contiguous blob
+/* game/render/rdl_pack.c — serialise an RdlFrame into one contiguous blob
  * for the Metal renderer (RenderHLE RHLEPackedFrame). This is the seam
  * between gamecore (C) and the app (Swift): the app hands the renderer a
  * pointer + length, no JSON, no files, no C header import on the Swift side.

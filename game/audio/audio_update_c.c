@@ -4,7 +4,7 @@
  *   subsystem: audio
  *   source   : SFRush2049-decomp/src/blob/audio_update_c.c (byte-matched; lock src/blob/audio_update_c.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/audio_update_c.c (see docs/058). */
+ * Hand fixes go in game/audio/audio_update_c.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_audio_update_c(void);
@@ -13,8 +13,8 @@ void pp_audio_update_c(void);
 void pp_audio_update_c(void)
 {
     {
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai((u32)(((u32)(0x80149428u)))), pp_ai((u32)(0)), pp_ai((u32)(16u)));
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai((u32)(((u32)(0x8015256Cu)))), pp_ai((u32)(0)), pp_ai((u32)(4u)));
+        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(0x80149428u), pp_ai(0), pp_ai(16u));
+        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(0x8015256Cu), pp_ai(0), pp_ai(4u));
     }
 }
 

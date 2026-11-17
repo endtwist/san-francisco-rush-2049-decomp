@@ -1,7 +1,7 @@
 /* wave-2 port (tools/port2/world/gen.py; transform port.py 1.1 (d2313233b2)).
  *   function : func_800A3724   ROM addr : 0x800A3724   size: 88 bytes
  *   source   : cloud/work/ipa-groups/codex_controller_all_entries_b131/group.c (NOT byte-matched; accepted on ROM-vs-C oracle identity)
- * Hand fixes go in gamecore/wave2/world/overrides/func_800A3724.c. */
+ * Hand fixes go in game/save/func_800A3724.c. */
 #include "pp_rt.h"
 
 void pp_func_800A3724(u8 port);
@@ -10,10 +10,10 @@ void pp_func_800A3724(u8 port);
 void pp_func_800A3724(u8 port)
 {
     {
-        u32 controller = (u32)((0x80144030u + (u32)(port) * 772u));
-        s8 saved = (s8)(pp_ld_s8((controller + 5 /*Controller.saved*/)));
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai((u32)(((u32)(controller)))), pp_ai((u32)(0)), pp_ai((u32)(772u)));
-        pp_st_s8((controller + 5 /*Controller.saved*/), saved);
+        u32 controller = 0x80144030u + port * 772u;
+        s8 saved = pp_ld_s8(controller + 5 /*Controller.saved*/);
+        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(controller), pp_ai(0), pp_ai(772u));
+        pp_st_s8(controller + 5 /*Controller.saved*/, saved);
     }
 }
 

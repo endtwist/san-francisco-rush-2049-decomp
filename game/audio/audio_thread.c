@@ -1,4 +1,4 @@
-/* gamecore/audio/audio_thread.c — host drivers for the audio thread, the AI thread and the
+/* game/audio/audio_thread.c — host drivers for the audio thread, the AI thread and the
  * RSP stage of the MusyX audio task. See audio_thread.h; docs/063 sec. 7.
  *
  * The thread bodies below are the loop bodies of the two decompiled thread entries (the
@@ -11,7 +11,7 @@
 #include "../runtime/pp_rt.h"
 #include "audio_thread.h"
 #include "audio_out.h"
-/* host-shell event post (gamecore/ported/shims, docs/060); declared here: the gamecore
+/* host-shell event post (game/runtime/shims, docs/060); declared here: the gamecore
  * Makefile glob compiles this file without the ported include path */
 s32 pp_shim_post_event(u32 e);
 #include <stdio.h>
@@ -110,9 +110,9 @@ s32 gc_audio_thread_step(void)
             }
             pp_call_v(cb, "i", "audio frame callback", 1, pp_ai(cb));
         }
-        pp_st_f32(CLOCK, (f32)(pp_ld_f32(CLOCK) + pp_ld_f32(CLOCK_INC)));
+        pp_st_f32(CLOCK, pp_ld_f32(CLOCK) + pp_ld_f32(CLOCK_INC));
         if (pp_ld_f32(CLOCK) > 14400.0f)
-            pp_st_f32(CLOCK, (f32)(pp_ld_f32(CLOCK) - 14400.0f));
+            pp_st_f32(CLOCK, pp_ld_f32(CLOCK) - 14400.0f);
         break;
     }
     case 4:
@@ -135,9 +135,9 @@ s32 gc_audio_ai_step(void)
     m = pp_ld_u8(pp_ld_u32(fp));
     if (m == 1) {
         u32 nb = pp_ld_u16(0x80038292u);
-        pp_st_u8(0x80038288u, (u8)pp_rem_s32((s32)pp_ld_u8(0x80038288u) + 1, (s32)nb));
+        pp_st_u8(0x80038288u, (u8)pp_rem_s32(pp_ld_u8(0x80038288u) + 1, (s32)nb));
         pp_call_i(0x8000BE70u, "ii", "osAiSetNextBuffer", 2,
-                  pp_ai(pp_ld_u32(0x80038228u + (u32)pp_ld_u8(0x80038288u) * 4u)), pp_ai(768));
+                  pp_ai(pp_ld_u32(0x80038228u + pp_ld_u8(0x80038288u) * 4u)), pp_ai(768));
     }
     return m;
 }

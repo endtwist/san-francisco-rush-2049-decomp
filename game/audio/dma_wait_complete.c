@@ -23,28 +23,28 @@ void pp_dma_wait_complete(u32 arg)
 {
     PP_FRAME(_fp, 16);
     {
-        pp_st_u32((_fp + 8), ((u32)(0)));
-        pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai((u32)(0x80152788u)), pp_ai((u32)(0x801527A8u)), pp_ai((u32)(8)));
-        pp_call_v(0x800005D4u, "iii", "osScAddClient", 3, pp_ai((u32)(((u32)(0x8002E8E8u)))), pp_ai((u32)((_fp + 0))), pp_ai((u32)(0x80152788u)));
-        pp_st_f32(0x80152748u, 0x0.0p+0f);
+        pp_st_u32(_fp + 8, 0);
+        pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(0x80152788u), pp_ai(0x801527A8u), pp_ai(8));
+        pp_call_v(0x800005D4u, "iii", "osScAddClient", 3, pp_ai(0x8002E8E8u), pp_ai(_fp + 0), pp_ai(0x80152788u));
+        pp_st_f32(0x80152748u, 0.0f);
         while (1)
             {
-                ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(0x80152788u)), pp_ai((u32)(((u32)((_fp + 8))))), pp_ai((u32)(1))));
-                switch (((s32)(pp_ld_s16(pp_ld_u32((_fp + 8))))))
+                (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152788u), pp_ai(_fp + 8), pp_ai(1));
+                switch ((s32)pp_ld_s16(pp_ld_u32(_fp + 8)))
                     {
                         case 1:
-                            if ((pp_ld_u32(0x8011EAA8u) != ((u32)(0))))
+                            if (pp_ld_u32(0x8011EAA8u) != 0)
                                 {
-                                    while (((pp_ld_u32(0x8002AFA0u) != ((u32)(0))) && (pp_ld_u32(0x8002AFA0u) == pp_ld_u32((0x8002E8E8u + 628 /*.cur*/)))))
+                                    while (pp_ld_u32(0x8002AFA0u) != 0 && pp_ld_u32(0x8002AFA0u) == pp_ld_u32(0x8002E8E8u + 628 /*.cur*/))
                                         {
                                             pp_spin();   /* ROM: busy wait while the scheduler's current task is the retrace task; the scheduler thread ends it (docs/118, docs/119) */
                                         }
-                                    pp_call_v((u32)(pp_ld_u32(0x8011EAA8u)), "i", "indirect", 1, pp_ai((u32)(pp_ld_u32(0x8011EAA8u))));
+                                    pp_call_v(pp_ld_u32(0x8011EAA8u), "i", "indirect", 1, pp_ai(pp_ld_u32(0x8011EAA8u)));
                                 }
-                        ({ u32 _t1 = 0x80152748u; pp_st_f32(_t1, (f32)((f32)pp_ld_f32(_t1) + (f32)(pp_ld_f32(0x8002AFB8u)))); });
-                        if ((pp_ld_f32(0x80152748u) > 0x1.c200000000000p+13f))
+                        pp_st_f32(0x80152748u, pp_ld_f32(0x80152748u) + pp_ld_f32(0x8002AFB8u));
+                        if (pp_ld_f32(0x80152748u) > 1.44e4f)
                             {
-                                ({ u32 _t2 = 0x80152748u; pp_st_f32(_t2, (f32)((f32)pp_ld_f32(_t2) - (f32)(0x1.c200000000000p+13f))); });
+                                pp_st_f32(0x80152748u, pp_ld_f32(0x80152748u) - 1.44e4f);
                             }
                         break;
                         case 4:
@@ -58,7 +58,7 @@ void pp_dma_wait_complete(u32 arg)
 PPRet pp_thunk_dma_wait_complete(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_dma_wait_complete((u32)a[0].v.i);
+    pp_dma_wait_complete(a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_dma_wait_complete = { "dma_wait_complete", 0x8008AA40u, "i", 'v', 32, pp_thunk_dma_wait_complete, 'o' };

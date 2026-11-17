@@ -1,4 +1,4 @@
-/* VENDORED COPY (debugmenu workstream) of gamecore/frontend/test/mipsi.c — unmodified except include path. Validation oracle only. */
+/* VENDORED COPY (debugmenu workstream) of game/frontend/test/mipsi.c — unmodified except include path. Validation oracle only. */
 /* Minimal R4300 o32 interpreter — validation oracle only (see mipsi.h). */
 #include "mipsi.h"
 #include <stdio.h>
@@ -35,7 +35,7 @@ static s32 cvt_w(double x, u32 fcr31, int mode_override)
 
 static int fpcmp(double a, double b, u32 cond)
 {
-    int un = (a != a) || (b != b);
+    int un = a != a || b != b;
     int res = 0;
     if (un) res = (cond & 1) != 0;
     else {
@@ -179,7 +179,7 @@ int mipsi_call(Cpu *c, u32 fn, MipsiHook hook, void *ud, long maxsteps)
                 case 0x0E: c->f[FD] = (u32)cvt_w(a, c->fcr31, 2); break;
                 case 0x0F: c->f[FD] = (u32)cvt_w(a, c->fcr31, 3); break;
                 case 0x20: if (dbl) mipsi_setf(c, FD, (f32)a); else { fprintf(stderr, "mipsi: cvt.s.s\n"); return -4; } break;
-                case 0x21: if (!dbl) setd(c, FD, (double)fa); else { fprintf(stderr, "mipsi: cvt.d.d\n"); return -4; } break;
+                case 0x21: if (!dbl) setd(c, FD, fa); else { fprintf(stderr, "mipsi: cvt.d.d\n"); return -4; } break;
                 case 0x24: c->f[FD] = (u32)cvt_w(a, c->fcr31, -1); break;
                 default: fprintf(stderr, "mipsi: unimpl COP1 fmt %X fn %02X at %08X\n", rs, fu, pc); return -4;
                 }

@@ -15,22 +15,22 @@ u32 pp_func_800BDA24(u32 dl)
 {
     {
         u8 op;
-        for (; ; (dl += (u32)(2) * 4u))
+        for (; ; dl += 2 * 4u)
             {
-                (op = (u8)(((u8)((((pp_ld_u32((dl + (u32)(0) * 4u)) & 4278190080u)) >> 24)))));
-                if (((((((((s32)(op)) & 192)) == 64) || (((((s32)(op)) & 192)) == 128)) || (((((s32)(op)) >= 9) && (((s32)(op)) < 64)))) || (((((s32)(op)) >= 192) && (((s32)(op)) < 214)))))
+                op = (u8)((pp_ld_u32(dl + 0 * 4u) & 4278190080u) >> 24);
+                if ((op & 192) == 64 || (op & 192) == 128 || (op >= 9 && op < 64) || (op >= 192 && op < 214))
                     {
                         continue;
                     }
                 else
-                    if ((((s32)(op)) == 253))
+                    if (op == 253)
                         {
-                            return pp_ld_u32((dl + (u32)(1) * 4u));
+                            return pp_ld_u32(dl + 1 * 4u);
                         }
                     else
-                        if ((((s32)(op)) == 223))
+                        if (op == 223)
                             {
-                                return (u32)op;  /* OVERRIDE: ROM returns the stale v0 = op (0xDF) */
+                                return op;  /* OVERRIDE: ROM returns the stale v0 = op (0xDF) */
                             }
                         else
                             {
@@ -43,7 +43,7 @@ u32 pp_func_800BDA24(u32 dl)
 PPRet pp_thunk_func_800BDA24(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_func_800BDA24((u32)a[0].v.i);
+    r.i = pp_func_800BDA24(a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_func_800BDA24 = { "func_800BDA24", 0x800BDA24u, "i", 'i', 32, pp_thunk_func_800BDA24, 'o' };

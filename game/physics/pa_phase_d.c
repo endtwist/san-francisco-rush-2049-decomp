@@ -1,4 +1,4 @@
-/* gamecore/physics/pa_phase_d.c — pipeline phase D, 0x800E1AA0 (400 bytes):
+/* game/physics/pa_phase_d.c — pipeline phase D, 0x800E1AA0 (400 bytes):
  * yaw assist / anti-spin torque on the yaw accumulator car+0x140 (docs/067).
  *
  * Skipped when car flags +0x7D4 & 0x10. Unless both front wheel codes

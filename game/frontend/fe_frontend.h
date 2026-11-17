@@ -1,5 +1,5 @@
 /* ============================================================================
- * gamecore/frontend — app-facing API (what Rush2049-Mac calls).
+ * game/frontend — app-facing API (what Rush2049-Mac calls).
  *
  * The front end runs the ROM's own state machine on the RDRAM mirror:
  *   fe_frontend_frame()  = 0x800FD464 (front-end frame function: state change

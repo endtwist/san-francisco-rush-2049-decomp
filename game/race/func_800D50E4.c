@@ -4,7 +4,7 @@
  *   subsystem: race
  *   source   : SFRush2049-decomp/src/blob/func_800D50E4.c (byte-matched; lock src/blob/func_800D50E4.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800D50E4.c (see docs/058). */
+ * Hand fixes go in game/race/func_800D50E4.c (see docs/058). */
 #include "pp_rt.h"
 
 s32 pp_func_800D50E4(u32 seed);
@@ -13,15 +13,15 @@ s32 pp_func_800D50E4(u32 seed);
 s32 pp_func_800D50E4(u32 seed)
 {
     {
-        pp_st_u32(seed, ((pp_ld_u32(seed) * ((u32)(1103515245))) + ((u32)(12345))));
-        return ((s32)((((pp_ld_u32(seed) >> 16)) & ((u32)(32767)))));
+        pp_st_u32(seed, pp_ld_u32(seed) * 1103515245 + 12345);
+        return (s32)((pp_ld_u32(seed) >> 16) & 32767);
     }
 }
 
 PPRet pp_thunk_func_800D50E4(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)(s32)pp_func_800D50E4((u32)a[0].v.i);
+    r.i = (u32)pp_func_800D50E4(a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_func_800D50E4 = { "func_800D50E4", 0x800D50E4u, "i", 'i', 32, pp_thunk_func_800D50E4, 'g' };

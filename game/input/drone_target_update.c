@@ -3,7 +3,7 @@
  *   ROM addr : 0x800D7E88   size: 496 bytes   image: game
  *   source   : SFRush2049-decomp/cloud/work/near_miss_B79/drone_target_update_do.c : drone_target_update  (attempt, NOT byte-matched; sliced)
  *   generator: port.py 1.1 (c17a3b7533) + tools/port2/vehicle pre/post-pass
- * Accepted only on oracle behavioural identity (gamecore/wave2/vehicle/test.sh). */
+ * Accepted only on oracle behavioural identity (game/tests/oracle_vehicle/test.sh). */
 #include "pp_rt.h"
 
 void pp_drone_target_update(s32 mode);
@@ -15,27 +15,27 @@ void pp_drone_target_update(s32 mode)
         u32 record;
         u32 config;
         s32 i;
-        if ((((s32)(pp_ld_s16(0x8014A108u))) > 0))
+        if (pp_ld_s16(0x8014A108u) > 0)
             {
-                (record = (u32)(0x8014A118u));
+                record = 0x8014A118u;
                 do
                     {
                         if (mode)
-                            (config = (u32)(0x8013C228u));
+                            config = 0x8013C228u;
                         else
-                            (config = (u32)(((0x8013C068u + (u32)(pp_ld_u8((record + 1 /*Player76.selector*/))) * 10u) + 0 /*Bindings10.values*/)));
-                        if (((((s32)(pp_ld_u8((record + 1 /*Player76.selector*/)))) != 5) && ((s32)(pp_ld_s8((0x80139300u + (u32)(pp_ld_u8((record + 1 /*Player76.selector*/))) * 1u))))))
+                            config = 0x8013C068u + pp_ld_u8(record + 1 /*Player76.selector*/) * 10u + 0 /*Bindings10.values*/;
+                        if (pp_ld_u8(record + 1 /*Player76.selector*/) != 5 && pp_ld_s8(0x80139300u + pp_ld_u8(record + 1 /*Player76.selector*/) * 1u))
                             {
-                                pp_st_s8((0x80139300u + (u32)(pp_ld_u8((record + 1 /*Player76.selector*/))) * 1u), ((s8)(0)));
-                                if (pp_ld_u32((record + 72 /*Player76.handle*/)))
-                                    pp_call_v(0x800CCE5Cu, "ii", "func_800CCE5C", 2, pp_ai((u32)(pp_ld_u32((record + 72 /*Player76.handle*/)))), pp_ai((u32)(config)));
-                                if (((!pp_ld_u32((record + 72 /*Player76.handle*/))) || mode))
-                                    pp_call_v(0x800CCE5Cu, "ii", "func_800CCE5C", 2, pp_ai((u32)(((u32)((0x80146150u + (u32)(pp_ld_u8((record + 1 /*Player76.selector*/))) * 4u))))), pp_ai((u32)(config)));
+                                pp_st_s8(0x80139300u + pp_ld_u8(record + 1 /*Player76.selector*/) * 1u, 0);
+                                if (pp_ld_u32(record + 72 /*Player76.handle*/))
+                                    pp_call_v(0x800CCE5Cu, "ii", "func_800CCE5C", 2, pp_ai(pp_ld_u32(record + 72 /*Player76.handle*/)), pp_ai(config));
+                                if (!pp_ld_u32(record + 72 /*Player76.handle*/) || mode)
+                                    pp_call_v(0x800CCE5Cu, "ii", "func_800CCE5C", 2, pp_ai(0x80146150u + pp_ld_u8(record + 1 /*Player76.selector*/) * 4u), pp_ai(config));
                             }
-                        for ((i = (s32)(0)); (i < 10); (i++))
-                            pp_st_u32(((record + 24 /*Player76.bindings*/) + (u32)(i) * 4u), pp_ld_u32((0x801118E4u + (u32)(pp_ld_s8((config + (u32)(i) * 1u))) * 4u)));
+                        for (i = 0; i < 10; i++)
+                            pp_st_u32(record + 24 /*Player76.bindings*/ + (u32)i * 4u, pp_ld_u32(0x801118E4u + (u32)pp_ld_s8(config + (u32)i * 1u) * 4u));
                     }
-                while ((({ u32 _o = record; record += 76u; record; }) < ((u32)(0x8014A118u) + (u32)(((s32)(pp_ld_s16(0x8014A108u)))) * 76u)));
+                while (({ u32 _o = record; record += 76u; record; }) < 0x8014A118u + (u32)(s32)pp_ld_s16(0x8014A108u) * 76u);
             }
     }
 }

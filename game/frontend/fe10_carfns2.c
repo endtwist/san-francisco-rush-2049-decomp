@@ -1,13 +1,13 @@
-/* gamecore/frontend/fe10_carfns2.c — front-end overlay (image A): the car-select
+/* game/frontend/fe10_carfns2.c — front-end overlay (image A): the car-select
  * per-frame function 0x8039EF08 and its overlay callees 0x80390DCC, 0x80390BC0,
  * 0x8039ED20, 0x8039E444, 0x80390A28, hand-ported 1:1 from the ROM disassembly
- * (tools/playable/mdis.py ADDR fn --dump gamecore/frontend/fixtures/car.bin.gz),
+ * (tools/playable/mdis.py ADDR fn --dump game/frontend/fixtures/car.bin.gz),
  * lane fe10 (docs/076). Every ROM store and call is kept, in ROM order; every
  * value is read from the mirror (no ROM data compiled in; float constants of
  * the overlay .rodata read with pp_ld_f32, lui-immediates as literals). Callees
  * that are separate ROM functions (the overlay statics of this file included)
  * are called through pp_call. Registered for image A (origin 'A') by
- * gamecore/ported/hand/fe10_adapters.c (fe10_carfns2_entries[]).
+ * game/frontend/fe10_adapters.c (fe10_carfns2_entries[]).
  *
  * Interfaces (only 0x8039EF08 is called from outside this group; every other
  * function has its callers here, so the implicit inputs are explicit C args):
@@ -744,7 +744,7 @@ void fe_car_frame(void)
                         u32 s2 = 0x8015269Cu, s1p = 0x803BA01Au;
                         do {
                             u32 t0 = pp_ld_u32(s2);
-                            if (t0 == 0 || pp_ld_s16(s1p) != (s32)pp_ld_u8(pp_ld_u32(pp_ld_u32(pp_ld_u32(t0) + 0x28)) + 8)) {
+                            if (t0 == 0 || pp_ld_s16(s1p) != pp_ld_u8(pp_ld_u32(pp_ld_u32(pp_ld_u32(t0) + 0x28)) + 8)) {
                                 s32 v = pp_ld_s16(s1p);
                                 if (v != -1) {
                                     MDL(A((u32)(s32)pp_ld_s8(s7 + 0x9Cu * (u32)k + 12u * (u32)v + 9)), A((u32)k), A(0), A(0), A(0), A(0),
@@ -859,7 +859,7 @@ static const PPPortInfo e_wheels = { "fe_car_wheels", 0x80390A28u, "ii", 'v', 32
  * faulted after a car change; the cause was not this function: 0x800AF5E0 (the node allocator wrapper the car-model
  * builder 0x800B15B4 calls) returned nothing in its generated port, so the car's node handles 0x80139320 + 64 car were 0
  * and the release path's 0x80090228 (CARMDL+2, 1) freed node 0 instead of the car's node, leaving the car's nodes
- * linked to the released model directory. Fixed by gamecore/ported/overrides/save_slot_valid.c (returns v0).
+ * linked to the released model directory. Fixed by game/save/save_slot_valid.c (returns v0).
  * fe10_carfns2_pending[] is kept, empty, for any future held-back entry. */
 const PPPortInfo *const fe10_carfns2_entries[] = { &e_frame, &e_model, &e_snd, &e_tint, &e_stats, &e_wheels, &e_sndrel, NULL };
 const PPPortInfo *const fe10_carfns2_pending[] = { NULL };

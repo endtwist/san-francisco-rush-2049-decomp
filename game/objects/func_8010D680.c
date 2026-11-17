@@ -3,7 +3,7 @@
  *   ROM addr : 0x8010D680   size: 476 bytes   image: game
  *   source   : SFRush2049-decomp/cloud/work/frontier/w6d/func_8010D680/best.c : func_8010D680  (attempt, NOT byte-matched; sliced)
  *   generator: port.py 1.1 (c17a3b7533) + tools/port2/vehicle pre/post-pass
- * Accepted only on oracle behavioural identity (gamecore/wave2/vehicle/test.sh). */
+ * Accepted only on oracle behavioural identity (game/tests/oracle_vehicle/test.sh). */
 #include "pp_rt.h"
 
 void pp_func_8010D680(u32 h, s16 on);
@@ -20,74 +20,74 @@ void pp_func_8010D680(u32 h, s16 on)
         u32 flags;
         s32 i;
         u32 vel;
-        if ((((s32)(on)) == 0))
+        if (on == 0)
             {
-                pp_call_v(0x8009079Cu, "ii", "entity_transform_apply", 2, pp_ai((u32)(((u32)(h)))), pp_ai((u32)(1)));
+                pp_call_v(0x8009079Cu, "ii", "entity_transform_apply", 2, pp_ai(h), pp_ai(1));
                 return;
             }
-        if ((pp_ld_s32(0x801170FCu) != 0))
+        if (pp_ld_s32(0x801170FCu) != 0)
             return;
-        (t = (u32)(pp_ld_u32((h + 12 /*.thing*/))));
-        if ((((s32)(pp_ld_u8((t + 4 /*.flags*/)))) & 2))
+        t = pp_ld_u32(h + 12 /*.thing*/);
+        if (pp_ld_u8(t + 4 /*.flags*/) & 2)
             {
-                (vel = (u32)(pp_ld_u32((t + 108 /*.vel*/))));
-                pp_st_f32(((_fp + 0) + (u32)(0) * 4u), (pp_ld_f32((vel + (u32)(0) * 4u)) * pp_ld_f32(0x8002EB94u)));
-                pp_st_f32(((_fp + 0) + (u32)(1) * 4u), (pp_ld_f32((vel + (u32)(1) * 4u)) * pp_ld_f32(0x8002EB94u)));
-                pp_st_f32(((_fp + 0) + (u32)(2) * 4u), (pp_ld_f32((vel + (u32)(2) * 4u)) * pp_ld_f32(0x8002EB94u)));
-                pp_call_v(0x800D03DCu, "ii", "sound_position_set", 2, pp_ai((u32)(((u32)((_fp + 0))))), pp_ai((u32)(((u32)((t + 20 /*.pos*/))))));
+                vel = pp_ld_u32(t + 108 /*.vel*/);
+                pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(vel + 0 * 4u) * pp_ld_f32(0x8002EB94u));
+                pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(vel + 1 * 4u) * pp_ld_f32(0x8002EB94u));
+                pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(vel + 2 * 4u) * pp_ld_f32(0x8002EB94u));
+                pp_call_v(0x800D03DCu, "ii", "sound_position_set", 2, pp_ai(_fp + 0), pp_ai(t + 20 /*.pos*/));
                 return;
             }
-        (handle = (s32)(pp_ld_s32((t + 12 /*.handle*/))));
-        (flags = (u32)(pp_ld_u32(((0x8012E700u + (u32)(((s16)(handle))) * 68u) + 0 /*.flags*/))));
-        if ((flags & 2147483648u))
+        handle = pp_ld_s32(t + 12 /*.handle*/);
+        flags = pp_ld_u32(0x8012E700u + (u32)(s16)handle * 68u + 0 /*.flags*/);
+        if (flags & 2147483648u)
             {
-                switch (((s32)(pp_ld_s16((t + 80 /*.type*/)))))
+                switch ((s32)pp_ld_s16(t + 80 /*.type*/))
                     {
                         case 350:
-                            (index = (s32)(0));
+                            index = 0;
                         break;
                         case 351:
-                            (index = (s32)(1));
+                            index = 1;
                         break;
                         case 352:
-                            (index = (s32)(2));
+                            index = 2;
                         break;
                         case 355:
-                            (index = (s32)(3));
+                            index = 3;
                         break;
                         case 356:
-                            (index = (s32)(4));
+                            index = 4;
                         break;
                         case 357:
-                            (index = (s32)(5));
+                            index = 5;
                         break;
                         case 358:
-                            (index = (s32)(6));
+                            index = 6;
                         break;
                         case 360:
-                            (index = (s32)(7));
+                            index = 7;
                         break;
                         default:
-                            (index = (s32)((-1)));
+                            index = -1;
                         break;
                     }
-                if ((index != (-1)))
+                if (index != -1)
                     {
-                        for ((i = (s32)(0)); (i < ((s32)(pp_ld_s16(0x8014A108u)))); (i++))
+                        for (i = 0; i < pp_ld_s16(0x8014A108u); i++)
                             {
-                                if ((index == ((s32)(pp_ld_s8(((0x80152818u + (u32)(i) * 952u) + 900 /*.index*/))))))
-                                    (on = (s16)(((s16)(0))));
+                                if (index == pp_ld_s8(0x80152818u + (u32)i * 952u + 900 /*.index*/))
+                                    on = 0;
                             }
                         if (on)
                             {
-                                pp_call_v(0x8008B0D8u, "iii", "model_transform_setup", 3, pp_ai((u32)(handle)), pp_ai((u32)(0)), pp_ai((u32)(15)));
-                                ({ u32 _t1 = (t + 4 /*.flags*/); pp_st_u8(_t1, (u8)((s32)pp_ld_u8(_t1) | (s32)(2))); });
+                                pp_call_v(0x8008B0D8u, "iii", "model_transform_setup", 3, pp_ai((u32)handle), pp_ai(0), pp_ai(15));
+                                pp_st_u8(t + 4 /*.flags*/, (u8)(pp_ld_u8(t + 4 /*.flags*/) | 2));
                             }
                     }
             }
         else
             {
-                pp_call_v(0x8008AE8Cu, "iii", "model_data_load", 3, pp_ai((u32)(handle)), pp_ai((u32)(0)), pp_ai((u32)(15)));
+                pp_call_v(0x8008AE8Cu, "iii", "model_data_load", 3, pp_ai((u32)handle), pp_ai(0), pp_ai(15));
             }
     }
 }
@@ -95,7 +95,7 @@ void pp_func_8010D680(u32 h, s16 on)
 PPRet pp_thunk_func_8010D680(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_func_8010D680((u32)a[0].v.i, (s16)a[1].v.i);
+    pp_func_8010D680(a[0].v.i, (s16)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_func_8010D680 = { "func_8010D680", 0x8010D680u, "ii", 'v', 32, pp_thunk_func_8010D680, 'g' };

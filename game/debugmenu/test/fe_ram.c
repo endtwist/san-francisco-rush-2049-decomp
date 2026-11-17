@@ -1,4 +1,4 @@
-/* VENDORED COPY (debugmenu workstream) of gamecore/frontend/fe_ram.c — unmodified except include path. Validation oracle only. */
+/* VENDORED COPY (debugmenu workstream) of game/frontend/fe_ram.c — unmodified except include path. Validation oracle only. */
 /* RDRAM mirror — see fe_ram.h */
 #include "fe_ram.h"
 #include <stdio.h>

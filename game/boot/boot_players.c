@@ -1,7 +1,7 @@
-/* gamecore/boot/boot_players.c — front-end overlay (image A) functions of the
+/* game/boot/boot_players.c — front-end overlay (image A) functions of the
  * players screen (front-end state 0x20), hand-ported 1:1 from the ROM
  * disassembly (tools/playable/mdis.py ADDR fn --dump
- * gamecore/frontend/fixtures/players.bin.gz) in the boot reach order
+ * game/frontend/fixtures/players.bin.gz) in the boot reach order
  * (docs/072 sec. 5). Registered through boot_overlay_add(.., 1) by
  * boot_frontend_install().
  *
@@ -246,7 +246,7 @@ void fe_players_entry(s32 p)
         copy_ident(r + 0xC);
         u32 str = CI(0x80092E2Cu, "iiii", "string_copy_format", 4, A(pp_ld_u32(0x803B46DCu + pp_ld_u32(r) * 4)), A(0), A(lang()), A(1));
         u32 id = pp_ld_u32(r);
-        u32 fl = (id == 0 || id == 1 || id == 2 || id == 7 || id == 8 || id == 9) ? 0x42000u : 0u;
+        u32 fl = id == 0 || id == 1 || id == 2 || id == 7 || id == 8 || id == 9 ? 0x42000u : 0u;
         u32 h = CI(0x8008E398u, "iiii", "object_create_s16", 4, A(str), A(r + 0xC), A(0xFFFFFFFFu), A(fl));
         pp_st_u32(r + 4, h);
         CV(0x8008E06Cu, "ii", "func_8008E06C", 2, A((u32)(s32)(s16)h), A(fp + 0x4C));
@@ -421,7 +421,7 @@ void fe_players_choose(s32 p)
     if (in & 1) {
         CV(0x800B5FC4u, "i", "resource_type_select", 1, A(in));
         s32 r = pp_ld_s32(rowp);
-        pp_st_u32(rec + 0x48, (r >= 3 && r < 11) ? pp_ld_u32(sel) : 0x80146150u + 4u * (u32)p);
+        pp_st_u32(rec + 0x48, r >= 3 && r < 11 ? pp_ld_u32(sel) : 0x80146150u + 4u * (u32)p);
         pl_refresh();
         pl_entry_update(p, 1);
     } else if (in & 2) {
@@ -753,7 +753,7 @@ screen:
             default:
                 break;
             }
-            pl_draw(fp, (s32)(s8)i);
+            pl_draw(fp, (s8)i);
         }
     }
     CV(0x800D91A0u, "", "func_800D91A0", 0);
@@ -982,7 +982,7 @@ static u32 pl_walk(u32 fpw, u32 t, u32 off, const u32 s2)
         pp_st_u32(fpw, t);
         if (t == 0) return 0;
         u32 v0 = pp_ld_u32(t);
-        if ((s32)pp_ld_u8(pp_ld_u32(pp_ld_u32(v0 + 8)) + 0x10) == pp_ld_s8(s2)) return t;
+        if (pp_ld_u8(pp_ld_u32(pp_ld_u32(v0 + 8)) + 0x10) == pp_ld_s8(s2)) return t;
         t = pp_ld_u32(v0 + off);
     }
 }

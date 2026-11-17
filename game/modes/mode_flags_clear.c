@@ -4,7 +4,7 @@
  *   subsystem: game_loop
  *   source   : SFRush2049-decomp/src/blob/mode_flags_clear.c (byte-matched; lock src/blob/mode_flags_clear.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/mode_flags_clear.c (see docs/058). */
+ * Hand fixes go in game/modes/mode_flags_clear.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_mode_flags_clear(void);
@@ -13,8 +13,8 @@ void pp_mode_flags_clear(void);
 void pp_mode_flags_clear(void)
 {
     {
-        pp_st_u8((0x80110680u + 0 /*.first*/), ((u8)(0)));
-        pp_st_u8((0x80110680u + 1 /*.second*/), ((u8)(0)));
+        pp_st_u8(0x80110680u + 0 /*.first*/, 0);
+        pp_st_u8(0x80110680u + 1 /*.second*/, 0);
         pp_call_v(0x800BADE0u, "", "audio_dsp_process", 0);
     }
 }

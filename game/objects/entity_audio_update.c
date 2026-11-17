@@ -4,7 +4,7 @@
  *   subsystem: audio
  *   source   : SFRush2049-decomp/src/blob/entity_audio_update.c (byte-matched; lock src/blob/entity_audio_update.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/entity_audio_update.c (see docs/058). */
+ * Hand fixes go in game/objects/entity_audio_update.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_entity_audio_update(void);
@@ -16,21 +16,21 @@ void pp_entity_audio_update(void)
         u32 var_v0;
         s32 var_v1;
         pp_call_v(0x800B6024u, "", "audio_occlusion", 0);
-        (var_v0 = (u32)(((u32)(0x8014A118u))));
-        (var_v1 = (s32)(0));
-        if ((((s32)(pp_ld_s16(0x8014A108u))) > 0))
+        var_v0 = 0x8014A118u;
+        var_v1 = 0;
+        if (pp_ld_s16(0x8014A108u) > 0)
             {
                 do
                     {
-                        pp_st_s32(((u32)((((u32)(var_v0) + (u32)(8) * 1u)))), 0);
-                        pp_st_s32(((u32)((((u32)(var_v0) + (u32)(4) * 1u)))), 0);
-                        pp_st_s32(((u32)((((u32)(var_v0) + (u32)(12) * 1u)))), 0);
-                        pp_st_f32(((u32)((((u32)(var_v0) + (u32)(16) * 1u)))), 0x0.0p+0f);
-                        pp_st_f32(((u32)((((u32)(var_v0) + (u32)(20) * 1u)))), 0x0.0p+0f);
-                        (var_v1 = (s32)((s32)var_v1 + (s32)(1)));
-                        (var_v0 += (u32)(76) * 1u);
+                        pp_st_s32(var_v0 + 8 * 1u, 0);
+                        pp_st_s32(var_v0 + 4 * 1u, 0);
+                        pp_st_s32(var_v0 + 12 * 1u, 0);
+                        pp_st_f32(var_v0 + 16 * 1u, 0.0f);
+                        pp_st_f32(var_v0 + 20 * 1u, 0.0f);
+                        var_v1 = var_v1 + 1;
+                        var_v0 += 76 * 1u;
                     }
-                while ((var_v1 < ((s32)(pp_ld_s16(0x8014A108u)))));
+                while (var_v1 < pp_ld_s16(0x8014A108u));
             }
     }
 }

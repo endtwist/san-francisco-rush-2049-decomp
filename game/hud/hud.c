@@ -1,7 +1,7 @@
 /* ============================================================================
- * gamecore/hud/hud.c — hand decomp of three Rush 2049 race-HUD callbacks.
+ * game/hud/hud.c — hand decomp of three Rush 2049 race-HUD callbacks.
  * Source: gamecode.bin disassembly (/tmp/m64ctl/mipsdis.py). Validation
- * artifacts: gamecore/hud/test.sh —
+ * artifacts: game/hud/test.sh —
  *   minimap: byte-exact 64x64x4bpp texture vs RDRAM (Track 1 and Track 4 dumps)
  *   speedo / clock: every text-system call (font, width query, colour,
  *   draw_text x/y/string, depth) vs an exec-breakpoint trace over 361 frames.
@@ -30,7 +30,7 @@ s32 hud_speedo_digits(u32 obj, const HudTextSink* t)
     gc_w32(HUD_A_JUSTIFY_V, 3);
     gc_w32(HUD_A_JUSTIFY, 1);
     /* osRecvMesg/osSendMesg(0x801461D0) text mutex around each set_font: host no-op */
-    s32 font = (gc_rs16(HUD_A_NPLAYERS) == 1) ? 4 : 1;
+    s32 font = gc_rs16(HUD_A_NPLAYERS) == 1 ? 4 : 1;
     t->set_font(t->user, font);
     s32 adv = t->char_width(t->user, '8') + 1;
     for (s32 i = 0; i < gc_rs16(HUD_A_NPLAYERS); i++) {
@@ -46,7 +46,7 @@ s32 hud_speedo_digits(u32 obj, const HudTextSink* t)
         s32 y = gc_rs32(pos + 4);
         char buf[3];
         hud_speed_digits(v, buf);
-        t->set_font(t->user, (gc_rs16(HUD_A_NPLAYERS) == 1) ? 4 : 1);
+        t->set_font(t->user, gc_rs16(HUD_A_NPLAYERS) == 1 ? 4 : 1);
         for (s32 k = 0; k < 3; k++) {
             char s[2] = { 0, 0 };
             u8 c = (u8)buf[k];
@@ -87,14 +87,14 @@ void hud_clock_chars(f32 seconds, char out[9])
 {
     s32 ms = (s32)(seconds * 1000.0f);
     if (ms < 0) ms = 0;
-    out[0] = (char)((ms / 600000) % 6 + '0');
-    out[1] = (char)((ms / 60000) % 10 + '0');
+    out[0] = (char)(ms / 600000 % 6 + '0');
+    out[1] = (char)(ms / 60000 % 10 + '0');
     out[2] = ':';
-    out[3] = (char)((ms / 10000) % 6 + '0');
-    out[4] = (char)((ms / 1000) % 10 + '0');
+    out[3] = (char)(ms / 10000 % 6 + '0');
+    out[4] = (char)(ms / 1000 % 10 + '0');
     out[5] = '.';
-    out[6] = (char)((ms / 100) % 10 + '0');
-    out[7] = (char)((ms / 10) % 10 + '0');
+    out[6] = (char)(ms / 100 % 10 + '0');
+    out[7] = (char)(ms / 10 % 10 + '0');
     out[8] = (char)(ms % 10 + '0');          /* computed but never drawn */
 }
 
@@ -110,7 +110,7 @@ s32 hud_elapsed_time(u32 obj, const HudTextSink* t)
     t->set_depth(t->user, 0.0f);
     gc_w32(HUD_A_JUSTIFY_V, 3);
     gc_w32(HUD_A_JUSTIFY, 1);
-    t->set_font(t->user, (gc_rs16(HUD_A_NPLAYERS) == 1) ? 1 : 2);
+    t->set_font(t->user, gc_rs16(HUD_A_NPLAYERS) == 1 ? 1 : 2);
     s32 w8 = t->char_width(t->user, '8') + 1;
     s8 old = (s8)t->set_spacing(t->user, 0);
     s32 wc = t->char_width(t->user, ':') + 1;
@@ -141,7 +141,7 @@ s32 hud_elapsed_time(u32 obj, const HudTextSink* t)
 s32 hud_minimap_raster(u32 obj)
 {
     s32 n = gc_rs16(HUD_A_NPLAYERS);
-    s8 hide = (n >= 5) ? 1 : (gc_rs8(HUD_A_MAP_ENABLE) == 0);
+    s8 hide = n >= 5 ? 1 : gc_rs8(HUD_A_MAP_ENABLE) == 0;
     if (hide != gc_rs8(obj + HUD_OBJ_HIDDEN)) {
         gc_w8(obj + HUD_OBJ_HIDDEN, (u8)hide);
         GC_STUB("hud_minimap_raster: 0x80094EC8 (element re-apply) not decompiled");
@@ -191,7 +191,7 @@ s32 hud_minimap_raster(u32 obj)
                 if (gc_rs8(HUD_A_MIRROR) == 0) v = w - a0 - 1;
                 u32 b = base + (u32)half(v);
                 u8 o = gc_r8(b);
-                int inner = (col - 2 < a0) && (a0 < col + 2) && (row - 2 < a2) && (a2 < row + 2);
+                int inner = col - 2 < a0 && a0 < col + 2 && row - 2 < a2 && a2 < row + 2;
                 if (inner) {
                     if (v & 1) gc_w8(b, (u8)((o & 0xF0) | 0x0E));
                     else       gc_w8(b, (u8)((o & 0x0F) | 0xE0));

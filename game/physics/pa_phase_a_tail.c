@@ -1,4 +1,4 @@
-/* gamecore/physics/pa_phase_a_tail.c — 0x800CED3C (816 bytes): car-vs-car
+/* game/physics/pa_phase_a_tail.c — 0x800CED3C (816 bytes): car-vs-car
  * contact test, the tail of phase A and called by the sim step for cars not
  * stepped this tick (docs/067). Was "phase_a_tail" (a GC_STUB); the
  * generated port carries the misattributed name menu_audio_settings.

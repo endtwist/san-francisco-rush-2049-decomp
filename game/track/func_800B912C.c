@@ -4,7 +4,7 @@
  *   subsystem: physics
  *   source   : SFRush2049-decomp/src/blob/func_800B912C.c (byte-matched; lock src/blob/func_800B912C.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800B912C.c (see docs/058). */
+ * Hand fixes go in game/track/func_800B912C.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_800B912C(s32 arg0);
@@ -16,10 +16,10 @@ void pp_func_800B912C(s32 arg0)
         pp_st_s32(0x80149818u, 0);
         pp_st_s32(0x80149B80u, 0);
         pp_call_v(0x800B90F8u, "", "func_800B90F8", 0);
-        pp_call_v(0x80096130u, "i", "func_80096130", 1, pp_ai((u32)(pp_ld_s32(0x80143A18u))));
-        pp_call_v(0x80096130u, "i", "func_80096130", 1, pp_ai((u32)(pp_ld_s32(0x80143A20u))));
-        pp_call_v(0x80096130u, "i", "func_80096130", 1, pp_ai((u32)(pp_ld_s32(0x80143A28u))));
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai((u32)(((u32)(0x80143A10u)))), pp_ai((u32)(0)), pp_ai((u32)(44u)));
+        pp_call_v(0x80096130u, "i", "func_80096130", 1, pp_ai((u32)pp_ld_s32(0x80143A18u)));
+        pp_call_v(0x80096130u, "i", "func_80096130", 1, pp_ai((u32)pp_ld_s32(0x80143A20u)));
+        pp_call_v(0x80096130u, "i", "func_80096130", 1, pp_ai((u32)pp_ld_s32(0x80143A28u)));
+        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(0x80143A10u), pp_ai(0), pp_ai(44u));
     }
 }
 

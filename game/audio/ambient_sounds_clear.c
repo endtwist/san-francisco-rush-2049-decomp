@@ -4,7 +4,7 @@
  *   subsystem: audio
  *   source   : SFRush2049-decomp/src/blob/ambient_sounds_clear.c (byte-matched; lock src/blob/ambient_sounds_clear.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/ambient_sounds_clear.c (see docs/058). */
+ * Hand fixes go in game/audio/ambient_sounds_clear.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_ambient_sounds_clear(void);
@@ -15,25 +15,25 @@ void pp_ambient_sounds_clear(void)
     {
         u32 var_s0;
         s32 temp_a0;
-        if ((pp_ld_s32(0x80114624u) != 0))
+        if (pp_ld_s32(0x80114624u) != 0)
             {
-                pp_call_v(0x800B358Cu, "i", "sound_stop", 1, pp_ai((u32)(pp_ld_s32(0x80114624u))));
+                pp_call_v(0x800B358Cu, "i", "sound_stop", 1, pp_ai((u32)pp_ld_s32(0x80114624u)));
                 pp_st_s32(0x80114624u, 0);
             }
         do
             {
-                (var_s0 = (u32)(0x80114628u));
+                var_s0 = 0x80114628u;
                 do
                     {
-                        (temp_a0 = (s32)(pp_ld_s32(var_s0)));
-                        if ((temp_a0 != 0))
+                        temp_a0 = pp_ld_s32(var_s0);
+                        if (temp_a0 != 0)
                             {
-                                pp_call_v(0x8008D0C0u, "i", "func_8008D0C0", 1, pp_ai((u32)(((u32)(temp_a0)))));
+                                pp_call_v(0x8008D0C0u, "i", "func_8008D0C0", 1, pp_ai((u32)temp_a0));
                                 pp_st_s32(var_s0, 0);
                             }
-                        (var_s0 += (u32)(1) * 4u);
+                        var_s0 += 1 * 4u;
                     }
-                while ((var_s0 != (0x80114638u)));
+                while (var_s0 != 0x80114638u);
             }
         while (0);
     }

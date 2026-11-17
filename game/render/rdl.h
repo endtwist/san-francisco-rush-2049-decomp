@@ -1,4 +1,4 @@
-/* gamecore/render/rdl.h — high-level F3DEX2 display-list interpreter
+/* game/render/rdl.h — high-level F3DEX2 display-list interpreter
  * ("RDL" = render draw list). Phase-1 prototype of the renderer lane
  * (docs/065, docs/056 sec. 9 "Graphics: high-level translation").
  *
@@ -114,7 +114,7 @@ enum {
                                 emission is not decompiled yet)              */
     RDL_OBJSRC_DRIVER = 2,   /* supplied by a decompiled draw driver via
                                 RdlParams.objmap (e.g. the track scene-node
-                                LOD select 0x8009C8F0, gamecore/track)       */
+                                LOD select 0x8009C8F0, game/track)       */
     RDL_OBJSRC_EMIT   = 3    /* emission time: the G_DLs the decompiled scene
                                 draw driver (func_8009F058 -> 0x8009DD88 ->
                                 0x8009C8F0) actually emitted this frame,
@@ -256,7 +256,7 @@ void rdl_task_dl(const uint8_t *rdram, uint32_t task, uint32_t *data_ptr, uint32
 
 /* Draw-driver object map for the track scene (docs/044 scene nodes + model
  * tables): every model record reachable from the scene nodes, all levels.
- * Uses the decompiled LOD select's data layout (gamecore/track/track_render.h).
+ * Uses the decompiled LOD select's data layout (game/track/track_render.h).
  * Writes up to `cap` entries, returns the count. rdram is big-endian. */
 uint32_t rdl_driver_track_objmap(const uint8_t *rdram, uint32_t size, RdlObjMapEntry *out, uint32_t cap);
 
@@ -275,7 +275,7 @@ uint32_t rdl_emit_objmap(const uint8_t *rdram, uint32_t size, const uint8_t *dl,
 /* Host view parameters for game-side culling (docs/065 sec. 7, widescreen).
  * The N64 game culls for a 4:3 view in two places: the RSP frustum (G_CULLDL
  * and triangle clip, handled here by RdlParams.clip_x_scale) and the CPU-side
- * per-road-stretch scenery mask (0x8009EBC0, gamecore/track
+ * per-road-stretch scenery mask (0x8009EBC0, game/track
  * trk_scenery_cull(vp, eye, force_all)). Game-side culling ports read this
  * block; the default (aspect 4/3) reproduces the ROM exactly. */
 typedef struct {
@@ -288,7 +288,7 @@ const RdlHostView *rdl_host_view(void);
 void rdl_set_host_view(const RdlHostView *v);
 /* The scenery-mask call the scene walker port makes (rdl_hostcull.c):
  * trk_scenery_cull(vp, eye, force_all) with force_all from the host view
- * (wider than 4:3 and scenery_force_all). Needs gamecore/track at link time.
+ * (wider than 4:3 and scenery_force_all). Needs game/track at link time.
  * Returns the ROM function's stretch ordinal. */
 int rdl_host_scenery_cull(int vp, const float eye[3]);
 /* Same, for a call site that passes the ROM's own force_all argument

@@ -4,7 +4,7 @@
  *   subsystem: render
  *   source   : SFRush2049-decomp/src/blob/set_catchup.c (byte-matched; lock src/blob/set_catchup.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/set_catchup.c (see docs/058). */
+ * Hand fixes go in game/ai/set_catchup.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_set_catchup(u32 arg0);
@@ -13,14 +13,14 @@ void pp_set_catchup(u32 arg0);
 void pp_set_catchup(u32 arg0)
 {
     {
-        pp_call_v(0x800A2990u, "iii", "drone_set_catchup", 3, pp_ai((u32)(arg0)), pp_ai((u32)(0)), pp_ai((u32)(pp_ld_s32(((u32)((((u32)(((u32)(pp_ld_u32(arg0)))) + (u32)((64)) * 1u))))))));
+        pp_call_v(0x800A2990u, "iii", "drone_set_catchup", 3, pp_ai(arg0), pp_ai(0), pp_ai((u32)pp_ld_s32(pp_ld_u32(arg0) + 64 * 1u)));
     }
 }
 
 PPRet pp_thunk_set_catchup(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_set_catchup((u32)a[0].v.i);
+    pp_set_catchup(a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_set_catchup = { "set_catchup", 0x800A2CE4u, "i", 'v', 32, pp_thunk_set_catchup, 'g' };

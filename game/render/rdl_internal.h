@@ -1,4 +1,4 @@
-/* gamecore/render/rdl_internal.h — interpreter state shared by the rdl_*.c
+/* game/render/rdl_internal.h — interpreter state shared by the rdl_*.c
  * files. Not part of the public API. */
 #ifndef GC_RENDER_RDL_INTERNAL_H
 #define GC_RENDER_RDL_INTERNAL_H

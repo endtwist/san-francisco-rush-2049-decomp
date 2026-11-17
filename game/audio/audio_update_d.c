@@ -1,4 +1,4 @@
-/* gamecore/wave2/musyx/overrides/audio_update_d.c — HAND decompilation (wave 2, batch musyx).
+/* game/audio/audio_update_d.c — HAND decompilation (wave 2, batch musyx).
  *   function : audio_update_d   ROM addr 0x800F8754   size 76
  *   why      : the only candidate (work/game/race/audio_update_d/base.c) is an empty stub.
  *              No parameters (ROM live-in: none). Calls func_800F857C with its IPA register

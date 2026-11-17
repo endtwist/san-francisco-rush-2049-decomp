@@ -1,8 +1,8 @@
-/* gamecore/boot/boot_res.c — the cartridge, as the single resources folder
+/* game/boot/boot_res.c — the cartridge, as the single resources folder
  * serves it (docs/074; docs/056 sec. 9 "standalone, no ROM, no snapshots").
  *
  * Every cartridge access of the booted game resolves through the v2 manifest
- * <resources>/data/MANIFEST.txt (gamecore/core gc_res_*, written by the
+ * <resources>/data/MANIFEST.txt (game/core gc_res_*, written by the
  * development-only extractor tools/standalone/extract.py) to a NAMED file:
  *
  *   power-on (IPL3 copy of cartridge 0x1000..)  the boot segment's data sections
@@ -91,7 +91,7 @@ static long load_sections(const char *image, u32 vram, u32 dst, const char *logk
         if (!strcmp(s->kind, "text") || !strcmp(s->kind, "ucode")) {
             pp_zero(at, s->size);                       /* code is not shipped */
         } else if (!strcmp(s->kind, "data") || !strcmp(s->kind, "ipl3")) {
-            if (gc_res_read(s, 0, pp_p(at, s->size), s->size) != (long)s->size)
+            if (gc_res_read(s, 0, pp_p(at, s->size), s->size) != s->size)
                 gc_fatal("boot: resources file data/%s (%s data section at 0x%08X, 0x%X bytes) missing or short",
                          s->file, image, s->vram, s->size);
             ctx();
@@ -168,7 +168,7 @@ long boot_res_load_code(u32 rom, u32 dst)
         boot_res_overlay = rom == pp_ld_u32(OVL_A) ? 1 : rom == pp_ld_u32(OVL_B) ? 2 : 0;
     }
     boot_stats.inflates++;
-    return (long)im->size;
+    return im->size;
 }
 
 /* a decoded resource (raw / lzss / deflate) whose cartridge offset is rom */

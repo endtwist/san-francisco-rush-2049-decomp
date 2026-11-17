@@ -1,4 +1,4 @@
-/* test_hud.c — validation of gamecore/hud (docs/049).
+/* test_hud.c — validation of game/hud (docs/049).
  *  A. hud_minimap_raster: texture bytes == RDRAM texture (Track 1, Track 4 dumps),
  *     element x/y == RDRAM, redraw flag cleared.
  *  B. hud_speedo_digits / hud_elapsed_time: the full sequence of text-system calls
@@ -131,7 +131,7 @@ static int run_frames(const char* who, Fix* st)
         if (!strcmp(who, "speedo")) hud_speedo_digits(0x80146350u, &t);
         else hud_elapsed_time(0x80146A90u, &t);
         frames++;
-        int good = (r.n == nw);
+        int good = r.n == nw;
         for (int k = 0; good && k < nw; k++) good = !strcmp(r.ln[k], want[k]);
         gc_test_checks++;
         if (good) ok++;

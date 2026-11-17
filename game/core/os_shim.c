@@ -167,7 +167,7 @@ int gc_pi_read(u32 romOff, void* dst, u32 size)
             u32 n = r->size - within;
             if (n > size) n = size;
             FILE* f = fopen(r->path, "rb");
-            if (!f || fseek(f, (long)(r->fileOff + within), SEEK_SET) != 0 ||
+            if (!f || fseek(f, r->fileOff + within, SEEK_SET) != 0 ||
                 fread(out, 1, n, f) != n) {
                 if (f) fclose(f);
                 fprintf(stderr, "gamecore PI: cannot read %s for ROM 0x%X\n", r->path, romOff);

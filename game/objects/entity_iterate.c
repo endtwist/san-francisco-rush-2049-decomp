@@ -7,7 +7,7 @@
  *              hit, move pos a quarter of the way toward target (the delta vector is
  *              passed through func_8008E0B8 first, which may rewrite it). Returns 0.
  *   note     : 0.5f goes to input_deadzone_apply as raw bits in $a3 (lui a3,0x3f00).
- * Bar: behavioural identity with the ROM (gamecore/wave2/loop/test.sh oracle). */
+ * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
 #include "pp_rt.h"
 
 s32 pp_entity_iterate(u32 pos, u32 target);
@@ -36,7 +36,7 @@ s32 pp_entity_iterate(u32 pos, u32 target)
 PPRet pp_thunk_entity_iterate(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)(s32)pp_entity_iterate((u32)a[0].v.i, (u32)a[1].v.i);
+    r.i = (u32)pp_entity_iterate(a[0].v.i, a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_entity_iterate = { "entity_iterate", 0x800C69C0u, "ii", 'i', 32, pp_thunk_entity_iterate, 'o' };

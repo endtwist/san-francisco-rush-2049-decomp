@@ -1,4 +1,4 @@
-/* gamecore/race/rf_sound.c — hand decompilation of the car surface-sound layer update
+/* game/race/rf_sound.c — hand decompilation of the car surface-sound layer update
  * 0x800DFBA0 (ROM 0x800DFBA0..0x800E0047, 1 192 B) and its callee 0x800DFB08 (152 B),
  * docs/082 sec. 1.
  *

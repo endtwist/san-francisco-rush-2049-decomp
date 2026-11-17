@@ -4,7 +4,7 @@
  *   subsystem: camera
  *   source   : SFRush2049-decomp/src/blob/func_800BDEB0.c (byte-matched; lock src/blob/func_800BDEB0.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800BDEB0.c (see docs/058). */
+ * Hand fixes go in game/camera/func_800BDEB0.c (see docs/058). */
 #include "pp_rt.h"
 
 s8 pp_func_800BDEB0(void);

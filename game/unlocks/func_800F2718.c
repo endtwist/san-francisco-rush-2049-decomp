@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/groups/func_800F2718_grp/func_800F2718.c (byte-matched; lock src/blob/groups/func_800F2718_grp/group.json)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800F2718.c (see docs/058). */
+ * Hand fixes go in game/unlocks/func_800F2718.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_800F2718(void);
@@ -15,45 +15,45 @@ void pp_func_800F2718(void)
     {
         s32 i;
         s32 done;
-        (done = (s32)(1));
-        for ((i = (s32)(0)); (i < ((s32)(pp_ld_s16(0x8014A108u)))); (i++))
+        done = 1;
+        for (i = 0; i < pp_ld_s16(0x8014A108u); i++)
             {
-                if ((((s32)(pp_ld_s8((0x80142694u + (u32)(i) * 1u)))) == 1))
+                if (pp_ld_s8(0x80142694u + (u32)i * 1u) == 1)
                     {
-                        if ((((pp_ld_s32(((0x8014A118u + (u32)(i) * 76u) + 4 /*.unk04*/)) & 3)) || ((s32)pp_call_i(0x800015BCu, "i", "viDeadlinePassed", 1, pp_ai((u32)(pp_ld_s32(((0x8014A118u + (u32)(i) * 76u) + 4 /*.unk04*/))))))))
+                        if ((pp_ld_s32(0x8014A118u + (u32)i * 76u + 4 /*.unk04*/) & 3) || (s32)pp_call_i(0x800015BCu, "i", "viDeadlinePassed", 1, pp_ai((u32)pp_ld_s32(0x8014A118u + (u32)i * 76u + 4 /*.unk04*/))))
                             {
-                                pp_call_v(0x800B5FC4u, "i", "resource_type_select", 1, pp_ai((u32)(pp_ld_s32(((0x8014A118u + (u32)(i) * 76u) + 4 /*.unk04*/)))));
-                                pp_st_s8((0x80142694u + (u32)(i) * 1u), ((s8)(0)));
+                                pp_call_v(0x800B5FC4u, "i", "resource_type_select", 1, pp_ai((u32)pp_ld_s32(0x8014A118u + (u32)i * 76u + 4 /*.unk04*/)));
+                                pp_st_s8(0x80142694u + (u32)i * 1u, 0);
                             }
                     }
                 else
-                    if ((pp_ld_u32((0x80149418u + (u32)(i) * 4u)) != ((u32)(0))))
+                    if (pp_ld_u32(0x80149418u + (u32)i * 4u) != 0)
                         {
-                            pp_call_v(0x800DC720u, "i", "sound_handles_array_clear", 1, pp_ai((u32)(pp_ld_u32((0x80149418u + (u32)(i) * 4u)))));
-                            pp_st_u32((0x80149418u + (u32)(i) * 4u), ((u32)(0)));
+                            pp_call_v(0x800DC720u, "i", "sound_handles_array_clear", 1, pp_ai(pp_ld_u32(0x80149418u + (u32)i * 4u)));
+                            pp_st_u32(0x80149418u + (u32)i * 4u, 0);
                         }
             }
-        for ((i = (s32)(0)); (i < ((s32)(pp_ld_s16(0x8014A108u)))); (i++))
+        for (i = 0; i < pp_ld_s16(0x8014A108u); i++)
             {
-                if ((((s32)(pp_ld_s8((0x80142694u + (u32)(i) * 1u)))) == 1))
+                if (pp_ld_s8(0x80142694u + (u32)i * 1u) == 1)
                     {
-                        (done = (s32)(0));
+                        done = 0;
                     }
             }
-        if ((done == 1))
+        if (done == 1)
             {
                 if (pp_ld_s8(0x80143CE8u))
                     {
-                        pp_call_v(0x800F1210u, "i", "func_800F1210", 1, pp_ai((u32)(2)));
+                        pp_call_v(0x800F1210u, "i", "func_800F1210", 1, pp_ai(2));
                     }
                 else
-                    if ((((pp_ld_s32(0x8014A110u) == 0) || (pp_ld_s32(0x8014A110u) == 3)) || (pp_ld_s32(0x8014A110u) == 2)))
+                    if (pp_ld_s32(0x8014A110u) == 0 || pp_ld_s32(0x8014A110u) == 3 || pp_ld_s32(0x8014A110u) == 2)
                         {
-                            pp_call_v(0x800F1210u, "i", "func_800F1210", 1, pp_ai((u32)(3)));
+                            pp_call_v(0x800F1210u, "i", "func_800F1210", 1, pp_ai(3));
                         }
                     else
                         {
-                            pp_call_v(0x800F1210u, "i", "func_800F1210", 1, pp_ai((u32)(0)));
+                            pp_call_v(0x800F1210u, "i", "func_800F1210", 1, pp_ai(0));
                         }
             }
     }

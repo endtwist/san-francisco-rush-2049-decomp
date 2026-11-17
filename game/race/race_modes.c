@@ -1,4 +1,4 @@
-/* gamecore/race/race_modes.c — hand decompilations of the race-mode helpers
+/* game/race/race_modes.c — hand decompilations of the race-mode helpers
  * (docs/066 sec. 5).
  *
  * 0x800D169C race_route_progress (556 bytes; ROM 0x800D169C..0x800D18C7, the
@@ -36,7 +36,7 @@ static void progress_max(s32 idx)
 void race_route_progress(void)
 {
     PP_FRAME(fp, 0x68);
-    s32 n = (s32)pp_ld_u16(G_ROUTE_N);
+    s32 n = pp_ld_u16(G_ROUTE_N);
     f32 x = pp_ld_f32(G_REC0_POS), y = pp_ld_f32(G_REC0_POS + 4), z = pp_ld_f32(G_REC0_POS + 8);
     f32 best = pp_ld_f32(G_FAR);
     if (n > 0) {

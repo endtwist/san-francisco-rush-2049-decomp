@@ -19,14 +19,14 @@ s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);
 s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags)
 {
     {
-        return ((s32)pp_call_i(0x8008E26Cu, "iiii", "func_8008E26C", 4, pp_ai((u32)(value)), pp_ai((u32)(data)), pp_ai((u32)(((s16)(index)))), pp_ai((u32)(flags))));
+        return (s32)pp_call_i(0x8008E26Cu, "iiii", "func_8008E26C", 4, pp_ai(value), pp_ai(data), pp_ai((u32)(s16)index), pp_ai(flags));
     }
 }
 
 PPRet pp_thunk_sign_extend_call(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_sign_extend_call((u32)a[0].v.i, (u32)a[1].v.i, (s32)a[2].v.i, (u32)a[3].v.i);
+    r.i = (u32)pp_sign_extend_call(a[0].v.i, a[1].v.i, (s32)a[2].v.i, a[3].v.i);
     return r;
 }
 const PPPortInfo pp_info_sign_extend_call = { "sign_extend_call", 0x8008E398u, "iiii", 'i', 32, pp_thunk_sign_extend_call, 'o' };

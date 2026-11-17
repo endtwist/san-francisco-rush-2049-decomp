@@ -1,4 +1,4 @@
-/* gamecore/ported/shims/pp_shims.h — host shims for the static-image callees
+/* game/runtime/shims/pp_shims.h — host shims for the static-image callees
  * (libc / libm / libultra / scheduler) of the ported library (docs/060).
  *
  * Every entry is keyed by the callee's ROM address, exactly like the port
@@ -8,7 +8,7 @@
  *   'a'  N64-exact shim on the RDRAM mirror (generated from byte-matched C by
  *        gen_shims.py, or handwritten from the disassembly); validated
  *        against the ROM routine in mipsi by shim_oracle.c
- *   'b'  bound to a gamecore/core host service (PI DMA from extracted files,
+ *   'b'  bound to a game/core host service (PI DMA from extracted files,
  *        cache no-ops); the N64-visible part (descriptor fields, completion
  *        message) is on the mirror with ROM semantics
  *   'h'  hardware-only: documented loud no-op (COP0/MI interrupt masks, SI
@@ -51,7 +51,7 @@ int pp_shim_unported_list(u32 *out, int max);
  *   0x80007440 (decomp "osSendMesg", really osJamMesg: insert at head),
  *   0x80007270 osRecvMesg.
  * Host policy for OS_MESG_BLOCK on a full/empty queue (single-threaded, as
- * gamecore/core/os_shim.c): returns -1 and says so once per queue address. */
+ * game/core/os_shim.c): returns -1 and says so once per queue address. */
 s32 pp_shim_mq_send(u32 mq, u32 msg, s32 flag);
 s32 pp_shim_mq_jam(u32 mq, u32 msg, s32 flag);
 s32 pp_shim_mq_recv(u32 mq, u32 msgp, s32 flag);

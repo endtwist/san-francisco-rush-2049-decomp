@@ -1,4 +1,4 @@
-/* gamecore/modes/pak.h — Rush 2049 controller-pak (note) layer (docs/048).
+/* game/modes/pak.h — Rush 2049 controller-pak (note) layer (docs/048).
  *
  * Two halves:
  *  (1) decompiled game functions from the pak manager cluster

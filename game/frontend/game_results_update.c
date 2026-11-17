@@ -9,7 +9,7 @@
  *              fcvt_wrapper / func_800BE6A4 into a stack buffer and upper-cased.
  *              Text positions come from brake_light_update (5th arg = out x/y).
  *   IPA      : slot_state_setup (0x800B4200) takes its argument in $s2.
- * Bar: behavioural identity with the ROM (gamecore/wave2/loop/test.sh oracle). */
+ * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
 #include "pp_rt.h"
 
 static void w2_lock_setup(s32 v)
@@ -82,7 +82,7 @@ void pp_game_results_update(void)
             break;
         }
         default: {
-            u32 s = pp_ld_u32(pp_ld_u32(0x8017A4F0u) + (u32)((s32)pp_ld_s8(0x80146117u) * 4)
+            u32 s = pp_ld_u32(pp_ld_u32(0x8017A4F0u) + (u32)(pp_ld_s8(0x80146117u) * 4)
                               + (u32)pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x50) * 4);
             pp_call_v(0x800BE6A4u, "ii", "func_800BE6A4", 2, pp_ai(buf), pp_ai(s));
             break;
@@ -90,7 +90,7 @@ void pp_game_results_update(void)
         }
         for (u32 p = buf; pp_ld_u8(p) != 0; p++) {
             u8 c = pp_ld_u8(p);
-            pp_st_u8(p, (c >= 0x61 && c < 0x7B) ? (u8)(c ^ 0x20) : c);
+            pp_st_u8(p, c >= 0x61 && c < 0x7B ? (u8)(c ^ 0x20) : c);
         }
         w2_pos(row + 0x130, out);
         x = pp_ld_s16(out) - 0x23; y = pp_ld_s16(out + 2);

@@ -3,7 +3,7 @@
  *   ROM addr : 0x800A501C   size: 240 bytes   image: game
  *   source   : SFRush2049-decomp/src/blob/groups/audio_frame_sync/group.c : suspension_setup  (draft_c, NOT byte-matched; sliced)
  *   generator: port.py 1.1 (c17a3b7533) + tools/port2/vehicle pre/post-pass
- * Accepted only on oracle behavioural identity (gamecore/wave2/vehicle/test.sh). */
+ * Accepted only on oracle behavioural identity (game/tests/oracle_vehicle/test.sh). */
 #include "pp_rt.h"
 
 void pp_suspension_setup(s32 arg0, s32 arg1);
@@ -14,27 +14,27 @@ void pp_suspension_setup(s32 arg0, s32 arg1)
     {
         s32 v;
         u32 r;
-        if ((((s32)pp_call_i(0x80097694u, "ii", "func_80097694", 2, pp_ai((u32)(arg1)), pp_ai((u32)(((s8)((-1))))))) < 0))
+        if ((s32)pp_call_i(0x80097694u, "ii", "func_80097694", 2, pp_ai((u32)arg1), pp_ai((u32)(s8)-1)) < 0)
             {
-                (v = (s32)(((s32)pp_call_i(0x80097694u, "ii", "func_80097694", 2, pp_ai((u32)(arg0)), pp_ai((u32)(((s8)((-1)))))))));
-                if ((v >= 0))
+                v = (s32)pp_call_i(0x80097694u, "ii", "func_80097694", 2, pp_ai((u32)arg0), pp_ai((u32)(s8)-1));
+                if (v >= 0)
                     {
-                        if ((((s32)(pp_ld_s16(0x8002EB70u))) != 0))
+                        if (pp_ld_s16(0x8002EB70u) != 0)
                             {
                                 do
                                     {
                                         pp_spin();   /* ROM: lh / bnel self on the gfx-task count, ended by the scheduler thread (docs/118) */
                                     }
-                                while ((((s32)(pp_ld_s16(0x8002EB70u))) != 0));
+                                while (pp_ld_s16(0x8002EB70u) != 0);
                             }
-                        pp_call_v(0x80096288u, "iii", "func_80096288", 3, pp_ai((u32)(v)), pp_ai((u32)(1)), pp_ai((u32)(1)));
-                        (r = (u32)((0x80156D38u + (u32)(v) * 20u)));
-                        pp_st_s8((r + 0 /*ResSlot.f0*/), ((s8)(0)));
-                        pp_st_s8((r + 1 /*ResSlot.loaded*/), ((s8)(0)));
-                        pp_st_u8((r + 6 /*ResSlot.type*/), ((u8)(arg1)));
-                        pp_st_s8((r + 4 /*ResSlot.f4*/), ((s8)(0)));
-                        pp_call_v(0x800972C4u, "i", "func_800972C4", 1, pp_ai((u32)(v)));
-                        pp_call_v(0x80097164u, "i", "func_80097164", 1, pp_ai((u32)(v)));
+                        pp_call_v(0x80096288u, "iii", "func_80096288", 3, pp_ai((u32)v), pp_ai(1), pp_ai(1));
+                        r = 0x80156D38u + (u32)v * 20u;
+                        pp_st_s8(r + 0 /*ResSlot.f0*/, 0);
+                        pp_st_s8(r + 1 /*ResSlot.loaded*/, 0);
+                        pp_st_u8(r + 6 /*ResSlot.type*/, (u8)arg1);
+                        pp_st_s8(r + 4 /*ResSlot.f4*/, 0);
+                        pp_call_v(0x800972C4u, "i", "func_800972C4", 1, pp_ai((u32)v));
+                        pp_call_v(0x80097164u, "i", "func_80097164", 1, pp_ai((u32)v));
                     }
             }
     }

@@ -4,7 +4,7 @@
  *   subsystem: audio
  *   source   : SFRush2049-decomp/src/blob/groups/slot_sound/group.c (byte-matched; lock src/blob/groups/slot_sound/group.json)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_80096288.c (see docs/058). */
+ * Hand fixes go in game/memory/func_80096288.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_80096288(s32 arg0, s32 arg1, s32 arg2);
@@ -20,8 +20,8 @@ void pp_func_80096288(s32 arg0, s32 arg1, s32 arg2)
         if (arg1)
             {
             }
-        (t = (s32)((!arg2)));
-        if ((arg2 != 0))
+        t = !arg2;
+        if (arg2 != 0)
             {
                 if (t)
                     {

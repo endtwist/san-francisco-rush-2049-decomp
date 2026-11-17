@@ -1,4 +1,4 @@
-/* gamecore/audio/audio_out.h — host audio output bridge (docs/063 sec. 5).
+/* game/audio/audio_out.h — host audio output bridge (docs/063 sec. 5).
  *
  * Producer (game thread): the platform layer calls gc_audio_submit_task() at
  * the point where the game hands a MusyX audio task (OSTask type 2) to the RSP

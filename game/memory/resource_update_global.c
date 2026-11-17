@@ -4,7 +4,7 @@
  *   subsystem: memory_res
  *   source   : SFRush2049-decomp/src/blob/resource_update_global.c (byte-matched; lock src/blob/resource_update_global.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/resource_update_global.c (see docs/058). */
+ * Hand fixes go in game/memory/resource_update_global.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_resource_update_global(void);
@@ -13,7 +13,7 @@ void pp_resource_update_global(void);
 void pp_resource_update_global(void)
 {
     {
-        pp_call_v(0x80096238u, "i", "func_80096238", 1, pp_ai((u32)(pp_ld_s32(0x80151A6Cu))));
+        pp_call_v(0x80096238u, "i", "func_80096238", 1, pp_ai((u32)pp_ld_s32(0x80151A6Cu)));
     }
 }
 

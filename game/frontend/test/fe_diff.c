@@ -1,5 +1,5 @@
 /* ============================================================================
- * Differential validation harness for gamecore/frontend ports.
+ * Differential validation harness for game/frontend ports.
  *
  * For each scenario:
  *   1. load a real RDRAM dump taken by the emulator at that screen

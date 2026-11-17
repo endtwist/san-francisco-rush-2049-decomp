@@ -1,11 +1,11 @@
-/* gamecore/frontend/fe10_plydraw.c — the players-screen draw 0x80394DD8
+/* game/frontend/fe10_plydraw.c — the players-screen draw 0x80394DD8
  * (front-end state 0x20, overlay image A; frame 0xA0, saves only ra: it
  * uses s0..s7 / fp / f20..f30 without saving them, its caller reloads what it
  * needs, so no register effect survives), hand-ported 1:1 from the ROM
  * disassembly (tools/playable/mdis.py 0x80394DD8 fn --dump
- * gamecore/frontend/fixtures/players.bin.gz), lane fedraw (docs/076 sec. 11).
+ * game/frontend/fixtures/players.bin.gz), lane fedraw (docs/076 sec. 11).
  * Called once per player per frame by the players screen 0x8039842C
- * (gamecore/boot/boot_players.c pl_draw). Every value is read from the mirror
+ * (game/boot/boot_players.c pl_draw). Every value is read from the mirror
  * (no ROM data compiled in; only code immediates appear as literals). ROM
  * order of calls and stores is kept; a value stored and reloaded at once (the
  * clamps) is written once, with its final value (same memory).
@@ -231,8 +231,8 @@ void fe_players_draw(u32 arg)
             else {
                 f32 bot = F(K20);
                 if (y < bot - w) al = 0;
-                else if (top < y) al = pp_f2i_u8((f64)(255.0f - ((y - top) * 255.0f) / w));
-                else if (y < bot) al = pp_f2i_u8((f64)(255.0f - ((bot - y) * 255.0f) / w));
+                else if (top < y) al = pp_f2i_u8(255.0f - ((y - top) * 255.0f) / w);
+                else if (y < bot) al = pp_f2i_u8(255.0f - ((bot - y) * 255.0f) / w);
                 else al = 0xFF;
             }
             pp_st_u8(e + 0x3C, al);

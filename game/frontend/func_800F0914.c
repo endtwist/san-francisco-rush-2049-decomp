@@ -11,7 +11,7 @@
  *              -> bias by 2^31, negative -> 0xFFFFFFFF) as w2_f2u(); all arithmetic
  *              single precision (mul.s/div.s/add.s).
  *   IPA      : slot_state_setup (0x800B4200) takes its argument in $s2.
- * Bar: behavioural identity with the ROM (gamecore/wave2/loop/test.sh oracle). */
+ * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
 #include "pp_rt.h"
 
 /* IDO cvt.w.s-based float -> u32 (see header) */
@@ -54,7 +54,7 @@ void pp_func_800F0914(void)
         u32 fmt, secs, ms;
         if (e == -1) {
             seed = w2_rand(seed);
-            pp_st_u32(name, pp_ld_u32(0x801147C8u + (u32)(((s32)((seed >> 16) & 0x7FFF) % 55) * 4)));
+            pp_st_u32(name, pp_ld_u32(0x801147C8u + (u32)((s32)((seed >> 16) & 0x7FFF) % 55 * 4)));
             seed = w2_rand(seed);
             t = t + (f32)((s32)((seed >> 16) & 0x7FFF) % 1000) / 1000.0f;
             secs = w2_f2u(t);
@@ -78,8 +78,8 @@ void pp_func_800F0914(void)
     pp_call_i(0x800B4200u, "i", "slot_state_setup", 1, pp_ai(0xDu));          /* IPA: $s2 */
     pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
     u32 g = 0x8017A4E0u;
-    u32 tab = pp_ld_u32(g + 0x10) + (u32)pp_ld_u16(pp_ld_u32(g + 0xC) + 0x36) * 4u;
-    u32 obj = pp_ld_u32(tab + (u32)((s32)pp_ld_s8(0x801148D0u) * 4));
+    u32 tab = pp_ld_u32(g + 0x10) + pp_ld_u16(pp_ld_u32(g + 0xC) + 0x36) * 4u;
+    u32 obj = pp_ld_u32(tab + (u32)(pp_ld_s8(0x801148D0u) * 4));
     s32 width = (s32)pp_call_i(0x800B3FA4u, "ii", "object_manager_update", 2, pp_ai(obj), pp_ai((u32)-1));
     s32 sum = (s32)pp_call_i(0x800B3F50u, "", "object_bytes_sum_global", 0);
     s32 half = width / 2;

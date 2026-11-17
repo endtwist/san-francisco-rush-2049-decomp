@@ -1,4 +1,4 @@
-/* GENERATED FILE — build output of gamecore/ported/shims/gen_shims.py. DO NOT EDIT.
+/* GENERATED FILE — build output of game/runtime/shims/gen_shims.py. DO NOT EDIT.
  *   function : memset   (libc memset)
  *   ROM addr : 0x80002790   image: static (boot segment, 0x80000400)
  *   source   : SFRush2049-decomp/src/rom/lib_3390.c (byte-matched: PROMOTED, full-ROM SHA-1 gate)
@@ -12,28 +12,28 @@ u32 pp_memset(u32 dest, s32 c, u32 n);
 u32 pp_memset(u32 dest, s32 c, u32 n)
 {
     {
-        u32 p = (u32)(((u32)(dest)));
+        u32 p = dest;
         s32 alignment;
         u32 words;
-        if ((c == 0))
+        if (c == 0)
             {
-                (alignment = (s32)(((s32)((((u32)(p)) & ((u32)(3)))))));
-                while (((n && (alignment > 0)) && (alignment != 4)))
+                alignment = (s32)(p & 3);
+                while (n && alignment > 0 && alignment != 4)
                     {
-                        pp_st_u8((p++), ((u8)(0)));
-                        (alignment++);
-                        (n--);
+                        pp_st_u8(p++, 0);
+                        alignment++;
+                        n--;
                     }
-                (words = (u32)(((u32)(p))));
-                while ((n >= ((u32)(4))))
+                words = p;
+                while (n >= 4)
                     {
-                        pp_st_u32(({ u32 _o = words; words += 4u; _o; }), ((u32)(0)));
-                        (n = (u32)((u32)n - (u32)(((u32)(4)))));
+                        pp_st_u32(({ u32 _o = words; words += 4u; _o; }), 0);
+                        n = n - 4;
                     }
-                (p = (u32)(((u32)(words))));
+                p = words;
             }
-        while (((n--) > ((u32)(0))))
-            pp_st_u8((p++), ((u8)(c)));
+        while (n-- > 0)
+            pp_st_u8(p++, (u8)c);
         return dest;
     }
 }
@@ -41,7 +41,7 @@ u32 pp_memset(u32 dest, s32 c, u32 n)
 PPRet pp_thunk_memset(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_memset((u32)a[0].v.i, (s32)a[1].v.i, (u32)a[2].v.i);
+    r.i = pp_memset(a[0].v.i, (s32)a[1].v.i, a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_memset = { "memset", 0x80002790u, "iii", 'i', 32, pp_thunk_memset, 'g' };

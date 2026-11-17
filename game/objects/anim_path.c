@@ -1,5 +1,5 @@
 /* ============================================================================
- * gamecore/objects/anim_path.c — animated level object updater.
+ * game/objects/anim_path.c — animated level object updater.
  *
  * Found by emulator write-watchpoints on a moving TRAINORG's runtime record
  * (docs/045 §2): writer PCs 0x800C0638 (prev pos), 0x800C0770 (speed),

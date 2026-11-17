@@ -1,4 +1,4 @@
-/* gamecore/wave2/musyx/overrides/func_8001C860.c — HAND decompilation (MusyX 3D emitter).
+/* game/audio/musyx/func_8001C860.c — HAND decompilation (MusyX 3D emitter).
  *   function : func_8001C860   ROM addr 0x8001C860   size 1084
  *   why      : no C anywhere in the matching repo; written from the disassembly
  *              (tools/port2/musyx/mdisasm.py func_8001C860).
@@ -80,12 +80,12 @@ void pp_func_8001C860(u32 e, u32 vol, u32 dop, u32 px, u32 py, u32 pz)
             f32 z = pp_ld_f32(vec + 8);
             if (0.0f <= z) {
                 f32 fr = pp_ld_f32(l + 0x78);
-                zsum = (f32)((f64)zsum + (z < fr ? (f64)(z / fr) : 1.0));
+                zsum = (f32)(zsum + (z < fr ? (f64)(z / fr) : 1.0));
             } else {
                 f32 bk = pp_ld_f32(l + 0x7C);
-                zsum = (f32)((f64)zsum + (-bk < z ? (f64)(z / bk) : -1.0));
+                zsum = (f32)(zsum + (-bk < z ? (f64)(z / bk) : -1.0));
             }
-            if (!((f64)pp_ld_f32(vec) == 0.0 && (f64)pp_ld_f32(vec + 4) == 0.0 && z == 0.0f))
+            if (!(pp_ld_f32(vec) == 0.0 && pp_ld_f32(vec + 4) == 0.0 && z == 0.0f))
                 pp_call_v(0x80024C9Cu, "i", "func_80024C9C", 1, pp_ai(vec));
             ax = ax + pp_ld_f32(vec);
             ay = ay + pp_ld_f32(vec + 4);

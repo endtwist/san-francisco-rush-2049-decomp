@@ -1,4 +1,4 @@
-/* gamecore/physics/pa_pre_sub.c — 0x800E31D4 (248 bytes): automatic gear
+/* game/physics/pa_pre_sub.c — 0x800E31D4 (248 bytes): automatic gear
  * selection, called from the pre-phase 0x800E32CC when car+0xA is set
  * (docs/067). Was "car_pre_sub" (a GC_STUB with a ROM seam) in gamecore.
  *

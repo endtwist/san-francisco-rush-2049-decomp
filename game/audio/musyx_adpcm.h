@@ -1,4 +1,4 @@
-/* gamecore/audio/musyx_adpcm.h — MusyX v1 sample decoding (RSP side).
+/* game/audio/musyx_adpcm.h — MusyX v1 sample decoding (RSP side).
  *
  * Not a CPU function of the game: this is the ADPCM decode the MusyX v1
  * audio microcode (ucode text @0x8002A050, task type 2) performs on the

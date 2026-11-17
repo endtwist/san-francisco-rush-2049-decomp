@@ -1,10 +1,10 @@
-/* gamecore/frontend/fe10_tracksetup.c — front-end overlay (image A): the
+/* game/frontend/fe10_tracksetup.c — front-end overlay (image A): the
  * SELECT TRACK set-up 0x8038DFEC and its overlay callees, hand-ported 1:1 from
  * the ROM disassembly (tools/playable/mdis.py ADDR fn --dump
- * gamecore/frontend/fixtures/track.bin.gz), lane fe10 (docs/076). Every ROM
+ * game/frontend/fixtures/track.bin.gz), lane fe10 (docs/076). Every ROM
  * store and call is kept, in ROM order; every value is read from the mirror
  * (no ROM data compiled in; float constants built by lui are code). Registered
- * for image A (origin 'A') via fe10_tracksetup_entries[] (gamecore/ported/hand/
+ * for image A (origin 'A') via fe10_tracksetup_entries[] (game/frontend/
  * fe10_adapters.c); boot_overlay_install() routes it.
  *
  * Functions:
@@ -71,7 +71,7 @@
 #define KIND   0x803BA8B0u
 #define CAR    0x803BA918u
 
-static s32 lang1(void) { return (s32)(s8)(pp_ld_u8(LANG) - 1); }
+static s32 lang1(void) { return (s8)(pp_ld_u8(LANG) - 1); }
 
 /* 0x8038B834 (frame 0x18; uses s0 without saving it): 0 when the byte
  * 0x803B8314[venue] is 0 or 0x800F7644 (venue) says 0; else the venue is in
@@ -152,7 +152,7 @@ void fe_track_screen_objects(void)
         u32 s = CI(0x80092E2Cu, "iiii", "string_copy_format", 4,
                    A(pp_ld_u32(0x803B6AF0u + 4u * pp_ld_u32(r))), A(0), A((u32)lang1()), A(1));
         u32 kind = pp_ld_u32(r);
-        u32 fl = (kind == 0 || kind == 1 || kind == 2) ? 0x42000u : 0;
+        u32 fl = kind == 0 || kind == 1 || kind == 2 ? 0x42000u : 0;
         /* 0x8008E398 returns the handle (registry 'v' is wrong for this use) */
         u32 h = CI(0x8008E398u, "iiii", "sign_extend_call", 4, A(s), A(m), A(0xFFFFFFFFu), A(fl));
         pp_st_u32(r + 4, h);
@@ -291,7 +291,7 @@ static u32 ribbon(u32 fp, u32 *s0p, u32 s3, f32 f26, f32 f28)
             a0 = n - 1;
             t8 = n - 2;
         }
-        if (s4 < t8) a3 = (s32)((u32)pp_ld_u16(t5) * (u32)(s4 + 2)) / n;
+        if (s4 < t8) a3 = (s32)(pp_ld_u16(t5) * (u32)(s4 + 2)) / n;
         else a3 = -1;
         u32 v1 = pp_ld_u32(t5 + 4);
         u32 a1 = v1 + (u32)s6 * 6u;
@@ -737,7 +737,7 @@ void fe_track_setup(void)
     if (mode == 3) {
         u8 b = pp_ld_u8(0x801543D8u + 5u * (u32)pp_ld_s8(0x80154628u));
         pp_st_u8(VENUE, b);
-        pp_st_s16(SHOWN, (s16)(s8)b);
+        pp_st_s16(SHOWN, (s8)b);
     } else {
         s32 base = mode == 4 ? 14 : mode == 5 ? 0x12 : mode == 6 ? 6 : 0;
         s32 v = (s32)CI(0x800CDC3Cu, "ii", "func_800CDC3C", 2, A(pp_ld_u32(REC0 + 0x48)), A((u32)mode));
@@ -748,7 +748,7 @@ void fe_track_setup(void)
             mode = pp_ld_s32(MODE);
             if (mode == 4) { pp_st_u8(VENUE, 14); pp_st_s16(SHOWN, 14); }
             else if (mode == 5) { pp_st_u8(VENUE, 0x12); pp_st_s16(SHOWN, 0x12); }
-            else if (mode == 6) { pp_st_u8(VENUE, 6); pp_st_s16(SHOWN, (s16)pp_ld_s8(VENUE)); }
+            else if (mode == 6) { pp_st_u8(VENUE, 6); pp_st_s16(SHOWN, pp_ld_s8(VENUE)); }
             else { pp_st_u8(VENUE, 0); pp_st_s16(SHOWN, 0); }
         }
         if (pp_ld_s16(NPL) > 0) {
@@ -812,7 +812,7 @@ void fe_track_setup(void)
             i++;
             pp_st_f32(rec + 4, x);
             s32 w = (s32)((u32)cnt * 100u);
-            if (f20 < (f32)(-(w / 2))) f20 = f20 + (f32)w;
+            if (f20 < (f32)-(w / 2)) f20 = f20 + (f32)w;
         }
     }
     {
@@ -827,7 +827,7 @@ void fe_track_setup(void)
     {
         s32 b = pp_ld_s8(0x80142726u);
         s32 d = b != 0 ? b * 5 : 1;
-        s32 v = (s32)pp_ld_u16(0x803BA220u) + d;
+        s32 v = pp_ld_u16(0x803BA220u) + d;
         if (v < 0) v += 0x800;
         if (v >= 0x800) v -= 0x800;
         pp_st_s16(0x803BA220u, (s16)v);

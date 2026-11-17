@@ -1,4 +1,4 @@
-/* gamecore/physics/pa_phase_e.c — pipeline phase E, 0x800E15A0 (1280 bytes):
+/* game/physics/pa_phase_e.c — pipeline phase E, 0x800E15A0 (1280 bytes):
  * torque sum (docs/067). The upstream "throttle gating" transcription
  * (car_pipeline.c, removed) was wrong: this phase accumulates the torque.
  *

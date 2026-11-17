@@ -4,7 +4,7 @@
  *   subsystem: objects
  *   source   : SFRush2049-decomp/src/blob/visual_objects_update.c (byte-matched; lock src/blob/visual_objects_update.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/visual_objects_update.c (see docs/058). */
+ * Hand fixes go in game/render/visual_objects_update.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_visual_objects_update(s32 action);
@@ -15,13 +15,13 @@ void pp_visual_objects_update(s32 action)
     {
         s32 i;
         u32 node;
-        for ((i = (s32)(0)); (i < 4); (i++))
+        for (i = 0; i < 4; i++)
             {
-                for ((node = (u32)(pp_ld_u32(((0x80144D60u + (u32)(i) * 16u) + 8 /*VisualList.head*/)))); node; (node = (u32)(pp_ld_u32((pp_ld_u32((node + 0 /*VisualNode.body*/)) + 0 /*VisualBody.next*/)))))
+                for (node = pp_ld_u32(0x80144D60u + (u32)i * 16u + 8 /*VisualList.head*/); node; node = pp_ld_u32(pp_ld_u32(node + 0 /*VisualNode.body*/) + 0 /*VisualBody.next*/))
                     {
-                        if (pp_ld_u32((pp_ld_u32((node + 0 /*VisualNode.body*/)) + 72 /*VisualBody.enabled*/)))
+                        if (pp_ld_u32(pp_ld_u32(node + 0 /*VisualNode.body*/) + 72 /*VisualBody.enabled*/))
                             {
-                                ((s32)pp_call_i(0x800A2378u, "ii", "MaxPathZeroControls", 2, pp_ai((u32)(node)), pp_ai((u32)(action))));
+                                (s32)pp_call_i(0x800A2378u, "ii", "MaxPathZeroControls", 2, pp_ai(node), pp_ai((u32)action));
                             }
                     }
             }

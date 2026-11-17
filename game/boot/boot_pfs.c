@@ -1,4 +1,4 @@
-/* gamecore/boot/boot_pfs.c — libultra's Controller Pak file system and Rumble
+/* game/boot/boot_pfs.c — libultra's Controller Pak file system and Rumble
  * Pak code of the ROM, hand-ported from the decomp's byte-matched C
  * (SFRush2049-decomp/src/rom/lib_a810 .. lib_f700, full-ROM SHA-1 gate) and,
  * where the decomp has no C, from the ROM words (__osPfsRWInode,
@@ -105,10 +105,10 @@ static u8 pf_addr_crc(u16 addr)
     u32 crc = 0;
     for (u32 m = 0x400; m; m >>= 1) {
         u32 t = crc << 1;
-        if (addr & m) crc = (t & 0x20) ? (t ^ 0x14) : (t + 1);
-        else crc = (t & 0x20) ? (t ^ 0x15) : t;
+        if (addr & m) crc = (t & 0x20) ? t ^ 0x14 : t + 1;
+        else crc = (t & 0x20) ? t ^ 0x15 : t;
     }
-    for (int i = 0; i < 5; i++) { u32 t = crc << 1; crc = (t & 0x20) ? (t ^ 0x15) : t; }
+    for (int i = 0; i < 5; i++) { u32 t = crc << 1; crc = (t & 0x20) ? t ^ 0x15 : t; }
     return (u8)(crc & 0x1F);
 }
 /* __osContDataCrc 0x8000FAC0 (decomp name: same): CRC-8 (0x85) of 32 bytes;
@@ -807,8 +807,8 @@ static s32 pf_read_write_file(u32 pfs, s32 file_no, u8 flag, s32 offset, s32 siz
     u32 inode = fp, dir = fp + 0x100;
     s32 ret;
     if (file_no >= P_DIRSIZE(pfs) || file_no < 0) return PFS_ERR_INVALID;
-    if (size_in_bytes <= 0 || (size_in_bytes % BLOCKSIZE) != 0) return PFS_ERR_INVALID;
-    if (offset < 0 || (offset % BLOCKSIZE) != 0) return PFS_ERR_INVALID;
+    if (size_in_bytes <= 0 || size_in_bytes % BLOCKSIZE != 0) return PFS_ERR_INVALID;
+    if (offset < 0 || offset % BLOCKSIZE != 0) return PFS_ERR_INVALID;
     if (!(P_STATUS(pfs) & PFS_INITIALIZED)) return PFS_ERR_INVALID;
     if (pf_check_id(pfs) == PFS_ERR_NEW_PACK) return PFS_ERR_NEW_PACK;
     SET_ACTIVEBANK_TO_ZERO(pfs);
@@ -867,7 +867,7 @@ static s32 pf_corrupted_init(u32 pfs, u32 cache)
         for (int i = offset; i < 128; i++) {
             u16 tp = IPAGE(tmp_inode, i);
             if (tp >= (u32)P_ISTART(pfs) && IBANK(tp) != bank) {
-                int n = ((IPG(tp) & 0x7F) / 4) + ((IBANK(tp) % 8) * BLOCKSIZE);
+                int n = (IPG(tp) & 0x7F) / 4 + (IBANK(tp) % 8) * BLOCKSIZE;
                 pp_st_u8(cache + 0x101 + (u32)n, (u8)(pp_ld_u8(cache + 0x101 + (u32)n) | (1 << (bank % 8))));
             }
         }

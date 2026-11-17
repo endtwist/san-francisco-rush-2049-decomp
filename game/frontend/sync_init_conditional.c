@@ -4,7 +4,7 @@
  *   subsystem: game_loop
  *   source   : SFRush2049-decomp/src/blob/sync_init_conditional.c (byte-matched; lock src/blob/sync_init_conditional.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/sync_init_conditional.c (see docs/058). */
+ * Hand fixes go in game/frontend/sync_init_conditional.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_sync_init_conditional(void);
@@ -13,14 +13,14 @@ void pp_sync_init_conditional(void);
 void pp_sync_init_conditional(void)
 {
     {
-        s8 initialized = (s8)(((s8)(1)));
-        if ((!pp_ld_s8(0x801147C0u)))
+        s8 initialized = 1;
+        if (!pp_ld_s8(0x801147C0u))
             {
                 pp_st_s8(0x801147C0u, initialized);
-                pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai((u32)(0x801461D0u)), pp_ai((u32)(0x801461FCu)), pp_ai((u32)(1)));
-                ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(0x801461D0u)), pp_ai((u32)(((u32)(0)))), pp_ai((u32)(0))));
+                pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(0x801461D0u), pp_ai(0x801461FCu), pp_ai(1));
+                (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
             }
-        pp_st_s8(0x80149DA0u, ((s8)((-1))));
+        pp_st_s8(0x80149DA0u, -1);
     }
 }
 

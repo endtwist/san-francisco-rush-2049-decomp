@@ -4,7 +4,7 @@
  *   subsystem: memory_res
  *   source   : SFRush2049-decomp/src/blob/resource_slot_get.c (byte-matched; lock src/blob/resource_slot_get.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/resource_slot_get.c (see docs/058). */
+ * Hand fixes go in game/memory/resource_slot_get.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_resource_slot_get(s32 arg0);
@@ -13,7 +13,7 @@ void pp_resource_slot_get(s32 arg0);
 void pp_resource_slot_get(s32 arg0)
 {
     {
-        ((s32)pp_call_i(0x80097694u, "ii", "func_80097694", 2, pp_ai((u32)(arg0)), pp_ai((u32)(((s8)((-1)))))));
+        (s32)pp_call_i(0x80097694u, "ii", "func_80097694", 2, pp_ai((u32)arg0), pp_ai((u32)(s8)-1));
     }
 }
 

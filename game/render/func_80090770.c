@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/func_80090770.c (byte-matched; lock src/blob/func_80090770.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_80090770.c (see docs/058). */
+ * Hand fixes go in game/render/func_80090770.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_80090770(s16 index, u16 value);
@@ -13,7 +13,7 @@ void pp_func_80090770(s16 index, u16 value);
 void pp_func_80090770(s16 index, u16 value)
 {
     {
-        pp_st_u16(((0x8012E700u + (u32)(index) * 68u) + 20 /*IndexedRecord44.value*/), value);
+        pp_st_u16(0x8012E700u + (u32)index * 68u + 20 /*IndexedRecord44.value*/, value);
     }
 }
 

@@ -450,7 +450,7 @@ static void car_stats_restore(u32 car)
     WF32(car + 0x108, f0);
     WF32(car + 0xFC, f0);
     f2 = BF32(v + 4);
-    f14 = (f2 < f0) ? BF32(car + 0xFC) : f2;
+    f14 = f2 < f0 ? BF32(car + 0xFC) : f2;
     WF32(car + 0x654, sqrtf((f14 * f14 + BF32(v + 8) * BF32(v + 8)) + BF32(v + 0xC) * BF32(v + 0xC)));
 }
 

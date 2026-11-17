@@ -4,7 +4,7 @@
  *   subsystem: render
  *   source   : SFRush2049-decomp/src/blob/func_8008A3E4.c (byte-matched; lock src/blob/func_8008A3E4.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_8008A3E4.c (see docs/058). */
+ * Hand fixes go in game/frontend/func_8008A3E4.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_8008A3E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -15,7 +15,7 @@ void pp_func_8008A3E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
     {
         s32 temp_v0;
         s32 temp_v0_2;
-        if ((arg0 < 0))
+        if (arg0 < 0)
             {
                 pp_st_s32(0x8012E60Cu, 0);
             }
@@ -23,7 +23,7 @@ void pp_func_8008A3E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
             {
                 pp_st_s32(0x8012E60Cu, arg0);
             }
-        if ((arg1 < 0))
+        if (arg1 < 0)
             {
                 pp_st_s32(0x8012E668u, 0);
             }
@@ -31,8 +31,8 @@ void pp_func_8008A3E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
             {
                 pp_st_s32(0x8012E668u, arg1);
             }
-        (temp_v0 = (s32)((pp_ld_s32(0x8002AFC0u) - 1)));
-        if ((temp_v0 < arg2))
+        temp_v0 = pp_ld_s32(0x8002AFC0u) - 1;
+        if (temp_v0 < arg2)
             {
                 pp_st_s32(0x8012E610u, temp_v0);
             }
@@ -40,8 +40,8 @@ void pp_func_8008A3E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
             {
                 pp_st_s32(0x8012E610u, arg2);
             }
-        (temp_v0_2 = (s32)((pp_ld_s32(0x8002AFC4u) - 1)));
-        if ((temp_v0_2 < arg3))
+        temp_v0_2 = pp_ld_s32(0x8002AFC4u) - 1;
+        if (temp_v0_2 < arg3)
             {
                 pp_st_s32(0x8012E674u, temp_v0_2);
                 return;

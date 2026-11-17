@@ -1,4 +1,4 @@
-/* gamecore/race/race_state.c — hand decompilation of the race state handler
+/* game/race/race_state.c — hand decompilation of the race state handler
  * 0x800FBF88 (2,672 bytes, ROM 0x800FBF88..0x800FC9F7; docs/066 sec. 7).
  * The symbol file calls it `countdown` / `state_transition`. It is the game
  * state machine's race phase: it advances the requested state
@@ -148,7 +148,7 @@ static void stunt_end(void)
         s32 n = pp_ld_s16(G_NHUMANS), lim = pp_ld_s32(0x80140AD8u), cnt = 0;
         for (s32 i = 0; i < n; i++) {
             u32 rec = G_PREC + (u32)i * 0x3B8u;
-            if ((s32)pp_ld_u16(pp_ld_u32(rec + 0x380) + 0x40) >= lim) { pp_st_s8(rec + 0x359, 1); cnt++; }
+            if (pp_ld_u16(pp_ld_u32(rec + 0x380) + 0x40) >= lim) { pp_st_s8(rec + 0x359, 1); cnt++; }
         }
         if (cnt == n) over();
         break;
@@ -187,7 +187,7 @@ static void lap_end(void)          /* modes 0, 1, 3: the local players' laps */
 {
     s32 n = pp_ld_s16(G_NHUMANS);
     for (s32 i = 0; i < n; i++)
-        if (pp_ld_s8(G_PREC + (u32)pp_ld_u8(G_INPUT + (u32)i * 0x4Cu) * 0x3B8u + 0xEF) == 0) return;
+        if (pp_ld_s8(G_PREC + pp_ld_u8(G_INPUT + (u32)i * 0x4Cu) * 0x3B8u + 0xEF) == 0) return;
     pp_st_s32(0x80143F10u, 0);
     s32 team = pp_ld_s16(G_TEAM);
     for (s32 i = 0; i < n; i++)

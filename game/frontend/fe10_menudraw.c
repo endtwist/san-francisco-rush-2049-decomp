@@ -1,11 +1,11 @@
-/* gamecore/frontend/fe10_menudraw.c — front-end overlay (image A) UI draw
+/* game/frontend/fe10_menudraw.c — front-end overlay (image A) UI draw
  * callbacks of the CHEATS, SELECT MODE and players screens and the players
  * screen's panel statics, hand-ported 1:1 from the ROM disassembly
- * (tools/playable/mdis.py ADDR fn --dump gamecore/frontend/fixtures/players.bin.gz),
+ * (tools/playable/mdis.py ADDR fn --dump game/frontend/fixtures/players.bin.gz),
  * lane fedraw (docs/076 sec. 11). Every ROM store and call is kept, in ROM
  * order; every value (tables, strings, float constants of the overlay's
  * .rodata) is read from the mirror; only code immediates are literals.
- * Registered for image A (origin 'A') by gamecore/ported/hand/fe10_adapters.c.
+ * Registered for image A (origin 'A') by game/frontend/fe10_adapters.c.
  *
  * Text primitives (all main image): 0x800B65B4 (f12) begin / end text layer,
  * 0x800B42F0 colour, 0x800B74A0 style, 0x800B669C (a0, a1) mode, 0x800B71A0
@@ -210,7 +210,7 @@ static s32 trunc_off(s32 x, f32 k, f32 f22, f32 f24)
     f32 a = k * f22;
     f32 b = a * f24;
     f32 q = b / pp_ld_f32(0x803B5D24u);
-    return pp_f2i_s32((f64)((f32)x - q));
+    return pp_f2i_s32((f32)x - q);
 }
 
 /* the car-object search of rows 3..10 (0x803A82C4 / 0x803A9B9C): first the
@@ -231,7 +231,7 @@ static u32 car_search(u32 head, s32 row, s32 sel, u32 name, u32 cls)
             if (v0 != 0) {
                 u32 m = pp_ld_u32(v0);
                 s32 nb = pp_ld_s8(name);
-                if ((s32)pp_ld_u8(m + 0x10) == nb) {
+                if (pp_ld_u8(m + 0x10) == nb) {
                     s32 d = row - sel;
                     if (d < 0) d = -d;
                     if (d == a2) break;
@@ -253,11 +253,11 @@ static u32 car_search(u32 head, s32 row, s32 sel, u32 name, u32 cls)
         if (v0 != 0) {
             u32 m = pp_ld_u32(v0);
             s32 nb = pp_ld_s8(name);
-            if ((s32)pp_ld_u8(m + 0x10) == nb) {
-                s32 b = (sel < row || pp_ld_s8(cls) < 8) ? 3 : 0xA;
+            if (pp_ld_u8(m + 0x10) == nb) {
+                s32 b = sel < row || pp_ld_s8(cls) < 8 ? 3 : 0xA;
                 s32 d;
-                if (row - b >= 0) d = row - ((sel < row || pp_ld_s8(cls) < 8) ? 3 : 0xA);
-                else d = -(row - ((sel < row || pp_ld_s8(cls) < 8) ? 3 : 0xA));
+                if (row - b >= 0) d = row - (sel < row || pp_ld_s8(cls) < 8 ? 3 : 0xA);
+                else d = -(row - (sel < row || pp_ld_s8(cls) < 8 ? 3 : 0xA));
                 s32 hit = d == a2;
                 a2++;
                 if (hit) break;
@@ -348,7 +348,7 @@ void fe_md_panel(s32 p)
             pp_st_u32(fp + 0x10, fp + 0x70);
             POS((u32)p, blk + 0x3F0, vp, fp + 0x70);
             f32 q = f20 / pp_ld_f32(0x803B5D24u);
-            xa4 = pp_f2i_s32((f64)((f32)pp_ld_s16(fp + 0x70) - q));
+            xa4 = pp_f2i_s32((f32)pp_ld_s16(fp + 0x70) - q);
         }
         u32 lt = pp_ld_u32(TB + 0xC), ls = pp_ld_u32(TB + 0x10);
         u32 base = ls + 4 * (u32)pp_ld_u16(lt + 0x2A);
@@ -422,7 +422,7 @@ void fe_md_panel(s32 p)
         POS((u32)p, blk + 0x3B0, vp, fp + 0x70);
         f32 q = f20 / pp_ld_f32(0x803B5D24u);
         ya8 = pp_ld_s16(fp + 0x72);
-        xa4 = pp_f2i_s32((f64)((f32)pp_ld_s16(fp + 0x70) - q));
+        xa4 = pp_f2i_s32((f32)pp_ld_s16(fp + 0x70) - q);
         STY(pp_ld_s8(sel) == 1 ? 0x16 : 1);
         f32 f0 = pp_ld_f32(blk + 0x388);
         int draw;
@@ -703,14 +703,14 @@ void fe_md_9088(s32 p)
                 pp_st_u32(fp + 0x10, fp + 0x70);
                 POS((u32)p, blk + 0x3B0, vp, fp + 0x70);
                 f32 q = f20 / pp_ld_f32(0x803B5D24u);
-                x104 = pp_f2i_s32((f64)((f32)pp_ld_s16(fp + 0x70) - q));
+                x104 = pp_f2i_s32((f32)pp_ld_s16(fp + 0x70) - q);
             } else if (row == 1) {
                 f32 a = 25.0f * f22;
                 f32 f20 = a * f24;
                 pp_st_u32(fp + 0x10, fp + 0x70);
                 POS((u32)p, blk + 0x3F0, vp, fp + 0x70);
                 f32 q = f20 / pp_ld_f32(0x803B5D24u);
-                x104 = pp_f2i_s32((f64)((f32)pp_ld_s16(fp + 0x70) - q));
+                x104 = pp_f2i_s32((f32)pp_ld_s16(fp + 0x70) - q);
             }
             if (row == 1) {
                 x38b = (s16)x104;
@@ -735,7 +735,7 @@ void fe_md_9088(s32 p)
                 case 5: s7 = pp_ld_u32(t + 0x250); break;
                 default: break;
                 }
-                fpv = pp_f2i_s32((f64)((f32)fpv + f2));
+                fpv = pp_f2i_s32((f32)fpv + f2);
                 STY(0);
                 w = ALIGN(s7, fpv);
                 PRINT(w, y108, s7);

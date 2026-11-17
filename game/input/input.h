@@ -1,11 +1,11 @@
 /* ============================================================================
- * gamecore/input/input.h — Rush 2049 controller path (input thread + game-side
+ * game/input/input.h — Rush 2049 controller path (input thread + game-side
  * latch + per-player binding records + car pedal/steer/gear mapping).
  *
  * Every function here is a hand decomp (tier T1) of N64 code in the main
  * segment, operating on the core RDRAM mirror at the ROM's own addresses
  * (gc_r32/gc_w32 ...), so state layout is byte-exact by construction.
- * Validation: gamecore/input/test.sh (RDRAM replay of an m64hi run with a
+ * Validation: game/input/test.sh (RDRAM replay of an m64hi run with a
  * scripted buttons sequence, docs/049-hud-minimap-input.md).
  *
  * Call order per 60 Hz retrace, as on the N64:

@@ -94,7 +94,7 @@
 /* docs/067: the controller constants and the per-difficulty tables are read
  * from the RDRAM mirror at the ROM's addresses on every use (no ROM-derived
  * value compiled in). The whole AI driver 0x800E4B58 (this block included)
- * is the mirror hand port gamecore/ai/ai_drive.c; this host-struct version
+ * is the mirror hand port game/ai/ai_drive.c; this host-struct version
  * stays for the legacy tests (test_physics.c, test/oracle.c). */
 #define g_speedScale        gc_rf32(0x80124468u)
 #define g_throttleIntGain   gc_rf32(0x8012446Cu)

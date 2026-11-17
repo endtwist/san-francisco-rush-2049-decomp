@@ -1,5 +1,5 @@
 /* ============================================================================
- * gamecore/objects/test_objects.c — frame-by-frame validation of the animated
+ * game/objects/test_objects.c — frame-by-frame validation of the animated
  * object updater against emulator RDRAM.
  *
  * Fixture: fixtures/objseq_r3.bin(.gz) — 660 CONSECUTIVE game frames recorded

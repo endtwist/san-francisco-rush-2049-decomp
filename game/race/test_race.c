@@ -1,9 +1,9 @@
 /* ============================================================================
- * gamecore/race/test_race.c — validation of the decompiled race logic.
+ * game/race/test_race.c — validation of the decompiled race logic.
  *
  * Ground truth: per-frame RDRAM captures of a real 6-car, 3-lap Track 1 race
  * run in mupen64plus (tools/race/emu/m64race.c, doc 043):
- *   fixture  gamecore/race/fixtures/race1_events.fix (every frame pair where a
+ *   fixture  game/race/fixtures/race1_events.fix (every frame pair where a
  *            race output changes + controls; tools/race/make_fixture.py)
  *   full     /tmp/m64-race/trace_race1.bin (all 6,900 frames; optional, SKIP
  *            if missing)

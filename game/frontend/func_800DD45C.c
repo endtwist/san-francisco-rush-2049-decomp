@@ -4,7 +4,7 @@
  *   subsystem: frontend
  *   source   : SFRush2049-decomp/src/blob/func_800DD45C.c (byte-matched; lock src/blob/func_800DD45C.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800DD45C.c (see docs/058). */
+ * Hand fixes go in game/frontend/func_800DD45C.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_800DD45C(s32 arg0);
@@ -14,12 +14,12 @@ void pp_func_800DD45C(s32 arg0)
 {
     {
         s32 i;
-        u32 d = (u32)(((u32)((((u32)((((u32)(0x80153FD8u)))) + (u32)((arg0 * 88)) * 1u)))));
-        for ((i = (s32)(1)); (i >= 0); (i--))
+        u32 d = 0x80153FD8u + (u32)(arg0 * 88) * 1u;
+        for (i = 1; i >= 0; i--)
             {
-                if ((pp_ld_s32(((d + (u32)(i) * 44u) + 20 /*.f14*/)) != 0))
+                if (pp_ld_s32(d + (u32)i * 44u + 20 /*.f14*/) != 0)
                     {
-                        pp_st_s32(((d + (u32)(i) * 44u) + 20 /*.f14*/), 0);
+                        pp_st_s32(d + (u32)i * 44u + 20 /*.f14*/, 0);
                         return;
                     }
             }

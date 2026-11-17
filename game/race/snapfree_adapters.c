@@ -1,6 +1,6 @@
-/* gamecore/ported/hand/snapfree_adapters.c — hand ports on the race-load path
- * (snapfree lane, docs/075): gamecore/race/race_load.c. Registered by the
- * auto-discovery of gamecore/ported/Makefile (hand_snapfree_register()). */
+/* game/race/snapfree_adapters.c — hand ports on the race-load path
+ * (snapfree lane, docs/075): game/race/race_load.c. Registered by the
+ * auto-discovery of game/runtime/Makefile (hand_snapfree_register()). */
 #include "pp_rt.h"
 #include <string.h>
 
@@ -26,7 +26,7 @@ static const PPPortInfo hsi_F6AB8 = { "race_load_ghosts", 0x800F6AB8u, "", 'v', 
 
 /* These two comparators return the strcmp v0 that the indirect call of bsearch
  * 0x80092C58 reads (race_load.c). The registry types them 'i' since the
- * harvest misc overrides gamecore/ported/overrides/pointer_compare_thunk.c and
+ * harvest misc overrides game/libc/pointer_compare_thunk.c and
  * pointer_offset_wrapper.c (docs/080 sec. 6; the generated ports had dropped the
  * result); the hand entries match the registry entry they shadow (regcheck). */
 static const PPPortInfo hsi_9508C = { "race_load_cmp_name", 0x8009508Cu, "ii", 'i', 32, hs_cmp, 'h' };

@@ -1,4 +1,4 @@
-/* gamecore/core/test_core.c — validation of the platform shim.
+/* game/core/test_core.c — validation of the platform shim.
  *   - typed accessors / endianness / KSEG mapping (synthetic)
  *   - word-swap de-swap + dump byte-order autodetect (synthetic files in both
  *     orders, plus the real dumps when present)

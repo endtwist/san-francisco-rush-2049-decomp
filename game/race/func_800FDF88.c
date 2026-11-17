@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/func_800FDF88.c (byte-matched; lock src/blob/func_800FDF88.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800FDF88.c (see docs/058). */
+ * Hand fixes go in game/race/func_800FDF88.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_800FDF88(s32 arg0);
@@ -14,18 +14,18 @@ void pp_func_800FDF88(s32 arg0)
 {
     {
         u32 temp_a0;
-        (temp_a0 = (u32)(((u32)((pp_ld_s32(pp_ld_u32(((u32)((((u32)(((u32)(pp_ld_u32(pp_ld_u32((((u32)((((u32)(((u32)(0x8014A160u))) + (u32)(((((s32)(pp_ld_u8(0x801543D4u))) * 76))) * 1u)))))))))) + (u32)((44)) * 1u)))))) + 1780)))));
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai((u32)(temp_a0)), pp_ai((u32)(0)), pp_ai((u32)(76u)));
-        pp_call_v(0x800A2504u, "iii", "slot_state_lookup", 3, pp_ai((u32)(pp_ld_u32(((u32)((((u32)(((u32)(pp_ld_u32(pp_ld_u32((((u32)((((u32)(((u32)(0x8014A160u))) + (u32)(((((s32)(pp_ld_u8(0x801543D4u))) * 76))) * 1u)))))))))) + (u32)((8)) * 1u))))))), pp_ai((u32)(((u32)(temp_a0)))), pp_ai((u32)(76)));
-        pp_st_s8(((u32)((((u32)(((u32)(temp_a0))) + (u32)((8)) * 1u)))), ((s8)(arg0)));
-        pp_st_s32(((u32)((((u32)(((u32)(temp_a0))) + (u32)((12)) * 1u)))), ((s32)(((pp_ld_s32(0x8002EB90u) & 1048575)))));
-        pp_st_s8(((u32)((((u32)(((u32)(temp_a0))) + (u32)((4)) * 1u)))), ((s8)(1)));
-        pp_st_f32(((u32)((((u32)(((u32)(temp_a0))) + (u32)((16)) * 1u)))), 0x0.0p+0f);
-        if ((((s32)(pp_ld_s8(0x80146127u))) != 0))
+        temp_a0 = (u32)(pp_ld_s32(pp_ld_u32(pp_ld_u32(pp_ld_u32(0x8014A160u + (u32)(pp_ld_u8(0x801543D4u) * 76) * 1u)) + 44 * 1u)) + 1780);
+        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(temp_a0), pp_ai(0), pp_ai(76u));
+        pp_call_v(0x800A2504u, "iii", "slot_state_lookup", 3, pp_ai(pp_ld_u32(pp_ld_u32(pp_ld_u32(0x8014A160u + (u32)(pp_ld_u8(0x801543D4u) * 76) * 1u)) + 8 * 1u)), pp_ai(temp_a0), pp_ai(76));
+        pp_st_s8(temp_a0 + 8 * 1u, (s8)arg0);
+        pp_st_s32(temp_a0 + 12 * 1u, pp_ld_s32(0x8002EB90u) & 1048575);
+        pp_st_s8(temp_a0 + 4 * 1u, 1);
+        pp_st_f32(temp_a0 + 16 * 1u, 0.0f);
+        if (pp_ld_s8(0x80146127u) != 0)
             {
-                pp_st_s8(((u32)((((u32)(((u32)(temp_a0))) + (u32)((5)) * 1u)))), ((s8)(1)));
+                pp_st_s8(temp_a0 + 5 * 1u, 1);
             }
-        pp_st_s8(((u32)((((u32)(((u32)(temp_a0))) + (u32)((7)) * 1u)))), ((s8)(pp_ld_s32(((0x801117B4u) + (u32)(arg0) * 4u)))));
+        pp_st_s8(temp_a0 + 7 * 1u, (s8)pp_ld_s32(0x801117B4u + (u32)arg0 * 4u));
     }
 }
 

@@ -1,11 +1,11 @@
-/* gamecore/wave2/musyx/overrides/voice_stop_2.c — HAND decompilation (wave 2, batch musyx).
+/* game/audio/voice_stop_2.c — HAND decompilation (wave 2, batch musyx).
  *   function : voice_stop_2   ROM addr 0x800B4738   size 224
  *   why      : every C candidate is an empty stub or reads the wrong inputs: the ROM
  *              function is an -O3 IPA group internal that takes a REGISTER parameter
  *              t0 (pointer to the object-pointer cell) besides a0 (code byte) and a2
  *              (signed byte value). Written against the disassembly
  *              (tools/port2/musyx/mdisasm.py voice_stop_2).
- *   params   : (a0, a2, t0) — capture argmap `args=a0,a2,t0` (gamecore/wave2/musyx/argmaps.txt).
+ *   params   : (a0, a2, t0) — capture argmap `args=a0,a2,t0` (game/tests/oracle_musyx/argmaps.txt).
  *   callees  : format_string_parse 0x800B466C (a0,a1; preserves a2/a3/t0 — checked in its
  *              disassembly), slot_state_lookup 0x800A2504 (a0,a1,a2).
  */

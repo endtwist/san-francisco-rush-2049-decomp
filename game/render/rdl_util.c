@@ -1,4 +1,4 @@
-/* gamecore/render/rdl_util.c — GBI naming and combiner / blender decoding
+/* game/render/rdl_util.c — GBI naming and combiner / blender decoding
  * (standard RDP bit layouts, gbi.h). Shared by the interpreter, the census
  * tool and the shader generator. */
 #include "rdl.h"

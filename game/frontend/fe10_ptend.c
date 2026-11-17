@@ -1,8 +1,8 @@
-/* gamecore/frontend/fe10_ptend.c — batch 14 "post-race" ports (docs/105): the end-of-race screens a real
+/* game/frontend/fe10_ptend.c — batch 14 "post-race" ports (docs/105): the end-of-race screens a real
  * player reaches that had no C version (playthrough gate, docs/095 sec. 2.3), hand-ported 1:1 from the ROM
  * disassembly (tools/playable/mdis.py ADDR N; dumps/b13a/dis/ADDR.s). Every ROM store and call kept in ROM order,
  * every value read from the mirror (no ROM data compiled in). Registered (origin 'h', main image) through
- * gamecore/ported/hand/playthru_adapters.c (fe10_ptend_entries). Oracle: gamecore/frontend/test_fe10.sh
+ * game/frontend/playthru_adapters.c (fe10_ptend_entries). Oracle: game/frontend/test_fe10.sh
  * (targets fe10_t_ptend.inc, cases gen_cases_fe10_ptend.py).
  *
  * Shared helpers (as fe10_ptres.c): lock(font) = osRecvMesg (0x801461D0, 0, 1); 0x800B4200 slot_state_setup

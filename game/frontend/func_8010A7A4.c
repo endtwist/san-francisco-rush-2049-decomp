@@ -9,7 +9,7 @@
  *              0x8011650C[index].+8, else selected row 0x80116D9C -> 0x16), then the
  *              label at x-105 and the value at x+40 (state_utility).
  *   IPA      : index $a0, x $s1, y $s2, label $s3, value $s4 (argmaps.txt).
- * Bar: behavioural identity with the ROM (gamecore/wave2/loop/test.sh oracle). */
+ * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
 #include "pp_rt.h"
 
 static void w2_colour(s32 c) { pp_call_v(0x800B74A0u, "i", "dispatch_handler", 1, pp_ai((u32)c)); }

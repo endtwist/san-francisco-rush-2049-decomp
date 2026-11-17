@@ -1,4 +1,4 @@
-/* gamecore/race/replay.c — hand decompilation of the replay stream reader /
+/* game/race/replay.c — hand decompilation of the replay stream reader /
  * recorder func_800E5D64 (ROM 0x800E5D64..0x800E6273, 1296 bytes), docs/066.
  *
  *   s32 race_replay_step(s32 player, u32 dt_out)

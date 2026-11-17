@@ -1,5 +1,5 @@
 /* coverage/1/tools/covtool.c — coverage-guided CASE SELECTION for the ported
- * oracle (gamecore/ported/coverage/1). A copy of rt/oracle.c's differential
+ * oracle (game/tests/oracle/coverage/1). A copy of rt/oracle.c's differential
  * machinery (identical case semantics: capture/direct, REF = ROM in mipsi,
  * CAND = port with callees as ROM) linked against port objects built with
  * -fprofile-instr-generate. For each candidate case line it runs the same
@@ -80,7 +80,7 @@ static void args_from_cpu(const MipsCpu *c, const char *sig, PPArg *a)
         }
         fp_ok = 0;
         uint32_t w[2];
-        int nw = (k == 'd' || k == 'l') ? 2 : 1;
+        int nw = k == 'd' || k == 'l' ? 2 : 1;
         for (int j = 0; j < nw; j++, slot++)
             w[j] = slot < 4 ? (uint32_t)c->r[4 + slot] : pp_ld_u32(sp + 4 * slot);
         if (k == 'i') a[i].v.i = w[0];
@@ -140,7 +140,7 @@ static int run_c(const PPPortInfo *impl, const PPArg *args, uint32_t sp, const M
             if (g_verbose > 1 && ndiff <= 24) printf("    diff @0x%08X before %02X REF %02X CAND %02X\n", 0x80000000u | i, g_snap[i], g_ref[i], mipsi_mem[i]); }
     int retok = 1;
     if (g_info->ret == 'i') {
-        uint32_t m = g_info->rbits == 32 ? 0xFFFFFFFFu : ((1u << g_info->rbits) - 1);
+        uint32_t m = g_info->rbits == 32 ? 0xFFFFFFFFu : (1u << g_info->rbits) - 1;
         retok = (((uint32_t)r->r[2] ^ cr.i) & m) == 0;
     } else if (g_info->ret == 'f') { uint32_t v; memcpy(&v, &cr.f, 4); retok = r->f[0] == v; }
     else if (g_info->ret == 'd') { uint64_t u = (uint64_t)r->f[1] << 32 | r->f[0], v; memcpy(&v, &cr.d, 8); retok = u == v; }
@@ -188,7 +188,7 @@ static void differential_orig(const MipsCpu *entry, const PPArg *args, uint32_t 
     if (ok) g_pass++; else g_fail++;
     if (!ok || g_verbose)
         printf("  %s %s: REF ok (%llu instr, %ld bytes changed)%s%s; diff %ld bytes%s%06X; ret %s\n",
-               ok ? "PASS" : "FAIL", what, (unsigned long long)r.icount, changed,
+               ok ? "PASS" : "FAIL", what, r.icount, changed,
                cfault ? "; CAND fault: " : "", cfault ? pp_fault_msg : "",
                ndiff, ndiff ? " first @0x80" : "", ndiff ? first : 0, retok ? "same" : "DIFFERENT");
     if (!ok) {

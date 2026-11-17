@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/entity_name_copy.c (byte-matched; lock src/blob/entity_name_copy.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/entity_name_copy.c (see docs/058). */
+ * Hand fixes go in game/libc/entity_name_copy.c (see docs/058). */
 #include "pp_rt.h"
 
 u32 pp_entity_name_copy(u32 key, u32 base, u32 n, u32 size, u32 compar);
@@ -18,43 +18,43 @@ u32 pp_entity_name_copy(u32 key, u32 base, u32 n, u32 size, u32 compar)
         u32 end;
         u32 mid;
         s32 result;
-        if (((n == ((u32)(0))) || (size == ((u32)(0)))))
+        if (n == 0 || size == 0)
             {
-                return ((u32)(0));
+                return 0;
             }
-        (end = (u32)(((u32)(((u32)(base))) + (u32)((n * size)) * 1u)));
-        while ((n != ((u32)(0))))
+        end = base + n * size * 1u;
+        while (n != 0)
             {
-                (mid = (u32)(((u32)(((u32)(base))) + (u32)(((pp_div_u32(n, ((u32)(2)))) * size)) * 1u)));
-                (result = (s32)(((s32)pp_call_i((u32)(compar), "ii", "indirect", 2, pp_ai((u32)(key)), pp_ai((u32)(((u32)(mid))))))));
-                if ((result < 0))
+                mid = base + pp_div_u32(n, 2) * size * 1u;
+                result = (s32)pp_call_i(compar, "ii", "indirect", 2, pp_ai(key), pp_ai(mid));
+                if (result < 0)
                     {
-                        (n = (u32)(pp_div_u32(n, ((u32)(2)))));
+                        n = pp_div_u32(n, 2);
                     }
                 else
-                    if ((result > 0))
+                    if (result > 0)
                         {
-                            (base = (u32)(((u32)((((u32)(mid) + (u32)(size) * 1u))))));
-                            (adjust = (s32)((((n & ((u32)(1)))) ? 0 : 1)));
-                            (n = (u32)((pp_div_u32(n, ((u32)(2))) - ((u32)(adjust)))));
+                            base = mid + size * 1u;
+                            adjust = (n & 1) ? 0 : 1;
+                            n = pp_div_u32(n, 2) - (u32)adjust;
                         }
                     else
                         {
-                            return ((u32)(mid));
+                            return mid;
                         }
             }
-        if (((((u32)(base)) < end) && (((s32)pp_call_i((u32)(compar), "ii", "indirect", 2, pp_ai((u32)(key)), pp_ai((u32)(((u32)(base)))))) == 0)))
+        if (base < end && (s32)pp_call_i(compar, "ii", "indirect", 2, pp_ai(key), pp_ai(base)) == 0)
             {
-                return ((u32)(base));
+                return base;
             }
-        return ((u32)(0));
+        return 0;
     }
 }
 
 PPRet pp_thunk_entity_name_copy(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_entity_name_copy((u32)a[0].v.i, (u32)a[1].v.i, (u32)a[2].v.i, (u32)a[3].v.i, (u32)a[4].v.i);
+    r.i = pp_entity_name_copy(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i, a[4].v.i);
     return r;
 }
 const PPPortInfo pp_info_entity_name_copy = { "entity_name_copy", 0x80092C58u, "iiiii", 'i', 32, pp_thunk_entity_name_copy, 'g' };

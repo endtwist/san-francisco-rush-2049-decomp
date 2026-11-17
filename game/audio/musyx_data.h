@@ -1,4 +1,4 @@
-/* gamecore/audio/musyx_data.h — parsers for the MusyX data Rush 2049 ships.
+/* game/audio/musyx_data.h — parsers for the MusyX data Rush 2049 ships.
  *
  * Formats are documented in docs/046-audio.md (and tools/audio/musyx*.py,
  * the reference extractor). These are data-format readers, not decompiled

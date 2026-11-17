@@ -1,4 +1,4 @@
-/* gamecore/physics/pa_phase_c.c — pipeline phase C, 0x800E1C30 (848 bytes):
+/* game/physics/pa_phase_c.c — pipeline phase C, 0x800E1C30 (848 bytes):
  * total body force (docs/067).
  *
  *   car+0x5A9 (no-thrust flag): t = (tire_force[2].z + tire_force[3].z) * 0.5

@@ -1,4 +1,4 @@
-/* gamecore/race/drone_catchup.c — hand decompilation of 0x800F93A0 (5,652
+/* game/race/drone_catchup.c — hand decompilation of 0x800F93A0 (5,652
  * bytes, ROM 0x800F93A0..0x800FA9B3; docs/066 sec. 11), the drone
  * catch-up ("rubber band") update. Caller: race_frame_update 0x800FA9B4
  * for every mode except 4, 5 and 6, right before race_check_checkpoints.
@@ -78,10 +78,10 @@ static f32 dist_of(s16 a, s16 b)
 static f32 approach(f32 cur, f32 target)
 {
     if (cur > target) {
-        cur = cur - 0x1.47ae14p-7f;
+        cur = cur - 0.01f;
         if (cur < target) cur = target;
     } else {
-        cur = cur + 0x1.47ae14p-7f;
+        cur = cur + 0.01f;
         if (cur > target) cur = target;
     }
     return cur;
@@ -97,18 +97,18 @@ static void steer(s16 index, s32 n, s16 nhum)
     else place_scale = (f32)my_place / (f32)(n - 1);
     f32 diff_scale = 1.0f - (f32)pp_ld_s8(G_DIFF) / 5.0f;
     if (pp_ld_s32(G_MODE) == 3) {
-        s16 col = (s16)pp_ld_s8(G_HCOL);
+        s16 col = pp_ld_s8(G_HCOL);
         s16 high = pp_ld_s8(G_HHIGH) ? 6 : 0;
         s16 slot = pp_ld_s16(CAR(index) + 0x7C6);
         f32 h = (f32)pp_ld_s16(G_HANDICAP + (u32)(slot * 0x4C) + (u32)((col + high) * 2));
         diff_scale = diff_scale * (h * 0.125f + 0.75f);
     }
-    f32 max_boost = ((1.0f - 0x1.19999ap+0f) * diff_scale + 0x1.19999ap+0f)
-                    - place_scale * ((0x1.333334p-3f - 0x1.99999ap-5f) * diff_scale + 0x1.99999ap-5f);
-    f32 min_boost = 1.0f - place_scale * ((0x1.eb851ep-5f - 0x1.47ae14p-6f) * diff_scale + 0x1.47ae14p-6f);
-    f32 max_brake = 0x1.ccccccp-1f - place_scale * ((0x1.333334p-1f - 0x1.99999ap-4f) * diff_scale + 0x1.99999ap-4f);
-    f32 min_brake = ((0x1.eb851ep-1f - 1.0f) * diff_scale + 1.0f)
-                    - place_scale * ((0x1.99999ap-5f - 0x1.47ae14p-6f) * diff_scale + 0x1.47ae14p-6f);
+    f32 max_boost = ((1.0f - 1.1f) * diff_scale + 1.1f)
+                    - place_scale * ((0.15f - 0.05f) * diff_scale + 0.05f);
+    f32 min_boost = 1.0f - place_scale * ((0.06f - 0.02f) * diff_scale + 0.02f);
+    f32 max_brake = 0.9f - place_scale * ((0.6f - 0.1f) * diff_scale + 0.1f);
+    f32 min_brake = ((0.96f - 1.0f) * diff_scale + 1.0f)
+                    - place_scale * ((0.05f - 0.02f) * diff_scale + 0.02f);
     f32 scale, time_scale, dd, dd2;
 
     if (index2 != index) {
@@ -201,7 +201,7 @@ void race_drone_catchup(void)
     s32 n = pp_ld_s8(G_NCARS);
     for (i = 0; i < n; i++) {
         s16 sl = pp_ld_s16(CAR(i) + 0x7C6);
-        pp_st_s16(PLACE(sl), (s16)pp_ld_s8(REC(sl) + 0xEE));
+        pp_st_s16(PLACE(sl), pp_ld_s8(REC(sl) + 0xEE));
     }
     for (i = 0; i < n; i++) {
         index = 0;
@@ -226,7 +226,7 @@ void race_drone_catchup(void)
     if (pp_ld_f32(G_CLOCK) < 5.0f) {
         for (i = 0; i < ndr; i++) {
             j = (s16)(ndr - i - 1);
-            pp_st_f32(CAR(pp_ld_s16(DRONE(i))) + 0x7F0, (f32)j * 0x1.47ae14p-6f + 0x1.f5c290p-1f);
+            pp_st_f32(CAR(pp_ld_s16(DRONE(i))) + 0x7F0, (f32)j * 0.02f + 0.98f);
             pp_st_f32(CAR(pp_ld_s16(DRONE(i))) + 0x7EC, 1.0f);
         }
         return;

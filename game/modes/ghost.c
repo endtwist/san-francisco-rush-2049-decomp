@@ -1,4 +1,4 @@
-/* gamecore/modes/ghost.c — ghost input recording/playback, decompiled.
+/* game/modes/ghost.c — ghost input recording/playback, decompiled.
  *
  * ghost_frame 0x800E5D64 1296 B hand (T1)
  *   validation: (a) live: write watchpoint on the ghost buffer during an
@@ -49,7 +49,7 @@ static s32 ghost_rate_check(u32 gr, f32 dt, f32 ghost_rate, s32 mod, s32 ret)
     if (!(ghost_rate == g)) return 0;
     n = gc_rs32(GHOST_FRAMECOUNT);
     if (n < 0) n = (s32)(0u - (u32)n);      /* negu (INT_MIN stays INT_MIN) */
-    return (n % mod == 2) ? ret : 0;        /* div: remainder has dividend's sign */
+    return n % mod == 2 ? ret : 0;        /* div: remainder has dividend's sign */
 }
 
 s32 ghost_frame(s32 car, u32 dt_out)
@@ -101,7 +101,7 @@ s32 ghost_frame(s32 car, u32 dt_out)
                           ((u32)(s32)gc_rs8(c + 0x732) << 3)));
     {
         const f32 s = gc_rf32(c + 0x720) * 127.0f;
-        const f32 r = (s < 0.0f) ? gc_rf32(c + 0x720) * 127.0f - 0.5f : gc_rf32(c + 0x720) * 127.0f + 0.5f;
+        const f32 r = s < 0.0f ? gc_rf32(c + 0x720) * 127.0f - 0.5f : gc_rf32(c + 0x720) * 127.0f + 0.5f;
         gc_w8(buf + idx + cap, (u8)(s32)r);         /* trunc.w.s */
     }
     {

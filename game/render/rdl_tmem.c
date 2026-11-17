@@ -1,4 +1,4 @@
-/* gamecore/render/rdl_tmem.c — 4 KB TMEM emulation, tile decode, texture
+/* game/render/rdl_tmem.c — 4 KB TMEM emulation, tile decode, texture
  * keys. The texture cache of the shipping renderer works on the same model:
  * loads write TMEM, draws decode the tiles they sample (docs/065 sec. 5).
  *
@@ -36,7 +36,7 @@ static void tmem_put_word(RdlCtx *c, uint32_t dst, uint32_t src, int swap)
 {
     uint8_t b[8];
     for (int k = 0; k < 8; k++) b[k] = rdl_r8(c, src + k);
-    for (int k = 0; k < 8; k++) c->tmem[(dst + (swap ? (k ^ 4) : k)) & 0xFFF] = b[k];
+    for (int k = 0; k < 8; k++) c->tmem[(dst + (swap ? k ^ 4 : k)) & 0xFFF] = b[k];
     mark(c, dst);
 }
 
@@ -124,7 +124,7 @@ void rdl_tmem_loadtile(RdlCtx *c, uint32_t w0, uint32_t w1)
         }
     }
     RdlLoad l = { 0 };
-    l.src = c->timg + ((((ult) * c->timg_w + uls) << siz) >> 1);
+    l.src = c->timg + (((ult * c->timg_w + uls) << siz) >> 1);
     l.tmem_lo = (uint16_t)dst; l.tmem_hi = (uint16_t)(dst + pitch * h);
     l.siz = (uint8_t)siz; l.kind = 1; l.timg_w = c->timg_w; l.rows = (uint16_t)h;
     l.row_bytes = ((uint32_t)c->timg_w << siz) >> 1;
@@ -269,13 +269,13 @@ int32_t rdl_tex_for_tile(RdlCtx *c, int ti)
     uint32_t tt = (c->om_h >> 14) & 3;
     uint32_t bits = 4u << t->siz;
     int use_tlut = tt != 0 && bits <= 8;
-    int32_t tw = (int32_t)(t->lrs >> 2) - (int32_t)(t->uls >> 2) + 1;
-    int32_t th = (int32_t)(t->lrt >> 2) - (int32_t)(t->ult >> 2) + 1;
+    int32_t tw = (t->lrs >> 2) - (t->uls >> 2) + 1;
+    int32_t th = (t->lrt >> 2) - (t->ult >> 2) + 1;
     if (tw < 1) tw = 1;
     if (th < 1) th = 1;
     int clamp_s = (t->cms & 2) || t->masks == 0, clamp_t = (t->cmt & 2) || t->maskt == 0;
     int mir_s = (t->cms & 1) && t->masks > 0, mir_t = (t->cmt & 1) && t->maskt > 0;
-    uint32_t W = clamp_s ? (uint32_t)tw : (1u << t->masks), H = clamp_t ? (uint32_t)th : (1u << t->maskt);
+    uint32_t W = clamp_s ? (uint32_t)tw : 1u << t->masks, H = clamp_t ? (uint32_t)th : 1u << t->maskt;
     if (W > 1024) W = 1024;
     if (H > 1024) H = 1024;
     uint8_t mode_s = clamp_s ? 2 : (mir_s ? 1 : 0), mode_t = clamp_t ? 2 : (mir_t ? 1 : 0);
@@ -310,11 +310,11 @@ int32_t rdl_tex_for_tile(RdlCtx *c, int ti)
                 v = ((uint32_t)c->tmem[o] << 24) | ((uint32_t)c->tmem[o + 1] << 16) |
                     ((uint32_t)c->tmem[0x800 + o] << 8) | c->tmem[0x801 + o];
             } else {
-                o = t->tmem * 8u + ty * line_b + (sx * bits) / 8;
+                o = t->tmem * 8u + ty * line_b + sx * bits / 8;
                 if (ty & 1) o ^= 4;
                 o &= use_tlut ? 0x7FF : 0xFFF;
                 uint8_t b = c->tmem[o];
-                if (bits == 4) v = (sx & 1) ? (b & 15u) : (uint32_t)(b >> 4);
+                if (bits == 4) v = (sx & 1) ? b & 15u : (uint32_t)(b >> 4);
                 else if (bits == 8) v = b;
                 else v = ((uint32_t)b << 8) | c->tmem[(o + 1) & 0xFFF];
             }
@@ -335,7 +335,7 @@ int32_t rdl_tex_for_tile(RdlCtx *c, int ti)
         if (!s || !ok) vals[i] = 0;          /* foreign / never loaded -> value 0 */
     }
     uint16_t pal16[256];
-    uint32_t pfirst = (bits == 4) ? 16u * t->pal : 0u, pn = (bits == 4) ? 16u : 256u;
+    uint32_t pfirst = bits == 4 ? 16u * t->pal : 0u, pn = bits == 4 ? 16u : 256u;
     if (use_tlut)
         for (uint32_t e = 0; e < pn; e++) {
             uint32_t wa = (256 + pfirst + e) * 8;
@@ -352,7 +352,7 @@ int32_t rdl_tex_for_tile(RdlCtx *c, int ti)
         else if (t->fmt == 0 && bits == 16) { r = c5(v >> 11); g = c5(v >> 6); b = c5(v >> 1); a = (v & 1) ? 255 : 0; }
         else if (t->fmt == 3 && bits == 16) { r = g = b = (uint8_t)(v >> 8); a = (uint8_t)v; }
         else if (t->fmt == 3 && bits == 8) { r = g = b = (uint8_t)((v >> 4) * 17); a = (uint8_t)((v & 15) * 17); }
-        else if (t->fmt == 3 && bits == 4) { r = g = b = (uint8_t)(((v >> 1) * 255) / 7); a = (v & 1) ? 255 : 0; }
+        else if (t->fmt == 3 && bits == 4) { r = g = b = (uint8_t)((v >> 1) * 255 / 7); a = (v & 1) ? 255 : 0; }
         else if (t->fmt == 4 && bits == 4) { r = g = b = a = (uint8_t)(v * 17); }
         else if (t->fmt == 4 && bits == 8) { r = g = b = a = (uint8_t)v; }
         else rdl_error(c, "unsupported texel format fmt %u bits %u", t->fmt, bits);
@@ -412,7 +412,7 @@ int32_t rdl_tex_for_tile(RdlCtx *c, int ti)
         }
         if (use_tlut) {
             const RdlLoad *tl = covering_load(c, (0x800 + 8 * pfirst) & 0xFFF, 1);
-            if (tl) x->tlut_src = (tl->src + ((0x800 + 8 * pfirst) - tl->tmem_lo) / 4) | 0x80000000u;
+            if (tl) x->tlut_src = (tl->src + (0x800 + 8 * pfirst - tl->tmem_lo) / 4) | 0x80000000u;
         }
         idx = (int32_t)f->ntextures++;
     }

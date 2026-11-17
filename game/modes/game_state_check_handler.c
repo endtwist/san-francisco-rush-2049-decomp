@@ -4,7 +4,7 @@
  *   subsystem: game_loop
  *   source   : SFRush2049-decomp/src/blob/game_state_check_handler.c (byte-matched; lock src/blob/game_state_check_handler.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/game_state_check_handler.c (see docs/058). */
+ * Hand fixes go in game/modes/game_state_check_handler.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_game_state_check_handler(s32 arg0, s32 arg1);
@@ -16,7 +16,7 @@ void pp_game_state_check_handler(s32 arg0, s32 arg1)
         if (arg0)
             {
             }
-        if ((((s32)pp_call_i(0x8000BE50u, "ii", "osPfsReAllocate", 2, pp_ai((u32)(((u32)(0)))), pp_ai((u32)(arg1)))) == 7))
+        if ((s32)pp_call_i(0x8000BE50u, "ii", "osPfsReAllocate", 2, pp_ai(0), pp_ai((u32)arg1)) == 7)
             {
                 pp_call_v(0x800C9AE0u, "", "game_mode_handler", 0);
             }

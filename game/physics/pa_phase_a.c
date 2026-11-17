@@ -1,4 +1,4 @@
-/* gamecore/physics/pa_phase_a.c — pipeline phase A, 0x800CF06C (548 bytes):
+/* game/physics/pa_phase_a.c — pipeline phase A, 0x800CF06C (548 bytes):
  * wheel / suspension pass (docs/067).
  *
  *   body forces float[4][3] car+0xC4 = 0

@@ -1,5 +1,5 @@
 /* ============================================================================
- * gamecore/frontend — registry of natively ported ROM functions.
+ * game/frontend — registry of natively ported ROM functions.
  *
  * Ports call other ROM functions through fe_invoke(addr, ...). If the callee
  * has a native port (registered in fe_registry.c) it runs natively; else the

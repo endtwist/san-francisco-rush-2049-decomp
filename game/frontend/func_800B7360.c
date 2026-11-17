@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/func_800B7360.c (byte-matched; lock src/blob/func_800B7360.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800B7360.c (see docs/058). */
+ * Hand fixes go in game/frontend/func_800B7360.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_800B7360(u8 a, u8 b, u8 c, u8 d);
@@ -13,12 +13,12 @@ void pp_func_800B7360(u8 a, u8 b, u8 c, u8 d);
 void pp_func_800B7360(u8 a, u8 b, u8 c, u8 d)
 {
     {
-        if (((((((s32)(a)) != ((s32)(pp_ld_u8((0x80149B48u + (u32)(0) * 1u))))) || (((s32)(b)) != ((s32)(pp_ld_u8((0x80149B48u + (u32)(1) * 1u)))))) || (((s32)(c)) != ((s32)(pp_ld_u8((0x80149B48u + (u32)(2) * 1u)))))) || (((s32)(d)) != ((s32)(pp_ld_u8((0x80149B48u + (u32)(3) * 1u)))))))
+        if (a != pp_ld_u8(0x80149B48u + 0 * 1u) || b != pp_ld_u8(0x80149B48u + 1 * 1u) || c != pp_ld_u8(0x80149B48u + 2 * 1u) || d != pp_ld_u8(0x80149B48u + 3 * 1u))
             {
-                pp_st_u8((0x80149B48u + (u32)(0) * 1u), a);
-                pp_st_u8((0x80149B48u + (u32)(1) * 1u), b);
-                pp_st_u8((0x80149B48u + (u32)(2) * 1u), c);
-                pp_st_u8((0x80149B48u + (u32)(3) * 1u), d);
+                pp_st_u8(0x80149B48u + 0 * 1u, a);
+                pp_st_u8(0x80149B48u + 1 * 1u, b);
+                pp_st_u8(0x80149B48u + 2 * 1u, c);
+                pp_st_u8(0x80149B48u + 3 * 1u, d);
                 pp_st_s32(0x8012E6D0u, 0);
             }
     }

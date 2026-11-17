@@ -3,7 +3,7 @@
  *   ROM addr : 0x800ED804   size: 712 bytes   image: game
  *   source   : SFRush2049-decomp/../tools/port2/vehicle/hand/world_velocity_integrate.c : world_velocity_integrate  (hand, NOT byte-matched; sliced)
  *   generator: port.py 1.1 (c17a3b7533) + tools/port2/vehicle pre/post-pass
- * Accepted only on oracle behavioural identity (gamecore/wave2/vehicle/test.sh). */
+ * Accepted only on oracle behavioural identity (game/tests/oracle_vehicle/test.sh). */
 #include "pp_rt.h"
 
 void pp_world_velocity_integrate(s32 arg);
@@ -16,74 +16,74 @@ void pp_world_velocity_integrate(s32 arg)
         s32 i;
         s32 n;
         u32 p;
-        if ((((s32)(pp_ld_s8(0x8011474Cu))) == 0))
+        if (pp_ld_s8(0x8011474Cu) == 0)
             return;
-        ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai((u32)(((u32)(0x801461D0u)))), pp_ai((u32)(((u32)(0)))), pp_ai((u32)(1))));
-        pp_st_s8(0x8011473Cu, ((s8)(arg)));
-        pp_call_v(0x800B6748u, "iiiiiii", "func_800B6748", 7, pp_ai((u32)(((u32)(0x80149B48u)))), pp_ai((u32)(((u32)(0x80114748u)))), pp_ai((u32)(((u32)(0x80149D92u)))), pp_ai((u32)(((u32)(0x80149D9Eu)))), pp_ai((u32)(((u32)(0x80149DA0u)))), pp_ai((u32)(((u32)(0x80149B60u)))), pp_ai((u32)(((u32)(0x80149B70u)))));
-        ((s32)pp_call_i(0x800B4200u, "i", "slot_state_setup", 1, pp_ai((u32)(((s32)(pp_ld_s8(0x80149DA0u)))))));
-        ({ u32 _t1 = 0x80149B88u; pp_st_u32(_t1, (u32)((u32)pp_ld_u32(_t1) & (u32)(((u32)(32768))))); });
-        (n = (s32)(pp_ld_s32(0x80149DD0u)));
-        for ((i = (s32)(0)); (i < n); )
+        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
+        pp_st_s8(0x8011473Cu, (s8)arg);
+        pp_call_v(0x800B6748u, "iiiiiii", "func_800B6748", 7, pp_ai(0x80149B48u), pp_ai(0x80114748u), pp_ai(0x80149D92u), pp_ai(0x80149D9Eu), pp_ai(0x80149DA0u), pp_ai(0x80149B60u), pp_ai(0x80149B70u));
+        (s32)pp_call_i(0x800B4200u, "i", "slot_state_setup", 1, pp_ai((u32)(s32)pp_ld_s8(0x80149DA0u)));
+        pp_st_u32(0x80149B88u, pp_ld_u32(0x80149B88u) & 32768);
+        n = pp_ld_s32(0x80149DD0u);
+        for (i = 0; i < n; )
             {
-                u32 op = (u32)(((u32)(pp_ld_u8((0x80149DD8u + (u32)(i) * 1u)))));
-                (p = (u32)((0x80149DD8u + (u32)((i + 1)) * 1u)));
-                (i++);
-                if ((op >= ((u32)(7))))
+                u32 op = pp_ld_u8(0x80149DD8u + (u32)i * 1u);
+                p = 0x80149DD8u + (u32)(i + 1) * 1u;
+                i++;
+                if (op >= 7)
                     continue;
                 switch (op)
                     {
-                        case ((u32)(0)):
-                            (i++);
-                        ((s32)pp_call_i(0x800B4200u, "i", "slot_state_setup", 1, pp_ai((u32)(((s32)(pp_ld_u8((p + (u32)(0) * 1u))))))));
-                        (n = (s32)(pp_ld_s32(0x80149DD0u)));
+                        case ((u32)0):
+                            i++;
+                        (s32)pp_call_i(0x800B4200u, "i", "slot_state_setup", 1, pp_ai((u32)(s32)pp_ld_u8(p + 0 * 1u)));
+                        n = pp_ld_s32(0x80149DD0u);
                         break;
-                        case ((u32)(1)):
-                            (i++);
-                        pp_call_v(0x800ED7B4u, "i", "mode_byte2_set", 1, pp_ai((u32)(((s32)(pp_ld_u8((p + (u32)(0) * 1u)))))));
-                        (n = (s32)(pp_ld_s32(0x80149DD0u)));
+                        case ((u32)1):
+                            i++;
+                        pp_call_v(0x800ED7B4u, "i", "mode_byte2_set", 1, pp_ai((u32)(s32)pp_ld_u8(p + 0 * 1u)));
+                        n = pp_ld_s32(0x80149DD0u);
                         break;
-                        case ((u32)(2)):
-                            (i++);
-                        pp_call_v(0x800ED764u, "i", "mode_byte_set", 1, pp_ai((u32)(((s32)(pp_ld_u8((p + (u32)(0) * 1u)))))));
-                        (n = (s32)(pp_ld_s32(0x80149DD0u)));
+                        case ((u32)2):
+                            i++;
+                        pp_call_v(0x800ED764u, "i", "mode_byte_set", 1, pp_ai((u32)(s32)pp_ld_u8(p + 0 * 1u)));
+                        n = pp_ld_s32(0x80149DD0u);
                         break;
-                        case ((u32)(3)):
+                        case ((u32)3):
                             {
-                                s16 x = (s16)(((s16)(((((((s32)(pp_ld_u8((p + (u32)(0) * 1u)))) << 8)) | ((s32)(pp_ld_u8((p + (u32)(1) * 1u)))))))));
-                                s16 y = (s16)(((s16)(((((((s32)(pp_ld_u8((p + (u32)(2) * 1u)))) << 8)) | ((s32)(pp_ld_u8((p + (u32)(3) * 1u)))))))));
-                                if ((((s32)(x)) != (-32768)))
+                                s16 x = (s16)((pp_ld_u8(p + 0 * 1u) << 8) | pp_ld_u8(p + 1 * 1u));
+                                s16 y = (s16)((pp_ld_u8(p + 2 * 1u) << 8) | pp_ld_u8(p + 3 * 1u));
+                                if (x != -32768)
                                     pp_st_s16(0x80149D92u, x);
-                                if ((((s32)(y)) != (-32768)))
+                                if (y != -32768)
                                     pp_st_s16(0x80149D9Eu, y);
-                                (i = (s32)((s32)i + (s32)(4)));
+                                i = i + 4;
                                 break;
                             }
-                        case ((u32)(4)):
+                        case ((u32)4):
                             {
-                                (i = (s32)((s32)i + (s32)(4)));
-                                pp_st_u32((_fp + 0), (((((((u32)(pp_ld_u8((p + (u32)(0) * 1u)))) << 24)) | ((((u32)(pp_ld_u8((p + (u32)(1) * 1u)))) << 16))) | ((((u32)(pp_ld_u8((p + (u32)(2) * 1u)))) << 8))) | ((u32)(pp_ld_u8((p + (u32)(3) * 1u))))));
-                                pp_call_v(0x800ED66Cu, "f", "func_800ED66C", 1, pp_af(pp_ld_f32(((u32)((_fp + 0))))));
-                                (n = (s32)(pp_ld_s32(0x80149DD0u)));
+                                i = i + 4;
+                                pp_st_u32(_fp + 0, ((u32)pp_ld_u8(p + 0 * 1u) << 24) | ((u32)pp_ld_u8(p + 1 * 1u) << 16) | ((u32)pp_ld_u8(p + 2 * 1u) << 8) | pp_ld_u8(p + 3 * 1u));
+                                pp_call_v(0x800ED66Cu, "f", "func_800ED66C", 1, pp_af(pp_ld_f32(_fp + 0)));
+                                n = pp_ld_s32(0x80149DD0u);
                                 break;
                             }
-                        case ((u32)(5)):
-                            pp_call_v(0x800B7360u, "iiii", "func_800B7360", 4, pp_ai((u32)(((u32)(pp_ld_u8((p + (u32)(0) * 1u)))))), pp_ai((u32)(((u32)(pp_ld_u8((p + (u32)(1) * 1u)))))), pp_ai((u32)(((u32)(pp_ld_u8((p + (u32)(2) * 1u)))))), pp_ai((u32)(((u32)(pp_ld_u8((p + (u32)(3) * 1u)))))));
-                        (i = (s32)((s32)i + (s32)(4)));
-                        (n = (s32)(pp_ld_s32(0x80149DD0u)));
+                        case ((u32)5):
+                            pp_call_v(0x800B7360u, "iiii", "func_800B7360", 4, pp_ai(pp_ld_u8(p + 0 * 1u)), pp_ai(pp_ld_u8(p + 1 * 1u)), pp_ai(pp_ld_u8(p + 2 * 1u)), pp_ai(pp_ld_u8(p + 3 * 1u)));
+                        i = i + 4;
+                        n = pp_ld_s32(0x80149DD0u);
                         break;
-                        case ((u32)(6)):
+                        case ((u32)6):
                             {
-                                s32 len = (s32)(((s32)(pp_ld_u8((p + (u32)(0) * 1u)))));
-                                (i++);
-                                pp_call_v(0x800B6788u, "ii", "audio_doppler_calc", 2, pp_ai((u32)((0x80149DD8u + (u32)(i) * 1u))), pp_ai((u32)(len)));
-                                (n = (s32)(pp_ld_s32(0x80149DD0u)));
-                                (i = (s32)((s32)i + (s32)(len)));
+                                s32 len = pp_ld_u8(p + 0 * 1u);
+                                i++;
+                                pp_call_v(0x800B6788u, "ii", "audio_doppler_calc", 2, pp_ai(0x80149DD8u + (u32)i * 1u), pp_ai((u32)len));
+                                n = pp_ld_s32(0x80149DD0u);
+                                i = i + len;
                                 break;
                             }
                     }
             }
-        ((s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai((u32)(((u32)(0x801461D0u)))), pp_ai((u32)(((u32)(0)))), pp_ai((u32)(0))));
+        (s32)pp_call_i(0x800075E0u, "iii", "osJamMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
     }
 }
 

@@ -1,4 +1,4 @@
-/* gamecore/audio/musyx_rsp.h — CPU -> RSP interface of the MusyX v1 audio
+/* game/audio/musyx_rsp.h — CPU -> RSP interface of the MusyX v1 audio
  * task, as found in RDRAM (docs/046-audio.md "signal chain").
  *
  * OSTask (type 2 = M_AUDTASK) at 0x80155248 (copy at 0x800382F8):
@@ -11,7 +11,7 @@
  * sample's ROM bytes; out_ptr (non-zero on the last voice processed) -> one
  * of 8 AI DAC buffers 0x801A6D20 + n*0x300 (192 stereo s16 frames), the
  * exact addresses the AI DMA registers are pointed at.
- * Validated by gamecore/audio/test.sh (SFD fixture from
+ * Validated by game/audio/test.sh (SFD fixture from
  * /tmp/m64ctl/rdram_race2_true.bin) and tools/audio/trace_rsp_task.py on
  * four RDRAM dumps (36/40/36/34 active voices, all resolved).
  *

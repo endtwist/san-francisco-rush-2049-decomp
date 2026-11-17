@@ -4,7 +4,7 @@
  *   subsystem: unknown
  *   source   : SFRush2049-decomp/src/blob/func_800FBED8.c (byte-matched; lock src/blob/func_800FBED8.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800FBED8.c (see docs/058). */
+ * Hand fixes go in game/race/func_800FBED8.c (see docs/058). */
 #include "pp_rt.h"
 
 f32 pp_func_800FBED8(void);
@@ -14,13 +14,13 @@ f32 pp_func_800FBED8(void)
 {
     {
         f32 r;
-        if (((((pp_ld_s32(0x8014A110u) == 2)) && ((((s32)(pp_ld_s8(0x8014978Cu))) >= 0))) && ((((s32)(pp_ld_s8(0x8014978Cu))) < 6))))
+        if (pp_ld_s32(0x8014A110u) == 2 && pp_ld_s8(0x8014978Cu) >= 0 && pp_ld_s8(0x8014978Cu) < 6)
             {
-                (r = (f32)(pp_ld_f32(((0x80111754u) + (u32)(pp_ld_s8(0x8014978Cu)) * 4u))));
+                r = pp_ld_f32(0x80111754u + (u32)pp_ld_s8(0x8014978Cu) * 4u);
             }
         else
             {
-                (r = (f32)(0x1.2c00000000000p+9f));
+                r = 6.0e2f;
             }
         return r;
     }

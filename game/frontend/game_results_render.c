@@ -1,4 +1,4 @@
-/* wave-2 hand port (gamecore/wave2/world/overrides).
+/* wave-2 hand port (game/frontend).
  *   function : game_results_render   ROM addr : 0x800FF298   size: 1164 bytes
  *   source   : hand-decompiled from the ROM disassembly (the work/game/race attempt
  *              differs on every real state). The inventory name is a guess: this is the
@@ -20,7 +20,7 @@
                                 pp_ai((u32)(s32)(s16)(y)), pp_ai(s))
 static u32 width(u32 s) { return pp_call_i(0x800B3FA4u, "ii", "object_manager_update", 2, pp_ai(s), pp_ai((u32)-1)); }
 static u32 str(u32 off) { return pp_ld_u32(pp_ld_u32(0x8017A4E4u) + off); }
-static u32 tbl(u32 idxoff) { return pp_ld_u32(0x8017A4F0u) + (u32)pp_ld_u16(pp_ld_u32(0x8017A4ECu) + idxoff) * 4u; }
+static u32 tbl(u32 idxoff) { return pp_ld_u32(0x8017A4F0u) + pp_ld_u16(pp_ld_u32(0x8017A4ECu) + idxoff) * 4u; }
 static s32 lineh(void) { return (s32)pp_call_i(0x800B3F50u, "", "object_bytes_sum_global", 0); }
 
 s32 pp_game_results_render(u32 arg0)
@@ -71,7 +71,7 @@ s32 pp_game_results_render(u32 arg0)
         }
         default: {
             s32 k = pp_ld_s8(s6 + 0xF);
-            u32 s = pp_ld_u32(pp_ld_u32(0x8017A4F0u) + (u32)k * 4u + (u32)pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x50) * 4u);
+            u32 s = pp_ld_u32(pp_ld_u32(0x8017A4F0u) + (u32)k * 4u + pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x50) * 4u);
             pp_call_i(0x800BE6A4u, "ii", "func_800BE6A4", 2, pp_ai(buf), pp_ai(s));
             break;
         }
@@ -81,7 +81,7 @@ s32 pp_game_results_render(u32 arg0)
                 u8 ch = pp_ld_u8(p);
                 if (ch == 0)
                     break;
-                pp_st_u8(p, (ch >= 0x61 && ch < 0x7B) ? (u8)(ch ^ 0x20) : ch);
+                pp_st_u8(p, ch >= 0x61 && ch < 0x7B ? (u8)(ch ^ 0x20) : ch);
             }
         }
         DRAW(xv, yy, buf);
@@ -98,7 +98,7 @@ s32 pp_game_results_render(u32 arg0)
 PPRet pp_thunk_game_results_render(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_game_results_render((u32)a[0].v.i);
+    r.i = (u32)pp_game_results_render(a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_game_results_render = { "game_results_render", 0x800FF298u, "i", 'i', 32, pp_thunk_game_results_render, 'o' };

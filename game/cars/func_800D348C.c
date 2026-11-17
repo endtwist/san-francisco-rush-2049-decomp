@@ -1,4 +1,4 @@
-/* wave-2 hand port (gamecore/wave2/world/overrides).
+/* wave-2 hand port (game/cars).
  *   function : func_800D348C   ROM addr : 0x800D348C   size: 1684 bytes
  *   source   : hand-decompiled from the ROM disassembly (the dot_camera_path_contracts
  *              group body is a different shape and faults on real states).
@@ -47,7 +47,7 @@ void pp_func_800D348C(u32 s0, u32 s2, u32 s3)
         s32 t5 = 0;
         u32 seed = pp_ld_u32(0x8011735Cu) * 0x41C64E6Du + 0x3039u;
         pp_st_u32(0x8011735Cu, seed);
-        f32 fr = (f32)(s32)(((s32)seed >> 16) & 0x7FFF);
+        f32 fr = (f32)(((s32)seed >> 16) & 0x7FFF);
         f32 prod = fr * fc;
         f32 f0 = prod / 32768.0f;
         if (cnt > 0) {
@@ -199,7 +199,7 @@ out:
 PPRet pp_thunk_func_800D348C(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    pp_func_800D348C((u32)a[0].v.i, (u32)a[1].v.i, (u32)a[2].v.i);
+    pp_func_800D348C(a[0].v.i, a[1].v.i, a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_func_800D348C = { "func_800D348C", 0x800D348Cu, "iii", 'v', 32, pp_thunk_func_800D348C, 'o' };

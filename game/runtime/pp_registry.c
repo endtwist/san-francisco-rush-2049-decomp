@@ -1,4 +1,4 @@
-/* gamecore/ported/rt/pp_registry.c — pp_call dispatch for ported functions
+/* game/runtime/pp_registry.c — pp_call dispatch for ported functions
  * (docs/058). Shared by the validation and the production build; the only
  * difference between them is which pp_unported_call() is linked:
  *   pp_fallback_rom.c  (validation): unported callee runs as ROM code in mipsi

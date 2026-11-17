@@ -1,4 +1,4 @@
-/* gamecore/ai/ai_path_nearest.c — 0x800E4300 (540 bytes): nearest point of
+/* game/ai/ai_path_nearest.c — 0x800E4300 (540 bytes): nearest point of
  * a maxpath to a position, searched in a window around the expected index
  * (docs/067). Called by the path search 0x800E451C.
  *

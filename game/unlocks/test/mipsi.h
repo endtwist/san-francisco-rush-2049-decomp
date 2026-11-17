@@ -1,6 +1,6 @@
 /* mipsi — minimal R4300 (MIPS III) user-mode interpreter used ONLY as a
- * validation oracle. Copied from gamecore/battle/test/mipsi.[ch] (battle
- * workstream) into gamecore/physics/test for the physics oracle; local
+ * validation oracle. Copied from game/battle/test/mipsi.[ch] (battle
+ * workstream) into game/physics/test for the physics oracle; local
  * change: mipsi_wlo/mipsi_whi record the RDRAM range written (so the oracle
  * can prove the ROM code wrote nothing outside the compared window).
  *

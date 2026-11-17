@@ -4,7 +4,7 @@
  *   subsystem: audio
  *   source   : SFRush2049-decomp/src/blob/func_800B0618.c (byte-matched; lock src/blob/func_800B0618.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_800B0618.c (see docs/058). */
+ * Hand fixes go in game/audio/func_800B0618.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_800B0618(void);
@@ -14,9 +14,9 @@ void pp_func_800B0618(void)
 {
     {
         u32 p;
-        while ((((p = (u32)(pp_ld_u32(0x801391F0u)))) != ((u32)(0))))
+        while ((p = pp_ld_u32(0x801391F0u)) != 0)
             {
-                pp_call_v(0x8009079Cu, "ii", "entity_transform_apply", 2, pp_ai((u32)(p)), pp_ai((u32)(1)));
+                pp_call_v(0x8009079Cu, "ii", "entity_transform_apply", 2, pp_ai(p), pp_ai(1));
             }
         pp_call_v(0x800B0580u, "", "func_800B0580", 0);
     }

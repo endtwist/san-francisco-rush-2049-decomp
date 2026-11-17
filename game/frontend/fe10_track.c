@@ -1,10 +1,10 @@
-/* gamecore/frontend/fe10_track.c — front-end overlay (image A) functions of the
+/* game/frontend/fe10_track.c — front-end overlay (image A) functions of the
  * SELECT TRACK screen (front-end state 0x80), hand-ported 1:1 from the ROM
  * disassembly (tools/playable/mdis.py ADDR fn --dump
- * gamecore/frontend/fixtures/track.bin.gz), lane fe10 (docs/076). Every ROM
+ * game/frontend/fixtures/track.bin.gz), lane fe10 (docs/076). Every ROM
  * store and call is kept, in ROM order; every value is read from the mirror
  * (no ROM data compiled in). Registered for image A (origin 'A') by
- * gamecore/ported/hand/fe10_adapters.c; boot_overlay_install() routes it.
+ * game/frontend/fe10_adapters.c; boot_overlay_install() routes it.
  *
  * Data (overlay .data/.bss, read from the mirror):
  *   0x803B6B14..0x803B7714  48 0x40-byte screen records, +4 sound handle (-1 none)
@@ -39,7 +39,7 @@
 
 /* the gfx-task busy-wait (lh 0x8002EB70 / bnel spin): interrupts run on the
  * N64; the host hands hardware time on through the same hook the race load
- * uses (gamecore/race/race_load.c; set by the boot runner / app) */
+ * uses (game/race/race_load.c; set by the boot runner / app) */
 extern void (*race_load_spin_hook)(void);
 static void gfx_wait(void)
 {
@@ -103,7 +103,7 @@ void fe_track_leave(void)
         gfx_wait();
         for (s32 k = 0; k != 7; k++) {
             s32 idx = k < 6 ? k : 0x13;
-            s32 lang = (s32)(s8)(pp_ld_u8(0x80140BDCu) - 1);
+            s32 lang = (s8)(pp_ld_u8(0x80140BDCu) - 1);
             s32 v = (s32)CI(0x80092E2Cu, "iiii", "string_copy_format", 4,
                             A(pp_ld_u32(0x803B7738u + 4u * (u32)idx)), A(0), A((u32)lang), A(1));
             u32 g = pp_ld_u32(0x801161F4u + ((u32)(v >> 10) << 3)) + ((u32)v & 0x3FFu) * 0x58u;

@@ -1,5 +1,5 @@
 /* mipsi — minimal R4300 (MIPS III) user-mode interpreter used ONLY as a
- * validation oracle for the battle/ovl2 decomp (gamecore/battle/test).
+ * validation oracle for the battle/ovl2 decomp (game/battle/test).
  *
  * It executes the ORIGINAL ROM machine code that is resident in a real
  * RDRAM dump (main @0x80086A50 + image B @0x8038A400), so a decompiled C

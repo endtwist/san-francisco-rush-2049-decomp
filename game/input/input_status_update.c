@@ -4,7 +4,7 @@
  *   subsystem: input
  *   source   : SFRush2049-decomp/src/blob/input_status_update.c (byte-matched; lock src/blob/input_status_update.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/input_status_update.c (see docs/058). */
+ * Hand fixes go in game/input/input_status_update.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_input_status_update(s32 arg0, s32 arg1, s32 arg2, u16 arg3);
@@ -15,18 +15,18 @@ void pp_input_status_update(s32 arg0, s32 arg1, s32 arg2, u16 arg3)
     {
         u32 temp_v0;
         s16 temp_t6;
-        (temp_v0 = (u32)(((0x80140BF0u) + (u32)(arg0) * 32u)));
-        (temp_t6 = (s16)(((s16)((((s32)(arg3)) & 65535)))));
-        if ((((s32)((((s8)(pp_ld_u8((temp_v0 + 22 /*PadConfig_s.unk16*/))))))) != 2))
+        temp_v0 = 0x80140BF0u + (u32)arg0 * 32u;
+        temp_t6 = (s16)(arg3 & 65535);
+        if ((s8)pp_ld_u8(temp_v0 + 22 /*PadConfig_s.unk16*/) != 2)
             {
-                pp_st_u8((temp_v0 + 22 /*PadConfig_s.unk16*/), ((u8)((arg1 != 0))));
-                if ((arg2 >= 0))
+                pp_st_u8(temp_v0 + 22 /*PadConfig_s.unk16*/, (u8)(arg1 != 0));
+                if (arg2 >= 0)
                     {
-                        pp_st_u8((temp_v0 + 20 /*PadConfig_s.unk14*/), ((u8)(arg2)));
+                        pp_st_u8(temp_v0 + 20 /*PadConfig_s.unk14*/, (u8)arg2);
                     }
-                if ((((s32)(arg3)) != 65535))
+                if (arg3 != 65535)
                     {
-                        pp_st_s16((temp_v0 + 14 /*PadConfig_s.unkE*/), temp_t6);
+                        pp_st_s16(temp_v0 + 14 /*PadConfig_s.unkE*/, temp_t6);
                     }
             }
     }

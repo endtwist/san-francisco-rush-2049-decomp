@@ -1,4 +1,4 @@
-/* gamecore/wave2/ui/overrides/save_write_data.c — HAND decompilation (wave-2 ui).
+/* game/save/save_write_data.c — HAND decompilation (wave-2 ui).
  *   ROM addr : 0x800AF06C   size: 1200 bytes
  *   started from: nothing usable (game.c draft: 1 parameter, none of the ROM's callees;
  *                 work/ attempt: empty stub)
@@ -8,7 +8,7 @@
  *     (0x80156994 == 0 and 0 <= 0x8014978C < 6) it delegates to func_80090308, which
  *     takes the car index from its caller's a0 home slot (ROM-callee map "sp+0").
  *   Written instruction by instruction from tools/port2/ui/mipsdis.py save_write_data.
- * validated by the oracle (gamecore/wave2/ui/test.sh). */
+ * validated by the oracle (game/tests/oracle_ui/test.sh). */
 #include "pp_rt.h"
 
 void pp_save_write_data(u32 src, s32 attach, f32 level, s32 cue);
@@ -96,7 +96,7 @@ void pp_save_write_data(u32 src, s32 attach, f32 level, s32 cue)
     {
         s32 kind;
         if (1.0f <= level) kind = 0x2D;
-        else kind = (0.5f <= level) ? 0x45 : 0x2F;
+        else kind = 0.5f <= level ? 0x45 : 0x2F;
         if (pp_ld_s8(0x8010FFC0u) == 0)
             return;
         if (kind == -1)
@@ -110,7 +110,7 @@ void pp_save_write_data(u32 src, s32 attach, f32 level, s32 cue)
 PPRet pp_thunk_save_write_data(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_save_write_data((u32)a[0].v.i, (s32)a[1].v.i, (f32)a[2].v.f, (s32)a[3].v.i);
+    pp_save_write_data(a[0].v.i, (s32)a[1].v.i, a[2].v.f, (s32)a[3].v.i);
     return r;
 }
 const PPPortInfo pp_info_save_write_data = { "save_write_data", 0x800AF06Cu, "iifi", 'v', 32, pp_thunk_save_write_data, 'o' };

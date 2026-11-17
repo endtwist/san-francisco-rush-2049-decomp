@@ -4,7 +4,7 @@
  *   subsystem: physics
  *   source   : SFRush2049-decomp/src/blob/car_select_handler.c (byte-matched; lock src/blob/car_select_handler.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/car_select_handler.c (see docs/058). */
+ * Hand fixes go in game/crash/car_select_handler.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_car_select_handler(s16 arg0);
@@ -15,19 +15,19 @@ void pp_car_select_handler(s16 arg0)
     {
         u32 temp_v0;
         u32 temp_a1;
-        (temp_v0 = (u32)((0x80152818u + (u32)(arg0) * 952u)));
-        switch (((s32)(((s8)(pp_ld_u8(((temp_v0 + 236 /*.pad0EC*/) + (u32)(620) * 1u)))))))
+        temp_v0 = 0x80152818u + (u32)arg0 * 952u;
+        switch ((s32)(s8)pp_ld_u8(temp_v0 + 236 /*.pad0EC*/ + 620 * 1u))
             {
                 case 0:
-                    if ((((s32)((((s8)(pp_ld_u8(((temp_v0 + 236 /*.pad0EC*/) + (u32)(621) * 1u))))))) <= 0))
+                    if ((s8)pp_ld_u8(temp_v0 + 236 /*.pad0EC*/ + 621 * 1u) <= 0)
                         {
-                            (temp_a1 = (u32)(((u32)(((u32)((((u32)(((((s32)(arg0)) * 2056))) * 1u + (u32)((((u32)((0x8014A250u)))))))))))));
-                            if ((((s32)(pp_ld_s8((((u32)((((u32)((((u32)(temp_a1)))) + (u32)(1600) * 1u)))))))) != 0))
+                            temp_a1 = (u32)(arg0 * 2056) * 1u + 0x8014A250u;
+                            if (pp_ld_s8(temp_a1 + 1600 * 1u) != 0)
                                 {
-                                    pp_st_s8(((((u32)((temp_v0 + 236 /*.pad0EC*/)))) + (u32)(1) * 1u), ((s8)((-1))));
-                                    pp_call_v(0x800C4F68u, "iii", "func_800C4F68", 3, pp_ai((u32)(((s16)(2)))), pp_ai((u32)(temp_a1)), pp_ai((u32)(0)));
-                                    pp_st_u8(((temp_v0 + 236 /*.pad0EC*/) + (u32)(620) * 1u), ((u8)(1)));
-                                    pp_st_f32((((u32)((((u32)((((u32)(temp_v0)))) + (u32)(268) * 1u))))), ((f32)(pp_ld_f32((((u32)((((u32)((((u32)(temp_a1)))) + (u32)(1812) * 1u)))))))));
+                                    pp_st_s8(temp_v0 + 236 /*.pad0EC*/ + 1 * 1u, -1);
+                                    pp_call_v(0x800C4F68u, "iii", "func_800C4F68", 3, pp_ai(2), pp_ai(temp_a1), pp_ai(0));
+                                    pp_st_u8(temp_v0 + 236 /*.pad0EC*/ + 620 * 1u, 1);
+                                    pp_st_f32(temp_v0 + 268 * 1u, pp_ld_f32(temp_a1 + 1812 * 1u));
                                 }
                         }
                 return;
@@ -35,18 +35,18 @@ void pp_car_select_handler(s16 arg0)
                     case 3:
                         return;
                 case 1:
-                    if ((pp_ld_s32(0x8014A110u) == 6))
+                    if (pp_ld_s32(0x8014A110u) == 6)
                         {
-                            if ((((pp_ld_f32((((u32)((((u32)((((u32)((0x8014A964u))))) + (u32)(((((s32)(arg0)) * 2056))) * 1u)))))) - pp_ld_f32((((u32)((((u32)((((u32)(temp_v0)))) + (u32)(268) * 1u)))))))) > 0x1.2000000000000p+1f))
+                            if (pp_ld_f32(0x8014A964u + (u32)(arg0 * 2056) * 1u) - pp_ld_f32(temp_v0 + 268 * 1u) > 2.25f)
                                 {
-                                    pp_st_u8(((temp_v0 + 236 /*.pad0EC*/) + (u32)(620) * 1u), ((u8)(2)));
+                                    pp_st_u8(temp_v0 + 236 /*.pad0EC*/ + 620 * 1u, 2);
                                     return;
                                 }
                         }
                     else
-                        if ((((pp_ld_f32((((u32)((((u32)((((u32)((0x8014A964u))))) + (u32)(((((s32)(arg0)) * 2056))) * 1u)))))) - pp_ld_f32((((u32)((((u32)((((u32)(temp_v0)))) + (u32)(268) * 1u)))))))) > 0x1.c000000000000p+1f))
+                        if (pp_ld_f32(0x8014A964u + (u32)(arg0 * 2056) * 1u) - pp_ld_f32(temp_v0 + 268 * 1u) > 3.5f)
                             {
-                                pp_st_u8(((temp_v0 + 236 /*.pad0EC*/) + (u32)(620) * 1u), ((u8)(2)));
+                                pp_st_u8(temp_v0 + 236 /*.pad0EC*/ + 620 * 1u, 2);
                             }
                 break;
             }

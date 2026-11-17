@@ -1,4 +1,4 @@
-/* gamecore/wave2/musyx/overrides/engine_sound_sync.c — HAND decompilation (wave 2, batch musyx).
+/* game/audio/engine_sound_sync.c — HAND decompilation (wave 2, batch musyx).
  *   function : engine_sound_sync   ROM addr 0x80098AE4   size 1236
  *   why      : the only candidate (work/game/entity/engine_sound_sync/base.c) is an empty stub.
  *              No parameters. Under the queue at 0x80142728 it walks the 3D sound-emitter list
@@ -77,7 +77,7 @@ void pp_engine_sound_sync(void)
                 s0 = pp_ld_u32(s0);
             }
             if (f20 < zero) gain = zero;
-            else gain = (one < f20) ? one : f20;
+            else gain = one < f20 ? one : f20;
             n = pp_ld_s32(S5 + 4);
             for (i = 0; i < n; i++) {
                 f32 f0;
@@ -86,8 +86,8 @@ void pp_engine_sound_sync(void)
                 f22 = f22 + pp_ld_f32(a1 + 4 * i) * f0;
                 f24 = f24 + pp_ld_f32(a3 + 4 * i) * f0;
             }
-            if (f22 < -one) pan1 = -one; else pan1 = (one < f22) ? one : f22;
-            if (f24 < -one) pan2 = -one; else pan2 = (one < f24) ? one : f24;
+            if (f22 < -one) pan1 = -one; else pan1 = one < f22 ? one : f22;
+            if (f24 < -one) pan2 = -one; else pan2 = one < f24 ? one : f24;
             pp_call_v(0x80091CA4u, "iffff", "entity_transform_calc", 5, pp_ai(pp_ld_u32(s4 + 0x28)),
                       pp_af(gain), pp_af(pan1), pp_af(pan2), pp_af(f28));
         }

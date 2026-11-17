@@ -4,7 +4,7 @@
  *   subsystem: audio
  *   source   : SFRush2049-decomp/src/blob/sound_handles_clear.c (byte-matched; lock src/blob/sound_handles_clear.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/sound_handles_clear.c (see docs/058). */
+ * Hand fixes go in game/audio/sound_handles_clear.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_sound_handles_clear(s32 arg0);
@@ -19,29 +19,29 @@ void pp_sound_handles_clear(s32 arg0)
         s32 h;
         do
             {
-                (entry = (u32)(((u32)(0x80116DE4u))));
+                entry = 0x80116DE4u;
                 do
                     {
-                        if ((((((s32)(pp_ld_s8((entry + (u32)(0) * 1u)))) != 0)) && ((((((i = (s32)(0)), (arg0 != 0)))) || ((((s32)(pp_ld_s8((entry + (u32)(1) * 1u)))) == 0))))))
+                        if (pp_ld_s8(entry + 0 * 1u) != 0 && ((i = 0, arg0 != 0) || pp_ld_s8(entry + 1 * 1u) == 0))
                             {
-                                (handle = (u32)(entry));
+                                handle = entry;
                                 do
                                     {
-                                        (h = (s32)(pp_ld_s32((((u32)((((u32)(handle) + (u32)(12) * 1u))))))));
-                                        if ((h != 0))
+                                        h = pp_ld_s32(handle + 12 * 1u);
+                                        if (h != 0)
                                             {
-                                                pp_call_v(0x800B358Cu, "i", "sound_stop", 1, pp_ai((u32)(h)));
-                                                pp_st_s32((((u32)((((u32)(handle) + (u32)(12) * 1u))))), 0);
+                                                pp_call_v(0x800B358Cu, "i", "sound_stop", 1, pp_ai((u32)h));
+                                                pp_st_s32(handle + 12 * 1u, 0);
                                             }
-                                        (i = (s32)((s32)i + (s32)(4)));
-                                        (handle += (u32)(4) * 1u);
+                                        i = i + 4;
+                                        handle += 4 * 1u;
                                     }
-                                while ((i != 20));
-                                pp_st_s8((entry + (u32)(0) * 1u), ((s8)(0)));
+                                while (i != 20);
+                                pp_st_s8(entry + 0 * 1u, 0);
                             }
-                        (entry += (u32)(32) * 1u);
+                        entry += 32 * 1u;
                     }
-                while ((entry != ((u32)(0x80116FE4u))));
+                while (entry != 0x80116FE4u);
             }
         while (0);
     }

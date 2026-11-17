@@ -4,7 +4,7 @@
  *   subsystem: render
  *   source   : SFRush2049-decomp/src/blob/func_8008D870.c (byte-matched; lock src/blob/func_8008D870.c)
  *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in gamecore/ported/overrides/func_8008D870.c (see docs/058). */
+ * Hand fixes go in game/render/func_8008D870.c (see docs/058). */
 #include "pp_rt.h"
 
 void pp_func_8008D870(s16 arg0, s32 arg1, s32 arg2);
@@ -15,22 +15,22 @@ void pp_func_8008D870(s16 arg0, s32 arg1, s32 arg2)
     {
         u32 temp_v0;
         u32 new_var;
-        if ((arg2 < 0))
+        if (arg2 < 0)
             {
-                (new_var = (u32)(((u32)(0x8012E700u))));
-                (temp_v0 = (u32)(((u32)(((u32)(((((s32)(arg0)) * 68))) * 1u + (u32)(new_var))))));
-                pp_st_s32((((u32)((((u32)((((u32)(temp_v0)))) + (u32)(32) * 1u))))), arg1);
-                pp_st_s32((((u32)((((u32)((((u32)(temp_v0)))) + (u32)(36) * 1u))))), arg1);
-                (new_var = (u32)(((u32)(temp_v0))));
-                pp_st_s32((((u32)((((u32)(new_var) + (u32)(40) * 1u))))), arg1);
-                pp_st_s32((((u32)((((u32)((((u32)(temp_v0)))) + (u32)(44) * 1u))))), arg1);
+                new_var = 0x8012E700u;
+                temp_v0 = (u32)(arg0 * 68) * 1u + new_var;
+                pp_st_s32(temp_v0 + 32 * 1u, arg1);
+                pp_st_s32(temp_v0 + 36 * 1u, arg1);
+                new_var = temp_v0;
+                pp_st_s32(new_var + 40 * 1u, arg1);
+                pp_st_s32(temp_v0 + 44 * 1u, arg1);
                 return;
                 do
                     {
                     }
                 while (0);
             }
-        pp_st_s32((((u32)((((u32)((((u32)((0x8012E720u))))) + (u32)(((((((s32)(arg0)) * 68)) + ((arg2 * 4))))) * 1u))))), arg1);
+        pp_st_s32(0x8012E720u + (u32)(arg0 * 68 + arg2 * 4) * 1u, arg1);
     }
 }
 

@@ -1,5 +1,5 @@
-/* gamecore/wave2/vehicle/rt/w2_oracle.c — wave-2 vehicle oracle: a COPY of
- * gamecore/ported/rt/oracle.c (wave 1, read-only; same verdict rules) with
+/* game/tests/oracle_vehicle/rt/w2_oracle.c — wave-2 vehicle oracle: a COPY of
+ * game/runtime/oracle.c (wave 1, read-only; same verdict rules) with
  * three additions (proposed upstream in STATUS.md):
  *   1. case modes `capos` / `diros` = capture / direct with the libultra stub
  *      set active (OS_STUBS file, -s): listed OS entry points return 0
@@ -26,7 +26,7 @@
  * ROM-vs-port differential oracle for every
  * function in the ported registry (docs/058). Validation build only.
  *
- * Case file lines (gamecore/ported/test/cases.txt, written by
+ * Case file lines (game/tests/oracle/test/cases.txt, written by
  * tools/port/discover.py; ${ROOT} and ${M64CTL} are expanded from the
  * environment, default ROOT=. and M64CTL=/tmp/m64ctl):
  *   capture NAME DUMP PARENTHEX MAXHITS [SKIP] [args=MAP] [# comment]
@@ -140,7 +140,7 @@ static void args_from_cpu(const MipsCpu *c, const char *sig, PPArg *a)
         }
         fp_ok = 0;
         uint32_t w[2];
-        int nw = (k == 'd' || k == 'l') ? 2 : 1;
+        int nw = k == 'd' || k == 'l' ? 2 : 1;
         for (int j = 0; j < nw; j++, slot++)
             w[j] = slot < 4 ? (uint32_t)c->r[4 + slot] : pp_ld_u32(sp + 4 * slot);
         if (k == 'i') a[i].v.i = w[0];
@@ -213,7 +213,7 @@ static int run_c(const PPPortInfo *impl, const PPArg *args, uint32_t sp, const M
     }
     int retok = 1;
     if (g_info->ret == 'i') {
-        uint32_t m = g_info->rbits == 32 ? 0xFFFFFFFFu : ((1u << g_info->rbits) - 1);
+        uint32_t m = g_info->rbits == 32 ? 0xFFFFFFFFu : (1u << g_info->rbits) - 1;
         retok = (((uint32_t)r->r[2] ^ cr.i) & m) == 0;
     } else if (g_info->ret == 'f') { uint32_t v; memcpy(&v, &cr.f, 4); retok = r->f[0] == v; }
     else if (g_info->ret == 'd') { uint64_t u = (uint64_t)r->f[1] << 32 | r->f[0], v; memcpy(&v, &cr.d, 8); retok = u == v; }
@@ -271,7 +271,7 @@ static void differential(const MipsCpu *entry, const PPArg *args, uint32_t below
     if (ok) g_pass++; else g_fail++;
     if (!ok || g_verbose)
         printf("  %s %s: REF ok (%llu instr, %ld bytes changed)%s%s; diff %ld bytes%s%06X; ret %s\n",
-               ok ? "PASS" : "FAIL", what, (unsigned long long)r.icount, changed,
+               ok ? "PASS" : "FAIL", what, r.icount, changed,
                cfault ? "; CAND fault: " : "", cfault ? pp_fault_msg : "",
                ndiff, ndiff ? " first @0x80" : "", ndiff ? first : 0, retok ? "same" : "DIFFERENT");
     if (!ok) {
@@ -505,7 +505,7 @@ int main(int argc, char **argv)
         g_stat[si].changed += g_changed_total;
         if (!g_quiet || g_fail)
             printf("CASE %-58s %s  %d/%d differentials pass, REF changed %ld bytes total%s%s\n", g_case,
-                   (g_fail == 0 && g_pass > 0) ? "PASS" : (g_pass + g_fail == 0 ? (g_invalid ? "INVALID" : "NOHIT") : "FAIL"),
+                   g_fail == 0 && g_pass > 0 ? "PASS" : (g_pass + g_fail == 0 ? (g_invalid ? "INVALID" : "NOHIT") : "FAIL"),
                    g_pass, g_pass + g_fail, g_changed_total, g_invalid ? " (+REF faults)" : "", g_hand ? " [hand]" : "");
         tot_pass += g_pass; tot_fail += g_fail;
     }
