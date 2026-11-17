@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : resource_type_select_simple
- *   ROM addr : 0x800FEC60   size: 60 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/resource_type_select_simple.c (byte-matched; lock src/blob/resource_type_select_simple.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/resource_type_select_simple.c (see docs/058). */
+/*
+ * resource_type_select_simple — plays one of two sounds by a bit mask.
+ *
+ * Plays sound 46 when bit 1 of arg0 is set, otherwise sound 38, with
+ * snd_play(sound, 0, 1, 0).
+ *
+ * ROM: 0x800FEC60 (60 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_resource_type_select_simple(s32 arg0);
 
-/* resource_type_select_simple @ 0x800FEC60: mechanically ported by port.py */
+/* resource_type_select_simple @ 0x800FEC60 */
 void pp_resource_type_select_simple(s32 arg0)
 {
     {

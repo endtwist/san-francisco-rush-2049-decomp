@@ -1,15 +1,21 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : dma_list_next
- *   ROM addr : 0x8008ABE4   size: 144 bytes   image: game (0x80086A50)
- *   subsystem: memory_res
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_dma_queue_next/dma_list_next.c (byte-matched; lock src/blob/groups/frontier_dma_queue_next/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/dma_list_next.c (see docs/058). */
+/*
+ * dma_list_next — starts the next request of the current DMA list.
+ *
+ * The list descriptor lives at 0x80153F10: byte +0 active flag, u16 +2 request
+ * count, u16 +4 index of the next request, +8 pointer to the request array
+ * (12-byte entries: size at +0, cartridge address at +4, RAM address at +8),
+ * +12 completion queue. If requests remain, it advances the index and starts
+ * a PI read (osPiStartDma, priority 1, message block 0x80161438) for that
+ * entry, completing into the queue at 0x80153E68, and returns 1. When the list
+ * is exhausted it returns 0 without starting anything.
+ *
+ * ROM: 0x8008ABE4 (144 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_dma_list_next(void);
 
-/* dma_list_next @ 0x8008ABE4: mechanically ported by port.py */
+/* dma_list_next @ 0x8008ABE4 */
 s32 pp_dma_list_next(void)
 {
     {

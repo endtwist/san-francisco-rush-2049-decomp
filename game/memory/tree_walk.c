@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : camera_update_a
- *   ROM addr : 0x80098574   size: 128 bytes   image: game (0x80086A50)
- *   subsystem: camera
- *   source   : SFRush2049-decomp/src/blob/camera_update_a.c (byte-matched; lock src/blob/camera_update_a.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/tree_walk.c (see docs/058). */
+/*
+ * tree_walk — in-order traversal of a binary tree.
+ *
+ * Recurses into the node's first child (+0), calls fn(node, index), increments
+ * the counter pointed to by count, then recurses into the second child (+4).
+ * The first argument is passed down and not otherwise used.
+ *
+ * ROM: 0x80098574 (128 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_tree_walk(s32 arg0, u32 n, u32 count, u32 fn);
 
-/* camera_update_a @ 0x80098574: mechanically ported by port.py */
+/* tree_walk @ 0x80098574 */
 void pp_tree_walk(s32 arg0, u32 n, u32 count, u32 fn)
 {
     {

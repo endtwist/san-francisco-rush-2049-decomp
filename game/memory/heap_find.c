@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : heap_find
- *   ROM addr : 0x80095F8C   size: 76 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/func_80095F8C.c (byte-matched; lock src/blob/func_80095F8C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/heap_find.c (see docs/058). */
+/*
+ * heap_find — returns the heap that contains an address.
+ *
+ * Walks the chain of heaps starting at the default heap pointer 0x801527C8
+ * (next heap at +4) and returns the last heap whose range [first block (+8),
+ * end (+16)) contains the address, or 0 if none does.
+ *
+ * ROM: 0x80095F8C (76 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_heap_find(u32 arg0);
 
-/* heap_find @ 0x80095F8C: mechanically ported by port.py */
+/* heap_find @ 0x80095F8C */
 u32 pp_heap_find(u32 arg0)
 {
     {

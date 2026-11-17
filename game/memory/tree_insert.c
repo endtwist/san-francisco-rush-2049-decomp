@@ -1,15 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : camera_update_b
- *   ROM addr : 0x80098620   size: 144 bytes   image: game (0x80086A50)
- *   subsystem: camera
- *   source   : SFRush2049-decomp/src/blob/camera_update_b.c (byte-matched; lock src/blob/camera_update_b.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/tree_insert.c (see docs/058). */
+/*
+ * tree_insert — inserts a node into a binary tree.
+ *
+ * The tree header holds a compare function (+0) and a node count (+4); nodes
+ * have left (+0) and right (+4) pointers. Starting from the link slot pp, it
+ * follows left when the compare function says the new node is less than the
+ * node there (negative result) and right otherwise, until it reaches an empty
+ * slot. It stores the node there with both children cleared and increments the
+ * count. Equal nodes go to the right.
+ *
+ * ROM: 0x80098620 (144 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_tree_insert(u32 t, u32 pp, u32 n);
 
-/* camera_update_b @ 0x80098620: mechanically ported by port.py */
+/* tree_insert @ 0x80098620 */
 void pp_tree_insert(u32 t, u32 pp, u32 n)
 {
     {

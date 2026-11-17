@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : res_slot_type_init
- *   ROM addr : 0x800972C4   size: 88 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/groups/audio_frame_sync/group.c (byte-matched; lock src/blob/groups/audio_frame_sync/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/res_slot_type_init.c (see docs/058). */
+/*
+ * res_slot_type_init — sets a slot's type flag from its resource id.
+ *
+ * Stores the byte at 0x801234AC + id (the slot's byte +6) into the slot's byte
+ * +3. If that value is non-zero and the slot index is not below the byte at
+ * 0x80140BDC, the byte is raised to index + 1.
+ *
+ * ROM: 0x800972C4 (88 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_res_slot_type_init(s32 arg0);
 
-/* res_slot_type_init @ 0x800972C4: mechanically ported by port.py */
+/* res_slot_type_init @ 0x800972C4 */
 void pp_res_slot_type_init(s32 arg0)
 {
     {

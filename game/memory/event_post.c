@@ -1,16 +1,26 @@
-/* OVERRIDE of car_stats_display (ROM 0x800D197C, 308 bytes, subsystem physics) — hand-maintained.
- *   forked from: gen/physics/event_post.c
- *   generated-hash: 72b0ffcd66de
- *   reason: VARARGS (known_failures car_stats_display@VARARGS; harvest10 walls findings): the ROM copies nargs varargs words from the caller's o32 stack (entry sp+0x14.., 0x800D1A08..0x800D1A28) into Event.args; port.py read them from its own shadow frame after _a_nargs, so the port stored frame garbage. Evidence: 20 real entry captures (race_passed_checkpoint 0x800D197C call, nargs=2, words lap+79 / 80): REF writes 0x51/0x50 at Event.args, port 0/0x1E. Override takes the words from the thunk's PPArg a[5..] (the caller's 6th.. argument).
- * Replaces the generated body in the build and the registry (docs/058).
- * Keep the pp_event_post signature, pp_thunk_event_post and pp_info_event_post (origin 'o'). */
+/*
+ * event_post — posts a timed event and returns its handle.
+ *
+ * Under the lock at 0x80142728 it takes a node from event_alloc and fills in
+ * the type byte, the start time (the clock at 0x80152748), the delay, the
+ * callback (+48), a data word (+44) and four argument words. The nargs variable
+ * arguments are copied into the argument words (+28, four slots); slots not
+ * filled are set to -1. The node's link word is set to -1, it is
+ * inserted at the head of the event list at 0x80149860, marked active, and its
+ * handle is returned.
+ * The ROM copies the variable arguments from the caller's o32 stack
+ * (0x800D1A08..0x800D1A28), and the C version takes them from the extra
+ * arguments of the call, so this function is variadic.
+ *
+ * ROM: 0x800D197C (308 bytes)
+ */
 #include "pp_rt.h"
 #include <stdarg.h>
 
 static f32 pp_get_time(void);
 u32 pp_event_post(s32 type, f32 delay, s32 func, s32 data, s32 _a_nargs, ...);
 
-static /* get_time @ 0x00000000: mechanically ported by port.py */
+static /* get_time (C helper) */
 f32 pp_get_time(void)
 {
     {
@@ -20,7 +30,7 @@ f32 pp_get_time(void)
 
 static u32 cs_body(s32 type, f32 delay, s32 func, s32 data, s32 nargs, const u32 *va);
 
-/* car_stats_display @ 0x800D197C (hand fix of the port.py body: real varargs) */
+/* event_post @ 0x800D197C: collects the variable arguments and calls cs_body */
 u32 pp_event_post(s32 type, f32 delay, s32 func, s32 data, s32 _a_nargs, ...)
 {
     u32 va[PP_MAXARGS];
@@ -33,8 +43,7 @@ u32 pp_event_post(s32 type, f32 delay, s32 func, s32 data, s32 _a_nargs, ...)
     return cs_body(type, delay, func, data, _a_nargs > n ? n : _a_nargs, va);
 }
 
-/* (placed between pp_event_post and its thunk so tools/port/mutgate.py measures it: the thunk calls it
- * directly; docs/118) The body of car_stats_display @ 0x800D197C with the varargs words given as an array
+/* Body of event_post @ 0x800D197C with the variable arguments passed as an array
  * (va[i] = the caller's (6+i)-th argument word, the o32 stack word at entry sp+0x14+4i). */
 static u32 cs_body(s32 type, f32 delay, s32 func, s32 data, s32 nargs, const u32 *va)
 {

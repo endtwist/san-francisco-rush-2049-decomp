@@ -1,15 +1,21 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : list_insert_before
- *   ROM addr : 0x80091FBC   size: 352 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_80091FBC.c (byte-matched; lock src/blob/func_80091FBC.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/list_insert_before.c (see docs/058). */
+/*
+ * list_insert_before — inserts an object into a list before a given entry.
+ *
+ * The list header has an indirect byte (+0), a doubly-linked byte (+1), a count
+ * (+4), a head (+8) and a tail (+12). Each object's link record holds next
+ * (+0) and, for doubly-linked lists, prev (+4); in an indirect list the
+ * object's first word points at its link record instead. A null object is
+ * ignored. With a non-null "before" the object goes in front of it (a
+ * singly-linked list is scanned from the head to find the predecessor);
+ * with before = 0 it is appended at the tail. The count is incremented.
+ *
+ * ROM: 0x80091FBC (352 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_list_insert_before(u32 list, u32 object, u32 before);
 
-/* list_insert_before @ 0x80091FBC: mechanically ported by port.py */
+/* list_insert_before @ 0x80091FBC */
 void pp_list_insert_before(u32 list, u32 object, u32 before)
 {
     {

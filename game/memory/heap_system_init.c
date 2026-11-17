@@ -1,10 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : heap_system_init
- *   ROM addr : 0x800E7D0C   size: 196 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/groups/audio_heap/group.c (byte-matched; lock src/blob/groups/audio_heap/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/heap_system_init.c (see docs/058). */
+/*
+ * heap_system_init — initialises the default heap and the heap lock.
+ *
+ * On its first call (guard byte at 0x80116488) it creates the heap lock, a
+ * one-slot message queue at 0x80152770 (buffer 0x801527A0), and posts one
+ * message so the lock starts free. It then sets up the default heap pointer
+ * 0x801527C8: the heap header sits at the first 32-byte boundary at or after
+ * 0x8017A640 and its end is the RAM size from 0x80000318 (with the top bit
+ * set); when that end is at or above 0x80400001 (more than 4 MB of RAM) it also
+ * sets the byte at 0x80156994. Finally heap_init(heap, count, a) builds the
+ * heap. The file includes private copies of heap_block_alloc, heap_init and
+ * heap_region_init (0x800E7D04).
+ *
+ * ROM: 0x800E7D0C (196 bytes)
+ * ROM: none (C helper)  heap_region_init
+ */
 #include "pp_rt.h"
 
 static u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag);
@@ -12,9 +21,9 @@ static void pp_heap_init(u32 heap, u16 count, u16 a);
 static void pp_heap_region_init(void);
 void pp_heap_system_init(u16 count, u16 a);
 
-/* NOTE: static local D_80116488 mapped to its address */
+/* NOTE: the init-once flag is the byte at 0x80116488 */
 
-static /* audio_helper @ 0x80097384: mechanically ported by port.py */
+static /* heap_block_alloc @ 0x80097384 */
 u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag)
 {
     {
@@ -70,7 +79,7 @@ u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag)
     }
 }
 
-static /* heap_init @ 0x800E7B44: mechanically ported by port.py */
+static /* heap_init @ 0x800E7B44 */
 void pp_heap_init(u32 heap, u16 count, u16 a)
 {
     {
@@ -104,7 +113,7 @@ void pp_heap_init(u32 heap, u16 count, u16 a)
     }
 }
 
-static /* heap_region_init @ 0x800E7D04: mechanically ported by port.py */
+static /* heap_region_init @ 0x800E7D04 */
 void pp_heap_region_init(void)
 {
     {
@@ -119,7 +128,7 @@ void pp_heap_region_init(void)
     }
 }
 
-/* heap_system_init @ 0x800E7D0C: mechanically ported by port.py */
+/* heap_system_init @ 0x800E7D0C */
 void pp_heap_system_init(u16 count, u16 a)
 {
     {

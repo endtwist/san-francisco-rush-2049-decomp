@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : pool_linked_list_init
- *   ROM addr : 0x800B04D0   size: 128 bytes   image: game (0x80086A50)
- *   subsystem: memory_res
- *   source   : SFRush2049-decomp/src/blob/pool_linked_list_init.c (byte-matched; lock src/blob/pool_linked_list_init.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/pool_linked_list_init.c (see docs/058). */
+/*
+ * pool_linked_list_init — builds a pool's free list.
+ *
+ * The pool header holds a doubly-linked flag (+0), the node count (+4), the
+ * node size (+8), the node memory (+12), the active list (+16) and the free
+ * list (+20). It clears the active list, sets the free list to the start of
+ * the node memory, and chains the nodes through their first word so each one
+ * points to the next and the last to 0.
+ *
+ * ROM: 0x800B04D0 (128 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_pool_linked_list_init(u32 p);
 
-/* pool_linked_list_init @ 0x800B04D0: mechanically ported by port.py */
+/* pool_linked_list_init @ 0x800B04D0 */
 void pp_pool_linked_list_init(u32 p)
 {
     {

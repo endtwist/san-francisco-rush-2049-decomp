@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : resource_alloc_init
- *   ROM addr : 0x8010FC80   size: 64 bytes   image: game (0x80086A50)
- *   subsystem: memory_res
- *   source   : SFRush2049-decomp/src/blob/resource_alloc_init.c (byte-matched; lock src/blob/resource_alloc_init.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/resource_alloc_init.c (see docs/058). */
+/*
+ * resource_alloc_init — allocates a locked block from the default heap.
+ *
+ * Calls heap_alloc on the default heap (heap 0) for arg0 bytes, then locks the
+ * block with audio_loop_control(block, 0), and returns the payload address.
+ * The second argument is ignored.
+ *
+ * ROM: 0x8010FC80 (64 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_resource_alloc_init(s32 arg0, s32 arg1);
 
-/* resource_alloc_init @ 0x8010FC80: mechanically ported by port.py */
+/* resource_alloc_init @ 0x8010FC80 */
 u32 pp_resource_alloc_init(s32 arg0, s32 arg1)
 {
     {

@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : res_chunks_rebase
- *   ROM addr : 0x80096BBC   size: 108 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_80096BBC.c (byte-matched; lock src/blob/func_80096BBC.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/res_chunks_rebase.c (see docs/058). */
+/*
+ * res_chunks_rebase — re-points a parsed chunk table by an address delta.
+ *
+ * Takes the table, an address a and a delta d. It stores a + d as the table's
+ * header pointer, adds d to the header's entry word, reloads the table's entry
+ * pointer and count from the header, and adds d to every entry's offset word
+ * (+4). res_slot_fixup calls it when a movable resource has been moved. A null
+ * table is ignored.
+ *
+ * ROM: 0x80096BBC (108 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_res_chunks_rebase(u32 arg0, s32 arg1, s32 arg2);
 
-/* res_chunks_rebase @ 0x80096BBC: mechanically ported by port.py */
+/* res_chunks_rebase @ 0x80096BBC */
 void pp_res_chunks_rebase(u32 arg0, s32 arg1, s32 arg2)
 {
     {

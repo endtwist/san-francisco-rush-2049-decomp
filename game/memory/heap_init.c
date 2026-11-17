@@ -1,16 +1,23 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : heap_init
- *   ROM addr : 0x800E7B44   size: 232 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/groups/audio_heap/group.c (byte-matched; lock src/blob/groups/audio_heap/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/heap_init.c (see docs/058). */
+/*
+ * heap_init — sets up a heap header and its single free block.
+ *
+ * Expects heap+16 (the end address) to be filled in already. Writes the header
+ * magic 0xFEDCBA98, a null next heap, and puts the first block at
+ * (heap + 67) & ~31 (the first 32-byte boundary after the header), spanning to
+ * the end as one free block (size = end - first - 32). Sets the last block, the
+ * handle limit (+20, the third argument) and the first handle table's count
+ * (the second argument). When count is above 0 it allocates the slot array
+ * (count * 4 bytes, tag 1) and zeroes it; otherwise the slot pointer is null.
+ * The file includes a private copy of heap_block_alloc.
+ *
+ * ROM: 0x800E7B44 (232 bytes)
+ */
 #include "pp_rt.h"
 
 static u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag);
 void pp_heap_init(u32 heap, u16 count, u16 a);
 
-static /* audio_helper @ 0x80097384: mechanically ported by port.py */
+static /* heap_block_alloc @ 0x80097384 */
 u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag)
 {
     {
@@ -66,7 +73,7 @@ u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag)
     }
 }
 
-/* heap_init @ 0x800E7B44: mechanically ported by port.py */
+/* heap_init @ 0x800E7B44 */
 void pp_heap_init(u32 heap, u16 count, u16 a)
 {
     {

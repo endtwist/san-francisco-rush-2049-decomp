@@ -1,15 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : res_chunks_init
- *   ROM addr : 0x80096C28   size: 128 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_80096C28.c (byte-matched; lock src/blob/func_80096C28.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/res_chunks_init.c (see docs/058). */
+/*
+ * res_chunks_init — parses a loaded resource's chunk header into a table.
+ *
+ * Stores the header pointer, the entry count (header +4) and the entry
+ * pointer (header +0) in the table (+0, +4, +8). If the header's entry word
+ * does not have the top bit set it is still a file offset: the table's entry
+ * pointer is made absolute (header + offset) and written back into the header,
+ * and every 12-byte entry's offset word (+4) is made absolute by adding the
+ * header address. A null table is ignored.
+ *
+ * ROM: 0x80096C28 (128 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_res_chunks_init(u32 table, u32 header);
 
-/* res_chunks_init @ 0x80096C28: mechanically ported by port.py */
+/* res_chunks_init @ 0x80096C28 */
 void pp_res_chunks_init(u32 table, u32 header)
 {
     {

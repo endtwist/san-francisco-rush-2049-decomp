@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : task_complete_signal
- *   ROM addr : 0x8008AC74   size: 144 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/groups/codex_task_complete_signal/group.c (byte-matched; lock src/blob/groups/codex_task_complete_signal/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/dma_thread_main.c (see docs/058). */
+/*
+ * dma_thread_main — body of the DMA-list thread.
+ *
+ * Creates the one-slot message queue at 0x80153E68 (buffer 0x80153EF0) and
+ * clears the list-active byte at 0x80153F10, then loops forever: block on the
+ * queue (a PI transfer finished), call dma_list_next, and when it reports the
+ * list done (returns 0) clear the active byte and post a message to the
+ * completion queue stored at 0x80153F10+12. The argument is ignored.
+ *
+ * ROM: 0x8008AC74 (144 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_dma_thread_main(s32 arg0);
 
-/* task_complete_signal @ 0x8008AC74: mechanically ported by port.py */
+/* dma_thread_main @ 0x8008AC74 */
 void pp_dma_thread_main(s32 arg0)
 {
     {

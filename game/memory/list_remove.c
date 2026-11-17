@@ -1,15 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : list_remove
- *   ROM addr : 0x8009211C   size: 348 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_8009211C.c (byte-matched; lock src/blob/func_8009211C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/list_remove.c (see docs/058). */
+/*
+ * list_remove — removes an object from a list.
+ *
+ * Uses the same list layout as list_insert_before (indirect and doubly-linked
+ * bytes, count, head, tail). A null object is ignored. A doubly-linked list is
+ * unlinked through the neighbours' prev and next words; a singly-linked list
+ * is scanned from the head to find the predecessor. Head and tail are fixed up
+ * and the count is decremented (even if a singly-linked scan did not find the
+ * object).
+ *
+ * ROM: 0x8009211C (348 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_list_remove(u32 list, u32 object);
 
-/* list_remove @ 0x8009211C: mechanically ported by port.py */
+/* list_remove @ 0x8009211C */
 void pp_list_remove(u32 list, u32 object)
 {
     {

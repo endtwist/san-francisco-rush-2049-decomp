@@ -1,16 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : audio_buffer_sync
- *   ROM addr : 0x8009731C   size: 104 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/groups/codex_pointer_counters_a19/group.c (byte-matched; lock src/blob/groups/codex_pointer_counters_a19/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/heap_block_size.c (see docs/058). */
+/*
+ * heap_block_size — returns the size of the block that holds an address.
+ *
+ * Under the heap lock, finds the heap for the address (heap_find) and then the
+ * tag-0 block (heap_block_find) and returns the block's size field (+12). The
+ * file includes a private copy of heap_find (0x80095F8C).
+ *
+ * ROM: 0x8009731C (104 bytes)
+ */
 #include "pp_rt.h"
 
 static u32 pp_heap_find(u32 arg0);
 u32 pp_heap_block_size(u32 address);
 
-static /* heap_find @ 0x80095F8C: mechanically ported by port.py */
+static /* heap_find @ 0x80095F8C */
 u32 pp_heap_find(u32 arg0)
 {
     {
@@ -34,7 +36,7 @@ u32 pp_heap_find(u32 arg0)
     }
 }
 
-/* audio_buffer_sync @ 0x8009731C: mechanically ported by port.py */
+/* heap_block_size @ 0x8009731C */
 u32 pp_heap_block_size(u32 address)
 {
     {

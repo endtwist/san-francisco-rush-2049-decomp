@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : resource_type_select
- *   ROM addr : 0x800B5FC4   size: 80 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/resource_type_select.c (byte-matched; lock src/blob/resource_type_select.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/resource_type_select.c (see docs/058). */
+/*
+ * resource_type_select — plays a sound chosen by a bit mask.
+ *
+ * Picks sound 46 when bit 1 of arg0 is set, else 37 when bit 2 is set, else 38,
+ * and plays it with snd_play(sound, 0, 1, 0). Menu code passes the pad word.
+ *
+ * ROM: 0x800B5FC4 (80 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_resource_type_select(s32 arg0);
 
-/* resource_type_select @ 0x800B5FC4: mechanically ported by port.py */
+/* resource_type_select @ 0x800B5FC4 */
 void pp_resource_type_select(s32 arg0)
 {
     {
