@@ -248,7 +248,7 @@ loop_37:
                 goto block_40;
             }
         pp_st_s8(0x8011194Cu, 1);
-        (s32)pp_call_i(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(0x801497D0u), pp_ai(0x801527E4u), pp_ai(1));
+        rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
         rom_osSendMesg(0x801497D0u, 0, 0);
 block_40:
         rom_osRecvMesg(0x801497D0u, _fp + 0x70, 1);
@@ -264,7 +264,7 @@ block_41:
                 goto block_44;
             }
         pp_st_s8(0x8011194Cu, 1);
-        (s32)pp_call_i(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(0x801497D0u), pp_ai(0x801527E4u), pp_ai(1));
+        rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
         rom_osSendMesg(0x801497D0u, 0, 0);
 block_44:
         rom_osRecvMesg(0x801497D0u, _fp + 0x74, 1);
@@ -298,7 +298,7 @@ block_48:
                 goto block_51;
             }
         pp_st_s8(0x8011194Cu, 1);
-        (s32)pp_call_i(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(0x801497D0u), pp_ai(0x801527E4u), pp_ai(1));
+        rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
         rom_osSendMesg(0x801497D0u, 0, 0);
 block_51:
         rom_osRecvMesg(0x801497D0u, _fp + 0x78, 1);
@@ -316,7 +316,7 @@ block_53:
                 goto block_55;
             }
         pp_st_s8(0x8011194Cu, 1);
-        (s32)pp_call_i(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(0x801497D0u), pp_ai(0x801527E4u), pp_ai(1));
+        rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
         rom_osSendMesg(0x801497D0u, 0, 0);
 block_55:
         rom_osRecvMesg(0x801497D0u, _fp + 0x7C, 1);
@@ -519,7 +519,7 @@ block_96:
                 goto block_99;
             }
         pp_st_s8(0x8011194Cu, 1);
-        (s32)pp_call_i(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(0x801497D0u), pp_ai(0x801527E4u), pp_ai(1));
+        rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
         rom_osSendMesg(0x801497D0u, 0, 0);
 block_99:
         rom_osRecvMesg(0x801497D0u, _fp + 0x80, 1);
@@ -530,7 +530,7 @@ block_100:
                 goto block_102;
             }
         pp_st_s8(0x8011194Cu, 1);
-        (s32)pp_call_i(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(0x801497D0u), pp_ai(0x801527E4u), pp_ai(1));
+        rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
         rom_osSendMesg(0x801497D0u, 0, 0);
 block_102:
         rom_osRecvMesg(0x801497D0u, _fp + 0x84, 1);
@@ -594,7 +594,7 @@ block_111:
         sp60 = var_s1_2 + 150 * 1u;
         sp64 = var_s1_2 + 154 * 1u;
         sp84 = pp_ld_u32(0x801460E8u);
-        (s32)pp_call_i(0x8009211Cu, "ii", "list_remove", 2, pp_ai(0x801460E0u), pp_ai(pp_ld_u32(0x801460E8u)));
+        list_remove(0x801460E0u, pp_ld_u32(0x801460E8u));
         temp_s0_2 = pp_ld_u32(sp84);
         pp_st_s32(temp_s0_2 + 8 * 1u, 0);
         pp_st_s32(temp_s0_2 + 12 * 1u, 0);

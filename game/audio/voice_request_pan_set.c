@@ -32,7 +32,7 @@ void pp_voice_request_pan_set(s32 handle, u32 value_bits)
     }
     node = pp_ld_u32(0x80146138u + 0xC);
     pp_st_u8(node + 9, 0);
-    pp_call_i(0x8009211Cu, "ii", "list_remove", 2, pp_ai(0x80146138u), pp_ai(node));
+    list_remove(0x80146138u, node);
     pp_st_u8(node + 8, 3);
     pp_st_u32(node + 0x10, 0xC0000000u);                       /* -2.0f */
     pp_st_u32(node + 0xC, idx + pp_ld_u32(0x80144C48u));

@@ -48,10 +48,12 @@ def incs():
 
 def others(src):
     rt = GC + "/runtime/"
-    hand = [os.path.join(BOOT, f) for f in sorted(os.listdir(BOOT)) if f.startswith("fe10_") and f.endswith(".c")]
+    # the link inputs of test_fe10.sh: every hand port except the adapter table, and the production ports a case can run as C
+    hand = [os.path.join(BOOT, f) for f in sorted(os.listdir(BOOT)) if f.startswith("fe10_") and f.endswith(".c") and f != "fe10_adapters.c"]
     hand = [h for h in hand if os.path.abspath(h) != os.path.abspath(src)]
+    psrcs = [os.path.join(GC, "physics", "scene_node_create_for_views.c"), os.path.join(GC, "math", "sign_extend_call.c")]
     return [HERE + "/oracle_fe10.c", HERE + "/fe10_stubs.c", rt + "pp_registry.c", rt + "pp_fallback_rom.c", rt + "mipsi.c",
-            GC + "/core/core.c", GC + "/core/os_shim.c"] + hand
+            GC + "/core/core.c", GC + "/core/os_shim.c"] + hand + psrcs
 
 
 def mutants(lines):
@@ -135,7 +137,9 @@ def other_objs(src, scratch):
         o = os.path.join(d, os.path.basename(f)[:-2] + "_" + h + ".o")
         if not os.path.exists(o):
             tmp = o + ".%d.tmp" % os.getpid()
-            r = subprocess.run(["cc", "-c"] + CFLAGS + incs() + [f, "-o", tmp], capture_output=True)
+            # test_fe10.sh compiles the oracle with the ipa map file path
+            defs = ['-DFE10_IPA_MAPS="%s"' % os.path.join(GC, "tests", "oracle", "test", "ipa_maps.txt")] if os.path.basename(f) == "oracle_fe10.c" else []
+            r = subprocess.run(["cc", "-c"] + CFLAGS + incs() + defs + [f, "-o", tmp], capture_output=True)
             if r.returncode:
                 raise SystemExit("cannot compile %s:\n%s" % (f, r.stderr.decode()[-2000:]))
             os.replace(tmp, o)

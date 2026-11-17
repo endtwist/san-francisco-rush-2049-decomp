@@ -107,9 +107,7 @@ void pp_blast_effect_spawn(u32 src, s32 attach, f32 level, s32 cue)
             return;
         if (kind == -1)
             return;
-        pp_call_v(0x800AED64u, "iiffffiiii", "voice_play_3d", 10, pp_ai(slot + 0x24), pp_ai(0x801141B0u),
-                  pp_af(400.0f), pp_af(0.0f), pp_af(1.0f), pp_af(0.0f), pp_ai((u32)kind),
-                  pp_ai((u32)(s32)pp_ld_s16(rec + 6)), pp_ai(0), pp_ai(0x80));
+        voice_play_3d(slot + 0x24, 0x801141B0u, 400.0f, 0.0f, 1.0f, 0.0f, kind, (s32)pp_ld_s16(rec + 6), 0, 0x80);
     }
 }
 

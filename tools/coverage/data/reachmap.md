@@ -91,7 +91,7 @@ Columns: V3 / EMPTY / NOMUT / NOOUT / REPLACED / V2 / V1 / VACUOUS / UNTESTED / 
 
 HWONLY (/port/data/hwonly.tsv): V3 1391 (109 HWONLY excluded); 110 live functions have 761 branch outcomes excluded from their denominator (divide-check outcomes proven never to run, and the arms behind them; DMA-busy / PI-SI error status).
 
-Live inventory: done (V3 + EMPTY + NOMUT + NOOUT + REPLACED) 1664 of 1664; EMPTY live 7, EMPTY dead 0 (not counted). Thin V3 (report only): 209. Shadowed-registry attribution: 1 addresses, running code weaker than the batch-11 count at 0 (data/attribution.tsv).
+Live inventory: done (V3 + EMPTY + NOMUT + NOOUT + REPLACED) 1664 of 1664; EMPTY live 7, EMPTY dead 0 (not counted). Thin V3 (report only): 208. Shadowed-registry attribution: 1 addresses, running code weaker than the batch-11 count at 0 (data/attribution.tsv).
 
 Per feature (functions entered in the feature's session phases; "unique" = not entered by boot/title/front-end):
 

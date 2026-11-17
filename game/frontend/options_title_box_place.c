@@ -13,9 +13,9 @@ void pp_options_title_box_place(void)
 {
     PP_FRAME(fp, 0x48);                   /* char buf[] at ROM sp+0x44 */
     u32 buf = fp, w, v;
-    pp_call_v(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-    pp_call_v(0x800B4200u, "i", "text_font_set", 1, pp_ai(13));
-    pp_call_v(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
+    rom_osRecvMesg(0x801461D0u, 0, 1);
+    text_font_set(13);
+    rom_osSendMesg(0x801461D0u, 0, 0);
     if (pp_ld_s8(0x80116DA8u) != 0) {
         pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf), pp_ai(0x80121004u),
                   pp_ai(pp_ld_u32(0x8015698Cu) + 1), pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x3A4)));

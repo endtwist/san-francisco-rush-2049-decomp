@@ -26,41 +26,41 @@
 "executed_lines": 19,
 "killed": 6,
 "log": [
-"' * ' -> ' + ' line 54: killed",
-"' + ' -> ' - ' line 52: killed",
-"' + ' -> ' - ' line 56: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 58: EQUIVALENT (identical object)",
 "' + ' -> ' - ' line 54: killed",
-"' * ' -> ' + ' line 52: killed",
 "' * ' -> ' + ' line 56: killed",
-"' + 10)' -> ' + 14)' line 54: killed",
-"' + ' -> ' - ' line 52: EQUIVALENT (identical object)"
+"' * ' -> ' + ' line 58: killed",
+"' * ' -> ' + ' line 54: killed",
+"' + ' -> ' - ' line 56: killed",
+"' - ' -> ' + ' line 58: killed",
+"' + ' -> ' - ' line 54: EQUIVALENT (identical object)"
 ],
 "mutants": 6,
-"sites_executed": 23,
-"sites_total": 23,
+"sites_executed": 21,
+"sites_total": 21,
 "src": "game/hud/audio_options_boxes_create_once.c",
-"src_sha": "1953d0168b3814d6c6da37e36e3fff6f0e40b060a4ba7c21f74acf6b2655cd43"
+"src_sha": "d0a7be66bc34a3347d39fbfcab28bca3d6cfe2e5d7ac415492e8dc477aead647"
 },
 "audio_options_layout_measure": {
 "code_lines": 97,
-"equivalent": 1,
+"equivalent": 3,
 "executed_lines": 91,
-"killed": 5,
+"killed": 4,
 "log": [
-"' < ' -> ' <= ' line 79: SURVIVED",
-"' < ' -> ' <= ' line 43: SURVIVED",
-"' < ' -> ' <= ' line 53: killed",
-"' + ' -> ' - ' line 78: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 35: killed",
-"' == ' -> ' != ' line 58: killed",
-"' == ' -> ' != ' line 63: killed",
-"' != ' -> ' == ' line 103: killed"
+"' < ' -> ' <= ' line 104: SURVIVED",
+"' + ' -> ' - ' line 115: killed",
+"' + ' -> ' - ' line 116: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 88: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 114: killed",
+"' != ' -> ' == ' line 61: killed",
+"' + ' -> ' - ' line 91: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 117: killed"
 ],
-"mutants": 7,
-"sites_executed": 81,
-"sites_total": 91,
+"mutants": 5,
+"sites_executed": 77,
+"sites_total": 87,
 "src": "game/ai/audio_options_layout_measure.c",
-"src_sha": "db4820977129452ce16831173c497ad70a98f7c01eda504ce4f43c9566c4bdf7"
+"src_sha": "5fa1da16697230987a92b076c30ffffac31714f971882175db6439d82683d2cd"
 },
 "audio_options_setup": {
 "code_lines": 94,
@@ -366,20 +366,20 @@
 "executed_lines": 67,
 "killed": 7,
 "log": [
-"' >= ' -> ' > ' line 28: SURVIVED",
-"' != ' -> ' == ' line 33: killed",
-"' == ' -> ' != ' line 22: killed",
-"' != ' -> ' == ' line 51: killed",
-"' + ' -> ' - ' line 47: killed",
+"' == ' -> ' != ' line 28: killed",
+"' + ' -> ' - ' line 36: killed",
+"' != ' -> ' == ' line 53: killed",
+"' >= ' -> ' > ' line 38: SURVIVED",
+"' != ' -> ' == ' line 68: killed",
+"' != ' -> ' == ' line 61: killed",
 "' != ' -> ' == ' line 43: killed",
-"' != ' -> ' == ' line 58: killed",
-"' == ' -> ' != ' line 74: killed"
+"' == ' -> ' != ' line 32: killed"
 ],
 "mutants": 8,
-"sites_executed": 13,
-"sites_total": 13,
+"sites_executed": 12,
+"sites_total": 12,
 "src": "game/race/finish_state_alt.c",
-"src_sha": "185cc4abbbc85061a683ee22180893f4162b7e55f42b7d05adfa2437324e67eb"
+"src_sha": "c8aa2552866593f0229345bc2fde400f7b87d5808d41bed7f3a016efd4c4359a"
 },
 "frame_task_submit": {
 "code_lines": 49,
@@ -593,24 +593,24 @@
 },
 "pak_system_init": {
 "code_lines": 44,
-"equivalent": 2,
+"equivalent": 0,
 "executed_lines": 44,
-"killed": 5,
+"killed": 8,
 "log": [
-"' + ' -> ' - ' line 42: killed",
-"' + ' -> ' - ' line 20: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 43: killed",
-"' * ' -> ' + ' line 47: killed",
-"' + ' -> ' - ' line 45: SURVIVED",
-"' + ' -> ' - ' line 40: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 44: killed",
-"' + ' -> ' - ' line 41: killed"
+"' + ' -> ' - ' line 53: killed",
+"' + ' -> ' - ' line 31: killed",
+"' + ' -> ' - ' line 29: killed",
+"' + ' -> ' - ' line 50: killed",
+"' < ' -> ' <= ' line 46: killed",
+"' + ' -> ' - ' line 52: killed",
+"' + ' -> ' - ' line 51: killed",
+"' * ' -> ' + ' line 39: killed"
 ],
-"mutants": 6,
+"mutants": 8,
 "sites_executed": 29,
 "sites_total": 29,
 "src": "game/save/pak_system_init.c",
-"src_sha": "b052adc7ab191a70fdc6e86b1d6d92fbc20a2f7c4a6c4eb492e5e4702ddb7d0b"
+"src_sha": "d9d6968f358c1e171ba67f6bd34027db87055c331d523bd51b70722cd46e7905"
 },
 "race_stats_commit_mode2": {
 "code_lines": 71,

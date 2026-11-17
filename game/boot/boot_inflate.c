@@ -113,7 +113,7 @@ s32 bi_huft_build(u32 bp, u32 n, u32 s, u32 d, u32 e, u32 t, u32 m)
     s32 k, g, h, l, w, y;
     pp_st_u32(fp + 0x178, s);
     pp_st_u32(fp + 0x17C, d);
-    CV(0x80002790u, "iii", "memset", 3, A(c), A(0), A(0x44));
+    rom_memset(c, 0, 0x44);
     p = bp;
     i = n;
     do {

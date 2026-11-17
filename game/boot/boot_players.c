@@ -902,7 +902,7 @@ void fe_players_name(s32 p)
                     pp_st_u8(name + (u32)n, 0);
                 } while (t == 0x20);
             }
-            CV(0x800F084Cu, "i", "FilterBadChars", 1, A(name));
+            FilterBadChars(name);
             if (pp_ld_u8(name) != 0) {
                 u32 obj = profile_note_create((s32)pp_ld_s8(s4), name);
                 if (obj != 0) {

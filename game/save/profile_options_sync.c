@@ -25,12 +25,12 @@ void pp_profile_options_sync(s32 arg0)
                     {
                         pp_st_s8(0x80146108u + (u32)i * 1u, (s8)profile_option_get(arg0, i & 255));
                     }
-                (s32)pp_call_i(0x80001F2Cu, "ii", "update_viewport", 2, pp_ai((u32)pp_ld_s8(0x80146108u + 19 * 1u)), pp_ai((u32)pp_ld_s8(0x80146108u + 20 * 1u)));
+                update_viewport(pp_ld_s8(0x80146108u + 19 * 1u), pp_ld_s8(0x80146108u + 20 * 1u));
                 return;
             }
         for (i = 0; i < 21; i++)
             {
-                (s32)pp_call_i(0x800B4818u, "iii", "profile_option_set", 3, pp_ai((u32)arg0), pp_ai((u32)(i & 255)), pp_ai((u32)(s32)pp_ld_s8(0x80146108u + (u32)i * 1u)));
+                profile_option_set(arg0, i & 255, (s32)pp_ld_s8(0x80146108u + (u32)i * 1u));
             }
     }
 }

@@ -52,7 +52,7 @@ s32 pp_audio_options_boxes_create_once(s32 arg0)
                     {
                         pp_font_set(13);
                         pp_st_s8(0x8011064Cu, (s8)!pp_ld_s8(0x80156CF0u + (u32)pp_ld_s32(0x8015698Cu) * 16u + 0 /*.flag*/));
-                        pp_call_v(0x800D67C0u, "", "audio_options_title_box_set", 0);
+                        audio_options_title_box_set();
                         h = (s16)((s16)text_line_height() * 2 + 10);
                         pp_font_set(10);
                         ui_box_create(pp_ld_s32(0x80110650u + 0 * 4u) - 8, h - 4, pp_ld_s32(0x80110650u + 1 * 4u) + pp_ld_s32(0x80110650u + 0 * 4u) + 8, h + pp_ld_s32(0x80110650u + 2 * 4u) + 4, 176, 0, 0, 0);

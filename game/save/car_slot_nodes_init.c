@@ -28,7 +28,7 @@ void pp_car_slot_nodes_init(s16 arg0)
         pp_st_s32(temp_s1 + 628 * 1u, (s32)0x80093B20u);
         pp_st_s16(temp_s1 + 614 * 1u, (s16)pp_ld_s32(temp_s2 + 0 * 1u));
         pp_st_s16(temp_s1 + 616 * 1u, arg0);
-        (s32)pp_call_i(0x8008B0D8u, "iii", "scene_node_show", 3, pp_ai((u32)(s32)pp_ld_s16(temp_s1 + 614 * 1u)), pp_ai(0), pp_ai(15));
+        scene_node_show((s32)pp_ld_s16(temp_s1 + 614 * 1u), 0, 15);
         if (pp_ld_u8(0x8014A258u + (u32)(arg0 * 2056) * 1u) == 2)
             {
                 pp_st_s32(temp_s2 + 8 * 1u, scene_node_create_owned((s32)pp_ld_u16(0x8014296Cu), 15, -1, 270336, (s32)arg0, -1, 1));
@@ -40,7 +40,7 @@ void pp_car_slot_nodes_init(s16 arg0)
             }
         if ((pp_ld_s32(0x8014A110u) == 6 || pp_ld_s32(0x8014A110u) == 4) && pp_ld_s16(0x8014A108u) >= 3)
             {
-                (s32)pp_call_i(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)pp_ld_s32(temp_s2 + 20 * 1u)), pp_ai(1), pp_ai(15));
+                scene_node_hide(pp_ld_s32(temp_s2 + 20 * 1u), 1, 15);
             }
     }
 }

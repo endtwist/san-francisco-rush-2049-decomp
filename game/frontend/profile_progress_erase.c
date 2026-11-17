@@ -34,7 +34,7 @@ s32 pp_profile_progress_erase(u32 arg0)
         pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u), temp_s1 + 1780, 76);
         if ((s8)pak_note_flush_locked(pp_ld_u32(pp_ld_u32(arg0) + 8 * 1u), 0) == 0)
             {
-                (s32)pp_call_i(0x800C7308u, "i", "pak_note_image_release", 1, pp_ai(arg0));
+                pak_note_image_release(arg0);
                 return 0;
             }
         records_remove_owner((s32)arg0);

@@ -51,7 +51,7 @@ void pp_pak_system_init(s32 mode)
                     pp_st_s32(l + 12 * 1u, 0);
                     pp_st_s32(l + 4 * 1u, 0);
                     pp_st_u8(c + 5 * 1u, 0);
-                    pp_call_v(0x800A3724u, "i", "pak_state_reset", 1, pp_ai((u8)port));
+                    pak_state_reset((u8)port);
                     l += 16 * 1u;
                     c += 772 * 1u;
                 }

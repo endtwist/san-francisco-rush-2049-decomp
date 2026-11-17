@@ -477,7 +477,7 @@ void fe_car_stats(u32 s6)
         if (md) s2 = (s16)pp_rem_s32(pp_ld_s8(sv + (u32)(s32)pp_ld_s8(s5) + 0xD), md);
         if (s2 != pp_ld_s16(s0 + 2)) {
             u32 s1b = s0 + 4;
-            CV(0x80004990u, "iii", "libc_sprintf", 3, A(fp + 0x54), A(pp_ld_u32(0x803B25ECu + ((u32)(s32)pp_ld_s16(pp_ld_u32(fp + 0x30)) << 2))), A((u32)(s2 + 1)));
+            rom_sprintf(fp + 0x54, pp_ld_u32(0x803B25ECu + ((u32)(s32)pp_ld_s16(pp_ld_u32(fp + 0x30)) << 2)), s2 + 1);
             s32 o = pp_ld_s16(s0);
             if (o != -1) {
                 scene_node_release_one(o);

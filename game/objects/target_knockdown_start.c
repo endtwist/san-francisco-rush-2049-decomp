@@ -40,7 +40,7 @@ void pp_target_knockdown_start(u32 arg0)
                 head = 0x801391F0u;
                 pp_st_u32(temp_v0 + 0 /*BNode.next*/, pp_ld_u32(head));
                 pp_st_u32(head, temp_v0);
-                pp_call_v(0x800FEA00u, "iiii", "car_sfx_play_at", 4, pp_ai((u32)pp_ld_s32(0x8011754Cu + (u32)(pp_ld_s16(arg0 + 16 * 1u) * 48) * 1u)), pp_ai((u32)(s32)pp_ld_s8(arg0 + 92 * 1u)), pp_ai(arg0 + 56 * 1u), pp_ai(2));
+                car_sfx_play_at(pp_ld_s32(0x8011754Cu + (u32)(pp_ld_s16(arg0 + 16 * 1u) * 48) * 1u), (s32)pp_ld_s8(arg0 + 92 * 1u), arg0 + 56 * 1u, 2);
             }
     }
 }

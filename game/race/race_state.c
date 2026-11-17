@@ -39,7 +39,7 @@ static s32 deadline_passed(void) { return viDeadlinePassed(); }
  * signature "ii" */
 static void ping(void) { pak_note_scan(0, 1); }
 static void over(void) { pp_st_s8(G_OVER, 1); pp_st_s8(G_OVER2, 1); }
-static void sfx(s32 id, s32 b) { pp_call_v(0x800B61A8u, "iiii", "sfx_play", 4, pp_ai((u32)id), pp_ai(0), pp_ai((u32)b), pp_ai(0)); }
+static void sfx(s32 id, s32 b) { rom_sfx_play(id, 0, b, 0); }
 static void end_race(void)
 {
     ghost_race_setup();
@@ -133,7 +133,7 @@ static void battle_end(void)
         }
         return;
     }
-    pp_call_v(0x80002790u, "iii", "func_80002790", 3, pp_ai(0x8015256Cu), pp_ai(0), pp_ai(4));
+    rom_memset(0x8015256Cu, 0, 4);
     for (s32 i = 0; i < pp_ld_s16(G_NHUMANS); i++) {
         u32 t = 0x8015256Cu + (u32)(s32)pp_ld_s8(0x8012E67Cu + (u32)i);
         pp_st_s8(t, (s8)(pp_ld_s8(t) + pp_ld_s8(G_PREC + (u32)i * 0x3B8u + 0x3A3)));

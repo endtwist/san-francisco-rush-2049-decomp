@@ -122,7 +122,7 @@ class Batch:
                 self.per_fn.setdefault(t[1], []).append(l)
         self.srcmap = {}
         for src in self.cmds:
-            if not src.startswith(os.path.realpath(self.D)):
+            if not src.startswith(os.path.realpath(GCT)):   # the ports live in the subsystem directories of the tree, not under the batch directory
                 continue
             try:
                 txt = open(src).read()

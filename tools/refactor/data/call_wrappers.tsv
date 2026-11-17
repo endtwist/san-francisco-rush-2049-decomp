@@ -21,19 +21,19 @@
 0x80001D60	display_mode_tick	v		display_mode_tick	void	0	display_mode_tick	2	0
 0x80001DFC	vi_mode_index	i		vi_mode_index	s32	0	vi_mode_index	2	0
 0x80001E58	apply_display_mode	v		apply_display_mode	void	0	apply_display_mode	1	0
-0x80001F2C	update_viewport	v	ii	update_viewport	void	2	update_viewport	4	1
+0x80001F2C	update_viewport	v	ii	update_viewport	void	2	update_viewport	5	0
 0x80002540	decomp_lock_init	v		decomp_lock_init	void	0	decomp_lock_init	1	0
 0x80002598	decomp_lock_take	i	i	decomp_lock_take	u32	1	decomp_lock_take	2	0
 0x8000262C	decomp_lock_give	v		decomp_lock_give	void	0	decomp_lock_give	2	0
 0x80002660	lzss_decompress	i	iii	lzss_decompress	s32	3	lzss_decompress	1	0
 0x800026C0	inflate_decompress	v	iii	inflate_decompress	void	3	inflate_decompress	3	2
 0x80002730	rom_memchr	i	iii	memchr	u32	3	memchr	1	0
-0x80002790	rom_memset	i	iii	memset	u32	3	memset	48	9
+0x80002790	rom_memset	i	iii	memset	u32	3	memset	56	1
 0x80002A64	rom_modff	f	fi	modff	f32	2	modff	2	0
 0x80002BF0	__isnan	i	d	__isnan	s32	1	__isnan	1	0
 0x80002C60	__isinf	i	d	__isinf	s32	1	__isinf	1	0
 0x80002CD0	rom_vsprintf	i	iii	vsprintf	s32	3	vsprintf	4	0
-0x80004990	rom_sprintf	i	iii	sprintf	u32	3	sprintf	7	11
+0x80004990	rom_sprintf	i	iii	sprintf	u32	3	sprintf	9	9
 0x800049F0	__setfpcsr	v	i	__setfpcsr	void	1	__setfpcsr	3	0
 0x80004AFC	lzss_decode	i	ii	lzss_decode	s32	2	lzss_decode	1	0
 0x80004D50	huft_pool_init	v	ii	huft_pool_init	void	2	huft_pool_init	1	0
@@ -48,20 +48,20 @@
 0x800066D4	inflate_refill	i		inflate_refill	u32	0	inflate_refill	1	0
 0x80006814	inflate_rom	i	iii	inflate_rom	s32	3	inflate_rom	2	0
 0x8000697C	inflate_ram	i	iii	inflate_ram	s32	3	inflate_ram	1	0
-0x80006A00	rom_osCreateMesgQueue	v	iii	osCreateMesgQueue	void	3	osCreateMesgQueue	42	6
+0x80006A00	rom_osCreateMesgQueue	v	iii	osCreateMesgQueue	void	3	osCreateMesgQueue	48	0
 0x80006A30	osCreateViManager	v	i	osCreateViManager	void	1	osCreateViManager	1	0
 0x80006D40	osViSetMode	v	i	osViSetMode	void	1	osViSetMode	3	0
-0x80006DA0	osViBlack	v	i	osViBlack	void	1	osViBlack	2	1
+0x80006DA0	osViBlack	v	i	osViBlack	void	1	osViBlack	3	0
 0x80006E10	rom_osSetEventMesg	v	iii	osSetEventMesg	void	3	osSetEventMesg	7	0
 0x80006ED0	rom_osViSetEvent	v	iii	osViSetEvent	void	3	osViSetEvent	1	0
 0x80006F30	osCreateThread	v	iiiiii	osCreateThread	void	6	osCreateThread	11	0
 0x80007080	osStartThread	v	i	osStartThread	void	1	osStartThread	16	0
 0x800071D0	osSetIntMask	i	i	osSetIntMask	u32	1	osSetIntMask	8	0
-0x80007270	rom_osRecvMesg	i	iii	osRecvMesg	s32	3	osRecvMesg	236	8
+0x80007270	rom_osRecvMesg	i	iii	osRecvMesg	s32	3	osRecvMesg	242	2
 0x800073B0	rom_osGetTime	l		osGetTime	u64	0	osGetTime	4	0
 0x80007440	rom_osJamMesg	i	iii	osJamMesg	u32	3	osJamMesg	2	0
 0x80007590	osViSwapBuffer	v	i	osViSwapBuffer	void	1	osViSwapBuffer	2	0
-0x800075E0	rom_osSendMesg	i	iii	osSendMesg	s32	3	osSendMesg	275	10
+0x800075E0	rom_osSendMesg	i	iii	osSendMesg	s32	3	osSendMesg	282	3
 0x80007730	osSpTaskYielded	i	i	osSpTaskYielded	u32	1	osSpTaskYielded	1	0
 0x80007790	osViGetCurrentFramebuffer	i		osViGetCurrentFramebuffer	u32	0	osViGetCurrentFramebuffer	2	0
 0x800077D0	osViGetNextFramebuffer	i		osViGetNextFramebuffer	u32	0	osViGetNextFramebuffer	2	0
@@ -70,7 +70,7 @@
 0x80007B00	osDpSetNextBuffer	i	iiii	osDpSetNextBuffer	s32	4	osDpSetNextBuffer	1	0
 0x80007B80	osSpTaskYield	v		osSpTaskYield	void	0	osSpTaskYield	1	0
 0x80007C40	rom_strlen	i	i	strlen	s32	1	strlen	7	0
-0x80007C68	rom_memcpy	i	iii	memcpy	u32	3	memcpy	127	9
+0x80007C68	rom_memcpy	i	iii	memcpy	u32	3	memcpy	134	2
 0x80007CA0	rom_osWritebackDCache	v	ii	osWritebackDCache	void	2	osWritebackDCache	9	0
 0x80007D20	osViSetSpecialFeatures	v	i	osViSetSpecialFeatures	void	1	osViSetSpecialFeatures	5	0
 0x80007E80	osInitialize	v		osInitialize	void	0	osInitialize	1	0
@@ -213,8 +213,8 @@
 0x800152A8	snd_group_remove_sdir	v	i	snd_group_remove_sdir	void	1	snd_group_remove_sdir	1	0
 0x80015318	snd_group_insert_fx	v	ii	snd_group_insert_fx	void	2	snd_group_insert_fx	1	0
 0x80015348	snd_group_remove_fx	v	i	snd_group_remove_fx	void	1	snd_group_remove_fx	1	0
-0x8001536C	sndPushGroup	i	iiiii	sndPushGroup	s32	5	sndPushGroup	1	1
-0x800154A4	sndPopGroup	i		sndPopGroup	s32	0	sndPopGroup	1	1
+0x8001536C	sndPushGroup	i	iiiii	sndPushGroup	s32	5	sndPushGroup	2	0
+0x800154A4	sndPopGroup	i		sndPopGroup	s32	0	sndPopGroup	2	0
 0x8001558C	seqPlaySong	i	iiiii	seqPlaySong	s32	5	seqPlaySong	2	0
 0x800156E8	sndSeqPlayEx	i	iiii	sndSeqPlayEx	s32	4	sndSeqPlayEx	2	0
 0x80015720	dataInsertKeymap	i	ii	dataInsertKeymap	s32	2	dataInsertKeymap	1	0
@@ -334,7 +334,7 @@
 0x8001FFF4	snd_fx_panning	i	ii	snd_fx_panning	s32	2	snd_fx_panning	2	0
 0x80020174	sndFXStartEx	i	iii	sndFXStartEx	s32	3	sndFXStartEx	1	0
 0x800201D0	sndFXCheck	i	i	sndFXCheck	s32	1	sndFXCheck	6	0
-0x80020274	sndSilence	i		sndSilence	s32	0	sndSilence	1	1
+0x80020274	sndSilence	i		sndSilence	s32	0	sndSilence	2	0
 0x800202C4	sndIsIdle	i		sndIsIdle	s32	0	sndIsIdle	3	0
 0x8002043C	sndVolume	v	iii	sndVolume	void	3	sndVolume	1	0
 0x80020494	sndMasterVolume	v	iiii	sndMasterVolume	void	4	sndMasterVolume	3	0
@@ -447,9 +447,9 @@
 0x8008A704	pak_lock	i		pak_lock	s32	0	pak_lock	1	0
 0x8008ABE4	dma_list_next	i		dma_list_next	s32	0	dma_list_next	3	0
 0x8008AD04	rom_strcmp	i	ii	strcmp	s32	2	strcmp	15	0
-0x8008AE8C	scene_node_hide	v	iii	scene_node_hide	void	3	scene_node_hide	109	1
+0x8008AE8C	scene_node_hide	v	iii	scene_node_hide	void	3	scene_node_hide	110	0
 0x8008B000	model_part_set	i	iii	model_part_set	s32	3	model_part_set	6	0
-0x8008B0D8	scene_node_show	v	iii	scene_node_show	void	3	scene_node_show	62	1
+0x8008B0D8	scene_node_show	v	iii	scene_node_show	void	3	scene_node_show	63	0
 0x8008B26C	visual_show_set	i	ii	visual_show_set	s32	2	visual_show_set	3	0
 0x8008B2B4	rom_rand	i		rand	s32	0	rand	3	0
 0x8008B2E4	rand_float_max	f	f	rand_float_max	f32	1	rand_float_max	4	0
@@ -468,7 +468,7 @@
 0x8008D6B0	mat3_copy	v	ii	mat3_copy	void	2	mat3_copy	69	0
 0x8008D6FC	scene_node_pose_set	v	iii	scene_node_pose_set	void	3	scene_node_pose_set	12	0
 0x8008D764	euler_to_matrix	v	ii	euler_to_matrix	void	2	euler_to_matrix	1	0
-0x8008D870	scene_node_tex_set	v	iii	scene_node_tex_set	void	3	scene_node_tex_set	61	3
+0x8008D870	scene_node_tex_set	v	iii	scene_node_tex_set	void	3	scene_node_tex_set	64	0
 0x8008D8D8	visual_part_show_set	i	iii	visual_part_show_set	s32	3	visual_part_show_set	6	0
 0x8008E06C	scene_node_color_set	v	ii	scene_node_color_set	void	2	scene_node_color_set	22	0
 0x8008E0B8	vec3_normalize	f	i	vec3_normalize	f32	1	vec3_normalize	12	3
@@ -486,7 +486,7 @@
 0x80090254	scene_node_release_one	v	i	scene_node_release_one	void	1	scene_node_release_one	19	0
 0x80090284	effect_node_alloc	i		effect_node_alloc	s32	0	effect_node_alloc	12	0
 0x80090308	car_explosion_spawn	v	i	car_explosion_spawn	void	1	car_explosion_spawn	2	0
-0x8009079C	effect_node_free	v	ii	effect_node_free	void	2	effect_node_free	20	2
+0x8009079C	effect_node_free	v	ii	effect_node_free	void	2	effect_node_free	22	0
 0x80090E9C	mat3_rotate_y	v	fi	mat3_rotate_y	void	2	mat3_rotate_y	9	0
 0x80090F44	mat3_rotate_x	v	fi	mat3_rotate_x	void	2	mat3_rotate_x	7	0
 0x80091B00	snd_cmd_alloc	i		snd_cmd_alloc	s32	0	snd_cmd_alloc	25	0
@@ -496,8 +496,8 @@
 0x80091E5C	snd_volume_set	v	if	snd_volume_set	void	2	snd_volume_set	5	0
 0x80091F34	entity_hierarchy_update	v	if	entity_hierarchy_update	void	2	entity_hierarchy_update	1	0
 0x80091FBC	list_insert_before	v	iii	list_insert_before	void	3	list_insert_before	41	0
-0x8009211C	list_remove	v	ii	list_remove	void	2	list_remove	28	2
-0x80092360	snd_play	i	iiii	snd_play	s32	4	snd_play	43	5
+0x8009211C	list_remove	v	ii	list_remove	void	2	list_remove	30	0
+0x80092360	snd_play	i	iiii	snd_play	s32	4	snd_play	48	0
 0x80092484	car_vis_flag_clear	v	ii	car_vis_flag_clear	void	2	car_vis_flag_clear	3	0
 0x80092B80	car_model_texture_get	i	ii	car_model_texture_get	u32	2	car_model_texture_get	5	0
 0x80092BC8	scene_node_color2_set	v	ii	scene_node_color2_set	void	2	scene_node_color2_set	1	0
@@ -591,7 +591,7 @@
 0x800A133C	sync_maxpath_to_checkpoint	v		sync_maxpath_to_checkpoint	void	0	sync_maxpath_to_checkpoint	1	0
 0x800A13E8	rumble_init_all	v		rumble_init_all	void	0	rumble_init_all	2	0
 0x800A150C	pak_str_encode	v	iii	pak_str_encode	void	3	pak_str_encode	2	0
-0x800A1644	pak_str_decode	i	iii	pak_str_decode	s32	3	pak_str_decode	2	2
+0x800A1644	pak_str_decode	i	iii	pak_str_decode	s32	3	pak_str_decode	4	0
 0x800A1910	rom_memcmp	i	iii	memcmp	s32	3	memcmp	11	0
 0x800A1A3C	pak_enabled_get	i	i	pak_enabled_get	u32	1	pak_enabled_get	6	0
 0x800A1BB4	pak_port_dirty_refresh	v	i	pak_port_dirty_refresh	void	1	pak_port_dirty_refresh	3	0
@@ -599,13 +599,13 @@
 0x800A1DD4	pak_dirty_mark	v	iiii	pak_dirty_mark	void	4	pak_dirty_mark	2	0
 0x800A1E94	pak_err_map	i	i	pak_err_map	s32	1	pak_err_map	7	0
 0x800A1F18	pak_note_flush	i	ii	pak_note_flush	s32	2	pak_note_flush	2	0
-0x800A21A4	pak_port_flush	i	ii	pak_port_flush	s32	2	pak_port_flush	2	2
+0x800A21A4	pak_port_flush	i	ii	pak_port_flush	s32	2	pak_port_flush	4	0
 0x800A2378	pak_note_flush_locked	i	ii	pak_note_flush_locked	u32	2	pak_note_flush_locked	4	0
 0x800A2504	pak_note_mark_dirty	v	iii	pak_note_mark_dirty	void	3	pak_note_mark_dirty	46	1
 0x800A25C0	pak_note_image_free	v	i	pak_note_image_free	void	1	pak_note_image_free	3	0
 0x800A2680	pak_note_delete	v	i	pak_note_delete	void	1	pak_note_delete	8	0
 0x800A2990	pak_note_load	v	iii	pak_note_load	void	3	pak_note_load	5	0
-0x800A2D0C	pak_note_link	i	ii	pak_note_link	s32	2	pak_note_link	1	1
+0x800A2D0C	pak_note_link	i	ii	pak_note_link	s32	2	pak_note_link	2	0
 0x800A2D4C	pak_note_open	i	iiiiii	pak_note_open	u32	6	pak_note_open	2	0
 0x800A3424	pak_file_active_set	v	ii	pak_file_active_set	void	2	pak_file_active_set	7	1
 0x800A3508	pak_bytes_to_pages	i	i	pak_bytes_to_pages	u32	1	pak_bytes_to_pages	5	0
@@ -614,14 +614,14 @@
 0x800A35F8	pak_state_byte5_get	i	i	pak_state_byte5_get	u32	1	pak_state_byte5_get	6	0
 0x800A361C	pak_present_get	i	i	pak_present_get	u32	1	pak_present_get	7	0
 0x800A3640	pak_notes_close_all	i	i	pak_notes_close_all	s32	1	pak_notes_close_all	3	0
-0x800A3724	pak_state_reset	i	i	pak_state_reset	s32	1	pak_state_reset	2	1
+0x800A3724	pak_state_reset	i	i	pak_state_reset	s32	1	pak_state_reset	3	0
 0x800A377C	pak_poll	v	ii	pak_poll	void	2	pak_poll	2	0
 0x800A43FC	pak_insert_poll	v		pak_insert_poll	void	0	pak_insert_poll	2	0
 0x800A4508	pak_system_init	v	i	pak_system_init	void	1	pak_system_init	1	0
 0x800A464C	rom_strstr	i	ii	strstr	u32	2	strstr	9	0
-0x800A473C	rom_strcpy	i	ii	strcpy	u32	2	strcpy	7	4
+0x800A473C	rom_strcpy	i	ii	strcpy	u32	2	strcpy	11	0
 0x800A4770	rom_strcat	v	ii	strcat	void	2	strcat	1	0
-0x800A47C0	rom_memmove	i	iii	memmove	u32	3	memmove	3	2
+0x800A47C0	rom_memmove	i	iii	memmove	u32	3	memmove	5	0
 0x800A48C8	ui_dl_end	i		ui_dl_end	u32	0	ui_dl_end	2	0
 0x800A4934	ui_dl_begin	v		ui_dl_begin	void	0	ui_dl_begin	2	0
 0x800A4AC4	res_release_by_id	v	i	res_release_by_id	void	1	res_release_by_id	10	0
@@ -646,7 +646,7 @@
 0x800A61B0	mat3_mul_vec3	v	iii	mat3_mul_vec3	void	3	mat3_mul_vec3	39	0
 0x800A6244	title_pos_calc	v	iiiii	title_pos_calc	void	5	title_pos_calc	34	0
 0x800A6404	split_views_setup_2p_full_width	i	i	split_views_setup_2p_full_width	u32	1	split_views_setup_2p_full_width	2	0
-0x800A6BE4	split_views_setup_2p_narrow	i	i	split_views_setup_2p_narrow	s32	1	split_views_setup_2p_narrow	3	3
+0x800A6BE4	split_views_setup_2p_narrow	i	i	split_views_setup_2p_narrow	s32	1	split_views_setup_2p_narrow	5	1
 0x800A7428	view_fog_get	v	iiiiiii	view_fog_get	void	7	view_fog_get	1	0
 0x800A7480	view_fog_set	v	iiiiiii	view_fog_set	void	7	view_fog_set	3	2
 0x800A7508	viewport_scale	v	ff	viewport_scale	void	2	viewport_scale	1	0
@@ -688,7 +688,7 @@
 0x800ADD58	world_raycast	i	iiifii	world_raycast	u32	6	world_raycast	1	1
 0x800AEB54	rom_race_frame_human_visibility	v		race_frame_human_visibility	void	0	race_frame_human_visibility	2	0
 0x800AED20	voice_entity_alloc	i		voice_entity_alloc	u32	0	voice_entity_alloc	1	0
-0x800AED64	voice_play_3d	i	iiffffiiii	voice_play_3d	s32	10	voice_play_3d	7	3
+0x800AED64	voice_play_3d	i	iiffffiiii	voice_play_3d	s32	10	voice_play_3d	10	0
 0x800AF06C	blast_effect_spawn	v	iifi	blast_effect_spawn	void	4	blast_effect_spawn	3	0
 0x800AF51C	car_effect_pools_init	v		car_effect_pools_init	void	0	car_effect_pools_init	1	0
 0x800AF5E0	scene_node_create_owned	i	iiiiiii	scene_node_create_owned	s32	7	scene_node_create_owned	19	0
@@ -707,7 +707,7 @@
 0x800B1B48	car_models_quads_create	v		car_models_quads_create	void	0	car_models_quads_create	1	0
 0x800B1F30	car_visuals_hide	v	i	car_visuals_hide	void	1	car_visuals_hide	1	0
 0x800B200C	car_model_appearance_set	v	iii	car_model_appearance_set	void	3	car_model_appearance_set	3	0
-0x800B24EC	MBOX_FindTexture_Err	i	iiiii	MBOX_FindTexture_Err	s32	5	MBOX_FindTexture_Err	50	1
+0x800B24EC	MBOX_FindTexture_Err	i	iiiii	MBOX_FindTexture_Err	s32	5	MBOX_FindTexture_Err	51	0
 0x800B2658	car_part_texture_set	v	iii	car_part_texture_set	void	3	car_part_texture_set	2	0
 0x800B27E4	car_slots_clear	v	i	car_slots_clear	void	1	car_slots_clear	2	0
 0x800B2828	car_model_ids_lookup	v	iii	car_model_ids_lookup	void	3	car_model_ids_lookup	2	0
@@ -721,38 +721,38 @@
 0x800B362C	InitBlit	v	i	InitBlit	void	1	InitBlit	2	0
 0x800B3704	NewBlit	i	iii	NewBlit	u32	3	NewBlit	2	2
 0x800B37E8	NewMultiBlit	i	iiii	NewMultiBlit	s32	4	NewMultiBlit	31	0
-0x800B39BC	ui_box_move	v	iiiii	ui_box_move	void	5	ui_box_move	21	1
-0x800B3B4C	ui_box_create	i	iiiiiiii	ui_box_create	s32	8	ui_box_create	21	1
+0x800B39BC	ui_box_move	v	iiiii	ui_box_move	void	5	ui_box_move	22	0
+0x800B3B4C	ui_box_create	i	iiiiiiii	ui_box_create	s32	8	ui_box_create	22	0
 0x800B3D18	text_font_tables_refresh	v	i	text_font_tables_refresh	void	1	text_font_tables_refresh	7	0
 0x800B3F00	text_glyph_height	i		text_glyph_height	s32	0	text_glyph_height	4	0
 0x800B3F28	object_type_byte3_get	i		object_type_byte3_get	u32	0	object_type_byte3_get	1	0
 0x800B3F50	text_line_height	i		text_line_height	s32	0	text_line_height	103	1
 0x800B3FA4	text_width	i	ii	text_width	s32	2	text_width	86	0
 0x800B41C0	text_spacing_set	i	i	text_spacing_set	s32	1	text_spacing_set	16	0
-0x800B4200	text_font_set	i	i	text_font_set	s32	1	text_font_set	79	3
+0x800B4200	text_font_set	i	i	text_font_set	s32	1	text_font_set	81	1
 0x800B42F0	font_size_set	i	i	font_size_set	u32	1	font_size_set	77	24
 0x800B438C	pause_msg_box_update	v		pause_msg_box_update	void	0	pause_msg_box_update	3	0
 0x800B45BC	ui_boxes_release_all	v	i	ui_boxes_release_all	void	1	ui_boxes_release_all	9	0
 0x800B466C	pak_block_checksum	i	ii	pak_block_checksum	s32	2	pak_block_checksum	18	1
-0x800B4818	profile_option_set	v	iii	profile_option_set	void	3	profile_option_set	8	1
+0x800B4818	profile_option_set	v	iii	profile_option_set	void	3	profile_option_set	9	0
 0x800B4B94	profile_option_get	i	ii	profile_option_get	s32	2	profile_option_get	5	0
 0x800B4DA4	profile_options_sync	v	i	profile_options_sync	void	1	profile_options_sync	2	0
 0x800B4E68	pause_panel_clear	v		pause_panel_clear	void	0	pause_panel_clear	1	0
-0x800B4FB0	pause_panel_setup	v	i	pause_panel_setup	void	1	pause_panel_setup	5	2
+0x800B4FB0	pause_panel_setup	v	i	pause_panel_setup	void	1	pause_panel_setup	7	0
 0x800B5570	set_next_game_state	v	i	set_next_game_state	void	1	set_next_game_state	47	0
 0x800B557C	view_frame_quads_free	v		view_frame_quads_free	void	0	view_frame_quads_free	13	0
 0x800B55FC	visual_objects_update	v	i	visual_objects_update	void	1	visual_objects_update	7	0
 0x800B5688	video_options_exit	v		video_options_exit	void	0	video_options_exit	1	0
 0x800B574C	video_options_title_box_set	v		video_options_title_box_set	void	0	video_options_title_box_set	2	0
-0x800B5898	mat3_tilt_x	v	fi	mat3_tilt_x	void	2	mat3_tilt_x	87	3
+0x800B5898	mat3_tilt_x	v	fi	mat3_tilt_x	void	2	mat3_tilt_x	90	0
 0x800B5940	mat3_turn_z	v	fi	mat3_turn_z	void	2	mat3_turn_z	21	0
 0x800B59F0	video_options_draw	v		video_options_draw	void	0	video_options_draw	1	0
-0x800B5F4C	menu_input_sound_updown	v	i	menu_input_sound_updown	void	1	menu_input_sound_updown	26	1
-0x800B5F88	menu_input_sound_leftright	v	i	menu_input_sound_leftright	void	1	menu_input_sound_leftright	26	3
-0x800B5FC4	menu_input_sound_play	v	i	menu_input_sound_play	void	1	menu_input_sound_play	42	1
+0x800B5F4C	menu_input_sound_updown	v	i	menu_input_sound_updown	void	1	menu_input_sound_updown	27	0
+0x800B5F88	menu_input_sound_leftright	v	i	menu_input_sound_leftright	void	1	menu_input_sound_leftright	27	2
+0x800B5FC4	menu_input_sound_play	v	i	menu_input_sound_play	void	1	menu_input_sound_play	43	0
 0x800B6024	controller_input_state_clear	v		controller_input_state_clear	void	0	controller_input_state_clear	1	0
 0x800B6138	controller_and_player_input_clear	v		controller_and_player_input_clear	void	0	controller_and_player_input_clear	14	2
-0x800B61A8	rom_sfx_play	i	iiii	sfx_play	s32	4	sfx_play	3	2
+0x800B61A8	rom_sfx_play	i	iiii	sfx_play	s32	4	sfx_play	5	0
 0x800B61FC	race_countdown_numbers_draw	v	i	race_countdown_numbers_draw	void	1	race_countdown_numbers_draw	2	0
 0x800B65B4	text_depth_set	v	f	text_depth_set	void	1	text_depth_set	102	0
 0x800B669C	text_mode_set	v	ii	text_mode_set	void	2	text_mode_set	48	0
@@ -775,7 +775,7 @@
 0x800B80C8	view_record_pos_to_player_node	v	i	view_record_pos_to_player_node	void	1	view_record_pos_to_player_node	1	0
 0x800B811C	view_records_update	v		view_records_update	void	0	view_records_update	7	0
 0x800B821C	view_record_reset	v	i	view_record_reset	void	1	view_record_reset	3	0
-0x800B82C8	view_records_reset_all	v		view_records_reset_all	void	0	view_records_reset_all	15	1
+0x800B82C8	view_records_reset_all	v		view_records_reset_all	void	0	view_records_reset_all	16	0
 0x800B8374	view_frame_quads_create	v		view_frame_quads_create	void	0	view_frame_quads_create	10	3
 0x800B8650	video_options_names_layout	v		video_options_names_layout	void	0	video_options_names_layout	1	0
 0x800B8820	video_options_screen_setup	v		video_options_screen_setup	void	0	video_options_screen_setup	1	0
@@ -814,8 +814,8 @@
 0x800BDDFC	font_char_width	i	i	font_char_width	s32	1	font_char_width	17	0
 0x800BDEBC	text_wrap_line_count	i	ii	text_wrap_line_count	u32	2	text_wrap_line_count	5	0
 0x800BE078	text_draw_wrapped	v	iiiiiii	text_draw_wrapped	void	7	text_draw_wrapped	22	0
-0x800BE4F0	text_strcat	i	ii	text_strcat	u32	2	text_strcat	28	4
-0x800BE6A4	text_strcpy	i	ii	text_strcpy	u32	2	text_strcpy	30	7
+0x800BE4F0	text_strcat	i	ii	text_strcat	u32	2	text_strcat	32	0
+0x800BE6A4	text_strcpy	i	ii	text_strcpy	u32	2	text_strcpy	37	0
 0x800BE744	text_char_count	i	i	text_char_count	s32	1	text_char_count	3	0
 0x800BE7BC	text_ellipsize_to_width	v	iii	text_ellipsize_to_width	void	3	text_ellipsize_to_width	10	1
 0x800BE9A0	text_draw_fitted	v	iiii	text_draw_fitted	void	4	text_draw_fitted	8	0
@@ -865,7 +865,7 @@
 0x800C70BC	scene_cleanup_slots	v		scene_cleanup_slots	void	0	scene_cleanup_slots	3	0
 0x800C7110	pak_block_verify	i	iii	pak_block_verify	s32	3	pak_block_verify	4	0
 0x800C7200	pak_entry_alloc	i		pak_entry_alloc	u32	0	pak_entry_alloc	2	0
-0x800C7308	pak_note_image_release	v	i	pak_note_image_release	void	1	pak_note_image_release	5	2
+0x800C7308	pak_note_image_release	v	i	pak_note_image_release	void	1	pak_note_image_release	6	1
 0x800C734C	records_merge_player	v	i	records_merge_player	void	1	records_merge_player	4	0
 0x800C7578	profile_car_part_set	v	iiii	profile_car_part_set	void	4	profile_car_part_set	44	0
 0x800C760C	profile_car_parts_default_set	v	ii	profile_car_parts_default_set	void	2	profile_car_parts_default_set	1	0
@@ -942,7 +942,7 @@
 0x800CFDEC	interpolate	v	iiifffi	interpolate	void	7	interpolate	8	0
 0x800CFE74	make_uvs_from_quat	v	ii	make_uvs_from_quat	void	2	make_uvs_from_quat	1	0
 0x800D000C	update_resurrecting_car	v	i	update_resurrecting_car	void	1	update_resurrecting_car	2	0
-0x800D03DC	rotateuv	v	ii	rotateuv	void	2	rotateuv	6	1
+0x800D03DC	rotateuv	v	ii	rotateuv	void	2	rotateuv	7	0
 0x800D0424	positions	v	i	positions	void	1	positions	2	0
 0x800D0810	init_collision	v	i	init_collision	void	1	init_collision	1	0
 0x800D0894	steer_constants	v	i	steer_constants	void	1	steer_constants	1	0
@@ -968,7 +968,7 @@
 0x800D2CDC	path_pos_retreat	v	iiiii	path_pos_retreat	void	5	path_pos_retreat	1	0
 0x800D2DCC	path_walk_next	i	iiiii	path_walk_next	u32	5	path_walk_next	2	0
 0x800D2E94	path_walk_prev	i	iiiiiii	path_walk_prev	u32	7	path_walk_prev	1	0
-0x800D3430	rom_race_branch_remap	i	iiiii	race_branch_remap	u32	5	race_branch_remap	1	1
+0x800D3430	rom_race_branch_remap	i	iiiii	race_branch_remap	u32	5	race_branch_remap	2	0
 0x800D348C	respawn_node_select	v	iii	respawn_node_select	void	3	respawn_node_select	1	0
 0x800D3B28	rom_race_respawn_place	v	i	race_respawn_place	void	1	race_respawn_place	1	0
 0x800D4D84	rom_race_car_snapshot	v	ii	race_car_snapshot	void	2	race_car_snapshot	2	0
@@ -992,7 +992,7 @@
 0x800D63EC	snd_listener_add	i	iiii	snd_listener_add	s32	4	snd_listener_add	1	0
 0x800D6530	snd_listeners_init	v		snd_listeners_init	void	0	snd_listeners_init	1	0
 0x800D6698	audio_options_exit	i		audio_options_exit	s32	0	audio_options_exit	2	0
-0x800D67C0	audio_options_title_box_set	i		audio_options_title_box_set	s32	0	audio_options_title_box_set	1	1
+0x800D67C0	audio_options_title_box_set	i		audio_options_title_box_set	s32	0	audio_options_title_box_set	2	0
 0x800D6914	audio_options_anim	i		audio_options_anim	s32	0	audio_options_anim	1	0
 0x800D6E00	snd_cmd_music_fade_post	v	i	snd_cmd_music_fade_post	void	1	snd_cmd_music_fade_post	2	0
 0x800D6E7C	audio_options_layout_measure	v		audio_options_layout_measure	void	0	audio_options_layout_measure	1	0
@@ -1111,7 +1111,7 @@
 0x800EF5B0	RenameBlit	v	iii	RenameBlit	void	3	RenameBlit	8	0
 0x800F0100	race_hud_and_hint_update	v		race_hud_and_hint_update	void	0	race_hud_and_hint_update	4	0
 0x800F0674	checkword	i	ii	checkword	u32	2	checkword	1	0
-0x800F084C	FilterBadChars	i	i	FilterBadChars	u32	1	FilterBadChars	1	1
+0x800F084C	FilterBadChars	i	i	FilterBadChars	u32	1	FilterBadChars	2	0
 0x800F0914	results_standings_text	v		results_standings_text	void	0	results_standings_text	3	0
 0x800F0F44	ghost_record_match	v	i	ghost_record_match	void	1	ghost_record_match	2	0
 0x800F1114	results_boxes_free	v		results_boxes_free	void	0	results_boxes_free	2	0
@@ -1183,7 +1183,7 @@
 0x800FE080	circuit_code_apply	i	i	circuit_code_apply	s32	1	circuit_code_apply	1	0
 0x800FE4AC	stat_race_end	v	i	stat_race_end	void	1	stat_race_end	1	0
 0x800FE5B0	stat_race_update	v	iiii	stat_race_update	void	4	stat_race_update	7	0
-0x800FEA00	car_sfx_play_at	i	iiii	car_sfx_play_at	s32	4	car_sfx_play_at	3	3
+0x800FEA00	car_sfx_play_at	i	iiii	car_sfx_play_at	s32	4	car_sfx_play_at	6	0
 0x800FEC60	menu_input_sound_play_two_way	v	i	menu_input_sound_play_two_way	void	1	menu_input_sound_play_two_way	2	0
 0x800FFDE8	game_results_exit	v	i	game_results_exit	void	1	game_results_exit	1	0
 0x80100D5C	results_cell_box_draw	v	iiiii	results_cell_box_draw	void	5	results_cell_box_draw	5	0

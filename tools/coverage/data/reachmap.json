@@ -2502,10 +2502,10 @@
   "weaker_entered": []
  },
  "thin_evidence": {
-  "total": 209,
-  "counted_in_coverage": 209,
-  "entered": 181,
+  "total": 208,
+  "counted_in_coverage": 208,
+  "entered": 180,
   "few_mutants": 110,
-  "low_sample": 104
+  "low_sample": 103
  }
 }

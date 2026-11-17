@@ -21,9 +21,9 @@ void pp_video_options_names_layout(void)
     u32 buf = fp;
     u32 n = 0, wname = 0, wlabel = 0;
     s32 i;
-    pp_call_v(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-    pp_call_v(0x800B4200u, "i", "text_font_set", 1, pp_ai(11));
-    pp_call_v(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
+    rom_osRecvMesg(0x801461D0u, 0, 1);
+    text_font_set(11);
+    rom_osSendMesg(0x801461D0u, 0, 0);
     for (i = 0; i < 4; i++) {
         u32 base = 0x8017A4E0u, v;
         if (pp_ld_s8(0x8011AD40u + (u32)i) != 1)

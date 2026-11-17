@@ -100,7 +100,7 @@ void fe_mainui_frame(void)
                     u32 v0 = 0x80113EE0u + (u32)n * 0x60u + s1;
                     u32 a0 = pp_ld_u32(v0 - 0x60), a1 = pp_ld_u32(v0 - 0x5C);
                     u32 t9 = pp_ld_u32(v0 - 0x58), t6 = pp_ld_u32(v0 - 0x54);
-                    CV(0x800B3B4Cu, "iiiiiiii", "ui_box_create", 8, A(a0), A(a1), A(t9 + a0), A(t6 + a1), A(0xB0), A(0), A(0), A(0));
+                    ui_box_create(a0, a1, t9 + a0, t6 + a1, 0xB0, 0, 0, 0);
                     n = pp_ld_s16(NPL);
                     s1 += 0x18;
                     k++;

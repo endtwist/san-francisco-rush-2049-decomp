@@ -64,7 +64,7 @@ void pp_finish_state_alt(void)
                     }
                 poly_pool_reset();
                 pp_st_s16(0x80151AD0u, 1);
-                pp_call_v(0x800A6BE4u, "i", "split_views_setup_2p_narrow", 1, pp_ai(1));
+                split_views_setup_2p_narrow(1);
                 if (pp_ld_s32(0x801541A4u) != 0)
                     {
                         RemoveBlit(pp_ld_s32(0x801541A4u));

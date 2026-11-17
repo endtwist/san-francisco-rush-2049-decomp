@@ -35,7 +35,7 @@ void pp_frame_event_dispatch(void)
                 case 4:
                     snd_pre_nmi();
                 apply_display_mode();
-                pp_call_i(0x80006DA0u, "i", "osViBlack", 1, pp_ai(1));
+                osViBlack(1);
                 pp_st_s16(0x801525F0u, 0);
                 rumble_init_all();
                 pp_st_s8(0x8011EAE0u, 0);

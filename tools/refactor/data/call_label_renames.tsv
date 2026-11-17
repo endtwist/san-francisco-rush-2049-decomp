@@ -18,7 +18,7 @@ func_80007c68	memcpy	3
 func_800084E0	osInvalDCache	2
 func_80008590	bzero	1
 func_800AEB54	race_frame_human_visibility	0
-func_800BB9B0	race_load_venue	2
+func_800BB9B0	race_load_venue	1
 func_800C9BE0	init_state_begin	2
 func_800D510C	ghost_race_setup	0
 func_800D5798	players_frame_update	2

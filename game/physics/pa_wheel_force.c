@@ -141,7 +141,7 @@ void phys_wheel_force(u32 car_in, u32 pos_in, u32 out, u32 code_in, u32 basis_in
                 STB(car + 0x6CD, 1);
                 car_respawn_start((s32)slot, 1);
                 if (LDB(0x8010FFC0u) != 0)
-                    pp_call_v(0x80092360u, "iiii", "snd_play", 4, pp_ai(0x15), pp_ai(0), pp_ai(1), pp_ai(2));
+                    snd_play(0x15, 0, 1, 2);
             }
         }
     }
