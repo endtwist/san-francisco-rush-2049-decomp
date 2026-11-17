@@ -1,12 +1,15 @@
-/* wave-2 port (tools/port2/world/gen.py; transform port.py 1.1 (d2313233b2)).
- *   function : pak_state_reset   ROM addr : 0x800A3724   size: 88 bytes
- *   source   : cloud/work/ipa-groups/codex_controller_all_entries_b131/group.c (NOT byte-matched; accepted on ROM-vs-C oracle identity)
- * Hand fixes go in game/save/pak_state_reset.c. */
+/*
+ * pak_state_reset — clears a port's pak record.
+ *
+ * Zeroes the 772-byte record for `port` at 0x80144030 but keeps its
+ * byte 5.
+ *
+ * ROM: 0x800A3724 (88 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_pak_state_reset(u8 port);
 
-/* pak_state_reset @ 0x800A3724: mechanically ported by port.py */
 void pp_pak_state_reset(u8 port)
 {
     {

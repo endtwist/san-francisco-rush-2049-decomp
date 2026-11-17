@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : profile_options_sync
- *   ROM addr : 0x800B4DA4   size: 196 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800B4DA4.c (byte-matched; lock src/blob/func_800B4DA4.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/profile_options_sync.c (see docs/058). */
+/*
+ * profile_options_sync — copies the 21 general options between profile and RAM.
+ *
+ * Takes a profile handle. The first call after boot (flag byte 0x80117428 is 0)
+ * sets the flag, loads the 21 general options from the profile into the live array
+ * at 0x80146108 with profile_option_get, then calls update_viewport with options
+ * 19 and 20 and returns. Every later call writes the live array back into the
+ * profile with profile_option_set.
+ *
+ * ROM: 0x800B4DA4 (196 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_profile_options_sync(s32 arg0);
 
-/* profile_options_sync @ 0x800B4DA4: mechanically ported by port.py */
 void pp_profile_options_sync(s32 arg0)
 {
     {

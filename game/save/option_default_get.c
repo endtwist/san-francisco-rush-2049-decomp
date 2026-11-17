@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : option_default_get
- *   ROM addr : 0x800CCB40   size: 396 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/func_800CCB40.c (byte-matched; lock src/blob/func_800CCB40.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/option_default_get.c (see docs/058). */
+/*
+ * option_default_get — default value of option byte n.
+ *
+ * Returns the built-in default (0..69) for option selectors 0..40. Option
+ * 9 defaults to 1 when the word at 0x80000300 (the console's TV type) is
+ * 0. A selector above 40 falls off the end without returning a value.
+ *
+ * ROM: 0x800CCB40 (396 bytes)
+ */
 #include "pp_rt.h"
 
 s8 pp_option_default_get(s32 selector);
 
-/* option_default_get @ 0x800CCB40: mechanically ported by port.py */
 s8 pp_option_default_get(s32 selector)
 {
     {

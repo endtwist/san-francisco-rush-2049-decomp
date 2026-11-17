@@ -1,10 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : profile_load_or_init
- *   ROM addr : 0x800CD058   size: 156 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/groups/menu_save_options/group.c (byte-matched; lock src/blob/groups/menu_save_options/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/profile_load_or_init.c (see docs/058). */
+/*
+ * profile_load_or_init — loads a profile from its pak note or makes a new one.
+ *
+ * Takes a profile handle. When the handle's object has a pak note (+8) the
+ * profile is loaded from it, and on success the note is released with
+ * pak_note_delete. When there is no note a fresh profile is built with
+ * profile_init.
+ * Includes private copies of profile_load (ROM 0x800CCEFC), profile_init (ROM
+ * 0x800CCCCC) and profile_records_rebuild (ROM 0x800C760C).
+ *
+ * ROM: 0x800CD058 (156 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_profile_records_rebuild(u32 p, s32 idx);
@@ -12,7 +17,7 @@ static void pp_profile_init(u32 h);
 static s32 pp_profile_load(u32 h);
 void pp_profile_load_or_init(u32 h);
 
-static /* draw_number @ 0x800C760C: mechanically ported by port.py */
+static
 void pp_profile_records_rebuild(u32 p, s32 idx)
 {
     {
@@ -31,7 +36,7 @@ void pp_profile_records_rebuild(u32 p, s32 idx)
     }
 }
 
-static /* profile_init @ 0x800CCCCC: mechanically ported by port.py */
+static
 void pp_profile_init(u32 h)
 {
     {
@@ -72,7 +77,7 @@ void pp_profile_init(u32 h)
     }
 }
 
-static /* profile_load @ 0x800CCEFC: mechanically ported by port.py */
+static
 s32 pp_profile_load(u32 h)
 {
     {
@@ -111,7 +116,6 @@ s32 pp_profile_load(u32 h)
     }
 }
 
-/* profile_load_or_init @ 0x800CD058: mechanically ported by port.py */
 void pp_profile_load_or_init(u32 h)
 {
     {

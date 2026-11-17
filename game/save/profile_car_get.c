@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : profile_car_get
- *   ROM addr : 0x800CDE88   size: 80 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/func_800CDE88.c (byte-matched; lock src/blob/func_800CDE88.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/profile_car_get.c (see docs/058). */
+/*
+ * profile_car_get — returns the car saved in the profile's current mode block.
+ *
+ * Takes a profile handle and reads the profile data through the handle's object
+ * and resource. The mode byte at +71 picks the block: the car byte is +97 for
+ * mode 6, +113 for mode 4, +133 for mode 5 and +77 for any other mode.
+ *
+ * ROM: 0x800CDE88 (80 bytes)
+ */
 #include "pp_rt.h"
 
 u8 pp_profile_car_get(u32 a0);
 
-/* profile_car_get @ 0x800CDE88: mechanically ported by port.py */
 u8 pp_profile_car_get(u32 a0)
 {
     {

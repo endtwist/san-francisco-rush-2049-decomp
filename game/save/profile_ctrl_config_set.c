@@ -1,17 +1,18 @@
-/* wave-2 ui (docs/040 A.2/B.4 behavioural identity; game/tests/oracle_ui/STATUS.md)
- *   function : profile_ctrl_config_set
- *   ROM addr : 0x800CCE5C   size: 160 bytes   image: game
- *   source   : SFRush2049-decomp/cloud/work/workbench_pilot_W1/profile_ctrl_config_set/best_2words_single_file.c : profile_ctrl_config_set (attempt, slice)
- *   oracle   : PASS on its 8 designed direct lines (handle / object / record chain in free RDRAM, the pak writer 0x800A2504
- *              patched to a logging stub), appended to test/cases.txt; promoted by hand to gen/ in cleanup lane C1 (docs/122)
- *              after support/oracle_w2.c learned the shared oracle's poke= / patch= on direct lines (docs/116 sec. 5)
- * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
- * hand override in game/save/). Do not edit: fix the override. */
+/*
+ * profile_ctrl_config_set — copies a new 11-byte control config into a profile.
+ *
+ * Takes a profile handle and a pointer to an 11-byte control config. When the
+ * handle has profile data and the config at profile +60 differs from the new one
+ * (memcmp), the new bytes are copied to the handle's object (+33) and to the
+ * profile (+60), the checksum word at +56 is recomputed over them and 15 bytes
+ * from +56 are marked dirty in the pak note.
+ *
+ * ROM: 0x800CCE5C (160 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_profile_ctrl_config_set(u32 arg0, u32 arg1);
 
-/* profile_ctrl_config_set @ 0x800CCE5C: mechanically ported by port.py */
 void pp_profile_ctrl_config_set(u32 arg0, u32 arg1)
 {
     {

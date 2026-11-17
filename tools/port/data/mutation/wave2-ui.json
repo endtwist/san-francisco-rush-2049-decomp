@@ -282,7 +282,7 @@
 "sites_executed": 25,
 "sites_total": 25,
 "src": "game/save/ghost_load_inflate.c",
-"src_sha": "c911b34b1cab45e82aea0e25549a32e603daa3dd1b7941e152612829041ff90c"
+"src_sha": "2789c6ea3df2bd8affbb4f1368c184bf0664f0e951f54fdb30cb6727affdd595"
 },
 "impact_point_record": {
 "code_lines": 41,
@@ -513,7 +513,7 @@
 "sites_executed": 479,
 "sites_total": 496,
 "src": "game/save/pak_poll.c",
-"src_sha": "13654593354b087333aafca2a501786928b7acb089785e8e4a5920865dfc0c5a"
+"src_sha": "34003bad808eb872ee5ccb884c852fc91f1cd31ae00b7fdbb362ee4872d741a3"
 },
 "pak_port_dirty_refresh": {
 "code_lines": 24,
@@ -534,7 +534,7 @@
 "sites_executed": 34,
 "sites_total": 34,
 "src": "game/save/pak_port_dirty_refresh.c",
-"src_sha": "a17e7b39ddf2dd106e18634b7eedf8142f56bd3b6f191399beec072e9da22ba8"
+"src_sha": "4cb0dbd7f78c7d935a3d68c0de1517e38fa7ca33cf3c6238a0b94b8b07fe8068"
 },
 "playgame_state_change": {
 "code_lines": 290,
@@ -576,7 +576,7 @@
 "sites_executed": 20,
 "sites_total": 20,
 "src": "game/save/profile_ctrl_config_set.c",
-"src_sha": "823eb7f99e809af9f89c1257f07b54a656af1280c1a40c4627c863eba846e3e9"
+"src_sha": "a4bffc29156ebe91ec86d3356be59ca9070853d8eb96c24693241d0a77e11049"
 },
 "prompt_box_text_draw": {
 "code_lines": 54,
@@ -639,7 +639,7 @@
 "sites_executed": 16,
 "sites_total": 16,
 "src": "game/save/records_screen.c",
-"src_sha": "e99f41dabfb441063ae83338224ab6e53f9ee03346297f61330ad455d4fb413b"
+"src_sha": "03701a27f26c7ac1692953e2ed34b264b5e92a64b3bf4774458d7379fcb0b3e3"
 },
 "results_standings_stunt_draw": {
 "code_lines": 90,
@@ -681,7 +681,7 @@
 "sites_executed": 98,
 "sites_total": 98,
 "src": "game/save/save_write_data.c",
-"src_sha": "e2fed50e6673130dc90a8579a5c14b368163f5faa19783e5ffc9e4c4a40bf85a"
+"src_sha": "806e39df4e65fd0d019c06ddcd47e1b5c9caab06cfcb0bc34713598cdf8a5186"
 },
 "text_draw_string": {
 "code_lines": 180,

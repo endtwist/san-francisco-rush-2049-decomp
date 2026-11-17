@@ -1,19 +1,17 @@
-/* OVERRIDE (hand decompilation) — wave2/loop.
- *   function : slot_state_lookup   ROM addr 0x800A2504   size 188 bytes
- *   source   : written by hand from the ROM disassembly (tools/port2/loop/mdis2.py
- *              slot_state_lookup); the attempt candidates call pak_dirty_mark with
- *              stand-in constants (0,0,0,1) and the base.c attempt is an empty stub.
- *   IPA      : the ROM passes its own incoming $a0/$a1/$a2 straight through to
- *              pak_dirty_mark (block-bitmap mark: handle, address, size) and sets
- *              $t3 = 1 (mark); so the C signature is (handle, addr, size) and the
- *              callee map `800A1DD4 a0,a1,a2,t3` is in test/ipa_maps.txt
- *              (tools/port2/loop/argmaps.txt `ipa` line).
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
+/*
+ * pak_note_mark_dirty — marks a range of a note image as modified.
+ *
+ * Does nothing for a zero handle. Otherwise calls pak_dirty_mark with
+ * (handle, addr, size, 1) to set the dirty bytes of that range, then sets
+ * the file entry's modified byte (record +0x85 + file * 40) and the
+ * port's modified byte (+0x0B) so the next flush writes it back.
+ *
+ * ROM: 0x800A2504 (188 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_pak_note_mark_dirty(u32 h, u32 addr, u32 size);
 
-/* slot_state_lookup @ 0x800A2504: hand decompiled (wave2/loop) */
 void pp_pak_note_mark_dirty(u32 h, u32 addr, u32 size)
 {
     if (h == 0) return;

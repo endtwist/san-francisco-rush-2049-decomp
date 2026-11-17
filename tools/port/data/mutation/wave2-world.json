@@ -75,7 +75,7 @@
 "sites_executed": 2,
 "sites_total": 2,
 "src": "game/audio/audio_task_submit.c",
-"src_sha": "097cbfa6446de6ee46f4d25bcd0a34f143658b9a28bf607e27d7e99496ae0045"
+"src_sha": "f62104a482f61f9e3b40deba85c5b4113fe766ea8be8e957e9c6175d95bd8b40"
 },
 "battle_round_text_draw": {
 "code_lines": 46,
@@ -117,7 +117,7 @@
 "sites_executed": 65,
 "sites_total": 65,
 "src": "game/audio/car_sounds_start.c",
-"src_sha": "0a47ba81ae2d244c9d83acaf858097185c7fd08e3a38f0a3403a7d7c184366e4"
+"src_sha": "d1371112294082d936d7a7b42cd5aa42f191e57e0180c9a86b92350d2d19b055"
 },
 "car_visuals_update": {
 "code_lines": 136,
@@ -544,7 +544,7 @@
 "sites_executed": 22,
 "sites_total": 22,
 "src": "game/save/pak_block_verify.c",
-"src_sha": "751f15304309efdcb26cfc8a0e439d3cc65428fe864be77dafe184aadebb3ec4"
+"src_sha": "d8f8e53aeb7078194148b6f42a1f494a0204b801fcfe414562cda8a62f4707db"
 },
 "pak_state_reset": {
 "code_lines": 8,
@@ -563,7 +563,7 @@
 "sites_executed": 6,
 "sites_total": 6,
 "src": "game/save/pak_state_reset.c",
-"src_sha": "d03c7e1943c77dcda82da98b84fff674b166ee54a2e94f47753919ec27ef8524"
+"src_sha": "1c322efedbd07a8584b487a79642a9a106b4f012c174853eebd45047d66e67ea"
 },
 "particle_lifetime_set": {
 "code_lines": 55,
@@ -689,7 +689,7 @@
 "sites_executed": 39,
 "sites_total": 39,
 "src": "game/save/profile_car_part_set.c",
-"src_sha": "52ccffe7c0908bc8d0c3abec5570ae8d5732857a242568afff4899d25ad84731"
+"src_sha": "e3a80c8187331f23ee0670b7f619b9b62cf8aa62df88a5a594cb7bd86180cdfd"
 },
 "profile_coins_commit": {
 "code_lines": 29,
@@ -710,7 +710,7 @@
 "sites_executed": 64,
 "sites_total": 64,
 "src": "game/save/profile_coins_commit.c",
-"src_sha": "eae6cd4b037e031714468cd68e9bc8e5640f676b66d10f510bbf03e9fdc1e7b0"
+"src_sha": "070b11dd15ac4aa1b13e2f6935535b86e40c2508d92ff7d0d86bcb8c72f6a241"
 },
 "profile_stats_commit": {
 "code_lines": 35,
@@ -731,7 +731,7 @@
 "sites_executed": 70,
 "sites_total": 70,
 "src": "game/save/profile_stats_commit.c",
-"src_sha": "0877c47cd264b36b9a90155b4e2edf3c1070c0b3baf8c12471b8d62610dac075"
+"src_sha": "d93cf9fbdb7a5349718744821e3c10908b5ff029fd0506f1d60d1c49be421b4c"
 },
 "race_clock_preset": {
 "code_lines": 21,
@@ -773,7 +773,7 @@
 "sites_executed": 139,
 "sites_total": 173,
 "src": "game/cars/respawn_node_select.c",
-"src_sha": "029effe5278b28286a27ed53e162012385ba9c6ae06f0f8d59d65db65b34246f"
+"src_sha": "eff24fc9e8d7398e81e9eee9ade9a4bf2d407bdddd40cbc4e923a613246d7a06"
 },
 "results_cell_box_draw": {
 "code_lines": 30,

@@ -1,14 +1,19 @@
-/* OVERRIDE of save_slot_valid (ROM 0x800AF5E0, 176 bytes, subsystem modes) — hand-maintained.
- *   forked from: gen/modes/save_slot_valid.c
- *   generated-hash: 47c9c91759c2
- *   reason: 0x800AF5E0 returns the node index: v0 of its tail call 0x8008E26C survives the epilogue (ROM 0x800AF678 jal, 0x800AF680..0x800AF68C restore ra/sp only); the decomp types it void, so the port returned nothing and every caller (music_seq_load 0x800B15B4 node handles 0x80139320+64i, save_load_data, car_anim_slot_init/0A88, audio_frame_update) stored 0 -> car-select release freed node 0 (docs/082 item 2).
- * Replaces the generated body in the build and the registry (docs/058).
- * The return type is the fix (void -> s32, registry ret 'v' -> 'i'); otherwise keep the pp_save_slot_valid signature, pp_thunk_save_slot_valid and pp_info_save_slot_valid (origin 'o'). */
+/*
+ * save_slot_valid — creates a scene node with its owner chosen from the arguments.
+ *
+ * Arguments are id, layer, parent, flags, row, col and dynamic. The owner is a
+ * freshly allocated transform (xform_alloc) when dynamic is nonzero; otherwise, if
+ * col is -1, the fixed owner at 0x8011418C (and flag bit 128 is set); otherwise the
+ * pointer from the table at 0x803B9AA0 indexed by (row / 13) * 12 + col. It then
+ * returns scene_node_create(id, owner, parent, ((layer << 8) ^ 0xF00) | flags),
+ * the new node index. Callers store the result as a node handle.
+ *
+ * ROM: 0x800AF5E0 (176 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_save_slot_valid(s32 id, s16 layer, s16 parent, s32 flags, s16 row, s16 col, s32 dynamic);
 
-/* save_slot_valid @ 0x800AF5E0: mechanically ported by port.py */
 s32 pp_save_slot_valid(s32 id, s16 layer, s16 parent, s32 flags, s16 row, s16 col, s32 dynamic)
 {
     {

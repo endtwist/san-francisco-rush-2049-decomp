@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : pak_notes_close_all
- *   ROM addr : 0x800A3640   size: 204 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/frontier/w8b/pak_notes_close_all/b1.c:pak_notes_close_all (provisional candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/save/pak_notes_close_all.c. */
+/*
+ * pak_notes_close_all — closes every open note of a port.
+ *
+ * For each handle on the port's list (0x80144D60 + index * 16, head at
+ * +8): calls the object's callback (+8) with the handle if set, frees the
+ * image (+72) under the 0x80152770 lock, removes the handle from the
+ * list and puts it on the free list at 0x801460E0.
+ *
+ * ROM: 0x800A3640 (204 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_pak_notes_close_all(s32 index);
 
-/* pak_notes_close_all @ 0x800A3640: mechanically ported by port.py */
 void pp_pak_notes_close_all(s32 index)
 {
     {

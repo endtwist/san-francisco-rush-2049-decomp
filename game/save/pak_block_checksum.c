@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : format_string_parse
- *   ROM addr : 0x800B466C   size: 180 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/groups/codex_hash_a80/group.c (byte-matched; lock src/blob/groups/codex_hash_a80/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/pak_block_checksum.c (see docs/058). */
+/*
+ * pak_block_checksum — checksum of a Controller Pak save block.
+ *
+ * Folds `size` bytes starting at `data` into an accumulator, choosing the
+ * operation from each byte's low three bits: 0 subtract, 1 or, 2 and,
+ * 3 xor, 4 multiply, 5 divide, 6 and 7 add. Returns the accumulator.
+ *
+ * ROM: 0x800B466C (180 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_pak_block_checksum(u32 data, u32 size);
 
-/* format_string_parse @ 0x800B466C: mechanically ported by port.py */
 u32 pp_pak_block_checksum(u32 data, u32 size)
 {
     {

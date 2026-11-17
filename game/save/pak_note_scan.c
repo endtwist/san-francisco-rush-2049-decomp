@@ -1,34 +1,23 @@
-/* OVERRIDE (hand fix of the chosen candidate) — wave2/loop.
- *   function : pak_note_scan   ROM addr 0x800C813C   size 900 bytes
- *   source   : candidate 0 (SFRush2049-decomp codex_func_800C7200_2/group.c,
- *              draft_c, not byte-matched; port.py 1.1 c17a3b7533) with ONE fix,
- *              folded in from the integration override of docs/073 sec. 4.
- *   fix      : the candidate has no parameters ("" signature) and calls
- *              0x800A377C(0, 0). The ROM saves registers and jal's 0x800A377C
- *              at 0x800C816C without touching a0/a1 (800C813C addiu sp,-160 ..
- *              800C816C jal 0x800A377C; the delay slot is sdc1 f20): its
- *              caller's a0/a1 reach 0x800A377C, which homes both (0x800A37B0
- *              sw a0,0x1B0(sp); 0x800A37B4 sw a1,0x1B4(sp)) and branches on a1
- *              (0x800A3A44 lw t6,0x1B4(sp)). Every ROM caller sets them: ping()
- *              of race_state 0x800FBF88 (0, 1), countdown (0, 1), billboard
- *              (1, 0)/(0, 0), playgame_state_change (1, 0), RaceStateMachine
- *              (0, 0), input_aux_handler. Signature "ii", pass-through.
- *   fix 2    : (cleanup lane C1, docs/122) the slot insert list_insert_before gets the track-list
- *              STRUCT 0x80152020 (ROM 0x800C8408 move a0, s7; s7 = 0x80152020 from 0x800C81B0),
- *              which it reads at +0 / +1 (flags) and +8 (head); the candidate passed the head
- *              address 0x80152028, so the insert read the wrong flags and linked the slot into
- *              0x80152030. Shown by the designed lines of test/cases_gate_harvest_c1a.txt
- *              ("slot allocated, filled, inserted": FAIL before, PASS after).
- *   validation: game/tests/oracle_loop/test.sh — the batch's capture cases plus the
- *              designed a0/a1 lines of test/cases_designed.txt (every caller
- *              pattern on 6 dumps + bounded differentials stopping at the
- *              0x800A377C call), shared driver (docs/059), ROM-vs-C.
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
+/*
+ * pak_note_scan — scans each port's pak notes for the game's own saves.
+ *
+ * Calls pak_poll(a0, a1), then waits out a frame counter (0x8011742C).
+ * For each port that has a usable pak and has not been scanned (flags at
+ * 0x80117434), it walks the port's note list, keeping notes whose name
+ * at +18 matches the game's note name (string at 0x801211BC). A note
+ * whose suffix at +53 matches 0x801211C8 goes to pak_ghost_entry_add.
+ * Any other note not yet in the list at 0x80152028 has its 88-byte
+ * header loaded, gets a pak entry (pak_entry_alloc) and is checked with
+ * pak_block_verify; on success the entry's summary fields are copied
+ * from the header, the image is freed, and the entry is inserted into the
+ * list at 0x80152020 in ascending order of the float at entry +32.
+ *
+ * ROM: 0x800C813C (900 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_pak_note_scan(u32 a0, u32 a1);
 
-/* pak_note_scan @ 0x800C813C: mechanically ported by port.py */
 void pp_pak_note_scan(u32 a0, u32 a1)
 {
     {

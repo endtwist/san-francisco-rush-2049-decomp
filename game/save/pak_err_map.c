@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : pak_err_map
- *   ROM addr : 0x800A1E94   size: 132 bytes   image: game (0x80086A50)
- *   subsystem: modes
- *   source   : SFRush2049-decomp/src/blob/groups/codex_pfs_status_c90/pak_err_map.o3.c (byte-matched; lock src/blob/groups/codex_pfs_status_c90/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/pak_err_map.c (see docs/058). */
+/*
+ * pak_err_map — maps a libultra pak error code to the game's pak error.
+ *
+ * 0->0, 1->2, 2->3, 3->4, 4->5, 5->7, 6->9, 7->6, 8->6, 9->8, 10 and 11
+ * ->10, anything else ->15.
+ *
+ * ROM: 0x800A1E94 (132 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_pak_err_map(s32 error);
 
-/* pak_err_map @ 0x800A1E94: mechanically ported by port.py */
 s32 pp_pak_err_map(s32 error)
 {
     {

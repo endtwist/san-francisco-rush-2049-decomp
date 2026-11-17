@@ -1,15 +1,14 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : pak_enabled_get
- *   ROM addr : 0x800A1A3C   size: 36 bytes   image: game (0x80086A50)
- *   subsystem: modes
- *   source   : SFRush2049-decomp/src/blob/func_800A1A3C.c (byte-matched; lock src/blob/func_800A1A3C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/pak_enabled_get.c (see docs/058). */
+/*
+ * pak_enabled_get — returns the "enabled" byte of a controller's pak record.
+ *
+ * Reads byte +1 of the 772-byte record for port arg0 at 0x80144030.
+ *
+ * ROM: 0x800A1A3C (36 bytes)
+ */
 #include "pp_rt.h"
 
 s8 pp_pak_enabled_get(s32 arg0);
 
-/* pak_enabled_get @ 0x800A1A3C: mechanically ported by port.py */
 s8 pp_pak_enabled_get(s32 arg0)
 {
     {

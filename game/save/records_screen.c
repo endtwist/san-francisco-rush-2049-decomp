@@ -1,15 +1,20 @@
-/* wave-2 ui (docs/040 A.2/B.4 behavioural identity; game/tests/oracle_ui/STATUS.md)
- *   function : records_screen
- *   ROM addr : 0x800D58CC   size: 312 bytes   image: game
- *   source   : SFRush2049-decomp/cloud/work/near-miss/records_screen/base.c : records_screen (attempt, slice)
- *   oracle   : PASS 34/34 differentials on game/tests/oracle_ui/test/cases.txt
- * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
- * hand override in game/save/). Do not edit: fix the override. */
+/*
+ * records_screen — releases the records screen's blits and scene nodes.
+ *
+ * Takes no arguments. If the blit handle at 0x80154198 is set, it calls
+ * sound_handles_clear(1), removes that blit (RemoveBlit) and clears the handle.
+ * For each player (count at 0x80151AD0) it clears the next entry of the table at
+ * 0x80154350 and frees the scene node whose id is stored at 0x801541A8, and the
+ * node at 0x801541DC, marking each id -1; then it clears 0x80154360. The blit at
+ * 0x801541A0 is removed the same way. When the game mode (0x8014A110) is 4 or 6
+ * it finally calls the overlay routine at 0x8039244C.
+ *
+ * ROM: 0x800D58CC (312 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_records_screen(void);
 
-/* records_screen @ 0x800D58CC: mechanically ported by port.py */
 void pp_records_screen(void)
 {
     {

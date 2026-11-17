@@ -1,0 +1,227 @@
+path	functions	confidence	note
+game/audio/ambient_sounds_clear.c	ambient_sounds_clear	medium	name-suspect: proposed screen_overlay_release (frees a blit handle and four poly records; no sound involved)
+game/audio/audio_adapters.c	audio_ai_set_next_buffer; osYieldThread	high	
+game/audio/audio_buffer_manage.c	audio_buffer_manage; audio_fade_control; voice_req_find	medium	name-suspect: proposed voice_request_value_set (sets the +16 field of a voice request node; field meaning not known)
+game/audio/audio_bus_route.c	audio_bus_route; audio_fade_control; voice_req_find	medium	name-suspect: proposed voice_request_route_set (sets the +28 field of a voice request node)
+game/audio/audio_channel_priority.c	audio_channel_priority	medium	name-suspect: proposed records_remove_entry (removes an id from the 12x3x5 ranked lists at 0x80151690/0x80150F88, the high-score/records tables)
+game/audio/audio_channel_reset.c	audio_channel_reset; controller_present	medium	name-suspect: proposed blit_controllers_present_update (flag byte +26 of a blit from controller presence)
+game/audio/audio_channel_setup.c	audio_channel_setup	medium	name-suspect: proposed anim_texture_object_update (texture-frame animation step of an object)
+game/audio/audio_distance_atten.c	audio_distance_atten	high	name-suspect: proposed menu_updown_sound (plays sound 40 if pad bit 0x400 else 39)
+game/audio/audio_doppler.c	audio_doppler	high	name-suspect: proposed menu_leftright_sound (plays sound 41 if pad bit 0x1000 else 44)
+game/audio/audio_doppler_full.c	audio_doppler_full	high	name-suspect: proposed race_countdown_numbers_draw (draws the CNTDWN%d quad per player)
+game/audio/audio_dsp_process.c	audio_dsp_process	medium	name-suspect: proposed checkpoint_header_init (copies the 812-byte cp_hdr and resets section state)
+game/audio/audio_effect_apply.c	audio_effect_apply; physics_response; path_section_next	medium	name-suspect: proposed map_net_load (parses the track road-graph data); physics_response also looks misnamed (computes per-section path length sums)
+game/audio/audio_effect_remove.c	audio_effect_remove	low	name-suspect: proposed track_data_reset (re-runs audio_effect_apply and clears AI float tables at 0x80153F28..); purpose of the cleared tables not known
+game/audio/audio_effect_setup.c	audio_effect_setup; list_insert_before; list_remove	medium	name-suspect: proposed snd_entity_free (returns an entity to free list 0x80143FF8 and releases its owner)
+game/audio/audio_fade_control.c	audio_fade_control	medium	name-suspect: proposed voice_request_file (files a voice request node; kind 2 retires the entry)
+game/audio/audio_frame_update.c	audio_frame_update; car_anim_slot_init; car_trail_slot_init	medium	name-suspect: proposed car_slot_callbacks_init (per-car sound/animation slot setup)
+game/audio/audio_init.c	audio_init	high	
+game/audio/audio_loop_control.c	audio_loop_control; heap_find; heap_block_find	medium	name-suspect: proposed heap_block_refcount_adjust (+/-1 on byte +22 of a heap block under the heap lock)
+game/audio/audio_mixer_main.c	audio_mixer_main; audio_priority_find	medium	name-suspect: proposed cp_section_crossings_update (fills section crossing indices and lap lengths)
+game/audio/audio_occlusion.c	audio_occlusion	high	name-suspect: proposed controller_state_clear (zeroes any_edge/any_repeat/any_cur and per-pad input state)
+game/audio/audio_options_anim.c	audio_options_anim	medium	
+game/audio/audio_options_input.c	audio_options_input	medium	
+game/audio/audio_out.c	gc_audio_init; gc_audio_set_gain; gc_audio_submit_task; gc_audio_render; gc_audio_buffered; gc_audio_underruns; gc_audio_dropped	high	
+game/audio/audio_out.h	gc_audio_* API	high	
+game/audio/audio_output_setup.c	audio_output_setup; heap_or_default; heap_free_bytes_sum	high	name-suspect: proposed heap_free_bytes (sums free block sizes of a heap under the heap lock)
+game/audio/audio_pitch_adjust.c	audio_pitch_adjust	medium	name-suspect: proposed node_requeue_state3 (state=3, move to front of list 0x80144C50)
+game/audio/audio_priority_find.c	audio_priority_find	medium	name-suspect: proposed route_side_change_find (first in-range route point whose side differs from the first)
+game/audio/audio_shutdown.c	audio_shutdown	high	
+game/audio/audio_state_save.c	audio_state_save; audio_fade_control	medium	name-suspect: proposed voice_request_start (allocates a voice table entry, queues a kind-0 request, returns the handle)
+game/audio/audio_stream_control.c	audio_stream_control	medium	name-suspect: proposed voice_request_stream_set (sets the +0x14 field of a voice request node)
+game/audio/audio_task_submit.c	audio_task_submit	high	
+game/audio/audio_thread.c	gc_audio_post_retrace; gc_audio_sp_task_start; gc_audio_sched_audio_tasks; gc_audio_thread_step; gc_audio_ai_step; gc_dma_thread_step; gc_sound_cmd_*; gc_audio_vi_tick	medium	
+game/audio/audio_thread.h	(host drivers: gc_audio_*, gc_dma_thread_step, gc_sound_cmd_*)	high	
+game/audio/audio_thread_main.c	audio_thread_main	high	
+game/audio/audio_timing_sync.c	audio_timing_sync; audio_fade_control	medium	name-suspect: proposed voice_release_queue (audio_timing_sync) / voice_node_requeue (audio_fade_control); body only moves nodes between lists 0x80146138 and 0x80146160
+game/audio/audio_update_a.c	audio_update_a	medium	name-suspect: proposed stunt_stats_accumulate; 64-byte blocks indexed track_index-14 (stunt arenas), purpose inferred from profile_stats_commit and state_map
+game/audio/audio_update_d.c	audio_update_d	medium	name-suspect: proposed results_menu_close; shares 0x8011472C/0x80114728 with finish_state_alt
+game/audio/audio_voice_set.c	audio_voice_set	medium	name-suspect: proposed skid_marks_fade; operates on the skid mark pool 0x80155220 (poly_pool_reset, skid_segment_update)
+game/audio/car_engine_sound_update.c	car_engine_sound_update; eng_volume	medium	meaning of the extra voice on record 3 (halfword 0x80152032) unknown
+game/audio/car_sfx_play_at.c	car_sfx_play_at	high	
+game/audio/car_sound_reset.c	car_sound_reset	high	
+game/audio/car_sound_update.c	car_sound_update; layer_set; layer_stop	medium	meaning of halfword +1628 (looped sound 25) and the overlap test on player words +4/+56 not established
+game/audio/car_sounds_start.c	car_sounds_start	high	
+game/audio/car_sounds_stop.c	car_sounds_stop; player_conditional_check	high	
+game/audio/engine_sound_sync.c	engine_sound_sync	medium	name-suspect: proposed sound_emitters_update (updates gain and pans of positioned emitters against all listeners, nothing engine specific)
+game/audio/engine_sound_update.c	engine_sound_update; engine_torque_calc; transmission_ratio_get; scene_node_flags_get; sound_node_state_assign	medium	name-suspect: proposed track_objects_spawn (engine_sound_update), level_object_activate (engine_torque_calc), level_object_spawn (transmission_ratio_get); this is the venue object instantiation, not sound/engine code
+game/audio/listener_position_set.c	listener_position_set	medium	name-suspect: proposed movcoll_tag_restore (copies stored poly/vertex data for moving-collision tag records; sibling of movcoll_disable_tag)
+game/audio/mixer.c	gc_mixer_*	high	
+game/audio/mixer.h	GcMixer API	high	
+game/audio/music_control.c	music_control	low	name-suspect: proposed car_overlay_prims_create (builds per-car overlay primitives via prim_alloc; what they are drawn as is not established)
+game/audio/music_fade.c	music_fade	high	name-suspect: proposed text_draw_clipped (shortens a string to a pixel width with race_position_update and draws it with text_draw)
+game/audio/music_start.c	music_start	high	
+game/audio/music_start_selected.c	music_start_selected	high	
+game/audio/music_stop.c	music_stop	high	
+game/audio/music_tempo_set.c	music_tempo_set; resource_set_object	medium	name-suspect: proposed car_model_appearance_set (sets car textures and shows/hides its scene nodes; no tempo involved)
+game/audio/music_track_control.c	music_track_control	medium	name-suspect: proposed audio_master_volume_set (calls sndMasterVolume for the music and effects groups)
+game/audio/musyx_adpcm.c	musyx_*	high	
+game/audio/musyx_adpcm.h	musyx_*	high	
+game/audio/musyx_data.c	musyx_*	high	
+game/audio/musyx_data.h	musyx_*	high	
+game/audio/musyx_rsp.h	MusyxVoice/MusyxSfd layout	high	
+game/audio/rush_lz.c	rush_lz_decompress	high	
+game/audio/rush_lz.h	rush_lz_decompress	high	
+game/audio/sfx_play.c	sfx_play	high	
+game/audio/sfx_position_3d.c	sfx_position_3d	medium	name-suspect: proposed car_models_init; initialises car model/palette/texture tables, no sound positioning
+game/audio/sfx_stop.c	sfx_stop	medium	name-suspect: proposed car_part_texture_set; hides/retextures a car part scene node
+game/audio/sfx_volume_set.c	sfx_volume_set	medium	name-suspect: proposed car_slot_textures_find; looks up three car texture names per slot
+game/audio/snd_cmd_alloc.c	snd_cmd_alloc	high	
+game/audio/snd_cmd_music_fade_post.c	snd_cmd_music_fade_post	medium	opcode 11 target 0x800954A8 not confirmed as a music fade; name from callers only
+game/audio/snd_free.c	snd_free (+ static snd_handle_lookup, snd_cmd_alloc)	high	
+game/audio/snd_handle_lookup.c	snd_handle_lookup	high	
+game/audio/snd_layer_state_init.c	snd_layer_state_init	high	
+game/audio/snd_listener_add.c	snd_listener_add	medium	meaning of the four vectors not confirmed
+game/audio/snd_listeners_free.c	snd_listeners_free (+ static object_activate)	medium	
+game/audio/snd_listeners_init.c	snd_listeners_init	medium	purpose of call 0x800C9210 (volume?) not confirmed
+game/audio/snd_node_alloc.c	snd_node_alloc (+ static list_remove, list_insert_before)	high	
+game/audio/snd_params_set.c	snd_params_set (+ static snd_handle_lookup, snd_cmd_alloc)	high	
+game/audio/snd_play.c	snd_play (+ static snd_node_alloc, list helpers)	medium	meaning of value (duplicate policy) inferred from op_start_sound
+game/audio/snd_priority_calc.c	snd_priority_calc (+ static clock_elapsed_scaled)	medium	
+game/audio/snd_priority_cmp.c	snd_priority_cmp	high	
+game/audio/snd_start_cmd.c	snd_start_cmd (+ static snd_node_alloc, list helpers)	medium	
+game/audio/snd_voice_start.c	snd_voice_start	medium	argument is a 24-byte voice entry; field meanings inferred
+game/audio/snd_volume_set.c	snd_volume_set (+ static lookup, alloc, params_set)	high	
+game/audio/sound_bank_load.c	sound_bank_load	medium	name-suspect: proposed res_entry_find_by_name; searches banks for a named 24-byte entry, loads nothing
+game/audio/sound_bank_unload.c	sound_bank_unload (+ static rgba5551_lerp, scene_node_sound_set)	medium	name-suspect: proposed car_palette_build; builds a 256-colour car palette, unloads nothing
+game/audio/sound_cmd_thread.c	sound_cmd_thread, musyx_sound_cmd_handle (+ opcode handlers)	high	
+game/audio/sound_emitter_schedule.c	sound_emitter_schedule	medium	emitter field meanings inferred from the control flow
+game/audio/sound_frame_update.c	sound_frame_update	medium	
+game/audio/sound_handles_array_clear.c	sound_handles_array_clear	medium	name-suspect: proposed ui_box_release; releases five blits of one UI box record
+game/audio/sound_handles_clear.c	sound_handles_clear	medium	name-suspect: proposed ui_boxes_release_all; releases blits of the 16 UI box records at 0x80116DE4
+game/audio/sound_loop_set.c	sound_loop_set	low	name-suspect: proposed title_box_set; creates/moves a centred box sized to a text string, purpose of the string not known
+game/audio/sound_pitch_diff_calc.c	sound_pitch_diff_calc	high	name-suspect: proposed text_right_align_x
+game/audio/sound_pitch_diff_halved.c	sound_pitch_diff_halved	high	name-suspect: proposed text_center_x
+game/audio/sound_position_update.c	sound_position_update (+ static clock_deadline_passed)	medium	name-suspect: proposed sound_voice_assign; starts/stops voices by rank in the priority tree, no positions involved
+game/audio/sound_priority_set.c	sound_priority_set (+ static audio_fade_control, voice_req_find)	medium	name-suspect: proposed voice_param_z_set; queues the third (-1..1) voice parameter, not evidently a priority
+game/audio/sound_update_channel.c	sound_update_channel (+ static res_debug_hook, slot_value_get)	medium	name-suspect: proposed font_setup; builds the 256-entry character-to-glyph table and texture list of a font
+game/audio/test_audio.c	main (test harness)	high
+game/audio/test_mixer.c	main (test harness)	high
+game/audio/validate_and_call.c	validate_and_call	high
+game/audio/voice_buffers_free.c	voice_buffers_free	high
+game/audio/voice_entity_alloc.c	voice_entity_alloc	high
+game/audio/voice_is_active.c	voice_is_active	high
+game/audio/voice_is_playing.c	voice_is_playing	high
+game/audio/voice_manager_shutdown.c	voice_manager_shutdown	medium	purpose of the two posted shutdown objects (0x800C87F4, 0x800C878C) not determined
+game/audio/voice_play_3d.c	voice_play_3d	medium	meaning of the two clamped pan values and unused a1/a3 not determined
+game/audio/voice_playing_check.c	voice_playing_check	high
+game/audio/voice_position_set.c	voice_position_set	high
+game/audio/voice_release.c	voice_release	high
+game/audio/voice_req_find.c	voice_req_find	medium	walks from list header +12 via node link +4; node layout inferred
+game/audio/voice_slot_hook_noop.c	voice_slot_hook_noop	high
+game/audio/voice_stop_2.c	voice_stop_2	medium	name-suspect: proposed pak_profile_setting_set (sets a signed-byte setting field of a Controller Pak save block, checksums and marks it dirty; nothing to do with voices)
+game/audio/voices_init.c	voices_init	high
+game/audio/voices_shutdown.c	voices_shutdown	high
+game/audio/voices_stop_all.c	voices_stop_all	high
+game/cars/blink_resurrecting_cars.c	blink_resurrecting_cars	medium	field meanings (+777, +784, +785, +857, floats +1812/+780) described by offset only
+game/cars/car_mass_scale_calc.c	car_mass_scale_calc	high
+game/cars/car_model_build.c	car_model_build	medium	mode semantics and the call at 0x800B10D4 not determined
+game/cars/car_model_slot_init.c	car_model_slot_init	medium	query at 0x800BAF98 assumed to be a free-memory query
+game/cars/car_place_on_path.c	car_place_on_path	medium	branch conditions described by observable state only
+game/cars/car_respawn_start.c	car_respawn_start	medium	float at 0x801543CC unnamed
+game/cars/car_slots_shuffle_load.c	car_slots_shuffle_load	low	complex model-selection fallback paths summarised
+game/cars/carsetup.c	carsetup	high
+game/cars/check_if_finished_resurrecting.c	check_if_finished_resurrecting	medium	+1724 and the per-wheel fields at +156/+1144 are described by offset only (state_map has no names)
+game/cars/respawn_node_select.c	respawn_node_select	high	
+game/cars/update_game_data.c	update_game_data	medium	roll/pitch curve semantics and tunnel flag inferred from field names
+game/cars/update_model.c	update_model	medium	player-byte level at 0x801440AD only described by what it computes
+game/cars/update_resurrecting_car.c	update_resurrecting_car	high	old header said track_select_handler (wrong); name matches the code
+game/inflate/_tr_flush_block.c	_tr_flush_block	high	
+game/inflate/_tr_init.c	_tr_init	high	
+game/inflate/_tr_stored_block.c	_tr_stored_block	high	
+game/inflate/_tr_tally.c	_tr_tally	high	
+game/inflate/bi_reverse.c	bi_reverse	high	
+game/inflate/bi_windup.c	bi_windup	high	
+game/inflate/build_tree.c	build_tree	high	
+game/inflate/compress_block.c	compress_block	high	
+game/inflate/deflate_mem.c	deflate_mem	high	
+game/inflate/deflate_slow.c	deflate_slow (+ local copies of 19 zlib helpers)	high	flush argument folded to Z_FINISH in the ROM; return-value meaning read from code
+game/inflate/fill_window.c	fill_window; read_buf	high	
+game/inflate/flush_pending.c	flush_pending	high	
+game/inflate/gen_bitlen.c	gen_bitlen	high	
+game/inflate/gen_codes.c	gen_codes; bi_reverse	high	bi_reverse size 44 from the standalone bi_reverse.c
+game/inflate/inflate_io_wait.c	inflate_io_wait	medium	buffer roles inferred from the DMA/toggle logic; caller semantics not checked
+game/inflate/init_block.c	init_block	high	
+game/inflate/longest_match.c	longest_match	high	
+game/inflate/pqdownheap.c	pqdownheap	high	
+game/inflate/scan_tree.c	scan_tree	high	
+game/inflate/send_tree.c	send_tree	high	
+game/save/circuit_code_build.c	circuit_code_build	medium	field meanings at session +5/+12 and callee 0x800DC3F8 purpose not established
+game/save/circuit_code_pack.c	circuit_code_pack	medium	level-up thresholds read from code; meaning of session mode 3 unknown
+game/save/circuit_stats_add.c	circuit_stats_add	medium	meaning of flag 0x80142760 and ranking byte 1 not established
+game/save/code_bits_begin.c	code_bits_begin	medium	role of the permutation table at 0x80116FE4/0x80116FE8 unknown
+game/save/code_bits_checksum.c	code_bits_checksum	high	
+game/save/code_bits_read.c	code_bits_read	high	
+game/save/code_bits_write.c	code_bits_write	high	
+game/save/ghost_entries_drop.c	ghost_entries_drop	medium	callee 0x80094A54 is named audio_channel_priority in the port: purpose not established, referred to by address
+game/save/ghost_load_inflate.c	ghost_load_inflate	medium	
+game/save/ghost_record_insert.c	ghost_record_insert; release_handle	medium	sort direction of the slot table not established, described without it
+game/save/ghost_record_match.c	ghost_record_match	medium	meaning of the checked bytes 0x8014978C/0x80152570 not established
+game/save/ghost_ref_replace.c	ghost_ref_replace	medium	what the ids refer to is not established; descriptive only
+game/save/ghost_save_update.c	ghost_save_update	low	button meaning and row semantics inferred from masks only
+game/save/ghost_slot_bind.c	ghost_slot_bind	medium	purpose of the two image blocks (o+36/o+40) only partly known
+game/save/lang_res_swap.c	lang_res_swap	high	
+game/save/option_default_get.c	option_default_get	high	
+game/save/pak_block_checksum.c	pak_block_checksum	high	
+game/save/pak_block_verify.c	pak_block_verify	high	
+game/save/pak_bytes_to_pages.c	pak_bytes_to_pages	high	
+game/save/pak_enabled_get.c	pak_enabled_get	high	
+game/save/pak_entry_alloc.c	pak_entry_alloc	high	
+game/save/pak_err_map.c	pak_err_map	high	
+game/save/pak_file_active_set.c	pak_file_active_set	high	
+game/save/pak_free_notes_count.c	pak_free_notes_count	medium	size word meaning inferred from pak_poll
+game/save/pak_free_pages.c	pak_free_pages	high	
+game/save/pak_ghost_compress.c	pak_ghost_compress	medium	meaning of header fields beyond the copied ones not known
+game/save/pak_insert_poll.c	pak_insert_poll	high	
+game/save/pak_is_disabled.c	pak_is_disabled	high	
+game/save/pak_lock.c	pak_lock	high	
+game/save/pak_note_delete.c	pak_note_delete	high	
+game/save/pak_note_image_free.c	pak_note_image_free	high	
+game/save/pak_note_link.c	pak_note_link	medium	arg0 unused; ordering follows list_insert_before semantics
+game/save/pak_note_load.c	pak_note_load	high	
+game/save/pak_note_mark_dirty.c	pak_note_mark_dirty	high	
+game/save/pak_note_scan.c	pak_note_scan	medium	string constants and entry fields not identified
+game/save/pak_notes_close_all.c	pak_notes_close_all	high	
+game/save/pak_poll.c	pak_poll	medium	per-port flag semantics and the flow around pak moves only partly understood
+game/save/pak_port_dirty_refresh.c	pak_port_dirty_refresh	high	
+game/save/pak_port_flush.c	pak_port_flush	high	
+game/save/pak_present_get.c	pak_present_get	low	what byte 0 means is unclear; name says 'present'
+game/save/pak_state_byte5_get.c	pak_state_byte5_get	low	meaning of byte 5 inferred from pak_poll only
+game/save/pak_state_byte6_get.c	pak_state_byte6_get	medium	
+game/save/pak_state_reset.c	pak_state_reset	high	
+game/save/pak_str_decode.c	pak_str_decode	high	
+game/save/pak_str_encode.c	pak_str_encode	high	
+game/save/pak_system_init.c	pak_system_init	high	
+game/save/pak_thread_main.c	pak_thread_main	medium	name-suspect: proposed rumble_thread_main
+game/save/profile_car_get.c	profile_car_get	high	
+game/save/profile_car_part_get.c	profile_car_part_get	high	
+game/save/profile_car_part_set.c	profile_car_part_set	high	
+game/save/profile_car_set.c	profile_car_set	high	
+game/save/profile_circuit_commit.c	profile_circuit_commit	high	
+game/save/profile_coins_commit.c	profile_coins_commit	medium	dirty-range semantics inferred from offsets
+game/save/profile_colour_get.c	profile_colour_get	high	
+game/save/profile_colour_set.c	profile_colour_set	high	
+game/save/profile_controls_default.c	profile_controls_default	medium	meaning of the ten codes not verified
+game/save/profile_ctrl_config_set.c	profile_ctrl_config_set	high	
+game/save/profile_init.c	profile_init	high	
+game/save/profile_load.c	profile_load	medium	check_repair return semantics not fully traced
+game/save/profile_load_or_init.c	profile_load_or_init	high	
+game/save/profile_mode_get.c	profile_mode_get	high	
+game/save/profile_option_get.c	profile_option_get	high	
+game/save/profile_option_set.c	profile_option_set	medium	static helper pp_voice_stop_2 (0x800B4738) is the per-track option setter for table +80; name-suspect: proposed profile_track_option_set
+game/save/profile_options_sync.c	profile_options_sync	high	
+game/save/profile_records_rebuild.c	profile_records_rebuild	medium	name-suspect: proposed profile_car_parts_default_set (sets part-option defaults, not records)
+game/save/profile_stats_commit.c	profile_stats_commit	medium	which stats each block holds not traced
+game/save/profile_track_get.c	profile_track_get	high	
+game/save/profile_track_option_get.c	profile_track_option_get	high	
+game/save/profile_track_set.c	profile_track_set	high	
+game/save/profile_view_get.c	profile_view_get	high	
+game/save/profile_view_set.c	profile_view_set	high	
+game/save/records_merge_player.c	records_merge_player	medium	owner-slot store index after the shift loop follows the original
+game/save/records_reset.c	records_reset	high	
+game/save/records_screen.c	records_screen	medium	name-suspect: proposed records_screen_free (body is teardown only)
+game/save/records_tables_clear.c	records_tables_clear	high	
+game/save/save_load_data.c	save_load_data	medium	name-suspect: proposed car_slot_nodes_init (no save-file behaviour)
+game/save/save_slot_valid.c	save_slot_valid	medium	name-suspect: proposed scene_node_create_for_slot (no save-file behaviour)
+game/save/save_write_data.c	save_write_data	medium	name-suspect: proposed effect_spawn (no save-file behaviour); sound/follow-node details partly inferred
+game/save/stats_totals_accumulate.c	stats_totals_accumulate	high	

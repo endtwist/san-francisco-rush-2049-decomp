@@ -1,15 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : profile_load
- *   ROM addr : 0x800CCEFC   size: 348 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/groups/menu_save_options/group.c (byte-matched; lock src/blob/groups/menu_save_options/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/profile_load.c (see docs/058). */
+/*
+ * profile_load — loads a player profile from its pak note.
+ *
+ * Takes a profile handle; returns 1 when the profile is available and 0 when it
+ * is not. A handle that already has profile data returns 1 at once. Otherwise the
+ * note is read (pak_note_load) and its data attached; if there is none the result
+ * is 0. The data is then run through pak_note_check_repair (pass 0 and, when that
+ * returns nonzero, pass 1; a zero from pass 1 after a nonzero pass 0 gives 0) and
+ * the stored control config is applied with profile_ctrl_config_set.
+ * When the profile name (object +20) equals the string at 0x801211CC, the CHEATS
+ * menu item (cheat_menu_on) is switched on, cheat values 14, 15 and 16 are set
+ * to 1 and byte 0x801148E4 is set to 1.
+ *
+ * ROM: 0x800CCEFC (348 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_profile_load(u32 h);
 
-/* profile_load @ 0x800CCEFC: mechanically ported by port.py */
 s32 pp_profile_load(u32 h)
 {
     {

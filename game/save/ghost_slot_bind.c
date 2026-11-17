@@ -1,9 +1,28 @@
-/* OVERRIDE of ghost_slot_bind (ROM 0x800CBF2C, 276 bytes, subsystem unknown) — hand-maintained.
- *   forked from: gen/unknown/ghost_slot_bind.c
- *   generated-hash: c359e99a8a16
- *   reason: the decomp source (menu_cc040 group) dereferences the source of the final copy once too often: the ROM stores *(o->h36) at (*(o->h40))+76 (0x800CC018 lw t9,36(s2); 0x800CC020 lw t6,0(t9); 0x800CC028 sw t6,76(t8)), port.py faithfully emitted **(o->h36). Evidence: docs/116, designed ghost_slot_bind lines (select set, slot path): FAIL 4 bytes at *(h40)+76 before the fix
- * Replaces the generated body in the build and the registry (docs/058).
- * Keep the pp_ghost_slot_bind signature, pp_thunk_ghost_slot_bind and pp_info_ghost_slot_bind (origin 'o'). */
+/*
+ * ghost_slot_bind — loads or releases the ghost image bound to a menu item.
+ *
+ * h points to the menu object o (o+4 the note slot, o+36 and o+40 two
+ * ghost image blocks). If o+40 is already set it either returns 1 (no
+ * slot; with back set it first calls ghost_load_inflate) or releases the
+ * old binding. Then it loads the slot's note with pak_note_load, takes
+ * the slot's image (+72) as o+40 and returns 0 when none arrived or when
+ * the block fails pak_block_verify (checked without and with delete).
+ * With back set it calls ghost_load_inflate; with select set it calls
+ * menu_item_select(o+40, 88), relocates both blocks and stores the word
+ * at *(o+36) into the slot's field +76 (one dereference: *(o->h36)).
+ * Returns 1 on success.
+ *
+ * File-local copies: heap_find, heap_block_find and heap_free (the heap
+ * routines), pak_note_image_free and menu_transition (frees o+36, clears
+ * the slot's field +76 and releases the slot image).
+ *
+ * ROM: 0x800CBF2C (276 bytes)  ghost_slot_bind
+ * ROM: 0x80095F8C  heap_find
+ * ROM: 0x80095EF4  heap_block_find
+ * ROM: 0x80095FD8  heap_free
+ * ROM: 0x800A25C0  pak_note_image_free
+ * ROM: 0x800CBE8C  menu_transition
+ */
 #include "pp_rt.h"
 
 static u32 pp_heap_find(u32 arg0);
@@ -13,7 +32,7 @@ static void pp_pak_note_image_free(u32 h);
 static void pp_menu_transition(u32 h);
 s32 pp_ghost_slot_bind(u32 h, s32 back, s32 select);
 
-static /* heap_find @ 0x80095F8C: mechanically ported by port.py */
+static
 u32 pp_heap_find(u32 arg0)
 {
     {
@@ -37,7 +56,7 @@ u32 pp_heap_find(u32 arg0)
     }
 }
 
-static /* heap_block_find @ 0x80095EF4: mechanically ported by port.py */
+static
 u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag)
 {
     {
@@ -69,7 +88,7 @@ u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag)
     }
 }
 
-static /* audio_reverb_update @ 0x80095FD8: mechanically ported by port.py */
+static
 void pp_heap_free(u32 address, s32 tag)
 {
     {
@@ -111,7 +130,7 @@ void pp_heap_free(u32 address, s32 tag)
     }
 }
 
-static /* AdjustSteer @ 0x800A25C0: mechanically ported by port.py */
+static
 void pp_pak_note_image_free(u32 h)
 {
     {
@@ -128,7 +147,7 @@ void pp_pak_note_image_free(u32 h)
     }
 }
 
-static /* menu_transition @ 0x800CBE8C: mechanically ported by port.py */
+static
 void pp_menu_transition(u32 h)
 {
     {
@@ -150,7 +169,6 @@ void pp_menu_transition(u32 h)
     }
 }
 
-/* ghost_slot_bind @ 0x800CBF2C: mechanically ported by port.py */
 s32 pp_ghost_slot_bind(u32 h, s32 back, s32 select)
 {
     {
@@ -189,7 +207,7 @@ s32 pp_ghost_slot_bind(u32 h, s32 back, s32 select)
                 pp_call_v(0x800CBBD4u, "ii", "menu_item_select", 2, pp_ai(pp_ld_u32(o + 40 /*Obj.h40*/)), pp_ai(88));
                 pp_call_v(0x800CB9D0u, "i", "heap_block_relocate", 1, pp_ai(pp_ld_u32(o + 40 /*Obj.h40*/)));
                 pp_call_v(0x800CB9D0u, "i", "heap_block_relocate", 1, pp_ai(pp_ld_u32(o + 36 /*Obj.h36*/)));
-                pp_st_s32(pp_ld_u32(pp_ld_u32(o + 40 /*Obj.h40*/)) + 76 /*Slot.f76*/, pp_ld_s32(pp_ld_u32(o + 36 /*Obj.h36*/))  /* fixed: *(o->h36), not **(o->h36) (0x800CC018..28) */);
+                pp_st_s32(pp_ld_u32(pp_ld_u32(o + 40 /*Obj.h40*/)) + 76 /*Slot.f76*/, pp_ld_s32(pp_ld_u32(o + 36 /*Obj.h36*/))  /* one dereference: *(o->h36) (ROM 0x800CC018..28) */);
             }
         return 1;
     }

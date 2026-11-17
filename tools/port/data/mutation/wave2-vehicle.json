@@ -186,7 +186,7 @@
 "sites_executed": 216,
 "sites_total": 239,
 "src": "game/audio/car_engine_sound_update.c",
-"src_sha": "d53dd31dc06c3c660297fa413b8a54ce2b0f50ea0670debe69485fd0728f3813"
+"src_sha": "516dc424dac1302472f137e72942dde73df76064a5d109afbe8308d984e1e2fd"
 },
 "car_place_on_path": {
 "code_lines": 69,
@@ -207,7 +207,7 @@
 "sites_executed": 422,
 "sites_total": 425,
 "src": "game/cars/car_place_on_path.c",
-"src_sha": "b1083b4c0c285f207dcc658cab724f27042e94cf096820b89f9a666b5b7bdd1b"
+"src_sha": "b8784d423cd64dc949ebd9cbfbff7ebd4f6e90a256013e6902af65e4fd376a63"
 },
 "car_render_full": {
 "code_lines": 91,
@@ -249,7 +249,7 @@
 "sites_executed": 119,
 "sites_total": 135,
 "src": "game/audio/car_sound_update.c",
-"src_sha": "d5ae8aae4529f349cd74d2681c3d722bb9053b97d13e813404e2531a5f763d57"
+"src_sha": "541a2684606ed2ad49ba1e360e04dccc92cbca72a652d7444bd9d4fa0c8bcaa5"
 },
 "controls_map_apply": {
 "code_lines": 29,
@@ -501,7 +501,7 @@
 "sites_executed": 16,
 "sites_total": 16,
 "src": "game/save/lang_res_swap.c",
-"src_sha": "e5f9549cafa579e7af9827f1f1a52f196de79826c4425e2e0a921ba3bb804d30"
+"src_sha": "b29a4607a2d60974057ee56fe21a2c9fbed99dd5d731d2a1729e7844d4de5b72"
 },
 "notice_box_create_once": {
 "code_lines": 22,
@@ -543,7 +543,7 @@
 "sites_executed": 73,
 "sites_total": 73,
 "src": "game/save/pak_note_delete.c",
-"src_sha": "12f9eaab87c7ed92067092dfba622cc6479df17a497c730c4238893b931f8e41"
+"src_sha": "97a24c62b7f8684fb97f4e910edd322a11057e51b47e68763868d8e2d3e6389c"
 },
 "pak_note_load": {
 "code_lines": 86,
@@ -564,7 +564,7 @@
 "sites_executed": 78,
 "sites_total": 78,
 "src": "game/save/pak_note_load.c",
-"src_sha": "66943c7e7c0ac998b85852592f7f0ff56824970d4a16889d3ce1df8e30ab8174"
+"src_sha": "6d86b1d84156b54c82dce9040d744eeef122cf2a4430c043f48e03cad7eff277"
 },
 "pak_port_flush": {
 "code_lines": 36,
@@ -585,7 +585,7 @@
 "sites_executed": 34,
 "sites_total": 34,
 "src": "game/save/pak_port_flush.c",
-"src_sha": "bedb90b95201a8690b979132455dbc7f16bc6008858971fd5d6820ee8f8667f3"
+"src_sha": "04a2a9e316d85dc56bb1c144aef934e10e5e6b5b5bd903312d5ae0b957c587d4"
 },
 "pak_system_init": {
 "code_lines": 44,
@@ -606,7 +606,7 @@
 "sites_executed": 29,
 "sites_total": 29,
 "src": "game/save/pak_system_init.c",
-"src_sha": "e92f8ed7c63eaedca53c67e6fca22012485bbb45bb8f4431e0047a171b8f1819"
+"src_sha": "f2452a9994b08e04b0e759a829eb163a4620b001559cee5adc86a3e6c9551f99"
 },
 "particle_collision": {
 "code_lines": 87,
@@ -820,7 +820,7 @@
 "sites_executed": 233,
 "sites_total": 238,
 "src": "game/cars/update_model.c",
-"src_sha": "bd68f83fa9d4af70179a09496ba8a0bfb8c872a70977bf2b0f2ed769da0d606a"
+"src_sha": "350ca29e29d7ba8ff3a52c240db6ae294e9dd1e4edc8243146337c1e2187daf7"
 },
 "video_options_screen": {
 "code_lines": 137,

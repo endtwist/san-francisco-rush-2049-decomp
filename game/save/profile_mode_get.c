@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : profile_mode_get
- *   ROM addr : 0x800CDED8   size: 20 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/func_800CDED8.c (byte-matched; lock src/blob/func_800CDED8.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/profile_mode_get.c (see docs/058). */
+/*
+ * profile_mode_get — returns the profile's current game-mode byte.
+ *
+ * Takes a profile handle and returns the byte at profile data +71, the value that
+ * selects which per-mode block the other profile accessors use.
+ *
+ * ROM: 0x800CDED8 (20 bytes)
+ */
 #include "pp_rt.h"
 
 u8 pp_profile_mode_get(u32 arg0);
 
-/* profile_mode_get @ 0x800CDED8: mechanically ported by port.py */
 u8 pp_profile_mode_get(u32 arg0)
 {
     {

@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : profile_controls_default
- *   ROM addr : 0x800C77C4   size: 84 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800C77C4.c (byte-matched; lock src/blob/func_800C77C4.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/profile_controls_default.c (see docs/058). */
+/*
+ * profile_controls_default — writes the default 10-entry control config.
+ *
+ * Stores the ten bytes 1, 2, 19, 9, 15, 16, 14, 8, 13, 7 at the given address.
+ * These are button codes; the profile initialiser points it at the profile's
+ * control-config area (+60).
+ *
+ * ROM: 0x800C77C4 (84 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_profile_controls_default(u32 arg0);
 
-/* profile_controls_default @ 0x800C77C4: mechanically ported by port.py */
 void pp_profile_controls_default(u32 arg0)
 {
     {

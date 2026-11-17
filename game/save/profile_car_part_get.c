@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : profile_car_part_get
- *   ROM addr : 0x800CDA60   size: 48 bytes   image: game (0x80086A50)
- *   subsystem: objects
- *   source   : SFRush2049-decomp/src/blob/func_800CDA60.c (byte-matched; lock src/blob/func_800CDA60.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/profile_car_part_get.c (see docs/058). */
+/*
+ * profile_car_part_get — returns one saved part option of a car.
+ *
+ * Arguments are a profile handle, a car index and an option number. Each car
+ * owns a 16-byte entry in the profile data starting at +1860 (a 4-byte checksum
+ * sits in front of it at +1856); the function returns the signed byte at
+ * +1860 + car * 16 + option.
+ *
+ * ROM: 0x800CDA60 (48 bytes)
+ */
 #include "pp_rt.h"
 
 s8 pp_profile_car_part_get(u32 a0, u8 a1, u8 a2);
 
-/* profile_car_part_get @ 0x800CDA60: mechanically ported by port.py */
 s8 pp_profile_car_part_get(u32 a0, u8 a1, u8 a2)
 {
     {

@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : pak_state_byte6_get
- *   ROM addr : 0x80094FC4   size: 36 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_80094FC4.c (byte-matched; lock src/blob/func_80094FC4.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/pak_state_byte6_get.c (see docs/058). */
+/*
+ * pak_state_byte6_get — returns byte 6 of a port's pak record.
+ *
+ * Byte 6 is set by pak_poll when osMotorInit succeeds on the port, that
+ * is when a Rumble Pak is present; pak_thread_main tests it to drive the
+ * motor.
+ *
+ * ROM: 0x80094FC4 (36 bytes)
+ */
 #include "pp_rt.h"
 
 s8 pp_pak_state_byte6_get(s32 arg0);
 
-/* pak_state_byte6_get @ 0x80094FC4: mechanically ported by port.py */
 s8 pp_pak_state_byte6_get(s32 arg0)
 {
     {

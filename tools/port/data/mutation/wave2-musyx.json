@@ -39,7 +39,7 @@
 "sites_executed": 33,
 "sites_total": 33,
 "src": "game/audio/audio_buffer_manage.c",
-"src_sha": "6747b95732bc681d5416a84d62751e4a2076b7d13c13aa8aae50670b6f688b69"
+"src_sha": "539fc5b345e9b1365c9c1d27c4af25ae21109a5a9b95af288c08c68c8890094d"
 },
 "audio_bus_route": {
 "code_lines": 29,
@@ -60,7 +60,7 @@
 "sites_executed": 33,
 "sites_total": 33,
 "src": "game/audio/audio_bus_route.c",
-"src_sha": "4ddfbb59b7250fa4e83facded8f81f216661a2c97b0fec2c7975d02c4f92444b"
+"src_sha": "35cb3b6010cbb02ee5f75119762804cce83fc306cb69e92e8826acbc92eebcb6"
 },
 "audio_channel_priority": {
 "code_lines": 33,
@@ -81,7 +81,7 @@
 "sites_executed": 34,
 "sites_total": 34,
 "src": "game/audio/audio_channel_priority.c",
-"src_sha": "ef820000596f7092da4f4fa8d13eca39f20700d594cc11bff280db9098dfa48c"
+"src_sha": "bfadee8372c2123ad67ffcd8bae0ba0657a34c224a787dcac03ebe2cc87c0dbc"
 },
 "audio_channel_setup": {
 "code_lines": 49,
@@ -102,7 +102,7 @@
 "sites_executed": 61,
 "sites_total": 61,
 "src": "game/audio/audio_channel_setup.c",
-"src_sha": "ac234d977a473670f4f038393c1d0b4c4fc27536adfc5a2bbda76cad044b0d15"
+"src_sha": "2b8cfa3e42859262ccf0b39f1fde694be041df25cd27997662c7ab4fbb4f9de3"
 },
 "audio_doppler_full": {
 "code_lines": 71,
@@ -123,7 +123,7 @@
 "sites_executed": 110,
 "sites_total": 110,
 "src": "game/audio/audio_doppler_full.c",
-"src_sha": "bf50b0ac7be73c9f3ad85f76167350a8187791a33eec0654614a58cf0aec3667"
+"src_sha": "422f48520619b123be5cfe4999ce7df2bd1aa368edf34b34d58dc72294c20ae1"
 },
 "audio_effect_apply": {
 "code_lines": 123,
@@ -144,7 +144,7 @@
 "sites_executed": 87,
 "sites_total": 87,
 "src": "game/audio/audio_effect_apply.c",
-"src_sha": "8c2aa7b40ff8ed247a58a27c60558d425b0d89a903277959c20a65563a268164"
+"src_sha": "7cde5e7dcc22696660dc3e4570e8add46963655ec9171903b8244f6294fd09ca"
 },
 "audio_effect_setup": {
 "code_lines": 28,
@@ -165,7 +165,7 @@
 "sites_executed": 28,
 "sites_total": 28,
 "src": "game/audio/audio_effect_setup.c",
-"src_sha": "96d7cb5af8bd69cae563b129f24759d09cbc78a376c13d8df1b43fc27e01f768"
+"src_sha": "4437bf1ad613102dc9e2f20b20590a061d88b106cdcf2c1d71bdca96c469f496"
 },
 "audio_fade_control": {
 "code_lines": 28,
@@ -186,7 +186,7 @@
 "sites_executed": 22,
 "sites_total": 22,
 "src": "game/audio/audio_fade_control.c",
-"src_sha": "799dffdf1b5cfa36d0e73da0053691dfe818c7c556a0693b484bc1f22c099aa9"
+"src_sha": "5f2f4c42e182012fa7c4269ba99139b889e0e411ecb46a79f8bbccd108d5e85a"
 },
 "audio_frame_update": {
 "code_lines": 57,
@@ -207,7 +207,7 @@
 "sites_executed": 168,
 "sites_total": 168,
 "src": "game/audio/audio_frame_update.c",
-"src_sha": "8b42c28805530e63ec6f7275cb1182883f5e4b3e255ad3e454334ae55ea5c933"
+"src_sha": "826143f87f1e63b9c75ab0ec61e94e7861cbee4458e5156ac1cf76b34c9cefb9"
 },
 "audio_init": {
 "code_lines": 53,
@@ -251,7 +251,7 @@
 "sites_executed": 31,
 "sites_total": 31,
 "src": "game/audio/audio_init.c",
-"src_sha": "8e54c55ef3e91ed017fefb258c05759d30db214442a851264450866d6b2eedf6"
+"src_sha": "5409916ea5f8912541ef8bca004eb2462f9e7e8ef1bd4de15e4c6d094be24b44"
 },
 "audio_mixer_main": {
 "code_lines": 75,
@@ -272,7 +272,7 @@
 "sites_executed": 134,
 "sites_total": 142,
 "src": "game/audio/audio_mixer_main.c",
-"src_sha": "7d78961e827c694360af990c667bbcd0a99e2dbb9b3684e3112a3141ba0f6a0b"
+"src_sha": "4d812cbc4a7432c1f01772ffce4235689808864c024611a4702a5170d05aa3a4"
 },
 "audio_priority_find": {
 "code_lines": 53,
@@ -293,7 +293,7 @@
 "sites_executed": 110,
 "sites_total": 110,
 "src": "game/audio/audio_priority_find.c",
-"src_sha": "bf19072d819f1161fa1aae0ef2f89de17d93e8f578891d80b3bdbc1715c43cb6"
+"src_sha": "3d04fecbaaa5fcee065347217f0896c70033f1a67353f4a01236f6d1ea6e5476"
 },
 "audio_state_save": {
 "code_lines": 41,
@@ -314,7 +314,7 @@
 "sites_executed": 86,
 "sites_total": 86,
 "src": "game/audio/audio_state_save.c",
-"src_sha": "45ef163bf68c104aa7f495ffdb9ae96b871340fcd073378b35c4d83088341e3e"
+"src_sha": "721473cf513c36aaeb3c249ee24f26067e0bdb68392e8286147d04a739834105"
 },
 "audio_stream_control": {
 "code_lines": 24,
@@ -335,7 +335,7 @@
 "sites_executed": 17,
 "sites_total": 17,
 "src": "game/audio/audio_stream_control.c",
-"src_sha": "940fa1755d367cc19e455a1f248959cc1e5d21c3ce35c7190f350b8ebde70847"
+"src_sha": "691f235747098e88d6b424622f6e0076a8d8377893336302f0a813914a061b02"
 },
 "audio_timing_sync": {
 "code_lines": 21,
@@ -356,7 +356,7 @@
 "sites_executed": 27,
 "sites_total": 27,
 "src": "game/audio/audio_timing_sync.c",
-"src_sha": "6ef1965ddcbde3438589832c9c03bfe29dfb5caa175323f1afdc9b639ae5ac42"
+"src_sha": "7caaf8094b44a91d78925120d6a1a50c0e504c02471513d4dba555c99e4a226c"
 },
 "audio_update_d": {
 "code_lines": 9,
@@ -370,7 +370,7 @@
 "sites_executed": 1,
 "sites_total": 1,
 "src": "game/audio/audio_update_d.c",
-"src_sha": "d9f04f9cdc93f0a163645baf79e5df48f7a37f3d6e20c926457700b7c0d8e998"
+"src_sha": "2a02e5126965c0e54f58026c81384bd6eccf8e5892a5d6785a87f9dcb0abdc1a"
 },
 "car_model_build": {
 "code_lines": 91,
@@ -391,7 +391,7 @@
 "sites_executed": 243,
 "sites_total": 252,
 "src": "game/cars/car_model_build.c",
-"src_sha": "346394df9a53a12927a8d4f70a8d34638a06c84463364ce7852eb2a85651b875"
+"src_sha": "ccc18113966ec4889b149e92c1c5f2ff5af6a595db117fab4e340fc308629899"
 },
 "car_slots_shuffle_load": {
 "code_lines": 109,
@@ -412,7 +412,7 @@
 "sites_executed": 193,
 "sites_total": 193,
 "src": "game/cars/car_slots_shuffle_load.c",
-"src_sha": "813e70426169a15be8fc0733f9a14e1ca37bdfc2bf593780aa59672008912631"
+"src_sha": "04d3ec99bbb914ad40778c679ce16dcc3d7b8327b5c430bdda9a8079d262704d"
 },
 "dataAddSampleReference": {
 "code_lines": 25,
@@ -955,7 +955,7 @@
 "sites_executed": 101,
 "sites_total": 101,
 "src": "game/audio/engine_sound_sync.c",
-"src_sha": "c5a6c3425a90e785cc7a275c2ff2d70ea9cfeec3f0cc93ef6e2b3ddb9473dc8c"
+"src_sha": "f19259cba1e3cbab12f545368a3cb5d359bcaf69da335ecd8499c29880e019a5"
 },
 "f64_trunc_u32": {
 "code_lines": 5,
@@ -2093,7 +2093,7 @@
 "sites_executed": 5,
 "sites_total": 5,
 "src": "game/inflate/inflate_io_wait.c",
-"src_sha": "a67b6e7f4688daf94d60ed0b650a772d81753d3833dac438f5b52de64b78fa84"
+"src_sha": "fa4064e0db405cb690ebc8f78ed6d8833bf4504c0bc909ee31512e964390094e"
 },
 "inpFXCopyCtrl": {
 "code_lines": 41,
@@ -2533,7 +2533,7 @@
 "sites_executed": 122,
 "sites_total": 162,
 "src": "game/audio/music_control.c",
-"src_sha": "3c1fd1b1878248fbaf74c87b28d6271c5ca6e242a787371ebf2fa6801b4f58a9"
+"src_sha": "e7b887eabdb407501dea2f7fc285bd64551c5debc3baf63c0586aaf4da8641dd"
 },
 "osAiSetFrequency": {
 "code_lines": 20,
@@ -2574,7 +2574,7 @@
 "sites_executed": 35,
 "sites_total": 35,
 "src": "game/save/profile_option_set.c",
-"src_sha": "9a423bcd2d1d02a824ee09e6685c9c616d7e2868f268127bcafc24dd6bc96d53"
+"src_sha": "bf7e3f01b75271561eec4dae89c395a027458050f406571d5029e1c5f3143bef"
 },
 "results_menu_boxes_set": {
 "code_lines": 50,
@@ -4517,7 +4517,7 @@
 "sites_executed": 82,
 "sites_total": 82,
 "src": "game/audio/sound_bank_unload.c",
-"src_sha": "5a4acc436fc95137017b53bf7cf419f62cee30a83c15f4bbc8e6d48c33f55770"
+"src_sha": "e40098bedbc261182f936c2f897bc34f38ce29e676baf09498fcedf356da4998"
 },
 "sound_cmd_thread": {
 "code_lines": 260,
@@ -4760,7 +4760,7 @@
 "sites_executed": 230,
 "sites_total": 236,
 "src": "game/audio/sound_cmd_thread.c",
-"src_sha": "643dcce47697589fb8028312e310afa36af842c96d8f56255e4ff11d34baf8da"
+"src_sha": "41c007ec65e80864fd560018a5f23546583d012cc3f45434e28608999b800b23"
 },
 "sound_loop_set": {
 "code_lines": 29,
@@ -4781,7 +4781,7 @@
 "sites_executed": 13,
 "sites_total": 13,
 "src": "game/audio/sound_loop_set.c",
-"src_sha": "d67fe643e9e0f6a8823a6d448e62b2d23f2be22994c1851f3480adb7ba9d984c"
+"src_sha": "13482dbad64bbc24fa3c4e955f582f63d1c7e5c818514fc79409263b592d069d"
 },
 "sound_position_update": {
 "code_lines": 40,
@@ -4802,7 +4802,7 @@
 "sites_executed": 71,
 "sites_total": 71,
 "src": "game/audio/sound_position_update.c",
-"src_sha": "27cfdc1f7b680e7910dd7063b54ab0618c9f68858b3aa024c7df63801a0255c3"
+"src_sha": "6b8847b6eea8b933c4e82b4c1c8e4c4defc9b9b8344720592031e69adccb1802"
 },
 "sound_priority_set": {
 "code_lines": 29,
@@ -4823,7 +4823,7 @@
 "sites_executed": 33,
 "sites_total": 33,
 "src": "game/audio/sound_priority_set.c",
-"src_sha": "5f1f93e8b344146ffa4009a7c05657ffbe45f17660a17ba7d6b612e51833fee7"
+"src_sha": "c9da40e439ee25c938105ea40c4b899f6ed02db541c119772bc01c816b5d61bd"
 },
 "streamHandle": {
 "code_lines": 32,
@@ -6968,6 +6968,6 @@
 "sites_executed": 19,
 "sites_total": 19,
 "src": "game/audio/voice_stop_2.c",
-"src_sha": "f9bfe34607c3e9c2e4a12ca4fce3e1cef3e5da22fabf7ae9f834122087905a94"
+"src_sha": "92c2f97582ca12755d06f2fc258df61779e49dfc852dd660784b9f6ef7d826b0"
 }
 }

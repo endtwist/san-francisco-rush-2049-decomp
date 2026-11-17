@@ -1,10 +1,24 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : audio_queue_process
- *   ROM addr : 0x8008A77C   size: 676 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_rumble_thread/group.c (byte-matched; lock src/blob/groups/frontier_rumble_thread/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/pak_thread_main.c (see docs/058). */
+/*
+ * pak_thread_main — Rumble Pak motor thread.
+ *
+ * Creates the message queue at 0x80154378 and registers it as a scheduler
+ * client; then, once per scheduler message and under the pak lock, it
+ * visits the four ports that have a Rumble Pak (record +6). Per port a
+ * phase counter (+0x80) cycles 0..9, and the requested level (+125,
+ * limited to 40) becomes the current level (+126), falling by at most one
+ * per step. Rumble disabled (0x8011EAE4) or level 0 switches the motor
+ * off; level 10 and above switches it on; levels 1..9 use the bit
+ * pattern at 0x8011ECEC[level] indexed by the phase. Motor commands go
+ * through __osMotorAccess, with one osMotorInit retry on failure.
+ *
+ * File-local helpers: pak_lock_init, pak_lock and pak_lock_release (the
+ * lock described in pak_lock.c).
+ *
+ * ROM: 0x8008A77C (676 bytes)  pak_thread_main
+ * ROM: 0x8008A6FC  pak_lock_init
+ * ROM: 0x8008A704  pak_lock
+ * ROM: 0x8008A774  pak_lock_release
+ */
 #include "pp_rt.h"
 
 static void pp_pak_lock_init(void);
@@ -12,7 +26,7 @@ static void pp_pak_lock(void);
 static void pp_pak_lock_release(void);
 void pp_pak_thread_main(u32 arg);
 
-static /* pak_lock_init @ 0x8008A6FC: mechanically ported by port.py */
+static
 void pp_pak_lock_init(void)
 {
     {
@@ -22,7 +36,7 @@ void pp_pak_lock_init(void)
     }
 }
 
-static /* pak_lock @ 0x8008A704: mechanically ported by port.py */
+static
 void pp_pak_lock(void)
 {
     PP_FRAME(_fp, 8);
@@ -35,7 +49,7 @@ void pp_pak_lock(void)
     }
 }
 
-static /* pak_lock_release @ 0x8008A774: mechanically ported by port.py */
+static
 void pp_pak_lock_release(void)
 {
     {
@@ -43,7 +57,6 @@ void pp_pak_lock_release(void)
     }
 }
 
-/* audio_queue_process @ 0x8008A77C: mechanically ported by port.py */
 void pp_pak_thread_main(u32 arg)
 {
     PP_FRAME(_fp, 16);

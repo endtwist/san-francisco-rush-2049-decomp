@@ -1,30 +1,35 @@
-/* game/save/pak_poll.c — HAND override (wave-2 ui).
- *   ROM addr : 0x800A377C   size: 3200 bytes
- *   started from: SFRush2049-decomp/cloud/work/bigfish/seeds/pak_poll.c : track_render_process (attempt, port.py slice)
- *   why: the ROM passes the slot index to pak_state_reset in a3 (IPA: andi a3,fp,0xff in the jal delay slot at 0x800A391C); the attempt called it with no argument, so the callee cleared slot record 0 instead of slot N (first diverging state: battle-session entry capture)
- *   why (2, docs/073 sec. 13; tools/port/regcheck.py CALLSIG fewer args): no_catchup 0x800A2D0C
- *     (signature "ii"; the ROM reads only a1) was called with no argument. ROM 0x800A4338
- *     `lw t0, 0x128(sp)`, 0x800A4340 `move a1, t0`, 0x800A4348 `jal 0x800A2D0C`: a1 = the
- *     pointer saved at sp+0x128 (the candidate's sp128). a0 (left over from pak_str_decode)
- *     is not read by the ROM's no_catchup: passed as 0.
- *   why (3, docs/111, the first runs with a Controller Pak): the frame was 48 bytes, but the ROM keeps a
- *     whole OSPfs at sp+0x138 (memcpy of 0x68 bytes to _fp+8: it ran over the caller's frame); the
- *     "pfs->queue still 0 after osPfsInitPak -> NOPACK" test at 0x800A3A00 (lw t9, 0x13C(sp)) read a C
- *     local instead of the OSPfs, so every pak was NOPACK; the two pack-ID compares (0x800A3D68 /
- *     0x800A3EFC: sp+0x144 = pfs->id) used _fp+16 instead of _fp+20; the osRecvMesg message slots
- *     (ROM sp+0xFC.., outside the OSPfs) overlapped it. Frame 0x100: layout at the PP_FRAME line.
- *   why (4, docs/128): the same-pak note scan read the list head 0x80144D68 + 16 * port as a byte
- *     (ROM 0x800A3DC8 is lw): with a note open the scan walked from address 0x80 (C fault).
- * Fixed by hand against the ROM disassembly (tools/port2/ui/mipsdis.py track_render_process);
- * validated by the oracle (game/tests/oracle_ui/test.sh). */
+/*
+ * pak_poll — polls the four controller ports for pak changes.
+ *
+ * Returns at once while the pak system is off (0x8011EAE0). Otherwise,
+ * under the pak lock, it visits each port (skipping all but the port
+ * currently showing an error, 0x8011EAE8, when there is one). A port with
+ * no controller, no pak or a changed pak has its notes closed and its
+ * record reset. A newly inserted pak is set up with osPfsInitPak, retried
+ * through the error callback at 0x80144008 (codes 10 to 13, with
+ * osPfsRepairId); when there is no memory pak it tries osMotorInit and
+ * records a Rumble Pak (record +6). Errors are mapped with pak_err_map
+ * into record +116. The pak's 32-byte ID is compared with the one last
+ * stored for the port: if it matches, the free-block count is refreshed
+ * and the notes are checked for unsaved changes; if the same pak is
+ * found on another port, its note list and file table move to this port;
+ * otherwise the port's modified notes are flushed (pak_port_flush), the
+ * 16 file slots are read with osPfsFileState and a note handle is made
+ * for each file (names decoded with pak_str_decode, linked with
+ * pak_note_link). If arg1 is nonzero errors are not reported and the
+ * port is just marked not enabled. At the end a per-port flag computed
+ * during the call is stored into byte 0 of each record. arg0 is not
+ * used.
+ *
+ * ROM: 0x800A377C (3200 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_pak_poll(s32 arg0, s32 arg1);
 
-/* track_render_process @ 0x800A377C: mechanically ported by port.py */
 void pp_pak_poll(s32 arg0, s32 arg1)
 {
-    /* frame (docs/111): _fp+0 = ROM sp+0x130 (per-port flags, sp+0x135, sp+0x136), _fp+8 = sp+0x138 the
+    /* frame: _fp+0 = ROM sp+0x130 (per-port flags, sp+0x135, sp+0x136), _fp+8 = sp+0x138 the
      * local OSPfs (0x68 bytes, to sp+0x1A0), _fp+0x70.. the osRecvMesg message slots (ROM sp+0xFC.. below
      * sp+0x130; their values are never read) */
     PP_FRAME(_fp, 0x100);
@@ -357,7 +362,7 @@ block_62:
             {
                 goto block_116;
             }
-        var_t0 = pp_ld_u32(0x80144D68u + (u32)sp78);   /* ROM 0x800A3DC8 lw t0, 0x4D68(t0): the port's note list head (a word; was a byte load, docs/128) */
+        var_t0 = pp_ld_u32(0x80144D68u + (u32)sp78);   /* ROM 0x800A3DC8 lw t0, 0x4D68(t0): the port's note list head (a word load) */
         if (var_t0 == 0)
             {
                 goto block_75;

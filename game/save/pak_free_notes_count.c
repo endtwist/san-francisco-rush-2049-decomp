@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : pak_free_notes_count
- *   ROM addr : 0x800A3518   size: 128 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800A3518.c (byte-matched; lock src/blob/func_800A3518.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/pak_free_notes_count.c (see docs/058). */
+/*
+ * pak_free_notes_count — number of unused note slots on a port.
+ *
+ * Counts the 16 file entries of the port's 772-byte record whose size
+ * word (+140 + k * 40) is zero.
+ *
+ * ROM: 0x800A3518 (128 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_pak_free_notes_count(s32 i);
 
-/* pak_free_notes_count @ 0x800A3518: mechanically ported by port.py */
 s32 pp_pak_free_notes_count(s32 i)
 {
     {

@@ -1,15 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : draw_text
- *   ROM addr : 0x800C734C   size: 556 bytes   image: game (0x80086A50)
- *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/draw_text.c (byte-matched; lock src/blob/draw_text.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/records_merge_player.c (see docs/058). */
+/*
+ * records_merge_player — merges a player's saved best times into the global records.
+ *
+ * Takes a player entry and returns at once if its profile data is missing. For
+ * each of 12 tracks and 3 classes, the profile's five saved times (floats at
+ * data +140 + track * 96 + 4 + class * 20) are inserted in order into the global
+ * top-5 times at 0x80150F88 (same layout); a nonzero time goes in ahead of the
+ * first slot that is empty or slower, later slots shift down, and the owner table
+ * at 0x80151690 (60 bytes per track, 20 per class) receives the entry pointer
+ * for each inserted time.
+ *
+ * ROM: 0x800C734C (556 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_records_merge_player(u32 entry);
 
-/* draw_text @ 0x800C734C: mechanically ported by port.py */
 void pp_records_merge_player(u32 entry)
 {
     {

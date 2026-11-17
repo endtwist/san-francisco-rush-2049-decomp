@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : pak_str_encode
- *   ROM addr : 0x800A150C   size: 312 bytes   image: game (0x80086A50)
- *   subsystem: modes
- *   source   : SFRush2049-decomp/src/blob/func_800A150C.c (byte-matched; lock src/blob/func_800A150C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/pak_str_encode.c (see docs/058). */
+/*
+ * pak_str_encode — converts a string to Controller Pak font codes.
+ *
+ * Reads either 0xFF-prefixed big-endian halfword characters (ended by a
+ * zero halfword) or single bytes (ended by 0). Each is looked up in the
+ * 256-entry halfword table at 0x8011EAEC and the matching index written
+ * to `output`; a character with no match is skipped. Stops after `limit`
+ * codes and zero-pads the output up to `limit`.
+ *
+ * ROM: 0x800A150C (312 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_pak_str_encode(u32 output, u32 input, u8 limit);
 
-/* pak_str_encode @ 0x800A150C: mechanically ported by port.py */
 void pp_pak_str_encode(u32 output, u32 input, u8 limit)
 {
     {

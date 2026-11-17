@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : ghost_ref_replace
- *   ROM addr : 0x800949D4   size: 112 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/func_800949D4.c (byte-matched; lock src/blob/func_800949D4.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/ghost_ref_replace.c (see docs/058). */
+/*
+ * ghost_ref_replace — replaces one id in the ghost lists.
+ *
+ * Searches the list at 0x8012E6E0 for the entry whose id (entry +8) equals
+ * arg0 and overwrites that id with arg1. If it is not there, does the same
+ * on the list at 0x80152028 (id at entry +4). Only the first match is
+ * changed. Lists are linked through the first word of each entry.
+ *
+ * ROM: 0x800949D4 (112 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_ghost_ref_replace(s32 arg0, s32 arg1);
 
-/* ghost_ref_replace @ 0x800949D4: mechanically ported by port.py */
 void pp_ghost_ref_replace(s32 arg0, s32 arg1)
 {
     {

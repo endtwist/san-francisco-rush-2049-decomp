@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : records_reset
- *   ROM addr : 0x800C9480   size: 168 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800C9480.c (byte-matched; lock src/blob/func_800C9480.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/records_reset.c (see docs/058). */
+/*
+ * records_reset — clears the global records.
+ *
+ * Calls records_tables_clear, fills the record owner table at 0x80151690 (12
+ * tracks x 3 classes x 5 entries) with -1, then clears the 260-byte name table
+ * at 0x80151968 and the 40 bytes at 0x80151A78.
+ *
+ * ROM: 0x800C9480 (168 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_records_reset(void);
 
-/* records_reset @ 0x800C9480: mechanically ported by port.py */
 void pp_records_reset(void)
 {
     {

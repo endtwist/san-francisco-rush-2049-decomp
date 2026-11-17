@@ -1,16 +1,24 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : menu_option_toggle
- *   ROM addr : 0x800CDCAC   size: 316 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/groups/codex_menu_a86/group.c (byte-matched; lock src/blob/groups/codex_menu_a86/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/profile_colour_set.c (see docs/058). */
+/*
+ * profile_colour_set — stores the car colour in the profile's current mode block.
+ *
+ * Takes a profile handle and a colour value. The mode byte at +71 picks the
+ * block: the colour byte is +78 for modes 0-3, +98 for mode 6, +114 for mode 4
+ * and +134 for mode 5; other modes do nothing. If the byte already holds the
+ * value the function returns. Otherwise it writes it, recomputes the block's
+ * checksum word (over 16, 12, 16 or 8 bytes) and marks the block dirty in the
+ * pak note (20, 16, 20 or 12 bytes).
+ * Includes a private copy of pak_block_checksum (ROM 0x800B466C): a running
+ * value updated per byte, the byte's low three bits choosing subtract, or,
+ * and, xor, multiply, divide or add.
+ *
+ * ROM: 0x800CDCAC (316 bytes)
+ */
 #include "pp_rt.h"
 
 static u32 pp_pak_block_checksum(u32 data, u32 size);
 void pp_profile_colour_set(u32 handle, u8 value);
 
-static /* format_string_parse @ 0x800B466C: mechanically ported by port.py */
+static
 u32 pp_pak_block_checksum(u32 data, u32 size)
 {
     {
@@ -57,7 +65,6 @@ u32 pp_pak_block_checksum(u32 data, u32 size)
     }
 }
 
-/* menu_option_toggle @ 0x800CDCAC: mechanically ported by port.py */
 void pp_profile_colour_set(u32 handle, u8 value)
 {
     {

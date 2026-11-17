@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : pak_present_get
- *   ROM addr : 0x800A361C   size: 36 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800A361C.c (byte-matched; lock src/blob/func_800A361C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/pak_present_get.c (see docs/058). */
+/*
+ * pak_present_get — returns byte 0 of a port's pak record.
+ *
+ * Reads the first byte of the 772-byte record for port arg0 at
+ * 0x80144030, the flag pak_poll writes there at the end of each poll.
+ *
+ * ROM: 0x800A361C (36 bytes)
+ */
 #include "pp_rt.h"
 
 s8 pp_pak_present_get(s32 arg0);
 
-/* pak_present_get @ 0x800A361C: mechanically ported by port.py */
 s8 pp_pak_present_get(s32 arg0)
 {
     {

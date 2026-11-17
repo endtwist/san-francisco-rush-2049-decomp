@@ -1,15 +1,25 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : stats_totals_accumulate
- *   ROM addr : 0x800F769C   size: 1020 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800F769C.c (byte-matched; lock src/blob/func_800F769C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/stats_totals_accumulate.c (see docs/058). */
+/*
+ * stats_totals_accumulate — adds one player's statistics into the running totals.
+ *
+ * Takes an object whose model holder points at a statistics record (returns at
+ * once if there is none) and merges that record's five tables into the totals
+ * tables in RDRAM:
+ *   a: 12 rows of 96 bytes at 0x80150F88 (float total, nine u16 counts,
+ *      u32 sum added; flag bits OR-ed)
+ *   b: 4 rows of 64 bytes at 0x80151410 (two u32 maxima kept; total, counts
+ *      and ten sums added; flags OR-ed)
+ *   c: 8 rows of 12 bytes at 0x80151578 (four u16 counts added)
+ *   d: 1 row of 24 bytes at 0x801515F8 (smallest non-zero float minimum kept;
+ *      total and five counts added)
+ *   e: 4 rows of 28 bytes at 0x80151618 (six u16 counts added, u16 maximum
+ *      kept, u32 total added)
+ *
+ * ROM: 0x800F769C (1020 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_stats_totals_accumulate(u32 object);
 
-/* stats_totals_accumulate @ 0x800F769C: mechanically ported by port.py */
 void pp_stats_totals_accumulate(u32 object)
 {
     {

@@ -1,12 +1,20 @@
-/* wave-2 port (tools/port2/world/gen.py; transform port.py 1.1 (d2313233b2)).
- *   function : profile_coins_commit   ROM addr : 0x800CD798   size: 340 bytes
- *   source   : cloud/work/tiny_A80/profile_coins_commit.c (NOT byte-matched; accepted on ROM-vs-C oracle identity)
- * Hand fixes go in game/save/profile_coins_commit.c. */
+/*
+ * profile_coins_commit — refreshes a track block checksum, marks coin flags dirty.
+ *
+ * Arguments are a profile handle and a mode (track) number. Modes 0-5 and 19-24
+ * address a 96-byte race track block (19-24 are folded onto 0-5); modes 14-17
+ * address a 64-byte stunt block; other modes do nothing. The block's checksum
+ * word is recomputed over its data (92 or 60 bytes) and the checksum byte and the
+ * 2-byte flag word 92 (or 60) bytes after it are marked dirty in the pak note.
+ * For race blocks the same two ranges are also marked in the block 576 bytes
+ * further on.
+ *
+ * ROM: 0x800CD798 (340 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_profile_coins_commit(u32 handle, u8 mode);
 
-/* profile_coins_commit @ 0x800CD798: mechanically ported by port.py */
 void pp_profile_coins_commit(u32 handle, u8 mode)
 {
     {
