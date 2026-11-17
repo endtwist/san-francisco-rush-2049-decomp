@@ -1,10 +1,15 @@
-/* wave-2 hand port (game/objects).
- *   function : particle_render   ROM addr : 0x800B8650   size: 448 bytes
- *   source   : hand-decompiled from the ROM disassembly (tools/port2/world/wdis.py);
- *              the only C candidate (work/game/audio/particle_render/base.c) is an empty stub.
- * -O3 IPA body: clobbers s0-s7/fp without saving (ROM callers expect that; C callers
- * do not care). slot_state_setup takes its argument in s2 (callee map 800B4200 s2).
- * Lays out four player-name columns: widest name (s6), widest label (s3), count (s7). */
+/*
+ * particle_render — lays out the player-name box.
+ *
+ * Selects font 11 under the 0x801461D0 display lock, then for each of the four
+ * slots with 0x8011AD40[i] == 1 counts the player and measures the widest name
+ * and the widest label (a formatted string for slot 2). It stores into
+ * 0x8011AD70: width (+4) = widest name + widest label + 10, height (+8) = line
+ * height times the count, x (+0) = 160 - width / 2 and the label column x (+12)
+ * = x + widest name + 5. Registers other than $a0 are clobbered, as in the ROM.
+ *
+ * ROM: 0x800B8650 (448 bytes)
+ */
 #include "pp_rt.h"
 
 #define OBJ_MGR_UPDATE(p) ((u32)pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(p), pp_ai((u32)-1)))

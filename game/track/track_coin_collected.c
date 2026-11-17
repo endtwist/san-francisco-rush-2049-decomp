@@ -1,15 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : track_coin_collected
- *   ROM addr : 0x800F7A98   size: 392 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800F7A98.c (byte-matched; lock src/blob/func_800F7A98.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/track_coin_collected.c (see docs/058). */
+/*
+ * track_coin_collected — tests the saved collected flag of a coin for a player.
+ *
+ * Returns 1 when HUD flag 8 of 0x801174B4 is set. For the track selector
+ * 0x8014978C in 0 to 5 it returns bit "bit" of the u16 at +232 + selector * 96
+ * of the player's save data; for 14 to 17 the u16 at +456 + selector * 64.
+ * Other selectors return 1. The data comes from the player's reference record
+ * (+72 of the 76-byte player entry at 0x8014A118) or, without one, from the
+ * car at 0x80146150[index].
+ *
+ * ROM: 0x800F7A98 (392 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_track_coin_collected(s32 player, s32 bit);
 
-/* track_coin_collected @ 0x800F7A98: mechanically ported by port.py */
+/* track_coin_collected @ 0x800F7A98 */
 u32 pp_track_coin_collected(s32 player, s32 bit)
 {
     {

@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : path_point_prev
- *   ROM addr : 0x800DC080   size: 160 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800DC080.c (byte-matched; lock src/blob/func_800DC080.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/path_point_prev.c (see docs/058). */
+/*
+ * path_point_prev — returns the previous point index on a path.
+ *
+ * For point arg0 on path arg1: returns it unchanged when it is 0 and the
+ * anchor record's s16 at +2 is positive; the path's point count minus 1 when it
+ * is 0 or equals the anchor section's first point for that path; otherwise
+ * arg0 - 1.
+ *
+ * ROM: 0x800DC080 (160 bytes)
+ */
 #include "pp_rt.h"
 
 s16 pp_path_point_prev(s16 arg0, s16 arg1);
 
-/* path_point_prev @ 0x800DC080: mechanically ported by port.py */
+/* path_point_prev @ 0x800DC080 */
 s16 pp_path_point_prev(s16 arg0, s16 arg1)
 {
     {

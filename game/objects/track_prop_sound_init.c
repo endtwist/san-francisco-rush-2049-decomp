@@ -1,10 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : track_prop_sound_init
- *   ROM addr : 0x8010D85C   size: 368 bytes   image: game (0x80086A50)
- *   subsystem: ai
- *   source   : SFRush2049-decomp/src/blob/func_8010D85C.c (byte-matched; lock src/blob/func_8010D85C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/track_prop_sound_init.c (see docs/058). */
+/*
+ * track_prop_sound_init — effect-node callback that sets up a track prop.
+ *
+ * With mode 0 the node is freed. While 0x801170FC is 0, on the first run (model
+ * flag bit 1 clear) it picks 2, 1 or 0 from whether the model name contains
+ * "BLU", "GRN" or neither, loads a sound bank for that colour (sound_bank_load)
+ * and stores it in the model's resource record (+56 of the 68-byte entry at
+ * 0x8012E700), reads the team number that follows "_OFF" in the name (0 if
+ * absent) into obj+4, and sets the flag. Every run it sets the object's
+ * callback (+20) to 0x80094888 and clears +16.
+ *
+ * ROM: 0x8010D85C (368 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_track_prop_sound_init(u32 obj, s16 mode);
@@ -15,7 +21,7 @@ void pp_track_prop_sound_init(u32 obj, s16 mode);
 
 /* NOTE: string "BLU" located in dump at 0x80121DA0 */
 
-/* track_prop_sound_init @ 0x8010D85C: mechanically ported by port.py */
+/* track_prop_sound_init @ 0x8010D85C */
 void pp_track_prop_sound_init(u32 obj, s16 mode)
 {
     PP_FRAME(_fp, 24);

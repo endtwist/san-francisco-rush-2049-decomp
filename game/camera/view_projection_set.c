@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : exhaust_smoke_effect
- *   ROM addr : 0x800A5744   size: 452 bytes   image: game (0x80086A50)
- *   subsystem: effects
- *   source   : SFRush2049-decomp/src/blob/exhaust_smoke_effect.c (byte-matched; lock src/blob/exhaust_smoke_effect.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/view_projection_set.c (see docs/058). */
+/*
+ * view_projection_set — sets a view's projection.
+ *
+ * Computes the projection from the view's zoom (arctangent and tangent of the
+ * zoom).
+ *
+ * ROM: 0x800A5744 (452 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_view_projection_set(s32 idx, f32 fovx, f32 fovy, f32 width, f32 height, f32 nearz, f32 farz);
 
-/* exhaust_smoke_effect @ 0x800A5744: mechanically ported by port.py */
+/* exhaust_smoke_effect @ 0x800A5744 */
 u32 pp_view_projection_set(s32 idx, f32 fovx, f32 fovy, f32 width, f32 height, f32 nearz, f32 farz)
 {
     {

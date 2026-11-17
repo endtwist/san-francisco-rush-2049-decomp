@@ -1,16 +1,21 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : pak_note_block_checksum_update
- *   ROM addr : 0x800CD748   size: 80 bytes   image: game (0x80086A50)
- *   subsystem: objects
- *   source   : SFRush2049-decomp/src/blob/groups/codex_menu_records_a88/group.c (byte-matched; lock src/blob/groups/codex_menu_records_a88/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/pak_note_block_checksum_update.c (see docs/058). */
+/*
+ * pak_note_block_checksum_update — rewrites the checksum of a pak note block.
+ *
+ * Locates the 76-byte block at offset 1780 of the object's resource data,
+ * stores the checksum of its 72 payload bytes (from +4) in its first word and
+ * marks the 76 bytes dirty with pak_note_mark_dirty. pak_block_checksum folds
+ * the bytes into one value with an operation chosen by each byte's low three
+ * bits: subtract, or, and, xor, multiply, divide, otherwise add.
+ *
+ * ROM: 0x800CD748 (80 bytes)  pak_note_block_checksum_update
+ * ROM: 0x800B466C  pak_block_checksum
+ */
 #include "pp_rt.h"
 
 static u32 pp_pak_block_checksum(u32 data, u32 size);
 void pp_pak_note_block_checksum_update(u32 handle);
 
-static /* format_string_parse @ 0x800B466C: mechanically ported by port.py */
+static /* format_string_parse @ 0x800B466C */
 u32 pp_pak_block_checksum(u32 data, u32 size)
 {
     {
@@ -57,7 +62,7 @@ u32 pp_pak_block_checksum(u32 data, u32 size)
     }
 }
 
-/* pak_note_block_checksum_update @ 0x800CD748: mechanically ported by port.py */
+/* pak_note_block_checksum_update @ 0x800CD748 */
 void pp_pak_note_block_checksum_update(u32 handle)
 {
     {

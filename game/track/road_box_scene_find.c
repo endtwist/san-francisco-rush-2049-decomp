@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : road_box_scene_find
- *   ROM addr : 0x800AB53C   size: 252 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/func_800AB53C.c (byte-matched; lock src/blob/func_800AB53C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/road_box_scene_find.c (see docs/058). */
+/*
+ * road_box_scene_find — finds the scene node of the road box that contains a position.
+ *
+ * Walks the chain of 104-byte boxes starting at *0x80149B80 (next index at
+ * +68). The position is taken relative to each box's origin (+52) and compared
+ * with its minimum (+80) and maximum (+92); the first box that contains it is
+ * passed to scene_find_by_name and that result returned. Returns -1 if no box
+ * contains the position.
+ *
+ * ROM: 0x800AB53C (252 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_road_box_scene_find(u32 position);
 
-/* road_box_scene_find @ 0x800AB53C: mechanically ported by port.py */
+/* road_box_scene_find @ 0x800AB53C */
 s32 pp_road_box_scene_find(u32 position)
 {
     PP_FRAME(_fp, 16);

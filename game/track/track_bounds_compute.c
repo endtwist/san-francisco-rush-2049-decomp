@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : track_bounds_compute
- *   ROM addr : 0x800B9740   size: 408 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/frontier/w3c/track_bounds_compute/best.c:track_bounds_compute (attempt candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/track/track_bounds_compute.c. */
+/*
+ * track_bounds_compute — computes the bounding box of the track vertices.
+ *
+ * Sets the minimum (s16 x, y, z at 0x801407D4) to 32767 and the maximum
+ * (0x801407B4) to -32767, then folds in every vertex (6 bytes each from
+ * 0x801409E8, count in 0x801527A4) that is eligible: its index is below the
+ * vertex selection's primary count (u16 at 0x801407F0), or its address lies in
+ * one of the selection's point ranges (16-byte ranges at +12 of that structure).
+ *
+ * ROM: 0x800B9740 (408 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_track_bounds_compute(void);
 
-/* track_bounds_compute @ 0x800B9740: mechanically ported by port.py */
+/* track_bounds_compute @ 0x800B9740 */
 void pp_track_bounds_compute(void)
 {
     {

@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : object_rotate_by_velocity_update
- *   ROM addr : 0x8010E694   size: 152 bytes   image: game (0x80086A50)
- *   subsystem: ai
- *   source   : SFRush2049-decomp/src/blob/func_8010E694.c (byte-matched; lock src/blob/func_8010E694.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/object_rotate_by_velocity_update.c (see docs/058). */
+/*
+ * object_rotate_by_velocity_update — effect-node callback that spins a model.
+ *
+ * With arg1 == 0 the node is freed. While 0x801170FC is 0 the model's angular
+ * velocity (three floats at its +108) scaled by the frame time (0x8002EB94)
+ * rotates the model's UV matrix (+20).
+ *
+ * ROM: 0x8010E694 (152 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_object_rotate_by_velocity_update(u32 arg0, s16 arg1);
 
-/* object_rotate_by_velocity_update @ 0x8010E694: mechanically ported by port.py */
+/* object_rotate_by_velocity_update @ 0x8010E694 */
 void pp_object_rotate_by_velocity_update(u32 arg0, s16 arg1)
 {
     PP_FRAME(_fp, 16);

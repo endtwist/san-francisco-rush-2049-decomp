@@ -1,15 +1,21 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : NextMaxPath
- *   ROM addr : 0x800A0FDC   size: 520 bytes   image: game (0x80086A50)
- *   subsystem: ai
- *   source   : SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/alloc_at.c (byte-matched; lock src/blob/groups/codex_heap_release_a25/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/heap_alloc_at.c (see docs/058). */
+/*
+ * heap_alloc_at — claims a heap block at a fixed address.
+ *
+ * Under the heap lock it finds the heap that contains addr and the block that
+ * holds addr, writes a new used block header at addr - 32 (owner 0, tag 0) and
+ * returns the payload address (addr). A gap in front of the new block of 64
+ * bytes or more stays behind as a free block; a smaller gap is added to the
+ * preceding block. Space after the new block is split off as a free block when
+ * at least 64 bytes remain. The size is rounded up to 32. The overlay loader
+ * uses it to reserve an overlay's load area.
+ *
+ * ROM: 0x800A0FDC (520 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_heap_alloc_at(u32 addr, u32 size);
 
-/* NextMaxPath @ 0x800A0FDC: mechanically ported by port.py */
+/* heap_alloc_at @ 0x800A0FDC */
 u32 pp_heap_alloc_at(u32 addr, u32 size)
 {
     {

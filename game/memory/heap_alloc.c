@@ -1,17 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : audio_dma_sync
- *   ROM addr : 0x80097470   size: 124 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/groups/audio_heap/group.c (byte-matched; lock src/blob/groups/audio_heap/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/heap_alloc.c (see docs/058). */
+/*
+ * heap_alloc — allocates a block from a heap under the heap lock.
+ *
+ * Takes the heap lock (message queue 0x80152770), calls the first-fit allocator
+ * heap_block_alloc with owner 0 and tag 0, releases the lock and returns the
+ * payload address. A heap argument of 0 selects the default heap at 0x801527C8.
+ * The file also holds private copies of heap_resolve_arg (0x80097468, returns
+ * the argument or the default heap) and heap_block_alloc (0x80097384).
+ *
+ * ROM: 0x80097470 (124 bytes)
+ * ROM: none (C helper)  heap_resolve_arg
+ */
 #include "pp_rt.h"
 
 static u32 pp_heap_resolve_arg(u32 heap);
 static u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag);
 u32 pp_heap_alloc(u32 heap, u32 size);
 
-static /* heap_resolve_arg @ 0x80097468: mechanically ported by port.py */
+static /* heap_resolve_arg @ 0x80097468 */
 u32 pp_heap_resolve_arg(u32 heap)
 {
     {
@@ -23,7 +28,7 @@ u32 pp_heap_resolve_arg(u32 heap)
     }
 }
 
-static /* audio_helper @ 0x80097384: mechanically ported by port.py */
+static /* heap_block_alloc @ 0x80097384 */
 u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag)
 {
     {
@@ -79,7 +84,7 @@ u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag)
     }
 }
 
-/* audio_dma_sync @ 0x80097470: mechanically ported by port.py */
+/* heap_alloc @ 0x80097470 */
 u32 pp_heap_alloc(u32 heap, u32 size)
 {
     {

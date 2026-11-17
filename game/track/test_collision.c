@@ -1,22 +1,15 @@
-/* test_collision.c — validate the decompiled wheel ground query against what
- * the game itself computed, using race RDRAM images.
+/*
+ * test_collision — compares the wheel ground query with what the game computed.
  *
- * For every car slot and wheel: snapshot the fields the ROM's query wrote
- * (car+0x310 ground frame, +0x5A0 hit poly, +0x3A0 grid leaf, +0x624/+0x62C
- * surface codes), re-run trk_wheel_ground() on the wheel contact point
- * car+0x244[w], and compare.
+ * For every car slot and wheel it records the fields the ROM's query wrote
+ * (ground frame at car+0x310, hit polygon +0x5A0, grid leaf +0x3A0, surface codes
+ * +0x624 and +0x62C), re-runs trk_wheel_ground on the contact point car+0x244[w]
+ * and compares. A dump is taken after the integrator moved the car, so the
+ * contact point is the one the next tick will query: exact equality only
+ * holds for a consecutive-frame pair (contacts from dump A, results from dump B)
+ * or a stationary car. Modes: single, pair, fixture and cut.
  *
- * Timing caveat (documented in docs/044): a dump is taken after the
- * integrator moved the car, so car+0x244 is the point the NEXT tick will
- * query. Exact equality is only expected when that point equals the one the
- * game queried — i.e. a consecutive-frame pair (mode "pair": contacts from
- * dump A, results from dump B) or a stationary car.
- *
- * usage:
- *   test_collision single <rdram> [deswap] [mincar maxcar]   (report)
- *   test_collision pair <rdramA> <rdramB> [deswap]          (exact check)
- *   test_collision fixture <pages> <expect.txt>               (regression)
- *   test_collision cut <rdramA> <rdramB> <out.pages> <out.txt> [deswap]
+ * ROM: none (C helper)
  */
 #include "track_collision.h"
 #include <math.h>

@@ -1,17 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : gate_route_cross_find
- *   ROM addr : 0x800BA2B8   size: 436 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800BA2B8.c (byte-matched; lock src/blob/func_800BA2B8.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/gate_route_cross_find.c (see docs/058). */
+/*
+ * gate_route_cross_find — finds the point of a path where a gate crosses it.
+ *
+ * Like gate_road_cross_find, but it walks a path's 8-byte points (set "path" at
+ * 0x8012E5E8 + 8 * path) instead of the road points. The gate record is 80
+ * bytes at 0x80151CE8 (direction at +24 and +32, radius at +36). It returns the
+ * first point that, with its predecessor, is within the radius and on the other
+ * side of the gate; failing that, the nearest point seen. The best index is
+ * kept in a stack slot of the ROM's 56-byte frame, which the port reproduces.
+ *
+ * ROM: 0x800BA2B8 (436 bytes)
+ */
 #include "pp_rt.h"
 
 s16 pp_gate_route_cross_find(s16 gate, s16 path);
 
 /* NOTE: gate_route_cross_find.closest: ROM stack slot 18(sp) of the 56-byte frame (data/romslots.txt, verified in retail code) */
 
-/* gate_route_cross_find @ 0x800BA2B8: mechanically ported by port.py */
+/* gate_route_cross_find @ 0x800BA2B8 */
 s16 pp_gate_route_cross_find(s16 gate, s16 path)
 {
     PP_FRAME(_fp, 72);

@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : struct_fields_init
- *   ROM addr : 0x800B0550   size: 48 bytes   image: game (0x80086A50)
- *   subsystem: game_loop
- *   source   : SFRush2049-decomp/src/blob/struct_fields_init.c (byte-matched; lock src/blob/struct_fields_init.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/struct_fields_init.c (see docs/058). */
+/*
+ * struct_fields_init — fills in a pool header and builds its free list.
+ *
+ * Stores arg1 as the node memory (+12), arg3 as the node count (+4), arg2 as
+ * the node size (+8) and arg4 as the doubly-linked flag (+0), then calls
+ * pool_linked_list_init.
+ *
+ * ROM: 0x800B0550 (48 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_struct_fields_init(u32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4);
 
-/* struct_fields_init @ 0x800B0550: mechanically ported by port.py */
+/* struct_fields_init @ 0x800B0550 */
 void pp_struct_fields_init(u32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4)
 {
     {

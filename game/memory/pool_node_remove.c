@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : pool_node_remove
- *   ROM addr : 0x800AFA84   size: 164 bytes   image: game (0x80086A50)
- *   subsystem: objects
- *   source   : SFRush2049-decomp/src/blob/func_800AFA84.c (byte-matched; lock src/blob/func_800AFA84.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/pool_node_remove.c (see docs/058). */
+/*
+ * pool_node_remove — returns a node to its pool's free list.
+ *
+ * Nodes are linked backwards through their first word (+0, prev) and, for a
+ * doubly-linked pool (flag at pool+0), forwards through +4 (next); the active
+ * list pointer (pool+16) refers to the last node. The node is unlinked from the
+ * active list (a singly-linked pool is scanned from the active pointer), then
+ * pushed on the free list (pool+20). A null node is ignored.
+ *
+ * ROM: 0x800AFA84 (164 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_pool_node_remove(u32 pool, u32 node);
 
-/* pool_node_remove @ 0x800AFA84: mechanically ported by port.py */
+/* pool_node_remove @ 0x800AFA84 */
 void pp_pool_node_remove(u32 pool, u32 node)
 {
     {

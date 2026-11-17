@@ -1,17 +1,23 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : audio_reverb_update
- *   ROM addr : 0x80095FD8   size: 244 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/group.c (byte-matched; lock src/blob/groups/codex_heap_release_a25/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/heap_free.c (see docs/058). */
+/*
+ * heap_free — frees a heap block and merges it with free neighbours.
+ *
+ * Finds the heap (heap_find) and block (heap_block_find with the given tag) for
+ * the address, fills the payload with the 0x7FFF0BAD pattern (heap_poison),
+ * and clears the owner's handle slot if the block has one. If the next block is
+ * free it is absorbed (its header is poisoned too); the block is then marked
+ * free (used, tag and lock cleared) and, if the previous block is free, merged
+ * into it. It does not take the heap lock; heap_free_locked does. The file
+ * includes private copies of heap_find and heap_block_find.
+ *
+ * ROM: 0x80095FD8 (244 bytes)
+ */
 #include "pp_rt.h"
 
 static u32 pp_heap_find(u32 arg0);
 static u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag);
 void pp_heap_free(u32 address, s32 tag);
 
-static /* heap_find @ 0x80095F8C: mechanically ported by port.py */
+static /* heap_find @ 0x80095F8C */
 u32 pp_heap_find(u32 arg0)
 {
     {
@@ -35,7 +41,7 @@ u32 pp_heap_find(u32 arg0)
     }
 }
 
-static /* heap_block_find @ 0x80095EF4: mechanically ported by port.py */
+static /* heap_block_find @ 0x80095EF4 */
 u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag)
 {
     {
@@ -67,7 +73,7 @@ u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag)
     }
 }
 
-/* audio_reverb_update @ 0x80095FD8: mechanically ported by port.py */
+/* heap_free @ 0x80095FD8 */
 void pp_heap_free(u32 address, s32 tag)
 {
     {

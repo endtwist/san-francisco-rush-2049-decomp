@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : poly_pool_reset
- *   ROM addr : 0x800B0580   size: 152 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/func_800B0580.c (byte-matched; lock src/blob/func_800B0580.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/poly_pool_reset.c (see docs/058). */
+/*
+ * poly_pool_reset — empties and re-initialises the poly record pool.
+ *
+ * Walks the pool at 0x80155220: for each active node it frees the node's data
+ * record (poly_record_free) and returns the node to the free list
+ * (pool_node_remove). It then re-initialises the pool for 100 nodes of 36 bytes
+ * at 0x80155B30 in doubly-linked mode, rebuilds the free list
+ * (pool_linked_list_init) and zeroes the 2208 bytes at 0x80155290.
+ *
+ * ROM: 0x800B0580 (152 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_poly_pool_reset(void);
 
-/* poly_pool_reset @ 0x800B0580: mechanically ported by port.py */
+/* poly_pool_reset @ 0x800B0580 */
 void pp_poly_pool_reset(void)
 {
     {

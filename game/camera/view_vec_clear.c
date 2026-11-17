@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : view_vec_clear
- *   ROM addr : 0x800F8E90   size: 56 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800F8E90.c (byte-matched; lock src/blob/func_800F8E90.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/view_vec_clear.c (see docs/058). */
+/*
+ * view_vec_clear — clears a view's camera vector.
+ *
+ * Zeroes the 12-byte vector 0x801526A8[view], which steady_move_cam also writes.
+ *
+ * ROM: 0x800F8E90 (56 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_view_vec_clear(s16 arg0);
 
-/* view_vec_clear @ 0x800F8E90: mechanically ported by port.py */
+/* view_vec_clear @ 0x800F8E90 */
 void pp_view_vec_clear(s16 arg0)
 {
     {

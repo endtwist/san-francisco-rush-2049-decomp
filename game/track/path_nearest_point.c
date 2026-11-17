@@ -1,17 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : path_nearest_point
- *   ROM addr : 0x800D2C10   size: 196 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800D2C10.c (byte-matched; lock src/blob/func_800D2C10.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/path_nearest_point.c (see docs/058). */
+/*
+ * path_nearest_point — returns the index of the closest point of a path set.
+ *
+ * Set "set" is the entry at 0x8012E5E8 + 8 * set (a u16 count and a pointer
+ * to 8-byte points). The result is the index of the point with the smallest
+ * squared distance to pos (three s16 components). The best index is kept in a
+ * stack slot of the ROM's 32-byte frame, which the port reproduces.
+ *
+ * ROM: 0x800D2C10 (196 bytes)
+ */
 #include "pp_rt.h"
 
 s16 pp_path_nearest_point(u32 pos, s16 set);
 
 /* NOTE: path_nearest_point.best: ROM stack slot 6(sp) of the 32-byte frame (data/romslots.txt, verified in retail code) */
 
-/* path_nearest_point @ 0x800D2C10: mechanically ported by port.py */
+/* path_nearest_point @ 0x800D2C10 */
 s16 pp_path_nearest_point(u32 pos, s16 set)
 {
     PP_FRAME(_fp, 48);

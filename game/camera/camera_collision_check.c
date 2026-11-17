@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : camera_collision_check
- *   ROM addr : 0x800AEFE0   size: 132 bytes   image: game (0x80086A50)
- *   subsystem: camera
- *   source   : SFRush2049-decomp/src/blob/camera_collision_check.c (byte-matched; lock src/blob/camera_collision_check.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/camera_collision_check.c (see docs/058). */
+/*
+ * camera_collision_check — starts a positioned voice unless sound is off.
+ *
+ * Returns -1 when the sound-enabled byte 0x8010FFC0 is 0 or when the sound index
+ * is -1; otherwise passes its nine arguments (position pointers, three floats,
+ * a scalar, index and flags) on to voice_play_3d and returns that result.
+ *
+ * ROM: 0x800AEFE0 (132 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_camera_collision_check(u32 first, s32 second, f32 x, f32 y, f32 z, f32 scalar, s32 index, s32 mode, s32 flags, u8 final);
 
-/* camera_collision_check @ 0x800AEFE0: mechanically ported by port.py */
+/* camera_collision_check @ 0x800AEFE0 */
 s32 pp_camera_collision_check(u32 first, s32 second, f32 x, f32 y, f32 z, f32 scalar, s32 index, s32 mode, s32 flags, u8 final)
 {
     {

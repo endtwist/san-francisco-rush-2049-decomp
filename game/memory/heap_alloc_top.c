@@ -1,16 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : sound_play_menu
- *   ROM addr : 0x800CC3C0   size: 332 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/sound_play_menu.c (byte-matched; lock src/blob/sound_play_menu.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/heap_alloc_top.c (see docs/058). */
+/*
+ * heap_alloc_top — allocates from the top (high-address end) of a heap.
+ *
+ * Like heap_alloc but scans backwards from the last block for the first free
+ * block that is large enough, and takes the high end of it: the new used block
+ * (owner 0, tag 0) is carved from the tail, leaving the rest free, unless less
+ * than 64 bytes would remain, in which case the whole block is used. The size
+ * is rounded up to 32 and the heap lock (0x80152770) is held. A heap argument
+ * of 0 selects the default heap at 0x801527C8. Returns the payload address.
+ *
+ * ROM: 0x800CC3C0 (332 bytes)
+ * ROM: none (C helper)  heap_or_default
+ */
 #include "pp_rt.h"
 
 static u32 pp_heap_or_default(u32 heap);
 u32 pp_heap_alloc_top(u32 heap, u32 size);
 
-static /* heap_or_default @ 0x00000000: mechanically ported by port.py */
+static /* heap_or_default (C helper) */
 u32 pp_heap_or_default(u32 heap)
 {
     {
@@ -22,7 +28,7 @@ u32 pp_heap_or_default(u32 heap)
     }
 }
 
-/* sound_play_menu @ 0x800CC3C0: mechanically ported by port.py */
+/* heap_alloc_top @ 0x800CC3C0 */
 u32 pp_heap_alloc_top(u32 heap, u32 size)
 {
     {

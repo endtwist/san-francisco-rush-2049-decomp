@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : rom_addr_to_pi
- *   ROM addr : 0x8010FD60   size: 28 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_8010FD60.c (byte-matched; lock src/blob/func_8010FD60.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/rom_addr_to_pi.c (see docs/058). */
+/*
+ * rom_addr_to_pi — converts a ROM offset to a cartridge PI address.
+ *
+ * Returns (addr & 0x0FFFFFFF) | 0xB0000000.
+ *
+ * ROM: 0x8010FD60 (28 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_rom_addr_to_pi(s32 arg0);
 
-/* rom_addr_to_pi @ 0x8010FD60: mechanically ported by port.py */
+/* rom_addr_to_pi @ 0x8010FD60 */
 s32 pp_rom_addr_to_pi(s32 arg0)
 {
     {

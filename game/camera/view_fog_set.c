@@ -1,12 +1,16 @@
-/* wave-2 port (tools/port2/world/gen.py; transform port.py 1.1 (d2313233b2)).
- *   function : view_fog_set   ROM addr : 0x800A7480   size: 136 bytes
- *   source   : cloud/work/near-miss/view_fog_set/base.c (NOT byte-matched; accepted on ROM-vs-C oracle identity)
- * Hand fixes go in game/camera/view_fog_set.c. */
+/*
+ * view_fog_set — sets a view's fog settings.
+ *
+ * Sets the fog range and RGBA of view descriptor 0x8017A510 + i * 72 and packs
+ * the colour as an RGBA5551 fill word.
+ *
+ * ROM: 0x800A7480 (136 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_view_fog_set(s16 arg0, s16 arg1, s8 arg2, s8 arg3, u8 arg4, u8 arg5, s32 arg6);
 
-/* view_fog_set @ 0x800A7480: mechanically ported by port.py */
+/* view_fog_set @ 0x800A7480 */
 void pp_view_fog_set(s16 arg0, s16 arg1, s8 arg2, s8 arg3, u8 arg4, u8 arg5, s32 arg6)
 {
     {

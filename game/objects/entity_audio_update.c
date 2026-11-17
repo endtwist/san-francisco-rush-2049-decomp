@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : entity_audio_update
- *   ROM addr : 0x800B6138   size: 112 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/entity_audio_update.c (byte-matched; lock src/blob/entity_audio_update.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/entity_audio_update.c (see docs/058). */
+/*
+ * entity_audio_update — clears the per-player audio state.
+ *
+ * Calls audio_occlusion, then for each player (count in the s16 at 0x8014A108)
+ * zeroes the words at +4, +8 and +12 and the floats at +16 and +20 of the
+ * 76-byte record at 0x8014A118.
+ *
+ * ROM: 0x800B6138 (112 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_entity_audio_update(void);
 
-/* entity_audio_update @ 0x800B6138: mechanically ported by port.py */
+/* entity_audio_update @ 0x800B6138 */
 void pp_entity_audio_update(void)
 {
     {

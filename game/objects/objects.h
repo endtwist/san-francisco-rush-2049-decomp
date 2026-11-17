@@ -1,19 +1,18 @@
-/* ============================================================================
- * game/objects/objects.h — animated level objects (elevators, trains,
- * gondolas, trolleys, flags, trap doors) driven by PTHD/PATH animation data.
+/*
+ * objects — declarations for animated level objects (elevators, trains, gondolas, trolleys, flags, trap doors).
  *
- * Findings + validation: docs/045-animated-objects-water.md.
+ * These objects are driven by path (PTHD/PATH) animation data. Everything works
+ * on the core RDRAM mirror with N64 addresses: an object is identified by its
+ * KSEG0 address and every field is read or written through the gc_r / gc_w
+ * accessors, which keeps the byte layout the same as the ROM's. The structs
+ * (PthdRec, PathPt, AnimRec, DynObj, ObjTask) only document the big-endian
+ * layout, with offsetof asserts; they are not overlaid on the mirror. The file
+ * also declares the maths leaves (objmath.c), anim_path_reset, the texture
+ * animator (texanim.c), the ROM global addresses the updaters read, and the
+ * call log (ObjCall) used by the tests.
  *
- * All functions here operate on the core RDRAM mirror (game/core) with
- * N64 addresses, exactly like the ROM code: an object is identified by its
- * KSEG0 address and every field read/write goes through the gc_r / gc_w accessors. That
- * keeps the byte layout ROM-exact (A.2 rule 4) and lets the validation
- * harness compare the mirror against RDRAM dumps word-for-word.
- *
- * The structs below are LAYOUT DOCUMENTATION (N64 big-endian layout, MIPS
- * pointers stored as u32 N64 addresses) with offsetof asserts. They are not
- * overlaid on the mirror (the mirror is big-endian; the host is not).
- * ==========================================================================*/
+ * ROM: none (C helper)
+ */
 #ifndef GAMECORE_OBJECTS_H
 #define GAMECORE_OBJECTS_H
 
@@ -162,7 +161,7 @@ GC_ASSERT_OFFSET(ObjTask, obj,   0x0C);
 GC_ASSERT_OFFSET(ObjTask, timer, 0x10);
 GC_ASSERT_SIZE(ObjTask, 0x18);
 
-/* ---- ROM globals read by the updater (addresses, validated in dumps) ---- */
+/* ---- ROM globals read by the updater (addresses) ---- */
 #define OBJ_G_DT          0x8002EB94u  /* f32 frame dt = 1/30 (0x3D088889)  */
 #define OBJ_G_GATE_A      0x801174B4u  /* u32 run gate (& 0x7C0000 | & 8)   */
 #define OBJ_G_GATE_B      0x801170FCu  /* u32 pause: nonzero -> skip        */
@@ -193,7 +192,7 @@ void tex_anim_update(u32 ticks);                                /* 0x800BD2C8 */
 #define OBJ_G_TICKS 0x8002EB98u  /* u32: 2 at tex_anim_update call time  */
 
 /* Ordered log of stubbed calls with their arguments, as the ROM would pass
- * them (used by the ROM-oracle test to compare call sequence + args):
+ * them (used by the tests to compare call sequence + args):
  *   sfx start/update/stop 0x800BF1C8/0x800BF45C/0x800BF394: a[0] = obj ($s0)
  *   sfx event 0x800B2D20: a[0] = id;  move sfx 0x800C0294: a[0] = id, v = d
  *   orient sfx 0x800BF838: a[0..3] = id, &pos, &AnimRec+0x24, &mat

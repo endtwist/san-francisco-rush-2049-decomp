@@ -1,16 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : vector_diff_process
- *   ROM addr : 0x800ACB74   size: 80 bytes   image: game (0x80086A50)
- *   subsystem: track
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_steering_sensitivity/group.c (byte-matched; lock src/blob/groups/frontier_steering_sensitivity/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/trk_seg_local.c (see docs/058). */
+/*
+ * trk_seg_local — expresses a position in a road segment's local frame.
+ *
+ * Subtracts the segment origin from the position and multiplies the result by
+ * the 3x3 basis (mat3_mul_vec3, a private copy of the ROM helper at 0x800A61B0
+ * that treats the vector as a row against the matrix rows).
+ *
+ * ROM: 0x800ACB74 (80 bytes)  trk_seg_local
+ * ROM: 0x800A61B0  mat3_mul_vec3
+ */
 #include "pp_rt.h"
 
 void pp_trk_seg_local(u32 origin, u32 basis, u32 position, u32 out);
 static void pp_mat3_mul_vec3(u32 arg0, u32 arg1, u32 arg2);
 
-/* vector_diff_process @ 0x800ACB74: mechanically ported by port.py */
+/* vector_diff_process @ 0x800ACB74 */
 void pp_trk_seg_local(u32 origin, u32 basis, u32 position, u32 out)
 {
     PP_FRAME(_fp, 16);
@@ -30,7 +33,7 @@ PPRet pp_thunk_trk_seg_local(const PPArg *a)
 }
 const PPPortInfo pp_info_trk_seg_local = { "trk_seg_local", 0x800ACB74u, "iiii", 'v', 32, pp_thunk_trk_seg_local, 'g' };
 
-static /* mat3_mul_vec3 @ 0x800A61B0: mechanically ported by port.py */
+static /* mat3_mul_vec3 @ 0x800A61B0 */
 void pp_mat3_mul_vec3(u32 arg0, u32 arg1, u32 arg2)
 {
     {

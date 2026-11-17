@@ -1,19 +1,14 @@
-/* test_render.c — validate the decompiled scene-node visibility/LOD pieces
- * against what the game actually did in the same RDRAM image:
+/*
+ * test_render — compares the visibility and level-of-detail code with a recorded frame.
  *
- *  1. 0x8009EBC0 scenery cull: invert every scenery node's bit31, re-run the
- *     decompiled function with camera 0's eye, require all 403 node flag words
- *     to come back bit-identical to the dump.
- *  2. 0x8009C8F0 LOD choice: walk the frame display list the game built
- *     (G_DL calls into model DLs, each preceded by its G_MTX), attribute every
- *     model call to a scene node by matching the matrix translation
- *     ((instance pos - eye) * 16, s15.16) and require the called DL to be
- *     exactly the level the decompiled selector picks; require no node the
- *     selector distance-culls to appear.
- *  3. 0x8009DD18/0x8009DC50: every attributed (drawn) node must test visible.
+ * Checks three things against the same RDRAM image: the scenery cull
+ * (inverting every scenery node's bit 31 and re-running it must give back the
+ * dump's flag words), the level choice (every model call in the frame's display
+ * list is attributed to a scene node by its matrix translation and must be
+ * the level the selector picks, and no distance-culled node may appear) and
+ * that every drawn node tests visible. Modes: dump and fixture.
  *
- * usage: test_render dump <rdram> [deswap] [cut <dir>]
- *        test_render fixture <dir>        (runs every render_*.pages in dir)
+ * ROM: none (C helper)
  */
 #include "track_render.h"
 #include <dirent.h>

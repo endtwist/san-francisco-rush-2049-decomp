@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : resource_slot_clear
- *   ROM addr : 0x800C9334   size: 72 bytes   image: game (0x80086A50)
- *   subsystem: memory_res
- *   source   : SFRush2049-decomp/src/blob/groups/resource_slot_clear/slots.c (byte-matched; lock src/blob/groups/resource_slot_clear/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/resource_slot_clear.c (see docs/058). */
+/*
+ * resource_slot_clear — makes sure a resource is loaded and active.
+ *
+ * If res_slot_find finds no slot holding the id, it calls res_request(id, 0,
+ * 0, 0, 0) to load the resource and then res_slot_activate on the slot it
+ * returns. Nothing is cleared.
+ *
+ * ROM: 0x800C9334 (72 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_resource_slot_clear(s32 id);
 
-/* resource_slot_clear @ 0x800C9334: mechanically ported by port.py */
+/* resource_slot_clear @ 0x800C9334 */
 void pp_resource_slot_clear(s32 id)
 {
     {

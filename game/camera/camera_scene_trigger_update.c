@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : camera_scene_trigger_update
- *   ROM addr : 0x8010C2E4   size: 356 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_8010C2E4.c (byte-matched; lock src/blob/func_8010C2E4.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/camera_scene_trigger_update.c (see docs/058). */
+/*
+ * camera_scene_trigger_update — object callback that triggers a camera scene from the road.
+ *
+ * When a car's wheel polygon carries the camera scene id, sets the scene's
+ * trigger bit.
+ *
+ * ROM: 0x8010C2E4 (356 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_camera_scene_trigger_update(u32 cam, u32 player, s32 arg2, s32 arg3);
 
-/* camera_scene_trigger_update @ 0x8010C2E4: mechanically ported by port.py */
+/* camera_scene_trigger_update @ 0x8010C2E4 */
 s32 pp_camera_scene_trigger_update(u32 cam, u32 player, s32 arg2, s32 arg3)
 {
     {

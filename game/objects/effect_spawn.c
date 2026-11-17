@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : effect_spawn
- *   ROM addr : 0x800EE820   size: 108 bytes   image: game (0x80086A50)
- *   subsystem: effects
- *   source   : SFRush2049-decomp/src/blob/effect_spawn.c (byte-matched; lock src/blob/effect_spawn.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/effect_spawn.c (see docs/058). */
+/*
+ * effect_spawn — resets the controller profiles to the default.
+ *
+ * Calls input_init, builds the default profile at 0x8013C228
+ * (profile_controls_default) and copies its 10 bytes into each of the four
+ * profile slots from 0x8013C068 to 0x8013C090.
+ *
+ * ROM: 0x800EE820 (108 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_effect_spawn(void);
 
-/* effect_spawn @ 0x800EE820: mechanically ported by port.py */
+/* effect_spawn @ 0x800EE820 */
 void pp_effect_spawn(void)
 {
     {

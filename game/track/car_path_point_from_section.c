@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_path_point_from_section
- *   ROM addr : 0x800C4078   size: 112 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800C4078.c (byte-matched; lock src/blob/func_800C4078.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/car_path_point_from_section.c (see docs/058). */
+/*
+ * car_path_point_from_section — looks up a car's path point from its section.
+ *
+ * Sets the s16 at +826 of the car record (0x80152818 + 952 * car) from the
+ * table at 0x80151D18, indexed by the car's s16 at +828 plus the section
+ * (s16 at 0x8014AA32 in its 2056-byte state record) times 40 entries.
+ *
+ * ROM: 0x800C4078 (112 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_car_path_point_from_section(s16 arg0);
 
-/* car_path_point_from_section @ 0x800C4078: mechanically ported by port.py */
+/* car_path_point_from_section @ 0x800C4078 */
 void pp_car_path_point_from_section(s16 arg0)
 {
     {

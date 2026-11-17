@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_route_marker_init
- *   ROM addr : 0x800C4C9C   size: 92 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800C4C9C.c (byte-matched; lock src/blob/func_800C4C9C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/car_route_marker_init.c (see docs/058). */
+/*
+ * car_route_marker_init — resets a car's route marker to a path point.
+ *
+ * In the car record of the player in the state (0x80152818 + 952 * the s16 at
+ * +1990, then the block at +788) it stores the point index (s16 at +36 of the
+ * block), the float at 0x801543CC (+32), -1 (s16 +38), 20.0 (+0) and 0.0 (+4).
+ *
+ * ROM: 0x800C4C9C (92 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_car_route_marker_init(u32 arg0, s16 arg1);
 
-/* car_route_marker_init @ 0x800C4C9C: mechanically ported by port.py */
+/* car_route_marker_init @ 0x800C4C9C */
 void pp_car_route_marker_init(u32 arg0, s16 arg1)
 {
     {

@@ -1,15 +1,21 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : difficulty_select
- *   ROM addr : 0x800D2A74   size: 412 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/difficulty_select.c (byte-matched; lock src/blob/difficulty_select.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/path_dist_to_section.c (see docs/058). */
+/*
+ * path_dist_to_section — distance from a path point to the next section boundary.
+ *
+ * Takes a mode, a section (80-byte track record at 0x80151CE8), a path and a
+ * point. Mode 0 measures along the path's own point list, to the section's
+ * first point for that path (adding the path's total when the point is past
+ * it). A negative path measures along the lap, to the section's total (adding
+ * the header total when the point is past it). Otherwise it measures to the
+ * section's second point for that path when it is set, or adds the node's
+ * length (descriptor +10) and recurses into the node's next.
+ *
+ * ROM: 0x800D2A74 (412 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_path_dist_to_section(s32 mode, s32 path, s32 point, s32 sec);
 
-/* difficulty_select @ 0x800D2A74: mechanically ported by port.py */
+/* difficulty_select @ 0x800D2A74 */
 s32 pp_path_dist_to_section(s32 mode, s32 path, s32 point, s32 sec)
 {
     {

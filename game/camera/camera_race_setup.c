@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : camera_race_setup
- *   ROM addr : 0x800F8D9C   size: 244 bytes   image: game (0x80086A50)
- *   subsystem: camera
- *   source   : SFRush2049-decomp/src/blob/camera_race_setup.c (byte-matched; lock src/blob/camera_race_setup.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/camera_race_setup.c (see docs/058). */
+/*
+ * camera_race_setup — starts the music tempo and the car effects of each player.
+ *
+ * For each of the players (count in the byte 0x80152744), if the state byte
+ * +2013 of the player's 2056-byte record is set and the player is not marked in
+ * 0x801439F8, it calls music_tempo_set(slot, byte +8, 1) and marks it. It then
+ * calls car_effects_update for the slot.
+ *
+ * ROM: 0x800F8D9C (244 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_camera_race_setup(void);
 
-/* camera_race_setup @ 0x800F8D9C: mechanically ported by port.py */
+/* camera_race_setup @ 0x800F8D9C */
 void pp_camera_race_setup(void)
 {
     {

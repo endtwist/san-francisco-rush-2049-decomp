@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : res_slot_find
- *   ROM addr : 0x80097694   size: 260 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/groups/resource_slot_clear/audio.c (byte-matched; lock src/blob/groups/resource_slot_clear/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/res_slot_find.c (see docs/058). */
+/*
+ * res_slot_find — finds the resource slot holding a given id.
+ *
+ * Scans the 64 slots (20 bytes each from 0x80156D38) and returns the index of
+ * the first one with a data word (+12), id byte (+6) equal to arg0, and, when
+ * arg1 is not negative, sub-id byte (+5) equal to arg1. Returns -1 if none.
+ *
+ * ROM: 0x80097694 (260 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_res_slot_find(s32 arg0, s8 arg1);
 
-/* res_slot_find @ 0x80097694: mechanically ported by port.py */
+/* res_slot_find @ 0x80097694 */
 s32 pp_res_slot_find(s32 arg0, s8 arg1)
 {
     {

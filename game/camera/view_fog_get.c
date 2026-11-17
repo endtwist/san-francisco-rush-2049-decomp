@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : view_fog_get
- *   ROM addr : 0x800A7428   size: 88 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800A7428.c (byte-matched; lock src/blob/func_800A7428.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/view_fog_get.c (see docs/058). */
+/*
+ * view_fog_get — reads a view's fog settings.
+ *
+ * Copies the fog range (s16 +64 and +66) and the fog RGBA (+68 to +71) of view
+ * descriptor 0x8017A510 + i * 72 to six output pointers.
+ *
+ * ROM: 0x800A7428 (88 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_view_fog_get(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, s32 arg6);
 
-/* view_fog_get @ 0x800A7428: mechanically ported by port.py */
+/* view_fog_get @ 0x800A7428 */
 void pp_view_fog_get(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4, u32 arg5, s32 arg6)
 {
     {

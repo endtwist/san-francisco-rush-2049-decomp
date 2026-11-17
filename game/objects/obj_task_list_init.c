@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : obj_task_list_init
- *   ROM addr : 0x800B2BDC   size: 216 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800B2BDC.c (byte-matched; lock src/blob/func_800B2BDC.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/obj_task_list_init.c (see docs/058). */
+/*
+ * obj_task_list_init — builds the effect node free list.
+ *
+ * Links 100 nodes of 24 bytes at 0x80138880 into a free list (head 0x801392C8,
+ * each handle at +6 set to -1), empties the active list 0x801391F0 and zeroes
+ * the live count 0x8012E66C.
+ *
+ * ROM: 0x800B2BDC (216 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_obj_task_list_init(void);
 
-/* obj_task_list_init @ 0x800B2BDC: mechanically ported by port.py */
+/* obj_task_list_init @ 0x800B2BDC */
 void pp_obj_task_list_init(void)
 {
     {

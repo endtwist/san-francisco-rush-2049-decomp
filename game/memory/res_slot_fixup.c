@@ -1,15 +1,28 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : res_slot_fixup
- *   ROM addr : 0x80096CA8   size: 1204 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/src/blob/groups/audio_frame_sync/group.c:res_slot_fixup (draft_c candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/memory/res_slot_fixup.c. */
+/*
+ * res_slot_fixup — parses and relocates a loaded resource's chunks.
+ *
+ * Called after res_load (first = 1) and again when a movable resource has moved
+ * (first = 0). If the slot's byte +3 is 0 it only sets the loaded byte (+1).
+ * Otherwise, when first is set or the slot's byte +5 is non-zero, it builds
+ * relocation flags from the player count (0x8014A108 = 1 gives 2, = 2 gives 4)
+ * and the byte at 0x80152570 (16 if non-zero, else 8), finds the data
+ * (through the slot's handle when byte +5 is set), and parses its chunk table
+ * (res_chunks_init, or res_chunks_rebase using the move delta). It then
+ * stores the OBHD (objects), TXHD (textures) and PLHD (palettes) tables in the
+ * per-slot tables at 0x801161F4, 0x80151AE8 and 0x80138670, plus the PTHD table
+ * at 0x801392D0 for ids 101-119, adds the IMAG chunk address to the texture and
+ * palette records, and, on the first load, adds the data address to each
+ * object's sub-records and relocates their display lists with the function at
+ * 0x80096734. Ids 101-119 also get their PTHD records offset. It finishes by
+ * setting the loaded byte and calling res_models_mirror_apply.
+ *
+ * ROM: 0x80096CA8 (1204 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_res_slot_fixup(s32 slot, s32 first);
 
-/* res_slot_fixup @ 0x80096CA8: mechanically ported by port.py */
+/* res_slot_fixup @ 0x80096CA8 */
 void pp_res_slot_fixup(s32 slot, s32 first)
 {
     PP_FRAME(_fp, 32);

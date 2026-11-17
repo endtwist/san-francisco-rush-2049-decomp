@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : render_post_process
- *   ROM addr : 0x800FADE0   size: 260 bytes   image: game (0x80086A50)
- *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/render_post_process.c (byte-matched; lock src/blob/render_post_process.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/init_view.c (see docs/058). */
+/*
+ * init_view — initialises a view's camera.
+ *
+ * Per view: runs init_view3, sets the view mode to 7 and calls
+ * init_steady_move_cam; clears 0x801106B4[view] and 0x80110680.
+ *
+ * ROM: 0x800FADE0 (260 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_init_view(void);
 
-/* render_post_process @ 0x800FADE0: mechanically ported by port.py */
+/* render_post_process @ 0x800FADE0 */
 void pp_init_view(void)
 {
     {

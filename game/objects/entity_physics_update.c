@@ -1,23 +1,24 @@
-/* game/objects/entity_physics_update.c — hand fix (wave-2 vehicle).
- *   function : entity_physics_update   ROM addr 0x800908A0   size 712 bytes
- *   source   : the chosen generated candidate (gen/entity_physics_update.c:
- *              SFRush2049-decomp cloud/work/ipa-groups/codex_effect_spawner_a167/effects.c,
- *              attempt, not byte-matched; port.py 1.1 + tools/port2/vehicle passes) with ONE fix.
- *   fix      : the overlay call 0x8038A408 (image B, battle_scorch_place, hand port
- *              signature "ii") got one argument. The ROM: 0x80090A90 `lh a1, 8(a3)`
- *              (a1 = (s16)node->state, sign-extended), a1 unchanged up to 0x80090AE8
- *              `multu a1, t2`, a0 = 0x80152818 + a1*952 (+8 in the jal delay slot
- *              0x80090AFC), `jal 0x8038A408` at 0x80090AF8. So the second argument is
- *              the same (s16)node->state the address was computed from.
- *              Found by tools/port/regcheck.py (CALLSIG fewer args; docs/073 sec. 13).
- *   validation: game/tests/oracle_vehicle/test.sh (the batch's cases; the overlay call runs
- *              as resident ROM code in the oracle, so a1 is compared through its effects).
- * Bar: behavioural identity with the ROM (game/tests/oracle_vehicle/test.sh oracle). */
+/*
+ * entity_physics_update — effect-node callback of the car explosion flipbook.
+ *
+ * Does nothing while 0x801170FC is non-zero. The effect is freed when the
+ * update flag is 0 or the car's active byte is clear. Otherwise the car
+ * vector is copied into the scene node's data (+36..+44), the node value
+ * counts down by the frame time and each time it expires it is reset to
+ * 0x801239C8 and the texture is advanced through the table at 0x80142908
+ * (30 frames, then the node is freed). On frame 3 it calls car_explosion_spawn
+ * for the car; on frame 4, with fewer than four players and either 0x80156994
+ * or 0x8014978C >= 6, it calls the scorch-mark overlay function 0x8038A408
+ * with the car position and the car slot (the same s16 the car address was
+ * computed from).
+ *
+ * ROM: 0x800908A0 (712 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_entity_physics_update(u32 node, s16 update);
 
-/* entity_physics_update @ 0x800908A0: mechanically ported by port.py */
+/* entity_physics_update @ 0x800908A0 */
 void pp_entity_physics_update(u32 node, s16 update)
 {
     {

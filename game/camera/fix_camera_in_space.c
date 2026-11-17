@@ -1,16 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : fix_camera_in_space
- *   ROM addr : 0x800E9C70   size: 444 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/groups/codex_motion_norm_c24/group.c (byte-matched; lock src/blob/groups/codex_motion_norm_c24/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/fix_camera_in_space.c (see docs/058). */
+/*
+ * fix_camera_in_space — camera view 6, a camera fixed at a point.
+ *
+ * For modes 0 and 1 it stores the camera position in 0x8012E638[view];
+ * otherwise it points the camera at the car from that fixed point.
+ *
+ * ROM: 0x800E9C70 (444 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_fix_camera_in_space(s16 arg0, u32 arg1, u32 arg2, s32 arg3);
 static f32 pp_vec3_length(u32 v);
 
-/* fix_camera_in_space @ 0x800E9C70: mechanically ported by port.py */
+/* fix_camera_in_space @ 0x800E9C70 */
 void pp_fix_camera_in_space(s16 arg0, u32 arg1, u32 arg2, s32 arg3)
 {
     PP_FRAME(_fp, 16);
@@ -66,7 +67,7 @@ PPRet pp_thunk_fix_camera_in_space(const PPArg *a)
 }
 const PPPortInfo pp_info_fix_camera_in_space = { "fix_camera_in_space", 0x800E9C70u, "iiii", 'v', 32, pp_thunk_fix_camera_in_space, 'g' };
 
-static /* vec3_length @ 0x8008B3C8: mechanically ported by port.py */
+static /* vec3_length @ 0x8008B3C8 */
 f32 pp_vec3_length(u32 v)
 {
     {

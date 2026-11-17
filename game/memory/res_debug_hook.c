@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : res_debug_hook
- *   ROM addr : 0x80096288   size: 16 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/groups/slot_sound/group.c (byte-matched; lock src/blob/groups/slot_sound/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/res_debug_hook.c (see docs/058). */
+/*
+ * res_debug_hook — empty hook called on every resource slot access.
+ *
+ * Takes a slot index and two flags and does nothing.
+ *
+ * ROM: 0x80096288 (16 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2);
 
-/* res_debug_hook @ 0x80096288: mechanically ported by port.py */
+/* res_debug_hook @ 0x80096288 */
 void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2)
 {
     {

@@ -1,16 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : slot_deactivate
- *   ROM addr : 0x800AC840   size: 88 bytes   image: game (0x80086A50)
- *   subsystem: game_loop
- *   source   : SFRush2049-decomp/src/blob/groups/slot_sound/group.c (byte-matched; lock src/blob/groups/slot_sound/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/slot_deactivate.c (see docs/058). */
+/*
+ * slot_deactivate — marks a resource slot inactive.
+ *
+ * Calls res_debug_hook, then audio_loop_control(data, 1) on the slot's data word
+ * (+12), which for a block with no owner slot drops the lock count, and clears
+ * the slot's active byte (+2). The file includes a private copy of
+ * res_debug_hook.
+ *
+ * ROM: 0x800AC840 (88 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2);
 void pp_slot_deactivate(s32 index);
 
-static /* res_debug_hook @ 0x80096288: mechanically ported by port.py */
+static /* res_debug_hook @ 0x80096288 */
 void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2)
 {
     {
@@ -38,7 +41,7 @@ void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2)
     }
 }
 
-/* slot_deactivate @ 0x800AC840: mechanically ported by port.py */
+/* slot_deactivate @ 0x800AC840 */
 void pp_slot_deactivate(s32 index)
 {
     {

@@ -1,6 +1,19 @@
-/* track_render.c — scene-node visibility / LOD pieces of Rush 2049's track
- * renderer, decompiled by hand from the main segment (T1 for the decision
- * logic). Validation: game/track/test.sh (test_render.c), see docs/044.
+/*
+ * track_render — scene-node visibility and level-of-detail decisions of the track renderer.
+ *
+ * trk_node_chain_visible (0x8009DC50) and trk_node_visible (0x8009DD18) tell
+ * whether a node and its children and siblings are not hidden in viewport vp
+ * (flag bit 0x100 << vp). trk_scenery_cull (0x8009EBC0) sets or clears the
+ * scenery bit of every scene node from the camera position. trk_node_lod_select
+ * (front half of 0x8009C8F0, depth-0 case) picks the model level and distance
+ * for a node. The remaining helpers build the matrix words and range tests for
+ * the viewport's eye-relative position.
+ *
+ * ROM: 0x8009DC50  trk_node_chain_visible
+ * ROM: 0x8009DD18  trk_node_visible
+ * ROM: 0x8009EBC0  trk_scenery_cull
+ * ROM: 0x8009C8F0  trk_node_lod_select
+ * ROM: 0x8009D99C  render helper
  */
 #include "track_render.h"
 #include <math.h>

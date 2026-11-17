@@ -1,16 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : speed_mode0_wrapper
- *   ROM addr : 0x800C92DC   size: 88 bytes   image: game (0x80086A50)
- *   subsystem: game_loop
- *   source   : SFRush2049-decomp/src/blob/groups/codex_vsync_a145/group.c (byte-matched; lock src/blob/groups/codex_vsync_a145/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/speed_mode0_wrapper.c (see docs/058). */
+/*
+ * speed_mode0_wrapper — calls speed_set with its last two arguments fixed.
+ *
+ * Calls speed_set(blend, amount, 1, 0), which queues a type-10 sound command
+ * (blend clamped to 0..1, amount floored at 0) on the sound queue at
+ * 0x801427A8 under the lock at 0x80142728. The file includes a private copy of
+ * speed_set (0x800C9210).
+ *
+ * ROM: 0x800C92DC (88 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_speed_set(f32 blend, f32 amount, s32 first, s32 second);
 void pp_speed_mode0_wrapper(f32 blend, f32 amount);
 
-static /* speed_set @ 0x800C9210: mechanically ported by port.py */
+static /* speed_set @ 0x800C9210 */
 void pp_speed_set(f32 blend, f32 amount, s32 first, s32 second)
 {
     {
@@ -50,7 +53,7 @@ void pp_speed_set(f32 blend, f32 amount, s32 first, s32 second)
     }
 }
 
-/* speed_mode0_wrapper @ 0x800C92DC: mechanically ported by port.py */
+/* speed_mode0_wrapper @ 0x800C92DC */
 void pp_speed_mode0_wrapper(f32 blend, f32 amount)
 {
     {

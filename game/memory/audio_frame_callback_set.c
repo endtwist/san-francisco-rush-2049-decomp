@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : audio_frame_callback_set
- *   ROM addr : 0x8010FC60   size: 16 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_8010FC60.c (byte-matched; lock src/blob/func_8010FC60.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/audio_frame_callback_set.c (see docs/058). */
+/*
+ * audio_frame_callback_set — installs the audio frame callback pointer.
+ *
+ * Stores arg0 to the word at 0x8011EAA8 (cb_frame), the audio thread's per-frame
+ * callback slot, and returns 0.
+ *
+ * ROM: 0x8010FC60 (16 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_audio_frame_callback_set(s32 arg0);
 
-/* audio_frame_callback_set @ 0x8010FC60: mechanically ported by port.py */
+/* audio_frame_callback_set @ 0x8010FC60 */
 s32 pp_audio_frame_callback_set(s32 arg0)
 {
     {

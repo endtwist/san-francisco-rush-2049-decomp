@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : res_chunk_find
- *   ROM addr : 0x80096B00   size: 92 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_80096B00.c (byte-matched; lock src/blob/func_80096B00.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/res_chunk_find.c (see docs/058). */
+/*
+ * res_chunk_find — finds a chunk entry by its 4-character key.
+ *
+ * A parsed chunk table has a count (+4) and a pointer to 12-byte entries (+8)
+ * whose first word is the key. Returns the address of the first entry with the
+ * given key, or 0 if there is none or the table is null.
+ *
+ * ROM: 0x80096B00 (92 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_res_chunk_find(u32 h, s32 arg1);
 
-/* res_chunk_find @ 0x80096B00: mechanically ported by port.py */
+/* res_chunk_find @ 0x80096B00 */
 u32 pp_res_chunk_find(u32 h, s32 arg1)
 {
     {

@@ -1,15 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : audio_helper
- *   ROM addr : 0x80097384   size: 228 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/groups/audio_heap/group.c (byte-matched; lock src/blob/groups/audio_heap/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/heap_block_alloc.c (see docs/058). */
+/*
+ * heap_block_alloc — first-fit block allocator (the caller holds the heap lock).
+ *
+ * Rounds the size up to 32 and walks the heap's blocks from the first, stopping
+ * at the first free block that is big enough. If at least 64 bytes would be
+ * left over, the block is split and the remainder becomes a new free block
+ * (magic 0xFEDCBA98, owner 0, tag 0). The chosen block is marked used with the
+ * given owner and tag and its payload address (block + 32) is returned. There
+ * is no out-of-memory path: it assumes the scan found a block.
+ *
+ * ROM: 0x80097384 (228 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag);
 
-/* audio_helper @ 0x80097384: mechanically ported by port.py */
+/* heap_block_alloc @ 0x80097384 */
 u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag)
 {
     {

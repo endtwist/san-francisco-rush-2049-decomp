@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : target_overlap_low
- *   ROM addr : 0x8010C588   size: 320 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_8010C588.c (byte-matched; lock src/blob/func_8010C588.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/target_overlap_low.c (see docs/058). */
+/*
+ * target_overlap_low — tests whether a car overlaps a circular target, low version.
+ *
+ * Same test as OverlapTarget but the car's height relative to the target must
+ * be between -2 and 4 instead of -2 and 18. Returns 0 if the slot is not
+ * collidable; stores distance squared minus (radius + 3.5) squared into *dist
+ * when dist is non-null.
+ *
+ * ROM: 0x8010C588 (320 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_target_overlap_low(u32 slotp, u32 pos, u32 radiusp, u32 dist);
 
-/* target_overlap_low @ 0x8010C588: mechanically ported by port.py */
+/* target_overlap_low @ 0x8010C588 */
 s32 pp_target_overlap_low(u32 slotp, u32 pos, u32 radiusp, u32 dist)
 {
     PP_FRAME(_fp, 24);

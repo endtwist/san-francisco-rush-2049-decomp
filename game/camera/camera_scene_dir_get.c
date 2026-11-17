@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : camera_scene_dir_get
- *   ROM addr : 0x800C1A00   size: 352 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800C1A00.c (byte-matched; lock src/blob/func_800C1A00.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/camera_scene_dir_get.c (see docs/058). */
+/*
+ * camera_scene_dir_get — returns the direction of the camera key with a given scene id.
+ *
+ * Finds the camera in the list at 0x8013C300 whose scene id matches and
+ * returns its current key direction, scaled.
+ *
+ * ROM: 0x800C1A00 (352 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_camera_scene_dir_get(s32 id, u32 out);
 
-/* camera_scene_dir_get @ 0x800C1A00: mechanically ported by port.py */
+/* camera_scene_dir_get @ 0x800C1A00 */
 void pp_camera_scene_dir_get(s32 id, u32 out)
 {
     {

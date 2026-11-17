@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : trk_polylist_decode
- *   ROM addr : 0x800ADCE0   size: 120 bytes   image: game (0x80086A50)
- *   subsystem: track
- *   source   : SFRush2049-decomp/src/blob/groups/dot_run_decode/group.c (byte-matched; lock src/blob/groups/dot_run_decode/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/trk_polylist_decode.c (see docs/058). */
+/*
+ * trk_polylist_decode — expands a run-length polygon index list.
+ *
+ * Reads big-endian 16-bit words, each holding a run length in the top 3 bits
+ * (count - 1) and a first value in the low 13 bits, until count entries are
+ * produced. Every value of a run equal to marker is written from the front of
+ * the output, every other value from the back.
+ *
+ * ROM: 0x800ADCE0 (120 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_trk_polylist_decode(u32 input, s32 count, u32 front, u32 marker);
 
-/* trk_polylist_decode @ 0x800ADCE0: mechanically ported by port.py */
+/* trk_polylist_decode @ 0x800ADCE0 */
 void pp_trk_polylist_decode(u32 input, s32 count, u32 front, u32 marker)
 {
     {

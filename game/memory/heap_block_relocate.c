@@ -1,15 +1,21 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : heap_block_relocate
- *   ROM addr : 0x800CB9D0   size: 516 bytes   image: game (0x80086A50)
- *   subsystem: memory_res
- *   source   : SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/heap_block_relocate.c (byte-matched; lock src/blob/groups/codex_heap_release_a25/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/heap_block_relocate.c (see docs/058). */
+/*
+ * heap_block_relocate — moves one movable block into an earlier free block.
+ *
+ * Under the heap lock it finds the heap and block for addr. It then scans the
+ * heap from the first block for a free block that is at least as big as the
+ * block (or the free block directly in front of it). If none is found it
+ * returns. Otherwise it copies the header fields and moves the payload with
+ * memmove, points the owner's handle slot at the new payload, splits off any
+ * remainder of 64 bytes or more as a free block, and frees the old block with
+ * heap_free. This is the same move heap_compact performs for each block.
+ *
+ * ROM: 0x800CB9D0 (516 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_heap_block_relocate(u32 addr);
 
-/* heap_block_relocate @ 0x800CB9D0: mechanically ported by port.py */
+/* heap_block_relocate @ 0x800CB9D0 */
 void pp_heap_block_relocate(u32 addr)
 {
     PP_FRAME(_fp, 32);

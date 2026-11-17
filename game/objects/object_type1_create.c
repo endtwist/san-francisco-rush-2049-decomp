@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : object_type1_create
- *   ROM addr : 0x800C87F4   size: 104 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/object_type1_create.c (byte-matched; lock src/blob/object_type1_create.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/object_type1_create.c (see docs/058). */
+/*
+ * object_type1_create — queues a type 1 sound command.
+ *
+ * Same as object_type7_create with type 1: waits on the queue at 0x80142728,
+ * allocates a command, sets its type byte (+2) to 1, releases the queue and
+ * posts the command to the queue at 0x801427A8.
+ *
+ * ROM: 0x800C87F4 (104 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_object_type1_create(void);
 
-/* object_type1_create @ 0x800C87F4: mechanically ported by port.py */
+/* object_type1_create @ 0x800C87F4 */
 void pp_object_type1_create(void)
 {
     {

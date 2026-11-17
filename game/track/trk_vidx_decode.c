@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : trk_vidx_decode
- *   ROM addr : 0x800AD5D0   size: 128 bytes   image: game (0x80086A50)
- *   subsystem: track
- *   source   : SFRush2049-decomp/src/blob/func_800AD5D0.c (byte-matched; lock src/blob/func_800AD5D0.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/trk_vidx_decode.c (see docs/058). */
+/*
+ * trk_vidx_decode — expands a run-length vertex index list.
+ *
+ * Reads a big-endian 16-bit value; when at least two entries remain and the
+ * next byte is 224 or more, its low 5 bits give a run length, and the value is
+ * written as consecutive increasing s16 indices for the whole run. Repeats
+ * until n entries are produced.
+ *
+ * ROM: 0x800AD5D0 (128 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_trk_vidx_decode(u32 arg0, s32 arg1, u32 arg2);
 
-/* trk_vidx_decode @ 0x800AD5D0: mechanically ported by port.py */
+/* trk_vidx_decode @ 0x800AD5D0 */
 s32 pp_trk_vidx_decode(u32 arg0, s32 arg1, u32 arg2)
 {
     {

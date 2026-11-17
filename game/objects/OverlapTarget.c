@@ -1,15 +1,21 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : OverlapTarget
- *   ROM addr : 0x8010C448   size: 320 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_8010C448.c (byte-matched; lock src/blob/func_8010C448.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/OverlapTarget.c (see docs/058). */
+/*
+ * OverlapTarget — tests whether a car is inside a circular target.
+ *
+ * Takes a car slot (s16 at slotp), a position, a radius and an optional
+ * distance output. Returns 0 at once if the slot's collidable flag (+2026 of
+ * the 2056-byte record at 0x8014A250) is clear. Otherwise it measures the
+ * horizontal (x, z) distance from the car's position to the target, adds 3.5
+ * to the radius and stores distance squared minus radius squared into *dist
+ * when dist is non-null. Returns 1 only when that gap is <= 0 and the car's
+ * height relative to the target is between -2 and 18.
+ *
+ * ROM: 0x8010C448 (320 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_OverlapTarget(u32 slotp, u32 pos, u32 radiusp, u32 dist);
 
-/* OverlapTarget @ 0x8010C448: mechanically ported by port.py */
+/* OverlapTarget @ 0x8010C448 */
 s32 pp_OverlapTarget(u32 slotp, u32 pos, u32 radiusp, u32 dist)
 {
     PP_FRAME(_fp, 24);

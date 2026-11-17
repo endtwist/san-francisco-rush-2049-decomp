@@ -1,16 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : resource_slots_clear_multiple
- *   ROM addr : 0x800C937C   size: 48 bytes   image: game (0x80086A50)
- *   subsystem: memory_res
- *   source   : SFRush2049-decomp/src/blob/groups/resource_slot_clear/slots.c (byte-matched; lock src/blob/groups/resource_slot_clear/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/resource_slots_clear_multiple.c (see docs/058). */
+/*
+ * resource_slots_clear_multiple — ensures resources 54, 58, 59 are active.
+ *
+ * Calls resource_slot_clear for the ids 54, 58 and 59. The file includes a
+ * private copy of resource_slot_clear (0x800C9334).
+ *
+ * ROM: 0x800C937C (48 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_resource_slot_clear(s32 id);
 void pp_resource_slots_clear_multiple(void);
 
-static /* resource_slot_clear @ 0x800C9334: mechanically ported by port.py */
+static /* resource_slot_clear @ 0x800C9334 */
 void pp_resource_slot_clear(s32 id)
 {
     {
@@ -21,7 +22,7 @@ void pp_resource_slot_clear(s32 id)
     }
 }
 
-/* resource_slots_clear_multiple @ 0x800C937C: mechanically ported by port.py */
+/* resource_slots_clear_multiple @ 0x800C937C */
 void pp_resource_slots_clear_multiple(void)
 {
     {

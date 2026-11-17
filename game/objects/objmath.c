@@ -1,16 +1,24 @@
-/* ============================================================================
- * game/objects/objmath.c — math leaves used by the object path animator.
+/*
+ * objmath — math leaves used by the path animator.
  *
- * Source: hand decomp (T1) from the disassembly of the race-resident RDRAM
- * image (/tmp/m64ctl/mipsdis.py), docs/045. MIPS FPU semantics: single
- * precision ops stay single (build with -ffp-contract=off: no FMA fusion),
- * trunc.w.* is C truncation toward zero.
+ * C versions of four ROM routines, built with single-precision semantics (no
+ * fused multiply-add; trunc.w.* is truncation toward zero). The constants are
+ * the ROM's own read-only data: the tables g_objmath_f32_addr/bits and
+ * g_objmath_f64_addr/bits list each constant's address and bit pattern.
+ * rom_sinf is a polynomial sine (double internally). rom_asin_acos is a
+ * rational approximation, acos when acos_mode is 1. rom_quat_to_mat3 builds a
+ * row-major 3x3 matrix from a quaternion (unit != 0 assumes length 1, else
+ * scales by 2 / |q|^2, or 0 when that is not positive). rom_quat_slerp
+ * reproduces the ROM's quirks: t < 0.001 gives q0 and t > 0.999 gives q1, the
+ * dot product is multiplied by 0.999 before the hemisphere test and the 0.98
+ * cut, below 0.98 the blend is sine weighted, otherwise a component lerp with a
+ * +/-2 wrap on all four components. g_objmath_counts counts calls of each path.
  *
- * Constants are NOT invented: each is the bit pattern read from the RDRAM
- * dump full_r3_a.bin at the address cited (they are ROM .rodata, loaded with
- * the main segment). test_objects.c re-reads every one of them from the dump
- * fixture and asserts the bit patterns match (validation "consts").
- * ==========================================================================*/
+ * ROM: 0x80008730 (448 bytes)  rom_sinf
+ * ROM: 0x8009C3F8 (452 bytes)  rom_asin_acos
+ * ROM: 0x800BFBE8 (384 bytes)  rom_quat_to_mat3
+ * ROM: 0x800BFD8C (852 bytes)  rom_quat_slerp
+ */
 #include "objects.h"
 #include <math.h>
 
@@ -41,8 +49,6 @@ const u64 g_objmath_f64_bits[] = {
 
 /* ---------------------------------------------------------------------------
  * 0x80008730 sinf (libultra-style polynomial; double internally), 448 B.
- * Validation: called by rom_quat_slerp; slerp/matrix outputs match RDRAM
- * bit-exactly over the r3 sequence (see test "orient").
  * -------------------------------------------------------------------------*/
 f32 rom_sinf(f32 x)
 {
@@ -81,7 +87,6 @@ f32 rom_sinf(f32 x)
  * 0x8009C3F8 asin/acos core (input in $f16, a0 = 1 -> acos, 0 -> asin),
  * 452 B. Called through 0x800BFD68 (acos) / 0x8009C5BC (asin) wrappers and
  * directly from slerp. Rational approximation; table at 0x8011F010.
- * Validation: via slerp ("orient" test, bit-exact matrices).
  * -------------------------------------------------------------------------*/
 f32 rom_asin_acos(f32 x, s32 acos_mode)
 {
@@ -137,7 +142,6 @@ f32 rom_asin_acos(f32 x, s32 acos_mode)
 /* ---------------------------------------------------------------------------
  * 0x800BFBE8 quaternion -> 3x3 matrix (row-major, 9 floats), 384 B.
  * unit != 0: assume |q| = 1 (s = 2); else s = 2/|q|^2 (0 if |q|^2 <= 0).
- * Validation: "orient" test (obj+0x14 matrix bit-exact vs RDRAM).
  * -------------------------------------------------------------------------*/
 void rom_quat_to_mat3(f32 m[9], const f32 q[4], s32 unit)
 {
@@ -174,7 +178,6 @@ void rom_quat_to_mat3(f32 m[9], const f32 q[4], s32 unit)
  *    the upper threshold) before the hemisphere test and the 0.98 cut
  *  - below 0.98: sin-weighted blend; otherwise component lerp with +/-2
  *    wrap (applied to all four components).
- * Validation: "orient" test.
  * -------------------------------------------------------------------------*/
 void rom_quat_slerp(f32 t, const f32 q0[4], const f32 q1[4], f32 out[4])
 {

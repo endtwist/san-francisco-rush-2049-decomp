@@ -1,15 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : object_box_car_collide
- *   ROM addr : 0x8010C02C   size: 696 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_8010C02C.c (byte-matched; lock src/blob/func_8010C02C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/object_box_car_collide.c (see docs/058). */
+/*
+ * object_box_car_collide — tests a car against a box-shaped object and reports a hit.
+ *
+ * Takes the object, a pointer to the car slot, and two unused arguments. The
+ * box record is entry (object +101) of the 64-byte table at *0x80150F38. It
+ * returns 0 immediately for a non-collidable car or when the squared centre
+ * distance exceeds the squared sum of the box radius and the car radius. Then
+ * each of the car's four corner points is carried into the box's local frame
+ * and compared with the box's min and max extents; for the first corner inside
+ * it calls car_object_collide with the car, the box, the centre offset and the
+ * local point. The function always returns 0.
+ *
+ * ROM: 0x8010C02C (696 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_object_box_car_collide(u32 object, u32 index, u32 arg2, s32 arg3);
 
-/* object_box_car_collide @ 0x8010C02C: mechanically ported by port.py */
+/* object_box_car_collide @ 0x8010C02C */
 s32 pp_object_box_car_collide(u32 object, u32 index, u32 arg2, s32 arg3)
 {
     PP_FRAME(_fp, 40);

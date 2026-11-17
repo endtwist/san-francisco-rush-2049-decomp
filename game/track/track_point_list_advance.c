@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : track_point_list_advance
- *   ROM addr : 0x800B9284   size: 136 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/func_800B9284.c (byte-matched; lock src/blob/func_800B9284.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/track_point_list_advance.c (see docs/058). */
+/*
+ * track_point_list_advance — steps to the next entry of the current track's point list.
+ *
+ * The list is chosen by the track selector 0x8014978C (plus 6 when the byte at
+ * 0x80152570 is set). Its cursor (s16 at 0x801613D0 + 2 * index) is moved on
+ * by one and wraps to 0 at the list length (0x80117408). The entry at the
+ * cursor in the list at 0x801173D8[index] is stored in 0x80154348.
+ *
+ * ROM: 0x800B9284 (136 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_track_point_list_advance(void);
 
-/* track_point_list_advance @ 0x800B9284: mechanically ported by port.py */
+/* track_point_list_advance @ 0x800B9284 */
 void pp_track_point_list_advance(void)
 {
     {

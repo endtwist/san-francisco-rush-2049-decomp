@@ -1,17 +1,26 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : audio_task_complete
- *   ROM addr : 0x800974EC   size: 416 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/groups/audio_heap/group.c (byte-matched; lock src/blob/groups/audio_heap/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/heap_alloc_clear.c (see docs/058). */
+/*
+ * heap_alloc_clear — allocates a block and returns a handle to it.
+ *
+ * Under the heap lock it finds the first zero slot in the heap's chain of
+ * handle tables, creating and zeroing a new table (count and slot array, tag 1
+ * blocks) when all are full. It then allocates a block of the requested size
+ * with the slot's address as the block owner and stores the payload address
+ * in the slot. The return value is the slot address (the handle), not the
+ * payload. heap_free and heap_compact later clear or rewrite the slot when the
+ * block is freed or moved. The block payload is not cleared. A heap argument of
+ * 0 selects the default heap at 0x801527C8. The file also holds private copies
+ * of heap_resolve_arg and heap_block_alloc.
+ *
+ * ROM: 0x800974EC (416 bytes)
+ * ROM: none (C helper)  heap_resolve_arg
+ */
 #include "pp_rt.h"
 
 static u32 pp_heap_resolve_arg(u32 heap);
 static u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag);
 u32 pp_heap_alloc_clear(u32 heap, u32 size);
 
-static /* heap_resolve_arg @ 0x80097468: mechanically ported by port.py */
+static /* heap_resolve_arg @ 0x80097468 */
 u32 pp_heap_resolve_arg(u32 heap)
 {
     {
@@ -23,7 +32,7 @@ u32 pp_heap_resolve_arg(u32 heap)
     }
 }
 
-static /* audio_helper @ 0x80097384: mechanically ported by port.py */
+static /* heap_block_alloc @ 0x80097384 */
 u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag)
 {
     {
@@ -79,7 +88,7 @@ u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag)
     }
 }
 
-/* audio_task_complete @ 0x800974EC: mechanically ported by port.py */
+/* heap_alloc_clear @ 0x800974EC */
 u32 pp_heap_alloc_clear(u32 heap, u32 size)
 {
     {

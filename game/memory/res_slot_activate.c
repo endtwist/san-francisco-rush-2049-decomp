@@ -1,16 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : display_list_alloc
- *   ROM addr : 0x8009638C   size: 92 bytes   image: game (0x80086A50)
- *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/groups/slot_sound/group.c (byte-matched; lock src/blob/groups/slot_sound/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/res_slot_activate.c (see docs/058). */
+/*
+ * res_slot_activate — marks a resource slot active.
+ *
+ * Calls res_debug_hook, then audio_loop_control(data, 0) on the slot's data word
+ * (+12), which for a block with no owner slot bumps the lock count so
+ * heap_compact leaves the block alone, and sets the slot's active byte (+2).
+ * The file includes a private copy of res_debug_hook.
+ *
+ * ROM: 0x8009638C (92 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2);
 void pp_res_slot_activate(s32 index);
 
-static /* res_debug_hook @ 0x80096288: mechanically ported by port.py */
+static /* res_debug_hook @ 0x80096288 */
 void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2)
 {
     {
@@ -38,7 +41,7 @@ void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2)
     }
 }
 
-/* display_list_alloc @ 0x8009638C: mechanically ported by port.py */
+/* res_slot_activate @ 0x8009638C */
 void pp_res_slot_activate(s32 index)
 {
     {

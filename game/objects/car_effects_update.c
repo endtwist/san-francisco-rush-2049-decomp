@@ -1,15 +1,21 @@
-/* wave-2 ui (docs/040 A.2/B.4 behavioural identity; game/tests/oracle_ui/STATUS.md)
- *   function : cpak_read
- *   ROM addr : 0x800B0180   size: 848 bytes   image: game
- *   source   : SFRush2049-decomp/cloud/work/game_C119/cpak_read.native_contracts.c : cpak_read (attempt, slice)
- *   oracle   : PASS 98/98 differentials on game/tests/oracle_ui/test/cases.txt
- * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
- * hand override in game/objects/). Do not edit: fix the override. */
+/*
+ * car_effects_update — per-frame effects of one car.
+ *
+ * Sets the byte at 0x80143F14 when the race clock value (u32 at 0x80124F70
+ * scaled by 64/3000) is below a threshold, chosen from three floats according
+ * to the 50.0 constant at 0x8002AFB4 and the player count. Then it starts
+ * crash_effect_spawn for the car's four wheels (the wheel's effect state 2, or
+ * the matching car flag bit) and for flag bits 0x60 (kind 4). It then calls the
+ * car's callback slots (21 entries of 24 bytes at car+272) that have a
+ * function set, and finishes with car_skids_update.
+ *
+ * ROM: 0x800B0180 (848 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_car_effects_update(s16 player);
 
-/* cpak_read @ 0x800B0180: mechanically ported by port.py */
+/* cpak_read @ 0x800B0180 */
 void pp_car_effects_update(s16 player)
 {
     {

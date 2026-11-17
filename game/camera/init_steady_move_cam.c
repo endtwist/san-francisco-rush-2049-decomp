@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : init_steady_move_cam
- *   ROM addr : 0x800FAD50   size: 144 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800FAD50.c (byte-matched; lock src/blob/func_800FAD50.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/init_steady_move_cam.c (see docs/058). */
+/*
+ * init_steady_move_cam — starts the steady-move camera.
+ *
+ * Picks a start point ahead of the car (raised by 5) and calls steady_move_cam
+ * with the Initialize mode.
+ *
+ * ROM: 0x800FAD50 (144 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_init_steady_move_cam(u32 o);
 
-/* init_steady_move_cam @ 0x800FAD50: mechanically ported by port.py */
+/* init_steady_move_cam @ 0x800FAD50 */
 void pp_init_steady_move_cam(u32 o)
 {
     PP_FRAME(_fp, 48);

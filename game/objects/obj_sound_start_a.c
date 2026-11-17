@@ -1,16 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : camera_aspect_ratio
- *   ROM addr : 0x800BF394   size: 200 bytes   image: game (0x80086A50)
- *   subsystem: objects
- *   source   : SFRush2049-decomp/src/blob/groups/camera_aspect_ratio/group.c (byte-matched; lock src/blob/groups/camera_aspect_ratio/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/obj_sound_start_a.c (see docs/058). */
+/*
+ * obj_sound_start_a — (re)starts the first positioned voice of a scene object.
+ *
+ * Releases the object's voice handle (+96), then looks up its table entry
+ * (48 bytes at 0x80117530, index at +16). If the entry's first track id (+28)
+ * is not -1 it starts a positioned voice at the object position and stores the
+ * handle, otherwise it stores -1. The state byte (+100) becomes 0.
+ * camera_track_entry starts the voice with voice_play_3d, but returns -1 when
+ * sound is disabled (byte 0x8010FFC0 is 0) or the id is -1.
+ *
+ * ROM: 0x800BF394 (200 bytes)  obj_sound_start_a
+ * ROM: none (C helper)  camera_track_entry
+ */
 #include "pp_rt.h"
 
 static s32 pp_camera_track_entry(u32 cam, f32 f2C, s32 id, s32 s28);
 void pp_obj_sound_start_a(u32 cam);
 
-static /* camera_track_entry @ 0x00000000: mechanically ported by port.py */
+static /* camera_track_entry @ 0x00000000 */
 s32 pp_camera_track_entry(u32 cam, f32 f2C, s32 id, s32 s28)
 {
     {
@@ -26,7 +32,7 @@ s32 pp_camera_track_entry(u32 cam, f32 f2C, s32 id, s32 s28)
     }
 }
 
-/* camera_aspect_ratio @ 0x800BF394: mechanically ported by port.py */
+/* camera_aspect_ratio @ 0x800BF394 */
 void pp_obj_sound_start_a(u32 cam)
 {
     {

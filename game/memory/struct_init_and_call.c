@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : struct_init_and_call
- *   ROM addr : 0x8010FD1C   size: 68 bytes   image: game (0x80086A50)
- *   subsystem: game_loop
- *   source   : SFRush2049-decomp/src/blob/struct_init_and_call.c (byte-matched; lock src/blob/struct_init_and_call.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/struct_init_and_call.c (see docs/058). */
+/*
+ * struct_init_and_call — starts a DMA list.
+ *
+ * If arg1 (the request count) is non-zero it fills the list descriptor at
+ * 0x80153F10: request array arg0 (+8), count arg1 (+2), completion queue arg2
+ * (+12), next index 0 (+4) and the active byte (+0) set to 1, then calls
+ * dma_list_next to start the first request. Always returns 1.
+ *
+ * ROM: 0x8010FD1C (68 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_struct_init_and_call(s32 arg0, s32 arg1, s32 arg2);
 
-/* struct_init_and_call @ 0x8010FD1C: mechanically ported by port.py */
+/* struct_init_and_call @ 0x8010FD1C */
 s32 pp_struct_init_and_call(s32 arg0, s32 arg1, s32 arg2)
 {
     {

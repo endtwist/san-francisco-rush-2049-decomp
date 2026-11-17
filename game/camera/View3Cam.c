@@ -1,10 +1,21 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : View3Cam
- *   ROM addr : 0x800EA3F4   size: 3048 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/groups/View3Cam/group.c (byte-matched; lock src/blob/groups/View3Cam/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/View3Cam.c (see docs/058). */
+/*
+ * View3Cam — camera views 2 and 3, the chase (hover) camera.
+ *
+ * Uses the per-view rear offsets at 0x801526E0 and 0x801526F8 (reduced by 2 and
+ * 6 for a car in mode 3), grows them with the car's speed and smooths the
+ * camera's follow distance and lift with the timers at 0x801551D8 and 0x80155210,
+ * which rise or fall by the frame time depending on speed and the car's
+ * state. car_matrix_frame_scale copies the car matrix, scales three elements by
+ * the entry of 0x801106C0 chosen by 0x801613AB, and passes it to
+ * scene_node_pose_set. vec3_length, vector_copy_scale (normalise) and interpolate
+ * (linear blend of n floats between lo and hi) are private copies of ROM helpers.
+ *
+ * ROM: 0x800EA3F4 (3048 bytes)  View3Cam
+ * ROM: 0x8008B3C8  vec3_length
+ * ROM: 0x8008B474  vector_copy_scale
+ * ROM: 0x800CFDEC  interpolate
+ * ROM: 0x800E8CB8  car_matrix_frame_scale
+ */
 #include "pp_rt.h"
 
 static f32 pp_vec3_length(u32 v);
@@ -13,7 +24,7 @@ static void pp_interpolate(u32 a, u32 b, s16 n, f32 lo, f32 hi, f32 t, u32 out);
 static void pp_car_matrix_frame_scale(u32 car, u32 vel, u32 mat);
 void pp_View3Cam(u32 arg0, u32 arg1);
 
-static /* vec3_length @ 0x8008B3C8: mechanically ported by port.py */
+static /* vec3_length @ 0x8008B3C8 */
 f32 pp_vec3_length(u32 v)
 {
     {
@@ -21,7 +32,7 @@ f32 pp_vec3_length(u32 v)
     }
 }
 
-static /* vector_copy_scale @ 0x8008B474: mechanically ported by port.py */
+static /* vector_copy_scale @ 0x8008B474 */
 void pp_vector_copy_scale(u32 a, u32 b)
 {
     {
@@ -32,7 +43,7 @@ void pp_vector_copy_scale(u32 a, u32 b)
     }
 }
 
-static /* interpolate @ 0x800CFDEC: mechanically ported by port.py */
+static /* interpolate @ 0x800CFDEC */
 void pp_interpolate(u32 a, u32 b, s16 n, f32 lo, f32 hi, f32 t, u32 out)
 {
     {
@@ -50,7 +61,7 @@ void pp_interpolate(u32 a, u32 b, s16 n, f32 lo, f32 hi, f32 t, u32 out)
     }
 }
 
-static /* car_matrix_frame_scale @ 0x800E8CB8: mechanically ported by port.py */
+static /* car_matrix_frame_scale @ 0x800E8CB8 */
 void pp_car_matrix_frame_scale(u32 car, u32 vel, u32 mat)
 {
     PP_FRAME(_fp, 40);
@@ -69,7 +80,7 @@ void pp_car_matrix_frame_scale(u32 car, u32 vel, u32 mat)
     }
 }
 
-/* View3Cam @ 0x800EA3F4: mechanically ported by port.py */
+/* View3Cam @ 0x800EA3F4 */
 void pp_View3Cam(u32 arg0, u32 arg1)
 {
     PP_FRAME(_fp, 64);

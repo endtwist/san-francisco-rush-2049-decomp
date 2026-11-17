@@ -1,11 +1,18 @@
-/* wave-2 hand port (game/objects).
- *   function : camera_look_at_point   ROM addr : 0x800BF45C   size: 796 bytes
- *   source   : hand-decompiled from the ROM disassembly. Candidates: work/... base.c is an
- *              empty stub, src/game/game.c's draft diverges (39/104).
- * IPA (-O3 camera group): the camera object arrives in s0 (oracle argmap args=s0);
- * s1 is clobbered (=1). camera_aspect_ratio also takes the object in s0 (ROM-callee map
- * 800BF394 s0). State byte obj+0x64: 1 = track a target (blend by the target's x/y ratio),
- * 2 = aspect-ratio mode, else (re)acquire a target from the per-view table 0x80117530. */
+/*
+ * obj_sound_update — per-frame update of a scene object's positioned voice.
+ *
+ * The state byte at obj+0x64 selects the case. State 1 repositions the voice
+ * (handle at +0x60) at the object position; the volume and pitch factors
+ * depend on the table entry's mode (48-byte entries at 0x80117530): mode 1
+ * blends by the ratio of two values read from +0x6C (+0x10 over +0x14), mode
+ * 0x12 and 0x61 use fixed factors, others use 0.75 * f + 0.25. State 2 calls
+ * obj_sound_start_a. Otherwise, once the old voice has stopped playing, it
+ * releases it and starts the entry's looping voice (track at +0x20) when sound
+ * is enabled, repositioning it when the entry's mode is 1, and sets state 1.
+ * The object arrives in $s0 and $s1 is left at 1, as in the ROM.
+ *
+ * ROM: 0x800BF45C (796 bytes)
+ */
 #include "pp_rt.h"
 
 #define CLIP(h, a3, sp10) pp_call_v(0x800BF2B8u, "iiiff", "voice_position_set", 5, pp_ai(h), \

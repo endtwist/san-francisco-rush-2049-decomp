@@ -1,15 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : entity_render_mode
- *   ROM addr : 0x800965BC   size: 284 bytes   image: game (0x80086A50)
- *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/groups/slot_sound/res_models_mirror_apply.c (byte-matched; lock src/blob/groups/slot_sound/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/res_models_mirror_apply.c (see docs/058). */
+/*
+ * res_models_mirror_apply — flips a slot's model winding to match the mirror flag.
+ *
+ * If the slot is loaded (byte +3) and its mode byte (+4) differs from the mirror
+ * flag at 0x80140A04, it walks every model of the slot (88 bytes each, count
+ * and pointer in the table at 0x801161F4) and, for the four parts of each model,
+ * traverses the part's display list with the callback at 0x8008AD6C
+ * (display_list_traverse), which swaps vertex indices of triangle commands. It
+ * then stores the flag as the slot's mode byte.
+ *
+ * ROM: 0x800965BC (284 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_res_models_mirror_apply(s32 index);
 
-/* entity_render_mode @ 0x800965BC: mechanically ported by port.py */
+/* res_models_mirror_apply @ 0x800965BC */
 void pp_res_models_mirror_apply(s32 index)
 {
     {

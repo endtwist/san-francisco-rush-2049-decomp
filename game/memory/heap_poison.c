@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : heap_poison
- *   ROM addr : 0x80095EC0   size: 52 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/func_80095EC0.c (byte-matched; lock src/blob/func_80095EC0.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/heap_poison.c (see docs/058). */
+/*
+ * heap_poison — fills memory with the 0x7FFF0BAD pattern.
+ *
+ * Writes the word 0x7FFF0BAD to (bytes >> 2) consecutive words from address.
+ * heap_free uses it on freed payloads and absorbed block headers.
+ *
+ * ROM: 0x80095EC0 (52 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_heap_poison(u32 arg0, u32 arg1);
 
-/* heap_poison @ 0x80095EC0: mechanically ported by port.py */
+/* heap_poison @ 0x80095EC0 */
 void pp_heap_poison(u32 arg0, u32 arg1)
 {
     {

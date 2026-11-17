@@ -1,16 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : camera_update_d
- *   ROM addr : 0x8009C5E0   size: 784 bytes   image: game (0x80086A50)
- *   subsystem: camera
- *   source   : SFRush2049-decomp/src/blob/camera_update_d.c (byte-matched; lock src/blob/camera_update_d.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/camera_update_d.c (see docs/058). */
+/*
+ * camera_update_d — builds a 4x4 look-at matrix from an eye, a target and an up vector.
+ *
+ * Normalises the look direction (inv_sqrt_clamped is a reciprocal square root
+ * with a lower bound), forms the right and up vectors by cross products and
+ * writes the matrix into l, as libultra's guLookAtF does.
+ *
+ * ROM: 0x8009C5E0 (784 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_camera_update_d(u32 l, f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32 yAt, f32 zAt, f32 xUp, f32 yUp, f32 zUp);
 static f32 pp_inv_sqrt_clamped(f32 value);
 
-/* camera_update_d @ 0x8009C5E0: mechanically ported by port.py */
+/* camera_update_d @ 0x8009C5E0 */
 void pp_camera_update_d(u32 l, f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32 yAt, f32 zAt, f32 xUp, f32 yUp, f32 zUp)
 {
     {
@@ -69,7 +71,7 @@ PPRet pp_thunk_camera_update_d(const PPArg *a)
 }
 const PPPortInfo pp_info_camera_update_d = { "camera_update_d", 0x8009C5E0u, "ifffffffff", 'v', 32, pp_thunk_camera_update_d, 'g' };
 
-static /* inv_sqrt_clamped @ 0x8008B3F4: mechanically ported by port.py */
+static /* inv_sqrt_clamped @ 0x8008B3F4 */
 f32 pp_inv_sqrt_clamped(f32 value)
 {
     {

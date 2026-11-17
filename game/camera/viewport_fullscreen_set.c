@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : viewport_fullscreen_set
- *   ROM addr : 0x800A5A40   size: 252 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/game_C39/viewport_fullscreen_set.bounds.c:viewport_fullscreen_set (attempt candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/camera/viewport_fullscreen_set.c. */
+/*
+ * viewport_fullscreen_set — sets a single full-screen view.
+ *
+ * Sets the viewport (0x8011EA30), bounds (0x80149870) and view descriptor
+ * 0x8017A510[0] for one full-screen view.
+ *
+ * ROM: 0x800A5A40 (252 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_viewport_fullscreen_set(void);
 
-/* viewport_fullscreen_set @ 0x800A5A40: mechanically ported by port.py */
+/* viewport_fullscreen_set @ 0x800A5A40 */
 void pp_viewport_fullscreen_set(void)
 {
     {

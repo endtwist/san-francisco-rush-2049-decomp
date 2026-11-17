@@ -1,15 +1,21 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : path_nearest_point_set
- *   ROM addr : 0x800C4CF8   size: 624 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800C4CF8.c (byte-matched; lock src/blob/func_800C4CF8.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/path_nearest_point_set.c (see docs/058). */
+/*
+ * path_nearest_point_set — snaps a car's route marker to the nearest path point of its section.
+ *
+ * The reference point is entry "point" of the position list selected by
+ * selector (0x801407FC, 16-byte entries), or of the path points at 0x801407F4
+ * when selector is negative. It searches the 8-byte search points of the car's
+ * path (0x8012E5EC, range from the waypoint indices of the state's next and
+ * previous waypoints) for the one nearest to it, then steps that point forward
+ * once per player index with path_section_next and calls car_route_marker_init
+ * with the result.
+ *
+ * ROM: 0x800C4CF8 (624 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_path_nearest_point_set(u32 state, s16 selector, s16 point);
 
-/* path_nearest_point_set @ 0x800C4CF8: mechanically ported by port.py */
+/* path_nearest_point_set @ 0x800C4CF8 */
 void pp_path_nearest_point_set(u32 state, s16 selector, s16 point)
 {
     {

@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : obj_pool_alloc
- *   ROM addr : 0x8008E3C0   size: 72 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_8008E3C0.c (byte-matched; lock src/blob/func_8008E3C0.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/obj_pool_alloc.c (see docs/058). */
+/*
+ * obj_pool_alloc — takes a node from a pool's free list into its used list.
+ *
+ * arg0 is the pool header: free list head at +20, used list head at +16, and a
+ * byte at +0 that says the used list is doubly linked. Returns 0 when the free
+ * list is empty. Otherwise the node is pushed on the front of the used list
+ * (with its back link, +4, set when the pool is doubly linked) and returned.
+ *
+ * ROM: 0x8008E3C0 (72 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_obj_pool_alloc(u32 arg0);
 
-/* obj_pool_alloc @ 0x8008E3C0: mechanically ported by port.py */
+/* obj_pool_alloc @ 0x8008E3C0 */
 u32 pp_obj_pool_alloc(u32 arg0)
 {
     {

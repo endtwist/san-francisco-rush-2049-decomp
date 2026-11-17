@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : entity_transform_apply
- *   ROM addr : 0x8009079C   size: 260 bytes   image: game (0x80086A50)
- *   subsystem: objects
- *   source   : SFRush2049-decomp/src/blob/entity_transform_apply.c (byte-matched; lock src/blob/entity_transform_apply.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/effect_node_free.c (see docs/058). */
+/*
+ * effect_node_free — returns an effect node to the free list.
+ *
+ * Hides the node's scene node (handle at +6, if non-negative), clears its
+ * state (+20) and handle, and when unlink is non-zero removes it from the
+ * active list headed at 0x801391F0. The node is then pushed on the free list
+ * (0x801392C8), the live count 0x8012E66C drops by one and the high-water mark
+ * 0x8012E678 is kept at least as large as the count.
+ *
+ * ROM: 0x8009079C (260 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_effect_node_free(u32 node, s32 unlink);
 
-/* entity_transform_apply @ 0x8009079C: mechanically ported by port.py */
+/* entity_transform_apply @ 0x8009079C */
 void pp_effect_node_free(u32 node, s32 unlink)
 {
     {

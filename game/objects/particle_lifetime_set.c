@@ -1,12 +1,19 @@
-/* wave-2 port (tools/port2/world/gen.py; transform port.py 1.1 (d2313233b2)).
- *   function : particle_lifetime_set   ROM addr : 0x800B8374   size: 732 bytes
- *   source   : cloud/work/frontier/w10b/particle_lifetime_set/base.c (NOT byte-matched; accepted on ROM-vs-C oracle identity)
- * Hand fixes go in game/objects/particle_lifetime_set.c. */
+/*
+ * particle_lifetime_set — creates the four per-view quads and their blit list.
+ *
+ * For each of four views it looks up a texture, builds a quad from the
+ * rectangle in the table at 0x80114264 (selected by player count, 56 bytes per
+ * view, scaled by 1025) and allocates a primitive list into 0x80114628[i]. When
+ * 0x8011463C[players - 1] is 1 the points are rewritten as shorts. It ends by
+ * creating a multi-blit from one of two lists (HUD flag 128 chooses).
+ *
+ * ROM: 0x800B8374 (732 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_particle_lifetime_set(void);
 
-/* particle_lifetime_set @ 0x800B8374: mechanically ported by port.py */
+/* particle_lifetime_set @ 0x800B8374 */
 void pp_particle_lifetime_set(void)
 {
     PP_FRAME(_fp, 56);

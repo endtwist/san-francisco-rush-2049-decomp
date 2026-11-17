@@ -1,17 +1,26 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : object_render
- *   ROM addr : 0x80087A08   size: 10048 bytes   image: game (0x80086A50)
- *   subsystem: objects
- *   source   : SFRush2049-decomp/src/blob/object_render.c (byte-matched; lock src/blob/object_render.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/object_render.c (see docs/058). */
+/*
+ * object_render — emits the RDP commands that load a texture into texture memory.
+ *
+ * Arguments are the image address, texture type, texel size, width, height, the
+ * source rectangle (uls, ult, lrs, lrt), the palette and a tile selector. For
+ * tile 0 the image pointer is moved down to row ult (by texel size) and the
+ * height becomes lrt - ult + 1. Depending on the type and the renderer mode bits
+ * at 0x8012E608 it writes a sequence of 8-byte display list commands at the
+ * list pointer 0x80149438: G_SETTIMG (0xFD), G_SETTILE (0xF5), G_LOADSYNC
+ * (0xE6), G_LOADTILE (0xF4) or G_LOADBLOCK variants and G_SETTILE for the
+ * render tile, with mask and shift values from tex_dim_log2. The first mode
+ * decision is kept in a stack slot of the ROM's 632-byte frame, which the
+ * port reproduces.
+ *
+ * ROM: 0x80087A08 (10048 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_object_render(u32 img, u16 type, u16 siz, u16 width, u16 height, u16 uls, u16 ult, u16 lrs, u16 lrt, u16 pal, s32 tile);
 
 /* NOTE: object_render.mode: ROM stack slot 628(sp) of the 632-byte frame (data/romslots.txt, verified in retail code) */
 
-/* object_render @ 0x80087A08: mechanically ported by port.py */
+/* object_render @ 0x80087A08 */
 void pp_object_render(u32 img, u16 type, u16 siz, u16 width, u16 height, u16 uls, u16 ult, u16 lrs, u16 lrt, u16 pal, s32 tile)
 {
     PP_FRAME(_fp, 632);

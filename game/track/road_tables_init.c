@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : road_tables_init
- *   ROM addr : 0x800AB638   size: 212 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/func_800AB638.c (byte-matched; lock src/blob/func_800AB638.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/road_tables_init.c (see docs/058). */
+/*
+ * road_tables_init — sets up pointers to the road data tables.
+ *
+ * The road header at 0x801526DC holds six counts. The tables follow it
+ * back to back: 132-byte records (0x80152034), 20-byte records (0x80124EEC),
+ * 24-byte (0x801497F8), 8-byte (0x8015201C), 32-byte (0x801525EC, count also
+ * stored at 0x8015267C) and a byte table (0x80152568). The last pointer is
+ * 0x80152460 and the header pointer is also kept at 0x801526F0.
+ *
+ * ROM: 0x800AB638 (212 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_road_tables_init(void);
 
-/* road_tables_init @ 0x800AB638: mechanically ported by port.py */
+/* road_tables_init @ 0x800AB638 */
 void pp_road_tables_init(void)
 {
     {

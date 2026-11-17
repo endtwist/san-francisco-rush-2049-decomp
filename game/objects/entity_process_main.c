@@ -1,15 +1,25 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : entity_process_main
- *   ROM addr : 0x8008D120   size: 1424 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/frontier/w10a/entity_process_main/best.c:entity_process_main (attempt candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/objects/entity_process_main.c. */
+/*
+ * entity_process_main — per-frame update of the car's ground quad.
+ *
+ * Visual record callback (v = record, op = 0 frees it: the polygon record at
+ * 0x8015B268 + 88 * objnum is released). Otherwise the quad is hidden (flag
+ * 0x8000 set) when the wheel air distances (+1900 of the 2056-byte car state)
+ * differ by more than 20, when the car's disabled byte (+863) is set, or in
+ * related states. If it is shown, the four corners start at the car's tyre
+ * positions lowered by the air distance (clamped at 0) plus a margin up to 2,
+ * are stretched by a per-body-type scale table (0x8011F914, 16 bytes per body
+ * type, type 13 when car flag 16 is set), and are passed to poly_record_set.
+ * The alpha at 0x8011AD8F is 255 minus the mean air distance times 8 (clamped
+ * to 20..255), at most 192. The car's player bit in the record flags is
+ * cleared or set according to the car state bytes at +860 and +861.
+ *
+ * ROM: 0x8008D120 (1424 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_entity_process_main(u32 v, s16 op);
 
-/* entity_process_main @ 0x8008D120: mechanically ported by port.py */
+/* entity_process_main @ 0x8008D120 */
 void pp_entity_process_main(u32 v, s16 op)
 {
     PP_FRAME(_fp, 112);

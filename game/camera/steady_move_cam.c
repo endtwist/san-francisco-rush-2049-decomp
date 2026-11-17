@@ -1,16 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : steady_move_cam
- *   ROM addr : 0x800E95DC   size: 1684 bytes   image: game (0x80086A50)
- *   subsystem: camera
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_steady_camera/group.c (byte-matched; lock src/blob/groups/frontier_steady_camera/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/steady_move_cam.c (see docs/058). */
+/*
+ * steady_move_cam — camera view 7, the steady-move camera.
+ *
+ * With mode Initialize it stores the start point; otherwise it tracks the car,
+ * moving the camera smoothly behind it. The camera vector at 0x801526A8[view]
+ * is also written here.
+ *
+ * ROM: 0x800E95DC (1684 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_update_rear_camera(u32 car, f32 ab, f32 AB, u32 camoff);
 void pp_steady_move_cam(s16 mode, u32 car, u32 pos, s32 uvs);
 
-static /* update_rear_camera @ 0x800E92C8: mechanically ported by port.py */
+static /* update_rear_camera @ 0x800E92C8 */
 void pp_update_rear_camera(u32 car, f32 ab, f32 AB, u32 camoff)
 {
     PP_FRAME(_fp, 80);
@@ -108,7 +110,7 @@ void pp_update_rear_camera(u32 car, f32 ab, f32 AB, u32 camoff)
     }
 }
 
-/* steady_move_cam @ 0x800E95DC: mechanically ported by port.py */
+/* steady_move_cam @ 0x800E95DC */
 void pp_steady_move_cam(s16 mode, u32 car, u32 pos, s32 uvs)
 {
     PP_FRAME(_fp, 72);

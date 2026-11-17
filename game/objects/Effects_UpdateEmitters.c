@@ -1,15 +1,21 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : Effects_UpdateEmitters
- *   ROM addr : 0x800B811C   size: 256 bytes   image: game (0x80086A50)
- *   subsystem: effects
- *   source   : SFRush2049-decomp/src/blob/Effects_UpdateEmitters.c (byte-matched; lock src/blob/Effects_UpdateEmitters.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/Effects_UpdateEmitters.c (see docs/058). */
+/*
+ * Effects_UpdateEmitters — per-frame update of the per-view records.
+ *
+ * For each view record (152 bytes at 0x80150B70, count in the s16 at
+ * 0x80151AD0) it saves the position (+36..+44) as the previous position
+ * (+84..+92), copies the 3x3 matrix at +0 to +48 and negates four of the copy's
+ * elements (+52, +56, +60, +72). While the state word 0x801170FC is 0 it also
+ * calls particles_spawn_emitter for that view. After the loop it runs
+ * hud_icons_task and audio_doppler_full, passing whether the s16 at 0x80152032
+ * is positive.
+ *
+ * ROM: 0x800B811C (256 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_Effects_UpdateEmitters(void);
 
-/* Effects_UpdateEmitters @ 0x800B811C: mechanically ported by port.py */
+/* Effects_UpdateEmitters @ 0x800B811C */
 void pp_Effects_UpdateEmitters(void)
 {
     {

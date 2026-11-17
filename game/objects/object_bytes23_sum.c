@@ -1,12 +1,16 @@
-/* wave-2 port (tools/port2/world/gen.py; transform port.py 1.1 (d2313233b2)).
- *   function : object_bytes23_sum   ROM addr : 0x800B7128   size: 72 bytes
- *   source   : src/blob/groups/codex_sound_channel_extra/group.c (NOT byte-matched; accepted on ROM-vs-C oracle identity)
- * Hand fixes go in game/objects/object_bytes23_sum.c. */
+/*
+ * object_bytes23_sum — adds two small values.
+ *
+ * Returns the sum of the results of object_type_byte2_get and
+ * object_type_byte3_get, as a 16-bit value.
+ *
+ * ROM: 0x800B7128 (72 bytes)
+ */
 #include "pp_rt.h"
 
 s16 pp_object_bytes23_sum(void);
 
-/* object_bytes23_sum @ 0x800B7128: mechanically ported by port.py */
+/* object_bytes23_sum @ 0x800B7128 */
 s16 pp_object_bytes23_sum(void)
 {
     {

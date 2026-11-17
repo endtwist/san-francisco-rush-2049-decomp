@@ -1,4 +1,13 @@
-/* track_mem.c — see track_mem.h. Platform-clean C11. */
+/*
+ * track_mem — implementation of the RDRAM mirror used by the track code.
+ *
+ * Holds the pointer to the 8 MB image and a touched-page map. The accessors
+ * abort with a message on an out-of-range address. trk_load_rdram reads a full
+ * dump (optionally byte-swapped), trk_load_pages and trk_save_pages read and
+ * write a file of selected pages.
+ *
+ * ROM: none (C helper)
+ */
 #include "track_mem.h"
 #include <stdio.h>
 #include <stdlib.h>

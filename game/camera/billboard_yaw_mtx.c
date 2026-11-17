@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : billboard_yaw_mtx
- *   ROM addr : 0x8009E9D8   size: 144 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/func_8009E9D8.c (byte-matched; lock src/blob/func_8009E9D8.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/billboard_yaw_mtx.c (see docs/058). */
+/*
+ * billboard_yaw_mtx — builds a rotation about y that faces the camera.
+ *
+ * Takes elements 2 and 10 of the view matrix at 0x801613F0, normalises them
+ * (using (0, 1) when their length is under the limit at 0x80123B00) and writes a
+ * matrix whose rows are (-b, 0, a), (0, 1, 0) and (-a, 0, -b) into the output.
+ *
+ * ROM: 0x8009E9D8 (144 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_billboard_yaw_mtx(u32 m);
 
-/* billboard_yaw_mtx @ 0x8009E9D8: mechanically ported by port.py */
+/* billboard_yaw_mtx @ 0x8009E9D8 */
 void pp_billboard_yaw_mtx(u32 m)
 {
     {

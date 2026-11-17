@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : UpdateActiveObjects
- *   ROM addr : 0x800F733C   size: 192 bytes   image: game (0x80086A50)
- *   subsystem: objects
- *   source   : SFRush2049-decomp/src/blob/UpdateActiveObjects.c (byte-matched; lock src/blob/UpdateActiveObjects.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/UpdateActiveObjects.c (see docs/058). */
+/*
+ * UpdateActiveObjects — runs the callbacks of the active object list.
+ *
+ * The list is the pointer array at 0x80149450 (count at 0x80149788). Each
+ * object whose callback (+40) is set and whose first word is not -1 is called
+ * with the object as its argument. When the callback returns 0 the object is
+ * removed with RemoveBlit and the same list index is examined again.
+ *
+ * ROM: 0x800F733C (192 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_UpdateActiveObjects(void);
 
-/* UpdateActiveObjects @ 0x800F733C: mechanically ported by port.py */
+/* UpdateActiveObjects @ 0x800F733C */
 void pp_UpdateActiveObjects(void)
 {
     {

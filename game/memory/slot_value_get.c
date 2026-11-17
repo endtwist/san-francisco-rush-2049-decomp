@@ -1,16 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : slot_value_get
- *   ROM addr : 0x80096298   size: 60 bytes   image: game (0x80086A50)
- *   subsystem: game_loop
- *   source   : SFRush2049-decomp/src/blob/groups/slot_sound/group.c (byte-matched; lock src/blob/groups/slot_sound/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/slot_value_get.c (see docs/058). */
+/*
+ * slot_value_get — returns a resource slot's data word.
+ *
+ * Calls res_debug_hook and returns the word at +12 of the slot (20 bytes each
+ * from 0x80156D38). The file includes a private copy of res_debug_hook.
+ *
+ * ROM: 0x80096298 (60 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2);
 u32 pp_slot_value_get(s32 index);
 
-static /* res_debug_hook @ 0x80096288: mechanically ported by port.py */
+static /* res_debug_hook @ 0x80096288 */
 void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2)
 {
     {
@@ -38,7 +39,7 @@ void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2)
     }
 }
 
-/* slot_value_get @ 0x80096298: mechanically ported by port.py */
+/* slot_value_get @ 0x80096298 */
 u32 pp_slot_value_get(s32 index)
 {
     {

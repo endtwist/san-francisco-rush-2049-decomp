@@ -1,10 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : sync_maxpath_to_checkpoint
- *   ROM addr : 0x800A133C   size: 136 bytes   image: game (0x80086A50)
- *   subsystem: ai
- *   source   : SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/overlay_loader.c (byte-matched; lock src/blob/groups/codex_heap_release_a25/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/track/sync_maxpath_to_checkpoint.c (see docs/058). */
+/*
+ * sync_maxpath_to_checkpoint — loads the "Start" overlay once.
+ *
+ * Calls game_load_overlay with the overlay area 0x8038A400 to 0x803BB380, its
+ * bss 0x803B9A50 to 0x803BAE20, the loaded flag at 0x8011ED00, the name string
+ * at 0x80123850 and the compressed ROM address held at 0x8002B020. This file
+ * holds a private copy of game_load_overlay (heap_alloc_at, audio_loop_control,
+ * inflate_decompress and bzero, as in game/memory).
+ *
+ * ROM: 0x800A133C (136 bytes)  sync_maxpath_to_checkpoint
+ * ROM: 0x800A11E4 (96 bytes)  game_load_overlay
+ */
 #include "pp_rt.h"
 
 static void pp_game_load_overlay(u32 dst, u32 _a_name, u32 end, u32 bssEnd, u32 romStart, u32 bssStart, u32 loaded, u32 rom);
@@ -12,7 +17,7 @@ void pp_sync_maxpath_to_checkpoint(void);
 
 /* NOTE: string "Start": 2 copies in the image; the retail code of sync_maxpath_to_checkpoint addresses 0x80123850 */
 
-static /* PrevMaxPath @ 0x800A11E4: mechanically ported by port.py */
+static /* PrevMaxPath @ 0x800A11E4 */
 void pp_game_load_overlay(u32 dst, u32 _a_name, u32 end, u32 bssEnd, u32 romStart, u32 bssStart, u32 loaded, u32 rom)
 {
     PP_FRAME(_fp, 8);
@@ -47,7 +52,7 @@ void pp_game_load_overlay(u32 dst, u32 _a_name, u32 end, u32 bssEnd, u32 romStar
     }
 }
 
-/* sync_maxpath_to_checkpoint @ 0x800A133C: mechanically ported by port.py */
+/* sync_maxpath_to_checkpoint @ 0x800A133C */
 void pp_sync_maxpath_to_checkpoint(void)
 {
     {

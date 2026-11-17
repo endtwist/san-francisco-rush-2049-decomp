@@ -1,15 +1,23 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : res_load
- *   ROM addr : 0x80097164   size: 344 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/src/blob/groups/audio_frame_sync/group.c:res_load (draft_c candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/memory/res_load.c. */
+/*
+ * res_load — reads a resource slot's data from the cartridge.
+ *
+ * Resource slots are 20 bytes each from 0x80156D38. The slot's byte +6 (the
+ * resource id) indexes a method table at 0x80123564: 0 copies the data with a
+ * PI DMA (cache-invalidating the target and waiting on the queue at
+ * 0x80035410), 1 uses lzss_decompress, anything else uses inflate_decompress.
+ * The source address comes from the table at 0x8011B5BC and, for the DMA, the
+ * size from the table at 0x8002E580. The destination is the slot's data word
+ * (+12), or the word it points to when the slot's byte +5 is non-zero. Afterwards
+ * the slot's byte +0 is set to 1 and res_slot_fixup(slot, 1) parses and
+ * relocates the loaded data.
+ *
+ * ROM: 0x80097164 (344 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_res_load(s32 ipa_fp);
 
-/* res_load @ 0x80097164: mechanically ported by port.py */
+/* res_load @ 0x80097164 */
 void pp_res_load(s32 ipa_fp)
 {
     PP_FRAME(_fp, 8);

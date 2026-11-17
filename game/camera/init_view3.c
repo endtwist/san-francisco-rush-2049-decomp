@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : init_view3
- *   ROM addr : 0x800E9234   size: 148 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800E9234.c (byte-matched; lock src/blob/func_800E9234.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/init_view3.c (see docs/058). */
+/*
+ * init_view3 — starts the chase camera of a view.
+ *
+ * Sets the car's view and saved view bytes (+0x35D, +0x35E) to 2 and the rear
+ * offsets 0x801526E0 and 0x801526F8 to 5 and 20 in demo mode (HUD flag 8),
+ * otherwise to the track defaults.
+ *
+ * ROM: 0x800E9234 (148 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_init_view3(u32 arg0);
 
-/* init_view3 @ 0x800E9234: mechanically ported by port.py */
+/* init_view3 @ 0x800E9234 */
 void pp_init_view3(u32 arg0)
 {
     {

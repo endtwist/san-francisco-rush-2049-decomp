@@ -1,16 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : target_visual_start
- *   ROM addr : 0x8010E72C   size: 252 bytes   image: game (0x80086A50)
- *   subsystem: ai
- *   source   : SFRush2049-decomp/src/blob/func_8010E72C.c (byte-matched; lock src/blob/func_8010E72C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/target_visual_start.c (see docs/058). */
+/*
+ * target_visual_start — starts the visual reaction of a target.
+ *
+ * Allocates an effect node running the type's callback (frame time 1/30), sets
+ * the target state (+90) to 4 and clears flag bits 2 and 4. The car's velocity
+ * is normalised into a matrix (PointInDir) which is copied into the target's
+ * matrix at +20. The node is linked into 0x801391F0 and the hit sound plays.
+ *
+ * ROM: 0x8010E72C (252 bytes)  target_visual_start
+ * ROM: none (C helper)  PointInDir
+ */
 #include "pp_rt.h"
 
 static void pp_PointInDir(u32 dir, u32 m);
 void pp_target_visual_start(u32 t);
 
-static /* PointInDir @ 0x00000000: mechanically ported by port.py */
+static /* PointInDir @ 0x00000000 */
 void pp_PointInDir(u32 dir, u32 m)
 {
     {
@@ -18,7 +22,7 @@ void pp_PointInDir(u32 dir, u32 m)
     }
 }
 
-/* target_visual_start @ 0x8010E72C: mechanically ported by port.py */
+/* target_visual_start @ 0x8010E72C */
 void pp_target_visual_start(u32 t)
 {
     PP_FRAME(_fp, 48);

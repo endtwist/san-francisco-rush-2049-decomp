@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : res_slot_loaded_get
- *   ROM addr : 0x80092D80   size: 76 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_80092D80.c (byte-matched; lock src/blob/func_80092D80.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/res_slot_loaded_get.c (see docs/058). */
+/*
+ * res_slot_loaded_get — returns a slot's type flag once it is loaded.
+ *
+ * Returns 0 if the slot (20 bytes each from 0x80156D38) has no data word (+12)
+ * or its loaded byte (+1) is 0; otherwise returns the slot's byte +3.
+ *
+ * ROM: 0x80092D80 (76 bytes)
+ */
 #include "pp_rt.h"
 
 s8 pp_res_slot_loaded_get(s32 arg0);
 
-/* res_slot_loaded_get @ 0x80092D80: mechanically ported by port.py */
+/* res_slot_loaded_get @ 0x80092D80 */
 s8 pp_res_slot_loaded_get(s32 arg0)
 {
     {

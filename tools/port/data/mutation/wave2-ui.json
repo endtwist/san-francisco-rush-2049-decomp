@@ -123,7 +123,7 @@
 "sites_executed": 52,
 "sites_total": 52,
 "src": "game/objects/car_effects_update.c",
-"src_sha": "ec4fb13f26cd51990ea2b113873653462e2382b0739d4535743affd0916cbc6d"
+"src_sha": "207ed8b1f79761cb10ea2ebb31b5112dffa61f755c5e527949c7326de14545ad"
 },
 "car_impact_feedback": {
 "code_lines": 335,
@@ -765,6 +765,6 @@
 "sites_executed": 738,
 "sites_total": 762,
 "src": "game/track/world_raycast.c",
-"src_sha": "7d3f3f91c9c8cbd7739f72b3250260d9c0c902fd13b73df87c6a06848f37cb2f"
+"src_sha": "55c94593fcb8287d5cf16735abe6eb3cdcb0175c9692ced61d119b53ed4d5673"
 }
 }

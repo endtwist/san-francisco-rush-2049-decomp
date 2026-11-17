@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : target_knockdown_start
- *   ROM addr : 0x8010D9CC   size: 300 bytes   image: game (0x80086A50)
- *   subsystem: ai
- *   source   : SFRush2049-decomp/src/blob/func_8010D9CC.c (byte-matched; lock src/blob/func_8010D9CC.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/objects/target_knockdown_start.c (see docs/058). */
+/*
+ * target_knockdown_start — starts the knock-down of a hit target.
+ *
+ * Sets the target state (+90) to 7 and allocates an effect node using the type's
+ * callback with the timer from 0x801249BC. The target's direction is the car
+ * velocity times 0.125, normalised into the target matrix. Clears flag bits 1
+ * and 2, links the node into 0x801391F0 and plays the hit sound.
+ *
+ * ROM: 0x8010D9CC (300 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_target_knockdown_start(u32 arg0);
 
-/* target_knockdown_start @ 0x8010D9CC: mechanically ported by port.py */
+/* target_knockdown_start @ 0x8010D9CC */
 void pp_target_knockdown_start(u32 arg0)
 {
     PP_FRAME(_fp, 16);

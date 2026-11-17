@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : camera_blend_between
- *   ROM addr : 0x800BEE2C   size: 496 bytes   image: game (0x80086A50)
- *   subsystem: camera
- *   source   : SFRush2049-decomp/src/blob/camera_blend_between.c (byte-matched; lock src/blob/camera_blend_between.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/camera_blend_between.c (see docs/058). */
+/*
+ * camera_blend_between — lowers a factor when objects lie in front of a car.
+ *
+ * For each 64-byte object of the table at *0x80150F38 (count in 0x80150F80, minus
+ * the last) it takes the vector from the car position to the object, rotates it
+ * into the car frame, and skips it unless it is ahead (z between 0 and 225) and
+ * within 14 sideways. A z under 125 gives 0.75, up to 225 a value rising from
+ * 0.75 to 1.0 (z-dependent), and the smallest value is stored in *out.
+ *
+ * ROM: 0x800BEE2C (496 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_camera_blend_between(u32 car, u32 out);
 
-/* camera_blend_between @ 0x800BEE2C: mechanically ported by port.py */
+/* camera_blend_between @ 0x800BEE2C */
 void pp_camera_blend_between(u32 car, u32 out)
 {
     PP_FRAME(_fp, 24);

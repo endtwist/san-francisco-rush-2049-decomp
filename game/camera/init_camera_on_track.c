@@ -1,12 +1,16 @@
-/* wave-2 port (tools/port2/world/gen.py; transform port.py 1.1 (d2313233b2)).
- *   function : world_object_destroy   ROM addr : 0x800EB690   size: 636 bytes
- *   source   : cloud/work/tiny_A83/init_camera_on_track.c (NOT byte-matched; accepted on ROM-vs-C oracle identity)
- * Hand fixes go in game/camera/init_camera_on_track.c. */
+/*
+ * init_camera_on_track — chooses a fixed camera point ahead of a car on the track.
+ *
+ * Advances along the path from the car, picks a fixed camera point (from the
+ * table at 0x801108B0, or a random height) and calls the fixed-camera setup.
+ *
+ * ROM: 0x800EB690 (636 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_init_camera_on_track(u32 object);
 
-/* world_object_destroy @ 0x800EB690: mechanically ported by port.py */
+/* world_object_destroy @ 0x800EB690 */
 void pp_init_camera_on_track(u32 object)
 {
     PP_FRAME(_fp, 64);

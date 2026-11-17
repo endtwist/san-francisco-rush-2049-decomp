@@ -1,15 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : PrevMaxPath
- *   ROM addr : 0x800A11E4   size: 96 bytes   image: game (0x80086A50)
- *   subsystem: ai
- *   source   : SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/overlay_loader.c (byte-matched; lock src/blob/groups/codex_heap_release_a25/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/memory/game_load_overlay.c (see docs/058). */
+/*
+ * game_load_overlay — loads one overlay into its fixed RAM area, once.
+ *
+ * Arguments: dst, a name string pointer, end, bssEnd, romStart (unused),
+ * bssStart, the address of the loaded-flag byte and the ROM address of the
+ * compressed data. If the flag is already set it returns. Otherwise it reserves
+ * [dst, end) in the heap with heap_alloc_at, locks that block with
+ * audio_loop_control, inflates the ROM data to dst, zeroes [bssStart, bssEnd)
+ * and sets the flag.
+ *
+ * ROM: 0x800A11E4 (96 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_game_load_overlay(u32 dst, u32 _a_name, u32 end, u32 bssEnd, u32 romStart, u32 bssStart, u32 loaded, u32 rom);
 
-/* PrevMaxPath @ 0x800A11E4: mechanically ported by port.py */
+/* game_load_overlay @ 0x800A11E4 */
 void pp_game_load_overlay(u32 dst, u32 _a_name, u32 end, u32 bssEnd, u32 romStart, u32 bssStart, u32 loaded, u32 rom)
 {
     PP_FRAME(_fp, 8);
