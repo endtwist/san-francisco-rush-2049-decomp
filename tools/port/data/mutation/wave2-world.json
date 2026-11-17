@@ -215,7 +215,7 @@
 "sites_executed": 63,
 "sites_total": 66,
 "src": "game/objects/emitter_update.c",
-"src_sha": "45b5207181a1250fddf58827e81ae9ed946d3bf4ccc657998f79e891f20a14f7"
+"src_sha": "2d196964019e7bdd007c4e11a3140ed83a8a535c239dfd1565e3bf2aa7e26874"
 },
 "entity_anim_texture": {
 "code_lines": 45,
@@ -236,7 +236,7 @@
 "sites_executed": 82,
 "sites_total": 90,
 "src": "game/objects/entity_anim_texture.c",
-"src_sha": "9fc469dab6e427b1ff978ff9bd27d5c446f3d48c49c4a9eed821e6b28d7c8304"
+"src_sha": "35dee7e6e8edbe45fe3e7b17d6641024cdcacb4f6a99057ca6ba1846bf24bfdf"
 },
 "game_results_render": {
 "code_lines": 80,
@@ -467,7 +467,7 @@
 "sites_executed": 172,
 "sites_total": 176,
 "src": "game/camera/init_camera_on_track.c",
-"src_sha": "4a9c654dc473b4ef7819ae49933d3d104a3fdb595206336066bc97437443e291"
+"src_sha": "356d8b1c8b6c43669a788dae160d8f658e4f4844542df29f557ab646323441e6"
 },
 "obj_sound_update": {
 "code_lines": 57,
@@ -488,7 +488,7 @@
 "sites_executed": 49,
 "sites_total": 49,
 "src": "game/objects/obj_sound_update.c",
-"src_sha": "f9f7c71bd30305ba1897328b0da29c3c227611db0dbbcdc07a2bcdd158139137"
+"src_sha": "5d48ebd2cab5231f5a26ce1cfd19376467882e8596e68fd2ba6470ad0af4575b"
 },
 "object_bytes23_sum": {
 "code_lines": 7,
@@ -502,7 +502,7 @@
 "sites_executed": 1,
 "sites_total": 1,
 "src": "game/objects/object_bytes23_sum.c",
-"src_sha": "22cc60ae101af67d15b1d0e3c2f994a6abd89d6835476b838eeb437eab12d7f2"
+"src_sha": "02f08444c8a1303190ca6a8289153afe994dc43a8a909e5091917ffa11fc11c0"
 },
 "options_menu_anim": {
 "code_lines": 164,
@@ -584,7 +584,7 @@
 "sites_executed": 171,
 "sites_total": 171,
 "src": "game/objects/particle_lifetime_set.c",
-"src_sha": "1bd701a91545c1dd3035b7710b562d0a4d1cca97c28648b4bb5bc5b5572493a4"
+"src_sha": "1827fa985fc613359d571f53a7ae43e42f800782926f8ca3292bd7c2427095ab"
 },
 "particle_render": {
 "code_lines": 42,
@@ -605,7 +605,7 @@
 "sites_executed": 42,
 "sites_total": 42,
 "src": "game/objects/particle_render.c",
-"src_sha": "a8db5493b9079d5dc923fae58ff2d2cf5f4cf6cc6d58cc067eadc0865b41b330"
+"src_sha": "d68cce524d62b2f3b06da83fb2d7ca5735fb806c6f4a971908f0047b4b274955"
 },
 "pause_menu_draw": {
 "code_lines": 52,
@@ -939,6 +939,6 @@
 "sites_executed": 16,
 "sites_total": 16,
 "src": "game/camera/view_fog_set.c",
-"src_sha": "cb2ca11d7202a0ac1641edfe65459f96d54245f53261c469b997cd89735eabac"
+"src_sha": "50c96a94515a2aa2760b5f58b0b9d351e99fe6a3391d24032ef0df5e1f42ad5f"
 }
 }
