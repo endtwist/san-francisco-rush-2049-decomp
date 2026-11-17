@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : Input_SetAnalogBounds
- *   ROM addr : 0x80094E00   size: 136 bytes   image: game (0x80086A50)
- *   subsystem: input
- *   source   : SFRush2049-decomp/src/blob/Input_SetAnalogBounds.c (byte-matched; lock src/blob/Input_SetAnalogBounds.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/input/Input_SetAnalogBounds.c (see docs/058). */
+/*
+ * Input_SetAnalogBounds — sets the four rectangle bounds of a sprite slot.
+ *
+ * Slot arg0 of the sprite slot table (0x80140BF0): +0x18 = arg1, +0x1A = arg3, +0x1C = arg2, +0x1E = arg4. A negative
+ * argument selects a default: 0 for arg1 and arg3, the slot width (+0x12 or +0x10) minus 1 for arg2 and arg4.
+ *
+ * ROM: 0x80094E00 (136 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_Input_SetAnalogBounds(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-/* Input_SetAnalogBounds @ 0x80094E00: mechanically ported by port.py */
 void pp_Input_SetAnalogBounds(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
 {
     {

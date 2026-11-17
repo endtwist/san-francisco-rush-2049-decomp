@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : AnimateRadar
- *   ROM addr : 0x80108DA8   size: 408 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_80108DA8.c (byte-matched; lock src/blob/func_80108DA8.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/hud/AnimateRadar.c (see docs/058). */
+/*
+ * AnimateRadar — blit callback of the radar.
+ *
+ * Hidden when its index is beyond the player count, in the debug state, or when fewer than two players share the screen (0x801543CA), when
+ * the option 0x80156CE8 is off or the player's car is finished. When shown it is placed at the per-player anchor (0x80116028); with two or more
+ * players it is renamed to the texture at 0x80120E34 with alpha 96. It records the blit's width and height in 0x8011617C and 0x80116180.
+ *
+ * ROM: 0x80108DA8 (408 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_AnimateRadar(u32 node);
 
-/* AnimateRadar @ 0x80108DA8: mechanically ported by port.py */
 s32 pp_AnimateRadar(u32 node)
 {
     {

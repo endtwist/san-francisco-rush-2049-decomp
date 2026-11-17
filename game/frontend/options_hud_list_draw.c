@@ -1,15 +1,14 @@
-/* wave-2 ui (docs/040 A.2/B.4 behavioural identity; game/tests/oracle_ui/STATUS.md)
- *   function : options_hud_list_draw
- *   ROM addr : 0x8010A8D0   size: 1500 bytes   image: game
- *   source   : tools/port2/ui/wrap/options_hud_list_draw.c : options_hud_list_draw (attempt, slice)
- *   oracle   : PASS 4/4 differentials on game/tests/oracle_ui/test/cases.txt
- * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
- * hand override in game/frontend/). Do not edit: fix the override. */
+/*
+ * options_hud_list_draw — draws the list of HUD options.
+ *
+ * Projects the list anchor (0x80116CFC) with title_pos_calc and draws one row per HUD option (PLAYER ARROWS, LAP TIMES, TRACK MAP, RADAR and so on) with its value, using depth 0 and justify (0, 1).
+ *
+ * ROM: 0x8010A8D0 (1500 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_options_hud_list_draw(void);
 
-/* options_hud_list_draw @ 0x8010A8D0: mechanically ported by port.py */
 void pp_options_hud_list_draw(void)
 {
     PP_FRAME(_fp, 8);

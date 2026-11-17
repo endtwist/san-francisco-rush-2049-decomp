@@ -1,15 +1,14 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : set_text_rgba
- *   ROM addr : 0x800B7360   size: 132 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800B7360.c (byte-matched; lock src/blob/func_800B7360.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/set_text_rgba.c (see docs/058). */
+/*
+ * set_text_rgba — sets the current text colour.
+ *
+ * When any of the four bytes differs from the stored colour at 0x80149B48, stores the new colour and clears 0x8012E6D0.
+ *
+ * ROM: 0x800B7360 (132 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_set_text_rgba(u8 a, u8 b, u8 c, u8 d);
 
-/* set_text_rgba @ 0x800B7360: mechanically ported by port.py */
 void pp_set_text_rgba(u8 a, u8 b, u8 c, u8 d)
 {
     {

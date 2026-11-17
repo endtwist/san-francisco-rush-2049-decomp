@@ -1,15 +1,14 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : unl_car_unlocked
- *   ROM addr : 0x800F7620   size: 36 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800F7620.c (byte-matched; lock src/blob/func_800F7620.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/unlocks/unl_car_unlocked.c (see docs/058). */
+/*
+ * unl_car_unlocked — reads one player's "car unlocked" flag.
+ *
+ * Returns the byte at 0x80150E30 + row * 13 + col (13 cars per player).
+ *
+ * ROM: 0x800F7620 (36 bytes)
+ */
 #include "pp_rt.h"
 
 s8 pp_unl_car_unlocked(s32 row, s32 col);
 
-/* unl_car_unlocked @ 0x800F7620: mechanically ported by port.py */
 s8 pp_unl_car_unlocked(s32 row, s32 col)
 {
     {

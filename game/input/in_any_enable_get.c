@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : in_any_enable_get
- *   ROM addr : 0x800DDF28   size: 132 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800DDF28.c (byte-matched; lock src/blob/func_800DDF28.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/input/in_any_enable_get.c (see docs/058). */
+/*
+ * in_any_enable_get — reads the per-port "contributes to the ANY pad words" enable.
+ *
+ * With a port number returns the s8 at 0x80149B64 + port. With -1 returns 1 only if all four ports' flags are set,
+ * otherwise 0.
+ *
+ * ROM: 0x800DDF28 (132 bytes)
+ */
 #include "pp_rt.h"
 
 s8 pp_in_any_enable_get(s32 arg0);
 
-/* in_any_enable_get @ 0x800DDF28: mechanically ported by port.py */
 s8 pp_in_any_enable_get(s32 arg0)
 {
     {

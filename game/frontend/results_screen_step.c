@@ -1,12 +1,15 @@
-/* wave-2 port (tools/port2/world/gen.py; transform port.py 1.1 (d2313233b2)).
- *   function : billboard_render   ROM addr : 0x800F64D4   size: 976 bytes
- *   source   : cloud/work/ipa-groups/billboard_render/br.c (NOT byte-matched; accepted on ROM-vs-C oracle identity)
- * Hand fixes go in game/frontend/results_screen_step.c. */
+/*
+ * results_screen_step — per-frame step of the post-race screens.
+ *
+ * On the first frame (0x801148A4 == 0) it runs results_flow_update, pak_note_scan(1, 0) and visual_objects_update. With the abort flag (0x80157244) set it goes to mode 0. Otherwise it switches on the screen state
+ * (0x80140B20): it calls results_standings_text, unlocks_msg_update and GetHighScoreName, and changes mode with results_screen_mode_set; it also uses deadlines (viDeadlinePassed) and button presses.
+ *
+ * ROM: 0x800F64D4 (976 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_results_screen_step(void);
 
-/* billboard_render @ 0x800F64D4: mechanically ported by port.py */
 void pp_results_screen_step(void)
 {
     {

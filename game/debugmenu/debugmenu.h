@@ -1,17 +1,14 @@
-/* ============================================================================
- * game/debugmenu — MAIN MENU hidden entries (WEB SITE / CHEATS / DEBUG /
- * PATH EDITOR / EXIT GAME), the main-menu cheat-code detector, and the hidden
- * build stamp on the MIDWAY legal screen. Doc: docs/055-debug-menu-path-editor.md
+/*
+ * debugmenu — declarations and RDRAM layout of the main menu and its hidden entries.
  *
- * All functions are decompiled from the ROM (ovl1 = raw deflate @ ROM
- * 0xB5C534, loaded at 0x8038A400; main segment) and validated by
- * test/dm_diff.c against the ROM's own machine code (mipsi oracle) on
- * emulator RDRAM dumps, plus an emulator-trace replay (see STATUS.md).
+ * Addresses of the game-state words, the combined pad words, the menu item table and item records (10 items of 0x3C bytes), the
+ * selection and action words, the cheat sequence state (22 sequences of 0xA4 bytes), the build date and time strings and the
+ * format "Built %s %s", the main-menu item enum, the game button bits, the dm_call_hook seam for callees of other subsystems,
+ * and the prototypes of the dm_* functions in debugmenu.c. dm_item_mask and dm_cheat_seq_decode are helpers for hosts, not ROM
+ * functions.
  *
- * Calls to functions outside this subsystem go through dm_call_hook (below),
- * keyed by ROM address. The default hook is a loud stub (GC_STUB), so a host
- * that has not wired a callee sees it printed once.
- * ==========================================================================*/
+ * ROM: none (C helper)
+ */
 #ifndef GAMECORE_DEBUGMENU_H
 #define GAMECORE_DEBUGMENU_H
 
@@ -21,7 +18,7 @@
 extern "C" {
 #endif
 
-/* ---- RDRAM addresses (all verified in docs/055) ------------------------- */
+/* ---- RDRAM addresses (all verified against RDRAM dumps) ------------------------- */
 #define DM_GSTATE        0x801174B4u /* u32 current game state (one bit) */
 #define DM_GSTATE_NEXT   0x801174B8u /* u32 next game state */
 #define DM_GSTATE_LATCH  0x801174BCu /* u32 state-entry latch */

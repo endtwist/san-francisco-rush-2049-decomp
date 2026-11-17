@@ -1,12 +1,16 @@
-/* wave-2 port (tools/port2/world/gen.py; transform port.py 1.1 (d2313233b2)).
- *   function : hud_laptime_box_anim   ROM addr : 0x80108154   size: 896 bytes
- *   source   : cloud/work/registered-heads/seeds/hud_laptime_box_anim/group.c (NOT byte-matched; accepted on ROM-vs-C oracle identity)
- * Hand fixes go in game/hud/hud_laptime_box_anim.c. */
+/*
+ * hud_laptime_box_anim — blit callback of the lap-time box.
+ *
+ * Its player index is at +0x2C. Hidden when the index is beyond the player count (also clearing +0x28), when game state bit 8 is set, the clock is off
+ * (0x8015723C), the player's lap counter (0x80142740 + 4 * index) is 0 or the player's car is finished; each change of the hide byte calls UpdateBlit.
+ * When shown it sizes and places the box for the player.
+ *
+ * ROM: 0x80108154 (896 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_hud_laptime_box_anim(u32 arg0);
 
-/* hud_laptime_box_anim @ 0x80108154: mechanically ported by port.py */
 s32 pp_hud_laptime_box_anim(u32 arg0)
 {
     {

@@ -1,17 +1,11 @@
-/* OVERRIDE (hand decompilation) — wave2/loop.
- *   function : results_standings_text   ROM addr 0x800F0914   size 1584 bytes
- *   source   : written by hand from the ROM disassembly (tools/port2/loop/mdis2.py
- *              results_standings_text); no C existed anywhere (decomp src/, cloud/, work/).
- *   what     : results/standings table text — for the 5 rows at 0x80143F20 (10 bytes
- *              each) pick a name pointer (0x80143FE0[i]) and format a m:ss.mmm time
- *              with func_80004990 (sprintf-like; formats at 0x8012060C/0x8012061C);
- *              rows without an entry (-1) get a random name (table 0x801147C8, 55
- *              entries) and a random time; then refresh the title box 0x80149778.
- *   FPU      : IDO float->unsigned sequence (cvt.w.s under RM=toward-zero, Invalid
- *              -> bias by 2^31, negative -> 0xFFFFFFFF) as w2_f2u(); all arithmetic
- *              single precision (mul.s/div.s/add.s).
- *   IPA      : slot_state_setup (0x800B4200) takes its argument in $s2.
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
+/*
+ * results_standings_text — fills the standings table text of the results screen.
+ *
+ * For the 5 rows at 0x80143F20 (10 bytes each) it picks the name pointer (0x80143FE0[i]) and formats a m:ss.mmm time with sprintf (formats at 0x8012060C and 0x8012061C). Rows without an entry (-1) get a random
+ * name (table 0x801147C8, 55 entries) and a random time. It then refreshes the title box 0x80149778.
+ *
+ * ROM: 0x800F0914 (1584 bytes)
+ */
 #include "pp_rt.h"
 
 /* IDO cvt.w.s-based float -> u32 (see header) */

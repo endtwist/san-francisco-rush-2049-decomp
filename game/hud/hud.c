@@ -1,11 +1,14 @@
-/* ============================================================================
- * game/hud/hud.c — hand decomp of three Rush 2049 race-HUD callbacks.
- * Source: gamecode.bin disassembly (/tmp/m64ctl/mipsdis.py). Validation
- * artifacts: game/hud/test.sh —
- *   minimap: byte-exact 64x64x4bpp texture vs RDRAM (Track 1 and Track 4 dumps)
- *   speedo / clock: every text-system call (font, width query, colour,
- *   draw_text x/y/string, depth) vs an exec-breakpoint trace over 361 frames.
- * ==========================================================================*/
+/*
+ * hud — hand-written versions of three race-HUD callbacks.
+ *
+ * hud_speedo_digits draws the speed as three digits plus the MPH or KPH label; hud_elapsed_time draws the race clock as MM:SS.hh; hud_minimap_raster
+ * rasterises the street-network points into the element's 64x64 4-bit minimap texture. Text goes through a HudTextSink supplied by the caller;
+ * hud_speed_digits and hud_clock_chars are the pure formatting helpers. All run on the RDRAM mirror.
+ *
+ * ROM: 0x800EF8F4 (1460 bytes)  hud_speedo_digits
+ * ROM: 0x8010761C (1232 bytes)  hud_elapsed_time
+ * ROM: 0x80109468 (1528 bytes)  hud_minimap_raster
+ */
 #include "hud.h"
 
 /* MIPS div: quotient truncates toward zero (same as C99 '/') */

@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : GetHighScoreName
- *   ROM addr : 0x800F207C   size: 1684 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/frontier/dot_billboard_context_20261005/group/GetHighScoreName.c:GetHighScoreName (attempt candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/frontend/GetHighScoreName.c. */
+/*
+ * GetHighScoreName — one player's high-score name entry.
+ *
+ * Reads the player's controller words (repeat 0x80149784, pressed 0x8015694C) to move through the letter grid and edit the name in the entry buffers (0x80143A50, 0x80144010, 0x801424F0, 0x80144C40), with the
+ * usual sounds, and checks the name with FilterBadChars; the entry times out when the deadline passes. When it is accepted the name is added to the name table (name_table_find_or_add).
+ *
+ * ROM: 0x800F207C (1684 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_GetHighScoreName(s32 player);
 
-/* GetHighScoreName @ 0x800F207C: mechanically ported by port.py */
 void pp_GetHighScoreName(s32 player)
 {
     {

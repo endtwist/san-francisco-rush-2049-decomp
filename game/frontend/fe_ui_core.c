@@ -1,8 +1,14 @@
-/* ============================================================================
- * Core-gamecode UI helpers used by every front-end draw function (main
- * segment). T1 hand ports, validated by running them in the differential
- * harness both standalone and inside the draw functions that call them.
- * ==========================================================================*/
+/*
+ * fe_ui_core — hand ports of two main-segment UI helpers used by every front-end draw function.
+ *
+ * fe_mtx3_mul_vec_800A61B0 (mtx3_mul_vec) computes out = M * v for a 3x3 row-major f32 matrix, adding in the ROM's order. fe_title_pos_calc_800A6244
+ * (title_pos_calc) projects a 3D UI node to screen space: a0 is the screen index (record 0x8017A510 + 0x48 * i), a1 the node vector, a2 the graphics state
+ * (camera matrix +0x00, camera position +0x24), a3 an optional camera-space output, and the first stack argument receives the s16 screen x, y, clamped to s16 with
+ * the limits -32768.0 and the floats at 0x80123BD4 / 0x80123BD8.
+ *
+ * ROM: 0x800A61B0 (148 bytes)  mtx3_mul_vec
+ * ROM: 0x800A6244 (448 bytes)  title_pos_calc
+ */
 #include "fe_native.h"
 
 /* mtx3_mul_vec — 0x800A61B0 (main, 148 B, leaf).

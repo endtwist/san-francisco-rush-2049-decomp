@@ -1,15 +1,14 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : pad_stick_scale
- *   ROM addr : 0x800C9590   size: 76 bytes   image: game (0x80086A50)
- *   subsystem: input
- *   source   : SFRush2049-decomp/src/blob/groups/controller_poll/group.c (byte-matched; lock src/blob/groups/controller_poll/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/input/pad_stick_scale.c (see docs/058). */
+/*
+ * pad_stick_scale — scales a raw stick reading to a range.
+ *
+ * Returns raw * range / calib clamped to -range..range.
+ *
+ * ROM: 0x800C9590 (76 bytes)
+ */
 #include "pp_rt.h"
 
 f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw);
 
-/* pad_stick_scale @ 0x800C9590: mechanically ported by port.py */
 f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw)
 {
     {

@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : menu_confirm_dialog
- *   ROM addr : 0x800CD544   size: 412 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/menu_confirm_dialog.c (byte-matched; lock src/blob/menu_confirm_dialog.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/menu_confirm_dialog.c (see docs/058). */
+/*
+ * menu_confirm_dialog — erases a profile's saved data and writes it to the pak.
+ *
+ * Loads the profile (profile_load; returns 0 if that fails), clears six regions of its record (140, 1292, 1548, 1644, 1668 and 1780 bytes in, of 1152, 256, 96, 24, 112 and 76 bytes), marking
+ * each as changed for the pak note, then flushes the note. Returns 0 if the flush fails, otherwise raises the audio priority of the handle, flushes the pak port and returns 1.
+ *
+ * ROM: 0x800CD544 (412 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_menu_confirm_dialog(u32 arg0);
 
-/* menu_confirm_dialog @ 0x800CD544: mechanically ported by port.py */
 s32 pp_menu_confirm_dialog(u32 arg0)
 {
     {

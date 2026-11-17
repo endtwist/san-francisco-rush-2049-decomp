@@ -1,16 +1,16 @@
-/* wave-2 ui (docs/040 A.2/B.4 behavioural identity; game/tests/oracle_ui/STATUS.md)
- *   function : object_create
- *   ROM addr : 0x800B42F0   size: 112 bytes   image: game
- *   source   : SFRush2049-decomp/src/blob/groups/credits_scroll_grp/gr3_b.c : object_create (draft_c, whole)
- *   oracle   : PASS 31/31 differentials on game/tests/oracle_ui/test/cases.txt
- * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
- * hand override in game/frontend/). Do not edit: fix the override. */
+/*
+ * font_size_set — selects a font under the text lock.
+ *
+ * Takes the lock queue 0x801461D0, calls text_font_set with sel, releases the lock and returns the previous font.
+ *
+ * ROM: 0x800B42F0 (112 bytes)
+ */
 #include "pp_rt.h"
 
 static s32 pp_text_font_set(s32 selection);
 s32 pp_font_size_set(s32 sel);
 
-static /* slot_state_setup @ 0x800B4200: mechanically ported by port.py */
+static
 s32 pp_text_font_set(s32 selection)
 {
     {
@@ -37,7 +37,6 @@ s32 pp_text_font_set(s32 selection)
     }
 }
 
-/* object_create @ 0x800B42F0: mechanically ported by port.py */
 s32 pp_font_size_set(s32 sel)
 {
     {

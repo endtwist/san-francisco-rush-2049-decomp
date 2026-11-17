@@ -1,12 +1,15 @@
-/* wave-2 port (tools/port2/world/gen.py; transform port.py 1.1 (d2313233b2)).
- *   function : results_cell_box_draw   ROM addr : 0x80100D5C   size: 252 bytes
- *   source   : cloud/work/registered-heads/seeds/results_stunts_table_draw/group.c (NOT byte-matched; accepted on ROM-vs-C oracle identity)
- * Hand fixes go in game/frontend/results_cell_box_draw.c. */
+/*
+ * results_cell_box_draw — appends the display-list commands that draw one filled results cell.
+ *
+ * Writes RDP commands to the 2D list (cursor 0x80149438): pipe sync, a fill-mode setup and a fill colour taken from the four bytes at arg2 (r, g, b, a), then the rectangle fill; the draw-mode cache
+ * 0x8014A248 is reset afterwards.
+ *
+ * ROM: 0x80100D5C (252 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_results_cell_box_draw(s32 ipa_t1, s32 ipa_t2, u32 arg2, s32 ipa_t3, s32 ipa_t4);
 
-/* results_cell_box_draw @ 0x80100D5C: mechanically ported by port.py */
 void pp_results_cell_box_draw(s32 ipa_t1, s32 ipa_t2, u32 arg2, s32 ipa_t3, s32 ipa_t4)
 {
     {

@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : sound_control
- *   ROM addr : 0x800B37E8   size: 468 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/sound_control.c (byte-matched; lock src/blob/sound_control.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/hud/NewMultiBlit.c (see docs/058). */
+/*
+ * NewMultiBlit — creates a chain of blits from a table of descriptors.
+ *
+ * mblit points at nblits 36-byte descriptors (texture name, offset, width, height, crop, alpha, depth, animation function and id). For each
+ * one it makes a blit with NewBlit at (ulx + offset), copies the alpha, depth, crop and size fields, and, when an animation function is
+ * given, stores it and its id; a procedurally drawn blit (name -1) uses the function as its image, otherwise the function is called once
+ * and the whole chain is removed if it returns 0. The blits are linked through +60; the first is returned.
+ *
+ * ROM: 0x800B37E8 (468 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_NewMultiBlit(s16 ulx, s16 uly, u32 mblit, s16 nblits);
 
-/* sound_control @ 0x800B37E8: mechanically ported by port.py */
 u32 pp_NewMultiBlit(s16 ulx, s16 uly, u32 mblit, s16 nblits)
 {
     {

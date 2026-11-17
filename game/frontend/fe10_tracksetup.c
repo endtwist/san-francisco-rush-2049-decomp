@@ -1,54 +1,15 @@
-/* game/frontend/fe10_tracksetup.c — front-end overlay (image A): the
- * SELECT TRACK set-up 0x8038DFEC and its overlay callees, hand-ported 1:1 from
- * the ROM disassembly (tools/playable/mdis.py ADDR fn --dump
- * game/frontend/fixtures/track.bin.gz), lane fe10 (docs/076). Every ROM
- * store and call is kept, in ROM order; every value is read from the mirror
- * (no ROM data compiled in; float constants built by lui are code). Registered
- * for image A (origin 'A') via fe10_tracksetup_entries[] (game/frontend/
- * fe10_adapters.c); boot_overlay_install() routes it.
+/*
+ * fe10_tracksetup — set-up of the SELECT TRACK screen.
  *
- * Functions:
- *   0x8038DFEC fe_track_setup (void)        set-up, called by 0x8038E5DC while
- *                                           s8 0x803B7CD4 == 0
- *   0x8038B834 fe_track_venue_ok (venue)    venue accepted in this game mode
- *   0x8038ACB0 fe_track_row_ok (k)          option row k shown (ROM: k in a1,
- *                                           a0 is not read; callers' IPA map
- *                                           "8038ACB0=a1")
- *   0x8038C93C fe_track_screen_objects ()   the 48 screen-record objects + the
- *                                           fixed texts / matrices
- *   0x8038CD14 fe_track_venue_models ()     the carousel's venue models / track
- *                                           outline display lists
+ * fe_track_setup builds the screen: it checks which venues and tracks are offered (fe_track_venue_ok, fe_track_row_ok), creates the screen objects (fe_track_screen_objects) and the venue models (fe_track_venue_models)
+ * and sets the screen words, cursors and sounds from the race options and the player count.
  *
- * Data (overlay .data/.bss, read from the mirror):
- *   0x803B6AF0  s32 string ids, indexed by screen-record +0
- *   0x803B6B14..0x803B7714  48 0x40-byte screen records (+0 kind, +4 object
- *               handle (-1 none), +0xC 0x24-byte matrix)
- *   0x803B7714 / 0x803B7718  s32 flags (= 1 by 0x8038C93C)
- *   0x803B77D4  s32 [mode][21] row shown defaults (0x54 bytes per game mode)
- *   0x803B7A20  f32 per venue (camera x)    0x803B7A6C sound-control record
- *   0x803B7CD0  sound handle                0x803B7CD4 s8 set up
- *   0x803B8314  s8 [venue] venue available
- *   0x803B8394  s32 (copied to the 0x8038C93C frame, its sp + 0x44)
- *   0x803B9264 / 74 / 7C / 80  text records (0x800B24EC)
- *   0x803B930C..0x803B9328  f32 scale / position constants
- *   0x803AF980  s32 (0: row 1 hidden)
- *   0x803BA220 / 0x803BA222  s16 angle (+ (s8 0x80142726 ? 5 x : 1), mod 0x800) / 0
- *   0x803BA84E  s16 venue shown             0x803BA852 s16 venue count (19)
- *   0x803BA856  s16 index of the venue among the accepted ones
- *   0x803BA85A  s16 cursor row              0x803BA878 s16 first visible row
- *   0x803BA898  s16 row count               0x803BA8B0 s16 row kind [row]
- *   0x803BA910  s8                           0x803BA918 0x18-byte venue carousel
- *               records [accepted index] (+0 s8 venue, +4/+0x10 f32 x, +8 f32
- *               -5.0, +0xC f32 0, +0x14 s8 slot relative to the selection)
- *   0x803BAC78  s32 (-1)   0x803BAC90 s32 venue (copy)   0x803BACCC f32 (0)
- *   0x803BAE10  f32 x3 camera (0, venue x - 5.0, 0)
- * Globals: 0x8014A110 s32 game mode, 0x8014A108 s16 players, 0x8014A118 +
- * 0x4C p player records (+0x48 profile), 0x8014978C s8 venue, 0x80146108 race
- * options (+0x15..+0x28), 0x8014611D the 20 option bytes, 0x80156994 s8
- * attract, 0x80154628 s8 / 0x801543D8 5-byte rows (CIRCUIT venue),
- * 0x80140BDC u8 language, 0x80142726 s8.
- *
- * fe10-mutate targets: tracksetup,tracksetup_venue_ok,tracksetup_row_ok,tracksetup_objects,tracksetup_models ; funcs: fe_track_venue_ok,fe_track_row_ok,fe_track_screen_objects,fe_track_setup,lang1,venue_ok,row_ok,arena_objects,copy16,glyph18,alloc,ribbon,fe_track_venue_models */
+ * ROM: 0x8038DFEC (1520 bytes)  fe_track_setup
+ * ROM: 0x8038B834 (252 bytes)  fe_track_venue_ok
+ * ROM: 0x8038ACB0 (416 bytes)  fe_track_row_ok
+ * ROM: 0x8038CD14 (4824 bytes)  fe_track_venue_models
+ * ROM: 0x8038C93C (936 bytes)  fe_track_screen_objects
+ */
 #include "runtime/pp_rt.h"
 #include <string.h>
 #include <math.h>
@@ -774,8 +735,8 @@ void fe_track_setup(void)
     /* 0x800B37E8 spills its a1 (0) into this frame's home slot sp + 4 (sw a1, 0x44 / sh, frame 0x40).
      * That word is the slot 0x8038A820 reads its alpha byte from later in the frame
      * (fe10_track.c stack_residue()): on the set-up frame the ROM's residue is this 0
-     * (docs/081 D5: sbs race1p frame 327, byte 0x802F114F; emulator watch of the
-     * game-thread slot 0x80031C4C, docs/076 sec. 11). A C callee has no ROM frame,
+     * (seen at race1p frame 327, byte 0x802F114F, and by watching the
+     * game-thread slot 0x80031C4C). A C callee has no ROM frame,
      * so the spill is mirrored here. */
     pp_st_u32(fp + 4, 0);
 

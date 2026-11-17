@@ -1,18 +1,11 @@
-/* OVERRIDE (hand decompilation) — wave2/loop.
- *   function : game_results_exit   ROM addr 0x800FFDE8   size 1916 bytes
- *   source   : written by hand from the ROM disassembly (tools/port2/loop/mdis2.py
- *              game_results_exit); the only candidate
- *              (work/game/race/game_results_exit/base.c) is an empty body.
- *   args     : the player index is NOT in $a0: the ROM reads it as a byte from the
- *              caller's outgoing-arg slot (lb 0x223($sp) after a 0x220 frame = low
- *              byte of the BE word at entry sp+0; tools/port2/loop/argmaps.txt
- *              `game_results_exit sp+0`). C parameter = that word; player = (s8).
- *   what     : per-player results overlay: name/position text (race_position_update
- *              + state_utility), then either the "continue" prompt
- *              (camera_auto_follow) or the 12-row split-time table (rows filtered by
- *              their f32 at +8, scaled x positions through brake_light_update).
- *   IPA      : slot_state_setup (0x800B4200) takes its argument in $s2.
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
+/*
+ * game_results_exit — draws one player's results overlay.
+ *
+ * The player index is read as a byte from the caller's outgoing argument slot (sp+0). It draws the name and position text (race_position_update), then either the "continue" prompt (box drawn with
+ * camera_auto_follow) or the 12-row split-time table, with rows filtered by the float at +8 of each row and x positions scaled through title_pos_calc.
+ *
+ * ROM: 0x800FFDE8 (1916 bytes)
+ */
 #include "pp_rt.h"
 
 #define W2_NP 0x80151AD0u

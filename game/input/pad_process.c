@@ -1,27 +1,15 @@
-/* game/input/pad_process.c — HAND FIX of the chosen draft (wave-2 ui).
- *   ROM addr : 0x800E7134   size: 676 bytes (per-frame controller read: 4 pads -> stick bytes,
- *              button words, analog floats)
- *   started from: gen/pad_process.c (SFRush2049-decomp src/blob/groups/controller_poll/group.c,
- *              draft_c, whole), ONE fix:
- *   fix      : the per-pad analog float pair. ROM: t3 = 0x80140620 (0x800E7198/0x800E71A8); per pad
- *              0x800E7364 swc1 f0,0(t3) (x = pad_stick_scale(1, calib[0], raw[0])), then
- *              0x800E7398 addiu t3,t3,8 and, in the bne delay slot, 0x800E73A0 swc1 f0,-4(t3)
- *              (y = pad_stick_scale(1, calib[1], raw[1])): pad i writes 0x80140620+8i (x) and +4 (y).
- *              The draft wrote every x to 0x80140620 / 0x80140624 and only the last pad's y once
- *              after the loop, so pads 2-4's analog values were never stored (and pad 1's y was
- *              overwritten by pad 2's x). Evidence: harvest10 walls (docs/080 sec 6) entry captures
- *              walls_carcar / walls_4p_v14 with 2-4 pads: REF writes 0x80140628/30/38, port 0.
- *   fix 2  : (batch 15 lane G, docs/109) the y-axis auto-calibration. ROM 0x800E72D8..0x800E731C reads the
- *              y range byte a1+1 (`lb t9,1(a1)`, `lb t7,1(a1)`), compares it with the y stick byte and
- *              increments a1+1 (`sb t8,1(a1)`). The draft compared with and incremented the X range byte
- *              a1+0, so a stick y beyond the calibrated range widened the x range instead. Evidence:
- *              designed line (wave2/ui cases_gate_harvest_b15gd.txt: pad 0 connected, x 127 / y -100 on
- *              battle_k1): the oracle failed with 2 bytes differing at 0x80149AF8 (both range bytes); fixed,
- *              the line passes.
- *   fix 3  : (batch 15 lane G3, docs/113) the static copy of input_init it calls: the bit-pattern wait
- *              compares the BYTE 0x80111950 with 128 (ROM 0x800E7100 lbu / 0x800E7114 beql), not the word
- *              (same fix as overrides/input_init.c).
- * Copied to gen/ by tools/port2/ui/choose.py (overrides win). */
+/*
+ * pad_process — per-frame processing of the four pads' raw state.
+ *
+ * For each port: a disconnected pad zeroes its raw sticks and resets its calibration range to 70; a connected pad copies its
+ * stick bytes, optionally turns the stick into d-pad bits (beyond -56 / +57, when 0x80149B74[port] is set), resets the range
+ * on the reset bit (0x40000), and widens each axis range by 1 (up to 127) while the stick exceeds it. It stores the held word
+ * (0x8013FED0), the newly pressed word (0x801403C0), adds those presses to the latch (0x80149B10), keeps the previous word
+ * (0x80149B30) and writes the normalised stick floats (0x80140620, x then y per port). The file carries static copies of
+ * input_init, controller_poll and pad_stick_scale.
+ *
+ * ROM: 0x800E7134 (676 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_controller_poll(void);
@@ -31,7 +19,7 @@ void pp_pad_process(void);
 static void pp_player_mode_set(s32 player, s32 value);
 static void pp_player_state_set(s32 player, s32 value);
 
-static /* controller_poll @ 0x800C95DC: mechanically ported by port.py */
+static
 void pp_controller_poll(void)
 {
     {
@@ -115,7 +103,7 @@ void pp_controller_poll(void)
     }
 }
 
-static /* pad_stick_scale @ 0x800C9590: mechanically ported by port.py */
+static
 f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw)
 {
     {
@@ -134,7 +122,7 @@ f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw)
     }
 }
 
-static /* input_init @ 0x800E7038: mechanically ported by port.py */
+static
 void pp_input_init(void)
 {
     {
@@ -170,7 +158,6 @@ void pp_input_init(void)
     }
 }
 
-/* pad_process @ 0x800E7134: mechanically ported by port.py */
 void pp_pad_process(void)
 {
     {
@@ -279,7 +266,7 @@ PPRet pp_thunk_pad_process(const PPArg *a)
 }
 const PPPortInfo pp_info_pad_process = { "pad_process", 0x800E7134u, "", 'v', 32, pp_thunk_pad_process, 'g' };
 
-static /* player_mode_set @ 0x800C84C0: mechanically ported by port.py */
+static
 void pp_player_mode_set(s32 player, s32 value)
 {
     {
@@ -299,7 +286,7 @@ void pp_player_mode_set(s32 player, s32 value)
     }
 }
 
-static /* player_state_set @ 0x800C9158: mechanically ported by port.py */
+static
 void pp_player_state_set(s32 player, s32 value)
 {
     {

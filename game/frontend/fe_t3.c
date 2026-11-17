@@ -1,4 +1,12 @@
-/* T3 runtime: calls between T3 (translated) code, T1 ports and fe_ext. */
+/*
+ * fe_t3 — call glue between translated code, hand ports and external calls.
+ *
+ * fe_t3_find looks an address up in fe_t3_table (fe_t3_gen.c). fe_t3_call, used by translated code, calls a ROM address: a native port first (when allowed by the filter), then a translated function
+ * sharing the register file, otherwise fe_ext with the argument registers packed into an FeCall. fe_t3_enter is the entry from a hand port: it builds a register file from an FeCall, runs the translated
+ * function and returns v0 and f0. fe_t3_fatal reports an unsupported situation.
+ *
+ * ROM: none (C helper)
+ */
 #include "fe_cpu.h"
 #include <stdio.h>
 

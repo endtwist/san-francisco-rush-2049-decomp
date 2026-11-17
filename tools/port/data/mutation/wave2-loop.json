@@ -18,7 +18,7 @@
 "sites_executed": 48,
 "sites_total": 48,
 "src": "game/hud/AnimateShifter.c",
-"src_sha": "9c5141f9da4c70f9558a3aecebc3ee4286f308b7a77edaf360ebc2cc9c49fef2"
+"src_sha": "5140a3a62b29497bf19e151714ca23ee459ae707069909e4cd03f455523c9f58"
 },
 "AnimateTraffic": {
 "code_lines": 64,
@@ -39,7 +39,7 @@
 "sites_executed": 195,
 "sites_total": 197,
 "src": "game/hud/AnimateTraffic.c",
-"src_sha": "a8e89e0276ebc7e45120e3f06b534f8fb1c7028a66277f214f8fb486def969ba"
+"src_sha": "68425d1980f9afcf89e21481f4062e90457140ade9305bb9c729485ede5eafd1"
 },
 "GetHighScoreName": {
 "code_lines": 157,
@@ -60,7 +60,7 @@
 "sites_executed": 311,
 "sites_total": 311,
 "src": "game/frontend/GetHighScoreName.c",
-"src_sha": "b17d3ffd871cddf91820ca6e4c3b7b61ccce6b74f88053dd75623af3a09b0d6b"
+"src_sha": "92f4d25a34a9e22875eb765c8fb0851a28a85b7d89f8edff8a7d94b0a06824bc"
 },
 "RaceStateMachine_Update": {
 "code_lines": 158,
@@ -102,7 +102,7 @@
 "sites_executed": 50,
 "sites_total": 50,
 "src": "game/hud/ZOID_AddBlit.c",
-"src_sha": "dffb0a364877ba350ddf56c0afe39212825b52bfc79341a5fa9f5655caf46dd6"
+"src_sha": "bf17fd8bf4b62e76dc99d884510eb8696851cca142ac7c0177310c00811f78bc"
 },
 "attract_demo_race": {
 "code_lines": 49,
@@ -123,7 +123,7 @@
 "sites_executed": 12,
 "sites_total": 13,
 "src": "game/frontend/attract_demo_race.c",
-"src_sha": "8afbf3eb4d0ed1cc362bf766609ee0410ae02ccecca27473c37c6e6e93fbe8c3"
+"src_sha": "19abbc5514a0653a98eb40cfd5ae618b3f52b43868b21372ab9c9429ea0f2b31"
 },
 "attract_text_draw": {
 "code_lines": 35,
@@ -144,7 +144,7 @@
 "sites_executed": 22,
 "sites_total": 22,
 "src": "game/frontend/attract_text_draw.c",
-"src_sha": "86c8e8e4567e036c535a310a767b8d5642136511b124fbc38277102c7d516d1f"
+"src_sha": "89971418df288ab698f9032e95b664f4d233ee7890b09dc68f4e931d6ae31f89"
 },
 "audio_options_anim": {
 "code_lines": 88,
@@ -330,7 +330,7 @@
 "sites_executed": 108,
 "sites_total": 108,
 "src": "game/frontend/game_results_exit.c",
-"src_sha": "acfa18c620ccb894bf098bb849c0c61fe6f0d878a35490c4114389a609f822f5"
+"src_sha": "928501d1acaa74d12225891bf112dccc4552c98a8e9db9a192994cf89280d9d0"
 },
 "game_results_update": {
 "code_lines": 81,
@@ -351,7 +351,7 @@
 "sites_executed": 54,
 "sites_total": 54,
 "src": "game/frontend/game_results_update.c",
-"src_sha": "b02a50fa4ea47b205924a51bc332067a0f608dab8babe8185898697679ac3aaa"
+"src_sha": "ad344b60e7c0139083b7268049ee8f9b84ca3bbff276347aa7b4e6a75fa46e5b"
 },
 "ghost_record_match": {
 "code_lines": 53,
@@ -414,7 +414,7 @@
 "sites_executed": 33,
 "sites_total": 34,
 "src": "game/hud/hud_player_name_anim.c",
-"src_sha": "add5beffbbebebea451204918bdc3c97602f70da218c55d9c93a51128003e5f4"
+"src_sha": "9465e819ba766a91bad2295b3bfa890bddba20b9e61e01175a94d7cb0c65047d"
 },
 "hud_rumble_insert_prompt": {
 "code_lines": 100,
@@ -435,7 +435,7 @@
 "sites_executed": 55,
 "sites_total": 55,
 "src": "game/hud/hud_rumble_insert_prompt.c",
-"src_sha": "409c4cb8e4b24de02141aa6ba61a2815c79fa84be4e1673a6b8841b6a4773be3"
+"src_sha": "c863b544d110c910ec51f59a79e42ca61d9de4bde8b8f88ffda1b728ddd419d4"
 },
 "init_state_continue": {
 "code_lines": 79,
@@ -519,7 +519,7 @@
 "sites_executed": 163,
 "sites_total": 163,
 "src": "game/frontend/options_defaults_init.c",
-"src_sha": "753c0f66e12e6701a6d7625a0fb2eec0eedcff89ced742eb6c5f0bf8ebdf5ab8"
+"src_sha": "3445f2ea01a6a3f19bc6ca9f2eba2fa5b17e851dbe7a9017ab1012582ea81743"
 },
 "options_menu_input": {
 "code_lines": 87,
@@ -540,7 +540,7 @@
 "sites_executed": 60,
 "sites_total": 60,
 "src": "game/frontend/options_menu_input.c",
-"src_sha": "826d2c410e8eb700dbc32f99d1d726b735f808d6b42c32dcfb74ac5d91258508"
+"src_sha": "8f0d7f53d2447bc195a29c0e4bf35de59f37320c7f6b3ffc4270566eee1b1321"
 },
 "options_menu_leave": {
 "code_lines": 39,
@@ -561,7 +561,7 @@
 "sites_executed": 10,
 "sites_total": 10,
 "src": "game/frontend/options_menu_leave.c",
-"src_sha": "34ea70c8dd7208517c02b8f9cc041960fa4cea9ad6df8b6ae5bf1f5776c07ca7"
+"src_sha": "037dac08092c3183e936e14af76ba98517615f49722d0f9bc01804a8182ab19a"
 },
 "options_row_draw": {
 "code_lines": 17,
@@ -581,7 +581,7 @@
 "sites_executed": 7,
 "sites_total": 7,
 "src": "game/frontend/options_row_draw.c",
-"src_sha": "3599d2d0b3721a02a4d42537c64966b8e338dcdb4880bece8fd975b446d538cd"
+"src_sha": "7fb1a5ca6b347df41403b64e3156199ca467bfdcd66389912df17ac10b82ad9a"
 },
 "pak_ghost_compress": {
 "code_lines": 75,
@@ -686,7 +686,7 @@
 "sites_executed": 25,
 "sites_total": 25,
 "src": "game/hud/pause_confirm_draw.c",
-"src_sha": "382c222b37d9a4b73a35f0de901788676edd402d562af8d007a1ad294a3a2b0a"
+"src_sha": "6d2d6702ff96201362d9d71f4554019022675ba46d5c7742bbf797519f2b5e47"
 },
 "pause_panel_setup": {
 "code_lines": 87,
@@ -707,7 +707,7 @@
 "sites_executed": 73,
 "sites_total": 73,
 "src": "game/frontend/pause_panel_setup.c",
-"src_sha": "65dd3f7e24338ff8eafff8562a2726e0ec5dbb56ea6a4226ec77117f9b3b2270"
+"src_sha": "fb95a7a2bde1c3583261735b7abd87c34a0b2a487efc58df5d8896742ca00c5d"
 },
 "race_teardown": {
 "code_lines": 39,
@@ -812,7 +812,7 @@
 "sites_executed": 23,
 "sites_total": 23,
 "src": "game/frontend/results_menu_input.c",
-"src_sha": "51ae34c826a501f447ef2ab8b6cb3a2060137afc6daca108c7fec75e2b67d627"
+"src_sha": "1e7eb502b7f9144798e32699ec8e6874ce8c681703f774f4daa1b2d9b3b70cb8"
 },
 "results_player_panel_anim": {
 "code_lines": 91,
@@ -833,7 +833,7 @@
 "sites_executed": 84,
 "sites_total": 86,
 "src": "game/frontend/results_player_panel_anim.c",
-"src_sha": "11286301d95952eaa8c625ba31daf579a0af3ef417ec6a0e9fd6c7f6c9905d7d"
+"src_sha": "d9d0e958eefc398b9d2e7b6021165c4972428695247cdd8017e298b74e24f43c"
 },
 "results_screen_mode_set": {
 "code_lines": 127,
@@ -854,7 +854,7 @@
 "sites_executed": 63,
 "sites_total": 66,
 "src": "game/frontend/results_screen_mode_set.c",
-"src_sha": "32096352ed57ac7d6acc7d0bf37a129412436858ddf09387fc7dd28f1334386b"
+"src_sha": "fe78562b0905a3be97c7944860c3ff62bc88086b609f1a4302044dfd6518079b"
 },
 "results_standings_text": {
 "code_lines": 64,
@@ -875,7 +875,7 @@
 "sites_executed": 46,
 "sites_total": 49,
 "src": "game/frontend/results_standings_text.c",
-"src_sha": "e0869b1ca8a45ea49d60145ce549ed85d101676a481985d68179d09824e007a8"
+"src_sha": "581921f72ba4b9bdae6456c40d257aecb7e4f08baf82b81a5f6f88cb37ded752"
 },
 "setcamview": {
 "code_lines": 129,
@@ -1020,7 +1020,7 @@
 "sites_executed": 6,
 "sites_total": 10,
 "src": "game/frontend/text_draw.c",
-"src_sha": "5e5bbcf8afc56f001929091b24bb07355b70ff7f679868820a4759a9fb0f06cd"
+"src_sha": "7ee067c42c27be54aad62762c67150f98b0539a64345034f65ca5946d594abdf"
 },
 "track_bounds_compute": {
 "code_lines": 39,

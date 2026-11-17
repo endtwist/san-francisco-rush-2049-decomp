@@ -1,36 +1,11 @@
-/* game/frontend/fe10_track.c — front-end overlay (image A) functions of the
- * SELECT TRACK screen (front-end state 0x80), hand-ported 1:1 from the ROM
- * disassembly (tools/playable/mdis.py ADDR fn --dump
- * game/frontend/fixtures/track.bin.gz), lane fe10 (docs/076). Every ROM
- * store and call is kept, in ROM order; every value is read from the mirror
- * (no ROM data compiled in). Registered for image A (origin 'A') by
- * game/frontend/fe10_adapters.c; boot_overlay_install() routes it.
+/*
+ * fe10_track — the SELECT TRACK screen handler (front-end state 0x80).
  *
- * Data (overlay .data/.bss, read from the mirror):
- *   0x803B6B14..0x803B7714  48 0x40-byte screen records, +4 sound handle (-1 none)
- *   0x803B7714  s32 (cleared on exit)      0x803B7718 s32 "venue changed" flag
- *   0x803B7738  s32 string ids of the six rows + the heading (index 0x13)
- *   0x803B7CD0  sound handle               0x803B7CD4 s8 screen set up (0 -> 0x8038DFEC)
- *   0x803B7CE0  f32 (1.0 - x toggled by option row 12)
- *   0x803B7CE4..0x803B8284  20 0x48-byte venue records, +0 sound handle
- *   0x803B8284  sound handle
- *   0x803BA84E  s16 venue shown            0x803BA852 s16 count for 0x803BA856
- *   0x803BA856  s16 (row-0 secondary index) 0x803BA85A s16 cursor row
- *   0x803BA878  s16 first visible row      0x803BA898 s16 row count
- *   0x803BA8B0  s16 row kind [row] (0..20 options, 0x14 ...)
- *   0x803BA908  s8                          0x803BA910 s8
- *   0x803BAAE0  s8 venue models loaded      0x803BAAE8 / 0x803BAB58 / 0x803BABC8 / 0x803BABE8 per row 0..6
- *   0x803BAC90  s32 venue (copy)
- * Globals: 0x801174B4 game state, 0x801174BC state at entry, 0x8015694C pad-1
- * edge word (A/B 3, START 4), 0x80156944 held word, 0x80149784 repeat word
- * (left 0x1000, right 0x2000, up 0x400, down 0x800), 0x8014978C s8 venue,
- * 0x80156994 s8 attract, 0x8014A108 s16 players, 0x8014A110 s32 game mode,
- * 0x8014A118 + 0x4C p player records (+0x48 profile), 0x80146108 race options
- * (+0x15..+0x28), 0x8014611D 20 option bytes (indices 0x15..0x28),
- * 0x80157244 s8 link flag, 0x8013F1D9 s8, 0x80154628 s8, 0x801543D4 u8,
- * 0x8002EB70 s16 gfx tasks in flight, 0x80140BDC u8 language.
+ * fe_track_screen (0x8038E5DC) runs once per frame. It reads the pad (edge word 0x8015694C, held 0x80156944, repeat 0x80149784), moves the track and venue cursors over the offered rows, applies the choice to the race
+ * options (0x80146108) and the game mode (0x8014A110), confirms or backs out by setting the next game state, and honours the abort flag (0x80157244).
  *
- * fe10-mutate targets: track,track_leave ; funcs: gfx_wait,fe_track_leave,options_to_profile,step_lohi,step_pos,toggle,flip,stack_residue,fe_track_screen */
+ * ROM: 0x8038E5DC (3704 bytes)  fe_track_screen
+ */
 #include "runtime/pp_rt.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)

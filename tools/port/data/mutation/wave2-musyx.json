@@ -18,7 +18,7 @@
 "sites_executed": 31,
 "sites_total": 31,
 "src": "game/hud/NewBlit.c",
-"src_sha": "0dbe072246fce1e1a231b212b158d3ca61f058df6f8d3e2866ba76cac788528a"
+"src_sha": "bbe9643031791fc6cc8dd310a228d22e2a46812501b2d66fe9226aaab328a45d"
 },
 "audio_buffer_manage": {
 "code_lines": 29,
@@ -2595,7 +2595,7 @@
 "sites_executed": 42,
 "sites_total": 42,
 "src": "game/frontend/results_menu_boxes_set.c",
-"src_sha": "ccf66f20e5a6c35e0e25c5a8c72994fa4cba9a0127f88937f5ca2b9d5a88e352"
+"src_sha": "ce08693fc94d7d21d627229d04754ec20b02fe4668ec1f3bdb2e8251571919c7"
 },
 "results_sort": {
 "code_lines": 124,
@@ -2616,7 +2616,7 @@
 "sites_executed": 241,
 "sites_total": 241,
 "src": "game/frontend/results_sort.c",
-"src_sha": "387944a3f558327b93b52a99fa78c0bf3d4d04f2d1d839f1437245d5ca444afd"
+"src_sha": "aed36e63e116ae61cfec689c8e6be42cf8973cf5d75d1e176f34c53dd0ee3885"
 },
 "rgba5551_lerp": {
 "code_lines": 17,
@@ -6549,7 +6549,7 @@
 "sites_executed": 111,
 "sites_total": 111,
 "src": "game/frontend/text_glyphs_emit.c",
-"src_sha": "8edaa74cf81e3564b3f351eeb93c122c041efc6d3e9c554219b1da89d3ec3b6b"
+"src_sha": "84a30c47e1ff3e5a9b80123744dd614e21892cc9b6cca05f23762b998f95d2ea"
 },
 "vidGetInternalId": {
 "code_lines": 12,

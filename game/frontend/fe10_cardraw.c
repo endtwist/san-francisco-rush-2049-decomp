@@ -1,66 +1,15 @@
-/* game/frontend/fe10_cardraw.c — front-end overlay (image A): the car-select
- * UI draw callbacks, hand-ported 1:1 from the ROM disassembly
- * (tools/playable/mdis.py ADDR fn --dump dumps/load10/emu/c02_car.bin.gz),
- * lane fedraw (docs/076 sec. 11). Every ROM store and call is kept, in ROM
- * order; every value is read from the mirror (no ROM data compiled in).
- * Registered for image A (origin 'A') by game/frontend/fe10_adapters.c.
+/*
+ * fe10_cardraw — draw callbacks of the car-select screen.
  *
- * The UI element walker calls a callback with a0 = the 0x40-byte element whose
- * +0x28 word holds the callback (car select: elements from 0x80146790 on);
- * every callback returns 1. Element fields used here: +0x04 colour pointer,
- * +0x0E/+0x10 s16 x / y, +0x14/+0x16 s16 width / height, +0x18 u8 alpha,
- * +0x1C/+0x1E/+0x20/+0x22 s16 clip rows / columns, +0x28 callback (0 = off),
- * +0x2C packed word (bits 0..3 / 4..7 / 8..11, 16..: indices, bit 31 laid out,
- * bits 28..31 colour index on the stat bars).
- * Shared data: s16 0x8014A108 players, s32 0x8014A110 game mode, s8
- * 0x803BA028 [p] player confirmed, 0x803AF9A8 + p * 0xB00 the per-player
- * screen records (0x40 bytes per row: +8 f32 slide, +0x3C u8 alpha, +0x30 /
- * +0x4F0 positions), s8 0x803B9FD0 [p] the car index, 0x80150B70 + p * 0x98
- * the per-player viewports. 0x80094F88 (e, hide) answers 1 when the element
- * is hidden (then the callback returns at once); 0x80094EC8 (e) commits it;
- * 0x800A6244 (p, pos, viewport, 0, out) projects to screen x / y (s16 pair).
+ * The UI element walker calls each callback with the 0x40-byte element whose +0x28 word holds the callback (car-select elements start at 0x80146790); every callback returns 1. fe_cd_colour draws the colour
+ * choice, fe_cd_bars the stat bars, fe_cd_cells the option cells, fe_cd_labels the labels and fe_cd_names the car and part names.
  *
- *  0x803A3A6C  stat-bar colour: k = (+0x2C >> 16) & 0xFF row, p = +0x2C & 15.
- *              Player gone -> hide, callback off; confirmed -> hide. Else
- *              hide = !(lo < slide < hi) || alpha == 0 (rodata 0x803B97A0 /
- *              A4); placed at the row's projected +0x4F0 centred; alpha from
- *              the row; rows 7 / 8 / 9: colour index c = the car's s8 entry
- *              of 0x80111611 / 0x80111655 / 0x80111699 (+ p * 13 + car), slot
- *              j = 0 / 1 / 2 (other rows: both read from the frame words
- *              sp+0x30 / sp+0x38 as the ROM does); RGB from 0x801226C0 [c]
- *              into 0x803B9B60 + p * 12 + j * 4 (+3 = alpha), +4 = it,
- *              +0x2C bits 28..31 = c.
- *  0x803A3DA4  stat bars (k = +0x2C >> 16, r = bits 0..3, p = bits 4..7): as
- *              above (rodata 0x803B97A8 / AC) for placement; clip rows =
- *              height / 4, + height / 2 when slide > 0x803B97B0, + h/4 more
- *              on r == 1, where k 13 / 14 set the fill column
- *              ((f32 stat 0x80111310 / 0x80111414 [p*13 + car] - 0.75) /
- *              0x803B97B4 / B8 * (width - 1) / 15).
- *  0x803A4134  per-player list cells (j = bits 0..3, i = 4..7, p = 8..11):
- *              first call (bit 31 clear): with >= 3 players and p < 2 the
- *              text object 0x800EF5B0 (e, 0x803B85D8, 0); bit 31 set; only
- *              one player (p < 1) and mode != 2 lays the cell out (x 10,
- *              y = i * 2 * (h / 8) + 0x30, rows (2i + (j == 0)) * (h / 8)
- *              .. + h/8 - 1), else hide + off. Hidden while player p is
- *              not confirmed (== 1); j == 1: width column from f32
- *              0x803BA190 [p][i] * width - 1 (min 2), else width - 1.
- *  0x803A4340  one-player labels: text style 0xC, colour 1; per player not
- *              confirmed, 4 rows while exactly one player and mode != 2: the
- *              string 0x803B85E8 (language) measured for the row y, text
- *              0x800B71D4 (10, y, the label table entry 0x1A + row).
- *  0x803A44FC  per player whose 0x803B9B90 [p] == 1: the car name (style
- *              0x8C with one human of 0x80151AD0, else 0x45); in mode 2 the
- *              ghost list rows (0x803BA00C + 1 entries: "%d" labels and
- *              name / best time m:ss.mmm of 0x8015269C [i] or the default
- *              strings); confirmed: the waiting text (no other / one other
- *              unconfirmed player / several); else the stat rows of
- *              0x803BA050 [p] x 4 entries (ids 0x803BA060 + p * 0x4C): scaled
- *              text at the row slide, label table entry (0x80151AD0 == 1 ?
- *              +4 : +6) + id, and the value string of the id (jump table
- *              0x803B97C8: car table entries, the "%d" of 0x803B28B0 [p] + 1,
- *              the ghost names 0x8015269C..A4).
- *
- * fe10-mutate targets: cd3a6c,cd3da4,cd4134,cd4340,cd44fc ; funcs: hidden_test,fe_cd_colour,fe_cd_bars,fe_cd_cells,fe_cd_labels,cd_value,fe_cd_names */
+ * ROM: 0x803A3A6C (816 bytes)  fe_cd_colour
+ * ROM: 0x803A3DA4 (912 bytes)  fe_cd_bars
+ * ROM: 0x803A4134 (524 bytes)  fe_cd_cells
+ * ROM: 0x803A4340 (428 bytes)  fe_cd_labels
+ * ROM: 0x803A44FC (3668 bytes)  fe_cd_names
+ */
 #include "runtime/pp_rt.h"
 #include <string.h>
 

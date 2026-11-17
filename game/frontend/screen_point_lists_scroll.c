@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : screen_point_lists_scroll
- *   ROM addr : 0x800FC9F8   size: 1016 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/func_800FC9F8.c (byte-matched; lock src/blob/func_800FC9F8.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/screen_point_lists_scroll.c (see docs/058). */
+/*
+ * screen_point_lists_scroll — scrolls the four point lists of the screen background.
+ *
+ * Moves the points of the four lists at 0x80114628 by the per-list velocities (0x80114264 table, chosen by the player count 0x80151AD0) times the frame time (0x8002EB94), and wraps points that pass the
+ * screen width or height (multiplied by 32).
+ *
+ * ROM: 0x800FC9F8 (1016 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_screen_point_lists_scroll(void);
 
-/* screen_point_lists_scroll @ 0x800FC9F8: mechanically ported by port.py */
 void pp_screen_point_lists_scroll(void)
 {
     PP_FRAME(_fp, 8);

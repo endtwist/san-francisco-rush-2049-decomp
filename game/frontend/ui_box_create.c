@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : ambient_sound_set
- *   ROM addr : 0x800B3B4C   size: 448 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/ambient_sound_set.c (byte-matched; lock src/blob/ambient_sound_set.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/ui_box_create.c (see docs/058). */
+/*
+ * ui_box_create — creates a UI box group.
+ *
+ * Takes the first free group of the 16 at 0x80116DE4 (32 bytes each; returns the last group when none is free), orders the corners, and fills in the rectangle, style and
+ * the two extra words, plus the ownership argument.
+ *
+ * ROM: 0x800B3B4C (448 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 
-/* ambient_sound_set @ 0x800B3B4C: mechanically ported by port.py */
 u32 pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own)
 {
     {

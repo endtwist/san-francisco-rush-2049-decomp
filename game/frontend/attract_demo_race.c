@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : debug_stats
- *   ROM addr : 0x800FCDF8   size: 532 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/tiny_A166/attract_demo_race.c:debug_stats (attempt candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/frontend/attract_demo_race.c. */
+/*
+ * attract_demo_race — runs the attract-mode demo race.
+ *
+ * Starts the demo (attract_slots_setup), sets up the camera and the race (camera_race_setup, race_init_helper, race_go_reset) and steps the race each frame (race_frame_update, players_frame_update,
+ * display_list_flush) until it ends, then cleans up (car sounds, listeners, effect nodes, polygon pool) and returns to the records screen.
+ *
+ * ROM: 0x800FCDF8 (532 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_attract_demo_race(s32 start);
 
-/* debug_stats @ 0x800FCDF8: mechanically ported by port.py */
 void pp_attract_demo_race(s32 start)
 {
     {

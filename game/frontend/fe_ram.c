@@ -1,4 +1,11 @@
-/* RDRAM mirror — see fe_ram.h */
+/*
+ * fe_ram — implementation of the RDRAM mirror.
+ *
+ * fe_mem_new and fe_mem_free allocate and release a mirror (8 MB plus the virtual stack, stack pointer at FE_STACK_TOP), fe_mem_select picks the active one, fe_mem_copy copies one mirror into another,
+ * fe_mem_load_dump loads a de-swapped RDRAM dump and fe_mem_load_slice loads a file at an address.
+ *
+ * ROM: none (C helper)
+ */
 #include "fe_ram.h"
 #include <stdio.h>
 #include <stdlib.h>

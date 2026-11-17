@@ -1,10 +1,12 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : string_copy_format
- *   ROM addr : 0x80092E2C   size: 436 bytes   image: game (0x80086A50)
- *   subsystem: game_loop
- *   source   : SFRush2049-decomp/src/blob/string_copy_format.c (byte-matched; lock src/blob/string_copy_format.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/string_copy_format.c (see docs/058). */
+/*
+ * string_copy_format — finds a record by name in the loaded resource banks.
+ *
+ * Copies the name (16 characters at most; a missing name becomes the string at 0x80120E68), clamps the bank range first..last to the bank count
+ * (byte 0x80140BDC), and for each loaded bank binary-searches its table of 88-byte records (0x801161F4). Returns (record index | bank << 10), or -1
+ * when not found (complain only selects an error report that does nothing here).
+ *
+ * ROM: 0x80092E2C (436 bytes)
+ */
 #include "pp_rt.h"
 
 static inline u32 pp_strcpy_(u32 d, u32 s)
@@ -18,7 +20,6 @@ s32 pp_string_copy_format(u32 name, s8 first, s8 last, s8 complain);
 
 /* NOTE: string "AAANULLOBJ" located in dump at 0x80120E68 */
 
-/* string_copy_format @ 0x80092E2C: mechanically ported by port.py */
 s32 pp_string_copy_format(u32 name, s8 first, s8 last, s8 complain)
 {
     PP_FRAME(_fp, 88);

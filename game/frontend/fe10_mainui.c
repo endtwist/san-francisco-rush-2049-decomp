@@ -1,71 +1,16 @@
-/* game/frontend/fe10_mainui.c — main image: the name-entry board of the
- * players screen (0x800D91A0, called once per frame by the game loop while the
- * players screen 0x20 runs, and in the race states) and its IPA statics, hand-ported 1:1 from the ROM
- * disassembly (tools/playable/mdis.py ADDR fn --dump dumps/load10/emu/c02_track.bin.gz),
- * lane fedraw (docs/076 sec. 11). Every ROM store and call is kept in ROM
- * order; every value is read from the mirror (no ROM data compiled in; float
- * immediates are the code's own lui constants). Registered with origin 'h'
- * (main image) by game/frontend/fe10_adapters.c.
+/*
+ * fe10_mainui — the name-entry board of the players screen.
  *
- * Implicit interfaces (IDO IPA statics; explicit C parameters here, oracle
- * argregs / IPA maps):
- *   0x800D816C fe_mainui_board(t2)    t2 = player (s8). Frame 0xE8; it writes
- *              its caller's frame words sp+0 (t2) / sp+3 (byte) and reads sp+3
- *              back; clobbers s0..s7, fp and f20..f30 without saving (the
- *              caller re-loads / saves them).
- *   0x800D8C58 fe_mainui_setup(p)     p = the byte at the caller's sp+3 (the
- *              caller stores the player word at its sp+0). Frame 0x70.
- *   0x800D7D40 fe_mainui_clear(s4)    s4 = player (s8). Frame 0x18; stores s4
- *              into the caller's sp+0 (its home slot sp+0x18).
- *   0x800D7DC4 fe_mainui_close()      o32, no inputs.
+ * fe_mainui_frame runs once per frame by the game loop while the players screen (0x20) runs and in the race states. It sets up per-player boards (fe_mainui_setup), clears and closes them (fe_mainui_clear,
+ * fe_mainui_close) and runs each active board (fe_mainui_board: the cursor over the letter grid and the player's control configuration, taking its input from the player records at 0x8014A118 and the profile
+ * slots at 0x80146150).
  *
- * Data (main-image bss / data, read from the mirror):
- *   0x80113ED4 s8 set-up flag   0x80113ED8 board sound handle   0x80113EDC done/exit word
- *   0x801174B4 game state (mask 0x7C03FFFE = a front-end state; 0x7C0000 = the race states)
- *   0x80151AD0 s16 player count  0x8015418C s8[4] board active per player
- *   0x8014A10C s8[4] board shown last frame  0x8014A0F8 s16[4] cursor column (0..11)
- *   0x8014A100 s16[4] first shown column  0x8014A10A s16 columns shown
- *   0x80149DA8 10 x s8[4] duplicate-letter marks  0x80149DD4 s8[4] "has duplicates"
- *   0x8014A118 0x4C-byte player records (+1 u8 profile, +4 pad edge word, +0x48 car node)
- *   0x8013C068 10-byte name per profile   0x80146150 profile pointers
- *   0x80111998 0x440-byte board per player: 17 0x40-byte column records
- *              (+0 string id, +4 object handle, +6 its s16, +8 f32 lift, +0xC
- *              transform, +0x30..0x38 f32 x/y/z, +0x3C u8 alpha), +0x304/+0x306
- *              the cursor object, +0x30C/+0x330 its transform / position,
- *              +0x346/+0x34C, +0x386/+0x3C6/+0x3CC, +0x40C the header objects,
- *              +0x388 f32 cursor spin, +0x3B0..0x3B8 f32 board origin
- *   0x80154618 s32[4] board built   0x80154630 s32[4] snap   0x80154648 /
- *   0x80154FC0 f32[4] scroll speeds
- *   0x80112A98..0x80112AB4 f32 layout (scale, spacing, x0, x1, y0, y1, depth, z)
- *
- * Behaviour of 0x800D91A0 (frame 0xF0, saves s0..s7, fp, f20..f30):
- *   Set-up (s8 0x80113ED4 == 0): in a front-end state, return unless some
- *   player's board is active (byte == 1); in a race state one ambient sound per player
- *   (0x800B3B4C, rows of 0x80113EE0 + 0x60 x (count - 1), 0x18 apart) and the
- *   shown flags of the absent players cleared. 0x800D9058; the board sound
- *   (0x800B37E8: front end 0x80112AB8 / 0x51, one player 0x8011361C / 0x15, else
- *   0x80113910 / 0x29); the layout floats by player count; done word = 0; set
- *   up = 1.
- *   Per player 0..3 (profile byte != 5): inactive -> in states 0x7C0000 with
- *   pad bit 2 the board becomes active; active -> first frame: cursor, scroll,
- *   marks cleared, the profile's name copied to the edit buffer (0x80007C68)
- *   and in a front-end state the board objects built (0x800D8C58); every
- *   frame the board update 0x800D816C, the cursor kept on a valid column,
- *   D-up / D-down (0x400 / 0x800) move it (sounds 0x28 / 0x27), the scroll
- *   window, on column 11 A (2) fills the name (sound 0x2B, 0x800C77C4), else
- *   left / right (0x1000 / 0x2000, sounds 0x29 / 0x2C) step the letter
- *   (0..0x19, until 0x800D8078 accepts it) or on column 10 the car colour
- *   (+0x2B of the car record, 0..2); duplicate letters marked (8 ~ 0x15,
- *   9 ~ 0x16; 0x13 / 0x19 ignored); then the board closes when the car's
- *   record says so (front-end state) or on A / START (5) with no duplicates (sound
- *   0x2A on duplicates): 0x800B5FC4, the name compared (0x800A1910) and the
- *   changed flag 0x80139300 [profile] set, 0x800D7E88 (0), board inactive,
- *   0x800D7D40, done word 2. The shown flag follows the active flag.
- *   End: an active board clears the done word; with the link flag
- *   0x80157244 or the done word set, 0x800D7DC4 and outside the front-end
- *   states 0x800B45BC (0), 0x800B4FB0 (1).
- *
- * fe10-mutate targets: mainui,mainui_board,mainui_setup,mainui_clear,mainui_close ; funcs: col_ok,cur_step,fe_mainui_frame,fe_mainui_board,fe_mainui_setup,fe_mainui_clear,fe_mainui_close */
+ * ROM: 0x800D91A0 (3860 bytes)  fe_mainui_frame
+ * ROM: 0x800D816C (2796 bytes)  fe_mainui_board
+ * ROM: 0x800D8C58 (1024 bytes)  fe_mainui_setup
+ * ROM: 0x800D7D40 (132 bytes)  fe_mainui_clear
+ * ROM: 0x800D7DC4 (196 bytes)  fe_mainui_close
+ */
 #include "runtime/pp_rt.h"
 #include <string.h>
 #include <math.h>

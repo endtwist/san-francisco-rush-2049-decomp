@@ -1,62 +1,13 @@
-/* game/frontend/fe10_trackdraw.c — front-end overlay (image A): the three
- * UI draw callbacks of the SELECT TRACK screen (front-end state 0x80),
- * hand-ported 1:1 from the ROM disassembly (tools/playable/mdis.py ADDR fn
- * --dump dumps/load10/emu/c02_track.bin.gz), lane fedraw (docs/076 sec. 11).
- * Every ROM store and call is kept, in ROM order; every value (rodata floats,
- * strings, tables) is read from the mirror (no ROM data compiled in).
- * Registered for image A (origin 'A') by game/frontend/fe10_adapters.c.
+/*
+ * fe10_trackdraw — draw callbacks of the SELECT TRACK screen.
  *
- * The UI element walker calls each with a0 = the element E (0x40-byte
- * records 0x80146200.. in the captures; the callback pointer is E+0x28, the
- * id word E+0x2C, the pad index E+0x34 u16). Each returns 1.
+ * The UI element walker calls each with the 0x40-byte element; fe_td_venue_box draws the venue box, fe_td_arrow the selection arrows and fe_td_text the text, using the text primitives (layer, colour, style) and the overlay's
+ * rodata floats, strings and tables.
  *
- * 0x803AE63C fe_td_venue_box (E), frame 0x40: venue-model box of row
- *   R = 0x803B6B14 + (id >> 16) * 0x40 (k = id & 0xF):
- *   shown = (K0 < R.f548 < K1 ? 1 : R.u8 57C == 0) (K0/K1 rodata 0x803B99D4/D8);
- *   0x80094F88 (E, shown) != 0 -> return 1. Else the screen position of
- *   R + 0x570 (0x800A6244 (0, R + 0x570, 0x80150B70, 0, sp + 0x34)):
- *   E.x (+0xE) = px - w/2, E.y (+0x10) = py - (h/4)/2 (w, h = E+0x14/+0x16),
- *   clip E+0x1C/0x1E/0x20/0x22 = 0, h/4 - 1, 0, w - 1; E.alpha (+0x18) =
- *   R.u8 57C (0xFF -> 0xFE); 0x803B99DC < R.f548: clip y range + h/2. Kind 1:
- *   clip y range + h/4 and, by id >> 16, the clip x end from the option
- *   value: 0xE (w-1) * s8 0x8013F1D8 / 3, 0xF / 4 (s8 0x80142726), 0x12 / 5
- *   (s8 0x80152030), 0x13 / 2 (s8 0x80150EFC). 0x80094EC8 (E).
- * 0x803AE940 fe_td_arrow (E), frame 0x38 (s0): the arrows / markers;
- *   id nibbles k0..k3 (bits 0, 4, 8, 12) kept at sp + 0x36/34/32/30.
- *   Hidden tests (each 0x80094F88 (E, flag), != 0 -> return 1): s32
- *   0x803B7714 == 1; k2 == 1: k1 == 2; k2 == 0: k1 == 2: top row s16
- *   0x803BA878 == 0, k1 == 3: rows s16 0x803BA898 - top < 5.
- *   0x800EF5B0 (E, word 0x803B8294 [k3 * 2 + sel], 1), sel = s8 0x803BA908
- *   != 0 or k1 >= 2. k0 != 0: E.alpha = (u8)(0x800BEA30 () * 255).
- *   Position from the s16 pair 0x803B9224 [k2 * 4 + k1]: E.x = x - w/2,
- *   E.y = y - h/2. k2 == 0: 0x800B42F0 (0xB); k1 == 0: E.x -= 0x800B3FA4
- *   (string of the cursor row's kind, -1); k1 == 0 / 1: E.y += 13 *
- *   (cursor 0x803BA85A - top). k1 == 1: E+0x19 = 1; k1 == 3: pad record
- *   0x80140BF0 [E.u16 34] +0x15 |= 8. 0x80094EC8 (E).
- * 0x803AECE4 fe_td_text (E), frame 0xD8 (s0..s7, fp): the text layer, only
- *   while 0x803B7714 == 1: begin (0x800B65B4 0.0, 0x800B669C (0, 1)); the
- *   title at 0x803B75C4 (0x800A6244, 0x800B42F0 0xD, 0x800B74A0 1,
- *   0x800B4360 (buf, *(0x8017A4E4)+0xB4), centred by 0x800B71A0, 0x800B71D4);
- *   not attract and venue 5: the extra label *(0x8017A4E4)+0x3A0 left of the
- *   row-0 model (0x803B6B48 - 40 * 0.75 rodata 0x803B7720 * 0x803B771C).
- *   0x800B42F0 (0xB); per visible row i < s16 0x803BA898 (kind s16
- *   0x803BA8B0 [i], record R = 0x803B6B14 + kind * 0x40):
- *     A: R.f08 <= 0x803B99E0 or >= 0x803B99E4 with R.u8 3C != 0: alpha
- *        0x800ED66C (byte), position of R + 0x30, x - 35 * 0.75; colour by
- *        R.f08 < 0x803B99E8 (0x800BEA3C (*0x801146BC, *0x801146C0) by value,
- *        home slots sp+0/4; 0x800B74A0 1 / 0x16); the row name string
- *        *(0x8017A4F0) [kind + language] (0x800B71D4).
- *     B: R.f548 <= 0x803B99EC or >= 0x803B99F0 with R.u8 57C != 0: alpha,
- *        position of R + 0x570, colour by R.f548 < 0x803B99F4; then the
- *        value by kind (jump table 0x803B99F8, kinds 0..20, others none):
- *        0 venue name 0x8011A8D8 [venue]; 1 string table + s8 0x801426EC;
- *        2 / 5 / 6 / 7 / 9 / 10 / 17 sprintf of 0x80152734 / option bytes
- *        0x80146128+2.. / 0x80142724; 3 / 8 / 4 / 11 / 12 / 13 / 20 on/off
- *        or 3-way strings from the option bytes / s8 0x80152570 / 0x80142760,
- *        13 in mode 3 from 0x801543DA [5 * s8 0x80154628].
- *   end: 0x800B669C (0, 3), 0x800ED66C (-1.0), 0x800B65B4 (-1.0).
- *
- * fe10-mutate targets: tdbox,tdarrow,tdtext ; funcs: half,quarter,fe_td_venue_box,fe_td_arrow,colour,text_row,put,onoff,printv,row_value,fe_td_text */
+ * ROM: 0x803AE63C (772 bytes)  fe_td_venue_box
+ * ROM: 0x803AE940 (900 bytes)  fe_td_arrow
+ * ROM: 0x803AECE4 (2656 bytes)  fe_td_text
+ */
 #include "runtime/pp_rt.h"
 #include <string.h>
 

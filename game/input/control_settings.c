@@ -1,17 +1,21 @@
-/* wave-2 ui (docs/040 A.2/B.4 behavioural identity; game/tests/oracle_ui/STATUS.md)
- *   function : control_settings
- *   ROM addr : 0x800DD4AC   size: 2552 bytes   image: game
- *   source   : SFRush2049-decomp/src/blob/groups/codex_control_settings_a4/group.c : control_settings (draft_c, whole)
- *   oracle   : PASS 8/8 differentials on game/tests/oracle_ui/test/cases.txt
- * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
- * hand override in game/input/). Do not edit: fix the override. */
+/*
+ * control_settings — per-frame update of one player's prompt box.
+ *
+ * arg0 is the player; the boxes live at 0x80153FD8 + 88 * player, two 44-byte slots each. It finds the slot in use (claiming a
+ * free one and setting the caller's flags when none is) and draws it according to its mode: a title with the player number,
+ * the plain prompt text, controller-pak related messages and several timed messages (modes 10..14 wait on a deadline against
+ * the retrace tick). Modes 5, 7 and 8 draw through attract_video_handler, the text modes through attract_mode_handler. The
+ * helpers toggle a slot's enable and mark it done.
+ *
+ * ROM: 0x800DD4AC (2552 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_prompt_box_toggle_enable(s32 arg0, s32 arg1);
 static void pp_prompt_box_mark_done(s32 arg1, s32 arg2);
 void pp_control_settings(s32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4);
 
-static /* prompt_box_toggle_enable @ 0x800DCD58: mechanically ported by port.py */
+static
 void pp_prompt_box_toggle_enable(s32 arg0, s32 arg1)
 {
     {
@@ -32,7 +36,7 @@ void pp_prompt_box_toggle_enable(s32 arg0, s32 arg1)
     }
 }
 
-static /* prompt_box_mark_done @ 0x800DCCE0: mechanically ported by port.py */
+static
 void pp_prompt_box_mark_done(s32 arg1, s32 arg2)
 {
     {
@@ -48,7 +52,6 @@ void pp_prompt_box_mark_done(s32 arg1, s32 arg2)
     }
 }
 
-/* control_settings @ 0x800DD4AC: mechanically ported by port.py */
 void pp_control_settings(s32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4)
 {
     PP_FRAME(_fp, 1768);

@@ -1,17 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : hud_speed_display
- *   ROM addr : 0x800C84FC   size: 572 bytes   image: game (0x80086A50)
- *   subsystem: hud
- *   source   : SFRush2049-decomp/src/blob/hud_speed_display.c (byte-matched; lock src/blob/hud_speed_display.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/hud/hud_speed_display.c (see docs/058). */
+/*
+ * hud_speed_display — sets up the two record pools behind the HUD lists.
+ *
+ * Initialises four list heads (0x80146170, 0x80146188, 0x801461B0, 0x801461E8). With numA and numB both positive it allocates numA records of 60
+ * bytes and numB of 44 bytes from the heap, marks each as free, links them into the lists at 0x80146170 and 0x801461B0, and stores the counts,
+ * 1100 * arg2 (0x80139318), arg3 (0x8013C090) and the byte arg4 (0x801497E8).
+ *
+ * ROM: 0x800C84FC (572 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_list_head_clear(u32 list);
 static void pp_list_init(u32 list, s8 indirect, s8 doubly);
 void pp_hud_speed_display(s32 numA, s32 numB, f32 arg2, f32 arg3, s32 arg4);
 
-static /* list_head_clear @ 0x800A370C: mechanically ported by port.py */
+static
 void pp_list_head_clear(u32 list)
 {
     {
@@ -21,7 +23,7 @@ void pp_list_head_clear(u32 list)
     }
 }
 
-static /* list_init @ 0x00000000: mechanically ported by port.py */
+static
 void pp_list_init(u32 list, s8 indirect, s8 doubly)
 {
     {
@@ -31,7 +33,6 @@ void pp_list_init(u32 list, s8 indirect, s8 doubly)
     }
 }
 
-/* hud_speed_display @ 0x800C84FC: mechanically ported by port.py */
 void pp_hud_speed_display(s32 numA, s32 numB, f32 arg2, f32 arg3, s32 arg4)
 {
     {

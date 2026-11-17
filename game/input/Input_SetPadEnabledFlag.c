@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : Input_SetPadEnabledFlag
- *   ROM addr : 0x80094D20   size: 72 bytes   image: game (0x80086A50)
- *   subsystem: input
- *   source   : SFRush2049-decomp/src/blob/Input_SetPadEnabledFlag.c (byte-matched; lock src/blob/Input_SetPadEnabledFlag.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/input/Input_SetPadEnabledFlag.c (see docs/058). */
+/*
+ * Input_SetPadEnabledFlag — sets or clears the "enabled" bit of a sprite slot.
+ *
+ * Slot arg0 of the sprite slot table (0x80140BF0, 32 bytes each): when arg1 is nonzero bit 0x80 of its flags
+ * byte (+0x15) is set, otherwise cleared.
+ *
+ * ROM: 0x80094D20 (72 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_Input_SetPadEnabledFlag(s32 arg0, s32 arg1);
 
-/* Input_SetPadEnabledFlag @ 0x80094D20: mechanically ported by port.py */
 void pp_Input_SetPadEnabledFlag(s32 arg0, s32 arg1)
 {
     {

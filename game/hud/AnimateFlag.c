@@ -1,20 +1,15 @@
-/* wave-2 hand fix (game/hud) — forked from gen/AnimateFlag.c.
- *   function : AnimateFlag   ROM addr : 0x80109F54   size: 1504 bytes
- *   source   : cloud/work/registered-heads/seeds/AnimateFlag/group.c (NOT byte-matched), one fix:
- *   reason   : the 80-byte record the map-marker position reads its floats from. ROM
- *              0x8010A170/0x8010A1D0: v0 = 0x80151CE8; idx = lh 4(v0) (= 0x80151CEC);
- *              a0 = v0 + idx*80; lwc1 0xC(a0) (x) and, at 0x8010A248, lwc1 0x14(a0) (z).
- *              The candidate based the record at 0x80151CEC + idx*80, i.e. read +0x10 / +0x18
- *              of the record, 4 bytes too far. Evidence: harvest misc (docs/080 sec. 6) real
- *              entry captures in circuit / ghost / race1p races: REF stores the marker at
- *              arg0+14/+16 = 0x011D/0x0078, the candidate 0x012D/0x0060
- *              (dumps/harvest10/misc/findings.txt). Only change: that base address (both branches).
- * Bar: behavioural identity with the ROM (game/tests/oracle_world/test.sh oracle). */
+/*
+ * AnimateFlag — blit callback that places a map marker for a position record.
+ *
+ * Takes the x and z of the 80-byte record at 0x80151CE8 + 80 * index (index at 0x80151CEC) and converts them into the marker's x, y on the HUD
+ * map. The record base is 0x80151CE8, so the floats are at +0xC and +0x14.
+ *
+ * ROM: 0x80109F54 (1504 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_AnimateFlag(u32 arg0);
 
-/* AnimateFlag @ 0x80109F54: mechanically ported by port.py */
 s32 pp_AnimateFlag(u32 arg0)
 {
     {

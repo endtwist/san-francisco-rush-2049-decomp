@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : Input_SetPadSecondaryFlag
- *   ROM addr : 0x80094D68   size: 72 bytes   image: game (0x80086A50)
- *   subsystem: input
- *   source   : SFRush2049-decomp/src/blob/Input_SetPadSecondaryFlag.c (byte-matched; lock src/blob/Input_SetPadSecondaryFlag.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/input/Input_SetPadSecondaryFlag.c (see docs/058). */
+/*
+ * Input_SetPadSecondaryFlag — sets or clears bit 4 of a sprite slot's flags.
+ *
+ * Slot arg0 of the sprite slot table (0x80140BF0, 32 bytes each): when arg1 is nonzero bit 0x04 of its flags
+ * byte (+0x15) is set, otherwise cleared.
+ *
+ * ROM: 0x80094D68 (72 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_Input_SetPadSecondaryFlag(s32 arg0, s32 arg1);
 
-/* Input_SetPadSecondaryFlag @ 0x80094D68: mechanically ported by port.py */
 void pp_Input_SetPadSecondaryFlag(s32 arg0, s32 arg1)
 {
     {

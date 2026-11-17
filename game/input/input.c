@@ -1,15 +1,23 @@
-/* ============================================================================
- * game/input/input.c — hand decomp (T1) of the Rush 2049 controller path.
- * Source: disassembly of gamecode.bin (main segment as resident in RDRAM,
- * base 0x80086A4C) with tools/hud/xref.py + /tmp/m64ctl/mipsdis.py.
- * Validation artifact for every function: game/input/test.sh, which replays
- * fixtures/input_run2.hifx (553 consecutive VI frames of RDRAM windows from
- * an m64hi run driven by fixtures/input_run2_script.txt) — see docs/049.
+/*
+ * input — controller path: pad read, stick calibration, game-side poll, car controls.
  *
- * FPU notes (B.4 rule 3): all arithmetic is single precision in the ROM
- * (mul.s/div.s/add.s); C float with -ffp-contract=off reproduces it.
- * trunc.w.s == C (s32) cast (toward zero).
- * ==========================================================================*/
+ * Hand-written version working on the RDRAM mirror at the ROM's own addresses: in_pad_read (the part of pad_read after
+ * osContGetReadData: remap buttons, connected flags), in_pad_process (stick to d-pad, calibration, edges, normalised
+ * sticks), in_controller_poll (game snapshot and 12-tick auto-repeat), in_process_inputs (copy into the player records),
+ * in_car_pedals, in_car_steer and in_car_controls. Also in_seed_rdram, which writes the ROM data constants (button remap
+ * table, steering constants, repeat delay, tick rate) into the mirror for host runs. All arithmetic is single precision;
+ * float to integer casts truncate like the ROM.
+ *
+ * ROM: 0x800C9590 (76 bytes)  pad_stick_scale
+ * ROM: 0x800E7038 (252 bytes)  input_init
+ * ROM: 0x800E73D8 (596 bytes)  pad_read (the part after osContGetReadData)
+ * ROM: 0x800E7134 (676 bytes)  pad_process
+ * ROM: 0x800C95DC (928 bytes)  controller_poll
+ * ROM: 0x800C997C (356 bytes)  process_inputs
+ * ROM: 0x800E6460 (956 bytes)  car_pedal_input
+ * ROM: 0x800E627C (484 bytes)  car_steer_input
+ * ROM: 0x800E681C (716 bytes)  car_controls
+ */
 #include "input.h"
 
 /* RDRAM 0x8011FAD4, 19 words (dump full_00300 of run2 and rdram_race2_true.bin) */

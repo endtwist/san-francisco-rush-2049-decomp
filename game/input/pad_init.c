@@ -1,10 +1,13 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : pad_init
- *   ROM addr : 0x800E7710   size: 248 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800E7710.c (byte-matched; lock src/blob/func_800E7710.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/input/pad_init.c (see docs/058). */
+/*
+ * pad_init — starts the controller interface.
+ *
+ * Creates the message queue 0x80035458, registers it for the SI event, takes the pak lock, calls osContInit (status at
+ * 0x80149440, bitpattern at 0x80111950), releases the lock and clears the rumble flag of the four pad records
+ * (0x80156CF0, 16 bytes each). Holds the pak lock helpers shared with rumble_init_all; the lock is the message queue
+ * 0x801497D0.
+ *
+ * ROM: 0x800E7710 (248 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_pak_queue_init(void);
@@ -14,7 +17,7 @@ void pp_pad_init(void);
 
 /* NOTE: static local pad_init.si_message at 0x80150F58 (data/linkaddrs.txt, verified in retail code) */
 
-static /* pak_queue_init @ 0x00000000: mechanically ported by port.py */
+static
 void pp_pak_queue_init(void)
 {
     {
@@ -27,7 +30,7 @@ void pp_pak_queue_init(void)
     }
 }
 
-static /* pak_lock @ 0x00000000: mechanically ported by port.py */
+static
 void pp_pak_lock(void)
 {
     PP_FRAME(_fp, 8);
@@ -37,7 +40,7 @@ void pp_pak_lock(void)
     }
 }
 
-static /* pak_unlock @ 0x00000000: mechanically ported by port.py */
+static
 void pp_pak_unlock(void)
 {
     {
@@ -45,7 +48,6 @@ void pp_pak_unlock(void)
     }
 }
 
-/* pad_init @ 0x800E7710: mechanically ported by port.py */
 void pp_pad_init(void)
 {
     {

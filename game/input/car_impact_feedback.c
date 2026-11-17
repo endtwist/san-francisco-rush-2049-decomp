@@ -1,15 +1,19 @@
-/* wave-2 ui (docs/040 A.2/B.4 behavioural identity; game/tests/oracle_ui/STATUS.md)
- *   function : mode_select_handler
- *   ROM addr : 0x800DEF68   size: 2976 bytes   image: game
- *   source   : SFRush2049-decomp/cloud/work/module_campaign_20261002/ai/model_audio/ROOT_DEF68/car_impact_feedback.c : mode_select_handler (attempt, slice)
- *   oracle   : PASS 25/25 differentials on game/tests/oracle_ui/test/cases.txt
- * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
- * hand override in game/input/). Do not edit: fix the override. */
+/*
+ * car_impact_feedback — starts and stops a car's impact and scrape sounds from its body forces.
+ *
+ * m is the car's audio model. For a crashed car it only resets the player's impact state (impact_state_reset). Otherwise it
+ * records the four corner forces and the centre force of the model into the player's impact table (0x80140808 + 120 * player,
+ * via impact_point_record), takes the strongest flagged force and scales it (0x80124328, clamped to about 150..235), ages out
+ * the stored points, and starts sound commands (snd_start_cmd) for the hit, with a random pitch in 48..61. While the car is
+ * faster than 20 and a corner has body force, a looping scrape sound is started and later freed (snd_free) after a delay;
+ * a change of collision kind (1 to 4) plays one of three further sounds.
+ *
+ * ROM: 0x800DEF68 (2976 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_car_impact_feedback(u32 m);
 
-/* mode_select_handler @ 0x800DEF68: mechanically ported by port.py */
 void pp_car_impact_feedback(u32 m)
 {
     {

@@ -1,14 +1,12 @@
-/* game/input/input_init.c — HAND FIX of the chosen draft (wave-2 ui).
- *   ROM addr : 0x800E7038   size: 252 bytes (controller init + per-frame poll entry)
- *   started from: gen/input_init.c (SFRush2049-decomp src/blob/groups/controller_poll/group.c,
- *              draft_c, whole), ONE fix:
- *   fix      : the wait on the controller bit pattern. ROM: 0x800E70F8 lui v1,0x8011 / addiu v1,v1,0x1950,
- *              0x800E7100 lbu t8,0(v1), 0x800E7108 bne t8,v0(=128) and the spin 0x800E7110 lbu t9,0(v1) /
- *              0x800E7114 beql t9,v0,-1: a BYTE compare (0x80111950 is the u8 bit-pattern out-parameter
- *              of osContInit, 0x800E77BC addiu a1,a1,0x1950 / jal 0x80009450). The draft (decomp
- *              `extern s32 D_80111950`) compared the WORD at 0x80111950 with 128: with bytes
- *              00 00 00 80 the port spun forever where the ROM returns, with byte 80 xx xx xx the ROM
- *              waits and the port did not (batch 15 lane G3, docs/113).
+/*
+ * input_init — first-call initialisation of the controller path, then the first poll.
+ *
+ * On the first call (0x80111954 is 0) it sets the player state and mode of all players to 1, sets the stick calibration
+ * ranges (0x80149AF8, 8 bytes) to 70, and creates the input mutex (queue 0x801497A8). It waits while the osContInit bit
+ * pattern byte (0x80111950) is 0x80 (a byte compare), then runs controller_poll. The file carries static copies of
+ * controller_poll and pad_stick_scale.
+ *
+ * ROM: 0x800E7038 (252 bytes)
  */
 #include "pp_rt.h"
 
@@ -18,7 +16,7 @@ void pp_input_init(void);
 static void pp_player_mode_set(s32 player, s32 value);
 static void pp_player_state_set(s32 player, s32 value);
 
-static /* controller_poll @ 0x800C95DC: mechanically ported by port.py */
+static
 void pp_controller_poll(void)
 {
     {
@@ -102,7 +100,7 @@ void pp_controller_poll(void)
     }
 }
 
-static /* pad_stick_scale @ 0x800C9590: mechanically ported by port.py */
+static
 f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw)
 {
     {
@@ -121,7 +119,6 @@ f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw)
     }
 }
 
-/* input_init @ 0x800E7038: mechanically ported by port.py */
 void pp_input_init(void)
 {
     {
@@ -165,7 +162,7 @@ PPRet pp_thunk_input_init(const PPArg *a)
 }
 const PPPortInfo pp_info_input_init = { "input_init", 0x800E7038u, "", 'v', 32, pp_thunk_input_init, 'g' };
 
-static /* player_mode_set @ 0x800C84C0: mechanically ported by port.py */
+static
 void pp_player_mode_set(s32 player, s32 value)
 {
     {
@@ -185,7 +182,7 @@ void pp_player_mode_set(s32 player, s32 value)
     }
 }
 
-static /* player_state_set @ 0x800C9158: mechanically ported by port.py */
+static
 void pp_player_state_set(s32 player, s32 value)
 {
     {

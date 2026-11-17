@@ -1,10 +1,19 @@
-/* wave-2 ui (docs/040 A.2/B.4 behavioural identity; game/tests/oracle_ui/STATUS.md)
- *   function : input_process_controller
- *   ROM addr : 0x800AD734   size: 1452 bytes   image: game
- *   source   : SFRush2049-decomp/src/blob/groups/race_frame_edge_near/group.c : input_process_controller (draft_c, whole)
- *   oracle   : PASS 152/152 differentials on game/tests/oracle_ui/test/cases.txt
- * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
- * hand override in game/input/). Do not edit: fix the override. */
+/*
+ * input_process_controller — tests a segment against one track polygon and returns the crossing point.
+ *
+ * p1 and p2 are the segment ends in world space, poly is a track polygon record (up to 15 vertex indices, run-length coded,
+ * into the vertex table at 0x8015201C; the polygon's nine frame values are scaled by 2^-14 into a 3x3 matrix, mat). Both
+ * points are moved into the polygon's frame; if p1 is below the polygon plane or p2 above it the result is 0. Otherwise the segment
+ * is cut at the plane, and the crossing is tested against every polygon edge. Returns 1 with the crossing point in out (world
+ * space), -1 with the nearest edge point in vcOut when the crossing lies outside an edge by less than rad2 (and flag is not
+ * positive), else 0. outIdx receives the polygon's last vertex index. The helpers are lsq, race_frame_edge_near (nearest point
+ * on an edge), trk_vidx_decode (run-length vertex index list) and trk_poly_mat.
+ *
+ * ROM: 0x800AD734 (1452 bytes)  input_process_controller
+ * ROM: 0x800AD4C8 (264 bytes)  race_frame_edge_near
+ * ROM: 0x800AD5D0 (128 bytes)  trk_vidx_decode
+ * ROM: 0x800AD650 (228 bytes)  trk_poly_mat
+ */
 #include "pp_rt.h"
 
 static f32 pp_lsq(u32 v);
@@ -13,7 +22,7 @@ static s32 pp_trk_vidx_decode(u32 arg0, s32 arg1, u32 arg2);
 static void pp_trk_poly_mat(u32 arg0, u32 arg1);
 s16 pp_input_process_controller(u32 p1, u32 p2, u32 out, u32 poly, u32 outIdx, s32 flag, u32 vcOut, u32 mat, f32 rad2);
 
-static /* lsq @ 0x00000000: mechanically ported by port.py */
+static
 f32 pp_lsq(u32 v)
 {
     {
@@ -21,7 +30,7 @@ f32 pp_lsq(u32 v)
     }
 }
 
-static /* race_frame_edge_near @ 0x800AD4C8: mechanically ported by port.py */
+static
 s32 pp_race_frame_edge_near(u32 a, u32 p, u32 out, f32 rad2)
 {
     {
@@ -54,7 +63,7 @@ s32 pp_race_frame_edge_near(u32 a, u32 p, u32 out, f32 rad2)
     }
 }
 
-static /* trk_vidx_decode @ 0x800AD5D0: mechanically ported by port.py */
+static
 s32 pp_trk_vidx_decode(u32 arg0, s32 arg1, u32 arg2)
 {
     {
@@ -93,7 +102,7 @@ s32 pp_trk_vidx_decode(u32 arg0, s32 arg1, u32 arg2)
     }
 }
 
-static /* trk_poly_mat @ 0x800AD650: mechanically ported by port.py */
+static
 void pp_trk_poly_mat(u32 arg0, u32 arg1)
 {
     {
@@ -111,7 +120,6 @@ void pp_trk_poly_mat(u32 arg0, u32 arg1)
     }
 }
 
-/* input_process_controller @ 0x800AD734: mechanically ported by port.py */
 s16 pp_input_process_controller(u32 p1, u32 p2, u32 out, u32 poly, u32 outIdx, s32 flag, u32 vcOut, u32 mat, f32 rad2)
 {
     PP_FRAME(_fp, 120);

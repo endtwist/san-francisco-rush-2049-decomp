@@ -1,16 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : AnimateDot
- *   ROM addr : 0x80109A60   size: 1268 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_80109A60.c (byte-matched; lock src/blob/func_80109A60.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/hud/AnimateDot.c (see docs/058). */
+/*
+ * AnimateDot — blit callback of a player's dot on the track map.
+ *
+ * AnimID selects the player slot through 0x80142DB4. Hidden with five or more players, an unused slot or the map option (0x80156BDCu) off. Otherwise
+ * it scales the world bounds (0x801407B4 maximum, 0x801407D4 minimum, x and z) into the map texture (size 0x801161C4 minus 8, keeping the aspect
+ * ratio), puts the dot at the car's position, and flashes it.
+ *
+ * ROM: 0x80109A60 (1268 bytes)
+ */
 #include "pp_rt.h"
 
 static s32 pp_Hidden(u32 blt, s32 hide);
 s32 pp_AnimateDot(u32 blt);
 
-static /* Hidden @ 0x00000000: mechanically ported by port.py */
+static
 s32 pp_Hidden(u32 blt, s32 hide)
 {
     {
@@ -23,7 +25,6 @@ s32 pp_Hidden(u32 blt, s32 hide)
     }
 }
 
-/* AnimateDot @ 0x80109A60: mechanically ported by port.py */
 s32 pp_AnimateDot(u32 blt)
 {
     {

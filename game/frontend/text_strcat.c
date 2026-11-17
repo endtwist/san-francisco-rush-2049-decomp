@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : text_strcat
- *   ROM addr : 0x800BE4F0   size: 436 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800BE4F0.c (byte-matched; lock src/blob/func_800BE4F0.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/text_strcat.c (see docs/058). */
+/*
+ * text_strcat — appends a text string to another.
+ *
+ * If either string starts with 0xFF the result is a two-byte string (a one-byte operand is widened); otherwise it is a plain byte append. Uses a
+ * 256-byte stack buffer for the widening. Returns the destination.
+ *
+ * ROM: 0x800BE4F0 (436 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_text_strcat(u32 destination, u32 source);
 
-/* text_strcat @ 0x800BE4F0: mechanically ported by port.py */
 u32 pp_text_strcat(u32 destination, u32 source)
 {
     PP_FRAME(_fp, 256);

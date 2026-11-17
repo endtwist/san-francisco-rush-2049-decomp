@@ -1,16 +1,21 @@
-/* wave-2 ui (docs/040 A.2/B.4 behavioural identity; game/tests/oracle_ui/STATUS.md)
- *   function : controller_poll
- *   ROM addr : 0x800C95DC   size: 928 bytes   image: game
- *   source   : SFRush2049-decomp/src/blob/groups/controller_poll/group.c : controller_poll (draft_c, whole)
- *   oracle   : PASS 46/46 differentials on game/tests/oracle_ui/test/cases.txt
- * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
- * hand override in game/input/). Do not edit: fix the override. */
+/*
+ * controller_poll — takes the game-side snapshot of the pad state and generates button auto-repeat.
+ *
+ * Takes the input mutex (queue 0x801497A8). Refreshes the last-input tick (0x80111958) when requested. Clears the ANY words
+ * (0x80156944 held, 0x8015694C pressed, 0x80149784 repeat). While the suppress counter (u8 0x80111960) is nonzero it counts
+ * down and zeroes all game-side pad words and sticks. Otherwise, per port: scales the raw stick bytes (0x80149B50) by the
+ * calibration range (0x80149AF8) into 0x80156958, copies the held word (0x80149B30) to 0x80156978 and the press latch
+ * (0x80149B10) to 0x80156998 and clears the latch, then for each button bit but START sets a repeat pulse (0x80143A00) when the
+ * bit is first held or has been held for 0.2 s (0x80123F94) since its last pulse. Ports enabled by 0x80149B64 are ORed into
+ * the ANY words.
+ *
+ * ROM: 0x800C95DC (928 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_controller_poll(void);
 static f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw);
 
-/* controller_poll @ 0x800C95DC: mechanically ported by port.py */
 void pp_controller_poll(void)
 {
     {
@@ -102,7 +107,7 @@ PPRet pp_thunk_controller_poll(const PPArg *a)
 }
 const PPPortInfo pp_info_controller_poll = { "controller_poll", 0x800C95DCu, "", 'v', 32, pp_thunk_controller_poll, 'g' };
 
-static /* pad_stick_scale @ 0x800C9590: mechanically ported by port.py */
+static
 f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw)
 {
     {

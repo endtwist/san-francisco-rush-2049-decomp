@@ -1,15 +1,14 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : hud_obj_pool_init
- *   ROM addr : 0x800A5488   size: 116 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800A5488.c (byte-matched; lock src/blob/func_800A5488.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/hud/hud_obj_pool_init.c (see docs/058). */
+/*
+ * hud_obj_pool_init — resets the HUD object pool.
+ *
+ * Fills the pointer pool 0x80149450 with the 200 HUD element objects (0x80146210 + 64 * i) and zeroes the active count 0x80149788 and 0x801146E8.
+ *
+ * ROM: 0x800A5488 (116 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_hud_obj_pool_init(void);
 
-/* hud_obj_pool_init @ 0x800A5488: mechanically ported by port.py */
 void pp_hud_obj_pool_init(void)
 {
     {

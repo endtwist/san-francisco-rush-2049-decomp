@@ -1,7 +1,11 @@
-/* wave-2 port (tools/port2/world/gen.py; transform port.py 1.1 (d2313233b2)).
- *   function : options_menu_anim   ROM addr : 0x800DA2C0   size: 2316 bytes
- *   source   : cloud/work/frontier/w10e/options_menu_anim/best.c (NOT byte-matched; accepted on ROM-vs-C oracle identity)
- * Hand fixes go in game/frontend/options_menu_anim.c. */
+/*
+ * options_menu_anim — animates the options screen's 3D rows.
+ *
+ * Per frame it moves, scales and turns the scene nodes of the options rows (mat3_tilt_x, mat3_turn_z, mat3_scale; slide angles at 0x8011650C), shows or hides them (scene_node_show, scene_node_hide), and switches the
+ * texture of the BUTTON and BUTTON_SELECT nodes for the selected row (0x80116D9C).
+ *
+ * ROM: 0x800DA2C0 (2316 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_options_menu_anim(void);
@@ -10,7 +14,6 @@ void pp_options_menu_anim(void);
 
 /* NOTE: string "BUTTON_SELECT": 4 copies in the image; the retail code of options_menu_anim addresses 0x80121048 */
 
-/* options_menu_anim @ 0x800DA2C0: mechanically ported by port.py */
 void pp_options_menu_anim(void)
 {
     PP_FRAME(_fp, 48);

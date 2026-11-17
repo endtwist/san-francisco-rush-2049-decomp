@@ -1,15 +1,11 @@
-/* OVERRIDE (hand decompilation) — wave2/loop.
- *   function : game_results_update   ROM addr 0x800FEE04   size 1172 bytes
- *   source   : written by hand from the ROM disassembly (tools/port2/loop/mdis2.py
- *              game_results_update); both candidates were empty stubs.
- *   what     : draws the race-settings summary panel: a title string (text table
- *              0x8017A4E4 +0xD0, centred), then four rows (0x801102B4 + i*0x40; a row
- *              is skipped while its slide-in value [+8] is between two ROM limits),
- *              each a label (string table 0x8017A4F0) and a value printed with
- *              fcvt_wrapper / text_strcpy into a stack buffer and upper-cased.
- *              Text positions come from brake_light_update (5th arg = out x/y).
- *   IPA      : slot_state_setup (0x800B4200) takes its argument in $s2.
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
+/*
+ * game_results_update — draws the race-settings summary panel.
+ *
+ * A title string (text table 0x8017A4E4 +0xD0, centred), then four rows (0x801102B4 + 0x40 * i; a row is skipped while its slide-in value at +8 lies between two limits), each a label (string table 0x8017A4F0) and a value
+ * printed with sprintf or text_strcpy into a stack buffer and upper-cased. Text positions come from title_pos_calc (fifth argument is the output x, y).
+ *
+ * ROM: 0x800FEE04 (1172 bytes)
+ */
 #include "pp_rt.h"
 
 static void w2_lock_setup(s32 v)

@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : unl_any_circuit
- *   ROM addr : 0x800F7564   size: 76 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800F7564.c (byte-matched; lock src/blob/func_800F7564.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/unlocks/unl_any_circuit.c (see docs/058). */
+/*
+ * unl_any_circuit — tells whether any active player has a circuit unlocked.
+ *
+ * Returns 1 when, for any of the num_humans (0x8014A108) players, the circuit flag field (0..3, 4 per player at 0x80150E88)
+ * is set, else 0.
+ *
+ * ROM: 0x800F7564 (76 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_unl_any_circuit(s32 field);
 
-/* unl_any_circuit @ 0x800F7564: mechanically ported by port.py */
 s32 pp_unl_any_circuit(s32 field)
 {
     {

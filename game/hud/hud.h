@@ -1,21 +1,13 @@
-/* ============================================================================
- * game/hud/hud.h — Rush 2049 in-race HUD (hand decomp, T1/T2).
+/*
+ * hud — declarations and RDRAM layout of the race HUD.
  *
- * The race HUD is a table of elements (ROM defs @ 0x80114C54, 0x24 bytes;
- * runtime objects @ 0x80146210 + k*0x40) each with a per-frame callback.
- * Decompiled here (docs/049-hud-minimap-input.md):
- *   0x800EF8F4 hud_speedo_digits   speed "028" + MPH/KPH label   (text calls)
- *   0x8010761C hud_elapsed_time    "MM:SS.hh" race clock          (text calls)
- *   0x80109468 hud_minimap_raster  MAP_LG: street-network points rasterised
- *                                  into the element's 64x64 4-bit texture
+ * The HUD is a table of elements (definitions at 0x80114C54, 0x24 bytes each; runtime objects at 0x80146210 + 0x40 * k), each with a per-frame
+ * callback. This header gives the RDRAM addresses the HUD reads (speed, clock, minimap bounds and positions, player counts), the object field
+ * offsets, the HudTextSink interface to the text system, and the prototypes of hud_speedo_digits, hud_elapsed_time, hud_minimap_raster and the
+ * helpers hud_speed_digits and hud_clock_chars.
  *
- * Text output goes through the game's text system (set_font 0x800B4200,
- * char_width 0x800BDDFC, set_color 0x800B74A0, draw_text 0x800B71D4, ...),
- * which is NOT decompiled here: callers supply a HudTextSink. The host renders
- * the recorded draw_text calls with the ROM font (Rush2049-Mac ROMFont.swift,
- * doc 036). Validation: game/hud/test.sh (exec-breakpoint traces of every
- * text-system call + RDRAM texture compare).
- * ==========================================================================*/
+ * ROM: none (C helper)
+ */
 #ifndef GAMECORE_HUD_H
 #define GAMECORE_HUD_H
 #include "../core/core.h"

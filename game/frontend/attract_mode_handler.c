@@ -1,11 +1,10 @@
-/* game/frontend/attract_mode_handler.c — HAND decompilation (wave-2 ui).
- *   ROM addr : 0x800DC88C   size: 264 bytes
- *   started from: work/game/ai/attract_mode_handler/base.c — an EMPTY body
- *   what it is (historical name): IPA helper of control_settings: draws the title of one
- *     44-byte rectangle record (0x80153FD8 + row*88 + col*44) with camera_auto_follow.
- *     IPA inputs: s5 = row, s6 = col, s7 = string buffer (argmaps / ROM-callee map "s5,s6,s7").
- *   Written instruction by instruction from tools/port2/ui/mipsdis.py attract_mode_handler.
- * validated by the oracle (game/tests/oracle_ui/test.sh). */
+/*
+ * attract_mode_handler — draws the title of a prompt box slot.
+ *
+ * Helper of control_settings: draws the string buffer (third argument) as the title of the 44-byte rectangle record at 0x80153FD8 + row * 88 + col * 44, using camera_auto_follow under the text lock.
+ *
+ * ROM: 0x800DC88C (264 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_attract_mode_handler(s32 row, s32 col, u32 buf);

@@ -1,14 +1,11 @@
-/* game/frontend/attract_video_handler.c — HAND decompilation (wave-2 ui).
- *   ROM addr : 0x800DCDF4   size: 692 bytes
- *   started from: work/game/ai/attract_video_handler/base.c — an EMPTY body (port.py output did
- *     nothing; the oracle showed the ROM writing the slot / text state on every stunt2 capture)
- *   what it is (historical name): IPA helper of control_settings that draws one 44-byte
- *     rectangle record (0x80153FD8 + row*88 + col*44) with its title (camera_auto_follow,
- *     string buffer passed in fp) and two state_utility lines, highlighted by `flag`.
- *     IPA inputs: s5 = flag, s6 = row, s7 = col, fp = string buffer (argmaps / ROM-callee map
- *     "s5,s6,s7,fp"). Same drawing sequence as the wide branch of prompt_box_text_draw.
- *   Written instruction by instruction from tools/port2/ui/mipsdis.py attract_video_handler.
- * validated by the oracle (game/tests/oracle_ui/test.sh). */
+/*
+ * attract_video_handler — draws a prompt box slot with a title and two option lines.
+ *
+ * Helper of control_settings. Draws the 44-byte rectangle record at 0x80153FD8 + row * 88 + col * 44 with its title (camera_auto_follow, string buffer passed in) and two option lines, highlighted by flag.
+ * Same drawing sequence as the wide branch of prompt_box_text_draw.
+ *
+ * ROM: 0x800DCDF4 (692 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_attract_video_handler(s32 flag, s32 row, s32 col, u32 buf);

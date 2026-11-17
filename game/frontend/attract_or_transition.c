@@ -1,15 +1,16 @@
-/* wave-2 ui (docs/040 A.2/B.4 behavioural identity; game/tests/oracle_ui/STATUS.md)
- *   function : attract_or_transition
- *   ROM addr : 0x800EDDC0   size: 2076 bytes   image: game
- *   source   : SFRush2049-decomp/cloud/work/near_miss_B136/attract_or_transition_O2.c : attract_or_transition (attempt, slice)
- *   oracle   : PASS 46/46 differentials on game/tests/oracle_ui/test/cases.txt
- * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
- * hand override in game/frontend/). Do not edit: fix the override. */
+/*
+ * attract_or_transition — sets up the command buffers and the display list of a frame.
+ *
+ * Picks the frame record (0x80156BE0 + 128 * the index byte 0x8015F72D), points the command, matrix and 2D list areas (0x8015B250, 0x8015B260, 0x801497C8) into its buffer, and writes the opening RDP and RSP commands
+ * (framebuffer, Z buffer and viewport setup with physical addresses from osVirtualToPhysical), clears the screen, then reads the video mode and sets the VI special features. It starts the 2D list with ui_dl_begin and renders
+ * the wheels (wheel_render_full) and world triggers.
+ *
+ * ROM: 0x800EDDC0 (2076 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_attract_or_transition(void);
 
-/* attract_or_transition @ 0x800EDDC0: mechanically ported by port.py */
 void pp_attract_or_transition(void)
 {
     {

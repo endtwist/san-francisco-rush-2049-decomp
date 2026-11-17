@@ -1,16 +1,13 @@
-/* test_input.c — RDRAM-replay validation of game/input (docs/049).
+/*
+ * test_input — replays recorded RDRAM windows through the input path and compares every byte.
  *
- * Fixture fixtures/input_run2.hifx = de-swapped RDRAM windows for 553
- * consecutive VI frames of a real race (player_race.st) while m64hi injected
- * fixtures/input_run2_script.txt. For each frame pair (f-1 -> f):
- *   1. mirror := windows(f-1); TICK := tick(f)
- *   2. in_pad_read(pads from script value set at frame f-1)  [thread]
- *      check PadState, CUR, EDGE, PREV, CALIB, STICKB, FSTICK, requery counter
- *   3. in_process_inputs()                                    [game]
- *      check G_CUR/EDGE/REPEAT/STICK, ANY_*, LATCH, LAST_INPUT, REPEAT_TS, records
- *   4. in_car_controls()                                      [car mapping]
- *      check car+0x720 steer, +0x728 brake, +0x72C gas, +0x730 gear, +0x731, +0x732
- * Every checked byte must equal the emulator's frame f. */
+ * The fixture holds RDRAM windows of 553 consecutive frames of a race with scripted button input. For each frame pair it loads
+ * the earlier frame into the mirror, runs in_pad_read, in_process_inputs and in_car_controls, and checks the pad state, held,
+ * pressed and previous words, calibration, stick bytes and floats, the game-side words, the player records and the car's
+ * steer, brake, gas, gear and +0x731/+0x732 bytes against the later frame.
+ *
+ * ROM: none (C helper)
+ */
 #include "input.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -140,7 +137,7 @@ int main(int argc, char** argv)
         gc_rdram_clear();
         fix_apply(&run, k - 1);
         fix_apply(&cst, 0);
-        /* Observed schedule (docs/049): the input thread runs pad_read on every
+        /* Observed schedule: the input thread runs pad_read on every
          * scheduler tick and the tick advances by 2 per VI frame, so each frame is
          * read(t-1) -> car_controls -> game process_inputs(t-1) -> read(t) -> car_controls.
          * (car_controls 0x800E681C is called from 0x800E6AF8, which the input

@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : unlocks_msg_update
- *   ROM addr : 0x800F2718   size: 368 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/groups/func_800F2718_grp/unlocks_msg_update.c (byte-matched; lock src/blob/groups/func_800F2718_grp/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/unlocks/unlocks_msg_update.c (see docs/058). */
+/*
+ * unlocks_msg_update — waits for each player to dismiss the new-unlocks message, then moves the results flow on.
+ *
+ * For each player with the new-unlock flag set (0x80142694[i] == 1) it waits for START or A (pressed word &3 in the player
+ * record) or the deadline passing, then consumes the press and clears the flag; players without the flag get their sound
+ * handle array (0x80149418[i]) cleared. When no flag is left it calls results_screen_mode_set with 2 (when 0x80143CE8 is set),
+ * 3 (race kind 0, 2 or 3) or 0.
+ *
+ * ROM: 0x800F2718 (368 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_unlocks_msg_update(void);
 
-/* unlocks_msg_update @ 0x800F2718: mechanically ported by port.py */
 void pp_unlocks_msg_update(void)
 {
     {

@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : dispatch_handler
- *   ROM addr : 0x800B74A0   size: 1028 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/dispatch_handler.c (byte-matched; lock src/blob/dispatch_handler.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/text_color_set.c (see docs/058). */
+/*
+ * text_color_set — selects the text colour by index.
+ *
+ * Mode 22 is the pulsing colour: the first time it starts the frame callback text_pulse_update (flag 0x80118E1C) and sets the colour to a blend of
+ * the two colours at 0x80118E28 and 0x80118E2C by the pulse amount 0x8017A630. Any other mode looks up the colour in the table at 0x80118E34 (8 bytes per entry)
+ * and sets it with set_text_rgba.
+ *
+ * ROM: 0x800B74A0 (1028 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_text_color_set(s32 mode);
 
-/* dispatch_handler @ 0x800B74A0: mechanically ported by port.py */
 void pp_text_color_set(s32 mode)
 {
     {

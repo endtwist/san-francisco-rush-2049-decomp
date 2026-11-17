@@ -1,16 +1,12 @@
-/* wave-2 hand port (game/frontend).
- *   function : postrace_screen_draw   ROM addr : 0x80105480   size: 1780 bytes
- *   source   : hand-decompiled from the ROM disassembly (the registered-heads stand-in
- *              copy in cloud/work/registered-heads/seeds/unlocks_msg_draw/group.c differs on
- *              every real state: ~4.9 KB of display list and the return value).
- * High-score / name-entry screen task handler (descriptor 0x801148C4; arg = task
- * record, unused; returns 1). Switch on the screen state 0x80140B20 (jump table
- * 0x801248A0): 1 unlocks_msg_draw; 2 the entered name (0x80143EF0, <= 22 chars) laid out
- * centred two rows, one glyph at a time; 3 for each player whose entry flag
- * (0x80143F18[i]) is 1, highscore_name_entry_draw (IPA: player index in s5; its tail is what the
- * inventory calls highscore_entry_anim); 4 ghost_save_draw; 5 the top-5 table for track
- * 0x801148D0 (rank "%d" via sprintf, team colour from 0x80151AC0, name column, time
- * via race_position_update, right-aligned score at x 0x130). */
+/*
+ * postrace_screen_draw — draws the high-score and name-entry screens.
+ *
+ * Task handler (descriptor 0x801148C4; returns 1). Switches on the screen state 0x80140B20: 1 the unlocks message (unlocks_msg_draw); 2 the entered name (0x80143EF0, at most 22 characters) laid out centred in two rows one
+ * glyph at a time; 3 for each player whose entry flag (0x80143F18[i]) is 1, highscore_name_entry_draw; 4 ghost_save_draw; 5 the top-5 table for track 0x801148D0 (rank with "%d", team colour from 0x80151AC0, name column,
+ * time via race_position_update, score right-aligned at x 0x130).
+ *
+ * ROM: 0x80105480 (1780 bytes)
+ */
 #include "pp_rt.h"
 
 #define LOCK()   pp_call_i(0x80007270u, "iii", "func_80007270", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1))

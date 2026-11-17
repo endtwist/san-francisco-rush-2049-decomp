@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : Input_ProcessGameplayPad
- *   ROM addr : 0x800A04C4   size: 2720 bytes   image: game (0x80086A50)
- *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_particle_knot/group.c (byte-matched; lock src/blob/groups/frontier_particle_knot/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/ui_frame_draw.c (see docs/058). */
+/*
+ * ui_frame_draw — the per-frame draw driver.
+ *
+ * Resets the draw state, then for each view renders the scene (render_view) and the screen objects, switching the 2D flags, palette, clip rectangle and fade (ui_fade_apply)
+ * around textured and filled rectangles, and finally draws the sprite slots of the HUD blit table.
+ *
+ * ROM: 0x800A04C4 (2720 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_ui_frame_draw(s32 arg0);
 
-/* Input_ProcessGameplayPad @ 0x800A04C4: mechanically ported by port.py */
 void pp_ui_frame_draw(s32 arg0)
 {
     {

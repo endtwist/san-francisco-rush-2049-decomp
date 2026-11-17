@@ -1,19 +1,11 @@
-/* game/frontend/results_standings_stunt_draw.c — HAND decompilation (wave-2 ui).
- *   ROM addr : 0x80101D84   size: 1176 bytes
- *   started from: nothing (no C source anywhere)
- *   what it is: the stunt-results table draw (docs/048: prints SR_TOTAL / SR_BEST with "%d").
- *     IPA function (saves no callee-saved register). Rows r = 0..D_80152744, columns c = 0..2;
- *     cell (0,0) is skipped. Pass 1 fills the cell boxes with results_cell_box_draw (IPA t1=x, t2=w,
- *     a2=RGBA bytes, t3=y, t4=h; C order x, w, colour, y, h): x = 70+60c, y = 36+14r, 60x14, colour by the row's player
- *     slot byte 0x80143F54[r-1] (0 blue, 1 red, 2 yellow, 3 green, alpha 0xC0; header cells
- *     plain black). Pass 2 prints the cells with state_utility(x = 100+60c, y = 43+14r, str):
- *     column 0 = player name (race_position_update copy of the player's name record, or the
- *     string at 0x80120344 for a row past the player count), header row = text table entries
- *     +0x208 / +0x354, other cells = sprintf("%d", best / total stunt points at 0x80152040 /
- *     0x8015204C + slot*120). Each print runs under the 0x801461D0 lock with slot_state_setup
- *     (IPA s2) 11 or 12; render_helper(0) / render_helper(-1) bracket the table.
- *   Written instruction by instruction from tools/port2/ui/mipsdis.py results_standings_stunt_draw.
- * validated by the oracle (game/tests/oracle_ui/test.sh). */
+/*
+ * results_standings_stunt_draw — draws the stunt-mode results table.
+ *
+ * One row per player plus a header row, three columns: the player's name, their best stunt score and their total. Cells are boxed in the player's colour (blue, red, yellow, green) and the numbers printed with "%d".
+ * Each print holds the 0x801461D0 display lock. Dispatched for game mode 4 by results_menu_draw.
+ *
+ * ROM: 0x80101D84 (1176 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_results_standings_stunt_draw(void);
@@ -54,7 +46,7 @@ void pp_results_standings_stunt_draw(void)
             }
             /* argument order = the port's signature (x, w, colour, y, h; IPA t1, t2, a2, t3, t4:
              * tools/port2/world/data/argmaps.txt). The old order (x, y, w, h, colour) passed the width
-             * as the colour pointer to the production port: stunt results faulted at 60+3 (batch 14). */
+             * as the colour pointer to the production port: stunt results faulted. */
             pp_call_v(0x80100D5Cu, "iiiii", "results_cell_box_draw", 5, pp_ai((u32)(c * 60 + 70)), pp_ai(60), pp_ai(col),
                       pp_ai((u32)(r * 14 + 36)), pp_ai(14));
         }

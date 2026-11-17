@@ -1,19 +1,12 @@
-/* OVERRIDE (hand decompilation) — wave2/loop.
- *   function : results_player_panel_anim   ROM addr 0x80100564   size 1576 bytes
- *   source   : written by hand from the ROM disassembly (tools/port2/loop/mdis2.py
- *              results_player_panel_anim); no C existed anywhere.
- *   what     : results-screen blit callback (template table 0x80113614..): per player
- *              i < 0x80151AD0: state 0x80154618[i]==1 -> game_results_exit(i) (player
- *              index in the callee's arg slot sp+0); otherwise, unless the player record
- *              (0x8014A118 + i*0x4C) has b1 == 5, draws the place/name line in the
- *              player's panel (layout table 0x80113EE0 + n*96 + i*24), then either the
- *              "press start" prompt (camera_auto_follow box) or the results menu: rows
- *              j = scroll(0x8014A100[i])..11 (row 8 skipped, at most 0x8014A10A rows),
- *              the selected row 0x8014A0F8[i] in colour 0x16, row 10 with its value.
- *              The blit argument is spilled, never read. Returns 1.
- *   IPA      : slot_state_setup (0x800B4200) takes its argument in $s2;
- *              game_results_exit (0x800FFDE8) reads its player at entry sp+0.
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
+/*
+ * results_player_panel_anim — blit callback that draws each player's panel on the results screen.
+ *
+ * For each of the 0x80151AD0 players: when the player's state byte (0x80154618[i]) is 1 it runs game_results_exit for that player; otherwise, unless the player's record (0x8014A118 + 0x4C * i) has port 5, it draws the
+ * place and name line in the player's panel (layout table 0x80113EE0 + n * 96 + i * 24) and then either the "press start" prompt box or the results menu: rows from the scroll position (0x8014A100[i]) to 11 (row 8
+ * skipped, at most 0x8014A10A rows), the selected row (0x8014A0F8[i]) in colour 0x16, and row 10 with its value. The blit argument is never used. Returns 1.
+ *
+ * ROM: 0x80100564 (1576 bytes)
+ */
 #include "pp_rt.h"
 
 static void w2_text(s32 x, s32 y, u32 s)

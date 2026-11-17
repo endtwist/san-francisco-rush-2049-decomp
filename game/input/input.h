@@ -1,18 +1,15 @@
-/* ============================================================================
- * game/input/input.h — Rush 2049 controller path (input thread + game-side
- * latch + per-player binding records + car pedal/steer/gear mapping).
+/*
+ * input — declarations and RDRAM layout of the controller path.
  *
- * Every function here is a hand decomp (tier T1) of N64 code in the main
- * segment, operating on the core RDRAM mirror at the ROM's own addresses
- * (gc_r32/gc_w32 ...), so state layout is byte-exact by construction.
- * Validation: game/input/test.sh (RDRAM replay of an m64hi run with a
- * scripted buttons sequence, docs/049-hud-minimap-input.md).
+ * RDRAM addresses of the pad state (thread side 0x8013FED0 held, 0x801403C0 pressed, 0x80140620 sticks; game side
+ * 0x80156978/0x80156998/0x80143A00/0x80156958; per-port PadState records at 0x80156CF0, 16 bytes each), the player binding
+ * records (0x8014A118, 76 bytes: car, port, edge/held/repeat words, stick, ten binding words), the car fields written
+ * (steer +0x720, brake +0x728, gas +0x72C, gear +0x730, +0x731, +0x732), the game button bits, and the prototypes of the
+ * in_* functions in input.c. Per 60 Hz retrace: the input thread runs in_pad_read then in_pad_process, the game frame runs
+ * in_process_inputs, and the physics walker runs in_car_controls.
  *
- * Call order per 60 Hz retrace, as on the N64:
- *   input thread (0x800E7808):  in_pad_read(pads)   -> in_pad_process()
- *   game frame:                 in_process_inputs()  (calls in_controller_poll)
- *   physics per-retrace walker: in_car_controls()    (pedals/steer/gear)
- * ==========================================================================*/
+ * ROM: none (C helper)
+ */
 #ifndef GAMECORE_INPUT_H
 #define GAMECORE_INPUT_H
 #include "../core/core.h"
@@ -21,7 +18,7 @@
 extern "C" {
 #endif
 
-/* ---- RDRAM addresses (all verified in docs/049 by watch/dump) ----------- */
+/* ---- RDRAM addresses (all verified by watching and dumping RDRAM) ---- */
 /* boot-segment data */
 #define IN_A_TICK          0x8002EB64u /* u32 retrace tick (+2 per VI frame)  = [0x8002E8E8+0x27C] */
 #define IN_A_TICKS_PER_SEC 0x8002AFB4u /* f32 60.0 */

@@ -1,15 +1,12 @@
-/* wave-2 hand port (game/frontend).
- *   function : game_results_render   ROM addr : 0x800FF298   size: 1164 bytes
- *   source   : hand-decompiled from the ROM disassembly (the work/game/race attempt
- *              differs on every real state). The inventory name is a guess: this is the
- *              4-row race-setup options page (descriptor 0x801105DC).
- * Task handler (arg = task record, passed on to game_results_update in state 1;
- * returns 1). Title: "CONTROLLER %d %s" (pad-config mode, flag 0x7C0000 of 0x801174B4
- * and 0x8011064C) or string +0xD0, centred at y 10. Then 4 rows (selected row
- * 0x80110638 highlighted with colour 0x16): right-aligned label at x 0x8011065C-5
- * and the value at +5, upper-cased: laps / opponents ("%d" of 0x80146115 / 0x80146114),
- * the setting named by 0x80110640 (12 and 13 special strings) and the 0x80146117
- * choice. Ends with screen_fade_set(-1) and copies 0x801146BC/C0 to 0x80118E28/2C. */
+/*
+ * game_results_render — draws the four-row race-setup options page.
+ *
+ * Task handler (the argument is the task record, passed on to game_results_update in state 1; returns 1). The title is "CONTROLLER %d %s" in the pad-config mode (bit 0x7C0000 of 0x801174B4 and
+ * 0x8011064C), otherwise string +0xD0, centred at y 10. Then four rows (selected row 0x80110638 in colour 0x16): the label right-aligned at x 0x8011065C - 5 and the value at +5, upper-cased: laps and opponents
+ * ("%d" of 0x80146115 and 0x80146114), the setting named by 0x80110640 and the choice at 0x80146117. Ends with screen_fade_set(-1) and copies 0x801146BC / 0x801146C0 to 0x80118E28 / 0x80118E2C.
+ *
+ * ROM: 0x800FF298 (1164 bytes)
+ */
 #include "pp_rt.h"
 
 #define LOCK()   pp_call_i(0x80007270u, "iii", "func_80007270", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1))

@@ -1,15 +1,14 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : results_menu_row_enabled
- *   ROM addr : 0x800F84B0   size: 204 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/func_800F84B0.c (byte-matched; lock src/blob/func_800F84B0.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/results_menu_row_enabled.c (see docs/058). */
+/*
+ * results_menu_row_enabled — tells whether row i of the results menu is shown.
+ *
+ * Returns 1 unless game mode (0x8014A110) 3 turns off rows 1 to 4 (and row 5 when the player's car byte is 0), or mode 1 turns off rows 0, 1, 2 and 5; further modes have their own rules.
+ *
+ * ROM: 0x800F84B0 (204 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_results_menu_row_enabled(s32 arg0);
 
-/* results_menu_row_enabled @ 0x800F84B0: mechanically ported by port.py */
 s32 pp_results_menu_row_enabled(s32 arg0)
 {
     {

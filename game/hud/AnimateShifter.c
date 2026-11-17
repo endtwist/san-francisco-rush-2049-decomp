@@ -1,15 +1,11 @@
-/* OVERRIDE (hand decompilation) — wave2/loop.
- *   function : AnimateShifter   ROM addr 0x800EF288   size 808 bytes
- *   source   : written by hand from the ROM disassembly (tools/port2/loop/mdis2.py
- *              AnimateShifter); no C existed anywhere.
- *   what     : address-taken draw callback (data refs in game + ovl2): per player
- *              (0x8014A250 + i*0x808) draws the name text twice (shadow + face,
- *              centred with object_manager_update widths) and a one-letter gear
- *              tag ('R' for -1, 'N' for 0, else '0'+gear) via state_utility, between
- *              render_helper(0.0) / render_helper(-1.0); returns 1. a0 is spilled,
- *              never used.
- *   IPA      : slot_state_setup (0x800B4200) takes its argument in $s2.
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
+/*
+ * AnimateShifter — draws each player's name and gear letter.
+ *
+ * An address-taken draw callback: for each player (0x8014A250 + 0x808 * i) it draws the name twice (shadow and face, centred by its width) and a
+ * one-letter gear tag: R for gear -1, N for 0, otherwise the gear digit. Text is drawn between depth 0.0 and -1.0; returns 1.
+ *
+ * ROM: 0x800EF288 (808 bytes)
+ */
 #include "pp_rt.h"
 
 static void w2_lock(s32 arg)
@@ -33,7 +29,6 @@ static s32 w2_width(u32 str)
 
 s32 pp_AnimateShifter(s32 arg0);
 
-/* AnimateShifter @ 0x800EF288: hand decompiled (wave2/loop) */
 s32 pp_AnimateShifter(s32 arg0)
 {
     PP_FRAME(_fp, 8);

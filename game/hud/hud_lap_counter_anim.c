@@ -1,12 +1,16 @@
-/* wave-2 port (tools/port2/world/gen.py; transform port.py 1.1 (d2313233b2)).
- *   function : hud_lap_counter_anim   ROM addr : 0x80107EDC   size: 632 bytes
- *   source   : cloud/work/ipa-groups/dynamic_difficulty/dd.c (NOT byte-matched; accepted on ROM-vs-C oracle identity)
- * Hand fixes go in game/hud/hud_lap_counter_anim.c. */
+/*
+ * hud_lap_counter_anim — draws each player's lap counter.
+ *
+ * Skipped in the debug state, outside a running race (0x400000), in race kinds 1 and 5 and when 0x8016137C is zero. Otherwise it draws, for every
+ * player other than the team player (0x80152734) and those finished, a text string (string block at 0x8017A4E0, +0x338, via the text print call)
+ * twice, shadow in colour 0 then colour 1, at the anchor from 0x80115DA8, with font 11 (one player) or 12.
+ *
+ * ROM: 0x80107EDC (632 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_hud_lap_counter_anim(s32 arg0);
 
-/* hud_lap_counter_anim @ 0x80107EDC: mechanically ported by port.py */
 s32 pp_hud_lap_counter_anim(s32 arg0)
 {
     {

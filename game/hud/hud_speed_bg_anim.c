@@ -1,10 +1,11 @@
-/* wave-2 hand port (game/hud).
- *   function : dust_cloud_effect   ROM addr : 0x800EFEA8   size: 600 bytes
- *   source   : hand-decompiled from the ROM disassembly; all 7 candidates are stubs or
- *              different bodies (0/12). (Name is the decomp's guess: it is a HUD/menu item
- *              visibility + layout update for item `obj`; obj+0x2c low nibble = player
- *              slot, high nibble = 1: only with >=2 players, 2: only with <2 players.)
- * slot_state_setup takes its argument in s2 (ROM-callee map 800B4200 s2). Returns 1. */
+/*
+ * hud_speed_bg_anim — visibility and layout of the speed background blit.
+ *
+ * obj+0x2C holds the player slot in its low nibble and a mode in its high nibble: mode 1 shows the blit only with two or more players, mode 2
+ * only with fewer than two. Sets its hide byte and position accordingly, calling UpdateBlit on a change, and returns 1.
+ *
+ * ROM: 0x800EFEA8 (600 bytes)
+ */
 #include "pp_rt.h"
 
 #define APPLY(o) pp_call_v(0x80094EC8u, "i", "UpdateBlit", 1, pp_ai(o))

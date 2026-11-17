@@ -1,18 +1,13 @@
-/* wave-2 hand port (game/hud).
- *   function : hud_finish_panel_anim   ROM addr : 0x80105EA8   size: 2508 bytes
- *   source   : hand-decompiled from the ROM disassembly; the registered-heads skeleton
- *              (cloud/work/registered-heads/seeds/hud_finish_panel_anim/group.c) has the right
- *              outline but wrong strides/offsets (player byte from a constant address,
- *              missing printf stack arguments, swapped 0x80118E20/24 stores).
- * Finish-screen HUD task handler (descriptor entries at 0x8011591C etc.; arg = task
- * record, unused; returns 1). Counts finished players (+0xEF of the 0x3B8-byte race
- * records at 0x80152818, indexed by player record +0x7C6) and whether the local
- * team (0x80152734) is present; when all of >= 2 players finished, draws the centre
- * banner (box via ambient_sound_set, cached in 0x80154360). Then for each finished
- * player draws its result panel at the per-player anchor (0x80115F28 table), with the
- * text by game mode 0x8014A110: 4 = score line, 5 = time "m:ss.mmm" or a fixed
- * string, 6 = count, else position + best lap / time-or-team line. All text goes
- * through fcvt_wrapper (sprintf) into stack buffers and camera_auto_follow (draw). */
+/*
+ * hud_finish_panel_anim — finish-screen HUD task.
+ *
+ * Counts the finished players (byte +0xEF of the 952-byte race records at 0x80152818) and whether the local team (0x80152734) is present. When two or
+ * more players have all finished it draws the centre banner box (cached in 0x80154360). Then, for each finished player, it draws a result panel at
+ * the player's anchor (0x80115F28), with text chosen by game mode 0x8014A110: mode 4 a score line, 5 a time (m:ss.mmm) or a fixed string, 6 a count,
+ * otherwise the position with the best lap and the time or team line. Text is formatted with sprintf into stack buffers. Returns 1.
+ *
+ * ROM: 0x80105EA8 (2508 bytes)
+ */
 #include "pp_rt.h"
 
 #define NPLAYERS 0x80151AD0u

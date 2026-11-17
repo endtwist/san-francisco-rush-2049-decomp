@@ -1,15 +1,14 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : unl_trans_unlocked
- *   ROM addr : 0x800F75EC   size: 24 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800F75EC.c (byte-matched; lock src/blob/func_800F75EC.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/unlocks/unl_trans_unlocked.c (see docs/058). */
+/*
+ * unl_trans_unlocked — reads one player's "transmission unlocked" flag.
+ *
+ * Returns the byte at 0x80150EB8 + row * 8 + column (8 transmissions per player).
+ *
+ * ROM: 0x800F75EC (24 bytes)
+ */
 #include "pp_rt.h"
 
 s8 pp_unl_trans_unlocked(s32 row, s32 column);
 
-/* unl_trans_unlocked @ 0x800F75EC: mechanically ported by port.py */
 s8 pp_unl_trans_unlocked(s32 row, s32 column)
 {
     {

@@ -1,15 +1,14 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : name_table_find_or_add
- *   ROM addr : 0x800F1D04   size: 888 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800F1D04.c (byte-matched; lock src/blob/func_800F1D04.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/name_table_find_or_add.c (see docs/058). */
+/*
+ * name_table_find_or_add — finds a name in the high-score name table, or adds it.
+ *
+ * Compares the name (strcmp) with the entries of the table at 0x80151968 / 0x80151A78 and returns the index of a match; otherwise copies it (strcpy) into a free or replaced entry and returns that index.
+ *
+ * ROM: 0x800F1D04 (888 bytes)
+ */
 #include "pp_rt.h"
 
 s16 pp_name_table_find_or_add(u32 name);
 
-/* name_table_find_or_add @ 0x800F1D04: mechanically ported by port.py */
 s16 pp_name_table_find_or_add(u32 name)
 {
     PP_FRAME(_fp, 40);

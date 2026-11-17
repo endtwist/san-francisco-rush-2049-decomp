@@ -1,17 +1,17 @@
-/* wave-2 ui (docs/040 A.2/B.4 behavioural identity; game/tests/oracle_ui/STATUS.md)
- *   function : object_bytes_sum_global
- *   ROM addr : 0x800B3F50   size: 84 bytes   image: game
- *   source   : SFRush2049-decomp/src/blob/groups/codex_sound_channel_extra/group.c : object_bytes_sum_global (draft_c, whole)
- *   oracle   : PASS 43/43 differentials on game/tests/oracle_ui/test/cases.txt
- * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
- * hand override in game/frontend/). Do not edit: fix the override. */
+/*
+ * text_line_height — returns the line height of the current font.
+ *
+ * Byte +2 plus byte +3 of the font record (0x801497F0) plus the signed byte 0x80149B60.
+ *
+ * ROM: 0x800B3F50 (84 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_res_debug_hook(s32 a, s32 b, s32 c);
 static void pp_sound_update_channel(s32 force);
 s16 pp_text_line_height(void);
 
-static /* res_debug_hook @ 0x80096288: mechanically ported by port.py */
+static
 void pp_res_debug_hook(s32 a, s32 b, s32 c)
 {
     {
@@ -22,7 +22,7 @@ void pp_res_debug_hook(s32 a, s32 b, s32 c)
     }
 }
 
-static /* sound_update_channel @ 0x800B3D18: mechanically ported by port.py */
+static
 void pp_sound_update_channel(s32 force)
 {
     {
@@ -73,7 +73,6 @@ void pp_sound_update_channel(s32 force)
     }
 }
 
-/* object_bytes_sum_global @ 0x800B3F50: mechanically ported by port.py */
 s16 pp_text_line_height(void)
 {
     {

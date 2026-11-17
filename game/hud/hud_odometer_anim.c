@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : hud_odometer_anim
- *   ROM addr : 0x80106D94   size: 1604 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_80106D94.c (byte-matched; lock src/blob/func_80106D94.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/hud/hud_odometer_anim.c (see docs/058). */
+/*
+ * hud_odometer_anim — blit callback of one odometer digit.
+ *
+ * AnimID gives the player slot (bits 4..7) and the digit (bits 0..3). The distance of the player's race record (+0x108) is divided by 0.6 when the
+ * units flag 0x80146111 is set. The blit hides when the slot is beyond the player count or the game mode is 5, otherwise it is placed from the table
+ * 0x80115AE8 and shows its digit.
+ *
+ * ROM: 0x80106D94 (1604 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_hud_odometer_anim(u32 blt);
 
-/* hud_odometer_anim @ 0x80106D94: mechanically ported by port.py */
 s32 pp_hud_odometer_anim(u32 blt)
 {
     {

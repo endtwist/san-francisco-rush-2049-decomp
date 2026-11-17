@@ -1,15 +1,14 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : ui_prim_depth_set
- *   ROM addr : 0x8008A644   size: 96 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_8008A644.c (byte-matched; lock src/blob/func_8008A644.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/ui_prim_depth_set.c (see docs/058). */
+/*
+ * ui_prim_depth_set — emits the primitive depth command when the depth changes.
+ *
+ * If arg0 differs from the stored depth (s16 0x8012E67A) it appends a primitive-depth RDP command with arg0 to the display list and stores the value.
+ *
+ * ROM: 0x8008A644 (96 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_ui_prim_depth_set(u16 arg0);
 
-/* ui_prim_depth_set @ 0x8008A644: mechanically ported by port.py */
 void pp_ui_prim_depth_set(u16 arg0)
 {
     {

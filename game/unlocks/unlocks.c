@@ -1,8 +1,25 @@
-/* ============================================================================
- * game/unlocks/unlocks.c — progression unlocks (main segment).
- * T1 hand decompilations; validation: game/unlocks/test (ROM oracle,
- * byte-identical RDRAM after ROM vs C on the same start state) + docs/054.
- * ==========================================================================*/
+/*
+ * unlocks — progression unlocks: which tracks, cars, circuits and parts each player has.
+ *
+ * Hand-written version working on the RDRAM mirror. unl_recompute (ROM 0x800F2A28, 2728 bytes) rebuilds every per-player
+ * array from the loaded profile records and the ALL CARS / ALL TRACKS / ALL PARTS cheat values: cars 6..12 from coin counts
+ * (race and stunt coins, via unl_bitcount), transmissions, engines, tires and frames from total race miles (sum of the twelve
+ * track mileages / 10), tracks 15..18 and 10..13 from stunt and battle points, circuits and TRACK5/TRACK6 from the circuit
+ * placings or the session flags. With the cheat on and no expansion pak the circuit-2 clear lands on the slot after the last
+ * player, as in the ROM. unl_snapshot copies the arrays before a race and unl_diff_new flags players whose arrays changed
+ * (the pieces of the results flow 0x800F5F90). unl_name_cheat switches on the cheats when a profile carries the developer name
+ * string at 0x801211CC. The query functions read one flag or ask whether any active player has it.
+ *
+ * ROM: 0x800B78A4 (76 bytes)  unl_bitcount
+ * ROM: 0x800A1910 (300 bytes)  unl_memcmp (unsigned byte difference)
+ * ROM: 0x800F2A28 (2728 bytes)  unl_recompute
+ * ROM: 0x800F7564 (76 bytes)  unl_any_circuit
+ * ROM: 0x800F7644 (88 bytes)  unl_any_track
+ * ROM: 0x800F75B0 .. 0x800F7620  unl_frame_unlocked, unl_tire_unlocked, unl_trans_unlocked, unl_engine_unlocked, unl_car_unlocked
+ * ROM: 0x800F6040 .. 0x800F60E4  unl_snapshot (part of 0x800F5F90)
+ * ROM: 0x800F6234 .. 0x800F63F0  unl_diff_new (part of 0x800F5F90)
+ * ROM: 0x800CCFC8 .. 0x800CD01C  unl_name_cheat (part of 0x800CCEFC)
+ */
 #include "unlocks.h"
 
 UnlCallFn unl_call;

@@ -1,14 +1,11 @@
-/* wave-2 hand port (game/frontend).
- *   function : results_menu_draw   ROM addr : 0x8010221C   size: 548 bytes
- *   source   : hand-decompiled from the ROM disassembly (no C exists anywhere in the decomp).
- * IPA leaf of func_80102F30 (post-race results screen): no parameters; uses s0-s7/fp
- * without saving them (the caller does). Draws the menu title (string table +0xFC) at
- * the anchor bytes 0x80114724/25, then the 7 menu rows (results_menu_row_enabled(i) = row enabled;
- * text from the per-language table, row 0 replaced by string 0 except in modes 4/6;
- * the selected row 0x801391E0 highlighted with colour 0x16), each row advancing by
- * object_bytes_sum_global() (line height). Finally dispatches the per-mode results
- * panel through the jump table at 0x80124848: modes 0/2/3/5 func_80100E58, 4
- * results_standings_stunt_draw, 6 results_standings_battle_draw, others none. */
+/*
+ * results_menu_draw — draws the results screen of the current game mode.
+ *
+ * Selects depth 0 and justify (1, 3), draws the title (text table 0x8017A4E4 +0xFC) with font 13 and then the enabled menu rows (results_menu_row_enabled) with font 10, and calls the per-mode table: stunt
+ * (results_standings_stunt_draw) or battle (results_standings_battle_draw).
+ *
+ * ROM: 0x8010221C (548 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_results_menu_draw(void)

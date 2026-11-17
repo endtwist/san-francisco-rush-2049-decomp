@@ -1,73 +1,13 @@
-/* game/frontend/fe10_video.c — main image: the VIDEO menu screen's custom
- * draw 0x8010F218 (front-end state 0x1000) and its static 0x8010EA08,
- * hand-ported 1:1 from the ROM disassembly (tools/playable/mdis.py 0x8010F218
- * fn --dump dumps/load10/emu/menu.bin.gz), lane fedraw (docs/076 sec. 11).
- * Every ROM store and call is kept, in ROM order; every value is read from
- * the mirror (no ROM data compiled in). Registered (origin 'h') through
- * game/frontend/fe10_adapters.c.
+/*
+ * fe10_video — draw of the VIDEO menu screen (front-end state 0x1000).
  *
- * 0x8010F218 is a blit "info" callback: its address sits in the screen's
- * blit records (0x8011ACE0 / 0x8011AD28, texname -1: sound_control 0x800B37E8
- * puts it in Blit.Info); the blit draw calls it with a0 = the blit and keeps
- * the int it returns. a0 is only saved in the caller's home slot (sp+0x1C8);
- * the function returns 1 on both paths. Frame 0x1C8 (saves s0..s7, fp, ra,
- * f20..f30).
+ * fe_video_draw (0x8010F218) is a blit info callback (the address sits in the screen's blit records); it returns 1 on both paths. It draws a test pattern into the 2D display list (32 grey bars 8 pixels wide, a black bar,
+ * then white, black, red, green and blue rectangles), then either the screen-adjust view (fe_video_adjust) when 0x8011AC94 is 1, or the screen title (the "CONTROLLER %d" string in the pad-config states, otherwise string +0xD4),
+ * and for each of four players with the flag 0x8011AD40[k] set the player's name and (players 0 and 1) a value line. fe_video_adjust (0x8010EA08) is the per-player screen-adjust view with the two box widgets.
  *
- * Behaviour (ROM order), DL = the gfx pointer word 0x80149438 (each command:
- * pointer += 8, then the two words):
- *   E7000000 0 (pipe sync), FCFFFFFF FFFDF6FB (combine), EE000000 00100000,
- *   FA000000 FFFFFFFF, F6080280 00060230; then 32 grey bars, 8 px wide, x
- *   from 0x20 (four per pass, grey levels 0 / 8 / 16 / 24 + 0x20 per pass,
- *   until the fourth level reaches 0x118): FA000000 (g<<24|g<<16|g<<8|0xFF),
- *   F6000000|((x+8)&0x3FF)<<14|0x280, ((x)&0x3FF)<<14|0x230; a black bar at
- *   the end (0x000000FF); white/black rectangles rows 0x280..0x2D0..0x320 at x
- *   0x38..0x68; red (FF0000FF) 0x38..0x68, then white/black 0x68..0x88, green
- *   (00FF00FF) 0x88..0xB8, white/black 0xB8..0xD8, blue (0000FFFF)
- *   0xD8..0x108, white/black 0x108..0x128; E7000000 0.
- *   s32 0x8011AC94 == 1: 0x8010EA08 () and return 1. Else:
- *   0x800B65B4 (0.0f); osRecvMesg (0x801461D0, 0, 1); 0x800B4200 (font 0xD, in s2);
- *   osSendMesg (0x801461D0, 0, 0); 0x800B74A0 (1); with a game-state bit of
- *   0x7C0000 in 0x801174B4 and s8 0x8011AD6C != 0: sprintf (buf sp+0x18C,
- *   0x80122628, s32 0x8015698C + 1, *(*0x8017A4E4 + 0x3A4)) and that buffer
- *   centred at y 10 (0x800B3FA4 width, 0x800B71D4 (0xA0 - w/2, 10, buf)),
- *   else the string *(*0x8017A4E4 + 0xD4) the same way; row height s6 =
- *   0x800B3F50 () * 2 + 10; again the recv / 0x800B4200 (0xB) / send; then for
- *   the four players k with s8 0x8011AD40 [k] != 0: 0x800B74A0 (k == s32
- *   0x8011AD44 ? 0x16 : 1), the name string *(*0x8017A4F0 + 4 * (u16
- *   *(*0x8017A4EC + 0x52)) + 4 k) right-aligned at x s32 0x8011AD7C - 5, y
- *   s6; players 0 / 1 also a value line: sprintf (buf, 0x8012263C /
- *   0x8012264C, s32 0x8011AD4C / 0x8011AD50 > 0 ? 0x80122644 / 0x80122654 :
- *   0x80122648 / 0x80122658, the value) at x 0x8011AD7C + 5; s6 +=
- *   0x800B3F50 (). Then 0x800ED66C (-1.0f); the words 0x801146BC / 0x801146C0
- *   copied to 0x80118E28 / 0x80118E2C; 0x800B65B4 (-1.0f).
- *
- * 0x8010EA08 (frame 0x138, saves only ra; it uses the caller's s / f
- * registers unsaved) — the per-player screen-adjust view:
- *   s16 0x801569B0 = s16 0x80156988 = 0xA0; 0x800B65B4 (0.0f); 0x80118E24 =
- *   1, 0x80118E20 = 0; recv / 0x800B4200 (0xD) / send; 0x800B74A0 (1); the title
- *   *(*0x8017A4E4 + 0xD4) at the screen position of 0x8011AC84 (0x800A6244
- *   (0, 0x8011AC84, 0x80150B70, 0, out sp+0xF8)) centred; recv / setup (0xB) / send;
- *   for each player k (s8 0x8011AD40 [k] != 0) with the f32 x of its
- *   0x40-byte record 0x8011A994 + 64 k (+8) not in (f32 0x801249E0, f32
- *   0x801249DC): 0x800ED66C (128.0f inside (0x801249D8, 0x801249D4), else
- *   -1.0f), the colour words as above and 0x800B74A0 (x < f32 0x801249E4 ? 1
- *   : 0x16); the name at the position of record +0x30 (x - 0x37); players 0 /
- *   1 the value line (formats 0x8012265C / 0x8012266C, 0x80122664 / 68,
- *   0x80122674 / 78) at record +0x130 (x - 0x23). Then 0x80118E20 = 1,
- *   0x80118E24 = 3, 0x800ED66C (-1.0f), the colour words, 0x800B65B4 (-1.0f).
- *   Two box widgets, s8 0x8011AD54 / 0x8011AD58 == 1 (else their handle
- *   s32 0x8011AD60 / 0x8011AD64 is released, 0x800DC720, and cleared): recv
- *   / setup (0xA) / send; handle 0 -> created: 0x800BDEBC (s16 0x80156988 /
- *   0x801569B0, *(*0x8017A4E4 + 0x364 / 0x368)) (+1 for the second) x
- *   0x800B3F50 () -> s16 0x8011AD80 / 0x8011AD84, 0x800B3B4C (0x98 - h/2,
- *   0x33, h/2 + 0xA8, t + 0x3B, 0xB0, 0, 0, 0) -> handle; 0x800BE078 (0xA0,
- *   0x37, h, t, -1, 0, *(..)); the second also its two arrows: 0x800B74A0 (s8
- *   0x8011AD5C ? 0x16 : 1) and the string *(*0x8017A4F0 + 4 * u16
- *   *(*0x8017A4EC + 0x30)) at (0xA0 - h/4, t - 0x800B3F50 () + 0x37), then
- *   0x800B74A0 (s8 0x8011AD5C ? 1 : 0x16) and the next string at (h/4 + 0xA0,
- *   same y). Last: 0x80118E20 = 0, 0x80118E24 = 3.
- *
- * fe10-mutate targets: video,videoadj ; funcs: dl,bar,rect,mesg_setup,centred,fe_video_draw,colour_words,player_value,fe_video_adjust,box */
+ * ROM: 0x8010F218 (2444 bytes)  fe_video_draw
+ * ROM: 0x8010EA08 (2056 bytes)  fe_video_adjust
+ */
 #include "runtime/pp_rt.h"
 #include <string.h>
 

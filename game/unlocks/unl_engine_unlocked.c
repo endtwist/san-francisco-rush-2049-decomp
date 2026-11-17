@@ -1,15 +1,14 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : unl_engine_unlocked
- *   ROM addr : 0x800F7604   size: 28 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800F7604.c (byte-matched; lock src/blob/func_800F7604.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/unlocks/unl_engine_unlocked.c (see docs/058). */
+/*
+ * unl_engine_unlocked — reads one player's "engine unlocked" flag.
+ *
+ * Returns the byte at 0x80150ED8 + row * 9 + column (9 engines per player).
+ *
+ * ROM: 0x800F7604 (28 bytes)
+ */
 #include "pp_rt.h"
 
 s8 pp_unl_engine_unlocked(s32 row, s32 column);
 
-/* unl_engine_unlocked @ 0x800F7604: mechanically ported by port.py */
 s8 pp_unl_engine_unlocked(s32 row, s32 column)
 {
     {

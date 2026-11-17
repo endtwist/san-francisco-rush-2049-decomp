@@ -1,10 +1,11 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : credits_scroll
- *   ROM addr : 0x800D67C0   size: 332 bytes   image: game (0x80086A50)
- *   subsystem: game_loop
- *   source   : SFRush2049-decomp/src/blob/groups/credits_scroll_grp/gr3_c.c (byte-matched; lock src/blob/groups/credits_scroll_grp/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/credits_scroll.c (see docs/058). */
+/*
+ * credits_scroll — places the title box of the race-setup page.
+ *
+ * Same layout code as time_result_display, for the box at 0x80110648: selects font 13, measures the title (with the player number when 0x8011064C is clear, otherwise a string from the text table),
+ * moves the box with ui_box_move or creates it with ui_box_create, centred at x 152.
+ *
+ * ROM: 0x800D67C0 (332 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_gfx_lock(void);
@@ -12,7 +13,7 @@ static void pp_gfx_unlock(void);
 static s32 pp_font_set(s32 font);
 void pp_credits_scroll(void);
 
-static /* gfx_lock @ 0x00000000: mechanically ported by port.py */
+static
 void pp_gfx_lock(void)
 {
     {
@@ -20,7 +21,7 @@ void pp_gfx_lock(void)
     }
 }
 
-static /* gfx_unlock @ 0x00000000: mechanically ported by port.py */
+static
 void pp_gfx_unlock(void)
 {
     {
@@ -28,7 +29,7 @@ void pp_gfx_unlock(void)
     }
 }
 
-static /* font_set @ 0x00000000: mechanically ported by port.py */
+static
 s32 pp_font_set(s32 font)
 {
     {
@@ -40,7 +41,6 @@ s32 pp_font_set(s32 font)
     }
 }
 
-/* credits_scroll @ 0x800D67C0: mechanically ported by port.py */
 void pp_credits_scroll(void)
 {
     PP_FRAME(_fp, 80);

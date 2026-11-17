@@ -1,24 +1,13 @@
-/* ============================================================================
- * SELECT MODE screen draw — 0x803A6B50 (ovl1, 964 B). T1 hand port.
+/*
+ * fe_draw_mode_select — draws the SELECT MODE screen.
  *
- * Called by the UI frame driver (0x800A04C4) through the screen object
- * whose draw pointer lives at 0x803B4670. Draws the title (centered, big
- * font), the help quad, and the 7 mode items (SINGLE RACE .. BATTLE, string
- * table index from menu def +0x2C) with the selection highlight.
+ * Called by the UI frame driver through the screen object whose draw pointer is at 0x803B4670. Draws the title centred in the big font, the help quad and the seven mode items (SINGLE RACE to BATTLE;
+ * string index from the menu definition +0x2C) with the selection highlight. UI context 0x8017A4E0: +0x04 screen strings, +0x0C menu definition, +0x10 string-pointer table. Item records
+ * 0x803B42F4 + 0x40 * i hold a highlight timer (+0x08) and the 3D node projected with title_pos_calc (+0x30); 0x803B4634 is the screen-active flag. Fade thresholds are floats at 0x803B9820..0x803B9830
+ * and the underline colours words 0x801146BC / 0x801146C0.
  *
- * UI context 0x8017A4E0: +0x04 screen strings (+0x74 quad label, +0xA0
- * title string), +0x0C menu def (+0x28 / +0x2C first string index),
- * +0x10 string-pointer table.
- * Item 3D records 0x803B42F4 + i*0x40: +0x08 f32 highlight timer, +0x30 vec3
- * node projected by title_pos_calc; screen-active flag 0x803B4634.
- * Fade thresholds: f32 @ 0x803B9820/24/28/2C/30. Underline colours: words
- * @ 0x801146BC / 0x801146C0.
- *
- * Validation: differential vs ROM code on the SELECT MODE dump, several
- * selection/activity/timer states (test/fe_diff.c "mode_draw_*"); every
- * draw-helper call (text, colour, font, quad, underline, fade) matches with
- * identical arguments, including the projected item positions.
- * ==========================================================================*/
+ * ROM: 0x803A6B50 (964 bytes)  draw_mode_select
+ */
 #include "fe_native.h"
 
 #define UI_CTX 0x8017A4E0u

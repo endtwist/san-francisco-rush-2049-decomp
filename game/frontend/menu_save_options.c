@@ -1,17 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : menu_save_options
- *   ROM addr : 0x800CDEEC   size: 768 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/groups/menu_save_options/save.c (byte-matched; lock src/blob/groups/menu_save_options/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/menu_save_options.c (see docs/058). */
+/*
+ * menu_save_options — sets up the four profile slots and the pak note tables.
+ *
+ * For each of four slots links the slot record (0x801391F8, 48 bytes) to its data pointer table and the profile body (0x8013A028 + 2064 * i), runs profile_init, names the slot with a numbered format string and sets the
+ * profile name. Then initialises two list heads (0x8012E6D8, 0x80152020), sets 0x8013FECA to 1 or 3 by the expansion pak flag (0x80156994), allocates 44-byte records (3 or 36 of them) and their pointer
+ * table (0x8012E6F8) and sets 0x80117424 and 0x80117428.
+ *
+ * ROM: 0x800CDEEC (768 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_list_head_clear(u32 list);
 static void pp_list_head_init(u32 list, s8 a, s8 b);
 void pp_menu_save_options(void);
 
-static /* list_head_clear @ 0x800A370C: mechanically ported by port.py */
+static
 void pp_list_head_clear(u32 list)
 {
     {
@@ -21,7 +23,7 @@ void pp_list_head_clear(u32 list)
     }
 }
 
-static /* list_head_init @ 0x800A44E8: mechanically ported by port.py */
+static
 void pp_list_head_init(u32 list, s8 a, s8 b)
 {
     {
@@ -31,7 +33,6 @@ void pp_list_head_init(u32 list, s8 a, s8 b)
     }
 }
 
-/* menu_save_options @ 0x800CDEEC: mechanically ported by port.py */
 void pp_menu_save_options(void)
 {
     {

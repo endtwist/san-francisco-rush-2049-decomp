@@ -1,9 +1,11 @@
-/* wave-2 hand port (game/frontend).
- *   function : time_result_display   ROM addr : 0x800DA174   size: 332 bytes
- *   source   : hand-decompiled from the ROM disassembly; the one transformable
- *              candidate (work/game/ai/time_result_display/base.c) has the wrong body
- *              (109 B diff), the src/ drafts need unresolved font_* symbols/strings.
- * IPA: slot_state_setup's argument travels in s2 (callee map 800B4200 s2). */
+/*
+ * time_result_display — places the title box of the options page.
+ *
+ * Selects font 13 under the text lock, builds the title text (the "CONTROLLER %d" string, with the current player's number, when 0x80116DA8 is set; otherwise string +0xC8) and measures it. It then moves the existing box
+ * (0x80116DA4) with ui_box_move, or creates it with ui_box_create, centred at x 152 and y 6 and as wide as the text plus margins.
+ *
+ * ROM: 0x800DA174 (332 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_time_result_display(void)

@@ -1,15 +1,14 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : ui_draw_flags_clear
- *   ROM addr : 0x8008705C   size: 180 bytes   image: game (0x80086A50)
- *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/groups/gfx_modes/modes.c (byte-matched; lock src/blob/groups/gfx_modes/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/ui_draw_flags_clear.c (see docs/058). */
+/*
+ * ui_draw_flags_clear — clears bits of the 2D draw flag word and emits the matching RDP modes.
+ *
+ * Clears the bits of mask in 0x8012E608; clearing bit 1 appends an RDP mode command and the 0x10 and 0x20 bits go through ui_draw_mode_set.
+ *
+ * ROM: 0x8008705C (180 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_ui_draw_flags_clear(u32 mask);
 
-/* ui_draw_flags_clear @ 0x8008705C: mechanically ported by port.py */
 void pp_ui_draw_flags_clear(u32 mask)
 {
     {

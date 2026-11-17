@@ -1,113 +1,22 @@
-/* game/frontend/fe10_carfns1.c — front-end overlay (image A) statics of the
- * car-select screen (front-end state 0x100), hand-ported 1:1 from the ROM
- * disassembly (tools/playable/mdis.py ADDR fn --dump
- * game/frontend/fixtures/car.bin.gz), lane fe10 (docs/076). Every ROM
- * store and call is kept, in ROM order; every value is read from the mirror
- * (no ROM data compiled in). Callers: the car-select handler 0x803A1EAC
- * (fe10_car.c) and its set-up 0x803A0FD8 (fe10_carsetup.c); callees that are
- * separate ROM functions (overlay statics included) are called through
- * pp_call. Registered for image A (origin 'A') by
- * game/frontend/fe10_adapters.c (fe10_carfns1_entries[]).
+/*
+ * fe10_carfns1 — helper functions of the car-select screen.
  *
- * 0x8039D05C fe_car_leave() (frame 0x18; clobbers s0..s7 / fp unsaved):
- *   resource releases 0x800A4AC4 (0x3E; attract: 0x50, 0x3D; else venue s8
- *   0x8014978C >= 6 ? 0x50 : 0x51); the four boxes 0x803B9FC0.. (!= 0:
- *   0x800DC720, = 0); per player p: the 44 0x40-byte object records
- *   0x803AF9A8 + 0xB00 p (+4 sound handle != -1: 0x80090254 ((s16)h), = -1),
- *   0x803B9B90[p] = 0, the two handles 0x803B25CC + 8 p (same); player 0
- *   only: the 11 0x34-byte records 0x803B2618 (s16 +0 != -1: 0x80090254,
- *   +0 / +2 = -1) and the handle 0x803B25C8. 0x803B28AC (!= 0: 0x800B358C,
- *   = 0); 0x800B557C; f32 0x80154188 = 90.0, s16 0x80151AD0 = 1;
- *   0x800A5A40, 0x800A5B3C; per player 0x80091C04 (0x803BA1D0[p]); s8
- *   0x803B28A8 = 0 (screen not set up).
- * 0x803A0498 fe_car_ghosts() (frame 0x68; the ghost slots): slots
- *   0x80152698[0..3] = 0, frame words sp+0x54..0x64 = 0, s16 0x803BA01A..1E
- *   = -1 (players 1..3's car shown; not player 0's). Game mode (s32
- *   0x8014A110) 2 only. A node n (list 0x80152028: n +0 -> data, data +0 ->
- *   next; or one of the three slot-table entries 0x803BA010 + 0/4/8, those
- *   with data +0x28 != 0) counts when data +8 (s8) = venue and data +9 (u8) =
- *   s8 0x80152570; f32 data +0x20 is its time; 0x800CC804 (n) must accept it.
- *   s8 0x801426EC != 0: every such node inserted into slots 1..3 by time,
- *   fastest first (the slots behind move up). Else: the best own node (also
- *   0x8008AD04 (data + 0xA, profile + 0x14) == 0 and data +0x18 / +0x1C =
- *   profile +0xC / +0x10; profile = *(0x8014A118 + 0x48)); none: every node
- *   inserted by time slowest-first from slot 3 down, then empty slots 1..2
- *   compacted; found: its two faster (sp+0x54 / +0x58) and two slower (+0x60
- *   / +0x64) neighbours, slots 1.. = +0x54, +0x58, best, +0x60, +0x64 (non-0,
- *   at most 3). Not attract: slots 2 / 3 (!= 0) -> 0x800CBE8C, = 0.
- * 0x8039D300 fe_car_stat_factors(p) (leaf): the four f32 products 0x803BA190 +
- *   16 p [i] = 0x803B28C8 [c1] x 0x803B2948 [c2] x 0x803B2978 [c3] x
- *   0x803B2A08 [c4] x 0x803B2A58 [c5] (16-byte f32 rows, ck = s8 option byte
- *   of the player's car (0x803B9FD0[p]) in the tables 0x80110E78 /
- *   0x8011103C / 0x80111080 / 0x8011119C / 0x80111230, row 1 + p).
- * 0x8039D494 fe_car_row_ok(k, p) (leaf): 1 when row kind k is offered to
- *   player p: 13 / 14 need s8 0x801407D0; not attract: 11 not at venues
- *   0..5, no 0x11 / 0x12; 0x803AF980 == 0: no 0x10..0x12; 6 not in modes 2 /
- *   6; 7..9 not in mode 6 with s16 0x801164BE == 0; 7 / 8 / 9 need bit 1 / 2
- *   / 4 of s8 0x803B3020[car]; 10 only in mode 6; 0x10..0x12 only in mode 2;
- *   never 12, 15.
- * 0x8039E3BC fe_car_rows_build(p) (player in t4; frame 0x18): the row-kind
- *   list of player p: count 0x803BA050[p] = 0, then each kind 0..18 that
- *   0x8039D494 (k, p) offers appended to 0x803BA060 + 0x4C p.
- * 0x8039FF04 fe_car_rows_setup() (frame 0x50; player = the byte at the
- *   caller's sp + 3; clobbers s0..s7 / fp / f20..f30 unsaved): the word
- *   0x803B305C into sp+0x4C; s16 0x80151AD0 == 1: f32 0x803B3060 = 1.0. Each
- *   of the player's 44 object records 0x803AF9A8 + 0xB00 p without an object
- *   (+4 == -1): +0xC = identity (memcpy 0x8011418C, 0x24), text id
- *   0x803AF984[+0] -> 0x80092E2C (id, 0, language - 1, 1) -> 0x8008E398 (str,
- *   +0xC, -1, kind 0..2 ? 0x42000 : 0) -> +4, 0x8008E06C ((s16)h, sp+0x4C),
- *   0x8008AE8C (h, 1, 15), 0x8008B0D8 (h, 0, 1 << p). Then the record's
- *   texts (0x800B24EC (0x803B8630 / 8640 / 8648 / 864C, sp+0x46, 0, language
- *   - 1, 1) -> 0x8008D870 (s16 +0x986 / +0x9C6 / +0xA06 / +0xA86, v, -1)) and
- *   matrices +0x98C / +0xA0C / +0xA4C / +0xA8C / +0xACC (identity,
- *   0x800B5898 (f32 0x803B96F8, m), positions from 0x803B96FC..0x803B971C,
- *   105 / 115, 100, 200 scaled by 1 / f32 0x803B3060, 0x8008B32C (m, m,
- *   0.5), 0x800B5940 (f32 0x803B9710, m)); mode 2: 0x8008B0D8 (+0x984, 0,
- *   15); 0x803B9B90[p] = 0x803B9BA0[p] = 1; 0x800B82C8.
- * 0x8039E200 fe_car_ghost_next(s1 cursor, s2 d) (frame 0x18; stores the
- *   caller's s2 at its sp+0x1C = the caller's sp + 4; returns the new
- *   cursor): from the cursor (0: d > 0 the list head 0x80152028, else the
- *   third slot-table entry 0x803BA010 + 8) step through the list 0x80152028
- *   then the slot-table entries (d > 0 forward, else backward) to the first
- *   node of this venue / 0x80152570 that is not in slots 1..3 and whose data
- *   (+4 == 0, or 0x800CC804 accepts it) has +0x24 != 0; 0 when none.
- * 0x8039D6A4 fe_car_rows_update(p) (player in fp; frame 0x98; stores the caller's
- *   fp at its sp+0x98 = the caller's sp + 0): the rows of the player's
- *   option list, while 0x803B9B90[p] != 0. Camera: the scroll origin f20 =
- *   f32 0x803B25B8 - cursor x (row pitch 0x803B25B0 x scale 0x803B25AC, or
- *   the window 0x803B25B8 - 0x803B25BC spread over the row count
- *   0x803BA050[p] - 1 when that is smaller); record 0x803AF9A8 + 0xB00 p:
- *   f32 +0x9C8 advances by 0x803B9610 x frame step 0x8002EB94 (wraps at
- *   0x803B9610); +0x9F0..+0x9F8 the camera position from 0x803B25B4 /
- *   0x803B25C0 / 0x803B25C4; unless 0x803B9BA0[p] (snap) the height +0x9F4
- *   eases from its old value at speed 0x803BA200[p] (|d| x 60 x scale / 10
- *   clamped to 180..540 x scale; arrived: 180 x scale); its matrix +0x9CC
- *   (0x8008B32C (identity 0x8011418C, m, scale x 0x803B9614), 0x800B5940
- *   (+0x9C8, m), 0x800B5898 (0x803B9618, m)). Rows k 0..18 (0x40-byte
- *   records): highlight +8 rises (0x803B9620) to 0x803B961C on the cursor's
- *   row kind (0x803BA060 + 0x4C p), else falls (0x803B9624) to 0 (snap: at
- *   once); y +0x34 = the row slot (snap) or eased towards it at speed
- *   0x803BA210[p] (no clamp at arrival); +0x30 / +0x38 x / z; the mirrored
- *   matrix +0x4F0..+0x4F8 / +0x4C8; matrices +0xC / +0x4CC (0x8008B32C,
- *   0x800B5898 (+8 - 0x803B9618)); text 0x803B8650 (highlighted) / 0x803B8660
- *   (0x800B24EC) -> 0x8008D870 (s16 +6 / +0x4C6); alpha +0x3C (0 outside
- *   the window, faded over one row pitch at its edges, 0 when 0x8039D494
- *   (k, p) does not offer the row) -> +0x4FC and the colour word
- *   0x803B3064 -> 0x8008E06C (+6 / +0x4C6, colour); not offered or invisible
- *   or the player confirmed (0x803BA028[p] == 1): 0x8008AE8C (+4 / +0x4C4,
- *   1, 15), else 0x8008B0D8 (.., 0, 1 << p). The models +0xA04 / +0xA44
- *   (confirmed: hidden, +0x9F8 = 2000.0) and +0xA84 / +0xAC4 (every player
- *   confirmed, s8 0x803BA02C == 1: hidden). No row moved: 0x803BA210[p] =
- *   0. 0x803B9BA0[p] = 0.
- * 0x8039156C fe_car_slots_reset() (leaf): u8 0x80153E88 + 8 k + 1 = k (k 0..12);
- *   the 16 12-byte records 0x803BA230..: +0 = -1 (w), +5 = 0xFF, +4 = 0.
- * 0x80391470 fe_car_models_reset() (leaf): the 52 0x18-byte records
- *   0x803BA2F0..: +0 0, +1 1, +2 0, +4 -1 (w), +3 0, +8..+A 0xFF, +0xC -1
- *   (w), +0x10 / +0x14 f32 -1.0; bytes 0x8013FE90..0x8013FEC3 = 0.
- * Globals: 0x8014A108 s16 players, 0x8014A110 s32 game mode, 0x80156994 s8
- * attract, 0x8014978C s8 venue, 0x80140BDC u8 language.
+ * fe_car_leave releases the screen's resources and boxes; fe_car_ghosts clears the ghost slots (0x80152698) and sets up which players' cars are shown; fe_car_stat_factors computes the four
+ * stat products per player from the option bytes and the factor tables; fe_car_row_ok tells whether a row kind is offered to a player; fe_car_rows_build collects the offered row kinds of a player;
+ * fe_car_rows_setup lays out the row elements; fe_car_ghost_next steps the ghost cursor through the ghost list; fe_car_rows_update animates the rows of the player's option list;
+ * fe_car_slots_reset and fe_car_models_reset reset the slot records and the 52 model records.
  *
- * fe10-mutate targets: car_leave,car_ghosts,car_d300,car_d494,car_e3bc,car_ff04,car_e200,car_156c,car_1470,car_d6a4 ; funcs: fe_car_leave,tm,here,mine,ins_down,ins_up,neighbour,fe_car_ghosts,fe_car_stat_factors,fe_car_row_ok,fe_car_rows_build,ident,lang1,text,scale,fe_car_rows_setup,fe_car_ghost_next,fe_car_slots_reset,rec18,fe_car_models_reset,fabs32,fade,fe_car_rows_update */
+ * ROM: 0x8039D05C (676 bytes)  fe_car_leave
+ * ROM: 0x803A0498 (2880 bytes)  fe_car_ghosts
+ * ROM: 0x8039D300 (404 bytes)  fe_car_stat_factors
+ * ROM: 0x8039D494 (528 bytes)  fe_car_row_ok
+ * ROM: 0x8039E3BC (136 bytes)  fe_car_rows_build
+ * ROM: 0x8039FF04 (1428 bytes)  fe_car_rows_setup
+ * ROM: 0x8039E200 (444 bytes)  fe_car_ghost_next
+ * ROM: 0x8039156C (116 bytes)  fe_car_slots_reset
+ * ROM: 0x80391470 (252 bytes)  fe_car_models_reset
+ * ROM: 0x8039D6A4 (2908 bytes)  fe_car_rows_update
+ */
 #include "runtime/pp_rt.h"
 #include <string.h>
 

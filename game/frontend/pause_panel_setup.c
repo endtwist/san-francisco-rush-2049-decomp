@@ -1,14 +1,11 @@
-/* OVERRIDE (hand decompilation) — wave2/loop.
- *   function : pause_panel_setup   ROM addr 0x800B4FB0   size 1472 bytes
- *   source   : written by hand from the ROM disassembly (tools/port2/loop/mdis2.py
- *              pause_panel_setup); no C existed anywhere.
- *   what     : pause/attract panel setup: stores its argument (panel kind) in
- *              0x801170FC, calls pause_panel_clear, then for kind 1 / 6 / 7-8 lays out
- *              the panel boxes (ambient_sound_set = box draw call, sized from
- *              object_manager_update text widths and object_bytes_sum_global line
- *              heights) and starts the panel sounds (sound_control).
- *   IPA      : slot_state_setup (0x800B4200) takes its argument in $s2.
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
+/*
+ * pause_panel_setup — builds the pause or attract panel for a kind.
+ *
+ * Stores kind in 0x801170FC and calls pause_panel_clear, then for kind 1, 6 and 7 or 8 lays out the panel boxes (ui_box_create, sized from the text widths and line heights) and starts the panel sounds
+ * (NewMultiBlit).
+ *
+ * ROM: 0x800B4FB0 (1472 bytes)
+ */
 #include "pp_rt.h"
 
 #define W2_G 0x8017A4E0u

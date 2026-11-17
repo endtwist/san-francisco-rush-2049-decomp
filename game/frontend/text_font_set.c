@@ -1,15 +1,15 @@
-/* wave-2 ui (docs/040 A.2/B.4 behavioural identity; game/tests/oracle_ui/STATUS.md)
- *   function : slot_state_setup
- *   ROM addr : 0x800B4200   size: 232 bytes   image: game
- *   source   : SFRush2049-decomp/src/blob/groups/credits_scroll_grp/gr3_b.c : slot_state_setup (draft_c, slice)
- *   oracle   : PASS 33/33 differentials on game/tests/oracle_ui/test/cases.txt
- * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
- * hand override in game/frontend/). Do not edit: fix the override. */
+/*
+ * text_font_set — selects the current font and makes sure its resources are loaded.
+ *
+ * Stores the font number in 0x80149DA0 and returns the previous one. For a number other than -1 it finds the font's two resources (slots 38 + font and
+ * 22 + font), requesting and activating them when absent.
+ *
+ * ROM: 0x800B4200 (232 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_text_font_set(s32 selection);
 
-/* slot_state_setup @ 0x800B4200: mechanically ported by port.py */
 s32 pp_text_font_set(s32 selection)
 {
     {

@@ -1,65 +1,36 @@
-/* game/frontend/fe10_ptpak.c — lane b13a "playthrough" (docs/095): the CONTROLLER PAK manager screen
- * (front-end overlay ovl1, image A, game state 0x04000000; entered by holding START at power-on, docs/083
- * sec. 7.2 / docs/084 sec. 3a) and four main-image functions the game enters on the ghost / pak / cheat /
- * reset paths. Hand-ported 1:1 from the ROM disassembly (tools/playable/mdis.py ADDR fn, dumps/b13a/dis/ADDR.s);
- * every ROM store and call kept in ROM order, every value read from the mirror, no ROM data compiled in
- * (jump tables 0x803B9508 / 0x803B9834 are `switch`es on the same index, their targets read from the code).
- * Registered through game/frontend/playthru_adapters.c (overlay ones origin 'A', main image 'h').
+/*
+ * fe10_ptpak — the Controller Pak manager screen and the main-image pak and ghost functions.
  *
- * Pak-manager words (ovl1 .bss): s32 0x803B9BB0 page (0 controller list, 1 note list, 2 delete confirm,
- * 3 / 4 message pages), s32 0x803B9BB4 note slots (8), s8 0x803B9BB8 confirm flag, s16 0x803B9BBA selected
- * controller, s16 0x803B9BBC free pages, u32 0x803B9BC0 selected note, s16 0x803B9BC4 note count (16),
- * s16 0x803B9BC6 note cursor, s16 0x803B9E38 list top, s16 0x803B9E3A rows shown, s16 0x803B9E3C row cursor;
- * s8 0x803B46A8 set up, u32 0x803B46AC blit handle, s8 0x803B46B0 draw enable, u32 0x803B46B4 message box.
+ * The screen (front-end state 0x04000000, entered by holding START at power-on) has pages: 0 the controller list, 1 the note list, 2 the delete confirmation, 3 and 4 message pages (page word 0x803B9BB0, note
+ * slots 0x803B9BB4, selected controller 0x803B9BBA, free pages 0x803B9BBC, selected note 0x803B9BC0, cursors at 0x803B9BC6 and 0x803B9E38..0x803B9E3C). fe_pak_screen is the per-frame handler (first frame: set up, then
+ * page 0; a message box on top takes the input first). fe_pak_set_page, fe_pak_note_find, fe_pak_list_input and fe_pak_ctrl_input switch pages, find a note by index in the controller's note list, and handle the note-list cursor
+ * (up, down, scrolling the 8-row window, A or START-and-A opens the delete confirmation) and the controller cursor (A tests the controller and goes to the note list or a message page, B and START leave). fe_pak_draw is the
+ * blit callback that draws the title and the current page (fe_pak_draw_ctrls, fe_pak_draw_notes, fe_pak_draw_delete, or a message panel). The file also holds ghost_race_setup (GHOST RACE only: clears the ghost record
+ * pointers and records), pak_note_flush_locked, mines_object_hit and apply_display_mode (main-image functions on the ghost, pak, cheat and reset paths) and the Controller Pak note helpers.
  *
- * 0x803990D0 fe_pak_screen (state 0x04000000 handler, frame 0x70): first pass (s8 0x803B46A8 == 0): copies
- *   the 0x24-byte blit record 0x803B46B8 to sp+0x44, page 0 (0x80398B40 with s0 = 0), 0x800B8374 () when the
- *   game state has a bit of 0x7C03FFFE, 0x803B46AC = 0x800B37E8 (0, 0, sp+0x44, 1), 0x800C9158 (-1, 1),
- *   0x803B46A8 = 1. Message box up (0x803B46B4 != 0): 0x800DD4AC (s16 ctrl, sp+0x6A, sp+0x69, sp+0x6B,
- *   0x8039A24C), its s8 at sp+0x6B != 0 closes it; 0x803B46B0 = 0; return. Else 0x803B46B0 = 1; for pad
- *   0..3 while 0x800A361C (pad) == 0 (a hit: page 0 and stop); then the page switch (< 5): 0 0x80398E70,
- *   1 0x80398C3C, 2 delete confirm (START/Z 0x3000: 0x800B5F88 (edge), toggle s8 0x803B9BB8; A: sound
- *   0x25, if confirmed 0x800A2680 (note), free pages, re-find the note; then page 1; B/C: 0x800B5FC4 (edge),
- *   page 1), 3 / 4 any of A B (7): 0x800B5FC4 (edge), page 0.
- * 0x80398B40 fe_pak_set_page (implicit s0 = page): page 1: 0x803B9BB4 = 8, free pages = 0x800A35BC (ctrl),
- *   0x803B9BC4 = 16, rows shown = min(8, 16); page 2: 0x803B9BB8 = 0; every page: 0x803B9BB0 = s0.
- * 0x80398BF0 fe_pak_note_find (a0 = note index): walks the list *(0x80144D68 + 16 * ctrl), nodes n with
- *   record *n, until byte rec+0x11 == a0; returns the node (or 0).
- * 0x80398C3C fe_pak_list_input: the note list cursor on the repeat word 0x80149784 (UP 0x400 / DOWN 0x800
- *   with wrap and scrolling of the 8-row window), re-finds the note on a move; START+held A or A+held START
- *   (edge 0x100 / 0x80 against held 0x80156944): sound 0x2B and page 2 if a note is selected; A/B (5):
- *   sound 0x26, page 0.
- * 0x80398E70 fe_pak_ctrl_input: the controller cursor (UP / DOWN on the edge word, 0..3 with wrap); A (2):
- *   sound 0x25, then no controller (s8 0x80156CF0 [16 ctrl] == 0) -> message 1 (0x800DDFAC (ctrl, 1, 10,
- *   0x32, 0x12C, 0x8C), 0x803B46B4 = 1), no pak (0x800A1A3C) -> message 2, 0x800A35F8 -> page 4,
- *   0x80094FC4 -> page 3, else cursor / top / row 0, the first note, page 1. B / START (5): 0x800B5FC4 (edge),
- *   next game state 0x800B5570 (s8 0x80149414 ? 0x40000000 : 2), and if set up: release the blit
- *   (0x800B358C), 0x800B557C ().
- * 0x803A7918 fe_pak_draw (blit callback, a0 saved in the caller's home slot, returns 1, frame 0x260):
- *   render_helper (0), font 0xD, colour 0xC, the title string (*0x8017A4E4 + 0x274) centred at y 10; when
- *   0x803B46B0 the page draw: 0 0x803A7620, 1 0x803A7180, 2 0x803A6F2C, 3 / 4 a message panel (strings
- *   +0x1A8 / +0x29C, 0x803B8904 / 0x803B8908, +0x198 into sp+0x158 / sp+0x50, 0x800BE078 (0xA0, 0x82, 0x12C,
- *   0xA0, -1, 0, buf)); render_helper (-1).
- * 0x803A7180 fe_pak_draw_notes (frame 0xA8, uses the caller's s registers): controller name line, the column
- *   heads, one row per shown note (number, name + extension, pages), the cursor arrow, the free-pages line
- *   and the sprintf 0x80004990 status line.
- * 0x803A7620 fe_pak_draw_ctrls (frame 0x90): CONTROLLER 1..4 with the state text of each pad.
- * 0x800D510C ghost_race_setup (frame 0x40): GHOST RACE (mode 2) only: 0x80114738 = 1; for every player
- *   slot s3 < s16 0x8014A108 with a ghost record pointer 0x80152698 [s3]: clears it and the s16 at
- *   0x8014A250 + 0x808 s3 + 0x71C; rec = **(*ptr + 0x28): byte rec+5 > 0 -> 0x800CBE8C (ptr); < 0 -> byte = 0
- *   and, if the player's s8 +0xEF (0x80152818 + 0x3B8 s3) is set, f32 +0xF0 -> rec+0x38, rec+0x50 ->
- *   rec+0x54, 0x80140800 = rec, else the audio buffer rec+0x4C freed under the lock 0x80152770 and cleared.
- *   Then s16 0x8014A108 = 1, 0x80114738 = 0. 0x80140800 = 0 on entry in every mode.
- * 0x800A2378 MaxPathZeroControls (a0 handle, a1 mode; frame 0x58; returns the s8 0x80144038 [0x304 pad]):
- *   lock queue 0x801497D0 (created + primed once, s8 0x8011194C), pad byte +7 = 1, +8 = 0, then 0x800A1F18
- *   with a2 = a0 and the caller-frame word sp+4 = a1 (its implicit interface), +8 = its result, +7 = 0, unlock.
- * 0x8010DCFC (a0 = object; frame 0x88): the CONE MINES / CAR MINES cheat object hit (docs/054): cone mines
- *   (s8 0x8013FECD) on a cone (object kind 0xEC) -> player byte +0x35F = 1, model 0x8008AE8C (obj+0xC, 0, 15),
- *   flags &= ~6; car mines (s8 0x8013FECC) likewise plus 0x800AF06C (obj+0x44, 0, 0.4f, 1) and the player
- *   record byte 0x8014A250 + 0x808 p + 0x640 set; else a new explosion from 0x80090284 linked on 0x801391F0.
- * 0x80001E58 apply_display_mode: osViSetMode (*0x8002EBFC).
- *
- * fe10-mutate targets: pak_ghost,pak,pakpage,pakfind,paklist,pakctrl,pakdraw,paknotes,pakctrls,maxpath,mines,dispmode,pakdnext,pakdmark,paktdd,saveset,ghostnew,ghostsave,pakboxcb,pakdel,tpm,dsp ; funcs: ghost_record_save_port,pak_dirty_next_port,pak_dirty_mark_port,track_data_decompress_port,save_settings_port,ghost_note_create_port,fe_pak_screen,fe_pak_set_page,fe_pak_note_find,fe_pak_list_input,fe_pak_ctrl_input,fe_pak_draw,fe_pak_draw_notes,fe_pak_draw_ctrls,ghost_race_setup_port,maxpath_zero_controls,mines_object_hit,apply_display_mode_port,fe_pak_box_cb,fe_pak_draw_delete,sfx,cprint,spdh_y,list_find,msg_panel,track_process_main_port,tpm_lock,tpm_unlock,draw_speedometer_port,dsp_write,dsp_reset_opts,dsp_sum,dsp_table */
+ * ROM: 0x803990D0 (692 bytes)  fe_pak_screen
+ * ROM: 0x80398B40 (160 bytes)  fe_pak_set_page
+ * ROM: 0x80398BF0 (68 bytes)  fe_pak_note_find
+ * ROM: 0x80398C3C (564 bytes)  fe_pak_list_input
+ * ROM: 0x80398E70 (608 bytes)  fe_pak_ctrl_input
+ * ROM: 0x803A7918 (576 bytes)  fe_pak_draw
+ * ROM: 0x803A7180 (1184 bytes)  fe_pak_draw_notes
+ * ROM: 0x803A7620 (760 bytes)  fe_pak_draw_ctrls
+ * ROM: 0x803A6F2C (596 bytes)  fe_pak_draw_delete
+ * ROM: 0x8039A24C (84 bytes)  fe_pak_box_cb
+ * ROM: 0x800D510C (440 bytes)  ghost_race_setup
+ * ROM: 0x800A2378 (396 bytes)  pak_note_flush_locked
+ * ROM: 0x8010DCFC (660 bytes)  mines_object_hit
+ * ROM: 0x80001E58 (44 bytes)  apply_display_mode
+ * ROM: 0x800A1C6C (360 bytes)  pak_dirty_next
+ * ROM: 0x800A1F18 (652 bytes)  pak_note_flush
+ * ROM: 0x800DE20C (584 bytes)  pak_error_box
+ * ROM: 0x800CD104 (1088 bytes)  profile_note_create
+ * ROM: 0x800CC040 (896 bytes)  pak_ghost_save
+ * ROM: 0x800A1DD4 (192 bytes)  pak_dirty_mark
+ * ROM: 0x800C7818 (1704 bytes)  pak_note_check_repair
+ * ROM: 0x800A2D4C (1752 bytes)  pak_note_open
+ */
 #include "runtime/pp_rt.h"
 #include <string.h>
 
@@ -531,7 +502,7 @@ void ghost_race_setup_port(void)
                         u32 s0 = pp_ld_u32(s2 + 0x4C);
                         CI(0x80007270u, "iii", "osRecvMesg", 3, A(0x80152770u), A(0), A(1));
                         /* heap free (buffer, tag): C args map to ROM a1, a2 (game/tests/oracle/test/ipa_maps.txt);
-                         * passing (0, s0) freed address 0 in production (ghost race fault at 0x1C, batch 14) */
+                         * passing (0, s0) freed address 0 in production (a ghost race fault at 0x1C) */
                         CV(0x80095FD8u, "ii", "heap_free", 2, A(s0), A(0));
                         CI(0x800075E0u, "iii", "osSendMesg", 3, A(0x80152770u), A(0), A(0));
                         pp_st_u32(s2 + 0x4C, 0);
@@ -569,7 +540,7 @@ s32 maxpath_zero_controls(u32 a0, u32 a1)
     pp_st_u32(fp + 4, pp_ld_u32(fp + 0x5C));
     /* 0x800A1F18: a2 = the handle, the mode in this frame's word sp+4 (read by the callee as its sp+0x74); a0 / a1
      * (0x304 from the multiply, sp+0x4C from osRecvMesg in the ROM) are not read by the callee. Called with the
-     * callee's own interface (handle, mode); the IPA map `800A1F18 a2,sp+4` places them for the ROM (docs/117) */
+     * callee's own interface (handle, mode); the IPA map `800A1F18 a2,sp+4` places them for the ROM */
     u32 v = CI(0x800A1F18u, "ii", "pak_note_flush", 2, A(a2), A(pp_ld_u32(fp + 4)));
     u32 t0 = pp_ld_u32(fp + 0x58);
     pp_st_u8(0x80144030u + pp_ld_u8(pp_ld_u32(t0) + 0x10) * 0x304u + 8, (u8)v);
@@ -578,7 +549,7 @@ s32 maxpath_zero_controls(u32 a0, u32 a1)
     return pp_ld_s8(0x80144038u + pp_ld_u8(pp_ld_u32(pp_ld_u32(fp + 0x58)) + 0x10) * 0x304u);
 }
 
-/* ---- 0x800A1C6C pak_dirty_next (final pass lane H, docs/117) -------------------------------------------------
+/* ---- 0x800A1C6C pak_dirty_next  -------------------------------------------------
  * Leaf, implicit interface (IPA): a0 = file handle, a1 = run length out, t1 = file offset out, t2 = RAM pointer
  * out (callers 0x800A1FA4 / 0x800A216C in 0x800A1F18). The note object o = *handle: o+0x48 -> {u32 buf},
  * o+0x40 = file size (the dirty bitmap follows the image at buf + size, one bit per 32-byte block), o+0x10 /
@@ -628,7 +599,7 @@ s32 pak_dirty_next_port(u32 a0, u32 a1, u32 t1, u32 t2)
     return n != 0;
 }
 
-/* ---- 0x800A1DD4 pak_dirty_mark (final pass lane H, docs/117) -------------------------------------------------
+/* ---- 0x800A1DD4 pak_dirty_mark  -------------------------------------------------
  * Leaf, implicit interface (IPA): a0 = file handle, a1 = RAM address, a2 = length, t3 = set (!= 0) / clear;
  * marks the 32-byte blocks [a1 - buf, a1 + a2 - buf - 1] in the bitmap at buf + size. The three range tests
  * against [buf, buf + size) select the same bitmap address on every path (only the re-reads differ). */
@@ -654,7 +625,7 @@ void pak_dirty_mark_port(u32 a0, u32 a1, u32 a2, u32 t3)
     } while (!(last < k));
 }
 
-/* ---- 0x800A1F18 track_data_decompress = the pak note flush (final pass lane H, docs/117) --------------------
+/* ---- 0x800A1F18 track_data_decompress = the pak note flush  --------------------
  * Implicit interface (IPA): a2 = file handle, the mode in the caller's outgoing word sp+4 (this frame's sp+0x74);
  * a0 / a1 are not read. Frame 0x70; the ROM also uses s0..s7 / fp without saving them (no caller reads them).
  * handle 0: 1. Note object o = *handle, controller c = o+0x10, note n = o+0x11, record r = 0x80144030 + 0x304 c,
@@ -733,7 +704,7 @@ s32 track_data_decompress_port(u32 a2, u32 mode)
     return 1;
 }
 
-/* ---- 0x800DE20C save_settings = the modal pak message box (final pass lane H, docs/117) ---------------------
+/* ---- 0x800DE20C save_settings = the modal pak message box  ---------------------
  * o32 (a0 box, a1 mode, a2 / a3 unused, args 5..7 = control_settings' pad / edge / poll words), frame 0x98:
  * sound_control 0x800B37E8 (0, 0, 0x80116DBC, 1) -> sp+0x90; prompt_box_open 0x800DDFAC (a0, a1, 10, 10, 300, 180);
  * per player (s16 0x80151AD0) 0x800A7428 saves the view into six sp arrays, 0x800A7480 (1000, 999, 0, 0, 0, 255, i)
@@ -777,7 +748,7 @@ void save_settings_port(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6)
     }
 }
 
-/* ---- 0x800CD104 ghost note create (final pass lane H, docs/117) ----------------------------------------------
+/* ---- 0x800CD104 ghost note create  ----------------------------------------------
  * o32 (a0 controller, a1 name), frame 0xE0, returns the slot record pointer or 0. Builds the note name in sp+0xB8
  * (17 bytes cleared by 0x80002790; the 9-byte prefix 0x801211F8; up to 6 name characters, A-Z 0-9 . : ! @ * - = '
  * and space kept, any other byte -> '*'); from the second try on, the try number s2 is printed (sprintf
@@ -849,7 +820,7 @@ u32 ghost_note_create_port(u32 a0, u32 a1)
     pp_st_u32(fp + 0xCC, a3);
     pp_st_u32(fp + 0xD0, s0);
     /* 0x800CCCCC (the new profile's defaults) reads the slot from s5 (IPA map `800CCCCC s5`); it was called with no
-     * argument, so its port read slot 0 and faulted (cleanup lane C4, docs/125) */
+     * argument, so its port read slot 0 and faulted */
     CV(0x800CCCCCu, "i", "profile_init", 1, A(s5));
     a3 = pp_ld_u32(fp + 0xCC);
     s0 = pp_ld_u32(fp + 0xD0);
@@ -876,7 +847,7 @@ u32 ghost_note_create_port(u32 a0, u32 a1)
     return s3;
 }
 
-/* ---- 0x800CC040 ghost record save (final pass lane H, docs/117) ----------------------------------------------
+/* ---- 0x800CC040 ghost record save  ----------------------------------------------
  * o32 (a0 controller, a1 the name record handle, a2 the ghost list node handle, a3 discard), frame 0xB8, returns
  * 1 / 0. The ghost g = *(*(*a2) + 0x28). a3 != 0: release g's buffer (0x800CB748 (g, g + 0x58)) and its replay
  * (0x80095FD8 under the lock queue 0x80152770), *a2 = 0, 1. Else an older ghost on the pak of the same track /
@@ -1052,7 +1023,7 @@ void apply_display_mode_port(void)
     CV(0x80006D40u, "i", "osViSetMode", 1, A(pp_ld_u32(0x8002EBFCu)));
 }
 
-/* ---- 0x803A6F2C (frame 0x140; batch 15 final lane F, docs/116): page 2 of fe_pak_draw, the delete-confirm panel.
+/* ---- 0x803A6F2C (frame 0x140): page 2 of fe_pak_draw, the delete-confirm panel.
  * The selected note (*0x803B9BC0): name (+0x12) -> sp+0x34, extension (+0x35) -> sp+0x24, joined by "." (0x803B8900)
  * when the extension is not empty; the question *(G[4] + 0x234) -> sp+0xB4 and *(G[4] + 0x238) appended to the
  * name; font 11, colour 1, h = 0x800B3F50 (); 0x800B669C (1, 1); the question centred at (0xA0, 0x82 - 3h), font 14,
@@ -1095,7 +1066,7 @@ void fe_pak_draw_delete(void)
        A(pp_ld_u32(pp_ld_u32(G + 0x10) + 4u * pp_ld_u16(pp_ld_u32(G + 0xC) + 0x30))));
 }
 
-/* ---- 0x8039A24C (frame 0x18; batch 15 final lane F, docs/116): the message-box callback fe_pak_screen hands to
+/* ---- 0x8039A24C (frame 0x18): the message-box callback fe_pak_screen hands to
  * control_settings 0x800DD4AC (5th argument): 1 when the channel a0 has a pak (s8 +0x30 of the channel record
  * 0x80144000 + 0x304 a0, read by 0x800A361C), else, only while the message box 0x803B46B4 is 2, 1 when +0x35
  * (0x800A35F8) is non-zero; 0 otherwise. a0 is spilled to the caller's home slot (sp+0x18). */
@@ -1109,7 +1080,7 @@ s32 fe_pak_box_cb(s32 a0)
     return 1;
 }
 
-/* ---- 0x800A2D4C track_process_main = the pak note open / create (cleanup lane C4, docs/125) ---------------------
+/* ---- 0x800A2D4C track_process_main = the pak note open / create  ---------------------
  * o32 (a0 controller, a1 note name, a2 extension, a3 size in bytes, args 5 / 6 = company / game code at the caller's
  * sp+0x10 / +0x14), frame 0x118, returns the note handle (a node of the free list 0x801460E0) or 0. ("track_process_main"
  * is a historical name.) Under the pak lock queue 0x801497D0 (created + primed once, s8 0x8011194C): the name and the
@@ -1267,7 +1238,7 @@ u32 track_process_main_port(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)
     return s3;
 }
 
-/* ---- 0x800C7818 draw_speedometer = the settings note check / repair (cleanup lane C4, docs/125) ----------------
+/* ---- 0x800C7818 draw_speedometer = the settings note check / repair  ----------------
  * ("draw_speedometer" is a historical name: the code draws nothing.) Implicit interface (IPA, callers 0x800C7FB8 /
  * 0x800C7FE4 / 0x800CCF8C / 0x800CCFA0): h = the note handle in fp, repair = the caller's outgoing word sp+4 (this
  * frame's sp+0x24); frame 0x20, s0..s7 are used without saving them (no caller reads them). Note object o = *h, its
@@ -1440,12 +1411,9 @@ static const PPPortInfo e_dsp   = { "pak_note_check_repair",    0x800C7818u, "ii
 static const PPPortInfo e_tpm   = { "pak_note_open",  0x800A2D4Cu, "iiiiii", 'i', 32, t_tpm, 'h' };
 const PPPortInfo *const fe10_ptpak_entries[] = { &e_pak, &e_page, &e_find, &e_list, &e_ctrl, &e_draw, &e_notes,
                                                  &e_ctrls, &e_ghost, &e_maxp, &e_mines, &e_disp, &e_dnext, &e_dmark, &e_tdd, &e_saves, &e_gnc, &e_gsave, &e_boxcb, &e_del, &e_tpm, &e_dsp, NULL };
-/* the oracle-validated subset registered in production (docs/095): 0x800D510C (V3); batch 15 (docs/106 sec. 5):
- * 0x80398B40 fe_pak_set_page, 0x80398BF0 fe_pak_note_find, 0x80001E58 apply_display_mode (V3); batch 15 lane G4
- * (docs/114 sec. 5): 0x800A2378 MaxPathZeroControls, 0x8010DCFC mines_object_hit (V3); batch 15 drafts (docs/104):
- * the pak manager screen and its input / draw functions (V3); final pass lane H (docs/117): 0x800A1C6C / 0x800A1DD4 (V3); final lane F (docs/116): 0x8039A24C fe_pak_box_cb, 0x803A6F2C fe_pak_draw_delete (V3); cleanup lane C4 (docs/125): 0x800A2D4C
- * track_process_main, 0x800C7818 draw_speedometer (V3), and lane H's four validated ports that docs/117 called registered
- * but that were only in fe10_ptpak_entries (production ran a stub there): 0x800A1F18, 0x800DE20C, 0x800CD104, 0x800CC040 */
+/* the ports registered in production: ghost_race_setup, the pak manager screen with its page, list, input and draw functions, apply_display_mode,
+ * pak_note_flush_locked, mines_object_hit, the dirty-list pair, fe_pak_box_cb, fe_pak_draw_delete, pak_note_open, pak_note_check_repair, pak_note_flush,
+ * pak_error_box, profile_note_create and pak_ghost_save */
 const PPPortInfo *const fe10_ptpak_validated[] = { &e_ghost, &e_page, &e_find, &e_disp, &e_maxp, &e_mines, &e_pak, &e_list,
                                                    &e_ctrl, &e_draw, &e_notes, &e_ctrls, &e_dnext, &e_dmark, &e_boxcb, &e_del,
                                                    &e_tdd, &e_saves, &e_gnc, &e_gsave, &e_tpm, &e_dsp, NULL };

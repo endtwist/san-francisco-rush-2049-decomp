@@ -1,15 +1,14 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : text_pulse_update
- *   ROM addr : 0x800947F0   size: 152 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800947F0.c (byte-matched; lock src/blob/func_800947F0.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/text_pulse_update.c (see docs/058). */
+/*
+ * text_pulse_update — frame callback that animates the pulsing text colour.
+ *
+ * Adds the frame time (0x8002EB94) to 0x80118E30 and turns it into a triangle wave between 0 and 1 stored in 0x8017A630 (read by text_color_set mode 22).
+ *
+ * ROM: 0x800947F0 (152 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_text_pulse_update(void);
 
-/* text_pulse_update @ 0x800947F0: mechanically ported by port.py */
 void pp_text_pulse_update(void)
 {
     {

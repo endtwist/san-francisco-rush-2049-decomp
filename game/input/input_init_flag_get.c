@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : input_init_flag_get
- *   ROM addr : 0x800C9528   size: 104 bytes   image: game (0x80086A50)
- *   subsystem: input
- *   source   : SFRush2049-decomp/src/blob/input_init_flag_get.c (byte-matched; lock src/blob/input_init_flag_get.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/input/input_init_flag_get.c (see docs/058). */
+/*
+ * input_init_flag_get — runs the registered per-frame callbacks.
+ *
+ * If the callback table has not been initialised (s8 0x801147C4 is 0) it calls frame_callbacks_init, then calls
+ * every nonzero entry of the callback pointer table 0x801551E8..0x80155210 (ten entries) in order.
+ *
+ * ROM: 0x800C9528 (104 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_input_init_flag_get(void);
 
-/* input_init_flag_get @ 0x800C9528: mechanically ported by port.py */
 void pp_input_init_flag_get(void)
 {
     {

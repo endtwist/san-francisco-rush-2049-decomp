@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : input_status_update
- *   ROM addr : 0x80094DB0   size: 80 bytes   image: game (0x80086A50)
- *   subsystem: input
- *   source   : SFRush2049-decomp/src/blob/input_status_update.c (byte-matched; lock src/blob/input_status_update.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/input/input_status_update.c (see docs/058). */
+/*
+ * input_status_update — updates the state, colour and mode of a sprite slot.
+ *
+ * Slot arg0 of the sprite slot table (0x80140BF0). Unless its state byte (+0x16) is 2: state = (arg1 != 0);
+ * colour byte (+0x14) = arg2 when arg2 is not negative; mode (+0x0E) = arg3 when arg3 is not 0xFFFF.
+ *
+ * ROM: 0x80094DB0 (80 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_input_status_update(s32 arg0, s32 arg1, s32 arg2, u16 arg3);
 
-/* input_status_update @ 0x80094DB0: mechanically ported by port.py */
 void pp_input_status_update(s32 arg0, s32 arg1, s32 arg2, u16 arg3)
 {
     {

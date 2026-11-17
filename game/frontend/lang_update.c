@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : lang_update
- *   ROM addr : 0x800A510C   size: 76 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/func_800A510C.c (byte-matched; lock src/blob/func_800A510C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/lang_update.c (see docs/058). */
+/*
+ * lang_update — reloads the language texts when the selected language changed.
+ *
+ * When the wanted language (s16 0x8013FEC8) differs from the loaded one (0x80140A10) it swaps the language resource (lang_res_swap), records the new
+ * language and re-parses the text with lang_text_parse.
+ *
+ * ROM: 0x800A510C (76 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_lang_update(void);
 
-/* lang_update @ 0x800A510C: mechanically ported by port.py */
 void pp_lang_update(void)
 {
     {

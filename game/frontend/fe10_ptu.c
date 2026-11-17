@@ -1,79 +1,14 @@
-/* game/frontend/fe10_ptu.c — batch 15 lane U (docs/110): the four functions that were still UNPORTED among the
- * live functions of no known subsystem, hand-ported 1:1 from the ROM disassembly (tools/playable/mdis.py ADDR fn).
- * Every ROM store and call kept in ROM order, every value read from the mirror (no ROM data compiled in). Registered
- * (origin 'h', main image) through game/frontend/playthru_adapters.c (fe10_ptu_entries). Oracle:
- * game/frontend/test_fe10.sh (targets fe10_t_ptu.inc, cases gen_cases_fe10_ptu.py). None of the four is entered
- * by any recorded session (tools/coverage/data/levels.tsv entered 0): the base states are real emulator captures of
- * the screen each one belongs to, with the state that selects it designed on top.
+/*
+ * fe10_ptu — four post-race and pak functions: kills table, unlocks message, ghost save, ghost entry.
  *
- * Helpers as fe10_ptend.c: lock(font) = osRecvMesg (0x801461D0, 0, 1); 0x800B4200 (font in s2, its IPA register);
- * osSendMesg (0x801461D0, 0, 0). bgbox = 0x80100D5C (IPA t1 x, t2 w, a2 colour, t3 y, t4 h; C order (x, w, colour,
- * y, h)). 0x800B74A0 text colour, 0x800B71D4 text at (s16 x, s16 y, str), 0x800B3FA4 string width (str, -1),
- * 0x800B3F50 line height, 0x800B4360 sprintf, 0x800BE7BC copy at most n bytes, 0x800B65B4 render_helper (f32),
- * 0x800B39BC move a box (handle, x0, y0, x1, y1), 0x800BE078 framed message box (x, y, w, h, -1, 0, text).
+ * results_kills_table_draw (0x80102980) draws the kills table; unlocks_msg_draw (0x80103D28) draws the new-unlocks message; ghost_save_draw (0x80104B14) draws the ghost save screen; pak_ghost_entry_add (0x800C7EC8)
+ * adds a ghost entry to the pak. They use the text helpers of fe10_ptend and a framed text box (0x800BE078 with ui_box_move).
  *
- * 0x80102980 kills_table_draw (IPA leaf of results_laptimes_draw 0x80102F30, mode s32 0x8014A110 == 6 there; frame
- *   0x1E0, no argument, s0..s7 / fp used unsaved). rows R = n + 2, columns C = n + 1, n = s16 0x8014A108 (players).
- *   Cell (r, c): x = 0xA0 - C*60/2 + c*60, y = r*16 - R*16/2 + 0x6E (+8 from row 2 on; row 2 col 0 first draws a
- *   full-width separator (x, C*60, y, 8)). Pass 1: a 60 x 16 box per cell except (0,0), colour {0,0,0,0xC0}, tinted
- *   for r, c > 0 by the team s8 0x8012E67C [c - 1] (0 byte 2, 1 byte 0, 2 bytes 1+0, 3 byte 1) with 0x40 on the
- *   diagonal (r == c + 1), else 0x80. render_helper (0), 0x80118E20 = 0x80118E24 = 1, lock (0xB). Pass 2 (cells
- *   except (0,0)): row 0: colour s32 0x801146AC [team of player c-1], name **(0x8014A114 + 0x4C c) + 0x14 copied
- *   (0x3C) to sp+0xD0 at (x + 0x1E, y + 8). Col 0: row 1 colour 1, text *(*0x8017A4E4 + 0x208); rows >= 2 colour
- *   of the team of player r-2, its name **(0x8014A0C8 + 0x4C r) + 0x14 copied to sp+0x40 at (x + 0x1E, y + 8).
- *   Row 1: colour 1, sprintf (sp+0x1A8, 0x8012039C, s8 0x80152BBB [0x3B8 u8 0x8014A0CC [0x4C c]]) (the score of
- *   player c-1's car). Rows >= 2: colour 4 on the diagonal else 1, sprintf (sp+0x1A8, 0x801203A0, s8 0x80149422
- *   [4 c + r]) (kills of player c-1 on player r-2). Every cell but the names and row 0 is printed at
- *   (c*60 - C*60/2 + 0xBE, y + 8). render_helper (-1), 0x80118E24 = 3, 0x80118E20 = 0.
- *
- * 0x80103D28 unlocks_msg_draw (IPA leaf of the post-race draw 0x80105480, post-race state s32 0x80140B20 == 1;
- *   frame 0x108). lock (0xB). For each player p < s16 0x8014A108 whose flag s8 0x80142694 [p] is set: the number
- *   of lines k = 3 + the count of newly earned items in seven groups (new flag s8 != 0 and old flag s8 == 0):
- *   tracks 19 (new 0x80150DD8 + 19p, old 0x801426A0 + 19p), cars 13 (0x80150E30 / 0x801426F0, 13p), 4
- *   (0x80150E88 / 0x80142750, 4p), 8 (0x80150EB8 / 0x80142780, 8p), 9 (0x80150ED8 / 0x80142AD8, 9p), 5 (0x80150F00
- *   / 0x80142D78, 5p), 6 (0x80150F40 / 0x80142DC0, 6p). Layout L = s16 0x80151AD0, x = s16 0x801148C0 [24L + 6p],
- *   y = s16 0x801148C2 [..] - h*k/2 (h = line height). If the player's box *(0x80149418 + 4p) exists it is moved to
- *   (s16 0x801148B8 [..], y - 4, that + s16 0x801148BC [..], h*k + y + 4). Colour 1, the two title lines
- *   *(*0x8017A4E4 + 0xDC) / + 0xE0 centred on x, one line apart, a blank line, colour 0x16, then one centred line
- *   per new item: the track / car names *(0x8011A8D8 + 4i) / *(0x80110D70 + 4i), and for the other five groups
- *   sprintf (sp+0xB8, 0x8012062C / 634 / 63C / 644 / 64C, string-table entries: *(T + 4 u16 *(I + 0x58 / 8 / 0xC
- *   / 0xE / 0x10) + 4i) and (except the first) *(T + 4 u16 *(I + 4) + 4 / 0xC / 0x10 / 0x14), the first
- *   *(*0x8017A4E4 + 0xA8)) with T = *0x8017A4F0, I = *0x8017A4EC. Centred = x - (u32)width >> 1, both truncated
- *   to s16.
- *
- * 0x80104B14 ghost_save_draw (IPA leaf of 0x80105480, state == 4; frame 0x240, f20 / f22 used unsaved). Colour 1;
- *   *(*0x8017A4E4 + 0x36C) centred on 0xA0 at y 10 (lock 0xD), + 0x370 at 0x37 (lock 0xB); lock (0xA), y = h + 0x37,
- *   the record's name **0x801461A8 + 0xA centred, y += h; lock (2), sprintf (sp+0x1A0, 0x80120654, t/60, t%60,
- *   (t*1000)%1000) of the record's time f32 t = *(**0x801461A8 + 0x20) (truncated as the ROM), centred. Then by the
- *   flags s8 0x801460F0 / 0x801460FC / 0x80146148 (== 1, first wins), each after lock (0xA):
- *   0x801460F0: sprintf (sp+0x1B0, *(*0x8017A4E4 + 0x37C), *(0x80146198 [s8 0x801460C0]) + 0xA), a message box
- *     0x800BE078 (0xA0, 0x6E, 0x82, (s16)(6h), -1, 0, text) between 0x80118E20 = 1 / 0x80118E24 = 3 and
- *     0x80118E20 = 0 / 0x80118E24 = 3.
- *   0x801460FC: the box (0xA0, 0x6E, 0x82, (s16)(4h), -1, 0, *(*0x8017A4E4 + 0x374)), then the YES / NO pair
- *     *(T + 4 u16 *(I + 0x30)) at 0x91 and + 4 at 0xAF (centred, y = 2h + 0x6E), colours 0x16 / 1 swapped by the
- *     choice s8 0x80146131.
- *   0x80146148: sprintf (sp+0x1B0, *(*0x8017A4E4 + 0x378), *(0x8011EAD0 [s8 0x801460C0])), the box as 0x801460F0.
- *   otherwise: the 4-row menu from y 0x6E (row i in colour 0x16 when the cursor s32 0x80144DA0 == i, else 1):
- *     rows 0, 2, 3: *(T + 4 u16 *(I + 0x5C) + 4i) at x 0x5F; row 0 also the pak name *(0x8011EAD0 [port]) right
- *     aligned at 0xE1; row 2 in colour 4 when the pak status s32 0x801461C0 [port] is not 0 / 1. Row 1: by the pak
- *     status v (jump table 0x80124880 [v + 5], v in -5..2): -5..-1 the texts + 0x280 / 0x294 / 0x2A4 / 0x298 /
- *     0x2A0 of *0x8017A4E4, 0 the row text, 1 / 2 the pak record's name with its time (sprintf sp+0x1A0, 0x80120664)
- *     on the next line; v == 2: colour 5; out of range: the previous text. Row 1 is centred on 0xA0.
- *
- * 0x800C7EC8 pak_ghost_entry_add (IPA: the file entry in s0, returns v0; frame 0x20; called by 0x800C813C, which puts
- *   the entry in s0; s1..s5, fp used unsaved). Returns 0 if the entry is already on the list *(0x8012E6D8 + 8)
- *   (node: *node = record, record +8 = entry, *record = next). Else 0x800A2990 (entry, 0, *(*entry + 0x40)); returns
- *   0 when *(*entry + 0x48) == 0. With port c = u8 *entry+0x10, slot f = u8 +0x11: slot pointer S = 0x8013C128 +
- *   64c + 4f, record R = 0x8013E5D8 + 0x300c + 0x30f; *S = R, R+8 = entry, *entry +8 = 0x80094C28, +0xC =
- *   0x800949D4, R+0x2C = *entry +0x48. 0x800C7818 (IPA fp = S, flag in the caller's outgoing word sp+4) with flag
- *   0; if it answers non-zero, again with flag 1, and 0 then returns 0. Copies 13 / 8 / 11 bytes from *(R+0x2C)
- *   +0xD / +4 / +0x3C to R+0x14 / +0xC / +0x21. If s8 0x80117428 == 0 and the list is empty: the 21 option bytes
- *   0x80146108 [i] = 0x800B4B94 (S, i), 0x80146119 = 1, 0x80146118 = 0x800B4B94 (S, 0x10), s16 0x8013FEC8 = it,
- *   0x800A510C (), 0x80001F2C (s8 0x8014611B, s8 0x8014611C). Then walks the list to the first node whose record
- *   +0x14 compares > 0 with R+0x14 (0x8008AD04), and inserts S before it: 0x80091FBC (0x8012E6D8, S, node);
- *   0x800C734C (S); 0x800C7308 (S); returns S.
- *
- * fe10-mutate targets: ptu_kills,ptu_unlocks,ptu_ghost,ptu_pakadd ; funcs: lock,bgbox,width,colour,text,ctext,box4,tint,kills_table_draw,unlocks_count,unlocks_draw,unlocks_msg_draw,gs_time,gs_box,ghost_save_draw,pak_ghost_entry_add */
+ * ROM: 0x80102980 (1456 bytes)  results_kills_table_draw
+ * ROM: 0x80103D28 (2516 bytes)  unlocks_msg_draw
+ * ROM: 0x80104B14 (2404 bytes)  ghost_save_draw
+ * ROM: 0x800C7EC8 (628 bytes)  pak_ghost_entry_add
+ */
 #include "runtime/pp_rt.h"
 #include <string.h>
 
@@ -477,7 +412,7 @@ u32 pak_ghost_entry_add(u32 entry)
     pp_st_u32(fp + 0x18, R);
     pp_st_u32(fp + 4, 0);
     /* 0x800C7818: handle in fp, repair flag in this frame's outgoing word sp+4 (IPA map `800C7818 fp,sp+4`); passed as
-     * the callee's second argument so a C port gets it too (cleanup lane C4, docs/125) */
+     * the callee's second argument so a C port gets it too */
     u32 v = CI(0x800C7818u, "ii", "pak_note_check_repair", 2, A(S), A(pp_ld_u32(fp + 4)));
     R = pp_ld_u32(fp + 0x18);
     S = pp_ld_u32(fp + 0x1C);

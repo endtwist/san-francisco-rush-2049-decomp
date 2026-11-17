@@ -1,23 +1,10 @@
-/* game/frontend/text_glyphs_emit.c — HAND decompilation (wave 2, batch musyx).
- *   function : audio_doppler_calc   ROM addr 0x800B6788   size 1124
- *   why      : the only candidate (work/game/audio/audio_doppler_calc/base.c) is an empty stub.
- *              Despite the inventory name this is a text renderer: an -O3 IPA group internal
- *              taking REGISTER parameters s0 (string length, u16) and s2 (string pointer;
- *              a leading 0xFF byte selects 16-bit characters). It sets up the font render
- *              state, then walks the string: '\n' moves to the next line, ' ' and unmapped
- *              characters advance the pen, mapped glyphs (index table 0x80149878, 12-byte
- *              glyph records at *0x80149800, optional kerning) are drawn with draw_tex_rect,
- *              switching the texture page with object_render when the glyph's page changes.
- *              Written against the disassembly (tools/port2/musyx/mdisasm.py audio_doppler_calc).
- *   params   : PPArg order (string = s2, length = s0) — capture argmap `args=s2,s0`, the order
- *              every C caller uses (wave2/ui menu_input_process, wave2/vehicle
- *              world_velocity_integrate; ROM caller 0x800B6C3C..44: `lw s2,376(sp)` string,
- *              `andi s0,v0,0xFFFF` length). Was (s0, s2) until the merge (docs/071 sec. 3):
- *              the same two registers in the opposite PPArg order, so a merged registry
- *              swapped string and length for the other lanes' callers.
- *   callees  : sound_update_channel 0x800B3D18 (IPA register param t0; ipa_maps.txt),
- *              ui_clip_rect_set, ui_draw_flags_set, ui_draw_flags_clear, ui_palette_set, object_render
- *              0x80087A08 (11 args), draw_tex_rect (6 args).
+/*
+ * text_glyphs_emit — emits the glyphs of a string into the display list.
+ *
+ * Sets the clip rectangle, the draw flags and the palette (ui_clip_rect_set, ui_draw_flags_set, ui_draw_flags_clear, ui_palette_set), looks the glyphs up in the font record (0x801497F0, glyph table 0x80149800) and draws each
+ * one as a textured rectangle (draw_tex_rect).
+ *
+ * ROM: 0x800B6788 (1124 bytes)
  */
 #include "pp_rt.h"
 

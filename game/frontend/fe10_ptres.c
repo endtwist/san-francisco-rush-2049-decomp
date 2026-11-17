@@ -1,32 +1,12 @@
-/* game/frontend/fe10_ptres.c — lane b13a "playthrough" (docs/095): main-image results-screen / pause
- * drawers, hand-ported 1:1 from the ROM disassembly (tools/playable/mdis.py ADDR fn; dumps/b13a/dis/ADDR.s).
- * Every ROM store and call kept in ROM order; every value read from the mirror (no ROM data compiled in).
- * Registered (origin 'h') through game/frontend/playthru_adapters.c. Names: docs/088 Appendix A.
+/*
+ * fe10_ptres — main-image drawers of the results and pause screens.
  *
- * Shared helpers: lock(font) = osRecvMesg (0x801461D0, 0, 1); 0x800B4200 slot_state_setup (font in s2, its
- * IPA register); osSendMesg (0x801461D0, 0, 0). bgbox = 0x80100D5C (IPA: t1 x, t2 w, a2 colour bytes, t3 y,
- * t4 h; ported in wave2/world as "iiiii" (t1, t2, a2, t3, t4)). DL / time formatting as in the ROM.
+ * results_standings_race_draw (0x80100E58) draws the race standings table and results_laptimes_draw (0x80102F30) the lap times table. Both use the text lock helper (osRecvMesg on 0x801461D0, set the font, osSendMesg)
+ * and the results background box (0x80100D5C).
  *
- * 0x80100E58 results_standings_race_draw (IPA leaf of 0x8010221C / 0x80102F30; frame 0x210; uses s0..s7, fp,
- *   f20..f24 unsaved — the caller's frame saves them; no argument). rows = s16 0x8014A108 + 1 (players + header
- *   row); cols = 3 if s16 0x801543CA == 1, else 4 unless game mode s32 0x8014A110 == 3 (circuit) and s8
- *   0x80152907 [u8 0x801543D4 * 0x3B8] == 0 (then 3). Pass 1: a background box per cell except (0,0):
- *   x = 0xA0 - cols*60/2 + col*60, y = row*14 + 0x24, w 0x3C, h 0xE; colour bytes {0,0,0,0xC0} at sp+0x1BC,
- *   for row > 0 && col > 0 tinted by the row's player s8 0x80143F53 [row] (0: byte 2, 1: byte 0, 2: bytes 1+0, 3: byte 1 = 0x80).
- *   Then render_helper (0.0f), 0x80118E20 = 0x80118E24 = 1, lock (0xB). Pass 2 (cells except (0,0)): col 0
- *   (row > 0): lock (0xB), player p = s8 0x80143F53 [row]; p < players: colour s32 0x801146AC [p], name =
- *   *(*(0x8014A160 + 0x4C p)) + 0x14; else colour 4 and the string 0x8012031C; copied (0x800BE7BC, 0x3C) to
- *   sp+0xD0 and drawn at (x + 0x1E, row*14 + 0x2B). Row 0: lock (0xB), colour 1, headers *(*0x8017A4E4 +
- *   0x340 / 0x348 / 0x58) for cols 1 / 2 / 3. Col 1: if u8 0x80144018 [p] == s16 0x80152734 (laps done):
- *   the f32 time 0x80152908 [p * 0x3B8] as sprintf (sp+0x1D8, 0x80120324, (u32)(t/60), (u32)t % 60,
- *   (u32)(t*1000) % 1000) under lock (3), colour 1; else lock (0xB), colour 1, *(*0x8017A4E4 + 0x35C) (DNF).
- *   Col 2: u8 0x80144018 [p] != 0: best lap f32 0x80144DA8 [p] the same way with 0x80120334; else DNF.
- *   Col 3: lock (0xB), colour 1, the string table entry *(*0x8017A4F0 + 4 * s8 0x80152906 [car * 0x3B8] +
- *   4 * u16 *(*0x8017A4EC + 0x6C)), car = s16 0x8014AA16 [p * 0x808]. Every non-0 col: the string at
- *   ((s16)(col*60 - cols*60/2 + 0xBE), (s16)(row*14 + 0x2B)). End: s6 kept in sp+0x200, render_helper
- *   (-1.0f), 0x80118E24 = 3, 0x80118E20 = 0.
- *
- * fe10-mutate targets: res_race,res_lap ; funcs: lock,f2u,timefmt,bgbox,cell_colour,rs_race_draw,lap_colour,lap_table,rs_lap_draw */
+ * ROM: 0x80100E58 (2732 bytes)  results_standings_race_draw
+ * ROM: 0x80102F30 (3560 bytes)  results_laptimes_draw
+ */
 #include "runtime/pp_rt.h"
 #include <string.h>
 

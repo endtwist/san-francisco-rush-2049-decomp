@@ -1,61 +1,12 @@
-/* game/frontend/fe10_carsetup.c — front-end overlay (image A): the
- * car-select set-up 0x803A0FD8 (frame 0xD0; saves only ra: s0..s7 / fp and
- * f20 / f22 / f24 are clobbered and every s-register is re-established after
- * each overlay call), hand-ported 1:1 from the ROM disassembly
- * (tools/playable/mdis.py 0x803A0FD8 fn --dump game/frontend/fixtures/car.bin.gz),
- * lane fe10 (docs/076). Called by the car-select handler 0x803A1EAC while
- * s8 0x803B28A8 == 0. Every ROM store and call is kept, in ROM order; every
- * value is read from the mirror (no ROM data compiled in). The per-player
- * pointers the ROM keeps in its frame (sp + 0x2C..0xB4) are kept there too.
+/*
+ * fe10_carsetup — set-up of the car-select screen.
  *
- * Behaviour (ROM order):
- *   0x803A0498 (ghost-list helper); resource requests 0x80097798 (id, 0, 0, 0,
- *   0): 0x3E; attract (s8 0x80156994): 0x50, 0x3D; else venue (s8
- *   0x8014978C) < 6 ? 0x51 : 0x50. s8 0x803BA02C = 0. Per player p:
- *   0x803B28B8[p] = 0 (w), 0x803BA048[p] = 1 (b), 0x803BA038[p] = 1 (w),
- *   0x803BA028[p] = 0 (b), 0x803BA1D0[p] = -1 (w), 0x8039D300 (p) (the
- *   player's colour products). Per player the car-order list (row p of the
- *   13-byte table 0x803B9FD8, count s16 0x803BA020[p] = 0 then appended):
- *   the 13 cars of the list 0x803B3010. 48 x 0x800A7D6C () -> 0x803B9AA0[k].
- *   0x800C9BE0 (); u8 0x80146180..83 = 0; f32 0x80154188 = 90.0;
- *   0x800A5A40 (); s16 0x80151AD0 = players (3 -> 4); game mode (s32
- *   0x8014A110) 2: s8 0x803BA00C = 3, 0x80151AD0 = 4, and unless attract
- *   0x803BA00C = 1, 0x80151AD0 = 2. 0x800A6404 (s16 0x80151AD0). The camera
- *   floats 0x803B25A8..C4: 1.0, f32 [0x803B9720 | 0x803B972C], 40.0, 0.0,
- *   [0x803B9724 | 0x803B9730], [0x803B9728 | 0x803B9734], 15.0, 11.25 (the
- *   first set when 0x80151AD0 == 1). 0x800BB140 (1), 0x800B2928 (1),
- *   0x800B8374 (); 4 x 0x800B3B4C (-20, 0, -10, 10, 0xC0, 0, 0, 0) ->
- *   0x803B9FC0[k].
- *   Per player p (record r = 0x8014A118 + 0x4C p, profile r+0x48):
- *     0x8008D6B0 (0x8011418C, 0x803B9E40 + 0x60 p / 0x803B9E70 + 0x60 p);
- *     two objects (string ids 0x803B85B0 / 0x803B85BC -> 0x80092E2C (id, 0,
- *     language - 1, 1) -> 0x8008E398 (str, matrix, -1, 0x40000 / 0)) ->
- *     0x803B25CC + 8 p + 0 / + 4; 0x8008AE8C (h, 1, 15) each; 0x8008B0D8 (h,
- *     0, mode 2 ? 15 : 1 << p) each; matrix +0x28 / +0x58 = 2.0, +0x2C / +0x5C
- *     = 15.0, +0x24 / +0x54 = 0; 0x8039FF04 (player in the caller's sp + 0).
- *     Per car c 0..12: the profile's 12 option values 0x800CDA60 (profile,
- *     c, k) into the 13-byte tables (row p + 1) 0x8011103C (k 0),
- *     0x80111080 / 0x8011119C / 0x80111230 (k 1..3, each stepped down while
- *     the unlock test 0x800F7604 / 0x800F75D0 / 0x800F75B0 (p, v) says 0,
- *     floor 0, written back by 0x800C7578 (profile, c, k, v)), 0x8011128C (k
- *     4, at most 1 unless game mode 4), 0x80111604 / 0x80111648 / 0x8011168C
- *     / 0x8011157C / 0x801115C0 (k 5..9); k 10 / 11 as v / 100 + 0.75 into
- *     the f32 tables 0x801112DC / 0x801113E0 (row p + 1), replaced by row 0
- *     when s8 0x801407D0 == 0.
- *     The car: 0x800CDE88 (profile) -> s8 0x803B9FD0[p], stepped down (0 ->
- *     12) while 0x800F7620 (p, car) says 0; its index in the car-order list
- *     -> s8 0x803B9FD4[p] (not found: p + 1, the car = list[p + 1],
- *     0x800CCA04 (profile, car)); s16 0x803BA018[p] = -1; 0x8039E3BC (player
- *     in t4: the unlocked-car list); the list's 12-byte slots 0x803B9BC8 +
- *     156 p (+8 s8 slot - index wrapped by the count, +9 13 p + car, +4 f32
- *     0x803B973C). u8 r+0x42 = 6 in game mode 6, else 0x800CDDE8 (profile)
- *     stepped by -2 while 0x800F75EC (p, v) says 0; row p + 1 of 0x80110E78
- *     (13 cars) = r+0x42.
- *   0x800B37E8 (0, 0, 0x803B2AB8, 0x26) -> 0x803B28AC; 0x800B82C8 (),
- *   0x800B811C (), 0x800B6138 (); s8 0x803B28A8 = 1 (set up).
- * Globals: 0x8014A108 s16 players, 0x80140BDC u8 language.
+ * fe_car_setup runs from the screen handler while the set-up flag (0x803B28A8) is 0. It starts with the ghost-list helper and requests the screen's resources (resource ids 0x3E, then 0x50 and 0x3D in
+ * attract mode, otherwise a venue-dependent set), builds each player's records, option lists and models and the UI element boxes, and sets the cursors and default values from the player count (0x8014A108)
+ * and the language byte (0x80140BDC).
  *
- * fe10-mutate targets: carsetup ; funcs: cda,unlock_fix,req,fe_car_setup */
+ * ROM: 0x803A0FD8 (3796 bytes)  fe_car_setup
+ */
 #include "runtime/pp_rt.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -201,7 +152,7 @@ void fe_car_setup(void)
         CV(0x8008D6B0u, "ii", "math_utility", 2, A(0x8011418Cu), A(LS(0xAC)));
         CV(0x8008D6B0u, "ii", "math_utility", 2, A(0x8011418Cu), A(LS(0xA8)));
         /* the two objects: 0x8008E398 returns the handle (registry 'v' is
-         * wrong, docs/072: the ROM stores its v0) */
+         * wrong: the ROM stores its v0) */
         s32 lang = (s8)(pp_ld_u8(LANG) - 1);
         u32 s = CI(0x80092E2Cu, "iiii", "string_copy_format", 4, A(0x803B85B0u), A(0), A((u32)lang), A(1));
         u32 h = CI(0x8008E398u, "iiii", "object_create_s16", 4, A(s), A(LS(0xAC)), A(0xFFFFFFFFu), A(0x40000u));

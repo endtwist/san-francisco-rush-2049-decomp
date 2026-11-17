@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : audio_start
- *   ROM addr : 0x800A48C8   size: 108 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/audio_start.c (byte-matched; lock src/blob/audio_start.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/ui_dl_end.c (see docs/058). */
+/*
+ * ui_dl_end — closes the 2D display list.
+ *
+ * Appends the end-of-list word, clears the write cursor 0x80149438 and returns the start address of the finished list (0x80124FE8 + 19200 * buffer index).
+ * Returns 0 when no list was open.
+ *
+ * ROM: 0x800A48C8 (108 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_ui_dl_end(void);
 
-/* audio_start @ 0x800A48C8: mechanically ported by port.py */
 u32 pp_ui_dl_end(void)
 {
     {

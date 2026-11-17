@@ -1,16 +1,16 @@
-/* wave-2 ui (docs/040 A.2/B.4 behavioural identity; game/tests/oracle_ui/STATUS.md)
- *   function : menu_input_process
- *   ROM addr : 0x800B6BEC   size: 1280 bytes   image: game
- *   source   : SFRush2049-decomp/src/blob/groups/codex_defaults_a16/group.c : menu_input_process (draft_c, whole)
- *   oracle   : PASS 73/73 differentials on game/tests/oracle_ui/test/cases.txt
- * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
- * hand override in game/frontend/). Do not edit: fix the override. */
+/*
+ * text_draw_string — lays out and draws one string.
+ *
+ * Called by text_draw. Measures the string (text_byte_len), copies it into the working buffer (memcpy, strcpy, strncpy) and passes each line to text_glyphs_emit, using the text state words around 0x80149D92 and 0x80149DD0.
+ *
+ * ROM: 0x800B6BEC (1280 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_text_style_defaults(u32 rgba, u32 amount, u32 x, u32 y, u32 bank, u32 mode, u32 variant);
 void pp_text_draw_string(u32 arg0, s16 arg1);
 
-static /* text_style_defaults @ 0x800B6748: mechanically ported by port.py */
+static
 void pp_text_style_defaults(u32 rgba, u32 amount, u32 x, u32 y, u32 bank, u32 mode, u32 variant)
 {
     {
@@ -25,7 +25,6 @@ void pp_text_style_defaults(u32 rgba, u32 amount, u32 x, u32 y, u32 bank, u32 mo
     }
 }
 
-/* menu_input_process @ 0x800B6BEC: mechanically ported by port.py */
 void pp_text_draw_string(u32 arg0, s16 arg1)
 {
     PP_FRAME(_fp, 256);

@@ -1,15 +1,14 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : text_char_count
- *   ROM addr : 0x800BE744   size: 120 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800BE744.c (byte-matched; lock src/blob/func_800BE744.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/text_char_count.c (see docs/058). */
+/*
+ * text_char_count — counts the characters of a text string.
+ *
+ * A string starting with 0xFF is read two bytes at a time up to a zero pair, any other string one byte at a time up to a zero byte. Returns the count.
+ *
+ * ROM: 0x800BE744 (120 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_text_char_count(u32 string);
 
-/* text_char_count @ 0x800BE744: mechanically ported by port.py */
 s32 pp_text_char_count(u32 string)
 {
     {

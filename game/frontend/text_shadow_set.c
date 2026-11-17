@@ -1,15 +1,14 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : text_shadow_set
- *   ROM addr : 0x800BEA3C   size: 28 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800BEA3C.c (byte-matched; lock src/blob/func_800BEA3C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/text_shadow_set.c (see docs/058). */
+/*
+ * text_shadow_set — sets the shadow colours of the text.
+ *
+ * Copies the two 4-byte colours passed in to 0x80118E28 and 0x80118E2C.
+ *
+ * ROM: 0x800BEA3C (28 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_text_shadow_set(u32 _a_first_w0, u32 _a_second_w0);
 
-/* text_shadow_set @ 0x800BEA3C: mechanically ported by port.py */
 void pp_text_shadow_set(u32 _a_first_w0, u32 _a_second_w0)
 {
     PP_FRAME(_fp, 8);

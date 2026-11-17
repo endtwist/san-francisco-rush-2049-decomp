@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : in_stick_dpad_get
- *   ROM addr : 0x800DDEA4   size: 132 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800DDEA4.c (byte-matched; lock src/blob/func_800DDEA4.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/input/in_stick_dpad_get.c (see docs/058). */
+/*
+ * in_stick_dpad_get — reads the per-port "stick also drives the d-pad" flag.
+ *
+ * With a port number returns the s8 at 0x80149B74 + port. With -1 returns 1 only if all four ports' flags are set,
+ * otherwise 0.
+ *
+ * ROM: 0x800DDEA4 (132 bytes)
+ */
 #include "pp_rt.h"
 
 s8 pp_in_stick_dpad_get(s32 arg0);
 
-/* in_stick_dpad_get @ 0x800DDEA4: mechanically ported by port.py */
 s8 pp_in_stick_dpad_get(s32 arg0)
 {
     {

@@ -1,51 +1,12 @@
-/* game/frontend/fe10_car.c — front-end overlay (image A) car-select screen
- * handler (front-end state 0x100), hand-ported 1:1 from the ROM disassembly
- * (tools/playable/mdis.py 0x803A1EAC fn --dump game/frontend/fixtures/car.bin.gz),
- * lane fe10 (docs/076). Every ROM store and call is kept, in ROM order; every
- * value is read from the mirror (no ROM data compiled in). Callees that are
- * separate ROM functions (overlay statics included) are called through
- * pp_call; the statics with a non-o32 interface get their register inputs as
- * arguments (oracle IPA maps: 0x8039E3BC = t4, 0x8039E200 = s1, s2,
- * 0x8039D6A4 = fp).
+/*
+ * fe10_car — the car-select screen handler (front-end state 0x100).
  *
- * Data (overlay .data/.bss, read from the mirror; p = player 0..3):
- *   0x803B28A8  s8  screen set up (0 -> set-up 0x803A0FD8)
- *   0x803B28B0  s16 [p] value of row kind 15 (0..10)
- *   0x803B28B8  s32 [p] cursor row               0x803BA038 s32 [p] first visible row
- *   0x803BA050  s32 [p] row count                0x803BA060 s32 [p][19] row kind (stride 0x4C)
- *   0x803B3030  12-byte vector (copied to the frame, sp + 0xD0)
- *   0x803B9740  jump table of the 19 row kinds
- *   0x803B978C / 0x803B9790 / 0x803B9794 f32 step / low / high of row kind 13;
- *   0x803B9798 / 0x803B979C f32 step / low of row kind 14
- *   0x803B9BA0  s32 [p] (= 1 after a car change)
- *   0x803B9FC0  u32 [p] box handle (0x800B39BC); 0x803B9FC4.. [k] the extra boxes (mode 2)
- *   0x803B9FD0  s8  [p] car                     0x803B9FD4 s8 [p] car-list index
- *   0x803B9FD8  s8  [p][13] car list            0x803BA020 s16 [p] car-list length
- *   0x803BA00C  s8  extra slot count (mode 2)   0x803BA010 u32 slot table base
- *   0x803BA018  s16 [p] car shown (-1 none)     0x803BA028 s8 [p] player confirmed
- *   0x803BA02C  s8  every player confirmed      0x803BA030 s32 frames since the last change
- *   0x803BA048  s8  [p] input armed             0x803BA04C s8 [p] (d = 0 still steps)
- *   0x803BA1D0  u32 [p] sound handle of row kind 12
- *   0x803AF980  u32, 0x803AF9A8 + 0x9B0..0x9B8 f32 x, y, z (mode-2 boxes)
- *   0x803B857C / 0x803B8590 / 0x803B85A0 text (0x800B3FA4)
- * Globals: 0x801174B4 game state, 0x801174BC state at entry, 0x80156994 s8
- * attract, 0x80152570 s8, 0x8014978C s8 venue, 0x8012E6F8 u32 slot list,
- * 0x80152028 list head (node: +0 -> {+0 next, +4 car node}), 0x80152698 u32
- * [k] slots 0..3, 0x8014A108 s16 players, 0x8014A110 s32 game mode,
- * 0x8014A118 + 0x4C p player records (+4 edge word: A/B 3, START 4; +0xC
- * repeat word: up 0x400, down 0x800, left 0x1000, right 0x2000, 0x80 held;
- * +0x42 u8 colour; +0x48 profile), 0x80157244 s8 link flag, 0x80151AD0 s16,
- * 0x80150B70 + 0x98 p view records, 0x8017A4E4 text table, 0x80153E88 + 8 p
- * (+1 car, +2..+4 colour, +6 0xA0), 0x801164BE s16, 0x8012E67C s8 [p] team,
- * 0x80138664 s8 [team] team colour, 0x80110E78 / 0x8011103C / 0x80111080 /
- * 0x8011119C / 0x80111230 / 0x8011128C / 0x8011157C / 0x801115C0 / 0x80111604
- * / 0x80111648 / 0x8011168C: 13-byte option tables (row 0 = defaults by car,
- * row 1 + p = player p, by car), 0x801112DC / 0x801113E0 f32 tables (defaults
- * [car], player p at + 0x34 + 52 p + 4 car), 0x80111611 / 0x80111655 /
- * 0x80111699 colour bytes [13 p + car], 0x8015269C / 0x801526A0 / 0x801526A4
- * the three list cursors of row kinds 16..18.
+ * fe_car_screen runs once per frame. On the first frame it runs the set-up (fe_car_setup, flag 0x803B28A8). Each frame it reads the players' pad words (edge word +4: A and B 3, START 4), moves each player's cursor
+ * over the rows of their option list (car, colour, transmission, engine, tires, frame and so on; row kinds 0..18), changes the row's value with left and right in the option tables, handles confirmation and
+ * backing out (the next game state is set with set_next_game_state), and runs the per-frame update (fe_car_frame) and the screen's leave path (fe_car_leave).
  *
- * fe10-mutate targets: car ; funcs: leave,confirmed_box,mode2_boxes,opt_plain,opt_check,opt_float,player_input,fe_car_screen */
+ * ROM: 0x803A1EAC (7104 bytes)  fe_car_screen
+ */
 #include "runtime/pp_rt.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)

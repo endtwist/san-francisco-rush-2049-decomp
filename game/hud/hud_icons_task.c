@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : hud_icons_task
- *   ROM addr : 0x800B7FF8   size: 208 bytes   image: game (0x80086A50)
- *   subsystem: effects
- *   source   : SFRush2049-decomp/src/blob/func_800B7FF8.c (byte-matched; lock src/blob/func_800B7FF8.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/hud/hud_icons_task.c (see docs/058). */
+/*
+ * hud_icons_task — per-frame HUD task of the race states.
+ *
+ * When the game state has bit 0x200000 or 0x400000: advances the icon spin angle 0x80116178 by 0x80123DE0 times the frame time unless the
+ * walker is disabled (0x801170FC), runs hud_player_icons for race kinds 0 to 4, and runs the function at 0x80391B00 for kinds 6 and 4.
+ *
+ * ROM: 0x800B7FF8 (208 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_hud_icons_task(void);
 
-/* hud_icons_task @ 0x800B7FF8: mechanically ported by port.py */
 void pp_hud_icons_task(void)
 {
     {

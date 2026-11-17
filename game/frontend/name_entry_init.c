@@ -1,15 +1,14 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : name_entry_init
- *   ROM addr : 0x800F2888   size: 416 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/groups/func_800F2888_grp/name_entry_init.c (byte-matched; lock src/blob/groups/func_800F2888_grp/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/name_entry_init.c (see docs/058). */
+/*
+ * name_entry_init — prepares the high-score name entry.
+ *
+ * For each human player (0x8014A108) clears the entry buffers (0x801424F0, 0x80143A50, 0x80144010, 0x80151AC0), copies the player's saved name (strcpy) into the entry and sets the entry flag array 0x80143F18; also sets 0x801148D4.
+ *
+ * ROM: 0x800F2888 (416 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_name_entry_init(void);
 
-/* name_entry_init @ 0x800F2888: mechanically ported by port.py */
 void pp_name_entry_init(void)
 {
     {

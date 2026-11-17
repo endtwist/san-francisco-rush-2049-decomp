@@ -1,27 +1,13 @@
-/* ============================================================================
- * SELECT MODE screen (game state 0x40) — ovl1 front-end module.
+/*
+ * fe_mode_select — the SELECT MODE screen (game state 0x40).
  *
- * Module state (ovl1 .bss, 0x803B42F4..0x803B46A4):
- *   0x803B42F4 + i*0x40  per-item 3D pill records (7 items):
- *                          +0x04 s32 anim handle (-1 = none)
- *                          +0x08 f32 highlight timer
- *   0x803B4634  s32 screen-active flag (cleared on exit)
- *   0x803B4678  s8  screen set up (0 -> run setup 0x803998C0)
- *   0x803B4679  s8  item-activity rows [progress_idx*7 + item]
- *   0x803B467C  u32 screen object handle (released on exit)
- *   0x803B469C  s32 selection (0..6)
- *   0x803B46A0  s32 confirm (1 = A, 2 = B/back)
- * Globals:
- *   0x8015694C  u32 controller edge word (A/B = 3/4, UP = 0x400, DOWN = 0x800)
- *   0x8014A108  s16 progress index / player count (row select)
- *   0x8014A110  s32 selected game mode (written on confirm)
- *   0x80157244  s8  abort-to-state-4 flag
+ * Per-frame handler and its item activity. State in the front-end module: item records 0x803B42F4 + 0x40 * i (animation handle +0x04, highlight timer +0x08), screen-active flag 0x803B4634,
+ * set-up flag 0x803B4678 (0 runs the setup at 0x803998C0), item-activity rows 0x803B4679 [progress index * 7 + item], screen object handle 0x803B467C, selection 0x803B469C (0..6) and confirm 0x803B46A0 (1 = A,
+ * 2 = B). Input comes from the controller edge word 0x8015694C (A / B = 3 / 4, up 0x400, down 0x800). Confirming writes the selected game mode to 0x8014A110; the abort flag 0x80157244 returns to state 4.
  *
- * NOTE: this supersedes the earlier Rush2049-Mac/Sources/RushFrontend/fe_menu.c
- * port, which misread the input words (it treated 0x801174BC/B4 as button
- * words; they are the game-state latch/current state, and UP/DOWN come from
- * the controller edge word 0x8015694C bits 0x400/0x800).
- * ==========================================================================*/
+ * ROM: 0x80399D10 (1340 bytes)  mode_select_input
+ * ROM: 0x80399394 (88 bytes)  mode_item_active
+ */
 #include "fe_native.h"
 
 #define MODE_ITEMS      0x803B42F4u
