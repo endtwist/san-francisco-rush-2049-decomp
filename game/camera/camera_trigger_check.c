@@ -1,10 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : camera_trigger_check
- *   ROM addr : 0x800C4200   size: 1232 bytes   image: game (0x80086A50)
- *   subsystem: camera
- *   source   : SFRush2049-decomp/src/blob/groups/race_frame_edge_near/camera_trigger_check.c (byte-matched; lock src/blob/groups/race_frame_edge_near/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/camera_trigger_check.c (see docs/058). */
+/*
+ * camera_trigger_check — looks up the road surface under a position.
+ *
+ * Takes a position, an output vector and a matrix. It finds the grid cell
+ * (0x800ACA9C, grid at 0x80124EEC), decodes the polygon list (trk_polylist_decode
+ * into the polygons at 0x801497F8), tests candidates with trk_poly_test and
+ * handles tube and smooth road segments through trk_road_tube and fPathInterp,
+ * normalising results with vec3_normalize. Returns the polygon or segment
+ * found.
+ *
+ * ROM: 0x800C4200 (1232 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_camera_trigger_check(u32 pos, u32 out, u32 mat);
@@ -21,7 +26,7 @@ u32 pp_camera_trigger_check(u32 pos, u32 out, u32 mat);
 
 /* NOTE: camera_trigger_check.m: ROM stack slot 284(sp) of the 320-byte frame (data/romslots.txt, verified in retail code) */
 
-/* camera_trigger_check @ 0x800C4200: mechanically ported by port.py */
+/* camera_trigger_check @ 0x800C4200 */
 u32 pp_camera_trigger_check(u32 pos, u32 out, u32 mat)
 {
     PP_FRAME(_fp, 320);

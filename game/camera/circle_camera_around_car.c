@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : circle_camera_around_car
- *   ROM addr : 0x800E9E2C   size: 732 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800E9E2C.c (byte-matched; lock src/blob/func_800E9E2C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/circle_camera_around_car.c (see docs/058). */
+/*
+ * circle_camera_around_car — camera view 5, orbits the car.
+ *
+ * Moves the camera on a circle of radius 15 around the car, using the cosine
+ * and sine of an angle driven by a timer.
+ *
+ * ROM: 0x800E9E2C (732 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_circle_camera_around_car(u32 object, u32 carpos, u32 matrix);
 
-/* circle_camera_around_car @ 0x800E9E2C: mechanically ported by port.py */
+/* circle_camera_around_car @ 0x800E9E2C */
 void pp_circle_camera_around_car(u32 object, u32 carpos, u32 matrix)
 {
     PP_FRAME(_fp, 16);

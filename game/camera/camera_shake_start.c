@@ -1,15 +1,21 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : camera_shake_start
- *   ROM addr : 0x800BDAA8   size: 744 bytes   image: game (0x80086A50)
- *   subsystem: camera
- *   source   : SFRush2049-decomp/src/blob/camera_shake_start.c (byte-matched; lock src/blob/camera_shake_start.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/camera_shake_start.c (see docs/058). */
+/*
+ * camera_shake_start — prepares the track's texture animation tables.
+ *
+ * Skipped when HUD flag 8 of 0x801174B4 is set without 0x80156994. For the
+ * scroll and palette rows of the current track (20-byte rows at
+ * 0x8011A840[track]) it sets each timer to 1/30 and resolves the row's resource
+ * (a texture for kinds 9 and up, otherwise a bank). For the flipbook sequences
+ * (0x8011A31C[track], 20 bytes each) it resolves each item's texture, stores its
+ * image or display list in the item's output, and resets the sequence timer
+ * and frame counters.
+ *
+ * ROM: 0x800BDAA8 (744 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_camera_shake_start(void);
 
-/* camera_shake_start @ 0x800BDAA8: mechanically ported by port.py */
+/* camera_shake_start @ 0x800BDAA8 */
 void pp_camera_shake_start(void)
 {
     PP_FRAME(_fp, 8);

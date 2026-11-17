@@ -1,0 +1,211 @@
+path	functions	confidence	note
+game/camera/DeathCam.c	DeathCam,update_rear_camera	medium	
+game/camera/UpdateCarObj.c	UpdateCarObj,update_rear_camera	medium	
+game/camera/View3Cam.c	View3Cam,vec3_length,vector_copy_scale,interpolate,car_matrix_frame_scale	medium	
+game/camera/billboard_yaw_mtx.c	billboard_yaw_mtx	high	
+game/camera/cam_path_follow.c	cam_path_follow	medium	
+game/camera/cam_view_follow.c	cam_view_follow	medium	
+game/camera/camera_auto_follow.c	camera_auto_follow	medium	name-suspect: proposed text_draw_wrapped; it word-wraps and draws text, no camera
+game/camera/camera_blend_between.c	camera_blend_between	low	name-suspect: proposed object_slowdown_factor; it limits a factor by boxes ahead of the car
+game/camera/camera_collision_check.c	camera_collision_check	medium	name-suspect: proposed voice_play_3d_checked; it starts a positioned voice
+game/camera/camera_dolly.c	camera_dolly	medium	name-suspect: proposed tire_traction_calc; it computes tyre traction, no camera dolly
+game/camera/camera_follow_path.c	camera_follow_path	low	name-suspect: proposed car_path_orient; it orients a car to the path
+game/camera/camera_follow_target.c	camera_follow_target	medium	name-suspect: proposed tire_force_calc; it computes the suspension and tyre force, no camera
+game/camera/camera_lerp_position.c	camera_lerp_position,pool_init	medium	name-suspect: proposed objects_init; it initialises object pools, no interpolation
+game/camera/camera_list_clear.c	camera_list_clear	high	
+game/camera/camera_process_input.c	camera_process_input	low	name-suspect: proposed anim_object_path_update; it moves path-animated objects
+game/camera/camera_race_setup.c	camera_race_setup	medium	
+game/camera/camera_reset.c	camera_reset	medium	name-suspect: proposed views_scene_nodes_create
+game/camera/camera_scene_dir_get.c	camera_scene_dir_get	medium	
+game/camera/camera_scene_trigger_update.c	camera_scene_trigger_update	medium	
+game/camera/camera_shake_start.c	camera_shake_start	medium	name-suspect: proposed tex_anim_init; it prepares the texture animation tables, no shake
+game/camera/camera_smooth_lerp.c	camera_smooth_lerp	medium	name-suspect: proposed effect_pools_init
+game/camera/camera_transform.c	camera_transform	low	name-suspect: proposed snd_voices_update; it manages sound voice lists, no camera transform
+game/camera/camera_trigger_check.c	camera_trigger_check	low	name-suspect: proposed road_surface_query; it looks up the road under a point
+game/camera/camera_update_d.c	camera_update_d,inv_sqrt_clamped	high	name-suspect: proposed look_at_matrix_build; it builds a look-at matrix
+game/camera/camera_zoom_fov.c	camera_zoom_fov,text_gap_get	medium	name-suspect: proposed text_wrap_line_count; it counts wrapped text lines
+game/camera/circle_camera_around_car.c	circle_camera_around_car	medium	
+game/camera/fix_camera_in_space.c	fix_camera_in_space	medium	
+game/camera/init_camera_on_track.c	init_camera_on_track	medium	
+game/camera/init_state_continue.c	init_state_continue,rand,frand	medium	name-suspect: proposed race_slots_assign; it fills the six car slot configs, no state continue
+game/camera/init_steady_move_cam.c	init_steady_move_cam	medium	
+game/camera/init_view.c	init_view	medium	
+game/camera/init_view3.c	init_view3	medium	
+game/camera/setcamview.c	setcamview	medium	
+game/camera/steady_move_cam.c	steady_move_cam	medium	
+game/camera/update_rear_camera.c	update_rear_camera	medium	
+game/camera/view1_suscomp_offset.c	view1_suscomp_offset	high	
+game/camera/view_float_tables_reset.c	view_float_tables_reset	high	
+game/camera/view_fog_get.c	view_fog_get	high	
+game/camera/view_fog_set.c	view_fog_set	high	
+game/camera/view_fog_update.c	view_fog_update	medium	
+game/camera/view_projection_set.c	view_projection_set	medium	
+game/camera/view_setup.c	view_setup	medium	
+game/camera/view_vec_clear.c	view_vec_clear	high	
+game/camera/viewport_fullscreen_set.c	viewport_fullscreen_set	medium	
+game/camera/viewport_scale.c	viewport_scale	high	
+game/memory/audio_frame_callback_clear.c	audio_frame_callback_clear	high	
+game/memory/audio_frame_callback_set.c	audio_frame_callback_set	high	
+game/memory/dma_list_next.c	dma_list_next	high	
+game/memory/dma_thread_main.c	dma_thread_main	high	
+game/memory/event_alloc.c	event_alloc	medium	handle layout (serial << shift | index bits) inferred from the arithmetic only
+game/memory/event_post.c	event_post	medium	what the type/start/delay fields mean to the consumer of the event list is not checked here; stores only
+game/memory/game_load_overlay.c	game_load_overlay	high	
+game/memory/heap_alloc.c	heap_alloc,heap_resolve_arg,heap_block_alloc	high	
+game/memory/heap_alloc_at.c	heap_alloc_at	medium	names a block-at-address reserve; the small-gap path assumes the containing block has a predecessor
+game/memory/heap_alloc_clear.c	heap_alloc_clear,heap_resolve_arg,heap_block_alloc	medium	name-suspect: proposed heap_handle_alloc; it returns a movable-block handle slot and never zeroes the block
+game/memory/heap_alloc_top.c	heap_alloc_top,heap_or_default	high	
+game/memory/heap_block_alloc.c	heap_block_alloc	high	
+game/memory/heap_block_find.c	heap_block_find	high	
+game/memory/heap_block_relocate.c	heap_block_relocate	medium	the block must have an owner handle slot (it writes through it)
+game/memory/heap_block_size.c	heap_block_size,heap_find	high	
+game/memory/heap_compact.c	heap_compact,heap_resolve_arg_compact	medium	pass-1 restart-from-first then step-to-next quirk left as is; not described
+game/memory/heap_find.c	heap_find	high	
+game/memory/heap_free.c	heap_free,heap_find,heap_block_find	high	
+game/memory/heap_free_locked.c	heap_free_locked,heap_find,heap_block_find,heap_free	high	
+game/memory/heap_init.c	heap_init,heap_block_alloc	high	
+game/memory/heap_poison.c	heap_poison	high	
+game/memory/heap_system_init.c	heap_system_init,heap_region_init,heap_init,heap_block_alloc	high	
+game/memory/list_insert_before.c	list_insert_before	high	
+game/memory/list_remove.c	list_remove	high	
+game/memory/lookup_with_output.c	lookup_with_output	high	
+game/memory/overlay_b_load.c	overlay_b_load,game_load_overlay	high	
+game/memory/poly_pool_reset.c	poly_pool_reset	medium	purpose of the 2208 bytes at 0x80155290 not established
+game/memory/pool_linked_list_init.c	pool_linked_list_init	high	
+game/memory/pool_node_remove.c	pool_node_remove	high	
+game/memory/res_chunk_find.c	res_chunk_find	high	
+game/memory/res_chunks_init.c	res_chunks_init	high	
+game/memory/res_chunks_rebase.c	res_chunks_rebase	low	meaning of the (src, delta) arguments as passed by res_slot_fixup not fully checked; described by arithmetic only
+game/memory/res_debug_hook.c	res_debug_hook	high	
+game/memory/res_load.c	res_load	medium	method codes 0/1/other read from table 0x80123564; meaning of slot byte +0 not established
+game/memory/res_models_mirror_apply.c	res_models_mirror_apply	medium	the callback is described from the neighbouring function notes, not from this file
+game/memory/res_release_by_owner.c	res_release_by_owner	medium	name-suspect: proposed res_release_by_id; byte +6 is the resource id (res_slot_find and res_load use it) not an owner
+game/memory/res_slot_activate.c	res_slot_activate,res_debug_hook	medium	lock-count effect read from audio_loop_control and heap_compact
+game/memory/res_slot_find.c	res_slot_find	high	
+game/memory/res_slot_fixup.c	res_slot_fixup	medium	chunk-key meanings (OBHD/TXHD/PLHD/PTHD/TXLD/IMAG) read from the 4CC constants; the call to 0x80096A00 on the TXLD range is not characterised
+game/memory/res_slot_loaded_get.c	res_slot_loaded_get	medium	byte +3 is set by res_slot_type_init from a per-id table; named here by its source
+game/memory/res_slot_type_init.c	res_slot_type_init	medium	role of 0x80140BDC (state map calls it lang elsewhere) is unclear
+game/memory/resource_alloc_init.c	resource_alloc_init	high	
+game/memory/resource_slot_clear.c	resource_slot_clear	medium	name-suspect: proposed resource_ensure_active; it requests and activates, never clears
+game/memory/resource_slots_clear_multiple.c	resource_slots_clear_multiple,resource_slot_clear	medium	name-suspect: proposed resource_slots_ensure_active (see resource_slot_clear)
+game/memory/resource_type_select.c	resource_type_select	medium	name-suspect: proposed menu_input_sound_play; it selects and plays a UI sound, nothing about resources
+game/memory/resource_type_select_simple.c	resource_type_select_simple	medium	name-suspect: proposed menu_input_sound_play_simple; it plays a UI sound, nothing about resources
+game/memory/rom_addr_to_pi.c	rom_addr_to_pi	high	
+game/memory/slot_deactivate.c	slot_deactivate,res_debug_hook	medium	lock-count effect read from audio_loop_control and heap_compact
+game/memory/slot_value_get.c	slot_value_get,res_debug_hook	high	
+game/memory/speed_mode0_wrapper.c	speed_mode0_wrapper,speed_set	high	
+game/memory/struct_fields_init.c	struct_fields_init	high	name-suspect: proposed pool_init; it initialises a node pool header
+game/memory/struct_init_and_call.c	struct_init_and_call	high	name-suspect: proposed dma_list_start; it sets up and kicks off the DMA request list
+game/memory/tree_insert.c	tree_insert	high	
+game/memory/tree_walk.c	tree_walk	high	
+game/objects/Effects_UpdateEmitters.c	Effects_UpdateEmitters	medium	name-suspect: proposed views_frame_update; walks the per-view records at 0x80150B70, no emitters seen
+game/objects/OverlapTarget.c	OverlapTarget	high	
+game/objects/UpdateActiveObjects.c	UpdateActiveObjects	high	
+game/objects/anim_path.c	anim_path_reset	high	
+game/objects/anim_path_reset.c	anim_path_reset	high	
+game/objects/car_effects_update.c	car_effects_update	medium	
+game/objects/car_explosion_spawn.c	car_explosion_spawn	medium	
+game/objects/coin_object_update.c	coin_object_update	medium	
+game/objects/debris_object_update.c	debris_object_update	medium	
+game/objects/effect_node_alloc.c	effect_node_alloc	high	
+game/objects/effect_node_free.c	effect_node_free	high	
+game/objects/effect_spawn.c	effect_spawn	medium	name-suspect: proposed controls_profiles_reset; spawns no effect
+game/objects/emitter_update.c	emitter_update	high	name-suspect: proposed race_clock_hud_draw; code draws the countdown clock
+game/objects/entity_anim_texture.c	entity_anim_texture	low	name-suspect: proposed car_wheel_visual_update; shows, hides and scales a car part model
+game/objects/entity_audio_update.c	entity_audio_update	medium	name-suspect: proposed player_audio_state_reset
+game/objects/entity_collision_detect.c	entity_collision_detect	medium	name-suspect: proposed car_ring_effect_update; code animates an expanding effect at the car, no collision test
+game/objects/entity_cull_check.c	entity_cull_check	medium	name-suspect: proposed display_list_relocate; it culls nothing
+game/objects/entity_flag_check.c	entity_flag_check	low	name-suspect: proposed entity_list_activate; it checks no flag
+game/objects/entity_hierarchy_update.c	entity_hierarchy_update	low	name-suspect: proposed snd_param_w_set; it posts a sound-parameter message
+game/objects/entity_iterate.c	entity_iterate	high	name-suspect: proposed pos_push_toward_target; casts a ray and nudges a position
+game/objects/entity_physics_update.c	entity_physics_update	medium	name-suspect: proposed car_explosion_anim_update; code steps a texture flipbook, no physics
+game/objects/entity_process_main.c	entity_process_main	medium	name-suspect: proposed car_shadow_update; builds a ground quad under the car from the wheel air distances
+game/objects/entity_tick_main.c	entity_tick_main,et_rand	low	name-suspect: proposed car_attached_models_update; positions and flickers three child models of a car
+game/objects/entity_update_callback.c	entity_update_callback	low	name-suspect: proposed car_explosion_update; effect callback animating the particles of car_explosion_spawn
+game/objects/obj_pool_alloc.c	obj_pool_alloc	high	
+game/objects/obj_sound_start_a.c	obj_sound_start_a,camera_track_entry	medium	name-suspect: proposed positioned_voice_start_a; plays the first track sound of a table entry
+game/objects/obj_sound_start_b.c	obj_sound_start_b,camera_track_entry	medium	name-suspect: proposed positioned_voice_start_b; plays the second track sound of a table entry
+game/objects/obj_sound_update.c	obj_sound_update	medium	name-suspect: proposed positioned_voice_update
+game/objects/obj_task_list_init.c	obj_task_list_init	high	name-suspect: proposed effect_node_pool_init
+game/objects/object_box_car_collide.c	object_box_car_collide	medium	
+game/objects/object_byte71_set_sync.c	object_byte71_set_sync	low	name-suspect: proposed pak_note_byte71_set
+game/objects/object_bytes23_sum.c	object_bytes23_sum	low	
+game/objects/object_render.c	object_render	medium	name-suspect: proposed texture_load_dl_emit; writes RDP texture-load commands, no object rendering
+game/objects/object_render_cleanup.c	object_render_cleanup	low	name-suspect: proposed pak_note_image_release
+game/objects/object_rotate_by_velocity_update.c	object_rotate_by_velocity_update	high	
+game/objects/object_rotate_countdown_update.c	object_rotate_countdown_update	high	
+game/objects/object_type1_create.c	object_type1_create	medium	name-suspect: proposed snd_cmd_send_1; queues a sound command of type 1
+game/objects/object_type7_create.c	object_type7_create	medium	name-suspect: proposed snd_cmd_send_7; queues a sound command of type 7
+game/objects/object_type_byte2_get.c	object_type_byte2_get,sound_update_channel,slot_value_get,res_debug_hook	medium	name-suspect: proposed sound_bank_byte2_get
+game/objects/object_type_byte3_get.c	object_type_byte3_get,sound_update_channel,slot_value_get,res_debug_hook	medium	name-suspect: proposed sound_bank_byte3_get
+game/objects/objects.h	none	high	
+game/objects/objmath.c	rom_sinf,rom_asin_acos,rom_quat_to_mat3,rom_quat_slerp	high	
+game/objects/objseq.h	seq_load	high	
+game/objects/pak_note_block_checksum_update.c	pak_note_block_checksum_update,pak_block_checksum	medium	
+game/objects/particle_collision.c	particle_collision	low	name-suspect: proposed hud_panel_setup; builds a HUD panel, no collision
+game/objects/particle_lifetime_set.c	particle_lifetime_set	low	name-suspect: proposed view_frames_create; builds quads, no lifetimes
+game/objects/particle_position_set.c	particle_position_set	medium	name-suspect: proposed view_reset
+game/objects/particle_render.c	particle_render	medium	name-suspect: proposed player_name_box_layout
+game/objects/particle_velocity_set.c	particle_velocity_set	medium	name-suspect: proposed views_reset_all
+game/objects/particles_spawn_emitter.c	particles_spawn_emitter	medium	name-suspect: proposed view_pos_copy_to_object
+game/objects/target_hit_stationary_start.c	target_hit_stationary_start	medium	
+game/objects/target_hit_turn_start.c	target_hit_turn_start	medium	
+game/objects/target_knockdown_start.c	target_knockdown_start	medium	
+game/objects/target_overlap_low.c	target_overlap_low	high	
+game/objects/target_overlap_none.c	target_overlap_none	high	
+game/objects/target_pickup_collect.c	target_pickup_collect	medium	
+game/objects/target_visual_start.c	target_visual_start,PointInDir	medium	
+game/objects/test_oracle.c	main	high	
+game/objects/test_texanim.c	main	high	
+game/objects/texanim.c	tex_dl_set_image,tex_dl_scroll,tex_anim_update	high	
+game/objects/track_prop_car_match_update.c	track_prop_car_match_update	medium	
+game/objects/track_prop_sound_init.c	track_prop_sound_init	medium	name-suspect: proposed track_prop_init; loads a sound bank and team for the prop
+game/track/car_path_point_from_section.c	car_path_point_from_section	medium	
+game/track/car_route_marker_init.c	car_route_marker_init	medium	
+game/track/coll_quad_find.c	coll_quad_find	high	
+game/track/fPathInterp.c	fPathInterp,trk_seg_local,mat3_mul_vec3	medium	name-suspect: proposed trk_road_smooth; the same ROM function is named that in track_collision.c
+game/track/gate_road_cross_find.c	gate_road_cross_find	low	
+game/track/gate_route_cross_find.c	gate_route_cross_find	low	
+game/track/path_dist_to_section.c	path_dist_to_section	low	
+game/track/path_nearest_point.c	path_nearest_point	high	
+game/track/path_nearest_point_set.c	path_nearest_point_set	medium	
+game/track/path_point_prev.c	path_point_prev	medium	
+game/track/path_pos_advance.c	path_pos_advance	medium	
+game/track/path_pos_retreat.c	path_pos_retreat	medium	
+game/track/path_section_next.c	path_section_next	medium	
+game/track/path_walk_next.c	path_walk_next,road_node_walk_check	medium	
+game/track/path_walk_prev.c	path_walk_prev,road_node_walk_check	medium	
+game/track/road_box_scene_find.c	road_box_scene_find	medium	
+game/track/road_graph_nearest.c	road_graph_nearest	medium	
+game/track/road_node_walk_check.c	road_node_walk_check	medium	
+game/track/road_tables_init.c	road_tables_init	high	
+game/track/sync_maxpath_to_checkpoint.c	sync_maxpath_to_checkpoint,game_load_overlay	medium	name-suspect: proposed overlay_start_load; it loads an overlay and syncs no path
+game/track/test_collision.c	main	high	
+game/track/test_render.c	main	high	
+game/track/track_bounds_compute.c	track_bounds_compute	medium	
+game/track/track_coin_collected.c	track_coin_collected	medium	
+game/track/track_collision.c	trk_mat_mul_vec,trk_grid_descend,trk_grid_find,trk_polylist_decode,trk_vidx_decode,trk_poly_mat,trk_edge_near,trk_poly_test,trk_lerp3,trk_seg_local,trk_rot12,trk_rot01,trk_road_smooth,trk_road_tube,trk_wheel_ground	high	
+game/track/track_collision.h	none	high	
+game/track/track_data_release.c	track_data_release	medium	
+game/track/track_geometry_process.c	track_geometry_process,tex_tlut_load,render_display_list,asin_acos_kernel	low	name-suspect: proposed scene_node_render; it selects the level of detail and writes the display list for a scene node
+game/track/track_lighting_setup.c	track_lighting_setup	medium	name-suspect: proposed results_mode_dispatch; it sets up no lighting
+game/track/track_mem.c	trk_mem_attach,trk_load_rdram,trk_load_pages,trk_save_pages	high	
+game/track/track_mem.h	none	high	
+game/track/track_point_list_advance.c	track_point_list_advance	medium	
+game/track/track_render.c	trk_node_chain_visible,trk_node_visible,trk_scenery_cull,trk_node_lod_select	medium	
+game/track/track_render.h	none	high	
+game/track/trk_grid_descend.c	trk_grid_descend	high	
+game/track/trk_lerp3.c	trk_lerp3	high	
+game/track/trk_poly_mat.c	trk_poly_mat	high	
+game/track/trk_poly_test.c	trk_poly_test	medium	
+game/track/trk_polylist_decode.c	trk_polylist_decode	medium	
+game/track/trk_road_tube.c	trk_road_tube	medium	
+game/track/trk_rot01.c	trk_rot01	high	
+game/track/trk_rot12.c	trk_rot12	high	
+game/track/trk_seg_local.c	trk_seg_local,mat3_mul_vec3	high	
+game/track/trk_vidx_decode.c	trk_vidx_decode	medium	
+game/track/world_collision_response.c	world_collision_response	medium	name-suspect: proposed gfx_task_submit; it submits the frame's RSP task
+game/track/world_raycast.c	world_raycast	medium	
+game/track/world_trigger_activate.c	world_trigger_activate	medium	name-suspect: proposed video_event_handler; it dispatches scheduler messages
+game/track/world_trigger_check.c	world_trigger_check	low	name-suspect: proposed text_style_reset; it resets text drawing state
+game/track/world_velocity_integrate.c	world_velocity_integrate	low	name-suspect: proposed text_style_apply; it sets up text style state

@@ -1,16 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : camera_zoom_fov
- *   ROM addr : 0x800BDEBC   size: 444 bytes   image: game (0x80086A50)
- *   subsystem: camera
- *   source   : SFRush2049-decomp/src/blob/camera_zoom_fov.c (byte-matched; lock src/blob/camera_zoom_fov.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/camera_zoom_fov.c (see docs/058). */
+/*
+ * camera_zoom_fov — counts the lines a string takes when wrapped to a width.
+ *
+ * Same wrapping rule as camera_auto_follow: leading spaces are dropped, a line
+ * ends at a carriage return, a line feed, the end of the string or at the last
+ * space before the width is exceeded, where the width of each character is
+ * font_char_width plus the letter gap (text_gap_get, byte 0x80149B70) for
+ * non-space characters. A leading 0xFF byte marks 16-bit characters. Returns the
+ * number of lines.
+ *
+ * ROM: 0x800BDEBC (444 bytes)  camera_zoom_fov
+ * ROM: 0x800BDEB0  text_gap_get
+ */
 #include "pp_rt.h"
 
 static s8 pp_text_gap_get(void);
 s16 pp_camera_zoom_fov(s16 width, u32 text);
 
-static /* text_gap_get @ 0x800BDEB0: mechanically ported by port.py */
+static /* text_gap_get @ 0x800BDEB0 */
 s8 pp_text_gap_get(void)
 {
     {
@@ -18,7 +24,7 @@ s8 pp_text_gap_get(void)
     }
 }
 
-/* camera_zoom_fov @ 0x800BDEBC: mechanically ported by port.py */
+/* camera_zoom_fov @ 0x800BDEBC */
 s16 pp_camera_zoom_fov(s16 width, u32 text)
 {
     {

@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : arb_rate_set
- *   ROM addr : 0x800A5908   size: 312 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/frontier/w3d/arb_rate_set/best.c:arb_rate_set (attempt candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/camera/view_setup.c. */
+/*
+ * view_setup — sets up a view descriptor.
+ *
+ * Sets descriptor 0x8017A510[index] (bounds, zoom, fog), the viewport scale and
+ * translation, then the projection (view_projection_set).
+ *
+ * ROM: 0x800A5908 (312 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_view_setup(s32 index, u32 first, u32 bounds, f32 horizontal, f32 vertical, f32 width, f32 height, f32 near_plane, f32 far_plane);
 
-/* arb_rate_set @ 0x800A5908: mechanically ported by port.py */
+/* arb_rate_set @ 0x800A5908 */
 void pp_view_setup(s32 index, u32 first, u32 bounds, f32 horizontal, f32 vertical, f32 width, f32 height, f32 near_plane, f32 far_plane)
 {
     {

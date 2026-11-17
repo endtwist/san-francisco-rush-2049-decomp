@@ -1,15 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : cam_path_follow
- *   ROM addr : 0x800E8F10   size: 804 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800E8F10.c (byte-matched; lock src/blob/func_800E8F10.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/cam_path_follow.c (see docs/058). */
+/*
+ * cam_path_follow — camera mode that follows a route point ahead of the car.
+ *
+ * With update == 0 it initialises the slot's route position (s16 0x801391E8 and
+ * 0x80138668, track 0x80138878, timers 0x801392B8 and 0x80139308). Otherwise
+ * it advances along the path points (path_section_next, 8-byte points at
+ * 0x8012E5E8) by a distance that depends on elapsed time and car speed, raises
+ * the target 10 units, subtracts the camera position and calls cam_view_follow
+ * with the resulting vector. The blend 0x80152720[slot] is zeroed.
+ *
+ * ROM: 0x800E8F10 (804 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_cam_path_follow(s16 update, u32 object, u32 position, u32 matrix);
 
-/* cam_path_follow @ 0x800E8F10: mechanically ported by port.py */
+/* cam_path_follow @ 0x800E8F10 */
 void pp_cam_path_follow(s16 update, u32 object, u32 position, u32 matrix)
 {
     PP_FRAME(_fp, 24);

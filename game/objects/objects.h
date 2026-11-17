@@ -192,7 +192,7 @@ void tex_anim_update(u32 ticks);                                /* 0x800BD2C8 */
 #define OBJ_G_TICKS 0x8002EB98u  /* u32: 2 at tex_anim_update call time  */
 
 /* Ordered log of stubbed calls with their arguments, as the ROM would pass
- * them (used by the ROM-oracle test to compare call sequence + args):
+ * them (used by the tests to compare call sequence + args):
  *   sfx start/update/stop 0x800BF1C8/0x800BF45C/0x800BF394: a[0] = obj ($s0)
  *   sfx event 0x800B2D20: a[0] = id;  move sfx 0x800C0294: a[0] = id, v = d
  *   orient sfx 0x800BF838: a[0..3] = id, &pos, &AnimRec+0x24, &mat

@@ -1,15 +1,21 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : camera_dolly
- *   ROM addr : 0x800BC2BC   size: 2300 bytes   image: game (0x80086A50)
- *   subsystem: camera
- *   source   : SFRush2049-decomp/src/blob/camera_dolly.c (byte-matched; lock src/blob/camera_dolly.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/camera_dolly.c (see docs/058). */
+/*
+ * camera_dolly — computes the traction and side force of one tyre.
+ *
+ * Takes the car record, the tyre velocity vector, the normal force, the drive
+ * torque, the tyre record and two output pointers. It updates the tyre's
+ * angular velocity from the torque (with the brake, which is limited at zero),
+ * limits the traction at the friction maximum (Cfmax times the normal force),
+ * decides between rolling, wheel-spin and locked-wheel cases by comparing the
+ * tyre's angular velocity with the road's (slip flag at tyre +88 takes values 0
+ * to 30), and writes the longitudinal traction and the side force.
+ *
+ * ROM: 0x800BC2BC (2300 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_camera_dolly(u32 m, u32 tirev, f32 normalforce, f32 torque, u32 tire, u32 sfp, u32 trp);
 
-/* camera_dolly @ 0x800BC2BC: mechanically ported by port.py */
+/* camera_dolly @ 0x800BC2BC */
 void pp_camera_dolly(u32 m, u32 tirev, f32 normalforce, f32 torque, u32 tire, u32 sfp, u32 trp)
 {
     {

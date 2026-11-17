@@ -1,16 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : UpdateCarObj
- *   ROM addr : 0x800EA2DC   size: 280 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/groups/update_rear_camera/group.c (byte-matched; lock src/blob/groups/update_rear_camera/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/UpdateCarObj.c (see docs/058). */
+/*
+ * UpdateCarObj — camera views 8 and 10, a fixed-direction or backward camera from the car.
+ *
+ * Computes the camera offset from the car through update_rear_camera (a
+ * private copy is held in this file; see DeathCam for what it computes).
+ *
+ * ROM: 0x800EA2DC (280 bytes)  UpdateCarObj
+ * ROM: 0x800E92C8 (788 bytes)  update_rear_camera
+ */
 #include "pp_rt.h"
 
 static void pp_update_rear_camera(u32 car, f32 ab, f32 AB, u32 camoff);
 void pp_UpdateCarObj(u32 car, u32 arg1, u32 arg2, s32 arg3);
 
-static /* update_rear_camera @ 0x800E92C8: mechanically ported by port.py */
+static /* update_rear_camera @ 0x800E92C8 */
 void pp_update_rear_camera(u32 car, f32 ab, f32 AB, u32 camoff)
 {
     PP_FRAME(_fp, 80);
@@ -108,7 +110,7 @@ void pp_update_rear_camera(u32 car, f32 ab, f32 AB, u32 camoff)
     }
 }
 
-/* UpdateCarObj @ 0x800EA2DC: mechanically ported by port.py */
+/* UpdateCarObj @ 0x800EA2DC */
 void pp_UpdateCarObj(u32 car, u32 arg1, u32 arg2, s32 arg3)
 {
     PP_FRAME(_fp, 32);

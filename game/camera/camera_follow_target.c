@@ -1,15 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : camera_follow_target
- *   ROM addr : 0x800BCBB8   size: 812 bytes   image: game (0x80086A50)
- *   subsystem: camera
- *   source   : SFRush2049-decomp/src/blob/camera_follow_target.c (byte-matched; lock src/blob/camera_follow_target.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/camera_follow_target.c (see docs/058). */
+/*
+ * camera_follow_target — computes the force one tyre applies to the car.
+ *
+ * From the suspension compression, the opposite side's compression (anti-roll
+ * spring), the spring rate and the damping (compression or rebound depending on
+ * the sign of the tyre's vertical speed) it forms the normal force, limits it
+ * between 0 and the car weight, and calls camera_dolly for the traction and side
+ * force. Those are scaled by surface and car tables (0x80111130, 0x80110F80),
+ * with a different factor for the rear tyres, and rotated into the world with
+ * vec3_mul_mat3 into forcevec. The tyre's sideforce (+80) and traction (+84)
+ * are stored.
+ *
+ * ROM: 0x800BCBB8 (812 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_camera_follow_target(u32 m, u32 tirev, u32 tireuvs, u32 tire, f32 torque, u32 forcevec, f32 suscomp, f32 otsuscomp, f32 springrate, f32 arspringrate, f32 cdamping, f32 rdamping, s32 poortract);
 
-/* camera_follow_target @ 0x800BCBB8: mechanically ported by port.py */
+/* camera_follow_target @ 0x800BCBB8 */
 void pp_camera_follow_target(u32 m, u32 tirev, u32 tireuvs, u32 tire, f32 torque, u32 forcevec, f32 suscomp, f32 otsuscomp, f32 springrate, f32 arspringrate, f32 cdamping, f32 rdamping, s32 poortract)
 {
     PP_FRAME(_fp, 24);

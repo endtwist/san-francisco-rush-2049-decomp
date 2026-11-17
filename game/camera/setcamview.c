@@ -1,15 +1,13 @@
-/* OVERRIDE (hand decompilation) — wave2/loop.
- *   function : setcamview   ROM addr 0x800EB028   size 1640 bytes
- *   source   : written by hand from the ROM disassembly (tools/port2/loop/mdis2.py
- *              setcamview); no C existed anywhere.
- *   what     : per-entity camera update. cam = 0x80150B70 + e[0x35C]*0x98 gets the
- *              entity position (+0.25 y), then an 11-way switch on e[0x35D]
- *              (jump table 0x8012451C) runs one camera mode (chase / free-look with
- *              damped velocity / spline modes 0x800E8F10..0x800EA3F4), updating the
- *              camera matrix (math_utility) and eye (cam+0x24). Returns nothing.
- *   floats   : every constant is loaded from its ROM literal (0x80110688.., 0x80124548..)
- *              exactly as the code does; add.s operand order kept.
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
+/*
+ * setcamview — per-view camera update.
+ *
+ * Copies the car pose into the camera record (152 bytes at 0x80150B70 + view *
+ * 0x98) and runs the camera for the car's current view mode through a jump
+ * table (chase, death, orbit, fixed, steady-move, backward and fixed-direction
+ * cameras).
+ *
+ * ROM: 0x800EB028 (1640 bytes)
+ */
 #include "pp_rt.h"
 
 #define CALL4(addr, lab, a, b, c, d) pp_call_v(addr, "iiii", lab, 4, pp_ai(a), pp_ai(b), pp_ai(c), pp_ai(d))
@@ -39,7 +37,7 @@ static void w2_save_eye(u32 cam, u32 v)
 
 void pp_setcamview(u32 e);
 
-/* setcamview @ 0x800EB028: hand decompiled (wave2/loop) */
+/* setcamview @ 0x800EB028 */
 void pp_setcamview(u32 e)
 {
     PP_FRAME(_fp, 0x60);

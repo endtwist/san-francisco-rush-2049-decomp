@@ -1,17 +1,21 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : camera_process_input
- *   ROM addr : 0x800C1604   size: 1020 bytes   image: game (0x80086A50)
- *   subsystem: camera
- *   source   : SFRush2049-decomp/src/blob/groups/camera_aspect_ratio/group.c (byte-matched; lock src/blob/groups/camera_aspect_ratio/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/camera_process_input.c (see docs/058). */
+/*
+ * camera_process_input — moves a path-animated object and its collision.
+ *
+ * Uses the same path animation records as anim_path_reset (a private copy of
+ * that function is held here): builds the object matrix from a key quaternion
+ * (quat_to_mat3, mat3_transpose), moves and rotates the object's collision
+ * (movcoll_translate, movcoll_rotate) and allocates effect nodes
+ * (effect_node_alloc) for the per-type callbacks of the table at 0x80117530.
+ *
+ * ROM: 0x800C1604 (1020 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_anim_path_reset(s32 idx, u32 cam);
 static void pp_scene_node_model_id_set(s32 slot, u16 v);
 void pp_camera_process_input(u32 cam);
 
-static /* camera_build_view_matrix @ 0x800C085C: mechanically ported by port.py */
+static /* camera_build_view_matrix @ 0x800C085C */
 void pp_anim_path_reset(s32 idx, u32 cam)
 {
     {
@@ -58,7 +62,7 @@ void pp_anim_path_reset(s32 idx, u32 cam)
     }
 }
 
-static /* scene_node_model_id_set @ 0x800C15FC: mechanically ported by port.py */
+static /* scene_node_model_id_set @ 0x800C15FC */
 void pp_scene_node_model_id_set(s32 slot, u16 v)
 {
     {
@@ -70,7 +74,7 @@ void pp_scene_node_model_id_set(s32 slot, u16 v)
     }
 }
 
-/* camera_process_input @ 0x800C1604: mechanically ported by port.py */
+/* camera_process_input @ 0x800C1604 */
 void pp_camera_process_input(u32 cam)
 {
     PP_FRAME(_fp, 112);

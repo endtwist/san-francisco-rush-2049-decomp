@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : camera_smooth_lerp
- *   ROM addr : 0x800AF51C   size: 196 bytes   image: game (0x80086A50)
- *   subsystem: camera
- *   source   : SFRush2049-decomp/src/blob/camera_smooth_lerp.c (byte-matched; lock src/blob/camera_smooth_lerp.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/camera_smooth_lerp.c (see docs/058). */
+/*
+ * camera_smooth_lerp — initialises the effect pools.
+ *
+ * Allocates 50 transforms into the table at 0x8013C238, marks the handles of
+ * the six per-car effect records (60 bytes at 0x80154FD8) and of the five
+ * particle slots of each of the six car particle pools (400 bytes at 0x80154660,
+ * offsets 0, 84, 168, 252 and 336) as unused (-1), and clears the s16 at
+ * 0x8013C094.
+ *
+ * ROM: 0x800AF51C (196 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_camera_smooth_lerp(void);
 
-/* camera_smooth_lerp @ 0x800AF51C: mechanically ported by port.py */
+/* camera_smooth_lerp @ 0x800AF51C */
 void pp_camera_smooth_lerp(void)
 {
     {

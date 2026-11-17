@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : update_rear_camera
- *   ROM addr : 0x800E92C8   size: 788 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/groups/update_rear_camera/group.c (byte-matched; lock src/blob/groups/update_rear_camera/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/update_rear_camera.c (see docs/058). */
+/*
+ * update_rear_camera — computes the chase camera's rear offset.
+ *
+ * For a car, a rear distance ab and a height AB it rotates the offset into the
+ * car's frame and blends it with the car's velocity direction according to speed
+ * (the full velocity effect below 100). It writes the offset into camoff and a
+ * blend factor into 0x80152720[player].
+ *
+ * ROM: 0x800E92C8 (788 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_update_rear_camera(u32 car, f32 ab, f32 AB, u32 camoff);
 
-/* update_rear_camera @ 0x800E92C8: mechanically ported by port.py */
+/* update_rear_camera @ 0x800E92C8 */
 void pp_update_rear_camera(u32 car, f32 ab, f32 AB, u32 camoff)
 {
     PP_FRAME(_fp, 80);

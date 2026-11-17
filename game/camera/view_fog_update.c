@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : view_fog_update
- *   ROM addr : 0x800AB18C   size: 924 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/func_800AB18C.c (byte-matched; lock src/blob/func_800AB18C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/view_fog_update.c (see docs/058). */
+/*
+ * view_fog_update — per-frame fog and clip range of each view.
+ *
+ * Sets each view's fog and clip range from per-player-count tables (0x8011E810
+ * and 0x8011E7F0) and adjusts them.
+ *
+ * ROM: 0x800AB18C (924 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_view_fog_update(s32 index, u32 pos);
 
-/* view_fog_update @ 0x800AB18C: mechanically ported by port.py */
+/* view_fog_update @ 0x800AB18C */
 void pp_view_fog_update(s32 index, u32 pos)
 {
     {

@@ -1,16 +1,21 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : DeathCam
- *   ROM addr : 0x800EA108   size: 468 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/groups/update_rear_camera/group.c (byte-matched; lock src/blob/groups/update_rear_camera/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/DeathCam.c (see docs/058). */
+/*
+ * DeathCam — camera view 4, the death and crash camera.
+ *
+ * Steps the camera eye toward the car through update_rear_camera, which turns
+ * a rear offset (ab behind, AB above) into the car frame, blends it with the
+ * car's velocity direction by speed and writes the result into the offset
+ * vector camoff and a blend factor in 0x80152720[player]. This file holds a
+ * private copy of update_rear_camera.
+ *
+ * ROM: 0x800EA108 (468 bytes)  DeathCam
+ * ROM: 0x800E92C8 (788 bytes)  update_rear_camera
+ */
 #include "pp_rt.h"
 
 static void pp_update_rear_camera(u32 car, f32 ab, f32 AB, u32 camoff);
 void pp_DeathCam(u32 car, u32 pos, u32 uvs);
 
-static /* update_rear_camera @ 0x800E92C8: mechanically ported by port.py */
+static /* update_rear_camera @ 0x800E92C8 */
 void pp_update_rear_camera(u32 car, f32 ab, f32 AB, u32 camoff)
 {
     PP_FRAME(_fp, 80);
@@ -108,7 +113,7 @@ void pp_update_rear_camera(u32 car, f32 ab, f32 AB, u32 camoff)
     }
 }
 
-/* DeathCam @ 0x800EA108: mechanically ported by port.py */
+/* DeathCam @ 0x800EA108 */
 void pp_DeathCam(u32 car, u32 pos, u32 uvs)
 {
     PP_FRAME(_fp, 24);

@@ -1,16 +1,23 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : camera_lerp_position
- *   ROM addr : 0x800BB834   size: 380 bytes   image: game (0x80086A50)
- *   subsystem: camera
- *   source   : SFRush2049-decomp/src/blob/camera_lerp_position.c (byte-matched; lock src/blob/camera_lerp_position.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/camera_lerp_position.c (see docs/058). */
+/*
+ * camera_lerp_position — initialises the object and effect pools for a race.
+ *
+ * Sets up the 130-entry pool of 112-byte entries at 0x80143FC8 (memory at
+ * 0x8014D280) with pool_init, copies the byte 0x80114650 to 0x80150DD0, clears
+ * the camera list (camera_list_clear), the byte table 0x80150E28 and several
+ * counters. In mode 6 with 0x80150DD0 clear it allocates 120 bytes from the heap,
+ * calls func_803914A8 and sets up a 15-entry pool of 8-byte entries at
+ * 0x80151AA8. pool_init fills a pool header (memory, count, entry size) and
+ * builds its free list.
+ *
+ * ROM: 0x800BB834 (380 bytes)  camera_lerp_position
+ * ROM: none (C helper)  pool_init
+ */
 #include "pp_rt.h"
 
 static void pp_pool_init(u32 p, u32 mem, s32 count, s32 size);
 void pp_camera_lerp_position(s32 arg0);
 
-static /* pool_init @ 0x00000000: mechanically ported by port.py */
+static /* pool_init @ 0x00000000 */
 void pp_pool_init(u32 p, u32 mem, s32 count, s32 size)
 {
     {
@@ -22,7 +29,7 @@ void pp_pool_init(u32 p, u32 mem, s32 count, s32 size)
     }
 }
 
-/* camera_lerp_position @ 0x800BB834: mechanically ported by port.py */
+/* camera_lerp_position @ 0x800BB834 */
 void pp_camera_lerp_position(s32 arg0)
 {
     {

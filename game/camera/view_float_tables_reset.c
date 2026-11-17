@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : view_float_tables_reset
- *   ROM addr : 0x800FAEE4   size: 108 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800FAEE4.c (byte-matched; lock src/blob/func_800FAEE4.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/view_float_tables_reset.c (see docs/058). */
+/*
+ * view_float_tables_reset — resets the per-view float tables.
+ *
+ * Sets the six floats at 0x80151510 and the six at 0x801515D8 to 1.0.
+ *
+ * ROM: 0x800FAEE4 (108 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_view_float_tables_reset(void);
 
-/* view_float_tables_reset @ 0x800FAEE4: mechanically ported by port.py */
+/* view_float_tables_reset @ 0x800FAEE4 */
 void pp_view_float_tables_reset(void)
 {
     {

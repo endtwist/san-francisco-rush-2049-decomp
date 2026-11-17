@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : viewport_scale
- *   ROM addr : 0x800A7508   size: 808 bytes   image: game (0x80086A50)
- *   subsystem: camera
- *   source   : SFRush2049-decomp/src/blob/viewport_scale.c (byte-matched; lock src/blob/viewport_scale.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/viewport_scale.c (see docs/058). */
+/*
+ * viewport_scale — scales every view's bounds by x and y.
+ *
+ * For each view descriptor (72 bytes at 0x8017A510, count in the byte 0x80146204)
+ * the first and third bounds halfwords and the float fields +36 and +44 are
+ * multiplied by x; the second and fourth halfwords and +40 and +48 by y.
+ *
+ * ROM: 0x800A7508 (808 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_viewport_scale(f32 x, f32 y);
 
-/* viewport_scale @ 0x800A7508: mechanically ported by port.py */
+/* viewport_scale @ 0x800A7508 */
 void pp_viewport_scale(f32 x, f32 y)
 {
     {

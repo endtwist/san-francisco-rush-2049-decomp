@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : camera_list_clear
- *   ROM addr : 0x800BB7F4   size: 64 bytes   image: game (0x80086A50)
- *   subsystem: camera
- *   source   : SFRush2049-decomp/src/blob/func_800BB7F4.c (byte-matched; lock src/blob/func_800BB7F4.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/camera_list_clear.c (see docs/058). */
+/*
+ * camera_list_clear — empties the camera list.
+ *
+ * Clears the 30-entry camera pointer list at 0x8013C300 and its count at
+ * 0x8013F1DC.
+ *
+ * ROM: 0x800BB7F4 (64 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_camera_list_clear(void);
 
-/* camera_list_clear @ 0x800BB7F4: mechanically ported by port.py */
+/* camera_list_clear @ 0x800BB7F4 */
 void pp_camera_list_clear(void)
 {
     {

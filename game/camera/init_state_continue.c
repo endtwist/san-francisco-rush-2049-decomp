@@ -1,17 +1,24 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : init_state_continue
- *   ROM addr : 0x800FAF6C   size: 712 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/frontier/w2e/init_state_continue/best.c:init_state_continue (attempt candidate, NOT byte-matched; whole file)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/camera/init_state_continue.c. */
+/*
+ * init_state_continue — assigns the cars to the six race slots.
+ *
+ * Works out the number of extra cars (the s16 at 0x80142724 limited to 6 minus
+ * the player count, 0 in modes 4, 5 and 6) and stores the total in 0x801543CA.
+ * For each of the six 8-byte slot configs at 0x80153E88 it sets the car
+ * selection (+5), flags (+6, 176 for filled slots) and kind (+7: 6 for a human
+ * player, 0 for a computer car, 7 for an empty slot) and the track type (+0).
+ * In mode 3 with an existing selection list it reuses the order, otherwise
+ * computer cars take sequential or random unused selections. rand is the game's
+ * linear congruential generator (0x8011735C) and frand scales it by a range.
+ *
+ * ROM: 0x800FAF6C (712 bytes)
+ */
 #include "pp_rt.h"
 
 static s32 pp_rand(void);
 static f32 pp_frand(f32 range);
 void pp_init_state_continue(void);
 
-static /* rand @ 0x8008B2B4: mechanically ported by port.py */
+static /* rand @ 0x8008B2B4 */
 s32 pp_rand(void)
 {
     {
@@ -20,7 +27,7 @@ s32 pp_rand(void)
     }
 }
 
-static /* frand @ 0x00000000: mechanically ported by port.py */
+static /* frand @ 0x00000000 */
 f32 pp_frand(f32 range)
 {
     {
@@ -28,7 +35,7 @@ f32 pp_frand(f32 range)
     }
 }
 
-/* init_state_continue @ 0x800FAF6C: mechanically ported by port.py */
+/* init_state_continue @ 0x800FAF6C */
 void pp_init_state_continue(void)
 {
     {

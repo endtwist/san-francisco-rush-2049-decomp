@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : camera_reset
- *   ROM addr : 0x800BB69C   size: 344 bytes   image: game (0x80086A50)
- *   subsystem: camera
- *   source   : SFRush2049-decomp/src/blob/camera_reset.c (byte-matched; lock src/blob/camera_reset.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/camera/camera_reset.c (see docs/058). */
+/*
+ * camera_reset — creates one scene node per view.
+ *
+ * When the byte 0x8013F1D8 is positive, or the track selector 0x8014978C is
+ * between 7 and 11, it only runs player_xform_table_clear. Otherwise, for each
+ * view (count in the s16 0x80151AD0) it allocates a transform (xform_alloc),
+ * stores it in the table at 0x80124FD0 and creates a scene node from the name
+ * string at 0x8012120C (string_copy_format) with the view's bit in the mask.
+ *
+ * ROM: 0x800BB69C (344 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_camera_reset(void);
 
-/* camera_reset @ 0x800BB69C: mechanically ported by port.py */
+/* camera_reset @ 0x800BB69C */
 void pp_camera_reset(void)
 {
     {
