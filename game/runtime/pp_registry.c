@@ -196,3 +196,57 @@ void pp_spin(void)
     else pp_fault("busy-wait with no other thread to end it (pp_spin_hook unset)", 0);
 }
 
+
+#ifdef PP_TRACE
+/* memory-access recorder (pp_rt.h PP_TRACE): open-addressing table of unique
+ * (port ROM address, RDRAM address, width, type, r/w) -> count; shadow-stack addresses (>= 8 MB) fold into one
+ * address per port. Written as a TSV to $PP_TRACE_OUT at exit. */
+#include <stdio.h>
+#include <stdlib.h>
+typedef struct { u32 fn, addr, wk; u64 n; } PPTraceRow;
+static PPTraceRow *tr_tab; static u32 tr_cap, tr_used;
+void pp_trace_dump(void);
+void pp_trace_rec(u32 a, unsigned wk)
+{
+    if (!tr_tab) {
+        tr_cap = 1u << 20; tr_tab = calloc(tr_cap, sizeof *tr_tab);
+        atexit(pp_trace_dump);
+    }
+    u32 fn = pp_cur_port ? pp_cur_port->addr : 0;
+    if ((a & 0x1FFFFFFFu) >= 0x800000u) a = 0xFFFFFFFFu;      /* shadow stacks / non-RDRAM */
+    u64 h = ((u64)fn * 0x9E3779B97F4A7C15ull) ^ ((u64)a * 0xC2B2AE3D27D4EB4Full) ^ ((u64)wk * 0x165667B19E3779F9ull);
+    u32 i = (u32)(h >> 40) & (tr_cap - 1);
+    for (;; i = (i + 1) & (tr_cap - 1)) {
+        PPTraceRow *r = &tr_tab[i];
+        if (r->n && r->fn == fn && r->addr == a && r->wk == wk) { r->n++; return; }
+        if (!r->n) {
+            if (tr_used * 2 >= tr_cap) {            /* grow */
+                PPTraceRow *old = tr_tab; u32 oc = tr_cap;
+                tr_cap *= 2; tr_tab = calloc(tr_cap, sizeof *tr_tab); tr_used = 0;
+                for (u32 j = 0; j < oc; j++) if (old[j].n) {
+                    u64 g = ((u64)old[j].fn * 0x9E3779B97F4A7C15ull) ^ ((u64)old[j].addr * 0xC2B2AE3D27D4EB4Full) ^ ((u64)old[j].wk * 0x165667B19E3779F9ull);
+                    u32 k = (u32)(g >> 40) & (tr_cap - 1);
+                    while (tr_tab[k].n) k = (k + 1) & (tr_cap - 1);
+                    tr_tab[k] = old[j]; tr_used++;
+                }
+                free(old); pp_trace_rec(a, wk); return;
+            }
+            r->fn = fn; r->addr = a; r->wk = wk; r->n = 1; tr_used++; return;
+        }
+    }
+}
+void pp_trace_dump(void)
+{
+    if (!tr_tab) return;
+    const char *p = getenv("PP_TRACE_OUT");
+    FILE *f = fopen(p ? p : "pp_trace.tsv", "w");
+    if (!f) return;
+    fprintf(f, "fn\taddr\twidth\ttype\trw\tcount\n");
+    for (u32 i = 0; i < tr_cap; i++) if (tr_tab[i].n) {
+        PPTraceRow *r = &tr_tab[i];
+        fprintf(f, "0x%08X\t0x%08X\t%u\t%c\t%c\t%llu\n", r->fn, r->addr, r->wk & 0xFF, (r->wk >> 8) & 0xFF, (r->wk >> 16) & 0xFF,
+                (unsigned long long)r->n);
+    }
+    fclose(f);
+}
+#endif

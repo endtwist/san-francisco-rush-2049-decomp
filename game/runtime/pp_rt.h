@@ -39,6 +39,38 @@ static inline u8 *pp_p(u32 a, u32 n)
         return gc_rdram + p;
     return pp_p_slow(a, n);
 }
+#ifdef PP_TRACE
+/* Recording build (tools/refactor/record_access.sh; PP_TRACE=1 in the environment of tools/playable/run):
+ * every pp_ld_* / pp_st_* is logged as (running port, RDRAM address, width, signed/unsigned/float, read/write)
+ * and aggregated in pp_registry.c; the table is written at exit to $PP_TRACE_OUT. Off by default: the
+ * default build compiles the accessors below the #else, unchanged. */
+void pp_trace_rec(u32 a, unsigned wkind);
+#define PP_TR(a, w, k, rw) pp_trace_rec((a), (w) | ((unsigned)(k) << 8) | ((unsigned)(rw) << 16))
+static inline u8  pp_ld_u8 (u32 a) { PP_TR(a, 1, 'u', 'R'); return *pp_p(a, 1); }
+static inline s8  pp_ld_s8 (u32 a) { PP_TR(a, 1, 's', 'R'); return (s8)*pp_p(a, 1); }
+static inline u16 pp_ld_u16(u32 a) { PP_TR(a, 2, 'u', 'R'); u8 *b = pp_p(a, 2); return (u16)(b[0] << 8 | b[1]); }
+static inline s16 pp_ld_s16(u32 a) { PP_TR(a, 2, 's', 'R'); u8 *b = pp_p(a, 2); return (s16)(u16)(b[0] << 8 | b[1]); }
+static inline u32 pp_ld_u32_(u32 a) { u8 *b = pp_p(a, 4);
+    return (u32)b[0] << 24 | (u32)b[1] << 16 | (u32)b[2] << 8 | b[3]; }
+static inline u32 pp_ld_u32(u32 a) { PP_TR(a, 4, 'u', 'R'); return pp_ld_u32_(a); }
+static inline s32 pp_ld_s32(u32 a) { PP_TR(a, 4, 's', 'R'); return (s32)pp_ld_u32_(a); }
+static inline u64 pp_ld_u64(u32 a) { PP_TR(a, 8, 'u', 'R'); return (u64)pp_ld_u32_(a) << 32 | pp_ld_u32_(a + 4); }
+static inline s64 pp_ld_s64(u32 a) { PP_TR(a, 8, 's', 'R'); return (s64)((u64)pp_ld_u32_(a) << 32 | pp_ld_u32_(a + 4)); }
+static inline f32 pp_ld_f32(u32 a) { PP_TR(a, 4, 'f', 'R'); u32 u = pp_ld_u32_(a); f32 f; memcpy(&f, &u, 4); return f; }
+static inline f64 pp_ld_f64(u32 a) { PP_TR(a, 8, 'f', 'R'); u64 u = (u64)pp_ld_u32_(a) << 32 | pp_ld_u32_(a + 4); f64 f; memcpy(&f, &u, 8); return f; }
+static inline void pp_st_u32_(u32 a, u32 v) { u8 *b = pp_p(a, 4);
+    b[0] = (u8)(v >> 24); b[1] = (u8)(v >> 16); b[2] = (u8)(v >> 8); b[3] = (u8)v; }
+static inline u8  pp_st_u8 (u32 a, u8 v)  { PP_TR(a, 1, 'u', 'W'); *pp_p(a, 1) = v; return v; }
+static inline s8  pp_st_s8 (u32 a, s8 v)  { PP_TR(a, 1, 's', 'W'); *pp_p(a, 1) = (u8)v; return v; }
+static inline u16 pp_st_u16(u32 a, u16 v) { PP_TR(a, 2, 'u', 'W'); u8 *b = pp_p(a, 2); b[0] = (u8)(v >> 8); b[1] = (u8)v; return v; }
+static inline s16 pp_st_s16(u32 a, s16 v) { PP_TR(a, 2, 's', 'W'); u8 *b = pp_p(a, 2); b[0] = (u8)((u16)v >> 8); b[1] = (u8)v; return v; }
+static inline u32 pp_st_u32(u32 a, u32 v) { PP_TR(a, 4, 'u', 'W'); pp_st_u32_(a, v); return v; }
+static inline s32 pp_st_s32(u32 a, s32 v) { PP_TR(a, 4, 's', 'W'); pp_st_u32_(a, (u32)v); return v; }
+static inline u64 pp_st_u64(u32 a, u64 v) { PP_TR(a, 8, 'u', 'W'); pp_st_u32_(a, (u32)(v >> 32)); pp_st_u32_(a + 4, (u32)v); return v; }
+static inline s64 pp_st_s64(u32 a, s64 v) { PP_TR(a, 8, 's', 'W'); pp_st_u32_(a, (u32)((u64)v >> 32)); pp_st_u32_(a + 4, (u32)v); return v; }
+static inline f32 pp_st_f32(u32 a, f32 v) { PP_TR(a, 4, 'f', 'W'); u32 u; memcpy(&u, &v, 4); pp_st_u32_(a, u); return v; }
+static inline f64 pp_st_f64(u32 a, f64 v) { PP_TR(a, 8, 'f', 'W'); u64 u; memcpy(&u, &v, 8); pp_st_u32_(a, (u32)(u >> 32)); pp_st_u32_(a + 4, (u32)u); return v; }
+#else
 static inline u8  pp_ld_u8 (u32 a) { return *pp_p(a, 1); }
 static inline s8  pp_ld_s8 (u32 a) { return (s8)*pp_p(a, 1); }
 static inline u16 pp_ld_u16(u32 a) { u8 *b = pp_p(a, 2); return (u16)(b[0] << 8 | b[1]); }
@@ -63,6 +95,7 @@ static inline u64 pp_st_u64(u32 a, u64 v) { pp_st_u32(a, (u32)(v >> 32)); pp_st_
 static inline s64 pp_st_s64(u32 a, s64 v) { pp_st_u64(a, (u64)v); return v; }
 static inline f32 pp_st_f32(u32 a, f32 v) { u32 u; memcpy(&u, &v, 4); pp_st_u32(a, u); return v; }
 static inline f64 pp_st_f64(u32 a, f64 v) { u64 u; memcpy(&u, &v, 8); pp_st_u64(a, u); return v; }
+#endif
 static inline u32 pp_copy(u32 d, u32 s, u32 n)
 {   /* d and s may live in different backing stores (RDRAM / scratch) */
     if (!n) return d;

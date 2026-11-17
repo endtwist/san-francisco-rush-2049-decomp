@@ -78,3 +78,5 @@ assets/models/zxside.png
 
 # rush-rewrite build output (tools/refactor/build.sh)
 tools/refactor/build/
+# the plain access trace (tools/refactor/record_access.sh) is 80+ MB; the .gz beside it is the committed copy
+tools/refactor/data/access_trace.tsv

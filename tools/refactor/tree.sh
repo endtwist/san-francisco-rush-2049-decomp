@@ -22,7 +22,7 @@ GC=$(cd "$GC" && pwd)
 #   gc_batch_dir BATCH   the directory of a batch oracle suite (tests/oracle_<batch>)
 #   GC_RT_IFLAGS  the runtime -I flags of the builds outside the tree's Makefiles (runner, apps)
 #   GC_SHIMS      the host shims directory (pp_shims.h)
-GC_LAYOUT=subsystem; GC_PROD="$GC/runtime"; GC_RT="$GC/runtime"; GC_RT_IFLAGS="-I$GC/runtime"
+GC_LAYOUT=subsystem; GC_PROD="$GC/runtime"; GC_RT="$GC/runtime"; GC_RT_IFLAGS="-I$GC/runtime${PP_TRACE:+ -DPP_TRACE=1}"
 GC_SHIMS="$GC_PROD/shims"
 gc_batch_dir() { echo "$GC/tests/oracle_$1"; }
 GC_TREE_NAME=$(basename "$GC")

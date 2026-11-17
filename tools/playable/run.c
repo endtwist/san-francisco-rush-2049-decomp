@@ -50,6 +50,14 @@
 #include "../../Rush2049-Mac/Sources/GameCoreBridge/gcb_unlock_all.h"   /* --unlock-all */
 
 typedef struct { u32 field; u16 buttons; s8 x, y; u32 hold; int pad; } Step;
+/* the runner leaves through _exit (parked N64 threads); the recording build (game/runtime/pp_rt.h PP_TRACE) writes its table first */
+#ifdef PP_TRACE
+void pp_trace_dump(void);
+#define RUN_EXIT(n) (pp_trace_dump(), _exit(n))
+#else
+#define RUN_EXIT(n) _exit(n)
+#endif
+
 static Step g_steps[4096];
 static int g_nsteps;
 static u32 g_fields = 600, g_first_stub_field = 0xFFFFFFFFu;
@@ -333,7 +341,7 @@ static void on_abort(int sig)
     if (g_ramhash) fclose(g_ramhash);
     if (g_rep) fclose(g_rep);
     fflush(stdout);
-    _exit(3);
+    RUN_EXIT(3);
 }
 
 /* --timeout SECONDS (default $PLAYABLE_TIMEOUT, else 600; 0 = no limit): a wall-clock
@@ -375,7 +383,7 @@ static void on_timeout(int sig)
     ssize_t r = write(1, buf, (size_t)(p - buf));
     if (g_rep_fd >= 0) r = write(g_rep_fd, buf, (size_t)(p - buf));
     (void)r;
-    _exit(4);
+    RUN_EXIT(4);
 }
 
 static void on_pad(void *user, int ch, u16 *b, s8 *x, s8 *y, int *present)
@@ -537,5 +545,5 @@ int main(int argc, char **argv)
     if (g_ramhash) fclose(g_ramhash);
     if (g_rep) fclose(g_rep);
     fflush(stdout);
-    _exit(0);   /* the N64 threads are parked host threads: do not unwind them */
+    RUN_EXIT(0);   /* the N64 threads are parked host threads: do not unwind them */
 }

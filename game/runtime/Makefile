@@ -43,6 +43,12 @@ PP_CFLAGS += -I$(ROOT) -I$(GC)/core -I$(GC)
 HOST_CFLAGS ?= -O2 -std=c11 -ffp-contract=off -Wall -Wextra -Wno-unused-parameter -I$(ROOT) -I$(GC)/core -I$(GC)
 # hand adapters: gnu11 (lanes may #include hand ports that use statement expressions)
 HAND_CFLAGS ?= -O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -Wall -Wextra -Wno-unused-parameter -I$(ROOT) -I$(GC)/core -I$(GC)
+# recording build (PP_TRACE=1 in the environment: tools/refactor/record_access.sh, pp_rt.h); unset = the normal build
+ifdef PP_TRACE
+PP_CFLAGS += -DPP_TRACE=1
+HOST_CFLAGS += -DPP_TRACE=1
+HAND_CFLAGS += -DPP_TRACE=1
+endif
 
 # ---- the wave-1 validation set (tests/oracle/sources.mk: PP_GEN_SRCS PP_OVR_SRCS, tree-relative) ----------
 include $(TESTS)/sources.mk

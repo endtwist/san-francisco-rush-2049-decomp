@@ -1,0 +1,22 @@
+{
+ "access_sites": 51591,
+ "chains": 114052,
+ "covered_by_static": 138463,
+ "groups": 12794,
+ "new_arrays": 11543,
+ "new_flat_buffers": 1278,
+ "new_heap_blocks": 6090,
+ "new_records": 1251,
+ "new_rows": 30824,
+ "new_scalars": 9810,
+ "placed_before": 28717,
+ "placed_before_share": 0.5566,
+ "placed_new_sites": 10311,
+ "placed_now": 39028,
+ "placed_now_share": 0.7565,
+ "residual_addresses": 1170957,
+ "trace_addresses": 1309420,
+ "trace_ports": 1076,
+ "unplaced_ptr_sites": 22874,
+ "unplaced_sites_with_rom": 19529
+}
