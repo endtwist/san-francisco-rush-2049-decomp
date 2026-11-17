@@ -1,0 +1,5 @@
+# addr	name	kind	sig	label	ret	n
+0x800B71D4	text_draw	v	iii	text_draw	void	3
+0x800B3FA4	text_width	i	ii	text_width	s32	2
+0x80007270	rom_osRecvMesg	i	iii	osRecvMesg	s32	3
+0x80008730	rom_sinf	f	f	sinf	f32	1

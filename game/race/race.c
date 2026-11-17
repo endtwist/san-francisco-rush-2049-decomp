@@ -35,6 +35,7 @@
 #include "runtime/pp_rt.h"
 #include <math.h>
 #include <stdio.h>
+#include "rom_calls.h"
 
 RaceHooks race_hooks;
 
@@ -88,7 +89,7 @@ static f32 call_music_get(void)
 static void call_music_set(f32 v)
 {
     if (race_hooks.music_set) { race_hooks.music_set(v); return; }
-    pp_call_v(0x8000153Cu, "f", "music_set", 1, pp_af(v));   /* the ROM call, f12 = v */
+    viAddTicks(v);   /* the ROM call, f12 = v */
 }
 
 /* ---- 0x8008B3C8: vec3 magnitude ------------------------------------------

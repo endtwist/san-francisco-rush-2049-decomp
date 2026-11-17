@@ -14,6 +14,7 @@
 #include "runtime/pp_rt.h"
 #include "race/race.h"
 #include <string.h>
+#include "rom_calls.h"
 
 static f32 bits_f32(u32 w) { f32 f; memcpy(&f, &w, 4); return f; }
 
@@ -34,14 +35,13 @@ static f32 bits_f32(u32 w) { f32 f; memcpy(&f, &w, 4); return f; }
 /* 0x800EC0DC */
 void race_frame_players(void)
 {
-    pp_call_v(0x800E847Cu, "", "update_game_data", 0);
+    update_game_data();
     if (pp_ld_s32(G_MODE) == 2 && pp_ld_s16(G_NHUMANS) >= 2) {
         u32 rec = G_PREC + 0x3B8u;
         for (s32 i = 1; i < pp_ld_s16(G_NHUMANS); i++, rec += 0x3B8u)
-            pp_call_v(0x8008D6FCu, "iii", "scene_node_pose_set", 3, pp_ai((u32)(s32)pp_ld_s16(rec + 0xF6)), pp_ai(rec + 8),
-                      pp_ai(rec + 0x50));
+            scene_node_pose_set((s32)pp_ld_s16(rec + 0xF6), rec + 8, rec + 0x50);
     }
-    pp_call_v(0x800EB90Cu, "", "CheckCameraView", 0);
+    CheckCameraView();
 }
 
 /* 0x800FA9B4 */
@@ -50,20 +50,20 @@ void race_frame_update(void)
     PP_FRAME(fp, 0x10);
     const u32 slot_at = fp + 0x0A;           /* s16 slot (ROM sp+0xBA); its address goes to 0x800AF06C */
 
-    pp_call_v(0x800EC0DCu, "", "race_frame_players", 0);
+    rom_race_frame_players();
     s32 mode = pp_ld_s32(G_MODE);
     if (mode == 4) {
-        pp_call_v(0x800C2BE0u, "", "camera_scene_manager", 0);
+        rom_race_stunt_frame();
     } else if (mode == 6) {
         pp_call_v(0x8038FCE0u, "", "battle_8038FCE0", 0);
         pp_call_v(0x80390F60u, "", "battle_80390F60", 0);
     } else {
-        if (mode == 5) pp_call_v(0x800D169Cu, "", "race_route_progress", 0);
-        else pp_call_v(0x800F93A0u, "", "render_large_objects", 0);
-        pp_call_v(0x800F8EC8u, "", "race_check_checkpoints", 0);
+        if (mode == 5) rom_race_route_progress();
+        else rom_race_drone_catchup();
+        rom_race_check_checkpoints();
     }
-    pp_call_v(0x800CADA4u, "", "car_effect_entities_update", 0);
-    pp_call_v(0x800AEB54u, "", "func_800AEB54", 0);
+    car_effect_entities_update();
+    rom_race_frame_human_visibility();
 
     u32 rec = G_PREC, car = G_CARS;
     for (s32 i = 0; i < pp_ld_s8(G_NCARS); i++, rec += 0x3B8u, car += 0x808u) {
@@ -86,8 +86,8 @@ void race_frame_update(void)
                 pp_st_s8(rec + 0x35E, prev);
                 pp_st_f32(m + 0x84, x); pp_st_f32(m + 0x88, y); pp_st_f32(m + 0x8C, z);
             }
-            pp_call_v(0x800AF06Cu, "iifi", "blast_effect_spawn", 4, pp_ai(slot_at), pp_ai(1), pp_af(1.0f), pp_ai(0));
-            pp_call_v(0x800D5524u, "i", "car_sounds_stop", 1, pp_ai(car));
+            blast_effect_spawn(slot_at, 1, 1.0f, 0);
+            car_sounds_stop(car);
             s32 m2;
             if (pp_ld_s8(car + 0x7CC) == 2) {
                 m2 = pp_ld_s32(G_MODE);
@@ -111,7 +111,7 @@ void race_frame_update(void)
                               pp_ai(0), pp_ai(0x80));
                 m2 = pp_ld_s32(G_MODE);
             }
-            if (m2 == 4) pp_call_v(0x800C3578u, "i", "stunt_abort", 1, pp_ai((u32)(s32)pp_ld_s16(slot_at)));
+            if (m2 == 4) stunt_abort((s32)pp_ld_s16(slot_at));
             pp_st_s8(rec + 0xED, 0);
         } else if (pp_ld_s8(rec + 0xED) > 0) {
             u32 w = G_CARFLAGS + (u32)(pp_ld_s16(slot_at) * 4);
@@ -119,18 +119,18 @@ void race_frame_update(void)
             pp_st_u32(w, pp_ld_u32(w) & ~0x20u);
             if (mk >= 0) {
                 pp_st_s8(rec + 0x35D, pp_ld_s8(rec + 0x35E));
-                pp_call_v(0x800F8E90u, "i", "view_vec_clear", 1, pp_ai((u32)mk));
+                view_vec_clear(mk);
             }
             pp_st_s8(rec + 0xED, 0);
         }
-        pp_call_v(0x800B0180u, "i", "car_effects_update", 1, pp_ai((u32)(s32)pp_ld_s16(slot_at)));
+        car_effects_update((s32)pp_ld_s16(slot_at));
         u32 kind = pp_ld_u8(G_SLOTS + 7 + (u32)(pp_ld_s16(slot_at) * 8));
         if (kind == 0 || kind == 6) {
             if (pp_ld_s32(G_MODE) != 2 || pp_ld_s16(slot_at) == 0)
-                pp_call_v(0x800BEAA0u, "i", "race_car_object_hit_test", 1, pp_ai((u32)(s32)pp_ld_s16(slot_at)));
+                race_car_object_hit_test((s32)pp_ld_s16(slot_at));
         }
     }
-    pp_call_v(0x800BD2C8u, "", "tex_anim_update", 0);
-    pp_call_v(0x800CF69Cu, "", "race_car_reset_check", 0);
-    if (pp_ld_s8(G_NO_HUD) == 0) pp_call_v(0x800F0100u, "", "race_hud_and_hint_update", 0);
+    tex_anim_update();
+    race_car_reset_check();
+    if (pp_ld_s8(G_NO_HUD) == 0) race_hud_and_hint_update();
 }

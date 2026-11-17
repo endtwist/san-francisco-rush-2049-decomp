@@ -661,7 +661,38 @@ def scan_file(job):
                         continue
                     rows.append((os.path.relpath(fpath, tree), c.location.line, fn.spelling, rom, 'ref',
                                  '', cls, addr, anc, stride, terms, label))
+    # Several accesses spelled in the arguments of one typed call wrapper (runtime/rom_calls.h: `text_draw(pp_ld_s16(a),
+    # pp_ld_s16(b), ...)`, a macro) all report the position of the macro call, so they would collapse into one row in the
+    # cross-file dedupe in main(): a repeat of the same row at a wrapper call gets an ordinal.
+    wrappers = wrapper_names(tree)
+    cnt = {}
+    for k, r in enumerate(rows):
+        if len(r) < 11 or not isinstance(r[1], str) or ':' not in r[1]:
+            continue
+        ln, col = (int(x) for x in r[1].split(':')[:2])
+        tl = text(os.path.join(tree, r[0]))
+        m = IDENT.match(tl[ln - 1][col - 1:]) if ln - 1 < len(tl) else None
+        if not m or m.group(0) not in wrappers:
+            continue
+        key = (r[0], r[1], r[2], r[4], r[5], r[7], r[10])
+        n = cnt.get(key, 0)
+        cnt[key] = n + 1
+        if n:
+            rows[k] = (r[0], '%s.%d' % (r[1], n)) + tuple(r[2:])
     return path, rows, errs
+
+
+_WRAPPERS = {}
+
+
+def wrapper_names(tree):
+    """the names of the typed call wrappers (function-like macros of <tree>/runtime/rom_calls.h)"""
+    if tree not in _WRAPPERS:
+        try:
+            _WRAPPERS[tree] = set(re.findall(r'^#define\s+(\w+)\(', open(os.path.join(tree, 'runtime', 'rom_calls.h')).read(), re.M))
+        except OSError:
+            _WRAPPERS[tree] = set()
+    return _WRAPPERS[tree]
 
 
 def main():

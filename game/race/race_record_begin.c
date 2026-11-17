@@ -7,6 +7,7 @@
  * ROM: 0x800FDF88 (248 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_race_record_begin(s32 arg0);
 
@@ -15,8 +16,8 @@ void pp_race_record_begin(s32 arg0)
     {
         u32 temp_a0;
         temp_a0 = (u32)(pp_ld_s32(pp_ld_u32(pp_ld_u32(pp_ld_u32(0x8014A160u + (u32)(pp_ld_u8(0x801543D4u) * 76) * 1u)) + 44 * 1u)) + 1780);
-        pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(temp_a0), pp_ai(0), pp_ai(76u));
-        pp_call_v(0x800A2504u, "iii", "pak_note_mark_dirty", 3, pp_ai(pp_ld_u32(pp_ld_u32(pp_ld_u32(0x8014A160u + (u32)(pp_ld_u8(0x801543D4u) * 76) * 1u)) + 8 * 1u)), pp_ai(temp_a0), pp_ai(76));
+        rom_memset(temp_a0, 0, 76u);
+        pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(pp_ld_u32(0x8014A160u + (u32)(pp_ld_u8(0x801543D4u) * 76) * 1u)) + 8 * 1u), temp_a0, 76);
         pp_st_s8(temp_a0 + 8 * 1u, (s8)arg0);
         pp_st_s32(temp_a0 + 12 * 1u, pp_ld_s32(0x8002EB90u) & 1048575);
         pp_st_s8(temp_a0 + 4 * 1u, 1);

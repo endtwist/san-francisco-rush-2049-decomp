@@ -689,7 +689,7 @@
 "sites_executed": 54,
 "sites_total": 54,
 "src": "game/race/race_distance_stats_commit.c",
-"src_sha": "eb77830ee5e5b5b3928a0640a485d3542a3246e8045415616d1c83db76ff642d"
+"src_sha": "bb226461be8a4ffcf10854d265dfe3fa8b1a9002d96b54f2b31e9d576e227c30"
 },
 "race_hud_and_hint_update": {
 "code_lines": 86,

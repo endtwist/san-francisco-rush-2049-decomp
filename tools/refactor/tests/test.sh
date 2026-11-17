@@ -30,14 +30,15 @@ rw() {  # rw IN OUT [tool args...]
 }
 cc_o() {  # cc_o SRC OBJ
   # shellcheck disable=SC2086
-  cc $PP_CFLAGS $INC -c "$1" -o "$2"
+  cc $PP_CFLAGS $INC -I"$HERE/cases" -c "$1" -o "$2"
 }
 
 "$TOOL" --selftest >"$W/selftest.log" 2>&1 && ok "engine self-test" || { cat "$W/selftest.log"; bad "engine self-test"; }
 
-for c in casts parens hexfloat stmtexpr macros rename; do
+for c in casts parens hexfloat stmtexpr macros rename callwrap; do
   src="$HERE/cases/$c.c"
   args=""; [ "$c" = rename ] && args="--rename=$HERE/cases/rename.tsv"
+  [ "$c" = callwrap ] && args="--passes=callwrap --callwrap=$HERE/cases/callwrap.tsv --extra-arg=-I$HERE/cases"
   # shellcheck disable=SC2086
   rw "$src" "$W/$c.out.c" $args || { bad "$c: tool failed"; continue; }
   exp="$HERE/cases/$c.expected"

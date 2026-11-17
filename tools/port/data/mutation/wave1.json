@@ -5081,27 +5081,6 @@
 "src": "game/frontend/name_table_find_or_add.c",
 "src_sha": "6cc5b3218858d45636ec8e3e75607570d2e682ca56eb23ddcd3a4a8ee368e967"
 },
-"unl_recompute": {
-"code_lines": 295,
-"equivalent": 2,
-"executed_lines": 295,
-"killed": 5,
-"log": [
-"' + ' -> ' - ' line 236: SURVIVED",
-"' < ' -> ' <= ' line 59: killed",
-"' + ' -> ' - ' line 67: killed",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 190: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 228: killed",
-"' + ' -> ' - ' line 265: killed",
-"' + ' -> ' - ' line 167: killed",
-"' + ' -> ' - ' line 225: EQUIVALENT (identical object)"
-],
-"mutants": 6,
-"sites_executed": 575,
-"sites_total": 575,
-"src": "game/modes/unl_recompute.c",
-"src_sha": "7279b39ce52275143a0144d10ba8b45763350860dc056869b769193afee5e0ac"
-},
 "obj_pool_alloc": {
 "code_lines": 23,
 "equivalent": 1,
@@ -5919,7 +5898,7 @@
 "sites_executed": 8,
 "sites_total": 8,
 "src": "game/race/player_cleanup_slots.c",
-"src_sha": "28b71a286b4e7f1d914ab606bc38f67950d98d099784346f1852545f40b3385a"
+"src_sha": "c7bce90d885d835e176158c79eee382c3f1404bc32ddeb131ae1538a38d99f0a"
 },
 "player_coin_count": {
 "code_lines": 41,
@@ -5940,7 +5919,7 @@
 "sites_executed": 59,
 "sites_total": 59,
 "src": "game/race/player_coin_count.c",
-"src_sha": "037b466e21c965f580ccb4e600d9c2ccb5a1b774a263a81672e66cd1cba8efda"
+"src_sha": "e60d1ba70b3377287a4d2d483e09de51f3105cf177812b637cee9132f8f4a487"
 },
 "player_conditional_check": {
 "code_lines": 13,
@@ -5954,7 +5933,7 @@
 "sites_executed": 1,
 "sites_total": 1,
 "src": "game/race/player_conditional_check.c",
-"src_sha": "36b852c0737347a47967ba6cc5a5b28ef3df04ac3fea9cb20f922da17c166120"
+"src_sha": "cf1e455ac7c32a3390f2daa03fb40e9c1806c6f133cf89d1f972177dced112e1"
 },
 "player_mode_set": {
 "code_lines": 17,
@@ -6065,7 +6044,7 @@
 "sites_executed": 4,
 "sites_total": 4,
 "src": "game/race/players_frame_update.c",
-"src_sha": "151a490bd069fc616dda9304d8689e319a7129bad6bf348450557d83bce58e1a"
+"src_sha": "a15c1bda9a214f710dd7dce5771efe3c0a6700f1bf36caea3660e516e8873871"
 },
 "players_race_update": {
 "code_lines": 13,
@@ -6086,7 +6065,7 @@
 "sites_executed": 15,
 "sites_total": 15,
 "src": "game/race/players_race_update.c",
-"src_sha": "f8b5bdafd7bf61582b387be71110a685e058bb7bd9a03d17127200f4b2f8f675"
+"src_sha": "f00021d96fc5edde0414ec43bcc9828e140af1fce5b0fc57271ef1b31ff8768d"
 },
 "poly_pool_reset": {
 "code_lines": 20,
@@ -6962,7 +6941,7 @@
 "sites_executed": 149,
 "sites_total": 182,
 "src": "game/race/race_car_object_hit_test.c",
-"src_sha": "c8a5a15dd9be0540fe43eab339077fc685cf9e8b95a985dcb598cfd79aac3dad"
+"src_sha": "4d12595005933226a876d4cd3602ae9459d627e73b2ec799301ef0e9d21a1d38"
 },
 "race_go_start": {
 "code_lines": 18,
@@ -6978,7 +6957,7 @@
 "sites_executed": 3,
 "sites_total": 3,
 "src": "game/race/race_go_start.c",
-"src_sha": "e241a2d766737a421554c09fc00b5c1f331302b4166cfb895340922bda6d67f7"
+"src_sha": "f6a71745b8dd532ad699e2279f2fe9d9c49e278215bf6e8e6619a4817e85fb06"
 },
 "race_lap_state_reset": {
 "code_lines": 18,
@@ -7020,7 +6999,7 @@
 "sites_executed": 29,
 "sites_total": 29,
 "src": "game/race/race_record_begin.c",
-"src_sha": "506c98c8e9d94c5e87f9cec72a05a511c00ce0a176eea8c3dea3c14c180c636a"
+"src_sha": "57cc25629941771a89bc7483e23d1360ed60c85b9f33059434fff1ed1fe6ff91"
 },
 "race_stats_commit": {
 "code_lines": 140,
@@ -7041,7 +7020,7 @@
 "sites_executed": 248,
 "sites_total": 279,
 "src": "game/race/race_stats_commit.c",
-"src_sha": "340e3b62556035652e188394c0722643628289d6e69c9d9c98a4cb163ec3b36a"
+"src_sha": "dea623d71cd13796da33b747c8ecf9300e1a9e3d8af1e73f492ae5c37a1ec38f"
 },
 "rand": {
 "code_lines": 6,
@@ -8145,6 +8124,27 @@
 "src": "game/render/scene_node_matrix_get.c",
 "src_sha": "870c7b60ae6855c4dd32f41cd81017095451ef5aa0a1308aa0fff52807bcc5a9"
 },
+"scene_node_model_draw": {
+"code_lines": 295,
+"equivalent": 6,
+"executed_lines": 272,
+"killed": 2,
+"log": [
+"' + ' -> ' - ' line 1254: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 1361: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 1370: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 1330: killed",
+"' + ' -> ' - ' line 1224: killed",
+"' + ' -> ' - ' line 1362: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 1413: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 1234: EQUIVALENT (identical object)"
+],
+"mutants": 2,
+"sites_executed": 791,
+"sites_total": 919,
+"src": "game/track/scene_node_model_draw.c",
+"src_sha": "2265b8b6ff804fc8e66cfc76a15ef5dc0e20c2ed173d051acea9a483bddc9191"
+},
 "scene_node_orient_place": {
 "code_lines": 13,
 "equivalent": 0,
@@ -8928,7 +8928,7 @@
 "sites_executed": 19,
 "sites_total": 19,
 "src": "game/race/snd_master_volume_queue.c",
-"src_sha": "6a9e247866a6bb472564ed9a4aa00a953c85bdbf42b012a4ea4821f588223c21"
+"src_sha": "7e906ef28ca957ff6b841ce9c740a91dadf88f97b6a5a0db09144a5cbdaa15b7"
 },
 "snd_master_volume_set": {
 "code_lines": 8,
@@ -9163,7 +9163,7 @@
 "sites_executed": 4,
 "sites_total": 4,
 "src": "game/race/stat_race_end.c",
-"src_sha": "afe37c30b5d3cc93cf24a2d7ae78d1e0b344eabdc203f2f8279b359783db1525"
+"src_sha": "541e79ac115f4f1d497bdd960350d95913a595aa3202da5356264d86dede41e6"
 },
 "stat_race_update": {
 "code_lines": 34,
@@ -9184,7 +9184,7 @@
 "sites_executed": 54,
 "sites_total": 54,
 "src": "game/race/stat_race_update.c",
-"src_sha": "06a005b7f681d704a8d2a9f14a5147be186bcc559c4a21e404c67f494b3fd8cf"
+"src_sha": "51a14f84ffdd42081d7b2d5aae760a7cf16cda249d5ece323a4a8abe2dc7ae57"
 },
 "state_change_preprocess": {
 "code_lines": 27,
@@ -9656,7 +9656,7 @@
 "sites_executed": 6,
 "sites_total": 6,
 "src": "game/race/sync_entry_register.c",
-"src_sha": "67df6da35739424aad140a1260ce6a9d41eaa68385fe2b7d4681c7b1800a31b9"
+"src_sha": "0e981aee8492dc69727c5ead795be27c5b7beadd675f32b885ed783ab247bc47"
 },
 "tanf": {
 "code_lines": 36,
@@ -10549,27 +10549,6 @@
 "src": "game/track/track_data_release.c",
 "src_sha": "6c72f29fad1007c25db1184f959346a3c134d0fb3a3664e36caa1c5fe1202ece"
 },
-"scene_node_model_draw": {
-"code_lines": 295,
-"equivalent": 6,
-"executed_lines": 272,
-"killed": 2,
-"log": [
-"' + ' -> ' - ' line 1254: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 1361: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 1370: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 1330: killed",
-"' + ' -> ' - ' line 1224: killed",
-"' + ' -> ' - ' line 1362: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 1413: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 1234: EQUIVALENT (identical object)"
-],
-"mutants": 2,
-"sites_executed": 791,
-"sites_total": 919,
-"src": "game/track/scene_node_model_draw.c",
-"src_sha": "2265b8b6ff804fc8e66cfc76a15ef5dc0e20c2ed173d051acea9a483bddc9191"
-},
 "track_point_list_advance": {
 "code_lines": 15,
 "equivalent": 0,
@@ -11321,6 +11300,27 @@
 "sites_total": 4,
 "src": "game/unlocks/unl_frame_unlocked.c",
 "src_sha": "7e03227de74ffff434f6cf371e99c7688871202add33a3c3226f963e36b86122"
+},
+"unl_recompute": {
+"code_lines": 295,
+"equivalent": 2,
+"executed_lines": 295,
+"killed": 5,
+"log": [
+"' + ' -> ' - ' line 236: SURVIVED",
+"' < ' -> ' <= ' line 59: killed",
+"' + ' -> ' - ' line 67: killed",
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 190: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 228: killed",
+"' + ' -> ' - ' line 265: killed",
+"' + ' -> ' - ' line 167: killed",
+"' + ' -> ' - ' line 225: EQUIVALENT (identical object)"
+],
+"mutants": 6,
+"sites_executed": 575,
+"sites_total": 575,
+"src": "game/modes/unl_recompute.c",
+"src_sha": "7279b39ce52275143a0144d10ba8b45763350860dc056869b769193afee5e0ac"
 },
 "unl_tire_unlocked": {
 "code_lines": 5,

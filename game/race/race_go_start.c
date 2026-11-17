@@ -7,6 +7,7 @@
  * ROM: 0x800D60AC (180 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_race_go_start(void);
 
@@ -19,7 +20,7 @@ void pp_race_go_start(void)
             {
                 for (i = 0, rec = 0x8014A250u; i < (s8)pp_ld_u8(0x80152744u); i++, rec += 2056 * 1u)
                     {
-                        pp_call_v(0x800D5E64u, "i", "car_sounds_start", 1, pp_ai(rec));
+                        car_sounds_start(rec);
                     }
             }
         if (!(pp_ld_s32(0x801174B4u) & 8))

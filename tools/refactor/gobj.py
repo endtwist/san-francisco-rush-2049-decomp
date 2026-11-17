@@ -499,7 +499,9 @@ def run(a, base, head, tmp, renames):
         changed = set(x[len(os.path.basename(head)) + 1:] if x.startswith(os.path.basename(head) + '/') else x for x in a.files)
     else:
         changed = {k for k in set(fb) | set(fh) if k not in fb or k not in fh or digest(fb[k]) != digest(fh[k])}
-    only = sorted(k for k in changed if (k in fb) != (k in fh))
+    # a header that exists only in head (the call wrappers, runtime/rom_calls.h) changes nothing by itself: it reaches an object
+    # only through a unit that includes it, and every such unit is a changed file or includes one, so it is compared
+    only = sorted(k for k in changed if (k in fb) != (k in fh) and not (k.endswith('.h') and k in fh and k not in fb))
     # the build itself: a unit compiled with other flags (a Makefile edit) is a difference on its own
     flagdiff = sorted(k for k in set(dbb) & set(dbh) if set(dbb[k]) != set(dbh[k]))
     unitonly = sorted(k for k in set(dbb) ^ set(dbh))

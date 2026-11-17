@@ -15,6 +15,7 @@
  * ROM: 0x800F8B70 (556 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_finish_state_alt(void);
 
@@ -28,7 +29,7 @@ void pp_finish_state_alt(void)
             {
                 pp_call_v(0x800F857Cu, "i", "results_menu_boxes_set", 1, pp_ai(1));
                 pp_st_s32(0x801391E0u, 0);
-                if ((s32)pp_call_i(0x800F84B0u, "i", "results_menu_row_enabled", 1, pp_ai(0)) == 0)
+                if (results_menu_row_enabled(0) == 0)
                     {
                         for (; ; )
                             {
@@ -39,52 +40,52 @@ void pp_finish_state_alt(void)
                                         pp_st_s32(0x801391E0u, 0);
                                         break;
                                     }
-                                if ((s32)pp_call_i(0x800F84B0u, "i", "results_menu_row_enabled", 1, pp_ai((u32)i)) != 0)
+                                if (results_menu_row_enabled(i) != 0)
                                     {
                                         break;
                                     }
                             }
                     }
-                pp_st_s32(0x8011472Cu, (s32)pp_call_i(0x800B37E8u, "iiii", "NewMultiBlit", 4, pp_ai(0), pp_ai(0), pp_ai(0x80114700u), pp_ai(1)));
+                pp_st_s32(0x8011472Cu, NewMultiBlit(0, 0, 0x80114700u, 1));
                 pp_st_s8(0x80114728u, 1);
             }
-        pp_call_v(0x800CFCA8u, "", "blink_resurrecting_cars", 0);
+        blink_resurrecting_cars();
         if (pp_ld_s8(0x80157244u) != 0)
             {
-                (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
-                msg = pp_call_i(0x80091B00u, "", "snd_cmd_alloc", 0);
+                rom_osRecvMesg(0x80142728u, 0, 1);
+                msg = snd_cmd_alloc();
                 pp_st_u8(msg + 2 * 1u, 1);
-                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
-                (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801427A8u), pp_ai(msg), pp_ai(0));
-                pp_call_v(0x800B912Cu, "i", "track_data_release", 1, pp_ai((u32)(s32)pp_ld_s8(0x8014978Cu)));
+                rom_osSendMesg(0x80142728u, 0, 0);
+                rom_osSendMesg(0x801427A8u, msg, 0);
+                track_data_release((s32)pp_ld_s8(0x8014978Cu));
                 while ((e = pp_ld_u32(0x801391F0u)) != 0)
                     {
-                        pp_call_v(0x8009079Cu, "ii", "effect_node_free", 2, pp_ai(e), pp_ai(1));
+                        effect_node_free(e, 1);
                     }
-                pp_call_v(0x800B0580u, "", "poly_pool_reset", 0);
+                poly_pool_reset();
                 pp_st_s16(0x80151AD0u, 1);
                 pp_call_v(0x800A6BE4u, "i", "split_views_setup_2p_narrow", 1, pp_ai(1));
                 if (pp_ld_s32(0x801541A4u) != 0)
                     {
-                        pp_call_v(0x800B358Cu, "i", "RemoveBlit", 1, pp_ai((u32)pp_ld_s32(0x801541A4u)));
+                        RemoveBlit(pp_ld_s32(0x801541A4u));
                         pp_st_s32(0x801541A4u, 0);
                     }
-                pp_call_v(0x800F7448u, "i", "gfx_fill_screen", 1, pp_ai(1));
+                gfx_fill_screen(1);
                 pp_st_s32(0x801174BCu, 1);
-                pp_call_v(0x800F8754u, "", "results_menu_close", 0);
+                results_menu_close();
                 pp_st_s32(0x801174B8u, 4);
             }
         else
             if (pp_ld_s32(0x80138870u) == 1)
                 {
-                    pp_call_v(0x800F87A0u, "", "results_menu_input", 0);
+                    results_menu_input();
                 }
             else
                 if (pp_ld_s32(0x80138870u) == 2)
                     {
                         if (pp_ld_u32(0x8015694Cu) & 7)
                             {
-                                pp_call_v(0x800B5FC4u, "i", "menu_input_sound_play", 1, pp_ai(4));
+                                menu_input_sound_play(4);
                                 pp_call_v(0x800F857Cu, "i", "results_menu_boxes_set", 1, pp_ai(1));
                             }
                     }

@@ -11,6 +11,7 @@
  * ROM: 0x800DFB08 (152 bytes)  rf_layer_update
  */
 #include "race/raceframe.h"
+#include "rom_calls.h"
 
 #define RF(a)  pp_ld_f32(a)
 #define LAYERS 0x801406C0u
@@ -30,8 +31,8 @@ static f32 nth_div(int n) { return n == 1 ? 2.0f : n == 2 ? 4.0f : 8.0f; }
 
 static void layer_stop(u32 l)
 {
-    pp_call_v(0x80091C04u, "i", "snd_free", 1, pp_ai(pp_ld_u32(l)));
-    pp_call_v(0x800D54BCu, "i", "snd_layer_state_init", 1, pp_ai(l));
+    snd_free(pp_ld_u32(l));
+    snd_layer_state_init(l);
 }
 
 void rf_car_surface_layers(u32 car)
@@ -64,8 +65,7 @@ void rf_car_surface_layers(u32 car)
         if (pp_ld_s32(l) == -1) {
             layer_stop(l + 0x14);
             layer_stop(l + 0x28);
-            pp_st_u32(l, pp_call_i(0x80092360u, "iiii", "snd_play", 4, pp_ai(0xB),
-                                   pp_ai((u32)(s32)pp_ld_s16(car + 0x7C6)), pp_ai(1), pp_ai(2)));
+            pp_st_u32(l, snd_play(0xB, (s32)pp_ld_s16(car + 0x7C6), 1, 2));
         }
         f32 st = 0.5f < B ? B : 0.5f;
         f32 lv = B * RF(0x80124370u);
@@ -77,10 +77,8 @@ void rf_car_surface_layers(u32 car)
             layer_stop(l);
             layer_stop(l + 0x28);
             if (RF(0x80124374u) < C)
-                pp_call_i(0x80092360u, "iiii", "snd_play", 4, pp_ai(0x15),
-                          pp_ai((u32)(s32)pp_ld_s16(car + 0x7C6)), pp_ai(2), pp_ai(1));
-            pp_st_u32(l + 0x14, pp_call_i(0x80092360u, "iiii", "snd_play", 4, pp_ai(0x14),
-                                          pp_ai((u32)(s32)pp_ld_s16(car + 0x7C6)), pp_ai(1), pp_ai(2)));
+                snd_play(0x15, (s32)pp_ld_s16(car + 0x7C6), 2, 1);
+            pp_st_u32(l + 0x14, snd_play(0x14, (s32)pp_ld_s16(car + 0x7C6), 1, 2));
         }
         pp_call_v(0x800DFB08u, "iff", "mode_select_input", 3, pp_ai(l + 0x14), pp_af(C), pp_af(1.0f));
         return;
@@ -96,14 +94,14 @@ void rf_layer_update(u32 state, f32 level, f32 style)
     (void)fp;
     if (level != RF(state + 4)) {
         pp_st_f32(state + 4, level);
-        pp_call_v(0x80091E5Cu, "if", "snd_volume_set", 2, pp_ai(pp_ld_u32(state)), pp_af(level));
+        snd_volume_set(pp_ld_u32(state), level);
     }
     if (style != RF(state + 8)) {
         pp_st_f32(state + 8, style);
         u32 h = pp_ld_u32(state);
-        pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
+        rom_osRecvMesg(0x80142728u, 0, 1);
         pp_call_v(0x80091CA4u, "iffff", "snd_params_set", 5, pp_ai(h), pp_af(-2.0f), pp_af(-2.0f),
                   pp_af(-2.0f), pp_af(style));
-        pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
+        rom_osSendMesg(0x80142728u, 0, 0);
     }
 }

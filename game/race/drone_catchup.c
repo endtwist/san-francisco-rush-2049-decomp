@@ -14,6 +14,7 @@
  */
 #include "runtime/pp_rt.h"
 #include "race/race.h"
+#include "rom_calls.h"
 
 #define G_NCARS     0x80152744u
 #define G_CARS      0x8014A250u
@@ -173,7 +174,7 @@ void race_drone_catchup(void)
     s16 i, j, k, index, index2;
     s16 nhum = 0, ndr = 0;
 
-    pp_call_v(0x800DE860u, "", "set_catchup", 0);
+    set_catchup();
     s32 n = pp_ld_s8(G_NCARS);
     for (i = 0; i < n; i++) {
         s16 sl = pp_ld_s16(CAR(i) + 0x7C6);

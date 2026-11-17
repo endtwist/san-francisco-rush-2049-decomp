@@ -597,7 +597,7 @@
 "sites_executed": 309,
 "sites_total": 318,
 "src": "game/race/race_car_reset_check.c",
-"src_sha": "7a034dd2acc7caf2b17e3c834c72042d81cd519272ab65e3932e7f7446d8b72a"
+"src_sha": "04b45e4ca6bb8e8a4a2e6e156c0b058272bcd3a76190f1cd6fe2e5ec131c3fc8"
 },
 "race_hud_release": {
 "code_lines": 50,

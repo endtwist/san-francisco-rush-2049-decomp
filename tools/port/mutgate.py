@@ -31,12 +31,9 @@ import layout   # noqa: E402  the tree's layout
 P = layout.path(GCT, 'ported')
 PRT = layout.path(GCT, 'ported/rt')
 MK = os.path.dirname(layout.path(GCT, 'ported/Makefile'))   # the port-library Makefile's directory
-MB = P if not layout.is_new(GCT) else GCT                     # what its `list` / obj/ paths are relative to
+MB = GCT                                                      # what its `list` / obj/ paths are relative to
 
 
-def mrel(rel):
-    """a manifest path (relative to the porting-era ported/) as the Makefile names it (obj/<mrel>.o)"""
-    return rel if not layout.is_new(GCT) else os.path.relpath(layout.path(GCT, 'ported/' + rel), GCT)
 TMP = os.environ.get('TMPDIR', '/tmp')
 GCB = os.environ.get('GC_BUILD_DIR', os.path.join(TMP, GCN + '-build')).rstrip('/')
 B = os.path.join(GCB, 'ported')
@@ -45,6 +42,7 @@ INC = ['-I', PRT, '-I', os.path.join(GCT, 'core'), '-I', GCT]
 CFLAGS = ['-O2', '-std=gnu11', '-fwrapv', '-ffp-contract=off', '-fno-strict-aliasing', '-w'] + INC
 sys.path.insert(0, HERE)
 from mutate import OPS  # noqa: E402
+import fnbody  # noqa: E402
 ORACLE_OPTS = ['-k', os.path.join(P, 'known_failures.txt'),   # xfail=TAG lines
                '-a', os.path.join(P, 'test/ipa_maps.txt'), '-A', os.path.join(P, 'test/capture_maps.txt'), '-s', os.path.join(P, 'test/os_stubs.txt'),
                '-z', os.path.join(HERE, 'data/fninfo.tsv'), '-q']
@@ -60,9 +58,11 @@ def srcs():
 
 
 def body(src, name):
-    i = src.find(' pp_%s(' % name, src.find('mechanically ported'))
-    j = src.find('\nPPRet pp_thunk_%s' % name)
-    return i, j
+    """[i, j) of pp_NAME's own code, found by the function's name (tools/port/fnbody.py)"""
+    span = fnbody.body_span(src, name)
+    if not span:
+        sys.exit('mutgate.py: no definition of pp_%s' % name)
+    return span
 
 
 def coverage(names, jobs):
@@ -89,8 +89,8 @@ def coverage(names, jobs):
         p.wait()
     pd = os.path.join(BC, 'cov.profdata')
     sh(['xcrun', 'llvm-profdata', 'merge', '-o', pd] + [os.path.join(prof, f) for f in os.listdir(prof)])
-    man = json.load(open(layout.path(GCT, 'ported/gen/manifest.json')))['functions']
-    files = sorted({os.path.join(MB, mrel(man[n]['override_file'] if man[n].get('override') else man[n]['file'])) for n in names})
+    man = fnbody.manifest(GCT)
+    files = sorted({os.path.join(MB, man[n]['file']) for n in names})
     out = sh(['xcrun', 'llvm-cov', 'export', '-format=lcov', '-instr-profile', pd, os.path.join(BC, 'oracle')] + files).stdout
     lc, cur = {}, None
     for l in out.splitlines():
@@ -101,7 +101,7 @@ def coverage(names, jobs):
             lc[cur][int(a)] = int(c)
     res = {}
     for n in names:
-        rel = mrel(man[n]['override_file'] if man[n].get('override') else man[n]['file'])
+        rel = man[n]['file']
         f = os.path.join(MB, rel)
         src = open(f).read()
         i, j = body(src, n)
@@ -186,7 +186,7 @@ def main():
     for l in open(os.path.join(B, 'report.tsv')).readlines()[1:]:
         t = l.rstrip('\n').split('\t')
         rep[t[0]] = t
-    man = json.load(open(layout.path(GCT, 'ported/gen/manifest.json')))['functions']
+    man = fnbody.manifest(GCT)
     names = sorted(n for n, t in rep.items() if t[3] in ('PASS', 'XPASS') and t[14] == 'VALIDATED' and n in man)
     if '--names' in a:
         want = a[a.index('--names') + 1].split(',')
@@ -224,7 +224,7 @@ def main():
     names.sort(key=lambda n: -len(per_fn.get(n, [])))
     jl = []
     for k, n in enumerate(names):
-        rel = mrel(man[n]['override_file'] if man[n].get('override') else man[n]['file'])
+        rel = man[n]['file']
         jl.append((n, rel, set(lc.get(n, {}).get('executed', [])), per, port, rest, k % jobs))
     # one worker id per thread: run in waves of `jobs` with distinct worker dirs
     done = 0

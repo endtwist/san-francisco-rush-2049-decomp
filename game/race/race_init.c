@@ -13,6 +13,7 @@
 #include "runtime/pp_rt.h"
 #include "race/race.h"
 #include <math.h>
+#include "rom_calls.h"
 
 #define G_NCARS     0x80152744u   /* s8 active car count (rebuilt here) */
 #define G_NSLOTS    0x801543CAu   /* s16 */
@@ -71,7 +72,7 @@ static void init_slot(s32 i)
     pp_st_s16(car + 0x6C4, -1);
     pp_st_s8(rec + 0x358, 0);
     pp_st_s32(car + 0x3FC, -1);
-    pp_call_v(0x800B27E4u, "i", "car_slots_clear", 1, pp_ai(rec));
+    car_slots_clear(rec);
 
     pp_st_s16(car + 0x7C8, (s16)((pp_ld_u8(slot + 6) & 0x80u) != 0));
     if (pp_ld_s16(car + 0x7C8) == 0) return;
@@ -110,7 +111,7 @@ static void init_slot(s32 i)
     s32 nx = pp_ld_s16(car + 0x7E2) + 1;                 /* inlined 0x800B930C */
     if (nx == pp_ld_s16(G_ROUTE + 8)) nx = pp_ld_s16(G_ROUTE + 2);
     pp_st_s16(car + 0x7E4, (s16)nx);
-    pp_call_v(0x800EC270u, "ii", "race_record_init", 2, pp_ai(car), pp_ai(rec));
+    rom_race_record_init(car, rec);
     if (pp_ld_u32(rec + 0x380) == 0 && pp_ld_s16(car + 0x7CA) == 0) {
         u32 b = G_BOUNDS + pp_ld_u8(car + 8) * 16u;
         f32 v;

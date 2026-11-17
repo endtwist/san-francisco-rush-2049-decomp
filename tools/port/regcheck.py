@@ -31,6 +31,12 @@ Checks, each an ERROR unless allow-listed in tools/port/data/regcheck_allow.txt:
             block lookup 0x80095EF4 with one argument where the ROM passes three)
   CALLSIG   (also) a pp_call site to an UNREGISTERED address whose signature
             differs from the canonical inlined-copy signature of that address
+Call sites: `pp_call_<kind>(0xADDR, "sig", ...)` written out, and the calls of the typed wrappers
+(game/runtime/rom_calls.h, tools/refactor/gen_call_wrappers.py): a function-like macro `NAME(a0, ...)` that expands
+to exactly such a pp_call. regcheck reads the macro definitions (kind, address, signature) and treats every call
+of NAME in a file that includes the header (comments and strings left out) as the pp_call site it expands to, so
+the checks below see all of them. WRAPDEF: a wrapper definition that does not parse, whose argument count
+disagrees with its signature, or whose signature differs from the registered port's.
 A CALLSIG with FEWER arguments than the target reads is never allow-listable
 : the port then reads argument slots the ROM caller filled and
 the C caller did not (0 instead of the ROM's register) -- the class of the
@@ -58,6 +64,78 @@ sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
 import layout   # noqa: E402  the tree's layout
 CALL_RE = re.compile(r'pp_call(?:_([vifdl]))?\(\s*(0x[0-9A-Fa-f]+)u?\s*,\s*"([a-zA-Z]*)"', re.S)
 INC_RE = re.compile(r'^\s*#\s*include\s+"([^"]+\.c)"', re.M)
+ROMCALLS_INC_RE = re.compile(r'^\s*#\s*include\s+"(?:[\w/]*/)?rom_calls\.h"', re.M)
+# one wrapper macro per line of game/runtime/rom_calls.h (tools/refactor/gen_call_wrappers.py):
+#   #define NAME(a0, a1) [((s32)]pp_call_<kind>(0xADDRu, "sig", "label", n, pp_ai(a0), ...)[)] /* ... */
+WRAP_DEF_RE = re.compile(r'^#define\s+(\w+)\(([^)]*)\)\s*\(*\s*(?:\(\s*\w+\s*\)\s*)?pp_call_([vifdl])\(\s*(0x[0-9A-Fa-f]+)u?\s*,\s*"([a-zA-Z]*)"\s*,\s*"([^"]*)"\s*,\s*(\d+)',
+                         re.M)
+_WRAPPERS = {}
+
+
+def load_wrappers():
+    """{name: (kind, addr, sig, nparams, nargs)} of the typed wrappers; {} when the tree has no rom_calls.h"""
+    p = os.environ.get('REGCHECK_WRAPPERS') or os.path.join(GC, 'runtime', 'rom_calls.h')
+    if p in _WRAPPERS:
+        return _WRAPPERS[p]
+    out = {}
+    if os.path.exists(p):
+        txt = open(p, errors='replace').read()
+        for m in WRAP_DEF_RE.finditer(txt):
+            params = [x for x in (t.strip() for t in m.group(2).split(',')) if x]
+            out[m.group(1)] = (m.group(3), int(m.group(4), 16), m.group(5), len(params), int(m.group(7)))
+        out['\0defs'] = (len(re.findall(r'^#define\s+\w+\(', txt, re.M)),)
+    _WRAPPERS[p] = out
+    return out
+
+
+_STRIP_RE = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])+\'', re.S)
+
+
+def code_only(txt):
+    """the text with comments and string/char literals blanked (same offsets)"""
+    return _STRIP_RE.sub(lambda m: re.sub(r'[^\n]', ' ', m.group(0)), txt)
+
+
+_INCLUDES_WRAPPERS = {}
+
+
+def includes_wrappers(f, seen=None):
+    """does the unit of file f see rom_calls.h: it includes it, or textually includes a .c that does"""
+    f = os.path.normpath(f)
+    if f in _INCLUDES_WRAPPERS:
+        return _INCLUDES_WRAPPERS[f]
+    seen = seen or set()
+    if f in seen or not os.path.exists(f):
+        return False
+    seen.add(f)
+    txt = open(f, errors='replace').read()
+    r = bool(ROMCALLS_INC_RE.search(txt)) or any(
+        includes_wrappers(os.path.join(os.path.dirname(f), i), seen) for i in INC_RE.findall(txt))
+    _INCLUDES_WRAPPERS[f] = r
+    return r
+
+
+def wrapper_sites(txt, f):
+    """(kind, addr, sig, pos) of every call of a typed wrapper in file f (a unit that includes rom_calls.h)"""
+    wr = load_wrappers()
+    names = [n for n in wr if n != '\0defs']
+    if not names or not includes_wrappers(f):
+        return []
+    code = code_only(txt)
+    out = []
+    for m in re.finditer(r'(?<![\w.>$])(%s)\s*\(' % '|'.join(map(re.escape, sorted(names, key=len, reverse=True))), code):
+        line0 = code.rfind('\n', 0, m.start()) + 1
+        if re.match(r'\s*#\s*(define|undef)\b', code[line0:m.start()]):
+            continue   # the #define of a file-local macro of the same name
+        kind, addr, sig = wr[m.group(1)][:3]
+        out.append((kind, addr, sig, m.start()))
+    return out
+
+
+def pp_call_sites(txt, f):
+    """(kind, addr, sig, pos): the pp_call_<kind> calls written out in txt, then the wrapper calls (kind '' = pp_call)"""
+    out = [(m.group(1) or '', int(m.group(2), 16), m.group(3), m.start()) for m in CALL_RE.finditer(txt)]
+    return out + wrapper_sites(txt, f)
 
 
 def load_dispatch(path):
@@ -301,11 +379,13 @@ def hand_lane_sources():
     return res
 
 
-def call_sites(txt):
-    """(kind, addr, sig, pos) of every pp_call site, the direct form and the file's wrapper macros"""
+def call_sites(txt, f=None):
+    """(kind, addr, sig, pos) of every pp_call site: the direct form, the typed wrappers of rom_calls.h and the
+    file's own wrapper macros"""
     macros = {m.group(1): m.group(4) or '' for m in MACRO_RE.finditer(txt)}
-    for m in CALL_RE.finditer(txt):
-        yield m.group(1) or '', int(m.group(2), 16), m.group(3), m.start()
+    for site in pp_call_sites(txt, f) if f else [(m.group(1) or '', int(m.group(2), 16), m.group(3), m.start())
+                                                 for m in CALL_RE.finditer(txt)]:
+        yield site
     if macros:
         mre = re.compile(r'(?<![\w#])(%s)\(\s*(0x[0-9A-Fa-f]+)u?\s*,\s*"([a-zA-Z]*)"' % '|'.join(map(re.escape, macros)))
         for m in mre.finditer(txt):
@@ -342,10 +422,28 @@ def main():
             msg = 'INLSIG 0x%08X %s: inlined copy "%s" vs %s "%s" (%s) at %s' % (a, n, s, origin, csig, why, where)
         if allowed(allow, 'INLSIG', a, f): allowed_n += 1
         else: errs.append(msg)
+    # the typed wrappers (rom_calls.h): one parsed definition per macro, its argument count and signature
+    wdefs = load_wrappers()
+    ndefs = wdefs.get('\0defs', (0,))[0]
+    nwrap = 0
+    for wn, w in sorted(wdefs.items()):
+        if wn == '\0defs':
+            continue
+        nwrap += 1
+        wk, wa, wsig, wnp, wnn = w
+        if not (wnp == wnn == len(wsig)):
+            errs.append('WRAPDEF 0x%08X %s: %d macro parameters, count %d, signature "%s"' % (wa, wn, wnp, wnn, wsig))
+        t = hand.get(wa) or reg.get(wa)
+        if t and wsig != t[1] and not (wsig.startswith(t[1]) and (OVL_LO <= wa < OVL_HI or wa in varargs)):
+            errs.append('WRAPDEF 0x%08X %s: wrapper signature "%s" vs %s port "%s"' % (wa, wn, wsig, t[4], t[1]))
+    if ndefs != nwrap:
+        errs.append('WRAPDEF rom_calls.h: %d #define lines, %d parse as a wrapper (a definition regcheck cannot read hides its call sites)'
+                    % (ndefs, nwrap))
+    nwrapsites = 0
     for f in files:
         txt = open(f, errors='replace').read()
-        for m in CALL_RE.finditer(txt):
-            kind, addr, sig = m.group(1) or '', int(m.group(2), 16), m.group(3)
+        wpos = {x[3] for x in wrapper_sites(txt, f)}
+        for kind, addr, sig, pos in pp_call_sites(txt, f):
             t = hand.get(addr) or reg.get(addr)
             if not t:
                 c = canon.get(addr)
@@ -353,7 +451,7 @@ def main():
                         not (OVL_LO <= addr < OVL_HI and sig.startswith(c[0])):
                     nsites += 1
                     why = 'fewer args' if len(sig) < len(c[0]) else 'more args' if len(sig) > len(c[0]) else 'arg kinds differ'
-                    where = '%s:%d' % (os.path.relpath(f, ROOT), txt.count('\n', 0, m.start()) + 1)
+                    where = '%s:%d' % (os.path.relpath(f, ROOT), txt.count('\n', 0, pos) + 1)
                     msg = 'CALLSIG 0x%08X: call "%s" vs unregistered routine "%s" (%s; %s) at %s' % (addr, sig, c[0], c[1], why, where)
                     if len(sig) < len(c[0]):
                         errs.append(msg + ' [never allow-listable]')
@@ -361,8 +459,9 @@ def main():
                     else: errs.append(msg)
                 continue
             nsites += 1
+            nwrapsites += pos in wpos
             name, tsig, tret = t[0], t[1], t[2]
-            where = '%s:%d' % (os.path.relpath(f, ROOT), txt.count('\n', 0, m.start()) + 1)
+            where = '%s:%d' % (os.path.relpath(f, ROOT), txt.count('\n', 0, pos) + 1)
             if sig != tsig and len(sig) > len(tsig) and sig.startswith(tsig) and \
                     (OVL_LO <= addr < OVL_HI or addr in varargs):
                 extra['OVLARGS' if OVL_LO <= addr < OVL_HI else 'VARARGS'] += 1
@@ -377,7 +476,7 @@ def main():
             rk = kind or 'any'
             bad = (rk == 'f' and tret not in 'f') or (rk == 'd' and tret != 'd') or \
                   (rk == 'i' and tret in 'fdv') or (rk == 'l' and tret not in 'l')
-            if bad and statement_level(txt, m.start()):
+            if bad and statement_level(txt, pos):
                 bad = False   # `((s32)pp_call_i(...));` -- the value is discarded
             if bad:
                 msg = 'CALLRET 0x%08X %s: pp_call_%s reads a %s return at %s' % (addr, name, rk, {'v': 'void', 'f': 'float', 'd': 'double', 'i': 'int', 'l': 'long'}.get(tret, tret), where)
@@ -390,7 +489,7 @@ def main():
         if os.path.abspath(f) in prodset:
             continue
         txt = open(f, errors='replace').read()
-        for rk, addr, sig, pos in call_sites(txt):
+        for rk, addr, sig, pos in call_sites(txt, f):
             t = hand.get(addr) or reg.get(addr)
             if not t:
                 continue
@@ -466,6 +565,8 @@ def main():
           '%d vararg calls), %d inlined routine copies checked, %d IPA-mapped addresses, %d allow-listed, %d errors'
           ' (%d non-production wave-2 files scanned, %d notes); %d hand-lane call sites checked for the return class'
           % (nsites, extra['OVLARGS'], extra['VARARGS'], ninl, len(maps), allowed_n, len(errs), len(other), nnote, nhand))
+    print('regcheck.py: of those, %d sites are calls of the %d typed wrappers of rom_calls.h (the rest are written out as '
+          'pp_call_*)' % (nwrapsites, nwrap))
     return 1 if errs else 0
 
 
@@ -478,6 +579,20 @@ void pp_heap_free(u32 arg1)
     u32 b = (u32)(pp_call_i(0x80095EF4u, "i", "heap_block_find", 1, pp_ai(h)));
     pp_st_u32(b + 12, 0);
 }
+'''
+
+
+SELFTEST_WRAP_SRC = r'''#include "pp_rt.h"
+#include "rom_calls.h"
+void caller(u32 arg1)
+{
+    u32 h = (u32)heap_find(arg1);
+    u32 b = (u32)blk_lookup(h);   /* the 1-argument wrapper of the 3-argument block lookup */
+    pp_st_u32(b + 12, 0);
+}
+'''
+SELFTEST_WRAP_H = r'''#define heap_find(a0) pp_call_i(0x80095F8Cu, "i", "heap_find", 1, pp_ai(a0)) /* ok */
+#define blk_lookup(a0) pp_call_i(0x80095EF4u, "i", "heap_block_find", 1, pp_ai(a0)) /* wrong signature */
 '''
 
 
@@ -506,10 +621,23 @@ def selftest():
                          os.path.join(d, 'sources.mk')], capture_output=True, text=True,
                         env=dict(os.environ, REGCHECK_ALLOW=os.devnull))
     ok2 = any('INLSIG 0x80095FD8' in l and 'fewer params' in l for l in r2.stdout.splitlines())
+    # the same bug through a typed wrapper: the wrapper's definition and its call site are both seen
+    src2 = os.path.join(d, 'regcheck_selftest_wrapcaller.c')
+    open(src2, 'w').write(SELFTEST_WRAP_SRC)
+    open(os.path.join(d, 'rom_calls.h'), 'w').write(SELFTEST_WRAP_H)
+    open(os.path.join(d, 'sources2.mk'), 'w').write('PP_PROD_SRCS := %s\n' % src2)
+    r3 = subprocess.run([sys.executable, os.path.abspath(__file__), os.path.join(d, 'dispatch.tsv'),
+                         os.path.join(d, 'sources2.mk')], capture_output=True, text=True,
+                        env=dict(os.environ, REGCHECK_ALLOW=os.path.join(d, 'allow.txt'),
+                                 REGCHECK_WRAPPERS=os.path.join(d, 'rom_calls.h')))
+    ok3 = any('WRAPDEF 0x80095EF4' in l for l in r3.stdout.splitlines()) and \
+        any('CALLSIG 0x80095EF4' in l and 'never allow-listable' in l and 'wrapcaller.c' in l for l in r3.stdout.splitlines())
     print('%s regcheck.py selftest: 1-arg call of the 3-arg block lookup from an inlined heap-free copy '
-          'reported despite an allow-list line%s; the 1-parameter copy of the 2-parameter heap free reported (INLSIG)%s'
-          % ('PASS' if ok and ok2 else 'FAIL', '' if ok else ' (NOT reported)', '' if ok2 else ' (NOT reported)'))
-    return 0 if ok and ok2 else 1
+          'reported despite an allow-list line%s; the 1-parameter copy of the 2-parameter heap free reported (INLSIG)%s; '
+          'the same call through a typed wrapper reported (WRAPDEF and CALLSIG)%s'
+          % ('PASS' if ok and ok2 and ok3 else 'FAIL', '' if ok else ' (NOT reported)', '' if ok2 else ' (NOT reported)',
+             '' if ok3 else ' (NOT reported)'))
+    return 0 if ok and ok2 and ok3 else 1
 
 
 if __name__ == '__main__':

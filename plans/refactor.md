@@ -8,7 +8,10 @@ the commit before it, so the code stays identical in behaviour to the ROM-verifi
 
 - Phase 0 (tools and gates) is done.
 - Phase 1 (layout, syntax, comment paths, names, headers) is done.
-- Next: the wrong-name pass, then typed call wrappers, then phase 2.
+- The wrong-name pass is done.
+- Typed call wrappers: checkpoint 1 (the generator, the rewriter pass, regcheck and the mutation tools, applied to
+  `game/race/`) is done; checkpoint 2 (all of `game/`) waits for the owner's go.
+- Next: phase 2.
 
 The progress report (`tools/refactor/progress.py`) on the production files of `game/`, November 2026:
 
@@ -155,10 +158,10 @@ differing address ranges with names from the state map. `--determinism` runs one
 `--selftest` proves the gate catches a one-byte change.
 
 `rush-rewrite` is the source-to-source rewriter, built on clang's AST (`tools/refactor/src/rewrite.cpp`, built
-by `tools/refactor/build.sh` against Homebrew LLVM). It has five passes: `stmtexpr` (statement-expression
+by `tools/refactor/build.sh` against Homebrew LLVM). It has seven passes: `stmtexpr` (statement-expression
 temporaries that are a plain `x |= y`), `casts` (casts that are no-ops under C's rules), `parens` (parentheses
 that only restate precedence, keeping the ones that help a reader), `hexfloat` (hex float literals written as
-decimals with the identical bit pattern), and `rename` (C identifiers, from a one-shot map). A file whose parse
+decimals with the identical bit pattern), and `rename` (C identifiers, from a one-shot map), and `callscan` / `callwrap` (the call wrappers). A file whose parse
 has any error is never rewritten, and edits that touch a macro expansion are skipped. Its test cases are in
 `tools/refactor/tests/cases`.
 
@@ -174,6 +177,9 @@ prose (`text`), and the files named after a function (`files`, by `git mv`). `ru
 rename map, and `check` checks the table against the tree. A string next to a ROM address is decided by the
 address, not by its old text, so chained renames (`osSendMesg` / `osJamMesg`, ...) can't swap back.
 Every command takes the table with `--table FILE`; `tools/refactor/check_function_names.py FILE` validates a table first.
+
+`gen_call_wrappers.py` and the `callscan` / `callwrap` passes make the typed call wrappers (see "Typed call
+wrappers").
 
 `tools/refactor/carry_evidence.py` re-stamps the source hashes of the mutation archives and `hand_x.tsv` for
 rewritten files, only where a G-obj result (`gobj.py --json`) clears the file. It refuses a changed file G-obj
@@ -235,18 +241,102 @@ Loose ends that are still open:
   already correct in the registry.
 - The battle overlay's 35 call wrappers `ext_<ROM address>` in `game/battle/src/bx_ext.h`.
 
-## Next: typed call wrappers
+## Typed call wrappers (checkpoint 1 done: `game/race/`)
 
-Registry calls are the noisiest code left (6,907 sites). Each one spells the ROM address, an argument format
+Registry calls are the noisiest code left (6,907 sites). Each one spelled the ROM address, an argument format
 string, a debug label, the argument count and a wrapped argument list:
 
 ```c
 pp_call_v(0x800B358Cu, "i", "RemoveBlit", 1, pp_ai(h));
 ```
 
-The step gives each called function one typed wrapper with a real prototype, declared once, so the call site
-reads `RemoveBlit(h);`. Dispatch still goes through the registry by ROM address, so the wrappers are meant to
-compile to the same calls, and G-obj is the gate. Phase 4 later turns these into direct C calls.
+The step gives each called ROM function one wrapper, defined once in `game/runtime/rom_calls.h`, so the call
+site reads `RemoveBlit(h);`. Dispatch still goes through the registry by ROM address (hand port, then registry
+port, then the ROM fallback of the test oracles, which intercept `pp_call_*`), and the object code is identical.
+Phase 4 later turns these into direct C calls.
+
+**Macros, not inline functions.** The first design was a `static inline` function per ROM function. G-obj showed
+a difference: an inline function emits its string literals (the signature string and the label) when the
+function is emitted, not at the call, so the `__cstring` pool of every file that uses it is ordered differently.
+A function-like macro expands in place, and every file compiled to the same bytes.
+
+```c
+#define text_draw(a0, a1, a2) pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x800B71D4 void(u32, s32, u32) */
+#define rom_osRecvMesg(a0, a1, a2) ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2))) /* 0x80007270 s32(u32, u32, u32) */
+```
+
+The comment after a macro is its signature (return type, parameters; `s32` for a parameter where every call site
+passes a signed value). The macro adds no cast: `pp_a?()` converts the arguments as before. The return type is
+`s32` where the call sites mostly cast the result to `s32`, else what `pp_call_<kind>` returns.
+
+Before and after (`game/race/controller_missing_ticker.c`, `respawn.c`):
+
+```c
+-        (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
++        rom_osRecvMesg(0x801461D0u, 0, 1);
+-        pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai((u32)(s32)(s16)pp_ld_s32(0x801146F8u)), pp_ai(8), pp_ai(_fp + 8));
++        text_draw((s32)(s16)pp_ld_s32(0x801146F8u), 8, _fp + 8);
+-        w = (s32)pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(_fp + 8), pp_ai((u32)-1));
++        w = text_width(_fp + 8, -1);
+```
+
+**Names.** The wrapper is named by the ROM function (`game/runtime/manifest.tsv`, then
+`tools/coverage/data/levels.tsv` by ROM address). Where that name is also a host library or toolchain symbol
+(`sprintf`, `strcat`, `memcpy`, `sinf`, `rand` ...), a macro, or any identifier declared in a unit that includes
+the header (a struct field, a local, a function the host core defines such as `osRecvMesg`, a hand port of the
+same name such as `race_frame_update`), the wrapper is `rom_<name>` in every unit: one scheme, listed at the end of
+`rom_calls.h`. The port's own definitions are `pp_<name>`, so the plain name is otherwise free. The clash set is
+read from clang itself (every identifier and `#define` of every unit, plus a probe that includes the standard
+headers), not guessed. The Windows (mingw) headers are not on this machine, so names that only they declare are not
+in the set.
+
+**What is not wrapped** (the call stays `pp_call_*`; `tools/refactor/data/call_wrappers_kept.tsv` lists every
+address with the reason): vararg functions (`tools/port/data/varargs.txt`), overlay addresses (the resident image
+decides what runs, and callers pass the full register state), functions with an implicit register interface (the
+IPA maps: `tools/port/data/argmaps.txt` and every `ipa_maps*.txt`), a name that belongs to two addresses or is not
+a C identifier, and call sites that disagree with the dominant form of their address on kind, signature, argument
+count or debug label (the dominant form gets the wrapper; the rest stay and show in the rewriter report). A call
+through a file's own call macro (`CI(...)`, in the front end and the boot layer: about 2,600 sites) or through a
+computed address stays too.
+
+**Tools.**
+
+- `tools/refactor/gen_call_wrappers.py` scans every site (the rewriter's `callscan` pass), decides the wrappers
+  and writes `game/runtime/rom_calls.h`, `tools/refactor/data/call_wrappers.tsv` (the table the rewriter reads) and
+  `call_wrappers_kept.tsv`. Regenerating after the rewrite gives the same three files.
+- `rush-rewrite` has two new passes. `callscan` writes a row per site and the clash set. `callwrap` rewrites a site
+  the table covers exactly (same kind, signature, label, argument count) at plain source locations: the argument
+  `pp_ai((u32)(i + 1))` becomes `i + 1`, a `(u32)` cast on a pointer stays, a `(s32)` cast on a discarded result
+  goes, a `(s32)` cast on a used result goes when the wrapper returns `s32`, and a used result the macro would give
+  as `s32` where the old code saw `u32` gets a `(u32)` in front unless the context cannot tell (a test for zero,
+  `==` against a value of at most 32 bits, a store or argument of at most 32 bits). A call whose arguments hold
+  another convertible call waits one round. The pass adds `#include "rom_calls.h"` after the last top-level
+  include before the first call. `tools/refactor/run.py --passes callwrap --callwrap TABLE` runs it.
+- `tools/port/regcheck.py` reads the macro definitions and treats every call of a wrapper in a unit that includes
+  the header (comments and strings left out) as the `pp_call` site it expands to, so every check still sees it and
+  its count of checked sites is the same (3,458 sites, 1,541 inlined copies, 107 IPA addresses, 1,788 hand-lane
+  sites); it also reports how many sites go through a wrapper. New check `WRAPDEF`: a wrapper definition it cannot
+  parse, whose argument count disagrees with its signature, or that differs from the registered port's signature.
+  `tools/port/stubs.py` reads the sites the same way.
+- `tools/port/mutate.py`, `mutgate.py` and `mutgate_w2.py` found a port by the generator's comment
+  ("mechanically ported"), which the header rewrite removed. They find `pp_NAME`'s definition by name
+  (`tools/port/fnbody.py`) and take the source file from `game/runtime/manifest.tsv` (the JSON manifest of the oracle
+  suite still names `gen/<part>/` paths); `mutate.py` takes its link inputs from the Makefile like `mutgate.py`;
+  `mutarchive.py` finds wave-1 sources the same way. The coverage-3 tools under `game/tests/oracle/coverage/3/tools/`
+  have the same marker lookup and are broken in other ways (they read `gen/manifest.json`); they are left alone.
+- `tools/refactor/scan.py` gives accesses spelled in the arguments of one wrapper call an ordinal, so they don't
+  collapse into one row (the progress report counts 51,567 accesses and 6,907 registry calls, as before).
+- G-obj: a header that exists only in head (`rom_calls.h`) is no longer a difference by itself; every unit that
+  includes it is compared.
+
+**Checkpoint 1** (`game/race/`, 36 files, 337 sites): G-obj 45 compile pairs identical, 0 different;
+`regcheck` 0 errors with the same counts; `carry_evidence` 22 re-stamped, 0 refused; reachmap 1664 of 1664 with
+every class unchanged; a mutation run on `player_cleanup_slots` (6 of 6 killed). Checkpoint 2 applies it to the rest
+of `game/` and runs the full acceptance.
+
+Loose ends: 113 debug-label strings still say `func_XXXXXXXX` (see the wrong-name pass). A call whose label
+differs from its address's dominant label stays unwrapped, so those labels block wrappers; fixing them is a string
+rename (`gobj.py --string-renames`).
 
 ## Phase 2: typed state over the current addresses
 

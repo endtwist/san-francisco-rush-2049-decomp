@@ -8,6 +8,7 @@
  * ROM: 0x800B78F0 (336 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 u8 pp_player_coin_count(s32 index, s32 lane);
 
@@ -50,7 +51,7 @@ u8 pp_player_coin_count(s32 index, s32 lane)
                     mask = 255;
                 bits = bits & mask;
             }
-        return (u8)pp_call_i(0x800B78A4u, "ii", "unl_bitcount", 2, pp_ai(bits), pp_ai(16));
+        return (u8)unl_bitcount(bits, 16);
     }
 }
 

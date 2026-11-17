@@ -8,6 +8,7 @@
  * ROM: 0x800D54E0 (68 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_player_conditional_check(u32 arg0, s32 arg1);
 
@@ -16,13 +17,13 @@ void pp_player_conditional_check(u32 arg0, s32 arg1)
     {
         if (arg1 != 0)
             {
-                pp_call_v(0x800BF024u, "i", "voice_release", 1, pp_ai((u32)pp_ld_s32(arg0)));
+                voice_release(pp_ld_s32(arg0));
             }
         else
             {
-                pp_call_v(0x80091C04u, "i", "snd_free", 1, pp_ai((u32)pp_ld_s32(arg0)));
+                snd_free(pp_ld_s32(arg0));
             }
-        pp_call_v(0x800D54BCu, "i", "snd_layer_state_init", 1, pp_ai(arg0));
+        snd_layer_state_init(arg0);
     }
 }
 

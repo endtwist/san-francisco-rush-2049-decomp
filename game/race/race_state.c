@@ -15,6 +15,7 @@
  */
 #include "runtime/pp_rt.h"
 #include "race/race.h"
+#include "rom_calls.h"
 
 #define G_STATE     0x801174B4u
 #define G_REQ       0x801174B8u
@@ -36,13 +37,13 @@ static s32 deadline_passed(void) { return (s32)pp_call_i(0x800015BCu, "", "func_
 /* the ROM sets a0 = 0, a1 = 1 before the jal; 0x800C813C passes both through
  * to 0x800A377C, which homes and branches on a1 (0x800A37B4, 0x800A3A44):
  * signature "ii" */
-static void ping(void) { pp_call_v(0x800C813Cu, "ii", "pak_note_scan", 2, pp_ai(0), pp_ai(1)); }
+static void ping(void) { pak_note_scan(0, 1); }
 static void over(void) { pp_st_s8(G_OVER, 1); pp_st_s8(G_OVER2, 1); }
 static void sfx(s32 id, s32 b) { pp_call_v(0x800B61A8u, "iiii", "sfx_play", 4, pp_ai((u32)id), pp_ai(0), pp_ai((u32)b), pp_ai(0)); }
 static void end_race(void)
 {
-    pp_call_v(0x800D510Cu, "", "func_800D510C", 0);
-    pp_call_v(0x800D58CCu, "", "race_hud_release", 0);
+    ghost_race_setup();
+    race_hud_release();
 }
 static void music_fade(void)     /* 0x800F7F3C + 0x800C9210 (s1 1, s2 0, f20 0.0, f22 3.0) */
 {
@@ -53,16 +54,16 @@ static void pre_go(void)
 {
     if (pp_ld_s8(0x80114650u) != 0) return;
     pp_call_v(0x800F8D9Cu, "", "func_800F8D9C", 0);
-    pp_call_v(0x800EC0DCu, "", "race_frame_players", 0);
-    pp_call_v(0x800BD2C8u, "", "tex_anim_update", 0);
-    pp_call_v(0x800BEAA0u, "i", "race_car_object_hit_test", 1, pp_ai((u32)(s32)pp_ld_s16(G_CARS + 0x7C6)));
+    rom_race_frame_players();
+    tex_anim_update();
+    race_car_object_hit_test((s32)pp_ld_s16(G_CARS + 0x7C6));
     if (pp_ld_s8(G_FIRST) != 0) {
         deadline(3.5f);
-        pp_call_v(0x800E762Cu, "i", "race_clock_preset", 1, pp_ai((u32)pp_f2i_s32(3.5f * pp_ld_f32(0x8002AFB4u))));
+        race_clock_preset(pp_f2i_s32(3.5f * pp_ld_f32(0x8002AFB4u)));
         pp_st_s8(G_FIRST, 0);
     }
-    pp_call_v(0x800FBF2Cu, "", "race_countdown", 0);
-    pp_call_v(0x800FBE30u, "", "countdown_player_noop", 0);
+    rom_race_countdown();
+    countdown_player_noop();
     ping();
 }
 
@@ -73,10 +74,10 @@ static void go(void)
     else if (m == 4) deadline(pp_ld_s32(0x801407BCu) == 0 ? (f32)(pp_ld_s32(0x80140804u) * 60) : 600.0f);
     else if (m == 5) deadline(300.0f);
     else if (m == 6) deadline(pp_ld_s32(0x80140B08u) == 1 ? (f32)(pp_ld_s32(0x80140BD8u) * 60) : 1200.0f);
-    else deadline(pp_call_f(0x800FBED8u, "", "race_time_limit", 0));
+    else deadline(rom_race_time_limit());
     sfx(0x4E, 1);
     pp_call_v(0x800D6160u, "i", "music_start_selected", 1, pp_ai(0));
-    pp_call_v(0x800FBE60u, "", "race_go_reset", 0);
+    rom_race_go_reset();
     pp_st_u32(G_REQ, 0x400000u);                                 /* GO */
     pp_st_f32(G_LASTPING, pp_ld_f32(G_CLOCK));
 }
@@ -86,9 +87,9 @@ static void over_wait(void)
 {
     s32 ok = 1;
     for (s32 i = 0; i < pp_ld_s16(G_NHUMANS); i++)
-        if (pp_ld_s8(G_ELIM) == 0 && pp_call_i(0x800CF604u, "i", "race_car_tracked", 1, pp_ai((u32)(s32)(s16)i)) == 0) ok = 0;
-    if (pp_call_i(0x800E7DD0u, "", "race_all_finished_check", 0) != 0 && ok) {
-        if (pp_ld_s32(G_MODE) == 4) pp_call_v(0x800F7F3Cu, "", "results_sort", 0);
+        if (pp_ld_s8(G_ELIM) == 0 && rom_race_car_tracked((s32)(s16)i) == 0) ok = 0;
+    if (race_all_finished_check() != 0 && ok) {
+        if (pp_ld_s32(G_MODE) == 4) results_sort();
         pp_st_u32(G_REQ, 0x1000000u);
         end_race();
     }
@@ -127,7 +128,7 @@ static void battle_end(void)
     s32 b = pp_ld_s32(0x80140B08u);
     if (b != 0) {
         if (b == 1 && deadline_passed()) {
-            pp_call_v(0x800F7F3Cu, "", "results_sort", 0);
+            results_sort();
             over();
         }
         return;
@@ -143,7 +144,7 @@ static void battle_end(void)
             sfx(2, 2);
         }
         if (!(pp_ld_s8(t) < pp_ld_s32(0x80142510u))) {
-            pp_call_v(0x800F7F3Cu, "", "results_sort", 0);
+            results_sort();
             over();
         }
     }
@@ -161,7 +162,7 @@ static void lap_end(void)          /* modes 0, 1, 3: the local players' laps */
     /* the ROM tests the 0x8013FECB value it loaded before the mode switch (0 on this path) */
     if (pp_ld_s8(G_ELIM) != 0) pp_st_f32(0x801525F4u, 0.0f);
     pp_st_s8(G_OVER, 1);
-    pp_call_v(0x800F7F3Cu, "", "results_sort", 0);
+    results_sort();
     music_fade();
 }
 
@@ -170,7 +171,7 @@ static void other_end(void)        /* any other mode: the deadline ends the race
     if (!deadline_passed()) return;
     if (pp_ld_s8(G_OVER) == 0) {
         pp_st_s8(G_OVER, 1);
-        pp_call_v(0x800F7F3Cu, "", "results_sort", 0);
+        results_sort();
         music_fade();
     }
     s32 n = pp_ld_s16(G_NHUMANS), team = pp_ld_s16(G_TEAM);
@@ -194,10 +195,10 @@ static void racing(void)
         ping();
         pp_st_f32(G_LASTPING, pp_ld_f32(G_CLOCK));
     }
-    pp_call_v(0x800FA9B4u, "", "race_frame_update", 0);
-    pp_call_v(0x800FBE30u, "", "countdown_player_noop", 0);
+    rom_race_frame_update();
+    countdown_player_noop();
     if (pp_ld_s8(0x80142699u) != 0) {
-        pp_call_v(0x800F7F3Cu, "", "results_sort", 0);
+        results_sort();
         pp_st_u32(G_REQ, 0x1000000u);
         end_race();
         return;
@@ -214,12 +215,12 @@ static void results(void)
 {
     for (s32 i = 0; i < pp_ld_s8(0x80152744u); i++) {
         u32 rec = G_PREC + (u32)i * 0x3B8u;
-        pp_call_v(0x800D5828u, "i", "car_sound_reset", 1, pp_ai((u32)(s32)pp_ld_s16(G_CARS + (u32)i * 0x808u + 0x7C6)));
+        car_sound_reset((s32)pp_ld_s16(G_CARS + (u32)i * 0x808u + 0x7C6));
         pp_st_s32(rec + 0xE8, pp_ld_s32(rec + 0xE8) & ~8);
-        pp_call_v(0x800B0180u, "i", "car_effects_update", 1, pp_ai((u32)(s32)pp_ld_s8(rec + 0x35B)));
+        car_effects_update((s32)pp_ld_s8(rec + 0x35B));
     }
     pp_call_v(0x800D5798u, "", "func_800D5798", 0);
-    pp_call_v(0x800D5374u, "", "snd_listeners_free", 0);
+    snd_listeners_free();
     deadline(4.0f);
     pp_st_u32(G_REQ, 0x2000000u);
 }
@@ -231,17 +232,17 @@ void race_state_update(void)
     if (v & 0x40000u) {
         pp_st_s32(0x801174BCu, 1);
         pp_call_v(0x800C9BE0u, "", "func_800C9BE0", 0);
-        pp_call_v(0x800FAF6Cu, "", "race_slot_configs_assign", 0);
+        race_slot_configs_assign();
         pp_st_s8(0x80150F14u, pp_ld_s8(0x80150EFCu));
         pp_st_u32(G_REQ, 0x80000u);
         goto setup;
     }
     if (v & 0x80000u) {
 setup:
-        if (pp_call_i(0x800FB2C8u, "ii", "race_prepare_step", 2, pp_ai(1), pp_ai(0)) != 0) {
+        if (race_prepare_step(1, 0) != 0) {
             pp_st_s8(G_FIRST, 1);
             pp_st_u32(G_REQ, 0x200000u);
-            pp_call_v(0x800B6138u, "", "controller_and_player_input_clear", 0);   /* a0 = 0 in the ROM; never read */
+            controller_and_player_input_clear();   /* a0 = 0 in the ROM; never read */
             pre_go();
         } else {
             ping();
@@ -250,12 +251,12 @@ setup:
     else if (v & 0x100000u) go();
     else if (v & 0x400000u) racing();
     else if (v & 0x1000000u) results();
-    else if (v & 0x2000000u) pp_call_v(0x800F64D4u, "", "results_screen_step", 0);
-    else if (v & 0x800000u) pp_call_v(0x800F8B70u, "", "func_800F8B70", 0);
+    else if (v & 0x2000000u) results_screen_step();
+    else if (v & 0x800000u) finish_state_alt();
 
     if (pp_ld_u32(G_STATE) & 0x600000u) {
         u32 vp = 0x80150B94u;
         for (s32 i = 0; i < pp_ld_s16(0x80151AD0u); i++, vp += 0x98u)
-            pp_call_v(0x800AB18Cu, "ii", "view_fog_update", 2, pp_ai((u32)i), pp_ai(vp));
+            view_fog_update(i, vp);
     }
 }

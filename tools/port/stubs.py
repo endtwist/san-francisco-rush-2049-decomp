@@ -62,8 +62,7 @@ def main():
     sites, callers = {}, {}
     for f in regcheck.sources(os.path.join(B, 'merge', 'sources.mk')):
         txt = open(f, errors='replace').read()
-        for m in regcheck.CALL_RE.finditer(txt):
-            a = int(m.group(2), 16)
+        for _k, a, _sig, _pos in regcheck.pp_call_sites(txt, f):   # written out and through the typed wrappers
             if a in ported:
                 continue
             sites[a] = sites.get(a, 0) + 1

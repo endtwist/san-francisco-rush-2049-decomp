@@ -12,6 +12,7 @@
  */
 #include "runtime/pp_rt.h"
 #include "race/race.h"
+#include "rom_calls.h"
 
 /* globals (N64 addresses) */
 #define G_STATE        0x801174B4u   /* u32 game state flags */
@@ -77,7 +78,7 @@ void race_sim_step(void)
         pp_st_f32(car + 0x3F0, sqrtf(zz + xy));
     }
 
-    pp_call_v(0x800E681Cu, "", "car_controls", 0);   /* car controls */
+    car_controls();   /* car controls */
 
     /* local players. n mirrors the ROM's stack word sp+0x74: written only in
      * mode 2, read by the "step again" test in every mode, kept across players
@@ -90,7 +91,7 @@ void race_sim_step(void)
         for (;;) {
             s32 mode = pp_ld_s32(G_MODE);
             if (mode == 2) {
-                n = (s32)pp_call_i(0x800E5D64u, "ii", "ghost_frame", 2, pp_ai((u32)p), pp_ai(dt_addr));
+                n = ghost_frame(p, dt_addr);
                 if (n < 0) break;
                 s32 f = pp_ld_s32(car + 0x710) + 1;
                 pp_st_s32(car + 0x710, f);
@@ -99,7 +100,7 @@ void race_sim_step(void)
             } else {
                 car_timebase(car, tick_len);
             }
-            pp_call_v(0x800E5C9Cu, "i", "car_auto_clutch", 1, pp_ai(car));   /* auto clutch */
+            car_auto_clutch(car);   /* auto clutch */
 
             if (pp_ld_s8(car + 0x732) != 0) {
                 mode = pp_ld_s32(G_MODE);
@@ -112,9 +113,9 @@ void race_sim_step(void)
                         if (pp_ld_s8(G_RESET_SPEED) != 0)
                             go = pp_ld_f32(car + 0x3F0) < 10.0f && pp_ld_s8(rec + 0x358) == 0;
                         if (go) {
-                            if (mode == 4) pp_call_v(0x800C3578u, "i", "stunt_abort", 1, pp_ai((u32)p));
+                            if (mode == 4) stunt_abort(p);
                             pp_st_s8(car + 0x6CC, 1);
-                            pp_call_v(0x800C54F0u, "ii", "car_respawn_start", 2, pp_ai(pp_ld_u8(pl)), pp_ai(0));
+                            car_respawn_start(pp_ld_u8(pl), 0);
                         }
                     }
                 }
@@ -122,7 +123,7 @@ void race_sim_step(void)
 
             u32 ci = pp_ld_u8(pl);
             if (pp_ld_s8(G_PREC + ci * REC_STRIDE + 0x359) < 2) car_update((s32)ci);
-            else pp_call_v(0x800CED3Cu, "i", "menu_audio_settings", 1, pp_ai(car));
+            else rom_phys_phase_a_tail(car);
 
             if (pp_ld_s32(G_MODE) == 2 && !again && n > 0) { again = 1; continue; }
             break;
@@ -149,6 +150,6 @@ void race_sim_step(void)
             if (!(pp_ld_s16(G_AI_CURSOR) < pp_ld_s16(G_AI_COUNT))) pp_st_s16(G_AI_CURSOR, 0);
         }
     }
-    if (pp_ld_s16(G_AI_CURSOR) == 0) pp_call_v(0x800D5050u, "", "players_race_update", 0);
-    pp_call_v(0x800DEC8Cu, "", "snd_listeners_update", 0);
+    if (pp_ld_s16(G_AI_CURSOR) == 0) players_race_update();
+    snd_listeners_update();
 }

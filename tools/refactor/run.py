@@ -57,11 +57,14 @@ def git(*a):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--tree', required=True)
-    ap.add_argument('--passes', default='stmtexpr,casts,parens,hexfloat')
+    ap.add_argument('--passes', default='stmtexpr,casts,parens,hexfloat', help='comma list; also callscan, callwrap (see the call-wrapper step)')
     ap.add_argument('--rename', default=None)
     ap.add_argument('-j', '--jobs', type=int, default=os.cpu_count() or 4)
     ap.add_argument('--out', default=None)
     ap.add_argument('--chunk', type=int, default=8)
+    ap.add_argument('--callwrap', default=None, help='call-wrapper table (tools/refactor/data/call_wrappers.tsv) for the callwrap pass')
+    ap.add_argument('--callscan', default=None, help='callscan pass: write the merged scan rows (sites and name clashes) to this file')
+    ap.add_argument('--callnames', default=None, help='callscan pass: file of identifiers a wrapper name could clash with')
     ap.add_argument('--gate', default=None, help='pristine copy of the tree: keep only object-identical rewrites')
     ap.add_argument('files', nargs='*')
     a = ap.parse_args()
@@ -86,13 +89,19 @@ def main():
         base.append('--rename=' + os.path.abspath(a.rename))
     else:
         base.append('--passes=' + a.passes)
+    # (before the pass list: the gate below swaps the last element for a smaller pass set)
+    if a.callwrap:
+        base.insert(5, '--callwrap=' + os.path.abspath(a.callwrap))
+    if a.callnames:
+        base.insert(5, '--callnames=' + os.path.abspath(a.callnames))
     chunks = [files[i:i + a.chunk] for i in range(0, len(files), a.chunk)]
     tmpd = os.path.join(out, 'chunks')
     os.makedirs(tmpd, exist_ok=True)
 
     def work(i):
         rep = os.path.join(tmpd, '%05d.tsv' % i)
-        p = subprocess.run(base + ['--report=' + rep] + chunks[i], capture_output=True, text=True)
+        sc = ['--callscan-out=' + os.path.join(tmpd, '%05d.scan' % i)] if a.callscan else []
+        p = subprocess.run(base + ['--report=' + rep] + sc + chunks[i], capture_output=True, text=True)
         return i, p.stderr
 
     errs = {}
@@ -113,6 +122,12 @@ def main():
     with open(os.path.join(out, 'stderr.log'), 'w') as f:
         for i in sorted(errs):
             f.write(errs[i])
+    if a.callscan:
+        with open(a.callscan, 'w') as f:
+            for i in range(len(chunks)):
+                sf = os.path.join(tmpd, '%05d.scan' % i)
+                if os.path.exists(sf):
+                    f.write(open(sf).read())
     for d in os.listdir(tmpd):
         os.remove(os.path.join(tmpd, d))
     os.rmdir(tmpd)

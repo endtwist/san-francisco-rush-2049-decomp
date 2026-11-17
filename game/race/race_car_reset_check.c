@@ -11,6 +11,7 @@
  * ROM: 0x800CF69C (1548 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_race_car_reset_check(void);
 
@@ -49,12 +50,12 @@ void pp_race_car_reset_check(void)
                 if (pp_ld_f32(model + 8 /*Model952.position*/ + 4 /*Vec3.y*/) < -1.9e2f && !pp_ld_s8(model + 857 /*Model952.active*/) && !pp_ld_s8(model + 856 /*Model952.clear*/) && pp_ld_s16(vehicle + 1732 /*Vehicle2056.phase*/) == -1)
                     {
                         pp_st_s8(vehicle + 1740 /*Vehicle2056.state*/, 1);
-                        pp_call_v(0x800C54F0u, "ii", "car_respawn_start", 2, pp_ai((u32)pp_ld_s16(vehicle + 1990 /*Vehicle2056.owner*/)), pp_ai(0));
+                        car_respawn_start(pp_ld_s16(vehicle + 1990 /*Vehicle2056.owner*/), 0);
                         return;
                     }
                 if (pp_ld_s32(0x8014A110u) == 4 || pp_ld_s32(0x8014A110u) == 5 || pp_ld_s32(0x8014A110u) == 6)
                     continue;
-                if ((pp_ld_u32(0x801174B4u) & 4194312) && pp_ld_s32(0x8014A110u) != 1 && !pp_ld_s8(0x801403D0u) && !pp_ld_s8(0x80152718u) && !pp_ld_s8(0x8013FECBu) && pp_ld_s8(model + 239 /*Model952.marker*/) != 1 && (s32)pp_call_i(0x800CF604u, "i", "race_car_tracked", 1, pp_ai((u32)pp_ld_s16(vehicle + 1990 /*Vehicle2056.owner*/))) && pp_ld_f32(vehicle + 2028 /*Vehicle2056.update*/) > pp_ld_f32(0x80124124u) && (pp_ld_f32(vehicle + 1008 /*Vehicle2056.speed*/) < 25.0f || force))
+                if ((pp_ld_u32(0x801174B4u) & 4194312) && pp_ld_s32(0x8014A110u) != 1 && !pp_ld_s8(0x801403D0u) && !pp_ld_s8(0x80152718u) && !pp_ld_s8(0x8013FECBu) && pp_ld_s8(model + 239 /*Model952.marker*/) != 1 && rom_race_car_tracked(pp_ld_s16(vehicle + 1990 /*Vehicle2056.owner*/)) && pp_ld_f32(vehicle + 2028 /*Vehicle2056.update*/) > pp_ld_f32(0x80124124u) && (pp_ld_f32(vehicle + 1008 /*Vehicle2056.speed*/) < 25.0f || force))
                     {
                         if (!force)
                             {
@@ -75,7 +76,7 @@ void pp_race_car_reset_check(void)
                             }
                         if (force)
                             {
-                                pp_call_v(0x800C4F68u, "iii", "car_place_on_path", 3, pp_ai(2), pp_ai(vehicle), pp_ai(1));
+                                car_place_on_path(2, vehicle, 1);
                                 pp_st_s8(model + 856 /*Model952.clear*/, 2);
                                 pp_st_s8(model + 857 /*Model952.active*/, -1);
                                 pp_st_f32(vehicle + 2008 /*Vehicle2056.timer*/, 0.0f);
@@ -97,7 +98,7 @@ void pp_race_car_reset_check(void)
                         pp_st_f32(model + 868 /*Model952.angle*/, 0.0f);
                         continue;
                     }
-                if (!(s32)pp_call_i(0x800CF604u, "i", "race_car_tracked", 1, pp_ai((u32)pp_ld_s16(vehicle + 1990 /*Vehicle2056.owner*/))))
+                if (!rom_race_car_tracked(pp_ld_s16(vehicle + 1990 /*Vehicle2056.owner*/)))
                     {
                         pp_st_f32(model + 832 /*Model952.start*/, 0.0f);
                         pp_st_f32(model + 868 /*Model952.angle*/, 0.0f);
@@ -113,7 +114,7 @@ void pp_race_car_reset_check(void)
                 pp_st_s32(_fp + 24, pp_ld_s16(model + 250 /*Model952.segment*/));
                 pp_st_s32(_fp + 28, pp_ld_s16(model + 252 /*Model952.point*/));
                 for (j = 0; j < 5; j++)
-                    pp_call_v(0x800B9F60u, "iiii", "race_road_next", 4, pp_ai((u32)pp_ld_s32(_fp + 24)), pp_ai((u32)pp_ld_s32(_fp + 28)), pp_ai(_fp + 24), pp_ai(_fp + 28));
+                    rom_race_road_next(pp_ld_s32(_fp + 24), pp_ld_s32(_fp + 28), _fp + 24, _fp + 28);
                 if (pp_ld_s32(_fp + 24) >= 0)
                     {
                         pp_st_f32(_fp + 0 + 0 /*Vec3.x*/, (f32)(s32)pp_ld_s16(pp_ld_u32(pp_ld_u32(0x801407F0u + 12 /*Route16.children*/) + (u32)pp_ld_s32(_fp + 24) * 16u + 12 /*child Route16 +0xC: ROM 0x800CFB68/90/B4 lw tN,0xc(v0)*/) + (u32)pp_ld_s32(_fp + 28) * 6u + 0 /*Point6.x*/) - pp_ld_f32(model + 8 /*Model952.position*/ + 0 /*Vec3.x*/));
@@ -126,8 +127,8 @@ void pp_race_car_reset_check(void)
                         pp_st_f32(_fp + 0 + 4 /*Vec3.y*/, (f32)(s32)pp_ld_s16(pp_ld_u32(0x801407F0u + 4 /*Route16.points*/) + (u32)pp_ld_s32(_fp + 28) * 6u + 2 /*Point6.y*/) - pp_ld_f32(model + 8 /*Model952.position*/ + 4 /*Vec3.y*/));
                         pp_st_f32(_fp + 0 + 8 /*Vec3.z*/, (f32)(s32)pp_ld_s16(pp_ld_u32(0x801407F0u + 4 /*Route16.points*/) + (u32)pp_ld_s32(_fp + 28) * 6u + 4 /*Point6.z*/) - pp_ld_f32(model + 8 /*Model952.position*/ + 8 /*Vec3.z*/));
                     }
-                pp_call_v(0x800A61B0u, "iii", "mat3_mul_vec3", 3, pp_ai(_fp + 0), pp_ai(_fp + 12), pp_ai(model + 44 /*Model952.basis*/));
-                pp_st_f32(model + 868 /*Model952.angle*/, pp_call_f(0x8008C768u, "ff", "atan2f", 2, pp_af(pp_ld_f32(_fp + 12 + 0 /*Vec3.x*/)), pp_af(pp_ld_f32(_fp + 12 + 8 /*Vec3.z*/))));
+                mat3_mul_vec3(_fp + 0, _fp + 12, model + 44 /*Model952.basis*/);
+                pp_st_f32(model + 868 /*Model952.angle*/, rom_atan2f(pp_ld_f32(_fp + 12 + 0 /*Vec3.x*/), pp_ld_f32(_fp + 12 + 8 /*Vec3.z*/)));
             }
     }
 }

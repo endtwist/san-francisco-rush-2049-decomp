@@ -27,6 +27,8 @@
 #include "clang/Frontend/CompilerInstance.h"
 #include "clang/Frontend/FrontendActions.h"
 #include "clang/Lex/Lexer.h"
+#include "clang/Lex/PPCallbacks.h"
+#include "clang/Lex/Preprocessor.h"
 #include "clang/Tooling/Tooling.h"
 #include "llvm/ADT/APFloat.h"
 #include "llvm/Support/JSON.h"
@@ -40,6 +42,7 @@
 #include <memory>
 #include <regex>
 #include <set>
+#include <unordered_set>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -49,10 +52,10 @@ using namespace clang;
 static std::string g_resource_dir, g_sysroot;
 
 // ---------------------------------------------------------------- edits ----
-enum PassId { P_STMTEXPR = 0, P_CASTS = 1, P_PARENS = 2, P_HEXFLOAT = 3, P_RENAME = 4 };
+enum PassId { P_STMTEXPR = 0, P_CASTS = 1, P_PARENS = 2, P_HEXFLOAT = 3, P_RENAME = 4, P_CALLSCAN = 5, P_CALLWRAP = 6 };
 static const char *pass_name(int p)
 {
-    static const char *n[] = {"stmtexpr", "casts", "parens", "hexfloat", "rename"};
+    static const char *n[] = {"stmtexpr", "casts", "parens", "hexfloat", "rename", "callscan", "callwrap"};
     return n[p];
 }
 
@@ -1102,6 +1105,453 @@ struct RenamePass : RecursiveASTVisitor<RenamePass> {
     };
 };
 
+// ------------------------------------------------ pass: callscan / callwrap ----
+// Registry calls  pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(a), pp_ai(b), pp_ai(c))  become calls of a
+// function-like macro  osRecvMesg(a, b, c)  from game/runtime/rom_calls.h, which expands to exactly the same
+// pp_call_i expression (so the object code is the same; the macros are made by tools/refactor/gen_call_wrappers.py
+// from a scan of the tree).
+//   callscan   writes one row per pp_call_* site (and the identifiers that a wrapper name would clash with) to
+//              --callscan-out=FILE. No edits.
+//   callwrap   rewrites the sites the table (--callwrap=TSV: addr name kind sig label ret n) covers exactly: same
+//              kind, signature, label and argument count. Anything else stays as it is.
+// Only whole call expressions at plain (non-macro) locations of the main file are rewritten. A call whose argument
+// contains another convertible call waits one round (the inner call becomes a macro call first).
+struct WrapRow {
+    std::string name, kind, sig, label, ret;
+    int n = 0;
+};
+static std::map<unsigned long long, WrapRow> g_wraps;
+static std::string g_scan_out;
+static std::unordered_set<std::string> g_cand;  // names a wrapper could clash with
+
+struct PPInfo {
+    struct Inc { unsigned hash; int depth; };
+    std::vector<Inc> includes;
+    int depth = 0;
+    std::set<std::string> macros;
+    void clear() { includes.clear(); depth = 0; macros.clear(); }
+};
+static PPInfo g_pp;
+
+struct PPObs : PPCallbacks {
+    SourceManager &SM;
+    explicit PPObs(SourceManager &sm) : SM(sm) {}
+    void InclusionDirective(SourceLocation Hash, const Token &, StringRef, bool, CharSourceRange, OptionalFileEntryRef,
+                            StringRef, StringRef, const Module *, bool, SrcMgr::CharacteristicKind) override
+    {
+        if (Hash.isValid() && Hash.isFileID() && SM.isWrittenInMainFile(Hash))
+            g_pp.includes.push_back({SM.getFileOffset(Hash), g_pp.depth});
+    }
+    void If(SourceLocation, SourceRange, ConditionValueKind) override { g_pp.depth++; }
+    void Ifdef(SourceLocation, const Token &, const MacroDefinition &) override { g_pp.depth++; }
+    void Ifndef(SourceLocation, const Token &, const MacroDefinition &) override { g_pp.depth++; }
+    void Endif(SourceLocation, SourceLocation) override { g_pp.depth--; }
+    void MacroDefined(const Token &T, const MacroDirective *) override
+    {
+        if (g_cand.empty() || !T.getIdentifierInfo()) return;
+        if (llvm::sys::path::filename(SM.getFilename(SM.getSpellingLoc(T.getLocation()))) == "rom_calls.h") return;  // the wrappers themselves
+        std::string n = T.getIdentifierInfo()->getName().str();
+        if (g_cand.count(n)) g_pp.macros.insert(n);
+    }
+};
+
+static bool ppcall_kind(const FunctionDecl *FD, char *kind)
+{
+    if (!FD) return false;
+    std::string n = FD->getNameAsString();
+    if (n.size() == 9 && n.compare(0, 8, "pp_call_") == 0 && strchr("vifdl", n[8])) {
+        *kind = n[8];
+        return true;
+    }
+    return false;
+}
+
+struct Site {
+    char kind = 0;
+    bool have_addr = false;
+    unsigned long long addr = 0;
+    std::string sig, label, shape;  // shape "" = the usual literal form
+    int n = -1;
+    std::vector<const CallExpr *> args;  // the pp_a?(...) wrappers
+};
+
+static bool parse_site(const CallExpr *CE, Site &S)
+{
+    if (!ppcall_kind(CE->getDirectCallee(), &S.kind)) return false;
+    if (CE->getNumArgs() < 4) { S.shape = "args<4"; return true; }
+    auto *A0 = dyn_cast<IntegerLiteral>(strip(CE->getArg(0)));
+    auto *A1 = dyn_cast<StringLiteral>(strip(CE->getArg(1)));
+    auto *A2 = dyn_cast<StringLiteral>(strip(CE->getArg(2)));
+    auto *A3 = dyn_cast<IntegerLiteral>(strip(CE->getArg(3)));
+    if (A0) { S.have_addr = true; S.addr = A0->getValue().getZExtValue(); }
+    if (!A0 || !A1 || !A2 || !A3) { S.shape = "non-literal"; return true; }
+    S.sig = A1->getString().str();
+    S.label = A2->getString().str();
+    S.n = (int)A3->getValue().getZExtValue();
+    if ((int)CE->getNumArgs() != 4 + S.n) { S.shape = "n!=args"; return true; }
+    if ((int)S.sig.size() != S.n) { S.shape = "n!=len(sig)"; return true; }
+    for (int i = 0; i < S.n; i++) {
+        auto *AC = dyn_cast<CallExpr>(strip(CE->getArg(4 + i)));
+        const FunctionDecl *F = AC ? AC->getDirectCallee() : nullptr;
+        std::string fn = F ? F->getNameAsString() : "";
+        if (!AC || AC->getNumArgs() != 1 || fn.size() != 5 || fn.compare(0, 4, "pp_a") != 0 || fn[4] != S.sig[i]) {
+            S.shape = "arg kinds";
+            return true;
+        }
+        S.args.push_back(AC);
+    }
+    return true;
+}
+
+struct CallPass : RecursiveASTVisitor<CallPass> {
+    Ctx &X;
+    std::vector<Edit> &out;
+    bool scan;
+    std::vector<Tok> toks;
+    std::vector<std::string> kept;
+    std::set<std::string> clash;
+    std::string rows;
+    bool postponed = false;
+    CallPass(Ctx &x, std::vector<Edit> &o, bool s) : X(x), out(o), scan(s)
+    {
+        if (!scan) toks = raw_tokens(X.text);
+    }
+
+    bool plain(SourceLocation L) { return in_main_file(X, L); }
+
+    // the tokens `callee ( ... )` of a pp_a?() wrapper: offsets of the text between the parens
+    bool inner_range(const CallExpr *AC, unsigned *b, unsigned *e)
+    {
+        if (!plain(AC->getBeginLoc()) || !plain(AC->getEndLoc())) return false;
+        unsigned b0 = off(X, AC->getBeginLoc()), e1 = tok_end(X, AC->getEndLoc());
+        auto it = std::lower_bound(toks.begin(), toks.end(), b0, [](const Tok &t, unsigned v) { return t.b < v; });
+        if (it == toks.end() || it->b != b0 || it + 1 == toks.end()) return false;
+        if (X.text[(it + 1)->b] != '(' || (it + 1)->e - (it + 1)->b != 1) return false;
+        if (X.text[e1 - 1] != ')') return false;
+        *b = (it + 1)->e;
+        *e = e1 - 1;
+        return *e >= *b;
+    }
+    static void trim(const std::string &t, unsigned *b, unsigned *e)
+    {
+        while (*b < *e && isspace((unsigned char)t[*b])) (*b)++;
+        while (*e > *b && isspace((unsigned char)t[*e - 1])) (*e)--;
+    }
+    // the text of the argument of pp_a?(E): E without a redundant outer (u32) cast and parentheses
+    bool arg_text(const CallExpr *AC, std::string &txt)
+    {
+        unsigned b, e;
+        if (!inner_range(AC, &b, &e)) return false;
+        trim(X.text, &b, &e);
+        if (e <= b) return false;
+        const Expr *E = AC->getArg(0)->IgnoreImpCasts();
+        if (auto *CS = dyn_cast<CStyleCastExpr>(E)) {
+            ASTContext &C = X.C;
+            const Expr *SE = CS->getSubExprAsWritten();
+            QualType ST = canon(C, SE->getType());
+            bool ok_src = (ST->isIntegerType() && !ST->isBooleanType()) || ST->isRealFloatingType();
+            if (C.hasSameType(CS->getType(), C.UnsignedIntTy) && ok_src && plain(CS->getLParenLoc()) &&
+                plain(CS->getRParenLoc()) && off(X, CS->getLParenLoc()) == b) {
+                unsigned nb = tok_end(X, CS->getRParenLoc());
+                unsigned ne = e;
+                trim(X.text, &nb, &ne);
+                if (ne > nb) {
+                    b = nb;
+                    // (u32)(expr): the parentheses are not needed in an argument list (not for a comma expression)
+                    if (auto *PE = dyn_cast<ParenExpr>(SE)) {
+                        const Expr *in = PE->getSubExpr()->IgnoreImpCasts();
+                        auto *BO = dyn_cast<BinaryOperator>(in);
+                        if (plain(PE->getLParen()) && plain(PE->getRParen()) && off(X, PE->getLParen()) == b &&
+                            tok_end(X, PE->getRParen()) == ne && !(BO && BO->getOpcode() == BO_Comma)) {
+                            b = tok_end(X, PE->getLParen());
+                            ne = off(X, PE->getRParen());
+                            trim(X.text, &b, &ne);
+                        }
+                    }
+                    e = ne;
+                }
+            }
+        }
+        txt = X.text.substr(b, e - b);
+        return !txt.empty();
+    }
+
+    struct Ret {
+        const CStyleCastExpr *cast = nullptr;
+        const Stmt *top = nullptr, *user = nullptr, *cur = nullptr;
+        const Decl *decl = nullptr;
+        bool discarded = false;
+    };
+    const Stmt *up(const Stmt *s) { return parent_stmt(X, s); }
+    Ret ret_ctx(const CallExpr *CE)
+    {
+        Ret R;
+        const Stmt *cur = CE, *p;
+        const Decl *d = nullptr;
+        while ((p = parent_stmt(X, cur, &d)) && (isa<ParenExpr>(p) || isa<ImplicitCastExpr>(p))) cur = p;
+        if (p && isa<CStyleCastExpr>(p)) {
+            R.cast = cast<CStyleCastExpr>(p);
+            cur = p;
+            d = nullptr;
+            while ((p = parent_stmt(X, cur, &d)) && (isa<ParenExpr>(p) || isa<ImplicitCastExpr>(p))) cur = p;
+        }
+        R.top = cur;
+        R.user = p;
+        R.cur = cur;
+        R.decl = p ? nullptr : d;
+        if (p) {
+            if (auto *CS = dyn_cast<CompoundStmt>(p)) {
+                const Stmt *pp = up(p);
+                R.discarded = !(pp && isa<StmtExpr>(pp) && !CS->body_empty() && CS->body_back() == cur);
+            } else if (auto *I = dyn_cast<IfStmt>(p)) R.discarded = (const Stmt *)I->getCond() != cur;
+            else if (auto *W = dyn_cast<WhileStmt>(p)) R.discarded = (const Stmt *)W->getCond() != cur;
+            else if (auto *D = dyn_cast<DoStmt>(p)) R.discarded = (const Stmt *)D->getCond() != cur;
+            else if (auto *F = dyn_cast<ForStmt>(p)) R.discarded = (const Stmt *)F->getCond() != cur;
+            else if (isa<CaseStmt>(p) || isa<DefaultStmt>(p) || isa<LabelStmt>(p) || isa<AttributedStmt>(p)) R.discarded = true;
+        }
+        return R;
+    }
+    bool int_le32(QualType T)
+    {
+        T = canon(X.C, T);
+        return T->isIntegerType() && !T->isBooleanType() && X.C.getIntWidth(T) <= 32;
+    }
+    // The call is used as an unsigned 32-bit value, but only in a place where an s32 with the same bits gives the
+    // same result: tested for zero / non-zero, compared for (in)equality with a value of at most 32 bits, stored or
+    // passed on as an integer of at most 32 bits.
+    bool sign_blind(const Ret &R)
+    {
+        const Stmt *p = R.user;
+        if (!p) {
+            if (auto *VD = dyn_cast_or_null<VarDecl>(R.decl)) return int_le32(VD->getType());
+            return false;
+        }
+        if (auto *U = dyn_cast<UnaryOperator>(p)) return U->getOpcode() == UO_LNot;
+        if (auto *B = dyn_cast<BinaryOperator>(p)) {
+            if (B->getOpcode() == BO_LAnd || B->getOpcode() == BO_LOr) return true;
+            bool lhs = (const Stmt *)B->getLHS() == R.cur;
+            const Expr *o = lhs ? B->getRHS() : B->getLHS();
+            if (B->getOpcode() == BO_EQ || B->getOpcode() == BO_NE) {
+                Expr::EvalResult V;
+                if (o->EvaluateAsInt(V, X.C) && V.Val.getInt() == 0) return true;
+                return int_le32(o->IgnoreImpCasts()->getType());
+            }
+            if (B->getOpcode() == BO_Assign && !lhs) return int_le32(B->getLHS()->getType());
+            return false;
+        }
+        if (auto *I = dyn_cast<IfStmt>(p)) return (const Stmt *)I->getCond() == R.cur;
+        if (auto *W = dyn_cast<WhileStmt>(p)) return (const Stmt *)W->getCond() == R.cur;
+        if (auto *D = dyn_cast<DoStmt>(p)) return (const Stmt *)D->getCond() == R.cur;
+        if (auto *F = dyn_cast<ForStmt>(p)) return (const Stmt *)F->getCond() == R.cur;
+        if (auto *Q = dyn_cast<ConditionalOperator>(p)) return (const Stmt *)Q->getCond() == R.cur;
+        if (auto *C2 = dyn_cast<CallExpr>(p)) {
+            const FunctionDecl *FD = C2->getDirectCallee();
+            if (!FD) return false;
+            for (unsigned i = 0; i < C2->getNumArgs() && i < FD->getNumParams(); i++)
+                if ((const Stmt *)C2->getArg(i) == R.cur) return int_le32(FD->getParamDecl(i)->getType());
+            return false;
+        }
+        if (isa<ReturnStmt>(p)) {
+            const Stmt *q = p;
+            while (q) {
+                auto ps = X.C.getParents(*q);
+                if (ps.empty()) break;
+                if (auto *FD = ps[0].get<FunctionDecl>()) return int_le32(FD->getReturnType());
+                q = ps[0].get<Stmt>();
+            }
+        }
+        return false;
+    }
+
+    // can this call be rewritten now? fills the edit
+    bool convert(const CallExpr *CE, const Site &S, const WrapRow &W, Edit &E, std::string *why)
+    {
+        if (!plain(CE->getBeginLoc()) || !plain(CE->getEndLoc())) { *why = "macro context"; return false; }
+        std::string txt = W.name + "(";
+        for (size_t i = 0; i < S.args.size(); i++) {
+            std::string a;
+            if (!arg_text(S.args[i], a)) { *why = "argument text"; return false; }
+            txt += (i ? ", " : "") + a;
+        }
+        txt += ")";
+        ASTContext &C = X.C;
+        Ret R = ret_ctx(CE);
+        QualType orig = CE->getType();
+        bool s32 = W.ret == "s32";
+        const Stmt *first = CE, *last = CE;
+        if (R.discarded) {
+            first = last = R.top;
+        } else if (W.ret != "void") {
+            if (R.cast) {
+                QualType T = canon(C, R.cast->getType());
+                bool same = C.hasSameType(T, s32 ? C.IntTy : canon(C, orig));
+                if (same) first = last = R.cast;
+                else if (s32) {
+                    bool narrow = T->isIntegerType() && !T->isBooleanType() && C.getIntWidth(T) <= 32;
+                    if (!narrow) txt = "(u32)" + txt;
+                }
+            } else if (s32 && !sign_blind(R)) {
+                txt = "(u32)" + txt;
+            }
+        }
+        const Stmt *s0 = first, *s1 = last;
+        if (!plain(s0->getBeginLoc()) || !plain(s1->getEndLoc())) { *why = "macro context"; return false; }
+        E = {off(X, s0->getBeginLoc()), tok_end(X, s1->getEndLoc()), txt, P_CALLWRAP, "call wrapper"};
+        return true;
+    }
+
+    const WrapRow *row_for(const Site &S, std::string *why)
+    {
+        if (!S.shape.empty()) { *why = "shape " + S.shape; return nullptr; }
+        auto it = g_wraps.find(S.addr);
+        if (it == g_wraps.end()) { *why = "no wrapper"; return nullptr; }
+        const WrapRow &W = it->second;
+        if (W.kind[0] != S.kind) { *why = std::string("kind ") + S.kind + " vs wrapper " + W.kind; return nullptr; }
+        if (W.sig != S.sig) { *why = "signature \"" + S.sig + "\" vs wrapper \"" + W.sig + "\""; return nullptr; }
+        if (W.label != S.label) { *why = "label \"" + S.label + "\" vs wrapper \"" + W.label + "\""; return nullptr; }
+        return &W;
+    }
+
+    // a convertible pp_call inside the arguments of CE (so CE waits one round)
+    bool has_inner_convertible(const Stmt *S)
+    {
+        for (const Stmt *c : S->children()) {
+            if (!c) continue;
+            if (auto *CE = dyn_cast<CallExpr>(c)) {
+                Site s;
+                if (parse_site(CE, s)) {
+                    std::string why;
+                    const WrapRow *W = row_for(s, &why);
+                    Edit e;
+                    if (W && convert(CE, s, *W, e, &why)) return true;
+                }
+            }
+            if (has_inner_convertible(c)) return true;
+        }
+        return false;
+    }
+
+    std::string type_tag(const Expr *E)
+    {
+        ASTContext &C = X.C;
+        E = E->IgnoreImpCasts();
+        if (auto *CS = dyn_cast<CStyleCastExpr>(E)) {
+            const Expr *SE = CS->getSubExprAsWritten();
+            QualType ST = canon(C, SE->getType());
+            if (C.hasSameType(CS->getType(), C.UnsignedIntTy) &&
+                ((ST->isIntegerType() && !ST->isBooleanType()) || ST->isRealFloatingType()))
+                E = SE;
+        }
+        QualType T = canon(C, E->getType());
+        if (T->isPointerType() || T->isArrayType()) return "ptr";
+        if (T->isIntegerType() && !T->isBooleanType()) {
+            Expr::EvalResult V;
+            if (E->EvaluateAsInt(V, C) && !E->HasSideEffects(C)) {
+                if (V.Val.getInt().isSigned() && V.Val.getInt().isNegative()) return "int";
+                if (C.hasSameType(T, C.IntTy)) return "K";
+            }
+        }
+        return T.getAsString();
+    }
+
+    void emit_site(const CallExpr *CE, const Site &S)
+    {
+        bool pl = (plain(CE->getBeginLoc()) && plain(CE->getEndLoc())) || wrapper_expansion(CE);
+        PresumedLoc PL = X.SM.getPresumedLoc(X.SM.getExpansionLoc(CE->getBeginLoc()));
+        Ret R = ret_ctx(CE);
+        std::string ctx = R.discarded ? "D" : (sign_blind(R) ? "Ub" : "U");
+        std::string ct = R.cast ? canon(X.C, R.cast->getType()).getAsString() : "-";
+        std::string at;
+        for (size_t i = 0; i < S.args.size(); i++)
+            at += (i ? "," : "") + (S.sig[i] == 'i' ? type_tag(S.args[i]->getArg(0)) : std::string(1, S.sig[i]));
+        char a[32];
+        if (S.have_addr) snprintf(a, sizeof a, "0x%08llX", S.addr);
+        else snprintf(a, sizeof a, "?");
+        rows += "site\t" + X.SM.getFilename(X.SM.getExpansionLoc(CE->getBeginLoc())).str() + "\t" +
+                std::to_string(PL.isValid() ? PL.getLine() : 0) + "\t" + S.kind + "\t" + a + "\t" + S.sig + "\t" + S.label +
+                "\t" + std::to_string(S.n) + "\t" + (S.shape.empty() ? "ok" : S.shape) + "\t" + (pl ? "1" : "0") + "\t" + ctx +
+                "\t" + ct + "\t" + (at.empty() ? "-" : at) + "\n";
+    }
+
+    bool VisitNamedDecl(NamedDecl *D)
+    {
+        if (!scan || g_cand.empty() || !D->getIdentifier()) return true;
+        std::string n = D->getIdentifier()->getName().str();
+        if (!g_cand.count(n)) return true;
+        const char *k = isa<FunctionDecl>(D) ? "function" : isa<FieldDecl>(D) ? "field" : isa<TypedefNameDecl>(D) ? "typedef"
+                        : isa<EnumConstantDecl>(D) ? "enum" : isa<VarDecl>(D) ? "var" : isa<TagDecl>(D) ? "tag" : "other";
+        clash.insert(n + "\t" + k);
+        return true;
+    }
+
+    // a call that is the expansion of one of the wrapper macros of rom_calls.h (already rewritten)
+    bool wrapper_expansion(const CallExpr *CE)
+    {
+        SourceLocation L = CE->getBeginLoc();
+        if (!L.isMacroID() || !in_main_file(X, X.SM.getExpansionLoc(L))) return false;
+        return llvm::sys::path::filename(X.SM.getFilename(X.SM.getSpellingLoc(L))) == "rom_calls.h";
+    }
+
+    bool VisitCallExpr(CallExpr *CE)
+    {
+        Site S;
+        if (!parse_site(CE, S)) return true;
+        if (scan) { emit_site(CE, S); return true; }
+        if (!in_main_file(X, X.SM.getExpansionLoc(CE->getBeginLoc()))) return true;  // another file's call (a textually included .c)
+        if (wrapper_expansion(CE)) return true;
+        std::string why;
+        const WrapRow *W = row_for(S, &why);
+        Edit e;
+        if (W && has_inner_convertible(CE)) { postponed = true; return true; }
+        if (W && convert(CE, S, *W, e, &why)) {
+            out.push_back(e);
+            X.res.counts["callwrap/converted"]++;
+            return true;
+        }
+        char a[32];
+        if (S.have_addr) snprintf(a, sizeof a, "0x%08llX", S.addr);
+        else snprintf(a, sizeof a, "?");
+        kept.push_back(std::string("callwrap kept ") + a + " " + (W ? W->name : S.label) + ": " + why);
+        return true;
+    }
+
+    void finish()
+    {
+        if (scan) {
+            for (const std::string &m : g_pp.macros) clash.insert(m + "\tmacro");
+            std::string fn;
+            if (auto FE = X.SM.getFileEntryRefForID(X.main)) fn = FE->getName().str();
+            for (const std::string &c : clash) rows += "clash\t" + fn + "\t" + c + "\n";
+            if (!g_scan_out.empty() && !rows.empty()) {
+                FILE *f = fopen(g_scan_out.c_str(), "a");
+                if (f) { fwrite(rows.data(), 1, rows.size(), f); fclose(f); }
+            }
+            return;
+        }
+        if (out.empty()) {
+            if (!postponed) for (auto &k : kept) X.res.notes.push_back(k);
+            return;
+        }
+        if (X.text.find("\"rom_calls.h\"") == std::string::npos) {
+            unsigned first = ~0u;
+            for (const Edit &e : out) first = std::min(first, e.begin);
+            const PPInfo::Inc *anchor = nullptr;
+            for (const PPInfo::Inc &i : g_pp.includes)
+                if (i.depth == 0 && i.hash < first) anchor = &i;
+            if (!anchor) { X.res.error = "callwrap: no top-level #include before the first call site"; return; }
+            size_t eol = X.text.find('\n', anchor->hash);
+            if (eol == std::string::npos) eol = X.text.size();
+            const Tok *lastt = nullptr;
+            for (const Tok &t : toks)
+                if (t.b >= anchor->hash && t.e <= eol) lastt = &t;
+            if (!lastt) { X.res.error = "callwrap: cannot find the include line"; return; }
+            out.push_back({lastt->b, lastt->e, X.text.substr(lastt->b, lastt->e - lastt->b) + "\n#include \"rom_calls.h\"",
+                           P_CALLWRAP, "include"});
+            X.res.counts["callwrap/include"]++;
+        }
+    }
+};
+
 // ------------------------------------------------------------- driver ----
 struct RunPass : ASTConsumer {
     int pass;
@@ -1126,6 +1576,8 @@ struct RunPass : ASTConsumer {
         case P_HEXFLOAT: { HexFloatPass p(X, edits); p.TraverseDecl(TU); break; }
         case P_STMTEXPR: { StmtExprPass p(X, edits); p.TraverseDecl(TU); break; }
         case P_RENAME: { RenamePass p(X, edits); p.finish(TU); break; }
+        case P_CALLSCAN:
+        case P_CALLWRAP: { CallPass p(X, edits, pass == P_CALLSCAN); p.TraverseDecl(TU); p.finish(); break; }
         }
     }
 };
@@ -1137,8 +1589,11 @@ struct PassAction : ASTFrontendAction {
     bool *ok;
     PassAction(int p, const std::string &t, std::vector<Edit> &e, FileResult &r, bool *o)
         : pass(p), text(t), edits(e), res(r), ok(o) {}
-    std::unique_ptr<ASTConsumer> CreateASTConsumer(CompilerInstance &, StringRef) override
+    std::unique_ptr<ASTConsumer> CreateASTConsumer(CompilerInstance &CI, StringRef) override
     {
+        g_pp.clear();
+        if (pass == P_CALLSCAN || pass == P_CALLWRAP)
+            CI.getPreprocessor().addPPCallbacks(std::make_unique<PPObs>(CI.getSourceManager()));
         return std::make_unique<RunPass>(pass, text, edits, res, ok);
     }
 };
@@ -1300,7 +1755,7 @@ static int selftest()
 int main(int argc, char **argv)
 {
     if (argc == 2 && std::string(argv[1]) == "--selftest") return selftest();
-    std::string compdb, report, rename;
+    std::string compdb, report, rename, callwrap, callnames;
     std::vector<int> passes = {P_STMTEXPR, P_CASTS, P_PARENS, P_HEXFLOAT};
     bool to_stdout = false;
     std::vector<std::string> files;
@@ -1314,11 +1769,14 @@ int main(int argc, char **argv)
             std::string t;
             while (std::getline(ss, t, ',')) {
                 int id = -1;
-                for (int k = 0; k <= P_RENAME; k++) if (t == pass_name(k)) id = k;
+                for (int k = 0; k <= P_CALLWRAP; k++) if (t == pass_name(k)) id = k;
                 if (id < 0) { fprintf(stderr, "unknown pass %s\n", t.c_str()); return 2; }
                 passes.push_back(id);
             }
-        } else if (a.rfind("--rename=", 0) == 0) rename = a.substr(9);
+        } else if (a.rfind("--callwrap=", 0) == 0) callwrap = a.substr(11);
+        else if (a.rfind("--callscan-out=", 0) == 0) g_scan_out = a.substr(15);
+        else if (a.rfind("--callnames=", 0) == 0) callnames = a.substr(12);
+        else if (a.rfind("--rename=", 0) == 0) rename = a.substr(9);
         else if (a.rfind("--report=", 0) == 0) report = a.substr(9);
         else if (a.rfind("--resource-dir=", 0) == 0) g_resource_dir = a.substr(15);
         else if (a.rfind("--sysroot=", 0) == 0) g_sysroot = a.substr(10);
@@ -1343,6 +1801,30 @@ int main(int argc, char **argv)
                                 col.size() > 3 ? col[3] : ""});
         }
         if (std::find(passes.begin(), passes.end(), (int)P_RENAME) == passes.end()) passes = {P_RENAME};
+    }
+    if (!callwrap.empty()) {
+        std::string t;
+        if (!read_file(callwrap, t)) { fprintf(stderr, "cannot read %s\n", callwrap.c_str()); return 2; }
+        std::stringstream ss(t);
+        std::string line;
+        while (std::getline(ss, line)) {
+            if (line.empty() || line[0] == '#') continue;
+            std::vector<std::string> col;
+            std::stringstream ls(line);
+            std::string c;
+            while (std::getline(ls, c, '\t')) col.push_back(c);
+            if (col.size() < 7) continue;
+            WrapRow W;
+            W.name = col[1]; W.kind = col[2]; W.sig = col[3]; W.label = col[4]; W.ret = col[5]; W.n = atoi(col[6].c_str());
+            g_wraps[strtoull(col[0].c_str(), nullptr, 16)] = W;
+        }
+    }
+    if (!callnames.empty()) {
+        std::string t;
+        if (!read_file(callnames, t)) { fprintf(stderr, "cannot read %s\n", callnames.c_str()); return 2; }
+        std::stringstream ss(t);
+        std::string line;
+        while (std::getline(ss, line)) if (!line.empty() && line[0] != '#') g_cand.insert(line);
     }
     // compile database
     std::map<std::string, std::vector<std::string>> db;

@@ -33,6 +33,7 @@ TMP = os.environ.get('TMPDIR', '/tmp')
 GCB = os.environ.get('GC_BUILD_DIR', os.path.join(TMP, GCN + '-build')).rstrip('/')
 sys.path.insert(0, HERE)
 from mutate import OPS  # noqa: E402
+import fnbody  # noqa: E402
 TIMEOUT = int(os.environ.get('MUT_TIMEOUT', '300'))
 
 
@@ -42,18 +43,18 @@ def sh(cmd, **kw):
 
 def body(src, name):
     """[i, j) = the port's own code in SRC (mutation sites and executed lines are counted only there).
-    Generated ports: from the definition after the generator's "mechanically ported" marker up to the
-    thunk. Hand overrides (no marker; e.g. world dust_cloud_effect, particles_update): the whole
-    file from the end of the #include block up to the thunk, so their static helpers count too.
-    Before batch 11 the marker search returned -1 for overrides and the pass measured 0 sites."""
+    Generated ports (origin 'g' in `pp_info_NAME`): from the definition of pp_NAME up to the thunk. Hand
+    overrides (origin 'o'; e.g. world dust_cloud_effect, particles_update): the whole file from the end of the
+    #include block up to the thunk, so their static helpers count too. (The generator's comment
+    "mechanically ported" used to tell the two apart; the readability rewrite replaced it, so the origin letter
+    of the port's own registry entry and the definition found by name (tools/port/fnbody.py) do.)"""
     j = src.find('\nPPRet pp_thunk_%s' % name)
     if j < 0:
         j = len(src)
-    mk = src.find('mechanically ported')
-    if mk >= 0:
-        i = src.find(' pp_%s(' % name, mk)
-        if 0 <= i < j:
-            return i, j
+    if fnbody.port_origin(src, name) == 'g':
+        span = fnbody.body_span(src, name)
+        if span and span[0] < j:
+            return span[0], j
     i = 0
     for m in re.finditer(r'(?m)^[ \t]*#[ \t]*include\b.*$', src[:j]):
         i = m.end()

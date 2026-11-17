@@ -16,11 +16,12 @@
  */
 #include "runtime/pp_rt.h"
 #include "race/race.h"
+#include "rom_calls.h"
 
 /* 0x800FBF2C */
 void race_countdown(void)
 {
-    f32 t = pp_call_f(0x80001578u, "", "func_80001578", 0) + pp_ld_f32(0x801247F8u);
+    f32 t = viGetTimeToDeadline() + pp_ld_f32(0x801247F8u);
     pp_st_s16(0x80152032u, (s16)pp_f2i_s32(t));
     if (!(pp_ld_s16(0x80152032u) > 0)) pp_st_u32(0x801174B8u, 0x100000u);
 }

@@ -11,6 +11,7 @@
  * ROM: 0x800BE7BC (484 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_text_ellipsize_to_width(u32 dst, u32 src, s16 maxWidth);
 
@@ -30,15 +31,15 @@ void pp_text_ellipsize_to_width(u32 dst, u32 src, s16 maxWidth)
         s32 q1;
         s32 q2;
         s32 q3;
-        width = (s32)pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(src), pp_ai((u32)(s16)-1));
+        width = text_width(src, (s16)-1);
         if (maxWidth >= width)
             {
-                pp_call_i(0x800BE6A4u, "ii", "text_strcpy", 2, pp_ai(dst), pp_ai(src));
+                text_strcpy(dst, src);
                 return;
             }
         wide = pp_ld_u8(dst) == 255;
-        pp_call_i(0x800BE6A4u, "ii", "text_strcpy", 2, pp_ai(dst), pp_ai(src));
-        len = (s32)pp_call_i(0x800BE744u, "i", "text_char_count", 1, pp_ai(dst));
+        text_strcpy(dst, src);
+        len = text_char_count(dst);
         if (len < 2)
             {
                 return;
@@ -47,7 +48,7 @@ void pp_text_ellipsize_to_width(u32 dst, u32 src, s16 maxWidth)
         if (wide)
             {
                 pp_st_u8(_fp + 0 + 0 * 1u, 255);
-                pp_call_i(0x800BE4F0u, "ii", "text_strcat", 2, pp_ai(_fp + 0), pp_ai(0x80121DE8u));
+                text_strcat(_fp + 0, 0x80121DE8u);
                 p = dst + (u32)(len * 2) * 1u;
                 pp_st_u8(_fp + 0 + 7 * 1u, pp_ld_u8(p + 1 * 1u));
                 pp_st_u8(_fp + 0 + 8 * 1u, pp_ld_u8(p + 2 * 1u));
@@ -60,12 +61,12 @@ void pp_text_ellipsize_to_width(u32 dst, u32 src, s16 maxWidth)
             }
         else
             {
-                pp_call_i(0x800BE6A4u, "ii", "text_strcpy", 2, pp_ai(_fp + 0), pp_ai(0x80121DE8u));
+                text_strcpy(_fp + 0, 0x80121DE8u);
                 p = dst + (u32)len * 1u;
-                pp_call_i(0x800BE4F0u, "ii", "text_strcat", 2, pp_ai(_fp + 0), pp_ai(p));
+                text_strcat(_fp + 0, p);
                 pp_st_u8(p, 0);
             }
-        room = maxWidth - (s32)pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(_fp + 0), pp_ai((u32)(s16)-1));
+        room = maxWidth - text_width(_fp + 0, (s16)-1);
         n = len * 0 - 1;
         while (room - pp_ld_s8(0x80149B70u) < width)
             {
@@ -83,9 +84,9 @@ void pp_text_ellipsize_to_width(u32 dst, u32 src, s16 maxWidth)
                     {
                         break;
                     }
-                width = (s32)pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(dst), pp_ai((u32)(s16)n));
+                width = text_width(dst, (s16)n);
             }
-        pp_call_i(0x800BE4F0u, "ii", "text_strcat", 2, pp_ai(dst), pp_ai(_fp + 0));
+        text_strcat(dst, _fp + 0);
     }
 }
 

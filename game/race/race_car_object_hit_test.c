@@ -17,6 +17,7 @@
  * ROM: 0x800BEAA0 (908 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_race_car_object_hit_test(s16 _a_player);
 
@@ -59,7 +60,7 @@ void pp_race_car_object_hit_test(s16 _a_player)
                                     {
                                         pp_call_v(pp_ld_u32(type + 8 /*ObjType.onHit*/), "i", "indirect", 1, pp_ai(obj));
                                     }
-                                pp_call_v(0x800AFA84u, "ii", "pool_node_remove", 2, pp_ai(0x80151AA8u), pp_ai(node));
+                                pool_node_remove(0x80151AA8u, node);
                             }
                     }
             }

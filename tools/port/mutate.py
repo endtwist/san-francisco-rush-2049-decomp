@@ -15,6 +15,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
 import layout   # noqa: E402  (: where a porting-era path of ported/ lives in game/)
+sys.path.insert(0, HERE)
+import fnbody   # noqa: E402  (the port's code is found by its name: pp_NAME's definition)
 GCT = os.path.join(ROOT, os.environ.get('GC_TREE') or 'game')
 
 
@@ -39,11 +41,11 @@ OPS = [
 
 
 def objs():
+    """(sources, the port objects, every other oracle link input): straight from the runtime Makefile, as mutgate.py does"""
     srcs = subprocess.run(['make', '-s', '-C', RT, 'list'], capture_output=True, text=True).stdout.split()
     port = [os.path.join(B, 'obj', s[:-2] + '.o') for s in srcs]
-    val = [os.path.join(B, 'obj', s) for s in ('rt/pp_fallback_rom.o', 'rt/mipsi.o', 'rt/oracle.o', 'hand/hand_adapters.o')]
-    host = [os.path.join(B, 'host', s) for s in ('race/race.o', 'core/core.o', 'core/os_shim.o')]
-    return srcs, port, val + host
+    link = subprocess.run(['make', '-s', '-C', RT, 'BUILD=' + B, 'list-oracle-link'], capture_output=True, text=True).stdout.split()
+    return srcs, port, [o for o in link if o not in set(port)]
 
 
 def main():
@@ -51,17 +53,20 @@ def main():
     per = 8
     if '--per' in args:
         i = args.index('--per'); per = int(args[i + 1]); del args[i:i + 2]
-    man = json.load(open(PP('gen/manifest.json')))['functions']
+    man = fnbody.manifest(GCT)
     srcs, port, rest = objs()
     out = {}
     os.makedirs(os.path.join(B, 'mut'), exist_ok=True)
     env = dict(os.environ, ROOT=ROOT)
     for name in args:
-        rec = man[name]
-        rel = rec['override_file'] if rec.get('override') else rec['file']
-        src = open(PP(rel)).read()
-        i = src.find(' pp_%s(' % name, src.find('mechanically ported'))
-        j = src.find('\nPPRet pp_thunk_%s' % name)
+        if name not in man:
+            sys.exit('mutate.py: %s is not a port of runtime/manifest.tsv' % name)
+        rel = man[name]['file']
+        src = open(os.path.join(GCT, rel)).read()
+        span = fnbody.body_span(src, name)
+        if not span:
+            sys.exit('mutate.py: no definition of pp_%s in %s' % (name, os.path.join(GCT, rel)))
+        i, j = span
         sites = [(k, i + m.start(), i + m.end()) for k, (pat, _) in enumerate(OPS) for m in re.finditer(pat, src[i:j])]
         random.Random(name).shuffle(sites)
         res = {'mutants': 0, 'killed': 0, 'log': []}

@@ -7,6 +7,7 @@
  * ROM: 0x800F56E0 (2072 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 void pp_race_stats_commit(void);
 
@@ -147,7 +148,7 @@ void pp_race_stats_commit(void)
                             }
                         ({ u32 _t10 = stats + 88 /*RaceStats.distance*/; pp_st_u32(_t10, pp_cv_u32((f32)pp_ld_u32(_t10) + pp_ld_f32(car + 264 /*CarRecord.distance*/) / 528.0f)); });
                     }
-                pp_call_v(0x800CD8ECu, "ii", "profile_stats_commit", 2, pp_ai(pp_ld_u32(0x8014A118u + (u32)player * 76u + 72 /*PlayerRecord.resource*/)), pp_ai((u8)resource_course));
+                profile_stats_commit(pp_ld_u32(0x8014A118u + (u32)player * 76u + 72 /*PlayerRecord.resource*/), (u8)resource_course);
             }
     }
 }

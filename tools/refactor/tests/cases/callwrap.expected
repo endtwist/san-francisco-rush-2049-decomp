@@ -1,0 +1,39 @@
+/* registry calls become wrapper calls (tests/cases/rom_calls.h, tests/cases/callwrap.tsv) */
+#include "pp_rt.h"
+#include <stdint.h>
+#include "rom_calls.h"
+
+/* a file's own call macro: its expansion is not rewritten */
+#define MYCALL(x) pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai(x), pp_ai(0), pp_ai(0))
+
+s32 callwrap(u32 mq, s32 i, f32 f, u32 *pt)
+{
+    s32 r;
+    u32 u;
+    u64 big;
+    s16 s;
+    f32 g;
+    /* a discarded result: the cast goes */
+    rom_osRecvMesg(mq, 0, 1);
+    text_draw(i + 1, -1, (s32)(s16)i);
+    /* a (u32) cast on an argument goes; a pointer cast does not; a comma expression keeps its parentheses */
+    text_draw((u32)pt, (i, 4), mq + 8);
+    /* the result is used */
+    r = text_width(mq, -1);
+    if (text_width(mq, 0) == 0) r++;
+    u = text_width(mq, 0);
+    big = (u32)text_width(mq, 0);
+    s = (s16)text_width(mq, 0);
+    big += (s64)(u32)text_width(mq, 0);
+    if ((u32)text_width(mq, 0) < 3u) r++;
+    /* float and a nested call: the inner one first */
+    g = rom_sinf(f * 2.0f);
+    text_draw(text_width(mq, 0), 8, mq);
+    /* not rewritten: another label, another signature, another kind, a computed address, a macro */
+    pp_call_v(0x800B71D4u, "iii", "text_draw_old", 3, pp_ai(mq), pp_ai(0), pp_ai(0));
+    (s32)pp_call_i(0x80004990u, "iiii", "sprintf", 4, pp_ai(mq), pp_ai(0), pp_ai(1), pp_ai(2));
+    pp_call_v(0x800B3FA4u, "ii", "text_width", 2, pp_ai(mq), pp_ai(0));
+    pp_call_v(mq, "iii", "text_draw", 3, pp_ai(mq), pp_ai(0), pp_ai(0));
+    MYCALL(mq);
+    return r + (s32)u + (s32)big + s + (s32)g;
+}

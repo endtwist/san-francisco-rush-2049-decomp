@@ -253,7 +253,7 @@
 "sites_executed": 175,
 "sites_total": 175,
 "src": "game/race/circuit_code_apply.c",
-"src_sha": "c1c4321a26e35030fd6d911865ad39a5c5f701f67bddf3c84a8b7f63b3d53db8"
+"src_sha": "2882e9411d76507cbc5b9b61ca0c146443b194b111dca55b8ca153bfdf5500ac"
 },
 "controller_missing_ticker": {
 "code_lines": 52,
@@ -274,7 +274,7 @@
 "sites_executed": 8,
 "sites_total": 39,
 "src": "game/race/controller_missing_ticker.c",
-"src_sha": "46fbcf899b86ceba420f826843591ad34222f24554d0961535678ab9c1b7eada"
+"src_sha": "b8562ea5c3f9cc0ccb9070ea1d49b26e14782da2bd8478ddeae3c83d672c0ed9"
 },
 "controls_map_apply": {
 "code_lines": 29,
@@ -379,7 +379,7 @@
 "sites_executed": 13,
 "sites_total": 13,
 "src": "game/race/finish_state_alt.c",
-"src_sha": "a9ffdda58aec677f388a804715864d558631527d0777f4e6a844fc166e86119a"
+"src_sha": "f1fa560562d28a8db4d78c8bcf1fddb45378f32ef1311073129ca53341753567"
 },
 "frame_task_submit": {
 "code_lines": 49,
@@ -463,7 +463,7 @@
 "sites_executed": 102,
 "sites_total": 102,
 "src": "game/race/hud_place_counter_draw.c",
-"src_sha": "adc8c2f3f081e9ef5018aceebfccf268f165b95bb6e20b109d5d0f26623f9249"
+"src_sha": "b62fd6f40a9cd48d94b48856598d3cd4cd957a1930d747a1e7e9e7226e7e088d"
 },
 "lang_res_swap": {
 "code_lines": 29,
@@ -778,7 +778,7 @@
 "sites_executed": 82,
 "sites_total": 82,
 "src": "game/race/text_ellipsize_to_width.c",
-"src_sha": "f04bf0bca78972208d623d0ea4dfcbc26ae3871453ee3d33ddb73436c20ec950"
+"src_sha": "9f3f779406170540a583de60b17be675909e1e83f0e52044f1982566b36b35cf"
 },
 "track_prop_car_match_update": {
 "code_lines": 81,

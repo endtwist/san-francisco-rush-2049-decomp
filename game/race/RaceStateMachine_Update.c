@@ -13,18 +13,19 @@
  * ROM: 0x800DB81C (2148 bytes)
  */
 #include "pp_rt.h"
+#include "rom_calls.h"
 
 #define GSTATE 0x801170FCu
 #define MENUROW 0x80149D98u
-static void B4FB0(s32 m) { pp_call_v(0x800B4FB0u, "i", "pause_panel_setup", 1, pp_ai((u32)m)); }
+static void B4FB0(s32 m) { pause_panel_setup(m); }
 static void call0(u32 a, const char *l) { pp_call_v(a, "", l, 0); }
 static void w2_msg(s32 code)
 {
-    pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
-    u32 v = pp_call_i(0x80091B00u, "", "snd_cmd_alloc", 0);
+    rom_osRecvMesg(0x80142728u, 0, 1);
+    u32 v = snd_cmd_alloc();
     pp_st_u8(v + 2, (u8)code);
-    pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
-    pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801427A8u), pp_ai(v), pp_ai(0));
+    rom_osSendMesg(0x80142728u, 0, 0);
+    rom_osSendMesg(0x801427A8u, v, 0);
 }
 static void w2_reset_seq(void) { B4FB0(0); call0(0x800013DCu, "func_800013DC"); w2_msg(7); }
 static u32 w2_flags(void) { return pp_ld_u32(0x8014A11Cu + (u32)(pp_ld_s32(0x8015698Cu) * 0x4C)); }
@@ -37,7 +38,7 @@ void pp_RaceStateMachine_Update(void)
     PP_FRAME(_fp, 0x110);
     (void)_fp;
     if (pp_ld_u32(GSTATE) != 0)
-        pp_call_v(0x800C813Cu, "ii", "pak_note_scan", 2, pp_ai(0), pp_ai(0));
+        pak_note_scan(0, 0);
     switch (pp_ld_u32(GSTATE)) {
     case 0: {
         s32 n = pp_ld_s16(0x80151AD0u), i;
@@ -61,8 +62,8 @@ void pp_RaceStateMachine_Update(void)
             pp_st_u8(p + 0x64, 2);
             pp_st_u32(p + 0x60, (u32)-1);
         }
-        pp_call_v(0x800C84C0u, "ii", "player_mode_set", 2, pp_ai((u32)-1), pp_ai(1));
-        pp_call_v(0x800B55FCu, "i", "visual_objects_update", 1, pp_ai(1));
+        player_mode_set(-1, 1);
+        visual_objects_update(1);
         pp_call_v(0x80092360u, "iiii", "snd_play", 4, pp_ai(0x2E), pp_ai(0), pp_ai(1), pp_ai(0));
         break;
     }
@@ -80,7 +81,7 @@ void pp_RaceStateMachine_Update(void)
                 w2_D6160(1);
                 if (!((pp_ld_u32(0x801174B4u) << 10) & 0x80000000u)) w2_D6160(0);
                 call0(0x800D60ACu, "race_go_start");
-                pp_call_v(0x800C84C0u, "ii", "player_mode_set", 2, pp_ai((u32)-1), pp_ai(0));
+                player_mode_set(-1, 0);
                 return;
             case 1: B4FB0(5); break;
             case 2:
@@ -106,17 +107,17 @@ void pp_RaceStateMachine_Update(void)
             default: break;
             }
         } else if (f & 0x400) {
-            pp_call_v(0x800B5F4Cu, "i", "menu_input_sound_updown", 1, pp_ai(f));
+            menu_input_sound_updown(f);
             s32 r = pp_ld_s32(MENUROW) - 1;
             pp_st_u32(MENUROW, (u32)r);
             if (r < 0) pp_st_u32(MENUROW, 7);
         } else if (f & 0x800) {
-            pp_call_v(0x800B5F4Cu, "i", "menu_input_sound_updown", 1, pp_ai(f));
+            menu_input_sound_updown(f);
             s32 r = pp_ld_s32(MENUROW) + 1;
             pp_st_u32(MENUROW, (u32)r);
             if (!(r < 8)) pp_st_u32(MENUROW, 0);
         } else if (f & 5) {
-            pp_call_v(0x800B5FC4u, "i", "menu_input_sound_play", 1, pp_ai(f));
+            menu_input_sound_play(f);
             goto row0;
         }
         break;
@@ -127,14 +128,14 @@ void pp_RaceStateMachine_Update(void)
     case 5: call0(0x800DB1E0u, "options_menu_input"); break;
     case 6: {
         u32 f = w2_flags();
-        if (f & 7) { pp_call_v(0x800B5FC4u, "i", "menu_input_sound_play", 1, pp_ai(f)); B4FB0(1); }
+        if (f & 7) { menu_input_sound_play(f); B4FB0(1); }
         break;
     }
     case 7: case 8: {
         u32 f = w2_flags();
         if (f & 0x3000) {
             pp_st_u8(0x80117354u, pp_ld_s8(0x80117354u) == 0);
-            pp_call_v(0x800B5F88u, "i", "menu_input_sound_leftright", 1, pp_ai(f));
+            menu_input_sound_leftright(f);
             f = w2_flags();
         }
         if (f & 2) {
@@ -147,7 +148,7 @@ void pp_RaceStateMachine_Update(void)
             }
             B4FB0(1);
         } else if (f & 5) {
-            pp_call_v(0x800B5FC4u, "i", "menu_input_sound_play", 1, pp_ai(f));
+            menu_input_sound_play(f);
             B4FB0(1);
         }
         break;

@@ -45,13 +45,12 @@ def sha(path):
 
 
 def wave1_sources():
-    man = json.load(open(os.path.join(ROOT, 'game/tests/oracle/manifest.json')))['functions']
-    out = {}
-    for n, r in man.items():
-        f = r.get('override_file') if r.get('override') else r.get('file')
-        if f:
-            out[n] = layout.path(os.path.join(ROOT, os.environ.get('GC_TREE') or 'game'), 'ported/' + f)
-    return out
+    """name -> source file of every production port: runtime/manifest.tsv (tools/port/fnbody.py). The JSON manifest of
+    the oracle suite still names the porting-era paths (gen/<part>/...), which no longer exist."""
+    sys.path.insert(0, HERE)
+    import fnbody
+    tree = os.path.join(ROOT, os.environ.get('GC_TREE') or 'game')
+    return {n: os.path.join(tree, r['file']) for n, r in fnbody.manifest(tree).items()}
 
 
 def source_of(part, name, entry, w1):
