@@ -1,8 +1,20 @@
-/* game/modes/stunt.h — Rush 2049 stunt-mode trick scoring (docs/048).
+/*
+ * stunt — declarations for stunt-mode trick scoring.
  *
- * All state lives in the RDRAM mirror at the ROM's own addresses (core.h
- * gc_r* and gc_w* accessors), so the decompiled code reads/writes exactly what the N64
- * code does and can be diffed byte-for-byte against the ROM machine code.
+ * All state lives in the RDRAM mirror at the ROM's addresses (core.h accessors). The
+ * per-player stunt record is at 0x80152038 + player * 0x78 (active flag, no-bonus
+ * flag, best stunt, current points, last score, total, sequence count, last trick
+ * type, per-type counts for the current, previous and cumulative combos, wing
+ * measure and its message, bonus message, multiplier, new-type count and the landed
+ * flag; offsets are the SR_* constants). The per-player trick detector slice is at
+ * 0x801569B8 + player * 0x7C. Trick types: 0 back flip, 1 front flip, 2 left roll,
+ * 3 right roll, 4 spin, 5 twist, 6 two-wheel, 7 wheelie, 8 endo, 9 air time, 11 land.
+ * Types 10 and 12 or more make the ROM read an uninitialised stack word as the
+ * points; no caller passes them, and g_stunt_stale_points stands in for that word.
+ *
+ * ROM: 0x800C1B60 (1188 bytes)  stunt_award
+ * ROM: 0x800C2004 (520 bytes)  stunt_detect_wheelie
+ * ROM: 0x800C220C (524 bytes)  stunt_detect_endo
  */
 #ifndef GAMECORE_MODES_STUNT_H
 #define GAMECORE_MODES_STUNT_H
@@ -43,7 +55,7 @@ enum {
 #define STUNT_CLOCK_ADDR 0x801543CCu  /* f32 game clock read by the award fn */
 
 /* Trick types (string index = 264 + type in the 0x8019D934 table; verified by
- * the point/bonus tables and the WHEELIE detector 0x800C2004, docs/048). */
+ * the point/bonus tables and the WHEELIE detector 0x800C2004). */
 enum {
     STUNT_BACK_FLIP = 0, STUNT_FRONT_FLIP = 1, STUNT_LEFT_ROLL = 2,
     STUNT_RIGHT_ROLL = 3, STUNT_SPIN = 4, STUNT_TWIST = 5, STUNT_2WHEEL = 6,
@@ -57,7 +69,7 @@ enum {
 #define STUNT_G_MODE_ADDR  0x80157238u  /* s32: >=3 ends wheelie/endo; ==2 enables forced start */
 #define STUNT_G_F728_ADDR  0x8015F728u  /* s32 */
 #define STUNT_G_F730_ADDR  0x8015F730u  /* s32 */
-/* Car struct (0x808 bytes, docs/021) wheel measures used by the detectors. */
+/* Car struct (0x808 bytes) wheel measures used by the detectors. */
 #define STUNT_CAR_BASE   0x8014A250u
 #define STUNT_CAR_STRIDE 0x808u
 /* detector flags word (DET+0): bit 2 = ENDO active, bit 4 = WHEELIE active;

@@ -1,10 +1,14 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : stunt_abort
- *   ROM addr : 0x800C3578   size: 148 bytes   image: game (0x80086A50)
- *   subsystem: modes
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_camera_scene_manager/group.c (byte-matched; lock src/blob/groups/frontier_camera_scene_manager/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/modes/stunt_abort.c (see docs/058). */
+/*
+ * stunt_abort — ends a player's stunt combo early.
+ *
+ * Marks the player's stunt record as done (+2 = 1) and, if the combo has any tricks
+ * (sequence count != 0), awards the landing type 11 to close it. Then it clears the
+ * player's trick detector slice (124 bytes at 0x801569B8 + idx * 124) and sets its
+ * flags to 0x15000000. The file holds a private copy of stunt_award (ROM 0x800C1B60).
+ *
+ * ROM: 0x800C3578 (148 bytes)  stunt_abort
+ * ROM: 0x800C1B60 (1188 bytes)  stunt_award
+ */
 #include "pp_rt.h"
 
 static void pp_stunt_award(s32 idx, s32 code, s32 hits);

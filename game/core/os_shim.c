@@ -136,7 +136,7 @@ int gc_pi_map_file(u32 romOff, u32 size, const char* path, u32 fileOff)
     s_pi[s_pi_n].fileOff = fileOff;
     s_pi[s_pi_n].path = p;
     s_pi_n++;
-    /* docs/074: the folder a caller maps files from is the resources folder;
+    /* The folder a caller maps files from is the resources folder;
      * open its manifest so reads no mapped file covers resolve by name */
     if (!gc_res_is_open()) {
         const char* d = strstr(p, "/data/");
@@ -155,7 +155,7 @@ void gc_pi_unmap_all(void)
     s_pi_n = 0;
 }
 
-/* Every cartridge read of the host layer ends here (docs/074): mapped files,
+/* Every cartridge read of the host layer ends here: mapped files,
  * then the resources manifest by name, then — development tools only, when
  * they loaded one — the ROM image (counted, logged ROM-IMAGE). A range none
  * of them serves returns -1 and the caller aborts naming it. */

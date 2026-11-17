@@ -1,10 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : init_state_begin
- *   ROM addr : 0x800C9BE0   size: 1816 bytes   image: game (0x80086A50)
- *   subsystem: game_loop
- *   source   : SFRush2049-decomp/src/blob/groups/codex_large_init_state/group.c (byte-matched; lock src/blob/groups/codex_large_init_state/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/modes/init_state_begin.c (see docs/058). */
+/*
+ * init_state_begin — loads the race options into the game's working variables for the new game mode.
+ *
+ * Outside attract mode (game state bit 8) it first writes the 21 user option bytes
+ * (table at 0x80146108) into the profile of each local player. It then copies the
+ * common options into their working variables (volume and display options among them)
+ * and applies the settings of the current game mode (0x8014A110, modes 0 to 6): total
+ * laps, the opponent count, mirror mode, the weapons and damage switches, difficulty
+ * (diff), the elimination rule and so on. Some of those come from the options
+ * table, some are fixed per mode and in mode 3 they come from the circuit session
+ * and the player's profile. In attract mode the settings are fixed demo values (3 laps
+ * and so on). Finally, for game states whose bits are in the mask 0x7BF0FFFE, the two
+ * switches at 0x80140A04 and 0x8013F1D9 are cleared.
+ *
+ * ROM: 0x800C9BE0 (1816 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_init_state_begin(void);

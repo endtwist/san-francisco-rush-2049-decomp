@@ -1,10 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : state_change_preprocess
- *   ROM addr : 0x800CA300   size: 180 bytes   image: game (0x80086A50)
- *   subsystem: game_loop
- *   source   : SFRush2049-decomp/src/blob/groups/codex_state_audio_a146/group.c (byte-matched; lock src/blob/groups/codex_state_audio_a146/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/modes/state_change_preprocess.c (see docs/058). */
+/*
+ * state_change_preprocess — releases the resources of the game state being left.
+ *
+ * Called before a state change. By the current game state bit it releases the
+ * resources owned by one owner id: bit 0x4000 releases owner 57; bit 0x100 owner 56 and
+ * also resets the race load slots; bit 0x80 owner 60; bit 0x20000000 owner 55, and
+ * requests the resource slots 54, 58 and 59 when they are not loaded (resource_slot_clear);
+ * bit 0x10000000 runs player_cleanup_slots. Only the first matching bit is handled.
+ * The file keeps private copies of the slot lookup (0x80097694) and resource_slot_clear (0x800C9334).
+ *
+ * ROM: 0x800CA300 (180 bytes)
+ */
 #include "pp_rt.h"
 
 static s32 pp_res_slot_find(s32 arg0, s8 arg1);

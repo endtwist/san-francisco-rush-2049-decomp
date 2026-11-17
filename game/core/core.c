@@ -54,7 +54,7 @@ void gc_stub_note(const char* file, int line, const char* why)
     fprintf(stderr, "STUB: %s:%d %s\n", file, line, why);
 }
 
-/* GC_STUB sites: cumulative per process (docs/073 sec. 7) */
+/* GC_STUB sites: cumulative per process */
 static GcStubSite* s_stub_head;
 static GcStubSite** s_stub_tail = &s_stub_head;
 void gc_stub_hit(GcStubSite* site, const char* file, int line, const char* why)
@@ -352,7 +352,7 @@ int gc_rom_load(const char* path)
 {
     if (!path) path = getenv("GC_ROM");
     if (!path) path = GC_ROM_DEFAULT_PATH;
-    gc_cart_log("ROM-OPEN", 0, 0, 0, path);       /* every attempt (docs/074 no_rom gate) */
+    gc_cart_log("ROM-OPEN", 0, 0, 0, path);       /* every attempt (the no-ROM gate) */
     FILE* f = fopen(path, "rb");
     if (!f) return -1;
     gc_cart_log("ROM-LOAD", 0, 0, 0, path);
@@ -373,7 +373,7 @@ int gc_rom_load(const char* path)
     return 0;
 }
 
-/* every hand-out of the image counts as a ROM-image read (docs/074) */
+/* every hand-out of the image counts as a ROM-image read */
 const u8* gc_rom_data(void) { if (s_rom) s_rom_reads++; return s_rom; }
 u32 gc_rom_size(void) { return s_rom_size; }
 
@@ -391,7 +391,7 @@ u32 gc_rom_r32(u32 o) { return gc_be32(rom_at(o, 4)); }
 f32 gc_rom_rf32(u32 o) { return gc_bef32(rom_at(o, 4)); }
 
 /* ---- 7. resources folder: manifest, cartridge log, code guard ----------- */
-/* docs/074. Contract in core.h sec. 7. */
+/* Contract in core.h sec. 7. */
 #define GC_RES_MAX 1024
 static GcResEntry s_res[GC_RES_MAX];
 static int s_res_n = -1;               /* -1: no manifest open */
@@ -612,7 +612,7 @@ static void guard_handler(int sig, siginfo_t* si, void* uc)
             if (phys < s_guard[i].lo || phys >= s_guard[i].hi) continue;
             /* A STORE into a code range means the game reuses that memory
              * (an overlay region freed back to the heap: the heap free fills
-             * the block, docs/074 sec. 5): on the N64 nothing stores into
+             * the block): on the N64 nothing stores into
              * resident code, so the image is gone there. Release the span and
              * retry the store. A LOAD is a read of code bytes: a bug. */
             if (guard_is_write(uc) == 1) {

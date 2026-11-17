@@ -1,18 +1,24 @@
-/* battle_hud2.c — image B (ovl2) HUD pieces completed in docs/068:
- * health bar callback, weapon / status / team icons, stunt-mode coin icons.
+/*
+ * battle_hud2 — battle and stunt HUD: health bar, status and weapon icons, scorch marks, stunt box.
  *
- * Stack model. Several of these ROM functions pass the address of a local to
- * a callee, or (0x80391650 / 0x80391864) read a stack word that they never
- * write before reading it — whatever an earlier call left there. The C keeps
- * those locals at the ROM's own frame offsets: every function here takes
- * `sp`, the N64 address its ROM frame would have (validation: the REF stack
- * pointer, so REF and C touch the same scratch words; production: a shadow
- * frame from rt/pp_rt.h PP_FRAME). No value is invented: the carried word is
- * read from memory exactly where the ROM reads it.
+ * b_80392FE4_healthbar is a HUD-object callback that draws a player's health bar in
+ * colours by remaining health (above 0.8 green, 0.6 green to yellow, 0.4 yellow, below
+ * that red ramp). b_80391650_status_icons and b_80391864_weapon_icons place a 3-D icon
+ * per viewport for the player's status and weapon. b_80391B00_battle_icons draws the
+ * battle icons per frame. b_8038A408_scorch_place places a scorch mark in the 25-handle
+ * ring. b_80392894_stunt_hud draws the stunt-mode box: the combo and bonus text, the
+ * score and the wings bonus. Several functions take `sp`, the N64 address their ROM frame
+ * would have, because the ROM passes locals by address or reads a stack word it never
+ * wrote; the C keeps those locals at the ROM's frame offsets. Float constants the ROM
+ * loads from image-B data are read from the mirror.
  *
- * Float constants that the ROM loads from image-B data (lwc1 0x80394Fxx) are
- * read from the mirror; only lui/ori immediates of the ROM code appear as
- * literals (docs/056 sec. 9: no ROM-derived data compiled into gamecore). */
+ * ROM: 0x80392FE4 (1332 bytes)  b_80392FE4_healthbar
+ * ROM: 0x80391650 (532 bytes)  b_80391650_status_icons
+ * ROM: 0x80391864 (668 bytes)  b_80391864_weapon_icons
+ * ROM: 0x80391B00 (2380 bytes)  b_80391B00_battle_icons
+ * ROM: 0x8038A408 (1220 bytes)  b_8038A408_scorch_place
+ * ROM: 0x80392894 (1872 bytes)  b_80392894_stunt_hud
+ */
 #include "battle.h"
 #include "bx_ext.h"
 #include <math.h>
@@ -118,7 +124,7 @@ s32 b_80392FE4_healthbar(u32 obj)
  * player's status word +0x38C: 0 -> 0, bit 0 -> 1, bit 1 -> 2, any other
  * nonzero value keeps the previous viewport's kind — for viewport 0 that is
  * the word at sp+0x50, which the ROM reads uninitialised and writes back at
- * the end (carried state, docs/047 sec. 7). On a kind change the old object
+ * the end (carried state). On a kind change the old object
  * is released (0x80090254) and the handle cleared; a nonzero kind without an
  * object creates one from the name table 0x80393B68[kind] (0x80092E2C,
  * 0x8008E398, 0x8008AE8C(h,1,15), 0x8008B0D8(h,0,0x80393B74[v]), scale 1.5).

@@ -1,31 +1,24 @@
-/* game/modes/playgame_state_change.c — HAND override (wave-2 ui).
- *   ROM addr : 0x800CA3B4   size: 2544 bytes
- *   started from: SFRush2049-decomp/cloud/work/ipa-groups/codex_heap_parent_a15/group.c :
- *                 playgame_state_change (attempt, port.py whole), the previous gen/ file
- *   why: that candidate carried its OWN copy of the heap free 0x80095FD8 (named
- *     audio_reverb_update) with ONE parameter, and that copy called the block lookup
- *     0x80095EF4 with one argument (the heap) where the ROM passes three:
- *       0x80095FD8: a0 = a1 (the address); jal 0x80095F8C (heap containing it);
- *                   a0 = v0 (heap), a1 = address, a2 = tag (caller's a2, untouched);
- *                   jal 0x80095EF4 (block lookup: heap, address, tag).
- *     With addr = tag = 0 the lookup returned NULL and the copy stored through
- *     NULL+0xC: the playable attract run died at field 601 (state 8), and every
- *     race load (display_enable(1) with the image-B overlay resident) would too.
- *   fix: the copy is gone. display_enable 0x800C8FA4 (inlined here, both paths)
- *     calls the heap free exactly as the ROM does — 0x800C8FE4..0x800C8FF0 and
- *     0x800C90A0..0x800C90AC: a1 = 0x8038A400 (lui 0x8039; addiu -0x5C00),
- *     a2 = 0 (delay slot `move a2, zero`) — through the dispatch to the validated
- *     wave-1 port audio_reverb_update(address, tag) (signature "ii", IPA map
- *     a1,a2; game/memory/heap_free.c). Everything else
- *     is the candidate unchanged.
- * Validated by the oracle (game/tests/oracle_ui/test.sh: the batch cases + the designed
- * lines of test/cases_designed.txt that drive display_enable into the free).
- * Second fix (cleanup lane C2, docs/123): the state-4 arm's per-player ghost loop read the
- *   list head 0x8014A160 for every player. The ROM walks the 0x4C-byte player records:
- *   0x800CA698 s0 = 0x8014A118, 0x800CA6AC lw v0, 0x48(s0) (= 0x8014A160 + 0x4C * i),
- *   0x800CA6E4 s0 += 0x4C; the call's a0 is *(*(v0) + 8) of that player's head. A designed
- *   line (state 4, count 2, player 0's head set, pak_file_active_set logged) FAILed by one call in
- *   the call log before the fix and PASSes after (game/tests/oracle_ui/test/cases_gate_harvest_c2psc.txt). */
+/*
+ * playgame_state_change — switches the game from one state to the requested one and sets the new state up.
+ *
+ * When the current game state (gstate) differs from the requested one (gstate_next) it
+ * runs state_change_preprocess, copies the request into gstate and sets up the
+ * new state by its bit: state bit 1 resets the load slots, restarts the voice manager
+ * (unless 0x80156994), enables the display, sets one human player, runs init_state_begin,
+ * settles the frame timing with three game_mode_handler calls, resets the records and
+ * requests state 2. The other states (2, 4, 8, 0x10, 0x20, 0x40, 0x80, 0x100,
+ * 0x4000, 0x40000, 0x800000, 0x1000000, 0x20000000, 0x40000000 and the 0x1E00-range
+ * screens) clean up the scene and player slots, restart the voice manager, set the
+ * player states and modes, set the speed blend, mark pak files active for the
+ * player slots in state 4, and load the image-B overlay for the race states.
+ * The file keeps private copies of the helpers it calls: game_load_overlay (0x800A11E4),
+ * overlay_b_load (0x800A1244), display_enable (0x800C8FA4), a font reload used by
+ * text_font_set (0x800B4200), res_slot_find (0x80097694), res_request (0x80097798)
+ * and speed_set (0x800C9210). display_enable frees the overlay region by calling the
+ * heap free at 0x80095FD8 with the address 0x8038A400.
+ *
+ * ROM: 0x800CA3B4 (2544 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_game_load_overlay(u32 dst, u32 dst_end, u32 clear_start, u32 clear_end, u32 loaded, u32 rom);
@@ -39,7 +32,7 @@ static void pp_speed_set(f32 blend, f32 amount, s8 first, s8 second);
 static s32 pp_text_font_set(s32 selection);
 void pp_playgame_state_change(void);
 
-static /* PrevMaxPath @ 0x800A11E4 */
+static /* game_load_overlay @ 0x800A11E4 */
 void pp_game_load_overlay(u32 dst, u32 dst_end, u32 clear_start, u32 clear_end, u32 loaded, u32 rom)
 {
     {
@@ -55,7 +48,7 @@ void pp_game_load_overlay(u32 dst, u32 dst_end, u32 clear_start, u32 clear_end, 
     }
 }
 
-static /* InitMaxPath @ 0x800A1244 */
+static /* overlay_b_load @ 0x800A1244 */
 void pp_overlay_b_load(void)
 {
     {
@@ -108,7 +101,7 @@ void pp_res_debug_hook(s32 a, s32 b, s32 c)
     }
 }
 
-static /* sound_update_channel @ 0x800B3D18 */
+static /* sound_update_channel @ 0x800B3D18: reloads the current text font */
 void pp_sound_update_channel(s32 force)
 {
     {
@@ -175,7 +168,7 @@ s32 pp_res_slot_find(s32 arg0, s8 arg1)
     }
 }
 
-static /* audio_frame_sync @ 0x80097798 */
+static /* res_request @ 0x80097798 */
 s32 pp_res_request(s32 kind, s32 skip, s32 async, s32 flag, u32 buf)
 {
     PP_FRAME(_fp, 8);
@@ -274,7 +267,7 @@ void pp_speed_set(f32 blend, f32 amount, s8 first, s8 second)
     }
 }
 
-static /* slot_state_setup @ 0x800B4200 */
+static /* text_font_set @ 0x800B4200 */
 s32 pp_text_font_set(s32 selection)
 {
     {

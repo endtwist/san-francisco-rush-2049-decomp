@@ -1,6 +1,20 @@
-/* battle_hud.c — image B (ovl2) HUD drawing that has been decompiled so far.
- * Draw calls go to the ROM's own text/sprite primitives (bx_ext.h), so the
- * differential tests compare the display-list bytes they emit in RDRAM. */
+/*
+ * battle_hud — battle HUD drawing: ammo counters, HUD set-up and the scoreboard.
+ *
+ * b_80393518_ammo_hud prints each viewport's ammo count (when its player holds a weapon
+ * with ammo >= 0) at the per-layout positions, with a black shadow at (+1,+1), font
+ * size 10; it returns 1. b_803925D0_hud_setup runs once at race start: in battle it
+ * starts the HUD script, in stunt mode it sizes one box per player from "8888888" and
+ * attaches it; both reset the hit-event ring and the viewports' HUD slot tables.
+ * b_803936A8_scoreboard_hud draws every player's score and plays the queued hit-event
+ * animations (a marker flying over 40 frames; self-hits and kills show a message, with
+ * the victim's name for three or more players); a finished entry adds its value to the
+ * score matrix and the player's score. Frames only advance while not paused.
+ *
+ * ROM: 0x80393518 (400 bytes)  b_80393518_ammo_hud
+ * ROM: 0x803925D0 (708 bytes)  b_803925D0_hud_setup
+ * ROM: 0x803936A8 (1164 bytes)  b_803936A8_scoreboard_hud
+ */
 #include "battle.h"
 #include "bx_ext.h"
 

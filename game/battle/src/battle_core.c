@@ -1,8 +1,38 @@
-/* battle_core.c — image B (ovl2) battle core: damage, player battle reset,
- * effect-object helpers, hit-event ring. Hand-decompiled from the ROM
- * (tools/battle/disasm.py listing of game/battle/fixtures/ovl2_image.bin).
- * Validation: game/battle/test (differential execution vs the original
- * MIPS on real battle-mode RDRAM dumps; case names cited per function).
+/*
+ * battle_core — image B battle core: damage, player reset, effect objects, hit-event ring.
+ *
+ * b_8038CA24_player_battle_reset resets one player's battle state (weapon none, ammo -1,
+ * status flags cleared) and its HUD and lock-on slots. init_fx_pools sets up two image-B
+ * pools; fx_create takes a 60-byte node from the effect pool and creates its scene object.
+ * apply_damage subtracts damage from the target's health (s16 at +0x386), ignoring dead
+ * targets, the same car and the same team; armour scales it by 0.2; on depletion it gives kill
+ * credit (0x800C55E4) and marks the car dead. radial_damage hurts every live player inside
+ * a radius by ((r2-d2)/r2)^2 * magnitude, times 0.35 for a shielded target hit from the
+ * front. wrec_release_fx releases a weapon record's effect objects by kind. counter_inc
+ * and counter_clear step and clear a byte counter at 0x80399AE0. hit_event pushes a
+ * 24-byte entry (a, b, c and four screen coordinates) into a 4-slot ring at 0x80395E70
+ * after adding c to the score matrix. scorch_reset empties the scorch-mark ring.
+ * hud_release and lock_release free a player's HUD and lock-on slots; hud_attach installs
+ * a player's HUD draw callback and object. battle_init sets up the projectile, decal,
+ * effect and casing pools and the resource and sprite handles. hud_teardown stops the
+ * loop sound and releases every viewport's HUD slots.
+ *
+ * ROM: 0x8038A400 (8 bytes)  b_8038A400 (empty function)
+ * ROM: 0x8038CA24 (236 bytes)  b_8038CA24_player_battle_reset
+ * ROM: 0x8038D1A8 (88 bytes)  b_8038D1A8_init_fx_pools
+ * ROM: 0x8038D328 (124 bytes)  b_8038D328_fx_create
+ * ROM: 0x8038D3A4 (244 bytes)  b_8038D3A4_apply_damage
+ * ROM: 0x8038D798 (736 bytes)  b_8038D798_radial_damage
+ * ROM: 0x8038E088 (140 bytes)  b_8038E088_wrec_release_fx
+ * ROM: 0x80391490 (24 bytes)  b_80391490_counter_inc
+ * ROM: 0x803914A8 (12 bytes)  b_803914A8_counter_clear
+ * ROM: 0x803914B4 (396 bytes)  b_803914B4_hit_event
+ * ROM: 0x8038A8CC (144 bytes)  b_8038A8CC_scorch_reset
+ * ROM: 0x8038A95C (184 bytes)  b_8038A95C_hud_release
+ * ROM: 0x8038AA14 (120 bytes)  b_8038AA14_lock_release
+ * ROM: 0x8038C910 (276 bytes)  b_8038C910_hud_attach
+ * ROM: 0x803908D0 (560 bytes)  b_803908D0_battle_init
+ * ROM: 0x8039244C (380 bytes)  b_8039244C_hud_teardown
  */
 #include "battle.h"
 #include "bx_ext.h"

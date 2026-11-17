@@ -5,9 +5,10 @@
  * each local player it counts the wheels touching, the airborne state and the
  * angular rates, runs the trick detectors (roll, spin, flip, endo, wheelie) and the
  * inlined spin, air-time and two-wheel checks, and gives score codes through
- * stunt_award: 5 for a full spin, 6 per 0.15 s of two-wheel driving after the first
- * 0.25 s, 9 per second of air time beyond 5 s, and 11 for a 1 s check while on the
- * ground. A wrecked or respawning car has its trick flags reset to 0x15000000. When
+ * stunt_award: type 5 (twist) for the inlined spin check, type 6 (two-wheel) per
+ * 0.15 s of two-wheel driving after the first 0.25 s, type 9 (air time) per second
+ * beyond 5 s, and type 11 (land, which closes the combo) 1 s after landing with a
+ * combo open. A wrecked or respawning car has its trick flags reset to 0x15000000. When
  * the race-over flag is set, a landing timer (0x8016139C) restarts whenever a player
  * still has a trick in progress; once none does, at 2.69 s it sets the round-over
  * flag at 0x80152738.

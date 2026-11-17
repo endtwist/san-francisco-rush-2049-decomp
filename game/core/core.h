@@ -110,7 +110,7 @@ void gc_deswap_words(void* buf, size_t len);
  * dumps in /tmp/m64ctl were saved ALREADY de-swapped (names *_true.bin,
  * *_ds.bin). GC_DUMP_AUTO detects the order from the boot entry word at
  * phys 0x400, which equals ROM[0x1000] = 0x3C088003 (`lui t0,0x8003`,
- * verified against the ROM: docs/041). */
+ * verified against the ROM). */
 enum { GC_DUMP_AUTO = 0, GC_DUMP_SWAPPED = 1, GC_DUMP_BIGENDIAN = 2 };
 #define GC_BOOT_ENTRY_WORD 0x3C088003u
 /* Classify a dump file: returns GC_DUMP_SWAPPED / GC_DUMP_BIGENDIAN, or -1
@@ -165,7 +165,7 @@ f32  gc_rom_rf32(u32 off);
 /* Segment vram bases (rom_symbols.json). NOTE: the "rom" fields in that
  * file (0x1000000 etc.) exceed the 12 MB ROM — main/ovl* are stored
  * compressed (inflate_rom) so there is NO linear vram->rom mapping. Read
- * main-segment data from an RDRAM dump instead (docs/041). */
+ * main-segment data from an RDRAM dump instead. */
 #define GC_BOOT_VRAM 0x80000400u
 #define GC_MAIN_VRAM 0x80086A50u
 #define GC_OVL_VRAM  0x8038A400u   /* ovl1 (front-end) and ovl2 (battle HUD) */
@@ -277,7 +277,7 @@ void* osPhysicalToVirtual(u32 addr);
 /* ---- 6. stubs + test helpers -------------------------------------------- */
 /* Usage: GC_STUB("0x8009DC50 track collision not decompiled");
  * Prints "STUB: <file>:<line> <why>" to stderr the first time it executes and
- * counts EVERY execution (docs/073 sec. 7): per-site totals are cumulative for
+ * counts EVERY execution: per-site totals are cumulative for
  * the process (nothing resets them); gc_stub_frame_mark() starts a per-frame
  * window that gc_stub_frame_total() / GcStubSite.count - .mark report. */
 typedef struct GcStubSite {
@@ -317,7 +317,7 @@ int gc_check_u32_impl(u32 got, u32 want, const char* what,
 int gc_test_summary(const char* suite);
 
 /* ---- 7. the resources folder: manifest, cartridge log, code guard -------- */
-/* docs/074. At run time every cartridge read is served from a named file of
+/* At run time every cartridge read is served from a named file of
  * the single resources folder (<dir>/data, written by the dev-only extractor
  * tools/standalone/extract.py). <dir>/data/MANIFEST.txt (first line
  * "# rush2049-resources v2") has one TSV line per entry:
@@ -370,7 +370,7 @@ void gc_cart_ctx(const char* who);          /* who is making the next accesses (
 void gc_cart_log(const char* kind, u32 rom, u32 len, u32 dst, const char* served);
 long gc_rom_image_reads(void);             /* reads served from a ROM image so far */
 
-/* Code guard ($RUSH_GUARD_CODE=1, development check, docs/074 sec. 5): the
+/* Code guard ($RUSH_GUARD_CODE=1, development check): the
  * RDRAM mirror is page-aligned and every whole page inside a code range
  * (text / ucode of the loaded images) is mprotect'ed PROT_NONE. Any read or
  * write of it stops the process with the N64 address and gc_guard_who(). */

@@ -1,9 +1,14 @@
-/* battle_rules.c — main-image battle scoring rules (docs/068 sec. 6): the
- * 4x4 kill/score matrix and the kill-credit gate. Same memory model as the
- * rest of game/battle (bx_mem.h); validated by cases RULE_* (ROM vs C).
- * The o32 home-slot stores these ROM functions make into their caller's
- * argument area are not modelled: that area belongs to the callee by the
- * calling convention and no caller reads it back. */
+/*
+ * battle_rules — battle scoring rules: the 4x4 kill matrix and the kill-credit gate.
+ *
+ * m_800F7E30_score_add adds c to the byte score[scorer][victim] of the 4x4 matrix at
+ * 0x80149428 (the byte wraps). m_800C55E4_kill_credit forwards its three s8 arguments to
+ * the hit event b_803914B4 only in game mode 6 (battle) or 4. The o32 home-slot stores
+ * the ROM makes into the caller's argument area are not modelled.
+ *
+ * ROM: 0x800F7E30 (64 bytes)  m_800F7E30_score_add
+ * ROM: 0x800C55E4 (96 bytes)  m_800C55E4_kill_credit
+ */
 #include "battle.h"
 
 #define SCORE_MATRIX 0x80149428u   /* s8 [4][4]: [scorer][victim] */

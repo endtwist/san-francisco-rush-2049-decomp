@@ -1,13 +1,27 @@
-/* battle_weapons.c — image B (ovl2) weapon projectile helpers: spark/debris
- * spawn, effect transform, sonic ring, swept projectile-vs-car collision,
- * homing steer, auto-aim, shield/status effect. Hand-decompiled from the ROM
- * listing (tools/battle/disasm.py). Validation: game/battle/test cases.
+/*
+ * battle_weapons — weapon projectile helpers: sparks, ring, swept collision, homing, auto-aim, status effects.
  *
- * Weapon projectile record (0x68 B, list head 0x8039A530):
- *   +0x00 next, +0x04 s8 owner car, +0x05 u8 hit mask (1<<car), +0x06 kind,
- *   +0x07 s8 flags, +0x0C f32, +0x10 f32 radius, +0x20 f32[3] position,
- *   +0x2C f32[3] previous position (kinds 4/6), +0x38 f32[3][3] orientation,
- *   +0x5C effect ptr, +0x60/+0x64 scene-object nodes.
+ * A weapon projectile record is 0x68 bytes (list head 0x8039A530): next, owner car, hit
+ * mask, kind, flags, timers, radius, position, previous position, orientation, effect
+ * pointer and two scene-object nodes. b_8038D054_spawn_particle takes a spark node from a
+ * pool by type 0 to 3. b_8038D200_place_object places the record's object at its position
+ * with the matrix chosen by mode and scaled by its flags. b_8038D498_sonic_ring grows the
+ * kind-7 ring and hits every live car inside once, by tier (800, 400 or 200 damage) with an
+ * impulse. b_8038DA78_sweep_hit tests the segment from the previous to the current
+ * position against the enemy cars and returns the hit record. b_8038DDDC_homing_steer
+ * turns the record toward the nearest enemy in front. b_8038F568_auto_aim steers the
+ * player's aim angles toward the nearest enemy in view, leading the target.
+ * b_8038F938_status_fx runs the armour timer and the shield bubble phases (grow, hold, shrink).
+ * b_8038CB20 is the smoke-trail pass that fades trail segments and emits trail quads.
+ *
+ * ROM: 0x8038D054 (340 bytes)  b_8038D054_spawn_particle
+ * ROM: 0x8038D200 (296 bytes)  b_8038D200_place_object
+ * ROM: 0x8038D498 (768 bytes)  b_8038D498_sonic_ring
+ * ROM: 0x8038DA78 (868 bytes)  b_8038DA78_sweep_hit
+ * ROM: 0x8038DDDC (684 bytes)  b_8038DDDC_homing_steer
+ * ROM: 0x8038F568 (976 bytes)  b_8038F568_auto_aim
+ * ROM: 0x8038F938 (928 bytes)  b_8038F938_status_fx
+ * ROM: 0x8038CB20 (1332 bytes)  b_8038CB20
  */
 #include "battle.h"
 #include "bx_ext.h"
@@ -30,7 +44,7 @@ static inline f32 dt(void) { return BF32(FRAME_DT); }
  * function writes (whatever an earlier call left there). Its only caller,
  * 0x803907E0 in 0x8038FCE0, passes 0, 1 or 2, so the path is unreachable in
  * the game; rather than invent a value the port stops loudly there
- * (bx_fault; docs/068 sec. 7). The third argument is unused.
+ * (bx_fault). The third argument is unused.
  * Validation: case D054_*.
  * ------------------------------------------------------------------------ */
 u32 b_8038D054_spawn_particle(s32 type, u32 pos, u32 unused)

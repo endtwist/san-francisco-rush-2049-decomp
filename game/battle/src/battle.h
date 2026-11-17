@@ -1,11 +1,13 @@
-/* battle.h — battle mode / runtime image B ("ovl2": race HUD, stunts, battle
- * weapons) decomp. Image B: ROM 0xB6FEC4 (raw deflate) -> 0x8038A400,
- * text 0x8038A400-0x80393B34, data -0x80394F70, BSS -0x8039B440.
+/*
+ * battle — shared declarations for the battle mode and runtime image B.
  *
- * All state lives in the RDRAM mirror (bx_mem.h). Layout facts below are the
- * ROM's own offsets as used by the decompiled code; each was read from the
- * disassembly and is exercised by the differential tests in test/.
- * Field names are descriptive (no original source exists for image B).
+ * Image B ("ovl2": the race HUD, stunts and battle weapons) is ROM 0xB6FEC4 (raw
+ * deflate) loaded at 0x8038A400: text 0x8038A400-0x80393B34, data to 0x80394F70, BSS to
+ * 0x8039B440. All state lives in the RDRAM mirror (bx_mem.h). The layout offsets
+ * declared here are the ROM's own as used by the decompiled code; field names are
+ * descriptive, since no original source exists for image B.
+ *
+ * ROM: none (C helper)
  */
 #ifndef BATTLE_H
 #define BATTLE_H
@@ -90,7 +92,7 @@ void b_8039133C_pickup_setup(s32 keep_array);
 s32  b_80393518_ammo_hud(u32 unused);
 void b_803925D0_hud_setup(void);
 s32  b_803936A8_scoreboard_hud(u32 unused);
-/* docs/068 (battle_hud2.c, battle_hud3.c, battle_main2.c). `sp` = the ROM
+/* (battle_hud2.c, battle_hud3.c, battle_main2.c). `sp` = the ROM
  * function's own frame address (stack-resident locals / carried words). */
 s32  b_80392FE4_healthbar(u32 obj);
 s32  b_80391650_status_icons(u32 sp);

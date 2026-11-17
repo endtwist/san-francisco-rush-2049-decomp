@@ -1,24 +1,18 @@
-/* game/battle/battle_adapters.c — the battle / image-B ("ovl2") hand
- * ports of game/battle (docs/047, docs/068) registered for pp_call
- * dispatch (hand ports are primary, docs/058 sec. 5).
+/*
+ * battle_adapters — dispatch entries for the battle and image-B (overlay 2) functions.
  *
- * Registration: hand_battle_register() returns this file's NULL-terminated
- * PPPortInfo table (origin 'h'); the gatefix owner's auto-discovery merges it
- * into pp_hand_table. Nothing here edits hand_adapters.c.
+ * Registers the battle ports (game/battle/src) with the port registry so pp_call can
+ * reach them; hand_battle_register returns the NULL-terminated PPPortInfo table, and the
+ * runtime's hand-port discovery picks it up. The battle sources are compiled into this
+ * one translation unit on the RDRAM mirror (BX_ON_PP), and their calls out of battle code
+ * go through pp_call (prod/bx_ext_pp.c). Arguments arrive as N64 register values;
+ * functions whose ROM frame holds locals passed by address (or a carried stack word) get a
+ * shadow frame of the ROM's size (PP_FRAME), passed as `sp`. Image-B functions whose
+ * inputs are callee-saved registers (s1..s5) are only called from inside image B, so
+ * they are not registered.
  *
- * Build: one translation unit. The battle sources are compiled here with
- * BX_ON_PP, i.e. on game/core's mirror through rt/pp_rt.h, and their
- * external calls (bx_ext_invoke) go through pp_call (battle/prod/bx_ext_pp.c):
- * no battle-local stub table exists in this build.
- *
- * Validation of every function: game/battle/test.sh (ROM-vs-C oracle on
- * real RDRAM dumps + designed perturbations, ROM branch coverage; mutation:
- * battle/test/mutate.py). Calling conventions: arguments arrive as N64 values;
- * functions whose ROM frame holds locals passed by address (or a carried
- * stack word) get a shadow frame of the ROM's size (PP_FRAME), passed as `sp`.
- * IPA functions whose ROM inputs are callee-saved registers (s1..s5) are
- * called only from inside image B, which is all C here; they are not
- * registered (a generated caller could not supply s-registers anyway). */
+ * ROM: none (C helper)
+ */
 #ifndef BX_ON_PP
 #define BX_ON_PP 1
 #endif
@@ -62,7 +56,7 @@ static PPRet hb_8010C7F4(const PPArg *a) { RET0; b_8010C7F4_mine_trigger(AI(0));
 static PPRet hb_8039133C(const PPArg *a) { RET0; b_8039133C_pickup_setup((s32)AI(0)); return r; }
 static PPRet hb_80393518(const PPArg *a) { RET0; r.i = (u32)b_80393518_ammo_hud(AI(0)); return r; }
 static PPRet hb_803936A8(const PPArg *a) { RET0; r.i = (u32)b_803936A8_scoreboard_hud(AI(0)); return r; }
-/* docs/068 */
+
 static PPRet hb_80392FE4(const PPArg *a) { RET0; r.i = (u32)b_80392FE4_healthbar(AI(0)); return r; }
 static PPRet hb_80391650(const PPArg *a) { RET0; (void)a; { PP_FRAME(fp, 0x58); r.i = (u32)b_80391650_status_icons(fp); } return r; }
 static PPRet hb_80391864(const PPArg *a) { RET0; (void)a; { PP_FRAME(fp, 0x58); r.i = (u32)b_80391864_weapon_icons(fp); } return r; }
@@ -74,7 +68,7 @@ static PPRet hb_800F7E30(const PPArg *a) { RET0; m_800F7E30_score_add((s32)AI(0)
 static PPRet hb_800C55E4(const PPArg *a) { RET0; m_800C55E4_kill_credit((s32)AI(0), (s32)AI(1), (s32)AI(2)); return r; }
 static PPRet hb_8010C974(const PPArg *a) { RET0; { PP_FRAME(fp, 0x188); b_8010C974_bomb(AI(0), (s32)AI(1), fp); } return r; }
 
-/* Registration fix (docs/073 sec. 1): an image-B function is only that
+/* Registration fix: an image-B function is only that
  * function while image B is resident (the front end shares the addresses).
  * Overlay-range entries dispatch through pp_ovl_dispatch(2, ...): image B
  * resident -> the battle port; otherwise the resident image's code (ROM in
@@ -130,5 +124,5 @@ static const PPPortInfo *const pp_hand_battle_registry[] = {
     &hbi_936A8, &hbi_C55E4, &hbi_F7E30, &hbi_C7F4, &hbi_C974, &hbi_D3C0,
     0 };
 
-/* Auto-discovery entry point (docs/068): the NULL-terminated table above. */
+/* Auto-discovery entry point: the NULL-terminated table above. */
 const PPPortInfo *const *hand_battle_register(void) { return pp_hand_battle_registry; }

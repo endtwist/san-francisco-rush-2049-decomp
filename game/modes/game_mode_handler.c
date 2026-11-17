@@ -1,10 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : game_mode_handler
- *   ROM addr : 0x800C9AE0   size: 256 bytes   image: game (0x80086A50)
- *   subsystem: game_loop
- *   source   : SFRush2049-decomp/src/blob/game_mode_handler.c (byte-matched; lock src/blob/game_mode_handler.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/modes/game_mode_handler.c (see docs/058). */
+/*
+ * game_mode_handler — one frame step: waits for the display message, then reads the controllers.
+ *
+ * Sets the flag bytes 0x80035472 = 1 and 0x80035471 = 0, posts a message (type 2750) to
+ * the queue at 0x8002ECF8, then waits for a message on the queue at 0x8002ECC0 (once
+ * without blocking, once blocking) and drains any more. It then sets 0x80035471 = 1 and
+ * 0x80035470 = 0, copies the word at 0x801497C8 to 0x801497F4, calls viUpdateTime,
+ * process_inputs and input_init_flag_get. The state change code calls it three times
+ * after entering state 1 to settle the frame timing.
+ *
+ * ROM: 0x800C9AE0 (256 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_game_mode_handler(void);

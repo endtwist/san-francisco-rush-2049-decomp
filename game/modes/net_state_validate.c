@@ -1,10 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : net_state_validate
- *   ROM addr : 0x800F2A28   size: 2728 bytes   image: game (0x80086A50)
- *   subsystem: multiplayer
- *   source   : SFRush2049-decomp/src/blob/net_state_validate.c (byte-matched; lock src/blob/net_state_validate.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/modes/net_state_validate.c (see docs/058). */
+/*
+ * net_state_validate — recomputes every local player's unlock tables from their loaded profile.
+ *
+ * Despite its name it validates no network state. For each local player it rebuilds the
+ * tables of unlocked cars (13 per player), tracks (19), circuits (4), transmissions (8),
+ * engines (9), tires (5) and frames (6) from the profile's saved data: collected-coin bit
+ * counts per track and cup, the sum of per-track totals, cup scores and stunt scores
+ * against thresholds. The ALL CARS (0x801164C0), ALL TRACKS (0x801164C2) and ALL PARTS
+ * (0x801164C4) cheat values, when 1, set the whole table. A player whose profile is not
+ * loaded is skipped. The same function exists in game/unlocks as unl_recompute.
+ *
+ * ROM: 0x800F2A28 (2728 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_net_state_validate(void);

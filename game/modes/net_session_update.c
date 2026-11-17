@@ -1,10 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : net_session_update
- *   ROM addr : 0x800F34D8   size: 3568 bytes   image: game (0x80086A50)
- *   subsystem: multiplayer
- *   source   : SFRush2049-decomp/src/blob/net_session_update.c (byte-matched; lock src/blob/net_session_update.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/modes/net_session_update.c (see docs/058). */
+/*
+ * net_session_update — rebuilds the circuit session from the local player's saved session record.
+ *
+ * Reads the session record (profile data +1780) of the local player and seeds the
+ * generator at 0x80154658 from it. From the record's mode it works out the number of
+ * tracks and the schedule length (0x80154640, 0x80154628). It picks distinct random ids
+ * (0..54) for the computer opponents, shuffles their skill tables (from 0x801117C4) among
+ * them, and builds the schedule rows at 0x801543D8 (5 bytes per race: track, direction,
+ * extra flags and two random choices; in mode 3 each track is used at most four times and
+ * consecutive races differ). It then fills the six standings rows at 0x80154450 (76 bytes
+ * each): the scores come from the record's stored values (the 0x80155148 table) when its
+ * flag is set, otherwise from the packed result bits, and the rows are ranked by score.
+ * The file holds private copies of the generator step (rand_r, ROM 0x800D50E4) and the
+ * bounded random helper.
+ *
+ * ROM: 0x800F34D8 (3568 bytes)
+ */
 #include "pp_rt.h"
 
 static s32 pp_rand_r(u32 seed);
@@ -20,7 +30,7 @@ s32 pp_rand_r(u32 seed)
     }
 }
 
-static /* irand @ 0x00000000 */
+static /* irand: random value in 0..max from the session generator */
 u16 pp_irand(u16 max)
 {
     {

@@ -1,28 +1,21 @@
-/* battle_update.c — image B (ovl2) per-frame weapon projectile update
- * 0x8038E114 (5,196 B). Hand-decompiled from the ROM listing
- * (tools/battle/disasm.py fn 8038E114). Validation: test cases E114_*.
+/*
+ * battle_update — per-frame weapon projectile update and the battle-mode frame update.
  *
- * Walks the active projectile list (head 0x8039A530, records 0x68 B, see
- * battle_weapons.c) once per battle frame:
- *   1. kind-3 (mine) records with +0xC == 0 are "held": glued to the owner's
- *      launch point (per-car-model offsets 0x803943A4[3][model] + weapon table
- *      0x80394B08[3]); the owner's +0x3A4 state machine (1 arm -> 2 held)
- *      creates the two mine objects and drops the mine on the fire button;
- *   2. lifetime +8 -= dt, age +0xC += dt; expired records release their
- *      objects (0x8038E088) and are freed;
- *   3. per-kind motion (velocity +0x14, forward row +0x50, gravity
- *      D_80142764) — kind 0: 1000/s, 1: 2000/s, 2: lob (2.5 g), 3: mine
- *      (g, x0.9 drag), 4: homing (0x8038DDDC, speed -> 100), 6: 800/s^2
- *      thrust, 7: ring (no motion), others: 2000/s;
- *   4. car sweep test (0x8038DA78) and world raycast (0x800ADD58); impacts
- *      bounce (mine/lob), explode (0x8038D798 900-unit radial + 0x800AF06C)
- *      or deal direct damage (0x8038D3A4, x0.35 when deflected) and leave a
- *      HIT_WALL decal (0x800A78BC);
- *   5. kind 7 grows its ring (0x8038D498);
- *   6. object placement by kind (0x8038D328 + 0x8038D200) and the
- *      0x10 -> 0x20 -> 0x40 -> 0 flag phase on +7.
- * Damage magnitudes per kind (s0 in the ROM): 0:400 1:114 2:800 3:960
- * 4:960 6:520 7:66 other:80.
+ * b_8038E114_weapons_update walks the active projectile list (records of 0x68 bytes) once
+ * per battle frame: held mines follow the owner's launch point; lifetimes count down and
+ * expired records release their objects; each kind moves its own way (kinds 0 to 7:
+ * straight shots at 1000 or 2000 units/s, a lob, a mine with drag, homing, thrust, the
+ * expanding ring); a sweep test against cars and a world ray cast then bounce, explode
+ * (900-unit radial damage) or leave a wall decal; objects are placed by kind. Damage per
+ * kind: 400, 114, 800, 960, 960, -, 520, 66, other 80. b_8038FCE0_battle_frame is the
+ * battle-mode (game mode 6) frame update: it moves shell casings, then for each player
+ * runs the status effects, auto-aim, weapon drop, refire timer and firing (creating
+ * projectile records; mines are armed instead), clears the decal list and runs the
+ * projectile update and the smoke trail pass. A private helper restores a car's top-speed
+ * statistics when a boost weapon is dropped.
+ *
+ * ROM: 0x8038E114 (5196 bytes)  b_8038E114_weapons_update
+ * ROM: 0x8038FCE0 (3056 bytes)  b_8038FCE0_battle_frame
  */
 #include "battle.h"
 #include "bx_ext.h"

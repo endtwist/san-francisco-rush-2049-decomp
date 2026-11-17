@@ -1,16 +1,26 @@
-/* game/modes/stunt.c — stunt trick scoring, decompiled from the N64 ROM.
+/*
+ * stunt — stunt trick scoring and two trick detectors, on the RDRAM mirror.
  *
- * stunt_award           0x800C1B60  1188 B  hand (T1)
- * stunt_detect_wheelie  0x800C2004   520 B  hand (T1)  validation: mipsemu diff
- * stunt_detect_endo     0x800C220C   524 B  hand (T1)  validation: mipsemu diff
- * (all three:)
- *   validation: tools/modes/gen_stunt_fixtures.py runs the ROM machine code
- *   (mipsemu.py over a de-swapped RDRAM dump of a live stunt race) on
- *   randomised records; game/modes/test.sh replays every case through
- *   this C and requires the 0x78-byte record + 0x7C-byte detector slice to
- *   match byte-for-byte. Live anchor: write watchpoint on 0x80152040
- *   (SR_BEST, player 0) fired at PC 0x800C1F20 inside this function during
- *   an emulator stunt run (docs/048).
+ * stunt_award (ROM 0x800C1B60) records one trick of the given type for a player in
+ * the 0x78-byte stunt record at 0x80152038 + player * 0x78: it counts the types in the
+ * current combo, raises the multiplier for each new type after the first, and adds the
+ * trick's points (5 for types 0 to 4, 7, 8 and 9, 3 for types 5 and 6, 0 for type 11).
+ * Type 11 (land) closes the combo: it adds the PERFECT bonus (a flip or roll or spin
+ * done alone, or with air time, and with at most 1.0 of wing measure) or the wing
+ * bonus (no wings: +7, partial wings up to 3: +2) and the combo bonus by number of
+ * different types (3 to 10 types: +10, 20, 40, 60, 80, 100, 500, 1000), multiplies the
+ * points by the multiplier when it is at least 2, adds them to the total, updates the best
+ * stunt, moves the combo to the "last" fields and clears the player's trick detector slice.
+ * Trick types are the enum in stunt.h: 0 back flip, 1 front flip, 2 left roll, 3 right
+ * roll, 4 spin, 5 twist, 6 two-wheel, 7 wheelie, 8 endo, 9 air time, 11 land.
+ * stunt_detect_wheelie (0x800C2004) and stunt_detect_endo (0x800C220C) watch the car's
+ * wheel load measures: a wheelie starts when the rear wheels are heavily loaded and the
+ * front ones light, an endo mirrors that, and each pays one award per 0.15 s after
+ * the first 0.25 s once it ends (or the car lands).
+ *
+ * ROM: 0x800C1B60 (1188 bytes)  stunt_award
+ * ROM: 0x800C2004 (520 bytes)  stunt_detect_wheelie
+ * ROM: 0x800C220C (524 bytes)  stunt_detect_endo
  */
 #include "stunt.h"
 

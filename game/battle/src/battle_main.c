@@ -1,6 +1,22 @@
-/* battle_main.c — battle functions that live in the MAIN image (not image B).
- * Hand-decompiled from the ROM listing (tools/battle/disasm.py fn <addr>
- * --rdram <battle dump>). Validation: game/battle/test cases.
+/*
+ * battle_main — battle object handlers that live in the main image: pickups and mines.
+ *
+ * b_8010D3C0_pickup is the pickup object handler (0x70-byte records, e.g. the 16
+ * battle pickups): untouched it only bumps a counter and updates the model; touched it
+ * gives the toucher a weapon by type (350 to 360: weapons 0 to 7 with ammo 20, 100,
+ * 20, 3, 3, 5, 20, 5; 353 health 800; 354 armour; 359 shield bubble), after the
+ * feedback call. b_8010C7F4_mine_trigger is the contact-mine trigger on an object.
+ * b_80390D38_health_respawn and b_80390B10_shield_respawn respawn the health and shield
+ * pickups after a random delay. b_80390F60_pickups_frame is the per-frame pickup and armour
+ * pass (called after battle_frame in battle mode) and b_8039133C_pickup_setup builds the
+ * pickup table from the object list entries flagged 0x20.
+ *
+ * ROM: 0x8010D3C0 (704 bytes)  b_8010D3C0_pickup
+ * ROM: 0x8010C7F4 (384 bytes)  b_8010C7F4_mine_trigger
+ * ROM: 0x80390D38 (552 bytes)  b_80390D38_health_respawn
+ * ROM: 0x80390B10 (552 bytes)  b_80390B10_shield_respawn
+ * ROM: 0x80390F60 (988 bytes)  b_80390F60_pickups_frame
+ * ROM: 0x8039133C (340 bytes)  b_8039133C_pickup_setup
  */
 #include "battle.h"
 #include "bx_ext.h"

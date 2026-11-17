@@ -1,10 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : stunt_award
- *   ROM addr : 0x800C1B60   size: 1188 bytes   image: game (0x80086A50)
- *   subsystem: modes
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_camera_scene_manager/group.c (byte-matched; lock src/blob/groups/frontier_camera_scene_manager/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/modes/stunt_award.c (see docs/058). */
+/*
+ * stunt_award — scores one stunt trick for a player.
+ *
+ * Arguments: player, trick type (code) and a third value only used as scratch. Marks the
+ * player's record active, stamps the time and counts the trick in the combo; each new
+ * type after the first raises the multiplier. It adds the trick's points (5 for types 0
+ * to 4, 7, 8 and 9, 3 for types 5 and 6, 0 for type 11). Type 11 (land) closes the
+ * combo: it adds the PERFECT or wing bonus and the combo-size bonus (3 or more
+ * different types), multiplies the points by the multiplier when it is at least 2,
+ * adds them to the total and the best stunt, copies the combo into the "last" fields
+ * and clears the counters and the player's trick detector slice (flags set to
+ * 0x15000000).
+ *
+ * ROM: 0x800C1B60 (1188 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_stunt_award(s32 idx, s32 code, s32 hits);

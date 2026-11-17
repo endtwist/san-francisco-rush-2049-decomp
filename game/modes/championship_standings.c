@@ -1,10 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : championship_standings
- *   ROM addr : 0x800DC248   size: 432 bytes   image: game (0x80086A50)
- *   subsystem: game_loop
- *   source   : SFRush2049-decomp/src/blob/groups/championship_standings/group.c (byte-matched; lock src/blob/groups/championship_standings/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/modes/championship_standings.c (see docs/058). */
+/*
+ * championship_standings — decodes an entered code string into the code bit buffer and checks its checksum.
+ *
+ * Despite its name it has nothing to do with standings. It clears the bit buffer
+ * (0x8012E618, length 0x801170E8), then turns each character of `str` into 5 bits through
+ * the table at 0x80116FE8 and appends them (code_bits_write); a character that is not in
+ * the table, or a string longer than the buffer, returns 0. It then sums the data bits
+ * folded to the checksum width (code_bits_checksum) and compares that with the checksum
+ * bits stored at the end of the code; returns 1 when they match, otherwise 0. The file holds
+ * private copies of code_bits_checksum (ROM 0x800DC120) and code_bits_write (0x800DC1AC).
+ *
+ * ROM: 0x800DC248 (432 bytes)  championship_standings
+ * ROM: 0x800DC120 (140 bytes)  code_bits_checksum
+ * ROM: 0x800DC1AC (156 bytes)  code_bits_write
+ */
 #include "pp_rt.h"
 
 s32 pp_championship_standings(u32 str);
