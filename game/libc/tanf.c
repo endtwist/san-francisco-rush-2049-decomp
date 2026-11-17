@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : tanf
- *   ROM addr : 0x800A557C   size: 456 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800A557C.c (byte-matched; lock src/blob/func_800A557C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/libc/tanf.c (see docs/058). */
+/*
+ * tanf — libm tangent of a float.
+ *
+ * Returns 0 when |x| exceeds the limit at 0x80123B98. Otherwise it reduces x by the
+ * nearest multiple n of pi/2 (the multiplier and the two-part pi/2 constants are at
+ * 0x80123B9C..0x80123BA4, with n taken with modff and rounded away from zero at
+ * 0.5) and evaluates a rational approximation xnum / xden on the remainder; for an odd n it
+ * returns -xden / xnum. A remainder below the constant at 0x80123BA8 uses xden = 1.
+ *
+ * ROM: 0x800A557C (456 bytes)
+ */
 #include "pp_rt.h"
 
 f32 pp_tanf(f32 x);
 
-/* tanf @ 0x800A557C: mechanically ported by port.py */
+/* tanf @ 0x800A557C */
 f32 pp_tanf(f32 x)
 {
     PP_FRAME(_fp, 8);

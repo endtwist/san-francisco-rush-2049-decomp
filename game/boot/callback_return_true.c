@@ -9,7 +9,7 @@
 
 s32 pp_callback_return_true(s32 arg0);
 
-/* callback_return_true @ 0x80100D24: mechanically ported by port.py */
+/* callback_return_true @ 0x80100D24 */
 s32 pp_callback_return_true(s32 arg0)
 {
     {

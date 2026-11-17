@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : interpolate
- *   ROM addr : 0x800CFDEC   size: 136 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/groups/View3Cam/group.c (byte-matched; lock src/blob/groups/View3Cam/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/interpolate.c (see docs/058). */
+/*
+ * interpolate — linear blend of two float arrays by a parameter inside a range.
+ *
+ * Computes k = (t - lo) / (hi - lo) (k = hi - lo when the range is empty, so a zero
+ * range gives k = 0), then writes out[i] = a[i] + (b[i] - a[i]) * k for n floats.
+ * t is not clamped.
+ *
+ * ROM: 0x800CFDEC (136 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_interpolate(u32 a, u32 b, s16 n, f32 lo, f32 hi, f32 t, u32 out);
 
-/* interpolate @ 0x800CFDEC: mechanically ported by port.py */
+/* interpolate @ 0x800CFDEC */
 void pp_interpolate(u32 a, u32 b, s16 n, f32 lo, f32 hi, f32 t, u32 out)
 {
     {

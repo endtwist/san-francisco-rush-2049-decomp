@@ -1,17 +1,25 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : quat_slerp
- *   ROM addr : 0x800BFD8C   size: 852 bytes   image: game (0x80086A50)
- *   subsystem: objects
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_particle_knot/group.c (byte-matched; lock src/blob/groups/frontier_particle_knot/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/quat_slerp.c (see docs/058). */
+/*
+ * quat_slerp — spherical interpolation between two quaternions.
+ *
+ * Writes the quaternion at fraction `frac` between q1 and q2 into qr. A fraction
+ * below 0.001 copies q1 and above 0.999 copies q2. The dot product is taken with q2
+ * negated if it is negative (shortest path). Above a dot product of 0.98 it falls back
+ * to a component-wise linear blend that wraps differences by +/-2; otherwise
+ * it is the usual sin((1 - t) theta) / sin(theta) blend.
+ * The file also holds a private copy of asin_acos_kernel (ROM 0x8009C3F8) and an
+ * acos wrapper (ROM 0x800BFD68, asin_acos_kernel(x, 1)).
+ *
+ * ROM: 0x800BFD8C (852 bytes)  quat_slerp
+ * ROM: 0x8009C3F8 (452 bytes)  asin_acos_kernel
+ * ROM: 0x800BFD68 (36 bytes)  acos
+ */
 #include "pp_rt.h"
 
 static f32 pp_asin_acos_kernel(f32 x, s32 flag);
 static f32 pp_select_screen_update(f32 input);
 void pp_quat_slerp(f32 frac, u32 q1, u32 q2, u32 qr);
 
-static /* asin_acos_kernel @ 0x8009C3F8: mechanically ported by port.py */
+static /* asin_acos_kernel @ 0x8009C3F8 */
 f32 pp_asin_acos_kernel(f32 x, s32 flag)
 {
     {
@@ -68,7 +76,7 @@ f32 pp_asin_acos_kernel(f32 x, s32 flag)
     }
 }
 
-static /* select_screen_update @ 0x800BFD68: mechanically ported by port.py */
+static /* acos of the dot product, 0x800BFD68: asin_acos_kernel(input, 1) */
 f32 pp_select_screen_update(f32 input)
 {
     {
@@ -76,7 +84,7 @@ f32 pp_select_screen_update(f32 input)
     }
 }
 
-/* quat_slerp @ 0x800BFD8C: mechanically ported by port.py */
+/* quat_slerp @ 0x800BFD8C */
 void pp_quat_slerp(f32 frac, u32 q1, u32 q2, u32 qr)
 {
     {

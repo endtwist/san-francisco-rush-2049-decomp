@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : vec3_inv_len
- *   ROM addr : 0x8008B424   size: 80 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/func_8008B424.c (byte-matched; lock src/blob/func_8008B424.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/vec3_inv_len.c (see docs/058). */
+/*
+ * vec3_inv_len — reciprocal length of a 3D float vector.
+ *
+ * Returns 1 / sqrt(x^2 + y^2 + z^2) with the sum floored at the constant at
+ * 0x80123888, so a zero vector does not divide by zero.
+ *
+ * ROM: 0x8008B424 (80 bytes)
+ */
 #include "pp_rt.h"
 
 f32 pp_vec3_inv_len(u32 v);
 
-/* vec3_inv_len @ 0x8008B424: mechanically ported by port.py */
+/* vec3_inv_len @ 0x8008B424 */
 f32 pp_vec3_inv_len(u32 v)
 {
     {

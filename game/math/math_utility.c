@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : math_utility
- *   ROM addr : 0x8008D6B0   size: 76 bytes   image: game (0x80086A50)
- *   subsystem: objects
- *   source   : SFRush2049-decomp/src/blob/math_utility.c (byte-matched; lock src/blob/math_utility.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/math_utility.c (see docs/058). */
+/*
+ * math_utility — copies nine floats (a 3x3 matrix) from arg0 to arg1.
+ *
+ * A plain copy of a 3x3 float matrix (nine floats), with no arithmetic. The name does
+ * not describe it.
+ *
+ * ROM: 0x8008D6B0 (76 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_math_utility(u32 arg0, u32 arg1);
 
-/* math_utility @ 0x8008D6B0: mechanically ported by port.py */
+/* math_utility @ 0x8008D6B0 */
 void pp_math_utility(u32 arg0, u32 arg1)
 {
     {

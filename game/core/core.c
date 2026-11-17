@@ -1,5 +1,17 @@
-/* game/core/core.c — RDRAM mirror, dump loader, ROM image, test helpers.
- * API + contracts: core.h. Validation: core/test_core.c (run by core/test.sh). */
+/*
+ * core — RDRAM mirror, dump loader, ROM image and resources folder of the host layer.
+ *
+ * Implements the API in core.h: allocation of the 8 MB big-endian RDRAM mirror and the
+ * typed read and write accessors over it (with bounds aborts), word de-swapping and
+ * byte-order detection of dumps, fixture and slice load/save, the ROM image and its
+ * byte accessors, the resources folder (manifest open, lookup of entries by ROM address
+ * or name, reads) with the cartridge read log, and the GC_STUB hit counters. On POSIX
+ * hosts it also provides the code guard: with RUSH_GUARD_CODE set it write-protects the
+ * mirror's code pages and a SIGSEGV/SIGBUS handler reports stores into them (disabled
+ * on Windows).
+ *
+ * ROM: none (C helper)
+ */
 #ifndef _DEFAULT_SOURCE
 #define _DEFAULT_SOURCE 1   /* MAP_ANON, sigaction on glibc under -std=c11 */
 #endif

@@ -8,7 +8,7 @@
 
 s32 pp_osGetThreadId(u32 thread);
 
-/* osPfsReAllocate @ 0x8000BE50: mechanically ported by port.py */
+/* osPfsReAllocate @ 0x8000BE50 */
 s32 pp_osGetThreadId(u32 thread)
 {
     {

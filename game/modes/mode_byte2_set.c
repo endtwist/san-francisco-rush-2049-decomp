@@ -12,7 +12,7 @@ static u32 pp_slot_value_get(s32 index);
 static void pp_sound_update_channel(s32 force);
 void pp_mode_byte2_set(s16 a);
 
-static /* res_debug_hook @ 0x80096288: mechanically ported by port.py */
+static /* res_debug_hook @ 0x80096288 */
 void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2)
 {
     {
@@ -40,7 +40,7 @@ void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2)
     }
 }
 
-static /* slot_value_get @ 0x80096298: mechanically ported by port.py */
+static /* slot_value_get @ 0x80096298 */
 u32 pp_slot_value_get(s32 index)
 {
     {
@@ -49,7 +49,7 @@ u32 pp_slot_value_get(s32 index)
     }
 }
 
-static /* sound_update_channel @ 0x800B3D18: mechanically ported by port.py */
+static /* sound_update_channel @ 0x800B3D18 */
 void pp_sound_update_channel(s32 force)
 {
     {
@@ -93,7 +93,7 @@ void pp_sound_update_channel(s32 force)
     }
 }
 
-/* mode_byte2_set @ 0x800ED7B4: mechanically ported by port.py */
+/* mode_byte2_set @ 0x800ED7B4 */
 void pp_mode_byte2_set(s16 a)
 {
     {

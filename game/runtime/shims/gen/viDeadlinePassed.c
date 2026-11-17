@@ -8,7 +8,7 @@
 
 s32 pp_viDeadlinePassed(void);
 
-/* viDeadlinePassed @ 0x800015BC: mechanically ported by port.py */
+/* viDeadlinePassed @ 0x800015BC */
 s32 pp_viDeadlinePassed(void)
 {
     {

@@ -10,7 +10,7 @@
 static s32 pp_code_bits_checksum(void);
 void pp_tournament_trophy_award(u32 out);
 
-static /* code_bits_checksum @ 0x800DC120: mechanically ported by port.py */
+static /* code_bits_checksum @ 0x800DC120 */
 s32 pp_code_bits_checksum(void)
 {
     {
@@ -37,7 +37,7 @@ s32 pp_code_bits_checksum(void)
     }
 }
 
-/* tournament_trophy_award @ 0x800DC3F8: mechanically ported by port.py */
+/* tournament_trophy_award @ 0x800DC3F8 */
 void pp_tournament_trophy_award(u32 out)
 {
     {

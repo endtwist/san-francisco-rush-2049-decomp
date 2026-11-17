@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : atanf
- *   ROM addr : 0x8008C720   size: 72 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_8008C720.c (byte-matched; lock src/blob/func_8008C720.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/atanf.c (see docs/058). */
+/*
+ * atanf — arctangent of a float (libm atanf).
+ *
+ * Odd function: for a positive argument it returns atanf_pos(x), otherwise
+ * -atanf_pos(-x).
+ *
+ * ROM: 0x8008C720 (72 bytes)
+ */
 #include "pp_rt.h"
 
 f32 pp_atanf(f32 arg0);
 
-/* atanf @ 0x8008C720: mechanically ported by port.py */
+/* atanf @ 0x8008C720 */
 f32 pp_atanf(f32 arg0)
 {
     {

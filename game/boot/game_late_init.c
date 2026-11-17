@@ -9,7 +9,7 @@
 
 void pp_game_late_init(void);
 
-/* game_late_init @ 0x800EEA7C: mechanically ported by port.py */
+/* game_late_init @ 0x800EEA7C */
 void pp_game_late_init(void)
 {
     {

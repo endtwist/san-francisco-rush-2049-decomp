@@ -8,7 +8,7 @@
 
 void pp_osScAddClient(u32 scheduler, u32 client, u32 queue);
 
-/* osScAddClient @ 0x800005D4: mechanically ported by port.py */
+/* osScAddClient @ 0x800005D4 */
 void pp_osScAddClient(u32 scheduler, u32 client, u32 queue)
 {
     {

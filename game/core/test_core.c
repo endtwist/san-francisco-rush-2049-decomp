@@ -1,13 +1,16 @@
-/* game/core/test_core.c — validation of the platform shim.
- *   - typed accessors / endianness / KSEG mapping (synthetic)
- *   - word-swap de-swap + dump byte-order autodetect (synthetic files in both
- *     orders, plus the real dumps when present)
- *   - GCFX fixture round trip
- *   - os* shims: queue FIFO/jam/full/empty semantics, event + VI retrace
- *     delivery, osGetCount clock, PI DMA from a mapped file and from the ROM
- *   - ground truth (SKIP if files missing): ROM header, ROM[0x1000] boot code
- *     == RDRAM 0x80000400 in a de-swapped dump, and the 0x800992AC thread
- *     record (docs/041 verdict) in both race and car-select dumps. */
+/*
+ * test_core — tests of the host platform layer.
+ *
+ * Covers typed accessors, endianness and the KSEG mapping on synthetic data; dump
+ * de-swapping and byte-order detection on synthetic files in both orders (and on the
+ * real dumps when present); the fixture round trip; the os* shims (queue FIFO, jam, full
+ * and empty behaviour, event and VI retrace delivery, osGetCount, PI DMA from a mapped
+ * file and from the ROM); the GC_STUB counters; the resources-folder manifest, named
+ * cartridge reads, loud misses and the code guard. Checks against real files are
+ * skipped when the files are missing.
+ *
+ * ROM: none (C helper)
+ */
 #include "core.h"
 
 #include <stdio.h>

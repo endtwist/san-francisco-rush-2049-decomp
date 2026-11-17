@@ -1,9 +1,15 @@
 /*
- * race_finish — the finish display: one text line per car.
+ * race_finish — draws the "place/total" position counter for each car.
  *
- * Draws one text line per tracked car, in the car's colour, using the text
- * helpers. Returns 1 and draws nothing in attract mode or when fewer than two cars
- * are in the race.
+ * Despite its name it is a position display for the whole race, not a finish handler. For each tracked car
+ * (race_car_tracked) whose place is not locked it draws three characters: the car's
+ * place as a digit (place + '1'), a "/" and the entrant count (the s16 at 0x801543CA,
+ * plus '0'), for example "2/4". The first digit is drawn in the car's colour (table
+ * at 0x80116168, 4 bytes per car) and the others in colour 1, each twice: first a
+ * shadow at +1,+1 in colour 0. The font is 8 for one car and 5 for more (the last
+ * character 5 or 6). Positions come from the layout table at 0x80115CA8. It always
+ * returns 1, and draws nothing in attract mode (game state bit 8), with fewer than
+ * two entrants, in game mode 1, or while the byte at 0x8016137C is 0.
  *
  * ROM: 0x80107AF4 (1000 bytes)
  */

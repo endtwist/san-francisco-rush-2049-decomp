@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : strstr
- *   ROM addr : 0x800A464C   size: 128 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800A464C.c (byte-matched; lock src/blob/func_800A464C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/libc/strstr.c (see docs/058). */
+/*
+ * strstr — C library strstr.
+ *
+ * Returns the first position in the string arg0 where the string arg1 occurs, or 0.
+ * An empty arg1 matches at arg0; an empty arg0 matches only an empty arg1.
+ *
+ * ROM: 0x800A464C (128 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_strstr(u32 arg0, u32 arg1);
 
-/* strstr @ 0x800A464C: mechanically ported by port.py */
+/* strstr @ 0x800A464C */
 u32 pp_strstr(u32 arg0, u32 arg1)
 {
     {

@@ -10,7 +10,7 @@
 static s32 pp_Hidden(u32 blt, s32 hide);
 s32 pp_state_update_global(u32 blt);
 
-static /* Hidden @ 0x00000000: mechanically ported by port.py */
+static /* Hidden @ 0x00000000 */
 s32 pp_Hidden(u32 blt, s32 hide)
 {
     {
@@ -23,7 +23,7 @@ s32 pp_Hidden(u32 blt, s32 hide)
     }
 }
 
-/* state_update_global @ 0x8010B560: mechanically ported by port.py */
+/* state_update_global @ 0x8010B560 */
 s32 pp_state_update_global(u32 blt)
 {
     {

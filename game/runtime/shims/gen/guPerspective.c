@@ -9,7 +9,7 @@
 static void pp_guPerspectiveF(u32 mf, u32 perspNorm, f32 fovy, f32 aspect, f32 near, f32 far, f32 scale);
 void pp_guPerspective(u32 m, u32 perspNorm, f32 fovy, f32 aspect, f32 near, f32 far, f32 scale);
 
-static /* guPerspectiveF @ 0x80008C20: mechanically ported by port.py */
+static /* guPerspectiveF @ 0x80008C20 */
 void pp_guPerspectiveF(u32 mf, u32 perspNorm, f32 fovy, f32 aspect, f32 near, f32 far, f32 scale)
 {
     {
@@ -44,7 +44,7 @@ void pp_guPerspectiveF(u32 mf, u32 perspNorm, f32 fovy, f32 aspect, f32 near, f3
     }
 }
 
-/* guPerspective @ 0x80008E50: mechanically ported by port.py */
+/* guPerspective @ 0x80008E50 */
 void pp_guPerspective(u32 m, u32 perspNorm, f32 fovy, f32 aspect, f32 near, f32 far, f32 scale)
 {
     PP_FRAME(_fp, 64);

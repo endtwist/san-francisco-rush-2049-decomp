@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : vec3_mul_mat3_signed
- *   ROM addr : 0x8008C544   size: 156 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_8008C544.c (byte-matched; lock src/blob/func_8008C544.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/vec3_mul_mat3_signed.c (see docs/058). */
+/*
+ * vec3_mul_mat3_signed — row vector times a 3x3 matrix with sign flips.
+ *
+ * Like vec3_mul_mat3, but the terms carry signs: result x = v0*m00 - v1*m10 - v2*m20,
+ * result y = -v0*m01 + v1*m11 + v2*m21 and result z = -v0*m02 + v1*m12 + v2*m22.
+ *
+ * ROM: 0x8008C544 (156 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_vec3_mul_mat3_signed(u32 v, u32 out, u32 m);
 
-/* vec3_mul_mat3_signed @ 0x8008C544: mechanically ported by port.py */
+/* vec3_mul_mat3_signed @ 0x8008C544 */
 void pp_vec3_mul_mat3_signed(u32 v, u32 out, u32 m)
 {
     {

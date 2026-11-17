@@ -11,7 +11,7 @@ static s32 pp_rand_r(u32 seed);
 static u16 pp_irand(u16 max);
 void pp_net_session_update(void);
 
-static /* rand_r @ 0x800D50E4: mechanically ported by port.py */
+static /* rand_r @ 0x800D50E4 */
 s32 pp_rand_r(u32 seed)
 {
     {
@@ -20,7 +20,7 @@ s32 pp_rand_r(u32 seed)
     }
 }
 
-static /* irand @ 0x00000000: mechanically ported by port.py */
+static /* irand @ 0x00000000 */
 u16 pp_irand(u16 max)
 {
     {
@@ -28,7 +28,7 @@ u16 pp_irand(u16 max)
     }
 }
 
-/* net_session_update @ 0x800F34D8: mechanically ported by port.py */
+/* net_session_update @ 0x800F34D8 */
 void pp_net_session_update(void)
 {
     PP_FRAME(_fp, 32);

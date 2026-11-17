@@ -10,7 +10,7 @@
 static void pp_frame_callbacks_init(void);
 void pp_frame_callback_add(s32 arg0);
 
-static /* frame_callbacks_init @ 0x800B73E4: mechanically ported by port.py */
+static /* frame_callbacks_init @ 0x800B73E4 */
 void pp_frame_callbacks_init(void)
 {
     {
@@ -24,7 +24,7 @@ void pp_frame_callbacks_init(void)
     }
 }
 
-/* frame_callback_add @ 0x800B7438: mechanically ported by port.py */
+/* frame_callback_add @ 0x800B7438 */
 void pp_frame_callback_add(s32 arg0)
 {
     {

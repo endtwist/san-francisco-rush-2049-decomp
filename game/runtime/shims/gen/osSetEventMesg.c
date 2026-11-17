@@ -8,7 +8,7 @@
 
 void pp_osSetEventMesg(u32 event, u32 mq, u32 msg);
 
-/* osSetEventMesgAlt @ 0x80006E10: mechanically ported by port.py */
+/* osSetEventMesgAlt @ 0x80006E10 */
 void pp_osSetEventMesg(u32 event, u32 mq, u32 msg)
 {
     {

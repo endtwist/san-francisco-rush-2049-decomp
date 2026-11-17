@@ -1,11 +1,13 @@
 /*
- * place_cars_in_order — end-of-race stats commit for each local player.
+ * place_cars_in_order — adds the distance each local player drove to the track's distance statistics.
  *
- * The name is historical: the function does not place cars. For each local
- * player (num_humans) it sets the player's handle if unset, adds a float from the
- * race record into a stats word of the player and of the track's row in the
- * stats table at 0x80150F88, then commits the profile (profile_stats_commit). It
- * returns early when the player's resource is not loaded.
+ * Despite its name it does not place cars. For each local player (num_humans) it sets
+ * the player's handle if unset, adds the race record's distance field (record + 264)
+ * divided by 528 to the distance word (offset 88 of a 96-byte track block) in the
+ * player's profile data and in the global table at 0x80150F88, and then commits the
+ * profile (profile_stats_commit). When the byte at 0x80152570 is set, the track and
+ * commit indices are shifted by 6 and 19. It returns early when the player's
+ * resource is not loaded.
  *
  * ROM: 0x800F54C0 (544 bytes)
  */

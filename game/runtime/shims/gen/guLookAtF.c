@@ -8,7 +8,7 @@
 
 void pp_guLookAtF(u32 mf, f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32 yAt, f32 zAt, f32 xUp, f32 yUp, f32 zUp);
 
-/* guLookAtF @ 0x80008EB0: mechanically ported by port.py */
+/* guLookAtF @ 0x80008EB0 */
 void pp_guLookAtF(u32 mf, f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32 yAt, f32 zAt, f32 xUp, f32 yUp, f32 zUp)
 {
     {

@@ -1,39 +1,25 @@
-/* game/crash/crash_detect.c — hand decompilation of the crash detection 0x800E0B20
- * (ROM 0x800E0B20..0x800E114B, 1580 bytes; no decomp name), docs/078.
+/*
+ * crash_detect — per-car crash detection, run after the physics step.
  *
- *   void crash_detect(u32 car)
+ * Called once per car; slot = s16 car+0x7C6, rec = player record 0x80152818 + slot * 0x3B8.
+ * Does nothing while s8 rec+0x359 is set (car finished or out). Then:
+ * 1. Wheel load levels: each wheel's value at car+0x5DC + 4w is compared with three
+ *    tuning floats (0x80124394, 0x80124398, 0x8012439C); s8 car+0x642 = highest level
+ *    reached (0..3), s16 car+0x644 = mask of wheels that raised it.
+ * 2. Body impact: the body speed |car+0x10| is reduced when 3 or 4 of the corner
+ *    vectors (car+0x64, +0x70, +0x7C, +0x88) are long (tuning floats at 0x801243A0..0x801243A8).
+ * 3. Outside game mode 6 it sets the crash byte car+0x640 = 1 when that speed
+ *    exceeds the limit at car+0x63C, the forward speed car+0x3F0 exceeds 400, or the
+ *    spin rate car+0x50 is beyond +/-10. A human car (car+0x7CC == 2) is exempt while
+ *    s8 0x80142B00 is set.
+ * 4. Roof: car+0x641 = 0; when one of four corner heights (car+0xE0, +0xEC, +0xC8,
+ *    +0xD4) is below -700, a roof score of 1..3 is built from car+0x5EC..0x5F8 and, for
+ *    slow, near-stationary or upside-down cars (thresholds 5, 40, 100 with the tuning
+ *    floats 0x801243AC and 0x801243B0), the car crashes and car+0x641 may be set.
+ *    In game modes 4 and 6 a first crash also calls the overlay function 0x803914B4.
  *
- * Called by the per-car physics step 0x800E3724 right after the physics pipeline
- * 0x800E2A64. slot = s16 car+0x7C6, rec = 0x80152818 + slot * 0x3B8. Nothing happens
- * while s8 rec+0x359 != 0 (finished / out of the race).
- *
- * 1. Wheel load levels: for each wheel w = 0..3, f = car+0x5DC + 4w against the three
- *    tuning floats K3 = [0x8012439C] > K2 = [0x80124398] > K1 = [0x80124394]:
- *    K3 < f and level < 3 -> level 3; else K2 < f and level < 2 -> level 2; else
- *    K1 < f and level <= 0 -> level 1; the wheel's bit (1 << w) is set in the mask
- *    whenever the level is raised. s16 car+0x644 = mask, s8 car+0x642 = level.
- * 2. Body impact: m = |car+0x10| (0x8008B3C8). When car+0x63C < m: the corner
- *    vectors car+0x64 / +0x70 / +0x7C / +0x88 whose |v| exceeds car+0x63C *
- *    [0x801243A0] are counted and summed (s); 4 such corners: m -= s * [0x801243A4],
- *    3: m -= s * [0x801243A8].
- * 3. Crash byte car+0x640 = 1 (unless already set; a human car (s8 car+0x7CC == 2)
- *    only while s8 0x80142B00 == 0) when, outside game mode 6 (s32 0x8014A110):
- *    car+0x63C < m, or the speed car+0x3F0 > 400, or car+0x50 > 10 or < -10.
- * 4. Roof: car+0x641 = 0. If any of car+0xE0 / +0xEC / +0xC8 / +0xD4 is below -700,
- *    r = 1, +1 when both car+0x5F0 and +0x5F4 are in (3, 5), +1 when both +0x5EC and
- *    +0x5F8 are; else r = 0. Then (each "crash" = if car+0x640 == 0: in game modes 6
- *    and 4 the loaded overlay's 0x803914B4(slot, slot, -1) first, car+0x640 = 1):
- *      r > 0 and car+0x2FC < [0x801243AC] and speed < 5:  crash, return
- *               (car+0x640 already set: return);
- *      r >= 2 and speed < 40:                               crash, return
- *               (already set: return);
- *      r >= 2 and car+0x2FC < [0x801243B0]: speed < 100 -> crash; then (in every
- *               sub-case, also when already set or speed >= 100) car+0x641 = 1.
- * Floats 400, 10, -10, -700, 3, 5, 1, 2, 40, 100 are lui immediates; the tuning
- * values are read from the mirror where the ROM reads them. The slot passed to
- * 0x803914B4 is the s16 slot narrowed to s8 (sll/sra 24), twice. The ROM spills the
- * car pointer into its caller's home slot (entry sp+0) around its calls; not
- * mirrored (docs/067 sec. 2). */
+ * ROM: 0x800E0B20 (1580 bytes)
+ */
 #include "crash/crash.h"
 
 #define G_MODE   0x8014A110u

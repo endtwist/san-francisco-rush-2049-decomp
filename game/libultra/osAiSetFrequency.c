@@ -1,26 +1,23 @@
-/* game/libultra/osAiSetFrequency.c — HAND decompilation (libultra, AI).
- *   function : osAiSetFrequency   ROM addr 0x8000BF00   size 0x144
- *   why      : the first stub the boot reaches once the MusyX start-up runs (sndInit ->
- *              hw_ai_init -> osAiSetFrequency(22047), docs/063 sec. 11). Written from the
- *              disassembly (tools/playable/mdis.py 0x8000BF00 fn).
- *   what     : f = (f32)osViClock (s32 0x8002C368) / (f32)(u32)freq + 0.5f (single precision; the
- *              unsigned freq is cvt.s.w + 2^32 when negative); dacRate = IDO float->unsigned of f
- *              (round-to-zero, pp_f2i_u32); dacRate < 0x84 -> return -1 (nothing written);
- *              bitRate = (u8)(dacRate / 66), at most 16; AI_DACRATE (0xA4500010) = dacRate - 1,
- *              AI_BITRATE (0xA4500014) = bitRate - 1; return osViClock / dacRate (signed div).
- *   host     : class h for the two AI registers only: they go to host variables (the host AI is
- *              the mixer + CoreAudio output, docs/063 sec. 5; mipsi drops KSEG1 stores, so the
- *              oracle compares the return value and RDRAM, which the ROM leaves unchanged).
+/*
+ * osAiSetFrequency — libultra osAiSetFrequency, programs the audio interface sample rate.
+ *
+ * Computes dacRate = round(osViClock / frequency) (single precision, the unsigned
+ * frequency converted through float; osViClock is the word at 0x8002C368) and returns -1
+ * without writing anything when dacRate is below 0x84. Otherwise bitRate is dacRate / 66
+ * capped at 16; AI_DACRATE (0xA4500010) is set to dacRate - 1 and AI_BITRATE
+ * (0xA4500014) to bitRate - 1, and it returns osViClock / dacRate, the actual rate.
+ * In the port the two registers are the host variables gc_ai_dacrate and gc_ai_bitrate.
+ *
+ * ROM: 0x8000BF00 (324 bytes)
  */
 #include "pp_rt.h"
 
 u32 gc_ai_dacrate = 0, gc_ai_bitrate = 0;   /* host AI_DACRATE / AI_BITRATE */
 
-/* oracle hook (batch 16 lane A, docs/119): the ROM's two AI register stores, reported to the evidence
- * oracle's mmiolog= (game/runtime/oracle.c defines the strong symbol); a no-op everywhere else */
+/* Reports the two AI register stores to the validation oracle's MMIO log (oracle.c
+ * defines the real function); a no-op in every other build. */
 __attribute__((weak)) void pp_mmio_note(u32 vaddr, u32 v) { (void)vaddr; (void)v; }
 
-/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 s32 pp_osAiSetFrequency(u32 frequency)
 {
     s32 clock = pp_ld_s32(0x8002C368u);

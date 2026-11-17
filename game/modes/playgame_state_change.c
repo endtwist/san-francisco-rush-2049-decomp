@@ -39,7 +39,7 @@ static void pp_speed_set(f32 blend, f32 amount, s8 first, s8 second);
 static s32 pp_text_font_set(s32 selection);
 void pp_playgame_state_change(void);
 
-static /* PrevMaxPath @ 0x800A11E4: mechanically ported by port.py */
+static /* PrevMaxPath @ 0x800A11E4 */
 void pp_game_load_overlay(u32 dst, u32 dst_end, u32 clear_start, u32 clear_end, u32 loaded, u32 rom)
 {
     {
@@ -55,7 +55,7 @@ void pp_game_load_overlay(u32 dst, u32 dst_end, u32 clear_start, u32 clear_end, 
     }
 }
 
-static /* InitMaxPath @ 0x800A1244: mechanically ported by port.py */
+static /* InitMaxPath @ 0x800A1244 */
 void pp_overlay_b_load(void)
 {
     {
@@ -63,7 +63,7 @@ void pp_overlay_b_load(void)
     }
 }
 
-static /* display_enable @ 0x800C8FA4: mechanically ported by port.py */
+static /* display_enable @ 0x800C8FA4 */
 void pp_display_enable(s32 arg0)
 {
     {
@@ -97,7 +97,7 @@ void pp_display_enable(s32 arg0)
     }
 }
 
-static /* res_debug_hook @ 0x80096288: mechanically ported by port.py */
+static /* res_debug_hook @ 0x80096288 */
 void pp_res_debug_hook(s32 a, s32 b, s32 c)
 {
     {
@@ -108,7 +108,7 @@ void pp_res_debug_hook(s32 a, s32 b, s32 c)
     }
 }
 
-static /* sound_update_channel @ 0x800B3D18: mechanically ported by port.py */
+static /* sound_update_channel @ 0x800B3D18 */
 void pp_sound_update_channel(s32 force)
 {
     {
@@ -159,7 +159,7 @@ void pp_sound_update_channel(s32 force)
     }
 }
 
-static /* res_slot_find @ 0x80097694: mechanically ported by port.py */
+static /* res_slot_find @ 0x80097694 */
 s32 pp_res_slot_find(s32 arg0, s8 arg1)
 {
     {
@@ -175,7 +175,7 @@ s32 pp_res_slot_find(s32 arg0, s8 arg1)
     }
 }
 
-static /* audio_frame_sync @ 0x80097798: mechanically ported by port.py */
+static /* audio_frame_sync @ 0x80097798 */
 s32 pp_res_request(s32 kind, s32 skip, s32 async, s32 flag, u32 buf)
 {
     PP_FRAME(_fp, 8);
@@ -234,7 +234,7 @@ done:
     }
 }
 
-static /* speed_set @ 0x800C9210: mechanically ported by port.py */
+static /* speed_set @ 0x800C9210 */
 void pp_speed_set(f32 blend, f32 amount, s8 first, s8 second)
 {
     {
@@ -274,7 +274,7 @@ void pp_speed_set(f32 blend, f32 amount, s8 first, s8 second)
     }
 }
 
-static /* slot_state_setup @ 0x800B4200: mechanically ported by port.py */
+static /* slot_state_setup @ 0x800B4200 */
 s32 pp_text_font_set(s32 selection)
 {
     {
@@ -313,7 +313,7 @@ s32 pp_text_font_set(s32 selection)
     }
 }
 
-/* playgame_state_change @ 0x800CA3B4: mechanically ported by port.py */
+/* playgame_state_change @ 0x800CA3B4 */
 void pp_playgame_state_change(void)
 {
     {

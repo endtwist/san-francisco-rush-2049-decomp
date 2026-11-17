@@ -1,8 +1,16 @@
 /*
- * countdown_handler — draws the pre-race countdown text.
+ * countdown_handler — scrolls a message across the screen for the first player whose controller is not connected.
  *
- * Formats the countdown text with sprintf and draws it with the text helpers,
- * setting the font and colour first; text_width measures the result.
+ * Not a countdown. Each frame it scans the local players (one when game_mode is 2,
+ * otherwise num_humans) for the first pad whose connected flag is 0 and stores that
+ * index at 0x801613B0. If every pad is connected it parks the scroll position
+ * (word 0x801146F8) at 320 and returns. Otherwise it builds a line from the
+ * pointers at byte offsets 496, 500, 504, 508 and 512 of the lang_strs table, with
+ * the player number (index + 1) and the player count, and draws it in font 11,
+ * colour 22 at x = the scroll position. The line is at y = 8 when the game state has
+ * bit 0x40000000, 4 or 8 set and at y = 205 otherwise, and is not drawn while game
+ * state bit 1 or 2 is set. Each frame the position moves 1 pixel left; when the
+ * line has scrolled fully off the left edge (text_width measures it) it wraps to 320.
  *
  * ROM: 0x800FBC30 (496 bytes)
  */

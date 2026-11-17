@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : rand
- *   ROM addr : 0x8008B2B4   size: 48 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_8008B2B4.c (byte-matched; lock src/blob/func_8008B2B4.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/rand.c (see docs/058). */
+/*
+ * rand — linear congruential random number generator.
+ *
+ * State is the signed word at 0x8011735C: state = state * 1103515245 + 12345, and the
+ * result is bits 16..30 of the new state (0..32767), as in the ANSI C sample rand.
+ *
+ * ROM: 0x8008B2B4 (48 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_rand(void);
 
-/* rand @ 0x8008B2B4: mechanically ported by port.py */
+/* rand @ 0x8008B2B4 */
 s32 pp_rand(void)
 {
     {

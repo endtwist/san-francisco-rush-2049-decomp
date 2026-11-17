@@ -9,7 +9,7 @@
 
 void pp_tournament_unlock_check(u32 arg0, u32 arg1, u32 arg2);
 
-/* tournament_unlock_check @ 0x800DC794: mechanically ported by port.py */
+/* tournament_unlock_check @ 0x800DC794 */
 void pp_tournament_unlock_check(u32 arg0, u32 arg1, u32 arg2)
 {
     {

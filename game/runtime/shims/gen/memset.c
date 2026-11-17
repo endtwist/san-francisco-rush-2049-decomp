@@ -8,7 +8,7 @@
 
 u32 pp_memset(u32 dest, s32 c, u32 n);
 
-/* memset @ 0x80002790: mechanically ported by port.py */
+/* memset @ 0x80002790 */
 u32 pp_memset(u32 dest, s32 c, u32 n)
 {
     {

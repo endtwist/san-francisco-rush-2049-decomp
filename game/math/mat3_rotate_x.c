@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : mat3_rotate_x
- *   ROM addr : 0x80090F44   size: 168 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/func_80090F44.c (byte-matched; lock src/blob/func_80090F44.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/mat3_rotate_x.c (see docs/058). */
+/*
+ * mat3_rotate_x — rotates a matrix about the x axis, in place.
+ *
+ * Skipped when |angle| is at most 0.0001. Otherwise, for each column, rows 1 and 2
+ * are mixed by cos and sin of the angle (rows 1/2 of the column become
+ * row1*cos - row2*sin and row2*cos + row1*sin).
+ *
+ * ROM: 0x80090F44 (168 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_mat3_rotate_x(f32 angle, u32 uv);
 
-/* mat3_rotate_x @ 0x80090F44: mechanically ported by port.py */
+/* mat3_rotate_x @ 0x80090F44 */
 void pp_mat3_rotate_x(f32 angle, u32 uv)
 {
     {

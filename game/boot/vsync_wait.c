@@ -10,7 +10,7 @@
 static void pp_speed_set(f32 blend, f32 amount, s32 first, s32 second);
 void pp_vsync_wait(s32 flag);
 
-static /* speed_set @ 0x800C9210: mechanically ported by port.py */
+static /* speed_set @ 0x800C9210 */
 void pp_speed_set(f32 blend, f32 amount, s32 first, s32 second)
 {
     {
@@ -50,7 +50,7 @@ void pp_speed_set(f32 blend, f32 amount, s32 first, s32 second)
     }
 }
 
-/* vsync_wait @ 0x800FB234: mechanically ported by port.py */
+/* vsync_wait @ 0x800FB234 */
 void pp_vsync_wait(s32 flag)
 {
     {

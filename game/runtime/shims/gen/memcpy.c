@@ -8,7 +8,7 @@
 
 u32 pp_memcpy(u32 s1, u32 s2, u32 n);
 
-/* memcpy @ 0x80007C68: mechanically ported by port.py */
+/* memcpy @ 0x80007C68 */
 u32 pp_memcpy(u32 s1, u32 s2, u32 n)
 {
     {

@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : quat_to_mat3
- *   ROM addr : 0x800BFBE8   size: 384 bytes   image: game (0x80086A50)
- *   subsystem: objects
- *   source   : SFRush2049-decomp/src/blob/func_800BFBE8.c (byte-matched; lock src/blob/func_800BFBE8.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/quat_to_mat3.c (see docs/058). */
+/*
+ * quat_to_mat3 — converts a quaternion to a 3x3 rotation matrix.
+ *
+ * `q` holds four floats with q[3] as the scalar term; `mat` receives nine floats.
+ * With `normal` nonzero the quaternion is taken to be a unit quaternion
+ * (scale 2); otherwise the scale is 2 / |q|^2 (0 for a zero quaternion). The
+ * signs of the off-diagonal terms differ between the lower and upper triangles,
+ * so the matrix is the transpose of the common right-handed form.
+ *
+ * ROM: 0x800BFBE8 (384 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_quat_to_mat3(u32 mat, u32 q, s32 normal);
 
-/* quat_to_mat3 @ 0x800BFBE8: mechanically ported by port.py */
+/* quat_to_mat3 @ 0x800BFBE8 */
 void pp_quat_to_mat3(u32 mat, u32 q, s32 normal)
 {
     {

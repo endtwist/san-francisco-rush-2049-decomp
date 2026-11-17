@@ -1,9 +1,17 @@
-/* game/core/os_shim.c — host replacements for the libultra os* calls the
- * game makes. Single-threaded and deterministic: the host shell drives the
- * virtual clock with gc_vi_retrace(). Semantics follow libultra (osSendMesg
- * appends, osJamMesg prepends, osRecvMesg pops the oldest) except that a
- * BLOCK request that would block returns -1, because there is no other
- * thread that could ever satisfy it. Validated by core/test_core.c. */
+/*
+ * os_shim — host replacements for the libultra os* calls the game makes.
+ *
+ * Single-threaded and deterministic: the host shell drives the virtual clock with
+ * gc_vi_retrace(). Semantics follow libultra (osSendMesg appends, osJamMesg prepends,
+ * osRecvMesg pops the oldest) except that a blocking request that would block returns
+ * -1, because no other thread could satisfy it. It also provides event messages,
+ * osGetCount/osGetTime derived from the retrace count, PI DMA served from files mapped
+ * to ROM ranges (gc_pi_map_file / gc_pi_read / gc_pi_dma_to_rdram, ending in the
+ * resources folder, with a loud miss for code that is not shipped) and no-op cache
+ * operations.
+ *
+ * ROM: none (C helper)
+ */
 #include "core.h"
 
 #include <stdio.h>

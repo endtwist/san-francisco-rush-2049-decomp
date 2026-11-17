@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : sound_position_set
- *   ROM addr : 0x800D03DC   size: 72 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/sound_position_set.c (byte-matched; lock src/blob/sound_position_set.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/rotateuv.c (see docs/058). */
+/*
+ * rotateuv — applies three axis rotations to a matrix.
+ *
+ * `arg0` points at three floats (rx, ry, rz) and `arg1` is the matrix: it calls
+ * mat3_rotate_y(ry), then mat3_rotate_x(rx), then mat3_rotate_z(rz) on it, in that
+ * order.
+ *
+ * ROM: 0x800D03DC (72 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_rotateuv(u32 arg0, u32 arg1);
 
-/* sound_position_set @ 0x800D03DC: mechanically ported by port.py */
+/* rotateuv */
 void pp_rotateuv(u32 arg0, u32 arg1)
 {
     {

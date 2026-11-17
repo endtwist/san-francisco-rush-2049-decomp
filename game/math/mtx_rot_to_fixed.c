@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : mtx_rot_to_fixed
- *   ROM addr : 0x8009E8B4   size: 292 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/func_8009E8B4.c (byte-matched; lock src/blob/func_8009E8B4.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/mtx_rot_to_fixed.c (see docs/058). */
+/*
+ * mtx_rot_to_fixed — converts the 3x3 rotation of a float matrix to the N64 fixed-point format.
+ *
+ * `matrix` is a float matrix with 16-byte rows, of which the first three entries of
+ * three rows are used. Each entry is scaled by 65536 and written in the 16.16
+ * split layout of the RSP Mtx structure: the integer halves, two entries per
+ * word, in the first 32 bytes of `fixed` and the fraction halves in the next 32.
+ * The fourth row is set to (0, 0, 0, 1), so the translation is zero.
+ *
+ * ROM: 0x8009E8B4 (292 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_mtx_rot_to_fixed(u32 matrix, u32 fixed);
 
-/* mtx_rot_to_fixed @ 0x8009E8B4: mechanically ported by port.py */
+/* mtx_rot_to_fixed @ 0x8009E8B4 */
 void pp_mtx_rot_to_fixed(u32 matrix, u32 fixed)
 {
     {

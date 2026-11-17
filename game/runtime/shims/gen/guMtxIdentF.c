@@ -8,7 +8,7 @@
 
 void pp_guMtxIdentF(u32 mtx);
 
-/* guMtxIdentF @ 0x80009394: mechanically ported by port.py */
+/* guMtxIdentF @ 0x80009394 */
 void pp_guMtxIdentF(u32 mtx)
 {
     {

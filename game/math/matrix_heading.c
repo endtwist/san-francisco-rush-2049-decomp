@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : matrix_heading
- *   ROM addr : 0x800C4180   size: 128 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800C4180.c (byte-matched; lock src/blob/func_800C4180.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/matrix_heading.c (see docs/058). */
+/*
+ * matrix_heading — yaw angle of a rotation matrix, written to *out.
+ *
+ * Takes the angle as atan2f(m[2], m[0]) when both m[6] and m[8] are tiny (below the
+ * constant at 0x80123F80, which guards the near-vertical case) and otherwise as
+ * atan2f(-m[6], m[8]).
+ *
+ * ROM: 0x800C4180 (128 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_matrix_heading(u32 m, u32 out);
 
-/* matrix_heading @ 0x800C4180: mechanically ported by port.py */
+/* matrix_heading @ 0x800C4180 */
 void pp_matrix_heading(u32 m, u32 out)
 {
     {

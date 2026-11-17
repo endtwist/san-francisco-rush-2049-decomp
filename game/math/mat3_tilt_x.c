@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : mat3_tilt_x
- *   ROM addr : 0x800B5898   size: 168 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/func_800B5898.c (byte-matched; lock src/blob/func_800B5898.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/mat3_tilt_x.c (see docs/058). */
+/*
+ * mat3_tilt_x — rotates a matrix's columns about x, in place (row-vector form).
+ *
+ * Skipped when |angle| is at most 0.001. Otherwise, for each row i, entries 1 and 2
+ * are mixed by cos and sin (entry 1 becomes e1*cos - e2*sin, entry 2 becomes
+ * e2*cos + e1*sin). It is the transposed counterpart of mat3_rotate_x, with a
+ * wider dead zone.
+ *
+ * ROM: 0x800B5898 (168 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_mat3_tilt_x(f32 angle, u32 uv);
 
-/* mat3_tilt_x @ 0x800B5898: mechanically ported by port.py */
+/* mat3_tilt_x @ 0x800B5898 */
 void pp_mat3_tilt_x(f32 angle, u32 uv)
 {
     {

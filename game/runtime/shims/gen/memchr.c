@@ -8,7 +8,7 @@
 
 u32 pp_memchr(u32 src, u32 c, s32 count);
 
-/* memchr @ 0x80002730: mechanically ported by port.py */
+/* memchr @ 0x80002730 */
 u32 pp_memchr(u32 src, u32 c, s32 count)
 {
     {

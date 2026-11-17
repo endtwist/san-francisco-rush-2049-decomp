@@ -9,7 +9,7 @@
 
 s32 pp_callback_init(u32 arg0);
 
-/* callback_init @ 0x80100D30: mechanically ported by port.py */
+/* callback_init @ 0x80100D30 */
 s32 pp_callback_init(u32 arg0)
 {
     {

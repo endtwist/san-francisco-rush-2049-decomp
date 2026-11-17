@@ -11,7 +11,7 @@ s32 pp_championship_standings(u32 str);
 static s32 pp_code_bits_checksum(void);
 static s32 pp_code_bits_write(u32 value, u32 nbits);
 
-/* championship_standings @ 0x800DC248: mechanically ported by port.py */
+/* championship_standings @ 0x800DC248 */
 s32 pp_championship_standings(u32 str)
 {
     {
@@ -68,7 +68,7 @@ PPRet pp_thunk_championship_standings(const PPArg *a)
 }
 const PPPortInfo pp_info_championship_standings = { "championship_standings", 0x800DC248u, "i", 'i', 32, pp_thunk_championship_standings, 'g' };
 
-static /* code_bits_checksum @ 0x800DC120: mechanically ported by port.py */
+static /* code_bits_checksum @ 0x800DC120 */
 s32 pp_code_bits_checksum(void)
 {
     {
@@ -95,7 +95,7 @@ s32 pp_code_bits_checksum(void)
     }
 }
 
-static /* code_bits_write @ 0x800DC1AC: mechanically ported by port.py */
+static /* code_bits_write @ 0x800DC1AC */
 s32 pp_code_bits_write(u32 value, u32 nbits)
 {
     {

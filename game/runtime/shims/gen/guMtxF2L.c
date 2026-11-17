@@ -8,7 +8,7 @@
 
 void pp_guMtxF2L(u32 mf, u32 m);
 
-/* guMtxF2L @ 0x800091E0: mechanically ported by port.py */
+/* guMtxF2L @ 0x800091E0 */
 void pp_guMtxF2L(u32 mf, u32 m)
 {
     {

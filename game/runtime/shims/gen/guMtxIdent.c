@@ -10,7 +10,7 @@ static void pp_guMtxF2L(u32 mf, u32 m);
 static void pp_guMtxIdentF(u32 mtx);
 void pp_guMtxIdent(u32 mtx);
 
-static /* guMtxF2L @ 0x800091E0: mechanically ported by port.py */
+static /* guMtxF2L @ 0x800091E0 */
 void pp_guMtxF2L(u32 mf, u32 m)
 {
     {
@@ -33,7 +33,7 @@ void pp_guMtxF2L(u32 mf, u32 m)
     }
 }
 
-static /* guMtxIdentF @ 0x80009394: mechanically ported by port.py */
+static /* guMtxIdentF @ 0x80009394 */
 void pp_guMtxIdentF(u32 mtx)
 {
     {
@@ -58,7 +58,7 @@ void pp_guMtxIdentF(u32 mtx)
     }
 }
 
-/* guMtxIdent @ 0x8000941C: mechanically ported by port.py */
+/* guMtxIdent @ 0x8000941C */
 void pp_guMtxIdent(u32 mtx)
 {
     PP_FRAME(_fp, 64);

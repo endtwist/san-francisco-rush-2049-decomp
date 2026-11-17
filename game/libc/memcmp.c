@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : memcmp
- *   ROM addr : 0x800A1910   size: 300 bytes   image: game (0x80086A50)
- *   subsystem: modes
- *   source   : SFRush2049-decomp/src/blob/func_800A1910.c (byte-matched; lock src/blob/func_800A1910.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/libc/memcmp.c (see docs/058). */
+/*
+ * memcmp — C library memcmp.
+ *
+ * Compares `count` bytes of two buffers and returns the difference of the first
+ * pair of bytes that differ (unsigned), or 0 when all match.
+ *
+ * ROM: 0x800A1910 (300 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_memcmp(u32 memory, u32 right, s32 count);
 
-/* memcmp @ 0x800A1910: mechanically ported by port.py */
+/* memcmp @ 0x800A1910 */
 s32 pp_memcmp(u32 memory, u32 right, s32 count)
 {
     {

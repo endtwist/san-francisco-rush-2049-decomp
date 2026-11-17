@@ -8,7 +8,7 @@
 
 f32 pp_modff(f32 input, u32 ip);
 
-/* modff @ 0x80002A64: mechanically ported by port.py */
+/* modff @ 0x80002A64 */
 f32 pp_modff(f32 input, u32 ip)
 {
     {

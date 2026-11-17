@@ -9,7 +9,7 @@
 
 s32 pp_struct_callback_init(u32 arg0);
 
-/* struct_callback_init @ 0x8010B528: mechanically ported by port.py */
+/* struct_callback_init @ 0x8010B528 */
 s32 pp_struct_callback_init(u32 arg0)
 {
     {

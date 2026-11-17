@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : highest_set_bit
- *   ROM addr : 0x800C8738   size: 60 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800C8738.c (byte-matched; lock src/blob/func_800C8738.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/highest_set_bit.c (see docs/058). */
+/*
+ * highest_set_bit — index of the highest set bit of a word.
+ *
+ * Scans from bit 31 down and returns the first bit that is set in the argument.
+ * It returns 0 both for an argument of 0 and for an argument whose only set bit
+ * is bit 0.
+ *
+ * ROM: 0x800C8738 (60 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_highest_set_bit(s32 arg0);
 
-/* highest_set_bit @ 0x800C8738: mechanically ported by port.py */
+/* highest_set_bit @ 0x800C8738 */
 s32 pp_highest_set_bit(s32 arg0)
 {
     {

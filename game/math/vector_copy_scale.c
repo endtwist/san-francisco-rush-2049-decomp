@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : vector_copy_scale
- *   ROM addr : 0x8008B474   size: 80 bytes   image: game (0x80086A50)
- *   subsystem: math
- *   source   : SFRush2049-decomp/src/blob/vector_copy_scale.c (byte-matched; lock src/blob/vector_copy_scale.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/vector_copy_scale.c (see docs/058). */
+/*
+ * vector_copy_scale — writes a vector scaled to unit length.
+ *
+ * dst = src * vec3_inv_len(src). arg0 is the source and arg1 the destination;
+ * they may be the same vector.
+ *
+ * ROM: 0x8008B474 (80 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_vector_copy_scale(u32 arg0, u32 arg1);
 
-/* vector_copy_scale @ 0x8008B474: mechanically ported by port.py */
+/* vector_copy_scale @ 0x8008B474 */
 void pp_vector_copy_scale(u32 arg0, u32 arg1)
 {
     {

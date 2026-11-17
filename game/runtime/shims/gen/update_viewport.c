@@ -9,7 +9,7 @@
 static void pp_vi_mode_build(void);
 void pp_update_viewport(s32 x, s32 y);
 
-static /* display_update @ 0x800015F0: mechanically ported by port.py */
+static /* display_update @ 0x800015F0 */
 void pp_vi_mode_build(void)
 {
     {
@@ -73,7 +73,7 @@ void pp_vi_mode_build(void)
     }
 }
 
-/* update_viewport @ 0x80001F2C: mechanically ported by port.py */
+/* update_viewport @ 0x80001F2C */
 void pp_update_viewport(s32 x, s32 y)
 {
     {

@@ -9,7 +9,7 @@
 
 void pp_init_state_begin(void);
 
-/* init_state_begin @ 0x800C9BE0: mechanically ported by port.py */
+/* init_state_begin @ 0x800C9BE0 */
 void pp_init_state_begin(void)
 {
     {

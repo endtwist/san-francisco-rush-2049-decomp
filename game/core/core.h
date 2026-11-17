@@ -1,25 +1,18 @@
-/* ============================================================================
- * game/core/core.h — platform shim shared by every gamecore subsystem.
+/*
+ * core — host platform layer shared by the port: RDRAM mirror, dumps, ROM image, os shims.
  *
- * Owner: core workstream (docs/041-gamecore-foundation.md). The names below
- * are STABLE: other subsystems compile against them concurrently. Add, don't
- * rename. C11, no host-UI headers, builds with macOS clang and Linux gcc.
+ * Declares, in order: (1) libultra-compatible types (u8..f64, Vec3f); (2) the 8 MB RDRAM
+ * mirror, stored big-endian exactly as N64 memory, with typed accessors that take KSEG0,
+ * KSEG1 or physical addresses (phys = addr & 0x1FFFFFFF; an out-of-range access aborts
+ * with a message); (3) loading of RDRAM dumps, which mupen64plus writes word-swapped;
+ * (4) read-only access to the big-endian ROM image; (5) minimal libultra os* shims:
+ * message queues, VI retrace tick, event messages and PI DMA backed by files; (6) loud
+ * stubs (GC_STUB) and small test helpers (GC_CHECK*); (7) the resources folder: its
+ * manifest, the cartridge read log and the optional code-page guard.
+ * The names are stable; add to them, do not rename. C11, no host UI headers.
  *
- * Contents
- *   1. common types (u8..f64, Vec3f) — libultra-compatible names
- *   2. RDRAM mirror (8 MB, stored BIG-ENDIAN exactly as N64 memory)
- *      + typed accessors taking N64 virtual (KSEG0/KSEG1) or physical addrs
- *   3. dump loading (mupen64plus dumps are word-swapped; de-swap on load)
- *   4. read-only ROM image access (big-endian .z64)
- *   5. minimal libultra os* shims: message queues, VI retrace tick,
- *      event messages, PI DMA backed by extracted files (or the ROM image)
- *   6. loud stubs (GC_STUB) and tiny test helpers (GC_CHECK*)
- *
- * Address convention: every `u32 addr` argument is an N64 address. 0x80xxxxxx
- * (KSEG0), 0xA0xxxxxx (KSEG1) and 0x00xxxxxx (physical) all map to the same
- * mirror byte: phys = addr & 0x1FFFFFFF. Out-of-range accesses abort with a
- * message (fail loudly, never read garbage).
- * ==========================================================================*/
+ * ROM: none (C helper)
+ */
 #ifndef GAMECORE_CORE_H
 #define GAMECORE_CORE_H
 

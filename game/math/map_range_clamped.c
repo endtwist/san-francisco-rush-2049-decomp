@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : map_range_clamped
- *   ROM addr : 0x800F92C8   size: 208 bytes   image: game (0x80086A50)
- *   subsystem: objects
- *   source   : SFRush2049-decomp/src/blob/groups/render_large_objects/group.c (byte-matched; lock src/blob/groups/render_large_objects/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/map_range_clamped.c (see docs/058). */
+/*
+ * map_range_clamped — maps a value from one range to another, clamped to the ends.
+ *
+ * Takes an input range (in_bound1, in_bound2), an input value and an output range
+ * (out_bound1, out_bound2). Values outside the input range return the matching
+ * output bound (either bound order works). A range narrower than 0.001 returns the
+ * mean of the two output bounds. Otherwise it is the straight line through the two
+ * (in, out) pairs.
+ *
+ * ROM: 0x800F92C8 (208 bytes)
+ */
 #include "pp_rt.h"
 
 f32 pp_map_range_clamped(f32 in_bound1, f32 in_bound2, f32 input, f32 out_bound1, f32 out_bound2);
 
-/* map_range_clamped @ 0x800F92C8: mechanically ported by port.py */
+/* map_range_clamped @ 0x800F92C8 */
 f32 pp_map_range_clamped(f32 in_bound1, f32 in_bound2, f32 input, f32 out_bound1, f32 out_bound2)
 {
     {

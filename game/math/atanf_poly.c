@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : atanf_poly
- *   ROM addr : 0x8008C5E0   size: 160 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_8008C5E0.c (byte-matched; lock src/blob/func_8008C5E0.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/atanf_poly.c (see docs/058). */
+/*
+ * atanf_poly — rational polynomial core of the arctangent.
+ *
+ * Evaluates x * P(x^2) / Q(x^2), a fifth-order rational approximation of atan(x) with
+ * its coefficients read from the constants at 0x801238C0..0x801238E0. It is only
+ * accurate for small arguments; atanf_pos reduces the range before calling it.
+ *
+ * ROM: 0x8008C5E0 (160 bytes)
+ */
 #include "pp_rt.h"
 
 f32 pp_atanf_poly(f32 arg0);
 
-/* atanf_poly @ 0x8008C5E0: mechanically ported by port.py */
+/* atanf_poly @ 0x8008C5E0 */
 f32 pp_atanf_poly(f32 arg0)
 {
     {

@@ -14,7 +14,7 @@ void pp_stunt_detect_spin(s32 idx);
 
 /* NOTE: stunt_award.i: ROM stack slot 24(sp) of the 32-byte frame (data/romslots.txt, verified in retail code) */
 
-static /* stunt_award @ 0x800C1B60: mechanically ported by port.py */
+static /* stunt_award @ 0x800C1B60 */
 void pp_stunt_award(s32 idx, s32 code, s32 hits)
 {
     PP_FRAME(_fp, 32);
@@ -173,7 +173,7 @@ void pp_stunt_award(s32 idx, s32 code, s32 hits)
     }
 }
 
-/* stunt_detect_spin @ 0x800C26C4: mechanically ported by port.py */
+/* stunt_detect_spin @ 0x800C26C4 */
 void pp_stunt_detect_spin(s32 idx)
 {
     PP_FRAME(_fp, 16);

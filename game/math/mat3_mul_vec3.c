@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : mat3_mul_vec3
- *   ROM addr : 0x800A61B0   size: 148 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/func_800A61B0.c (byte-matched; lock src/blob/func_800A61B0.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/mat3_mul_vec3.c (see docs/058). */
+/*
+ * mat3_mul_vec3 — multiplies a 3x3 matrix by a vector.
+ *
+ * arg0 is the vector, arg2 the row-major matrix, arg1 the result: result[k] is the
+ * dot product of the vector with row k of the matrix.
+ *
+ * ROM: 0x800A61B0 (148 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_mat3_mul_vec3(u32 arg0, u32 arg1, u32 arg2);
 
-/* mat3_mul_vec3 @ 0x800A61B0: mechanically ported by port.py */
+/* mat3_mul_vec3 @ 0x800A61B0 */
 void pp_mat3_mul_vec3(u32 arg0, u32 arg1, u32 arg2)
 {
     {

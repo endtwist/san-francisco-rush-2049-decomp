@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : vector_normalize_length
- *   ROM addr : 0x8008B4C4   size: 380 bytes   image: game (0x80086A50)
- *   subsystem: math
- *   source   : SFRush2049-decomp/src/blob/vector_normalize_length.c (byte-matched; lock src/blob/vector_normalize_length.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/vector_normalize_length.c (see docs/058). */
+/*
+ * vector_normalize_length — builds an orthonormal basis from a direction.
+ *
+ * `dir` is the direction vector and `m` the 3x3 matrix to fill. Row 2 is the
+ * normalised direction. Row 0 starts as (dir.z, 0, -dir.x), is normalised (or set to
+ * the fixed vector at 0x801141C8 when it is shorter than 0.01, i.e. the direction
+ * is vertical), row 1 is the cross product of row 2 and row 0, and row 0 is
+ * recomputed as the cross product of rows 1 and 2.
+ *
+ * ROM: 0x8008B4C4 (380 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_vector_normalize_length(u32 dir, u32 m);
 
-/* vector_normalize_length @ 0x8008B4C4: mechanically ported by port.py */
+/* vector_normalize_length @ 0x8008B4C4 */
 void pp_vector_normalize_length(u32 dir, u32 m)
 {
     {

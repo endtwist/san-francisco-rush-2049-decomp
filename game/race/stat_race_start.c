@@ -1,10 +1,16 @@
 /*
- * stat_race_start — starts the race statistics from a race code.
+ * stat_race_start — decodes an entered race code, checks it and starts a race record from it.
  *
- * Checks the race code against the championship standings (returns 0 when the
- * check fails), reads the code's bits (code_bits_begin and code_bits_read) and
- * starts the race record (race_record_begin). It ends with a net session update
- * and returns 1.
+ * First it decodes the string `code` with championship_standings (which turns the text
+ * into bits and verifies its checksum; a failure returns 0), then reads its fields: 3
+ * bits (an index into the limit table at 0x80111784), 1 bit, 5 bits (a multiplier that
+ * must be nonzero and below four times that table entry), 20 bits, 3 bits and six
+ * 9-bit values. The six values are ranked; the largest must not exceed
+ * table[0] * multiplier and their sum must equal the sum of the six words of the
+ * table at 0x8011176C times the multiplier, or it returns 0. On success it calls
+ * race_record_begin, stores the fields in the local player's session record (profile
+ * data +1780 of the player's object), copies the six values as s16 into a 12-byte row
+ * of 0x80155148, calls net_session_update and returns 1.
  *
  * ROM: 0x800FE080 (1068 bytes)
  */

@@ -1,12 +1,18 @@
 /*
- * race_setup_2 — per-car scene set-up for one player.
+ * race_setup_2 — tests one car against the world objects it can touch and runs their hit handlers.
  *
- * The argument is the player index. In attract mode it does nothing unless the
- * byte at 0x80156994 is set. In battle mode, for each pooled object the car's
- * shape test accepts, it sets the object's owner to the player, calls its hit
- * handler and removes it from the pool. Then, for the leaf of the track's spatial
- * tree that holds the car's position, it runs each object's shape test and flags
- * the objects the car hits (bit 4).
+ * Despite its name it sets nothing up; it is the per-car object hit test. The argument
+ * is the player slot. It returns at once in attract mode (game state bit 8) unless the
+ * byte at 0x80156994 is set. In battle mode (game_mode 6) it first walks the active
+ * object pool at 0x80151AA8: each object whose type's shape test (function table at
+ * 0x80117518) accepts the car gets flag bit 4 and the player recorded, its onHit is
+ * called, and it is removed from the pool. Then it finds the leaf of the track's
+ * spatial tree (28-byte nodes at the pointer 0x80149770, bounds in x and z) that holds
+ * the car's position, and returns if the car is outside the tree. For every object in
+ * that leaf's list (indices at the pointer 0x801497C0) with flag bits 2 and 8 set it
+ * runs the shape test for the object's shape (0..5; shapes 0 to 2 and 3 to 5 take
+ * their arguments in a different order) and, on a hit, sets flag bit 4, records
+ * the player and calls onHit.
  *
  * ROM: 0x800BEAA0 (908 bytes)
  */

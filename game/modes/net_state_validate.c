@@ -9,7 +9,7 @@
 
 void pp_net_state_validate(void);
 
-/* net_state_validate @ 0x800F2A28: mechanically ported by port.py */
+/* net_state_validate @ 0x800F2A28 */
 void pp_net_state_validate(void)
 {
     {

@@ -1,16 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : atanf_pos
- *   ROM addr : 0x8008C680   size: 160 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/groups/sol_high_c680/group.c (byte-matched; lock src/blob/groups/sol_high_c680/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/atanf_pos.c (see docs/058). */
+/*
+ * atanf_pos — arctangent of a non-negative float, with range reduction.
+ *
+ * For an argument below the constant at 0x801238E4 it uses atanf_poly directly. Above
+ * the constant at 0x801238E8 it uses pi/2 - atanf_poly(1 / x). In between it uses
+ * atanf_poly((x - 1) / (x + 1)) plus the constant at 0x801238F0 (pi/4).
+ * The file also holds a private copy of atanf_poly (ROM 0x8008C5E0, 160 bytes).
+ *
+ * ROM: 0x8008C680 (160 bytes)  atanf_pos
+ * ROM: 0x8008C5E0 (160 bytes)  atanf_poly
+ */
 #include "pp_rt.h"
 
 static f32 pp_atanf_poly(f32 arg0);
 f32 pp_atanf_pos(f32 arg0);
 
-static /* atanf_poly @ 0x8008C5E0: mechanically ported by port.py */
+static /* atanf_poly @ 0x8008C5E0 */
 f32 pp_atanf_poly(f32 arg0)
 {
     {
@@ -22,7 +26,7 @@ f32 pp_atanf_poly(f32 arg0)
     }
 }
 
-/* atanf_pos @ 0x8008C680: mechanically ported by port.py */
+/* atanf_pos @ 0x8008C680 */
 f32 pp_atanf_pos(f32 arg0)
 {
     {

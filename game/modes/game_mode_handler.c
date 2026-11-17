@@ -9,7 +9,7 @@
 
 void pp_game_mode_handler(void);
 
-/* game_mode_handler @ 0x800C9AE0: mechanically ported by port.py */
+/* game_mode_handler @ 0x800C9AE0 */
 void pp_game_mode_handler(void)
 {
     PP_FRAME(_fp, 40);

@@ -8,7 +8,7 @@
 
 u32 pp_strlen(u32 str);
 
-/* strlen @ 0x80007C40: mechanically ported by port.py */
+/* strlen @ 0x80007C40 */
 u32 pp_strlen(u32 str)
 {
     {

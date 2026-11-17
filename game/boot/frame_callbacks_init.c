@@ -9,7 +9,7 @@
 
 void pp_frame_callbacks_init(void);
 
-/* frame_callbacks_init @ 0x800B73E4: mechanically ported by port.py */
+/* frame_callbacks_init @ 0x800B73E4 */
 void pp_frame_callbacks_init(void)
 {
     {
