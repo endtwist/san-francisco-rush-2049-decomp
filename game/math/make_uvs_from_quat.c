@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : menu_vibration_test
- *   ROM addr : 0x800CFE74   size: 408 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/menu_vibration_test.c (byte-matched; lock src/blob/menu_vibration_test.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/make_uvs_from_quat.c (see docs/058). */
+/*
+ * make_uvs_from_quat — converts a quaternion to a 3x3 rotation matrix.
+ *
+ * `q` holds four floats (q1..q4, with q4 as the scalar term in the products) and
+ * `uvs` receives nine floats. The quaternion is normalised by the factor 1 / |q|^2
+ * (0 when the length is 0) while the entries are formed, so it does not need to be
+ * a unit quaternion.
+ *
+ * ROM: 0x800CFE74 (408 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_make_uvs_from_quat(u32 q, u32 uvs);
 
-/* menu_vibration_test @ 0x800CFE74: mechanically ported by port.py */
+/* make_uvs_from_quat */
 void pp_make_uvs_from_quat(u32 q, u32 uvs)
 {
     {

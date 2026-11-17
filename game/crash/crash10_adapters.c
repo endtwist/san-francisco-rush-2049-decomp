@@ -1,21 +1,14 @@
-/* game/crash/crash10_adapters.c — the crash10 hand ports (docs/078) registered
- * for pp_call dispatch (hand ports are primary, docs/058 sec. 5):
- *   0x800E0B20 crash detection   (game/crash/crash_detect.c; no decomp name; caller:
- *                                 the per-car physics step 0x800E3724)
- *   0x800D138C wreck timer       (game/crash/crash_wreck.c; the decomp label
- *                                 "car_select_handler" is wrong; caller: the car update
- *                                 0x800E56F8, a0 = s16 car index)
- *   0x8008EA10 car effect spawner (game/crash/crash_effect.c; the explosion particles of a
- *                                 wreck are its type 5; the decomp label "entity_spawn_init"
- *                                 is wrong; o32 a0..a3 as every caller passes them)
- * The addresses the task named for this lane (0x800A9390 "car_crash_detect", 0x800A99C8
- * "car_crash_response", 0x800A51E0 "car_damage_visual") are NOT crash code: zlib deflate
- * build_tree / _tr_flush_block and a heap compaction (docs/078 sec. 1); they are left to
- * their generated ports.
- * Registration: hand_crash10_register() returns this file's NULL-terminated PPPortInfo
- * table (origin 'h'), auto-discovered (docs/059 sec. 12). Sources: crash10_adapters.mk.
- * Validation: game/crash/test.sh (ROM-vs-C oracle on the wreck captures + designed
- * perturbations, branch coverage, mutation). */
+/*
+ * crash10_adapters — dispatch entries for the crash chain.
+ *
+ * Registers crash_detect (0x800E0B20), crash_wreck_timer (0x800D138C) and
+ * crash_effect_spawn (0x8008EA10) with the port registry, with the argument
+ * adapters from pp_call's o32 registers to the C signatures. The ROM's own names for
+ * these three are unknown or wrong, so the C names are descriptive. hand_crash10_register
+ * returns the table; the runtime's hand-port discovery finds it.
+ *
+ * ROM: none (C helper)
+ */
 #include "pp_rt.h"
 #include "crash/crash.h"
 #include <string.h>
@@ -37,5 +30,5 @@ static const PPPortInfo hci_8EA10 = { "crash_effect_spawn", 0x8008EA10u, "iiii",
 
 static const PPPortInfo *const pp_hand_crash10_registry[] = { &hci_E0B20, &hci_D138C, &hci_8EA10, 0 };
 
-/* Auto-discovery entry point (docs/059 sec. 12). */
+/* Entry point the runtime uses to find this table. */
 const PPPortInfo *const *hand_crash10_register(void) { return pp_hand_crash10_registry; }

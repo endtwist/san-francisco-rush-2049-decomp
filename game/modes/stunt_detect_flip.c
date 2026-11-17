@@ -1,10 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : stunt_detect_flip
- *   ROM addr : 0x800C2430   size: 660 bytes   image: game (0x80086A50)
- *   subsystem: modes
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_camera_scene_manager/group.c (byte-matched; lock src/blob/groups/frontier_camera_scene_manager/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/modes/stunt_detect_flip.c (see docs/058). */
+/*
+ * stunt_detect_flip — detects a flip (rotation about the car's x axis) and awards type 0 or 1.
+ *
+ * While the car is airborne and the x-axis angular rate is larger than the y and z rates
+ * it starts tracking (detector flag 64): each frame it adds the car's angular rates to
+ * the player's accumulated x, y and z totals. Tracking is cancelled when the y or z total
+ * becomes too large or the car lands. When the x total is within the window around a
+ * turn it awards back flip (type 0) when the x total is positive and front flip (type 1)
+ * when it is negative, subtracts a turn from the x total, zeros y and z and clears
+ * flag 128. The file holds a private copy of stunt_award (ROM 0x800C1B60).
+ *
+ * ROM: 0x800C2430 (660 bytes)  stunt_detect_flip
+ * ROM: 0x800C1B60 (1188 bytes)  stunt_award
+ */
 #include "pp_rt.h"
 
 static void pp_stunt_award(s32 idx, s32 code, s32 hits);
@@ -16,7 +23,7 @@ void pp_stunt_detect_flip(s32 idx);
 
 /* NOTE: stunt_award.i: ROM stack slot 24(sp) of the 32-byte frame (data/romslots.txt, verified in retail code) */
 
-static /* stunt_award @ 0x800C1B60: mechanically ported by port.py */
+static /* stunt_award @ 0x800C1B60 */
 void pp_stunt_award(s32 idx, s32 code, s32 hits)
 {
     PP_FRAME(_fp, 32);
@@ -175,7 +182,7 @@ void pp_stunt_award(s32 idx, s32 code, s32 hits)
     }
 }
 
-/* stunt_detect_flip @ 0x800C2430: mechanically ported by port.py */
+/* stunt_detect_flip @ 0x800C2430 */
 void pp_stunt_detect_flip(s32 idx)
 {
     PP_FRAME(_fp, 16);

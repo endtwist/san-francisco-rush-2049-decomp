@@ -309,7 +309,7 @@
 "sites_executed": 34,
 "sites_total": 36,
 "src": "game/boot/game_late_init.c",
-"src_sha": "055f031bdfaab8aadbb4f7eac681a12051af1417345e0aed7bda4a35d5300712"
+"src_sha": "9dd1ce2c730375351b177beabc2dfa20a8248808536016ad2df31e5de6c171fd"
 },
 "game_results_exit": {
 "code_lines": 107,

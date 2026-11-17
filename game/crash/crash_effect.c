@@ -1,43 +1,21 @@
-/* game/crash/crash_effect.c — hand decompilation of the car effect spawner 0x8008EA10
- * (ROM 0x8008EA10..0x8008FFB7, 5544 bytes; the decomp label "entity_spawn_init" and its
- * game.c draft are wrong), docs/078.
+/*
+ * crash_effect_spawn — spawns the particle entities of one car effect.
  *
- *   void crash_effect_spawn(s32 slot, u32 type, s32 alt, u32 vec)
+ * Arguments: car slot (s16), effect type, an `alt` flag and an offsets vector. Types: 5 is
+ * the wreck explosion (started when the wreck timer has set rec+0xED = -1), 0..4 the
+ * per-frame wheel and exhaust effects (with alt set they go to 0x8008E408 instead),
+ * 6 and 7 the trail effects (vec = three offsets along the body axes).
+ * It first returns early for a quiet car (speed below 10, or humans >= 3 for the
+ * non-explosion types). The particle count depends on type and speed: 5 for the
+ * explosion, 1 to 4 by speed for wheel effects (more for the trails at speed >= 150).
+ * Each particle takes an entity from the pool at 0x8013F1E0, gets a model (a random
+ * one of eight for the explosion), a lifetime, a velocity from rec+0x14..0x1C scaled
+ * by type, a position (behind the wheel, or from vec for trails) and a colour word in
+ * the model record table at 0x8012E700. Randomness comes from the game's LCG at
+ * 0x8011735C. Float constants the ROM reads from .rodata are read from the mirror.
  *
- * Spawns the particle entities of one car effect: type 5 = the wreck explosion (caller
- * 0x80090308, from the explosion start 0x800AF06C that the race frame update runs when the
- * wreck timer has set rec+0xED = -1), types 0..4 = the per-frame wheel / exhaust effects of
- * 0x800B0180 (the decomp label "cpak_read" is wrong; with alt != 0 they go to 0x8008E408
- * instead), types 6 / 7 = the trail effects of 0x800924F4 (vec = 3 offsets along the body
- * axes). slot: s16 in a0; car = 0x8014A250 + slot*0x808, rec = 0x80152818 + slot*0x3B8.
- *
- * Flow (ROM statement order; the RNG is the game's LCG at 0x8011735C: seed = seed *
- * 0x41C64E6D + 0x3039, value = (seed >> 16) & 0x7FFF, as an f32 / 32768):
- *  - the six colour words 0x8011749C..0x801174B0 are copied first (the ROM keeps them on
- *    its stack); sub = u16 car+0x61C + type*2;
- *  - s8 0x80143F14 == 0 and type < 4 and !alt: return;
- *  - speed v = |(s16)(s16 rec+0xF8 >> 2)|; sub == 8 and type < 5: return; v < 10 and type
- *    < 4: return; alt: 0x8008E408(slot, type), return;
- *  - count: type 5: 5. type 4: the car-flag word 0x801392D8[slot] bits 0x40 / 0x80 /
- *    0x80000 are toggled and return, else 1. Other types: s16 0x8014A108 (humans) >= 3:
- *    return; 1 / 2 (v >= 85) / 3 (>= 100) / 4 (>= 115); types >= 6: 1 unless the flag bit
- *    (6: 0x4000, 7: 0x8000) is set (then + 5), + 3 when v >= 150 and count != 1;
- *  - per particle: entity 0x8008E3C0(0x8013F1E0) (none: return), +0x50 = type << 17,
- *    +0x54 = slot, +0x40 = [0x80123960]; the model (0x8008E26C with the OBJS index from
- *    0x80142958 / 0x80142946 / 0x80142948[rand 0..7], flags 0x52000) -> +0x34, +0x56;
- *    lifetime +0x3C; velocity +0x44..+0x4C from rec+0x14..+0x1C (x 1/8, type 4: x 1/16,
- *    types >= 6: x 1/2); the per-type statements (jump table 0x80123970: flag toggles,
- *    type 4's random offset around the car, type 5's 0x8008D870 + random offset); the
- *    position (types < 4: behind the wheel, rec+0x74 + type*12 .. car+0x75C + type*4;
- *    types >= 6: from vec and the body axes, interpolated from the previous particle
- *    for the 2nd.. one); 0x8008B0D8(model, 0, 15); 0x8008AE8C(model, 0, 1 << rec+0x35C)
- *    for a marked car (rec+0x35D 0 / 1); the colour word of the model record
- *    0x8012E700 + idx*0x44 + 0x3C (types >= 6: per-car table 0x80111299; type 4: the
- *    fading byte 0x8013A020[slot]); entity +0x28..+0x30 = position.
- * Every f32 constant that the ROM loads from .rodata is read from the mirror at its
- * address; the others are lui immediates. The frame is the ROM's (PP_FRAME_ROM 0x2D8):
- * the previous-particle position of types 6 / 7 lives at sp+0x29C and is read back from
- * there, as the ROM does. Not mirrored: the spill of a0 into the caller's home slot. */
+ * ROM: 0x8008EA10 (5544 bytes)
+ */
 #include "crash/crash.h"
 
 #define G_HUMANS   0x8014A108u   /* s16 */

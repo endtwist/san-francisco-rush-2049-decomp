@@ -1,14 +1,14 @@
-/* bx_mem.h — RDRAM-mirror access for the battle / ovl2 (image B) decomp.
+/*
+ * bx_mem — RDRAM mirror access for the battle and image-B decompiled code.
  *
- * Every decompiled battle function reads and writes game state through an
- * 8 MB big-endian mirror of N64 RDRAM (the B.1 "RDRAM mirror" pattern used by
- * fe_menu.c). Addresses are the ROM's own virtual addresses (0x80xxxxxx);
- * accessors assemble bytes explicitly so lb/lh/lw semantics are exact on any
- * host (doc 035 bug #2). Pointers stored IN game memory stay 32-bit N64
- * addresses (u32), never host pointers.
+ * Every battle function reads and writes game state through an 8 MB big-endian mirror of
+ * N64 RDRAM at the ROM's own virtual addresses (0x80xxxxxx). The accessors assemble bytes
+ * explicitly so lb, lh and lw semantics are exact on any host. Pointers stored in game
+ * memory stay 32-bit N64 addresses (u32), never host pointers. bx_mem must point at at least
+ * BX_MEM_SIZE bytes: production binds it to the core mirror, the tests to a de-swapped
+ * RDRAM dump.
  *
- * bx_mem must point at >= BX_MEM_SIZE bytes. The integration layer binds it to
- * game/core's mirror; the test harness binds it to a de-swapped RDRAM dump.
+ * ROM: none (C helper)
  */
 #ifndef BX_MEM_H
 #define BX_MEM_H
@@ -29,7 +29,7 @@ typedef float    f32;
 
 void bx_fault(const char *what) __attribute__((noreturn));
 #ifdef BX_ON_PP
-/* Production binding (docs/068): the battle code runs on game/core's
+/* Production binding: the battle code runs on game/core's
  * mirror through rt/pp_rt.h (gc_rdram + the 256 KB shadow scratch at phys
  * 8 MB, which also holds the shadow stack frames passed as `sp`). */
 #include "pp_rt.h"
@@ -83,7 +83,7 @@ static inline s32 trunc_w(f32 f) { return (s32)f; }
  * candidate (the oracle checks the ROM faulted too). Production: fatal. */
 /* trunc.w.s / cvt.w.s(RZ). Out-of-range, infinite or NaN sources raise the
  * R4300's unmaskable Unimplemented Operation exception and the game thread
- * stops (docs/059 sec. 12; rt/pp_rt.h pp_f2i_s32): bx_fault. */
+ * stops (as pp_f2i_s32 in pp_rt.h): bx_fault. */
 static inline s32 trunc_w_n64(f32 f)
 {
     double v = (double)f;

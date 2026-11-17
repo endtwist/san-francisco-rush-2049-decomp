@@ -1,15 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : player_record_activate
- *   ROM addr : 0x800FD7E8   size: 244 bytes   image: game (0x80086A50)
- *   subsystem: math
- *   source   : SFRush2049-decomp/src/blob/player_record_activate.c (byte-matched; lock src/blob/player_record_activate.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/player_record_activate.c (see docs/058). */
+/*
+ * player_record_activate — activates a slot in the player table.
+ *
+ * `arg0` is the slot, `arg1` forces it. Without the force flag nothing happens unless
+ * the slot's field at +1 is 5 and bit 0 of the per-slot word at 0x80156998 is set.
+ * It then writes the slot number to byte +1 of the slot's record in the table at
+ * 0x8014A118 (76-byte entries), copies words from the arrays at 0x80156978,
+ * 0x80156998 and 0x80143A00 and two floats from 0x80156958 into the record, and
+ * calls player_state_set(slot, 1).
+ *
+ * ROM: 0x800FD7E8 (244 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_player_record_activate(u32 arg0, s32 arg1);
 
-/* player_record_activate @ 0x800FD7E8: mechanically ported by port.py */
+/* player_record_activate @ 0x800FD7E8 */
 void pp_player_record_activate(u32 arg0, s32 arg1)
 {
     {

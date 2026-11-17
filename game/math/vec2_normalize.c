@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : vec2_normalize
- *   ROM addr : 0x800BDD90   size: 108 bytes   image: game (0x80086A50)
- *   subsystem: camera
- *   source   : SFRush2049-decomp/src/blob/func_800BDD90.c (byte-matched; lock src/blob/func_800BDD90.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/vec2_normalize.c (see docs/058). */
+/*
+ * vec2_normalize — normalises a 2D float vector in place and returns its length.
+ *
+ * For a zero-length vector it stores (1, 0) instead and returns 0.
+ *
+ * ROM: 0x800BDD90 (108 bytes)
+ */
 #include "pp_rt.h"
 
 f32 pp_vec2_normalize(u32 arg0);
 
-/* vec2_normalize @ 0x800BDD90: mechanically ported by port.py */
+/* vec2_normalize @ 0x800BDD90 */
 f32 pp_vec2_normalize(u32 arg0)
 {
     {

@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : mat3_mul
- *   ROM addr : 0x800BF780   size: 184 bytes   image: game (0x80086A50)
- *   subsystem: objects
- *   source   : SFRush2049-decomp/src/blob/func_800BF780.c (byte-matched; lock src/blob/func_800BF780.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/mat3_mul.c (see docs/058). */
+/*
+ * mat3_mul — multiplies a 3x3 matrix by another one.
+ *
+ * out = in x m for row-major float matrices: each row of `in` is combined with the
+ * columns of `m`. `out` must not overlap `m` or `in`.
+ *
+ * ROM: 0x800BF780 (184 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_mat3_mul(u32 m, u32 in, u32 out);
 
-/* mat3_mul @ 0x800BF780: mechanically ported by port.py */
+/* mat3_mul @ 0x800BF780 */
 void pp_mat3_mul(u32 m, u32 in, u32 out)
 {
     {

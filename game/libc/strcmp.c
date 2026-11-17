@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : strcmp
- *   ROM addr : 0x8008AD04   size: 68 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_8008AD04.c (byte-matched; lock src/blob/func_8008AD04.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/libc/strcmp.c (see docs/058). */
+/*
+ * strcmp — C library strcmp.
+ *
+ * Compares two strings byte by byte as unsigned values and returns the difference at
+ * the first mismatch or at the terminator.
+ *
+ * ROM: 0x8008AD04 (68 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_strcmp(u32 arg0, u32 arg1);
 
-/* strcmp @ 0x8008AD04: mechanically ported by port.py */
+/* strcmp @ 0x8008AD04 */
 s32 pp_strcmp(u32 arg0, u32 arg1)
 {
     {

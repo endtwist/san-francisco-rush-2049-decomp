@@ -644,7 +644,7 @@
 "sites_executed": 70,
 "sites_total": 70,
 "src": "game/math/asin_acos_kernel.c",
-"src_sha": "d646cb9136a1c98bde8bdb1656884a311c9de2e595028748f36a191b17b7455e"
+"src_sha": "97fbc0ea28d1c7b6a8cffdb7d7f129a1a3b0a1154798b3ebc07c86097c2fa312"
 },
 "atan2f": {
 "code_lines": 29,
@@ -665,7 +665,7 @@
 "sites_executed": 9,
 "sites_total": 9,
 "src": "game/math/atan2f.c",
-"src_sha": "a6ec6f9769e69601306d7a46e4c12edcb638949196e000c4fef2679e883be5f0"
+"src_sha": "5851cccee83cad595805a4028eb24fc94d7432f758f85d770600a37cbe9c58f9"
 },
 "atanf": {
 "code_lines": 9,
@@ -679,7 +679,7 @@
 "sites_executed": 1,
 "sites_total": 1,
 "src": "game/math/atanf.c",
-"src_sha": "2cc8fc66e7a802ccd288fb6405620563cd60fe258e82456a9c0073df9db7e7f9"
+"src_sha": "4f9712a3187411e7e1fedc02ef434b8d3f20b1899eb636bb79233c3a636b0c1e"
 },
 "atanf_poly": {
 "code_lines": 13,
@@ -700,7 +700,7 @@
 "sites_executed": 22,
 "sites_total": 22,
 "src": "game/math/atanf_poly.c",
-"src_sha": "0eb837431c002ec3ccea7d07ddfcf70238e68e12d15daeecc918a0cd8ab0f55a"
+"src_sha": "e3c2e6c114253e0f917c10a6166cebb9528e55cb3581d16ca1b0e4342a203083"
 },
 "atanf_pos": {
 "code_lines": 13,
@@ -721,7 +721,7 @@
 "sites_executed": 9,
 "sites_total": 9,
 "src": "game/math/atanf_pos.c",
-"src_sha": "8da32d18edb6f463945dd664c1c56601b90bcbd49682aef12068f6874be76497"
+"src_sha": "bed638b522030fab1e76b1e630628618cb7c78775c98915a173085b901506b1b"
 },
 "audio_channel_reset": {
 "code_lines": 20,
@@ -1082,7 +1082,7 @@
 "sites_executed": 16,
 "sites_total": 16,
 "src": "game/libc/bsearch.c",
-"src_sha": "c490df0e549b2d8551f505114228c0e6904061130ac9eefe953cd66b2b797bd0"
+"src_sha": "3fe24763e2951489c73e9597024c30c1f012df79969d196ff61bead631145eaf"
 },
 "build_tree": {
 "code_lines": 58,
@@ -1139,7 +1139,7 @@
 "sites_executed": 2,
 "sites_total": 2,
 "src": "game/boot/callback_init.c",
-"src_sha": "bd97abd55ac29d587f59100444f021737644b46ebc8bcf11203849e5c312eff6"
+"src_sha": "b41a27916c072c80605077f746ec74848a6ad7e3a02168ad12a464c22aa99ccd"
 },
 "cam_path_follow": {
 "code_lines": 53,
@@ -2140,7 +2140,7 @@
 "sites_executed": 20,
 "sites_total": 20,
 "src": "game/modes/championship_standings.c",
-"src_sha": "b95002a9e277b86b8083e6a94cdb6573718f5cbfef7a8dc425f40acbf8380a3b"
+"src_sha": "0246f2926563ef264df0ad50dcb471427ad5fd47e802532fb425ab7f60db4c6c"
 },
 "check_if_finished_resurrecting": {
 "code_lines": 49,
@@ -2873,7 +2873,7 @@
 "sites_executed": 66,
 "sites_total": 66,
 "src": "game/math/euler_to_matrix.c",
-"src_sha": "e4e34fc7328d8a9dc1d146c9cdaec298f6398c76774a207e30a5a7a38e614199"
+"src_sha": "88e3dc55bc8fcb90b06dfab294087b73108fcd548899c145edf2428b48b5421f"
 },
 "event_alloc": {
 "code_lines": 13,
@@ -2948,7 +2948,7 @@
 "sites_executed": 0,
 "sites_total": 0,
 "src": "game/libc/fill_color_set.c",
-"src_sha": "8009d73a1384c066738b5472a9114af1b0db0c76274488da0aec0f261e6d4d3f"
+"src_sha": "e74d5553b31e6427de82d6ef6070b531de207eff24bd0c0b55ae29a21ac3b84c"
 },
 "fill_window": {
 "code_lines": 58,
@@ -3069,7 +3069,7 @@
 "sites_executed": 3,
 "sites_total": 3,
 "src": "game/boot/frame_callback_add.c",
-"src_sha": "f7477cf0f5f9df21528262b33942f2744a976438d1085b94b47a31b38b032954"
+"src_sha": "814fb4e785220cb24ea11e8f44a23002b251061be703602587054b6775cc650b"
 },
 "frame_callbacks_init": {
 "code_lines": 11,
@@ -3086,7 +3086,7 @@
 "sites_executed": 4,
 "sites_total": 4,
 "src": "game/boot/frame_callbacks_init.c",
-"src_sha": "dde72d951e911c8338313cc1efcb91f619b8ffda0a4925103e44f014f8647472"
+"src_sha": "d1d4c68ae2c6439abd36785344d2a9985a0d18dd46c578616e4d397899eecc09"
 },
 "game_load_overlay": {
 "code_lines": 32,
@@ -3127,7 +3127,7 @@
 "sites_executed": 14,
 "sites_total": 14,
 "src": "game/modes/game_mode_handler.c",
-"src_sha": "8f98a36294fb59bdaac943826c6958a2de5de452dbfb101c88504e517c890d4c"
+"src_sha": "7d57c461c7da59895b78ac1cf96e4f7974a947572d80b6e8607551955624f71a"
 },
 "game_reckon_all": {
 "code_lines": 27,
@@ -3674,7 +3674,7 @@
 "sites_executed": 2,
 "sites_total": 2,
 "src": "game/math/highest_set_bit.c",
-"src_sha": "98dbca0f2269173f7d8dc3beea7360ad3e4bcddb345bfeae0fdd26fe1df63b26"
+"src_sha": "1cec6f3784f38d64f19e5163d43b7d89755838193a38d5765affe323bf2063f1"
 },
 "hud_crossbones_anim": {
 "code_lines": 20,
@@ -3923,7 +3923,7 @@
 "sites_executed": 78,
 "sites_total": 175,
 "src": "game/modes/init_state_begin.c",
-"src_sha": "d218198c80af1b4530c0eeb37c5666405ca4f1d6d8a1752affb8527886c38741"
+"src_sha": "30d1f96ee6500fe4f82242e3081698372dc0c03bc60e778f0fc122169f3f1106"
 },
 "init_steady_move_cam": {
 "code_lines": 9,
@@ -4097,7 +4097,7 @@
 "sites_executed": 15,
 "sites_total": 15,
 "src": "game/math/interpolate.c",
-"src_sha": "609c07af9fa9c559e337b2cdac5bb997f7cb52bbb864efcb1d9615d94456e396"
+"src_sha": "e5602d1269b9881f7c9483e0eedb5198800adb5bc325981311c2dea6fd653a61"
 },
 "lang_init": {
 "code_lines": 15,
@@ -4174,7 +4174,7 @@
 "sites_executed": 72,
 "sites_total": 106,
 "src": "game/math/linear_interp.c",
-"src_sha": "98e21ad8554e3c247cac6717c302b44cdc8bb3a4a1fd317ae03102accc48e500"
+"src_sha": "d1466910c6245b1a5bf52ccaf026ab849bf1208c4bf827798ebe6860186280ea"
 },
 "list_insert_before": {
 "code_lines": 91,
@@ -4368,7 +4368,7 @@
 "sites_executed": 140,
 "sites_total": 140,
 "src": "game/math/make_quat_from_uvs.c",
-"src_sha": "98db955829b53615957df414a12dff0899156ac0884a66db8b0879cef569a760"
+"src_sha": "725792f4aed9d77e2392ee138d0e35a1e22ed00d54df5fa804e38a6fa905d768"
 },
 "make_uvs_from_quat": {
 "code_lines": 45,
@@ -4389,7 +4389,7 @@
 "sites_executed": 89,
 "sites_total": 89,
 "src": "game/math/make_uvs_from_quat.c",
-"src_sha": "f8df6ff29edf1d5ab98dbf558e4ffd70d378f11947d6bd70d8ed25831468ffa8"
+"src_sha": "d87313438cbc6d9c44733208a6a478447f3f7eecb82e11dd5ad00b1375d3cfd6"
 },
 "map_range_clamped": {
 "code_lines": 27,
@@ -4410,7 +4410,7 @@
 "sites_executed": 14,
 "sites_total": 17,
 "src": "game/math/map_range_clamped.c",
-"src_sha": "2533eba2fb8d4e0a98c90b44163afdda5a287928e1f43d03dcc2bf2862597e9f"
+"src_sha": "56e5c0c30e41b774051dcede9771bc66f623bee463c30f3e79a13e16f55bd927"
 },
 "mat3_mul": {
 "code_lines": 11,
@@ -4431,7 +4431,7 @@
 "sites_executed": 100,
 "sites_total": 100,
 "src": "game/math/mat3_mul.c",
-"src_sha": "952b4ec7f6bc4fe5ee7a9c156e3e9258f67b44a594a38cd98b150606d633e8b9"
+"src_sha": "98a20e7e92024b5e32d8814c9d728c8cc23327213eeda64f94c92f6783a86c5d"
 },
 "mat3_mul_vec3": {
 "code_lines": 7,
@@ -4452,7 +4452,7 @@
 "sites_executed": 57,
 "sites_total": 57,
 "src": "game/math/mat3_mul_vec3.c",
-"src_sha": "d6b2a585a8446ecc23d3080a55b74cf2b1b7671efe60f19da05ebd3ff78bbda1"
+"src_sha": "48d614aa01aa5bdedc43896f80725edbe7d67e2063a870bc125755affc9c1de6"
 },
 "mat3_rot02": {
 "code_lines": 14,
@@ -4473,7 +4473,7 @@
 "sites_executed": 90,
 "sites_total": 90,
 "src": "game/math/mat3_rot02.c",
-"src_sha": "884c5bfe0b9b3488808b5ed3e4380e780ca4e8abdaec98c6fbe92d41d05fd714"
+"src_sha": "c97393598a2d275160d0bd6e4ce980188645904d70d864b3b51e0c9e5756b7c5"
 },
 "mat3_rotate_x": {
 "code_lines": 19,
@@ -4494,7 +4494,7 @@
 "sites_executed": 35,
 "sites_total": 35,
 "src": "game/math/mat3_rotate_x.c",
-"src_sha": "4da6a492bd3a1f243f26a990ef3894d7b03706758ab0a5d1e9ae2c0e0239e066"
+"src_sha": "f4c8f965fe7588862cc932bd4d9890a19b634ef205986025ea6b0d36a2c5d3cf"
 },
 "mat3_rotate_y": {
 "code_lines": 19,
@@ -4515,7 +4515,7 @@
 "sites_executed": 35,
 "sites_total": 35,
 "src": "game/math/mat3_rotate_y.c",
-"src_sha": "f2564e1cbd09cf394396003ae361d24af09f1b9330a4e928cb18d4f1579352eb"
+"src_sha": "d61b71181c10f3043f1bac8ae92039766d638119d5fcf8beddfe798923e5867b"
 },
 "mat3_rotate_z": {
 "code_lines": 19,
@@ -4536,7 +4536,7 @@
 "sites_executed": 35,
 "sites_total": 35,
 "src": "game/math/mat3_rotate_z.c",
-"src_sha": "54e9d5611748c0737cd7ed070e7017916a1c920d107eda931b620f46c03a679c"
+"src_sha": "c0a3443f78a8486bc6e1645af5d915d9fbf66ac4406a4d652f0839175456950d"
 },
 "mat3_scale": {
 "code_lines": 13,
@@ -4557,7 +4557,7 @@
 "sites_executed": 11,
 "sites_total": 11,
 "src": "game/math/mat3_scale.c",
-"src_sha": "db9d55280b411c64c3654182bff8517676b9c961404fe184143d1dfe6df6f7eb"
+"src_sha": "470ba864b47da5af108a794c542d4413276eb540aa52fd4087041ca67e2023ab"
 },
 "mat3_scale_rows": {
 "code_lines": 11,
@@ -4578,7 +4578,7 @@
 "sites_executed": 24,
 "sites_total": 24,
 "src": "game/math/mat3_scale_rows.c",
-"src_sha": "351dfe8e12b338d9da2f2171eee55b834e1dee05bb127822cc990c5a8d457ec7"
+"src_sha": "ef747e444a4817d97cc2e878934f559f48770609ba30a8ee6ade62f7ac7f329f"
 },
 "mat3_tilt_x": {
 "code_lines": 19,
@@ -4599,7 +4599,7 @@
 "sites_executed": 35,
 "sites_total": 35,
 "src": "game/math/mat3_tilt_x.c",
-"src_sha": "13a764943f1016a10423df7f01588f7ca215951f2330036ed4ebd78afd1baeb9"
+"src_sha": "edf1c3876d8cf8afd5991deedcfdb11896e262941a81ea1719f244c4f331c424"
 },
 "mat3_transpose": {
 "code_lines": 14,
@@ -4620,7 +4620,7 @@
 "sites_executed": 24,
 "sites_total": 24,
 "src": "game/math/mat3_transpose.c",
-"src_sha": "65268624bb554c9f41a3a9bd985dfe5d8a822a87bd6de1c5382f354e299425a5"
+"src_sha": "6b753af9045b7de091b215e1eef339b6198517404d4919c91b59f8048fb797c0"
 },
 "mat3_turn_z": {
 "code_lines": 19,
@@ -4641,7 +4641,7 @@
 "sites_executed": 35,
 "sites_total": 35,
 "src": "game/math/mat3_turn_z.c",
-"src_sha": "44ce67953d11f85f2e630524896bca3a0864dff55d705166a6e997a6a0c949b5"
+"src_sha": "c598e0a7bc52b1837bd8a2ff14dd303346f4d53ccfaa538d031818f7490aff87"
 },
 "math_utility": {
 "code_lines": 13,
@@ -4662,7 +4662,7 @@
 "sites_executed": 36,
 "sites_total": 36,
 "src": "game/math/math_utility.c",
-"src_sha": "71165f3ed5cb61c92609d0c00c28979583d21717b367021b47305b63c173b039"
+"src_sha": "3285f35d4a6bf486500b1b37f59f2133af62beb8b1cdc273abab0458f9c64dd6"
 },
 "matrix_heading": {
 "code_lines": 13,
@@ -4683,7 +4683,7 @@
 "sites_executed": 12,
 "sites_total": 12,
 "src": "game/math/matrix_heading.c",
-"src_sha": "1c50bb144a81b95e809c5c3f6f0d5ab6f390487737961f968e6f95104cde91cb"
+"src_sha": "2c20c1d427d000751e43a6fa86f40c8da3667cc0d30415f825939e75d3c5bf38"
 },
 "memcmp": {
 "code_lines": 15,
@@ -4704,7 +4704,7 @@
 "sites_executed": 8,
 "sites_total": 8,
 "src": "game/libc/memcmp.c",
-"src_sha": "6e686456b5eed81abe9bfc35be8c655a220ba622320aec2b5eb776af0d331adc"
+"src_sha": "7fcb7f607e4e03da3fb44533ebb69e8ecc0ccb03106baa985cba5900ec8ee5a4"
 },
 "memmove": {
 "code_lines": 42,
@@ -4725,7 +4725,7 @@
 "sites_executed": 22,
 "sites_total": 22,
 "src": "game/libc/memmove.c",
-"src_sha": "dd3533c53feaf657ef40ddb91af1ca6ed26601aa2e46eb3bd0e997b7b96fc742"
+"src_sha": "6a170a0b28d4a78b2cb6fc7e2b3605941645cd476b7daa596d269acba4e1d6d5"
 },
 "menu_confirm_dialog": {
 "code_lines": 30,
@@ -4848,7 +4848,7 @@
 "sites_executed": 4,
 "sites_total": 4,
 "src": "game/modes/mode_byte2_set.c",
-"src_sha": "6622d68194d835b66bf4de6f05ac675a98a2065e4ddbc1e364473683e89f3f5a"
+"src_sha": "9cb6116cc807534cdaac75f920f2e9dd789f604c55ed8231e664d90b8e751092"
 },
 "mode_byte_set": {
 "code_lines": 11,
@@ -4865,7 +4865,7 @@
 "sites_executed": 4,
 "sites_total": 4,
 "src": "game/modes/mode_byte_set.c",
-"src_sha": "d153f4d9284ac94602069d6b2341e82d1c5fe4be895cf216043cd8f55857e22f"
+"src_sha": "c66472b36757ae2ea4a9601a8a8f37ef8fd1c849928089f686c50388195e88d2"
 },
 "model_bbox_vertices": {
 "code_lines": 43,
@@ -5033,7 +5033,7 @@
 "sites_executed": 31,
 "sites_total": 31,
 "src": "game/math/mtx_rot_to_fixed.c",
-"src_sha": "8e64eac3849b248accd60fe5d877eec0885ad7645884810ad3c31fc2a37ef98f"
+"src_sha": "d285ea0da0a0fbbeab3b56d661f790fd6eb8bfefff8fe3f1ecbce22e35a187c4"
 },
 "munge_gLink_data": {
 "code_lines": 57,
@@ -5187,7 +5187,7 @@
 "sites_executed": 530,
 "sites_total": 530,
 "src": "game/modes/net_session_update.c",
-"src_sha": "cbb0cc411228f60b5358396ba8787d2e4da2ab1381031b9363ccbe9e8ddbd87b"
+"src_sha": "673defd4c8fe3e77b084d6809d855c1117151de7d56adef0c3ac7c14c7212ec5"
 },
 "net_state_validate": {
 "code_lines": 295,
@@ -5208,7 +5208,7 @@
 "sites_executed": 575,
 "sites_total": 575,
 "src": "game/modes/net_state_validate.c",
-"src_sha": "87edbaad564ffecf0b12bca118b49ea5e23b0678b4ebeaa3f16f62857b886dfd"
+"src_sha": "2611e2cc93375b4c9ade397dcdc95303efabf41575d3c22a3812c71c6c9caf60"
 },
 "obj_pool_alloc": {
 "code_lines": 23,
@@ -6238,7 +6238,7 @@
 "sites_executed": 12,
 "sites_total": 12,
 "src": "game/math/persp_divide_clamped.c",
-"src_sha": "5042ba20892bd41a61ca5b4283c4d052f10cc7f8619dae32d78d6138c92a4ede"
+"src_sha": "5c2c261c6087564014fa59f88a8579d5620e95b0d3ad493b947608d3a917db93"
 },
 "phys_contact_apply": {
 "code_lines": 74,
@@ -6545,7 +6545,7 @@
 "sites_executed": 37,
 "sites_total": 37,
 "src": "game/math/player_record_activate.c",
-"src_sha": "39761eda357151c03955a89c9b76517666bfb74f2a215c8d7e993d3df0d3dd53"
+"src_sha": "79d71a71aace593bec6cb512e3e1d893f180ff35732d4b0e366a1c0620e84cd0"
 },
 "player_state_get": {
 "code_lines": 6,
@@ -7344,7 +7344,7 @@
 "sites_executed": 132,
 "sites_total": 148,
 "src": "game/math/quat_slerp.c",
-"src_sha": "6894e52e0d336de925d9e70e86f439001a3f685464fa424015286c9c24664232"
+"src_sha": "774350ede1564c09a2301301fcf411416dc16d8459a7873487ab86758e9fc917"
 },
 "quat_to_mat3": {
 "code_lines": 45,
@@ -7365,7 +7365,7 @@
 "sites_executed": 95,
 "sites_total": 95,
 "src": "game/math/quat_to_mat3.c",
-"src_sha": "467cb663f952378de4411db78a8096e07fb6525246915ac28b1fe34a8f086ee8"
+"src_sha": "3403bbe2b6e45c6f28766d5f6f3238bcf3a533628a1b47faf228d91c0ac584a9"
 },
 "race_all_finished_check": {
 "code_lines": 59,
@@ -7465,7 +7465,7 @@
 "sites_executed": 149,
 "sites_total": 182,
 "src": "game/race/race_setup_2.c",
-"src_sha": "55e1af690958beb0d084c427c1971d8976dd823d28ac5d7d9e71327d013a88d9"
+"src_sha": "03744d05a2284b78d6b88b15c871361d4be7acc634941b449ada6fe92caef67a"
 },
 "race_stats_commit": {
 "code_lines": 140,
@@ -7502,7 +7502,7 @@
 "sites_executed": 3,
 "sites_total": 3,
 "src": "game/math/rand.c",
-"src_sha": "b202b66dd7ffc229eb2960762a05b1e565174783901ebf360255f83af185bba9"
+"src_sha": "dc5445d5565256ea4233738498bcf66e1f2aa041be95ac7210cd6c654fd9c689"
 },
 "rand_float_max": {
 "code_lines": 7,
@@ -7517,7 +7517,7 @@
 "sites_executed": 2,
 "sites_total": 2,
 "src": "game/math/rand_float_max.c",
-"src_sha": "e02309add939effc3dce0d1cdcb0bb738d966100f57c2cff056ca44a648343ef"
+"src_sha": "3a9c1a13dedb2eee862f17d76e394b5e1f71c562a8cbc32c4b0c9f85fcc6978f"
 },
 "record_set_flag_8000": {
 "code_lines": 5,
@@ -8041,7 +8041,7 @@
 "sites_executed": 6,
 "sites_total": 6,
 "src": "game/math/rotateuv.c",
-"src_sha": "16acf2c335b7895f2bcb2bfcf681df74d1bd15130c1fb2c45720a4e8236b7162"
+"src_sha": "efc453bcadf74e28a92ee4f772cb833ab47b5abcab233fbefe91b573364f8cbf"
 },
 "rumble_init_all": {
 "code_lines": 14,
@@ -8884,7 +8884,7 @@
 "sites_executed": 0,
 "sites_total": 0,
 "src": "game/modes/set_next_game_state.c",
-"src_sha": "4f0beebbbc300a2fe14a316fadd1c6c49f02d6beeeb36028aaa781b3d5ed219e"
+"src_sha": "22c202ebc42acd07fdbfbd047ba500669bb16e66bba48cb025e2227e19eab0ce"
 },
 "set_text_rgba": {
 "code_lines": 12,
@@ -8995,7 +8995,7 @@
 "sites_executed": 0,
 "sites_total": 0,
 "src": "game/math/sign_extend_call.c",
-"src_sha": "3ebc0128c85953c97dab8e80400cbe38366c19e0c7fef2ebb388a24e2785b7ba"
+"src_sha": "0a90a6c36bacb84e86979830d452252e4fd235ccfe6b611c88810774d942f92f"
 },
 "skid_quad_init": {
 "code_lines": 31,
@@ -9557,7 +9557,7 @@
 "sites_executed": 0,
 "sites_total": 0,
 "src": "game/modes/state_change_preprocess.c",
-"src_sha": "d59abeabcb5808256eb6c7ef276c36440d30f24ed3a56c9ec757bc91078b7982"
+"src_sha": "5c916d926a8cdfd54d056df677faa60e32d2d082fc65eba6d3aef3983de3f3a0"
 },
 "state_update_global": {
 "code_lines": 10,
@@ -9575,7 +9575,7 @@
 "sites_executed": 5,
 "sites_total": 5,
 "src": "game/boot/state_update_global.c",
-"src_sha": "8647eb8ca5e84e48858fe4fa8b6e20daf76d5988e94de7a8e3509ce3e6c73b0b"
+"src_sha": "9687aa76b9f36650ed1272f5e751555a9efa817eebf468972cc8e5ccedb50bf5"
 },
 "stats_totals_accumulate": {
 "code_lines": 69,
@@ -9676,7 +9676,7 @@
 "sites_executed": 4,
 "sites_total": 4,
 "src": "game/libc/strcat.c",
-"src_sha": "abf7c58ce6ce695696f45dcc1e0536441ec0d1378bd4fab92f5ad2ad501e588e"
+"src_sha": "025c4939841ad7e6df7cbcdf5dc38b46c6f1b90ff76fb464ac4a1cbefaa5a9fc"
 },
 "strcmp": {
 "code_lines": 17,
@@ -9697,7 +9697,7 @@
 "sites_executed": 12,
 "sites_total": 12,
 "src": "game/libc/strcmp.c",
-"src_sha": "4b925406ec04c1785ec9947b799209dcf344c8e32fb5b567645c00face5a8789"
+"src_sha": "9d4c074ea3f89c8eb66247063161552a75ad6ce2431074cce0c25306b4b8d877"
 },
 "strcpy": {
 "code_lines": 9,
@@ -9712,7 +9712,7 @@
 "sites_executed": 2,
 "sites_total": 2,
 "src": "game/libc/strcpy.c",
-"src_sha": "a00733ff1ed27b8d419886863084357609dbcb16895a3ebd16b039965bb6695a"
+"src_sha": "2906558a646be3f322e2ea65ee0d29d487776c171c7e6aa51be9481a141c60e0"
 },
 "string_copy_format": {
 "code_lines": 43,
@@ -9754,7 +9754,7 @@
 "sites_executed": 13,
 "sites_total": 13,
 "src": "game/libc/strncmp.c",
-"src_sha": "c7e362646a271ea2bd7b868561d98e1b6a6d2c9dc3638cc52f032f9d5f75fd7d"
+"src_sha": "85e085302f458033ddea99fdd3a8541cf600005bad51ae6c809359006984ff52"
 },
 "strncpy": {
 "code_lines": 32,
@@ -9774,7 +9774,7 @@
 "sites_executed": 7,
 "sites_total": 7,
 "src": "game/libc/strncpy.c",
-"src_sha": "477f56630b5b063f547ed58e09da81a31a5b090f68e91a1e4634c1d42eb7c8b5"
+"src_sha": "9e16aba5449611029604ed7bf211fc88863a2b4e75ef73c402ae28db4d186f04"
 },
 "strstr": {
 "code_lines": 35,
@@ -9795,7 +9795,7 @@
 "sites_executed": 15,
 "sites_total": 15,
 "src": "game/libc/strstr.c",
-"src_sha": "1d9169d61e6ca9a609c02c175c78f932a9e42aec86d7e93e2f988e692f18c9ea"
+"src_sha": "ff3504f2f5738af80def99c2a9aff4fc4c521ca3890c17a6245e0819c958ec30"
 },
 "struct_callback_init": {
 "code_lines": 8,
@@ -9812,7 +9812,7 @@
 "sites_executed": 4,
 "sites_total": 4,
 "src": "game/boot/struct_callback_init.c",
-"src_sha": "00a81ccda111649d362d9578f0f0e0245f684a4cd3d7171df02039f3faa0b2bf"
+"src_sha": "93e8276c7aec820ce245a9fa4c312bc3c8a8082a97f80aeaaa2992d6868b9b5f"
 },
 "struct_fields_init": {
 "code_lines": 9,
@@ -9875,7 +9875,7 @@
 "sites_executed": 15,
 "sites_total": 15,
 "src": "game/modes/stunt_abort.c",
-"src_sha": "b6912e866e55eaa5bc2a4bb435689918c845d3ac32384f9b52c67a51f48a298b"
+"src_sha": "c63763628b1a5a250891b5a3c04d9e61966c9fb05537a9a1d19e81e8e465de7a"
 },
 "stunt_award": {
 "code_lines": 156,
@@ -9896,7 +9896,7 @@
 "sites_executed": 272,
 "sites_total": 344,
 "src": "game/modes/stunt_award.c",
-"src_sha": "d61d1bee00e2aeb66d26d801f858d4b9ba476029239501d3e06f300b99f39820"
+"src_sha": "9be4325b47bb9ee65abebd1de1463b6bebebd24042856f1d10d83f81fab94a98"
 },
 "stunt_detect_endo": {
 "code_lines": 38,
@@ -9917,7 +9917,7 @@
 "sites_executed": 65,
 "sites_total": 65,
 "src": "game/modes/stunt_detect_endo.c",
-"src_sha": "49c92ee1eb168919ddae95fb9653acb925c1a1f8be9b1e89f5d3512ce0780da7"
+"src_sha": "a60b08a4d5bcc05faf6f4cdda820bd7ffaed23153378898b556b2a4ce9815e98"
 },
 "stunt_detect_flip": {
 "code_lines": 57,
@@ -9950,7 +9950,7 @@
 "sites_executed": 118,
 "sites_total": 118,
 "src": "game/modes/stunt_detect_flip.c",
-"src_sha": "feb792847fc849b2095dd2c01d1a14edcafc010767a39b86f696759c70268752"
+"src_sha": "a5bdbc17a9e53de376b27e8744dabb5e1457a513325e0649ad6e9f59517fd0d5"
 },
 "stunt_detect_roll": {
 "code_lines": 57,
@@ -9971,7 +9971,7 @@
 "sites_executed": 115,
 "sites_total": 118,
 "src": "game/modes/stunt_detect_roll.c",
-"src_sha": "7c27357ce21d0fd4e209a72d58691212e3b75dff9a9f2dfe2dbfaeff526f5136"
+"src_sha": "407f28170046797b88c7872bc4b38dd9e3fb679b397636b26520772f6ac5146b"
 },
 "stunt_detect_spin": {
 "code_lines": 51,
@@ -10004,7 +10004,7 @@
 "sites_executed": 117,
 "sites_total": 117,
 "src": "game/modes/stunt_detect_spin.c",
-"src_sha": "7a2c02790ff1cb3787053e6fb423e87c3d7b699f07d408ee640487edb5f30aac"
+"src_sha": "ae710b707e577e0ab1a7e8990931b1adaf3caf652a1bacb087c7e2652df7ee2a"
 },
 "stunt_detect_wheelie": {
 "code_lines": 38,
@@ -10025,7 +10025,7 @@
 "sites_executed": 65,
 "sites_total": 65,
 "src": "game/modes/stunt_detect_wheelie.c",
-"src_sha": "56c4ede040eb9c5f53020241845041cdad502254aeb32116fe0d4133c1fcb8d9"
+"src_sha": "d9490cdc8aec2b06d06ad7d71ac07922f698fb4ca8561d213981a4d37455b787"
 },
 "surface_push_apply": {
 "code_lines": 91,
@@ -10131,7 +10131,7 @@
 "sites_executed": 62,
 "sites_total": 62,
 "src": "game/libc/tanf.c",
-"src_sha": "b792496c2e1d5052d9070b15f4a4ae839414a857c42bed4cf87638a46990ba97"
+"src_sha": "246400baf8fa336c7464cf5a21d8caee07bb695b3be8fd43e22e509408de1c0f"
 },
 "target_hit_stationary_start": {
 "code_lines": 20,
@@ -10747,7 +10747,7 @@
 "sites_executed": 24,
 "sites_total": 24,
 "src": "game/modes/tournament_trophy_award.c",
-"src_sha": "616e96c0550ea919975f37205be93f0baac626d7adda6883781622f5806cdf02"
+"src_sha": "e5ffdec94e7851fff579a36a9b6e6a9bc2868e887f5cfb86b1929ce2e7fbedc1"
 },
 "tournament_unlock_check": {
 "code_lines": 33,
@@ -10768,7 +10768,7 @@
 "sites_executed": 73,
 "sites_total": 73,
 "src": "game/modes/tournament_unlock_check.c",
-"src_sha": "4bb37cb73178eef7571bb782853b65a27af2fd099fefe94b9e6df0c25e5f3d22"
+"src_sha": "1755fd4d4971a92a57927413ee387290be52cef27ef5512fbb3c7af30336f5ef"
 },
 "track_coin_collected": {
 "code_lines": 35,
@@ -11677,7 +11677,7 @@
 "sites_executed": 15,
 "sites_total": 20,
 "src": "game/math/vec2_normalize.c",
-"src_sha": "4c4162b279a53f187cce8930e187319b6e84575ddcf2c07abaa5753b5801f278"
+"src_sha": "9a4ab389625ab29a61da2debd7b6b276bc696a4107e0ada20cfca95c57cddff4"
 },
 "vec3_inv_len": {
 "code_lines": 8,
@@ -11698,7 +11698,7 @@
 "sites_executed": 19,
 "sites_total": 19,
 "src": "game/math/vec3_inv_len.c",
-"src_sha": "8bd2ba9b8f278f6293ac90a3eba7b7c36354a8d8a983f11d7bad136c6de0b121"
+"src_sha": "8036d48d67b940d5568e74c9a42a14ad9a32cc557c3aa778d66d4ffaa8d74f4b"
 },
 "vec3_length": {
 "code_lines": 5,
@@ -11719,7 +11719,7 @@
 "sites_executed": 17,
 "sites_total": 17,
 "src": "game/math/vec3_length.c",
-"src_sha": "a231ff18a0de487547c58af0143f8bcf93c1f7d2a4f0a86c84d3569952582dbe"
+"src_sha": "389c6bcf6607f4bcab7719e5a16c48b702843a773b33990cd0227a80c33bef1f"
 },
 "vec3_mul_mat3": {
 "code_lines": 7,
@@ -11740,7 +11740,7 @@
 "sites_executed": 57,
 "sites_total": 57,
 "src": "game/math/vec3_mul_mat3.c",
-"src_sha": "54f338604c4857ac162c172e0b84ec8531de3861a23531af0b47b2e80ff4c6b3"
+"src_sha": "01acc3eefa4b5be2ad4b4a5297bd13882ac93524b2b62e8b23ac9ebbc4e4fe26"
 },
 "vec3_mul_mat3_signed": {
 "code_lines": 7,
@@ -11761,7 +11761,7 @@
 "sites_executed": 57,
 "sites_total": 57,
 "src": "game/math/vec3_mul_mat3_signed.c",
-"src_sha": "a60dfa9bf9a4f42c1df9b179645317f7aa2cd969490b5d4f102f05838ed42a15"
+"src_sha": "026cf0d2c790a403a181757936eb593ac4b5608e243499c7f581b20125b227d6"
 },
 "vec3_normalize": {
 "code_lines": 16,
@@ -11782,7 +11782,7 @@
 "sites_executed": 17,
 "sites_total": 17,
 "src": "game/math/vec3_normalize.c",
-"src_sha": "88dc77c3d4606a12bdc9b4b6f9e93e56bd8ce844cf47b84ec0539dda16585f20"
+"src_sha": "0c4f24722c78a4845d03f18b34bf6aead5d3ca9455ecdae077a4d86c5478f625"
 },
 "vector_copy_scale": {
 "code_lines": 9,
@@ -11803,7 +11803,7 @@
 "sites_executed": 15,
 "sites_total": 15,
 "src": "game/math/vector_copy_scale.c",
-"src_sha": "fa05102f730a6dea7fdcda990aceca389531b5980946d3164fdc3cb459ee6081"
+"src_sha": "42b745a790db480c8019af45bbdff0215f3f8412c6020f54833e6ccec45b3800"
 },
 "vector_normalize_length": {
 "code_lines": 33,
@@ -11824,7 +11824,7 @@
 "sites_executed": 214,
 "sites_total": 214,
 "src": "game/math/vector_normalize_length.c",
-"src_sha": "43af4688ec4443ccf3891850aa1083d9aa1ccb9bbcfb6826969a532a189122eb"
+"src_sha": "fd7d5e86c18f65e65c24ca101eaa412f6983e6c923093054fd5236de466b538d"
 },
 "view1_suscomp_offset": {
 "code_lines": 14,
@@ -12273,7 +12273,7 @@
 "sites_executed": 1,
 "sites_total": 1,
 "src": "game/boot/vsync_wait.c",
-"src_sha": "04bc08a9556ccdb6a9cf49df4a61f59271d66f5b17b6fe97103b9ac68bb10ce8"
+"src_sha": "04c390c0e514af7041ae235720160f2576ed890a2f07ba9610809e1bf5061660"
 },
 "whatslips": {
 "code_lines": 43,

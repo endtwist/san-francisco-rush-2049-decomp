@@ -1,12 +1,17 @@
-/* game/modes/ghost.c — ghost input recording/playback, decompiled.
+/*
+ * ghost — ghost race recording and playback of one car's controls.
  *
- * ghost_frame 0x800E5D64 1296 B hand (T1)
- *   validation: (a) live: write watchpoint on the ghost buffer during an
- *   emulator GHOST RACE fired at PC 0x800E6098 (the stream0 `sb`), and the
- *   streams in the RDRAM dump decode to the car's gear/steer/gas fields
- *   (docs/048); (b) tools/modes/gen_ghost_fixtures.py runs the ROM code in
- *   mipsemu on randomised car/ghost state (record + playback + rate-
- *   conversion paths) and test.sh requires byte-identical car/ghost state.
+ * ghost_frame (ROM 0x800E5D64) records (ghost mode < 0) or plays back (mode > 0) one
+ * frame of a car's controls through three parallel byte streams: gear and flags,
+ * steering as a signed byte (value * 127), and gas and brake as two 4-bit values. It
+ * writes the frame time to a caller-supplied address. Playback of a ghost recorded at
+ * the other frame rate (60 Hz or 50 Hz) returns -1 or +1 on the frames where one
+ * step must be repeated or skipped (frame counter modulo 6 or 5 equal to 2), else 0.
+ * ghost_record_addr returns the ghost record of a car, or 0 when it has none.
+ * f32_to_u32_rz is the float-to-unsigned conversion the ROM uses, with round toward zero.
+ *
+ * ROM: 0x800E5D64 (1296 bytes)  ghost_frame
+ * ROM: none (C helper)  ghost_record_addr
  */
 #include <math.h>
 #include "ghost.h"
@@ -21,7 +26,7 @@ u32 ghost_record_addr(s32 car)
 /* cvt.w.s with FCSR.RM = round-toward-zero followed by the compiler's
  * float->unsigned fix-up (0x800E6128..0x800E61A0). Out-of-int32-range inputs
  * take the "invalid" path; those are reproduced per the instruction sequence
- * but were not exercised by the differential fixtures (docs/048). */
+ * but were not exercised by the differential fixtures. */
 static u32 f32_to_u32_rz(f32 x)
 {
     if (!(x != x) && x < 2147483648.0f && x >= -2147483648.0f) {

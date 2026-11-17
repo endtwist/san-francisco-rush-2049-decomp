@@ -1,25 +1,17 @@
-/* game/crash/crash_wreck.c — hand decompilation of the wreck timer 0x800D138C
- * (ROM 0x800D138C..0x800D14F3, 360 bytes; the decomp label "car_select_handler" is
- * wrong), docs/078.
+/*
+ * crash_wreck_timer — advances the wreck state of one car each tick.
  *
- *   void crash_wreck_timer(s32 index)      index: s16 in a0 (sll/sra 16)
+ * Called for every car the car update processes; index is the car slot (s16). With
+ * rec = player record 0x80152818 + index * 0x3B8 and car = 0x8014A250 + index * 0x808,
+ * the state byte rec+0x358 works as follows. State 0: once the crash byte car+0x640 is
+ * set and rec+0x359 is not positive, it sets rec+0xED = -1 (the race frame update starts
+ * the explosion from that), calls the camera helper 0x800C4F68(2, car, 0), moves to
+ * state 1 and stamps rec+0x10C with the car clock car+0x714. State 1: after the car
+ * clock has advanced by more than 2.25 s in game mode 6 (battle), or 3.5 s otherwise, it
+ * moves to state 2, which the car update acts on (respawn). Other states do nothing.
  *
- * Called once per tick by the car update 0x800E56F8 (0x800E5878) for every car it
- * updates. rec = 0x80152818 + index * 0x3B8 (player record), car = 0x8014A250 +
- * index * 0x808. Wreck state s8 rec+0x358:
- *   0: if s8 rec+0x359 <= 0 and the crash byte s8 car+0x640 != 0 (set by the crash
- *      detection 0x800E0B20, the car-vs-car contact 0x800CE358, the face contact
- *      0x800C5644 or the wheel force 0x800C6AA0): rec+0xED = -1 (the race frame
- *      update 0x800FA9B4 starts the explosion through 0x800AF06C next game frame),
- *      0x800C4F68(2, car, 0) (camera), rec+0x358 = 1, f32 rec+0x10C = car+0x714
- *      (the car's clock);
- *   1: when car+0x714 - rec+0x10C > 2.25 (game mode s32 0x8014A110 == 6, battle) or
- *      > 3.5 (other modes): rec+0x358 = 2 (the car update then calls 0x800D5828 and
- *      the respawn 0x800E543C(2, index));
- *   2, 3 and anything else: nothing.
- * 2.25 / 3.5 are lui immediates (0x4010 / 0x4060). The ROM spills a0 into its
- * caller's home slot (entry sp+0) and v0/a1 into its own frame around the call;
- * not mirrored (docs/067 sec. 2: caller frames are compared from sp+16). */
+ * ROM: 0x800D138C (360 bytes)
+ */
 #include "crash/crash.h"
 
 #define G_MODE  0x8014A110u

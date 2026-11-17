@@ -1,6 +1,23 @@
-/* game/crash/crash.h — the wreck chain hand ports (docs/078): crash detection,
- * the wreck timer and the explosion effect, on the RDRAM mirror (N64 addresses in,
- * callees through pp_call). Registered by game/crash/crash10_adapters.c. */
+/*
+ * crash — declarations for the car crash chain: detection, wreck timer, effect spawner.
+ *
+ * These three functions run on the RDRAM mirror (N64 addresses in, callees through
+ * pp_call) and are registered for dispatch by crash10_adapters.c.
+ *
+ * crash_detect: per-car crash detection after the
+ * physics step. Sets the crash byte at car+0x640 on a body impact, overspeed or spin
+ * (not in game mode 6), or a roof landing.
+ * crash_wreck_timer: the wreck timer of one player
+ * record. State rec+0x358 goes 0 -> 1 when the crash byte is set (camera, explosion
+ * request rec+0xED = -1, time stamp rec+0x10C) and 1 -> 2 after 2.25 s (mode 6) or 3.5 s.
+ * crash_effect_spawn: car particle effect spawner.
+ * Type 5 is the wreck explosion, types 0..4 the per-frame wheel and exhaust effects
+ * and types 6 and 7 the trails (vec = three offsets).
+ *
+ * ROM: 0x800E0B20 (1580 bytes)  crash_detect
+ * ROM: 0x800D138C (360 bytes)  crash_wreck_timer
+ * ROM: 0x8008EA10 (5544 bytes)  crash_effect_spawn
+ */
 #ifndef GC_CRASH_H
 #define GC_CRASH_H
 #include "runtime/pp_rt.h"

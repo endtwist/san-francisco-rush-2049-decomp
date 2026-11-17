@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : vec3_mul_mat3
- *   ROM addr : 0x8009E820   size: 148 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/func_8009E820.c (byte-matched; lock src/blob/func_8009E820.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/vec3_mul_mat3.c (see docs/058). */
+/*
+ * vec3_mul_mat3 — multiplies a row vector by a 3x3 matrix.
+ *
+ * arg0 is the vector, arg2 the row-major matrix, arg1 the result:
+ * result[k] = v[0]*m[0][k] + v[1]*m[1][k] + v[2]*m[2][k].
+ *
+ * ROM: 0x8009E820 (148 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_vec3_mul_mat3(u32 arg0, u32 arg1, u32 arg2);
 
-/* vec3_mul_mat3 @ 0x8009E820: mechanically ported by port.py */
+/* vec3_mul_mat3 @ 0x8009E820 */
 void pp_vec3_mul_mat3(u32 arg0, u32 arg1, u32 arg2)
 {
     {

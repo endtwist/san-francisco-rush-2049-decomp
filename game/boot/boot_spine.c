@@ -1,24 +1,32 @@
-/* game/boot/boot_spine.c — the game's own boot spine (docs/072), hand-
- * ported 1:1 from the ROM disassembly (tools/playable/mdis.py):
+/*
+ * boot_spine — the game's own boot spine, the threads and the resource endpoints.
  *
- *   0x80000400 entry          clear .bss, sp = 0x80086A50, jump boot_main
- *   0x800020F0 boot_main      osInitialize, PI probe, idle thread (id 1, pri 2)
- *   0x800021A4 idle thread    PI manager, own pri -> 0, main thread (id 6, pri 4), `b .`
- *   0x80002238 main thread    queues, scheduler, game code image, loader thread
- *                             (id 8, 0x800AC75C, pri 3), sim thread (id 5,
- *                             0x800E7808, pri 7), game_late_init, sound_init,
- *                             game thread (id 7, 0x800024FC, pri 5), then waits
- *                             for message 0xABE, audio_start, world_trigger_activate loop
- *   0x800024FC game thread    FPU mode, for (;;) game_loop()
- *   0x80002540/2598/262C      the decompressor lock (queue 0x8002F190)
- *   0x80002660 / 0x800026C0   lzss / inflate under the lock
- *   0x800049F0                FCSR write (ctc1 $31)
- *   0x80001DFC                VI mode index from osTvType
- *   0x800FD464 game_loop      the per-frame game-state dispatch
- * plus the two host resource endpoints the decompressors end in (inflate_rom
- * 0x80006814 and the LZSS decoder 0x80004AFC): their output bytes come from
- * the resources folder (boot_res.c), every RDRAM side effect the game can
- * read afterwards is the ROM's (globals, heap calls, return value). */
+ * Hand-ported from the ROM: 0x80000400 entry (clear .bss, sp = 0x80086A50, jump to boot_main);
+ * 0x800020F0 boot_main (osInitialize, PI probe, idle thread id 1 priority 2); 0x800021A4 idle
+ * thread (PI manager, own priority 0, main thread id 6 priority 4, then `b .`); 0x80002238
+ * main thread (queues, scheduler, game code image, loader thread id 8 at 0x800AC75C priority
+ * 3, sim thread id 5 at 0x800E7808 priority 7, game_late_init, sound_init, game thread id 7
+ * at 0x800024FC priority 5, then waits for message 0xABE, audio_start and the
+ * world_trigger_activate loop); 0x800024FC game thread (FPU mode, then game_loop forever);
+ * 0x80002540/2598/262C the decompressor lock (queue 0x8002F190); 0x80002660 / 0x800026C0 LZSS
+ * and inflate under the lock; 0x800049F0 the FCSR write; 0x80001DFC the VI mode index from
+ * osTvType; 0x800FD464 game_loop, the per-frame game-state dispatch. It also holds the two
+ * host resource endpoints the decompressors end in (inflate_rom 0x80006814 and the LZSS
+ * decoder 0x80004AFC): their output bytes come from the resources folder (boot_res.c) while
+ * every RDRAM side effect the game can read afterwards (globals, heap calls, the return value)
+ * is the ROM's.
+ *
+ * ROM: 0x80000400  bsp_entry
+ * ROM: 0x800020F0  bsp_boot_main
+ * ROM: 0x800021A4  bsp_idle
+ * ROM: 0x80002238  bsp_main
+ * ROM: 0x800024FC  bsp_game
+ * ROM: 0x80002540  bsp_lock_init
+ * ROM: 0x80001DFC  bsp_vi_mode_index
+ * ROM: 0x800FD464  bsp_game_loop
+ * ROM: 0x800AC75C  bsp_loader_thread
+ * ROM: 0x800E7808  bsp_sim_thread
+ */
 #include "boot.h"
 #include <stdio.h>
 
@@ -190,7 +198,7 @@ s32 bsp_inflate(u32 rom, u32 dst, u32 alloc)
  * area comes from the heap (0x800CC3C0 (0, 0x2EE0)) and goes back
  * (0x800960D4) — the same allocator calls in the same order. Not reproduced
  * (host decoder): the compressed bytes in the window and the decoder's
- * tables in the work area (scratch the game never reads back) — docs/072. */
+ * tables in the work area (scratch the game never reads back). */
 s32 bsp_inflate_rom(u32 rom, u32 dst, u32 alloc)
 {
     PP_FRAME_ROM(fp, 0x48);
@@ -297,7 +305,7 @@ after_sound:
             CV(0x800B0868u, "", "PhysicsObjectList_Update", 0);
             CV(0x800B811Cu, "", "Effects_UpdateEmitters", 0);
             CV(0x800A04C4u, "i", "ui_frame_draw", 1, A(0));
-            pp_st_u32(fp - 0x8C, 0);   /* 0x800A04C4 (frame 0x100) saves the game thread s3 (0) at its sp + 0x5C = ROM sp - 0xA4; shadow - 0x8C: the generated dispatcher 0x800FD238 keeps no 0x18 ROM frame. Read as alpha residue by 0x8038A820 (docs/076 sec. 11) */
+            pp_st_u32(fp - 0x8C, 0);   /* 0x800A04C4 (frame 0x100) saves the game thread s3 (0) at its sp + 0x5C = ROM sp - 0xA4; shadow - 0x8C: the generated dispatcher 0x800FD238 keeps no 0x18 ROM frame. Read as alpha residue by 0x8038A820 */
             return 1;   /* the ROM returns 1 here without the frame-counter increment */
         }
     }
@@ -312,7 +320,7 @@ after_sound:
         CV(0x800B0868u, "", "PhysicsObjectList_Update", 0);
         CV(0x800B811Cu, "", "Effects_UpdateEmitters", 0);
         CV(0x800A04C4u, "i", "ui_frame_draw", 1, A(0));
-        pp_st_u32(fp - 0x8C, 0);   /* 0x800A04C4 (frame 0x100) saves the game thread s3 (0) at its sp + 0x5C = ROM sp - 0xA4; shadow - 0x8C: the generated dispatcher 0x800FD238 keeps no 0x18 ROM frame. Read as alpha residue by 0x8038A820 (docs/076 sec. 11) */
+        pp_st_u32(fp - 0x8C, 0);   /* 0x800A04C4 (frame 0x100) saves the game thread s3 (0) at its sp + 0x5C = ROM sp - 0xA4; shadow - 0x8C: the generated dispatcher 0x800FD238 keeps no 0x18 ROM frame. Read as alpha residue by 0x8038A820 */
         pp_st_u32(fp + 0x54, 1);
     }
     pp_st_u32(0x80142AFCu, pp_ld_u32(0x80142AFCu) + 1);
@@ -433,7 +441,7 @@ void bsp_sim_thread(u32 arg)
  * the loader runs: async -> wait for the loader thread to be idle
  * (0x80035440), post the slot (0x801569AC) to it (0x80156BB0); else
  * 0x80097164 here. ["audio_frame_sync" in the musyx batch: the resource
- * loader's front end; docs/072.] */
+ * loader's front end.] */
 s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, u32 arena)
 {
     PP_FRAME_ROM(fp, 0x70);

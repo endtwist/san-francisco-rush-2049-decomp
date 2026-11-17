@@ -1,29 +1,21 @@
-/* game/runtime/hand_adapters.c — PPArg adapters for hand-written,
- * validated gamecore ports that run on the RDRAM mirror (docs/058 sec. 5).
+/*
+ * hand_adapters — argument adapters for hand-written ports that run on the RDRAM mirror.
  *
- * Rule (docs/058): where gamecore already has a hand-written validated port
- * of a function, the HAND port stays primary. These adapters give the
- * dispatcher (rt/pp_registry.c, after pp_hand_install()) and the oracle's -x
- * cross-check a uniform entry point: args arrive as N64 values (pointers are
- * N64 addresses into gc_rdram), results go back as N64 values.
+ * Where a function has a hand-written port, that port stays the primary implementation. These
+ * adapters give the dispatcher (after pp_hand_install()) and the oracle's cross-check a uniform
+ * entry point: arguments arrive as N64 values (pointers are N64 addresses into gc_rdram) and
+ * results go back as N64 values. The hand ports call other subsystems through hook tables
+ * (race_hooks) that default to a loud GC_STUB; pp_hand_install_hooks() points them at
+ * pp_call, so in the validation build a hook runs what the generated code's callee runs (the
+ * ROM in mipsi, or the C port when pp_prefer_ports) and in production the ported C or a loud
+ * stub. Covered: the game/race hand ports (13 of its 14 ROM functions; 0x800D1CE0 has no
+ * generated twin) and the race/battle sim step 0x800E6AF8. To add one: write
+ * PPRet hand_NAME(const PPArg *a), add a PPPortInfo with the same address, signature and return
+ * as the generated pp_info_<name> and origin 'h', list it in pp_hand_registry[], and add the .c
+ * file to HAND_SRCS in the Makefile.
  *
- * Hooks: the hand ports call other subsystems through hook tables (race_hooks)
- * whose default is a loud GC_STUB. pp_hand_install_hooks() points them at
- * pp_call, so in the validation build a hook runs the same thing the
- * generated code's callee runs (ROM in mipsi under isolation; the C port when
- * pp_prefer_ports), and in a production build the ported C or a loud stub.
- *
- * Covered so far: game/race (13 of its 14 ROM functions; 0x800D1CE0 has
- * no generated port to compare with) and the racebattle hand ports of
- * docs/064 that have NO generated port (sim step 0x800E6AF8): those are
- * validated by game/race/test/oracle_hand.c (this oracle's -x needs a
- * generated twin) and registered here for dispatch. Other subsystems' hand ports use host
- * structs (physics CarPhysics*), host pointers or bespoke harness state and
- * need per-function marshalling: listed as pending in docs/058.
- *
- * Adding one: write PPRet hand_NAME(const PPArg *a), add a PPPortInfo with the
- * SAME addr/sig/ret as the generated pp_info_<name> and origin 'h', list it in
- * pp_hand_registry[], add the hand .c file to HAND_SRCS in ../Makefile. */
+ * ROM: none (C helper)
+ */
 #include "pp_rt.h"
 #include <stdio.h>
 #include "race/race.h"
@@ -68,7 +60,7 @@ static int g_hooks_done;
 #define HOOKS() do { if (!g_hooks_done) { g_hooks_done = 1; pp_hand_install_hooks(); } } while (0)
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
 
-/* ---- race (game/race/race.c, docs/043) -------------------------------- */
+/* ---- race (game/race/race.c) -------------------------------- */
 static PPRet hand_race_check_checkpoints(const PPArg *a) { RET0; (void)a; HOOKS(); race_check_checkpoints(); return r; }
 static PPRet hand_race_passed_checkpoint(const PPArg *a) { RET0; HOOKS(); race_passed_checkpoint(a[0].v.i, a[1].v.f); return r; }
 static PPRet hand_race_rank_update(const PPArg *a) { RET0; (void)a; HOOKS(); race_rank_update(); return r; }
@@ -101,7 +93,7 @@ static PPRet hand_race_vec_normalize(const PPArg *a)
 static PPRet hand_race_car_snapshot(const PPArg *a) { RET0; HOOKS(); race_car_snapshot((s32)a[0].v.i, (s32)a[1].v.i); return r; }
 static PPRet hand_race_record_init(const PPArg *a) { RET0; HOOKS(); race_record_init(a[0].v.i, a[1].v.i); return r; }
 static PPRet hand_race_vec_mag(const PPArg *a) { RET0; HOOKS(); f32 v[3]; ld_vec3(a[0].v.i, v); r.f = race_vec_mag(v); return r; }
-/* docs/064: whole sim step (validated by race/test/oracle_hand.c) */
+/* whole sim step (validated by race/test/oracle_hand.c) */
 static PPRet hand_race_sim_step(const PPArg *a) { RET0; (void)a; race_sim_step(); return r; }
 
 #define H(nm, ad, sg, rt, fn) static const PPPortInfo hi_##fn = { nm, ad, sg, rt, 32, fn, 'h' };
@@ -122,7 +114,7 @@ H("vec3_length", 0x8008B3C8u, "i", 'f', hand_race_vec_mag)
 H("race_sim_step", 0x800E6AF8u, "", 'v', hand_race_sim_step)
 
 static const PPPortInfo *const pp_hand_builtin[] = {
-    /* race_rank_update (0x800D1AB0) DEMOTED by the merge (docs/071 sec. 1): the
+    /* race_rank_update (0x800D1AB0) DEMOTED by the merge: the
      * generated race_rank_update (ROM arrays pinned at their stack offsets) agrees
      * with the ROM on all 92 oracle lines; the hand port diverged on 20 (the
      * STACKOOB perturbations: n > 8 overruns its host arrays list[8]/dist[8],
@@ -139,7 +131,7 @@ static const PPPortInfo *const pp_hand_builtin[] = {
 #define PP_HAND_MAX 1024
 static const PPPortInfo *g_hand_tab[PP_HAND_MAX + 1];
 static int g_hand_n;
-static const PPPortInfo *g_rep[PP_HAND_MAX][2];   /* replaced (was, now): docs/071 regcheck */
+static const PPPortInfo *g_rep[PP_HAND_MAX][2];   /* replaced (was, now): the registry check */
 static int g_nrep;
 int pp_hand_replacements(const PPPortInfo **was, const PPPortInfo **now, int max)
 {
@@ -147,7 +139,7 @@ int pp_hand_replacements(const PPPortInfo **was, const PPPortInfo **now, int max
     return g_nrep;
 }
 
-/* provenance of every entry (shipped-port audit, docs/126): the registration source label
+/* provenance of every entry (shipped-port audit): the registration source label
  * (pp_hand_add_list_from) or, without one, the code address of the registering call
  * (symbolized by the consumer, e.g. boot_list_ports). Parallel to g_hand_tab. */
 static const char *g_hand_src[PP_HAND_MAX + 1];

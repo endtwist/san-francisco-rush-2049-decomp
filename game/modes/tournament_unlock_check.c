@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : tournament_unlock_check
- *   ROM addr : 0x800DC794   size: 248 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/tournament_unlock_check.c (byte-matched; lock src/blob/tournament_unlock_check.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/modes/tournament_unlock_check.c (see docs/058). */
+/*
+ * tournament_unlock_check — sets the text of five blit rows from two 4-byte strings.
+ *
+ * Copies the 4 bytes at arg1 to arg0+2..5 and the 4 bytes at arg2 to arg0+6..9, then for
+ * each of the five blit objects held at arg0+12, +16, ... points its text at the first
+ * copy for the object at index 8 (the third) and at the second copy for the others, sets
+ * its byte +24 from the fourth byte of the matching source, and calls UpdateBlit.
+ * Despite its name it checks no unlock.
+ *
+ * ROM: 0x800DC794 (248 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_tournament_unlock_check(u32 arg0, u32 arg1, u32 arg2);
 
-/* tournament_unlock_check @ 0x800DC794: mechanically ported by port.py */
+/* tournament_unlock_check @ 0x800DC794 */
 void pp_tournament_unlock_check(u32 arg0, u32 arg1, u32 arg2)
 {
     {

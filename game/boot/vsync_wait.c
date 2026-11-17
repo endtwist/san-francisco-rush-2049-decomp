@@ -1,16 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : vsync_wait
- *   ROM addr : 0x800FB234   size: 148 bytes   image: game (0x80086A50)
- *   subsystem: game_loop
- *   source   : SFRush2049-decomp/src/blob/groups/codex_vsync_a145/group.c (byte-matched; lock src/blob/groups/codex_vsync_a145/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/boot/vsync_wait.c (see docs/058). */
+/*
+ * vsync_wait — sets a flag byte and sends a speed command to the sound command queue.
+ *
+ * Despite its name it does not wait for a retrace. It stores `flag` in the byte at
+ * 0x8010FFC0 and calls speed_set with blend = 0 when the flag is set, otherwise the signed byte
+ * at 0x80146115 divided by 10, the amount at 0x801247EC and the two flags 0 and 1. speed_set
+ * (file-private copy, ROM 0x800C9210) takes the queue lock 0x80142728, allocates a sound
+ * command, fills it as type 10 (blend clamped to 0..1, amount floored at 0, the two flag
+ * bytes) and sends it to the command queue at 0x801427A8.
+ *
+ * ROM: 0x800FB234 (148 bytes)  vsync_wait
+ * ROM: 0x800C9210  speed_set
+ */
 #include "pp_rt.h"
 
 static void pp_speed_set(f32 blend, f32 amount, s32 first, s32 second);
 void pp_vsync_wait(s32 flag);
 
-static /* speed_set @ 0x800C9210: mechanically ported by port.py */
+static /* speed_set @ 0x800C9210 */
 void pp_speed_set(f32 blend, f32 amount, s32 first, s32 second)
 {
     {
@@ -50,7 +56,7 @@ void pp_speed_set(f32 blend, f32 amount, s32 first, s32 second)
     }
 }
 
-/* vsync_wait @ 0x800FB234: mechanically ported by port.py */
+/* vsync_wait @ 0x800FB234 */
 void pp_vsync_wait(s32 flag)
 {
     {

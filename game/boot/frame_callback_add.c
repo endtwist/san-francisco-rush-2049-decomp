@@ -1,16 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : frame_callback_add
- *   ROM addr : 0x800B7438   size: 96 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/groups/codex_func_800B7438/group.c (byte-matched; lock src/blob/groups/codex_func_800B7438/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/boot/frame_callback_add.c (see docs/058). */
+/*
+ * frame_callback_add — adds a callback to the table of per-frame callbacks.
+ *
+ * The table has ten word slots at 0x801551E8. The first call (byte 0x801147C4 is 0) clears it.
+ * The callback pointer goes into the first empty slot; with all ten full it is dropped. The file
+ * holds a private copy of frame_callbacks_init (ROM 0x800B73E4).
+ *
+ * ROM: 0x800B7438 (96 bytes)  frame_callback_add
+ * ROM: 0x800B73E4 (84 bytes)  frame_callbacks_init
+ */
 #include "pp_rt.h"
 
 static void pp_frame_callbacks_init(void);
 void pp_frame_callback_add(s32 arg0);
 
-static /* frame_callbacks_init @ 0x800B73E4: mechanically ported by port.py */
+static /* frame_callbacks_init @ 0x800B73E4 */
 void pp_frame_callbacks_init(void)
 {
     {
@@ -24,7 +27,7 @@ void pp_frame_callbacks_init(void)
     }
 }
 
-/* frame_callback_add @ 0x800B7438: mechanically ported by port.py */
+/* frame_callback_add @ 0x800B7438 */
 void pp_frame_callback_add(s32 arg0)
 {
     {

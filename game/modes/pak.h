@@ -1,12 +1,19 @@
-/* game/modes/pak.h — Rush 2049 controller-pak (note) layer (docs/048).
+/*
+ * pak — declarations for the controller pak (note) layer.
  *
- * Two halves:
- *  (1) decompiled game functions from the pak manager cluster
- *      0x800A1A60..0x800A4508 (the decomp repo's symbol file mislabels this
- *      range as maxpath/track-render code; every function here calls osPfs*);
- *      they operate on the RDRAM mirror at the ROM's own addresses.
- *  (2) a host-side reader for libultra PFS images (mupen64plus .mpk) used to
- *      validate the note layout the game writes.
+ * Two parts: the game's own pak manager functions (ROM range 0x800A1A60..0x800A4508,
+ * all of which call osPfs*), working on the RDRAM mirror at the ROM's addresses; and
+ * a host-side reader for libultra PFS images (.mpk) used to check the note layout the
+ * game writes. Per-port pak state is 4 x 0x304 bytes at 0x80144030: the OSPfs
+ * structure at +0x0C, the game status code at +0x74 and 0x28-byte per-note cache slots
+ * from +0x84 (dirty flag, dirty-bitmap length, osPfsFileState copy). The note is
+ * identified by game code "NRUE" and company code "5D"; a player note is 0x900 bytes
+ * (a 0x810-byte profile rounded up to 9 pages of 256).
+ *
+ * ROM: 0x800A1E94 (132 bytes)  pak_err_map
+ * ROM: 0x800A150C (312 bytes)  pak_str_encode
+ * ROM: 0x800A1DD4 (192 bytes)  pak_dirty_mark
+ * ROM: 0x800A1C6C (360 bytes)  pak_dirty_next
  */
 #ifndef GAMECORE_MODES_PAK_H
 #define GAMECORE_MODES_PAK_H

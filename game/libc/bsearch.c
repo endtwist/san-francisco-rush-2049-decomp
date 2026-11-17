@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : entity_name_copy
- *   ROM addr : 0x80092C58   size: 296 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/entity_name_copy.c (byte-matched; lock src/blob/entity_name_copy.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/libc/bsearch.c (see docs/058). */
+/*
+ * bsearch — C library binary search (bsearch).
+ *
+ * Searches `n` elements of `size` bytes starting at `base` for `key`, calling the
+ * comparison function `compar(key, element)` (a game-code address, called through the
+ * port's indirect call) and returning the matching element's address or 0. Returns 0 at
+ * once when n or size is 0. After the halving loop it makes one last comparison
+ * against the single remaining candidate.
+ *
+ * ROM: 0x80092C58 (296 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_bsearch(u32 key, u32 base, u32 n, u32 size, u32 compar);
 
-/* entity_name_copy @ 0x80092C58: mechanically ported by port.py */
+/* entity_name_copy @ 0x80092C58 */
 u32 pp_bsearch(u32 key, u32 base, u32 n, u32 size, u32 compar)
 {
     {

@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : mat3_transpose
- *   ROM addr : 0x800C0828   size: 52 bytes   image: game (0x80086A50)
- *   subsystem: objects
- *   source   : SFRush2049-decomp/src/blob/func_800C0828.c (byte-matched; lock src/blob/func_800C0828.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/mat3_transpose.c (see docs/058). */
+/*
+ * mat3_transpose — transposes a 3x3 float matrix in place.
+ *
+ * Swaps entries (0,1)/(1,0), (0,2)/(2,0) and (1,2)/(2,1).
+ *
+ * ROM: 0x800C0828 (52 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_mat3_transpose(u32 a);
 
-/* mat3_transpose @ 0x800C0828: mechanically ported by port.py */
+/* mat3_transpose @ 0x800C0828 */
 void pp_mat3_transpose(u32 a)
 {
     {

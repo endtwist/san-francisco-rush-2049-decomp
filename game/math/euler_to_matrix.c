@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : euler_to_matrix
- *   ROM addr : 0x8008D764   size: 268 bytes   image: game (0x80086A50)
- *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/euler_to_matrix.c (byte-matched; lock src/blob/euler_to_matrix.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/euler_to_matrix.c (see docs/058). */
+/*
+ * euler_to_matrix — builds a 3x3 rotation matrix from three Euler angles.
+ *
+ * `angle` points at three floats (x, y, z rotation in radians) and `matrix` receives
+ * nine floats, three per row. It computes sin and cos of each angle with sinf and
+ * cosf and fills the matrix with the usual products of the three rotations
+ * (row 2 holds -sy*cx, sx and cy*cx in columns 0..2).
+ *
+ * ROM: 0x8008D764 (268 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_euler_to_matrix(u32 matrix, u32 angle);
 
-/* euler_to_matrix @ 0x8008D764: mechanically ported by port.py */
+/* euler_to_matrix @ 0x8008D764 */
 void pp_euler_to_matrix(u32 matrix, u32 angle)
 {
     {

@@ -1,5 +1,15 @@
-/* battle_main2.c — main-image battle object handler 0x8010C974 (docs/068).
- * Same memory model and stack model as battle_hud2.c. */
+/*
+ * battle_main2 — the dropped battle bomb object handler.
+ *
+ * b_8010C974_bomb is the handler for a bomb dropped by a player (a0 = entity, a1 = event;
+ * event 0 only releases the entity; paused does nothing). On its first call it picks the
+ * owner's free slot in the 4-slot bomb table (with three bombs already placed the oldest is
+ * forced to 121 s), probes the ground to orient it, creates its body object and two
+ * team-coloured lights, and sets up the state bytes; later calls run the fuse and
+ * explosion. `sp` is the N64 address of the ROM frame (0x188 bytes).
+ *
+ * ROM: 0x8010C974 (2636 bytes)  b_8010C974_bomb
+ */
 #include "battle.h"
 #include "bx_ext.h"
 

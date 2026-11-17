@@ -1,14 +1,16 @@
-/* wave-2 hand port (game/battle).
- *   function : battle_round_text_draw   ROM addr : 0x8010B5D0   size: 556 bytes
- *   source   : hand-decompiled from the ROM disassembly (the registered-heads seed
- *              cloud/work/registered-heads/seeds/battle_round_text_draw/group.c does not parse).
- * Battle-mode HUD task handler (descriptor at 0x801172C4; arg = the task record):
- * a pending pad-config flag (+0x1A) is consumed first (Input_ApplyPadConfig) and,
- * if still set, the frame is skipped. Otherwise, under the 0x801461D0 queue lock with
- * slot 13, formats the round/score line into a stack buffer (fcvt_wrapper with format
- * 0x801210CC or 0x801210E0, or a fixed string table entry for states 7/8, empty for
- * state 6), selects its colour (dispatch_handler) and draws it centred on the anchor
- * at 0x80117280 (object_manager_update = text width). Returns 1. */
+/*
+ * battle_round_text_draw — battle-mode HUD task that draws the round or score line.
+ *
+ * The HUD task handler (descriptor at 0x801172C4; the argument is the task record). A
+ * pending pad-config flag (+0x1A) is consumed first with Input_ApplyPadConfig and, if it
+ * is still set, the frame is skipped. Otherwise, holding the 0x801461D0 queue lock with
+ * slot 13, it formats the line into a stack buffer (fcvt_wrapper with format 0x801210CC or
+ * 0x801210E0, a fixed string-table entry for states 7 and 8, empty for state 6), picks its
+ * colour with dispatch_handler and draws it centred on the anchor at 0x80117280
+ * (object_manager_update is the text width). Returns 1.
+ *
+ * ROM: 0x8010B5D0 (556 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_battle_round_text_draw(u32 rec)

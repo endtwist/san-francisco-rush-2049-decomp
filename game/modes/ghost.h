@@ -1,20 +1,16 @@
-/* game/modes/ghost.h — ghost race recording/playback (docs/048).
+/*
+ * ghost — declarations for the ghost race recording and playback.
  *
- * A ghost is a per-frame INPUT recording replayed through the normal car
- * physics: three parallel byte streams of `cap` frames each in one heap block
- * (observed cap 0x3714 = 14100 frames = 235 s at 60 Hz; block size 0xA540 =
- * 3*cap + 4):
- *   stream0[i] = (car+0x731)<<4 | (car+0x732)<<3 | (car+0x730 + 1)   (gear+1 in bits0-2)
- *   stream1[i] = (s8) round_half_away(car.f720 * 127)               (steering)
- *   stream2[i] = (u8)(car.f72C*15 + 0.5) << 4 | (u8)(car.f728*15 + 0.5)  (gas | brake nibbles)
- * car = 0x8014A250 + n*0x808; +0x72C is the gas flag (docs/023).
+ * A ghost is a per-frame input recording replayed through the normal car physics:
+ * three parallel byte streams of `cap` frames each in one heap block (observed cap
+ * 0x3714 frames, 235 s at 60 Hz). Stream 0 holds gear and flags, stream 1 the steering
+ * (signed byte, value * 127) and stream 2 the gas and brake as two 4-bit values.
+ * The ghost record, reached through the table at 0x80152698, holds the mode
+ * (<0 record, >0 playback, 0 off), the frame time it was recorded at, the buffer
+ * pointer, the frame index and the capacity.
  *
- * Ghost record (GR) reached via *(0x80152698 + car*4) -> p; **(*p + 0x28):
- *   +0x05 s8  mode: <0 record, >0 playback, 0 off
- *   +0x34 f32 frame dt the ghost was recorded at (1/60 NTSC, 0.02 PAL)
- *   +0x4C u32 buffer pointer (stream0; stream k at +k*cap)
- *   +0x50 u32 frame index
- *   +0x54 u32 cap (frames per stream)
+ * ROM: 0x800E5D64 (1296 bytes)  ghost_frame
+ * ROM: none (C helper)  ghost_record_addr
  */
 #ifndef GAMECORE_MODES_GHOST_H
 #define GAMECORE_MODES_GHOST_H

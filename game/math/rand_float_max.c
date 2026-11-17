@@ -1,16 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : rand_float_max
- *   ROM addr : 0x8008B2E4   size: 72 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_8008B2E4.c (byte-matched; lock src/blob/func_8008B2E4.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/rand_float_max.c (see docs/058). */
+/*
+ * rand_float_max — random float in [0, max).
+ *
+ * Returns rand() * max / 32768. The file holds a private copy of rand (same generator
+ * state, 0x8011735C).
+ *
+ * ROM: 0x8008B2E4 (72 bytes)  rand_float_max
+ * ROM: 0x8008B2B4 (48 bytes)  rand
+ */
 #include "pp_rt.h"
 
 static s32 pp_rand(void);
 f32 pp_rand_float_max(f32 max);
 
-static /* rand @ 0x00000000: mechanically ported by port.py */
+static /* rand @ 0x00000000 */
 s32 pp_rand(void)
 {
     {
@@ -19,7 +21,7 @@ s32 pp_rand(void)
     }
 }
 
-/* rand_float_max @ 0x8008B2E4: mechanically ported by port.py */
+/* rand_float_max @ 0x8008B2E4 */
 f32 pp_rand_float_max(f32 max)
 {
     {

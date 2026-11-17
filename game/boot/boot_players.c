@@ -1,33 +1,35 @@
-/* game/boot/boot_players.c — front-end overlay (image A) functions of the
- * players screen (front-end state 0x20), hand-ported 1:1 from the ROM
- * disassembly (tools/playable/mdis.py ADDR fn --dump
- * game/frontend/fixtures/players.bin.gz) in the boot reach order
- * (docs/072 sec. 5). Registered through boot_overlay_add(.., 1) by
- * boot_frontend_install().
+/*
+ * boot_players — the players screen (front-end state 0x20).
  *
- * Implicit interfaces. The players-screen statics were compiled with
- * cross-function register allocation: they take the player index in s0 / s3
- * or as the low byte of the caller's outgoing word sp+0, and a sub-state in
- * s1 (tools/playable/livein.py; each read checked against the paths). A C
- * port makes each an explicit parameter; the oracle passes them to the ROM
- * side through IPA maps (test/oracle_boot.c), the callers keep the ROM's
- * stores (the word at sp+0 is written before every call that reads it).
+ * Overlay (image A) functions, hand-ported from the ROM in boot reach order and registered
+ * with boot_overlay_add(.., 1): pad status per frame (fe_players_pads 0x80394834), the rows
+ * (fe_players_rows 0x80394564), the sub-state switch (fe_players_enter 0x80394B00), a player's
+ * 3D entry (fe_players_entry 0x80397AD8), car-taken tests, the choose handler for sub-state 0
+ * (fe_players_choose 0x80396FA0), slot release, leaving the screen (fe_players_leave
+ * 0x803949CC), set-up (fe_players_setup 0x80397FFC), the state handler (fe_players_screen
+ * 0x8039842C), the name entry (fe_players_name 0x803968C0, sub-state 3) and the car choice
+ * (fe_players_car 0x80395E8C, sub-state 4).
+ * The players-screen statics were compiled with cross-function register allocation: they take
+ * the player index in s0 / s3 or as the low byte of the caller's outgoing word at sp+0, and a
+ * sub-state in s1. The C makes each an explicit parameter and the callers keep the ROM's
+ * stores.
+ * Data (mirror): 0x801174B4 / 0x801174BC game state and the "screen entered" flag;
+ * 0x8014A108 player count; 0x8014A118 player records (0x4C bytes: +4 input flags, +0x48
+ * the player's car object); 0x80146150 default car-object slot per player; 0x8012E6E0 head
+ * of the car-object list; 0x803BACE0 sub-state per player (jump table 0x803B94EC, 7 cases);
+ * 0x803B5ED0 set-up flag; 0x803B5ED4 confirm request (1 all ready -> SELECT MODE, 2 back);
+ * 0x8015418C per-player locked flag; 0x80157244 link flag (leave to state 4).
  *
- * Data (mirror, nothing compiled in):
- *   0x801174B4 / 0x801174BC  front-end state / "screen entered" flag (1 once
- *                the screen runs; set when the state was entered from itself
- *                or a player's object is not one the screen can keep)
- *   0x8014A108   s16 player count n
- *   0x8014A118   n player records P(i) (0x4C bytes): +4 input flags (bit 0
- *                A, 1 B, 2 start..., per the sub-state handlers), +0x48 the
- *                player's car object
- *   0x80146150   the default car-object slot per player (4 words)
- *   0x8012E6E0   head of the car-object list (node: +0 -> +0 next ...)
- *   0x803BACE0   u32 sub-state per player (jump table 0x803B94EC, 7 cases)
- *   0x803B5ED0   s8 "set up" flag (0x80397FFC runs while 0)
- *   0x803B5ED4   u32 confirm request (1 all ready -> SELECT MODE, 2 back)
- *   0x8015418C   s8 per player "locked" flag
- *   0x80157244   s8 network / link flag (leave to state 4)
+ * ROM: 0x80394834  fe_players_pads
+ * ROM: 0x80394564  fe_players_rows
+ * ROM: 0x80394B00  fe_players_enter
+ * ROM: 0x80397AD8  fe_players_entry
+ * ROM: 0x80396FA0  fe_players_choose
+ * ROM: 0x803949CC  fe_players_leave
+ * ROM: 0x80397FFC  fe_players_setup
+ * ROM: 0x8039842C  fe_players_screen
+ * ROM: 0x803968C0  fe_players_name
+ * ROM: 0x80395E8C  fe_players_car
  */
 #include "boot.h"
 
@@ -499,7 +501,7 @@ void fe_players_choose(s32 p)
 }
 
 /* 0x800D7D40 (main image; s4 = slot q, sign-extended from its low byte; the
- * registry's unvalidated wave-2 copy "render_replay_ui" is not registered):
+ * registry's unvalidated copy "render_replay_ui" is not registered):
  * the 17 0x40-byte records at 0x80111998 + 0x440 q release their handle +4
  * (0x80090088 ((s16) h, 0, 0), then -1); 0x80154618[q] = 0. */
 void fe_slot_release(s32 q)
@@ -829,7 +831,7 @@ tail:
     pl_refresh();
 }
 
-/* 0x803968C0 (frame 0x30; player p in s3; batch 15 final lane F, docs/116): sub-state 3, the name entry. Pad c = s8
+/* 0x803968C0 (frame 0x30; player p in s3): sub-state 3, the name entry. Pad c = s8
  * 0x803BADBC[p]: status 0x803BAC20[c] < 0 or the pad's other flag 0x803BAC68[c] != 0: back to the entry
  * (0x80394B00 (p, 0)), and the input below still runs. The cursor s16 0x803BACD0[p] on a 6 x 9 key grid (0..53) or
  * the keys -1 (END), -2 (DEL), -3 (SPACE); the player's edge word +0xC, first match only: 0x400 up (sound
@@ -952,7 +954,7 @@ void fe_players_name(s32 p)
     }
 }
 
-/* 0x80395E8C (frame 0x50; player p in s0; batch 15 final lane F, docs/116): sub-state 4, the car choice of the
+/* 0x80395E8C (frame 0x50; player p in s0): sub-state 4, the car choice of the
  * player's pad. Pad c = s8 0x803BADBC[p] (status 0x803BAC20[c] <= 0: back to the entry 0x80394B00 (p, 0)); row r =
  * s8 0x803BADC8[p] (0..13; rows 3..10 are the pad's car objects, the others fixed entries), enable bytes 0x803BAD00 +
  * 14 p, the chosen object word 0x803BAC80[p], the redraw flag 0x803BA888[p], the flags 0x803BADCC / D0 / D4[p]

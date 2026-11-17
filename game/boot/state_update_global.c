@@ -1,16 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : state_update_global
- *   ROM addr : 0x8010B560   size: 112 bytes   image: game (0x80086A50)
- *   subsystem: game_loop
- *   source   : SFRush2049-decomp/src/blob/state_update_global.c (byte-matched; lock src/blob/state_update_global.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/boot/state_update_global.c (see docs/058). */
+/*
+ * state_update_global — blit callback that shows a blit while 0x80149D98 is zero.
+ *
+ * Hides the blit (byte +26) when the word at 0x80149D98 is nonzero and returns 1. Otherwise it
+ * points the blit's image at 0x80117358, calls UpdateBlit and clears its animation function
+ * (+0x28). The file holds a private helper that sets the hide byte and calls UpdateBlit when
+ * it changes.
+ *
+ * ROM: 0x8010B560 (112 bytes)
+ */
 #include "pp_rt.h"
 
 static s32 pp_Hidden(u32 blt, s32 hide);
 s32 pp_state_update_global(u32 blt);
 
-static /* Hidden @ 0x00000000: mechanically ported by port.py */
+static /* Hidden @ 0x00000000 */
 s32 pp_Hidden(u32 blt, s32 hide)
 {
     {
@@ -23,7 +26,7 @@ s32 pp_Hidden(u32 blt, s32 hide)
     }
 }
 
-/* state_update_global @ 0x8010B560: mechanically ported by port.py */
+/* state_update_global @ 0x8010B560 */
 s32 pp_state_update_global(u32 blt)
 {
     {

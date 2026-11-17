@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : set_next_game_state
- *   ROM addr : 0x800B5570   size: 12 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/func_800B5570.c (byte-matched; lock src/blob/func_800B5570.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/modes/set_next_game_state.c (see docs/058). */
+/*
+ * set_next_game_state — requests a game state change.
+ *
+ * Stores its argument into the requested-state word gstate_next (0x801174B8); the state
+ * change code (playgame_state_change) acts on it at the next frame.
+ *
+ * ROM: 0x800B5570 (12 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_set_next_game_state(s32 arg0);
 
-/* set_next_game_state @ 0x800B5570: mechanically ported by port.py */
+/* set_next_game_state @ 0x800B5570 */
 void pp_set_next_game_state(s32 arg0)
 {
     {

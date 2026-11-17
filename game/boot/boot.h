@@ -1,18 +1,19 @@
-/* game/boot/boot.h — the game boots from its OWN decompiled spine on the
- * host (docs/072). The host provides only hardware:
- *   - power-on: the IPL3 copy (the boot segment's data sections from the
- *     resources folder, docs/074) and the boot-info words at 0x80000300 (boot_res.c)
- *   - the CPU's thread switch (libultra's __osDispatchThread): every N64
- *     thread runs on its own host thread, exactly one at a time (boot_os.c)
- *   - VI retrace, SP/DP task completion, SI controller reads, PI DMA from the
- *     single resources folder (boot_os.c, boot_res.c)
- *   - endpoints: gfx / audio RSP task -> hooks, osViSwapBuffer -> present hook
- * Everything else — boot thread, idle thread, main thread, the scheduler, the
- * loader / sim / game threads, game_loop 0x800FD464 and what it calls — is
- * game code dispatched through pp_call (hand > merged registry > shim > stub).
+/*
+ * boot — what the host provides for the game's own boot, and how the pieces fit.
  *
- * Hand ports: boot_spine.c, boot_sched.c; registration: boot_adapters.c
- * (hand_boot_register(), installed by boot_install()). */
+ * The game boots from its own decompiled boot spine. The host provides only hardware: the
+ * power-on copy (the boot segment's data sections from the resources folder and the boot
+ * info words at 0x80000300, boot_res.c), the CPU's thread switch (libultra's
+ * __osDispatchThread: every N64 thread runs on its own host thread, one at a time,
+ * boot_os.c), VI retrace, SP/DP task completion, SI controller reads and PI DMA from the
+ * resources folder (boot_os.c, boot_res.c), and the endpoints where a gfx or audio RSP
+ * task goes to a hook and osViSwapBuffer goes to the present hook. Everything else (the
+ * boot, idle and main threads, the scheduler, the loader, sim and game threads, game_loop
+ * 0x800FD464 and what it calls) is game code dispatched through pp_call. The hand ports
+ * are in boot_spine.c and boot_sched.c; they are registered by boot_adapters.c.
+ *
+ * ROM: none (C helper)
+ */
 #ifndef GC_BOOT_H
 #define GC_BOOT_H
 #include "pp_rt.h"
@@ -35,7 +36,7 @@ typedef struct {
 } BootHooks;
 
 typedef struct {
-    const char *resources;       /* the single resources folder (data/MANIFEST.txt v2, docs/074) */
+    const char *resources;       /* the single resources folder (data/MANIFEST.txt v2) */
     BootHooks hooks;
     int verbose;                 /* 1: thread switches / events to stderr */
 } BootConfig;
@@ -46,7 +47,7 @@ int  boot_run(const BootConfig *cfg);
 /* install the boot hand entries (also done by boot_run) */
 void boot_install(void);
 const PPPortInfo *const *hand_boot_register(void);
-/* the ONLINE screens (boot_online.c; NEW, not original behaviour, docs/103): off unless
+/* the ONLINE screens (boot_online.c; NEW, not original behaviour): off unless
  * boot_online_set(1) is called before boot_run; boot_install() runs boot_online_install() */
 extern int boot_online_on;
 void boot_online_set(int on);
@@ -64,7 +65,7 @@ u32  boot_os_field(void);            /* VI retraces since power-on */
  * by then. Emulator (tools/sbs m64sbs, SBS_CALLS): osInitialize at COUNT 6405067 in its VI 0, VI fields
  * of 811092 counts there; in the host's 781250-count fields that is 6405067 * 781250 / 811092. Field k
  * of the host starts at COUNT = BOOT_COUNT0 + k * 781250. It decides when osContInit's 500 ms power-on
- * wait (osGetTime < 0x0165A0BC) ends: field 22 instead of 30 (docs/115). */
+ * wait (osGetTime < 0x0165A0BC) ends: field 22 instead of 30. */
 #define BOOT_COUNT0 6169409ull
 /* thread t's (0: the running one) scheduling priority, host-side only (RDRAM untouched) */
 void boot_os_set_host_pri(u32 t, s32 pri);
@@ -85,7 +86,7 @@ typedef struct { u32 gfx_tasks, audio_tasks, swaps, si_reads, pi_dmas, res_loads
 extern BootStats boot_stats;
 
 /* ---- controller accessories (boot_pak.c: the hardware; boot_pfs.c: the game's
- * libultra Controller Pak / Rumble Pak code; docs/111) ------------------------ */
+ * libultra Controller Pak / Rumble Pak code) ------------------------ */
 enum { BOOT_PAK_NONE = 0, BOOT_PAK_MEM = 1, BOOT_PAK_RUMBLE = 2 };
 /* put an accessory into controller `port` (0..3), at any time (hot-plug). MEM:
  * `path` is the 32 KB image file (created blank and formatted when missing;
@@ -110,7 +111,7 @@ const PPPortInfo *const *boot_pfs_entries(void);   /* boot_pfs.c: installed by b
 /* overlay-aware dispatch (boot_overlay.c): image 1 front end, 2 battle */
 void boot_overlay_install(void);
 void boot_overlay_add(const PPPortInfo *p, int image);
-/* shipped-port audit (docs/126): write every ROM address production dispatches to C code
+/* shipped-port audit: write every ROM address production dispatches to C code
  * (name, tier, registration source; overlay addresses per image) as TSV; returns the rows */
 #include <stdio.h>
 int boot_list_ports(FILE *f);
@@ -119,7 +120,7 @@ void boot_frontend_install(void);    /* boot_frontend.c: image-A ports */
 
 /* ---- resources (boot_res.c) ----------------------------------------------- */
 int  boot_res_open(const char *dir);         /* 0 ok */
-int  boot_res_power_on(void);                /* IPL3: boot-segment data sections, boot info (docs/074) */
+int  boot_res_power_on(void);                /* IPL3: boot-segment data sections, boot info */
 /* code image / resource loaders (decoded bytes from the resources folder) */
 long boot_res_load_code(u32 rom, u32 dst);   /* code image <rom>: data sections -> dst, code zeroed; image size or -1 */
 long boot_res_load_by_rom(u32 rom, u32 dst, u32 maxlen); /* resource whose table rom == rom */

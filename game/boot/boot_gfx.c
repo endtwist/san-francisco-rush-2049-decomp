@@ -1,15 +1,15 @@
-/* game/boot/boot_gfx.c — graphics / audio-list start-up, hand-ported 1:1
- * from the ROM disassembly (docs/072).
+/*
+ * boot_gfx — start-up of the display-list machinery and audio command list.
  *
- *   0x800C8B8C gfx_init(a0, a1, a2, a3, s4, f5, f6, s7)   ["hud_setup" in the
- *              registry stubs list: it is the start-up of the display-list
- *              machinery: the command-queue lock 0x80142728, the audio
- *              start-up 0x800A5D34, the graphics thread (id 10, entry
- *              0x800992AC, pri 10), the task / command pools.]
+ * bg_gfx_init (ROM 0x800C8B8C; called voice_manager_start in the registry) sets up the
+ * command-queue lock 0x80142728, the audio start-up (0x800A5D34), the graphics thread (id 10,
+ * entry 0x800992AC, priority 10) and the task and command pools. Its arguments are as every
+ * caller passes them (game_late_init and the state change code): (32, 16, 16, 5, 64, 1.0, 200.0, 0)
+ * or (8, 8, 0, 0, 0, 1.0, 200.0, 0); the first three are used as u8 and the last four go
+ * on to 0x800C84FC unchanged.
  *
- * Arguments as every caller passes them (game_late_init, playgame_state_change):
- * (32, 16, 16, 5, 64, 1.0f, 200.0f, 0) or (8, 8, 0, 0, 0, 1.0f, 200.0f, 0);
- * a0..a2 are used as u8, the last four go on to 0x800C84FC unchanged. */
+ * ROM: 0x800C8B8C  bg_gfx_init
+ */
 #include "boot.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)

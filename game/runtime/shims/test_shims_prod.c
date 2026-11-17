@@ -1,17 +1,16 @@
-/* game/runtime/shims/test_shims_prod.c — PRODUCTION smoke test of the host
- * shims (libgamecore_ported.a + core + physics helpers; NO mipsi, NO ROM
- * code) — docs/060.
- *   1. shim table: sorted, every generated entry carries its own address,
- *      dispatch reaches it through pp_call (registry miss -> shim);
- *   2. functional spot checks through pp_call (sprintf with the game's own
- *      format strings, queues, events, PI DMA bound to core);
- *   3. call chains on real fixture dumps, run natively the way the game will
- *      run them: a race frame's physics/world/HUD/AI path and a menu frame.
- *      Requirement: ZERO library stubs (every libc/libm/libultra callee is a
- *      shim) and zero stub hits outside the documented hardware set, except
- *      the listed game-code callees owned by wave 2 (reported by name).
- * Exactness of the shims is NOT asserted here (that is shim_oracle.c, ROM vs
- * shim); this proves the production library runs the chains. */
+/*
+ * test_shims_prod — production smoke test of the host shims.
+ *
+ * Runs against the production library with no mipsi and no ROM code. It checks that the shim
+ * table is sorted and every generated entry carries its own address and is reached through
+ * pp_call; makes functional spot checks through pp_call (sprintf with the game's own format
+ * strings, queues, events, PI DMA bound to core); and runs call chains on real fixture dumps
+ * natively, a race frame's physics, world, HUD and AI path and a menu frame, requiring zero
+ * library stubs and zero stub hits outside the documented hardware set, apart from listed
+ * game-code callees. It does not assert the shims are exact; shim_oracle.c does that.
+ *
+ * ROM: none (C helper)
+ */
 #include "pp_shims.h"
 #include <setjmp.h>
 #include <stdio.h>
@@ -178,7 +177,7 @@ int main(void)
         CHECK(rr == 0 && pp_ld_u8(DST + 10) == 30 && pp_ld_u8(DST + 63) == (u8)189, "PI DMA bytes");
         pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(Q), pp_ai(MSG), pp_ai(0));
         CHECK(pp_ld_u32(MSG) == IOM && pp_ld_u16(IOM) == 0xB && pp_ld_u32(IOM + 0x10) == 64, "PI completion message");
-        /* docs/073 sec. 6: a KSEG1 cartridge address (the MusyX sample
+        /* a KSEG1 cartridge address (the MusyX sample
          * streamer's form) reads the same cartridge bytes: PI_CART_ADDR =
          * (0xB0000000 | dev) & 0x1FFFFFFF (ROM 0x8000DF08..DF24), ROM offset =
          * dev & 0x0FFFFFFF; the message keeps the caller's address */

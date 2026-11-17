@@ -1,6 +1,13 @@
-/* game/modes test harness (docs/048). Each check replays ground truth:
- *  - stunt_award: cases produced by running the ROM machine code (mipsemu)
- *  - pak: controller-pak image written by the emulator (.mpk) + RAM mirror
+/*
+ * test_modes — tests of the stunt, ghost and controller pak ports.
+ *
+ * Replays recorded ground truth through the C: stunt_award against recorded ROM
+ * results (and a live landing from an emulator run), the wheelie and endo detectors,
+ * ghost_frame in record and playback (plus a live ghost-race dump), the pak leaf
+ * functions (pak_str_encode, pak_dirty_mark, pak_dirty_next, pak_err_map) and the host
+ * reader against an emulator-written .mpk image.
+ *
+ * ROM: none (C helper)
  */
 #include <stdio.h>
 #include <stdlib.h>

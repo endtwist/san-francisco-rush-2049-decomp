@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : mat3_scale_rows
- *   ROM addr : 0x800FD754   size: 148 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800FD754.c (byte-matched; lock src/blob/func_800FD754.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/mat3_scale_rows.c (see docs/058). */
+/*
+ * mat3_scale_rows — copies a 3x3 matrix, scaling each row by its own factor.
+ *
+ * Row 0 of `src` is multiplied by sx, row 1 by sy and row 2 by sz, and the result is
+ * written to `dst`.
+ *
+ * ROM: 0x800FD754 (148 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_mat3_scale_rows(u32 src, u32 dst, f32 sx, f32 sy, f32 sz);
 
-/* mat3_scale_rows @ 0x800FD754: mechanically ported by port.py */
+/* mat3_scale_rows @ 0x800FD754 */
 void pp_mat3_scale_rows(u32 src, u32 dst, f32 sx, f32 sy, f32 sz)
 {
     {

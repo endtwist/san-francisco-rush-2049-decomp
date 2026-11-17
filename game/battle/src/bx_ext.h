@@ -1,17 +1,15 @@
-/* bx_ext.h — calls from the battle/ovl2 decomp into code that is NOT (yet)
- * decompiled in game/battle (mostly main-image services: object pools,
- * sound, model/transform, math helpers).
+/*
+ * bx_ext — the call gate from battle code into code that is not decompiled in game/battle.
  *
- * Every such call goes through ONE dispatch point, bx_ext_invoke(), with the
- * callee's ROM address and its O32 argument registers:
- *   - production build (prod/bx_ext_pp.c, compiled into
- *     game/battle/battle_adapters.c): game/runtime's pp_call, i.e.
- *     hand port > generated/override port > host shim (docs/068 sec. 4);
- *   - test build (test/bx_ext_oracle.c): executes the ORIGINAL MIPS callee from
- *     the RDRAM dump in the oracle interpreter, so a decompiled caller can be
- *     diffed against the ROM end-to-end.
- * Argument contracts below come from the call sites' register setup in the
- * disassembly (tools/battle/disasm.py); names are descriptive, not original.
+ * Every such call (mostly main-image services: object pools, sound, model and transform
+ * helpers, maths) goes through bx_ext_invoke with the callee's ROM address and its o32
+ * argument registers (BxArgs: $a0-$a3, outgoing stack words, raw $f12/$f14 bits) and
+ * returns BxRet ($v0 and $f0). The production build routes it to pp_call
+ * (prod/bx_ext_pp.c); the test build executes the original MIPS callee from an RDRAM dump.
+ * The typed wrappers declared below carry the argument contracts read from the call
+ * sites; their names are descriptive, not original.
+ *
+ * ROM: none (C helper)
  */
 #ifndef BX_EXT_H
 #define BX_EXT_H
@@ -138,7 +136,7 @@ static inline void ext_80090770(s32 h, u32 id) { ext_call4(0x80090770, (u32)h, i
 static inline void ext_8008B0D8(u32 h, u32 a1, u32 a2) { ext_call4(0x8008B0D8, h, a1, a2, 0); }
 /* 0x80097470: heap allocate (a0, a1 = bytes) -> address. */
 static inline u32 ext_80097470_alloc(u32 a0, u32 size) { return ext_call4(0x80097470, a0, size, 0, 0); }
-/* Front-end/HUD text primitives (names per docs/027): */
+/* Front-end/HUD text primitives: */
 /* 0x800B65B4 ui_text_frame_begin (f12) */
 static inline void ext_800B65B4_text_begin(f32 a) { BxArgs x = bx_args0(); x.f12 = f2u(a); bx_ext_invoke(0x800B65B4, &x); }
 /* 0x800B42F0 set_font_size (a0) */
@@ -153,7 +151,7 @@ static inline void ext_800B74A0_text_color(u32 c) { ext_call4(0x800B74A0, c, 0, 
 static inline void ext_800B71D4_draw_text(s32 x, s32 y, u32 s) { ext_call4(0x800B71D4, (u32)x, (u32)y, s, 0); }
 /* 0x800B37E8: start HUD/sound sequence (a0, a1, a2 = script ptr, a3) -> handle. */
 static inline u32 ext_800B37E8(u32 a0, u32 a1, u32 a2, u32 a3) { return ext_call4(0x800B37E8, a0, a1, a2, a3); }
-/* 0x800B3FA4: text width (a0 = str, a1). 0x800B3F50: line height (docs/027). */
+/* 0x800B3FA4: text width (a0 = str, a1). 0x800B3F50: line height. */
 static inline s32 ext_800B3FA4_text_width(u32 str, s32 a1) { return (s32)ext_call4(0x800B3FA4, str, (u32)a1, 0, 0); }
 static inline s32 ext_800B3F50_line_height(void) { return (s32)ext_call4(0x800B3F50, 0, 0, 0, 0); }
 /* 0x800B3B4C: create HUD box (x0, y0, x1, y1, sp10..sp1C) -> handle. */

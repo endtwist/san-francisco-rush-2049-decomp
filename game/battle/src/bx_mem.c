@@ -1,4 +1,12 @@
-/* bx_mem.c — mirror binding + scratch allocator (see bx_mem.h). */
+/*
+ * bx_mem — binds the RDRAM mirror for battle code and provides the scratch allocator.
+ *
+ * Holds the pointer that bx_mem.h's accessors use, and a small bump allocator for
+ * scratch buffers (bx_scratch_alloc); the test harness arms a longjmp around a candidate
+ * run so a fault stops it.
+ *
+ * ROM: none (C helper)
+ */
 #include "bx_mem.h"
 #include <setjmp.h>
 #include <stdio.h>
@@ -31,7 +39,7 @@ u32 bx_scratch_alloc(u32 size)
      * the calling thread's shadow stack. pp_run_port restores pp_sp when the dispatched battle entry
      * returns, which releases them. The fixed range below is the oracle's free scratch, but in the app it
      * is where boot_os keeps every thread's shadow stack: bumping through it overwrote other threads'
-     * frames (2P battle: the audio thread's scheduler client -> osSendMesg on a garbage queue; batch 14). */
+     * frames (2P battle: the audio thread's scheduler client -> osSendMesg on a garbage queue). */
     pp_sp = (pp_sp - size) & ~15u;
     if (pp_sp < 0x80800000u) pp_fault("bx_scratch_alloc: shadow stack exhausted", pp_sp);
     return pp_sp;

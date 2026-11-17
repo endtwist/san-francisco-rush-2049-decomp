@@ -1,45 +1,25 @@
-/* game/boot/boot_online.c — the ONLINE screens (NEW, not original behaviour;
- * docs/101 sec. 5 owner approved, docs/103). Opt-in: nothing here runs unless the
- * online option is on (boot_online_set(1) before boot_run: the app's "Online"
- * setting, the runner's --online). With the option off boot_online_install() does
- * nothing, so the game is exactly the ROM's.
+/*
+ * boot_online — the ONLINE screens (added behaviour, not in the original game).
  *
- * The screens are real front-end screens of the game, built from the game's own
- * menu machinery, the way its OPTIONS screen (state 0x200, main image) builds
- * itself (0x800DABDC set-up, 0x800DA2C0 per-frame update, 0x8010A8D0 text layer,
- * 0x800DA0BC tear-down):
- *   - pill objects: the game's models BUTTON_S3G1 / BUTTON_S1G1 / BUTTON_S2G1 /
- *     CURSORG1 / AB_BUTTONG1 / ARROW_FGG1 (model-name table 0x801164E8), created
- *     with 0x80092E2C + 0x8008E26C, shown / hidden with 0x8008B0D8 / 0x8008AE8C,
- *     freed with 0x80090088; textures BUTTON / BUTTON_SELECT / BUTTON_TITLE / B1 /
- *     CURSOR (0x800B24EC + 0x8008D870); transforms 0x800B5898 / 0x800B5940 /
- *     0x8008B32C; the row "flip" highlight (angle eased 0 -> pi at 4 pi / s,
- *     texture swapped past pi / 2), the spinning cursor, the scroll speed limiter
- *     and the edge alpha fade are the OPTIONS screen's (0x800DA2C0);
- *   - text: a UI element (0x800B37E8 with a descriptor whose draw callback is the
- *     host function below, freed with 0x800B358C) whose callback draws with the
- *     game's text routines: font 0x800B4200 (13 title, 11 rows, under the font
- *     mutex 0x801461D0 as the game does), colour 0x800B74A0 / 0x800B7360, draw
- *     0x800B71D4, centring 0x800B71A0, width 0x800B3FA4, projection of the 3D
- *     rows 0x800A6244, fade 0x800ED66C, shadow 0x800BEA3C, depth 0x800B65B4;
- *     tables use the results screens' cell boxes 0x80100D5C and font 11;
- *   - sounds: 0x800B5FC4 (A / B), 0x800B5F4C (up / down), 0x800B5F88 (left / right);
- *   - input: the front end's edge word 0x8015694C and repeat word 0x80149784.
+ * Opt-in: nothing here runs unless the online option is on (boot_online_set(1) before
+ * boot_run, the app's "Online" setting or the runner's --online); with it off
+ * boot_online_install does nothing and the game is exactly the ROM's. The screens are
+ * front-end screens built from the game's own menu machinery, the way the OPTIONS screen
+ * (state 0x200, main image) builds itself: pill objects from the game's models (BUTTON_S3G1,
+ * BUTTON_S1G1, BUTTON_S2G1, CURSORG1, AB_BUTTONG1, ARROW_FGG1), a UI element whose draw
+ * callback is a host function drawing with the game's text routines (font 13 for the title,
+ * 11 for rows, under the font mutex 0x801461D0), the results screens' cell boxes for
+ * tables, the game's sounds, and the front end's edge and repeat words for input.
+ * Wiring, all behind the option: MAIN MENU row 5 (WEB SITE, hidden in the ROM by the table
+ * 0x803B65E4) is enabled and relabelled "ONLINE"; A on it runs the ROM's empty case
+ * 0x803909B8 and the host then requests state 0x10000000 (the unused DEBUG state, which has no
+ * handler); the dispatcher 0x800FD238 gets one extra branch that runs the online screens
+ * for that state. Demo data only: rooms, seats and results are static tables, and there is
+ * no networking yet. Host data lives in the page 0x807E0000 (unused in the front end): the
+ * UI descriptor, the pill records and the per-frame string pool.
  *
- * Wiring (all behind the option):
- *   - MAIN MENU row 5 (WEB SITE, hidden in the ROM by the build-constant table
- *     0x803B65E4) is enabled and its label pointer (string 172 of the table
- *     *(0x8017A4F0)) points to the host string "ONLINE"; A on it runs the ROM's
- *     empty case 0x803909B8 (the menu tears itself down) and the host then requests
- *     the state 0x10000000 (the dead DEBUG state, docs/055: no handler, no enter
- *     action, no reader);
- *   - the dispatcher 0x800FD238 gets one extra branch: a hand entry at its address
- *     runs the online screens for state 0x10000000 (then the dispatcher's two
- *     trailing calls 0x800FC9F8 / 0x800C813C), else the registry's dispatcher.
- *
- * Demo data only (no networking yet): rooms, seats, results are static tables.
- * Host data lives in the page 0x807E0000 (zero and unused in the front end):
- * the UI descriptor, the pill records, the per-frame string pool. */
+ * ROM: none (C helper)
+ */
 #include "boot.h"
 #include <math.h>
 #include <stdio.h>

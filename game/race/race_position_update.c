@@ -1,9 +1,12 @@
 /*
- * race_position_update — copies a text string, shortened to a width.
+ * race_position_update — copies a text string, shortening it to fit a pixel width.
  *
- * Copies a string to dst. If it is wider than maxWidth pixels its end is cut and
- * an ellipsis (the string at 0x80121DE8) is appended. A wide string (first byte
- * 255) is cut as two-byte characters.
+ * Despite its name it does not track or update a race position. It copies src to dst. If src is wider than maxWidth pixels
+ * it keeps the start, an ellipsis (the string at 0x80121DE8) and the last two
+ * characters, and cuts characters out of the middle until the result fits. A
+ * wide-character string (first byte 255, two bytes per character) is cut two bytes
+ * at a time. text_width, text_strcpy and text_strcat do the measuring and copying;
+ * the byte at 0x80149B70 is an extra pixel margin.
  *
  * ROM: 0x800BE7BC (484 bytes)
  */

@@ -2,10 +2,16 @@
  * race_stunt_frame — the stunt-mode per-frame update.
  *
  * Runs in game mode 4, in place of the place display and the checkpoint check. For
- * each local player it tracks air time, the number of wheels touching, spins and
- * flips, and gives score codes for tricks (score callee 0x800C1B60). When the race
- * is over, a landing timer runs while no player is airborne; at 2.69 s it sets the
- * round-over flag at 0x80152738.
+ * each local player it counts the wheels touching, the airborne state and the
+ * angular rates, runs the trick detectors (roll, spin, flip, endo, wheelie) and the
+ * inlined spin, air-time and two-wheel checks, and gives score codes through
+ * stunt_award: type 5 (twist) for the inlined spin check, type 6 (two-wheel) per
+ * 0.15 s of two-wheel driving after the first 0.25 s, type 9 (air time) per second
+ * beyond 5 s, and type 11 (land, which closes the combo) 1 s after landing with a
+ * combo open. A wrecked or respawning car has its trick flags reset to 0x15000000. When
+ * the race-over flag is set, a landing timer (0x8016139C) restarts whenever a player
+ * still has a trick in progress; once none does, at 2.69 s it sets the round-over
+ * flag at 0x80152738.
  *
  * ROM: 0x800C2BE0 (2456 bytes)
  */

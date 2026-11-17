@@ -1,79 +1,25 @@
-/* game/runtime/oracle.c — ROM-vs-port differential oracle (docs/058,
- * gate rules docs/059). Validation build only. One driver for every case
- * source: wave 1 (test/cases.txt), the coverage passes (coverage/1,2,3: entry
- * captures, perturbed states, IPA maps, bounded loop differentials) and the
- * wave-2 batches (entry/capos/diros/entryos lines, poke=, os=1).
+/*
+ * oracle — ROM-versus-port differential oracle (validation build only).
  *
- * Case lines (${ROOT} ${M64CTL} ${W2CAP} expanded from the environment;
- * everything after a '#' that starts a word is a comment):
- *   capture NAME DUMP PARENTHEX MAXHITS [SKIP] [opts]   ROM PARENT runs (zero args,
- *           or pregs=) in mipsi; every REAL entry of NAME is one differential
- *   capos   = capture with the libultra stub set (-s) active (also: os=1)
- *   direct NAME DUMP ARG... [opts]   ARG = int | f:FLOAT | d:DOUBLE | *ADDR (word at ADDR)
- *   diros   = direct with the stub set
- *   entry NAME DUMP REGS [opts]      DUMP = RDRAM captured at a real entry of NAME
- *           (emulator breakpoint), REGS = register file there ("rN hex", "fN hex", hi, lo)
- *   entryos = entry with the stub set
- *   loop NAME DUMP STOPHEX[/N] K [stub=HEX[/N][:V0]].. [poke=HEX:NBYTES:HEX].. [ARG..]
- *           bounded differential of a never-returning function (coverage/1 loopdiff):
- *           both sides answer the first K-1 entries of STOP with v0=0 and stop at the
- *           K-th; PASS = 8 MB identical + identical hooked-call sequence (addr, args)
- * opts (any order):
- *   args=MAP     capture/entry: C parameters read from these entry registers / sp+N
- *                (IPA); direct: REF receives argument i in that register / sp+N
- *   ipa=MAP      direct: same as args= (coverage/3 spelling)
- *   poke=OPS     state perturbation applied to the dump before the case, for REF and C:
- *                ADDR:VAL[:b|h|w|f] (coverage/3)  or  0xADDR:SIZE:VAL[:COUNT:STRIDE] (wave 2)
- *   pre=OPS      w:/h:/b:/f:ADDR:HEX — applied after load, before the parent runs
- *   patch=OPS    same ops; capture: applied at the target's entry; direct: after load
- *   regs=R:HEX,..  capture: perturb the target's entry registers (its real arguments)
- *   pregs=R:V,..   capture: seed the PARENT's entry registers / sp+N words
- *   stopat=ADDR:K  both sides stop at the K-th entry of ROM routine ADDR; RDRAM compared there
- *   inject=ADDR:V1:V2..  first N entries of ADDR (osRecvMesg) = "message Vi arrived", then stop;
- *                a value E = "queue still empty": that entry returns -1 and stores nothing (a NOBLOCK poll)
- *   recvpatch=K:b|h|w:ADDR:VAL,..  applied (both sides) when the K-th injected message is delivered: the
- *                result a DMA left in memory when its completion message arrives (SI / PI response bytes)
- *   ignore=ADDR:LEN,..   exclude RDRAM bytes holding the ADDRESS of a stack local
- *   ret=REG      REF's result is read from REG (e.g. t1) instead of v0: a ROM routine with a
- *                non-standard return register (inflate_io_wait 0x80004A10 returns in t1)
- *   logcall=ADDR/N,..  every entry of ROM routine ADDR (on both sides; it then runs normally) appends
- *                (ADDR, its first N argument words) to a call log in RDRAM (CALLLOG below), so the
- *                8 MB compare also compares calls whose effect is outside RDRAM (osWritebackDCache)
- *   stub=ADDR[/N][:V0],..  direct / entry lines: the ROM routine ADDR is replaced on both sides: it logs
- *                (ADDR | 1, its first N argument words) into the call log and returns V0 (hex) at once
- *                (a callee the oracle cannot run, e.g. a cartridge resource load; the callee is not under test)
- *   mmiolog=1    every KSEG1 (hardware register) store of REF, and every pp_mmio_note() of CAND,
- *                appends (address, value) to the same log: compares hardware-register writes
- *   With inject= / stopat=: both sides stopping at the stop point pass (RDRAM compared there); both
- *   returning normally (every injected message consumed, no further entry) pass on RDRAM + return
- *   value as usual (batch 16 lane A); one side stopping and the other returning is a FAIL.
- *   os=1         libultra stub set active (as capos/diros/entryos)
- *   spin=ADDR:SIZE:N[:VAL],..  a busy-wait ended by another thread: the value becomes VAL (0) at the
- *                N-th ROM read / at the port's pp_spin() call (docs/118; see spin_rdhook)
+ * One driver for every case source. A case line is one of: capture (run a ROM parent in mipsi
+ * and treat every real entry of the target as one differential), capos (capture with the
+ * libultra stub set), direct (call the target with given arguments), diros (direct with the
+ * stub set), entry (RDRAM captured at a real entry plus the register file), entryos, and loop
+ * (a bounded differential of a never-returning function). Options include args=/ipa= (where
+ * the C parameters come from), poke=, pre=, patch= (state perturbation), regs= and pregs=,
+ * stopat=, inject= and recvpatch= (injected messages), ignore=, ret=, logcall= and stub=
+ * (call logging and replacement, compared through a call log in RDRAM), mmiolog=1 (compares
+ * hardware-register stores), os=1 and spin=.
+ * One differential: REF is the ROM code of the function in mipsi; CAND is the ported C with
+ * callees outside its file running as ROM code. PASS requires all 8 MB of RDRAM identical
+ * afterwards, the caller stack frames identical, the return value identical (v0 masked to the C
+ * width, f0 or f0:f1) and neither side faulting. A function counts as validated only if a valid
+ * differential had the ROM write more than 0 compared bytes, or it returns a value that differs
+ * across differentials and its ROM code has no non-stack store; otherwise every PASS is vacuous
+ * and reported but not counted. The report also carries ROM-side coverage of the REF runs.
  *
- * One differential: REF = the ROM machine code of NAME in mipsi; CAND = the
- * ported C (pp_prefer_ports=0: callees outside its file run as ROM code).
- * REF's stack is moved into the scratch area; the caller's frame words the ROM
- * code can read (found per function from the ROM disassembly: o32 stack args,
- * IPA sp+N parameters, sp-relative reads past the frame; the whole 2 KB window
- * if the code takes the address of a caller-frame word) are replicated BEFORE
- * the snapshot, so REF and CAND start from identical memory.
- * PASS iff all 8 MB RDRAM are identical afterwards, the caller stack frames
- * (scratch from the end of the replicated window to the stack top: stack-local
- * outputs of captured calls) are identical (-K0 disables), the return value is
- * identical (v0 masked to the C width, f0, f0:f1) and neither side faulted.
- *
- * Evidence (docs/056 3.1 + docs/059): a function is VALIDATED only if some
- * valid differential had the ROM write >0 compared bytes, or it returns a value
- * that differs across differentials AND its ROM code has no non-stack store
- * (calls allowed since harvest10, docs/080). Otherwise every PASS is VACUOUS: reported, never counted as a pass.
- * Per function the report also carries the ROM-side coverage of REF runs
- * (conditional-branch outcomes, instructions) and the distinct dumps used.
- *
- * usage: oracle CASEFILE [-k known] [-a ipa_maps] [-A capture_maps] [-s os_stubs]
- *          [-z fninfo.tsv] [-r report.tsv] [-f NAME,..] [-x] [-n] [-v] [-q]
- *          [-K0] [-X] [-D] [-S] [-R FILE] [-C covdump]
- * exit: 0 iff no unexpected FAIL. */
+ * ROM: none (C helper)
+ */
 #include "mipsi.h"
 #include "pp_rt.h"
 #include <math.h>
@@ -109,7 +55,7 @@ static void rs_hook(uint32_t phys, int sz, int fp)
     while (rs_used[h] && rs_addr[h] != phys) h = (h + 1) & (RS_CAP - 1);
     if (!rs_used[h]) { rs_used[h] = 1; rs_addr[h] = phys; rs_sz[h] = (uint8_t)sz; rs_fp[h] = (uint8_t)fp; rs_n++; }
 }
-/* spin=ADDR:SIZE:N[:VAL][,..] (final lane P, docs/118): a busy-wait on a value ANOTHER thread changes (the
+/* spin=ADDR:SIZE:N[:VAL][,..] (final lane P): a busy-wait on a value ANOTHER thread changes (the
  * gfx-task count 0x8002EB70, the load-busy byte 0x8011028C, ...). The single-threaded oracle models that thread:
  * REF: the SIZE-byte value at ADDR becomes VAL (default 0) at its N-th ROM read (read observer, called before the
  * load, so the N-th read sees VAL); CAND: the port's wait loop calls pp_spin() once per iteration (pp_rt.h) and the
@@ -192,7 +138,7 @@ typedef struct {
 } FnStat;
 static FnStat *g_stat;
 /* per-case known failures (known_failures.txt `NAME@TAG reason`, case line
- * option `xfail=TAG`, docs/059 sec. 8): a tagged line whose tag is listed runs
+ * option `xfail=TAG`): a tagged line whose tag is listed runs
  * as usual but its differentials are not evidence; a disagreement there is
  * expected (for TAG NAN only if every differing word is a NaN on both sides);
  * an unlisted tag runs as an ordinary gating line. */
@@ -251,7 +197,7 @@ static void analyze(FnStatic *st, uint32_t addr)
     st->isbr = calloc((size_t)st->ninsn + 1, 1);
     st->cov = calloc((size_t)st->ninsn + 1, 1);
     int frame = 0;
-    /* frame-derived base registers (final lane P, docs/118): a callee-saved register (s0..s7, fp) whose every
+    /* frame-derived base registers (final lane P): a callee-saved register (s0..s7, fp) whose every
      * write in the function is `addiu r, sp, imm` (the address of a frame slot) or the reload of its own save
      * slot (`lw r, k(sp)` with the prologue's `sw r, k(sp)`) only ever holds a stack address while the function
      * runs, so a store through it is a stack store, like one through sp (string_copy_format copies its name into
@@ -361,7 +307,7 @@ static void args_from_cpu(const MipsCpu *c, const char *sig, PPArg *a)
         else { uint64_t u = (uint64_t)w[0] << 32 | w[1];
                if (k == 'd') memcpy(&a[i].v.d, &u, 8); else a[i].v.l = u; }
     }
-    /* docs/073 sec. 5: the words after the signature, as the ROM caller placed
+    /* the words after the signature, as the ROM caller placed
      * them (a vararg callee walks them: text_printf 0x800BE9E8, sprintf
      * 0x800B4360): o32 slots continue in a0..a3, then the caller's outgoing
      * area at sp+16.. Every remaining PPArg is filled ('i' words; a slot past
@@ -413,7 +359,7 @@ static int cpu_from_args(MipsCpu *c, const char *sig, const PPArg *a)
 /* ---- per-line options ----------------------------------------------------- */
 static char g_argmap[256];
 typedef struct { char k; uint32_t a; uint32_t v; } POp;
-#define MAXPOPS 1024                /* batch 16: was 64, and longer lists were cut silently */
+#define MAXPOPS 1024                /* was 64, and longer lists were cut silently */
 static POp g_pops[MAXPOPS], g_pre[MAXPOPS];
 static int g_npops, g_npre;
 static char g_regs[512], g_pregs[512];
@@ -422,7 +368,7 @@ static char g_regs[512], g_pregs[512];
 #define ORACLE_MAX_IGN 64
 static uint32_t g_ign_a[ORACLE_MAX_IGN], g_ign_n[ORACLE_MAX_IGN]; static int g_nign;
 static uint32_t g_stop_addr; static int g_stop_k, g_stop_n, g_stopped;
-#define MAXINJ 256                  /* batch 16 lane A: was 32 (a longer inject= list was cut silently) */
+#define MAXINJ 256                  /*: was 32 (a longer inject= list was cut silently) */
 static uint32_t g_inj_v[MAXINJ]; static int g_inj_n, g_inj_empty[MAXINJ];
 #define MAXRP 64
 static POp g_rp_op[MAXRP]; static int g_rp_k[MAXRP], g_nrp;  /* recvpatch=K:k:ADDR:VAL,.. */
@@ -501,7 +447,7 @@ static int parse_ops(const char *line, const char *key, POp *ops)
 {
     static char buf[65536]; int n = 0;
     if (!opt(line, key, buf, sizeof buf)) return 0;
-    /* batch 16 (docs/108): a list that does not fit used to be cut silently, so the case tested another state */
+    /* a list that does not fit used to be cut silently, so the case tested another state */
     if (strlen(buf) >= sizeof buf - 1) { fprintf(stderr, "oracle: %s list longer than %zu chars: %.80s...\n", key, sizeof buf - 1, line); exit(2); }
     char *save = NULL;
     char *tok;
@@ -525,7 +471,7 @@ static void apply_ops(const POp *ops, int n)
         else if (o->k == 'b') pp_st_u8(o->a, (uint8_t)o->v);
     }
 }
-/* poke=: coverage/3 ADDR:VAL[:b|h|w|f]  or  wave-2 0xADDR:SIZE:VAL[:COUNT:STRIDE] */
+/* poke=: short form ADDR:VAL[:b|h|w|f]  or  long form 0xADDR:SIZE:VAL[:COUNT:STRIDE] */
 static void apply_poke(const char *line)
 {
     static char buf[65536];
@@ -659,7 +605,7 @@ static int run_c(const PPPortInfo *impl, const PPArg *args, uint32_t sp, const M
      * CAND (only the NaN encoding differs). Used by xfail=NAN case lines: an
      * R4300 traps (Unimplemented Operation) on NaN/denormal operands, so the
      * NaN bit pattern a host-float emulation and a host-float port produce is
-     * not ROM behaviour either side models (docs/059 sec. 8). */
+     * not ROM behaviour either side models. */
     g_nanonly = ndiff > 0;
     if (ndiff) {
         uint32_t lastw = 0xFFFFFFFFu;
@@ -778,11 +724,11 @@ static void differential(const MipsCpu *entry, const PPArg *args, uint32_t below
     mipsi_mmio_n = 0;
     /* -S: this differential's own ROM coverage goes to a private buffer (OR-ed
      * into the function's afterwards) so the SIG line can list the branch
-     * outcomes THIS state took (docs/059 sec. 12: evidence-directed contexts) */
+     * outcomes THIS state took */
     uint8_t *covtmp = NULL;
     if (!g_xf) {
-        /* batch 16: always a private buffer, OR-ed into the function's coverage only when the REF run did not
-         * fault (an INVALID line compared nothing, so its branch outcomes are not evidence; docs/109 sec. 3) */
+        /* always a private buffer, OR-ed into the function's coverage only when the REF run did not
+         * fault (an INVALID line compared nothing, so its branch outcomes are not evidence) */
         if (s->st.ninsn > 0) covtmp = calloc((size_t)s->st.ninsn + 1, 1);
         mipsi_cov = covtmp ? covtmp : s->st.cov; mipsi_cov_lo = s->st.addr; mipsi_cov_n = s->st.size;
     }
@@ -1176,7 +1122,7 @@ int main(int argc, char **argv)
     long tot_pass = 0, tot_fail = 0, tot_invalid = 0;
     while (fgets(raw, sizeof raw, cf)) {
         g_lineno++;
-        if (!strchr(raw, '\n') && !feof(cf)) {   /* batch 16: a longer line used to be split into two cases */
+        if (!strchr(raw, '\n') && !feof(cf)) {   /* a longer line used to be split into two cases */
             fprintf(stderr, "oracle: %s line %d longer than %zu chars\n", casefile, g_lineno, sizeof raw - 2); return 2;
         }
         if (raw[0] == '#' || raw[0] == '\n') continue;
@@ -1232,7 +1178,7 @@ int main(int argc, char **argv)
         if (!g_argmap[0])
             for (int k = 0; k < g_ncap; k++) if (g_cap_addr[k] == g_info->addr) { snprintf(g_argmap, sizeof g_argmap, "%s", g_cap_map[k]); break; }
         opt(line, "regs=", g_regs, sizeof g_regs);
-        {   /* ret= / logcall= / mmiolog= (batch 16 lane A, docs/119) */
+        {   /* ret= / logcall= / mmiolog= */
             char b[512];
             g_ret_reg = 2;
             if (opt(line, "ret=", b, sizeof b)) { int rg = gpr_index(b); if (rg <= 0) { fprintf(stderr, "oracle: bad ret=%s line %d\n", b, g_lineno); exit(2); } g_ret_reg = rg; }
@@ -1389,7 +1335,7 @@ int main(int argc, char **argv)
         FnStat *s = &g_stat[i];
         const char *v, *ev = "NONE";
         char vnote[240]; vnote[0] = 0;
-        /* return-value evidence (harvest10, docs/080): a function whose ROM code has no
+        /* return-value evidence (harvest10): a function whose ROM code has no
          * non-stack store is pure in the runs where the ROM wrote nothing; a return value
          * that varies across differentials and is identical in every one of them is the
          * function's output, compared (v0 masked to the C width, f0, f0:f1). Calls are

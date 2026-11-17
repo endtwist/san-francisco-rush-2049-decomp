@@ -1,42 +1,33 @@
-/* game/boot/boot_pfs.c — libultra's Controller Pak file system and Rumble
- * Pak code of the ROM, hand-ported from the decomp's byte-matched C
- * (SFRush2049-decomp/src/rom/lib_a810 .. lib_f700, full-ROM SHA-1 gate) and,
- * where the decomp has no C, from the ROM words (__osPfsRWInode,
- * __osContRamWrite, the two CRCs, osPfsRepairId; docs/111). The ROM's symbol
- * names are partly wrong for this library: each function below carries its
- * real libultra identity, then the ROM address and the decomp's name.
+/*
+ * boot_pfs — libultra's Controller Pak file system and Rumble Pak code.
  *
- * Everything runs on the RDRAM mirror (OSPfs, directory entries, inode tables,
- * the game's buffers), the way the ROM does; the hardware is reached only
- * through the SI calls of the boot lane: __osSiGetAccess / __osSiRelAccess
- * (boot_libultra.c), __osSiRawStartDma + osRecvMesg on the caller's SI queue
- * (boot_os.c, which runs the joybus block on its PIF model and the accessory
- * of boot_pak.c). So the game's own sequence of pak commands, CRCs and retries
- * is what the accessory sees.
- *
- * Mirror data (lui/addiu pairs in the ROM code): __osPfsPifRam 0x80037F60
- * (64 bytes, pifstatus word +0x3C), __osContLastCmd 0x80037AE0 (shared with
- * the controller code of boot_libultra.c: a pak command makes the next
- * osContStartReadData rebuild its block), __osPfsLastChannel 0x8003C4C0,
- * the inode cache 0x80037CB0 (256 bytes) with its channel 0x8003C4D0 and bank
- * 0x8003C4D4, __osMotorPifBuf 0x80037B30 (4 x 64 bytes).
- *
- * Local buffers (temp blocks, directory entries, inodes) live in a frame on
- * the thread's shadow stack, as in the ROM, so every buffer is a mirror
- * address and one helper set serves the game's buffers and the locals.
- * Frame layouts are not the ROM's (these are PLATFORM functions: REPLACED,
- * docs/056 sec. 9, never compared word for word); every value the game can
+ * Hand ports of the osPfs and osMotor library: pak initialisation (osPfsInit and the ID
+ * check and repair), osPfsFindFile, osPfsFileState, osPfsDeleteFile, osPfsAllocateFile,
+ * osPfsReadWriteFile, free-block counting, the checker (osPfsChecker), osMotorInit and
+ * osMotorAccess. Where there is no decomp C they are written from the ROM words
+ * (__osPfsRWInode, __osContRamWrite, the two CRCs, osPfsRepairId). The ROM's symbol names
+ * are partly wrong for this library, so each function carries its libultra identity.
+ * Everything runs on the RDRAM mirror (OSPfs, directory entries, inode tables, the game's
+ * buffers); the hardware is reached only through the SI calls of the boot lane
+ * (__osSiGetAccess / __osSiRelAccess in boot_libultra.c, __osSiRawStartDma plus osRecvMesg in
+ * boot_os.c, and the accessory of boot_pak.c), so the accessory sees the game's own sequence of
+ * pak commands, CRCs and retries. Local buffers live in a frame on the thread's shadow stack
+ * and are mirror addresses. The frame layouts are not the ROM's; every value the game can
  * read (returns, OSPfs, the game's buffers, the pak contents) is.
+ * Mirror data: __osPfsPifRam 0x80037F60 (64 bytes, pifstatus +0x3C), __osContLastCmd
+ * 0x80037AE0 (shared with boot_libultra.c), __osPfsLastChannel 0x8003C4C0, the inode cache
+ * 0x80037CB0 (256 bytes) with channel 0x8003C4D0 and bank 0x8003C4D4, __osMotorPifBuf
+ * 0x80037B30 (4 x 64 bytes).
+ * OSPfs: status +0, queue +4, channel +8, id[32] +0xC, label[32] +0x2C, version +0x4C, dir_size
+ * +0x50, inode_table +0x54, minode_table +0x58, dir_table +0x5C, inode_start_page +0x60, banks
+ * +0x64, activebank +0x65. __OSDir (32 bytes): game_code +0, company_code +4, start_page +6,
+ * status +8, data_sum +0xA, ext_name[4] +0xC, game_name[16] +0x10. OSPfsState: file_size +0,
+ * game_code +4, company_code +8, ext_name[4] +0xA, game_name[16] +0xE. __OSInodeUnit: u16,
+ * bank in the high byte, page in the low byte. __OSPackId (32 bytes): repaired +0, random +4,
+ * serial +8, +0x10, deviceid +0x18, banks +0x1A, version +0x1B, checksum +0x1C, inverted +0x1E.
  *
- * OSPfs: status +0, queue +4, channel +8, id[32] +0xC, label[32] +0x2C,
- * version +0x4C, dir_size +0x50, inode_table +0x54, minode_table +0x58,
- * dir_table +0x5C, inode_start_page +0x60, banks (u8) +0x64, activebank (u8) +0x65.
- * __OSDir (32): game_code +0, company_code (u16) +4, start_page (u16) +6,
- * status +8, reserved +9, data_sum (u16) +0xA, ext_name[4] +0xC, game_name[16] +0x10.
- * OSPfsState: file_size +0, game_code +4, company_code (u16) +8, ext_name[4] +0xA,
- * game_name[16] +0xE. __OSInodeUnit: u16, bank = high byte, page = low byte.
- * __OSPackId (32): repaired +0, random +4, serial_mid +8, serial_low +0x10,
- * deviceid (u16) +0x18, banks +0x1A, version +0x1B, checksum +0x1C, inverted +0x1E. */
+ * ROM: none (C helper)
+ */
 #include "boot.h"
 #include <string.h>
 #include <stdio.h>

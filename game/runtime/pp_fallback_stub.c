@@ -1,13 +1,14 @@
-/* game/runtime/pp_fallback_stub.c — PRODUCTION fallback for pp_call to
- * an address with no C port: a LOUD stub. Never runs ROM code.
+/*
+ * pp_fallback_stub — production fallback for a call to an address with no C port: a loud stub.
  *
- * Prints "STUB: pp_call unported callee LABEL 0xADDR" once per address (via
- * gc_stub_note, the GC_STUB sink) and returns zero in every return register.
- * Set PP_STRICT=1 in the environment to make an unported call fatal.
- * Every call is counted per address, cumulatively for the process
- * (pp_stub_stats), with a separate per-frame window (pp_stub_frame_mark /
- * pp_stub_frame_stats, docs/073 sec. 7): the production stub inventory
- * (test/stubscan.c -> STUBS.md, docs/071) reads the counts. */
+ * Never runs ROM code. It prints "STUB: pp_call unported callee LABEL 0xADDR" once per address
+ * (through gc_stub_note) and returns zero in every return register; with PP_STRICT=1 in the
+ * environment an unported call is fatal. Every call is counted per address for the process
+ * (pp_stub_stats) with a separate per-frame window (pp_stub_frame_mark / pp_stub_frame_stats);
+ * the stub inventory reads the counts.
+ *
+ * ROM: none (C helper)
+ */
 #include "pp_rt.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -20,7 +21,7 @@ static const char *g_label[PP_MAX_SEEN];
 static int g_nseen;
 static int g_quiet = -1;
 
-/* docs/073 sec. 7: cumulative per-address call counts (addresses in first-hit
+/* cumulative per-address call counts (addresses in first-hit
  * order). Nothing resets them: a per-frame consumer that reset the totals once
  * hid stubs hit between its windows (game/render/rdl_live.c). */
 int pp_stub_stats(u32 *addr, long *count, const char **label, int max)

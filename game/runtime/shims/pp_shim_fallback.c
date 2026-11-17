@@ -1,14 +1,14 @@
-/* game/runtime/shims/pp_shim_fallback.c — PRODUCTION pp_unported_call
- * with the shim table in front of the loud stub (docs/060).
+/*
+ * pp_shim_fallback — production pp_unported_call with the shim table in front of the loud stub.
  *
- * pp_call(addr) -> hand port / registry (rt/pp_registry.c) -> miss ->
- * pp_unported_call (this file) -> shim table (shims.c) -> miss ->
- * pp_stub_unported_call = rt/pp_fallback_stub.c compiled with
- * -Dpp_unported_call=pp_stub_unported_call (unchanged loud stub: "STUB: ...
- * pp_call unported callee", returns 0, PP_STRICT=1 fatal).
+ * pp_call(addr) goes to a hand port or the registry (pp_registry.c); on a miss to pp_unported_call
+ * (this file), which tries the shim table (shims.c); on a miss to pp_stub_unported_call, which is
+ * pp_fallback_stub.c compiled with -Dpp_unported_call=pp_stub_unported_call (the unchanged loud
+ * stub: prints "STUB: ... pp_call unported callee", returns 0, fatal with PP_STRICT=1). Never ROM
+ * code: the validation build keeps pp_fallback_rom.c and does not link this file.
  *
- * Never ROM code: the validation build keeps rt/pp_fallback_rom.c and does
- * not link this file. */
+ * ROM: none (C helper)
+ */
 #include "pp_shims.h"
 
 PPRet pp_stub_unported_call(u32 addr, const char *sig, const char *label, int n, const PPArg *args);

@@ -1,10 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : stunt_detect_spin
- *   ROM addr : 0x800C26C4   size: 640 bytes   image: game (0x80086A50)
- *   subsystem: modes
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_camera_scene_manager/group.c (byte-matched; lock src/blob/groups/frontier_camera_scene_manager/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/modes/stunt_detect_spin.c (see docs/058). */
+/*
+ * stunt_detect_spin — detects a spin (rotation about the car's y axis) and awards type 4.
+ *
+ * Same method as stunt_detect_flip but for the y axis (detector flag 16): it starts
+ * when the y-axis angular rate is the largest while airborne, accumulates the three
+ * rates, and when the y total is within the window around a turn awards a spin
+ * (type 4), then zeros the x and z totals and subtracts a turn from the y total.
+ * The file holds a private copy of stunt_award (ROM 0x800C1B60).
+ *
+ * ROM: 0x800C26C4 (640 bytes)  stunt_detect_spin
+ * ROM: 0x800C1B60 (1188 bytes)  stunt_award
+ */
 #include "pp_rt.h"
 
 static void pp_stunt_award(s32 idx, s32 code, s32 hits);
@@ -14,7 +19,7 @@ void pp_stunt_detect_spin(s32 idx);
 
 /* NOTE: stunt_award.i: ROM stack slot 24(sp) of the 32-byte frame (data/romslots.txt, verified in retail code) */
 
-static /* stunt_award @ 0x800C1B60: mechanically ported by port.py */
+static /* stunt_award @ 0x800C1B60 */
 void pp_stunt_award(s32 idx, s32 code, s32 hits)
 {
     PP_FRAME(_fp, 32);
@@ -173,7 +178,7 @@ void pp_stunt_award(s32 idx, s32 code, s32 hits)
     }
 }
 
-/* stunt_detect_spin @ 0x800C26C4: mechanically ported by port.py */
+/* stunt_detect_spin @ 0x800C26C4 */
 void pp_stunt_detect_spin(s32 idx)
 {
     PP_FRAME(_fp, 16);

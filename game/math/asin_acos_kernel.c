@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : asin_acos_kernel
- *   ROM addr : 0x8009C3F8   size: 452 bytes   image: game (0x80086A50)
- *   subsystem: objects
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_particle_knot/group.c (byte-matched; lock src/blob/groups/frontier_particle_knot/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/asin_acos_kernel.c (see docs/058). */
+/*
+ * asin_acos_kernel — arcsine/arccosine kernel (the libm asinf/acosf core).
+ *
+ * Takes x in [-1, 1] and a flag: 0 gives asin(x), 1 gives acos(x). It uses a
+ * rational approximation on [0, 0.5] and the half-angle identity for |x| above 0.5.
+ * |x| below 2.3e-10 returns x unchanged and |x| of 1 or more returns pi/2 (1.5707964).
+ * The quadrant constants (0, pi/2, pi) are read from the table at 0x8011F010.
+ *
+ * ROM: 0x8009C3F8 (452 bytes)
+ */
 #include "pp_rt.h"
 
 f32 pp_asin_acos_kernel(f32 x, s32 flag);
 
-/* asin_acos_kernel @ 0x8009C3F8: mechanically ported by port.py */
+/* asin_acos_kernel @ 0x8009C3F8 */
 f32 pp_asin_acos_kernel(f32 x, s32 flag)
 {
     {

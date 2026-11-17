@@ -1,25 +1,18 @@
-/* ============================================================================
- * game/core/core.h — platform shim shared by every gamecore subsystem.
+/*
+ * core — host platform layer shared by the port: RDRAM mirror, dumps, ROM image, os shims.
  *
- * Owner: core workstream (docs/041-gamecore-foundation.md). The names below
- * are STABLE: other subsystems compile against them concurrently. Add, don't
- * rename. C11, no host-UI headers, builds with macOS clang and Linux gcc.
+ * Declares, in order: (1) libultra-compatible types (u8..f64, Vec3f); (2) the 8 MB RDRAM
+ * mirror, stored big-endian exactly as N64 memory, with typed accessors that take KSEG0,
+ * KSEG1 or physical addresses (phys = addr & 0x1FFFFFFF; an out-of-range access aborts
+ * with a message); (3) loading of RDRAM dumps, which mupen64plus writes word-swapped;
+ * (4) read-only access to the big-endian ROM image; (5) minimal libultra os* shims:
+ * message queues, VI retrace tick, event messages and PI DMA backed by files; (6) loud
+ * stubs (GC_STUB) and small test helpers (GC_CHECK*); (7) the resources folder: its
+ * manifest, the cartridge read log and the optional code-page guard.
+ * The names are stable; add to them, do not rename. C11, no host UI headers.
  *
- * Contents
- *   1. common types (u8..f64, Vec3f) — libultra-compatible names
- *   2. RDRAM mirror (8 MB, stored BIG-ENDIAN exactly as N64 memory)
- *      + typed accessors taking N64 virtual (KSEG0/KSEG1) or physical addrs
- *   3. dump loading (mupen64plus dumps are word-swapped; de-swap on load)
- *   4. read-only ROM image access (big-endian .z64)
- *   5. minimal libultra os* shims: message queues, VI retrace tick,
- *      event messages, PI DMA backed by extracted files (or the ROM image)
- *   6. loud stubs (GC_STUB) and tiny test helpers (GC_CHECK*)
- *
- * Address convention: every `u32 addr` argument is an N64 address. 0x80xxxxxx
- * (KSEG0), 0xA0xxxxxx (KSEG1) and 0x00xxxxxx (physical) all map to the same
- * mirror byte: phys = addr & 0x1FFFFFFF. Out-of-range accesses abort with a
- * message (fail loudly, never read garbage).
- * ==========================================================================*/
+ * ROM: none (C helper)
+ */
 #ifndef GAMECORE_CORE_H
 #define GAMECORE_CORE_H
 
@@ -117,7 +110,7 @@ void gc_deswap_words(void* buf, size_t len);
  * dumps in /tmp/m64ctl were saved ALREADY de-swapped (names *_true.bin,
  * *_ds.bin). GC_DUMP_AUTO detects the order from the boot entry word at
  * phys 0x400, which equals ROM[0x1000] = 0x3C088003 (`lui t0,0x8003`,
- * verified against the ROM: docs/041). */
+ * verified against the ROM). */
 enum { GC_DUMP_AUTO = 0, GC_DUMP_SWAPPED = 1, GC_DUMP_BIGENDIAN = 2 };
 #define GC_BOOT_ENTRY_WORD 0x3C088003u
 /* Classify a dump file: returns GC_DUMP_SWAPPED / GC_DUMP_BIGENDIAN, or -1
@@ -172,7 +165,7 @@ f32  gc_rom_rf32(u32 off);
 /* Segment vram bases (rom_symbols.json). NOTE: the "rom" fields in that
  * file (0x1000000 etc.) exceed the 12 MB ROM — main/ovl* are stored
  * compressed (inflate_rom) so there is NO linear vram->rom mapping. Read
- * main-segment data from an RDRAM dump instead (docs/041). */
+ * main-segment data from an RDRAM dump instead. */
 #define GC_BOOT_VRAM 0x80000400u
 #define GC_MAIN_VRAM 0x80086A50u
 #define GC_OVL_VRAM  0x8038A400u   /* ovl1 (front-end) and ovl2 (battle HUD) */
@@ -284,7 +277,7 @@ void* osPhysicalToVirtual(u32 addr);
 /* ---- 6. stubs + test helpers -------------------------------------------- */
 /* Usage: GC_STUB("0x8009DC50 track collision not decompiled");
  * Prints "STUB: <file>:<line> <why>" to stderr the first time it executes and
- * counts EVERY execution (docs/073 sec. 7): per-site totals are cumulative for
+ * counts EVERY execution: per-site totals are cumulative for
  * the process (nothing resets them); gc_stub_frame_mark() starts a per-frame
  * window that gc_stub_frame_total() / GcStubSite.count - .mark report. */
 typedef struct GcStubSite {
@@ -324,7 +317,7 @@ int gc_check_u32_impl(u32 got, u32 want, const char* what,
 int gc_test_summary(const char* suite);
 
 /* ---- 7. the resources folder: manifest, cartridge log, code guard -------- */
-/* docs/074. At run time every cartridge read is served from a named file of
+/* At run time every cartridge read is served from a named file of
  * the single resources folder (<dir>/data, written by the dev-only extractor
  * tools/standalone/extract.py). <dir>/data/MANIFEST.txt (first line
  * "# rush2049-resources v2") has one TSV line per entry:
@@ -377,7 +370,7 @@ void gc_cart_ctx(const char* who);          /* who is making the next accesses (
 void gc_cart_log(const char* kind, u32 rom, u32 len, u32 dst, const char* served);
 long gc_rom_image_reads(void);             /* reads served from a ROM image so far */
 
-/* Code guard ($RUSH_GUARD_CODE=1, development check, docs/074 sec. 5): the
+/* Code guard ($RUSH_GUARD_CODE=1, development check): the
  * RDRAM mirror is page-aligned and every whole page inside a code range
  * (text / ucode of the loaded images) is mprotect'ed PROT_NONE. Any read or
  * write of it stops the process with the N64 address and gc_guard_who(). */

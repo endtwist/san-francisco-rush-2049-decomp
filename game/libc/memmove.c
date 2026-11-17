@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : memmove
- *   ROM addr : 0x800A47C0   size: 252 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800A47C0.c (byte-matched; lock src/blob/func_800A47C0.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/libc/memmove.c (see docs/058). */
+/*
+ * memmove — C library memmove.
+ *
+ * Copies n bytes and returns dst. It copies backwards when the destination overlaps
+ * the end of the source and forwards otherwise, in 4-byte words when both pointers
+ * are word aligned and byte by byte for the rest.
+ *
+ * ROM: 0x800A47C0 (252 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_memmove(u32 dst, u32 src, u32 n);
 
-/* memmove @ 0x800A47C0: mechanically ported by port.py */
+/* memmove @ 0x800A47C0 */
 u32 pp_memmove(u32 dst, u32 src, u32 n)
 {
     {

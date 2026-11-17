@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : mat3_turn_z
- *   ROM addr : 0x800B5940   size: 168 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/func_800B5940.c (byte-matched; lock src/blob/func_800B5940.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/mat3_turn_z.c (see docs/058). */
+/*
+ * mat3_turn_z — rotates a matrix's columns about z, in place (row-vector form).
+ *
+ * Skipped when |angle| is at most 0.001. Otherwise, for each row i, entries 0 and 1
+ * are mixed by cos and sin (entry 0 becomes e0*cos - e1*sin, entry 1 becomes
+ * e1*cos + e0*sin). It is the transposed counterpart of mat3_rotate_z, with a
+ * wider dead zone.
+ *
+ * ROM: 0x800B5940 (168 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_mat3_turn_z(f32 angle, u32 uv);
 
-/* mat3_turn_z @ 0x800B5940: mechanically ported by port.py */
+/* mat3_turn_z @ 0x800B5940 */
 void pp_mat3_turn_z(f32 angle, u32 uv)
 {
     {

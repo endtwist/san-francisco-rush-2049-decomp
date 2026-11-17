@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : vec3_length
- *   ROM addr : 0x8008B3C8   size: 44 bytes   image: game (0x80086A50)
- *   subsystem: race
- *   source   : SFRush2049-decomp/src/blob/func_8008B3C8.c (byte-matched; lock src/blob/func_8008B3C8.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/vec3_length.c (see docs/058). */
+/*
+ * vec3_length — length of a 3D float vector.
+ *
+ * Returns sqrt(x^2 + y^2 + z^2).
+ *
+ * ROM: 0x8008B3C8 (44 bytes)
+ */
 #include "pp_rt.h"
 
 f32 pp_vec3_length(u32 v);
 
-/* vec3_length @ 0x8008B3C8: mechanically ported by port.py */
+/* vec3_length @ 0x8008B3C8 */
 f32 pp_vec3_length(u32 v)
 {
     {

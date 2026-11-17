@@ -1,16 +1,20 @@
-/* game/modes/pak.c — controller-pak layer, decompiled (docs/048).
+/*
+ * pak — controller pak layer: error mapping, name encoding and the dirty-block cache.
  *
- * pak_err_map    0x800A1E94  132 B  hand T1  validation: mipsemu diff, all inputs 0..15
- * pak_str_encode 0x800A150C  312 B  hand T1  validation: mipsemu diff (random strings) +
- *                                    reproduces the emulator-written .mpk note name
- * pak_dirty_mark 0x800A1DD4  192 B  hand T1  validation: mipsemu diff (random ranges)
- * pak_dirty_next 0x800A1C6C  360 B  hand T1  validation: mipsemu diff (random bitmaps)
+ * pak_err_map (ROM 0x800A1E94) maps a libultra PFS error number to the game's status code.
+ * pak_str_encode (0x800A150C) converts a game string, one-byte or 16-bit (first byte
+ * 255), to the pak character set through the table at 0x8011EAEC, padding with zeros
+ * to the requested length. pak_dirty_mark (0x800A1DD4) sets or clears the dirty
+ * bits of a block range and pak_dirty_next (0x800A1C6C) finds the next dirty run.
+ * Each open note keeps a RAM image of the file followed by a dirty bitmap with one
+ * bit per 32-byte block. Writes mark blocks dirty, and the flush repeatedly asks
+ * for the first dirty run, writes it with osPfsReadWriteFile and clears it.
+ * The file also has the host helpers that read a libultra PFS image.
  *
- * The cache model (from these functions + 0x800A1F18): each open note keeps a
- * RAM image of the file followed by a dirty bitmap, one bit per 32-byte
- * block; writes mark blocks dirty, and the flush (0x800A1F18) repeatedly asks
- * pak_dirty_next for the first dirty run, calls osPfsReadWriteFile(PFS_WRITE)
- * on it and clears it with pak_dirty_mark(...,0).
+ * ROM: 0x800A1E94 (132 bytes)  pak_err_map
+ * ROM: 0x800A150C (312 bytes)  pak_str_encode
+ * ROM: 0x800A1DD4 (192 bytes)  pak_dirty_mark
+ * ROM: 0x800A1C6C (360 bytes)  pak_dirty_next
  */
 #include <stdio.h>
 #include <stdlib.h>

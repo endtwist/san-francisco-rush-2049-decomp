@@ -1,13 +1,16 @@
-/* game/core/test_core.c — validation of the platform shim.
- *   - typed accessors / endianness / KSEG mapping (synthetic)
- *   - word-swap de-swap + dump byte-order autodetect (synthetic files in both
- *     orders, plus the real dumps when present)
- *   - GCFX fixture round trip
- *   - os* shims: queue FIFO/jam/full/empty semantics, event + VI retrace
- *     delivery, osGetCount clock, PI DMA from a mapped file and from the ROM
- *   - ground truth (SKIP if files missing): ROM header, ROM[0x1000] boot code
- *     == RDRAM 0x80000400 in a de-swapped dump, and the 0x800992AC thread
- *     record (docs/041 verdict) in both race and car-select dumps. */
+/*
+ * test_core — tests of the host platform layer.
+ *
+ * Covers typed accessors, endianness and the KSEG mapping on synthetic data; dump
+ * de-swapping and byte-order detection on synthetic files in both orders (and on the
+ * real dumps when present); the fixture round trip; the os* shims (queue FIFO, jam, full
+ * and empty behaviour, event and VI retrace delivery, osGetCount, PI DMA from a mapped
+ * file and from the ROM); the GC_STUB counters; the resources-folder manifest, named
+ * cartridge reads, loud misses and the code guard. Checks against real files are
+ * skipped when the files are missing.
+ *
+ * ROM: none (C helper)
+ */
 #include "core.h"
 
 #include <stdio.h>
@@ -138,7 +141,7 @@ static void test_os(void)
     GC_CHECK(osPiStartDma(&io, 0, OS_READ, 0x10B00004, gc_ptr(0x80200000, 8), 8, &dq) == 0, "osPiStartDma");
     GC_CHECK(gc_r8(0x80200000) == 20 && gc_r8(0x80200007) == 27, "DMA bytes = file[16+4..]");
     GC_CHECK(osRecvMesg(&dq, &m, OS_MESG_NOBLOCK) == 0 && m == (OSMesg)&io, "DMA completion msg");
-    /* docs/073 sec. 6: a KSEG1 cartridge address (0xB0xxxxxx, as MusyX passes
+    /* a KSEG1 cartridge address (0xB0xxxxxx, as MusyX passes
      * it) is the same cartridge byte: PI_CART_ADDR = (0xB0000000 | dev) &
      * 0x1FFFFFFF (ROM 0x8000DF14..DF24) -> ROM offset dev & 0x0FFFFFFF; the
      * message keeps the caller's devAddr */
@@ -160,7 +163,7 @@ static void test_ground_truth(void)
         GC_CHECK(memcmp(gc_rom_data() + 0x20, "Rush 2049", 9) == 0, "ROM internal name");
         GC_CHECK_U32(gc_rom_r32(0x1000), GC_BOOT_ENTRY_WORD, "ROM[0x1000] boot entry word");
         gc_rdram_clear();
-        /* docs/074: a development tool's loaded ROM image is the last resort
+        /* a development tool's loaded ROM image is the last resort
          * after the manifest (test_resources left one open: 0x1000..0x1040 is
          * code there, so a read of it is refused even with the ROM loaded) */
         long r0 = gc_rom_image_reads();
@@ -179,7 +182,7 @@ static void test_ground_truth(void)
             GC_CHECK(memcmp(gc_ptr(0x80000400, 0x2000), gc_rom_data() + 0x1000, 0x2000) == 0,
                      "RDRAM 0x80000400 == ROM 0x1000 (dump de-swapped correctly)");
         }
-        /* docs/041 verdict: OSThread @0x80034F00 is the 0x800992AC thread */
+        /* OSThread @0x80034F00 is the 0x800992AC thread */
         GC_CHECK_U32(gc_r32(0x80034F04), 10, "thread 0x80034F00 priority 10");
         GC_CHECK_U32(gc_r32(0x80034F08), 0x801427A8, "thread blocked on queue 0x801427A8");
         GC_CHECK_U32(gc_r16(0x80034F10), 8, "thread state OS_STATE_WAITING");
@@ -194,7 +197,7 @@ static void test_ground_truth(void)
     }
 }
 
-/* docs/073 sec. 7: GC_STUB counts every execution, cumulatively */
+/* GC_STUB counts every execution, cumulatively */
 static void stub_site_a(void) { GC_STUB("test_core: stub site A (expected)"); }
 static void stub_site_b(void) { GC_STUB("test_core: stub site B (expected)"); }
 static void test_stubs(void)
@@ -214,7 +217,7 @@ static void test_stubs(void)
     GC_CHECK(gc_stub_total() - t0 == 5, "frame mark does not reset the cumulative total");
 }
 
-/* docs/074: v2 manifest, cartridge reads by name, loud misses, code guard */
+/* v2 manifest, cartridge reads by name, loud misses, code guard */
 static void test_resources(void)
 {
     char dir[600], d2[700], p[800];

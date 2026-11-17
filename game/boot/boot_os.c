@@ -1,46 +1,29 @@
-/* game/boot/boot_os.c — the N64 CPU's thread machinery and the RCP/VI/SI
- * hardware, as the host provides them for the game's own boot (docs/072).
+/*
+ * boot_os — the N64 CPU's thread machinery and the RCP/VI/SI hardware, as the host provides them.
  *
- * Threads. Every N64 thread the game creates (osCreateThread) gets a host
- * pthread that runs its entry through pp_call (so the thread body is the
- * game's own code: hand port > merged registry > shim > loud stub). Exactly
- * one runs at a time — a baton (one mutex, one condvar per thread) — and the
- * baton moves only where libultra's __osDispatchThread would run: a blocking
- * osRecvMesg/osSendMesg, osStartThread / osSetThreadPri / osYieldThread /
- * osStopThread / osDestroyThread, a message that wakes a higher-priority
- * thread (libultra preempts at once), or a hardware event delivered to a
- * waiting higher-priority thread. Priorities and FIFO order among equals are
- * libultra's (__osEnqueueThread inserts after equal priorities). So the game
- * runs deterministically with the N64's scheduling semantics.
+ * Threads: every N64 thread the game creates (osCreateThread) gets a host pthread that runs
+ * its entry through pp_call. Exactly one runs at a time (a baton: one mutex, one condvar per
+ * thread), and the baton moves only where libultra's __osDispatchThread would run: a
+ * blocking osRecvMesg/osSendMesg, osStartThread / osSetThreadPri / osYieldThread /
+ * osStopThread / osDestroyThread, a message that wakes a higher-priority thread, or a hardware
+ * event for a waiting higher-priority thread. Priorities and FIFO order among equals are
+ * libultra's, so the game runs deterministically with the N64's scheduling. Each thread keeps
+ * its own runtime state (shadow stack pointer and frame bookkeeping); the shadow stacks are
+ * slices of the 256 KB scratch region.
+ * Mirror state kept ROM-visible: OSThread priority (+4), state (+0x10: 1 stopped, 2
+ * runnable, 4 running, 8 waiting), id (+0x14), context pc/sp/a0, __osRunningThread 0x8002C3E0
+ * and __osActiveQueue 0x8002C3DC. Message queues use the ROM layout on the mirror; their
+ * waiters are kept host-side (the ROM's mtqueue/fullqueue lists stay empty here), which game
+ * code cannot see.
+ * Hardware time: the CPU is infinitely fast, so time passes only when every thread is waiting
+ * or one busy-waits (boot_os_spin). Then the next hardware event is delivered in this order:
+ * completion of a started RSP task (a gfx task's RDP part completes right after), the SI
+ * controller read, then the next of the COUNT == COMPARE timer, the end of the AI buffer, or
+ * the VI retrace (1/60 s: COUNT += 781250). COUNT starts at BOOT_COUNT0 (boot.h), as after the
+ * PIF boot, which decides whether osContInit waits for its 500 ms power-on deadline. Events go
+ * through __osEventStateTab on the mirror like the N64 exception handler.
  *
- * Each thread keeps its own runtime state (shadow stack pointer pp_sp and the
- * frame bookkeeping of pp_rt.h); the shadow stacks are slices of the 256 KB
- * scratch region (not the ROM thread stacks: hand-port frames may be larger
- * than the ROM's).
- *
- * Mirror state kept ROM-visible: OSThread fields priority (+4), state (+0x10,
- * 1 stopped 2 runnable 4 running 8 waiting), id (+0x14), context pc/sp/a0
- * (written by the exact osCreateThread port), __osRunningThread 0x8002C3E0,
- * __osActiveQueue 0x8002C3DC. Message queues are the ROM layout on the mirror
- * (shims/pp_shim_mq_*); WAITERS are kept host-side (the ROM links the thread
- * into mq->mtqueue/fullqueue; here those lists stay empty) — documented
- * divergence, invisible to game code (only libultra reads those lists).
- *
- * Hardware time. The CPU is infinitely fast: hardware time passes only when
- * every thread is waiting (the idle thread runs) or a thread busy-waits
- * (boot_os_spin). Then the next hardware event is delivered, in this order:
- *   1. completion of a started RSP task (SP interrupt; a gfx task's RDP part
- *      completes right after: DP interrupt)
- *   2. SI (controller read finished)
- *   3. the next of: COUNT == COMPARE (timer), the end of the AI buffer playing
- *      (AI interrupt, OS_EVENT_AI), the VI retrace (1/60 s: CPU count +=
- *      781250, 46.875 MHz / 60)
- * COUNT does not start at 0 with the game: the PIF / IPL3 boot ran before
- * 0x80000400, so field 0 starts at COUNT = BOOT_COUNT0 (boot.h, docs/115).
- * osGetTime counts from there, which decides whether osContInit waits for
- * its 500 ms power-on deadline (it does, here and on the N64, until ~field 22).
- * Events go through __osEventStateTab on the mirror exactly like the N64
- * exception handler (shims pp_shim_post_event).
+ * ROM: none (C helper)
  */
 #define _XOPEN_SOURCE 700
 #include "boot.h"
@@ -96,14 +79,14 @@ static int g_stop, g_stopped_rc;
 static const BootConfig *g_cfg;
 static u32 g_field;                    /* VI retraces since power-on */
 static u64 g_count = BOOT_COUNT0;      /* CPU count register (46.875 MHz); field k starts at
-                                        * BOOT_COUNT0 + k * 781250 (boot.h, docs/115) */
+                                        * BOOT_COUNT0 + k * 781250 (boot.h) */
 
 /* pending hardware completions */
 static u32 g_sp_task, g_sp_type;       /* started task (OSTask address), 0 none */
 static int g_sp_pending, g_dp_pending, g_si_pending;
 static u32 g_compare;                  /* COP0 Compare (__osSetCompare) */
 static int g_compare_armed;
-/* AI (docs/072 sec. 8, the audio lane's proposal docs/063 sec. 11.4): the AI's
+/* AI: the AI's
  * two-entry DMA FIFO. A queued buffer plays len / 4 stereo frames at
  * osViClock / (AI_DACRATE + 1) frames per second (AI_DACRATE as
  * osAiSetFrequency 0x8000BF00 programmed it: gc_ai_dacrate, audio lane); when
@@ -116,7 +99,7 @@ static u32 g_ai_len[2];
 static int g_ai_n;                     /* buffers in the FIFO (0 idle, 2 full) */
 static u64 g_ai_end;                   /* COUNT at which the playing buffer ends */
 /* tools/sbs (side by side with the emulator) replaces the play time of a buffer with the
- * emulator's own AI timing model (docs/089 sec. 3); NULL in every other run */
+ * emulator's own AI timing model; NULL in every other run */
 u64 (*boot_os_ai_len_hook)(u32 len, u64 now, u64 dflt);
 static u64 ai_count_len(u32 len)
 {
@@ -379,7 +362,7 @@ void boot_os_spin(void) { hw_step(); }
 /* the next hardware event, unless it is the VI retrace (returns 0 then and does
  * nothing): RSP / RDP / SI completions, an AI buffer end or the timer inside
  * the current field. tools/sbs uses it to let in-field hardware time pass
- * without starting a new field (docs/089 sec. 2). */
+ * without starting a new field. */
 int boot_os_spin_in_field(void)
 {
     if (!g_sp_pending && !g_dp_pending && !g_si_pending) {
@@ -531,7 +514,7 @@ static void k_set_pri_x(u32 t, s32 pri, int mirror)
 
 static void k_set_pri(u32 t, s32 pri) { k_set_pri_x(t, pri, 1); }
 /* tools/sbs: the scheduling priority of thread t (0: the running one) changes host-side only (the OSThread
- * priority word in RDRAM keeps the game's value, also while another thread runs; docs/089 sec. 2) */
+ * priority word in RDRAM keeps the game's value, also while another thread runs) */
 void boot_os_set_host_pri(u32 t, s32 pri) { k_set_pri_x(t, pri, 0); }
 
 static void k_stop_thread(u32 t)
@@ -594,7 +577,7 @@ static void k_sp_task_start(u32 task)
  * tx command bytes, rx response bytes. Commands: 0x00 / 0xFF status ->
  * {0x05, 0x00, pak}: a standard controller, pak 0x02 = no Controller Pak
  * (as every captured menu dump: dumps/m64ctl a1/c1, status words 00050200),
- * 0x01 = an accessory inserted (boot_pak_status, docs/111);
+ * 0x01 = an accessory inserted (boot_pak_status);
  * 0x01 read -> {buttons hi, lo, stick x, y}; 0x02 / 0x03 accessory read /
  * write -> the accessory in that controller (boot_pak.c: Controller Pak or
  * Rumble Pak). No device (or no accessory for 0x02 / 0x03): rx byte |= 0x80.
@@ -631,7 +614,7 @@ static void pif_run(void)
     g_pif[63] = 0;
 }
 
-/* the PIF alone, for tools/gate/pak_selftest.c (docs/111): run one 64-byte
+/* the PIF alone, for tools/gate/pak_selftest.c: run one 64-byte
  * joybus block in place, as an OS_READ of __osSiRawStartDma does after its write */
 void boot_os_pif_exec(u8 *ram64)
 {
@@ -830,7 +813,7 @@ static PPRet t_pi_start_dma(const PPArg *a)
         /* the PI manager's DMA routine 0x8000DDA0 writes PI_CART_ADDR = (handle
          * base 0xB0000000 | devAddr) & 0x1FFFFFFF (0x8000DF08..DF24): the
          * cartridge offset is devAddr & 0x0FFFFFFF for a plain offset and for
-         * the KSEG1 address MusyX's sample streaming builds (docs/073 sec. 6);
+         * the KSEG1 address MusyX's sample streaming builds;
          * the message keeps the caller's devAddr (mb + 0xC above) */
         int rc = boot_res_pi_read(dev & 0x0FFFFFFFu, v, n);
         if (rc != 0)
@@ -898,7 +881,7 @@ static PPRet t_vi_special(const PPArg *a)
  * the PIF handshake and the clock-rate probe are hardware. RDRAM writes:
  * __osFinalrom (0x800367D0) = 1; the exception vectors 0x80000000/80/100/180
  * get the 16-byte __osExceptionPreamble that libultra copies from 0x8000C980
- * as data. That source is code (not shipped, docs/074 sec. 3.2, docs/077 sec. 5),
+ * as data. That source is code (not shipped),
  * so the host synthesises the same four words: a jump through k0 to the
  * exception handler __osException 0x8000C990 (the word after the preamble):
  *   lui k0, hi(handler); addiu k0, k0, lo(handler); jr k0; nop
@@ -918,8 +901,8 @@ static PPRet t_os_initialize(const PPArg *a)
     };
     for (u32 v = 0x80000000u; v <= 0x80000180u; v += 0x80)
         for (u32 i = 0; i < 4; i++) pp_st_u32(v + 4 * i, pre[i]);
-    /* the ROM's mirror stores after the TLB / FPU set-up (0x80008018..0x800080D0; found by the sbs
-     * side-by-side comparison, docs/081 D1): osClockRate (u64 0x8002C360) = osClockRate * 3 / 4
+    /* the ROM's mirror stores after the TLB / FPU set-up (0x80008018..0x800080D0; found by a
+     * side-by-side comparison): osClockRate (u64 0x8002C360) = osClockRate * 3 / 4
      * (__ll_mul then __ull_div); osResetType (0x8000030C) == 0 -> bzero osAppNMIBuffer 0x8000031C (64);
      * osViClock (0x8002C368) by osTvType (0x80000300): PAL 0 -> 0x02F5B2D2, MPAL 2 -> 0x02E6025C,
      * else NTSC 0x02E6D354 */
@@ -1029,10 +1012,10 @@ const PPPortInfo *const boot_os_entries[] = {
 int boot_run(const BootConfig *cfg)
 {
     g_cfg = cfg;
-    boot_res_thread_name = boot_os_current_name;     /* names the thread in the cartridge log (docs/074) */
+    boot_res_thread_name = boot_os_current_name;     /* names the thread in the cartridge log */
     if (boot_res_open(cfg->resources) != 0) return -1;
     pp_rt_init();
-    pp_spin_hook = boot_os_spin;          /* ports' busy-waits hand on hardware time (batch 16, pp_spin) */
+    pp_spin_hook = boot_os_spin;          /* ports' busy-waits hand on hardware time (pp_spin) */
     boot_install();
     if (boot_res_power_on() != 0) return -1;
     boot_pak_power_on();                             /* accessories inserted before power-on are no "change" */

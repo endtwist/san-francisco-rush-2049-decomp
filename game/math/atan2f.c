@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : atan2f
- *   ROM addr : 0x8008C768   size: 268 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_8008C768.c (byte-matched; lock src/blob/func_8008C768.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/atan2f.c (see docs/058). */
+/*
+ * atan2f — arctangent of y/x with the quadrant resolved (libm atan2f).
+ *
+ * Returns the angle of the point (x, y). When y == y + x (x negligible next to y) it
+ * returns 0 for y = 0 and otherwise the +/- pi/2 constants at 0x801238F4 and 0x801238F8.
+ * For negative x it adds or subtracts pi (constants 0x801238FC, 0x80123900) around
+ * atanf_pos(y / x). For positive x it is atanf(y / x).
+ *
+ * ROM: 0x8008C768 (268 bytes)
+ */
 #include "pp_rt.h"
 
 f32 pp_atan2f(f32 y, f32 x);
 
-/* atan2f @ 0x8008C768: mechanically ported by port.py */
+/* atan2f @ 0x8008C768 */
 f32 pp_atan2f(f32 y, f32 x)
 {
     {

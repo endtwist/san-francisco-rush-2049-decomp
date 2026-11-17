@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : mat3_rotate_z
- *   ROM addr : 0x8009EA68   size: 168 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/func_8009EA68.c (byte-matched; lock src/blob/func_8009EA68.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/mat3_rotate_z.c (see docs/058). */
+/*
+ * mat3_rotate_z — rotates a matrix about the z axis, in place.
+ *
+ * Skipped when |angle| is at most 0.0001. Otherwise, for each column, rows 0 and 1
+ * are mixed by cos and sin of the angle (row 0 becomes row0*cos - row1*sin, row 1
+ * becomes row1*cos + row0*sin).
+ *
+ * ROM: 0x8009EA68 (168 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_mat3_rotate_z(f32 angle, u32 uv);
 
-/* mat3_rotate_z @ 0x8009EA68: mechanically ported by port.py */
+/* mat3_rotate_z @ 0x8009EA68 */
 void pp_mat3_rotate_z(f32 angle, u32 uv)
 {
     {

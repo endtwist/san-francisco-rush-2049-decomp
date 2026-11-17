@@ -1,14 +1,14 @@
-/* game/boot/boot_adapters.c — dispatch entries of the boot lane (docs/072).
+/*
+ * boot_adapters — dispatch entries for the boot path.
  *
- * Two tables:
- *   hand_boot_register()  game code hand ports (spine, scheduler, decompressor
- *                         lock, resource endpoints, game_loop): ROM-equivalent
- *                         functions, valid in any build.
- *   boot_os_entries[]     (boot_os.c) libultra thread / message / VI / PI / SI /
- *                         SP entries with REAL blocking and preemption: only
- *                         meaningful while boot_run() drives the machine, so
- *                         they are installed by boot_install() at boot, never
- *                         globally (the oracle and the app keep the host shims).
+ * Two tables. hand_boot_register() holds the hand ports of game code (spine, scheduler,
+ * decompressor lock, resource endpoints, game_loop): ROM-equivalent functions, valid in any
+ * build. boot_os_entries[] (boot_os.c) holds the libultra thread, message, VI, PI, SI and
+ * SP entries with real blocking and preemption; they only make sense while boot_run()
+ * drives the machine, so boot_install() installs them at boot and never globally (the
+ * validation oracle and the app keep the host shims).
+ *
+ * ROM: none (C helper)
  */
 #include "boot.h"
 
@@ -150,7 +150,7 @@ E(game_loop,           0x800FD464u, "",      'i', t_game_loop)
 #undef E
 
 extern const PPPortInfo fe_800A6244;   /* boot_menu.c: main-image helper on the menu path (0x8008E398: the
-                                        * registry override game/math/sign_extend_call.c, docs/127) */
+                                        * registry override game/math/sign_extend_call.c) */
 extern const PPPortInfo fe_800D7DC4, fe_800D7D40;   /* boot_players.c: main-image helpers of the players screen */
 
 static const PPPortInfo *const g_boot_hand[] = {
@@ -168,7 +168,7 @@ const PPPortInfo *const *hand_boot_register(void) { return g_boot_hand; }
 
 extern const PPPortInfo *const boot_os_entries[];
 extern const PPPortInfo *const boot_libultra_entries[];
-extern const PPPortInfo *const boot_inflate_entries[];   /* boot_inflate.c: the DEFLATE decoder (docs/119) */
+extern const PPPortInfo *const boot_inflate_entries[];   /* boot_inflate.c: the DEFLATE decoder */
 
 void boot_install(void)
 {
@@ -180,8 +180,8 @@ void boot_install(void)
     pp_hand_add_list_from("game/boot/boot_inflate.c boot_inflate_entries", boot_inflate_entries);
     pp_hand_add_list_from("game/boot/boot_libultra.c boot_libultra_entries", boot_libultra_entries);
     pp_hand_add_list_from("game/boot/boot_os.c boot_os_entries", boot_os_entries);
-    pp_hand_add_list_from("game/boot/boot_pfs.c boot_pfs_entries", boot_pfs_entries());   /* Controller Pak / Rumble Pak libultra (boot_pfs.c, docs/111) */
+    pp_hand_add_list_from("game/boot/boot_pfs.c boot_pfs_entries", boot_pfs_entries());   /* Controller Pak / Rumble Pak libultra (boot_pfs.c) */
     boot_overlay_install();
     boot_frontend_install();
-    boot_online_install();              /* NEW, opt-in (docs/103): nothing unless the online option is on */
+    boot_online_install();              /* NEW, opt-in: nothing unless the online option is on */
 }

@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : persp_divide_clamped
- *   ROM addr : 0x800BC21C   size: 160 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800BC21C.c (byte-matched; lock src/blob/func_800BC21C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/persp_divide_clamped.c (see docs/058). */
+/*
+ * persp_divide_clamped — divides a vector's x by its z, guarding small |z|.
+ *
+ * Returns x / z for 0 < z < 400 and -x / z for -400 < z < 0 (the sign is flipped for
+ * negative z, so the result is x / |z|). Beyond +/-400 it returns x times a constant
+ * (0x80123E04 for positive z, 0x80123E08 for negative z), and for z = 0 it returns x.
+ *
+ * ROM: 0x800BC21C (160 bytes)
+ */
 #include "pp_rt.h"
 
 f32 pp_persp_divide_clamped(u32 vector);
 
-/* persp_divide_clamped @ 0x800BC21C: mechanically ported by port.py */
+/* persp_divide_clamped @ 0x800BC21C */
 f32 pp_persp_divide_clamped(u32 vector)
 {
     {

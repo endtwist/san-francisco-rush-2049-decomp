@@ -1,13 +1,17 @@
-/* battle_hud3.c — image B (ovl2) per-player weapon HUD callback 0x8038AA8C
- * (docs/068). Same memory and stack model as battle_hud2.c: `sp` is the ROM
- * frame address (0x88 bytes); the words the ROM passes by address (+0x6C,
- * +0x70) or reads without writing on some path (+0x80) live there, every
- * other local is a C variable (the ROM's spills of them are not observable:
- * the frame is below the caller's and nothing outside reads it).
+/*
+ * battle_hud3 — per-player weapon HUD callback.
  *
- * Float constants are read from image-B data (no ROM data compiled in); only
- * the lui immediates of the code (1.5, 4.0, 0.5, 0.75, 1.25, 0.25, 5.0)
- * appear as literals. */
+ * b_8038AA8C_player_hud is installed by hud_attach in each player's HUD record. Per frame
+ * it keeps the player's lock-on markers and weapon icon in step with the weapon the player
+ * holds: it releases them when the weapon changes or the car is dead, builds them for the
+ * weapon's kind, pulses the icon scale with a random component, places the lock-on
+ * markers in each viewport and offsets the icon to the car model's mount point (table at
+ * 0x803943A4). `sp` is the N64 address of the ROM frame (0x88 bytes): the words the ROM
+ * passes by address or reads without writing live there. Float constants come from image-B
+ * data; only the lui immediates of the code appear as literals.
+ *
+ * ROM: 0x8038AA8C (7812 bytes)  b_8038AA8C_player_hud
+ */
 #include "battle.h"
 #include "bx_ext.h"
 

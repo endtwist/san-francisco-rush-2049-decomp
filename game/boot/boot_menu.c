@@ -1,27 +1,26 @@
-/* game/boot/boot_menu.c — front-end overlay (image A) functions of the
- * main menu (state 0x10), hand-ported 1:1 from the ROM disassembly
- * (tools/playable/mdis.py ADDR fn --dump dumps/m64ctl/c1.bin) in the boot
- * reach order (docs/072). Registered through boot_overlay_add(.., 1) by
- * boot_frontend_install().
+/*
+ * boot_menu — the front-end main menu (front-end state 0x10): set-up, animation and drawing.
  *
- * Data (overlay .data/.bss, all read from the mirror, nothing compiled in):
- *   0x803B6610  ten 0x3C-byte menu-row records R[k] (k = 0..9; the enter
- *               function walks 18 of them, the last 8 overlapping the
- *               scenery records below):
- *                 +0x00 s32 string id (index into the pointer table 0x803B65F0)
- *                 +0x04 s32 object handle (-1 = none)    +0x06 its s16 low half
- *                 +0x08 f32 highlight (eased to the selected / unselected level)
- *                 +0x0C 0x24-byte transform (copy of the identity 0x8011418C)
- *                 +0x30/+0x34/+0x38 f32 x / y / z
- *   0x803B6A48  "set up" flag (the draw does nothing while 0)
- *   0x803B6A4C  "snap" flag: the first update after enter jumps the
- *               highlights to their end values, then clears it
- *   0x803B6A50  f32 scale            0x803B6A54 f32 row spacing
- *   0x803B6A58  f32 x0  0x803B6A5C f32 y0  0x803B6A60 f32 z  0x803B6A64 f32 depth
- *   0x803B6A68  selected row          0x803B6A70 confirm (main menu)
- *   0x803B93C4.. rodata constants (rates, levels, angles)
- *   0x803BAC1C / 0x803BAC60  f32 follow speeds of the two moving markers
- *   0x8002EB94  f32 frame time (s)    0x80140BDC  u8 language (1-based)
+ * Overlay (image A) functions, hand-ported from the ROM in boot reach order and registered
+ * with boot_overlay_add(.., 1) by boot_frontend_install: fe_menu_enter (0x8038FFD8, the first
+ * pass of fe_main_menu), fe_menu_update (0x8038F79C, per frame), fe_marker_follow (the
+ * easing of the two moving markers), fe_menu_draw_3d (0x803ADDA8, the 3D menu's text layer),
+ * fe_menu_screen (0x803AE1C0, the UI element's draw callback) and fe_title_pos_calc
+ * (main-image title_pos_calc 0x800A6244 as the menu calls it).
+ * Data (overlay .data/.bss, read from the mirror): 0x803B6610 ten 0x3C-byte menu-row records
+ * (+0 string id into the pointer table 0x803B65F0, +4 object handle, +8 f32 highlight eased to
+ * the selected or unselected level, +0xC 0x24-byte transform copied from the identity
+ * 0x8011418C, +0x30/34/38 f32 x y z); 0x803B6A48 set-up flag (the draw does nothing while 0);
+ * 0x803B6A4C snap flag (the first update after entry jumps the highlights to their end
+ * values); 0x803B6A50 scale, 0x803B6A54 row spacing, 0x803B6A58..64 x0 y0 z depth;
+ * 0x803B6A68 selected row; 0x803B6A70 confirm; 0x803BAC1C / 0x803BAC60 follow speeds of the
+ * two markers; 0x8002EB94 frame time; 0x80140BDC language (1-based).
+ *
+ * ROM: 0x8038FFD8  fe_menu_enter
+ * ROM: 0x8038F79C  fe_menu_update
+ * ROM: 0x803ADDA8  fe_menu_draw_3d
+ * ROM: 0x803AE1C0  fe_menu_screen
+ * ROM: 0x800A6244  fe_title_pos_calc
  */
 #include "boot.h"
 
@@ -494,7 +493,7 @@ void fe_title_pos_calc(u32 idx, u32 node, u32 gfx, u32 cam, u32 xy)
 /* 0x8008E398 (main image, "sign_extend_call": 0x8008E26C (a0, a1, (s16)a2, a3), returning its v0, the
  * object-create wrapper the main menu's row set-up stores the handle of) runs the merged registry's port,
  * game/math/sign_extend_call.c (registry ret 'i'). The boot layer's substitute that stood
- * here while the generated port dropped the return value (docs/072 sec. 7) is gone (docs/127 sec. 4). */
+ * here while the generated port dropped the return value is gone. */
 
 static PPRet t_draw3d(const PPArg *a) { RET0; (void)a; fe_menu_draw_3d(); return r; }
 static PPRet t_screen(const PPArg *a) { RET0; r.i = (u32)fe_menu_screen(a[0].v.i); return r; }

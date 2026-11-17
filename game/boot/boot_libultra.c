@@ -1,16 +1,35 @@
-/* game/boot/boot_libultra.c — libultra controller (SI) and timer code of
- * the ROM, hand-ported 1:1 from its disassembly (docs/072). Hardware
- * boundaries stay in boot_os.c: __osSiRawStartDma 0x8000E4B0 (the PIF),
- * __osSetCompare 0x8000FB90 (COMPARE register), osGetCount,
- * __osDisableInt / __osRestoreInt.
+/*
+ * boot_libultra — libultra controller (SI) and timer code of the ROM.
  *
- * Mirror data: __osContPifRam 0x80037AA0 (64 bytes, +0x3C control word),
- * __osContLastCmd 0x80037AE0, __osMaxControllers 0x80037AE1, the SI access
- * queue 0x80037C98 (buf 0x80037C90, created flag 0x8002C4B0), the eeprom
- * timer queue 0x80037B08 (buf 0x80037B20), __osContinitialized 0x8002C3B0;
- * __osTimerList 0x8002C3F0 (pointer to the list head OSTimer),
- * __osTimerCounter 0x80037C60. OSTimer: +0 next, +4 prev, +8 interval (u64),
- * +0x10 value (u64), +0x18 mq, +0x1C msg. */
+ * Hand ports of the controller and timer functions: the SI access queue, the controller
+ * request and read packing (__osPackRequestData, __osPackReadData), osContInit,
+ * osContStartQuery / osContGetQuery, osContStartReadData / osContGetReadData, and the timer
+ * list (__osSetTimerIntr, __osInsertTimer, osSetTimer, __osTimerInterrupt). The hardware
+ * boundaries stay in boot_os.c: __osSiRawStartDma (the PIF), __osSetCompare (COMPARE),
+ * osGetCount and __osDisableInt / __osRestoreInt.
+ * Mirror data: __osContPifRam 0x80037AA0 (64 bytes, control word at +0x3C),
+ * __osContLastCmd 0x80037AE0, __osMaxControllers 0x80037AE1, the SI access queue
+ * 0x80037C98 (buffer 0x80037C90, created flag 0x8002C4B0), the eeprom timer queue 0x80037B08
+ * (buffer 0x80037B20), __osContinitialized 0x8002C3B0, __osTimerList 0x8002C3F0 (pointer to the
+ * head OSTimer) and __osTimerCounter 0x80037C60. OSTimer: +0 next, +4 prev, +8 interval (u64),
+ * +0x10 value (u64), +0x18 mq, +0x1C msg.
+ *
+ * ROM: 0x8000E560  __osSiCreateAccessQueue
+ * ROM: 0x8000E5B0  __osSiGetAccess
+ * ROM: 0x8000E5F4  __osSiRelAccess
+ * ROM: 0x80009658  __osPackRequestData
+ * ROM: 0x800098E0  __osPackReadData
+ * ROM: 0x800095AC  __osContGetInitData
+ * ROM: 0x80009450  osContInit
+ * ROM: 0x80009730  osContStartQuery
+ * ROM: 0x800097AC  osContGetQuery
+ * ROM: 0x800097D0  osContStartReadData
+ * ROM: 0x80009854  osContGetReadData
+ * ROM: 0x8000C294  __osSetTimerIntr
+ * ROM: 0x8000C308  __osInsertTimer
+ * ROM: 0x8000E3D0  osSetTimer
+ * ROM: 0x8000C11C  __osTimerInterrupt
+ */
 #include "boot.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)

@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : mat3_scale
- *   ROM addr : 0x8008B32C   size: 116 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_8008B32C.c (byte-matched; lock src/blob/func_8008B32C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/mat3_scale.c (see docs/058). */
+/*
+ * mat3_scale — copies a 3x3 matrix, multiplying every entry by a scalar.
+ *
+ * All nine floats of `src` times `scale` go to `dst`.
+ *
+ * ROM: 0x8008B32C (116 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_mat3_scale(u32 src, u32 dst, f32 scale);
 
-/* mat3_scale @ 0x8008B32C: mechanically ported by port.py */
+/* mat3_scale @ 0x8008B32C */
 void pp_mat3_scale(u32 src, u32 dst, f32 scale)
 {
     {

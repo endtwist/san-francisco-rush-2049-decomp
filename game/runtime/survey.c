@@ -1,10 +1,17 @@
-/* survey.c — which game functions does each game function reach when run in
- * mipsi from a real dump with zero args? Used to find capture parents
- * (contexts that reach a target with REAL arguments and memory).
- * Copied from tools/plan/port_proto/rt/survey.c; change: word-swapped mupen
- * dumps are de-swapped on load (detected by the boot entry word at 0x400).
- * usage: survey DUMP.bin[.gz] ADDRLIST.txt [BUDGET] > out.tsv
- *   out: parent \t ok(1/0) \t icount \t target:hits,target:hits,... */
+/*
+ * survey — finds which game functions each game function reaches when run in mipsi.
+ *
+ * A command-line tool for choosing capture parents for the oracle: it loads an RDRAM dump
+ * (gzip accepted; word-swapped mupen dumps are de-swapped, detected by the boot entry word at
+ * 0x400), then runs each function of an address list in the mipsi interpreter with zero
+ * arguments and a step budget, and records which of the target addresses it reaches. A parent
+ * that reaches a target does so with real arguments and memory, which makes it a usable capture
+ * context.
+ * usage: survey DUMP.bin[.gz] ADDRLIST.txt [BUDGET] > out.tsv; each output row is parent, ok (1 or 0),
+ * instruction count, then target:hits pairs.
+ *
+ * ROM: none (C helper)
+ */
 #include "mipsi.h"
 #include <stdio.h>
 #include <stdlib.h>

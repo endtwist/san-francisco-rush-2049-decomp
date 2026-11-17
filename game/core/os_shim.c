@@ -1,9 +1,17 @@
-/* game/core/os_shim.c — host replacements for the libultra os* calls the
- * game makes. Single-threaded and deterministic: the host shell drives the
- * virtual clock with gc_vi_retrace(). Semantics follow libultra (osSendMesg
- * appends, osJamMesg prepends, osRecvMesg pops the oldest) except that a
- * BLOCK request that would block returns -1, because there is no other
- * thread that could ever satisfy it. Validated by core/test_core.c. */
+/*
+ * os_shim — host replacements for the libultra os* calls the game makes.
+ *
+ * Single-threaded and deterministic: the host shell drives the virtual clock with
+ * gc_vi_retrace(). Semantics follow libultra (osSendMesg appends, osJamMesg prepends,
+ * osRecvMesg pops the oldest) except that a blocking request that would block returns
+ * -1, because no other thread could satisfy it. It also provides event messages,
+ * osGetCount/osGetTime derived from the retrace count, PI DMA served from files mapped
+ * to ROM ranges (gc_pi_map_file / gc_pi_read / gc_pi_dma_to_rdram, ending in the
+ * resources folder, with a loud miss for code that is not shipped) and no-op cache
+ * operations.
+ *
+ * ROM: none (C helper)
+ */
 #include "core.h"
 
 #include <stdio.h>
@@ -128,7 +136,7 @@ int gc_pi_map_file(u32 romOff, u32 size, const char* path, u32 fileOff)
     s_pi[s_pi_n].fileOff = fileOff;
     s_pi[s_pi_n].path = p;
     s_pi_n++;
-    /* docs/074: the folder a caller maps files from is the resources folder;
+    /* The folder a caller maps files from is the resources folder;
      * open its manifest so reads no mapped file covers resolve by name */
     if (!gc_res_is_open()) {
         const char* d = strstr(p, "/data/");
@@ -147,7 +155,7 @@ void gc_pi_unmap_all(void)
     s_pi_n = 0;
 }
 
-/* Every cartridge read of the host layer ends here (docs/074): mapped files,
+/* Every cartridge read of the host layer ends here: mapped files,
  * then the resources manifest by name, then — development tools only, when
  * they loaded one — the ROM image (counted, logged ROM-IMAGE). A range none
  * of them serves returns -1 and the caller aborts naming it. */

@@ -1,10 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : stunt_detect_endo
- *   ROM addr : 0x800C220C   size: 524 bytes   image: game (0x80086A50)
- *   subsystem: modes
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_camera_scene_manager/group.c (byte-matched; lock src/blob/groups/frontier_camera_scene_manager/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/modes/stunt_detect_endo.c (see docs/058). */
+/*
+ * stunt_detect_endo — detects an endo (a nose-down wheelie) and pays award type 8.
+ *
+ * Watches the front and rear wheel load measures of the player's car. It starts when
+ * the rear wheels are light and the front heavily loaded, and keeps going while that
+ * holds; when it ends it pays one award per 0.15 s beyond the first 0.25 s. It uses
+ * bit 2 of the player's detector flags and the start and end times at +0x44 and +0x48
+ * of the detector slice. The file holds a private copy of stunt_award (ROM 0x800C1B60).
+ *
+ * ROM: 0x800C220C (524 bytes)  stunt_detect_endo
+ * ROM: 0x800C1B60 (1188 bytes)  stunt_award
+ */
 #include "pp_rt.h"
 
 static void pp_stunt_award(s32 idx, s32 code, s32 hits);
@@ -14,7 +19,7 @@ void pp_stunt_detect_endo(s32 idx);
 
 /* NOTE: stunt_award.i: ROM stack slot 24(sp) of the 32-byte frame (data/romslots.txt, verified in retail code) */
 
-static /* stunt_award @ 0x800C1B60: mechanically ported by port.py */
+static /* stunt_award @ 0x800C1B60 */
 void pp_stunt_award(s32 idx, s32 code, s32 hits)
 {
     PP_FRAME(_fp, 32);
@@ -173,7 +178,7 @@ void pp_stunt_award(s32 idx, s32 code, s32 hits)
     }
 }
 
-/* stunt_detect_endo @ 0x800C220C: mechanically ported by port.py */
+/* stunt_detect_endo @ 0x800C220C */
 void pp_stunt_detect_endo(s32 idx)
 {
     {

@@ -1,14 +1,15 @@
-/* GENERATED FILE — build output of game/runtime/shims/gen_shims.py. DO NOT EDIT.
- *   function : guMtxF2L   (libultra guMtxF2L (callee of guOrtho/guPerspective))
- *   ROM addr : 0x800091E0   image: static (boot segment, 0x80000400)
- *   source   : SFRush2049-decomp/src/rom/lib_9de0.c (byte-matched: PROMOTED, full-ROM SHA-1 gate)
- *   generator: port.py 1.4 (26da2ad89b) + shims pre-pass
- * Registered in the shim table (shims/shims.c); validated by shims/shim_oracle.c (docs/060). */
+/*
+ * guMtxF2L — libultra guMtxF2L: converts a float matrix to the fixed-point Mtx format.
+ *
+ * Host copy of the byte-matched C, running on the RDRAM mirror, for the routine at 0x800091E0.
+ *
+ * ROM: 0x800091E0  guMtxF2L (libultra)
+ */
 #include "pp_rt.h"
 
 void pp_guMtxF2L(u32 mf, u32 m);
 
-/* guMtxF2L @ 0x800091E0: mechanically ported by port.py */
+/* guMtxF2L @ 0x800091E0 */
 void pp_guMtxF2L(u32 mf, u32 m)
 {
     {

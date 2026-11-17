@@ -1,8 +1,26 @@
-/* game/boot/boot_frontend.c — front-end overlay (image A, ROM
- * *(0x8002B020), loaded at 0x8038A400) functions on the boot path, hand-
- * ported 1:1 from the ROM disassembly in reach order (docs/072). They are
- * registered through boot_overlay_add(.., 1): dispatched only while image A
- * is resident (the battle overlay shares the addresses). */
+/*
+ * boot_frontend — front-end overlay (image A) functions on the boot path.
+ *
+ * Image A is the front-end code overlay (ROM pointer at 0x8002B020, loaded at
+ * 0x8038A400). The functions here are hand-ported from the ROM in the order the boot
+ * reaches them: fe_startup_screen (front-end state 2, the start-up screen), fe_title_screen
+ * (state 0x40000000, the title) with its "press start" text callback, fe_after_title
+ * (state 4, the screen after the title) with its box callback, fe_menu_row_enabled (is
+ * main-menu row `row` enabled, from the s8 table at 0x803B65E4), fe_menu_sequence (a
+ * button-sequence matcher) and fe_main_menu (state 0x10, the main menu). They are
+ * registered through boot_overlay_add(.., 1), so they run only while image A is resident
+ * (the battle overlay shares the addresses). boot_frontend_install registers them.
+ *
+ * ROM: 0x8039A2A0  fe_startup_screen
+ * ROM: 0x803A6A28  fe_startup_text
+ * ROM: 0x8038A400  fe_title_screen
+ * ROM: 0x803AF744  fe_title_text
+ * ROM: 0x8038F454  fe_after_title
+ * ROM: 0x803AE51C  fe_after_title_text
+ * ROM: 0x8038F744  fe_menu_row_enabled
+ * ROM: 0x8038F648  fe_menu_sequence
+ * ROM: 0x80390418  fe_main_menu
+ */
 #include "boot.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -524,7 +542,7 @@ static const PPPortInfo fe_8039A2A0 = { "fe_startup_screen", 0x8039A2A0u, "", 'v
 
 extern const PPPortInfo fe_8038FFD8, fe_8038F79C, fe_803ADDA8, fe_803AE1C0;   /* boot_menu.c */
 extern const PPPortInfo fe_8039842C, fe_80397FFC, fe_80394834, fe_80394564, fe_80394B00, fe_80397AD8,
-    fe_80396FA0, fe_80395E24, fe_80396F44, fe_80396EE8, fe_803949CC, fe_803968C0, fe_80395E8C;   /* boot_players.c (+ 0x803968C0, 0x80395E8C batch 15 final lane F, docs/116) */
+    fe_80396FA0, fe_80395E24, fe_80396F44, fe_80396EE8, fe_803949CC, fe_803968C0, fe_80395E8C;   /* boot_players.c (+ 0x803968C0, 0x80395E8C) */
 extern const PPPortInfo fe_80399D10, fe_803998C0, fe_803993EC, fe_80399394;   /* boot_mode.c */
 const PPPortInfo *const boot_frontend_entries[] = { &fe_8039842C, &fe_80397FFC, &fe_80394834, &fe_80394564, &fe_80394B00, &fe_80397AD8,
     &fe_80396FA0, &fe_80395E24, &fe_80396F44, &fe_80396EE8, &fe_803949CC, &fe_803968C0, &fe_80395E8C, &fe_80399D10, &fe_803998C0, &fe_803993EC, &fe_80399394, &fe_8038F79C, &fe_8038FFD8, &fe_803ADDA8, &fe_803AE1C0, &fe_8038A400, &fe_8038F454, &fe_8038F648, &fe_8038F744, &fe_80390418, &fe_8039A2A0, &fe_803A6A28, &fe_803AE51C, &fe_803AF744, NULL };

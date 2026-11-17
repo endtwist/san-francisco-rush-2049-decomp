@@ -1,15 +1,13 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : callback_return_true
- *   ROM addr : 0x80100D24   size: 12 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_80100D24.c (byte-matched; lock src/blob/func_80100D24.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/boot/callback_return_true.c (see docs/058). */
+/*
+ * callback_return_true — a callback that does nothing and returns 1.
+ *
+ * ROM: 0x80100D24 (12 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_callback_return_true(s32 arg0);
 
-/* callback_return_true @ 0x80100D24: mechanically ported by port.py */
+/* callback_return_true @ 0x80100D24 */
 s32 pp_callback_return_true(s32 arg0)
 {
     {

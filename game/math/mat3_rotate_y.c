@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : mat3_rotate_y
- *   ROM addr : 0x80090E9C   size: 168 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/func_80090E9C.c (byte-matched; lock src/blob/func_80090E9C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/mat3_rotate_y.c (see docs/058). */
+/*
+ * mat3_rotate_y — rotates a matrix about the y axis, in place.
+ *
+ * Skipped when |angle| is at most 0.0001. Otherwise, for each column, rows 0 and 2
+ * are mixed by cos and sin of the angle (row 0 becomes row0*cos + row2*sin, row 2
+ * becomes row2*cos - row0*sin).
+ *
+ * ROM: 0x80090E9C (168 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_mat3_rotate_y(f32 angle, u32 uv);
 
-/* mat3_rotate_y @ 0x80090E9C: mechanically ported by port.py */
+/* mat3_rotate_y @ 0x80090E9C */
 void pp_mat3_rotate_y(f32 angle, u32 uv)
 {
     {

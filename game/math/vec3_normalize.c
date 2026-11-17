@@ -1,16 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : vec3_normalize
- *   ROM addr : 0x8008E0B8   size: 140 bytes   image: game (0x80086A50)
- *   subsystem: math
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_vector_normalize/group.c (byte-matched; lock src/blob/groups/frontier_vector_normalize/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/vec3_normalize.c (see docs/058). */
+/*
+ * vec3_normalize — normalises a 3D float vector in place and returns its length.
+ *
+ * A vector no longer than the constant at 0x8012394C is left unchanged and 0 is
+ * returned. The file holds a private sqrt-of-sum-of-squares helper.
+ *
+ * ROM: 0x8008E0B8 (140 bytes)  vec3_normalize
+ * ROM: 0x8008E098 (32 bytes)  vec3_length_xyz
+ */
 #include "pp_rt.h"
 
 static f32 pp_vec3_length_xyz(f32 x, f32 y, f32 z);
 f32 pp_vec3_normalize(u32 v);
 
-static /* vec3_length_xyz @ 0x8008E098: mechanically ported by port.py */
+static /* vec3_length_xyz @ 0x8008E098 */
 f32 pp_vec3_length_xyz(f32 x, f32 y, f32 z)
 {
     {
@@ -18,7 +20,7 @@ f32 pp_vec3_length_xyz(f32 x, f32 y, f32 z)
     }
 }
 
-/* vec3_normalize @ 0x8008E0B8: mechanically ported by port.py */
+/* vec3_normalize @ 0x8008E0B8 */
 f32 pp_vec3_normalize(u32 v)
 {
     {

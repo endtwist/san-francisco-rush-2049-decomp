@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : strncpy
- *   ROM addr : 0x80092DCC   size: 96 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_80092DCC.c (byte-matched; lock src/blob/func_80092DCC.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/libc/strncpy.c (see docs/058). */
+/*
+ * strncpy — C library strncpy.
+ *
+ * Copies up to n bytes of the string at arg1 to arg0, stopping after the terminator,
+ * and zero-fills the rest of the n bytes. Returns arg0.
+ *
+ * ROM: 0x80092DCC (96 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_strncpy(u32 arg0, u32 arg1, u32 arg2);
 
-/* strncpy @ 0x80092DCC: mechanically ported by port.py */
+/* strncpy @ 0x80092DCC */
 u32 pp_strncpy(u32 arg0, u32 arg1, u32 arg2)
 {
     {

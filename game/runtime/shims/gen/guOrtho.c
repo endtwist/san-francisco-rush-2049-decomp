@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of game/runtime/shims/gen_shims.py. DO NOT EDIT.
- *   function : guOrtho   (libultra guOrtho)
- *   ROM addr : 0x80008BB4   image: static (boot segment, 0x80000400)
- *   source   : SFRush2049-decomp/src/rom/lib_9660.c (byte-matched: PROMOTED, full-ROM SHA-1 gate)
- *   generator: port.py 1.4 (26da2ad89b) + shims pre-pass
- * Registered in the shim table (shims/shims.c); validated by shims/shim_oracle.c (docs/060). */
+/*
+ * guOrtho — libultra guOrtho: builds an orthographic projection matrix (fixed-point Mtx).
+ *
+ * Host copy of the byte-matched C, running on the RDRAM mirror, for the routine at 0x80008BB4.
+ *
+ * ROM: 0x80008BB4  guOrtho (libultra)
+ */
 #include "pp_rt.h"
 
 static void pp_guOrthoF(u32 mf, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f, f32 scale);
 void pp_guOrtho(u32 m, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f, f32 scale);
 
-static /* guOrthoF @ 0x80008A60: mechanically ported by port.py */
+static /* guOrthoF @ 0x80008A60 */
 void pp_guOrthoF(u32 mf, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f, f32 scale)
 {
     {
@@ -29,7 +30,7 @@ void pp_guOrthoF(u32 mf, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f, f32 scale)
     }
 }
 
-/* guOrtho @ 0x80008BB4: mechanically ported by port.py */
+/* guOrtho @ 0x80008BB4 */
 void pp_guOrtho(u32 m, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f, f32 scale)
 {
     PP_FRAME(_fp, 64);

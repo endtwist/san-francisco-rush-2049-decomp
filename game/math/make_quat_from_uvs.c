@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : make_quat_from_uvs
- *   ROM addr : 0x800D14F4   size: 424 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/func_800D14F4.c (byte-matched; lock src/blob/func_800D14F4.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/make_quat_from_uvs.c (see docs/058). */
+/*
+ * make_quat_from_uvs — converts a 3x3 rotation matrix to a quaternion.
+ *
+ * Reads the matrix at arg0 (row-major, nine floats) and writes four floats at arg1.
+ * It picks the largest of the diagonal-based terms (trace test on m[0], m[4], m[8]) to
+ * avoid dividing by a small value, writes the quaternion components unnormalised and
+ * leaves the scaling to the caller.
+ *
+ * ROM: 0x800D14F4 (424 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_make_quat_from_uvs(u32 arg0, u32 arg1);
 
-/* make_quat_from_uvs @ 0x800D14F4: mechanically ported by port.py */
+/* make_quat_from_uvs @ 0x800D14F4 */
 void pp_make_quat_from_uvs(u32 arg0, u32 arg1)
 {
     {

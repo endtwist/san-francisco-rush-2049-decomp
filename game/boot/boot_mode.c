@@ -1,29 +1,25 @@
-/* game/boot/boot_mode.c — front-end overlay (image A) functions of the
- * SELECT MODE screen (front-end state 0x40), hand-ported 1:1 from the ROM
- * disassembly (tools/playable/mdis.py ADDR fn --dump
- * game/frontend/fixtures/mode.bin.gz) in the boot reach order (docs/072
- * sec. 5). They supersede the front-end lane's register-level / mirror-API
- * versions (game/frontend/fe_mode_select.c, fe_t3_gen.c), which the boot
- * run does not use. Registered through boot_overlay_add(.., 1).
+/*
+ * boot_mode — the SELECT MODE screen (front-end state 0x40).
  *
- * Data (overlay .data/.bss, all read from the mirror):
- *   0x803B42F4  13 0x40-byte records R[k]: +0 string id (table 0x803B42D4),
- *               +4 object handle (-1 none), +8 f32 highlight, +0xC transform,
- *               +0x30/34/38 f32 x / y / z. R[0..6] are the seven modes
- *               (SINGLE RACE, PRACTICE, GHOST RACE, CIRCUIT, STUNT, OBSTACLE,
- *               BATTLE), the rest the screen's fixed scenery
- *   0x803B4634  s32 set up (the per-frame animation runs while 1)
- *   0x803B4638  s32 snap (the first animation frame jumps to the end values)
- *   0x803B463C  f32 scale   0x803B4640 f32 row spacing
- *   0x803B4644 / 48 / 4C  f32 x0 / y0 / z    0x803B4650 f32 depth
- *   0x803B4678  s8 screen set up (0 -> 0x803998C0)
- *   0x803B4679  s8 mode enabled [players * 7 + mode]
- *   0x803B467C  the screen's sound handle      0x803B469C s32 selection
- *   0x803B46A0  s32 confirm (1 A, 2 back)      0x803B46A4 style word
- *   0x803BAC18  f32 follow speed of the selection bar
- * Globals: 0x8015694C pad-1 edge word (A 1, B 2, start 4, up 0x400, down
- * 0x800), 0x8014A108 s16 players, 0x8014A110 s32 chosen mode, 0x80157244 s8
- * link flag, 0x8002EB94 f32 frame time, 0x80140BDC u8 language. */
+ * Overlay (image A) functions, hand-ported from the ROM in boot reach order. They supersede
+ * the front-end lane's register-level versions (frontend/fe_mode_select.c, fe_t3_gen.c),
+ * which the boot run does not use. fe_mode_enabled (0x80399394) tests whether mode `item`
+ * is enabled; fe_mode_setup (0x803998C0) builds the screen; fe_mode_animate (0x803993EC)
+ * animates the rows each frame; fe_mode_screen (0x80399D10) runs the state.
+ * Data (mirror): 0x803B42F4 thirteen 0x40-byte records (+0 string id from the table
+ * 0x803B42D4, +4 object handle, +8 f32 highlight, +0xC transform, +0x30/34/38 x y z; records
+ * 0..6 are the seven modes SINGLE RACE, PRACTICE, GHOST RACE, CIRCUIT, STUNT, OBSTACLE,
+ * BATTLE, the rest fixed scenery); 0x803B4634 set-up flag, 0x803B4638 snap flag; 0x803B463C
+ * scale, 0x803B4640 row spacing, 0x803B4644..4C x0 y0 z, 0x803B4650 depth; 0x803B4678 screen
+ * set-up; 0x803B4679 s8 mode enabled [players * 7 + mode]; 0x803B469C selection;
+ * 0x803B46A0 confirm (1 A, 2 back). Globals: 0x8015694C pad-1 edge word (A 1, B 2, start 4,
+ * up 0x400, down 0x800), 0x8014A108 players, 0x8014A110 chosen mode, 0x80157244 link flag.
+ *
+ * ROM: 0x80399394  fe_mode_enabled
+ * ROM: 0x803998C0  fe_mode_setup
+ * ROM: 0x803993EC  fe_mode_animate
+ * ROM: 0x80399D10  fe_mode_screen
+ */
 #include "boot.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)

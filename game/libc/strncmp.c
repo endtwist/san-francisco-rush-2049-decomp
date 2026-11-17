@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : strncmp
- *   ROM addr : 0x800950AC   size: 116 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/func_800950AC.c (byte-matched; lock src/blob/func_800950AC.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/libc/strncmp.c (see docs/058). */
+/*
+ * strncmp — C library strncmp.
+ *
+ * Compares up to n bytes of two strings and returns the difference of the bytes
+ * where it stopped (a mismatch, a terminator or the n-th byte). Returns 0 when n is 0.
+ *
+ * ROM: 0x800950AC (116 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_strncmp(u32 s1, u32 s2, u32 n);
 
-/* strncmp @ 0x800950AC: mechanically ported by port.py */
+/* strncmp @ 0x800950AC */
 s32 pp_strncmp(u32 s1, u32 s2, u32 n)
 {
     {

@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : frame_callbacks_init
- *   ROM addr : 0x800B73E4   size: 84 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/groups/codex_func_800B7438/group.c (byte-matched; lock src/blob/groups/codex_func_800B7438/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/boot/frame_callbacks_init.c (see docs/058). */
+/*
+ * frame_callbacks_init — clears the table of per-frame callbacks on first use.
+ *
+ * When the byte at 0x801147C4 is 0 it sets it to 1 and zeroes the ten word slots at 0x801551E8.
+ *
+ * ROM: 0x800B73E4 (84 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_frame_callbacks_init(void);
 
-/* frame_callbacks_init @ 0x800B73E4: mechanically ported by port.py */
+/* frame_callbacks_init @ 0x800B73E4 */
 void pp_frame_callbacks_init(void)
 {
     {

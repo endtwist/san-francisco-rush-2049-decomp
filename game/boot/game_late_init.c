@@ -1,15 +1,23 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : game_late_init
- *   ROM addr : 0x800EEA7C   size: 820 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/ipa-groups/codex_game_init_O2_a161/caller.c:game_late_init (attempt candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/boot/game_late_init.c. */
+/*
+ * game_late_init — late game initialisation, run by the main thread after the scheduler is up.
+ *
+ * Sets up the heaps (heap_system_init(50, 10)), saves the options, waits for the boot info word
+ * at 0x80000300 and runs viewport_setup with the TV type and the screen size. It allocates the
+ * three 140832-byte buffers (one from the bottom of the heap, two from the top) and aligns
+ * them to 64 bytes, fills the two task views at 0x80156BE0 (command lists 0x800586D0 and
+ * 0x8006A090, kind 2, the buffers) and the display-list pointers at 0x8015B250, 0x8015B260 and
+ * 0x801497C8, resets the scene, the HUD object pool and the particle velocities, starts the voice
+ * manager (the graphics start-up), frees two held blocks outside the 0x80156994 case, spawns
+ * the effects, resets the player state, sets the option defaults, starts the VI tick and creates
+ * the font mutex 0x801461D0 once (byte 0x801147C0).
+ *
+ * ROM: 0x800EEA7C (820 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_game_late_init(void);
 
-/* game_late_init @ 0x800EEA7C: mechanically ported by port.py */
+/* game_late_init @ 0x800EEA7C */
 void pp_game_late_init(void)
 {
     {

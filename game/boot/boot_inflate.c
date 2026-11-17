@@ -1,36 +1,37 @@
-/* game/boot/boot_inflate.c — the ROM's DEFLATE decoder (static image 0x80004D50..0x800069FC), hand-ported
- * 1:1 from the disassembly (docs/119). It is the classic gzip 1.2.4 inflate.c (Mark Adler) built by IDO with three
- * N64 changes: the bit buffer is filled 16 bits at a time (two input bytes, low byte first), the Huffman tables come
- * from a bump allocator over one caller-supplied block (no free: the pool is reset), and the output is written
- * straight to memory (no sliding window: back references read the output itself).
+/*
+ * boot_inflate — the ROM's DEFLATE decoder.
  *
- *   0x80004D50 huft_pool_init(base, size)        pool base / size, used = 0
- *   0x80004D6C huft_alloc(n)                      used += n; return base + used - n  (no bound check)
- *   0x80004D98 huft_build(b, n, s, d, e, t, m)    gzip huft_build (BMAX 16, N_MAX 288; v[] from the pool)
- *   0x80005464 inflate_codes(tl, td, bl, bd)
- *   0x8000595C inflate_stored()
- *   0x80005B7C inflate_fixed()
- *   0x80005D44 inflate_dynamic()
- *   0x800064D4 inflate_block(int *e)
- *   0x80006678 inflate_loop()                     returns 1 on a bad block, else 0 after the last block
- *   0x800066D4 inflate_refill()                   input exhausted: wait for the pending cartridge DMA, swap the two
- *                                                 4 KB buffers, start the next DMA, return the first 16-bit word
- *   0x8000697C inflate_ram(src, len, dst)         RAM source (the saved-ghost / text loader 0x800CBE08)
- * The cartridge entry 0x80006814 is a host endpoint (boot_spine.c bsp_inflate_rom: decoded resources).
+ * Hand port of the classic gzip 1.2.4 inflate.c (Mark Adler) as built for the N64, with
+ * three changes: the bit buffer is filled 16 bits at a time (two input bytes, low byte
+ * first), the Huffman tables come from a bump allocator over one caller-supplied block
+ * (no free: the pool is reset), and the output is written straight to memory (no sliding
+ * window: back references read the output itself). Entry points: huft_pool_init,
+ * huft_alloc, huft_build, inflate_codes, inflate_stored, inflate_fixed, inflate_dynamic,
+ * inflate_block, inflate_loop (returns 1 on a bad block), inflate_refill (input exhausted:
+ * wait for the pending cartridge DMA, swap the two 4 KB buffers, start the next, return the
+ * first 16-bit word) and inflate_ram (RAM source: the saved-ghost / text loader). The
+ * cartridge entry 0x80006814 is a host endpoint in boot_spine.c.
+ * Globals: input pointer / end 0x800354B0 / B4, output pointer 0x800354B8, bit buffer
+ * 0x800354BC, bit count 0x800354C0, pool base / used / size 0x800354C4 / C8 / CC, cartridge
+ * address 0x800354D0, buffer toggle 0x800354D4, PI message block 0x800354D8, DMA queue
+ * 0x80035428, input buffers 0x80084A50 / 0x80085A50. The DEFLATE tables are game data read
+ * from the mirror (border 0x8002B040, cplens / cplext / cpdist / cpdext 0x8002B08C..0x8002B148,
+ * mask_bits 0x8002B184, lbits / dbits 0x8002B1A8 / 0x8002B1AC). Memory-resident locals live
+ * in a ROM-exact frame; huft_build copies its struct huft whole, so its padding bytes carry
+ * whatever the frame slot held, as on the console. Register shifts use the low 5 bits.
  *
- * The names in levels.tsv come from an older guess: 0x80004D50 "inflate_flush_window" is the pool init,
- * 0x80005464 "inflate_free_window" is inflate_codes, 0x800066D4 "inflate_read_bits" is the refill and 0x8000697C
- * "inflate_entry_alt" the RAM entry.
- *
- * Globals (RDRAM): input pointer / end 0x800354B0 / B4, output pointer 0x800354B8, bit buffer 0x800354BC, bit count
- * 0x800354C0, pool base / used / size 0x800354C4 / C8 / CC, cartridge address 0x800354D0, buffer toggle 0x800354D4,
- * PI message block 0x800354D8, DMA queue 0x80035428, input buffers 0x80084A50 / 0x80085A50. The DEFLATE tables are
- * game data read from the mirror: border[] (u32) 0x8002B040, cplens / cplext / cpdist / cpdext (u16) 0x8002B08C /
- * 0x8002B0CC / 0x8002B10C / 0x8002B148, mask_bits[] (u16) 0x8002B184, lbits / dbits 0x8002B1A8 / 0x8002B1AC.
- *
- * Every memory-resident local lives in a ROM-exact frame (PP_FRAME_ROM) at the ROM's sp offsets: huft_build's
- * struct huft r is copied whole (8 bytes) into the tables, so its two padding bytes and the unused half of v carry
- * whatever the frame slot held, exactly as on the console. Shifts by a register (sllv / srlv) use the low 5 bits. */
+ * ROM: 0x80004D50 (28 bytes)  huft_pool_init
+ * ROM: 0x80004D6C (44 bytes)  huft_alloc
+ * ROM: 0x80004D98 (1740 bytes)  huft_build
+ * ROM: 0x80005464 (1272 bytes)  inflate_codes
+ * ROM: 0x8000595C (544 bytes)  inflate_stored
+ * ROM: 0x80005B7C (456 bytes)  inflate_fixed
+ * ROM: 0x80005D44 (1936 bytes)  inflate_dynamic
+ * ROM: 0x800064D4 (420 bytes)  inflate_block
+ * ROM: 0x80006678 (92 bytes)  inflate_loop
+ * ROM: 0x800066D4 (680 bytes)  inflate_refill
+ * ROM: 0x8000697C (128 bytes)  inflate_ram
+ */
 #include "boot.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)

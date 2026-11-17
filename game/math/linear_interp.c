@@ -1,15 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : linear_interp
- *   ROM addr : 0x800F7C20   size: 528 bytes   image: game (0x80086A50)
- *   subsystem: ai
- *   source   : SFRush2049-decomp/src/blob/linear_interp.c (byte-matched; lock src/blob/linear_interp.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/math/linear_interp.c (see docs/058). */
+/*
+ * linear_interp — sets a bit in the player's saved track record and saves the profile.
+ *
+ * Despite its name it does no interpolation. It does nothing while game state bit 3 (value 8) is
+ * set. Otherwise, with `player` the slot in the player table at 0x8014A118 and `bit`
+ * the bit number, it ORs (1 << bit) into two 16-bit fields (offsets 232 and 808) of
+ * the track's 96-byte block when track_index is 0..5, or into one 16-bit field
+ * (offset 456) of the track's 64-byte block when track_index is 14..17. The data is
+ * reached through the object table at 0x80146150 when the player has no handle, and
+ * through the handle's object otherwise; in the handle case it also calls
+ * profile_coins_commit(handle, track_index).
+ *
+ * ROM: 0x800F7C20 (528 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_linear_interp(s32 player, s32 bit);
 
-/* linear_interp @ 0x800F7C20: mechanically ported by port.py */
+/* linear_interp @ 0x800F7C20 */
 void pp_linear_interp(s32 player, s32 bit)
 {
     {

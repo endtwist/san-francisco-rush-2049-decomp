@@ -1,17 +1,16 @@
-/* bx_ext_pp.c — PRODUCTION dispatch for bx_ext_invoke (docs/068): every call
- * the battle code makes into code outside game/battle goes through
- * game/runtime's pp_call, i.e. hand port > override/generated port >
- * host shim (docs/060) > loud stub (rt/pp_fallback_stub.c). No battle-local
- * stub remains: an address with no implementation anywhere is reported by
- * pp_fallback_stub.c / counted by pp_shim_unported_calls, and listed by
- * battle/test/prod_check.c at build time.
+/*
+ * bx_ext_pp — dispatch for calls from battle code into code outside game/battle.
  *
- * Compiled with BX_ON_PP (memory = gc_rdram via rt/pp_rt.h); included by
- * game/battle/battle_adapters.c. Argument marshalling: the callee's
- * o32 signature comes from its registry entry (pp_lookup / the shim table);
- * a float parameter is in $f12/$f14 only when every earlier parameter is a
- * float, otherwise its bits are in $a0-$a3 / the stack (o32), which is
- * exactly how BxArgs carries them. PPArg's union makes the bits the value. */
+ * Implements bx_ext_invoke: every such call goes through the runtime's pp_call, so a hand
+ * port wins over a generated port, which wins over a host shim, which wins over the loud
+ * stub; an address with no implementation anywhere is reported by the stub and counted.
+ * Compiled with BX_ON_PP (memory is the RDRAM mirror) and included by battle_adapters.c.
+ * Argument marshalling: the callee's o32 signature comes from its registry entry; a
+ * float parameter is in $f12/$f14 only when every earlier parameter is a float,
+ * otherwise its bits are in $a0-$a3 or on the stack, which is how BxArgs carries them.
+ *
+ * ROM: none (C helper)
+ */
 #include "../src/bx_ext.h"
 #include "pp_rt.h"
 #include "../../runtime/shims/pp_shims.h"
@@ -66,7 +65,7 @@ BxRet bx_ext_invoke(u32 addr, const BxArgs *a)
         /* 0x800B4360 (decomp "fcvt_wrapper"; its generated port is KFAIL
          * VARARGS): spills a1..a3 and calls fcvt 0x80002CD0(buf, fmt, &a2) —
          * the same callee with the same va_list as libc sprintf 0x80004990,
-         * whose host shim (class 'a', docs/060) lays the o32 slots out for
+         * whose host shim (class 'a') lays the o32 slots out for
          * fcvt. Our call sites pass buf, fmt and up to two words. */
         PPArg v[4];
         for (int i = 0; i < 4; i++) v[i] = pp_ai(a->a[i]);
