@@ -14,8 +14,8 @@ UI_GEN_SRCS := \
   hud/AnimateSpeed.c \
   save/pak_port_dirty_refresh.c \
   save/profile_ctrl_config_set.c \
-  ai/func_800D9058.c \
-  frontend/func_800DD0C0.c \
+  ai/mainui_ncols_update.c \
+  frontend/prompt_box_text_draw.c \
   physics/impact_point_record.c \
   input/input_init.c \
   input/pad_process.c \

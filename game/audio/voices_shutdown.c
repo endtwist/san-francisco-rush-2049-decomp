@@ -7,34 +7,34 @@
  * Hand fixes go in game/audio/voices_shutdown.c (see docs/058). */
 #include "pp_rt.h"
 
-static void pp_func_80095CF4(void);
-static void pp_func_80095CFC(void);
-static void pp_func_800960CC(u32 address);
+static void pp_heap_lock_take(void);
+static void pp_heap_lock_release(void);
+static void pp_heap_free_with_lock(u32 address);
 void pp_voices_shutdown(void);
 
-static /* func_80095CF4 @ 0x80095CF4: mechanically ported by port.py */
-void pp_func_80095CF4(void)
+static /* heap_lock_take @ 0x80095CF4: mechanically ported by port.py */
+void pp_heap_lock_take(void)
 {
     {
         (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
     }
 }
 
-static /* func_80095CFC @ 0x80095CFC: mechanically ported by port.py */
-void pp_func_80095CFC(void)
+static /* heap_lock_release @ 0x80095CFC: mechanically ported by port.py */
+void pp_heap_lock_release(void)
 {
     {
         (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
     }
 }
 
-static /* func_800960CC @ 0x800960CC: mechanically ported by port.py */
-void pp_func_800960CC(u32 address)
+static /* heap_free_with_lock @ 0x800960CC: mechanically ported by port.py */
+void pp_heap_free_with_lock(u32 address)
 {
     {
-        pp_func_80095CF4();
+        pp_heap_lock_take();
         pp_call_v(0x80095FD8u, "ii", "heap_free", 2, pp_ai(address), pp_ai(0));
-        pp_func_80095CFC();
+        pp_heap_lock_release();
     }
 }
 
@@ -52,8 +52,8 @@ void pp_voices_shutdown(void)
                 pp_spin();   /* ROM: lw / bnel self on the list head, emptied by another thread (docs/118) */
             }
         pp_st_s8(0x80110284u, 0);
-        pp_func_800960CC(pp_ld_u32(0x80144C48u));
-        pp_func_800960CC(pp_ld_u32(0x80146100u));
+        pp_heap_free_with_lock(pp_ld_u32(0x80144C48u));
+        pp_heap_free_with_lock(pp_ld_u32(0x80146100u));
     }
 }
 

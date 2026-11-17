@@ -586,7 +586,7 @@
    0,
    0
   ],
-  "display_settings": [
+  "prompt_box_open": [
    0,
    0
   ],
@@ -742,7 +742,7 @@
    0,
    0
   ],
-  "func_8008A6FC": [
+  "pak_lock_init": [
    0,
    0
   ],
@@ -750,7 +750,7 @@
    8,
    8
   ],
-  "func_8008A774": [
+  "pak_lock_release": [
    0,
    0
   ],
@@ -782,7 +782,7 @@
    0,
    0
   ],
-  "func_8008B2B4": [
+  "rand": [
    0,
    0
   ],
@@ -802,7 +802,7 @@
    8,
    8
   ],
-  "func_8008B3F4": [
+  "inv_sqrt_clamped": [
    0,
    0
   ],
@@ -810,7 +810,7 @@
    8,
    8
   ],
-  "func_8008B640": [
+  "scene_node_orient_place": [
    0,
    0
   ],
@@ -822,7 +822,7 @@
    8,
    8
   ],
-  "func_8008C544": [
+  "vec3_mul_mat3_signed": [
    8,
    0
   ],
@@ -842,7 +842,7 @@
    8,
    8
   ],
-  "func_8008C874": [
+  "record_set_flag_8000": [
    0,
    0
   ],
@@ -874,7 +874,7 @@
    8,
    1
   ],
-  "func_8008E098": [
+  "vec3_length_xyz": [
    0,
    0
   ],
@@ -962,11 +962,11 @@
    6,
    8
   ],
-  "func_80092B80": [
+  "car_model_texture_get": [
    8,
    8
   ],
-  "func_80092BC8": [
+  "scene_node_color2_set": [
    0,
    0
   ],
@@ -974,7 +974,7 @@
    0,
    0
   ],
-  "func_80092D80": [
+  "res_slot_loaded_get": [
    8,
    8
   ],
@@ -1014,7 +1014,7 @@
    8,
    8
   ],
-  "func_80095198": [
+  "clock_deadline_passed": [
    0,
    0
   ],
@@ -1054,11 +1054,11 @@
    0,
    0
   ],
-  "func_80095CF4": [
+  "heap_lock_take": [
    0,
    0
   ],
-  "func_80095CFC": [
+  "heap_lock_release": [
    0,
    0
   ],
@@ -1078,7 +1078,7 @@
    8,
    8
   ],
-  "func_800960CC": [
+  "heap_free_with_lock": [
    0,
    0
   ],
@@ -1090,7 +1090,7 @@
    8,
    8
   ],
-  "func_800966D8": [
+  "dl_vtx_records_mark": [
    0,
    0
   ],
@@ -1118,7 +1118,7 @@
    0,
    0
   ],
-  "func_80097468": [
+  "heap_resolve_arg": [
    0,
    0
   ],
@@ -1166,7 +1166,7 @@
    0,
    0
   ],
-  "func_800986DC": [
+  "clock_elapsed_scaled": [
    0,
    0
   ],
@@ -1314,7 +1314,7 @@
    0,
    0
   ],
-  "func_800A370C": [
+  "list_head_clear": [
    0,
    0
   ],
@@ -1334,7 +1334,7 @@
    0,
    0
   ],
-  "func_800A44E8": [
+  "list_head_init": [
    0,
    0
   ],
@@ -1394,7 +1394,7 @@
    2,
    8
   ],
-  "func_800A51D8": [
+  "heap_resolve_arg_compact": [
    0,
    0
   ],
@@ -1414,7 +1414,7 @@
    0,
    0
   ],
-  "func_800A5560": [
+  "fill_color_set": [
    0,
    0
   ],
@@ -1470,7 +1470,7 @@
    8,
    8
   ],
-  "func_800A79B8": [
+  "scene_node_fields_1a_1c_set": [
    0,
    0
   ],
@@ -1574,19 +1574,19 @@
    3,
    8
   ],
-  "func_800AB7D0": [
+  "sound_node_state_assign": [
    0,
    0
   ],
-  "func_800ABB58": [
+  "model_record_f10_get": [
    2,
    4
   ],
-  "func_800AC660": [
+  "scene_node_flags_get": [
    0,
    0
   ],
-  "func_800AC8D4": [
+  "car_part_slots_init": [
    8,
    8
   ],
@@ -1642,15 +1642,15 @@
    0,
    0
   ],
-  "func_800AFB30": [
+  "skid_mark_alloc": [
    0,
    0
   ],
-  "func_800AFD54": [
+  "skid_tire_update": [
    0,
    0
   ],
-  "func_800B0580": [
+  "poly_pool_reset": [
    8,
    8
   ],
@@ -1674,7 +1674,7 @@
    0,
    0
   ],
-  "func_800B08FC": [
+  "car_anim_slot_init": [
    8,
    8
   ],
@@ -1682,7 +1682,7 @@
    8,
    8
   ],
-  "func_800B0F60": [
+  "scene_node_sound_set": [
    0,
    0
   ],
@@ -1742,27 +1742,27 @@
    0,
    0
   ],
-  "func_800B4720": [
+  "profile_option_primary_set": [
    0,
    0
   ],
-  "func_800B4728": [
+  "profile_option_secondary_set": [
    0,
    0
   ],
-  "func_800B4730": [
+  "profile_option_fallback_set": [
    0,
    0
   ],
-  "func_800B4AE8": [
+  "profile_option_primary_get": [
    0,
    0
   ],
-  "func_800B4AF0": [
+  "profile_option_secondary_get": [
    0,
    0
   ],
-  "func_800B4AF8": [
+  "profile_option_fallback_get": [
    0,
    0
   ],
@@ -1858,7 +1858,7 @@
    0,
    0
   ],
-  "func_800B90F8": [
+  "player_xform_table_clear": [
    2,
    8
   ],
@@ -1866,7 +1866,7 @@
    0,
    0
   ],
-  "func_800B9284": [
+  "track_point_list_advance": [
    0,
    0
   ],
@@ -1902,7 +1902,7 @@
    8,
    8
   ],
-  "func_800BAF90": [
+  "heap_free_bytes_sum": [
    0,
    0
   ],
@@ -1930,7 +1930,7 @@
    4,
    8
   ],
-  "func_800BDEB0": [
+  "text_gap_get": [
    0,
    0
   ],
@@ -1962,7 +1962,7 @@
    0,
    0
   ],
-  "func_800BF01C": [
+  "voice_slot_hook_noop": [
    8,
    8
   ],
@@ -1990,7 +1990,7 @@
    0,
    0
   ],
-  "func_800C15FC": [
+  "scene_node_model_id_set": [
    0,
    0
   ],
@@ -2046,7 +2046,7 @@
    8,
    4
   ],
-  "func_800C4078": [
+  "car_path_point_from_section": [
    8,
    2
   ],
@@ -2058,7 +2058,7 @@
    2,
    6
   ],
-  "func_800C4C9C": [
+  "car_route_marker_init": [
    2,
    4
   ],
@@ -2234,7 +2234,7 @@
    8,
    6
   ],
-  "func_800D0A1C": [
+  "traction_type_factor_get": [
    0,
    0
   ],
@@ -2322,7 +2322,7 @@
    8,
    8
   ],
-  "func_800D50E4": [
+  "rand_r": [
    0,
    0
   ],
@@ -2330,7 +2330,7 @@
    0,
    0
   ],
-  "func_800D52CC": [
+  "node_hook_noop": [
    8,
    8
   ],
@@ -2374,7 +2374,7 @@
    0,
    0
   ],
-  "func_800D6E00": [
+  "snd_cmd_music_fade_post": [
    8,
    8
   ],
@@ -2382,7 +2382,7 @@
    0,
    0
   ],
-  "func_800D8154": [
+  "mainui_column_enabled": [
    0,
    0
   ],
@@ -2430,7 +2430,7 @@
    0,
    0
   ],
-  "func_800DCCE0": [
+  "prompt_box_mark_done": [
    0,
    0
   ],
@@ -2438,7 +2438,7 @@
    0,
    0
   ],
-  "func_800DCD58": [
+  "prompt_box_toggle_enable": [
    0,
    0
   ],
@@ -2462,7 +2462,7 @@
    0,
    0
   ],
-  "func_800DD45C": [
+  "prompt_box_mode_clear": [
    0,
    0
   ],
@@ -2538,7 +2538,7 @@
    8,
    8
   ],
-  "func_800E2CC0": [
+  "interp": [
    0,
    0
   ],
@@ -2634,7 +2634,7 @@
    8,
    8
   ],
-  "func_800E6AE8": [
+  "car_manual_gear_update": [
    0,
    0
   ],
@@ -2666,7 +2666,7 @@
    0,
    0
   ],
-  "func_800E7D04": [
+  "heap_region_init": [
    0,
    0
   ],
@@ -2878,7 +2878,7 @@
    0,
    0
   ],
-  "func_800F8E90": [
+  "view_vec_clear": [
    0,
    0
   ],
@@ -2898,7 +2898,7 @@
    8,
    8
   ],
-  "func_800FAEE4": [
+  "view_float_tables_reset": [
    1,
    2
   ],
@@ -2930,7 +2930,7 @@
    0,
    0
   ],
-  "func_800FC9F8": [
+  "screen_point_lists_scroll": [
    8,
    8
   ],
@@ -3046,7 +3046,7 @@
    2,
    0
   ],
-  "func_8010D85C": [
+  "track_prop_sound_init": [
    0,
    0
   ],
@@ -3054,15 +3054,15 @@
    0,
    0
   ],
-  "func_8010DAF8": [
+  "target_hit_stationary_start": [
    0,
    0
   ],
-  "func_8010DBB8": [
+  "target_hit_turn_start": [
    0,
    0
   ],
-  "func_8010DF90": [
+  "target_pickup_collect": [
    0,
    0
   ],
@@ -3074,7 +3074,7 @@
    0,
    0
   ],
-  "func_8010E694": [
+  "object_rotate_by_velocity_update": [
    3,
    8
   ],
@@ -3082,15 +3082,15 @@
    0,
    0
   ],
-  "func_8010E828": [
+  "object_rotate_countdown_update": [
    0,
    0
   ],
-  "func_8010FC60": [
+  "audio_frame_callback_set": [
    0,
    0
   ],
-  "func_8010FC70": [
+  "audio_frame_callback_clear": [
    0,
    0
   ],
@@ -3342,7 +3342,7 @@
    0,
    0
   ],
-  "object_data_allocate": [
+  "pak_note_block_checksum_update": [
    0,
    0
   ],
@@ -3534,7 +3534,7 @@
    0,
    0
   ],
-  "random_seed_init": [
+  "player_record_activate": [
    0,
    0
   ],

@@ -91,12 +91,12 @@ direct music_track_control ${ROOT}/game/battle/fixtures/race_t1.bin.gz f:0.78736
 direct music_track_control ${ROOT}/game/frontend/fixtures/title.bin.gz f:0.787362 2 0 1  # second call only, title dump
 direct music_track_control ${ROOT}/game/frontend/fixtures/title.bin.gz f:0.787362 3 1 0  # first call only
 #
-# ---- func_800B08FC / car_trail_slot_init(slot, idx): sound slot set-up (slot 0x80152818 + 952 s, +704 / +656 + 24 i);
+# ---- car_anim_slot_init / car_trail_slot_init(slot, idx): sound slot set-up (slot 0x80152818 + 952 s, +704 / +656 + 24 i);
 #      the set-up path needs game mode 0x8014A110 not 2/6 and the HUD record word 0x8014A250 + 2056 s + 1994 == 0
-direct func_800B08FC ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 3 patch=w:8014A110:1,h:8014AA1A:0,b:8014A258:2  # slot 0, idx 3, b8 2
-direct func_800B08FC ${ROOT}/game/battle/fixtures/race_t1.bin.gz 2 1 patch=w:8014A110:1,h:8014BA2A:0,b:8014B268:1  # slot 2, idx 1
-direct func_800B08FC ${ROOT}/game/frontend/fixtures/title.bin.gz 1 2 patch=w:8014A110:0,h:8014B222:0,b:8014AA60:0  # title, slot 1
-direct func_800B08FC ${ROOT}/game/frontend/fixtures/title.bin.gz 1 2 patch=w:8014A110:6  # mode 6: callback cleared
+direct car_anim_slot_init ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 3 patch=w:8014A110:1,h:8014AA1A:0,b:8014A258:2  # slot 0, idx 3, b8 2
+direct car_anim_slot_init ${ROOT}/game/battle/fixtures/race_t1.bin.gz 2 1 patch=w:8014A110:1,h:8014BA2A:0,b:8014B268:1  # slot 2, idx 1
+direct car_anim_slot_init ${ROOT}/game/frontend/fixtures/title.bin.gz 1 2 patch=w:8014A110:0,h:8014B222:0,b:8014AA60:0  # title, slot 1
+direct car_anim_slot_init ${ROOT}/game/frontend/fixtures/title.bin.gz 1 2 patch=w:8014A110:6  # mode 6: callback cleared
 direct car_trail_slot_init ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 3 patch=w:8014A110:1,h:8014AA1A:0,b:8014A258:2  # slot 0, idx 3, b8 2
 direct car_trail_slot_init ${ROOT}/game/battle/fixtures/race_t1.bin.gz 2 1 patch=w:8014A110:1,h:8014BA2A:0,b:8014B268:1  # slot 2, idx 1
 direct car_trail_slot_init ${ROOT}/game/frontend/fixtures/title.bin.gz 1 2 patch=w:8014A110:0,h:8014B222:0,b:8014AA60:0  # title, slot 1

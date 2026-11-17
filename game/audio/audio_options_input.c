@@ -63,7 +63,7 @@ void pp_audio_options_input(void)
         if (pp_ld_s8(0x8011062Cu) == 0)
             {
                 spF4 = var_a0;
-                pp_call_v(0x800D71D0u, "", "drone_pathfind_main", 0);   /* ROM: a0 = pad word, a1 = 0x80156958; the callee (and its callee 0x800D6E7C) overwrite both before any read */
+                pp_call_v(0x800D71D0u, "", "audio_options_setup", 0);   /* ROM: a0 = pad word, a1 = 0x80156958; the callee (and its callee 0x800D6E7C) overwrite both before any read */
             }
         if (var_a0 & 5)
             {
@@ -232,7 +232,7 @@ void pp_audio_options_input(void)
                                     break;
                                     case 3:
                                         pp_st_s8(0x80146108u + 15u, (s8)(pp_ld_s8(0x80146108u + 15u) == 0));
-                                    pp_call_v(0x800D6E00u, "i", "func_800D6E00", 1, pp_ai((u32)(s32)pp_ld_s8(0x80146108u + 15u)));   /* ROM: a1 = 3, overwritten by the callee before any read */
+                                    pp_call_v(0x800D6E00u, "i", "snd_cmd_music_fade_post", 1, pp_ai((u32)(s32)pp_ld_s8(0x80146108u + 15u)));   /* ROM: a1 = 3, overwritten by the callee before any read */
                                     break;
                                 }
                         }

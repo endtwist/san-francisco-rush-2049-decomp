@@ -63,7 +63,7 @@
 #           port.py now pins those locals at their ROM offsets
 #           (tools/port/data/romslots.txt), so the overflow aliases the same
 #           bytes and all 4 lines agree.)
-func_8008C544@NAN          2 coverage/1 direct lines: garbage v/m pointers give NaN operands; REF 7FFF0400 / CAND FFFF0400 (neg.s of a NaN: sign differs)
+vec3_mul_mat3_signed@NAN          2 coverage/1 direct lines: garbage v/m pointers give NaN operands; REF 7FFF0400 / CAND FFFF0400 (neg.s of a NaN: sign differs)
 interpolate@NAN          2 coverage/1 direct lines (mode.bin, synthetic float args): NaN words FFFC3D4C (REF) vs FFFFFFFF (CAND)
 View3Cam@NAN          2 coverage/1 direct lines, arg0 = 0x8002EB94 (a float global, not a car): 9 / 3 floats NaN, sign differs
 camera_trigger_check@NAN   1 discrim line (race_attract_full_5700 patch h:802C64A2:0): stack word 7FC00000 (REF) vs FFC00000 (CAND)

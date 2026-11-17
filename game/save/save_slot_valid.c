@@ -1,7 +1,7 @@
 /* OVERRIDE of save_slot_valid (ROM 0x800AF5E0, 176 bytes, subsystem modes) — hand-maintained.
  *   forked from: gen/modes/save_slot_valid.c
  *   generated-hash: 47c9c91759c2
- *   reason: 0x800AF5E0 returns the node index: v0 of its tail call 0x8008E26C survives the epilogue (ROM 0x800AF678 jal, 0x800AF680..0x800AF68C restore ra/sp only); the decomp types it void, so the port returned nothing and every caller (music_seq_load 0x800B15B4 node handles 0x80139320+64i, save_load_data, func_800B08FC/0A88, audio_frame_update) stored 0 -> car-select release freed node 0 (docs/082 item 2).
+ *   reason: 0x800AF5E0 returns the node index: v0 of its tail call 0x8008E26C survives the epilogue (ROM 0x800AF678 jal, 0x800AF680..0x800AF68C restore ra/sp only); the decomp types it void, so the port returned nothing and every caller (music_seq_load 0x800B15B4 node handles 0x80139320+64i, save_load_data, car_anim_slot_init/0A88, audio_frame_update) stored 0 -> car-select release freed node 0 (docs/082 item 2).
  * Replaces the generated body in the build and the registry (docs/058).
  * The return type is the fix (void -> s32, registry ret 'v' -> 'i'); otherwise keep the pp_save_slot_valid signature, pp_thunk_save_slot_valid and pp_info_save_slot_valid (origin 'o'). */
 #include "pp_rt.h"

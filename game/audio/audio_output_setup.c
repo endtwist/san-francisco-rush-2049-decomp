@@ -9,7 +9,7 @@
 
 static u32 pp_heap_or_default(u32 heap);
 u32 pp_audio_output_setup(u32 heap);
-static u32 pp_func_800BAF90(u32 heap);
+static u32 pp_heap_free_bytes_sum(u32 heap);
 
 static /* heap_or_default @ 0x00000000: mechanically ported by port.py */
 u32 pp_heap_or_default(u32 heap)
@@ -29,7 +29,7 @@ u32 pp_audio_output_setup(u32 heap)
     {
         u32 sum;
         (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
-        sum = pp_func_800BAF90(heap);
+        sum = pp_heap_free_bytes_sum(heap);
         (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
         return sum;
     }
@@ -43,8 +43,8 @@ PPRet pp_thunk_audio_output_setup(const PPArg *a)
 }
 const PPPortInfo pp_info_audio_output_setup = { "audio_output_setup", 0x800BAF98u, "i", 'i', 32, pp_thunk_audio_output_setup, 'g' };
 
-static /* func_800BAF90 @ 0x800BAF90: mechanically ported by port.py */
-u32 pp_func_800BAF90(u32 heap)
+static /* heap_free_bytes_sum @ 0x800BAF90: mechanically ported by port.py */
+u32 pp_heap_free_bytes_sum(u32 heap)
 {
     {
         u32 sum;

@@ -44,7 +44,7 @@ s32 pp_string_copy_format(u32 name, s8 first, s8 last, s8 complain)
             }
         for (i = first; i <= last; i++)
             {
-                if ((s8)pp_call_i(0x80092D80u, "i", "func_80092D80", 1, pp_ai((u32)i)) == 0)
+                if ((s8)pp_call_i(0x80092D80u, "i", "res_slot_loaded_get", 1, pp_ai((u32)i)) == 0)
                     {
                         continue;
                     }

@@ -543,7 +543,7 @@ void fe_car_stats(u32 s6)
         }
         CV(0x800A7AE4u, "ii", "scene_node_reparent", 2, A((u32)(s32)pp_ld_s16(s0)), A((u32)(s32)pp_ld_s16(0x803B25CAu)));
         CV(0x8008B0D8u, "iii", "scene_node_show", 3, A((u32)(s32)pp_ld_s16(s0)), A(0), A(pp_ld_u32(fp + 0x28)));
-        CV(0x800A79B8u, "iii", "func_800A79B8", 3, A((u32)(s32)pp_ld_s16(s0)), A(1), A(0x803B2858u + 40u * (u32)s4));
+        CV(0x800A79B8u, "iii", "scene_node_fields_1a_1c_set", 3, A((u32)(s32)pp_ld_s16(s0)), A(1), A(0x803B2858u + 40u * (u32)s4));
         u32 ni = pp_ld_u32(fp + 0x8C) + 1;
         pp_st_u32(fp + 0x30, pp_ld_u32(fp + 0x30) + 2);
         pp_st_u32(fp + 0x8C, ni);

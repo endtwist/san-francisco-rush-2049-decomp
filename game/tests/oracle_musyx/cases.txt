@@ -68,9 +68,9 @@ capture hw_codebook_cache_init ${M64CTL}/a1.bin 800114C0 8  # parent hw_dma_init
 capture hw_sample_cache_init ${M64CTL}/a1.bin 800114C0 8  # parent hw_dma_init, m64ctl
 capture hw_subframe_build ${M64CTL}/a1.bin 80013D70 8  # parent hw_subframe_process, m64ctl
 capture hwIsActive ${M64CTL}/a1.bin 8001F954 8  # parent func_8001F954, m64ctl
-capture func_80014CF4 ${M64CTL}/a1.bin 80017108 8  # parent dataInit, m64ctl
-capture func_80014D14 ${M64CTL}/a1.bin 8001A658 8  # parent synth_voices_update, m64ctl
-capture func_80014D14 ${M64CTL}/a1.bin 8001B154 8  # parent synth_update, m64ctl
+capture hw_data_init_noop ${M64CTL}/a1.bin 80017108 8  # parent dataInit, m64ctl
+capture hw_voices_update_done_noop ${M64CTL}/a1.bin 8001A658 8  # parent synth_voices_update, m64ctl
+capture hw_voices_update_done_noop ${M64CTL}/a1.bin 8001B154 8  # parent synth_update, m64ctl
 capture snd_group_remove_fx ${M64CTL}/a1.bin 800154A4 8  # parent sndPopGroup, m64ctl
 capture seqPlaySong ${M64CTL}/a1.bin 800156E8 8  # parent sndSeqPlayEx, m64ctl
 capture dataInsertSDir ${M64CTL}/a1.bin 80015228 8  # parent snd_group_insert_sdir, m64ctl
@@ -221,9 +221,9 @@ capture hw_codebook_cache_init ${M64CTL}/a2.bin 800114C0 8  # parent hw_dma_init
 capture hw_sample_cache_init ${M64CTL}/a2.bin 800114C0 8  # parent hw_dma_init, m64ctl
 capture hw_subframe_build ${M64CTL}/a2.bin 80013D70 8  # parent hw_subframe_process, m64ctl
 capture hwIsActive ${M64CTL}/a2.bin 8001F954 8  # parent func_8001F954, m64ctl
-capture func_80014CF4 ${M64CTL}/a2.bin 80017108 8  # parent dataInit, m64ctl
-capture func_80014D14 ${M64CTL}/a2.bin 8001A658 8  # parent synth_voices_update, m64ctl
-capture func_80014D14 ${M64CTL}/a2.bin 8001B154 8  # parent synth_update, m64ctl
+capture hw_data_init_noop ${M64CTL}/a2.bin 80017108 8  # parent dataInit, m64ctl
+capture hw_voices_update_done_noop ${M64CTL}/a2.bin 8001A658 8  # parent synth_voices_update, m64ctl
+capture hw_voices_update_done_noop ${M64CTL}/a2.bin 8001B154 8  # parent synth_update, m64ctl
 capture snd_group_remove_fx ${M64CTL}/a2.bin 800154A4 8  # parent sndPopGroup, m64ctl
 capture seqPlaySong ${M64CTL}/a2.bin 800156E8 8  # parent sndSeqPlayEx, m64ctl
 capture dataInsertSDir ${M64CTL}/a2.bin 80015228 8  # parent snd_group_insert_sdir, m64ctl
@@ -360,7 +360,7 @@ capture snd_group_remove_sdir ${M64CTL}/ai_live.bin 800154A4 8  # parent sndPopG
 capture results_menu_boxes_set ${M64CTL}/ai_live.bin 800F8754 8 args=s0 # parent audio_update_d, m64ctl
 capture hw_voice_reset ${M64CTL}/ai_live.bin 8001C580 8  # parent func_8001C580, m64ctl
 capture hwSetPitch ${M64CTL}/ai_live.bin 8001C580 8  # parent func_8001C580, m64ctl
-capture func_80014CF4 ${M64CTL}/ai_live.bin 80017108 8  # parent dataInit, m64ctl
+capture hw_data_init_noop ${M64CTL}/ai_live.bin 80017108 8  # parent dataInit, m64ctl
 capture hwRemoveSample ${M64CTL}/ai_live.bin 800154A4 8  # parent sndPopGroup, m64ctl
 capture sndPopGroup ${M64CTL}/ai_live.bin 80096238 8  # parent music_stop, m64ctl
 capture sndPopGroup ${M64CTL}/ai_live.bin 800A4B48 8  # parent resource_update_global, m64ctl
@@ -518,9 +518,9 @@ capture hw_codebook_cache_init ${M64CTL}/b1.bin 800114C0 8  # parent hw_dma_init
 capture hw_sample_cache_init ${M64CTL}/b1.bin 800114C0 8  # parent hw_dma_init, m64ctl
 capture hw_subframe_build ${M64CTL}/b1.bin 80013D70 8  # parent hw_subframe_process, m64ctl
 capture hwIsActive ${M64CTL}/b1.bin 8001F954 8  # parent func_8001F954, m64ctl
-capture func_80014CF4 ${M64CTL}/b1.bin 80017108 8  # parent dataInit, m64ctl
-capture func_80014D14 ${M64CTL}/b1.bin 8001A658 8  # parent synth_voices_update, m64ctl
-capture func_80014D14 ${M64CTL}/b1.bin 8001B154 8  # parent synth_update, m64ctl
+capture hw_data_init_noop ${M64CTL}/b1.bin 80017108 8  # parent dataInit, m64ctl
+capture hw_voices_update_done_noop ${M64CTL}/b1.bin 8001A658 8  # parent synth_voices_update, m64ctl
+capture hw_voices_update_done_noop ${M64CTL}/b1.bin 8001B154 8  # parent synth_update, m64ctl
 capture snd_group_remove_fx ${M64CTL}/b1.bin 800154A4 8  # parent sndPopGroup, m64ctl
 capture seqPlaySong ${M64CTL}/b1.bin 800156E8 8  # parent sndSeqPlayEx, m64ctl
 capture dataInsertSDir ${M64CTL}/b1.bin 80015228 8  # parent snd_group_insert_sdir, m64ctl
@@ -666,8 +666,8 @@ capture hw_codebook_cache_init ${M64CTL}/b2.bin 800114C0 8  # parent hw_dma_init
 capture hw_sample_cache_init ${M64CTL}/b2.bin 800114C0 8  # parent hw_dma_init, m64ctl
 capture hw_subframe_build ${M64CTL}/b2.bin 80013D70 8  # parent hw_subframe_process, m64ctl
 capture hwIsActive ${M64CTL}/b2.bin 8001F954 8  # parent func_8001F954, m64ctl
-capture func_80014CF4 ${M64CTL}/b2.bin 80017108 8  # parent dataInit, m64ctl
-capture func_80014D14 ${M64CTL}/b2.bin 8001A658 8  # parent synth_voices_update, m64ctl
+capture hw_data_init_noop ${M64CTL}/b2.bin 80017108 8  # parent dataInit, m64ctl
+capture hw_voices_update_done_noop ${M64CTL}/b2.bin 8001A658 8  # parent synth_voices_update, m64ctl
 capture snd_group_remove_fx ${M64CTL}/b2.bin 800154A4 8  # parent sndPopGroup, m64ctl
 capture seqPlaySong ${M64CTL}/b2.bin 800156E8 8  # parent sndSeqPlayEx, m64ctl
 capture dataInsertSDir ${M64CTL}/b2.bin 80015228 8  # parent snd_group_insert_sdir, m64ctl
@@ -814,8 +814,8 @@ capture hw_codebook_cache_init ${M64CTL}/b3.bin 800114C0 8  # parent hw_dma_init
 capture hw_sample_cache_init ${M64CTL}/b3.bin 800114C0 8  # parent hw_dma_init, m64ctl
 capture hw_subframe_build ${M64CTL}/b3.bin 80013D70 8  # parent hw_subframe_process, m64ctl
 capture hwIsActive ${M64CTL}/b3.bin 8001F954 8  # parent func_8001F954, m64ctl
-capture func_80014CF4 ${M64CTL}/b3.bin 80017108 8  # parent dataInit, m64ctl
-capture func_80014D14 ${M64CTL}/b3.bin 8001A658 8  # parent synth_voices_update, m64ctl
+capture hw_data_init_noop ${M64CTL}/b3.bin 80017108 8  # parent dataInit, m64ctl
+capture hw_voices_update_done_noop ${M64CTL}/b3.bin 8001A658 8  # parent synth_voices_update, m64ctl
 capture snd_group_remove_fx ${M64CTL}/b3.bin 800154A4 8  # parent sndPopGroup, m64ctl
 capture seqPlaySong ${M64CTL}/b3.bin 800156E8 8  # parent sndSeqPlayEx, m64ctl
 capture dataInsertSDir ${M64CTL}/b3.bin 80015228 8  # parent snd_group_insert_sdir, m64ctl
@@ -963,7 +963,7 @@ capture hw_sample_cache_resolve ${M64CTL}/c1.bin 800139D4 8  # parent hw_subfram
 capture hw_voice_build_sfd ${M64CTL}/c1.bin 800139D4 8  # parent hw_subframe_build, m64ctl
 capture hwIsActive ${M64CTL}/c1.bin 8001F954 8  # parent func_8001F954, m64ctl
 capture hwSetPitch ${M64CTL}/c1.bin 8001C580 8  # parent func_8001C580, m64ctl
-capture func_80014CF4 ${M64CTL}/c1.bin 80017108 8  # parent dataInit, m64ctl
+capture hw_data_init_noop ${M64CTL}/c1.bin 80017108 8  # parent dataInit, m64ctl
 capture dataInsertSDir ${M64CTL}/c1.bin 80015228 8  # parent snd_group_insert_sdir, m64ctl
 capture dataRemoveFX ${M64CTL}/c1.bin 80015348 8  # parent snd_group_remove_fx, m64ctl
 capture dataGetLayer ${M64CTL}/c1.bin 80019F48 8  # parent synth_layer_start, m64ctl
@@ -1110,7 +1110,7 @@ capture lzss_decode ${M64CTL}/fr_1200.bin 80002660 8  # parent lzss_decompress, 
 capture hw_voice_reset ${M64CTL}/fr_1200.bin 8001C580 8  # parent func_8001C580, m64ctl
 capture hwIsActive ${M64CTL}/fr_1200.bin 8001F954 8  # parent func_8001F954, m64ctl
 capture hwSetPitch ${M64CTL}/fr_1200.bin 8001C580 8  # parent func_8001C580, m64ctl
-capture func_80014CF4 ${M64CTL}/fr_1200.bin 80017108 8  # parent dataInit, m64ctl
+capture hw_data_init_noop ${M64CTL}/fr_1200.bin 80017108 8  # parent dataInit, m64ctl
 capture dataInsertSDir ${M64CTL}/fr_1200.bin 80015228 8  # parent snd_group_insert_sdir, m64ctl
 capture dataRemoveFX ${M64CTL}/fr_1200.bin 80015348 8  # parent snd_group_remove_fx, m64ctl
 capture dataGetLayer ${M64CTL}/fr_1200.bin 80019F48 8  # parent synth_layer_start, m64ctl
@@ -1246,7 +1246,7 @@ capture results_menu_boxes_set ${M64CTL}/fr_1500.bin 800F8754 8 args=s0 # parent
 capture lzss_decode ${M64CTL}/fr_1500.bin 80002660 8  # parent lzss_decompress, m64ctl
 capture hw_voice_reset ${M64CTL}/fr_1500.bin 8001C580 8  # parent func_8001C580, m64ctl
 capture hwSetPitch ${M64CTL}/fr_1500.bin 8001C580 8  # parent func_8001C580, m64ctl
-capture func_80014CF4 ${M64CTL}/fr_1500.bin 80017108 8  # parent dataInit, m64ctl
+capture hw_data_init_noop ${M64CTL}/fr_1500.bin 80017108 8  # parent dataInit, m64ctl
 capture hwRemoveSample ${M64CTL}/fr_1500.bin 800154A4 8  # parent sndPopGroup, m64ctl
 capture dataRemoveCurve ${M64CTL}/fr_1500.bin 800154A4 8  # parent sndPopGroup, m64ctl
 capture dataInsertSDir ${M64CTL}/fr_1500.bin 80015228 8  # parent snd_group_insert_sdir, m64ctl
@@ -1380,7 +1380,7 @@ capture results_menu_boxes_set ${M64CTL}/fr_1800.bin 800F8754 8 args=s0 # parent
 capture lzss_decode ${M64CTL}/fr_1800.bin 80002660 8  # parent lzss_decompress, m64ctl
 capture hw_voice_reset ${M64CTL}/fr_1800.bin 8001C580 8  # parent func_8001C580, m64ctl
 capture hwSetPitch ${M64CTL}/fr_1800.bin 8001C580 8  # parent func_8001C580, m64ctl
-capture func_80014CF4 ${M64CTL}/fr_1800.bin 80017108 8  # parent dataInit, m64ctl
+capture hw_data_init_noop ${M64CTL}/fr_1800.bin 80017108 8  # parent dataInit, m64ctl
 capture dataRemoveCurve ${M64CTL}/fr_1800.bin 800154A4 8  # parent sndPopGroup, m64ctl
 capture dataInsertSDir ${M64CTL}/fr_1800.bin 80015228 8  # parent snd_group_insert_sdir, m64ctl
 capture dataRemoveFX ${M64CTL}/fr_1800.bin 80015348 8  # parent snd_group_remove_fx, m64ctl
@@ -2396,7 +2396,7 @@ capture res_request ${M64CTL}/rdram_now.bin 800979A0 8  # parent music_start, m6
 capture hw_codebook_cache_init ${M64CTL}/rdram_now.bin 800114C0 8  # parent hw_dma_init, m64ctl
 capture hw_sample_cache_init ${M64CTL}/rdram_now.bin 800114C0 8  # parent hw_dma_init, m64ctl
 capture hw_subframe_build ${M64CTL}/rdram_now.bin 80013D70 8  # parent hw_subframe_process, m64ctl
-capture func_80014D14 ${M64CTL}/rdram_now.bin 8001A658 8  # parent synth_voices_update, m64ctl
+capture hw_voices_update_done_noop ${M64CTL}/rdram_now.bin 8001A658 8  # parent synth_voices_update, m64ctl
 capture snd_group_remove_fx ${M64CTL}/rdram_now.bin 800154A4 8  # parent sndPopGroup, m64ctl
 capture seqPlaySong ${M64CTL}/rdram_now.bin 800156E8 8  # parent sndSeqPlayEx, m64ctl
 capture dataGetMacro ${M64CTL}/rdram_now.bin 80024988 8  # parent macStart, m64ctl
@@ -2698,7 +2698,7 @@ capture s3d_emitters_remove_all ${M64CTL}/s_before.bin 80020274 8  # parent sndS
 capture hw_subframe_process ${M64CTL}/s_before.bin 80013DEC 8  # parent snd_audio_frame, m64ctl
 capture lzss_decode ${M64CTL}/s_before.bin 80002660 8  # parent lzss_decompress, m64ctl
 capture hw_subframe_build ${M64CTL}/s_before.bin 80013D70 8  # parent hw_subframe_process, m64ctl
-capture func_80014D14 ${M64CTL}/s_before.bin 8001A658 8  # parent synth_voices_update, m64ctl
+capture hw_voices_update_done_noop ${M64CTL}/s_before.bin 8001A658 8  # parent synth_voices_update, m64ctl
 capture snd_group_remove_fx ${M64CTL}/s_before.bin 800154A4 8  # parent sndPopGroup, m64ctl
 capture seqPlaySong ${M64CTL}/s_before.bin 800156E8 8  # parent sndSeqPlayEx, m64ctl
 capture dataGetMacro ${M64CTL}/s_before.bin 80024988 8  # parent macStart, m64ctl
@@ -3752,7 +3752,7 @@ capture audio_effect_apply ${ROOT}/dumps/m64-content/battle7_race.bin 800BAD58 8
 capture audio_frame_update ${ROOT}/dumps/m64-content/battle7_race.bin 800B1B48 8  # parent music_control, m64ctl
 capture sound_bank_unload ${ROOT}/dumps/m64-content/battle7_race.bin 800B1B48 8  # parent music_control, m64ctl
 capture car_model_build ${ROOT}/dumps/m64-content/battle7_race.bin 800B1B48 8  # parent music_control, m64ctl
-capture sound_loop_set ${ROOT}/dumps/m64-content/battle7_race.bin 8010E8B4 8  # parent func_8010E8B4, m64ctl
+capture sound_loop_set ${ROOT}/dumps/m64-content/battle7_race.bin 8010E8B4 8  # parent notice_box_create_once, m64ctl
 direct hw_voices_free ${ROOT}/dumps/m64-content/battle7_race.bin # direct0, m64ctl
 direct hw_dma_exit ${ROOT}/dumps/m64-content/battle7_race.bin # direct0, m64ctl
 direct hw_dma_list_reset ${ROOT}/dumps/m64-content/battle7_race.bin # direct0, m64ctl
@@ -3829,7 +3829,7 @@ capture audio_frame_update ${ROOT}/dumps/m64-content/battle8_race.bin 800B1B48 8
 capture sound_bank_unload ${ROOT}/dumps/m64-content/battle8_race.bin 800B1B48 8  # parent music_control, m64ctl
 capture car_model_build ${ROOT}/dumps/m64-content/battle8_race.bin 800B1B48 8  # parent music_control, m64ctl
 capture hw_subframe_process ${ROOT}/dumps/m64-content/battle8_race.bin 80013DEC 8  # parent snd_audio_frame, m64ctl
-capture sound_loop_set ${ROOT}/dumps/m64-content/battle8_race.bin 8010E8B4 8  # parent func_8010E8B4, m64ctl
+capture sound_loop_set ${ROOT}/dumps/m64-content/battle8_race.bin 8010E8B4 8  # parent notice_box_create_once, m64ctl
 direct hw_voices_free ${ROOT}/dumps/m64-content/battle8_race.bin # direct0, m64ctl
 direct hw_dma_exit ${ROOT}/dumps/m64-content/battle8_race.bin # direct0, m64ctl
 direct hw_dma_list_reset ${ROOT}/dumps/m64-content/battle8_race.bin # direct0, m64ctl
@@ -7523,7 +7523,7 @@ capture video_options_draw ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 800B8C14 8  # 
 capture audio_frame_update ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 800B1B48 8  # parent music_control, m64ctl
 capture sound_bank_unload ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 800B1B48 8  # parent music_control, m64ctl
 capture car_model_build ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 800B1B48 8  # parent music_control, m64ctl
-capture sound_loop_set ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 8010E8B4 8  # parent func_8010E8B4, m64ctl
+capture sound_loop_set ${ROOT}/dumps/m64-stunt/stunt1_t02.bin 8010E8B4 8  # parent notice_box_create_once, m64ctl
 direct hw_voices_free ${ROOT}/dumps/m64-stunt/stunt1_t02.bin # direct0, m64ctl
 direct hw_dma_list_reset ${ROOT}/dumps/m64-stunt/stunt1_t02.bin # direct0, m64ctl
 direct hw_codebook_cache_free ${ROOT}/dumps/m64-stunt/stunt1_t02.bin # direct0, m64ctl
@@ -7589,7 +7589,7 @@ capture video_options_draw ${ROOT}/dumps/m64-stunt/stunt1_t04.bin 800B8C14 8  # 
 capture audio_frame_update ${ROOT}/dumps/m64-stunt/stunt1_t04.bin 800B1B48 8  # parent music_control, m64ctl
 capture sound_bank_unload ${ROOT}/dumps/m64-stunt/stunt1_t04.bin 800B1B48 8  # parent music_control, m64ctl
 capture car_model_build ${ROOT}/dumps/m64-stunt/stunt1_t04.bin 800B1B48 8  # parent music_control, m64ctl
-capture sound_loop_set ${ROOT}/dumps/m64-stunt/stunt1_t04.bin 8010E8B4 8  # parent func_8010E8B4, m64ctl
+capture sound_loop_set ${ROOT}/dumps/m64-stunt/stunt1_t04.bin 8010E8B4 8  # parent notice_box_create_once, m64ctl
 capture sndPitchUpOne ${ROOT}/dumps/m64-stunt/stunt1_t04.bin 8001A658 8  # parent synth_voices_update, m64ctl
 capture sndPitchUpOne ${ROOT}/dumps/m64-stunt/stunt1_t04.bin 8001B154 8  # parent synth_update, m64ctl
 direct hw_voices_free ${ROOT}/dumps/m64-stunt/stunt1_t04.bin # direct0, m64ctl
@@ -7657,7 +7657,7 @@ capture video_options_draw ${ROOT}/dumps/m64-stunt/stunt1_t08.bin 800B8C14 8  # 
 capture audio_frame_update ${ROOT}/dumps/m64-stunt/stunt1_t08.bin 800B1B48 8  # parent music_control, m64ctl
 capture sound_bank_unload ${ROOT}/dumps/m64-stunt/stunt1_t08.bin 800B1B48 8  # parent music_control, m64ctl
 capture car_model_build ${ROOT}/dumps/m64-stunt/stunt1_t08.bin 800B1B48 8  # parent music_control, m64ctl
-capture sound_loop_set ${ROOT}/dumps/m64-stunt/stunt1_t08.bin 8010E8B4 8  # parent func_8010E8B4, m64ctl
+capture sound_loop_set ${ROOT}/dumps/m64-stunt/stunt1_t08.bin 8010E8B4 8  # parent notice_box_create_once, m64ctl
 capture sndPitchUpOne ${ROOT}/dumps/m64-stunt/stunt1_t08.bin 8001A658 8  # parent synth_voices_update, m64ctl
 direct hw_voices_free ${ROOT}/dumps/m64-stunt/stunt1_t08.bin # direct0, m64ctl
 direct hw_dma_exit ${ROOT}/dumps/m64-stunt/stunt1_t08.bin # direct0, m64ctl
@@ -7726,7 +7726,7 @@ capture video_options_draw ${ROOT}/dumps/m64-stunt/stunt1rice_t02.bin 800B8C14 8
 capture audio_frame_update ${ROOT}/dumps/m64-stunt/stunt1rice_t02.bin 800B1B48 8  # parent music_control, m64ctl
 capture sound_bank_unload ${ROOT}/dumps/m64-stunt/stunt1rice_t02.bin 800B1B48 8  # parent music_control, m64ctl
 capture car_model_build ${ROOT}/dumps/m64-stunt/stunt1rice_t02.bin 800B1B48 8  # parent music_control, m64ctl
-capture sound_loop_set ${ROOT}/dumps/m64-stunt/stunt1rice_t02.bin 8010E8B4 8  # parent func_8010E8B4, m64ctl
+capture sound_loop_set ${ROOT}/dumps/m64-stunt/stunt1rice_t02.bin 8010E8B4 8  # parent notice_box_create_once, m64ctl
 direct hw_voices_free ${ROOT}/dumps/m64-stunt/stunt1rice_t02.bin # direct0, m64ctl
 direct hw_dma_list_reset ${ROOT}/dumps/m64-stunt/stunt1rice_t02.bin # direct0, m64ctl
 direct hw_codebook_cache_free ${ROOT}/dumps/m64-stunt/stunt1rice_t02.bin # direct0, m64ctl
@@ -7792,7 +7792,7 @@ capture video_options_draw ${ROOT}/dumps/m64-stunt/stunt1rice_t06.bin 800B8C14 8
 capture audio_frame_update ${ROOT}/dumps/m64-stunt/stunt1rice_t06.bin 800B1B48 8  # parent music_control, m64ctl
 capture sound_bank_unload ${ROOT}/dumps/m64-stunt/stunt1rice_t06.bin 800B1B48 8  # parent music_control, m64ctl
 capture car_model_build ${ROOT}/dumps/m64-stunt/stunt1rice_t06.bin 800B1B48 8  # parent music_control, m64ctl
-capture sound_loop_set ${ROOT}/dumps/m64-stunt/stunt1rice_t06.bin 8010E8B4 8  # parent func_8010E8B4, m64ctl
+capture sound_loop_set ${ROOT}/dumps/m64-stunt/stunt1rice_t06.bin 8010E8B4 8  # parent notice_box_create_once, m64ctl
 direct hw_voices_free ${ROOT}/dumps/m64-stunt/stunt1rice_t06.bin # direct0, m64ctl
 direct hw_dma_exit ${ROOT}/dumps/m64-stunt/stunt1rice_t06.bin # direct0, m64ctl
 direct hw_dma_list_reset ${ROOT}/dumps/m64-stunt/stunt1rice_t06.bin # direct0, m64ctl
@@ -8042,7 +8042,7 @@ direct s3d_emitters_start ${ROOT}/dumps/m64-stunt/stunt1sr_t08.bin # direct0, m6
 direct sndRand ${ROOT}/dumps/m64-stunt/stunt1sr_t08.bin # direct0, m64ctl
 direct sndIsIdle ${ROOT}/dumps/m64-stunt/stunt1sr_t08.bin # direct0, m64ctl
 capture video_options_draw ${ROOT}/dumps/m64-stunt/stunt2_t02.bin 800B8C14 8  # parent video_options_screen, m64ctl
-capture sound_loop_set ${ROOT}/dumps/m64-stunt/stunt2_t02.bin 8010E8B4 8  # parent func_8010E8B4, m64ctl
+capture sound_loop_set ${ROOT}/dumps/m64-stunt/stunt2_t02.bin 8010E8B4 8  # parent notice_box_create_once, m64ctl
 direct hw_voices_free ${ROOT}/dumps/m64-stunt/stunt2_t02.bin # direct0, m64ctl
 direct hw_dma_list_reset ${ROOT}/dumps/m64-stunt/stunt2_t02.bin # direct0, m64ctl
 direct hw_codebook_cache_free ${ROOT}/dumps/m64-stunt/stunt2_t02.bin # direct0, m64ctl
@@ -8105,7 +8105,7 @@ direct sndRand ${ROOT}/dumps/m64-stunt/stunt2_t02.bin # direct0, m64ctl
 direct sndIsIdle ${ROOT}/dumps/m64-stunt/stunt2_t02.bin # direct0, m64ctl
 capture sound_position_update ${ROOT}/dumps/m64-stunt/stunt2_t04.bin 80098FB8 8  # parent sound_frame_update, m64ctl
 capture video_options_draw ${ROOT}/dumps/m64-stunt/stunt2_t04.bin 800B8C14 8  # parent video_options_screen, m64ctl
-capture sound_loop_set ${ROOT}/dumps/m64-stunt/stunt2_t04.bin 8010E8B4 8  # parent func_8010E8B4, m64ctl
+capture sound_loop_set ${ROOT}/dumps/m64-stunt/stunt2_t04.bin 8010E8B4 8  # parent notice_box_create_once, m64ctl
 capture sndPitchUpOne ${ROOT}/dumps/m64-stunt/stunt2_t04.bin 8001A658 8  # parent synth_voices_update, m64ctl
 capture sndPitchUpOne ${ROOT}/dumps/m64-stunt/stunt2_t04.bin 8001B154 8  # parent synth_update, m64ctl
 direct hw_voices_free ${ROOT}/dumps/m64-stunt/stunt2_t04.bin # direct0, m64ctl
@@ -8173,7 +8173,7 @@ direct sndRand ${ROOT}/dumps/m64-stunt/stunt2_t04.bin # direct0, m64ctl
 direct sndIsIdle ${ROOT}/dumps/m64-stunt/stunt2_t04.bin # direct0, m64ctl
 capture sound_position_update ${ROOT}/dumps/m64-stunt/stunt2_t08.bin 80098FB8 8  # parent sound_frame_update, m64ctl
 capture video_options_draw ${ROOT}/dumps/m64-stunt/stunt2_t08.bin 800B8C14 8  # parent video_options_screen, m64ctl
-capture sound_loop_set ${ROOT}/dumps/m64-stunt/stunt2_t08.bin 8010E8B4 8  # parent func_8010E8B4, m64ctl
+capture sound_loop_set ${ROOT}/dumps/m64-stunt/stunt2_t08.bin 8010E8B4 8  # parent notice_box_create_once, m64ctl
 direct hw_voices_free ${ROOT}/dumps/m64-stunt/stunt2_t08.bin # direct0, m64ctl
 direct hw_dma_exit ${ROOT}/dumps/m64-stunt/stunt2_t08.bin # direct0, m64ctl
 direct hw_dma_list_reset ${ROOT}/dumps/m64-stunt/stunt2_t08.bin # direct0, m64ctl
@@ -9837,14 +9837,14 @@ capture dataRemoveSampleReference ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 
 capture car_model_build ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800B1B48 8  # parent music_control, fixture
 capture snd_group_remove_sdir ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800154A4 8  # parent sndPopGroup, fixture
 capture hw_subframe_process ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 80013DEC 8  # parent snd_audio_frame, fixture
-capture sound_loop_set ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 8010E8B4 8  # parent func_8010E8B4, fixture
+capture sound_loop_set ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 8010E8B4 8  # parent notice_box_create_once, fixture
 capture results_menu_boxes_set ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800F8754 8 args=s0 # parent audio_update_d, fixture
 capture lzss_decode ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 80002660 8  # parent lzss_decompress, fixture
 capture hw_task_submit ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800119E0 8  # parent hw_task_submit_frame, fixture
 capture hw_voice_reset ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 8001C580 8  # parent func_8001C580, fixture
 capture hwIsActive ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 8001F954 8  # parent func_8001F954, fixture
 capture hwSetPitch ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 8001C580 8  # parent func_8001C580, fixture
-capture func_80014CF4 ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 80017108 8  # parent dataInit, fixture
+capture hw_data_init_noop ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 80017108 8  # parent dataInit, fixture
 capture hwRemoveSample ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800154A4 8  # parent sndPopGroup, fixture
 capture seqPlaySong ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800156E8 8  # parent sndSeqPlayEx, fixture
 capture dataRemoveCurve ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800154A4 8  # parent sndPopGroup, fixture
@@ -10026,14 +10026,14 @@ capture dataRemoveSampleReference ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 
 capture car_model_build ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800B1B48 8  # parent music_control, fixture
 capture snd_group_remove_sdir ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800154A4 8  # parent sndPopGroup, fixture
 capture s3dHandle ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 80013DEC 8  # parent snd_audio_frame, fixture
-capture sound_loop_set ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 8010E8B4 8  # parent func_8010E8B4, fixture
+capture sound_loop_set ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 8010E8B4 8  # parent notice_box_create_once, fixture
 capture results_menu_boxes_set ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800F8754 8 args=s0 # parent audio_update_d, fixture
 capture lzss_decode ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 80002660 8  # parent lzss_decompress, fixture
 capture hw_task_submit ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800119E0 8  # parent hw_task_submit_frame, fixture
 capture hw_voice_reset ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 8001C580 8  # parent func_8001C580, fixture
 capture hwIsActive ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 8001F954 8  # parent func_8001F954, fixture
 capture hwSetPitch ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 8001C580 8  # parent func_8001C580, fixture
-capture func_80014CF4 ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 80017108 8  # parent dataInit, fixture
+capture hw_data_init_noop ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 80017108 8  # parent dataInit, fixture
 capture hwRemoveSample ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800154A4 8  # parent sndPopGroup, fixture
 capture dataRemoveCurve ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800154A4 8  # parent sndPopGroup, fixture
 capture dataInsertSDir ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 80015228 8  # parent snd_group_insert_sdir, fixture
@@ -10194,14 +10194,14 @@ capture snd_group_remove_layers ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 80
 capture dataRemoveSampleReference ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800154A4 8  # parent sndPopGroup, fixture
 capture car_model_build ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800B1B48 8  # parent music_control, fixture
 capture snd_group_remove_sdir ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800154A4 8  # parent sndPopGroup, fixture
-capture sound_loop_set ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 8010E8B4 8  # parent func_8010E8B4, fixture
+capture sound_loop_set ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 8010E8B4 8  # parent notice_box_create_once, fixture
 capture results_menu_boxes_set ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800F8754 8 args=s0 # parent audio_update_d, fixture
 capture lzss_decode ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 80002660 8  # parent lzss_decompress, fixture
 capture hw_task_submit ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800119E0 8  # parent hw_task_submit_frame, fixture
 capture hw_voice_reset ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 8001C580 8  # parent func_8001C580, fixture
 capture hwIsActive ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 8001F954 8  # parent func_8001F954, fixture
 capture hwSetPitch ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 8001C580 8  # parent func_8001C580, fixture
-capture func_80014CF4 ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 80017108 8  # parent dataInit, fixture
+capture hw_data_init_noop ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 80017108 8  # parent dataInit, fixture
 capture hwRemoveSample ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800154A4 8  # parent sndPopGroup, fixture
 capture dataRemoveCurve ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800154A4 8  # parent sndPopGroup, fixture
 capture dataInsertSDir ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 80015228 8  # parent snd_group_insert_sdir, fixture
@@ -10366,13 +10366,13 @@ capture synth_update ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 80013D70 8  #
 capture car_model_build ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 800B1B48 8  # parent music_control, fixture
 capture snd_group_remove_sdir ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 800154A4 8  # parent sndPopGroup, fixture
 capture seqHandle ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 80013D70 8  # parent hw_subframe_process, fixture
-capture sound_loop_set ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 8010E8B4 8  # parent func_8010E8B4, fixture
+capture sound_loop_set ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 8010E8B4 8  # parent notice_box_create_once, fixture
 capture results_menu_boxes_set ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 800F8754 8 args=s0 # parent audio_update_d, fixture
 capture lzss_decode ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 80002660 8  # parent lzss_decompress, fixture
 capture hw_task_submit ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 800119E0 8  # parent hw_task_submit_frame, fixture
 capture hw_voice_reset ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 8001C580 8  # parent func_8001C580, fixture
 capture hwSetPitch ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 8001C580 8  # parent func_8001C580, fixture
-capture func_80014CF4 ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 80017108 8  # parent dataInit, fixture
+capture hw_data_init_noop ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 80017108 8  # parent dataInit, fixture
 capture hwRemoveSample ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 800154A4 8  # parent sndPopGroup, fixture
 capture dataRemoveCurve ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 800154A4 8  # parent sndPopGroup, fixture
 capture dataInsertSDir ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 80015228 8  # parent snd_group_insert_sdir, fixture
@@ -10576,7 +10576,7 @@ capture s3d_emitters_remove_all ${ROOT}/game/battle/fixtures/battle_start.bin.gz
 capture car_model_build ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800B1B48 8  # parent music_control, fixture
 capture snd_group_remove_sdir ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800154A4 8  # parent sndPopGroup, fixture
 capture s3dHandle ${ROOT}/game/battle/fixtures/battle_start.bin.gz 80013DEC 8  # parent snd_audio_frame, fixture
-capture sound_loop_set ${ROOT}/game/battle/fixtures/battle_start.bin.gz 8010E8B4 8  # parent func_8010E8B4, fixture
+capture sound_loop_set ${ROOT}/game/battle/fixtures/battle_start.bin.gz 8010E8B4 8  # parent notice_box_create_once, fixture
 capture results_menu_boxes_set ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800F8754 8 args=s0 # parent audio_update_d, fixture
 capture lzss_decode ${ROOT}/game/battle/fixtures/battle_start.bin.gz 80002660 8  # parent lzss_decompress, fixture
 capture hw_task_submit ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800119E0 8  # parent hw_task_submit_frame, fixture
@@ -10594,10 +10594,10 @@ capture hw_voice_build_sfd ${ROOT}/game/battle/fixtures/battle_start.bin.gz 8001
 capture hw_subframe_build ${ROOT}/game/battle/fixtures/battle_start.bin.gz 80013D70 8  # parent hw_subframe_process, fixture
 capture hwIsActive ${ROOT}/game/battle/fixtures/battle_start.bin.gz 8001F954 8  # parent func_8001F954, fixture
 capture hwSetPitch ${ROOT}/game/battle/fixtures/battle_start.bin.gz 8001C580 8  # parent func_8001C580, fixture
-capture func_80014CF4 ${ROOT}/game/battle/fixtures/battle_start.bin.gz 80017108 8  # parent dataInit, fixture
+capture hw_data_init_noop ${ROOT}/game/battle/fixtures/battle_start.bin.gz 80017108 8  # parent dataInit, fixture
 capture hwRemoveSample ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800154A4 8  # parent sndPopGroup, fixture
-capture func_80014D14 ${ROOT}/game/battle/fixtures/battle_start.bin.gz 8001A658 8  # parent synth_voices_update, fixture
-capture func_80014D14 ${ROOT}/game/battle/fixtures/battle_start.bin.gz 8001B154 8  # parent synth_update, fixture
+capture hw_voices_update_done_noop ${ROOT}/game/battle/fixtures/battle_start.bin.gz 8001A658 8  # parent synth_voices_update, fixture
+capture hw_voices_update_done_noop ${ROOT}/game/battle/fixtures/battle_start.bin.gz 8001B154 8  # parent synth_update, fixture
 capture dataRemoveCurve ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800154A4 8  # parent sndPopGroup, fixture
 capture dataInsertSDir ${ROOT}/game/battle/fixtures/battle_start.bin.gz 80015228 8  # parent snd_group_insert_sdir, fixture
 capture dataRemoveFX ${ROOT}/game/battle/fixtures/battle_start.bin.gz 80015348 8  # parent snd_group_remove_fx, fixture
@@ -10811,7 +10811,7 @@ capture car_model_build ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800B1B48 8
 capture snd_group_remove_sdir ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800154A4 8  # parent sndPopGroup, fixture
 capture seqHandle ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 80013DEC 8  # parent snd_audio_frame, fixture
 capture hw_subframe_process ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 80013DEC 8  # parent snd_audio_frame, fixture
-capture sound_loop_set ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 8010E8B4 8  # parent func_8010E8B4, fixture
+capture sound_loop_set ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 8010E8B4 8  # parent notice_box_create_once, fixture
 capture results_menu_boxes_set ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800F8754 8 args=s0 # parent audio_update_d, fixture
 capture lzss_decode ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 80002660 8  # parent lzss_decompress, fixture
 capture hw_task_submit ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800119E0 8  # parent hw_task_submit_frame, fixture
@@ -10819,7 +10819,7 @@ capture hw_voice_reset ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 8001C580 8 
 capture hw_subframe_build ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 80013D70 8  # parent hw_subframe_process, fixture
 capture hwIsActive ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 8001F954 8  # parent func_8001F954, fixture
 capture hwSetPitch ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 8001C580 8  # parent func_8001C580, fixture
-capture func_80014CF4 ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 80017108 8  # parent dataInit, fixture
+capture hw_data_init_noop ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 80017108 8  # parent dataInit, fixture
 capture hwRemoveSample ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800154A4 8  # parent sndPopGroup, fixture
 capture dataRemoveCurve ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800154A4 8  # parent sndPopGroup, fixture
 capture dataInsertSDir ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 80015228 8  # parent snd_group_insert_sdir, fixture
@@ -11018,7 +11018,7 @@ capture car_model_build ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800B1B48 8
 capture snd_group_remove_sdir ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800154A4 8  # parent sndPopGroup, fixture
 capture s3dHandle ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 80013DEC 8  # parent snd_audio_frame, fixture
 capture seqHandle ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 80013D70 8  # parent hw_subframe_process, fixture
-capture sound_loop_set ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 8010E8B4 8  # parent func_8010E8B4, fixture
+capture sound_loop_set ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 8010E8B4 8  # parent notice_box_create_once, fixture
 capture results_menu_boxes_set ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8754 8 args=s0 # parent audio_update_d, fixture
 capture lzss_decode ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 80002660 8  # parent lzss_decompress, fixture
 capture hw_task_submit ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800119E0 8  # parent hw_task_submit_frame, fixture
@@ -11028,7 +11028,7 @@ capture hw_voice_quick_release ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800
 capture hw_voice_quick_release ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 8001B154 8  # parent synth_update, fixture
 capture hw_voice_quick_release ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 80013D70 8  # parent hw_subframe_process, fixture
 capture hwSetPitch ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 8001C580 8  # parent func_8001C580, fixture
-capture func_80014CF4 ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 80017108 8  # parent dataInit, fixture
+capture hw_data_init_noop ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 80017108 8  # parent dataInit, fixture
 capture hwRemoveSample ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800154A4 8  # parent sndPopGroup, fixture
 capture dataRemoveCurve ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800154A4 8  # parent sndPopGroup, fixture
 capture dataInsertSDir ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 80015228 8  # parent snd_group_insert_sdir, fixture
@@ -11203,7 +11203,7 @@ capture s3d_emitters_remove_all ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 80
 capture car_model_build ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800B1B48 8  # parent music_control, fixture
 capture snd_group_remove_sdir ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800154A4 8  # parent sndPopGroup, fixture
 capture s3dHandle ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 80013DEC 8  # parent snd_audio_frame, fixture
-capture sound_loop_set ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 8010E8B4 8  # parent func_8010E8B4, fixture
+capture sound_loop_set ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 8010E8B4 8  # parent notice_box_create_once, fixture
 capture results_menu_boxes_set ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800F8754 8 args=s0 # parent audio_update_d, fixture
 capture lzss_decode ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 80002660 8  # parent lzss_decompress, fixture
 capture hw_task_submit ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800119E0 8  # parent hw_task_submit_frame, fixture
@@ -11211,7 +11211,7 @@ capture hw_voice_reset ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 8001C580 8 
 capture hw_subframe_build ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 80013D70 8  # parent hw_subframe_process, fixture
 capture hwIsActive ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 8001F954 8  # parent func_8001F954, fixture
 capture hwSetPitch ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 8001C580 8  # parent func_8001C580, fixture
-capture func_80014CF4 ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 80017108 8  # parent dataInit, fixture
+capture hw_data_init_noop ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 80017108 8  # parent dataInit, fixture
 capture hwRemoveSample ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800154A4 8  # parent sndPopGroup, fixture
 capture dataRemoveCurve ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800154A4 8  # parent sndPopGroup, fixture
 capture dataInsertSDir ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 80015228 8  # parent snd_group_insert_sdir, fixture
@@ -11394,14 +11394,14 @@ capture car_model_build ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800B1B48 8
 capture snd_group_remove_sdir ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800154A4 8  # parent sndPopGroup, fixture
 capture s3dHandle ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 80013DEC 8  # parent snd_audio_frame, fixture
 capture seqHandle ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 80013D70 8  # parent hw_subframe_process, fixture
-capture sound_loop_set ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 8010E8B4 8  # parent func_8010E8B4, fixture
+capture sound_loop_set ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 8010E8B4 8  # parent notice_box_create_once, fixture
 capture results_menu_boxes_set ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800F8754 8 args=s0 # parent audio_update_d, fixture
 capture lzss_decode ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 80002660 8  # parent lzss_decompress, fixture
 capture hw_task_submit ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800119E0 8  # parent hw_task_submit_frame, fixture
 capture hw_voice_reset ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 8001C580 8  # parent func_8001C580, fixture
 capture hwIsActive ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 8001F954 8  # parent func_8001F954, fixture
 capture hwSetPitch ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 8001C580 8  # parent func_8001C580, fixture
-capture func_80014CF4 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 80017108 8  # parent dataInit, fixture
+capture hw_data_init_noop ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 80017108 8  # parent dataInit, fixture
 capture hwRemoveSample ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800154A4 8  # parent sndPopGroup, fixture
 capture dataRemoveCurve ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800154A4 8  # parent sndPopGroup, fixture
 capture dataInsertSDir ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 80015228 8  # parent snd_group_insert_sdir, fixture
@@ -11577,7 +11577,7 @@ capture car_model_build ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800B1B48 8
 capture snd_group_remove_sdir ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800154A4 8  # parent sndPopGroup, fixture
 capture s3dHandle ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 80013DEC 8  # parent snd_audio_frame, fixture
 capture seqHandle ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 80013D70 8  # parent hw_subframe_process, fixture
-capture sound_loop_set ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 8010E8B4 8  # parent func_8010E8B4, fixture
+capture sound_loop_set ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 8010E8B4 8  # parent notice_box_create_once, fixture
 capture results_menu_boxes_set ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800F8754 8 args=s0 # parent audio_update_d, fixture
 capture lzss_decode ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 80002660 8  # parent lzss_decompress, fixture
 capture hw_voice_reset ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 8001C580 8  # parent func_8001C580, fixture
@@ -11586,7 +11586,7 @@ capture hw_voice_quick_release ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800
 capture hw_voice_quick_release ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 8001B154 8  # parent synth_update, fixture
 capture hw_voice_quick_release ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 80013D70 8  # parent hw_subframe_process, fixture
 capture hwSetPitch ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 8001C580 8  # parent func_8001C580, fixture
-capture func_80014CF4 ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 80017108 8  # parent dataInit, fixture
+capture hw_data_init_noop ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 80017108 8  # parent dataInit, fixture
 capture hwRemoveSample ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800154A4 8  # parent sndPopGroup, fixture
 capture dataRemoveCurve ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800154A4 8  # parent sndPopGroup, fixture
 capture dataInsertSDir ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 80015228 8  # parent snd_group_insert_sdir, fixture
@@ -11856,7 +11856,7 @@ capture voice_stop_2 ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 8
 capture seq_keyoff_notes_reap ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800198C8 8  # parent seqHandle, fixture
 capture synthKillAllVoices ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 80020274 8  # parent sndSilence, fixture
 capture NewBlit ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800B3B4C 8  # parent ui_box_create, fixture
-capture NewBlit ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 8010E8B4 8  # parent func_8010E8B4, fixture
+capture NewBlit ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 8010E8B4 8  # parent notice_box_create_once, fixture
 capture hw_task_wait ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 80013DEC 8  # parent snd_audio_frame, fixture
 capture seqKillAllInstances ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 80020274 8  # parent sndSilence, fixture
 capture engine_sound_sync ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 80098FB8 8  # parent sound_frame_update, fixture
@@ -12094,7 +12094,7 @@ capture stream_buffers_flush ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 
 capture voice_stop_2 ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 800CDEEC 8 args=a0,a2,t0 # parent menu_save_options, fixture
 capture synthKillAllVoices ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 80020274 8  # parent sndSilence, fixture
 capture NewBlit ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 800B3B4C 8  # parent ui_box_create, fixture
-capture NewBlit ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 8010E8B4 8  # parent func_8010E8B4, fixture
+capture NewBlit ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 8010E8B4 8  # parent notice_box_create_once, fixture
 capture hw_task_wait ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 80013DEC 8  # parent snd_audio_frame, fixture
 capture hw_dma_wait ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 80013DEC 8  # parent snd_audio_frame, fixture
 capture hwIRQEnterCritical ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 80013DEC 8  # parent snd_audio_frame, fixture
@@ -12114,8 +12114,8 @@ capture res_request ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 800BC1E8 
 capture hw_codebook_cache_init ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 800114C0 8  # parent hw_dma_init, fixture
 capture hw_sample_cache_init ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 800114C0 8  # parent hw_dma_init, fixture
 capture hw_subframe_build ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 80013D70 8  # parent hw_subframe_process, fixture
-capture func_80014D14 ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 8001A658 8  # parent synth_voices_update, fixture
-capture func_80014D14 ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 8001B154 8  # parent synth_update, fixture
+capture hw_voices_update_done_noop ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 8001A658 8  # parent synth_voices_update, fixture
+capture hw_voices_update_done_noop ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 8001B154 8  # parent synth_update, fixture
 capture snd_group_remove_fx ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 800154A4 8  # parent sndPopGroup, fixture
 capture seqPlaySong ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 800156E8 8  # parent sndSeqPlayEx, fixture
 capture dataGetMacro ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 80024988 8  # parent macStart, fixture
@@ -12420,7 +12420,7 @@ capture synthKillAllVoices ${ROOT}/game/frontend/fixtures/mode.bin.gz 80020274 8
 capture synth_mcmd_wait_ms ${ROOT}/game/frontend/fixtures/mode.bin.gz 80013DEC 8  # parent snd_audio_frame, fixture
 capture synth_mcmd_add_note ${ROOT}/game/frontend/fixtures/mode.bin.gz 80013DEC 8  # parent snd_audio_frame, fixture
 capture NewBlit ${ROOT}/game/frontend/fixtures/mode.bin.gz 800B3B4C 8  # parent ui_box_create, fixture
-capture NewBlit ${ROOT}/game/frontend/fixtures/mode.bin.gz 8010E8B4 8  # parent func_8010E8B4, fixture
+capture NewBlit ${ROOT}/game/frontend/fixtures/mode.bin.gz 8010E8B4 8  # parent notice_box_create_once, fixture
 capture profile_option_set ${ROOT}/game/frontend/fixtures/mode.bin.gz 800C9BE0 8  # parent init_state_begin, fixture
 capture profile_option_set ${ROOT}/game/frontend/fixtures/mode.bin.gz 800B4E68 8  # parent pause_panel_clear, fixture
 capture hw_task_wait ${ROOT}/game/frontend/fixtures/mode.bin.gz 80013DEC 8  # parent snd_audio_frame, fixture
@@ -12449,8 +12449,8 @@ capture hw_sample_cache_resolve ${ROOT}/game/frontend/fixtures/mode.bin.gz 80013
 capture hw_voice_build_sfd ${ROOT}/game/frontend/fixtures/mode.bin.gz 800139D4 8  # parent hw_subframe_build, fixture
 capture hw_voice_build_sfd ${ROOT}/game/frontend/fixtures/mode.bin.gz 80013D70 8  # parent hw_subframe_process, fixture
 capture hw_subframe_build ${ROOT}/game/frontend/fixtures/mode.bin.gz 80013D70 8  # parent hw_subframe_process, fixture
-capture func_80014D14 ${ROOT}/game/frontend/fixtures/mode.bin.gz 8001A658 8  # parent synth_voices_update, fixture
-capture func_80014D14 ${ROOT}/game/frontend/fixtures/mode.bin.gz 8001B154 8  # parent synth_update, fixture
+capture hw_voices_update_done_noop ${ROOT}/game/frontend/fixtures/mode.bin.gz 8001A658 8  # parent synth_voices_update, fixture
+capture hw_voices_update_done_noop ${ROOT}/game/frontend/fixtures/mode.bin.gz 8001B154 8  # parent synth_update, fixture
 capture seqPlaySong ${ROOT}/game/frontend/fixtures/mode.bin.gz 800156E8 8  # parent sndSeqPlayEx, fixture
 capture dataGetMacro ${ROOT}/game/frontend/fixtures/mode.bin.gz 80024988 8  # parent macStart, fixture
 capture dataGetSample ${ROOT}/game/frontend/fixtures/mode.bin.gz 80013DEC 8  # parent snd_audio_frame, fixture
@@ -12659,7 +12659,7 @@ capture audio_fade_control ${ROOT}/game/frontend/fixtures/title.bin.gz 800954A8 
 capture sndFXCheck ${ROOT}/game/frontend/fixtures/title.bin.gz 80017540 8  # parent seq_keyoff_notes_reap, fixture
 capture voice_stop_2 ${ROOT}/game/frontend/fixtures/title.bin.gz 800CDEEC 8 args=a0,a2,t0 # parent menu_save_options, fixture
 capture NewBlit ${ROOT}/game/frontend/fixtures/title.bin.gz 800B3B4C 8  # parent ui_box_create, fixture
-capture NewBlit ${ROOT}/game/frontend/fixtures/title.bin.gz 8010E8B4 8  # parent func_8010E8B4, fixture
+capture NewBlit ${ROOT}/game/frontend/fixtures/title.bin.gz 8010E8B4 8  # parent notice_box_create_once, fixture
 capture hw_dma_wait ${ROOT}/game/frontend/fixtures/title.bin.gz 80013DEC 8  # parent snd_audio_frame, fixture
 capture hwIRQEnterCritical ${ROOT}/game/frontend/fixtures/title.bin.gz 80013DEC 8  # parent snd_audio_frame, fixture
 capture engine_sound_sync ${ROOT}/game/frontend/fixtures/title.bin.gz 80098FB8 8  # parent sound_frame_update, fixture
@@ -12809,8 +12809,8 @@ capture hw_sample_cache_resolve ${ROOT}/game/frontend/fixtures/track.bin.gz 8001
 capture hw_voice_build_sfd ${ROOT}/game/frontend/fixtures/track.bin.gz 800139D4 8  # parent hw_subframe_build, fixture
 capture hw_voice_build_sfd ${ROOT}/game/frontend/fixtures/track.bin.gz 80013D70 8  # parent hw_subframe_process, fixture
 capture hw_subframe_build ${ROOT}/game/frontend/fixtures/track.bin.gz 80013D70 8  # parent hw_subframe_process, fixture
-capture func_80014D14 ${ROOT}/game/frontend/fixtures/track.bin.gz 8001A658 8  # parent synth_voices_update, fixture
-capture func_80014D14 ${ROOT}/game/frontend/fixtures/track.bin.gz 8001B154 8  # parent synth_update, fixture
+capture hw_voices_update_done_noop ${ROOT}/game/frontend/fixtures/track.bin.gz 8001A658 8  # parent synth_voices_update, fixture
+capture hw_voices_update_done_noop ${ROOT}/game/frontend/fixtures/track.bin.gz 8001B154 8  # parent synth_update, fixture
 capture seqPlaySong ${ROOT}/game/frontend/fixtures/track.bin.gz 800156E8 8  # parent sndSeqPlayEx, fixture
 capture dataGetMacro ${ROOT}/game/frontend/fixtures/track.bin.gz 80024988 8  # parent macStart, fixture
 capture seq_track_events_handle ${ROOT}/game/frontend/fixtures/track.bin.gz 800198C8 8  # parent seqHandle, fixture
@@ -12955,8 +12955,8 @@ capture hw_sample_cache_resolve ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.
 capture hw_voice_build_sfd ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800139D4 8  # parent hw_subframe_build, fixture
 capture hw_voice_build_sfd ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 80013D70 8  # parent hw_subframe_process, fixture
 capture hw_subframe_build ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 80013D70 8  # parent hw_subframe_process, fixture
-capture func_80014D14 ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 8001A658 8  # parent synth_voices_update, fixture
-capture func_80014D14 ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 8001B154 8  # parent synth_update, fixture
+capture hw_voices_update_done_noop ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 8001A658 8  # parent synth_voices_update, fixture
+capture hw_voices_update_done_noop ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 8001B154 8  # parent synth_update, fixture
 capture sndPopGroup ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 80096238 8  # parent music_stop, fixture
 capture sndPopGroup ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800A4B48 8  # parent resource_update_global, fixture
 capture seq_track_events_handle ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800198C8 8  # parent seqHandle, fixture

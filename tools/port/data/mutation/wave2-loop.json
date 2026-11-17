@@ -123,7 +123,7 @@
 "sites_executed": 12,
 "sites_total": 13,
 "src": "game/frontend/attract_demo_race.c",
-"src_sha": "9d0ad33566fedb0e4357e57736b2b0c96b19fc2e5d42455e0c5b7a11999984f0"
+"src_sha": "8afbf3eb4d0ed1cc362bf766609ee0410ae02ccecca27473c37c6e6e93fbe8c3"
 },
 "attract_text_draw": {
 "code_lines": 35,
@@ -186,7 +186,7 @@
 "sites_executed": 102,
 "sites_total": 102,
 "src": "game/audio/audio_options_input.c",
-"src_sha": "6aedef9484cdfcde13deddea85a035315b66567b79b4ab10bd8570c04314e398"
+"src_sha": "eb85dda9514162180d7880f2d1003d11405001439015eeb0020f1079356a8b78"
 },
 "car_explosion_spawn": {
 "code_lines": 72,
@@ -228,7 +228,7 @@
 "sites_executed": 159,
 "sites_total": 159,
 "src": "game/save/circuit_code_pack.c",
-"src_sha": "be1e330814854eef2fe72b639d55f537242e71505a638aa69d77b27415fd9449"
+"src_sha": "f123dcd33e37370e4721bbc27d058cdbde49333634982ab6e9fbef2d0e7a98a7"
 },
 "dl_tri_winding_flip": {
 "code_lines": 19,
@@ -289,27 +289,6 @@
 "sites_total": 359,
 "src": "game/objects/entity_process_main.c",
 "src_sha": "6d24dfbf6928bbf6323bb3e6f7bcad4b415bc75cf6bba2d618d9871fab4ac2b6"
-},
-"func_8010B9C8": {
-"code_lines": 45,
-"equivalent": 3,
-"executed_lines": 45,
-"killed": 5,
-"log": [
-"' != ' -> ' == ' line 44: killed",
-"' - ' -> ' + ' line 25: killed",
-"' + ' -> ' - ' line 42: killed",
-"' + ' -> ' - ' line 60: killed",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 59: EQUIVALENT (identical object)",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 47: EQUIVALENT (identical object)",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 55: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 38: killed"
-],
-"mutants": 5,
-"sites_executed": 25,
-"sites_total": 25,
-"src": "game/hud/func_8010B9C8.c",
-"src_sha": "cbf219d3c168b962df7baae68f156ab069c34addd7d1d27cac419464af1dd6a9"
 },
 "game_late_init": {
 "code_lines": 67,
@@ -477,7 +456,7 @@
 "sites_executed": 69,
 "sites_total": 69,
 "src": "game/camera/init_state_continue.c",
-"src_sha": "050a67111d454e40aa81fc52f3233af934d86143248410a5fe2b453bb16de8d2"
+"src_sha": "99b1f8665a5ab0cdf3b5440d0ac8cecc42dab2127f2720cc6de29ce1ef97ec1a"
 },
 "music_start": {
 "code_lines": 18,
@@ -540,7 +519,7 @@
 "sites_executed": 163,
 "sites_total": 163,
 "src": "game/frontend/options_defaults_init.c",
-"src_sha": "0be4a7a78a7c65f0716d6d983f98378424822528e8bd84c6edcf46c9dfd7da00"
+"src_sha": "753c0f66e12e6701a6d7625a0fb2eec0eedcff89ced742eb6c5f0bf8ebdf5ab8"
 },
 "options_menu_input": {
 "code_lines": 87,
@@ -688,6 +667,27 @@
 "src": "game/save/pak_notes_close_all.c",
 "src_sha": "fdb1247dbb4f3aca4335d72a2cee0dcaaf6499cae911c287251947e078e464ea"
 },
+"pause_confirm_draw": {
+"code_lines": 45,
+"equivalent": 3,
+"executed_lines": 45,
+"killed": 5,
+"log": [
+"' != ' -> ' == ' line 44: killed",
+"' - ' -> ' + ' line 25: killed",
+"' + ' -> ' - ' line 42: killed",
+"' + ' -> ' - ' line 60: killed",
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 59: EQUIVALENT (identical object)",
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 47: EQUIVALENT (identical object)",
+"'pp_ld_s16(' -> 'pp_ld_u16(' line 55: EQUIVALENT (identical object)",
+"' + ' -> ' - ' line 38: killed"
+],
+"mutants": 5,
+"sites_executed": 25,
+"sites_total": 25,
+"src": "game/hud/pause_confirm_draw.c",
+"src_sha": "382c222b37d9a4b73a35f0de901788676edd402d562af8d007a1ad294a3a2b0a"
+},
 "pause_panel_setup": {
 "code_lines": 87,
 "equivalent": 0,
@@ -728,7 +728,7 @@
 "sites_executed": 9,
 "sites_total": 9,
 "src": "game/race/race_teardown.c",
-"src_sha": "1088881b0061fdc1bc5cf4fbbc8e39f5e3e7fa61468e54bac969dc3096a6e548"
+"src_sha": "19460670a6db5d7bfaee2ba4c68f4157c015deea126b3f73f7fed34f7cbaf779"
 },
 "render_view": {
 "code_lines": 597,
@@ -812,7 +812,7 @@
 "sites_executed": 23,
 "sites_total": 23,
 "src": "game/frontend/results_menu_input.c",
-"src_sha": "d7c3926db49fbeece75b05e629cb9cfc6eb022c9bbca988561f99158d10f3262"
+"src_sha": "51ae34c826a501f447ef2ab8b6cb3a2060137afc6daca108c7fec75e2b67d627"
 },
 "results_player_panel_anim": {
 "code_lines": 91,
@@ -1104,7 +1104,7 @@
 "sites_executed": 78,
 "sites_total": 78,
 "src": "game/camera/view_setup.c",
-"src_sha": "c4c3a1752c350f485b72a2e1c1bef36d4b05a443b8fe71e0ef330719d31dc5f8"
+"src_sha": "b1e8564bbfb3d52322d389ebde338c75db2859b50a7de7c45bfd07f6aa2fac90"
 },
 "viewport_fullscreen_set": {
 "code_lines": 17,

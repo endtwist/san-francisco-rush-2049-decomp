@@ -101,7 +101,7 @@ void pp_input_aux_handler(void)
                                                                                     (s32)pp_call_i(0x8039C910u, "", "func_8039c910", 0);
                                                                                 }
                                 }
-        pp_call_v(0x800FC9F8u, "", "func_800FC9F8", 0);
+        pp_call_v(0x800FC9F8u, "", "screen_point_lists_scroll", 0);
         pp_call_v(0x800C813Cu, "ii", "pak_note_scan", 2, pp_ai(0), pp_ai(0));
     }
 }

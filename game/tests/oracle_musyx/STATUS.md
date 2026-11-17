@@ -94,7 +94,7 @@ Mutation (PASS functions with >=1 mutant on an executed line): 785/1162 killed (
 | synth_mcmd_send_flag | 0x800225AC | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | synth_mcmd_pitch_wheel_range | 0x800225DC | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | synth_mcmd_key_off | 0x80022A78 | matched_c `src/rom/lib_22300.c` | PASS 6/6, ROM wrote 6 B | 0 fx + 0 emu + 6 entry | 6/6 (100%; 10 exec lines) |  |
-| func_80023710 | 0x80023710 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
+| synth_mcmd_set_flag_40000 | 0x80023710 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | synth_mcmd_set_reverb | 0x80023734 | matched_c `src/rom/lib_22300.c` | PASS 120/120 | 0 fx + 0 emu |  | evidence oracle only (designed patch= cases, VALIDATED) |
 | salApplyMatrix | 0x80024BF0 | matched_c `src/rom/lib_257f0.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: s3d_emitter_calc; ROM live-in: a0,a1,a2 |
 | func_80024D04 | 0x80024D04 | matched_c `src/rom/lib_257f0.c` | UNTESTED  | 10 fx + 10 emu |  | REF faults on every captured entry (20 invalid); ROM live-in: a0,a1,a2 |
@@ -327,10 +327,10 @@ Mutation (PASS functions with >=1 mutant on an executed line): 785/1162 killed (
 | func_80014BD8 | 0x80014BD8 | HAND override (`overrides/func_80014BD8.c`) | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
 | func_80014BF8 | 0x80014BF8 | HAND override (`overrides/func_80014BF8.c`) | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
 | hw_stream_loop_pad | 0x80014C60 | attempt `cloud/work/boot_tail/BT03-low-followon/func_80014C60_NONMATCH.c` | UNTESTED  | 0 fx + 0 emu |  | callers never reach it on any dump: stream_buffers_flush; ROM live-in: a0,a1 |
-| func_80014CF4 | 0x80014CF4 | HAND override (`overrides/func_80014CF4.c`) | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
+| hw_data_init_noop | 0x80014CF4 | HAND override (`overrides/hw_data_init_noop.c`) | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
 | hwSaveSample | 0x80014CFC | HAND override (`overrides/hwSaveSample.c`) | PASS 9/9, ROM wrote 0 B | 0 fx + 0 emu | 6/6 (100%; 8 exec lines) |  |
 | hwRemoveSample | 0x80014D08 | HAND override (`overrides/hwRemoveSample.c`) | PASS 160/160, ROM wrote 0 B | 10 fx + 10 emu |  |  |
-| func_80014D14 | 0x80014D14 | HAND override (`overrides/func_80014D14.c`) | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
+| hw_voices_update_done_noop | 0x80014D14 | HAND override (`overrides/hw_voices_update_done_noop.c`) | PASS 20/20, ROM wrote 0 B | 10 fx + 10 emu |  |  |
 | snd_pool_find | 0x80014E1C | attempt `cloud/work/boot_tail/BT03-low-followon/func_80014E1C_NONMATCH.c` | PASS 6/6, ROM wrote 0 B | 0 fx + 0 emu |  |  |
 | snd_pool_find_macro | 0x80014E64 | attempt `cloud/work/boot_tail/BT03-low-B/snd_pool_find_macro.c` | PASS 10/10, ROM wrote 0 B | 0 fx + 0 emu |  |  |
 | snd_pool_find_curve | 0x80014E90 | attempt `cloud/work/boot_tail/BT03-low-B/snd_pool_find_curve.c` | PASS 2/2, ROM wrote 0 B | 0 fx + 0 emu |  |  |

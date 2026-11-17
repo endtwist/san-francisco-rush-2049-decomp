@@ -23,7 +23,7 @@ Production = `libgamecore_ported.a` (merged registry: wave 1 + wave 2, hand adap
 | 9 | 0x8039842C | func_8039842c | 4 | 2 | input_aux_handler | fr_1200.bin | 1 |  |
 | 10 | 0x803A1EAC | func_803a1eac | 4 | 2 | input_aux_handler | rdram_carselect_ds.bin | 1 |  |
 | 11 | 0x803A9EEC | indirect | 4 | 2 | Input_ProcessGameplayPad | fr_1200.bin | 0 |  |
-| 12 | 0x800AD4C8 | func_800AD4C8 | 2 | 1 | PhysicsObjectList_Update | fl_k3_006.bin.gz | 3 |  |
+| 12 | 0x800AD4C8 | race_frame_edge_near | 2 | 1 | PhysicsObjectList_Update | fl_k3_006.bin.gz | 3 |  |
 | 13 | 0x8038A400 | overlay: image A (front end) resident, no image-A port | 2 | 1 | input_aux_handler | s_before.bin | 0 |  |
 | 14 | 0x8038E5DC | func_8038e5dc | 2 | 1 | input_aux_handler | rdram_carselect.bin | 1 |  |
 | 15 | 0x8038F454 | func_8038f454 | 2 | 1 | input_aux_handler | c1.bin | 2 |  |
@@ -144,7 +144,7 @@ none.
 | 0x800CC50C | pak_ghost_compress | 1 | billboard_render | wave2/loop STATUS.md UNTESTED |
 | 0x800D91A0 | func_800D91A0 | 1 | input_aux_handler |  |
 | 0x800DC99C | attract_demo_handler | 1 | control_settings |  |
-| 0x800DD0C0 | func_800DD0C0 | 1 | control_settings |  |
+| 0x800DD0C0 | prompt_box_text_draw | 1 | control_settings |  |
 | 0x800DFBA0 | func_800DFBA0 | 1 | car_sound_update |  |
 | 0x80100E58 | func_80100E58 | 1 | results_menu_draw |  |
 | 0x80101904 | results_standings_battle_draw | 1 | results_menu_draw |  |

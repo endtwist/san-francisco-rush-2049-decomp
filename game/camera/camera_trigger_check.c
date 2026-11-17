@@ -2,7 +2,7 @@
  *   function : camera_trigger_check
  *   ROM addr : 0x800C4200   size: 1232 bytes   image: game (0x80086A50)
  *   subsystem: camera
- *   source   : SFRush2049-decomp/src/blob/groups/func_800AD4C8/camera_trigger_check.c (byte-matched; lock src/blob/groups/func_800AD4C8/group.json)
+ *   source   : SFRush2049-decomp/src/blob/groups/race_frame_edge_near/camera_trigger_check.c (byte-matched; lock src/blob/groups/race_frame_edge_near/group.json)
  *   generator: port.py 1.4 (26da2ad89b)
  * Hand fixes go in game/camera/camera_trigger_check.c (see docs/058). */
 #include "pp_rt.h"

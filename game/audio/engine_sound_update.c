@@ -8,10 +8,10 @@
 #include "pp_rt.h"
 
 static void pp_engine_torque_calc(u32 node);
-static void pp_func_800AB7D0(u32 node, u32 metadata, s32 category);
+static void pp_sound_node_state_assign(u32 node, u32 metadata, s32 category);
 static s32 pp_transmission_ratio_get(u32 rec, s16 parent, u32 pos, u32 src, s8 index, s32 place, s32 other);
 void pp_engine_sound_update(void);
-static u32 pp_func_800AC660(s16 id);
+static u32 pp_scene_node_flags_get(s16 id);
 
 /* NOTE: string "GOLD" located in dump at 0x80121D48 */
 
@@ -31,7 +31,7 @@ void pp_engine_torque_calc(u32 node)
         u32 animation;
         metadata = 0x80117530u + (u32)pp_ld_s16(node + 16 /*Node.metadata*/) * 48u;
         category = pp_ld_s8(metadata + 22 /*Metadata48.category*/);
-        pp_func_800AB7D0(node, metadata, category);
+        pp_sound_node_state_assign(node, metadata, category);
         if (pp_ld_s16(node + 88 /*Node.texture*/) != -1)
             {
                 resource = (s16)pp_ld_s32(node + 12 /*Node.handle*/);
@@ -66,8 +66,8 @@ void pp_engine_torque_calc(u32 node)
     }
 }
 
-static /* func_800AB7D0 @ 0x800AB7D0: mechanically ported by port.py */
-void pp_func_800AB7D0(u32 node, u32 metadata, s32 category)
+static /* sound_node_state_assign @ 0x800AB7D0: mechanically ported by port.py */
+void pp_sound_node_state_assign(u32 node, u32 metadata, s32 category)
 {
     {
         s32 index;
@@ -302,15 +302,15 @@ s32 pp_transmission_ratio_get(u32 rec, s16 parent, u32 pos, u32 src, s8 index, s
                                 pp_st_f32(node + 56 /*Node.pos*/ + 1 * 4u, pp_ld_f32(node + 56 /*Node.pos*/ + 1 * 4u) - pp_ld_f32(owner + 10 * 4u));
                                 pp_st_f32(node + 56 /*Node.pos*/ + 2 * 4u, pp_ld_f32(node + 56 /*Node.pos*/ + 2 * 4u) - pp_ld_f32(owner + 11 * 4u));
                             }
-                        if (pp_ld_s8(md + 22 /*Metadata48.category*/) == 4 && pp_call_f(0x800ABB58u, "i", "func_800ABB58", 1, pp_ai((u32)pp_ld_s32(node + 8 /*Node.key*/))) < 5.0e1f)
+                        if (pp_ld_s8(md + 22 /*Metadata48.category*/) == 4 && pp_call_f(0x800ABB58u, "i", "model_record_f10_get", 1, pp_ai((u32)pp_ld_s32(node + 8 /*Node.key*/))) < 5.0e1f)
                             {
-                                pp_st_s32(0x8012E700u + (u32)pp_ld_s32(node + 12 /*Node.handle*/) * 68u + 0 /*Ent.flags*/, (s32)(pp_func_800AC660((s16)pp_ld_s32(node + 12 /*Node.handle*/)) | 32));
+                                pp_st_s32(0x8012E700u + (u32)pp_ld_s32(node + 12 /*Node.handle*/) * 68u + 0 /*Ent.flags*/, (s32)(pp_scene_node_flags_get((s16)pp_ld_s32(node + 12 /*Node.handle*/)) | 32));
                             }
                         pp_call_v(0x800ABBD0u, "ii", "scene_node_world_pos", 2, pp_ai(node + 68 /*Node.xform*/), pp_ai((u32)pp_ld_s32(node + 12 /*Node.handle*/)));
                     }
                 if (pp_ld_f32(md + 24 /*Metadata48.value*/) == -1.0f)
                     {
-                        pp_st_f32(node + 84 /*Node.f84*/, pp_call_f(0x800ABB58u, "i", "func_800ABB58", 1, pp_ai((u32)pp_ld_s32(node + 8 /*Node.key*/))));
+                        pp_st_f32(node + 84 /*Node.f84*/, pp_call_f(0x800ABB58u, "i", "model_record_f10_get", 1, pp_ai((u32)pp_ld_s32(node + 8 /*Node.key*/))));
                     }
                 else
                     {
@@ -479,8 +479,8 @@ PPRet pp_thunk_engine_sound_update(const PPArg *a)
 }
 const PPPortInfo pp_info_engine_sound_update = { "engine_sound_update", 0x800B2DF8u, "", 'v', 32, pp_thunk_engine_sound_update, 'g' };
 
-static /* func_800AC660 @ 0x800AC660: mechanically ported by port.py */
-u32 pp_func_800AC660(s16 id)
+static /* scene_node_flags_get @ 0x800AC660: mechanically ported by port.py */
+u32 pp_scene_node_flags_get(s16 id)
 {
     {
         return (u32)pp_ld_s32(0x8012E700u + (u32)id * 68u + 0 /*Ent.flags*/);

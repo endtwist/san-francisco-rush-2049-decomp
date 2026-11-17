@@ -63,7 +63,7 @@ void pp_anim_state_update(u32 v, s16 op)
                 t = (f32)(mph >> 2) * pp_ld_f32(0x80123940u);
                 if (t > pp_ld_f32(0x8012393Cu))
                     t = pp_ld_f32(0x8012393Cu);
-                spring = spring + ((f32)(s32)pp_call_i(0x8008B2B4u, "", "func_8008B2B4", 0) * t) / 32768.0f;
+                spring = spring + ((f32)(s32)pp_call_i(0x8008B2B4u, "", "rand", 0) * t) / 32768.0f;
             }
         if (spring < (f32)0)
             spring = (f32)0;
@@ -77,12 +77,12 @@ void pp_anim_state_update(u32 v, s16 op)
             {
                 t = (f32)(mph >> 2) * pp_ld_f32(0x80123944u);
                 if (pp_ld_u16(m + 1564 /*Model2056.visual_code*/ + (u32)tire * 2u) == 1)
-                    spring2 = (((f32)(s32)pp_call_i(0x8008B2B4u, "", "func_8008B2B4", 0) * 2.0f) / 32768.0f - 1.0f) * t;
+                    spring2 = (((f32)(s32)pp_call_i(0x8008B2B4u, "", "rand", 0) * 2.0f) / 32768.0f - 1.0f) * t;
                 else
                     if (pp_ld_u16(m + 1564 /*Model2056.visual_code*/ + (u32)tire * 2u) == 8)
                         spring2 = (f32)0;
                     else
-                        spring2 = ((((f32)(s32)pp_call_i(0x8008B2B4u, "", "func_8008B2B4", 0) * 2.0f) / 32768.0f - 1.0f) * t) * 0.25f;
+                        spring2 = ((((f32)(s32)pp_call_i(0x8008B2B4u, "", "rand", 0) * 2.0f) / 32768.0f - 1.0f) * t) * 0.25f;
                 pp_st_f32(0x80150B70u + (u32)controller * 152u + 144 /*Control152.spring_save*/, pp_ld_f32(0x80150B70u + (u32)controller * 152u + 144 /*Control152.spring_save*/) * 0.75f + spring2);
             }
         vel = pp_ld_f32(m + 1080 /*Model2056.tires*/ + (u32)tire * 92u + 64 /*Tire92.angular_velocity*/);

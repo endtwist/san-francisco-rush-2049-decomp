@@ -97,7 +97,7 @@ void rf_car_quad(u32 task, u32 a1)
     WF(d + 4, RF(rec + 0x0C) - RF(view + 0x28));
     WF(d + 8, RF(rec + 0x10) - RF(view + 0x2C));
     if (mode == 6) {
-        pp_call_v(0x8008C544u, "iii", "func_8008C544", 3, pp_ai(d), pp_ai(out), pp_ai(view));
+        pp_call_v(0x8008C544u, "iii", "vec3_mul_mat3_signed", 3, pp_ai(d), pp_ai(out), pp_ai(view));
         f32 a = pp_call_f(0x8008C768u, "ff", "atan2f", 2, pp_af(-RF(out + 0)), pp_af(RF(out + 8)));
         s32 kk = pp_ld_s32(fp + 0x78);
         s8 ncam = pp_ld_s8(0x8017A63Cu);
@@ -149,7 +149,7 @@ void rf_car_quad(u32 task, u32 a1)
         f32 m = mag / 25.0f;
         for (u32 c = 0; c < 4; c++) {
             u32 o = out + 12 * c;
-            pp_call_v(0x8008C544u, "iii", "func_8008C544", 3, pp_ai(CORNER + 12 * c), pp_ai(o), pp_ai(view + 0x30));
+            pp_call_v(0x8008C544u, "iii", "vec3_mul_mat3_signed", 3, pp_ai(CORNER + 12 * c), pp_ai(o), pp_ai(view + 0x30));
             WF(o + 0, RF(rec + 0x08) + RF(o + 0) * m);
             WF(o + 4, ((RF(rec + 0x0C) + RF(o + 4) * m) + m) + 5.0f);
             WF(o + 8, RF(rec + 0x10) + RF(o + 8) * m);

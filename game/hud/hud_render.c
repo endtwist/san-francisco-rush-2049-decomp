@@ -7,14 +7,14 @@
  * Hand fixes go in game/hud/hud_render.c (see docs/058). */
 #include "pp_rt.h"
 
-static s32 pp_func_8008B2B4(void);
+static s32 pp_rand(void);
 static f32 pp_rand_float_max(f32 max);
 static void pp_resource_set_frame(s16 index, u16 frame);
 static void pp_vadd(u32 a, u32 b, u32 out);
 void pp_hud_render(void);
 
-static /* func_8008B2B4 @ 0x8008B2B4: mechanically ported by port.py */
-s32 pp_func_8008B2B4(void)
+static /* rand @ 0x8008B2B4: mechanically ported by port.py */
+s32 pp_rand(void)
 {
     {
         pp_st_s32(0x8011735Cu, pp_ld_s32(0x8011735Cu) * 1103515245 + 12345);
@@ -27,7 +27,7 @@ f32 pp_rand_float_max(f32 max)
 {
     {
         f32 rannum;
-        rannum = ((f32)(pp_func_8008B2B4() & 32767) * max) / 32768.0f;
+        rannum = ((f32)(pp_rand() & 32767) * max) / 32768.0f;
         return rannum;
     }
 }

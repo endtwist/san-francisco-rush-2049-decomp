@@ -43,7 +43,11 @@ def read_rows(path):
 
 class Names:
     def __init__(self, with_aliases=True):
-        self.rows = read_rows(TABLE) + read_rows(EXTRA)
+        # APPLY_NAMES_ROWS=FILE: apply only the rows of that table (a later pass over names the table already applied
+        # would undo the earlier ones: chained renames, docs/140 sec. 5); the aliases are then computed from the ledgers
+        rows_file = os.environ.get('APPLY_NAMES_ROWS')
+        self.subset = bool(rows_file)
+        self.rows = read_rows(rows_file) if rows_file else read_rows(TABLE) + read_rows(EXTRA)
         for r in self.rows:
             r['a'] = int(r['addr'], 16)
         self.ren = [r for r in self.rows if r['proposed']]
@@ -82,7 +86,7 @@ class Names:
         Computed from the ledgers of the tree BEFORE the rename and cached (function_names_aliases.tsv), because the
         ledgers carry the new names afterwards."""
         cache = os.path.join(HERE, 'function_names_aliases.tsv')
-        if os.path.exists(cache):
+        if os.path.exists(cache) and not self.subset:
             for l in open(cache):
                 p = l.rstrip('\n').split('\t')
                 if len(p) >= 2 and not l.startswith(('#', 'alias\t')):
@@ -461,9 +465,10 @@ def do_rules(N, out):
             for pre in ('pp_', 'pp_info_', 'pp_thunk_'):
                 f.write('%s%s\t%s%s\tany\n' % (pre, k, pre, r['proposed']))
             # hand C functions that carry the registry name (ports and adapters defined under it)
-            # (not fe_attract_anim: its new name anim_object_update is a global of race/anim_path.c, the second hand
-            # port of the same ROM function; two C functions of one name would not link. Its registration name changes.)
-            if re.fullmatch(r'fe_car_[0-9A-F]{8}', k):
+            # (fe_attract_anim: in the first pass its new name anim_object_update was a global of race/anim_path.c, the
+            # second hand port of the same ROM function, so only its registration name changed; docs/141 removed that
+            # port, and the rows file of docs/140 sec. 5 renames the C function too.)
+            if re.fullmatch(r'fe_car_[0-9A-F]{8}', k) or (k == 'fe_attract_anim' and N.subset):
                 f.write('%s\t%s\tfunction\n' % (k, r['proposed']))
     print('rules: %d rows -> %s' % (len(N.ren), out))
 
@@ -519,10 +524,12 @@ def do_files(N, dry):
         subprocess.run(['git', '-C', ROOT, 'mv', 'game/' + rel, 'game/' + rel + '.rename-tmp'], check=True)
     for rel, new, r in plan:
         subprocess.run(['git', '-C', ROOT, 'mv', 'game/' + rel + '.rename-tmp', 'game/' + new], check=True)
-    with open(os.path.join(HERE, 'layout_rename.tsv'), 'w') as f:
-        f.write('# tools/refactor/layout_rename.tsv: phase 1 step 3 (docs/140): game/-relative path before the function rename -> after.\n'
-                '# Second key for old paths: layout_map.tsv gives the path of the checkpoint-1 tree, this file the renamed one (layout.py chains them).\n')
-        f.write('old\tnew\tcurrent\tproposed\taddr\n')
+    lr = os.path.join(HERE, 'layout_rename.tsv')
+    with open(lr, 'a' if N.subset else 'w') as f:
+        if not N.subset:
+            f.write('# tools/refactor/layout_rename.tsv: phase 1 step 3 (docs/140): game/-relative path before the function rename -> after.\n'
+                    '# Second key for old paths: layout_map.tsv gives the path of the checkpoint-1 tree, this file the renamed one (layout.py chains them).\n')
+            f.write('old\tnew\tcurrent\tproposed\taddr\n')
         for rel, new, r in plan:
             f.write('%s\t%s\t%s\t%s\t%s\n' % (rel, new, r['current'], r['proposed'], r['addr']))
     print('files: renamed %d' % len(plan))

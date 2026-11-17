@@ -10,12 +10,12 @@ direct car_light_tex_select ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_
 direct car_light_tex_select ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_tracksel_load_func_8008BEA4_1.bin.gz 0x80153098 0x1 # entry tracksel_load.cov1_A frame 216
 direct poly_record_set ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_battle_func_8008C074_0.bin.gz 0x8015B268 0x4 0x80031BF8 0x0 0x8011AD8C 0x0 0x0 # entry battle.cov1_A frame 56
 direct poly_record_set ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_menus_func_8008C074_1.bin.gz 0x8015BFD0 0x4 0x80155990 0x0 0x0 0x0 0x0 # entry menus.cov1_A frame 279
-direct func_8008C544 ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_battle_func_8008C544_0.bin.gz 0x80114104 0x80031C9C 0x80150BA0 # entry battle.cov1_A frame 56
+direct vec3_mul_mat3_signed ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_battle_func_8008C544_0.bin.gz 0x80114104 0x80031C9C 0x80150BA0 # entry battle.cov1_A frame 56
 direct list_remove ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_battle_func_8009211C_1.bin.gz 0x80146138 0x80215E80 # entry battle.cov1_A frame 162
 direct list_remove ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_8009211C_1.bin.gz 0x80144C50 0x80217118 # entry race_state.cov1_A frame 22
 direct strncpy ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_battle_func_80092DCC_0.bin.gz 0x80031A84 0x80238560 0x10 # entry battle.cov1_A frame 56
-direct func_800966D8 ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_battle_func_800966D8_0.bin.gz 0x256FC8 0x0 # entry battle.cov1_A frame 1
-direct func_800966D8 ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_menus_func_800966D8_0.bin.gz 0x256FC8 0x0 # entry menus.cov1_A frame 1
+direct dl_vtx_records_mark ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_battle_func_800966D8_0.bin.gz 0x256FC8 0x0 # entry battle.cov1_A frame 1
+direct dl_vtx_records_mark ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_menus_func_800966D8_0.bin.gz 0x256FC8 0x0 # entry menus.cov1_A frame 1
 direct res_chunk_find ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_battle_func_80096B00_0.bin.gz 0x80031AE4 0x4F424844 # entry battle.cov1_A frame 1
 direct res_chunk_find ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_battle_func_80096B00_3.bin.gz 0x80031A44 0x494D4147 # entry battle.cov1_A frame 56
 direct res_chunks_init ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_battle_func_80096C28_0.bin.gz 0x80031AE4 0x80218A20 # entry battle.cov1_A frame 1
@@ -34,7 +34,7 @@ direct player_coin_count ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_rac
 direct player_coin_count ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_stunt_func_800B78F0_0.bin.gz 0x0 0x2 # entry stunt.cov1_A frame 140
 direct persp_divide_clamped ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_battle_func_800BC21C_0.bin.gz 0x8014A2F0 # entry battle.cov1_A frame 57
 direct text_strcpy ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_battle_func_800BE6A4_0.bin.gz 0x80031A38 0x8013920C # entry battle.cov1_A frame 6
-direct func_800C4078 ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_tracksel_load_func_800C4078_0.bin.gz 0x1 # entry tracksel_load.cov1_A frame 182
+direct car_path_point_from_section ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_tracksel_load_func_800C4078_0.bin.gz 0x1 # entry tracksel_load.cov1_A frame 182
 direct matrix_heading ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800C4180_0.bin.gz 0x8014A8C8 0x800323E4 # entry race_state.cov1_A frame 1738
 direct highest_set_bit ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_battle_func_800C8738_0.bin.gz 0x50 # entry battle.cov1_A frame 0
 direct highest_set_bit ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_menus_func_800C8738_0.bin.gz 0x50 # entry menus.cov1_A frame 0
@@ -58,13 +58,13 @@ direct unl_car_unlocked ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_stun
 direct unl_car_unlocked ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_tracksel_load_func_800F7620_0.bin.gz 0x0 0x2 # entry tracksel_load.cov1_A frame 60
 direct track_coin_collected ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_stunt_func_800F7A98_0.bin.gz 0x0 0x0 # entry stunt.cov1_A frame 140
 direct track_coin_collected ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_tracksel_load_func_800F7A98_0.bin.gz 0x0 0x8 # entry tracksel_load.cov1_A frame 182
-direct func_800F8E90 ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800F8E90_0.bin.gz 0x0 # entry race_state.cov1_A frame 530
-direct func_800F8E90 ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_stunt_func_800F8E90_0.bin.gz 0x0 # entry stunt.cov1_A frame 863
+direct view_vec_clear ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800F8E90_0.bin.gz 0x0 # entry race_state.cov1_A frame 530
+direct view_vec_clear ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_stunt_func_800F8E90_0.bin.gz 0x0 # entry stunt.cov1_A frame 863
 direct hud_crossbones_anim ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_battle_func_80105DA8_0.bin.gz 0x80146550 # entry battle.cov1_A frame 56
 direct AnimateRadar ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_80108DA8_0.bin.gz 0x80146CD0 # entry race_state.cov1_A frame 6
 direct AnimateRadar ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_tracksel_load_func_80108DA8_0.bin.gz 0x80146F10 # entry tracksel_load.cov1_A frame 182
 direct camera_scene_trigger_update ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_8010C2E4_1.bin.gz 0x8014E780 0x80031C1A 0x0 0x0 # entry race_state.cov1_A frame 775
-direct func_8010FC60 ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_battle_func_8010FC60_0.bin.gz 0x80013DEC # entry battle.cov1_A frame 0
-direct func_8010FC60 ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_menus_func_8010FC60_0.bin.gz 0x80013DEC # entry menus.cov1_A frame 0
+direct audio_frame_callback_set ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_battle_func_8010FC60_0.bin.gz 0x80013DEC # entry battle.cov1_A frame 0
+direct audio_frame_callback_set ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_menus_func_8010FC60_0.bin.gz 0x80013DEC # entry menus.cov1_A frame 0
 direct rom_addr_to_pi ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_battle_func_8010FD60_0.bin.gz 0x39B40 # entry battle.cov1_A frame 0
 direct rom_addr_to_pi ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_menus_func_8010FD60_0.bin.gz 0x39B40 # entry menus.cov1_A frame 0

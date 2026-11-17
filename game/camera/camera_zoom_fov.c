@@ -7,11 +7,11 @@
  * Hand fixes go in game/camera/camera_zoom_fov.c (see docs/058). */
 #include "pp_rt.h"
 
-static s8 pp_func_800BDEB0(void);
+static s8 pp_text_gap_get(void);
 s16 pp_camera_zoom_fov(s16 width, u32 text);
 
-static /* func_800BDEB0 @ 0x800BDEB0: mechanically ported by port.py */
-s8 pp_func_800BDEB0(void)
+static /* text_gap_get @ 0x800BDEB0: mechanically ported by port.py */
+s8 pp_text_gap_get(void)
 {
     {
         return pp_ld_s8(0x80149B70u);
@@ -43,7 +43,7 @@ s16 pp_camera_zoom_fov(s16 width, u32 text)
                 start = text;
                 step = 1;
             }
-        gap = pp_func_800BDEB0();
+        gap = pp_text_gap_get();
         w = 0;
         n = 0;
         lines = 0;

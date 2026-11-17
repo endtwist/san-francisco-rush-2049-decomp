@@ -2,7 +2,7 @@
  *   function : phys_contact_apply
  *   ROM addr : 0x800C36A0   size: 1072 bytes   image: game (0x80086A50)
  *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/groups/func_800AD4C8/group.c (byte-matched; lock src/blob/groups/func_800AD4C8/group.json)
+ *   source   : SFRush2049-decomp/src/blob/groups/race_frame_edge_near/group.c (byte-matched; lock src/blob/groups/race_frame_edge_near/group.json)
  *   generator: port.py 1.4 (26da2ad89b)
  * Hand fixes go in game/physics/phys_contact_apply.c (see docs/058). */
 #include "pp_rt.h"

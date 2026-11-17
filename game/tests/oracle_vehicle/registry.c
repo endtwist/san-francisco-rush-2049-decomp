@@ -24,8 +24,8 @@ extern const PPPortInfo pp_info_race_position_update;
 extern const PPPortInfo pp_info_trk_poly_test;
 extern const PPPortInfo pp_info_camera_follow_path;
 extern const PPPortInfo pp_info_car_place_on_path;
-extern const PPPortInfo pp_info_drone_collision_avoid;
-extern const PPPortInfo pp_info_drone_pathfind_main;
+extern const PPPortInfo pp_info_audio_options_layout_measure;
+extern const PPPortInfo pp_info_audio_options_setup;
 extern const PPPortInfo pp_info_controls_map_apply;
 extern const PPPortInfo pp_info_ctrl_map_entry_valid;
 extern const PPPortInfo pp_info_car_engine_sound_update;
@@ -42,8 +42,8 @@ extern const PPPortInfo pp_info_stat_race_start;
 extern const PPPortInfo pp_info_game_timer_display;
 extern const PPPortInfo pp_info_hud_elapsed_bg_anim;
 extern const PPPortInfo pp_info_race_finish;
-extern const PPPortInfo pp_info_func_8010D680;
-extern const PPPortInfo pp_info_func_8010E8B4;
+extern const PPPortInfo pp_info_track_prop_car_match_update;
+extern const PPPortInfo pp_info_notice_box_create_once;
 const PPPortInfo *const pp_registry[] = {
     &pp_info_entity_physics_update,   /* 0x800908A0 */
     &pp_info_entity_update_callback,   /* 0x80090FEC */
@@ -68,8 +68,8 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_trk_poly_test,   /* 0x800C3AD0 */
     &pp_info_camera_follow_path,   /* 0x800C46D0 */
     &pp_info_car_place_on_path,   /* 0x800C4F68 */
-    &pp_info_drone_collision_avoid,   /* 0x800D6E7C */
-    &pp_info_drone_pathfind_main,   /* 0x800D71D0 */
+    &pp_info_audio_options_layout_measure,   /* 0x800D6E7C */
+    &pp_info_audio_options_setup,   /* 0x800D71D0 */
     &pp_info_controls_map_apply,   /* 0x800D7E88 */
     &pp_info_ctrl_map_entry_valid,   /* 0x800D8078 */
     &pp_info_car_engine_sound_update,   /* 0x800E0050 */
@@ -86,7 +86,7 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_game_timer_display,   /* 0x800FECA4 */
     &pp_info_hud_elapsed_bg_anim,   /* 0x801073D8 */
     &pp_info_race_finish,   /* 0x80107AF4 */
-    &pp_info_func_8010D680,   /* 0x8010D680 */
-    &pp_info_func_8010E8B4,   /* 0x8010E8B4 */
+    &pp_info_track_prop_car_match_update,   /* 0x8010D680 */
+    &pp_info_notice_box_create_once,   /* 0x8010E8B4 */
     0 };
 const int pp_registry_count = 43;

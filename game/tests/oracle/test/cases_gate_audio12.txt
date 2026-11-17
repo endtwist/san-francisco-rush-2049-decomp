@@ -100,10 +100,10 @@ direct music_track_control ${ROOT}/game/battle/fixtures/race_t1.bin.gz f:0.5 2 0
 direct music_track_control ${ROOT}/game/battle/fixtures/race_t1.bin.gz f:3.0e7 2 0 1  # value * 127 >= 2^31
 direct music_track_control ${ROOT}/game/battle/fixtures/race_t1.bin.gz f:-0.5 2 0 1  # negative
 direct music_track_control ${ROOT}/game/battle/fixtures/race_t1.bin.gz f:0.5 2 0 0  # neither
-# func_800B08FC / car_trail_slot_init (HUD sound-slot record setup; race_t1 HUD slot 1 is in its "s7CA set" state):
+# car_anim_slot_init / car_trail_slot_init (HUD sound-slot record setup; race_t1 HUD slot 1 is in its "s7CA set" state):
 # slot 1 normal path (s7CA cleared; the slot * 952 record offset sign, the per-slot s8 table index), and the
 # early path in mode 2 with the callback word poisoned
-direct func_800B08FC ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 2 patch=h:8014AE22:0,b:80111282:3  # slot 1, idx 2: normal path
-direct func_800B08FC ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 2 patch=w:8014A110:2,w:80152ED4:5A5A5A5A  # mode 2: callback cleared
+direct car_anim_slot_init ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 2 patch=h:8014AE22:0,b:80111282:3  # slot 1, idx 2: normal path
+direct car_anim_slot_init ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 2 patch=w:8014A110:2,w:80152ED4:5A5A5A5A  # mode 2: callback cleared
 direct car_trail_slot_init ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 2 patch=h:8014AE22:0,b:80111282:3  # slot 1, idx 2: normal path
 direct car_trail_slot_init ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 2 patch=w:8014A110:2,w:80152EA4:5A5A5A5A  # mode 2: callback cleared

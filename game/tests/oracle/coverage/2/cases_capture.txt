@@ -248,78 +248,78 @@ capture visual_show_set ${COV2VAR}/dl_race_t1.bin 800B0180 8 args=s0,a3 # parent
 capture visual_show_set ${COV2VAR}/dl_title.bin 800B0180 8 args=s0,a3 # parent car_effects_update, variant
 capture visual_show_set ${COV2VAR}/gmq_battle.bin 800B0180 8 args=s0,a3 # parent car_effects_update, variant
 capture visual_show_set ${COV2VAR}/pakname_race.bin 800B0180 8 args=s0,a3 # parent car_effects_update, variant
-capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vec3_length ${COV2VAR}/aiflags_mainmenu.bin 8008B640 8  # parent func_8008B640, variant
-capture vec3_length ${COV2VAR}/dl_battle.bin 8008B640 8  # parent func_8008B640, variant
-capture vec3_length ${COV2VAR}/dl_battle_k3.bin 8008B640 8  # parent func_8008B640, variant
-capture vec3_length ${COV2VAR}/dl_car.bin 8008B640 8  # parent func_8008B640, variant
-capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_copy_scale ${COV2VAR}/aiflags_mainmenu.bin 8008B640 8  # parent func_8008B640, variant
-capture vector_copy_scale ${COV2VAR}/dl_battle.bin 8008B640 8  # parent func_8008B640, variant
-capture vector_copy_scale ${COV2VAR}/dl_battle_k3.bin 8008B640 8  # parent func_8008B640, variant
-capture vector_copy_scale ${COV2VAR}/dl_car.bin 8008B640 8  # parent func_8008B640, variant
-capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 8008B640 8  # parent func_8008B640, cov2
-capture vector_normalize_length ${COV2VAR}/aiflags_mainmenu.bin 8008B640 8  # parent func_8008B640, variant
-capture vector_normalize_length ${COV2VAR}/dl_battle.bin 8008B640 8  # parent func_8008B640, variant
-capture vector_normalize_length ${COV2VAR}/dl_battle_k3.bin 8008B640 8  # parent func_8008B640, variant
-capture vector_normalize_length ${COV2VAR}/dl_car.bin 8008B640 8  # parent func_8008B640, variant
+capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vec3_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vec3_length ${COV2VAR}/aiflags_mainmenu.bin 8008B640 8  # parent scene_node_orient_place, variant
+capture vec3_length ${COV2VAR}/dl_battle.bin 8008B640 8  # parent scene_node_orient_place, variant
+capture vec3_length ${COV2VAR}/dl_battle_k3.bin 8008B640 8  # parent scene_node_orient_place, variant
+capture vec3_length ${COV2VAR}/dl_car.bin 8008B640 8  # parent scene_node_orient_place, variant
+capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_copy_scale ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_copy_scale ${COV2VAR}/aiflags_mainmenu.bin 8008B640 8  # parent scene_node_orient_place, variant
+capture vector_copy_scale ${COV2VAR}/dl_battle.bin 8008B640 8  # parent scene_node_orient_place, variant
+capture vector_copy_scale ${COV2VAR}/dl_battle_k3.bin 8008B640 8  # parent scene_node_orient_place, variant
+capture vector_copy_scale ${COV2VAR}/dl_car.bin 8008B640 8  # parent scene_node_orient_place, variant
+capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_normalize_length ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 8008B640 8  # parent scene_node_orient_place, cov2
+capture vector_normalize_length ${COV2VAR}/aiflags_mainmenu.bin 8008B640 8  # parent scene_node_orient_place, variant
+capture vector_normalize_length ${COV2VAR}/dl_battle.bin 8008B640 8  # parent scene_node_orient_place, variant
+capture vector_normalize_length ${COV2VAR}/dl_battle_k3.bin 8008B640 8  # parent scene_node_orient_place, variant
+capture vector_normalize_length ${COV2VAR}/dl_car.bin 8008B640 8  # parent scene_node_orient_place, variant
 capture euler_to_matrix ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 800B0180 8  # parent car_effects_update, cov2
 capture euler_to_matrix ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 800B0180 8  # parent car_effects_update, cov2
 capture euler_to_matrix ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 800B0180 8  # parent car_effects_update, cov2
@@ -1336,22 +1336,22 @@ capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin
 capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 800AF690 8  # parent save_load_data, cov2
 capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 800AF690 8  # parent save_load_data, cov2
 capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800AF690 8  # parent save_load_data, cov2
-capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 800B08FC 8  # parent func_800B08FC, cov2
-capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800B08FC 8  # parent func_800B08FC, cov2
-capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800B08FC 8  # parent func_800B08FC, cov2
-capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 800B08FC 8  # parent func_800B08FC, cov2
-capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 800B08FC 8  # parent func_800B08FC, cov2
-capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 800B08FC 8  # parent func_800B08FC, cov2
+capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 800B08FC 8  # parent car_anim_slot_init, cov2
+capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800B08FC 8  # parent car_anim_slot_init, cov2
+capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800B08FC 8  # parent car_anim_slot_init, cov2
+capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 800B08FC 8  # parent car_anim_slot_init, cov2
+capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 800B08FC 8  # parent car_anim_slot_init, cov2
+capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 800B08FC 8  # parent car_anim_slot_init, cov2
 capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800B15B4 8  # parent car_model_build, cov2
 capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 800B15B4 8  # parent car_model_build, cov2
-capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 800B08FC 8  # parent func_800B08FC, cov2
-capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 800B08FC 8  # parent func_800B08FC, cov2
-capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 800B08FC 8  # parent func_800B08FC, cov2
-capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 800B08FC 8  # parent func_800B08FC, cov2
-capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 800B08FC 8  # parent func_800B08FC, cov2
-capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 800B08FC 8  # parent func_800B08FC, cov2
-capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800B08FC 8  # parent func_800B08FC, cov2
-capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 800B08FC 8  # parent func_800B08FC, cov2
+capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 800B08FC 8  # parent car_anim_slot_init, cov2
+capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 800B08FC 8  # parent car_anim_slot_init, cov2
+capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 800B08FC 8  # parent car_anim_slot_init, cov2
+capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 800B08FC 8  # parent car_anim_slot_init, cov2
+capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 800B08FC 8  # parent car_anim_slot_init, cov2
+capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 800B08FC 8  # parent car_anim_slot_init, cov2
+capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800B08FC 8  # parent car_anim_slot_init, cov2
+capture save_slot_valid ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 800B08FC 8  # parent car_anim_slot_init, cov2
 capture save_slot_valid ${COV2VAR}/aiflags_mainmenu.bin 800B15B4 8  # parent car_model_build, variant
 capture save_slot_valid ${COV2VAR}/dl_battle.bin 800AF690 8  # parent save_load_data, variant
 capture save_slot_valid ${COV2VAR}/dl_battle_k3.bin 800AF690 8  # parent save_load_data, variant
@@ -1439,7 +1439,7 @@ capture pool_linked_list_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_
 capture pool_linked_list_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 800BB834 8  # parent camera_lerp_position, cov2
 capture pool_linked_list_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 800BB834 8  # parent camera_lerp_position, cov2
 capture pool_linked_list_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800BB834 8  # parent camera_lerp_position, cov2
-capture pool_linked_list_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 800B0580 8  # parent func_800B0580, cov2
+capture pool_linked_list_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 800B0580 8  # parent poly_pool_reset, cov2
 capture pool_linked_list_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 800BB834 8  # parent camera_lerp_position, cov2
 capture pool_linked_list_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 800BB834 8  # parent camera_lerp_position, cov2
 capture pool_linked_list_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 800BB834 8  # parent camera_lerp_position, cov2
@@ -1452,30 +1452,30 @@ capture pool_linked_list_init ${COV2VAR}/aiflags_mainmenu.bin 800BB834 8  # pare
 capture pool_linked_list_init ${COV2VAR}/dl_battle.bin 800BB834 8  # parent camera_lerp_position, variant
 capture pool_linked_list_init ${COV2VAR}/dl_battle_k3.bin 800BB834 8  # parent camera_lerp_position, variant
 capture pool_linked_list_init ${COV2VAR}/dl_car.bin 800BB834 8  # parent camera_lerp_position, variant
-capture func_800B0580 ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 800B0618 8  # parent func_800B0618, cov2
-capture func_800B0580 ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 800B0618 8  # parent func_800B0618, cov2
-capture func_800B0580 ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 800B0618 8  # parent func_800B0618, cov2
-capture func_800B0580 ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800B0618 8  # parent func_800B0618, cov2
-capture func_800B0580 ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 800B0618 8  # parent func_800B0618, cov2
-capture func_800B0580 ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800B0618 8  # parent func_800B0618, cov2
-capture func_800B0580 ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800B0618 8  # parent func_800B0618, cov2
-capture func_800B0580 ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 800B0618 8  # parent func_800B0618, cov2
-capture func_800B0580 ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 800B0618 8  # parent func_800B0618, cov2
-capture func_800B0580 ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 800B0618 8  # parent func_800B0618, cov2
-capture func_800B0580 ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800B0618 8  # parent func_800B0618, cov2
-capture func_800B0580 ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 800B0618 8  # parent func_800B0618, cov2
-capture func_800B0580 ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 800B0618 8  # parent func_800B0618, cov2
-capture func_800B0580 ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 800B0618 8  # parent func_800B0618, cov2
-capture func_800B0580 ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 800B0618 8  # parent func_800B0618, cov2
-capture func_800B0580 ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 800B0618 8  # parent func_800B0618, cov2
-capture func_800B0580 ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 800B0618 8  # parent func_800B0618, cov2
-capture func_800B0580 ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 800B0618 8  # parent func_800B0618, cov2
-capture func_800B0580 ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800B0618 8  # parent func_800B0618, cov2
-capture func_800B0580 ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 800B0618 8  # parent func_800B0618, cov2
-capture func_800B0580 ${COV2VAR}/aiflags_mainmenu.bin 800B0618 8  # parent func_800B0618, variant
-capture func_800B0580 ${COV2VAR}/dl_battle.bin 800B0618 8  # parent func_800B0618, variant
-capture func_800B0580 ${COV2VAR}/dl_battle_k3.bin 800B0618 8  # parent func_800B0618, variant
-capture func_800B0580 ${COV2VAR}/dl_car.bin 800B0618 8  # parent func_800B0618, variant
+capture poly_pool_reset ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 800B0618 8  # parent func_800B0618, cov2
+capture poly_pool_reset ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 800B0618 8  # parent func_800B0618, cov2
+capture poly_pool_reset ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 800B0618 8  # parent func_800B0618, cov2
+capture poly_pool_reset ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800B0618 8  # parent func_800B0618, cov2
+capture poly_pool_reset ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 800B0618 8  # parent func_800B0618, cov2
+capture poly_pool_reset ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800B0618 8  # parent func_800B0618, cov2
+capture poly_pool_reset ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800B0618 8  # parent func_800B0618, cov2
+capture poly_pool_reset ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 800B0618 8  # parent func_800B0618, cov2
+capture poly_pool_reset ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 800B0618 8  # parent func_800B0618, cov2
+capture poly_pool_reset ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 800B0618 8  # parent func_800B0618, cov2
+capture poly_pool_reset ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800B0618 8  # parent func_800B0618, cov2
+capture poly_pool_reset ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 800B0618 8  # parent func_800B0618, cov2
+capture poly_pool_reset ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 800B0618 8  # parent func_800B0618, cov2
+capture poly_pool_reset ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 800B0618 8  # parent func_800B0618, cov2
+capture poly_pool_reset ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 800B0618 8  # parent func_800B0618, cov2
+capture poly_pool_reset ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 800B0618 8  # parent func_800B0618, cov2
+capture poly_pool_reset ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 800B0618 8  # parent func_800B0618, cov2
+capture poly_pool_reset ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 800B0618 8  # parent func_800B0618, cov2
+capture poly_pool_reset ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800B0618 8  # parent func_800B0618, cov2
+capture poly_pool_reset ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 800B0618 8  # parent func_800B0618, cov2
+capture poly_pool_reset ${COV2VAR}/aiflags_mainmenu.bin 800B0618 8  # parent func_800B0618, variant
+capture poly_pool_reset ${COV2VAR}/dl_battle.bin 800B0618 8  # parent func_800B0618, variant
+capture poly_pool_reset ${COV2VAR}/dl_battle_k3.bin 800B0618 8  # parent func_800B0618, variant
+capture poly_pool_reset ${COV2VAR}/dl_car.bin 800B0618 8  # parent func_800B0618, variant
 capture audio_voice_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 800B0868 8  # parent PhysicsObjectList_Update, cov2
 capture audio_voice_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 800B0868 8  # parent PhysicsObjectList_Update, cov2
 capture audio_voice_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 800B0868 8  # parent PhysicsObjectList_Update, cov2
@@ -1500,30 +1500,30 @@ capture audio_voice_set ${COV2VAR}/aiflags_mainmenu.bin 800B0868 8  # parent Phy
 capture audio_voice_set ${COV2VAR}/dl_battle.bin 800B0868 8  # parent PhysicsObjectList_Update, variant
 capture audio_voice_set ${COV2VAR}/dl_battle_k3.bin 800B0868 8  # parent PhysicsObjectList_Update, variant
 capture audio_voice_set ${COV2VAR}/dl_car.bin 800B0868 8  # parent PhysicsObjectList_Update, variant
-capture func_800B08FC ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
-capture func_800B08FC ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
-capture func_800B08FC ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
-capture func_800B08FC ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
-capture func_800B08FC ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
-capture func_800B08FC ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
-capture func_800B08FC ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
-capture func_800B08FC ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
-capture func_800B08FC ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
-capture func_800B08FC ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
-capture func_800B08FC ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
-capture func_800B08FC ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2, parent faults later
-capture func_800B08FC ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
-capture func_800B08FC ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
-capture func_800B08FC ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
-capture func_800B08FC ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
-capture func_800B08FC ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
-capture func_800B08FC ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
-capture func_800B08FC ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
-capture func_800B08FC ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
-capture func_800B08FC ${COV2VAR}/aiflags_mainmenu.bin 800B0C48 8 args=t0,t3 # parent audio_frame_update, variant
-capture func_800B08FC ${COV2VAR}/dl_battle.bin 800B0C48 8 args=t0,t3 # parent audio_frame_update, variant
-capture func_800B08FC ${COV2VAR}/dl_battle_k3.bin 800B0C48 8 args=t0,t3 # parent audio_frame_update, variant
-capture func_800B08FC ${COV2VAR}/dl_car.bin 800B0C48 8 args=t0,t3 # parent audio_frame_update, variant
+capture car_anim_slot_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
+capture car_anim_slot_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
+capture car_anim_slot_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
+capture car_anim_slot_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
+capture car_anim_slot_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
+capture car_anim_slot_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
+capture car_anim_slot_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
+capture car_anim_slot_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
+capture car_anim_slot_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
+capture car_anim_slot_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
+capture car_anim_slot_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
+capture car_anim_slot_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2, parent faults later
+capture car_anim_slot_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
+capture car_anim_slot_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
+capture car_anim_slot_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
+capture car_anim_slot_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
+capture car_anim_slot_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
+capture car_anim_slot_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
+capture car_anim_slot_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
+capture car_anim_slot_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 800B0C48 8 args=t0,t3 # parent audio_frame_update, cov2
+capture car_anim_slot_init ${COV2VAR}/aiflags_mainmenu.bin 800B0C48 8 args=t0,t3 # parent audio_frame_update, variant
+capture car_anim_slot_init ${COV2VAR}/dl_battle.bin 800B0C48 8 args=t0,t3 # parent audio_frame_update, variant
+capture car_anim_slot_init ${COV2VAR}/dl_battle_k3.bin 800B0C48 8 args=t0,t3 # parent audio_frame_update, variant
+capture car_anim_slot_init ${COV2VAR}/dl_car.bin 800B0C48 8 args=t0,t3 # parent audio_frame_update, variant
 capture car_trail_slot_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 800B0C48 8 args=s1,s2 # parent audio_frame_update, cov2
 capture car_trail_slot_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 800B0C48 8 args=s1,s2 # parent audio_frame_update, cov2
 capture car_trail_slot_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 800B0C48 8 args=s1,s2 # parent audio_frame_update, cov2
@@ -1838,7 +1838,7 @@ capture ui_box_move ${COV2VAR}/aiflags_mainmenu.bin 800B3B4C 8  # parent ui_box_
 capture ui_box_move ${COV2VAR}/dl_battle.bin 800B3B4C 8  # parent ui_box_create, variant
 capture ui_box_move ${COV2VAR}/dl_battle_k3.bin 800B3B4C 8  # parent ui_box_create, variant
 capture ui_box_move ${COV2VAR}/dl_car.bin 800B3B4C 8  # parent ui_box_create, variant
-capture ui_box_create ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 8010E8B4 8  # parent func_8010E8B4, cov2
+capture ui_box_create ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 8010E8B4 8  # parent notice_box_create_once, cov2
 capture ui_box_create ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 800B574C 8  # parent sound_loop_set, cov2
 capture ui_box_create ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 800B574C 8  # parent sound_loop_set, cov2
 capture ui_box_create ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800F2718 8  # parent unlocks_msg_update, cov2
@@ -1848,8 +1848,8 @@ capture ui_box_create ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.b
 capture ui_box_create ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 800F2718 8  # parent unlocks_msg_update, cov2
 capture ui_box_create ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 800F2718 8  # parent unlocks_msg_update, cov2
 capture ui_box_create ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 800F2718 8  # parent unlocks_msg_update, cov2
-capture ui_box_create ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 8010E8B4 8  # parent func_8010E8B4, cov2
-capture ui_box_create ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 8010E8B4 8  # parent func_8010E8B4, cov2
+capture ui_box_create ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 8010E8B4 8  # parent notice_box_create_once, cov2
+capture ui_box_create ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 8010E8B4 8  # parent notice_box_create_once, cov2
 capture ui_box_create ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 800B574C 8  # parent sound_loop_set, cov2
 capture ui_box_create ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 800B574C 8  # parent sound_loop_set, cov2
 capture ui_box_create ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 800F2718 8  # parent unlocks_msg_update, cov2
@@ -1858,10 +1858,10 @@ capture ui_box_create ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin
 capture ui_box_create ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 800F2718 8  # parent unlocks_msg_update, cov2
 capture ui_box_create ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800F2718 8  # parent unlocks_msg_update, cov2
 capture ui_box_create ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 800F2718 8  # parent unlocks_msg_update, cov2
-capture ui_box_create ${COV2VAR}/aiflags_mainmenu.bin 8010E8B4 8  # parent func_8010E8B4, variant
+capture ui_box_create ${COV2VAR}/aiflags_mainmenu.bin 8010E8B4 8  # parent notice_box_create_once, variant
 capture ui_box_create ${COV2VAR}/dl_battle.bin 800B574C 8  # parent sound_loop_set, variant
 capture ui_box_create ${COV2VAR}/dl_battle_k3.bin 800B574C 8  # parent sound_loop_set, variant
-capture ui_box_create ${COV2VAR}/dl_car.bin 8010E8B4 8  # parent func_8010E8B4, variant
+capture ui_box_create ${COV2VAR}/dl_car.bin 8010E8B4 8  # parent notice_box_create_once, variant
 capture sound_handles_clear ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 800F8754 8  # parent audio_update_d, cov2
 capture sound_handles_clear ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 800F8754 8  # parent audio_update_d, cov2
 capture sound_handles_clear ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 800F8754 8  # parent audio_update_d, cov2
@@ -2049,11 +2049,11 @@ capture entity_audio_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_bra
 capture entity_audio_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 800F5F90 8  # parent results_flow_update, cov2
 capture entity_audio_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800F5F90 8  # parent results_flow_update, cov2
 capture entity_audio_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 800F5F90 8  # parent results_flow_update, cov2
-capture entity_audio_update ${COV2VAR}/aiflags_mainmenu.bin 800D71D0 8  # parent drone_pathfind_main, variant
+capture entity_audio_update ${COV2VAR}/aiflags_mainmenu.bin 800D71D0 8  # parent audio_options_setup, variant
 capture entity_audio_update ${COV2VAR}/dl_battle.bin 800F5F90 8  # parent results_flow_update, variant
 capture entity_audio_update ${COV2VAR}/dl_battle_k3.bin 800F5F90 8  # parent results_flow_update, variant
 capture entity_audio_update ${COV2VAR}/dl_car.bin 800F5F90 8  # parent results_flow_update, variant
-capture entity_audio_update ${COV2VAR}/dl_mainmenu.bin 800D71D0 8  # parent drone_pathfind_main, variant
+capture entity_audio_update ${COV2VAR}/dl_mainmenu.bin 800D71D0 8  # parent audio_options_setup, variant
 capture text_depth_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 80105480 8  # parent postrace_screen_draw, cov2
 capture text_depth_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 80105480 8  # parent postrace_screen_draw, cov2
 capture text_depth_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 80105480 8  # parent postrace_screen_draw, cov2
@@ -2446,54 +2446,54 @@ capture profile_records_rebuild ${COV2VAR}/aiflags_mainmenu.bin 800CDEEC 8 args=
 capture profile_records_rebuild ${COV2VAR}/dl_battle.bin 800CDEEC 8 args=s1,s2 # parent menu_save_options, variant
 capture profile_records_rebuild ${COV2VAR}/dl_battle_k3.bin 800CDEEC 8 args=s1,s2 # parent menu_save_options, variant
 capture profile_records_rebuild ${COV2VAR}/dl_car.bin 800CDEEC 8 args=s1,s2 # parent menu_save_options, variant
-capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_mode_set ${COV2VAR}/aiflags_mainmenu.bin 800DDFAC 8  # parent display_settings, variant
-capture player_mode_set ${COV2VAR}/dl_battle.bin 800DDFAC 8  # parent display_settings, variant
-capture player_mode_set ${COV2VAR}/dl_battle_k3.bin 800DDFAC 8  # parent display_settings, variant
-capture player_mode_set ${COV2VAR}/dl_car.bin 800DDFAC 8  # parent display_settings, variant
-capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 800DDFAC 8  # parent display_settings, cov2
-capture player_state_set ${COV2VAR}/aiflags_mainmenu.bin 800DDFAC 8  # parent display_settings, variant
-capture player_state_set ${COV2VAR}/dl_battle.bin 800DDFAC 8  # parent display_settings, variant
-capture player_state_set ${COV2VAR}/dl_battle_k3.bin 800DDFAC 8  # parent display_settings, variant
-capture player_state_set ${COV2VAR}/dl_car.bin 800DDFAC 8  # parent display_settings, variant
+capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_mode_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_mode_set ${COV2VAR}/aiflags_mainmenu.bin 800DDFAC 8  # parent prompt_box_open, variant
+capture player_mode_set ${COV2VAR}/dl_battle.bin 800DDFAC 8  # parent prompt_box_open, variant
+capture player_mode_set ${COV2VAR}/dl_battle_k3.bin 800DDFAC 8  # parent prompt_box_open, variant
+capture player_mode_set ${COV2VAR}/dl_car.bin 800DDFAC 8  # parent prompt_box_open, variant
+capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_state_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 800DDFAC 8  # parent prompt_box_open, cov2
+capture player_state_set ${COV2VAR}/aiflags_mainmenu.bin 800DDFAC 8  # parent prompt_box_open, variant
+capture player_state_set ${COV2VAR}/dl_battle.bin 800DDFAC 8  # parent prompt_box_open, variant
+capture player_state_set ${COV2VAR}/dl_battle_k3.bin 800DDFAC 8  # parent prompt_box_open, variant
+capture player_state_set ${COV2VAR}/dl_car.bin 800DDFAC 8  # parent prompt_box_open, variant
 capture sync_entry_register ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 800D6160 8  # parent music_start_selected, cov2
 capture sync_entry_register ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 800D6160 8  # parent music_start_selected, cov2
 capture sync_entry_register ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 800D6160 8  # parent music_start_selected, cov2
@@ -2830,30 +2830,30 @@ capture sound_handles_array_clear ${M64CTL}/fr_1500.bin 800F64D4 8  # parent res
 capture sound_handles_array_clear ${M64CTL}/fr_1800.bin 800F64D4 8  # parent results_screen_step, m64ctl
 capture sound_handles_array_clear ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800F2718 8  # parent unlocks_msg_update, cov2
 capture sound_handles_array_clear ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800F1210 8  # parent results_screen_mode_set, cov2
-capture display_settings ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
-capture display_settings ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
-capture display_settings ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
-capture display_settings ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
-capture display_settings ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
-capture display_settings ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
-capture display_settings ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
-capture display_settings ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
-capture display_settings ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
-capture display_settings ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
-capture display_settings ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
-capture display_settings ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
-capture display_settings ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
-capture display_settings ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
-capture display_settings ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
-capture display_settings ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
-capture display_settings ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
-capture display_settings ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
-capture display_settings ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
-capture display_settings ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
-capture display_settings ${COV2VAR}/aiflags_mainmenu.bin 800DE20C 8  # parent pak_error_box, variant, parent faults later
-capture display_settings ${COV2VAR}/dl_battle.bin 800DE20C 8  # parent pak_error_box, variant, parent faults later
-capture display_settings ${COV2VAR}/dl_battle_k3.bin 800DE20C 8  # parent pak_error_box, variant, parent faults later
-capture display_settings ${COV2VAR}/dl_car.bin 800DE20C 8  # parent pak_error_box, variant, parent faults later
+capture prompt_box_open ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
+capture prompt_box_open ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
+capture prompt_box_open ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
+capture prompt_box_open ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
+capture prompt_box_open ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
+capture prompt_box_open ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
+capture prompt_box_open ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
+capture prompt_box_open ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
+capture prompt_box_open ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
+capture prompt_box_open ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
+capture prompt_box_open ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_m64-modes_st_player1.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
+capture prompt_box_open ${ROOT}/game/tests/oracle/coverage/2/fixtures/st_states_battle_after.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
+capture prompt_box_open ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_cdown.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
+capture prompt_box_open ${ROOT}/game/tests/oracle/coverage/2/fixtures/su_r.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
+capture prompt_box_open ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
+capture prompt_box_open ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
+capture prompt_box_open ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
+capture prompt_box_open ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
+capture prompt_box_open ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
+capture prompt_box_open ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 800DE20C 8  # parent pak_error_box, cov2, parent faults later
+capture prompt_box_open ${COV2VAR}/aiflags_mainmenu.bin 800DE20C 8  # parent pak_error_box, variant, parent faults later
+capture prompt_box_open ${COV2VAR}/dl_battle.bin 800DE20C 8  # parent pak_error_box, variant, parent faults later
+capture prompt_box_open ${COV2VAR}/dl_battle_k3.bin 800DE20C 8  # parent pak_error_box, variant, parent faults later
+capture prompt_box_open ${COV2VAR}/dl_car.bin 800DE20C 8  # parent pak_error_box, variant, parent faults later
 capture heap_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/at_100.bin.gz 800E7D0C 8 args=t2,a1,a0 # parent heap_system_init, cov2
 capture heap_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire.bin.gz 800E7D0C 8 args=t2,a1,a0 # parent heap_system_init, cov2
 capture heap_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 800E7D0C 8 args=t2,a1,a0 # parent heap_system_init, cov2
@@ -3128,27 +3128,27 @@ capture coin_object_update ${M64CTL}/ai_live.bin 800B0868 8  # parent PhysicsObj
 capture coin_object_update ${M64CTL}/fr_1500.bin 800B0868 8  # parent PhysicsObjectList_Update, m64ctl
 capture debris_object_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 800B0868 8  # parent PhysicsObjectList_Update, cov2
 capture debris_object_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 800B0868 8  # parent PhysicsObjectList_Update, cov2
-capture func_8010E694 ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800B0868 8  # parent PhysicsObjectList_Update, cov2
-capture func_8010E694 ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 800B0868 8  # parent PhysicsObjectList_Update, cov2
-capture func_8010E694 ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800B0868 8  # parent PhysicsObjectList_Update, cov2
-capture func_8010E694 ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800B0868 8  # parent PhysicsObjectList_Update, cov2
-capture func_8010E694 ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 800B0868 8  # parent PhysicsObjectList_Update, cov2
-capture func_8010E694 ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 800B0868 8  # parent PhysicsObjectList_Update, cov2
-capture func_8010E694 ${COV2VAR}/dl_race_t1.bin 800B0868 8  # parent PhysicsObjectList_Update, variant
-capture func_8010E694 ${COV2VAR}/dl_title.bin 800B0868 8  # parent PhysicsObjectList_Update, variant
-capture func_8010E694 ${COV2VAR}/pakname_race.bin 800B0868 8  # parent PhysicsObjectList_Update, variant
-capture func_8010E694 ${COV2VAR}/rc_final.bin 800B0868 8  # parent PhysicsObjectList_Update, variant
-capture func_8010E694 ${COV2VAR}/rc_lastlap.bin 800B0868 8  # parent PhysicsObjectList_Update, variant
-capture func_8010E694 ${COV2VAR}/rc_unarmed.bin 800B0868 8  # parent PhysicsObjectList_Update, variant
-capture func_8010E694 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800B0868 8  # parent PhysicsObjectList_Update, fixture
-capture func_8010E694 ${ROOT}/game/frontend/fixtures/title.bin.gz 800B0868 8  # parent PhysicsObjectList_Update, fixture
-capture func_8010E694 ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800B0868 8  # parent PhysicsObjectList_Update, fixture
-capture func_8010E694 ${M64CTL}/ai_live.bin 800B0868 8  # parent PhysicsObjectList_Update, m64ctl
-capture func_8010E694 ${M64CTL}/fr_1500.bin 800B0868 8  # parent PhysicsObjectList_Update, m64ctl
-capture func_8010E694 ${M64CTL}/fr_1800.bin 800B0868 8  # parent PhysicsObjectList_Update, m64ctl
-capture func_8010E694 ${M64CTL}/fr_600.bin 800B0868 8  # parent PhysicsObjectList_Update, m64ctl
-capture func_8010E694 ${M64CTL}/full_a.bin 800B0868 8  # parent PhysicsObjectList_Update, m64ctl
-capture func_8010E694 ${M64CTL}/full_b.bin 800B0868 8  # parent PhysicsObjectList_Update, m64ctl
-capture func_8010E694 ${M64CTL}/rdram_menu.bin 800B0868 8  # parent PhysicsObjectList_Update, m64ctl
-capture func_8010E694 ${M64CTL}/rdram_new.bin 800B0868 8  # parent PhysicsObjectList_Update, m64ctl
-capture func_8010E694 ${M64CTL}/rdram_race.bin 800B0868 8  # parent PhysicsObjectList_Update, m64ctl
+capture object_rotate_by_velocity_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800B0868 8  # parent PhysicsObjectList_Update, cov2
+capture object_rotate_by_velocity_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 800B0868 8  # parent PhysicsObjectList_Update, cov2
+capture object_rotate_by_velocity_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800B0868 8  # parent PhysicsObjectList_Update, cov2
+capture object_rotate_by_velocity_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800B0868 8  # parent PhysicsObjectList_Update, cov2
+capture object_rotate_by_velocity_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_armed.bin.gz 800B0868 8  # parent PhysicsObjectList_Update, cov2
+capture object_rotate_by_velocity_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 800B0868 8  # parent PhysicsObjectList_Update, cov2
+capture object_rotate_by_velocity_update ${COV2VAR}/dl_race_t1.bin 800B0868 8  # parent PhysicsObjectList_Update, variant
+capture object_rotate_by_velocity_update ${COV2VAR}/dl_title.bin 800B0868 8  # parent PhysicsObjectList_Update, variant
+capture object_rotate_by_velocity_update ${COV2VAR}/pakname_race.bin 800B0868 8  # parent PhysicsObjectList_Update, variant
+capture object_rotate_by_velocity_update ${COV2VAR}/rc_final.bin 800B0868 8  # parent PhysicsObjectList_Update, variant
+capture object_rotate_by_velocity_update ${COV2VAR}/rc_lastlap.bin 800B0868 8  # parent PhysicsObjectList_Update, variant
+capture object_rotate_by_velocity_update ${COV2VAR}/rc_unarmed.bin 800B0868 8  # parent PhysicsObjectList_Update, variant
+capture object_rotate_by_velocity_update ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800B0868 8  # parent PhysicsObjectList_Update, fixture
+capture object_rotate_by_velocity_update ${ROOT}/game/frontend/fixtures/title.bin.gz 800B0868 8  # parent PhysicsObjectList_Update, fixture
+capture object_rotate_by_velocity_update ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800B0868 8  # parent PhysicsObjectList_Update, fixture
+capture object_rotate_by_velocity_update ${M64CTL}/ai_live.bin 800B0868 8  # parent PhysicsObjectList_Update, m64ctl
+capture object_rotate_by_velocity_update ${M64CTL}/fr_1500.bin 800B0868 8  # parent PhysicsObjectList_Update, m64ctl
+capture object_rotate_by_velocity_update ${M64CTL}/fr_1800.bin 800B0868 8  # parent PhysicsObjectList_Update, m64ctl
+capture object_rotate_by_velocity_update ${M64CTL}/fr_600.bin 800B0868 8  # parent PhysicsObjectList_Update, m64ctl
+capture object_rotate_by_velocity_update ${M64CTL}/full_a.bin 800B0868 8  # parent PhysicsObjectList_Update, m64ctl
+capture object_rotate_by_velocity_update ${M64CTL}/full_b.bin 800B0868 8  # parent PhysicsObjectList_Update, m64ctl
+capture object_rotate_by_velocity_update ${M64CTL}/rdram_menu.bin 800B0868 8  # parent PhysicsObjectList_Update, m64ctl
+capture object_rotate_by_velocity_update ${M64CTL}/rdram_new.bin 800B0868 8  # parent PhysicsObjectList_Update, m64ctl
+capture object_rotate_by_velocity_update ${M64CTL}/rdram_race.bin 800B0868 8  # parent PhysicsObjectList_Update, m64ctl

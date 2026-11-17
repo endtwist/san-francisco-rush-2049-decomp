@@ -19,7 +19,7 @@ void pp_object_activate(u32 arg0)
                 return;
             }
         (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
-        pp_call_v(0x800D52CCu, "i", "func_800D52CC", 1, pp_ai(arg0));
+        pp_call_v(0x800D52CCu, "i", "node_hook_noop", 1, pp_ai(arg0));
         if (pp_ld_s8(arg0 + 9 * 1u) != 0)
             {
                 pp_call_v(0x8009211Cu, "ii", "list_remove", 2, pp_ai(0x80146188u), pp_ai(arg0));

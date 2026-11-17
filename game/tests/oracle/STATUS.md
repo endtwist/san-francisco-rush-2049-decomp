@@ -50,7 +50,7 @@ Origin: mechanical translation of byte-matched C. Oracle verdicts (gate rules `d
 - `car_stats_display` -> `overrides/event_post.c`
 - `engine_rpm_calc` -> `overrides/engine_rpm_calc.c`
 - `tex_dl_image_get` -> `overrides/tex_dl_image_get.c`
-- `func_800D52CC` -> `overrides/func_800D52CC.c`
+- `node_hook_noop` -> `overrides/node_hook_noop.c`
 - `pointer_compare_thunk` -> `overrides/pointer_compare_thunk.c`
 - `pointer_offset_wrapper` -> `overrides/pointer_offset_wrapper.c`
 - `sign_extend_call` -> `overrides/sign_extend_call.c`
@@ -74,9 +74,9 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | ui_prim_depth_set | 0x8008A644 | 96 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | pak_is_disabled | 0x8008A6A4 | 44 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | sync_release_video | 0x8008A6D0 | 44 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_8008A6FC | 0x8008A6FC | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| pak_lock_init | 0x8008A6FC | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | pak_lock | 0x8008A704 | 112 | input | gen | PASS | V1 | 16/16 |  |  | - |  |  |
-| func_8008A774 | 0x8008A774 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| pak_lock_release | 0x8008A774 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | audio_queue_process | 0x8008A77C | 676 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | controller_rumble_thunk | 0x8008AA20 | 32 | input | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | dma_wait_complete | 0x8008AA40 | 420 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
@@ -92,16 +92,16 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | model_part_set | 0x8008B000 | 216 | render | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | model_transform_setup | 0x8008B0D8 | 404 | render | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | model_bounds_calc | 0x8008B26C | 72 | render | gen | PASS | V1 | 92/92 |  |  | - |  |  |
-| func_8008B2B4 | 0x8008B2B4 | 48 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| rand | 0x8008B2B4 | 48 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | rand_float_max | 0x8008B2E4 | 72 | unknown | gen | PASS | V1 | 32/32 |  |  | - |  |  |
 | mat3_scale | 0x8008B32C | 116 | unknown | gen | PASS | V1 | 55/55 |  |  | - |  |  |
 | scene_node_matrix_get | 0x8008B3A0 | 40 | unknown | gen | PASS | V1 | 8/8 |  |  | - |  |  |
 | vec3_length | 0x8008B3C8 | 44 | race | gen | PASS | V1 | 16/16 |  |  | - |  | 16/16 |
-| func_8008B3F4 | 0x8008B3F4 | 48 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| inv_sqrt_clamped | 0x8008B3F4 | 48 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | vec3_inv_len | 0x8008B424 | 80 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | vector_copy_scale | 0x8008B474 | 80 | math | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | vector_normalize_length | 0x8008B4C4 | 380 | math | gen | PASS | V1 | 16/16 |  |  | - |  |  |
-| func_8008B640 | 0x8008B640 | 92 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| scene_node_orient_place | 0x8008B640 | 92 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | physics_velocity_integrate_a | 0x8008B69C | 712 | physics | gen | PASS | V1 | 80/80 |  |  | - |  |  |
 | physics_velocity_integrate_b | 0x8008B964 | 288 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | physics_velocity_integrate_c | 0x8008BA84 | 264 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
@@ -110,12 +110,12 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | physics_velocity_integrate_f | 0x8008BD9C | 264 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | car_light_tex_select | 0x8008BEA4 | 464 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | poly_record_set | 0x8008C074 | 1232 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
-| func_8008C544 | 0x8008C544 | 156 | unknown | gen | PASS | V1 | 8/8 |  |  | - |  |  |
+| vec3_mul_mat3_signed | 0x8008C544 | 156 | unknown | gen | PASS | V1 | 8/8 |  |  | - |  |  |
 | atanf_poly | 0x8008C5E0 | 160 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | atanf_pos | 0x8008C680 | 160 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | atanf | 0x8008C720 | 72 | unknown | gen | PASS | V1 | 17/17 |  |  | - |  |  |
 | atan2f | 0x8008C768 | 268 | unknown | gen | PASS | V1 | 25/25 |  |  | - |  |  |
-| func_8008C874 | 0x8008C874 | 16 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| record_set_flag_8000 | 0x8008C874 | 16 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_8008D084 | 0x8008D084 | 20 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_8008D098 | 0x8008D098 | 24 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_8008D0B0 | 0x8008D0B0 | 16 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
@@ -126,7 +126,7 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | scene_node_tex_set | 0x8008D870 | 104 | render | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | matrix_scale_apply | 0x8008D8D8 | 100 | render | gen | PASS | V1 | 90/90 |  |  | - |  |  |
 | scene_node_color_set | 0x8008E06C | 44 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
-| func_8008E098 | 0x8008E098 | 32 | math | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| vec3_length_xyz | 0x8008E098 | 32 | math | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | vec3_normalize | 0x8008E0B8 | 140 | math | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | scene_node_last_sibling | 0x8008E144 | 88 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | render_mode_select | 0x8008E19C | 208 | frontend | gen | PASS | V1 | 16/16 |  |  | - |  |  |
@@ -160,11 +160,11 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | snd_node_alloc | 0x80092278 | 232 | camera | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | entity_flags_apply | 0x80092360 | 292 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | car_vis_flag_clear | 0x80092484 | 112 | unknown | gen | PASS | V1 | 17/17 |  |  | - |  |  |
-| func_80092B80 | 0x80092B80 | 72 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
-| func_80092BC8 | 0x80092BC8 | 44 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| car_model_texture_get | 0x80092B80 | 72 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| scene_node_color2_set | 0x80092BC8 | 44 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_80092BF4 | 0x80092BF4 | 100 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | entity_name_copy | 0x80092C58 | 296 | unknown | gen | PASS | V1 | 29/29 |  |  | - |  |  |
-| func_80092D80 | 0x80092D80 | 76 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| res_slot_loaded_get | 0x80092D80 | 76 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | strncpy | 0x80092DCC | 96 | unknown | gen | PASS | V1 | 20/20 |  |  | - |  |  |
 | string_copy_format | 0x80092E2C | 436 | game_loop | gen | PASS | V1 | 22/22 |  |  | - |  |  |
 | car_parts_color_set | 0x80092FE0 | 188 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
@@ -187,7 +187,7 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | strncmp | 0x800950AC | 116 | audio | gen | PASS | V1 | 74/74 |  |  | - |  |  |
 | validate_and_call | 0x80095120 | 52 | game_loop | gen | PASS | V1 | 74/74 |  |  | - |  |  |
 | sound_volume_helper | 0x80095154 | 68 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_80095198 | 0x80095198 | 72 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| clock_deadline_passed | 0x80095198 | 72 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | draw_sprites | 0x8009539C | 24 | render | gen | PASS | V1 | 122/122 |  |  | - |  |  |
 | func_800953B4 | 0x800953B4 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800953BC | 0x800953BC | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
@@ -200,14 +200,14 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | func_8009591C | 0x8009591C | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | audio_pitch_adjust | 0x800959DC | 72 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_80095CE8 | 0x80095CE8 | 12 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_80095CF4 | 0x80095CF4 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_80095CFC | 0x80095CFC | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| heap_lock_take | 0x80095CF4 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| heap_lock_release | 0x80095CFC | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_80095EB8 | 0x80095EB8 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | heap_poison | 0x80095EC0 | 52 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | heap_block_find | 0x80095EF4 | 152 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | heap_find | 0x80095F8C | 76 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | audio_reverb_update | 0x80095FD8 | 244 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
-| func_800960CC | 0x800960CC | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| heap_free_with_lock | 0x800960CC | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | audio_effect_process | 0x800960D4 | 92 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | music_stop | 0x80096238 | 80 | audio | gen | PASS | V1 | 11/11 |  |  | - |  |  |
 | res_debug_hook | 0x80096288 | 16 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
@@ -216,7 +216,7 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | display_list_alloc | 0x8009638C | 92 | render | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | display_list_traverse | 0x800963E8 | 468 | render | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | entity_render_mode | 0x800965BC | 284 | render | gen | PASS | V1 | 5/5 |  |  | - |  |  |
-| func_800966D8 | 0x800966D8 | 92 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| dl_vtx_records_mark | 0x800966D8 | 92 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | entity_cull_check | 0x80096A00 | 256 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | res_chunk_find | 0x80096B00 | 92 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | lookup_with_output | 0x80096B5C | 96 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
@@ -227,7 +227,7 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | res_slot_type_init | 0x800972C4 | 88 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | audio_buffer_sync | 0x8009731C | 104 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | audio_helper | 0x80097384 | 228 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
-| func_80097468 | 0x80097468 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| heap_resolve_arg | 0x80097468 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | audio_dma_sync | 0x80097470 | 124 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | audio_task_complete | 0x800974EC | 416 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_8009768C | 0x8009768C | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
@@ -247,7 +247,7 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | camera_update_b | 0x80098620 | 144 | camera | gen | PASS | V1 | 116/116 |  |  | - |  |  |
 | pointer_offset8_call | 0x800986B0 | 36 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800986D4 | 0x800986D4 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_800986DC | 0x800986DC | 52 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| clock_elapsed_scaled | 0x800986DC | 52 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | snd_priority_calc | 0x80098710 | 216 | modes | gen | PASS | V1 | 116/116 |  |  | - |  |  |
 | entity_state_check | 0x800987E8 | 120 | game_loop | gen | PASS | V1 | 44/44 |  |  | - |  |  |
 | func_80098860 | 0x80098860 | 12 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
@@ -305,12 +305,12 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | func_800A35EC | 0x800A35EC | 12 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | pak_state_byte5_get | 0x800A35F8 | 36 | unknown | gen | PASS | V1 | 5/5 |  |  | - |  |  |
 | pak_present_get | 0x800A361C | 36 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_800A370C | 0x800A370C | 16 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| list_head_clear | 0x800A370C | 16 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800A371C | 0x800A371C | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | pak_insert_poll | 0x800A43FC | 212 | unknown | gen | PASS | V1 | 6/6 |  |  | - |  |  |
 | func_800A44D0 | 0x800A44D0 | 12 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800A44DC | 0x800A44DC | 12 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_800A44E8 | 0x800A44E8 | 32 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| list_head_init | 0x800A44E8 | 32 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | strstr | 0x800A464C | 128 | unknown | gen | PASS | V1 | 52/52 |  |  | - |  |  |
 | func_800A46CC | 0x800A46CC | 112 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | strcpy | 0x800A473C | 52 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
@@ -330,13 +330,13 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | func_800A5014 | 0x800A5014 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | lang_update | 0x800A510C | 76 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | lang_init | 0x800A5158 | 128 | physics | gen | PASS | V1 | 10/10 |  |  | - |  |  |
-| func_800A51D8 | 0x800A51D8 | 8 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| heap_resolve_arg_compact | 0x800A51D8 | 8 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | car_damage_visual | 0x800A51E0 | 680 | physics | gen | PASS | V1 | 10/10 |  |  | - |  |  |
 | hud_obj_pool_init | 0x800A5488 | 116 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | func_800A54FC | 0x800A54FC | 28 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800A5518 | 0x800A5518 | 36 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800A553C | 0x800A553C | 36 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_800A5560 | 0x800A5560 | 28 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| fill_color_set | 0x800A5560 | 28 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | tanf | 0x800A557C | 456 | unknown | gen | PASS | V1 | 32/32 |  |  | - |  |  |
 | exhaust_smoke_effect | 0x800A5744 | 452 | effects | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | scene_reset | 0x800A5B3C | 116 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
@@ -353,7 +353,7 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | func_800A7884 | 0x800A7884 | 44 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800A78B0 | 0x800A78B0 | 12 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | prim_alloc | 0x800A78BC | 252 | unknown | gen | PASS | V1 | 60/60 |  |  | - |  |  |
-| func_800A79B8 | 0x800A79B8 | 36 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| scene_node_fields_1a_1c_set | 0x800A79B8 | 36 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800A79DC | 0x800A79DC | 24 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | car_mass_set | 0x800A7AE4 | 276 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | scene_parent_find | 0x800A7BF8 | 164 | physics | gen | PASS | V1 | 52/52 |  |  | - |  |  |
@@ -391,16 +391,16 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | road_tables_init | 0x800AB638 | 212 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | engine_rpm_calc | 0x800AB70C | 68 | physics | override | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | movcoll_body_set | 0x800AB750 | 128 | objects | gen | PASS | V1 | 88/88 |  |  | - |  |  |
-| func_800AB7D0 | 0x800AB7D0 | 8 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| sound_node_state_assign | 0x800AB7D0 | 8 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | engine_torque_calc | 0x800AB7D8 | 896 | physics | gen | PASS | V1 | 96/96 |  |  | - |  |  |
-| func_800ABB58 | 0x800ABB58 | 120 | physics | gen | PASS | V1 | 48/48 |  |  | - |  |  |
+| model_record_f10_get | 0x800ABB58 | 120 | physics | gen | PASS | V1 | 48/48 |  |  | - |  |  |
 | transmission_shift | 0x800ABBD0 | 248 | physics | gen | PASS | V1 | 50/50 |  |  | - |  |  |
 | transmission_ratio_get | 0x800ABCC8 | 1808 | physics | gen | PASS | V1 | 50/50 |  |  | - |  |  |
-| func_800AC660 | 0x800AC660 | 8 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| scene_node_flags_get | 0x800AC660 | 8 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | resource_slot_get | 0x800AC820 | 32 | memory_res | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | slot_deactivate | 0x800AC840 | 88 | game_loop | gen | PASS | V1 | 48/48 |  |  | - |  |  |
 | player_state_get | 0x800AC898 | 60 | game_loop | gen | PASS | V1 | 2/2 |  |  | - |  |  |
-| func_800AC8D4 | 0x800AC8D4 | 232 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| car_part_slots_init | 0x800AC8D4 | 232 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | trk_grid_descend | 0x800AC9BC | 224 | track | gen | UNTESTED | V0 |  |  |  |  |  |  |
 | coll_quad_find | 0x800ACA9C | 216 | track | gen | UNTESTED | V0 |  |  |  |  |  |  |
 | vector_diff_process | 0x800ACB74 | 80 | track | gen | PASS | V1 | 112/112 |  |  | - |  |  |
@@ -424,13 +424,13 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | skid_quad_init | 0x800AF8C0 | 452 | effects | gen | PASS | V1 | 40/40 |  |  | - |  |  |
 | pool_node_remove | 0x800AFA84 | 164 | objects | gen | PASS | V1 | 105/105 |  |  | - |  |  |
 | func_800AFB28 | 0x800AFB28 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_800AFB30 | 0x800AFB30 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| skid_mark_alloc | 0x800AFB30 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | save_validate | 0x800AFB38 | 540 | modes | gen | PASS | V1 | 32/32 |  |  | - |  |  |
-| func_800AFD54 | 0x800AFD54 | 8 | modes | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| skid_tire_update | 0x800AFD54 | 8 | modes | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | cpak_init | 0x800AFD5C | 1060 | modes | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | pool_linked_list_init | 0x800B04D0 | 128 | memory_res | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | struct_fields_init | 0x800B0550 | 48 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_800B0580 | 0x800B0580 | 152 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| poly_pool_reset | 0x800B0580 | 152 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | func_800B0618 | 0x800B0618 | 84 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | audio_voice_set | 0x800B066C | 508 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | PhysicsObjectList_Update | 0x800B0868 | 116 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
@@ -438,9 +438,9 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | func_800B08E4 | 0x800B08E4 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800B08EC | 0x800B08EC | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800B08F4 | 0x800B08F4 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_800B08FC | 0x800B08FC | 396 | audio | gen | PASS | V1 | 32/32 |  |  | - |  |  |
+| car_anim_slot_init | 0x800B08FC | 396 | audio | gen | PASS | V1 | 32/32 |  |  | - |  |  |
 | car_trail_slot_init | 0x800B0A88 | 448 | audio | gen | PASS | V1 | 32/32 |  |  | - |  |  |
-| func_800B0F60 | 0x800B0F60 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| scene_node_sound_set | 0x800B0F60 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | sound_bank_load | 0x800B0F68 | 364 | audio | gen | PASS | V1 | 59/59 |  |  | - |  |  |
 | func_800B1F28 | 0x800B1F28 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | car_slots_draw | 0x800B1F30 | 220 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
@@ -476,12 +476,12 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | func_800B45B4 | 0x800B45B4 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | sound_handles_clear | 0x800B45BC | 176 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | format_string_parse | 0x800B466C | 180 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
-| func_800B4720 | 0x800B4720 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_800B4728 | 0x800B4728 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_800B4730 | 0x800B4730 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_800B4AE8 | 0x800B4AE8 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_800B4AF0 | 0x800B4AF0 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_800B4AF8 | 0x800B4AF8 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| profile_option_primary_set | 0x800B4720 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| profile_option_secondary_set | 0x800B4728 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| profile_option_fallback_set | 0x800B4730 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| profile_option_primary_get | 0x800B4AE8 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| profile_option_secondary_get | 0x800B4AF0 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| profile_option_fallback_get | 0x800B4AF8 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | profile_track_option_get | 0x800B4B00 | 148 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | reverb_setup | 0x800B4B94 | 528 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | profile_options_sync | 0x800B4DA4 | 196 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
@@ -521,10 +521,10 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | particle_velocity_set | 0x800B82C8 | 164 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | func_800B836C | 0x800B836C | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800B8810 | 0x800B8810 | 16 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_800B90F8 | 0x800B90F8 | 52 | physics | gen | PASS | V1 | 10/10 |  |  | - |  |  |
+| player_xform_table_clear | 0x800B90F8 | 52 | physics | gen | PASS | V1 | 10/10 |  |  | - |  |  |
 | track_data_release | 0x800B912C | 104 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | physics_collision_test | 0x800B9194 | 240 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_800B9284 | 0x800B9284 | 136 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| track_point_list_advance | 0x800B9284 | 136 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800B930C | 0x800B930C | 44 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | path_section_next | 0x800B9338 | 112 | physics | gen | PASS | V1 | 128/128 |  |  | - |  |  |
 | road_node_walk_check | 0x800B98D8 | 308 | multiplayer | gen | PASS | V1 | 16/16 |  |  | - |  |  |
@@ -539,7 +539,7 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | audio_effect_remove | 0x800BAD58 | 136 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | audio_dsp_process | 0x800BADE0 | 388 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | mode_flags_clear | 0x800BAF64 | 44 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_800BAF90 | 0x800BAF90 | 8 | memory_res | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| heap_free_bytes_sum | 0x800BAF90 | 8 | memory_res | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | audio_output_setup | 0x800BAF98 | 148 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | car_model_slot_init | 0x800BB02C | 276 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | camera_reset | 0x800BB69C | 344 | camera | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
@@ -557,7 +557,7 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | camera_shake_start | 0x800BDAA8 | 744 | camera | gen | PASS | V1 | 3/3 |  |  | - |  |  |
 | vec2_normalize | 0x800BDD90 | 108 | camera | gen | PASS | V1 | 32/32 |  |  | - |  |  |
 | camera_shake_update | 0x800BDDFC | 180 | camera | gen | PASS | V1 | 32/32 |  |  | - |  |  |
-| func_800BDEB0 | 0x800BDEB0 | 12 | camera | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| text_gap_get | 0x800BDEB0 | 12 | camera | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | camera_zoom_fov | 0x800BDEBC | 444 | camera | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | camera_cinematic_mode | 0x800BE4B4 | 60 | camera | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | text_strcat | 0x800BE4F0 | 436 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
@@ -571,7 +571,7 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | func_800BEA6C | 0x800BEA6C | 52 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | race_setup_2 | 0x800BEAA0 | 908 | race | gen | PASS | V1 | 64/64 |  |  | - |  |  |
 | camera_blend_between | 0x800BEE2C | 496 | camera | gen | PASS | V1 | 21/21 |  |  | - |  |  |
-| func_800BF01C | 0x800BF01C | 8 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| voice_slot_hook_noop | 0x800BF01C | 8 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | results_screen_update | 0x800BF024 | 128 | frontend | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | results_time_display | 0x800BF0A4 | 164 | render | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | leaderboard_update | 0x800BF148 | 128 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
@@ -587,7 +587,7 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | movcoll_translate | 0x800C0294 | 568 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | mat3_transpose | 0x800C0828 | 52 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | camera_build_view_matrix | 0x800C085C | 612 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_800C15FC | 0x800C15FC | 8 | camera | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| scene_node_model_id_set | 0x800C15FC | 8 | camera | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | camera_process_input | 0x800C1604 | 1020 | camera | gen | PASS | V1 | 48/48 |  |  | - |  |  |
 | camera_scene_dir_get | 0x800C1A00 | 352 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | stunt_award | 0x800C1B60 | 1188 | modes | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
@@ -604,11 +604,11 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | func_800C360C | 0x800C360C | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | effect_system_init | 0x800C3614 | 140 | effects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | phys_contact_apply | 0x800C36A0 | 1072 | unknown | gen | PASS | V1 | 12/12 |  |  | - |  |  |
-| func_800C4078 | 0x800C4078 | 112 | unknown | gen | PASS | V1 | 10/10 |  |  | - |  |  |
+| car_path_point_from_section | 0x800C4078 | 112 | unknown | gen | PASS | V1 | 10/10 |  |  | - |  |  |
 | mat3_rot02 | 0x800C40E8 | 152 | unknown | gen | PASS | V1 | 23/23 |  |  | - |  |  |
 | matrix_heading | 0x800C4180 | 128 | unknown | gen | PASS | V1 | 23/23 |  |  | - |  |  |
 | camera_trigger_check | 0x800C4200 | 1232 | camera | gen | PASS | V1 | 23/23 |  |  | - |  |  |
-| func_800C4C9C | 0x800C4C9C | 92 | unknown | gen | PASS | V1 | 21/21 |  |  | - |  |  |
+| car_route_marker_init | 0x800C4C9C | 92 | unknown | gen | PASS | V1 | 21/21 |  |  | - |  |  |
 | path_nearest_point_set | 0x800C4CF8 | 624 | unknown | gen | PASS | V1 | 21/21 |  |  | - |  |  |
 | car_respawn_start | 0x800C54F0 | 244 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | effect_cleanup | 0x800C55E4 | 96 | effects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
@@ -699,7 +699,7 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | steer_constants | 0x800D0894 | 80 | unknown | gen | PASS | V1 | 24/24 |  |  | - |  |  |
 | track_preview_handler | 0x800D08E4 | 260 | track | gen | PASS | V1 | 64/64 |  |  | - |  |  |
 | tire_desc_copy | 0x800D09E8 | 52 | track | gen | PASS | V1 | 64/64 |  |  | - |  |  |
-| func_800D0A1C | 0x800D0A1C | 24 | track | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| traction_type_factor_get | 0x800D0A1C | 24 | track | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | antispin_gain_get | 0x800D0A34 | 108 | track | gen | PASS | V1 | 24/24 |  |  | - |  |  |
 | tire_slip_factor_get | 0x800D0AA0 | 116 | track | gen | PASS | V1 | 24/24 |  |  | - |  |  |
 | car_mass_scale_calc | 0x800D0B14 | 140 | track | gen | PASS | V1 | 24/24 |  |  | - |  |  |
@@ -732,9 +732,9 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | car_reckon_snapshot | 0x800D4DFC | 248 | unknown | gen | PASS | V1 | 64/64 |  |  | - |  |  |
 | battle_mode_setup | 0x800D4EF4 | 348 | battle | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | players_race_update | 0x800D5050 | 148 | race | gen | PASS | V1 | 15/15 |  |  | - |  |  |
-| func_800D50E4 | 0x800D50E4 | 40 | race | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| rand_r | 0x800D50E4 | 40 | race | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800D52C4 | 0x800D52C4 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_800D52CC | 0x800D52CC | 8 | input | override | PASS | V1 | 20/20 |  |  | - |  |  |
+| node_hook_noop | 0x800D52CC | 8 | input | override | PASS | V1 | 20/20 |  |  | - |  |  |
 | object_activate | 0x800D52D4 | 152 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800D536C | 0x800D536C | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | snd_listeners_free | 0x800D5374 | 328 | input | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
@@ -755,9 +755,9 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | func_800D6690 | 0x800D6690 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | credits_scroll | 0x800D67C0 | 332 | game_loop | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | func_800D690C | 0x800D690C | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_800D6E00 | 0x800D6E00 | 116 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| snd_cmd_music_fade_post | 0x800D6E00 | 116 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | func_800D6E74 | 0x800D6E74 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_800D8154 | 0x800D8154 | 24 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| mainui_column_enabled | 0x800D8154 | 24 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800DA0B4 | 0x800DA0B4 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800DABCC | 0x800DABCC | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800DABD4 | 0x800DABD4 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
@@ -775,15 +775,15 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | func_800DC994 | 0x800DC994 | 8 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800DCCD0 | 0x800DCCD0 | 8 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800DCCD8 | 0x800DCCD8 | 8 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_800DCCE0 | 0x800DCCE0 | 112 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| prompt_box_mark_done | 0x800DCCE0 | 112 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800DCD50 | 0x800DCD50 | 8 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_800DCD58 | 0x800DCD58 | 156 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| prompt_box_toggle_enable | 0x800DCD58 | 156 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800DD0A8 | 0x800DD0A8 | 8 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800DD0B0 | 0x800DD0B0 | 8 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800DD0B8 | 0x800DD0B8 | 8 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800DD44C | 0x800DD44C | 8 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800DD454 | 0x800DD454 | 8 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_800DD45C | 0x800DD45C | 80 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| prompt_box_mode_clear | 0x800DD45C | 80 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | in_stick_dpad_get | 0x800DDEA4 | 132 | unknown | gen | PASS | V1 | 64/64 |  |  | - |  |  |
 | in_any_enable_get | 0x800DDF28 | 132 | unknown | gen | PASS | V1 | 64/64 |  |  | - |  |  |
 | display_settings | 0x800DDFAC | 608 | render | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
@@ -807,7 +807,7 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | car_physics_pipeline | 0x800E2A64 | 96 | objects | gen | UNTESTED | V0 |  |  |  |  |  |  |
 | whatslips | 0x800E2AC4 | 428 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | transmission | 0x800E2C70 | 80 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
-| func_800E2CC0 | 0x800E2CC0 | 88 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| interp | 0x800E2CC0 | 88 | physics | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | enginetorque | 0x800E2D18 | 488 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | engine | 0x800E2F00 | 428 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | downshift | 0x800E30AC | 72 | physics | gen | PASS | V1 | 16/16 |  |  | - |  |  |
@@ -831,7 +831,7 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | car_steer_input | 0x800E627C | 484 | input | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | car_pedal_input | 0x800E6460 | 956 | input | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | car_controls | 0x800E681C | 716 | input | gen | PASS | V1 | 16/16 |  |  | - |  |  |
-| func_800E6AE8 | 0x800E6AE8 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| car_manual_gear_update | 0x800E6AE8 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800E6AF0 | 0x800E6AF0 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800E7030 | 0x800E7030 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | pad_init | 0x800E7710 | 248 | unknown | gen | PASS | V1 | 2/2 |  |  | - |  |  |
@@ -841,7 +841,7 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | func_800E79F8 | 0x800E79F8 | 160 | memory_res | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | heap_init | 0x800E7B44 | 232 | audio | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | func_800E7C2C | 0x800E7C2C | 216 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_800E7D04 | 0x800E7D04 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| heap_region_init | 0x800E7D04 | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | heap_system_init | 0x800E7D0C | 196 | audio | gen | PASS | V1 | 14/14 |  |  | - |  |  |
 | race_all_finished_check | 0x800E7DD0 | 464 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800E8CB0 | 0x800E8CB0 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
@@ -913,14 +913,14 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | func_800F874C | 0x800F874C | 8 | audio | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800F8B68 | 0x800F8B68 | 8 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | camera_race_setup | 0x800F8D9C | 244 | camera | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_800F8E90 | 0x800F8E90 | 56 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| view_vec_clear | 0x800F8E90 | 56 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | race_check_checkpoints | 0x800F8EC8 | 1024 | race | gen | PASS | V1 | 10/10 |  |  | - |  | 10/10 |
 | map_range_clamped | 0x800F92C8 | 208 | objects | gen | PASS | V1 | 91/91 |  |  | - |  |  |
 | func_800F9398 | 0x800F9398 | 8 | objects | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | race_drone_catchup | 0x800F93A0 | 5652 | objects | gen | UNTESTED | V0 |  |  |  |  |  |  |
 | init_steady_move_cam | 0x800FAD50 | 144 | unknown | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | render_post_process | 0x800FADE0 | 260 | render | gen | PASS | V1 | 3/3 |  |  | - |  |  |
-| func_800FAEE4 | 0x800FAEE4 | 108 | unknown | gen | PASS | V1 | 3/3 |  |  | - |  |  |
+| view_float_tables_reset | 0x800FAEE4 | 108 | unknown | gen | PASS | V1 | 3/3 |  |  | - |  |  |
 | func_800FAF50 | 0x800FAF50 | 28 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | vsync_wait | 0x800FB234 | 148 | game_loop | gen | PASS | V1 | 3/3 |  |  | - |  |  |
 | game_state_check_handler | 0x800FBBFC | 52 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
@@ -930,7 +930,7 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | race_go_reset | 0x800FBE60 | 120 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | race_time_limit | 0x800FBED8 | 84 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | race_countdown | 0x800FBF2C | 92 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_800FC9F8 | 0x800FC9F8 | 1016 | frontend | gen | PASS | V1 | 16/16 |  |  | - |  |  |
+| screen_point_lists_scroll | 0x800FC9F8 | 1016 | frontend | gen | PASS | V1 | 16/16 |  |  | - |  |  |
 | func_800FCDF0 | 0x800FCDF0 | 8 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800FD00C | 0x800FD00C | 8 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | func_800FD014 | 0x800FD014 | 8 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
@@ -975,19 +975,19 @@ diffs = identical/total differentials over all gating sources; ROM B = compared 
 | steering_apply | 0x8010C6C8 | 260 | game_loop | gen | PASS | V1 | 44/44 |  |  | - |  |  |
 | target_overlap_none | 0x8010C7CC | 40 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | battle_mine_trigger | 0x8010C7F4 | 384 | battle | gen | PASS | V1 | 2/2 |  |  | - |  |  |
-| func_8010D85C | 0x8010D85C | 368 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| track_prop_sound_init | 0x8010D85C | 368 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | target_knockdown_start | 0x8010D9CC | 300 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_8010DAF8 | 0x8010DAF8 | 192 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_8010DBB8 | 0x8010DBB8 | 324 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_8010DF90 | 0x8010DF90 | 364 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| target_hit_stationary_start | 0x8010DAF8 | 192 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| target_hit_turn_start | 0x8010DBB8 | 324 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| target_pickup_collect | 0x8010DF90 | 364 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | coin_object_update | 0x8010E0FC | 1000 | ai | gen | PASS | V1 | 80/80 |  |  | - |  |  |
 | debris_object_update | 0x8010E4E4 | 432 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_8010E694 | 0x8010E694 | 152 | ai | gen | PASS | V1 | 11/11 |  |  | - |  |  |
+| object_rotate_by_velocity_update | 0x8010E694 | 152 | ai | gen | PASS | V1 | 11/11 |  |  | - |  |  |
 | target_visual_start | 0x8010E72C | 252 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_8010E828 | 0x8010E828 | 140 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| object_rotate_countdown_update | 0x8010E828 | 140 | ai | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | sync_acquire_menu | 0x8010FBB4 | 44 | frontend | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_8010FC60 | 0x8010FC60 | 16 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
-| func_8010FC70 | 0x8010FC70 | 16 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| audio_frame_callback_set | 0x8010FC60 | 16 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
+| audio_frame_callback_clear | 0x8010FC70 | 16 | unknown | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | resource_alloc_init | 0x8010FC80 | 64 | memory_res | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | synced_model_render | 0x8010FCC0 | 92 | render | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |
 | struct_init_and_call | 0x8010FD1C | 68 | game_loop | gen | UNTESTED | V0 | 0/0 |  |  |  |  |  |

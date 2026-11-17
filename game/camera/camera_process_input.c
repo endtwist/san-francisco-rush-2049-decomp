@@ -8,7 +8,7 @@
 #include "pp_rt.h"
 
 static void pp_anim_path_reset(s32 idx, u32 cam);
-static void pp_func_800C15FC(s32 slot, u16 v);
+static void pp_scene_node_model_id_set(s32 slot, u16 v);
 void pp_camera_process_input(u32 cam);
 
 static /* camera_build_view_matrix @ 0x800C085C: mechanically ported by port.py */
@@ -58,8 +58,8 @@ void pp_anim_path_reset(s32 idx, u32 cam)
     }
 }
 
-static /* func_800C15FC @ 0x800C15FC: mechanically ported by port.py */
-void pp_func_800C15FC(s32 slot, u16 v)
+static /* scene_node_model_id_set @ 0x800C15FC: mechanically ported by port.py */
+void pp_scene_node_model_id_set(s32 slot, u16 v)
 {
     {
         u32 base;
@@ -164,7 +164,7 @@ void pp_camera_process_input(u32 cam)
                                 pp_st_s32(sc + 16 /*CamScene.flags*/, pp_ld_s32(sc + 16 /*CamScene.flags*/) | 2098176);
                                 if (!(pp_ld_s32(sc + 16 /*CamScene.flags*/) & 32768))
                                     {
-                                        pp_func_800C15FC(pp_ld_s16(cam + 14 /*Camera.slot*/), pp_ld_u16(0x80142A7Au));
+                                        pp_scene_node_model_id_set(pp_ld_s16(cam + 14 /*Camera.slot*/), pp_ld_u16(0x80142A7Au));
                                     }
                             }
                         node = pp_call_i(0x80090284u, "", "effect_node_alloc", 0);

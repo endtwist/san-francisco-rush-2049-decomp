@@ -7,11 +7,11 @@
  * Hand fixes go in game/memory/heap_compact.c (see docs/058). */
 #include "pp_rt.h"
 
-static u32 pp_func_800A51D8(u32 heap);
+static u32 pp_heap_resolve_arg_compact(u32 heap);
 void pp_heap_compact(u32 hint);
 
-static /* func_800A51D8 @ 0x800A51D8: mechanically ported by port.py */
-u32 pp_func_800A51D8(u32 heap)
+static /* heap_resolve_arg_compact @ 0x800A51D8: mechanically ported by port.py */
+u32 pp_heap_resolve_arg_compact(u32 heap)
 {
     {
         if (heap)
@@ -35,7 +35,7 @@ void pp_heap_compact(u32 hint)
         u32 size;
         u32 difference;
         (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
-        heap = pp_func_800A51D8(hint);
+        heap = pp_heap_resolve_arg_compact(hint);
         block = pp_ld_u32(heap + 8 /*Heap.first*/);
         while (block != 0)
             {

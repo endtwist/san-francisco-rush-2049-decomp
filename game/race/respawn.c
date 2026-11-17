@@ -286,7 +286,7 @@ void race_respawn_place(u32 car)
             }
             pp_st_s32(o_node, route);
             pp_st_s32(o_idx, bi);
-            pp_call_v(0x800C4C9Cu, "ii", "func_800C4C9C", 2, pp_ai(car), pp_ai((u32)(s32)(s16)bi));
+            pp_call_v(0x800C4C9Cu, "ii", "car_route_marker_init", 2, pp_ai(car), pp_ai((u32)(s32)(s16)bi));
         }
 
         /* walk forward along the road from (node, idx) by the settle distance */

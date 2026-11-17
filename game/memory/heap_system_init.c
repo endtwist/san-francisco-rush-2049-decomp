@@ -9,7 +9,7 @@
 
 static u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag);
 static void pp_heap_init(u32 heap, u16 count, u16 a);
-static void pp_func_800E7D04(void);
+static void pp_heap_region_init(void);
 void pp_heap_system_init(u16 count, u16 a);
 
 /* NOTE: static local D_80116488 mapped to its address */
@@ -104,8 +104,8 @@ void pp_heap_init(u32 heap, u16 count, u16 a)
     }
 }
 
-static /* func_800E7D04 @ 0x800E7D04: mechanically ported by port.py */
-void pp_func_800E7D04(void)
+static /* heap_region_init @ 0x800E7D04: mechanically ported by port.py */
+void pp_heap_region_init(void)
 {
     {
         u32 h;
@@ -129,7 +129,7 @@ void pp_heap_system_init(u16 count, u16 a)
                 pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(0x80152770u), pp_ai(0x801527A0u), pp_ai(1));
                 (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
             }
-        pp_func_800E7D04();
+        pp_heap_region_init();
         pp_heap_init(pp_ld_u32(0x801527C8u), count, a);
     }
 }

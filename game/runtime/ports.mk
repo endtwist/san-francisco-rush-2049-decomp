@@ -22,7 +22,7 @@ PP_PROD_SRCS := \
   render/model_part_set.c \
   render/scene_node_show.c \
   render/visual_show_set.c \
-  math/func_8008B2B4.c \
+  math/rand.c \
   math/rand_float_max.c \
   math/mat3_scale.c \
   render/scene_node_matrix_get.c \
@@ -30,7 +30,7 @@ PP_PROD_SRCS := \
   math/vec3_inv_len.c \
   math/vector_copy_scale.c \
   math/vector_normalize_length.c \
-  render/func_8008B640.c \
+  render/scene_node_orient_place.c \
   physics/physics_velocity_integrate_a.c \
   physics/physics_velocity_integrate_b.c \
   physics/physics_velocity_integrate_c.c \
@@ -39,12 +39,12 @@ PP_PROD_SRCS := \
   physics/physics_velocity_integrate_f.c \
   render/car_light_tex_select.c \
   render/poly_record_set.c \
-  math/func_8008C544.c \
+  math/vec3_mul_mat3_signed.c \
   math/atanf_poly.c \
   math/atanf_pos.c \
   math/atanf.c \
   math/atan2f.c \
-  render/func_8008C874.c \
+  render/record_set_flag_8000.c \
   render/poly_record_free.c \
   math/math_utility.c \
   render/scene_node_pose_set.c \
@@ -80,10 +80,10 @@ PP_PROD_SRCS := \
   audio/snd_node_alloc.c \
   audio/snd_play.c \
   render/car_vis_flag_clear.c \
-  render/func_80092B80.c \
-  render/func_80092BC8.c \
+  render/car_model_texture_get.c \
+  render/scene_node_color2_set.c \
   libc/bsearch.c \
-  memory/func_80092D80.c \
+  memory/res_slot_loaded_get.c \
   libc/strncpy.c \
   frontend/string_copy_format.c \
   render/car_parts_color_set.c \
@@ -117,7 +117,7 @@ PP_PROD_SRCS := \
   memory/res_slot_activate.c \
   render/display_list_traverse.c \
   memory/res_models_mirror_apply.c \
-  render/func_800966D8.c \
+  render/dl_vtx_records_mark.c \
   objects/entity_cull_check.c \
   memory/res_chunk_find.c \
   memory/lookup_with_output.c \
@@ -185,7 +185,7 @@ PP_PROD_SRCS := \
   frontend/lang_init.c \
   memory/heap_compact.c \
   hud/hud_obj_pool_init.c \
-  libc/func_800A5560.c \
+  libc/fill_color_set.c \
   libc/tanf.c \
   camera/view_projection_set.c \
   render/scene_reset.c \
@@ -194,7 +194,7 @@ PP_PROD_SRCS := \
   camera/view_fog_get.c \
   camera/viewport_scale.c \
   render/prim_alloc.c \
-  render/func_800A79B8.c \
+  render/scene_node_fields_1a_1c_set.c \
   render/scene_node_reparent.c \
   render/scene_parent_find.c \
   render/scene_find_by_name.c \
@@ -225,12 +225,12 @@ PP_PROD_SRCS := \
   physics/engine_rpm_calc.c \
   physics/movcoll_body_set.c \
   physics/engine_torque_calc.c \
-  render/func_800ABB58.c \
+  render/model_record_f10_get.c \
   render/scene_node_world_pos.c \
   physics/transmission_ratio_get.c \
   memory/slot_deactivate.c \
   race/player_state_get.c \
-  render/func_800AC8D4.c \
+  render/car_part_slots_init.c \
   track/trk_grid_descend.c \
   track/coll_quad_find.c \
   track/trk_seg_local.c \
@@ -254,10 +254,10 @@ PP_PROD_SRCS := \
   physics/car_skids_update.c \
   memory/pool_linked_list_init.c \
   memory/struct_fields_init.c \
-  memory/func_800B0580.c \
+  memory/poly_pool_reset.c \
   audio/audio_voice_set.c \
   physics/PhysicsObjectList_Update.c \
-  render/func_800B08FC.c \
+  render/car_anim_slot_init.c \
   render/car_trail_slot_init.c \
   audio/sound_bank_load.c \
   render/car_slots_draw.c \
@@ -315,10 +315,10 @@ PP_PROD_SRCS := \
   objects/Effects_UpdateEmitters.c \
   objects/particle_position_set.c \
   objects/particle_velocity_set.c \
-  physics/func_800B90F8.c \
+  physics/player_xform_table_clear.c \
   track/track_data_release.c \
   physics/physics_collision_test.c \
-  track/func_800B9284.c \
+  track/track_point_list_advance.c \
   track/path_section_next.c \
   track/road_node_walk_check.c \
   physics/physics_velocity_clamp.c \
@@ -351,7 +351,7 @@ PP_PROD_SRCS := \
   frontend/text_shadow_set.c \
   race/race_setup_2.c \
   camera/camera_blend_between.c \
-  audio/func_800BF01C.c \
+  audio/voice_slot_hook_noop.c \
   audio/voice_release.c \
   audio/voice_playing_check.c \
   audio/voice_is_playing.c \
@@ -375,11 +375,11 @@ PP_PROD_SRCS := \
   modes/stunt_detect_roll.c \
   modes/stunt_abort.c \
   physics/phys_contact_apply.c \
-  track/func_800C4078.c \
+  track/car_path_point_from_section.c \
   math/mat3_rot02.c \
   math/matrix_heading.c \
   camera/camera_trigger_check.c \
-  track/func_800C4C9C.c \
+  track/car_route_marker_init.c \
   track/path_nearest_point_set.c \
   cars/car_respawn_start.c \
   render/scene_cleanup_slots.c \
@@ -425,7 +425,7 @@ PP_PROD_SRCS := \
   save/profile_load_or_init.c \
   frontend/menu_confirm_dialog.c \
   save/profile_circuit_commit.c \
-  objects/object_data_allocate.c \
+  objects/pak_note_block_checksum_update.c \
   save/profile_car_part_get.c \
   objects/object_byte71_set_sync.c \
   save/profile_track_set.c \
@@ -477,8 +477,8 @@ PP_PROD_SRCS := \
   audio/snd_start_cmd.c \
   race/race_go_start.c \
   frontend/credits_scroll.c \
-  audio/func_800D6E00.c \
-  ai/func_800D8154.c \
+  audio/snd_cmd_music_fade_post.c \
+  ai/mainui_column_enabled.c \
   track/path_point_prev.c \
   save/code_bits_checksum.c \
   save/code_bits_write.c \
@@ -488,12 +488,12 @@ PP_PROD_SRCS := \
   save/code_bits_begin.c \
   audio/sound_handles_array_clear.c \
   modes/tournament_unlock_check.c \
-  frontend/func_800DCCE0.c \
-  frontend/func_800DCD58.c \
-  frontend/func_800DD45C.c \
+  frontend/prompt_box_mark_done.c \
+  frontend/prompt_box_toggle_enable.c \
+  frontend/prompt_box_mode_clear.c \
   input/in_stick_dpad_get.c \
   input/in_any_enable_get.c \
-  render/display_settings.c \
+  render/prompt_box_open.c \
   ai/set_catchup.c \
   frontend/main_menu_input.c \
   frontend/main_menu_render.c \
@@ -567,17 +567,17 @@ PP_PROD_SRCS := \
   race/race_lap_state_reset.c \
   frontend/results_menu_row_enabled.c \
   camera/camera_race_setup.c \
-  camera/func_800F8E90.c \
+  camera/view_vec_clear.c \
   math/map_range_clamped.c \
   camera/init_steady_move_cam.c \
   camera/init_view.c \
-  camera/func_800FAEE4.c \
+  camera/view_float_tables_reset.c \
   boot/vsync_wait.c \
   race/countdown_player_noop.c \
-  frontend/func_800FC9F8.c \
+  frontend/screen_point_lists_scroll.c \
   input/input_aux_handler.c \
   math/mat3_scale_rows.c \
-  math/random_seed_init.c \
+  math/player_record_activate.c \
   physics/car_push_apply.c \
   physics/car_object_collide.c \
   race/race_record_begin.c \
@@ -601,19 +601,19 @@ PP_PROD_SRCS := \
   objects/target_overlap_low.c \
   physics/steering_apply.c \
   objects/target_overlap_none.c \
-  objects/func_8010D85C.c \
+  objects/track_prop_sound_init.c \
   objects/target_knockdown_start.c \
-  objects/func_8010DAF8.c \
-  objects/func_8010DBB8.c \
-  objects/func_8010DF90.c \
+  objects/target_hit_stationary_start.c \
+  objects/target_hit_turn_start.c \
+  objects/target_pickup_collect.c \
   objects/coin_object_update.c \
   objects/debris_object_update.c \
-  objects/func_8010E694.c \
+  objects/object_rotate_by_velocity_update.c \
   objects/target_visual_start.c \
-  objects/func_8010E828.c \
+  objects/object_rotate_countdown_update.c \
   frontend/sync_acquire_menu.c \
-  memory/func_8010FC60.c \
-  memory/func_8010FC70.c \
+  memory/audio_frame_callback_set.c \
+  memory/audio_frame_callback_clear.c \
   memory/resource_alloc_init.c \
   render/synced_model_render.c \
   memory/struct_init_and_call.c \
@@ -623,7 +623,7 @@ PP_PROD_SRCS := \
   audio/audio_thread_main.c \
   render/tex_dl_image_get.c \
   memory/event_post.c \
-  input/func_800D52CC.c \
+  input/node_hook_noop.c \
   render/dl_tri_winding_flip.c \
   objects/entity_process_main.c \
   objects/car_explosion_spawn.c \
@@ -681,7 +681,7 @@ PP_PROD_SRCS := \
   hud/AnimateTraffic.c \
   frontend/attract_text_draw.c \
   frontend/options_row_draw.c \
-  hud/func_8010B9C8.c \
+  hud/pause_confirm_draw.c \
   audio/audio_buffer_manage.c \
   save/profile_option_set.c \
   audio/audio_bus_route.c \
@@ -992,7 +992,7 @@ PP_PROD_SRCS := \
   audio/musyx/synth_mcmd_envelope.c \
   audio/musyx/synth_mcmd_fade_in.c \
   audio/musyx/synth_mcmd_random_note.c \
-  audio/musyx/func_80023710.c \
+  audio/musyx/synth_mcmd_set_flag_40000.c \
   audio/musyx/synth_mcmd_set_reverb.c \
   audio/musyx/synth_input_select.c \
   audio/musyx/synth_mcmd_vol_select.c \
@@ -1033,10 +1033,10 @@ PP_PROD_SRCS := \
   audio/musyx/hw_sample_cache_resolve.c \
   audio/musyx/hw_voice_build_sfd.c \
   audio/musyx/hwIRQLeaveCritical.c \
-  audio/musyx/func_80014CF4.c \
+  audio/musyx/hw_data_init_noop.c \
   audio/musyx/hwSaveSample.c \
   audio/musyx/hwRemoveSample.c \
-  audio/musyx/func_80014D14.c \
+  audio/musyx/hw_voices_update_done_noop.c \
   audio/musyx/synth_voices_update.c \
   audio/musyx/streamInit.c \
   audio/musyx/s3d_emitter_calc.c \
@@ -1062,8 +1062,8 @@ PP_PROD_SRCS := \
   hud/AnimateSpeed.c \
   save/pak_port_dirty_refresh.c \
   save/profile_ctrl_config_set.c \
-  ai/func_800D9058.c \
-  frontend/func_800DD0C0.c \
+  ai/mainui_ncols_update.c \
+  frontend/prompt_box_text_draw.c \
   physics/impact_point_record.c \
   input/input_init.c \
   input/pad_process.c \
@@ -1108,8 +1108,8 @@ PP_PROD_SRCS := \
   track/trk_poly_test.c \
   camera/camera_follow_path.c \
   cars/car_place_on_path.c \
-  ai/drone_collision_avoid.c \
-  ai/drone_pathfind_main.c \
+  ai/audio_options_layout_measure.c \
+  ai/audio_options_setup.c \
   input/controls_map_apply.c \
   input/ctrl_map_entry_valid.c \
   audio/car_engine_sound_update.c \
@@ -1126,8 +1126,8 @@ PP_PROD_SRCS := \
   hud/game_timer_display.c \
   hud/hud_elapsed_bg_anim.c \
   race/race_finish.c \
-  objects/func_8010D680.c \
-  frontend/func_8010E8B4.c \
+  objects/track_prop_car_match_update.c \
+  frontend/notice_box_create_once.c \
   render/anim_state_update.c \
   frontend/results_screen_step.c \
   render/display_enable.c \

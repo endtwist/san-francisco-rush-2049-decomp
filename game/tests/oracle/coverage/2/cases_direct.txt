@@ -8,8 +8,8 @@
 # --- empty-bodied ROM stubs (jr ra; nop): one entry each on a race and a menu state
 # --- heap helpers: NULL -> default heap *0x801527C8, explicit heap = the default heap pointer
 # --- reverb field selectors: owner = 0 and every selector case + default
-direct func_800D8154 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 8
-direct func_800D8154 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 3
+direct mainui_column_enabled ${ROOT}/game/battle/fixtures/race_t1.bin.gz 8
+direct mainui_column_enabled ${ROOT}/game/battle/fixtures/race_t1.bin.gz 3
 # zero-arg/real-state entries
 # wrappers fed the real arguments their callee receives (probe_callee.py)
 direct sign_extend_call ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 0 0 0 0xF00
@@ -96,9 +96,9 @@ direct pak_err_map ${ROOT}/game/battle/fixtures/race_t1.bin.gz 11
 direct pak_err_map ${ROOT}/game/battle/fixtures/race_t1.bin.gz 12
 direct entity_hierarchy_update ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0 f:1
 direct entity_hierarchy_update ${ROOT}/game/battle/fixtures/battle_start.bin.gz 3 f:0.5
-direct func_8010E828 ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x801389E8 1
-direct func_8010E828 ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x801389E8 0
-direct func_8010E828 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x801389D0 1
+direct object_rotate_countdown_update ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x801389E8 1
+direct object_rotate_countdown_update ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x801389E8 0
+direct object_rotate_countdown_update ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x801389D0 1
 direct profile_track_option_get ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 21 0
 direct profile_track_option_get ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 22 0
 direct profile_track_option_get ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 23 0
@@ -117,18 +117,18 @@ direct target_knockdown_start ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014
 direct target_knockdown_start ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014D440
 direct target_knockdown_start ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x8014D2F0
 direct target_knockdown_start ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 0x8014D360
-direct func_8010DAF8 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014D280
-direct func_8010DAF8 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014D440
-direct func_8010DAF8 ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x8014D2F0
-direct func_8010DAF8 ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 0x8014D360
-direct func_8010DBB8 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014D280
-direct func_8010DBB8 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014D440
-direct func_8010DBB8 ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x8014D2F0
-direct func_8010DBB8 ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 0x8014D360
-direct func_8010DF90 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014D280
-direct func_8010DF90 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014D440
-direct func_8010DF90 ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x8014D2F0
-direct func_8010DF90 ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 0x8014D360
+direct target_hit_stationary_start ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014D280
+direct target_hit_stationary_start ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014D440
+direct target_hit_stationary_start ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x8014D2F0
+direct target_hit_stationary_start ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 0x8014D360
+direct target_hit_turn_start ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014D280
+direct target_hit_turn_start ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014D440
+direct target_hit_turn_start ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x8014D2F0
+direct target_hit_turn_start ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 0x8014D360
+direct target_pickup_collect ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014D280
+direct target_pickup_collect ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014D440
+direct target_pickup_collect ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x8014D2F0
+direct target_pickup_collect ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 0x8014D360
 direct debris_object_update ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014D280
 direct debris_object_update ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014D440
 direct debris_object_update ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x8014D2F0
@@ -137,14 +137,14 @@ direct target_visual_start ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014D28
 direct target_visual_start ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014D440
 direct target_visual_start ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x8014D2F0
 direct target_visual_start ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 0x8014D360
-direct func_8010E828 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80138BF8 0
-direct func_8010E828 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80138BF8 1
-direct func_8010E828 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80138BC8 0
-direct func_8010E828 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80138BC8 1
-direct func_8010E828 ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x801389E8 0
-direct func_8010E828 ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x801389E8 1
-direct func_8010E828 ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 0x801389D0 0
-direct func_8010E828 ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 0x801389D0 1
+direct object_rotate_countdown_update ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80138BF8 0
+direct object_rotate_countdown_update ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80138BF8 1
+direct object_rotate_countdown_update ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80138BC8 0
+direct object_rotate_countdown_update ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80138BC8 1
+direct object_rotate_countdown_update ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x801389E8 0
+direct object_rotate_countdown_update ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x801389E8 1
+direct object_rotate_countdown_update ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 0x801389D0 0
+direct object_rotate_countdown_update ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 0x801389D0 1
 # road/track helpers on the race state (road graph 0x801407F0, checkpoint table 0x80151CE8)
 direct path_pos_retreat ${ROOT}/game/battle/fixtures/race_t1.bin.gz -1 100 30 0x80700000 0x80700004
 direct path_pos_retreat ${ROOT}/game/battle/fixtures/race_t1.bin.gz -1 30000 100 0x80700000 0x80700004
@@ -152,10 +152,10 @@ direct path_pos_retreat ${ROOT}/game/battle/fixtures/race_t1.bin.gz -1 5 50 0x80
 direct path_pos_retreat ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 500 100 0x80700000 0x80700004
 direct path_pos_retreat ${ROOT}/game/battle/fixtures/race_t1.bin.gz 2 50 300 0x80700000 0x80700004
 direct path_pos_retreat ${ROOT}/game/battle/fixtures/race_t1.bin.gz 5 0 2000 0x80700000 0x80700004
-direct random_seed_init ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 1
-direct random_seed_init ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0
-direct random_seed_init ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0 0
-direct random_seed_init ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 2 1
+direct player_record_activate ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 1
+direct player_record_activate ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0
+direct player_record_activate ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0 0
+direct player_record_activate ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 2 1
 direct car_push_apply ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014A250 0x80152820
 direct car_push_apply ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014AA58 0x80700000
 direct car_push_apply ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x8014A250 0x80152BD8
@@ -212,9 +212,9 @@ direct pak_str_decode ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80700000 0x8
 direct pak_str_decode ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x80700000 0x8011B438 16
 direct car_object_collide ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0x8014A250 0x8014AA58 0x80152820 0x80152BD8
 direct car_object_collide ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0x8014AA58 0x8014A250 0x80152BD8 0x80152820
-direct func_8010D85C ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80138BF8 0
-direct func_8010D85C ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80138BF8 1
-direct func_8010D85C ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x801389E8 1
+direct track_prop_sound_init ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80138BF8 0
+direct track_prop_sound_init ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80138BF8 1
+direct track_prop_sound_init ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x801389E8 1
 direct overlay_b_load ${ROOT}/game/battle/fixtures/race_t1.bin.gz
 direct overlay_b_load ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz
 direct sync_maxpath_to_checkpoint ${ROOT}/game/battle/fixtures/race_t1.bin.gz

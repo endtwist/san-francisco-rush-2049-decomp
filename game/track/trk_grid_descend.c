@@ -2,7 +2,7 @@
  *   function : trk_grid_descend
  *   ROM addr : 0x800AC9BC   size: 224 bytes   image: game (0x80086A50)
  *   subsystem: track
- *   source   : SFRush2049-decomp/src/blob/groups/func_800AD4C8/group.c — CONTEXT definition of group src/blob/groups/func_800AD4C8/group.json, NOT byte-matched
+ *   source   : SFRush2049-decomp/src/blob/groups/race_frame_edge_near/group.c — CONTEXT definition of group src/blob/groups/race_frame_edge_near/group.json, NOT byte-matched
  *              (tools/port/data/context_ports.txt; ROM equivalence = oracle evidence only)
  *   generator: port.py 1.4 (26da2ad89b)
  * Hand fixes go in game/track/trk_grid_descend.c (see docs/058). */

@@ -2,7 +2,7 @@
  *   function : model_bounds_calc
  *   ROM addr : 0x8008B26C   size: 72 bytes   image: game (0x80086A50)
  *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/groups/func_8008B640/group.c (byte-matched; lock src/blob/groups/func_8008B640/group.json)
+ *   source   : SFRush2049-decomp/src/blob/groups/scene_node_orient_place/group.c (byte-matched; lock src/blob/groups/scene_node_orient_place/group.json)
  *   generator: port.py 1.4 (26da2ad89b)
  * Hand fixes go in game/render/visual_show_set.c (see docs/058). */
 #include "pp_rt.h"

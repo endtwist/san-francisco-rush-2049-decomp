@@ -29,7 +29,7 @@ void pp_race_teardown(void)
         pp_call_v(0x800D5374u, "", "snd_listeners_free", 0);
         while ((node = pp_ld_u32(0x801391F0u)) != 0)
             pp_call_v(0x8009079Cu, "ii", "effect_node_free", 2, pp_ai(node), pp_ai(1));
-        pp_call_v(0x800B0580u, "", "func_800B0580", 0);
+        pp_call_v(0x800B0580u, "", "poly_pool_reset", 0);
         (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
         message = pp_call_i(0x80091B00u, "", "snd_cmd_alloc", 0);
         pp_st_u8(message + 2 /*MessageNode.operation*/, 7);

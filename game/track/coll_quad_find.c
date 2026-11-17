@@ -2,7 +2,7 @@
  *   function : coll_quad_find
  *   ROM addr : 0x800ACA9C   size: 216 bytes   image: game (0x80086A50)
  *   subsystem: track
- *   source   : SFRush2049-decomp/src/blob/groups/func_800AD4C8/group.c (byte-matched; lock src/blob/groups/func_800AD4C8/group.json)
+ *   source   : SFRush2049-decomp/src/blob/groups/race_frame_edge_near/group.c (byte-matched; lock src/blob/groups/race_frame_edge_near/group.json)
  *   generator: port.py 1.4 (26da2ad89b)
  * Hand fixes go in game/track/coll_quad_find.c (see docs/058). */
 #include "pp_rt.h"

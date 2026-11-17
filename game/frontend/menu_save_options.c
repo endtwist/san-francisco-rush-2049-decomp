@@ -7,12 +7,12 @@
  * Hand fixes go in game/frontend/menu_save_options.c (see docs/058). */
 #include "pp_rt.h"
 
-static void pp_func_800A370C(u32 list);
-static void pp_func_800A44E8(u32 list, s8 a, s8 b);
+static void pp_list_head_clear(u32 list);
+static void pp_list_head_init(u32 list, s8 a, s8 b);
 void pp_menu_save_options(void);
 
-static /* func_800A370C @ 0x800A370C: mechanically ported by port.py */
-void pp_func_800A370C(u32 list)
+static /* list_head_clear @ 0x800A370C: mechanically ported by port.py */
+void pp_list_head_clear(u32 list)
 {
     {
         pp_st_s32(list + 8 /*ListHead.unk8*/, 0);
@@ -21,13 +21,13 @@ void pp_func_800A370C(u32 list)
     }
 }
 
-static /* func_800A44E8 @ 0x800A44E8: mechanically ported by port.py */
-void pp_func_800A44E8(u32 list, s8 a, s8 b)
+static /* list_head_init @ 0x800A44E8: mechanically ported by port.py */
+void pp_list_head_init(u32 list, s8 a, s8 b)
 {
     {
         pp_st_s8(list + 0 /*ListHead.unk0*/, a);
         pp_st_s8(list + 1 /*ListHead.unk1*/, b);
-        pp_func_800A370C(list);
+        pp_list_head_clear(list);
     }
 }
 
@@ -46,8 +46,8 @@ void pp_menu_save_options(void)
                 (s32)pp_call_i(0x80004990u, "iii", "sprintf", 3, pp_ai(pp_ld_u32(0x80146150u + (u32)i * 4u) + 20 /*SaveSlot.name*/), pp_ai(0x801211B0u), pp_ai((u32)(i + 1)));
                 pp_call_v(0x800A473Cu, "ii", "strcpy", 2, pp_ai(pp_ld_u32(pp_ld_u32(pp_ld_u32(0x80146150u + (u32)i * 4u) + 44 /*SaveSlot.data*/)) + 13 /*SaveData.name*/), pp_ai(pp_ld_u32(0x80146150u + (u32)i * 4u) + 20 /*SaveSlot.name*/));
             }
-        pp_func_800A44E8(0x8012E6D8u, 1, 1);
-        pp_func_800A44E8(0x80152020u, 1, 0);
+        pp_list_head_init(0x8012E6D8u, 1, 1);
+        pp_list_head_init(0x80152020u, 1, 0);
         if (pp_ld_s8(0x80156994u) == 0)
             {
                 pp_st_s8(0x8013FECAu, 1);

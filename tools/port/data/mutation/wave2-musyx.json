@@ -123,7 +123,7 @@
 "sites_executed": 110,
 "sites_total": 110,
 "src": "game/audio/audio_doppler_full.c",
-"src_sha": "e679d0ba765226a2a139ff4d8b43f4217206675561b51d80e0575000e6e64b8c"
+"src_sha": "bf50b0ac7be73c9f3ad85f76167350a8187791a33eec0654614a58cf0aec3667"
 },
 "audio_effect_apply": {
 "code_lines": 123,
@@ -207,7 +207,7 @@
 "sites_executed": 168,
 "sites_total": 168,
 "src": "game/audio/audio_frame_update.c",
-"src_sha": "29f49dc52449eede44ed5873666f78131d5049ea601fe9ddab537ecd7ef20b34"
+"src_sha": "8b42c28805530e63ec6f7275cb1182883f5e4b3e255ad3e454334ae55ea5c933"
 },
 "audio_init": {
 "code_lines": 53,
@@ -567,7 +567,7 @@
 "sites_executed": 9,
 "sites_total": 9,
 "src": "game/audio/musyx/dataInit.c",
-"src_sha": "3a48c4aa9e0e10a60052e640f07828f7ce49ab2eb74463113a1eae330d556ae3"
+"src_sha": "647ea8b53f3f4003d3af51b749b1218d3984ddc91e6f3e8a3ac58a1221c88c94"
 },
 "dataInitStack": {
 "code_lines": 5,
@@ -968,21 +968,6 @@
 "sites_total": 0,
 "src": "game/audio/musyx/f64_trunc_u32.c",
 "src_sha": "2a41b7451688a105ff5bc0133cb1c219988f62737e21b15958010b53abeb3695"
-},
-"func_80023710": {
-"code_lines": 6,
-"equivalent": 0,
-"executed_lines": 6,
-"killed": 2,
-"log": [
-"' + ' -> ' - ' line 16: killed",
-"' + 36 /*MacroState_80023710.flags24*/)' -> ' + 40 /*MacroState_80023710.flags24*/)' line 16: killed"
-],
-"mutants": 2,
-"sites_executed": 2,
-"sites_total": 2,
-"src": "game/audio/musyx/func_80023710.c",
-"src_sha": "93d96d5eae22ca4dbf041f06b5745a94705752769a064b7fab0d7eef79046c89"
 },
 "hwBreak": {
 "code_lines": 9,
@@ -2485,7 +2470,7 @@
 "sites_executed": 114,
 "sites_total": 119,
 "src": "game/audio/musyx/macHandle.c",
-"src_sha": "e9cf78adaac98dc9b159fb69d8240ced89510d22a2b8661d6ae832e5a81cde9a"
+"src_sha": "668a8f5d3a9f0b00a824abf926c3d16265eadfe78a448ef8a52cd399882fc704"
 },
 "macSetExternalKeyoff": {
 "code_lines": 15,
@@ -2589,7 +2574,7 @@
 "sites_executed": 35,
 "sites_total": 35,
 "src": "game/save/profile_option_set.c",
-"src_sha": "a7081a923de0d5adb4346b6ffcdd8b4636699c415db2d2f01e7cf1b6cfae4b81"
+"src_sha": "9a423bcd2d1d02a824ee09e6685c9c616d7e2868f268127bcafc24dd6bc96d53"
 },
 "results_menu_boxes_set": {
 "code_lines": 50,
@@ -4532,7 +4517,7 @@
 "sites_executed": 82,
 "sites_total": 82,
 "src": "game/audio/sound_bank_unload.c",
-"src_sha": "9c4b160b67d67a2e0b8373779abfeb0fa52332985af51853365ec8bdd43125cf"
+"src_sha": "5a4acc436fc95137017b53bf7cf419f62cee30a83c15f4bbc8e6d48c33f55770"
 },
 "sound_cmd_thread": {
 "code_lines": 260,
@@ -4817,7 +4802,7 @@
 "sites_executed": 71,
 "sites_total": 71,
 "src": "game/audio/sound_position_update.c",
-"src_sha": "8a7bd9828d195d8d4a83c60c85a1a00b36a933a5ee9767ede4fb7465c0048670"
+"src_sha": "27cfdc1f7b680e7910dd7063b54ab0618c9f68858b3aa024c7df63801a0255c3"
 },
 "sound_priority_set": {
 "code_lines": 29,
@@ -5939,6 +5924,21 @@
 "src": "game/audio/musyx/synth_mcmd_set_age_count.c",
 "src_sha": "1a0b402e955d5e0943ecbdab351f1337d163f8c9032092c40ad8748de4fd9227"
 },
+"synth_mcmd_set_flag_40000": {
+"code_lines": 6,
+"equivalent": 0,
+"executed_lines": 6,
+"killed": 2,
+"log": [
+"' + ' -> ' - ' line 16: killed",
+"' + 36 /*MacroState_80023710.flags24*/)' -> ' + 40 /*MacroState_80023710.flags24*/)' line 16: killed"
+],
+"mutants": 2,
+"sites_executed": 2,
+"sites_total": 2,
+"src": "game/audio/musyx/synth_mcmd_set_flag_40000.c",
+"src_sha": "0e06dd492e21ceceeb2ee8f0a93830c9d1546078d757639fa1bd226a839add53"
+},
 "synth_mcmd_set_note": {
 "code_lines": 12,
 "equivalent": 1,
@@ -6486,7 +6486,7 @@
 "sites_executed": 216,
 "sites_total": 236,
 "src": "game/audio/musyx/synth_voices_update.c",
-"src_sha": "66e362164faadffb9b469e1e6c0ad6257c2be35e1d864b01ba0f88563d163273"
+"src_sha": "10d2f1cd59d6ca147060d94747735a897399162e6b87f121e92d7c334bbbeba9"
 },
 "synth_volume_curve": {
 "code_lines": 26,

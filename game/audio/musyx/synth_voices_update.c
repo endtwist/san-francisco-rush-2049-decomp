@@ -30,7 +30,7 @@
  *                  hwSetVolume(v, vol, pan, span, aux);
  *              then the 32 group faders 0x8004F300..0x8004F800 (0x28 each: two ramps, the first
  *              one fires a completion action +0x15: 1 seqStop, 2 seqPause,
- *              3 seqMute(id, 0, 0)), then func_80014D14().
+ *              3 seqMute(id, 0, 0)), then hw_voices_update_done_noop().
  *              Divisions keep the ROM's trap (break 7) as a fault: pp_div_u32 / pp_rem_u32.
  *              Callees whose port takes fewer arguments than the ROM call leaves in a1
  *              (inpGetVolume etc. ignore a1) are called with the port's signature.
@@ -324,7 +324,7 @@ groups:
             }
         }
     }
-    pp_call_v(0x80014D14u, "", "func_80014D14", 0);
+    pp_call_v(0x80014D14u, "", "hw_voices_update_done_noop", 0);
 }
 
 PPRet pp_thunk_synth_voices_update(const PPArg *a)

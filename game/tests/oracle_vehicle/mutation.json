@@ -241,10 +241,10 @@
   ],
   "mutants": 12
  },
- "drone_collision_avoid": {
+ "audio_options_layout_measure": {
   "baseline": "PASS 74/74",
   "executed_lines": 95,
-  "file": "game/ai/drone_collision_avoid.c",
+  "file": "game/ai/audio_options_layout_measure.c",
   "kill_rate": 0.5,
   "killed": 6,
   "log": [
@@ -263,10 +263,10 @@
   ],
   "mutants": 12
  },
- "drone_pathfind_main": {
+ "audio_options_setup": {
   "baseline": "PASS 37/37",
   "executed_lines": 72,
-  "file": "game/ai/drone_pathfind_main.c",
+  "file": "game/ai/audio_options_setup.c",
   "kill_rate": 0.75,
   "killed": 9,
   "log": [
@@ -703,10 +703,10 @@
   ],
   "mutants": 12
  },
- "func_8010D680": {
+ "track_prop_car_match_update": {
   "baseline": "PASS 80/80",
   "executed_lines": 40,
-  "file": "game/objects/func_8010D680.c",
+  "file": "game/objects/track_prop_car_match_update.c",
   "kill_rate": 0.5,
   "killed": 6,
   "log": [
@@ -725,10 +725,10 @@
   ],
   "mutants": 12
  },
- "func_8010E8B4": {
+ "notice_box_create_once": {
   "baseline": "PASS 56/56",
   "executed_lines": 26,
-  "file": "game/frontend/func_8010E8B4.c",
+  "file": "game/frontend/notice_box_create_once.c",
   "kill_rate": 0.833,
   "killed": 10,
   "log": [

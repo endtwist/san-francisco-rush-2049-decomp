@@ -7,11 +7,11 @@
  */
 #include "pp_rt.h"
 
-static s32 pp_func_80095198(f32 x, f32 delta);
+static s32 pp_clock_deadline_passed(f32 x, f32 delta);
 void pp_sound_position_update(u32 v, s32 dist);
 
-static /* func_80095198 @ 0x80095198: mechanically ported by port.py */
-s32 pp_func_80095198(f32 x, f32 delta)
+static /* clock_deadline_passed @ 0x80095198: mechanically ported by port.py */
+s32 pp_clock_deadline_passed(f32 x, f32 delta)
 {
     {
         f32 sum = x + delta;
@@ -36,7 +36,7 @@ void pp_sound_position_update(u32 v, s32 dist)
                 {
                     return;
                 }
-        if ((f32)dist >= (f32)pp_ld_s32(0x80146200u) * 0.75f || (pp_ld_s8(s + 25 /*Sound.looped*/) && pp_ld_s32(s + 16 /*Sound.state*/) == 2 && pp_ld_f32(s + 36 /*Sound.level*/) <= 0.0f && pp_func_80095198(pp_ld_f32(s + 32 /*Sound.start*/), 0.2f)))
+        if ((f32)dist >= (f32)pp_ld_s32(0x80146200u) * 0.75f || (pp_ld_s8(s + 25 /*Sound.looped*/) && pp_ld_s32(s + 16 /*Sound.state*/) == 2 && pp_ld_f32(s + 36 /*Sound.level*/) <= 0.0f && pp_clock_deadline_passed(pp_ld_f32(s + 32 /*Sound.start*/), 0.2f)))
             {
                 if (pp_ld_s32(s + 16 /*Sound.state*/) != 2)
                     {

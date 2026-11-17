@@ -8,7 +8,7 @@
 #include "pp_rt.h"
 
 void pp_camera_update_d(u32 l, f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32 yAt, f32 zAt, f32 xUp, f32 yUp, f32 zUp);
-static f32 pp_func_8008B3F4(f32 value);
+static f32 pp_inv_sqrt_clamped(f32 value);
 
 /* camera_update_d @ 0x8009C5E0: mechanically ported by port.py */
 void pp_camera_update_d(u32 l, f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32 yAt, f32 zAt, f32 xUp, f32 yUp, f32 zUp)
@@ -24,14 +24,14 @@ void pp_camera_update_d(u32 l, f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32 yAt, f
         xLook = xAt - xEye;
         yLook = yAt - yEye;
         zLook = zAt - zEye;
-        len = -pp_func_8008B3F4((xLook * xLook + yLook * yLook) + zLook * zLook);
+        len = -pp_inv_sqrt_clamped((xLook * xLook + yLook * yLook) + zLook * zLook);
         xLook = xLook * len;
         yLook = yLook * len;
         zLook = zLook * len;
         xRight = yUp * zLook - zUp * yLook;
         yRight = zUp * xLook - xUp * zLook;
         zRight = xUp * yLook - yUp * xLook;
-        len = pp_func_8008B3F4((xRight * xRight + yRight * yRight) + zRight * zRight);
+        len = pp_inv_sqrt_clamped((xRight * xRight + yRight * yRight) + zRight * zRight);
         xRight = xRight * len;
         yRight = yRight * len;
         zRight = zRight * len;
@@ -69,8 +69,8 @@ PPRet pp_thunk_camera_update_d(const PPArg *a)
 }
 const PPPortInfo pp_info_camera_update_d = { "camera_update_d", 0x8009C5E0u, "ifffffffff", 'v', 32, pp_thunk_camera_update_d, 'g' };
 
-static /* func_8008B3F4 @ 0x8008B3F4: mechanically ported by port.py */
-f32 pp_func_8008B3F4(f32 value)
+static /* inv_sqrt_clamped @ 0x8008B3F4: mechanically ported by port.py */
+f32 pp_inv_sqrt_clamped(f32 value)
 {
     {
         if (value < 0.0001f)

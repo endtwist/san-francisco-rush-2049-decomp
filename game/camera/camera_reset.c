@@ -19,12 +19,12 @@ void pp_camera_reset(void)
         s32 val;
         if (pp_ld_s8(0x8013F1D8u) > 0)
             {
-                pp_call_v(0x800B90F8u, "", "func_800B90F8", 0);
+                pp_call_v(0x800B90F8u, "", "player_xform_table_clear", 0);
                 return;
             }
         if (pp_ld_s8(0x8014978Cu) == 7 || pp_ld_s8(0x8014978Cu) == 8 || pp_ld_s8(0x8014978Cu) == 9 || pp_ld_s8(0x8014978Cu) == 10 || pp_ld_s8(0x8014978Cu) == 11 || pp_ld_s8(0x8014978Cu) == 12 || pp_ld_s8(0x8014978Cu) == 13 || pp_ld_s8(0x8014978Cu) == 17 || pp_ld_s8(0x8014978Cu) == 18)
             {
-                pp_call_v(0x800B90F8u, "", "func_800B90F8", 0);
+                pp_call_v(0x800B90F8u, "", "player_xform_table_clear", 0);
                 return;
             }
         dst = 0x80124FD0u;

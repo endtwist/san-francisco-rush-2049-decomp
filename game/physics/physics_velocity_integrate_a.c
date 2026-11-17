@@ -2,7 +2,7 @@
  *   function : physics_velocity_integrate_a
  *   ROM addr : 0x8008B69C   size: 712 bytes   image: game (0x80086A50)
  *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/groups/func_8008B640/group.c (byte-matched; lock src/blob/groups/func_8008B640/group.json)
+ *   source   : SFRush2049-decomp/src/blob/groups/scene_node_orient_place/group.c (byte-matched; lock src/blob/groups/scene_node_orient_place/group.json)
  *   generator: port.py 1.4 (26da2ad89b)
  * Hand fixes go in game/physics/physics_velocity_integrate_a.c (see docs/058). */
 #include "pp_rt.h"
@@ -11,7 +11,7 @@ static s32 pp_visual_show_set(s32 flag, u32 obj);
 static s32 pp_rand(void);
 static f32 pp_Random(f32 max);
 static u32 pp_model_mat(s16 idx);
-static void pp_func_8008B640(s32 idx, f32 x, f32 y, f32 z, f32 nx, f32 ny, f32 nz);
+static void pp_scene_node_orient_place(s32 idx, f32 x, f32 y, f32 z, f32 nx, f32 ny, f32 nz);
 void pp_physics_velocity_integrate_a(u32 ipa_s1, s32 arg1, s32 ipa_s2, f32 ipa_f20, f32 ipa_f22, f32 ipa_f24, s16 arg0);
 
 static /* model_bounds_calc @ 0x8008B26C: mechanically ported by port.py */
@@ -57,8 +57,8 @@ u32 pp_model_mat(s16 idx)
     }
 }
 
-static /* func_8008B640 @ 0x8008B640: mechanically ported by port.py */
-void pp_func_8008B640(s32 idx, f32 x, f32 y, f32 z, f32 nx, f32 ny, f32 nz)
+static /* scene_node_orient_place @ 0x8008B640: mechanically ported by port.py */
+void pp_scene_node_orient_place(s32 idx, f32 x, f32 y, f32 z, f32 nx, f32 ny, f32 nz)
 {
     {
         u32 v;
@@ -90,7 +90,7 @@ void pp_physics_velocity_integrate_a(u32 ipa_s1, s32 arg1, s32 ipa_s2, f32 ipa_f
                                 goto reload;
                             }
                         pp_st_s16(ipa_s1 + 4 /*.state*/, 0);
-                        pp_func_8008B640(pp_ld_s16(ipa_s1 + 6 /*.model*/), pp_ld_f32(car + 164 * 1u), pp_ld_f32(car + 168 * 1u), pp_ld_f32(car + 172 * 1u), ipa_f20, ipa_f22, ipa_f24);
+                        pp_scene_node_orient_place(pp_ld_s16(ipa_s1 + 6 /*.model*/), pp_ld_f32(car + 164 * 1u), pp_ld_f32(car + 168 * 1u), pp_ld_f32(car + 172 * 1u), ipa_f20, ipa_f22, ipa_f24);
                         t = (s16)pp_f2i_s32(pp_ld_f32(0x8014A640u + (u32)pp_ld_s16(ipa_s1 + 8 /*.player*/) * 2056u + 0 /*.v*/));
                         if (t < 100)
                             {
@@ -101,7 +101,7 @@ void pp_physics_velocity_integrate_a(u32 ipa_s1, s32 arg1, s32 ipa_s2, f32 ipa_f
                 else
                     if (arg1 != 0)
                         {
-                            pp_func_8008B640(pp_ld_s16(ipa_s1 + 6 /*.model*/), pp_ld_f32(car + 164 * 1u), pp_ld_f32(car + 168 * 1u), pp_ld_f32(car + 172 * 1u), ipa_f20, ipa_f22, ipa_f24);
+                            pp_scene_node_orient_place(pp_ld_s16(ipa_s1 + 6 /*.model*/), pp_ld_f32(car + 164 * 1u), pp_ld_f32(car + 168 * 1u), pp_ld_f32(car + 172 * 1u), ipa_f20, ipa_f22, ipa_f24);
                             t = (s16)pp_f2i_s32(pp_ld_f32(0x8014A640u + (u32)pp_ld_s16(ipa_s1 + 8 /*.player*/) * 2056u + 0 /*.v*/));
                             if (t < 100)
                                 {

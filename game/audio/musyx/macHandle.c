@@ -73,7 +73,7 @@ static u32 handler(u32 v, u32 op)
     case 0x32: H(0x800225ACu, "synth_mcmd_send_flag");
     case 0x33: H(0x800225DCu, "synth_mcmd_pitch_wheel_range");
     case 0x34: H(0x80023734u, "synth_mcmd_set_reverb");
-    case 0x35: H(0x80023710u, "func_80023710");
+    case 0x35: H(0x80023710u, "synth_mcmd_set_flag_40000");
     case 0x36: H(0x80022580u, "synth_mcmd_set_priority");
     case 0x37: H(0x80022514u, "synth_mcmd_add_priority");
     case 0x38: H(0x8002245Cu, "synth_mcmd_age_cnt_speed");

@@ -25,7 +25,7 @@ stunt_detect_endo args=s1
 stunt_detect_flip args=t1
 stunt_detect_spin args=t1
 stunt_detect_roll args=t1
-func_800B08FC args=t0,t3
+car_anim_slot_init args=t0,t3
 car_trail_slot_init args=s1,s2
 heap_init args=t2,a1,a0
 profile_records_rebuild args=s1,s2
@@ -41,7 +41,7 @@ render_view args=a0,a3
 music_start_selected args=t0
 # gatefix 2026-11-08: found by a live-in scan of the retail code (registers read
 # before written, linear from entry) against the C signature's o32 registers.
-func_800DCCE0 args=a1,a2
+prompt_box_mark_done args=a1,a2
 scan_tree args=t4,a0,t0
 sound_update_channel args=t0
 audio_pitch_adjust args=s0

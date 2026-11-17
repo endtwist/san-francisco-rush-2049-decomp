@@ -7,11 +7,11 @@
  * Hand fixes go in game/audio/snd_priority_calc.c (see docs/058). */
 #include "pp_rt.h"
 
-static f32 pp_func_800986DC(f32 arg0, f32 arg1);
+static f32 pp_clock_elapsed_scaled(f32 arg0, f32 arg1);
 s32 pp_snd_priority_calc(u32 record);
 
-static /* func_800986DC @ 0x800986DC: mechanically ported by port.py */
-f32 pp_func_800986DC(f32 arg0, f32 arg1)
+static /* clock_elapsed_scaled @ 0x800986DC: mechanically ported by port.py */
+f32 pp_clock_elapsed_scaled(f32 arg0, f32 arg1)
 {
     {
         f32 var_f2;
@@ -38,7 +38,7 @@ s32 pp_snd_priority_calc(u32 record)
         else
             if (pp_ld_u8(record + 27 /*Record.value*/) && pp_ld_f32(record + 32 /*Record.start*/) >= 0.0f && pp_ld_s32(record + 16 /*Record.kind*/) == 2)
                 {
-                    result = (s32)((f32)result + pp_func_800986DC(pp_ld_f32(record + 32 /*Record.start*/), 0.25f));
+                    result = (s32)((f32)result + pp_clock_elapsed_scaled(pp_ld_f32(record + 32 /*Record.start*/), 0.25f));
                 }
         return result;
     }

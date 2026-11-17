@@ -7,12 +7,12 @@
  * Hand fixes go in game/modes/net_session_update.c (see docs/058). */
 #include "pp_rt.h"
 
-static s32 pp_func_800D50E4(u32 seed);
+static s32 pp_rand_r(u32 seed);
 static u16 pp_irand(u16 max);
 void pp_net_session_update(void);
 
-static /* func_800D50E4 @ 0x800D50E4: mechanically ported by port.py */
-s32 pp_func_800D50E4(u32 seed)
+static /* rand_r @ 0x800D50E4: mechanically ported by port.py */
+s32 pp_rand_r(u32 seed)
 {
     {
         pp_st_u32(seed, pp_ld_u32(seed) * 1103515245 + 12345);
@@ -24,7 +24,7 @@ static /* irand @ 0x00000000: mechanically ported by port.py */
 u16 pp_irand(u16 max)
 {
     {
-        return (u16)pp_rem_u32((u32)pp_func_800D50E4(0x80154658u), (u32)(max + 1));
+        return (u16)pp_rem_u32((u32)pp_rand_r(0x80154658u), (u32)(max + 1));
     }
 }
 
@@ -100,7 +100,7 @@ again:
                 if (pp_ld_s8(info + 8 /*.mode*/) == 3)
                     {
                         pp_st_u8(0x801543D8u + (u32)i * 5u + 0 /*.a*/, (u8)pp_irand((u16)(n - 1)));
-                        pp_st_u8(0x801543D8u + (u32)i * 5u + 1 /*.b*/, (u8)(u16)(pp_func_800D50E4(0x80154658u) & 1));
+                        pp_st_u8(0x801543D8u + (u32)i * 5u + 1 /*.b*/, (u8)(u16)(pp_rand_r(0x80154658u) & 1));
                         pp_st_u8(0x801543D8u + (u32)i * 5u + 2 /*.c*/, (u8)pp_irand(1));
                         if (i != 0)
                             {

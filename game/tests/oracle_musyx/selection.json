@@ -8407,7 +8407,7 @@
   ],
   "verdict": "UNTESTED"
  },
- "func_80023710": {
+ "synth_mcmd_set_flag_40000": {
   "addr": "0x80023710",
   "diff_pass": 0,
   "diff_total": 0,
@@ -8416,7 +8416,7 @@
   "note": "",
   "path": "src/rom/lib_22300.c",
   "size": 36,
-  "sym": "func_80023710",
+  "sym": "synth_mcmd_set_flag_40000",
   "tried": [
    {
     "diff": "0/0",

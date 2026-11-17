@@ -68,10 +68,10 @@ addr	name	sig	ret	origin	part	source
 0x80014C40	hwFlushStream	ii	v	g	wave2/musyx	game/audio/musyx/hwFlushStream.c
 0x80014C60	hw_stream_loop_pad	ii	v	g	wave2/musyx	game/audio/musyx/hw_stream_loop_pad.c
 0x80014CAC	hwTransAddr	i	i	g	wave2/musyx	game/audio/musyx/hwTransAddr.c
-0x80014CF4	func_80014CF4		v	o	wave2/musyx	game/audio/musyx/func_80014CF4.c
+0x80014CF4	hw_data_init_noop		v	o	wave2/musyx	game/audio/musyx/hw_data_init_noop.c
 0x80014CFC	hwSaveSample	ii	v	o	wave2/musyx	game/audio/musyx/hwSaveSample.c
 0x80014D08	hwRemoveSample	ii	v	o	wave2/musyx	game/audio/musyx/hwRemoveSample.c
-0x80014D14	func_80014D14		v	o	wave2/musyx	game/audio/musyx/func_80014D14.c
+0x80014D14	hw_voices_update_done_noop		v	o	wave2/musyx	game/audio/musyx/hw_voices_update_done_noop.c
 0x80014D1C	hw_ai_halt		v	g	wave2/musyx	game/audio/musyx/hw_ai_halt.c
 0x80014D30	hwFrq2Pitch	i	i	g	wave2/musyx	game/audio/musyx/hwFrq2Pitch.c
 0x80014E10	dataInitStack		v	g	wave2/musyx	game/audio/musyx/dataInitStack.c
@@ -311,7 +311,7 @@ addr	name	sig	ret	origin	part	source
 0x80023520	synth_mcmd_envelope	ii	i	g	wave2/musyx	game/audio/musyx/synth_mcmd_envelope.c
 0x80023544	synth_mcmd_fade_in	ii	i	g	wave2/musyx	game/audio/musyx/synth_mcmd_fade_in.c
 0x80023564	synth_mcmd_random_note	ii	i	g	wave2/musyx	game/audio/musyx/synth_mcmd_random_note.c
-0x80023710	func_80023710	ii	i	g	wave2/musyx	game/audio/musyx/func_80023710.c
+0x80023710	synth_mcmd_set_flag_40000	ii	i	g	wave2/musyx	game/audio/musyx/synth_mcmd_set_flag_40000.c
 0x80023734	synth_mcmd_set_reverb	ii	i	g	wave2/musyx	game/audio/musyx/synth_mcmd_set_reverb.c
 0x80023754	synth_input_select	iiii	v	g	wave2/musyx	game/audio/musyx/synth_input_select.c
 0x80023818	synth_mcmd_vol_select	ii	i	g	wave2/musyx	game/audio/musyx/synth_mcmd_vol_select.c
@@ -357,7 +357,7 @@ addr	name	sig	ret	origin	part	source
 0x8008B000	model_part_set	iii	i	g	wave1	game/render/model_part_set.c
 0x8008B0D8	scene_node_show	iii	v	g	wave1	game/render/scene_node_show.c
 0x8008B26C	visual_show_set	ii	i	g	wave1	game/render/visual_show_set.c
-0x8008B2B4	func_8008B2B4		i	g	wave1	game/math/func_8008B2B4.c
+0x8008B2B4	rand		i	g	wave1	game/math/rand.c
 0x8008B2E4	rand_float_max	f	f	g	wave1	game/math/rand_float_max.c
 0x8008B32C	mat3_scale	iif	v	g	wave1	game/math/mat3_scale.c
 0x8008B3A0	scene_node_matrix_get	i	i	g	wave1	game/render/scene_node_matrix_get.c
@@ -365,7 +365,7 @@ addr	name	sig	ret	origin	part	source
 0x8008B424	vec3_inv_len	i	f	g	wave1	game/math/vec3_inv_len.c
 0x8008B474	vector_copy_scale	ii	v	g	wave1	game/math/vector_copy_scale.c
 0x8008B4C4	vector_normalize_length	ii	v	g	wave1	game/math/vector_normalize_length.c
-0x8008B640	func_8008B640	iffffff	v	g	wave1	game/render/func_8008B640.c
+0x8008B640	scene_node_orient_place	iffffff	v	g	wave1	game/render/scene_node_orient_place.c
 0x8008B69C	physics_velocity_integrate_a	iiifffi	v	g	wave1	game/physics/physics_velocity_integrate_a.c
 0x8008B964	physics_velocity_integrate_b	ii	v	g	wave1	game/physics/physics_velocity_integrate_b.c
 0x8008BA84	physics_velocity_integrate_c	ii	v	g	wave1	game/physics/physics_velocity_integrate_c.c
@@ -374,12 +374,12 @@ addr	name	sig	ret	origin	part	source
 0x8008BD9C	physics_velocity_integrate_f	ii	v	g	wave1	game/physics/physics_velocity_integrate_f.c
 0x8008BEA4	car_light_tex_select	ii	v	g	wave1	game/render/car_light_tex_select.c
 0x8008C074	poly_record_set	iiiiiii	v	g	wave1	game/render/poly_record_set.c
-0x8008C544	func_8008C544	iii	v	g	wave1	game/math/func_8008C544.c
+0x8008C544	vec3_mul_mat3_signed	iii	v	g	wave1	game/math/vec3_mul_mat3_signed.c
 0x8008C5E0	atanf_poly	f	f	g	wave1	game/math/atanf_poly.c
 0x8008C680	atanf_pos	f	f	g	wave1	game/math/atanf_pos.c
 0x8008C720	atanf	f	f	g	wave1	game/math/atanf.c
 0x8008C768	atan2f	ff	f	g	wave1	game/math/atan2f.c
-0x8008C874	func_8008C874	i	v	g	wave1	game/render/func_8008C874.c
+0x8008C874	record_set_flag_8000	i	v	g	wave1	game/render/record_set_flag_8000.c
 0x8008D0C0	poly_record_free	i	v	g	wave1	game/render/poly_record_free.c
 0x8008D120	entity_process_main	ii	v	g	wave2/loop	game/objects/entity_process_main.c
 0x8008D6B0	math_utility	ii	v	g	wave1	game/math/math_utility.c
@@ -423,10 +423,10 @@ addr	name	sig	ret	origin	part	source
 0x80092360	snd_play	iiii	i	g	wave1	game/audio/snd_play.c
 0x80092484	car_vis_flag_clear	ii	v	g	wave1	game/render/car_vis_flag_clear.c
 0x800924F4	car_visuals_update	ii	v	g	wave2/world	game/render/car_visuals_update.c
-0x80092B80	func_80092B80	ii	i	g	wave1	game/render/func_80092B80.c
-0x80092BC8	func_80092BC8	ii	v	g	wave1	game/render/func_80092BC8.c
+0x80092B80	car_model_texture_get	ii	i	g	wave1	game/render/car_model_texture_get.c
+0x80092BC8	scene_node_color2_set	ii	v	g	wave1	game/render/scene_node_color2_set.c
 0x80092C58	bsearch	iiiii	i	g	wave1	game/libc/bsearch.c
-0x80092D80	func_80092D80	i	i	g	wave1	game/memory/func_80092D80.c
+0x80092D80	res_slot_loaded_get	i	i	g	wave1	game/memory/res_slot_loaded_get.c
 0x80092DCC	strncpy	iii	i	g	wave1	game/libc/strncpy.c
 0x80092E2C	string_copy_format	iiii	i	g	wave1	game/frontend/string_copy_format.c
 0x80092FE0	car_parts_color_set	ii	v	g	wave1	game/render/car_parts_color_set.c
@@ -474,7 +474,7 @@ addr	name	sig	ret	origin	part	source
 0x8009638C	res_slot_activate	i	v	g	wave1	game/memory/res_slot_activate.c
 0x800963E8	display_list_traverse	iiiii	v	g	wave1	game/render/display_list_traverse.c
 0x800965BC	res_models_mirror_apply	i	v	g	wave1	game/memory/res_models_mirror_apply.c
-0x800966D8	func_800966D8	ii	v	g	wave1	game/render/func_800966D8.c
+0x800966D8	dl_vtx_records_mark	ii	v	g	wave1	game/render/dl_vtx_records_mark.c
 0x80096734	dl_relocate	iiiii	v	g	wave2/vehicle	game/render/dl_relocate.c
 0x80096A00	entity_cull_check	iii	v	g	wave1	game/objects/entity_cull_check.c
 0x80096B00	res_chunk_find	ii	i	g	wave1	game/memory/res_chunk_find.c
@@ -563,7 +563,7 @@ addr	name	sig	ret	origin	part	source
 0x800A5158	lang_init		v	g	wave1	game/frontend/lang_init.c
 0x800A51E0	heap_compact	i	v	g	wave1	game/memory/heap_compact.c
 0x800A5488	hud_obj_pool_init		v	g	wave1	game/hud/hud_obj_pool_init.c
-0x800A5560	func_800A5560	i	v	g	wave1	game/libc/func_800A5560.c
+0x800A5560	fill_color_set	i	v	g	wave1	game/libc/fill_color_set.c
 0x800A557C	tanf	f	f	g	wave1	game/libc/tanf.c
 0x800A5744	view_projection_set	iffffff	i	g	wave1	game/camera/view_projection_set.c
 0x800A5908	view_setup	iiiffffff	v	g	wave2/loop	game/camera/view_setup.c
@@ -578,7 +578,7 @@ addr	name	sig	ret	origin	part	source
 0x800A7480	view_fog_set	iiiiiii	v	g	wave2/world	game/camera/view_fog_set.c
 0x800A7508	viewport_scale	ff	v	g	wave1	game/camera/viewport_scale.c
 0x800A78BC	prim_alloc	iiiiii	i	g	wave1	game/render/prim_alloc.c
-0x800A79B8	func_800A79B8	iii	v	g	wave1	game/render/func_800A79B8.c
+0x800A79B8	scene_node_fields_1a_1c_set	iii	v	g	wave1	game/render/scene_node_fields_1a_1c_set.c
 0x800A79F4	ZOID_AddBlit	iiiiiii	i	g	wave2/loop	game/hud/ZOID_AddBlit.c
 0x800A7AE4	scene_node_reparent	ii	v	g	wave1	game/render/scene_node_reparent.c
 0x800A7BF8	scene_parent_find	i	i	g	wave1	game/render/scene_parent_find.c
@@ -610,13 +610,13 @@ addr	name	sig	ret	origin	part	source
 0x800AB70C	engine_rpm_calc	iiiii	i	o	wave1	game/physics/engine_rpm_calc.c
 0x800AB750	movcoll_body_set	iiii	v	g	wave1	game/physics/movcoll_body_set.c
 0x800AB7D8	engine_torque_calc	i	v	g	wave1	game/physics/engine_torque_calc.c
-0x800ABB58	func_800ABB58	i	f	g	wave1	game/render/func_800ABB58.c
+0x800ABB58	model_record_f10_get	i	f	g	wave1	game/render/model_record_f10_get.c
 0x800ABBD0	scene_node_world_pos	ii	v	g	wave1	game/render/scene_node_world_pos.c
 0x800ABCC8	transmission_ratio_get	iiiiiii	i	g	wave1	game/physics/transmission_ratio_get.c
 0x800AC3D8	differential_output	ii	v	g	wave2/vehicle	game/physics/differential_output.c
 0x800AC840	slot_deactivate	i	v	g	wave1	game/memory/slot_deactivate.c
 0x800AC898	player_state_get	i	i	g	wave1	game/race/player_state_get.c
-0x800AC8D4	func_800AC8D4	i	v	g	wave1	game/render/func_800AC8D4.c
+0x800AC8D4	car_part_slots_init	i	v	g	wave1	game/render/car_part_slots_init.c
 0x800AC9BC	trk_grid_descend	iiii	i	g	wave1	game/track/trk_grid_descend.c
 0x800ACA9C	coll_quad_find	iiii	i	g	wave1	game/track/coll_quad_find.c
 0x800ACB74	trk_seg_local	iiii	v	g	wave1	game/track/trk_seg_local.c
@@ -645,10 +645,10 @@ addr	name	sig	ret	origin	part	source
 0x800B0180	car_effects_update	i	v	g	wave2/ui	game/objects/car_effects_update.c
 0x800B04D0	pool_linked_list_init	i	v	g	wave1	game/memory/pool_linked_list_init.c
 0x800B0550	struct_fields_init	iiiii	v	g	wave1	game/memory/struct_fields_init.c
-0x800B0580	func_800B0580		v	g	wave1	game/memory/func_800B0580.c
+0x800B0580	poly_pool_reset		v	g	wave1	game/memory/poly_pool_reset.c
 0x800B066C	audio_voice_set		v	g	wave1	game/audio/audio_voice_set.c
 0x800B0868	PhysicsObjectList_Update		v	g	wave1	game/physics/PhysicsObjectList_Update.c
-0x800B08FC	func_800B08FC	ii	v	g	wave1	game/render/func_800B08FC.c
+0x800B08FC	car_anim_slot_init	ii	v	g	wave1	game/render/car_anim_slot_init.c
 0x800B0A88	car_trail_slot_init	ii	v	g	wave1	game/render/car_trail_slot_init.c
 0x800B0C48	audio_frame_update	i	v	g	wave2/musyx	game/audio/audio_frame_update.c
 0x800B0EA0	rgba5551_lerp	iii	i	g	wave2/musyx	game/render/rgba5551_lerp.c
@@ -732,10 +732,10 @@ addr	name	sig	ret	origin	part	source
 0x800B8650	particle_render		v	o	wave2/world	game/objects/particle_render.c
 0x800B8820	particle_collision		v	g	wave2/vehicle	game/objects/particle_collision.c
 0x800B8C14	video_options_screen		v	g	wave2/vehicle	game/render/video_options_screen.c
-0x800B90F8	func_800B90F8		v	g	wave1	game/physics/func_800B90F8.c
+0x800B90F8	player_xform_table_clear		v	g	wave1	game/physics/player_xform_table_clear.c
 0x800B912C	track_data_release	i	v	g	wave1	game/track/track_data_release.c
 0x800B9194	physics_collision_test		v	g	wave1	game/physics/physics_collision_test.c
-0x800B9284	func_800B9284		v	g	wave1	game/track/func_800B9284.c
+0x800B9284	track_point_list_advance		v	g	wave1	game/track/track_point_list_advance.c
 0x800B9338	path_section_next	ii	i	g	wave1	game/track/path_section_next.c
 0x800B93A8	physics_response		v	g	wave2/vehicle	game/physics/physics_response.c
 0x800B9740	track_bounds_compute		v	g	wave2/loop	game/track/track_bounds_compute.c
@@ -777,7 +777,7 @@ addr	name	sig	ret	origin	part	source
 0x800BEA3C	text_shadow_set	ii	v	g	wave1	game/frontend/text_shadow_set.c
 0x800BEAA0	race_setup_2	i	v	g	wave1	game/race/race_setup_2.c
 0x800BEE2C	camera_blend_between	ii	v	g	wave1	game/camera/camera_blend_between.c
-0x800BF01C	func_800BF01C		v	g	wave1	game/audio/func_800BF01C.c
+0x800BF01C	voice_slot_hook_noop		v	g	wave1	game/audio/voice_slot_hook_noop.c
 0x800BF024	voice_release	i	v	g	wave1	game/audio/voice_release.c
 0x800BF0A4	voice_playing_check	i	i	g	wave1	game/audio/voice_playing_check.c
 0x800BF148	voice_is_playing	i	i	g	wave1	game/audio/voice_is_playing.c
@@ -803,12 +803,12 @@ addr	name	sig	ret	origin	part	source
 0x800C3578	stunt_abort	i	v	g	wave1	game/modes/stunt_abort.c
 0x800C36A0	phys_contact_apply	ii	v	g	wave1	game/physics/phys_contact_apply.c
 0x800C3AD0	trk_poly_test	iiiiiiif	i	g	wave2/vehicle	game/track/trk_poly_test.c
-0x800C4078	func_800C4078	i	v	g	wave1	game/track/func_800C4078.c
+0x800C4078	car_path_point_from_section	i	v	g	wave1	game/track/car_path_point_from_section.c
 0x800C40E8	mat3_rot02	ffi	v	g	wave1	game/math/mat3_rot02.c
 0x800C4180	matrix_heading	ii	v	g	wave1	game/math/matrix_heading.c
 0x800C4200	camera_trigger_check	iii	i	g	wave1	game/camera/camera_trigger_check.c
 0x800C46D0	camera_follow_path	iiii	v	g	wave2/vehicle	game/camera/camera_follow_path.c
-0x800C4C9C	func_800C4C9C	ii	v	g	wave1	game/track/func_800C4C9C.c
+0x800C4C9C	car_route_marker_init	ii	v	g	wave1	game/track/car_route_marker_init.c
 0x800C4CF8	path_nearest_point_set	iii	v	g	wave1	game/track/path_nearest_point_set.c
 0x800C4F68	car_place_on_path	iii	v	g	wave2/vehicle	game/cars/car_place_on_path.c
 0x800C54F0	car_respawn_start	ii	v	g	wave1	game/cars/car_respawn_start.c
@@ -866,7 +866,7 @@ addr	name	sig	ret	origin	part	source
 0x800CD058	profile_load_or_init	i	v	g	wave1	game/save/profile_load_or_init.c
 0x800CD544	menu_confirm_dialog	i	i	g	wave1	game/frontend/menu_confirm_dialog.c
 0x800CD6E0	profile_circuit_commit	ii	v	g	wave1	game/save/profile_circuit_commit.c
-0x800CD748	object_data_allocate	i	v	g	wave1	game/objects/object_data_allocate.c
+0x800CD748	pak_note_block_checksum_update	i	v	g	wave1	game/objects/pak_note_block_checksum_update.c
 0x800CD798	profile_coins_commit	ii	v	g	wave2/world	game/save/profile_coins_commit.c
 0x800CD8EC	profile_stats_commit	ii	v	g	wave2/world	game/save/profile_stats_commit.c
 0x800CDA60	profile_car_part_get	iii	i	g	wave1	game/save/profile_car_part_get.c
@@ -915,7 +915,7 @@ addr	name	sig	ret	origin	part	source
 0x800D4DFC	car_reckon_snapshot	i	v	g	wave1	game/physics/car_reckon_snapshot.c
 0x800D4EF4	game_reckon_all	f	v	g	wave1	game/physics/game_reckon_all.c
 0x800D5050	players_race_update		v	g	wave1	game/race/players_race_update.c
-0x800D52CC	func_800D52CC	i	v	o	wave1	game/input/func_800D52CC.c
+0x800D52CC	node_hook_noop	i	v	o	wave1	game/input/node_hook_noop.c
 0x800D5374	snd_listeners_free		v	g	wave1	game/audio/snd_listeners_free.c
 0x800D54BC	snd_layer_state_init	i	v	g	wave1	game/audio/snd_layer_state_init.c
 0x800D54E0	player_conditional_check	ii	v	g	wave1	game/race/player_conditional_check.c
@@ -934,14 +934,14 @@ addr	name	sig	ret	origin	part	source
 0x800D6698	credits_screen		v	o	wave2/ui	game/frontend/credits_screen.c
 0x800D67C0	credits_scroll		v	g	wave1	game/frontend/credits_scroll.c
 0x800D6914	audio_options_anim		v	g	wave2/loop	game/audio/audio_options_anim.c
-0x800D6E00	func_800D6E00	i	v	g	wave1	game/audio/func_800D6E00.c
-0x800D6E7C	drone_collision_avoid		v	g	wave2/vehicle	game/ai/drone_collision_avoid.c
-0x800D71D0	drone_pathfind_main		v	g	wave2/vehicle	game/ai/drone_pathfind_main.c
+0x800D6E00	snd_cmd_music_fade_post	i	v	g	wave1	game/audio/snd_cmd_music_fade_post.c
+0x800D6E7C	audio_options_layout_measure		v	g	wave2/vehicle	game/ai/audio_options_layout_measure.c
+0x800D71D0	audio_options_setup		v	g	wave2/vehicle	game/ai/audio_options_setup.c
 0x800D7634	audio_options_input		v	g	wave2/loop	game/audio/audio_options_input.c
 0x800D7E88	controls_map_apply	i	v	g	wave2/vehicle	game/input/controls_map_apply.c
 0x800D8078	ctrl_map_entry_valid	i	i	g	wave2/vehicle	game/input/ctrl_map_entry_valid.c
-0x800D8154	func_800D8154	i	i	g	wave1	game/ai/func_800D8154.c
-0x800D9058	func_800D9058		v	g	wave2/ui	game/ai/func_800D9058.c
+0x800D8154	mainui_column_enabled	i	i	g	wave1	game/ai/mainui_column_enabled.c
+0x800D9058	mainui_ncols_update		v	g	wave2/ui	game/ai/mainui_ncols_update.c
 0x800DA0BC	options_menu_leave		v	g	wave2/loop	game/frontend/options_menu_leave.c
 0x800DA174	time_result_display		v	o	wave2/world	game/frontend/time_result_display.c
 0x800DA2C0	options_menu_anim		v	g	wave2/world	game/frontend/options_menu_anim.c
@@ -959,15 +959,15 @@ addr	name	sig	ret	origin	part	source
 0x800DC794	tournament_unlock_check	iii	v	g	wave1	game/modes/tournament_unlock_check.c
 0x800DC88C	attract_mode_handler	iii	v	o	wave2/ui	game/frontend/attract_mode_handler.c
 0x800DC99C	attract_demo_handler	iiiiiiii	v	o	wave2/ui	game/frontend/attract_demo_handler.c
-0x800DCCE0	func_800DCCE0	ii	v	g	wave1	game/frontend/func_800DCCE0.c
-0x800DCD58	func_800DCD58	ii	v	g	wave1	game/frontend/func_800DCD58.c
+0x800DCCE0	prompt_box_mark_done	ii	v	g	wave1	game/frontend/prompt_box_mark_done.c
+0x800DCD58	prompt_box_toggle_enable	ii	v	g	wave1	game/frontend/prompt_box_toggle_enable.c
 0x800DCDF4	attract_video_handler	iiii	v	o	wave2/ui	game/frontend/attract_video_handler.c
-0x800DD0C0	func_800DD0C0	ii	v	o	wave2/ui	game/frontend/func_800DD0C0.c
-0x800DD45C	func_800DD45C	i	v	g	wave1	game/frontend/func_800DD45C.c
+0x800DD0C0	prompt_box_text_draw	ii	v	o	wave2/ui	game/frontend/prompt_box_text_draw.c
+0x800DD45C	prompt_box_mode_clear	i	v	g	wave1	game/frontend/prompt_box_mode_clear.c
 0x800DD4AC	control_settings	iiiii	v	g	wave2/ui	game/input/control_settings.c
 0x800DDEA4	in_stick_dpad_get	i	i	g	wave1	game/input/in_stick_dpad_get.c
 0x800DDF28	in_any_enable_get	i	i	g	wave1	game/input/in_any_enable_get.c
-0x800DDFAC	display_settings	iiiiii	v	g	wave1	game/render/display_settings.c
+0x800DDFAC	prompt_box_open	iiiiii	v	g	wave1	game/render/prompt_box_open.c
 0x800DE45C	options_defaults_init		v	g	wave2/loop	game/frontend/options_defaults_init.c
 0x800DE860	set_catchup		v	g	wave1	game/ai/set_catchup.c
 0x800DEBAC	main_menu_input	iiiii	v	g	wave1	game/frontend/main_menu_input.c
@@ -1082,22 +1082,22 @@ addr	name	sig	ret	origin	part	source
 0x800F87A0	results_menu_input		v	o	wave2/loop	game/frontend/results_menu_input.c
 0x800F8B70	finish_state_alt		v	g	wave2/vehicle	game/race/finish_state_alt.c
 0x800F8D9C	camera_race_setup		v	g	wave1	game/camera/camera_race_setup.c
-0x800F8E90	func_800F8E90	i	v	g	wave1	game/camera/func_800F8E90.c
+0x800F8E90	view_vec_clear	i	v	g	wave1	game/camera/view_vec_clear.c
 0x800F92C8	map_range_clamped	fffff	f	g	wave1	game/math/map_range_clamped.c
 0x800FAD50	init_steady_move_cam	i	v	g	wave1	game/camera/init_steady_move_cam.c
 0x800FADE0	init_view		v	g	wave1	game/camera/init_view.c
-0x800FAEE4	func_800FAEE4		v	g	wave1	game/camera/func_800FAEE4.c
+0x800FAEE4	view_float_tables_reset		v	g	wave1	game/camera/view_float_tables_reset.c
 0x800FAF6C	init_state_continue		v	g	wave2/loop	game/camera/init_state_continue.c
 0x800FB234	vsync_wait	i	v	g	wave1	game/boot/vsync_wait.c
 0x800FB2C8	display_list_flush	ii	i	o	wave2/world	game/render/display_list_flush.c
 0x800FBC30	countdown_handler		v	g	wave2/vehicle	game/race/countdown_handler.c
 0x800FBE30	countdown_player_noop		v	g	wave1	game/race/countdown_player_noop.c
-0x800FC9F8	func_800FC9F8		v	g	wave1	game/frontend/func_800FC9F8.c
+0x800FC9F8	screen_point_lists_scroll		v	g	wave1	game/frontend/screen_point_lists_scroll.c
 0x800FCDF8	attract_demo_race	i	v	g	wave2/loop	game/frontend/attract_demo_race.c
 0x800FD024	debug_collision		v	g	wave2/ui	game/physics/debug_collision.c
 0x800FD238	input_aux_handler		v	g	wave1	game/input/input_aux_handler.c
 0x800FD754	mat3_scale_rows	iifff	v	g	wave1	game/math/mat3_scale_rows.c
-0x800FD7E8	random_seed_init	ii	v	g	wave1	game/math/random_seed_init.c
+0x800FD7E8	player_record_activate	ii	v	g	wave1	game/math/player_record_activate.c
 0x800FD8DC	car_push_apply	ii	v	g	wave1	game/physics/car_push_apply.c
 0x800FD9F8	car_object_collide	iiiii	v	g	wave1	game/physics/car_object_collide.c
 0x800FDF88	race_record_begin	i	v	g	wave1	game/race/race_record_begin.c
@@ -1144,29 +1144,29 @@ addr	name	sig	ret	origin	part	source
 0x8010B560	state_update_global	i	i	g	wave1	game/boot/state_update_global.c
 0x8010B5D0	battle_round_text_draw	i	i	o	wave2/world	game/battle/battle_round_text_draw.c
 0x8010B7FC	pause_menu_draw	i	i	g	wave2/world	game/frontend/pause_menu_draw.c
-0x8010B9C8	func_8010B9C8	i	i	o	wave2/loop	game/hud/func_8010B9C8.c
+0x8010B9C8	pause_confirm_draw	i	i	o	wave2/loop	game/hud/pause_confirm_draw.c
 0x8010C02C	object_box_car_collide	iiii	i	g	wave1	game/objects/object_box_car_collide.c
 0x8010C2E4	camera_scene_trigger_update	iiii	i	g	wave1	game/camera/camera_scene_trigger_update.c
 0x8010C448	OverlapTarget	iiii	i	g	wave1	game/objects/OverlapTarget.c
 0x8010C588	target_overlap_low	iiii	i	g	wave1	game/objects/target_overlap_low.c
 0x8010C6C8	steering_apply	iiii	i	g	wave1	game/physics/steering_apply.c
 0x8010C7CC	target_overlap_none	iiii	i	g	wave1	game/objects/target_overlap_none.c
-0x8010D680	func_8010D680	ii	v	g	wave2/vehicle	game/objects/func_8010D680.c
-0x8010D85C	func_8010D85C	ii	v	g	wave1	game/objects/func_8010D85C.c
+0x8010D680	track_prop_car_match_update	ii	v	g	wave2/vehicle	game/objects/track_prop_car_match_update.c
+0x8010D85C	track_prop_sound_init	ii	v	g	wave1	game/objects/track_prop_sound_init.c
 0x8010D9CC	target_knockdown_start	i	v	g	wave1	game/objects/target_knockdown_start.c
-0x8010DAF8	func_8010DAF8	i	v	g	wave1	game/objects/func_8010DAF8.c
-0x8010DBB8	func_8010DBB8	i	v	g	wave1	game/objects/func_8010DBB8.c
-0x8010DF90	func_8010DF90	i	v	g	wave1	game/objects/func_8010DF90.c
+0x8010DAF8	target_hit_stationary_start	i	v	g	wave1	game/objects/target_hit_stationary_start.c
+0x8010DBB8	target_hit_turn_start	i	v	g	wave1	game/objects/target_hit_turn_start.c
+0x8010DF90	target_pickup_collect	i	v	g	wave1	game/objects/target_pickup_collect.c
 0x8010E0FC	coin_object_update	ii	v	g	wave1	game/objects/coin_object_update.c
 0x8010E4E4	debris_object_update	ii	v	g	wave1	game/objects/debris_object_update.c
-0x8010E694	func_8010E694	ii	v	g	wave1	game/objects/func_8010E694.c
+0x8010E694	object_rotate_by_velocity_update	ii	v	g	wave1	game/objects/object_rotate_by_velocity_update.c
 0x8010E72C	target_visual_start	i	v	g	wave1	game/objects/target_visual_start.c
-0x8010E828	func_8010E828	ii	v	g	wave1	game/objects/func_8010E828.c
-0x8010E8B4	func_8010E8B4	i	i	g	wave2/vehicle	game/frontend/func_8010E8B4.c
+0x8010E828	object_rotate_countdown_update	ii	v	g	wave1	game/objects/object_rotate_countdown_update.c
+0x8010E8B4	notice_box_create_once	i	i	g	wave2/vehicle	game/frontend/notice_box_create_once.c
 0x8010FBB4	sync_acquire_menu		v	g	wave1	game/frontend/sync_acquire_menu.c
 0x8010FBE0	audio_task_submit	i	v	g	wave2/world	game/audio/audio_task_submit.c
-0x8010FC60	func_8010FC60	i	i	g	wave1	game/memory/func_8010FC60.c
-0x8010FC70	func_8010FC70	i	v	g	wave1	game/memory/func_8010FC70.c
+0x8010FC60	audio_frame_callback_set	i	i	g	wave1	game/memory/audio_frame_callback_set.c
+0x8010FC70	audio_frame_callback_clear	i	v	g	wave1	game/memory/audio_frame_callback_clear.c
 0x8010FC80	resource_alloc_init	ii	i	g	wave1	game/memory/resource_alloc_init.c
 0x8010FCC0	synced_model_render	i	v	g	wave1	game/render/synced_model_render.c
 0x8010FD1C	struct_init_and_call	iii	i	g	wave1	game/memory/struct_init_and_call.c

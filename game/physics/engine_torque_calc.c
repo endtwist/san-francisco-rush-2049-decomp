@@ -8,7 +8,7 @@
 #include "pp_rt.h"
 
 void pp_engine_torque_calc(u32 node);
-static void pp_func_800AB7D0(u32 node, u32 metadata, s32 category);
+static void pp_sound_node_state_assign(u32 node, u32 metadata, s32 category);
 
 /* engine_torque_calc @ 0x800AB7D8: mechanically ported by port.py */
 void pp_engine_torque_calc(u32 node)
@@ -22,7 +22,7 @@ void pp_engine_torque_calc(u32 node)
         u32 animation;
         metadata = 0x80117530u + (u32)pp_ld_s16(node + 16 /*Node.metadata*/) * 48u;
         category = pp_ld_s8(metadata + 22 /*Metadata48.category*/);
-        pp_func_800AB7D0(node, metadata, category);
+        pp_sound_node_state_assign(node, metadata, category);
         if (pp_ld_s16(node + 88 /*Node.texture*/) != -1)
             {
                 resource = (s16)pp_ld_s32(node + 12 /*Node.handle*/);
@@ -65,8 +65,8 @@ PPRet pp_thunk_engine_torque_calc(const PPArg *a)
 }
 const PPPortInfo pp_info_engine_torque_calc = { "engine_torque_calc", 0x800AB7D8u, "i", 'v', 32, pp_thunk_engine_torque_calc, 'g' };
 
-static /* func_800AB7D0 @ 0x800AB7D0: mechanically ported by port.py */
-void pp_func_800AB7D0(u32 node, u32 metadata, s32 category)
+static /* sound_node_state_assign @ 0x800AB7D0: mechanically ported by port.py */
+void pp_sound_node_state_assign(u32 node, u32 metadata, s32 category)
 {
     {
         s32 index;

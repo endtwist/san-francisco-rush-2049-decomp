@@ -7,6 +7,6 @@
 # from the named group's text, registered, and validated ROM-vs-C by the oracle
 # like any other port -- it is NOT byte-matched, its header says so, and its
 # evidence level is whatever the oracle measures. Format: NAME GROUP_JSON # why
-func_800AC9BC     src/blob/groups/func_800AD4C8/group.json        # quadtree descend; callee of coll_quad_find (GEN 1.3 regression: no collision polys in the app). ROM 0x800AC9BC (224 B) read against the text: same quadrant test, child walk, *out store
+func_800AC9BC     src/blob/groups/race_frame_edge_near/group.json        # quadtree descend; callee of coll_quad_find (GEN 1.3 regression: no collision polys in the app). ROM 0x800AC9BC (224 B) read against the text: same quadrant test, child walk, *out store
 audio_frame_sync  src/blob/groups/audio_frame_sync/group.json     # resource-slot load; callee of resource_slot_clear & co (GEN 1.3 regression)
 func_800CBF2C     src/blob/groups/menu_cc040_20261004/group.json  # menu slot bind; callee of menu_item_value_get (GEN 1.3 regression). ROM args are IPA (s0,s1,s3)

@@ -163,3 +163,151 @@ Base: checkpoint 1 (2cf408ab).
 
 `gobj.py --path-renames` pairs renamed units, `--string-renames` allows the string pairs, `--renames` pairs symbols (applied to the base side only, so
 an exchange is not undone). References to string literals are compared by their content.
+
+## 5. Checkpoint 3: the last `func_XXXXXXXX` names
+
+Owner approved 2026-11-17. Baseline = main at 4741f340. Every live function that still carried a placeholder or a wrong name
+now has a descriptive lower_snake_case name; `find game -name 'func_*.c'` is empty and no C identifier of `game/` contains
+`func_XXXXXXXX` any more (strings and comments are listed in 5.4).
+
+### 5.1 What was named
+
+| | |
+|---|---|
+| live blanks of `function_names.tsv` | 42 (the rows lane D left blank, docs/132: placeholder `func_XXXXXXXX`); filled in the table with source, confidence, summary, evidence |
+| live blanks with a wrong name | 5 (`drone_collision_avoid`, `drone_pathfind_main`, `object_data_allocate`, `display_settings`, `random_seed_init`: the code showed they do something else, kind misnomer); filled too |
+| dead functions that live code still carries | 34 (never-entered ROM functions, docs/083 class a, that the ports keep as file-local static copies `pp_func_XXXXXXXX`, or as a file: `math/func_8008B2B4.c`, `libc/func_800A5560.c`); rows in `function_names_extra.tsv` |
+| stale ledger name | 1: 0x800AD4C8 `race_frame_edge_near` (levels.tsv and the hand port had the name; the static copy in `input/input_process_controller.c` was still `pp_func_800AD4C8`) |
+| C identifier | `fe_attract_anim` (0x800C0AC0, `frontend/fe10_attract.c`) -> `anim_object_update`: the duplicate that held the name is gone (docs/141) |
+
+Method of docs/140 sec. 4, applied to these rows only. `apply_names.py` takes `APPLY_NAMES_ROWS=FILE` (a table of the rows to apply): a second
+pass over the whole table would swap back the chained renames of sec. 4 (`osSendMesg` / `osJamMesg` ...), so the pass reads only the 83
+new rows (and, with the file, `files` appends to `layout_rename.tsv` instead of rewriting it). Order: `rules` -> rewriter rename pass on a
+scratch copy of `game/` (102 files; identifiers `pp_`, `pp_info_`, `pp_thunk_` and the hand function) -> `c` (name strings and comments: 140 files)
+-> `data` (93 files) and `text` (9) -> `symkeyed` -> `files` (49 files renamed, rows added to `layout_rename.tsv`, no `_generated` suffix needed) ->
+`carry_evidence.py --names` (124 re-stamps, 0 refused; archives must be re-stamped from their base paths, so the mutation archives are not
+passed through `data`). Maps of this checkpoint: `tools/refactor/carry/cp3_*` (identifier rules, symbol renames incl. `l_switch.table.<name>`,
+string renames, path renames, name-string report, re-stamp log, G-obj unit table).
+
+Names follow the vocabulary of the neighbours: `prompt_box_*` (the per-player message boxes of `pak_error_box` 0x800DE20C and
+`control_settings`), `mainui_*` (the 12-column name board of `fe10_mainui.c`), `audio_options_*`, `track_prop_*` / `target_*` (the object
+descriptor table 0x80117530), `scene_node_*`, `car_*`, `heap_*`, `profile_option_*_{get,set}` (the three field blocks of the profile at +100 / +116 / +136).
+Where the exact purpose is not known the name says what the code does (`record_set_flag_8000`, `scene_node_fields_1a_1c_set`,
+`model_record_f10_get`, `synth_mcmd_set_flag_40000`, the empty hooks `*_noop`); confidence `low` only for `track_point_list_advance` and
+`car_path_point_from_section`. From rushtherock (names only, behaviour compared): `interp` (0x800E2CC0, `game/drivetra.c`: same arguments
+and result); `rand` / `rand_r` are the libc recurrence (rushtherock `LIB/fmath.c` `Random` calls `rand() & 0x7FFF`).
+
+### 5.2 Live functions (47)
+
+| address | old | new | what it does |
+|---|---|---|---|
+| 0x80014CF4 | `func_80014CF4` | `hw_data_init_noop` | empty function (jr ra; nop), the hardware hook dataInit calls before it clears the data tables |
+| 0x80014D14 | `func_80014D14` | `hw_voices_update_done_noop` | empty function (jr ra; nop), the hardware hook synth_voices_update calls after the last voice |
+| 0x80023710 | `func_80023710` | `synth_mcmd_set_flag_40000` | SoundMacro handler for opcode 0x35: ORs 0x40000 into the voice flag word at +0x24 (no reader of that flag found) |
+| 0x8008B640 | `func_8008B640` | `scene_node_orient_place` | scene node idx: builds the 3x3 orientation from direction (x,y,z) through vector_normalize_length, then stores ... |
+| 0x8008C544 | `func_8008C544` | `vec3_mul_mat3_signed` | out = v * M with the sign of the row-0 / column-0 terms flipped (out0 = v0*m0 - v1*m3 - v2*m6, out1 = -v0*m1 + v1*m4 ... |
+| 0x8008C874 | `func_8008C874` | `record_set_flag_8000` | ORs 0x8000 into the u16 at +2 of a record |
+| 0x80092B80 | `func_80092B80` | `car_model_texture_get` | returns the u16 texture id of car player: table 0x801427C0[player*3], or the fixed entry 0x801428FA when kind == 13 |
+| 0x80092BC8 | `func_80092BC8` | `scene_node_color2_set` | stores the 32-bit value at *src in scene node idx +0x40 (second colour word; scene_node_color_set 0x8008E06C writes ... |
+| 0x80092D80 | `func_80092D80` | `res_slot_loaded_get` | returns resource slot idx byte +3 when the slot has data (+12) and is loaded (+1), else 0 |
+| 0x800966D8 | `func_800966D8` | `dl_vtx_records_mark` | walks the 16-byte vertex records of a G_VTX block (continuation bit 0x8000 at +6), marks each 0x4000 once and, with ... |
+| 0x800A79B8 | `func_800A79B8` | `scene_node_fields_1a_1c_set` | stores s16 +0x1A and u32 +0x1C of scene node idx (68-byte record 0x8012E700) |
+| 0x800ABB58 | `func_800ABB58` | `model_record_f10_get` | returns f32 +0x10 of the 88-byte model record for a model id (group id>>10 in tables 0x801161F4, index id&1023); 0 ... |
+| 0x800AC8D4 | `func_800AC8D4` | `car_part_slots_init` | per car (0x80152818+i*952): installs the five slot callbacks 0x8008BD9C..0x8008B964 with the model ids of record ... |
+| 0x800B0580 | `func_800B0580` | `poly_pool_reset` | frees every node of pool 0x80155220 (data released with poly_record_free), re-initialises it (100 x 36 B at ... |
+| 0x800B08FC | `func_800B08FC` | `car_anim_slot_init` | per car slot idx (car+704+idx*24): installs callback 0x80091874 (entity_anim_texture) and a model instance ... |
+| 0x800B90F8 | `func_800B90F8` | `player_xform_table_clear` | zeroes the s32 table 0x80124FD0 (one transform pointer per human player, count s16 0x80151AD0) |
+| 0x800B9284 | `func_800B9284` | `track_point_list_advance` | advances a per-track rotating index 0x801613D0 (track 0..5, +6 with 0x80152570) modulo count 0x80117408 and loads s16 ... |
+| 0x800BF01C | `func_800BF01C` | `voice_slot_hook_noop` | empty function (jr ra; nop) called with a voice slot (Entity.cam) under the audio lock |
+| 0x800C4078 | `func_800C4078` | `car_path_point_from_section` | sets car+826 from the path section table 0x80151D18, indexed by car+828 and a per-player value |
+| 0x800C4C9C | `func_800C4C9C` | `car_route_marker_init` | initialises the per-car timed route record (car+0xEC+552): value 20.0, 0.0, time = clock 0x801543CC, point argument, ... |
+| 0x800CD748 | `object_data_allocate` | `pak_note_block_checksum_update` | recomputes the checksum (word at +0x6F4) of the 72 bytes after it in the 76-byte profile block of a pak handle and ... |
+| 0x800D52CC | `func_800D52CC` | `node_hook_noop` | empty function (jr ra; nop) taking a node argument |
+| 0x800D6E00 | `func_800D6E00` | `snd_cmd_music_fade_post` | posts sound-thread command 11 (music node kind 4 with the argument as value, handled by gfx_setup_e700 0x800954A8) ... |
+| 0x800D6E7C | `drone_collision_avoid` | `audio_options_layout_measure` | audio options screen: measures the row texts (widths via text_width, line height) and stores the box x / width / ... |
+| 0x800D71D0 | `drone_pathfind_main` | `audio_options_setup` | audio options screen setup: layout (0x800D6E7C), scene nodes for the 0x801102B4 records, textures, matrices, ... |
+| 0x800D8154 | `func_800D8154` | `mainui_column_enabled` | returns 0 when the board column is 8, else 1 |
+| 0x800D9058 | `func_800D9058` | `mainui_ncols_update` | under the UI lock sets the visible column count 0x8014A10A (ncols) from the layout height table (height - 24) / 16, ... |
+| 0x800DCCE0 | `func_800DCCE0` | `prompt_box_mark_done` | marks prompt box slot (player, i) of 0x80153FD8 done (byte 0 = 1), calling 0x800B5FC4 first when its flags & 7 |
+| 0x800DCD58 | `func_800DCD58` | `prompt_box_toggle_enable` | toggles the enabled byte (+1) of prompt box slot (player, i) when its flags & 0xC00, plays sound 37 and marks it done ... |
+| 0x800DD0C0 | `func_800DD0C0` | `prompt_box_text_draw` | draws the text of prompt box slot (row, col) in its rectangle (heading line, plus two selector lines when the wide ... |
+| 0x800DD45C | `func_800DD45C` | `prompt_box_mode_clear` | clears the mode word (+20) of the newest active prompt box slot of a player |
+| 0x800DDFAC | `display_settings` | `prompt_box_open` | opens a prompt box slot for a player (0x80153FD8 + p*88: mode, deadline, saved ANY-enable and stick-dpad flags, ... |
+| 0x800F8E90 | `func_800F8E90` | `view_vec_clear` | zeroes the 12-byte vector 0x801526A8[v] (a per-view camera vector also written by steady_move_cam) |
+| 0x800FAEE4 | `func_800FAEE4` | `view_float_tables_reset` | sets the 6 floats 0x80151510[] and the 6 floats 0x801515D8[] to 1.0 |
+| 0x800FC9F8 | `func_800FC9F8` | `screen_point_lists_scroll` | scrolls the four point lists 0x80114628[] by per-list velocities (0x80114264, per player count) and wraps points past ... |
+| 0x800FD7E8 | `random_seed_init` | `player_record_activate` | (player, force): marks the player record 0x8014A118[p] (76 bytes) active, copies the profile pointer and slot data ... |
+| 0x8010B9C8 | `func_8010B9C8` | `pause_confirm_draw` | blit callback for pause panel kinds >= 7 (confirm): shows/hides itself, draws the heading (text +0x360) and the two ... |
+| 0x8010D680 | `func_8010D680` | `track_prop_car_match_update` | object callback (handle, on): off -> free the effect node; else, when the node is shown, picks a car index by type ... |
+| 0x8010D85C | `func_8010D85C` | `track_prop_sound_init` | object init callback: loads the sound bank chosen by the model name (BLU / GRN / other), stores it as the entity ... |
+| 0x8010DAF8 | `func_8010DAF8` | `target_hit_stationary_start` | target hit: state 12, visual node on list 0x801391F0, hit sound (no motion) |
+| 0x8010DBB8 | `func_8010DBB8` | `target_hit_turn_start` | target hit: state 7, visual node on list 0x801391F0, turns the target by pi (mat3_rotate_y) when the car velocity ... |
+| 0x8010DF90 | `func_8010DF90` | `target_pickup_collect` | per-car pickup hit: hides the pickup nodes for that car, clears the car bit in the pickup mask (+72), flags the ... |
+| 0x8010E694 | `func_8010E694` | `object_rotate_by_velocity_update` | object callback: off -> free the effect node; else rotates the model matrix by the angle vector (+108) times the ... |
+| 0x8010E828 | `func_8010E828` | `object_rotate_countdown_update` | object callback: while the counter (+90) is non-zero rotates the matrix by the angle vector (+108) and decrements it; ... |
+| 0x8010E8B4 | `func_8010E8B4` | `notice_box_create_once` | blit callback: once (flag 0x8011AD38) creates the notice boxes from the pad state 0x80156CF0 (connected byte of the ... |
+| 0x8010FC60 | `func_8010FC60` | `audio_frame_callback_set` | stores the argument in the audio-thread callback word 0x8011EAA8 (cb_frame) and returns 0 |
+| 0x8010FC70 | `func_8010FC70` | `audio_frame_callback_clear` | clears the audio-thread callback word 0x8011EAA8 (cb_frame) |
+
+### 5.3 Dead functions and the ledger row (35)
+
+| address | old | new | what it does |
+|---|---|---|---|
+| 0x8008A6FC | `func_8008A6FC` | `pak_lock_init` | sets 0x8011194C, creates the one-message queue 0x801497D0 and posts the token |
+| 0x8008A774 | `func_8008A774` | `pak_lock_release` | posts the token to the queue 0x801497D0 |
+| 0x8008B2B4 | `func_8008B2B4` | `rand` | LCG on 0x8011735C (seed*1103515245 + 12345), returns (seed >> 16) & 0x7FFF |
+| 0x8008B3F4 | `func_8008B3F4` | `inv_sqrt_clamped` | 1 / sqrtf(value) with value clamped below at 0.0001 |
+| 0x8008E098 | `func_8008E098` | `vec3_length_xyz` | sqrtf(x*x + y*y + z*z) of three scalars |
+| 0x80095198 | `func_80095198` | `clock_deadline_passed` | with deadline = x + delta (minus 14400 when the clock 0x80152748 is below x), returns deadline < clock |
+| 0x80095CF4 | `func_80095CF4` | `heap_lock_take` | osRecvMesg (blocking) on the heap lock queue 0x80152770 |
+| 0x80095CFC | `func_80095CFC` | `heap_lock_release` | osSendMesg on the heap lock queue 0x80152770 |
+| 0x800960CC | `func_800960CC` | `heap_free_with_lock` | takes the heap lock, heap_free(address, 0), releases it (the same body as heap_free_locked at 0x800960D4) |
+| 0x80097468 | `func_80097468` | `heap_resolve_arg` | returns the heap argument, or the default heap 0x801527C8 when it is 0 |
+| 0x800986DC | `func_800986DC` | `clock_elapsed_scaled` | (clock 0x80152748 - arg0, plus 14400 when the clock is below arg0) / arg1 |
+| 0x800A370C | `func_800A370C` | `list_head_clear` | clears the +4, +8 and +12 words of a list head |
+| 0x800A44E8 | `func_800A44E8` | `list_head_init` | sets the two bytes (+0, +1) of a list head and clears it (list_head_clear) |
+| 0x800A51D8 | `func_800A51D8` | `heap_resolve_arg_compact` | returns the heap argument, or the default heap 0x801527C8 when it is 0 |
+| 0x800A5560 | `func_800A5560` | `fill_color_set` | stores the 16-bit colour twice in the packed fill word 0x80124FC8 |
+| 0x800AB7D0 | `func_800AB7D0` | `sound_node_state_assign` | assigns the node state pointer from the per-category pool 0x80150E98 / 0x80118DDC (element size table 0x80117510) ... |
+| 0x800AC660 | `func_800AC660` | `scene_node_flags_get` | returns the flag word (+0) of scene node id |
+| 0x800AD4C8 | `func_800AD4C8` | `race_frame_edge_near` | the live function already carries this name in levels.tsv and the hand port; its static copy in ... |
+| 0x800AFB30 | `func_800AFB30` | `skid_mark_alloc` | allocates a skid effect object (obj_pool_alloc on pool 0x80155220), evicting the object farthest from the view when ... |
+| 0x800AFD54 | `func_800AFD54` | `skid_tire_update` | per tire, extends the current skid segment (skid_quad_init, midpoint store, skid_segment_update) when the wheel has ... |
+| 0x800B0F60 | `func_800B0F60` | `scene_node_sound_set` | stores the descriptor word in scene node id +56 (Ent.sound) |
+| 0x800B4720 | `func_800B4720` | `profile_option_primary_set` | stores an option byte for selectors 23, 28-30, 37-40 in the profile block at +100 and refreshes its checksum |
+| 0x800B4728 | `func_800B4728` | `profile_option_secondary_set` | stores an option byte for selectors 23, 28-30, 32-35 in the profile block at +116 and refreshes its checksum |
+| 0x800B4730 | `func_800B4730` | `profile_option_fallback_set` | stores an option byte for selectors 23, 28-30 in the profile block at +136 and refreshes its checksum |
+| 0x800B4AE8 | `func_800B4AE8` | `profile_option_primary_get` | reads the option byte of selectors 23, 28-30, 37-40 from the profile block at +100 |
+| 0x800B4AF0 | `func_800B4AF0` | `profile_option_secondary_get` | reads the option byte of selectors 23, 28-30, 32-36 from the profile block at +116 |
+| 0x800B4AF8 | `func_800B4AF8` | `profile_option_fallback_get` | reads the option byte of selectors 23, 28-30 from the profile block at +136 |
+| 0x800BAF90 | `func_800BAF90` | `heap_free_bytes_sum` | sums the sizes of the unused blocks of a heap |
+| 0x800BDEB0 | `func_800BDEB0` | `text_gap_get` | returns the s8 at 0x80149B70 (the text spacing byte the text routines read) |
+| 0x800C15FC | `func_800C15FC` | `scene_node_model_id_set` | stores a u16 in scene node slot +0x14 (model id) |
+| 0x800D0A1C | `func_800D0A1C` | `traction_type_factor_get` | returns f32 0x8011121C[traction type] (stored as rolling resistance) |
+| 0x800D50E4 | `func_800D50E4` | `rand_r` | the rand() LCG on a caller-supplied seed word (*seed*1103515245 + 12345), returns (seed >> 16) & 0x7FFF |
+| 0x800E2CC0 | `func_800E2CC0` | `interp` | a + (b - a) * rem / total as s16 |
+| 0x800E6AE8 | `func_800E6AE8` | `car_manual_gear_update` | manual transmission: reverse / down / up gear from the mapped pad buttons (gear +1840, -1, 1, up to 4), unless auto ... |
+| 0x800E7D04 | `func_800E7D04` | `heap_region_init` | sets the default heap 0x801527C8 to the 32-byte aligned arena at 0x8017A640 with end = RAM top (0x80000318), and ... |
+
+### 5.4 Not renamed (exceptions)
+
+- Debug-label strings: 113 string literals in 47 files (`pp_call*(0xADDR, "sig", "func_XXXXXXXX", ...)`, `CV(...)`, the `ovl1_func_XXXXXXXX` labels of `frontend/fe10_ptpg.c`) name
+  66 live functions whose name in the ledgers is already right (`osRecvMesg`, `viEnableAccum`, `race_frame_human_visibility`, ...), because docs/132 never had a row for
+  them. They are labels in a call trace, not identifiers; the registry name of every address is correct. Fixing them needs one `ledger` row per address and a G-obj string map; not done here.
+- `frontend/fe_ext.c` labels `"fe_post_state_a"` for 0x800FC9F8 (a front-end local label, not a registry name), and the test-local targets `attract`, `anim`, `edge_near`.
+- The battle overlay's call wrappers `ext_<ROM address>` (35 `static inline` wrappers in `battle/src/bx_ext.h`; their ROM address is the dispatch key, the callee names are in the ledgers).
+- Comments, docs, `tools/plan`, `tools/port2`, `tools/harvest`, the archived `reports/` (as in 4.5): the decomp paths `SFRush2049-decomp/src/blob/func_XXXXXXXX.c` keep their names.
+- `tools/port/report.py` finds the `subsystem` column of `evidence.tsv` by function name in porting-era files (`tools/port2/triage.json`): six of the renamed rows now say `unknown` there (the same effect as the 660 rows of 4.2); no class depends on it.
+
+### 5.5 Acceptance
+
+Baseline: main at 4741f340. Build directories fresh.
+
+| | result |
+|---|---|
+| A1 `game/run_all.sh -j 5` | 21 pass, 0 fail, 2 skip (441 s); skipped case lines: vehicle 84, world 282, all others 0 |
+| A2 | regcheck 1172 registry entries, 240 hand entries, 0 errors; `voidret.py` 926 void ports, 0 unreviewed |
+| A3 | `hwonly.py scan` 824 rows in 128 functions; `hwonly.tsv` byte-identical to the baseline (the keys are the same) |
+| A4 | `reachmap.py report` 1664 / 1664 (V3 1391 with 109 HWONLY, NOMUT 120, NOOUT 7, EMPTY 7, REPLACED 139); `shipped.sh` PASS, the same 14 reviewed findings; `levels.tsv`: 2132 rows both, 0 class changes, only the names of 81 rows differ; `dispatch.tsv`, `shipped*.tsv`, `reachmap.md`, `lane_evidence.tsv`, `replaced.tsv`, `dead.tsv` equal the baseline once the old names are mapped; `evidence.tsv` differs in the `subsystem` text of 6 rows (5.4). First pass of the pipeline without the re-stamps showed 43 functions at V2: the proof that the archives' hashes decide the class |
+| A5 | playthrough 6/6, `run --modes` PASS (11 modes), `no_rom.sh --strict` PASS (51,833 accesses, 0 ROM opens), `pak.sh` PASS; Mac `build.sh` (1,328 objects) and `app_selftest.sh` ALL PASS |
+| A6 | `gate.sh` with the maps of this checkpoint (`--all`): G-obj 1,418 compile pairs identical, 0 different, 0 compile errors, 7 unchecked (the validation registries and one test support file, which no build compiles alone: the same units as before); G-ram 22 of 22 sessions identical every field (140,876 fields) |

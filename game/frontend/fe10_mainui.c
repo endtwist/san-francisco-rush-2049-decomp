@@ -106,7 +106,7 @@ static u32 lang(void) { return (u32)(s32)(s8)(pp_ld_u8(LANG) - 1); }
 static int col_ok(u32 fp, u32 cur, u32 rec, u32 s4, s32 a0)
 {
     pp_st_u32(fp + 0, s4);   /* the caller-frame word sp+0, as the ROM (frame) */
-    if (CI(0x800D8154u, "i", "func_800D8154", 1, A((u32)a0)) == 0) return 0;
+    if (CI(0x800D8154u, "i", "mainui_column_enabled", 1, A((u32)a0)) == 0) return 0;
     if (pp_ld_s8(0x80144036u + 0x304u * pp_ld_u8(rec + 1)) != 0) return 1;
     return pp_ld_s16(cur) != 10;
 }
@@ -166,7 +166,7 @@ void fe_mainui_frame(void)
                 do { a0++; pp_st_u8(a0 - 1, 0); } while (a0 < SHOWN + 4);
             }
         }
-        CV(0x800D9058u, "", "func_800D9058", 0);
+        CV(0x800D9058u, "", "mainui_ncols_update", 0);
         if (pp_ld_u32(STATE) & SMASK)
             pp_st_u32(SND, CI(0x800B37E8u, "iiii", "NewMultiBlit", 4, A(0), A(0), A(0x80112AB8u), A(0x51)));
         else if (pp_ld_s16(NPL) == 1)
@@ -261,7 +261,7 @@ void fe_mainui_frame(void)
         s32 t0 = 11;
         for (;;) {
             pp_st_u32(fp + 0, s4);   /* frame */
-            if (CI(0x800D8154u, "i", "func_800D8154", 1, A((u32)t0)) != 0) {
+            if (CI(0x800D8154u, "i", "mainui_column_enabled", 1, A((u32)t0)) != 0) {
                 t3++;
                 if (t3 == pp_ld_s16(NCOLS)) { last = t0; break; }
             }
@@ -274,7 +274,7 @@ void fe_mainui_frame(void)
         if (a0 > 0) {
             do {
                 pp_st_u32(fp + 0, s4);   /* frame */
-                if (CI(0x800D8154u, "i", "func_800D8154", 1, A((u32)t0)) != 0) t3++;
+                if (CI(0x800D8154u, "i", "mainui_column_enabled", 1, A((u32)t0)) != 0) t3++;
                 a0 = pp_ld_s16(cur);
                 t0++;
             } while (t0 < a0);

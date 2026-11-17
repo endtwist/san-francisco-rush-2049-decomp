@@ -7,7 +7,7 @@
 #include "runtime/pp_rt.h"
 
 /* 0x800C0AC0 / 0x800C04CC / 0x800C00E0 (animated level-object task and its path steps): one port,
- * frontend/fe10_attract.c (fe_attract_anim / att_pos / att_rot), registered via hand/fe10_adapters.c. */
+ * frontend/fe10_attract.c (anim_object_update / att_pos / att_rot), registered via hand/fe10_adapters.c. */
 
 /* 0x800DFBA0 car surface-sound layers (IPA: car in s0; called by 0x800E05F0 for a
  * car with car+0x7CC == 2). */

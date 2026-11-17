@@ -160,11 +160,11 @@ capture entity_render_setup ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800B1F
 capture entity_render_setup ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800B1F30 8  # parent car_slots_draw, fixture
 capture entity_render_setup ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800B1F30 8  # parent car_slots_draw, fixture
 capture entity_render_setup ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800B0180 8  # parent car_effects_update, fixture
-capture particle_lifetime_set ${ROOT}/game/frontend/fixtures/mode.bin.gz 800D71D0 8  # parent drone_pathfind_main, fixture
-capture particle_lifetime_set ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800D71D0 8  # parent drone_pathfind_main, fixture
-capture particle_lifetime_set ${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz 800D71D0 8  # parent drone_pathfind_main, fixture
-capture particle_lifetime_set ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 800D71D0 8  # parent drone_pathfind_main, fixture
-capture particle_lifetime_set ${ROOT}/game/frontend/fixtures/players.bin.gz 800D71D0 8  # parent drone_pathfind_main, fixture
+capture particle_lifetime_set ${ROOT}/game/frontend/fixtures/mode.bin.gz 800D71D0 8  # parent audio_options_setup, fixture
+capture particle_lifetime_set ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800D71D0 8  # parent audio_options_setup, fixture
+capture particle_lifetime_set ${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz 800D71D0 8  # parent audio_options_setup, fixture
+capture particle_lifetime_set ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 800D71D0 8  # parent audio_options_setup, fixture
+capture particle_lifetime_set ${ROOT}/game/frontend/fixtures/players.bin.gz 800D71D0 8  # parent audio_options_setup, fixture
 capture particle_lifetime_set ${ROOT}/game/frontend/fixtures/track.bin.gz 800B8820 8  # parent particle_collision, fixture
 capture particle_lifetime_set ${ROOT}/game/frontend/fixtures/mode.bin.gz 800D7634 8  # parent audio_options_input, fixture
 capture particle_lifetime_set ${ROOT}/game/frontend/fixtures/car.bin.gz 800B8820 8  # parent particle_collision, fixture
@@ -172,14 +172,14 @@ capture particle_lifetime_set ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L
 capture particle_lifetime_set ${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz 800D7634 8  # parent audio_options_input, fixture
 capture particle_lifetime_set ${M64CTL}/s_before.bin 800B8820 8  # parent particle_collision, m64ctl
 capture particle_lifetime_set ${M64CTL}/c1.bin 800B8820 8  # parent particle_collision, m64ctl
-capture particle_lifetime_set ${M64CTL}/s_before.bin 800D71D0 8  # parent drone_pathfind_main, m64ctl
+capture particle_lifetime_set ${M64CTL}/s_before.bin 800D71D0 8  # parent audio_options_setup, m64ctl
 capture particle_lifetime_set ${M64CTL}/s_before.bin 800B8C14 8  # parent video_options_screen, m64ctl
 capture particle_lifetime_set ${M64CTL}/c1.bin 800B8C14 8  # parent video_options_screen, m64ctl
-capture particle_lifetime_set ${M64CTL}/fr_900.bin 800D71D0 8  # parent drone_pathfind_main, m64ctl
-capture particle_lifetime_set ${M64CTL}/menu_dl_main.bin 800D71D0 8  # parent drone_pathfind_main, m64ctl
-capture particle_lifetime_set ${M64CTL}/s_after.bin 800D71D0 8  # parent drone_pathfind_main, m64ctl
-capture particle_lifetime_set ${M64CTL}/fr_1200.bin 800D71D0 8  # parent drone_pathfind_main, m64ctl
-capture particle_lifetime_set ${M64CTL}/menu_dl_p1.bin 800D71D0 8  # parent drone_pathfind_main, m64ctl
+capture particle_lifetime_set ${M64CTL}/fr_900.bin 800D71D0 8  # parent audio_options_setup, m64ctl
+capture particle_lifetime_set ${M64CTL}/menu_dl_main.bin 800D71D0 8  # parent audio_options_setup, m64ctl
+capture particle_lifetime_set ${M64CTL}/s_after.bin 800D71D0 8  # parent audio_options_setup, m64ctl
+capture particle_lifetime_set ${M64CTL}/fr_1200.bin 800D71D0 8  # parent audio_options_setup, m64ctl
+capture particle_lifetime_set ${M64CTL}/menu_dl_p1.bin 800D71D0 8  # parent audio_options_setup, m64ctl
 capture impact_state_reset ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800D60AC 8 args=s2 # parent race_go_start, fixture
 capture impact_state_reset ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800D60AC 8 args=s2 # parent race_go_start, fixture
 capture impact_state_reset ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800D60AC 8 args=s2 # parent race_go_start, fixture

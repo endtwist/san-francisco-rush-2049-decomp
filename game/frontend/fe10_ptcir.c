@@ -412,7 +412,7 @@ void fe_cir_setup(void)
                 u32 h = pp_ld_u32(TROPHYT);
                 SF(0x8012E710u + h * 68u, F(0x803B95B4u));
                 CV(0x8008E06Cu, "ii", "scene_node_color_set", 2, A((u32)(s32)(s16)h), A(0x803B3450u));
-                CV(0x80092BC8u, "ii", "func_80092BC8", 2, A((u32)(s32)pp_ld_s16(TROPHYT + 2)), A(0x803B3450u));
+                CV(0x80092BC8u, "ii", "scene_node_color2_set", 2, A((u32)(s32)pp_ld_s16(TROPHYT + 2)), A(0x803B3450u));
                 CV(0x8008B0D8u, "iii", "scene_node_show", 3, A(pp_ld_u32(TROPHY)), A(0), A(0xF));
                 CV(0x8008D6B0u, "ii", "math_utility", 2, A(IDENT), A(0x803B9A50u));
                 SF(0x803B9A50u + 0x28, -13.0f);

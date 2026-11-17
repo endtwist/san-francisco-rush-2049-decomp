@@ -3285,18 +3285,18 @@ direct attract_text_draw ${M64CTL}/rdram_T4.bin 0x801417CC poke=0x80149438:4:0x8
 direct attract_text_draw ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x801417CC poke=0x801174B4:4:8,0x80138660:4:1,0x801417E6:1:0
 direct attract_text_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x801417CC poke=0x801174B4:4:8,0x80138660:4:1,0x801417E6:1:0
 direct attract_text_draw ${M64CTL}/rdram_T4.bin 0x801417CC poke=0x801174B4:4:8,0x80138660:4:1,0x801417E6:1:0
-direct func_8010B9C8 ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x801417CC
-direct func_8010B9C8 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x801417CC
-direct func_8010B9C8 ${M64CTL}/rdram_T4.bin 0x801417CC
-direct func_8010B9C8 ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x801417CC poke=0x80149438:4:0x80380000,0x801170FC:4:7,0x80117354:1:0
-direct func_8010B9C8 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x801417CC poke=0x80149438:4:0x80380000,0x801170FC:4:7,0x80117354:1:0
-direct func_8010B9C8 ${M64CTL}/rdram_T4.bin 0x801417CC poke=0x80149438:4:0x80380000,0x801170FC:4:7,0x80117354:1:0
-direct func_8010B9C8 ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x801417CC poke=0x80149438:4:0x80380000,0x801170FC:4:8,0x80117354:1:1,0x801417E6:1:1
-direct func_8010B9C8 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x801417CC poke=0x80149438:4:0x80380000,0x801170FC:4:8,0x80117354:1:1,0x801417E6:1:1
-direct func_8010B9C8 ${M64CTL}/rdram_T4.bin 0x801417CC poke=0x80149438:4:0x80380000,0x801170FC:4:8,0x80117354:1:1,0x801417E6:1:1
-direct func_8010B9C8 ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x801417CC poke=0x801170FC:4:3,0x801417E6:1:0
-direct func_8010B9C8 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x801417CC poke=0x801170FC:4:3,0x801417E6:1:0
-direct func_8010B9C8 ${M64CTL}/rdram_T4.bin 0x801417CC poke=0x801170FC:4:3,0x801417E6:1:0
+direct pause_confirm_draw ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x801417CC
+direct pause_confirm_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x801417CC
+direct pause_confirm_draw ${M64CTL}/rdram_T4.bin 0x801417CC
+direct pause_confirm_draw ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x801417CC poke=0x80149438:4:0x80380000,0x801170FC:4:7,0x80117354:1:0
+direct pause_confirm_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x801417CC poke=0x80149438:4:0x80380000,0x801170FC:4:7,0x80117354:1:0
+direct pause_confirm_draw ${M64CTL}/rdram_T4.bin 0x801417CC poke=0x80149438:4:0x80380000,0x801170FC:4:7,0x80117354:1:0
+direct pause_confirm_draw ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x801417CC poke=0x80149438:4:0x80380000,0x801170FC:4:8,0x80117354:1:1,0x801417E6:1:1
+direct pause_confirm_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x801417CC poke=0x80149438:4:0x80380000,0x801170FC:4:8,0x80117354:1:1,0x801417E6:1:1
+direct pause_confirm_draw ${M64CTL}/rdram_T4.bin 0x801417CC poke=0x80149438:4:0x80380000,0x801170FC:4:8,0x80117354:1:1,0x801417E6:1:1
+direct pause_confirm_draw ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x801417CC poke=0x801170FC:4:3,0x801417E6:1:0
+direct pause_confirm_draw ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x801417CC poke=0x801170FC:4:3,0x801417E6:1:0
+direct pause_confirm_draw ${M64CTL}/rdram_T4.bin 0x801417CC poke=0x801170FC:4:3,0x801417E6:1:0
 direct res_load ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0 os=1 args=fp
 direct res_load ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 os=1 args=fp
 direct res_load ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0 os=1 args=fp

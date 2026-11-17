@@ -647,7 +647,7 @@ void fe_players_setup(void)
  * flag is set; else every player's car object +0x48 must be its default slot
  * 0x80146150[i] or in the car-object list 0x8012E6E0 (else: flag set, run the
  * screen); when all are, the players go straight on (player_mode_set (i, 1)
- * for i >= 2, random_seed_init (i, 1); the rest of the 4 slots off), then
+ * for i >= 2, player_record_activate (i, 1); the rest of the 4 slots off), then
  * net_state_validate and state 0x40 (SELECT MODE). The screen: set up once
  * (0x80397FFC while 0x803B5ED0 == 0); per player the sub-state handler of
  * 0x803BACE0[i] (0: input 0x80396FA0; 1: car object check / refresh; 2:
@@ -687,7 +687,7 @@ void fe_players_screen(void)
                     }
                 }
                 player_modes(i, 1);
-                CV(0x800FD7E8u, "ii", "random_seed_init", 2, A((u32)i), A(1));
+                CV(0x800FD7E8u, "ii", "player_record_activate", 2, A((u32)i), A(1));
                 i++; slot += 4; rec += 0x4C;
             } while (i < NPL());
         }
@@ -799,7 +799,7 @@ screen:
                     CV(0x800B4DA4u, "i", "profile_options_sync", 1, A(pp_ld_u32(rec + 0x48)));
                     CV(0x800A3424u, "ii", "pak_file_active_set", 2, A(pp_ld_u32(pp_ld_u32(pp_ld_u32(rec + 0x48)) + 8)), A(1));
                     player_modes(k, 1);
-                    CV(0x800FD7E8u, "ii", "random_seed_init", 2, A((u32)k), A(1));
+                    CV(0x800FD7E8u, "ii", "player_record_activate", 2, A((u32)k), A(1));
                     n = NPL();
                     k++; rec += 0x4C;
                 } while (k < n);

@@ -52,7 +52,7 @@ void pp_dl_relocate(u32 dl, s32 base, s32 seg, s32 flag, u32 mask)
                                 if (first != 0)
                                     {
                                         first = 0;
-                                        pp_call_v(0x800966D8u, "ii", "func_800966D8", 2, pp_ai((u32)(s32)w4new), pp_ai((u32)flag));
+                                        pp_call_v(0x800966D8u, "ii", "dl_vtx_records_mark", 2, pp_ai((u32)(s32)w4new), pp_ai((u32)flag));
                                     }
                             }
                         else

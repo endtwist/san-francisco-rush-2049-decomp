@@ -1,0 +1,126 @@
+# carry_evidence.py: every re-stamp of source-hash evidence and the G-obj proof behind it (proof = sha256 prefix of the gobj.py --json file)
+part	function	src_old	src_new	hash_old	hash_new	decision	proof
+wave1	MBOX_FindTexture_Err	game/hud/MBOX_FindTexture_Err.c	game/hud/MBOX_FindTexture_Err.c	6e166f015509783f	c0454195b37d6091	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	audio_output_setup	game/audio/audio_output_setup.c	game/audio/audio_output_setup.c	6c7cf37ae17f2537	dde2264e70781625	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	camera_process_input	game/camera/camera_process_input.c	game/camera/camera_process_input.c	1e9d4ee47dd64cd2	a4c8a03adf85ad6e	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	camera_reset	game/camera/camera_reset.c	game/camera/camera_reset.c	5999a885f29b4a8d	6b7f64dcefa8306c	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	camera_trigger_check	game/camera/camera_trigger_check.c	game/camera/camera_trigger_check.c	d2b74a903065b2d2	9b12780c12bb78b3	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	camera_update_d	game/camera/camera_update_d.c	game/camera/camera_update_d.c	6a0ae91d93f21353	b3c9bcdd6fb787c7	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	camera_zoom_fov	game/camera/camera_zoom_fov.c	game/camera/camera_zoom_fov.c	c42840089c893742	0599495b5f404971	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	car_controls	game/input/car_controls.c	game/input/car_controls.c	bc24a3fba463dec4	b4e607aff1488546	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	car_skids_update	game/physics/car_skids_update.c	game/physics/car_skids_update.c	6eabf40ab37125ec	647abd3789b74c9f	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	carsetup	game/cars/carsetup.c	game/cars/carsetup.c	06cfc1e9038e42f5	b388d02264e69496	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	coll_quad_find	game/track/coll_quad_find.c	game/track/coll_quad_find.c	6fa9ef2e6a44ccd1	37f3748c51f47bfb	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	display_settings -> prompt_box_open	game/render/display_settings.c	game/render/prompt_box_open.c	f01ee17eb45cbc4d	c5ac036851fbcaef	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	engine_sound_update	game/audio/engine_sound_update.c	game/audio/engine_sound_update.c	a92dc1ff87df9c0c	6cd69b83fbd5a8db	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	engine_torque_calc	game/physics/engine_torque_calc.c	game/physics/engine_torque_calc.c	242a36e0d2671f93	eabccf8274c63a93	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	enginetorque	game/physics/enginetorque.c	game/physics/enginetorque.c	8d4febb2a82b536b	7adf3311a3e08e56	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_8008B2B4 -> rand	game/math/func_8008B2B4.c	game/math/rand.c	26418ea2c4d16313	b202b66dd7ffc229	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_8008B640 -> scene_node_orient_place	game/render/func_8008B640.c	game/render/scene_node_orient_place.c	84c2e4c32ab33e4d	6266ee5fe14dcc94	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_8008C544 -> vec3_mul_mat3_signed	game/math/func_8008C544.c	game/math/vec3_mul_mat3_signed.c	e56410677d269427	a60dfa9bf9a4f42c	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_8008C874 -> record_set_flag_8000	game/render/func_8008C874.c	game/render/record_set_flag_8000.c	3616a7757cf8b756	bf20a98996f5193d	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_80092B80 -> car_model_texture_get	game/render/func_80092B80.c	game/render/car_model_texture_get.c	ac1d0c66f35674bc	9dbab611e4c6046f	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_80092BC8 -> scene_node_color2_set	game/render/func_80092BC8.c	game/render/scene_node_color2_set.c	7078ac56db540a6a	86996cf7404b2d57	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_80092D80 -> res_slot_loaded_get	game/memory/func_80092D80.c	game/memory/res_slot_loaded_get.c	1a6f883e09c29964	1fe6113770e7375c	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_800966D8 -> dl_vtx_records_mark	game/render/func_800966D8.c	game/render/dl_vtx_records_mark.c	198e64d5646aa72a	ca56e0f4afc35ec6	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_800A5560 -> fill_color_set	game/libc/func_800A5560.c	game/libc/fill_color_set.c	54349a6ebc06e6b3	8009d73a1384c066	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_800A79B8 -> scene_node_fields_1a_1c_set	game/render/func_800A79B8.c	game/render/scene_node_fields_1a_1c_set.c	4143455121d5ddb2	c20dbe64fb3c39bb	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_800ABB58 -> model_record_f10_get	game/render/func_800ABB58.c	game/render/model_record_f10_get.c	e9db4376387e037e	9910d81d1afbf0f1	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_800AC8D4 -> car_part_slots_init	game/render/func_800AC8D4.c	game/render/car_part_slots_init.c	c1252ef66e00a7e6	9e5ad1332079f629	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_800B0580 -> poly_pool_reset	game/memory/func_800B0580.c	game/memory/poly_pool_reset.c	d55f76abf0edc59d	b0cf8fe3e9543da5	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_800B08FC -> car_anim_slot_init	game/render/func_800B08FC.c	game/render/car_anim_slot_init.c	3040d1c37e57f125	348440cb9fc0a634	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_800B90F8 -> player_xform_table_clear	game/physics/func_800B90F8.c	game/physics/player_xform_table_clear.c	1a7bc856ac379f35	d10898fd599906be	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_800B9284 -> track_point_list_advance	game/track/func_800B9284.c	game/track/track_point_list_advance.c	35e93abff68dd364	7c97682509b79a48	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_800C4078 -> car_path_point_from_section	game/track/func_800C4078.c	game/track/car_path_point_from_section.c	c9c22338078ced23	d258651adeade3bd	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_800C4C9C -> car_route_marker_init	game/track/func_800C4C9C.c	game/track/car_route_marker_init.c	d9ce92996c9628e1	9d9d2d603156a8ff	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_800D6E00 -> snd_cmd_music_fade_post	game/audio/func_800D6E00.c	game/audio/snd_cmd_music_fade_post.c	60025255076e800f	b23221cbbd4b45aa	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_800D8154 -> mainui_column_enabled	game/ai/func_800D8154.c	game/ai/mainui_column_enabled.c	3d5ccad7d4f2af59	a640c05207617a3b	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_800DCCE0 -> prompt_box_mark_done	game/frontend/func_800DCCE0.c	game/frontend/prompt_box_mark_done.c	bc6b7671ab8c3126	f1803cf40c4e5ecb	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_800DCD58 -> prompt_box_toggle_enable	game/frontend/func_800DCD58.c	game/frontend/prompt_box_toggle_enable.c	f6ebe5fd52a5cfc7	e2e2821fd9bd98ad	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_800DD45C -> prompt_box_mode_clear	game/frontend/func_800DD45C.c	game/frontend/prompt_box_mode_clear.c	929d87fdfa0a5018	e3b4493ce8380e76	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_800F8E90 -> view_vec_clear	game/camera/func_800F8E90.c	game/camera/view_vec_clear.c	55ce47eb925627a7	7eead4dc1e4091b2	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_800FAEE4 -> view_float_tables_reset	game/camera/func_800FAEE4.c	game/camera/view_float_tables_reset.c	076f540d270dba93	d956069484c549d2	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_800FC9F8 -> screen_point_lists_scroll	game/frontend/func_800FC9F8.c	game/frontend/screen_point_lists_scroll.c	b6ec1364b325077d	57c958c0f2d2e0ce	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_8010D85C -> track_prop_sound_init	game/objects/func_8010D85C.c	game/objects/track_prop_sound_init.c	b3074a1b476cea25	c3a76d8ad5bbc8e2	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_8010DAF8 -> target_hit_stationary_start	game/objects/func_8010DAF8.c	game/objects/target_hit_stationary_start.c	fa030342e32ab68a	e9242827f469243e	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_8010DBB8 -> target_hit_turn_start	game/objects/func_8010DBB8.c	game/objects/target_hit_turn_start.c	8a3b26ba0cfb254e	b4599ac61672a638	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_8010DF90 -> target_pickup_collect	game/objects/func_8010DF90.c	game/objects/target_pickup_collect.c	34f7eaa7c7d7d345	31189be601619379	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_8010E694 -> object_rotate_by_velocity_update	game/objects/func_8010E694.c	game/objects/object_rotate_by_velocity_update.c	2de76e1c875acbe3	71275957d4b4c252	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_8010E828 -> object_rotate_countdown_update	game/objects/func_8010E828.c	game/objects/object_rotate_countdown_update.c	6b19d46bd1965962	be0434e6db66e934	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_8010FC60 -> audio_frame_callback_set	game/memory/func_8010FC60.c	game/memory/audio_frame_callback_set.c	ded763695ef975f5	38fd670102a06079	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	func_8010FC70 -> audio_frame_callback_clear	game/memory/func_8010FC70.c	game/memory/audio_frame_callback_clear.c	530ad84f0ebfcc79	8d42f506037e69c3	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	heap_alloc	game/memory/heap_alloc.c	game/memory/heap_alloc.c	54db0d2dce049346	d0b03584f1353c42	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	heap_alloc_clear	game/memory/heap_alloc_clear.c	game/memory/heap_alloc_clear.c	bcb9f584d94a0136	9a51b1b236b59da1	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	heap_compact	game/memory/heap_compact.c	game/memory/heap_compact.c	906733c10696f375	320902310097b1a4	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	heap_system_init	game/memory/heap_system_init.c	game/memory/heap_system_init.c	17c6b87d416993b9	155e323be1ed0d61	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	hud_render	game/hud/hud_render.c	game/hud/hud_render.c	4f6dd43285aa753b	306665c62fe798aa	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	hud_speed_display	game/hud/hud_speed_display.c	game/hud/hud_speed_display.c	5e5e968be702e0f8	62f0d7806664b0e9	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	input_aux_handler	game/input/input_aux_handler.c	game/input/input_aux_handler.c	ea8d3e386cda5ecd	d7567ea4308954df	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	main_menu_input	game/frontend/main_menu_input.c	game/frontend/main_menu_input.c	3e538586e3bada05	4e9843ec55a03b4c	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	menu_save_options	game/frontend/menu_save_options.c	game/frontend/menu_save_options.c	deb0c45f033ac9e3	389dfb76bf910d24	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	music_tempo_set	game/audio/music_tempo_set.c	game/audio/music_tempo_set.c	eec7aa3db9963d1f	f478d8a0fc1cc393	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	net_session_update	game/modes/net_session_update.c	game/modes/net_session_update.c	c069b73d62cc3e03	cbb0cc411228f60b	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	object_data_allocate -> pak_note_block_checksum_update	game/objects/object_data_allocate.c	game/objects/pak_note_block_checksum_update.c	534eef0f08a90fdf	4807de7e61a9af71	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	pak_lock	game/save/pak_lock.c	game/save/pak_lock.c	9ed2f4d14641759c	055adabd69bfa0ef	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	pak_thread_main	game/save/pak_thread_main.c	game/save/pak_thread_main.c	d2a9d4b175c562e4	a88ff877d02cfa1d	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	path_nearest_point_set	game/track/path_nearest_point_set.c	game/track/path_nearest_point_set.c	aeae8e3d3c598ff3	b8ecd35935c3d016	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	phys_contact_apply	game/physics/phys_contact_apply.c	game/physics/phys_contact_apply.c	b069dfb05791d192	0129ee1d11c1e039	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	physics_velocity_integrate_a	game/physics/physics_velocity_integrate_a.c	game/physics/physics_velocity_integrate_a.c	84b93fa2ac40c4c0	db30beb79ee97032	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	physics_velocity_integrate_b	game/physics/physics_velocity_integrate_b.c	game/physics/physics_velocity_integrate_b.c	6456057e75911b86	2e52b96add453d36	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	physics_velocity_integrate_c	game/physics/physics_velocity_integrate_c.c	game/physics/physics_velocity_integrate_c.c	b93000cd50420bb3	8f048e59a00837ee	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	physics_velocity_integrate_d	game/physics/physics_velocity_integrate_d.c	game/physics/physics_velocity_integrate_d.c	652b69963c54a54e	77f9a9af23733731	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	physics_velocity_integrate_e	game/physics/physics_velocity_integrate_e.c	game/physics/physics_velocity_integrate_e.c	8a8cbc46ce5a04de	be2281db040f709e	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	physics_velocity_integrate_f	game/physics/physics_velocity_integrate_f.c	game/physics/physics_velocity_integrate_f.c	29f69169bd16add0	2079740377ebfe37	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	profile_option_get	game/save/profile_option_get.c	game/save/profile_option_get.c	d44eaef0826d6c21	e17538f08f15e640	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	random_seed_init -> player_record_activate	game/math/random_seed_init.c	game/math/player_record_activate.c	8921877bd7e9ac44	39761eda357151c0	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	save_slot_valid	game/save/save_slot_valid.c	game/save/save_slot_valid.c	4073db0203bc6353	50a074b2bbd443ca	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	skid_segment_update	game/physics/skid_segment_update.c	game/physics/skid_segment_update.c	6a1f2c85c6bbe2cd	5f7afa79bfad1c14	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	snd_listeners_free	game/audio/snd_listeners_free.c	game/audio/snd_listeners_free.c	e30927ecb7ae4a34	f061b1cf888c253e	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	snd_priority_calc	game/audio/snd_priority_calc.c	game/audio/snd_priority_calc.c	f7819ad1889f6c45	5a4167c4607622c9	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	sound_bank_load	game/audio/sound_bank_load.c	game/audio/sound_bank_load.c	094e8a7d4e1e3d6b	cb8971f378305958	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	string_copy_format	game/frontend/string_copy_format.c	game/frontend/string_copy_format.c	835e04d888d08d39	9ff69632840978b4	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	track_data_release	game/track/track_data_release.c	game/track/track_data_release.c	872236551826faef	2d95fe7b69692f5a	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	transmission_ratio_get	game/physics/transmission_ratio_get.c	game/physics/transmission_ratio_get.c	342894b7d6e729e6	037e1e835a818e23	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	trk_grid_descend	game/track/trk_grid_descend.c	game/track/trk_grid_descend.c	960f6c7a70840e3d	dc57c717be657193	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	trk_poly_mat	game/track/trk_poly_mat.c	game/track/trk_poly_mat.c	422cd2a1fafdcbdf	eea2c2faaa480334	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	vec3_normalize	game/math/vec3_normalize.c	game/math/vec3_normalize.c	fb7a844b5e6eb095	88dc77c3d4606a12	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	visual_show_set	game/render/visual_show_set.c	game/render/visual_show_set.c	7d6b6d3911761aab	596d066fbc6784eb	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	voice_is_playing	game/audio/voice_is_playing.c	game/audio/voice_is_playing.c	0c6e7835670ec5dc	6a626189100547cb	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	voice_position_set	game/audio/voice_position_set.c	game/audio/voice_position_set.c	6b655ee08a1a8f88	d71abf36451bd6a1	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	voice_release	game/audio/voice_release.c	game/audio/voice_release.c	38a3f4fa85f8fbdb	1696dd0784cb2809	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	voices_init	game/audio/voices_init.c	game/audio/voices_init.c	73d84d648de736e6	f7fd9292e62be890	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave1	voices_shutdown	game/audio/voices_shutdown.c	game/audio/voices_shutdown.c	c128c733708eb0cb	45c3e6ecc126e79e	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-loop	attract_demo_race	game/frontend/attract_demo_race.c	game/frontend/attract_demo_race.c	9d0ad33566fedb0e	8afbf3eb4d0ed1cc	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-loop	audio_options_input	game/audio/audio_options_input.c	game/audio/audio_options_input.c	6aedef9484cdfcde	eb85dda951416218	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-loop	circuit_code_pack	game/save/circuit_code_pack.c	game/save/circuit_code_pack.c	be1e330814854eef	f123dcd33e37370e	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-loop	func_8010B9C8 -> pause_confirm_draw	game/hud/func_8010B9C8.c	game/hud/pause_confirm_draw.c	cbf219d3c168b962	382c222b37d9a4b7	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-loop	init_state_continue	game/camera/init_state_continue.c	game/camera/init_state_continue.c	050a67111d454e40	99b1f8665a5ab0cd	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-loop	options_defaults_init	game/frontend/options_defaults_init.c	game/frontend/options_defaults_init.c	0be4a7a78a7c65f0	753c0f66e12e6701	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-loop	race_teardown	game/race/race_teardown.c	game/race/race_teardown.c	1088881b0061fdc1	19460670a6db5d7b	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-loop	results_menu_input	game/frontend/results_menu_input.c	game/frontend/results_menu_input.c	d7c3926db49fbeec	51ae34c826a501f4	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-loop	view_setup	game/camera/view_setup.c	game/camera/view_setup.c	c4c3a1752c350f48	b1e8564bbfb3d523	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-musyx	audio_doppler_full	game/audio/audio_doppler_full.c	game/audio/audio_doppler_full.c	e679d0ba765226a2	bf50b0ac7be73c9f	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-musyx	audio_frame_update	game/audio/audio_frame_update.c	game/audio/audio_frame_update.c	29f49dc52449eede	8b42c28805530e63	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-musyx	dataInit	game/audio/musyx/dataInit.c	game/audio/musyx/dataInit.c	3a48c4aa9e0e10a6	647ea8b53f3f4003	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-musyx	func_80023710 -> synth_mcmd_set_flag_40000	game/audio/musyx/func_80023710.c	game/audio/musyx/synth_mcmd_set_flag_40000.c	93d96d5eae22ca4d	0e06dd492e21cece	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-musyx	macHandle	game/audio/musyx/macHandle.c	game/audio/musyx/macHandle.c	e9cf78adaac98dc9	668a8f5d3a9f0b00	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-musyx	profile_option_set	game/save/profile_option_set.c	game/save/profile_option_set.c	a7081a923de0d5ad	9a423bcd2d1d02a8	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-musyx	sound_bank_unload	game/audio/sound_bank_unload.c	game/audio/sound_bank_unload.c	9c4b160b67d67a2e	5a4acc436fc95137	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-musyx	sound_position_update	game/audio/sound_position_update.c	game/audio/sound_position_update.c	8a7bd9828d195d8d	27cfdc1f7b680e79	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-musyx	synth_voices_update	game/audio/musyx/synth_voices_update.c	game/audio/musyx/synth_voices_update.c	66e362164faadffb	10d2f1cd59d6ca14	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-ui	attract_video_handler	game/frontend/attract_video_handler.c	game/frontend/attract_video_handler.c	fff7b6934cf56d63	8b764c198b3dab37	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-ui	control_settings	game/input/control_settings.c	game/input/control_settings.c	a519ef94d6de8817	75a6b05e6b57c719	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-ui	func_800D9058 -> mainui_ncols_update	game/ai/func_800D9058.c	game/ai/mainui_ncols_update.c	adc6317ccf0e625b	5734dac721db8a7b	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-ui	func_800DD0C0 -> prompt_box_text_draw	game/frontend/func_800DD0C0.c	game/frontend/prompt_box_text_draw.c	143d97495f4cbe10	ea14cfa71ed5bf6b	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-ui	input_process_controller	game/input/input_process_controller.c	game/input/input_process_controller.c	8c4f113d2badaae1	78df982b689433c8	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-vehicle	car_draw_cb	game/render/car_draw_cb.c	game/render/car_draw_cb.c	c31fd7be47627d39	65e7d67b7c005f76	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-vehicle	car_place_on_path	game/cars/car_place_on_path.c	game/cars/car_place_on_path.c	a758b22d35d950e6	b1083b4c0c285f20	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-vehicle	dl_relocate	game/render/dl_relocate.c	game/render/dl_relocate.c	7efcae261072658c	3b3d2fe8e1b7e9a5	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-vehicle	drone_collision_avoid -> audio_options_layout_measure	game/ai/drone_collision_avoid.c	game/ai/audio_options_layout_measure.c	9efa9deadebbce11	78e3f4e1252925e2	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-vehicle	drone_pathfind_main -> audio_options_setup	game/ai/drone_pathfind_main.c	game/ai/audio_options_setup.c	6bace93d187abb98	103b5f3dad7cc7e9	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-vehicle	finish_state_alt	game/race/finish_state_alt.c	game/race/finish_state_alt.c	777faa3a1cca1a0d	fd4d65deba65e605	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-vehicle	func_8010D680 -> track_prop_car_match_update	game/objects/func_8010D680.c	game/objects/track_prop_car_match_update.c	91ea57fe4fd32440	997ad22853ac4fea	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-vehicle	func_8010E8B4 -> notice_box_create_once	game/frontend/func_8010E8B4.c	game/frontend/notice_box_create_once.c	10abfe8239337a8f	9e0cc942a2e83ff5	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-vehicle	trk_poly_test	game/track/trk_poly_test.c	game/track/trk_poly_test.c	547881aebd1b73d9	b5205a759ac1a372	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-world	anim_state_update	game/render/anim_state_update.c	game/render/anim_state_update.c	b284f6d66e7b6fb2	6fb1ffc86c88ba5f	restamped (G-obj SAME x1)	2ec572a73e84c59f
+wave2-world	display_list_flush	game/render/display_list_flush.c	game/render/display_list_flush.c	7d688a1864eaa18c	530da0993b8576b7	restamped (G-obj SAME x1)	2ec572a73e84c59f

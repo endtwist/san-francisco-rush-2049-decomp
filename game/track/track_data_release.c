@@ -15,7 +15,7 @@ void pp_track_data_release(s32 arg0)
     {
         pp_st_s32(0x80149818u, 0);
         pp_st_s32(0x80149B80u, 0);
-        pp_call_v(0x800B90F8u, "", "func_800B90F8", 0);
+        pp_call_v(0x800B90F8u, "", "player_xform_table_clear", 0);
         pp_call_v(0x80096130u, "i", "res_slot_release", 1, pp_ai((u32)pp_ld_s32(0x80143A18u)));
         pp_call_v(0x80096130u, "i", "res_slot_release", 1, pp_ai((u32)pp_ld_s32(0x80143A20u)));
         pp_call_v(0x80096130u, "i", "res_slot_release", 1, pp_ai((u32)pp_ld_s32(0x80143A28u)));

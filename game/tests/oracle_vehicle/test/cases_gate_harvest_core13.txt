@@ -1,6 +1,6 @@
-# func_8010D680: core13 killgen (batch 13 lane E, docs/099; dumps/b13e/killgen_w2.py)
-entry func_8010D680 ${ROOT}/dumps/harvest10/walls/keep/r1/battle2p/cap/func_8010D680_3.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/battle2p/cap/func_8010D680_3.regs patch=h:8014A108:0  # core13 killgen read: kills ' < ' -> ' <= ' line 76, ' + ' -> ' - ' line 41
-entry func_8010D680 ${ROOT}/dumps/harvest10/walls/keep/r1/battle2p/cap/func_8010D680_3.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/battle2p/cap/func_8010D680_3.regs patch=h:8014D810:165  # core13 killgen read: kills ' + ' -> ' - ' line 41
+# track_prop_car_match_update: core13 killgen (batch 13 lane E, docs/099; dumps/b13e/killgen_w2.py)
+entry track_prop_car_match_update ${ROOT}/dumps/harvest10/walls/keep/r1/battle2p/cap/func_8010D680_3.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/battle2p/cap/func_8010D680_3.regs patch=h:8014A108:0  # core13 killgen read: kills ' < ' -> ' <= ' line 76, ' + ' -> ' - ' line 41
+entry track_prop_car_match_update ${ROOT}/dumps/harvest10/walls/keep/r1/battle2p/cap/func_8010D680_3.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/battle2p/cap/func_8010D680_3.regs patch=h:8014D810:165  # core13 killgen read: kills ' + ' -> ' - ' line 41
 # hud_elapsed_bg_anim: core13 killgen (batch 13 lane E, docs/099; dumps/b13e/killgen_w2.py)
 capture hud_elapsed_bg_anim ${M64CTL}/full_a.bin 800F733C 1 0 patch=w:801174B4:2  # core13 killgen equal: kills ' != ' -> ' == ' line 31, ' + ' -> ' - ' line 36
 entry hud_elapsed_bg_anim ${ROOT}/dumps/harvest10/walls/keep/r1/circuit/cap/checkpoint_hit_0.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/circuit/cap/checkpoint_hit_0.regs patch=h:80141000:60  # core13 killgen read2: kills ' != ' -> ' == ' line 31, ' + ' -> ' - ' line 36
@@ -14,8 +14,8 @@ entry race_finish ${ROOT}/dumps/harvest10/walls/keep/r1/race2p/cap/race_finish_0
 entry race_finish ${ROOT}/dumps/harvest10/walls/keep/r1/race2p/cap/race_finish_0.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/race2p/cap/race_finish_0.regs patch=w:80156E34:1  # core13 killgen equal: kills ' + ' -> ' - ' line 48
 entry race_finish ${ROOT}/dumps/harvest10/walls/keep/r1/circuit/cap/race_finish_5.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/circuit/cap/race_finish_5.regs patch=w:801461DC:BF800000,h:801543CA:8006  # core13 killgen pair: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 35
 entry race_finish ${ROOT}/dumps/harvest10/walls/keep/r1/circuit/cap/race_finish_6.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/circuit/cap/race_finish_6.regs patch=b:80156EA6:98,h:801543CA:8006  # core13 killgen pair: kills 'pp_ld_s16(' -> 'pp_ld_u16(' line 35
-# drone_collision_avoid: core13 killgen (batch 13 lane E, docs/099; dumps/b13e/killgen_w2.py)
-capture drone_collision_avoid ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800D71D0 1 0 patch=w:8019DB80:8019F841  # core13 killgen read: kills ' == ' -> ' != ' line 58, ' == ' -> ' != ' line 63
-capture drone_collision_avoid ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 800D7634 1 0 patch=b:80287094:CA  # core13 killgen read: kills ' == ' -> ' != ' line 58, ' == ' -> ' != ' line 63
-capture drone_collision_avoid ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800D71D0 1 0 patch=b:8021AD08:0  # core13 killgen read: kills ' < ' -> ' <= ' line 53
-capture drone_collision_avoid ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800D71D0 1 0 patch=b:8021AD08:CE  # core13 killgen read: kills ' < ' -> ' <= ' line 53
+# audio_options_layout_measure: core13 killgen (batch 13 lane E, docs/099; dumps/b13e/killgen_w2.py)
+capture audio_options_layout_measure ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800D71D0 1 0 patch=w:8019DB80:8019F841  # core13 killgen read: kills ' == ' -> ' != ' line 58, ' == ' -> ' != ' line 63
+capture audio_options_layout_measure ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 800D7634 1 0 patch=b:80287094:CA  # core13 killgen read: kills ' == ' -> ' != ' line 58, ' == ' -> ' != ' line 63
+capture audio_options_layout_measure ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800D71D0 1 0 patch=b:8021AD08:0  # core13 killgen read: kills ' < ' -> ' <= ' line 53
+capture audio_options_layout_measure ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800D71D0 1 0 patch=b:8021AD08:CE  # core13 killgen read: kills ' < ' -> ' <= ' line 53

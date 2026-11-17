@@ -48,10 +48,10 @@ direct track_data_release ${M64CTL}/rdram_carselect_ds.bin 0x00000003 # generic 
 direct track_data_release ${M64CTL}/rdram_T4.bin 0x80138790 # args from res_slot_release
 direct track_data_release ${M64CTL}/cars/car_07.bin 0x00000003 # generic args
 direct track_data_release ${M64CTL}/rdram_race2.bin 0x00000001 # generic args
-direct func_800B9284 ${M64CTL}/rdram_menu.bin  # generic args
-direct func_800B9284 ${M64CTL}/menu_dl_main_ds.bin  # args from func_800BB9B0
-direct func_800B9284 ${M64CTL}/cars/car_12.bin  # args from func_800BB9B0
-direct func_800B9284 ${M64CTL}/a1.bin  # generic args
+direct track_point_list_advance ${M64CTL}/rdram_menu.bin  # generic args
+direct track_point_list_advance ${M64CTL}/menu_dl_main_ds.bin  # args from func_800BB9B0
+direct track_point_list_advance ${M64CTL}/cars/car_12.bin  # args from func_800BB9B0
+direct track_point_list_advance ${M64CTL}/a1.bin  # generic args
 direct profile_load ${M64CTL}/cars/car_01.bin 0x8017A6A0 # args from profile_init
 direct profile_load ${M64CTL}/rdram_race2.bin 0x8017A6A0 # args from profile_init
 direct make_quat_from_uvs ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 0x8014A250 0x8014A8C8 # args from race_respawn_place
@@ -62,18 +62,18 @@ direct snd_listeners_free ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_
 direct snd_listeners_free ${M64CTL}/cars/car_06.bin  # args from list_remove
 direct snd_listeners_free ${M64CTL}/cars/car_11.bin  # args from attract_demo_race
 direct snd_listeners_free ${M64CTL}/fr_600.bin  # args from snd_listeners_free
-direct func_800DCCE0 ${M64CTL}/b3.bin 0x00000003 0x00000000 # generic args
-direct func_800DCCE0 ${M64CTL}/fr_1200.bin 0x00000000 0x00000000 # args from resource_type_select
-direct func_800DCCE0 ${M64CTL}/cars/car_10.bin 0x00000000 0x00000000 # args from resource_type_select
-direct func_800DCCE0 ${M64CTL}/cars/car_06.bin 0x00000000 0x00000000 # args from resource_type_select
-direct func_800DCD58 ${ROOT}/game/tests/oracle/coverage/3/fixtures/modes_gh8_t.bin.gz 0x00000001 0x00000001 # generic args
-direct func_800DCD58 ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 0x00000000 0x00000000 # args from snd_play
-direct func_800DCD58 ${M64CTL}/cars/car_10.bin 0x00000002 0x00000001 # generic args
-direct func_800DCD58 ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 0x00000000 0x00000000 # args from control_settings
-direct func_800DD45C ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmN2_07.bin.gz 0x00000000 # args from control_settings
-direct func_800DD45C ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_obstacle1_t08.bin.gz 0x00000001 # generic args
-direct func_800DD45C ${M64CTL}/menu_dl_p1.bin 0x00000000 # generic args
-direct func_800DD45C ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov2_st_m64-modes_st_abc_created.bin.gz 0x00000002 # generic args
+direct prompt_box_mark_done ${M64CTL}/b3.bin 0x00000003 0x00000000 # generic args
+direct prompt_box_mark_done ${M64CTL}/fr_1200.bin 0x00000000 0x00000000 # args from resource_type_select
+direct prompt_box_mark_done ${M64CTL}/cars/car_10.bin 0x00000000 0x00000000 # args from resource_type_select
+direct prompt_box_mark_done ${M64CTL}/cars/car_06.bin 0x00000000 0x00000000 # args from resource_type_select
+direct prompt_box_toggle_enable ${ROOT}/game/tests/oracle/coverage/3/fixtures/modes_gh8_t.bin.gz 0x00000001 0x00000001 # generic args
+direct prompt_box_toggle_enable ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 0x00000000 0x00000000 # args from snd_play
+direct prompt_box_toggle_enable ${M64CTL}/cars/car_10.bin 0x00000002 0x00000001 # generic args
+direct prompt_box_toggle_enable ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 0x00000000 0x00000000 # args from control_settings
+direct prompt_box_mode_clear ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmN2_07.bin.gz 0x00000000 # args from control_settings
+direct prompt_box_mode_clear ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_obstacle1_t08.bin.gz 0x00000001 # generic args
+direct prompt_box_mode_clear ${M64CTL}/menu_dl_p1.bin 0x00000000 # generic args
+direct prompt_box_mode_clear ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov2_st_m64-modes_st_abc_created.bin.gz 0x00000002 # generic args
 direct hud_speed_display ${ROOT}/game/tests/oracle/coverage/3/fixtures/frontend_track.bin.gz 0x00000002 0x00000001 f:0.0 f:0.0 0x00000000 # generic args
 direct hud_speed_display ${M64CTL}/cars/car_13.bin 0x00000000 0x00000000 f:0.0 f:0.0 0x00000000 # generic args
 direct hud_speed_display ${ROOT}/game/tests/oracle/coverage/3/fixtures/debugmenu_d12_after_debug.bin.gz 0x00000000 0x00000000 f:0.0 f:0.0 0x00000000 # generic args
@@ -111,10 +111,10 @@ direct make_uvs_from_quat ${M64CTL}/s_before.bin 0x8014A250 0x8014A250 # args fr
 direct path_walk_prev ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmN2_07.bin.gz 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 # generic args
 direct path_walk_prev ${M64CTL}/fr_1200.bin 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 # args from race_branch_map
 direct path_walk_prev ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmA_17.bin.gz 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 0x00000000 # args from race_branch_map
-direct object_data_allocate ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 0x80146150 # args from profile_circuit_commit
-direct object_data_allocate ${M64CTL}/cars/car_02.bin 0x80146150 # args from profile_circuit_commit
-direct object_data_allocate ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0x80146150 # args from profile_circuit_commit
-direct object_data_allocate ${M64CTL}/fr_1500.bin 0x80146150 # args from profile_circuit_commit
+direct pak_note_block_checksum_update ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 0x80146150 # args from profile_circuit_commit
+direct pak_note_block_checksum_update ${M64CTL}/cars/car_02.bin 0x80146150 # args from profile_circuit_commit
+direct pak_note_block_checksum_update ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0x80146150 # args from profile_circuit_commit
+direct pak_note_block_checksum_update ${M64CTL}/fr_1500.bin 0x80146150 # args from profile_circuit_commit
 direct object_type1_create ${M64CTL}/fr_1800.bin  # args from snd_cmd_alloc
 direct object_type1_create ${M64CTL}/s_before.bin  # generic args
 direct object_type1_create ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz  # args from snd_cmd_alloc

@@ -2,7 +2,7 @@
 # Same format as game/tests/oracle/test/cases.txt; extra placeholder ${COV1_PATCHED} = perturbed dumps
 # materialized from coverage/1/patches/*.txt by coverage/1/run.sh. Run: game/tests/oracle/coverage/1/run.sh
 # --- real contexts (capture: survey root reaching the target on a real or perturbed-real dump; coverage-guided + mutation-guided selection) ---
-capture func_8008B640 ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00300.bin.gz 800F8D9C 8 args=a0,f12,f14,f16,f20,f22,f24
+capture scene_node_orient_place ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00300.bin.gz 800F8D9C 8 args=a0,f12,f14,f16,f20,f22,f24
 capture car_light_tex_select ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800B0180 8
 capture poly_record_set ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800B1F30 8
 capture poly_record_set ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800B1B48 8
@@ -65,21 +65,21 @@ capture car_light_tex_select ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800F8D9
 capture atanf_poly ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800CF69C 8
 capture effect_node_alloc ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800BC1E8 8
 capture snd_handle_lookup ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800D5828 8
-capture func_80092B80 ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800F8D9C 8
-capture func_80092D80 ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800B2658 8
+capture car_model_texture_get ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800F8D9C 8
+capture res_slot_loaded_get ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800B2658 8
 capture car_parts_color_set ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800F8D9C 8
 capture pak_state_byte6_get ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-cov2_st_m64-modes_st_player1.bin.gz 800FD238 8
 capture pak_free_notes_count ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-cov2_st_m64-modes_st_abc_created.bin.gz 800FD238 8
 capture strcpy ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800CDEEC 8
 capture prim_alloc ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800B1B48 8
 capture xform_alloc ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800AF51C 8
-capture func_800AC8D4 ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800B1B48 8
+capture car_part_slots_init ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800B1B48 8
 capture pause_panel_clear ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800B4FB0 8
 capture text_style_defaults ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800EDCE8 8 args=a0,a1,a2,a3,t0,t1,t2
 capture set_text_rgba ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 80100564 8
 capture gate_route_cross_find ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800BAAA0 8
 capture text_strcpy ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800DD0C0 8
-capture func_800C4078 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800E543C 8
+capture car_path_point_from_section ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800E543C 8
 capture mat3_rot02 ${ROOT}/game/frontend/fixtures/title.bin.gz 800E543C 8
 capture mat3_rot02 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800E543C 8
 capture profile_controls_default ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800CDEEC 8
@@ -104,13 +104,13 @@ capture camera_scene_trigger_update ${ROOT}/game/tests/oracle/coverage/1/fixture
 # --- synthetic arguments on real dumps (direct; only where no real context adds the coverage / kills the mutant) ---
 direct ui_prim_depth_set ${COV1_PATCHED}/dlhead_race_t1.bin 0x7FFF
 direct pak_is_disabled ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-content_battle3_race.bin.gz 0x0
-direct func_8008B2B4 ${ROOT}/game/battle/fixtures/battle_k1.bin.gz
+direct rand ${ROOT}/game/battle/fixtures/battle_k1.bin.gz
 direct car_light_tex_select ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-stunt_obstacle1riceb_t02.bin.gz 0x8021BF80 0x4840
 direct car_light_tex_select ${ROOT}/game/tests/oracle/coverage/1/fixtures/emu_run2_f0184.bin.gz 0x80153450 0x1
 direct poly_record_set ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-race_attract_full_5700.bin.gz 0x8021BF80 0x4 0x8011AD90 0x57E8 0x80146150 0xB70 0x8012E700
 direct poly_record_set ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-race_attract_full_5700.bin.gz 0x80142728 0x4 0x8014A250 0x578C 0x8013A028 0x50B0 0xF
 direct atan2f ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-unlocks_s05_cheats_after.bin.gz f:0.0 f:-0.0
-direct func_8008C874 ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-stunt_stunt1_t04.bin.gz 0x80152818
+direct record_set_flag_8000 ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-stunt_stunt1_t04.bin.gz 0x80152818
 direct car_wheel_fx_spawn ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-content_car_08_race.bin.gz 0x2 0x2
 direct car_wheel_fx_spawn ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-stunt_stunt1_t04.bin.gz 0x0 0x0
 direct car_wheel_fx_spawn ${ROOT}/game/frontend/fixtures/title.bin.gz 0x0 0x8021BF80
@@ -129,11 +129,11 @@ direct list_insert_before ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x8014A
 direct list_insert_before ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x80146138 0x8014AA58 0x0
 direct list_remove ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0x80150000 0x802187F0
 direct list_remove ${ROOT}/game/tests/oracle/coverage/1/fixtures/emu_run2_f0184.bin.gz 0x8014B260 0x0
-direct func_80092B80 ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-modes_gh5.bin.gz 0x146C 0xD
-direct func_80092BC8 ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-stunt_obstacle1_t04.bin.gz 0x2DF0 0x80150000
-direct func_80092D80 ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-content_car_08_race.bin.gz 0x3F
-direct func_80092D80 ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-content_car_08_race.bin.gz 0x7FFFFFFF
-direct func_800966D8 ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 0x1 0x7
+direct car_model_texture_get ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-modes_gh5.bin.gz 0x146C 0xD
+direct scene_node_color2_set ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-stunt_obstacle1_t04.bin.gz 0x2DF0 0x80150000
+direct res_slot_loaded_get ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-content_car_08_race.bin.gz 0x3F
+direct res_slot_loaded_get ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-content_car_08_race.bin.gz 0x7FFFFFFF
+direct dl_vtx_records_mark ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 0x1 0x7
 direct res_chunk_find ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-content_car_12_race.bin.gz 0x80111D88 0x3
 direct res_chunk_find ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-content_car_12_race.bin.gz 0x80034840 0x2
 direct res_chunk_find ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 0x0 0xC
@@ -149,10 +149,10 @@ direct memmove ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-cov2_r0_pause.b
 direct memmove ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-cov2_r0_pause.bin.gz 0x802895C0 0x8013A028 0x440
 direct voices_init ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x1
 direct voices_init ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x0
-direct func_800A5560 ${COV1_PATCHED}/state00100000_f0286.bin 0x4
+direct fill_color_set ${COV1_PATCHED}/state00100000_f0286.bin 0x4
 direct tanf ${ROOT}/game/battle/fixtures/battle_start.bin.gz f:0.0
 direct tanf ${ROOT}/game/battle/fixtures/battle_start.bin.gz f:-1.0
-direct func_800A79B8 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x3 0x4 0x0
+direct scene_node_fields_1a_1c_set ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x3 0x4 0x0
 direct model_bbox_vertices ${ROOT}/game/tests/oracle/coverage/1/fixtures/emu_run2_f0194.bin.gz 0x8017A640 0x80150B70 0x188
 direct pause_panel_clear ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-cov2_r0_pause.bin.gz
 direct frame_callbacks_init ${ROOT}/game/battle/fixtures/battle_k1.bin.gz
@@ -252,7 +252,7 @@ direct track_coin_collected ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-st
 direct track_coin_collected ${COV1_PATCHED}/state00100000_f0286.bin 0x0 0x1
 direct track_coin_collected ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-race_attract_full_5700.bin.gz 0x2 0x0
 direct track_coin_collected ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-content_track6_race.bin.gz 0x8 0x100
-direct func_800F8E90 ${ROOT}/game/tests/oracle/coverage/1/fixtures/emu_run2_f0194.bin.gz 0x1
+direct view_vec_clear ${ROOT}/game/tests/oracle/coverage/1/fixtures/emu_run2_f0194.bin.gz 0x1
 direct race_record_begin ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 0x801403D8
 direct hud_crossbones_anim ${ROOT}/game/frontend/fixtures/title.bin.gz 0x80138BC8
 direct hud_odometer_anim ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00300.bin.gz 0x8014B1F8
@@ -266,17 +266,17 @@ direct OverlapTarget ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-modes_gh5
 direct target_overlap_low ${ROOT}/game/tests/oracle/coverage/1/fixtures/emu_run2_f0222.bin.gz 0x8014B1F8 0x80121D44 0x801497F0 0x801407F0
 direct target_overlap_low ${ROOT}/game/tests/oracle/coverage/1/fixtures/emu_run2_f0222.bin.gz 0x8017A640 0x8002EB94 0x8012E66C 0x8002EB94
 direct target_overlap_none ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-content_battle3_race.bin.gz 0x2 0x4 0x0 0x7
-direct func_8010FC60 ${COV1_PATCHED}/state00100000_f0286.bin 0x0
-direct func_8010FC70 ${COV1_PATCHED}/dlhead_car.bin 0x1
+direct audio_frame_callback_set ${COV1_PATCHED}/state00100000_f0286.bin 0x0
+direct audio_frame_callback_clear ${COV1_PATCHED}/dlhead_car.bin 0x1
 direct rom_addr_to_pi ${ROOT}/game/frontend/fixtures/title.bin.gz 0x6
 direct pak_is_disabled ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x3
-direct func_800A79B8 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x0 0x4 0x1
+direct scene_node_fields_1a_1c_set ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x0 0x4 0x1
 direct path_nearest_point ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x8011AE58 0xFFFFEB94
 direct circuit_stats_add ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-cov2_st_m64-modes_st_stunt_track.bin.gz
 direct screen_dim_curve_set ${ROOT}/game/battle/fixtures/battle_k1.bin.gz f:-0.0
 direct unl_tire_unlocked ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 0x8002EB94 0x80150B94
 direct unl_engine_unlocked ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-content_car_10_race.bin.gz 0x80034840 0x80152818
 direct unl_car_unlocked ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x8002EB94 0x8013A838
-direct func_800F8E90 ${ROOT}/game/tests/oracle/coverage/1/fixtures/emu_run2_f0194.bin.gz 0x20
+direct view_vec_clear ${ROOT}/game/tests/oracle/coverage/1/fixtures/emu_run2_f0194.bin.gz 0x20
 direct results_order_build ${ROOT}/game/frontend/fixtures/track.bin.gz 0x6
 direct graphics_chunk_b ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-modes_dbg_end.bin.gz

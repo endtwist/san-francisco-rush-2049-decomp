@@ -5,7 +5,7 @@
 #  - trk_road_tube + its rotation helpers trk_rot12/trk_rot01: real track spline
 #    nodes (*0x80152034, stride 132) with positions = node position + offsets poked into the
 #    zero region 0x80740100 (no captured context has the car over a Poly.type&0x2000 surface).
-#  - entity_flag_check (IPA s0) / func_800D0A1C: real nodes from the timer free pool
+#  - entity_flag_check (IPA s0) / traction_type_factor_get: real nodes from the timer free pool
 #    *(0x80149810); the active list 0x80149860 is empty in every dump.
 #  - object family (func_800CC848, profile_load_or_init, profile_view_get, profile_colour_set,
 #    menu_render_list, menu_transition, object_render_cleanup, tournament_unlock_check): the

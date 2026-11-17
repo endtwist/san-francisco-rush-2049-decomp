@@ -57,5 +57,5 @@ W2_SRCS := \
   hud/AnimateTraffic.c \
   frontend/attract_text_draw.c \
   frontend/options_row_draw.c \
-  hud/func_8010B9C8.c \
+  hud/pause_confirm_draw.c \
   tests/oracle_loop/registry.c

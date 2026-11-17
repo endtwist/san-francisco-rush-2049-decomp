@@ -1,14 +1,14 @@
 /* wave-2 ui (docs/040 A.2/B.4 behavioural identity; game/tests/oracle_ui/STATUS.md)
  *   function : input_process_controller
  *   ROM addr : 0x800AD734   size: 1452 bytes   image: game
- *   source   : SFRush2049-decomp/src/blob/groups/func_800AD4C8/group.c : input_process_controller (draft_c, whole)
+ *   source   : SFRush2049-decomp/src/blob/groups/race_frame_edge_near/group.c : input_process_controller (draft_c, whole)
  *   oracle   : PASS 152/152 differentials on game/tests/oracle_ui/test/cases.txt
  * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
  * hand override in game/input/). Do not edit: fix the override. */
 #include "pp_rt.h"
 
 static f32 pp_lsq(u32 v);
-static s32 pp_func_800AD4C8(u32 a, u32 p, u32 out, f32 rad2);
+static s32 pp_race_frame_edge_near(u32 a, u32 p, u32 out, f32 rad2);
 static s32 pp_trk_vidx_decode(u32 arg0, s32 arg1, u32 arg2);
 static void pp_trk_poly_mat(u32 arg0, u32 arg1);
 s16 pp_input_process_controller(u32 p1, u32 p2, u32 out, u32 poly, u32 outIdx, s32 flag, u32 vcOut, u32 mat, f32 rad2);
@@ -21,8 +21,8 @@ f32 pp_lsq(u32 v)
     }
 }
 
-static /* func_800AD4C8 @ 0x800AD4C8: mechanically ported by port.py */
-s32 pp_func_800AD4C8(u32 a, u32 p, u32 out, f32 rad2)
+static /* race_frame_edge_near @ 0x800AD4C8: mechanically ported by port.py */
+s32 pp_race_frame_edge_near(u32 a, u32 p, u32 out, f32 rad2)
 {
     {
         f32 t;
@@ -174,7 +174,7 @@ s16 pp_input_process_controller(u32 p1, u32 p2, u32 out, u32 poly, u32 outIdx, s
                     {
                         return 0;
                     }
-                if (pp_func_800AD4C8(_fp + 68, _fp + 32, vcOut, rad2) == 0)
+                if (pp_race_frame_edge_near(_fp + 68, _fp + 32, vcOut, rad2) == 0)
                     {
                         return 0;
                     }
@@ -193,7 +193,7 @@ s16 pp_input_process_controller(u32 p1, u32 p2, u32 out, u32 poly, u32 outIdx, s
                     {
                         return 0;
                     }
-                if (pp_func_800AD4C8(_fp + 68, _fp + 32, vcOut, rad2) == 0)
+                if (pp_race_frame_edge_near(_fp + 68, _fp + 32, vcOut, rad2) == 0)
                     {
                         return 0;
                     }
@@ -222,7 +222,7 @@ s16 pp_input_process_controller(u32 p1, u32 p2, u32 out, u32 poly, u32 outIdx, s
                             {
                                 return 0;
                             }
-                        if (pp_func_800AD4C8(_fp + 56, _fp + 104, vcOut, rad2) == 0)
+                        if (pp_race_frame_edge_near(_fp + 56, _fp + 104, vcOut, rad2) == 0)
                             {
                                 return 0;
                             }

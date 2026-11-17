@@ -7,12 +7,12 @@
  * Hand fixes go in game/memory/heap_alloc_clear.c (see docs/058). */
 #include "pp_rt.h"
 
-static u32 pp_func_80097468(u32 heap);
+static u32 pp_heap_resolve_arg(u32 heap);
 static u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag);
 u32 pp_heap_alloc_clear(u32 heap, u32 size);
 
-static /* func_80097468 @ 0x80097468: mechanically ported by port.py */
-u32 pp_func_80097468(u32 heap)
+static /* heap_resolve_arg @ 0x80097468: mechanically ported by port.py */
+u32 pp_heap_resolve_arg(u32 heap)
 {
     {
         if (heap != 0)
@@ -88,7 +88,7 @@ u32 pp_heap_alloc_clear(u32 heap, u32 size)
         u32 t;
         u32 i;
         (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
-        h = pp_func_80097468(heap);
+        h = pp_heap_resolve_arg(heap);
         t = h + 24 /*Heap.tbl*/;
         if (pp_ld_u32(t + 4 /*HandleTable.slots*/) == 0)
             {

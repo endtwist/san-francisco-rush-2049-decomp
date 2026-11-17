@@ -7,12 +7,12 @@
  */
 #include "pp_rt.h"
 
-static void pp_func_800B08FC(s16 slot, s16 idx);
+static void pp_car_anim_slot_init(s16 slot, s16 idx);
 static void pp_car_trail_slot_init(s16 slot, s16 idx);
 void pp_audio_frame_update(s16 slot);
 
-static /* func_800B08FC @ 0x800B08FC: mechanically ported by port.py */
-void pp_func_800B08FC(s16 slot, s16 idx)
+static /* car_anim_slot_init @ 0x800B08FC: mechanically ported by port.py */
+void pp_car_anim_slot_init(s16 slot, s16 idx)
 {
     {
         u32 h;
@@ -71,14 +71,14 @@ void pp_audio_frame_update(s16 slot)
         s16 i;
         s32 t;
         pp_call_v(0x800AF690u, "i", "save_load_data", 1, pp_ai((u32)slot));
-        pp_call_v(0x800AC8D4u, "i", "func_800AC8D4", 1, pp_ai((u32)slot));
+        pp_call_v(0x800AC8D4u, "i", "car_part_slots_init", 1, pp_ai((u32)slot));
         t = pp_ld_s32(0x801174B4u) & 8;
         if (t == 0 || (t != 0 && pp_ld_s8(0x80156994u) != 0))
             {
                 pp_car_trail_slot_init(slot, 0);
                 pp_car_trail_slot_init(slot, 1);
-                pp_func_800B08FC(slot, 0);
-                pp_func_800B08FC(slot, 1);
+                pp_car_anim_slot_init(slot, 0);
+                pp_car_anim_slot_init(slot, 1);
             }
         if (pp_ld_s32(0x8014A110u) == 6)
             {

@@ -74,7 +74,7 @@ void pp_path_nearest_point_set(u32 state, s16 selector, s16 point)
                 i++;
                 point = nextPoint;
             }
-        pp_call_v(0x800C4C9Cu, "ii", "func_800C4C9C", 2, pp_ai(state), pp_ai((u32)point));
+        pp_call_v(0x800C4C9Cu, "ii", "car_route_marker_init", 2, pp_ai(state), pp_ai((u32)point));
     }
 }
 

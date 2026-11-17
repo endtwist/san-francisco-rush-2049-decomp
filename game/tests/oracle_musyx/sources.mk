@@ -310,7 +310,7 @@ W2_SRCS := \
   audio/musyx/synth_mcmd_envelope.c \
   audio/musyx/synth_mcmd_fade_in.c \
   audio/musyx/synth_mcmd_random_note.c \
-  audio/musyx/func_80023710.c \
+  audio/musyx/synth_mcmd_set_flag_40000.c \
   audio/musyx/synth_mcmd_set_reverb.c \
   audio/musyx/synth_input_select.c \
   audio/musyx/synth_mcmd_vol_select.c \
@@ -351,10 +351,10 @@ W2_SRCS := \
   audio/musyx/hw_sample_cache_resolve.c \
   audio/musyx/hw_voice_build_sfd.c \
   audio/musyx/hwIRQLeaveCritical.c \
-  audio/musyx/func_80014CF4.c \
+  audio/musyx/hw_data_init_noop.c \
   audio/musyx/hwSaveSample.c \
   audio/musyx/hwRemoveSample.c \
-  audio/musyx/func_80014D14.c \
+  audio/musyx/hw_voices_update_done_noop.c \
   audio/musyx/synth_voices_update.c \
   audio/musyx/streamInit.c \
   audio/musyx/s3d_emitter_calc.c \

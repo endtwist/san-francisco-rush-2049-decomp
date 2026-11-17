@@ -61,10 +61,10 @@ capture entity_collision_detect ${ROOT}/dumps/physai/walls/battle1_t0361.bin 800
 capture entity_collision_detect ${ROOT}/dumps/physai/walls/battle1_t0361.bin 800B0868 1 0 patch=h:80138A08:1  # core13 killgen read: kills ' + ' -> ' - ' line 22
 capture DeathCam ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00200_ds.bin.gz 800EB90C 1 0 patch=b:80152B74:1  # core13 killgen read: kills ' + ' -> ' - ' line 119, ' + ' -> ' - ' line 121, ' + ' -> ' - ' line 124
 capture DeathCam ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00200_ds.bin.gz 800EB90C 1 0 patch=b:80152B74:FF  # core13 killgen read: kills ' + ' -> ' - ' line 119, ' + ' -> ' - ' line 121, ' + ' -> ' - ' line 124
-capture func_800ABB58 ${ROOT}/dumps/m64ctl/test_d.bin 800B2DF8 1 2 patch=b:80140BDC:C  # core13 killgen read2: kills ' >= ' -> ' > ' line 20
-capture func_800ABB58 ${ROOT}/game/frontend/fixtures/title.bin.gz 800B338C 1 2 patch=b:80140BDC:C  # core13 killgen read2: kills ' >= ' -> ' > ' line 20
-capture func_800ABB58 ${ROOT}/dumps/m64ctl/test_d.bin 800B2DF8 1 2 patch=b:80140BDC:99  # core13 killgen read: kills 'pp_ld_u8(' -> 'pp_ld_s8(' line 20
-capture func_800ABB58 ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_car_12_race.bin.gz 800B2DF8 1 1 patch=b:80140BDC:B0  # core13 killgen read: kills 'pp_ld_u8(' -> 'pp_ld_s8(' line 20
+capture model_record_f10_get ${ROOT}/dumps/m64ctl/test_d.bin 800B2DF8 1 2 patch=b:80140BDC:C  # core13 killgen read2: kills ' >= ' -> ' > ' line 20
+capture model_record_f10_get ${ROOT}/game/frontend/fixtures/title.bin.gz 800B338C 1 2 patch=b:80140BDC:C  # core13 killgen read2: kills ' >= ' -> ' > ' line 20
+capture model_record_f10_get ${ROOT}/dumps/m64ctl/test_d.bin 800B2DF8 1 2 patch=b:80140BDC:99  # core13 killgen read: kills 'pp_ld_u8(' -> 'pp_ld_s8(' line 20
+capture model_record_f10_get ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_car_12_race.bin.gz 800B2DF8 1 1 patch=b:80140BDC:B0  # core13 killgen read: kills 'pp_ld_u8(' -> 'pp_ld_s8(' line 20
 capture OverlapTarget ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800BEAA0 1 0 patch=w:8014D2D4:C4074733  # core13 killgen offset: kills ' + ' -> ' - ' line 26, ' + ' -> ' - ' line 27
 capture OverlapTarget ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800BEAA0 1 0 patch=w:8014D2D4:C406C733  # core13 killgen offset: kills ' + ' -> ' - ' line 26, ' + ' -> ' - ' line 27
 direct OverlapTarget ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-modes_gh5.bin.gz 0x801407F0 0x80150B70 0x8014A260 0x8002EB94 patch=w:80150B78:C3C63117  # core13 killgen offset: kills ' > ' -> ' >= ' line 41
@@ -85,10 +85,10 @@ entry pqdownheap ${ROOT}/dumps/harvest10/misc/ghost/cap/func_800A928C_0.bin.gz $
 direct surface_push_apply ${ROOT}/game/frontend/fixtures/car.bin.gz 0x80146150 patch=w:80146798:80000000  # core13 killgen read2: kills ' + ' -> ' - ' line 62
 capture players_frame_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 800D5A04 1 0 patch=b:80152744:7  # core13 killgen read: kills ' < ' -> ' <= ' line 19
 capture players_frame_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/s1_go.bin.gz 800D5A04 1 0 patch=b:80152744:7  # core13 killgen read: kills ' < ' -> ' <= ' line 19
-entry func_8010D85C ${ROOT}/dumps/harvest10/walls/keep/r1/attract/cap/func_8010D85C_0.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/attract/cap/func_8010D85C_0.regs patch=h:8014D28E:FFFF  # core13 killgen read2: kills ' != ' -> ' == ' line 48, 'pp_ld_s16(' -> 'pp_ld_u16(' line 57
-entry func_8010D85C ${ROOT}/dumps/harvest10/walls/keep/r1/attract/cap/func_8010D85C_0.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/attract/cap/func_8010D85C_0.regs patch=w:80138D0C:8019D500  # core13 killgen equal: kills ' != ' -> ' == ' line 48, 'pp_ld_s16(' -> 'pp_ld_u16(' line 57
-capture func_800B90F8 ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle3_race.bin.gz 800BB69C 1 0 patch=w:80124FD0:5A5A5A5A,w:80124FD4:A5A5A5A5  # core13 killgen poison: kills ' < ' -> ' <= ' line 17
-capture func_800B90F8 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800B912C 1 0 patch=w:80124FD0:5A5A5A5A,w:80124FD4:A5A5A5A5  # core13 killgen poison: kills ' < ' -> ' <= ' line 17
+entry track_prop_sound_init ${ROOT}/dumps/harvest10/walls/keep/r1/attract/cap/func_8010D85C_0.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/attract/cap/func_8010D85C_0.regs patch=h:8014D28E:FFFF  # core13 killgen read2: kills ' != ' -> ' == ' line 48, 'pp_ld_s16(' -> 'pp_ld_u16(' line 57
+entry track_prop_sound_init ${ROOT}/dumps/harvest10/walls/keep/r1/attract/cap/func_8010D85C_0.bin.gz ${ROOT}/dumps/harvest10/walls/keep/r1/attract/cap/func_8010D85C_0.regs patch=w:80138D0C:8019D500  # core13 killgen equal: kills ' != ' -> ' == ' line 48, 'pp_ld_s16(' -> 'pp_ld_u16(' line 57
+capture player_xform_table_clear ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle3_race.bin.gz 800BB69C 1 0 patch=w:80124FD0:5A5A5A5A,w:80124FD4:A5A5A5A5  # core13 killgen poison: kills ' < ' -> ' <= ' line 17
+capture player_xform_table_clear ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800B912C 1 0 patch=w:80124FD0:5A5A5A5A,w:80124FD4:A5A5A5A5  # core13 killgen poison: kills ' < ' -> ' <= ' line 17
 direct path_pos_retreat ${ROOT}/game/battle/fixtures/race_t1.bin.gz -1 0x0 0 0x80700000 0x80700004  # core13 killgen arg: kills ' < ' -> ' <= ' line 27
 direct path_pos_retreat ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x0 0 2000 0x80700000 0x80700004 patch=h:801407F0:1  # core13 killgen const: kills ' < ' -> ' <= ' line 27
 entry race_stats_commit ${ROOT}/dumps/harvest10/misc/misc_race3p/run-20261111-094920/cap/func_800F56E0_0.bin.gz ${ROOT}/dumps/harvest10/misc/misc_race3p/run-20261111-094920/cap/func_800F56E0_0.regs ignore=803B468E:1,803B4695:1 patch=w:8014A1F8:0  # core13 killgen read: kills ' + ' -> ' - ' line 37
@@ -115,8 +115,8 @@ direct asin_acos_kernel ${ROOT}/game/battle/fixtures/race_t1.bin.gz f:0x0p+0 0 a
 direct asin_acos_kernel ${ROOT}/game/battle/fixtures/race_t1.bin.gz f:0x0p+0 1 args=f16,a0  # core13 designed: x = +-0 (line 48 x < 0 vs x <= 0: table index i vs i + 2), flag 1
 direct asin_acos_kernel ${ROOT}/game/battle/fixtures/race_t1.bin.gz f:-0x0p+0 0 args=f16,a0  # core13 designed: x = +-0 (line 48 x < 0 vs x <= 0: table index i vs i + 2), flag 0
 direct asin_acos_kernel ${ROOT}/game/battle/fixtures/race_t1.bin.gz f:-0x0p+0 1 args=f16,a0  # core13 designed: x = +-0 (line 48 x < 0 vs x <= 0: table index i vs i + 2), flag 1
-direct object_data_allocate ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 0x80146150 patch=w:8013A71C:FFFFFFFF  # core13 killgen poison: kills ' + ' -> ' - ' line 65
-direct object_data_allocate ${ROOT}/dumps/m64ctl/fr_1500.bin 0x80146150 patch=w:8013A71C:FFFFFFFF  # core13 killgen poison: kills ' + ' -> ' - ' line 65
+direct pak_note_block_checksum_update ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 0x80146150 patch=w:8013A71C:FFFFFFFF  # core13 killgen poison: kills ' + ' -> ' - ' line 65
+direct pak_note_block_checksum_update ${ROOT}/dumps/m64ctl/fr_1500.bin 0x80146150 patch=w:8013A71C:FFFFFFFF  # core13 killgen poison: kills ' + ' -> ' - ' line 65
 direct frame_callbacks_init ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_menus_func_800B73E4_0.bin.gz patch=w:80155210:FFFFFFFF  # core13 designed: the word just past the 10-slot table (slot 10) set; the ROM clears slots 0..9 only (line 20 i < 10 vs i <= 10)
 capture mode_byte2_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800ED804 1 0 regs=a0:0  # core13 designed: a = 0 (line 100 a < 0 vs a <= 0: sound update + byte store only for negative a)
 capture mode_byte2_set ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800EDACC 1 0 regs=a0:0  # core13 designed: a = 0 (line 100 a < 0 vs a <= 0: sound update + byte store only for negative a)

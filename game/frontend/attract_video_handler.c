@@ -6,7 +6,7 @@
  *     rectangle record (0x80153FD8 + row*88 + col*44) with its title (camera_auto_follow,
  *     string buffer passed in fp) and two state_utility lines, highlighted by `flag`.
  *     IPA inputs: s5 = flag, s6 = row, s7 = col, fp = string buffer (argmaps / ROM-callee map
- *     "s5,s6,s7,fp"). Same drawing sequence as the wide branch of func_800DD0C0.
+ *     "s5,s6,s7,fp"). Same drawing sequence as the wide branch of prompt_box_text_draw.
  *   Written instruction by instruction from tools/port2/ui/mipsdis.py attract_video_handler.
  * validated by the oracle (game/tests/oracle_ui/test.sh). */
 #include "pp_rt.h"

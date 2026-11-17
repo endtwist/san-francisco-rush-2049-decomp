@@ -196,14 +196,14 @@ void fe_pak_ctrl_input(void)
         if (pp_ld_s8(0x80156CF0u + (c << 4)) == 0) {
             pp_st_u32(fp + 0x14, 0x8C);
             pp_st_u32(fp + 0x10, 0x12C);
-            CV(0x800DDFACu, "iiiiii", "display_settings", 6, A(c), A(1), A(0xA), A(0x32), A(0x12C), A(0x8C));
+            CV(0x800DDFACu, "iiiiii", "prompt_box_open", 6, A(c), A(1), A(0xA), A(0x32), A(0x12C), A(0x8C));
             pp_st_u32(MSGBOX, 1);
             return;
         }
         if (CI(0x800A1A3Cu, "i", "pak_enabled_get", 1, A(c)) == 0) {
             pp_st_u32(fp + 0x14, 0x8C);
             pp_st_u32(fp + 0x10, 0x12C);
-            CV(0x800DDFACu, "iiiiii", "display_settings", 6, A((u32)(s32)pp_ld_s16(CTRL)), A(2), A(0xA), A(0x32),
+            CV(0x800DDFACu, "iiiiii", "prompt_box_open", 6, A((u32)(s32)pp_ld_s16(CTRL)), A(2), A(0xA), A(0x32),
                A(0x12C), A(0x8C));
             pp_st_u32(MSGBOX, 2);
             return;
@@ -735,7 +735,7 @@ s32 track_data_decompress_port(u32 a2, u32 mode)
 
 /* ---- 0x800DE20C save_settings = the modal pak message box (final pass lane H, docs/117) ---------------------
  * o32 (a0 box, a1 mode, a2 / a3 unused, args 5..7 = control_settings' pad / edge / poll words), frame 0x98:
- * sound_control 0x800B37E8 (0, 0, 0x80116DBC, 1) -> sp+0x90; display_settings 0x800DDFAC (a0, a1, 10, 10, 300, 180);
+ * sound_control 0x800B37E8 (0, 0, 0x80116DBC, 1) -> sp+0x90; prompt_box_open 0x800DDFAC (a0, a1, 10, 10, 300, 180);
  * per player (s16 0x80151AD0) 0x800A7428 saves the view into six sp arrays, 0x800A7480 (1000, 999, 0, 0, 0, 255, i)
  * hides it; then until control_settings 0x800DD4AC (a0, arg5, arg6, &done sp+0x97, arg7) sets done: osGetThreadPri
  * (0) == 7 -> game_mode_handler 0x800C9AE0 (), and unless mode is 10..13 0x800C813C (0, 0); then sound_stop (sp+0x90)
@@ -748,7 +748,7 @@ void save_settings_port(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6)
     pp_st_u32(fp + 0xA4, a3);
     pp_st_u8(fp + 0x97, 0);
     pp_st_u32(fp + 0x90, CI(0x800B37E8u, "iiii", "NewMultiBlit", 4, A(0), A(0), A(0x80116DBCu), A(1)));
-    CV(0x800DDFACu, "iiiiii", "display_settings", 6, A(pp_ld_u32(fp + 0x98)), A(a1), A(10), A(10), A(300), A(180));
+    CV(0x800DDFACu, "iiiiii", "prompt_box_open", 6, A(pp_ld_u32(fp + 0x98)), A(a1), A(10), A(10), A(300), A(180));
     s32 i = 0;
     if (pp_ld_s16(0x80151AD0u) > 0) {
         do {

@@ -7,12 +7,12 @@
  * Hand fixes go in game/hud/hud_speed_display.c (see docs/058). */
 #include "pp_rt.h"
 
-static void pp_func_800A370C(u32 list);
+static void pp_list_head_clear(u32 list);
 static void pp_list_init(u32 list, s8 indirect, s8 doubly);
 void pp_hud_speed_display(s32 numA, s32 numB, f32 arg2, f32 arg3, s32 arg4);
 
-static /* func_800A370C @ 0x800A370C: mechanically ported by port.py */
-void pp_func_800A370C(u32 list)
+static /* list_head_clear @ 0x800A370C: mechanically ported by port.py */
+void pp_list_head_clear(u32 list)
 {
     {
         pp_st_u32(list + 8 /*List.head*/, 0);
@@ -27,7 +27,7 @@ void pp_list_init(u32 list, s8 indirect, s8 doubly)
     {
         pp_st_u8(list + 0 /*List.indirect*/, (u8)indirect);
         pp_st_u8(list + 1 /*List.doubly*/, (u8)doubly);
-        pp_func_800A370C(list);
+        pp_list_head_clear(list);
     }
 }
 

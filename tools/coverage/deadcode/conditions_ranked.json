@@ -1470,7 +1470,7 @@
   "n": 1
  },
  {
-  "cond_id": "drone_pathfind_main: selected through table entry held by drone_pathfind_main",
+  "cond_id": "audio_options_setup: selected through table entry held by audio_options_setup",
   "functions": [
    "game:0x800FECA4"
   ],

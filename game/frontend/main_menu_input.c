@@ -7,7 +7,7 @@
  * Hand fixes go in game/frontend/main_menu_input.c (see docs/058). */
 #include "pp_rt.h"
 
-void pp_func_800D52CC(u32 node);   /* extern: override in game/frontend/ */
+void pp_node_hook_noop(u32 node);   /* extern: override in game/frontend/ */
 void pp_main_menu_input(u32 node, u32 a, u32 b, u32 c, u32 d);
 
 /* main_menu_input @ 0x800DEBAC: mechanically ported by port.py */
@@ -17,7 +17,7 @@ void pp_main_menu_input(u32 node, u32 a, u32 b, u32 c, u32 d)
         if (node != (u32)-1)
             {
                 (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(1));
-                pp_func_800D52CC(node);
+                pp_node_hook_noop(node);
                 pp_st_f32(node + 12 /*Node.a*/ + 0 * 4u, pp_ld_f32(a + 0 * 4u));
                 pp_st_f32(node + 12 /*Node.a*/ + 1 * 4u, pp_ld_f32(a + 1 * 4u));
                 pp_st_f32(node + 12 /*Node.a*/ + 2 * 4u, pp_ld_f32(a + 2 * 4u));

@@ -7,12 +7,12 @@
  * Hand fixes go in game/camera/init_state_continue.c. */
 #include "pp_rt.h"
 
-static s32 pp_func_8008B2B4(void);
+static s32 pp_rand(void);
 static f32 pp_frand(f32 range);
 void pp_init_state_continue(void);
 
-static /* func_8008B2B4 @ 0x8008B2B4: mechanically ported by port.py */
-s32 pp_func_8008B2B4(void)
+static /* rand @ 0x8008B2B4: mechanically ported by port.py */
+s32 pp_rand(void)
 {
     {
         pp_st_s32(0x8011735Cu, pp_ld_s32(0x8011735Cu) * 1103515245 + 12345);
@@ -24,7 +24,7 @@ static /* frand @ 0x00000000: mechanically ported by port.py */
 f32 pp_frand(f32 range)
 {
     {
-        return ((f32)pp_func_8008B2B4() * range) / 32768.0f;
+        return ((f32)pp_rand() * range) / 32768.0f;
     }
 }
 

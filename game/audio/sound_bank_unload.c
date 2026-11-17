@@ -8,7 +8,7 @@
 #include "pp_rt.h"
 
 static u32 pp_rgba5551_lerp(s32 ratio, u32 left, u32 right);
-static void pp_func_800B0F60(s32 id, u32 descriptor);
+static void pp_scene_node_sound_set(s32 id, u32 descriptor);
 void pp_sound_bank_unload(s16 index, s16 palette, u8 first, u8 second, u8 third);
 
 static /* rgba5551_lerp @ 0x800B0EA0: mechanically ported by port.py */
@@ -31,8 +31,8 @@ u32 pp_rgba5551_lerp(s32 ratio, u32 left, u32 right)
     }
 }
 
-static /* func_800B0F60 @ 0x800B0F60: mechanically ported by port.py */
-void pp_func_800B0F60(s32 id, u32 descriptor)
+static /* scene_node_sound_set @ 0x800B0F60: mechanically ported by port.py */
+void pp_scene_node_sound_set(s32 id, u32 descriptor)
 {
     {
         pp_st_u32(0x8012E700u + (u32)id * 68u + 56 /*Model68.palette*/, descriptor);
@@ -97,8 +97,8 @@ void pp_sound_bank_unload(s16 index, s16 palette, u8 first, u8 second, u8 third)
         (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
         pp_call_v(0x80095FD8u, "ii", "heap_free", 2, pp_ai(colors), pp_ai(0));
         (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
-        pp_func_800B0F60(pp_ld_s16(0x80139320u + (u32)index * 64u + 0 /*Handles64.root*/ + 0 /*Handle.halves*/ + 2 /*.id*/), descriptor);
-        pp_func_800B0F60(pp_ld_s16(0x80139320u + (u32)index * 64u + 16 /*Handles64.secondary*/ + 0 /*Handle.halves*/ + 2 /*.id*/), descriptor);
+        pp_scene_node_sound_set(pp_ld_s16(0x80139320u + (u32)index * 64u + 0 /*Handles64.root*/ + 0 /*Handle.halves*/ + 2 /*.id*/), descriptor);
+        pp_scene_node_sound_set(pp_ld_s16(0x80139320u + (u32)index * 64u + 16 /*Handles64.secondary*/ + 0 /*Handle.halves*/ + 2 /*.id*/), descriptor);
     }
 }
 

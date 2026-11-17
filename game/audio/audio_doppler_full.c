@@ -35,7 +35,7 @@ void pp_audio_doppler_full(s32 show)
                         for (i = 0; i < 4; i++)
                             {
                                 pp_st_f32(0x801140F8u + (u32)i * 12u + 2 * 4u, size);
-                                pp_call_v(0x8008C544u, "iii", "func_8008C544", 3, pp_ai(0x801140F8u + (u32)i * 12u), pp_ai(_fp + 0 + (u32)i * 12u), pp_ai(view + 48 /*.matrix*/));
+                                pp_call_v(0x8008C544u, "iii", "vec3_mul_mat3_signed", 3, pp_ai(0x801140F8u + (u32)i * 12u), pp_ai(_fp + 0 + (u32)i * 12u), pp_ai(view + 48 /*.matrix*/));
                                 pp_st_f32(_fp + 0 + (u32)i * 12u + 0 * 4u, pp_ld_f32(_fp + 0 + (u32)i * 12u + 0 * 4u) + pp_ld_f32(view + 36 /*.pos*/ + 0 * 4u));
                                 pp_st_f32(_fp + 0 + (u32)i * 12u + 1 * 4u, pp_ld_f32(_fp + 0 + (u32)i * 12u + 1 * 4u) + pp_ld_f32(view + 36 /*.pos*/ + 1 * 4u));
                                 pp_st_f32(_fp + 0 + (u32)i * 12u + 2 * 4u, pp_ld_f32(_fp + 0 + (u32)i * 12u + 2 * 4u) + pp_ld_f32(view + 36 /*.pos*/ + 2 * 4u));

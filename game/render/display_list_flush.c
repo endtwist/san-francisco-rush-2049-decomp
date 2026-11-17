@@ -111,7 +111,7 @@ s32 pp_display_list_flush(s32 arg0, s32 arg1)
             CALL0(0x800FAF6Cu, "init_state_continue");
             SB(0x80152718u, 0);
             SB(0x80152014u, LH(0x80152734u));
-            CALL0(0x800FAEE4u, "func_800FAEE4");
+            CALL0(0x800FAEE4u, "view_float_tables_reset");
             SB(0x8013FECBu, 0);
             SB(0x80142699u, 0);
             pp_st_f32(0x80142764u, pp_ld_f32(0x801247F0u));
@@ -192,7 +192,7 @@ s32 pp_display_list_flush(s32 arg0, s32 arg1)
         u32 p;
         for (p = 0x801439F8u; p < 0x801439FEu; p++) SB(p, 0);
     }
-    CALL0(0x800FAEE4u, "func_800FAEE4");
+    CALL0(0x800FAEE4u, "view_float_tables_reset");
     SB(0x8013FECBu, 0);
     {
         s32 t6 = LB(0x801543C8u);

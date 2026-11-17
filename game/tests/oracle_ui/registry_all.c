@@ -17,12 +17,12 @@ extern const PPPortInfo pp_info_profile_ctrl_config_set;
 extern const PPPortInfo pp_info_race_car_reset_check;
 extern const PPPortInfo pp_info_records_screen;
 extern const PPPortInfo pp_info_credits_screen;
-extern const PPPortInfo pp_info_func_800D9058;
+extern const PPPortInfo pp_info_mainui_ncols_update;
 extern const PPPortInfo pp_info_options_menu_setup;
 extern const PPPortInfo pp_info_attract_mode_handler;
 extern const PPPortInfo pp_info_attract_demo_handler;
 extern const PPPortInfo pp_info_attract_video_handler;
-extern const PPPortInfo pp_info_func_800DD0C0;
+extern const PPPortInfo pp_info_prompt_box_text_draw;
 extern const PPPortInfo pp_info_control_settings;
 extern const PPPortInfo pp_info_impact_point_record;
 extern const PPPortInfo pp_info_car_impact_feedback;
@@ -53,12 +53,12 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_race_car_reset_check,
     &pp_info_records_screen,
     &pp_info_credits_screen,
-    &pp_info_func_800D9058,
+    &pp_info_mainui_ncols_update,
     &pp_info_options_menu_setup,
     &pp_info_attract_mode_handler,
     &pp_info_attract_demo_handler,
     &pp_info_attract_video_handler,
-    &pp_info_func_800DD0C0,
+    &pp_info_prompt_box_text_draw,
     &pp_info_control_settings,
     &pp_info_impact_point_record,
     &pp_info_car_impact_feedback,

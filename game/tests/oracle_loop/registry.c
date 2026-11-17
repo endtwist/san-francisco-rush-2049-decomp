@@ -59,7 +59,7 @@ extern const PPPortInfo pp_info_hud_player_name_anim;
 extern const PPPortInfo pp_info_AnimateTraffic;
 extern const PPPortInfo pp_info_attract_text_draw;
 extern const PPPortInfo pp_info_options_row_draw;
-extern const PPPortInfo pp_info_func_8010B9C8;
+extern const PPPortInfo pp_info_pause_confirm_draw;
 
 const PPPortInfo *const pp_registry[] = {
     &pp_info_dl_tri_winding_flip,
@@ -119,6 +119,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_AnimateTraffic,
     &pp_info_attract_text_draw,   /* override */
     &pp_info_options_row_draw,   /* override */
-    &pp_info_func_8010B9C8,   /* override */
+    &pp_info_pause_confirm_draw,   /* override */
     0 };
 const int pp_registry_count = 58;

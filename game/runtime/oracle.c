@@ -377,7 +377,7 @@ static void args_from_cpu(const MipsCpu *c, const char *sig, PPArg *a)
 }
 
 /* o32 placement for a direct call; register args also go to their home slots
- * (IPA functions such as func_800DD0C0 read their parameters from sp+0/sp+4).
+ * (IPA functions such as prompt_box_text_draw read their parameters from sp+0/sp+4).
  * Returns the number of stack words used. */
 static int g_nargs = -1;   /* direct line: the number of arguments it gives (>= the signature: varargs) */
 static int cpu_from_args(MipsCpu *c, const char *sig, const PPArg *a)
@@ -1228,7 +1228,7 @@ int main(int argc, char **argv)
         /* the -A map (the function's ROM argument registers, by address) applies to
          * EVERY line without args=/ipa=: a direct line's numbers are the C parameters,
          * so an IPA function must receive them in its ROM registers too (gatefix: the
-         * func_800DCCE0 direct lines put (a0,a1) where the ROM reads (a1,a2)). */
+         * prompt_box_mark_done direct lines put (a0,a1) where the ROM reads (a1,a2)). */
         if (!g_argmap[0])
             for (int k = 0; k < g_ncap; k++) if (g_cap_addr[k] == g_info->addr) { snprintf(g_argmap, sizeof g_argmap, "%s", g_cap_map[k]); break; }
         opt(line, "regs=", g_regs, sizeof g_regs);

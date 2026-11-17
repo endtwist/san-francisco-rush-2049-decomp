@@ -65,10 +65,10 @@ void race_frame_human_visibility(void)
     } while (i < last);
 }
 
-/* ---- 0x800AD4C8 (func_800AD4C8; the first own stub of every race mode and attract on the
+/* ---- 0x800AD4C8 (race_frame_edge_near; the first own stub of every race mode and attract on the
  * power-on path, docs/077 sec. 11.3) ------------------------------------------------------
  * A leaf with an IPA float: the squared tolerance arrives in f18 (game/tests/oracle_vehicle
- * argmaps.txt "func_800AD4C8 args=a0,a1,a2,f18"); it also clobbers f20 (= 0.0, not saved; no
+ * argmaps.txt "race_frame_edge_near args=a0,a1,a2,f18"); it also clobbers f20 (= 0.0, not saved; no
  * host effect). e = a0 (f32 x +0, z +8), p = a1, out = a2:
  *   t = (e.z * p.z + p.x * e.x) / (e.z^2 + e.x^2)
  *   t < 0: out = (f32 0x801141B0 - p.x, 0, f32 0x801141B8 - p.z)

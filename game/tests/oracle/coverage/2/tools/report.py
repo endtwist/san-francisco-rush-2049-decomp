@@ -224,7 +224,7 @@ def main():
              '   audio_pitch_adjust takes n in `$s0` (direct cases). Stock capture cases pass only because the callers',
              '   happen to have a0 equal to the real register. Here: argmaps2.txt.',
              '4. **Variable shifts** (port.py): `1 << n` with n >= 32 is UB in C; MIPS `sllv` uses n & 31',
-             '   (func_8010DF90 on a perturbed byte). Emitting `(n & 31)` would make the port total.',
+             '   (target_pickup_collect on a perturbed byte). Emitting `(n & 31)` would make the port total.',
              '5. **mipsi FCSR** (`rt/mipsi.c`): cvt/trunc never set cause/flag bits, so IDO\'s float->unsigned path for',
              '   values >= 2^31 (which tests the Invalid flag) takes the wrong branch in REF; `pp_f2i_u32` matches the',
              '   hardware there. Not hit by any case; a REF-vs-hardware caveat.',

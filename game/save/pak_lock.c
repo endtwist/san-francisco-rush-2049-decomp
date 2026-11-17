@@ -7,11 +7,11 @@
  * Hand fixes go in game/save/pak_lock.c (see docs/058). */
 #include "pp_rt.h"
 
-static void pp_func_8008A6FC(void);
+static void pp_pak_lock_init(void);
 void pp_pak_lock(void);
 
-static /* func_8008A6FC @ 0x8008A6FC: mechanically ported by port.py */
-void pp_func_8008A6FC(void)
+static /* pak_lock_init @ 0x8008A6FC: mechanically ported by port.py */
+void pp_pak_lock_init(void)
 {
     {
         pp_st_s8(0x8011194Cu, 1);
@@ -27,7 +27,7 @@ void pp_pak_lock(void)
     {
         if (!pp_ld_s8(0x8011194Cu))
             {
-                pp_func_8008A6FC();
+                pp_pak_lock_init();
             }
         (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801497D0u), pp_ai(_fp + 0), pp_ai(1));
     }

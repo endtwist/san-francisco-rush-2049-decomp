@@ -8,7 +8,7 @@
 #include "pp_rt.h"
 
 static void pp_skid_quad_init(u32 slot, s16 player, u32 wheel, u32 color);
-static u32 pp_func_800AFB30(u32 color);
+static u32 pp_skid_mark_alloc(u32 color);
 void pp_skid_segment_update(u32 ns, s16 slot, u32 tire, u32 color);
 
 static /* skid_quad_init @ 0x800AF8C0: mechanically ported by port.py */
@@ -45,8 +45,8 @@ void pp_skid_quad_init(u32 slot, s16 player, u32 wheel, u32 color)
     }
 }
 
-static /* func_800AFB30 @ 0x800AFB30: mechanically ported by port.py */
-u32 pp_func_800AFB30(u32 color)
+static /* skid_mark_alloc @ 0x800AFB30: mechanically ported by port.py */
+u32 pp_skid_mark_alloc(u32 color)
 {
     {
         s32 i;
@@ -98,7 +98,7 @@ void pp_skid_segment_update(u32 ns, s16 slot, u32 tire, u32 color)
 {
     {
         u32 s;
-        s = pp_func_800AFB30(color);
+        s = pp_skid_mark_alloc(color);
         if (s == 0)
             {
                 return;

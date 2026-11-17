@@ -27,7 +27,7 @@ u32 pp_sound_bank_load(u32 name, u32 out, s8 lo, s8 hi)
             }
         for (i = lo; i <= hi; i++)
             {
-                if ((s8)pp_call_i(0x80092D80u, "i", "func_80092D80", 1, pp_ai((u32)i)) == 0)
+                if ((s8)pp_call_i(0x80092D80u, "i", "res_slot_loaded_get", 1, pp_ai((u32)i)) == 0)
                     {
                         continue;
                     }

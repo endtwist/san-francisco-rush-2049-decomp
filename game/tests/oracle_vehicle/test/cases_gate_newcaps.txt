@@ -13,4 +13,4 @@ capture camera_transform ${ROOT}/dumps/physai/walls/battle4_t0000.bin 80098554 2
 capture video_options_screen ${ROOT}/dumps/ported/boot/menu_video_f00520.bin.gz 800FD238 2  # newcaps: 1 new ROM branch outcomes (parent input_aux_handler)
 capture car_place_on_path ${ROOT}/dumps/physai/walls/stunt1s_t0304.bin 800E543C 2  # newcaps: 1 new ROM branch outcomes (parent race_car_reset)
 capture update_model ${ROOT}/dumps/physai/walls/obstacle1_t0264.bin 800E6AF8 2 args=s4  # newcaps: 2 new ROM branch outcomes (parent func_800E6AF8)
-capture func_8010E8B4 ${ROOT}/dumps/ported/boot/menu_video_f00520.bin.gz 800F733C 2  # newcaps: 1 new ROM branch outcomes (parent UpdateActiveObjects)
+capture notice_box_create_once ${ROOT}/dumps/ported/boot/menu_video_f00520.bin.gz 800F733C 2  # newcaps: 1 new ROM branch outcomes (parent UpdateActiveObjects)

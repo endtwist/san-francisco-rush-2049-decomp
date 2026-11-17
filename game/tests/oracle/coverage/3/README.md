@@ -64,7 +64,7 @@ Reports: `reports/functions.tsv` (one row per function), `reports/group_<subsyst
   packer pak_ghost_compress.
 
 ## Not executed (8) and why
-- func_800AB7D0, func_800AC660, func_800C15FC, func_800D18C8 are FINDINGS. The ROM at the address is `jr ra; nop`,
+- sound_node_state_assign, scene_node_flags_get, scene_node_model_id_set, func_800D18C8 are FINDINGS. The ROM at the address is `jr ra; nop`,
   but the port has a body (lock/address mismatch). See cases_findings.txt.
 - object_render is a FINDING. It reads an uninitialized `mode` for types other than 0/2/3/4/5, so REF==CAND only at -O0.
 - wheel_params_set cannot run in a single-threaded differential. voices_stop_all sets 0x8011028C=1, and only the audio

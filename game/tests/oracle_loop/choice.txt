@@ -52,7 +52,7 @@ game_results_exit override
 hud_rumble_insert_prompt 0 UNTESTED 0/0
 hud_player_name_anim override
 attract_text_draw override
-func_8010B9C8 override
+pause_confirm_draw override
 pause_panel_setup override
 pak_note_scan override # cand 0 + "ii" pass-through fix (docs/073 sec. 4)
 results_screen_mode_set override

@@ -292,7 +292,7 @@
    "w2": 0,
    "os": 0
   },
-  "func_8010D680": {
+  "track_prop_car_match_update": {
    "fixture": 10,
    "m64ctl": 0,
    "w2": 0,
@@ -469,7 +469,7 @@
    "w2": 0,
    "os": 0
   },
-  "drone_collision_avoid": {
+  "audio_options_layout_measure": {
    "fixture": 38,
    "m64ctl": 36,
    "w2": 0,
@@ -519,7 +519,7 @@
    "w2": 0,
    "os": 0
   },
-  "func_8010E8B4": {
+  "notice_box_create_once": {
    "fixture": 28,
    "m64ctl": 28,
    "w2": 0,
@@ -549,7 +549,7 @@
    "w2": 0,
    "os": 0
   },
-  "drone_pathfind_main": {
+  "audio_options_setup": {
    "fixture": 19,
    "m64ctl": 18,
    "w2": 0,

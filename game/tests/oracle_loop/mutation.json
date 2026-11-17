@@ -824,7 +824,7 @@
   "sites_on_executed": 7,
   "source": "game/frontend/options_row_draw.c"
  },
- "func_8010B9C8": {
+ "pause_confirm_draw": {
   "body_lines": 38,
   "cases": 12,
   "executed_lines": 32,
@@ -839,7 +839,7 @@
   ],
   "mutants": 6,
   "sites_on_executed": 29,
-  "source": "game/hud/func_8010B9C8.c"
+  "source": "game/hud/pause_confirm_draw.c"
  },
  "game_late_init": {
   "body_lines": 69,

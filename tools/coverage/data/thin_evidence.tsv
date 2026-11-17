@@ -185,11 +185,11 @@ addr	part	name	kill	mutants	equivalent	sites_exec	sites_total	sampled_pct	why	di
 0x8001E940	wave2/musyx	sndConvertTicks	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	False	False
 0x800AEFE0	wave1	camera_collision_check	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	False	False
 0x800B7128	wave2/world	object_bytes23_sum	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	False	True
-0x800D8154	wave1	func_800D8154	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	False	False
+0x800D8154	wave1	mainui_column_enabled	1/1	1	0	1	1	100.0	1 counted mutant (< 3)	running	True	False	False
 0x80014D30	wave2/musyx	hwFrq2Pitch	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	False	False
 0x80016EE0	wave2/musyx	dataGetKeymap	2/2	2	1	3	3	100.0	2 counted mutants (< 3)	running	True	False	False
 0x80022580	wave2/musyx	synth_mcmd_set_priority	2/2	2	2	4	4	100.0	2 counted mutants (< 3)	running	True	False	False
-0x80023710	wave2/musyx	func_80023710	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	False	False
+0x80023710	wave2/musyx	synth_mcmd_set_flag_40000	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	False	False
 0x80023818	wave2/musyx	synth_mcmd_vol_select	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	False	False
 0x80023844	wave2/musyx	synth_mcmd_pan_select	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	False	False
 0x80023870	wave2/musyx	synth_mcmd_pitchwheel_select	2/2	2	0	2	2	100.0	2 counted mutants (< 3)	running	True	False	False

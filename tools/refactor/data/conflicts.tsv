@@ -116,7 +116,7 @@ overlap	0x80113E8C+0x2	starts inside the field before it	results_player_panel_an
 overlap	0x80113E8C+0x6	starts inside the field before it	results_player_panel_anim@0x80100564;game_results_exit@0x800FFDE8
 overlap	0x80114184+0x0	starts inside the field before it	particle_lifetime_set@0x800B8374
 overlap	0x80114188+0x0	starts inside the field before it	particle_lifetime_set@0x800B8374
-overlap	0x801141AC+0x0	starts inside the field before it	func_800FC9F8@0x800FC9F8;particle_lifetime_set@0x800B8374
+overlap	0x801141AC+0x0	starts inside the field before it	screen_point_lists_scroll@0x800FC9F8;particle_lifetime_set@0x800B8374
 overlap	0x801145D4+0x0	starts inside the field before it	particle_lifetime_set@0x800B8374
 overlap	0x80114A0C+0x0	starts inside the field before it	attract_text_draw@0x8010A53C;skid_mark_render@0x800F0100
 overlap	0x80115F08+0x0	starts inside the field before it	b_803914B4_hit_event@0x803940D0;b_80391B00_battle_icons@battle/src/battle_hud2.c;b_803936A8_scoreboard_hud@battle/src/battle_hud.c;hud_finish_panel_anim@0x80105EA8;AnimateWrongWay@0x80108AB0
@@ -190,8 +190,8 @@ overlap	0x80151CF4+0x24	starts inside the field before it	ai_path_nearest@0x800E
 overlap	0x80152038+0x20	starts inside the field before it	b_80391B00_battle_icons@battle/src/battle_hud2.c;stunt_award@0x800C1B60;stunt_award@modes/stunt.c
 overlap	0x801526A8+0x0	starts inside the field before it	setcamview@0x800EB028
 overlap	0x80152818+0x0	starts inside the field before it	init_slot@race/race_init.c;race_init@0x800EC2F8
-overlap	0x80152818+0x176	starts inside the field before it	func_800AC8D4@0x800AC8D4
-overlap	0x80152818+0x18E	starts inside the field before it	func_800AC8D4@0x800AC8D4
+overlap	0x80152818+0x176	starts inside the field before it	car_part_slots_init@0x800AC8D4
+overlap	0x80152818+0x18E	starts inside the field before it	car_part_slots_init@0x800AC8D4
 overlap	0x80152818+0x1A8	starts inside the field before it	audio_frame_update@0x800B0C48
 overlap	0x80152818+0x1AC	starts inside the field before it	audio_frame_update@0x800B0C48
 overlap	0x80152818+0x1B0	starts inside the field before it	audio_frame_update@0x800B0C48
@@ -199,7 +199,7 @@ overlap	0x80152818+0x1B4	starts inside the field before it	audio_frame_update@0x
 overlap	0x80152818+0x21	starts inside the field before it	car_slots_shuffle_load@0x800BB140
 overlap	0x80152818+0x31A	starts inside the field before it	ai_path_search@0x800E451C;audio_effect_remove@0x800BAD58;ai_path_search@0x800E451C
 overlap	0x80152818+0x328	starts inside the field before it	ai_drive@0x800E4B58;ai_steer_target@0x800E398C
-overlap	0x80152818+0x33A	starts inside the field before it	func_800C4078@0x800C4078;func_800C4C9C@0x800C4C9C
+overlap	0x80152818+0x33A	starts inside the field before it	car_path_point_from_section@0x800C4078;car_route_marker_init@0x800C4C9C
 overlap	0x80152818+0x344	starts inside the field before it	update_game_data@0x800E847C
 overlap	0x80152818+0x74	starts inside the field before it	skid_quad_init@0x800AF8C0
 overlap	0x80152818+0x8	starts inside the field before it	race_drone_catchup@0x800F93A0
@@ -295,10 +295,10 @@ width	0x8012E5E8+0x0	s32:21/u16:30/u32:23	ai_path_nearest@0x800E4300;audio_effec
 width	0x8012E638+0x0	f32:3/s32:25	draw_tex_rect@0x80087110;ui_clip_rect_set@0x8008A3E4;ui_fill_rect@0x8008A46C;fix_camera_in_space@0x800E9C70;object_render@0x80087A08;ui_dl_begin@0x800A4934
 width	0x8012E638+0x4	f32:3/s16:13/u32:3	effect_node_free@0x8009079C;effect_node_alloc@0x80090284;obj_task_list_init@0x800B2BDC;fix_camera_in_space@0x800E9C70;object_render@0x80087A08;ui_dl_begin@0x800A4934
 width	0x8012E638+0x8	f32:3/s64:3	fix_camera_in_space@0x800E9C70;object_render@0x80087A08;ui_dl_begin@0x800A4934
-width	0x8012E690+0x0	f32:6/s32:8/s8:1/u32:3	ui_dl_end@0x800A48C8;ghost_entries_drop@0x80094C28;car_search@frontend/fe10_menudraw.c;cursor_step@boot/boot_players.c;fe_rec_records_input@0x8039338C;func_800A370C@0x800A370C
-width	0x8012E690+0x4	f32:6/s32:5/u32:3	text_glyphs_emit@0x800B6788;ui_palette_set@0x8008A148;ui_fade_apply@0x8008A38C;func_800A370C@0x800A370C;func_800A48BC@0x800A48BC;set_text_rgba@0x800B7360
+width	0x8012E690+0x0	f32:6/s32:8/s8:1/u32:3	ui_dl_end@0x800A48C8;ghost_entries_drop@0x80094C28;car_search@frontend/fe10_menudraw.c;cursor_step@boot/boot_players.c;fe_rec_records_input@0x8039338C;list_head_clear@0x800A370C
+width	0x8012E690+0x4	f32:6/s32:5/u32:3	text_glyphs_emit@0x800B6788;ui_palette_set@0x8008A148;ui_fade_apply@0x8008A38C;list_head_clear@0x800A370C;func_800A48BC@0x800A48BC;set_text_rgba@0x800B7360
 width	0x8012E690+0x8	f32:6/s32:1/u32:20	ghost_entries_drop@0x80094C28;car_search@frontend/fe10_menudraw.c;cursor_step@boot/boot_players.c;fe_pak_draw_ctrls@0x803A7620;fe_players_car@0x80395E8C;fe_players_enter@boot/boot_players.c
-width	0x8012E700+0x3C	s32:3/u32:32/u8:1	b_8010C974_bomb@battle/src/battle_main2.c;crash_effect_spawn@0x8008EA10;car_draw_cb@0x80093B20;drone_pathfind_main@0x800D71D0;entity_collision_detect@0x80090B68;entity_tick_main@0x800930A4
+width	0x8012E700+0x3C	s32:3/u32:32/u8:1	b_8010C974_bomb@battle/src/battle_main2.c;crash_effect_spawn@0x8008EA10;car_draw_cb@0x80093B20;audio_options_setup@0x800D71D0;entity_collision_detect@0x80090B68;entity_tick_main@0x800930A4
 width	0x80140420+0x0	s16:4/u16:3/u32:3	ui_frame_draw@0x800A04C4;display_list_flush@0x800FB2C8;func_800A54FC@0x800A54FC;scene_reset@0x800A5B3C;car_sounds_start@0x800D5E64;car_engine_sound_update@0x800E0050
 width	0x801406C0+0x0	s32:3/s8:13/u32:2/u8:2	fe_cheats_screen@0x8039C910;flip@frontend/fe10_cheats.c;car_sounds_start@0x800D5E64;options_defaults_init@0x800DE45C;layer_stop@race/rf_sound.c;player_conditional_check@0x800D54E0
 width	0x801406C0+0x28	s16:10/s32:3/u32:1	fe_track_venue_models@0x8038CD14;track_bounds_compute@0x800B9740;car_sounds_start@0x800D5E64;AnimateTrackMap@0x80109468;AnimateDot@0x80109A60;AnimateFlag@0x80109F54
@@ -309,29 +309,29 @@ width	0x80149B48	s32:2/u8:2	text_glyphs_emit@0x800B6788;set_text_rgba@0x800B7360
 width	0x80149DA8+0x0	s32:32/u8:1	fe_mainui_frame@0x800D91A0;text_draw_string@0x800B6BEC;world_velocity_integrate@0x800ED804
 width	0x8014A118+0x0	s32:20/s8:6/u8:29	assign_drones@0x800F4FEC;battle_results_draw@frontend/fe10_ptend.c;race_state_update@0x800FBF88;attract_demo_race@0x800FCDF8;fe_mainui_frame@0x800D91A0;fe_mode_select_input_80399D10@frontend/fe_mode_select.c
 width	0x8014A250+0x714	f32:20/s32:2	game_reckon_all@0x800D4EF4;crash_wreck_timer@0x800D138C;car_timebase@race/sim_step.c;crash_wreck_timer@0x800D138C;blink_resurrecting_cars@0x800CFCA8;update_model@0x800E56F8
-width	0x80150B70+0x14	f32:3/s8:5/u32:8	race_state_update@0x800FBF88;engine_sound_update@0x800B2DF8;render_view@0x8009F058;func_800AB7D0@0x800AB7D0;set_catchup@0x800DE860;attract_slots_setup@0x800EC190
-width	0x80150B70+0x38	f32:2/s32:1/u32:8	Effects_UpdateEmitters@0x800B811C;camera_blend_between@0x800BEE2C;engine_sound_update@0x800B2DF8;movcoll_body_set@0x800AB750;func_800AB7D0@0x800AB7D0;object_box_car_collide@0x8010C02C
+width	0x80150B70+0x14	f32:3/s8:5/u32:8	race_state_update@0x800FBF88;engine_sound_update@0x800B2DF8;render_view@0x8009F058;sound_node_state_assign@0x800AB7D0;set_catchup@0x800DE860;attract_slots_setup@0x800EC190
+width	0x80150B70+0x38	f32:2/s32:1/u32:8	Effects_UpdateEmitters@0x800B811C;camera_blend_between@0x800BEE2C;engine_sound_update@0x800B2DF8;movcoll_body_set@0x800AB750;sound_node_state_assign@0x800AB7D0;object_box_car_collide@0x8010C02C
 width	0x80150B70+0x58	f32:1/s16:1	Effects_UpdateEmitters@0x800B811C;pad_init@0x800E7710
 width	0x80150B70+0x78	f32:8/s32:7	camera_lerp_position@0x800BB834;engine_sound_update@0x800B2DF8;View3Cam@0x800EA3F4;transmission_ratio_get@0x800ABCC8;vector_copy_scale@0x8008B474
-width	0x80150B70+0x80	f32:8/s32:11	camera_blend_between@0x800BEE2C;engine_sound_update@0x800B2DF8;func_800AB7D0@0x800AB7D0;View3Cam@0x800EA3F4;vector_copy_scale@0x8008B474
+width	0x80150B70+0x80	f32:8/s32:11	camera_blend_between@0x800BEE2C;engine_sound_update@0x800B2DF8;sound_node_state_assign@0x800AB7D0;View3Cam@0x800EA3F4;vector_copy_scale@0x8008B474
 width	0x80150B70+0xC	f32:3/u8:2	fe_cir_unl_progress@0x8039B120;render_view@0x8009F058;main_menu_render@0x800DEC8C;unl_circuit_progress@0x8039B120
 width	0x801526A8+0x0	f32:6/u32:5	attract_camera@race/player_update.c;music_start@0x800979A0;audio_init@0x800A5D34;road_tables_init@0x800AB638;steady_move_cam@0x800E95DC;setcamview@0x800EB028
 width	0x801526A8+0x4	f32:8/u32:2	road_tables_init@0x800AB638;steady_move_cam@0x800E95DC;setcamview@0x800EB028;CheckCameraView@0x800EB90C;pad_camera@race/player_update.c;race_load_venue@0x800BB9B0
 width	0x80152768	s16:7/s32:3/u16:2	ai_path_search@0x800E451C;display_list_flush@0x800FB2C8;ai_path_search@0x800E451C;munge_gLink_data@0x800EC914;order_push@wave2/world/overrides/display_list_flush.c
 width	0x80152818+0x118	f32:4/s16:1	audio_frame_update@0x800B0C48;text_style_defaults@0x800B6748;text_draw_string@0x800B6BEC
-width	0x80152818+0x174	s16:1/s32:5/u32:4	func_800AC8D4@0x800AC8D4;attract_text_draw@0x8010A53C;skid_mark_render@0x800F0100
+width	0x80152818+0x174	s16:1/s32:5/u32:4	car_part_slots_init@0x800AC8D4;attract_text_draw@0x8010A53C;skid_mark_render@0x800F0100
 width	0x80152818+0x18	f32:12/u32:4	audio_effect_apply@0x800BAAA0;b_8038E114_weapons_update@battle/src/battle_update.c;b_8038FCE0_battle_frame@battle/src/battle_update.c;crash_effect_spawn@0x8008EA10;car_wheel_fx_spawn@0x8008E408;update_game_data@0x800E847C
-width	0x80152818+0x184	u16:3/u32:1	audio_doppler_full@0x800B61FC;func_800AC8D4@0x800AC8D4
-width	0x80152818+0x18C	f32:6/s16:1	audio_mixer_main@0x800BA7C4;func_800AC8D4@0x800AC8D4;race_distance_update@0x800ECC18;race_finish_place@0x800D1CE0
-width	0x80152818+0x190	s16:1/s32:3/u32:5	func_800AC8D4@0x800AC8D4;attract_text_draw@0x8010A53C;skid_mark_render@0x800F0100
+width	0x80152818+0x184	u16:3/u32:1	audio_doppler_full@0x800B61FC;car_part_slots_init@0x800AC8D4
+width	0x80152818+0x18C	f32:6/s16:1	audio_mixer_main@0x800BA7C4;car_part_slots_init@0x800AC8D4;race_distance_update@0x800ECC18;race_finish_place@0x800D1CE0
+width	0x80152818+0x190	s16:1/s32:3/u32:5	car_part_slots_init@0x800AC8D4;attract_text_draw@0x8010A53C;skid_mark_render@0x800F0100
 width	0x80152818+0x1C	f32:12/s16:12/u16:1	b_8038E114_weapons_update@battle/src/battle_update.c;b_8038FCE0_battle_frame@battle/src/battle_update.c;crash_effect_spawn@0x8008EA10;display_list_flush@0x800FB2C8;car_wheel_fx_spawn@0x8008E408;update_game_data@0x800E847C
-width	0x80152818+0x318	f32:5/s16:4	ai_drive@0x800E4B58;text_style_defaults@0x800B6748;func_800C4C9C@0x800C4C9C;ai_drive@0x800E4B58;text_draw_string@0x800B6BEC
+width	0x80152818+0x318	f32:5/s16:4	ai_drive@0x800E4B58;text_style_defaults@0x800B6748;car_route_marker_init@0x800C4C9C;ai_drive@0x800E4B58;text_draw_string@0x800B6BEC
 width	0x80152818+0x320	f32:29/u32:1	ai_drive@0x800E4B58;car_render_full@0x800A6404;display_list_flush@0x800FB2C8;fe_car_leave@0x8039D05C;fe_car_setup@0x803A0FD8;fe_players_leave@boot/boot_players.c
 width	0x80152818+0x32C	f32:6/s8:4	text_style_defaults@0x800B6748;ai_steer_target@0x800E398C;ai_drive@0x800E4B58;text_draw_string@0x800B6BEC
 width	0x80152818+0x330	f32:8/s32:3/u32:3	ai_drive@0x800E4B58;ai_steer_target@0x800E398C;ai_drive@0x800E4B58;records_screen@0x800D58CC;skid_mark_render@0x800F0100
-width	0x80152818+0x334	f32:5/s8:4	ai_drive@0x800E4B58;text_style_defaults@0x800B6748;func_800C4C9C@0x800C4C9C;ai_drive@0x800E4B58;text_draw_string@0x800B6BEC
-width	0x80152818+0x338	s16:28/s32:3/u32:1	ai_drive@0x800E4B58;ai_steer_target@0x800E398C;func_800C4C9C@0x800C4C9C;car_place_on_path@0x800C4F68;ai_steer_target@0x800E398C;ai_drive@0x800E4B58
-width	0x80152818+0x33C	s16:35/s32:11/u32:5	ai_drive@0x800E4B58;ai_steer_target@0x800E398C;finish_state_alt@0x800F8B70;func_800C4078@0x800C4078;path_nearest_point_set@0x800C4CF8;car_place_on_path@0x800C4F68
+width	0x80152818+0x334	f32:5/s8:4	ai_drive@0x800E4B58;text_style_defaults@0x800B6748;car_route_marker_init@0x800C4C9C;ai_drive@0x800E4B58;text_draw_string@0x800B6BEC
+width	0x80152818+0x338	s16:28/s32:3/u32:1	ai_drive@0x800E4B58;ai_steer_target@0x800E398C;car_route_marker_init@0x800C4C9C;car_place_on_path@0x800C4F68;ai_steer_target@0x800E398C;ai_drive@0x800E4B58
+width	0x80152818+0x33C	s16:35/s32:11/u32:5	ai_drive@0x800E4B58;ai_steer_target@0x800E398C;finish_state_alt@0x800F8B70;car_path_point_from_section@0x800C4078;path_nearest_point_set@0x800C4CF8;car_place_on_path@0x800C4F68
 width	0x80152818+0x374	f32:13/s16:3	entity_tick_main@0x800930A4;records_screen@0x800D58CC;save_load_data@0x800AF690
 width	0x80152818+0xA8	f32:13/s8:4	update_game_data@0x800E847C;gc_dma_thread_step@audio/audio_thread.c;physics_velocity_integrate_a@0x8008B69C;struct_init_and_call@0x8010FD1C;dma_thread_main@0x8008AC74
 width	0x80152818+0xAC	f32:13/s16:1/u16:6	dma_list_next@0x8008ABE4;update_game_data@0x800E847C;physics_velocity_integrate_a@0x8008B69C;struct_init_and_call@0x8010FD1C
@@ -361,7 +361,7 @@ width	0x801569B8+0x44	f32:6/s32:10	flip@race/stunt_frame.c;stunt_detect_endo@0x8
 width	0x801569B8+0x48	f32:9/s8:4	stunt_detect_endo@0x800C220C;options_defaults_init@0x800DE45C;AnimateRadar@0x80108DA8;AnimateTraffic@0x80108F40;init_state_begin@0x800C9BE0;stunt_detect_endo@modes/stunt.c
 width	0x801569B8+0x4C	f32:6/u32:9	stunt_detect_wheelie@0x800C2004;game_late_init@0x800EEA7C;stunt_detect_wheelie@modes/stunt.c;stunt_timed_awards@modes/stunt.c;world_effect_update@0x800EE8B4
 width	0x8017A510+0x0	f32:17/s32:1/u32:17	view_setup@0x800A5908;car_render_full@0x800A6404;text_color_set@0x800B74A0;text_pulse_update@0x800947F0;render_view@0x8009F058;func_800A5518@0x800A5518
-width	0x8017A510+0x20	f32:2/u32:4	view_projection_set@0x800A5744;fe_title_pos_calc@boot/boot_menu.c;fe_title_pos_calc_800A6244@frontend/fe_ui_core.c;func_800E7D04@0x800E7D04
+width	0x8017A510+0x20	f32:2/u32:4	view_projection_set@0x800A5744;fe_title_pos_calc@boot/boot_menu.c;fe_title_pos_calc_800A6244@frontend/fe_ui_core.c;heap_region_init@0x800E7D04
 width	0x8017A510+0x4	s32:1/s8:17/u32:28/u8:6	view_setup@0x800A5908;car_render_full@0x800A6404;fe_cheats_screen@0x8039C910;render_view@0x8009F058;func_800A5518@0x800A5518;viewport_fullscreen_set@0x800A5A40
 width	0x8017A510+0xC	f32:2/s8:9/u8:2	car_render_full@0x800A6404;view_projection_set@0x800A5744;viewport_fullscreen_set@0x800A5A40;func_800A73FC@0x800A73FC;rf_car_quad@0x8008C884;wheel_render_full@0x800A6BE4
 width	0x80394280+0x0	u32:4/u8:5	b_80390F60_pickups_frame@battle/src/battle_main.c;b_80391B00_battle_icons@battle/src/battle_hud2.c;b_80392FE4_healthbar@battle/src/battle_hud2.c

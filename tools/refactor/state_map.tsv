@@ -6,7 +6,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80000000+0x0	4	u32	u32:1	W	rdram_base[i].unk_0[j]	unk_0			t_os_initialize@boot/boot_os.c | array 0x80000000 stride 0x80 (ours track/track_mem.h:28 (TRK_RDRAM_BASE)) | docs docs/017,docs/041,docs/074,docs/075	overlaps previous field
 0x80000308	4	u32	u32:2	RW	osRomBase	osRomBase	decomp include/game_globals.h	low	boot_res_power_on@boot/boot_res.c;t_pi_read_io@boot/boot_os.c | decomp: u32	
 0x8000030C	4	u32	u32:1	R	osResetType	osResetType	decomp symbol_addrs.us.txt	low	t_os_initialize@boot/boot_os.c | decomp: size:4 Reset type (0=cold, 1=warm NMI)	
-0x80000318	4	u32	u32:3	RW	osMemSize	osMemSize	decomp symbol_addrs.us.txt	low	boot_res_power_on@boot/boot_res.c;func_800E7D04@0x800E7D04 | decomp: size:4 Memory size in bytes	
+0x80000318	4	u32	u32:3	RW	osMemSize	osMemSize	decomp symbol_addrs.us.txt	low	boot_res_power_on@boot/boot_res.c;heap_region_init@0x800E7D04 | decomp: size:4 Memory size in bytes	
 0x800278BC+0x0	1	s8	s8:1	R	arr_800278BC[i].unk_0	unk_0			func_800277D0@0x800277D0 | array 0x800278BC stride 0x1 | docs docs/074	
 0x80027978+0x0	2	u16	u16:1	R	arr_80027978[i].unk_0	unk_0			func_800278C4@0x800278C4 | array 0x80027978 stride 0x2 | docs docs/074	
 0x8002AFA0	4	u32	u32:4	RW	cur_aud	cur_aud	ours audio/audio_thread.c:22 (CUR_AUD)	high	bs_exec@boot/boot_sched.c;audio_thread_main@0x8008AA40;gc_audio_thread_step@audio/audio_thread.c | "the audio task the callback must not race" | also named G_AUDIOTASK | decomp name __osScCurAudioTask | docs docs/034,docs/046,docs/089,docs/119	
@@ -642,7 +642,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8010FFCC+0x0	1	s8	s8:4	RW	arr_8010FFCC[i].unk_0	unk_0			car_sounds_stop@0x800D5524;car_sound_update@0x800E05F0 | array 0x8010FFCC stride 0x1	
 0x8010FFD4+0x0	4	s32	s32:1	R	arr_8010FFD4[i].unk_0	unk_0			music_start_selected@0x800D6160 | array 0x8010FFD4 stride 0x4 | docs docs/088	
 0x80110020+0x0	4	f32	f32:4	RW	arr_80110020[i].unk_0	unk_0			car_sound_update@0x800E05F0 | array 0x80110020 stride 0x4	
-0x80110030+0x0	4	u32	u32:3	R	arr_80110030[i].unk_0	unk_0			drone_collision_avoid@0x800D6E7C;game_results_render@0x800FF298;game_results_update@0x800FEE04 | array 0x80110030 stride 0x4	
+0x80110030+0x0	4	u32	u32:3	R	arr_80110030[i].unk_0	unk_0			audio_options_layout_measure@0x800D6E7C;game_results_render@0x800FF298;game_results_update@0x800FEE04 | array 0x80110030 stride 0x4	
 0x8011023C	1	s8	s8:4/u8:1	RW	unk_8011023C	unk_8011023C			bg_gfx_init@boot/boot_gfx.c;sound_frame_update@0x80098FB8;voice_manager_shutdown@0x800C8918	
 0x80110240	4	u32	u32:4	RW	cur_song	cur_song	ours wave2/musyx/overrides/sound_cmd_thread.c:46 (CUR_SONG)	medium	dispatch@wave2/musyx/overrides/sound_cmd_thread.c | docs docs/034,docs/046,docs/055,docs/063	
 0x80110244	4	u32	u32:25	RW	unk_80110244	unk_80110244			bg_gfx_init@boot/boot_gfx.c;snd_handle_lookup@0x80091BA8;voice_manager_shutdown@0x800C8918	
@@ -664,11 +664,11 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80110284	1	s8	s8:3	RW	unk_80110284	unk_80110284			camera_transform@0x80097CA0;voices_init@0x800A4CB8;voices_shutdown@0x800A4B6C	
 0x80110288	4	u32	u32:5	RW	unk_80110288	unk_80110288			audio_state_save@0x80095D04	
 0x8011028C	4	s32	s32:2/s8:2/u8:1	RW	unk_8011028C	unk_8011028C			camera_transform@0x80097CA0;voices_stop_all@0x800958B8;voices_init@0x800A4CB8;voices_shutdown@0x800A4B6C | docs docs/109,docs/118,docs/130	union? s32/s8/u8
-0x80110290+0x0	4	u32	u32:1	R	arr_80110290[i].unk_0	unk_0			drone_pathfind_main@0x800D71D0 | array 0x80110290 stride 0x4	
-0x801102B4+0x0	4	s32	s32:2	R	arr_801102B4[i].unk_0	unk_0			drone_pathfind_main@0x800D71D0 | array 0x801102B4 stride 0x40	
-0x801102B4+0x4	4	s32	s32:4	RW	arr_801102B4[i].handle	handle	decomp struct field .handle (port generator comment)	low	drone_pathfind_main@0x800D71D0;audio_options_anim@0x800D6914 | array 0x801102B4 stride 0x40	
+0x80110290+0x0	4	u32	u32:1	R	arr_80110290[i].unk_0	unk_0			audio_options_setup@0x800D71D0 | array 0x80110290 stride 0x4	
+0x801102B4+0x0	4	s32	s32:2	R	arr_801102B4[i].unk_0	unk_0			audio_options_setup@0x800D71D0 | array 0x801102B4 stride 0x40	
+0x801102B4+0x4	4	s32	s32:4	RW	arr_801102B4[i].handle	handle	decomp struct field .handle (port generator comment)	low	audio_options_setup@0x800D71D0;audio_options_anim@0x800D6914 | array 0x801102B4 stride 0x40	
 0x801102B4+0x8	4	f32	f32:15	RW	arr_801102B4[i].ang	ang	decomp struct field .ang (port generator comment)	low	audio_options_anim@0x800D6914;game_results_update@0x800FEE04 | array 0x801102B4 stride 0x40	
-0x801102B4+0xC	0	(address passed)			arr_801102B4[i].unk_C	unk_C			drone_pathfind_main@0x800D71D0;audio_options_anim@0x800D6914 | array 0x801102B4 stride 0x40	
+0x801102B4+0xC	0	(address passed)			arr_801102B4[i].unk_C	unk_C			audio_options_setup@0x800D71D0;audio_options_anim@0x800D6914 | array 0x801102B4 stride 0x40	
 0x801102B4+0x30	4	f32	f32:1	W	arr_801102B4[i].pos	pos	decomp struct field .pos (port generator comment)	low	audio_options_anim@0x800D6914;game_results_update@0x800FEE04 | array 0x801102B4 stride 0x40	
 0x801102B4+0x34	4	f32	f32:6	RW	arr_801102B4[i].pos[1]	pos[1]	decomp struct field .pos[1] (port generator comment)	low	audio_options_anim@0x800D6914 | array 0x801102B4 stride 0x40	
 0x801102B4+0x38	4	f32	f32:2	RW	arr_801102B4[i].pos[2]	pos[2]	decomp struct field .pos[2] (port generator comment)	low	audio_options_anim@0x800D6914 | array 0x801102B4 stride 0x40	
@@ -678,45 +678,45 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x801102B4+0x130	4	f32	f32:1	W	arr_801102B4[i].unk_130	unk_130			audio_options_anim@0x800D6914;game_results_update@0x800FEE04 | array 0x801102B4 stride 0x40	
 0x801102B4+0x134	4	f32	f32:1	W	arr_801102B4[i].unk_134	unk_134			audio_options_anim@0x800D6914 | array 0x801102B4 stride 0x40	
 0x801102B4+0x138	4	f32	f32:1	W	arr_801102B4[i].unk_138	unk_138			audio_options_anim@0x800D6914 | array 0x801102B4 stride 0x40	
-0x801104BA	2	s16	s16:1	R	unk_801104BA	unk_801104BA			drone_pathfind_main@0x800D71D0	
+0x801104BA	2	s16	s16:1	R	unk_801104BA	unk_801104BA			audio_options_setup@0x800D71D0	
 0x801104BC	4	f32	f32:6	RW	unk_801104BC	unk_801104BC			audio_options_anim@0x800D6914	
 0x801104C0	0	(address passed)			unk_801104C0	unk_801104C0			audio_options_anim@0x800D6914	
 0x801104E4	4	f32	f32:1	W	unk_801104E4	unk_801104E4			audio_options_anim@0x800D6914	
 0x801104E8	4	f32	f32:4	RW	unk_801104E8	unk_801104E8			audio_options_anim@0x800D6914	
 0x801104EC	4	f32	f32:1	W	unk_801104EC	unk_801104EC			audio_options_anim@0x800D6914	
-0x801104FA	2	s16	s16:1	R	unk_801104FA	unk_801104FA			drone_pathfind_main@0x800D71D0	
-0x80110500	0	(address passed)			unk_80110500	unk_80110500			drone_pathfind_main@0x800D71D0	
-0x80110524	4	f32	f32:1	W	unk_80110524	unk_80110524			drone_pathfind_main@0x800D71D0	
-0x80110528	4	f32	f32:1	W	unk_80110528	unk_80110528			drone_pathfind_main@0x800D71D0	
-0x8011052C	4	f32	f32:1	W	unk_8011052C	unk_8011052C			drone_pathfind_main@0x800D71D0	
-0x80110540	0	(address passed)			unk_80110540	unk_80110540			drone_pathfind_main@0x800D71D0	
-0x80110564	4	f32	f32:1	W	unk_80110564	unk_80110564			drone_pathfind_main@0x800D71D0	
-0x80110568	4	f32	f32:1	W	unk_80110568	unk_80110568			drone_pathfind_main@0x800D71D0	
-0x8011056C	4	f32	f32:1	W	unk_8011056C	unk_8011056C			drone_pathfind_main@0x800D71D0	
-0x8011057A	2	s16	s16:1	R	unk_8011057A	unk_8011057A			drone_pathfind_main@0x800D71D0	
-0x80110580	0	(address passed)			unk_80110580	unk_80110580			drone_pathfind_main@0x800D71D0	
-0x801105A4	4	f32	f32:1	W	unk_801105A4	unk_801105A4			drone_pathfind_main@0x800D71D0;game_results_update@0x800FEE04	
-0x801105A8	4	f32	f32:1	W	unk_801105A8	unk_801105A8			drone_pathfind_main@0x800D71D0	
-0x801105AC	4	f32	f32:1	W	unk_801105AC	unk_801105AC			drone_pathfind_main@0x800D71D0	
-0x801105B4	4	s32	s32:4	RW	unk_801105B4	unk_801105B4			credits_screen@0x800D6698;drone_pathfind_main@0x800D71D0;audio_options_anim@0x800D6914;game_results_render@0x800FF298 | docs docs/112	
-0x801105B8	4	s32	s32:6	RW	unk_801105B8	unk_801105B8			drone_pathfind_main@0x800D71D0;audio_options_anim@0x800D6914	
+0x801104FA	2	s16	s16:1	R	unk_801104FA	unk_801104FA			audio_options_setup@0x800D71D0	
+0x80110500	0	(address passed)			unk_80110500	unk_80110500			audio_options_setup@0x800D71D0	
+0x80110524	4	f32	f32:1	W	unk_80110524	unk_80110524			audio_options_setup@0x800D71D0	
+0x80110528	4	f32	f32:1	W	unk_80110528	unk_80110528			audio_options_setup@0x800D71D0	
+0x8011052C	4	f32	f32:1	W	unk_8011052C	unk_8011052C			audio_options_setup@0x800D71D0	
+0x80110540	0	(address passed)			unk_80110540	unk_80110540			audio_options_setup@0x800D71D0	
+0x80110564	4	f32	f32:1	W	unk_80110564	unk_80110564			audio_options_setup@0x800D71D0	
+0x80110568	4	f32	f32:1	W	unk_80110568	unk_80110568			audio_options_setup@0x800D71D0	
+0x8011056C	4	f32	f32:1	W	unk_8011056C	unk_8011056C			audio_options_setup@0x800D71D0	
+0x8011057A	2	s16	s16:1	R	unk_8011057A	unk_8011057A			audio_options_setup@0x800D71D0	
+0x80110580	0	(address passed)			unk_80110580	unk_80110580			audio_options_setup@0x800D71D0	
+0x801105A4	4	f32	f32:1	W	unk_801105A4	unk_801105A4			audio_options_setup@0x800D71D0;game_results_update@0x800FEE04	
+0x801105A8	4	f32	f32:1	W	unk_801105A8	unk_801105A8			audio_options_setup@0x800D71D0	
+0x801105AC	4	f32	f32:1	W	unk_801105AC	unk_801105AC			audio_options_setup@0x800D71D0	
+0x801105B4	4	s32	s32:4	RW	unk_801105B4	unk_801105B4			credits_screen@0x800D6698;audio_options_setup@0x800D71D0;audio_options_anim@0x800D6914;game_results_render@0x800FF298 | docs docs/112	
+0x801105B8	4	s32	s32:6	RW	unk_801105B8	unk_801105B8			audio_options_setup@0x800D71D0;audio_options_anim@0x800D6914	
 0x801105BC	4	f32	f32:5	R	unk_801105BC	unk_801105BC			audio_options_anim@0x800D6914	
-0x801105C0	0	(address passed)			unk_801105C0	unk_801105C0			drone_pathfind_main@0x800D71D0	
-0x801105E4	0	(address passed)			unk_801105E4	unk_801105E4			drone_pathfind_main@0x800D71D0 | docs docs/083	
-0x8011062C	1	s8	s8:5/u8:1	RW	unk_8011062C	unk_8011062C			credits_screen@0x800D6698;drone_pathfind_main@0x800D71D0;audio_options_input@0x800D7634 | docs docs/116,docs/124	
-0x80110630	4	s32	s32:5	RW	unk_80110630	unk_80110630			credits_screen@0x800D6698;drone_pathfind_main@0x800D71D0	
+0x801105C0	0	(address passed)			unk_801105C0	unk_801105C0			audio_options_setup@0x800D71D0	
+0x801105E4	0	(address passed)			unk_801105E4	unk_801105E4			audio_options_setup@0x800D71D0 | docs docs/083	
+0x8011062C	1	s8	s8:5/u8:1	RW	unk_8011062C	unk_8011062C			credits_screen@0x800D6698;audio_options_setup@0x800D71D0;audio_options_input@0x800D7634 | docs docs/116,docs/124	
+0x80110630	4	s32	s32:5	RW	unk_80110630	unk_80110630			credits_screen@0x800D6698;audio_options_setup@0x800D71D0	
 0x80110634	1	s8	s8:3	RW	unk_80110634	unk_80110634			credits_screen@0x800D6698;game_timer_display@0x800FECA4	
-0x80110638	4	s32	s32:12	RW	unk_80110638	unk_80110638			drone_pathfind_main@0x800D71D0;audio_options_anim@0x800D6914;audio_options_input@0x800D7634;game_results_render@0x800FF298 | docs docs/124	
-0x8011063C	4	s32	s32:3	RW	unk_8011063C	unk_8011063C			drone_pathfind_main@0x800D71D0;audio_options_input@0x800D7634	
-0x80110640	4	s32	s32:17	RW	unk_80110640	unk_80110640			drone_pathfind_main@0x800D71D0;audio_options_input@0x800D7634;game_results_render@0x800FF298;game_results_update@0x800FEE04 | docs docs/124	
+0x80110638	4	s32	s32:12	RW	unk_80110638	unk_80110638			audio_options_setup@0x800D71D0;audio_options_anim@0x800D6914;audio_options_input@0x800D7634;game_results_render@0x800FF298 | docs docs/124	
+0x8011063C	4	s32	s32:3	RW	unk_8011063C	unk_8011063C			audio_options_setup@0x800D71D0;audio_options_input@0x800D7634	
+0x80110640	4	s32	s32:17	RW	unk_80110640	unk_80110640			audio_options_setup@0x800D71D0;audio_options_input@0x800D7634;game_results_render@0x800FF298;game_results_update@0x800FEE04 | docs docs/124	
 0x80110644	4	s32	s32:1	W	unk_80110644	unk_80110644			audio_options_input@0x800D7634	
 0x80110648	4	s32	s32:4	RW	unk_80110648	unk_80110648			credits_screen@0x800D6698;credits_scroll@0x800D67C0	
 0x8011064C	1	s8	s8:5	RW	unk_8011064C	unk_8011064C			credits_scroll@0x800D67C0;audio_options_input@0x800D7634;game_results_render@0x800FF298;game_timer_display@0x800FECA4	
-0x80110650	4	s32	s32:4	RW	unk_80110650	unk_80110650			drone_collision_avoid@0x800D6E7C;game_timer_display@0x800FECA4	
-0x80110654	4	s32	s32:3	RW	unk_80110654	unk_80110654			drone_collision_avoid@0x800D6E7C;game_timer_display@0x800FECA4	
-0x80110658	4	s32	s32:2	RW	unk_80110658	unk_80110658			drone_collision_avoid@0x800D6E7C;game_timer_display@0x800FECA4	
-0x8011065C	4	s32	s32:2	RW	unk_8011065C	unk_8011065C			drone_collision_avoid@0x800D6E7C;game_results_render@0x800FF298	
-0x80110660	4	u32	u32:1	R	unk_80110660	unk_80110660			drone_pathfind_main@0x800D71D0	
+0x80110650	4	s32	s32:4	RW	unk_80110650	unk_80110650			audio_options_layout_measure@0x800D6E7C;game_timer_display@0x800FECA4	
+0x80110654	4	s32	s32:3	RW	unk_80110654	unk_80110654			audio_options_layout_measure@0x800D6E7C;game_timer_display@0x800FECA4	
+0x80110658	4	s32	s32:2	RW	unk_80110658	unk_80110658			audio_options_layout_measure@0x800D6E7C;game_timer_display@0x800FECA4	
+0x8011065C	4	s32	s32:2	RW	unk_8011065C	unk_8011065C			audio_options_layout_measure@0x800D6E7C;game_results_render@0x800FF298	
+0x80110660	4	u32	u32:1	R	unk_80110660	unk_80110660			audio_options_setup@0x800D71D0	
 0x80110668+0x0	4	f32	f32:5	RW	finish_clock[i].unk_0	unk_0			circle_camera_around_car@0x800E9E2C;race_passed_checkpoint@0x800D24C8 | array 0x80110668 stride 0x4 (ours race/race.h:66 (RACE_G_FINISH_CLOCK)) | docs docs/088,docs/120	
 0x80110680	1	u8	u8:2	W	finished	finished	ours race/race.h:65 (RACE_G_FINISHED)	high	mode_flags_clear@0x800BAF64;race_load_venue@0x800BB9B0 | "s8[slot]" | also named G_PADLOCK | docs docs/077,docs/088,docs/120	
 0x80110680+0x0	1	s8	s8:6/u8:2	RW	finished[i].controller	controller	decomp struct field C97Input.controller (port generator comment)	low	circle_camera_around_car@0x800E9E2C;CheckCameraView@0x800EB90C;pad_camera@race/player_update.c;race_passed_checkpoint@0x800D24C8;init_view@0x800FADE0 | array 0x80110680 stride 0x1 (ours race/race.h:65 (RACE_G_FINISHED)) | docs docs/077,docs/088,docs/120	
@@ -763,7 +763,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8011119C+0xD	1	u8	s8:1/u8:1	RW	arr_8011119C[i].unk_D[j]	unk_D			race_init@0x800EC2F8;race_load_ghosts@0x800F6AB8 | array 0x8011119C stride 0xD	
 0x801111A9+0x0	1	s8	s8:2/u8:1	RW	arr_801111A9[i].unk_0[j]	unk_0			cd_value@frontend/fe10_cardraw.c;fe_car_stat_factors@0x8039D300;fe_car_frame@0x8039EF08;tab_entry@frontend/fe10_cardraw.c | array 0x801111A9 stride 0xD | via param-extra b	
 0x801111E0+0x0	4	f32	f32:1	R	arr_801111E0[i].unk_0	unk_0			fe_car_stats@0x8039E444;antispin_gain_get@0x800D0A34;player_input@frontend/fe10_car.c | array 0x801111E0 stride 0x10 | docs docs/054 | absolute accesses to element(s) 5	
-0x8011121C+0x0	4	f32	f32:2	R	arr_8011121C[i].unk_0	unk_0			func_800D0A1C@0x800D0A1C | array 0x8011121C stride 0x4 | docs docs/054	
+0x8011121C+0x0	4	f32	f32:2	R	arr_8011121C[i].unk_0	unk_0			traction_type_factor_get@0x800D0A1C | array 0x8011121C stride 0x4 | docs docs/054	
 0x80111230+0x0	1	s8	s8:4	R	arr_80111230[i].unk_0	unk_0			profile_records_rebuild@0x800C760C;race_init@0x800EC2F8 | array 0x80111230 stride 0x1	
 0x80111230+0xD	1	u8	s8:1/u8:1	RW	arr_80111230[i].unk_D[j]	unk_D			race_init@0x800EC2F8;race_load_ghosts@0x800F6AB8 | array 0x80111230 stride 0xD	
 0x8011123D+0x0	1	s8	s8:2	R	arr_8011123D[i].unk_0[j]	unk_0			cd_value@frontend/fe10_cardraw.c;fe_car_stat_factors@0x8039D300;tab_entry@frontend/fe10_cardraw.c | array 0x8011123D stride 0xD | via param-extra b	
@@ -771,7 +771,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8011128C+0x0	1	s8	s8:3/u8:1	R	arr_8011128C[i].unk_0	unk_0			profile_records_rebuild@0x800C760C;player_input@frontend/fe10_car.c | array 0x8011128C stride 0x1	
 0x8011128C+0x0	1	s8	s8:5	R	arr_8011128C[i].unk_0[j]	unk_0			forces2@0x800E1C30;forces1@0x800E23A4;forces1@0x800E23A4;forces2@0x800E1C30;carsetup@0x800D0BA0 | array 0x8011128C stride 0xD	
 0x8011128C+0xD	1	u8	s8:5/u8:5	RW	arr_8011128C[i].unk_D[j]	unk_D			player_input@frontend/fe10_car.c;race_load_ghosts@0x800F6AB8 | array 0x8011128C stride 0xD	
-0x80111299+0x0	1	s8	s8:6	R	arr_80111299[i].unk_0[j]	unk_0			cd_value@frontend/fe10_cardraw.c;crash_effect_spawn@0x8008EA10;func_800B08FC@0x800B08FC;car_trail_slot_init@0x800B0A88;tab_entry@frontend/fe10_cardraw.c | array 0x80111299 stride 0xD | via param-extra b	
+0x80111299+0x0	1	s8	s8:6	R	arr_80111299[i].unk_0[j]	unk_0			cd_value@frontend/fe10_cardraw.c;crash_effect_spawn@0x8008EA10;car_anim_slot_init@0x800B08FC;car_trail_slot_init@0x800B0A88;tab_entry@frontend/fe10_cardraw.c | array 0x80111299 stride 0xD | via param-extra b	
 0x801112D0+0x0	4	f32	f32:1	R	arr_801112D0[i].unk_0	unk_0			carsetup@0x800D0BA0 | array 0x801112D0 stride 0x4	
 0x801112DC+0x0	4	f32	f32:1	R	arr_801112DC[i].unk_0	unk_0			fe_car_setup@0x803A0FD8 | array 0x801112DC stride 0x1	
 0x801112DC+0x0	4	f32	f32:4	R	arr_801112DC[i].unk_0	unk_0			profile_records_rebuild@0x800C760C;opt_float@frontend/fe10_car.c | array 0x801112DC stride 0x4 | via param base	
@@ -815,7 +815,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x801117B4+0x0	4	s32	s32:1	R	arr_801117B4[i].unk_0	unk_0			race_record_begin@0x800FDF88 | array 0x801117B4 stride 0x4	
 0x801117C4+0x0	4	s32	s32:1	R	arr_801117C4[i].unk_0[j]	unk_0			net_session_update@0x800F34D8 | array 0x801117C4 stride 0x30	
 0x801118E4+0x0	4	u32	u32:1	R	arr_801118E4[i].unk_0	unk_0			controls_map_apply@0x800D7E88 | array 0x801118E4 stride 0x4 | docs docs/075	
-0x8011194C	1	s8	s8:36/u8:4	RW	siq_created	siq_created	ours input/input.h:29 (IN_A_SIQ_CREATED)	high	pak_note_delete@0x800A2680;bsp_pad_read@boot/boot_spine.c;pak_note_load@0x800A2990;func_8008A6FC@0x8008A6FC;pak_lock@0x8008A704 (+6 more) | "s8" | decomp name gSyncInitFlag | docs docs/128	
+0x8011194C	1	s8	s8:36/u8:4	RW	siq_created	siq_created	ours input/input.h:29 (IN_A_SIQ_CREATED)	high	pak_note_delete@0x800A2680;bsp_pad_read@boot/boot_spine.c;pak_note_load@0x800A2990;pak_lock_init@0x8008A6FC;pak_lock@0x8008A704 (+6 more) | "s8" | decomp name gSyncInitFlag | docs docs/128	
 0x80111950	1	u8	u8:4	R	bitpattern	bitpattern	ours input/input.h:30 (IN_A_BITPATTERN)	high	input_init@0x800E7038;pad_init@0x800E7710 | "u8 osContInit bit pattern" | decomp name gWaitCompleteStatus | docs docs/070,docs/081,docs/113,docs/115	
 0x80111954	1	s8	s8:7/u8:1	RW	init_done	init_done	ours input/input.h:31 (IN_A_INIT_DONE)	high	input_init@0x800E7038;pad_process@0x800E7134;in_input_init@input/input.c;in_pad_process@input/input.c | "s8 input_init has run" | decomp name gPlayerInitFlag	
 0x80111958	4	s32	s32:6/u32:4	RW	last_input	last_input	ours input/input.h:32 (IN_A_LAST_INPUT)	high	bsp_game_loop@boot/boot_spine.c;controller_poll@0x800C95DC;func_800FD41C@0x800FD41C;in_controller_poll@input/input.c | "u32 tick of last non-zero buttons (attract timeout)" | docs docs/081	
@@ -860,7 +860,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80113E88+0x0	4	u32	u32:1	R	arr_80113E88[i].unk_0[j]	unk_0			fe_mainui_frame@0x800D91A0 | array 0x80113E88 stride 0x60	
 0x80113E88+0x0	4	s32	s32:1	R	arr_80113E88[i].unk_0[j]	unk_0			results_player_panel_anim@0x80100564 | array 0x80113E88 stride 0x60	overlaps previous field
 0x80113E8A+0x0	2	s16	s16:1	R	arr_80113E8A[i].unk_0[j]	unk_0			game_results_exit@0x800FFDE8 | array 0x80113E8A stride 0x60	
-0x80113E8C+0x0	4	s32	s32:1	R	arr_80113E8C[i].unk_0	unk_0			func_800D9058@0x800D9058 | array 0x80113E8C stride 0x60	
+0x80113E8C+0x0	4	s32	s32:1	R	arr_80113E8C[i].unk_0	unk_0			mainui_ncols_update@0x800D9058 | array 0x80113E8C stride 0x60	
 0x80113E8C+0x0	4	u32	u32:1	R	arr_80113E8C[i].unk_0[j]	unk_0			fe_mainui_frame@0x800D91A0 | array 0x80113E8C stride 0x60	overlaps previous field
 0x80113E8C+0x2	2	s16	s16:2	R	arr_80113E8C[i].unk_2[j]	unk_2			results_player_panel_anim@0x80100564;game_results_exit@0x800FFDE8 | array 0x80113E8C stride 0x60	overlaps previous field
 0x80113E8C+0x4	4	s32	s32:3	R	arr_80113E8C[i].unk_4[j]	unk_4			results_player_panel_anim@0x80100564;game_results_input@0x800FF724 | array 0x80113E8C stride 0x60	
@@ -892,15 +892,15 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8011418C+0x0	0	(address passed)			c_identity[i].unk_0	unk_0			arena_objects@frontend/fe10_tracksetup.c;b_8038D200_place_object@battle/src/battle_weapons.c;car_visuals_update@0x800924F4;copy_ident@boot/boot_menu.c;copy_ident@boot/boot_mode.c (+48 more) | array 0x8011418C stride 0xE0 (ours track/track_collision.h:32 (TRK_C_IDENTITY)) | docs docs/067,docs/103 | absolute accesses to element(s) 0	
 0x8011418C+0x0	4	f32	f32:1	R	c_identity[i].slot[j]	slot	decomp struct field .slot (port generator comment)	low	particle_lifetime_set@0x800B8374 | array 0x8011418C stride 0xE0 (ours track/track_collision.h:32 (TRK_C_IDENTITY)) | other decomp names .rect | docs docs/067,docs/103	
 0x80114190+0x0	4	f32	f32:1	R	arr_80114190[i].slot[j]	slot	decomp struct field .slot (port generator comment)	low	particle_lifetime_set@0x800B8374 | array 0x80114190 stride 0xE0 | other decomp names .rect	
-0x80114194+0x0	4	f32	f32:1	R	arr_80114194[i].slot[j]	slot	decomp struct field .slot (port generator comment)	low	func_800FC9F8@0x800FC9F8 | array 0x80114194 stride 0xE0	
+0x80114194+0x0	4	f32	f32:1	R	arr_80114194[i].slot[j]	slot	decomp struct field .slot (port generator comment)	low	screen_point_lists_scroll@0x800FC9F8 | array 0x80114194 stride 0xE0	
 0x80114198+0x0	0	(address passed)			arr_80114198[i].unk_0	unk_0			snd_listeners_init@0x800D6530 | array 0x80114198 stride 0xE0 | absolute accesses to element(s) 0	
-0x80114198+0x0	4	f32	f32:1	R	arr_80114198[i].slot[j]	slot	decomp struct field .slot (port generator comment)	low	func_800FC9F8@0x800FC9F8 | array 0x80114198 stride 0xE0	
-0x8011419C+0x0	4	f32	f32:2	RW	arr_8011419C[i].slot[j]	slot	decomp struct field .slot (port generator comment)	low	func_800FC9F8@0x800FC9F8;particle_lifetime_set@0x800B8374 | array 0x8011419C stride 0xE0	
+0x80114198+0x0	4	f32	f32:1	R	arr_80114198[i].slot[j]	slot	decomp struct field .slot (port generator comment)	low	screen_point_lists_scroll@0x800FC9F8 | array 0x80114198 stride 0xE0	
+0x8011419C+0x0	4	f32	f32:2	RW	arr_8011419C[i].slot[j]	slot	decomp struct field .slot (port generator comment)	low	screen_point_lists_scroll@0x800FC9F8;particle_lifetime_set@0x800B8374 | array 0x8011419C stride 0xE0	
 0x801141A4	0	(address passed)			unk_801141A4	unk_801141A4			snd_listeners_init@0x800D6530	
 0x801141AC+0x0	1	s8	s8:1/u8:1	RW	arr_801141AC[i].unk_0	unk_0			bsp_game_loop@boot/boot_spine.c | array 0x801141AC stride 0xE0 | absolute accesses to element(s) 6	
-0x801141AC+0x0	4	f32	f32:2	RW	arr_801141AC[i].slot[j]	slot	decomp struct field .slot (port generator comment)	low	func_800FC9F8@0x800FC9F8;particle_lifetime_set@0x800B8374 | array 0x801141AC stride 0xE0	overlaps previous field
-0x801141B0	4	f32	f32:2	R	unk_801141B0	unk_801141B0			b_8038E114_weapons_update@battle/src/battle_update.c;obj_sound_update@0x800BF45C;camera_track_entry@0x00000000;func_800AD4C8@0x800AD4C8;car_sounds_start@0x800D5E64 (+9 more) | docs docs/066,docs/077	
-0x801141B8	4	f32	f32:2	R	unk_801141B8	unk_801141B8			func_800AD4C8@0x800AD4C8;race_frame_edge_near@0x800AD4C8;trk_edge_near@track/track_collision.c	
+0x801141AC+0x0	4	f32	f32:2	RW	arr_801141AC[i].slot[j]	slot	decomp struct field .slot (port generator comment)	low	screen_point_lists_scroll@0x800FC9F8;particle_lifetime_set@0x800B8374 | array 0x801141AC stride 0xE0	overlaps previous field
+0x801141B0	4	f32	f32:2	R	unk_801141B0	unk_801141B0			b_8038E114_weapons_update@battle/src/battle_update.c;obj_sound_update@0x800BF45C;camera_track_entry@0x00000000;race_frame_edge_near@0x800AD4C8;car_sounds_start@0x800D5E64 (+9 more) | docs docs/066,docs/077	
+0x801141B8	4	f32	f32:2	R	unk_801141B8	unk_801141B8			race_frame_edge_near@0x800AD4C8;race_frame_edge_near@0x800AD4C8;trk_edge_near@track/track_collision.c	
 0x801141BC	4	f32	f32:1	R	unk_801141BC	unk_801141BC			View3Cam@0x800EA3F4	
 0x801141C0	4	f32	f32:1	R	unk_801141C0	unk_801141C0			View3Cam@0x800EA3F4	
 0x801141C4	4	f32	f32:1	R	unk_801141C4	unk_801141C4			View3Cam@0x800EA3F4	
@@ -911,9 +911,9 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8011421C	0	(address passed)			unk_8011421C	unk_8011421C			particle_lifetime_set@0x800B8374	
 0x801145D4+0x0	4	s32	s32:3/u32:2	RW	arr_801145D4[i].unk_0	unk_0			ambient_sounds_clear@0x800B557C;particle_lifetime_set@0x800B8374 | array 0x801145D4 stride 0x10 | absolute accesses to element(s) 5	
 0x801145D4+0x0	4	u32	u32:1	R	arr_801145D4[i].unk_0[j]	unk_0			particle_lifetime_set@0x800B8374 | array 0x801145D4 stride 0x10	overlaps previous field
-0x80114628+0x0	4	u32	s32:2/u32:4	RW	arr_80114628[i].unk_0	unk_0			ambient_sounds_clear@0x800B557C;func_800FC9F8@0x800FC9F8;particle_lifetime_set@0x800B8374 | array 0x80114628 stride 0x4	
-0x80114638	4	u32	u32:11	RW	unk_80114638	unk_80114638			func_800FC9F8@0x800FC9F8;particle_lifetime_set@0x800B8374	
-0x80114638+0x0	4	s32	s32:2	RW	arr_80114638[i].unk_0	unk_0			func_800FC9F8@0x800FC9F8;particle_lifetime_set@0x800B8374 | array 0x80114638 stride 0x4	
+0x80114628+0x0	4	u32	s32:2/u32:4	RW	arr_80114628[i].unk_0	unk_0			ambient_sounds_clear@0x800B557C;screen_point_lists_scroll@0x800FC9F8;particle_lifetime_set@0x800B8374 | array 0x80114628 stride 0x4	
+0x80114638	4	u32	u32:11	RW	unk_80114638	unk_80114638			screen_point_lists_scroll@0x800FC9F8;particle_lifetime_set@0x800B8374	
+0x80114638+0x0	4	s32	s32:2	RW	arr_80114638[i].unk_0	unk_0			screen_point_lists_scroll@0x800FC9F8;particle_lifetime_set@0x800B8374 | array 0x80114638 stride 0x4	
 0x80114650	1	s8	s8:11/u8:10	RW	no_hud	no_hud	ours race/race_frame.c:45 (G_NO_HUD)	high	RaceStateMachine_Update@0x800DB81C;audio_effect_apply@0x800BAAA0;camera_lerp_position@0x800BB834;camera_shake_start@0x800BDAA8;race_state_update@0x800FBF88 (+8 more) | "s8" | docs docs/077,docs/120	
 0x80114654	1	s8	s8:4/u8:1	RW	unk_80114654	unk_80114654			battle_end@race/race_state.c;race_state_update@0x800FBF88;display_list_flush@0x800FB2C8	
 0x80114658+0x0	1	u8	u8:2	R	arr_80114658[i].unk_0	unk_0			display_list_flush@0x800FB2C8;fe_track_light@0x8038A634 | array 0x80114658 stride 0x3	
@@ -1017,7 +1017,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x801161D4+0x0	4	f32	f32:3	R	spd_mul[i].unk_0	unk_0			ai_drive@0x800E4B58;ai_throttle_control@physics/ai_driver.c;ai_drive@0x800E4B58 | array 0x801161D4 stride 0x4 (ours ai/ai_drive.c:42 (SPD_MUL)) | docs docs/032,docs/067	
 0x801161E4+0x0	4	f32	f32:3	R	spd_floor[i].unk_0	unk_0			ai_drive@0x800E4B58;ai_throttle_control@physics/ai_driver.c;ai_drive@0x800E4B58 | array 0x801161E4 stride 0x4 (ours ai/ai_drive.c:43 (SPD_FLOOR)) | docs docs/041,docs/051,docs/067	
 0x801161F4+0x0	4	u32	u32:15	RW	model_tabs[i].ptr	ptr	decomp struct field Tab.ptr (port generator comment)	low	scene_find_by_name@0x800A7C9C;res_models_mirror_apply@0x800965BC;fe_track_leave@0x8038B940;model_part_set@0x8008B000;res_slot_release@0x80096130 (+10 more) | array 0x801161F4 stride 0x8 (ours track/track_render.h:23 (TRK_MODEL_TABS)) | other decomp names .models,RecTable.base,.sets | docs docs/044,docs/065,docs/076,docs/082	
-0x801161F4+0x4	4	s32	s32:3/u32:1	R	model_tabs[i].count	count	decomp struct field .count (port generator comment)	low	res_models_mirror_apply@0x800965BC;res_slot_fixup@0x80096CA8;func_800ABB58@0x800ABB58;string_copy_format@0x80092E2C | array 0x801161F4 stride 0x8 (ours track/track_render.h:23 (TRK_MODEL_TABS)) | other decomp names RecTable.count,Tab.count	
+0x801161F4+0x4	4	s32	s32:3/u32:1	R	model_tabs[i].count	count	decomp struct field .count (port generator comment)	low	res_models_mirror_apply@0x800965BC;res_slot_fixup@0x80096CA8;model_record_f10_get@0x800ABB58;string_copy_format@0x80092E2C | array 0x801161F4 stride 0x8 (ours track/track_render.h:23 (TRK_MODEL_TABS)) | other decomp names RecTable.count,Tab.count	
 0x801163F4	2	s16	s16:2	RW	unk_801163F4	unk_801163F4			attract_slots_setup@0x800EC190	
 0x80116488	1	s8	s8:2	RW	unk_80116488	unk_80116488			heap_system_init@0x800E7D0C	
 0x8011648C+0x0	1	s8	s8:7/u8:2	RW	cheat_revealed[i].unk_0	unk_0			fe_cheats_screen@0x8039C910;fe_md_cheats_draw@0x803A5358;unl_cheats_screen@unlocks/cheats.c | array 0x8011648C stride 0x1 (ours unlocks/unlocks.h:56 (UNL_CHEAT_REVEALED)) | docs docs/054,docs/055	
@@ -1093,8 +1093,8 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80116DA4	4	u32	s32:1/u32:3	RW	unk_80116DA4	unk_80116DA4			options_menu_leave@0x800DA0BC;time_result_display@0x800DA174	
 0x80116DA8	1	s8	s8:5	RW	unk_80116DA8	unk_80116DA8			options_menu_input@0x800DB1E0;options_screen_draw@0x8010AEAC;options_menu_setup@0x800DABDC;time_result_display@0x800DA174 | docs docs/124	
 0x80116DAC	4	s32	s32:1	R	unk_80116DAC	unk_80116DAC			options_menu_setup@0x800DABDC	
-0x80116DB4	1	s8	s8:2/u8:1	RW	unk_80116DB4	unk_80116DB4			display_settings@0x800DDFAC;fe_title_screen@boot/boot_frontend.c	
-0x80116DB8	1	s8	s8:2	RW	unk_80116DB8	unk_80116DB8			display_settings@0x800DDFAC	
+0x80116DB4	1	s8	s8:2/u8:1	RW	unk_80116DB4	unk_80116DB4			prompt_box_open@0x800DDFAC;fe_title_screen@boot/boot_frontend.c	
+0x80116DB8	1	s8	s8:2	RW	unk_80116DB8	unk_80116DB8			prompt_box_open@0x800DDFAC	
 0x80116DBC	0	(address passed)			unk_80116DBC	unk_80116DBC			save_settings_port@frontend/fe10_ptpak.c	
 0x80116DE4+0x0	1	s8	s8:4	RW	arr_80116DE4[i].active	active	decomp struct field .active (port generator comment)	low	ui_box_create@0x800B3B4C;sound_handles_clear@0x800B45BC | array 0x80116DE4 stride 0x20	
 0x80116DE4+0x1	1	u8	s8:1/u8:1	RW	arr_80116DE4[i].own	own	decomp struct field .own (port generator comment)	low	ui_box_create@0x800B3B4C;sound_handles_clear@0x800B45BC | array 0x80116DE4 stride 0x20	
@@ -1116,7 +1116,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x801170B0+0x0	1	s8	s8:3/u8:2	RW	arr_801170B0[i].unk_0	unk_0			RaceStateMachine_Update@0x800DB81C;pause_panel_setup@0x800B4FB0;battle_round_text_draw@0x8010B5D0;msg_box_draw@frontend/fe10_ptend.c | array 0x801170B0 stride 0x60 | absolute accesses to element(s) 6,7	
 0x801170B0+0x0	4	s32	s32:1	R	arr_801170B0[i].unk_0[j]	unk_0			pause_panel_setup@0x800B4FB0 | array 0x801170B0 stride 0x60	overlaps previous field
 0x801170B2+0x0	2	s16	s16:1	R	arr_801170B2[i].unk_0[j]	unk_0			pause_rumble_draw@frontend/fe10_ptrum.c | array 0x801170B2 stride 0x60	
-0x801170B4+0x0	1	s8	s8:4/u8:3	RW	arr_801170B4[i].unk_0	unk_0			RaceStateMachine_Update@0x800DB81C;pause_panel_setup@0x800B4FB0;func_8010B9C8@0x8010B9C8 | array 0x801170B4 stride 0x60 | absolute accesses to element(s) 7	
+0x801170B4+0x0	1	s8	s8:4/u8:3	RW	arr_801170B4[i].unk_0	unk_0			RaceStateMachine_Update@0x800DB81C;pause_panel_setup@0x800B4FB0;pause_confirm_draw@0x8010B9C8 | array 0x801170B4 stride 0x60 | absolute accesses to element(s) 7	
 0x801170B4+0x0	4	s32	s32:1	R	arr_801170B4[i].unk_0[j]	unk_0			pause_panel_setup@0x800B4FB0 | array 0x801170B4 stride 0x60	overlaps previous field
 0x801170B4+0x0	4	s32	s32:1	R	arr_801170B4[i].unk_0[j]	unk_0			pause_rumble_draw@frontend/fe10_ptrum.c | array 0x801170B4 stride 0x60	overlaps previous field
 0x801170E8	2	u16	u16:4	RW	unk_801170E8	unk_801170E8			championship_standings@0x800DC248;code_bits_begin@0x800DC628 | docs docs/088	
@@ -1128,8 +1128,8 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80117128	4	s32	s32:1	R	unk_80117128	unk_80117128			pause_panel_setup@0x800B4FB0	
 0x8011712A	2	s16	s16:1	R	unk_8011712A	unk_8011712A			pause_rumble_draw@frontend/fe10_ptrum.c	
 0x8011712C	4	s32	s32:2	R	unk_8011712C	unk_8011712C			pause_panel_setup@0x800B4FB0;pause_rumble_draw@frontend/fe10_ptrum.c	
-0x80117280	2	s16	s16:8	R	unk_80117280	unk_80117280			pause_panel_setup@0x800B4FB0;battle_round_text_draw@0x8010B5D0;pause_menu_draw@0x8010B7FC;func_8010B9C8@0x8010B9C8;msg_box_draw@frontend/fe10_ptend.c | docs docs/088,docs/105	
-0x80117282	2	s16	s16:6	R	unk_80117282	unk_80117282			pause_panel_setup@0x800B4FB0;battle_round_text_draw@0x8010B5D0;pause_menu_draw@0x8010B7FC;func_8010B9C8@0x8010B9C8;msg_box_draw@frontend/fe10_ptend.c | docs docs/105	
+0x80117280	2	s16	s16:8	R	unk_80117280	unk_80117280			pause_panel_setup@0x800B4FB0;battle_round_text_draw@0x8010B5D0;pause_menu_draw@0x8010B7FC;pause_confirm_draw@0x8010B9C8;msg_box_draw@frontend/fe10_ptend.c | docs docs/088,docs/105	
+0x80117282	2	s16	s16:6	R	unk_80117282	unk_80117282			pause_panel_setup@0x800B4FB0;battle_round_text_draw@0x8010B5D0;pause_menu_draw@0x8010B7FC;pause_confirm_draw@0x8010B9C8;msg_box_draw@frontend/fe10_ptend.c | docs docs/105	
 0x80117284	0	(address passed)			unk_80117284	unk_80117284			pause_panel_setup@0x800B4FB0	
 0x801172A8	0	(address passed)			unk_801172A8	unk_801172A8			pause_panel_setup@0x800B4FB0	
 0x801172CC	0	(address passed)			unk_801172CC	unk_801172CC			pause_panel_setup@0x800B4FB0	
@@ -1140,13 +1140,13 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80117344	4	u32	u32:4	RW	unk_80117344	unk_80117344			pause_panel_clear@0x800B4E68;pause_panel_setup@0x800B4FB0	
 0x80117348	4	u32	u32:4	RW	unk_80117348	unk_80117348			pause_panel_clear@0x800B4E68;pause_panel_setup@0x800B4FB0	
 0x8011734C	4	u32	u32:5	RW	unk_8011734C	unk_8011734C			pause_panel_clear@0x800B4E68;msg_box_draw@frontend/fe10_ptend.c | docs docs/105	
-0x8011735C	4	s32	s32:57/u32:22	RW	seed	seed	ours crash/crash_effect.c:45 (G_SEED)	medium	car_slots_shuffle_load@0x800BB140;entity_update_callback@0x80090FEC;et_rand@0x00000000;func_8008B2B4@0x8008B2B4;car_explosion_spawn@0x80090308 (+9 more) | decomp name gRandomSeed | docs docs/066,docs/068,docs/081,docs/088	
+0x8011735C	4	s32	s32:57/u32:22	RW	seed	seed	ours crash/crash_effect.c:45 (G_SEED)	medium	car_slots_shuffle_load@0x800BB140;entity_update_callback@0x80090FEC;et_rand@0x00000000;rand@0x8008B2B4;car_explosion_spawn@0x80090308 (+9 more) | decomp name gRandomSeed | docs docs/066,docs/068,docs/081,docs/088	
 0x80117360+0x0	4	f32	f32:8	RW	last_hit[i].unk_0	unk_0			race_respawn_place@0x800D3B28;race_respawn_place@0x800D3B28 | array 0x80117360 stride 0x4 (ours race/respawn.c:107 (G_LAST_HIT))	
-0x801173D8+0x0	4	u32	u32:1	R	arr_801173D8[i].unk_0	unk_0			func_800B9284@0x800B9284 | array 0x801173D8 stride 0x4	
-0x80117408+0x0	2	s16	s16:1	R	arr_80117408[i].unk_0	unk_0			func_800B9284@0x800B9284 | array 0x80117408 stride 0x2	
+0x801173D8+0x0	4	u32	u32:1	R	arr_801173D8[i].unk_0	unk_0			track_point_list_advance@0x800B9284 | array 0x801173D8 stride 0x4	
+0x80117408+0x0	2	s16	s16:1	R	arr_80117408[i].unk_0	unk_0			track_point_list_advance@0x800B9284 | array 0x80117408 stride 0x2	
 0x80117420	4	u32	u32:4	R	unk_80117420	unk_80117420			fe_md_name@0x803A8B74;fe_players_name@0x803968C0;GetHighScoreName@0x800F207C;hs_entry_draw@frontend/fe10_ptend.c | docs docs/105	
 0x80117424	1	u8	u8:1	W	unk_80117424	unk_80117424			menu_save_options@0x800CDEEC	
-0x80117428	1	s8	s8:5/u8:3	RW	unk_80117428	unk_80117428			drone_pathfind_main@0x800D71D0;profile_options_sync@0x800B4DA4;func_800B8810@0x800B8810;menu_save_options@0x800CDEEC;pak_ghost_entry_add@frontend/fe10_ptu.c (+2 more) | docs docs/110	
+0x80117428	1	s8	s8:5/u8:3	RW	unk_80117428	unk_80117428			audio_options_setup@0x800D71D0;profile_options_sync@0x800B4DA4;func_800B8810@0x800B8810;menu_save_options@0x800CDEEC;pak_ghost_entry_add@frontend/fe10_ptu.c (+2 more) | docs docs/110	
 0x8011742C	1	s8	s8:5	RW	unk_8011742C	unk_8011742C			pak_note_scan@0x800C813C	
 0x80117430	1	s8	s8:3	RW	unk_80117430	unk_80117430			pak_note_scan@0x800C813C	
 0x80117434+0x0	1	s8	s8:3	RW	arr_80117434[i].unk_0	unk_0			pak_note_scan@0x800C813C | array 0x80117434 stride 0x1	
@@ -1162,25 +1162,25 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x801174C4+0x0	1	s8	s8:7	R	fc_corner[i].unk_0	unk_0			wheel_pre_pass@0x800C6404;phys_contact_apply@0x800C36A0;phys_face_contact@0x800C5644;wheel_pre_pass@0x800C6404 | array 0x801174C4 stride 0x1 (ours physics/pa_face_contact.c:63 (FC_CORNER)) | docs docs/067	
 0x801174CC+0x0	1	s8	s8:1	R	fc_edges[i].unk_0	unk_0			phys_face_contact@0x800C5644 | array 0x801174CC stride 0x1 (ours physics/pa_face_contact.c:64 (FC_EDGES)) | docs docs/067	
 0x801174CC+0x8	1	s8	s8:1	R	fc_edges[i].unk_8	unk_8			phys_face_contact@0x800C5644 | array 0x801174CC stride 0x1 (ours physics/pa_face_contact.c:64 (FC_EDGES))	
-0x80117510+0x0	1	u8	u8:13	R	arr_80117510[i].unk_0	unk_0			engine_sound_update@0x800B2DF8;func_800AB7D0@0x800AB7D0 | array 0x80117510 stride 0x1	
+0x80117510+0x0	1	u8	u8:13	R	arr_80117510[i].unk_0	unk_0			engine_sound_update@0x800B2DF8;sound_node_state_assign@0x800AB7D0 | array 0x80117510 stride 0x1	
 0x80117518+0x0	4	u32	u32:2	R	arr_80117518[i].unk_0	unk_0			race_setup_2@0x800BEAA0 | array 0x80117518 stride 0x4 | docs docs/083	
 0x80117530+0x0	4	u32	u32:4	R	object_models[i].name	name	decomp struct field Metadata48.name (port generator comment)	low	transmission_ratio_get@0x800ABCC8 | docs docs/045,docs/083	
 0x80117530+0x4	4	u32	u32:2	R	object_models[i].file	file	decomp struct field Metadata48.file (port generator comment)	low	transmission_ratio_get@0x800ABCC8	
 0x80117530+0x8	4	u32	u32:13	R	object_models[i].callback	callback	decomp struct field Metadata48.callback (port generator comment)	low	engine_torque_calc@0x800AB7D8;race_setup_2@0x800BEAA0 | other decomp names ObjType.onHit | docs docs/083	
-0x80117530+0xC	4	u32	s32:3/u32:5	R	object_models[i].animation	animation	decomp struct field Metadata48.animation (port generator comment)	low	camera_process_input@0x800C1604;engine_torque_calc@0x800AB7D8;target_knockdown_start@0x8010D9CC;func_8010DAF8@0x8010DAF8;func_8010DBB8@0x8010DBB8 (+1 more) | other decomp names TargInfo.visFunc,CamTbl.w0C	
-0x80117530+0x10	2	s16	s16:11	R	object_models[i].kind	kind	decomp struct field Metadata48.kind (port generator comment)	low	anim_object_update@objects/anim_path.c;anim_object_update@0x800C0AC0;func_800AB7D0@0x800AB7D0;race_setup_2@0x800BEAA0;transmission_ratio_get@0x800ABCC8 | other decomp names ObjType.shape | via param metadata	
-0x80117530+0x12	2	u16	u16:26	R	object_models[i].flags	flags	decomp struct field Metadata48.flags (port generator comment)	low	audio_channel_setup@0x80094888;debris_remove@0x00000000;engine_torque_calc@0x800AB7D8;func_800AB7D0@0x800AB7D0;transmission_ratio_get@0x800ABCC8 | other decomp names Kind.flags | via param k,param metadata	
+0x80117530+0xC	4	u32	s32:3/u32:5	R	object_models[i].animation	animation	decomp struct field Metadata48.animation (port generator comment)	low	camera_process_input@0x800C1604;engine_torque_calc@0x800AB7D8;target_knockdown_start@0x8010D9CC;target_hit_stationary_start@0x8010DAF8;target_hit_turn_start@0x8010DBB8 (+1 more) | other decomp names TargInfo.visFunc,CamTbl.w0C	
+0x80117530+0x10	2	s16	s16:11	R	object_models[i].kind	kind	decomp struct field Metadata48.kind (port generator comment)	low	anim_object_update@objects/anim_path.c;anim_object_update@0x800C0AC0;sound_node_state_assign@0x800AB7D0;race_setup_2@0x800BEAA0;transmission_ratio_get@0x800ABCC8 | other decomp names ObjType.shape | via param metadata	
+0x80117530+0x12	2	u16	u16:26	R	object_models[i].flags	flags	decomp struct field Metadata48.flags (port generator comment)	low	audio_channel_setup@0x80094888;debris_remove@0x00000000;engine_torque_calc@0x800AB7D8;sound_node_state_assign@0x800AB7D0;transmission_ratio_get@0x800ABCC8 | other decomp names Kind.flags | via param k,param metadata	
 0x80117530+0x14	2	s16	s16:10	R	object_models[i].unk_14	unk_14			anim_object_update@objects/anim_path.c;camera_process_input@0x800C1604;anim_object_update@0x800C0AC0;transmission_ratio_get@0x800ABCC8	
-0x80117530+0x16	1	s8	s8:20	R	object_models[i].category	category	decomp struct field Metadata48.category (port generator comment)	low	engine_torque_calc@0x800AB7D8;func_800AB7D0@0x800AB7D0;transmission_ratio_get@0x800ABCC8 | via param metadata	
-0x80117530+0x17	1	s8	s8:3	R	object_models[i].element	element	decomp struct field Metadata48.element (port generator comment)	low	func_800AB7D0@0x800AB7D0 | via param metadata	
-0x80117530+0x18	4	f32	f32:8	R	object_models[i].value	value	decomp struct field Metadata48.value (port generator comment)	low	func_800AB7D0@0x800AB7D0;transmission_ratio_get@0x800ABCC8	
+0x80117530+0x16	1	s8	s8:20	R	object_models[i].category	category	decomp struct field Metadata48.category (port generator comment)	low	engine_torque_calc@0x800AB7D8;sound_node_state_assign@0x800AB7D0;transmission_ratio_get@0x800ABCC8 | via param metadata	
+0x80117530+0x17	1	s8	s8:3	R	object_models[i].element	element	decomp struct field Metadata48.element (port generator comment)	low	sound_node_state_assign@0x800AB7D0 | via param metadata	
+0x80117530+0x18	4	f32	f32:8	R	object_models[i].value	value	decomp struct field Metadata48.value (port generator comment)	low	sound_node_state_assign@0x800AB7D0;transmission_ratio_get@0x800ABCC8	
 0x80117530+0x1C	4	s32	s32:8/u32:3	R	object_models[i].trackA	trackA	decomp struct field CamTbl.trackA (port generator comment)	low	b_8010C7F4_mine_trigger@battle/src/battle_main.c;b_8010D3C0_pickup@battle/src/battle_main.c;obj_sound_start_a@0x800BF394;battle_mine_trigger@0x8010C7F4;target_knockdown_start@0x8010D9CC (+5 more) | other decomp names TargInfo.sound	
 0x80117530+0x20	4	u32	u32:3	R	object_models[i].unk_20	unk_20			obj_sound_update@0x800BF45C	
 0x80117530+0x24	4	s32	s32:2	R	object_models[i].trackB	trackB	decomp struct field CamTbl.trackB (port generator comment)	low	obj_sound_start_b@0x800BF1C8	
 0x80117530+0x28	4	s32	s32:2/u32:1	R	object_models[i].unk_28	unk_28			obj_sound_start_a@0x800BF394;obj_sound_start_b@0x800BF1C8;obj_sound_update@0x800BF45C	
 0x80117530+0x2C	4	f32	f32:3	R	object_models[i].unk_2C	unk_2C			obj_sound_start_a@0x800BF394;obj_sound_start_b@0x800BF1C8;obj_sound_update@0x800BF45C	
-0x80118DDC+0x0	4	u32	u32:4	R	arr_80118DDC[i].unk_0	unk_0			func_800AB7D0@0x800AB7D0 | array 0x80118DDC stride 0x4	
-0x80118E08+0x0	4	u32	u32:1	R	arr_80118E08[i].unk_0	unk_0			func_8010D85C@0x8010D85C | array 0x80118E08 stride 0x4	
+0x80118DDC+0x0	4	u32	u32:4	R	arr_80118DDC[i].unk_0	unk_0			sound_node_state_assign@0x800AB7D0 | array 0x80118DDC stride 0x4	
+0x80118E08+0x0	4	u32	u32:1	R	arr_80118E08[i].unk_0	unk_0			track_prop_sound_init@0x8010D85C | array 0x80118E08 stride 0x4	
 0x80118E14	4	u32	u32:1	R	unk_80118E14	unk_80118E14			coin_object_update@0x8010E0FC	
 0x80118E18	4	u32	u32:1	R	unk_80118E18	unk_80118E18			coin_object_update@0x8010E0FC	
 0x80118E1C	1	s8	s8:3	RW	unk_80118E1C	unk_80118E1C			text_color_set@0x800B74A0	
@@ -1246,7 +1246,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8011ACE8	0	(address passed)			unk_8011ACE8	unk_8011ACE8			particle_collision@0x800B8820	
 0x8011AD30	1	s8	s8:3/u8:1	RW	unk_8011AD30	unk_8011AD30			video_options_exit@0x800B5688;particle_collision@0x800B8820;video_options_screen@0x800B8C14	
 0x8011AD34	4	s32	s32:5	RW	unk_8011AD34	unk_8011AD34			video_options_exit@0x800B5688;particle_collision@0x800B8820	
-0x8011AD38	1	s8	s8:3	RW	unk_8011AD38	unk_8011AD38			video_options_exit@0x800B5688;func_8010E8B4@0x8010E8B4	
+0x8011AD38	1	s8	s8:3	RW	unk_8011AD38	unk_8011AD38			video_options_exit@0x800B5688;notice_box_create_once@0x8010E8B4	
 0x8011AD3C	4	s32	s32:3	RW	unk_8011AD3C	unk_8011AD3C			particle_collision@0x800B8820;video_options_screen@0x800B8C14	
 0x8011AD40+0x0	1	s8	s8:7	R	arr_8011AD40[i].unk_0	unk_0			fe_video_adjust@0x8010EA08;fe_video_draw@0x8010F218;video_options_draw@0x800B59F0;particle_collision@0x800B8820;particle_render@0x800B8650 (+1 more) | array 0x8011AD40 stride 0x1	
 0x8011AD44	4	s32	s32:13/u32:1	RW	unk_8011AD44	unk_8011AD44			fe_video_draw@0x8010F218;video_options_draw@0x800B59F0;particle_collision@0x800B8820;video_options_screen@0x800B8C14	
@@ -1258,16 +1258,16 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8011AD5C	1	s8	s8:6/u8:1	RW	unk_8011AD5C	unk_8011AD5C			box@frontend/fe10_video.c;particle_collision@0x800B8820;video_options_screen@0x800B8C14	
 0x8011AD68	4	u32	s32:1/u32:3	RW	unk_8011AD68	unk_8011AD68			video_options_exit@0x800B5688;sound_loop_set@0x800B574C	
 0x8011AD68+0x0	4	u32	u32:1	R	arr_8011AD68[i].unk_0	unk_0			tire_sound_update@0x800B338C | array 0x8011AD68 stride 0x4	
-0x8011AD6C	1	s8	s8:5	RW	unk_8011AD6C	unk_8011AD6C			fe_video_draw@0x8010F218;func_8010E8B4@0x8010E8B4;video_options_screen@0x800B8C14;sound_loop_set@0x800B574C	
-0x8011AD70	4	s32	s32:2/u32:1	RW	unk_8011AD70	unk_8011AD70			func_8010E8B4@0x8010E8B4;particle_render@0x800B8650	
-0x8011AD74	4	u32	s32:1/u32:2	RW	unk_8011AD74	unk_8011AD74			func_8010E8B4@0x8010E8B4;particle_render@0x800B8650	
-0x8011AD78	4	u32	s32:1/u32:1	RW	unk_8011AD78	unk_8011AD78			func_8010E8B4@0x8010E8B4;particle_render@0x800B8650	
+0x8011AD6C	1	s8	s8:5	RW	unk_8011AD6C	unk_8011AD6C			fe_video_draw@0x8010F218;notice_box_create_once@0x8010E8B4;video_options_screen@0x800B8C14;sound_loop_set@0x800B574C	
+0x8011AD70	4	s32	s32:2/u32:1	RW	unk_8011AD70	unk_8011AD70			notice_box_create_once@0x8010E8B4;particle_render@0x800B8650	
+0x8011AD74	4	u32	s32:1/u32:2	RW	unk_8011AD74	unk_8011AD74			notice_box_create_once@0x8010E8B4;particle_render@0x800B8650	
+0x8011AD78	4	u32	s32:1/u32:1	RW	unk_8011AD78	unk_8011AD78			notice_box_create_once@0x8010E8B4;particle_render@0x800B8650	
 0x8011AD7C	4	u32	u32:3	RW	unk_8011AD7C	unk_8011AD7C			fe_video_draw@0x8010F218;particle_render@0x800B8650	
 0x8011AD84	2	s16	s16:1	R	unk_8011AD84	unk_8011AD84			box@frontend/fe10_video.c	
 0x8011AD88	4	u32	u32:1	R	unk_8011AD88	unk_8011AD88			particle_collision@0x800B8820	
 0x8011AD8C	0	(address passed)			unk_8011AD8C	unk_8011AD8C			entity_process_main@0x8008D120;music_control@0x800B1B48	
 0x8011AD8F	1	u8	u8:4	RW	unk_8011AD8F	unk_8011AD8F			entity_process_main@0x8008D120;music_control@0x800B1B48	
-0x8011AD90+0x0	4	f32	f32:1	R	corner[i].unk_0	unk_0			func_800AFB30@0x800AFB30;music_control@0x800B1B48;rf_car_quad@0x8008C884 | array 0x8011AD90 stride 0xC (ours race/rf_quad.c:40 (CORNER)) | absolute accesses to element(s) 0	
+0x8011AD90+0x0	4	f32	f32:1	R	corner[i].unk_0	unk_0			skid_mark_alloc@0x800AFB30;music_control@0x800B1B48;rf_car_quad@0x8008C884 | array 0x8011AD90 stride 0xC (ours race/rf_quad.c:40 (CORNER)) | absolute accesses to element(s) 0	
 0x8011AD90+0x4	4	f32	f32:1	R	corner[i].unk_4	unk_4			rf_car_quad@0x8008C884 | array 0x8011AD90 stride 0xC (ours race/rf_quad.c:40 (CORNER))	
 0x8011ADB8+0x0	4	u32	u32:1	R	arr_8011ADB8[i].unk_0	unk_0			tire_sound_update@0x800B338C | array 0x8011ADB8 stride 0x4	
 0x8011ADC0+0x0	4	u32	u32:2	R	arr_8011ADC0[i].first	first	decomp struct field .first (port generator comment)	low	car_draw_cb@0x80093B20;car_model_build@0x800B15B4 | array 0x8011ADC0 stride 0x8	
@@ -1351,7 +1351,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8011EA90	0	(address passed)			unk_8011EA90	unk_8011EA90			car_render_full@0x800A6404;wheel_render_full@0x800A6BE4	
 0x8011EAA0	4	s32	s32:7/u32:1	RW	unk_8011EAA0	unk_8011EAA0			music_stop@0x80096238;music_start@0x800979A0;func_800A4CA8@0x800A4CA8;audio_init@0x800A5D34	
 0x8011EAA4	1	s8	s8:2/u8:1	RW	unk_8011EAA4	unk_8011EAA4			audio_init@0x800A5D34 | docs docs/083	
-0x8011EAA8	4	u32	s32:2/u32:4	RW	cb_frame	cb_frame	ours audio/audio_thread.c:21 (CB_FRAME)	high	audio_thread_main@0x8008AA40;func_8010FC60@0x8010FC60;func_8010FC70@0x8010FC70;gc_audio_thread_step@audio/audio_thread.c | "audio thread callback (snd_audio_frame)" | docs docs/046,docs/051,docs/056,docs/063	
+0x8011EAA8	4	u32	s32:2/u32:4	RW	cb_frame	cb_frame	ours audio/audio_thread.c:21 (CB_FRAME)	high	audio_thread_main@0x8008AA40;audio_frame_callback_set@0x8010FC60;audio_frame_callback_clear@0x8010FC70;gc_audio_thread_step@audio/audio_thread.c | "audio thread callback (snd_audio_frame)" | docs docs/046,docs/051,docs/056,docs/063	
 0x8011EAAC	0	(address passed)			unk_8011EAAC	unk_8011EAAC			audio_init@0x800A5D34 | docs docs/083	
 0x8011EACC	0	(address passed)			unk_8011EACC	unk_8011EACC			ui_fade_apply@0x8008A38C	
 0x8011EACF	1	u8	u8:4	RW	unk_8011EACF	unk_8011EACF			ui_fade_apply@0x8008A38C;ui_fill_rect@0x8008A46C;ui_dl_begin@0x800A4934	
@@ -1379,11 +1379,11 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8011F6DC	0	(address passed)			unk_8011F6DC	unk_8011F6DC			game_results_render@0x800FF298	
 0x8011F6E0	0	(address passed)			unk_8011F6E0	unk_8011F6E0			game_results_update@0x800FEE04	
 0x8011F6E4	0	(address passed)			unk_8011F6E4	unk_8011F6E4			game_results_update@0x800FEE04	
-0x8011F6E8	0	(address passed)			unk_8011F6E8	unk_8011F6E8			drone_collision_avoid@0x800D6E7C	
-0x8011F6EC	0	(address passed)			unk_8011F6EC	unk_8011F6EC			drone_collision_avoid@0x800D6E7C	
-0x8011F6F0	0	(address passed)			unk_8011F6F0	unk_8011F6F0			drone_pathfind_main@0x800D71D0	
-0x8011F6F8	0	(address passed)			unk_8011F6F8	unk_8011F6F8			drone_pathfind_main@0x800D71D0	
-0x8011F6FC	0	(address passed)			unk_8011F6FC	unk_8011F6FC			drone_pathfind_main@0x800D71D0	
+0x8011F6E8	0	(address passed)			unk_8011F6E8	unk_8011F6E8			audio_options_layout_measure@0x800D6E7C	
+0x8011F6EC	0	(address passed)			unk_8011F6EC	unk_8011F6EC			audio_options_layout_measure@0x800D6E7C	
+0x8011F6F0	0	(address passed)			unk_8011F6F0	unk_8011F6F0			audio_options_setup@0x800D71D0	
+0x8011F6F8	0	(address passed)			unk_8011F6F8	unk_8011F6F8			audio_options_setup@0x800D71D0	
+0x8011F6FC	0	(address passed)			unk_8011F6FC	unk_8011F6FC			audio_options_setup@0x800D71D0	
 0x8011F70C	0	(address passed)			unk_8011F70C	unk_8011F70C			audio_options_anim@0x800D6914	
 0x8011F71C	0	(address passed)			unk_8011F71C	unk_8011F71C			audio_options_anim@0x800D6914	
 0x8011F844+0x0	4	f32	f32:10	R	bounds[i].front	front	decomp struct field Collision16.front (port generator comment)	low	b_8010D3C0_pickup@battle/src/battle_main.c;car_stats_restore@battle/src/battle_update.c;init_slot@race/race_init.c;race_init@0x800EC2F8;carsetup@0x800D0BA0 | array 0x8011F844 stride 0x10 (ours race/race_init.c:60 (G_BOUNDS)) | other decomp names Bounds.front	
@@ -1501,9 +1501,9 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80121D74	4	s32	s32:1	R	unk_80121D74	unk_80121D74			b_8010D3C0_pickup@battle/src/battle_main.c	
 0x80121D78	4	s32	s32:1	R	unk_80121D78	unk_80121D78			b_8010D3C0_pickup@battle/src/battle_main.c	
 0x80121D7C	4	s32	s32:1	R	unk_80121D7C	unk_80121D7C			b_8010D3C0_pickup@battle/src/battle_main.c	
-0x80121DA0	0	(address passed)			unk_80121DA0	unk_80121DA0			func_8010D85C@0x8010D85C	
-0x80121DA4	0	(address passed)			unk_80121DA4	unk_80121DA4			func_8010D85C@0x8010D85C	
-0x80121DA8	0	(address passed)			unk_80121DA8	unk_80121DA8			func_8010D85C@0x8010D85C	
+0x80121DA0	0	(address passed)			unk_80121DA0	unk_80121DA0			track_prop_sound_init@0x8010D85C	
+0x80121DA4	0	(address passed)			unk_80121DA4	unk_80121DA4			track_prop_sound_init@0x8010D85C	
+0x80121DA8	0	(address passed)			unk_80121DA8	unk_80121DA8			track_prop_sound_init@0x8010D85C	
 0x80121DB0	0	(address passed)			unk_80121DB0	unk_80121DB0			coin_object_update@0x8010E0FC	
 0x80121DBC	0	(address passed)			unk_80121DBC	unk_80121DBC			coin_object_update@0x8010E0FC	
 0x80121DCC	0	(address passed)			unk_80121DCC	unk_80121DCC			coin_object_update@0x8010E0FC	
@@ -1642,7 +1642,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80123C10	4	f32	f32:1	R	unk_80123C10	unk_80123C10			car_effects_update@0x800B0180	
 0x80123C14	4	f32	f32:1	R	unk_80123C14	unk_80123C14			car_effects_update@0x800B0180	
 0x80123C18	4	f32	f32:1	R	unk_80123C18	unk_80123C18			car_effects_update@0x800B0180	
-0x80123C1C	4	f32	f32:2	R	unk_80123C1C	unk_80123C1C			func_800B08FC@0x800B08FC	
+0x80123C1C	4	f32	f32:2	R	unk_80123C1C	unk_80123C1C			car_anim_slot_init@0x800B08FC	
 0x80123DD8	4	f32	f32:1	R	unk_80123DD8	unk_80123DD8			hud_player_icons@0x800B7A40	
 0x80123DDC	4	f32	f32:1	R	unk_80123DDC	unk_80123DDC			hud_player_icons@0x800B7A40	
 0x80123DE0	4	f32	f32:1	R	unk_80123DE0	unk_80123DE0			hud_icons_task@0x800B7FF8	
@@ -1738,11 +1738,11 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x801241A0	4	f32	f32:1	R	maxspd	maxspd	ours race/respawn.c:123 (K_MAXSPD)	medium	race_respawn_place@0x800D3B28	
 0x801241A8	4	f32	f32:1	R	unk_801241A8	unk_801241A8			music_start_selected@0x800D6160 | docs docs/124	
 0x801241AC	4	f32	f32:1	R	unk_801241AC	unk_801241AC			snd_listeners_init@0x800D6530	
-0x801241C0	4	f32	f32:1	R	unk_801241C0	unk_801241C0			drone_pathfind_main@0x800D71D0	
-0x801241C4	4	f32	f32:2	R	unk_801241C4	unk_801241C4			drone_pathfind_main@0x800D71D0	
-0x801241C8	4	f32	f32:1	R	unk_801241C8	unk_801241C8			drone_pathfind_main@0x800D71D0	
-0x801241CC	4	f32	f32:1	R	unk_801241CC	unk_801241CC			drone_pathfind_main@0x800D71D0	
-0x801241D0	4	f32	f32:1	R	unk_801241D0	unk_801241D0			drone_pathfind_main@0x800D71D0	
+0x801241C0	4	f32	f32:1	R	unk_801241C0	unk_801241C0			audio_options_setup@0x800D71D0	
+0x801241C4	4	f32	f32:2	R	unk_801241C4	unk_801241C4			audio_options_setup@0x800D71D0	
+0x801241C8	4	f32	f32:1	R	unk_801241C8	unk_801241C8			audio_options_setup@0x800D71D0	
+0x801241CC	4	f32	f32:1	R	unk_801241CC	unk_801241CC			audio_options_setup@0x800D71D0	
+0x801241D0	4	f32	f32:1	R	unk_801241D0	unk_801241D0			audio_options_setup@0x800D71D0	
 0x801241D4	4	f32	f32:1	R	unk_801241D4	unk_801241D4			audio_options_input@0x800D7634	
 0x801241D8	4	f32	f32:1	R	unk_801241D8	unk_801241D8			audio_options_input@0x800D7634	
 0x801241DC	4	f32	f32:1	R	unk_801241DC	unk_801241DC			audio_options_input@0x800D7634	
@@ -1895,7 +1895,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80124988	4	f32	f32:1	R	unk_80124988	unk_80124988			b_8010D3C0_pickup@battle/src/battle_main.c	
 0x8012498C	4	f32	f32:1	R	unk_8012498C	unk_8012498C			b_8010D3C0_pickup@battle/src/battle_main.c	
 0x801249BC	4	f32	f32:1	R	unk_801249BC	unk_801249BC			target_knockdown_start@0x8010D9CC	
-0x801249C0	4	f32	f32:1	R	unk_801249C0	unk_801249C0			func_8010DAF8@0x8010DAF8	
+0x801249C0	4	f32	f32:1	R	unk_801249C0	unk_801249C0			target_hit_stationary_start@0x8010DAF8	
 0x801249D4	4	f32	f32:1	R	unk_801249D4	unk_801249D4			fe_video_adjust@0x8010EA08	
 0x801249D8	4	f32	f32:1	R	unk_801249D8	unk_801249D8			fe_video_adjust@0x8010EA08	
 0x801249DC	4	f32	f32:1	R	unk_801249DC	unk_801249DC			fe_video_adjust@0x8010EA08	
@@ -1925,9 +1925,9 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80124F84	1	s8	s8:11	RW	unk_80124F84	unk_80124F84			ui_frame_draw@0x800A04C4;particle_system@0x8009C8F0;track_geometry_process@0x8009C8F0	
 0x80124F88+0x0	4	s32	s32:4	RW	visited[i].unk_0	unk_0			race_branch_map@0x800D2FA8;race_branch_map@0x800D2FA8 | array 0x80124F88 stride 0x4 (ours race/branch.c:33 (G_VISITED))	
 0x80124FC4	2	s16	s16:5	RW	unk_80124FC4	unk_80124FC4			render_view@0x8009F058;scene_walk@0x8009DD88	
-0x80124FC8	4	u32	s32:1/u32:2	RW	unk_80124FC8	unk_80124FC8			attract_or_transition@0x800EDDC0;func_800A5560@0x800A5560;view_fog_set@0x800A7480 | docs docs/123	
+0x80124FC8	4	u32	s32:1/u32:2	RW	unk_80124FC8	unk_80124FC8			attract_or_transition@0x800EDDC0;fill_color_set@0x800A5560;view_fog_set@0x800A7480 | docs docs/123	
 0x80124FCC	2	s16	s16:5	RW	unk_80124FCC	unk_80124FCC			render_view@0x8009F058;scene_walk@0x8009DD88	
-0x80124FD0+0x0	4	s32	s32:4	RW	arr_80124FD0[i].unk_0	unk_0			camera_reset@0x800BB69C;func_800B90F8@0x800B90F8;particles_spawn_emitter@0x800B80C8 | array 0x80124FD0 stride 0x4	
+0x80124FD0+0x0	4	s32	s32:4	RW	arr_80124FD0[i].unk_0	unk_0			camera_reset@0x800BB69C;player_xform_table_clear@0x800B90F8;particles_spawn_emitter@0x800B80C8 | array 0x80124FD0 stride 0x4	
 0x80124FE0	2	s16	s16:5	RW	unk_80124FE0	unk_80124FE0			render_view@0x8009F058;scene_walk@0x8009DD88	
 0x80124FE2	2	s16	s16:5	RW	unk_80124FE2	unk_80124FE2			render_view@0x8009F058;scene_walk@0x8009DD88	
 0x80124FE8+0x0	0	(address passed)			gfx2base[i].unk_0	unk_0			rdl_live_check@render/rdl_live.c | array 0x80124FE8 stride 0x4B00 (ours render/rdl_live.c:19 (A_GFX2BASE)) | docs docs/065	
@@ -1943,11 +1943,11 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8012E67B+0x0	1	s8	s8:2	R	arr_8012E67B[i].unk_0	unk_0			kills_table_draw@frontend/fe10_ptu.c | array 0x8012E67B stride 0x1	
 0x8012E67C+0x0	1	s8	s8:36/u8:5	RW	team_table[i].unk_0	unk_0			b_8010C974_bomb@battle/src/battle_main2.c;b_8038D3A4_apply_damage@battle/src/battle_core.c;b_8038DDDC_homing_steer@battle/src/battle_weapons.c;b_8038E114_weapons_update@battle/src/battle_update.c;b_8038F568_auto_aim@battle/src/battle_weapons.c (+15 more) | array 0x8012E67C stride 0x1 (ours battle/src/battle.h:38 (CAR_TEAM_TABLE)) | docs docs/047,docs/101,docs/110 | via param-extra b	
 0x8012E690+0x0	4	s32	f32:6/s32:8/s8:1/u32:3	RW	arr_8012E690[i].x	x	decomp struct field V3.x (port generator comment)	low	ui_dl_end@0x800A48C8;ghost_entries_drop@0x80094C28;car_search@frontend/fe10_menudraw.c;cursor_step@boot/boot_players.c;fe_rec_records_input@0x8039338C (+9 more) | array 0x8012E690 stride 0xC | absolute accesses to element(s) 4,6,7	union? f32/s32/s8/u32
-0x8012E690+0x4	4	f32	f32:6/s32:5/u32:3	RW	arr_8012E690[i].y	y	decomp struct field V3.y (port generator comment)	low	text_glyphs_emit@0x800B6788;ui_palette_set@0x8008A148;ui_fade_apply@0x8008A38C;func_800A370C@0x800A370C;func_800A48BC@0x800A48BC (+3 more) | array 0x8012E690 stride 0xC | absolute accesses to element(s) 5,6	union? f32/s32/u32
+0x8012E690+0x4	4	f32	f32:6/s32:5/u32:3	RW	arr_8012E690[i].y	y	decomp struct field V3.y (port generator comment)	low	text_glyphs_emit@0x800B6788;ui_palette_set@0x8008A148;ui_fade_apply@0x8008A38C;list_head_clear@0x800A370C;func_800A48BC@0x800A48BC (+3 more) | array 0x8012E690 stride 0xC | absolute accesses to element(s) 5,6	union? f32/s32/u32
 0x8012E690+0x8	4	u32	f32:6/s32:1/u32:20	RW	arr_8012E690[i].z	z	decomp struct field V3.z (port generator comment)	low	ghost_entries_drop@0x80094C28;car_search@frontend/fe10_menudraw.c;cursor_step@boot/boot_players.c;fe_pak_draw_ctrls@0x803A7620;fe_players_car@0x80395E8C (+14 more) | array 0x8012E690 stride 0xC | other decomp names List16.head | absolute accesses to element(s) 6	union? f32/s32/u32
 0x8012E6C8+0x0	2	s16	s16:16	RW	arr_8012E6C8[i].unk_0	unk_0			steady_move_cam@0x800E95DC | array 0x8012E6C8 stride 0x2	
 0x8012E6D8+0x0	4	u32	u32:1	R	pak[i].unk_0	unk_0			walk_wrap@frontend/fe10_ptrec.c | array 0x8012E6D8 stride 0x1 (ours frontend/fe10_ptrec.c:109 (PAK)) | docs docs/110	
-0x8012E6D9	1	s8	s8:1	W	unk_8012E6D9	unk_8012E6D9			func_800A44E8@0x800A44E8 | via param list	
+0x8012E6D9	1	s8	s8:1	W	unk_8012E6D9	unk_8012E6D9			list_head_init@0x800A44E8 | via param list	
 0x8012E6E8+0x0	4	f32	f32:14	RW	arr_8012E6E8[i].unk_0	unk_0			steady_move_cam@0x800E95DC | array 0x8012E6E8 stride 0x4	
 0x8012E6F8	4	u32	u32:7	RW	unk_8012E6F8	unk_8012E6F8			fe_car_screen@0x803A1EAC;ghost_record_insert@0x800CB748;menu_save_options@0x800CDEEC	
 0x8012E700+0x0	4	u32	s32:8/u32:62	RW	models[i].flags	flags	decomp struct field .flags (port generator comment)	low	anim_state_update@0x8008D93C;b_8010C974_bomb@battle/src/battle_main2.c;car_visuals_update@0x800924F4;car_draw_cb@0x80093B20;entity_anim_texture@0x80091874 (+13 more) | other decomp names Ent.flags,Ent.w0 | docs docs/044,docs/065,docs/088,docs/103	
@@ -1959,8 +1959,8 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8012E700+0x14	2	u16	s16:2/u16:27	RW	models[i].id	id	decomp struct field Ent.id (port generator comment)	low	audio_channel_setup@0x80094888;scene_find_by_name@0x800A7C9C;colour@frontend/fe10_attract.c;disp_write@objects/anim_path.c;car_draw_cb@0x80093B20 (+12 more) | other decomp names Node.id,.key,IndexedRecord44.value | docs docs/045,docs/082 | absolute accesses to element(s) -1	
 0x8012E700+0x16	2	s16	s16:16	RW	models[i].child	child	decomp struct field Node.child (port generator comment)	low	scene_node_reparent@0x800A7AE4;scene_node_free@0x80090088;func_8008AE2C@0x8008AE2C;scene_node_create@0x8008E26C;scene_parent_find@0x800A7BF8 (+3 more) | other decomp names .child,Ent.link,SceneRecord.child	
 0x8012E700+0x18	2	s16	s16:21	RW	models[i].sibling	sibling	decomp struct field Node.sibling (port generator comment)	low	scene_node_reparent@0x800A7AE4;scene_node_free@0x80090088;func_8008AE10@0x8008AE10;scene_node_last_sibling@0x8008E144;scene_node_create@0x8008E26C (+4 more) | other decomp names .sibling,SceneRecord.sibling	
-0x8012E700+0x1A	2	s16	s16:2	W	models[i].link[2]	link[2]	decomp struct field Ent.link[2] (port generator comment)	low	scene_node_create@0x8008E26C;func_800A79B8@0x800A79B8	
-0x8012E700+0x1C	4	s32	s32:1/u32:1	W	models[i].w28	w28	decomp struct field Ent.w28 (port generator comment)	low	scene_node_create@0x8008E26C;func_800A79B8@0x800A79B8	
+0x8012E700+0x1A	2	s16	s16:2	W	models[i].link[2]	link[2]	decomp struct field Ent.link[2] (port generator comment)	low	scene_node_create@0x8008E26C;scene_node_fields_1a_1c_set@0x800A79B8	
+0x8012E700+0x1C	4	s32	s32:1/u32:1	W	models[i].w28	w28	decomp struct field Ent.w28 (port generator comment)	low	scene_node_create@0x8008E26C;scene_node_fields_1a_1c_set@0x800A79B8	
 0x8012E700+0x20	4	s32	s32:1	W	models[i].w28[1]	w28[1]	decomp struct field Ent.w28[1] (port generator comment)	low	scene_node_create@0x8008E26C	
 0x8012E700+0x20	4	s32	s32:1	W	models[i].unk_20[j]	unk_20			scene_node_tex_set@0x8008D870	overlaps previous field
 0x8012E700+0x24	4	s32	s32:1	W	models[i].w28[2]	w28[2]	decomp struct field Ent.w28[2] (port generator comment)	low	scene_node_create@0x8008E26C	
@@ -1968,12 +1968,12 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8012E700+0x2C	4	s32	s32:1	W	models[i].w28[4]	w28[4]	decomp struct field Ent.w28[4] (port generator comment)	low	scene_node_create@0x8008E26C	
 0x8012E700+0x30	4	s32	s32:1	W	models[i].w28[5]	w28[5]	decomp struct field Ent.w28[5] (port generator comment)	low	scene_node_create@0x8008E26C	
 0x8012E700+0x34	4	s32	s32:1/u32:1	W	models[i].value	value	decomp struct field RecordSlot.value (port generator comment)	low	scene_node_create@0x8008E26C;func_800A7830@0x800A7830	
-0x8012E700+0x38	4	s32	s32:2/u32:2	W	models[i].sound	sound	decomp struct field Ent.sound (port generator comment)	low	scene_node_create@0x8008E26C;func_800A785C@0x800A785C;func_800B0F60@0x800B0F60;func_8010D85C@0x8010D85C | other decomp names Model68.palette	
-0x8012E700+0x3C	4	u32	s32:3/u32:32/u8:1	W	models[i].v3C	v3C	decomp struct field ModelSlot.v3C (port generator comment)	low	b_8010C974_bomb@battle/src/battle_main2.c;crash_effect_spawn@0x8008EA10;car_draw_cb@0x80093B20;drone_pathfind_main@0x800D71D0;entity_collision_detect@0x80090B68 (+14 more) | other decomp names ModelSlot.colA,Resource.color,.color	union? s32/u32/u8
+0x8012E700+0x38	4	s32	s32:2/u32:2	W	models[i].sound	sound	decomp struct field Ent.sound (port generator comment)	low	scene_node_create@0x8008E26C;func_800A785C@0x800A785C;scene_node_sound_set@0x800B0F60;track_prop_sound_init@0x8010D85C | other decomp names Model68.palette	
+0x8012E700+0x3C	4	u32	s32:3/u32:32/u8:1	W	models[i].v3C	v3C	decomp struct field ModelSlot.v3C (port generator comment)	low	b_8010C974_bomb@battle/src/battle_main2.c;crash_effect_spawn@0x8008EA10;car_draw_cb@0x80093B20;audio_options_setup@0x800D71D0;entity_collision_detect@0x80090B68 (+14 more) | other decomp names ModelSlot.colA,Resource.color,.color	union? s32/u32/u8
 0x8012E700+0x3D	1	u8	u8:1	W	models[i].unk_3D	unk_3D			crash_effect_spawn@0x8008EA10	overlaps previous field
 0x8012E700+0x3E	1	u8	u8:1	W	models[i].unk_3E	unk_3E			crash_effect_spawn@0x8008EA10	overlaps previous field
 0x8012E700+0x3F	1	u8	u8:6	RW	models[i].alpha	alpha	decomp struct field Resource.alpha (port generator comment)	low	b_8010C974_bomb@battle/src/battle_main2.c;crash_effect_spawn@0x8008EA10;hud_render@0x800CADA4	overlaps previous field
-0x8012E700+0x40	4	u32	s32:1/u32:5	W	models[i].texture1	texture1	decomp struct field .texture1 (port generator comment)	low	car_draw_cb@0x80093B20;func_80092BC8@0x80092BC8;func_80092BF4@0x80092BF4;car_model_build@0x800B15B4 | other decomp names ModelSlot.v40	
+0x8012E700+0x40	4	u32	s32:1/u32:5	W	models[i].texture1	texture1	decomp struct field .texture1 (port generator comment)	low	car_draw_cb@0x80093B20;scene_node_color2_set@0x80092BC8;func_80092BF4@0x80092BF4;car_model_build@0x800B15B4 | other decomp names ModelSlot.v40	
 0x80138660	4	s32	s32:3/u32:2	RW	unk_80138660	unk_80138660			debug_collision@0x800FD024;attract_text_draw@0x8010A53C;skid_mark_render@0x800F0100	
 0x80138664	1	u8	u8:1	W	unk_80138664	unk_80138664			sfx_position_3d@0x800B2928 | docs docs/075,docs/101	
 0x80138664+0x0	1	u8	u8:3	R	arr_80138664[i].unk_0	unk_0			fe_car_frame@0x8039EF08;player_input@frontend/fe10_car.c | array 0x80138664 stride 0x1 | docs docs/075,docs/101	
@@ -1994,7 +1994,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x801391F8+0x2C	4	u32	u32:1	W	arr_801391F8[i].data	data	decomp struct field SaveSlot.data (port generator comment)	low	menu_save_options@0x800CDEEC | array 0x801391F8 stride 0x30	
 0x801392B8+0x0	4	f32	f32:4	RW	arr_801392B8[i].unk_0	unk_0			cam_path_follow@0x800E8F10 | array 0x801392B8 stride 0x4	
 0x801392C8	4	u32	u32:6	RW	unk_801392C8	unk_801392C8			effect_node_free@0x8009079C;effect_node_alloc@0x80090284;obj_task_list_init@0x800B2BDC | docs docs/078	
-0x801392D0	4	u32	u32:32	RW	unk_801392D0	unk_801392D0			engine_sound_update@0x800B2DF8;res_slot_fixup@0x80096CA8;func_800AB7D0@0x800AB7D0;transmission_ratio_get@0x800ABCC8	
+0x801392D0	4	u32	u32:32	RW	unk_801392D0	unk_801392D0			engine_sound_update@0x800B2DF8;res_slot_fixup@0x80096CA8;sound_node_state_assign@0x800AB7D0;transmission_ratio_get@0x800ABCC8	
 0x801392D4	4	s32	s32:3	R	unk_801392D4	unk_801392D4			engine_sound_update@0x800B2DF8;res_slot_fixup@0x80096CA8	
 0x801392D8+0x0	4	u32	s32:7/u32:43	RW	carflags[i].unk_0	unk_0			crash_effect_spawn@0x8008EA10;flag_toggle@crash/crash_effect.c;car_wheel_fx_spawn@0x8008E408;car_vis_flag_clear@0x80092484;func_800CB718@0x800CB718 (+4 more) | array 0x801392D8 stride 0x4 (ours crash/crash_effect.c:44 (G_CARFLAGS)) | docs docs/088	
 0x801392F0+0x0	4	u32	u32:1	W	arr_801392F0[i].unk_0	unk_0			menu_save_options@0x800CDEEC | array 0x801392F0 stride 0x4	
@@ -2023,11 +2023,11 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80139320+0x26	2	s16	s16:1	R	arr_80139320[i].unk_26	unk_26			car_parts_color_set@0x80092FE0 | array 0x80139320 stride 0x40	overlaps previous field
 0x80139320+0x28	4	s32	s32:1	W	arr_80139320[i].details[3]	details[3]	decomp struct field .details[3] (port generator comment)	low	car_model_build@0x800B15B4 | array 0x80139320 stride 0x40	
 0x80139320+0x2A	2	s16	s16:1	R	arr_80139320[i].unk_2A	unk_2A			car_parts_color_set@0x80092FE0 | array 0x80139320 stride 0x40	overlaps previous field
-0x80139320+0x2C	4	s32	s32:4	RW	arr_80139320[i].id	id	decomp struct field .id (port generator comment)	low	func_800AC8D4@0x800AC8D4;car_model_build@0x800B15B4;music_tempo_set@0x800B200C | array 0x80139320 stride 0x40 | other decomp names Slot64.extras	
-0x80139320+0x30	4	s32	s32:4	RW	arr_80139320[i].details[5]	details[5]	decomp struct field .details[5] (port generator comment)	low	func_800AC8D4@0x800AC8D4;car_model_build@0x800B15B4;music_tempo_set@0x800B200C | array 0x80139320 stride 0x40 | other decomp names .id[1],Slot64.extras[1]	
-0x80139320+0x34	4	s32	s32:4	RW	arr_80139320[i].details[6]	details[6]	decomp struct field .details[6] (port generator comment)	low	func_800AC8D4@0x800AC8D4;car_model_build@0x800B15B4;music_tempo_set@0x800B200C | array 0x80139320 stride 0x40 | other decomp names .id[2],Slot64.extras[2]	
-0x80139320+0x38	4	s32	s32:4	RW	arr_80139320[i].details[7]	details[7]	decomp struct field .details[7] (port generator comment)	low	func_800AC8D4@0x800AC8D4;car_model_build@0x800B15B4;music_tempo_set@0x800B200C | array 0x80139320 stride 0x40 | other decomp names .id[3],Slot64.extras[3]	
-0x80139320+0x3C	4	s32	s32:4	RW	arr_80139320[i].details[8]	details[8]	decomp struct field .details[8] (port generator comment)	low	func_800AC8D4@0x800AC8D4;car_model_build@0x800B15B4;music_tempo_set@0x800B200C | array 0x80139320 stride 0x40 | other decomp names .id[4],Slot64.extras[4]	
+0x80139320+0x2C	4	s32	s32:4	RW	arr_80139320[i].id	id	decomp struct field .id (port generator comment)	low	car_part_slots_init@0x800AC8D4;car_model_build@0x800B15B4;music_tempo_set@0x800B200C | array 0x80139320 stride 0x40 | other decomp names Slot64.extras	
+0x80139320+0x30	4	s32	s32:4	RW	arr_80139320[i].details[5]	details[5]	decomp struct field .details[5] (port generator comment)	low	car_part_slots_init@0x800AC8D4;car_model_build@0x800B15B4;music_tempo_set@0x800B200C | array 0x80139320 stride 0x40 | other decomp names .id[1],Slot64.extras[1]	
+0x80139320+0x34	4	s32	s32:4	RW	arr_80139320[i].details[6]	details[6]	decomp struct field .details[6] (port generator comment)	low	car_part_slots_init@0x800AC8D4;car_model_build@0x800B15B4;music_tempo_set@0x800B200C | array 0x80139320 stride 0x40 | other decomp names .id[2],Slot64.extras[2]	
+0x80139320+0x38	4	s32	s32:4	RW	arr_80139320[i].details[7]	details[7]	decomp struct field .details[7] (port generator comment)	low	car_part_slots_init@0x800AC8D4;car_model_build@0x800B15B4;music_tempo_set@0x800B200C | array 0x80139320 stride 0x40 | other decomp names .id[3],Slot64.extras[3]	
+0x80139320+0x3C	4	s32	s32:4	RW	arr_80139320[i].details[8]	details[8]	decomp struct field .details[8] (port generator comment)	low	car_part_slots_init@0x800AC8D4;car_model_build@0x800B15B4;music_tempo_set@0x800B200C | array 0x80139320 stride 0x40 | other decomp names .id[4],Slot64.extras[4]	
 0x80139320+0x0	0	(address passed)			arr_80139320[i].unk_0[j]	unk_0			fe_car_stats@0x8039E444 | array 0x80139320 stride 0x340 | docs docs/082	
 0x80139320+0x2	2	s16	s16:3	R	arr_80139320[i].unk_2[j]	unk_2			fe_car_stats@0x8039E444 | array 0x80139320 stride 0x340	
 0x80139320+0x14	4	s32	s32:3	R	arr_80139320[i].model[j]	model	decomp struct field .model (port generator comment)	low	sfx_stop@0x800B2658 | array 0x80139320 stride 0x340	
@@ -2071,14 +2071,14 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8013FECB	1	s8	s8:40/u8:3	RW	freeze_ctrl	freeze_ctrl	ours input/input.h:71 (IN_A_FREEZE_CTRL)	high	car_visuals_update@0x800924F4;race_state_update@0x800FBF88;display_list_flush@0x800FB2C8;controls@0x800E3430;update_model@0x800E56F8 (+18 more) | "s8: zero all car controls" | also named G_LANDING,G_NOSTART,G_OVER,G_OVER_A | docs docs/064	
 0x8013FECC	1	s8	s8:9/u8:2	RW	unk_8013FECC	unk_8013FECC			fe_cheats_screen@0x8039C910;flip@frontend/fe10_cheats.c;options_defaults_init@0x800DE45C;mines_object_hit@0x8010DCFC;tire_sound_update@0x800B338C (+2 more) | docs docs/054 | via param-extra addr,param-extra b	
 0x8013FECD	1	s8	s8:11/u8:2	RW	unk_8013FECD	unk_8013FECD			car_draw_cb@0x80093B20;fe_cheats_screen@0x8039C910;flip@frontend/fe10_cheats.c;options_defaults_init@0x800DE45C;mines_object_hit@0x8010DCFC (+3 more) | docs docs/054 | via param-extra addr,param-extra b	
-0x8013FED0+0x0	4	u32	u32:12	RW	cur[i].unk_0	unk_0			car_pedal_input@0x800E6460;car_controls@0x800E681C;func_800E6AE8@0x800E6AE8;in_car_controls@input/input.c;in_car_pedals@input/input.c (+2 more) | array 0x8013FED0 stride 0x4 (ours input/input.h:42 (IN_A_CUR)) | docs docs/023,docs/024,docs/049,docs/051	
+0x8013FED0+0x0	4	u32	u32:12	RW	cur[i].unk_0	unk_0			car_pedal_input@0x800E6460;car_controls@0x800E681C;car_manual_gear_update@0x800E6AE8;in_car_controls@input/input.c;in_car_pedals@input/input.c (+2 more) | array 0x8013FED0 stride 0x4 (ours input/input.h:42 (IN_A_CUR)) | docs docs/023,docs/024,docs/049,docs/051	
 0x8013FEE0+0x0	1	u8	u8:1	W	arr_8013FEE0[i].flag	flag	decomp struct field Slot24.flag (port generator comment)	low	car_model_slot_init@0x800BB02C | array 0x8013FEE0 stride 0x18	
 0x8013FEE0+0x10	1	u8	u8:1	W	arr_8013FEE0[i].active	active	decomp struct field Slot24.active (port generator comment)	low	car_model_slot_init@0x800BB02C | array 0x8013FEE0 stride 0x18	
 0x8013FEE0+0x11	1	u8	u8:1	W	arr_8013FEE0[i].marker	marker	decomp struct field Slot24.marker (port generator comment)	low	car_model_slot_init@0x800BB02C | array 0x8013FEE0 stride 0x18	
 0x8013FEE0+0x12	2	u16	u16:1	W	arr_8013FEE0[i].value	value	decomp struct field Slot24.value (port generator comment)	low	car_model_slot_init@0x800BB02C | array 0x8013FEE0 stride 0x18	
 0x8013FEE0+0x14	4	u32	u32:8	RW	arr_8013FEE0[i].data	data	decomp struct field Slot24.data (port generator comment)	low	audio_frame_update@0x800B0C48;car_light_tex_select@0x8008BEA4;car_model_slot_init@0x800BB02C;sound_bank_unload@0x800B10D4;stat_race_end@0x800FE4AC | array 0x8013FEE0 stride 0x18 | other decomp names Resource24.data	
 0x80140000+0xC06	1	s8	s8:1	W	arr_80140000[i].unk_C06	unk_C06			func_800A79DC@0x800A79DC | array 0x80140000 stride 0x20	
-0x801403C0+0x0	4	u32	u32:6	RW	edge[i].unk_0	unk_0			car_controls@0x800E681C;func_800E6AE8@0x800E6AE8;in_car_controls@input/input.c;in_pad_process@input/input.c | array 0x801403C0 stride 0x4 (ours input/input.h:43 (IN_A_EDGE)) | docs docs/049	
+0x801403C0+0x0	4	u32	u32:6	RW	edge[i].unk_0	unk_0			car_controls@0x800E681C;car_manual_gear_update@0x800E6AE8;in_car_controls@input/input.c;in_pad_process@input/input.c | array 0x801403C0 stride 0x4 (ours input/input.h:43 (IN_A_EDGE)) | docs docs/049	
 0x801403D0	1	s8	s8:8/u8:2	RW	unk_801403D0	unk_801403D0			fe_cheats_screen@0x8039C910;flip@frontend/fe10_cheats.c;options_defaults_init@0x800DE45C;race_car_reset_check@0x800CF69C;toggle_byte@unlocks/cheats.c (+1 more) | docs docs/054 | via param-extra addr,param-extra b	
 0x801403D8+0x30	4	f32	f32:1	W	arr_801403D8[i].unk_30	unk_30			scene_walk@0x8009DD88;trk_node_matrix@track/track_render.c | array 0x801403D8 stride 0x4	
 0x801403D8+0x0	1	s8	s8:14/u8:2	RW	arr_801403D8[i].unk_0	unk_0			anim_state_update@0x8008D93C;car_visuals_update@0x800924F4;car_draw_cb@0x80093B20;entity_anim_texture@0x80091874;entity_process_main@0x8008D120 (+8 more) | array 0x801403D8 stride 0x10 | docs docs/044 | absolute accesses to element(s) 0,4	
@@ -2181,18 +2181,18 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80142764	4	f32	f32:10	RW	force_scale	force_scale	ours physics/pa_phase_f.c:14 (G_FORCE_SCALE)	medium	b_8038E114_weapons_update@battle/src/battle_update.c;b_8038FCE0_battle_frame@battle/src/battle_update.c;display_list_flush@0x800FB2C8;accelerations@0x800E1540;forces2@0x800E1C30 (+3 more) | also named GRAVITY	
 0x80142768	0	(address passed)			unk_80142768	unk_80142768			bg_gfx_init@boot/boot_gfx.c	
 0x80142770+0x0	4	f32	f32:3	RW	split_time[i].unk_0	unk_0			race_split_time@0x800D2458;hud_laptime_popup_anim@0x801084D4;race_split_time@0x800D2458 | array 0x80142770 stride 0x4 (ours race/race.h:68 (RACE_G_SPLIT_TIME)) | docs docs/066	
-0x80142780+0x0	1	s8	s8:17/u8:13	RW	old_trans[i].unk_0	unk_0			voice_play_3d@0x800AED64;credits_screen@0x800D6698;display_list_flush@0x800FB2C8;drone_pathfind_main@0x800D71D0;snd_play@0x80092360 (+28 more) | array 0x80142780 stride 0x8 (ours unlocks/unlocks.h:37 (UNL_OLD_TRANS)) | absolute accesses to element(s) 0,4,5	
+0x80142780+0x0	1	s8	s8:17/u8:13	RW	old_trans[i].unk_0	unk_0			voice_play_3d@0x800AED64;credits_screen@0x800D6698;display_list_flush@0x800FB2C8;audio_options_setup@0x800D71D0;snd_play@0x80092360 (+28 more) | array 0x80142780 stride 0x8 (ours unlocks/unlocks.h:37 (UNL_OLD_TRANS)) | absolute accesses to element(s) 0,4,5	
 0x801427A1	1	s8	s8:12/u8:2	RW	unk_801427A1	unk_801427A1			car_integrate@0x800D0424;fe_cheats_screen@0x8039C910;flip@frontend/fe10_cheats.c;positions@0x800D0424;initialize@0x800D1004 (+5 more) | docs docs/041,docs/054 | via param-extra addr,param-extra b	
 0x801427C0+0x0	2	u16	s16:2/u16:17	RW	texframes[i].unk_0	unk_0			b_8038AA8C_player_hud@battle/src/battle_hud3.c;b_80391864_weapon_icons@battle/src/battle_hud2.c;engine_torque_calc@0x800AB7D8;physics_velocity_integrate_a@0x8008B69C;sfx_position_3d@0x800B2928 (+2 more) | array 0x801427C0 stride 0x2 (ours objects/objects.h:171 (OBJ_G_TEXFRAMES)) | docs docs/045	
 0x801427C0+0x0	2	u16	u16:2	R	texframes[i].unk_0[j]	unk_0			anim_object_update@objects/anim_path.c;anim_object_update@0x800C0AC0 | array 0x801427C0 stride 0x2 (ours objects/objects.h:171 (OBJ_G_TEXFRAMES)) | docs docs/045	overlaps previous field
 0x801427C0+0x0	2	u16	u16:1	R	texframes[i].unk_0	unk_0			audio_channel_setup@0x80094888 | array 0x801427C0 stride 0x4 (ours objects/objects.h:171 (OBJ_G_TEXFRAMES)) | docs docs/045	
-0x801427C0+0x0	2	u16	u16:2	R	texframes[i].unk_0	unk_0			func_80092B80@0x80092B80;car_model_build@0x800B15B4 | array 0x801427C0 stride 0x6 (ours objects/objects.h:171 (OBJ_G_TEXFRAMES)) | docs docs/045	
+0x801427C0+0x0	2	u16	u16:2	R	texframes[i].unk_0	unk_0			car_model_texture_get@0x80092B80;car_model_build@0x800B15B4 | array 0x801427C0 stride 0x6 (ours objects/objects.h:171 (OBJ_G_TEXFRAMES)) | docs docs/045	
 0x801427C0+0x2	2	u16	u16:3	R	texframes[i].unk_2	unk_2			car_draw_cb@0x80093B20;car_model_build@0x800B15B4;music_tempo_set@0x800B200C | array 0x801427C0 stride 0x6 (ours objects/objects.h:171 (OBJ_G_TEXFRAMES))	
 0x801427C0+0x4	2	u16	u16:1	R	texframes[i].unk_4	unk_4			car_model_build@0x800B15B4 | array 0x801427C0 stride 0x6 (ours objects/objects.h:171 (OBJ_G_TEXFRAMES))	
 0x801427C0+0x1C0	2	u16	u16:2	R	texframes[i].unk_1C0[j]	unk_1C0			car_trail_slot_init@0x800B0A88 | array 0x801427C0 stride 0x8 (ours objects/objects.h:171 (OBJ_G_TEXFRAMES))	
-0x801427C0+0x1C4	2	u16	u16:2	R	texframes[i].unk_1C4[j]	unk_1C4			func_800B08FC@0x800B08FC | array 0x801427C0 stride 0x8 (ours objects/objects.h:171 (OBJ_G_TEXFRAMES))	
+0x801427C0+0x1C4	2	u16	u16:2	R	texframes[i].unk_1C4[j]	unk_1C4			car_anim_slot_init@0x800B08FC | array 0x801427C0 stride 0x8 (ours objects/objects.h:171 (OBJ_G_TEXFRAMES))	
 0x801428F8	2	u16	u16:5	R	unk_801428F8	unk_801428F8			car_model_build@0x800B15B4;music_tempo_set@0x800B200C	
-0x801428FA	2	u16	u16:1	R	unk_801428FA	unk_801428FA			func_80092B80@0x80092B80	
+0x801428FA	2	u16	u16:1	R	unk_801428FA	unk_801428FA			car_model_texture_get@0x80092B80	
 0x801428FC+0x0	2	u16	u16:1	R	arr_801428FC[i].unk_0	unk_0			car_explosion_spawn@0x80090308 | array 0x801428FC stride 0x2	
 0x80142904	2	u16	u16:1	R	unk_80142904	unk_80142904			car_explosion_spawn@0x80090308	
 0x80142906	2	u16	u16:1	R	unk_80142906	unk_80142906			save_write_data@0x800AF06C	
@@ -2314,7 +2314,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80144030+0x3	1	s8	s8:4	RW	paks[i].changed	changed	decomp struct field Pak772.changed (port generator comment)	low	pak_insert_poll@0x800A43FC;pak_poll@0x800A377C	
 0x80144030+0x4	1	s8	s8:6	RW	paks[i].unk_4	unk_4			pak_poll@0x800A377C	
 0x80144030+0x5	1	s8	s8:8/u8:1	RW	paks[i].saved	saved	decomp struct field Controller.saved (port generator comment)	low	pak_system_init@0x800A4508;pak_state_byte5_get@0x800A35F8;pak_state_reset@0x800A3724;ghost_record_match@0x800F0F44;pak_poll@0x800A377C	
-0x80144030+0x6	1	s8	s8:21/u8:1	RW	paks[i].present	present	decomp struct field .present (port generator comment)	low	pak_thread_main@0x8008A77C;col_ok@0x800D8154;controller_present@0x00000000;display_settings@0x800DDFAC;pak_state_byte6_get@0x80094FC4 (+10 more) | other decomp names Pak772.present | via param p	
+0x80144030+0x6	1	s8	s8:21/u8:1	RW	paks[i].present	present	decomp struct field .present (port generator comment)	low	pak_thread_main@0x8008A77C;col_ok@0x800D8154;controller_present@0x00000000;prompt_box_open@0x800DDFAC;pak_state_byte6_get@0x80094FC4 (+10 more) | other decomp names Pak772.present | via param p	
 0x80144030+0x7	1	s8	s8:6/u8:2	RW	paks[i].busy	busy	decomp struct field C96Channel.busy (port generator comment)	low	maxpath_zero_controls@frontend/fe10_ptpak.c;pak_port_flush@0x800A21A4;pak_poll@0x800A377C	
 0x80144030+0x8	1	s8	s8:4/u8:2	RW	paks[i].result	result	decomp struct field C96Channel.result (port generator comment)	low	maxpath_zero_controls@frontend/fe10_ptpak.c;pak_port_flush@0x800A21A4;pak_poll@0x800A377C	
 0x80144030+0x9	1	s8	s8:9	RW	paks[i].retained	retained	decomp struct field Pak772.retained (port generator comment)	low	pak_file_active_set@0x800A3424;track_data_decompress_port@frontend/fe10_ptpak.c;pak_poll@0x800A377C	
@@ -2393,9 +2393,9 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80146111	1	s8	s8:9	R	unk_80146111	unk_80146111			fe_records_p9@0x803ABEC8;fe_records_totals@0x803AD0D4;options_defaults_init@0x800DE45C;hud_odometer_anim@0x80106D94;options_hud_list_draw@0x8010A8D0 (+2 more) | docs docs/088	
 0x80146112	1	s8	s8:6	RW	unk_80146112	unk_80146112			options_menu_input@0x800DB1E0;options_defaults_init@0x800DE45C;options_hud_list_draw@0x8010A8D0;options_screen_draw@0x8010AEAC;init_state_begin@0x800C9BE0	
 0x80146113	1	s8	s8:9	R	unk_80146113	unk_80146113			options_defaults_init@0x800DE45C;options_hud_list_draw@0x8010A8D0;options_screen_draw@0x8010AEAC;init_state_begin@0x800C9BE0;hud_player_icons@0x800B7A40	
-0x80146114	1	s8	s8:10/u8:10	RW	unk_80146114	unk_80146114			drone_pathfind_main@0x800D71D0;fe_main_menu@boot/boot_frontend.c;fe_menu_enter@boot/boot_menu.c;music_start_selected@0x800D6160;audio_options_input@0x800D7634 (+6 more) | docs docs/124	
+0x80146114	1	s8	s8:10/u8:10	RW	unk_80146114	unk_80146114			audio_options_setup@0x800D71D0;fe_main_menu@boot/boot_frontend.c;fe_menu_enter@boot/boot_menu.c;music_start_selected@0x800D6160;audio_options_input@0x800D7634 (+6 more) | docs docs/124	
 0x80146115	1	s8	s8:7/u8:7	RW	unk_80146115	unk_80146115			snd_listeners_init@0x800D6530;audio_options_input@0x800D7634;options_defaults_init@0x800DE45C;game_results_render@0x800FF298;game_results_update@0x800FEE04 (+2 more) | docs docs/076,docs/124	
-0x80146116	1	s8	s8:8/u8:2	RW	unk_80146116	unk_80146116			drone_pathfind_main@0x800D71D0;fe_main_menu@boot/boot_frontend.c;fe_menu_enter@boot/boot_menu.c;music_start_selected@0x800D6160;audio_options_input@0x800D7634 (+3 more)	
+0x80146116	1	s8	s8:8/u8:2	RW	unk_80146116	unk_80146116			audio_options_setup@0x800D71D0;fe_main_menu@boot/boot_frontend.c;fe_menu_enter@boot/boot_menu.c;music_start_selected@0x800D6160;audio_options_input@0x800D7634 (+3 more)	
 0x80146117	1	s8	s8:6	RW	unk_80146117	unk_80146117			audio_options_input@0x800D7634;options_defaults_init@0x800DE45C;game_results_render@0x800FF298;game_results_update@0x800FEE04 | docs docs/124	
 0x80146118	1	s8	s8:2/u8:1	RW	unk_80146118	unk_80146118			options_menu_input@0x800DB1E0;options_defaults_init@0x800DE45C;pak_ghost_entry_add@frontend/fe10_ptu.c	
 0x80146119	1	u8	s8:1/u8:1	W	unk_80146119	unk_80146119			options_menu_input@0x800DB1E0;pak_ghost_entry_add@frontend/fe10_ptu.c	
@@ -2426,21 +2426,21 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80146131	1	s8	s8:6	RW	unk_80146131	unk_80146131			ghost_save_update@0x800F1930;ghost_save_draw@frontend/fe10_ptu.c | docs docs/124	
 0x80146138	1	u8	u8:1	W	unk_80146138	unk_80146138			audio_buffer_manage@0x80095BFC;audio_bus_route@0x8009570C;audio_fade_control@0x800953CC;audio_state_save@0x80095D04;audio_stream_control@0x80095B10 (+6 more) | docs docs/130 | via param list	
 0x80146139	1	u8	u8:1	W	unk_80146139	unk_80146139			list_init@0x00000000 | via param list	
-0x8014613C	4	u32	u32:1	W	unk_8014613C	unk_8014613C			func_800A370C@0x800A370C | docs docs/081,docs/089 | via param list	
-0x80146140	4	u32	u32:18	RW	unk_80146140	unk_80146140			audio_fade_control@0x800953CC;camera_transform@0x80097CA0;func_800A370C@0x800A370C;voices_init@0x800A4CB8 | via param list	
+0x8014613C	4	u32	u32:1	W	unk_8014613C	unk_8014613C			list_head_clear@0x800A370C | docs docs/081,docs/089 | via param list	
+0x80146140	4	u32	u32:18	RW	unk_80146140	unk_80146140			audio_fade_control@0x800953CC;camera_transform@0x80097CA0;list_head_clear@0x800A370C;voices_init@0x800A4CB8 | via param list	
 0x80146144	4	u32	u32:8	RW	unk_80146144	unk_80146144			audio_buffer_manage@0x80095BFC;audio_bus_route@0x8009570C;audio_state_save@0x80095D04;audio_stream_control@0x80095B10;audio_timing_sync@0x80095924 (+3 more) | via param list	
 0x80146148	1	s8	s8:6	RW	unk_80146148	unk_80146148			ghost_save_update@0x800F1930;ghost_save_draw@frontend/fe10_ptu.c | docs docs/110,docs/124	
 0x80146150+0x0	4	u32	u32:13	RW	arr_80146150[i].unk_0	unk_0			controls_map_apply@0x800D7E88;fe_mainui_frame@0x800D91A0;fe_md_wait@0x803A87D4;fe_rec_records_input@0x8039338C;track_coin_collected@0x800F7A98 (+2 more) | array 0x80146150 stride 0x4 | docs docs/072	
 0x80146160	1	u8	u8:1	W	unk_80146160	unk_80146160			audio_fade_control@0x800953CC;camera_transform@0x80097CA0;list_init@0x00000000 | docs docs/083 | via param-extra list	
 0x80146161	1	u8	u8:1	W	unk_80146161	unk_80146161			list_init@0x00000000 | via param-extra list	
-0x80146164	4	u32	u32:1	W	unk_80146164	unk_80146164			func_800A370C@0x800A370C | via param-extra list	
-0x80146168	4	u32	u32:8	RW	unk_80146168	unk_80146168			audio_fade_control@0x800953CC;func_800A370C@0x800A370C;voices_shutdown@0x800A4B6C | docs docs/109,docs/118 | via param-extra list	
-0x8014616C	4	u32	u32:14	RW	unk_8014616C	unk_8014616C			audio_fade_control@0x800953CC;camera_transform@0x80097CA0;voice_req_find@0x800956BC;func_800A370C@0x800A370C | via param-extra list	
+0x80146164	4	u32	u32:1	W	unk_80146164	unk_80146164			list_head_clear@0x800A370C | via param-extra list	
+0x80146168	4	u32	u32:8	RW	unk_80146168	unk_80146168			audio_fade_control@0x800953CC;list_head_clear@0x800A370C;voices_shutdown@0x800A4B6C | docs docs/109,docs/118 | via param-extra list	
+0x8014616C	4	u32	u32:14	RW	unk_8014616C	unk_8014616C			audio_fade_control@0x800953CC;camera_transform@0x80097CA0;voice_req_find@0x800956BC;list_head_clear@0x800A370C | via param-extra list	
 0x80146170	1	u8	u8:1	W	unk_80146170	unk_80146170			snd_listener_add@0x800D63EC;hud_speed_display@0x800C84FC;list_init@0x00000000;object_action_clear@0x800D63B8;object_activate@0x800D52D4 | docs docs/088 | via param list	
 0x80146171	1	u8	u8:1	W	unk_80146171	unk_80146171			list_init@0x00000000 | via param list	
-0x80146174	4	u32	u32:1	W	unk_80146174	unk_80146174			func_800A370C@0x800A370C | via param list	
-0x80146178	4	u32	u32:6	RW	unk_80146178	unk_80146178			func_800A370C@0x800A370C;snd_listener_add@0x800D63EC;hud_speed_display@0x800C84FC;object_action_clear@0x800D63B8;object_activate@0x800D52D4 | via param list	
-0x8014617C	4	u32	u32:1	W	unk_8014617C	unk_8014617C			func_800A370C@0x800A370C | via param list	
+0x80146174	4	u32	u32:1	W	unk_80146174	unk_80146174			list_head_clear@0x800A370C | via param list	
+0x80146178	4	u32	u32:6	RW	unk_80146178	unk_80146178			list_head_clear@0x800A370C;snd_listener_add@0x800D63EC;hud_speed_display@0x800C84FC;object_action_clear@0x800D63B8;object_activate@0x800D52D4 | via param list	
+0x8014617C	4	u32	u32:1	W	unk_8014617C	unk_8014617C			list_head_clear@0x800A370C | via param list	
 0x80146180	1	u8	s8:1/u8:1	W	unk_80146180	unk_80146180			fe_car_setup@0x803A0FD8;options_defaults_init@0x800DE45C | ours: G_PADKIND (race/race_init.c:58) | "s8[]" | docs docs/075	
 0x80146180+0x0	1	s8	s8:4	R	padkind[i].unk_0	unk_0			init_slot@race/race_init.c;music_tempo_set@0x800B200C;race_init@0x800EC2F8 | array 0x80146180 stride 0x1 (ours race/race_init.c:58 (G_PADKIND)) | docs docs/075	
 0x80146181	1	u8	s8:1/u8:1	W	unk_80146181	unk_80146181			fe_car_setup@0x803A0FD8;options_defaults_init@0x800DE45C	
@@ -2448,23 +2448,23 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80146183	1	u8	s8:1/u8:1	W	unk_80146183	unk_80146183			fe_car_setup@0x803A0FD8;options_defaults_init@0x800DE45C	
 0x80146188	1	u8	u8:1	W	unk_80146188	unk_80146188			snd_listener_add@0x800D63EC;list_init@0x00000000;object_activate@0x800D52D4 | docs docs/088 | via param-extra list	
 0x80146189	1	u8	u8:1	W	unk_80146189	unk_80146189			list_init@0x00000000 | via param-extra list	
-0x8014618C	4	s32	s32:1/u32:1	RW	unk_8014618C	unk_8014618C			engine_sound_sync@0x80098AE4;func_800A370C@0x800A370C | via param-extra list	
-0x80146190	4	u32	u32:3	RW	unk_80146190	unk_80146190			engine_sound_sync@0x80098AE4;func_800A370C@0x800A370C;snd_listener_add@0x800D63EC | via param-extra list	
-0x80146194	4	u32	u32:1	W	unk_80146194	unk_80146194			func_800A370C@0x800A370C | via param-extra list	
+0x8014618C	4	s32	s32:1/u32:1	RW	unk_8014618C	unk_8014618C			engine_sound_sync@0x80098AE4;list_head_clear@0x800A370C | via param-extra list	
+0x80146190	4	u32	u32:3	RW	unk_80146190	unk_80146190			engine_sound_sync@0x80098AE4;list_head_clear@0x800A370C;snd_listener_add@0x800D63EC | via param-extra list	
+0x80146194	4	u32	u32:1	W	unk_80146194	unk_80146194			list_head_clear@0x800A370C | via param-extra list	
 0x80146198+0x0	4	u32	s32:2/u32:2	RW	arr_80146198[i].unk_0	unk_0			ghost_record_match@0x800F0F44;ghost_save_draw@frontend/fe10_ptu.c | array 0x80146198 stride 0x4 | docs docs/110	
 0x801461A8	4	u32	s32:3/u32:7	RW	unk_801461A8	unk_801461A8			results_screen_step@0x800F64D4;ghost_save_update@0x800F1930;ghost_save_draw@frontend/fe10_ptu.c;results_flow_update@0x800F5F90 | docs docs/110,docs/124	
 0x801461B0	1	u8	u8:5	RW	unk_801461B0	unk_801461B0			list_insert_before@0x80091FBC;voice_entity_alloc@0x800AED20;hud_speed_display@0x800C84FC;list_init@0x00000000 | via param-extra list	
 0x801461B1	1	u8	u8:3	RW	unk_801461B1	unk_801461B1			list_insert_before@0x80091FBC;list_init@0x00000000 | via param-extra list	
-0x801461B4	4	u32	u32:3	RW	unk_801461B4	unk_801461B4			list_insert_before@0x80091FBC;func_800A370C@0x800A370C | via param-extra list	
-0x801461B8	4	u32	u32:12	RW	unk_801461B8	unk_801461B8			audio_effect_setup@0x80095800;list_insert_before@0x80091FBC;func_800A370C@0x800A370C;voice_entity_alloc@0x800AED20;hud_speed_display@0x800C84FC | via param-extra list	
-0x801461BC	4	u32	u32:6	RW	unk_801461BC	unk_801461BC			list_insert_before@0x80091FBC;func_800A370C@0x800A370C | via param-extra list	
+0x801461B4	4	u32	u32:3	RW	unk_801461B4	unk_801461B4			list_insert_before@0x80091FBC;list_head_clear@0x800A370C | via param-extra list	
+0x801461B8	4	u32	u32:12	RW	unk_801461B8	unk_801461B8			audio_effect_setup@0x80095800;list_insert_before@0x80091FBC;list_head_clear@0x800A370C;voice_entity_alloc@0x800AED20;hud_speed_display@0x800C84FC | via param-extra list	
+0x801461BC	4	u32	u32:6	RW	unk_801461BC	unk_801461BC			list_insert_before@0x80091FBC;list_head_clear@0x800A370C | via param-extra list	
 0x801461C0+0x0	4	s32	s32:16/u32:3	RW	arr_801461C0[i].unk_0	unk_0			ghost_record_match@0x800F0F44;ghost_save_update@0x800F1930;ghost_save_draw@frontend/fe10_ptu.c | array 0x801461C0 stride 0x4 | docs docs/110,docs/124	
-0x801461D0	0	(address passed)			gfx_mq	gfx_mq	ours render/rdl_hud.c:30 (A_GFX_MQ)	high	attract_mode_handler@0x800DC88C;hud_elapsed_bg_anim@0x801073D8;control_settings@0x800DD4AC;countdown_handler@0x800FBC30;drone_collision_avoid@0x800D6E7C (+58 more) | "gfx lock message queue" | also named LOCK,MESGQ,MQ | decomp name gMainGameStruct | docs docs/103	
+0x801461D0	0	(address passed)			gfx_mq	gfx_mq	ours render/rdl_hud.c:30 (A_GFX_MQ)	high	attract_mode_handler@0x800DC88C;hud_elapsed_bg_anim@0x801073D8;control_settings@0x800DD4AC;countdown_handler@0x800FBC30;audio_options_layout_measure@0x800D6E7C (+58 more) | "gfx lock message queue" | also named LOCK,MESGQ,MQ | decomp name gMainGameStruct | docs docs/103	
 0x801461E8	1	u8	u8:5	RW	unk_801461E8	unk_801461E8			list_insert_before@0x80091FBC;list_init@0x00000000 | via param-extra list	
 0x801461E9	1	u8	u8:3	RW	unk_801461E9	unk_801461E9			list_insert_before@0x80091FBC;list_init@0x00000000 | via param-extra list	
-0x801461EC	4	u32	u32:3	RW	unk_801461EC	unk_801461EC			list_insert_before@0x80091FBC;func_800A370C@0x800A370C | via param-extra list	
-0x801461F0	4	u32	u32:9	RW	unk_801461F0	unk_801461F0			voice_play_3d@0x800AED64;engine_sound_sync@0x80098AE4;list_insert_before@0x80091FBC;func_800A370C@0x800A370C | via param-extra list	
-0x801461F4	4	u32	u32:6	RW	unk_801461F4	unk_801461F4			list_insert_before@0x80091FBC;func_800A370C@0x800A370C | via param-extra list	
+0x801461EC	4	u32	u32:3	RW	unk_801461EC	unk_801461EC			list_insert_before@0x80091FBC;list_head_clear@0x800A370C | via param-extra list	
+0x801461F0	4	u32	u32:9	RW	unk_801461F0	unk_801461F0			voice_play_3d@0x800AED64;engine_sound_sync@0x80098AE4;list_insert_before@0x80091FBC;list_head_clear@0x800A370C | via param-extra list	
+0x801461F4	4	u32	u32:6	RW	unk_801461F4	unk_801461F4			list_insert_before@0x80091FBC;list_head_clear@0x800A370C | via param-extra list	
 0x801461F8	1	u8	s8:1/u8:4	RW	unk_801461F8	unk_801461F8			dm_main_menu_handler@debugmenu/debugmenu.c;fe_after_title@boot/boot_frontend.c;fe_main_menu@boot/boot_frontend.c;playgame_state_change@0x800CA3B4	
 0x801461FC	0	(address passed)			unk_801461FC	unk_801461FC			game_late_init@0x800EEA7C;sync_init_conditional@0x800EE7BC	
 0x80146200	4	u32	s32:2/u32:2	RW	unk_80146200	unk_80146200			bg_gfx_init@boot/boot_gfx.c;sound_position_update@0x800951E0	
@@ -2503,7 +2503,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x801497C0	4	u32	u32:6	RW	unk_801497C0	unk_801497C0			engine_sound_update@0x800B2DF8;race_load_venue@0x800BB9B0;race_setup_2@0x800BEAA0	
 0x801497C4	1	u8	s8:1/u8:2	RW	unk_801497C4	unk_801497C4			fe_startup_screen@boot/boot_frontend.c;playgame_state_change@0x800CA3B4	
 0x801497C8	4	u32	s32:1/u32:241	RW	gfxp	gfxp	ours render/rdl_live.c:16 (A_GFXP)	medium	ui_frame_draw@0x800A04C4;attract_or_transition@0x800EDDC0;bsp_game_loop@boot/boot_spine.c;render_view@0x8009F058;gfx_fill_screen@0x800F7448 (+7 more) | "Gfx *: main display-list cursor" | docs docs/027,docs/065	
-0x801497D0	0	(address passed)			unk_801497D0	unk_801497D0			pak_note_delete@0x800A2680;bsp_pad_read@boot/boot_spine.c;rumble_init_all@0x800A13E8;pak_note_load@0x800A2990;func_8008A6FC@0x8008A6FC (+12 more) | docs docs/089,docs/125	
+0x801497D0	0	(address passed)			unk_801497D0	unk_801497D0			pak_note_delete@0x800A2680;bsp_pad_read@boot/boot_spine.c;rumble_init_all@0x800A13E8;pak_note_load@0x800A2990;pak_lock_init@0x8008A6FC (+12 more) | docs docs/089,docs/125	
 0x801497E8	1	u8	u8:1	W	unk_801497E8	unk_801497E8			hud_speed_display@0x800C84FC	
 0x801497EC	4	s32	s32:1	R	unk_801497EC	unk_801497EC			engine_sound_update@0x800B2DF8;race_load_venue@0x800BB9B0	
 0x801497F0	4	u32	u32:145	RW	unk_801497F0	unk_801497F0			text_glyphs_emit@0x800B6788;font_char_width@0x800BDDFC;AnimateSpeed@0x800EF8F4;func_800F68A4@0x800F68A4;mode_byte2_set@0x800ED7B4 (+7 more) | docs docs/099	
@@ -2581,7 +2581,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80149B6A	2	s16	s16:2	W	unk_80149B6A	unk_80149B6A			car_render_full@0x800A6404;wheel_render_full@0x800A6BE4	
 0x80149B6C	2	s16	s16:2	W	unk_80149B6C	unk_80149B6C			car_render_full@0x800A6404;wheel_render_full@0x800A6BE4	
 0x80149B6E	2	s16	s16:2	W	unk_80149B6E	unk_80149B6E			car_render_full@0x800A6404;wheel_render_full@0x800A6BE4	
-0x80149B70	1	u8	s8:11/u8:12	RW	unk_80149B70	unk_80149B70			text_glyphs_emit@0x800B6788;camera_auto_follow@0x800BE078;func_800BDEB0@0x800BDEB0;text_draw_string@0x800B6BEC;mode_byte_set@0x800ED764 (+5 more)	
+0x80149B70	1	u8	s8:11/u8:12	RW	unk_80149B70	unk_80149B70			text_glyphs_emit@0x800B6788;camera_auto_follow@0x800BE078;text_gap_get@0x800BDEB0;text_draw_string@0x800B6BEC;mode_byte_set@0x800ED764 (+5 more)	
 0x80149B74	1	s8	s8:1	R	stick_dpad	stick_dpad	ours input/input.h:51 (IN_A_STICK_DPAD)	high	in_stick_dpad_get@0x800DDEA4 | "s8[4] stick also drives d-pad bits" | docs docs/049,docs/051	
 0x80149B74+0x0	1	s8	s8:9	RW	stick_dpad[i].unk_0	unk_0			in_stick_dpad_get@0x800DDEA4;pad_process@0x800E7134;in_pad_process@input/input.c;player_mode_set@0x800C84C0 | array 0x80149B74 stride 0x1 (ours input/input.h:51 (IN_A_STICK_DPAD)) | docs docs/049,docs/051	
 0x80149B75	1	s8	s8:1	R	unk_80149B75	unk_80149B75			in_stick_dpad_get@0x800DDEA4	
@@ -2617,7 +2617,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8014A0F8+0x0	2	s16	s16:22	RW	arr_8014A0F8[i].unk_0	unk_0			col_ok@0x800D8154;cur_step@frontend/fe10_mainui.c;fe_mainui_board@0x800D816C;fe_mainui_frame@0x800D91A0;ctrl_map_entry_valid@0x800D8078 (+1 more) | array 0x8014A0F8 stride 0x2 | via param cur	
 0x8014A100+0x0	2	s16	s16:10	RW	arr_8014A100[i].unk_0	unk_0			fe_mainui_frame@0x800D91A0;results_player_panel_anim@0x80100564;game_results_input@0x800FF724 | array 0x8014A100 stride 0x2	
 0x8014A108	2	s16	s16:315/u16:17	RW	num_humans	num_humans	ours race/race.h:49 (RACE_G_NUM_HUMANS)	high	assign_drones@0x800F4FEC;audio_channel_reset@0x80094FE8;car_slots_shuffle_load@0x800BB140;audio_update_a@0x800F4D94;ghost_entries_drop@0x80094C28 (+144 more) | "s16" | also named DM_NPLAYERS,G_HUMANS,G_NHUMANS,IN_A_NPLAYERS,NPL,NPLAYERS | decomp name active_player_count | docs docs/035,docs/037,docs/042,docs/047	
-0x8014A10A	2	s16	s16:7	RW	ncols	ncols	ours frontend/fe10_mainui.c:86 (NCOLS)	medium	fe_mainui_frame@0x800D91A0;func_800D9058@0x800D9058;results_player_panel_anim@0x80100564;game_results_input@0x800FF724 | docs docs/023	
+0x8014A10A	2	s16	s16:7	RW	ncols	ncols	ours frontend/fe10_mainui.c:86 (NCOLS)	medium	fe_mainui_frame@0x800D91A0;mainui_ncols_update@0x800D9058;results_player_panel_anim@0x80100564;game_results_input@0x800FF724 | docs docs/023	
 0x8014A10C+0x0	1	u8	s8:1/u8:3	RW	shown[i].unk_0	unk_0			fe_mainui_close@0x800D7DC4;fe_mainui_frame@0x800D91A0;fe_slots_release@0x800D7DC4 | array 0x8014A10C stride 0x1 (ours frontend/fe10_mainui.c:85 (SHOWN))	
 0x8014A110	4	s32	s32:283/u32:22	RW	game_mode	game_mode	ours race/race.h:48 (RACE_G_GAME_MODE)	high	anchor_base@wave2/world/overrides/hud_player_icons.c;anim_path_orient@objects/anim_path.c;anim_path_position@objects/anim_path.c;att_pos@0x800C04CC;att_rot@0x800C00E0 (+126 more) | "s32: 1 = no race logic, 2 = (multi)" | also named FC_MODE,GAME_MODE,GMODE,G_MODE,IN_A_RACE_KIND,MODE | decomp name gameplay_mode | docs docs/016,docs/041,docs/042,docs/043	
 0x8014A118+0x0	4	u8	s32:20/s8:6/u8:29	RW	players[i].car	car	ours input/input.h:87 (IN_REC_CAR)	high	assign_drones@0x800F4FEC;battle_results_draw@frontend/fe10_ptend.c;race_state_update@0x800FBF88;attract_demo_race@0x800FCDF8;fe_mainui_frame@0x800D91A0 (+30 more) | "u8 car index" | decomp field .slot | docs docs/023,docs/042,docs/049,docs/054 | absolute accesses to element(s) 0,1,2,3,4 | via param in	union? s32/s8/u8
@@ -2625,15 +2625,15 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8014A118+0x4	4	u32	s32:6/u32:36	RW	players[i].edge	edge	ours input/input.h:89 (IN_REC_EDGE)	high	RaceStateMachine_Update@0x800DB81C;results_screen_step@0x800F64D4;entity_audio_update@0x800B6138;fe_car_screen@0x803A1EAC;fe_frontend_set_input@frontend/fe_frontend.c (+15 more) | "u32" | decomp field InputRecord.pressed | absolute accesses to element(s) 0 | via param in	
 0x8014A118+0x8	4	u32	s32:2/u32:6	RW	players[i].cur	cur	ours input/input.h:90 (IN_REC_CUR)	high	entity_audio_update@0x800B6138;fe_track_screen@0x8038E5DC;in_process_inputs@input/input.c;race_car_reset_check@0x800CF69C;process_inputs@0x800C997C (+1 more) | "u32" | decomp field Player76.current | absolute accesses to element(s) 0	
 0x8014A118+0xC	4	u32	s32:2/u32:17	RW	players[i].repeat	repeat	ours input/input.h:91 (IN_REC_REPEAT)	high	entity_audio_update@0x800B6138;fe_players_car@0x80395E8C;fe_players_choose@boot/boot_players.c;fe_players_name@0x803968C0;GetHighScoreName@0x800F207C (+4 more) | "u32" | decomp field InputRecord.repeated	
-0x8014A118+0x10	4	f32	f32:6	W	players[i].sx	sx	ours input/input.h:92 (IN_REC_SX)	high	entity_audio_update@0x800B6138;in_process_inputs@input/input.c;process_inputs@0x800C997C;random_seed_init@0x800FD7E8 | "f32" | decomp field Player76.horizontal	
-0x8014A118+0x14	4	f32	f32:6	W	players[i].sy	sy	ours input/input.h:93 (IN_REC_SY)	high	entity_audio_update@0x800B6138;in_process_inputs@input/input.c;process_inputs@0x800C997C;random_seed_init@0x800FD7E8 | "f32" | decomp field Player76.vertical	
+0x8014A118+0x10	4	f32	f32:6	W	players[i].sx	sx	ours input/input.h:92 (IN_REC_SX)	high	entity_audio_update@0x800B6138;in_process_inputs@input/input.c;process_inputs@0x800C997C;player_record_activate@0x800FD7E8 | "f32" | decomp field Player76.horizontal	
+0x8014A118+0x14	4	f32	f32:6	W	players[i].sy	sy	ours input/input.h:93 (IN_REC_SY)	high	entity_audio_update@0x800B6138;in_process_inputs@input/input.c;process_inputs@0x800C997C;player_record_activate@0x800FD7E8 | "f32" | decomp field Player76.vertical	
 0x8014A118+0x18	4	u32	u32:6	R	players[i].gas	gas	ours input/input.h:94 (IN_REC_GAS)	high	car_pedal_input@0x800E6460;in_car_pedals@input/input.c | "u32 gas: button mask, or 0x13/0x19 = stick Y, 0x15/0x16 pedal byte" | decomp field .map | via param in,param rec	
 0x8014A118+0x18	4	u32	u32:1	W	players[i].bindings[j]	bindings	decomp struct field Player76.bindings (port generator comment)	low	controls_map_apply@0x800D7E88	overlaps previous field
 0x8014A118+0x1C	4	u32	u32:6	R	players[i].brake	brake	ours input/input.h:95 (IN_REC_BRAKE)	high	car_pedal_input@0x800E6460;in_car_pedals@input/input.c | "u32 brake: same encoding (stick: -Y)" | decomp field .map[1] | via param in,param rec	
 0x8014A118+0x20	4	u32	u32:2	R	players[i].steer	steer	ours input/input.h:96 (IN_REC_STEER)	high	car_steer_input@0x800E627C;in_car_steer@input/input.c | "u32 steering curve: 0x19 = linear w/ deadzone, else cubic" | decomp field .map[2] | via param in,param rec	
-0x8014A118+0x24	4	u32	u32:2	R	players[i].gearup	gearup	ours input/input.h:97 (IN_REC_GEARUP)	high	func_800E6AE8@0x800E6AE8;in_car_controls@input/input.c | "u32 mask (edge)" | decomp field .map[3] | via param in	
-0x8014A118+0x28	4	u32	u32:2	R	players[i].geardn	geardn	ours input/input.h:98 (IN_REC_GEARDN)	high	func_800E6AE8@0x800E6AE8;in_car_controls@input/input.c | "u32 mask (edge)" | decomp field .map[4] | via param in	
-0x8014A118+0x2C	4	u32	u32:5	R	players[i].reverse	reverse	ours input/input.h:99 (IN_REC_REVERSE)	high	car_pedal_input@0x800E6460;func_800E6AE8@0x800E6AE8;in_car_controls@input/input.c;in_car_pedals@input/input.c;race_car_reset_check@0x800CF69C | "u32 mask (held): gear -1 and full gas" | decomp field Input76.mask | via param in,param rec	
+0x8014A118+0x24	4	u32	u32:2	R	players[i].gearup	gearup	ours input/input.h:97 (IN_REC_GEARUP)	high	car_manual_gear_update@0x800E6AE8;in_car_controls@input/input.c | "u32 mask (edge)" | decomp field .map[3] | via param in	
+0x8014A118+0x28	4	u32	u32:2	R	players[i].geardn	geardn	ours input/input.h:98 (IN_REC_GEARDN)	high	car_manual_gear_update@0x800E6AE8;in_car_controls@input/input.c | "u32 mask (edge)" | decomp field .map[4] | via param in	
+0x8014A118+0x2C	4	u32	u32:5	R	players[i].reverse	reverse	ours input/input.h:99 (IN_REC_REVERSE)	high	car_pedal_input@0x800E6460;car_manual_gear_update@0x800E6AE8;in_car_controls@input/input.c;in_car_pedals@input/input.c;race_car_reset_check@0x800CF69C | "u32 mask (held): gear -1 and full gas" | decomp field Input76.mask | via param in,param rec	
 0x8014A118+0x30	4	u32	u32:2	R	players[i].btn732	btn732	ours input/input.h:100 (IN_REC_BTN732)	high	car_controls@0x800E681C;in_car_controls@input/input.c | "u32 mask (edge) -> car+0x732" | decomp field .map[6]	
 0x8014A118+0x34	4	u32	u32:2	R	players[i].pressed	pressed	decomp struct field C97Input.pressed (port generator comment)	low	CheckCameraView@0x800EB90C;pad_camera@race/player_update.c | via param in	
 0x8014A118+0x38	4	s32	s32:1	R	players[i].unk_38	unk_38			car_sound_update@0x800E05F0	
@@ -2769,7 +2769,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8014A250+0x720	4	f32	f32:21	RW	cars[i].steer	steer	ours input/input.h:103 (IN_CAR_STEER)	high	ghost_frame@0x800E5D64;car_steer_input@0x800E627C;ghost_frame@modes/ghost.c;in_car_steer@input/input.c;ghost_frame@0x800E5D64 | "f32" | decomp field Model.steer | via param car,param st	
 0x8014A250+0x728	4	f32	f32:29	RW	cars[i].brake	brake	ours input/input.h:104 (IN_CAR_BRAKE)	high	ghost_frame@0x800E5D64;car_pedal_input@0x800E6460;ghost_frame@modes/ghost.c;in_car_pedals@input/input.c;ghost_frame@0x800E5D64 | "f32" | decomp field .brake | via param car,param st	
 0x8014A250+0x72C	4	f32	f32:29	RW	cars[i].gas	gas	ours input/input.h:105 (IN_CAR_GAS)	high	ghost_frame@0x800E5D64;car_pedal_input@0x800E6460;ghost_frame@modes/ghost.c;in_car_pedals@input/input.c;ghost_frame@0x800E5D64 | "f32" | decomp field .throttle | via param car,param st	
-0x8014A250+0x730	1	s8	s8:26/u8:8	RW	cars[i].gear	gear	ours input/input.h:106 (IN_CAR_GEAR)	high	race_car_reset@0x800E543C;ghost_frame@0x800E5D64;func_800E6AE8@0x800E6AE8;AnimateShifter@0x800EF288;ghost_frame@modes/ghost.c (+3 more) | "s8: -1 reverse, 1..4" | decomp field .gear | via param st	
+0x8014A250+0x730	1	s8	s8:26/u8:8	RW	cars[i].gear	gear	ours input/input.h:106 (IN_CAR_GEAR)	high	race_car_reset@0x800E543C;ghost_frame@0x800E5D64;car_manual_gear_update@0x800E6AE8;AnimateShifter@0x800EF288;ghost_frame@modes/ghost.c (+3 more) | "s8: -1 reverse, 1..4" | decomp field .gear | via param st	
 0x8014A250+0x731	1	s8	s8:9/u8:4	RW	cars[i].flagB	flagB	decomp struct field Model.flagB (port generator comment)	low	ghost_frame@0x800E5D64;car_controls@0x800E681C;ghost_frame@modes/ghost.c;in_car_controls@input/input.c;ghost_frame@0x800E5D64 | ours: IN_CAR_731 (input/input.h:107) | other decomp names .button3C	
 0x8014A250+0x732	1	s8	s8:10/u8:4	RW	cars[i].flagA	flagA	decomp struct field Model.flagA (port generator comment)	low	ghost_frame@0x800E5D64;car_controls@0x800E681C;ghost_frame@modes/ghost.c;in_car_controls@input/input.c;ghost_frame@0x800E5D64 (+1 more) | ours: IN_CAR_732 (input/input.h:108) | other decomp names .button30	
 0x8014A250+0x734	4	f32	f32:2	W	cars[i].unk_734	unk_734			race_car_snapshot@0x800D4D84;race_car_snapshot@0x800D4D84	
@@ -2802,7 +2802,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8014A250+0x7C4	2	s16	s16:8	RW	cars[i].unk_7C4	unk_7C4			func_800D18C8@0x800D18C8;init_slot@race/race_init.c;progress_max@race/race_modes.c;race_init@0x800EC2F8 | absolute accesses to element(s) 0	
 0x8014A250+0x7C6	2	s16	s16:100	RW	cars[i].slot	slot	rushtherock game/modeldat.h (MODELDAT)	high	ai_steer_target@0x800E398C;anim_state_update@0x8008D93C;car_visuals_update@0x800924F4;camera_race_setup@0x800F8D9C;race_state_update@0x800FBF88 (+38 more) | player slot of the car: race.h CAR_SLOT "s16 player slot (index into records)" | ours: CAR_SLOT (race/race.h:90) | "s16 player slot (index into records)" | decomp field .idx | absolute accesses to element(s) 0 | via param car,param st	
 0x8014A250+0x7C8	2	s16	s16:20	RW	cars[i].in_game	in_game	decomp struct field .in_game (port generator comment)	low	game_reckon_all@0x800D4EF4;blink_resurrecting_cars@0x800CFCA8;set_catchup@0x800DE860;update_game_data@0x800E847C;CheckCameraView@0x800EB90C (+7 more) | other decomp names Vehicle2056.active,.active,Model.in_game	
-0x8014A250+0x7CA	2	s16	s16:21/u16:1	RW	cars[i].s7CA	s7CA	decomp struct field HudRec.s7CA (port generator comment)	low	ai_path_search@0x800E451C;display_list_flush@0x800FB2C8;func_800B08FC@0x800B08FC;car_trail_slot_init@0x800B0A88;ai_path_search@0x800E451C (+6 more) | other decomp names .we_control,Vehicle2056.special,.s7CA	
+0x8014A250+0x7CA	2	s16	s16:21/u16:1	RW	cars[i].s7CA	s7CA	decomp struct field HudRec.s7CA (port generator comment)	low	ai_path_search@0x800E451C;display_list_flush@0x800FB2C8;car_anim_slot_init@0x800B08FC;car_trail_slot_init@0x800B0A88;ai_path_search@0x800E451C (+6 more) | other decomp names .we_control,Vehicle2056.special,.s7CA	
 0x8014A250+0x7CC	1	s8	s8:41/u8:2	RW	cars[i].kind	kind	ours race/race.h:92 (CAR_KIND)	high	ai_steer_target@0x800E398C;anim_state_update@0x8008D93C;car_slots_shuffle_load@0x800BB140;display_list_flush@0x800FB2C8;set_catchup@0x800DE860 (+16 more) | "s8: 2 = human" | decomp field .drone_type	
 0x8014A250+0x7CD	1	s8	s8:3/u8:1	RW	cars[i].tune	tune	decomp struct field .tune (port generator comment)	low	car_model_build@0x800B15B4;race_init@0x800EC2F8;set_options@race/race_init.c | via param car	
 0x8014A250+0x7CE	1	s8	s8:3/u8:1	RW	cars[i].variant	variant	decomp struct field .variant (port generator comment)	low	car_model_build@0x800B15B4;race_init@0x800EC2F8;set_options@race/race_init.c | via param car	
@@ -2815,7 +2815,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8014A250+0x7DE	1	s8	s8:8	W	cars[i].unk_7DE	unk_7DE			ai_steer_target@0x800E398C;ai_steer_target@0x800E398C	
 0x8014A250+0x7DF	1	s8	s8:5	R	cars[i].hide_car	hide_car	decomp struct field .hide_car (port generator comment)	low	entity_process_main@0x8008D120;race_car_tracked@0x800CF604;AnimateDot@0x80109A60;race_car_tracked@0x800CF604;CheckCameraView@0x800EB90C | ours: CAR_F7DF (race/race.h:174) | "s8" | other decomp names Model.hide	
 0x8014A250+0x7E0	2	s16	s16:1	R	cars[i].force	force	decomp struct field Vehicle2056.force (port generator comment)	low	race_car_reset_check@0x800CF69C	
-0x8014A250+0x7E2	2	s16	s16:25/u16:1	RW	cars[i].last_cp	last_cp	ours race/race.h:95 (CAR_LAST_CP)	high	func_800C4078@0x800C4078;init_slot@race/race_init.c;race_distance_update@0x800ECC18;race_init@0x800EC2F8;race_passed_checkpoint@0x800D24C8 | "s16 last checkpoint passed" | via param car	
+0x8014A250+0x7E2	2	s16	s16:25/u16:1	RW	cars[i].last_cp	last_cp	ours race/race.h:95 (CAR_LAST_CP)	high	car_path_point_from_section@0x800C4078;init_slot@race/race_init.c;race_distance_update@0x800ECC18;race_init@0x800EC2F8;race_passed_checkpoint@0x800D24C8 | "s16 last checkpoint passed" | via param car	
 0x8014A250+0x7E4	2	s16	s16:17/u16:2	RW	cars[i].next_cp	next_cp	ours race/race.h:96 (CAR_NEXT_CP)	high	race_check_checkpoints@0x800F8EC8;init_slot@race/race_init.c;race_check_checkpoints@0x800F8EC8;race_distance_update@0x800ECC18;race_init@0x800EC2F8 (+1 more) | "s16 next checkpoint" | decomp field .next_cp | via param car	
 0x8014A250+0x7E6	2	s16	s16:8	RW	cars[i].drone_target	drone_target	decomp struct field .drone_target (port generator comment)	low	init_slot@race/race_init.c;race_drone_catchup@0x800F93A0;race_init@0x800EC2F8;steer@race/drone_catchup.c	
 0x8014A250+0x7E8	1	s8	s8:24/u8:1	RW	cars[i].laps	laps	rushtherock game/modeldat.h (CAR_DATA)	medium	race_state_update@0x800FBF88;race_rank_update@0x800D1AB0;race_all_finished_check@0x800E7DD0;hud_finish_panel_anim@0x80105EA8;hud_lap_counter_anim@0x80107EDC (+6 more) | laps completed: race.h CAR_LAPS "s8 laps completed" (docs/043; HUD shows it +1); the arcade field sits in CAR_DATA, the N64 one in the car struct | ours: CAR_LAPS (race/race.h:97) | "s8 laps completed" | decomp field .side | via param car	
@@ -2836,13 +2836,13 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80150B60	4	s32	s32:6/u32:1	RW	unk_80150B60	unk_80150B60			results_sort@0x800F7F3C;hud_finish_panel_anim@0x80105EA8	
 0x80150B64	4	s32	s32:1	W	unk_80150B64	unk_80150B64			camera_lerp_position@0x800BB834	
 0x80150B68+0x0	1	s8	s8:4	RW	arr_80150B68[i].unk_0	unk_0			results_sort@0x800F7F3C;graphics_chunk@0x800F497C | array 0x80150B68 stride 0x1	
-0x80150B70+0x24	4	f32	f32:2	R	cameras[i].pos	pos	decomp struct field .pos (port generator comment)	low	func_800AFB30@0x800AFB30 | array 0x80150B70 stride 0x4 (ours track/track_render.h:24 (TRK_CAMERAS))	
+0x80150B70+0x24	4	f32	f32:2	R	cameras[i].pos	pos	decomp struct field .pos (port generator comment)	low	skid_mark_alloc@0x800AFB30 | array 0x80150B70 stride 0x4 (ours track/track_render.h:24 (TRK_CAMERAS))	
 0x80150B70+0x0	1	s8	s8:6	RW	views[i].unk_0	unk_0			Effects_UpdateEmitters@0x800B811C;ui_frame_draw@0x800A04C4;b_80391650_status_icons@battle/src/battle_hud2.c;b_80391864_weapon_icons@battle/src/battle_hud2.c;b_80391B00_battle_icons@battle/src/battle_hud2.c (+32 more) | decomp array name gEffectEmittersArray | decomp global gEffectEmittersArray at 0x80150B70 is element 0 of this array | docs docs/037,docs/065,docs/080,docs/088 | absolute accesses to element(s) 0,1,4,6	
 0x80150B70+0x8	0	(address passed)			views[i].unk_8	unk_8			results_flow_update@0x800F5F90 | absolute accesses to element(s) 4	
 0x80150B70+0xC	4	f32	f32:3/u8:2	RW	views[i].rot[3]	rot[3]	decomp struct field .rot[3] (port generator comment)	low	fe_cir_unl_progress@0x8039B120;render_view@0x8009F058;main_menu_render@0x800DEC8C;unl_circuit_progress@0x8039B120 | decomp global gSoundIndexCurrent at 0x80150B7C is element 0 of this array | absolute accesses to element(s) 4	union? f32/u8
 0x80150B70+0xD	1	u8	u8:2	W	views[i].unk_D	unk_D			fe_cir_unl_progress@0x8039B120;unl_circuit_progress@0x8039B120 | absolute accesses to element(s) 4	overlaps previous field
 0x80150B70+0x10	4	f32	f32:3	R	views[i].rot[4]	rot[4]	decomp struct field .rot[4] (port generator comment)	low	render_view@0x8009F058 | decomp global gSoundBufferTemp at 0x80150B80 is element 0 of this array	
-0x80150B70+0x14	4	u32	f32:3/s8:5/u32:8	RW	views[i].rot[5]	rot[5]	decomp struct field .rot[5] (port generator comment)	low	race_state_update@0x800FBF88;engine_sound_update@0x800B2DF8;render_view@0x8009F058;func_800AB7D0@0x800AB7D0;set_catchup@0x800DE860 (+2 more) | absolute accesses to element(s) 5,6	union? f32/s8/u32
+0x80150B70+0x14	4	u32	f32:3/s8:5/u32:8	RW	views[i].rot[5]	rot[5]	decomp struct field .rot[5] (port generator comment)	low	race_state_update@0x800FBF88;engine_sound_update@0x800B2DF8;render_view@0x8009F058;sound_node_state_assign@0x800AB7D0;set_catchup@0x800DE860 (+2 more) | absolute accesses to element(s) 5,6	union? f32/s8/u32
 0x80150B70+0x18	4	f32	f32:3	R	views[i].rot[6]	rot[6]	decomp struct field .rot[6] (port generator comment)	low	render_view@0x8009F058;pad_init@0x800E7710;main_menu_render@0x800DEC8C | absolute accesses to element(s) 6	
 0x80150B70+0x1C	4	f32	f32:3	R	views[i].rot[7]	rot[7]	decomp struct field .rot[7] (port generator comment)	low	render_view@0x8009F058 | decomp global gSoundsEnabled at 0x80150B8C is element 0 of this array	
 0x80150B70+0x20	4	f32	f32:3	R	views[i].rot[8]	rot[8]	decomp struct field .rot[8] (port generator comment)	low	render_view@0x8009F058;results_flow_update@0x800F5F90 | decomp global gWhichEngine at 0x80150B90 is element 0 of this array | absolute accesses to element(s) 5	
@@ -2854,7 +2854,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80150B70+0x2C	4	f32	f32:25	RW	views[i].pos[2]	pos[2]	decomp struct field .pos[2] (port generator comment)	low	Effects_UpdateEmitters@0x800B811C;audio_doppler_full@0x800B61FC;eye_rel@track/track_render.c;scene_mtx_instance@0x8009D45C;scene_mtx_far@0x8009D708 (+15 more) | via param cam	
 0x80150B70+0x30	0	(address passed)			views[i].unk_30	unk_30			Effects_UpdateEmitters@0x800B811C;audio_doppler_full@0x800B61FC;rf_car_quad@0x8008C884 | decomp global gEngineVolume at 0x80150BA0 is element 0 of this array	
 0x80150B70+0x34	4	f32	f32:2	RW	views[i].unk_34	unk_34			Effects_UpdateEmitters@0x800B811C | decomp global gEngineStateVar at 0x80150BA4 is element 0 of this array	
-0x80150B70+0x38	4	u32	f32:2/s32:1/u32:8	RW	views[i].unk_38	unk_38			Effects_UpdateEmitters@0x800B811C;camera_blend_between@0x800BEE2C;engine_sound_update@0x800B2DF8;movcoll_body_set@0x800AB750;func_800AB7D0@0x800AB7D0 (+1 more) | decomp global gEngineOn at 0x80150BA8 is element 0 of this array | absolute accesses to element(s) 6	union? f32/s32/u32
+0x80150B70+0x38	4	u32	f32:2/s32:1/u32:8	RW	views[i].unk_38	unk_38			Effects_UpdateEmitters@0x800B811C;camera_blend_between@0x800BEE2C;engine_sound_update@0x800B2DF8;movcoll_body_set@0x800AB750;sound_node_state_assign@0x800AB7D0 (+1 more) | decomp global gEngineOn at 0x80150BA8 is element 0 of this array | absolute accesses to element(s) 6	union? f32/s32/u32
 0x80150B70+0x3C	4	f32	f32:2	RW	views[i].unk_3C	unk_3C			Effects_UpdateEmitters@0x800B811C	
 0x80150B70+0x40	0	(address passed)			views[i].unk_40	unk_40			fe_records_p12@0x803AAF0C;results_flow_update@0x800F5F90 | decomp global gTireSquealHandles at 0x80150BB0 is element 0 of this array | absolute accesses to element(s) 6	
 0x80150B70+0x48	4	f32	f32:2	RW	views[i].unk_48	unk_48			Effects_UpdateEmitters@0x800B811C	
@@ -2874,7 +2874,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80150B70+0x7D	1	u8	s8:2/u8:2	RW	views[i].unk_7D	unk_7D			fe_cir_unl_progress@0x8039B120;net_state_validate@0x800F2A28;unl_circuit_progress@0x8039B120;unl_recompute@0x800F2A28 | absolute accesses to element(s) 6	overlaps previous field
 0x80150B70+0x7E	1	u8	s8:2/u8:2	RW	views[i].unk_7E	unk_7E			fe_cir_unl_progress@0x8039B120;net_state_validate@0x800F2A28;unl_circuit_progress@0x8039B120;unl_recompute@0x800F2A28 | absolute accesses to element(s) 6	overlaps previous field
 0x80150B70+0x7F	1	s8	s8:4/u8:2	RW	views[i].unk_7F	unk_7F			fe_cir_unl_progress@0x8039B120;net_state_validate@0x800F2A28;unl_circuit_progress@0x8039B120;unl_recompute@0x800F2A28 | absolute accesses to element(s) 6	overlaps previous field
-0x80150B70+0x80	4	s32	f32:8/s32:11	RW	views[i].unk_80	unk_80			camera_blend_between@0x800BEE2C;engine_sound_update@0x800B2DF8;func_800AB7D0@0x800AB7D0;View3Cam@0x800EA3F4;vector_copy_scale@0x8008B474 | decomp global gWindNoiseHandle at 0x80150BF0 is element 0 of this array | absolute accesses to element(s) 6 | via param b	union? f32/s32
+0x80150B70+0x80	4	s32	f32:8/s32:11	RW	views[i].unk_80	unk_80			camera_blend_between@0x800BEE2C;engine_sound_update@0x800B2DF8;sound_node_state_assign@0x800AB7D0;View3Cam@0x800EA3F4;vector_copy_scale@0x8008B474 | decomp global gWindNoiseHandle at 0x80150BF0 is element 0 of this array | absolute accesses to element(s) 6 | via param b	union? f32/s32
 0x80150B70+0x84	4	f32	f32:8	RW	views[i].v84	v84	decomp struct field Fx.v84 (port generator comment)	low	steady_move_cam@0x800E95DC;View3Cam@0x800EA3F4;CheckCameraView@0x800EB90C;pad_camera@race/player_update.c;race_frame_update@0x800FA9B4 (+2 more) | other decomp names C97Camera.position | decomp global gWindNoisePitch at 0x80150BF4 is element 0 of this array | via param cam	
 0x80150B70+0x84	4	f32	f32:6	RW	views[i].position[j]	position	decomp struct field .position (port generator comment)	low	cam_view_follow@0x800E8D50;DeathCam@0x800EA108 | other decomp names Fx.v84 | decomp global gWindNoisePitch at 0x80150BF4 is element 0 of this array	overlaps previous field
 0x80150B70+0x88	4	f32	f32:10	RW	views[i].v84[1]	v84[1]	decomp struct field Fx.v84[1] (port generator comment)	low	records_tables_clear@0x800C9404;steady_move_cam@0x800E95DC;View3Cam@0x800EA3F4;CheckCameraView@0x800EB90C;pad_camera@race/player_update.c (+3 more) | other decomp names C97Camera.position[1] | decomp global gWindNoiseVolume at 0x80150BF8 is element 0 of this array | absolute accesses to element(s) 6 | via param cam	
@@ -2920,7 +2920,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80150E88+0x1	1	u8	s8:1/u8:1	W	circuits[i].unk_1	unk_1			net_state_validate@0x800F2A28;unl_recompute@0x800F2A28 | array 0x80150E88 stride 0x4 (ours unlocks/unlocks.h:26 (UNL_CIRCUITS))	
 0x80150E88+0x2	1	u8	s8:2/u8:2	W	circuits[i].unk_2	unk_2			net_state_validate@0x800F2A28;unl_recompute@0x800F2A28 | array 0x80150E88 stride 0x4 (ours unlocks/unlocks.h:26 (UNL_CIRCUITS))	
 0x80150E88+0x3	1	u8	s8:2/u8:2	W	circuits[i].unk_3	unk_3			net_state_validate@0x800F2A28;unl_recompute@0x800F2A28 | array 0x80150E88 stride 0x4 (ours unlocks/unlocks.h:26 (UNL_CIRCUITS))	
-0x80150E98+0x0	4	u32	u32:17	RW	arr_80150E98[i].unk_0	unk_0			engine_sound_update@0x800B2DF8;func_800AB7D0@0x800AB7D0 | array 0x80150E98 stride 0x4	
+0x80150E98+0x0	4	u32	u32:17	RW	arr_80150E98[i].unk_0	unk_0			engine_sound_update@0x800B2DF8;sound_node_state_assign@0x800AB7D0 | array 0x80150E98 stride 0x4	
 0x80150EB8+0x0	1	u8	s8:1/u8:1	W	trans[i].unk_0	unk_0			net_state_validate@0x800F2A28;results_flow_update@0x800F5F90;unl_diff_new@0x800F6234;unl_recompute@0x800F2A28;unlocks_msg_draw@frontend/fe10_ptu.c | array 0x80150EB8 stride 0x8 (ours unlocks/unlocks.h:27 (UNL_TRANS)) | docs docs/054	
 0x80150EB8+0x0	1	s8	s8:4/u8:1	RW	trans[i].unk_0[j]	unk_0			unl_trans_unlocked@0x800F75EC;net_state_validate@0x800F2A28;unl_recompute@0x800F2A28;unl_trans_unlocked@0x800F75D0 | array 0x80150EB8 stride 0x8 (ours unlocks/unlocks.h:27 (UNL_TRANS)) | docs docs/054	overlaps previous field
 0x80150EB8+0x1	1	u8	s8:1/u8:1	W	trans[i].unk_1	unk_1			net_state_validate@0x800F2A28;unl_recompute@0x800F2A28 | array 0x80150EB8 stride 0x8 (ours unlocks/unlocks.h:27 (UNL_TRANS))	
@@ -2978,7 +2978,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80151410+0x12	2	u16	u16:2	RW	arr_80151410[i].unk_12	unk_12			stats_totals_accumulate@0x800F769C | array 0x80151410 stride 0x40	
 0x80151410+0x14	4	u32	u32:2	RW	arr_80151410[i].unk_14[j]	unk_14			stats_totals_accumulate@0x800F769C | array 0x80151410 stride 0x40	
 0x80151410+0x3C	2	u16	u16:2	RW	arr_80151410[i].unk_3C	unk_3C			stats_totals_accumulate@0x800F769C | array 0x80151410 stride 0x40	
-0x80151510+0x0	4	f32	f32:1	W	arr_80151510[i].unk_0	unk_0			func_800FAEE4@0x800FAEE4 | array 0x80151510 stride 0x4	
+0x80151510+0x0	4	f32	f32:1	W	arr_80151510[i].unk_0	unk_0			view_float_tables_reset@0x800FAEE4 | array 0x80151510 stride 0x4	
 0x80151528+0x0	4	s32	s32:1/u32:1	RW	arr_80151528[i].w	w	decomp struct field .w (port generator comment)	low	b_8010C974_bomb@battle/src/battle_main2.c;camera_lerp_position@0x800BB834;records_tables_clear@0x800C9404 | array 0x80151528 stride 0x14 | absolute accesses to element(s) 4	
 0x80151528+0x0	4	u32	u32:1	R	arr_80151528[i].unk_0[j]	unk_0			b_8010C974_bomb@battle/src/battle_main2.c | array 0x80151528 stride 0x14	overlaps previous field
 0x80151528+0x4	4	s32	s32:1/u32:1	RW	arr_80151528[i].w[1]	w[1]	decomp struct field .w[1] (port generator comment)	low	b_8010C974_bomb@battle/src/battle_main2.c;camera_lerp_position@0x800BB834 | array 0x80151528 stride 0x14	
@@ -2989,7 +2989,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80151578+0x6	2	u16	u16:2	RW	arr_80151578[i].unk_6	unk_6			stats_totals_accumulate@0x800F769C | array 0x80151578 stride 0xC	
 0x80151578+0x8	2	u16	u16:2	RW	arr_80151578[i].unk_8	unk_8			stats_totals_accumulate@0x800F769C | array 0x80151578 stride 0xC	
 0x80151578+0xA	2	u16	u16:2	RW	arr_80151578[i].unk_A	unk_A			stats_totals_accumulate@0x800F769C | array 0x80151578 stride 0xC	
-0x801515D8+0x0	4	f32	f32:1	W	arr_801515D8[i].unk_0	unk_0			func_800FAEE4@0x800FAEE4 | array 0x801515D8 stride 0x4	
+0x801515D8+0x0	4	f32	f32:1	W	arr_801515D8[i].unk_0	unk_0			view_float_tables_reset@0x800FAEE4 | array 0x801515D8 stride 0x4	
 0x801515F0	4	s32	s32:5	RW	unk_801515F0	unk_801515F0			camera_lerp_position@0x800BB834;transmission_ratio_get@0x800ABCC8	
 0x801515F8	0	(address passed)			unk_801515F8	unk_801515F8			records_tables_clear@0x800C9404	
 0x801515F8+0x4	4	f32	f32:3	RW	arr_801515F8[i].minimum	minimum	decomp struct field StatsD.minimum (port generator comment)	low	stats_totals_accumulate@0x800F769C | array 0x801515F8 stride 0x18	
@@ -3047,7 +3047,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80151AE8+0x0	4	u32	s32:10/u32:15	RW	arr_80151AE8[i].first	first	decomp struct field .first (port generator comment)	low	b_8038E114_weapons_update@battle/src/battle_update.c;crash_effect_spawn@0x8008EA10;frame_addr3@battle/src/battle_hud3.c;frame_addr@0x8012E700;poly_record_set@0x8008C074 (+10 more) | array 0x80151AE8 stride 0x8 | other decomp names .tex,Tab.ptr,NameTable.base	
 0x80151AE8+0x4	4	s32	s32:1/u32:1	R	arr_80151AE8[i].count	count	decomp struct field Tab.count (port generator comment)	low	res_slot_fixup@0x80096CA8;MBOX_FindTexture_Err@0x800B24EC | array 0x80151AE8 stride 0x8 | other decomp names NameTable.count	
 0x80151CE8	2	s16	s16:7	RW	cp_hdr	cp_hdr	ours race/race.h:41 (RACE_CP_HDR)	high	audio_dsp_process@0x800BADE0;physics_response@0x800B93A8 | "checkpoint track header (s16 fields)" | also named AI_ROWS,G_CPH,G_ROUTE,SECT | docs docs/043,docs/080,docs/088	
-0x80151CE8+0x30	2	s16	s16:9	R	cp_hdr[i].path[4]	path[4]	decomp struct field Region.path[4] (port generator comment)	low	func_800C4078@0x800C4078;path_nearest_point_set@0x800C4CF8;race_respawn_place@0x800D3B28;race_respawn_place@0x800D3B28 | array 0x80151CE8 stride 0x52 (ours race/race.h:41 (RACE_CP_HDR))	
+0x80151CE8+0x30	2	s16	s16:9	R	cp_hdr[i].path[4]	path[4]	decomp struct field Region.path[4] (port generator comment)	low	car_path_point_from_section@0x800C4078;path_nearest_point_set@0x800C4CF8;race_respawn_place@0x800D3B28;race_respawn_place@0x800D3B28 | array 0x80151CE8 stride 0x52 (ours race/race.h:41 (RACE_CP_HDR))	
 0x80151CEA	2	s16	s16:47	RW	unk_80151CEA	unk_80151CEA			ai_path_nearest@0x800E4300;race_road_length@0x800BA00C;audio_dsp_process@0x800BADE0;audio_mixer_main@0x800BA7C4;camera_follow_path@0x800C46D0 (+18 more)	
 0x80151CEC	2	s16	s16:24	RW	unk_80151CEC	unk_80151CEC			audio_dsp_process@0x800BADE0;audio_mixer_main@0x800BA7C4;AnimateFlag@0x80109F54;physics_response@0x800B93A8;race_distance_update@0x800ECC18 (+3 more) | docs docs/080	
 0x80151CEE	2	s16	s16:13	RW	unk_80151CEE	unk_80151CEE			audio_dsp_process@0x800BADE0;race_record_init@0x800EC270;physics_response@0x800B93A8;race_passed_checkpoint@0x800D24C8;race_record_init@0x800EC270	
@@ -3073,11 +3073,11 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80152015	1	s8	s8:5/u8:1	RW	final_lap	final_lap	ours race/race.h:60 (RACE_G_FINAL_LAP)	high	race_drone_catchup@0x800F93A0;race_init@0x800EC2F8;race_passed_checkpoint@0x800D24C8;steer@race/drone_catchup.c | "s8 "final lap" flag" | also named G_LASTHUMAN	
 0x80152018	4	f32	f32:11	RW	lead_time	lead_time	ours race/race.h:61 (RACE_G_LEAD_TIME)	high	race_check_checkpoints@0x800F8EC8;race_go_reset@0x800FBE60;race_check_checkpoints@0x800F8EC8;race_go_reset@0x800FBE60 | "f32 clock when "1st place" was called"	
 0x8015201C	4	u32	s32:1/u32:15	RW	g_verts	g_verts	ours track/track_collision.h:29 (TRK_G_VERTS)	high	movcoll_rotate@0x800BF838;road_tables_init@0x800AB638;movcoll_translate@0x800C0294;trk_poly_test@0x800C3AD0;input_process_controller@0x800AD734 (+3 more) | also named FC_VERTS | docs docs/044	
-0x80152020	1	s8	s8:1	W	unk_80152020	unk_80152020			ghost_entries_drop@0x80094C28;func_800A44E8@0x800A44E8;pak_note_scan@0x800C813C;ghost_record_save_port@frontend/fe10_ptpak.c | docs docs/122 | via param-extra list	
-0x80152021	1	s8	s8:1	W	unk_80152021	unk_80152021			func_800A44E8@0x800A44E8 | via param-extra list	
-0x80152024	4	s32	s32:1	W	unk_80152024	unk_80152024			func_800A370C@0x800A370C | via param-extra list	
+0x80152020	1	s8	s8:1	W	unk_80152020	unk_80152020			ghost_entries_drop@0x80094C28;list_head_init@0x800A44E8;pak_note_scan@0x800C813C;ghost_record_save_port@frontend/fe10_ptpak.c | docs docs/122 | via param-extra list	
+0x80152021	1	s8	s8:1	W	unk_80152021	unk_80152021			list_head_init@0x800A44E8 | via param-extra list	
+0x80152024	4	s32	s32:1	W	unk_80152024	unk_80152024			list_head_clear@0x800A370C | via param-extra list	
 0x80152028	4	u32	s32:2/u32:15	RW	head_152028	head_152028	ours frontend/fe10_carfns1.c:124 (HEAD)	medium	ghost_entries_drop@0x80094C28;fe_car_ghost_next@0x8039E200;fe_car_ghosts@0x803A0498;fe_car_screen@0x803A1EAC;fe_pak_draw_ctrls@0x803A7620 (+5 more) | docs docs/116,docs/122 | via param-extra list	name shared with another address
-0x8015202C	4	u32	s32:1/u32:1	RW	unk_8015202C	unk_8015202C			fe_car_ghost_next@0x8039E200;func_800A370C@0x800A370C | via param-extra list	
+0x8015202C	4	u32	s32:1/u32:1	RW	unk_8015202C	unk_8015202C			fe_car_ghost_next@0x8039E200;list_head_clear@0x800A370C | via param-extra list	
 0x80152030	1	s8	s8:17	RW	diff	diff	ours race/drone_catchup.c:47 (G_DIFF)	medium	fe_td_venue_box@0x803AE63C;options_defaults_init@0x800DE45C;set_catchup@0x800DE860;init_state_begin@0x800C9BE0;race_drone_catchup@0x800F93A0 (+1 more) | docs docs/122	
 0x80152031	1	s8	s8:6/u8:3	RW	lead_flag	lead_flag	ours race/race.h:62 (RACE_G_LEAD_FLAG)	high	race_check_checkpoints@0x800F8EC8;race_go_reset@0x800FBE60;race_check_checkpoints@0x800F8EC8;race_go_reset@0x800FBE60 | "s8"	
 0x80152032	2	s16	s16:12	RW	unk_80152032	unk_80152032			Effects_UpdateEmitters@0x800B811C;audio_doppler_full@0x800B61FC;car_engine_sound_update@0x800E0050;race_countdown@0x800FBF2C;race_countdown@0x800FBF2C | docs docs/066	
@@ -3161,7 +3161,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8015273C	4	f32	f32:4	RW	unk_8015273C	unk_8015273C			options_menu_anim@0x800DA2C0	
 0x80152740	4	f32	f32:3	RW	unk_80152740	unk_80152740			options_menu_anim@0x800DA2C0	
 0x80152744	1	s8	s8:54/u8:7	RW	num_cars	num_cars	ours race/race.h:51 (RACE_G_NUM_CARS)	high	ai_steer_target@0x800E398C;battle_results_draw@frontend/fe10_ptend.c;camera_race_setup@0x800F8D9C;race_state_update@0x800FBF88;attract_demo_race@0x800FCDF8 (+23 more) | "s8 cars in race" | also named AI_NCARS,G_NCARS | docs docs/043,docs/059,docs/061,docs/105	
-0x80152748	4	f32	f32:26	RW	clock	clock	ours audio/audio_thread.c:23 (CLOCK)	high	audio_thread_main@0x8008AA40;func_80095198@0x80095198;func_80095CE8@0x80095CE8;func_800986DC@0x800986DC;sound_emitter_schedule@0x800988D8 (+3 more) | "f32 clock, wraps at 14400" | docs docs/046,docs/063,docs/088	
+0x80152748	4	f32	f32:26	RW	clock	clock	ours audio/audio_thread.c:23 (CLOCK)	high	audio_thread_main@0x8008AA40;clock_deadline_passed@0x80095198;func_80095CE8@0x80095CE8;clock_elapsed_scaled@0x800986DC;sound_emitter_schedule@0x800988D8 (+3 more) | "f32 clock, wraps at 14400" | docs docs/046,docs/063,docs/088	
 0x8015274C	2	s16	s16:12/u16:2	RW	ai_count	ai_count	ours race/sim_step.c:69 (G_AI_COUNT)	high	display_list_flush@0x800FB2C8;update_model@0x800E56F8;munge_gLink_data@0x800EC914;order_push@wave2/world/overrides/display_list_flush.c;race_init@0x800EC2F8 (+1 more) | "s16" | docs docs/064,docs/101	
 0x80152750	0	(address passed)			unk_80152750	unk_80152750			audio_init@0x800A5D34;sync_acquire_menu@0x8010FBB4 | docs docs/063	
 0x80152768	4	s16	s16:7/s32:3/u16:2	RW	rr_count	rr_count	ours ai/ai_path_search.c:36 (RR_COUNT)	medium	ai_path_search@0x800E451C;display_list_flush@0x800FB2C8;ai_path_search@0x800E451C;munge_gLink_data@0x800EC914;order_push@wave2/world/overrides/display_list_flush.c | docs docs/067	union? s16/s32/u16
@@ -3171,10 +3171,10 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x801527A0	0	(address passed)			unk_801527A0	unk_801527A0			heap_system_init@0x800E7D0C	
 0x801527A4	2	u16	u16:3	R	unk_801527A4	unk_801527A4			audio_effect_apply@0x800BAAA0;track_bounds_compute@0x800B9740	
 0x801527A8	0	(address passed)			unk_801527A8	unk_801527A8			audio_thread_main@0x8008AA40	
-0x801527C8	4	s32	s32:16/u32:14	RW	unk_801527C8	unk_801527C8			heap_find@0x80095F8C;func_80097468@0x80097468;func_800A51D8@0x800A51D8;func_800E7C2C@0x800E7C2C;func_800E7D04@0x800E7D04 (+2 more)	
+0x801527C8	4	s32	s32:16/u32:14	RW	unk_801527C8	unk_801527C8			heap_find@0x80095F8C;heap_resolve_arg@0x80097468;heap_resolve_arg_compact@0x800A51D8;func_800E7C2C@0x800E7C2C;heap_region_init@0x800E7D04 (+2 more)	
 0x801527D0+0x0	2	s16	s16:1	W	arr_801527D0[i].unk_0	unk_0			audio_effect_apply@0x800BAAA0 | array 0x801527D0 stride 0x2	
 0x801527D8+0x0	2	s16	s16:5/u16:1	RW	rr_list[i].unk_0	unk_0			ai_path_search@0x800E451C;ai_path_search@0x800E451C;munge_gLink_data@0x800EC914;order_push@wave2/world/overrides/display_list_flush.c | array 0x801527D8 stride 0x2 (ours ai/ai_path_search.c:35 (RR_LIST))	
-0x801527E4	0	(address passed)			unk_801527E4	unk_801527E4			pak_note_delete@0x800A2680;bsp_pad_read@boot/boot_spine.c;pak_note_load@0x800A2990;func_8008A6FC@0x8008A6FC;maxpath_zero_controls@frontend/fe10_ptpak.c (+5 more)	
+0x801527E4	0	(address passed)			unk_801527E4	unk_801527E4			pak_note_delete@0x800A2680;bsp_pad_read@boot/boot_spine.c;pak_note_load@0x800A2990;pak_lock_init@0x8008A6FC;maxpath_zero_controls@frontend/fe10_ptpak.c (+5 more)	
 0x801527E8+0x0	4	f32	f32:4	RW	prev_dot[i].unk_0	unk_0			race_check_checkpoints@0x800F8EC8;race_check_checkpoints@0x800F8EC8 | array 0x801527E8 stride 0x4 (ours race/race.h:45 (RACE_PREV_DOT))	
 0x80152800	4	f32	f32:6	RW	lap1_length	lap1_length	ours race/race.h:168 (RACE_G_LAP1_LENGTH)	high	audio_mixer_main@0x800BA7C4;race_distance_update@0x800ECC18 | "f32 first-lap distance" | docs docs/043	
 0x80152808+0x0	2	s16	s16:3/u16:1	RW	ai_list[i].unk_0	unk_0			update_model@0x800E56F8;munge_gLink_data@0x800EC914;order_push@wave2/world/overrides/display_list_flush.c;race_sim_step@0x800E6AF8 | array 0x80152808 stride 0x2 (ours race/sim_step.c:68 (G_AI_LIST)) | docs docs/064,docs/101	
@@ -3203,10 +3203,10 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80152818+0x48	4	f32	f32:9	R	game_car[i].matrix[7]	matrix[7]	decomp struct field Player.matrix[7] (port generator comment)	low	b_8038E114_weapons_update@battle/src/battle_update.c;b_8038FCE0_battle_frame@battle/src/battle_update.c;crash_effect_spawn@0x8008EA10;hud_render@0x800CADA4	
 0x80152818+0x4C	4	f32	f32:9	R	game_car[i].matrix[8]	matrix[8]	decomp struct field Player.matrix[8] (port generator comment)	low	b_8038E114_weapons_update@battle/src/battle_update.c;b_8038FCE0_battle_frame@battle/src/battle_update.c;crash_effect_spawn@0x8008EA10;hud_render@0x800CADA4	
 0x80152818+0x50	0	(address passed)			game_car[i].unk_50	unk_50			update_game_data@0x800E847C;race_frame_players@0x800EC0DC;CheckCameraView@0x800EB90C | absolute accesses to element(s) 1	
-0x80152818+0x74	4	f32	f32:14	RW	game_car[i].wheelPos[j]	wheelPos	decomp struct field .wheelPos (port generator comment)	low	crash_effect_spawn@0x8008EA10;entity_process_main@0x8008D120;car_wheel_fx_spawn@0x8008E408;skid_quad_init@0x800AF8C0;func_800AFD54@0x800AFD54 (+2 more) | other decomp names Car.wheel,CarData.dr_tirepos,.dr_tirepos	
+0x80152818+0x74	4	f32	f32:14	RW	game_car[i].wheelPos[j]	wheelPos	decomp struct field .wheelPos (port generator comment)	low	crash_effect_spawn@0x8008EA10;entity_process_main@0x8008D120;car_wheel_fx_spawn@0x8008E408;skid_quad_init@0x800AF8C0;skid_tire_update@0x800AFD54 (+2 more) | other decomp names Car.wheel,CarData.dr_tirepos,.dr_tirepos	
 0x80152818+0x74	4	f32	f32:3	R	game_car[i].wheelPos[j]	wheelPos	decomp struct field .wheelPos (port generator comment)	low	skid_quad_init@0x800AF8C0	overlaps previous field
-0x80152818+0x78	4	f32	f32:14	RW	game_car[i].wheelPos[1][j]	wheelPos[1]	decomp struct field .wheelPos[1] (port generator comment)	low	crash_effect_spawn@0x8008EA10;entity_process_main@0x8008D120;car_wheel_fx_spawn@0x8008E408;skid_quad_init@0x800AF8C0;func_800AFD54@0x800AFD54 (+2 more) | other decomp names Car.wheel[1],CarData.dr_tirepos[1],.dr_tirepos[1]	
-0x80152818+0x7C	4	f32	f32:14	RW	game_car[i].wheelPos[2][j]	wheelPos[2]	decomp struct field .wheelPos[2] (port generator comment)	low	crash_effect_spawn@0x8008EA10;entity_process_main@0x8008D120;car_wheel_fx_spawn@0x8008E408;skid_quad_init@0x800AF8C0;func_800AFD54@0x800AFD54 (+2 more) | other decomp names Car.wheel[2],CarData.dr_tirepos[2],.dr_tirepos[2] | decomp global gCarMass at 0x80152894 is element 0 of this array	
+0x80152818+0x78	4	f32	f32:14	RW	game_car[i].wheelPos[1][j]	wheelPos[1]	decomp struct field .wheelPos[1] (port generator comment)	low	crash_effect_spawn@0x8008EA10;entity_process_main@0x8008D120;car_wheel_fx_spawn@0x8008E408;skid_quad_init@0x800AF8C0;skid_tire_update@0x800AFD54 (+2 more) | other decomp names Car.wheel[1],CarData.dr_tirepos[1],.dr_tirepos[1]	
+0x80152818+0x7C	4	f32	f32:14	RW	game_car[i].wheelPos[2][j]	wheelPos[2]	decomp struct field .wheelPos[2] (port generator comment)	low	crash_effect_spawn@0x8008EA10;entity_process_main@0x8008D120;car_wheel_fx_spawn@0x8008E408;skid_quad_init@0x800AF8C0;skid_tire_update@0x800AFD54 (+2 more) | other decomp names Car.wheel[2],CarData.dr_tirepos[2],.dr_tirepos[2] | decomp global gCarMass at 0x80152894 is element 0 of this array	
 0x80152818+0x88	0	(address passed)			game_car[i].unk_88	unk_88			dma_thread_main@0x8008AC74 | absolute accesses to element(s) 6	
 0x80152818+0xA0	2	s16	s16:8/u16:1	RW	game_car[i].unk_A0	unk_A0			display_list_flush@0x800FB2C8;update_model@0x800E56F8;race_init@0x800EC2F8;race_sim_step@0x800E6AF8 | decomp global gTireForce at 0x801528B8 is element 0 of this array | absolute accesses to element(s) 6	
 0x80152818+0xA4	4	f32	f32:13	RW	game_car[i].V	V	decomp struct field CarData.V (port generator comment)	low	update_game_data@0x800E847C;physics_velocity_integrate_a@0x8008B69C	
@@ -3250,35 +3250,35 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80152818+0x10C	4	f32	f32:5	RW	game_car[i].unk_10C	unk_10C			crash_wreck_timer@0x800D138C;crash_wreck_timer@0x800D138C	
 0x80152818+0x118	4	f32	f32:4/s16:1	RW	game_car[i].snd[2]	snd[2]	decomp struct field CarS.snd[2] (port generator comment)	low	audio_frame_update@0x800B0C48;text_style_defaults@0x800B6748;text_draw_string@0x800B6BEC | absolute accesses to element(s) 6	union? f32/s16
 0x80152818+0x124	4	u32	u32:1	W	game_car[i].snd[5]	snd[5]	decomp struct field CarS.snd[5] (port generator comment)	low	audio_frame_update@0x800B0C48	
-0x80152818+0x128	2	s16	s16:4	RW	game_car[i].unk_128	unk_128			func_800B9284@0x800B9284;car_place_on_path@0x800C4F68 | absolute accesses to element(s) 7	
-0x80152818+0x12C	2	s16	s16:1	W	game_car[i].slot	slot	decomp struct field .slot (port generator comment)	low	func_800AC8D4@0x800AC8D4	
-0x80152818+0x12E	2	s16	s16:1	W	game_car[i].slot[1]	slot[1]	decomp struct field .slot[1] (port generator comment)	low	func_800AC8D4@0x800AC8D4	
-0x80152818+0x130	2	s16	s16:1	W	game_car[i].slot[2]	slot[2]	decomp struct field .slot[2] (port generator comment)	low	func_800AC8D4@0x800AC8D4 | decomp global gTireVelocity at 0x80152948 is element 0 of this array	
-0x80152818+0x13C	4	u32	u32:1	W	game_car[i].slot[4]	slot[4]	decomp struct field .slot[4] (port generator comment)	low	func_800AC8D4@0x800AC8D4	
+0x80152818+0x128	2	s16	s16:4	RW	game_car[i].unk_128	unk_128			track_point_list_advance@0x800B9284;car_place_on_path@0x800C4F68 | absolute accesses to element(s) 7	
+0x80152818+0x12C	2	s16	s16:1	W	game_car[i].slot	slot	decomp struct field .slot (port generator comment)	low	car_part_slots_init@0x800AC8D4	
+0x80152818+0x12E	2	s16	s16:1	W	game_car[i].slot[1]	slot[1]	decomp struct field .slot[1] (port generator comment)	low	car_part_slots_init@0x800AC8D4	
+0x80152818+0x130	2	s16	s16:1	W	game_car[i].slot[2]	slot[2]	decomp struct field .slot[2] (port generator comment)	low	car_part_slots_init@0x800AC8D4 | decomp global gTireVelocity at 0x80152948 is element 0 of this array	
+0x80152818+0x13C	4	u32	u32:1	W	game_car[i].slot[4]	slot[4]	decomp struct field .slot[4] (port generator comment)	low	car_part_slots_init@0x800AC8D4	
 0x80152818+0x140	4	u32	s32:1/u32:2	RW	game_car[i].unk_140	unk_140			hud_finish_panel_anim@0x80105EA8;records_screen@0x800D58CC | absolute accesses to element(s) 7	
-0x80152818+0x144	2	s16	s16:1	W	game_car[i].slot[12]	slot[12]	decomp struct field .slot[12] (port generator comment)	low	func_800AC8D4@0x800AC8D4	
-0x80152818+0x146	2	s16	s16:1	W	game_car[i].slot[13]	slot[13]	decomp struct field .slot[13] (port generator comment)	low	func_800AC8D4@0x800AC8D4	
-0x80152818+0x148	2	s16	s16:1	W	game_car[i].slot[14]	slot[14]	decomp struct field .slot[14] (port generator comment)	low	func_800AC8D4@0x800AC8D4	
-0x80152818+0x154	4	u32	u32:1	W	game_car[i].unk_154	unk_154			func_800AC8D4@0x800AC8D4	
+0x80152818+0x144	2	s16	s16:1	W	game_car[i].slot[12]	slot[12]	decomp struct field .slot[12] (port generator comment)	low	car_part_slots_init@0x800AC8D4	
+0x80152818+0x146	2	s16	s16:1	W	game_car[i].slot[13]	slot[13]	decomp struct field .slot[13] (port generator comment)	low	car_part_slots_init@0x800AC8D4	
+0x80152818+0x148	2	s16	s16:1	W	game_car[i].slot[14]	slot[14]	decomp struct field .slot[14] (port generator comment)	low	car_part_slots_init@0x800AC8D4	
+0x80152818+0x154	4	u32	u32:1	W	game_car[i].unk_154	unk_154			car_part_slots_init@0x800AC8D4	
 0x80152818+0x158	0	(address passed)			game_car[i].unk_158	unk_158			pak_thread_main@0x8008A77C | absolute accesses to element(s) 7	
-0x80152818+0x15C	2	s16	s16:1	W	game_car[i].unk_15C	unk_15C			func_800AC8D4@0x800AC8D4	
-0x80152818+0x15E	2	s16	s16:1	W	game_car[i].unk_15E	unk_15E			func_800AC8D4@0x800AC8D4	
-0x80152818+0x160	2	s16	s16:1	W	game_car[i].unk_160	unk_160			func_800AC8D4@0x800AC8D4 | decomp global gTireAngularVelocity at 0x80152978 is element 0 of this array	
+0x80152818+0x15C	2	s16	s16:1	W	game_car[i].unk_15C	unk_15C			car_part_slots_init@0x800AC8D4	
+0x80152818+0x15E	2	s16	s16:1	W	game_car[i].unk_15E	unk_15E			car_part_slots_init@0x800AC8D4	
+0x80152818+0x160	2	s16	s16:1	W	game_car[i].unk_160	unk_160			car_part_slots_init@0x800AC8D4 | decomp global gTireAngularVelocity at 0x80152978 is element 0 of this array	
 0x80152818+0x168	2	s16	s16:4	RW	game_car[i].unk_168	unk_168			text_style_defaults@0x800B6748;text_draw_string@0x800B6BEC | absolute accesses to element(s) 6	
 0x80152818+0x16A	2	s16	s16:9/u16:2	RW	game_car[i].unk_16A	unk_16A			display_list_flush@0x800FB2C8;munge_gLink_data@0x800EC914;race_check_checkpoints@0x800F8EC8;results_order_build@0x80105B74;race_check_checkpoints@0x800F8EC8 (+3 more) | absolute accesses to element(s) 6	
-0x80152818+0x16C	4	u32	u32:1	W	game_car[i].unk_16C	unk_16C			func_800AC8D4@0x800AC8D4	
+0x80152818+0x16C	4	u32	u32:1	W	game_car[i].unk_16C	unk_16C			car_part_slots_init@0x800AC8D4	
 0x80152818+0x170	4	f32	f32:15	RW	game_car[i].unk_170	unk_170			race_respawn_place@0x800D3B28;race_respawn_place@0x800D3B28;update_resurrecting_car@0x800D000C | decomp global gTireSlipAngle at 0x80152988 is element 0 of this array | absolute accesses to element(s) 7	
-0x80152818+0x174	4	s32	s16:1/s32:5/u32:4	RW	game_car[i].unk_174	unk_174			func_800AC8D4@0x800AC8D4;attract_text_draw@0x8010A53C;skid_mark_render@0x800F0100 | absolute accesses to element(s) 7	union? s16/s32/u32
-0x80152818+0x176	2	s16	s16:1	W	game_car[i].unk_176	unk_176			func_800AC8D4@0x800AC8D4	overlaps previous field
-0x80152818+0x178	2	u16	s16:1/u16:3	RW	game_car[i].unk_178	unk_178			audio_doppler_full@0x800B61FC;func_800AC8D4@0x800AC8D4 | absolute accesses to element(s) 7	
+0x80152818+0x174	4	s32	s16:1/s32:5/u32:4	RW	game_car[i].unk_174	unk_174			car_part_slots_init@0x800AC8D4;attract_text_draw@0x8010A53C;skid_mark_render@0x800F0100 | absolute accesses to element(s) 7	union? s16/s32/u32
+0x80152818+0x176	2	s16	s16:1	W	game_car[i].unk_176	unk_176			car_part_slots_init@0x800AC8D4	overlaps previous field
+0x80152818+0x178	2	u16	s16:1/u16:3	RW	game_car[i].unk_178	unk_178			audio_doppler_full@0x800B61FC;car_part_slots_init@0x800AC8D4 | absolute accesses to element(s) 7	
 0x80152818+0x17C	0	(address passed)			game_car[i].unk_17C	unk_17C			pak_thread_main@0x8008A77C | absolute accesses to element(s) 7	
 0x80152818+0x180	4	s32	s32:2/u32:1	RW	game_car[i].unk_180	unk_180			attract_text_draw@0x8010A53C;skid_mark_render@0x800F0100 | decomp global gTireSlipFlag at 0x80152998 is element 0 of this array | absolute accesses to element(s) 7	
-0x80152818+0x184	4	u16	u16:3/u32:1	RW	game_car[i].unk_184	unk_184			audio_doppler_full@0x800B61FC;func_800AC8D4@0x800AC8D4 | decomp global gTireSlipTorque at 0x8015299C is element 0 of this array | absolute accesses to element(s) 7	union? u16/u32
+0x80152818+0x184	4	u16	u16:3/u32:1	RW	game_car[i].unk_184	unk_184			audio_doppler_full@0x800B61FC;car_part_slots_init@0x800AC8D4 | decomp global gTireSlipTorque at 0x8015299C is element 0 of this array | absolute accesses to element(s) 7	union? u16/u32
 0x80152818+0x188	4	u32	s32:2/u32:6	RW	game_car[i].unk_188	unk_188			attract_text_draw@0x8010A53C;skid_mark_render@0x800F0100 | absolute accesses to element(s) 7	
-0x80152818+0x18C	4	f32	f32:6/s16:1	RW	game_car[i].unk_18C	unk_18C			audio_mixer_main@0x800BA7C4;func_800AC8D4@0x800AC8D4;race_distance_update@0x800ECC18;race_finish_place@0x800D1CE0 | absolute accesses to element(s) 7	union? f32/s16
-0x80152818+0x18E	2	s16	s16:1	W	game_car[i].unk_18E	unk_18E			func_800AC8D4@0x800AC8D4	overlaps previous field
-0x80152818+0x190	4	u32	s16:1/s32:3/u32:5	RW	game_car[i].unk_190	unk_190			func_800AC8D4@0x800AC8D4;attract_text_draw@0x8010A53C;skid_mark_render@0x800F0100 | absolute accesses to element(s) 7	union? s16/s32/u32
-0x80152818+0x19C	4	u32	u32:1	W	game_car[i].unk_19C	unk_19C			func_800AC8D4@0x800AC8D4	
+0x80152818+0x18C	4	f32	f32:6/s16:1	RW	game_car[i].unk_18C	unk_18C			audio_mixer_main@0x800BA7C4;car_part_slots_init@0x800AC8D4;race_distance_update@0x800ECC18;race_finish_place@0x800D1CE0 | absolute accesses to element(s) 7	union? f32/s16
+0x80152818+0x18E	2	s16	s16:1	W	game_car[i].unk_18E	unk_18E			car_part_slots_init@0x800AC8D4	overlaps previous field
+0x80152818+0x190	4	u32	s16:1/s32:3/u32:5	RW	game_car[i].unk_190	unk_190			car_part_slots_init@0x800AC8D4;attract_text_draw@0x8010A53C;skid_mark_render@0x800F0100 | absolute accesses to element(s) 7	union? s16/s32/u32
+0x80152818+0x19C	4	u32	u32:1	W	game_car[i].unk_19C	unk_19C			car_part_slots_init@0x800AC8D4	
 0x80152818+0x1A4	2	s16	s16:1	W	game_car[i].unk_1A4[j]	unk_1A4			audio_frame_update@0x800B0C48 | decomp global gTireSideForce at 0x801529BC is element 0 of this array	
 0x80152818+0x1A6	2	s16	s16:1	W	game_car[i].unk_1A6[j]	unk_1A6			audio_frame_update@0x800B0C48	
 0x80152818+0x1A8	1	s8	s8:13	RW	game_car[i].unk_1A8	unk_1A8			ai_drive@0x800E4B58;ai_throttle_control@physics/ai_driver.c;display_list_flush@0x800FB2C8;options_defaults_init@0x800DE45C;ai_drive@0x800E4B58 (+1 more) | absolute accesses to element(s) 7	
@@ -3300,14 +3300,14 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80152818+0x268	2	s16	s16:1	W	game_car[i].unk_268	unk_268			save_load_data@0x800AF690 | decomp global gSteerWheelDamping at 0x80152A80 is element 0 of this array	
 0x80152818+0x274	4	s32	s32:1	W	game_car[i].unk_274	unk_274			save_load_data@0x800AF690 | decomp global gEngineRPM at 0x80152A8C is element 0 of this array	
 0x80152818+0x27D	1	u8	u8:2	R	game_car[i].unk_27D	unk_27D			circuit_code_pack@0x800F45F8 | absolute accesses to element(s) 7	
-0x80152818+0x296	2	s16	s16:8	RW	game_car[i].unk_296[j]	unk_296			func_800B08FC@0x800B08FC;car_trail_slot_init@0x800B0A88	
+0x80152818+0x296	2	s16	s16:8	RW	game_car[i].unk_296[j]	unk_296			car_anim_slot_init@0x800B08FC;car_trail_slot_init@0x800B0A88	
 0x80152818+0x298	2	s16	s16:2	W	game_car[i].unk_298[j]	unk_298			car_trail_slot_init@0x800B0A88 | decomp global gTransmissionRatio at 0x80152AB0 is element 0 of this array	
 0x80152818+0x29C	4	s32	s32:2/u32:1	RW	game_car[i].side[j]	side	decomp struct field Player952.side (port generator comment)	low	entity_anim_texture@0x80091874;car_trail_slot_init@0x800B0A88 | decomp global gTotalGearRatio at 0x80152AB4 is element 0 of this array	
 0x80152818+0x2A4	4	u32	u32:4	W	game_car[i].unk_2A4[j]	unk_2A4			car_trail_slot_init@0x800B0A88 | decomp global gDriveWheelAngVel at 0x80152ABC is element 0 of this array	
-0x80152818+0x2C6	2	s16	s16:6	RW	game_car[i].unk_2C6[j]	unk_2C6			func_800B08FC@0x800B08FC	
-0x80152818+0x2C8	2	s16	s16:2	W	game_car[i].unk_2C8[j]	unk_2C8			func_800B08FC@0x800B08FC	
-0x80152818+0x2CC	4	s32	s32:2	W	game_car[i].unk_2CC[j]	unk_2CC			func_800B08FC@0x800B08FC | decomp global gDragForce at 0x80152AE4 is element 0 of this array	
-0x80152818+0x2D4	4	u32	u32:4	W	game_car[i].unk_2D4[j]	unk_2D4			func_800B08FC@0x800B08FC	
+0x80152818+0x2C6	2	s16	s16:6	RW	game_car[i].unk_2C6[j]	unk_2C6			car_anim_slot_init@0x800B08FC	
+0x80152818+0x2C8	2	s16	s16:2	W	game_car[i].unk_2C8[j]	unk_2C8			car_anim_slot_init@0x800B08FC	
+0x80152818+0x2CC	4	s32	s32:2	W	game_car[i].unk_2CC[j]	unk_2CC			car_anim_slot_init@0x800B08FC | decomp global gDragForce at 0x80152AE4 is element 0 of this array	
+0x80152818+0x2D4	4	u32	u32:4	W	game_car[i].unk_2D4[j]	unk_2D4			car_anim_slot_init@0x800B08FC	
 0x80152818+0x2F4	2	u16	u16:1	W	game_car[i].unk_2F4	unk_2F4			b_8038C910_hud_attach@battle/src/battle_core.c	
 0x80152818+0x2F6	2	s16	s16:2/u16:1	RW	game_car[i].unk_2F6	unk_2F6			b_8038C910_hud_attach@battle/src/battle_core.c	
 0x80152818+0x2F8	2	u16	u16:1	W	game_car[i].unk_2F8	unk_2F8			b_8038C910_hud_attach@battle/src/battle_core.c	
@@ -3318,8 +3318,8 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80152818+0x30C	4	f32	f32:11	RW	game_car[i].collide_time	collide_time	decomp struct field CarData.collide_time (port generator comment)	low	blink_resurrecting_cars@0x800CFCA8;update_model@0x800E56F8;update_game_data@0x800E847C;race_passed_checkpoint@0x800D24C8;race_respawn_place@0x800D3B28 (+1 more) | ours: REC_F30C (race/race.h:111) | "f32" | other decomp names GameCar.finish_timer | decomp global gRollingResistance at 0x80152B24 is element 0 of this array	
 0x80152818+0x310	1	u8	s8:3/u8:7	RW	game_car[i].collide_state	collide_state	decomp struct field CarData.collide_state (port generator comment)	low	blink_resurrecting_cars@0x800CFCA8;update_game_data@0x800E847C;race_respawn_place@0x800D3B28;race_respawn_place@0x800D3B28 | decomp global gCarCrashFlag at 0x80152B28 is element 0 of this array	
 0x80152818+0x311	1	s8	s8:7/u8:5	RW	game_car[i].collide_count	collide_count	decomp struct field CarData.collide_count (port generator comment)	low	blink_resurrecting_cars@0x800CFCA8;update_game_data@0x800E847C;init_slot@race/race_init.c;race_init@0x800EC2F8;race_passed_checkpoint@0x800D24C8 (+2 more) | ours: REC_F311 (race/race.h:112) | "u8 flags"	
-0x80152818+0x314	4	f32	f32:11	RW	game_car[i].unk_314	unk_314			ai_drive@0x800E4B58;func_800C4C9C@0x800C4C9C;ai_drive@0x800E4B58 | decomp global gCarCrashThreshold at 0x80152B2C is element 0 of this array | docs docs/032	
-0x80152818+0x318	4	f32	f32:5/s16:4	RW	game_car[i].unk_318	unk_318			ai_drive@0x800E4B58;text_style_defaults@0x800B6748;func_800C4C9C@0x800C4C9C;ai_drive@0x800E4B58;text_draw_string@0x800B6BEC | decomp global gCarThumpFlag at 0x80152B30 is element 0 of this array | absolute accesses to element(s) 6	union? f32/s16
+0x80152818+0x314	4	f32	f32:11	RW	game_car[i].unk_314	unk_314			ai_drive@0x800E4B58;car_route_marker_init@0x800C4C9C;ai_drive@0x800E4B58 | decomp global gCarCrashThreshold at 0x80152B2C is element 0 of this array | docs docs/032	
+0x80152818+0x318	4	f32	f32:5/s16:4	RW	game_car[i].unk_318	unk_318			ai_drive@0x800E4B58;text_style_defaults@0x800B6748;car_route_marker_init@0x800C4C9C;ai_drive@0x800E4B58;text_draw_string@0x800B6BEC | decomp global gCarThumpFlag at 0x80152B30 is element 0 of this array | absolute accesses to element(s) 6	union? f32/s16
 0x80152818+0x31A	2	s16	s16:15	RW	game_car[i].unk_31A	unk_31A			ai_path_search@0x800E451C;audio_effect_remove@0x800BAD58;ai_path_search@0x800E451C | absolute accesses to element(s) 6	overlaps previous field
 0x80152818+0x31C	1	s8	s8:4	RW	game_car[i].unk_31C	unk_31C			text_style_defaults@0x800B6748;text_draw_string@0x800B6BEC | decomp global gCarForceAverage at 0x80152B34 is element 0 of this array | absolute accesses to element(s) 6	
 0x80152818+0x320	4	f32	f32:29/u32:1	RW	game_car[i].unk_320	unk_320			ai_drive@0x800E4B58;car_render_full@0x800A6404;display_list_flush@0x800FB2C8;fe_car_leave@0x8039D05C;fe_car_setup@0x803A0FD8 (+6 more) | decomp global gCarCollisionRadius at 0x80152B38 is element 0 of this array | absolute accesses to element(s) 6	union? f32/u32
@@ -3328,10 +3328,10 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80152818+0x328	4	f32	f32:6	RW	game_car[i].unk_328[j]	unk_328			ai_drive@0x800E4B58;ai_steer_target@0x800E398C | decomp global gCarBodyForce at 0x80152B40 is element 0 of this array	overlaps previous field
 0x80152818+0x32C	4	f32	f32:6/s8:4	RW	game_car[i].unk_32C	unk_32C			text_style_defaults@0x800B6748;ai_steer_target@0x800E398C;ai_drive@0x800E4B58;text_draw_string@0x800B6BEC | absolute accesses to element(s) 6	union? f32/s8
 0x80152818+0x330	4	f32	f32:8/s32:3/u32:3	RW	game_car[i].unk_330	unk_330			ai_drive@0x800E4B58;ai_steer_target@0x800E398C;ai_drive@0x800E4B58;records_screen@0x800D58CC;skid_mark_render@0x800F0100 | absolute accesses to element(s) 6	union? f32/s32/u32
-0x80152818+0x334	4	f32	f32:5/s8:4	RW	game_car[i].unk_334	unk_334			ai_drive@0x800E4B58;text_style_defaults@0x800B6748;func_800C4C9C@0x800C4C9C;ai_drive@0x800E4B58;text_draw_string@0x800B6BEC | absolute accesses to element(s) 6	union? f32/s8
-0x80152818+0x338	4	s16	s16:28/s32:3/u32:1	RW	game_car[i].unk_338	unk_338			ai_drive@0x800E4B58;ai_steer_target@0x800E398C;func_800C4C9C@0x800C4C9C;car_place_on_path@0x800C4F68;ai_steer_target@0x800E398C (+3 more) | absolute accesses to element(s) 6	union? s16/s32/u32
-0x80152818+0x33A	2	s16	s16:2	W	game_car[i].unk_33A	unk_33A			func_800C4078@0x800C4078;func_800C4C9C@0x800C4C9C	overlaps previous field
-0x80152818+0x33C	4	s16	s16:35/s32:11/u32:5	RW	game_car[i].unk_33C	unk_33C			ai_drive@0x800E4B58;ai_steer_target@0x800E398C;finish_state_alt@0x800F8B70;func_800C4078@0x800C4078;path_nearest_point_set@0x800C4CF8 (+9 more) | absolute accesses to element(s) 6	union? s16/s32/u32
+0x80152818+0x334	4	f32	f32:5/s8:4	RW	game_car[i].unk_334	unk_334			ai_drive@0x800E4B58;text_style_defaults@0x800B6748;car_route_marker_init@0x800C4C9C;ai_drive@0x800E4B58;text_draw_string@0x800B6BEC | absolute accesses to element(s) 6	union? f32/s8
+0x80152818+0x338	4	s16	s16:28/s32:3/u32:1	RW	game_car[i].unk_338	unk_338			ai_drive@0x800E4B58;ai_steer_target@0x800E398C;car_route_marker_init@0x800C4C9C;car_place_on_path@0x800C4F68;ai_steer_target@0x800E398C (+3 more) | absolute accesses to element(s) 6	union? s16/s32/u32
+0x80152818+0x33A	2	s16	s16:2	W	game_car[i].unk_33A	unk_33A			car_path_point_from_section@0x800C4078;car_route_marker_init@0x800C4C9C	overlaps previous field
+0x80152818+0x33C	4	s16	s16:35/s32:11/u32:5	RW	game_car[i].unk_33C	unk_33C			ai_drive@0x800E4B58;ai_steer_target@0x800E398C;finish_state_alt@0x800F8B70;car_path_point_from_section@0x800C4078;path_nearest_point_set@0x800C4CF8 (+9 more) | absolute accesses to element(s) 6	union? s16/s32/u32
 0x80152818+0x340	4	f32	f32:6	RW	game_car[i].start	start	decomp struct field Model952.start (port generator comment)	low	race_car_reset_check@0x800CF69C	
 0x80152818+0x344	2	s16	s16:1/u16:1	RW	game_car[i].unk_344	unk_344			car_draw_cb@0x80093B20;race_respawn_place@0x800D3B28	
 0x80152818+0x344	2	u16	u16:1	W	game_car[i].sound_flags[j]	sound_flags	decomp struct field CarData.sound_flags (port generator comment)	low	update_game_data@0x800E847C	overlaps previous field
@@ -3392,21 +3392,21 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80153F88+0x0	4	f32	f32:7	W	ai_prev[i].unk_0[j]	unk_0			ai_steer_target@0x800E398C;ai_steer_target@0x800E398C | array 0x80153F88 stride 0xC (ours ai/ai_steer_target.c:43 (AI_PREV))	overlaps previous field
 0x80153F88+0x4	4	f32	f32:1	W	ai_prev[i].unk_4	unk_4			ai_steer_target@0x800E398C | array 0x80153F88 stride 0xC (ours ai/ai_steer_target.c:43 (AI_PREV))	
 0x80153F88+0x8	4	f32	f32:6	RW	ai_prev[i].unk_8	unk_8			ai_steer_target@0x800E398C;ai_steer_target@0x800E398C | array 0x80153F88 stride 0xC (ours ai/ai_steer_target.c:43 (AI_PREV))	
-0x80153FD8+0x0	1	s8	s8:4/u8:2	W	arr_80153FD8[i].busy[j]	busy	decomp struct field .busy (port generator comment)	low	display_settings@0x800DDFAC;func_800DCCE0@0x800DCCE0;func_800DCD58@0x800DCD58 | array 0x80153FD8 stride 0x58 | docs docs/123	
-0x80153FD8+0x1	1	s8	s8:11	RW	arr_80153FD8[i].enabled[j]	enabled	decomp struct field .enabled (port generator comment)	low	display_settings@0x800DDFAC;func_800DCD58@0x800DCD58;func_800DD0C0@0x800DD0C0 | array 0x80153FD8 stride 0x58	
-0x80153FD8+0x2	1	s8	s8:1	W	arr_80153FD8[i].unk_2[j]	unk_2			display_settings@0x800DDFAC | array 0x80153FD8 stride 0x58	
-0x80153FD8+0x3	1	s8	s8:3	RW	arr_80153FD8[i].player[j]	player	decomp struct field .player (port generator comment)	low	display_settings@0x800DDFAC | array 0x80153FD8 stride 0x58	
-0x80153FD8+0x4	1	u8	u8:1	W	arr_80153FD8[i].primary[j]	primary	decomp struct field .primary (port generator comment)	low	display_settings@0x800DDFAC | array 0x80153FD8 stride 0x58	
-0x80153FD8+0x8	1	u8	u8:1	W	arr_80153FD8[i].secondary[j]	secondary	decomp struct field .secondary (port generator comment)	low	display_settings@0x800DDFAC | array 0x80153FD8 stride 0x58	
-0x80153FD8+0xC	1	u8	u8:1	W	arr_80153FD8[i].previous[j]	previous	decomp struct field .previous (port generator comment)	low	display_settings@0x800DDFAC | array 0x80153FD8 stride 0x58	
-0x80153FD8+0x10	1	s8	s8:1	W	arr_80153FD8[i].present[j]	present	decomp struct field .present (port generator comment)	low	display_settings@0x800DDFAC | array 0x80153FD8 stride 0x58	
-0x80153FD8+0x14	4	s32	s32:5	RW	arr_80153FD8[i].mode[j]	mode	decomp struct field .mode (port generator comment)	low	display_settings@0x800DDFAC;func_800DD45C@0x800DD45C | array 0x80153FD8 stride 0x58	
-0x80153FD8+0x18	2	s16	s16:8	RW	arr_80153FD8[i].arg[j]	arg	decomp struct field .arg (port generator comment)	low	attract_demo_handler@0x800DC99C;attract_mode_handler@0x800DC88C;attract_video_handler@0x800DCDF4;display_settings@0x800DDFAC;func_800DD0C0@0x800DD0C0 | array 0x80153FD8 stride 0x58	
-0x80153FD8+0x1A	2	s16	s16:8	RW	arr_80153FD8[i].arg[1][j]	arg[1]	decomp struct field .arg[1] (port generator comment)	low	attract_demo_handler@0x800DC99C;attract_mode_handler@0x800DC88C;attract_video_handler@0x800DCDF4;display_settings@0x800DDFAC;func_800DD0C0@0x800DD0C0 | array 0x80153FD8 stride 0x58	
-0x80153FD8+0x1C	2	s16	s16:8	RW	arr_80153FD8[i].arg[2][j]	arg[2]	decomp struct field .arg[2] (port generator comment)	low	attract_demo_handler@0x800DC99C;attract_mode_handler@0x800DC88C;attract_video_handler@0x800DCDF4;display_settings@0x800DDFAC;func_800DD0C0@0x800DD0C0 | array 0x80153FD8 stride 0x58	
-0x80153FD8+0x1E	2	s16	s16:8	RW	arr_80153FD8[i].arg[3][j]	arg[3]	decomp struct field .arg[3] (port generator comment)	low	attract_demo_handler@0x800DC99C;attract_mode_handler@0x800DC88C;attract_video_handler@0x800DCDF4;display_settings@0x800DDFAC;func_800DD0C0@0x800DD0C0 | array 0x80153FD8 stride 0x58	
-0x80153FD8+0x20	4	s32	s32:8	R	arr_80153FD8[i].unk_20[j]	unk_20			func_800DCCE0@0x800DCCE0;func_800DCD58@0x800DCD58 | array 0x80153FD8 stride 0x58	
-0x80153FD8+0x28	4	u32	u32:1	W	arr_80153FD8[i].deadline[j]	deadline	decomp struct field .deadline (port generator comment)	low	display_settings@0x800DDFAC | array 0x80153FD8 stride 0x58 | decomp names 0x80154000 gSkidFreeHead (inside an array record) | docs docs/076,docs/089	
+0x80153FD8+0x0	1	s8	s8:4/u8:2	W	arr_80153FD8[i].busy[j]	busy	decomp struct field .busy (port generator comment)	low	prompt_box_open@0x800DDFAC;prompt_box_mark_done@0x800DCCE0;prompt_box_toggle_enable@0x800DCD58 | array 0x80153FD8 stride 0x58 | docs docs/123	
+0x80153FD8+0x1	1	s8	s8:11	RW	arr_80153FD8[i].enabled[j]	enabled	decomp struct field .enabled (port generator comment)	low	prompt_box_open@0x800DDFAC;prompt_box_toggle_enable@0x800DCD58;prompt_box_text_draw@0x800DD0C0 | array 0x80153FD8 stride 0x58	
+0x80153FD8+0x2	1	s8	s8:1	W	arr_80153FD8[i].unk_2[j]	unk_2			prompt_box_open@0x800DDFAC | array 0x80153FD8 stride 0x58	
+0x80153FD8+0x3	1	s8	s8:3	RW	arr_80153FD8[i].player[j]	player	decomp struct field .player (port generator comment)	low	prompt_box_open@0x800DDFAC | array 0x80153FD8 stride 0x58	
+0x80153FD8+0x4	1	u8	u8:1	W	arr_80153FD8[i].primary[j]	primary	decomp struct field .primary (port generator comment)	low	prompt_box_open@0x800DDFAC | array 0x80153FD8 stride 0x58	
+0x80153FD8+0x8	1	u8	u8:1	W	arr_80153FD8[i].secondary[j]	secondary	decomp struct field .secondary (port generator comment)	low	prompt_box_open@0x800DDFAC | array 0x80153FD8 stride 0x58	
+0x80153FD8+0xC	1	u8	u8:1	W	arr_80153FD8[i].previous[j]	previous	decomp struct field .previous (port generator comment)	low	prompt_box_open@0x800DDFAC | array 0x80153FD8 stride 0x58	
+0x80153FD8+0x10	1	s8	s8:1	W	arr_80153FD8[i].present[j]	present	decomp struct field .present (port generator comment)	low	prompt_box_open@0x800DDFAC | array 0x80153FD8 stride 0x58	
+0x80153FD8+0x14	4	s32	s32:5	RW	arr_80153FD8[i].mode[j]	mode	decomp struct field .mode (port generator comment)	low	prompt_box_open@0x800DDFAC;prompt_box_mode_clear@0x800DD45C | array 0x80153FD8 stride 0x58	
+0x80153FD8+0x18	2	s16	s16:8	RW	arr_80153FD8[i].arg[j]	arg	decomp struct field .arg (port generator comment)	low	attract_demo_handler@0x800DC99C;attract_mode_handler@0x800DC88C;attract_video_handler@0x800DCDF4;prompt_box_open@0x800DDFAC;prompt_box_text_draw@0x800DD0C0 | array 0x80153FD8 stride 0x58	
+0x80153FD8+0x1A	2	s16	s16:8	RW	arr_80153FD8[i].arg[1][j]	arg[1]	decomp struct field .arg[1] (port generator comment)	low	attract_demo_handler@0x800DC99C;attract_mode_handler@0x800DC88C;attract_video_handler@0x800DCDF4;prompt_box_open@0x800DDFAC;prompt_box_text_draw@0x800DD0C0 | array 0x80153FD8 stride 0x58	
+0x80153FD8+0x1C	2	s16	s16:8	RW	arr_80153FD8[i].arg[2][j]	arg[2]	decomp struct field .arg[2] (port generator comment)	low	attract_demo_handler@0x800DC99C;attract_mode_handler@0x800DC88C;attract_video_handler@0x800DCDF4;prompt_box_open@0x800DDFAC;prompt_box_text_draw@0x800DD0C0 | array 0x80153FD8 stride 0x58	
+0x80153FD8+0x1E	2	s16	s16:8	RW	arr_80153FD8[i].arg[3][j]	arg[3]	decomp struct field .arg[3] (port generator comment)	low	attract_demo_handler@0x800DC99C;attract_mode_handler@0x800DC88C;attract_video_handler@0x800DCDF4;prompt_box_open@0x800DDFAC;prompt_box_text_draw@0x800DD0C0 | array 0x80153FD8 stride 0x58	
+0x80153FD8+0x20	4	s32	s32:8	R	arr_80153FD8[i].unk_20[j]	unk_20			prompt_box_mark_done@0x800DCCE0;prompt_box_toggle_enable@0x800DCD58 | array 0x80153FD8 stride 0x58	
+0x80153FD8+0x28	4	u32	u32:1	W	arr_80153FD8[i].deadline[j]	deadline	decomp struct field .deadline (port generator comment)	low	prompt_box_open@0x800DDFAC | array 0x80153FD8 stride 0x58 | decomp names 0x80154000 gSkidFreeHead (inside an array record) | docs docs/076,docs/089	
 0x80154138+0x0	4	f32	f32:6	RW	ai_base[i].unk_0	unk_0			ai_steer_target@0x800E398C;ai_steer_target@0x800E398C | array 0x80154138 stride 0xC (ours ai/ai_steer_target.c:44 (AI_BASE))	
 0x80154138+0x0	4	f32	f32:2	RW	ai_base[i].unk_0[j]	unk_0			ai_steer_target@0x800E398C | array 0x80154138 stride 0xC (ours ai/ai_steer_target.c:44 (AI_BASE))	overlaps previous field
 0x80154138+0x4	4	f32	f32:2	RW	ai_base[i].unk_4	unk_4			ai_steer_target@0x800E398C | array 0x80154138 stride 0xC (ours ai/ai_steer_target.c:44 (AI_BASE))	
@@ -3439,7 +3439,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80154640	1	s8	s8:13	RW	unk_80154640	unk_80154640			fe_cir_setup@0x8039BE48;fe_cir_str_a28@0x8039BA28;fe_cir_unl_progress@0x8039B120;circuit_code_pack@0x800F45F8;net_session_update@0x800F34D8 (+2 more)	
 0x80154644	4	f32	f32:3	RW	unk_80154644	unk_80154644			skid_mark_render@0x800F0100	
 0x80154648+0x0	4	f32	f32:11	RW	arr_80154648[i].unk_0	unk_0			fe_mainui_board@0x800D816C | array 0x80154648 stride 0x4	
-0x80154658	4	u32	u32:4	RW	unk_80154658	unk_80154658			func_800D50E4@0x800D50E4;net_session_update@0x800F34D8 | via param seed	
+0x80154658	4	u32	u32:4	RW	unk_80154658	unk_80154658			rand_r@0x800D50E4;net_session_update@0x800F34D8 | via param seed	
 0x80154660+0x0	4	s32	s32:1	W	arr_80154660[i].unk_0	unk_0			camera_smooth_lerp@0x800AF51C | array 0x80154660 stride 0x190 | docs docs/078	
 0x80154660+0x0	4	s32	s32:8	RW	arr_80154660[i].handle[j]	handle	decomp struct field .handle (port generator comment)	low	entity_update_callback@0x80090FEC | array 0x80154660 stride 0x190 | docs docs/078	overlaps previous field
 0x80154660+0x4	4	f32	f32:1	W	arr_80154660[i].mat[j]	mat	decomp struct field .mat (port generator comment)	low	entity_update_callback@0x80090FEC | array 0x80154660 stride 0x190	
@@ -3499,18 +3499,18 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x801551D8+0x0	4	f32	f32:14	RW	arr_801551D8[i].unk_0	unk_0			View3Cam@0x800EA3F4 | array 0x801551D8 stride 0x4	
 0x801551E8+0x0	4	s32	s32:4/u32:2	RW	arr_801551E8[i].unk_0	unk_0			frame_callbacks_init@0x800B73E4;frame_callback_add@0x800B7438;input_init_flag_get@0x800C9528 | array 0x801551E8 stride 0x4 | docs docs/088	
 0x80155210+0x0	4	f32	f32:16	RW	arr_80155210[i].unk_0	unk_0			View3Cam@0x800EA3F4 | array 0x80155210 stride 0x4 | docs docs/099	
-0x80155220	1	u8	u8:1	W	unk_80155220	unk_80155220			audio_voice_set@0x800B066C;func_800AFB30@0x800AFB30;func_800B0580@0x800B0580	
-0x80155224	4	s32	s32:1	W	unk_80155224	unk_80155224			func_800B0580@0x800B0580	
-0x80155228	4	s32	s32:1	W	unk_80155228	unk_80155228			func_800B0580@0x800B0580	
-0x8015522C	4	u32	u32:1	W	unk_8015522C	unk_8015522C			func_800B0580@0x800B0580	
-0x80155230	4	u32	u32:7	R	unk_80155230	unk_80155230			audio_voice_set@0x800B066C;func_800AFB30@0x800AFB30;func_800B0580@0x800B0580	
+0x80155220	1	u8	u8:1	W	unk_80155220	unk_80155220			audio_voice_set@0x800B066C;skid_mark_alloc@0x800AFB30;poly_pool_reset@0x800B0580	
+0x80155224	4	s32	s32:1	W	unk_80155224	unk_80155224			poly_pool_reset@0x800B0580	
+0x80155228	4	s32	s32:1	W	unk_80155228	unk_80155228			poly_pool_reset@0x800B0580	
+0x8015522C	4	u32	u32:1	W	unk_8015522C	unk_8015522C			poly_pool_reset@0x800B0580	
+0x80155230	4	u32	u32:7	R	unk_80155230	unk_80155230			audio_voice_set@0x800B066C;skid_mark_alloc@0x800AFB30;poly_pool_reset@0x800B0580	
 0x80155234	4	u32	u32:1	R	unk_80155234	unk_80155234			audio_voice_set@0x800B066C	
 0x80155238	4	u32	u32:1	W	gc_aud_sctask	gc_aud_sctask	ours audio/audio_thread.h:41 (GC_AUD_SCTASK)	high	audio_task_submit@0x8010FBE0 | "the audio OSScTask (OSTask at +0x10)" | docs docs/088	
 0x80155240	4	u32	u32:1	W	unk_80155240	unk_80155240			audio_task_submit@0x8010FBE0	
 0x80155248	0	(address passed)			musyx_task_addr	musyx_task_addr	ours audio/musyx_rsp.h:33 (MUSYX_TASK_ADDR)	high	audio_task_submit@0x8010FBE0 | docs docs/046	
 0x80155288	4	u32	u32:1	W	unk_80155288	unk_80155288			audio_task_submit@0x8010FBE0	
 0x8015528C	4	u32	u32:1	W	unk_8015528C	unk_8015528C			audio_task_submit@0x8010FBE0	
-0x80155290	0	(address passed)			unk_80155290	unk_80155290			func_800B0580@0x800B0580	
+0x80155290	0	(address passed)			unk_80155290	unk_80155290			poly_pool_reset@0x800B0580	
 0x80156940	4	u32	u32:3	RW	unk_80156940	unk_80156940			checkword@0x800F0674	
 0x80156944	4	u32	s32:12/u32:16	RW	any_cur	any_cur	ours input/input.h:55 (IN_A_ANY_CUR)	high	audio_occlusion@0x800B6024;control_settings@0x800DD4AC;controller_poll@0x800C95DC;dm_cheat_seq_step@debugmenu/debugmenu.c;dm_main_item_active@debugmenu/debugmenu.c (+11 more) | "u32 OR of enabled ports' buttons" | also named DM_ANY_CUR,HELD,UNL_IN_HELD | docs docs/037,docs/055,docs/072,docs/124	
 0x80156948	4	u32	u32:5	RW	unk_80156948	unk_80156948			checkword@0x800F0674	
@@ -3579,14 +3579,14 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80156CF0+0xC	1	u8	u8:7	RW	pads[i].throttle	throttle	decomp struct field .throttle (port generator comment)	low	bsp_pad_read@boot/boot_spine.c;car_pedal_input@0x800E6460;in_pad_read@input/input.c;in_pedal_value@input/input.c	
 0x80156CF0+0xD	1	u8	u8:7	RW	pads[i].brake	brake	decomp struct field .brake (port generator comment)	low	bsp_pad_read@boot/boot_spine.c;car_pedal_input@0x800E6460;in_pad_read@input/input.c;in_pedal_value@input/input.c	
 0x80156D38+0x0	1	s8	s8:3/u8:1	W	arr_80156D38[i].unk_0	unk_0			res_request@0x80097798;bsp_resource_request@boot/boot_spine.c;res_load@0x80097164;lang_res_swap@0x800A501C | array 0x80156D38 stride 0x14 | docs docs/052	
-0x80156D38+0x1	1	s8	s8:7/u8:1	RW	arr_80156D38[i].loaded	loaded	decomp struct field ResSlot.loaded (port generator comment)	low	res_request@0x80097798;bsp_resource_request@boot/boot_spine.c;func_80092D80@0x80092D80;res_slot_fixup@0x80096CA8;player_state_get@0x800AC898 (+2 more) | array 0x80156D38 stride 0x14 | other decomp names ResSlot.state	
+0x80156D38+0x1	1	s8	s8:7/u8:1	RW	arr_80156D38[i].loaded	loaded	decomp struct field ResSlot.loaded (port generator comment)	low	res_request@0x80097798;bsp_resource_request@boot/boot_spine.c;res_slot_loaded_get@0x80092D80;res_slot_fixup@0x80096CA8;player_state_get@0x800AC898 (+2 more) | array 0x80156D38 stride 0x14 | other decomp names ResSlot.state	
 0x80156D38+0x2	1	u8	s8:3/u8:3	RW	arr_80156D38[i].active	active	decomp struct field ResSlot.active (port generator comment)	low	res_request@0x80097798;bsp_resource_request@boot/boot_spine.c;res_slot_activate@0x8009638C;race_load_slots_reset@0x800A5BB8;slot_deactivate@0x800AC840 (+1 more) | array 0x80156D38 stride 0x14 | other decomp names Slot20.flag	
-0x80156D38+0x3	1	s8	s8:6	RW	arr_80156D38[i].loaded	loaded	decomp struct field ResSlot.loaded (port generator comment)	low	res_request@0x80097798;bsp_resource_request@boot/boot_spine.c;res_models_mirror_apply@0x800965BC;func_80092D80@0x80092D80;res_slot_fixup@0x80096CA8 (+1 more) | array 0x80156D38 stride 0x14	
+0x80156D38+0x3	1	s8	s8:6	RW	arr_80156D38[i].loaded	loaded	decomp struct field ResSlot.loaded (port generator comment)	low	res_request@0x80097798;bsp_resource_request@boot/boot_spine.c;res_models_mirror_apply@0x800965BC;res_slot_loaded_get@0x80092D80;res_slot_fixup@0x80096CA8 (+1 more) | array 0x80156D38 stride 0x14	
 0x80156D38+0x4	1	u8	s8:2/u8:3	RW	arr_80156D38[i].mode	mode	decomp struct field ResSlot.mode (port generator comment)	low	res_request@0x80097798;bsp_resource_request@boot/boot_spine.c;res_models_mirror_apply@0x800965BC;lang_res_swap@0x800A501C | array 0x80156D38 stride 0x14	
 0x80156D38+0x5	1	s8	s8:9/u8:1	RW	arr_80156D38[i].sub	sub	decomp struct field .sub (port generator comment)	low	res_request@0x80097798;bsp_resource_request@boot/boot_spine.c;res_slot_fixup@0x80096CA8;res_load@0x80097164;res_slot_find@0x80097694 | array 0x80156D38 stride 0x14	
 0x80156D38+0x6	1	u8	u8:13	RW	arr_80156D38[i].type	type	decomp struct field ResSlot.type (port generator comment)	low	res_request@0x80097798;bsp_resource_request@boot/boot_spine.c;res_slot_fixup@0x80096CA8;res_load@0x80097164;res_slot_type_init@0x800972C4 (+3 more) | array 0x80156D38 stride 0x14 | other decomp names .id,.owner	
 0x80156D38+0x8	4	u32	s32:1/u32:1	W	arr_80156D38[i].unk_8	unk_8			res_request@0x80097798;bsp_resource_request@boot/boot_spine.c | array 0x80156D38 stride 0x14	
-0x80156D38+0xC	4	u32	s32:1/u32:44	RW	arr_80156D38[i].p0C	p0C	decomp struct field ResSlot.p0C (port generator comment)	low	res_request@0x80097798;bsp_resource_request@boot/boot_spine.c;res_slot_activate@0x8009638C;func_80092D80@0x80092D80;res_slot_release@0x80096130 (+12 more) | array 0x80156D38 stride 0x14 | other decomp names ResSlot.data,Slot20.resource,.ptr | docs docs/036	
+0x80156D38+0xC	4	u32	s32:1/u32:44	RW	arr_80156D38[i].p0C	p0C	decomp struct field ResSlot.p0C (port generator comment)	low	res_request@0x80097798;bsp_resource_request@boot/boot_spine.c;res_slot_activate@0x8009638C;res_slot_loaded_get@0x80092D80;res_slot_release@0x80096130 (+12 more) | array 0x80156D38 stride 0x14 | other decomp names ResSlot.data,Slot20.resource,.ptr | docs docs/036	
 0x80156D38+0x10	4	u32	u32:2	RW	arr_80156D38[i].w10	w10	decomp struct field ResSlot.w10 (port generator comment)	low	res_slot_fixup@0x80096CA8 | array 0x80156D38 stride 0x14	
 0x80157238	4	s32	s32:56	RW	g_mode_addr	g_mode_addr	ours modes/stunt.h:57 (STUNT_G_MODE_ADDR)	high	air_time@race/stunt_frame.c;stunt_detect_wheelie@0x800C2004;stunt_detect_endo@0x800C220C;func_800C2418@0x800C2418;func_800C2420@0x800C2420 (+11 more) | "s32: >=3 ends wheelie/endo; ==2 enables forced start" | also named G_WHEELS | docs docs/048 | via param a	
 0x8015723C	1	s8	s8:7	RW	clock_on	clock_on	ours hud/hud.h:40 (HUD_A_CLOCK_ON)	high	hud_elapsed_bg_anim@0x801073D8;options_defaults_init@0x800DE45C;hud_laptime_box_anim@0x80108154;hud_laptime_popup_anim@0x801084D4;hud_elapsed_time@hud/hud.c (+2 more) | "s8" | also named A_CLOCK_ON | docs docs/049	
@@ -3634,7 +3634,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80161368+0x0	2	u16	u16:6	R	arr_80161368[i].unk_0	unk_0			physics_velocity_integrate_a@0x8008B69C;sfx_position_3d@0x800B2928 | array 0x80161368 stride 0x2	
 0x80161374	2	u16	u16:1	R	unk_80161374	unk_80161374			music_control@0x800B1B48	
 0x80161376	2	u16	u16:2	R	unk_80161376	unk_80161376			music_control@0x800B1B48	
-0x80161378	2	u16	u16:2	R	unk_80161378	unk_80161378			func_800AFB30@0x800AFB30	
+0x80161378	2	u16	u16:2	R	unk_80161378	unk_80161378			skid_mark_alloc@0x800AFB30	
 0x8016137A	2	u16	u16:1	R	unk_8016137A	unk_8016137A			car_model_build@0x800B15B4	
 0x8016137C	1	s8	s8:4	RW	unk_8016137C	unk_8016137C			options_defaults_init@0x800DE45C;hud_lap_counter_anim@0x80107EDC;init_state_begin@0x800C9BE0;race_finish@0x80107AF4	
 0x80161380	4	s32	s32:2/u32:1	RW	unk_80161380	unk_80161380			attract_or_transition@0x800EDDC0;game_late_init@0x800EEA7C;world_effect_update@0x800EE8B4 | docs docs/123	
@@ -3656,7 +3656,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x801613B8	4	f32	f32:6	RW	unk_801613B8	unk_801613B8			display_list_flush@0x800FB2C8;render_view@0x8009F058;scene_reset@0x800A5B3C;race_load_slots_reset@0x800A5BB8;race_load_slots_reset@0x800A5BB8 | docs docs/077	
 0x801613C0+0x0	1	u8	u8:1	W	los[i].unk_0	unk_0			race_frame_human_visibility@0x800AEB54 | array 0x801613C0 stride 0x1 (ours race/load_frame.c:20 (LOS))	
 0x801613C0+0x0	1	u8	s8:1/u8:2	RW	los[i].unk_0[j]	unk_0			race_frame_human_visibility@0x800AEB54;rf_car_quad@0x8008C884 | array 0x801613C0 stride 0x4 (ours race/load_frame.c:20 (LOS))	
-0x801613D0+0x0	2	s16	s16:2	RW	arr_801613D0[i].unk_0	unk_0			func_800B9284@0x800B9284 | array 0x801613D0 stride 0x2	
+0x801613D0+0x0	2	s16	s16:2	RW	arr_801613D0[i].unk_0	unk_0			track_point_list_advance@0x800B9284 | array 0x801613D0 stride 0x2	
 0x801613E8	1	s8	s8:2	R	unk_801613E8	unk_801613E8			fe_after_title_text@boot/boot_frontend.c;title_text_draw@0x80100B8C | docs docs/116,docs/123	
 0x801613F0	0	(address passed)			unk_801613F0	unk_801613F0			render_view@0x8009F058	
 0x801613F8	4	f32	f32:1	R	unk_801613F8	unk_801613F8			billboard_yaw_mtx@0x8009E9D8	
@@ -3674,8 +3674,8 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8017A4E4	4	u32	u32:232	RW	lang_strs	lang_strs	ours hud/hud.h:36 (HUD_A_LANG_STRS)	high	attract_video_handler@0x800DCDF4;b_80392894_stunt_hud@battle/src/battle_hud2.c;b_803936A8_scoreboard_hud@battle/src/battle_hud.c;battle_results_draw@frontend/fe10_ptend.c;box@frontend/fe10_video.c (+78 more) | "u32 ptr; +0x328 "MPH", +0x32C "KPH"" | also named DM_UI_CTX4,STRS,STRTAB | docs docs/049,docs/088,docs/103,docs/130	
 0x8017A4E8	2	u16	u16:2	RW	unk_8017A4E8	unk_8017A4E8			lang_text_parse@0x800A4E58	
 0x8017A4EA	2	u16	u16:3	RW	unk_8017A4EA	unk_8017A4EA			lang_text_parse@0x800A4E58	
-0x8017A4EC	4	u32	u32:117	RW	unk_8017A4EC	unk_8017A4EC			attract_video_handler@0x800DCDF4;b_80392894_stunt_hud@battle/src/battle_hud2.c;box@frontend/fe10_video.c;control_settings@0x800DD4AC;drone_collision_avoid@0x800D6E7C (+55 more)	
-0x8017A4F0	4	u32	s32:2/u32:117	RW	unk_8017A4F0	unk_8017A4F0			attract_video_handler@0x800DCDF4;b_80392894_stunt_hud@battle/src/battle_hud2.c;box@frontend/fe10_video.c;control_settings@0x800DD4AC;drone_collision_avoid@0x800D6E7C (+56 more) | docs docs/103	
+0x8017A4EC	4	u32	u32:117	RW	unk_8017A4EC	unk_8017A4EC			attract_video_handler@0x800DCDF4;b_80392894_stunt_hud@battle/src/battle_hud2.c;box@frontend/fe10_video.c;control_settings@0x800DD4AC;audio_options_layout_measure@0x800D6E7C (+55 more)	
+0x8017A4F0	4	u32	s32:2/u32:117	RW	unk_8017A4F0	unk_8017A4F0			attract_video_handler@0x800DCDF4;b_80392894_stunt_hud@battle/src/battle_hud2.c;box@frontend/fe10_video.c;control_settings@0x800DD4AC;audio_options_layout_measure@0x800D6E7C (+56 more) | docs docs/103	
 0x8017A4F4	2	u16	u16:2	RW	unk_8017A4F4	unk_8017A4F4			lang_text_parse@0x800A4E58	
 0x8017A4F6	2	u16	u16:2	RW	unk_8017A4F6	unk_8017A4F6			lang_text_parse@0x800A4E58	
 0x8017A4F8	2	u16	u16:2	RW	unk_8017A4F8	unk_8017A4F8			lang_text_parse@0x800A4E58	
@@ -3691,7 +3691,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8017A510+0x14	4	f32	f32:2	RW	arr_8017A510[i].tanx	tanx	decomp struct field View.tanx (port generator comment)	low	view_projection_set@0x800A5744 | array 0x8017A510 stride 0x48	
 0x8017A510+0x18	4	f32	f32:2	RW	arr_8017A510[i].tany	tany	decomp struct field View.tany (port generator comment)	low	view_projection_set@0x800A5744 | array 0x8017A510 stride 0x48	
 0x8017A510+0x1C	4	f32	f32:2	RW	arr_8017A510[i].invx	invx	decomp struct field View.invx (port generator comment)	low	view_projection_set@0x800A5744;fe_title_pos_calc@boot/boot_menu.c;fe_title_pos_calc_800A6244@frontend/fe_ui_core.c | array 0x8017A510 stride 0x48	
-0x8017A510+0x20	4	u32	f32:2/u32:4	RW	arr_8017A510[i].invy	invy	decomp struct field View.invy (port generator comment)	low	view_projection_set@0x800A5744;fe_title_pos_calc@boot/boot_menu.c;fe_title_pos_calc_800A6244@frontend/fe_ui_core.c;func_800E7D04@0x800E7D04 | array 0x8017A510 stride 0x48 | absolute accesses to element(s) 4	union? f32/u32
+0x8017A510+0x20	4	u32	f32:2/u32:4	RW	arr_8017A510[i].invy	invy	decomp struct field View.invy (port generator comment)	low	view_projection_set@0x800A5744;fe_title_pos_calc@boot/boot_menu.c;fe_title_pos_calc_800A6244@frontend/fe_ui_core.c;heap_region_init@0x800E7D04 | array 0x8017A510 stride 0x48 | absolute accesses to element(s) 4	union? f32/u32
 0x8017A510+0x24	4	f32	f32:7	RW	arr_8017A510[i].w	w	decomp struct field .w (port generator comment)	low	view_projection_set@0x800A5744;fe_title_pos_calc@boot/boot_menu.c;fe_title_pos_calc_800A6244@frontend/fe_ui_core.c;render_view@0x8009F058;viewport_scale@0x800A7508 | array 0x8017A510 stride 0x48 | other decomp names View.width	
 0x8017A510+0x28	4	f32	f32:7	RW	arr_8017A510[i].h	h	decomp struct field .h (port generator comment)	low	view_projection_set@0x800A5744;fe_title_pos_calc@boot/boot_menu.c;fe_title_pos_calc_800A6244@frontend/fe_ui_core.c;render_view@0x8009F058;viewport_scale@0x800A7508 | array 0x8017A510 stride 0x48 | other decomp names View.height	
 0x8017A510+0x2C	4	f32	f32:5	RW	arr_8017A510[i].nearz	nearz	decomp struct field View.nearz (port generator comment)	low	view_projection_set@0x800A5744;fe_title_pos_calc@boot/boot_menu.c;fe_title_pos_calc_800A6244@frontend/fe_ui_core.c;render_view@0x8009F058;viewport_scale@0x800A7508 | array 0x8017A510 stride 0x48 | other decomp names .x	

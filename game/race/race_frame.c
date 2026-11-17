@@ -132,7 +132,7 @@ void race_frame_update(void)
             pp_st_u32(w, pp_ld_u32(w) & ~0x20u);
             if (mk >= 0) {
                 pp_st_s8(rec + 0x35D, pp_ld_s8(rec + 0x35E));
-                pp_call_v(0x800F8E90u, "i", "func_800F8E90", 1, pp_ai((u32)mk));
+                pp_call_v(0x800F8E90u, "i", "view_vec_clear", 1, pp_ai((u32)mk));
             }
             pp_st_s8(rec + 0xED, 0);
         }

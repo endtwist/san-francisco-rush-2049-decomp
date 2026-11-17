@@ -9,9 +9,9 @@
 
 static u32 pp_pak_block_checksum(u32 data, u32 size);
 static void pp_voice_stop_2(u32 handle, u8 selector, s8 value);
-static void pp_func_800B4720(u32 handle, u8 selector, s8 value);
-static void pp_func_800B4728(u32 handle, u8 selector, s8 value);
-static void pp_func_800B4730(u32 handle, u8 selector, s8 value);
+static void pp_profile_option_primary_set(u32 handle, u8 selector, s8 value);
+static void pp_profile_option_secondary_set(u32 handle, u8 selector, s8 value);
+static void pp_profile_option_fallback_set(u32 handle, u8 selector, s8 value);
 void pp_profile_option_set(u32 handle, u8 selector, s8 value);
 
 static /* format_string_parse @ 0x800B466C: mechanically ported by port.py */
@@ -110,8 +110,8 @@ void pp_voice_stop_2(u32 handle, u8 selector, s8 value)
     }
 }
 
-static /* func_800B4720 @ 0x800B4720: mechanically ported by port.py */
-void pp_func_800B4720(u32 handle, u8 selector, s8 value)
+static /* profile_option_primary_set @ 0x800B4720: mechanically ported by port.py */
+void pp_profile_option_primary_set(u32 handle, u8 selector, s8 value)
 {
     {
         u32 data = pp_ld_u32(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 44 /*Object.resource*/) + 0 /*Resource.data*/);
@@ -153,8 +153,8 @@ void pp_func_800B4720(u32 handle, u8 selector, s8 value)
     }
 }
 
-static /* func_800B4728 @ 0x800B4728: mechanically ported by port.py */
-void pp_func_800B4728(u32 handle, u8 selector, s8 value)
+static /* profile_option_secondary_set @ 0x800B4728: mechanically ported by port.py */
+void pp_profile_option_secondary_set(u32 handle, u8 selector, s8 value)
 {
     {
         u32 data = pp_ld_u32(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 44 /*Object.resource*/) + 0 /*Resource.data*/);
@@ -199,8 +199,8 @@ void pp_func_800B4728(u32 handle, u8 selector, s8 value)
     }
 }
 
-static /* func_800B4730 @ 0x800B4730: mechanically ported by port.py */
-void pp_func_800B4730(u32 handle, u8 selector, s8 value)
+static /* profile_option_fallback_set @ 0x800B4730: mechanically ported by port.py */
+void pp_profile_option_fallback_set(u32 handle, u8 selector, s8 value)
 {
     {
         u32 data = pp_ld_u32(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 44 /*Object.resource*/) + 0 /*Resource.data*/);
@@ -265,18 +265,18 @@ void pp_profile_option_set(u32 handle, u8 selector, s8 value)
             else
                 if (mode >= 6 && mode < 14)
                     {
-                        pp_func_800B4720(handle, selector, value);
+                        pp_profile_option_primary_set(handle, selector, value);
                         return;
                     }
                 else
                     if (mode >= 14 && mode < 18)
                         {
-                            pp_func_800B4728(handle, selector, value);
+                            pp_profile_option_secondary_set(handle, selector, value);
                             return;
                         }
                     else
                         {
-                            pp_func_800B4730(handle, selector, value);
+                            pp_profile_option_fallback_set(handle, selector, value);
                             return;
                         }
     }

@@ -7,13 +7,13 @@
  * Hand fixes go in game/save/pak_thread_main.c (see docs/058). */
 #include "pp_rt.h"
 
-static void pp_func_8008A6FC(void);
+static void pp_pak_lock_init(void);
 static void pp_pak_lock(void);
-static void pp_func_8008A774(void);
+static void pp_pak_lock_release(void);
 void pp_pak_thread_main(u32 arg);
 
-static /* func_8008A6FC @ 0x8008A6FC: mechanically ported by port.py */
-void pp_func_8008A6FC(void)
+static /* pak_lock_init @ 0x8008A6FC: mechanically ported by port.py */
+void pp_pak_lock_init(void)
 {
     {
         pp_st_s8(0x8011194Cu, 1);
@@ -29,14 +29,14 @@ void pp_pak_lock(void)
     {
         if (!pp_ld_s8(0x8011194Cu))
             {
-                pp_func_8008A6FC();
+                pp_pak_lock_init();
             }
         (s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801497D0u), pp_ai(_fp + 0), pp_ai(1));
     }
 }
 
-static /* func_8008A774 @ 0x8008A774: mechanically ported by port.py */
-void pp_func_8008A774(void)
+static /* pak_lock_release @ 0x8008A774: mechanically ported by port.py */
+void pp_pak_lock_release(void)
 {
     {
         (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801497D0u), pp_ai(0), pp_ai(0));
@@ -133,7 +133,7 @@ check2:
                             goto on;
                         goto off;
                     }
-                pp_func_8008A774();
+                pp_pak_lock_release();
             }
     }
 }

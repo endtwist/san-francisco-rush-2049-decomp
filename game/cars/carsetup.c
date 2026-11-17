@@ -7,11 +7,11 @@
  * Hand fixes go in game/cars/carsetup.c (see docs/058). */
 #include "pp_rt.h"
 
-static f32 pp_func_800D0A1C(u32 m);
+static f32 pp_traction_type_factor_get(u32 m);
 void pp_carsetup(u32 m);
 
-static /* func_800D0A1C @ 0x800D0A1C: mechanically ported by port.py */
-f32 pp_func_800D0A1C(u32 m)
+static /* traction_type_factor_get @ 0x800D0A1C: mechanically ported by port.py */
+f32 pp_traction_type_factor_get(u32 m)
 {
     {
         return pp_ld_f32(0x8011121Cu + (u32)pp_ld_s8(m + 13 /*Vehicle2056.traction_type*/) * 4u);
@@ -51,7 +51,7 @@ void pp_carsetup(u32 m)
         pp_st_f32(m + 1460 /*Vehicle2056.torque_scale*/, pp_call_f(0x800D0AA0u, "i", "tire_slip_factor_get", 1, pp_ai(m)));
         resistance = pp_call_f(0x800D0A34u, "i", "antispin_gain_get", 1, pp_ai(m));
         pp_st_f32(m + 1452 /*Vehicle2056.drag*/, resistance);
-        pp_st_f32(m + 1456 /*Vehicle2056.rolling_resistance*/, pp_func_800D0A1C(m));
+        pp_st_f32(m + 1456 /*Vehicle2056.rolling_resistance*/, pp_traction_type_factor_get(m));
         pp_st_f32(m + 1480 /*Vehicle2056.wheelbase*/, pp_ld_f32(car + 120 /*Car.tire_positions*/ + 0 * 12u + 0 /*Vec3.x*/) - pp_ld_f32(car + 120 /*Car.tire_positions*/ + 2 * 12u + 0 /*Vec3.x*/));
         size = 0x8011F844u + pp_ld_u8(m + 8 /*Vehicle2056.car_type*/) * 16u;
         pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 0 * 12u + 0 /*Vec3.x*/, pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 2 * 12u + 0 /*Vec3.x*/, pp_ld_f32(size + 8 /*Collision16.side*/)));

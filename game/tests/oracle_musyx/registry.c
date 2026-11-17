@@ -69,10 +69,10 @@ extern const PPPortInfo pp_info_hwGetPos;
 extern const PPPortInfo pp_info_hwFlushStream;
 extern const PPPortInfo pp_info_hw_stream_loop_pad;
 extern const PPPortInfo pp_info_hwTransAddr;
-extern const PPPortInfo pp_info_func_80014CF4;
+extern const PPPortInfo pp_info_hw_data_init_noop;
 extern const PPPortInfo pp_info_hwSaveSample;
 extern const PPPortInfo pp_info_hwRemoveSample;
-extern const PPPortInfo pp_info_func_80014D14;
+extern const PPPortInfo pp_info_hw_voices_update_done_noop;
 extern const PPPortInfo pp_info_hw_ai_halt;
 extern const PPPortInfo pp_info_hwFrq2Pitch;
 extern const PPPortInfo pp_info_dataInitStack;
@@ -312,7 +312,7 @@ extern const PPPortInfo pp_info_synth_volume_ramp_start;
 extern const PPPortInfo pp_info_synth_mcmd_envelope;
 extern const PPPortInfo pp_info_synth_mcmd_fade_in;
 extern const PPPortInfo pp_info_synth_mcmd_random_note;
-extern const PPPortInfo pp_info_func_80023710;
+extern const PPPortInfo pp_info_synth_mcmd_set_flag_40000;
 extern const PPPortInfo pp_info_synth_mcmd_set_reverb;
 extern const PPPortInfo pp_info_synth_input_select;
 extern const PPPortInfo pp_info_synth_mcmd_vol_select;
@@ -438,10 +438,10 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_hwFlushStream,
     &pp_info_hw_stream_loop_pad,
     &pp_info_hwTransAddr,
-    &pp_info_func_80014CF4,
+    &pp_info_hw_data_init_noop,
     &pp_info_hwSaveSample,
     &pp_info_hwRemoveSample,
-    &pp_info_func_80014D14,
+    &pp_info_hw_voices_update_done_noop,
     &pp_info_hw_ai_halt,
     &pp_info_hwFrq2Pitch,
     &pp_info_dataInitStack,
@@ -681,7 +681,7 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_synth_mcmd_envelope,
     &pp_info_synth_mcmd_fade_in,
     &pp_info_synth_mcmd_random_note,
-    &pp_info_func_80023710,
+    &pp_info_synth_mcmd_set_flag_40000,
     &pp_info_synth_mcmd_set_reverb,
     &pp_info_synth_input_select,
     &pp_info_synth_mcmd_vol_select,

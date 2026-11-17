@@ -229,8 +229,8 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
     pp_call_v(0x800BADE0u, "", "audio_dsp_process", 0);
     pp_call_v(0x800BAD58u, "", "audio_effect_remove", 0);
     s32 v = pp_ld_s8(0x8014978Cu);
-    if (v >= 0 && v < 6) pp_call_v(0x800B9284u, "", "func_800B9284", 0);
-    pp_call_v(0x800B0580u, "", "func_800B0580", 0);
+    if (v >= 0 && v < 6) pp_call_v(0x800B9284u, "", "track_point_list_advance", 0);
+    pp_call_v(0x800B0580u, "", "poly_pool_reset", 0);
     pp_call_v(0x800B9194u, "", "physics_collision_test", 0);
     pp_call_v(0x800AF51Cu, "", "camera_smooth_lerp", 0);
     if (pp_ld_s8(0x80156994u) != 0 || !(pp_ld_u32(sp + 0x20) < 0x8011A93Cu))

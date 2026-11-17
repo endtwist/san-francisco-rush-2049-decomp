@@ -8,7 +8,7 @@
 #include "pp_rt.h"
 
 static u32 pp_snd_handle_lookup(s32 h);
-static void pp_func_800BF01C(u32 c);
+static void pp_voice_slot_hook_noop(u32 c);
 static u32 pp_snd_cmd_alloc(void);
 void pp_voice_release(s32 h);
 static void pp_snd_free(s32 h);
@@ -29,8 +29,8 @@ u32 pp_snd_handle_lookup(s32 h)
     }
 }
 
-static /* func_800BF01C @ 0x800BF01C: mechanically ported by port.py */
-void pp_func_800BF01C(u32 c)
+static /* voice_slot_hook_noop @ 0x800BF01C: mechanically ported by port.py */
+void pp_voice_slot_hook_noop(u32 c)
 {
     {
         if (c)
@@ -70,7 +70,7 @@ void pp_voice_release(s32 h)
                 (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
                 return;
             }
-        pp_func_800BF01C(pp_ld_u32(e + 64 /*Entity.cam*/));
+        pp_voice_slot_hook_noop(pp_ld_u32(e + 64 /*Entity.cam*/));
         (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
         pp_snd_free(h);
     }

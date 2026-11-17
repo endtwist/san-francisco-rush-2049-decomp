@@ -60,7 +60,7 @@
 "sites_executed": 243,
 "sites_total": 243,
 "src": "game/render/anim_state_update.c",
-"src_sha": "b284f6d66e7b6fb222203c96ec178ba7c36030aef80b15ea56e93fd192f50a90"
+"src_sha": "6fb1ffc86c88ba5f8890db11898d390100d73d5d35592579c334ca51b13d20c4"
 },
 "audio_task_submit": {
 "code_lines": 11,
@@ -173,7 +173,7 @@
 "sites_executed": 92,
 "sites_total": 92,
 "src": "game/render/display_list_flush.c",
-"src_sha": "7d688a1864eaa18c4ac71d2734a9dec8fc3305cb803e961a0d27c1aa24832be6"
+"src_sha": "530da0993b8576b79bf58214af96d1ddadfd657ce4e56bb1aec7dfe5e6cda30e"
 },
 "draw_tex_rect": {
 "code_lines": 236,

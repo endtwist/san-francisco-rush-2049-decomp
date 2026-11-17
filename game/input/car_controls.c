@@ -10,7 +10,7 @@
 static void pp_car_steer_input(u32 st, u32 in);
 static void pp_car_pedal_input(u32 st, u32 in);
 void pp_car_controls(void);
-static void pp_func_800E6AE8(u32 st, u32 in);
+static void pp_car_manual_gear_update(u32 st, u32 in);
 
 static /* car_steer_input @ 0x800E627C: mechanically ported by port.py */
 void pp_car_steer_input(u32 st, u32 in)
@@ -180,7 +180,7 @@ void pp_car_controls(void)
                     }
                 pp_car_pedal_input(st, in);
                 pp_car_steer_input(st, in);
-                pp_func_800E6AE8(st, in);
+                pp_car_manual_gear_update(st, in);
                 if (pp_ld_s32(0x8014A110u) != 2 && pp_ld_s8(0x8013FECBu) == 0 && (pp_ld_u32(0x8013FED0u + pp_ld_u8(in + 1 /*.pad*/) * 4u) & pp_ld_u32(in + 24 /*.map*/ + 9 * 4u)))
                     {
                         pp_st_s8(st + 1841 /*.button3C*/, 1);
@@ -210,8 +210,8 @@ PPRet pp_thunk_car_controls(const PPArg *a)
 }
 const PPPortInfo pp_info_car_controls = { "car_controls", 0x800E681Cu, "", 'v', 32, pp_thunk_car_controls, 'g' };
 
-static /* func_800E6AE8 @ 0x800E6AE8: mechanically ported by port.py */
-void pp_func_800E6AE8(u32 st, u32 in)
+static /* car_manual_gear_update @ 0x800E6AE8: mechanically ported by port.py */
+void pp_car_manual_gear_update(u32 st, u32 in)
 {
     {
         s32 speed;

@@ -45,7 +45,7 @@ void pp_results_menu_input(void)
                                         {
                                             pp_call_v(0x8009079Cu, "ii", "effect_node_free", 2, pp_ai(pp_ld_u32(0x801391F0u)), pp_ai(1));
                                         }
-                                    pp_call_v(0x800B0580u, "", "func_800B0580", 0);
+                                    pp_call_v(0x800B0580u, "", "poly_pool_reset", 0);
                                     pp_st_s16(0x80151AD0u, 1);
                                     (s32)pp_call_i(0x800A6BE4u, "i", "wheel_render_full", 1, pp_ai(1));
                                     if (pp_ld_s32(0x801541A4u) != 0)
@@ -82,7 +82,7 @@ void pp_results_menu_input(void)
                             {
                                 pp_call_v(0x8009079Cu, "ii", "effect_node_free", 2, pp_ai(pp_ld_u32(0x801391F0u)), pp_ai(1));
                             }
-                        pp_call_v(0x800B0580u, "", "func_800B0580", 0);
+                        pp_call_v(0x800B0580u, "", "poly_pool_reset", 0);
                         pp_st_s16(0x80151AD0u, 1);
                         (s32)pp_call_i(0x800A6BE4u, "i", "wheel_render_full", 1, pp_ai(1));
                         if (pp_ld_s32(0x801541A4u) != 0)

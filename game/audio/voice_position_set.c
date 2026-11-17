@@ -8,7 +8,7 @@
 #include "pp_rt.h"
 
 static u32 pp_snd_handle_lookup(s32 h);
-static void pp_func_800BF01C(u32 c);
+static void pp_voice_slot_hook_noop(u32 c);
 void pp_voice_position_set(s32 h, u32 p, s32 unused, f32 a, f32 b);
 
 static /* snd_handle_lookup @ 0x80091BA8: mechanically ported by port.py */
@@ -27,8 +27,8 @@ u32 pp_snd_handle_lookup(s32 h)
     }
 }
 
-static /* func_800BF01C @ 0x800BF01C: mechanically ported by port.py */
-void pp_func_800BF01C(u32 c)
+static /* voice_slot_hook_noop @ 0x800BF01C: mechanically ported by port.py */
+void pp_voice_slot_hook_noop(u32 c)
 {
     {
         if (c)
@@ -50,7 +50,7 @@ void pp_voice_position_set(s32 h, u32 p, s32 unused, f32 a, f32 b)
         if (e != 0)
             {
                 c = pp_ld_u32(e + 64 /*Entity.cam*/);
-                pp_func_800BF01C(c);
+                pp_voice_slot_hook_noop(c);
                 pp_st_f32(c + 12 /*CamSlot.x*/, pp_ld_f32(p + 0 * 4u));
                 pp_st_f32(c + 16 /*CamSlot.y*/, pp_ld_f32(p + 1 * 4u));
                 pp_st_f32(c + 20 /*CamSlot.z*/, pp_ld_f32(p + 2 * 4u));

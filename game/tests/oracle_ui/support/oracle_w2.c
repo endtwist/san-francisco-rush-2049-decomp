@@ -146,7 +146,7 @@ static void cpu_from_args(MipsCpu *c, const char *sig, const PPArg *a)
                w[0] = (uint32_t)(u >> 32); w[1] = (uint32_t)u; nw = 2; }
         for (int j = 0; j < nw; j++, slot++) {
             /* register args also go to their home slots: IPA functions such as
-             * func_800DD0C0 read their parameters from the caller's sp+0/sp+4 */
+             * prompt_box_text_draw read their parameters from the caller's sp+0/sp+4 */
             if (slot < 4) { c->r[4 + slot] = SX(w[j]); pp_st_u32(sp + 4 * slot, w[j]); }
             else pp_st_u32(sp + 4 * slot, w[j]);
         }

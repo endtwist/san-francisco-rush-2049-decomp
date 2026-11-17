@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 C3 = os.path.abspath(os.path.join(HERE, '..'))
 R = os.path.join(C3, 'reports')
 GROUPS = ['physics', 'frontend', 'objects', 'camera', 'track', 'input', 'inflate', 'effects', 'hud', 'battle']
-FINDINGS = {'func_800AB7D0', 'func_800AC660', 'func_800C15FC', 'func_800D18C8'}
+FINDINGS = {'sound_node_state_assign', 'scene_node_flags_get', 'scene_node_model_id_set', 'func_800D18C8'}
 UNREACH = {
     'voices_shutdown': 'single-threaded oracle cannot run it: voices_stop_all sets 0x8011028C=1 and only the audio thread clears it; the ROM then spins forever (REF budget exhausted; the port would hang the same way)',
     'menu_confirm_dialog': 'object pool 0x8013F1F8 empty in every dump; on synthetic objects the ROM reaches the async loader drone_set_catchup / OS thread dispatch (eret) or null slot chains',

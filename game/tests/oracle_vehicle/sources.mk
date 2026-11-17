@@ -23,8 +23,8 @@ W2_SRCS := \
   track/trk_poly_test.c \
   camera/camera_follow_path.c \
   cars/car_place_on_path.c \
-  ai/drone_collision_avoid.c \
-  ai/drone_pathfind_main.c \
+  ai/audio_options_layout_measure.c \
+  ai/audio_options_setup.c \
   input/controls_map_apply.c \
   input/ctrl_map_entry_valid.c \
   audio/car_engine_sound_update.c \
@@ -41,6 +41,6 @@ W2_SRCS := \
   hud/game_timer_display.c \
   hud/hud_elapsed_bg_anim.c \
   race/race_finish.c \
-  objects/func_8010D680.c \
-  frontend/func_8010E8B4.c \
+  objects/track_prop_car_match_update.c \
+  frontend/notice_box_create_once.c \
   tests/oracle_vehicle/registry.c

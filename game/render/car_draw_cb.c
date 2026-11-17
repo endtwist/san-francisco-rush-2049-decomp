@@ -139,9 +139,9 @@ have_col:
         if (hidden)
             {
                 pp_st_u8(c + 863 * 1u, 0);
-                if ((u16)pp_call_i(0x80092B80u, "ii", "func_80092B80", 2, pp_ai((u32)car), pp_ai(13)) != tex0)
+                if ((u16)pp_call_i(0x80092B80u, "ii", "car_model_texture_get", 2, pp_ai((u32)car), pp_ai(13)) != tex0)
                     {
-                        t = (u16)pp_call_i(0x80092B80u, "ii", "func_80092B80", 2, pp_ai((u32)car), pp_ai(13));
+                        t = (u16)pp_call_i(0x80092B80u, "ii", "car_model_texture_get", 2, pp_ai((u32)car), pp_ai(13));
                         pp_st_u16(0x8012E700u + (u32)(pp_ld_s16(ent + 6 * 1u) * 68) * 1u + 20 * 1u, t);
                     }
                 pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)m10), pp_ai(1), pp_ai(15));
@@ -213,9 +213,9 @@ have_col:
                                 pp_call_v(0x8008AE8Cu, "iii", "scene_node_hide", 3, pp_ai((u32)m14), pp_ai(1), pp_ai((u32)(1 << a3)));
                             }
                     }
-        if ((u16)pp_call_i(0x80092B80u, "ii", "func_80092B80", 2, pp_ai((u32)car), pp_ai(pp_ld_u8(st + 8 * 1u))) != tex0)
+        if ((u16)pp_call_i(0x80092B80u, "ii", "car_model_texture_get", 2, pp_ai((u32)car), pp_ai(pp_ld_u8(st + 8 * 1u))) != tex0)
             {
-                t = (u16)pp_call_i(0x80092B80u, "ii", "func_80092B80", 2, pp_ai((u32)car), pp_ai(pp_ld_u8(st + 8 * 1u)));
+                t = (u16)pp_call_i(0x80092B80u, "ii", "car_model_texture_get", 2, pp_ai((u32)car), pp_ai(pp_ld_u8(st + 8 * 1u)));
                 pp_st_u16(0x8012E700u + (u32)(pp_ld_s16(ent + 6 * 1u) * 68) * 1u + 20 * 1u, t);
             }
         slotp = 0x8012E700u + (u32)(pp_ld_s16(ent + 6 * 1u) * 68) * 1u;

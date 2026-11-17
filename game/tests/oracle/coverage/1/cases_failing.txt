@@ -10,8 +10,8 @@ direct path_nearest_point ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 0x80111D
 direct path_nearest_point ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 0x801460E0 0x50B0
 direct unlocks_msg_update ${ROOT}/game/battle/fixtures/race_t1.bin.gz
 direct unlocks_msg_update ${ROOT}/game/frontend/fixtures/car.bin.gz
-direct func_8008C544 ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 0x80142DF0 0x801497F0 0x80143F58 xfail=NAN
-direct func_8008C544 ${ROOT}/game/tests/oracle/coverage/1/fixtures/emu_run2_f0222.bin.gz 0x80142DF0 0x8012E66C 0x80150B70 xfail=NAN
+direct vec3_mul_mat3_signed ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 0x80142DF0 0x801497F0 0x80143F58 xfail=NAN
+direct vec3_mul_mat3_signed ${ROOT}/game/tests/oracle/coverage/1/fixtures/emu_run2_f0222.bin.gz 0x80142DF0 0x8012E66C 0x80150B70 xfail=NAN
 direct gate_route_cross_find ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 0x5 0x0
 direct gate_route_cross_find ${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz 0xFFFFE700 0x2
 direct interpolate ${ROOT}/game/frontend/fixtures/mode.bin.gz 0x8021BF80 0x80150B94 0x2868 f:2.0 f:0.5 f:600.0 0x80150B70 xfail=NAN

@@ -129,7 +129,7 @@
    {
     "tag": "v0",
     "kind": "draft_c",
-    "path": "src/blob/groups/func_800AD4C8/group.c",
+    "path": "src/blob/groups/race_frame_edge_near/group.c",
     "sym": "input_process_controller",
     "flavour": "slice",
     "sig": "iiiiiiiif",
@@ -145,7 +145,7 @@
    {
     "tag": "v1",
     "kind": "draft_c",
-    "path": "src/blob/groups/func_800AD4C8/group.c",
+    "path": "src/blob/groups/race_frame_edge_near/group.c",
     "sym": "input_process_controller",
     "flavour": "whole",
     "sig": "iiiiiiiif",
@@ -161,7 +161,7 @@
    {
     "tag": "v2",
     "kind": "provisional",
-    "path": "cloud/work/frontier/w1g/groups/func_800AD4C8/group.c",
+    "path": "cloud/work/frontier/w1g/groups/race_frame_edge_near/group.c",
     "sym": "input_process_controller",
     "flavour": "slice",
     "sig": "iiiiiiiif",
@@ -177,7 +177,7 @@
    {
     "tag": "v3",
     "kind": "provisional",
-    "path": "cloud/work/frontier/w1g/groups/func_800AD4C8/group.c",
+    "path": "cloud/work/frontier/w1g/groups/race_frame_edge_near/group.c",
     "sym": "input_process_controller",
     "flavour": "whole",
     "sig": "iiiiiiiif",
@@ -207,7 +207,7 @@
     "rejected": [
      "void, but ROM callers use v0",
      "0 params, ROM reads 1 o32 arg regs (a3,s1,s2,s3,s5,s6,s7,fp,f24)",
-     "incomplete: ROM calls vec3_mul_mat3, mat3_mul_vec3, func_800AD4C8, trk_vidx_decode, trk_poly_mat, the C never does"
+     "incomplete: ROM calls vec3_mul_mat3, mat3_mul_vec3, race_frame_edge_near, trk_vidx_decode, trk_poly_mat, the C never does"
     ]
    }
   ],
@@ -2292,7 +2292,7 @@
   "chosen": "v1",
   "file": "gen/font_size_set.c"
  },
- "func_800D9058": {
+ "mainui_ncols_update": {
   "addr": 2148372568,
   "size": 328,
   "live": [],
@@ -2302,7 +2302,7 @@
     "tag": "v0",
     "kind": "attempt",
     "path": "cloud/work/dot_selector_d9058_20261006/candidate.c",
-    "sym": "func_800D9058",
+    "sym": "mainui_ncols_update",
     "flavour": "slice",
     "sig": "",
     "ret": "v",
@@ -2317,7 +2317,7 @@
   ],
   "state": "PASS",
   "chosen": "v0",
-  "file": "gen/func_800D9058.c"
+  "file": "gen/mainui_ncols_update.c"
  },
  "attract_mode_handler": {
   "addr": 2148386956,
@@ -2466,7 +2466,7 @@
   "chosen": "vo",
   "file": "gen/attract_video_handler.c"
  },
- "func_800DD0C0": {
+ "prompt_box_text_draw": {
   "addr": 2148389056,
   "size": 908,
   "live": [],
@@ -2475,8 +2475,8 @@
    {
     "tag": "vo",
     "kind": "override",
-    "path": "gamecore/wave2/ui/overrides/func_800DD0C0.c",
-    "sym": "func_800DD0C0",
+    "path": "gamecore/wave2/ui/overrides/prompt_box_text_draw.c",
+    "sym": "prompt_box_text_draw",
     "flavour": "hand",
     "sig": "ii",
     "ret": "v",
@@ -2491,7 +2491,7 @@
   ],
   "state": "SYNTH-PASS",
   "chosen": "vo",
-  "file": "unvalidated/func_800DD0C0.c"
+  "file": "unvalidated/prompt_box_text_draw.c"
  },
  "AnimateSpeed": {
   "addr": 2148464884,

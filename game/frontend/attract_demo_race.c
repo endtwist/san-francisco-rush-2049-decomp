@@ -50,7 +50,7 @@ void pp_attract_demo_race(s32 start)
                 pp_call_v(0x800D58CCu, "", "records_screen", 0);
                 while (pp_ld_u32(0x801391F0u))
                     pp_call_v(0x8009079Cu, "ii", "effect_node_free", 2, pp_ai(pp_ld_u32(0x801391F0u)), pp_ai(1));
-                pp_call_v(0x800B0580u, "", "func_800B0580", 0);
+                pp_call_v(0x800B0580u, "", "poly_pool_reset", 0);
                 for (i = 0; i < pp_ld_s8(0x80152744u); i++)
                     pp_call_v(0x800B1F30u, "i", "car_slots_draw", 1, pp_ai((u32)i));
                 for (i = 0; i < 4; i++)

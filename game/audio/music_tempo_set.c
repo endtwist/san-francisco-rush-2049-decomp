@@ -48,7 +48,7 @@ void pp_music_tempo_set(s16 player, u8 mode, s32 apply)
         if (model)
             {
             }
-        color = (u16)pp_call_i(0x80092B80u, "ii", "func_80092B80", 2, pp_ai((u32)player), pp_ai(mode));
+        color = (u16)pp_call_i(0x80092B80u, "ii", "car_model_texture_get", 2, pp_ai((u32)player), pp_ai(mode));
         slot = 0x80139320u + (u32)player * 64u;
         pp_resource_set_object((s16)pp_ld_s32(slot + 0 /*Slot64.root*/), color);
         pp_st_s32(model + 244 /*Model952.model*/, pp_ld_s32(slot + 0 /*Slot64.root*/));

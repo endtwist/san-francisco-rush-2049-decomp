@@ -7,14 +7,14 @@
  * Hand fixes go in game/save/profile_option_get.c (see docs/058). */
 #include "pp_rt.h"
 
-static s8 pp_func_800B4AE8(u32 owner, u8 selector);
-static s8 pp_func_800B4AF0(u32 owner, u8 selector);
-static s8 pp_func_800B4AF8(u32 owner, u8 selector);
+static s8 pp_profile_option_primary_get(u32 owner, u8 selector);
+static s8 pp_profile_option_secondary_get(u32 owner, u8 selector);
+static s8 pp_profile_option_fallback_get(u32 owner, u8 selector);
 static s8 pp_profile_track_option_get(u32 owner, u8 selector, s32 mode);
 s32 pp_profile_option_get(u32 owner, u8 selector);
 
-static /* func_800B4AE8 @ 0x800B4AE8: mechanically ported by port.py */
-s8 pp_func_800B4AE8(u32 owner, u8 selector)
+static /* profile_option_primary_get @ 0x800B4AE8: mechanically ported by port.py */
+s8 pp_profile_option_primary_get(u32 owner, u8 selector)
 {
     {
         u32 fields = pp_ld_u32(pp_ld_u32(pp_ld_u32(owner + 0 /*Owner.object*/) + 44 /*Object.resource*/) + 0 /*Resource.fields*/);
@@ -42,8 +42,8 @@ s8 pp_func_800B4AE8(u32 owner, u8 selector)
     }
 }
 
-static /* func_800B4AF0 @ 0x800B4AF0: mechanically ported by port.py */
-s8 pp_func_800B4AF0(u32 owner, u8 selector)
+static /* profile_option_secondary_get @ 0x800B4AF0: mechanically ported by port.py */
+s8 pp_profile_option_secondary_get(u32 owner, u8 selector)
 {
     {
         u32 fields = pp_ld_u32(pp_ld_u32(pp_ld_u32(owner + 0 /*Owner.object*/) + 44 /*Object.resource*/) + 0 /*Resource.fields*/);
@@ -73,8 +73,8 @@ s8 pp_func_800B4AF0(u32 owner, u8 selector)
     }
 }
 
-static /* func_800B4AF8 @ 0x800B4AF8: mechanically ported by port.py */
-s8 pp_func_800B4AF8(u32 owner, u8 selector)
+static /* profile_option_fallback_get @ 0x800B4AF8: mechanically ported by port.py */
+s8 pp_profile_option_fallback_get(u32 owner, u8 selector)
 {
     {
         u32 fields = pp_ld_u32(pp_ld_u32(pp_ld_u32(owner + 0 /*Owner.object*/) + 44 /*Object.resource*/) + 0 /*Resource.fields*/);
@@ -147,13 +147,13 @@ s32 pp_profile_option_get(u32 owner, u8 selector)
             }
         if (mode >= 6 && mode < 14)
             {
-                return pp_func_800B4AE8(owner, selector);
+                return pp_profile_option_primary_get(owner, selector);
             }
         if (mode >= 14 && mode < 18)
             {
-                return pp_func_800B4AF0(owner, selector);
+                return pp_profile_option_secondary_get(owner, selector);
             }
-        return pp_func_800B4AF8(owner, selector);
+        return pp_profile_option_fallback_get(owner, selector);
     }
 }
 

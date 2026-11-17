@@ -894,7 +894,7 @@ static PPRet t_dispatch(const PPArg *a)
     if (s & 0x10000000u) {                     /* the online screens (NEW) */
         PP_FRAME_ROM(fp, 0x18); (void)fp;
         online_frame();
-        CV(0x800FC9F8u, "", "func_800FC9F8", 0);
+        CV(0x800FC9F8u, "", "screen_point_lists_scroll", 0);
         CV(0x800C813Cu, "ii", "pak_note_scan", 2, A(0), A(0));
         PPRet r; memset(&r, 0, sizeof r); return r;
     }
