@@ -145,7 +145,6 @@ E(viDeadlineAdd,       0x8000153Cu, "f",     'v', t_dadd)
 E(empty_80001570,      0x80001570u, "",      'v', t_empty)
 E(empty_800015AC,      0x800015ACu, "",      'v', t_empty)
 E(empty_800015B4,      0x800015B4u, "",      'v', t_empty)
-E(empty_800015DC,      0x800015DCu, "",      'v', t_empty)
 E(empty_800015E4,      0x800015E4u, "",      'v', t_empty)
 E(game_loop,           0x800FD464u, "",      'i', t_game_loop)
 #undef E
@@ -162,7 +161,7 @@ static const PPPortInfo *const g_boot_hand[] = {
     &hb_decomp_lock_take, &hb_decomp_lock_give, &hb_lzss_decompress, &hb_inflate_decompress,
     &hb_set_fpcsr, &hb_lzss_decode, &hb_inflate_rom, &hb_loader_thread_main, &hb_pad_read, &hb_sim_thread, &hb_vi_mode_build, &hb_viewport_setup, &hb_voice_manager_start, &hb_viTickStart, &hb_res_request, &hb_viTimeEnable, &hb_empty_800013D4, &hb_viTimeDisable, &hb_empty_800013EC,
     &hb_empty_800014E8, &hb_viScheduleTick, &hb_empty_80001534, &hb_viDeadlineAdd, &hb_empty_80001570,
-    &hb_empty_800015AC, &hb_empty_800015B4, &hb_empty_800015DC, &hb_empty_800015E4, &hb_game_loop, &fe_800A6244, &fe_800D7DC4, &fe_800D7D40, NULL
+    &hb_empty_800015AC, &hb_empty_800015B4, &hb_empty_800015E4, &hb_game_loop, &fe_800A6244, &fe_800D7DC4, &fe_800D7D40, NULL
 };
 
 const PPPortInfo *const *hand_boot_register(void) { return g_boot_hand; }

@@ -1244,8 +1244,7 @@ const Case g_cases[] = {
 
 /* ---------------- static checks ---------------- */
 static const uint32_t g_empty[] = {
-    0x8038A400, 0x8038CB10, 0x8038CB18, 0x8038F560, 0x8038FCD8,
-    0x80390B00, 0x80390B08, 0x80391640, 0x80391648, 0x803925C8,
+    0x8038A400,
 };
 
 int run_static_checks(const char *fixdir, const char *only)
@@ -1266,6 +1265,6 @@ int run_static_checks(const char *fixdir, const char *only)
         uint32_t w1 = (uint32_t)img[o+4] << 24 | img[o+5] << 16 | img[o+6] << 8 | img[o+7];
         if (w0 != 0x03E00008u || w1 != 0) { printf("FAIL EMPTY 0x%08X = %08X %08X\n", g_empty[i], w0, w1); bad = 1; }
     }
-    if (!bad) printf("PASS %-28s 10 x `jr ra; nop` == void f(void){}\n", "EMPTY_functions");
+    if (!bad) printf("PASS %-28s %d x `jr ra; nop` == void f(void){}\n", "EMPTY_functions", (int)(sizeof g_empty / sizeof g_empty[0]));
     return bad;
 }

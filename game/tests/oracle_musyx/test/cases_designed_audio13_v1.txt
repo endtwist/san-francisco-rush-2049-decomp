@@ -104,10 +104,7 @@ direct sndPushGroup ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80401800 7 0x8
 #
 # ---- round 2 (resumed lane): single-outcome V1 functions
 # func_800105C4: transfer queue init guard; race_t1 has 0x80038020 == 0, the "already initialised" arm never ran
-direct func_800105C4 ${ROOT}/game/battle/fixtures/race_t1.bin.gz patch=w:80038020:80010450,b:80037FA0:5A  # initialised: nothing stored (count byte kept)
 # func_80010714(destination, source, size): transfer queue (count u8 0x80037FA0, requests 0x80037FA8 + 12 i)
-direct func_80010714 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80402000 0x80403000 0x31 patch=w:80038020:80010450,b:80037FA0:4,w:80037FD8:5A5A5A5A  # queue full (4): request dropped
-direct func_80010714 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80402000 0x80403000 0x31 patch=w:80038020:80010450,b:80037FA0:3,w:80037FCC:5A5A5A5A,w:80037FD0:5A5A5A5A,w:80037FD4:5A5A5A5A  # last free slot 3, size rounded to 0x40
 # sndSilence: engine shutdown, guarded by the engine-ready flag u8 0x8002C630 (1 in every capture)
 direct sndSilence ${ROOT}/game/battle/fixtures/race_t1.bin.gz patch=b:8002C630:0  # engine not ready: nothing
 # voice_free_list_init: channel-link list init over count u8 0x8004FA18 (32 in every capture)
@@ -127,9 +124,6 @@ direct seqSpeed ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80000077 0x1234  #
 direct seqMute ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80000001 0x11223344 0x55667788 patch=w:80044E9C:5A5A5A5A,w:80044EA0:5A5A5A5A,b:80044EA6:5A  # bit 31: +4068/+4072, +4078 |= 0x10
 direct seqMute ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 0x11223344 0x55667788 patch=w:80043FC8:5A5A5A5A,w:80043FCC:5A5A5A5A  # plain id: +272/+276
 # func_80025EB0(stream, data, argument2, argument3, callback): stream init; state +4573 = (data && callback)
-direct func_80025EB0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80402000 0 7 8 0x80010450 patch=b:804031DD:5A  # data 0: state 0
-direct func_80025EB0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80402000 0x80403000 7 8 0 patch=b:804031DD:5A  # callback 0: state 0
-direct func_80025EB0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80402000 0x80403000 7 8 0x80010450  # both set: state 1
 # seq_note_free(node): move a sequence node from the active list to the free list (head 0x80043EB0); designed
 #   node 0x80404000 {+0 next, +4 previous} with neighbours 0x80404100 / 0x80404200, free head 0x80404300
 direct seq_note_free ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80404000 patch=w:80404000:80404100,w:80404004:80404200,w:80404104:5A5A5A5A,w:80404200:5A5A5A5A,w:80043EB0:80404300,w:80404304:5A5A5A5A  # both neighbours, free list non-empty
@@ -152,7 +146,6 @@ direct seqSpeed ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x33 0x1234 patch=w:
 direct seqMute ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80000033 0x11223344 0x55667788 patch=w:80044EB0:33,b:80045E71:0,w:80045E94:5A5A5A5A,w:80045E98:5A5A5A5A,b:80045E9E:5A  # context 1, bit 31
 direct seqMute ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x33 0x11223344 0x55667788 patch=w:80044EB0:33,b:80045E71:0,w:80044FC0:5A5A5A5A,w:80044FC4:5A5A5A5A  # context 1, plain: +272 / +276
 # func_80010714: queue count byte 0x80 (u8 128 >= 4: dropped; read as s8 it would be < 4)
-direct func_80010714 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80402000 0x80403000 0x31 patch=w:80038020:80010450,b:80037FA0:80  # count 0x80: dropped
 # voiceSetPriority: channel equal to the used-list head (>= vs >), and a non-zero channel inserted at the head
 direct voiceSetPriority ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80401000 2 patch=w:80401060:3,b:8040102E:0,w:800504D4:FFFF0000,h:80050A48:2,w:80050650:0004FFFF,w:80050658:00090002,w:8005066C:FFFF0004  # channel == head 2
 direct voiceSetPriority ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80401000 1 patch=w:80401060:3,b:8040102E:0,w:800504D4:FFFF0000,h:80050A48:2,w:80050650:0004FFFF,w:8005064C:5A5A5A5A  # channel 1 < head 2: new head, link 1 written

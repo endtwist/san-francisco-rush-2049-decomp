@@ -16,14 +16,6 @@ direct place_cars_in_order ${M64CTL}/rdram_carselect_ds.bin  # probe: zero-arg d
 direct place_cars_in_order ${ROOT}/game/frontend/fixtures/car.bin.gz  # probe: zero-arg direct call
 direct place_cars_in_order ${ROOT}/game/frontend/fixtures/mode.bin.gz  # probe: zero-arg direct call
 direct place_cars_in_order ${ROOT}/game/frontend/fixtures/track.bin.gz  # probe: zero-arg direct call
-direct world_effect_update ${ROOT}/game/battle/fixtures/battle_k7.bin.gz  # probe: zero-arg direct call
-direct world_effect_update ${ROOT}/game/battle/fixtures/battle_k2.bin.gz  # probe: zero-arg direct call
-direct world_effect_update ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz  # probe: zero-arg direct call
-direct world_effect_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz  # probe: zero-arg direct call
-direct world_effect_update ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz  # probe: zero-arg direct call
-direct world_effect_update ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz  # probe: zero-arg direct call
-direct world_effect_update ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz  # probe: zero-arg direct call
-direct world_effect_update ${ROOT}/game/battle/fixtures/battle_k3.bin.gz  # probe: zero-arg direct call
 direct object_bytes23_sum ${ROOT}/game/battle/fixtures/battle_k1.bin.gz  # probe: zero-arg direct call
 direct object_bytes23_sum ${M64CTL}/c1.bin  # probe: zero-arg direct call
 direct object_bytes23_sum ${ROOT}/game/battle/fixtures/battle_k2.bin.gz  # probe: zero-arg direct call

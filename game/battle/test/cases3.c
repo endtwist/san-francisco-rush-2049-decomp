@@ -113,13 +113,11 @@ static void s_p1_alpha(MipsCpu *c) { WU32(PL(1) + 0x38C, 1); WU8(PL(1) + 0x3A1, 
 static void s_p1_c2(MipsCpu *c) { wpn(1, 2, 8); call(c, 1, 1); }
 /* ---- main-image battle rules (battle_rules.c) ---- */
 static CandRet ad_7E30(MipsCpu *c) { m_800F7E30_score_add((s32)R32(c, 4), (s32)R32(c, 5), (s32)R32(c, 6)); return (CandRet){ 0, 0 }; }
-static CandRet ad_7E70(MipsCpu *c) { (void)c; m_800F7E70_score_reset(); return (CandRet){ 0, 0 }; }
 static CandRet ad_C55E4(MipsCpu *c) { m_800C55E4_kill_credit((s32)R32(c, 4), (s32)R32(c, 5), (s32)R32(c, 6)); return (CandRet){ 0, 0 }; }
 static void s_7e30_kill(MipsCpu *c) { cpu_set_args(c, 0, 1, 1, 0); }
 static void s_7e30_neg(MipsCpu *c) { WU8(0x80149428u + 6, 3); cpu_set_args(c, 1, 2, 0xFFFFFFFEu, 0); }
 static void s_7e30_wrap(MipsCpu *c) { WU8(0x80149428u + 15, 0x7F); cpu_set_args(c, 3, 3, 1, 0); }
 static void s_7e30_hibits(MipsCpu *c) { cpu_set_args(c, 0x1302, 0xFF01, 5, 0); }   /* (s8) 2, 1 */
-static void s_7e70(MipsCpu *c) { for (int i = 0; i < 16; i++) WU8(0x80149428u + (uint32_t)i, (uint32_t)(i * 7 + 1)); WU32(0x8015256Cu, 0xDEADBEEFu); WU8(0x80149438u, 0x55); WU8(0x80149427u, 0x66); (void)c; }
 static void s_c55_battle(MipsCpu *c) { cpu_set_args(c, 0, 1, 1, 0); }
 static void s_c55_mode4(MipsCpu *c) { WU32(0x8014A110u, 4); cpu_set_args(c, 1, 0, 1, 0); }
 static void s_c55_race(MipsCpu *c) { WU32(0x8014A110u, 0); cpu_set_args(c, 0, 1, 1, 0); }
@@ -408,8 +406,6 @@ const Case g_cases3[] = {
     { "RULE_7E30_neg",       BK3, 0x800F7E30, 0, 0, s_7e30_neg, ad_7E30, RET_NONE, 1 },
     { "RULE_7E30_wrap",      BS,  0x800F7E30, 0, 0, s_7e30_wrap, ad_7E30, RET_NONE, 1 },
     { "RULE_7E30_hibits",    BK7, 0x800F7E30, 0, 0, s_7e30_hibits, ad_7E30, RET_NONE, 1 },
-    { "RULE_7E70_reset",     BK2, 0x800F7E70, 0, 0, s_7e70, ad_7E70, RET_NONE, 16 },
-    { "RULE_7E70_nat",       "battle/hit_k0/h_006.bin.gz", 0x800F7E70, 0, 0, s_none, ad_7E70, RET_NONE, 0 },
     { "RULE_C55E4_battle",   BK2, 0x800C55E4, 0, 0, s_c55_battle, ad_C55E4, RET_NONE, 1 },
     { "RULE_C55E4_mode4",    BK3, 0x800C55E4, 0, 0, s_c55_mode4, ad_C55E4, RET_NONE, 1 },
     { "RULE_C55E4_race",     BS,  0x800C55E4, 0, 0, s_c55_race, ad_C55E4, RET_NONE, 0 },

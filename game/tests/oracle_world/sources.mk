@@ -24,8 +24,7 @@ WORLD_GEN_SRCS := \
   objects/object_bytes23_sum.c \
   objects/particle_lifetime_set.c \
   race/place_cars_in_order.c \
-  track/world_effect_update.c \
-  camera/init_camera_on_track.c \
+  camera/init_camera_on_track.c
 
 WORLD_OVR_SRCS := \
   physics/impact_state_reset.c \
@@ -49,5 +48,5 @@ WORLD_OVR_SRCS := \
   objects/particle_render.c \
   hud/hud_player_icons.c \
   physics/skid_mark_render.c \
-  frontend/time_result_display.c \
+  frontend/time_result_display.c
 

@@ -940,26 +940,5 @@
 "sites_total": 16,
 "src": "game/camera/view_fog_set.c",
 "src_sha": "cb2ca11d7202a0ac1641edfe65459f96d54245f53261c469b997cd89735eabac"
-},
-"world_effect_update": {
-"code_lines": 33,
-"equivalent": 1,
-"executed_lines": 31,
-"killed": 7,
-"log": [
-"' + ' -> ' - ' line 37: killed",
-"' + ' -> ' - ' line 32: killed",
-"' == ' -> ' != ' line 18: killed (timeout)",
-"' + ' -> ' - ' line 36: killed",
-"'0x1.6800000000000p+6f' -> '(0x1.6800000000000p+6f * 1.0001f)' line 17: killed",
-"' + ' -> ' - ' line 30: killed",
-"' + ' -> ' - ' line 28: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 34: killed"
-],
-"mutants": 7,
-"sites_executed": 33,
-"sites_total": 33,
-"src": "game/track/world_effect_update.c",
-"src_sha": "d608fa0ea843312ff7412923aedc0af16a1ead304aa3c5d15e1cc8f19fd8c8f9"
 }
 }

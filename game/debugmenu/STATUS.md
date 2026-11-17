@@ -6,7 +6,6 @@ Doc: `docs/055-debug-menu-path-editor.md`. Test: `./test.sh` (178 checks, PASS).
 |---|---|---|---|---|---|
 | main_menu_item_active | 0x8038F744 (ovl1) | 88 | T1 hand | 51 ROM-vs-C scenarios (all items x L x unlock, patched table); 100% instr | done |
 | cheat_seq_step | 0x8038F648 (ovl1) | 236 | T1 hand | 16 scenarios (multi-step, timeout at deadline, foreign press, extra held/edge, completion); emulator replay of the real L+R+CU+CR,Z unlock; 100% | done |
-| cheat_seq_select | 0x8038FF90 (ovl1) | 64 | T1 hand | 5 scenarios; 100%. No static caller (cheat menu inlines it at 0x8039CA60/0x8039CB9C) | done |
 | main_menu_handler | 0x80390418 (ovl1) | 1552 | T1 hand | 56 scenarios + 33 emulator-replay frames (ROM vs C: calls, args, RDRAM); port == emulator trace for sel/next/unlock on 34 events; 386/388 instr (2 unreachable delay-slot copies 0x80390500, 0x803905D0) | done |
 | set_next_game_state | 0x800B5570 (main) | 12 | T1 hand | executed by oracle inside the handler scenarios; 100% | done |
 | snd_cmd1 / snd_cmd7 | 0x800C87F4 / 0x800C878C (main) | 104 each | T1 hand | 2 scenarios; 100% | done |

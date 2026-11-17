@@ -86,8 +86,6 @@ void dm_set_next_state(u32 state);
 /* 0x8038F648 cheat_seq_step (ovl1, 236 B): returns 1 when the active button
  * sequence completes this frame. */
 s32  dm_cheat_seq_step(void);
-/* 0x8038FF90 cheat_seq_select (ovl1, 64 B): activate sequence `idx`. */
-void dm_cheat_seq_select(s32 idx);
 /* 0x80390418 main_menu_handler (ovl1, 1552 B): game state 0x10, once per frame.
  * Item activation: PLAYERS->0x20 RECORDS->0x2000 OPTIONS->0x200 AUDIO->0x800
  * VIDEO->0x1000 WEB SITE->(nothing) CHEATS->0x08000000 DEBUG->0x10000000

@@ -182,9 +182,6 @@ void rom_quat_to_mat3(f32 m[9], const f32 q[4], s32 unit); /* 0x800BFBE8 */
 void rom_quat_slerp(f32 t, const f32 q0[4], const f32 q1[4], f32 out[4]); /* 0x800BFD8C */
 
 /* ---- path animation (anim_path.c) ---------------------------------------- */
-void anim_path_position(u32 obj);          /* 0x800C04CC */
-void anim_path_orient(u32 obj);            /* 0x800C00E0 */
-void anim_object_update(u32 task, s32 mode); /* 0x800C0AC0 */
 /* 0x800C085C: ROM takes seg in $a0 and the DynObj in $s3 (non-ABI). */
 void anim_path_reset(s32 seg, u32 obj);
 extern u32 g_obj_reset_calls;   /* anim_path_reset calls (NOT a stub) */
@@ -194,19 +191,6 @@ void tex_dl_set_image(u32 dl, u32 img);                         /* 0x800BD080 */
 void tex_dl_scroll(u32 dl, s32 uls, s32 ult, s32 lrs, s32 lrt); /* 0x800BD104 */
 void tex_anim_update(u32 ticks);                                /* 0x800BD2C8 */
 #define OBJ_G_TICKS 0x8002EB98u  /* u32: 2 at tex_anim_update call time  */
-
-/* Per-call log of stubbed side-effect calls (for tests/integration). */
-typedef struct ObjStubCounts {
-    u32 sfx_start;   /* 0x800BF1C8 (obj+0x60/0x64 sound helpers)  */
-    u32 sfx_update;  /* 0x800BF45C                                */
-    u32 sfx_stop;    /* 0x800BF394                                */
-    u32 sfx_event;   /* 0x800B2D20                                */
-    u32 sfx_move;    /* 0x800C0294                                */
-    u32 sfx_orient;  /* 0x800BF838                                */
-    u32 body;        /* 0x800AB750 collision body update          */
-    u32 remove;      /* 0x80090088 / 0x800AFA84 / 0x8009079C       */
-} ObjStubCounts;
-extern ObjStubCounts g_obj_stubs;
 
 /* Ordered log of stubbed calls with their arguments, as the ROM would pass
  * them (used by the ROM-oracle test to compare call sequence + args):

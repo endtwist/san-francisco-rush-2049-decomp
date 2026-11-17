@@ -1492,29 +1492,6 @@ capture heap_block_find ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.
 capture heap_block_find ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 800AC840 1 0 patch=w:8017A784:0  # discrim read
 capture heap_block_find ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 800AC840 1 0 patch=w:8017ADE4:0  # discrim read
 capture heap_find ${ROOT}/game/tests/oracle/coverage/2/fixtures/t6_go.bin.gz 800AC840 1 0 patch=w:801527C8:0  # discrim read
-direct func_800986DC ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00300.bin.gz f:1048576.0 f:1048576.0 patch=w:80152748:43BD54CB  # discrim read
-direct func_800986DC ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00300.bin.gz f:2097152.0 f:1048576.0  # discrim arg
-direct func_800986DC ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00300.bin.gz f:1048576.0 f:1048576.0 patch=w:80152748:C33D54CB  # discrim read
-direct func_800986DC ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00300.bin.gz f:-1048576.0 f:1048576.0  # discrim arg
-direct func_800986DC ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00300.bin.gz f:1048576.0 f:1048576.0 patch=w:80152748:0  # discrim read
-direct func_800986DC ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00300.bin.gz f:0.0 f:1048576.0  # discrim arg
-direct func_800986DC ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00300.bin.gz f:1048576.0 f:1048576.0 patch=w:80152748:433E54CB  # discrim read
-direct func_800986DC ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00300.bin.gz f:1048577.0 f:1048576.0  # discrim arg
-direct func_800986DC ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00300.bin.gz f:3.141590118408203 f:3.141590118408203 patch=w:80152748:43BD54CB  # discrim read
-direct func_800986DC ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00300.bin.gz f:1048576.0 f:2097152.0  # discrim arg
-direct func_800986DC ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00300.bin.gz f:3.141590118408203 f:3.141590118408203 patch=w:80152748:C33D54CB  # discrim read
-direct func_800986DC ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00300.bin.gz f:1048576.0 f:-1048576.0  # discrim arg
-direct func_800986DC ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00300.bin.gz f:3.141590118408203 f:3.141590118408203 patch=w:80152748:0  # discrim read
-direct func_800986DC ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00300.bin.gz f:1048576.0 f:0.0  # discrim arg
-direct func_800986DC ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00300.bin.gz f:3.141590118408203 f:3.141590118408203 patch=w:80152748:433E54CB  # discrim read
-direct func_800986DC ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00300.bin.gz f:6.283180236816406 f:3.141590118408203  # discrim arg
-direct func_800986DC ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00300.bin.gz f:-3.141590118408203 f:3.141590118408203  # discrim arg
-direct func_800986DC ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00300.bin.gz f:0.0 f:3.141590118408203  # discrim arg
-direct func_800986DC ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00300.bin.gz f:4.141590118408203 f:3.141590118408203  # discrim arg
-direct func_800986DC ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00300.bin.gz f:3.141590118408203 f:6.283180236816406  # discrim arg
-direct func_800986DC ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00300.bin.gz f:3.141590118408203 f:-3.141590118408203  # discrim arg
-direct func_800986DC ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00300.bin.gz f:3.141590118408203 f:0.0  # discrim arg
-direct func_800986DC ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00300.bin.gz f:3.141590118408203 f:4.141590118408203  # discrim arg
 capture scene_mtx_instance ${ROOT}/dumps/m64ctl/fr_900.bin 8009F058 1 0 patch=w:800590D0:5A5A5A5A,w:800590D4:5A5A5A5A,w:800590D8:5A5A5A5A,w:800590DC:5A5A5A5A,w:800590E0:5A5A5A5A,w:800590E4:5A5A5A5A,w:800590E8:5A5A5A5A,w:800590EC:5A5A5A5A,w:800590F0:5A5A5A5A,w:800590F4:5A5A5A5A,w:800590F8:5A5A5A5A,w:800590FC:5A5A5A5A,w:80059100:5A5A5A5A,w:80059104:5A5A5A5A,w:80059108:5A5A5A5A,w:8005910C:5A5A5A5A  # discrim poison
 entry scene_mtx_instance ${ROOT}/dumps/harvest10/walls/keep/pilot/race1p/cap/func_8009D45C_2.bin.gz ${ROOT}/dumps/harvest10/walls/keep/pilot/race1p/cap/func_8009D45C_2.regs patch=w:80150B94:0  # discrim read
 capture scene_mtx_instance ${ROOT}/dumps/m64ctl/fr_900.bin 8009F058 1 0 patch=w:800590D0:00000000  # discrim poison
@@ -2563,34 +2540,6 @@ capture car_trail_slot_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_ste
 capture car_trail_slot_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 800B0C48 1 1 args=s1,s2 patch=w:80134BF4:FFFFFFFF  # discrim poison
 capture car_trail_slot_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 800B0C48 1 1 args=s1,s2 patch=w:80134BFC:FFFFFFFF  # discrim poison
 capture car_trail_slot_init ${ROOT}/game/tests/oracle/coverage/2/fixtures/mp_steer.bin.gz 800B0C48 1 1 args=s1,s2 patch=w:80134C00:FFFFFFFF  # discrim poison
-direct func_800B23E0 ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0xc7 patch=w:8011735C:5A5A5A5A  # discrim poison
-direct func_800B23E0 ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0xc7 patch=w:8011735C:A7B911C8  # discrim read
-direct func_800B23E0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x20  # discrim arg
-direct func_800B23E0 ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0xc7 patch=w:8011735C:00000000  # discrim poison
-direct func_800B23E0 ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0xc7 patch=w:8011735C:A7B911C6  # discrim read
-direct func_800B23E0 ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0xc7 patch=w:8011735C:FFFFFFFF  # discrim poison
-direct func_800B23E0 ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0xc7 patch=w:8011735C:27B911C7  # discrim read
-direct func_800B23E0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x1f patch=w:8011735C:5A5A5A5A  # discrim poison
-direct func_800B23E0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x1f patch=w:8011735C:5750CA48  # discrim read
-direct func_800B23E0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x1f patch=w:8011735C:00000000  # discrim poison
-direct func_800B23E0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x1f patch=w:8011735C:5750CA46  # discrim read
-direct func_800B23E0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x1f patch=w:8011735C:FFFFFFFF  # discrim poison
-direct func_800B23E0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x1f patch=w:8011735C:D750CA47  # discrim read
-direct func_800B23E0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 patch=w:8011735C:5A5A5A5A  # discrim poison
-direct func_800B23E0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 patch=w:8011735C:5750CA48  # discrim read
-direct func_800B23E0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 patch=w:8011735C:FFFFFFFF  # discrim poison
-direct func_800B23E0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 patch=w:8011735C:D750CA47  # discrim read
-direct func_800B23E0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 1 patch=w:8011735C:FFFFFFFF  # discrim poison
-direct func_800B23E0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0xff patch=w:8011735C:5750CA46  # discrim read
-direct func_800B23E0 ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x5f patch=w:8011735C:5A5A5A5A  # discrim poison
-direct func_800B23E0 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0xff patch=w:8011735C:D750CA47  # discrim read
-direct func_800B23E0 ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x5f patch=w:8011735C:FFFFFFFF  # discrim poison
-direct func_800B23E0 ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x5f patch=w:8011735C:A7B911C8  # discrim read
-direct func_800B23E0 ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x5f patch=w:8011735C:A7B911C6  # discrim read
-direct func_800B23E0 ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x5f patch=w:8011735C:27B911C7  # discrim read
-direct func_800B23E0 ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 3 patch=w:8011735C:A7B911C8  # discrim read
-direct func_800B23E0 ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 3 patch=w:8011735C:A7B911C6  # discrim read
-direct func_800B23E0 ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 3 patch=w:8011735C:27B911C7  # discrim read
 capture MBOX_FindTexture_Err ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800B2658 1 0 patch=b:802309F0:C1  # discrim read
 capture MBOX_FindTexture_Err ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800B2658 1 0 regs=a1:8083FEF7  # discrim arg
 capture MBOX_FindTexture_Err ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800B2658 1 0 regs=a1:8083FEF5  # discrim arg
@@ -2753,11 +2702,6 @@ direct func_800B9284 ${M64CTL}/rdram_menu.bin patch=h:801613D0:1  # discrim read
 direct func_800B9284 ${M64CTL}/rdram_menu.bin patch=w:80154348:00000000  # discrim poison
 direct func_800B9284 ${M64CTL}/rdram_menu.bin patch=b:8014978C:1  # discrim read
 direct func_800B9284 ${M64CTL}/rdram_menu.bin patch=b:80152570:1  # discrim read
-direct func_800B930C ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0x00000003 patch=h:80151CEA:FFFF  # discrim read
-direct func_800B930C ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0x4  # discrim arg
-direct func_800B930C ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0x00000003 patch=h:80151CEA:8000  # discrim read
-direct func_800B930C ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0x2  # discrim arg
-direct func_800B930C ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0x00000003 patch=h:80151CF0:5  # discrim read
 capture path_section_next ${ROOT}/dumps/m64ctl/fr_600.bin 800E56F8 1 0 regs=a0:14F  # discrim arg
 capture path_section_next ${ROOT}/dumps/m64ctl/fr_600.bin 800E56F8 1 0 regs=a0:14D  # discrim arg
 capture path_section_next ${ROOT}/dumps/m64ctl/fr_600.bin 800E56F8 1 0 regs=a0:0  # discrim arg
@@ -2774,27 +2718,6 @@ capture path_section_next ${M64CTL}/fr_1500.bin 800B93A8 1 1 regs=a0:3B  # discr
 capture path_section_next ${M64CTL}/fr_1500.bin 800B93A8 1 1 regs=a0:39  # discrim arg
 capture path_section_next ${M64CTL}/cars/car_07.bin 800B93A8 1 2 regs=a0:50  # discrim arg
 capture path_section_next ${M64CTL}/cars/car_07.bin 800B93A8 1 2 regs=a0:4E  # discrim arg
-capture race_road_next ${M64CTL}/test_d.bin 800ECC18 1 1 regs=a1:18B  # discrim arg
-capture race_road_next ${M64CTL}/test_d.bin 800ECC18 1 1 regs=a1:189  # discrim arg
-capture race_road_next ${M64CTL}/test_d.bin 800ECC18 1 1 regs=a1:0  # discrim arg
-capture race_road_next ${M64CTL}/test_d.bin 800ECC18 1 1 regs=a3:8083FEDD  # discrim arg
-capture race_road_next ${M64CTL}/test_d.bin 800ECC18 1 1 regs=a3:8083FEDB  # discrim arg
-capture race_road_next ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 800ECC18 1 3 regs=a1:19  # discrim arg
-capture race_road_next ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 800ECC18 1 3 regs=a3:8083FEDD  # discrim arg
-capture race_road_next ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 800ECC18 1 3 regs=a3:8083FEDB  # discrim arg
-capture race_road_next ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 800CF69C 1 0 regs=a1:1  # discrim arg
-capture race_road_next ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 800CF69C 1 0 regs=a2:8083FEB5  # discrim arg
-capture race_road_next ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 800CF69C 1 0 regs=a2:8083FEB3  # discrim arg
-capture race_road_next ${ROOT}/game/tests/oracle/coverage/2/fixtures/bt_fire2.bin.gz 800CF69C 1 0 regs=a3:8083FEAF  # discrim arg
-capture race_road_next ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 800ECC18 1 3 regs=a1:22  # discrim arg
-capture race_road_next ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 800ECC18 1 3 regs=a3:8083FEDD  # discrim arg
-capture race_road_next ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_brake.bin.gz 800ECC18 1 3 regs=a3:8083FEDB  # discrim arg
-capture race_road_next ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800ECC18 1 0 regs=a1:1  # discrim arg
-capture race_road_next ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800ECC18 1 0 regs=a3:8083FEDD  # discrim arg
-capture race_road_next ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs1_after0.bin.gz 800ECC18 1 0 regs=a3:8083FEDB  # discrim arg
-capture race_road_next ${M64CTL}/fr_1500.bin 800ECC18 1 1 regs=a1:D  # discrim arg
-capture race_road_next ${M64CTL}/fr_1500.bin 800ECC18 1 1 regs=a3:8083FEDD  # discrim arg
-capture race_road_next ${M64CTL}/fr_1500.bin 800ECC18 1 1 regs=a3:8083FEDB  # discrim arg
 capture gate_route_cross_find ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800BAAA0 1 1 patch=h:8023E75E:0  # discrim read
 capture gate_route_cross_find ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800BAAA0 1 3 regs=a0:1  # discrim arg
 capture gate_route_cross_find ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800BAAA0 1 1 patch=h:8023E4AE:0  # discrim read
@@ -3319,39 +3242,6 @@ direct make_quat_from_uvs ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 0x8014A2
 direct make_quat_from_uvs ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_stunt1_t04.bin.gz 0x8014A250 0x8014A8C8 patch=w:8014A25C:204  # discrim read
 direct make_quat_from_uvs ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_stunt1_t04.bin.gz 0x8014A250 0x8014A8C8 patch=w:8014A25C:80000102  # discrim read
 direct make_quat_from_uvs ${ROOT}/game/tests/oracle/coverage/3/fixtures/stunt_stunt1_t04.bin.gz 0x8014A250 0x8014A8C8 patch=w:8014A25C:0  # discrim read
-direct race_route_progress ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_01.bin.gz patch=w:8014AA14:5A5A5A5A  # discrim poison
-direct race_route_progress ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_01.bin.gz patch=w:8014AA14:FFFFFFFF  # discrim poison
-direct race_route_progress ${ROOT}/game/tests/oracle/coverage/3/fixtures/modes_gh8_t.bin.gz patch=w:8014AA14:FFFFFFFF  # discrim poison
-direct race_route_progress ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov2_st_m64-modes_st_abc_created.bin.gz patch=w:8014AA14:FFFFFFFF  # discrim poison
-direct race_lap_time_record ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0xffffffff f:20 patch=w:80144014:5A5A5A5A,w:80149A58:5A5A5A5A  # discrim poison
-direct race_lap_time_record ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0xffffffff f:20 patch=b:80144017:1  # discrim read
-direct race_lap_time_record ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x0 f:20  # discrim arg
-direct race_lap_time_record ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0xffffffff f:20 patch=w:80144014:FFFFFFFF  # discrim poison
-direct race_lap_time_record ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0xffffffff f:20 patch=b:80144017:80  # discrim read
-direct race_lap_time_record ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0xfffffffe f:20  # discrim arg
-direct race_lap_time_record ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0xffffffff f:20 patch=w:80149A58:00000000  # discrim poison
-direct race_lap_time_record ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0 f:10000.0 patch=b:80144018:1  # discrim read
-direct race_lap_time_record ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0xffffffff f:40.0  # discrim arg
-direct race_lap_time_record ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0 f:10000.0 patch=w:80144018:5A5A5A5A,w:80149A78:5A5A5A5A  # discrim poison
-direct race_lap_time_record ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0 f:10000.0 patch=b:80144018:80  # discrim read
-direct race_lap_time_record ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0xffffffff f:-20.0  # discrim arg
-direct race_lap_time_record ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0 f:10000.0 patch=w:80144018:FFFFFFFF  # discrim poison
-direct race_lap_time_record ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0 f:10000.0 patch=w:80144DA8:463B7FFE  # discrim read
-direct race_lap_time_record ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0xffffffff f:0.0  # discrim arg
-direct race_lap_time_record ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0 f:10000.0 patch=w:80149A78:FFFFFFFF  # discrim poison
-capture race_lap_time_record ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 800FA9B4 1 0 patch=b:80144018:1  # discrim read
-direct race_lap_time_record ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0xffffffff f:21.0  # discrim arg
-capture race_lap_time_record ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 800FA9B4 1 0 patch=w:80144018:5A5A5A5A,w:80144DA8:5A5A5A5A,w:80149A78:5A5A5A5A  # discrim poison
-capture race_lap_time_record ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 800FA9B4 1 0 patch=b:80144018:80  # discrim read
-direct race_lap_time_record ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:10000.0  # discrim arg
-capture race_lap_time_record ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 800FA9B4 1 0 patch=w:80144018:FFFFFFFF  # discrim poison
-direct race_lap_time_record ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0xffffffff f:10000.0  # discrim arg
-capture race_lap_time_record ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 800FA9B4 1 0 patch=w:80144DA8:FFFFFFFF  # discrim poison
-direct race_lap_time_record ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0 f:20000.0  # discrim arg
-direct race_lap_time_record ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0 f:-10000.0  # discrim arg
-direct race_lap_time_record ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0 f:0.0  # discrim arg
-direct race_lap_time_record ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0 f:10001.0  # discrim arg
-capture race_lap_time_record ${ROOT}/game/tests/oracle/coverage/2/fixtures/rs2_armed.bin.gz 800FA9B4 1 0 regs=a0:FFFFFFFF  # discrim arg
 direct path_nearest_point ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 0x8014BA68 0xffffeb95 patch=h:8014BA68:0  # discrim read
 direct path_nearest_point ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 0x8014BA68 0xffffeb96  # discrim arg
 direct path_nearest_point ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 0x8014BA68 0xffffeb95 patch=h:8014BA6A:0  # discrim read
@@ -3385,46 +3275,6 @@ direct path_nearest_point ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 0x8014BA
 direct path_nearest_point ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x8011ae57 0xFFFFEB94  # discrim arg
 direct path_nearest_point ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x8011AE58 0xffffeb95  # discrim arg
 direct path_nearest_point ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x8011AE58 0  # discrim arg
-direct race_branch_remap ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800D3430_0.bin.gz 0x1 0x26 0x80031B44 0x80031B40 0x0 patch=w:80031B40:5A5A5A5A,w:80031B44:5A5A5A5A,w:80124F88:5A5A5A5A  # discrim poison
-direct race_branch_remap ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800D3430_0.bin.gz 0x1 0x26 0x80031B44 0x80031B40 0x0 patch=h:8034A14E:1C  # discrim read
-direct race_branch_remap ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800D3430_0.bin.gz 0x2 0x26 0x80031B44 0x80031B40 0x0  # discrim arg
-direct race_branch_remap ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800D3430_0.bin.gz 0x1 0x26 0x80031B44 0x80031B40 0x0 patch=w:80031B40:FFFFFFFF  # discrim poison
-direct race_branch_remap ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800D3430_0.bin.gz 0x1 0x26 0x80031B44 0x80031B40 0x0 patch=h:8034A14E:0  # discrim read
-direct race_branch_remap ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800D3430_0.bin.gz 0x0 0x26 0x80031B44 0x80031B40 0x0  # discrim arg
-direct race_branch_remap ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800D3430_0.bin.gz 0x1 0x26 0x80031B44 0x80031B40 0x0 patch=w:80031B44:FFFFFFFF  # discrim poison
-direct race_branch_remap ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800D3430_0.bin.gz 0x1 0x26 0x80031B44 0x80031B40 0x0 patch=h:8034A14E:801D  # discrim read
-direct race_branch_remap ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800D3430_0.bin.gz 0x1 0x26 0x80031b45 0x80031B40 0x0  # discrim arg
-direct race_branch_remap ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800D3430_0.bin.gz 0x1 0x26 0x80031B44 0x80031B40 0x0 patch=w:80124F88:FFFFFFFF  # discrim poison
-direct race_branch_remap ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800D3430_0.bin.gz 0x1 0x26 0x80031B44 0x80031B40 0x0 patch=h:8034A156:42  # discrim read
-direct race_branch_remap ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800D3430_0.bin.gz 0x1 0x26 0x80031b43 0x80031B40 0x0  # discrim arg
-direct race_branch_remap ${ROOT}/game/frontend/fixtures/track.bin.gz 0x1 0x3F 0x80121D44 0x80155220 0x8011418C patch=w:80121D44:5A5A5A5A,w:80155220:5A5A5A5A  # discrim poison
-direct race_branch_remap ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800D3430_0.bin.gz 0x1 0x26 0x80031B44 0x80031B40 0x0 patch=h:8034A156:8043  # discrim read
-direct race_branch_remap ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800D3430_0.bin.gz 0x1 0x26 0x80031B44 0x80031b41 0x0  # discrim arg
-direct race_branch_remap ${ROOT}/game/frontend/fixtures/track.bin.gz 0x1 0x3F 0x80121D44 0x80155220 0x8011418C patch=w:80121D44:00000000  # discrim poison
-direct race_branch_remap ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800D3430_0.bin.gz 0x1 0x26 0x80031B44 0x80031B40 0x0 patch=w:801407FC:8034A13D  # discrim read
-direct race_branch_remap ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800D3430_0.bin.gz 0x1 0x26 0x80031B44 0x80031b3f 0x0  # discrim arg
-direct race_branch_remap ${ROOT}/game/frontend/fixtures/track.bin.gz 0x1 0x3F 0x80121D44 0x80155220 0x8011418C patch=w:80155220:00000000  # discrim poison
-direct race_branch_remap ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800D3430_0.bin.gz 0x1 0x26 0x80031B44 0x80031B40 0x0 patch=w:801407FC:8034A13B  # discrim read
-direct race_branch_remap ${ROOT}/game/frontend/fixtures/track.bin.gz 0x2 0x3F 0x80121D44 0x80155220 0x8011418C  # discrim arg
-direct race_branch_remap ${ROOT}/game/frontend/fixtures/track.bin.gz 0x80034840 0x0 0x8014A53C 0x80142728 0x6 patch=w:80142728:00000000  # discrim poison
-direct race_branch_remap ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800D3430_0.bin.gz 0x1 0x26 0x80031B44 0x80031B40 0x0 patch=h:8034A152:0  # discrim read
-direct race_branch_remap ${ROOT}/game/frontend/fixtures/track.bin.gz 0x0 0x3F 0x80121D44 0x80155220 0x8011418C  # discrim arg
-direct race_branch_remap ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800D3430_0.bin.gz 0x1 0x26 0x80031B44 0x80031B40 0x0 patch=h:8034A152:806C  # discrim read
-direct race_branch_remap ${ROOT}/game/frontend/fixtures/track.bin.gz 0x1 0x40 0x80121D44 0x80155220 0x8011418C  # discrim arg
-direct race_branch_remap ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800D3430_0.bin.gz 0x1 0x26 0x80031B44 0x80031B40 0x0 patch=b:8034A150:0  # discrim read
-direct race_branch_remap ${ROOT}/game/frontend/fixtures/track.bin.gz 0x1 0x3e 0x80121D44 0x80155220 0x8011418C  # discrim arg
-direct race_branch_remap ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800D3430_0.bin.gz 0x1 0x26 0x80031B44 0x80031B40 0x0 patch=b:8034A150:FE  # discrim read
-direct race_branch_remap ${ROOT}/game/frontend/fixtures/track.bin.gz 0x1 0 0x80121D44 0x80155220 0x8011418C  # discrim arg
-direct race_branch_remap ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800D3430_0.bin.gz 0x1 0x26 0x80031B44 0x80031B40 0x0 patch=b:8034A150:7F  # discrim read
-direct race_branch_remap ${ROOT}/game/frontend/fixtures/track.bin.gz 0x1 0x3F 0x80121d45 0x80155220 0x8011418C  # discrim arg
-direct race_branch_remap ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800D3430_0.bin.gz 0x1 0x26 0x80031B44 0x80031B40 0x0 patch=b:8034A14D:0  # discrim read
-direct race_branch_remap ${ROOT}/game/frontend/fixtures/track.bin.gz 0x1 0x3F 0x80121d43 0x80155220 0x8011418C  # discrim arg
-direct race_branch_remap ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800D3430_0.bin.gz 0x1 0x26 0x80031B44 0x80031B40 0x0 patch=b:8034A14D:FE  # discrim read
-direct race_branch_remap ${ROOT}/game/frontend/fixtures/track.bin.gz 0x1 0x3F 0x80121D44 0x80155221 0x8011418C  # discrim arg
-direct race_branch_remap ${ROOT}/game/frontend/fixtures/track.bin.gz 0x1 0x3F 0x80121D44 0x80155220 0x8011418C patch=w:801407FC:802F2E3B  # discrim read
-direct race_branch_remap ${ROOT}/game/frontend/fixtures/track.bin.gz 0x1 0x3F 0x80121D44 0x8015521f 0x8011418C  # discrim arg
-direct race_branch_remap ${ROOT}/game/frontend/fixtures/track.bin.gz 0x80034840 0x0 0x8014A53C 0x80142728 0x6 patch=b:8063B23C:1  # discrim read
-direct race_branch_remap ${ROOT}/game/frontend/fixtures/track.bin.gz 0x1 0x3F 0x80121D44 0x80155220 0  # discrim arg
 direct snd_listeners_free ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_01.bin.gz patch=w:80142734:FFFFFFFF  # discrim poison
 direct snd_listeners_free ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_01.bin.gz patch=w:8014A15C:80217E91  # discrim read
 direct snd_listeners_free ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_01.bin.gz patch=w:80142768:FFFFFFFF  # discrim poison
@@ -3572,46 +3422,6 @@ direct surface_push_apply ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_st
 direct surface_push_apply ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_stunt_func_800E1F80_0.bin.gz 0x8014A250 patch=h:802547B8:0  # discrim read
 direct surface_push_apply ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_stunt_func_800E1F80_0.bin.gz 0x8014A250 patch=w:8014A898:802547B1  # discrim read
 direct surface_push_apply ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_stunt_func_800E1F80_0.bin.gz 0x8014A250 patch=w:8014A898:802547AF  # discrim read
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A2A8:5A5A5A5A,w:8014A2AC:5A5A5A5A,w:8014A2B0:5A5A5A5A,w:8014A2B4:5A5A5A5A,w:8014A2B8:5A5A5A5A,w:8014A2BC:5A5A5A5A,w:8014A2C0:5A5A5A5A,w:8014A2C4:5A5A5A5A,w:8014A2C8:5A5A5A5A,w:8014A2CC:5A5A5A5A,w:8014A2D0:5A5A5A5A,w:8014A2D4:5A5A5A5A,w:8014A2D8:5A5A5A5A,w:8014A2DC:5A5A5A5A,w:8014A2E0:5A5A5A5A,w:8014A2E4:5A5A5A5A,w:8014A2E8:5A5A5A5A,w:8014A2EC:5A5A5A5A,w:8014A2F0:5A5A5A5A,w:8014A2F4:5A5A5A5A,w:8014A2F8:5A5A5A5A,w:8014A2FC:5A5A5A5A,w:8014A300:5A5A5A5A,w:8014A304:5A5A5A5A,w:8014A308:5A5A5A5A,w:8014A30C:5A5A5A5A,w:8014A310:5A5A5A5A,w:8014A3C8:5A5A5A5A,w:8014A3CC:5A5A5A5A,w:8014A3D0:5A5A5A5A,w:8014A3D4:5A5A5A5A,w:8014A3D8:5A5A5A5A,w:8014A3DC:5A5A5A5A,w:8014A3E0:5A5A5A5A,w:8014A3E4:5A5A5A5A,w:8014A3E8:5A5A5A5A,w:8014A3EC:5A5A5A5A,w:8014A3F0:5A5A5A5A,w:8014A3F4:5A5A5A5A,w:8014A3F8:5A5A5A5A,w:8014A3FC:5A5A5A5A,w:8014A400:5A5A5A5A,w:8014A404:5A5A5A5A,w:8014A408:5A5A5A5A,w:8014A40C:5A5A5A5A,w:8014A410:5A5A5A5A,w:8014A414:5A5A5A5A,w:8014A418:5A5A5A5A  # discrim poison
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A440:BB5436C9  # discrim read
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A2A8:FFFFFFFF  # discrim poison
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A298:40857F8F  # discrim read
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A2AC:FFFFFFFF  # discrim poison
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A298:C0057F8F  # discrim read
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A2B0:00000000  # discrim poison
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A298:0  # discrim read
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A2B4:00000000  # discrim poison
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A298:40457F8F  # discrim read
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A2B8:00000000  # discrim poison
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A724:40846D1D  # discrim read
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A2BC:00000000  # discrim poison
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A724:C0046D1D  # discrim read
-capture forces1 ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800E56F8 1 0 patch=w:8014A2A8:5A5A5A5A,w:8014A2AC:5A5A5A5A,w:8014A2B0:5A5A5A5A,w:8014A2B4:5A5A5A5A,w:8014A2B8:5A5A5A5A,w:8014A2BC:5A5A5A5A,w:8014A2C0:5A5A5A5A,w:8014A2C4:5A5A5A5A,w:8014A2C8:5A5A5A5A,w:8014A2CC:5A5A5A5A,w:8014A2D0:5A5A5A5A,w:8014A2D4:5A5A5A5A,w:8014A2D8:5A5A5A5A,w:8014A2DC:5A5A5A5A,w:8014A2E0:5A5A5A5A,w:8014A2E4:5A5A5A5A,w:8014A2E8:5A5A5A5A,w:8014A2EC:5A5A5A5A,w:8014A2F0:5A5A5A5A,w:8014A2F4:5A5A5A5A,w:8014A2F8:5A5A5A5A,w:8014A2FC:5A5A5A5A,w:8014A300:5A5A5A5A,w:8014A304:5A5A5A5A,w:8014A308:5A5A5A5A,w:8014A30C:5A5A5A5A,w:8014A310:5A5A5A5A,w:8014A3C8:5A5A5A5A,w:8014A3CC:5A5A5A5A,w:8014A3D0:5A5A5A5A,w:8014A3D4:5A5A5A5A,w:8014A3D8:5A5A5A5A,w:8014A3DC:5A5A5A5A,w:8014A3E0:5A5A5A5A,w:8014A3E4:5A5A5A5A,w:8014A3E8:5A5A5A5A,w:8014A3EC:5A5A5A5A,w:8014A3F0:5A5A5A5A,w:8014A3F4:5A5A5A5A,w:8014A3F8:5A5A5A5A,w:8014A3FC:5A5A5A5A,w:8014A400:5A5A5A5A,w:8014A404:5A5A5A5A,w:8014A408:5A5A5A5A,w:8014A40C:5A5A5A5A,w:8014A410:5A5A5A5A,w:8014A414:5A5A5A5A,w:8014A418:5A5A5A5A  # discrim poison
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A724:0  # discrim read
-capture forces1 ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800E56F8 1 0 patch=w:8014A2A8:FFFFFFFF  # discrim poison
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A804:3F800000  # discrim read
-capture forces1 ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800E56F8 1 0 patch=w:8014A2AC:FFFFFFFF  # discrim poison
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A410:3FFFFFA7  # discrim read
-capture forces1 ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800E56F8 1 0 patch=w:8014A2B0:00000000  # discrim poison
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A410:BF7FFFA7  # discrim read
-capture forces1 ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800E56F8 1 0 patch=w:8014A2B8:00000000  # discrim poison
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A410:0  # discrim read
-capture forces1 ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800E56F8 1 0 patch=w:8014A2BC:00000000  # discrim poison
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A3EC:3FFFFFA7  # discrim read
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A3EC:BF7FFFA7  # discrim read
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A3EC:0  # discrim read
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A704:427D9860  # discrim read
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A704:C1FD9860  # discrim read
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A704:0  # discrim read
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A704:4202CC30  # discrim read
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A418:3857523D  # discrim read
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A604:3F800000  # discrim read
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A294:BCDD1A99  # discrim read
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A294:3C5D1A99  # discrim read
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A294:0  # discrim read
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A294:3F7C8B96  # discrim read
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A60C:45B5A95C  # discrim read
-capture forces1 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 1 0 patch=w:8014A60C:C535A95C  # discrim read
 capture find_best_gear ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_car_12_race.bin.gz 800E6AF8 1 0 patch=w:8014A644:5A5A5A5A  # discrim poison
 capture find_best_gear ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_car_12_race.bin.gz 800E6AF8 1 0 patch=w:8014A250:801108D1  # discrim read
 capture find_best_gear ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_car_12_race.bin.gz 800E6AF8 1 2 patch=w:8014CE6C:5A5A5A5A  # discrim poison
@@ -3629,29 +3439,6 @@ capture car_auto_clutch ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800E6AF8 1
 direct car_auto_clutch ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x801202e9  # discrim arg
 capture car_auto_clutch ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800E6AF8 1 1 patch=w:8014B17C:5A5A5A5A  # discrim poison
 direct car_auto_clutch ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x801202e7  # discrim arg
-capture ghost_frame ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800E6AF8 1 0 patch=w:80142580:5A5A5A5A,w:8022321C:5A5A5A5A,w:80226930:5A5A5A5A,w:8022A044:5A5A5A5A  # discrim poison
-capture ghost_frame ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800E6AF8 1 0 patch=w:8014A97C:40000000  # discrim read
-capture ghost_frame ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800E6AF8 1 0 regs=a1:8083FED1  # discrim arg
-capture ghost_frame ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800E6AF8 1 0 patch=w:80142580:00000000  # discrim poison
-capture ghost_frame ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800E6AF8 1 0 patch=w:8014A97C:0  # discrim read
-capture ghost_frame ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800E6AF8 1 0 regs=a1:8083FECF  # discrim arg
-capture ghost_frame ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800E6AF8 1 0 patch=w:80226930:00000000  # discrim poison
-capture ghost_frame ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800E6AF8 1 0 patch=w:80142580:6DE  # discrim read
-capture ghost_frame ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800E6AF8 1 0 patch=w:80142580:6DC  # discrim read
-capture ghost_frame ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800E6AF8 1 0 patch=w:8014257C:80222B41  # discrim read
-capture ghost_frame ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800E6AF8 1 0 patch=w:8014257C:80222B3F  # discrim read
-capture ghost_frame ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800E6AF8 1 0 patch=w:80142584:3715  # discrim read
-capture ghost_frame ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800E6AF8 1 0 patch=w:80142584:3713  # discrim read
-capture ghost_frame ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800E6AF8 1 0 patch=b:80142535:7F  # discrim read
-capture ghost_frame ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800E6AF8 1 0 patch=w:8014A978:3F800000  # discrim read
-capture ghost_frame ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800E6AF8 1 0 patch=b:8014A982:1  # discrim read
-capture ghost_frame ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800E6AF8 1 0 patch=b:8014A982:FF  # discrim read
-capture ghost_frame ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800E6AF8 1 0 patch=w:8014A970:3F800000  # discrim read
-capture ghost_frame ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800E6AF8 1 0 patch=b:8014A980:2  # discrim read
-capture ghost_frame ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800E6AF8 1 0 patch=b:8014A980:0  # discrim read
-capture ghost_frame ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800E6AF8 1 0 patch=b:8014A980:81  # discrim read
-capture ghost_frame ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800E6AF8 1 0 patch=b:8014A981:1  # discrim read
-capture ghost_frame ${ROOT}/game/tests/oracle/coverage/2/fixtures/gh_cdown.bin.gz 800E6AF8 1 0 patch=b:8014A981:FF  # discrim read
 capture car_steer_input ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800E681C 1 0 poke=8013FECB:0x7:b patch=w:8014A970:5A5A5A5A  # discrim poison
 capture car_pedal_input ${ROOT}/game/frontend/fixtures/car.bin.gz 800E681C 1 0 patch=w:8014A978:5A5A5A5A,w:8014A97C:5A5A5A5A  # discrim poison
 capture car_pedal_input ${ROOT}/game/frontend/fixtures/car.bin.gz 800E681C 1 0 patch=w:8014A978:80000000  # discrim read
@@ -4341,14 +4128,6 @@ direct unl_car_unlocked ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_stun
 direct unl_car_unlocked ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_stunt_func_800F7620_0.bin.gz 0x0 0x2 patch=b:80150E32:81  # discrim read
 direct unl_car_unlocked ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x8002EB94 0x8013A838 patch=b:804EACEC:FF  # discrim read
 direct unl_car_unlocked ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x8002EB94 0x8013A838 patch=b:804EACEC:80  # discrim read
-direct race_time_limit ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-modes_gh5.bin.gz patch=b:8014978C:1  # discrim read
-capture race_countdown ${ROOT}/game/tests/oracle/coverage/1/fixtures/emu_run2_f0230.bin.gz 800FBF88 1 0 patch=w:80152030:5A5A5A5A  # discrim poison
-capture race_countdown ${ROOT}/game/tests/oracle/coverage/1/fixtures/emu_run2_f0230.bin.gz 800FBF88 1 0 patch=h:80152032:8002  # discrim read
-capture race_countdown ${ROOT}/game/tests/oracle/coverage/1/fixtures/emu_run2_f0230.bin.gz 800FBF88 1 0 patch=w:80152030:00000000  # discrim poison
-capture race_countdown ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-content_car_08_race.bin.gz 800FBF88 1 0 patch=w:801174B8:5A5A5A5A,w:80152030:5A5A5A5A  # discrim poison
-capture race_countdown ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-content_car_08_race.bin.gz 800FBF88 1 0 patch=w:801174B8:FFFFFFFF  # discrim poison
-capture race_countdown ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-content_car_08_race.bin.gz 800FBF88 1 0 patch=w:80152030:00000000  # discrim poison
-capture race_countdown ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-content_car_08_race.bin.gz 800FBF88 1 0 patch=w:80152030:FFFFFFFF  # discrim poison
 capture func_800FC9F8 ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmC_02.bin.gz 800FD238 1 0 patch=w:8011427C:5A5A5A5A,w:80114280:5A5A5A5A,w:80114284:5A5A5A5A,w:80114288:5A5A5A5A,w:8011428C:5A5A5A5A,w:80114290:5A5A5A5A,w:80114294:5A5A5A5A,w:80114298:5A5A5A5A,w:801142B4:5A5A5A5A,w:801142B8:5A5A5A5A,w:801142BC:5A5A5A5A,w:801142C0:5A5A5A5A,w:801142C4:5A5A5A5A,w:801142C8:5A5A5A5A,w:801142CC:5A5A5A5A,w:801142D0:5A5A5A5A,w:801142EC:5A5A5A5A,w:801142F0:5A5A5A5A,w:801142F4:5A5A5A5A,w:801142F8:5A5A5A5A,w:801142FC:5A5A5A5A,w:80114300:5A5A5A5A,w:80114304:5A5A5A5A,w:80114308:5A5A5A5A,w:80114324:5A5A5A5A,w:80114328:5A5A5A5A,w:8011432C:5A5A5A5A,w:80114330:5A5A5A5A,w:80114334:5A5A5A5A,w:80114338:5A5A5A5A,w:8011433C:5A5A5A5A,w:80114340:5A5A5A5A,w:8011463C:5A5A5A5A,w:8015B27C:5A5A5A5A,w:8015B290:5A5A5A5A,w:8015B2A4:5A5A5A5A,w:8015B2B8:5A5A5A5A,w:8015B2D4:5A5A5A5A,w:8015B2E8:5A5A5A5A,w:8015B2FC:5A5A5A5A,w:8015B310:5A5A5A5A,w:8015B32C:5A5A5A5A,w:8015B340:5A5A5A5A,w:8015B354:5A5A5A5A,w:8015B368:5A5A5A5A,w:8015B384:5A5A5A5A,w:8015B398:5A5A5A5A,w:8015B3AC:5A5A5A5A  # discrim poison
 capture func_800FC9F8 ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800FD238 1 0 patch=w:80114634:80000000  # discrim read
 capture func_800FC9F8 ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmC_02.bin.gz 800FD238 1 0 patch=w:8011427C:00000000  # discrim poison
@@ -4632,49 +4411,6 @@ capture AnimateDot ${M64CTL}/full_a.bin 800F733C 1 1 patch=w:80141640:00000000  
 capture AnimateDot ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800F733C 1 3 patch=w:80153708:C4942B57  # discrim read
 capture AnimateDot ${M64CTL}/full_a.bin 800F733C 1 1 patch=w:80141640:FFFFFFFF  # discrim poison
 capture AnimateDot ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800F733C 1 3 patch=w:80153708:0  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:80110254:00000000  # discrim poison
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:80110254:1F  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:80110254:FFFFFFFF  # discrim poison
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:80110254:1D  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:80142734:FFFFFFFF  # discrim poison
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:80110254:8000001E  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:80142768:FFFFFFFF  # discrim poison
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:80152828:43E616A7  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:801427B0:00000000  # discrim poison
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:80152828:C36616A7  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:801427B0:FFFFFFFF  # discrim poison
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:801427B4:7D  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:80142D64:00000000  # discrim poison
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:801427B4:7B  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:801427B4:8000007C  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:802175EC:80000048  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:80152820:0  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:80142DEC:0  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:80142DEC:2176F0  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:8014273C:80142767  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:801427BC:80142B71  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:801427BC:80142B6F  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:801427B8:0  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:80143FFC:4B  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:80143FFC:49  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:80143FFC:0  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=b:8014D984:B  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:8014272C:8002C3D1  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:80146104:80  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:80142738:2  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:80142738:80000001  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:80142734:1  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:80142734:80000000  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=b:8014D9DC:1  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=b:8014D9DC:FF  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FA9B4 1 0 patch=w:80142730:2  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FBF88 1 0 patch=b:8014D9E5:1  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FBF88 1 0 patch=w:80144C5C:80000000  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FBF88 1 0 patch=w:801427A8:8002C3D1  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FBF88 1 0 patch=w:80142728:8002C3D1  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FBF88 1 0 patch=w:801460F8:8  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FBF88 1 0 patch=w:801460F8:6  # discrim read
-capture battle_mine_trigger ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FBF88 1 0 patch=w:801460F8:0  # discrim read
 direct func_8010D85C ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x801389E8 0x0 patch=w:8012E66C:00000000  # discrim poison
 direct func_8010D85C ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x801389E8 0x0 patch=h:8012E66C:11  # discrim read
 direct func_8010D85C ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80138bf6 0  # discrim arg
@@ -4766,86 +4502,6 @@ direct func_8010DF90 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014D280 patc
 direct func_8010DF90 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014D440 patch=b:8014D49C:FE  # discrim read
 direct func_8010DF90 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014D440 patch=b:8014D444:C  # discrim read
 direct func_8010DF90 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014D440 patch=b:801527BC:7F  # discrim read
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3 patch=w:80142730:5A5A5A5A,w:80142734:5A5A5A5A,w:80142768:5A5A5A5A,w:801427B0:5A5A5A5A,w:80142D2C:5A5A5A5A,w:80142DD8:5A5A5A5A,w:80142DDC:5A5A5A5A,w:80142DE0:5A5A5A5A,w:80142DE4:5A5A5A5A,w:80142DE8:5A5A5A5A,w:80142DEC:5A5A5A5A,w:802162D8:5A5A5A5A  # discrim poison
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3 patch=b:802162DA:1  # discrim read
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:-3.0  # discrim arg
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3 patch=w:80142730:5A5A5A5A,w:80142734:5A5A5A5A,w:80142768:5A5A5A5A,w:801427B0:5A5A5A5A,w:80142D2C:5A5A5A5A,w:80142DD8:5A5A5A5A,w:80142DDC:5A5A5A5A,w:80142DE0:5A5A5A5A,w:80142DE4:5A5A5A5A,w:80142DE8:5A5A5A5A,w:80142DEC:5A5A5A5A,w:802162D8:5A5A5A5A,w:80142738:A5A5A5A5,w:8014276C:A5A5A5A5,w:801427B4:A5A5A5A5,w:80142D30:A5A5A5A5,w:80142DF0:A5A5A5A5,w:802162DC:A5A5A5A5  # discrim poison
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3 patch=b:802162DA:FF  # discrim read
-direct game_timer_resume ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x3 f:3.0  # discrim arg
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3 patch=w:80142734:FFFFFFFF  # discrim poison
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3 patch=b:802162DA:80  # discrim read
-direct game_timer_resume ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:3.0  # discrim arg
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3 patch=w:80142768:FFFFFFFF  # discrim poison
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3 patch=w:80142734:1  # discrim read
-direct game_timer_resume ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0 f:3.0  # discrim arg
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3 patch=w:801427B0:00000000  # discrim poison
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3 patch=w:80142734:80000000  # discrim read
-direct game_timer_resume ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 2 f:-3.0  # discrim arg
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3 patch=w:801427B0:FFFFFFFF  # discrim poison
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3 patch=w:801427B4:6F  # discrim read
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x2 f:2.0  # discrim arg
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3 patch=w:80142D2C:00000000  # discrim poison
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3 patch=w:801427B4:6D  # discrim read
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x0 f:2.0  # discrim arg
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3 patch=w:80142DD8:00000000  # discrim poison
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3 patch=w:801427B4:0  # discrim read
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x1 f:-2.0  # discrim arg
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3 patch=w:80142DD8:FFFFFFFF  # discrim poison
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3 patch=w:801427B4:8000006E  # discrim read
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x11 f:3  # discrim arg
-direct game_timer_resume ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 2 f:3.0 patch=w:80142730:5A5A5A5A,w:80142734:5A5A5A5A,w:80142768:5A5A5A5A,w:801427B0:5A5A5A5A,w:80142B94:5A5A5A5A,w:80142DD8:5A5A5A5A,w:80142DDC:5A5A5A5A,w:80142DE0:5A5A5A5A,w:80142DE4:5A5A5A5A,w:80142DE8:5A5A5A5A,w:80142DEC:5A5A5A5A,w:80216360:5A5A5A5A  # discrim poison
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3 patch=w:801427B8:0  # discrim read
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0xf f:3  # discrim arg
-direct game_timer_resume ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 2 f:3.0 patch=w:80142730:5A5A5A5A,w:80142734:5A5A5A5A,w:80142768:5A5A5A5A,w:801427B0:5A5A5A5A,w:80142B94:5A5A5A5A,w:80142DD8:5A5A5A5A,w:80142DDC:5A5A5A5A,w:80142DE0:5A5A5A5A,w:80142DE4:5A5A5A5A,w:80142DE8:5A5A5A5A,w:80142DEC:5A5A5A5A,w:80216360:5A5A5A5A,w:80142738:A5A5A5A5,w:8014276C:A5A5A5A5,w:801427B4:A5A5A5A5,w:80142B98:A5A5A5A5,w:80142DF0:A5A5A5A5,w:80216364:A5A5A5A5  # discrim poison
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3 patch=w:80142738:2  # discrim read
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x10 f:-3.0  # discrim arg
-direct game_timer_resume ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 2 f:3.0 patch=w:80142734:FFFFFFFF  # discrim poison
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3 patch=w:80142738:80000001  # discrim read
-direct game_timer_resume ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:-1.0  # discrim arg
-direct game_timer_resume ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 2 f:3.0 patch=w:80142768:FFFFFFFF  # discrim poison
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3 patch=w:8014273C:80142767  # discrim read
-direct game_timer_resume ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x0 f:0.5  # discrim arg
-direct game_timer_resume ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 2 f:3.0 patch=w:801427B0:00000000  # discrim poison
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3 patch=w:801427B0:2  # discrim read
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x2 f:3  # discrim arg
-direct game_timer_resume ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 2 f:3.0 patch=w:801427B0:FFFFFFFF  # discrim poison
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3 patch=w:801427BC:80142B71  # discrim read
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:-3.0  # discrim arg
-direct game_timer_resume ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 2 f:3.0 patch=w:80142B94:00000000  # discrim poison
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3 patch=w:801427BC:80142B6F  # discrim read
-direct game_timer_resume ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:-0.5  # discrim arg
-direct game_timer_resume ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 2 f:3.0 patch=w:80142DD8:00000000  # discrim poison
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3 patch=w:8014272C:8002C3D1  # discrim read
-direct game_timer_resume ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 2 f:3.0 patch=w:80142DD8:FFFFFFFF  # discrim poison
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3 patch=w:80142730:2  # discrim read
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x1 f:2.0 patch=w:80142730:5A5A5A5A,w:80142734:5A5A5A5A,w:80142768:5A5A5A5A,w:801427B0:5A5A5A5A,w:80142D6C:5A5A5A5A,w:80142DD8:5A5A5A5A,w:80142DDC:5A5A5A5A,w:80142DE0:5A5A5A5A,w:80142DE4:5A5A5A5A,w:80142DE8:5A5A5A5A,w:80142DEC:5A5A5A5A,w:8021631C:5A5A5A5A  # discrim poison
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3 patch=w:801427A8:8002C3D1  # discrim read
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x1 f:2.0 patch=w:80142730:5A5A5A5A,w:80142734:5A5A5A5A,w:80142768:5A5A5A5A,w:801427B0:5A5A5A5A,w:80142D6C:5A5A5A5A,w:80142DD8:5A5A5A5A,w:80142DDC:5A5A5A5A,w:80142DE0:5A5A5A5A,w:80142DE4:5A5A5A5A,w:80142DE8:5A5A5A5A,w:80142DEC:5A5A5A5A,w:8021631C:5A5A5A5A,w:80142738:A5A5A5A5,w:8014276C:A5A5A5A5,w:801427B4:A5A5A5A5,w:80142D70:A5A5A5A5,w:80142DF0:A5A5A5A5,w:80216320:A5A5A5A5  # discrim poison
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3 patch=w:80142728:8002C3D1  # discrim read
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x1 f:2.0 patch=w:80142734:FFFFFFFF  # discrim poison
-direct game_timer_resume ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 2 f:3.0 patch=w:801427BC:80142B71  # discrim read
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x1 f:2.0 patch=w:80142768:FFFFFFFF  # discrim poison
-direct game_timer_resume ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 2 f:3.0 patch=w:801427BC:80142B6F  # discrim read
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x1 f:2.0 patch=w:801427B0:00000000  # discrim poison
-direct game_timer_resume ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 2 f:3.0 patch=w:80142730:2  # discrim read
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x1 f:2.0 patch=w:801427B0:FFFFFFFF  # discrim poison
-direct game_timer_resume ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 2 f:3.0 patch=w:80142734:1  # discrim read
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x1 f:2.0 patch=w:80142D6C:00000000  # discrim poison
-direct game_timer_resume ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 2 f:3.0 patch=w:80142734:80000000  # discrim read
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x1 f:2.0 patch=w:80142DD8:00000000  # discrim poison
-direct game_timer_resume ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 2 f:3.0 patch=w:801427B4:9  # discrim read
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x1 f:2.0 patch=w:80142DD8:FFFFFFFF  # discrim poison
-direct game_timer_resume ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 2 f:3.0 patch=w:801427B4:7  # discrim read
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x10 f:3 patch=w:80142730:5A5A5A5A,w:80142734:5A5A5A5A,w:80142768:5A5A5A5A,w:801427B0:5A5A5A5A,w:80142D2C:5A5A5A5A,w:80142DD8:5A5A5A5A,w:80142DDC:5A5A5A5A,w:80142DE0:5A5A5A5A,w:80142DE4:5A5A5A5A,w:80142DE8:5A5A5A5A,w:80142DEC:5A5A5A5A,w:80216718:5A5A5A5A  # discrim poison
-direct game_timer_resume ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 2 f:3.0 patch=w:801427B4:0  # discrim read
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x10 f:3 patch=w:80142730:5A5A5A5A,w:80142734:5A5A5A5A,w:80142768:5A5A5A5A,w:801427B0:5A5A5A5A,w:80142D2C:5A5A5A5A,w:80142DD8:5A5A5A5A,w:80142DDC:5A5A5A5A,w:80142DE0:5A5A5A5A,w:80142DE4:5A5A5A5A,w:80142DE8:5A5A5A5A,w:80142DEC:5A5A5A5A,w:80216718:5A5A5A5A,w:80142738:A5A5A5A5,w:8014276C:A5A5A5A5,w:801427B4:A5A5A5A5,w:80142D30:A5A5A5A5,w:80142DF0:A5A5A5A5,w:8021671C:A5A5A5A5  # discrim poison
-direct game_timer_resume ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 2 f:3.0 patch=w:801427B4:80000008  # discrim read
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x10 f:3 patch=w:80142734:FFFFFFFF  # discrim poison
-direct game_timer_resume ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 2 f:3.0 patch=b:80216362:1  # discrim read
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x10 f:3 patch=w:80142768:FFFFFFFF  # discrim poison
-direct game_timer_resume ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 2 f:3.0 patch=b:80216362:FF  # discrim read
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x10 f:3 patch=w:801427B0:00000000  # discrim poison
-direct game_timer_resume ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 2 f:3.0 patch=b:80216362:80  # discrim read
 direct graphics_chunk_b ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-modes_dbg_end.bin.gz patch=w:80144038:5A5A5A5A,w:801440B4:5A5A5A5A,w:801515A0:5A5A5A5A,w:801515A4:5A5A5A5A,w:801515A8:5A5A5A5A,w:80218F2C:5A5A5A5A,w:80219034:5A5A5A5A,w:80219038:5A5A5A5A,w:8021903C:5A5A5A5A,w:80219324:5A5A5A5A  # discrim poison
 direct graphics_chunk_b ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-modes_dbg_end.bin.gz patch=b:80218F3C:1  # discrim read
 direct graphics_chunk_b ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-modes_dbg_end.bin.gz patch=w:801515A4:FFFFFFFF  # discrim poison
@@ -5386,46 +5042,6 @@ capture net_state_validate ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late
 capture object_byte71_set_sync ${ROOT}/dumps/m64ctl/cars/car_06.bin 8039C140 1 0 patch=b:8013A06F:1  # discrim read
 capture object_byte71_set_sync ${ROOT}/dumps/m64ctl/cars/car_06.bin 8039C140 1 0 regs=a1:1  # discrim arg
 capture object_byte71_set_sync ${ROOT}/dumps/m64ctl/cars/car_06.bin 8039C140 1 0 regs=a1:FFFFFFFF  # discrim arg
-direct object_counter_increment ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle8_race.bin.gz 0x80246FE0 patch=w:8015277C:FFFFFFFF  # discrim poison
-direct object_counter_increment ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle8_race.bin.gz 0x80246FE0 patch=w:80220DC4:0  # discrim read
-direct object_counter_increment ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle8_race.bin.gz 0x80246FE0 patch=w:801527A0:FFFFFFFF  # discrim poison
-direct object_counter_increment ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle8_race.bin.gz 0x80246FE0 patch=w:801AB0A4:0  # discrim read
-direct object_counter_increment ${M64CTL}/fr_1500.bin 0x80345B40 patch=w:8015277C:FFFFFFFF  # discrim poison
-direct object_counter_increment ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle8_race.bin.gz 0x80246FE0 patch=w:8017AEA4:0  # discrim read
-direct object_counter_increment ${M64CTL}/fr_1500.bin 0x80345B40 patch=w:801527A0:FFFFFFFF  # discrim poison
-direct object_counter_increment ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle8_race.bin.gz 0x80246FE0 patch=w:802221E4:0  # discrim read
-direct object_counter_increment ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmN2_07.bin.gz 0x80286EC0 patch=w:8015277C:FFFFFFFF  # discrim poison
-direct object_counter_increment ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle8_race.bin.gz 0x80246FE0 patch=w:8015277C:1  # discrim read
-direct object_counter_increment ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmN2_07.bin.gz 0x80286EC0 patch=w:801527A0:FFFFFFFF  # discrim poison
-direct object_counter_increment ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle8_race.bin.gz 0x80246FE0 patch=w:8015277C:80000000  # discrim read
-direct object_counter_increment ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_5700.bin.gz 0x8053C820 patch=w:8015277C:FFFFFFFF  # discrim poison
-direct object_counter_increment ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle8_race.bin.gz 0x80246FE0 patch=w:8021F864:0  # discrim read
-direct object_counter_increment ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_5700.bin.gz 0x8053C820 patch=w:801527A0:FFFFFFFF  # discrim poison
-direct object_counter_increment ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle8_race.bin.gz 0x80246FE0 patch=w:8021F4C4:0  # discrim read
-direct object_counter_increment ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle8_race.bin.gz 0x80246FE0 patch=w:80221DA4:0  # discrim read
-direct object_counter_increment ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle8_race.bin.gz 0x80246FE0 patch=w:801A5364:0  # discrim read
-direct object_counter_increment ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle8_race.bin.gz 0x80246FE0 patch=w:802162A4:0  # discrim read
-direct object_counter_increment ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle8_race.bin.gz 0x80246FE0 patch=w:80152778:2  # discrim read
-direct object_counter_increment ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle8_race.bin.gz 0x80246FE0 patch=w:8021ED24:0  # discrim read
-direct object_counter_increment ${ROOT}/game/tests/oracle/coverage/3/fixtures/content_battle8_race.bin.gz 0x80246FE0 patch=w:80218A04:0  # discrim read
-direct object_counter_increment ${M64CTL}/fr_1500.bin 0x80345B40 patch=w:80217804:0  # discrim read
-direct object_counter_increment ${M64CTL}/fr_1500.bin 0x80345B40 patch=w:8021EE24:0  # discrim read
-direct object_counter_increment ${M64CTL}/fr_1500.bin 0x80345B40 patch=w:80152774:8002C3D1  # discrim read
-direct object_counter_increment ${M64CTL}/fr_1500.bin 0x80345B40 patch=w:802203A4:0  # discrim read
-direct object_counter_increment ${M64CTL}/fr_1500.bin 0x80345B40 patch=w:80215AE4:0  # discrim read
-direct object_counter_increment ${M64CTL}/fr_1500.bin 0x80345B40 patch=w:8019D4E4:0  # discrim read
-direct object_counter_increment ${M64CTL}/fr_1500.bin 0x80345B40 patch=w:801A8524:0  # discrim read
-direct object_counter_increment ${M64CTL}/fr_1500.bin 0x80345B40 patch=w:801A68E4:0  # discrim read
-direct object_counter_increment ${M64CTL}/fr_1500.bin 0x80345B40 patch=w:801ACF04:0  # discrim read
-direct object_counter_increment ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmN2_07.bin.gz 0x80286EC0 patch=w:801AE284:0  # discrim read
-direct object_counter_increment ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmN2_07.bin.gz 0x80286EC0 patch=w:80261804:0  # discrim read
-direct object_counter_increment ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmN2_07.bin.gz 0x80286EC0 patch=w:801AD1C4:0  # discrim read
-direct object_counter_increment ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmN2_07.bin.gz 0x80286EC0 patch=w:8025E484:0  # discrim read
-direct object_counter_increment ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmN2_07.bin.gz 0x80286EC0 patch=w:80218A04:0  # discrim read
-direct object_counter_increment ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_mmN2_07.bin.gz 0x80286EC0 patch=w:80217D84:0  # discrim read
-direct object_counter_increment ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_5700.bin.gz 0x8053C820 patch=w:8017ADE4:0  # discrim read
-direct object_counter_increment ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_5700.bin.gz 0x8053C820 patch=w:801A9244:0  # discrim read
-direct object_counter_increment ${ROOT}/game/tests/oracle/coverage/3/fixtures/race_attract_full_5700.bin.gz 0x8053C820 patch=w:80218E64:0  # discrim read
 direct object_data_allocate ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 0x80146150 patch=w:8013A71C:5A5A5A5A  # discrim poison
 direct object_render_cleanup ${M64CTL}/rdram_carselect_ds.bin 0x8013F1F8 poke=8013F1F8:0x8013F390:w,8013F3BC:0x1:w,8013F398:0x80740480:w,80740480:0x807404C0:w patch=w:8013F3BC:5A5A5A5A  # discrim poison
 direct object_render_cleanup ${M64CTL}/rdram_carselect_ds.bin 0x8013F1F8 poke=8013F1F8:0x8013F390:w,8013F3BC:0x1:w,8013F398:0x80740480:w,80740480:0x807404C0:w patch=w:8013F3BC:00000000  # discrim poison
@@ -5655,286 +5271,6 @@ capture players_frame_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go
 capture players_frame_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 800D5A04 1 0 patch=w:801497D0:8002C3D1  # discrim read
 capture players_frame_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 800D5A04 1 0 patch=w:801497E4:801527E5  # discrim read
 capture players_frame_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/t2_go.bin.gz 800D5A04 1 0 patch=w:801497E4:801527E3  # discrim read
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800F8EC8 1 0 patch=w:80152910:5A5A5A5A,w:80152914:5A5A5A5A,w:80152918:5A5A5A5A,w:80152CC8:5A5A5A5A,w:80152CCC:5A5A5A5A,w:80152CD0:5A5A5A5A,w:80153080:5A5A5A5A,w:80153084:5A5A5A5A,w:80153088:5A5A5A5A,w:80153438:5A5A5A5A,w:8015343C:5A5A5A5A,w:80153440:5A5A5A5A,w:801537F0:5A5A5A5A,w:801537F4:5A5A5A5A,w:801537F8:5A5A5A5A,w:80153BA8:5A5A5A5A,w:80153BAC:5A5A5A5A,w:80153BB0:5A5A5A5A  # discrim poison
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800F8EC8 1 0 patch=b:8014D0B8:1  # discrim read
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800F8EC8 1 0 patch=w:80152910:00000000  # discrim poison
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800F8EC8 1 0 patch=h:8014CA36:5  # discrim read
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800F8EC8 1 0 patch=w:80152914:FFFFFFFF  # discrim poison
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800F8EC8 1 0 patch=h:8014C22E:4  # discrim read
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800F8EC8 1 0 patch=w:80152CC8:00000000  # discrim poison
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800F8EC8 1 0 patch=w:8014BC9C:4568F000  # discrim read
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800F8EC8 1 0 patch=w:80152CCC:FFFFFFFF  # discrim poison
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800F8EC8 1 0 patch=w:8014BC9C:C4E8F000  # discrim read
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800F8EC8 1 0 patch=w:80152CD0:FFFFFFFF  # discrim poison
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800F8EC8 1 0 patch=w:8014BC9C:0  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=w:80152914:FFFFFFFF  # discrim poison
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800F8EC8 1 0 patch=w:8014AC8C:456A0000  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=w:80152CCC:FFFFFFFF  # discrim poison
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800F8EC8 1 0 patch=w:8014AC8C:C4EA0000  # discrim read
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 800F8EC8 1 0 patch=w:80152910:5A5A5A5A,w:80152914:5A5A5A5A,w:80152918:5A5A5A5A,w:80152CC8:5A5A5A5A,w:80152CCC:5A5A5A5A,w:80152CD0:5A5A5A5A,w:80153080:5A5A5A5A,w:80153084:5A5A5A5A,w:80153088:5A5A5A5A,w:80153438:5A5A5A5A,w:8015343C:5A5A5A5A,w:80153440:5A5A5A5A,w:801537F0:5A5A5A5A,w:801537F4:5A5A5A5A,w:801537F8:5A5A5A5A,w:80153BA8:5A5A5A5A,w:80153BAC:5A5A5A5A,w:80153BB0:5A5A5A5A  # discrim poison
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800F8EC8 1 0 patch=w:8014AC8C:0  # discrim read
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 800F8EC8 1 0 patch=w:80152910:00000000  # discrim poison
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800F8EC8 1 0 patch=h:8014B23C:0  # discrim read
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 800F8EC8 1 0 patch=w:80152914:00000000  # discrim poison
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800F8EC8 1 0 patch=h:8014AA16:1  # discrim read
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 800F8EC8 1 0 patch=w:80152914:FFFFFFFF  # discrim poison
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800F8EC8 1 0 patch=w:801407F4:8034A1DF  # discrim read
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 800F8EC8 1 0 patch=w:80152918:00000000  # discrim poison
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800F8EC8 1 0 patch=h:8015343E:1  # discrim read
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 800F8EC8 1 0 patch=w:80152CC8:00000000  # discrim poison
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800F8EC8 1 0 patch=h:8015343E:FFFF  # discrim read
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 800F8EC8 1 0 patch=w:80152CCC:00000000  # discrim poison
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800F8EC8 1 0 patch=h:8015343E:8000  # discrim read
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 800F8EC8 1 0 patch=w:80152CCC:FFFFFFFF  # discrim poison
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800F8EC8 1 0 patch=b:801532E0:1  # discrim read
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/t4_pausesub.bin.gz 800F8EC8 1 0 patch=w:80152CD0:00000000  # discrim poison
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800F8EC8 1 0 patch=h:80153086:1  # discrim read
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 800F8EC8 1 0 patch=w:80152CC8:00000000  # discrim poison
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800F8EC8 1 0 patch=h:80153086:FFFF  # discrim read
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 800F8EC8 1 0 patch=w:80152CCC:00000000  # discrim poison
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/r0_grid.bin.gz 800F8EC8 1 0 patch=h:80153086:8000  # discrim read
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 800F8EC8 1 0 patch=w:80152CD0:00000000  # discrim poison
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DDFE:42  # discrim read
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 800F8EC8 1 0 patch=w:80153080:00000000  # discrim poison
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DDFE:40  # discrim read
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 800F8EC8 1 0 patch=w:80153084:00000000  # discrim poison
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DDFE:0  # discrim read
-capture race_distance_update ${ROOT}/game/tests/oracle/coverage/2/fixtures/t3_late.bin.gz 800F8EC8 1 0 patch=w:80153088:00000000  # discrim poison
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DDFE:8041  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=b:8014B237:1  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=b:8014AA2F:1  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DEB4:FE9F  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DEB4:FE9D  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DEB4:0  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DEB4:7E9E  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DED0:FE70  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DED0:FE6E  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DED0:0  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DED0:7E6F  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DFEC:FB62  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DFEC:FB60  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DFEC:0  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DFEC:7B61  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=w:801407F4:8023DD5F  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=w:801407F4:8023DD5D  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DE40:FFE2  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DE40:FFE0  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DE40:0  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DE40:7FE1  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DF0C:FE70  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DF0C:FE6E  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DF0C:0  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DF0C:7E6F  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DE00:FF00  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DE00:FEFE  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DE00:0  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DE00:7EFF  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DFD4:FBB6  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DFD4:FBB4  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DFD4:0  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=h:8023DFD4:7BB5  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=w:8014AC84:C4C97F42  # discrim read
-capture race_distance_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800F8EC8 1 0 patch=w:8014AC84:44497F42  # discrim read
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=w:8014A650:5A5A5A5A,w:8014AE58:5A5A5A5A,w:8014B23C:5A5A5A5A,w:8014B244:5A5A5A5A,w:8014B248:5A5A5A5A,w:8014B660:5A5A5A5A,w:8014BA44:5A5A5A5A,w:8014BA4C:5A5A5A5A,w:8014BA50:5A5A5A5A,w:8014BE68:5A5A5A5A,w:8014C24C:5A5A5A5A,w:8014C254:5A5A5A5A,w:8014C258:5A5A5A5A,w:8014C670:5A5A5A5A,w:8014CA54:5A5A5A5A,w:8014CA5C:5A5A5A5A,w:8014CA60:5A5A5A5A,w:8014CE78:5A5A5A5A,w:8014D25C:5A5A5A5A,w:8014D264:5A5A5A5A,w:8014D268:5A5A5A5A,w:80152F24:5A5A5A5A,w:801532DC:5A5A5A5A,w:80153694:5A5A5A5A,w:80153A4C:5A5A5A5A,w:80153E04:5A5A5A5A  # discrim poison
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=b:80152906:6  # discrim read
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=w:8014A650:00000000  # discrim poison
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=b:80152906:4  # discrim read
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=w:8014A650:FFFFFFFF  # discrim poison
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=b:80152906:0  # discrim read
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=w:8014AE58:00000000  # discrim poison
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=h:8014D242:0  # discrim read
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=w:8014AE58:FFFFFFFF  # discrim poison
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=w:801174B4:3FFFFF  # discrim read
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=w:8014B23C:00000000  # discrim poison
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=b:8014CA3C:2  # discrim read
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=w:8014B23C:FFFFFFFF  # discrim poison
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=b:8014CA3C:0  # discrim read
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=w:8014B244:00000000  # discrim poison
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=h:8014D23E:0  # discrim read
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=w:8014B248:00000000  # discrim poison
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=w:8014D268:3FFE76C9  # discrim read
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=w:8014B660:00000000  # discrim poison
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=w:8014D268:BF7E76C9  # discrim read
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=w:8014B660:FFFFFFFF  # discrim poison
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=w:8014D268:0  # discrim read
-capture race_drone_catchup ${M64CTL}/fr_1500.bin 800FBF88 1 0 patch=w:8014A650:5A5A5A5A,w:8014AE58:5A5A5A5A,w:8014B23C:5A5A5A5A,w:8014B244:5A5A5A5A,w:8014B248:5A5A5A5A,w:8014B660:5A5A5A5A,w:8014BA44:5A5A5A5A,w:8014BA4C:5A5A5A5A,w:8014BA50:5A5A5A5A,w:8014BE68:5A5A5A5A,w:8014C24C:5A5A5A5A,w:8014C254:5A5A5A5A,w:8014C258:5A5A5A5A,w:8014C670:5A5A5A5A,w:8014CA54:5A5A5A5A,w:8014CA5C:5A5A5A5A,w:8014CA60:5A5A5A5A,w:8014CE78:5A5A5A5A,w:8014D25C:5A5A5A5A,w:8014D264:5A5A5A5A,w:8014D268:5A5A5A5A,w:80152F24:5A5A5A5A,w:801532DC:5A5A5A5A,w:80153694:5A5A5A5A,w:80153A4C:5A5A5A5A,w:80153E04:5A5A5A5A  # discrim poison
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=w:8014D268:3FFF3B64  # discrim read
-capture race_drone_catchup ${M64CTL}/fr_1500.bin 800FBF88 1 0 patch=w:8014A650:00000000  # discrim poison
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=w:8014BA4C:3FB5C28F  # discrim read
-capture race_drone_catchup ${M64CTL}/fr_1500.bin 800FBF88 1 0 patch=w:8014A650:FFFFFFFF  # discrim poison
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=w:8014BA4C:BF35C28F  # discrim read
-capture race_drone_catchup ${M64CTL}/fr_1500.bin 800FBF88 1 0 patch=w:8014AE58:00000000  # discrim poison
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=w:8014BA4C:0  # discrim read
-capture race_drone_catchup ${M64CTL}/fr_1500.bin 800FBF88 1 0 patch=w:8014AE58:FFFFFFFF  # discrim poison
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=w:8014BA4C:3FDAE148  # discrim read
-capture race_drone_catchup ${M64CTL}/fr_1500.bin 800FBF88 1 0 patch=w:8014B23C:00000000  # discrim poison
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=w:80153440:46C5F6FF  # discrim read
-capture race_drone_catchup ${M64CTL}/fr_1500.bin 800FBF88 1 0 patch=w:8014B23C:FFFFFFFF  # discrim poison
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=w:80153440:C645F6FF  # discrim read
-capture race_drone_catchup ${M64CTL}/fr_1500.bin 800FBF88 1 0 patch=w:8014B244:00000000  # discrim poison
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=w:80153440:4645FAFF  # discrim read
-capture race_drone_catchup ${M64CTL}/fr_1500.bin 800FBF88 1 0 patch=w:8014B248:00000000  # discrim poison
-capture race_drone_catchup ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=b:80153076:3  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:80034840:5A5A5A5A,w:80034848:5A5A5A5A,w:80034850:5A5A5A5A,w:800350B0:5A5A5A5A,w:8014A530:5A5A5A5A,w:8014A534:5A5A5A5A,w:8014A538:5A5A5A5A,w:8014A9E4:5A5A5A5A,w:8014A9E8:5A5A5A5A,w:8014A9EC:5A5A5A5A,w:8014A9F0:5A5A5A5A,w:8014A9F4:5A5A5A5A,w:8014A9F8:5A5A5A5A,w:8014A9FC:5A5A5A5A,w:8014AA00:5A5A5A5A,w:8014AA04:5A5A5A5A,w:8014AA08:5A5A5A5A,w:8014AA0C:5A5A5A5A,w:8014AA10:5A5A5A5A,w:8014AA24:5A5A5A5A,w:8014AA54:5A5A5A5A,w:8014AD38:5A5A5A5A,w:8014AD3C:5A5A5A5A,w:8014AD40:5A5A5A5A,w:8014B1EC:5A5A5A5A,w:8014B1F0:5A5A5A5A,w:8014B1F4:5A5A5A5A,w:8014B1F8:5A5A5A5A,w:8014B1FC:5A5A5A5A,w:8014B200:5A5A5A5A,w:8014B204:5A5A5A5A,w:8014B208:5A5A5A5A,w:8014B20C:5A5A5A5A,w:8014B210:5A5A5A5A,w:8014B214:5A5A5A5A,w:8014B218:5A5A5A5A,w:8014B22C:5A5A5A5A,w:8014B540:5A5A5A5A,w:8014B544:5A5A5A5A,w:8014B548:5A5A5A5A,w:8014B9F4:5A5A5A5A,w:8014B9F8:5A5A5A5A,w:8014B9FC:5A5A5A5A,w:8014BA00:5A5A5A5A,w:8014BA04:5A5A5A5A,w:8014BA08:5A5A5A5A,w:8014BA0C:5A5A5A5A,w:8014BA10:5A5A5A5A  # discrim poison
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:8014C178:38E  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:8014A530:FFFFFFFF  # discrim poison
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:8014C178:38C  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:8014A534:FFFFFFFF  # discrim poison
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:8014C178:0  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:80034840:5A5A5A5A,w:80034848:5A5A5A5A,w:80034850:5A5A5A5A,w:800350B0:5A5A5A5A,w:8014A530:5A5A5A5A,w:8014A534:5A5A5A5A,w:8014A538:5A5A5A5A,w:8014A9E4:5A5A5A5A,w:8014A9E8:5A5A5A5A,w:8014A9EC:5A5A5A5A,w:8014A9F0:5A5A5A5A,w:8014A9F4:5A5A5A5A,w:8014A9F8:5A5A5A5A,w:8014A9FC:5A5A5A5A,w:8014AA00:5A5A5A5A,w:8014AA04:5A5A5A5A,w:8014AA08:5A5A5A5A,w:8014AA0C:5A5A5A5A,w:8014AA10:5A5A5A5A,w:8014AA24:5A5A5A5A,w:8014AA4C:5A5A5A5A,w:8014AA50:5A5A5A5A,w:8014AD38:5A5A5A5A,w:8014AD3C:5A5A5A5A,w:8014AD40:5A5A5A5A,w:8014B1EC:5A5A5A5A,w:8014B1F0:5A5A5A5A,w:8014B1F4:5A5A5A5A,w:8014B1F8:5A5A5A5A,w:8014B1FC:5A5A5A5A,w:8014B200:5A5A5A5A,w:8014B204:5A5A5A5A,w:8014B208:5A5A5A5A,w:8014B20C:5A5A5A5A,w:8014B210:5A5A5A5A,w:8014B214:5A5A5A5A,w:8014B218:5A5A5A5A,w:8014B22C:5A5A5A5A,w:8014B540:5A5A5A5A,w:8014B544:5A5A5A5A,w:8014B548:5A5A5A5A,w:8014B9F4:5A5A5A5A,w:8014B9F8:5A5A5A5A,w:8014B9FC:5A5A5A5A,w:8014BA00:5A5A5A5A,w:8014BA04:5A5A5A5A,w:8014BA08:5A5A5A5A,w:8014BA0C:5A5A5A5A  # discrim poison
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:8014C178:8000038D  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:80034840:5A5A5A5A,w:80034848:5A5A5A5A,w:80034850:5A5A5A5A,w:800350B0:5A5A5A5A,w:8014A530:5A5A5A5A,w:8014A534:5A5A5A5A,w:8014A538:5A5A5A5A,w:8014A9E4:5A5A5A5A,w:8014A9E8:5A5A5A5A,w:8014A9EC:5A5A5A5A,w:8014A9F0:5A5A5A5A,w:8014A9F4:5A5A5A5A,w:8014A9F8:5A5A5A5A,w:8014A9FC:5A5A5A5A,w:8014AA00:5A5A5A5A,w:8014AA04:5A5A5A5A,w:8014AA08:5A5A5A5A,w:8014AA0C:5A5A5A5A,w:8014AA10:5A5A5A5A,w:8014AA24:5A5A5A5A,w:8014AA4C:5A5A5A5A,w:8014AA50:5A5A5A5A,w:8014AD38:5A5A5A5A,w:8014AD3C:5A5A5A5A,w:8014AD40:5A5A5A5A,w:8014B1EC:5A5A5A5A,w:8014B1F0:5A5A5A5A,w:8014B1F4:5A5A5A5A,w:8014B1F8:5A5A5A5A,w:8014B1FC:5A5A5A5A,w:8014B200:5A5A5A5A,w:8014B204:5A5A5A5A,w:8014B208:5A5A5A5A,w:8014B20C:5A5A5A5A,w:8014B210:5A5A5A5A,w:8014B214:5A5A5A5A,w:8014B218:5A5A5A5A,w:8014B22C:5A5A5A5A,w:8014B540:5A5A5A5A,w:8014B544:5A5A5A5A,w:8014B548:5A5A5A5A,w:8014B9F4:5A5A5A5A,w:8014B9F8:5A5A5A5A,w:8014B9FC:5A5A5A5A,w:8014BA00:5A5A5A5A,w:8014BA04:5A5A5A5A,w:8014BA08:5A5A5A5A,w:8014BA0C:5A5A5A5A,w:80034844:A5A5A5A5,w:8003484C:A5A5A5A5,w:80034854:A5A5A5A5,w:800350B4:A5A5A5A5,w:8014A53C:A5A5A5A5,w:8014AA14:A5A5A5A5,w:8014AA28:A5A5A5A5,w:8014AA54:A5A5A5A5,w:8014AD44:A5A5A5A5,w:8014B21C:A5A5A5A5,w:8014B230:A5A5A5A5,w:8014B54C:A5A5A5A5  # discrim poison
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:8014CA04:45380775  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:8014A530:FFFFFFFF  # discrim poison
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:8014CA04:C4B80775  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:8014A534:FFFFFFFF  # discrim poison
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:8014CA04:0  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:8014CA04:44B82775  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:8014BA64:3F800000  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:80131C28:801606D1  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:80131C28:801606CF  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:8014B9F4:4547570B  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:8014B9F4:C4C7570B  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:8014B9F4:0  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:8014B9F4:44C7770B  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:8014C550:80000000  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:8014C550:3F800000  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:8014BAB8:BD411836  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:8014BAB8:3CC11836  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:8014BAB8:0  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:8014BAB8:3F79F73E  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=h:8014B07A:1  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=b:8014CA4D:2  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=b:8014CA4D:0  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=b:8014CA4D:81  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:8014BC88:43D29FE3  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:8014BC88:C3529FE3  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:8014BC88:0  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:8014BC88:43539FE3  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:8014B634:3F800000  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=h:8014A87C:804  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=h:8014A87C:802  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=h:8014A87C:0  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=h:8014A87C:8803  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:80152C34:B9DD0D72  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:80152C34:395D0D72  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=w:80152C34:0  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=b:8014D255:2  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=b:8014D255:0  # discrim read
-capture race_frame_players ${M64CTL}/fr_1800.bin 800FBF88 1 0 patch=b:8014D255:81  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:8014B1EC:44F748EF  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:8014B1EC:C47748EF  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:8014B1EC:0  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:8014B1EC:447788EF  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:8014A9DC:402E39FE  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:8014A9DC:BFAE39FE  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:8014A9DC:0  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:8014A9DC:40171CFF  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:80153AF4:3FEB2B3D  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:80153AF4:BF6B2B3D  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:80153AF4:0  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:80153AF4:3FF5959E  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=h:8014D1D0:6  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=h:8014D1D0:4  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=h:8014D1D0:0  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=h:8014D1D0:8005  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:8014BA00:BF0397B2  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:8014BA00:3E8397B2  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:8014BA00:0  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:801533B0:BEF8EAE4  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:801533B0:3E78EAE4  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:801533B0:0  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=h:803CBD24:0  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:80153348:44E7BAD7  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:80153348:C467BAD7  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:80153348:0  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:80153348:4467FAD7  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:80153AE8:3EE854F1  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:80153AE8:BE6854F1  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:80153AE8:0  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:8014B9FC:455EF9F6  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:8014B9FC:C4DEF9F6  # discrim read
-capture race_frame_players ${ROOT}/game/tests/oracle/coverage/2/fixtures/t5_steer.bin.gz 800FA9B4 1 0 patch=w:8014B9FC:0  # discrim read
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:80110258:5A5A5A5A,w:80142730:5A5A5A5A,w:80142734:5A5A5A5A,w:80142740:5A5A5A5A,w:80142768:5A5A5A5A,w:80142770:5A5A5A5A,w:80142AC8:5A5A5A5A,w:80143AC8:5A5A5A5A,w:80143ACC:5A5A5A5A,w:80144018:5A5A5A5A,w:80144DA8:5A5A5A5A,w:8014980C:5A5A5A5A,w:80149810:5A5A5A5A,w:80149864:5A5A5A5A,w:80149868:5A5A5A5A,w:8014986C:5A5A5A5A,w:80149A78:5A5A5A5A,w:8014AA30:5A5A5A5A,w:8014AA34:5A5A5A5A,w:80152014:5A5A5A5A,w:80217CF4:5A5A5A5A,w:80217D2C:5A5A5A5A,w:80217D30:5A5A5A5A,w:80217D34:5A5A5A5A,w:80217D38:5A5A5A5A,w:80217D3C:5A5A5A5A,w:80217D40:5A5A5A5A,w:80217D44:5A5A5A5A,w:80217D48:5A5A5A5A,w:80217D4C:5A5A5A5A,w:80217D50:5A5A5A5A,w:80217D54:5A5A5A5A,w:80217D58:5A5A5A5A,w:80217D5C:5A5A5A5A,w:80217D60:5A5A5A5A,w:80217D64:5A5A5A5A  # discrim poison
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=b:80149809:0  # discrim read
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24e f:40  # discrim arg
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:80110258:00000000  # discrim poison
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:80146104:80  # discrim read
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:80.0  # discrim arg
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:80110258:FFFFFFFF  # discrim poison
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:80146104:7E  # discrim read
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:-40.0  # discrim arg
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:80142734:FFFFFFFF  # discrim poison
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=b:80144018:1  # discrim read
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:0.0  # discrim arg
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:80142740:FFFFFFFF  # discrim poison
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=b:80144018:FF  # discrim read
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:41.0  # discrim arg
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:80142768:FFFFFFFF  # discrim poison
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=b:80144018:80  # discrim read
-direct race_passed_checkpoint ${COV2VAR}/rc_lastlap.bin 0x8014a24e f:64  # discrim arg
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:80142770:FFFFFFFF  # discrim poison
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:8014272C:8002C3D1  # discrim read
-direct race_passed_checkpoint ${COV2VAR}/rc_lastlap.bin 0x8014a24f f:128.0  # discrim arg
-direct race_passed_checkpoint ${COV2VAR}/rc_lastlap.bin 0x8014a24f f:64 patch=w:80110258:00000000  # discrim poison
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:80149864:1  # discrim read
-direct race_passed_checkpoint ${COV2VAR}/rc_lastlap.bin 0x8014a24f f:-64.0  # discrim arg
-direct race_passed_checkpoint ${COV2VAR}/rc_lastlap.bin 0x8014a24f f:64 patch=w:80110258:FFFFFFFF  # discrim poison
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:80149864:FFFFFFFF  # discrim read
-direct race_passed_checkpoint ${COV2VAR}/rc_lastlap.bin 0x8014a24f f:65.0  # discrim arg
-direct race_passed_checkpoint ${COV2VAR}/rc_lastlap.bin 0x8014a24f f:64 patch=w:80142734:FFFFFFFF  # discrim poison
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:80142738:2  # discrim read
-direct race_passed_checkpoint ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014a251 f:31.5  # discrim arg
-direct race_passed_checkpoint ${COV2VAR}/rc_lastlap.bin 0x8014a24f f:64 patch=w:80142740:FFFFFFFF  # discrim poison
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:80142738:80000001  # discrim read
-direct race_passed_checkpoint ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014a24f f:31.5  # discrim arg
-direct race_passed_checkpoint ${COV2VAR}/rc_lastlap.bin 0x8014a24f f:64 patch=w:80142768:FFFFFFFF  # discrim poison
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:80142730:2  # discrim read
-direct race_passed_checkpoint ${COV2VAR}/rc_final.bin 0x8014a24f f:95.25  # discrim arg
-direct race_passed_checkpoint ${COV2VAR}/rc_lastlap.bin 0x8014a24f f:64 patch=w:80142770:FFFFFFFF  # discrim poison
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=b:80149860:1  # discrim read
-direct race_passed_checkpoint ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014aa59 f:31.5  # discrim arg
-direct race_passed_checkpoint ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014A250 f:31.5 patch=w:8014AA30:5A5A5A5A,w:8014AA34:5A5A5A5A,w:80152014:5A5A5A5A  # discrim poison
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:8014A110:1  # discrim read
-direct race_passed_checkpoint ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014aa57 f:31.5  # discrim arg
-direct race_passed_checkpoint ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014A250 f:31.5 patch=w:8014AA30:FFFFFFFF  # discrim poison
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:80142AC8:3F800000  # discrim read
-direct race_passed_checkpoint ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014a255 f:31.5  # discrim arg
-direct race_passed_checkpoint ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014A250 f:31.5 patch=w:8014AA34:00000000  # discrim poison
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:80142734:1  # discrim read
-direct race_passed_checkpoint ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014a253 f:31.5  # discrim arg
-direct race_passed_checkpoint ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014A250 f:31.5 patch=w:8014AA34:FFFFFFFF  # discrim poison
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:80142734:80000000  # discrim read
-direct race_passed_checkpoint ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014A250 f:31.5 patch=w:80152014:FFFFFFFF  # discrim poison
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:80144DA8:C5BB7FFE  # discrim read
-direct race_passed_checkpoint ${COV2VAR}/rc_final.bin 0x8014A250 f:95.25 patch=w:8014AA34:FFFFFFFF  # discrim poison
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:8014986C:80000000  # discrim read
-direct race_passed_checkpoint ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014AA58 f:31.5 patch=w:8014B238:5A5A5A5A,w:8014B23C:5A5A5A5A,w:8014B240:5A5A5A5A  # discrim poison
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:801174B4:3FFFFF  # discrim read
-direct race_passed_checkpoint ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014AA58 f:31.5 patch=w:8014B238:00000000  # discrim poison
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:8014980C:7  # discrim read
-direct race_passed_checkpoint ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014AA58 f:31.5 patch=w:8014B238:FFFFFFFF  # discrim poison
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:8014980C:5  # discrim read
-direct race_passed_checkpoint ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014AA58 f:31.5 patch=w:8014B23C:FFFFFFFF  # discrim poison
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:8014980C:0  # discrim read
-direct race_passed_checkpoint ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014AA58 f:31.5 patch=w:8014B240:FFFFFFFF  # discrim poison
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=h:8014AA33:1  # discrim read
-direct race_passed_checkpoint ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014a254 f:31.5 patch=w:8014AA34:5A5A5A5A,w:8014AA38:5A5A5A5A,w:80152014:5A5A5A5A  # discrim poison
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=h:8014AA33:FFFF  # discrim read
-direct race_passed_checkpoint ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014a254 f:31.5 patch=w:8014AA34:FFFFFFFF  # discrim poison
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=h:8014AA33:8000  # discrim read
-direct race_passed_checkpoint ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014a254 f:31.5 patch=w:8014AA38:00000000  # discrim poison
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:80152748:44BBD2D1  # discrim read
-direct race_passed_checkpoint ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014a254 f:31.5 patch=w:8014AA38:FFFFFFFF  # discrim poison
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:80152748:C43BD2D1  # discrim read
-direct race_passed_checkpoint ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8014a254 f:31.5 patch=w:80152014:FFFFFFFF  # discrim poison
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:80152748:0  # discrim read
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:80152748:443C12D1  # discrim read
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=b:80152014:2  # discrim read
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=w:80217D30:80000000  # discrim read
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=b:80149808:1  # discrim read
-direct race_passed_checkpoint ${COV2VAR}/rc_unarmed.bin 0x8014a24f f:40 patch=h:80152734:0  # discrim read
-direct race_passed_checkpoint ${COV2VAR}/rc_lastlap.bin 0x8014a24f f:64 patch=w:8014986C:80000000  # discrim read
 capture tex_anim_update ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=w:801192B8:5A5A5A5A,w:801192BC:5A5A5A5A,w:801192CC:5A5A5A5A,w:801192D0:5A5A5A5A,w:801192E0:5A5A5A5A,w:801192E4:5A5A5A5A,w:801192F4:5A5A5A5A,w:801192F8:5A5A5A5A,w:80119308:5A5A5A5A,w:8011930C:5A5A5A5A,w:80119320:5A5A5A5A,w:80119334:5A5A5A5A,w:80119348:5A5A5A5A,w:8011935C:5A5A5A5A,w:80119370:5A5A5A5A,w:8011A36C:5A5A5A5A,w:8011A374:5A5A5A5A,w:8011A380:5A5A5A5A,w:8011A388:5A5A5A5A,w:8011A394:5A5A5A5A,w:8011A39C:5A5A5A5A,w:802A0B14:5A5A5A5A,w:802A0CD4:5A5A5A5A,w:802A0E94:5A5A5A5A,w:802A0F74:5A5A5A5A,w:802A1054:5A5A5A5A,w:80356960:5A5A5A5A  # discrim poison
 capture tex_anim_update ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=w:80118F20:223BE9  # discrim read
 capture tex_anim_update ${ROOT}/game/tests/oracle/coverage/3/fixtures/cov3_crashR_05.bin.gz 800FA9B4 1 0 patch=w:801192B8:FFFFFFFF  # discrim poison
@@ -6354,86 +5690,6 @@ direct path_pos_retreat ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 500 0x0 0x
 direct path_pos_retreat ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x1 0 2000 0x80700000 0x80700004 patch=h:8034A14E:0  # discrim read
 direct path_pos_retreat ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x1 0 2000 0x80700000 0x80700003  # discrim arg
 direct path_pos_retreat ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 500 0x0 0x80700000 0x80700004 patch=w:80700004:FFFFFFFF  # discrim poison
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=w:80142730:5A5A5A5A,w:80142734:5A5A5A5A,w:80142768:5A5A5A5A,w:801427B0:5A5A5A5A,w:80142D2C:5A5A5A5A,w:80142DD8:5A5A5A5A,w:80142DDC:5A5A5A5A,w:80142DE0:5A5A5A5A,w:80142DE4:5A5A5A5A,w:80142DE8:5A5A5A5A,w:80142DEC:5A5A5A5A,w:8021631C:5A5A5A5A  # discrim poison
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=w:80146104:80  # discrim read
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x2 f:3  # discrim arg
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=w:80142730:5A5A5A5A,w:80142734:5A5A5A5A,w:80142768:5A5A5A5A,w:801427B0:5A5A5A5A,w:80142D2C:5A5A5A5A,w:80142DD8:5A5A5A5A,w:80142DDC:5A5A5A5A,w:80142DE0:5A5A5A5A,w:80142DE4:5A5A5A5A,w:80142DE8:5A5A5A5A,w:80142DEC:5A5A5A5A,w:8021631C:5A5A5A5A,w:80142738:A5A5A5A5,w:8014276C:A5A5A5A5,w:801427B4:A5A5A5A5,w:80142D30:A5A5A5A5,w:80142DF0:A5A5A5A5,w:80216320:A5A5A5A5  # discrim poison
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=w:80142734:1  # discrim read
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x0 f:3  # discrim arg
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=w:80142734:FFFFFFFF  # discrim poison
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=w:80142734:80000000  # discrim read
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:-3.0  # discrim arg
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=w:80142768:FFFFFFFF  # discrim poison
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=w:8014272C:8002C3D1  # discrim read
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x2 f:-0.5  # discrim arg
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=w:801427B0:00000000  # discrim poison
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=w:8014273C:80142767  # discrim read
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x0 f:-0.5  # discrim arg
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=w:801427B0:FFFFFFFF  # discrim poison
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=w:801427B8:0  # discrim read
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x1 f:-0.5  # discrim arg
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=w:80142D2C:00000000  # discrim poison
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=w:801427A8:8002C3D1  # discrim read
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 f:-1.0  # discrim arg
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=w:80142DD8:00000000  # discrim poison
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=w:80142728:8002C3D1  # discrim read
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 f:0.5  # discrim arg
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=w:80142DD8:FFFFFFFF  # discrim poison
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=w:801427BC:80142B71  # discrim read
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x2 f:3.0  # discrim arg
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:-0.5 patch=w:80142730:5A5A5A5A,w:80142734:5A5A5A5A,w:80142768:5A5A5A5A,w:801427B0:5A5A5A5A,w:80142B94:5A5A5A5A,w:80142DD8:5A5A5A5A,w:80142DDC:5A5A5A5A,w:80142DE0:5A5A5A5A,w:80142DE4:5A5A5A5A,w:80142DE8:5A5A5A5A,w:80142DEC:5A5A5A5A,w:8021631C:5A5A5A5A  # discrim poison
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=w:801427BC:80142B6F  # discrim read
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x0 f:3.0  # discrim arg
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:-0.5 patch=w:80142730:5A5A5A5A,w:80142734:5A5A5A5A,w:80142768:5A5A5A5A,w:801427B0:5A5A5A5A,w:80142B94:5A5A5A5A,w:80142DD8:5A5A5A5A,w:80142DDC:5A5A5A5A,w:80142DE0:5A5A5A5A,w:80142DE4:5A5A5A5A,w:80142DE8:5A5A5A5A,w:80142DEC:5A5A5A5A,w:8021631C:5A5A5A5A,w:80142738:A5A5A5A5,w:8014276C:A5A5A5A5,w:801427B4:A5A5A5A5,w:80142B98:A5A5A5A5,w:80142DF0:A5A5A5A5,w:80216320:A5A5A5A5  # discrim poison
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=w:801427B4:6F  # discrim read
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x2 f:-3  # discrim arg
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:-0.5 patch=w:80142734:FFFFFFFF  # discrim poison
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=w:801427B4:6D  # discrim read
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x2 f:0.5  # discrim arg
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:-0.5 patch=w:80142768:FFFFFFFF  # discrim poison
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=w:801427B4:0  # discrim read
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:-0.5 patch=w:801427B0:00000000  # discrim poison
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=w:801427B4:8000006E  # discrim read
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:-0.5 patch=w:801427B0:FFFFFFFF  # discrim poison
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=w:80142730:2  # discrim read
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:-0.5 patch=w:80142B94:00000000  # discrim poison
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=b:8021631E:1  # discrim read
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:-0.5 patch=w:80142DD8:00000000  # discrim poison
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=b:8021631E:FF  # discrim read
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:-0.5 patch=w:80142DD8:FFFFFFFF  # discrim poison
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=b:8021631E:80  # discrim read
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 f:-0.5 patch=w:80142730:5A5A5A5A,w:80142734:5A5A5A5A,w:80142768:5A5A5A5A,w:801427B0:5A5A5A5A,w:80142D6C:5A5A5A5A,w:80142DD8:5A5A5A5A,w:80142DDC:5A5A5A5A,w:80142DE0:5A5A5A5A,w:80142DE4:5A5A5A5A,w:80142DE8:5A5A5A5A,w:80142DEC:5A5A5A5A,w:802162D8:5A5A5A5A  # discrim poison
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=w:801427B0:2  # discrim read
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 f:-0.5 patch=w:80142730:5A5A5A5A,w:80142734:5A5A5A5A,w:80142768:5A5A5A5A,w:801427B0:5A5A5A5A,w:80142D6C:5A5A5A5A,w:80142DD8:5A5A5A5A,w:80142DDC:5A5A5A5A,w:80142DE0:5A5A5A5A,w:80142DE4:5A5A5A5A,w:80142DE8:5A5A5A5A,w:80142DEC:5A5A5A5A,w:802162D8:5A5A5A5A,w:80142738:A5A5A5A5,w:8014276C:A5A5A5A5,w:801427B4:A5A5A5A5,w:80142D70:A5A5A5A5,w:80142DF0:A5A5A5A5,w:802162DC:A5A5A5A5  # discrim poison
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=w:80142738:2  # discrim read
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 f:-0.5 patch=w:80142734:FFFFFFFF  # discrim poison
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0x1 f:3 patch=w:80142738:80000001  # discrim read
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 f:-0.5 patch=w:80142768:FFFFFFFF  # discrim poison
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:-0.5 patch=b:8021631E:1  # discrim read
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 f:-0.5 patch=w:801427B0:00000000  # discrim poison
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:-0.5 patch=b:8021631E:FF  # discrim read
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 f:-0.5 patch=w:801427B0:FFFFFFFF  # discrim poison
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:-0.5 patch=b:8021631E:80  # discrim read
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 f:-0.5 patch=w:80142D6C:00000000  # discrim poison
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:-0.5 patch=w:80142734:1  # discrim read
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 f:-0.5 patch=w:80142DD8:00000000  # discrim poison
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:-0.5 patch=w:80142734:80000000  # discrim read
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 f:-0.5 patch=w:80142DD8:FFFFFFFF  # discrim poison
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:-0.5 patch=w:80142730:2  # discrim read
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:3.0 patch=w:80142730:5A5A5A5A,w:80142734:5A5A5A5A,w:80142768:5A5A5A5A,w:801427B0:5A5A5A5A,w:80142B94:5A5A5A5A,w:80142DD8:5A5A5A5A,w:80142DDC:5A5A5A5A,w:80142DE0:5A5A5A5A,w:80142DE4:5A5A5A5A,w:80142DE8:5A5A5A5A,w:80142DEC:5A5A5A5A,w:8021631C:5A5A5A5A  # discrim poison
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:-0.5 patch=w:801427B8:0  # discrim read
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:3.0 patch=w:80142734:FFFFFFFF  # discrim poison
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:-0.5 patch=w:80142738:2  # discrim read
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:3.0 patch=w:80142768:FFFFFFFF  # discrim poison
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:-0.5 patch=w:80142738:80000001  # discrim read
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:3.0 patch=w:801427B0:00000000  # discrim poison
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:-0.5 patch=w:801427B4:9  # discrim read
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:3.0 patch=w:801427B0:FFFFFFFF  # discrim poison
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:-0.5 patch=w:801427B4:7  # discrim read
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:3.0 patch=w:80142B94:00000000  # discrim poison
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:-0.5 patch=w:801427B4:0  # discrim read
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:3.0 patch=w:80142DD8:00000000  # discrim poison
-direct stat_lap_complete ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0x1 f:-0.5 patch=w:801427B4:80000008  # discrim read
 capture car_sfx_play_at ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FBF88 1 0 patch=w:80110254:00000000  # discrim poison
 capture car_sfx_play_at ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FBF88 1 0 patch=w:801427A8:8002C3D1  # discrim read
 capture car_sfx_play_at ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FBF88 1 0 regs=a0:46  # discrim arg
@@ -6543,59 +5799,3 @@ capture update_resurrecting_car ${M64CTL}/b1.bin 800E56F8 1 0 patch=w:80161450:8
 capture update_resurrecting_car ${M64CTL}/b1.bin 800E56F8 1 0 patch=w:80161450:3F800000  # discrim read
 capture update_resurrecting_car ${M64CTL}/b1.bin 800E56F8 1 0 patch=w:80161458:80000000  # discrim read
 capture update_resurrecting_car ${M64CTL}/b1.bin 800E56F8 1 0 patch=w:80161458:3F800000  # discrim read
-capture wheel_force ${M64CTL}/rdram_race3.bin 800E56F8 1 1 patch=w:8014A584:00000000  # discrim poison
-capture wheel_force ${M64CTL}/rdram_race3.bin 800E56F8 1 1 patch=h:803FD258:0  # discrim read
-capture wheel_force ${M64CTL}/rdram_race3.bin 800E56F8 1 1 regs=a0:8014A24F  # discrim arg
-capture wheel_force ${M64CTL}/rdram_race3.bin 800E56F8 1 1 patch=w:8014A588:00000000  # discrim poison
-capture wheel_force ${M64CTL}/rdram_race3.bin 800E56F8 1 1 patch=w:803CB808:3D2CE1AF  # discrim read
-capture wheel_force ${M64CTL}/rdram_race3.bin 800E56F8 1 1 regs=a1:8014A4A1  # discrim arg
-capture wheel_force ${M64CTL}/rdram_race3.bin 800E56F8 1 1 patch=w:8014A58C:00000000  # discrim poison
-capture wheel_force ${M64CTL}/rdram_race3.bin 800E56F8 1 1 patch=w:803CB808:BCACE1AF  # discrim read
-capture wheel_force ${M64CTL}/rdram_race3.bin 800E56F8 1 1 regs=a1:8014A49F  # discrim arg
-capture wheel_force ${M64CTL}/rdram_race3.bin 800E56F8 1 1 patch=w:8014A590:00000000  # discrim poison
-capture wheel_force ${M64CTL}/rdram_race3.bin 800E56F8 1 1 patch=w:803CB808:0  # discrim read
-capture wheel_force ${M64CTL}/rdram_race3.bin 800E56F8 1 1 regs=a2:8083FE79  # discrim arg
-capture wheel_force ${M64CTL}/rdram_race3.bin 800E56F8 1 1 patch=w:8014A594:00000000  # discrim poison
-capture wheel_force ${M64CTL}/rdram_race3.bin 800E56F8 1 1 patch=w:803CB808:3F82B387  # discrim read
-capture wheel_force ${M64CTL}/rdram_race3.bin 800E56F8 1 1 regs=a2:8083FE77  # discrim arg
-capture wheel_force ${M64CTL}/rdram_race3.bin 800E56F8 1 1 patch=w:8014A598:00000000  # discrim poison
-capture wheel_force ${M64CTL}/rdram_race3.bin 800E56F8 1 1 patch=w:803CB88C:3CF99AEA  # discrim read
-capture wheel_force ${M64CTL}/fr_1500.bin 800E56F8 1 3 regs=a1:8014A4B9  # discrim arg
-capture wheel_force ${M64CTL}/fr_1500.bin 800E56F8 1 3 patch=w:8014A5CC:FFFFFFFF  # discrim poison
-capture wheel_force ${M64CTL}/rdram_race3.bin 800E56F8 1 1 patch=w:803CB88C:BC799AEA  # discrim read
-capture wheel_force ${M64CTL}/fr_1500.bin 800E56F8 1 3 regs=a1:8014A4B7  # discrim arg
-capture wheel_force ${M64CTL}/fr_1500.bin 800E56F8 1 3 patch=w:8014A5D0:FFFFFFFF  # discrim poison
-capture wheel_force ${M64CTL}/rdram_race3.bin 800E56F8 1 1 patch=w:803CB88C:0  # discrim read
-capture wheel_force ${M64CTL}/fr_1500.bin 800E56F8 1 3 regs=a2:8083FE79  # discrim arg
-capture wheel_force ${M64CTL}/fr_1500.bin 800E56F8 1 3 patch=w:8014A5D4:00000000  # discrim poison
-capture wheel_force ${M64CTL}/rdram_race3.bin 800E56F8 1 1 patch=w:803CB88C:3F81F336  # discrim read
-capture wheel_force ${M64CTL}/fr_1500.bin 800E56F8 1 3 regs=a2:8083FE77  # discrim arg
-capture wheel_force ${M64CTL}/fr_1500.bin 800E56F8 1 3 patch=w:8014A5D4:FFFFFFFF  # discrim poison
-capture wheel_force ${M64CTL}/rdram_race3.bin 800E56F8 1 1 patch=w:803CB814:44BF785F  # discrim read
-capture wheel_force ${M64CTL}/rdram_T4.bin 800E56F8 1 2 regs=a1:8014A4AD  # discrim arg
-capture wheel_force ${M64CTL}/fr_1500.bin 800E56F8 1 3 patch=w:8014A5D8:00000000  # discrim poison
-capture wheel_force ${M64CTL}/rdram_race3.bin 800E56F8 1 1 patch=w:803CB814:C43F785F  # discrim read
-capture wheel_force ${M64CTL}/rdram_T4.bin 800E56F8 1 2 regs=a1:8014A4AB  # discrim arg
-capture wheel_force ${M64CTL}/fr_1500.bin 800E56F8 1 3 patch=w:8014A5D8:FFFFFFFF  # discrim poison
-capture wheel_force ${M64CTL}/rdram_race3.bin 800E56F8 1 1 patch=w:803CB814:0  # discrim read
-capture wheel_force ${M64CTL}/rdram_T4.bin 800E56F8 1 2 regs=a2:8083FE79  # discrim arg
-capture wheel_force ${M64CTL}/fr_1500.bin 800E56F8 1 3 patch=w:8014A5DC:00000000  # discrim poison
-capture wheel_force ${M64CTL}/rdram_race3.bin 800E56F8 1 1 patch=w:803CB814:443FB85F  # discrim read
-capture wheel_force ${M64CTL}/rdram_T4.bin 800E56F8 1 2 regs=a2:8083FE77  # discrim arg
-capture wheel_force ${M64CTL}/fr_1500.bin 800E56F8 1 3 patch=w:8014A5DC:FFFFFFFF  # discrim poison
-direct world_bounds_check ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80152820 patch=h:8034AA4C:7FE1  # discrim read
-direct world_bounds_check ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80152821  # discrim arg
-direct world_bounds_check ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80700000 patch=h:8034AA2A:0  # discrim read
-direct world_bounds_check ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8015281f  # discrim arg
-direct world_bounds_check ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80700000 patch=h:8034A2A8:0  # discrim read
-direct world_bounds_check ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8015281d  # discrim arg
-direct world_bounds_check ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80700000 patch=h:8034ABFE:0  # discrim read
-direct world_bounds_check ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8015281b  # discrim arg
-direct world_bounds_check ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80700000 patch=h:8034A6CA:0  # discrim read
-direct world_bounds_check ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80700000 patch=h:8034AD9C:0  # discrim read
-direct world_bounds_check ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80700000 patch=h:8034AC82:0  # discrim read
-direct world_bounds_check ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80700000 patch=h:8034A652:0  # discrim read
-direct world_bounds_check ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80700000 patch=h:8034A2A2:0  # discrim read
-direct world_bounds_check ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8015281c patch=h:8034ABB4:7D1D  # discrim read
-direct world_bounds_check ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8015281c patch=h:8034AA88:7F69  # discrim read
-direct world_bounds_check ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x8015281c patch=h:8034A8B2:0  # discrim read

@@ -15,7 +15,6 @@ extern const PPPortInfo pp_info_playgame_state_change;
 extern const PPPortInfo pp_info_ghost_load_inflate;
 extern const PPPortInfo pp_info_profile_ctrl_config_set;
 extern const PPPortInfo pp_info_race_car_reset_check;
-extern const PPPortInfo pp_info_race_respawn_place;
 extern const PPPortInfo pp_info_records_screen;
 extern const PPPortInfo pp_info_credits_screen;
 extern const PPPortInfo pp_info_func_800D9058;
@@ -31,7 +30,6 @@ extern const PPPortInfo pp_info_input_init;
 extern const PPPortInfo pp_info_pad_process;
 extern const PPPortInfo pp_info_attract_or_transition;
 extern const PPPortInfo pp_info_AnimateSpeed;
-extern const PPPortInfo pp_info_race_state_update;
 extern const PPPortInfo pp_info_debug_collision;
 extern const PPPortInfo pp_info_game_results_input;
 extern const PPPortInfo pp_info_results_standings_stunt_draw;
@@ -53,7 +51,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_ghost_load_inflate,
     &pp_info_profile_ctrl_config_set,
     &pp_info_race_car_reset_check,
-    &pp_info_race_respawn_place,
     &pp_info_records_screen,
     &pp_info_credits_screen,
     &pp_info_func_800D9058,
@@ -69,7 +66,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_pad_process,
     &pp_info_attract_or_transition,
     &pp_info_AnimateSpeed,
-    &pp_info_race_state_update,
     &pp_info_debug_collision,
     &pp_info_game_results_input,
     &pp_info_results_standings_stunt_draw,
@@ -77,4 +73,4 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_options_screen_draw,
     0
 };
-const int pp_registry_count = 32;
+const int pp_registry_count = 30;

@@ -29,9 +29,12 @@ which ~60 s is the mutation check; `OBJECTS_SKIP_MUTANTS=1` skips it).
   cases alone (`MUTANT_FUZZ=0`). The trigger, sfx-radius and palette
   mutants need the random cases.
 
-Oracle ROM instruction coverage (all cases): anim_object_update 712/719,
-anim_path_reset 152/153, anim_path_position 214/215, anim_path_orient
-107/109, tex_anim_update 467/471. The missed instructions are unreachable
+Removed (docs/141): `anim_object_update` 0x800C0AC0, `anim_path_position` 0x800C04CC, `anim_path_orient`
+0x800C00E0 and the trigger state machine, with `test_objects.c` (the frame replay) and the update cases of the oracle: production runs the front-end
+lane's port of those addresses (`frontend/fe10_attract.c`). The tables below describe the lane before the removal; the rows for the removed
+functions are history.
+
+Oracle ROM instruction coverage (all cases, after the removal): anim_path_reset 152/153, tex_anim_update 467/471. The missed instructions are unreachable
 duplicated delay slots, except quat→3x3 unit=0 (74/105: no caller passes
 unit=0).
 

@@ -240,43 +240,7 @@ capos trk_poly_test ${M64CTL}/rdram_race.bin 800E543C 8 args=s4,s2,s6,s0,fp,s5,s
 capos trk_poly_test ${M64CTL}/rdram_race3.bin 800E543C 8 args=s4,s2,s6,s0,fp,s5,s7,f20 # parent race_car_reset, m64ctl
 capos trk_poly_test ${M64CTL}/rdram_menu.bin 800E543C 8 args=s4,s2,s6,s0,fp,s5,s7,f20 # parent race_car_reset, m64ctl
 capos trk_poly_test ${M64CTL}/rdram_menu.bin 800E6AF8 8 args=s4,s2,s6,s0,fp,s5,s7,f20 # parent func_800E6AF8, m64ctl
-capture ai_path_search ${ROOT}/game/frontend/fixtures/title.bin.gz 800E56F8 8 args=a0,s5,s6 # parent update_model, fixture
-capture ai_path_search ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800E6AF8 8 args=a0,s5,s6 # parent func_800E6AF8, fixture
-capture ai_path_search ${ROOT}/game/frontend/fixtures/title.bin.gz 800E6AF8 8 args=a0,s5,s6 # parent func_800E6AF8, fixture
-capture ai_path_search ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800E6AF8 8 args=a0,s5,s6 # parent func_800E6AF8, fixture
-capture ai_path_search ${M64CTL}/test_d.bin 800E56F8 8 args=a0,s5,s6 # parent update_model, m64ctl
-capture ai_path_search ${M64CTL}/fr_600.bin 800E56F8 8 args=a0,s5,s6 # parent update_model, m64ctl
-capture ai_path_search ${M64CTL}/fr_1500.bin 800E6AF8 8 args=a0,s5,s6 # parent func_800E6AF8, m64ctl
-capture ai_path_search ${M64CTL}/test_d.bin 800E6AF8 8 args=a0,s5,s6 # parent func_800E6AF8, m64ctl
-capture ai_path_search ${M64CTL}/rdram_T4.bin 800E6AF8 8 args=a0,s5,s6 # parent func_800E6AF8, m64ctl
-capture ai_path_search ${M64CTL}/full_a.bin 800E6AF8 8 args=a0,s5,s6 # parent func_800E6AF8, m64ctl
-capture ai_path_search ${M64CTL}/rdram_race.bin 800E6AF8 8 args=a0,s5,s6 # parent func_800E6AF8, m64ctl
-capture ai_path_search ${M64CTL}/rdram_new.bin 800E6AF8 8 args=a0,s5,s6 # parent func_800E6AF8, m64ctl
-capture ai_path_search ${M64CTL}/full_b.bin 800E6AF8 8 args=a0,s5,s6 # parent func_800E6AF8, m64ctl
-capture ai_path_search ${M64CTL}/ai_live.bin 800E6AF8 8 args=a0,s5,s6 # parent func_800E6AF8, m64ctl
-capture ai_path_search ${M64CTL}/rdram_race3.bin 800E6AF8 8 args=a0,s5,s6 # parent func_800E6AF8, m64ctl
-capture ai_path_search ${M64CTL}/fr_600.bin 800E6AF8 8 args=a0,s5,s6 # parent func_800E6AF8, m64ctl
-capture ai_path_search ${M64CTL}/fr_1800.bin 800E6AF8 8 args=a0,s5,s6 # parent func_800E6AF8, m64ctl
-capos ai_path_search ${M64CTL}/rdram_menu.bin 800E6AF8 8 args=a0,s5,s6 # parent func_800E6AF8, m64ctl
 capture entity_update_callback ${M64CTL}/fr_1800.bin 800B0868 8  # parent PhysicsObjectList_Update, m64ctl
-capture ai_steer_target ${ROOT}/game/frontend/fixtures/title.bin.gz 800E56F8 8 args=s7 # parent update_model, fixture
-capture ai_steer_target ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800E6AF8 8 args=s7 # parent func_800E6AF8, fixture
-capture ai_steer_target ${ROOT}/game/frontend/fixtures/title.bin.gz 800E6AF8 8 args=s7 # parent func_800E6AF8, fixture
-capture ai_steer_target ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800E6AF8 8 args=s7 # parent func_800E6AF8, fixture
-capture ai_steer_target ${M64CTL}/test_d.bin 800E56F8 8 args=s7 # parent update_model, m64ctl
-capture ai_steer_target ${M64CTL}/fr_600.bin 800E56F8 8 args=s7 # parent update_model, m64ctl
-capture ai_steer_target ${M64CTL}/fr_1500.bin 800E6AF8 8 args=s7 # parent func_800E6AF8, m64ctl
-capture ai_steer_target ${M64CTL}/test_d.bin 800E6AF8 8 args=s7 # parent func_800E6AF8, m64ctl
-capture ai_steer_target ${M64CTL}/rdram_T4.bin 800E6AF8 8 args=s7 # parent func_800E6AF8, m64ctl
-capture ai_steer_target ${M64CTL}/full_a.bin 800E6AF8 8 args=s7 # parent func_800E6AF8, m64ctl
-capture ai_steer_target ${M64CTL}/rdram_race.bin 800E6AF8 8 args=s7 # parent func_800E6AF8, m64ctl
-capture ai_steer_target ${M64CTL}/rdram_new.bin 800E6AF8 8 args=s7 # parent func_800E6AF8, m64ctl
-capture ai_steer_target ${M64CTL}/full_b.bin 800E6AF8 8 args=s7 # parent func_800E6AF8, m64ctl
-capture ai_steer_target ${M64CTL}/ai_live.bin 800E6AF8 8 args=s7 # parent func_800E6AF8, m64ctl
-capture ai_steer_target ${M64CTL}/rdram_race3.bin 800E6AF8 8 args=s7 # parent func_800E6AF8, m64ctl
-capture ai_steer_target ${M64CTL}/fr_600.bin 800E6AF8 8 args=s7 # parent func_800E6AF8, m64ctl
-capture ai_steer_target ${M64CTL}/fr_1800.bin 800E6AF8 8 args=s7 # parent func_800E6AF8, m64ctl
-capos ai_steer_target ${M64CTL}/rdram_menu.bin 800E6AF8 8 args=s7 # parent func_800E6AF8, m64ctl
 capture car_draw_cb ${ROOT}/game/frontend/fixtures/title.bin.gz 800B1F30 8  # parent car_slots_draw, fixture
 capture car_draw_cb ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800B1F30 8  # parent car_slots_draw, fixture
 capture car_draw_cb ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800B1F30 8  # parent car_slots_draw, fixture
@@ -874,24 +838,6 @@ capture car_engine_sound_update ${M64CTL}/rdram_race3.bin 800E6AF8 8 args=sp+0 #
 capture car_engine_sound_update ${M64CTL}/fr_1800.bin 800E6AF8 8 args=sp+0 # parent func_800E6AF8, m64ctl
 capos car_engine_sound_update ${M64CTL}/rdram_menu.bin 800E56F8 8 args=sp+0 # parent update_model, m64ctl
 capos car_engine_sound_update ${M64CTL}/rdram_menu.bin 800E6AF8 8 args=sp+0 # parent func_800E6AF8, m64ctl
-capture ai_drive ${ROOT}/game/frontend/fixtures/title.bin.gz 800E56F8 8  # parent update_model, fixture
-capture ai_drive ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800E6AF8 8  # parent func_800E6AF8, fixture
-capture ai_drive ${ROOT}/game/frontend/fixtures/title.bin.gz 800E6AF8 8  # parent func_800E6AF8, fixture
-capture ai_drive ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800E6AF8 8  # parent func_800E6AF8, fixture
-capture ai_drive ${M64CTL}/test_d.bin 800E56F8 8  # parent update_model, m64ctl
-capture ai_drive ${M64CTL}/fr_600.bin 800E56F8 8  # parent update_model, m64ctl
-capture ai_drive ${M64CTL}/fr_1500.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture ai_drive ${M64CTL}/test_d.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture ai_drive ${M64CTL}/rdram_T4.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture ai_drive ${M64CTL}/full_a.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture ai_drive ${M64CTL}/rdram_race.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture ai_drive ${M64CTL}/rdram_new.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture ai_drive ${M64CTL}/full_b.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture ai_drive ${M64CTL}/ai_live.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture ai_drive ${M64CTL}/rdram_race3.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture ai_drive ${M64CTL}/fr_600.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture ai_drive ${M64CTL}/fr_1800.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capos ai_drive ${M64CTL}/rdram_menu.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
 capture camera_play_script ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800E56F8 8  # parent update_model, fixture
 capture camera_play_script ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800E56F8 8  # parent update_model, fixture
 capture camera_play_script ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 8  # parent update_model, fixture
@@ -1066,84 +1012,6 @@ capture camera_transform ${M64CTL}/rdram_race.bin 80098FB8 8  # parent sound_fra
 capture camera_transform ${M64CTL}/fr_1500.bin 80098554 8  # parent resource_process_thunk, m64ctl
 capture camera_transform ${M64CTL}/rdram_race3.bin 80098FB8 8  # parent sound_frame_update, m64ctl
 capture camera_transform ${M64CTL}/fr_1500.bin 80098FB8 8  # parent sound_frame_update, m64ctl
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800E56F8 8  # parent update_model, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800E56F8 8  # parent update_model, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 8  # parent update_model, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800E56F8 8  # parent update_model, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800E56F8 8  # parent update_model, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800E56F8 8  # parent update_model, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800E56F8 8  # parent update_model, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 800E56F8 8  # parent update_model, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800E56F8 8  # parent update_model, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800E56F8 8  # parent update_model, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800E543C 8  # parent race_car_reset, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800E543C 8  # parent race_car_reset, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800E543C 8  # parent race_car_reset, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 800E543C 8  # parent race_car_reset, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800E543C 8  # parent race_car_reset, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800E543C 8  # parent race_car_reset, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E543C 8  # parent race_car_reset, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800E543C 8  # parent race_car_reset, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800E543C 8  # parent race_car_reset, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800E543C 8  # parent race_car_reset, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800E56F8 8  # parent update_model, fixture
-capture wheel_pre_pass ${ROOT}/game/frontend/fixtures/title.bin.gz 800E543C 8  # parent race_car_reset, fixture
-capture wheel_pre_pass ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800E56F8 8  # parent update_model, fixture
-capture wheel_pre_pass ${ROOT}/game/frontend/fixtures/title.bin.gz 800E56F8 8  # parent update_model, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800E6AF8 8  # parent func_800E6AF8, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E6AF8 8  # parent func_800E6AF8, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800E6AF8 8  # parent func_800E6AF8, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800E6AF8 8  # parent func_800E6AF8, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800E6AF8 8  # parent func_800E6AF8, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800E6AF8 8  # parent func_800E6AF8, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800E6AF8 8  # parent func_800E6AF8, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 800E6AF8 8  # parent func_800E6AF8, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800E6AF8 8  # parent func_800E6AF8, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800E6AF8 8  # parent func_800E6AF8, fixture
-capture wheel_pre_pass ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800E6AF8 8  # parent func_800E6AF8, fixture
-capture wheel_pre_pass ${ROOT}/game/frontend/fixtures/title.bin.gz 800E6AF8 8  # parent func_800E6AF8, fixture
-capture wheel_pre_pass ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800E6AF8 8  # parent func_800E6AF8, fixture
-capture wheel_pre_pass ${ROOT}/game/frontend/fixtures/title.bin.gz 800FB2C8 8  # parent display_list_flush, fixture
-capos wheel_pre_pass ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800E543C 8  # parent race_car_reset, fixture
-capos wheel_pre_pass ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800E543C 8  # parent race_car_reset, fixture
-capture wheel_pre_pass ${M64CTL}/fr_1500.bin 800E56F8 8  # parent update_model, m64ctl
-capture wheel_pre_pass ${M64CTL}/rdram_T4.bin 800E56F8 8  # parent update_model, m64ctl
-capture wheel_pre_pass ${M64CTL}/full_a.bin 800E56F8 8  # parent update_model, m64ctl
-capture wheel_pre_pass ${M64CTL}/rdram_new.bin 800E56F8 8  # parent update_model, m64ctl
-capture wheel_pre_pass ${M64CTL}/ai_live.bin 800E56F8 8  # parent update_model, m64ctl
-capture wheel_pre_pass ${M64CTL}/fr_1800.bin 800E56F8 8  # parent update_model, m64ctl
-capture wheel_pre_pass ${M64CTL}/test_d.bin 800E56F8 8  # parent update_model, m64ctl
-capture wheel_pre_pass ${M64CTL}/rdram_race3.bin 800E56F8 8  # parent update_model, m64ctl
-capture wheel_pre_pass ${M64CTL}/rdram_race.bin 800E56F8 8  # parent update_model, m64ctl
-capture wheel_pre_pass ${M64CTL}/full_b.bin 800E56F8 8  # parent update_model, m64ctl
-capture wheel_pre_pass ${M64CTL}/fr_600.bin 800E543C 8  # parent race_car_reset, m64ctl
-capture wheel_pre_pass ${M64CTL}/test_d.bin 800E543C 8  # parent race_car_reset, m64ctl
-capture wheel_pre_pass ${M64CTL}/fr_1500.bin 800E543C 8  # parent race_car_reset, m64ctl
-capture wheel_pre_pass ${M64CTL}/fr_1800.bin 800E543C 8  # parent race_car_reset, m64ctl
-capture wheel_pre_pass ${M64CTL}/fr_600.bin 800E56F8 8  # parent update_model, m64ctl
-capture wheel_pre_pass ${M64CTL}/fr_1500.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture wheel_pre_pass ${M64CTL}/test_d.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture wheel_pre_pass ${M64CTL}/rdram_T4.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture wheel_pre_pass ${M64CTL}/full_a.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture wheel_pre_pass ${M64CTL}/rdram_race.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture wheel_pre_pass ${M64CTL}/rdram_new.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture wheel_pre_pass ${M64CTL}/full_b.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture wheel_pre_pass ${M64CTL}/ai_live.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture wheel_pre_pass ${M64CTL}/rdram_race3.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture wheel_pre_pass ${M64CTL}/fr_600.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture wheel_pre_pass ${M64CTL}/fr_1800.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture wheel_pre_pass ${M64CTL}/test_d.bin 800FB2C8 8  # parent display_list_flush, m64ctl
-capture wheel_pre_pass ${M64CTL}/fr_600.bin 800FB2C8 8  # parent display_list_flush, m64ctl
-capos wheel_pre_pass ${M64CTL}/rdram_new.bin 800E543C 8  # parent race_car_reset, m64ctl
-capos wheel_pre_pass ${M64CTL}/ai_live.bin 800E543C 8  # parent race_car_reset, m64ctl
-capos wheel_pre_pass ${M64CTL}/full_a.bin 800E543C 8  # parent race_car_reset, m64ctl
-capos wheel_pre_pass ${M64CTL}/full_b.bin 800E543C 8  # parent race_car_reset, m64ctl
-capos wheel_pre_pass ${M64CTL}/rdram_menu.bin 800E56F8 8  # parent update_model, m64ctl
-capos wheel_pre_pass ${M64CTL}/rdram_T4.bin 800E543C 8  # parent race_car_reset, m64ctl
-capos wheel_pre_pass ${M64CTL}/rdram_race.bin 800E543C 8  # parent race_car_reset, m64ctl
-capos wheel_pre_pass ${M64CTL}/rdram_race3.bin 800E543C 8  # parent race_car_reset, m64ctl
-capos wheel_pre_pass ${M64CTL}/rdram_menu.bin 800E543C 8  # parent race_car_reset, m64ctl
-capos wheel_pre_pass ${M64CTL}/rdram_menu.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
 capture car_sound_update ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800E56F8 8  # parent update_model, fixture
 capture car_sound_update ${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz 800E56F8 8  # parent update_model, fixture
 capture car_sound_update ${ROOT}/game/frontend/fixtures/car.bin.gz 800E56F8 8  # parent update_model, fixture
@@ -1217,87 +1085,6 @@ capture car_sound_update ${M64CTL}/fr_600.bin 800E6AF8 8  # parent func_800E6AF8
 capture car_sound_update ${M64CTL}/fr_1800.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
 capos car_sound_update ${M64CTL}/rdram_menu.bin 800E56F8 8  # parent update_model, m64ctl
 capos car_sound_update ${M64CTL}/rdram_menu.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture road ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800E56F8 8  # parent update_model, fixture
-capture road ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800E56F8 8  # parent update_model, fixture
-capture road ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E56F8 8  # parent update_model, fixture
-capture road ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800E56F8 8  # parent update_model, fixture
-capture road ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800E56F8 8  # parent update_model, fixture
-capture road ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800E56F8 8  # parent update_model, fixture
-capture road ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800E56F8 8  # parent update_model, fixture
-capture road ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 800E56F8 8  # parent update_model, fixture
-capture road ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800E56F8 8  # parent update_model, fixture
-capture road ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800E56F8 8  # parent update_model, fixture
-capture road ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800E543C 8  # parent race_car_reset, fixture
-capture road ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800E543C 8  # parent race_car_reset, fixture
-capture road ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800E543C 8  # parent race_car_reset, fixture
-capture road ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 800E543C 8  # parent race_car_reset, fixture
-capture road ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800E543C 8  # parent race_car_reset, fixture
-capture road ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800E543C 8  # parent race_car_reset, fixture
-capture road ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E543C 8  # parent race_car_reset, fixture
-capture road ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800E543C 8  # parent race_car_reset, fixture
-capture road ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800E543C 8  # parent race_car_reset, fixture
-capture road ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800E543C 8  # parent race_car_reset, fixture
-capture road ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800E56F8 8  # parent update_model, fixture
-capture road ${ROOT}/game/frontend/fixtures/title.bin.gz 800E543C 8  # parent race_car_reset, fixture
-capture road ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800E56F8 8  # parent update_model, fixture
-capture road ${ROOT}/game/frontend/fixtures/title.bin.gz 800E56F8 8  # parent update_model, fixture
-capture road ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800E6AF8 8  # parent func_800E6AF8, fixture
-capture road ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E6AF8 8  # parent func_800E6AF8, fixture
-capture road ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800E6AF8 8  # parent func_800E6AF8, fixture
-capture road ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800E6AF8 8  # parent func_800E6AF8, fixture
-capture road ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800E6AF8 8  # parent func_800E6AF8, fixture
-capture road ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800E6AF8 8  # parent func_800E6AF8, fixture
-capture road ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800E6AF8 8  # parent func_800E6AF8, fixture
-capture road ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 800E6AF8 8  # parent func_800E6AF8, fixture
-capture road ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800E6AF8 8  # parent func_800E6AF8, fixture
-capture road ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800E6AF8 8  # parent func_800E6AF8, fixture
-capture road ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800E6AF8 8  # parent func_800E6AF8, fixture
-capture road ${ROOT}/game/frontend/fixtures/title.bin.gz 800E6AF8 8  # parent func_800E6AF8, fixture
-capture road ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800E6AF8 8  # parent func_800E6AF8, fixture
-capture road ${ROOT}/game/frontend/fixtures/title.bin.gz 800FB2C8 8  # parent display_list_flush, fixture
-capos road ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800E543C 8  # parent race_car_reset, fixture
-capos road ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800E543C 8  # parent race_car_reset, fixture
-capture road ${M64CTL}/fr_1500.bin 800E56F8 8  # parent update_model, m64ctl
-capture road ${M64CTL}/rdram_T4.bin 800E56F8 8  # parent update_model, m64ctl
-capture road ${M64CTL}/full_a.bin 800E56F8 8  # parent update_model, m64ctl
-capture road ${M64CTL}/rdram_new.bin 800E56F8 8  # parent update_model, m64ctl
-capture road ${M64CTL}/ai_live.bin 800E56F8 8  # parent update_model, m64ctl
-capture road ${M64CTL}/fr_1800.bin 800E56F8 8  # parent update_model, m64ctl
-capture road ${M64CTL}/test_d.bin 800E56F8 8  # parent update_model, m64ctl
-capture road ${M64CTL}/rdram_race3.bin 800E56F8 8  # parent update_model, m64ctl
-capture road ${M64CTL}/rdram_race.bin 800E56F8 8  # parent update_model, m64ctl
-capture road ${M64CTL}/full_b.bin 800E56F8 8  # parent update_model, m64ctl
-capture road ${M64CTL}/fr_600.bin 800E543C 8  # parent race_car_reset, m64ctl
-capture road ${M64CTL}/test_d.bin 800E543C 8  # parent race_car_reset, m64ctl
-capture road ${M64CTL}/fr_1500.bin 800E543C 8  # parent race_car_reset, m64ctl
-capture road ${M64CTL}/fr_1800.bin 800E543C 8  # parent race_car_reset, m64ctl
-capture road ${M64CTL}/fr_600.bin 800E56F8 8  # parent update_model, m64ctl
-capture road ${M64CTL}/fr_1500.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture road ${M64CTL}/test_d.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture road ${M64CTL}/rdram_T4.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture road ${M64CTL}/full_a.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture road ${M64CTL}/rdram_race.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture road ${M64CTL}/rdram_new.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture road ${M64CTL}/full_b.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture road ${M64CTL}/ai_live.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture road ${M64CTL}/rdram_race3.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture road ${M64CTL}/fr_600.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture road ${M64CTL}/fr_1800.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture road ${M64CTL}/test_d.bin 800FB2C8 8  # parent display_list_flush, m64ctl
-capture road ${M64CTL}/fr_600.bin 800FB2C8 8  # parent display_list_flush, m64ctl
-capos road ${M64CTL}/rdram_new.bin 800E543C 8  # parent race_car_reset, m64ctl
-capos road ${M64CTL}/ai_live.bin 800E543C 8  # parent race_car_reset, m64ctl
-capos road ${M64CTL}/full_a.bin 800E543C 8  # parent race_car_reset, m64ctl
-capos road ${M64CTL}/full_b.bin 800E543C 8  # parent race_car_reset, m64ctl
-capos road ${M64CTL}/rdram_menu.bin 800E56F8 8  # parent update_model, m64ctl
-capos road ${M64CTL}/rdram_T4.bin 800E543C 8  # parent race_car_reset, m64ctl
-capos road ${M64CTL}/rdram_race.bin 800E543C 8  # parent race_car_reset, m64ctl
-capos road ${M64CTL}/rdram_race3.bin 800E543C 8  # parent race_car_reset, m64ctl
-capos road ${M64CTL}/rdram_menu.bin 800E543C 8  # parent race_car_reset, m64ctl
-capos road ${M64CTL}/rdram_menu.bin 800E6AF8 8  # parent func_800E6AF8, m64ctl
-capture race_car_reset ${ROOT}/game/frontend/fixtures/title.bin.gz 800FB2C8 8  # parent display_list_flush, fixture
-capture race_car_reset ${M64CTL}/test_d.bin 800FB2C8 8  # parent display_list_flush, m64ctl
-capture race_car_reset ${M64CTL}/fr_600.bin 800FB2C8 8  # parent display_list_flush, m64ctl
 capture update_model ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800E6AF8 8 args=s4 # parent func_800E6AF8, fixture
 capture update_model ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E6AF8 8 args=s4 # parent func_800E6AF8, fixture
 capture update_model ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800E6AF8 8 args=s4 # parent func_800E6AF8, fixture
@@ -1457,21 +1244,6 @@ capture hud_elapsed_bg_anim ${M64CTL}/fr_1500.bin 800F733C 8  # parent UpdateAct
 capture hud_elapsed_bg_anim ${M64CTL}/full_a.bin 800F733C 8  # parent UpdateActiveObjects, m64ctl
 capture hud_elapsed_bg_anim ${M64CTL}/rdram_race3.bin 800F733C 8  # parent UpdateActiveObjects, m64ctl
 capture hud_elapsed_bg_anim ${M64CTL}/rdram_race.bin 800F733C 8  # parent UpdateActiveObjects, m64ctl
-capture race_load_slots_reset ${M64CTL}/rdram_carselect_ds.bin 800CA300 8  # parent state_change_preprocess, m64ctl
-capos race_load_slots_reset ${M64CTL}/c1.bin 800FB2C8 8  # parent display_list_flush, m64ctl
-capos race_load_slots_reset ${M64CTL}/menu_dl_main.bin 800FB2C8 8  # parent display_list_flush, m64ctl
-capos race_load_slots_reset ${M64CTL}/menu_dl_p1.bin 800FB2C8 8  # parent display_list_flush, m64ctl
-capos race_load_slots_reset ${M64CTL}/c1.bin 800FD024 8  # parent debug_collision, m64ctl
-capos race_load_slots_reset ${M64CTL}/menu_dl_main.bin 800FD024 8  # parent debug_collision, m64ctl
-capos race_load_slots_reset ${M64CTL}/menu_dl_p1.bin 800FD024 8  # parent debug_collision, m64ctl
-capos race_load_slots_reset ${M64CTL}/menu_dl_main.bin 800D5A04 8  # parent race_teardown, m64ctl
-capos race_load_slots_reset ${M64CTL}/menu_dl_p1.bin 800D5A04 8  # parent race_teardown, m64ctl
-capos race_load_slots_reset ${M64CTL}/rdram_carselect.bin 800FB2C8 8  # parent display_list_flush, m64ctl
-capos race_load_slots_reset ${M64CTL}/rdram_carselect.bin 800FD024 8  # parent debug_collision, m64ctl
-capos race_load_slots_reset ${M64CTL}/rdram_carselect.bin 800D5A04 8  # parent race_teardown, m64ctl
-capos race_load_slots_reset ${M64CTL}/rdram_carselect_ds.bin 800FB2C8 8  # parent display_list_flush, m64ctl
-capos race_load_slots_reset ${M64CTL}/rdram_carselect_ds.bin 800FD024 8  # parent debug_collision, m64ctl
-capos race_load_slots_reset ${M64CTL}/rdram_carselect_ds.bin 800D5A04 8  # parent race_teardown, m64ctl
 capture game_timer_display ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800D71D0 8  # parent drone_pathfind_main, fixture
 capture game_timer_display ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800D71D0 8  # parent drone_pathfind_main, fixture
 capture game_timer_display ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800D71D0 8  # parent drone_pathfind_main, fixture
@@ -1602,34 +1374,6 @@ capos results_flow_update ${M64CTL}/rdram_race3.bin 800F64D4 8  # parent results
 capos results_flow_update ${M64CTL}/rdram_menu.bin 800F64D4 8  # parent results_screen_step, m64ctl
 capos results_flow_update ${M64CTL}/rdram_new.bin 800F64D4 8  # parent results_screen_step, m64ctl
 capos results_flow_update ${M64CTL}/rdram_T4.bin 800F64D4 8  # parent results_screen_step, m64ctl
-capture race_frame_update ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800FBF88 8  # parent race_state_update, fixture
-capture race_frame_update ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800FBF88 8  # parent race_state_update, fixture
-capture race_frame_update ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800FBF88 8  # parent race_state_update, fixture
-capture race_frame_update ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800FBF88 8  # parent race_state_update, fixture
-capture race_frame_update ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800FBF88 8  # parent race_state_update, fixture
-capture race_frame_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800FBF88 8  # parent race_state_update, fixture
-capture race_frame_update ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 800FBF88 8  # parent race_state_update, fixture
-capture race_frame_update ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800FBF88 8  # parent race_state_update, fixture
-capture race_frame_update ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800FBF88 8  # parent race_state_update, fixture
-capture race_frame_update ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800FBF88 8  # parent race_state_update, fixture
-capture race_frame_update ${ROOT}/game/frontend/fixtures/title.bin.gz 800FD024 8  # parent debug_collision, fixture
-capture race_frame_update ${ROOT}/game/frontend/fixtures/title.bin.gz 800FD238 8  # parent input_aux_handler, fixture
-capos race_frame_update ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800FBF88 8  # parent race_state_update, fixture
-capos race_frame_update ${ROOT}/game/battle/fixtures/race_t1.bin.gz 800FBF88 8  # parent race_state_update, fixture
-capture race_frame_update ${M64CTL}/test_d.bin 800FD024 8  # parent debug_collision, m64ctl
-capture race_frame_update ${M64CTL}/test_d.bin 800FD238 8  # parent input_aux_handler, m64ctl
-capture race_frame_update ${M64CTL}/fr_1500.bin 800FBF88 8  # parent race_state_update, m64ctl
-capture race_frame_update ${M64CTL}/fr_1800.bin 800FBF88 8  # parent race_state_update, m64ctl
-capture race_frame_update ${M64CTL}/fr_600.bin 800FD024 8  # parent debug_collision, m64ctl
-capture race_frame_update ${M64CTL}/fr_600.bin 800FD238 8  # parent input_aux_handler, m64ctl
-capos race_frame_update ${M64CTL}/rdram_new.bin 800FBF88 8  # parent race_state_update, m64ctl
-capos race_frame_update ${M64CTL}/rdram_T4.bin 800FBF88 8  # parent race_state_update, m64ctl
-capos race_frame_update ${M64CTL}/full_b.bin 800FBF88 8  # parent race_state_update, m64ctl
-capos race_frame_update ${M64CTL}/full_a.bin 800FBF88 8  # parent race_state_update, m64ctl
-capos race_frame_update ${M64CTL}/rdram_menu.bin 800FBF88 8  # parent race_state_update, m64ctl
-capos race_frame_update ${M64CTL}/rdram_race.bin 800FBF88 8  # parent race_state_update, m64ctl
-capos race_frame_update ${M64CTL}/rdram_race3.bin 800FBF88 8  # parent race_state_update, m64ctl
-capos race_frame_update ${M64CTL}/ai_live.bin 800FBF88 8  # parent race_state_update, m64ctl
 capture particle_collision ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800B8C14 8  # parent video_options_screen, fixture
 capture particle_collision ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800B8C14 8  # parent video_options_screen, fixture
 capture particle_collision ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800B8C14 8  # parent video_options_screen, fixture
@@ -2177,10 +1921,6 @@ diros ctrl_map_entry_valid ${M64CTL}/s_after.bin 1  # m64ctl
 diros ctrl_map_entry_valid ${M64CTL}/s_before.bin 1  # m64ctl
 diros ctrl_map_entry_valid ${M64CTL}/test_d.bin 1  # m64ctl
 # --- emulator entry captures (tools/port2/vehicle/entries.py) ---
-entryos ai_path_nearest ${W2CAP}/pause/func_800E4300_0.bin.gz ${W2CAP}/pause/func_800E4300_0.regs args=a2,t2,t5,a1,t0 # emulator entry capture, session pause
-entryos ai_path_nearest ${W2CAP}/pause/func_800E4300_1.bin.gz ${W2CAP}/pause/func_800E4300_1.regs args=a2,t2,t5,a1,t0 # emulator entry capture, session pause
-entryos ai_path_nearest ${W2CAP}/pause/func_800E4300_2.bin.gz ${W2CAP}/pause/func_800E4300_2.regs args=a2,t2,t5,a1,t0 # emulator entry capture, session pause
-entryos ai_path_nearest ${W2CAP}/pause/func_800E4300_3.bin.gz ${W2CAP}/pause/func_800E4300_3.regs args=a2,t2,t5,a1,t0 # emulator entry capture, session pause
 entryos entity_tick_main ${W2CAP}/race/entity_tick_main_0.bin.gz ${W2CAP}/race/entity_tick_main_0.regs args=s5,a0 # emulator entry capture, session race
 entryos entity_tick_main ${W2CAP}/race/entity_tick_main_1.bin.gz ${W2CAP}/race/entity_tick_main_1.regs args=s5,a0 # emulator entry capture, session race
 entryos entity_tick_main ${W2CAP}/race/entity_tick_main_2.bin.gz ${W2CAP}/race/entity_tick_main_2.regs args=s5,a0 # emulator entry capture, session race
@@ -2198,18 +1938,12 @@ entryos physics_response ${W2CAP}/race/physics_response_0.bin.gz ${W2CAP}/race/p
 entryos trk_poly_test ${W2CAP}/race/func_800C3AD0_0.bin.gz ${W2CAP}/race/func_800C3AD0_0.regs args=s4,s2,s6,s0,fp,s5,s7,f20 # emulator entry capture, session race
 entryos trk_poly_test ${W2CAP}/race/func_800C3AD0_1.bin.gz ${W2CAP}/race/func_800C3AD0_1.regs args=s4,s2,s6,s0,fp,s5,s7,f20 # emulator entry capture, session race
 entryos trk_poly_test ${W2CAP}/race/func_800C3AD0_2.bin.gz ${W2CAP}/race/func_800C3AD0_2.regs args=s4,s2,s6,s0,fp,s5,s7,f20 # emulator entry capture, session race
-entryos ai_path_search ${W2CAP}/race/func_800E451C_0.bin.gz ${W2CAP}/race/func_800E451C_0.regs args=a0,s5,s6 # emulator entry capture, session race
-entryos ai_path_search ${W2CAP}/race/func_800E451C_1.bin.gz ${W2CAP}/race/func_800E451C_1.regs args=a0,s5,s6 # emulator entry capture, session race
-entryos ai_path_search ${W2CAP}/race/func_800E451C_2.bin.gz ${W2CAP}/race/func_800E451C_2.regs args=a0,s5,s6 # emulator entry capture, session race
 entryos entity_update_callback ${W2CAP}/race/entity_update_callback_0.bin.gz ${W2CAP}/race/entity_update_callback_0.regs  # emulator entry capture, session race
 entryos entity_update_callback ${W2CAP}/race/entity_update_callback_1.bin.gz ${W2CAP}/race/entity_update_callback_1.regs  # emulator entry capture, session race
 entryos func_800D816C ${W2CAP}/pause/func_800D816C_0.bin.gz ${W2CAP}/pause/func_800D816C_0.regs args=t2 # emulator entry capture, session pause
 entryos func_800D816C ${W2CAP}/pause/func_800D816C_1.bin.gz ${W2CAP}/pause/func_800D816C_1.regs args=t2 # emulator entry capture, session pause
 entryos func_800D816C ${W2CAP}/pause/func_800D816C_2.bin.gz ${W2CAP}/pause/func_800D816C_2.regs args=t2 # emulator entry capture, session pause
 entryos func_800D816C ${W2CAP}/pause/func_800D816C_3.bin.gz ${W2CAP}/pause/func_800D816C_3.regs args=t2 # emulator entry capture, session pause
-entryos ai_steer_target ${W2CAP}/race/func_800E398C_0.bin.gz ${W2CAP}/race/func_800E398C_0.regs args=s7 # emulator entry capture, session race
-entryos ai_steer_target ${W2CAP}/race/func_800E398C_1.bin.gz ${W2CAP}/race/func_800E398C_1.regs args=s7 # emulator entry capture, session race
-entryos ai_steer_target ${W2CAP}/race/func_800E398C_2.bin.gz ${W2CAP}/race/func_800E398C_2.regs args=s7 # emulator entry capture, session race
 entryos car_draw_cb ${W2CAP}/race/drone_ai_update_0.bin.gz ${W2CAP}/race/drone_ai_update_0.regs  # emulator entry capture, session race
 entryos car_draw_cb ${W2CAP}/race/drone_ai_update_1.bin.gz ${W2CAP}/race/drone_ai_update_1.regs  # emulator entry capture, session race
 entryos car_draw_cb ${W2CAP}/race/drone_ai_update_2.bin.gz ${W2CAP}/race/drone_ai_update_2.regs  # emulator entry capture, session race
@@ -2245,9 +1979,6 @@ entryos car_place_on_path ${W2CAP}/race/func_800C4F68_0.bin.gz ${W2CAP}/race/fun
 entryos car_engine_sound_update ${W2CAP}/race/func_800E0050_0.bin.gz ${W2CAP}/race/func_800E0050_0.regs args=sp+0 # emulator entry capture, session race
 entryos car_engine_sound_update ${W2CAP}/race/func_800E0050_1.bin.gz ${W2CAP}/race/func_800E0050_1.regs args=sp+0 # emulator entry capture, session race
 entryos car_engine_sound_update ${W2CAP}/race/func_800E0050_2.bin.gz ${W2CAP}/race/func_800E0050_2.regs args=sp+0 # emulator entry capture, session race
-entryos ai_drive ${W2CAP}/race/func_800E4B58_0.bin.gz ${W2CAP}/race/func_800E4B58_0.regs  # emulator entry capture, session race
-entryos ai_drive ${W2CAP}/race/func_800E4B58_1.bin.gz ${W2CAP}/race/func_800E4B58_1.regs  # emulator entry capture, session race
-entryos ai_drive ${W2CAP}/race/func_800E4B58_2.bin.gz ${W2CAP}/race/func_800E4B58_2.regs  # emulator entry capture, session race
 entryos camera_play_script ${W2CAP}/long/camera_play_script_0.bin.gz ${W2CAP}/long/camera_play_script_0.regs  # emulator entry capture, session long
 entryos camera_play_script ${W2CAP}/long/camera_play_script_1.bin.gz ${W2CAP}/long/camera_play_script_1.regs  # emulator entry capture, session long
 entryos camera_play_script ${W2CAP}/long/camera_play_script_2.bin.gz ${W2CAP}/long/camera_play_script_2.regs  # emulator entry capture, session long
@@ -2265,18 +1996,11 @@ entryos camera_play_script ${W2CAP}/race/camera_play_script_5.bin.gz ${W2CAP}/ra
 entryos camera_transform ${W2CAP}/race/camera_transform_0.bin.gz ${W2CAP}/race/camera_transform_0.regs  # emulator entry capture, session race
 entryos camera_transform ${W2CAP}/race/camera_transform_1.bin.gz ${W2CAP}/race/camera_transform_1.regs  # emulator entry capture, session race
 entryos camera_transform ${W2CAP}/race/camera_transform_2.bin.gz ${W2CAP}/race/camera_transform_2.regs  # emulator entry capture, session race
-entryos wheel_pre_pass ${W2CAP}/race/camera_victory_0.bin.gz ${W2CAP}/race/camera_victory_0.regs  # emulator entry capture, session race
-entryos wheel_pre_pass ${W2CAP}/race/camera_victory_1.bin.gz ${W2CAP}/race/camera_victory_1.regs  # emulator entry capture, session race
-entryos wheel_pre_pass ${W2CAP}/race/camera_victory_2.bin.gz ${W2CAP}/race/camera_victory_2.regs  # emulator entry capture, session race
 entryos car_sound_update ${W2CAP}/race/func_800E05F0_0.bin.gz ${W2CAP}/race/func_800E05F0_0.regs  # emulator entry capture, session race
 entryos car_sound_update ${W2CAP}/race/func_800E05F0_1.bin.gz ${W2CAP}/race/func_800E05F0_1.regs  # emulator entry capture, session race
 entryos car_sound_update ${W2CAP}/race/func_800E05F0_2.bin.gz ${W2CAP}/race/func_800E05F0_2.regs  # emulator entry capture, session race
-entryos road ${W2CAP}/race/func_800CF06C_0.bin.gz ${W2CAP}/race/func_800CF06C_0.regs  # emulator entry capture, session race
-entryos road ${W2CAP}/race/func_800CF06C_1.bin.gz ${W2CAP}/race/func_800CF06C_1.regs  # emulator entry capture, session race
-entryos road ${W2CAP}/race/func_800CF06C_2.bin.gz ${W2CAP}/race/func_800CF06C_2.regs  # emulator entry capture, session race
 entryos pak_port_flush ${W2CAP}/pause/track_collision_setup_0.bin.gz ${W2CAP}/pause/track_collision_setup_0.regs  # emulator entry capture, session pause
 entryos pak_port_flush ${W2CAP}/race/track_collision_setup_0.bin.gz ${W2CAP}/race/track_collision_setup_0.regs  # emulator entry capture, session race
-entryos race_car_reset ${W2CAP}/race/func_800E543C_0.bin.gz ${W2CAP}/race/func_800E543C_0.regs  # emulator entry capture, session race
 entryos lang_res_swap ${W2CAP}/pause/suspension_setup_0.bin.gz ${W2CAP}/pause/suspension_setup_0.regs  # emulator entry capture, session pause
 entryos lang_res_swap ${W2CAP}/race/suspension_setup_0.bin.gz ${W2CAP}/race/suspension_setup_0.regs  # emulator entry capture, session race
 entryos update_model ${W2CAP}/race/func_800E56F8_0.bin.gz ${W2CAP}/race/func_800E56F8_0.regs args=s4 # emulator entry capture, session race
@@ -2306,12 +2030,8 @@ entryos race_finish ${W2CAP}/race/race_finish_2.bin.gz ${W2CAP}/race/race_finish
 entryos race_finish ${W2CAP}/race/race_finish_3.bin.gz ${W2CAP}/race/race_finish_3.regs  # emulator entry capture, session race
 entryos race_finish ${W2CAP}/race/race_finish_4.bin.gz ${W2CAP}/race/race_finish_4.regs  # emulator entry capture, session race
 entryos race_finish ${W2CAP}/race/race_finish_5.bin.gz ${W2CAP}/race/race_finish_5.regs  # emulator entry capture, session race
-entryos race_load_slots_reset ${W2CAP}/race/tire_compound_set_0.bin.gz ${W2CAP}/race/tire_compound_set_0.regs  # emulator entry capture, session race
 entryos world_collision_response ${W2CAP}/race/world_collision_response_0.bin.gz ${W2CAP}/race/world_collision_response_0.regs  # emulator entry capture, session race
 entryos world_collision_response ${W2CAP}/race/world_collision_response_1.bin.gz ${W2CAP}/race/world_collision_response_1.regs  # emulator entry capture, session race
 entryos world_collision_response ${W2CAP}/race/world_collision_response_2.bin.gz ${W2CAP}/race/world_collision_response_2.regs  # emulator entry capture, session race
 entryos audio_init ${W2CAP}/pause/car_shadow_render_0.bin.gz ${W2CAP}/pause/car_shadow_render_0.regs  # emulator entry capture, session pause
 entryos audio_init ${W2CAP}/race/car_shadow_render_0.bin.gz ${W2CAP}/race/car_shadow_render_0.regs  # emulator entry capture, session race
-entryos race_frame_update ${W2CAP}/race/render_viewport_init_0.bin.gz ${W2CAP}/race/render_viewport_init_0.regs  # emulator entry capture, session race
-entryos race_frame_update ${W2CAP}/race/render_viewport_init_1.bin.gz ${W2CAP}/race/render_viewport_init_1.regs  # emulator entry capture, session race
-entryos race_frame_update ${W2CAP}/race/render_viewport_init_2.bin.gz ${W2CAP}/race/render_viewport_init_2.regs  # emulator entry capture, session race

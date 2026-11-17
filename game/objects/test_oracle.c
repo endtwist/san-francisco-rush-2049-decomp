@@ -33,7 +33,7 @@
 #include <string.h>
 #include <math.h>
 
-/* ---- coverage window: tex_dl_set_image .. end of anim_object_update ---- */
+/* ---- coverage window: tex_dl_set_image .. anim_path_reset ---- */
 #define COV_LO 0x800BD080u
 #define COV_HI 0x800C1600u
 static uint8_t cov_case[(COV_HI - COV_LO) / 4], cov_all[(COV_HI - COV_LO) / 4];
@@ -44,12 +44,8 @@ static const struct { const char* name; u32 lo, hi; } g_fn[] = {
     { "tex_dl_scroll      0x800BD104", 0x800BD104u, 0x800BD2C8u },
     { "tex_anim_update    0x800BD2C8", 0x800BD2C8u, 0x800BDA24u },
     { "quat_to_mat3       0x800BFBE8", 0x800BFBE8u, 0x800BFD8Cu },
-    { "quat_slerp         0x800BFD8C", 0x800BFD8Cu, 0x800C00E0u },
-    { "anim_path_orient   0x800C00E0", 0x800C00E0u, 0x800C0294u },
-    { "anim_path_position 0x800C04CC", 0x800C04CCu, 0x800C0828u },
     { "mat3_transpose     0x800C0828", 0x800C0828u, 0x800C085Cu },
     { "anim_path_reset    0x800C085C", 0x800C085Cu, 0x800C0AC0u },
-    { "anim_object_update 0x800C0AC0", 0x800C0AC0u, 0x800C15FCu },
 };
 
 /* ---- ROM-side stub hooks: log like the C stubs, then return ---- */
@@ -103,7 +99,7 @@ static u32 g_obj[MAXOBJ], g_ar[MAXOBJ], g_task[MAXOBJ];
 static int g_n;
 static u32 g_pthd[64]; static int g_npthd;
 
-enum { K_UPDATE, K_RESET, K_TEXANIM };
+enum { K_RESET, K_TEXANIM };
 typedef struct { int kind; u32 a0, a1; } Call;
 
 static u32 n_cases, n_pass, n_fail, n_skip, n_fpinv;
@@ -119,8 +115,7 @@ static int run_case(const char* name, Call call, int verbose)
     memcpy(mipsi_mem, gc_rdram, GC_RDRAM_SIZE);
     mipsi_init(&g_cpu);
     rom_ncalls = 0; rom_unknown_calls = 0;
-    u32 fn = call.kind == K_UPDATE ? 0x800C0AC0u : call.kind == K_RESET ? 0x800C085Cu : 0x800BD2C8u;
-    if (call.kind == K_UPDATE) { g_cpu.r[4] = (u64)(s64)(s32)call.a0; g_cpu.r[5] = (u64)(s64)(s32)call.a1; }
+    u32 fn = call.kind == K_RESET ? 0x800C085Cu : 0x800BD2C8u;
     if (call.kind == K_RESET)  { g_cpu.r[4] = (u64)(s64)(s32)call.a0; g_cpu.r[19] = (u64)(s64)(s32)call.a1; }
     int rc = mipsi_call(&g_cpu, fn, 400000);
     n_cases++;
@@ -141,8 +136,7 @@ static int run_case(const char* name, Call call, int verbose)
     }
     for (u32 i = 0; i < GC_ARRAY_COUNT(cov_all); i++) cov_all[i] |= cov_case[i];
     g_obj_ncalls = 0;
-    if (call.kind == K_UPDATE) anim_object_update(call.a0, (s32)call.a1);
-    else if (call.kind == K_RESET) anim_path_reset((s32)call.a0, call.a1);
+    if (call.kind == K_RESET) anim_path_reset((s32)call.a0, call.a1);
     else tex_anim_update(gc_r32(OBJ_G_TICKS));
 
     int ok = 1; u32 nd = 0;
@@ -202,18 +196,6 @@ static int pick_plain_obj(int min_npts)
     return -1;
 }
 
-/* common edits to make object i move on segment `seg` with time fraction u */
-static void set_moving(int i, int seg, u16 dir, f32 u)
-{
-    u32 ar = g_ar[i], ph = obj_ph(i), path = gc_r32(ph + 0x1C);
-    gc_w32(ph + 0x10, gc_r32(ph + 0x10) & ~(0x100u | 0x40u | 0x4000u | 0x80u));
-    gc_w16(ar + 0x0C, (u16)seg);
-    gc_w16(ar + 0x0E, dir);
-    u32 p = PTK(path, seg);
-    if (gc_rf32(p + 0x38) <= 0.0f) gc_wf32(p + 0x38, 2.0f);
-    gc_wf32(ar + 4, gc_rf32(p + 0x38) * u);
-}
-
 static void targeted_cases(void)
 {
     printf("targeted cases (ROM vs C, branch PC asserted):\n");
@@ -223,87 +205,6 @@ static void targeted_cases(void)
     if (i < 0) return;
     u32 ph = obj_ph(i), path = gc_r32(ph + 0x1C);
     s16 npts = gc_rs16(ph + 0x14);
-
-    /* --- scale interpolation 0x800C141C..0x800C1574 (forward, mid-segment) --- */
-    restore();
-    set_moving(i, 1, ANIM_F_FWD, 0.37f);
-    for (int k = 0; k < npts; k++) {
-        u32 p = PTK(path, k);
-        gc_w32(p + 0x40, gc_r32(p + 0x40) & ~(PATHPT_F_NOSCALE | PATHPT_F_HOLDPOS | PATHPT_F_STOP));
-        gc_wf32(p + 0x18, 0.5f + 0.75f * k); gc_wf32(p + 0x1C, 2.0f - 0.25f * k); gc_wf32(p + 0x20, 1.0f + 0.5f * k);
-    }
-    pcs[0] = 0x800C144Cu; pcs[1] = 0x800C14ECu; pcs[2] = 0x800C1470u;
-    targeted("scale fwd (rows x lerp(scale))", (Call){ K_UPDATE, g_task[i], 1 }, pcs, 3);
-    /* reversed: tt = T - t */
-    {
-        restore();
-        set_moving(i, 1, ANIM_F_REV, 0.61f);
-        for (int k = 0; k < npts; k++) {
-            u32 p = PTK(path, k);
-            gc_w32(p + 0x40, gc_r32(p + 0x40) & ~(PATHPT_F_NOSCALE | PATHPT_F_HOLDPOS | PATHPT_F_STOP));
-            gc_wf32(p + 0x18, 3.0f - 0.5f * k); gc_wf32(p + 0x1C, 0.25f + k); gc_wf32(p + 0x20, 1.5f);
-        }
-        pcs[0] = 0x800C1474u; pcs[1] = 0x800C14EC;
-        targeted("scale rev (tt = T - t)", (Call){ K_UPDATE, g_task[i], 1 }, pcs, 2);
-    }
-    /* last key: next index wraps to 0 regardless of the loop flag */
-    restore();
-    set_moving(i, npts - 1, ANIM_F_FWD, 0.2f);
-    gc_w32(ph + 0x10, gc_r32(ph + 0x10) & ~(PTHD_F_LOOP | PTHD_F_PINGPONG2 | PTHD_F_PINGPONG));
-    for (int k = 0; k < npts; k++) {
-        u32 p = PTK(path, k);
-        gc_w32(p + 0x40, gc_r32(p + 0x40) & ~(PATHPT_F_NOSCALE | PATHPT_F_HOLDPOS | PATHPT_F_STOP));
-        gc_wf32(p + 0x18, 1.0f + k); gc_wf32(p + 0x1C, 1.0f + 0.1f * k); gc_wf32(p + 0x20, 4.0f - k);
-    }
-    gc_wf32(PTK(path, npts - 1) + 0x38, 5.0f);
-    pcs[0] = 0x800C1460u; pcs[1] = 0x800C14EC;
-    targeted("scale last key (next = 0)", (Call){ K_UPDATE, g_task[i], 1 }, pcs, 2);
-
-    /* --- model texture timer: id 0x169 -> 0.25, 0x16D -> rodata, other -> unchanged --- */
-    static const s16 ids[3] = { 0x169, 0x16D, 0x123 };
-    static const u32 idpc[3] = { 0x800C122Cu, 0x800C1244u, 0x800C1250u };
-    static const char* idn[3] = { "tex timer id 0x169 (= 0.25)", "tex timer id 0x16D (= 0.0425)", "tex timer other id (not re-armed)" };
-    for (int k = 0; k < 3; k++) {
-        restore();
-        u32 mrec = obj_mrec(i);
-        gc_w16(mrec + 0x14, (u16)ids[k]);
-        gc_wf32(g_task[i] + 0x10, 0.01f);
-        gc_w16(g_task[i] + 4, 0);
-        gc_w16(g_obj[i] + 0x5A, 4); gc_w16(g_obj[i] + 0x58, 2); gc_w16(g_obj[i] + 0x50, 0);
-        pcs[0] = 0x800C121Cu; pcs[1] = idpc[k]; pcs[2] = 0x800C12DCu;
-        targeted(idn[k], (Call){ K_UPDATE, g_task[i], 1 }, pcs, k == 2 ? 2 : 3);
-    }
-    /* frame wrap (fr >= ntex -> 0) and slot write suppressed by PTHD 0x8000 */
-    restore();
-    gc_w16(obj_mrec(i) + 0x14, 0x169);
-    gc_wf32(g_task[i] + 0x10, -0.5f);
-    gc_w16(g_task[i] + 4, 3); gc_w16(g_obj[i] + 0x5A, 4); gc_w16(g_obj[i] + 0x58, 5); gc_w16(g_obj[i] + 0x50, 9);
-    gc_w32(ph + 0x10, gc_r32(ph + 0x10) | PTHD_F_NOTEXANIM);
-    pcs[0] = 0x800C1274u; pcs[1] = 0x800C12D8u;
-    targeted("tex frame wrap + NOTEXANIM", (Call){ K_UPDATE, g_task[i], 1 }, pcs, 2);
-
-    /* --- reverse at segment 0 with STOPSTART (0x4000): reset + done flag.
-     * key 0 has time 0 so that, without the done flag, the loop would keep
-     * stepping (makes the flag observable). --- */
-    restore();
-    set_moving(i, 0, ANIM_F_REV, 0.9f);
-    gc_w32(ph + 0x10, (gc_r32(ph + 0x10) | PTHD_F_STOPSTART | PTHD_F_SFX) & ~PTHD_F_TRIGGERED);
-    gc_wf32(g_ar[i] + 4, 0.5f);
-    gc_wf32(PTK(path, 0) + 0x38, 0.0f);
-    /* key 0: hold position + no scale (T = 0 would give 0/0 in move/scale) */
-    gc_w32(PTK(path, 0) + 0x40, PATHPT_F_HOLDPOS | PATHPT_F_NOSCALE);
-    gc_w32(PTK(path, 1) + 0x40, gc_r32(PTK(path, 1) + 0x40) & ~PATHPT_F_STOP);
-    pcs[0] = 0x800C0F44u; pcs[1] = 0x800C0F94u;
-    targeted("rev seg0 STOPSTART: reset, done", (Call){ K_UPDATE, g_task[i], 1 }, pcs, 2);
-    /* reverse at segment 0 with PINGPONG2 (0x80): stop + done */
-    restore();
-    set_moving(i, 0, ANIM_F_REV, 0.9f);
-    gc_w32(ph + 0x10, gc_r32(ph + 0x10) | PTHD_F_PINGPONG2);
-    gc_wf32(g_ar[i] + 4, 0.5f);
-    gc_wf32(PTK(path, 0) + 0x38, 0.0f);
-    gc_w32(PTK(path, 0) + 0x40, PATHPT_F_HOLDPOS | PATHPT_F_NOSCALE);
-    pcs[0] = 0x800C0F74u;
-    targeted("rev seg0 PINGPONG2: stop, done", (Call){ K_UPDATE, g_task[i], 1 }, pcs, 1);
 
     /* --- anim_path_reset called directly (ROM: seg in a0, obj in s3) --- */
     for (int pp = 0; pp < 2; pp++)
@@ -490,12 +391,7 @@ static void fuzz_cases(u32 n)
         u32 kind = rnd() % 8;
         char nm[48];
         int r;
-        if (kind < 5) {
-            int i = (int)(rnd() % (u32)g_n);
-            fuzz_path_object(i);
-            snprintf(nm, sizeof nm, "fuzz#%u update obj%d", c, i);
-            r = run_case(nm, (Call){ K_UPDATE, g_task[i], (rnd() % 30) ? 1u : 0u }, 0);
-        } else if (kind < 6) {
+        if (kind < 6) {
             int i = (int)(rnd() % (u32)g_n);
             fuzz_path_object(i);
             s16 npts = gc_rs16(obj_ph(i) + 0x14);
@@ -521,7 +417,6 @@ int main(int argc, char** argv)
     u32 nfuzz = argc > 3 ? (u32)strtoul(argv[3], 0, 0) : 6000;
     gc_rdram_init();
     if (gc_rdram_load_dump(argv[1]) < 0) { printf("SKIP: cannot load %s\n", argv[1]); return 0; }
-    GC_CHECK_U32(gc_r32(0x800C0AC0u), 0x27BDFF08u, "ROM code resident (0x800C0AC0 prologue)");
     GC_CHECK_U32(gc_r32(0x800BD2C8u), 0x3C0E8011u, "ROM code resident (0x800BD2C8)");
     Seq s;
     if (seq_load(argv[2], &s)) { printf("SKIP: cannot load %s\n", argv[2]); return 0; }
@@ -544,14 +439,9 @@ int main(int argc, char** argv)
     /* sanity: one real frame (seq frame 0, all 21 objects) */
     {
         int ok = 1;
-        for (int i = 0; i < g_n; i++) {
-            restore();
-            char nm[32]; snprintf(nm, sizeof nm, "real frame obj%d", i);
-            ok &= run_case(nm, (Call){ K_UPDATE, g_task[i], 1 }, 1) == 1;
-        }
         restore(); gc_w32(OBJ_G_TICKS, 2);
         ok &= run_case("real frame texanim", (Call){ K_TEXANIM, 0, 0 }, 1) == 1;
-        printf("real-state cases (seq r3 frame 0, 21 objects + texanim): %s\n", ok ? "ok" : "FAIL");
+        printf("real-state case (seq r3 frame 0, texanim): %s\n", ok ? "ok" : "FAIL");
         GC_CHECK(ok, "real-state ROM == C");
     }
     targeted_cases();

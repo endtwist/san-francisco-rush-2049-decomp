@@ -8,12 +8,6 @@ direct View3Cam ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-modes_gh5.bin.
 direct View3Cam ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-modes_gh5.bin.gz 0x80034840 0x80150B94 xfail=NAN
 direct path_nearest_point ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 0x80111D88 0x2818
 direct path_nearest_point ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 0x801460E0 0x50B0
-direct torques ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-cov2_r0_brake.bin.gz 0x80150000 xfail=NAN
-direct torques ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-cov2_r0_brake.bin.gz 0x801497F0 xfail=NAN
-direct antispin ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-cov2_r0_brake.bin.gz 0x801460E0 xfail=NAN
-direct antispin ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 0x801460E0 xfail=NAN
-direct forces2 ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-hudinput_full_00300.bin.gz 0x801497F0 xfail=NAN
-direct forces2 ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-race_attract_full_5700.bin.gz 0x801497F0 xfail=NAN
 direct unlocks_msg_update ${ROOT}/game/battle/fixtures/race_t1.bin.gz
 direct unlocks_msg_update ${ROOT}/game/frontend/fixtures/car.bin.gz
 direct func_8008C544 ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 0x80142DF0 0x801497F0 0x80143F58 xfail=NAN

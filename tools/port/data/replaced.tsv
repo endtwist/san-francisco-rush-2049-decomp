@@ -146,7 +146,7 @@ static	0x8000EFC0	__osCheckPackId	REPLACED	direct	game/boot/boot_pfs.c	pak (tool
 static	0x8000F124	__osGetId	REPLACED	direct	game/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
 static	0x8000F2D0	__osCheckId	REPLACED	direct	game/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
 static	0x8000F3A4	__osPfsRWInode	REPLACED	direct	game/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
-static	0x8000F680	__osContRamWrite	REPLACED	boot	game/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	production runs the boot-layer entry __osContRamWrite (boot_pfs_entries) in front of the registry port wave2/musyx:__osContRamWrite (shipped_ports.tsv, docs/127 sec. 2)
+static	0x8000F680	__osContRamWrite	REPLACED	direct	game/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
 static	0x8000F9F0	__osContAddressCrc	REPLACED	direct	game/boot/boot_pfs.c	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
 static	0x8000FAC0	__osContDataCrc	REPLACED	direct	game/boot/boot_pfs.c (+1)	pak (tools/gate/pak.sh: library selftest at the ROM addresses + the game booted with accessories)	
 static	0x8000FB60	__osAiDeviceBusy	REPLACED	doc	game/boot/boot_os.c	modes (tools/playable/run --modes: power-on boot through every game mode)	

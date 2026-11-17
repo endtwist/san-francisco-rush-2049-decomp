@@ -151,7 +151,7 @@ image	addr	level	name	source
 *	0x800F75B0	LANE		docs/054-unlocks-cheats.md:25
 *	0x800F7644	LANE	unl_any_track	docs/054-unlocks-cheats.md:24
 *	0x800F7E30	V3	battle_score_add	docs/068-battle-completion.md:381
-*	0x800F7E70	V3	battle_score_reset	docs/068-battle-completion.md:382
+*	0x800F7E70	V3		docs/068-battle-completion.md:382
 *	0x800F8EC8	V3	race_check_checkpoints	game/race/STATUS.md:46
 *	0x800F93A0	V3	race_drone_catchup	game/race/STATUS.md:29
 *	0x800FA9B4	V3	race_frame_update	game/race/STATUS.md:33
@@ -199,8 +199,6 @@ ovl1	0x8038C5EC	V3	fe_track_frame	docs/076-select-track-car-select.md:363
 ovl2	0x8038C910	V3	battle_hud_attach	docs/068-battle-completion.md:391
 ovl1	0x8038C93C	V3	fe_track_screen_objects	docs/076-select-track-car-select.md:364
 ovl2	0x8038CA24	V3	battle_player_reset	docs/068-battle-completion.md:392
-ovl2	0x8038CB10	LANE	ovl2_empty_8038CB10	game/battle/battle_adapters.c
-ovl2	0x8038CB18	LANE	ovl2_empty_8038CB18	game/battle/battle_adapters.c
 ovl2	0x8038CB20	V3	battle_smoke_trails	docs/068-battle-completion.md:419
 ovl1	0x8038CD14	V3	fe_track_venue_models	docs/116-final-frontend.md:50
 ovl2	0x8038D054	V3	battle_spawn_particle	docs/068-battle-completion.md:393
@@ -217,13 +215,11 @@ ovl2	0x8038E088	V3	battle_wrec_release_fx	docs/068-battle-completion.md:400
 ovl2	0x8038E114	V3	battle_weapons_update	docs/068-battle-completion.md:422
 ovl1	0x8038E5DC	V3	fe_track_screen	docs/076-select-track-car-select.md:367
 ovl1	0x8038F454	V3	fe_after_title_screen	docs/096-lane-b-evidence.md:93
-ovl2	0x8038F560	LANE	ovl2_empty_8038F560	game/battle/battle_adapters.c
 ovl2	0x8038F568	V3	battle_auto_aim	docs/068-battle-completion.md:423
 ovl1	0x8038F648	V3	unl_cheat_code_step	docs/096-lane-b-evidence.md:94
 ovl1	0x8038F744	V3	fe_menu_row_enabled	docs/096-lane-b-evidence.md:95
 ovl1	0x8038F79C	V3	fe_menu_update	docs/096-lane-b-evidence.md:96
 ovl2	0x8038F938	V3	battle_status_fx	docs/068-battle-completion.md:401
-ovl2	0x8038FCD8	LANE	ovl2_empty_8038FCD8	game/battle/battle_adapters.c
 ovl2	0x8038FCE0	V3	battle_frame	docs/068-battle-completion.md:424
 ovl1	0x8038FFD8	V3	fe_menu_enter	docs/096-lane-b-evidence.md:97
 ovl1	0x80390418	V3	fe_menu_screen	docs/096-lane-b-evidence.md:98
@@ -231,8 +227,6 @@ ovl2	0x803908D0	V3	battle_init	docs/068-battle-completion.md:402
 ovl1	0x803909C0	LANE	unl_main_menu_code_tail	docs/054-unlocks-cheats.md:32
 ovl1	0x803909DC	LANE	unl_main_menu_code_tail	docs/054-unlocks-cheats.md:32
 ovl1	0x80390A28	V3	fe_car_wheels	docs/076-select-track-car-select.md:368
-ovl2	0x80390B00	LANE	ovl2_empty_80390B00	game/battle/battle_adapters.c
-ovl2	0x80390B08	LANE	ovl2_empty_80390B08	game/battle/battle_adapters.c
 ovl2	0x80390B10	V3	battle_shield_respawn	docs/068-battle-completion.md:417
 ovl1	0x80390BC0	V3	fe_car_snd_alloc	docs/076-select-track-car-select.md:369
 ovl1	0x80390D2C	V3	fe_car_snd_release	docs/116-final-frontend.md:51
@@ -246,14 +240,11 @@ ovl2	0x803914A8	V3	battle_counter_clear	docs/068-battle-completion.md:406
 ovl2	0x803914B4	V3	battle_hit_event	docs/068-battle-completion.md:407
 ovl1	0x8039156C	V3	fe_car_slots_reset	docs/076-select-track-car-select.md:373
 ovl1	0x803915E8	V3	fe_rec_records_draw	docs/104-draft-ports-validated.md:61
-ovl2	0x80391640	LANE	ovl2_empty_80391640	game/battle/battle_adapters.c
-ovl2	0x80391648	LANE	ovl2_empty_80391648	game/battle/battle_adapters.c
 ovl2	0x80391650	V3	battle_status_icons	docs/068-battle-completion.md:408
 ovl2	0x80391864	V3	battle_weapon_icons	docs/068-battle-completion.md:409
 ovl2	0x80391B00	V3	battle_icons	docs/068-battle-completion.md:410
 ovl1	0x803923B0	V3	fe_rec_draw	docs/104-draft-ports-validated.md:60
 ovl2	0x8039244C	V3	battle_hud_teardown	docs/068-battle-completion.md:411
-ovl2	0x803925C8	LANE	ovl2_empty_803925C8	game/battle/battle_adapters.c
 ovl2	0x803925D0	V3	battle_hud_setup	docs/068-battle-completion.md:412
 ovl2	0x80392894	V3	stunt_score_hud	docs/068-battle-completion.md:413
 ovl1	0x80392F28	V3	fe_rec_page_kind	docs/104-draft-ports-validated.md:59

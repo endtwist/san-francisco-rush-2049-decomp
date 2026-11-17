@@ -14,8 +14,6 @@ capture race_car_reset_check ${ROOT}/dumps/physai/walls/stunt1s_t0304.bin 800FA9
 capture race_car_reset_check ${ROOT}/dumps/physai/walls/battle4_t0120.bin 800FA9B4 4  # newcaps: 2 new ROM branch outcomes (parent race_frame_update)
 capture race_car_reset_check ${ROOT}/dumps/physai/walls/battle4_t0240.bin 800FA9B4 4  # newcaps: 1 new ROM branch outcomes (parent race_frame_update)
 capture race_car_reset_check ${ROOT}/dumps/physai/walls/battle1_t0361.bin 800FA9B4 4  # newcaps: 1 new ROM branch outcomes (parent race_frame_update)
-capture race_respawn_place ${ROOT}/dumps/physai/walls/obstacle1_t0384.bin 800E543C 4 args=a0  # newcaps: 1 new ROM branch outcomes (parent race_car_reset)
-capture race_respawn_place ${ROOT}/dumps/physai/walls/stunt1s_t0304.bin 800E543C 4 args=a0  # newcaps: 1 new ROM branch outcomes (parent race_car_reset)
 capture impact_point_record ${ROOT}/dumps/physai/walls/battle1_t0241.bin 800E56F8 4 args=a0,a1,a2,f18  # newcaps: 1 new ROM branch outcomes (parent update_model)
 capture car_impact_feedback ${ROOT}/dumps/physai/walls/track2_t0303.bin 800E56F8 4 args=s1  # newcaps: 2 new ROM branch outcomes (parent update_model)
 capture car_impact_feedback ${ROOT}/dumps/physai/walls/stunt1s_t0304.bin 800E56F8 4 args=s1  # newcaps: 1 new ROM branch outcomes (parent update_model)

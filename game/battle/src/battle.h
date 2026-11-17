@@ -53,15 +53,6 @@ static inline u32 car_addr(s32 i)    { return CAR_ARRAY + (u32)i * CAR_SIZE; }
 
 /* ---- decompiled functions (ROM address in the name) ---- */
 void b_8038A400(void);
-void b_8038CB10(void);
-void b_8038CB18(void);
-void b_8038F560(void);
-void b_8038FCD8(void);
-void b_80390B00(void);
-void b_80390B08(void);
-void b_80391640(void);
-void b_80391648(void);
-void b_803925C8(void);
 
 void b_8038CA24_player_battle_reset(s32 player);
 void b_8038D1A8_init_fx_pools(void);
@@ -111,6 +102,5 @@ void b_8010C974_bomb(u32 ent, s32 ev, u32 sp);
 void b_8038AA8C_player_hud(u32 rec, s32 alive, u32 sp);
 /* main-image battle rules (battle_rules.c) */
 void m_800F7E30_score_add(s32 a, s32 b, s32 c);
-void m_800F7E70_score_reset(void);
 void m_800C55E4_kill_credit(s32 a, s32 b, s32 c);
 #endif

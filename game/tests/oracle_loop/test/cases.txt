@@ -404,26 +404,6 @@ capture setcamview ${M64CTL}/fr_1800.bin 800EB90C 8 # parent CheckCameraView, m6
 capture setcamview ${M64CTL}/ai_live.bin 800EB90C 8 # parent CheckCameraView, m64ctl
 capture setcamview ${M64CTL}/full_b.bin 800EB90C 8 # parent CheckCameraView, m64ctl
 capture setcamview ${M64CTL}/rdram_new.bin 800EB90C 8 # parent CheckCameraView, m64ctl
-capture CheckCameraView ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800EC0DC 8 # parent race_init_helper, fixture
-capture CheckCameraView ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800EC0DC 8 # parent race_init_helper, fixture
-capture CheckCameraView ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800EC0DC 8 # parent race_init_helper, fixture
-capture CheckCameraView ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800EC0DC 8 # parent race_init_helper, fixture
-capture CheckCameraView ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800EC0DC 8 # parent race_init_helper, fixture
-capture CheckCameraView ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800EC0DC 8 # parent race_init_helper, fixture
-capture CheckCameraView ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800EC0DC 8 # parent race_init_helper, fixture
-capture CheckCameraView ${ROOT}/game/frontend/fixtures/title.bin.gz 800EC0DC 8 # parent race_init_helper, fixture
-capture CheckCameraView ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800EC0DC 8 # parent race_init_helper, fixture
-capture CheckCameraView ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 800EC0DC 8 # parent race_init_helper, fixture
-capture CheckCameraView ${M64CTL}/test_d.bin 800EC0DC 8 # parent race_init_helper, m64ctl
-capture CheckCameraView ${M64CTL}/fr_600.bin 800EC0DC 8 # parent race_init_helper, m64ctl
-capture CheckCameraView ${M64CTL}/fr_1500.bin 800EC0DC 8 # parent race_init_helper, m64ctl
-capture CheckCameraView ${M64CTL}/fr_1800.bin 800EC0DC 8 # parent race_init_helper, m64ctl
-capture CheckCameraView ${M64CTL}/test_d.bin 800FA9B4 8 # parent race_frame_update, m64ctl
-capture CheckCameraView ${M64CTL}/test_d.bin 800FD024 8 # parent debug_collision, m64ctl
-capture CheckCameraView ${M64CTL}/fr_1500.bin 800FA9B4 8 # parent race_frame_update, m64ctl
-capture CheckCameraView ${M64CTL}/fr_1500.bin 800FBF88 8 # parent race_state_update, m64ctl
-capture CheckCameraView ${M64CTL}/fr_1800.bin 800FA9B4 8 # parent race_frame_update, m64ctl
-capture CheckCameraView ${M64CTL}/fr_1800.bin 800FBF88 8 # parent race_state_update, m64ctl
 capture world_trigger_check ${ROOT}/game/frontend/fixtures/players.bin.gz 800EDDC0 8 # parent attract_or_transition, fixture
 capture world_trigger_check ${ROOT}/game/frontend/fixtures/track.bin.gz 800EDDC0 8 # parent attract_or_transition, fixture
 capture world_trigger_check ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 800EDDC0 8 # parent attract_or_transition, fixture
@@ -1488,102 +1468,6 @@ direct GetHighScoreName ${M64CTL}/rdram_race3.bin 1 args=s0
 direct GetHighScoreName ${M64CTL}/s_after.bin 1 args=s0
 direct GetHighScoreName ${M64CTL}/s_before.bin 1 args=s0
 direct GetHighScoreName ${M64CTL}/test_d.bin 1 args=s0
-direct fp_call_wrapper ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0
-direct fp_call_wrapper ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0
-direct fp_call_wrapper ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 0
-direct fp_call_wrapper ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 0
-direct fp_call_wrapper ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0
-direct fp_call_wrapper ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 0
-direct fp_call_wrapper ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 0
-direct fp_call_wrapper ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 0
-direct fp_call_wrapper ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 0
-direct fp_call_wrapper ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 0
-direct fp_call_wrapper ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0
-direct fp_call_wrapper ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 0
-direct fp_call_wrapper ${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz 0
-direct fp_call_wrapper ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 0
-direct fp_call_wrapper ${ROOT}/game/frontend/fixtures/car.bin.gz 0
-direct fp_call_wrapper ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0
-direct fp_call_wrapper ${ROOT}/game/frontend/fixtures/mode.bin.gz 0
-direct fp_call_wrapper ${ROOT}/game/frontend/fixtures/players.bin.gz 0
-direct fp_call_wrapper ${ROOT}/game/frontend/fixtures/title.bin.gz 0
-direct fp_call_wrapper ${ROOT}/game/frontend/fixtures/track.bin.gz 0
-direct fp_call_wrapper ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 0
-direct fp_call_wrapper ${M64CTL}/a1.bin 0
-direct fp_call_wrapper ${M64CTL}/a2.bin 0
-direct fp_call_wrapper ${M64CTL}/ai_live.bin 0
-direct fp_call_wrapper ${M64CTL}/b1.bin 0
-direct fp_call_wrapper ${M64CTL}/b2.bin 0
-direct fp_call_wrapper ${M64CTL}/b3.bin 0
-direct fp_call_wrapper ${M64CTL}/c1.bin 0
-direct fp_call_wrapper ${M64CTL}/fr_1200.bin 0
-direct fp_call_wrapper ${M64CTL}/fr_1500.bin 0
-direct fp_call_wrapper ${M64CTL}/fr_1800.bin 0
-direct fp_call_wrapper ${M64CTL}/fr_600.bin 0
-direct fp_call_wrapper ${M64CTL}/fr_900.bin 0
-direct fp_call_wrapper ${M64CTL}/full_a.bin 0
-direct fp_call_wrapper ${M64CTL}/full_b.bin 0
-direct fp_call_wrapper ${M64CTL}/menu_dl_main.bin 0
-direct fp_call_wrapper ${M64CTL}/menu_dl_p1.bin 0
-direct fp_call_wrapper ${M64CTL}/rdram_T4.bin 0
-direct fp_call_wrapper ${M64CTL}/rdram_carselect.bin 0
-direct fp_call_wrapper ${M64CTL}/rdram_carselect_ds.bin 0
-direct fp_call_wrapper ${M64CTL}/rdram_menu.bin 0
-direct fp_call_wrapper ${M64CTL}/rdram_new.bin 0
-direct fp_call_wrapper ${M64CTL}/rdram_now.bin 0
-direct fp_call_wrapper ${M64CTL}/rdram_race.bin 0
-direct fp_call_wrapper ${M64CTL}/rdram_race3.bin 0
-direct fp_call_wrapper ${M64CTL}/s_after.bin 0
-direct fp_call_wrapper ${M64CTL}/s_before.bin 0
-direct fp_call_wrapper ${M64CTL}/test_d.bin 0
-direct fp_call_wrapper ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 3
-direct fp_call_wrapper ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 3
-direct fp_call_wrapper ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 3
-direct fp_call_wrapper ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 3
-direct fp_call_wrapper ${ROOT}/game/battle/fixtures/battle_start.bin.gz 3
-direct fp_call_wrapper ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 3
-direct fp_call_wrapper ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 3
-direct fp_call_wrapper ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 3
-direct fp_call_wrapper ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 3
-direct fp_call_wrapper ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 3
-direct fp_call_wrapper ${ROOT}/game/battle/fixtures/race_t1.bin.gz 3
-direct fp_call_wrapper ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 3
-direct fp_call_wrapper ${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz 3
-direct fp_call_wrapper ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 3
-direct fp_call_wrapper ${ROOT}/game/frontend/fixtures/car.bin.gz 3
-direct fp_call_wrapper ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 3
-direct fp_call_wrapper ${ROOT}/game/frontend/fixtures/mode.bin.gz 3
-direct fp_call_wrapper ${ROOT}/game/frontend/fixtures/players.bin.gz 3
-direct fp_call_wrapper ${ROOT}/game/frontend/fixtures/title.bin.gz 3
-direct fp_call_wrapper ${ROOT}/game/frontend/fixtures/track.bin.gz 3
-direct fp_call_wrapper ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 3
-direct fp_call_wrapper ${M64CTL}/a1.bin 3
-direct fp_call_wrapper ${M64CTL}/a2.bin 3
-direct fp_call_wrapper ${M64CTL}/ai_live.bin 3
-direct fp_call_wrapper ${M64CTL}/b1.bin 3
-direct fp_call_wrapper ${M64CTL}/b2.bin 3
-direct fp_call_wrapper ${M64CTL}/b3.bin 3
-direct fp_call_wrapper ${M64CTL}/c1.bin 3
-direct fp_call_wrapper ${M64CTL}/fr_1200.bin 3
-direct fp_call_wrapper ${M64CTL}/fr_1500.bin 3
-direct fp_call_wrapper ${M64CTL}/fr_1800.bin 3
-direct fp_call_wrapper ${M64CTL}/fr_600.bin 3
-direct fp_call_wrapper ${M64CTL}/fr_900.bin 3
-direct fp_call_wrapper ${M64CTL}/full_a.bin 3
-direct fp_call_wrapper ${M64CTL}/full_b.bin 3
-direct fp_call_wrapper ${M64CTL}/menu_dl_main.bin 3
-direct fp_call_wrapper ${M64CTL}/menu_dl_p1.bin 3
-direct fp_call_wrapper ${M64CTL}/rdram_T4.bin 3
-direct fp_call_wrapper ${M64CTL}/rdram_carselect.bin 3
-direct fp_call_wrapper ${M64CTL}/rdram_carselect_ds.bin 3
-direct fp_call_wrapper ${M64CTL}/rdram_menu.bin 3
-direct fp_call_wrapper ${M64CTL}/rdram_new.bin 3
-direct fp_call_wrapper ${M64CTL}/rdram_now.bin 3
-direct fp_call_wrapper ${M64CTL}/rdram_race.bin 3
-direct fp_call_wrapper ${M64CTL}/rdram_race3.bin 3
-direct fp_call_wrapper ${M64CTL}/s_after.bin 3
-direct fp_call_wrapper ${M64CTL}/s_before.bin 3
-direct fp_call_wrapper ${M64CTL}/test_d.bin 3
 direct music_start ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 0
 direct music_start ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0 0
 direct music_start ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 0 0
@@ -1680,54 +1564,6 @@ direct music_start ${M64CTL}/rdram_race3.bin 2 0
 direct music_start ${M64CTL}/s_after.bin 2 0
 direct music_start ${M64CTL}/s_before.bin 2 0
 direct music_start ${M64CTL}/test_d.bin 2 0
-direct func_800E7A98 ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0
-direct func_800E7A98 ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0
-direct func_800E7A98 ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 0
-direct func_800E7A98 ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 0
-direct func_800E7A98 ${ROOT}/game/battle/fixtures/battle_start.bin.gz 0
-direct func_800E7A98 ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 0
-direct func_800E7A98 ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 0
-direct func_800E7A98 ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 0
-direct func_800E7A98 ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 0
-direct func_800E7A98 ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 0
-direct func_800E7A98 ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0
-direct func_800E7A98 ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 0
-direct func_800E7A98 ${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz 0
-direct func_800E7A98 ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 0
-direct func_800E7A98 ${ROOT}/game/frontend/fixtures/car.bin.gz 0
-direct func_800E7A98 ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz 0
-direct func_800E7A98 ${ROOT}/game/frontend/fixtures/mode.bin.gz 0
-direct func_800E7A98 ${ROOT}/game/frontend/fixtures/players.bin.gz 0
-direct func_800E7A98 ${ROOT}/game/frontend/fixtures/title.bin.gz 0
-direct func_800E7A98 ${ROOT}/game/frontend/fixtures/track.bin.gz 0
-direct func_800E7A98 ${ROOT}/game/objects/fixtures/rdram_r3_full.bin.gz 0
-direct func_800E7A98 ${M64CTL}/a1.bin 0
-direct func_800E7A98 ${M64CTL}/a2.bin 0
-direct func_800E7A98 ${M64CTL}/ai_live.bin 0
-direct func_800E7A98 ${M64CTL}/b1.bin 0
-direct func_800E7A98 ${M64CTL}/b2.bin 0
-direct func_800E7A98 ${M64CTL}/b3.bin 0
-direct func_800E7A98 ${M64CTL}/c1.bin 0
-direct func_800E7A98 ${M64CTL}/fr_1200.bin 0
-direct func_800E7A98 ${M64CTL}/fr_1500.bin 0
-direct func_800E7A98 ${M64CTL}/fr_1800.bin 0
-direct func_800E7A98 ${M64CTL}/fr_600.bin 0
-direct func_800E7A98 ${M64CTL}/fr_900.bin 0
-direct func_800E7A98 ${M64CTL}/full_a.bin 0
-direct func_800E7A98 ${M64CTL}/full_b.bin 0
-direct func_800E7A98 ${M64CTL}/menu_dl_main.bin 0
-direct func_800E7A98 ${M64CTL}/menu_dl_p1.bin 0
-direct func_800E7A98 ${M64CTL}/rdram_T4.bin 0
-direct func_800E7A98 ${M64CTL}/rdram_carselect.bin 0
-direct func_800E7A98 ${M64CTL}/rdram_carselect_ds.bin 0
-direct func_800E7A98 ${M64CTL}/rdram_menu.bin 0
-direct func_800E7A98 ${M64CTL}/rdram_new.bin 0
-direct func_800E7A98 ${M64CTL}/rdram_now.bin 0
-direct func_800E7A98 ${M64CTL}/rdram_race.bin 0
-direct func_800E7A98 ${M64CTL}/rdram_race3.bin 0
-direct func_800E7A98 ${M64CTL}/s_after.bin 0
-direct func_800E7A98 ${M64CTL}/s_before.bin 0
-direct func_800E7A98 ${M64CTL}/test_d.bin 0
 direct dl_tri_winding_flip ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0x802001E8
 direct dl_tri_winding_flip ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 0x802001E8
 direct dl_tri_winding_flip ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 0x802001E8
@@ -3047,10 +2883,6 @@ direct video_options_exit ${ROOT}/game/battle/fixtures/race_t1.bin.gz poke=0x801
 direct video_options_exit ${ROOT}/game/frontend/fixtures/mainmenu.bin.gz poke=0x8011AD30:1:1,0x8011AD34:4:0
 direct video_options_exit ${ROOT}/game/frontend/fixtures/title.bin.gz poke=0x8011AD30:1:1,0x8011AD34:4:0
 direct video_options_exit ${M64CTL}/ai_live.bin poke=0x8011AD30:1:1,0x8011AD34:4:0
-direct fp_call_wrapper ${ROOT}/game/battle/fixtures/race_t1.bin.gz 5 poke=0x80156D9D:1:0,0x80156DA1:1:1
-direct fp_call_wrapper ${M64CTL}/ai_live.bin 5 poke=0x80156D9D:1:0,0x80156DA1:1:1
-direct fp_call_wrapper ${ROOT}/game/battle/fixtures/race_t1.bin.gz 7 poke=0x80156DC5:1:0,0x80156DC9:1:1
-direct fp_call_wrapper ${M64CTL}/ai_live.bin 7 poke=0x80156DC5:1:0,0x80156DC9:1:1
 direct entity_iterate ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0x80150B94 0x80152820
 direct entity_iterate ${M64CTL}/ai_live.bin 0x80150B94 0x80152820
 direct entity_iterate ${M64CTL}/fr_1800.bin 0x80150B94 0x80152820

@@ -1,6 +1,6 @@
 {
  "source": "tools/port/report.py --tsv",
- "GC_BUILD_DIR": "/tmp/fs2",
- "rows": 1589,
- "dispatch": "/tmp/fs2/ported/dispatch.tsv"
+ "GC_BUILD_DIR": "/private/tmp/claude-501/-Users-joshuagross-Source-rush-2149-rebuild/ea025361-740c-4841-96f0-eac4dc9311fe/scratchpad/dc/all",
+ "rows": 1172,
+ "dispatch": "/private/tmp/claude-501/-Users-joshuagross-Source-rush-2149-rebuild/ea025361-740c-4841-96f0-eac4dc9311fe/scratchpad/dc/all/ported/dispatch.tsv"
 }

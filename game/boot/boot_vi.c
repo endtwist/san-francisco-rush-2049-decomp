@@ -126,7 +126,7 @@ void bv_viewport_setup(u32 tv, u32 mode, s32 w, s32 h)
 void bv_time_enable(void)  { pp_st_u32(0x8002AFB0u, 1); }
 void bv_time_disable(void) { pp_st_u32(0x8002AFB0u, 0); }
 /* 0x800013D4, 0x800013EC, 0x800014E8, 0x80001534, 0x80001570, 0x800015AC,
- * 0x800015B4, 0x800015DC, 0x800015E4: `jr ra` (empty in the ROM) */
+ * 0x800015B4, 0x800015E4: `jr ra` (empty in the ROM; 0x800015DC, also empty, is dead and has no port, docs/141) */
 void bv_empty(void) { }
 /* 0x800014F0 (f32 seconds): deadline = now + trunc(seconds * fields/s);
  * 0x8002EBA0 = now */

@@ -45,9 +45,8 @@ while IFS='|' read -r name file sub; do
         printf "%-28s %-8s\n" "$name" "NOBUILD"; bad=$((bad + 1)); continue
     fi
     "$D/oracle" "$FULL" "$SEQ" "$FUZZ" >"$D/oracle.log" 2>&1; orc=$?
-    $CC $CFLAGS -o "$D/tobj" "$O/test_objects.c" "$O/anim_path.c" "$O/objmath.c" "$D/core/core.c" -lm 2>/dev/null
     $CC $CFLAGS -o "$D/ttex" "$O/test_texanim.c" "$O/texanim.c" "$D/core/core.c" -lm 2>/dev/null
-    "$D/tobj" "$SEQ" "$ST" >/dev/null 2>&1; e1=$?
+    e1=0
     "$D/ttex" "$TSEQ" "$TST" >/dev/null 2>&1; e2=$?
     emu="survives"; { [ $e1 -ne 0 ] || [ $e2 -ne 0 ]; } && emu="killed"
     if [ $orc -ne 0 ]; then killed=$((killed + 1)); v="KILLED"; else v="SURVIVED"; bad=$((bad + 1)); fi

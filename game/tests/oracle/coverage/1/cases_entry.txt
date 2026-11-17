@@ -4,7 +4,6 @@
 direct text_color_set ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_battle_dispatch_handler_0.bin.gz 0xE # entry battle.cov1_A frame 1
 direct text_color_set ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_battle_dispatch_handler_1.bin.gz 0x1 # entry battle.cov1_A frame 49
 direct text_color_set ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_menus_dispatch_handler_1.bin.gz 0x16 # entry menus.cov1_A frame 107
-direct text_sprintf ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_battle_fcvt_wrapper_0.bin.gz 0x80031BB8 0x801210E0 # entry battle.cov1_A frame 1400
 direct ui_prim_depth_set ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_battle_func_8008A644_0.bin.gz 0x7FF0 # entry battle.cov1_A frame 5
 direct ui_prim_depth_set ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_menus_func_8008A644_0.bin.gz 0x7FF0 # entry menus.cov1_A frame 800
 direct car_light_tex_select ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_battle_func_8008BEA4_0.bin.gz 0x80152928 0x1 # entry battle.cov1_A frame 56
@@ -44,9 +43,6 @@ direct records_reset ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_menus_f
 direct PointInBody ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_menus_func_800CEC8C_0.bin.gz 0x8014B260 0x80032488 f:0x1.4000000000000p+2 # entry menus.cov1_A frame 274
 direct interpolate ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_battle_func_800CFDEC_0.bin.gz 0x80031B48 0x80031B54 0x3 f:0x0.0p+0 f:0x1.0000000000000p+0 f:0x1.5555560000000p-1 0x80031B3C # entry battle.cov1_A frame 128
 direct path_nearest_point ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800D2C10_0.bin.gz 0x8034A3A0 0x0 # entry race_state.cov1_A frame 530
-direct race_branch_map ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800D2FA8_0.bin.gz 0x1 0x26 0x80031B44 0x80031B40 0x0 0x0 # entry race_state.cov1_A frame 421
-direct race_branch_remap ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800D3430_0.bin.gz 0x1 0x26 0x80031B44 0x80031B40 0x0 # entry race_state.cov1_A frame 421
-direct forces2 ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_race_state_func_800E1C30_0.bin.gz 0x8014AA58 # entry race_state.cov1_A frame 5
 direct surface_push_apply ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_stunt_func_800E1F80_0.bin.gz 0x8014A250 # entry stunt.cov1_A frame 488
 direct car_matrix_frame_scale ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_battle_func_800E8CB8_0.bin.gz 0x80152818 0x80150B94 0x80152868 # entry battle.cov1_A frame 56
 direct screen_fade_set ${ROOT}/game/tests/oracle/coverage/1/fixtures/entry_battle_func_800ED66C_0.bin.gz f:0x1.fe00000000000p+7 # entry battle.cov1_A frame 5

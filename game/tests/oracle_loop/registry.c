@@ -16,7 +16,6 @@ extern const PPPortInfo pp_info_pak_notes_close_all;
 extern const PPPortInfo pp_info_view_setup;
 extern const PPPortInfo pp_info_viewport_fullscreen_set;
 extern const PPPortInfo pp_info_ZOID_AddBlit;
-extern const PPPortInfo pp_info_fp_call_wrapper;
 extern const PPPortInfo pp_info_pause_panel_setup;
 extern const PPPortInfo pp_info_video_options_exit;
 extern const PPPortInfo pp_info_text_draw;
@@ -36,11 +35,9 @@ extern const PPPortInfo pp_info_options_menu_leave;
 extern const PPPortInfo pp_info_options_menu_input;
 extern const PPPortInfo pp_info_RaceStateMachine_Update;
 extern const PPPortInfo pp_info_options_defaults_init;
-extern const PPPortInfo pp_info_func_800E7A98;
 extern const PPPortInfo pp_info_wheel_surface_flags_update;
 extern const PPPortInfo pp_info_update_game_data;
 extern const PPPortInfo pp_info_setcamview;
-extern const PPPortInfo pp_info_CheckCameraView;
 extern const PPPortInfo pp_info_world_trigger_check;
 extern const PPPortInfo pp_info_world_trigger_activate;
 extern const PPPortInfo pp_info_game_late_init;
@@ -79,7 +76,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_view_setup,
     &pp_info_viewport_fullscreen_set,
     &pp_info_ZOID_AddBlit,
-    &pp_info_fp_call_wrapper,
     &pp_info_pause_panel_setup,   /* override */
     &pp_info_video_options_exit,
     &pp_info_text_draw,
@@ -99,11 +95,9 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_options_menu_input,   /* override */
     &pp_info_RaceStateMachine_Update,   /* override */
     &pp_info_options_defaults_init,
-    &pp_info_func_800E7A98,
     &pp_info_wheel_surface_flags_update,
     &pp_info_update_game_data,
     &pp_info_setcamview,   /* override */
-    &pp_info_CheckCameraView,
     &pp_info_world_trigger_check,
     &pp_info_world_trigger_activate,   /* override */
     &pp_info_game_late_init,
@@ -127,4 +121,4 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_options_row_draw,   /* override */
     &pp_info_func_8010B9C8,   /* override */
     0 };
-const int pp_registry_count = 61;
+const int pp_registry_count = 58;

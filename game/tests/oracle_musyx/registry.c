@@ -2,26 +2,14 @@
 #include "pp_rt.h"
 extern const PPPortInfo pp_info_inflate_io_wait;
 extern const PPPortInfo pp_info_osAiSetFrequency;
-extern const PPPortInfo pp_info___osContRamWrite;
-extern const PPPortInfo pp_info_func_80010450;
-extern const PPPortInfo pp_info_func_800105C4;
-extern const PPPortInfo pp_info_func_8001061C;
-extern const PPPortInfo pp_info_func_80010628;
-extern const PPPortInfo pp_info_func_80010714;
 extern const PPPortInfo pp_info_snd_init_engine;
 extern const PPPortInfo pp_info_sndInit;
 extern const PPPortInfo pp_info_snd_reinit;
-extern const PPPortInfo pp_info_func_80010980;
 extern const PPPortInfo pp_info_sndQuit;
-extern const PPPortInfo pp_info_func_80010A00;
-extern const PPPortInfo pp_info_func_80010A0C;
-extern const PPPortInfo pp_info_func_80010A14;
 extern const PPPortInfo pp_info_hw_ai_thread;
 extern const PPPortInfo pp_info_hw_ai_init;
 extern const PPPortInfo pp_info_hw_ai_set_frequency;
-extern const PPPortInfo pp_info_func_80010D74;
 extern const PPPortInfo pp_info_hw_delay_alloc;
-extern const PPPortInfo pp_info_func_80010E80;
 extern const PPPortInfo pp_info_hw_delay_release;
 extern const PPPortInfo pp_info_hw_delay_exit;
 extern const PPPortInfo pp_info_hw_voices_alloc;
@@ -60,7 +48,6 @@ extern const PPPortInfo pp_info_hw_init_common;
 extern const PPPortInfo pp_info_hw_flags_to_mode;
 extern const PPPortInfo pp_info_hwInit;
 extern const PPPortInfo pp_info_hw_reinit;
-extern const PPPortInfo pp_info_func_80014488;
 extern const PPPortInfo pp_info_hwExit;
 extern const PPPortInfo pp_info_hw_lock_init;
 extern const PPPortInfo pp_info_hwDisableIrq;
@@ -74,14 +61,10 @@ extern const PPPortInfo pp_info_hw_voice_quick_release;
 extern const PPPortInfo pp_info_hwSetADSR;
 extern const PPPortInfo pp_info_hwStart;
 extern const PPPortInfo pp_info_hw_voice_hold_clear;
-extern const PPPortInfo pp_info_func_80014A04;
 extern const PPPortInfo pp_info_hwSetPitch;
 extern const PPPortInfo pp_info_hwSetVolume;
 extern const PPPortInfo pp_info_hwBreak;
 extern const PPPortInfo pp_info_hwKeyOff;
-extern const PPPortInfo pp_info_func_80014BB0;
-extern const PPPortInfo pp_info_func_80014BD8;
-extern const PPPortInfo pp_info_func_80014BF8;
 extern const PPPortInfo pp_info_hwGetPos;
 extern const PPPortInfo pp_info_hwFlushStream;
 extern const PPPortInfo pp_info_hw_stream_loop_pad;
@@ -92,7 +75,6 @@ extern const PPPortInfo pp_info_hwRemoveSample;
 extern const PPPortInfo pp_info_func_80014D14;
 extern const PPPortInfo pp_info_hw_ai_halt;
 extern const PPPortInfo pp_info_hwFrq2Pitch;
-extern const PPPortInfo pp_info_func_80014E00;
 extern const PPPortInfo pp_info_dataInitStack;
 extern const PPPortInfo pp_info_snd_pool_find;
 extern const PPPortInfo pp_info_snd_pool_find_macro;
@@ -113,7 +95,6 @@ extern const PPPortInfo pp_info_snd_group_insert_fx;
 extern const PPPortInfo pp_info_snd_group_remove_fx;
 extern const PPPortInfo pp_info_sndPushGroup;
 extern const PPPortInfo pp_info_sndPopGroup;
-extern const PPPortInfo pp_info_func_80015574;
 extern const PPPortInfo pp_info_seqPlaySong;
 extern const PPPortInfo pp_info_sndSeqPlayEx;
 extern const PPPortInfo pp_info_dataInsertKeymap;
@@ -168,14 +149,10 @@ extern const PPPortInfo pp_info_seq_tick_rate_update;
 extern const PPPortInfo pp_info_seq_tempo_track_handle;
 extern const PPPortInfo pp_info_seq_master_time_advance;
 extern const PPPortInfo pp_info_seq_tempo_track_restart;
-extern const PPPortInfo pp_info_func_80018B8C;
-extern const PPPortInfo pp_info_func_80018BEC;
 extern const PPPortInfo pp_info_seqPause;
-extern const PPPortInfo pp_info_func_80018D00;
 extern const PPPortInfo pp_info_seqStop;
 extern const PPPortInfo pp_info_sndSeqStop;
 extern const PPPortInfo pp_info_seqKillAllInstances;
-extern const PPPortInfo pp_info_func_80018EB4;
 extern const PPPortInfo pp_info_seqSpeed;
 extern const PPPortInfo pp_info_sndSeqSpeed;
 extern const PPPortInfo pp_info_seqContinue;
@@ -184,11 +161,7 @@ extern const PPPortInfo pp_info_seqMute;
 extern const PPPortInfo pp_info_sndSeqMute;
 extern const PPPortInfo pp_info_seqVolume;
 extern const PPPortInfo pp_info_sndSeqVolume;
-extern const PPPortInfo pp_info_func_800193C8;
-extern const PPPortInfo pp_info_func_80019420;
 extern const PPPortInfo pp_info_seqCrossFade;
-extern const PPPortInfo pp_info_func_80019850;
-extern const PPPortInfo pp_info_func_8001989C;
 extern const PPPortInfo pp_info_seqHandle;
 extern const PPPortInfo pp_info_seqInit;
 extern const PPPortInfo pp_info_synthSetBpm;
@@ -206,40 +179,23 @@ extern const PPPortInfo pp_info_synthFXStart;
 extern const PPPortInfo pp_info_synth_fx_set_pan;
 extern const PPPortInfo pp_info_synth_fx_set_span;
 extern const PPPortInfo pp_info_synth_fx_set_doppler;
-extern const PPPortInfo pp_info_func_8001B5F4;
 extern const PPPortInfo pp_info_synth_fx_ctrls_copy;
 extern const PPPortInfo pp_info_synth_fx_set_volume;
 extern const PPPortInfo pp_info_synthSendKeyOff;
-extern const PPPortInfo pp_info_func_8001B968;
 extern const PPPortInfo pp_info_synthVolume;
 extern const PPPortInfo pp_info_synthIsFadeOutActive;
-extern const PPPortInfo pp_info_func_8001BE14;
 extern const PPPortInfo pp_info_synthSetMusicVolumeType;
 extern const PPPortInfo pp_info_synthInit;
 extern const PPPortInfo pp_info_streamInit;
 extern const PPPortInfo pp_info_streamHandle;
 extern const PPPortInfo pp_info_stream_buffers_flush;
-extern const PPPortInfo pp_info_func_8001C580;
-extern const PPPortInfo pp_info_func_8001C770;
-extern const PPPortInfo pp_info_func_8001C77C;
-extern const PPPortInfo pp_info_func_8001C7F4;
 extern const PPPortInfo pp_info_s3d_emitter_calc;
 extern const PPPortInfo pp_info_s3d_clamp_7bit;
 extern const PPPortInfo pp_info_s3d_clamp_14bit;
 extern const PPPortInfo pp_info_s3d_fx_params_set;
 extern const PPPortInfo pp_info_s3d_emitter_shutdown;
-extern const PPPortInfo pp_info_func_8001D0F0;
-extern const PPPortInfo pp_info_func_8001D1C0;
-extern const PPPortInfo pp_info_func_8001D1F4;
-extern const PPPortInfo pp_info_func_8001D3F0;
-extern const PPPortInfo pp_info_func_8001D460;
 extern const PPPortInfo pp_info_sndRemoveEmitter;
-extern const PPPortInfo pp_info_func_8001D518;
 extern const PPPortInfo pp_info_s3d_emitters_remove_all;
-extern const PPPortInfo pp_info_func_8001D5C0;
-extern const PPPortInfo pp_info_func_8001D660;
-extern const PPPortInfo pp_info_func_8001D764;
-extern const PPPortInfo pp_info_func_8001D8B0;
 extern const PPPortInfo pp_info_s3d_start_lists_clear;
 extern const PPPortInfo pp_info_s3d_running_emitter_add;
 extern const PPPortInfo pp_info_s3d_starting_emitter_add;
@@ -251,8 +207,6 @@ extern const PPPortInfo pp_info_hw_volume_calc;
 extern const PPPortInfo pp_info_sndPitchUpOne;
 extern const PPPortInfo pp_info_sndGetPitch;
 extern const PPPortInfo pp_info_f64_trunc_u32;
-extern const PPPortInfo pp_info_func_8001E740;
-extern const PPPortInfo pp_info_func_8001E768;
 extern const PPPortInfo pp_info_sndRand;
 extern const PPPortInfo pp_info_sndSin;
 extern const PPPortInfo pp_info_sndBSearch;
@@ -272,33 +226,21 @@ extern const PPPortInfo pp_info_voiceAllocate;
 extern const PPPortInfo pp_info_voiceFree;
 extern const PPPortInfo pp_info_voice_free_list_init;
 extern const PPPortInfo pp_info_voiceInit;
-extern const PPPortInfo pp_info_func_8001F898;
-extern const PPPortInfo pp_info_func_8001F954;
 extern const PPPortInfo pp_info_voiceKill;
 extern const PPPortInfo pp_info_voiceKillSound;
 extern const PPPortInfo pp_info_synthKillAllVoices;
-extern const PPPortInfo pp_info_func_8001FBB0;
-extern const PPPortInfo pp_info_func_8001FD2C;
 extern const PPPortInfo pp_info_sndFXKeyOff;
 extern const PPPortInfo pp_info_snd_fx_volume;
-extern const PPPortInfo pp_info_func_8001FEF8;
 extern const PPPortInfo pp_info_snd_fx_surround_pan;
 extern const PPPortInfo pp_info_snd_fx_doppler;
 extern const PPPortInfo pp_info_snd_fx_panning;
-extern const PPPortInfo pp_info_func_80020048;
 extern const PPPortInfo pp_info_sndFXStartEx;
 extern const PPPortInfo pp_info_sndFXCheck;
-extern const PPPortInfo pp_info_func_80020200;
-extern const PPPortInfo pp_info_func_8002021C;
 extern const PPPortInfo pp_info_sndSilence;
 extern const PPPortInfo pp_info_sndIsIdle;
-extern const PPPortInfo pp_info_func_80020370;
-extern const PPPortInfo pp_info_func_800203EC;
 extern const PPPortInfo pp_info_sndVolume;
 extern const PPPortInfo pp_info_sndMasterVolume;
 extern const PPPortInfo pp_info_snd_set_mono;
-extern const PPPortInfo pp_info_func_80020528;
-extern const PPPortInfo pp_info_func_80020558;
 extern const PPPortInfo pp_info_snd_set_hooks;
 extern const PPPortInfo pp_info_snd_pre_nmi;
 extern const PPPortInfo pp_info_inpSetMidiCtrl;
@@ -392,41 +334,6 @@ extern const PPPortInfo pp_info_macHandle;
 extern const PPPortInfo pp_info_macStart;
 extern const PPPortInfo pp_info_salApplyMatrix;
 extern const PPPortInfo pp_info_salNormalizeVector;
-extern const PPPortInfo pp_info_func_80024D04;
-extern const PPPortInfo pp_info_func_80024D74;
-extern const PPPortInfo pp_info_func_80024FB0;
-extern const PPPortInfo pp_info_func_80024FD4;
-extern const PPPortInfo pp_info_func_8002506C;
-extern const PPPortInfo pp_info_func_800250AC;
-extern const PPPortInfo pp_info_func_800250F0;
-extern const PPPortInfo pp_info_func_80025120;
-extern const PPPortInfo pp_info_func_80025150;
-extern const PPPortInfo pp_info_func_8002517C;
-extern const PPPortInfo pp_info_func_800251A8;
-extern const PPPortInfo pp_info_func_80025264;
-extern const PPPortInfo pp_info_func_800252AC;
-extern const PPPortInfo pp_info_func_800254D4;
-extern const PPPortInfo pp_info_func_80025594;
-extern const PPPortInfo pp_info_func_800255F0;
-extern const PPPortInfo pp_info_func_80025670;
-extern const PPPortInfo pp_info_func_8002574C;
-extern const PPPortInfo pp_info_func_800259A8;
-extern const PPPortInfo pp_info_func_80025AB4;
-extern const PPPortInfo pp_info_func_80025C68;
-extern const PPPortInfo pp_info_func_80025D84;
-extern const PPPortInfo pp_info_func_80025DC0;
-extern const PPPortInfo pp_info_func_80025EB0;
-extern const PPPortInfo pp_info_func_80025F74;
-extern const PPPortInfo pp_info_func_800262BC;
-extern const PPPortInfo pp_info_func_80026328;
-extern const PPPortInfo pp_info_func_80026348;
-extern const PPPortInfo pp_info_func_80026360;
-extern const PPPortInfo pp_info_func_80026558;
-extern const PPPortInfo pp_info_func_80026640;
-extern const PPPortInfo pp_info_func_800268D0;
-extern const PPPortInfo pp_info_func_800277D0;
-extern const PPPortInfo pp_info_func_800278C4;
-extern const PPPortInfo pp_info_func_80027B44;
 extern const PPPortInfo pp_info_dcache_create_dirty_range;
 extern const PPPortInfo pp_info_audio_channel_setup;
 extern const PPPortInfo pp_info_audio_channel_priority;
@@ -439,7 +346,6 @@ extern const PPPortInfo pp_info_sound_priority_set;
 extern const PPPortInfo pp_info_audio_stream_control;
 extern const PPPortInfo pp_info_audio_buffer_manage;
 extern const PPPortInfo pp_info_audio_state_save;
-extern const PPPortInfo pp_info_res_slot_release;
 extern const PPPortInfo pp_info_engine_sound_sync;
 extern const PPPortInfo pp_info_sound_cmd_thread;
 extern const PPPortInfo pp_info_audio_init;
@@ -465,26 +371,14 @@ extern const PPPortInfo pp_info_audio_update_d;
 const PPPortInfo *const pp_registry[] = {
     &pp_info_inflate_io_wait,
     &pp_info_osAiSetFrequency,
-    &pp_info___osContRamWrite,
-    &pp_info_func_80010450,
-    &pp_info_func_800105C4,
-    &pp_info_func_8001061C,
-    &pp_info_func_80010628,
-    &pp_info_func_80010714,
     &pp_info_snd_init_engine,
     &pp_info_sndInit,
     &pp_info_snd_reinit,
-    &pp_info_func_80010980,
     &pp_info_sndQuit,
-    &pp_info_func_80010A00,
-    &pp_info_func_80010A0C,
-    &pp_info_func_80010A14,
     &pp_info_hw_ai_thread,
     &pp_info_hw_ai_init,
     &pp_info_hw_ai_set_frequency,
-    &pp_info_func_80010D74,
     &pp_info_hw_delay_alloc,
-    &pp_info_func_80010E80,
     &pp_info_hw_delay_release,
     &pp_info_hw_delay_exit,
     &pp_info_hw_voices_alloc,
@@ -523,7 +417,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_hw_flags_to_mode,
     &pp_info_hwInit,
     &pp_info_hw_reinit,
-    &pp_info_func_80014488,
     &pp_info_hwExit,
     &pp_info_hw_lock_init,
     &pp_info_hwDisableIrq,
@@ -537,14 +430,10 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_hwSetADSR,
     &pp_info_hwStart,
     &pp_info_hw_voice_hold_clear,
-    &pp_info_func_80014A04,
     &pp_info_hwSetPitch,
     &pp_info_hwSetVolume,
     &pp_info_hwBreak,
     &pp_info_hwKeyOff,
-    &pp_info_func_80014BB0,
-    &pp_info_func_80014BD8,
-    &pp_info_func_80014BF8,
     &pp_info_hwGetPos,
     &pp_info_hwFlushStream,
     &pp_info_hw_stream_loop_pad,
@@ -555,7 +444,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_func_80014D14,
     &pp_info_hw_ai_halt,
     &pp_info_hwFrq2Pitch,
-    &pp_info_func_80014E00,
     &pp_info_dataInitStack,
     &pp_info_snd_pool_find,
     &pp_info_snd_pool_find_macro,
@@ -576,7 +464,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_snd_group_remove_fx,
     &pp_info_sndPushGroup,
     &pp_info_sndPopGroup,
-    &pp_info_func_80015574,
     &pp_info_seqPlaySong,
     &pp_info_sndSeqPlayEx,
     &pp_info_dataInsertKeymap,
@@ -631,14 +518,10 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_seq_tempo_track_handle,
     &pp_info_seq_master_time_advance,
     &pp_info_seq_tempo_track_restart,
-    &pp_info_func_80018B8C,
-    &pp_info_func_80018BEC,
     &pp_info_seqPause,
-    &pp_info_func_80018D00,
     &pp_info_seqStop,
     &pp_info_sndSeqStop,
     &pp_info_seqKillAllInstances,
-    &pp_info_func_80018EB4,
     &pp_info_seqSpeed,
     &pp_info_sndSeqSpeed,
     &pp_info_seqContinue,
@@ -647,11 +530,7 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_sndSeqMute,
     &pp_info_seqVolume,
     &pp_info_sndSeqVolume,
-    &pp_info_func_800193C8,
-    &pp_info_func_80019420,
     &pp_info_seqCrossFade,
-    &pp_info_func_80019850,
-    &pp_info_func_8001989C,
     &pp_info_seqHandle,
     &pp_info_seqInit,
     &pp_info_synthSetBpm,
@@ -669,40 +548,23 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_synth_fx_set_pan,
     &pp_info_synth_fx_set_span,
     &pp_info_synth_fx_set_doppler,
-    &pp_info_func_8001B5F4,
     &pp_info_synth_fx_ctrls_copy,
     &pp_info_synth_fx_set_volume,
     &pp_info_synthSendKeyOff,
-    &pp_info_func_8001B968,
     &pp_info_synthVolume,
     &pp_info_synthIsFadeOutActive,
-    &pp_info_func_8001BE14,
     &pp_info_synthSetMusicVolumeType,
     &pp_info_synthInit,
     &pp_info_streamInit,
     &pp_info_streamHandle,
     &pp_info_stream_buffers_flush,
-    &pp_info_func_8001C580,
-    &pp_info_func_8001C770,
-    &pp_info_func_8001C77C,
-    &pp_info_func_8001C7F4,
     &pp_info_s3d_emitter_calc,
     &pp_info_s3d_clamp_7bit,
     &pp_info_s3d_clamp_14bit,
     &pp_info_s3d_fx_params_set,
     &pp_info_s3d_emitter_shutdown,
-    &pp_info_func_8001D0F0,
-    &pp_info_func_8001D1C0,
-    &pp_info_func_8001D1F4,
-    &pp_info_func_8001D3F0,
-    &pp_info_func_8001D460,
     &pp_info_sndRemoveEmitter,
-    &pp_info_func_8001D518,
     &pp_info_s3d_emitters_remove_all,
-    &pp_info_func_8001D5C0,
-    &pp_info_func_8001D660,
-    &pp_info_func_8001D764,
-    &pp_info_func_8001D8B0,
     &pp_info_s3d_start_lists_clear,
     &pp_info_s3d_running_emitter_add,
     &pp_info_s3d_starting_emitter_add,
@@ -714,8 +576,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_sndPitchUpOne,
     &pp_info_sndGetPitch,
     &pp_info_f64_trunc_u32,
-    &pp_info_func_8001E740,
-    &pp_info_func_8001E768,
     &pp_info_sndRand,
     &pp_info_sndSin,
     &pp_info_sndBSearch,
@@ -735,33 +595,21 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_voiceFree,
     &pp_info_voice_free_list_init,
     &pp_info_voiceInit,
-    &pp_info_func_8001F898,
-    &pp_info_func_8001F954,
     &pp_info_voiceKill,
     &pp_info_voiceKillSound,
     &pp_info_synthKillAllVoices,
-    &pp_info_func_8001FBB0,
-    &pp_info_func_8001FD2C,
     &pp_info_sndFXKeyOff,
     &pp_info_snd_fx_volume,
-    &pp_info_func_8001FEF8,
     &pp_info_snd_fx_surround_pan,
     &pp_info_snd_fx_doppler,
     &pp_info_snd_fx_panning,
-    &pp_info_func_80020048,
     &pp_info_sndFXStartEx,
     &pp_info_sndFXCheck,
-    &pp_info_func_80020200,
-    &pp_info_func_8002021C,
     &pp_info_sndSilence,
     &pp_info_sndIsIdle,
-    &pp_info_func_80020370,
-    &pp_info_func_800203EC,
     &pp_info_sndVolume,
     &pp_info_sndMasterVolume,
     &pp_info_snd_set_mono,
-    &pp_info_func_80020528,
-    &pp_info_func_80020558,
     &pp_info_snd_set_hooks,
     &pp_info_snd_pre_nmi,
     &pp_info_inpSetMidiCtrl,
@@ -855,41 +703,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_macStart,
     &pp_info_salApplyMatrix,
     &pp_info_salNormalizeVector,
-    &pp_info_func_80024D04,
-    &pp_info_func_80024D74,
-    &pp_info_func_80024FB0,
-    &pp_info_func_80024FD4,
-    &pp_info_func_8002506C,
-    &pp_info_func_800250AC,
-    &pp_info_func_800250F0,
-    &pp_info_func_80025120,
-    &pp_info_func_80025150,
-    &pp_info_func_8002517C,
-    &pp_info_func_800251A8,
-    &pp_info_func_80025264,
-    &pp_info_func_800252AC,
-    &pp_info_func_800254D4,
-    &pp_info_func_80025594,
-    &pp_info_func_800255F0,
-    &pp_info_func_80025670,
-    &pp_info_func_8002574C,
-    &pp_info_func_800259A8,
-    &pp_info_func_80025AB4,
-    &pp_info_func_80025C68,
-    &pp_info_func_80025D84,
-    &pp_info_func_80025DC0,
-    &pp_info_func_80025EB0,
-    &pp_info_func_80025F74,
-    &pp_info_func_800262BC,
-    &pp_info_func_80026328,
-    &pp_info_func_80026348,
-    &pp_info_func_80026360,
-    &pp_info_func_80026558,
-    &pp_info_func_80026640,
-    &pp_info_func_800268D0,
-    &pp_info_func_800277D0,
-    &pp_info_func_800278C4,
-    &pp_info_func_80027B44,
     &pp_info_dcache_create_dirty_range,
     &pp_info_audio_channel_setup,
     &pp_info_audio_channel_priority,
@@ -902,7 +715,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_audio_stream_control,
     &pp_info_audio_buffer_manage,
     &pp_info_audio_state_save,
-    &pp_info_res_slot_release,
     &pp_info_engine_sound_sync,
     &pp_info_sound_cmd_thread,
     &pp_info_audio_init,
@@ -927,4 +739,4 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_audio_update_d,
     0
 };
-const int pp_registry_count = 462;
+const int pp_registry_count = 368;

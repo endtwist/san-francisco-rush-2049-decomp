@@ -14,25 +14,14 @@ W2_SRCS := \
   audio/audio_priority_find.c \
   audio/audio_state_save.c \
   audio/audio_timing_sync.c \
-  audio/musyx/func_80010450.c \
-  audio/musyx/func_800105C4.c \
-  audio/musyx/func_8001061C.c \
-  audio/musyx/unshipped/func_80010628.c \
-  audio/musyx/func_80010714.c \
   audio/musyx/snd_init_engine.c \
   audio/musyx/sndInit.c \
   audio/musyx/snd_reinit.c \
-  audio/musyx/unshipped/func_80010980.c \
   audio/musyx/sndQuit.c \
-  audio/musyx/func_80010A00.c \
-  audio/musyx/unshipped/func_80010A0C.c \
-  audio/musyx/func_80010A14.c \
   audio/musyx/hw_ai_thread.c \
   audio/musyx/hw_ai_init.c \
   audio/musyx/hw_ai_set_frequency.c \
-  audio/musyx/unshipped/func_80010D74.c \
   audio/musyx/hw_delay_alloc.c \
-  audio/musyx/func_80010E80.c \
   audio/musyx/hw_delay_release.c \
   audio/musyx/hw_delay_exit.c \
   audio/musyx/hw_voices_alloc.c \
@@ -68,7 +57,6 @@ W2_SRCS := \
   audio/musyx/hw_flags_to_mode.c \
   audio/musyx/hwInit.c \
   audio/musyx/hw_reinit.c \
-  audio/musyx/unshipped/func_80014488.c \
   audio/musyx/hwExit.c \
   audio/musyx/hw_lock_init.c \
   audio/musyx/hwDisableIrq.c \
@@ -81,19 +69,16 @@ W2_SRCS := \
   audio/musyx/hwSetADSR.c \
   audio/musyx/hwStart.c \
   audio/musyx/hw_voice_hold_clear.c \
-  audio/musyx/unshipped/func_80014A04.c \
   audio/musyx/hwSetPitch.c \
   audio/musyx/hwSetVolume.c \
   audio/musyx/hwBreak.c \
   audio/musyx/hwKeyOff.c \
-  audio/musyx/unshipped/func_80014BB0.c \
   audio/musyx/hwGetPos.c \
   audio/musyx/hwFlushStream.c \
   audio/musyx/hw_stream_loop_pad.c \
   audio/musyx/hwTransAddr.c \
   audio/musyx/hw_ai_halt.c \
   audio/musyx/hwFrq2Pitch.c \
-  audio/musyx/func_80014E00.c \
   audio/musyx/dataInitStack.c \
   audio/musyx/snd_pool_find.c \
   audio/musyx/snd_pool_find_macro.c \
@@ -114,7 +99,6 @@ W2_SRCS := \
   audio/musyx/snd_group_remove_fx.c \
   audio/musyx/sndPushGroup.c \
   audio/musyx/sndPopGroup.c \
-  audio/musyx/unshipped/func_80015574.c \
   audio/musyx/seqPlaySong.c \
   audio/musyx/sndSeqPlayEx.c \
   audio/musyx/dataInsertKeymap.c \
@@ -169,14 +153,10 @@ W2_SRCS := \
   audio/musyx/seq_tempo_track_handle.c \
   audio/musyx/seq_master_time_advance.c \
   audio/musyx/seq_tempo_track_restart.c \
-  audio/musyx/unshipped/func_80018B8C.c \
-  audio/musyx/unshipped/func_80018BEC.c \
   audio/musyx/seqPause.c \
-  audio/musyx/unshipped/func_80018D00.c \
   audio/musyx/seqStop.c \
   audio/musyx/sndSeqStop.c \
   audio/musyx/seqKillAllInstances.c \
-  audio/musyx/unshipped/func_80018EB4.c \
   audio/musyx/seqSpeed.c \
   audio/musyx/sndSeqSpeed.c \
   audio/musyx/seqContinue.c \
@@ -185,10 +165,7 @@ W2_SRCS := \
   audio/musyx/sndSeqMute.c \
   audio/musyx/seqVolume.c \
   audio/musyx/sndSeqVolume.c \
-  audio/musyx/unshipped/func_800193C8.c \
-  audio/musyx/unshipped/func_80019420.c \
   audio/musyx/seqCrossFade.c \
-  audio/musyx/unshipped/func_80019850.c \
   audio/musyx/seqHandle.c \
   audio/musyx/seqInit.c \
   audio/musyx/synthSetBpm.c \
@@ -205,38 +182,21 @@ W2_SRCS := \
   audio/musyx/synth_fx_set_pan.c \
   audio/musyx/synth_fx_set_span.c \
   audio/musyx/synth_fx_set_doppler.c \
-  audio/musyx/func_8001B5F4.c \
   audio/musyx/synth_fx_ctrls_copy.c \
   audio/musyx/synth_fx_set_volume.c \
   audio/musyx/synthSendKeyOff.c \
-  audio/musyx/unshipped/func_8001B968.c \
   audio/musyx/synthVolume.c \
   audio/musyx/synthIsFadeOutActive.c \
-  audio/musyx/func_8001BE14.c \
   audio/musyx/synthSetMusicVolumeType.c \
   audio/musyx/synthInit.c \
   audio/musyx/streamHandle.c \
   audio/musyx/stream_buffers_flush.c \
-  audio/musyx/unshipped/func_8001C580.c \
-  audio/musyx/unshipped/func_8001C770.c \
-  audio/musyx/unshipped/func_8001C77C.c \
-  audio/musyx/unshipped/func_8001C7F4.c \
   audio/musyx/s3d_clamp_7bit.c \
   audio/musyx/s3d_clamp_14bit.c \
   audio/musyx/s3d_fx_params_set.c \
   audio/musyx/s3d_emitter_shutdown.c \
-  audio/musyx/unshipped/func_8001D0F0.c \
-  audio/musyx/unshipped/func_8001D1C0.c \
-  audio/musyx/unshipped/func_8001D1F4.c \
-  audio/musyx/unshipped/func_8001D3F0.c \
-  audio/musyx/unshipped/func_8001D460.c \
   audio/musyx/sndRemoveEmitter.c \
-  audio/musyx/unshipped/func_8001D518.c \
   audio/musyx/s3d_emitters_remove_all.c \
-  audio/musyx/unshipped/func_8001D5C0.c \
-  audio/musyx/unshipped/func_8001D660.c \
-  audio/musyx/unshipped/func_8001D764.c \
-  audio/musyx/unshipped/func_8001D8B0.c \
   audio/musyx/s3d_start_lists_clear.c \
   audio/musyx/s3d_running_emitter_add.c \
   audio/musyx/s3d_starting_emitter_add.c \
@@ -247,8 +207,6 @@ W2_SRCS := \
   audio/musyx/sndPitchUpOne.c \
   audio/musyx/sndGetPitch.c \
   audio/musyx/f64_trunc_u32.c \
-  audio/musyx/unshipped/func_8001E740.c \
-  audio/musyx/unshipped/func_8001E768.c \
   audio/musyx/sndRand.c \
   audio/musyx/sndSin.c \
   audio/musyx/sndBSearch.c \
@@ -267,33 +225,21 @@ W2_SRCS := \
   audio/musyx/voiceFree.c \
   audio/musyx/voice_free_list_init.c \
   audio/musyx/voiceInit.c \
-  audio/musyx/func_8001F898.c \
-  audio/musyx/unshipped/func_8001F954.c \
   audio/musyx/voiceKill.c \
   audio/musyx/voiceKillSound.c \
   audio/musyx/synthKillAllVoices.c \
-  audio/musyx/unshipped/func_8001FBB0.c \
-  audio/musyx/unshipped/func_8001FD2C.c \
   audio/musyx/sndFXKeyOff.c \
   audio/musyx/snd_fx_volume.c \
-  audio/musyx/unshipped/func_8001FEF8.c \
   audio/musyx/snd_fx_surround_pan.c \
   audio/musyx/snd_fx_doppler.c \
   audio/musyx/snd_fx_panning.c \
-  audio/musyx/unshipped/func_80020048.c \
   audio/musyx/sndFXStartEx.c \
   audio/musyx/sndFXCheck.c \
-  audio/musyx/unshipped/func_80020200.c \
-  audio/musyx/unshipped/func_8002021C.c \
   audio/musyx/sndSilence.c \
   audio/musyx/sndIsIdle.c \
-  audio/musyx/unshipped/func_80020370.c \
-  audio/musyx/unshipped/func_800203EC.c \
   audio/musyx/sndVolume.c \
   audio/musyx/sndMasterVolume.c \
   audio/musyx/snd_set_mono.c \
-  audio/musyx/unshipped/func_80020528.c \
-  audio/musyx/func_80020558.c \
   audio/musyx/snd_set_hooks.c \
   audio/musyx/inpSetMidiCtrl.c \
   audio/musyx/inpSetMidiCtrl14.c \
@@ -385,33 +331,6 @@ W2_SRCS := \
   audio/musyx/macStart.c \
   audio/musyx/salApplyMatrix.c \
   audio/musyx/salNormalizeVector.c \
-  audio/musyx/unshipped/func_80024D04.c \
-  audio/musyx/unshipped/func_80024D74.c \
-  audio/musyx/func_80024FB0.c \
-  audio/musyx/unshipped/func_80024FD4.c \
-  audio/musyx/unshipped/func_8002506C.c \
-  audio/musyx/func_800250AC.c \
-  audio/musyx/unshipped/func_800250F0.c \
-  audio/musyx/unshipped/func_80025120.c \
-  audio/musyx/unshipped/func_80025150.c \
-  audio/musyx/unshipped/func_800251A8.c \
-  audio/musyx/unshipped/func_80025264.c \
-  audio/musyx/unshipped/func_800252AC.c \
-  audio/musyx/func_800254D4.c \
-  audio/musyx/unshipped/func_80025594.c \
-  audio/musyx/unshipped/func_800255F0.c \
-  audio/musyx/unshipped/func_80025670.c \
-  audio/musyx/func_8002574C.c \
-  audio/musyx/unshipped/func_800259A8.c \
-  audio/musyx/unshipped/func_80025AB4.c \
-  audio/musyx/unshipped/func_80025C68.c \
-  audio/musyx/func_80025D84.c \
-  audio/musyx/func_80025DC0.c \
-  audio/musyx/func_80025EB0.c \
-  audio/musyx/unshipped/func_80025F74.c \
-  audio/musyx/unshipped/func_800262BC.c \
-  audio/musyx/unshipped/func_80026328.c \
-  audio/musyx/unshipped/func_80026348.c \
   render/rgba5551_lerp.c \
   hud/NewBlit.c \
   render/video_options_draw.c \
@@ -423,7 +342,6 @@ W2_SRCS := \
   audio/sound_bank_unload.c \
   audio/sound_position_update.c \
   audio/sound_priority_set.c \
-  libultra/__osContRamWrite.c \
   frontend/text_glyphs_emit.c \
   audio/audio_fade_control.c \
   audio/audio_stream_control.c \
@@ -433,13 +351,10 @@ W2_SRCS := \
   audio/musyx/hw_sample_cache_resolve.c \
   audio/musyx/hw_voice_build_sfd.c \
   audio/musyx/hwIRQLeaveCritical.c \
-  audio/musyx/func_80014BD8.c \
-  audio/musyx/func_80014BF8.c \
   audio/musyx/func_80014CF4.c \
   audio/musyx/hwSaveSample.c \
   audio/musyx/hwRemoveSample.c \
   audio/musyx/func_80014D14.c \
-  audio/musyx/unshipped/func_8001989C.c \
   audio/musyx/synth_voices_update.c \
   audio/musyx/streamInit.c \
   audio/musyx/s3d_emitter_calc.c \
@@ -447,16 +362,7 @@ W2_SRCS := \
   audio/musyx/voiceAllocate.c \
   audio/musyx/snd_pre_nmi.c \
   audio/musyx/macHandle.c \
-  audio/musyx/func_8002517C.c \
-  audio/musyx/func_80026360.c \
-  audio/musyx/func_80026558.c \
-  audio/musyx/func_80026640.c \
-  audio/musyx/func_800268D0.c \
-  audio/musyx/func_800277D0.c \
-  audio/musyx/func_800278C4.c \
-  audio/musyx/func_80027B44.c \
   libultra/dcache_create_dirty_range.c \
-  memory/res_slot_release.c \
   audio/sound_cmd_thread.c \
   audio/audio_init.c \
   libultra/osAiSetFrequency.c \

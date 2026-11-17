@@ -38,17 +38,10 @@ direct snd_listeners_free ${ROOT}/game/tests/oracle/coverage/3/fixtures/track_c_
 # --- race ---
 # func_800FE73C: returns 0 if any of the first count (s32 0x801460F4) 24-byte records at *0x80144C48
 # (0x80215B00 in race_t1) is active. Records 0/1 inactive, byte 25 (= record 1 under a `* 24` -> `+ 24` index mutant) set.
-direct func_800FE73C ${ROOT}/game/battle/fixtures/race_t1.bin.gz patch=w:801460F4:00000002,b:80215B00:00,b:80215B18:00,b:80215B19:01  # all inactive -> 1
-direct func_800FE73C ${ROOT}/game/battle/fixtures/race_t1.bin.gz patch=w:801460F4:00000002,b:80215B00:00,b:80215B18:01  # record 1 active -> 0
 #
 # race_frame_players: in gameplay mode 2 (s32 0x8014A110) it orients cars 1..count-1 from Car[j].f246 (s16).
-direct race_frame_players ${ROOT}/game/battle/fixtures/battle_k1.bin.gz patch=w:8014A110:00000002  # mode 2: the loop runs (mode-test mutant skips it)
 #
 # race_road_next(gate, idx, out_gate, out_idx): next path record. race_t1: recs[0].f10 = 43, w0 = 651, gate idx 0.
-direct race_road_next ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 42 0x803FFF08 0x803FFF00  # gate 0 (>= boundary), idx+1 == f10: writes f6 / s8 f4
-direct race_road_next ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 7 0x803FFF08 0x803FFF00  # gate 0, no match
-direct race_road_next ${ROOT}/game/battle/fixtures/race_t1.bin.gz -1 650 0x803FFF08 0x803FFF00 patch=h:80151D16:1234  # gate<0, w0 == idx+1: Gate[g].f46 (0x1234); a +4 / -1 mutant takes the other arm
-direct race_road_next ${ROOT}/game/battle/fixtures/race_t1.bin.gz -1 651 0 0x803FFF00  # gate<0, no match, out_gate NULL
 #
 # path_nearest_point(pos, set): empty path set (n <= 0) returns the never-initialised s16
 # stack slot sp+6 of its 32-byte frame (`lh v0,6(sp)` at 0x800D2CC8; gatefix replaced the

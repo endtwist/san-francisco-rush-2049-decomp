@@ -38,23 +38,8 @@ direct playgame_state_change ${M64CTL}/rdram_carselect_ds.bin poke=0x801174B8:4:
 # set (0x80152907, 8 x 952). Mode 0x8014A110 in {0,1,3}: first call site; mode 2 with the VI
 # deadline 0x8002EB9C = 0 (viDeadlinePassed): second call site. The previous port (no
 # arguments) FAILs all of them (3 bytes at 0x80142DE0).
-direct race_state_update ${ROOT}/game/battle/fixtures/battle_k1.bin.gz poke=0x8014A110:4:0,0x8013FECB:1:0,0x80142699:1:0,0x8014401C:4:0,0x801543CC:4:0x447A0000,0x80152907:1:1:8:952 os=1  # designed: speed_set(0, 3.0, 1, 0), first call site
-direct race_state_update ${ROOT}/game/battle/fixtures/battle_k1.bin.gz poke=0x8014A110:4:1,0x8013FECB:1:0,0x80142699:1:0,0x8014401C:4:0,0x801543CC:4:0x447A0000,0x80152907:1:1:8:952 os=1  # designed: speed_set(0, 3.0, 1, 0), first call site
-direct race_state_update ${ROOT}/game/battle/fixtures/battle_k1.bin.gz poke=0x8014A110:4:3,0x8013FECB:1:0,0x80142699:1:0,0x8014401C:4:0,0x801543CC:4:0x447A0000,0x80152907:1:1:8:952 os=1  # designed: speed_set(0, 3.0, 1, 0), first call site
-direct race_state_update ${ROOT}/game/battle/fixtures/race_t1.bin.gz poke=0x8014A110:4:0,0x8013FECB:1:0,0x80142699:1:0,0x8014401C:4:0,0x801543CC:4:0x447A0000,0x80152907:1:1:8:952 os=1  # designed: speed_set(0, 3.0, 1, 0), first call site
-direct race_state_update ${ROOT}/game/battle/fixtures/race_t1.bin.gz poke=0x8014A110:4:1,0x8013FECB:1:0,0x80142699:1:0,0x8014401C:4:0,0x801543CC:4:0x447A0000,0x80152907:1:1:8:952 os=1  # designed: speed_set(0, 3.0, 1, 0), first call site
-direct race_state_update ${ROOT}/game/battle/fixtures/race_t1.bin.gz poke=0x8014A110:4:3,0x8013FECB:1:0,0x80142699:1:0,0x8014401C:4:0,0x801543CC:4:0x447A0000,0x80152907:1:1:8:952 os=1  # designed: speed_set(0, 3.0, 1, 0), first call site
-direct race_state_update ${M64CTL}/rdram_T4.bin poke=0x8014A110:4:0,0x8013FECB:1:0,0x80142699:1:0,0x8014401C:4:0,0x801543CC:4:0x447A0000,0x80152907:1:1:8:952 os=1  # designed: speed_set(0, 3.0, 1, 0), first call site
-direct race_state_update ${M64CTL}/rdram_T4.bin poke=0x8014A110:4:1,0x8013FECB:1:0,0x80142699:1:0,0x8014401C:4:0,0x801543CC:4:0x447A0000,0x80152907:1:1:8:952 os=1  # designed: speed_set(0, 3.0, 1, 0), first call site
-direct race_state_update ${M64CTL}/rdram_T4.bin poke=0x8014A110:4:3,0x8013FECB:1:0,0x80142699:1:0,0x8014401C:4:0,0x801543CC:4:0x447A0000,0x80152907:1:1:8:952 os=1  # designed: speed_set(0, 3.0, 1, 0), first call site
-direct race_state_update ${ROOT}/game/battle/fixtures/battle_k1.bin.gz poke=0x8014A110:4:2,0x8013FECB:1:0,0x80142699:1:0,0x8014401C:4:0,0x801543CC:4:0x447A0000,0x8002EB9C:4:0 os=1  # designed: speed_set(0, 3.0, 1, 0), second call site (viDeadlinePassed)
-direct race_state_update ${ROOT}/game/battle/fixtures/race_t1.bin.gz poke=0x8014A110:4:2,0x8013FECB:1:0,0x80142699:1:0,0x8014401C:4:0,0x801543CC:4:0x447A0000,0x8002EB9C:4:0 os=1  # designed: speed_set(0, 3.0, 1, 0), second call site (viDeadlinePassed)
-direct race_state_update ${M64CTL}/rdram_T4.bin poke=0x8014A110:4:2,0x8013FECB:1:0,0x80142699:1:0,0x8014401C:4:0,0x801543CC:4:0x447A0000,0x8002EB9C:4:0 os=1  # designed: speed_set(0, 3.0, 1, 0), second call site (viDeadlinePassed)
 # music_start_selected (IPA t0 = 0): state 0x100000, stopped at race_go_reset, the next call. Not
 # discriminating (an unfilled t0 is 0 too); evidence that the explicit argument agrees.
-direct race_state_update ${ROOT}/game/battle/fixtures/battle_k1.bin.gz poke=0x801174B4:4:0x100000 os=1 stopat=0x800FBE60:1  # designed: music_start_selected(t0 = 0)
-direct race_state_update ${ROOT}/game/battle/fixtures/race_t1.bin.gz poke=0x801174B4:4:0x100000 os=1 stopat=0x800FBE60:1  # designed: music_start_selected(t0 = 0)
-direct race_state_update ${M64CTL}/rdram_T4.bin poke=0x801174B4:4:0x100000 os=1 stopat=0x800FBE60:1  # designed: music_start_selected(t0 = 0)
 #
 # batch 12 frontend lane (docs/087): controller_poll 0x800E7230 survivors of the mutation pass (index arithmetic
 # `+` -> `-` on the pad loop: i == 0 cannot tell them apart). Pads 1..3 get distinct analog bytes (0x80149AF8 + 2i),

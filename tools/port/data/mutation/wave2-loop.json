@@ -41,27 +41,6 @@
 "src": "game/hud/AnimateTraffic.c",
 "src_sha": "a8e89e0276ebc7e45120e3f06b534f8fb1c7028a66277f214f8fb486def969ba"
 },
-"CheckCameraView": {
-"code_lines": 186,
-"equivalent": 0,
-"executed_lines": 93,
-"killed": 5,
-"log": [
-"' != ' -> ' == ' line 117: SURVIVED",
-"' + ' -> ' - ' line 69: SURVIVED",
-"' + ' -> ' - ' line 182: killed",
-"' + ' -> ' - ' line 155: killed",
-"' + ' -> ' - ' line 65: killed",
-"'pp_ld_u8(' -> 'pp_ld_s8(' line 61: SURVIVED",
-"' + ' -> ' - ' line 160: killed",
-"' + ' -> ' - ' line 148: killed"
-],
-"mutants": 8,
-"sites_executed": 145,
-"sites_total": 260,
-"src": "game/camera/CheckCameraView.c",
-"src_sha": "b7b9f0f48facdcdac5b46d12c9d2e431ae42aaf4ea7506d9cca01087105b0172"
-},
 "GetHighScoreName": {
 "code_lines": 157,
 "equivalent": 0,
@@ -310,18 +289,6 @@
 "sites_total": 359,
 "src": "game/objects/entity_process_main.c",
 "src_sha": "6d24dfbf6928bbf6323bb3e6f7bcad4b415bc75cf6bba2d618d9871fab4ac2b6"
-},
-"fp_call_wrapper": {
-"code_lines": 5,
-"equivalent": 0,
-"executed_lines": 5,
-"killed": 0,
-"log": [],
-"mutants": 0,
-"sites_executed": 0,
-"sites_total": 0,
-"src": "game/memory/fp_call_wrapper.c",
-"src_sha": "1f0aa6e531659fce0af12c87b702d036d9a32001fe46679d1409effa78d0f6c0"
 },
 "func_8010B9C8": {
 "code_lines": 45,

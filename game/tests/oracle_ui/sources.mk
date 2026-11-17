@@ -8,7 +8,6 @@ UI_GEN_SRCS := \
   frontend/attract_video_handler.c \
   input/control_settings.c \
   input/controller_poll.c \
-  race/race_state_update.c \
   objects/car_effects_update.c \
   frontend/credits_screen.c \
   physics/debug_collision.c \
@@ -37,8 +36,7 @@ UI_GEN_SRCS := \
   frontend/options_menu_setup.c \
   save/save_write_data.c \
   frontend/text_font_set.c \
-  race/race_respawn_place.c \
-  save/pak_poll.c \
+  save/pak_poll.c
 
-UI_UNV_SRCS := \
+UI_UNV_SRCS :=
 

@@ -79,7 +79,7 @@ the emulator itself are only the four `.emu` flows (marked EMU below).
 
 ## Translated, NOT validated (compiled only)
 
-All other ovl1 functions in `fe_t3_gen.c` (193 ovl1 functions are translated; the ones
+All other ovl1 functions in `fe_t3_gen.c` (193 ovl1 functions were translated; 64 of them, the dead ones of docs/083, were removed in docs/141; the ones
 above are the only validated ones). Explicitly unvalidated although present in exec lists:
 0x80396EE8, 0x803A87D4, 0x803A8B74, 0x803A9088, 0x800B41C0 (0% executed) and 0x80395E8C
 (sub-state 4, 4% executed: effectively unvalidated). 0x803949CC, 0x80394DD8 and 0x803968C0

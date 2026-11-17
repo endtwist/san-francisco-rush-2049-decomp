@@ -620,48 +620,6 @@
 "src": "game/race/race_car_reset_check.c",
 "src_sha": "a0211e965d97b677eafbf389be05854bfeed9c03d5d493f46bb5514fcccfdfaf"
 },
-"race_respawn_place": {
-"code_lines": 504,
-"equivalent": 0,
-"executed_lines": 135,
-"killed": 7,
-"log": [
-"' + ' -> ' - ' line 146: killed",
-"' + ' -> ' - ' line 152: killed",
-"' + ' -> ' - ' line 118: killed",
-"' == ' -> ' != ' line 121: killed",
-"' + ' -> ' - ' line 98: SURVIVED",
-"' * ' -> ' + ' line 145: killed",
-"' + ' -> ' - ' line 153: killed",
-"' + ' -> ' - ' line 119: killed"
-],
-"mutants": 8,
-"sites_executed": 156,
-"sites_total": 998,
-"src": "game/race/race_respawn_place.c",
-"src_sha": "cee217ac85ff192f7828e79f8b9ee2d51cc5e7cca1dc1c3031f5f68ac5210afe"
-},
-"race_state_update": {
-"code_lines": 305,
-"equivalent": 0,
-"executed_lines": 133,
-"killed": 5,
-"log": [
-"' == ' -> ' != ' line 96: killed",
-"' == ' -> ' != ' line 101: killed",
-"' != ' -> ' == ' line 286: SURVIVED",
-"' < ' -> ' <= ' line 247: SURVIVED",
-"' != ' -> ' == ' line 132: killed",
-"' == ' -> ' != ' line 276: killed",
-"' + ' -> ' - ' line 325: SURVIVED",
-"' + ' -> ' - ' line 249: killed"
-],
-"mutants": 8,
-"sites_executed": 97,
-"sites_total": 164,
-"src": "game/race/race_state_update.c",
-"src_sha": "d2ecc19dfebf938a78b2f4c8cb43d4686cba28946714384c1664305f808ac303"
-},
 "records_screen": {
 "code_lines": 50,
 "equivalent": 2,

@@ -27,24 +27,12 @@
 #
 # From coverage/2/known_failures2.txt (classified there; moved here when its
 # case files started gating, docs/059):
-func_80097468   IPA-STUB: ROM 0x80097468 is `jr ra; nop` (8 B; -O3 group audio_heap inlined the body into its callers); the generated port returns heap/default, ROM returns the caller's v0 (3/3 direct cases differ in v0 only)
-func_800BAF90   IPA-STUB: ROM is `jr ra; nop` (group frontier_heap_free_total); port sums free blocks and returns it (ret differs, RDRAM identical)
-func_800E79F0   IPA-STUB: ROM is `jr ra; nop` (group frontier_heap_max); port returns the largest free block (ret differs)
-func_800B4AE8   IPA-STUB: ROM is `jr ra; nop` (group frontier_reverb_setup, inlined into profile_option_get); port walks owner->object->resource->fields and faults on owner 0 where ROM returns
-func_800B4AF0   IPA-STUB: as func_800B4AE8
-func_800B4AF8   IPA-STUB: as func_800B4AE8
-music_tempo_adjust VARARGS: printf-style text draw (vsprintf = vsprintf); the port stores only the first variadic word and passes ap = its own output buffer, so 2nd+ arguments are garbage; 11/11 contexts on dl_* variants differ in the glyph display list (251-259 B from 0x8014943A)
 # New with the caller-stack comparison (docs/059):
-text_sprintf    VARARGS (confirmed, -D): sprintf into the caller's stack buffer; REF writes "PLAYER 1 PAUSED", CAND writes "(null)" + garbage (14 B at the caller frame, every context). Was PASS only because the stock oracle compared RDRAM only, where the ROM writes 1 byte
 # From coverage/3/cases_findings.txt (gating since docs/059 sec. 8): ROM is an
 # 8-byte `jr ra; nop` (fninfo size 8), the generated port has the decomp body.
 # The callers' -O3 groups inlined the body; the standalone entry is dead code in
 # the ROM, so a direct differential against it cannot validate the body (its
 # callers' differentials do). Otherwise UNTESTED.
-func_800AB7D0   IPA-STUB: ROM 0x800AB7D0 is `jr ra; nop` (8 B, objects); port body faults on the generic args (bad address 0x13) where the ROM returns
-func_800AC660   IPA-STUB: ROM 0x800AC660 is `jr ra; nop` (8 B, objects); port returns a computed value, ROM the caller's v0 (ret differs)
-func_800C15FC   IPA-STUB: ROM 0x800C15FC is `jr ra; nop` (8 B, camera); port writes 2 B the ROM does not
-func_800D18C8   IPA-STUB: ROM 0x800D18C8 is `jr ra; nop` (8 B, physics); port writes 1 B the ROM does not
 #
 # ---- per-case known failures (NAME@TAG; case lines carry xfail=TAG) ----------
 # docs/059 sec. 8. Every line of the former *finding*/*failing* case files now
@@ -77,9 +65,6 @@ func_800D18C8   IPA-STUB: ROM 0x800D18C8 is `jr ra; nop` (8 B, physics); port wr
 #           bytes and all 4 lines agree.)
 func_8008C544@NAN          2 coverage/1 direct lines: garbage v/m pointers give NaN operands; REF 7FFF0400 / CAND FFFF0400 (neg.s of a NaN: sign differs)
 interpolate@NAN          2 coverage/1 direct lines (mode.bin, synthetic float args): NaN words FFFC3D4C (REF) vs FFFFFFFF (CAND)
-torques@NAN          2 coverage/1 direct lines, state = 0x80150000 / 0x801497F0 (not a State): State.sum[2] NaN, FFFFFFFF vs FFFF0000
-antispin@NAN          2 coverage/1 direct lines, m = 0x801460E0 (not a Car; f320 starts denormal 0x00050064): NaN FFFFFFFF vs FFFF0000
-forces2@NAN          2 coverage/1 direct lines, state 0x801497F0 (not a State): NaN FFFFFFFF vs FFFF0000
 View3Cam@NAN          2 coverage/1 direct lines, arg0 = 0x8002EB94 (a float global, not a car): 9 / 3 floats NaN, sign differs
 camera_trigger_check@NAN   1 discrim line (race_attract_full_5700 patch h:802C64A2:0): stack word 7FC00000 (REF) vs FFC00000 (CAND)
 race_lap_state_reset@ALIAS        10 coverage/2 lines: s16 count at 0x8014A108 forced to 7FFF etc.; the clear loop overwrites the count itself; IDO hoisted the count load, the port re-reads it per iteration (real counts < 3472 never overlap)

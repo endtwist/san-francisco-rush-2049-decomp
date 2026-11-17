@@ -12,19 +12,11 @@ PP_GEN_SRCS := \
   frontend/ui_fill_rect.c \
   frontend/ui_prim_depth_set.c \
   save/pak_is_disabled.c \
-  render/sync_release_video.c \
-  save/func_8008A6FC.c \
   save/pak_lock.c \
-  save/func_8008A774.c \
   save/pak_thread_main.c \
-  input/controller_rumble_thunk.c \
   memory/dma_list_next.c \
   memory/dma_thread_main.c \
   libc/strcmp.c \
-  render/func_8008AE10.c \
-  render/func_8008AE2C.c \
-  render/func_8008AE48.c \
-  render/func_8008AE64.c \
   render/scene_node_hide.c \
   render/model_part_set.c \
   render/scene_node_show.c \
@@ -34,7 +26,6 @@ PP_GEN_SRCS := \
   math/mat3_scale.c \
   render/scene_node_matrix_get.c \
   math/vec3_length.c \
-  math/func_8008B3F4.c \
   math/vec3_inv_len.c \
   math/vector_copy_scale.c \
   math/vector_normalize_length.c \
@@ -53,9 +44,6 @@ PP_GEN_SRCS := \
   math/atanf.c \
   math/atan2f.c \
   render/func_8008C874.c \
-  render/func_8008D084.c \
-  render/func_8008D098.c \
-  render/func_8008D0B0.c \
   render/poly_record_free.c \
   math/math_utility.c \
   render/scene_node_pose_set.c \
@@ -63,14 +51,12 @@ PP_GEN_SRCS := \
   render/scene_node_tex_set.c \
   render/visual_part_show_set.c \
   render/scene_node_color_set.c \
-  math/func_8008E098.c \
   math/vec3_normalize.c \
   render/scene_node_last_sibling.c \
   render/scene_node_link.c \
   render/scene_node_create.c \
   objects/obj_pool_alloc.c \
   physics/car_wheel_fx_spawn.c \
-  render/func_8008FFB8.c \
   render/scene_node_find_prev.c \
   render/scene_node_find_parent.c \
   render/scene_node_free.c \
@@ -82,11 +68,8 @@ PP_GEN_SRCS := \
   objects/entity_collision_detect.c \
   math/mat3_rotate_y.c \
   math/mat3_rotate_x.c \
-  audio/func_80091AF0.c \
-  audio/func_80091AF8.c \
   audio/snd_cmd_alloc.c \
   audio/snd_handle_lookup.c \
-  audio/func_80091BFC.c \
   audio/snd_free.c \
   audio/snd_params_set.c \
   audio/snd_volume_set.c \
@@ -98,51 +81,33 @@ PP_GEN_SRCS := \
   render/car_vis_flag_clear.c \
   render/func_80092B80.c \
   render/func_80092BC8.c \
-  render/func_80092BF4.c \
   libc/bsearch.c \
   memory/func_80092D80.c \
   libc/strncpy.c \
   frontend/string_copy_format.c \
   render/car_parts_color_set.c \
-  objects/func_8009309C.c \
   frontend/text_pulse_update.c \
   save/ghost_ref_replace.c \
-  audio/func_80094A44.c \
-  audio/func_80094A4C.c \
   save/ghost_entries_drop.c \
   input/Input_SetPadEnabledFlag.c \
   input/Input_SetPadSecondaryFlag.c \
   input/input_status_update.c \
   input/Input_SetAnalogBounds.c \
-  input/Input_InitPadHandlers.c \
   hud/UpdateBlit.c \
   input/input_new_data_wrapper.c \
   save/pak_state_byte6_get.c \
   audio/audio_channel_reset.c \
   libc/strncmp.c \
   audio/validate_and_call.c \
-  audio/sound_volume_helper.c \
-  audio/func_80095198.c \
   audio/snd_priority_cmp.c \
-  audio/func_800953B4.c \
-  audio/func_800953BC.c \
-  audio/func_800953C4.c \
-  render/func_800954A0.c \
   audio/music_track_control.c \
   audio/voice_req_find.c \
-  audio/func_800957F8.c \
   audio/voices_stop_all.c \
-  audio/func_8009591C.c \
   audio/audio_pitch_adjust.c \
-  audio/func_80095CE8.c \
-  audio/func_80095CF4.c \
-  audio/func_80095CFC.c \
-  audio/func_80095EB8.c \
   memory/heap_poison.c \
   memory/heap_block_find.c \
   memory/heap_find.c \
   memory/heap_free.c \
-  audio/func_800960CC.c \
   memory/heap_free_locked.c \
   audio/music_stop.c \
   memory/res_debug_hook.c \
@@ -157,46 +122,23 @@ PP_GEN_SRCS := \
   memory/lookup_with_output.c \
   memory/res_chunks_rebase.c \
   memory/res_chunks_init.c \
-  memory/func_8009715C.c \
-  memory/func_800972BC.c \
   memory/res_slot_type_init.c \
   memory/heap_block_size.c \
   memory/heap_block_alloc.c \
-  audio/func_80097468.c \
   memory/heap_alloc.c \
   memory/heap_alloc_clear.c \
-  memory/func_8009768C.c \
   memory/res_slot_find.c \
-  audio/func_80097AC4.c \
-  audio/func_80097ACC.c \
-  audio/func_80097AD4.c \
-  audio/func_80097ADC.c \
-  audio/func_80097AE4.c \
-  audio/func_80097AEC.c \
-  audio/func_80097AF4.c \
   audio/snd_voice_start.c \
-  camera/func_80097C98.c \
-  memory/resource_process_thunk.c \
   memory/tree_walk.c \
-  memory/param_reshuffle_wrapper.c \
   memory/tree_insert.c \
-  audio/pointer_offset8_call.c \
-  audio/func_800986D4.c \
-  audio/func_800986DC.c \
   audio/snd_priority_calc.c \
   audio/voice_is_active.c \
-  objects/func_80098860.c \
-  objects/func_8009886C.c \
   objects/entity_flag_check.c \
-  math/vec3_normalize_safe.c \
-  audio/func_80098ADC.c \
   render/tex_tlut_load.c \
   render/render_display_list.c \
   math/asin_acos_kernel.c \
-  camera/camera_update_c.c \
   camera/camera_update_d.c \
   track/track_geometry_process.c \
-  track/func_8009D444.c \
   render/scene_mtx_instance.c \
   render/scene_mtx_far.c \
   render/scene_mtx_axes.c \
@@ -208,101 +150,60 @@ PP_GEN_SRCS := \
   camera/billboard_yaw_mtx.c \
   math/mat3_rotate_z.c \
   render/gfx_setup_fc.c \
-  render/func_8009EBB8.c \
   frontend/ui_frame_draw.c \
-  ai/func_800A0F64.c \
-  ai/MP_TargetSpeed.c \
   memory/heap_alloc_at.c \
   memory/game_load_overlay.c \
   memory/overlay_b_load.c \
-  ai/assign_default_paths.c \
   track/sync_maxpath_to_checkpoint.c \
-  input/func_800A13C4.c \
   input/rumble_init_all.c \
-  modes/func_800A14FC.c \
   save/pak_str_encode.c \
   save/pak_str_decode.c \
   libc/memcmp.c \
   save/pak_enabled_get.c \
-  modes/func_800A1A60.c \
   save/pak_err_map.c \
   save/pak_note_image_free.c \
-  ai/func_800A2670.c \
-  ai/func_800A2678.c \
-  ai/set_catchup_800A2CE4.c \
   save/pak_note_link.c \
-  save/func_800A2D44.c \
   save/pak_file_active_set.c \
   save/pak_bytes_to_pages.c \
   save/pak_free_notes_count.c \
-  save/func_800A3598.c \
   save/pak_free_pages.c \
-  save/func_800A35EC.c \
   save/pak_state_byte5_get.c \
   save/pak_present_get.c \
-  frontend/func_800A370C.c \
-  save/func_800A371C.c \
   save/pak_insert_poll.c \
-  frontend/func_800A44D0.c \
-  frontend/func_800A44DC.c \
-  frontend/func_800A44E8.c \
   libc/strstr.c \
-  libc/func_800A46CC.c \
   libc/strcpy.c \
   libc/strcat.c \
   libc/memmove.c \
-  frontend/func_800A48BC.c \
   frontend/ui_dl_end.c \
   frontend/ui_dl_begin.c \
-  memory/func_800A4B40.c \
-  memory/resource_update_global.c \
   audio/voices_shutdown.c \
   audio/audio_shutdown.c \
-  audio/func_800A4CA8.c \
   audio/voices_init.c \
-  frontend/func_800A4E50.c \
   frontend/lang_text_parse.c \
-  save/func_800A5014.c \
   frontend/lang_update.c \
   frontend/lang_init.c \
-  physics/func_800A51D8.c \
   memory/heap_compact.c \
   hud/hud_obj_pool_init.c \
-  hud/func_800A54FC.c \
-  libc/func_800A5518.c \
-  libc/func_800A553C.c \
   libc/func_800A5560.c \
   libc/tanf.c \
   camera/view_projection_set.c \
   render/scene_reset.c \
-  race/func_800A5BB0.c \
-  physics/func_800A5D2C.c \
-  physics/func_800A6078.c \
   render/car_lights_render.c \
   math/mat3_mul_vec3.c \
-  camera/func_800A73FC.c \
   camera/view_fog_get.c \
   camera/viewport_scale.c \
-  render/func_800A7830.c \
-  render/func_800A785C.c \
-  render/func_800A7884.c \
-  render/func_800A78B0.c \
   render/prim_alloc.c \
   render/func_800A79B8.c \
-  hud/func_800A79DC.c \
   render/scene_node_reparent.c \
   render/scene_parent_find.c \
   render/scene_find_by_name.c \
   render/xform_alloc.c \
-  objects/object_process_thunk.c \
   render/model_bbox_vertices.c \
   inflate/flush_pending.c \
   inflate/bi_windup.c \
   inflate/init_block.c \
   inflate/compress_block.c \
   inflate/send_tree.c \
-  inflate/func_800A8D8C.c \
-  inflate/func_800A8D94.c \
   inflate/_tr_stored_block.c \
   inflate/bi_reverse.c \
   inflate/gen_codes.c \
@@ -310,28 +211,21 @@ PP_GEN_SRCS := \
   inflate/pqdownheap.c \
   inflate/build_tree.c \
   inflate/scan_tree.c \
-  inflate/func_800A99C0.c \
   inflate/_tr_flush_block.c \
   inflate/_tr_tally.c \
   inflate/longest_match.c \
-  inflate/func_800AA44C.c \
   inflate/fill_window.c \
   inflate/deflate_slow.c \
-  inflate/func_800AAB34.c \
   inflate/_tr_init.c \
   inflate/deflate_mem.c \
   camera/view_fog_update.c \
-  physics/func_800AB528.c \
   track/road_box_scene_find.c \
   track/road_tables_init.c \
   physics/movcoll_body_set.c \
-  objects/func_800AB7D0.c \
   physics/engine_torque_calc.c \
   render/func_800ABB58.c \
   render/scene_node_world_pos.c \
   physics/transmission_ratio_get.c \
-  objects/func_800AC660.c \
-  memory/resource_slot_get.c \
   memory/slot_deactivate.c \
   race/player_state_get.c \
   render/func_800AC8D4.c \
@@ -346,44 +240,29 @@ PP_GEN_SRCS := \
   track/trk_vidx_decode.c \
   track/trk_poly_mat.c \
   track/trk_polylist_decode.c \
-  camera/func_800AED18.c \
   audio/voice_entity_alloc.c \
   audio/voice_play_3d.c \
   camera/camera_collision_check.c \
-  save/func_800AF064.c \
   camera/camera_smooth_lerp.c \
   save/save_load_data.c \
   physics/segment_midpoint_store.c \
   physics/skid_quad_init.c \
   memory/pool_node_remove.c \
-  physics/func_800AFB28.c \
-  physics/func_800AFB30.c \
   physics/skid_segment_update.c \
-  modes/func_800AFD54.c \
   physics/car_skids_update.c \
   memory/pool_linked_list_init.c \
   memory/struct_fields_init.c \
   memory/func_800B0580.c \
-  audio/func_800B0618.c \
   audio/audio_voice_set.c \
   physics/PhysicsObjectList_Update.c \
-  render/func_800B08DC.c \
-  render/func_800B08E4.c \
-  render/func_800B08EC.c \
-  render/func_800B08F4.c \
   render/func_800B08FC.c \
   render/car_trail_slot_init.c \
-  audio/func_800B0F60.c \
   audio/sound_bank_load.c \
-  audio/func_800B1F28.c \
   render/car_slots_draw.c \
   audio/music_tempo_set.c \
-  audio/func_800B23E0.c \
   hud/MBOX_FindTexture_Err.c \
   audio/sfx_stop.c \
   render/car_slots_clear.c \
-  audio/func_800B2818.c \
-  audio/func_800B2820.c \
   audio/sfx_volume_set.c \
   audio/sfx_position_3d.c \
   objects/obj_task_list_init.c \
@@ -391,59 +270,41 @@ PP_GEN_SRCS := \
   audio/listener_position_set.c \
   audio/engine_sound_update.c \
   physics/tire_sound_update.c \
-  audio/func_800B3584.c \
   hud/RemoveBlit.c \
   hud/InitBlit.c \
   hud/NewMultiBlit.c \
   frontend/ui_box_move.c \
   frontend/ui_box_create.c \
-  audio/func_800B3D0C.c \
   audio/sound_update_channel.c \
   objects/object_type_byte2_get.c \
   objects/object_type_byte3_get.c \
   frontend/text_width.c \
-  frontend/func_800B41B8.c \
   frontend/text_spacing_set.c \
-  frontend/func_800B42E8.c \
-  frontend/text_sprintf.c \
-  audio/func_800B45B4.c \
   audio/sound_handles_clear.c \
   save/pak_block_checksum.c \
-  audio/func_800B4720.c \
-  audio/func_800B4728.c \
-  audio/func_800B4730.c \
-  audio/func_800B4AE8.c \
-  audio/func_800B4AF0.c \
-  audio/func_800B4AF8.c \
   save/profile_track_option_get.c \
   save/profile_option_get.c \
   save/profile_options_sync.c \
   frontend/pause_panel_clear.c \
   modes/set_next_game_state.c \
   audio/ambient_sounds_clear.c \
-  render/func_800B55F4.c \
   render/visual_objects_update.c \
   math/mat3_tilt_x.c \
   math/mat3_turn_z.c \
-  audio/func_800B59E8.c \
   audio/audio_distance_atten.c \
   audio/audio_doppler.c \
   memory/resource_type_select.c \
-  audio/func_800B6014.c \
-  audio/func_800B601C.c \
   audio/audio_occlusion.c \
   objects/entity_audio_update.c \
   audio/sfx_play.c \
   frontend/text_depth_set.c \
   frontend/text_mode_set.c \
   frontend/text_style_defaults.c \
-  objects/func_800B70EC.c \
   audio/sound_pitch_diff_calc.c \
   audio/sound_pitch_diff_halved.c \
   frontend/set_text_rgba.c \
   boot/frame_callbacks_init.c \
   boot/frame_callback_add.c \
-  frontend/func_800B7498.c \
   frontend/text_color_set.c \
   unlocks/unl_bitcount.c \
   race/player_coin_count.c \
@@ -452,55 +313,40 @@ PP_GEN_SRCS := \
   objects/Effects_UpdateEmitters.c \
   objects/particle_position_set.c \
   objects/particle_velocity_set.c \
-  objects/func_800B836C.c \
-  objects/func_800B8810.c \
   physics/func_800B90F8.c \
   track/track_data_release.c \
   physics/physics_collision_test.c \
   track/func_800B9284.c \
-  physics/func_800B930C.c \
   track/path_section_next.c \
   track/road_node_walk_check.c \
   physics/physics_velocity_clamp.c \
   track/road_graph_nearest.c \
   physics/physics_friction_apply.c \
-  race/race_road_next.c \
-  race/race_road_length.c \
-  track/func_800BA2B0.c \
   track/gate_route_cross_find.c \
   track/gate_road_cross_find.c \
   audio/audio_effect_remove.c \
   audio/audio_dsp_process.c \
-  modes/mode_flags_clear.c \
-  memory/func_800BAF90.c \
   audio/audio_output_setup.c \
   cars/car_model_slot_init.c \
   camera/camera_reset.c \
   camera/camera_list_clear.c \
   camera/camera_lerp_position.c \
-  race/player_flag_clear_process.c \
   math/persp_divide_clamped.c \
   camera/camera_dolly.c \
   camera/camera_follow_target.c \
-  physics/contact_impulse.c \
   render/tex_dl_set_image.c \
   render/tex_dl_scroll.c \
   render/tex_anim_update.c \
   camera/camera_shake_start.c \
   math/vec2_normalize.c \
   frontend/font_char_width.c \
-  camera/func_800BDEB0.c \
   camera/camera_zoom_fov.c \
-  camera/camera_cinematic_mode.c \
   frontend/text_strcat.c \
   frontend/text_strcpy.c \
   frontend/text_char_count.c \
   audio/music_fade.c \
-  audio/music_tempo_adjust.c \
   frontend/text_scale_get.c \
   frontend/text_shadow_set.c \
-  frontend/func_800BEA58.c \
-  frontend/func_800BEA6C.c \
   race/race_setup_2.c \
   camera/camera_blend_between.c \
   audio/func_800BF01C.c \
@@ -510,31 +356,22 @@ PP_GEN_SRCS := \
   objects/obj_sound_start_b.c \
   audio/voice_position_set.c \
   objects/obj_sound_start_a.c \
-  objects/func_800BF778.c \
   math/mat3_mul.c \
   physics/movcoll_rotate.c \
   math/quat_to_mat3.c \
-  frontend/select_screen_update.c \
   math/quat_slerp.c \
   physics/movcoll_translate.c \
   math/mat3_transpose.c \
   objects/anim_path_reset.c \
-  camera/func_800C15FC.c \
   camera/camera_process_input.c \
   camera/camera_scene_dir_get.c \
   modes/stunt_award.c \
   modes/stunt_detect_wheelie.c \
   modes/stunt_detect_endo.c \
-  modes/func_800C2418.c \
-  modes/func_800C2420.c \
-  modes/func_800C2428.c \
   modes/stunt_detect_flip.c \
   modes/stunt_detect_spin.c \
   modes/stunt_detect_roll.c \
-  race/race_stunt_frame.c \
   modes/stunt_abort.c \
-  objects/func_800C360C.c \
-  objects/effect_system_init.c \
   physics/phys_contact_apply.c \
   track/func_800C4078.c \
   math/mat3_rot02.c \
@@ -543,33 +380,25 @@ PP_GEN_SRCS := \
   track/func_800C4C9C.c \
   track/path_nearest_point_set.c \
   cars/car_respawn_start.c \
-  battle/battle_kill_credit.c \
-  physics/wheel_force.c \
   render/scene_cleanup_slots.c \
   save/pak_entry_alloc.c \
-  objects/func_800C7300.c \
   objects/object_render_cleanup.c \
   save/records_merge_player.c \
   save/profile_records_rebuild.c \
   save/profile_controls_default.c \
-  save/func_800C7EC0.c \
   race/player_mode_set.c \
   hud/hud_speed_display.c \
   math/highest_set_bit.c \
-  objects/func_800C8774.c \
-  objects/func_800C8784.c \
   objects/object_type7_create.c \
   objects/object_type1_create.c \
   audio/voice_buffers_free.c \
   race/player_cleanup_slots.c \
-  race/func_800C9150.c \
   race/player_state_set.c \
   race/sync_entry_register.c \
   race/speed_set.c \
   memory/speed_mode0_wrapper.c \
   memory/resource_slot_clear.c \
   memory/resource_slots_clear_multiple.c \
-  memory/speed_mode1_wrapper.c \
   save/records_tables_clear.c \
   save/records_reset.c \
   input/input_init_flag_get.c \
@@ -577,27 +406,21 @@ PP_GEN_SRCS := \
   input/process_inputs.c \
   modes/game_mode_handler.c \
   modes/init_state_begin.c \
-  modes/func_800CA2F8.c \
   modes/state_change_preprocess.c \
   hud/hud_render.c \
-  save/func_800CB718.c \
   save/ghost_record_insert.c \
-  frontend/menu_render_list.c \
   memory/heap_block_relocate.c \
   frontend/menu_item_select.c \
   frontend/menu_transition.c \
   save/ghost_slot_bind.c \
   memory/heap_alloc_top.c \
   frontend/menu_item_value_get.c \
-  frontend/func_800CC848.c \
   save/profile_view_set.c \
   save/profile_car_set.c \
   save/option_default_get.c \
   save/profile_init.c \
   save/profile_load.c \
   save/profile_load_or_init.c \
-  save/func_800CD0F4.c \
-  save/func_800CD0FC.c \
   frontend/menu_confirm_dialog.c \
   save/profile_circuit_commit.c \
   objects/object_data_allocate.c \
@@ -614,85 +437,46 @@ PP_GEN_SRCS := \
   physics/ForceApart.c \
   physics/setFBCollisionForce.c \
   physics/PointInBody.c \
-  physics/car_car_contact.c \
-  math/matrix_renormalise.c \
   physics/init_road.c \
-  race/race_car_tracked.c \
   cars/blink_resurrecting_cars.c \
   math/interpolate.c \
   math/make_uvs_from_quat.c \
   cars/update_resurrecting_car.c \
-  math/func_800D0380.c \
-  math/func_800D03AC.c \
   math/rotateuv.c \
   physics/positions.c \
-  physics/func_800D0808.c \
   physics/init_collision.c \
   physics/steer_constants.c \
   physics/tire_constants.c \
   physics/tire_desc_copy.c \
-  track/func_800D0A1C.c \
   physics/antispin_gain_get.c \
   physics/tire_slip_factor_get.c \
   cars/car_mass_scale_calc.c \
   cars/carsetup.c \
   physics/initialize.c \
   cars/check_if_finished_resurrecting.c \
-  crash/crash_wreck_timer.c \
   math/make_quat_from_uvs.c \
-  race/race_route_progress.c \
-  physics/func_800D18C8.c \
-  physics/func_800D18D0.c \
   memory/event_alloc.c \
-  race/race_rank_update.c \
-  race/race_lap_time_record.c \
   hud/time_to_digits.c \
-  race/race_split_time.c \
-  race/race_passed_checkpoint.c \
   track/path_pos_advance.c \
   track/path_dist_to_section.c \
   track/path_nearest_point.c \
-  track/func_800D2CD4.c \
   track/path_pos_retreat.c \
   track/path_walk_next.c \
   track/path_walk_prev.c \
-  race/race_branch_map.c \
-  race/race_branch_remap.c \
-  race/func_800D3B20.c \
-  race/race_car_snapshot.c \
   physics/car_reckon_snapshot.c \
   physics/game_reckon_all.c \
   race/players_race_update.c \
-  race/func_800D50E4.c \
-  input/func_800D52C4.c \
-  objects/object_activate.c \
-  audio/func_800D536C.c \
   audio/snd_listeners_free.c \
   audio/snd_layer_state_init.c \
   race/player_conditional_check.c \
   audio/car_sounds_stop.c \
   race/players_frame_update.c \
   audio/car_sound_reset.c \
-  race/player_state_clear.c \
-  save/func_800D58C4.c \
   audio/snd_start_cmd.c \
   race/race_go_start.c \
-  physics/physics_init_mode0.c \
-  physics/physics_init_mode1.c \
-  physics/func_800D6348.c \
-  objects/func_800D63B0.c \
-  objects/object_action_clear.c \
-  frontend/func_800D6690.c \
   frontend/credits_scroll.c \
-  audio/func_800D690C.c \
   audio/func_800D6E00.c \
-  ai/func_800D6E74.c \
   ai/func_800D8154.c \
-  frontend/func_800DA0B4.c \
-  frontend/func_800DABCC.c \
-  frontend/func_800DABD4.c \
-  frontend/continue_prompt.c \
-  objects/object_type7_create_alt.c \
   track/path_point_prev.c \
   save/code_bits_checksum.c \
   save/code_bits_write.c \
@@ -702,79 +486,35 @@ PP_GEN_SRCS := \
   save/code_bits_begin.c \
   audio/sound_handles_array_clear.c \
   modes/tournament_unlock_check.c \
-  frontend/func_800DC994.c \
-  frontend/func_800DCCD0.c \
-  frontend/func_800DCCD8.c \
   frontend/func_800DCCE0.c \
-  frontend/func_800DCD50.c \
   frontend/func_800DCD58.c \
-  frontend/func_800DD0A8.c \
-  frontend/func_800DD0B0.c \
-  frontend/func_800DD0B8.c \
-  frontend/func_800DD44C.c \
-  frontend/func_800DD454.c \
   frontend/func_800DD45C.c \
   input/in_stick_dpad_get.c \
   input/in_any_enable_get.c \
   render/display_settings.c \
-  frontend/func_800DE454.c \
-  ai/func_800DE858.c \
   ai/set_catchup.c \
   frontend/main_menu_input.c \
   frontend/main_menu_render.c \
-  frontend/func_800DEF60.c \
-  audio/func_800E0048.c \
-  physics/crash_detect_generated.c \
-  physics/velocities.c \
   physics/calcaa.c \
-  physics/accelerations.c \
-  physics/torques.c \
-  physics/antispin.c \
-  physics/forces2.c \
   physics/surface_push_apply.c \
-  physics/forces1.c \
-  modes/replay_update_dual.c \
   physics/car_physics_pipeline.c \
   physics/whatslips.c \
   physics/transmission.c \
-  physics/func_800E2CC0.c \
   physics/enginetorque.c \
-  physics/engine.c \
   physics/downshift.c \
   physics/upshift.c \
   physics/find_best_gear.c \
-  physics/autoshift.c \
   physics/drivetrain.c \
   physics/controls.c \
   physics/sym.c \
-  physics/func_800E397C.c \
-  physics/func_800E3984.c \
-  physics/func_800E42E8.c \
-  physics/func_800E42F0.c \
-  physics/func_800E42F8.c \
-  physics/func_800E4B50.c \
-  race/func_800E5434.c \
-  physics/func_800E5C94.c \
   physics/car_auto_clutch.c \
-  save/ghost_frame.c \
-  input/func_800E6274.c \
   input/car_steer_input.c \
   input/car_pedal_input.c \
   input/car_controls.c \
-  input/func_800E6AE8.c \
-  input/func_800E6AF0.c \
-  input/func_800E7030.c \
   input/pad_init.c \
-  objects/object_counter_decrement.c \
-  objects/object_counter_increment.c \
-  memory/func_800E79F0.c \
-  memory/func_800E79F8.c \
   memory/heap_init.c \
-  audio/func_800E7C2C.c \
-  audio/func_800E7D04.c \
   memory/heap_system_init.c \
   race/race_all_finished_check.c \
-  render/func_800E8CB0.c \
   render/car_matrix_frame_scale.c \
   camera/cam_view_follow.c \
   camera/cam_path_follow.c \
@@ -787,33 +527,21 @@ PP_GEN_SRCS := \
   camera/UpdateCarObj.c \
   camera/View3Cam.c \
   camera/view1_suscomp_offset.c \
-  race/race_frame_players.c \
-  race/race_record_init.c \
-  race/race_init_port.c \
   race/munge_gLink_data.c \
-  track/world_bounds_check.c \
-  race/race_distance_update.c \
   render/screen_fade_set.c \
   modes/mode_byte_set.c \
   modes/mode_byte2_set.c \
   frontend/exit_game_hook.c \
-  frontend/func_800EE7B4.c \
-  frontend/sync_init_conditional.c \
   objects/effect_spawn.c \
-  physics/collision_check_thunk.c \
-  track/func_800EE8AC.c \
   hud/RenameBlit.c \
   hud/AnimateTach.c \
   frontend/checkword.c \
   frontend/FilterBadChars.c \
   frontend/results_boxes_free.c \
-  save/func_800F1928.c \
   frontend/name_table_find_or_add.c \
-  unlocks/func_800F2710.c \
   unlocks/unlocks_msg_update.c \
   frontend/name_entry_init.c \
   modes/net_state_validate.c \
-  modes/func_800F34D0.c \
   modes/net_session_update.c \
   save/circuit_code_build.c \
   save/circuit_stats_add.c \
@@ -821,10 +549,8 @@ PP_GEN_SRCS := \
   audio/audio_update_a.c \
   race/race_stats_commit.c \
   track/track_lighting_setup.c \
-  audio/func_800F68A4.c \
   render/screen_dim_curve_set.c \
   objects/UpdateActiveObjects.c \
-  audio/audio_update_b.c \
   render/gfx_fill_screen.c \
   unlocks/unl_any_circuit.c \
   unlocks/unl_frame_unlocked.c \
@@ -836,66 +562,35 @@ PP_GEN_SRCS := \
   save/stats_totals_accumulate.c \
   track/track_coin_collected.c \
   math/linear_interp.c \
-  battle/battle_score_add.c \
-  audio/audio_update_c.c \
   race/race_lap_state_reset.c \
   frontend/results_menu_row_enabled.c \
-  audio/func_800F874C.c \
-  race/func_800F8B68.c \
   camera/camera_race_setup.c \
   camera/func_800F8E90.c \
-  race/race_check_checkpoints.c \
   math/map_range_clamped.c \
-  objects/func_800F9398.c \
-  race/race_drone_catchup.c \
   camera/init_steady_move_cam.c \
   camera/init_view.c \
   camera/func_800FAEE4.c \
-  camera/func_800FAF50.c \
   boot/vsync_wait.c \
-  modes/game_state_check_handler.c \
-  race/func_800FBE20.c \
-  race/func_800FBE28.c \
   race/countdown_player_noop.c \
-  race/race_go_reset.c \
-  race/race_time_limit.c \
-  race/race_countdown_generated.c \
   frontend/func_800FC9F8.c \
-  frontend/func_800FCDF0.c \
-  frontend/func_800FD00C.c \
-  frontend/func_800FD014.c \
-  frontend/func_800FD01C.c \
   input/input_aux_handler.c \
-  frontend/func_800FD41C.c \
-  math/func_800FD724.c \
   math/mat3_scale_rows.c \
   math/random_seed_init.c \
   physics/car_push_apply.c \
   physics/car_object_collide.c \
   race/race_record_begin.c \
   race/stat_race_end.c \
-  race/game_timer_reset.c \
   race/stat_race_update.c \
-  race/func_800FE73C.c \
-  race/func_800FE788.c \
-  race/func_800FE790.c \
-  race/func_800FE79C.c \
-  race/game_timer_pause.c \
-  race/game_timer_resume.c \
-  race/stat_lap_complete.c \
   audio/car_sfx_play_at.c \
   memory/resource_type_select_simple.c \
-  hud/func_800FEC9C.c \
   boot/callback_return_true.c \
   boot/callback_init.c \
   frontend/results_order_build.c \
   hud/hud_crossbones_anim.c \
   hud/hud_odometer_anim.c \
-  race/func_80107AEC.c \
   hud/AnimateRadar.c \
   hud/AnimateTrackMap.c \
   hud/AnimateDot.c \
-  boot/func_8010B520.c \
   boot/struct_callback_init.c \
   boot/state_update_global.c \
   objects/object_box_car_collide.c \
@@ -904,7 +599,6 @@ PP_GEN_SRCS := \
   objects/target_overlap_low.c \
   physics/steering_apply.c \
   objects/target_overlap_none.c \
-  battle/battle_mine_trigger.c \
   objects/func_8010D85C.c \
   objects/target_knockdown_start.c \
   objects/func_8010DAF8.c \
@@ -921,15 +615,13 @@ PP_GEN_SRCS := \
   memory/resource_alloc_init.c \
   render/synced_model_render.c \
   memory/struct_init_and_call.c \
-  memory/rom_addr_to_pi.c \
+  memory/rom_addr_to_pi.c
 
 PP_OVR_SRCS := \
-  render/pointer_offset_wrapper.c \
   math/sign_extend_call.c \
-  libc/pointer_compare_thunk.c \
   save/save_slot_valid.c \
   audio/audio_thread_main.c \
   render/tex_dl_image_get.c \
   memory/event_post.c \
   input/func_800D52CC.c \
-  physics/engine_rpm_calc.c \
+  physics/engine_rpm_calc.c

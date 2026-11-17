@@ -638,30 +638,6 @@ entry pad_read ${W2CAP}/stunt3/func_800E73D8_2.bin.gz ${W2CAP}/stunt3/func_800E7
 entry pad_read ${W2CAP}/stunt3/func_800E73D8_3.bin.gz ${W2CAP}/stunt3/func_800E73D8_3.regs  # emulator entry capture, session stunt3
 entry pak_note_flush ${W2CAP}/stunt2/track_data_decompress_0.bin.gz ${W2CAP}/stunt2/track_data_decompress_0.regs  # emulator entry capture, session stunt2
 entry pak_note_flush ${W2CAP}/stunt3/track_data_decompress_0.bin.gz ${W2CAP}/stunt3/track_data_decompress_0.regs  # emulator entry capture, session stunt3
-capture race_respawn_place ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 800E543C 8 args=a0 # parent race_car_reset, fixture
-capture race_respawn_place ${ROOT}/game/battle/fixtures/battle_k2.bin.gz 800E543C 8 args=a0 # parent race_car_reset, fixture
-capture race_respawn_place ${ROOT}/game/battle/fixtures/battle_k3.bin.gz 800E543C 8 args=a0 # parent race_car_reset, fixture
-capture race_respawn_place ${ROOT}/game/battle/fixtures/battle_k7.bin.gz 800E543C 8 args=a0 # parent race_car_reset, fixture
-capture race_respawn_place ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz 800E543C 8 args=a0 # parent race_car_reset, fixture
-capture race_respawn_place ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800E543C 8 args=a0 # parent race_car_reset, fixture
-capture race_respawn_place ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz 800E543C 8 args=a0 # parent race_car_reset, fixture
-capture race_respawn_place ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800E543C 8 args=a0 # parent race_car_reset, fixture
-capture race_respawn_place ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz 800E543C 8 args=a0 # parent race_car_reset, fixture
-capture race_respawn_place ${ROOT}/game/battle/fixtures/battle_start.bin.gz 800E543C 8 args=a0 # parent race_car_reset, fixture
-capture race_respawn_place ${M64CTL}/fr_600.bin 800E543C 8 args=a0 # parent race_car_reset, m64ctl
-capture race_respawn_place ${M64CTL}/test_d.bin 800E543C 8 args=a0 # parent race_car_reset, m64ctl
-capture race_respawn_place ${M64CTL}/fr_1500.bin 800E543C 8 args=a0 # parent race_car_reset, m64ctl
-capture race_respawn_place ${M64CTL}/fr_1800.bin 800E543C 8 args=a0 # parent race_car_reset, m64ctl
-capture race_respawn_place ${M64CTL}/test_d.bin 800FB2C8 8 args=a0 # parent display_list_flush, m64ctl
-capture race_respawn_place ${M64CTL}/fr_600.bin 800FB2C8 8 args=a0 # parent display_list_flush, m64ctl
-capture race_respawn_place ${M64CTL}/ai_live.bin 800E543C 8 args=a0 # parent race_car_reset, m64ctl
-capture race_respawn_place ${M64CTL}/full_a.bin 800E543C 8 args=a0 # parent race_car_reset, m64ctl
-capture race_respawn_place ${M64CTL}/full_b.bin 800E543C 8 args=a0 # parent race_car_reset, m64ctl
-capture race_respawn_place ${M64CTL}/rdram_T4.bin 800E543C 8 args=a0 # parent race_car_reset, m64ctl
-entry race_respawn_place ${W2CAP}/dense/stunt_combo_display_0.bin.gz ${W2CAP}/dense/stunt_combo_display_0.regs args=a0 # emulator entry capture, session dense
-entry race_respawn_place ${W2CAP}/effect/stunt_combo_display_0.bin.gz ${W2CAP}/effect/stunt_combo_display_0.regs args=a0 # emulator entry capture, session effect
-entry race_respawn_place ${W2CAP}/menus/stunt_combo_display_0.bin.gz ${W2CAP}/menus/stunt_combo_display_0.regs args=a0 # emulator entry capture, session menus
-entry race_respawn_place ${W2CAP}/race/stunt_combo_display_0.bin.gz ${W2CAP}/race/stunt_combo_display_0.regs args=a0 # emulator entry capture, session race
 capture pak_poll ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz 800C813C 8  # parent pak_note_scan, fixture
 capture pak_poll ${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz 800C813C 8  # parent pak_note_scan, fixture
 capture pak_poll ${ROOT}/game/debugmenu/fixtures/midway_allC.bin.gz 800C813C 8  # parent pak_note_scan, fixture
@@ -1111,28 +1087,6 @@ entry options_screen_draw ${W2CAP}/pause/func_8010AEAC_0.bin.gz ${W2CAP}/pause/f
 entry options_screen_draw ${W2CAP}/pause/func_8010AEAC_1.bin.gz ${W2CAP}/pause/func_8010AEAC_1.regs  # emulator entry capture, session pause
 entry options_screen_draw ${W2CAP}/pause/func_8010AEAC_2.bin.gz ${W2CAP}/pause/func_8010AEAC_2.regs  # emulator entry capture, session pause
 entry options_screen_draw ${W2CAP}/pause/func_8010AEAC_3.bin.gz ${W2CAP}/pause/func_8010AEAC_3.regs  # emulator entry capture, session pause
-direct race_state_update ${ROOT}/game/battle/fixtures/battle_k1.bin.gz # zero-arg direct call, fixture, 31821 instr in survey
-direct race_state_update ${ROOT}/game/battle/fixtures/battle_k2.bin.gz # zero-arg direct call, fixture, 39209 instr in survey
-direct race_state_update ${ROOT}/game/battle/fixtures/battle_k3.bin.gz # zero-arg direct call, fixture, 43759 instr in survey
-direct race_state_update ${ROOT}/game/battle/fixtures/battle_k7.bin.gz # zero-arg direct call, fixture, 40784 instr in survey
-direct race_state_update ${ROOT}/game/battle/fixtures/battle_start.bin.gz # zero-arg direct call, fixture, 49133 instr in survey
-direct race_state_update ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz # zero-arg direct call, fixture, 34372 instr in survey
-direct race_state_update ${ROOT}/game/battle/fixtures/fl_k2_005.bin.gz # zero-arg direct call, fixture, 39576 instr in survey
-direct race_state_update ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz # zero-arg direct call, fixture, 48597 instr in survey
-direct race_state_update ${ROOT}/game/battle/fixtures/fl_k3_017.bin.gz # zero-arg direct call, fixture, 33307 instr in survey
-direct race_state_update ${ROOT}/game/battle/fixtures/fl_k4_007.bin.gz # zero-arg direct call, fixture, 34508 instr in survey
-direct race_state_update ${ROOT}/game/debugmenu/fixtures/mainmenu_patched_L.bin.gz # zero-arg direct call, fixture, 29 instr in survey
-direct race_state_update ${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz # zero-arg direct call, fixture, 29 instr in survey
-entry race_state_update ${W2CAP}/dense/countdown_0.bin.gz ${W2CAP}/dense/countdown_0.regs  # emulator entry capture, session dense
-entry race_state_update ${W2CAP}/dense/countdown_1.bin.gz ${W2CAP}/dense/countdown_1.regs  # emulator entry capture, session dense
-entry race_state_update ${W2CAP}/effect/countdown_0.bin.gz ${W2CAP}/effect/countdown_0.regs  # emulator entry capture, session effect
-entry race_state_update ${W2CAP}/effect/countdown_1.bin.gz ${W2CAP}/effect/countdown_1.regs  # emulator entry capture, session effect
-entry race_state_update ${W2CAP}/effect/countdown_2.bin.gz ${W2CAP}/effect/countdown_2.regs  # emulator entry capture, session effect
-entry race_state_update ${W2CAP}/effect/countdown_3.bin.gz ${W2CAP}/effect/countdown_3.regs  # emulator entry capture, session effect
-entry race_state_update ${W2CAP}/race/countdown_0.bin.gz ${W2CAP}/race/countdown_0.regs  # emulator entry capture, session race
-entry race_state_update ${W2CAP}/race/countdown_1.bin.gz ${W2CAP}/race/countdown_1.regs  # emulator entry capture, session race
-entry race_state_update ${W2CAP}/race/countdown_2.bin.gz ${W2CAP}/race/countdown_2.regs  # emulator entry capture, session race
-entry race_state_update ${W2CAP}/race/countdown_3.bin.gz ${W2CAP}/race/countdown_3.regs  # emulator entry capture, session race
 entry game_loop ${W2CAP}/battle/game_loop_0.bin.gz ${W2CAP}/battle/game_loop_0.regs  # emulator entry capture, session battle
 entry game_loop ${W2CAP}/battle/game_loop_1.bin.gz ${W2CAP}/battle/game_loop_1.regs  # emulator entry capture, session battle
 entry game_loop ${W2CAP}/battle/game_loop_2.bin.gz ${W2CAP}/battle/game_loop_2.regs  # emulator entry capture, session battle

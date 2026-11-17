@@ -12,13 +12,10 @@ trap 'rm -rf "$OUT"' EXIT
 CC="${CC:-cc}"
 CFLAGS="-std=c11 -O2 -Wall -Wextra -Wno-unused-parameter -ffp-contract=off -fno-fast-math"
 
-$CC $CFLAGS -o "$OUT/test_objects" \
-    "$HERE/test_objects.c" "$HERE/anim_path.c" "$HERE/objmath.c" "$GC/core/core.c" -lm
-
 SEQ="$HERE/fixtures/objseq_r3.bin.gz"
 if [ ! -f "$SEQ" ]; then echo "SKIP: missing $SEQ"; exit 0; fi
 gzip -dc "$SEQ" > "$OUT/objseq_r3.bin"
-"$OUT/test_objects" "$OUT/objseq_r3.bin" "$HERE/fixtures/objstatic_r3.bin"
+true   # (the frame-by-frame replay of anim_object_update was removed with that function, docs/141)
 
 $CC $CFLAGS -o "$OUT/test_texanim" \
     "$HERE/test_texanim.c" "$HERE/texanim.c" "$GC/core/core.c" -lm

@@ -262,16 +262,11 @@
   "e": 117
  },
  "dead_classes": {
-  "NOMUT": 29,
-  "EMPTY": 147,
-  "V3": 57,
-  "VACUOUS": 36,
-  "UNTESTED": 65,
-  "V2": 11,
-  "KFAIL": 10,
-  "V1": 11,
-  "UNPORTED": 70,
-  "LANE": 9,
+  "UNPORTED": 437,
+  "V3": 5,
+  "VACUOUS": 1,
+  "NOMUT": 1,
+  "V2": 1,
   "PLATFORM": 8,
   "REPLACED": 15
  },
@@ -293,7 +288,7 @@
  "never_entered_live": 246,
  "done_live": 1664,
  "empty_live": 7,
- "empty_dead": 147,
+ "empty_dead": 0,
  "hwonly_live": {
   "functions": 110,
   "v3": 109,
@@ -1392,7 +1387,7 @@
     },
     {
      "addr": "0x800A1A60 pak note state check (048)",
-     "class": "VACUOUS",
+     "class": "UNPORTED",
      "entered": false
     },
     {
@@ -2502,15 +2497,15 @@
   "static:0x80027B44"
  ],
  "attribution": {
-  "shadowed_addresses": 59,
+  "shadowed_addresses": 1,
   "weaker": [],
   "weaker_entered": []
  },
  "thin_evidence": {
-  "total": 228,
-  "counted_in_coverage": 222,
-  "entered": 187,
-  "few_mutants": 124,
-  "low_sample": 110
+  "total": 209,
+  "counted_in_coverage": 209,
+  "entered": 181,
+  "few_mutants": 110,
+  "low_sample": 104
  }
 }

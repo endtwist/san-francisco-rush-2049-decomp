@@ -13,7 +13,6 @@
 # the line. The check fails on any disagreement not listed here.
 # ---- baseline (regcheck.py --baseline): open disagreements, each a worklist item
 CALLSIG 0x80018E2C music_stop.c # call "ii" vs registry port "i" (more args)
-CALLSIG 0x80096238 resource_update_global.c # call "i" vs registry port "" (more args)
 CALLSIG 0x80096238 audio_shutdown.c # call "i" vs registry port "" (more args)
 CALLSIG 0x800AED64 camera_collision_check.c # call "iiffffiiii" vs registry port "ifffffiiii" (arg kinds differ)
 CALLSIG 0x800B3704 NewMultiBlit.c # call "iiii" vs registry port "iii" (more args)
@@ -21,9 +20,6 @@ CALLSIG 0x800B3704 ui_box_create.c # call "iiii" vs registry port "iii" (more ar
 CALLSIG 0x800B0F68 camera_shake_start.c # call "iiiii" vs registry port "iiii" (more args)
 CALLSIG 0x800AED64 obj_sound_start_b.c # call "iiffffiiii" vs registry port "ifffffiiii" (arg kinds differ)
 CALLSIG 0x800AED64 obj_sound_start_a.c # call "iiffffiiii" vs registry port "ifffffiiii" (arg kinds differ)
-CALLSIG 0x800CE358 car_car_contact.c # call "iiiiif" vs registry port "iiiii" (more args)
-CALLSIG 0x800D197C race_passed_checkpoint.c # call "ifiiiii" vs registry port "ifiii" (more args)
-CALLSIG 0x800BCBB8 forces1.c # call "iiiififfffffif" vs registry port "iiiififfffffi" (more args)
 CALLSIG 0x800B0F68 func_8010D85C.c # call "iiiii" vs registry port "iiii" (more args)
 CALLSIG 0x800A5908 viewport_fullscreen_set.c # call "iiiifffff" vs registry port "iiiffffff" (arg kinds differ)
 CALLSIG 0x800ADD58 entity_iterate.c # call "iiiiii" vs registry port "iiifii" (arg kinds differ)
@@ -33,7 +29,6 @@ CALLSIG 0x800B0F68 sound_bank_unload.c # call "iiiii" vs registry port "iiii" (m
 CALLSIG 0x800B466C voice_stop_2.c # call "iiii" vs registry port "ii" (more args)
 CALLSIG 0x800A2504 voice_stop_2.c # call "iiii" vs registry port "iii" (more args)
 CALLSIG 0x800DCDF4 control_settings.c # call "iiiiii" vs registry port "iiii" (more args)
-CALLSIG 0x800B6138 race_state_update.c # call "i" vs registry port "" (more args)
 CALLSIG 0x800A3424 playgame_state_change.c # call "iii" vs registry port "ii" (more args)
 CALLSIG 0x800C84FC playgame_state_change.c # call "iiiii" vs registry port "iiffi" (arg kinds differ)
 CALLSIG 0x800B3F50 options_menu_setup.c # call "i" vs registry port "" (more args)
@@ -48,7 +43,6 @@ CALLSIG 0x800B8374 drone_pathfind_main.c # call "i" vs registry port "" (more ar
 CALLSIG 0x800AED64 car_engine_sound_update.c # call "iiffffiiii" vs registry port "ifffffiiii" (arg kinds differ)
 CALLSIG 0x800AED64 car_sound_update.c # call "iiffffiiii" vs registry port "ifffffiiii" (arg kinds differ)
 CALLSIG 0x800F45F8 results_flow_update.c # call "ii" vs registry port "if" (arg kinds differ)
-CALLSIG 0x800AED64 race_frame_update.c # call "iiffffiiii" vs registry port "ifffffiiii" (arg kinds differ)
 CALLSIG 0x800AED64 car_sounds_start.c # call "iiffffiiii" vs registry port "ifffffiiii" (arg kinds differ)
 CALLSIG 0x800AED64 obj_sound_update.c # call "iiffffiiii" vs registry port "ifffffiiii" (arg kinds differ)
 CALLSIG 0x800FEE04 game_results_render.c # call "i" vs registry port "" (more args)
@@ -60,23 +54,9 @@ CALLSIG 0x800BCBB8 pa_phase_b.c # call "iiiififfffffif" vs registry port "iiiifi
 # tools/port2/ui/mipsdis.py --args ADDR), registered as a no-argument port; the decomp
 # source's helper of that name (a body the ROM inlined into the caller) takes a
 # parameter the caller supplies. The caller's validation covers the inlined body.
-INLSIG 0x800960CC voices_shutdown.c # copy "i" vs registry "" (ROM jr ra)
-INLSIG 0x800A51D8 heap_compact.c # copy "i" vs registry ""
-INLSIG 0x800AFB30 skid_segment_update.c # copy "i" vs registry ""
-INLSIG 0x800AFB30 car_skids_update.c # copy "i" vs registry ""
-INLSIG 0x800AFD54 car_skids_update.c # copy "iiii" vs registry ""
 INLSIG 0x800BF01C voice_release.c # copy "i" vs registry "" (ROM jr ra)
 INLSIG 0x800BF01C voice_is_playing.c # copy "i" vs registry "" (ROM jr ra)
 INLSIG 0x800BF01C voice_position_set.c # copy "i" vs registry "" (ROM jr ra)
-INLSIG 0x800C2418 race_stunt_frame.c # copy "i" vs registry "" (ROM jr ra)
-INLSIG 0x800C2420 race_stunt_frame.c # copy "i" vs registry ""
-INLSIG 0x800C2428 race_stunt_frame.c # copy "i" vs registry ""
-INLSIG 0x800E6AE8 car_controls.c # copy "ii" vs registry ""
-INLSIG 0x800FE79C game_timer_pause.c # copy "i" vs registry "" (ROM jr ra)
-INLSIG 0x800B4720 profile_option_set.c # copy "iii" vs registry ""
-INLSIG 0x800B4728 profile_option_set.c # copy "iii" vs registry ""
-INLSIG 0x800B4730 profile_option_set.c # copy "iii" vs registry ""
-INLSIG 0x800B0F60 sound_bank_unload.c # copy "ii" vs registry ""
 # game_load_overlay 0x800A11E4: the registry signature (IPA map s0,k:0,a2,s1,k:0,s2,s3,s4) has two
 # constant k:0 slots; the copy in playgame_state_change (display_enable / overlay_b_load)
 # takes the six real ones, same values as the ROM sets at 0x800C9020..0x800C9054

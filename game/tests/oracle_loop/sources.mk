@@ -14,7 +14,6 @@ W2_SRCS := \
   camera/view_setup.c \
   camera/viewport_fullscreen_set.c \
   hud/ZOID_AddBlit.c \
-  memory/fp_call_wrapper.c \
   frontend/pause_panel_setup.c \
   render/video_options_exit.c \
   frontend/text_draw.c \
@@ -34,11 +33,9 @@ W2_SRCS := \
   frontend/options_menu_input.c \
   race/RaceStateMachine_Update.c \
   frontend/options_defaults_init.c \
-  memory/unshipped/func_800E7A98.c \
   physics/wheel_surface_flags_update.c \
   cars/update_game_data.c \
   camera/setcamview.c \
-  camera/CheckCameraView.c \
   track/world_trigger_check.c \
   track/world_trigger_activate.c \
   boot/game_late_init.c \

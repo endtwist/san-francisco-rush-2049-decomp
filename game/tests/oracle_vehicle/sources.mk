@@ -12,7 +12,6 @@ W2_SRCS := \
   save/pak_system_init.c \
   memory/res_release_by_owner.c \
   save/lang_res_swap.c \
-  race/race_load_slots_reset.c \
   render/car_render_full.c \
   physics/wheel_render_full.c \
   physics/differential_output.c \
@@ -24,19 +23,12 @@ W2_SRCS := \
   track/trk_poly_test.c \
   camera/camera_follow_path.c \
   cars/car_place_on_path.c \
-  physics/wheel_pre_pass.c \
-  physics/road.c \
   ai/drone_collision_avoid.c \
   ai/drone_pathfind_main.c \
   input/controls_map_apply.c \
   input/ctrl_map_entry_valid.c \
   audio/car_engine_sound_update.c \
   audio/car_sound_update.c \
-  ai/ai_steer_target_generated.c \
-  ai/ai_path_nearest_generated.c \
-  ai/ai_path_search_generated.c \
-  ai/ai_drive_generated.c \
-  race/race_car_reset.c \
   cars/update_model.c \
   frontend/attract_slots_setup.c \
   track/world_velocity_integrate.c \
@@ -44,7 +36,6 @@ W2_SRCS := \
   ai/assign_drones.c \
   frontend/results_flow_update.c \
   race/finish_state_alt.c \
-  race/race_frame_update.c \
   race/countdown_handler.c \
   race/stat_race_start.c \
   hud/game_timer_display.c \

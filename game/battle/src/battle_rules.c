@@ -20,16 +20,6 @@ void m_800F7E30_score_add(s32 a, s32 b, s32 c)
 }
 
 /* ------------------------------------------------------------------------
- * 0x800F7E70, 64 B, hand. Battle score reset: the 16-byte matrix and the
- * word 0x8015256C cleared (memset 0x80002790). Validation: RULE_7E70_*.
- * ------------------------------------------------------------------------ */
-void m_800F7E70_score_reset(void)
-{
-    for (u32 i = 0; i < 16; i++) WU8(SCORE_MATRIX + i, 0);
-    WU32(0x8015256Cu, 0);
-}
-
-/* ------------------------------------------------------------------------
  * 0x800C55E4, 96 B, hand. Kill credit (apply_damage 0x8038D45C on a kill:
  * (src car, dst car, 1)): only in gameplay mode 6 (battle) or 4 it forwards
  * the three s8 arguments to the hit event 0x803914B4. Validation:

@@ -80,14 +80,6 @@ s32 dm_cheat_seq_step(void)
     return 1;
 }
 
-/* ---- 0x8038FF90 cheat_seq_select ------------------------------------------ */
-void dm_cheat_seq_select(s32 idx)
-{
-    gc_w32(DM_CHEAT_SEQ, DM_CHEAT_SEQS + (u32)(idx * 0xA4));
-    gc_wf32(DM_CHEAT_DEADL, 0.0f);
-    gc_w32(DM_CHEAT_STEP, 0);
-}
-
 /* selection walk shared by the three "skip inactive items" loops */
 static void sel_next(void)
 {

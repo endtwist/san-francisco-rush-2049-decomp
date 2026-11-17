@@ -12,7 +12,7 @@ printed by test.sh (COV lines); V2/V3 status and the V1 worklist: docs/068 sec. 
 
 | function | addr | tier | validation (test.sh case) | state |
 |---|---|---|---|---|
-| 10 empty fns | A400 CB10 CB18 F560 FCD8 90B00 90B08 91640 91648 925C8 | T3 | EMPTY_functions (byte check) | done |
+| 1 empty fn | A400 | T3 | EMPTY_functions (byte check) | done (the nine other empty ovl2 functions, CB10 CB18 F560 FCD8 90B00 90B08 91640 91648 925C8, are dead in the ROM and their ports were removed, docs/141) |
 | player_battle_reset | 0x8038CA24 | T1 | CA24_* | validated |
 | init_fx_pools | 0x8038D1A8 | T2 | D1A8_direct + D1A8_dirty* (pools dirtied; mutation-checked) | validated |
 | fx_create (IPA) | 0x8038D328 | T1 | D328_* | validated |
@@ -55,7 +55,7 @@ printed by test.sh (COV lines); V2/V3 status and the V1 worklist: docs/068 sec. 
 | health bar callback | 0x80392FE4 | T1 | 92FE4_* (22) | validated |
 | **main** dropped bomb | 0x8010C974 | T1 | C974_* (21) | validated |
 | **main** score add | 0x800F7E30 | T1 | RULE_7E30_* (4) | validated |
-| **main** score reset | 0x800F7E70 | T1 | RULE_7E70_* (2) | validated |
+| **main** score reset | 0x800F7E70 | | removed (dead in the ROM, docs/141) | |
 | **main** kill credit gate | 0x800C55E4 | T1 | RULE_C55E4_* (5) | validated |
 
 Totals: image B 49/49 (10 empty + 39 hand ports, all validated); main-image

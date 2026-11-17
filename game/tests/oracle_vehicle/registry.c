@@ -13,7 +13,6 @@ extern const PPPortInfo pp_info_pak_note_load;
 extern const PPPortInfo pp_info_pak_system_init;
 extern const PPPortInfo pp_info_res_release_by_owner;
 extern const PPPortInfo pp_info_lang_res_swap;
-extern const PPPortInfo pp_info_race_load_slots_reset;
 extern const PPPortInfo pp_info_car_render_full;
 extern const PPPortInfo pp_info_wheel_render_full;
 extern const PPPortInfo pp_info_differential_output;
@@ -25,19 +24,12 @@ extern const PPPortInfo pp_info_race_position_update;
 extern const PPPortInfo pp_info_trk_poly_test;
 extern const PPPortInfo pp_info_camera_follow_path;
 extern const PPPortInfo pp_info_car_place_on_path;
-extern const PPPortInfo pp_info_wheel_pre_pass;
-extern const PPPortInfo pp_info_road;
 extern const PPPortInfo pp_info_drone_collision_avoid;
 extern const PPPortInfo pp_info_drone_pathfind_main;
 extern const PPPortInfo pp_info_controls_map_apply;
 extern const PPPortInfo pp_info_ctrl_map_entry_valid;
 extern const PPPortInfo pp_info_car_engine_sound_update;
 extern const PPPortInfo pp_info_car_sound_update;
-extern const PPPortInfo pp_info_ai_steer_target;
-extern const PPPortInfo pp_info_ai_path_nearest;
-extern const PPPortInfo pp_info_ai_path_search;
-extern const PPPortInfo pp_info_ai_drive;
-extern const PPPortInfo pp_info_race_car_reset;
 extern const PPPortInfo pp_info_update_model;
 extern const PPPortInfo pp_info_attract_slots_setup;
 extern const PPPortInfo pp_info_world_velocity_integrate;
@@ -45,7 +37,6 @@ extern const PPPortInfo pp_info_world_collision_response;
 extern const PPPortInfo pp_info_assign_drones;
 extern const PPPortInfo pp_info_results_flow_update;
 extern const PPPortInfo pp_info_finish_state_alt;
-extern const PPPortInfo pp_info_race_frame_update;
 extern const PPPortInfo pp_info_countdown_handler;
 extern const PPPortInfo pp_info_stat_race_start;
 extern const PPPortInfo pp_info_game_timer_display;
@@ -66,7 +57,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_pak_system_init,   /* 0x800A4508 */
     &pp_info_res_release_by_owner,   /* 0x800A4AC4 */
     &pp_info_lang_res_swap,   /* 0x800A501C */
-    &pp_info_race_load_slots_reset,   /* 0x800A5BB8 */
     &pp_info_car_render_full,   /* 0x800A6404 */
     &pp_info_wheel_render_full,   /* 0x800A6BE4 */
     &pp_info_differential_output,   /* 0x800AC3D8 */
@@ -78,19 +68,12 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_trk_poly_test,   /* 0x800C3AD0 */
     &pp_info_camera_follow_path,   /* 0x800C46D0 */
     &pp_info_car_place_on_path,   /* 0x800C4F68 */
-    &pp_info_wheel_pre_pass,   /* 0x800C6404 */
-    &pp_info_road,   /* 0x800CF06C */
     &pp_info_drone_collision_avoid,   /* 0x800D6E7C */
     &pp_info_drone_pathfind_main,   /* 0x800D71D0 */
     &pp_info_controls_map_apply,   /* 0x800D7E88 */
     &pp_info_ctrl_map_entry_valid,   /* 0x800D8078 */
     &pp_info_car_engine_sound_update,   /* 0x800E0050 */
     &pp_info_car_sound_update,   /* 0x800E05F0 */
-    &pp_info_ai_steer_target,   /* 0x800E398C */
-    &pp_info_ai_path_nearest,   /* 0x800E4300 */
-    &pp_info_ai_path_search,   /* 0x800E451C */
-    &pp_info_ai_drive,   /* 0x800E4B58 */
-    &pp_info_race_car_reset,   /* 0x800E543C */
     &pp_info_update_model,   /* 0x800E56F8 */
     &pp_info_attract_slots_setup,   /* 0x800EC190 */
     &pp_info_world_velocity_integrate,   /* 0x800ED804 */
@@ -98,7 +81,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_assign_drones,   /* 0x800F4FEC */
     &pp_info_results_flow_update,   /* 0x800F5F90 */
     &pp_info_finish_state_alt,   /* 0x800F8B70 */
-    &pp_info_race_frame_update,   /* 0x800FA9B4 */
     &pp_info_countdown_handler,   /* 0x800FBC30 */
     &pp_info_stat_race_start,   /* 0x800FE080 */
     &pp_info_game_timer_display,   /* 0x800FECA4 */
@@ -107,4 +89,4 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_func_8010D680,   /* 0x8010D680 */
     &pp_info_func_8010E8B4,   /* 0x8010E8B4 */
     0 };
-const int pp_registry_count = 52;
+const int pp_registry_count = 43;

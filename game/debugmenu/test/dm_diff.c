@@ -92,7 +92,6 @@ typedef struct { u32 lo, hi; const char* name; u8 hit[2048]; } Cov;
 static Cov cov[] = {
     { 0x8038F744, 0x8038F79C, "main_item_active 0x8038F744", {0} },
     { 0x8038F648, 0x8038F734, "cheat_seq_step 0x8038F648", {0} },
-    { 0x8038FF90, 0x8038FFD0, "cheat_seq_select 0x8038FF90", {0} },
     { 0x80390418, 0x80390A28, "main_menu_handler 0x80390418", {0} },
     { 0x800C878C, 0x800C885C, "snd_cmd7/1 0x800C878C+0x800C87F4", {0} },
     { 0x803A6A28, 0x803A6B50, "midway_screen_draw 0x803A6A28", {0} },
@@ -159,7 +158,6 @@ static int RUN(const char* name, u32 fn, u32 a0)
     switch (fn) {
     case 0x8038F744: rv_p = (u32)dm_main_item_active((s32)a0); has_rv = 1; break;
     case 0x8038F648: rv_p = (u32)dm_cheat_seq_step(); has_rv = 1; break;
-    case 0x8038FF90: dm_cheat_seq_select((s32)a0); break;
     case 0x80390418: dm_main_menu_handler(); break;
     case 0x800C87F4: dm_snd_cmd1(); break;
     case 0x800C878C: dm_snd_cmd7(); break;
@@ -210,13 +208,19 @@ static void cheat_inputs(u32 held, u32 edge, f32 now)
 {
     P32(DM_ANY_CUR, held); P32(DM_ANY_EDGE, edge); PF(DM_TIME_NOW, now);
 }
+/* arm sequence `idx` on both sides: the three words the ROM's 0x8038FF90 writes. That function is dead in the ROM
+ * (the cheat menu inlines it); its standalone port was removed (docs/141) */
+static void select_seq(s32 idx)
+{
+    P32(DM_CHEAT_SEQ, DM_CHEAT_SEQS + (u32)(idx * 0xA4)); PF(DM_CHEAT_DEADL, 0.0f); P32(DM_CHEAT_STEP, 0);
+}
 static void scn_cheat(void)
 {
-    printf("[cheat_seq 0x8038F648 / 0x8038FF90]\n");
+    printf("[cheat_seq 0x8038F648]\n");
     if (load_both("mainmenu_rom.bin")) return;
-    RUN("select 0", 0x8038FF90, 0);
-    RUN("select 21 (main-menu unlock)", 0x8038FF90, 21);
-    RUN("select 3", 0x8038FF90, 3);
+    select_seq(0);
+    select_seq(21);
+    select_seq(3);
     /* seq 3 = 5 steps: hold L+R, press CR, CL, CU, CD, Z */
     const u32 LR = DM_B_L | DM_B_R;
     cheat_inputs(0, 0, 10.0f);              RUN("seq3 idle", 0x8038F648, 0);
@@ -226,7 +230,7 @@ static void scn_cheat(void)
     cheat_inputs(LR, DM_B_CU, 10.8f);       RUN("seq3 step3", 0x8038F648, 0);
     cheat_inputs(LR, DM_B_CD, 11.7f);       RUN("seq3 step4", 0x8038F648, 0);
     cheat_inputs(LR, DM_B_Z, 12.5f);        RUN("seq3 step5 -> complete (1)", 0x8038F648, 0);
-    RUN("select 3 again", 0x8038FF90, 3);
+    select_seq(3);
     cheat_inputs(LR, DM_B_CR, 20.0f);       RUN("seq3 restart step1", 0x8038F648, 0);
     cheat_inputs(LR, DM_B_CL, 21.0f);       RUN("seq3 step2 exactly at deadline (timeout)", 0x8038F648, 0);
     cheat_inputs(LR, DM_B_CR, 30.0f);       RUN("seq3 step1 again", 0x8038F648, 0);
@@ -234,7 +238,7 @@ static void scn_cheat(void)
     cheat_inputs(LR | DM_B_Z, DM_B_CR, 31.0f); RUN("seq3 extra held button rejected", 0x8038F648, 0);
     cheat_inputs(DM_B_L, DM_B_CR, 31.1f);   RUN("seq3 missing held button rejected", 0x8038F648, 0);
     cheat_inputs(LR, DM_B_CR | DM_B_CL, 31.2f); RUN("seq3 extra edge resets", 0x8038F648, 0);
-    RUN("select 21", 0x8038FF90, 21);
+    select_seq(21);
     cheat_inputs(LR | DM_B_CU | DM_B_CR, DM_B_Z, 40.0f); RUN("main unlock L+R+CU+CR, Z -> 1", 0x8038F648, 0);
     P32(DM_CHEAT_SEQ, 0);                   RUN("no active sequence -> 0", 0x8038F648, 0);
 }

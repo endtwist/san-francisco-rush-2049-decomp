@@ -30,8 +30,6 @@ direct string_copy_format ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 0 -1 0
 direct entity_hierarchy_update ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 f:0.5
 direct entity_hierarchy_update ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 0 f:-0.25
 direct snd_volume_set ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 f:0.75
-direct stat_lap_complete ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 f:-0.5
-direct game_timer_resume ${ROOT}/game/battle/fixtures/battle_k1.bin.gz 0 f:2.0
 # race_finish_place(slot, score) is held back (data/holdback.txt); its cases
 # live here so they run the moment it is released
 direct race_finish_place ${ROOT}/game/battle/fixtures/race_t1.bin.gz 0 f:123.5

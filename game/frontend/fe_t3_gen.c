@@ -5,125 +5,82 @@
 #pragma GCC diagnostic ignored "-Wunused-label"
 
 void fe_t3_8038A400(FeCpu *c);
-void fe_t3_8038A62C(FeCpu *c);
 void fe_t3_8038A634(FeCpu *c);
 void fe_t3_8038A820(FeCpu *c);
 void fe_t3_8038ACB0(FeCpu *c);
 void fe_t3_8038AE50(FeCpu *c);
-void fe_t3_8038AEA8(FeCpu *c);
 void fe_t3_8038AEB0(FeCpu *c);
 void fe_t3_8038B388(FeCpu *c);
 void fe_t3_8038B3EC(FeCpu *c);
 void fe_t3_8038B834(FeCpu *c);
-void fe_t3_8038B930(FeCpu *c);
-void fe_t3_8038B938(FeCpu *c);
 void fe_t3_8038B940(FeCpu *c);
 void fe_t3_8038BBB4(FeCpu *c);
 void fe_t3_8038C5EC(FeCpu *c);
-void fe_t3_8038C934(FeCpu *c);
 void fe_t3_8038C93C(FeCpu *c);
-void fe_t3_8038CCE4(FeCpu *c);
-void fe_t3_8038CCEC(FeCpu *c);
-void fe_t3_8038CCF4(FeCpu *c);
-void fe_t3_8038CCFC(FeCpu *c);
-void fe_t3_8038CD04(FeCpu *c);
-void fe_t3_8038CD0C(FeCpu *c);
 void fe_t3_8038CD14(FeCpu *c);
 void fe_t3_8038DFEC(FeCpu *c);
 void fe_t3_8038E5DC(FeCpu *c);
 void fe_t3_8038F454(FeCpu *c);
 void fe_t3_8038F648(FeCpu *c);
-void fe_t3_8038F734(FeCpu *c);
-void fe_t3_8038F73C(FeCpu *c);
 void fe_t3_8038F744(FeCpu *c);
 void fe_t3_8038F79C(FeCpu *c);
-void fe_t3_8038FF90(FeCpu *c);
-void fe_t3_8038FFD0(FeCpu *c);
 void fe_t3_8038FFD8(FeCpu *c);
 void fe_t3_80390418(FeCpu *c);
 void fe_t3_80390A28(FeCpu *c);
-void fe_t3_80390BB8(FeCpu *c);
 void fe_t3_80390BC0(FeCpu *c);
 void fe_t3_80390D2C(FeCpu *c);
 void fe_t3_80390DCC(FeCpu *c);
 void fe_t3_80391470(FeCpu *c);
 void fe_t3_8039156C(FeCpu *c);
-void fe_t3_803915E0(FeCpu *c);
 void fe_t3_803915E8(FeCpu *c);
 void fe_t3_803923B0(FeCpu *c);
 void fe_t3_80392F28(FeCpu *c);
 void fe_t3_80393004(FeCpu *c);
 void fe_t3_803930B8(FeCpu *c);
 void fe_t3_803931C0(FeCpu *c);
-void fe_t3_803932D4(FeCpu *c);
-void fe_t3_803932DC(FeCpu *c);
 void fe_t3_803932E4(FeCpu *c);
 void fe_t3_8039338C(FeCpu *c);
-void fe_t3_80393B34(FeCpu *c);
 void fe_t3_80393B3C(FeCpu *c);
 void fe_t3_80394058(FeCpu *c);
 void fe_t3_80394564(FeCpu *c);
 void fe_t3_80394834(FeCpu *c);
-void fe_t3_803949C4(FeCpu *c);
 void fe_t3_803949CC(FeCpu *c);
 void fe_t3_80394B00(FeCpu *c);
 void fe_t3_80394DD8(FeCpu *c);
-void fe_t3_80395E14(FeCpu *c);
-void fe_t3_80395E1C(FeCpu *c);
 void fe_t3_80395E24(FeCpu *c);
 void fe_t3_80395E8C(FeCpu *c);
-void fe_t3_803968B8(FeCpu *c);
 void fe_t3_803968C0(FeCpu *c);
-void fe_t3_80396ED8(FeCpu *c);
-void fe_t3_80396EE0(FeCpu *c);
 void fe_t3_80396EE8(FeCpu *c);
 void fe_t3_80396F44(FeCpu *c);
 void fe_t3_80396FA0(FeCpu *c);
 void fe_t3_80397AD8(FeCpu *c);
-void fe_t3_80397FF4(FeCpu *c);
 void fe_t3_80397FFC(FeCpu *c);
 void fe_t3_8039842C(FeCpu *c);
-void fe_t3_80398B38(FeCpu *c);
 void fe_t3_80398B40(FeCpu *c);
-void fe_t3_80398BE0(FeCpu *c);
-void fe_t3_80398BE8(FeCpu *c);
 void fe_t3_80398BF0(FeCpu *c);
-void fe_t3_80398C34(FeCpu *c);
 void fe_t3_80398C3C(FeCpu *c);
 void fe_t3_80398E70(FeCpu *c);
 void fe_t3_803990D0(FeCpu *c);
-void fe_t3_80399384(FeCpu *c);
-void fe_t3_8039938C(FeCpu *c);
 void fe_t3_80399394(FeCpu *c);
 void fe_t3_803993EC(FeCpu *c);
-void fe_t3_803998B8(FeCpu *c);
 void fe_t3_803998C0(FeCpu *c);
 void fe_t3_80399D10(FeCpu *c);
 void fe_t3_8039A24C(FeCpu *c);
 void fe_t3_8039A2A0(FeCpu *c);
-void fe_t3_8039A440(FeCpu *c);
 void fe_t3_8039A448(FeCpu *c);
 void fe_t3_8039A4D4(FeCpu *c);
-void fe_t3_8039B004(FeCpu *c);
 void fe_t3_8039B00C(FeCpu *c);
 void fe_t3_8039B120(FeCpu *c);
 void fe_t3_8039B214(FeCpu *c);
-void fe_t3_8039B558(FeCpu *c);
 void fe_t3_8039B560(FeCpu *c);
 void fe_t3_8039B908(FeCpu *c);
 void fe_t3_8039B988(FeCpu *c);
-void fe_t3_8039BA20(FeCpu *c);
 void fe_t3_8039BA28(FeCpu *c);
 void fe_t3_8039BAE0(FeCpu *c);
 void fe_t3_8039BB80(FeCpu *c);
 void fe_t3_8039BE48(FeCpu *c);
 void fe_t3_8039C140(FeCpu *c);
-void fe_t3_8039C900(FeCpu *c);
-void fe_t3_8039C908(FeCpu *c);
 void fe_t3_8039C910(FeCpu *c);
-void fe_t3_8039D044(FeCpu *c);
-void fe_t3_8039D04C(FeCpu *c);
-void fe_t3_8039D054(FeCpu *c);
 void fe_t3_8039D05C(FeCpu *c);
 void fe_t3_8039D300(FeCpu *c);
 void fe_t3_8039D494(FeCpu *c);
@@ -132,42 +89,29 @@ void fe_t3_8039E200(FeCpu *c);
 void fe_t3_8039E3BC(FeCpu *c);
 void fe_t3_8039E444(FeCpu *c);
 void fe_t3_8039ED20(FeCpu *c);
-void fe_t3_8039EF00(FeCpu *c);
 void fe_t3_8039EF08(FeCpu *c);
 void fe_t3_8039FF04(FeCpu *c);
 void fe_t3_803A0498(FeCpu *c);
 void fe_t3_803A0FD8(FeCpu *c);
 void fe_t3_803A1EAC(FeCpu *c);
 void fe_t3_803A3A6C(FeCpu *c);
-void fe_t3_803A3D9C(FeCpu *c);
 void fe_t3_803A3DA4(FeCpu *c);
 void fe_t3_803A4134(FeCpu *c);
 void fe_t3_803A4340(FeCpu *c);
-void fe_t3_803A44EC(FeCpu *c);
-void fe_t3_803A44F4(FeCpu *c);
 void fe_t3_803A44FC(FeCpu *c);
-void fe_t3_803A5350(FeCpu *c);
 void fe_t3_803A5358(FeCpu *c);
 void fe_t3_803A5658(FeCpu *c);
-void fe_t3_803A5938(FeCpu *c);
-void fe_t3_803A5940(FeCpu *c);
 void fe_t3_803A5948(FeCpu *c);
 void fe_t3_803A6A28(FeCpu *c);
 void fe_t3_803A6B50(FeCpu *c);
-void fe_t3_803A6F14(FeCpu *c);
-void fe_t3_803A6F1C(FeCpu *c);
-void fe_t3_803A6F24(FeCpu *c);
 void fe_t3_803A6F2C(FeCpu *c);
 void fe_t3_803A7180(FeCpu *c);
 void fe_t3_803A7620(FeCpu *c);
 void fe_t3_803A7918(FeCpu *c);
 void fe_t3_803A7B58(FeCpu *c);
 void fe_t3_803A87D4(FeCpu *c);
-void fe_t3_803A8B6C(FeCpu *c);
 void fe_t3_803A8B74(FeCpu *c);
 void fe_t3_803A9088(FeCpu *c);
-void fe_t3_803A9EDC(FeCpu *c);
-void fe_t3_803A9EE4(FeCpu *c);
 void fe_t3_803A9EEC(FeCpu *c);
 void fe_t3_803AA3D8(FeCpu *c);
 void fe_t3_803AAF0C(FeCpu *c);
@@ -177,24 +121,16 @@ void fe_t3_803ABEC8(FeCpu *c);
 void fe_t3_803AC330(FeCpu *c);
 void fe_t3_803AC54C(FeCpu *c);
 void fe_t3_803AC7F4(FeCpu *c);
-void fe_t3_803ACA8C(FeCpu *c);
 void fe_t3_803ACA94(FeCpu *c);
 void fe_t3_803ACD5C(FeCpu *c);
 void fe_t3_803ACF5C(FeCpu *c);
 void fe_t3_803AD0D4(FeCpu *c);
-void fe_t3_803AD574(FeCpu *c);
 void fe_t3_803AD57C(FeCpu *c);
 void fe_t3_803ADDA8(FeCpu *c);
 void fe_t3_803AE1C0(FeCpu *c);
 void fe_t3_803AE51C(FeCpu *c);
-void fe_t3_803AE62C(FeCpu *c);
-void fe_t3_803AE634(FeCpu *c);
 void fe_t3_803AE63C(FeCpu *c);
 void fe_t3_803AE940(FeCpu *c);
-void fe_t3_803AECC4(FeCpu *c);
-void fe_t3_803AECCC(FeCpu *c);
-void fe_t3_803AECD4(FeCpu *c);
-void fe_t3_803AECDC(FeCpu *c);
 void fe_t3_803AECE4(FeCpu *c);
 void fe_t3_803AF744(FeCpu *c);
 void fe_t3_800FD464(FeCpu *c);
@@ -383,14 +319,6 @@ L_8038A618:;
     c->r[18] = fe_r32(c->r[29] + 0x20u);  /* 8038A620 */
     c->r[29] = c->r[29] + 0x28u;  /* 8038A628 delay */
     return;  /* 8038A624 jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x8038A62C (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_8038A62C(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 8038A630 delay */
-    return;  /* 8038A62C jr ra */
 }
 
 /* T3 mechanical translation of ROM 0x8038A634 (492 B) — GENERATED by tools/frontend/mips2c_fe.py */
@@ -1082,14 +1010,6 @@ L_8038AE9C:;
     c->r[29] = c->r[29] + 0x18u;  /* 8038AE9C */
     ;  /* 8038AEA4 delay */
     return;  /* 8038AEA0 jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x8038AEA8 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_8038AEA8(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 8038AEAC delay */
-    return;  /* 8038AEA8 jr ra */
 }
 
 /* T3 mechanical translation of ROM 0x8038AEB0 (1240 B) — GENERATED by tools/frontend/mips2c_fe.py */
@@ -1874,22 +1794,6 @@ L_8038B920:;
     c->r[29] = c->r[29] + 0x18u;  /* 8038B924 */
     ;  /* 8038B92C delay */
     return;  /* 8038B928 jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x8038B930 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_8038B930(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 8038B934 delay */
-    return;  /* 8038B930 jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x8038B938 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_8038B938(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 8038B93C delay */
-    return;  /* 8038B938 jr ra */
 }
 
 /* T3 mechanical translation of ROM 0x8038B940 (628 B) — GENERATED by tools/frontend/mips2c_fe.py */
@@ -3041,14 +2945,6 @@ L_8038C8A4:;
     return;  /* 8038C92C jr ra */
 }
 
-/* T3 mechanical translation of ROM 0x8038C934 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_8038C934(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 8038C938 delay */
-    return;  /* 8038C934 jr ra */
-}
-
 /* T3 mechanical translation of ROM 0x8038C93C (936 B) — GENERATED by tools/frontend/mips2c_fe.py */
 void fe_t3_8038C93C(FeCpu *c)
 {
@@ -3295,54 +3191,6 @@ L_8038CA20:;
     c->r[29] = c->r[29] + 0x48u;  /* 8038CCD8 */
     ;  /* 8038CCE0 delay */
     return;  /* 8038CCDC jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x8038CCE4 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_8038CCE4(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 8038CCE8 delay */
-    return;  /* 8038CCE4 jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x8038CCEC (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_8038CCEC(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 8038CCF0 delay */
-    return;  /* 8038CCEC jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x8038CCF4 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_8038CCF4(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 8038CCF8 delay */
-    return;  /* 8038CCF4 jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x8038CCFC (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_8038CCFC(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 8038CD00 delay */
-    return;  /* 8038CCFC jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x8038CD04 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_8038CD04(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 8038CD08 delay */
-    return;  /* 8038CD04 jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x8038CD0C (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_8038CD0C(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 8038CD10 delay */
-    return;  /* 8038CD0C jr ra */
 }
 
 /* T3 mechanical translation of ROM 0x8038CD14 (4824 B) — GENERATED by tools/frontend/mips2c_fe.py */
@@ -6591,22 +6439,6 @@ L_8038F72C:;
     return;  /* 8038F72C jr ra */
 }
 
-/* T3 mechanical translation of ROM 0x8038F734 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_8038F734(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 8038F738 delay */
-    return;  /* 8038F734 jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x8038F73C (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_8038F73C(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 8038F740 delay */
-    return;  /* 8038F73C jr ra */
-}
-
 /* T3 mechanical translation of ROM 0x8038F744 (88 B) — GENERATED by tools/frontend/mips2c_fe.py */
 void fe_t3_8038F744(FeCpu *c)
 {
@@ -7197,36 +7029,6 @@ L_8038FF80:;
     c->r[29] = c->r[29] + 0x60u;  /* 8038FF84 */
     ;  /* 8038FF8C delay */
     return;  /* 8038FF88 jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x8038FF90 (64 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_8038FF90(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    c->r[14] = c->r[4] << 2;  /* 8038FF90 */
-    c->r[14] = c->r[14] + c->r[4];  /* 8038FF94 */
-    c->r[14] = c->r[14] << 3;  /* 8038FF98 */
-    c->r[14] = c->r[14] + c->r[4];  /* 8038FF9C */
-    c->r[15] = 0x803B0000u;  /* 8038FFA0 */
-    c->r[15] = c->r[15] + 0x3460u;  /* 8038FFA4 */
-    c->r[14] = c->r[14] << 2;  /* 8038FFA8 */
-    c->f[4] = c->r[0];  /* 8038FFAC */
-    c->r[24] = c->r[14] + c->r[15];  /* 8038FFB0 */
-    c->r[1] = 0x803B0000u;  /* 8038FFB4 */
-    fe_w32(c->r[1] + 0x4278u, c->r[24]);  /* 8038FFB8 */
-    c->r[1] = 0x803B0000u;  /* 8038FFBC */
-    fe_w32(c->r[1] + 0x427Cu, c->f[4]);  /* 8038FFC0 */
-    c->r[1] = 0x803B0000u;  /* 8038FFC4 */
-    fe_w32(c->r[1] + 0x4280u, c->r[0]);  /* 8038FFCC delay */
-    return;  /* 8038FFC8 jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x8038FFD0 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_8038FFD0(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 8038FFD4 delay */
-    return;  /* 8038FFD0 jr ra */
 }
 
 /* T3 mechanical translation of ROM 0x8038FFD8 (1088 B) — GENERATED by tools/frontend/mips2c_fe.py */
@@ -8125,14 +7927,6 @@ L_80390B94:;
     return;  /* 80390BB0 jr ra */
 }
 
-/* T3 mechanical translation of ROM 0x80390BB8 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_80390BB8(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 80390BBC delay */
-    return;  /* 80390BB8 jr ra */
-}
-
 /* T3 mechanical translation of ROM 0x80390BC0 (364 B) — GENERATED by tools/frontend/mips2c_fe.py */
 void fe_t3_80390BC0(FeCpu *c)
 {
@@ -8885,14 +8679,6 @@ L_803915A0:;
     if (bc) goto L_803915A0;
     ;  /* 803915DC delay */
     return;  /* 803915D8 jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x803915E0 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_803915E0(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 803915E4 delay */
-    return;  /* 803915E0 jr ra */
 }
 
 /* T3 mechanical translation of ROM 0x803915E8 (3528 B) — GENERATED by tools/frontend/mips2c_fe.py */
@@ -11036,22 +10822,6 @@ L_803932C0:;
     return;  /* 803932CC jr ra */
 }
 
-/* T3 mechanical translation of ROM 0x803932D4 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_803932D4(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 803932D8 delay */
-    return;  /* 803932D4 jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x803932DC (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_803932DC(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 803932E0 delay */
-    return;  /* 803932DC jr ra */
-}
-
 /* T3 mechanical translation of ROM 0x803932E4 (168 B) — GENERATED by tools/frontend/mips2c_fe.py */
 void fe_t3_803932E4(FeCpu *c)
 {
@@ -11723,14 +11493,6 @@ L_80393B28:;
     c->r[29] = c->r[29] + 0x18u;  /* 80393B28 */
     ;  /* 80393B30 delay */
     return;  /* 80393B2C jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x80393B34 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_80393B34(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 80393B38 delay */
-    return;  /* 80393B34 jr ra */
 }
 
 /* T3 mechanical translation of ROM 0x80393B3C (1308 B) — GENERATED by tools/frontend/mips2c_fe.py */
@@ -12800,14 +12562,6 @@ L_803949A0:;
     c->r[29] = c->r[29] + 0x18u;  /* 803949B8 */
     ;  /* 803949C0 delay */
     return;  /* 803949BC jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x803949C4 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_803949C4(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 803949C8 delay */
-    return;  /* 803949C4 jr ra */
 }
 
 /* T3 mechanical translation of ROM 0x803949CC (308 B) — GENERATED by tools/frontend/mips2c_fe.py */
@@ -14309,22 +14063,6 @@ L_80395E08:;
     return;  /* 80395E0C jr ra */
 }
 
-/* T3 mechanical translation of ROM 0x80395E14 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_80395E14(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 80395E18 delay */
-    return;  /* 80395E14 jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x80395E1C (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_80395E1C(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 80395E20 delay */
-    return;  /* 80395E1C jr ra */
-}
-
 /* T3 mechanical translation of ROM 0x80395E24 (104 B) — GENERATED by tools/frontend/mips2c_fe.py */
 void fe_t3_80395E24(FeCpu *c)
 {
@@ -15125,14 +14863,6 @@ L_803968AC:;
     return;  /* 803968B0 jr ra */
 }
 
-/* T3 mechanical translation of ROM 0x803968B8 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_803968B8(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 803968BC delay */
-    return;  /* 803968B8 jr ra */
-}
-
 /* T3 mechanical translation of ROM 0x803968C0 (1560 B) — GENERATED by tools/frontend/mips2c_fe.py */
 void fe_t3_803968C0(FeCpu *c)
 {
@@ -15625,22 +15355,6 @@ L_80396ECC:;
     c->r[29] = c->r[29] + 0x30u;  /* 80396ECC */
     ;  /* 80396ED4 delay */
     return;  /* 80396ED0 jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x80396ED8 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_80396ED8(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 80396EDC delay */
-    return;  /* 80396ED8 jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x80396EE0 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_80396EE0(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 80396EE4 delay */
-    return;  /* 80396EE0 jr ra */
 }
 
 /* T3 mechanical translation of ROM 0x80396EE8 (92 B) — GENERATED by tools/frontend/mips2c_fe.py */
@@ -16937,14 +16651,6 @@ L_80397F9C:;
     return;  /* 80397FEC jr ra */
 }
 
-/* T3 mechanical translation of ROM 0x80397FF4 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_80397FF4(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 80397FF8 delay */
-    return;  /* 80397FF4 jr ra */
-}
-
 /* T3 mechanical translation of ROM 0x80397FFC (1072 B) — GENERATED by tools/frontend/mips2c_fe.py */
 void fe_t3_80397FFC(FeCpu *c)
 {
@@ -17814,14 +17520,6 @@ L_80398AF4:;
     return;  /* 80398B30 jr ra */
 }
 
-/* T3 mechanical translation of ROM 0x80398B38 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_80398B38(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 80398B3C delay */
-    return;  /* 80398B38 jr ra */
-}
-
 /* T3 mechanical translation of ROM 0x80398B40 (160 B) — GENERATED by tools/frontend/mips2c_fe.py */
 void fe_t3_80398B40(FeCpu *c)
 {
@@ -17880,22 +17578,6 @@ L_80398BD0:;
     return;  /* 80398BD8 jr ra */
 }
 
-/* T3 mechanical translation of ROM 0x80398BE0 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_80398BE0(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 80398BE4 delay */
-    return;  /* 80398BE0 jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x80398BE8 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_80398BE8(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 80398BEC delay */
-    return;  /* 80398BE8 jr ra */
-}
-
 /* T3 mechanical translation of ROM 0x80398BF0 (68 B) — GENERATED by tools/frontend/mips2c_fe.py */
 void fe_t3_80398BF0(FeCpu *c)
 {
@@ -17920,14 +17602,6 @@ L_80398C14:;
 L_80398C2C:;
     c->r[2] = c->r[3] | c->r[0];  /* 80398C30 delay */
     return;  /* 80398C2C jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x80398C34 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_80398C34(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 80398C38 delay */
-    return;  /* 80398C34 jr ra */
 }
 
 /* T3 mechanical translation of ROM 0x80398C3C (564 B) — GENERATED by tools/frontend/mips2c_fe.py */
@@ -18501,22 +18175,6 @@ L_80399374:;
     return;  /* 8039937C jr ra */
 }
 
-/* T3 mechanical translation of ROM 0x80399384 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_80399384(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 80399388 delay */
-    return;  /* 80399384 jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x8039938C (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_8039938C(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 80399390 delay */
-    return;  /* 8039938C jr ra */
-}
-
 /* T3 mechanical translation of ROM 0x80399394 (88 B) — GENERATED by tools/frontend/mips2c_fe.py */
 void fe_t3_80399394(FeCpu *c)
 {
@@ -18888,14 +18546,6 @@ L_803998A8:;
     c->r[29] = c->r[29] + 0x60u;  /* 803998AC */
     ;  /* 803998B4 delay */
     return;  /* 803998B0 jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x803998B8 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_803998B8(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 803998BC delay */
-    return;  /* 803998B8 jr ra */
 }
 
 /* T3 mechanical translation of ROM 0x803998C0 (1104 B) — GENERATED by tools/frontend/mips2c_fe.py */
@@ -19790,14 +19440,6 @@ L_8039A434:;
     return;  /* 8039A438 jr ra */
 }
 
-/* T3 mechanical translation of ROM 0x8039A440 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_8039A440(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 8039A444 delay */
-    return;  /* 8039A440 jr ra */
-}
-
 /* T3 mechanical translation of ROM 0x8039A448 (140 B) — GENERATED by tools/frontend/mips2c_fe.py */
 void fe_t3_8039A448(FeCpu *c)
 {
@@ -20665,14 +20307,6 @@ L_8039AFF8:;
     return;  /* 8039AFFC jr ra */
 }
 
-/* T3 mechanical translation of ROM 0x8039B004 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_8039B004(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 8039B008 delay */
-    return;  /* 8039B004 jr ra */
-}
-
 /* T3 mechanical translation of ROM 0x8039B00C (276 B) — GENERATED by tools/frontend/mips2c_fe.py */
 void fe_t3_8039B00C(FeCpu *c)
 {
@@ -21102,14 +20736,6 @@ L_8039B54C:;
     return;  /* 8039B550 jr ra */
 }
 
-/* T3 mechanical translation of ROM 0x8039B558 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_8039B558(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 8039B55C delay */
-    return;  /* 8039B558 jr ra */
-}
-
 /* T3 mechanical translation of ROM 0x8039B560 (936 B) — GENERATED by tools/frontend/mips2c_fe.py */
 void fe_t3_8039B560(FeCpu *c)
 {
@@ -21438,14 +21064,6 @@ void fe_t3_8039B988(FeCpu *c)
     c->r[29] = c->r[29] + 0x18u;  /* 8039BA14 */
     ;  /* 8039BA1C delay */
     return;  /* 8039BA18 jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x8039BA20 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_8039BA20(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 8039BA24 delay */
-    return;  /* 8039BA20 jr ra */
 }
 
 /* T3 mechanical translation of ROM 0x8039BA28 (184 B) — GENERATED by tools/frontend/mips2c_fe.py */
@@ -22576,22 +22194,6 @@ L_8039C8BC:;
     return;  /* 8039C8F8 jr ra */
 }
 
-/* T3 mechanical translation of ROM 0x8039C900 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_8039C900(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 8039C904 delay */
-    return;  /* 8039C900 jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x8039C908 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_8039C908(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 8039C90C delay */
-    return;  /* 8039C908 jr ra */
-}
-
 /* T3 mechanical translation of ROM 0x8039C910 (1844 B) — GENERATED by tools/frontend/mips2c_fe.py */
 void fe_t3_8039C910(FeCpu *c)
 {
@@ -23187,30 +22789,6 @@ L_8039D038:;
     c->r[29] = c->r[29] + 0x20u;  /* 8039D038 */
     ;  /* 8039D040 delay */
     return;  /* 8039D03C jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x8039D044 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_8039D044(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 8039D048 delay */
-    return;  /* 8039D044 jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x8039D04C (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_8039D04C(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 8039D050 delay */
-    return;  /* 8039D04C jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x8039D054 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_8039D054(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 8039D058 delay */
-    return;  /* 8039D054 jr ra */
 }
 
 /* T3 mechanical translation of ROM 0x8039D05C (676 B) — GENERATED by tools/frontend/mips2c_fe.py */
@@ -25484,14 +25062,6 @@ L_8039EEF4:;
     c->r[29] = c->r[29] + 0x28u;  /* 8039EEF4 */
     ;  /* 8039EEFC delay */
     return;  /* 8039EEF8 jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x8039EF00 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_8039EF00(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 8039EF04 delay */
-    return;  /* 8039EF00 jr ra */
 }
 
 /* T3 mechanical translation of ROM 0x8039EF08 (4092 B) — GENERATED by tools/frontend/mips2c_fe.py */
@@ -31327,14 +30897,6 @@ L_803A3D8C:;
     return;  /* 803A3D94 jr ra */
 }
 
-/* T3 mechanical translation of ROM 0x803A3D9C (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_803A3D9C(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 803A3DA0 delay */
-    return;  /* 803A3D9C jr ra */
-}
-
 /* T3 mechanical translation of ROM 0x803A3DA4 (912 B) — GENERATED by tools/frontend/mips2c_fe.py */
 void fe_t3_803A3DA4(FeCpu *c)
 {
@@ -31879,22 +31441,6 @@ L_803A44A8:;
     c->r[29] = c->r[29] + 0x70u;  /* 803A44E0 */
     c->r[2] = c->r[0] + 0x1u;  /* 803A44E8 delay */
     return;  /* 803A44E4 jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x803A44EC (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_803A44EC(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 803A44F0 delay */
-    return;  /* 803A44EC jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x803A44F4 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_803A44F4(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 803A44F8 delay */
-    return;  /* 803A44F4 jr ra */
 }
 
 /* T3 mechanical translation of ROM 0x803A44FC (3668 B) — GENERATED by tools/frontend/mips2c_fe.py */
@@ -32934,14 +32480,6 @@ L_803A5304:;
     return;  /* 803A5348 jr ra */
 }
 
-/* T3 mechanical translation of ROM 0x803A5350 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_803A5350(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 803A5354 delay */
-    return;  /* 803A5350 jr ra */
-}
-
 /* T3 mechanical translation of ROM 0x803A5358 (768 B) — GENERATED by tools/frontend/mips2c_fe.py */
 void fe_t3_803A5358(FeCpu *c)
 {
@@ -33386,22 +32924,6 @@ L_803A592C:;
     c->r[29] = c->r[29] + 0xC0u;  /* 803A592C */
     ;  /* 803A5934 delay */
     return;  /* 803A5930 jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x803A5938 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_803A5938(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 803A593C delay */
-    return;  /* 803A5938 jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x803A5940 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_803A5940(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 803A5944 delay */
-    return;  /* 803A5940 jr ra */
 }
 
 /* T3 mechanical translation of ROM 0x803A5948 (4320 B) — GENERATED by tools/frontend/mips2c_fe.py */
@@ -34958,30 +34480,6 @@ L_803A6E94:;
     c->r[29] = c->r[29] + 0x90u;  /* 803A6F08 */
     c->r[2] = c->r[0] + 0x1u;  /* 803A6F10 delay */
     return;  /* 803A6F0C jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x803A6F14 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_803A6F14(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 803A6F18 delay */
-    return;  /* 803A6F14 jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x803A6F1C (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_803A6F1C(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 803A6F20 delay */
-    return;  /* 803A6F1C jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x803A6F24 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_803A6F24(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 803A6F28 delay */
-    return;  /* 803A6F24 jr ra */
 }
 
 /* T3 mechanical translation of ROM 0x803A6F2C (596 B) — GENERATED by tools/frontend/mips2c_fe.py */
@@ -37113,14 +36611,6 @@ L_803A8B44:;
     return;  /* 803A8B64 jr ra */
 }
 
-/* T3 mechanical translation of ROM 0x803A8B6C (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_803A8B6C(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 803A8B70 delay */
-    return;  /* 803A8B6C jr ra */
-}
-
 /* T3 mechanical translation of ROM 0x803A8B74 (1300 B) — GENERATED by tools/frontend/mips2c_fe.py */
 void fe_t3_803A8B74(FeCpu *c)
 {
@@ -38551,22 +38041,6 @@ L_803A9EA8:;
     c->r[29] = c->r[29] + 0x110u;  /* 803A9ED0 */
     ;  /* 803A9ED8 delay */
     return;  /* 803A9ED4 jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x803A9EDC (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_803A9EDC(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 803A9EE0 delay */
-    return;  /* 803A9EDC jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x803A9EE4 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_803A9EE4(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 803A9EE8 delay */
-    return;  /* 803A9EE4 jr ra */
 }
 
 /* T3 mechanical translation of ROM 0x803A9EEC (1260 B) — GENERATED by tools/frontend/mips2c_fe.py */
@@ -41798,14 +41272,6 @@ L_803ACA44:;
     return;  /* 803ACA84 jr ra */
 }
 
-/* T3 mechanical translation of ROM 0x803ACA8C (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_803ACA8C(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 803ACA90 delay */
-    return;  /* 803ACA8C jr ra */
-}
-
 /* T3 mechanical translation of ROM 0x803ACA94 (712 B) — GENERATED by tools/frontend/mips2c_fe.py */
 void fe_t3_803ACA94(FeCpu *c)
 {
@@ -42692,14 +42158,6 @@ L_803AD550:;
     fe_w32(c->r[29] + 0x80u, c->r[20]);  /* 803AD568 */
     c->r[29] = c->r[29] + 0x90u;  /* 803AD570 delay */
     return;  /* 803AD56C jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x803AD574 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_803AD574(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 803AD578 delay */
-    return;  /* 803AD574 jr ra */
 }
 
 /* T3 mechanical translation of ROM 0x803AD57C (2092 B) — GENERATED by tools/frontend/mips2c_fe.py */
@@ -43945,22 +43403,6 @@ L_803AE600:;
     return;  /* 803AE624 jr ra */
 }
 
-/* T3 mechanical translation of ROM 0x803AE62C (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_803AE62C(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 803AE630 delay */
-    return;  /* 803AE62C jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x803AE634 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_803AE634(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 803AE638 delay */
-    return;  /* 803AE634 jr ra */
-}
-
 /* T3 mechanical translation of ROM 0x803AE63C (772 B) — GENERATED by tools/frontend/mips2c_fe.py */
 void fe_t3_803AE63C(FeCpu *c)
 {
@@ -44469,38 +43911,6 @@ L_803AECB0:;
     c->r[29] = c->r[29] + 0x38u;  /* 803AECB8 */
     ;  /* 803AECC0 delay */
     return;  /* 803AECBC jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x803AECC4 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_803AECC4(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 803AECC8 delay */
-    return;  /* 803AECC4 jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x803AECCC (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_803AECCC(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 803AECD0 delay */
-    return;  /* 803AECCC jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x803AECD4 (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_803AECD4(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 803AECD8 delay */
-    return;  /* 803AECD4 jr ra */
-}
-
-/* T3 mechanical translation of ROM 0x803AECDC (8 B) — GENERATED by tools/frontend/mips2c_fe.py */
-void fe_t3_803AECDC(FeCpu *c)
-{
-    u32 bt; int bc; (void)bt; (void)bc;
-    ;  /* 803AECE0 delay */
-    return;  /* 803AECDC jr ra */
 }
 
 /* T3 mechanical translation of ROM 0x803AECE4 (2656 B) — GENERATED by tools/frontend/mips2c_fe.py */
@@ -47972,125 +47382,82 @@ void fe_t3_800B41C0(FeCpu *c)
 
 const struct { u32 addr; FeT3Fn fn; } fe_t3_table[] = {
     {0x8038A400u, fe_t3_8038A400},
-    {0x8038A62Cu, fe_t3_8038A62C},
     {0x8038A634u, fe_t3_8038A634},
     {0x8038A820u, fe_t3_8038A820},
     {0x8038ACB0u, fe_t3_8038ACB0},
     {0x8038AE50u, fe_t3_8038AE50},
-    {0x8038AEA8u, fe_t3_8038AEA8},
     {0x8038AEB0u, fe_t3_8038AEB0},
     {0x8038B388u, fe_t3_8038B388},
     {0x8038B3ECu, fe_t3_8038B3EC},
     {0x8038B834u, fe_t3_8038B834},
-    {0x8038B930u, fe_t3_8038B930},
-    {0x8038B938u, fe_t3_8038B938},
     {0x8038B940u, fe_t3_8038B940},
     {0x8038BBB4u, fe_t3_8038BBB4},
     {0x8038C5ECu, fe_t3_8038C5EC},
-    {0x8038C934u, fe_t3_8038C934},
     {0x8038C93Cu, fe_t3_8038C93C},
-    {0x8038CCE4u, fe_t3_8038CCE4},
-    {0x8038CCECu, fe_t3_8038CCEC},
-    {0x8038CCF4u, fe_t3_8038CCF4},
-    {0x8038CCFCu, fe_t3_8038CCFC},
-    {0x8038CD04u, fe_t3_8038CD04},
-    {0x8038CD0Cu, fe_t3_8038CD0C},
     {0x8038CD14u, fe_t3_8038CD14},
     {0x8038DFECu, fe_t3_8038DFEC},
     {0x8038E5DCu, fe_t3_8038E5DC},
     {0x8038F454u, fe_t3_8038F454},
     {0x8038F648u, fe_t3_8038F648},
-    {0x8038F734u, fe_t3_8038F734},
-    {0x8038F73Cu, fe_t3_8038F73C},
     {0x8038F744u, fe_t3_8038F744},
     {0x8038F79Cu, fe_t3_8038F79C},
-    {0x8038FF90u, fe_t3_8038FF90},
-    {0x8038FFD0u, fe_t3_8038FFD0},
     {0x8038FFD8u, fe_t3_8038FFD8},
     {0x80390418u, fe_t3_80390418},
     {0x80390A28u, fe_t3_80390A28},
-    {0x80390BB8u, fe_t3_80390BB8},
     {0x80390BC0u, fe_t3_80390BC0},
     {0x80390D2Cu, fe_t3_80390D2C},
     {0x80390DCCu, fe_t3_80390DCC},
     {0x80391470u, fe_t3_80391470},
     {0x8039156Cu, fe_t3_8039156C},
-    {0x803915E0u, fe_t3_803915E0},
     {0x803915E8u, fe_t3_803915E8},
     {0x803923B0u, fe_t3_803923B0},
     {0x80392F28u, fe_t3_80392F28},
     {0x80393004u, fe_t3_80393004},
     {0x803930B8u, fe_t3_803930B8},
     {0x803931C0u, fe_t3_803931C0},
-    {0x803932D4u, fe_t3_803932D4},
-    {0x803932DCu, fe_t3_803932DC},
     {0x803932E4u, fe_t3_803932E4},
     {0x8039338Cu, fe_t3_8039338C},
-    {0x80393B34u, fe_t3_80393B34},
     {0x80393B3Cu, fe_t3_80393B3C},
     {0x80394058u, fe_t3_80394058},
     {0x80394564u, fe_t3_80394564},
     {0x80394834u, fe_t3_80394834},
-    {0x803949C4u, fe_t3_803949C4},
     {0x803949CCu, fe_t3_803949CC},
     {0x80394B00u, fe_t3_80394B00},
     {0x80394DD8u, fe_t3_80394DD8},
-    {0x80395E14u, fe_t3_80395E14},
-    {0x80395E1Cu, fe_t3_80395E1C},
     {0x80395E24u, fe_t3_80395E24},
     {0x80395E8Cu, fe_t3_80395E8C},
-    {0x803968B8u, fe_t3_803968B8},
     {0x803968C0u, fe_t3_803968C0},
-    {0x80396ED8u, fe_t3_80396ED8},
-    {0x80396EE0u, fe_t3_80396EE0},
     {0x80396EE8u, fe_t3_80396EE8},
     {0x80396F44u, fe_t3_80396F44},
     {0x80396FA0u, fe_t3_80396FA0},
     {0x80397AD8u, fe_t3_80397AD8},
-    {0x80397FF4u, fe_t3_80397FF4},
     {0x80397FFCu, fe_t3_80397FFC},
     {0x8039842Cu, fe_t3_8039842C},
-    {0x80398B38u, fe_t3_80398B38},
     {0x80398B40u, fe_t3_80398B40},
-    {0x80398BE0u, fe_t3_80398BE0},
-    {0x80398BE8u, fe_t3_80398BE8},
     {0x80398BF0u, fe_t3_80398BF0},
-    {0x80398C34u, fe_t3_80398C34},
     {0x80398C3Cu, fe_t3_80398C3C},
     {0x80398E70u, fe_t3_80398E70},
     {0x803990D0u, fe_t3_803990D0},
-    {0x80399384u, fe_t3_80399384},
-    {0x8039938Cu, fe_t3_8039938C},
     {0x80399394u, fe_t3_80399394},
     {0x803993ECu, fe_t3_803993EC},
-    {0x803998B8u, fe_t3_803998B8},
     {0x803998C0u, fe_t3_803998C0},
     {0x80399D10u, fe_t3_80399D10},
     {0x8039A24Cu, fe_t3_8039A24C},
     {0x8039A2A0u, fe_t3_8039A2A0},
-    {0x8039A440u, fe_t3_8039A440},
     {0x8039A448u, fe_t3_8039A448},
     {0x8039A4D4u, fe_t3_8039A4D4},
-    {0x8039B004u, fe_t3_8039B004},
     {0x8039B00Cu, fe_t3_8039B00C},
     {0x8039B120u, fe_t3_8039B120},
     {0x8039B214u, fe_t3_8039B214},
-    {0x8039B558u, fe_t3_8039B558},
     {0x8039B560u, fe_t3_8039B560},
     {0x8039B908u, fe_t3_8039B908},
     {0x8039B988u, fe_t3_8039B988},
-    {0x8039BA20u, fe_t3_8039BA20},
     {0x8039BA28u, fe_t3_8039BA28},
     {0x8039BAE0u, fe_t3_8039BAE0},
     {0x8039BB80u, fe_t3_8039BB80},
     {0x8039BE48u, fe_t3_8039BE48},
     {0x8039C140u, fe_t3_8039C140},
-    {0x8039C900u, fe_t3_8039C900},
-    {0x8039C908u, fe_t3_8039C908},
     {0x8039C910u, fe_t3_8039C910},
-    {0x8039D044u, fe_t3_8039D044},
-    {0x8039D04Cu, fe_t3_8039D04C},
-    {0x8039D054u, fe_t3_8039D054},
     {0x8039D05Cu, fe_t3_8039D05C},
     {0x8039D300u, fe_t3_8039D300},
     {0x8039D494u, fe_t3_8039D494},
@@ -48099,42 +47466,29 @@ const struct { u32 addr; FeT3Fn fn; } fe_t3_table[] = {
     {0x8039E3BCu, fe_t3_8039E3BC},
     {0x8039E444u, fe_t3_8039E444},
     {0x8039ED20u, fe_t3_8039ED20},
-    {0x8039EF00u, fe_t3_8039EF00},
     {0x8039EF08u, fe_t3_8039EF08},
     {0x8039FF04u, fe_t3_8039FF04},
     {0x803A0498u, fe_t3_803A0498},
     {0x803A0FD8u, fe_t3_803A0FD8},
     {0x803A1EACu, fe_t3_803A1EAC},
     {0x803A3A6Cu, fe_t3_803A3A6C},
-    {0x803A3D9Cu, fe_t3_803A3D9C},
     {0x803A3DA4u, fe_t3_803A3DA4},
     {0x803A4134u, fe_t3_803A4134},
     {0x803A4340u, fe_t3_803A4340},
-    {0x803A44ECu, fe_t3_803A44EC},
-    {0x803A44F4u, fe_t3_803A44F4},
     {0x803A44FCu, fe_t3_803A44FC},
-    {0x803A5350u, fe_t3_803A5350},
     {0x803A5358u, fe_t3_803A5358},
     {0x803A5658u, fe_t3_803A5658},
-    {0x803A5938u, fe_t3_803A5938},
-    {0x803A5940u, fe_t3_803A5940},
     {0x803A5948u, fe_t3_803A5948},
     {0x803A6A28u, fe_t3_803A6A28},
     {0x803A6B50u, fe_t3_803A6B50},
-    {0x803A6F14u, fe_t3_803A6F14},
-    {0x803A6F1Cu, fe_t3_803A6F1C},
-    {0x803A6F24u, fe_t3_803A6F24},
     {0x803A6F2Cu, fe_t3_803A6F2C},
     {0x803A7180u, fe_t3_803A7180},
     {0x803A7620u, fe_t3_803A7620},
     {0x803A7918u, fe_t3_803A7918},
     {0x803A7B58u, fe_t3_803A7B58},
     {0x803A87D4u, fe_t3_803A87D4},
-    {0x803A8B6Cu, fe_t3_803A8B6C},
     {0x803A8B74u, fe_t3_803A8B74},
     {0x803A9088u, fe_t3_803A9088},
-    {0x803A9EDCu, fe_t3_803A9EDC},
-    {0x803A9EE4u, fe_t3_803A9EE4},
     {0x803A9EECu, fe_t3_803A9EEC},
     {0x803AA3D8u, fe_t3_803AA3D8},
     {0x803AAF0Cu, fe_t3_803AAF0C},
@@ -48144,24 +47498,16 @@ const struct { u32 addr; FeT3Fn fn; } fe_t3_table[] = {
     {0x803AC330u, fe_t3_803AC330},
     {0x803AC54Cu, fe_t3_803AC54C},
     {0x803AC7F4u, fe_t3_803AC7F4},
-    {0x803ACA8Cu, fe_t3_803ACA8C},
     {0x803ACA94u, fe_t3_803ACA94},
     {0x803ACD5Cu, fe_t3_803ACD5C},
     {0x803ACF5Cu, fe_t3_803ACF5C},
     {0x803AD0D4u, fe_t3_803AD0D4},
-    {0x803AD574u, fe_t3_803AD574},
     {0x803AD57Cu, fe_t3_803AD57C},
     {0x803ADDA8u, fe_t3_803ADDA8},
     {0x803AE1C0u, fe_t3_803AE1C0},
     {0x803AE51Cu, fe_t3_803AE51C},
-    {0x803AE62Cu, fe_t3_803AE62C},
-    {0x803AE634u, fe_t3_803AE634},
     {0x803AE63Cu, fe_t3_803AE63C},
     {0x803AE940u, fe_t3_803AE940},
-    {0x803AECC4u, fe_t3_803AECC4},
-    {0x803AECCCu, fe_t3_803AECCC},
-    {0x803AECD4u, fe_t3_803AECD4},
-    {0x803AECDCu, fe_t3_803AECDC},
     {0x803AECE4u, fe_t3_803AECE4},
     {0x803AF744u, fe_t3_803AF744},
     {0x800FD464u, fe_t3_800FD464},

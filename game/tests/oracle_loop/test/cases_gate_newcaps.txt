@@ -22,7 +22,5 @@ capture update_game_data ${ROOT}/dumps/physai/walls/battle1_t0121.bin 800EC0DC 4
 capture update_game_data ${ROOT}/dumps/physai/race/attract_full_7000.bin 800EC0DC 4  # newcaps: 1 new ROM branch outcomes (parent race_frame_players)
 capture update_game_data ${ROOT}/dumps/physai/walls/battle4_t0240.bin 800EC0DC 4  # newcaps: 1 new ROM branch outcomes (parent race_frame_players)
 capture update_game_data ${ROOT}/dumps/physai/race/attract_full_4700.bin 800EC0DC 4  # newcaps: 1 new ROM branch outcomes (parent race_frame_players)
-capture CheckCameraView ${ROOT}/dumps/physai/walls/obstacle1_t0144.bin 800EC0DC 4  # newcaps: 5 new ROM branch outcomes (parent race_frame_players)
-capture CheckCameraView ${ROOT}/dumps/physai/walls/obstacle1_t0264.bin 800EC0DC 4  # newcaps: 1 new ROM branch outcomes (parent race_frame_players)
 capture results_screen_mode_set ${ROOT}/dumps/physai/walls/battle1_t0001.bin 800F64D4 4 args=s2  # newcaps: 5 new ROM branch outcomes (parent results_screen_step)
 capture AnimateTraffic ${ROOT}/dumps/physai/walls/obstacle1_t0264.bin 800F733C 4  # newcaps: ROM writes 2 compared bytes, 2 new branch outcomes (parent UpdateActiveObjects)

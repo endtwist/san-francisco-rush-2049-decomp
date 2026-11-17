@@ -29,7 +29,6 @@ addr	image	run	app	same
 0x800015AC	main	hand empty_800015AC (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand empty_800015AC (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
 0x800015B4	main	hand empty_800015B4 (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand empty_800015B4 (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
 0x800015BC	main	shim viDeadlinePassed (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	shim viDeadlinePassed (game/runtime/shims/shims.c pp_shim_table (production pp_unported_call))	yes
-0x800015DC	main	hand empty_800015DC (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand empty_800015DC (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
 0x800015E4	main	hand empty_800015E4 (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand empty_800015E4 (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
 0x800015F0	main	hand vi_mode_build (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand vi_mode_build (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
 0x80001B44	main	hand viewport_setup (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand viewport_setup (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
@@ -178,21 +177,14 @@ addr	image	run	app	same
 0x8000FB90	main	hand __osSetCompare (game/boot/boot_os.c boot_os_entries)	hand __osSetCompare (game/boot/boot_os.c boot_os_entries)	yes
 0x8000FBA0	main	hand osDestroyThread (game/boot/boot_os.c boot_os_entries)	hand osDestroyThread (game/boot/boot_os.c boot_os_entries)	yes
 0x80010110	main	hand osYieldThread (game/boot/boot_os.c boot_os_entries)	hand osYieldThread (game/boot/boot_os.c boot_os_entries)	yes
-0x80010450	main	registry func_80010450 (generated registry (registry_prod.c))	registry func_80010450 (generated registry (registry_prod.c))	yes
-0x800105C4	main	registry func_800105C4 (generated registry (registry_prod.c))	registry func_800105C4 (generated registry (registry_prod.c))	yes
-0x8001061C	main	registry func_8001061C (generated registry (registry_prod.c))	registry func_8001061C (generated registry (registry_prod.c))	yes
-0x80010714	main	registry func_80010714 (generated registry (registry_prod.c))	registry func_80010714 (generated registry (registry_prod.c))	yes
 0x800107E0	main	registry snd_init_engine (generated registry (registry_prod.c))	registry snd_init_engine (generated registry (registry_prod.c))	yes
 0x80010840	main	registry sndInit (generated registry (registry_prod.c))	registry sndInit (generated registry (registry_prod.c))	yes
 0x800108E0	main	registry snd_reinit (generated registry (registry_prod.c))	registry snd_reinit (generated registry (registry_prod.c))	yes
 0x800109C0	main	registry sndQuit (generated registry (registry_prod.c))	registry sndQuit (generated registry (registry_prod.c))	yes
-0x80010A00	main	registry func_80010A00 (generated registry (registry_prod.c))	registry func_80010A00 (generated registry (registry_prod.c))	yes
-0x80010A14	main	registry func_80010A14 (generated registry (registry_prod.c))	registry func_80010A14 (generated registry (registry_prod.c))	yes
 0x80010A40	main	registry hw_ai_thread (generated registry (registry_prod.c))	registry hw_ai_thread (generated registry (registry_prod.c))	yes
 0x80010C68	main	registry hw_ai_init (generated registry (registry_prod.c))	registry hw_ai_init (generated registry (registry_prod.c))	yes
 0x80010D3C	main	registry hw_ai_set_frequency (generated registry (registry_prod.c))	registry hw_ai_set_frequency (generated registry (registry_prod.c))	yes
 0x80010DD8	main	registry hw_delay_alloc (generated registry (registry_prod.c))	registry hw_delay_alloc (generated registry (registry_prod.c))	yes
-0x80010E80	main	registry func_80010E80 (generated registry (registry_prod.c))	registry func_80010E80 (generated registry (registry_prod.c))	yes
 0x80011074	main	registry hw_delay_release (generated registry (registry_prod.c))	registry hw_delay_release (generated registry (registry_prod.c))	yes
 0x800110C4	main	registry hw_delay_exit (generated registry (registry_prod.c))	registry hw_delay_exit (generated registry (registry_prod.c))	yes
 0x80011104	main	registry hw_voices_alloc (generated registry (registry_prod.c))	registry hw_voices_alloc (generated registry (registry_prod.c))	yes
@@ -248,8 +240,6 @@ addr	image	run	app	same
 0x80014A74	main	registry hwSetVolume (generated registry (registry_prod.c))	registry hwSetVolume (generated registry (registry_prod.c))	yes
 0x80014AF0	main	registry hwBreak (generated registry (registry_prod.c))	registry hwBreak (generated registry (registry_prod.c))	yes
 0x80014B3C	main	registry hwKeyOff (generated registry (registry_prod.c))	registry hwKeyOff (generated registry (registry_prod.c))	yes
-0x80014BD8	main	registry func_80014BD8 (generated registry (registry_prod.c))	registry func_80014BD8 (generated registry (registry_prod.c))	yes
-0x80014BF8	main	registry func_80014BF8 (generated registry (registry_prod.c))	registry func_80014BF8 (generated registry (registry_prod.c))	yes
 0x80014C18	main	registry hwGetPos (generated registry (registry_prod.c))	registry hwGetPos (generated registry (registry_prod.c))	yes
 0x80014C40	main	registry hwFlushStream (generated registry (registry_prod.c))	registry hwFlushStream (generated registry (registry_prod.c))	yes
 0x80014C60	main	registry hw_stream_loop_pad (generated registry (registry_prod.c))	registry hw_stream_loop_pad (generated registry (registry_prod.c))	yes
@@ -260,7 +250,6 @@ addr	image	run	app	same
 0x80014D14	main	registry func_80014D14 (generated registry (registry_prod.c))	registry func_80014D14 (generated registry (registry_prod.c))	yes
 0x80014D1C	main	registry hw_ai_halt (generated registry (registry_prod.c))	registry hw_ai_halt (generated registry (registry_prod.c))	yes
 0x80014D30	main	registry hwFrq2Pitch (generated registry (registry_prod.c))	registry hwFrq2Pitch (generated registry (registry_prod.c))	yes
-0x80014E00	main	registry func_80014E00 (generated registry (registry_prod.c))	registry func_80014E00 (generated registry (registry_prod.c))	yes
 0x80014E10	main	registry dataInitStack (generated registry (registry_prod.c))	registry dataInitStack (generated registry (registry_prod.c))	yes
 0x80014E1C	main	registry snd_pool_find (generated registry (registry_prod.c))	registry snd_pool_find (generated registry (registry_prod.c))	yes
 0x80014E64	main	registry snd_pool_find_macro (generated registry (registry_prod.c))	registry snd_pool_find_macro (generated registry (registry_prod.c))	yes
@@ -365,13 +354,11 @@ addr	image	run	app	same
 0x8001B29C	main	registry synth_fx_set_pan (generated registry (registry_prod.c))	registry synth_fx_set_pan (generated registry (registry_prod.c))	yes
 0x8001B3A0	main	registry synth_fx_set_span (generated registry (registry_prod.c))	registry synth_fx_set_span (generated registry (registry_prod.c))	yes
 0x8001B4A4	main	registry synth_fx_set_doppler (generated registry (registry_prod.c))	registry synth_fx_set_doppler (generated registry (registry_prod.c))	yes
-0x8001B5F4	main	registry func_8001B5F4 (generated registry (registry_prod.c))	registry func_8001B5F4 (generated registry (registry_prod.c))	yes
 0x8001B744	main	registry synth_fx_ctrls_copy (generated registry (registry_prod.c))	registry synth_fx_ctrls_copy (generated registry (registry_prod.c))	yes
 0x8001B7C0	main	registry synth_fx_set_volume (generated registry (registry_prod.c))	registry synth_fx_set_volume (generated registry (registry_prod.c))	yes
 0x8001B8C4	main	registry synthSendKeyOff (generated registry (registry_prod.c))	registry synthSendKeyOff (generated registry (registry_prod.c))	yes
 0x8001B9F8	main	registry synthVolume (generated registry (registry_prod.c))	registry synthVolume (generated registry (registry_prod.c))	yes
 0x8001BDB8	main	registry synthIsFadeOutActive (generated registry (registry_prod.c))	registry synthIsFadeOutActive (generated registry (registry_prod.c))	yes
-0x8001BE14	main	registry func_8001BE14 (generated registry (registry_prod.c))	registry func_8001BE14 (generated registry (registry_prod.c))	yes
 0x8001C19C	main	registry synthSetMusicVolumeType (generated registry (registry_prod.c))	registry synthSetMusicVolumeType (generated registry (registry_prod.c))	yes
 0x8001C1D8	main	registry synthInit (generated registry (registry_prod.c))	registry synthInit (generated registry (registry_prod.c))	yes
 0x8001C390	main	registry streamInit (generated registry (registry_prod.c))	registry streamInit (generated registry (registry_prod.c))	yes
@@ -414,7 +401,6 @@ addr	image	run	app	same
 0x8001F6EC	main	registry voiceFree (generated registry (registry_prod.c))	registry voiceFree (generated registry (registry_prod.c))	yes
 0x8001F7EC	main	registry voice_free_list_init (generated registry (registry_prod.c))	registry voice_free_list_init (generated registry (registry_prod.c))	yes
 0x8001F864	main	registry voiceInit (generated registry (registry_prod.c))	registry voiceInit (generated registry (registry_prod.c))	yes
-0x8001F898	main	registry func_8001F898 (generated registry (registry_prod.c))	registry func_8001F898 (generated registry (registry_prod.c))	yes
 0x8001F9D0	main	registry voiceKill (generated registry (registry_prod.c))	registry voiceKill (generated registry (registry_prod.c))	yes
 0x8001FA18	main	registry voiceKillSound (generated registry (registry_prod.c))	registry voiceKillSound (generated registry (registry_prod.c))	yes
 0x8001FAE4	main	registry synthKillAllVoices (generated registry (registry_prod.c))	registry synthKillAllVoices (generated registry (registry_prod.c))	yes
@@ -430,7 +416,6 @@ addr	image	run	app	same
 0x8002043C	main	registry sndVolume (generated registry (registry_prod.c))	registry sndVolume (generated registry (registry_prod.c))	yes
 0x80020494	main	registry sndMasterVolume (generated registry (registry_prod.c))	registry sndMasterVolume (generated registry (registry_prod.c))	yes
 0x80020518	main	registry snd_set_mono (generated registry (registry_prod.c))	registry snd_set_mono (generated registry (registry_prod.c))	yes
-0x80020558	main	registry func_80020558 (generated registry (registry_prod.c))	registry func_80020558 (generated registry (registry_prod.c))	yes
 0x80020598	main	registry snd_set_hooks (generated registry (registry_prod.c))	registry snd_set_hooks (generated registry (registry_prod.c))	yes
 0x800205E4	main	registry snd_pre_nmi (generated registry (registry_prod.c))	registry snd_pre_nmi (generated registry (registry_prod.c))	yes
 0x80020610	main	registry inpSetMidiCtrl (generated registry (registry_prod.c))	registry inpSetMidiCtrl (generated registry (registry_prod.c))	yes
@@ -524,21 +509,6 @@ addr	image	run	app	same
 0x80024988	main	registry macStart (generated registry (registry_prod.c))	registry macStart (generated registry (registry_prod.c))	yes
 0x80024BF0	main	registry salApplyMatrix (generated registry (registry_prod.c))	registry salApplyMatrix (generated registry (registry_prod.c))	yes
 0x80024C9C	main	registry salNormalizeVector (generated registry (registry_prod.c))	registry salNormalizeVector (generated registry (registry_prod.c))	yes
-0x80024FB0	main	registry func_80024FB0 (generated registry (registry_prod.c))	registry func_80024FB0 (generated registry (registry_prod.c))	yes
-0x800250AC	main	registry func_800250AC (generated registry (registry_prod.c))	registry func_800250AC (generated registry (registry_prod.c))	yes
-0x8002517C	main	registry func_8002517C (generated registry (registry_prod.c))	registry func_8002517C (generated registry (registry_prod.c))	yes
-0x800254D4	main	registry func_800254D4 (generated registry (registry_prod.c))	registry func_800254D4 (generated registry (registry_prod.c))	yes
-0x8002574C	main	registry func_8002574C (generated registry (registry_prod.c))	registry func_8002574C (generated registry (registry_prod.c))	yes
-0x80025D84	main	registry func_80025D84 (generated registry (registry_prod.c))	registry func_80025D84 (generated registry (registry_prod.c))	yes
-0x80025DC0	main	registry func_80025DC0 (generated registry (registry_prod.c))	registry func_80025DC0 (generated registry (registry_prod.c))	yes
-0x80025EB0	main	registry func_80025EB0 (generated registry (registry_prod.c))	registry func_80025EB0 (generated registry (registry_prod.c))	yes
-0x80026360	main	registry func_80026360 (generated registry (registry_prod.c))	registry func_80026360 (generated registry (registry_prod.c))	yes
-0x80026558	main	registry func_80026558 (generated registry (registry_prod.c))	registry func_80026558 (generated registry (registry_prod.c))	yes
-0x80026640	main	registry func_80026640 (generated registry (registry_prod.c))	registry func_80026640 (generated registry (registry_prod.c))	yes
-0x800268D0	main	registry func_800268D0 (generated registry (registry_prod.c))	registry func_800268D0 (generated registry (registry_prod.c))	yes
-0x800277D0	main	registry func_800277D0 (generated registry (registry_prod.c))	registry func_800277D0 (generated registry (registry_prod.c))	yes
-0x800278C4	main	registry func_800278C4 (generated registry (registry_prod.c))	registry func_800278C4 (generated registry (registry_prod.c))	yes
-0x80027B44	main	registry func_80027B44 (generated registry (registry_prod.c))	registry func_80027B44 (generated registry (registry_prod.c))	yes
 0x8002C5E0	main	registry dcache_create_dirty_range (generated registry (registry_prod.c))	registry dcache_create_dirty_range (generated registry (registry_prod.c))	yes
 0x80086A50	main	registry ui_draw_mode_set (generated registry (registry_prod.c))	registry ui_draw_mode_set (generated registry (registry_prod.c))	yes
 0x8008705C	main	registry ui_draw_flags_clear (generated registry (registry_prod.c))	registry ui_draw_flags_clear (generated registry (registry_prod.c))	yes
@@ -552,22 +522,14 @@ addr	image	run	app	same
 0x8008A46C	main	registry ui_fill_rect (generated registry (registry_prod.c))	registry ui_fill_rect (generated registry (registry_prod.c))	yes
 0x8008A644	main	registry ui_prim_depth_set (generated registry (registry_prod.c))	registry ui_prim_depth_set (generated registry (registry_prod.c))	yes
 0x8008A6A4	main	registry pak_is_disabled (generated registry (registry_prod.c))	registry pak_is_disabled (generated registry (registry_prod.c))	yes
-0x8008A6D0	main	registry sync_release_video (generated registry (registry_prod.c))	registry sync_release_video (generated registry (registry_prod.c))	yes
-0x8008A6FC	main	registry func_8008A6FC (generated registry (registry_prod.c))	registry func_8008A6FC (generated registry (registry_prod.c))	yes
 0x8008A704	main	registry pak_lock (generated registry (registry_prod.c))	registry pak_lock (generated registry (registry_prod.c))	yes
-0x8008A774	main	registry func_8008A774 (generated registry (registry_prod.c))	registry func_8008A774 (generated registry (registry_prod.c))	yes
 0x8008A77C	main	registry pak_thread_main (generated registry (registry_prod.c))	registry pak_thread_main (generated registry (registry_prod.c))	yes
-0x8008AA20	main	registry controller_rumble_thunk (generated registry (registry_prod.c))	registry controller_rumble_thunk (generated registry (registry_prod.c))	yes
 0x8008AA40	main	registry audio_thread_main (generated registry (registry_prod.c))	registry audio_thread_main (generated registry (registry_prod.c))	yes
 0x8008ABE4	main	registry dma_list_next (generated registry (registry_prod.c))	registry dma_list_next (generated registry (registry_prod.c))	yes
 0x8008AC74	main	registry dma_thread_main (generated registry (registry_prod.c))	registry dma_thread_main (generated registry (registry_prod.c))	yes
 0x8008AD04	main	registry strcmp (generated registry (registry_prod.c))	registry strcmp (generated registry (registry_prod.c))	yes
 0x8008AD48	main	hand race_load_cmp_name4 (game/race/snapfree_adapters.c)	hand race_load_cmp_name4 (game/race/snapfree_adapters.c)	yes
 0x8008AD6C	main	registry dl_tri_winding_flip (generated registry (registry_prod.c))	registry dl_tri_winding_flip (generated registry (registry_prod.c))	yes
-0x8008AE10	main	registry func_8008AE10 (generated registry (registry_prod.c))	registry func_8008AE10 (generated registry (registry_prod.c))	yes
-0x8008AE2C	main	registry func_8008AE2C (generated registry (registry_prod.c))	registry func_8008AE2C (generated registry (registry_prod.c))	yes
-0x8008AE48	main	registry func_8008AE48 (generated registry (registry_prod.c))	registry func_8008AE48 (generated registry (registry_prod.c))	yes
-0x8008AE64	main	registry func_8008AE64 (generated registry (registry_prod.c))	registry func_8008AE64 (generated registry (registry_prod.c))	yes
 0x8008AE8C	main	registry scene_node_hide (generated registry (registry_prod.c))	registry scene_node_hide (generated registry (registry_prod.c))	yes
 0x8008B000	main	registry model_part_set (generated registry (registry_prod.c))	registry model_part_set (generated registry (registry_prod.c))	yes
 0x8008B0D8	main	registry scene_node_show (generated registry (registry_prod.c))	registry scene_node_show (generated registry (registry_prod.c))	yes
@@ -577,7 +539,6 @@ addr	image	run	app	same
 0x8008B32C	main	registry mat3_scale (generated registry (registry_prod.c))	registry mat3_scale (generated registry (registry_prod.c))	yes
 0x8008B3A0	main	registry scene_node_matrix_get (generated registry (registry_prod.c))	registry scene_node_matrix_get (generated registry (registry_prod.c))	yes
 0x8008B3C8	main	hand vec3_length (game/runtime/hand_adapters.c (built-ins))	hand vec3_length (game/runtime/hand_adapters.c (built-ins))	yes
-0x8008B3F4	main	registry func_8008B3F4 (generated registry (registry_prod.c))	registry func_8008B3F4 (generated registry (registry_prod.c))	yes
 0x8008B424	main	registry vec3_inv_len (generated registry (registry_prod.c))	registry vec3_inv_len (generated registry (registry_prod.c))	yes
 0x8008B474	main	registry vector_copy_scale (generated registry (registry_prod.c))	registry vector_copy_scale (generated registry (registry_prod.c))	yes
 0x8008B4C4	main	registry vector_normalize_length (generated registry (registry_prod.c))	registry vector_normalize_length (generated registry (registry_prod.c))	yes
@@ -597,9 +558,6 @@ addr	image	run	app	same
 0x8008C768	main	registry atan2f (generated registry (registry_prod.c))	registry atan2f (generated registry (registry_prod.c))	yes
 0x8008C874	main	registry func_8008C874 (generated registry (registry_prod.c))	registry func_8008C874 (generated registry (registry_prod.c))	yes
 0x8008C884	main	hand rf_car_quad (game/race/raceframe_adapters.c)	hand rf_car_quad (game/race/raceframe_adapters.c)	yes
-0x8008D084	main	registry func_8008D084 (generated registry (registry_prod.c))	registry func_8008D084 (generated registry (registry_prod.c))	yes
-0x8008D098	main	registry func_8008D098 (generated registry (registry_prod.c))	registry func_8008D098 (generated registry (registry_prod.c))	yes
-0x8008D0B0	main	registry func_8008D0B0 (generated registry (registry_prod.c))	registry func_8008D0B0 (generated registry (registry_prod.c))	yes
 0x8008D0C0	main	registry poly_record_free (generated registry (registry_prod.c))	registry poly_record_free (generated registry (registry_prod.c))	yes
 0x8008D120	main	registry entity_process_main (generated registry (registry_prod.c))	registry entity_process_main (generated registry (registry_prod.c))	yes
 0x8008D6B0	main	registry math_utility (generated registry (registry_prod.c))	registry math_utility (generated registry (registry_prod.c))	yes
@@ -609,7 +567,6 @@ addr	image	run	app	same
 0x8008D8D8	main	registry visual_part_show_set (generated registry (registry_prod.c))	registry visual_part_show_set (generated registry (registry_prod.c))	yes
 0x8008D93C	main	registry anim_state_update (generated registry (registry_prod.c))	registry anim_state_update (generated registry (registry_prod.c))	yes
 0x8008E06C	main	registry scene_node_color_set (generated registry (registry_prod.c))	registry scene_node_color_set (generated registry (registry_prod.c))	yes
-0x8008E098	main	registry func_8008E098 (generated registry (registry_prod.c))	registry func_8008E098 (generated registry (registry_prod.c))	yes
 0x8008E0B8	main	registry vec3_normalize (generated registry (registry_prod.c))	registry vec3_normalize (generated registry (registry_prod.c))	yes
 0x8008E144	main	registry scene_node_last_sibling (generated registry (registry_prod.c))	registry scene_node_last_sibling (generated registry (registry_prod.c))	yes
 0x8008E19C	main	registry scene_node_link (generated registry (registry_prod.c))	registry scene_node_link (generated registry (registry_prod.c))	yes
@@ -618,7 +575,6 @@ addr	image	run	app	same
 0x8008E3C0	main	registry obj_pool_alloc (generated registry (registry_prod.c))	registry obj_pool_alloc (generated registry (registry_prod.c))	yes
 0x8008E408	main	registry car_wheel_fx_spawn (generated registry (registry_prod.c))	registry car_wheel_fx_spawn (generated registry (registry_prod.c))	yes
 0x8008EA10	main	hand crash_effect_spawn (game/crash/crash10_adapters.c)	hand crash_effect_spawn (game/crash/crash10_adapters.c)	yes
-0x8008FFB8	main	registry func_8008FFB8 (generated registry (registry_prod.c))	registry func_8008FFB8 (generated registry (registry_prod.c))	yes
 0x8008FFD0	main	registry scene_node_find_prev (generated registry (registry_prod.c))	registry scene_node_find_prev (generated registry (registry_prod.c))	yes
 0x8009002C	main	registry scene_node_find_parent (generated registry (registry_prod.c))	registry scene_node_find_parent (generated registry (registry_prod.c))	yes
 0x80090088	main	registry scene_node_free (generated registry (registry_prod.c))	registry scene_node_free (generated registry (registry_prod.c))	yes
@@ -634,11 +590,8 @@ addr	image	run	app	same
 0x80090F44	main	registry mat3_rotate_x (generated registry (registry_prod.c))	registry mat3_rotate_x (generated registry (registry_prod.c))	yes
 0x80090FEC	main	registry entity_update_callback (generated registry (registry_prod.c))	registry entity_update_callback (generated registry (registry_prod.c))	yes
 0x80091874	main	registry entity_anim_texture (generated registry (registry_prod.c))	registry entity_anim_texture (generated registry (registry_prod.c))	yes
-0x80091AF0	main	registry func_80091AF0 (generated registry (registry_prod.c))	registry func_80091AF0 (generated registry (registry_prod.c))	yes
-0x80091AF8	main	registry func_80091AF8 (generated registry (registry_prod.c))	registry func_80091AF8 (generated registry (registry_prod.c))	yes
 0x80091B00	main	registry snd_cmd_alloc (generated registry (registry_prod.c))	registry snd_cmd_alloc (generated registry (registry_prod.c))	yes
 0x80091BA8	main	registry snd_handle_lookup (generated registry (registry_prod.c))	registry snd_handle_lookup (generated registry (registry_prod.c))	yes
-0x80091BFC	main	registry func_80091BFC (generated registry (registry_prod.c))	registry func_80091BFC (generated registry (registry_prod.c))	yes
 0x80091C04	main	registry snd_free (generated registry (registry_prod.c))	registry snd_free (generated registry (registry_prod.c))	yes
 0x80091CA4	main	registry snd_params_set (generated registry (registry_prod.c))	registry snd_params_set (generated registry (registry_prod.c))	yes
 0x80091E5C	main	registry snd_volume_set (generated registry (registry_prod.c))	registry snd_volume_set (generated registry (registry_prod.c))	yes
@@ -651,27 +604,22 @@ addr	image	run	app	same
 0x800924F4	main	registry car_visuals_update (generated registry (registry_prod.c))	registry car_visuals_update (generated registry (registry_prod.c))	yes
 0x80092B80	main	registry func_80092B80 (generated registry (registry_prod.c))	registry func_80092B80 (generated registry (registry_prod.c))	yes
 0x80092BC8	main	registry func_80092BC8 (generated registry (registry_prod.c))	registry func_80092BC8 (generated registry (registry_prod.c))	yes
-0x80092BF4	main	registry func_80092BF4 (generated registry (registry_prod.c))	registry func_80092BF4 (generated registry (registry_prod.c))	yes
 0x80092C58	main	registry bsearch (generated registry (registry_prod.c))	registry bsearch (generated registry (registry_prod.c))	yes
 0x80092D80	main	registry func_80092D80 (generated registry (registry_prod.c))	registry func_80092D80 (generated registry (registry_prod.c))	yes
 0x80092DCC	main	registry strncpy (generated registry (registry_prod.c))	registry strncpy (generated registry (registry_prod.c))	yes
 0x80092E2C	main	registry string_copy_format (generated registry (registry_prod.c))	registry string_copy_format (generated registry (registry_prod.c))	yes
 0x80092FE0	main	registry car_parts_color_set (generated registry (registry_prod.c))	registry car_parts_color_set (generated registry (registry_prod.c))	yes
-0x8009309C	main	registry func_8009309C (generated registry (registry_prod.c))	registry func_8009309C (generated registry (registry_prod.c))	yes
 0x800930A4	main	registry entity_tick_main (generated registry (registry_prod.c))	registry entity_tick_main (generated registry (registry_prod.c))	yes
 0x80093B20	main	registry car_draw_cb (generated registry (registry_prod.c))	registry car_draw_cb (generated registry (registry_prod.c))	yes
 0x800947F0	main	registry text_pulse_update (generated registry (registry_prod.c))	registry text_pulse_update (generated registry (registry_prod.c))	yes
 0x80094888	main	registry audio_channel_setup (generated registry (registry_prod.c))	registry audio_channel_setup (generated registry (registry_prod.c))	yes
 0x800949D4	main	registry ghost_ref_replace (generated registry (registry_prod.c))	registry ghost_ref_replace (generated registry (registry_prod.c))	yes
-0x80094A44	main	registry func_80094A44 (generated registry (registry_prod.c))	registry func_80094A44 (generated registry (registry_prod.c))	yes
-0x80094A4C	main	registry func_80094A4C (generated registry (registry_prod.c))	registry func_80094A4C (generated registry (registry_prod.c))	yes
 0x80094A54	main	registry audio_channel_priority (generated registry (registry_prod.c))	registry audio_channel_priority (generated registry (registry_prod.c))	yes
 0x80094C28	main	registry ghost_entries_drop (generated registry (registry_prod.c))	registry ghost_entries_drop (generated registry (registry_prod.c))	yes
 0x80094D20	main	registry Input_SetPadEnabledFlag (generated registry (registry_prod.c))	registry Input_SetPadEnabledFlag (generated registry (registry_prod.c))	yes
 0x80094D68	main	registry Input_SetPadSecondaryFlag (generated registry (registry_prod.c))	registry Input_SetPadSecondaryFlag (generated registry (registry_prod.c))	yes
 0x80094DB0	main	registry input_status_update (generated registry (registry_prod.c))	registry input_status_update (generated registry (registry_prod.c))	yes
 0x80094E00	main	registry Input_SetAnalogBounds (generated registry (registry_prod.c))	registry Input_SetAnalogBounds (generated registry (registry_prod.c))	yes
-0x80094E88	main	registry Input_InitPadHandlers (generated registry (registry_prod.c))	registry Input_InitPadHandlers (generated registry (registry_prod.c))	yes
 0x80094EC8	main	registry UpdateBlit (generated registry (registry_prod.c))	registry UpdateBlit (generated registry (registry_prod.c))	yes
 0x80094F88	main	registry input_new_data_wrapper (generated registry (registry_prod.c))	registry input_new_data_wrapper (generated registry (registry_prod.c))	yes
 0x80094FC4	main	registry pak_state_byte6_get (generated registry (registry_prod.c))	registry pak_state_byte6_get (generated registry (registry_prod.c))	yes
@@ -679,38 +627,25 @@ addr	image	run	app	same
 0x8009508C	main	hand race_load_cmp_name (game/race/snapfree_adapters.c)	hand race_load_cmp_name (game/race/snapfree_adapters.c)	yes
 0x800950AC	main	registry strncmp (generated registry (registry_prod.c))	registry strncmp (generated registry (registry_prod.c))	yes
 0x80095120	main	registry validate_and_call (generated registry (registry_prod.c))	registry validate_and_call (generated registry (registry_prod.c))	yes
-0x80095154	main	registry sound_volume_helper (generated registry (registry_prod.c))	registry sound_volume_helper (generated registry (registry_prod.c))	yes
-0x80095198	main	registry func_80095198 (generated registry (registry_prod.c))	registry func_80095198 (generated registry (registry_prod.c))	yes
 0x800951E0	main	registry sound_position_update (generated registry (registry_prod.c))	registry sound_position_update (generated registry (registry_prod.c))	yes
 0x8009539C	main	registry snd_priority_cmp (generated registry (registry_prod.c))	registry snd_priority_cmp (generated registry (registry_prod.c))	yes
-0x800953B4	main	registry func_800953B4 (generated registry (registry_prod.c))	registry func_800953B4 (generated registry (registry_prod.c))	yes
-0x800953BC	main	registry func_800953BC (generated registry (registry_prod.c))	registry func_800953BC (generated registry (registry_prod.c))	yes
-0x800953C4	main	registry func_800953C4 (generated registry (registry_prod.c))	registry func_800953C4 (generated registry (registry_prod.c))	yes
 0x800953CC	main	registry audio_fade_control (generated registry (registry_prod.c))	registry audio_fade_control (generated registry (registry_prod.c))	yes
-0x800954A0	main	registry func_800954A0 (generated registry (registry_prod.c))	registry func_800954A0 (generated registry (registry_prod.c))	yes
 0x800954A8	main	registry gfx_setup_e700 (generated registry (registry_prod.c))	registry gfx_setup_e700 (generated registry (registry_prod.c))	yes
 0x80095528	main	registry music_track_control (generated registry (registry_prod.c))	registry music_track_control (generated registry (registry_prod.c))	yes
 0x800956BC	main	registry voice_req_find (generated registry (registry_prod.c))	registry voice_req_find (generated registry (registry_prod.c))	yes
 0x8009570C	main	registry audio_bus_route (generated registry (registry_prod.c))	registry audio_bus_route (generated registry (registry_prod.c))	yes
-0x800957F8	main	registry func_800957F8 (generated registry (registry_prod.c))	registry func_800957F8 (generated registry (registry_prod.c))	yes
 0x80095800	main	registry audio_effect_setup (generated registry (registry_prod.c))	registry audio_effect_setup (generated registry (registry_prod.c))	yes
 0x800958B8	main	registry voices_stop_all (generated registry (registry_prod.c))	registry voices_stop_all (generated registry (registry_prod.c))	yes
-0x8009591C	main	registry func_8009591C (generated registry (registry_prod.c))	registry func_8009591C (generated registry (registry_prod.c))	yes
 0x80095924	main	registry audio_timing_sync (generated registry (registry_prod.c))	registry audio_timing_sync (generated registry (registry_prod.c))	yes
 0x800959DC	main	registry audio_pitch_adjust (generated registry (registry_prod.c))	registry audio_pitch_adjust (generated registry (registry_prod.c))	yes
 0x80095A24	main	registry sound_priority_set (generated registry (registry_prod.c))	registry sound_priority_set (generated registry (registry_prod.c))	yes
 0x80095B10	main	registry audio_stream_control (generated registry (registry_prod.c))	registry audio_stream_control (generated registry (registry_prod.c))	yes
 0x80095BFC	main	registry audio_buffer_manage (generated registry (registry_prod.c))	registry audio_buffer_manage (generated registry (registry_prod.c))	yes
-0x80095CE8	main	registry func_80095CE8 (generated registry (registry_prod.c))	registry func_80095CE8 (generated registry (registry_prod.c))	yes
-0x80095CF4	main	registry func_80095CF4 (generated registry (registry_prod.c))	registry func_80095CF4 (generated registry (registry_prod.c))	yes
-0x80095CFC	main	registry func_80095CFC (generated registry (registry_prod.c))	registry func_80095CFC (generated registry (registry_prod.c))	yes
 0x80095D04	main	registry audio_state_save (generated registry (registry_prod.c))	registry audio_state_save (generated registry (registry_prod.c))	yes
-0x80095EB8	main	registry func_80095EB8 (generated registry (registry_prod.c))	registry func_80095EB8 (generated registry (registry_prod.c))	yes
 0x80095EC0	main	registry heap_poison (generated registry (registry_prod.c))	registry heap_poison (generated registry (registry_prod.c))	yes
 0x80095EF4	main	registry heap_block_find (generated registry (registry_prod.c))	registry heap_block_find (generated registry (registry_prod.c))	yes
 0x80095F8C	main	registry heap_find (generated registry (registry_prod.c))	registry heap_find (generated registry (registry_prod.c))	yes
 0x80095FD8	main	registry heap_free (generated registry (registry_prod.c))	registry heap_free (generated registry (registry_prod.c))	yes
-0x800960CC	main	registry func_800960CC (generated registry (registry_prod.c))	registry func_800960CC (generated registry (registry_prod.c))	yes
 0x800960D4	main	registry heap_free_locked (generated registry (registry_prod.c))	registry heap_free_locked (generated registry (registry_prod.c))	yes
 0x80096130	main	hand res_slot_release (game/race/snapfree_adapters.c)	hand res_slot_release (game/race/snapfree_adapters.c)	yes
 0x80096238	main	registry music_stop (generated registry (registry_prod.c))	registry music_stop (generated registry (registry_prod.c))	yes
@@ -728,54 +663,32 @@ addr	image	run	app	same
 0x80096BBC	main	registry res_chunks_rebase (generated registry (registry_prod.c))	registry res_chunks_rebase (generated registry (registry_prod.c))	yes
 0x80096C28	main	registry res_chunks_init (generated registry (registry_prod.c))	registry res_chunks_init (generated registry (registry_prod.c))	yes
 0x80096CA8	main	registry res_slot_fixup (generated registry (registry_prod.c))	registry res_slot_fixup (generated registry (registry_prod.c))	yes
-0x8009715C	main	registry func_8009715C (generated registry (registry_prod.c))	registry func_8009715C (generated registry (registry_prod.c))	yes
 0x80097164	main	registry res_load (generated registry (registry_prod.c))	registry res_load (generated registry (registry_prod.c))	yes
-0x800972BC	main	registry func_800972BC (generated registry (registry_prod.c))	registry func_800972BC (generated registry (registry_prod.c))	yes
 0x800972C4	main	registry res_slot_type_init (generated registry (registry_prod.c))	registry res_slot_type_init (generated registry (registry_prod.c))	yes
 0x8009731C	main	registry heap_block_size (generated registry (registry_prod.c))	registry heap_block_size (generated registry (registry_prod.c))	yes
 0x80097384	main	registry heap_block_alloc (generated registry (registry_prod.c))	registry heap_block_alloc (generated registry (registry_prod.c))	yes
-0x80097468	main	registry func_80097468 (generated registry (registry_prod.c))	registry func_80097468 (generated registry (registry_prod.c))	yes
 0x80097470	main	registry heap_alloc (generated registry (registry_prod.c))	registry heap_alloc (generated registry (registry_prod.c))	yes
 0x800974EC	main	registry heap_alloc_clear (generated registry (registry_prod.c))	registry heap_alloc_clear (generated registry (registry_prod.c))	yes
-0x8009768C	main	registry func_8009768C (generated registry (registry_prod.c))	registry func_8009768C (generated registry (registry_prod.c))	yes
 0x80097694	main	registry res_slot_find (generated registry (registry_prod.c))	registry res_slot_find (generated registry (registry_prod.c))	yes
 0x80097798	main	hand res_request (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand res_request (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
 0x800979A0	main	registry music_start (generated registry (registry_prod.c))	registry music_start (generated registry (registry_prod.c))	yes
-0x80097AC4	main	registry func_80097AC4 (generated registry (registry_prod.c))	registry func_80097AC4 (generated registry (registry_prod.c))	yes
-0x80097ACC	main	registry func_80097ACC (generated registry (registry_prod.c))	registry func_80097ACC (generated registry (registry_prod.c))	yes
-0x80097AD4	main	registry func_80097AD4 (generated registry (registry_prod.c))	registry func_80097AD4 (generated registry (registry_prod.c))	yes
-0x80097ADC	main	registry func_80097ADC (generated registry (registry_prod.c))	registry func_80097ADC (generated registry (registry_prod.c))	yes
-0x80097AE4	main	registry func_80097AE4 (generated registry (registry_prod.c))	registry func_80097AE4 (generated registry (registry_prod.c))	yes
-0x80097AEC	main	registry func_80097AEC (generated registry (registry_prod.c))	registry func_80097AEC (generated registry (registry_prod.c))	yes
-0x80097AF4	main	registry func_80097AF4 (generated registry (registry_prod.c))	registry func_80097AF4 (generated registry (registry_prod.c))	yes
 0x80097AFC	main	registry snd_voice_start (generated registry (registry_prod.c))	registry snd_voice_start (generated registry (registry_prod.c))	yes
-0x80097C98	main	registry func_80097C98 (generated registry (registry_prod.c))	registry func_80097C98 (generated registry (registry_prod.c))	yes
 0x80097CA0	main	registry camera_transform (generated registry (registry_prod.c))	registry camera_transform (generated registry (registry_prod.c))	yes
-0x80098554	main	registry resource_process_thunk (generated registry (registry_prod.c))	registry resource_process_thunk (generated registry (registry_prod.c))	yes
 0x80098574	main	registry tree_walk (generated registry (registry_prod.c))	registry tree_walk (generated registry (registry_prod.c))	yes
-0x800985F4	main	registry param_reshuffle_wrapper (generated registry (registry_prod.c))	registry param_reshuffle_wrapper (generated registry (registry_prod.c))	yes
 0x80098620	main	registry tree_insert (generated registry (registry_prod.c))	registry tree_insert (generated registry (registry_prod.c))	yes
-0x800986B0	main	registry pointer_offset8_call (generated registry (registry_prod.c))	registry pointer_offset8_call (generated registry (registry_prod.c))	yes
-0x800986D4	main	registry func_800986D4 (generated registry (registry_prod.c))	registry func_800986D4 (generated registry (registry_prod.c))	yes
-0x800986DC	main	registry func_800986DC (generated registry (registry_prod.c))	registry func_800986DC (generated registry (registry_prod.c))	yes
 0x80098710	main	registry snd_priority_calc (generated registry (registry_prod.c))	registry snd_priority_calc (generated registry (registry_prod.c))	yes
 0x800987E8	main	registry voice_is_active (generated registry (registry_prod.c))	registry voice_is_active (generated registry (registry_prod.c))	yes
-0x80098860	main	registry func_80098860 (generated registry (registry_prod.c))	registry func_80098860 (generated registry (registry_prod.c))	yes
-0x8009886C	main	registry func_8009886C (generated registry (registry_prod.c))	registry func_8009886C (generated registry (registry_prod.c))	yes
 0x80098874	main	registry entity_flag_check (generated registry (registry_prod.c))	registry entity_flag_check (generated registry (registry_prod.c))	yes
 0x800988D8	main	registry sound_emitter_schedule (generated registry (registry_prod.c))	registry sound_emitter_schedule (generated registry (registry_prod.c))	yes
 0x80098A54	main	hand vec3_normalize_safe (game/runtime/hand_adapters.c (built-ins))	hand vec3_normalize_safe (game/runtime/hand_adapters.c (built-ins))	yes
-0x80098ADC	main	registry func_80098ADC (generated registry (registry_prod.c))	registry func_80098ADC (generated registry (registry_prod.c))	yes
 0x80098AE4	main	registry engine_sound_sync (generated registry (registry_prod.c))	registry engine_sound_sync (generated registry (registry_prod.c))	yes
 0x80098FB8	main	registry sound_frame_update (generated registry (registry_prod.c))	registry sound_frame_update (generated registry (registry_prod.c))	yes
 0x800992AC	main	registry sound_cmd_thread (generated registry (registry_prod.c))	registry sound_cmd_thread (generated registry (registry_prod.c))	yes
 0x80099B30	main	registry tex_tlut_load (generated registry (registry_prod.c))	registry tex_tlut_load (generated registry (registry_prod.c))	yes
 0x80099BFC	main	registry render_display_list (generated registry (registry_prod.c))	registry render_display_list (generated registry (registry_prod.c))	yes
 0x8009C3F8	main	registry asin_acos_kernel (generated registry (registry_prod.c))	registry asin_acos_kernel (generated registry (registry_prod.c))	yes
-0x8009C5BC	main	registry camera_update_c (generated registry (registry_prod.c))	registry camera_update_c (generated registry (registry_prod.c))	yes
 0x8009C5E0	main	registry camera_update_d (generated registry (registry_prod.c))	registry camera_update_d (generated registry (registry_prod.c))	yes
 0x8009C8F0	main	registry track_geometry_process (generated registry (registry_prod.c))	registry track_geometry_process (generated registry (registry_prod.c))	yes
-0x8009D444	main	registry func_8009D444 (generated registry (registry_prod.c))	registry func_8009D444 (generated registry (registry_prod.c))	yes
 0x8009D45C	main	registry scene_mtx_instance (generated registry (registry_prod.c))	registry scene_mtx_instance (generated registry (registry_prod.c))	yes
 0x8009D708	main	registry scene_mtx_far (generated registry (registry_prod.c))	registry scene_mtx_far (generated registry (registry_prod.c))	yes
 0x8009D99C	main	registry scene_mtx_axes (generated registry (registry_prod.c))	registry scene_mtx_axes (generated registry (registry_prod.c))	yes
@@ -787,25 +700,18 @@ addr	image	run	app	same
 0x8009E9D8	main	registry billboard_yaw_mtx (generated registry (registry_prod.c))	registry billboard_yaw_mtx (generated registry (registry_prod.c))	yes
 0x8009EA68	main	registry mat3_rotate_z (generated registry (registry_prod.c))	registry mat3_rotate_z (generated registry (registry_prod.c))	yes
 0x8009EB10	main	registry gfx_setup_fc (generated registry (registry_prod.c))	registry gfx_setup_fc (generated registry (registry_prod.c))	yes
-0x8009EBB8	main	registry func_8009EBB8 (generated registry (registry_prod.c))	registry func_8009EBB8 (generated registry (registry_prod.c))	yes
 0x8009EBC0	main	hand trk_scenery_cull (game/render/render_adapters.c)	hand trk_scenery_cull (game/render/render_adapters.c)	yes
 0x8009F058	main	registry render_view (generated registry (registry_prod.c))	registry render_view (generated registry (registry_prod.c))	yes
 0x800A04C4	main	registry ui_frame_draw (generated registry (registry_prod.c))	registry ui_frame_draw (generated registry (registry_prod.c))	yes
-0x800A0F64	main	registry func_800A0F64 (generated registry (registry_prod.c))	registry func_800A0F64 (generated registry (registry_prod.c))	yes
-0x800A0F6C	main	registry MP_TargetSpeed (generated registry (registry_prod.c))	registry MP_TargetSpeed (generated registry (registry_prod.c))	yes
 0x800A0FDC	main	registry heap_alloc_at (generated registry (registry_prod.c))	registry heap_alloc_at (generated registry (registry_prod.c))	yes
 0x800A11E4	main	registry game_load_overlay (generated registry (registry_prod.c))	registry game_load_overlay (generated registry (registry_prod.c))	yes
 0x800A1244	main	registry overlay_b_load (generated registry (registry_prod.c))	registry overlay_b_load (generated registry (registry_prod.c))	yes
-0x800A12CC	main	registry assign_default_paths (generated registry (registry_prod.c))	registry assign_default_paths (generated registry (registry_prod.c))	yes
 0x800A133C	main	registry sync_maxpath_to_checkpoint (generated registry (registry_prod.c))	registry sync_maxpath_to_checkpoint (generated registry (registry_prod.c))	yes
-0x800A13C4	main	registry func_800A13C4 (generated registry (registry_prod.c))	registry func_800A13C4 (generated registry (registry_prod.c))	yes
 0x800A13E8	main	registry rumble_init_all (generated registry (registry_prod.c))	registry rumble_init_all (generated registry (registry_prod.c))	yes
-0x800A14FC	main	registry func_800A14FC (generated registry (registry_prod.c))	registry func_800A14FC (generated registry (registry_prod.c))	yes
 0x800A150C	main	registry pak_str_encode (generated registry (registry_prod.c))	registry pak_str_encode (generated registry (registry_prod.c))	yes
 0x800A1644	main	registry pak_str_decode (generated registry (registry_prod.c))	registry pak_str_decode (generated registry (registry_prod.c))	yes
 0x800A1910	main	registry memcmp (generated registry (registry_prod.c))	registry memcmp (generated registry (registry_prod.c))	yes
 0x800A1A3C	main	registry pak_enabled_get (generated registry (registry_prod.c))	registry pak_enabled_get (generated registry (registry_prod.c))	yes
-0x800A1A60	main	registry func_800A1A60 (generated registry (registry_prod.c))	registry func_800A1A60 (generated registry (registry_prod.c))	yes
 0x800A1BB4	main	registry pak_port_dirty_refresh (generated registry (registry_prod.c))	registry pak_port_dirty_refresh (generated registry (registry_prod.c))	yes
 0x800A1C6C	main	hand pak_dirty_next (game/frontend/playthru_adapters.c)	hand pak_dirty_next (game/frontend/playthru_adapters.c)	yes
 0x800A1DD4	main	hand pak_dirty_mark (game/frontend/playthru_adapters.c)	hand pak_dirty_mark (game/frontend/playthru_adapters.c)	yes
@@ -815,100 +721,66 @@ addr	image	run	app	same
 0x800A2378	main	hand pak_note_flush_locked (game/frontend/playthru_adapters.c)	hand pak_note_flush_locked (game/frontend/playthru_adapters.c)	yes
 0x800A2504	main	registry pak_note_mark_dirty (generated registry (registry_prod.c))	registry pak_note_mark_dirty (generated registry (registry_prod.c))	yes
 0x800A25C0	main	registry pak_note_image_free (generated registry (registry_prod.c))	registry pak_note_image_free (generated registry (registry_prod.c))	yes
-0x800A2670	main	registry func_800A2670 (generated registry (registry_prod.c))	registry func_800A2670 (generated registry (registry_prod.c))	yes
-0x800A2678	main	registry func_800A2678 (generated registry (registry_prod.c))	registry func_800A2678 (generated registry (registry_prod.c))	yes
 0x800A2680	main	registry pak_note_delete (generated registry (registry_prod.c))	registry pak_note_delete (generated registry (registry_prod.c))	yes
 0x800A2990	main	registry pak_note_load (generated registry (registry_prod.c))	registry pak_note_load (generated registry (registry_prod.c))	yes
-0x800A2CE4	main	registry set_catchup_800A2CE4 (generated registry (registry_prod.c))	registry set_catchup_800A2CE4 (generated registry (registry_prod.c))	yes
 0x800A2D0C	main	registry pak_note_link (generated registry (registry_prod.c))	registry pak_note_link (generated registry (registry_prod.c))	yes
-0x800A2D44	main	registry func_800A2D44 (generated registry (registry_prod.c))	registry func_800A2D44 (generated registry (registry_prod.c))	yes
 0x800A2D4C	main	hand pak_note_open (game/frontend/playthru_adapters.c)	hand pak_note_open (game/frontend/playthru_adapters.c)	yes
 0x800A3424	main	registry pak_file_active_set (generated registry (registry_prod.c))	registry pak_file_active_set (generated registry (registry_prod.c))	yes
 0x800A3508	main	registry pak_bytes_to_pages (generated registry (registry_prod.c))	registry pak_bytes_to_pages (generated registry (registry_prod.c))	yes
 0x800A3518	main	registry pak_free_notes_count (generated registry (registry_prod.c))	registry pak_free_notes_count (generated registry (registry_prod.c))	yes
-0x800A3598	main	registry func_800A3598 (generated registry (registry_prod.c))	registry func_800A3598 (generated registry (registry_prod.c))	yes
 0x800A35BC	main	registry pak_free_pages (generated registry (registry_prod.c))	registry pak_free_pages (generated registry (registry_prod.c))	yes
-0x800A35EC	main	registry func_800A35EC (generated registry (registry_prod.c))	registry func_800A35EC (generated registry (registry_prod.c))	yes
 0x800A35F8	main	registry pak_state_byte5_get (generated registry (registry_prod.c))	registry pak_state_byte5_get (generated registry (registry_prod.c))	yes
 0x800A361C	main	registry pak_present_get (generated registry (registry_prod.c))	registry pak_present_get (generated registry (registry_prod.c))	yes
 0x800A3640	main	registry pak_notes_close_all (generated registry (registry_prod.c))	registry pak_notes_close_all (generated registry (registry_prod.c))	yes
-0x800A370C	main	registry func_800A370C (generated registry (registry_prod.c))	registry func_800A370C (generated registry (registry_prod.c))	yes
-0x800A371C	main	registry func_800A371C (generated registry (registry_prod.c))	registry func_800A371C (generated registry (registry_prod.c))	yes
 0x800A3724	main	registry pak_state_reset (generated registry (registry_prod.c))	registry pak_state_reset (generated registry (registry_prod.c))	yes
 0x800A377C	main	registry pak_poll (generated registry (registry_prod.c))	registry pak_poll (generated registry (registry_prod.c))	yes
 0x800A43FC	main	registry pak_insert_poll (generated registry (registry_prod.c))	registry pak_insert_poll (generated registry (registry_prod.c))	yes
-0x800A44D0	main	registry func_800A44D0 (generated registry (registry_prod.c))	registry func_800A44D0 (generated registry (registry_prod.c))	yes
-0x800A44DC	main	registry func_800A44DC (generated registry (registry_prod.c))	registry func_800A44DC (generated registry (registry_prod.c))	yes
-0x800A44E8	main	registry func_800A44E8 (generated registry (registry_prod.c))	registry func_800A44E8 (generated registry (registry_prod.c))	yes
 0x800A4508	main	registry pak_system_init (generated registry (registry_prod.c))	registry pak_system_init (generated registry (registry_prod.c))	yes
 0x800A464C	main	registry strstr (generated registry (registry_prod.c))	registry strstr (generated registry (registry_prod.c))	yes
-0x800A46CC	main	registry func_800A46CC (generated registry (registry_prod.c))	registry func_800A46CC (generated registry (registry_prod.c))	yes
 0x800A473C	main	registry strcpy (generated registry (registry_prod.c))	registry strcpy (generated registry (registry_prod.c))	yes
 0x800A4770	main	registry strcat (generated registry (registry_prod.c))	registry strcat (generated registry (registry_prod.c))	yes
 0x800A47C0	main	registry memmove (generated registry (registry_prod.c))	registry memmove (generated registry (registry_prod.c))	yes
-0x800A48BC	main	registry func_800A48BC (generated registry (registry_prod.c))	registry func_800A48BC (generated registry (registry_prod.c))	yes
 0x800A48C8	main	registry ui_dl_end (generated registry (registry_prod.c))	registry ui_dl_end (generated registry (registry_prod.c))	yes
 0x800A4934	main	registry ui_dl_begin (generated registry (registry_prod.c))	registry ui_dl_begin (generated registry (registry_prod.c))	yes
 0x800A4AC4	main	registry res_release_by_owner (generated registry (registry_prod.c))	registry res_release_by_owner (generated registry (registry_prod.c))	yes
-0x800A4B40	main	registry func_800A4B40 (generated registry (registry_prod.c))	registry func_800A4B40 (generated registry (registry_prod.c))	yes
-0x800A4B48	main	registry resource_update_global (generated registry (registry_prod.c))	registry resource_update_global (generated registry (registry_prod.c))	yes
 0x800A4B6C	main	registry voices_shutdown (generated registry (registry_prod.c))	registry voices_shutdown (generated registry (registry_prod.c))	yes
 0x800A4C54	main	registry audio_shutdown (generated registry (registry_prod.c))	registry audio_shutdown (generated registry (registry_prod.c))	yes
-0x800A4CA8	main	registry func_800A4CA8 (generated registry (registry_prod.c))	registry func_800A4CA8 (generated registry (registry_prod.c))	yes
 0x800A4CB8	main	registry voices_init (generated registry (registry_prod.c))	registry voices_init (generated registry (registry_prod.c))	yes
-0x800A4E50	main	registry func_800A4E50 (generated registry (registry_prod.c))	registry func_800A4E50 (generated registry (registry_prod.c))	yes
 0x800A4E58	main	registry lang_text_parse (generated registry (registry_prod.c))	registry lang_text_parse (generated registry (registry_prod.c))	yes
-0x800A5014	main	registry func_800A5014 (generated registry (registry_prod.c))	registry func_800A5014 (generated registry (registry_prod.c))	yes
 0x800A501C	main	registry lang_res_swap (generated registry (registry_prod.c))	registry lang_res_swap (generated registry (registry_prod.c))	yes
 0x800A510C	main	registry lang_update (generated registry (registry_prod.c))	registry lang_update (generated registry (registry_prod.c))	yes
 0x800A5158	main	registry lang_init (generated registry (registry_prod.c))	registry lang_init (generated registry (registry_prod.c))	yes
-0x800A51D8	main	registry func_800A51D8 (generated registry (registry_prod.c))	registry func_800A51D8 (generated registry (registry_prod.c))	yes
 0x800A51E0	main	registry heap_compact (generated registry (registry_prod.c))	registry heap_compact (generated registry (registry_prod.c))	yes
 0x800A5488	main	registry hud_obj_pool_init (generated registry (registry_prod.c))	registry hud_obj_pool_init (generated registry (registry_prod.c))	yes
-0x800A54FC	main	registry func_800A54FC (generated registry (registry_prod.c))	registry func_800A54FC (generated registry (registry_prod.c))	yes
-0x800A5518	main	registry func_800A5518 (generated registry (registry_prod.c))	registry func_800A5518 (generated registry (registry_prod.c))	yes
-0x800A553C	main	registry func_800A553C (generated registry (registry_prod.c))	registry func_800A553C (generated registry (registry_prod.c))	yes
 0x800A5560	main	registry func_800A5560 (generated registry (registry_prod.c))	registry func_800A5560 (generated registry (registry_prod.c))	yes
 0x800A557C	main	registry tanf (generated registry (registry_prod.c))	registry tanf (generated registry (registry_prod.c))	yes
 0x800A5744	main	registry view_projection_set (generated registry (registry_prod.c))	registry view_projection_set (generated registry (registry_prod.c))	yes
 0x800A5908	main	registry view_setup (generated registry (registry_prod.c))	registry view_setup (generated registry (registry_prod.c))	yes
 0x800A5A40	main	registry viewport_fullscreen_set (generated registry (registry_prod.c))	registry viewport_fullscreen_set (generated registry (registry_prod.c))	yes
 0x800A5B3C	main	registry scene_reset (generated registry (registry_prod.c))	registry scene_reset (generated registry (registry_prod.c))	yes
-0x800A5BB0	main	registry func_800A5BB0 (generated registry (registry_prod.c))	registry func_800A5BB0 (generated registry (registry_prod.c))	yes
 0x800A5BB8	main	hand race_load_slots_reset (game/race/snapfree_adapters.c)	hand race_load_slots_reset (game/race/snapfree_adapters.c)	yes
-0x800A5D2C	main	registry func_800A5D2C (generated registry (registry_prod.c))	registry func_800A5D2C (generated registry (registry_prod.c))	yes
 0x800A5D34	main	registry audio_init (generated registry (registry_prod.c))	registry audio_init (generated registry (registry_prod.c))	yes
-0x800A6078	main	registry func_800A6078 (generated registry (registry_prod.c))	registry func_800A6078 (generated registry (registry_prod.c))	yes
 0x800A6094	main	registry car_lights_render (generated registry (registry_prod.c))	registry car_lights_render (generated registry (registry_prod.c))	yes
 0x800A61B0	main	registry mat3_mul_vec3 (generated registry (registry_prod.c))	registry mat3_mul_vec3 (generated registry (registry_prod.c))	yes
 0x800A6244	main	hand title_pos_calc (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand title_pos_calc (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
 0x800A6404	main	registry car_render_full (generated registry (registry_prod.c))	registry car_render_full (generated registry (registry_prod.c))	yes
 0x800A6BE4	main	registry wheel_render_full (generated registry (registry_prod.c))	registry wheel_render_full (generated registry (registry_prod.c))	yes
-0x800A73FC	main	registry func_800A73FC (generated registry (registry_prod.c))	registry func_800A73FC (generated registry (registry_prod.c))	yes
 0x800A7428	main	registry view_fog_get (generated registry (registry_prod.c))	registry view_fog_get (generated registry (registry_prod.c))	yes
 0x800A7480	main	registry view_fog_set (generated registry (registry_prod.c))	registry view_fog_set (generated registry (registry_prod.c))	yes
 0x800A7508	main	registry viewport_scale (generated registry (registry_prod.c))	registry viewport_scale (generated registry (registry_prod.c))	yes
-0x800A7830	main	registry func_800A7830 (generated registry (registry_prod.c))	registry func_800A7830 (generated registry (registry_prod.c))	yes
-0x800A785C	main	registry func_800A785C (generated registry (registry_prod.c))	registry func_800A785C (generated registry (registry_prod.c))	yes
-0x800A7884	main	registry func_800A7884 (generated registry (registry_prod.c))	registry func_800A7884 (generated registry (registry_prod.c))	yes
-0x800A78B0	main	registry func_800A78B0 (generated registry (registry_prod.c))	registry func_800A78B0 (generated registry (registry_prod.c))	yes
 0x800A78BC	main	registry prim_alloc (generated registry (registry_prod.c))	registry prim_alloc (generated registry (registry_prod.c))	yes
 0x800A79B8	main	registry func_800A79B8 (generated registry (registry_prod.c))	registry func_800A79B8 (generated registry (registry_prod.c))	yes
-0x800A79DC	main	registry func_800A79DC (generated registry (registry_prod.c))	registry func_800A79DC (generated registry (registry_prod.c))	yes
 0x800A79F4	main	registry ZOID_AddBlit (generated registry (registry_prod.c))	registry ZOID_AddBlit (generated registry (registry_prod.c))	yes
 0x800A7AE4	main	registry scene_node_reparent (generated registry (registry_prod.c))	registry scene_node_reparent (generated registry (registry_prod.c))	yes
 0x800A7BF8	main	registry scene_parent_find (generated registry (registry_prod.c))	registry scene_parent_find (generated registry (registry_prod.c))	yes
 0x800A7C9C	main	registry scene_find_by_name (generated registry (registry_prod.c))	registry scene_find_by_name (generated registry (registry_prod.c))	yes
 0x800A7D6C	main	registry xform_alloc (generated registry (registry_prod.c))	registry xform_alloc (generated registry (registry_prod.c))	yes
-0x800A7DF0	main	registry object_process_thunk (generated registry (registry_prod.c))	registry object_process_thunk (generated registry (registry_prod.c))	yes
 0x800A7E10	main	registry model_bbox_vertices (generated registry (registry_prod.c))	registry model_bbox_vertices (generated registry (registry_prod.c))	yes
 0x800A80D0	main	registry flush_pending (generated registry (registry_prod.c))	registry flush_pending (generated registry (registry_prod.c))	yes
 0x800A8174	main	registry bi_windup (generated registry (registry_prod.c))	registry bi_windup (generated registry (registry_prod.c))	yes
 0x800A81FC	main	registry init_block (generated registry (registry_prod.c))	registry init_block (generated registry (registry_prod.c))	yes
 0x800A8284	main	registry compress_block (generated registry (registry_prod.c))	registry compress_block (generated registry (registry_prod.c))	yes
 0x800A8778	main	registry send_tree (generated registry (registry_prod.c))	registry send_tree (generated registry (registry_prod.c))	yes
-0x800A8D8C	main	registry func_800A8D8C (generated registry (registry_prod.c))	registry func_800A8D8C (generated registry (registry_prod.c))	yes
-0x800A8D94	main	registry func_800A8D94 (generated registry (registry_prod.c))	registry func_800A8D94 (generated registry (registry_prod.c))	yes
 0x800A8D9C	main	registry _tr_stored_block (generated registry (registry_prod.c))	registry _tr_stored_block (generated registry (registry_prod.c))	yes
 0x800A8F38	main	registry bi_reverse (generated registry (registry_prod.c))	registry bi_reverse (generated registry (registry_prod.c))	yes
 0x800A8F64	main	registry gen_codes (generated registry (registry_prod.c))	registry gen_codes (generated registry (registry_prod.c))	yes
@@ -916,32 +788,24 @@ addr	image	run	app	same
 0x800A928C	main	registry pqdownheap (generated registry (registry_prod.c))	registry pqdownheap (generated registry (registry_prod.c))	yes
 0x800A9390	main	registry build_tree (generated registry (registry_prod.c))	registry build_tree (generated registry (registry_prod.c))	yes
 0x800A9710	main	registry scan_tree (generated registry (registry_prod.c))	registry scan_tree (generated registry (registry_prod.c))	yes
-0x800A99C0	main	registry func_800A99C0 (generated registry (registry_prod.c))	registry func_800A99C0 (generated registry (registry_prod.c))	yes
 0x800A99C8	main	registry _tr_flush_block (generated registry (registry_prod.c))	registry _tr_flush_block (generated registry (registry_prod.c))	yes
 0x800AA028	main	registry _tr_tally (generated registry (registry_prod.c))	registry _tr_tally (generated registry (registry_prod.c))	yes
 0x800AA224	main	registry longest_match (generated registry (registry_prod.c))	registry longest_match (generated registry (registry_prod.c))	yes
-0x800AA44C	main	registry func_800AA44C (generated registry (registry_prod.c))	registry func_800AA44C (generated registry (registry_prod.c))	yes
 0x800AA454	main	registry fill_window (generated registry (registry_prod.c))	registry fill_window (generated registry (registry_prod.c))	yes
 0x800AA708	main	registry deflate_slow (generated registry (registry_prod.c))	registry deflate_slow (generated registry (registry_prod.c))	yes
-0x800AAB34	main	registry func_800AAB34 (generated registry (registry_prod.c))	registry func_800AAB34 (generated registry (registry_prod.c))	yes
 0x800AAB3C	main	registry _tr_init (generated registry (registry_prod.c))	registry _tr_init (generated registry (registry_prod.c))	yes
 0x800AAE68	main	registry deflate_mem (generated registry (registry_prod.c))	registry deflate_mem (generated registry (registry_prod.c))	yes
 0x800AB18C	main	registry view_fog_update (generated registry (registry_prod.c))	registry view_fog_update (generated registry (registry_prod.c))	yes
-0x800AB528	main	registry func_800AB528 (generated registry (registry_prod.c))	registry func_800AB528 (generated registry (registry_prod.c))	yes
 0x800AB53C	main	registry road_box_scene_find (generated registry (registry_prod.c))	registry road_box_scene_find (generated registry (registry_prod.c))	yes
 0x800AB638	main	registry road_tables_init (generated registry (registry_prod.c))	registry road_tables_init (generated registry (registry_prod.c))	yes
 0x800AB70C	main	registry engine_rpm_calc (generated registry (registry_prod.c))	registry engine_rpm_calc (generated registry (registry_prod.c))	yes
 0x800AB750	main	registry movcoll_body_set (generated registry (registry_prod.c))	registry movcoll_body_set (generated registry (registry_prod.c))	yes
-0x800AB7D0	main	registry func_800AB7D0 (generated registry (registry_prod.c))	registry func_800AB7D0 (generated registry (registry_prod.c))	yes
 0x800AB7D8	main	registry engine_torque_calc (generated registry (registry_prod.c))	registry engine_torque_calc (generated registry (registry_prod.c))	yes
 0x800ABB58	main	registry func_800ABB58 (generated registry (registry_prod.c))	registry func_800ABB58 (generated registry (registry_prod.c))	yes
 0x800ABBD0	main	registry scene_node_world_pos (generated registry (registry_prod.c))	registry scene_node_world_pos (generated registry (registry_prod.c))	yes
 0x800ABCC8	main	registry transmission_ratio_get (generated registry (registry_prod.c))	registry transmission_ratio_get (generated registry (registry_prod.c))	yes
 0x800AC3D8	main	registry differential_output (generated registry (registry_prod.c))	registry differential_output (generated registry (registry_prod.c))	yes
-0x800AC660	main	registry func_800AC660 (generated registry (registry_prod.c))	registry func_800AC660 (generated registry (registry_prod.c))	yes
-0x800AC6F4	main	registry fp_call_wrapper (generated registry (registry_prod.c))	registry fp_call_wrapper (generated registry (registry_prod.c))	yes
 0x800AC75C	main	hand loader_thread_main (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand loader_thread_main (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
-0x800AC820	main	registry resource_slot_get (generated registry (registry_prod.c))	registry resource_slot_get (generated registry (registry_prod.c))	yes
 0x800AC840	main	registry slot_deactivate (generated registry (registry_prod.c))	registry slot_deactivate (generated registry (registry_prod.c))	yes
 0x800AC898	main	registry player_state_get (generated registry (registry_prod.c))	registry player_state_get (generated registry (registry_prod.c))	yes
 0x800AC8D4	main	registry func_800AC8D4 (generated registry (registry_prod.c))	registry func_800AC8D4 (generated registry (registry_prod.c))	yes
@@ -960,11 +824,9 @@ addr	image	run	app	same
 0x800ADCE0	main	registry trk_polylist_decode (generated registry (registry_prod.c))	registry trk_polylist_decode (generated registry (registry_prod.c))	yes
 0x800ADD58	main	registry world_raycast (generated registry (registry_prod.c))	registry world_raycast (generated registry (registry_prod.c))	yes
 0x800AEB54	main	hand race_frame_human_visibility (game/race/load10_adapters.c)	hand race_frame_human_visibility (game/race/load10_adapters.c)	yes
-0x800AED18	main	registry func_800AED18 (generated registry (registry_prod.c))	registry func_800AED18 (generated registry (registry_prod.c))	yes
 0x800AED20	main	registry voice_entity_alloc (generated registry (registry_prod.c))	registry voice_entity_alloc (generated registry (registry_prod.c))	yes
 0x800AED64	main	registry voice_play_3d (generated registry (registry_prod.c))	registry voice_play_3d (generated registry (registry_prod.c))	yes
 0x800AEFE0	main	registry camera_collision_check (generated registry (registry_prod.c))	registry camera_collision_check (generated registry (registry_prod.c))	yes
-0x800AF064	main	registry func_800AF064 (generated registry (registry_prod.c))	registry func_800AF064 (generated registry (registry_prod.c))	yes
 0x800AF06C	main	registry save_write_data (generated registry (registry_prod.c))	registry save_write_data (generated registry (registry_prod.c))	yes
 0x800AF51C	main	registry camera_smooth_lerp (generated registry (registry_prod.c))	registry camera_smooth_lerp (generated registry (registry_prod.c))	yes
 0x800AF5E0	main	registry save_slot_valid (generated registry (registry_prod.c))	registry save_slot_valid (generated registry (registry_prod.c))	yes
@@ -972,40 +834,27 @@ addr	image	run	app	same
 0x800AF844	main	registry segment_midpoint_store (generated registry (registry_prod.c))	registry segment_midpoint_store (generated registry (registry_prod.c))	yes
 0x800AF8C0	main	registry skid_quad_init (generated registry (registry_prod.c))	registry skid_quad_init (generated registry (registry_prod.c))	yes
 0x800AFA84	main	registry pool_node_remove (generated registry (registry_prod.c))	registry pool_node_remove (generated registry (registry_prod.c))	yes
-0x800AFB28	main	registry func_800AFB28 (generated registry (registry_prod.c))	registry func_800AFB28 (generated registry (registry_prod.c))	yes
-0x800AFB30	main	registry func_800AFB30 (generated registry (registry_prod.c))	registry func_800AFB30 (generated registry (registry_prod.c))	yes
 0x800AFB38	main	registry skid_segment_update (generated registry (registry_prod.c))	registry skid_segment_update (generated registry (registry_prod.c))	yes
-0x800AFD54	main	registry func_800AFD54 (generated registry (registry_prod.c))	registry func_800AFD54 (generated registry (registry_prod.c))	yes
 0x800AFD5C	main	registry car_skids_update (generated registry (registry_prod.c))	registry car_skids_update (generated registry (registry_prod.c))	yes
 0x800B0180	main	registry car_effects_update (generated registry (registry_prod.c))	registry car_effects_update (generated registry (registry_prod.c))	yes
 0x800B04D0	main	registry pool_linked_list_init (generated registry (registry_prod.c))	registry pool_linked_list_init (generated registry (registry_prod.c))	yes
 0x800B0550	main	registry struct_fields_init (generated registry (registry_prod.c))	registry struct_fields_init (generated registry (registry_prod.c))	yes
 0x800B0580	main	registry func_800B0580 (generated registry (registry_prod.c))	registry func_800B0580 (generated registry (registry_prod.c))	yes
-0x800B0618	main	registry func_800B0618 (generated registry (registry_prod.c))	registry func_800B0618 (generated registry (registry_prod.c))	yes
 0x800B066C	main	registry audio_voice_set (generated registry (registry_prod.c))	registry audio_voice_set (generated registry (registry_prod.c))	yes
 0x800B0868	main	registry PhysicsObjectList_Update (generated registry (registry_prod.c))	registry PhysicsObjectList_Update (generated registry (registry_prod.c))	yes
-0x800B08DC	main	registry func_800B08DC (generated registry (registry_prod.c))	registry func_800B08DC (generated registry (registry_prod.c))	yes
-0x800B08E4	main	registry func_800B08E4 (generated registry (registry_prod.c))	registry func_800B08E4 (generated registry (registry_prod.c))	yes
-0x800B08EC	main	registry func_800B08EC (generated registry (registry_prod.c))	registry func_800B08EC (generated registry (registry_prod.c))	yes
-0x800B08F4	main	registry func_800B08F4 (generated registry (registry_prod.c))	registry func_800B08F4 (generated registry (registry_prod.c))	yes
 0x800B08FC	main	registry func_800B08FC (generated registry (registry_prod.c))	registry func_800B08FC (generated registry (registry_prod.c))	yes
 0x800B0A88	main	registry car_trail_slot_init (generated registry (registry_prod.c))	registry car_trail_slot_init (generated registry (registry_prod.c))	yes
 0x800B0C48	main	registry audio_frame_update (generated registry (registry_prod.c))	registry audio_frame_update (generated registry (registry_prod.c))	yes
 0x800B0EA0	main	registry rgba5551_lerp (generated registry (registry_prod.c))	registry rgba5551_lerp (generated registry (registry_prod.c))	yes
-0x800B0F60	main	registry func_800B0F60 (generated registry (registry_prod.c))	registry func_800B0F60 (generated registry (registry_prod.c))	yes
 0x800B0F68	main	registry sound_bank_load (generated registry (registry_prod.c))	registry sound_bank_load (generated registry (registry_prod.c))	yes
 0x800B10D4	main	registry sound_bank_unload (generated registry (registry_prod.c))	registry sound_bank_unload (generated registry (registry_prod.c))	yes
 0x800B15B4	main	registry car_model_build (generated registry (registry_prod.c))	registry car_model_build (generated registry (registry_prod.c))	yes
 0x800B1B48	main	registry music_control (generated registry (registry_prod.c))	registry music_control (generated registry (registry_prod.c))	yes
-0x800B1F28	main	registry func_800B1F28 (generated registry (registry_prod.c))	registry func_800B1F28 (generated registry (registry_prod.c))	yes
 0x800B1F30	main	registry car_slots_draw (generated registry (registry_prod.c))	registry car_slots_draw (generated registry (registry_prod.c))	yes
 0x800B200C	main	registry music_tempo_set (generated registry (registry_prod.c))	registry music_tempo_set (generated registry (registry_prod.c))	yes
-0x800B23E0	main	registry func_800B23E0 (generated registry (registry_prod.c))	registry func_800B23E0 (generated registry (registry_prod.c))	yes
 0x800B24EC	main	registry MBOX_FindTexture_Err (generated registry (registry_prod.c))	registry MBOX_FindTexture_Err (generated registry (registry_prod.c))	yes
 0x800B2658	main	registry sfx_stop (generated registry (registry_prod.c))	registry sfx_stop (generated registry (registry_prod.c))	yes
 0x800B27E4	main	registry car_slots_clear (generated registry (registry_prod.c))	registry car_slots_clear (generated registry (registry_prod.c))	yes
-0x800B2818	main	registry func_800B2818 (generated registry (registry_prod.c))	registry func_800B2818 (generated registry (registry_prod.c))	yes
-0x800B2820	main	registry func_800B2820 (generated registry (registry_prod.c))	registry func_800B2820 (generated registry (registry_prod.c))	yes
 0x800B2828	main	registry sfx_volume_set (generated registry (registry_prod.c))	registry sfx_volume_set (generated registry (registry_prod.c))	yes
 0x800B2928	main	registry sfx_position_3d (generated registry (registry_prod.c))	registry sfx_position_3d (generated registry (registry_prod.c))	yes
 0x800B2BDC	main	registry obj_task_list_init (generated registry (registry_prod.c))	registry obj_task_list_init (generated registry (registry_prod.c))	yes
@@ -1013,37 +862,26 @@ addr	image	run	app	same
 0x800B2D20	main	registry listener_position_set (generated registry (registry_prod.c))	registry listener_position_set (generated registry (registry_prod.c))	yes
 0x800B2DF8	main	registry engine_sound_update (generated registry (registry_prod.c))	registry engine_sound_update (generated registry (registry_prod.c))	yes
 0x800B338C	main	registry tire_sound_update (generated registry (registry_prod.c))	registry tire_sound_update (generated registry (registry_prod.c))	yes
-0x800B3584	main	registry func_800B3584 (generated registry (registry_prod.c))	registry func_800B3584 (generated registry (registry_prod.c))	yes
 0x800B358C	main	registry RemoveBlit (generated registry (registry_prod.c))	registry RemoveBlit (generated registry (registry_prod.c))	yes
 0x800B362C	main	registry InitBlit (generated registry (registry_prod.c))	registry InitBlit (generated registry (registry_prod.c))	yes
 0x800B3704	main	registry NewBlit (generated registry (registry_prod.c))	registry NewBlit (generated registry (registry_prod.c))	yes
 0x800B37E8	main	registry NewMultiBlit (generated registry (registry_prod.c))	registry NewMultiBlit (generated registry (registry_prod.c))	yes
 0x800B39BC	main	registry ui_box_move (generated registry (registry_prod.c))	registry ui_box_move (generated registry (registry_prod.c))	yes
 0x800B3B4C	main	registry ui_box_create (generated registry (registry_prod.c))	registry ui_box_create (generated registry (registry_prod.c))	yes
-0x800B3D0C	main	registry func_800B3D0C (generated registry (registry_prod.c))	registry func_800B3D0C (generated registry (registry_prod.c))	yes
 0x800B3D18	main	registry sound_update_channel (generated registry (registry_prod.c))	registry sound_update_channel (generated registry (registry_prod.c))	yes
 0x800B3F00	main	registry object_type_byte2_get (generated registry (registry_prod.c))	registry object_type_byte2_get (generated registry (registry_prod.c))	yes
 0x800B3F28	main	registry object_type_byte3_get (generated registry (registry_prod.c))	registry object_type_byte3_get (generated registry (registry_prod.c))	yes
 0x800B3F50	main	registry text_line_height (generated registry (registry_prod.c))	registry text_line_height (generated registry (registry_prod.c))	yes
 0x800B3FA4	main	registry text_width (generated registry (registry_prod.c))	registry text_width (generated registry (registry_prod.c))	yes
-0x800B41B8	main	registry func_800B41B8 (generated registry (registry_prod.c))	registry func_800B41B8 (generated registry (registry_prod.c))	yes
 0x800B41C0	main	registry text_spacing_set (generated registry (registry_prod.c))	registry text_spacing_set (generated registry (registry_prod.c))	yes
 0x800B4200	main	registry text_font_set (generated registry (registry_prod.c))	registry text_font_set (generated registry (registry_prod.c))	yes
-0x800B42E8	main	registry func_800B42E8 (generated registry (registry_prod.c))	registry func_800B42E8 (generated registry (registry_prod.c))	yes
 0x800B42F0	main	registry font_size_set (generated registry (registry_prod.c))	registry font_size_set (generated registry (registry_prod.c))	yes
 0x800B4360	main	hand text_sprintf (game/render/render_adapters.c)	hand text_sprintf (game/render/render_adapters.c)	yes
 0x800B438C	main	hand pause_msg_box_update (game/frontend/playthru_adapters.c)	hand pause_msg_box_update (game/frontend/playthru_adapters.c)	yes
-0x800B45B4	main	registry func_800B45B4 (generated registry (registry_prod.c))	registry func_800B45B4 (generated registry (registry_prod.c))	yes
 0x800B45BC	main	registry sound_handles_clear (generated registry (registry_prod.c))	registry sound_handles_clear (generated registry (registry_prod.c))	yes
 0x800B466C	main	registry pak_block_checksum (generated registry (registry_prod.c))	registry pak_block_checksum (generated registry (registry_prod.c))	yes
-0x800B4720	main	registry func_800B4720 (generated registry (registry_prod.c))	registry func_800B4720 (generated registry (registry_prod.c))	yes
-0x800B4728	main	registry func_800B4728 (generated registry (registry_prod.c))	registry func_800B4728 (generated registry (registry_prod.c))	yes
-0x800B4730	main	registry func_800B4730 (generated registry (registry_prod.c))	registry func_800B4730 (generated registry (registry_prod.c))	yes
 0x800B4738	main	registry voice_stop_2 (generated registry (registry_prod.c))	registry voice_stop_2 (generated registry (registry_prod.c))	yes
 0x800B4818	main	registry profile_option_set (generated registry (registry_prod.c))	registry profile_option_set (generated registry (registry_prod.c))	yes
-0x800B4AE8	main	registry func_800B4AE8 (generated registry (registry_prod.c))	registry func_800B4AE8 (generated registry (registry_prod.c))	yes
-0x800B4AF0	main	registry func_800B4AF0 (generated registry (registry_prod.c))	registry func_800B4AF0 (generated registry (registry_prod.c))	yes
-0x800B4AF8	main	registry func_800B4AF8 (generated registry (registry_prod.c))	registry func_800B4AF8 (generated registry (registry_prod.c))	yes
 0x800B4B00	main	registry profile_track_option_get (generated registry (registry_prod.c))	registry profile_track_option_get (generated registry (registry_prod.c))	yes
 0x800B4B94	main	registry profile_option_get (generated registry (registry_prod.c))	registry profile_option_get (generated registry (registry_prod.c))	yes
 0x800B4DA4	main	registry profile_options_sync (generated registry (registry_prod.c))	registry profile_options_sync (generated registry (registry_prod.c))	yes
@@ -1051,19 +889,15 @@ addr	image	run	app	same
 0x800B4FB0	main	registry pause_panel_setup (generated registry (registry_prod.c))	registry pause_panel_setup (generated registry (registry_prod.c))	yes
 0x800B5570	main	registry set_next_game_state (generated registry (registry_prod.c))	registry set_next_game_state (generated registry (registry_prod.c))	yes
 0x800B557C	main	registry ambient_sounds_clear (generated registry (registry_prod.c))	registry ambient_sounds_clear (generated registry (registry_prod.c))	yes
-0x800B55F4	main	registry func_800B55F4 (generated registry (registry_prod.c))	registry func_800B55F4 (generated registry (registry_prod.c))	yes
 0x800B55FC	main	registry visual_objects_update (generated registry (registry_prod.c))	registry visual_objects_update (generated registry (registry_prod.c))	yes
 0x800B5688	main	registry video_options_exit (generated registry (registry_prod.c))	registry video_options_exit (generated registry (registry_prod.c))	yes
 0x800B574C	main	registry sound_loop_set (generated registry (registry_prod.c))	registry sound_loop_set (generated registry (registry_prod.c))	yes
 0x800B5898	main	registry mat3_tilt_x (generated registry (registry_prod.c))	registry mat3_tilt_x (generated registry (registry_prod.c))	yes
 0x800B5940	main	registry mat3_turn_z (generated registry (registry_prod.c))	registry mat3_turn_z (generated registry (registry_prod.c))	yes
-0x800B59E8	main	registry func_800B59E8 (generated registry (registry_prod.c))	registry func_800B59E8 (generated registry (registry_prod.c))	yes
 0x800B59F0	main	registry video_options_draw (generated registry (registry_prod.c))	registry video_options_draw (generated registry (registry_prod.c))	yes
 0x800B5F4C	main	registry audio_distance_atten (generated registry (registry_prod.c))	registry audio_distance_atten (generated registry (registry_prod.c))	yes
 0x800B5F88	main	registry audio_doppler (generated registry (registry_prod.c))	registry audio_doppler (generated registry (registry_prod.c))	yes
 0x800B5FC4	main	registry resource_type_select (generated registry (registry_prod.c))	registry resource_type_select (generated registry (registry_prod.c))	yes
-0x800B6014	main	registry func_800B6014 (generated registry (registry_prod.c))	registry func_800B6014 (generated registry (registry_prod.c))	yes
-0x800B601C	main	registry func_800B601C (generated registry (registry_prod.c))	registry func_800B601C (generated registry (registry_prod.c))	yes
 0x800B6024	main	registry audio_occlusion (generated registry (registry_prod.c))	registry audio_occlusion (generated registry (registry_prod.c))	yes
 0x800B6138	main	registry entity_audio_update (generated registry (registry_prod.c))	registry entity_audio_update (generated registry (registry_prod.c))	yes
 0x800B61A8	main	registry sfx_play (generated registry (registry_prod.c))	registry sfx_play (generated registry (registry_prod.c))	yes
@@ -1074,7 +908,6 @@ addr	image	run	app	same
 0x800B6748	main	registry text_style_defaults (generated registry (registry_prod.c))	registry text_style_defaults (generated registry (registry_prod.c))	yes
 0x800B6788	main	registry text_glyphs_emit (generated registry (registry_prod.c))	registry text_glyphs_emit (generated registry (registry_prod.c))	yes
 0x800B6BEC	main	registry text_draw_string (generated registry (registry_prod.c))	registry text_draw_string (generated registry (registry_prod.c))	yes
-0x800B70EC	main	registry func_800B70EC (generated registry (registry_prod.c))	registry func_800B70EC (generated registry (registry_prod.c))	yes
 0x800B7128	main	registry object_bytes23_sum (generated registry (registry_prod.c))	registry object_bytes23_sum (generated registry (registry_prod.c))	yes
 0x800B7170	main	registry sound_pitch_diff_calc (generated registry (registry_prod.c))	registry sound_pitch_diff_calc (generated registry (registry_prod.c))	yes
 0x800B71A0	main	registry sound_pitch_diff_halved (generated registry (registry_prod.c))	registry sound_pitch_diff_halved (generated registry (registry_prod.c))	yes
@@ -1082,7 +915,6 @@ addr	image	run	app	same
 0x800B7360	main	registry set_text_rgba (generated registry (registry_prod.c))	registry set_text_rgba (generated registry (registry_prod.c))	yes
 0x800B73E4	main	registry frame_callbacks_init (generated registry (registry_prod.c))	registry frame_callbacks_init (generated registry (registry_prod.c))	yes
 0x800B7438	main	registry frame_callback_add (generated registry (registry_prod.c))	registry frame_callback_add (generated registry (registry_prod.c))	yes
-0x800B7498	main	registry func_800B7498 (generated registry (registry_prod.c))	registry func_800B7498 (generated registry (registry_prod.c))	yes
 0x800B74A0	main	registry text_color_set (generated registry (registry_prod.c))	registry text_color_set (generated registry (registry_prod.c))	yes
 0x800B78A4	main	registry unl_bitcount (generated registry (registry_prod.c))	registry unl_bitcount (generated registry (registry_prod.c))	yes
 0x800B78F0	main	registry player_coin_count (generated registry (registry_prod.c))	registry player_coin_count (generated registry (registry_prod.c))	yes
@@ -1092,17 +924,14 @@ addr	image	run	app	same
 0x800B811C	main	registry Effects_UpdateEmitters (generated registry (registry_prod.c))	registry Effects_UpdateEmitters (generated registry (registry_prod.c))	yes
 0x800B821C	main	registry particle_position_set (generated registry (registry_prod.c))	registry particle_position_set (generated registry (registry_prod.c))	yes
 0x800B82C8	main	registry particle_velocity_set (generated registry (registry_prod.c))	registry particle_velocity_set (generated registry (registry_prod.c))	yes
-0x800B836C	main	registry func_800B836C (generated registry (registry_prod.c))	registry func_800B836C (generated registry (registry_prod.c))	yes
 0x800B8374	main	registry particle_lifetime_set (generated registry (registry_prod.c))	registry particle_lifetime_set (generated registry (registry_prod.c))	yes
 0x800B8650	main	registry particle_render (generated registry (registry_prod.c))	registry particle_render (generated registry (registry_prod.c))	yes
-0x800B8810	main	registry func_800B8810 (generated registry (registry_prod.c))	registry func_800B8810 (generated registry (registry_prod.c))	yes
 0x800B8820	main	registry particle_collision (generated registry (registry_prod.c))	registry particle_collision (generated registry (registry_prod.c))	yes
 0x800B8C14	main	registry video_options_screen (generated registry (registry_prod.c))	registry video_options_screen (generated registry (registry_prod.c))	yes
 0x800B90F8	main	registry func_800B90F8 (generated registry (registry_prod.c))	registry func_800B90F8 (generated registry (registry_prod.c))	yes
 0x800B912C	main	registry track_data_release (generated registry (registry_prod.c))	registry track_data_release (generated registry (registry_prod.c))	yes
 0x800B9194	main	registry physics_collision_test (generated registry (registry_prod.c))	registry physics_collision_test (generated registry (registry_prod.c))	yes
 0x800B9284	main	registry func_800B9284 (generated registry (registry_prod.c))	registry func_800B9284 (generated registry (registry_prod.c))	yes
-0x800B930C	main	registry func_800B930C (generated registry (registry_prod.c))	registry func_800B930C (generated registry (registry_prod.c))	yes
 0x800B9338	main	registry path_section_next (generated registry (registry_prod.c))	hand route_next(watchdog) (call from gcb_init)	no
 0x800B93A8	main	registry physics_response (generated registry (registry_prod.c))	registry physics_response (generated registry (registry_prod.c))	yes
 0x800B9740	main	registry track_bounds_compute (generated registry (registry_prod.c))	registry track_bounds_compute (generated registry (registry_prod.c))	yes
@@ -1112,7 +941,6 @@ addr	image	run	app	same
 0x800B9D68	main	registry physics_friction_apply (generated registry (registry_prod.c))	registry physics_friction_apply (generated registry (registry_prod.c))	yes
 0x800B9F60	main	hand race_road_next (game/runtime/hand_adapters.c (built-ins))	hand race_road_next (game/runtime/hand_adapters.c (built-ins))	yes
 0x800BA00C	main	hand race_road_length (game/runtime/hand_adapters.c (built-ins))	hand race_road_length (game/runtime/hand_adapters.c (built-ins))	yes
-0x800BA2B0	main	registry func_800BA2B0 (generated registry (registry_prod.c))	registry func_800BA2B0 (generated registry (registry_prod.c))	yes
 0x800BA2B8	main	registry gate_route_cross_find (generated registry (registry_prod.c))	registry gate_route_cross_find (generated registry (registry_prod.c))	yes
 0x800BA46C	main	registry audio_priority_find (generated registry (registry_prod.c))	registry audio_priority_find (generated registry (registry_prod.c))	yes
 0x800BA61C	main	registry gate_road_cross_find (generated registry (registry_prod.c))	registry gate_road_cross_find (generated registry (registry_prod.c))	yes
@@ -1120,8 +948,6 @@ addr	image	run	app	same
 0x800BAAA0	main	registry audio_effect_apply (generated registry (registry_prod.c))	registry audio_effect_apply (generated registry (registry_prod.c))	yes
 0x800BAD58	main	registry audio_effect_remove (generated registry (registry_prod.c))	registry audio_effect_remove (generated registry (registry_prod.c))	yes
 0x800BADE0	main	registry audio_dsp_process (generated registry (registry_prod.c))	registry audio_dsp_process (generated registry (registry_prod.c))	yes
-0x800BAF64	main	registry mode_flags_clear (generated registry (registry_prod.c))	registry mode_flags_clear (generated registry (registry_prod.c))	yes
-0x800BAF90	main	registry func_800BAF90 (generated registry (registry_prod.c))	registry func_800BAF90 (generated registry (registry_prod.c))	yes
 0x800BAF98	main	registry audio_output_setup (generated registry (registry_prod.c))	registry audio_output_setup (generated registry (registry_prod.c))	yes
 0x800BB02C	main	registry car_model_slot_init (generated registry (registry_prod.c))	registry car_model_slot_init (generated registry (registry_prod.c))	yes
 0x800BB140	main	registry car_slots_shuffle_load (generated registry (registry_prod.c))	registry car_slots_shuffle_load (generated registry (registry_prod.c))	yes
@@ -1129,7 +955,6 @@ addr	image	run	app	same
 0x800BB7F4	main	registry camera_list_clear (generated registry (registry_prod.c))	registry camera_list_clear (generated registry (registry_prod.c))	yes
 0x800BB834	main	registry camera_lerp_position (generated registry (registry_prod.c))	registry camera_lerp_position (generated registry (registry_prod.c))	yes
 0x800BB9B0	main	hand race_load_venue (game/race/snapfree_adapters.c)	hand race_load_venue (game/race/snapfree_adapters.c)	yes
-0x800BC1E8	main	registry player_flag_clear_process (generated registry (registry_prod.c))	registry player_flag_clear_process (generated registry (registry_prod.c))	yes
 0x800BC21C	main	registry persp_divide_clamped (generated registry (registry_prod.c))	registry persp_divide_clamped (generated registry (registry_prod.c))	yes
 0x800BC2BC	main	registry camera_dolly (generated registry (registry_prod.c))	registry camera_dolly (generated registry (registry_prod.c))	yes
 0x800BCBB8	main	registry camera_follow_target (generated registry (registry_prod.c))	registry camera_follow_target (generated registry (registry_prod.c))	yes
@@ -1141,10 +966,8 @@ addr	image	run	app	same
 0x800BDAA8	main	registry camera_shake_start (generated registry (registry_prod.c))	registry camera_shake_start (generated registry (registry_prod.c))	yes
 0x800BDD90	main	registry vec2_normalize (generated registry (registry_prod.c))	registry vec2_normalize (generated registry (registry_prod.c))	yes
 0x800BDDFC	main	registry font_char_width (generated registry (registry_prod.c))	registry font_char_width (generated registry (registry_prod.c))	yes
-0x800BDEB0	main	registry func_800BDEB0 (generated registry (registry_prod.c))	registry func_800BDEB0 (generated registry (registry_prod.c))	yes
 0x800BDEBC	main	registry camera_zoom_fov (generated registry (registry_prod.c))	registry camera_zoom_fov (generated registry (registry_prod.c))	yes
 0x800BE078	main	registry camera_auto_follow (generated registry (registry_prod.c))	registry camera_auto_follow (generated registry (registry_prod.c))	yes
-0x800BE4B4	main	registry camera_cinematic_mode (generated registry (registry_prod.c))	registry camera_cinematic_mode (generated registry (registry_prod.c))	yes
 0x800BE4F0	main	registry text_strcat (generated registry (registry_prod.c))	registry text_strcat (generated registry (registry_prod.c))	yes
 0x800BE6A4	main	registry text_strcpy (generated registry (registry_prod.c))	registry text_strcpy (generated registry (registry_prod.c))	yes
 0x800BE744	main	registry text_char_count (generated registry (registry_prod.c))	registry text_char_count (generated registry (registry_prod.c))	yes
@@ -1153,8 +976,6 @@ addr	image	run	app	same
 0x800BE9E8	main	hand text_printf (game/render/render_adapters.c)	hand text_printf (game/render/render_adapters.c)	yes
 0x800BEA30	main	registry text_scale_get (generated registry (registry_prod.c))	registry text_scale_get (generated registry (registry_prod.c))	yes
 0x800BEA3C	main	registry text_shadow_set (generated registry (registry_prod.c))	registry text_shadow_set (generated registry (registry_prod.c))	yes
-0x800BEA58	main	registry func_800BEA58 (generated registry (registry_prod.c))	registry func_800BEA58 (generated registry (registry_prod.c))	yes
-0x800BEA6C	main	registry func_800BEA6C (generated registry (registry_prod.c))	registry func_800BEA6C (generated registry (registry_prod.c))	yes
 0x800BEAA0	main	registry race_setup_2 (generated registry (registry_prod.c))	registry race_setup_2 (generated registry (registry_prod.c))	yes
 0x800BEE2C	main	registry camera_blend_between (generated registry (registry_prod.c))	registry camera_blend_between (generated registry (registry_prod.c))	yes
 0x800BF01C	main	registry func_800BF01C (generated registry (registry_prod.c))	registry func_800BF01C (generated registry (registry_prod.c))	yes
@@ -1165,11 +986,9 @@ addr	image	run	app	same
 0x800BF2B8	main	registry voice_position_set (generated registry (registry_prod.c))	registry voice_position_set (generated registry (registry_prod.c))	yes
 0x800BF394	main	registry obj_sound_start_a (generated registry (registry_prod.c))	registry obj_sound_start_a (generated registry (registry_prod.c))	yes
 0x800BF45C	main	registry obj_sound_update (generated registry (registry_prod.c))	registry obj_sound_update (generated registry (registry_prod.c))	yes
-0x800BF778	main	registry func_800BF778 (generated registry (registry_prod.c))	registry func_800BF778 (generated registry (registry_prod.c))	yes
 0x800BF780	main	registry mat3_mul (generated registry (registry_prod.c))	registry mat3_mul (generated registry (registry_prod.c))	yes
 0x800BF838	main	registry movcoll_rotate (generated registry (registry_prod.c))	registry movcoll_rotate (generated registry (registry_prod.c))	yes
 0x800BFBE8	main	registry quat_to_mat3 (generated registry (registry_prod.c))	registry quat_to_mat3 (generated registry (registry_prod.c))	yes
-0x800BFD68	main	registry select_screen_update (generated registry (registry_prod.c))	registry select_screen_update (generated registry (registry_prod.c))	yes
 0x800BFD8C	main	registry quat_slerp (generated registry (registry_prod.c))	registry quat_slerp (generated registry (registry_prod.c))	yes
 0x800C00E0	main	hand att_rot (game/frontend/fe10_adapters.c)	hand att_rot (game/frontend/fe10_adapters.c)	yes
 0x800C0294	main	registry movcoll_translate (generated registry (registry_prod.c))	registry movcoll_translate (generated registry (registry_prod.c))	yes
@@ -1177,22 +996,16 @@ addr	image	run	app	same
 0x800C0828	main	registry mat3_transpose (generated registry (registry_prod.c))	registry mat3_transpose (generated registry (registry_prod.c))	yes
 0x800C085C	main	registry anim_path_reset (generated registry (registry_prod.c))	registry anim_path_reset (generated registry (registry_prod.c))	yes
 0x800C0AC0	main	hand anim_object_update (game/frontend/fe10_adapters.c)	hand anim_object_update (game/frontend/fe10_adapters.c)	yes
-0x800C15FC	main	registry func_800C15FC (generated registry (registry_prod.c))	registry func_800C15FC (generated registry (registry_prod.c))	yes
 0x800C1604	main	registry camera_process_input (generated registry (registry_prod.c))	registry camera_process_input (generated registry (registry_prod.c))	yes
 0x800C1A00	main	registry camera_scene_dir_get (generated registry (registry_prod.c))	registry camera_scene_dir_get (generated registry (registry_prod.c))	yes
 0x800C1B60	main	registry stunt_award (generated registry (registry_prod.c))	registry stunt_award (generated registry (registry_prod.c))	yes
 0x800C2004	main	registry stunt_detect_wheelie (generated registry (registry_prod.c))	registry stunt_detect_wheelie (generated registry (registry_prod.c))	yes
 0x800C220C	main	registry stunt_detect_endo (generated registry (registry_prod.c))	registry stunt_detect_endo (generated registry (registry_prod.c))	yes
-0x800C2418	main	registry func_800C2418 (generated registry (registry_prod.c))	registry func_800C2418 (generated registry (registry_prod.c))	yes
-0x800C2420	main	registry func_800C2420 (generated registry (registry_prod.c))	registry func_800C2420 (generated registry (registry_prod.c))	yes
-0x800C2428	main	registry func_800C2428 (generated registry (registry_prod.c))	registry func_800C2428 (generated registry (registry_prod.c))	yes
 0x800C2430	main	registry stunt_detect_flip (generated registry (registry_prod.c))	registry stunt_detect_flip (generated registry (registry_prod.c))	yes
 0x800C26C4	main	registry stunt_detect_spin (generated registry (registry_prod.c))	registry stunt_detect_spin (generated registry (registry_prod.c))	yes
 0x800C2944	main	registry stunt_detect_roll (generated registry (registry_prod.c))	registry stunt_detect_roll (generated registry (registry_prod.c))	yes
 0x800C2BE0	main	hand race_stunt_frame (game/race/race_adapters.c)	hand race_stunt_frame (game/race/race_adapters.c)	yes
 0x800C3578	main	registry stunt_abort (generated registry (registry_prod.c))	registry stunt_abort (generated registry (registry_prod.c))	yes
-0x800C360C	main	registry func_800C360C (generated registry (registry_prod.c))	registry func_800C360C (generated registry (registry_prod.c))	yes
-0x800C3614	main	registry effect_system_init (generated registry (registry_prod.c))	registry effect_system_init (generated registry (registry_prod.c))	yes
 0x800C36A0	main	registry phys_contact_apply (generated registry (registry_prod.c))	registry phys_contact_apply (generated registry (registry_prod.c))	yes
 0x800C3AD0	main	registry trk_poly_test (generated registry (registry_prod.c))	registry trk_poly_test (generated registry (registry_prod.c))	yes
 0x800C4078	main	registry func_800C4078 (generated registry (registry_prod.c))	registry func_800C4078 (generated registry (registry_prod.c))	yes
@@ -1212,21 +1025,17 @@ addr	image	run	app	same
 0x800C70BC	main	registry scene_cleanup_slots (generated registry (registry_prod.c))	registry scene_cleanup_slots (generated registry (registry_prod.c))	yes
 0x800C7110	main	registry pak_block_verify (generated registry (registry_prod.c))	registry pak_block_verify (generated registry (registry_prod.c))	yes
 0x800C7200	main	registry pak_entry_alloc (generated registry (registry_prod.c))	registry pak_entry_alloc (generated registry (registry_prod.c))	yes
-0x800C7300	main	registry func_800C7300 (generated registry (registry_prod.c))	registry func_800C7300 (generated registry (registry_prod.c))	yes
 0x800C7308	main	registry object_render_cleanup (generated registry (registry_prod.c))	registry object_render_cleanup (generated registry (registry_prod.c))	yes
 0x800C734C	main	registry records_merge_player (generated registry (registry_prod.c))	registry records_merge_player (generated registry (registry_prod.c))	yes
 0x800C7578	main	registry profile_car_part_set (generated registry (registry_prod.c))	registry profile_car_part_set (generated registry (registry_prod.c))	yes
 0x800C760C	main	registry profile_records_rebuild (generated registry (registry_prod.c))	registry profile_records_rebuild (generated registry (registry_prod.c))	yes
 0x800C77C4	main	registry profile_controls_default (generated registry (registry_prod.c))	registry profile_controls_default (generated registry (registry_prod.c))	yes
 0x800C7818	main	hand pak_note_check_repair (game/frontend/playthru_adapters.c)	hand pak_note_check_repair (game/frontend/playthru_adapters.c)	yes
-0x800C7EC0	main	registry func_800C7EC0 (generated registry (registry_prod.c))	registry func_800C7EC0 (generated registry (registry_prod.c))	yes
 0x800C7EC8	main	hand pak_ghost_entry_add (game/frontend/playthru_adapters.c)	hand pak_ghost_entry_add (game/frontend/playthru_adapters.c)	yes
 0x800C813C	main	registry pak_note_scan (generated registry (registry_prod.c))	registry pak_note_scan (generated registry (registry_prod.c))	yes
 0x800C84C0	main	registry player_mode_set (generated registry (registry_prod.c))	registry player_mode_set (generated registry (registry_prod.c))	yes
 0x800C84FC	main	registry hud_speed_display (generated registry (registry_prod.c))	registry hud_speed_display (generated registry (registry_prod.c))	yes
 0x800C8738	main	registry highest_set_bit (generated registry (registry_prod.c))	registry highest_set_bit (generated registry (registry_prod.c))	yes
-0x800C8774	main	registry func_800C8774 (generated registry (registry_prod.c))	registry func_800C8774 (generated registry (registry_prod.c))	yes
-0x800C8784	main	registry func_800C8784 (generated registry (registry_prod.c))	registry func_800C8784 (generated registry (registry_prod.c))	yes
 0x800C878C	main	registry object_type7_create (generated registry (registry_prod.c))	registry object_type7_create (generated registry (registry_prod.c))	yes
 0x800C87F4	main	registry object_type1_create (generated registry (registry_prod.c))	registry object_type1_create (generated registry (registry_prod.c))	yes
 0x800C885C	main	registry voice_buffers_free (generated registry (registry_prod.c))	registry voice_buffers_free (generated registry (registry_prod.c))	yes
@@ -1234,14 +1043,12 @@ addr	image	run	app	same
 0x800C8B8C	main	hand voice_manager_start (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand voice_manager_start (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
 0x800C8FA4	main	registry display_enable (generated registry (registry_prod.c))	registry display_enable (generated registry (registry_prod.c))	yes
 0x800C90E0	main	registry player_cleanup_slots (generated registry (registry_prod.c))	registry player_cleanup_slots (generated registry (registry_prod.c))	yes
-0x800C9150	main	registry func_800C9150 (generated registry (registry_prod.c))	registry func_800C9150 (generated registry (registry_prod.c))	yes
 0x800C9158	main	registry player_state_set (generated registry (registry_prod.c))	registry player_state_set (generated registry (registry_prod.c))	yes
 0x800C9194	main	registry sync_entry_register (generated registry (registry_prod.c))	registry sync_entry_register (generated registry (registry_prod.c))	yes
 0x800C9210	main	registry speed_set (generated registry (registry_prod.c))	registry speed_set (generated registry (registry_prod.c))	yes
 0x800C92DC	main	registry speed_mode0_wrapper (generated registry (registry_prod.c))	registry speed_mode0_wrapper (generated registry (registry_prod.c))	yes
 0x800C9334	main	registry resource_slot_clear (generated registry (registry_prod.c))	registry resource_slot_clear (generated registry (registry_prod.c))	yes
 0x800C937C	main	registry resource_slots_clear_multiple (generated registry (registry_prod.c))	registry resource_slots_clear_multiple (generated registry (registry_prod.c))	yes
-0x800C93AC	main	registry speed_mode1_wrapper (generated registry (registry_prod.c))	registry speed_mode1_wrapper (generated registry (registry_prod.c))	yes
 0x800C9404	main	registry records_tables_clear (generated registry (registry_prod.c))	registry records_tables_clear (generated registry (registry_prod.c))	yes
 0x800C9480	main	registry records_reset (generated registry (registry_prod.c))	registry records_reset (generated registry (registry_prod.c))	yes
 0x800C9528	main	registry input_init_flag_get (generated registry (registry_prod.c))	registry input_init_flag_get (generated registry (registry_prod.c))	yes
@@ -1250,13 +1057,10 @@ addr	image	run	app	same
 0x800C997C	main	registry process_inputs (generated registry (registry_prod.c))	registry process_inputs (generated registry (registry_prod.c))	yes
 0x800C9AE0	main	registry game_mode_handler (generated registry (registry_prod.c))	registry game_mode_handler (generated registry (registry_prod.c))	yes
 0x800C9BE0	main	registry init_state_begin (generated registry (registry_prod.c))	registry init_state_begin (generated registry (registry_prod.c))	yes
-0x800CA2F8	main	registry func_800CA2F8 (generated registry (registry_prod.c))	registry func_800CA2F8 (generated registry (registry_prod.c))	yes
 0x800CA300	main	registry state_change_preprocess (generated registry (registry_prod.c))	registry state_change_preprocess (generated registry (registry_prod.c))	yes
 0x800CA3B4	main	registry playgame_state_change (generated registry (registry_prod.c))	registry playgame_state_change (generated registry (registry_prod.c))	yes
 0x800CADA4	main	registry hud_render (generated registry (registry_prod.c))	registry hud_render (generated registry (registry_prod.c))	yes
-0x800CB718	main	registry func_800CB718 (generated registry (registry_prod.c))	registry func_800CB718 (generated registry (registry_prod.c))	yes
 0x800CB748	main	registry ghost_record_insert (generated registry (registry_prod.c))	registry ghost_record_insert (generated registry (registry_prod.c))	yes
-0x800CB9A0	main	registry menu_render_list (generated registry (registry_prod.c))	registry menu_render_list (generated registry (registry_prod.c))	yes
 0x800CB9D0	main	registry heap_block_relocate (generated registry (registry_prod.c))	registry heap_block_relocate (generated registry (registry_prod.c))	yes
 0x800CBBD4	main	registry menu_item_select (generated registry (registry_prod.c))	registry menu_item_select (generated registry (registry_prod.c))	yes
 0x800CBE08	main	registry ghost_load_inflate (generated registry (registry_prod.c))	registry ghost_load_inflate (generated registry (registry_prod.c))	yes
@@ -1266,7 +1070,6 @@ addr	image	run	app	same
 0x800CC3C0	main	registry heap_alloc_top (generated registry (registry_prod.c))	registry heap_alloc_top (generated registry (registry_prod.c))	yes
 0x800CC50C	main	registry pak_ghost_compress (generated registry (registry_prod.c))	registry pak_ghost_compress (generated registry (registry_prod.c))	yes
 0x800CC804	main	registry menu_item_value_get (generated registry (registry_prod.c))	registry menu_item_value_get (generated registry (registry_prod.c))	yes
-0x800CC848	main	registry func_800CC848 (generated registry (registry_prod.c))	registry func_800CC848 (generated registry (registry_prod.c))	yes
 0x800CC8C8	main	registry profile_view_set (generated registry (registry_prod.c))	registry profile_view_set (generated registry (registry_prod.c))	yes
 0x800CCA04	main	registry profile_car_set (generated registry (registry_prod.c))	registry profile_car_set (generated registry (registry_prod.c))	yes
 0x800CCB40	main	registry option_default_get (generated registry (registry_prod.c))	registry option_default_get (generated registry (registry_prod.c))	yes
@@ -1274,8 +1077,6 @@ addr	image	run	app	same
 0x800CCE5C	main	registry profile_ctrl_config_set (generated registry (registry_prod.c))	registry profile_ctrl_config_set (generated registry (registry_prod.c))	yes
 0x800CCEFC	main	registry profile_load (generated registry (registry_prod.c))	registry profile_load (generated registry (registry_prod.c))	yes
 0x800CD058	main	registry profile_load_or_init (generated registry (registry_prod.c))	registry profile_load_or_init (generated registry (registry_prod.c))	yes
-0x800CD0F4	main	registry func_800CD0F4 (generated registry (registry_prod.c))	registry func_800CD0F4 (generated registry (registry_prod.c))	yes
-0x800CD0FC	main	registry func_800CD0FC (generated registry (registry_prod.c))	registry func_800CD0FC (generated registry (registry_prod.c))	yes
 0x800CD104	main	hand profile_note_create (game/frontend/playthru_adapters.c)	hand profile_note_create (game/frontend/playthru_adapters.c)	yes
 0x800CD544	main	registry menu_confirm_dialog (generated registry (registry_prod.c))	registry menu_confirm_dialog (generated registry (registry_prod.c))	yes
 0x800CD6E0	main	registry profile_circuit_commit (generated registry (registry_prod.c))	registry profile_circuit_commit (generated registry (registry_prod.c))	yes
@@ -1305,16 +1106,12 @@ addr	image	run	app	same
 0x800CFDEC	main	registry interpolate (generated registry (registry_prod.c))	registry interpolate (generated registry (registry_prod.c))	yes
 0x800CFE74	main	registry make_uvs_from_quat (generated registry (registry_prod.c))	registry make_uvs_from_quat (generated registry (registry_prod.c))	yes
 0x800D000C	main	registry update_resurrecting_car (generated registry (registry_prod.c))	registry update_resurrecting_car (generated registry (registry_prod.c))	yes
-0x800D0380	main	registry func_800D0380 (generated registry (registry_prod.c))	registry func_800D0380 (generated registry (registry_prod.c))	yes
-0x800D03AC	main	registry func_800D03AC (generated registry (registry_prod.c))	registry func_800D03AC (generated registry (registry_prod.c))	yes
 0x800D03DC	main	registry rotateuv (generated registry (registry_prod.c))	registry rotateuv (generated registry (registry_prod.c))	yes
 0x800D0424	main	registry positions (generated registry (registry_prod.c))	hand car_integrate(hand) (call from gcb_init)	no
-0x800D0808	main	registry func_800D0808 (generated registry (registry_prod.c))	registry func_800D0808 (generated registry (registry_prod.c))	yes
 0x800D0810	main	registry init_collision (generated registry (registry_prod.c))	registry init_collision (generated registry (registry_prod.c))	yes
 0x800D0894	main	registry steer_constants (generated registry (registry_prod.c))	registry steer_constants (generated registry (registry_prod.c))	yes
 0x800D08E4	main	registry tire_constants (generated registry (registry_prod.c))	registry tire_constants (generated registry (registry_prod.c))	yes
 0x800D09E8	main	registry tire_desc_copy (generated registry (registry_prod.c))	registry tire_desc_copy (generated registry (registry_prod.c))	yes
-0x800D0A1C	main	registry func_800D0A1C (generated registry (registry_prod.c))	registry func_800D0A1C (generated registry (registry_prod.c))	yes
 0x800D0A34	main	registry antispin_gain_get (generated registry (registry_prod.c))	registry antispin_gain_get (generated registry (registry_prod.c))	yes
 0x800D0AA0	main	registry tire_slip_factor_get (generated registry (registry_prod.c))	registry tire_slip_factor_get (generated registry (registry_prod.c))	yes
 0x800D0B14	main	registry car_mass_scale_calc (generated registry (registry_prod.c))	registry car_mass_scale_calc (generated registry (registry_prod.c))	yes
@@ -1325,8 +1122,6 @@ addr	image	run	app	same
 0x800D138C	main	hand crash_wreck_timer (game/crash/crash10_adapters.c)	hand crash_wreck_timer (game/crash/crash10_adapters.c)	yes
 0x800D14F4	main	registry make_quat_from_uvs (generated registry (registry_prod.c))	registry make_quat_from_uvs (generated registry (registry_prod.c))	yes
 0x800D169C	main	hand race_route_progress (game/race/race_adapters.c)	hand race_route_progress (game/race/race_adapters.c)	yes
-0x800D18C8	main	registry func_800D18C8 (generated registry (registry_prod.c))	registry func_800D18C8 (generated registry (registry_prod.c))	yes
-0x800D18D0	main	registry func_800D18D0 (generated registry (registry_prod.c))	registry func_800D18D0 (generated registry (registry_prod.c))	yes
 0x800D18D8	main	registry event_alloc (generated registry (registry_prod.c))	registry event_alloc (generated registry (registry_prod.c))	yes
 0x800D197C	main	registry event_post (generated registry (registry_prod.c))	registry event_post (generated registry (registry_prod.c))	yes
 0x800D1AB0	main	hand race_rank_update (game/race/race_adapters.c)	hand race_rank_update (game/race/race_adapters.c)	yes
@@ -1338,33 +1133,25 @@ addr	image	run	app	same
 0x800D2928	main	registry path_pos_advance (generated registry (registry_prod.c))	registry path_pos_advance (generated registry (registry_prod.c))	yes
 0x800D2A74	main	registry path_dist_to_section (generated registry (registry_prod.c))	registry path_dist_to_section (generated registry (registry_prod.c))	yes
 0x800D2C10	main	registry path_nearest_point (generated registry (registry_prod.c))	registry path_nearest_point (generated registry (registry_prod.c))	yes
-0x800D2CD4	main	registry func_800D2CD4 (generated registry (registry_prod.c))	registry func_800D2CD4 (generated registry (registry_prod.c))	yes
 0x800D2CDC	main	registry path_pos_retreat (generated registry (registry_prod.c))	registry path_pos_retreat (generated registry (registry_prod.c))	yes
 0x800D2DCC	main	registry path_walk_next (generated registry (registry_prod.c))	registry path_walk_next (generated registry (registry_prod.c))	yes
 0x800D2E94	main	registry path_walk_prev (generated registry (registry_prod.c))	registry path_walk_prev (generated registry (registry_prod.c))	yes
 0x800D2FA8	main	hand race_branch_map (game/race/race_adapters.c)	hand race_branch_map (game/race/race_adapters.c)	yes
 0x800D3430	main	hand race_branch_remap (game/race/race_adapters.c)	hand race_branch_remap (game/race/race_adapters.c)	yes
 0x800D348C	main	registry respawn_node_select (generated registry (registry_prod.c))	registry respawn_node_select (generated registry (registry_prod.c))	yes
-0x800D3B20	main	registry func_800D3B20 (generated registry (registry_prod.c))	registry func_800D3B20 (generated registry (registry_prod.c))	yes
 0x800D3B28	main	hand race_respawn_place (game/race/race_adapters.c)	hand race_respawn_place (game/race/race_adapters.c)	yes
 0x800D4D84	main	hand race_car_snapshot (game/runtime/hand_adapters.c (built-ins))	hand race_car_snapshot (game/runtime/hand_adapters.c (built-ins))	yes
 0x800D4DFC	main	registry car_reckon_snapshot (generated registry (registry_prod.c))	registry car_reckon_snapshot (generated registry (registry_prod.c))	yes
 0x800D4EF4	main	registry game_reckon_all (generated registry (registry_prod.c))	registry game_reckon_all (generated registry (registry_prod.c))	yes
 0x800D5050	main	registry players_race_update (generated registry (registry_prod.c))	registry players_race_update (generated registry (registry_prod.c))	yes
-0x800D50E4	main	registry func_800D50E4 (generated registry (registry_prod.c))	registry func_800D50E4 (generated registry (registry_prod.c))	yes
 0x800D510C	main	hand ghost_race_setup (game/frontend/playthru_adapters.c)	hand ghost_race_setup (game/frontend/playthru_adapters.c)	yes
-0x800D52C4	main	registry func_800D52C4 (generated registry (registry_prod.c))	registry func_800D52C4 (generated registry (registry_prod.c))	yes
 0x800D52CC	main	registry func_800D52CC (generated registry (registry_prod.c))	registry func_800D52CC (generated registry (registry_prod.c))	yes
-0x800D52D4	main	registry object_activate (generated registry (registry_prod.c))	registry object_activate (generated registry (registry_prod.c))	yes
-0x800D536C	main	registry func_800D536C (generated registry (registry_prod.c))	registry func_800D536C (generated registry (registry_prod.c))	yes
 0x800D5374	main	registry snd_listeners_free (generated registry (registry_prod.c))	registry snd_listeners_free (generated registry (registry_prod.c))	yes
 0x800D54BC	main	registry snd_layer_state_init (generated registry (registry_prod.c))	registry snd_layer_state_init (generated registry (registry_prod.c))	yes
 0x800D54E0	main	registry player_conditional_check (generated registry (registry_prod.c))	registry player_conditional_check (generated registry (registry_prod.c))	yes
 0x800D5524	main	registry car_sounds_stop (generated registry (registry_prod.c))	registry car_sounds_stop (generated registry (registry_prod.c))	yes
 0x800D5798	main	registry players_frame_update (generated registry (registry_prod.c))	registry players_frame_update (generated registry (registry_prod.c))	yes
 0x800D5828	main	registry car_sound_reset (generated registry (registry_prod.c))	registry car_sound_reset (generated registry (registry_prod.c))	yes
-0x800D588C	main	registry player_state_clear (generated registry (registry_prod.c))	registry player_state_clear (generated registry (registry_prod.c))	yes
-0x800D58C4	main	registry func_800D58C4 (generated registry (registry_prod.c))	registry func_800D58C4 (generated registry (registry_prod.c))	yes
 0x800D58CC	main	registry records_screen (generated registry (registry_prod.c))	registry records_screen (generated registry (registry_prod.c))	yes
 0x800D5A04	main	registry race_teardown (generated registry (registry_prod.c))	registry race_teardown (generated registry (registry_prod.c))	yes
 0x800D5BB0	main	registry impact_state_reset (generated registry (registry_prod.c))	registry impact_state_reset (generated registry (registry_prod.c))	yes
@@ -1372,20 +1159,12 @@ addr	image	run	app	same
 0x800D5E64	main	registry car_sounds_start (generated registry (registry_prod.c))	registry car_sounds_start (generated registry (registry_prod.c))	yes
 0x800D60AC	main	registry race_go_start (generated registry (registry_prod.c))	registry race_go_start (generated registry (registry_prod.c))	yes
 0x800D6160	main	registry music_start_selected (generated registry (registry_prod.c))	registry music_start_selected (generated registry (registry_prod.c))	yes
-0x800D6290	main	registry physics_init_mode0 (generated registry (registry_prod.c))	registry physics_init_mode0 (generated registry (registry_prod.c))	yes
-0x800D62EC	main	registry physics_init_mode1 (generated registry (registry_prod.c))	registry physics_init_mode1 (generated registry (registry_prod.c))	yes
-0x800D6348	main	registry func_800D6348 (generated registry (registry_prod.c))	registry func_800D6348 (generated registry (registry_prod.c))	yes
-0x800D63B0	main	registry func_800D63B0 (generated registry (registry_prod.c))	registry func_800D63B0 (generated registry (registry_prod.c))	yes
-0x800D63B8	main	registry object_action_clear (generated registry (registry_prod.c))	registry object_action_clear (generated registry (registry_prod.c))	yes
 0x800D63EC	main	registry snd_listener_add (generated registry (registry_prod.c))	registry snd_listener_add (generated registry (registry_prod.c))	yes
 0x800D6530	main	registry snd_listeners_init (generated registry (registry_prod.c))	registry snd_listeners_init (generated registry (registry_prod.c))	yes
-0x800D6690	main	registry func_800D6690 (generated registry (registry_prod.c))	registry func_800D6690 (generated registry (registry_prod.c))	yes
 0x800D6698	main	registry credits_screen (generated registry (registry_prod.c))	registry credits_screen (generated registry (registry_prod.c))	yes
 0x800D67C0	main	registry credits_scroll (generated registry (registry_prod.c))	registry credits_scroll (generated registry (registry_prod.c))	yes
-0x800D690C	main	registry func_800D690C (generated registry (registry_prod.c))	registry func_800D690C (generated registry (registry_prod.c))	yes
 0x800D6914	main	registry audio_options_anim (generated registry (registry_prod.c))	registry audio_options_anim (generated registry (registry_prod.c))	yes
 0x800D6E00	main	registry func_800D6E00 (generated registry (registry_prod.c))	registry func_800D6E00 (generated registry (registry_prod.c))	yes
-0x800D6E74	main	registry func_800D6E74 (generated registry (registry_prod.c))	registry func_800D6E74 (generated registry (registry_prod.c))	yes
 0x800D6E7C	main	registry drone_collision_avoid (generated registry (registry_prod.c))	registry drone_collision_avoid (generated registry (registry_prod.c))	yes
 0x800D71D0	main	registry drone_pathfind_main (generated registry (registry_prod.c))	registry drone_pathfind_main (generated registry (registry_prod.c))	yes
 0x800D7634	main	registry audio_options_input (generated registry (registry_prod.c))	registry audio_options_input (generated registry (registry_prod.c))	yes
@@ -1398,16 +1177,11 @@ addr	image	run	app	same
 0x800D8C58	main	hand fe_mainui_setup (game/frontend/fe10_adapters.c)	hand fe_mainui_setup (game/frontend/fe10_adapters.c)	yes
 0x800D9058	main	registry func_800D9058 (generated registry (registry_prod.c))	registry func_800D9058 (generated registry (registry_prod.c))	yes
 0x800D91A0	main	hand fe_mainui_frame (game/frontend/fe10_adapters.c)	hand fe_mainui_frame (game/frontend/fe10_adapters.c)	yes
-0x800DA0B4	main	registry func_800DA0B4 (generated registry (registry_prod.c))	registry func_800DA0B4 (generated registry (registry_prod.c))	yes
 0x800DA0BC	main	registry options_menu_leave (generated registry (registry_prod.c))	registry options_menu_leave (generated registry (registry_prod.c))	yes
 0x800DA174	main	registry time_result_display (generated registry (registry_prod.c))	registry time_result_display (generated registry (registry_prod.c))	yes
 0x800DA2C0	main	registry options_menu_anim (generated registry (registry_prod.c))	registry options_menu_anim (generated registry (registry_prod.c))	yes
-0x800DABCC	main	registry func_800DABCC (generated registry (registry_prod.c))	registry func_800DABCC (generated registry (registry_prod.c))	yes
-0x800DABD4	main	registry func_800DABD4 (generated registry (registry_prod.c))	registry func_800DABD4 (generated registry (registry_prod.c))	yes
 0x800DABDC	main	registry options_menu_setup (generated registry (registry_prod.c))	registry options_menu_setup (generated registry (registry_prod.c))	yes
 0x800DB1E0	main	registry options_menu_input (generated registry (registry_prod.c))	registry options_menu_input (generated registry (registry_prod.c))	yes
-0x800DB758	main	registry continue_prompt (generated registry (registry_prod.c))	registry continue_prompt (generated registry (registry_prod.c))	yes
-0x800DB7B4	main	registry object_type7_create_alt (generated registry (registry_prod.c))	registry object_type7_create_alt (generated registry (registry_prod.c))	yes
 0x800DB81C	main	registry RaceStateMachine_Update (generated registry (registry_prod.c))	registry RaceStateMachine_Update (generated registry (registry_prod.c))	yes
 0x800DC080	main	registry path_point_prev (generated registry (registry_prod.c))	registry path_point_prev (generated registry (registry_prod.c))	yes
 0x800DC120	main	registry code_bits_checksum (generated registry (registry_prod.c))	registry code_bits_checksum (generated registry (registry_prod.c))	yes
@@ -1419,38 +1193,25 @@ addr	image	run	app	same
 0x800DC720	main	registry sound_handles_array_clear (generated registry (registry_prod.c))	registry sound_handles_array_clear (generated registry (registry_prod.c))	yes
 0x800DC794	main	registry tournament_unlock_check (generated registry (registry_prod.c))	registry tournament_unlock_check (generated registry (registry_prod.c))	yes
 0x800DC88C	main	registry attract_mode_handler (generated registry (registry_prod.c))	registry attract_mode_handler (generated registry (registry_prod.c))	yes
-0x800DC994	main	registry func_800DC994 (generated registry (registry_prod.c))	registry func_800DC994 (generated registry (registry_prod.c))	yes
 0x800DC99C	main	registry attract_demo_handler (generated registry (registry_prod.c))	registry attract_demo_handler (generated registry (registry_prod.c))	yes
-0x800DCCD0	main	registry func_800DCCD0 (generated registry (registry_prod.c))	registry func_800DCCD0 (generated registry (registry_prod.c))	yes
-0x800DCCD8	main	registry func_800DCCD8 (generated registry (registry_prod.c))	registry func_800DCCD8 (generated registry (registry_prod.c))	yes
 0x800DCCE0	main	registry func_800DCCE0 (generated registry (registry_prod.c))	registry func_800DCCE0 (generated registry (registry_prod.c))	yes
-0x800DCD50	main	registry func_800DCD50 (generated registry (registry_prod.c))	registry func_800DCD50 (generated registry (registry_prod.c))	yes
 0x800DCD58	main	registry func_800DCD58 (generated registry (registry_prod.c))	registry func_800DCD58 (generated registry (registry_prod.c))	yes
 0x800DCDF4	main	registry attract_video_handler (generated registry (registry_prod.c))	registry attract_video_handler (generated registry (registry_prod.c))	yes
-0x800DD0A8	main	registry func_800DD0A8 (generated registry (registry_prod.c))	registry func_800DD0A8 (generated registry (registry_prod.c))	yes
-0x800DD0B0	main	registry func_800DD0B0 (generated registry (registry_prod.c))	registry func_800DD0B0 (generated registry (registry_prod.c))	yes
-0x800DD0B8	main	registry func_800DD0B8 (generated registry (registry_prod.c))	registry func_800DD0B8 (generated registry (registry_prod.c))	yes
 0x800DD0C0	main	registry func_800DD0C0 (generated registry (registry_prod.c))	registry func_800DD0C0 (generated registry (registry_prod.c))	yes
-0x800DD44C	main	registry func_800DD44C (generated registry (registry_prod.c))	registry func_800DD44C (generated registry (registry_prod.c))	yes
-0x800DD454	main	registry func_800DD454 (generated registry (registry_prod.c))	registry func_800DD454 (generated registry (registry_prod.c))	yes
 0x800DD45C	main	registry func_800DD45C (generated registry (registry_prod.c))	registry func_800DD45C (generated registry (registry_prod.c))	yes
 0x800DD4AC	main	registry control_settings (generated registry (registry_prod.c))	registry control_settings (generated registry (registry_prod.c))	yes
 0x800DDEA4	main	registry in_stick_dpad_get (generated registry (registry_prod.c))	registry in_stick_dpad_get (generated registry (registry_prod.c))	yes
 0x800DDF28	main	registry in_any_enable_get (generated registry (registry_prod.c))	registry in_any_enable_get (generated registry (registry_prod.c))	yes
 0x800DDFAC	main	registry display_settings (generated registry (registry_prod.c))	registry display_settings (generated registry (registry_prod.c))	yes
 0x800DE20C	main	hand pak_error_box (game/frontend/playthru_adapters.c)	hand pak_error_box (game/frontend/playthru_adapters.c)	yes
-0x800DE454	main	registry func_800DE454 (generated registry (registry_prod.c))	registry func_800DE454 (generated registry (registry_prod.c))	yes
 0x800DE45C	main	registry options_defaults_init (generated registry (registry_prod.c))	registry options_defaults_init (generated registry (registry_prod.c))	yes
-0x800DE858	main	registry func_800DE858 (generated registry (registry_prod.c))	registry func_800DE858 (generated registry (registry_prod.c))	yes
 0x800DE860	main	registry set_catchup (generated registry (registry_prod.c))	registry set_catchup (generated registry (registry_prod.c))	yes
 0x800DEBAC	main	registry main_menu_input (generated registry (registry_prod.c))	registry main_menu_input (generated registry (registry_prod.c))	yes
 0x800DEC8C	main	registry main_menu_render (generated registry (registry_prod.c))	registry main_menu_render (generated registry (registry_prod.c))	yes
 0x800DED78	main	registry impact_point_record (generated registry (registry_prod.c))	registry impact_point_record (generated registry (registry_prod.c))	yes
-0x800DEF60	main	registry func_800DEF60 (generated registry (registry_prod.c))	registry func_800DEF60 (generated registry (registry_prod.c))	yes
 0x800DEF68	main	registry car_impact_feedback (generated registry (registry_prod.c))	registry car_impact_feedback (generated registry (registry_prod.c))	yes
 0x800DFB08	main	hand rf_layer_update (game/race/raceframe_adapters.c)	hand rf_layer_update (game/race/raceframe_adapters.c)	yes
 0x800DFBA0	main	hand rf_car_surface_layers (game/race/raceframe_adapters.c)	hand rf_car_surface_layers (game/race/raceframe_adapters.c)	yes
-0x800E0048	main	registry func_800E0048 (generated registry (registry_prod.c))	registry func_800E0048 (generated registry (registry_prod.c))	yes
 0x800E0050	main	registry car_engine_sound_update (generated registry (registry_prod.c))	registry car_engine_sound_update (generated registry (registry_prod.c))	yes
 0x800E05F0	main	registry car_sound_update (generated registry (registry_prod.c))	registry car_sound_update (generated registry (registry_prod.c))	yes
 0x800E0B20	main	hand crash_detect (game/crash/crash10_adapters.c)	hand crash_detect (game/crash/crash10_adapters.c)	yes
@@ -1462,11 +1223,9 @@ addr	image	run	app	same
 0x800E1C30	main	hand forces2 (game/physics/physai_adapters.c)	hand forces2 (game/physics/physai_adapters.c)	yes
 0x800E1F80	main	registry surface_push_apply (generated registry (registry_prod.c))	registry surface_push_apply (generated registry (registry_prod.c))	yes
 0x800E23A4	main	hand forces1 (game/physics/physai_adapters.c)	hand forces1 (game/physics/physai_adapters.c)	yes
-0x800E2A3C	main	registry replay_update_dual (generated registry (registry_prod.c))	registry replay_update_dual (generated registry (registry_prod.c))	yes
 0x800E2A64	main	registry car_physics_pipeline (generated registry (registry_prod.c))	registry car_physics_pipeline (generated registry (registry_prod.c))	yes
 0x800E2AC4	main	registry whatslips (generated registry (registry_prod.c))	registry whatslips (generated registry (registry_prod.c))	yes
 0x800E2C70	main	registry transmission (generated registry (registry_prod.c))	registry transmission (generated registry (registry_prod.c))	yes
-0x800E2CC0	main	registry func_800E2CC0 (generated registry (registry_prod.c))	registry func_800E2CC0 (generated registry (registry_prod.c))	yes
 0x800E2D18	main	registry enginetorque (generated registry (registry_prod.c))	registry enginetorque (generated registry (registry_prod.c))	yes
 0x800E2F00	main	hand engine (game/physics/physai_adapters.c)	hand engine (game/physics/physai_adapters.c)	yes
 0x800E30AC	main	registry downshift (generated registry (registry_prod.c))	registry downshift (generated registry (registry_prod.c))	yes
@@ -1476,48 +1235,29 @@ addr	image	run	app	same
 0x800E32CC	main	registry drivetrain (generated registry (registry_prod.c))	hand car_pre_phase(hand) (call from gcb_init)	no
 0x800E3430	main	registry controls (generated registry (registry_prod.c))	registry controls (generated registry (registry_prod.c))	yes
 0x800E3724	main	registry sym (generated registry (registry_prod.c))	registry sym (generated registry (registry_prod.c))	yes
-0x800E397C	main	registry func_800E397C (generated registry (registry_prod.c))	registry func_800E397C (generated registry (registry_prod.c))	yes
-0x800E3984	main	registry func_800E3984 (generated registry (registry_prod.c))	registry func_800E3984 (generated registry (registry_prod.c))	yes
 0x800E398C	main	hand ai_steer_target (game/physics/physai_adapters.c)	hand ai_steer_target (game/physics/physai_adapters.c)	yes
-0x800E42E8	main	registry func_800E42E8 (generated registry (registry_prod.c))	registry func_800E42E8 (generated registry (registry_prod.c))	yes
-0x800E42F0	main	registry func_800E42F0 (generated registry (registry_prod.c))	registry func_800E42F0 (generated registry (registry_prod.c))	yes
-0x800E42F8	main	registry func_800E42F8 (generated registry (registry_prod.c))	registry func_800E42F8 (generated registry (registry_prod.c))	yes
 0x800E4300	main	hand ai_path_nearest (game/physics/physai_adapters.c)	hand ai_path_nearest (game/physics/physai_adapters.c)	yes
 0x800E451C	main	hand ai_path_search (game/physics/physai_adapters.c)	hand ai_path_search (game/physics/physai_adapters.c)	yes
-0x800E4B50	main	registry func_800E4B50 (generated registry (registry_prod.c))	registry func_800E4B50 (generated registry (registry_prod.c))	yes
 0x800E4B58	main	hand ai_drive (game/physics/physai_adapters.c)	hand ai_drive (game/physics/physai_adapters.c)	yes
-0x800E5434	main	registry func_800E5434 (generated registry (registry_prod.c))	registry func_800E5434 (generated registry (registry_prod.c))	yes
 0x800E543C	main	hand race_car_reset (game/race/race_adapters.c)	hand race_car_reset (game/race/race_adapters.c)	yes
 0x800E56F8	main	registry update_model (generated registry (registry_prod.c))	hand car_update(guard) (call from gcb_init)	no
-0x800E5C94	main	registry func_800E5C94 (generated registry (registry_prod.c))	registry func_800E5C94 (generated registry (registry_prod.c))	yes
 0x800E5C9C	main	registry car_auto_clutch (generated registry (registry_prod.c))	registry car_auto_clutch (generated registry (registry_prod.c))	yes
 0x800E5D64	main	hand ghost_frame (game/race/race_adapters.c)	hand ghost_frame (game/race/race_adapters.c)	yes
-0x800E6274	main	registry func_800E6274 (generated registry (registry_prod.c))	registry func_800E6274 (generated registry (registry_prod.c))	yes
 0x800E627C	main	registry car_steer_input (generated registry (registry_prod.c))	registry car_steer_input (generated registry (registry_prod.c))	yes
 0x800E6460	main	registry car_pedal_input (generated registry (registry_prod.c))	registry car_pedal_input (generated registry (registry_prod.c))	yes
 0x800E681C	main	registry car_controls (generated registry (registry_prod.c))	registry car_controls (generated registry (registry_prod.c))	yes
-0x800E6AE8	main	registry func_800E6AE8 (generated registry (registry_prod.c))	registry func_800E6AE8 (generated registry (registry_prod.c))	yes
-0x800E6AF0	main	registry func_800E6AF0 (generated registry (registry_prod.c))	registry func_800E6AF0 (generated registry (registry_prod.c))	yes
 0x800E6AF8	main	hand race_sim_step (game/runtime/hand_adapters.c (built-ins))	hand race_sim_step (game/runtime/hand_adapters.c (built-ins))	yes
-0x800E7030	main	registry func_800E7030 (generated registry (registry_prod.c))	registry func_800E7030 (generated registry (registry_prod.c))	yes
 0x800E7038	main	registry input_init (generated registry (registry_prod.c))	registry input_init (generated registry (registry_prod.c))	yes
 0x800E7134	main	registry pad_process (generated registry (registry_prod.c))	registry pad_process (generated registry (registry_prod.c))	yes
 0x800E73D8	main	hand pad_read (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand pad_read (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
 0x800E762C	main	registry race_clock_preset (generated registry (registry_prod.c))	registry race_clock_preset (generated registry (registry_prod.c))	yes
 0x800E7710	main	registry pad_init (generated registry (registry_prod.c))	registry pad_init (generated registry (registry_prod.c))	yes
 0x800E7808	main	hand sim_thread (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand sim_thread (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
-0x800E7914	main	registry object_counter_decrement (generated registry (registry_prod.c))	registry object_counter_decrement (generated registry (registry_prod.c))	yes
-0x800E7980	main	registry object_counter_increment (generated registry (registry_prod.c))	registry object_counter_increment (generated registry (registry_prod.c))	yes
-0x800E79F0	main	registry func_800E79F0 (generated registry (registry_prod.c))	registry func_800E79F0 (generated registry (registry_prod.c))	yes
-0x800E79F8	main	registry func_800E79F8 (generated registry (registry_prod.c))	registry func_800E79F8 (generated registry (registry_prod.c))	yes
 0x800E7B44	main	registry heap_init (generated registry (registry_prod.c))	registry heap_init (generated registry (registry_prod.c))	yes
-0x800E7C2C	main	registry func_800E7C2C (generated registry (registry_prod.c))	registry func_800E7C2C (generated registry (registry_prod.c))	yes
-0x800E7D04	main	registry func_800E7D04 (generated registry (registry_prod.c))	registry func_800E7D04 (generated registry (registry_prod.c))	yes
 0x800E7D0C	main	registry heap_system_init (generated registry (registry_prod.c))	registry heap_system_init (generated registry (registry_prod.c))	yes
 0x800E7DD0	main	registry race_all_finished_check (generated registry (registry_prod.c))	registry race_all_finished_check (generated registry (registry_prod.c))	yes
 0x800E7FA0	main	registry wheel_surface_flags_update (generated registry (registry_prod.c))	registry wheel_surface_flags_update (generated registry (registry_prod.c))	yes
 0x800E847C	main	registry update_game_data (generated registry (registry_prod.c))	registry update_game_data (generated registry (registry_prod.c))	yes
-0x800E8CB0	main	registry func_800E8CB0 (generated registry (registry_prod.c))	registry func_800E8CB0 (generated registry (registry_prod.c))	yes
 0x800E8CB8	main	registry car_matrix_frame_scale (generated registry (registry_prod.c))	registry car_matrix_frame_scale (generated registry (registry_prod.c))	yes
 0x800E8D50	main	registry cam_view_follow (generated registry (registry_prod.c))	registry cam_view_follow (generated registry (registry_prod.c))	yes
 0x800E8F10	main	registry cam_path_follow (generated registry (registry_prod.c))	registry cam_path_follow (generated registry (registry_prod.c))	yes
@@ -1538,7 +1278,6 @@ addr	image	run	app	same
 0x800EC270	main	hand race_record_init (game/runtime/hand_adapters.c (built-ins))	hand race_record_init (game/runtime/hand_adapters.c (built-ins))	yes
 0x800EC2F8	main	hand race_init (game/race/race_adapters.c)	hand race_init (game/race/race_adapters.c)	yes
 0x800EC914	main	registry munge_gLink_data (generated registry (registry_prod.c))	registry munge_gLink_data (generated registry (registry_prod.c))	yes
-0x800ECB68	main	registry world_bounds_check (generated registry (registry_prod.c))	registry world_bounds_check (generated registry (registry_prod.c))	yes
 0x800ECC18	main	hand race_distance_update (game/runtime/hand_adapters.c (built-ins))	hand race_distance_update (game/runtime/hand_adapters.c (built-ins))	yes
 0x800ED66C	main	registry screen_fade_set (generated registry (registry_prod.c))	registry screen_fade_set (generated registry (registry_prod.c))	yes
 0x800ED764	main	registry mode_byte_set (generated registry (registry_prod.c))	registry mode_byte_set (generated registry (registry_prod.c))	yes
@@ -1549,12 +1288,7 @@ addr	image	run	app	same
 0x800EDDC0	main	registry attract_or_transition (generated registry (registry_prod.c))	registry attract_or_transition (generated registry (registry_prod.c))	yes
 0x800EE5DC	main	registry world_trigger_activate (generated registry (registry_prod.c))	registry world_trigger_activate (generated registry (registry_prod.c))	yes
 0x800EE7AC	main	registry exit_game_hook (generated registry (registry_prod.c))	registry exit_game_hook (generated registry (registry_prod.c))	yes
-0x800EE7B4	main	registry func_800EE7B4 (generated registry (registry_prod.c))	registry func_800EE7B4 (generated registry (registry_prod.c))	yes
-0x800EE7BC	main	registry sync_init_conditional (generated registry (registry_prod.c))	registry sync_init_conditional (generated registry (registry_prod.c))	yes
 0x800EE820	main	registry effect_spawn (generated registry (registry_prod.c))	registry effect_spawn (generated registry (registry_prod.c))	yes
-0x800EE88C	main	registry collision_check_thunk (generated registry (registry_prod.c))	registry collision_check_thunk (generated registry (registry_prod.c))	yes
-0x800EE8AC	main	registry func_800EE8AC (generated registry (registry_prod.c))	registry func_800EE8AC (generated registry (registry_prod.c))	yes
-0x800EE8B4	main	registry world_effect_update (generated registry (registry_prod.c))	registry world_effect_update (generated registry (registry_prod.c))	yes
 0x800EEA7C	main	registry game_late_init (generated registry (registry_prod.c))	registry game_late_init (generated registry (registry_prod.c))	yes
 0x800EEDB0	main	registry emitter_update (generated registry (registry_prod.c))	registry emitter_update (generated registry (registry_prod.c))	yes
 0x800EF288	main	registry AnimateShifter (generated registry (registry_prod.c))	registry AnimateShifter (generated registry (registry_prod.c))	yes
@@ -1569,15 +1303,12 @@ addr	image	run	app	same
 0x800F0F44	main	registry ghost_record_match (generated registry (registry_prod.c))	registry ghost_record_match (generated registry (registry_prod.c))	yes
 0x800F1114	main	registry results_boxes_free (generated registry (registry_prod.c))	registry results_boxes_free (generated registry (registry_prod.c))	yes
 0x800F1210	main	registry results_screen_mode_set (generated registry (registry_prod.c))	registry results_screen_mode_set (generated registry (registry_prod.c))	yes
-0x800F1928	main	registry func_800F1928 (generated registry (registry_prod.c))	registry func_800F1928 (generated registry (registry_prod.c))	yes
 0x800F1930	main	registry ghost_save_update (generated registry (registry_prod.c))	registry ghost_save_update (generated registry (registry_prod.c))	yes
 0x800F1D04	main	registry name_table_find_or_add (generated registry (registry_prod.c))	registry name_table_find_or_add (generated registry (registry_prod.c))	yes
 0x800F207C	main	registry GetHighScoreName (generated registry (registry_prod.c))	registry GetHighScoreName (generated registry (registry_prod.c))	yes
-0x800F2710	main	registry func_800F2710 (generated registry (registry_prod.c))	registry func_800F2710 (generated registry (registry_prod.c))	yes
 0x800F2718	main	registry unlocks_msg_update (generated registry (registry_prod.c))	registry unlocks_msg_update (generated registry (registry_prod.c))	yes
 0x800F2888	main	registry name_entry_init (generated registry (registry_prod.c))	registry name_entry_init (generated registry (registry_prod.c))	yes
 0x800F2A28	main	registry net_state_validate (generated registry (registry_prod.c))	registry net_state_validate (generated registry (registry_prod.c))	yes
-0x800F34D0	main	registry func_800F34D0 (generated registry (registry_prod.c))	registry func_800F34D0 (generated registry (registry_prod.c))	yes
 0x800F34D8	main	registry net_session_update (generated registry (registry_prod.c))	registry net_session_update (generated registry (registry_prod.c))	yes
 0x800F42C8	main	registry circuit_code_build (generated registry (registry_prod.c))	registry circuit_code_build (generated registry (registry_prod.c))	yes
 0x800F43B8	main	registry circuit_stats_add (generated registry (registry_prod.c))	registry circuit_stats_add (generated registry (registry_prod.c))	yes
@@ -1591,11 +1322,9 @@ addr	image	run	app	same
 0x800F5EF8	main	registry track_lighting_setup (generated registry (registry_prod.c))	registry track_lighting_setup (generated registry (registry_prod.c))	yes
 0x800F5F90	main	registry results_flow_update (generated registry (registry_prod.c))	registry results_flow_update (generated registry (registry_prod.c))	yes
 0x800F64D4	main	registry results_screen_step (generated registry (registry_prod.c))	registry results_screen_step (generated registry (registry_prod.c))	yes
-0x800F68A4	main	registry func_800F68A4 (generated registry (registry_prod.c))	registry func_800F68A4 (generated registry (registry_prod.c))	yes
 0x800F6928	main	registry screen_dim_curve_set (generated registry (registry_prod.c))	registry screen_dim_curve_set (generated registry (registry_prod.c))	yes
 0x800F6AB8	main	hand race_load_ghosts (game/race/snapfree_adapters.c)	hand race_load_ghosts (game/race/snapfree_adapters.c)	yes
 0x800F733C	main	registry UpdateActiveObjects (generated registry (registry_prod.c))	registry UpdateActiveObjects (generated registry (registry_prod.c))	yes
-0x800F73FC	main	registry audio_update_b (generated registry (registry_prod.c))	registry audio_update_b (generated registry (registry_prod.c))	yes
 0x800F7448	main	registry gfx_fill_screen (generated registry (registry_prod.c))	registry gfx_fill_screen (generated registry (registry_prod.c))	yes
 0x800F7564	main	registry unl_any_circuit (generated registry (registry_prod.c))	registry unl_any_circuit (generated registry (registry_prod.c))	yes
 0x800F75B0	main	registry unl_frame_unlocked (generated registry (registry_prod.c))	registry unl_frame_unlocked (generated registry (registry_prod.c))	yes
@@ -1608,50 +1337,36 @@ addr	image	run	app	same
 0x800F7A98	main	registry track_coin_collected (generated registry (registry_prod.c))	registry track_coin_collected (generated registry (registry_prod.c))	yes
 0x800F7C20	main	registry linear_interp (generated registry (registry_prod.c))	registry linear_interp (generated registry (registry_prod.c))	yes
 0x800F7E30	main	hand battle_score_add (game/battle/battle_adapters.c)	hand battle_score_add (game/battle/battle_adapters.c)	yes
-0x800F7E70	main	hand battle_score_reset (game/battle/battle_adapters.c)	hand battle_score_reset (game/battle/battle_adapters.c)	yes
 0x800F7EB0	main	registry race_lap_state_reset (generated registry (registry_prod.c))	registry race_lap_state_reset (generated registry (registry_prod.c))	yes
 0x800F7F3C	main	registry results_sort (generated registry (registry_prod.c))	registry results_sort (generated registry (registry_prod.c))	yes
 0x800F84B0	main	registry results_menu_row_enabled (generated registry (registry_prod.c))	registry results_menu_row_enabled (generated registry (registry_prod.c))	yes
 0x800F857C	main	registry results_menu_boxes_set (generated registry (registry_prod.c))	registry results_menu_boxes_set (generated registry (registry_prod.c))	yes
-0x800F874C	main	registry func_800F874C (generated registry (registry_prod.c))	registry func_800F874C (generated registry (registry_prod.c))	yes
 0x800F8754	main	registry audio_update_d (generated registry (registry_prod.c))	registry audio_update_d (generated registry (registry_prod.c))	yes
 0x800F87A0	main	registry results_menu_input (generated registry (registry_prod.c))	registry results_menu_input (generated registry (registry_prod.c))	yes
-0x800F8B68	main	registry func_800F8B68 (generated registry (registry_prod.c))	registry func_800F8B68 (generated registry (registry_prod.c))	yes
 0x800F8B70	main	registry finish_state_alt (generated registry (registry_prod.c))	registry finish_state_alt (generated registry (registry_prod.c))	yes
 0x800F8D9C	main	registry camera_race_setup (generated registry (registry_prod.c))	registry camera_race_setup (generated registry (registry_prod.c))	yes
 0x800F8E90	main	registry func_800F8E90 (generated registry (registry_prod.c))	registry func_800F8E90 (generated registry (registry_prod.c))	yes
 0x800F8EC8	main	hand race_check_checkpoints (game/runtime/hand_adapters.c (built-ins))	hand race_check_checkpoints (game/runtime/hand_adapters.c (built-ins))	yes
 0x800F92C8	main	registry map_range_clamped (generated registry (registry_prod.c))	registry map_range_clamped (generated registry (registry_prod.c))	yes
-0x800F9398	main	registry func_800F9398 (generated registry (registry_prod.c))	registry func_800F9398 (generated registry (registry_prod.c))	yes
 0x800F93A0	main	hand race_drone_catchup (game/race/race_adapters.c)	hand race_drone_catchup (game/race/race_adapters.c)	yes
 0x800FA9B4	main	hand race_frame_update (game/race/race_adapters.c)	hand race_frame_update (game/race/race_adapters.c)	yes
 0x800FAD50	main	registry init_steady_move_cam (generated registry (registry_prod.c))	registry init_steady_move_cam (generated registry (registry_prod.c))	yes
 0x800FADE0	main	registry init_view (generated registry (registry_prod.c))	registry init_view (generated registry (registry_prod.c))	yes
 0x800FAEE4	main	registry func_800FAEE4 (generated registry (registry_prod.c))	registry func_800FAEE4 (generated registry (registry_prod.c))	yes
-0x800FAF50	main	registry func_800FAF50 (generated registry (registry_prod.c))	registry func_800FAF50 (generated registry (registry_prod.c))	yes
 0x800FAF6C	main	registry init_state_continue (generated registry (registry_prod.c))	registry init_state_continue (generated registry (registry_prod.c))	yes
 0x800FB234	main	registry vsync_wait (generated registry (registry_prod.c))	registry vsync_wait (generated registry (registry_prod.c))	yes
 0x800FB2C8	main	registry display_list_flush (generated registry (registry_prod.c))	registry display_list_flush (generated registry (registry_prod.c))	yes
-0x800FBBFC	main	registry game_state_check_handler (generated registry (registry_prod.c))	registry game_state_check_handler (generated registry (registry_prod.c))	yes
 0x800FBC30	main	registry countdown_handler (generated registry (registry_prod.c))	registry countdown_handler (generated registry (registry_prod.c))	yes
-0x800FBE20	main	registry func_800FBE20 (generated registry (registry_prod.c))	registry func_800FBE20 (generated registry (registry_prod.c))	yes
-0x800FBE28	main	registry func_800FBE28 (generated registry (registry_prod.c))	registry func_800FBE28 (generated registry (registry_prod.c))	yes
 0x800FBE30	main	registry countdown_player_noop (generated registry (registry_prod.c))	registry countdown_player_noop (generated registry (registry_prod.c))	yes
 0x800FBE60	main	hand race_go_reset (game/race/race_adapters.c)	hand race_go_reset (game/race/race_adapters.c)	yes
 0x800FBED8	main	hand race_time_limit (game/race/race_adapters.c)	hand race_time_limit (game/race/race_adapters.c)	yes
 0x800FBF2C	main	hand race_countdown (game/race/race_adapters.c)	hand race_countdown (game/race/race_adapters.c)	yes
 0x800FBF88	main	hand race_state_update (game/race/race_adapters.c)	hand race_state_update (game/race/race_adapters.c)	yes
 0x800FC9F8	main	registry func_800FC9F8 (generated registry (registry_prod.c))	registry func_800FC9F8 (generated registry (registry_prod.c))	yes
-0x800FCDF0	main	registry func_800FCDF0 (generated registry (registry_prod.c))	registry func_800FCDF0 (generated registry (registry_prod.c))	yes
 0x800FCDF8	main	registry attract_demo_race (generated registry (registry_prod.c))	registry attract_demo_race (generated registry (registry_prod.c))	yes
-0x800FD00C	main	registry func_800FD00C (generated registry (registry_prod.c))	registry func_800FD00C (generated registry (registry_prod.c))	yes
-0x800FD014	main	registry func_800FD014 (generated registry (registry_prod.c))	registry func_800FD014 (generated registry (registry_prod.c))	yes
-0x800FD01C	main	registry func_800FD01C (generated registry (registry_prod.c))	registry func_800FD01C (generated registry (registry_prod.c))	yes
 0x800FD024	main	registry debug_collision (generated registry (registry_prod.c))	registry debug_collision (generated registry (registry_prod.c))	yes
 0x800FD238	main	registry input_aux_handler (generated registry (registry_prod.c))	registry input_aux_handler (generated registry (registry_prod.c))	yes
-0x800FD41C	main	registry func_800FD41C (generated registry (registry_prod.c))	registry func_800FD41C (generated registry (registry_prod.c))	yes
 0x800FD464	main	hand game_loop (game/boot/boot_adapters.c boot_install: g_boot_hand)	hand game_loop (game/boot/boot_adapters.c boot_install: g_boot_hand)	yes
-0x800FD724	main	registry func_800FD724 (generated registry (registry_prod.c))	registry func_800FD724 (generated registry (registry_prod.c))	yes
 0x800FD754	main	registry mat3_scale_rows (generated registry (registry_prod.c))	registry mat3_scale_rows (generated registry (registry_prod.c))	yes
 0x800FD7E8	main	registry random_seed_init (generated registry (registry_prod.c))	registry random_seed_init (generated registry (registry_prod.c))	yes
 0x800FD8DC	main	registry car_push_apply (generated registry (registry_prod.c))	registry car_push_apply (generated registry (registry_prod.c))	yes
@@ -1659,18 +1374,9 @@ addr	image	run	app	same
 0x800FDF88	main	registry race_record_begin (generated registry (registry_prod.c))	registry race_record_begin (generated registry (registry_prod.c))	yes
 0x800FE080	main	registry stat_race_start (generated registry (registry_prod.c))	registry stat_race_start (generated registry (registry_prod.c))	yes
 0x800FE4AC	main	registry stat_race_end (generated registry (registry_prod.c))	registry stat_race_end (generated registry (registry_prod.c))	yes
-0x800FE520	main	registry game_timer_reset (generated registry (registry_prod.c))	registry game_timer_reset (generated registry (registry_prod.c))	yes
 0x800FE5B0	main	registry stat_race_update (generated registry (registry_prod.c))	registry stat_race_update (generated registry (registry_prod.c))	yes
-0x800FE73C	main	registry func_800FE73C (generated registry (registry_prod.c))	registry func_800FE73C (generated registry (registry_prod.c))	yes
-0x800FE788	main	registry func_800FE788 (generated registry (registry_prod.c))	registry func_800FE788 (generated registry (registry_prod.c))	yes
-0x800FE790	main	registry func_800FE790 (generated registry (registry_prod.c))	registry func_800FE790 (generated registry (registry_prod.c))	yes
-0x800FE79C	main	registry func_800FE79C (generated registry (registry_prod.c))	registry func_800FE79C (generated registry (registry_prod.c))	yes
-0x800FE7A4	main	registry game_timer_pause (generated registry (registry_prod.c))	registry game_timer_pause (generated registry (registry_prod.c))	yes
-0x800FE848	main	registry game_timer_resume (generated registry (registry_prod.c))	registry game_timer_resume (generated registry (registry_prod.c))	yes
-0x800FE924	main	registry stat_lap_complete (generated registry (registry_prod.c))	registry stat_lap_complete (generated registry (registry_prod.c))	yes
 0x800FEA00	main	registry car_sfx_play_at (generated registry (registry_prod.c))	registry car_sfx_play_at (generated registry (registry_prod.c))	yes
 0x800FEC60	main	registry resource_type_select_simple (generated registry (registry_prod.c))	registry resource_type_select_simple (generated registry (registry_prod.c))	yes
-0x800FEC9C	main	registry func_800FEC9C (generated registry (registry_prod.c))	registry func_800FEC9C (generated registry (registry_prod.c))	yes
 0x800FECA4	main	registry game_timer_display (generated registry (registry_prod.c))	registry game_timer_display (generated registry (registry_prod.c))	yes
 0x800FEE04	main	registry game_results_update (generated registry (registry_prod.c))	registry game_results_update (generated registry (registry_prod.c))	yes
 0x800FF298	main	registry game_results_render (generated registry (registry_prod.c))	registry game_results_render (generated registry (registry_prod.c))	yes
@@ -1700,7 +1406,6 @@ addr	image	run	app	same
 0x80106D94	main	registry hud_odometer_anim (generated registry (registry_prod.c))	registry hud_odometer_anim (generated registry (registry_prod.c))	yes
 0x801073D8	main	registry hud_elapsed_bg_anim (generated registry (registry_prod.c))	registry hud_elapsed_bg_anim (generated registry (registry_prod.c))	yes
 0x8010761C	main	hand hud_race_clock (game/render/render_adapters.c)	hand hud_race_clock (game/render/render_adapters.c)	yes
-0x80107AEC	main	registry func_80107AEC (generated registry (registry_prod.c))	registry func_80107AEC (generated registry (registry_prod.c))	yes
 0x80107AF4	main	registry race_finish (generated registry (registry_prod.c))	registry race_finish (generated registry (registry_prod.c))	yes
 0x80107EDC	main	registry hud_lap_counter_anim (generated registry (registry_prod.c))	registry hud_lap_counter_anim (generated registry (registry_prod.c))	yes
 0x80108154	main	registry hud_laptime_box_anim (generated registry (registry_prod.c))	registry hud_laptime_box_anim (generated registry (registry_prod.c))	yes
@@ -1715,7 +1420,6 @@ addr	image	run	app	same
 0x8010A7A4	main	registry options_row_draw (generated registry (registry_prod.c))	registry options_row_draw (generated registry (registry_prod.c))	yes
 0x8010A8D0	main	registry options_hud_list_draw (generated registry (registry_prod.c))	registry options_hud_list_draw (generated registry (registry_prod.c))	yes
 0x8010AEAC	main	registry options_screen_draw (generated registry (registry_prod.c))	registry options_screen_draw (generated registry (registry_prod.c))	yes
-0x8010B520	main	registry func_8010B520 (generated registry (registry_prod.c))	registry func_8010B520 (generated registry (registry_prod.c))	yes
 0x8010B528	main	registry struct_callback_init (generated registry (registry_prod.c))	registry struct_callback_init (generated registry (registry_prod.c))	yes
 0x8010B560	main	registry state_update_global (generated registry (registry_prod.c))	registry state_update_global (generated registry (registry_prod.c))	yes
 0x8010B5D0	main	registry battle_round_text_draw (generated registry (registry_prod.c))	registry battle_round_text_draw (generated registry (registry_prod.c))	yes
@@ -1774,8 +1478,6 @@ addr	image	run	app	same
 0x8038C910	B	hand battle_hud_attach (game/battle/battle_adapters.c (boot_overlay_install))	hand battle_hud_attach (game/battle/battle_adapters.c (boot_overlay_install))	yes
 0x8038C93C	A	hand fe_track_screen_objects (game/frontend/fe10_adapters.c (boot_overlay_install))	hand fe_track_screen_objects (game/frontend/fe10_adapters.c (boot_overlay_install))	yes
 0x8038CA24	B	hand battle_player_reset (game/battle/battle_adapters.c (boot_overlay_install))	hand battle_player_reset (game/battle/battle_adapters.c (boot_overlay_install))	yes
-0x8038CB10	B	hand ovl2_empty_8038CB10 (game/battle/battle_adapters.c (boot_overlay_install))	hand ovl2_empty_8038CB10 (game/battle/battle_adapters.c (boot_overlay_install))	yes
-0x8038CB18	B	hand ovl2_empty_8038CB18 (game/battle/battle_adapters.c (boot_overlay_install))	hand ovl2_empty_8038CB18 (game/battle/battle_adapters.c (boot_overlay_install))	yes
 0x8038CB20	B	hand battle_smoke_trails (game/battle/battle_adapters.c (boot_overlay_install))	hand battle_smoke_trails (game/battle/battle_adapters.c (boot_overlay_install))	yes
 0x8038CD14	A	hand fe_track_venue_models (game/frontend/fe10_adapters.c (boot_overlay_install))	hand fe_track_venue_models (game/frontend/fe10_adapters.c (boot_overlay_install))	yes
 0x8038D054	B	hand battle_spawn_particle (game/battle/battle_adapters.c (boot_overlay_install))	hand battle_spawn_particle (game/battle/battle_adapters.c (boot_overlay_install))	yes
@@ -1787,19 +1489,15 @@ addr	image	run	app	same
 0x8038E114	B	hand battle_weapons_update (game/battle/battle_adapters.c (boot_overlay_install))	hand battle_weapons_update (game/battle/battle_adapters.c (boot_overlay_install))	yes
 0x8038E5DC	A	hand fe_track_screen (game/frontend/fe10_adapters.c (boot_overlay_install))	hand fe_track_screen (game/frontend/fe10_adapters.c (boot_overlay_install))	yes
 0x8038F454	A	hand fe_after_title (game/boot/boot_frontend.c boot_frontend_entries)	hand fe_after_title (game/boot/boot_frontend.c boot_frontend_entries)	yes
-0x8038F560	B	hand ovl2_empty_8038F560 (game/battle/battle_adapters.c (boot_overlay_install))	hand ovl2_empty_8038F560 (game/battle/battle_adapters.c (boot_overlay_install))	yes
 0x8038F568	B	hand battle_auto_aim (game/battle/battle_adapters.c (boot_overlay_install))	hand battle_auto_aim (game/battle/battle_adapters.c (boot_overlay_install))	yes
 0x8038F648	A	hand fe_menu_sequence (game/boot/boot_frontend.c boot_frontend_entries)	hand fe_menu_sequence (game/boot/boot_frontend.c boot_frontend_entries)	yes
 0x8038F744	A	hand fe_menu_row_enabled (game/boot/boot_frontend.c boot_frontend_entries)	hand fe_menu_row_enabled (game/boot/boot_frontend.c boot_frontend_entries)	yes
 0x8038F79C	A	hand fe_menu_update (game/boot/boot_frontend.c boot_frontend_entries)	hand fe_menu_update (game/boot/boot_frontend.c boot_frontend_entries)	yes
-0x8038FCD8	B	hand ovl2_empty_8038FCD8 (game/battle/battle_adapters.c (boot_overlay_install))	hand ovl2_empty_8038FCD8 (game/battle/battle_adapters.c (boot_overlay_install))	yes
 0x8038FCE0	B	hand battle_frame (game/battle/battle_adapters.c (boot_overlay_install))	hand battle_frame (game/battle/battle_adapters.c (boot_overlay_install))	yes
 0x8038FFD8	A	hand fe_menu_enter (game/boot/boot_frontend.c boot_frontend_entries)	hand fe_menu_enter (game/boot/boot_frontend.c boot_frontend_entries)	yes
 0x80390418	A	hand fe_main_menu (game/boot/boot_frontend.c boot_frontend_entries)	hand fe_main_menu (game/boot/boot_frontend.c boot_frontend_entries)	yes
 0x803908D0	B	hand battle_init (game/battle/battle_adapters.c (boot_overlay_install))	hand battle_init (game/battle/battle_adapters.c (boot_overlay_install))	yes
 0x80390A28	A	hand fe_car_wheels (game/frontend/fe10_adapters.c (boot_overlay_install))	hand fe_car_wheels (game/frontend/fe10_adapters.c (boot_overlay_install))	yes
-0x80390B00	B	hand ovl2_empty_80390B00 (game/battle/battle_adapters.c (boot_overlay_install))	hand ovl2_empty_80390B00 (game/battle/battle_adapters.c (boot_overlay_install))	yes
-0x80390B08	B	hand ovl2_empty_80390B08 (game/battle/battle_adapters.c (boot_overlay_install))	hand ovl2_empty_80390B08 (game/battle/battle_adapters.c (boot_overlay_install))	yes
 0x80390B10	B	hand battle_shield_respawn (game/battle/battle_adapters.c (boot_overlay_install))	hand battle_shield_respawn (game/battle/battle_adapters.c (boot_overlay_install))	yes
 0x80390BC0	A	hand fe_car_snd_alloc (game/frontend/fe10_adapters.c (boot_overlay_install))	hand fe_car_snd_alloc (game/frontend/fe10_adapters.c (boot_overlay_install))	yes
 0x80390D2C	A	hand fe_car_snd_release (game/frontend/fe10_adapters.c (boot_overlay_install))	hand fe_car_snd_release (game/frontend/fe10_adapters.c (boot_overlay_install))	yes
@@ -1813,14 +1511,11 @@ addr	image	run	app	same
 0x803914B4	B	hand battle_hit_event (game/battle/battle_adapters.c (boot_overlay_install))	hand battle_hit_event (game/battle/battle_adapters.c (boot_overlay_install))	yes
 0x8039156C	A	hand fe_car_slots_reset (game/frontend/fe10_adapters.c (boot_overlay_install))	hand fe_car_slots_reset (game/frontend/fe10_adapters.c (boot_overlay_install))	yes
 0x803915E8	A	hand fe_rec_records_draw (game/frontend/playthru_adapters.c (boot_overlay_install))	hand fe_rec_records_draw (game/frontend/playthru_adapters.c (boot_overlay_install))	yes
-0x80391640	B	hand ovl2_empty_80391640 (game/battle/battle_adapters.c (boot_overlay_install))	hand ovl2_empty_80391640 (game/battle/battle_adapters.c (boot_overlay_install))	yes
-0x80391648	B	hand ovl2_empty_80391648 (game/battle/battle_adapters.c (boot_overlay_install))	hand ovl2_empty_80391648 (game/battle/battle_adapters.c (boot_overlay_install))	yes
 0x80391650	B	hand battle_status_icons (game/battle/battle_adapters.c (boot_overlay_install))	hand battle_status_icons (game/battle/battle_adapters.c (boot_overlay_install))	yes
 0x80391864	B	hand battle_weapon_icons (game/battle/battle_adapters.c (boot_overlay_install))	hand battle_weapon_icons (game/battle/battle_adapters.c (boot_overlay_install))	yes
 0x80391B00	B	hand battle_icons (game/battle/battle_adapters.c (boot_overlay_install))	hand battle_icons (game/battle/battle_adapters.c (boot_overlay_install))	yes
 0x803923B0	A	hand fe_rec_draw (game/frontend/playthru_adapters.c (boot_overlay_install))	hand fe_rec_draw (game/frontend/playthru_adapters.c (boot_overlay_install))	yes
 0x8039244C	B	hand battle_hud_teardown (game/battle/battle_adapters.c (boot_overlay_install))	hand battle_hud_teardown (game/battle/battle_adapters.c (boot_overlay_install))	yes
-0x803925C8	B	hand ovl2_empty_803925C8 (game/battle/battle_adapters.c (boot_overlay_install))	hand ovl2_empty_803925C8 (game/battle/battle_adapters.c (boot_overlay_install))	yes
 0x803925D0	B	hand battle_hud_setup (game/battle/battle_adapters.c (boot_overlay_install))	hand battle_hud_setup (game/battle/battle_adapters.c (boot_overlay_install))	yes
 0x80392894	B	hand stunt_score_hud (game/battle/battle_adapters.c (boot_overlay_install))	hand stunt_score_hud (game/battle/battle_adapters.c (boot_overlay_install))	yes
 0x80392F28	A	hand fe_rec_page_kind (game/frontend/playthru_adapters.c (boot_overlay_install))	hand fe_rec_page_kind (game/frontend/playthru_adapters.c (boot_overlay_install))	yes

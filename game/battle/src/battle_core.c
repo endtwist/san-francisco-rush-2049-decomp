@@ -12,15 +12,6 @@
  * Validation: test case EMPTY_* checks the two words in ovl2_image.bin.
  * ------------------------------------------------------------------------ */
 void b_8038A400(void) {}
-void b_8038CB10(void) {}
-void b_8038CB18(void) {}
-void b_8038F560(void) {}
-void b_8038FCD8(void) {}
-void b_80390B00(void) {}
-void b_80390B08(void) {}
-void b_80391640(void) {}
-void b_80391648(void) {}
-void b_803925C8(void) {}
 
 /* ------------------------------------------------------------------------
  * 0x8038CA24, 236 B, hand. Reset one player's battle state (weapon none,
