@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : sync_entry_register
- *   ROM addr : 0x800C9194   size: 124 bytes   image: game (0x80086A50)
- *   subsystem: game_loop
- *   source   : SFRush2049-decomp/src/blob/sync_entry_register.c (byte-matched; lock src/blob/sync_entry_register.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/race/sync_entry_register.c (see docs/058). */
+/*
+ * sync_entry_register — queues a sync-entry sound command.
+ *
+ * Takes the sound lock (0x80142728), allocates a type-0 sound command that holds
+ * arg0 and the byte arg1, and posts it to the sound queue at 0x801427A8.
+ *
+ * ROM: 0x800C9194 (124 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_sync_entry_register(s32 arg0, s32 arg1);
 
-/* sync_entry_register @ 0x800C9194: mechanically ported by port.py */
 void pp_sync_entry_register(s32 arg0, s32 arg1)
 {
     {

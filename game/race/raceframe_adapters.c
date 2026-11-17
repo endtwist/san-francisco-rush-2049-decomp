@@ -1,13 +1,14 @@
-/* game/race/raceframe_adapters.c — race-frame hand ports of the raceframe lane
- * (docs/082), registered for pp_call dispatch (hand ports are primary, docs/058 sec. 5):
- *   (0x800C0AC0 / 0x800C04CC / 0x800C00E0: one port, frontend/fe10_attract.c, registered by
- *    hand/fe10_adapters.c; the duplicate race/rf_anim.c was dropped in batch 11, docs/082 sec. 1.4)
- *   0x800DFBA0 car surface-sound layers     (race/rf_sound.c; IPA s0 = car)
- *   0x800DFB08 sound-layer level / style    (race/rf_sound.c; IPA s0 state, f12, f28)
- *   0x8008C884 per-car ground quad          (race/rf_quad.c; o32 a0 task, a1 unused)
- * IPA inputs are explicit arguments in the order of the signature.
- * Registration: hand_raceframe_register() (auto-discovered, docs/059 sec. 12); sources:
- * raceframe_adapters.mk. Validation: game/race/rftest (run by game/race/test.sh). */
+/*
+ * raceframe_adapters — registers the race-frame sound and ground-quad ports.
+ *
+ * PPArg adapters for rf_car_surface_layers, rf_layer_update and rf_car_quad,
+ * registered for dispatch by hand_raceframe_register(). IPA inputs are explicit
+ * arguments, in the order of the signature.
+ *
+ * ROM: 0x800DFBA0 (1192 bytes)  rf_car_surface_layers
+ * ROM: 0x800DFB08 (152 bytes)  rf_layer_update
+ * ROM: 0x8008C884 (2048 bytes)  rf_car_quad
+ */
 #include "pp_rt.h"
 #include "race/raceframe.h"
 #include <string.h>

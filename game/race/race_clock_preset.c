@@ -1,10 +1,12 @@
-/* wave-2 hand port (game/race).
- *   function : race_clock_preset   ROM addr : 0x800E762C   size: 228 bytes
- *   source   : hand-decompiled from the ROM disassembly; the 14 attempt bodies all
- *              transform but loop forever on real states (wrong loop bound).
- * Sets the global time offset (-t) and, for each of the 6 player records (0x808 B
- * from 0x8014A250), its tick offset/scale: in link mode (0x8014A110 == 2) remote
- * records keep their own scale (+0x718) and get round(t*k/scale). */
+/*
+ * race_clock_preset — presets the race tick counter and clock to -t.
+ *
+ * Sets the global time offset to -t and, for each of the six cars (stride 0x808
+ * from 0x8014A250), its tick offset and scale. In link mode (game_mode == 2) the
+ * remote records keep their own scale and get round(t * k / scale).
+ *
+ * ROM: 0x800E762C (228 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_race_clock_preset(s32 t)

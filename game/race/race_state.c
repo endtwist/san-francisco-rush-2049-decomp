@@ -1,52 +1,18 @@
-/* game/race/race_state.c — hand decompilation of the race state handler
- * 0x800FBF88 (2,672 bytes, ROM 0x800FBF88..0x800FC9F7; docs/066 sec. 7).
- * The symbol file calls it `countdown` / `state_transition`. It is the game
- * state machine's race phase: it advances the requested state
- * (u32 0x801174B8; the state switch 0x800CA3B4 applies it to 0x801174B4)
- * and calls the per-frame race update. This is where the GO flip lives: the
- * host no longer flips 0x200000 -> 0x400000 itself.
+/*
+ * race_state — the race phase of the game state machine.
  *
- * State bits of 0x801174B4 handled, first match wins:
- *   0x00040000 setup begin: 0x801174BC = 1, 0x800C9BE0(), 0x800FAF6C(),
- *              s8 0x80150F14 = s8 0x80150EFC, request 0x80000, then:
- *   0x00080000 setup: 0x800FB2C8(1, 0) != 0 -> s8 0x801146F0 = 1, request
- *              0x200000, 0x800B6138(0), then the 0x200000 body; else
- *              0x800C813C(0, 1).
- *   0x00200000 pre-GO grid: unless s8 0x80114650: 0x800F8D9C(),
- *              race_frame_players 0x800EC0DC(), 0x800BD2C8(),
- *              0x800BEAA0(car 0 +0x7C6); first frame (0x801146F0): countdown
- *              deadline 0x800014F0(3.5 s) and 0x800E762C((s32)(3.5 *
- *              f32 0x8002AFB4)) (sets the tick counter negative), flag
- *              cleared; then 0x800FBF2C(), 0x800FBE30(), 0x800C813C(0, 1).
- *   0x00100000 GO: race deadline 0x800014F0(t): mode 1 1800 s; mode 4
- *              0x801407BC == 0 ? 0x80140804 * 60 : 600; mode 5 300; mode 6
- *              0x80140B08 == 1 ? 0x80140BD8 * 60 : 1200; else 0x800FBED8();
- *              0x800B61A8(0x4E, 0, 1, 0) (the GO sound), 0x800D6160() (IPA
- *              t0 = 0), 0x800FBE60(), **request 0x400000**, f32 0x8014401C =
- *              race clock.
- *   0x00400000 racing: every 3 s of race clock 0x800C813C(0, 1);
- *              race_frame_update 0x800FA9B4() (the checkpoint, 0x800E847C
- *              and per-player calls); 0x800FBE30(); then the end checks:
- *              s8 0x80142699 -> 0x800F7F3C, request 0x1000000, 0x800D510C,
- *              0x800D58CC; race over (s8 0x8013FECB): every local player
- *              finished (0x800CF604, unless elimination s8 0x80142760) and
- *              0x800E7DD0() -> the same end sequence; and while the deadline
- *              has not passed outside modes 4-6, the race-over flags are
- *              cleared again; mode 4 / 6 / 0, 1, 3 / other: the per-mode
- *              end rules (time / score / laps / team), see the code.
- *   0x01000000 results: per car 0x800D5828(slot), rec+0xE8 &= ~8,
- *              0x800B0180(rec+0x35B); 0x800D5798(), 0x800D5374(),
- *              0x800014F0(4.0), request 0x2000000.
- *   0x02000000 0x800F64D4().   0x00800000 0x800F8B70().
- * Always: state & 0x600000 -> 0x800AB18C(v, 0x80150B94 + v*0x98) per
- * viewport (s16 0x80151AD0).
+ * race_state_update advances the requested state (gstate_next, 0x801174B8; the
+ * state switch applies it to the game state at 0x801174B4) and calls the per-frame
+ * race update. The state bits, first match wins: 0x00040000 set-up begin;
+ * 0x00080000 set-up; 0x00200000 pre-GO grid and countdown; 0x00100000 GO (sets the
+ * deadline, requests racing); 0x00400000 racing (checkpoints and end checks);
+ * 0x01000000 results; 0x02000000 and 0x00800000 call their own routines. Every
+ * viewport is updated in states with 0x00600000 set. speed_set is given 3.0 as
+ * its amount because f22 still holds the 3.0 loaded for the every-three-seconds
+ * test (the music fade time).
  *
- * ROM register conventions modelled (callees through pp_call with IPA maps
- * in the oracle Target row): 0x800D6160 reads t0 (= 0); 0x800C9210 reads
- * s1 = 1, s2 = 0, f20 = 0.0 and f22 — which still holds the 3.0 this
- * function loaded for the "every 3 s" test (the music fade time), so 3.0
- * is passed. The float immediates (3.5, 1800, 600, 300, 1200, 4.0, 3.0)
- * are lui immediates of the ROM code. */
+ * ROM: 0x800FBF88 (2672 bytes)
+ */
 #include "runtime/pp_rt.h"
 #include "race/race.h"
 
@@ -69,7 +35,7 @@ static void deadline(f32 s) { pp_call_v(0x800014F0u, "f", "func_800014F0", 1, pp
 static s32 deadline_passed(void) { return (s32)pp_call_i(0x800015BCu, "", "func_800015BC", 0); }
 /* the ROM sets a0 = 0, a1 = 1 before the jal; 0x800C813C passes both through
  * to 0x800A377C, which homes and branches on a1 (0x800A37B4, 0x800A3A44):
- * signature "ii" (docs/073 sec. 4) */
+ * signature "ii" */
 static void ping(void) { pp_call_v(0x800C813Cu, "ii", "pak_note_scan", 2, pp_ai(0), pp_ai(1)); }
 static void over(void) { pp_st_s8(G_OVER, 1); pp_st_s8(G_OVER2, 1); }
 static void sfx(s32 id, s32 b) { pp_call_v(0x800B61A8u, "iiii", "sfx_play", 4, pp_ai((u32)id), pp_ai(0), pp_ai((u32)b), pp_ai(0)); }

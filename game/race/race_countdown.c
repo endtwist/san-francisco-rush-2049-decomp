@@ -1,20 +1,19 @@
-/* game/race/race_countdown.c — hand decompilations of the small race
- * state helpers called by race_state_update 0x800FBF88 (docs/066 sec. 7):
+/*
+ * race_countdown — the race countdown and deadline helpers.
  *
- *   0x800FBF2C race_countdown (92 B): every pre-GO frame. The countdown digit
- *     s16 0x80152032 = trunc(0x80001578() + f32 0x801247F8) (time left to the
- *     deadline set by the first pre-GO frame, + 0.999 from the literal pool,
- *     read from the mirror); when it is <= 0 the GO state 0x100000 is
- *     requested (u32 0x801174B8). This is the GO trigger.
- *   0x800FBE60 race_go_reset (120 B): at GO. f32 0x80152018 = 0, s8
- *     0x80152031 = 0, and per car (s8 0x80152744) rec+0x108 = 0 and the f32[3]
- *     0x80152218 + i*12 = rec position (rec +8..+0x10).
- *   0x800FBED8 race_time_limit (84 B): the race deadline in seconds: mode 2
- *     with 0 <= s8 0x8014978C < 6 -> f32 0x80111754[that], else 600.0 (lui
- *     immediate).
+ * race_countdown runs every pre-GO frame. The countdown digit (s16 0x80152032)
+ * is the time left to the deadline that the first pre-GO frame set, rounded
+ * towards zero. When it reaches zero the GO state (0x100000) is requested in
+ * gstate_next. race_go_reset runs at GO: it clears lead_time (0x80152018) and the
+ * byte at 0x80152031, and for each car clears its record +0x108 and copies its
+ * position to 0x80152218 + 12 * i. race_time_limit gives the race deadline in
+ * seconds: 600 unless game_mode is 2 and track_index is 0 to 5, when it is the
+ * table entry for that track (0x80111754).
  *
- * 0x800FBE30 (48 B) is a loop over the local players with an empty body (no
- * memory effect, nothing to port or to validate: VACUOUS by docs/059). */
+ * ROM: 0x800FBF2C (92 bytes)  race_countdown
+ * ROM: 0x800FBE60 (120 bytes)  race_go_reset
+ * ROM: 0x800FBED8 (84 bytes)  race_time_limit
+ */
 #include "runtime/pp_rt.h"
 #include "race/race.h"
 

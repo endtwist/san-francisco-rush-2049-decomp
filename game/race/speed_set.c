@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : speed_set
- *   ROM addr : 0x800C9210   size: 204 bytes   image: game (0x80086A50)
- *   subsystem: game_loop
- *   source   : SFRush2049-decomp/src/blob/groups/codex_vsync_a145/group.c (byte-matched; lock src/blob/groups/codex_vsync_a145/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/race/speed_set.c (see docs/058). */
+/*
+ * speed_set — queues a sound command that sets blend and amount.
+ *
+ * Takes the sound lock (0x80142728), allocates a type-10 sound command with blend
+ * (clamped to 0 to 1) and amount (floored at 0) and the two small ids first and
+ * second, and posts it to the sound queue at 0x801427A8. The race state's music
+ * fade calls it with blend 0.0 and amount 3.0.
+ *
+ * ROM: 0x800C9210 (204 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_speed_set(f32 blend, f32 amount, s32 first, s32 second);
 
-/* speed_set @ 0x800C9210: mechanically ported by port.py */
 void pp_speed_set(f32 blend, f32 amount, s32 first, s32 second)
 {
     {

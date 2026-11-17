@@ -1,30 +1,18 @@
-/* game/race/respawn.c — hand decompilation of the car reset / respawn
- * caller race_car_reset (ROM 0x800E543C..0x800E56F7, 700 bytes), docs/066.
+/*
+ * respawn — car reset and respawn.
  *
- *   void race_car_reset(s32 action, s32 index)
+ * race_car_reset(action, index) resets one car. Action 0 resets it in place, with
+ * the camera back to the slot's setting. Any other value respawns it with the
+ * replay or attract camera. Action 2 takes the car out of the race when the
+ * elimination rule byte (0x80142760) is set. Otherwise the car's forces are
+ * cleared and it is re-placed with race_respawn_place; the sim run flag
+ * is then set.
+ * race_respawn_place puts the car back on the road: it places it at its route
+ * point, orients it along the path and sets its checkpoint.
  *
- * action and index arrive as o32 words; the ROM uses the low 16 bits of each
- * sign-extended (index: sll/sra 16; action: lh of its home slot sp+0x4A).
- * action 0 = reset in place (camera back to the slot's setting), != 0 =
- * respawn with the replay/attract camera (6, or index + 6), 2 = "out of the
- * race" when the elimination rule 0x80142760 is on.
- *
- * Flow (from the ROM disassembly):
- *  1. elimination (s8 0x80142760 != 0), rec+0x359 == 0, action == 2:
- *     rec+0x359 = 1 (out), car+0x640 = 0, race_finish_place 0x800D1CE0(index,
- *     rec+0x4 [f32 passed in a1]), car+0x71C = 1, return.
- *  2. otherwise: rec+0x359 < 0 -> 0; car+0x71C = 0; slot = 0x80153E88 +
- *     index*8 (8-byte slot records: +5 camera, +7 kind);
- *     action == 0: car+0x6D0 = mode 2 ? 0 : slot+5; 0x800C4F68(0, car, 0)
- *     action != 0: car+0x6D0 = mode 2 ? 6 : index + 6
- *  3. 0x800D3B28(car) — the respawn re-placement (car back on the road);
- *     rec+0x358 = 0; twelve car fields cleared (forces / spin, see list);
- *     mode != 2 || car+0x7C6 == 0 -> 0x800D5E64(car);
- *     slot kind 6 (battle): action != 0 -> car+0x730 (gear) =
- *     (f32)(s32)car+0x6BC >= 44.0 ? 2 : 1; rec+0x364 = 0.0;
- *  4. sim run flag s16 0x801525F0 = 1.
- * 44.0 is a ROM immediate (lui 0x4230). Records 0x80152818 + i*0x3B8, cars
- * 0x8014A250 + i*0x808, mode s32 0x8014A110. */
+ * ROM: 0x800E543C (700 bytes)  race_car_reset
+ * ROM: 0x800D3B28 (4700 bytes)  race_respawn_place
+ */
 #include "runtime/pp_rt.h"
 #include "race/race.h"
 #include <math.h>
@@ -79,9 +67,7 @@ void race_car_reset(s32 action_w, s32 index_w)
 /* ==========================================================================
  * 0x800D3B28 race_respawn_place (ROM 0x800D3B28..0x800D4D83, 4700 bytes):
  * puts a car back on the road. Called by race_car_reset (above) with the car
- * struct. Hand decompilation from the ROM disassembly (docs/066 sec. 2);
- * the misnamed wave-2 override `stunt_combo_display` was only a structural
- * reference.
+ * struct.
  *
  * Car fields (car = 0x8014A250 + i*0x808): +0x7C6 s16 slot; +0x6C0 f32 time
  * of the last placement (0 = first placement of the race); +0x6CC s8 "reset

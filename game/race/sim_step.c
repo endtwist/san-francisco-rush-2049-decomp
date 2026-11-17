@@ -1,48 +1,14 @@
-/* game/race/sim_step.c — hand decompilation of the per-tick simulation
- * step func_800E6AF8 (ROM 0x800E6AF8..0x800E702F, 1336 bytes), docs/064.
+/*
+ * race_sim_step — the per-tick simulation step.
  *
- * Runs on the gamecore RDRAM mirror (game/runtime/pp_rt.h accessors);
- * every callee goes through pp_call, so in the validation build the callee is
- * the ROM code in mipsi (isolation) and in production the C port registered
- * for its address (or a LOUD stub). No ROM-derived constant is compiled in:
- * the tick length is read from the mirror (0x8002AFB8), as the ROM does.
- * The two literals below that are not addresses are immediates of the ROM
- * code itself (10.0f = lui 0x4120, the 6-record loop bound, the 0x808 /
- * 0x3B8 / 0x4C strides, the mode numbers 2/4/6).
+ * Runs when the game state has the pre-GO, racing or attract bit set and the sim
+ * run flag (running) is set. It advances the tick counter and the race clock, sets
+ * each car's speed, reads the controls of every local player, steps each local
+ * player's car (through the replay timing in game mode 2), steps the AI cars in a
+ * round-robin schedule, and ends with the players' race update. The tick length
+ * is read from the mirror at 0x8002AFB8, not compiled in.
  *
- * Structure (from the ROM disassembly):
- *   gate:    game state 0x801174B4 & 0x00600008 (pre-GO 0x200000, in-race
- *            0x400000, attract 0x8) and the run flag u16 0x801525F0.
- *   clock:   ticks 0x80143FF4 += 1; race clock 0x801543CC = ticks * tick_len.
- *   speed:   for each of the 6 player records (0x80152818 + i*0x3B8) whose
- *            +0x380 is 0 and whose car (0x8014A250 + i*0x808) has +0x7CA == 0:
- *            car+0x3F0 = |car velocity +0x788..+0x790|.
- *   input:   0x800E681C (car controls for every local player).
- *   players: for each local player p < s16 0x80153FD2 (player struct
- *            0x8014A118 + p*0x4C, byte +0 = car index):
- *              timebase: mode 0x8014A110 == 2 (time-sliced / link mode):
- *                        n = 0x800E5D64(p, &dt); n < 0 skips the player;
- *                        +0x710 += 1, +0x718 = dt, +0x714 = +0x710 * dt;
- *                        and the car is stepped a second time when n > 0.
- *                        other modes: +0x718 = (ticks - +0x710) * tick_len,
- *                        +0x710 = ticks, +0x714 = race clock.
- *              0x800E5C9C(car)                (auto clutch)
- *              start-of-reset: if car+0x732 && (mode != 6 || car+0x640) &&
- *                game state has 0x400000 && car+0x6C4 == -1 && rec+0xEF == 0
- *                && rec+0x359 == 0 && 0x8013FECB == 0 && (0x80142760 == 0
- *                || (speed < 10 && rec+0x358 == 0)):
- *                  mode 4 -> 0x800C3578(p); car+0x6CC = 1;
- *                  0x800C54F0(car index, 0)
- *              rec+0x359 < 2 -> 0x800E56F8 (car update; IPA: car index in s4)
- *              else          -> 0x800CED3C(car)
- *   AI:      round-robin AI schedule: s16 column 0x80153F24 += 1 within row
- *            s16 0x80153E84 of the s16[3] table 0x80120E74; entry -1 wraps
- *            to column 0 and row = s16 0x80153F08. The entry is how many AI
- *            cars step this tick: each takes the next index from the list
- *            s16 0x80152808[] at cursor s16 0x80153F40 (wraps at s16
- *            0x8015274C), gets the non-mode-2 timebase and 0x800E56F8 with
- *            its car+0x7C6 as the IPA slot.
- *   tail:    cursor == 0 -> 0x800D5050 (players_race_update); 0x800DEC8C.
+ * ROM: 0x800E6AF8 (1336 bytes)
  */
 #include "runtime/pp_rt.h"
 #include "race/race.h"

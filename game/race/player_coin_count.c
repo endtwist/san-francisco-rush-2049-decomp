@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : player_coin_count
- *   ROM addr : 0x800B78F0   size: 336 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800B78F0.c (byte-matched; lock src/blob/func_800B78F0.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/race/player_coin_count.c (see docs/058). */
+/*
+ * player_coin_count — counts a player's coins for the current track and mode.
+ *
+ * Returns the coin count of player index, read from the player's profile record
+ * for the current track (track_index) and mode. lane is the bit mask the count
+ * uses (0xFF00 or 0xFF).
+ *
+ * ROM: 0x800B78F0 (336 bytes)
+ */
 #include "pp_rt.h"
 
 u8 pp_player_coin_count(s32 index, s32 lane);
 
-/* player_coin_count @ 0x800B78F0: mechanically ported by port.py */
 u8 pp_player_coin_count(s32 index, s32 lane)
 {
     {

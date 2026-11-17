@@ -1,7 +1,14 @@
-/* game/race/load10_adapters.c — hand ports of the load10 lane (docs/077): race-frame
- * functions the first seconds after the race load reach (game/race/load_frame.c).
- * The race-load ports themselves stay registered by snapfree_adapters.c (docs/075). Registered by
- * the auto-discovery of game/runtime/Makefile (hand_load10_register()). */
+/*
+ * load10_adapters — registers the load-frame ports.
+ *
+ * hl_visibility and hl_edge are PPArg adapters for race_frame_human_visibility
+ * and race_frame_edge_near (load_frame.c). hand_load10_register() returns their
+ * table, which the build's auto-discovery merges into the hand port table. The
+ * race-load ports are registered by snapfree_adapters.c.
+ *
+ * ROM: 0x800AEB54 (452 bytes)  race_frame_human_visibility
+ * ROM: 0x800AD4C8 (264 bytes)  race_frame_edge_near
+ */
 #include "pp_rt.h"
 #include <string.h>
 

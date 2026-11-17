@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : race_go_start
- *   ROM addr : 0x800D60AC   size: 180 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800D60AC.c (byte-matched; lock src/blob/func_800D60AC.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/race/race_go_start.c (see docs/058). */
+/*
+ * race_go_start — the start of play.
+ *
+ * Starts every car's sounds (0x800D5E64), sets 0x8011EAE4, and sets the sim run
+ * flag (running, 0x801525F0).
+ *
+ * ROM: 0x800D60AC (180 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_race_go_start(void);
 
-/* race_go_start @ 0x800D60AC: mechanically ported by port.py */
 void pp_race_go_start(void)
 {
     {

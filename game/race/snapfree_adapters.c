@@ -1,6 +1,18 @@
-/* game/race/snapfree_adapters.c — hand ports on the race-load path
- * (snapfree lane, docs/075): game/race/race_load.c. Registered by the
- * auto-discovery of game/runtime/Makefile (hand_snapfree_register()). */
+/*
+ * snapfree_adapters — registers the race-load ports.
+ *
+ * PPArg adapters for race_load_slots_reset, race_load_venue, race_load_ghosts,
+ * race_load_slot_release, race_load_cmp_name and race_load_cmp_name4 (race_load.c).
+ * Registered by the auto-discovery of game/runtime/Makefile through
+ * hand_snapfree_register().
+ *
+ * ROM: 0x800A5BB8 (372 bytes)  race_load_slots_reset
+ * ROM: 0x800BB9B0 (2104 bytes)  race_load_venue
+ * ROM: 0x800F6AB8 (2180 bytes)  race_load_ghosts
+ * ROM: 0x80096130 (264 bytes)  race_load_slot_release
+ * ROM: 0x8009508C (32 bytes)  race_load_cmp_name
+ * ROM: 0x8008AD48 (36 bytes)  race_load_cmp_name4
+ */
 #include "pp_rt.h"
 #include <string.h>
 
@@ -25,10 +37,7 @@ static const PPPortInfo hsi_BB9B0 = { "race_load_venue", 0x800BB9B0u, "iii", 'i'
 static const PPPortInfo hsi_F6AB8 = { "race_load_ghosts", 0x800F6AB8u, "", 'v', 32, hs_ghosts, 'h' };
 
 /* These two comparators return the strcmp v0 that the indirect call of bsearch
- * 0x80092C58 reads (race_load.c). The registry types them 'i' since the
- * harvest misc overrides game/libc/pointer_compare_thunk.c and
- * pointer_offset_wrapper.c (docs/080 sec. 6; the generated ports had dropped the
- * result); the hand entries match the registry entry they shadow (regcheck). */
+ * 0x80092C58 reads (race_load.c). The registry types them 'i', so the ports do too. */
 static const PPPortInfo hsi_9508C = { "race_load_cmp_name", 0x8009508Cu, "ii", 'i', 32, hs_cmp, 'h' };
 static const PPPortInfo hsi_8AD48 = { "race_load_cmp_name4", 0x8008AD48u, "ii", 'i', 32, hs_cmp4, 'h' };
 

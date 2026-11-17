@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : player_state_set
- *   ROM addr : 0x800C9158   size: 60 bytes   image: game (0x80086A50)
- *   subsystem: game_loop
- *   source   : SFRush2049-decomp/src/blob/groups/controller_poll/group.c (byte-matched; lock src/blob/groups/controller_poll/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/race/player_state_set.c (see docs/058). */
+/*
+ * player_state_set — sets one player's state byte.
+ *
+ * Writes the state byte at 0x80149B64 for player 0 to 3. Player -1 sets all four.
+ * Other indexes do nothing.
+ *
+ * ROM: 0x800C9158 (60 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_player_state_set(s32 player, s32 value);
 
-/* player_state_set @ 0x800C9158: mechanically ported by port.py */
 void pp_player_state_set(s32 player, s32 value)
 {
     {

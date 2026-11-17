@@ -1,29 +1,16 @@
-/* game/race/race_frame.c — hand decompilation of the per-frame race
- * update (docs/066 sec. 7): the ROM code that calls the checkpoint logic,
- * 0x800E847C and the per-player update, so the host no longer has to.
+/*
+ * race_frame — the per-frame race update and the per-player calls.
  *
- * Call chain (from the ROM, game thread):
- *   0x800FBF88 countdown / race state handler (at 0x800FC2B0) and
- *   0x800FC9F8 (at 0x800FCEB0)
- *     -> 0x800FA9B4 race_frame_update        (924 bytes, this file)
- *          -> 0x800EC0DC race_frame_players  (180 bytes, this file)
- *               -> 0x800E847C, [mode 2: 0x8008D6FC per extra local player],
- *                  0x800EB90C per-player update
- *          -> mode 4: 0x800C2BE0 | mode 6: 0x8038FCE0 + 0x80390F60 (battle
- *             overlay) | mode 5: 0x800D169C race_route_progress, else
- *             0x800F93A0 place display; then 0x800F8EC8 race_check_checkpoints
- *             (modes 4 and 6 skip it)
- *          -> 0x800CADA4, 0x800AEB54, per car the "just re-placed" handling
- *             (rec+0xED, set to 1 by race_respawn_place), 0x800BD2C8,
- *             0x800CF69C, 0x800F0100.
- * The GO flip itself (requested state 0x801174B8 = 0x400000, applied to
- * 0x801174B4 by the state switch 0x800CA3B4) is in 0x800FBF88 at 0x800FC230;
- * see docs/066 sec. 7.
+ * race_frame_update runs the mode's own frame (stunt in mode 4, race_route_progress
+ * in mode 5, the battle overlay in mode 6, otherwise the drone catch-up), then the
+ * checkpoint check (not in modes 4 and 6), the camera update, the re-placement of
+ * cars that were just respawned, and the car reset check.
+ * race_frame_players runs the player update (race_player_update) for each local
+ * player. In mode 2 it also calls 0x8008D6FC for each extra local player.
  *
- * Everything runs on the mirror; callees through pp_call. The float
- * arguments 1.0 / 400.0 / 0.0 that the ROM passes in integer registers or
- * stack words (o32: after an integer argument) are passed as their bit
- * patterns, exactly as the ROM's registers hold them (lui immediates). */
+ * ROM: 0x800EC0DC (180 bytes)  race_frame_players
+ * ROM: 0x800FA9B4 (924 bytes)  race_frame_update
+ */
 #include "runtime/pp_rt.h"
 #include "race/race.h"
 #include <string.h>

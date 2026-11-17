@@ -1,31 +1,21 @@
-/* game/race/race_load.c — hand ports on the race-load path (snapfree lane,
- * docs/075): the code the ROM runs between the car-select confirm (request
- * 0x40000) and the first race frame, where the production build had a port
- * that cannot run under the threaded boot.
+/*
+ * race_load — hand ports on the race-load path, car select to first frame.
  *
- * 0x800A5BB8 (registry label "tire_compound_set"; it is the resource-slot
- * reset of every state change into a race / the front end): the generated port
- * `game/race/race_load_slots_reset.c` translates the ROM's
- * busy-wait on the gfx task count (800A5C14..800A5C30: `lh t6,(v0); beqz;
- * lh t7; bnel t7,zero,self; lh t7`) as an empty C loop. On the N64 the game
- * thread spins there while the scheduler / RSP finish the in-flight task; on the
- * host the count only changes when another N64 thread runs, so the empty loop
- * never ends (the boot run hangs in the 0x40000 state change). Here the spin
- * hands hardware time on through race_load_spin_hook (the boot kernel's
- * boot_os_spin, set by the host that runs boot_run); every other statement is
- * the ROM's, in ROM order:
- *   osRecvMesg(0x80035440, sp+0x34, NOBLOCK) == -1 -> osRecvMesg(.., BLOCK)
- *   osSendMesg(0x80035440, 0, BLOCK)   (800A5C04: jal 0x800075E0 = osSendMesg)
- *   while (s16 0x8002EB70) spin
- *   0x80156990 = 0x80156CE0 = 0x801613AC = 0x80156BAC = 0x801613B4 = 0,
- *   s16 0x8015B254 = -1 (delay slot of the jal), 0x800A5A40(),
- *   f32 0x801613B8 = 1.0, s16 0x80140618 = 0, 0x801406B8 = 0x8011EA18
- *   (delay slot), 0x800A5488(),
- *   for each of the 64 resource slots 0x80156D38 + 20 i: data (+0xC) != 0 and
- *   s8 +2 == 0 -> 0x80096130(i),
- *   u8 0x80140BDC = 0; for i: data != 0 -> u8 0x80140BDC = i + 1,
- *   0x800A51E0(0), 0x800A5158().
- * Frame: 0x40 bytes (PP_FRAME_ROM), message slot at sp+0x34. */
+ * race_load_slots_reset resets the resource slots on a change into a race or the
+ * front end. Its wait on the gfx task count would spin forever on the host, so the
+ * spin hands time on through race_load_spin_hook, which the boot host sets.
+ * race_load_venue sets up the venue once everything is resident. race_load_ghosts
+ * adds the ghost cars for the race. race_load_slot_release frees one resource
+ * slot's data. race_load_cmp_name and race_load_cmp_name4 return strcmp's result:
+ * a void port reads as 0 (equal) to the dispatch search, so these keep the int.
+ *
+ * ROM: 0x800A5BB8 (372 bytes)  race_load_slots_reset
+ * ROM: 0x800BB9B0 (2104 bytes)  race_load_venue
+ * ROM: 0x800F6AB8 (2180 bytes)  race_load_ghosts
+ * ROM: 0x80096130 (264 bytes)  race_load_slot_release
+ * ROM: 0x8009508C (32 bytes)  race_load_cmp_name
+ * ROM: 0x8008AD48 (36 bytes)  race_load_cmp_name4
+ */
 #include "runtime/pp_rt.h"
 
 void (*race_load_spin_hook)(void);
@@ -86,8 +76,7 @@ void race_load_slots_reset(void)
  *                -> data word 0x80153F20 (+0x1F done)
  *   +0x24        the shared resources requested (synchronously, slot kind 0):
  *                unless state 0x100: 0x4C (mode 6 or an arena), then unless
- *                state 8 without the Expansion Pak (s8 0x80156994, docs/054;
- *                batch 9 called it "attract"): 0x44, then
+ *                state 8 without the Expansion Pak (s8 0x80156994): 0x44, then
  *                idx 0x12: 0x4E; tracks 0-5: pak ? 0x4E + (track + 0x52)
  *                : 0x4F; then 0x4D; always 0x3E; pak or venue >= 6:
  *                0x50 + 0x3D, else 0x51; 0x40; 2+ viewports: 0x42 (+0x41 when
@@ -412,10 +401,9 @@ s32 race_load_cmp_name4(u32 a, u32 b)
 /* ---- 0x80096130 resource slot release -------------------------------------
  * Called for every loaded slot by 0x800A5BB8 above and by the state change's
  * pre-process 0x800CA300 (wheel_setup_initial path) on the way into the race.
- * The wave-2 musyx override (game/memory/res_slot_release.c)
- * has the same empty-C-loop translation of the ROM's gfx-task busy-wait
- * (80096164..80096188), which never ends on the host when a task is in flight
- * (seen on the SELECT TRACK -> 0x40000 transition). ROM order: slot s =
+ * The ROM's gfx-task busy-wait (80096164..80096188) never ends on the host
+ * while a task is in flight (seen on the SELECT TRACK -> 0x40000 transition),
+ * so the spin hands time on through race_load_spin_hook. ROM order: slot s =
  * 0x80156D38 + 20 i; data = s+0xC; data == 0 -> return; spin while s16
  * 0x8002EB70; osRecvMesg(0x80152770, 0, BLOCK); heap free 0x80095FD8 (a1 =
  * data, a2 = 0; its a0 is not read); osSendMesg(0x80152770, 0, NOBLOCK); s+0xC

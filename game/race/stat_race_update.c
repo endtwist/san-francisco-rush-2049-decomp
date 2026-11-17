@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : stat_race_update
- *   ROM addr : 0x800FE5B0   size: 396 bytes   image: game (0x80086A50)
- *   subsystem: race
- *   source   : SFRush2049-decomp/src/blob/stat_race_update.c (byte-matched; lock src/blob/stat_race_update.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/race/stat_race_update.c (see docs/058). */
+/*
+ * stat_race_update — sizes one stats-screen image.
+ *
+ * Sets the top, bottom, left and right edges of the blit from vSize and hSize,
+ * then calls UpdateBlit. A null blit is ignored.
+ *
+ * ROM: 0x800FE5B0 (396 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_stat_race_update(u32 blt, s32 index, s32 hSize, s32 vSize);
 
-/* stat_race_update @ 0x800FE5B0: mechanically ported by port.py */
 void pp_stat_race_update(u32 blt, s32 index, s32 hSize, s32 vSize)
 {
     {

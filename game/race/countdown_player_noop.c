@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : countdown_player_noop
- *   ROM addr : 0x800FBE30   size: 48 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800FBE30.c (byte-matched; lock src/blob/func_800FBE30.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/race/countdown_player_noop.c (see docs/058). */
+/*
+ * countdown_player_noop — pre-GO per-player hook with an empty body.
+ *
+ * Loops over the local players (num_humans, 0x8014A108) and does nothing in the
+ * loop. It is kept as a vestigial hook so the call sequence matches the ROM; it
+ * has no effect on game state.
+ *
+ * ROM: 0x800FBE30 (48 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_countdown_player_noop(void);
 
-/* countdown_player_noop @ 0x800FBE30: mechanically ported by port.py */
 void pp_countdown_player_noop(void)
 {
     {

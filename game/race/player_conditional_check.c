@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : player_conditional_check
- *   ROM addr : 0x800D54E0   size: 68 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/player_conditional_check.c (byte-matched; lock src/blob/player_conditional_check.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/race/player_conditional_check.c (see docs/058). */
+/*
+ * player_conditional_check — releases or frees a player's sound.
+ *
+ * If arg1 is nonzero it releases the voice of the sound handle at arg0
+ * (voice_release); otherwise it frees the sound (snd_free). Then it resets the
+ * sound layer state (snd_layer_state_init) for that player.
+ *
+ * ROM: 0x800D54E0 (68 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_player_conditional_check(u32 arg0, s32 arg1);
 
-/* player_conditional_check @ 0x800D54E0: mechanically ported by port.py */
 void pp_player_conditional_check(u32 arg0, s32 arg1)
 {
     {

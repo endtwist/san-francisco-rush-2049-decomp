@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : race_setup_2
- *   ROM addr : 0x800BEAA0   size: 908 bytes   image: game (0x80086A50)
- *   subsystem: race
- *   source   : SFRush2049-decomp/src/blob/race_setup_2.c (byte-matched; lock src/blob/race_setup_2.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/race/race_setup_2.c (see docs/058). */
+/*
+ * race_setup_2 — per-car scene set-up for one player.
+ *
+ * The argument is the player index. In attract mode it does nothing unless the
+ * byte at 0x80156994 is set. In battle mode, for each pooled object the car's
+ * shape test accepts, it sets the object's owner to the player, calls its hit
+ * handler and removes it from the pool. Then, for the leaf of the track's spatial
+ * tree that holds the car's position, it runs each object's shape test and flags
+ * the objects the car hits (bit 4).
+ *
+ * ROM: 0x800BEAA0 (908 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_race_setup_2(s16 _a_player);
 
-/* race_setup_2 @ 0x800BEAA0: mechanically ported by port.py */
 void pp_race_setup_2(s16 _a_player)
 {
     PP_FRAME(_fp, 80);

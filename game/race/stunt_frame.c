@@ -1,38 +1,14 @@
-/* game/race/stunt_frame.c — hand decompilation of the mode-4 (stunt)
- * per-frame update 0x800C2BE0 (2,456 bytes, ROM 0x800C2BE0..0x800C3577;
- * docs/066 sec. 10). Caller: race_frame_update 0x800FA9B4 when mode
- * 0x8014A110 == 4 (it replaces the place display and the checkpoint check).
- * The generated port calls it `camera_scene_manager` (a misnomer).
+/*
+ * race_stunt_frame — the stunt-mode per-frame update.
  *
- * The ROM inlines three trick detectors (the bodies of 0x800C2428,
- * 0x800C2420, 0x800C2418, which also exist as separate ROM functions); they
- * are written here as static functions. The other trick helpers 0x800C2944,
- * 0x800C26C4, 0x800C2430, 0x800C220C, 0x800C2004 and the score call
- * 0x800C1B60(idx, code[, a2 unused]) are separate ROM functions (pp_call).
+ * Runs in game mode 4, in place of the place display and the checkpoint check. For
+ * each local player it tracks air time, the number of wheels touching, spins and
+ * flips, and gives score codes for tricks (score callee 0x800C1B60). When the race
+ * is over, a landing timer runs while no player is airborne; at 2.69 s it sets the
+ * round-over flag at 0x80152738.
  *
- * Per local player i < s16 0x8014A108, trick state p = 0x801569B8 + i*0x7C
- * (+0 flags), record c = 0x80152818 + i*0x3B8, car h = 0x8014A250 + i*0x808,
- * stunt score s = 0x80152038 + i*0x78:
- *   - landing timer (0x8013FECB set): with no local player in an airborne
- *     state (flags & 0x1F7), f32 0x8016139C += dt (f32 0x8002EB94) and at
- *     >= 2.69 s the round-over flag 0x80152738 = 1; any airborne player
- *     resets the timer to 0.
- *   - flags & 0x1F0 and car+0x3F8 -> s+0x60 += dt (air time).
- *   - (flags & 0xC08FFFFF) and (rec+0x358 or car+0x6C4 != -1) -> flags =
- *     0x15000000 (crashed / respawning), nothing else this frame.
- *   - else: wheel contact count: 0x80157238 = wheels whose car+0x61C+2w
- *     (u16) != 8 (left/right/front/rear splits 0x8015B248 / 0x8015B258 /
- *     0x8015F730 / 0x8015F728); 0x80161360 = (< 3 wheels down and no
- *     crash); 0x80161388 = |rec+0x368..0x370| (angular rates); sign flips
- *     of each rate against flags 0x01/0x02, 0x04/0x08, 0x10/0x20 << 24 set
- *     0x80156BC8 / 0x80156BD8 / 0x80156CE4; then the helpers, the inlined
- *     detectors, and the landing bookkeeping (p+0x54 = race clock of the
- *     first landing with a score, s+0x60 cleared on a scoreless landing,
- *     p+0x38 -> score code 11 one second after a landing), and clears bit
- *     0x00100000 of rec+0xE8.
- * Constants (2.69, 0.25, 0.15, 5.0, 1.0, 0.47128 (0x1.e28c74p-2), pi) are ROM immediates /
- * literal-pool values of the ROM code (the pool words 0x8012xxxx hold the
- * same values; the C writes them as float literals of the same bits). */
+ * ROM: 0x800C2BE0 (2456 bytes)
+ */
 #include "runtime/pp_rt.h"
 #include "race/race.h"
 #include <math.h>
@@ -174,7 +150,7 @@ void race_stunt_frame(void)
      * uninitialised local (its sp+24, data/romslots.txt), i.e. whatever the
      * previous callee left below this frame; a shadow frame of the same size
      * puts the ROM callees' frames at the same addresses, so the C sees the
-     * same stale word (docs/056 sec. 9: model the ROM). */
+     * same stale word. */
     PP_FRAME_ROM(fp, 0x70);                                                 /* frame */
     (void)fp;
     s32 i;

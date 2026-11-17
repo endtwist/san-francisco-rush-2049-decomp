@@ -1,41 +1,17 @@
-/* game/race/drone_catchup.c — hand decompilation of 0x800F93A0 (5,652
- * bytes, ROM 0x800F93A0..0x800FA9B3; docs/066 sec. 11), the drone
- * catch-up ("rubber band") update. Caller: race_frame_update 0x800FA9B4
- * for every mode except 4, 5 and 6, right before race_check_checkpoints.
- * Older notes call it the "HUD place display" and the generated port
- * `render_large_objects`; both names are wrong: it draws nothing, it sets
- * every drone's speed scale car+0x7EC and time boost car+0x7F0 from the
- * race order.
+/*
+ * race_drone_catchup — drone catch-up ("rubber band") update.
  *
- * Locals live in the ROM's 0x1D8-byte frame at the ROM's offsets (shadow
- * frame of the same size, PP_FRAME): place[slot] s16 sp+0x178, order[place]
- * s16 sp+0x188, pairs[slot] s16 sp+0x194, drones[] s16 sp+0x1A0, humans[]
- * s16 sp+0x1AC, delta f32[3] sp+0x154, dist2[a][b] f32[6][6] sp+0xBC. The
- * ROM fills place[] only for the cars in the race and order[] only for
- * places that occur: entries it never writes are read as whatever the stack
- * holds (stale words), exactly as here (docs/056 sec. 9: model the ROM).
+ * Sets each drone's speed scale (car+0x7EC) and time boost (car+0x7F0) from its
+ * race place. It draws nothing; older notes call it the place display, which is
+ * wrong. In attract mode every scale is 1.0. Before 5 s of race clock, drone k of
+ * n gets boost 0.98 + 0.02 * (n - 1 - k). After that, humans closer than 70 to
+ * each other count as paired, unpaired humans claim the nearest free drone, and
+ * scale and boost move towards their targets by at most 0.01 a frame. When the
+ * race is over the boost goes to its minimum. Entries the ROM never writes are
+ * read as whatever the stack holds, as in the ROM.
  *
- * Steps: 0x800DE860(); place[car+0x7C6] = rec+0xEE for each active car
- * (s8 count 0x80152744, read once); order[] = car at each place (the scan
- * keeps the last car when no car has that place), split into humans
- * (car+0x7CC == 2) and drones; rec+0x356 = drone rank. Attract (state & 8):
- * every car+0x7CC == 1 gets scale 1.0, done. Before 5 s of race clock:
- * drone k of n gets time boost 0.98 + 0.02*(n-1-k), scale 1.0. Otherwise:
- * squared distances between all cars, each drone targets itself, humans
- * closer than 70 to each other count as paired (+10), each unpaired human
- * claims the closer free adjacent drone (car+0x7E6 = the human); then per
- * car with car+0x7CA ("we control") the place/difficulty scales
- * (difficulty s8 0x80152030, mode-3 handicap table s16 0x80154484 + slot *
- * 0x4C, column s8 0x8014978C (+6 when s8 0x80152570)) give
- * boost/brake bounds, the distance to the target (or to the neighbours
- * when targeting itself) is mapped through the clamp-lerp 0x800F92C8 (IPA
- * f12, f14, f16, f18, f20), and scale/boost move towards the result by at
- * most 0.01 per frame. Race over (s8 0x8013FECB or 0x80152718) -> boost =
- * minimum; s8 0x80152015 with the last human behind -> both minimum.
- *
- * Float constants: the ROM loads each from its literal pool (0x80124638..,
- * one copy per inlined branch); the C writes the same bit patterns as float
- * literals (hex where the decimal would not be exact). */
+ * ROM: 0x800F93A0 (5652 bytes)
+ */
 #include "runtime/pp_rt.h"
 #include "race/race.h"
 

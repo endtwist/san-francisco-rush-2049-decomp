@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : race_teardown
- *   ROM addr : 0x800D5A04   size: 428 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/tiny_A175/race_teardown.c:race_teardown (attempt candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/race/race_teardown.c. */
+/*
+ * race_teardown — end-of-race teardown.
+ *
+ * Stops the sounds, runs the records screen, resets the car sounds, frees the
+ * sound listeners and entities, and requests the next game state.
+ *
+ * ROM: 0x800D5A04 (428 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_race_teardown(void);
 
-/* race_teardown @ 0x800D5A04: mechanically ported by port.py */
 void pp_race_teardown(void)
 {
     {

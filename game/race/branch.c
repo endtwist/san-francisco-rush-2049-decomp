@@ -1,31 +1,17 @@
-/* game/race/branch.c — hand decompilation of the road-branch remap
- * (docs/066 sec. 3):
- *   0x800D3430 race_branch_remap (92 bytes)  — entry used by
- *              race_distance_update 0x800ECC18 when a car is on a branch;
- *   0x800D2FA8 race_branch_map   (1160 bytes) — maps (node, pos) on a branch
- *              road to the equivalent (node, pos) further along, following
- *              the node graph recursively until the main road (node < 0) or
- *              a typed node.
+/*
+ * branch — remaps a road position that lies on a branch onto the main road.
  *
- * Runs on the RDRAM mirror (game/runtime/pp_rt.h). Callees through pp_call:
- *   0x800D2DCC  node/pos -> main-road position (5 args, a4 = 0)
- *   0x800D2E94  find the branch's merge (7 args)
- *   0x800D2CDC  final interpolation, writes *out_node / *out_pos (5 args)
- * No ROM data is compiled in: the road graph (0x801407F0), the checkpoint
- * header (0x80151CE8) and the visited-node scratch list (0x80124F88) are read
- * and written in the mirror at the ROM's own addresses.
+ * race_branch_remap is the entry point race_distance_update calls when a car
+ * is on a branch. race_branch_map follows the road graph from (node, pos),
+ * forward and backward through the branch nodes, recursively, until it reaches
+ * the main road (node < 0) or a typed node. The road graph (0x801407F0) and the
+ * checkpoint header (0x80151CE8) are read from the RDRAM mirror at the ROM's
+ * own addresses. Every road node has at least one point, so the zero-divisor
+ * trap the ROM has never happens with the shipped road data.
  *
- * Road graph header 0x801407F0: +0x0 u16 main-road point count, +0xC u32
- * pointer to the 16-byte node records:
- *   +0x0 u8 type   +0x1 s8 next   +0x2 u16 next_pos
- *   +0x4 s8 prev   +0x6 u16 prev_pos   +0xA u16 points
- * Checkpoint header 0x80151CE8: +0x2 s16 last checkpoint; entry i at
- * 0x80151CE8 + i*0x50 has +0x2E s16 start point.
- *
- * ROM details reproduced: pos * span uses multu (low word = signed product);
- * the division is signed (div), a zero divisor traps in the ROM (break 7) —
- * here the oracle sees the ROM fault and the case is INVALID, never reached
- * with the shipped road data (every node has points > 0). */
+ * ROM: 0x800D2FA8 (1160 bytes)  race_branch_map
+ * ROM: 0x800D3430 (92 bytes)  race_branch_remap
+ */
 #include "runtime/pp_rt.h"
 #include "race/race.h"
 

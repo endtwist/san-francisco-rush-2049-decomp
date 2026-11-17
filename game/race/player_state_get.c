@@ -1,16 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : player_state_get
- *   ROM addr : 0x800AC898   size: 60 bytes   image: game (0x80086A50)
- *   subsystem: game_loop
- *   source   : SFRush2049-decomp/src/blob/groups/slot_sound/group.c (byte-matched; lock src/blob/groups/slot_sound/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/race/player_state_get.c (see docs/058). */
+/*
+ * player_state_get — returns one player's resource slot state.
+ *
+ * Reads the state byte (slot +1) of player index's resource slot; the 20-byte
+ * slot entries start at 0x80156D38. It calls res_debug_hook first, which has no
+ * effect in this build.
+ *
+ * ROM: 0x800AC898 (60 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2);
 s8 pp_player_state_get(s32 index);
 
-static /* res_debug_hook @ 0x80096288: mechanically ported by port.py */
+static
 void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2)
 {
     {
@@ -34,11 +36,9 @@ void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2)
         if (t)
             {
             }
-        /* if (0) block dropped */
     }
 }
 
-/* player_state_get @ 0x800AC898: mechanically ported by port.py */
 s8 pp_player_state_get(s32 index)
 {
     {

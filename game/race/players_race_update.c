@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : players_race_update
- *   ROM addr : 0x800D5050   size: 148 bytes   image: game (0x80086A50)
- *   subsystem: race
- *   source   : SFRush2049-decomp/src/blob/players_race_update.c (byte-matched; lock src/blob/players_race_update.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/race/players_race_update.c (see docs/058). */
+/*
+ * players_race_update — car reckon snapshot for each racing car.
+ *
+ * For each of the six car slots that is active (car+0x7C8) and whose record byte
+ * at +0x359 is below 2, takes a car reckon snapshot (car_reckon_snapshot).
+ *
+ * ROM: 0x800D5050 (148 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_players_race_update(void);
 
-/* players_race_update @ 0x800D5050: mechanically ported by port.py */
 void pp_players_race_update(void)
 {
     {

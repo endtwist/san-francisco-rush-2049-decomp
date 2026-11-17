@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : players_frame_update
- *   ROM addr : 0x800D5798   size: 144 bytes   image: game (0x80086A50)
- *   subsystem: game_loop
- *   source   : SFRush2049-decomp/src/blob/players_frame_update.c (byte-matched; lock src/blob/players_frame_update.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/race/players_frame_update.c (see docs/058). */
+/*
+ * players_frame_update — per-frame player clean-up.
+ *
+ * Clears the sim run flag (running, 0x801525F0), stops the car sounds of every car
+ * (num_cars) and, unless attract mode is on (state bit 8), re-initialises the
+ * rumble motors (rumble_init_all).
+ *
+ * ROM: 0x800D5798 (144 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_players_frame_update(void);
 
-/* players_frame_update @ 0x800D5798: mechanically ported by port.py */
 void pp_players_frame_update(void)
 {
     {

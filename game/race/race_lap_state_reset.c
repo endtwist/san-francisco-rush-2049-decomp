@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : race_lap_state_reset
- *   ROM addr : 0x800F7EB0   size: 140 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/func_800F7EB0.c (byte-matched; lock src/blob/func_800F7EB0.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/race/race_lap_state_reset.c (see docs/058). */
+/*
+ * race_lap_state_reset — resets the lap state for a new race.
+ *
+ * For each player, clears the lap index (0x80144018) and sets the split base
+ * (0x80144DA8) to 6000.0. Clears the 3 x 5 high-score place table
+ * (0x80151AC0) to -1.
+ *
+ * ROM: 0x800F7EB0 (140 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_race_lap_state_reset(void);
 
-/* race_lap_state_reset @ 0x800F7EB0: mechanically ported by port.py */
 void pp_race_lap_state_reset(void)
 {
     {

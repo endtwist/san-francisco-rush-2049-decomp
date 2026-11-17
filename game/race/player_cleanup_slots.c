@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : player_cleanup_slots
- *   ROM addr : 0x800C90E0   size: 112 bytes   image: game (0x80086A50)
- *   subsystem: game_loop
- *   source   : SFRush2049-decomp/src/blob/player_cleanup_slots.c (byte-matched; lock src/blob/player_cleanup_slots.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/race/player_cleanup_slots.c (see docs/058). */
+/*
+ * player_cleanup_slots — deactivates the players' resource slots.
+ *
+ * For each of 16 entries it finds the resource slots with ids i + 22 and i + 38
+ * and deactivates every one it finds (slot_deactivate).
+ *
+ * ROM: 0x800C90E0 (112 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_player_cleanup_slots(void);
 
-/* player_cleanup_slots @ 0x800C90E0: mechanically ported by port.py */
 void pp_player_cleanup_slots(void)
 {
     {

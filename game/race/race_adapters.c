@@ -1,13 +1,30 @@
-/* game/race/race_adapters.c — PPArg adapters for the docs/066 race
- * hand ports (workstream "race"). Each is validated ROM-vs-C by
- * game/race/test/oracle_hand.c (game/race/test.sh) and registered
- * here for dispatch: hand_race_register() returns a NULL-terminated table of
- * PPPortInfo with origin 'h' and the generated port's addr/sig/ret, which the
- * gatefix owner's auto-discovery merges into pp_hand_table (this file does not
- * touch hand_adapters.c).
+/*
+ * race_adapters — PPArg adapters that register the race hand ports.
  *
- * Pointer arguments are N64 addresses into the mirror; o32 integer args
- * arrive as PPArg .v.i. */
+ * Each adapter unpacks PPArg arguments and calls the race function.
+ * hand_race_register() returns the table (origin 'h', the port's address,
+ * signature and return type), which the auto-discovery merges into
+ * pp_hand_table.
+ *
+ * ROM: 0x800D3430 (92 bytes)  race_branch_remap
+ * ROM: 0x800D2FA8 (1160 bytes)  race_branch_map
+ * ROM: 0x800E5D64 (1296 bytes)  race_replay_step (ghost_frame)
+ * ROM: 0x800D169C (556 bytes)  race_route_progress
+ * ROM: 0x800E543C (700 bytes)  race_car_reset
+ * ROM: 0x800D3B28 (4700 bytes)  race_respawn_place
+ * ROM: 0x800EC0DC (180 bytes)  race_frame_players
+ * ROM: 0x800FA9B4 (924 bytes)  race_frame_update
+ * ROM: 0x800EB90C (2000 bytes)  race_player_update
+ * ROM: 0x800EC2F8 (1564 bytes)  race_init
+ * ROM: 0x800C2BE0 (2456 bytes)  race_stunt_frame
+ * ROM: 0x800F93A0 (5652 bytes)  race_drone_catchup
+ * ROM: 0x800FBF88 (2672 bytes)  race_state_update
+ * ROM: 0x800FBF2C (92 bytes)  race_countdown
+ * ROM: 0x800FBE60 (120 bytes)  race_go_reset
+ * ROM: 0x800FBED8 (84 bytes)  race_time_limit
+ * ROM: 0x800D1AB0 (560 bytes)  race_rank_update
+ * ROM: 0x800D1CE0 (884 bytes)  race_finish_place
+ */
 #include "pp_rt.h"
 #include "race/race.h"
 #include <string.h>
@@ -67,17 +84,7 @@ static PPRet h_race_state(const PPArg *a) { RET0; (void)a; race_state_update(); 
 static PPRet h_countdown(const PPArg *a) { RET0; (void)a; race_countdown(); return r; }
 static PPRet h_go_reset(const PPArg *a) { RET0; (void)a; race_go_reset(); return r; }
 static PPRet h_time_limit(const PPArg *a) { RET0; (void)a; r.f = race_time_limit(); return r; }
-/* race.c race_rank_update (0x800D1AB0): the merge demoted the hand_adapters.c
- * built-in (host arrays list[8]/dist[8] overran on n > 8). race.c now keeps
- * both arrays in the ROM's 0x48-byte frame (PP_FRAME_ROM, slot-indexed dist
- * aliasing list as in the ROM): game/runtime -x cross-check 92/92 agree,
- * race oracle_race 4,000 states x 2 bases == ROM. Registered here (the
- * built-in entry stays in hand_adapters.c's demoted list). */
 static PPRet h_rank_update(const PPArg *a) { RET0; (void)a; race_rank_update(); return r; }
-/* race.c race_finish_place (0x800D1CE0): no generated port exists (production
- * had a loud stub here, STUBS.md "car_setup_confirm"); validated ROM-vs-C by
- * race/test/oracle_hand.c (720/720, docs/066 sec. 13) and through 0x800D24C8
- * by oracle_race. Frame arrays at the ROM's offsets (PP_FRAME_ROM). */
 static PPRet h_finish_place(const PPArg *a) { RET0; race_finish_place((s32)a[0].v.i, a[1].v.f); return r; }
 
 static const PPPortInfo hr_branch_remap = { "race_branch_remap", 0x800D3430u, "iiiii", 'i', 32, h_branch_remap, 'h' };
@@ -100,12 +107,6 @@ static const PPPortInfo hr_time_limit = { "race_time_limit", 0x800FBED8u, "", 'f
 static const PPPortInfo hr_rank_update = { "race_rank_update", 0x800D1AB0u, "", 'v', 32, h_rank_update, 'h' };
 static const PPPortInfo hr_finish_place = { "race_finish_place", 0x800D1CE0u, "if", 'v', 32, h_finish_place, 'h' };
 
-/* race_stunt_frame (0x800C2BE0): demoted by the merge (docs/071 sec. 1)
- * because 5 -x lines diverged; that was a harness gap, not a port bug
- * (docs/066 sec. 12): the ported oracle's fallback IPA file had no row for the
- * score callee 0x800C1B60 (t1 = player, a0 = code, a1) nor for 0x800C2004 (s1).
- * tools/port/data/argmaps.txt carries both rows since docs/073 sec. 3
- * (test/ipa_maps.txt regenerated): re-registered, -x cross-check 33/33. */
 static const PPPortInfo *const race_hand_table[] = {
     &hr_branch_remap, &hr_branch_map, &hr_replay_step, &hr_route_progress, &hr_car_reset, &hr_respawn_place,
     &hr_frame_players, &hr_frame_update, &hr_player_update, &hr_race_init,
