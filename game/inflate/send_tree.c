@@ -1,15 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : send_tree
- *   ROM addr : 0x800A8778   size: 1556 bytes   image: game (0x80086A50)
- *   subsystem: inflate
- *   source   : SFRush2049-decomp/src/blob/groups/zlib_deflate/group.c (byte-matched; lock src/blob/groups/zlib_deflate/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/inflate/send_tree.c (see docs/058). */
+/*
+ * send_tree — zlib send_tree: write a code-length tree in compressed form.
+ *
+ * Emits the code lengths of a literal or distance tree (symbols
+ * 0..max_code) into the output bit buffer using the bit-length tree's
+ * codes, with the same run grouping as scan_tree: short runs as plain
+ * lengths, 16 plus 2 extra bits for a repeat of the previous length (3-6),
+ * 17 plus 3 extra bits for 3-10 zeros and 18 plus 7 extra bits for 11-138
+ * zeros. Each bit write flushes a 16-bit buffer into pending_buf a byte at
+ * a time when it overflows.
+ *
+ * ROM: 0x800A8778 (1556 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_send_tree(u32 s, u32 tree, s32 max_code);
 
-/* send_tree @ 0x800A8778: mechanically ported by port.py */
 void pp_send_tree(u32 s, u32 tree, s32 max_code)
 {
     {

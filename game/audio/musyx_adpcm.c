@@ -1,7 +1,14 @@
-/* game/audio/musyx_adpcm.c — see musyx_adpcm.h for provenance.
- * validation: game/audio/test.sh (fixture: sample 260 body from ROM +
- * reference PCM; with the ROM: CRC32 of all 195 decoded samples vs the
- * reference decoder's CRC list fixtures/adpcm_ref_crc.txt). */
+/*
+ * musyx_adpcm — decodes MusyX v1 ADPCM samples to 16-bit PCM.
+ *
+ * Loads a sample's big-endian codebook and decodes 32-sample frames, 64-sample
+ * blocks and whole samples as laid out in musyx_adpcm.h. Each frame starts from
+ * its two literal header samples and applies the predictor and shift named in
+ * its first nibble pair; results are clamped to the s16 range.
+ *
+ * Library: MusyX v1 ADPCM decode (RSP microcode, replaced by host code)
+ * ROM: none (C helper)
+ */
 #include "musyx_adpcm.h"
 
 static s16 clamp16(s32 x)

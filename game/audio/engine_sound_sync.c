@@ -1,21 +1,22 @@
-/* game/audio/engine_sound_sync.c — HAND decompilation (wave 2, batch musyx).
- *   function : engine_sound_sync   ROM addr 0x80098AE4   size 1236
- *   why      : the only candidate (work/game/entity/engine_sound_sync/base.c) is an empty stub.
- *              No parameters. Under the queue at 0x80142728 it walks the 3D sound-emitter list
- *              (*0x801461F0): emitters whose voice finished are released (audio_effect_setup,
- *              IPA register param s0); for live ones it sums, over every listener (*0x80146190),
- *              a distance falloff gain and the emitter direction projected on the listener's
- *              right (cross of its two basis vectors) and forward axes, clamps gain to [0,1] and
- *              the two pans to [-1,1], and hands them to entity_transform_calc in IPA float
- *              registers f22/f24/f26/f28. Written against the disassembly; single-precision
- *              operation order follows the ROM (mul.s/add.s/sub.s/div.s sequence).
- *   callees  : osRecvMesg, snd_handle_lookup, entity_state_check 0x800987E8, audio_effect_setup
- *              0x80095800 (IPA s0), vec3_normalize_safe (normalise, returns length in f0),
- *              entity_transform_calc 0x80091CA4 (IPA a0,f22,f24,f26,f28), 0x800075E0.
+/*
+ * engine_sound_sync — updates gain and pans of the positioned sound emitters
+ * against every listener.
+ *
+ * Under the audio lock (0x80142728) it walks the emitter list at *0x801461F0.
+ * An emitter whose sound entity is kind 2 and no longer has an active voice is
+ * released with audio_effect_setup. Emitters whose sound entity has its
+ * +0x18 flag clear are updated: for each listener (list *0x80146190, position at
+ * +0xC, two basis vectors at +0x24 and +0x30) the direction to the emitter is
+ * normalised and projected on the listener's right (cross of the two basis
+ * vectors) and forward axes. The listener's gain is the emitter's near gain
+ * falling linearly to its far gain over its range (never below 0), and the
+ * listener contributions are weighted by gain. The summed gain is clamped to
+ * 0..1 and the two pans to -1..1 and sent with snd_params_set.
+ *
+ * ROM: 0x80098AE4 (1236 bytes)
  */
 #include "pp_rt.h"
 
-/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_engine_sound_sync(void)
 {
     PP_FRAME(fp, 0x178);

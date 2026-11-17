@@ -1,5 +1,9 @@
-/* game/audio/mixer.c — high-level MusyX v1 mixer. See mixer.h and
- * docs/063-audio-mixer-and-engine.md.
+/*
+ * mixer — high-level MusyX v1 mixer: synthesises one audio task on the host.
+ *
+ * Replaces the RSP audio microcode stage (see mixer.h). It decodes the ADPCM
+ * sample bytes each voice points at, resamples them at the voice pitch, applies
+ * the four per-voice envelope ramps and mixes to float stereo.
  *
  * Voice contract (what the CPU engine writes per voice, 0x50 bytes, BE):
  *   +0x00 u32 env[4]      Q16.16 gains for {left, right, send cc0, send e50}
@@ -18,9 +22,10 @@
  *   +0x48 u16 end, +0x4A u16 restart (bit 15: index into the catsrc[1] frames,
  *         else into catsrc[0]'s), +0x4E u16 start bias
  * Positions are counted in decoded samples from the first decoded frame of
- * catsrc[0]. Field meanings are documented with their evidence in docs/063
- * (recorded tasks, tools/audio/rec); they are the CPU->RSP data contract, not
- * code from any RSP implementation.
+ * catsrc[0]. These fields are the CPU->RSP data contract, not code from any
+ * RSP implementation.
+ *
+ * ROM: none (C helper)
  */
 #include "mixer.h"
 #include "musyx_adpcm.h"
@@ -98,8 +103,8 @@ typedef struct {
 /* diagnostics: centre offset of the source position (see pos0) */
 double gc_mixer_center_bias = 1.0;
 u32 gc_mixer_voice_mask = 0xFFFFFFFFu;  /* diagnostics: voices to mix */
-/* diagnostics (docs/063 sec. 13): 0 = saturate the finished mix to s16 (the model), 1 = also
- * saturate after every voice's accumulation (the alternative tested and rejected), -1 = off */
+/* diagnostics: 0 = saturate the finished mix to s16 (the model), 1 = also
+ * saturate after every voice's accumulation, -1 = off */
 int gc_mixer_sat_mode = 0;
 
 static void gather(const u8* r, u32 cs, u8* dst, int cap, int* len)
@@ -226,8 +231,8 @@ int gc_mixer_render_sfd(GcMixer* m, const u8* r, u32 sfd, float* out, int cap)
     /* Release offsets: the SFD header's voice mask (+0x04) names the voices
      * that stopped; each one's last mixed value is added to a per-mix offset
      * that then decays by 0xF850/0x10000 per subframe, so a voice cut off
-     * mid-wave fades out instead of clicking (observed in the recordings:
-     * docs/063 sec. 3). The offset is a DC level on L/R. */
+     * mid-wave fades out instead of clicking (observed in
+     * emulator recordings). The offset is a DC level on L/R. */
     {
         u32 mask = rd32(r, sfd + 4);
         int k;
@@ -342,7 +347,7 @@ int gc_mixer_render_sfd(GcMixer* m, const u8* r, u32 sfd, float* out, int cap)
     /* The game's mix is s16: wherever the summed voices leave the s16 range the reference
      * output (the emulator's RSP) holds exactly 32767 / -32768 (98 % of its full-scale samples
      * coincide with a float sum outside s16; clamping them gives 1.4 k rms error there, s16
-     * wrap-around 60 k: docs/063 sec. 13). So the finished mix saturates to s16 here, before
+     * wrap-around 60 k). So the finished mix saturates to s16 here, before
      * the host's master gain (a volume control, 1.0 = N64 level). */
     for (i = 0; i < 2 * nout; i++) {
         float y = out[i];

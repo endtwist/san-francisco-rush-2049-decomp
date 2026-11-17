@@ -1,17 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : code_bits_begin
- *   ROM addr : 0x800DC628   size: 248 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800DC628.c (byte-matched; lock src/blob/func_800DC628.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/code_bits_begin.c (see docs/058). */
+/*
+ * code_bits_begin — starts a new circuit-code bit stream.
+ *
+ * `a` is the number of data bits and `b` the checksum field width. The
+ * first time it runs (while the s32 at 0x801170F8 is non-zero) it builds
+ * the 32-entry inverse of the symbol permutation held at *0x80116FE4 into
+ * 0x80116FE8. It then stores the byte count (a + b + 7) / 8 at 0x801170E8,
+ * fails with 0 if that exceeds 32 or if b exceeds 32, clears that many
+ * bytes of the bit buffer at 0x8012E618, stores a (0x801170EC) and b
+ * (0x801170F0), resets the bit cursor (0x801170F4) and returns 1.
+ *
+ * ROM: 0x800DC628 (248 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_code_bits_begin(u32 a, u32 b);
 
-/* NOTE: static local D_801170F8 mapped to its address */
-
-/* code_bits_begin @ 0x800DC628: mechanically ported by port.py */
 s32 pp_code_bits_begin(u32 a, u32 b)
 {
     {

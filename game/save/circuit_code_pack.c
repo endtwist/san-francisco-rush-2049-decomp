@@ -1,15 +1,27 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : circuit_code_pack
- *   ROM addr : 0x800F45F8   size: 900 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/near_miss_B80/func_800F45F8_native.c:circuit_code_pack (attempt candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/save/circuit_code_pack.c. */
+/*
+ * circuit_code_pack — records a circuit race result and levels the session up.
+ *
+ * `values` points at one result byte per racer (6, or 4 when there is
+ * more than one human player). If the current player is not player 0 the
+ * first two bytes are swapped. The low 3 bits of each value are written
+ * into that racer's 9-byte packed field of the session, at 3-bit slot
+ * number s8 0x80154628. The race time is added to the session score and
+ * its length is incremented; net_session_update is called and the slot
+ * counter 0x80154628 is decremented. Once the length reaches the s8 at
+ * 0x80154640, circuit_stats_add is called. In session mode 3 the session
+ * level is raised by one when the player's placing (the better of the two
+ * humans' when there are two) and the score gap between first and second
+ * place meet the level's threshold: a win by 20 or more below level 5, a
+ * win by 6 or more below level 4, a top-2 place below level 3, a top-3
+ * place below level 2, a top-4 place at level 0. It ends by updating the
+ * pak note checksum of the player's handle.
+ *
+ * ROM: 0x800F45F8 (900 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_circuit_code_pack(u32 values, f32 time);
 
-/* circuit_code_pack @ 0x800F45F8: mechanically ported by port.py */
 void pp_circuit_code_pack(u32 values, f32 time)
 {
     {

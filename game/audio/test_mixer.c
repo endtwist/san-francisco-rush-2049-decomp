@@ -1,10 +1,10 @@
-/* game/audio/test_mixer.c — fixture test of the high-level mixer and the
- * host output bridge (docs/063 sec. 4/5).
+/*
+ * test_mixer — fixture test of the high-level mixer and the host output
+ * bridge.
  *
  * usage: test_mixer <fixtures dir>
  * Fixture fixtures/mixer_race_tasks.bin.gz: 12 consecutive MusyX audio tasks
- * recorded at the start of a Track-1 race (tools/audio/rec rsprec format; made
- * with tools/audio/rec/slice.py from tasks 4790..4801 of the "race" session):
+ * recorded at the start of a Track-1 race (race session tasks 4790..4801):
  * the CPU->RSP inputs (SFD blocks, codebooks, sample-cache bytes, state) and
  * the 192-frame blocks the emulator's reference RSP (HLE, comparison only)
  * wrote. Covers looping voices, the cc0 effect send and voice releases.
@@ -35,8 +35,10 @@
  *     differ). GC_MIX_INTERP_SINC must be 1 (the value
  *     Rush2049-Mac/Sources/Audio/AudioOutput.swift passes). Kills a mixer that
  *     ignores the mode or renders cubic at 48 kHz.
- * test.sh additionally builds mutated copies of mixer.c (release constant,
- * single-wrap loop, cubic at 48 kHz) and requires this test to FAIL on each.
+ * The test script also builds mutated copies of mixer.c (release constant,
+ * single-wrap loop, cubic at 48 kHz) and requires this test to fail on each.
+ *
+ * ROM: none (C helper)
  */
 #include <math.h>
 #include <stdio.h>
@@ -133,7 +135,7 @@ static u16 be16(const u8* p) { return (u16)(p[0] << 8 | p[1]); }
  * fit over the subframes with |DC| >= 1500, where the reference's integer
  * rounding is negligible: per-subframe ratio within 0.0004) and sit within 5 %
  * of the reference level. (The level is not exact: the release value is the
- * mixer's own last sample of each voice, docs/063 sec. 2.) */
+ * mixer's own last sample of each voice.) */
 static double fit_rate(const double* x, const double* y, int n)
 {
     double sx = 0, sy = 0, sxx = 0, sxy = 0;
@@ -338,7 +340,7 @@ static void check_interp48(void)
     free(a); free(b);
 }
 
-/* Saturation (docs/063 sec. 13): fixtures/mixer_clip_tasks.bin.gz = race session tasks
+/* Saturation: fixtures/mixer_clip_tasks.bin.gz = race session tasks
  * 900..931 (rec/race), where the summed voices leave the s16 range (31 samples from task 908
  * on; the reference holds 32767 / -32768 at 26 of them). The finished mix must saturate:
  * nothing beyond full scale, the reference's full-scale samples met within a small error. */

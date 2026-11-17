@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : audio_distance_atten
- *   ROM addr : 0x800B5F4C   size: 60 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/audio_distance_atten.c (byte-matched; lock src/blob/audio_distance_atten.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/audio_distance_atten.c (see docs/058). */
+/*
+ * audio_distance_atten — plays one of two menu navigation sounds.
+ *
+ * The argument is a pad button mask. If bit 0x400 is set sound 40 is played,
+ * otherwise sound 39, both through snd_play. The audio options screen calls it
+ * on the up/down presses (0x400 / 0x800).
+ *
+ * ROM: 0x800B5F4C (60 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_audio_distance_atten(s32 arg0);
 
-/* audio_distance_atten @ 0x800B5F4C: mechanically ported by port.py */
 void pp_audio_distance_atten(s32 arg0)
 {
     {

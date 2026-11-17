@@ -1,10 +1,42 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : engine_sound_update
- *   ROM addr : 0x800B2DF8   size: 1428 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_level_objects/group.c (byte-matched; lock src/blob/groups/frontier_level_objects/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/engine_sound_update.c (see docs/058). */
+/*
+ * engine_sound_update — instantiates the placed objects of the current venue.
+ * (The name is a leftover; it does not touch sound.)
+ *
+ * Returns at once if bit 8 of debug_flags (0x801174B4) is set while 0x80156994
+ * is 0. Otherwise it walks the placement records at *0x801392D0 (36 bytes each,
+ * count at 0x801392D4). A record with an action tag above 0 is skipped in game
+ * mode 2 (0x8014A110) unless one of its resources has flag 0x1000000, and its
+ * moving-collision tag is disabled with movcoll_disable_tag. Records chosen by
+ * flag bits 4 and 8 (against the byte 0x80152570) spawn each resource that has
+ * flag bit 1 as an object node with transmission_ratio_get; with the byte
+ * 0x80150DD0 set, listener_position_set(action) is called for the tag too.
+ * Records with flag 2048 only disable their tag.
+ *
+ * With 0x80150DD0 clear it also allocates the per-category object arrays
+ * (eight categories, counts at 0x80150E28) and the 64-byte moving-body table
+ * from the heap, and resolves the keys at 0x801497C0 to nodes. In game mode 6
+ * it clears the sixteen 136-byte slots of category 5. At the end it resets the
+ * counter 0x80150F80, copies the category array bases to 0x80150E98 and runs
+ * engine_torque_calc on every node of the pool at 0x80143FC8; mode 6 then
+ * calls func_8039133C.
+ *
+ * Static helpers:
+ *  - transmission_ratio_get: spawns one node from a placement resource. It
+ *    matches the resource name against the 122-entry object table at
+ *    0x80117530, skips names with the "_FW"/"_BW" suffix that do not fit the
+ *    byte 0x80152570, takes a node from the pool, fills in its position,
+ *    matrix, scene node and flags, and returns 1 (0 when no table entry
+ *    matches).
+ *  - engine_torque_calc: activates a node: assigns its state, applies its
+ *    texture, starts its animation record and calls its callback or sets up
+ *    its moving collision body, as the table entry's flags say.
+ *  - scene_node_flags_get: returns the flags word of a scene record.
+ *
+ * ROM: 0x800B2DF8 (1428 bytes)  engine_sound_update
+ * ROM: 0x800ABCC8  transmission_ratio_get
+ * ROM: 0x800AB7D8  engine_torque_calc
+ * ROM: 0x800AC660  scene_node_flags_get
+ */
 #include "pp_rt.h"
 
 static void pp_engine_torque_calc(u32 node);
@@ -13,13 +45,11 @@ static s32 pp_transmission_ratio_get(u32 rec, s16 parent, u32 pos, u32 src, s8 i
 void pp_engine_sound_update(void);
 static u32 pp_scene_node_flags_get(s16 id);
 
-/* NOTE: string "GOLD" located in dump at 0x80121D48 */
+/* String constants: "GOLD" at 0x80121D48, "_FW" at 0x80121D44, "_BW" at 0x80121D40. */
 
-/* NOTE: string "_FW" located in dump at 0x80121D44 */
 
-/* NOTE: string "_BW" located in dump at 0x80121D40 */
 
-static /* engine_torque_calc @ 0x800AB7D8: mechanically ported by port.py */
+static
 void pp_engine_torque_calc(u32 node)
 {
     PP_FRAME(_fp, 16);
@@ -66,7 +96,7 @@ void pp_engine_torque_calc(u32 node)
     }
 }
 
-static /* sound_node_state_assign @ 0x800AB7D0: mechanically ported by port.py */
+static
 void pp_sound_node_state_assign(u32 node, u32 metadata, s32 category)
 {
     {
@@ -126,7 +156,7 @@ void pp_sound_node_state_assign(u32 node, u32 metadata, s32 category)
     }
 }
 
-static /* transmission_ratio_get @ 0x800ABCC8: mechanically ported by port.py */
+static
 s32 pp_transmission_ratio_get(u32 rec, s16 parent, u32 pos, u32 src, s8 index, s32 place, s32 other)
 {
     PP_FRAME(_fp, 32);
@@ -343,7 +373,6 @@ s32 pp_transmission_ratio_get(u32 rec, s16 parent, u32 pos, u32 src, s8 index, s
     }
 }
 
-/* engine_sound_update @ 0x800B2DF8: mechanically ported by port.py */
 void pp_engine_sound_update(void)
 {
     PP_FRAME(_fp, 16);
@@ -479,7 +508,7 @@ PPRet pp_thunk_engine_sound_update(const PPArg *a)
 }
 const PPPortInfo pp_info_engine_sound_update = { "engine_sound_update", 0x800B2DF8u, "", 'v', 32, pp_thunk_engine_sound_update, 'g' };
 
-static /* scene_node_flags_get @ 0x800AC660: mechanically ported by port.py */
+static
 u32 pp_scene_node_flags_get(s16 id)
 {
     {

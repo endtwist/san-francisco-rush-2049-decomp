@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : sfx_volume_set
- *   ROM addr : 0x800B2828   size: 256 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/sfx_volume_set.c (byte-matched; lock src/blob/sfx_volume_set.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/sfx_volume_set.c (see docs/058). */
+/*
+ * sfx_volume_set — looks up the three texture ids of a car slot (the name does
+ * not match).
+ *
+ * Despite the name nothing here sets a volume. For j = 0..2 it formats
+ * "<car name><suffix j>" with sprintf (format string at 0x801233B8, car name
+ * from the table at 0x80110D3C[car], suffix from 0x8011B42C[j]) and looks the
+ * result up in resource bank `model` with string_copy_format. The resulting s16
+ * is stored at 0x801427C0 + (slot * 3 + j) * 2.
+ *
+ * ROM: 0x800B2828 (256 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_sfx_volume_set(s16 slot, s16 car, s8 model);
 
-/* sfx_volume_set @ 0x800B2828: mechanically ported by port.py */
 void pp_sfx_volume_set(s16 slot, s16 car, s8 model)
 {
     PP_FRAME(_fp, 24);

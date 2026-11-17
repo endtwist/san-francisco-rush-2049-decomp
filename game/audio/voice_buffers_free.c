@@ -1,10 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : voice_buffers_free
- *   ROM addr : 0x800C885C   size: 188 bytes   image: game (0x80086A50)
- *   subsystem: memory_res
- *   source   : SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/group.c (byte-matched; lock src/blob/groups/codex_heap_release_a25/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/voice_buffers_free.c (see docs/058). */
+/*
+ * voice_buffers_free — frees the two voice-entity manager buffers.
+ *
+ * For each of the pointers at 0x8011025C and 0x80110260 that is non-zero,
+ * frees the heap block under the heap lock and clears the pointer.
+ * The heap helpers in this file are static copies of the ROM routines:
+ * heap_find (0x80095F8C) returns the heap in the list at 0x801527C8 whose
+ * range holds an address; heap_block_find (0x80095EF4) finds the block for
+ * an address and tag; heap_free (0x80095FD8) poisons a block, marks it
+ * free and merges it with free neighbours; heap_free_locked (0x800960D4)
+ * runs heap_free between a receive and a send on the heap lock queue
+ * 0x80152770.
+ *
+ * ROM: 0x800C885C (188 bytes)
+ */
 #include "pp_rt.h"
 
 static u32 pp_heap_find(u32 arg0);
@@ -13,7 +21,7 @@ static void pp_heap_free(u32 address, s32 tag);
 static void pp_heap_free_locked(u32 address);
 void pp_voice_buffers_free(void);
 
-static /* heap_find @ 0x80095F8C: mechanically ported by port.py */
+static
 u32 pp_heap_find(u32 arg0)
 {
     {
@@ -37,7 +45,7 @@ u32 pp_heap_find(u32 arg0)
     }
 }
 
-static /* heap_block_find @ 0x80095EF4: mechanically ported by port.py */
+static
 u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag)
 {
     {
@@ -69,7 +77,7 @@ u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag)
     }
 }
 
-static /* audio_reverb_update @ 0x80095FD8: mechanically ported by port.py */
+static
 void pp_heap_free(u32 address, s32 tag)
 {
     {
@@ -111,7 +119,7 @@ void pp_heap_free(u32 address, s32 tag)
     }
 }
 
-static /* audio_effect_process @ 0x800960D4: mechanically ported by port.py */
+static
 void pp_heap_free_locked(u32 address)
 {
     {
@@ -125,7 +133,6 @@ void pp_heap_free_locked(u32 address)
     }
 }
 
-/* voice_buffers_free @ 0x800C885C: mechanically ported by port.py */
 void pp_voice_buffers_free(void)
 {
     {

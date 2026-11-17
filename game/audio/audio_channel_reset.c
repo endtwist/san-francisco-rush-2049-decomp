@@ -1,24 +1,27 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : audio_channel_reset
- *   ROM addr : 0x80094FE8   size: 164 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/audio_channel_reset.c (byte-matched; lock src/blob/audio_channel_reset.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/audio_channel_reset.c (see docs/058). */
+/*
+ * audio_channel_reset — updates a blit's flag byte from controller presence.
+ *
+ * The flag is 1 unless one of the num_humans player records at 0x8014A118
+ * (stride 76, port number at +1) refers to a controller that is not present
+ * (byte +6 of the 772-byte port record at 0x80144030). If the flag differs from
+ * the byte at spr + 26 it is stored there and UpdateBlit(spr) is called. Always
+ * returns 1. controller_present is the port lookup, inlined in the ROM.
+ *
+ * ROM: 0x80094FE8 (164 bytes)
+ * ROM: none (C helper)  controller_present
+ */
 #include "pp_rt.h"
 
 static s8 pp_controller_present(u8 port);
 s32 pp_audio_channel_reset(u32 spr);
 
-static /* controller_present @ 0x00000000: mechanically ported by port.py */
-s8 pp_controller_present(u8 port)
+static s8 pp_controller_present(u8 port)
 {
     {
         return pp_ld_s8(0x80144030u + port * 772u + 6 /*.present*/);
     }
 }
 
-/* audio_channel_reset @ 0x80094FE8: mechanically ported by port.py */
 s32 pp_audio_channel_reset(u32 spr)
 {
     {

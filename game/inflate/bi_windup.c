@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : bi_windup
- *   ROM addr : 0x800A8174   size: 136 bytes   image: game (0x80086A50)
- *   subsystem: inflate
- *   source   : SFRush2049-decomp/src/blob/groups/zlib_deflate/group.c (byte-matched; lock src/blob/groups/zlib_deflate/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/inflate/bi_windup.c (see docs/058). */
+/*
+ * bi_windup — flushes the bit buffer to a byte boundary.
+ *
+ * Library: zlib bi_windup (trees.c). Writes the two bytes of bi_buf when more
+ * than 8 bits are valid, one byte when 1-8 are, then clears bi_buf and
+ * bi_valid.
+ *
+ * ROM: 0x800A8174 (136 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_bi_windup(u32 s);
 
-/* bi_windup @ 0x800A8174: mechanically ported by port.py */
 void pp_bi_windup(u32 s)
 {
     {

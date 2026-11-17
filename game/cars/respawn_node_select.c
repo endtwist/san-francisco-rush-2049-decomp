@@ -1,17 +1,23 @@
-/* wave-2 hand port (game/cars).
- *   function : respawn_node_select   ROM addr : 0x800D348C   size: 1684 bytes
- *   source   : hand-decompiled from the ROM disassembly (the dot_camera_path_contracts
- *              group body is a different shape and faults on real states).
- * IPA (-O3 group-internal) leaf of stunt_combo_display: register parameters
- * s0 = player record (0x808 B), s2/s3 = out pointers (path index / node index);
- * clobbers s1 and f20-f26 without saving them (the only caller does not rely on them).
- * Picks the respawn/marker node for the player: mode 6 (0x8014A110) samples a random
- * start (LCG 0x8011735C) and keeps the main-path node farthest from every other car;
- * mode 5 uses the player's own node (+0x7C4); otherwise the nearest main-path node
- * (0x801407F0: count, nodes of 3 x s16), then for modes != 1/4/5 and a distance > 40
- * (1600 squared) the nearest node of the side paths (0x801407F8/FC tables of 16-byte
- * entries), refined through race_branch_remap and the per-track section windows at
- * 0x80151CE8 (80-byte rows indexed by +0x7E2/+0x7E4). */
+/*
+ * respawn_node_select — picks the track node a player respawns at.
+ *
+ * Register-calling-convention leaf: s0 = player record (0x808 bytes),
+ * s2 and s3 = out pointers for the path index (-1 for the main path) and the
+ * node index. It clobbers s1 and f20-f26 without saving them; its caller does
+ * not rely on them.
+ *
+ * Game mode 6 (0x8014A110) draws a random start node (LCG state at
+ * 0x8011735C) and walks all main-path nodes from there, keeping the node whose
+ * distance to the nearest other car is greatest. Mode 5 uses the player's own
+ * node (+0x7C4). Otherwise it takes the nearest main-path node (table at
+ * 0x801407F0: count, then nodes of 3 x s16); for modes other than 1 and 4,
+ * and a squared distance over 1600 (40 units), it also searches the side
+ * paths (16-byte entries at 0x801407F8/FC), refines the result through
+ * race_branch_remap and the per-track section windows at 0x80151CE8 (80-byte
+ * rows indexed by +0x7E2 and +0x7E4).
+ *
+ * ROM: 0x800D348C (1684 bytes)
+ */
 #include "pp_rt.h"
 
 #define PATHS 0x801407F0u

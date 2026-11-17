@@ -1,30 +1,40 @@
-/* game/audio/audio_thread.h — host drivers for the game's two audio threads and the
- * RSP stage of the MusyX audio task (docs/063 sec. 5 and 7).
+/*
+ * audio_thread.h — host drivers for the game's audio threads and the RSP stage
+ * of the MusyX audio task.
  *
- * The N64 runs the audio path on three threads; the decompiled code is unchanged, the host
- * only delivers the messages a thread would block for (one message per call, single-threaded):
+ * The N64 runs the audio path on several threads; the game code is unchanged
+ * and the host only delivers the messages a thread would block for (one
+ * message per call, single-threaded):
  *
- *   audio thread  dma_wait_complete 0x8008AA40 (queue 0x80152788, scheduler client): on the
- *                 scheduler's retrace message it calls the MusyX frame callback *0x8011EAA8
- *                 (= snd_audio_frame: sequencer, voices, SFD build, task hand-off) and advances
- *                 the clock f32 0x80152748 by f32 0x8002AFB8; on the pre-NMI message (type 4)
- *                 controller_rumble_thunk.        -> gc_audio_thread_step()
- *   AI thread     hw_ai_thread (queue 0x800381F8, OS_EVENT_AI): on every AI "buffer done"
- *                 it advances the playing buffer u8 0x80038288 and queues the next one with
- *                 osAiSetNextBuffer.               -> gc_audio_ai_step()
- *   DMA list      task_complete_signal 0x8008AC74 (queue 0x80153E68): on each PI completion
- *                 starts the next request of the list the engine queued through *0x80038010
- *                 (sample-cache lines, codebooks).        -> gc_dma_thread_step()
- *   scheduler     posts the audio OSScTask (0x80155238, OSTask at +0x10) to the RSP and, when
- *                 the RSP is done, sends task->msg to task->msgQ (0x80152750).
- *                                                  -> gc_audio_sp_task_start() (RSP stage only)
+ *   audio thread  audio_thread_main 0x8008AA40 (queue 0x80152788, scheduler
+ *                 client): on the scheduler's retrace message it calls the
+ *                 MusyX frame callback *0x8011EAA8 (snd_audio_frame:
+ *                 sequencer, voices, SFD build, task hand-off) and advances
+ *                 the clock f32 0x80152748 by f32 0x8002AFB8; on the pre-NMI
+ *                 message (type 4) it runs the pre-NMI wrapper.
+ *                                           -> gc_audio_thread_step()
+ *   AI thread     hw_ai_thread (queue 0x800381F8, OS_EVENT_AI): on every AI
+ *                 "buffer done" it advances the playing buffer u8 0x80038288
+ *                 and queues the next one with osAiSetNextBuffer.
+ *                                           -> gc_audio_ai_step()
+ *   DMA list      task_complete_signal 0x8008AC74 (queue 0x80153E68): on each
+ *                 PI completion it starts the next request of the list the
+ *                 engine queued through *0x80038010 (sample-cache lines,
+ *                 codebooks).               -> gc_dma_thread_step()
+ *   scheduler     posts the audio OSScTask (0x80155238, OSTask at +0x10) to
+ *                 the RSP and, when the RSP is done, sends task->msg to
+ *                 task->msgQ (0x80152750).
+ *                                           -> gc_audio_sp_task_start()
  *
- * gc_audio_sp_task_start() is the RSP: for an M_AUDTASK OSTask it synthesises the task's SFD
- * blocks with the high-level mixer (gc_audio_submit_task). The scheduler's osSpTaskStartGo
- * (0x80007AB4) host binding should call it; until the scheduler thread (__scMain 0x8000063C)
- * runs natively, gc_audio_sched_audio_tasks() takes the audio tasks the game posted to the
- * scheduler's task queue (sc + 0x78) and completes them the way __scExec / __scTaskComplete
- * do (labelled scaffolding, removal item in docs/063 sec. 7).
+ * gc_audio_sp_task_start() is the RSP: for an M_AUDTASK OSTask it synthesises
+ * the task's SFD blocks with the high-level mixer (gc_audio_submit_task). The
+ * scheduler's osSpTaskStartGo (0x80007AB4) host binding should call it; until
+ * the scheduler thread (__scMain 0x8000063C) runs natively,
+ * gc_audio_sched_audio_tasks() takes the audio tasks the game posted to the
+ * scheduler's task queue (sc + 0x78) and completes them the way __scExec and
+ * __scTaskComplete do.
+ *
+ * ROM: none (C helper)
  */
 #ifndef GAMECORE_AUDIO_AUDIO_THREAD_H
 #define GAMECORE_AUDIO_AUDIO_THREAD_H
@@ -85,7 +95,7 @@ s32 gc_dma_thread_step(void);
  * gc_sound_cmd_attach        snapshot path only (no threads): wraps osSendMesg 0x800075E0 /
  *                            osJamMesg 0x80007440 so that a send to CMDQ or to the lock runs the
  *                            thread right after it, as its priority (10, above every sender)
- *                            makes the N64 do. Not for boot_run (real threads) nor the oracle.
+ *                            makes the N64 do. Not for boot_run (real threads).
  * gc_sound_cmd_count         commands handled since process start. */
 s32 gc_sound_cmd_post_retrace(void);
 s32 gc_sound_cmd_step(void);
@@ -103,8 +113,7 @@ long gc_sound_cmd_count(void);
  *   gc_sound_cmd_drain (pri 10: per-frame sound update sound_frame_update + queued commands),
  *   gc_audio_thread_step until the queue is empty (pri 9: MusyX frame callback),
  *   gc_dma_thread_step, gc_audio_sched_audio_tasks (the new task -> mixer -> audio_out ring).
- * Returns the audio tasks synthesised. Validated end to end by tools/audio/native/prove.sh
- * (docs/063 sec. 8): from a real menu state every SFD the engine builds equals the emulator's. */
+ * Returns the audio tasks synthesised. */
 s32 gc_audio_vi_tick(void);
 
 /* Restart gc_audio_vi_tick's host state: the fractional AI-interrupt carry and the sound-command

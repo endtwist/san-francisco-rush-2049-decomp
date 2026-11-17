@@ -1,4 +1,15 @@
-/* game/audio/audio_out.c — see audio_out.h. */
+/*
+ * audio_out — ring buffer between the MusyX mixer and the host audio callback.
+ *
+ * Implements audio_out.h. gc_audio_submit_task renders one audio task into a
+ * scratch buffer with the mixer and copies as many frames as fit into a
+ * lock-free single-producer / single-consumer ring of 32768 stereo float frames
+ * (about 0.68 s at 48 kHz); frames that do not fit are counted as dropped.
+ * gc_audio_render copies the available frames to the host buffer, zero-fills
+ * the rest and counts it as an underrun.
+ *
+ * ROM: none (C helper)
+ */
 #include "audio_out.h"
 #include "mixer.h"
 #include <stdatomic.h>

@@ -1,23 +1,24 @@
-/* game/audio/audio_adapters.c — hand ports on the audio thread's path (docs/063 sec. 7),
- * registered for dispatch by auto-discovery: hand_audio_register().
+/*
+ * audio_adapters — host versions of osAiSetNextBuffer and osYieldThread.
  *
- * These are the stubs the decompiled audio path hits first when it runs natively
- * (tools/audio/native: real menu dump, audio thread + AI thread + RSP stage), in reach order:
+ * Two libultra calls the audio thread reaches, registered for dispatch by
+ * hand_audio_register().
  *
- *   (dcache_create_dirty_range, the D-cache line walk the engine hits first, is a MusyX port:
- *    game/libultra/dcache_create_dirty_range.c.)
- *   osAiSetNextBuffer 0x8000BE70  libultra: the RDRAM-visible part is ROM-exact (the
- *                  hdwrBugFlag byte 0x8002C3C0: set iff (vaddr + len) & 0x1FFF == 0, and the
- *                  -0x2000 start correction when it was set), osVirtualToPhysical through the
- *                  dispatcher; AI_DRAM_ADDR / AI_LEN go to host variables (class h: the host AI
- *                  is the mixer + CoreAudio output, docs/063 sec. 5). __osAiDeviceBusy
- *                  (AI_STATUS bit 31, FIFO full) is never true on the host: the AI thread only
- *                  queues a buffer on a "buffer done" event, when the 2-entry FIFO has room —
- *                  the busy path (-1) is not reachable from the game's single caller.
- *   osYieldThread  0x80010110  libultra: running thread -> RUNNABLE, enqueue, context switch.
- *                  The host runs each thread body to completion (docs/060 sec. 3, thread
- *                  policy), so the ROM's observable result after the yield returns — the
- *                  thread running again, run queue as before — is a no-op (class h).
+ * audio_ai_set_next_buffer reproduces the RDRAM-visible effects of
+ * osAiSetNextBuffer: byte 0x8002C3C0 (__osAiNeedsAlign) becomes 1 exactly when
+ * (vaddr + len) & 0x1FFF == 0, and if it was already set on entry the start
+ * address is moved back by 0x2000. The physical address (osVirtualToPhysical)
+ * and the length are kept in gc_ai_dram_addr / gc_ai_len for the host mixer
+ * instead of the AI registers. It always returns 0: the AI thread queues a
+ * buffer only on a "buffer done" event, when the two-entry FIFO has room, so
+ * the device-busy result (-1) cannot occur for the game's single caller.
+ *
+ * osYieldThread does nothing: the host runs each thread body to completion, so
+ * after a yield the thread is running again with the run queue unchanged.
+ *
+ * Library: libultra osAiSetNextBuffer, osYieldThread
+ * ROM: 0x8000BE70 (144 bytes)  osAiSetNextBuffer
+ * ROM: 0x80010110 (80 bytes)  osYieldThread
  */
 #include "pp_rt.h"
 #include <string.h>

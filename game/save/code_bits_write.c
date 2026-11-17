@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : code_bits_write
- *   ROM addr : 0x800DC1AC   size: 156 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800DC1AC.c (byte-matched; lock src/blob/func_800DC1AC.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/code_bits_write.c (see docs/058). */
+/*
+ * code_bits_write — appends bits to the circuit-code bit stream.
+ *
+ * Writes the low `nbits` bits of `value` (at most 32), least significant
+ * bit first, into the buffer at 0x8012E618 at the cursor 0x801170F4 by
+ * OR-ing them in, and advances the cursor. Returns 1 on success and 0,
+ * writing nothing, when more than 32 bits are given or they would run
+ * past the stream length at 0x801170EC.
+ *
+ * ROM: 0x800DC1AC (156 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_code_bits_write(u32 value, u32 nbits);
 
-/* code_bits_write @ 0x800DC1AC: mechanically ported by port.py */
 s32 pp_code_bits_write(u32 value, u32 nbits)
 {
     {

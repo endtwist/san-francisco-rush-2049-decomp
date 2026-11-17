@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : pqdownheap
- *   ROM addr : 0x800A928C   size: 260 bytes   image: game (0x80086A50)
- *   subsystem: inflate
- *   source   : SFRush2049-decomp/src/blob/groups/zlib_deflate/group.c (byte-matched; lock src/blob/groups/zlib_deflate/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/inflate/pqdownheap.c (see docs/058). */
+/*
+ * pqdownheap — zlib pqdownheap: sift a node down the Huffman priority heap.
+ *
+ * Restores the min-heap property of the deflate state's heap[] below index
+ * k. Nodes are ordered by tree frequency, with ties broken by the smaller
+ * depth[]; the node originally at k is moved down until it is not larger
+ * than its smaller child.
+ *
+ * ROM: 0x800A928C (260 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_pqdownheap(u32 s, u32 tree, s32 k);
 
-/* pqdownheap @ 0x800A928C: mechanically ported by port.py */
 void pp_pqdownheap(u32 s, u32 tree, s32 k)
 {
     {

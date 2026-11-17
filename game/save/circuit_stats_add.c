@@ -1,15 +1,25 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : circuit_stats_add
- *   ROM addr : 0x800F43B8   size: 576 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800F43B8.c (byte-matched; lock src/blob/func_800F43B8.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/circuit_stats_add.c (see docs/058). */
+/*
+ * circuit_stats_add — adds one finished circuit race to the statistics.
+ *
+ * For the current player (table 0x8014A118, index byte 0x801543D4) it
+ * takes the 28-byte record for the circuit kind in the player's profile
+ * block (+1668 + kind * 28) and the matching record in the global table
+ * at 0x80151618, and updates both: total races (+4), the count for placing
+ * 1st/2nd/3rd (+6, +8, +10) taken from byte 1 of the ranking entry at
+ * 0x80154450, two more counters when the s8 at 0x80142760 is non-zero (+12
+ * always, +14 only when that placing byte is below 3), the running score sum
+ * (+24), the best score (+16) and the best time (+20, replaced when zero or
+ * when the new time at profile block +1796 is lower). A player with no
+ * handle first has it pointed at the entry of the table at 0x80146150
+ * selected by the player's byte 1. Finishes by calling
+ * profile_circuit_commit for the profile and kind.
+ *
+ * ROM: 0x800F43B8 (576 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_circuit_stats_add(void);
 
-/* circuit_stats_add @ 0x800F43B8: mechanically ported by port.py */
 void pp_circuit_stats_add(void)
 {
     {

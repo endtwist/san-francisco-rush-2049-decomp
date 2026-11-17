@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : entity_state_check
- *   ROM addr : 0x800987E8   size: 120 bytes   image: game (0x80086A50)
- *   subsystem: game_loop
- *   source   : SFRush2049-decomp/src/blob/entity_state_check.c (byte-matched; lock src/blob/entity_state_check.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/voice_is_active.c (see docs/058). */
+/*
+ * voice_is_active — tells whether a voice id still refers to a live voice.
+ *
+ * The low byte of the id indexes the voice table at *0x80144C48 (24-byte
+ * entries). Returns 0 for id -1 or when the entry's id (+8) differs from
+ * the id. A matching entry that has been started (byte +1 non-zero) is
+ * live while MusyX sndFXCheck (ROM 0x800201D0) on its handle (+16) does
+ * not return -1; a matching entry not yet started counts as live.
+ *
+ * ROM: 0x800987E8 (120 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_voice_is_active(s32 id);
 
-/* entity_state_check @ 0x800987E8: mechanically ported by port.py */
 s32 pp_voice_is_active(s32 id)
 {
     {

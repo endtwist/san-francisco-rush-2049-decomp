@@ -1,17 +1,30 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : sound_update_channel
- *   ROM addr : 0x800B3D18   size: 488 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/groups/slot_sound/group.c (byte-matched; lock src/blob/groups/slot_sound/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/sound_update_channel.c (see docs/058). */
+/*
+ * sound_update_channel — rebuilds the text font tables (the name does not
+ * match).
+ *
+ * Despite the name this is font setup. The font data comes from the resource
+ * slot whose index is in 0x80149780. If `force` is set or the data pointer
+ * differs from the cached one (0x801497F0) the pointer is cached, the table of
+ * 12-byte glyph records (16 bytes into the data, count in header byte +12) is
+ * recorded at 0x80149800, per-glyph pointers are filled in when header byte
+ * +10 is nonzero, and the 256 s16 at 0x80149878 (indexed by character code,
+ * taken from record byte +4) are set to -1 and then to the glyph index. With
+ * `force`, the header's texture count (+11) of 36-byte texture definitions
+ * (from the bank given by 0x801497A4 in table 0x80151AE8) are listed at
+ * 0x80149820, and header bytes +4 and +8 are copied to 0x80149B60 and
+ * 0x80149B70. In every case 0x80149B08 is set to 4 (header mode +1 == 1) or 3
+ * and 0x80149B28 to 0 or 1 accordingly.
+ *
+ * ROM: 0x800B3D18 (488 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2);
 static u32 pp_slot_value_get(s32 index);
 void pp_sound_update_channel(s32 force);
 
-static /* res_debug_hook @ 0x80096288: mechanically ported by port.py */
+/* Empty hook called by slot_value_get (ROM 0x80096288). */
+static
 void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2)
 {
     {
@@ -35,11 +48,11 @@ void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2)
         if (t)
             {
             }
-        /* if (0) block dropped */
     }
 }
 
-static /* slot_value_get @ 0x80096298: mechanically ported by port.py */
+/* Returns the data pointer (+12) of resource slot `index` in the table at 0x80156D38 (20-byte slots) (ROM 0x80096298). */
+static
 u32 pp_slot_value_get(s32 index)
 {
     {
@@ -48,7 +61,6 @@ u32 pp_slot_value_get(s32 index)
     }
 }
 
-/* sound_update_channel @ 0x800B3D18: mechanically ported by port.py */
 void pp_sound_update_channel(s32 force)
 {
     {

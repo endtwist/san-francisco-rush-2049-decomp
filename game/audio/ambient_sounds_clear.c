@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : ambient_sounds_clear
- *   ROM addr : 0x800B557C   size: 120 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/ambient_sounds_clear.c (byte-matched; lock src/blob/ambient_sounds_clear.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/ambient_sounds_clear.c (see docs/058). */
+/*
+ * ambient_sounds_clear — releases one blit handle and four polygon records.
+ *
+ * If the s32 at 0x80114624 is non-zero it is passed to RemoveBlit and cleared.
+ * Then each non-zero s32 in the four slots at 0x80114628..0x80114637 is freed
+ * with poly_record_free and set to 0. Despite the name nothing here touches
+ * sound.
+ *
+ * ROM: 0x800B557C (120 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_ambient_sounds_clear(void);
 
-/* ambient_sounds_clear @ 0x800B557C: mechanically ported by port.py */
 void pp_ambient_sounds_clear(void)
 {
     {

@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : scan_tree
- *   ROM addr : 0x800A9710   size: 688 bytes   image: game (0x80086A50)
- *   subsystem: inflate
- *   source   : SFRush2049-decomp/src/blob/groups/zlib_deflate/group.c (byte-matched; lock src/blob/groups/zlib_deflate/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/inflate/scan_tree.c (see docs/058). */
+/*
+ * scan_tree — zlib scan_tree: count code-length run symbols for bl_tree.
+ *
+ * Scans the code lengths of a literal or distance tree (symbols 0..max_code)
+ * and adds to the bit-length tree's frequencies the symbols send_tree will
+ * emit: the length itself for short runs, 16 for a repeat of the previous
+ * length (3-6 times), 17 for 3-10 zeros and 18 for 11-138 zeros. A
+ * sentinel length of 0xFFFF is stored after max_code to end the last run.
+ *
+ * ROM: 0x800A9710 (688 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_scan_tree(u32 s, u32 tree, s32 max_code);
 
-/* scan_tree @ 0x800A9710: mechanically ported by port.py */
 void pp_scan_tree(u32 s, u32 tree, s32 max_code)
 {
     {

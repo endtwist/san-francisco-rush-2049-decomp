@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : voice_req_find
- *   ROM addr : 0x800956BC   size: 80 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/func_800956BC.c (byte-matched; lock src/blob/func_800956BC.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/voice_req_find.c (see docs/058). */
+/*
+ * voice_req_find — finds a voice request by key.
+ *
+ * Walks the voice-request list at 0x80146160 starting at the word at +12
+ * of the list header and following the link at +4 of each node. Returns
+ * the first node whose kind byte (+8) is 3 and whose key (+12) equals the
+ * argument, or 0 when none matches.
+ *
+ * ROM: 0x800956BC (80 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_voice_req_find(s32 key);
 
-/* voice_req_find @ 0x800956BC: mechanically ported by port.py */
 u32 pp_voice_req_find(s32 key)
 {
     {

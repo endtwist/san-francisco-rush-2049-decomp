@@ -1,19 +1,23 @@
-/* OVERRIDE — wave2/loop (cleanup lane C1, docs/122).
- *   function : voice_manager_shutdown   ROM addr 0x800C8918   size 628 bytes
- *   source   : the generated port (gen/voice_manager_shutdown.c: SFRush2049-decomp attempt candidate
- *              frontier/w6c/voice_manager_shutdown/best.c, sliced, port.py 1.1), moved here unchanged except:
- *   fix      : the pool scan 0x800C8A78..0x800C8AA4 restarts while a shutdown-message slot
- *              (0x80142DD8 + 24 k, +3 != 0) is still in use: a busy-wait that only the audio
- *              thread ends (it frees the two messages this function just posted). The generated
- *              loop never yielded, so the threaded game would spin forever there; it now calls
- *              pp_spin() once per restart (pp_rt.h, as input_init / wheel_params_set /
- *              init_wait_completion). Tested with the oracle's spin= (docs/118).
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
+/*
+ * voice_manager_shutdown — shuts down the voice-entity manager.
+ *
+ * Runs only while the manager's running flag (0x8011023C) is set. Frees
+ * the buffers at 0x8011025C and 0x80110260, posts two shutdown objects
+ * (ROM 0x800C87F4 and 0x800C878C), then waits until no slot of the sound
+ * command pool (0x80142DD8, 128 slots of 24 bytes) is in use (byte +3).
+ * Only the audio thread ends that wait by freeing the two messages posted
+ * here: the ROM busy-waits, restarting its pool scan at 0x800C8AA4, and
+ * the port calls pp_spin() once per restart so the threaded game does not
+ * spin forever. Afterwards clears the running flag, calls audio_shutdown
+ * (ROM 0x800A4C54) and frees the tables at 0x80110244, 0x80110248 and
+ * 0x80110270.
+ *
+ * ROM: 0x800C8918 (628 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_voice_manager_shutdown(void);
 
-/* voice_manager_shutdown @ 0x800C8918: mechanically ported by port.py */
 void pp_voice_manager_shutdown(void)
 {
     {
@@ -46,7 +50,7 @@ void pp_voice_manager_shutdown(void)
                                 ({ u32 _o = m; m += 24u; _o; });
                             }
                         while (m != end);
-                        if (m < end) pp_spin();   /* ROM 0x800C8AA4 restart: a slot still in use (C1, docs/122) */
+                        if (m < end) pp_spin();   /* ROM 0x800C8AA4 restart: a slot still in use */
                     }
                 while (m < end);
                 pp_st_s8(0x8011023Cu, 0);

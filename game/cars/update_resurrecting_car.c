@@ -1,15 +1,27 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : track_select_handler
- *   ROM addr : 0x800D000C   size: 884 bytes   image: game (0x80086A50)
- *   subsystem: track
- *   source   : SFRush2049-decomp/src/blob/track_select_handler.c (byte-matched; lock src/blob/track_select_handler.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/cars/update_resurrecting_car.c (see docs/058). */
+/*
+ * update_resurrecting_car — per-frame respawn flight of a car.
+ *
+ * Runs while the car's moving_state (+1732) is 0 or more. On the first frame
+ * (state 0) it takes the distance between the init position and the respawn
+ * position, uses a lift of distance / 8 (at most 100) and builds a waypoint
+ * for the car's node in the table at 0x80161450 (12 bytes per node): the
+ * interpolated position raised by the lift. Every frame the state is
+ * incremented and the time since resurrect_time is compared with the flight
+ * duration (float at 0x80154390). In the first half the position eases from
+ * init_pos to the waypoint and the orientation quaternion is interpolated
+ * from quat_start to quat_end and rebuilt into the car matrix; in the second
+ * half the position runs from the waypoint to res_pos. The position goes to
+ * the car's reckoned position (+556). When the duration has passed the
+ * state becomes -2 (picked up by check_if_finished_resurrecting) and the car
+ * is unhidden if its slot kind is 6 or it is locally controlled. For slot
+ * kind 6 the angular velocity is damped towards zero during the first half.
+ *
+ * ROM: 0x800D000C (884 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_update_resurrecting_car(u32 m);
 
-/* track_select_handler @ 0x800D000C: mechanically ported by port.py */
 void pp_update_resurrecting_car(u32 m)
 {
     PP_FRAME(_fp, 80);

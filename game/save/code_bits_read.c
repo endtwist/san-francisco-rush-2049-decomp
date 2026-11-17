@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : code_bits_read
- *   ROM addr : 0x800DC57C   size: 172 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800DC57C.c (byte-matched; lock src/blob/func_800DC57C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/code_bits_read.c (see docs/058). */
+/*
+ * code_bits_read — reads bits from the circuit-code bit stream.
+ *
+ * Reads `arg1` bits (at most 32), least significant bit first, from the
+ * buffer at 0x8012E618 at the cursor 0x801170F4, stores them as a word
+ * through `arg0` and advances the cursor. Returns 1 on success and 0,
+ * leaving the destination untouched, when more than 32 bits are asked for or
+ * fewer than that remain before the stream length at 0x801170EC.
+ *
+ * ROM: 0x800DC57C (172 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_code_bits_read(u32 arg0, u32 arg1);
 
-/* code_bits_read @ 0x800DC57C: mechanically ported by port.py */
 s32 pp_code_bits_read(u32 arg0, u32 arg1)
 {
     {

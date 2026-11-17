@@ -1,10 +1,12 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : client_sync
- *   ROM addr : 0x80091E5C   size: 216 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/groups/codex_transform_b109/group.c (byte-matched; lock src/blob/groups/codex_transform_b109/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/snd_volume_set.c (see docs/058). */
+/*
+ * snd_volume_set — sets the volume of a sound handle.
+ *
+ * Under the command lock 0x80142728 it calls snd_params_set with the volume
+ * clamped to 0..1 and the other three parameters unchanged (-2.0), which posts
+ * sound command 4 if the value differs from the current one.
+ *
+ * ROM: 0x80091E5C (216 bytes)
+ */
 #include "pp_rt.h"
 
 static u32 pp_snd_handle_lookup(s32 h);
@@ -12,7 +14,8 @@ static u32 pp_snd_cmd_alloc(void);
 static void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
 void pp_snd_volume_set(s32 h, f32 opacity);
 
-static /* snd_handle_lookup @ 0x80091BA8: mechanically ported by port.py */
+/* Maps a sound handle to its 68-byte node, or 0 if the handle is stale (ROM 0x80091BA8). */
+static
 u32 pp_snd_handle_lookup(s32 h)
 {
     {
@@ -24,7 +27,8 @@ u32 pp_snd_handle_lookup(s32 h)
     }
 }
 
-static /* snd_cmd_alloc @ 0x80091B00: mechanically ported by port.py */
+/* Takes a free 24-byte command block from the pool, or 0 if none is free (ROM 0x80091B00). */
+static
 u32 pp_snd_cmd_alloc(void)
 {
     {
@@ -42,7 +46,8 @@ u32 pp_snd_cmd_alloc(void)
     }
 }
 
-static /* entity_transform_calc @ 0x80091CA4: mechanically ported by port.py */
+/* Posts command 4 (update parameters) for a sound handle (ROM 0x80091CA4). */
+static
 void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w)
 {
     {
@@ -79,7 +84,6 @@ void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w)
     }
 }
 
-/* client_sync @ 0x80091E5C: mechanically ported by port.py */
 void pp_snd_volume_set(s32 h, f32 opacity)
 {
     {

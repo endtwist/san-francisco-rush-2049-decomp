@@ -1,10 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : leaderboard_update
- *   ROM addr : 0x800BF148   size: 128 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/groups/codex_entity_helpers_a10/group.c (byte-matched; lock src/blob/groups/codex_entity_helpers_a10/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/voice_is_playing.c (see docs/058). */
+/*
+ * voice_is_playing — tells whether a voice handle is playing.
+ *
+ * Takes the sound lock (message queue 0x80142728), looks the handle up in
+ * the sound node table and returns 0 if it is stale. Otherwise calls the
+ * empty slot hook on the node's slot, releases the lock and returns
+ * voice_playing_check(handle), which takes the lock again.
+ * Static helper copies in this file: snd_handle_lookup (ROM 0x80091BA8:
+ * node at *0x80110244 + (handle & 0x80146104) * 68, valid only if its id
+ * at +12 equals the handle), voice_slot_hook_noop (ROM 0x800BF01C) and
+ * voice_playing_check (ROM 0x800BF0A4).
+ *
+ * ROM: 0x800BF148 (128 bytes)
+ */
 #include "pp_rt.h"
 
 static u32 pp_snd_handle_lookup(s32 h);
@@ -12,7 +19,7 @@ static void pp_voice_slot_hook_noop(u32 c);
 s32 pp_voice_is_playing(s32 h);
 static s32 pp_voice_playing_check(s32 h);
 
-static /* snd_handle_lookup @ 0x80091BA8: mechanically ported by port.py */
+static
 u32 pp_snd_handle_lookup(s32 h)
 {
     {
@@ -28,7 +35,7 @@ u32 pp_snd_handle_lookup(s32 h)
     }
 }
 
-static /* voice_slot_hook_noop @ 0x800BF01C: mechanically ported by port.py */
+static
 void pp_voice_slot_hook_noop(u32 c)
 {
     {
@@ -39,7 +46,6 @@ void pp_voice_slot_hook_noop(u32 c)
     }
 }
 
-/* leaderboard_update @ 0x800BF148: mechanically ported by port.py */
 s32 pp_voice_is_playing(s32 h)
 {
     {
@@ -65,7 +71,7 @@ PPRet pp_thunk_voice_is_playing(const PPArg *a)
 }
 const PPPortInfo pp_info_voice_is_playing = { "voice_is_playing", 0x800BF148u, "i", 'i', 32, pp_thunk_voice_is_playing, 'g' };
 
-static /* results_time_display @ 0x800BF0A4: mechanically ported by port.py */
+static
 s32 pp_voice_playing_check(s32 h)
 {
     {

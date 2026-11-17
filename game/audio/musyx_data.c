@@ -1,7 +1,20 @@
-/* game/audio/musyx_data.c — see musyx_data.h.
- * validation: game/audio/test.sh (sdir fields vs the RDRAM-resident
- * sdir; song event totals vs tools/audio/musyx_song.py on all 12 songs with
- * the structural end-of-region check enforced). */
+/*
+ * musyx_data — readers for the MusyX data files: sample directory, project,
+ * macro pool and songs.
+ *
+ * Implements the parsers declared in musyx_data.h. musyx_sdir_parse reads the
+ * 0x1C-byte big-endian sample directory entries up to the 0xFFFF terminator;
+ * musyx_proj_groups and musyx_proj_sfx read the project file's groups and SFX
+ * tables; musyx_pool_macro and musyx_macro_start_sample find a sound macro and
+ * the sample its start command names; musyx_song_open validates a song header
+ * (track index at 0x18, region index, channel map, tempo table) and the
+ * track/region functions walk a track's region segments and decode their
+ * delta-time events (notes, controllers, programs), failing on any structural
+ * overrun.
+ *
+ * Library: MusyX v1 data formats (no ROM function; host-side readers)
+ * ROM: none (C helper)
+ */
 #include "musyx_data.h"
 
 static u16 be16(const u8* p) { return (u16)((p[0] << 8) | p[1]); }

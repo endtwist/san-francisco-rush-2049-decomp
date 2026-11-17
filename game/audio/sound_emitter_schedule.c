@@ -1,15 +1,27 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : sound_emitter_schedule
- *   ROM addr : 0x800988D8   size: 380 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/src/blob/groups/entity_flag_check/group.c:sound_emitter_schedule (draft_c candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/audio/sound_emitter_schedule.c. */
+/*
+ * sound_emitter_schedule — steps every sound emitter (a short chain of sounds).
+ *
+ * Walks the emitter list whose head is at 0x80149868 (next pointer at +0).
+ * An emitter holds up to four sound ids (words at +28, -1 = unused), played one
+ * after the other; the byte at +24 is the index of the next one, the handle of
+ * the current sound is at +56, and +44, +48 and +52 are passed to snd_play as
+ * other, value and mode.
+ *
+ * An emitter is released (its sound freed with snd_free, then entity_flag_check
+ * called on the emitter) when its stop byte (+14) is set or, before its first
+ * sound has started, when its time window (start +16, length +20, on the
+ * 14400.0 sound clock 0x80152748) has passed. Otherwise, when its current sound
+ * is gone or has ended (state 2, no pending commands, voice no longer active, in
+ * which case audio_effect_setup frees the sound node), the next id that is not
+ * -1 is started with snd_play and the emitter is stored in the new node's +64.
+ * If no ids are left the emitter is released through entity_flag_check.
+ *
+ * ROM: 0x800988D8 (380 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_sound_emitter_schedule(void);
 
-/* sound_emitter_schedule @ 0x800988D8: mechanically ported by port.py */
 void pp_sound_emitter_schedule(void)
 {
     {

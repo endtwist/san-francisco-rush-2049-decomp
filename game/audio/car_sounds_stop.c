@@ -1,16 +1,26 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_sounds_stop
- *   ROM addr : 0x800D5524   size: 628 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800D5524.c (byte-matched; lock src/blob/func_800D5524.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/car_sounds_stop.c (see docs/058). */
+/*
+ * car_sounds_stop — stops every sound layer of a car and clears its handles.
+ *
+ * Only acts if the slot's ready byte (0x8010FFC4) is set; it clears that byte
+ * and sets the slot's update toggle (0x8010FFCC) to 1 for even slots. The two
+ * engine layers, the fourth record of the sound set (0x80140420 + slot*84) and
+ * the wheel layer (0x80140640) are stopped if they hold a handle, with
+ * voice_release for positioned voices or snd_free for sound mode 2 (+1996), and
+ * reset by snd_layer_state_init. For mode 2 cars it also frees the three
+ * layers at 0x801406C0 and the handles at 0x80140AE0, 0x801407E0 and 0x801407C0
+ * (each set to -1), and clears the halfword 0x80140A08 and the float 0x80140B10
+ * of that slot.
+ *
+ * The static helper (ROM 0x800D54E0) does the stop and reset of one layer.
+ *
+ * ROM: 0x800D5524 (628 bytes)  car_sounds_stop
+ */
 #include "pp_rt.h"
 
 static void pp_player_conditional_check(u32 rec, s32 arg1);
 void pp_car_sounds_stop(u32 m);
 
-static /* player_conditional_check @ 0x800D54E0: mechanically ported by port.py */
+static
 void pp_player_conditional_check(u32 rec, s32 arg1)
 {
     {
@@ -26,7 +36,6 @@ void pp_player_conditional_check(u32 rec, s32 arg1)
     }
 }
 
-/* car_sounds_stop @ 0x800D5524: mechanically ported by port.py */
 void pp_car_sounds_stop(u32 m)
 {
     {

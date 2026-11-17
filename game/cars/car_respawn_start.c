@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_respawn_start
- *   ROM addr : 0x800C54F0   size: 244 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800C54F0.c (byte-matched; lock src/blob/func_800C54F0.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/cars/car_respawn_start.c (see docs/058). */
+/*
+ * car_respawn_start — starts the respawn of a car.
+ *
+ * Does nothing when the float at 0x801543CC is below 5.0. Otherwise: in
+ * game_mode 4 aborts the stunt (ROM 0x800C3578), in game_mode 6 calls an
+ * overlay routine (ROM 0x8038CA24), re-places the car with
+ * car_place_on_path mode 2, sets the player record's byte +856 to 2 and
+ * its byte +857 to 0 (if reset_speed is set and the second argument is
+ * non-zero) or -1.
+ *
+ * ROM: 0x800C54F0 (244 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_car_respawn_start(s16 arg0, s32 arg1);
 
-/* car_respawn_start @ 0x800C54F0: mechanically ported by port.py */
 void pp_car_respawn_start(s16 arg0, s32 arg1)
 {
     {

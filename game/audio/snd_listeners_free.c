@@ -1,16 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : snd_listeners_free
- *   ROM addr : 0x800D5374   size: 328 bytes   image: game (0x80086A50)
- *   subsystem: input
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_main_menu_input/object_activate.c (byte-matched; lock src/blob/groups/frontier_main_menu_input/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/snd_listeners_free.c (see docs/058). */
+/*
+ * snd_listeners_free — releases the 3D-sound listener of every player.
+ *
+ * For each of the num_humans (s16 0x8014A108) player records (76 bytes from
+ * 0x8014A118) it returns the listener node stored at +68 to the free list and
+ * sets +68 to -1. The helper object_activate (ROM 0x800D52D4) does the
+ * release under the command lock 0x80142728.
+ *
+ * ROM: 0x800D5374 (328 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_object_activate(u32 arg0);
 void pp_snd_listeners_free(void);
 
-static /* object_activate @ 0x800D52D4: mechanically ported by port.py */
+/* Returns a listener node to the free list 0x80146170, unlinking it from the listener list 0x80146188 first if it is live (ROM 0x800D52D4). */
+static
 void pp_object_activate(u32 arg0)
 {
     {
@@ -31,7 +35,6 @@ void pp_object_activate(u32 arg0)
     }
 }
 
-/* snd_listeners_free @ 0x800D5374: mechanically ported by port.py */
 void pp_snd_listeners_free(void)
 {
     {

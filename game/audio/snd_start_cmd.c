@@ -1,10 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : high_scores_display
- *   ROM addr : 0x800D5C90   size: 468 bytes   image: game (0x80086A50)
- *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_camera_target_track/group.c (byte-matched; lock src/blob/groups/frontier_camera_target_track/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/snd_start_cmd.c (see docs/058). */
+/*
+ * snd_start_cmd — starts a sound effect with explicit parameters and returns its
+ * handle.
+ *
+ * Same as snd_play except for the start parameters: x is clamped to 0..1
+ * (volume), y and z to -1..1 (y is the pan; the sound thread copies x, y and z
+ * to the node as +36, +40, +44). Under the command lock 0x80142728 it allocates
+ * a node and a command block with opcode 2, fills them (see snd_play: index and
+ * other keys, mode, value, state, byte table 0x8011F5CC), sends the block to the
+ * queue 0x801427A8 and returns the node's handle.
+ *
+ * ROM: 0x800D5C90 (468 bytes)
+ */
 #include "pp_rt.h"
 
 static u32 pp_snd_node_alloc(void);
@@ -12,7 +18,8 @@ u32 pp_snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32
 static void pp_list_remove(u32 list, u32 object);
 static void pp_list_insert_before(u32 list, u32 object, u32 before);
 
-static /* snd_node_alloc @ 0x80092278: mechanically ported by port.py */
+/* Takes a sound node from the free list and puts it at the head of the waiting list (ROM 0x80092278). */
+static
 u32 pp_snd_node_alloc(void)
 {
     {
@@ -38,7 +45,6 @@ u32 pp_snd_node_alloc(void)
     }
 }
 
-/* high_scores_display @ 0x800D5C90: mechanically ported by port.py */
 u32 pp_snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32 z)
 {
     {
@@ -75,7 +81,8 @@ PPRet pp_thunk_snd_start_cmd(const PPArg *a)
 }
 const PPPortInfo pp_info_snd_start_cmd = { "snd_start_cmd", 0x800D5C90u, "iiiifff", 'i', 32, pp_thunk_snd_start_cmd, 'g' };
 
-static /* list_remove @ 0x8009211C: mechanically ported by port.py */
+/* Unlinks `object` from the list header `list` (head +8, tail +12, count +4, flag bytes +0 indirect and +1 doubly linked) and decrements the count (ROM 0x8009211C). */
+static
 void pp_list_remove(u32 list, u32 object)
 {
     {
@@ -155,7 +162,8 @@ void pp_list_remove(u32 list, u32 object)
     }
 }
 
-static /* list_insert_before @ 0x80091FBC: mechanically ported by port.py */
+/* Links `object` into the list header `list` before node `before` and increments the count (ROM 0x80091FBC). */
+static
 void pp_list_insert_before(u32 list, u32 object, u32 before)
 {
     {

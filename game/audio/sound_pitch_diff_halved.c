@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : sound_pitch_diff_halved
- *   ROM addr : 0x800B71A0   size: 52 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/sound_pitch_diff_halved.c (byte-matched; lock src/blob/sound_pitch_diff_halved.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/sound_pitch_diff_halved.c (see docs/058). */
+/*
+ * sound_pitch_diff_halved — x coordinate for centring a string (the name does
+ * not match).
+ *
+ * Returns arg1 minus half the pixel width of the string arg0 in the current font
+ * (text_width), as an s16: the x at which the string starts if it is to be
+ * centred on arg1.
+ *
+ * ROM: 0x800B71A0 (52 bytes)
+ */
 #include "pp_rt.h"
 
 s16 pp_sound_pitch_diff_halved(u32 arg0, s16 arg1);
 
-/* sound_pitch_diff_halved @ 0x800B71A0: mechanically ported by port.py */
 s16 pp_sound_pitch_diff_halved(u32 arg0, s16 arg1)
 {
     {

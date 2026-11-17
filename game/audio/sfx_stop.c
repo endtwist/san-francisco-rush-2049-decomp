@@ -1,15 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : sfx_stop
- *   ROM addr : 0x800B2658   size: 396 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/sfx_stop.c (byte-matched; lock src/blob/sfx_stop.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/sfx_stop.c (see docs/058). */
+/*
+ * sfx_stop — hides or retextures one part of a car model (the name does not
+ * match).
+ *
+ * Despite the name nothing here stops a sound. `car` (0..3) picks the per-player
+ * draw mask 1 << car (any other value leaves the mask unset), `part` and `car`
+ * select the 64-byte entry (car * 13 + part) of the car model table at
+ * 0x80139320, and `tex` is -1..10; any other value returns at once.
+ * With tex == -1 the entry's scene node (+20) is hidden for that mask
+ * (scene_node_hide). Otherwise the texture named by table 0x8011B438[tex] is
+ * looked up in the resource banks, set on the node (scene_node_tex_set) and the
+ * node is shown again for the mask (scene_node_show).
+ *
+ * ROM: 0x800B2658 (396 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_sfx_stop(s16 part, s16 car, s16 tex);
 
-/* sfx_stop @ 0x800B2658: mechanically ported by port.py */
 void pp_sfx_stop(s16 part, s16 car, s16 tex)
 {
     PP_FRAME(_fp, 8);

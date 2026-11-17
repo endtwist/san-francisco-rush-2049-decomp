@@ -1,12 +1,10 @@
-/* game/audio/musyx_adpcm.h — MusyX v1 sample decoding (RSP side).
+/*
+ * musyx_adpcm.h — MusyX v1 sample decoding (RSP side).
  *
- * Not a CPU function of the game: this is the ADPCM decode the MusyX v1
- * audio microcode (ucode text @0x8002A050, task type 2) performs on the
- * sample bytes the CPU streams from ROM file 9 ("samp"). Re-implemented from
- * the frame layout and the decode equations; checked bit-exact against
- * mupen64plus-rsp-hle's musyx.c (which rush-2049-recomp compared against the
- * game's own recompiled microcode) for all 195 samples, and end-to-end
- * against an emulator AI capture (docs/046-audio.md).
+ * Not a CPU function of the game: this is the ADPCM decode the MusyX v1 audio
+ * microcode (ucode text at 0x8002A050, task type 2) performs on the sample
+ * bytes the CPU streams from ROM file 9 ("samp"), reimplemented from the frame
+ * layout and the decode equations.
  *
  * Sample body layout (offset = sdir entry +0x04 into samp):
  *   +0x000 codebook: 128 x s16 BE = 8 predictors x { book1[8], book2[8] }
@@ -14,6 +12,9 @@
  *          [hdrA 4][hdrB 4][nibA 16][nibB 16]
  *          hdr  = 2 literal s16 samples (frame restarts, no carried state)
  *          nib0 = predictor<<4 | rshift ; nib1..15 = 30 residual nibbles
+ *
+ * Library: MusyX v1 ADPCM decode (RSP microcode, replaced by host code)
+ * ROM: none (C helper)
  */
 #ifndef GAMECORE_AUDIO_MUSYX_ADPCM_H
 #define GAMECORE_AUDIO_MUSYX_ADPCM_H

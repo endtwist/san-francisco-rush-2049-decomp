@@ -1,15 +1,27 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : sfx_position_3d
- *   ROM addr : 0x800B2928   size: 692 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/sfx_position_3d.c (byte-matched; lock src/blob/sfx_position_3d.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/sfx_position_3d.c (see docs/058). */
+/*
+ * sfx_position_3d — initialises the car model tables (the name does not match).
+ *
+ * Despite the name nothing here positions a sound. The function:
+ *   - builds the 32-entry RGBA5551 colour table at 0x8013F300 from the RGB bytes
+ *     at 0x801226C0 (alpha bit set) and stores the four bytes 11, 5, 26, 16 at
+ *     0x80138664;
+ *   - with for_game == 0 stops there; otherwise clears the 3328-byte car model
+ *     table at 0x80139320 (4 cars x 13 parts x 64 bytes);
+ *   - if debug_flags (0x801174B4) has bit 0x100 set, calls
+ *     fe_car_models_reset and zeroes the 156 s16 texture ids at 0x801427C0;
+ *     otherwise calls sfx_volume_set for each of the 13 slots (car taken from
+ *     the slot table at 0x80153E88) and clears the 13 bytes at 0x8013FE90;
+ *   - looks up 24 texture names (table 0x8011B3A0) in the resource banks and
+ *     stores the texture definition pointers at 0x80143F68 (0 if not found), and
+ *     resolves the names of tables 0x8011B400 and 0x8011B404 into the s16 ids at
+ *     0x801427C0 + 156 * 2 and 0x80161368.
+ *
+ * ROM: 0x800B2928 (692 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_sfx_position_3d(s32 for_game);
 
-/* sfx_position_3d @ 0x800B2928: mechanically ported by port.py */
 void pp_sfx_position_3d(s32 for_game)
 {
     PP_FRAME(_fp, 24);

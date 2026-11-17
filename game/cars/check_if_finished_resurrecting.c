@@ -1,15 +1,23 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : check_if_finished_resurrecting
- *   ROM addr : 0x800D1248   size: 324 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800D1248.c (byte-matched; lock src/blob/func_800D1248.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/cars/check_if_finished_resurrecting.c (see docs/058). */
+/*
+ * check_if_finished_resurrecting — completes a car's respawn once its flight
+ * has ended.
+ *
+ * Does nothing unless the car's moving_state (+1732) is -2, the value
+ * update_resurrecting_car leaves when the flight is over. Then it sets
+ * moving_state to -1, clears the field at +1820, copies the respawn position
+ * (+1632) into the init position (+1748) and the 3x3 orientation at +1656
+ * into +1760, and runs syminit on the car to reset its physics state. The
+ * value at +1724 selects the start setting: 2 when it is at least 44, else 1,
+ * stored in +1840, +1012 and +1014. The four per-wheel values at +156 and
+ * +1144 are then set up from the same number. Last, the +1820 field of the
+ * car record for the car's net_node (+1990) is set to 1.
+ *
+ * ROM: 0x800D1248 (324 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_check_if_finished_resurrecting(u32 arg0);
 
-/* check_if_finished_resurrecting @ 0x800D1248: mechanically ported by port.py */
 void pp_check_if_finished_resurrecting(u32 arg0)
 {
     {

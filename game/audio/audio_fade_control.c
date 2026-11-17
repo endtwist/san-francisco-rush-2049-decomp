@@ -1,17 +1,17 @@
-/* game/audio/audio_fade_control.c — HAND decompilation (wave 2, batch musyx).
- *   function : audio_fade_control   ROM addr 0x800953CC   size 212
- *   why      : the decomp draft (src/game/game.c) and every attempt describe a different
- *              function (channel fade with float args); the ROM body is an -O3 IPA group
- *              internal taking ONE register parameter s4 (an entity/list node) and
- *              unlinking matching nodes from the list at 0x80146160 into the free list at
- *              0x80146138. Written against the disassembly (tools/port2/musyx/mdisasm.py).
- *   params   : (s4) — capture argmap `args=s4`. Clobbers s0-s3 (IPA; not observable in RDRAM).
- *   callees  : list_remove (list unlink: a0 list, a1 node), list_insert_before (list insert:
- *              a0 list, a1 node, a2 list->8).
+/*
+ * audio_fade_control — files a voice request node (kind 2 retires the entry).
+ *
+ * A node of kind 2 whose entry has flag byte 1 clear first moves every active
+ * node for the same entry from the active list 0x80146160 to the free list
+ * 0x80146138, clears the entry's flag byte 0 and handle, and puts itself on the
+ * front of the free list. Any other node, and any kind-4 node, is put on the
+ * front of the active list. The ROM takes the node in register s4 instead of
+ * a0; list_remove and list_insert_before do the list work.
+ *
+ * ROM: 0x800953CC (212 bytes)
  */
 #include "pp_rt.h"
 
-/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_audio_fade_control(u32 s4)
 {
     const u32 active = 0x80146160u, freel = 0x80146138u;

@@ -1,17 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : scheduler_recv
- *   ROM addr : 0x80091C04   size: 160 bytes   image: game (0x80086A50)
- *   subsystem: boot_sched
- *   source   : SFRush2049-decomp/src/blob/groups/entity_lookup/group.c (byte-matched; lock src/blob/groups/entity_lookup/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/snd_free.c (see docs/058). */
+/*
+ * snd_free — posts sound command 6 (free sound) for a sound handle.
+ *
+ * Under the command lock 0x80142728 it looks the handle up (snd_handle_lookup);
+ * if it is live it allocates a command block with opcode 6 and the node at +4,
+ * and increments the node's pending-command count (+26). After releasing the
+ * lock the block is sent to the sound thread's queue 0x801427A8. A stale or -1
+ * handle posts nothing.
+ *
+ * ROM: 0x80091C04 (160 bytes)
+ */
 #include "pp_rt.h"
 
 static u32 pp_snd_handle_lookup(s32 h);
 static u32 pp_snd_cmd_alloc(void);
 void pp_snd_free(s32 h);
 
-static /* snd_handle_lookup @ 0x80091BA8: mechanically ported by port.py */
+/* Maps a sound handle to its 68-byte node, or 0 if the handle is stale (ROM 0x80091BA8). */
+static
 u32 pp_snd_handle_lookup(s32 h)
 {
     {
@@ -27,7 +32,8 @@ u32 pp_snd_handle_lookup(s32 h)
     }
 }
 
-static /* snd_cmd_alloc @ 0x80091B00: mechanically ported by port.py */
+/* Takes a free 24-byte command block from the pool, or 0 if none is free (ROM 0x80091B00). */
+static
 u32 pp_snd_cmd_alloc(void)
 {
     {
@@ -45,7 +51,6 @@ u32 pp_snd_cmd_alloc(void)
     }
 }
 
-/* scheduler_recv @ 0x80091C04: mechanically ported by port.py */
 void pp_snd_free(s32 h)
 {
     {

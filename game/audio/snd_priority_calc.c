@@ -1,16 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : snd_priority_calc
- *   ROM addr : 0x80098710   size: 216 bytes   image: game (0x80086A50)
- *   subsystem: modes
- *   source   : SFRush2049-decomp/src/blob/groups/dot_record_score/group.c (byte-matched; lock src/blob/groups/dot_record_score/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/snd_priority_calc.c (see docs/058). */
+/*
+ * snd_priority_calc — computes the sort priority of a sound node.
+ *
+ * Starts from the node's byte +27 and adds (1.0 - level at +36) * 80, rounded.
+ * If the byte at +25 is set it then adds 8. Otherwise, if +27 is nonzero, the
+ * start time (+32) is not negative and the state (+16) is 2, it adds the time
+ * since the start in quarter units of the sound clock (clock, 0x80152748, which
+ * wraps at 14400.0). sound_frame_update stores the result at +28 as the key of
+ * the priority tree.
+ *
+ * ROM: 0x80098710 (216 bytes)
+ */
 #include "pp_rt.h"
 
 static f32 pp_clock_elapsed_scaled(f32 arg0, f32 arg1);
 s32 pp_snd_priority_calc(u32 record);
 
-static /* clock_elapsed_scaled @ 0x800986DC: mechanically ported by port.py */
+/* Time since arg0 on the sound clock (wraps at 14400.0), divided by arg1 (ROM 0x800986DC). */
+static
 f32 pp_clock_elapsed_scaled(f32 arg0, f32 arg1)
 {
     {
@@ -24,7 +30,6 @@ f32 pp_clock_elapsed_scaled(f32 arg0, f32 arg1)
     }
 }
 
-/* snd_priority_calc @ 0x80098710: mechanically ported by port.py */
 s32 pp_snd_priority_calc(u32 record)
 {
     {

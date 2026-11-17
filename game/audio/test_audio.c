@@ -1,9 +1,14 @@
-/* game/audio/test_audio.c — validation harness for game/audio.
+/*
+ * test_audio — validation harness for the MusyX audio port.
  *
  * usage: test_audio <fixtures dir> [ROM path]
- * Fixture checks always run; ROM checks run only when the ROM opens (else
- * they print SKIP). Exit 0 only if every executed check passes.
- * Fixture provenance: tools/audio/make_fixtures.py, docs/046-audio.md.
+ * Checks the LZ decompressor, the sound-effect chain (ADPCM decode and RSP
+ * task), the emulator-captured AI output and, when a ROM is given, the
+ * sample and sequencer data read from it. Fixture checks always run; ROM
+ * checks run only when the ROM opens (otherwise they print SKIP). Exit 0
+ * only if every executed check passes.
+ *
+ * ROM: none (C helper)
  */
 #include <math.h>
 #include <stdio.h>
@@ -386,7 +391,7 @@ static void test_rom(const char* fx, const char* rompath)
         free(sdir); free(crcs); free(info);
     }
 
-    /* songs: C parser vs tools/audio/musyx_song.py counts, structural checks */
+    /* songs: C parser event counts, structural checks */
     {
         u32 nc;
         char* counts = (char*)slurp(fx, "song_counts.txt", &nc);
@@ -429,8 +434,7 @@ static void test_rom(const char* fx, const char* rompath)
          * last-event tick must equal the C parser's region-local tick of the
          * event just consumed, and the slot's channel byte must equal the
          * C chanMap entry. Exercises note/cc/program byte lengths and delta
-         * accumulation against game-written state (fixture: seq_snapshots.bin,
-         * tools/audio/make_seq_fixture.py). */
+         * accumulation against game-written state (fixture: seq_snapshots.bin). */
         {
             u32 nsn;
             u8* sn = slurp(fx, "seq_snapshots.bin", &nsn);
@@ -494,7 +498,7 @@ static void test_rom(const char* fx, const char* rompath)
             CHECK(nslot >= 600 && nok == nslot, "sequencer slots: %d/%d match the C parser", nok, nslot);
             CHECK(nnz >= 100 && ntype[MUSYX_EV_NOTE] > 0 && ntype[MUSYX_EV_CC] > 0 && ntype[MUSYX_EV_PROGRAM] > 0,
                   /* nlong is 0 with the current dumps: the long-delta escape path is NOT
-                   * covered by game state (docs/046 §6) */
+                   * covered by game state */
                   "sequencer coverage: %d nonzero ticks, note/cc/prog %d/%d/%d, long deltas %d", nnz,
                   ntype[0], ntype[1], ntype[2], nlong);
             printf("  rom: game sequencer state (RDRAM, song mask %#x): %d/%d track cursors land on C-parser event "

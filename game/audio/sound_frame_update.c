@@ -1,17 +1,27 @@
-/* OVERRIDE (hand-fixed) — forked from the tools/port2/loop/gen.py output below.
- * Fix: camera_update_a callback is 0x800951E0 (ROM 800991A0/A4: lui a3,0x8009;
- * addiu a3,a3,0x51e0); the draft passed 0x800952E0 (ROM callee faulted).
- *   function : sound_frame_update
- *   ROM addr : 0x80098FB8   size: 756 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/ipa-groups/codex_effect_lists_b132/group.c:sound_frame_update (attempt candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/audio/sound_frame_update.c. */
+/*
+ * sound_frame_update — per-frame update of the sound system.
+ *
+ * Runs on the sound command thread for every retrace message. When the s8 at
+ * 0x8011023C is nonzero it calls engine_sound_sync and sound_emitter_schedule,
+ * then under the command lock 0x80142728 rebuilds the priority tree 0x80143F58:
+ * every sound in the playing list 0x80144020 whose voice is no longer active is
+ * released (audio_pitch_adjust if its byte +25 is set, audio_effect_setup
+ * otherwise), and the rest are inserted with their snd_priority_calc result
+ * stored at +28. The sounds of the waiting list 0x80144C50 are inserted
+ * likewise, except that those with +25 clear lose 1.0 from their start time
+ * (+32) each frame and are released once it is below -10.0. The tree is then
+ * walked in order with sound_position_update, and the stop and start commands
+ * it queued (arrays 0x80143CF0 and 0x80143AE8) are sent to the queue
+ * 0x801427A8. 0x80110278 holds the playing-list count; 0x8011027C and
+ * 0x80110280 count the waiting sounds in state 1 and in other states. In every
+ * case it finally calls camera_transform under the lock.
+ *
+ * ROM: 0x80098FB8 (756 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_sound_frame_update(void);
 
-/* sound_frame_update @ 0x80098FB8: mechanically ported by port.py */
 void pp_sound_frame_update(void)
 {
     PP_FRAME(_fp, 8);
@@ -77,7 +87,7 @@ void pp_sound_frame_update(void)
                         effect = next;
                     }
                 pp_st_s32(_fp + 0, 0);
-                pp_call_v(0x80098574u, "iiii", "tree_walk", 4, pp_ai(0x80143F58u), pp_ai(pp_ld_u32(0x80143F58u + 8 /*Tree.root*/)), pp_ai(_fp + 0), pp_ai(0x800951E0u));   /* w2 fix: was 0x800952E0 */
+                pp_call_v(0x80098574u, "iiii", "tree_walk", 4, pp_ai(0x80143F58u), pp_ai(pp_ld_u32(0x80143F58u + 8 /*Tree.root*/)), pp_ai(_fp + 0), pp_ai(0x800951E0u));
                 (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80142728u), pp_ai(0), pp_ai(0));
                 for (i = 0; i < pp_ld_s32(0x80110250u); i++)
                     (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801427A8u), pp_ai(pp_ld_u32(0x80143CF0u + (u32)i * 4u)), pp_ai(0));

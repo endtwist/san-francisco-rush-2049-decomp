@@ -1,16 +1,27 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : track_info_display
- *   ROM addr : 0x800D0BA0   size: 1124 bytes   image: game (0x80086A50)
- *   subsystem: track
- *   source   : SFRush2049-decomp/src/blob/groups/codex_car_resistance_b114/group.c (byte-matched; lock src/blob/groups/codex_car_resistance_b114/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/cars/carsetup.c (see docs/058). */
+/*
+ * carsetup — sets up a car's physics record from its car type.
+ *
+ * Fills the vehicle record for the type at +8: car and tune pointers,
+ * mass scale (car_mass_scale_calc), mass, spring and damping rates (from
+ * the type tables and the mass part), drag, rolling resistance
+ * (traction_type_factor_get, ROM 0x800D0A1C: table 0x8011121C by the
+ * vehicle's traction type), torque curve, wheelbase, the four body
+ * corners and collision radius from the type's size entry (0x8011F844,
+ * 16 bytes). For each of the four tyres copies the tyre description
+ * (ROM 0x800D09E8), computes the tyre constants (ROM 0x800D08E4) and clears
+ * the compression and tyre velocity. Then sets the brake gains and
+ * drive inertia, calls steer_constants (ROM 0x800D0894), sets gravity
+ * to -mass along y and zeroes the dynamic state (gears, forces,
+ * velocities, clutch, brake, engine torque).
+ *
+ * ROM: 0x800D0BA0 (1124 bytes)
+ */
 #include "pp_rt.h"
 
 static f32 pp_traction_type_factor_get(u32 m);
 void pp_carsetup(u32 m);
 
-static /* traction_type_factor_get @ 0x800D0A1C: mechanically ported by port.py */
+static
 f32 pp_traction_type_factor_get(u32 m)
 {
     {
@@ -18,7 +29,6 @@ f32 pp_traction_type_factor_get(u32 m)
     }
 }
 
-/* track_info_display @ 0x800D0BA0: mechanically ported by port.py */
 void pp_carsetup(u32 m)
 {
     {

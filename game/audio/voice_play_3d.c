@@ -1,10 +1,24 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : camera_target_track
- *   ROM addr : 0x800AED64   size: 636 bytes   image: game (0x80086A50)
- *   subsystem: camera
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_camera_target_track/group.c (byte-matched; lock src/blob/groups/frontier_camera_target_track/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/voice_play_3d.c (see docs/058). */
+/*
+ * voice_play_3d — starts a positioned (3D) voice and returns its handle.
+ *
+ * Returns -1 if the manager buffer 0x80110260 is not set up or no voice
+ * entity is free. Otherwise, under the sound lock (0x80142728): takes an
+ * entity (voice_entity_alloc) and stores the position (3 floats at pos),
+ * the volume and two pan values clamped to 0..1; takes a command from the
+ * pool (kind 2, carrying value) and a sound node (index, other, mode, the
+ * sound code from the table at 0x8011F5CC); links node and entity; the
+ * node's tag is the handle returned and also stored in the entity. After
+ * unlocking, posts the command to the sound thread queue 0x801427A8, then
+ * locks again and inserts the entity into list 0x801461E8 if it was not
+ * already active. The a1 and a3 arguments are not used.
+ * Static helper copies: snd_node_alloc (ROM 0x80092278: takes a node from
+ * the free list 0x80143FF8, stamps a new generation into its handle,
+ * defaults its fields and moves it to the active list 0x80144C50),
+ * list_remove (ROM 0x8009211C) and list_insert_before (ROM 0x80091FBC),
+ * the generic singly/doubly linked list routines.
+ *
+ * ROM: 0x800AED64 (636 bytes)
+ */
 #include "pp_rt.h"
 
 static u32 pp_snd_node_alloc(void);
@@ -12,7 +26,7 @@ s32 pp_voice_play_3d(u32 pos, f32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 inde
 static void pp_list_remove(u32 list, u32 object);
 static void pp_list_insert_before(u32 list, u32 object, u32 before);
 
-static /* snd_node_alloc @ 0x80092278: mechanically ported by port.py */
+static
 u32 pp_snd_node_alloc(void)
 {
     {
@@ -38,7 +52,6 @@ u32 pp_snd_node_alloc(void)
     }
 }
 
-/* camera_target_track @ 0x800AED64: mechanically ported by port.py */
 s32 pp_voice_play_3d(u32 pos, f32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode)
 {
     PP_FRAME(_fp, 8);
@@ -100,7 +113,7 @@ PPRet pp_thunk_voice_play_3d(const PPArg *a)
 }
 const PPPortInfo pp_info_voice_play_3d = { "voice_play_3d", 0x800AED64u, "ifffffiiii", 'i', 32, pp_thunk_voice_play_3d, 'g' };
 
-static /* list_remove @ 0x8009211C: mechanically ported by port.py */
+static
 void pp_list_remove(u32 list, u32 object)
 {
     {
@@ -180,7 +193,7 @@ void pp_list_remove(u32 list, u32 object)
     }
 }
 
-static /* list_insert_before @ 0x80091FBC: mechanically ported by port.py */
+static
 void pp_list_insert_before(u32 list, u32 object, u32 before)
 {
     {

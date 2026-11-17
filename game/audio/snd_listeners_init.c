@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : snd_listeners_init
- *   ROM addr : 0x800D6530   size: 352 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/tiny_A150/snd_listeners_init.c:snd_listeners_init (attempt candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/audio/snd_listeners_init.c. */
+/*
+ * snd_listeners_init — creates a 3D-sound listener for every player.
+ *
+ * Does nothing if debug_flags (0x801174B4) has bit 8 set. Otherwise, for each
+ * of the num_humans (s16 0x8014A108) player records (76 bytes from 0x8014A118),
+ * it stores in +68 a listener from snd_listener_add (vectors at 0x801141B0,
+ * 0x801141B0, 0x801141A4 and 0x80114198), or -1 when game_mode (0x8014A110) is 2
+ * and the record's first byte is nonzero. It then calls 0x800C9210 with the
+ * byte 0x80146115 divided by 10.0 and the f32 at 0x801241AC.
+ *
+ * ROM: 0x800D6530 (352 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_snd_listeners_init(void);
 
-/* snd_listeners_init @ 0x800D6530: mechanically ported by port.py */
 void pp_snd_listeners_init(void)
 {
     {

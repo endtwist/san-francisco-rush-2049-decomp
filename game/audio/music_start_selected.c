@@ -1,15 +1,22 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : music_start_selected
- *   ROM addr : 0x800D6160   size: 304 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/src/blob/groups/codex_mode_init_a18/group.c:music_start_selected (draft_c candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/audio/music_start_selected.c. */
+/*
+ * music_start_selected — sets the music volume and starts the song chosen in
+ * the options.
+ *
+ * Does nothing when the music volume option (byte 0x80146108 + 12) is 0. The
+ * song is the entry of the per-track table at 0x8010FFD4 for track_index, or,
+ * when that is -1, a random number 0..11 other than 5 from the game's LCG at
+ * 0x8011735C. The volume is posted with speed_set as option / 10, with a fade
+ * of 1.0 when mode is nonzero and the float at 0x801241A8 otherwise. Then the
+ * song option (byte 0x80146108 + 14) decides: 12 starts the selected song, a
+ * value below 12 starts that song, anything above starts nothing. Songs are
+ * started by posting the start-music sound command with sync_entry_register.
+ *
+ * ROM: 0x800D6160 (304 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_music_start_selected(s32 mode);
 
-/* music_start_selected @ 0x800D6160: mechanically ported by port.py */
 void pp_music_start_selected(s32 mode)
 {
     {

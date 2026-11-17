@@ -1,25 +1,25 @@
-/* game/audio/musyx_rsp.h — CPU -> RSP interface of the MusyX v1 audio
- * task, as found in RDRAM (docs/046-audio.md "signal chain").
+/*
+ * musyx_rsp.h — CPU to RSP interface of the MusyX v1 audio task, as found in
+ * RDRAM.
  *
- * OSTask (type 2 = M_AUDTASK) at 0x80155248 (copy at 0x800382F8):
- *   ucode_boot 0x80027DD0 (0xD0 B), ucode 0x8002A050 (0x1000 B),
- *   ucode_data 0x8002E210 (0x800 B), data_ptr 0x801A9260, data_size = 2
- *   (number of SFD blocks per task).
- * data_ptr -> MusyxSfd[data_size], each 0x10 + 32 x 0x50 = 0xA10 bytes.
- * Every voice that plays: adpcm_table -> a 0x100-byte codebook copied from
- * ROM file 9, catsrc[].ptr -> 0x600-byte sample cache lines holding that same
- * sample's ROM bytes; out_ptr (non-zero on the last voice processed) -> one
- * of 8 AI DAC buffers 0x801A6D20 + n*0x300 (192 stereo s16 frames), the
- * exact addresses the AI DMA registers are pointed at.
- * Validated by game/audio/test.sh (SFD fixture from
- * /tmp/m64ctl/rdram_race2_true.bin) and tools/audio/trace_rsp_task.py on
- * four RDRAM dumps (36/40/36/34 active voices, all resolved).
+ * The OSTask (type 2, M_AUDTASK) is at 0x80155248, with a copy at 0x800382F8:
+ *   ucode_boot 0x80027DD0 (0xD0 bytes), ucode 0x8002A050 (0x1000 bytes),
+ *   ucode_data 0x8002E210 (0x800 bytes), data_ptr 0x801A9260 and data_size = 2
+ *   (the number of SFD blocks per task).
+ * data_ptr points to MusyxSfd[data_size], each 0x10 + 32 * 0x50 = 0xA10 bytes.
+ * For every voice that plays, adpcm_table points to a 0x100-byte codebook copied
+ * from ROM file 9 and catsrc[].ptr to 0x600-byte sample cache lines holding that
+ * sample's ROM bytes. out_ptr (non-zero on the last voice processed) points to
+ * one of 8 AI DAC buffers at 0x801A6D20 + n * 0x300 (192 stereo s16 frames), the
+ * addresses the AI DMA registers are pointed at.
  *
- * Field names for the voice follow mupen64plus-rsp-hle's musyx.c; only the
- * fields marked [v] are validated against the Rush data, the rest are layout
- * only (the mixer that consumes them runs on the RSP and is not ported).
- * All fields are big-endian in RDRAM; these structs describe the layout and
- * are accessed through byte offsets, never by host-endian casting.
+ * Voice field names follow mupen64plus-rsp-hle's musyx.c. Fields marked [v] are
+ * confirmed against Rush's data; the others only fix the layout (the mixer that
+ * reads them runs on the RSP and is not ported). All fields are big-endian in
+ * RDRAM; the structs describe the layout and are accessed through byte offsets,
+ * never by host-endian casts.
+ *
+ * ROM: none (C helper)
  */
 #ifndef GAMECORE_AUDIO_MUSYX_RSP_H
 #define GAMECORE_AUDIO_MUSYX_RSP_H

@@ -1,18 +1,20 @@
-/* game/audio/audio_stream_control.c — HAND decompilation (wave 2, batch musyx).
- *   function : audio_stream_control   ROM addr 0x80095B10   size 236
- *   why      : the only candidate (src/game/game.c draft) describes a different function
- *              (a 4-entry stream-state switch); it FAILed on the first real entry captures
- *              (3 and 35 bytes). Written from the disassembly.
- *   what     : (handle a0, f32 value passed in a1 as raw bits — o32 int,float). Looks up the
- *              24-byte record (handle & 0xFF) in the table at *0x80144C48; if its id matches,
- *              asks voice_req_find for a live voice: found -> voice->+0x14 = value; else takes
- *              the free node at list 0x80146138 (+0xC), clears byte 9, unlinks it
- *              (list_remove), fills it (state 3, -2.0f at +0x10/+0x18/+0x1C, value at
- *              +0x14, record pointer at +0xC) and starts it with audio_fade_control (IPA s4).
+/*
+ * audio_stream_control — sets the stream field of a voice's request node.
+ *
+ * Arguments: a handle (-1 means none) and the new value as raw float bits. The
+ * handle's low byte selects a 24-byte entry of the voice table at *0x80144C48;
+ * nothing happens unless the entry still holds the handle. If a live kind-3
+ * request node exists for the entry (voice_req_find) its stream field (+0x14)
+ * is overwritten; otherwise a node is taken from the back of the free list
+ * 0x80146138, made a kind-3 request with the stream field set to the value and
+ * the other three float fields (+0x10, +0x18, +0x1C) set to -2.0f, and filed
+ * with audio_fade_control. audio_buffer_manage, audio_bus_route and
+ * sound_priority_set do the same for the other fields.
+ *
+ * ROM: 0x80095B10 (236 bytes)
  */
 #include "pp_rt.h"
 
-/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_audio_stream_control(s32 handle, u32 value_bits)
 {
     u32 idx, rec, v, node;

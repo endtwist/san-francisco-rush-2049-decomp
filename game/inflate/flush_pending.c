@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_cg_height_set
- *   ROM addr : 0x800A80D0   size: 164 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/groups/zlib_deflate/group.c (byte-matched; lock src/blob/groups/zlib_deflate/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/inflate/flush_pending.c (see docs/058). */
+/*
+ * flush_pending — zlib flush_pending: move pending output to the stream.
+ *
+ * Copies min(pending, avail_out) bytes from the deflate state's pending_out
+ * to the stream's next_out, advancing next_out and pending_out and updating
+ * total_out, avail_out and pending. When nothing is left pending,
+ * pending_out is reset to the start of pending_buf.
+ *
+ * ROM: 0x800A80D0 (164 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_flush_pending(u32 strm);
 
-/* car_cg_height_set @ 0x800A80D0: mechanically ported by port.py */
 void pp_flush_pending(u32 strm)
 {
     {

@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : MP_TargetSteerPos
- *   ROM addr : 0x80097AFC   size: 412 bytes   image: game (0x80086A50)
- *   subsystem: ai
- *   source   : SFRush2049-decomp/src/blob/groups/MP_TargetSteerPos/group.c (byte-matched; lock src/blob/groups/MP_TargetSteerPos/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/snd_voice_start.c (see docs/058). */
+/*
+ * snd_voice_start — starts the MusyX voice of a sound.
+ *
+ * `ipa_s0` is a 24-byte voice entry. It starts the sound whose u16 id is at +14
+ * with sndFXStartEx (volume and pan arguments 255) and stores the voice handle
+ * at +16; if that is -1 it returns 0. Otherwise it sets the voice volume to
+ * volume * 127 and the panning to (pan + 1) * 0.5 * 127 (both as bytes), sets
+ * the byte at +1 and returns 1.
+ *
+ * ROM: 0x80097AFC (412 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_snd_voice_start(u32 ipa_s0, f32 ipa_f20, f32 ipa_f22);
 
-/* MP_TargetSteerPos @ 0x80097AFC: mechanically ported by port.py */
 s32 pp_snd_voice_start(u32 ipa_s0, f32 ipa_f20, f32 ipa_f22)
 {
     {

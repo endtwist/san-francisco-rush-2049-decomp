@@ -1,15 +1,27 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : audio_options_anim
- *   ROM addr : 0x800D6914   size: 1260 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/frontier/w10e/audio_options_anim/best.c:audio_options_anim (attempt candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/audio/audio_options_anim.c. */
+/*
+ * audio_options_anim — animates the audio options screen's rows and selector.
+ *
+ * Returns at once while s32 0x801105B4 is zero. Each frame, for the four row
+ * records at 0x801102B4 (64 bytes each, with a mirrored twin at i + 4): the
+ * selected row (0x80110638) opens its angle towards pi at 4 pi per second and
+ * the others close it back to 0. Rows are placed at x = -90, z = 300 and y =
+ * 100 - 40 * i; their y follows at no more than 180 per second unless the snap
+ * flag 0x801105B8 is set. The twin copies the angle, sits at x = 150 and is
+ * tilted with mat3_tilt_x(angle - pi / 2). Both get one of two textures
+ * depending on whether the angle is past pi / 2, and are shown.
+ *
+ * Record 8 is the selector: its angle advances 2 pi per second (wrapping), it
+ * sits at x = -160, z = 225 and y = selected row y * 225 / 300, eases towards
+ * that height at a speed scaled by f32 0x801105BC (between 180 and 540 times
+ * it), and is turned with mat3_turn_z, tilted by pi / 2 and scaled by 0.4. The
+ * snap flag is cleared at the end.
+ *
+ * ROM: 0x800D6914 (1260 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_audio_options_anim(void);
 
-/* audio_options_anim @ 0x800D6914: mechanically ported by port.py */
 void pp_audio_options_anim(void)
 {
     PP_FRAME(_fp, 64);

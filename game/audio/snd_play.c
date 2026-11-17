@@ -1,10 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : entity_flags_apply
- *   ROM addr : 0x80092360   size: 292 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_camera_target_track/group.c (byte-matched; lock src/blob/groups/frontier_camera_target_track/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/snd_play.c (see docs/058). */
+/*
+ * snd_play — starts a sound effect and returns its handle.
+ *
+ * Under the command lock 0x80142728 it allocates a sound node (snd_node_alloc)
+ * and a command block with opcode 2 (start sound), then fills in the node: index
+ * (+52) and other (+56) are the two keys used to find a duplicate, mode is the
+ * byte at +27 that snd_priority_calc uses as the base priority, state is 1,
+ * and the byte at +25 is copied from the per-sound table at 0x8011F5CC[index].
+ * The command carries `value` at +4; the sound thread uses it to decide what
+ * happens if a sound with the same index and other is already playing: 0 starts
+ * regardless, 1 stops the old one first, 2 drops the new request. Volume is 1.0
+ * and the second and third parameters 0.0 and -2.0. The block is sent to the
+ * queue 0x801427A8 and the node's handle (its +12 tag) is returned.
+ *
+ * ROM: 0x80092360 (292 bytes)
+ */
 #include "pp_rt.h"
 
 static u32 pp_snd_node_alloc(void);
@@ -12,7 +21,8 @@ u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
 static void pp_list_remove(u32 list, u32 object);
 static void pp_list_insert_before(u32 list, u32 object, u32 before);
 
-static /* snd_node_alloc @ 0x80092278: mechanically ported by port.py */
+/* Takes a sound node from the free list and puts it at the head of the waiting list (ROM 0x80092278). */
+static
 u32 pp_snd_node_alloc(void)
 {
     {
@@ -38,7 +48,6 @@ u32 pp_snd_node_alloc(void)
     }
 }
 
-/* entity_flags_apply @ 0x80092360: mechanically ported by port.py */
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode)
 {
     {
@@ -75,7 +84,8 @@ PPRet pp_thunk_snd_play(const PPArg *a)
 }
 const PPPortInfo pp_info_snd_play = { "snd_play", 0x80092360u, "iiii", 'i', 32, pp_thunk_snd_play, 'g' };
 
-static /* list_remove @ 0x8009211C: mechanically ported by port.py */
+/* Unlinks `object` from the list header `list` (head +8, tail +12, count +4, flag bytes +0 indirect and +1 doubly linked) and decrements the count (ROM 0x8009211C). */
+static
 void pp_list_remove(u32 list, u32 object)
 {
     {
@@ -155,7 +165,8 @@ void pp_list_remove(u32 list, u32 object)
     }
 }
 
-static /* list_insert_before @ 0x80091FBC: mechanically ported by port.py */
+/* Links `object` into the list header `list` before node `before` and increments the count (ROM 0x80091FBC). */
+static
 void pp_list_insert_before(u32 list, u32 object, u32 before)
 {
     {

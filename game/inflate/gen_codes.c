@@ -1,16 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_collision_update
- *   ROM addr : 0x800A8F64   size: 240 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/groups/zlib_deflate/group.c (byte-matched; lock src/blob/groups/zlib_deflate/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/inflate/gen_codes.c (see docs/058). */
+/*
+ * gen_codes — zlib gen_codes: assign canonical Huffman codes.
+ *
+ * From the per-length counts in bl_count it derives the first code of each
+ * length (next_code, kept in a 32-byte stack frame), then gives every symbol
+ * 0..max_code with a non-zero length the next code of that length, stored
+ * bit-reversed. The static helper bi_reverse reverses the low `len` bits of
+ * a code.
+ *
+ * ROM: 0x800A8F64 (240 bytes)  gen_codes
+ * ROM: 0x800A8F38 (44 bytes)  bi_reverse
+ */
 #include "pp_rt.h"
 
 void pp_gen_codes(u32 tree, s32 max_code, u32 bl_count);
 static u32 pp_bi_reverse(u32 code, s32 len);
 
-/* car_collision_update @ 0x800A8F64: mechanically ported by port.py */
 void pp_gen_codes(u32 tree, s32 max_code, u32 bl_count)
 {
     PP_FRAME(_fp, 32);
@@ -43,7 +47,7 @@ PPRet pp_thunk_gen_codes(const PPArg *a)
 }
 const PPPortInfo pp_info_gen_codes = { "gen_codes", 0x800A8F64u, "iii", 'v', 32, pp_thunk_gen_codes, 'g' };
 
-static /* bi_reverse @ 0x800A8F38: mechanically ported by port.py */
+static
 u32 pp_bi_reverse(u32 code, s32 len)
 {
     {

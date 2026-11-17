@@ -1,23 +1,28 @@
-/* OVERRIDE (hand fix of the generated port) — wave2/loop.
- *   function : ghost_record_match   ROM addr 0x800F0F44   size 464 bytes
- *   source   : gen/ghost_record_match.c (port.py of cloud/work/ipa-groups/ghost_record_match/f.c, an attempt candidate)
- *   what was wrong (lane F final, docs/116): the source has one indirection too few on two structures of the
- *     ghost-list match loop. The ROM takes R = **0x8014A160 (lw t6, 0xA160; lw s2, 0(t6)) and reads the entry's
- *     record through q = *(o + 4) as *(q) (lw v1, 0(v0) at 0x800F1064: id at +16, name at +18); the port read
- *     *0x8014A160 and q + 16 / q + 18. No captured state reaches the loop (the list head 0x80152028 is 0 in every
- *     dump), so only designed lines (a 7-node list in free RDRAM, mode 2) show it: REF ran cleanly, the old port
- *     disagreed; PASS after the fix.
- *   IPA      : idx arrives in $fp (tools/port2/loop/argmaps.txt).
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
+/*
+ * ghost_record_match — matches ghost slot `idx` against the ghost list.
+ *
+ * Clears the match entry 0x80146198[idx] and sets the status
+ * 0x801461C0[idx]: -4 when the s8 at 0x80156CF0[idx * 16] is 0, -1 when the
+ * slot (0x80144030 + idx * 772) has byte 1 clear, -2 when its byte 5 is set,
+ * -3 when its byte 6 is set. Otherwise the status starts at 0 and, only in
+ * mode 2 (0x8014A110), the ghost list at 0x80152028 is scanned for entries
+ * whose record has id idx, whose bytes match 0x8014978C and 0x80152570, and
+ * whose 14-byte name equals that of the reference reached through
+ * **0x8014A160. Each match is stored in 0x80146198[idx] and the status is
+ * set to 1 when the position string and the two words also equal the
+ * reference's, else 2. The scan does not stop at the first match, so the
+ * last matching entry wins.
+ *
+ * ROM: 0x800F0F44 (464 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_ghost_record_match(s32 idx);
 
-/* ghost_record_match @ 0x800F0F44: mechanically ported by port.py */
 void pp_ghost_record_match(s32 idx)
 {
     {
-        u32 r = pp_ld_u32(pp_ld_u32(0x8014A160u));   /* fixed: ROM s2 = **0x8014A160 (0x800F0F48 / 0x800F0F64) */
+        u32 r = pp_ld_u32(pp_ld_u32(0x8014A160u));   /* double indirection: the reference is **0x8014A160 */
         u32 sl;
         u32 n;
         u32 o;

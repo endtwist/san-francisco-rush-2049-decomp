@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : init_block
- *   ROM addr : 0x800A81FC   size: 136 bytes   image: game (0x80086A50)
- *   subsystem: inflate
- *   source   : SFRush2049-decomp/src/blob/groups/zlib_deflate/group.c (byte-matched; lock src/blob/groups/zlib_deflate/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/inflate/init_block.c (see docs/058). */
+/*
+ * init_block — zlib init_block: reset the symbol statistics for a new block.
+ *
+ * Zeroes the frequency counts of the literal/length tree (286 entries), the
+ * distance tree (30) and the bit-length tree (19), sets the end-of-block
+ * symbol (256) to a frequency of 1, and clears opt_len, static_len,
+ * last_lit and matches.
+ *
+ * ROM: 0x800A81FC (136 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_init_block(u32 s);
 
-/* init_block @ 0x800A81FC: mechanically ported by port.py */
 void pp_init_block(u32 s)
 {
     {

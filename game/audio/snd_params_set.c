@@ -1,17 +1,24 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : entity_transform_calc
- *   ROM addr : 0x80091CA4   size: 440 bytes   image: game (0x80086A50)
- *   subsystem: boot_sched
- *   source   : SFRush2049-decomp/src/blob/groups/codex_transform_b109/group.c (byte-matched; lock src/blob/groups/codex_transform_b109/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/snd_params_set.c (see docs/058). */
+/*
+ * snd_params_set — posts sound command 4 (update parameters) for a handle.
+ *
+ * x, y, z and w are the new values of the node's four float parameters (+36,
+ * +40, +44, +48). A value of -2.0 means "leave unchanged", and so does a value
+ * equal to the current one. If at least one parameter really changes, a command
+ * block with opcode 4 is allocated with the node at +20 and the four values at
+ * +4..+16 (-2.0 for the unchanged ones), the node's pending-command count (+26)
+ * is incremented, and the block is sent to the sound thread's queue 0x801427A8.
+ * The callers take the command lock; a stale handle posts nothing.
+ *
+ * ROM: 0x80091CA4 (440 bytes)
+ */
 #include "pp_rt.h"
 
 static u32 pp_snd_handle_lookup(s32 h);
 static u32 pp_snd_cmd_alloc(void);
 void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
 
-static /* snd_handle_lookup @ 0x80091BA8: mechanically ported by port.py */
+/* Maps a sound handle to its 68-byte node, or 0 if the handle is stale (ROM 0x80091BA8). */
+static
 u32 pp_snd_handle_lookup(s32 h)
 {
     {
@@ -23,7 +30,8 @@ u32 pp_snd_handle_lookup(s32 h)
     }
 }
 
-static /* snd_cmd_alloc @ 0x80091B00: mechanically ported by port.py */
+/* Takes a free 24-byte command block from the pool, or 0 if none is free (ROM 0x80091B00). */
+static
 u32 pp_snd_cmd_alloc(void)
 {
     {
@@ -41,7 +49,6 @@ u32 pp_snd_cmd_alloc(void)
     }
 }
 
-/* entity_transform_calc @ 0x80091CA4: mechanically ported by port.py */
 void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w)
 {
     {

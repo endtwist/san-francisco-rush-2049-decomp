@@ -1,15 +1,23 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : blink_resurrecting_cars
- *   ROM addr : 0x800CFCA8   size: 324 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800CFCA8.c (byte-matched; lock src/blob/func_800CFCA8.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/cars/blink_resurrecting_cars.c (see docs/058). */
+/*
+ * blink_resurrecting_cars — per-frame blink of cars that have just
+ * respawned.
+ *
+ * For each of the six cars that is in the game and whose player record
+ * (0x80152818 + 952 * i, byte +236) is set: while the byte at +777 is 0,
+ * counts down the byte at +784. When it goes below 0, steps the blink
+ * phase byte (+785): on an odd phase it resets the countdown and clears
+ * bit 3 (value 8) of the car's flags word (+2004); otherwise it reloads the
+ * countdown from the integer part of the difference between two floats
+ * (car +1812 minus player +780): 0 or 1 gives 2, 2 or 3 gives 1, anything
+ * else 0. Bit 3 is set again only while the byte at +857 is not positive.
+ * If the byte at +777 is set, bit 3 is cleared.
+ *
+ * ROM: 0x800CFCA8 (324 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_blink_resurrecting_cars(void);
 
-/* blink_resurrecting_cars @ 0x800CFCA8: mechanically ported by port.py */
 void pp_blink_resurrecting_cars(void)
 {
     {

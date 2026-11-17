@@ -1,15 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : audio_voice_set
- *   ROM addr : 0x800B066C   size: 508 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/audio_voice_set.c (byte-matched; lock src/blob/audio_voice_set.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/audio_voice_set.c (see docs/058). */
+/*
+ * audio_voice_set — fades out and retires the marks of the skid mark pool
+ * at 0x80155220.
+ *
+ * Counts the nodes on the pool's free list (+20), then walks its active list
+ * (+16). Each enabled node ages as (timer_sec - start) / (count * 2 / 100 + 2),
+ * so the fewer nodes are free the faster the marks fade. With
+ * amount = age * 255 + 63, while amount < 255 the mark's alpha byte (+31) is set
+ * to 255 - amount (capped at 192) and its poly record is rewritten through
+ * poly_record_set. Once amount reaches 255 the poly record is freed with
+ * poly_record_free and the node is unlinked with pool_node_remove. Nodes with
+ * enabled == 0 are skipped.
+ *
+ * ROM: 0x800B066C (508 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_audio_voice_set(void);
 
-/* audio_voice_set @ 0x800B066C: mechanically ported by port.py */
 void pp_audio_voice_set(void)
 {
     {

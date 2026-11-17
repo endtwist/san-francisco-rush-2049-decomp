@@ -1,4 +1,5 @@
-/* game/audio/mixer.h — high-level MusyX v1 mixer (docs/063).
+/*
+ * mixer.h — high-level MusyX v1 mixer API.
  *
  * Replaces the RSP audio microcode stage (task type 2, ucode 0x8002A050) with
  * a host synthesiser: it reads the voice state the CPU-side MusyX engine
@@ -14,10 +15,7 @@
  * (samp), the codebooks are the engine's codebook-cache copies. Nothing
  * ROM-derived is compiled in.
  *
- * Validation (tools/audio/rec, docs/063): against emulator recordings of the
- * same tasks, rendered by the reference HLE (GPL; comparison only, no code
- * copied) — per-subframe correlation/SNR at the N64 rate, and onset timing,
- * pitch, envelope and spectral similarity at 48 kHz.
+ * ROM: none (C helper)
  */
 #ifndef GAMECORE_AUDIO_MIXER_H
 #define GAMECORE_AUDIO_MIXER_H
@@ -49,7 +47,7 @@ typedef struct {
     float  last[32][4];    /* last mixed value of each voice slot, per mix */
     s16    tail[32][512];  /* per slot: samples traversed in the previous subframe */
     int    ntail[32];      /*   (history for the interpolator across subframes) */
-    unsigned fx_seen;      /* SFDs with a delay-effect pointer (not modelled; docs/063) */
+    unsigned fx_seen;      /* SFDs with a delay-effect pointer (not modelled) */
     int    voices_last;    /* voices mixed in the last SFD (diagnostics) */
 } GcMixer;
 

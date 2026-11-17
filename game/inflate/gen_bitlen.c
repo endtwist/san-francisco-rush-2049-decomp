@@ -1,15 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : gen_bitlen
- *   ROM addr : 0x800A9054   size: 568 bytes   image: game (0x80086A50)
- *   subsystem: inflate
- *   source   : SFRush2049-decomp/src/blob/groups/zlib_deflate/group.c (byte-matched; lock src/blob/groups/zlib_deflate/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/inflate/gen_bitlen.c (see docs/058). */
+/*
+ * gen_bitlen — zlib gen_bitlen: compute Huffman code lengths from the heap.
+ *
+ * Walks the finished Huffman tree held in the deflate state's heap (from
+ * heap_max upward) and stores each node's code length in the tree. Lengths
+ * above the descriptor's max_length are clamped, and the resulting
+ * over-subscription is repaired by moving codes to shorter or longer
+ * lengths until the counts balance. Fills bl_count[] and adds the cost of
+ * the coded data to opt_len (and to static_len when a static tree is
+ * given), counting any extra bits.
+ *
+ * ROM: 0x800A9054 (568 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_gen_bitlen(u32 s, u32 desc);
 
-/* gen_bitlen @ 0x800A9054: mechanically ported by port.py */
 void pp_gen_bitlen(u32 s, u32 desc)
 {
     {

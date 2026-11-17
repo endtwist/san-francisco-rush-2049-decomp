@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : audio_occlusion
- *   ROM addr : 0x800B6024   size: 276 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/audio_occlusion.c (byte-matched; lock src/blob/audio_occlusion.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/audio_occlusion.c (see docs/058). */
+/*
+ * audio_occlusion — clears the controller input state.
+ *
+ * Takes the input lock (queue 0x801497A8), zeroes any_edge (0x8015694C),
+ * any_repeat (0x80149784) and any_cur (0x80156944), then for each of the four
+ * pads zeroes the two floats at 0x80156958 + 8 * i and the words at 0x80149B10,
+ * 0x80143A00, 0x80156978 and 0x80156998 (four entries each), and releases the
+ * lock. Nothing here concerns occlusion.
+ *
+ * ROM: 0x800B6024 (276 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_audio_occlusion(void);
 
-/* audio_occlusion @ 0x800B6024: mechanically ported by port.py */
 void pp_audio_occlusion(void)
 {
     {

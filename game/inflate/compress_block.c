@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : compress_block
- *   ROM addr : 0x800A8284   size: 1268 bytes   image: game (0x80086A50)
- *   subsystem: inflate
- *   source   : SFRush2049-decomp/src/blob/groups/zlib_deflate/group.c (byte-matched; lock src/blob/groups/zlib_deflate/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/inflate/compress_block.c (see docs/058). */
+/*
+ * compress_block — sends the buffered symbols of a block using given trees.
+ *
+ * Library: zlib compress_block (trees.c).
+ *
+ * For each of the last_lit buffered entries it writes the literal code when
+ * the distance is 0, otherwise the length code with its extra bits and the
+ * distance code with its extra bits, using ltree and dtree. Ends with the
+ * end-of-block code and records its length in last_eob_len.
+ *
+ * ROM: 0x800A8284 (1268 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_compress_block(u32 s, u32 ltree, u32 dtree);
 
-/* compress_block @ 0x800A8284: mechanically ported by port.py */
 void pp_compress_block(u32 s, u32 ltree, u32 dtree)
 {
     {

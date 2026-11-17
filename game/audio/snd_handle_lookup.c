@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : snd_handle_lookup
- *   ROM addr : 0x80091BA8   size: 84 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/groups/entity_lookup/group.c (byte-matched; lock src/blob/groups/entity_lookup/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/snd_handle_lookup.c (see docs/058). */
+/*
+ * snd_handle_lookup — maps a sound handle to its node.
+ *
+ * Sound nodes are 68 bytes each in the table whose address is stored at
+ * 0x80110244. The node index is handle & mask (mask at 0x80146104); the handle
+ * is valid only if the node's id (+12) still equals it. Returns the node
+ * address, or 0 for a stale handle or -1.
+ *
+ * ROM: 0x80091BA8 (84 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_snd_handle_lookup(s32 h);
 
-/* snd_handle_lookup @ 0x80091BA8: mechanically ported by port.py */
 u32 pp_snd_handle_lookup(s32 h)
 {
     {
