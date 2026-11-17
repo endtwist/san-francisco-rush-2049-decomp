@@ -1,14 +1,11 @@
-/* OVERRIDE (hand decompilation) — wave2/loop.
- *   function : attract_text_draw   ROM addr 0x8010A53C   size 616 bytes
- *   source   : written by hand from the ROM disassembly (tools/port2/loop/mdis2.py
- *              attract_text_draw); the only candidate did not parse.
- *   what     : blit callback (template table 0x80115A60): hidden unless game flag 8 is
- *              set and 0x80138660 == 0; otherwise draws a title (string table
- *              0x8017A4F0 + lhu(*0x8017A4EC)*4 + sel*4, sel = 0x80154394) and
- *              0x801543B0 lines from 0x80114A0C + sel*44 at a corner chosen by
- *              0x801543A0 (0..2 / other). Returns 1.
- *   IPA      : slot_state_setup (0x800B4200) takes its argument in $s2.
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
+/*
+ * attract_text_draw — blit callback that draws the demo overlay text.
+ *
+ * Hidden unless game state bit 8 is set and 0x80138660 is 0 (updating the blit with UpdateBlit). Otherwise draws a title (string table 0x8017A4F0 + the table index * 4 + selection 0x80154394 * 4) and 0x801543B0 lines from
+ * 0x80114A0C + selection * 44 at a corner chosen by 0x801543A0. Returns 1.
+ *
+ * ROM: 0x8010A53C (616 bytes)
+ */
 #include "pp_rt.h"
 
 static void w2_text(s32 x, s32 y, u32 s)

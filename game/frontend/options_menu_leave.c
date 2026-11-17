@@ -1,15 +1,14 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : options_menu_leave
- *   ROM addr : 0x800DA0BC   size: 184 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/near-miss/options_menu_leave/base.c:options_menu_leave (attempt candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/frontend/options_menu_leave.c. */
+/*
+ * options_menu_leave — tears down the options screen.
+ *
+ * Outside the attract states it stops the screen's sounds (sound_handles_clear) and clears 0x80116DA4; then removes the screen's blits and releases its models.
+ *
+ * ROM: 0x800DA0BC (184 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_options_menu_leave(void);
 
-/* options_menu_leave @ 0x800DA0BC: mechanically ported by port.py */
 void pp_options_menu_leave(void)
 {
     {

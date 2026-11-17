@@ -1,15 +1,14 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : crowd_cheer_play
- *   ROM addr : 0x800B39BC   size: 400 bytes   image: game (0x80086A50)
- *   subsystem: game_loop
- *   source   : SFRush2049-decomp/src/blob/crowd_cheer_play.c (byte-matched; lock src/blob/crowd_cheer_play.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/ui_box_move.c (see docs/058). */
+/*
+ * ui_box_move — moves a group of UI boxes to a new rectangle.
+ *
+ * Orders the corners (x1 <= x2, y1 <= y2) and applies the new rectangle to every box of the group.
+ *
+ * ROM: 0x800B39BC (400 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_ui_box_move(u32 group, s32 x1, s32 y1, s32 x2, s32 y2);
 
-/* crowd_cheer_play @ 0x800B39BC: mechanically ported by port.py */
 void pp_ui_box_move(u32 group, s32 x1, s32 y1, s32 x2, s32 y2)
 {
     {

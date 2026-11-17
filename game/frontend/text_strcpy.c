@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : text_strcpy
- *   ROM addr : 0x800BE6A4   size: 160 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800BE6A4.c (byte-matched; lock src/blob/func_800BE6A4.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/text_strcpy.c (see docs/058). */
+/*
+ * text_strcpy — copies a text string, including its terminator.
+ *
+ * Handles both string kinds: a string starting with 0xFF is copied two bytes at a time up to and including the zero pair, any other as bytes up to
+ * the zero byte. Returns the destination.
+ *
+ * ROM: 0x800BE6A4 (160 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_text_strcpy(u32 destination, u32 source);
 
-/* text_strcpy @ 0x800BE6A4: mechanically ported by port.py */
 u32 pp_text_strcpy(u32 destination, u32 source)
 {
     {

@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : sound_init
- *   ROM addr : 0x800A4934   size: 400 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/groups/gfx_modes/init.c (byte-matched; lock src/blob/groups/gfx_modes/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/ui_dl_begin.c (see docs/058). */
+/*
+ * ui_dl_begin — starts the 2D display list of a frame.
+ *
+ * When no list is open (0x80149438 is 0) it resets the 2D state (draw flags 0x8012E608, clip rectangle to the screen size from 0x8002AFC0 / 0x8002AFC4,
+ * depth, colour), flips the list buffer index 0x8012E6C0 between 0 and 1, points the write cursor 0x80149438 at that buffer (0x80124FE8 + 19200 * index)
+ * and writes the opening RDP words (pipe sync, texture settings).
+ *
+ * ROM: 0x800A4934 (400 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_ui_dl_begin(void);
 
-/* sound_init @ 0x800A4934: mechanically ported by port.py */
 void pp_ui_dl_begin(void)
 {
     {

@@ -1,15 +1,14 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : text_mode_set
- *   ROM addr : 0x800B669C   size: 20 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800B669C.c (byte-matched; lock src/blob/func_800B669C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/text_mode_set.c (see docs/058). */
+/*
+ * text_mode_set — sets the text justification words.
+ *
+ * Stores the first word (horizontal: 0 left, 1 centre, 2 right) at 0x80118E20 and the second (vertical) at 0x80118E24.
+ *
+ * ROM: 0x800B669C (20 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_text_mode_set(u32 first, u32 second);
 
-/* text_mode_set @ 0x800B669C: mechanically ported by port.py */
 void pp_text_mode_set(u32 first, u32 second)
 {
     {

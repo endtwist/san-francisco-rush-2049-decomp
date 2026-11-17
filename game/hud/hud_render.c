@@ -1,10 +1,11 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : hud_render
- *   ROM addr : 0x800CADA4   size: 2420 bytes   image: game (0x80086A50)
- *   subsystem: hud
- *   source   : SFRush2049-decomp/src/blob/hud_render.c (byte-matched; lock src/blob/hud_render.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/hud/hud_render.c (see docs/058). */
+/*
+ * hud_render — updates the puffs of the HUD list each frame.
+ *
+ * Walks the puff list from 0x8013F1F0. For puffs with flag 0x10 it takes the car's speed (s16 +0xF8 >> 2, absolute) and, according to the owning player's view
+ * byte (+0x35D), hides or shows the puff's scene node for the player views and scales it by speed; other puffs are handled by type. Uses the frame time 0x8002EB94.
+ *
+ * ROM: 0x800CADA4 (2420 bytes)
+ */
 #include "pp_rt.h"
 
 static s32 pp_rand(void);
@@ -13,7 +14,7 @@ static void pp_resource_set_frame(s16 index, u16 frame);
 static void pp_vadd(u32 a, u32 b, u32 out);
 void pp_hud_render(void);
 
-static /* rand @ 0x8008B2B4: mechanically ported by port.py */
+static
 s32 pp_rand(void)
 {
     {
@@ -22,7 +23,7 @@ s32 pp_rand(void)
     }
 }
 
-static /* rand_float_max @ 0x8008B2E4: mechanically ported by port.py */
+static
 f32 pp_rand_float_max(f32 max)
 {
     {
@@ -32,7 +33,7 @@ f32 pp_rand_float_max(f32 max)
     }
 }
 
-static /* resource_set_frame @ 0x00000000: mechanically ported by port.py */
+static
 void pp_resource_set_frame(s16 index, u16 frame)
 {
     {
@@ -40,7 +41,7 @@ void pp_resource_set_frame(s16 index, u16 frame)
     }
 }
 
-static /* vadd @ 0x00000000: mechanically ported by port.py */
+static
 void pp_vadd(u32 a, u32 b, u32 out)
 {
     {
@@ -50,7 +51,6 @@ void pp_vadd(u32 a, u32 b, u32 out)
     }
 }
 
-/* hud_render @ 0x800CADA4: mechanically ported by port.py */
 void pp_hud_render(void)
 {
     PP_FRAME(_fp, 88);

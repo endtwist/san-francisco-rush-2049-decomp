@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : ZOID_AddBlit
- *   ROM addr : 0x800A79F4   size: 240 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/near-miss/ZOID_AddBlit/base.c:ZOID_AddBlit (attempt candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/hud/ZOID_AddBlit.c. */
+/*
+ * ZOID_AddBlit — finds a free draw slot and fills it.
+ *
+ * Searches the slot table (0x80140BF0, 32 bytes each, count 0x801613AC) for the first slot whose state is 2 (free); returns -1 when the
+ * index reaches 200. Otherwise it writes the arguments (image, texture, resource ids, width and height) into the slot, sets colour 255,
+ * the bounds to the full size, clears state and flags, raises the count and the high-water mark (0x8013C234) when needed, and returns
+ * the slot index.
+ *
+ * ROM: 0x800A79F4 (240 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_ZOID_AddBlit(s16 arg0, u32 arg1, u32 arg2, s16 arg3, s32 arg4, s32 arg5, s32 arg6);
 
-/* ZOID_AddBlit @ 0x800A79F4: mechanically ported by port.py */
 s32 pp_ZOID_AddBlit(s16 arg0, u32 arg1, u32 arg2, s16 arg3, s32 arg4, s32 arg5, s32 arg6)
 {
     {

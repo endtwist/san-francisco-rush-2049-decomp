@@ -1,15 +1,14 @@
-/* wave-2 ui (docs/040 A.2/B.4 behavioural identity; game/tests/oracle_ui/STATUS.md)
- *   function : replay_save_prompt
- *   ROM addr : 0x800DABDC   size: 1540 bytes   image: game
- *   source   : tools/port2/ui/wrap/options_menu_setup.c : replay_save_prompt (attempt, slice)
- *   oracle   : PASS 32/32 differentials on game/tests/oracle_ui/test/cases.txt
- * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
- * hand override in game/frontend/). Do not edit: fix the override. */
+/*
+ * options_menu_setup — builds the options screen.
+ *
+ * Creates the screen's models and blits and the row records (14 rows) from the option table, positioning them with title_pos_calc and the camera records, and sets the cursor and scroll state.
+ *
+ * ROM: 0x800DABDC (1540 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_options_menu_setup(void);
 
-/* replay_save_prompt @ 0x800DABDC: mechanically ported by port.py */
 void pp_options_menu_setup(void)
 {
     PP_FRAME(_fp, 8);

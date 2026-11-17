@@ -1,12 +1,14 @@
-/* wave-2 port (tools/port2/world/gen.py; transform port.py 1.1 (d2313233b2)).
- *   function : text_byte_len   ROM addr : 0x800B66B0   size: 152 bytes
- *   source   : cloud/work/frontier/agentA/text_byte_len/group_standin/group.c (NOT byte-matched; accepted on ROM-vs-C oracle identity)
- * Hand fixes go in game/frontend/text_byte_len.c. */
+/*
+ * text_byte_len — length in bytes of a text string, counting at most max characters.
+ *
+ * A string starting with 0xFF is two bytes per character and ends at a zero pair; any other string is one byte per character and ends at a zero byte.
+ *
+ * ROM: 0x800B66B0 (152 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_text_byte_len(u32 str, s16 max);
 
-/* text_byte_len @ 0x800B66B0: mechanically ported by port.py */
 s32 pp_text_byte_len(u32 str, s16 max)
 {
     {

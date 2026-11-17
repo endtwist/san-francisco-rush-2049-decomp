@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : lang_init
- *   ROM addr : 0x800A5158   size: 128 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/func_800A5158.c (byte-matched; lock src/blob/func_800A5158.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/lang_init.c (see docs/058). */
+/*
+ * lang_init — first-time setup of the language texts.
+ *
+ * Once only (flag 0x80118EE4): sets the wanted language to 0, loads the language resource whose number is the byte at 0x8002E860, activates it, parses it
+ * with lang_text_parse and runs lang_update.
+ *
+ * ROM: 0x800A5158 (128 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_lang_init(void);
 
-/* lang_init @ 0x800A5158: mechanically ported by port.py */
 void pp_lang_init(void)
 {
     {

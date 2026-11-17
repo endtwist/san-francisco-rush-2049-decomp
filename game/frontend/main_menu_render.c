@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : main_menu_render
- *   ROM addr : 0x800DEC8C   size: 236 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/main_menu_render.c (byte-matched; lock src/blob/main_menu_render.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/main_menu_render.c (see docs/058). */
+/*
+ * main_menu_render — places the node of each player with one.
+ *
+ * For each of the num_humans (0x8014A108) player records (0x8014A118, 76 bytes) whose node (+0x44) is not -1, calls main_menu_input with the node and the vectors of the player's car model
+ * (0x8014A250 + 0x808 * model).
+ *
+ * ROM: 0x800DEC8C (236 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_main_menu_render(void);
 
-/* main_menu_render @ 0x800DEC8C: mechanically ported by port.py */
 void pp_main_menu_render(void)
 {
     {

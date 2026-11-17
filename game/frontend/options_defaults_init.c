@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : options_defaults_init
- *   ROM addr : 0x800DE45C   size: 1020 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/ipa-groups/codex_config_apply_b121/group.c:options_defaults_init (attempt candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/frontend/options_defaults_init.c. */
+/*
+ * options_defaults_init — resets the player records and the options to their defaults.
+ *
+ * Sets the four player records (0x8014A118, 76 bytes) to port 5, inactive, no node and their index, resets the control mapping, fills the 41 option bytes (0x80146108) from option_default_get, and applies
+ * them to the game globals (volumes, audio mode, cheats off).
+ *
+ * ROM: 0x800DE45C (1020 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_options_defaults_init(void);
 
-/* options_defaults_init @ 0x800DE45C: mechanically ported by port.py */
 void pp_options_defaults_init(void)
 {
     {

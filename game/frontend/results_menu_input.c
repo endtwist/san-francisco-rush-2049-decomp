@@ -1,24 +1,16 @@
-/* OVERRIDE (hand fix of the chosen candidate) — wave2/loop.
- *   function : results_menu_input   ROM addr 0x800F87A0   size 968 bytes
- *   source   : candidate 0 (SFRush2049-decomp cloud/work/s20261004/B/g87A0/group.c,
- *              attempt, not byte-matched; port.py 1.1 c17a3b7533, sliced) with ONE fix.
- *   fix      : the candidate called audio_distance_atten 0x800B5F4C with no argument;
- *              the ROM port reads a0 (0x800B5F50 andi t6,a0,0x400: sound 0x28 vs 0x27).
- *              The ROM loads a0 = *(s32 *)0x80149784 (the button word) at
- *              0x800F8ABC/0x800F8AC0 and leaves it untouched up to both calls
- *              (0x800F8AD0 jal, delay slot nop; 0x800F8B1C jal, delay slot nop; the
- *              only instructions between are andi t7/t6 on a0). So both calls pass
- *              `buttons` (the candidate's local holding that word). Without it the
- *              1024 (left) path played sound 0x27 instead of 0x28.
- *              Found by tools/port/regcheck.py (CALLSIG fewer args; docs/073 sec. 13).
- *   validation: game/tests/oracle_loop/test.sh — the batch's capture cases plus the designed
- *              lines of test/cases_designed.txt (button word 0x400 / 0x800, ROM-vs-C).
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
+/*
+ * results_menu_input — handles the pad on the results menu.
+ *
+ * On A or B (pressed bits 0 and 1, word 0x8015694C) it consumes the press and acts on the selected row (0x801391E0); the row actions post sound commands and some tear down the race (track_data_release, effect_node_free,
+ * poly_pool_reset, wheel_render_full, RemoveBlit). Up (0x400) and down (0x800) move the selection over enabled rows with the cursor sounds (sound 0x28 and 0x27, the button word passed to
+ * audio_distance_atten), then results_menu_boxes_set refreshes the boxes.
+ *
+ * ROM: 0x800F87A0 (968 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_results_menu_input(void);
 
-/* results_menu_input @ 0x800F87A0: mechanically ported by port.py */
 void pp_results_menu_input(void)
 {
     {

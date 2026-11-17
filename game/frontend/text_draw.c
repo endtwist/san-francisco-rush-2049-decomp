@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : state_utility
- *   ROM addr : 0x800B71D4   size: 396 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/ipa-groups/codex_state_utility_a8/group.c:state_utility (attempt candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/frontend/text_draw.c. */
+/*
+ * text_draw — draws a string at x, y with the current justification.
+ *
+ * Centres or right-aligns x on the string width when the horizontal justify word (0x80118E20) is 1 or 2, and centres y on half the line height when the
+ * vertical word (0x80118E24) is 1, then draws the string.
+ *
+ * ROM: 0x800B71D4 (396 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_text_draw(s16 x, s16 y, u32 object);
 
-/* state_utility @ 0x800B71D4: mechanically ported by port.py */
 void pp_text_draw(s16 x, s16 y, u32 object)
 {
     {

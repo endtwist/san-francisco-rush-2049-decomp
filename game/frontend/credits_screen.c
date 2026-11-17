@@ -1,15 +1,15 @@
-/* wave-2 ui (docs/040 A.2/B.4 behavioural identity; game/tests/oracle_ui/STATUS.md)
- *   function : credits_screen
- *   ROM addr : 0x800D6698   size: 296 bytes   image: game
- *   source   : SFRush2049-decomp/cloud/work/near-miss/credits_screen/base.c : credits_screen (hand override overrides/credits_screen.c, lane F final docs/116)
- *   oracle   : PASS 12/12 differentials on game/tests/oracle_ui/test/cases.txt
- * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
- * hand override in game/frontend/). Do not edit: fix the override. */
+/*
+ * credits_screen — tears down the race-setup page.
+ *
+ * Sends sound command 1 and, when the page is open (byte 0x8011062C), frees the scene node of each of its records (0x801102B4..0x801105B4, 64 bytes each), clears the sound handles and the box (0x80110648) outside the
+ * front-end states, clears the open flag and removes the page's blit (RemoveBlit) and ambient sounds.
+ *
+ * ROM: 0x800D6698 (296 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_credits_screen(void);
 
-/* credits_screen @ 0x800D6698: mechanically ported by port.py */
 void pp_credits_screen(void)
 {
     {

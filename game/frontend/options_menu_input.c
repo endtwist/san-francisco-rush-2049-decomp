@@ -1,15 +1,12 @@
-/* OVERRIDE (hand decompilation) — wave2/loop.
- *   function : options_menu_input   ROM addr 0x800DB1E0   size 1400 bytes
- *   source   : written by hand from the ROM disassembly (tools/port2/loop/mdis2.py
- *              options_menu_input); no C existed anywhere.
- *   what     : options-menu input step: pick the pressed/held pad masks (attract
- *              vs. player pad), move the cursor 0x80116D9C up/down over the 14 rows
- *              skipping rows whose 0x80116D14 entry is 0, clamp the scroll offset
- *              0x80149DA2, toggle the option byte of the current row on left/right
- *              (14-way jump table at 0x80124248: row 0 cycles 0x8013FEC8 in 0..5 and
- *              applies it, the rest flip a byte of 0x80146108), then the common
- *              per-frame calls and the exit path (options_menu_leave + pause_panel_setup(1)).
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
+/*
+ * options_menu_input — one input step of the options menu.
+ *
+ * Picks the pressed and held masks (the attract-mode words in demo states, otherwise the current player's pad), moves the cursor 0x80116D9C up and down over the 14 rows, skipping rows whose
+ * enable byte (0x80116D14) is 0, keeps the scroll offset 0x80149DA2 in range, and on left or right changes the row's option: row 0 cycles the language (0x8013FEC8, 0..5) and applies it, the other
+ * rows flip a byte of the option table 0x80146108. Then runs the common per-frame calls; on exit it runs options_menu_leave and pause_panel_setup(1).
+ *
+ * ROM: 0x800DB1E0 (1400 bytes)
+ */
 #include "pp_rt.h"
 
 #define W2_MODE   0x801174B4u

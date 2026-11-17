@@ -1,14 +1,11 @@
-/* game/frontend/attract_demo_handler.c — HAND decompilation (wave-2 ui).
- *   ROM addr : 0x800DC99C   size: 820 bytes
- *   started from: work/game/ai/attract_demo_handler/base.c — an EMPTY body
- *   what it is (historical name): IPA helper of control_settings: one 44-byte rectangle record
- *     (0x80153FD8 + row*88 + col*44) with its title (camera_auto_follow) and three option lines
- *     (state_utility), each highlighted by its flag (line 3 lit when either flag is set).
- *     IPA inputs: s5 = flag1, s6 = row, s7 = col, fp = flag2; the title buffer and the three
- *     strings are the caller's outgoing stack words sp+8/+12/+16/+20 (argmaps / ROM-callee map
- *     "s5,s6,s7,fp,sp+8,sp+12,sp+16,sp+20").
- *   Written instruction by instruction from tools/port2/ui/mipsdis.py attract_demo_handler.
- * validated by the oracle (game/tests/oracle_ui/test.sh). */
+/*
+ * attract_demo_handler — draws a prompt box slot with a title and three option lines.
+ *
+ * Helper of control_settings. One 44-byte rectangle record (0x80153FD8 + row * 88 + col * 44) gets its title (drawn with camera_auto_follow) and three option lines, each highlighted by its flag (line 3 is lit
+ * when either flag is set). Its inputs arrive in registers and the caller's outgoing stack words: flag1, row, col, flag2, the title buffer and the three strings.
+ *
+ * ROM: 0x800DC99C (820 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_attract_demo_handler(s32 f1, s32 row, s32 col, s32 f2, u32 buf, u32 str1, u32 str2, u32 str3);

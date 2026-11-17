@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : ui_draw_flags_set
- *   ROM addr : 0x800878E0   size: 296 bytes   image: game (0x80086A50)
- *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/groups/gfx_modes/modes.c (byte-matched; lock src/blob/groups/gfx_modes/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/ui_draw_flags_set.c (see docs/058). */
+/*
+ * ui_draw_flags_set — sets bits of the 2D draw flag word and emits the matching RDP modes.
+ *
+ * Sets the bits of mask in 0x8012E608; the 0x4000 bit also appends a combiner command and resets the cached draw mode, and the 0x10 and 0x20 bits switch the
+ * draw mode through ui_draw_mode_set.
+ *
+ * ROM: 0x800878E0 (296 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_ui_draw_flags_set(u32 mask);
 
-/* ui_draw_flags_set @ 0x800878E0: mechanically ported by port.py */
 void pp_ui_draw_flags_set(u32 mask)
 {
     {

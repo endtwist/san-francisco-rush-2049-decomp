@@ -1,16 +1,14 @@
-/* wave-2 hand fix (game/frontend) of the generated port.
- *   function : title_text_draw   ROM addr : 0x80100B8C   size: 408 bytes
- *   started from: gen/title_text_draw.c (port.py transform of cloud/work/s20261004/E/oc2.c)
- *   what was wrong: the source called dispatch_handler(1) after the if/else, i.e. on both arms. In the ROM only
- *     the flag != 1 arm calls it (0x80100CDC `jal 0x800B74A0; addiu a0, zero, 1`); the flag == 1 arm ends with
- *     `b 0x80100CE4` (0x80100C74), past that call. Evidence (cleanup lane C2, docs/123): designed lines with
- *     0x801613E8 = 1 and slot_state_setup stubbed (its resource load needs a cartridge DMA the oracle cannot
- *     serve) FAIL by 8 bytes at 0x8012E6D0 before the fix, PASS after. */
+/*
+ * title_text_draw — draws a centred title line.
+ *
+ * Sets depth 0, draws the string (text table 0x8017A4E4, centred through camera_auto_follow) with the flag 0x801613E8 choosing the layout; the plain arm (flag not 1) also sets text colour 1.
+ *
+ * ROM: 0x80100B8C (408 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_title_text_draw(s32 arg0);
 
-/* title_text_draw @ 0x80100B8C: mechanically ported by port.py */
 s32 pp_title_text_draw(s32 arg0)
 {
     {

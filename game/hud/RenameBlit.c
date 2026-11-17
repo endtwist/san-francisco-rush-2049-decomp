@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : RenameBlit
- *   ROM addr : 0x800EF5B0   size: 124 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800EF5B0.c (byte-matched; lock src/blob/func_800EF5B0.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/hud/RenameBlit.c (see docs/058). */
+/*
+ * RenameBlit — changes the texture name of a blit.
+ *
+ * Stores the new name, then either keeps the blit's settings and only looks up the texture again (preserve nonzero) or re-initialises
+ * the blit with InitBlit; finally runs UpdateBlit.
+ *
+ * ROM: 0x800EF5B0 (124 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_RenameBlit(u32 blit, u32 name, s32 preserve);
 
-/* RenameBlit @ 0x800EF5B0: mechanically ported by port.py */
 void pp_RenameBlit(u32 blit, u32 name, s32 preserve)
 {
     {

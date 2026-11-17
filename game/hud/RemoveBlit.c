@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : sound_stop
- *   ROM addr : 0x800B358C   size: 160 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/sound_stop.c (byte-matched; lock src/blob/sound_stop.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/hud/RemoveBlit.c (see docs/058). */
+/*
+ * RemoveBlit — releases a blit and the blits chained after it.
+ *
+ * For each blit of the chain (next pointer at +60) it marks the blit's draw slot (0x80140BF0 + 32 * slot) as free (state 2) and puts the blit
+ * back in the pool 0x80149450 by swapping it with the last active entry and decrementing the count at 0x80149788.
+ *
+ * ROM: 0x800B358C (160 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_RemoveBlit(u32 voice);
 
-/* sound_stop @ 0x800B358C: mechanically ported by port.py */
 void pp_RemoveBlit(u32 voice)
 {
     {

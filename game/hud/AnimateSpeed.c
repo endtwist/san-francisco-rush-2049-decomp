@@ -1,18 +1,12 @@
-/* game/hud/AnimateSpeed.c — HAND decompilation (wave-2 ui).
- *   ROM addr : 0x800EF8F4   size: 1460 bytes
- *   started from: nothing usable (src/game/game.c's explosion_effect is an invented
- *                 arcade-style body; the work/ attempt is an empty stub)
- *   what it is: (despite the historical name) the per-player 3-digit speed readout:
- *     for each player whose car is not in state 1 (0x80152818[i].0xEF), speed =
- *     |(s16 0x80152818[p].0xF8 >> 2) * K| (K = 0x801245AC, x 0x801245B0 when the
- *     units flag 0x801613AA is set), digits of speed/100, speed/10, speed mod 10 drawn
- *     one by one with an '8' "ghost" under each (dispatch_handler(0)/(14) +
- *     state_utility(x, y, "c")), then the units label string (0x8017A4E4 -> +0x32C
- *     or +0x328) at a y shifted by the inlined object_bytes_sum_global() font metrics.
- *   Written instruction by instruction from tools/port2/ui/mipsdis.py explosion_effect;
- *   the slot_state_setup calls take their IPA parameter in s2 (wave-1 ROM-callee map),
- *   sound_update_channel its IPA parameter in t0 (test/ipa_maps_ui.txt).
- * validated by the oracle (game/tests/oracle_ui/test.sh). */
+/*
+ * AnimateSpeed — draws each player's three-digit speed readout.
+ *
+ * For each player whose car is not finished: speed = |(s16 at 0x80152818[p]+0xF8 >> 2) * K| with K = 0x801245AC (times 0x801245B0 when the
+ * units flag 0x801613AA is set). It draws the hundreds, tens and units digits one by one, each over a dim '8', then the units label string
+ * (string table +0x32C or +0x328) below.
+ *
+ * ROM: 0x800EF8F4 (1460 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_AnimateSpeed(u32 arg0);

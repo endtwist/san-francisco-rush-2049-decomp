@@ -1,15 +1,14 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : text_style_defaults
- *   ROM addr : 0x800B6748   size: 64 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/groups/codex_defaults_a16/group.c (byte-matched; lock src/blob/groups/codex_defaults_a16/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/text_style_defaults.c (see docs/058). */
+/*
+ * text_style_defaults — resets a text style record to its defaults.
+ *
+ * Sets the colour at rgba to 230, 230, 230, 255, amount to -1.0, x and y to 0, and bank, mode and variant to -1.
+ *
+ * ROM: 0x800B6748 (64 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_text_style_defaults(u32 rgba, u32 amount, u32 x, u32 y, u32 bank, u32 mode, u32 variant);
 
-/* text_style_defaults @ 0x800B6748: mechanically ported by port.py */
 void pp_text_style_defaults(u32 rgba, u32 amount, u32 x, u32 y, u32 bank, u32 mode, u32 variant)
 {
     {

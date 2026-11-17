@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : collision_sound_play
- *   ROM addr : 0x800B362C   size: 216 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/collision_sound_play.c (byte-matched; lock src/blob/collision_sound_play.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/hud/InitBlit.c (see docs/058). */
+/*
+ * InitBlit — fills a blit record from its texture name.
+ *
+ * A blit's name 0 gives an empty blit with the placeholder image 0x80110664, name -1 a blit with no image; any other name is
+ * looked up with MBOX_FindTexture_Err and the blit takes the texture's width and height. In every case the state is cleared, alpha is
+ * 255 and the top, bottom, left, right and colour crop values are -1.
+ *
+ * ROM: 0x800B362C (216 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_InitBlit(u32 blit);
 
-/* collision_sound_play @ 0x800B362C: mechanically ported by port.py */
 void pp_InitBlit(u32 blit)
 {
     {

@@ -1,12 +1,14 @@
-/* wave-2 port (tools/port2/world/gen.py; transform port.py 1.1 (d2313233b2)).
- *   function : pause_menu_draw   ROM addr : 0x8010B7FC   size: 460 bytes
- *   source   : cloud/work/ipa-groups/codex_heads_A2/group.c (NOT byte-matched; accepted on ROM-vs-C oracle identity)
- * Hand fixes go in game/frontend/pause_menu_draw.c. */
+/*
+ * pause_menu_draw — draw callback of the pause menu page.
+ *
+ * Shows the blit (hide byte cleared, UpdateBlit) and, with fonts selected under the text lock, draws the menu rows at the panel position (0x80117280, 0x80117282) with the selected row in a different colour.
+ *
+ * ROM: 0x8010B7FC (460 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_pause_menu_draw(u32 arg0);
 
-/* pause_menu_draw @ 0x8010B7FC: mechanically ported by port.py */
 s32 pp_pause_menu_draw(u32 arg0)
 {
     {

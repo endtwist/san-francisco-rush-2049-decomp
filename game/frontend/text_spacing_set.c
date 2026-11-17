@@ -1,17 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : object_byte9_set
- *   ROM addr : 0x800B41C0   size: 64 bytes   image: game (0x80086A50)
- *   subsystem: objects
- *   source   : SFRush2049-decomp/src/blob/groups/codex_sound_channel_extra/group.c (byte-matched; lock src/blob/groups/codex_sound_channel_extra/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/text_spacing_set.c (see docs/058). */
+/*
+ * text_spacing_set — sets the letter spacing byte of the current font.
+ *
+ * Waits for the font setup, stores value in byte +9 of the font record (pointer 0x801497F0) and returns the old value.
+ *
+ * ROM: 0x800B41C0 (64 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_res_debug_hook(s32 a, s32 b, s32 c);
 static void pp_sound_update_channel(s32 force);
 s8 pp_text_spacing_set(s8 value);
 
-static /* res_debug_hook @ 0x80096288: mechanically ported by port.py */
+static
 void pp_res_debug_hook(s32 a, s32 b, s32 c)
 {
     {
@@ -22,7 +22,7 @@ void pp_res_debug_hook(s32 a, s32 b, s32 c)
     }
 }
 
-static /* sound_update_channel @ 0x800B3D18: mechanically ported by port.py */
+static
 void pp_sound_update_channel(s32 force)
 {
     {
@@ -73,7 +73,6 @@ void pp_sound_update_channel(s32 force)
     }
 }
 
-/* object_byte9_set @ 0x800B41C0: mechanically ported by port.py */
 s8 pp_text_spacing_set(s8 value)
 {
     {

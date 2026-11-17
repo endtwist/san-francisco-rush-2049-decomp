@@ -1,14 +1,11 @@
-/* ============================================================================
- * game/frontend — registry of natively ported ROM functions.
+/*
+ * fe_native — registry of natively ported ROM functions.
  *
- * Ports call other ROM functions through fe_invoke(addr, ...). If the callee
- * has a native port (registered in fe_registry.c) it runs natively; else the
- * call goes to fe_ext() (platform services / loud stubs).
+ * Ports call other ROM functions through fe_invoke(addr, ...). If the callee has a native port (registered in fe_registry.c) it runs natively; otherwise the call goes to
+ * fe_ext (platform services, or a loud stub). The test harness installs fe_native_filter so that only the functions under test run natively.
  *
- * The differential harness installs fe_native_filter so that only the
- * functions under test run natively and everything else is intercepted and
- * logged identically on the ROM-interpreter side.
- * ==========================================================================*/
+ * ROM: none (C helper)
+ */
 #ifndef FE_NATIVE_H
 #define FE_NATIVE_H
 #include "fe_ext.h"

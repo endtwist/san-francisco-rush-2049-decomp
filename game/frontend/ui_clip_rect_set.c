@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : ui_clip_rect_set
- *   ROM addr : 0x8008A3E4   size: 136 bytes   image: game (0x80086A50)
- *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/func_8008A3E4.c (byte-matched; lock src/blob/func_8008A3E4.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/ui_clip_rect_set.c (see docs/058). */
+/*
+ * ui_clip_rect_set — sets the 2D clip rectangle.
+ *
+ * Stores left, top, right and bottom (0x8012E60C, 0x8012E668, 0x8012E610, 0x8012E674); a negative left or top becomes 0 and a negative right or bottom the screen
+ * size minus one.
+ *
+ * ROM: 0x8008A3E4 (136 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_ui_clip_rect_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
-/* ui_clip_rect_set @ 0x8008A3E4: mechanically ported by port.py */
 void pp_ui_clip_rect_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
 {
     {

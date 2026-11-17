@@ -1,18 +1,12 @@
-/* ============================================================================
- * game/frontend — register context for T3 (mechanically translated)
- * functions.
+/*
+ * fe_cpu — register context for the register-level translated front-end functions.
  *
- * T3 functions are produced by tools/frontend/mips2c_fe.py: a 1:1 static
- * translation of the ROM function's instructions into C over this register
- * file and the RDRAM mirror. They are NOT hand-decompiled; they exist so the
- * screen logic runs from ROM semantics while T1 hand ports are written, and
- * each one listed as validated has a differential scenario (test/fe_diff.c)
- * proving identical calls + identical RDRAM effects vs the ROM code.
+ * FeCpu holds the 32 general registers, 32 FPU registers, HI/LO and the FPU condition flag. Translated functions (fe_t3_gen.c) share one register file across nested
+ * calls, because the ROM's static functions do not always preserve callee-saved registers (for example 0x80399394 clobbers $s0). The header declares fe_t3_call (call
+ * from translated code to another ROM function), fe_t3_enter (entry from a hand port), fe_t3_find, and the FPU helpers (register access, convert, compare).
  *
- * T3 functions share one register file across nested T3 calls because the
- * ROM's static (IDO) functions do not always preserve callee-saved registers
- * (e.g. 0x80399394 clobbers $s0) — sharing reproduces that exactly.
- * ==========================================================================*/
+ * ROM: none (C helper)
+ */
 #ifndef FE_CPU_H
 #define FE_CPU_H
 #include "fe_native.h"

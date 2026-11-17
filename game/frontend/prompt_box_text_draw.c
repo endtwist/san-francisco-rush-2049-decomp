@@ -1,16 +1,12 @@
-/* game/frontend/prompt_box_text_draw.c — HAND decompilation (wave-2 ui).
- *   ROM addr : 0x800DD0C0   size: 908 bytes
- *   started from: nothing (no C source anywhere: not in src/, cloud/, work/, m2c/ghidra output)
- *   what it is: IPA helper of control_settings (its only caller). It saves no callee-saved
- *     register and takes its two parameters from its CALLER's argument home slots
- *     (0x1B8/0x1BC(sp) = caller sp+0 / sp+4; ROM-callee map "sp+0,sp+4"): row = p0, col = p1
- *     select a 44-byte rectangle record at 0x80153FD8 + p0*88 + p1*44 (s16 x@0x18 y@0x1A
- *     w@0x1C h@0x1E, s8 flag@1). It copies a string (text_strcpy / text_strcat) into a
- *     256-byte frame buffer, draws it with camera_auto_follow, and (when the mode word
- *     0x801174B4 has none of the bits 0x7C03FFFE set) draws two more lines through
- *     state_utility; slot_state_setup (IPA s2) brackets each draw under the 0x801461D0 lock.
- *   Written instruction by instruction from tools/port2/ui/mipsdis.py prompt_box_text_draw.
- * validated by the oracle (game/tests/oracle_ui/test.sh). */
+/*
+ * prompt_box_text_draw — draws the text of a prompt box slot.
+ *
+ * row and col come from the caller's argument home slots (control_settings) and select a 44-byte slot record at 0x80153FD8 + 88 * row + 44 * col (x, y, width and height as s16 at +0x18..+0x1E). It builds the
+ * string (text_strcpy and text_strcat) in a 256-byte buffer and draws it centred in the rectangle; outside the front-end states (none of the bits 0x7C03FFFE set in 0x801174B4) it draws two more lines. Each draw runs
+ * under the 0x801461D0 text lock.
+ *
+ * ROM: 0x800DD0C0 (908 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_prompt_box_text_draw(s32 row, s32 col);

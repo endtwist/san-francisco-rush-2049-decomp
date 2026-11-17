@@ -1,11 +1,11 @@
-/* test_hud.c — validation of game/hud (docs/049).
- *  A. hud_minimap_raster: texture bytes == RDRAM texture (Track 1, Track 4 dumps),
- *     element x/y == RDRAM, redraw flag cleared.
- *  B. hud_speedo_digits / hud_elapsed_time: the full sequence of text-system calls
- *     (font ids, width queries, colours, draw_text x/y/string, depth) equals the
- *     exec-breakpoint trace (fixtures/hud_text_expect.txt) for every traced frame.
- *     Per-frame inputs (game_car[0].F8 raw speed, race clock f32) are the values the
- *     ROM loaded at call time (trace bps 0x800EFA70 / 0x80107698). */
+/*
+ * test_hud — checks the HUD functions against recorded RDRAM and text-call traces.
+ *
+ * Compares the minimap texture bytes with the RDRAM texture for Track 1 and Track 4, and the recorded text-system calls (font, width, colour, draw_text
+ * position and string, depth) of the speed readout and the race clock against a trace over 361 frames.
+ *
+ * ROM: none (C helper)
+ */
 #include "hud.h"
 #include <stdio.h>
 #include <stdlib.h>

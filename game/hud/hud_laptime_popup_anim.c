@@ -1,20 +1,15 @@
-/* wave-2 hand fix (game/hud) — forked from gen/hud_laptime_popup_anim.c.
- *   function : hud_laptime_popup_anim   ROM addr : 0x801084D4   size: 1500 bytes
- *   source   : cloud/work/ipa-groups/catchup_logic/cu.c (NOT byte-matched), one fix:
- *   reason   : per drawn player the ROM ends the 9-glyph time loop with screen_fade_set(-1.0f)
- *              (0x80108A18 lui at,0xBF80 / mtc1 at,f12 / jal 0x800ED66C), which stores -1.0 to
- *              0x80114748 and clears bit 0x20 of 0x80149B88 again after the fade call
- *              screen_fade_set((int)(t*255/3)) of the last 3 seconds. The candidate dropped that
- *              call, leaving the fade value set. Evidence: harvest misc (docs/080 sec. 6) real
- *              entry captures in circuit / ghost / race1p races with a fading time: REF keeps
- *              0x80114748 = -1.0 and 0x80149B8B = 0, the candidate 252.0 and 0x20
- *              (dumps/harvest10/misc/findings.txt). Only change: the added call.
- * Bar: behavioural identity with the ROM (game/tests/oracle_world/test.sh oracle). */
+/*
+ * hud_laptime_popup_anim — draws the lap-time popup of each player.
+ *
+ * Draws a nine-glyph time for each player who has just finished a lap, fading it over the last 3 seconds with screen_fade_set(t * 255 / 3), and ends
+ * each player's glyph loop with screen_fade_set(-1.0), which clears the fade again (0x80114748 = -1.0, bit 0x20 of 0x80149B88 cleared).
+ *
+ * ROM: 0x801084D4 (1500 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_hud_laptime_popup_anim(s32 arg0);
 
-/* hud_laptime_popup_anim @ 0x801084D4: mechanically ported by port.py */
 s32 pp_hud_laptime_popup_anim(s32 arg0)
 {
     PP_FRAME(_fp, 16);

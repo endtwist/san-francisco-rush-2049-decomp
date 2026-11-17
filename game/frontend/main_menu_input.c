@@ -1,16 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : main_menu_input
- *   ROM addr : 0x800DEBAC   size: 224 bytes   image: game (0x80086A50)
- *   subsystem: input
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_main_menu_input/main_menu_input.c (byte-matched; lock src/blob/groups/frontier_main_menu_input/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/main_menu_input.c (see docs/058). */
+/*
+ * main_menu_input — copies four vectors into a node.
+ *
+ * Unless node is -1: takes the lock queue 0x80142728, runs node_hook_noop on the node, copies the three floats of a, b, c and d into node +12, +24, +36 and +48, and releases the lock.
+ *
+ * ROM: 0x800DEBAC (224 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_node_hook_noop(u32 node);   /* extern: override in game/frontend/ */
 void pp_main_menu_input(u32 node, u32 a, u32 b, u32 c, u32 d);
 
-/* main_menu_input @ 0x800DEBAC: mechanically ported by port.py */
 void pp_main_menu_input(u32 node, u32 a, u32 b, u32 c, u32 d)
 {
     {

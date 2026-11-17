@@ -1,17 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : AnimateTrackMap
- *   ROM addr : 0x80109468   size: 1528 bytes   image: game (0x80086A50)
- *   subsystem: hud
- *   source   : SFRush2049-decomp/src/blob/func_80109468.c (byte-matched; lock src/blob/func_80109468.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/hud/AnimateTrackMap.c (see docs/058). */
+/*
+ * AnimateTrackMap — blit callback that draws the track map texture.
+ *
+ * Hidden with five or more players or when the map option (0x80156BDCu) is off. Otherwise, when the blit's AnimID bit 16 is clear, it rasterises the street
+ * network (points at 0x801407F0, bounds 0x801407B4 / 0x801407D4) into the blit's 64x64 4-bit texture, scaled to the map size.
+ *
+ * ROM: 0x80109468 (1528 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_AnimateTrackMap(u32 blt);
 
 /* NOTE: string "MAP_MD" located in dump at 0x80120E40 */
 
-/* AnimateTrackMap @ 0x80109468: mechanically ported by port.py */
 s32 pp_AnimateTrackMap(u32 blt)
 {
     {

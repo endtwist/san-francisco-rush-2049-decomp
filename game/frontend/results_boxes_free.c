@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : results_boxes_free
- *   ROM addr : 0x800F1114   size: 252 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/groups/func_800F1114_grp/results_boxes_free.c (byte-matched; lock src/blob/groups/func_800F1114_grp/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/results_boxes_free.c (see docs/058). */
+/*
+ * results_boxes_free — releases the results screen's boxes and sound handles.
+ *
+ * Clears the sound handle arrays of the results screen (0x80146208, 0x80149418, 0x80149778, 0x80149798, one pass per player where an array is per player), then sets 0x801148A4 and the next game state
+ * (0x801174B8).
+ *
+ * ROM: 0x800F1114 (252 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_results_boxes_free(void);
 
-/* results_boxes_free @ 0x800F1114: mechanically ported by port.py */
 void pp_results_boxes_free(void)
 {
     {

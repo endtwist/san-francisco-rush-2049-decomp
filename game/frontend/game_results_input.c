@@ -1,15 +1,16 @@
-/* wave-2 ui (docs/040 A.2/B.4 behavioural identity; game/tests/oracle_ui/STATUS.md)
- *   function : game_results_input
- *   ROM addr : 0x800FF724   size: 1732 bytes   image: game
- *   source   : SFRush2049-decomp/cloud/work/large_hud_marker/compiler/root_m2c_complete.c : game_results_input (attempt, slice)
- *   oracle   : PASS 160/160 differentials on game/tests/oracle_ui/test/cases.txt
- * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
- * hand override in game/frontend/). Do not edit: fix the override. */
+/*
+ * game_results_input — blit callback of one results-menu row.
+ *
+ * The blit's selector word (+44) holds the player (bits 12..15), the row count (bits 0..3) and the other row parameters; the row index is advanced past row 8, which is skipped. Unless the player's
+ * record (0x8014A118 + 0x4C * player) has port 5, it positions and updates the row's blits (UpdateBlit, RenameBlit, title_pos_calc, stat_race_update) according to the enable bytes at 0x80149DA8 and the scroll
+ * position 0x8014A100[player].
+ *
+ * ROM: 0x800FF724 (1732 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_game_results_input(u32 arg0);
 
-/* game_results_input @ 0x800FF724: mechanically ported by port.py */
 s32 pp_game_results_input(u32 arg0)
 {
     PP_FRAME(_fp, 8);

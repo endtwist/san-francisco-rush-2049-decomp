@@ -1,5 +1,11 @@
-/* Registry of natively ported ROM functions (see fe_native.h).
- * One adapter per port: unpacks the o32 argument registers. */
+/*
+ * fe_registry — adapters and table of the natively ported front-end functions.
+ *
+ * One adapter per port unpacks the o32 argument registers (and the first stack word where needed) and calls the port; fe_natives maps ROM addresses to them: set_next_game_state, state_dispatch,
+ * mode_item_active, draw_mode_select, mtx3_mul_vec, title_pos_calc, main_item_active, draw_main_menu and mode_select_input, among others. fe_native_filter, when set, lets a test restrict which run natively.
+ *
+ * ROM: none (C helper)
+ */
 #include "fe_cpu.h"
 
 int (*fe_native_filter)(u32 addr) = 0;

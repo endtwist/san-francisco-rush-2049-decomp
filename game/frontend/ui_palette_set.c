@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : ui_palette_set
- *   ROM addr : 0x8008A148   size: 580 bytes   image: game (0x80086A50)
- *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/groups/gfx_modes/ui_palette_set.c (byte-matched; lock src/blob/groups/gfx_modes/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/ui_palette_set.c (see docs/058). */
+/*
+ * ui_palette_set — emits the palette or colour load for a 2D image.
+ *
+ * Does nothing when img is the image already cached (0x8012E6D0). For modes 2 and 5 with pal 1 it appends a load-palette RDP command pointing at img; other
+ * modes and banks are handled by further branches.
+ *
+ * ROM: 0x8008A148 (580 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_ui_palette_set(u32 img, s32 mode, s32 pal, s32 bank);
 
-/* ui_palette_set @ 0x8008A148: mechanically ported by port.py */
 void pp_ui_palette_set(u32 img, s32 mode, s32 pal, s32 bank)
 {
     {

@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : object_manager_update
- *   ROM addr : 0x800B3FA4   size: 532 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/groups/codex_sound_channel_extra/text_width.c (byte-matched; lock src/blob/groups/codex_sound_channel_extra/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/text_width.c (see docs/058). */
+/*
+ * text_width — returns the width of a text string in pixels in the current font.
+ *
+ * Sums the character widths (font_char_width plus the spacing), handles one-byte and two-byte (0xFF prefixed) strings, and stops at maxlen characters when
+ * maxlen is not negative.
+ *
+ * ROM: 0x800B3FA4 (532 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_text_width(u32 str, s16 maxlen);
 
-/* object_manager_update @ 0x800B3FA4: mechanically ported by port.py */
 s32 pp_text_width(u32 str, s16 maxlen)
 {
     {

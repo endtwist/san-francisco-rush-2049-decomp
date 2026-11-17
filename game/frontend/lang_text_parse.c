@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : lang_text_parse
- *   ROM addr : 0x800A4E58   size: 444 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/groups/slot_sound/lang_text_parse.c (byte-matched; lock src/blob/groups/slot_sound/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/lang_text_parse.c (see docs/058). */
+/*
+ * lang_text_parse — sets up the language text tables from the loaded language resource.
+ *
+ * Gets the resource data (slot value of 0x80140AF0) and fills the text context at 0x8017A4E0 with six tables in order: counts and pointers for tables 0, 1, 2, 3, 4, 5, each count read from the data and the
+ * pointer table following it. The pointers of tables 0, 2 and 5 are relocated by adding the data base address.
+ *
+ * ROM: 0x800A4E58 (444 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_lang_text_parse(void);
 
-/* lang_text_parse @ 0x800A4E58: mechanically ported by port.py */
 void pp_lang_text_parse(void)
 {
     {

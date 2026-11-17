@@ -1,25 +1,12 @@
-/* ============================================================================
- * game/frontend — RDRAM mirror used by every decompiled ovl1 function.
+/*
+ * fe_ram — the RDRAM mirror used by the front-end ports.
  *
- * The N64 front-end code works on absolute KSEG0 addresses (0x80xxxxxx).
- * Ports keep those addresses verbatim and go through these accessors, so a
- * port reads exactly the bytes the MIPS code reads (big-endian, byte-
- * assembled => lw/lh/lb semantics are exact on any host).
+ * The front-end code works on absolute 0x80xxxxxx addresses. Ports keep those addresses and go through these accessors, which read and write big-endian bytes so lw, lh and lb
+ * behave exactly on any host. The mirror is 8 MB of RDRAM (0x80000000..0x807FFFFF) plus a 64 KB virtual stack (0x80800000..0x8080FFFF) where ports allocate MIPS-sized stack
+ * frames (fe_frame_push), so pointers to stack locals handed to external helpers match the ROM's. Several mirrors can exist; fe_mem_select picks the active one.
  *
- * Memory map of the mirror:
- *   0x80000000..0x807FFFFF  8 MB RDRAM (loaded from a de-swapped dump)
- *   0x80800000..0x8080FFFF  64 KB "virtual stack" extension. Ports allocate
- *                           MIPS-sized stack frames here (fe_frame_push) so
- *                           pointers to stack locals passed to external
- *                           helpers are bit-identical to the ROM's. The
- *                           differential harness excludes this range.
- *
- * Several mirrors can exist (the differential harness runs the ROM code in
- * one and the port in another); fe_mem_select() picks the active one.
- *
- * This header is the narrow interface the core workstream's full RDRAM
- * shim can later replace (same function names).
- * ==========================================================================*/
+ * ROM: none (C helper)
+ */
 #ifndef FE_RAM_H
 #define FE_RAM_H
 

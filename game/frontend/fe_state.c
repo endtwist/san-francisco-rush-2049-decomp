@@ -1,22 +1,15 @@
-/* ============================================================================
- * Front-end game-state machine (core gamecode, main segment).
+/*
+ * fe_state — the front-end game-state machine.
  *
- * The whole front end is a bitmask state machine:
- *   0x801174B4  current game state (one bit set)
- *   0x801174B8  next game state     (written by set_next_game_state)
- *   0x801174BC  state-entry latch   (handlers compare it with the current
- *                                    state on entry, then set it to 1)
- * The state-change routine 0x800CA3B4 (not yet ported) copies next->current
- * and runs per-state enter actions. Every frame 0x800FD238 calls exactly one
- * per-state handler (most live in the ovl1 front-end module).
+ * The front end is a bitmask state machine: 0x801174B4 is the current state (one bit), 0x801174B8 the next state (written by set_next_game_state), 0x801174BC the state-entry latch.
+ * fe_set_next_game_state_800B5570 stores the next state. fe_state_dispatch_800FD238 runs once per frame and calls exactly one handler for the current state bit (start-up 0x2, title
+ * 0x40000000, after-title 0x4, attract 0x8, main menu 0x10, 0x2000, players 0x20, mode select 0x40, circuit select 0x4000, track select 0x80, car select 0x100, options 0x200, 0x400, audio
+ * 0x800, video 0x1000, Controller Pak 0x04000000, cheats 0x08000000), then scrolls the screen point lists and runs pak_note_scan(0, 0). The observed sequence is 0x1 boot, 0x2, 0x4, 0x8 attract
+ * or title, 0x10 main menu, 0x20 players, 0x40 select mode, 0x80 select track, 0x100 car select, 0x80000, 0x200000, 0x400000 race.
  *
- * Ground truth for the state sequence (emulator, frame-scripted input,
- * tools/frontend/run_nav.sh -> fixtures/nav_trace.log):
- *   0x1 boot -> 0x2 -> 0x4 -> 0x8 attract/title  (START)
- *   -> 0x10 main menu  (A) -> 0x20 players/"PLAYER 1"  (A)
- *   -> 0x40 SELECT MODE  (A) -> 0x80 SELECT TRACK  (A)
- *   -> 0x100 car select "PLAYER 1"  (A) -> 0x80000 -> 0x200000 -> 0x400000 race
- * ==========================================================================*/
+ * ROM: 0x800B5570 (12 bytes)  set_next_game_state
+ * ROM: 0x800FD238 (484 bytes)  state_dispatch
+ */
 #include "fe_native.h"
 
 /* set_next_game_state — 0x800B5570 (main, 12 B). T1 hand port.

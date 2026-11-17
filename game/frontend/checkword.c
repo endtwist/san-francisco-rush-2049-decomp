@@ -1,10 +1,12 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : checkword
- *   ROM addr : 0x800F0674   size: 472 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800F0674.c (byte-matched; lock src/blob/func_800F0674.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/checkword.c (see docs/058). */
+/*
+ * checkword — tests whether a word occurs in a string, ignoring spaces between its letters.
+ *
+ * op is the word, wp the string being checked. It finds the first character of the word in the string, then matches the rest of the word against
+ * what follows, skipping spaces in the word, and treating repeated letters as one. Saves the word pointer in 0x80156940 and the match start in 0x80156948.
+ * Returns nonzero on a match.
+ *
+ * ROM: 0x800F0674 (472 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_checkword(u32 op, u32 wp);
@@ -15,7 +17,6 @@ s32 pp_checkword(u32 op, u32 wp);
 
 /* NOTE: static local checkword.op1 at 0x80156940 (data/linkaddrs.txt, verified in retail code) */
 
-/* checkword @ 0x800F0674: mechanically ported by port.py */
 s32 pp_checkword(u32 op, u32 wp)
 {
     {

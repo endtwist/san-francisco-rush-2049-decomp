@@ -1,18 +1,12 @@
-/* wave-2 hand port (game/hud).
- *   function : AnimateWrongWay   ROM addr : 0x80108AB0   size: 760 bytes
- *   source   : the registered-heads seed (cloud/work/registered-heads/seeds/AnimateWrongWay/group.c)
- *              corrected by hand against the ROM disassembly: the seed passes
- *              screen_fade_set's float argument as an int (that callee takes f12), feeds
- *              render_helper the integer 0xBF800000 converted to float instead of -1.0f,
- *              and reads the per-player byte at +0xEF from a constant address (first
- *              player only) instead of the player record pointer.
- * Per-frame task handler (descriptor table entry at 0x8011525C, arg = the task record,
- * unused): unless game mode 0x8014A110 == 5, for each of the 0x80151AD0 players
- * (0x3B8-byte records from 0x80152818) decides whether the player is "wrong-way /
- * off-course" (f32 +0x364 outside [0x801248C4,0x801248C8] with flag 0x400000 set in
- * 0x801174B4, not finished (+0xEF != 1), 0x801613A0 != 0, mode != 1); flag byte
- * 0x8013F2F8[i], timer 0x801543B8[i] vs. the clock 0x8002EB90, and after 2 s draws
- * the warning (slot_state_setup 10/11 under the 0x801461D0 message-queue lock). */
+/*
+ * AnimateWrongWay — per-frame task that shows the wrong-way warning.
+ *
+ * Unless game mode 0x8014A110 is 5, for each of the 0x80151AD0 players it decides whether the player is going the wrong way (value at +0x364 of the
+ * race record outside the range 0x801248C4..0x801248C8 while state bit 0x400000 is set, car not finished, 0x801613A0 nonzero, mode not 1). It keeps a
+ * flag (0x8013F2F8[i]) and start time (0x801543B8[i]) and after 2 seconds draws the warning under the 0x801461D0 lock.
+ *
+ * ROM: 0x80108AB0 (760 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_AnimateWrongWay(s32 arg0)

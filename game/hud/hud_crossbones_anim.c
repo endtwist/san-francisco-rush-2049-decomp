@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : hud_crossbones_anim
- *   ROM addr : 0x80105DA8   size: 256 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_80105DA8.c (byte-matched; lock src/blob/func_80105DA8.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/hud/hud_crossbones_anim.c (see docs/058). */
+/*
+ * hud_crossbones_anim — blit callback of the crossbones marker.
+ *
+ * Hidden unless 0x80142760 is nonzero, the blit's player index is below the player count and that player's car is not finished. When shown it is
+ * centred horizontally on the player's anchor (0x801160C8 table) and placed at its y, then UpdateBlit runs.
+ *
+ * ROM: 0x80105DA8 (256 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_hud_crossbones_anim(u32 arg0);
 
-/* hud_crossbones_anim @ 0x80105DA8: mechanically ported by port.py */
 s32 pp_hud_crossbones_anim(u32 arg0)
 {
     {

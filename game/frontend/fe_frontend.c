@@ -1,5 +1,12 @@
-/* App-facing front-end API + platform implementation of the 2D UI services.
- * See fe_frontend.h. */
+/*
+ * fe_frontend — app-facing front-end API and the platform side of the 2D UI services.
+ *
+ * fe_allow lists the functions that may run natively (the ones exercised by passing differential scenarios); everything else is a stub. ui_push and ui_sprintf collect the UI commands (text, boxes)
+ * that the ROM's helper calls produce; fe_ui_handler implements those helper calls; fe_frontend_init_from_dump loads a snapshot, fe_frontend_set_input sets the controller edge word, fe_frontend_frame runs one
+ * front-end frame (0x800FD464), fe_frontend_state and fe_frontend_game_mode read 0x801174B4 and 0x8014A110, and fe_frontend_draw walks the screen elements and returns their commands.
+ *
+ * ROM: none (C helper)
+ */
 #include "fe_frontend.h"
 #include "fe_cpu.h"
 #include <stdio.h>

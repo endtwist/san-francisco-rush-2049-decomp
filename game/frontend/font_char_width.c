@@ -1,17 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : camera_shake_update
- *   ROM addr : 0x800BDDFC   size: 180 bytes   image: game (0x80086A50)
- *   subsystem: camera
- *   source   : SFRush2049-decomp/src/blob/groups/codex_sound_channel_extra/group.c (byte-matched; lock src/blob/groups/codex_sound_channel_extra/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/font_char_width.c (see docs/058). */
+/*
+ * font_char_width — returns the width of one character in the current font.
+ *
+ * A monospaced font (byte +9 nonzero) returns byte +6 of the font record; space and codes of 256 or more return byte +7; newline returns 0; an
+ * unmapped code returns +7; otherwise the width comes from the character's glyph record (12 bytes each).
+ *
+ * ROM: 0x800BDDFC (180 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_res_debug_hook(s32 a, s32 b, s32 c);
 static void pp_sound_update_channel(s32 force);
 s32 pp_font_char_width(u16 id);
 
-static /* res_debug_hook @ 0x80096288: mechanically ported by port.py */
+static
 void pp_res_debug_hook(s32 a, s32 b, s32 c)
 {
     {
@@ -22,7 +23,7 @@ void pp_res_debug_hook(s32 a, s32 b, s32 c)
     }
 }
 
-static /* sound_update_channel @ 0x800B3D18: mechanically ported by port.py */
+static
 void pp_sound_update_channel(s32 force)
 {
     {
@@ -73,7 +74,6 @@ void pp_sound_update_channel(s32 force)
     }
 }
 
-/* camera_shake_update @ 0x800BDDFC: mechanically ported by port.py */
 s32 pp_font_char_width(u16 id)
 {
     {

@@ -1,16 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : Input_ApplyPadConfig
- *   ROM addr : 0x80094EC8   size: 192 bytes   image: game (0x80086A50)
- *   subsystem: input
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_pad_config/group.c (byte-matched; lock src/blob/groups/frontier_pad_config/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/hud/UpdateBlit.c (see docs/058). */
+/*
+ * UpdateBlit — copies a blit record into its draw slot.
+ *
+ * Applies the blit's fields to the slot at 0x80140BF0 + 32 * index: image, position and size (via the slot setter), crop bounds, state,
+ * colour and mode, the secondary flag (byte +25), and the enabled bit, which is set when the blit's name is -1. Called after every change
+ * to a HUD blit.
+ *
+ * ROM: 0x80094EC8 (192 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_Input_InitPadHandlers(u32 index, u32 h8, u32 w4, u32 w0, u32 hA, u32 hC, u32 h10, u32 h12);
 void pp_UpdateBlit(u32 spr);
 
-static /* Input_InitPadHandlers @ 0x80094E88: mechanically ported by port.py */
+static
 void pp_Input_InitPadHandlers(u32 index, u32 h8, u32 w4, u32 w0, u32 hA, u32 hC, u32 h10, u32 h12)
 {
     {
@@ -25,7 +27,6 @@ void pp_Input_InitPadHandlers(u32 index, u32 h8, u32 w4, u32 w0, u32 hA, u32 hC,
     }
 }
 
-/* Input_ApplyPadConfig @ 0x80094EC8: mechanically ported by port.py */
 void pp_UpdateBlit(u32 spr)
 {
     {

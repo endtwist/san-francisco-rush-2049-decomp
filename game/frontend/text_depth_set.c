@@ -1,15 +1,14 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : render_helper
- *   ROM addr : 0x800B65B4   size: 232 bytes   image: game (0x80086A50)
- *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/render_helper.c (byte-matched; lock src/blob/render_helper.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/text_depth_set.c (see docs/058). */
+/*
+ * text_depth_set — sets the depth used for text.
+ *
+ * Stores the value in 0x80114744. A positive value sets bit 0x10 of 0x80149B88 and passes the value to ui_prim_depth_set; otherwise the bit is cleared.
+ *
+ * ROM: 0x800B65B4 (232 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_text_depth_set(f32 value);
 
-/* render_helper @ 0x800B65B4: mechanically ported by port.py */
 void pp_text_depth_set(f32 value)
 {
     {

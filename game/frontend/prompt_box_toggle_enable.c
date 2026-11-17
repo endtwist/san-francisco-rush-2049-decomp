@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : prompt_box_toggle_enable
- *   ROM addr : 0x800DCD58   size: 156 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/groups/codex_control_settings_a4/group.c (byte-matched; lock src/blob/groups/codex_control_settings_a4/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/prompt_box_toggle_enable.c (see docs/058). */
+/*
+ * prompt_box_toggle_enable — handles left/right and A on a prompt box slot.
+ *
+ * For slot arg1 of player arg0 (0x80153FD8 + 88 * player + 44 * slot): left or right (bits 0x400, 0x800 of the pressed word +32) flip the slot's enable byte (+1) and make the pad sound; A (bit 2) plays
+ * sound 37 and sets the slot's first byte to 1.
+ *
+ * ROM: 0x800DCD58 (156 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_prompt_box_toggle_enable(s32 arg0, s32 arg1);
 
-/* prompt_box_toggle_enable @ 0x800DCD58: mechanically ported by port.py */
 void pp_prompt_box_toggle_enable(s32 arg0, s32 arg1)
 {
     {

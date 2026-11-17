@@ -1,15 +1,11 @@
-/* OVERRIDE (hand decompilation) — wave2/loop.
- *   function : options_row_draw   ROM addr 0x8010A7A4   size 300 bytes
- *   source   : hand-corrected from cloud/work/ipa-groups/dot_menu_row_caller_20261005/
- *              group.c against the ROM disassembly (tools/port2/loop/mdis2.py).
- *   fixes    : the draft passed the ADDRESSES 0x801146BC/0x801146C0 as the colour pair
- *              (Color4 by value) — the ROM copies the two words stored there to
- *              0x80118E28/0x80118E2C; the pi/2 threshold is the ROM literal 0x801248D4.
- *   what     : options-menu row: colour by mode 0x80116D0C (1: by row slide angle
- *              0x8011650C[index].+8, else selected row 0x80116D9C -> 0x16), then the
- *              label at x-105 and the value at x+40 (state_utility).
- *   IPA      : index $a0, x $s1, y $s2, label $s3, value $s4 (argmaps.txt).
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
+/*
+ * options_row_draw — draws one row of the options menu.
+ *
+ * index is the row, x and y its position, label and value the strings. The text colour comes from the row's slide angle (0x8011650C table) when the list mode 0x80116D0C is 1, otherwise the selected
+ * row (0x80116D9C) gets colour 0x16. The shadow colours are copied from the words at 0x801146BC / 0x801146C0 to 0x80118E28 / 0x80118E2C. The label is drawn at x - 105 and the value at x + 40.
+ *
+ * ROM: 0x8010A7A4 (300 bytes)
+ */
 #include "pp_rt.h"
 
 static void w2_colour(s32 c) { pp_call_v(0x800B74A0u, "i", "text_color_set", 1, pp_ai((u32)c)); }

@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : AnimateTach
- *   ROM addr : 0x800EF62C   size: 712 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800EF62C.c (byte-matched; lock src/blob/func_800EF62C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/hud/AnimateTach.c (see docs/058). */
+/*
+ * AnimateTach — blit callback of the rev meter.
+ *
+ * AnimID gives the player slot (bits 4..7) and the part (bits 0..3). Hidden when the slot is beyond the player count, the option 0x8015B25C is off, or
+ * the car is flagged or finished. It picks the texture for two players (0x80120D9C) or three or more (0x80120DAC), places the blit at the player's
+ * anchor (0x80115B68), and for part 1 crops its right edge to |engine value| * 1.35e-4 (at most 1) of its width, so the bar follows the revs.
+ *
+ * ROM: 0x800EF62C (712 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_AnimateTach(u32 blt);
 
-/* AnimateTach @ 0x800EF62C: mechanically ported by port.py */
 s32 pp_AnimateTach(u32 blt)
 {
     {

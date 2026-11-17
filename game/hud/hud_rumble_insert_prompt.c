@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : hud_rumble_insert_prompt
- *   ROM addr : 0x80106874   size: 712 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/registered-heads/seeds/hud_rumble_insert_prompt/group.c:hud_rumble_insert_prompt (attempt candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/hud/hud_rumble_insert_prompt.c. */
+/*
+ * hud_rumble_insert_prompt — shows the INSERT RUMBLE PAK message box for players without a pak.
+ *
+ * Measures the message (string table +904) with font 11, or font 12 when it is wider than the screen. For each player, in a running race
+ * (game state 0x200000) with the walker enabled and the player's pak byte (0x80144036 + 772 * port) zero, it creates a box around the player's
+ * anchor (once); otherwise it clears the box handle and its sound handles.
+ *
+ * ROM: 0x80106874 (712 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_hud_rumble_insert_prompt(s32 arg0);
 
-/* hud_rumble_insert_prompt @ 0x80106874: mechanically ported by port.py */
 s32 pp_hud_rumble_insert_prompt(s32 arg0)
 {
     {

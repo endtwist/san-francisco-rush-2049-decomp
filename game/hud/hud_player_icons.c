@@ -1,21 +1,13 @@
-/* wave-2 hand port (game/hud).
- *   function : particles_update   ROM addr : 0x800B7A40   size: 1464 bytes
- *   source   : hand-decompiled from the ROM disassembly. The inventory name is a guess:
- *              the src/game drafts (a generic particle integrator) describe a different
- *              function and fail on every real state (243-261 bytes differ).
- * Fix (harvest10 render, docs/080 sec 6): the per-player camera record was 0x80150B70 + p*184; the ROM
- *   computes p*152 (0x800B7B5C sll 2 / addu / sll 2 / subu / sll 3 = 19*8*p; the camera array stride 0x98,
- *   as battle_hud2.c and the generated track ports). Player >= 1 icons differed (3P/4P entry captures
- *   render_3p/render_4p particles_update_0..3: 176 bytes at 0x80154214.., player 1's icon record).
- * Per-frame task handler (arg = task record, unused; returns 1): for each of the
- * 0x80151AD0 players and each of 2 HUD icons (records of 52 bytes at 0x801541A8 +
- * player*104), lazily builds the icon's model (string_copy_format / scene_node_create /
- * model_data_load, scale 10.0 into the 68-byte model table at 0x8012E710), positions
- * it (mat3_scale, mat3_rotate_y, car_lights_render at the per-player screen anchor
- * from 0x80115E28 / 0x80394050 in mode 4) and, when 0x80146113 is set and the player
- * has not finished, draws its count (player_coin_count -> "%d" via fcvt_wrapper ->
- * state_utility twice: shadow + text). Wrapped in the 0x801461D0 queue lock and
- * render_helper(0) / render_helper(-1). */
+/*
+ * hud_player_icons — draws the two spinning coin icons and their counts for each player.
+ *
+ * For each of the 0x80151AD0 players, two icons: the first time it creates a scene node for the icon model, then scales and spins it (angle
+ * 0x80116178), places it at the player's HUD anchor and renders it. When the coin display is on (0x80146113) and the player is not
+ * finished it shows the node and prints the coin count (player_coin_count) twice, shadow first, otherwise hides it. Text is drawn under the
+ * 0x801461D0 lock with font 10 (one player) or 12.
+ *
+ * ROM: 0x800B7A40 (1464 bytes)
+ */
 #include "pp_rt.h"
 
 #define NPLAYERS 0x80151AD0u

@@ -1,10 +1,10 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : menu_transition
- *   ROM addr : 0x800CBE8C   size: 160 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/groups/menu_cc040_20261004/group.c (byte-matched; lock src/blob/groups/menu_cc040_20261004/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/menu_transition.c (see docs/058). */
+/*
+ * menu_transition — releases the image of a profile object.
+ *
+ * If the object's image pointer (+36) is set, takes the lock 0x80152770, frees the image and clears the pointer and field +76 of the object's slot; then frees the object's pak note image (+4) when it has one.
+ *
+ * ROM: 0x800CBE8C (160 bytes)
+ */
 #include "pp_rt.h"
 
 static u32 pp_heap_find(u32 arg0);
@@ -13,7 +13,7 @@ static void pp_heap_free(u32 address, s32 tag);
 static void pp_pak_note_image_free(u32 h);
 void pp_menu_transition(u32 h);
 
-static /* heap_find @ 0x80095F8C: mechanically ported by port.py */
+static
 u32 pp_heap_find(u32 arg0)
 {
     {
@@ -37,7 +37,7 @@ u32 pp_heap_find(u32 arg0)
     }
 }
 
-static /* heap_block_find @ 0x80095EF4: mechanically ported by port.py */
+static
 u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag)
 {
     {
@@ -69,7 +69,7 @@ u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag)
     }
 }
 
-static /* audio_reverb_update @ 0x80095FD8: mechanically ported by port.py */
+static
 void pp_heap_free(u32 address, s32 tag)
 {
     {
@@ -111,7 +111,7 @@ void pp_heap_free(u32 address, s32 tag)
     }
 }
 
-static /* AdjustSteer @ 0x800A25C0: mechanically ported by port.py */
+static
 void pp_pak_note_image_free(u32 h)
 {
     {
@@ -128,7 +128,6 @@ void pp_pak_note_image_free(u32 h)
     }
 }
 
-/* menu_transition @ 0x800CBE8C: mechanically ported by port.py */
 void pp_menu_transition(u32 h)
 {
     {

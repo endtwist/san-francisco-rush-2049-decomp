@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : FilterBadChars
- *   ROM addr : 0x800F084C   size: 200 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800F084C.c (byte-matched; lock src/blob/func_800F084C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/FilterBadChars.c (see docs/058). */
+/*
+ * FilterBadChars — checks an entered name against the list of disallowed words.
+ *
+ * Copies the 88-byte table of word pointers at 0x801149B4 to the stack and runs checkword on each entry until a null entry; returns the OR of the results
+ * (nonzero when any word matched).
+ *
+ * ROM: 0x800F084C (200 bytes)
+ */
 #include "pp_rt.h"
 
 u8 pp_FilterBadChars(s32 arg);
 
-/* FilterBadChars @ 0x800F084C: mechanically ported by port.py */
 u8 pp_FilterBadChars(s32 arg)
 {
     PP_FRAME(_fp, 88);

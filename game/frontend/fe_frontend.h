@@ -1,19 +1,13 @@
-/* ============================================================================
- * game/frontend — app-facing API (what Rush2049-Mac calls).
+/*
+ * fe_frontend — app-facing API of the front end.
  *
- * The front end runs the ROM's own state machine on the RDRAM mirror:
- *   fe_frontend_frame()  = 0x800FD464 (front-end frame function: state change
- *                          0x800CA3B4 + dispatcher 0x800FD238 + handlers),
- *   fe_frontend_draw()   = the screen-element walk of the UI frame driver
- *                          0x800A04C4 (element list 0x80140BF0, count
- *                          0x801613AC): each active element's draw callback
- *                          runs and its text-helper calls become FeUiCmd.
- * Only functions on the validated allowlist (fe_frontend.c) execute; every
- * other ROM call is a loud STUB through fe_ext.
+ * The front end runs the ROM's own state machine on the RDRAM mirror. fe_frontend_frame is 0x800FD464 (state change 0x800CA3B4, dispatcher 0x800FD238 and the state handlers);
+ * fe_frontend_draw walks the screen elements of the UI frame driver (element list 0x80140BF0, count 0x801613AC), runs each active element's draw callback and returns its text
+ * helper calls as FeUiCmd records. Only functions on the validated allowlist (fe_frontend.c) run; every other ROM call is a loud stub through fe_ext. The mirror starts from an emulator
+ * RDRAM snapshot of a menu screen.
  *
- * Boot is not decompiled yet: the mirror starts from an emulator RDRAM
- * snapshot of a menu screen (fixtures/NAME.bin.gz).
- * ==========================================================================*/
+ * ROM: none (C helper)
+ */
 #ifndef FE_FRONTEND_H
 #define FE_FRONTEND_H
 #include "fe_ram.h"

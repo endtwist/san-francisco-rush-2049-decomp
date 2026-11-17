@@ -1,18 +1,14 @@
-/* ============================================================================
- * MAIN MENU (game state 0x10) — ovl1 draw + item activity. T1 hand ports.
+/*
+ * fe_draw_main_menu — main-menu (game state 0x10) item activity and draw.
  *
- * Supersedes Rush2049-Mac/Sources/RushFrontend/fe_draw_main_menu.c (doc 037),
- * which emitted an approximate command list. Corrections found by this
- * differential port:
- *   - 0x800B4360 is sprintf(buf, fmt, ...) (it calls the libc vsprintf at
- *     0x80002CD0), not a textured quad: the "1 2 3 4" player-count boxes are
- *     the digits sprintf'd with "%d" (0x803B8CDC) and drawn centered;
- *   - the white item colour is set with set_text_rgba(0xE0,0xE0,0xE0,0xFF)
- *     (0x800B7360), not set_text_color(1);
- *   - player digits: colour 3 for j >= 0x803B6A6C, else 0x16 for the current
- *     player count (0x8014A108) unless the 0x803B6A68 lock flag is set (then 0);
- *   - title_pos_calc clamps with the ROM limits at 0x80123BD4/D8.
- * ==========================================================================*/
+ * fe_main_item_active_8038F744 (main_menu_item_active) reads the item byte table 0x803B65E4; item 7 also needs bit 0x100 of 0x80156944 and item 6 follows the byte at 0x801164A1.
+ * fe_draw_main_menu_803ADDA8 draws the menu: the items with their selection highlight, and the player-count digits, which are the player counts printed with "%d" (sprintf, not a
+ * textured quad) and drawn centred. The white item colour is set with set_text_rgba(0xE0, 0xE0, 0xE0, 0xFF); a player digit uses colour 3 at or beyond 0x803B6A6C, otherwise 0x16 for the current
+ * player count (0x8014A108) unless the lock flag 0x803B6A68 is set (then 0). Positions come from title_pos_calc.
+ *
+ * ROM: 0x8038F744 (88 bytes)  main_menu_item_active
+ * ROM: 0x803ADDA8  draw_main_menu
+ */
 #include "fe_native.h"
 
 #define UI_CTX 0x8017A4E0u

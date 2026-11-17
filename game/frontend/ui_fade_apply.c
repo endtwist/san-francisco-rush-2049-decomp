@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : ui_fade_apply
- *   ROM addr : 0x8008A38C   size: 88 bytes   image: game (0x80086A50)
- *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/func_8008A38C.c (byte-matched; lock src/blob/func_8008A38C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/ui_fade_apply.c (see docs/058). */
+/*
+ * ui_fade_apply — applies the screen fade value to the 2D palette.
+ *
+ * Stores arg0 into the alpha byte of the fade colour 0x8011EACC (clearing the image cache 0x8012E6D0 when it changed), sets the palette from it with
+ * ui_palette_set (mode 4) and sets 2D draw flag 0x20.
+ *
+ * ROM: 0x8008A38C (88 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_ui_fade_apply(u16 arg0);
 
-/* ui_fade_apply @ 0x8008A38C: mechanically ported by port.py */
 void pp_ui_fade_apply(u16 arg0)
 {
     {

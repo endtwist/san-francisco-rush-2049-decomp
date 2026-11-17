@@ -1,15 +1,14 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : ui_fill_rect
- *   ROM addr : 0x8008A46C   size: 472 bytes   image: game (0x80086A50)
- *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/groups/gfx_modes/rect.c (byte-matched; lock src/blob/groups/gfx_modes/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/ui_fill_rect.c (see docs/058). */
+/*
+ * ui_fill_rect — fills a rectangle with a colour, clipped to the clip rectangle.
+ *
+ * Clamps x0, y0, x1, y1 to the clip rectangle (0x8012E60C, 0x8012E668, 0x8012E610, 0x8012E674) and appends the fill commands for the given colour.
+ *
+ * ROM: 0x8008A46C (472 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_ui_fill_rect(s32 x0, s32 y0, s32 x1, s32 y1, u32 color);
 
-/* ui_fill_rect @ 0x8008A46C: mechanically ported by port.py */
 void pp_ui_fill_rect(s32 x0, s32 y0, s32 x1, s32 y1, u32 color)
 {
     {

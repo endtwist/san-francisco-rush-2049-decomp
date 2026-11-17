@@ -1,15 +1,14 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : prompt_box_mode_clear
- *   ROM addr : 0x800DD45C   size: 80 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/func_800DD45C.c (byte-matched; lock src/blob/func_800DD45C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/prompt_box_mode_clear.c (see docs/058). */
+/*
+ * prompt_box_mode_clear — clears the mode of a player's active prompt box.
+ *
+ * Of the two 44-byte slots of the player (0x80153FD8 + 88 * player) it takes the last one whose mode word (+20) is nonzero and sets that to 0.
+ *
+ * ROM: 0x800DD45C (80 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_prompt_box_mode_clear(s32 arg0);
 
-/* prompt_box_mode_clear @ 0x800DD45C: mechanically ported by port.py */
 void pp_prompt_box_mode_clear(s32 arg0)
 {
     {

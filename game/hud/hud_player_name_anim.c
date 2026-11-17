@@ -1,18 +1,12 @@
-/* OVERRIDE (hand decompilation) — wave2/loop.
- *   function : hud_player_name_anim   ROM addr 0x80106B3C   size 600 bytes
- *   source   : hand-corrected from cloud/work/registered-heads/seeds/hud_player_name_anim/group.c
- *              against the ROM disassembly (tools/port2/loop/mdis2.py hud_player_name_anim).
- *   fixes    : (1) the hide test compares the full masked word (flags & 0x400000)
- *              with the Hide byte — the draft truncated it to s8 first (always 0), so
- *              it never called Input_ApplyPadConfig when the bit was set; (2) the exit
- *              stores 3 to 0x80118E24 and 0 to 0x80118E20 (draft: both to E24);
- *              (3) the player count 0x80151AD0 is re-read after the font switch and
- *              after every text draw, as the ROM does.
- *   what     : blit callback: per player (0x8014A118 + i*0x4C -> slot 0x80144030 +
- *              b1*0x304, skipped when slot+6 != 0) draws one name string at the
- *              split-screen position table 0x80115FA8 (n*32 + i*8 - 0x20).
- *   IPA      : slot_state_setup (0x800B4200) takes its argument in $s2.
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
+/*
+ * hud_player_name_anim — blit callback that draws each player's name.
+ *
+ * For each player record (0x8014A118) whose pak slot (0x80144030 + 772 * port) is not flagged, draws one name string at the split-screen anchor
+ * table 0x80115FA8. It hides itself (UpdateBlit) while game state bit 0x400000 does not match its hide byte, re-reads the player count after each
+ * text draw, and ends with the text justify words set to 0 and 3.
+ *
+ * ROM: 0x80106B3C (600 bytes)
+ */
 #include "pp_rt.h"
 
 static void w2_lock_setup(s32 v)
@@ -24,7 +18,6 @@ static void w2_lock_setup(s32 v)
 
 s32 pp_hud_player_name_anim(u32 blt);
 
-/* hud_player_name_anim @ 0x80106B3C: hand decompiled (wave2/loop) */
 s32 pp_hud_player_name_anim(u32 blt)
 {
     PP_FRAME(_fp, 0x40);

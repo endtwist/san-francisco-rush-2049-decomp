@@ -1,14 +1,12 @@
-/* OVERRIDE (hand decompilation) — wave2/loop.
- *   function : results_screen_mode_set   ROM addr 0x800F1210   size 1816 bytes
- *   source   : written by hand from the ROM disassembly (tools/port2/loop/mdis2.py
- *              results_screen_mode_set); the draft candidates (src/blob/groups/func_800F2718_grp,
- *              cloud/work/frontier/dot_billboard_context_20261005) had the wrong
- *              case bodies (first switch cases 3-5, second switch 1-5 absent).
- *   IPA      : `mode` arrives in $s2 (tools/port2/loop/argmaps.txt); slot_state_setup
- *              (0x800B4200) takes its argument in $s2 and ghost_record_match in $fp
- *              (IPA maps in game/tests/oracle_loop/test/ipa_maps.txt).
- *   jump tables: 0x801245B8 (old mode 1..5), 0x801245CC (new mode 0..5).
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
+/*
+ * results_screen_mode_set — switches the post-race screen to a new mode.
+ *
+ * Does nothing when mode equals the current mode (0x80140B20). Otherwise it removes the looping blit (0x801148CC), tears down the old mode (modes 1 and 3 clear each player's sound handles at 0x80149418), stores the
+ * new mode and sets it up: 0 frees the results boxes, 1 and 3 create the per-player boxes, 2 and 4 build their panels (4 also runs ghost_record_match for each ghost), 5 prints the standings text
+ * (results_standings_text); it ends by creating a multi-blit from the table at 0x801148A8 and keeping its handle.
+ *
+ * ROM: 0x800F1210 (1816 bytes)
+ */
 #include "pp_rt.h"
 
 #define W2_CUR      0x80140B20u   /* current screen mode */

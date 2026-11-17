@@ -1,10 +1,11 @@
-/* External-call ABI — see fe_ext.h.
+/*
+ * fe_ext — signature table and dispatch of external front-end calls.
  *
- * Signature table: argument registers each core-gamecode callee consumes,
- * from its disassembly (tools/frontend/argscan.py read-before-write scan,
- * then checked by hand for the ones marked "verified"). Stack args are the
- * caller's outgoing words at sp+0x10..; only listed where the callee reads
- * them from its incoming frame. */
+ * fe_sigs lists, for each core-gamecode callee, which argument registers it reads (a0-a3, f12, f14) and, where it reads them, its stack arguments, so the call log can show only the
+ * arguments that matter. fe_ext hands a call to the installed fe_ext_handler, or reports a stub once per address when none is installed.
+ *
+ * ROM: none (C helper)
+ */
 #include "fe_ext.h"
 #include <stdio.h>
 

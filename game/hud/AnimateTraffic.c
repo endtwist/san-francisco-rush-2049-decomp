@@ -1,16 +1,18 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : AnimateTraffic
- *   ROM addr : 0x80108F40   size: 1320 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/frontier/dot_radar_traffic_20261005/candidate.c:AnimateTraffic (attempt candidate, NOT byte-matched; whole file)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/hud/AnimateTraffic.c. */
+/*
+ * AnimateTraffic — blit callback of the other-car markers.
+ *
+ * AnimID gives the viewing player (bits 8..11) and the tracked slot (bits 0..3). Hidden when the viewer is beyond the player count, in the debug state, with fewer
+ * than two players, with the option 0x80156CE8 off, when the viewer's car is finished, when the slot has no car in the game, or when a non-viewer car is not
+ * tracked (race_car_tracked). Otherwise it scales the marker from the blit width and places it for that viewer.
+ *
+ * ROM: 0x80108F40 (1320 bytes)
+ */
 #include "pp_rt.h"
 
 static s32 pp_Hidden(u32 blt, s32 hide);
 s32 pp_AnimateTraffic(u32 blt);
 
-static /* Hidden @ 0x00000000: mechanically ported by port.py */
+static
 s32 pp_Hidden(u32 blt, s32 hide)
 {
     {
@@ -23,7 +25,6 @@ s32 pp_Hidden(u32 blt, s32 hide)
     }
 }
 
-/* AnimateTraffic @ 0x80108F40: mechanically ported by port.py */
 s32 pp_AnimateTraffic(u32 blt)
 {
     PP_FRAME(_fp, 24);

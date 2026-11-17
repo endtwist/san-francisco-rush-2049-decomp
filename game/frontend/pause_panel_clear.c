@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : pause_panel_clear
- *   ROM addr : 0x800B4E68   size: 328 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/groups/codex_cleanup_a101/group.c (byte-matched; lock src/blob/groups/codex_cleanup_a101/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/pause_panel_clear.c (see docs/058). */
+/*
+ * pause_panel_clear — removes the pause panel's blits.
+ *
+ * Switches on the panel kind (0x801170FC). Kind 0 removes the panel blit (0x80117338) and runs profile_options_sync for each player with a profile; other kinds remove their blits (0x8011733C..0x80117348) and clear sounds
+ * (sound_handles_clear).
+ *
+ * ROM: 0x800B4E68 (328 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_pause_panel_clear(void);
 
-/* pause_panel_clear @ 0x800B4E68: mechanically ported by port.py */
 void pp_pause_panel_clear(void)
 {
     {

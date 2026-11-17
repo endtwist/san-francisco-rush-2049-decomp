@@ -1,14 +1,12 @@
-/* OVERRIDE (hand decompilation) — wave2/loop.
- *   function : pause_confirm_draw   ROM addr 0x8010B9C8   size 700 bytes
- *   source   : written by hand from the ROM disassembly (tools/port2/loop/mdis2.py
- *              pause_confirm_draw); the only candidate did not parse.
- *   what     : blit callback (template 0x8011730C): visible while gstate 0x801170FC
- *              >= 7; draws a centred heading (text table 0x8017A4E4 +0x360) at
- *              (0x80117280, 0x80117282 + 2*line height) and below it a two-choice
- *              selector (string table entries lhu(*0x8017A4EC+0x30) and +1), the
- *              chosen one (0x80117354) in colour 1, the other in colour 0x16.
- *   IPA      : slot_state_setup (0x800B4200) takes its argument in $s2.
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
+/*
+ * pause_confirm_draw — blit callback of the pause confirm panel.
+ *
+ * Visible only while the pause kind 0x801170FC is 7 or more (updating the blit's hide byte and UpdateBlit when that changes). Draws the heading
+ * (string table +0x360) centred at (0x80117280, 0x80117282 + two lines), and below it two choices, one a quarter width left of centre and one a
+ * quarter right, the selected one (0x80117354) in colour 1 and the other in colour 0x16.
+ *
+ * ROM: 0x8010B9C8 (700 bytes)
+ */
 #include "pp_rt.h"
 
 static void w2_lock_setup(s32 v)
@@ -29,7 +27,6 @@ static void w2_colour(s32 c) { pp_call_v(0x800B74A0u, "i", "text_color_set", 1, 
 
 s32 pp_pause_confirm_draw(u32 blt);
 
-/* pause_confirm_draw @ 0x8010B9C8: hand decompiled (wave2/loop) */
 s32 pp_pause_confirm_draw(u32 blt)
 {
     PP_FRAME(_fp, 0x98);

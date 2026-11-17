@@ -1,18 +1,13 @@
-/* ============================================================================
- * game/frontend — external-call ABI for decompiled ovl1 code.
+/*
+ * fe_ext — external-call ABI of the front-end ports.
  *
- * Every call a port makes to a function that is NOT (yet) ported natively
- * goes through fe_ext(addr, args): the ROM address of the callee plus the
- * o32 argument registers exactly as the MIPS caller set them up (a0-a3,
- * f12/f14, stack args at sp+0x10 in the virtual stack).
+ * Every call a port makes to a function that is not ported natively goes through fe_ext(addr, args): the callee's ROM address plus the o32 argument registers as the MIPS
+ * caller set them (a0-a3, f12/f14, stack arguments at sp+0x10 in the virtual stack). In the app fe_ext_handler is the platform's implementation of those services (text
+ * draw to the UI command list, sound, 3D object placement); unimplemented ones are stubs that print once. In the test harness the same handler is installed for both sides and
+ * every call is logged with the argument subset given by fe_sig.
  *
- *  - In the app, fe_ext_handler is the platform's implementation of those
- *    core-gamecode services (text draw -> UI command list, sfx, 3D object
- *    placement, ...). Unimplemented ones are STUBs that print once.
- *  - In the differential harness, the same handler is installed for both
- *    the ROM-code interpreter and the port, and every call is logged with
- *    the argument subset given by fe_sig(); the logs must match exactly.
- * ==========================================================================*/
+ * ROM: none (C helper)
+ */
 #ifndef FE_EXT_H
 #define FE_EXT_H
 #include "fe_ram.h"

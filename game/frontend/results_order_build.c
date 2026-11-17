@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : results_order_build
- *   ROM addr : 0x80105B74   size: 564 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_80105B74.c (byte-matched; lock src/blob/func_80105B74.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/results_order_build.c (see docs/058). */
+/*
+ * results_order_build — builds the finishing order of the players for the results screen.
+ *
+ * First formats each of the four cars' times into digits (time_to_digits, the race time for finished cars). Then fills the 6-entry order table 0x80142DB4 with -1 and orders the cars by place (byte +238 of the
+ * race records at 0x80152818): human players first at the end of the table, then the active remaining cars, from the last entry backwards.
+ *
+ * ROM: 0x80105B74 (564 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_results_order_build(s32 arg0);
 
-/* results_order_build @ 0x80105B74: mechanically ported by port.py */
 s32 pp_results_order_build(s32 arg0)
 {
     PP_FRAME(_fp, 16);

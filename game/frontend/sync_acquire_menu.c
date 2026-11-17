@@ -1,15 +1,14 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : sync_acquire_menu
- *   ROM addr : 0x8010FBB4   size: 44 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/sync_acquire_menu.c (byte-matched; lock src/blob/sync_acquire_menu.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/frontend/sync_acquire_menu.c (see docs/058). */
+/*
+ * sync_acquire_menu — takes the message-queue lock at 0x80152750.
+ *
+ * Calls osRecvMesg on the queue, blocking, and returns without releasing it.
+ *
+ * ROM: 0x8010FBB4 (44 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_sync_acquire_menu(void);
 
-/* sync_acquire_menu @ 0x8010FBB4: mechanically ported by port.py */
 void pp_sync_acquire_menu(void)
 {
     {

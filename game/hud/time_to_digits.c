@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : time_to_digits
- *   ROM addr : 0x800D2128   size: 816 bytes   image: game (0x80086A50)
- *   subsystem: race
- *   source   : SFRush2049-decomp/src/blob/func_800D2128.c (byte-matched; lock src/blob/func_800D2128.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/hud/time_to_digits.c (see docs/058). */
+/*
+ * time_to_digits — splits a number into decimal digits.
+ *
+ * Negative values count as 0. Format 99 gives three digits of the integer part (capped at 999), terminated by 0, and returns 3. Format 102 gives
+ * minutes (two digits), seconds (two digits) and hundredths (two digits) of a time in seconds, terminated by 0, and returns 6. Any other format returns 0.
+ *
+ * ROM: 0x800D2128 (816 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_time_to_digits(f32 value, u32 digits, u8 format);
 
-/* time_to_digits @ 0x800D2128: mechanically ported by port.py */
 s32 pp_time_to_digits(f32 value, u32 digits, u8 format)
 {
     {

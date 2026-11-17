@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : MBOX_FindTexture_Err
- *   ROM addr : 0x800B24EC   size: 364 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/func_800B24EC.c (byte-matched; lock src/blob/func_800B24EC.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/hud/MBOX_FindTexture_Err.c (see docs/058). */
+/*
+ * MBOX_FindTexture_Err — looks a texture name up in the loaded resource banks.
+ *
+ * Copies name to the stack and, for each loaded resource slot from lo to hi (clamped to the slot count byte 0x80140BDC), binary-searches that
+ * slot's name table (0x80151AE8, 8 bytes per slot) with bsearch. On a hit it stores (entry index | slot << 10) in the s16 at out and returns the
+ * entry (36 bytes each); on a miss it stores 0 and returns 0. err only selects an error report that does nothing here.
+ *
+ * ROM: 0x800B24EC (364 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_MBOX_FindTexture_Err(u32 name, u32 out, s8 lo, s8 hi, s32 err);
 
-/* MBOX_FindTexture_Err @ 0x800B24EC: mechanically ported by port.py */
 u32 pp_MBOX_FindTexture_Err(u32 name, u32 out, s8 lo, s8 hi, s32 err)
 {
     PP_FRAME(_fp, 40);

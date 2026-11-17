@@ -1,15 +1,15 @@
-/* wave-2 ui (docs/040 A.2/B.4 behavioural identity; game/tests/oracle_ui/STATUS.md)
- *   function : options_screen_draw
- *   ROM addr : 0x8010AEAC   size: 1652 bytes   image: game
- *   source   : tools/port2/ui/wrap/options_screen_draw.c : options_screen_draw (attempt, slice)
- *   oracle   : PASS 8/8 differentials on game/tests/oracle_ui/test/cases.txt
- * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
- * hand override in game/frontend/). Do not edit: fix the override. */
+/*
+ * options_screen_draw — draw callback of the options screen.
+ *
+ * In list mode (0x80116D0C == 1) it only draws the HUD options list. Otherwise it draws, with font 13 under the text lock, the title and the visible rows with options_row_draw, the CONTROLLER n REMOVED
+ * warning and the fade.
+ *
+ * ROM: 0x8010AEAC (1652 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_options_screen_draw(u32 state);
 
-/* options_screen_draw @ 0x8010AEAC: mechanically ported by port.py */
 s32 pp_options_screen_draw(u32 state)
 {
     PP_FRAME(_fp, 128);
