@@ -1,3 +1,0 @@
-# Hand-written direct oracle cases, appended to cases.txt by tools/port/discover.py.
-# direct NAME DUMP ARG...   (ints, f:<float>, d:<double>, *ADDR = word at ADDR)
-# Use for functions no real context reaches (UNTESTED); prefer real contexts.

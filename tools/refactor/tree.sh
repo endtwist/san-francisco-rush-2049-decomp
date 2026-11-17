@@ -8,7 +8,7 @@
 # Sets: GC (absolute path of the tree), GC_TREE_NAME (its basename), and exports GC_TREE=$GC so every tool
 #       this one starts (python3 tools/port/*.py, make -C $GC/runtime ...) sees the same tree.
 # gc_tree_default DIR: the default build dir of a tool: DIR-<tree name> (DIR-game for game/), so a scratch copy
-#       builds side by side with game/ and no default dir is shared with the old gamecore/ builds.
+#       builds side by side with game/.
 GC_TREE=${GC_TREE:-game}
 case "$GC_TREE" in /*) GC="$GC_TREE";; *) GC="$ROOT/$GC_TREE";; esac
 if [ ! -f "$GC/runtime/pp_rt.h" ]; then
@@ -30,8 +30,7 @@ GC_TREE="$GC"; export GC_TREE
 gc_tree_default() { echo "$1-$GC_TREE_NAME"; }
 # gc_tree_claim DIR: a build dir holds the objects of ONE tree. Make only compares timestamps, so objects of
 #       another tree in the same dir would be linked as they are: refuse that (exit 2). Records $GC in
-#       DIR/.gc_tree on first use. (A dir recorded for the old gamecore/ tree, or holding a build with no record,
-#       belongs to no tree now: use a new one.)
+#       DIR/.gc_tree on first use. (A build dir with no record belongs to no tree: use a new one.)
 gc_tree_claim() {
   mkdir -p "$1"
   if [ -f "$1/.gc_tree" ]; then _t=$(cat "$1/.gc_tree")

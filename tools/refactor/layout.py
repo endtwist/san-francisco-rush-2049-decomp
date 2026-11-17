@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """tools/refactor/layout.py — where a file of the porting-era layout lives in a given tree (docs/133).
 
-A game tree is either in the porting-era layout (gamecore/ at reference-v1: ported/, wave2/) or in the
+The porting-era layout (ported/, wave2/) is gone; game/ is in the
 subsystem layout of phase 1 step 1 (runtime/, tests/, one directory per subsystem). The repo tools that know
 the old paths (tools/port, tools/coverage, tools/refactor ...) ask this module instead of joining the old path,
 so the same tool works on both:
@@ -15,7 +15,7 @@ so the same tool works on both:
   layout.is_new(tree)                        -> True in the subsystem layout
 
 Shell:  tools/refactor/layout.py path TREE OLD   |   glob TREE PATTERN   |   old TREE NEW   |   is-new TREE
-The map is tools/refactor/layout_map.tsv (tree-relative, the same for gamecore/ and game/).
+The map is tools/refactor/layout_map.tsv (tree-relative: an old path and the game/ path of the same file; the key for old docs, docs/138).
 """
 import fnmatch, glob as _glob, os, sys
 

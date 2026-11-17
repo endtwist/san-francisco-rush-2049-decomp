@@ -27,12 +27,6 @@ track0*.raw
 /harness
 *.gcfx
 *.gcfx.gz
-gamecore/**/fixtures/*.bin
-gamecore/**/fixtures/*.bin.gz
-gamecore/**/test/fixtures/
-gamecore/ported/coverage/*/fixtures/
-gamecore/ported/test/*.bin
-gamecore/ported/test/*.bin.gz
 # game/: the same data rules. Its untracked fixtures are real files, or links to them
 # (tools/refactor/rehome_data.py; docs/138)
 game/**/fixtures/*.bin
@@ -65,6 +59,7 @@ dc-versions/**/*.jpeg
 # Build outputs and caches
 .build/
 .gamecore/
+.gamecore-*/
 **/.build/
 **/__pycache__/
 *.pyc

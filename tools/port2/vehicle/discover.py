@@ -247,8 +247,6 @@ def main():
     for n, v in ctx.items():
         if not v['fixture'] + v['m64ctl'] + v['w2']:
             print('  no context:', n)
-    # emulator entry captures (tools/port2/vehicle/emu) go last
-    subprocess.check_call([sys.executable, '-B', os.path.join(HERE, 'entries.py')])
 
 
 if __name__ == '__main__':

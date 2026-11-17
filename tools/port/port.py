@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""port.py — mechanical IDO-C89 -> gamecore host-C transform.
+"""port.py — mechanical IDO-C89 -> game host-C transform.
 
 Productionized from tools/plan/port_proto/tools/port.py (docs/058). The
 generator version (GEN_VERSION) is stamped into every generated file; bump
@@ -1308,7 +1308,7 @@ def port(src_path, out_path, only=None, scratch=None, extern_direct=(), header=N
         tr.cur_fn = f['name'] if rom_refs(f['name']) else None
         sig, body = fe.emit()
         if f['name'] in extern_direct:
-            protos.append(sig + ';   /* extern: override in gamecore/ported/overrides/ */')
+            protos.append(sig + ';   /* extern: defined in another game/ file */')
             continue
         static = 'static ' if (f.get('storageClass') == 'static' or (only and f['name'] not in only)) else ''
         protos.append(static + sig + ';')

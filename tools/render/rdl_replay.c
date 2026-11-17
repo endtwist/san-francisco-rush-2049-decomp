@@ -9,8 +9,8 @@
  * which builds the view's camera/matrices, runs the scenery mask 0x8009EBC0 and
  * walks the scene tree through 0x8009DD88 (scene walker) -> 0x8009C8F0
  * (track_geometry_process: distance cull, LOD select incl. child nodes, DL
- * emission). All three are oracle-validated C ports (gamecore/ported/gen,
- * gamecore/wave2/loop/gen); this tool links the PRODUCTION ported library
+ * emission). All three are oracle-validated C ports (game/runtime, game/render,
+ * game/tests/oracle_loop); this tool links the PRODUCTION ported library
  * (unported callee = loud stub, never ROM code).
  *
  * On a private copy of the dump's RDRAM it re-runs that per-view loop into a

@@ -1,3 +1,0 @@
-# batch 15 lane G2 (docs/112): generated lines (brgen / killgen): a real context + 1-2 recorded word edits applied to ROM and port; ROM ran clean, port agrees
-capture buffer_swap ${ROOT}/gamecore/objects/fixtures/rdram_r3_full.bin.gz 800B1F30 1 1 patch=w:80152AC4:FFFFFFFF  # b15g2 brgen poison: ROM outcome(s) 8009253C:t
-capture time_result_display ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz 800DABDC 1 0 patch=w:8017A6A0:80218AA0  # b15g2 brgen read2: ROM outcome(s) 800DA270:f

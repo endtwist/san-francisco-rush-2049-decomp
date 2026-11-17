@@ -1,5 +1,5 @@
 # tools/port/data/regcheck_allow.txt — signature disagreements the registry check
-# (tools/port/regcheck.py, `make -C gamecore/ported regcheck`, docs/071 sec. 4)
+# (tools/port/regcheck.py, `make -C game/runtime regcheck`, docs/071 sec. 4)
 # tolerates. Format:  KIND 0xADDR [CALLER-FILE.c] # reason
 #   CALLSIG  a call site's PPArg signature differs from the dispatch target's
 #   CALLRET  a call site reads a return value of another class than the port returns

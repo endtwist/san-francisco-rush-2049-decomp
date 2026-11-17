@@ -49,7 +49,7 @@ def die(msg, rc=2):
 # ---------------------------------------------------------------- trees ------------------------------------
 def shadow_root(tmp, tree_name, src_tree):
     """a stand-in repo root: every top-level entry of the repo symlinked, except the tree, which is src_tree
-    (so <tree>/../tools/port/merge.py and the tree's other ../ paths resolve)."""
+    (so the tree's ../ paths into tools/ resolve)."""
     os.makedirs(tmp, exist_ok=True)
     for e in os.listdir(ROOT):
         if e in ('.git', tree_name):

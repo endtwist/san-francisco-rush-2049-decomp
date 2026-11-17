@@ -668,7 +668,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--tree', default=os.path.join(rtree.REPO, 'game'))
     ap.add_argument('--set', default='prod', choices=['prod', 'all'])
-    ap.add_argument('--manifest', help='tools/port/merge.py manifest.tsv (default: run merge.py)')
+    ap.add_argument('--manifest', help='production manifest (default game/runtime/manifest.tsv)')
     ap.add_argument('--out', required=True)
     ap.add_argument('--jobs', type=int, default=max(1, (os.cpu_count() or 4) - 2))
     ap.add_argument('--files', nargs='*')

@@ -149,12 +149,3 @@ def livein(addr, size):
                 work.append(j)
     return sorted(live)
 
-
-if __name__ == '__main__':
-    import sys
-    sys.path.insert(0, HERE)
-    import gen as G
-    for f in G.worklist():
-        if len(sys.argv) > 1 and f['name'] not in sys.argv[1:]:
-            continue
-        print('%-28s %s' % (f['name'], ','.join(livein(f['addr'], f['size']))))

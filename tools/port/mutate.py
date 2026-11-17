@@ -3,7 +3,7 @@
 apply small source mutations to its C (one at a time), relink the oracle with
 the mutant in place of the real object, rerun that function's cases, count
 killed mutants. Adapted from tools/plan/port_proto/tools/mutate.py to the
-gamecore/ported layout. Build the oracle first (game/tests/oracle/test.sh).
+game/tests/oracle layout. Build the oracle first (game/tests/oracle/test.sh).
 
   mutate.py [--per N] NAME [NAME ...]     -> $GC_BUILD_DIR/ported/mutation.json
 A surviving mutant on a line the oracle inputs execute means the cases do not

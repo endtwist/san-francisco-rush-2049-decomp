@@ -1,3 +1,0 @@
-# gamecore/wave2/vehicle/known_failures.txt — oracle FAILs that do not gate
-# test.sh: NAME reason. Currently empty: every registered port passes; functions
-# without a validated body are not registered (see STATUS.md).

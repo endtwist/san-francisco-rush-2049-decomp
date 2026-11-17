@@ -28,7 +28,7 @@ How a row is decided (mechanical, regenerate with `python3 tools/port/replaced.p
               REPLACED by that boot file (the replacement), gate GATE[file]. Checked first: it beats every other
               claim on the address (tools/coverage/reachmap.py).
   -           none of the above: stays not done (reason column says why).
-A mention inside a game port (gamecore/wave2/*, game/frontend/*) is a CALL, not a replacement, and does not
+A mention inside a game port (game/tests/oracle_*, game/frontend/*) is a CALL, not a replacement, and does not
 count. The gate link is per file (the gate runs the file), not per line.
 
 Output: tools/port/data/replaced.tsv  (image, addr, name, status, replacement, gate, reason)

@@ -1,5 +1,0 @@
-# coverage/1 IPA argument maps (same format as tools/port/data/argmaps.txt; applied to
-# coverage/1 case lines only). Each one read from the ROM entry code (tools/port/mdis.py).
-# func_8008B640: -O3 group internal of physics_velocity_integrate_a; reads idx=a0,
-#   x/y/z=f12/f14/f16, nx/ny/nz=f20/f22/f24 (not o32: o32 would put floats after an int in a1-a3/stack)
-func_8008B640 args=a0,f12,f14,f16,f20,f22,f24

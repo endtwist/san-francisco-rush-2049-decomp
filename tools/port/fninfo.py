@@ -11,7 +11,7 @@ code has non-stack stores or calls (return-only evidence rule, docs/059), and
 Sources (first wins): game/tests/oracle/manifest.json (wave 1),
 tools/port/data/functable.json (game image), tools/port2/triage.json (wave 2,
 includes the static MusyX image), then the ROM range each wave-2 port header
-states (`function : NAME  ROM addr [:] 0x...  size[:] N`, gamecore/wave2/<b>/{gen,overrides}/*.c,
+states (`function : NAME  ROM addr [:] 0x...  size[:] N`, the batch ports (game/<sub>/*.c, listed in game/tests/oracle_<b>/sources.mk),
 written by the port2 generators from the ROM disassembly): the MusyX voice engine
 (0x80012D18, 0x80020A04, 0x80021150 ...) is in none of the first three. Without a size
 the harvest capture (tools/harvest/capture.py) cannot arm a guided capture (docs/080).

@@ -84,7 +84,7 @@ _PROD = None
 
 
 def prod_registry():
-    """{addr: (part, name)} of registry_prod.c (tools/port/merge.py manifest), as reachmap.py reads it"""
+    """{addr: (part, name)} of registry_prod.c (game/runtime/manifest.tsv), as reachmap.py reads it"""
     global _PROD
     if _PROD is None:
         sys.path.insert(0, HERE)

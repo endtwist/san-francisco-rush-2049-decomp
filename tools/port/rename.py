@@ -17,7 +17,7 @@ For every row SYMBOL -> NAME of the part (only `wave1` is implemented; wave-2 ro
 are recorded in names.tsv and wait for their batch's regen, see docs/059 sec. 14):
   - the port source gen/<sub>/SYMBOL.c -> gen/<sub>/NAME.c (names.canon: pp_<s>,
     pp_info_<s>, pp_thunk_<s>, the registry name string, comments); an override
-    gamecore/ported/overrides/SYMBOL.c likewise;
+    the override of SYMBOL likewise (game/<sub>/NAME.c);
   - functable.json: key NAME, `symbol` = SYMBOL (gen_all.py ports the decomp
     symbol and emits it under NAME);
   - gen/registry.c, gen/sources.mk, gen/manifest.json, fninfo.tsv;

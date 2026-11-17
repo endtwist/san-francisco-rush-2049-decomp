@@ -5,7 +5,7 @@ Every shipped manifest entry that lands in a code image (kinds data / ipl3 with 
 against the project's function inventory, NOT against file names:
   * tools/plan/inventory/functions.csv   addr .. end of every inventoried function
   * tools/port/data/fninfo.tsv           addr + size
-  * every port entry point registered in gamecore (PPPortInfo rows `{ "name", 0xADDRu, ...` and
+  * every port entry point registered in game/ (PPPortInfo rows `{ "name", 0xADDRu, ...` and
     wave-2 override files func_XXXXXXXX.c): at least the entry instruction (4 bytes), the full
     extent when one of the two tables above has it
 A shipped byte inside any of these ranges is a FAIL (the batch-9 folder shipped func_8002C5E0, 28

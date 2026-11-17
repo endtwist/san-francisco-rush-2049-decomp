@@ -33,7 +33,7 @@ BOOT_ROM, BOOT_VRAM = 0x1000, 0x80000400          # IPL3: cartridge 0x1000 -> 0x
 GAME_ROM = 0xB0CB10                                # main 0x80002238: inflate_rom(0xB0CB10, 0x80086A50)
 
 # Section maps. Sources: splat.us.yaml (boot code ends at ROM 0x283D0 = 0x800277D0),
-# the GSM asm islands (disassembly; docs/034, gamecore/wave2/musyx/overrides/func_8002*.c),
+# the GSM asm islands (disassembly; docs/034, game/audio/musyx/func_8002*.c),
 # the OSTask fields the game writes (ucode addresses: musyx func_80011910, gfx task
 # builder), tools/census/build_rom_map.py; game image: main 0x80002238 invalidates
 # I-cache 0x80086A50..0x8010FD80 and D-cache 0x8010FD80..0x801249F0, then bzero

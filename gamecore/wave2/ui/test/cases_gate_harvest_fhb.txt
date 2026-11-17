@@ -1,7 +1,0 @@
-# final pass lane H (docs/117): brgen lines (real contexts, one or two recorded word edits; ROM ran cleanly, port agrees, a new ROM outcome)
-entry save_write_data ${W2CAP}/stunt2/save_write_data_0.bin.gz ${W2CAP}/stunt2/save_write_data_0.regs patch=w:80154FD8:56  # fh brgen equal: ROM outcome(s) 800AF1D8:f
-entry track_render_process ${W2CAP}/dense/track_render_process_7.bin.gz ${W2CAP}/dense/track_render_process_7.regs patch=b:80144940:80,b:80144033:80  # fh brgen pair: ROM outcome(s) 800A385C:f, 800A393C:f, 800A3948:f, 800A3954:f, 800A3960:f
-entry track_render_process ${W2CAP}/battle/track_render_process_2.bin.gz ${W2CAP}/battle/track_render_process_2.regs patch=b:8014433E:80,b:80144947:80  # fh brgen pair: ROM outcome(s) 800A38BC:f, 800A38D0:t
-entry track_render_process ${W2CAP}/battle/track_render_process_2.bin.gz ${W2CAP}/battle/track_render_process_2.regs patch=b:80144943:80  # fh brgen read: ROM outcome(s) 800A38E0:f
-entry explosion_effect ${W2CAP}/stunt/explosion_effect_0.bin.gz ${W2CAP}/stunt/explosion_effect_0.regs patch=b:801613AA:80,w:80149B28:BF800000  # fh brgen pair: ROM outcome(s) 800EFA80:f, 800EFD58:f
-entry explosion_effect ${W2CAP}/effect/explosion_effect_2.bin.gz ${W2CAP}/effect/explosion_effect_2.regs patch=h:80151AD0:8001,w:80149780:80000006  # fh brgen pair: ROM outcome(s) 800EF9F0:t

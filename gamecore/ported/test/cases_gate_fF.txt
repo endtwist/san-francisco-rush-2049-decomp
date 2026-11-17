@@ -1,4 +1,0 @@
-direct func_800F43B8 ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz patch=b:801543D4:FF  # fF killgen read: kills ' + ' -> ' - ' line 21
-direct func_800F43B8 ${ROOT}/gamecore/frontend/fixtures/players.bin.gz patch=b:801543D4:FF  # fF killgen read: kills ' + ' -> ' - ' line 21
-direct func_800F43B8 ${ROOT}/gamecore/battle/fixtures/battle_k1.bin.gz patch=b:80154451:80,b:80142760:80  # fF killgen pair: kills 'pp_ld_u8(' -> 'pp_ld_s8(' line 52
-direct func_800F43B8 ${ROOT}/gamecore/frontend/fixtures/players.bin.gz patch=b:80154451:80,b:80142760:80  # fF killgen pair: kills 'pp_ld_u8(' -> 'pp_ld_s8(' line 52

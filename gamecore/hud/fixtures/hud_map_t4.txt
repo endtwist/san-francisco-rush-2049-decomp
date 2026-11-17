@@ -1,5 +1,0 @@
-source /tmp/m64ctl/rdram_T4.bin
-obj 0x801475D0
-tex 0x80385118
-W 64
-points 976

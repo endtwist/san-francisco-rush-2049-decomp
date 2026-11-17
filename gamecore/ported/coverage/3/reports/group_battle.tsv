@@ -1,5 +1,0 @@
-name	subsystem	verdict_before	verdict	diffs	invalid	cases_std	cases_real	cases_direct	cases_perturbed	cases_ipa_direct	cases_pregs	cases_synth	lines_before	lines_after	coverable	mutants	killed	kill_rate	survivors	weak	note
-battle_mode_setup	battle	PASS	PASS	24/24	0	16	8	0	0	0	0	0	27	27	27	12	9	75%	line 34: ' + ' -> ' - ': SURVIVED | line 29: ' + ' -> ' - ': SURVIVED | line 23: ' + ' -> ' - ': SURVIVED		
-entity_flag_check	battle	UNTESTED	PASS	1/1	0	0	0	0	0	0	0	1	0	12	12	12	12	100%			
-func_8010C7F4	battle	PASS	PASS	3/3	0	2	1	0	0	0	0	0	18	18	32	12	3	25%	line 41: ' * ' -> ' + ': SURVIVED | line 42: ' * ' -> ' + ': SURVIVED | line 22: ' * ' -> ' + ': SURVIVED | line 19: ' * ' -> ' + ': SURVIVED | line 42: ' * ' -> ' + ': SURVIVED | line 19: ' * ' -> ' + ': SURVIVED | line 19: ' + ' -> ' - ': SURVIVED | line 19: ' * ' -> ' + ': SURVIVED | line 22: ' + ' -> ' - ': SURVIVED	kill<50%	
-player_flag_clear_process	battle	UNTESTED	PASS	4/4	0	0	0	4	0	0	0	0	0	6	6	5	3	60%	line 17: 'pp_ai((u32)(1))' -> 'pp_ai((u32)(2))': SURVIVED | line 17: 'pp_ai((u32)(0))' -> 'pp_ai((u32)(1))': SURVIVED		

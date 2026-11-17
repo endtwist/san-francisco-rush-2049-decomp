@@ -23,7 +23,7 @@ MusyX audio task and the reference block the forwarded HLE plugin writes; compar
 
 ## native/ — the decompiled engine, headless (docs/063 sec. 8)
 
-- `native/build.sh`: production library (`gamecore/ported make lib`) + any musyx batch port
+- `native/build.sh`: production library (`game/runtime make lib`) + any musyx batch port
   production lacks (`gen_table.py`, every musyx call counted) + `game/audio`.
 - `native/native DUMP FRAMES OUTDIR [ROM]`: runs `gc_audio_vi_tick` per VI frame from a real
   RDRAM dump; writes `native48.wav` (48 kHz, the app path), `native22.wav` (N64 rate), `sfd.bin`

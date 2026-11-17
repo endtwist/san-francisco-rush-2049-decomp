@@ -1,5 +1,0 @@
-# final pass lane H (docs/117): brgen lines (real contexts, one or two recorded word edits; ROM ran cleanly, port agrees, a new ROM outcome)
-entry func_80108F40 ${ROOT}/dumps/harvest10/core13f/core13f_bmfw/cap/func_80108F40_0.bin.gz ${ROOT}/dumps/harvest10/core13f/core13f_bmfw/cap/func_80108F40_0.regs patch=h:80146D24:8010  # fh brgen read: ROM outcome(s) 80109414:f
-entry func_80108F40 ${ROOT}/dumps/harvest10/core13f/core13f_bmfw/cap/func_80108F40_0.bin.gz ${ROOT}/dumps/harvest10/core13f/core13f_bmfw/cap/func_80108F40_0.regs patch=b:8014AA1C:82,w:80152858:BF800000  # fh brgen pair: ROM outcome(s) 801093CC:t
-entry func_80108F40 ${ROOT}/dumps/harvest10/misc/misc_r2_circuit/cap/func_80108F40_4.bin.gz ${ROOT}/dumps/harvest10/misc/misc_r2_circuit/cap/func_80108F40_4.regs patch=h:801543CA:86,h:80151AD0:8001  # fh brgen pair: ROM outcome(s) 80108FE0:t
-entry func_80108F40 ${ROOT}/dumps/harvest10/core13f/core13f_bmfw/cap/func_80108F40_0.bin.gz ${ROOT}/dumps/harvest10/core13f/core13f_bmfw/cap/func_80108F40_0.regs patch=w:801174B4:FFFFFFFF  # fh brgen read2: ROM outcome(s) 80108FB4:t

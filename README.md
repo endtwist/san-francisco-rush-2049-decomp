@@ -11,15 +11,12 @@ The repository includes the game data extracted from the cartridge (textures, mo
 game's data files), so you don't need a ROM to build or play. It does not include the ROM itself or any
 of the original compiled code.
 
-## Two versions
+## The code
 
-- `gamecore/` is the reference version: a faithful port that behaves exactly like the original. It is
-  frozen at the git tag `reference-v1` and only changes to fix bugs.
-- `game/` is the updated version. It starts as a copy of the reference and is being rewritten for
-  readability, with named data structures instead of raw memory addresses. Later it will support up to
-  16 players and online play.
-
-The apps build the reference version by default. Set `GC_TREE=game` to build the updated one.
+`game/` is the decompilation of the original game: C that behaves exactly like the cartridge code, one
+directory per part of the game (physics, race, track, audio, render, frontend and so on). It is being
+rewritten for readability, with named data structures instead of raw memory addresses, without changing
+what the game does.
 
 ## Building
 
@@ -97,8 +94,7 @@ them) were used to make sure each function was tested thoroughly.
 
 | Path | Contents |
 |---|---|
-| `gamecore/` | The reference decompilation, one directory per part of the game (physics, race, track, audio, render, frontend and so on). |
-| `game/` | The updated version, in progress. |
+| `game/` | The decompilation, one directory per part of the game (physics, race, track, audio, render, frontend and so on), with its tests under `game/tests/`. |
 | `Rush2049-Mac/` | The macOS app (Swift, Metal). `Resources/` holds the game data both apps read. |
 | `Rush2049-Win/` | The Windows app (C, SDL2, OpenGL). |
 | `online/` | The lobby server for online play (TypeScript), not yet in use. |
@@ -109,7 +105,7 @@ them) were used to make sure each function was tested thoroughly.
 ## Running the tests
 
 ```sh
-gamecore/run_all.sh -j 5
+game/run_all.sh -j 5
 ```
 
 This runs every test suite, five at a time. Some tests compare against memory snapshots captured from an
@@ -117,7 +113,7 @@ emulator. Those snapshots aren't in the repository, so without them those tests 
 
 ## Credits and legal
 
-Much of the matched C in `gamecore/ported` was translated from SFRush2049-decomp, a separate
+Much of the matched C in `game/` was translated from SFRush2049-decomp, a separate
 byte-matching decompilation of the game.
 
 This project is not affiliated with Midway, Atari Games or any other rights holder. San Francisco Rush

@@ -347,27 +347,6 @@
 "src": "game/physics/func_800DED78.c",
 "src_sha": "a3dc788a1fd0e22b533a42df3b98ae2d1095d8ea2076d19051b35b0b617af907"
 },
-"func_800DFBA0": {
-"code_lines": 108,
-"equivalent": 4,
-"executed_lines": 79,
-"killed": 1,
-"log": [
-"'0x1.0000000000000p+1f' -> '(0x1.0000000000000p+1f * 1.0001f)' line 87: killed",
-"' + ' -> ' - ' line 145: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 120: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 111: SURVIVED",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 54: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 146: EQUIVALENT (identical object)",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 60: SURVIVED",
-"' < ' -> ' <= ' line 109: SURVIVED"
-],
-"mutants": 4,
-"sites_executed": 159,
-"sites_total": 229,
-"src": "gamecore/wave2/ui/unvalidated/func_800DFBA0.c",
-"src_sha": "1e71e43dd2c74557acf6b4a247809fc1bba0256833d7d950572e64b17e9b60b9"
-},
 "func_800E7038": {
 "code_lines": 33,
 "equivalent": 0,
@@ -617,27 +596,6 @@
 "sites_total": 359,
 "src": "game/input/mode_select_handler.c",
 "src_sha": "c45835584011b7b9cf619810f60fa07483b50c3e1e19b9fd4ddc17119d05020f"
-},
-"mode_select_input": {
-"code_lines": 15,
-"equivalent": 2,
-"executed_lines": 15,
-"killed": 5,
-"log": [
-"' != ' -> ' == ' line 21: killed",
-"' + ' -> ' - ' line 19: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 23: killed",
-"' + ' -> ' - ' line 24: EQUIVALENT (identical object)",
-"' != ' -> ' == ' line 17: killed",
-"' + ' -> ' - ' line 18: killed",
-"' + ' -> ' - ' line 21: SURVIVED",
-"' + 0)' -> ' + 4)' line 19: killed"
-],
-"mutants": 6,
-"sites_executed": 12,
-"sites_total": 17,
-"src": "gamecore/wave2/ui/unvalidated/mode_select_input.c",
-"src_sha": "ac57247bbdfc61c3237ea765203bd3fc1a08d31851d8796ffda9584275304913"
 },
 "object_bytes_sum_global": {
 "code_lines": 9,

@@ -713,7 +713,7 @@ def main():
     ap.add_argument('--tree', default=os.path.join(rtree.REPO, 'game'))
     ap.add_argument('--accesses', help='scan.py output (default: run scan.py into --work)')
     ap.add_argument('--defines', help='defines.py output (default: run defines.py into --work)')
-    ap.add_argument('--manifest', help='merge.py manifest.tsv for scan.py')
+    ap.add_argument('--manifest', help='production manifest for scan.py')
     ap.add_argument('--work', default=os.path.join(os.environ.get('TMPDIR', '/tmp'), 'refactor-work'))
     ap.add_argument('--outdir', default=DATA)
     ap.add_argument('--map', default=os.path.join(HERE, 'state_map.tsv'))

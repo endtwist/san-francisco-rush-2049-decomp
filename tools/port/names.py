@@ -1,7 +1,7 @@
 """tools/port/names.py — evidence names of registry entries (tools/port/data/names.tsv).
 
 The decomp's symbol names are evidence for function boundaries only; names.tsv
-renames a registry entry to what the ROM code does. Shared by gen_all.py (emit a
+renames a registry entry to what the ROM code does. Used by port.py (emit a
 wave-1 port under its evidence name) and rename.py (one-shot migration of every
 derived file).
 

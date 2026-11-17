@@ -33,7 +33,7 @@ Production dispatch (batch 12, docs/085): when $GCB/ported/dispatch.tsv (make re
       row gets `dispatch` = running (the registry_prod.c entry that runs) | shadowed:<hand>
       (a hand adapter at the same address runs instead: its level is NOT evidence for the code
       that runs; tools/coverage/reachmap.py credits only the running implementation) |
-      not-in-production (merge.py kept it out). The level columns are unchanged (report only).
+      not-in-production (the production registry leaves it out). The level columns are unchanged (report only).
 HWONLY (owner decision 2026-11-11, docs/056 sec. 9; batch 12 integration, docs/070): ROM branch outcomes listed in
       tools/port/data/hwonly.tsv (tools/port/hwonly.py: compiler trap-check outcomes PROVEN never to run (constant divisor,
       dominating guard or value range; data-dependent checks are not excluded), PI/SI/SP/AI DMA-busy / error status,
