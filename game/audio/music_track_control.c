@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : music_track_control
- *   ROM addr : 0x80095528   size: 404 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/music_track_control.c (byte-matched; lock src/blob/music_track_control.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/music_track_control.c (see docs/058). */
+/*
+ * music_track_control — sets the music and/or effects master volume.
+ *
+ * Takes a volume in 0..1, a channel and two flags. With the first flag set it
+ * calls sndMasterVolume with value * 127 * the float at 0x80123A6C (music
+ * group); with the second it calls it with value * 127 (effects group). Both
+ * are cast to a byte.
+ *
+ * ROM: 0x80095528 (404 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_music_track_control(f32 value, u16 channel, s32 first, s32 second);
 
-/* music_track_control @ 0x80095528: mechanically ported by port.py */
 void pp_music_track_control(f32 value, u16 channel, s32 first, s32 second)
 {
     {

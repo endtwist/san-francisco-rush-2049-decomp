@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : music_fade
- *   ROM addr : 0x800BE9A0   size: 72 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/music_fade.c (byte-matched; lock src/blob/music_fade.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/music_fade.c (see docs/058). */
+/*
+ * music_fade — draws a text string shortened to a maximum pixel width.
+ *
+ * Takes x, y, a maximum width and a source string. The string goes through
+ * race_position_update, which copies it into a 128-byte stack buffer and cuts
+ * it with an ellipsis if wider than the maximum, and the buffer is drawn at
+ * (x, y) with text_draw.
+ *
+ * ROM: 0x800BE9A0 (72 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_music_fade(s16 arg0, s16 arg1, s16 arg2, u32 arg3);
 
-/* music_fade @ 0x800BE9A0: mechanically ported by port.py */
 void pp_music_fade(s16 arg0, s16 arg1, s16 arg2, u32 arg3)
 {
     PP_FRAME(_fp, 128);

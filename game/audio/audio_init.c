@@ -1,34 +1,30 @@
-/* game/audio/audio_init.c — HAND decompilation (game-side audio start-up).
- *   function : audio_init   ROM addr 0x800A5D34   size 836
- *   why      : the first audio stub the decompiled boot reaches (docs/072 sec. 6: called from the
- *              graphics start-up 0x800C8B8C with (a0 & 0xFF, a1, a2)); the vehicle batch lists the
- *              address as "car_shadow_render" with no usable candidate (the game.c draft is a
- *              different function). Written from the disassembly (mdisasm.py 0x800A5D34 0x344).
- *   what     : u8 0x80151960 = (a2 < 1); stack word +0x2C = 0x80000 if so, else 0x10000.
- *              First call (s8 0x8011EAA4 == 0):
- *                - osCreateMesgQueue(0x80152750 audio-task done queue, 0x8015276C, 1);
- *                - osCreateThread/osStartThread: thread 0x80035260 (id 3, the DMA-list thread
- *                  task_complete_signal 0x8008AC74, sp 0x80033EA0, pri 10) and thread
- *                  0x800350B0 (id 9, the audio thread 0x8008AA40, sp 0x8002F660, pri 9);
- *                - func_800A5BB8(); three resources 6 / 7 / 8 through the resource request
- *                  0x80097798(k, 0, 0, 0, 0) + 0x8009638C(slot) + 0x80096288(slot, 0, 0), their
- *                  data pointers (slot table 0x80156D44 + 20 slot) -> 0x80152464 / 0x801526D8 /
- *                  0x80152690 (each stored just before the next request, as the ROM's delay slots
- *                  do); 0x801525FC = 0x39B40 (the ROM offset of the sample bank, an immediate);
- *                  snd_set_hooks(0x8011EAAC).
- *              Engine start: if 0x8011EAA4 was set (re-init): sndSilence, poll sndIsIdle
- *              until nonzero, sndPopGroup x 4, sndQuit, snd_reinit(0x5622, a0 & 0xFF,
- *              a2 & 0xFF, a1 & 0xFF, 0, word +0x2C); else sndInit(same arguments) and
- *              0x8011EAA4 = 1.
- *              Then for the 4 u16 ids at 0x8011F0A2 + 4 k: sndPushGroup(*0x80152464, id,
- *              *0x801525FC, *0x80152690, *0x801526D8); sndVolume(0x7F, 0, 0xFF);
- *              sndMasterVolume(0x7F, 0, 1, 1); voices_init(a1); s32 0x8011EAA0 = -1.
- *              The ROM spills a0..a2 into its caller's o32 home slots (sp+0x30..0x38) and reads
- *              the bytes back from there: kept (PP_FRAME_ROM).
+/*
+ * audio_init — starts the audio system or re-initialises MusyX.
+ *
+ * Takes three arguments; their low bytes go to sndInit / snd_reinit as (a0, a2,
+ * a1) after the rate 0x5622. u8 0x80151960 is set to (a2 < 1), and the flags
+ * word passed on is 0x80000 in that case, else 0x10000.
+ *
+ * First call (s8 0x8011EAA4 == 0): creates the message queue 0x80152750, the
+ * DMA-list thread (0x80035260, id 3, priority 10) and the audio thread
+ * (0x800350B0, id 9, priority 9), calls race_load_slots_reset, requests,
+ * activates and hooks resources 6, 7 and 8 (their data pointers go to
+ * 0x80152464, 0x801526D8 and 0x80152690), sets 0x801525FC to 0x39B40 (the ROM
+ * offset of the sample bank) and calls snd_set_hooks(0x8011EAAC). Engine start:
+ * if already initialised it calls sndSilence, waits until sndIsIdle, pops four
+ * groups, calls sndQuit and then snd_reinit; otherwise it calls sndInit and
+ * sets 0x8011EAA4 to 1.
+ *
+ * Either way it then pushes the sample groups for the four u16 ids at
+ * 0x8011F0A2 + 4 * k with sndPushGroup, sets sndVolume(0x7F, 0, 0xFF) and
+ * sndMasterVolume(0x7F, 0, 1, 1), calls voices_init(a1) and sets s32 0x8011EAA0
+ * to -1. The ROM keeps its arguments in the caller's argument home slots and
+ * reads the bytes back from there; the port keeps that (PP_FRAME_ROM).
+ *
+ * ROM: 0x800A5D34 (836 bytes)
  */
 #include "pp_rt.h"
 
-/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_audio_init(u32 a0, u32 a1, u32 a2)
 {
     PP_FRAME_ROM(fp, 0x30);
@@ -64,7 +60,7 @@ void pp_audio_init(u32 a0, u32 a1, u32 a2)
     if (v != 0) {
         pp_call_v(0x80020274u, "", "sndSilence", 0);
         while (pp_call_i(0x800202C4u, "", "sndIsIdle", 0) == 0)
-            pp_spin();   /* ROM 0x800A5F5C..64: polls until the audio thread has idled every voice (cleanup C1, docs/122) */
+            pp_spin();   /* ROM 0x800A5F5C..64: polls until the audio thread has idled every voice */
         for (s0 = 0; s0 != 4; s0++)
             pp_call_v(0x800154A4u, "", "sndPopGroup", 0);
         pp_call_v(0x800109C0u, "", "sndQuit", 0);

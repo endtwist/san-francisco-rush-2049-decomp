@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : profile_colour_get
- *   ROM addr : 0x800CDDE8   size: 80 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/func_800CDDE8.c (byte-matched; lock src/blob/func_800CDDE8.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/profile_colour_get.c (see docs/058). */
+/*
+ * profile_colour_get — returns the car colour of the current mode block.
+ *
+ * Takes a profile handle. The mode byte at +71 picks the block: the colour byte
+ * is +98 for mode 6, +114 for mode 4, +134 for mode 5 and +78 for any other
+ * mode.
+ *
+ * ROM: 0x800CDDE8 (80 bytes)
+ */
 #include "pp_rt.h"
 
 u8 pp_profile_colour_get(u32 arg0);
 
-/* profile_colour_get @ 0x800CDDE8: mechanically ported by port.py */
 u8 pp_profile_colour_get(u32 arg0)
 {
     {

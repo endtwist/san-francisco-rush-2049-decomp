@@ -1,12 +1,19 @@
-/* wave-2 port (tools/port2/world/gen.py; transform port.py 1.1 (d2313233b2)).
- *   function : profile_car_part_set   ROM addr : 0x800C7578   size: 148 bytes
- *   source   : cloud/work/ipa-groups/codex_checksum_a17/group.c (NOT byte-matched; accepted on ROM-vs-C oracle identity)
- * Hand fixes go in game/save/profile_car_part_set.c. */
+/*
+ * profile_car_part_set — stores one saved part option of a car.
+ *
+ * Arguments are a profile handle, a car index, an option number and a signed
+ * value. If the stored byte at +1860 + car * 16 + option already equals the value
+ * nothing happens. Otherwise the byte is written, the car's checksum word at
+ * +1856 + car * 16 is recomputed over the 12 option bytes after it
+ * (pak_block_checksum) and those 16 bytes are marked dirty in the profile's pak
+ * note (pak_note_mark_dirty).
+ *
+ * ROM: 0x800C7578 (148 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_profile_car_part_set(u32 obj, u8 index, u8 field, s8 value);
 
-/* profile_car_part_set @ 0x800C7578: mechanically ported by port.py */
 void pp_profile_car_part_set(u32 obj, u8 index, u8 field, s8 value)
 {
     {

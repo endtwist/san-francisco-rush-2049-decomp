@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : audio_dsp_process
- *   ROM addr : 0x800BADE0   size: 388 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/audio_dsp_process.c (byte-matched; lock src/blob/audio_dsp_process.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/audio_dsp_process.c (see docs/058). */
+/*
+ * audio_dsp_process — copies the checkpoint header, resets section state.
+ *
+ * Copies 812 bytes from *0x80153F20 to cp_hdr (0x80151CE8). The three selected
+ * section fields (+2, +4, +6) start at -1 and the limit (+0) is set to 90. Over
+ * the sections (80-byte records from +12, count at +8) the first one with flag
+ * bit 4 becomes selected_a (+2), bit 1 selected_b (+4) and bit 2 selected_c
+ * (+6). Every section's 20 s16 cells (+34) are cleared and both of its timers
+ * (+30, +32) are set to 45. A selection still negative afterwards becomes 0.
+ *
+ * ROM: 0x800BADE0 (388 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_audio_dsp_process(void);
 
-/* audio_dsp_process @ 0x800BADE0: mechanically ported by port.py */
 void pp_audio_dsp_process(void)
 {
     {

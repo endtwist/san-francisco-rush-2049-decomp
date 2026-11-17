@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : sfx_play
- *   ROM addr : 0x800B61A8   size: 84 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/func_800B61A8.c (byte-matched; lock src/blob/func_800B61A8.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/sfx_play.c (see docs/058). */
+/*
+ * sfx_play — plays a sound effect if sound effects are enabled.
+ *
+ * Returns -1 without doing anything when sfx_enable (s8 0x8010FFC0) is zero or
+ * the sound id (arg0) is -1. Otherwise forwards its four arguments unchanged to
+ * snd_play and returns the sound handle it returns.
+ *
+ * ROM: 0x800B61A8 (84 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 
-/* sfx_play @ 0x800B61A8: mechanically ported by port.py */
 s32 pp_sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3)
 {
     {

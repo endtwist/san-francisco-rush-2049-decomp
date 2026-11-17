@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : pak_free_pages
- *   ROM addr : 0x800A35BC   size: 48 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800A35BC.c (byte-matched; lock src/blob/func_800A35BC.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/pak_free_pages.c (see docs/058). */
+/*
+ * pak_free_pages — free space on a port's pak, in 256-byte pages.
+ *
+ * Takes the free byte count at record +0x78 (written by osPfsFreeBlocks)
+ * and rounds it up to pages.
+ *
+ * ROM: 0x800A35BC (48 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_pak_free_pages(s32 arg0);
 
-/* pak_free_pages @ 0x800A35BC: mechanically ported by port.py */
 u32 pp_pak_free_pages(s32 arg0)
 {
     {

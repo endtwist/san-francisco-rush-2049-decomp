@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : listener_position_set
- *   ROM addr : 0x800B2D20   size: 216 bytes   image: game (0x80086A50)
- *   subsystem: objects
- *   source   : SFRush2049-decomp/src/blob/listener_position_set.c (byte-matched; lock src/blob/listener_position_set.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/listener_position_set.c (see docs/058). */
+/*
+ * listener_position_set — copies stored poly and vertex data back for all
+ * moving-collision records with a given tag.
+ *
+ * The records are 32 bytes each at *0x801525EC (count in the halfword
+ * 0x8015267C). For each record whose id (+0) equals the argument, 18 bytes at
+ * record +4 are copied to byte 4 of its 24-byte entry in the poly table
+ * (g_polys, entry index at +2) and 8 bytes at record +24 to its entry in the
+ * vertex table (g_verts, entry index at +22).
+ *
+ * ROM: 0x800B2D20 (216 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_listener_position_set(s32 arg0);
 
-/* listener_position_set @ 0x800B2D20: mechanically ported by port.py */
 void pp_listener_position_set(s32 arg0)
 {
     {

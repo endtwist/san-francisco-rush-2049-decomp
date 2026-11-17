@@ -1,18 +1,29 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : audio_loop_control
- *   ROM addr : 0x800962D4   size: 184 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/groups/codex_counter_guard_a30/group.c (byte-matched; lock src/blob/groups/codex_counter_guard_a30/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/audio_loop_control.c (see docs/058). */
+/*
+ * audio_loop_control — raises or lowers the use count of a heap block.
+ *
+ * Under the heap lock (queue 0x80152770) it finds the heap containing the
+ * address (heap_find, over the heap list at *0x801527C8) and its tag-0 block
+ * (heap_block_find). If the block's word at +16 is non-zero nothing changes.
+ * Otherwise byte +22 of the block is decremented when the second argument is
+ * non-zero (stopping at 0) and incremented otherwise (stopping at 255). Nothing
+ * here concerns audio loops.
+ *
+ * heap_block_find first walks the heap's pools (from +24, base at +4, count at
+ * +0 words, next at +8): an address inside a pool's table is replaced by the
+ * word stored there. It then returns the block of the given tag whose range
+ * holds the address.
+ *
+ * ROM: 0x800962D4 (184 bytes)
+ * ROM: 0x80095F8C (76 bytes)  heap_find
+ * ROM: 0x80095EF4 (152 bytes)  heap_block_find
+ */
 #include "pp_rt.h"
 
 static u32 pp_heap_find(u32 arg0);
 static u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag);
 void pp_audio_loop_control(u32 address, s32 decrement);
 
-static /* heap_find @ 0x80095F8C: mechanically ported by port.py */
-u32 pp_heap_find(u32 arg0)
+static u32 pp_heap_find(u32 arg0)
 {
     {
         s32 var_v0;
@@ -35,8 +46,7 @@ u32 pp_heap_find(u32 arg0)
     }
 }
 
-static /* heap_block_find @ 0x80095EF4: mechanically ported by port.py */
-u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag)
+static u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag)
 {
     {
         u32 p;
@@ -67,7 +77,6 @@ u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag)
     }
 }
 
-/* audio_loop_control @ 0x800962D4: mechanically ported by port.py */
 void pp_audio_loop_control(u32 address, s32 decrement)
 {
     {

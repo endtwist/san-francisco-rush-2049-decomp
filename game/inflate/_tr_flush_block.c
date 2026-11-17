@@ -1,10 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_crash_response
- *   ROM addr : 0x800A99C8   size: 1632 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/groups/zlib_deflate/group.c (byte-matched; lock src/blob/groups/zlib_deflate/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/inflate/_tr_flush_block.c (see docs/058). */
+/*
+ * _tr_flush_block — ends the current deflate block and writes it out.
+ *
+ * Library: zlib _tr_flush_block (trees.c), with its helpers init_block,
+ * pqdownheap, gen_bitlen, gen_codes, build_tree, scan_tree, send_tree,
+ * build_bl_tree, send_all_trees, _tr_stored_block, compress_block,
+ * bi_reverse, bi_windup and copy_block compiled in as static functions.
+ *
+ * At compression level above 0 it builds the literal, distance and
+ * bit-length trees and compares the dynamic and static sizes; otherwise the
+ * size is stored_len + 5. The block is written stored (when buf is set and
+ * that is no larger), with the static trees, or with dynamic trees. Then it
+ * resets the block counters, and for the final block pads the bit buffer to a
+ * byte boundary. Returns the compressed length so far in bytes.
+ *
+ * ROM: 0x800A99C8 (1632 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_init_block(u32 s);
@@ -23,7 +33,10 @@ static u32 pp_bi_reverse(u32 code, s32 len);
 static void pp_bi_windup(u32 s);
 static void pp_copy_block(u32 s, u32 buf, u32 len, s32 header);
 
-static /* init_block @ 0x800A81FC: mechanically ported by port.py */
+/* zlib init_block: clears the literal, distance and bit-length frequencies,
+ * sets the end-of-block count to 1 and clears opt_len, static_len, last_lit
+ * and matches. */
+static
 void pp_init_block(u32 s)
 {
     {
@@ -40,7 +53,9 @@ void pp_init_block(u32 s)
     }
 }
 
-static /* pqdownheap @ 0x800A928C: mechanically ported by port.py */
+/* zlib pqdownheap: moves node k down the heap, breaking frequency ties by
+ * depth. */
+static
 void pp_pqdownheap(u32 s, u32 tree, s32 k)
 {
     {
@@ -62,7 +77,9 @@ void pp_pqdownheap(u32 s, u32 tree, s32 k)
     }
 }
 
-static /* gen_bitlen @ 0x800A9054: mechanically ported by port.py */
+/* zlib gen_bitlen: computes the code length of every symbol, limiting them
+ * to max_length, and accumulates opt_len and static_len. */
+static
 void pp_gen_bitlen(u32 s, u32 desc)
 {
     {
@@ -134,7 +151,9 @@ void pp_gen_bitlen(u32 s, u32 desc)
     }
 }
 
-static /* car_collision_update @ 0x800A8F64: mechanically ported by port.py */
+/* zlib gen_codes: assigns the canonical code to every symbol with a non-zero
+ * length. */
+static
 void pp_gen_codes(u32 tree, s32 max_code, u32 bl_count)
 {
     PP_FRAME(_fp, 32);
@@ -159,7 +178,9 @@ void pp_gen_codes(u32 tree, s32 max_code, u32 bl_count)
     }
 }
 
-static /* car_crash_detect @ 0x800A9390: mechanically ported by port.py */
+/* zlib build_tree: builds a Huffman tree from the symbol frequencies of a
+ * tree descriptor. */
+static
 void pp_build_tree(u32 s, u32 desc)
 {
     {
@@ -220,7 +241,9 @@ void pp_build_tree(u32 s, u32 desc)
     }
 }
 
-static /* scan_tree @ 0x800A9710: mechanically ported by port.py */
+/* zlib scan_tree: counts the run-length codes of a tree into the bit-length
+ * tree frequencies. */
+static
 void pp_scan_tree(u32 s, u32 tree, s32 max_code)
 {
     {
@@ -282,7 +305,9 @@ void pp_scan_tree(u32 s, u32 tree, s32 max_code)
     }
 }
 
-static /* send_tree @ 0x800A8778: mechanically ported by port.py */
+/* zlib send_tree: writes a tree in run-length form using the bit-length
+ * codes. */
+static
 void pp_send_tree(u32 s, u32 tree, s32 max_code)
 {
     {
@@ -562,7 +587,9 @@ void pp_send_tree(u32 s, u32 tree, s32 max_code)
     }
 }
 
-static /* build_bl_tree @ 0x00000000: mechanically ported by port.py */
+/* zlib build_bl_tree: builds the bit-length tree and returns the index of
+ * the last bit-length code to send. */
+static
 s32 pp_build_bl_tree(u32 s)
 {
     {
@@ -581,7 +608,9 @@ s32 pp_build_bl_tree(u32 s)
     }
 }
 
-static /* send_all_trees @ 0x00000000: mechanically ported by port.py */
+/* zlib send_all_trees: writes the code counts, the bit-length code lengths
+ * and the literal and distance trees of a dynamic block. */
+static
 void pp_send_all_trees(u32 s, s32 lcodes, s32 dcodes, s32 blcodes)
 {
     {
@@ -709,7 +738,8 @@ void pp_send_all_trees(u32 s, s32 lcodes, s32 dcodes, s32 blcodes)
     }
 }
 
-static /* car_collision_init @ 0x800A8D9C: mechanically ported by port.py */
+/* zlib _tr_stored_block: writes a stored block. */
+static
 void pp__tr_stored_block(u32 s, u32 buf, u32 stored_len, s32 eof)
 {
     {
@@ -746,7 +776,6 @@ void pp__tr_stored_block(u32 s, u32 buf, u32 stored_len, s32 eof)
     }
 }
 
-/* car_crash_response @ 0x800A99C8: mechanically ported by port.py */
 u32 pp__tr_flush_block(u32 s, u32 buf, u32 stored_len, s32 eof)
 {
     {
@@ -861,7 +890,8 @@ PPRet pp_thunk__tr_flush_block(const PPArg *a)
 }
 const PPPortInfo pp_info__tr_flush_block = { "_tr_flush_block", 0x800A99C8u, "iiii", 'i', 32, pp_thunk__tr_flush_block, 'g' };
 
-static /* compress_block @ 0x800A8284: mechanically ported by port.py */
+/* zlib compress_block: sends the buffered symbols using the given trees. */
+static
 void pp_compress_block(u32 s, u32 ltree, u32 dtree)
 {
     {
@@ -1065,7 +1095,8 @@ void pp_compress_block(u32 s, u32 ltree, u32 dtree)
     }
 }
 
-static /* bi_reverse @ 0x800A8F38: mechanically ported by port.py */
+/* zlib bi_reverse: reverses the low len bits of a code. */
+static
 u32 pp_bi_reverse(u32 code, s32 len)
 {
     {
@@ -1080,7 +1111,8 @@ u32 pp_bi_reverse(u32 code, s32 len)
     }
 }
 
-static /* bi_windup @ 0x800A8174: mechanically ported by port.py */
+/* zlib bi_windup: flushes the bit buffer to a byte boundary. */
+static
 void pp_bi_windup(u32 s)
 {
     {
@@ -1111,7 +1143,9 @@ void pp_bi_windup(u32 s)
     }
 }
 
-static /* copy_block @ 0x00000000: mechanically ported by port.py */
+/* zlib copy_block: byte-aligns the output and copies a block, with its
+ * length header when header is set. */
+static
 void pp_copy_block(u32 s, u32 buf, u32 len, s32 header)
 {
     {

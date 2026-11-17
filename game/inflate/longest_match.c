@@ -1,15 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : longest_match
- *   ROM addr : 0x800AA224   size: 552 bytes   image: game (0x80086A50)
- *   subsystem: inflate
- *   source   : SFRush2049-decomp/src/blob/groups/zlib_deflate/group.c (byte-matched; lock src/blob/groups/zlib_deflate/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/inflate/longest_match.c (see docs/058). */
+/*
+ * longest_match — zlib longest_match: find the longest earlier match.
+ *
+ * Follows the hash chain starting at cur_match through the window of the
+ * deflate state `s`, comparing the string at strstart (up to 258 bytes)
+ * against each candidate and remembering the longest in match_start. The
+ * search starts from prev_length, stops at nice_match, when the chain
+ * reaches the limit (strstart - (w_size - 262)) or after max_chain_length
+ * steps; the chain budget is quartered when prev_length already reaches
+ * good_match. Returns the best length, capped at lookahead.
+ *
+ * ROM: 0x800AA224 (552 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_longest_match(u32 s, u16 cur_match);
 
-/* longest_match @ 0x800AA224: mechanically ported by port.py */
 u32 pp_longest_match(u32 s, u16 cur_match)
 {
     {

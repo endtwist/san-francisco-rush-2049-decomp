@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : sound_handles_array_clear
- *   ROM addr : 0x800DC720   size: 116 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/sound_handles_array_clear.c (byte-matched; lock src/blob/sound_handles_array_clear.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/sound_handles_array_clear.c (see docs/058). */
+/*
+ * sound_handles_array_clear — releases the blits of one UI box record (the name
+ * does not match).
+ *
+ * Does nothing for a null pointer or when the record's flag byte (+0) is zero.
+ * Otherwise removes the five blits whose handles are the words at +12, +16, +20,
+ * +24 and +28 (RemoveBlit; handles that are 0 are skipped, the others are
+ * zeroed) and clears the flag byte. The record has the layout of the 32-byte
+ * entries of the table at 0x80116DE4.
+ *
+ * ROM: 0x800DC720 (116 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_sound_handles_array_clear(u32 arg0);
 
-/* sound_handles_array_clear @ 0x800DC720: mechanically ported by port.py */
 void pp_sound_handles_array_clear(u32 arg0)
 {
     {

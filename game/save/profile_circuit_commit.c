@@ -1,16 +1,21 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : menu_dialog_close
- *   ROM addr : 0x800CD6E0   size: 104 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/groups/codex_menu_records_a88/group.c (byte-matched; lock src/blob/groups/codex_menu_records_a88/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/profile_circuit_commit.c (see docs/058). */
+/*
+ * profile_circuit_commit — refreshes the checksum of one circuit record.
+ *
+ * Arguments are a profile handle and a record kind. The 28-byte record at
+ * +1668 + kind * 28 gets its leading checksum word recomputed over the 24 bytes
+ * that follow, and the whole record is marked dirty in the pak note.
+ * Includes a private copy of pak_block_checksum (ROM 0x800B466C): a running
+ * value updated per byte, the byte's low three bits choosing subtract, or,
+ * and, xor, multiply, divide or add.
+ *
+ * ROM: 0x800CD6E0 (104 bytes)
+ */
 #include "pp_rt.h"
 
 static u32 pp_pak_block_checksum(u32 data, u32 size);
 void pp_profile_circuit_commit(u32 handle, u8 kind);
 
-static /* format_string_parse @ 0x800B466C: mechanically ported by port.py */
+static
 u32 pp_pak_block_checksum(u32 data, u32 size)
 {
     {
@@ -57,7 +62,6 @@ u32 pp_pak_block_checksum(u32 data, u32 size)
     }
 }
 
-/* menu_dialog_close @ 0x800CD6E0: mechanically ported by port.py */
 void pp_profile_circuit_commit(u32 handle, u8 kind)
 {
     {

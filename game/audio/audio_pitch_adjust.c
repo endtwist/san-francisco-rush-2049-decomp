@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : audio_pitch_adjust
- *   ROM addr : 0x800959DC   size: 72 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/groups/audio_pitch_adjust/ap.c (byte-matched; lock src/blob/groups/audio_pitch_adjust/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/audio_pitch_adjust.c (see docs/058). */
+/*
+ * audio_pitch_adjust — moves a node to the front of list 0x80144C50 in state 3.
+ *
+ * Sets the node's state (+16) to 3, unlinks it from the list recorded at +8
+ * with list_remove, inserts it before the head of list 0x80144C50 with
+ * list_insert_before and records that list at +8. Nothing here concerns pitch.
+ *
+ * ROM: 0x800959DC (72 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_audio_pitch_adjust(u32 n);
 
-/* audio_pitch_adjust @ 0x800959DC: mechanically ported by port.py */
 void pp_audio_pitch_adjust(u32 n)
 {
     {

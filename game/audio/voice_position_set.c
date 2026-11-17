@@ -1,17 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : camera_clip_planes
- *   ROM addr : 0x800BF2B8   size: 220 bytes   image: game (0x80086A50)
- *   subsystem: camera
- *   source   : SFRush2049-decomp/src/blob/groups/codex_entity_helpers_a10/group.c (byte-matched; lock src/blob/groups/codex_entity_helpers_a10/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/voice_position_set.c (see docs/058). */
+/*
+ * voice_position_set — moves a playing voice to a new position.
+ *
+ * Under the sound lock (0x80142728), looks the handle up and, if it is
+ * valid, copies the three floats at p into the voice's position record
+ * (+12, +16, +20), stores a clamped to 0..1 at +28 and b at +36. A stale
+ * handle does nothing. The third argument is unused. The static helpers
+ * are copies of snd_handle_lookup (ROM 0x80091BA8) and the empty
+ * voice_slot_hook_noop (ROM 0x800BF01C).
+ *
+ * ROM: 0x800BF2B8 (220 bytes)
+ */
 #include "pp_rt.h"
 
 static u32 pp_snd_handle_lookup(s32 h);
 static void pp_voice_slot_hook_noop(u32 c);
 void pp_voice_position_set(s32 h, u32 p, s32 unused, f32 a, f32 b);
 
-static /* snd_handle_lookup @ 0x80091BA8: mechanically ported by port.py */
+static
 u32 pp_snd_handle_lookup(s32 h)
 {
     {
@@ -27,7 +32,7 @@ u32 pp_snd_handle_lookup(s32 h)
     }
 }
 
-static /* voice_slot_hook_noop @ 0x800BF01C: mechanically ported by port.py */
+static
 void pp_voice_slot_hook_noop(u32 c)
 {
     {
@@ -38,7 +43,6 @@ void pp_voice_slot_hook_noop(u32 c)
     }
 }
 
-/* camera_clip_planes @ 0x800BF2B8: mechanically ported by port.py */
 void pp_voice_position_set(s32 h, u32 p, s32 unused, f32 a, f32 b)
 {
     {

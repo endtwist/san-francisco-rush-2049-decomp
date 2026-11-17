@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : code_bits_checksum
- *   ROM addr : 0x800DC120   size: 140 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/groups/championship_standings/group.c (byte-matched; lock src/blob/groups/championship_standings/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/code_bits_checksum.c (see docs/058). */
+/*
+ * code_bits_checksum — checksum of the circuit-code bit stream.
+ *
+ * Returns 0 when the stream's width field (0x801170F0) is 0. Otherwise it
+ * visits each of the 0x801170EC bits of the buffer at 0x8012E618; for every
+ * set bit it takes the bit's weight within its byte (1 << (i & 7)),
+ * shifts it right by the width until it is below 1 << width, and adds the
+ * result to the sum.
+ *
+ * ROM: 0x800DC120 (140 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_code_bits_checksum(void);
 
-/* code_bits_checksum @ 0x800DC120: mechanically ported by port.py */
 s32 pp_code_bits_checksum(void)
 {
     {

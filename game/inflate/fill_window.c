@@ -1,16 +1,24 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_reset_position
- *   ROM addr : 0x800AA454   size: 692 bytes   image: game (0x80086A50)
- *   subsystem: race
- *   source   : SFRush2049-decomp/src/blob/groups/zlib_deflate/group.c (byte-matched; lock src/blob/groups/zlib_deflate/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/inflate/fill_window.c (see docs/058). */
+/*
+ * fill_window — zlib fill_window: refill the deflate window from the input.
+ *
+ * Tops up the sliding window of the deflate state `s` from the stream's
+ * next_in until at least MIN_LOOKAHEAD (262) bytes are ahead of strstart or
+ * the input runs out. When strstart has moved past w_size + MAX_DIST the
+ * upper half of the window is copied down by w_size and every hash head and
+ * prev entry, match_start, strstart and block_start are rebased (entries
+ * that would go negative become 0). After each read the rolling hash ins_h
+ * is re-primed from the first two bytes once lookahead reaches 3.
+ * The static helper read_buf copies up to `size` bytes from the stream and
+ * advances next_in, avail_in and total_in; it has no ROM address of its own.
+ *
+ * ROM: 0x800AA454 (692 bytes)
+ */
 #include "pp_rt.h"
 
 static s32 pp_read_buf(u32 strm, u32 buf, u32 size);
 void pp_fill_window(u32 s);
 
-static /* read_buf @ 0x00000000: mechanically ported by port.py */
+static
 s32 pp_read_buf(u32 strm, u32 buf, u32 size)
 {
     {
@@ -27,7 +35,6 @@ s32 pp_read_buf(u32 strm, u32 buf, u32 size)
     }
 }
 
-/* car_reset_position @ 0x800AA454: mechanically ported by port.py */
 void pp_fill_window(u32 s)
 {
     {

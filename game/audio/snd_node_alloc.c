@@ -1,17 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : snd_node_alloc
- *   ROM addr : 0x80092278   size: 232 bytes   image: game (0x80086A50)
- *   subsystem: camera
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_camera_target_track/group.c (byte-matched; lock src/blob/groups/frontier_camera_target_track/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/snd_node_alloc.c (see docs/058). */
+/*
+ * snd_node_alloc — takes a sound node from the free list and activates it.
+ *
+ * Removes the first node of the free list 0x80143FF8 and gives it a new tag
+ * (+12, the sound handle): the running counter 0x80110254 shifted left by the
+ * amount at 0x801460F8, or'ed with the node's old index bits (mask 0x80146104).
+ * The counter wraps back to 1 when it reaches the largest value that still fits.
+ * The node's fields are reset (+64 = 0; +36, +40, +44 = 0.0; +32 = -1.0;
+ * +48 = 1.0), it is moved to the head of the waiting list 0x80144C50, and its
+ * address is returned. The free list is assumed not to be empty.
+ *
+ * ROM: 0x80092278 (232 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_snd_node_alloc(void);
 static void pp_list_remove(u32 list, u32 object);
 static void pp_list_insert_before(u32 list, u32 object, u32 before);
 
-/* snd_node_alloc @ 0x80092278: mechanically ported by port.py */
 u32 pp_snd_node_alloc(void)
 {
     {
@@ -45,7 +50,8 @@ PPRet pp_thunk_snd_node_alloc(const PPArg *a)
 }
 const PPPortInfo pp_info_snd_node_alloc = { "snd_node_alloc", 0x80092278u, "", 'i', 32, pp_thunk_snd_node_alloc, 'g' };
 
-static /* list_remove @ 0x8009211C: mechanically ported by port.py */
+/* Unlinks `object` from the list header `list` (head +8, tail +12, count +4, flag bytes +0 indirect and +1 doubly linked) and decrements the count (ROM 0x8009211C). */
+static
 void pp_list_remove(u32 list, u32 object)
 {
     {
@@ -125,7 +131,8 @@ void pp_list_remove(u32 list, u32 object)
     }
 }
 
-static /* list_insert_before @ 0x80091FBC: mechanically ported by port.py */
+/* Links `object` into the list header `list` before node `before` and increments the count (ROM 0x80091FBC). */
+static
 void pp_list_insert_before(u32 list, u32 object, u32 before)
 {
     {

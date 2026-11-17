@@ -1,16 +1,26 @@
-/* OVERRIDE of dma_wait_complete (ROM 0x8008AA40, 420 bytes, subsystem audio) — hand-maintained.
- *   forked from: gen/audio/audio_thread_main.c
- *   generated-hash: 6a65aa37b778
- *   reason: the busy wait on the scheduler's current task (0x8002AFA0 == sc->cur, ROM bnel loop) is ended by
- *     another thread; the generated empty loop never yields, so the port calls pp_spin() once per iteration
- *     (pp_rt.h: the boot kernel runs the other threads; the oracle's spin= models the writer; docs/119 sec. 7).
- * Replaces the generated body in the build and the registry (docs/058). */
+/*
+ * audio_thread_main — body of the audio thread (id 9): one MusyX frame per
+ * scheduler retrace.
+ *
+ * Creates a message queue (0x80152788, 8 slots), registers it as a scheduler
+ * client of 0x8002E8E8 and clears the float accumulator at 0x80152748. Then it
+ * loops on osRecvMesg. A retrace message (type 1) first waits, if the frame
+ * callback word 0x8011EAA8 is set, until the scheduler's current task is no
+ * longer the retrace task, then calls the callback, then adds the step at
+ * 0x8002AFB8 to the accumulator, wrapping it at 14400.0. A pre-NMI message
+ * (type 4) calls snd_pre_nmi through a small wrapper (ROM 0x8008AA20).
+ *
+ * The wait is a busy loop on the original; here each pass calls pp_spin() so
+ * the scheduler thread, which ends the wait, can run.
+ *
+ * ROM: 0x8008AA40 (420 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_controller_rumble_thunk(void);
 void pp_audio_thread_main(u32 arg);
 
-static /* controller_rumble_thunk @ 0x8008AA20: mechanically ported by port.py */
+static
 void pp_controller_rumble_thunk(void)
 {
     {
@@ -18,7 +28,6 @@ void pp_controller_rumble_thunk(void)
     }
 }
 
-/* dma_wait_complete @ 0x8008AA40: mechanically ported by port.py */
 void pp_audio_thread_main(u32 arg)
 {
     PP_FRAME(_fp, 16);
@@ -37,7 +46,7 @@ void pp_audio_thread_main(u32 arg)
                                 {
                                     while (pp_ld_u32(0x8002AFA0u) != 0 && pp_ld_u32(0x8002AFA0u) == pp_ld_u32(0x8002E8E8u + 628 /*.cur*/))
                                         {
-                                            pp_spin();   /* ROM: busy wait while the scheduler's current task is the retrace task; the scheduler thread ends it (docs/118, docs/119) */
+                                            pp_spin();   /* ROM: busy wait while the scheduler's current task is the retrace task; the scheduler thread ends it */
                                         }
                                     pp_call_v(pp_ld_u32(0x8011EAA8u), "i", "indirect", 1, pp_ai(pp_ld_u32(0x8011EAA8u)));
                                 }

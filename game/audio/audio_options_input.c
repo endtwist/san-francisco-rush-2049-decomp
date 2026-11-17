@@ -1,29 +1,31 @@
-/* OVERRIDE (hand fix of the generated port) — wave2/loop.
- *   function : audio_options_input   ROM addr 0x800D7634   size 1804 bytes
- *   source   : gen/audio_options_input.c (port.py of src/blob/groups/credits_scroll_grp/gr3_e.c, a draft candidate)
- *   what was wrong (cleanup lane C3, docs/124): five disagreements with the ROM, none reached by a captured
- *     state (no capture holds the audio options screen with a pad input on it):
- *     1. speed_set (0x800C9210, IPA f20,f22,s1,s2): the draft passed (s1, s2, level, rate) in "iiff" order, so
- *        the level / rate floats and the two flags went to the wrong registers (the message the callee queues
- *        at 0x80142DF4.. differed); every caller now passes "ffii" like the other ports of its callers.
- *     2. the left/right arm of row 0 adjusts the byte 0x80146108 + 13 (0x800D79D8 lb t6, 13(v1)), not + 0.
- *     3. the left/right arm of row 3 toggles 0x80146108 + 15 = 0x80146117 (0x800D7BEC lb v0, 15(v1)); the draft
- *        computed 0x8014000D + 24840 + 15 = 0x80146124.
- *     4. the attract-class pad branch sets a1 = 0x80156958 (0x800D7690/94), not 0x8015695C (no observable
- *        effect: a1 only reaches 0x800D71D0, which ignores it). The calls of 0x800D71D0 and 0x800D6E00 now use
- *        their registry signatures ("" and "i"): the extra ROM argument registers are overwritten by the
- *        callees before any read (0x800D71D0 -> 0x800D6E7C sets a0 / a1 at 0x800D6E8C; 0x800D6E00 sets a1 at
- *        0x800D6E14), which closes the last two regcheck CALLSIG allow-list lines of this function.
- *     5. music_start_selected (music start) takes its one parameter in t0 (IPA map 800D6160 t0); the ROM sets t0 = 0
- *        (delay slot of the jal, 0x800D783C / 7964 / 7BDC); the draft passed (6, 0) as two arguments, so t0 = 6
- *        and the callee took its "mode != 0" arm (rate 1.0 instead of 0x801241A8).
- *   Designed lines (game/tests/oracle_loop/test/cases_gate_harvest_cC3.txt) FAILed on 1-3 and 5 before and PASS after.
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
+/*
+ * audio_options_input — per-frame input handler of the audio options screen.
+ *
+ * Reads the pad's new-press word (the combined any_edge word when debug_flags &
+ * 0x7C03FFFE is non-zero, otherwise the current player's). If byte 0x8011062C
+ * is 0 it first builds the screen with audio_options_setup. Button 0x1 or 0x4
+ * plays the confirm sound (0x800B5FC4) and sets 0x8011063C to 2 (leave). Button
+ * 0x2 on row 2 posts a sound command and starts the chosen song. 0x400 / 0x800
+ * move the selected row (0x80110638, 0..3, wrapping) and play the
+ * audio_distance_atten sound. 0x1000 / 0x2000 change the selected row's
+ * setting: row 0 option byte 13 and row 1 option byte 12 (both 0..10,
+ * wrapping), row 2 the song number (0x80110640, 0..13, also stored in
+ * 0x80110644 and option byte 14, and the song is started), row 3 toggles option
+ * byte 15 and posts snd_cmd_music_fade_post. Volume changes go through
+ * speed_set. The options array is opt (0x80146108).
+ *
+ * Every frame it then runs audio_options_anim and, in the modes selected by
+ * debug_flags & 0x7C0000, flips byte 0x8011064C and calls credits_scroll when
+ * the player's flag changes. When abort_flag is set or the leave value is
+ * non-zero it calls credits_screen and either sets gstate_next to 4 / 16 (in
+ * the any_edge modes) or calls pause_panel_setup(1).
+ *
+ * ROM: 0x800D7634 (1804 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_audio_options_input(void);
 
-/* audio_options_input @ 0x800D7634: mechanically ported by port.py */
 void pp_audio_options_input(void)
 {
     {

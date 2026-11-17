@@ -1,15 +1,23 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : ghost_save_update
- *   ROM addr : 0x800F1930   size: 980 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/frontier/dot_billboard_context_20261005/group/ghost_save_update.c:ghost_save_update (attempt candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/save/ghost_save_update.c. */
+/*
+ * ghost_save_update — per-frame input handling of the ghost save menu.
+ *
+ * Keeps a selected ghost slot (0x801460C0, 0..3, wrapping) and a selected
+ * row (0x80144DA0, 0..3, wrapping). Rows 1, and 2 when the slot's status
+ * word (0x801461C0[slot]) is neither 0 nor 1, are skipped. Using the pad
+ * words at 0x80156944 and 0x8015694C: bits 0x1000 / 0x2000 move the slot
+ * back / forward on row 0, bits 0x0400 / 0x0800 move the row, and bits
+ * 0x0003 act on the current row: row 2 calls pak_ghost_save for an empty
+ * slot, starts a confirm state (0x801460FC, with a yes/no byte at
+ * 0x80146131) for a used one, or raises 0x801460F0; row 3 finishes the
+ * save and switches the results screen to mode 5. Ends every frame by
+ * calling ghost_record_match for the selected slot.
+ *
+ * ROM: 0x800F1930 (980 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_ghost_save_update(void);
 
-/* ghost_save_update @ 0x800F1930: mechanically ported by port.py */
 void pp_ghost_save_update(void)
 {
     {

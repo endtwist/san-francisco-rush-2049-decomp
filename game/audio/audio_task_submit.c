@@ -1,12 +1,17 @@
-/* wave-2 port (tools/port2/world/gen.py; transform port.py 1.1 (d2313233b2)).
- *   function : audio_task_submit   ROM addr : 0x8010FBE0   size: 128 bytes
- *   source   : cloud/work/frontier/w9d/audio_task_submit/best.c (NOT byte-matched; accepted on ROM-vs-C oracle identity)
- * Hand fixes go in game/audio/audio_task_submit.c. */
+/*
+ * audio_task_submit — queues a 64-byte audio task on the scheduler.
+ *
+ * Fills the scheduler task record at 0x80155238: next = 0, type = 2, reply
+ * queue = 0x80152750 and reply message = 0. The 64-byte OSTask passed in is
+ * copied to 0x80155248, then the record is sent to the scheduler task queue
+ * 0x8002E960 and the message 670 (0x29E) to queue 0x8002E928, both blocking.
+ *
+ * ROM: 0x8010FBE0 (128 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_audio_task_submit(u32 task);
 
-/* audio_task_submit @ 0x8010FBE0: mechanically ported by port.py */
 void pp_audio_task_submit(u32 task)
 {
     {

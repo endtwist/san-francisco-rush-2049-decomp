@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : draw_minimap
- *   ROM addr : 0x800C9404   size: 124 bytes   image: game (0x80086A50)
- *   subsystem: hud
- *   source   : SFRush2049-decomp/src/blob/draw_minimap.c (byte-matched; lock src/blob/draw_minimap.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/records_tables_clear.c (see docs/058). */
+/*
+ * records_tables_clear — zeroes the global records tables.
+ *
+ * Clears five RAM tables with memset: 1152 bytes at 0x80150F88 (the per-track
+ * best times, 12 x 96), 256 bytes at 0x80151410, 96 bytes at 0x80151578, 24 bytes
+ * at 0x801515F8 and 112 bytes at 0x80151618.
+ *
+ * ROM: 0x800C9404 (124 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_records_tables_clear(void);
 
-/* draw_minimap @ 0x800C9404: mechanically ported by port.py */
 void pp_records_tables_clear(void)
 {
     {

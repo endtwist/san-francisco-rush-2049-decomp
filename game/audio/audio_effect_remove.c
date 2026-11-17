@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : audio_effect_remove
- *   ROM addr : 0x800BAD58   size: 136 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/audio_effect_remove.c (byte-matched; lock src/blob/audio_effect_remove.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/audio_effect_remove.c (see docs/058). */
+/*
+ * audio_effect_remove — reloads the track data and clears the AI float tables.
+ *
+ * Calls audio_effect_apply, then zeroes the three 6-entry f32 arrays at
+ * 0x80153F28, 0x80153F48 and 0x80153F68, copies the f32 at 0x801543CC to
+ * 0x80154190 and sets the s16 at 0x80154182 to -1.
+ *
+ * ROM: 0x800BAD58 (136 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_audio_effect_remove(void);
 
-/* audio_effect_remove @ 0x800BAD58: mechanically ported by port.py */
 void pp_audio_effect_remove(void)
 {
     {

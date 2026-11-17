@@ -1,10 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : AdjustSteer
- *   ROM addr : 0x800A25C0   size: 176 bytes   image: game (0x80086A50)
- *   subsystem: ai
- *   source   : SFRush2049-decomp/src/blob/groups/menu_cc040_20261004/group.c (byte-matched; lock src/blob/groups/menu_cc040_20261004/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/pak_note_image_free.c (see docs/058). */
+/*
+ * pak_note_image_free — frees a note's in-RAM image.
+ *
+ * h -> slot s. When the image pointer (s+72) is set, frees it under the
+ * 0x80152770 lock, clears the pointer and clears byte +134 of the file's
+ * entry in the port record (the flag pak_note_load sets for a partial
+ * read). The file also holds private copies of the heap routines
+ * heap_find, heap_block_find and heap_free used to do the free.
+ *
+ * ROM: 0x800A25C0 (176 bytes)  pak_note_image_free
+ * ROM: 0x80095F8C  heap_find
+ * ROM: 0x80095EF4  heap_block_find
+ * ROM: 0x80095FD8  heap_free
+ */
 #include "pp_rt.h"
 
 static u32 pp_heap_find(u32 arg0);
@@ -12,7 +19,7 @@ static u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag);
 static void pp_heap_free(u32 address, s32 tag);
 void pp_pak_note_image_free(u32 h);
 
-static /* heap_find @ 0x80095F8C: mechanically ported by port.py */
+static
 u32 pp_heap_find(u32 arg0)
 {
     {
@@ -36,7 +43,7 @@ u32 pp_heap_find(u32 arg0)
     }
 }
 
-static /* heap_block_find @ 0x80095EF4: mechanically ported by port.py */
+static
 u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag)
 {
     {
@@ -68,7 +75,7 @@ u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag)
     }
 }
 
-static /* audio_reverb_update @ 0x80095FD8: mechanically ported by port.py */
+static
 void pp_heap_free(u32 address, s32 tag)
 {
     {
@@ -110,7 +117,6 @@ void pp_heap_free(u32 address, s32 tag)
     }
 }
 
-/* AdjustSteer @ 0x800A25C0: mechanically ported by port.py */
 void pp_pak_note_image_free(u32 h)
 {
     {

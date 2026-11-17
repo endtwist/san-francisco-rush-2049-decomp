@@ -1,15 +1,21 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : stat_lap_split
- *   ROM addr : 0x800FEA00   size: 608 bytes   image: game (0x80086A50)
- *   subsystem: race
- *   source   : SFRush2049-decomp/src/blob/stat_lap_split.c (byte-matched; lock src/blob/stat_lap_split.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/car_sfx_play_at.c (see docs/058). */
+/*
+ * car_sfx_play_at — plays a sound at a world position relative to a local car
+ * and returns its handle.
+ *
+ * Returns -1 when the sound flag 0x8010FFC0 is clear or the slot's kind byte
+ * (0x80153E8F + slot*8) is not 6. Otherwise the offset from the car to the
+ * position is rotated into the car's frame with mat3_mul_vec3. If the offset is
+ * longer than 1, it counts as ahead (+1), behind (+2), right (+4) or left (+8)
+ * only when within 22.5 degrees of that axis; otherwise direction stays 0. The
+ * sound starts through snd_start_cmd; sound 6 gets no pan values, any other
+ * gets the two s16 pan values at 0x8011F020 and 0x8011F040 indexed by direction.
+ *
+ * ROM: 0x800FEA00 (608 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_car_sfx_play_at(s32 sound, s32 slot, u32 position, u8 mode);
 
-/* stat_lap_split @ 0x800FEA00: mechanically ported by port.py */
 s32 pp_car_sfx_play_at(s32 sound, s32 slot, u32 position, u8 mode)
 {
     PP_FRAME(_fp, 24);

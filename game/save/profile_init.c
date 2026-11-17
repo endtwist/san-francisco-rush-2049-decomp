@@ -1,16 +1,24 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : profile_init
- *   ROM addr : 0x800CCCCC   size: 400 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/groups/menu_save_options/group.c (byte-matched; lock src/blob/groups/menu_save_options/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/profile_init.c (see docs/058). */
+/*
+ * profile_init — builds a new default profile.
+ *
+ * Takes a profile handle. Clears the 44-byte object and the 2064-byte profile
+ * data, sets byte +12 to 16, writes the default control config at +60 with its
+ * checksum at +56 and copies it to the object (+33). It then sets the saved part
+ * options of all 13 cars to their defaults, writes the 21 general options and,
+ * for each of the 19 track indexes (the track index at 0x8014978C is stepped
+ * through 0-18 and restored), the 20 per-track options from option_default_get.
+ * Finally, for every mode value 0-6 it stores car 2 and view 2, and leaves the
+ * mode byte at +71 at 0.
+ * Includes a private copy of profile_records_rebuild (ROM 0x800C760C).
+ *
+ * ROM: 0x800CCCCC (400 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_profile_records_rebuild(u32 p, s32 idx);
 void pp_profile_init(u32 h);
 
-static /* draw_number @ 0x800C760C: mechanically ported by port.py */
+static
 void pp_profile_records_rebuild(u32 p, s32 idx)
 {
     {
@@ -29,7 +37,6 @@ void pp_profile_records_rebuild(u32 p, s32 idx)
     }
 }
 
-/* profile_init @ 0x800CCCCC: mechanically ported by port.py */
 void pp_profile_init(u32 h)
 {
     {

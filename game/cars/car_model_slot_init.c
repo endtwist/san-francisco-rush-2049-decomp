@@ -1,15 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_model_slot_init
- *   ROM addr : 0x800BB02C   size: 276 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/func_800BB02C.c (byte-matched; lock src/blob/func_800BB02C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/cars/car_model_slot_init.c (see docs/058). */
+/*
+ * car_model_slot_init — resets a car slot record and gives it a data
+ * buffer.
+ *
+ * Clears the 24-byte slot at 0x8013FEE0 + 24 * index (flag, active byte
+ * 0, marker byte 0xFF, value 0x8000) and fills its data pointer (+20).
+ * With a non-zero data pointer, that is used. Otherwise, when the
+ * free-memory query (ROM 0x800BAF98) reports less than 512, the slot
+ * shares the buffer of the first earlier slot with the same car kind
+ * (table 0x80153E88, byte +1) and copies that slot's three payload bytes;
+ * when it reports 512 or more, allocates a new 512-byte block from the
+ * heap.
+ *
+ * ROM: 0x800BB02C (276 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_car_model_slot_init(s32 index, s32 kind, u32 data);
 
-/* car_model_slot_init @ 0x800BB02C: mechanically ported by port.py */
 void pp_car_model_slot_init(s32 index, s32 kind, u32 data)
 {
     {

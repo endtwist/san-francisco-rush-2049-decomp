@@ -1,17 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_collision_init
- *   ROM addr : 0x800A8D9C   size: 412 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/groups/zlib_deflate/group.c (byte-matched; lock src/blob/groups/zlib_deflate/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/inflate/_tr_stored_block.c (see docs/058). */
+/*
+ * _tr_stored_block — writes one stored (uncompressed) deflate block.
+ *
+ * Library: zlib _tr_stored_block (trees.c), with bi_windup and copy_block as
+ * static helpers.
+ *
+ * Sends the 3-bit block header (type 0 plus the eof bit), advances the
+ * compressed length by the header padding and by stored_len + 4 bytes, then
+ * byte-aligns the bit buffer and copies the length, its complement and the
+ * raw bytes into the pending buffer.
+ *
+ * ROM: 0x800A8D9C (412 bytes)
+ */
 #include "pp_rt.h"
 
 void pp__tr_stored_block(u32 s, u32 buf, u32 stored_len, s32 eof);
 static void pp_bi_windup(u32 s);
 static void pp_copy_block(u32 s, u32 buf, u32 len, s32 header);
 
-/* car_collision_init @ 0x800A8D9C: mechanically ported by port.py */
 void pp__tr_stored_block(u32 s, u32 buf, u32 stored_len, s32 eof)
 {
     {
@@ -56,7 +61,8 @@ PPRet pp_thunk__tr_stored_block(const PPArg *a)
 }
 const PPPortInfo pp_info__tr_stored_block = { "_tr_stored_block", 0x800A8D9Cu, "iiii", 'v', 32, pp_thunk__tr_stored_block, 'g' };
 
-static /* bi_windup @ 0x800A8174: mechanically ported by port.py */
+/* zlib bi_windup: flushes the bit buffer to a byte boundary. */
+static
 void pp_bi_windup(u32 s)
 {
     {
@@ -87,7 +93,9 @@ void pp_bi_windup(u32 s)
     }
 }
 
-static /* copy_block @ 0x00000000: mechanically ported by port.py */
+/* zlib copy_block: byte-aligns the output and copies a block, with its
+ * length header when header is set. */
+static
 void pp_copy_block(u32 s, u32 buf, u32 len, s32 header)
 {
     {

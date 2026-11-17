@@ -1,15 +1,21 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : sound_bank_load
- *   ROM addr : 0x800B0F68   size: 364 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/sound_bank_load.c (byte-matched; lock src/blob/sound_bank_load.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/sound_bank_load.c (see docs/058). */
+/*
+ * sound_bank_load — finds a named resource in the loaded resource banks (the
+ * name does not match).
+ *
+ * Despite the name nothing is loaded. It copies `name` to a local buffer,
+ * clamps the bank range to lo..hi (hi defaults to the last bank, count at
+ * 0x80140BDC) and, for each bank that is loaded, binary-searches its sorted
+ * 24-byte entries (base and count at 0x80138670 + bank * 8) for the name.
+ * Returns the entry address and stores the id (entry index | bank << 10) in
+ * the u16 at `out`; if there is no match returns 0 and stores 0. Callers use
+ * the entry's data pointer (+20).
+ *
+ * ROM: 0x800B0F68 (364 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_sound_bank_load(u32 name, u32 out, s8 lo, s8 hi);
 
-/* sound_bank_load @ 0x800B0F68: mechanically ported by port.py */
 u32 pp_sound_bank_load(u32 name, u32 out, s8 lo, s8 hi)
 {
     PP_FRAME(_fp, 32);

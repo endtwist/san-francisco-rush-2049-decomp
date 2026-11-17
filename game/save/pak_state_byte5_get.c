@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : pak_state_byte5_get
- *   ROM addr : 0x800A35F8   size: 36 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800A35F8.c (byte-matched; lock src/blob/func_800A35F8.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/pak_state_byte5_get.c (see docs/058). */
+/*
+ * pak_state_byte5_get — returns byte 5 of a port's pak record.
+ *
+ * pak_poll sets that byte when the error callback answers with its first
+ * result flag and clears it when the pak is removed; pak_state_reset
+ * keeps it across a reset.
+ *
+ * ROM: 0x800A35F8 (36 bytes)
+ */
 #include "pp_rt.h"
 
 s8 pp_pak_state_byte5_get(s32 arg0);
 
-/* pak_state_byte5_get @ 0x800A35F8: mechanically ported by port.py */
 s8 pp_pak_state_byte5_get(s32 arg0)
 {
     {

@@ -1,15 +1,14 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : pak_is_disabled
- *   ROM addr : 0x8008A6A4   size: 44 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_8008A6A4.c (byte-matched; lock src/blob/func_8008A6A4.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/pak_is_disabled.c (see docs/058). */
+/*
+ * pak_is_disabled — true when a port's pak record is not enabled.
+ *
+ * Returns 1 when byte +1 of the 772-byte record for port arg0 is zero.
+ *
+ * ROM: 0x8008A6A4 (44 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_pak_is_disabled(s32 arg0);
 
-/* pak_is_disabled @ 0x8008A6A4: mechanically ported by port.py */
 s32 pp_pak_is_disabled(s32 arg0)
 {
     {

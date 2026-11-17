@@ -1,15 +1,23 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : audio_update_a
- *   ROM addr : 0x800F4D94   size: 600 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/audio_update_a.c (byte-matched; lock src/blob/audio_update_a.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/audio_update_a.c (see docs/058). */
+/*
+ * audio_update_a — accumulates the per-player live counters into the
+ * stunt-arena statistics blocks.
+ *
+ * For each human player (0x8014A108) it picks the 64-byte block numbered
+ * track_index - 14 in two places: the profile data reached through the
+ * player's resource (offset +1292) and the session copy at 0x80151410. In
+ * both blocks it keeps the maximum of the live "maximum" at +8, the maximum
+ * per-frame rate (live total / 0x80140804), the running total, the frame count
+ * (+0x80140804 per call), a second 16-bit counter fed from the player record
+ * and ten 32-bit counters fed from the live 16-bit ones. After each player it
+ * calls profile_stats_commit with the player's resource and track_index. The
+ * whole call returns early if a player's resource is not loaded.
+ *
+ * ROM: 0x800F4D94 (600 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_audio_update_a(void);
 
-/* audio_update_a @ 0x800F4D94: mechanically ported by port.py */
 void pp_audio_update_a(void)
 {
     {

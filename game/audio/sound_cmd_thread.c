@@ -1,45 +1,36 @@
-/* game/audio/sound_cmd_thread.c — HAND decompilation (game-side sound-command thread).
- *   function : sound_cmd_thread   ROM addr 0x800992AC   size 2180
- *   why      : the second audio stub of the decompiled boot (docs/072 sec. 6): thread id 10, pri 10,
- *              created by the graphics start-up 0x800C8B8C. The vehicle batch lists the address as
- *              "entity_ai_pathfind" (UNTESTED, no usable candidate). Written from the disassembly
- *              (tools/playable/mdis.py 0x800992AC fn).
- *   what     : osCreateMesgQueue(0x801427A8, 0x80142B70, 128); osScAddClient(0x8002E8E8 scheduler,
- *              client node at sp+0xC8, 0x801427A8). Then for ever: receive a message pointer into
- *              sp+0xC4 (blocking). A scheduler retrace message (s16 type == 1) runs the per-frame
- *              sound update sound_frame_update. Anything else is a command block (s16 -1, u8 opcode at
- *              +2, u8 busy flag at +3, operands from +4): take the command lock 0x80142728
- *              (blocking receive, message discarded), dispatch the opcode through the 12-entry
- *              table 0x80123A8C, then clear the busy byte and give the lock back (osSendMesg,
- *              NOBLOCK). Opcodes (current song 0x80110240, active sound list head *(0x80144028),
- *              second list head *(0x80144C58), node: +0 next, +0x10 state, +0x14 / +0x34 / +0x38
- *              match keys, +0x18 paused, +0x19 pitch flag, +0x1A refcount, +0x20 / +0x24 / +0x28 /
- *              +0x2C / +0x30 parameters, +0x3C voice handle):
- *                0  start song +4 (when it differs from the current one and none is playing):
- *                   music_start(song, (s8)+8)
- *                1  stop music (when one is playing): music_stop(), current = -1
- *                2  start sound +0x14 (refcount -1; parameters from +8/+0xC/+0x10; restarts or
- *                   frees a matching node of either list first)
- *                3  sound +4 voice start (audio_state_save -> handle; relink into the active list;
- *                   priority / bus route when not default; state 2)
- *                4  update sound +0x14 parameters (+4 / +8 / +0xC / +0x10, -2.0 = unchanged)
- *                5  stop sound +4 (timing sync, then pitch-release or free)
- *                6  free sound +4 (timing sync when playing)
- *                7  stop everything: mark every node of 0x80149868 (+0xE = 1), voices_stop_all,
- *                   free both lists
- *                8  pause all (bus route 0.0 on playing nodes, +0x18 = 1)
- *                9  resume all (bus route +0x30 on paused playing nodes, +0x18 = 0)
- *               10  music_track_control(+4, (u32)(+8 * 1000.0f), (s8)+0xC, (s8)+0xD)
- *               11  gfx_setup_e700((s8)+4)  (registry name; the master-volume style setter)
- *              >=12 nothing.
- *              The ROM keeps f24 = 0.0f, f26 = -2.0f ("unchanged") and fp = 0x80144020 (list
- *              block; head at +8) in callee-saved registers; audio_effect_setup 0x80095800 and
- *              audio_pitch_adjust 0x800959DC take their node in s0 (IPA, ipa_maps.txt).
- *              ROM-exact frame (0xD0): the received message word at sp+0xC4 and the scheduler
- *              client node at sp+0xC8 are address-taken locals; a0 is spilled to its home slot.
- *   host     : the loop never returns; under the threaded boot (docs/072, boot_run) the blocking
- *              osRecvMesg parks this thread like libultra does. The oracle validates the loop body
- *              with inject= (the first receives answered with real messages, stop at the next).
+/*
+ * sound_cmd_thread — main loop of the game-side sound command thread.
+ *
+ * Creates the message queue 0x801427A8 (128 slots, storage at 0x80142B70) and
+ * registers it as a client of the scheduler (osScAddClient, 0x8002E8E8). It
+ * then loops forever, receiving one message at a time. A scheduler retrace
+ * message (s16 type 1) runs the per-frame sound_frame_update. Anything else is
+ * a command block from snd_cmd_alloc: the thread takes the command lock
+ * 0x80142728, runs the handler for the opcode (u8 at +2; operands from +4),
+ * clears the block's busy byte (+3) and gives the lock back.
+ *
+ * Opcodes (cur_song is 0x80110240; sound nodes: +0 next, +0x10 state, +0x18
+ * paused, +0x1A pending-command count, +0x24/+0x28/+0x2C/+0x30 parameters,
+ * +0x3C voice handle; new sounds wait in list 0x80144C50 and move to the
+ * playing list 0x80144020 when their voice starts):
+ *    0  start song +4, if none is playing and it differs: music_start(song, s8 +8)
+ *    1  stop the current song, if any
+ *    2  start sound +0x14 (see snd_play for the duplicate handling in +4)
+ *    3  start the voice of sound +4 and move it to the playing list
+ *    4  update the parameters of sound +0x14 (values at +4..+0x10, -2.0 = keep)
+ *    5  stop sound +4
+ *    6  free sound +4
+ *    7  stop everything and free both sound lists
+ *    8  pause all sounds
+ *    9  resume all sounds
+ *   10  music_track_control(+4, +8 * 1000.0, s8 +0xC, s8 +0xD)
+ *   11  0x800954A8(s8 +4)
+ *  >=12 nothing
+ *
+ * musyx_sound_cmd_handle runs the body for one received message, so a host
+ * driver can handle messages one at a time without running the loop.
+ *
+ * ROM: 0x800992AC (2180 bytes)
  */
 #include "pp_rt.h"
 
@@ -53,7 +44,6 @@
 static void dispatch(u32 msg);
 void musyx_sound_cmd_handle(u32 msg);
 
-/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_sound_cmd_thread(u32 a0)
 {
     PP_FRAME_ROM(fp, 0xD0);
@@ -69,9 +59,9 @@ void pp_sound_cmd_thread(u32 a0)
 }
 
 /* The loop body for one received message (0x800992F8..: everything between two receives on
- * CMDQ). Split out so the host driver of the snapshot path (game/audio audio_thread.c
- * gc_sound_cmd_step, docs/063 sec. 12) runs exactly this code per message; no frame of its own
- * (the ROM body uses the thread's frame, which only holds the received word). */
+ * CMDQ). Split out so the host driver in audio_thread.c (gc_sound_cmd_step) runs exactly this
+ * code per message; it has no frame of its own (the ROM body uses the thread's frame, which
+ * only holds the received word). */
 void musyx_sound_cmd_handle(u32 msg)
 {
     if (pp_ld_s16(msg) == 1) {

@@ -1,10 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : reverb_setup
- *   ROM addr : 0x800B4B94   size: 528 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_reverb_setup/reverb.c (byte-matched; lock src/blob/groups/frontier_reverb_setup/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/profile_option_get.c (see docs/058). */
+/*
+ * profile_option_get — reads one option value from a profile.
+ *
+ * Arguments are a profile handle and an option selector. Selectors below 21 are
+ * general options, read from profile data +32 + selector. Selectors 21 and up are
+ * per-track options, whose location depends on the track index at 0x8014978C:
+ * indexes 0-5 and 19-24 read the 10-byte table at +80 (selectors 21-31, with
+ * gaps), 6-13 the table at +100 (selectors 23, 28-30, 37-40), 14-17 the table at
+ * +116 (selectors 23, 28-30, 32-36) and anything else the table at +136
+ * (selectors 23, 28-30). An unknown selector gives 0.
+ * The four table readers are private helpers, one per table.
+ *
+ * ROM: 0x800B4B94 (528 bytes)
+ * ROM: 0x800B4B00 (148 bytes)  profile_track_option_get
+ */
 #include "pp_rt.h"
 
 static s8 pp_profile_option_primary_get(u32 owner, u8 selector);
@@ -13,7 +21,7 @@ static s8 pp_profile_option_fallback_get(u32 owner, u8 selector);
 static s8 pp_profile_track_option_get(u32 owner, u8 selector, s32 mode);
 s32 pp_profile_option_get(u32 owner, u8 selector);
 
-static /* profile_option_primary_get @ 0x800B4AE8: mechanically ported by port.py */
+static
 s8 pp_profile_option_primary_get(u32 owner, u8 selector)
 {
     {
@@ -42,7 +50,7 @@ s8 pp_profile_option_primary_get(u32 owner, u8 selector)
     }
 }
 
-static /* profile_option_secondary_get @ 0x800B4AF0: mechanically ported by port.py */
+static
 s8 pp_profile_option_secondary_get(u32 owner, u8 selector)
 {
     {
@@ -73,7 +81,7 @@ s8 pp_profile_option_secondary_get(u32 owner, u8 selector)
     }
 }
 
-static /* profile_option_fallback_get @ 0x800B4AF8: mechanically ported by port.py */
+static
 s8 pp_profile_option_fallback_get(u32 owner, u8 selector)
 {
     {
@@ -94,7 +102,7 @@ s8 pp_profile_option_fallback_get(u32 owner, u8 selector)
     }
 }
 
-static /* profile_track_option_get @ 0x800B4B00: mechanically ported by port.py */
+static
 s8 pp_profile_track_option_get(u32 owner, u8 selector, s32 mode)
 {
     {
@@ -127,7 +135,6 @@ s8 pp_profile_track_option_get(u32 owner, u8 selector, s32 mode)
     }
 }
 
-/* reverb_setup @ 0x800B4B94: mechanically ported by port.py */
 s32 pp_profile_option_get(u32 owner, u8 selector)
 {
     {

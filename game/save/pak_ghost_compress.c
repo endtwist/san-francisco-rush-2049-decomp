@@ -1,20 +1,24 @@
-/* OVERRIDE — wave2/loop (cleanup lane C1, docs/122).
- *   function : pak_ghost_compress   ROM addr 0x800CC50C   size 760 bytes
- *   source   : the generated port (gen/pak_ghost_compress.c: SFRush2049-decomp draft_c candidate
- *              codex_func_800C7200_2/group.c, sliced, port.py 1.1), unchanged except:
- *   fix      : the two block frees 0x80095FD8 (audio_reverb_update, ROM 0x800CC62C / 0x800CC758)
- *              take the block in $a1 and a flag in $a2 (its IPA map `80095FD8 a1,a2`; the ROM
- *              leaves $a0 as osRecvMesg returned it and the routine overwrites it at once). The
- *              draft passed three arguments (0, block, 0), so the C call freed address 0 with the
- *              block as the flag: in the oracle the ROM callee faults (bad address 0x1C at
- *              0x80095F00), in production pp_heap_free(0, block). Now (block, 0), as
- *              every other caller. Shown by test/cases_gate_harvest_c1a.txt (FAIL before, PASS after).
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle). */
+/*
+ * pak_ghost_compress — packs a ghost record into a pak save block.
+ *
+ * arg0 is the ghost record (data buffer at +76, length n at +84, 88-byte
+ * header). The three n-byte arrays in the buffer are compacted from a
+ * wider stride (computed from the table at 0x80111754, indexed by the
+ * byte at 0x8014978C) to stride n, giving 3n bytes, which are
+ * checksummed and deflated into a temporary block. The original buffer
+ * is freed, and a new pak entry (pak_entry_alloc) receives a block made
+ * of the 88-byte header (format byte 0x11, lengths at +60/+64, checksums
+ * at +0/+68/+72) followed by the compressed data. The entry's summary
+ * fields are copied from the header, the temporary block is freed, the
+ * block's size in 256-byte pages is stored through arg1 and the entry is
+ * returned. Heap frees run under the 0x80152770 lock.
+ *
+ * ROM: 0x800CC50C (760 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_pak_ghost_compress(u32 arg0, u32 arg1);
 
-/* pak_ghost_compress @ 0x800CC50C: mechanically ported by port.py */
 u32 pp_pak_ghost_compress(u32 arg0, u32 arg1)
 {
     {
@@ -55,7 +59,7 @@ u32 pp_pak_ghost_compress(u32 arg0, u32 arg1)
         sp50 = (s32)pp_call_i(0x800AAE68u, "iiiiiii", "deflate_mem", 7, pp_ai(sp58), pp_ai((u32)temp_a1), pp_ai(temp_v0_2), pp_ai((u32)temp_a1), pp_ai(9), pp_ai(10), pp_ai(4));
         temp_s2_3 = pp_ld_u32(arg0 + 76 * 1u);
         (s32)pp_call_i(0x80007270u, "iii", "func_80007270", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
-        pp_call_v(0x80095FD8u, "ii", "heap_free", 2, pp_ai(temp_s2_3), pp_ai(0));   /* ROM 0x800CC62C: a1 = block, a2 = 0 (C1 fix) */
+        pp_call_v(0x80095FD8u, "ii", "heap_free", 2, pp_ai(temp_s2_3), pp_ai(0));   /* ROM 0x800CC62C: a1 = block, a2 = 0 */
         (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
         pp_st_u32(arg0 + 76 * 1u, 0);
         temp_v0 = pp_call_i(0x800C7200u, "", "pak_entry_alloc", 0);
@@ -77,7 +81,7 @@ u32 pp_pak_ghost_compress(u32 arg0, u32 arg1)
         pp_st_s32(pp_ld_u32(pp_ld_u32(temp_s2_4 + 40 * 1u)) + 72 * 1u, sp44);
         (s32)pp_call_i(0x80007C68u, "iii", "func_80007c68", 3, pp_ai(pp_ld_u32(pp_ld_u32(temp_s2_4 + 40 * 1u)) + 22 * 4u), pp_ai(sp54), pp_ai((u32)sp50));
         (s32)pp_call_i(0x80007270u, "iii", "func_80007270", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(1));
-        pp_call_v(0x80095FD8u, "ii", "heap_free", 2, pp_ai(sp54), pp_ai(0));   /* ROM 0x800CC758 (C1 fix) */
+        pp_call_v(0x80095FD8u, "ii", "heap_free", 2, pp_ai(sp54), pp_ai(0));   /* ROM 0x800CC758 */
         (s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x80152770u), pp_ai(0), pp_ai(0));
         temp_a3 = pp_ld_u32(temp_s2_4 + 40 * 1u);
         pp_st_s8(temp_s2_4 + 8 * 1u, pp_ld_s8(pp_ld_u32(temp_a3) + 6 * 1u));

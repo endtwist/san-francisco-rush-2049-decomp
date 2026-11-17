@@ -1,10 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_angular_velocity_clamp
- *   ROM addr : 0x800AAE68   size: 804 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/deflate_mem.c (byte-matched; lock src/blob/groups/codex_heap_release_a25/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/inflate/deflate_mem.c (see docs/058). */
+/*
+ * deflate_mem — compresses a memory buffer in one pass.
+ *
+ * Library: zlib, a one-shot deflate: deflateInit2 without argument checks,
+ * deflateReset and lm_init inlined, one deflate_slow pass, then deflateEnd.
+ *
+ * Takes the input and output buffers with their sizes, the compression level,
+ * windowBits and memLevel. Allocates the deflate state, window, prev, head and
+ * the symbol buffers from the heap, sets the match parameters from the config
+ * table at 0x8011E838, runs _tr_init and deflate_slow, then frees everything
+ * through zcfree. Returns total_out, the compressed size.
+ *
+ * ROM: 0x800AAE68 (804 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_heap_free_locked(u32 address);
@@ -12,7 +19,9 @@ static void pp_mem_free(u32 address);
 static void pp_zcfree(u32 ptr);
 u32 pp_deflate_mem(u32 next_in, u32 avail_in, u32 next_out, u32 avail_out, s32 level, s32 windowBits, s32 memLevel);
 
-static /* heap_free_locked @ 0x00000000: mechanically ported by port.py */
+/* heap_free_locked: calls heap_free while holding the heap lock (message
+ * queue at 0x80152770). */
+static
 void pp_heap_free_locked(u32 address)
 {
     {
@@ -22,7 +31,8 @@ void pp_heap_free_locked(u32 address)
     }
 }
 
-static /* mem_free @ 0x00000000: mechanically ported by port.py */
+/* mem_free: releases a block through heap_free_locked. */
+static
 void pp_mem_free(u32 address)
 {
     {
@@ -30,7 +40,8 @@ void pp_mem_free(u32 address)
     }
 }
 
-static /* zcfree @ 0x00000000: mechanically ported by port.py */
+/* zcfree: zlib's free callback; releases the block with mem_free. */
+static
 void pp_zcfree(u32 ptr)
 {
     {
@@ -38,7 +49,6 @@ void pp_zcfree(u32 ptr)
     }
 }
 
-/* car_angular_velocity_clamp @ 0x800AAE68: mechanically ported by port.py */
 u32 pp_deflate_mem(u32 next_in, u32 avail_in, u32 next_out, u32 avail_out, s32 level, s32 windowBits, s32 memLevel)
 {
     PP_FRAME(_fp, 32);

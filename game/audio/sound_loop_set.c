@@ -1,18 +1,21 @@
-/* game/audio/sound_loop_set.c — HAND decompilation (wave 2, batch musyx).
- *   function : sound_loop_set   ROM addr 0x800B574C   size 332
- *   why      : the decomp draft does not parse as a port; the attempt that ports is an empty
- *              stub. The ROM body (no parameters; -O3 IPA group: clobbers s0/s1/s2/s4) takes
- *              the queue at 0x801461D0, runs slot_state_setup with the IPA register param
- *              s2 = 13, formats/looks up an object name and (re)starts a crowd/ambient sound
- *              whose handle lives at 0x8011AD68. Written against the disassembly.
- *   callees  : osRecvMesg 0x80007270, slot_state_setup 0x800B4200 (IPA: s2, ipa_maps.txt),
- *              0x800075E0, fcvt_wrapper 0x800B4360, object_manager_update 0x800B3FA4,
- *              object_bytes_sum_global 0x800B3F50 (s16), crowd_cheer_play 0x800B39BC (5 args),
- *              ambient_sound_set 0x800B3B4C (8 args).
+/*
+ * sound_loop_set — creates or moves the top banner box (the name does not
+ * match).
+ *
+ * Despite the name nothing loops. Under the lock 0x801461D0 it selects font 13
+ * (text_font_set). It then measures a string: when the byte 0x8011AD6C is
+ * nonzero, the text built by text_sprintf from the format at 0x80122614, the
+ * number *0x8015698C + 1 and a field (+0x3A4) of the record pointed to by
+ * 0x8017A4E4; otherwise the string at +0xD4 of that record. The box handle lives
+ * at 0x8011AD68. The box is centred on x = 160, at y = 6, as wide as the text
+ * plus 16 and as tall as the font line height plus 8: moved with ui_box_move if
+ * the handle is set, created with ui_box_create otherwise. No text is drawn
+ * here.
+ *
+ * ROM: 0x800B574C (332 bytes)
  */
 #include "pp_rt.h"
 
-/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_sound_loop_set(void)
 {
     PP_FRAME(fp, 0x90);

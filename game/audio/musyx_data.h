@@ -1,10 +1,15 @@
-/* game/audio/musyx_data.h — parsers for the MusyX data Rush 2049 ships.
+/*
+ * musyx_data.h — parsers for the MusyX data Rush 2049 ships.
  *
- * Formats are documented in docs/046-audio.md (and tools/audio/musyx*.py,
- * the reference extractor). These are data-format readers, not decompiled
- * game functions: the CPU-side MusyX synth that consumes this data (boot
- * segment ~0x8000F680..0x800277D0, entered per audio frame through
- * snd_audio_frame) is NOT decompiled yet.
+ * Readers for the data files the MusyX synth consumes: the sample directory
+ * (sdir), the project file (proj: groups and SFX tables), the macro pool, and
+ * the song files (tracks, regions, note/controller/program events). These are
+ * data-format readers, not game functions: the CPU-side MusyX synth that uses
+ * the data (boot segment ~0x8000F680..0x800277D0, entered per audio frame
+ * through snd_audio_frame) is separate code.
+ *
+ * Library: MusyX v1 data formats (no ROM function; host-side readers)
+ * ROM: none (C helper)
  */
 #ifndef GAMECORE_AUDIO_MUSYX_DATA_H
 #define GAMECORE_AUDIO_MUSYX_DATA_H
@@ -44,7 +49,7 @@ int musyx_sdir_parse(const u8* sdir, u32 len, MusyxSampleInfo* out, int max);
 
 /* ---- proj (ROM file 6) ---------------------------------------------------
  * groups: u32 length, u16 id, u16 type (0 song, 1 sfx), then offsets
- * relative to group+8 (song: 8, sfx: 6). See tools/audio/musyx_proj.py. */
+ * relative to group+8 (song: 8, sfx: 6). */
 enum { MUSYX_GROUP_SONG = 0, MUSYX_GROUP_SFX = 1 };
 typedef struct {
     u16 id, type;
@@ -71,7 +76,7 @@ int musyx_proj_sfx(const u8* proj, u32 len, const MusyxGroup* g, MusyxSfx* out, 
  * header: u32 macros, tables, keymaps, layers; objects: u32 size, u16 id,
  * u16 0, body. Sound macro body = 8-byte commands; opcode = low byte of the
  * first big-endian word (structurally verified: every macro ends with
- * opcode 0x00 and has exactly one 0x10). Macro semantics are NOT decompiled. */
+ * opcode 0x00 and has exactly one 0x10). Macro semantics are not interpreted. */
 /* Find sound macro `id`: returns command count, *cmds -> first command;
  * -1 if absent. */
 int musyx_pool_macro(const u8* pool, u32 len, u16 id, const u8** cmds);
@@ -92,7 +97,7 @@ typedef struct {
     u32 rtick;         /* region-local tick (sum of deltas up to this event) */
     u32 next_off;      /* song byte offset of the delta that follows the
                         * event = where the game's per-track read pointer
-                        * sits after consuming it (checked vs RDRAM, 046 §6) */
+                        * sits after consuming it */
 } MusyxSongEvent;
 
 typedef struct {

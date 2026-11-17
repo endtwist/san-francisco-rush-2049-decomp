@@ -1,15 +1,22 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : save_load_data
- *   ROM addr : 0x800AF690   size: 436 bytes   image: game (0x80086A50)
- *   subsystem: modes
- *   source   : SFRush2049-decomp/src/blob/save_load_data.c (byte-matched; lock src/blob/save_load_data.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/save_load_data.c (see docs/058). */
+/*
+ * save_load_data — sets up the scene nodes of one car slot.
+ *
+ * Takes a car slot index and works on the slot record at 0x80139320 + slot * 64
+ * and the car record at 0x80152818 + slot * 952. It stores a callback address
+ * (0x80093B20) at car +628, copies the slot's root node id to car +614 and the
+ * slot index to car +616, and shows that node (scene_node_show). When the slot's
+ * flag byte at 0x8014A258 + slot * 2056 is 2 it also creates three model nodes
+ * with save_slot_valid from the ids at 0x8014296C, 0x8014296E and 0x8014296A,
+ * keeps their handles in the slot record (+8, +12, +4) and sets the car's scale
+ * values at +888, +892 and +884 to 0.25, 0.5 and 0.25. In game mode 4 or 6 with
+ * the s16 at 0x8014A108 at 3 or more, the node in slot +20 is hidden.
+ *
+ * ROM: 0x800AF690 (436 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_save_load_data(s16 arg0);
 
-/* save_load_data @ 0x800AF690: mechanically ported by port.py */
 void pp_save_load_data(s16 arg0)
 {
     {

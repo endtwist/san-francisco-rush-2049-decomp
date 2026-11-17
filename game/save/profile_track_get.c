@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : profile_track_get
- *   ROM addr : 0x800CDC3C   size: 112 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800CDC3C.c (byte-matched; lock src/blob/func_800CDC3C.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/profile_track_get.c (see docs/058). */
+/*
+ * profile_track_get — returns the track saved for a game mode.
+ *
+ * Arguments are a profile handle and a mode. The track byte is read from
+ * +96 for mode 6, +112 for mode 4, +132 for mode 5 and +76 for any other mode.
+ *
+ * ROM: 0x800CDC3C (112 bytes)
+ */
 #include "pp_rt.h"
 
 u8 pp_profile_track_get(u32 a0, s32 a1);
 
-/* profile_track_get @ 0x800CDC3C: mechanically ported by port.py */
 u8 pp_profile_track_get(u32 a0, s32 a1)
 {
     {

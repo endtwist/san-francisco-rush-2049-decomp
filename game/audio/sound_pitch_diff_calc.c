@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : sound_pitch_diff_calc
- *   ROM addr : 0x800B7170   size: 48 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/sound_pitch_diff_calc.c (byte-matched; lock src/blob/sound_pitch_diff_calc.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/sound_pitch_diff_calc.c (see docs/058). */
+/*
+ * sound_pitch_diff_calc — x coordinate for right-aligning a string (the name
+ * does not match).
+ *
+ * Returns arg1 minus the pixel width of the string arg0 in the current font
+ * (text_width), as an s16: the x at which the string starts if it is to end at
+ * arg1.
+ *
+ * ROM: 0x800B7170 (48 bytes)
+ */
 #include "pp_rt.h"
 
 s16 pp_sound_pitch_diff_calc(u32 arg0, s16 arg1);
 
-/* sound_pitch_diff_calc @ 0x800B7170: mechanically ported by port.py */
 s16 pp_sound_pitch_diff_calc(u32 arg0, s16 arg1)
 {
     {

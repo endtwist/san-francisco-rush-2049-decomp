@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : no_catchup
- *   ROM addr : 0x800A2D0C   size: 56 bytes   image: game (0x80086A50)
- *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/no_catchup.c (byte-matched; lock src/blob/no_catchup.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/pak_note_link.c (see docs/058). */
+/*
+ * pak_note_link — links an opened note handle onto its port's note list.
+ *
+ * Inserts node (arg1) into the list at 0x80144D60 + port * 16, where the
+ * port is byte +16 of the node's object, before the list's current head
+ * (+8). arg0 is not used.
+ *
+ * ROM: 0x800A2D0C (56 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_pak_note_link(s32 arg0, u32 arg1);
 
-/* no_catchup @ 0x800A2D0C: mechanically ported by port.py */
 void pp_pak_note_link(s32 arg0, u32 arg1)
 {
     {

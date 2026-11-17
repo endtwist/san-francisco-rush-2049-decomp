@@ -1,13 +1,14 @@
-/* game/audio/audio_update_d.c — HAND decompilation (wave 2, batch musyx).
- *   function : audio_update_d   ROM addr 0x800F8754   size 76
- *   why      : the only candidate (work/game/race/audio_update_d/base.c) is an empty stub.
- *              No parameters (ROM live-in: none). Calls results_menu_boxes_set with its IPA register
- *              parameter s0 = 0 (ipa_maps.txt "800F857C s0"), sound_handles_clear(1), stops the
- *              sound whose handle is at 0x8011472C and clears it, clears the byte 0x80114728.
+/*
+ * audio_update_d — closes the results menu overlay.
+ *
+ * Calls results_menu_boxes_set(0), sound_handles_clear(1), removes the blit
+ * whose handle is stored at 0x8011472C (if any) and clears that word, then
+ * clears the flag byte 0x80114728. No parameters.
+ *
+ * ROM: 0x800F8754 (76 bytes)
  */
 #include "pp_rt.h"
 
-/* hand decompiled, not mechanically ported (marker for the mutation pass, tools/port/mutgate_w2.py body()) */
 void pp_audio_update_d(void)
 {
     pp_call_v(0x800F857Cu, "i", "results_menu_boxes_set", 1, pp_ai(0));

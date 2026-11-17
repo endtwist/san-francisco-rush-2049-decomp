@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_sound_reset
- *   ROM addr : 0x800D5828   size: 100 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800D5828.c (byte-matched; lock src/blob/func_800D5828.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/car_sound_reset.c (see docs/058). */
+/*
+ * car_sound_reset — silences a car's sounds and clears its sound state.
+ *
+ * Takes a car index into the 2056-byte car records at 0x8014A250. Clears the
+ * halfword at +1820, calls car_sounds_stop on the car, and zeroes the four
+ * floats at +2040, +2044, +2048 and +2052.
+ *
+ * ROM: 0x800D5828 (100 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_car_sound_reset(s16 arg0);
 
-/* car_sound_reset @ 0x800D5828: mechanically ported by port.py */
 void pp_car_sound_reset(s16 arg0)
 {
     {

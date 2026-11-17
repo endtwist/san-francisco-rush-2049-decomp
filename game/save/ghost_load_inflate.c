@@ -1,15 +1,22 @@
-/* wave-2 ui (docs/040 A.2/B.4 behavioural identity; game/tests/oracle_ui/STATUS.md)
- *   function : menu_back
- *   ROM addr : 0x800CBE08   size: 132 bytes   image: game
- *   source   : SFRush2049-decomp/src/blob/groups/menu_cc040_20261004/group.c : menu_back (draft_c, slice)
- *   oracle   : PASS 2/2 differentials (ghost2 results entries, args=s1); promoted by hand to gen/ in batch 15 lane F final (docs/116): the entries are fe15 captures (docs/108) appended to test/cases.txt
- * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
- * hand override in game/save/). Do not edit: fix the override. */
+/*
+ * ghost_load_inflate — inflates a saved ghost into RAM on first use.
+ *
+ * `h` is a pointer to an object whose data block (the MenuData reached
+ * through its +40 field) describes the ghost. If the data block has no
+ * buffer yet, one is allocated with heap_alloc_clear using the block's tag
+ * and stored in the object (+36) and the block (+76). The compressed data
+ * at block +88, with its size from +60, is inflated into it through
+ * inflate_ram; the entry count (+84) is set to the inflated byte count
+ * divided by 3, the pak block checksum routine (0x800B466C) is run on the
+ * buffer and the block is marked loaded (+5). Does nothing when a buffer
+ * already exists.
+ *
+ * ROM: 0x800CBE08 (132 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_ghost_load_inflate(u32 h);
 
-/* menu_back @ 0x800CBE08: mechanically ported by port.py */
 void pp_ghost_load_inflate(u32 h)
 {
     {

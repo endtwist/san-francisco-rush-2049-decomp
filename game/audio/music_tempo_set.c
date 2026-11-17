@@ -1,16 +1,29 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : music_tempo_set
- *   ROM addr : 0x800B200C   size: 980 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/music_tempo_set.c (byte-matched; lock src/blob/music_tempo_set.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/music_tempo_set.c (see docs/058). */
+/*
+ * music_tempo_set — applies a car's texture and visibility state to its scene
+ * nodes.
+ *
+ * Takes a player, a mode (13 means hidden car) and an apply flag. When apply is
+ * set, mode is not 13 and the car model has bit 16 set in its flags (+232), the
+ * car's flags (+2004) and the model's flags are masked with ~16, or with ~96
+ * (or unchanged) when the player's config mode byte is 6 and the byte at
+ * 0x80146180 + player is 2 (or 1), with thread 0x80034840 stopped meanwhile.
+ * It then sets texture ids on the scene nodes of the record at
+ * 0x80139320 + player*64: the root gets the id from car_model_texture_get, the
+ * body the player's texture entry, the four wheels the fixed entry at
+ * 0x801428F8, and the first wheel a texture from the table at 0x80143F74. The
+ * root is shown; the body is hidden unless the model's selection byte (+861) is
+ * 1. With apply set, the five extras are hidden, and so are the wheels when
+ * mode is 13 or the selection is below 2; mode 13 also hides the body and sets
+ * bit 16 on the car and model flags.
+ *
+ * ROM: 0x800B200C (980 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_resource_set_object(s16 index, u16 object);
 void pp_music_tempo_set(s16 player, u8 mode, s32 apply);
 
-static /* resource_set_object @ 0x00000000: mechanically ported by port.py */
+static
 void pp_resource_set_object(s16 index, u16 object)
 {
     {
@@ -18,7 +31,6 @@ void pp_resource_set_object(s16 index, u16 object)
     }
 }
 
-/* music_tempo_set @ 0x800B200C: mechanically ported by port.py */
 void pp_music_tempo_set(s16 player, u8 mode, s32 apply)
 {
     {

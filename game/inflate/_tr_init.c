@@ -1,10 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : _tr_init
- *   ROM addr : 0x800AAB3C   size: 812 bytes   image: game (0x80086A50)
- *   subsystem: inflate
- *   source   : SFRush2049-decomp/src/blob/groups/zlib_deflate/group.c (byte-matched; lock src/blob/groups/zlib_deflate/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/inflate/_tr_init.c (see docs/058). */
+/*
+ * _tr_init — initialises the deflate tree state.
+ *
+ * Library: zlib _tr_init (trees.c), with tr_static_init, init_block, gen_codes
+ * and bi_reverse as static helpers.
+ *
+ * On first use it builds the static length, distance and Huffman tables
+ * (guarded by a flag at 0x8011EA10), then points the literal, distance and
+ * bit-length tree descriptors at the stream's trees and their static
+ * descriptions, clears the bit buffer and compressed length, and calls
+ * init_block.
+ *
+ * ROM: 0x800AAB3C (812 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_tr_static_init(void);
@@ -13,9 +20,11 @@ static void pp_init_block(u32 s);
 static void pp_gen_codes(u32 tree, s32 max_code, u32 bl_count);
 static u32 pp_bi_reverse(u32 code, s32 len);
 
-/* NOTE: static local _tr_init.static_init_done at 0x8011EA10 (data/linkaddrs.txt, verified in retail code) */
+/* The static local static_init_done lives at 0x8011EA10. */
 
-static /* tr_static_init @ 0x00000000: mechanically ported by port.py */
+/* zlib tr_static_init: builds the static length, distance and Huffman tables
+ * once. */
+static
 void pp_tr_static_init(void)
 {
     PP_FRAME(_fp, 40);
@@ -79,7 +88,6 @@ void pp_tr_static_init(void)
     }
 }
 
-/* _tr_init @ 0x800AAB3C: mechanically ported by port.py */
 void pp__tr_init(u32 s)
 {
     {
@@ -106,7 +114,10 @@ PPRet pp_thunk__tr_init(const PPArg *a)
 }
 const PPPortInfo pp_info__tr_init = { "_tr_init", 0x800AAB3Cu, "i", 'v', 32, pp_thunk__tr_init, 'g' };
 
-static /* init_block @ 0x800A81FC: mechanically ported by port.py */
+/* zlib init_block: clears the literal, distance and bit-length frequencies,
+ * sets the end-of-block count to 1 and clears opt_len, static_len, last_lit
+ * and matches. */
+static
 void pp_init_block(u32 s)
 {
     {
@@ -123,7 +134,9 @@ void pp_init_block(u32 s)
     }
 }
 
-static /* car_collision_update @ 0x800A8F64: mechanically ported by port.py */
+/* zlib gen_codes: assigns the canonical code to every symbol with a non-zero
+ * length. */
+static
 void pp_gen_codes(u32 tree, s32 max_code, u32 bl_count)
 {
     PP_FRAME(_fp, 32);
@@ -148,7 +161,8 @@ void pp_gen_codes(u32 tree, s32 max_code, u32 bl_count)
     }
 }
 
-static /* bi_reverse @ 0x800A8F38: mechanically ported by port.py */
+/* zlib bi_reverse: reverses the low len bits of a code. */
+static
 u32 pp_bi_reverse(u32 code, s32 len)
 {
     {

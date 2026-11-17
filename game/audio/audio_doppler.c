@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : audio_doppler
- *   ROM addr : 0x800B5F88   size: 60 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/audio_doppler.c (byte-matched; lock src/blob/audio_doppler.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/audio_doppler.c (see docs/058). */
+/*
+ * audio_doppler — plays one of two menu navigation sounds.
+ *
+ * The argument is a pad button mask. If bit 0x1000 is set sound 41 is played,
+ * otherwise sound 44, both through snd_play. The audio options screen calls it
+ * on the left/right presses (0x1000 / 0x2000).
+ *
+ * ROM: 0x800B5F88 (60 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_audio_doppler(s32 arg0);
 
-/* audio_doppler @ 0x800B5F88: mechanically ported by port.py */
 void pp_audio_doppler(s32 arg0)
 {
     {

@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : snd_cmd_alloc
- *   ROM addr : 0x80091B00   size: 168 bytes   image: game (0x80086A50)
- *   subsystem: memory_res
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_slot18_alloc/snd_cmd_alloc.c (byte-matched; lock src/blob/groups/frontier_slot18_alloc/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/snd_cmd_alloc.c (see docs/058). */
+/*
+ * snd_cmd_alloc — takes a free command block from the sound command pool.
+ *
+ * The pool is 128 blocks of 24 bytes at 0x80142DD8; a block is free when its
+ * byte +3 is 0. The first free block is marked busy (+3 = 1), its s16 +0 is set
+ * to -1 (the marker that tells the sound thread a message is a command and not a
+ * scheduler tick), and its address is returned. Returns 0 when all are busy.
+ * The sound thread clears the busy byte once it has executed the command.
+ *
+ * ROM: 0x80091B00 (168 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_snd_cmd_alloc(void);
 
-/* snd_cmd_alloc @ 0x80091B00: mechanically ported by port.py */
 u32 pp_snd_cmd_alloc(void)
 {
     {

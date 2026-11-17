@@ -1,15 +1,18 @@
-/* wave-2 ui (docs/040 A.2/B.4 behavioural identity; game/tests/oracle_ui/STATUS.md)
- *   function : pak_port_dirty_refresh
- *   ROM addr : 0x800A1BB4   size: 184 bytes   image: game
- *   source   : SFRush2049-decomp/cloud/work/frontier/w10f/pak_port_dirty_refresh/best.c : pak_port_dirty_refresh (attempt, slice)
- *   oracle   : PASS 1/1 differentials on game/tests/oracle_ui/test/cases.txt
- * Written by tools/port2/ui/choose.py from a tools/port/port.py transform (or a
- * hand override in game/save/). Do not edit: fix the override. */
+/*
+ * pak_port_dirty_refresh — clears a port's modified flag when nothing is.
+ *
+ * If the port's modified byte (record +11) is set, walks the port's note
+ * list (0x80144D68 + index * 16) and stops at the first note that has an
+ * image (+72) and whose file entry has its modified byte (+0x85 +
+ * file * 40) set. If no such note exists, clears the port's modified
+ * byte.
+ *
+ * ROM: 0x800A1BB4 (184 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_pak_port_dirty_refresh(s32 index);
 
-/* pak_port_dirty_refresh @ 0x800A1BB4: mechanically ported by port.py */
 void pp_pak_port_dirty_refresh(s32 index)
 {
     {

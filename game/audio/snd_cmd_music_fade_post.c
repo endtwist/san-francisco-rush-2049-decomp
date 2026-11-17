@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : snd_cmd_music_fade_post
- *   ROM addr : 0x800D6E00   size: 116 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800D6E00.c (byte-matched; lock src/blob/func_800D6E00.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/snd_cmd_music_fade_post.c (see docs/058). */
+/*
+ * snd_cmd_music_fade_post — posts sound command 11 with a one-byte argument.
+ *
+ * Takes the command lock 0x80142728 (blocking), allocates a command block,
+ * sets opcode 11 (+2) and stores (s8)arg0 at +4, gives the lock back and sends
+ * the block to the sound thread's queue 0x801427A8. The sound thread's opcode 11
+ * hands the byte to 0x800954A8. The callers are the audio option handlers.
+ *
+ * ROM: 0x800D6E00 (116 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_snd_cmd_music_fade_post(s32 arg0);
 
-/* snd_cmd_music_fade_post @ 0x800D6E00: mechanically ported by port.py */
 void pp_snd_cmd_music_fade_post(s32 arg0)
 {
     {

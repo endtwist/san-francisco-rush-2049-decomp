@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_mass_scale_calc
- *   ROM addr : 0x800D0B14   size: 140 bytes   image: game (0x80086A50)
- *   subsystem: track
- *   source   : SFRush2049-decomp/src/blob/func_800D0B14.c (byte-matched; lock src/blob/func_800D0B14.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/cars/car_mass_scale_calc.c (see docs/058). */
+/*
+ * car_mass_scale_calc — computes a car's mass scale factor.
+ *
+ * Takes a vehicle record and returns (base mass for the car type
+ * + (mass-part value - constant 0x80124154) * 0x80124150
+ * + the MASS cheat byte at 0x80143F1C * 0x80124150) times a factor taken
+ * from the tune table entry for the vehicle's tune type (stride 44 from
+ * 0x801116D4). carsetup stores the result in the vehicle's mass scale.
+ *
+ * ROM: 0x800D0B14 (140 bytes)
+ */
 #include "pp_rt.h"
 
 f32 pp_car_mass_scale_calc(u32 arg0);
 
-/* car_mass_scale_calc @ 0x800D0B14: mechanically ported by port.py */
 f32 pp_car_mass_scale_calc(u32 arg0)
 {
     {

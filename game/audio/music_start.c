@@ -1,15 +1,20 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : music_start
- *   ROM addr : 0x800979A0   size: 292 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/frontier/dot_sequence_start_979a0_20261006/group/music_start.c:music_start (attempt candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/audio/music_start.c. */
+/*
+ * music_start — starts song n through the MusyX sequencer.
+ *
+ * Takes the song number n (the second argument is unused). Does nothing while
+ * the byte 0x80151960 is nonzero. Otherwise, when no song is playing (handle
+ * 0x8011EAA0 is -1) or n differs from the current song (0x80151A6C), it
+ * requests resource n + 10, activates its slot (kept in 0x80151AD4), pushes the
+ * song's sound group with sndPushGroup and starts the sequence with
+ * sndSeqPlayEx, storing the new handle and n. A song that is already playing
+ * is left alone; the previous song is not stopped here.
+ *
+ * ROM: 0x800979A0 (292 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_music_start(s32 arg0, s32 arg1);
 
-/* music_start @ 0x800979A0: mechanically ported by port.py */
 void pp_music_start(s32 arg0, s32 arg1)
 {
     {

@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : snd_listener_add
- *   ROM addr : 0x800D63EC   size: 324 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/frontier/w11h/snd_listener_add/best.c:snd_listener_add (attempt candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/audio/snd_listener_add.c. */
+/*
+ * snd_listener_add — adds a 3D-sound listener and returns its node.
+ *
+ * Returns -1 if the word at 0x8011025C is zero. Otherwise, under the command
+ * lock 0x80142728, it takes the first node of the free list 0x80146170, sets its
+ * type (+8) to 0, copies the four 3-float vectors a, b, c, d into +12, +24, +36
+ * and +48, links it before the head of the listener list 0x80146188, sets its
+ * ready flag (+9) and returns the node.
+ *
+ * ROM: 0x800D63EC (324 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_snd_listener_add(u32 a, u32 b, u32 c, u32 d);
 
-/* snd_listener_add @ 0x800D63EC: mechanically ported by port.py */
 u32 pp_snd_listener_add(u32 a, u32 b, u32 c, u32 d)
 {
     {

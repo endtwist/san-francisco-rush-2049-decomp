@@ -1,21 +1,25 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : pak_str_decode
- *   ROM addr : 0x800A1644   size: 716 bytes   image: game (0x80086A50)
- *   subsystem: modes
- *   source   : SFRush2049-decomp/src/blob/func_800A1644.c (byte-matched; lock src/blob/func_800A1644.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/pak_str_decode.c (see docs/058). */
+/*
+ * pak_str_decode — converts Controller Pak font codes to a string.
+ *
+ * Takes `len` pak codes from `in`, drops trailing codes 0 and 15, and
+ * maps the rest through the table of 256 halfwords at 0x8011EAEC. If any
+ * code is above 65 the output is the 0xFF marker followed by two bytes
+ * (high, low) per character and two zero bytes; otherwise it is one byte
+ * per character and a zero. Embedded 0 codes become 15 first. The codes
+ * are staged in a 32-byte area of the ROM's 104-byte stack frame.
+ *
+ * ROM: 0x800A1644 (716 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_pak_str_decode(u32 out, u32 in, u8 len);
 
-/* NOTE: pak_str_decode.buf: ROM stack slot 32(sp) of the 104-byte frame (data/romslots.txt, verified in retail code) */
+/* buf: ROM stack slot 32(sp) of the 104-byte frame */
 
-/* pak_str_decode @ 0x800A1644: mechanically ported by port.py */
 void pp_pak_str_decode(u32 out, u32 in, u8 len)
 {
     PP_FRAME(_fp, 104);
-    u32 _fp_rom = _fp + 0;   /* the ROM's 104-byte frame (data/romslots.txt) */
+    u32 _fp_rom = _fp + 0;   /* the ROM's 104-byte frame */
     {
         s32 i;
         s32 wide;

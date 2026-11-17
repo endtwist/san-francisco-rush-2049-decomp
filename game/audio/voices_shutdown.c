@@ -1,10 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : wheel_params_set
- *   ROM addr : 0x800A4B6C   size: 232 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/groups/codex_heap_release_a25/voices_shutdown.c (byte-matched; lock src/blob/groups/codex_heap_release_a25/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/voices_shutdown.c (see docs/058). */
+/*
+ * voices_shutdown — stops all voices and frees the voice tables.
+ *
+ * Calls voices_stop_all, then waits until the audio thread has cleared the
+ * stop-pending byte 0x8011028C and emptied the request list at 0x80146160
+ * (the ROM spins on both; the port calls pp_spin() so the other thread
+ * can run). Then clears the running byte 0x80110284 and frees the voice
+ * table (*0x80144C48) and the request node pool (*0x80146100), each under
+ * the heap lock 0x80152770: take the lock, heap_free (ROM 0x80095FD8),
+ * release the lock.
+ *
+ * ROM: 0x800A4B6C (232 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_heap_lock_take(void);
@@ -12,7 +18,7 @@ static void pp_heap_lock_release(void);
 static void pp_heap_free_with_lock(u32 address);
 void pp_voices_shutdown(void);
 
-static /* heap_lock_take @ 0x80095CF4: mechanically ported by port.py */
+static
 void pp_heap_lock_take(void)
 {
     {
@@ -20,7 +26,7 @@ void pp_heap_lock_take(void)
     }
 }
 
-static /* heap_lock_release @ 0x80095CFC: mechanically ported by port.py */
+static
 void pp_heap_lock_release(void)
 {
     {
@@ -28,7 +34,7 @@ void pp_heap_lock_release(void)
     }
 }
 
-static /* heap_free_with_lock @ 0x800960CC: mechanically ported by port.py */
+static
 void pp_heap_free_with_lock(u32 address)
 {
     {
@@ -38,18 +44,17 @@ void pp_heap_free_with_lock(u32 address)
     }
 }
 
-/* wheel_params_set @ 0x800A4B6C: mechanically ported by port.py */
 void pp_voices_shutdown(void)
 {
     {
         pp_call_v(0x800958B8u, "", "voices_stop_all", 0);
         while (pp_ld_s8(0x8011028Cu) != 0)
             {
-                pp_spin();   /* ROM: lb / bnel self on 0x8011028C, cleared by another thread (pp_spin_hook; docs/118) */
+                pp_spin();   /* ROM: lb / bnel self on 0x8011028C, cleared by another thread */
             }
         while (pp_ld_u32(0x80146160u + 8 /*List16.head*/) != 0)
             {
-                pp_spin();   /* ROM: lw / bnel self on the list head, emptied by another thread (docs/118) */
+                pp_spin();   /* ROM: lw / bnel self on the list head, emptied by another thread */
             }
         pp_st_s8(0x80110284u, 0);
         pp_heap_free_with_lock(pp_ld_u32(0x80144C48u));

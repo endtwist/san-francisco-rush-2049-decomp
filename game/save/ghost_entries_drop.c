@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : audio_volume_pan
- *   ROM addr : 0x80094C28   size: 248 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/audio_volume_pan.c (byte-matched; lock src/blob/audio_volume_pan.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/ghost_entries_drop.c (see docs/058). */
+/*
+ * ghost_entries_drop — drops the ghost entry that belongs to a note id.
+ *
+ * Looks first in the ghost list at 0x8012E6D8 for the node whose object
+ * has primary_id == `identifier`. If found, every player slot whose handle
+ * is that node is cleared, the node is passed to the callee at 0x80094A54
+ * and removed with list_remove. Otherwise the pending list at 0x80152020 is
+ * searched for an object with secondary_id == `identifier`; that node is
+ * removed with list_remove and its object pointer cleared.
+ *
+ * ROM: 0x80094C28 (248 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_ghost_entries_drop(u32 identifier);
 
-/* audio_volume_pan @ 0x80094C28: mechanically ported by port.py */
 void pp_ghost_entries_drop(u32 identifier)
 {
     {

@@ -1,15 +1,20 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : _tr_tally
- *   ROM addr : 0x800AA028   size: 508 bytes   image: game (0x80086A50)
- *   subsystem: inflate
- *   source   : SFRush2049-decomp/src/blob/groups/zlib_deflate/group.c (byte-matched; lock src/blob/groups/zlib_deflate/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/inflate/_tr_tally.c (see docs/058). */
+/*
+ * _tr_tally — records one literal or match for the current block.
+ *
+ * Library: zlib _tr_tally (trees.c).
+ *
+ * Stores dist and lc in d_buf and l_buf and counts the symbol in the literal
+ * or the length and distance trees. Returns 1 when the block should be
+ * flushed: when the buffer is one short of full, or at level above 2 every
+ * 4096 symbols if the estimated output would be under half the input and
+ * matches are under half the symbols.
+ *
+ * ROM: 0x800AA028 (508 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp__tr_tally(u32 s, u32 dist, u32 lc);
 
-/* _tr_tally @ 0x800AA028: mechanically ported by port.py */
 s32 pp__tr_tally(u32 s, u32 dist, u32 lc)
 {
     {

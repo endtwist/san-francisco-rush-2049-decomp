@@ -1,15 +1,15 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : bi_reverse
- *   ROM addr : 0x800A8F38   size: 44 bytes   image: game (0x80086A50)
- *   subsystem: inflate
- *   source   : SFRush2049-decomp/src/blob/groups/zlib_deflate/group.c (byte-matched; lock src/blob/groups/zlib_deflate/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/inflate/bi_reverse.c (see docs/058). */
+/*
+ * bi_reverse — reverses the low len bits of a code.
+ *
+ * Library: zlib bi_reverse (trees.c). Used to turn canonical Huffman codes
+ * into the LSB-first order deflate transmits.
+ *
+ * ROM: 0x800A8F38 (44 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_bi_reverse(u32 code, s32 len);
 
-/* bi_reverse @ 0x800A8F38: mechanically ported by port.py */
 u32 pp_bi_reverse(u32 code, s32 len)
 {
     {

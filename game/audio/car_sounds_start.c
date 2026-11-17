@@ -1,12 +1,24 @@
-/* wave-2 port (tools/port2/world/gen.py; transform port.py 1.1 (d2313233b2)).
- *   function : car_sounds_start   ROM addr : 0x800D5E64   size: 584 bytes
- *   source   : cloud/work/frontier/w10g/best_times_display/best.c (NOT byte-matched; accepted on ROM-vs-C oracle identity)
- * Hand fixes go in game/audio/car_sounds_start.c. */
+/*
+ * car_sounds_start — starts a car's engine sounds and resets its other sound
+ * layers.
+ *
+ * Does nothing while the sound flag 0x8010FFC0 is clear or the car is disabled
+ * (+1600). The car's sound set (0x80140420 + slot*84) takes the definition for
+ * the car's category (0x8010FD80 + category*64). For each of its two engine
+ * layers the layer state is reset and, when the definition has a sound object
+ * for it, the sound starts: sound mode 2 (+1996) uses snd_start_cmd, any other
+ * mode a positioned voice from voice_play_3d. The extra record, the wheel layer
+ * (0x80140640) and, for slots below 4, the three layers at 0x801406C0, the
+ * impact handles (0x80140AE0, 0x801407E0, 0x801407C0, set to -1) and the
+ * impact state (impact_state_reset) are cleared. Finally the slot's ready byte
+ * (0x8010FFC4) is set.
+ *
+ * ROM: 0x800D5E64 (584 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_car_sounds_start(u32 vehicle);
 
-/* car_sounds_start @ 0x800D5E64: mechanically ported by port.py */
 void pp_car_sounds_start(u32 vehicle)
 {
     {

@@ -1,15 +1,21 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : circuit_code_build
- *   ROM addr : 0x800F42C8   size: 240 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800F42C8.c (byte-matched; lock src/blob/func_800F42C8.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/circuit_code_build.c (see docs/058). */
+/*
+ * circuit_code_build — packs a circuit session into the bit stream.
+ *
+ * Starts an 86-bit code stream (code_bits_begin(86, 14)) and writes the
+ * current player's circuit session fields into it: the bytes at session
+ * offsets +8 (3 bits), +5 (1 bit), +9 (5 bits), the word at +12 (20 bits)
+ * and the byte at +7 (3 bits), then the 9-bit score of each of the six
+ * entries of the ranking table at 0x80154450. The session is found through
+ * the player's handle (player table 0x8014A118, current player byte
+ * 0x801543D4). Beforehand it calls net_session_update and decrements the
+ * s8 at 0x80154628; afterwards it passes arg0 to tournament_trophy_award.
+ *
+ * ROM: 0x800F42C8 (240 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_circuit_code_build(s32 arg0);
 
-/* circuit_code_build @ 0x800F42C8: mechanically ported by port.py */
 void pp_circuit_code_build(s32 arg0)
 {
     {

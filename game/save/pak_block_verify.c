@@ -1,17 +1,16 @@
-/* wave-2 hand port (game/save).
- *   function : draw_ui_element   ROM addr : 0x800C7110   size: 240 bytes
- *   source   : hand-decompiled from the ROM disassembly (batch 15 lane G); the name is
- *              historical: the body VALIDATES a save block (none of the drafts / attempts
- *              is this function's body).
- * IPA (o32-breaking group): the C parameters arrive in t0 (handle), t1 (delete-on-error
- * flag), t2 (check the second section too); a0..a3 are free scratch. The callee
- * 0x800B466C (block checksum, symbol format_string_parse) touches only v0/v1/a0/a1/t6/at,
- * so the ROM keeps a2 (block), a3 (verdict), t0..t2 live across it. Oracle argmap
- * `args=t0,t1,t2`; ROM-callee map 800C7110 t0,t1,t2 (tools/port2/world/data).
- *   block = **(*handle + 0x28): byte +4 must be 0x11 (format), checksum(block + 4, 0x40) must
- *   equal word +0; with t2 also checksum(block + 0x58, word +0x3C) == word +0x44. Any failure
- *   sets the verdict to 1; with t1 set a failure instead deletes the pak file (0x800A2680 on
- *   the object's +4 request node, when present) and returns 0. Returns the verdict. */
+/*
+ * pak_block_verify — validates the header of a loaded pak save block.
+ *
+ * The block is **(*handle + 0x28). Its byte +4 must be 0x11 and the
+ * checksum of block+4 over 0x40 bytes must equal the word at +0; when
+ * `both` is set the checksum of block+0x58 over the length at +0x3C must
+ * also equal the word at +0x44. Any failure sets the result to 1. With
+ * `del` set, a failure instead deletes the note (pak_note_delete on the
+ * object's node at +4, when present) and returns 0. The ROM passes the
+ * three arguments in t0, t1 and t2.
+ *
+ * ROM: 0x800C7110 (240 bytes)
+ */
 #include "pp_rt.h"
 
 static s32 fail_delete(u32 handle)

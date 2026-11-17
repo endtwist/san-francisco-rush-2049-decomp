@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : voice_entity_alloc
- *   ROM addr : 0x800AED20   size: 68 bytes   image: game (0x80086A50)
- *   subsystem: camera
- *   source   : SFRush2049-decomp/src/blob/func_800AED20.c (byte-matched; lock src/blob/func_800AED20.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/voice_entity_alloc.c (see docs/058). */
+/*
+ * voice_entity_alloc — takes a free voice entity from the free list.
+ *
+ * Returns 0 when the free list at 0x801461B0 is empty. Otherwise unlinks
+ * its first entity (list_remove, ROM 0x8009211C), clears the byte at +8 of
+ * the entity and returns it. The only caller is voice_play_3d.
+ *
+ * ROM: 0x800AED20 (68 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_voice_entity_alloc(void);
 
-/* voice_entity_alloc @ 0x800AED20: mechanically ported by port.py */
 u32 pp_voice_entity_alloc(void)
 {
     {

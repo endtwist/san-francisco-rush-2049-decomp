@@ -1,16 +1,21 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : pak_lock
- *   ROM addr : 0x8008A704   size: 112 bytes   image: game (0x80086A50)
- *   subsystem: input
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_rumble_thread/group.c (byte-matched; lock src/blob/groups/frontier_rumble_thread/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/pak_lock.c (see docs/058). */
+/*
+ * pak_lock — takes the Controller Pak lock.
+ *
+ * The lock is the one-slot message queue at 0x801497D0. On first use
+ * (flag 0x8011194C clear) pak_lock_init creates the queue with its
+ * buffer at 0x801527E4 and posts one message; pak_lock then blocks in
+ * osRecvMesg until it receives that message. Release is an osSendMesg
+ * to the same queue.
+ *
+ * ROM: 0x8008A704 (112 bytes)  pak_lock
+ * ROM: 0x8008A6FC  pak_lock_init
+ */
 #include "pp_rt.h"
 
 static void pp_pak_lock_init(void);
 void pp_pak_lock(void);
 
-static /* pak_lock_init @ 0x8008A6FC: mechanically ported by port.py */
+static
 void pp_pak_lock_init(void)
 {
     {
@@ -20,7 +25,6 @@ void pp_pak_lock_init(void)
     }
 }
 
-/* pak_lock @ 0x8008A704: mechanically ported by port.py */
 void pp_pak_lock(void)
 {
     PP_FRAME(_fp, 8);

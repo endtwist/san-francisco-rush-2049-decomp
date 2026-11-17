@@ -1,15 +1,19 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : pak_file_active_set
- *   ROM addr : 0x800A3424   size: 228 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800A3424.c (byte-matched; lock src/blob/func_800A3424.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/pak_file_active_set.c (see docs/058). */
+/*
+ * pak_file_active_set — marks a note's file entry active or inactive.
+ *
+ * handle -> object gives the port (+16) and file index (+17). If the
+ * file entry's active byte (record +132 + file * 40) differs from
+ * `active` it is updated. Activating sets the port's files-active byte
+ * (+10). Deactivating scans the 16 file entries and, when none is left
+ * active, clears files-active and, unless the retained byte (+9) is set,
+ * the port's enabled byte (+1). A zero handle does nothing.
+ *
+ * ROM: 0x800A3424 (228 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_pak_file_active_set(u32 handle, s32 active);
 
-/* pak_file_active_set @ 0x800A3424: mechanically ported by port.py */
 void pp_pak_file_active_set(u32 handle, s32 active)
 {
     {

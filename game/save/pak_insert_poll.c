@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : pak_insert_poll
- *   ROM addr : 0x800A43FC   size: 212 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/func_800A43FC.c (byte-matched; lock src/blob/func_800A43FC.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/pak_insert_poll.c (see docs/058). */
+/*
+ * pak_insert_poll — tracks pak insertion for each of the four ports.
+ *
+ * Does nothing until the pak system is active (0x8011EAE0). Per port it
+ * reads the controller status byte at 0x80149440 + port * 4 + 2: with
+ * bit 0 set and bit 1 clear the port's inserted byte (record +2) is set;
+ * otherwise a previously inserted pak is cleared and the changed byte
+ * (record +3) is set so pak_poll re-reads the port.
+ *
+ * ROM: 0x800A43FC (212 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_pak_insert_poll(void);
 
-/* pak_insert_poll @ 0x800A43FC: mechanically ported by port.py */
 void pp_pak_insert_poll(void)
 {
     {

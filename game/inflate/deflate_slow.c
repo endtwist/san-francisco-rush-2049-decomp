@@ -1,10 +1,43 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_spawn_at_checkpoint
- *   ROM addr : 0x800AA708   size: 1068 bytes   image: game (0x80086A50)
- *   subsystem: race
- *   source   : SFRush2049-decomp/src/blob/groups/zlib_deflate/group.c (byte-matched; lock src/blob/groups/zlib_deflate/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/inflate/deflate_slow.c (see docs/058). */
+/*
+ * deflate_slow — zlib deflate_slow: lazy-matching compressor, with the zlib
+ * helpers it calls kept as file-local copies.
+ *
+ * Compresses the input of the deflate state `s` (the internal_state of a
+ * zlib 1.0.x stream) with lazy match evaluation: each position's longest
+ * match is held back one byte and only emitted if the next position does
+ * not find a longer one. A length-3 match more than 4096 bytes back is
+ * dropped. Matches and literals are tallied into blocks and written out
+ * through _tr_flush_block; flush_pending moves the output to the stream.
+ * The ROM routine takes no flush argument and always behaves as Z_FINISH:
+ * the last block carries the eof flag. Returns 0 when the output buffer
+ * fills before the input is consumed, 2 when it fills during the final
+ * flush, and 1 when everything has been written.
+ *
+ * The file-local copies are init_block, pqdownheap, gen_bitlen, gen_codes,
+ * build_tree, scan_tree, send_tree, build_bl_tree, send_all_trees,
+ * _tr_stored_block, _tr_flush_block, _tr_tally, compress_block, bi_reverse,
+ * bi_windup, copy_block, flush_pending, read_buf, longest_match and
+ * fill_window. build_bl_tree, send_all_trees, copy_block and read_buf have
+ * no ROM address of their own.
+ *
+ * ROM: 0x800AA708 (1068 bytes)  deflate_slow
+ * ROM: 0x800A81FC (136 bytes)  init_block
+ * ROM: 0x800A928C (260 bytes)  pqdownheap
+ * ROM: 0x800A9054 (568 bytes)  gen_bitlen
+ * ROM: 0x800A8F64 (240 bytes)  gen_codes
+ * ROM: 0x800A9390 (896 bytes)  build_tree
+ * ROM: 0x800A9710 (688 bytes)  scan_tree
+ * ROM: 0x800A8778 (1556 bytes)  send_tree
+ * ROM: 0x800A8D9C (412 bytes)  _tr_stored_block
+ * ROM: 0x800A99C8 (1632 bytes)  _tr_flush_block
+ * ROM: 0x800AA028 (508 bytes)  _tr_tally
+ * ROM: 0x800A8284 (1268 bytes)  compress_block
+ * ROM: 0x800A8F38 (44 bytes)  bi_reverse
+ * ROM: 0x800A8174 (136 bytes)  bi_windup
+ * ROM: 0x800A80D0 (164 bytes)  flush_pending
+ * ROM: 0x800AA224 (552 bytes)  longest_match
+ * ROM: 0x800AA454 (692 bytes)  fill_window
+ */
 #include "pp_rt.h"
 
 static void pp_init_block(u32 s);
@@ -29,7 +62,7 @@ static u32 pp_longest_match(u32 s, u16 cur_match);
 static void pp_fill_window(u32 s);
 s32 pp_deflate_slow(u32 s);
 
-static /* init_block @ 0x800A81FC: mechanically ported by port.py */
+static
 void pp_init_block(u32 s)
 {
     {
@@ -46,7 +79,7 @@ void pp_init_block(u32 s)
     }
 }
 
-static /* pqdownheap @ 0x800A928C: mechanically ported by port.py */
+static
 void pp_pqdownheap(u32 s, u32 tree, s32 k)
 {
     {
@@ -68,7 +101,7 @@ void pp_pqdownheap(u32 s, u32 tree, s32 k)
     }
 }
 
-static /* gen_bitlen @ 0x800A9054: mechanically ported by port.py */
+static
 void pp_gen_bitlen(u32 s, u32 desc)
 {
     {
@@ -140,7 +173,7 @@ void pp_gen_bitlen(u32 s, u32 desc)
     }
 }
 
-static /* car_collision_update @ 0x800A8F64: mechanically ported by port.py */
+static
 void pp_gen_codes(u32 tree, s32 max_code, u32 bl_count)
 {
     PP_FRAME(_fp, 32);
@@ -165,7 +198,7 @@ void pp_gen_codes(u32 tree, s32 max_code, u32 bl_count)
     }
 }
 
-static /* car_crash_detect @ 0x800A9390: mechanically ported by port.py */
+static
 void pp_build_tree(u32 s, u32 desc)
 {
     {
@@ -226,7 +259,7 @@ void pp_build_tree(u32 s, u32 desc)
     }
 }
 
-static /* scan_tree @ 0x800A9710: mechanically ported by port.py */
+static
 void pp_scan_tree(u32 s, u32 tree, s32 max_code)
 {
     {
@@ -288,7 +321,7 @@ void pp_scan_tree(u32 s, u32 tree, s32 max_code)
     }
 }
 
-static /* send_tree @ 0x800A8778: mechanically ported by port.py */
+static
 void pp_send_tree(u32 s, u32 tree, s32 max_code)
 {
     {
@@ -568,7 +601,7 @@ void pp_send_tree(u32 s, u32 tree, s32 max_code)
     }
 }
 
-static /* build_bl_tree @ 0x00000000: mechanically ported by port.py */
+static
 s32 pp_build_bl_tree(u32 s)
 {
     {
@@ -587,7 +620,7 @@ s32 pp_build_bl_tree(u32 s)
     }
 }
 
-static /* send_all_trees @ 0x00000000: mechanically ported by port.py */
+static
 void pp_send_all_trees(u32 s, s32 lcodes, s32 dcodes, s32 blcodes)
 {
     {
@@ -715,7 +748,7 @@ void pp_send_all_trees(u32 s, s32 lcodes, s32 dcodes, s32 blcodes)
     }
 }
 
-static /* car_collision_init @ 0x800A8D9C: mechanically ported by port.py */
+static
 void pp__tr_stored_block(u32 s, u32 buf, u32 stored_len, s32 eof)
 {
     {
@@ -752,7 +785,7 @@ void pp__tr_stored_block(u32 s, u32 buf, u32 stored_len, s32 eof)
     }
 }
 
-static /* car_crash_response @ 0x800A99C8: mechanically ported by port.py */
+static
 u32 pp__tr_flush_block(u32 s, u32 buf, u32 stored_len, s32 eof)
 {
     {
@@ -859,7 +892,7 @@ u32 pp__tr_flush_block(u32 s, u32 buf, u32 stored_len, s32 eof)
     }
 }
 
-static /* _tr_tally @ 0x800AA028: mechanically ported by port.py */
+static
 s32 pp__tr_tally(u32 s, u32 dist, u32 lc)
 {
     {
@@ -895,7 +928,7 @@ s32 pp__tr_tally(u32 s, u32 dist, u32 lc)
     }
 }
 
-static /* compress_block @ 0x800A8284: mechanically ported by port.py */
+static
 void pp_compress_block(u32 s, u32 ltree, u32 dtree)
 {
     {
@@ -1099,7 +1132,7 @@ void pp_compress_block(u32 s, u32 ltree, u32 dtree)
     }
 }
 
-static /* bi_reverse @ 0x800A8F38: mechanically ported by port.py */
+static
 u32 pp_bi_reverse(u32 code, s32 len)
 {
     {
@@ -1114,7 +1147,7 @@ u32 pp_bi_reverse(u32 code, s32 len)
     }
 }
 
-static /* bi_windup @ 0x800A8174: mechanically ported by port.py */
+static
 void pp_bi_windup(u32 s)
 {
     {
@@ -1145,7 +1178,7 @@ void pp_bi_windup(u32 s)
     }
 }
 
-static /* copy_block @ 0x00000000: mechanically ported by port.py */
+static
 void pp_copy_block(u32 s, u32 buf, u32 len, s32 header)
 {
     {
@@ -1186,7 +1219,7 @@ void pp_copy_block(u32 s, u32 buf, u32 len, s32 header)
     }
 }
 
-static /* car_cg_height_set @ 0x800A80D0: mechanically ported by port.py */
+static
 void pp_flush_pending(u32 strm)
 {
     {
@@ -1208,7 +1241,7 @@ void pp_flush_pending(u32 strm)
     }
 }
 
-static /* read_buf @ 0x00000000: mechanically ported by port.py */
+static
 s32 pp_read_buf(u32 strm, u32 buf, u32 size)
 {
     {
@@ -1225,7 +1258,7 @@ s32 pp_read_buf(u32 strm, u32 buf, u32 size)
     }
 }
 
-static /* longest_match @ 0x800AA224: mechanically ported by port.py */
+static
 u32 pp_longest_match(u32 s, u16 cur_match)
 {
     {
@@ -1281,7 +1314,7 @@ u32 pp_longest_match(u32 s, u16 cur_match)
     }
 }
 
-static /* car_reset_position @ 0x800AA454: mechanically ported by port.py */
+static
 void pp_fill_window(u32 s)
 {
     {
@@ -1342,7 +1375,6 @@ void pp_fill_window(u32 s)
     }
 }
 
-/* car_spawn_at_checkpoint @ 0x800AA708: mechanically ported by port.py */
 s32 pp_deflate_slow(u32 s)
 {
     {

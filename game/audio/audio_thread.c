@@ -1,17 +1,24 @@
-/* game/audio/audio_thread.c — host drivers for the audio thread, the AI thread and the
- * RSP stage of the MusyX audio task. See audio_thread.h; docs/063 sec. 7.
+/*
+ * audio_thread — host drivers for the audio-side threads.
  *
- * The thread bodies below are the loop bodies of the two decompiled thread entries (the
- * byte-matched C of dma_wait_complete 0x8008AA40 in SFRush2049-decomp src/blob/
- * audio_thread_main.c, and hw_ai_thread src/rom/lib_11640.c), with the thread's blocking
- * osRecvMesg(BLOCK) replaced by a NOBLOCK receive of the one message the host just
- * delivered: everything else (queues, message layout, callbacks, the clock) runs on the
- * RDRAM mirror through the ported code (pp_call: hand > registry > shim > loud stub).
+ * Each thread body is the loop body of the game's own thread entry, with the
+ * blocking osRecvMesg replaced by a non-blocking receive of the one message the
+ * host has just delivered. The queues, message layouts, callbacks and the audio
+ * clock run on the RDRAM mirror through the ported code.
+ *
+ * gc_audio_vi_tick runs one video frame of the audio side in thread-priority
+ * order: audio tasks already posted to the scheduler, the AI buffer-done steps,
+ * the retrace messages, the sound-command thread, the audio thread (MusyX frame
+ * callback), the DMA-list thread, then the audio tasks again.
+ * gc_audio_sp_task_start stands in for the RSP: it hands an M_AUDTASK OSTask to
+ * the mixer.
+ *
+ * ROM: none (C helper)
  */
 #include "../runtime/pp_rt.h"
 #include "audio_thread.h"
 #include "audio_out.h"
-/* host-shell event post (game/runtime/shims, docs/060); declared here: the gamecore
+/* host-shell event post (game/runtime/shims); declared here: the gamecore
  * Makefile glob compiles this file without the ported include path */
 s32 pp_shim_post_event(u32 e);
 #include <stdio.h>
@@ -127,7 +134,7 @@ s32 gc_audio_ai_step(void)
 {
     PP_FRAME(fp, 8);
     u8 m;
-    pp_shim_post_event(6);   /* OS_EVENT_AI: the exception handler's post (shims, docs/060) */
+    pp_shim_post_event(6);   /* OS_EVENT_AI: the exception handler's post (shims) */
     if (recv_nb(GC_AUD_AI_QUEUE, fp) != 0)
         return -1;
     if (pp_ld_u8(0x80038291u) != 0)
@@ -160,7 +167,7 @@ s32 gc_dma_thread_step(void)
     return n;
 }
 
-/* ---- sound-command thread (sound_cmd_thread, thread 10, pri 10; docs/063 sec. 12) ----------
+/* ---- sound-command thread (sound_cmd_thread, thread 10, pri 10) ----------
  * The game-side sound API (client_sync 0x80091E5C, 0x80091F34, entity_transform_calc 0x80091CA4,
  * the engine-sound sync 0x800E0050, the menus ...) takes the command lock 0x80142728, fills a
  * block from the 128-entry pool 0x80142DD8 (snd_cmd_alloc) and posts it to CMDQ 0x801427A8. The
@@ -177,7 +184,7 @@ s32 gc_dma_thread_step(void)
  * blocked on the lock holding the message until the lock is sent back. */
 #define SND_CMDQ    0x801427A8u
 #define SND_LOCK    0x80142728u
-void musyx_sound_cmd_handle(u32 msg);     /* the thread's loop body (wave2/musyx override) */
+void musyx_sound_cmd_handle(u32 msg);     /* the thread's loop body */
 
 static u32 g_held;                        /* message the thread received, waiting for the lock */
 static int g_in_thread, g_sched;          /* the thread is running / the host scheduler posts */

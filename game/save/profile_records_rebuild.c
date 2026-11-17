@@ -1,15 +1,18 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : draw_number
- *   ROM addr : 0x800C760C   size: 440 bytes   image: game (0x80086A50)
- *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/groups/draw_number/dn.c (byte-matched; lock src/blob/groups/draw_number/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/profile_records_rebuild.c (see docs/058). */
+/*
+ * profile_records_rebuild — sets one car's saved part options to defaults.
+ *
+ * Arguments are a profile and a car index. Calls profile_car_part_set for the
+ * car's 12 option numbers 0-11. Options 0-9 come from default tables indexed by
+ * car (bytes at 0x8011103C, 0x80111080, 0x8011119C, 0x80111230, 0x8011128C,
+ * 0x80111604, 0x80111648, 0x8011168C, 0x8011157C, 0x801115C0); options 10 and 11
+ * come from two float tables (0x801112DC, 0x801113E0) converted as value * 100 - 75.
+ *
+ * ROM: 0x800C760C (440 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_profile_records_rebuild(u32 p, s32 idx);
 
-/* draw_number @ 0x800C760C: mechanically ported by port.py */
 void pp_profile_records_rebuild(u32 p, s32 idx)
 {
     {

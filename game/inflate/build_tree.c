@@ -1,10 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : car_crash_detect
- *   ROM addr : 0x800A9390   size: 896 bytes   image: game (0x80086A50)
- *   subsystem: physics
- *   source   : SFRush2049-decomp/src/blob/groups/zlib_deflate/group.c (byte-matched; lock src/blob/groups/zlib_deflate/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/inflate/build_tree.c (see docs/058). */
+/*
+ * build_tree — builds a Huffman tree from symbol frequencies.
+ *
+ * Library: zlib build_tree (trees.c), with pqdownheap, gen_bitlen, gen_codes
+ * and bi_reverse as static helpers.
+ *
+ * Takes the tree descriptor desc, puts the symbols with non-zero frequency on
+ * a heap (forcing at least two codes), repeatedly merges the two lowest
+ * frequencies, then derives code lengths with gen_bitlen (limited to the
+ * descriptor's max_length) and the codes with gen_codes. Updates opt_len,
+ * static_len and the descriptor's max_code.
+ *
+ * ROM: 0x800A9390 (896 bytes)
+ */
 #include "pp_rt.h"
 
 static void pp_pqdownheap(u32 s, u32 tree, s32 k);
@@ -13,7 +20,9 @@ static void pp_gen_codes(u32 tree, s32 max_code, u32 bl_count);
 void pp_build_tree(u32 s, u32 desc);
 static u32 pp_bi_reverse(u32 code, s32 len);
 
-static /* pqdownheap @ 0x800A928C: mechanically ported by port.py */
+/* zlib pqdownheap: moves node k down the heap, breaking frequency ties by
+ * depth. */
+static
 void pp_pqdownheap(u32 s, u32 tree, s32 k)
 {
     {
@@ -35,7 +44,9 @@ void pp_pqdownheap(u32 s, u32 tree, s32 k)
     }
 }
 
-static /* gen_bitlen @ 0x800A9054: mechanically ported by port.py */
+/* zlib gen_bitlen: computes the code length of every symbol, limiting them
+ * to max_length, and accumulates opt_len and static_len. */
+static
 void pp_gen_bitlen(u32 s, u32 desc)
 {
     {
@@ -107,7 +118,9 @@ void pp_gen_bitlen(u32 s, u32 desc)
     }
 }
 
-static /* car_collision_update @ 0x800A8F64: mechanically ported by port.py */
+/* zlib gen_codes: assigns the canonical code to every symbol with a non-zero
+ * length. */
+static
 void pp_gen_codes(u32 tree, s32 max_code, u32 bl_count)
 {
     PP_FRAME(_fp, 32);
@@ -132,7 +145,6 @@ void pp_gen_codes(u32 tree, s32 max_code, u32 bl_count)
     }
 }
 
-/* car_crash_detect @ 0x800A9390: mechanically ported by port.py */
 void pp_build_tree(u32 s, u32 desc)
 {
     {
@@ -201,7 +213,8 @@ PPRet pp_thunk_build_tree(const PPArg *a)
 }
 const PPPortInfo pp_info_build_tree = { "build_tree", 0x800A9390u, "ii", 'v', 32, pp_thunk_build_tree, 'g' };
 
-static /* bi_reverse @ 0x800A8F38: mechanically ported by port.py */
+/* zlib bi_reverse: reverses the low len bits of a code. */
+static
 u32 pp_bi_reverse(u32 code, s32 len)
 {
     {

@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : results_time_display
- *   ROM addr : 0x800BF0A4   size: 164 bytes   image: game (0x80086A50)
- *   subsystem: render
- *   source   : SFRush2049-decomp/src/blob/results_time_display.c (byte-matched; lock src/blob/results_time_display.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/voice_playing_check.c (see docs/058). */
+/*
+ * voice_playing_check — tells whether a voice handle is playing.
+ *
+ * Under the sound lock (0x80142728), looks the handle up (snd_handle_lookup,
+ * ROM 0x80091BA8). Returns 0 for a stale handle. By the node's state (+16):
+ * 1 or 3 means playing; 2 means playing only if voice_is_active reports
+ * the voice id linked at +60 as live; any other state is not playing.
+ *
+ * ROM: 0x800BF0A4 (164 bytes)
+ */
 #include "pp_rt.h"
 
 s32 pp_voice_playing_check(s32 arg0);
 
-/* results_time_display @ 0x800BF0A4: mechanically ported by port.py */
 s32 pp_voice_playing_check(s32 arg0)
 {
     {

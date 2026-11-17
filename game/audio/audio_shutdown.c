@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : init_wait_completion
- *   ROM addr : 0x800A4C54   size: 84 bytes   image: game (0x80086A50)
- *   subsystem: game_loop
- *   source   : SFRush2049-decomp/src/blob/init_wait_completion.c (byte-matched; lock src/blob/init_wait_completion.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/audio_shutdown.c (see docs/058). */
+/*
+ * audio_shutdown — shuts down the voices, stops the music and silences MusyX.
+ *
+ * Calls voices_shutdown, music_stop with the s32 at 0x80151A6C and sndSilence,
+ * then polls sndIsIdle until it returns non-zero (the audio thread has idled
+ * every voice).
+ *
+ * ROM: 0x800A4C54 (84 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_audio_shutdown(void);
 
-/* init_wait_completion @ 0x800A4C54: mechanically ported by port.py */
 void pp_audio_shutdown(void)
 {
     {
@@ -20,7 +21,7 @@ void pp_audio_shutdown(void)
             {
                 do
                     {
-                        pp_spin();   /* ROM: jal sndIsIdle / beq back until the audio thread idles every voice (docs/118) */
+                        pp_spin();   /* ROM: jal sndIsIdle / beq back until the audio thread idles every voice */
                     }
                 while ((s32)pp_call_i(0x800202C4u, "", "sndIsIdle", 0) == 0);
             }

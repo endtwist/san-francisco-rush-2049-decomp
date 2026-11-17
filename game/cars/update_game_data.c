@@ -1,15 +1,28 @@
-/* GENERATED FILE — build output of tools/port2/loop/gen.py. DO NOT EDIT.
- *   function : update_game_data
- *   ROM addr : 0x800E847C   size: 2100 bytes   batch: wave2/loop
- *   source   : SFRush2049-decomp/cloud/work/frontier/w10a/update_game_data/best_group.c:update_game_data (attempt candidate, NOT byte-matched; sliced)
- *   generator: port.py 1.1 (c17a3b7533) via tools/port2 pre-pass
- * Bar: behavioural identity with the ROM (game/tests/oracle_loop/test.sh oracle).
- * Hand fixes go in game/cars/update_game_data.c. */
+/*
+ * update_game_data — copies each in-game car's model state into its game
+ * record.
+ *
+ * Stops the thread at 0x80034840 for the duration, runs game_reckon_all and
+ * then, for each of the 6 cars that is in the game and whose record state
+ * (+857) is below 2, copies time, position, velocity, acceleration and
+ * orientation from the car model (0x8014A250, 0x808 bytes each) into the
+ * record at 0x80152818 (952 bytes each). The model's +736 vector is moved to
+ * the record and zeroed. Body roll and pitch are low-passed (0.6/0.4 and
+ * 0.7/0.3) from the summed wheel forces through the body's curve table and
+ * applied to a second orientation matrix, and the four tyre positions are
+ * rotated by the orientation and offset by the position. For slot kinds 0
+ * and 6 it also derives the in-tunnel flag from the most common wheel sound
+ * flag, sets or clears the model's appearance bits (crash, wheel contact at
+ * speed above 20, thump, collidable) and calls wheel_surface_flags_update.
+ * Finally the appearance, collidable and data_valid fields are copied and
+ * the collide time and state are managed. The thread is restarted at the end.
+ *
+ * ROM: 0x800E847C (2100 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_update_game_data(void);
 
-/* update_game_data @ 0x800E847C: mechanically ported by port.py */
 void pp_update_game_data(void)
 {
     PP_FRAME(_fp, 24);

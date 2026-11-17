@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : player_conditional_call
- *   ROM addr : 0x800D54BC   size: 36 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/player_conditional_call.c (byte-matched; lock src/blob/player_conditional_call.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/snd_layer_state_init.c (see docs/058). */
+/*
+ * snd_layer_state_init — resets a 20-byte sound layer state.
+ *
+ * Stores -1 in the first word (no sound handle) and -2.0f in the four floats
+ * that follow (-2.0 means "unchanged" in sound parameter updates). The callers
+ * are car_sounds_start for the engine and wheel layer states.
+ *
+ * ROM: 0x800D54BC (36 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_snd_layer_state_init(u32 arg0);
 
-/* player_conditional_call @ 0x800D54BC: mechanically ported by port.py */
 void pp_snd_layer_state_init(u32 arg0)
 {
     {

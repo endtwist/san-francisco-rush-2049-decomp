@@ -1,16 +1,27 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : ghost_record_insert
- *   ROM addr : 0x800CB748   size: 600 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_score_insert/ghost_record_insert.c (byte-matched; lock src/blob/groups/frontier_score_insert/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/ghost_record_insert.c (see docs/058). */
+/*
+ * ghost_record_insert — inserts a ghost record into the ghost table.
+ *
+ * `entry` is an 88-byte ghost header and `payload` the ghost data that
+ * follows it (header.bytes long). The row of the table at 0x8012E6F8 is
+ * chosen from the header's player and mode (a single row when the s8 at
+ * 0x80156994 is 0). The row has u8 0x8013FECA slots of 44-byte records.
+ * Scanning from slot 0, it finds the first slot holding a record of the same
+ * player and mode whose score is not above the entry's; the entry goes into
+ * the slot before it, and nothing is stored if that is before slot 0.
+ * Slot 0's record is released, the records of slots 1 up to the insertion
+ * slot move down one slot, and the new record gets the player, mode,
+ * 13-byte name, 8-byte ident and score, plus a heap block holding the header
+ * and payload with its offset, head and tail fields zeroed.
+ * The static helper release_handle frees a heap block under the lock
+ * message queue at 0x80152770; it has no ROM address of its own.
+ *
+ * ROM: 0x800CB748 (600 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_ghost_record_insert(u32 entry, u32 payload);
 static void pp_release_handle(u32 address);
 
-/* ghost_record_insert @ 0x800CB748: mechanically ported by port.py */
 void pp_ghost_record_insert(u32 entry, u32 payload)
 {
     {
@@ -69,7 +80,7 @@ PPRet pp_thunk_ghost_record_insert(const PPArg *a)
 }
 const PPPortInfo pp_info_ghost_record_insert = { "ghost_record_insert", 0x800CB748u, "ii", 'v', 32, pp_thunk_ghost_record_insert, 'g' };
 
-static /* release_handle @ 0x00000000: mechanically ported by port.py */
+static
 void pp_release_handle(u32 address)
 {
     {

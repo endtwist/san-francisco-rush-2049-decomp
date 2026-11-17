@@ -1,14 +1,21 @@
-/* game/save/save_write_data.c — HAND decompilation (wave-2 ui).
- *   ROM addr : 0x800AF06C   size: 1200 bytes
- *   started from: nothing usable (game.c draft: 1 parameter, none of the ROM's callees;
- *                 work/ attempt: empty stub)
- *   what it is (historical name): spawn an effect record pair for car `*(s16 *)src`
- *     (attach = a1 != 0) or at the point src[0..2] (a1 == 0), with intensity a2 and an
- *     optional camera-track cue (a3 != 0). In the replay/demo state
- *     (0x80156994 == 0 and 0 <= 0x8014978C < 6) it delegates to car_explosion_spawn, which
- *     takes the car index from its caller's a0 home slot (ROM-callee map "sp+0").
- *   Written instruction by instruction from tools/port2/ui/mipsdis.py save_write_data.
- * validated by the oracle (game/tests/oracle_ui/test.sh). */
+/*
+ * save_write_data — spawns an effect at a car or a point, optionally with a sound.
+ *
+ * Arguments are a source pointer, an attach flag, a level (intensity) and a cue
+ * flag. With attach set, the source's first s16 is a car index and the effect
+ * follows that car; otherwise the source holds an x, y, z position. If byte
+ * 0x80156994 is 0 and the track index (0x8014978C) is 0-5 it only calls
+ * car_explosion_spawn with the car index. Otherwise: with attach set and the s16
+ * at 0x8014A108 below 4 it builds a follow node (effect_node_alloc, a scene node
+ * under the car's entry at 0x80154FD8 + car * 60); it then allocates an effect
+ * record, positions a node in the ring of 50 slots (index at 0x8013C094) at the
+ * car or point, scales it by level and links the record into the list at
+ * 0x801391F0. With the cue flag set and the sound byte at 0x8010FFC0 nonzero it
+ * plays a 3D sound: cue 0x2D for level 1.0 or more, 0x45 for 0.5 or more,
+ * otherwise 0x2F.
+ *
+ * ROM: 0x800AF06C (1200 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_save_write_data(u32 src, s32 attach, f32 level, s32 cue);

@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : pak_entry_alloc
- *   ROM addr : 0x800C7200   size: 256 bytes   image: game (0x80086A50)
- *   subsystem: unknown
- *   source   : SFRush2049-decomp/src/blob/groups/codex_func_800C7200_2/group.c (byte-matched; lock src/blob/groups/codex_func_800C7200_2/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/pak_entry_alloc.c (see docs/058). */
+/*
+ * pak_entry_alloc — takes a free entry from the pak entry table.
+ *
+ * Scans the 64 pointer slots at 0x8013F1F8 for a zero one, binds it to
+ * the 44-byte entry at 0x8013F390 + index * 44 and returns the address of
+ * the slot. If every slot is in use it returns without a value.
+ *
+ * ROM: 0x800C7200 (256 bytes)
+ */
 #include "pp_rt.h"
 
 u32 pp_pak_entry_alloc(void);
 
-/* pak_entry_alloc @ 0x800C7200: mechanically ported by port.py */
 u32 pp_pak_entry_alloc(void)
 {
     {

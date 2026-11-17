@@ -1,12 +1,20 @@
-/* wave-2 port (tools/port2/world/gen.py; transform port.py 1.1 (d2313233b2)).
- *   function : profile_stats_commit   ROM addr : 0x800CD8EC   size: 372 bytes
- *   source   : cloud/work/ipa-groups/codex_records_a90/group.c (NOT byte-matched; accepted on ROM-vs-C oracle identity)
- * Hand fixes go in game/save/profile_stats_commit.c. */
+/*
+ * profile_stats_commit — refreshes the checksum of one profile stats block.
+ *
+ * Arguments are a profile handle and a mode number. The block touched depends on
+ * the mode: 0-5 and 19-24 a 96-byte track block (checksum word, then 92 bytes; the
+ * 19-24 blocks lie in the second group at +716), 6-13 a 12-byte block at
+ * +1476 + mode * 12 (checksum over 8 bytes), 14-17 a 64-byte block at
+ * +396 + mode * 64 (checksum over 60 bytes) and anything else a 24-byte block at
+ * +1212 + mode * 24 (checksum over 20 bytes). The checksum is recomputed and the
+ * whole block marked dirty in the pak note.
+ *
+ * ROM: 0x800CD8EC (372 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_profile_stats_commit(u32 handle, u8 mode);
 
-/* profile_stats_commit @ 0x800CD8EC: mechanically ported by port.py */
 void pp_profile_stats_commit(u32 handle, u8 mode)
 {
     {

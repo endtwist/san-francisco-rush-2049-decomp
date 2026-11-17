@@ -1,15 +1,17 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : voices_stop_all
- *   ROM addr : 0x800958B8   size: 100 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/func_800958B8.c (byte-matched; lock src/blob/func_800958B8.c)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/voices_stop_all.c (see docs/058). */
+/*
+ * voices_stop_all — flags every active voice for stopping.
+ *
+ * For each of the 0x801460F4 entries of the voice table (*0x80144C48,
+ * 24 bytes each) whose byte +0 is non-zero, sets the stop-request byte
+ * at +4 to 1. Then sets the stop-pending byte 0x8011028C, which the audio
+ * thread clears once it has carried out the stops.
+ *
+ * ROM: 0x800958B8 (100 bytes)
+ */
 #include "pp_rt.h"
 
 void pp_voices_stop_all(void);
 
-/* voices_stop_all @ 0x800958B8: mechanically ported by port.py */
 void pp_voices_stop_all(void)
 {
     {

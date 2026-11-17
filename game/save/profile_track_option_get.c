@@ -1,15 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : profile_track_option_get
- *   ROM addr : 0x800B4B00   size: 148 bytes   image: game (0x80086A50)
- *   subsystem: audio
- *   source   : SFRush2049-decomp/src/blob/groups/frontier_reverb_setup/reverb.c (byte-matched; lock src/blob/groups/frontier_reverb_setup/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/save/profile_track_option_get.c (see docs/058). */
+/*
+ * profile_track_option_get — reads one per-track option from the +80 table.
+ *
+ * Arguments are a profile handle, an option selector and a mode (unused). The
+ * selectors 21-24 and 26-31 read the signed bytes at profile data +80 through +89
+ * in order; any other selector gives 0.
+ *
+ * ROM: 0x800B4B00 (148 bytes)
+ */
 #include "pp_rt.h"
 
 s8 pp_profile_track_option_get(u32 owner, u8 selector, s32 mode);
 
-/* profile_track_option_get @ 0x800B4B00: mechanically ported by port.py */
 s8 pp_profile_track_option_get(u32 owner, u8 selector, s32 mode)
 {
     {

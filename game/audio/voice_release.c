@@ -1,10 +1,16 @@
-/* GENERATED FILE — build output of tools/port/gen_all.py. DO NOT EDIT.
- *   function : results_screen_update
- *   ROM addr : 0x800BF024   size: 128 bytes   image: game (0x80086A50)
- *   subsystem: frontend
- *   source   : SFRush2049-decomp/src/blob/groups/codex_entity_helpers_a10/group.c (byte-matched; lock src/blob/groups/codex_entity_helpers_a10/group.json)
- *   generator: port.py 1.4 (26da2ad89b)
- * Hand fixes go in game/audio/voice_release.c (see docs/058). */
+/*
+ * voice_release — releases (frees) a voice by handle.
+ *
+ * Under the sound lock (0x80142728), looks the handle up and does nothing
+ * if it is stale. Otherwise calls the empty slot hook, unlocks and runs
+ * snd_free (ROM 0x80091C04): under the lock it takes a command from the
+ * pool at 0x80142DD8 (snd_cmd_alloc, ROM 0x80091B00: the first unused of
+ * 128 24-byte slots), sets it to type 6 (free sound) for the node, counts
+ * it in the node's message count (+26), then posts it to the sound thread
+ * queue 0x801427A8. snd_handle_lookup is ROM 0x80091BA8.
+ *
+ * ROM: 0x800BF024 (128 bytes)
+ */
 #include "pp_rt.h"
 
 static u32 pp_snd_handle_lookup(s32 h);
@@ -13,7 +19,7 @@ static u32 pp_snd_cmd_alloc(void);
 void pp_voice_release(s32 h);
 static void pp_snd_free(s32 h);
 
-static /* snd_handle_lookup @ 0x80091BA8: mechanically ported by port.py */
+static
 u32 pp_snd_handle_lookup(s32 h)
 {
     {
@@ -29,7 +35,7 @@ u32 pp_snd_handle_lookup(s32 h)
     }
 }
 
-static /* voice_slot_hook_noop @ 0x800BF01C: mechanically ported by port.py */
+static
 void pp_voice_slot_hook_noop(u32 c)
 {
     {
@@ -40,7 +46,7 @@ void pp_voice_slot_hook_noop(u32 c)
     }
 }
 
-static /* snd_cmd_alloc @ 0x80091B00: mechanically ported by port.py */
+static
 u32 pp_snd_cmd_alloc(void)
 {
     {
@@ -58,7 +64,6 @@ u32 pp_snd_cmd_alloc(void)
     }
 }
 
-/* results_screen_update @ 0x800BF024: mechanically ported by port.py */
 void pp_voice_release(s32 h)
 {
     {
@@ -84,7 +89,7 @@ PPRet pp_thunk_voice_release(const PPArg *a)
 }
 const PPPortInfo pp_info_voice_release = { "voice_release", 0x800BF024u, "i", 'v', 32, pp_thunk_voice_release, 'g' };
 
-static /* scheduler_recv @ 0x80091C04: mechanically ported by port.py */
+static
 void pp_snd_free(s32 h)
 {
     {
