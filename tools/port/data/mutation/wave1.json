@@ -11718,25 +11718,23 @@
 "src_sha": "d681ad962e686e1100d7442b78f6d28a672e34795702ae2a9b43cd1a383c49d1"
 },
 "view1_suscomp_offset": {
-"code_lines": 14,
+"cases": 193,
+"code_lines": 5,
 "equivalent": 0,
-"executed_lines": 14,
-"killed": 7,
+"executed_lines": 5,
+"killed": 3,
 "log": [
-"' < ' -> ' <= ' line 21: SURVIVED",
-"' + ' -> ' - ' line 20: killed",
+"' + ' -> ' - ' line 21: killed",
 "' - ' -> ' + ' line 23: killed",
-"' * ' -> ' + ' line 20: killed",
-"' + ' -> ' - ' line 20: killed",
-"' + ' -> ' - ' line 20: killed",
-"' * ' -> ' + ' line 20: killed",
-"' * ' -> ' + ' line 20: killed"
+"' < ' -> ' <= ' line 22: SURVIVED",
+"' * ' -> ' + ' line 21: killed"
 ],
-"mutants": 8,
-"sites_executed": 9,
-"sites_total": 9,
+"mutants": 4,
+"sites_executed": 4,
+"sites_total": 4,
 "src": "game/camera/view1_suscomp_offset.c",
-"src_sha": "505377732203e9d62559ccefff46dc6ea7567474133460179316b3685e942ee3"
+"src_sha": "dd25699ae44cbaca8dfe42707980d2715f0f5f5400515deea24f73514f78b54b",
+"via": "native-diffcheck"
 },
 "view_float_tables_reset": {
 "code_lines": 10,

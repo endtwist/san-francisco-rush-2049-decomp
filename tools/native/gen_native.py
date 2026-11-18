@@ -815,6 +815,21 @@ def load_record_fields():
     return [dict(zip(h, r)) for r in rows[1:]]
 
 
+SPEC_KIND = {'s8': '1:s', 'u8': '1:u', 's16': '2:s', 'u16': '2:u', 's32': '4:s', 'u32': '4:u', 'f32': '4:f'}
+
+
+def load_spec_fields():
+    """`field TYPE OFFSET KIND NAME` lines of the spec: one more member of a record type of rec_fields.tsv (offset = N64 offset in the
+    record), for an offset the access tables left to a placeholder block of the same bytes. Rows in the shape of rec_fields.tsv."""
+    rows = []
+    for l in open(SPEC):
+        f = l.split('#')[0].split()
+        if len(f) >= 5 and f[0] == 'field' and not l[0].isspace():
+            rows.append(dict(type=f[1], offset=str(int(f[2], 0)), width_kind=SPEC_KIND[f[3]], struct_name='', field_name=f[4],
+                             c_type=f[3], confidence='spec', source='heap_types.spec', guess=''))
+    return rows
+
+
 def load_record_maps():
     out = {}
     for r in tsv(os.path.join(DATA, 'record_struct_map.tsv')):
@@ -887,6 +902,8 @@ def load_spec(names):
         if f[0] == 'ptrfield':
             ptrf.append((f[1], int(f[2], 0), f[3]))
             continue
+        if f[0] == 'field':             # read by load_spec_fields: a member of an existing record type
+            continue
         if f[0] in ('root', 'array'):
             # root NAME ADDR STRUCT COUNT [STRIDE]: a global array of a spec struct (stride defaults to the struct's N64 size)
             # array NAME ADDR KIND COUNT [STRIDE]: a global array of scalars (stride defaults to the width)
@@ -924,7 +941,7 @@ def build_model():
     cur = curated_arrays()
     gptrs = load_global_ptrs()
     roots = build_roots(leaves, cur, names, report)
-    recs = load_record_fields()
+    recs = load_record_fields() + load_spec_fields()
     rmap = load_record_maps()
     ptr_t = load_ptr_targets()
     by_root = {}

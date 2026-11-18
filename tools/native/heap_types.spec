@@ -132,3 +132,7 @@ struct TimeDigitRow 8
 root time_digits 0x801439D8 TimeDigitRow 4
 # merge of the c2 lanes: the catch-up mode byte (game/ai/set_catchup.c reads 0x80150F14); the table unlock_tires ends at 0x80150F13
 global unk_80150F14 0x80150F14 s8
+# ---- lane r1-B5: bytes of the car record that the access tables left to placeholder blocks over the same bytes (the record has no member
+# there, so a Car * cannot reach them). `field TYPE OFFSET KIND NAME`: one more member of an existing record type (gen_native.py load_spec_fields).
+#   second front wheel-height word, read by view1_suscomp_offset (camera/view1_suscomp_offset.c)
+field Car 0x760 f32 unk_760
