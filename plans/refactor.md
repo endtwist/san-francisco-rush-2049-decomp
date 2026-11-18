@@ -458,6 +458,20 @@ identifier of `game/`, an array nested in a struct).
 - Left: unnamed fields, pointer and stack based addresses (heap types are the next step), type-mismatch sites, sites
   inside local macros (`LDF` and similar), and the 18 files above. Phase 2's exit criterion (raw = 0) is not met.
 
+### Recorder v2 and pointer types (proposals)
+
+`PP_TRACE=1` (default build unchanged, G-obj 0 different) now also records per source site: the `pp_ld_*` / `pp_st_*`
+macros pass `__FILE__`, `__LINE__`, `__func__` and the address expression text (`#a`), so `pp_ld_u32(obj + 496)` is
+recorded as site text `obj + 496` with its addresses (16 distinct per site, with counts) and the heap allocation each
+fell in (allocating port + size; the heap allocators call `pp_trace_alloc` under `#ifdef PP_TRACE`).
+`tools/refactor/record_access.sh` merges the 22 sessions into `data/site_trace_raw.tsv.gz`;
+`tools/refactor/site_trace.py` splits each text into base + constant offset, takes base = address - offset and places
+it (heap allocation, curated array, state struct, trace record, stack) into `data/site_trace.tsv.gz`;
+`tools/refactor/pointer_types.py` votes per (function, variable) and writes `data/pointer_types.tsv` and
+`data/record_layouts.tsv`. A type name is a container (an allocation site, an array element type, a state struct), not
+a decided C struct. Not attributed: sites in functions no session reaches, bases that are not a plain variable
+(`*[sp]`, nested loads), and variables whose recorded bases fall in no known region.
+
 ## Phase 3: host byte order
 
 Gate: G-block and G-trace.

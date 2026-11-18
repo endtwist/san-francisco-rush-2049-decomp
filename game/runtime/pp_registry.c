@@ -112,6 +112,9 @@ u32 pp_cur_entry_sp;
 u32 pp_frame_top, pp_frame_rom_sp;
 int pp_cur_nargs, pp_call_nargs = -1;
 void (*pp_port_reach_hook)(const PPPortInfo *p);
+#ifdef PP_TRACE
+static const PPPortInfo *pp_trace_stack[64]; static int pp_trace_depth;
+#endif
 PPRet pp_run_port(const PPPortInfo *p, const PPArg *args)
 {
     if (pp_port_reach_hook) pp_port_reach_hook(p);
@@ -119,6 +122,10 @@ PPRet pp_run_port(const PPPortInfo *p, const PPArg *args)
     u32 se = pp_cur_entry_sp, st = pp_frame_top, sr = pp_frame_rom_sp, ssp = pp_sp;
     int sn = pp_cur_nargs;
     pp_cur_port = p;
+#ifdef PP_TRACE
+    if (pp_trace_depth < 64) pp_trace_stack[pp_trace_depth] = p;
+    pp_trace_depth++;
+#endif
     pp_cur_entry_sp = pp_frame_top = pp_sp;
     pp_frame_rom_sp = 0;
     pp_cur_nargs = pp_call_nargs >= 0 ? pp_call_nargs : (int)strlen(p->sig ? p->sig : "");
@@ -127,6 +134,9 @@ PPRet pp_run_port(const PPPortInfo *p, const PPArg *args)
     pp_sp = ssp;     /* a port leaves pp_sp as it found it (no-op for balanced frames); releases the
                       * stack scratch of battle entries (bx_scratch_alloc under BX_ON_PP) */
     pp_cur_port = sv;
+#ifdef PP_TRACE
+    pp_trace_depth--;
+#endif
     pp_cur_entry_sp = se;
     pp_frame_top = st;
     pp_frame_rom_sp = sr;
@@ -235,8 +245,102 @@ void pp_trace_rec(u32 a, unsigned wk)
         }
     }
 }
+
+/* ---- v2: per-source-site table (pp_rt.h PP_TRACE) -------------------------------------------------------------
+ * Row per (file, line, address expression text, width/kind/rw): count, up to PPT_NA distinct RDRAM addresses with their counts and
+ * the heap allocation each address belonged to when it was first seen. Allocations: pp_trace_alloc() is called by
+ * the heap allocators (game/memory/heap_*alloc*.c, PP_TRACE only) with the payload address; an allocation is
+ * (allocating port = nearest port on the port stack that is not a heap_* function, the one below it, size). */
+#define PPT_NA 16
+typedef struct { const char *file, *fn, *txt; u32 line, wk, n, na, over; u32 addr[PPT_NA], cnt[PPT_NA], blk[PPT_NA]; } PPSite;
+static PPSite *st_tab; static u32 st_cap, st_used;
+typedef struct { u32 base, size, p1, p2; } PPAlloc;
+static PPAlloc *al_tab; static u32 al_n, al_cap;
+static u32 *al_map;                                  /* RDRAM / 32 -> alloc id + 1 */
+void pp_trace_alloc(u32 payload)
+{
+    if (!al_map) { al_map = calloc((GC_RDRAM_SIZE >> 5) + 1, 4); atexit(pp_trace_dump); }
+    u32 phys = payload & 0x1FFFFFFFu;
+    if (phys + 32 >= GC_RDRAM_SIZE) return;
+    u8 *hb = gc_rdram + phys - 32 + 12;
+    u32 size = (u32)hb[0] << 24 | (u32)hb[1] << 16 | (u32)hb[2] << 8 | hb[3];
+    if (phys + size > GC_RDRAM_SIZE) size = GC_RDRAM_SIZE - phys;
+    u32 p[2] = {0, 0}; int k = 0;
+    for (int d = (pp_trace_depth < 64 ? pp_trace_depth : 64) - 1; d >= 0 && k < 2; d--) {
+        const PPPortInfo *q = pp_trace_stack[d];
+        if (q->name && !strncmp(q->name, "heap_", 5)) continue;
+        p[k++] = q->addr;
+    }
+    if (al_n == al_cap) { al_cap = al_cap ? al_cap * 2 : 4096; al_tab = realloc(al_tab, al_cap * sizeof *al_tab); }
+    al_tab[al_n] = (PPAlloc){payload, size, p[0], p[1]};
+    for (u32 o = 0; o < size; o += 32) al_map[(phys + o) >> 5] = al_n + 1;
+    al_n++;
+}
+static u32 pp_trace_blk(u32 a)
+{
+    u32 ph = a & 0x1FFFFFFFu;
+    if (!al_map || ph >= GC_RDRAM_SIZE) return 0;
+    u32 id = al_map[ph >> 5];
+    if (!id) return 0;
+    PPAlloc *q = &al_tab[id - 1];
+    return (a >= q->base && a < q->base + q->size) ? id : 0;
+}
+static u64 st_hash(const char *f, u32 l, const char *c, u32 wk)
+{ return ((u64)(uintptr_t)f * 0x9E3779B97F4A7C15ull) ^ ((u64)l * 0xC2B2AE3D27D4EB4Full) ^ ((u64)(uintptr_t)c * 0x165667B19E3779F9ull) ^ ((u64)wk * 0xD6E8FEB86659FD93ull); }
+static PPSite *st_find(const char *f, u32 l, const char *c, u32 wk, int mk);
+static void st_grow(void)
+{
+    PPSite *old = st_tab; u32 oc = st_cap;
+    st_cap = st_cap ? st_cap * 2 : 1u << 16; st_tab = calloc(st_cap, sizeof *st_tab); st_used = 0;
+    for (u32 j = 0; j < oc; j++) if (old[j].n) {
+        u32 k = (u32)(st_hash(old[j].file, old[j].line, old[j].txt, old[j].wk) >> 40) & (st_cap - 1);
+        while (st_tab[k].n) k = (k + 1) & (st_cap - 1);
+        st_tab[k] = old[j]; st_used++;
+    }
+    free(old);
+}
+static PPSite *st_find(const char *f, u32 l, const char *c, u32 wk, int mk)
+{
+    if (!st_tab) { st_grow(); atexit(pp_trace_dump); }
+    u32 i = (u32)(st_hash(f, l, c, wk) >> 40) & (st_cap - 1);
+    for (;; i = (i + 1) & (st_cap - 1)) {
+        PPSite *r = &st_tab[i];
+        if (r->n && r->file == f && r->line == l && r->txt == c && r->wk == wk) return r;
+        if (!r->n) {
+            if (st_used * 2 >= st_cap) { st_grow(); return st_find(f, l, c, wk, mk); }
+            r->file = f; r->line = l; r->txt = c; r->wk = wk; st_used++; return r;
+        }
+    }
+}
+void pp_trace_site(u32 a, unsigned wk, const char *file, unsigned line, const char *txt, const char *fn)
+{
+    PPSite *r = st_find(file, line, txt, wk, 1);
+    r->fn = fn; r->n++;
+    if ((a & 0x1FFFFFFFu) >= 0x800000u) a = 0xFFFFFFFFu;
+    for (u32 i = 0; i < r->na; i++) if (r->addr[i] == a) { r->cnt[i]++; return; }
+    if (r->na == PPT_NA) { r->over++; return; }
+    r->addr[r->na] = a; r->cnt[r->na] = 1; r->blk[r->na] = a == 0xFFFFFFFFu ? 0 : pp_trace_blk(a); r->na++;
+}
+static void pp_trace_dump_site(void)
+{
+    const char *p = getenv("PP_TRACE_SITE_OUT");
+    if (!p || !st_tab) return;
+    FILE *f = fopen(p, "w"); if (!f) return;
+    fprintf(f, "#alloc\tid\tbase\tsize\tport1\tport2\n");
+    for (u32 i = 0; i < al_n; i++) fprintf(f, "A\t%u\t0x%08X\t%u\t0x%08X\t0x%08X\n", i + 1, al_tab[i].base, al_tab[i].size, al_tab[i].p1, al_tab[i].p2);
+    fprintf(f, "#site\tfile\tline\ttext\tfunc\twidth\ttype\trw\tcount\tover\taddr:count:alloc,...\n");
+    for (u32 i = 0; i < st_cap; i++) if (st_tab[i].n) {
+        PPSite *r = &st_tab[i];
+        fprintf(f, "S\t%s\t%u\t%s\t%s\t%u\t%c\t%c\t%u\t%u\t", r->file, r->line, r->txt, r->fn, r->wk & 0xFF, (r->wk >> 8) & 0xFF, (r->wk >> 16) & 0xFF, r->n, r->over);
+        for (u32 j = 0; j < r->na; j++) fprintf(f, "%s0x%08X:%u:%u", j ? "," : "", r->addr[j], r->cnt[j], r->blk[j]);
+        fprintf(f, "\n");
+    }
+    fclose(f);
+}
 void pp_trace_dump(void)
 {
+    static int done; if (done) return; done = 1;
+    pp_trace_dump_site();
     if (!tr_tab) return;
     const char *p = getenv("PP_TRACE_OUT");
     FILE *f = fopen(p ? p : "pp_trace.tsv", "w");
