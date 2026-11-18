@@ -90,6 +90,24 @@ memory snapshots captured from the running game, plus variations that push the c
 rarely takes. Coverage and mutation testing (planting bugs in the C and confirming the comparison catches
 them) were used to make sure each function was tested thoroughly.
 
+## Building an N64 ROM
+
+Not possible yet. The C is kept compatible with the N64 (struct layouts match the original, there are no
+byte-order assumptions, and pointers are 32-bit on the N64), but a working ROM needs three more pieces:
+
+- **The N64 platform layer.** The apps run the game on a host layer: the operating-system functions on PC threads,
+  a high-level renderer and an audio mixer. About 140 functions from Nintendo's libultra and the C runtime are
+  replaced by host versions rather than ported. An N64 build needs real versions back, either the original
+  library code from the cartridge or an open library such as libdragon, behind an adapter.
+- **The RSP microcode.** The N64's graphics and audio co-processor runs Nintendo's graphics microcode and the
+  MusyX audio microcode. These are binary code from the original cartridge, not part of this repository; a build
+  would take them from your own ROM.
+- **A ROM build pipeline:** linking, the ROM header and boot code, and packing the game data into the cartridge
+  image.
+
+A ROM built this way would play the same game, but it would not be byte-identical to the original: it would be
+compiled with a modern compiler instead of the original one, so its machine code and exact timing differ.
+
 ## Repository layout
 
 | Path | Contents |
