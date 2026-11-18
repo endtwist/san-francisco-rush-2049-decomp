@@ -1,0 +1,1304 @@
+#!/usr/bin/env python3
+"""tools/native/gen_native.py -- the native state model: C structs for every global state block and record type, and
+the layout table that ties each native field to its N64 offset, width, endianness and kind.
+
+Inputs (all in the repository, nothing ROM-derived):
+  tools/refactor/state_map.tsv            every RDRAM field the code touches: absolute address, size, type, path, name
+  tools/refactor/data/address_inventory.tsv   region (scalar | array), base, stride, offset, inner stride of those fields
+  tools/refactor/data/arrays.tsv, array_real_counts.tsv   curated array bases, strides, element types, real counts
+  tools/refactor/names/rec_fields.tsv     the record field names (names of the naming lane, rushtherock names included)
+  tools/refactor/data/record_struct_map.tsv   record type -> state-map root, base offset
+  tools/refactor/data/record_layouts.tsv   which record fields hold pointers and what they point to
+  tools/refactor/data/pointer_fields.tsv   which global words hold pointers
+  tools/native/heap_types.spec            the game heap's own structures (hand-written: no table has them)
+
+Outputs (generated, committed):
+  game/native/types.h          native structs + extern declarations of every global state block, _Static_assert on layout
+  game/native/native_layout.c  the definitions and the layout tables the serializer (native_ser.c) reads
+  tools/native/native_layout.tsv   the layout table in text form: native field <-> N64 offset / width / endianness / kind
+  tools/native/native_model.md     counts and the list of what is not representable (generated)
+
+  python3 tools/native/gen_native.py [--check]
+
+Model.  A *root* is one global state block: a scalar (`u32 unk_8010FDA0;`), an array of scalars, a struct, or an array of
+structs (`Car cars[6];`).  A *struct* has *members*; a member is a scalar or an array of `count` elements of one type, element k
+at N64 offset `off + k * es` (es = N64 element stride, defaults to the width).  Native structs hold the members packed in
+N64 offset order with natural alignment, no padding members: bytes that no code reads or writes are not state.  Every member
+has one of the kinds s8 u8 s16 u16 s32 u32 s64 u64 f32 f64 ptr bytes; the N64 side is always big-endian.
+Overlapping fields (the same bytes seen as different types) are resolved by the number of access sites: the best-used field
+is the member, a field of the same offset, width and shape becomes an alternative of a union with it (same-width views are
+value-exact), anything else is a view that stays out of the struct and is listed in native_model.md; bytes of a view that no
+member covers are kept as a `bytes` member so that no accessed byte is lost.
+"""
+import argparse, collections, csv, gzip, os, re, subprocess, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
+REF = os.path.join(ROOT, 'tools', 'refactor')
+DATA = os.path.join(REF, 'data')
+OUT_H = os.path.join(ROOT, 'game', 'native', 'types.h')
+OUT_C = os.path.join(ROOT, 'game', 'native', 'native_layout.c')
+OUT_T = os.path.join(HERE, 'native_layout.tsv')
+OUT_M = os.path.join(HERE, 'native_model.md')
+
+SIZE = {'u8': 1, 's8': 1, 'u16': 2, 's16': 2, 'u32': 4, 's32': 4, 'u64': 8, 's64': 8, 'f32': 4, 'f64': 8}
+BYSIZE = {1: 'u8', 2: 'u16', 4: 'u32', 8: 'u64'}
+KINDS = ['s8', 'u8', 's16', 'u16', 's32', 'u32', 's64', 'u64', 'f32', 'f64', 'ptr', 'bytes']
+KIND_ID = {k: i for i, k in enumerate(KINDS)}
+KEYWORDS = set('auto break case char const continue default do double else enum extern float for goto if inline int long '
+               'register restrict return short signed sizeof static struct switch typedef union unsigned void volatile while '
+               'bool true false NULL _Bool _Complex _Imaginary'.split())
+MAX_ARRAY_GAP = 0x10000
+
+
+def hx(s):
+    return int(s, 16) if s else 0
+
+
+def tsv(path, skip='#'):
+    out = []
+    for l in open(path):
+        if l.startswith(skip) or not l.strip():
+            continue
+        out.append(l.rstrip('\n').split('\t'))
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------- identifiers
+def system_idents():
+    """macros and global symbols a native name must not collide with: everything pp_rt.h pulls in, the C library
+    and the global functions of the game's own objects (a link of the harness has both)"""
+    inc = ['-I' + os.path.join(ROOT, 'game', 'runtime'), '-I' + os.path.join(ROOT, 'game', 'core'), '-I' + os.path.join(ROOT, 'game')]
+    src = '#include "pp_rt.h"\n#include <stddef.h>\n#include <stdint.h>\n#include <math.h>\n#include <string.h>\n#include <stdio.h>\n#include <stdlib.h>\n'
+    p = subprocess.run(['cc', '-E', '-dM', '-x', 'c', '-'] + inc, input=src, capture_output=True, text=True)
+    macros = set(re.findall(r'#define\s+([A-Za-z_]\w*)', p.stdout))
+    p = subprocess.run(['cc', '-E', '-P', '-x', 'c', '-'] + inc, input=src, capture_output=True, text=True)
+    txt = p.stdout
+    ids = set(re.findall(r'([A-Za-z_]\w*)\s*\(', txt))                       # functions
+    ids |= set(re.findall(r'typedef[^;{}]*?([A-Za-z_]\w*)\s*;', txt))        # typedef names
+    ids |= set(re.findall(r'\}\s*([A-Za-z_]\w*)\s*;', txt))
+    ids |= set(re.findall(r'\b(?:struct|union|enum)\s+([A-Za-z_]\w*)', txt))
+    ids |= set(re.findall(r'extern\s+[^;()]*?([A-Za-z_]\w*)\s*(?:\[[^\]]*\])?\s*;', txt))   # variables
+    # every #define of game/ (the state.h macros included: a converted file never includes state.h, but a name that is
+    # also a macro there is renamed so the two headers can sit in one test file)
+    gm = set()
+    rx = re.compile(r'^\s*#\s*define\s+([A-Za-z_]\w*)')
+    for d, _, fs in os.walk(os.path.join(ROOT, 'game')):
+        if '/native' in d:
+            continue
+        for f in fs:
+            if f.endswith(('.h', '.c')):
+                try:
+                    for l in open(os.path.join(d, f), errors='replace'):
+                        m = rx.match(l)
+                        if m:
+                            gm.add(m.group(1))
+                except OSError:
+                    pass
+    return macros | ids | KEYWORDS, gm
+
+
+class Names:
+    def __init__(self):
+        self.sys, self.game = system_idents()
+        self.used = set()
+        self.renamed = []
+
+    def ident(self, want, kind='var', tag=''):
+        n = re.sub(r'[^A-Za-z0-9_]', '_', want)
+        if not n or n[0].isdigit():
+            n = '_' + n
+        base = n
+        if n in self.sys:
+            n += '_n'
+        i = 0
+        while n in self.used and kind != 'field':
+            i += 1
+            n = '%s_%s' % (base, tag or i) if i == 1 and tag else '%s_%d' % (base, i)
+        if kind != 'field':
+            self.used.add(n)
+        if n != want and kind != 'field':
+            self.renamed.append((want, n))
+        return n
+
+
+# ---------------------------------------------------------------------------------------------------- data classes
+class Member:
+    __slots__ = ('name', 'ctype', 'off', 'w', 'count', 'es', 'weight', 'named', 'alts', 'target', 'src', 'native_off', 'lit')
+
+    def __init__(self, name, ctype, off, w, count=1, es=None, weight=1, named=False, src='', target=None):
+        self.name, self.ctype, self.off, self.w, self.count = name, ctype, off, w, count
+        self.es = es or w
+        self.weight, self.named, self.src, self.target = weight, named, src, target
+        self.alts = []          # [(name, ctype)] same offset/width/shape views
+        self.native_off = None
+        self.lit = None
+
+    def ranges(self):
+        return [(self.off + k * self.es, self.off + k * self.es + self.w) for k in range(self.count)]
+
+    def lo(self):
+        return self.off
+
+    def hi(self):
+        return self.off + (self.count - 1) * self.es + self.w
+
+    @property
+    def kind(self):
+        return self.ctype
+
+    def nbytes(self):
+        return self.w * self.count
+
+    def align(self):
+        return 8 if self.ctype == 'ptr' else (1 if self.ctype == 'bytes' else self.w)
+
+    def csize(self):
+        return 8 * self.count if self.ctype == 'ptr' else self.w * self.count
+
+
+def overlaps(a, b):
+    if a.hi() <= b.lo() or b.hi() <= a.lo():
+        return False
+    if a.count == 1 and b.count == 1:
+        return True
+    ra, rb = a.ranges(), b.ranges()
+    i = j = 0
+    while i < len(ra) and j < len(rb):
+        if ra[i][1] <= rb[j][0]:
+            i += 1
+        elif rb[j][1] <= ra[i][0]:
+            j += 1
+        else:
+            return True
+    return False
+
+
+class Struct:
+    def __init__(self, name):
+        self.name = name
+        self.members = []
+        self.n64_size = 0
+        self.native_size = 0
+        self.align = 1
+        self.sid = None
+        self.views = []         # members dropped as views: (name, ctype, off, w, count, es, why)
+        self.heap_size = None   # heap record types: the allocation size
+        self.root_names = []
+
+
+class Root:
+    def __init__(self, name):
+        self.name = name
+        self.cname = name
+        self.base = 0
+        self.count = 1
+        self.stride = 0
+        self.struct = None      # Struct or None (array / scalar of one type)
+        self.ctype = None       # scalar kind when no struct
+        self.target = None
+        self.array = False
+        self.src = ''
+        self.size = 0           # n64 bytes of one element (stride, or the extent of a single instance)
+        self.weight = 0
+
+
+# ---------------------------------------------------------------------------------------------------- state map
+COMP = re.compile(r'^([A-Za-z_]\w*)((?:\[\w+\])*)$')
+
+
+def parse_path(p):
+    out = []
+    for t in p.split('.'):
+        m = COMP.match(t)
+        if not m:
+            return None
+        out.append((m.group(1), re.findall(r'\[(\w+)\]', m.group(2))))
+    return out
+
+
+def weight_of(types):
+    return sum(int(x.split(':')[1]) for x in types.split('/') if ':' in x) if types else 0
+
+
+def pick_ctype(ctype, size, types):
+    if ctype in SIZE and SIZE[ctype] == size:
+        return ctype
+    best = None
+    for x in (types or '').split('/'):
+        if ':' in x:
+            t, n = x.split(':')
+            if t in SIZE and SIZE[t] == size and (best is None or int(n) > best[1]):
+                best = (t, int(n))
+    return best[0] if best else BYSIZE.get(size)
+
+
+class Leaf:
+    __slots__ = ('addr', 'base', 'stride', 'off', 'inner', 'w', 'ctype', 'comps', 'weight', 'src', 'named', 'count_hint',
+                 'array', 'flags', 'ptr_target', 'row')
+
+
+def load_leaves(report):
+    inv = collections.defaultdict(list)
+    for r in tsv(os.path.join(DATA, 'address_inventory.tsv')):
+        if r[0] == 'addr':
+            continue
+        inv[r[0]].append(r)
+    seen = collections.Counter()
+    leaves = []
+    skipped = collections.Counter()
+    skipped_bytes = collections.Counter()
+    heap_blocks = []
+    addr_passed = []
+    for r in tsv(os.path.join(REF, 'state_map.tsv')):
+        if r[0] == 'addr':
+            continue
+        key = r[0]
+        n = seen[key]
+        seen[key] += 1
+        iv = inv[key][n] if key in inv and n < len(inv[key]) else None
+        ctype, size = r[2], int(r[1] or 0)
+        if ctype == '(heap block)':
+            heap_blocks.append((hx(key), size, r[5]))
+            skipped['heap block (no layout)'] += 1
+            skipped_bytes['heap block (no layout)'] += size
+            continue
+        if ctype == '(address passed)':
+            addr_passed.append((hx(key.split('+')[0]), r[5]))
+            skipped['address passed (no size)'] += 1
+            continue
+        if ctype == 'struct':
+            skipped['struct marker'] += 1
+            continue
+        if size not in (1, 2, 4, 8):
+            skipped['odd size'] += 1
+            continue
+        ct = pick_ctype(ctype, size, r[3])
+        if ct is None:
+            skipped['no type'] += 1
+            continue
+        comps = parse_path(r[5])
+        if comps is None:
+            skipped['path'] += 1
+            continue
+        name = r[6]
+        if comps[-1][0] + ''.join('[%s]' % s for s in comps[-1][1]) != name:
+            nc = parse_path(name)
+            if nc is None or len(nc) != 1:
+                skipped['name'] += 1
+                continue
+            comps = comps + nc
+        lf = Leaf()
+        lf.row = r
+        lf.w = size
+        lf.ctype = ct
+        lf.comps = comps
+        lf.weight = max(1, weight_of(r[3]))
+        lf.src = r[7]
+        lf.named = bool(r[6]) and not r[6].startswith('unk_') and not re.search(r'(^|\.)unk_', r[5])
+        lf.flags = r[10]
+        lf.ptr_target = None
+        lf.count_hint = None
+        lf.inner = 0
+        if '+' in key:
+            b, o = key.split('+')
+            lf.base, lf.off = hx(b), hx(o)
+            lf.addr = lf.base + lf.off
+            lf.array = True
+            lf.stride = 0
+            if iv:
+                lf.stride = hx(iv[3])
+                lf.inner = 0 if ',' in iv[5] else (int(iv[5]) if iv[5] else 0)
+            ev = r[9] + ' ' + r[10]
+            m = re.search(r'(?:array|record) stride (0x[0-9A-Fa-f]+)(?: x(\d+))?', ev) or re.search(r'stride (0x[0-9A-Fa-f]+)(?: x(\d+))?', ev)
+            if not lf.stride and m:
+                lf.stride = hx(m.group(1))
+                lf.count_hint = int(m.group(2)) if m.group(2) else None
+            elif m and m.group(2):
+                lf.count_hint = int(m.group(2))
+            if not lf.stride:
+                skipped['array without stride'] += 1
+                continue
+        else:
+            lf.base = lf.addr = hx(key)
+            lf.off = 0
+            lf.array = False
+            lf.stride = 0
+        leaves.append(lf)
+    report['skipped'] = skipped
+    report['skipped_bytes'] = skipped_bytes
+    report['heap_blocks'] = heap_blocks
+    report['addr_passed'] = addr_passed
+    return leaves
+
+
+def curated_arrays():
+    out = {}
+    for r in tsv(os.path.join(DATA, 'arrays.tsv')):
+        if r[0] == 'base':
+            continue
+        out[hx(r[0])] = dict(stride=hx(r[1]), count=int(r[2]) if r[2] else None, path=r[3], struct=r[4])
+    for r in tsv(os.path.join(DATA, 'array_real_counts.tsv')):
+        if r[0] == 'base':
+            continue
+        b, s, c = hx(r[0]), hx(r[1]), int(r[2])
+        out.setdefault(b, dict(stride=s, count=None, path=None, struct=None))
+        if out[b]['stride'] == s:
+            out[b]['count'] = c
+    # the audit's rule R6: six cars (the eight of arrays.tsv run into the level-object pool at 0x8014D280)
+    if 0x8014A250 in out:
+        out[0x8014A250]['count'] = 6
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------- roots
+def build_roots(leaves, cur, names, report):
+    # group by (root key): first path component up to and including the first variable subscript
+    groups = collections.OrderedDict()
+    for lf in leaves:
+        cs = lf.comps
+        vpos = None
+        for i, (_, subs) in enumerate(cs):
+            if any(not s.isdigit() for s in subs):
+                vpos = i
+                break
+        if lf.array and vpos is None:
+            # an array region with no variable subscript in the path (literal indices only): keep it a single instance
+            lf.array = False
+            lf.addr = lf.base + lf.off
+            lf.base = lf.addr
+            lf.off = 0
+        if vpos is None:
+            rootname = cs[0][0]
+            rest = cs[1:]
+            lf.array = False
+        else:
+            rootname = '_'.join([c[0] for c in cs[:vpos + 1]])
+            rest = cs[vpos + 1:]
+            if vpos == len(cs) - 1:
+                rest = []          # the variable subscript is on the leaf itself: array of scalars
+            if not lf.array:
+                continue
+        key = (rootname, (lf.base, lf.stride) if lf.array else None)
+        groups.setdefault(key, []).append((lf, vpos, rest))
+    roots = []
+    # single-instance groups of one name at far-apart addresses: split
+    split = []
+    for (rn, base), lst in groups.items():
+        if base is not None:
+            split.append((rn, base, lst))
+            continue
+        lst.sort(key=lambda x: x[0].addr)
+        cur_g = [lst[0]]
+        for it in lst[1:]:
+            if it[0].addr - (cur_g[-1][0].addr + cur_g[-1][0].w) > 0x1000:
+                split.append((rn, None, cur_g))
+                cur_g = [it]
+            else:
+                cur_g.append(it)
+        split.append((rn, None, cur_g))
+    byname = collections.Counter(s[0] for s in split)
+    wanted = set()
+    for rn, base, lst in split:
+        r = Root(rn)
+        r.array = base is not None
+        first = lst[0][0]
+        if r.array:
+            r.base, r.stride = base
+        else:
+            r.base = min(l[0].addr for l in lst)
+        want = rn
+        if byname[rn] > 1:
+            if ('%08X' % r.base) not in rn.upper():
+                want = '%s_%08X' % (rn, r.base)
+            if want in wanted:
+                want = '%s_s%X' % (want, r.stride)
+        wanted.add(want)
+        r.cname_want = want
+        r.items = lst
+        roots.append(r)
+    return roots
+
+
+def finish_root_members(r, cur, names, report, rec_extra):
+    """turn the leaves of a root into a Struct (or a scalar / scalar array)"""
+    items = r.items
+    cs = cur.get(r.base)
+    ctype_name = None
+    if r.array and cs and cs['stride'] == r.stride:
+        ctype_name = cs['struct']
+    members = []
+    for lf, vpos, rest in items:
+        off = lf.off if r.array else lf.addr - r.base
+        # member name and shape from the remaining path components
+        if not rest:
+            # the leaf is the root itself: scalar, or element of an array of scalars
+            members.append(Member('', lf.ctype, off, lf.w, 1, None, lf.weight, lf.named, lf.src))
+            members[-1].lit = None
+            continue
+        idents = []
+        shape_lit = None
+        shape_var = False
+        for i, (nm, subs) in enumerate(rest):
+            idents.append(nm)
+            last = i == len(rest) - 1
+            for s in subs:
+                if last:
+                    if s.isdigit():
+                        shape_lit = int(s)
+                    else:
+                        shape_var = True
+                else:
+                    idents.append(s if s.isdigit() else 'v' + s)
+        nm = '_'.join(idents)
+        m = Member(nm, lf.ctype, off, lf.w, 1, None, lf.weight, lf.named, lf.src)
+        if shape_var:
+            m.count = -1
+            m.es = lf.inner if lf.inner and lf.inner >= lf.w else lf.w
+        elif shape_lit is not None:
+            m.lit = shape_lit
+            m.off = off - shape_lit * lf.w
+            m.count = shape_lit + 1
+        members.append(m)
+    return members, ctype_name
+
+
+def merge_members(members):
+    """one member per name+shape: literal-index rows of one array merge, duplicates of one name keep the best-used"""
+    byname = collections.OrderedDict()
+    for m in members:
+        byname.setdefault(m.name, []).append(m)
+    out = []
+    for nm, lst in byname.items():
+        if len(lst) == 1:
+            out.append(lst[0])
+            continue
+        # literal-index rows of one array: same base offset and width
+        lits = [m for m in lst if m.lit is not None]
+        rest = [m for m in lst if m.lit is None]
+        if lits:
+            groups = collections.defaultdict(list)
+            for m in lits:
+                groups[(m.off, m.w, m.ctype)].append(m)
+            for (o, w, ct), g in groups.items():
+                mm = Member(nm, ct, o, w, max(x.count for x in g), None, sum(x.weight for x in g), any(x.named for x in g), g[0].src)
+                out.append(mm)
+        out.extend(rest)
+    return out
+
+
+def uniquify(members, names):
+    used = collections.Counter()
+    for m in members:
+        used[m.name] += 1
+    seen = collections.Counter()
+    for m in members:
+        if not m.name:
+            continue
+        if used[m.name] > 1:
+            seen[m.name] += 1
+            m.name = '%s_%X' % (m.name, m.off)
+        if m.name in KEYWORDS:
+            m.name += '_'
+    # still duplicate after the offset suffix (same name, same offset, different width)
+    seen2 = set()
+    for m in members:
+        n = m.name
+        while n in seen2:
+            n += '_'
+        m.name = n
+        seen2.add(n)
+
+
+def resolve_array_counts(members, extent):
+    """variable-index array members: the number of elements that fit before the next member / the end of the element"""
+    others = sorted(members, key=lambda m: m.off)
+    for m in members:
+        if m.count != -1:
+            continue
+        k = 1
+        limit = extent if extent else m.off + MAX_ARRAY_GAP
+        while True:
+            lo = m.off + k * m.es
+            hi = lo + m.w
+            if hi > limit or k >= 4096:
+                break
+            clash = False
+            for o in others:
+                if o is m or o.lo() >= hi:
+                    continue
+                if o.count == -1:
+                    continue
+                if any(a < hi and lo < b for a, b in (o.ranges() if o.count < 64 else [(o.off, o.hi())])):
+                    clash = True
+                    break
+            if clash:
+                break
+            k += 1
+        m.count = k
+
+
+def settle_struct(members, report_views):
+    """overlap resolution. Returns (kept members, views)"""
+    order = sorted(members, key=lambda m: (-m.weight, -int(m.named), m.off, m.w))
+    kept = []
+    views = []
+    for m in order:
+        clash = [k for k in kept if overlaps(k, m)]
+        if not clash:
+            kept.append(m)
+            continue
+        # a same-shape view of one kept member becomes an alternative of its union
+        for k in clash:
+            if len(clash) == 1 and k.off == m.off and k.w == m.w and k.count == m.count and k.es == m.es and k.ctype != 'bytes' \
+               and m.ctype != 'bytes' and 'ptr' not in (k.ctype, m.ctype):
+                if (m.name, m.ctype) not in k.alts and m.ctype != k.ctype:
+                    k.alts.append((m.name, m.ctype))
+                if not k.named and m.named:
+                    k.name = m.name if False else k.name
+                break
+        else:
+            views.append(m)
+            continue
+        if not any(k.off == m.off and k.w == m.w and k.count == m.count for k in clash):
+            views.append(m)
+    # bytes of views no kept member covers
+    cover = []
+    for k in kept:
+        cover.extend(k.ranges())
+    cover.sort()
+    merged = []
+    for a, b in cover:
+        if merged and a <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], b)
+        else:
+            merged.append([a, b])
+
+    def covered(a, b):
+        # uncovered pieces of [a, b)
+        out = []
+        pos = a
+        for x, y in merged:
+            if y <= pos:
+                continue
+            if x >= b:
+                break
+            if x > pos:
+                out.append((pos, x))
+            pos = max(pos, y)
+            if pos >= b:
+                break
+        if pos < b:
+            out.append((pos, b))
+        return out
+    extra = []
+    for v in views:
+        for a, b in v.ranges():
+            for x, y in covered(a, b):
+                extra.append((x, y))
+    extra.sort()
+    pieces = []
+    for a, b in extra:
+        if pieces and a <= pieces[-1][1]:
+            pieces[-1][1] = max(pieces[-1][1], b)
+        else:
+            pieces.append([a, b])
+    # the pieces must not overlap kept members (they were computed against the cover, so they do not)
+    for a, b in pieces:
+        kept.append(Member('raw_%X' % a, 'bytes', a, 1, b - a, 1, 0, False, 'view bytes'))
+    return kept, views
+
+
+def layout_struct(st, names):
+    ms = sorted(st.members, key=lambda m: (m.off, m.w))
+    off = 0
+    al = 1
+    for m in ms:
+        a = m.align()
+        off = (off + a - 1) // a * a
+        m.native_off = off
+        off += m.csize()
+        al = max(al, a)
+    st.native_size = (off + al - 1) // al * al
+    st.align = al
+    st.members = ms
+
+
+# ---------------------------------------------------------------------------------------------------- records
+def load_record_fields():
+    rows = [r for r in csv.reader((l for l in open(os.path.join(REF, 'names', 'rec_fields.tsv')) if not l.startswith('#')), delimiter='\t')]
+    h = rows[0]
+    return [dict(zip(h, r)) for r in rows[1:]]
+
+
+def load_record_maps():
+    out = {}
+    for r in tsv(os.path.join(DATA, 'record_struct_map.tsv')):
+        if r[0] == 'record_type':
+            continue
+        out[r[0]] = dict(struct=r[1], root=r[2], base_offset=r[3], conf=r[4], evidence=r[8] if len(r) > 8 else '')
+    return out
+
+
+def load_ptr_targets():
+    """(record type, offset) -> target record type from record_layouts.tsv (4:ptr rows)"""
+    out = {}
+    for r in tsv(os.path.join(DATA, 'record_layouts.tsv')):
+        if r[0] == 'record_type' or r[2] != '4:ptr' or not r[5]:
+            continue
+        best = None
+        for c in r[5].split(';'):
+            if ':' not in c:
+                continue
+            t, n = c.rsplit(':', 1)
+            t = t.lstrip('?')
+            try:
+                n = int(n)
+            except ValueError:
+                continue
+            if best is None or n > best[1]:
+                best = (t, n)
+        if best:
+            out[(r[0], int(r[1]))] = best[0]
+    return out
+
+
+def load_global_ptrs():
+    out = set()
+    for r in tsv(os.path.join(DATA, 'pointer_fields.tsv')):
+        m = re.match(r'\*\[(0x[0-9A-Fa-f]+)\]$', r[0])
+        if m:
+            out.add(hx(m.group(1)))
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------- assembly
+class Model:
+    pass
+
+
+def build_model():
+    import bisect
+    names = Names()
+    report = {}
+    leaves = load_leaves(report)
+    cur = curated_arrays()
+    gptrs = load_global_ptrs()
+    roots = build_roots(leaves, cur, names, report)
+    recs = load_record_fields()
+    rmap = load_record_maps()
+    ptr_t = load_ptr_targets()
+    by_root = {}
+    for r in roots:
+        by_root.setdefault(r.name, []).append(r)
+
+    # --- members of every root (state map)
+    for r in roots:
+        r.members, r.ctype_name = finish_root_members(r, cur, names, report, None)
+        r.pending = []
+
+    # --- records: fields of record types that sit in a state-map root
+    rec_skipped = collections.Counter()
+    heap_types = collections.OrderedDict()
+    rec_rows_by_type = collections.defaultdict(list)
+    for row in recs:
+        rec_rows_by_type[row['type']].append(row)
+    for t, rows in rec_rows_by_type.items():
+        if t.startswith('heap_'):
+            heap_types[t] = rows
+            continue
+        if t.endswith('+*'):
+            rec_skipped['T+* (interior base varies)'] += len(rows)
+            continue
+        info = rmap.get(t)
+        if not info:
+            rec_skipped['no record_struct_map row'] += len(rows)
+            continue
+        rn = info['root']
+        cand = by_root.get(rn, [])
+        bo = info['base_offset']
+        if bo == '*':
+            rec_skipped['T+* (interior base varies)'] += len(rows)
+            continue
+        bo = int(bo)
+        m = re.search(r'array (0x[0-9A-Fa-f]+) stride (0x[0-9A-Fa-f]+)', info['evidence'])
+        m2 = re.search(r'base (0x[0-9A-Fa-f]+)', info['evidence'])
+        if m:
+            abase, astride = hx(m.group(1)), hx(m.group(2))
+            r = next((x for x in cand if x.array and x.base == abase and x.stride == astride), None)
+            if r is None:
+                r = Root(rn)
+                r.array = True
+                r.base, r.stride = abase, astride
+                r.items = []
+                r.members, r.ctype_name = [], None
+                r.pending = []
+                r.cname_want = rn
+                roots.append(r)
+                by_root.setdefault(rn, []).append(r)
+            for row in rows:
+                r.pending.append((bo + int(row['offset']), row, t))
+        elif m2:
+            abase = hx(m2.group(1))
+            r = next((x for x in cand if x.array and x.base == abase), None) or \
+                next((x for x in cand if not x.array and x.base <= abase < x.base + 0x10000), None)
+            if r is None:
+                r = Root(rn)
+                r.array = False
+                r.base = abase
+                r.items = []
+                r.members, r.ctype_name = [], None
+                r.pending = []
+                r.cname_want = rn
+                roots.append(r)
+                by_root.setdefault(rn, []).append(r)
+            for row in rows:
+                if r.array:
+                    r.pending.append((bo + int(row['offset']), row, t))
+                else:
+                    r.pending.append((abase + bo + int(row['offset']) - r.base, row, t))
+        else:
+            rec_skipped['no base'] += len(rows)
+
+    # fold pending record rows into the members of their roots
+    rec_dropped = collections.Counter()
+    for r in roots:
+        for off, row, t in r.pending:
+            w = int(row['width_kind'].split(':')[0])
+            ct = row['c_type']
+            if ct not in SIZE or SIZE[ct] != w:
+                rec_dropped['bad c_type'] += 1
+                continue
+            if off < 0 and r.array:
+                rec_dropped['negative offset in array element'] += 1
+                continue
+            if r.array and r.stride and off + w > r.stride:
+                rec_dropped['beyond the element'] += 1
+                continue
+            nm = row['field_name']
+            named = not nm.startswith('unk_')
+            m = Member(nm, ct, off, w, 1, None, 3 + (10 if named else 0), named, 'rec ' + row['source'])
+            m.target = ptr_t.get((t, int(row['offset'])))
+            r.members.append(m)
+
+    # --- name the members, count arrays, settle overlaps
+    structs = []
+    allviews = []
+    for r in roots:
+        if not r.members:
+            continue
+        if not r.array:
+            lo = min(m.off for m in r.members)
+            if lo != 0:
+                r.base += lo
+                for m in r.members:
+                    m.off -= lo
+        r.members = merge_members(r.members)
+    next_base = sorted(set(r.base for r in roots))
+    for r in roots:
+        if not r.members:
+            continue
+        members = r.members
+        nameless = [m for m in members if m.name == '']
+        plain = False
+        if nameless and len(nameless) == len(members):
+            offs = sorted(set(m.off for m in nameless))
+            if len(offs) == 1 and len(set(m.w for m in nameless)) == 1:
+                plain = True
+        if not plain:
+            for m in nameless:
+                m.name = 'unk_%X' % m.off
+            if len(members) == 1 and members[0].name.startswith('unk_') and members[0].count in (1, -1) and members[0].ctype != 'bytes':
+                plain = True
+        if r.array:
+            hint = max([lf.count_hint or 0 for lf, _, _ in r.items] + [0])
+            c = cur.get(r.base)
+            count = None
+            if c and c['stride'] == r.stride and c['count']:
+                count = c['count']
+            elif hint:
+                count = hint
+            if count is None:
+                i = bisect.bisect_right(next_base, r.base)
+                room = (next_base[i] - r.base) if i < len(next_base) else MAX_ARRAY_GAP
+                room = min(room, MAX_ARRAY_GAP)
+                count = max(1, room // r.stride)
+            r.count = count
+            r.size = r.stride
+        else:
+            r.count = 1
+        resolve_array_counts(members, r.stride if r.array else None)
+        for m in members:
+            if m.count == -1:
+                m.count = 1
+        if plain:
+            m0 = members[0]
+            m0.count = 1
+            r.ctype = m0.ctype
+            r.members = None
+            r.weight = m0.weight
+            r.named = m0.named
+            r.size = m0.w
+            r.off0 = m0.off
+            continue
+        uniquify(members, names)
+        kept, views = settle_struct(members, allviews)
+        r.members = kept
+        r.views = views
+        if r.array and cur.get(r.base) and cur[r.base]['struct'] and cur[r.base]['stride'] == r.stride:
+            sname = cur[r.base]['struct']
+        else:
+            sname = r.cname_want + '_t'
+        st = Struct(names.ident(sname, 'type'))
+        st.members = kept
+        st.views = [(v.name, v.ctype, v.off, v.w, v.count, v.es) for v in views]
+        if r.array:
+            st.n64_size = r.stride
+        else:
+            st.n64_size = max(m.hi() for m in kept)
+            r.size = st.n64_size
+        r.struct = st
+        structs.append(st)
+
+    # global words that hold pointers
+    for r in roots:
+        if r.struct is None and r.ctype == 'u32' and not r.array:
+            if r.base + getattr(r, 'off0', 0) in gptrs:
+                r.ctype = 'ptr'
+    report['rec_skipped'] = rec_skipped
+    report['rec_dropped'] = rec_dropped
+
+    # heap record types: one struct per allocation-site type
+    for t, rows in heap_types.items():
+        mt = re.match(r'heap_([0-9A-Fa-f]+)_(\d+)$', t)
+        size = int(mt.group(2)) if mt else 0
+        ms = []
+        for row in rows:
+            w = int(row['width_kind'].split(':')[0])
+            ct = row['c_type']
+            off = int(row['offset'])
+            if ct not in SIZE or SIZE[ct] != w or off < 0 or (size and off + w > size):
+                rec_dropped['heap: negative / beyond block / bad type'] += 1
+                continue
+            nm = row['field_name']
+            named = not nm.startswith('unk_')
+            m = Member(nm, ct, off, w, 1, None, 3 + (10 if named else 0), named, 'rec ' + row['source'])
+            m.target = ptr_t.get((t, off))
+            ms.append(m)
+        if not ms:
+            continue
+        ms = merge_members(ms)
+        uniquify(ms, names)
+        kept, views = settle_struct(ms, allviews)
+        st = Struct(names.ident(t, 'type'))
+        st.members = kept
+        st.views = [(v.name, v.ctype, v.off, v.w, v.count, v.es) for v in views]
+        st.heap_size = size
+        st.n64_size = size
+        st.rec_type = t
+        structs.append(st)
+
+    M = Model()
+    M.names, M.roots, M.structs, M.report, M.cur = names, roots, structs, report, cur
+    M.ptr_t = ptr_t
+    M.recs = recs
+    return M
+
+
+TRACE_FILE = os.path.join(DATA, 'access_trace.tsv.gz')
+
+
+def root_elems(r):
+    """(byte offset from 0, width) pairs of every element of a plain root"""
+    w = SIZE.get(r.ctype, 4)
+    base = r.base + getattr(r, 'off0', 0)
+    es = r.stride if r.array else w
+    return base, es, w
+
+
+def resolve_ownership(M):
+    """One native home per N64 byte. Roots are taken in order of quality (named / record-merged first, then by use); a root
+    keeps the members and elements whose bytes are still free. What is dropped stays a view: the bytes have a better home."""
+    owner = bytearray(0x800000)
+    dropped = collections.Counter()
+    order = sorted(M.live_roots, key=lambda r: (0 if (getattr(r, 'named', False) or (r.struct is not None and any(m.named for m in r.struct.members))) else 1,
+                                              -(r.weight if r.struct is None else sum(m.weight for m in r.struct.members)), r.base, r.name))
+
+    def free(a, w):
+        a &= 0x7FFFFF
+        return a + w <= 0x800000 and not any(owner[a:a + w])
+
+    def take(a, w):
+        a &= 0x7FFFFF
+        owner[a:a + w] = b'\x01' * w
+    keep = []
+    for r in order:
+        if r.struct is None:
+            base, es, w = root_elems(r)
+            n = 0
+            while n < r.count and free(base + n * es, w):
+                n += 1
+            if n == 0:
+                dropped['plain roots wholly owned elsewhere'] += 1
+                continue
+            if n < r.count:
+                dropped['plain root elements cut'] += r.count - n
+                r.count = n
+            for e in range(n):
+                take(base + e * es, w)
+            keep.append(r)
+            continue
+        st = r.struct
+        members = list(st.members)
+        count = r.count if r.array else 1
+        stride = r.stride if r.array else 0
+        while True:
+            bad_first = None
+            bad_members = set()
+            for e in range(count):
+                eb = r.base + e * stride
+                for mi, m in enumerate(members):
+                    ok = True
+                    for k in range(m.count):
+                        if not free(eb + m.off + k * m.es, m.w if m.ctype != 'bytes' else 1):
+                            ok = False
+                            break
+                    if not ok:
+                        bad_members.add(mi)
+                        if bad_first is None:
+                            bad_first = e
+                if bad_first is not None:
+                    break
+            if bad_first is None:
+                break
+            if bad_first >= 1:
+                dropped['struct elements cut'] += count - bad_first
+                count = bad_first
+            else:
+                # element 0: drop the members that clash there
+                for mi in sorted(bad_members, reverse=True):
+                    m = members.pop(mi)
+                    dropped['struct members dropped'] += 1
+                    st.views.append((m.name, m.ctype, m.off, m.w, m.count, m.es))
+                if not members:
+                    break
+        if not members:
+            dropped['struct roots wholly owned elsewhere'] += 1
+            continue
+        if len(members) != len(st.members):
+            st.members = members
+            layout_struct(st, M.names)
+        if r.array:
+            r.count = count
+        for e in range(count):
+            eb = r.base + e * stride
+            for m in members:
+                for k in range(m.count):
+                    take(eb + m.off + k * m.es, m.w if m.ctype != 'bytes' else 1)
+        keep.append(r)
+    M.live_roots = sorted(keep, key=lambda r: (r.base, r.name))
+    M.owner = owner
+    M.report['ownership'] = dropped
+    # structs no root uses any more (all members dropped) stay in the type list: records and heap types are types, not blocks
+
+
+def add_raw_runs(M):
+    """touched bytes (access trace of the 22 sessions) that no member covers: untyped byte runs, one u8 array each"""
+    touched = bytearray(0x800000)
+    for l in gzip.open(TRACE_FILE, 'rt'):
+        f = l.rstrip('\n').split('\t')
+        if f[0] == 'fn':
+            continue
+        p = int(f[1], 16) & 0x1FFFFFFF
+        w = int(f[2])
+        if p + w <= 0x800000:
+            touched[p:p + w] = b'\x01' * w
+    owner = M.owner
+    M.touched = touched
+    M.report['touched'] = sum(touched)
+    M.report['touched_typed'] = sum(1 for i in range(0x800000) if touched[i] and owner[i])
+    M.report['owned_typed'] = sum(owner)
+    runs = []
+    i = 0
+    n = 0x800000
+    while i < n:
+        if touched[i] and not owner[i]:
+            j = i
+            while j < n and touched[j] and not owner[j]:
+                j += 1
+            # bridge small gaps of free, untouched bytes
+            while j < n and j - i < 0x4000:
+                k = j
+                while k < n and not touched[k] and not owner[k] and k - j < 4:
+                    k += 1
+                if k < n and touched[k] and not owner[k] and k - j < 4:
+                    while k < n and touched[k] and not owner[k]:
+                        k += 1
+                    j = k
+                else:
+                    break
+            runs.append((i, j))
+            i = j
+        else:
+            i += 1
+    raw = []
+    for a, b in runs:
+        r = Root('raw_%08X' % (0x80000000 + a))
+        r.base = 0x80000000 + a
+        r.array = True
+        r.count = b - a
+        r.stride = 1
+        r.ctype = 'u8'
+        r.struct = None
+        r.members = None
+        r.off0 = 0
+        r.weight = 0
+        r.named = False
+        r.cname_want = r.name
+        r.raw = True
+        owner[a:b] = b'\x01' * (b - a)
+        raw.append(r)
+    M.live_roots = sorted(M.live_roots + raw, key=lambda r: (r.base, r.name))
+    M.report['raw_runs'] = (len(raw), sum(r.count for r in raw))
+
+
+def finalize(M):
+    """C names of roots, struct ids, native layout"""
+    names = M.names
+    M.live_roots = sorted([r for r in M.roots if r.struct is not None or r.ctype is not None], key=lambda r: (r.base, r.name))
+    typed = {}
+    for i, st in enumerate(M.structs):
+        st.sid = i
+        typed[getattr(st, 'rec_type', None) or st.name] = st
+    # pointer targets of members: a record type that has a struct
+    for st in M.structs:
+        for m in st.members:
+            if m.target is not None and isinstance(m.target, str):
+                tgt = typed.get(m.target)
+                m.ctype = 'ptr'
+                m.target = tgt if (tgt is not None and '+' not in m.target) else None
+                m.alts = []
+        layout_struct(st, names)
+    M.typed = typed
+
+
+def finalize_names(M):
+    for r in M.live_roots:
+        r.cname = M.names.ident(getattr(r, 'cname_want', r.name), 'var', '%08X' % r.base)
+
+
+# ---------------------------------------------------------------------------------------------------- emission
+def cdecl(m):
+    """C member declaration(s) of a member (an anonymous union when it has alternatives)"""
+    def one(name, ct, tgt):
+        if ct == 'ptr':
+            t = (tgt.name + ' *') if tgt is not None else 'void *'
+        else:
+            t = ct + ' '
+        arr = '[%d]' % m.count if m.count > 1 else ''
+        return '%s%s%s;' % (t, name, arr)
+    if m.ctype == 'bytes':
+        return 'u8 %s[%d];' % (m.name, m.count)
+    if m.alts:
+        return 'union { ' + one(m.name, m.ctype, m.target) + ' ' + ' '.join(one(n, c, None) for n, c in m.alts) + ' };'
+    return one(m.name, m.ctype, m.target)
+
+
+def emit_header(M):
+    L = []
+    A = L.append
+    A('/* GENERATED by tools/native/gen_native.py -- do not edit.')
+    A(' *')
+    A(' * Native game state: ordinary C structs and globals for every state block the code touches (state_map.tsv,')
+    A(' * rec_fields.tsv), with host byte order, typed pointers and compact layout. The N64 side of each field (offset, width,')
+    A(' * big-endian, kind) is in tools/native/native_layout.tsv and in the tables of native_layout.c, which the serializer')
+    A(' * (native_ser.c) reads. Bytes no code reads or writes are not state and have no member.')
+    A(' * A struct is named after its record type (Car) or <block>_t; a global has the name of its state-map block.')
+    A(' * Alternative views of the same bytes are anonymous unions: the first member is the one the serializer fills.')
+    A(' */')
+    A('#ifndef NATIVE_TYPES_H')
+    A('#define NATIVE_TYPES_H')
+    A('#include "pp_rt.h"')
+    A('#include <stddef.h>')
+    A('')
+    for st in M.structs:
+        A('typedef struct %s %s;' % (st.name, st.name))
+    A('')
+    for st in M.structs:
+        A('/* %s: %d bytes native, %d bytes N64%s */' % (st.name, st.native_size, st.n64_size,
+                                                        (', heap allocation of %d bytes' % st.heap_size) if st.heap_size else ''))
+        A('struct %s {' % st.name)
+        for m in st.members:
+            A('    ' + cdecl(m) + '  /* N64 +0x%X */' % m.off)
+        A('};')
+        A('')
+    for r in M.live_roots:
+        A(root_decl(r, True))
+    A('')
+    A('#endif')
+    return '\n'.join(L) + '\n'
+
+
+def root_decl(r, ext):
+    pre = 'extern ' if ext else ''
+    if r.struct is not None:
+        return '%s%s %s%s;' % (pre, r.struct.name, r.cname, '[%d]' % r.count if r.array else '')
+    t = 'void *' if r.ctype == 'ptr' else r.ctype + ' '
+    return '%s%s%s%s;' % (pre, t, r.cname, '[%d]' % r.count if r.array else '')
+
+
+def emit_layout_c(M):
+    L = []
+    A = L.append
+    A('/* GENERATED by tools/native/gen_native.py -- do not edit. Definitions of the native state and the layout tables. */')
+    A('#include "native/types.h"')
+    A('#include "native/nat.h"')
+    A('')
+    for r in M.live_roots:
+        A(root_decl(r, False))
+    A('')
+    for st in M.structs:
+        A('_Static_assert(sizeof(%s) == %d, "%s size");' % (st.name, st.native_size, st.name))
+        for m in st.members:
+            A('_Static_assert(offsetof(%s, %s) == %d, "%s.%s");' % (st.name, m.name, m.native_off, st.name, m.name))
+    A('')
+    A('const NatMember nat_members[] = {')
+    first = {}
+    n = 0
+    for st in M.structs:
+        first[st.sid] = n
+        for m in st.members:
+            tg = m.target.sid if (m.ctype == 'ptr' and m.target is not None) else -1
+            A('    { %d, offsetof(%s, %s), %d, %d, %d, %d, %d, "%s" },' % (m.off, st.name, m.name, m.count, m.es, KIND_ID[m.ctype], m.w, tg, m.name))
+            n += 1
+    A('    { 0, 0, 0, 0, 0, 0, 0, 0 }')
+    A('};')
+    A('const unsigned nat_nmembers = %d;' % n)
+    A('const NatStruct nat_structs[] = {')
+    for st in M.structs:
+        A('    { "%s", %d, sizeof(%s), %d, %d, %d },' % (st.name, st.n64_size, st.name, first[st.sid], len(st.members), st.heap_size or 0))
+    A('};')
+    A('const unsigned nat_nstructs = %d;' % len(M.structs))
+    A('const NatRoot nat_roots[] = {')
+    for r in M.live_roots:
+        if r.struct is not None:
+            base = r.base
+            A('    { "%s", %s, 0x%08Xu, %d, %d, sizeof(%s), %d, 0, 0 },' % (r.cname, ('(void *)' + r.cname) if r.array else '(void *)&' + r.cname,
+                                                                           r.base, r.count, r.stride if r.array else r.size, r.struct.name, r.struct.sid))
+        else:
+            w = SIZE.get(r.ctype, 4)
+            base = r.base + getattr(r, 'off0', 0)
+            es = r.stride if r.array else w
+            A('    { "%s", %s, 0x%08Xu, %d, %d, %s, -1, %d, %d },' % (r.cname, ('(void *)' + r.cname) if r.array else '(void *)&' + r.cname,
+                                                                      base, r.count, es, ('sizeof(void *)' if r.ctype == 'ptr' else str(w)), KIND_ID[r.ctype], w))
+    A('};')
+    A('const unsigned nat_nroots = %d;' % len(M.live_roots))
+    # heap record types by allocation size
+    A('const NatHeapType nat_heap_types[] = {')
+    bysize = collections.defaultdict(list)
+    for st in M.structs:
+        if st.heap_size:
+            bysize[st.heap_size].append(st)
+    k = 0
+    for sz in sorted(bysize):
+        st = max(bysize[sz], key=lambda s: len(s.members))
+        A('    { %d, %d },' % (sz, st.sid))
+        k += 1
+    A('    { 0, 0 }')
+    A('};')
+    A('const unsigned nat_nheap_types = %d;' % k)
+    return '\n'.join(L) + '\n'
+
+
+def emit_tsv(M):
+    L = ['# GENERATED by tools/native/gen_native.py: the native layout table. native_off = offsetof in the native struct; n64_off = byte offset in the N64 record / block; es = N64 element stride; endian is big on the N64 side, host on the native side.',
+         'scope\tblock\tmember\tn64_off\tnative_off\twidth\tcount\tes\tendian\tkind\ttarget\talt\tsource\tweight']
+    for r in M.live_roots:
+        if r.struct is None:
+            w = SIZE.get(r.ctype, 4)
+            L.append('\t'.join(map(str, ['root', r.cname, '', '0x%08X' % (r.base + getattr(r, 'off0', 0)), 0, w, r.count, (r.stride if r.array else w), 'be',
+                                         r.ctype, '', '', '', r.weight])))
+        else:
+            L.append('\t'.join(map(str, ['root', r.cname, '', '0x%08X' % r.base, 0, r.struct.n64_size, r.count, r.stride if r.array else r.struct.n64_size,
+                                         'be', 'struct', r.struct.name, '', '', ''])))
+    for st in M.structs:
+        for m in st.members:
+            L.append('\t'.join(map(str, ['member', st.name, m.name, '0x%X' % m.off, m.native_off, m.w, m.count, m.es, 'be', m.ctype,
+                                         m.target.name if (m.ctype == 'ptr' and m.target is not None) else '',
+                                         ','.join('%s:%s' % a for a in m.alts), m.src, m.weight])))
+    return '\n'.join(L) + '\n'
+
+
+def emit_report(M):
+    R = M.report
+    L = ['# Native state model (generated by tools/native/gen_native.py)', '']
+    nm = sum(len(s.members) for s in M.structs)
+    plain = sum(1 for r in M.live_roots if r.struct is None)
+    L.append('- global blocks (roots): %d  (%d scalars or arrays of scalars, %d structs or arrays of structs)' % (len(M.live_roots), plain, len(M.live_roots) - plain))
+    L.append('- struct types: %d  (%d of them heap record types), members: %d' % (len(M.structs), sum(1 for s in M.structs if s.heap_size), nm))
+    ptrs = sum(1 for s in M.structs for m in s.members if m.ctype == 'ptr') + sum(1 for r in M.live_roots if r.ctype == 'ptr')
+    typed = sum(1 for s in M.structs for m in s.members if m.ctype == 'ptr' and m.target is not None)
+    L.append('- pointer members: %d, with a typed target: %d' % (ptrs, typed))
+    L.append('- union alternatives: %d, views kept out of the structs: %d, bytes members covering view-only bytes: %d' %
+             (sum(len(m.alts) for s in M.structs for m in s.members), sum(len(s.views) for s in M.structs),
+              sum(1 for s in M.structs for m in s.members if m.ctype == 'bytes')))
+    L.append('')
+    L.append('## Coverage of the access trace (tools/refactor/data/access_trace.tsv.gz: every address a port touched in the 22 sessions)')
+    t, tt = R.get('touched', 0), R.get('touched_typed', 0)
+    L.append('- bytes touched in the sessions: %d; of them in a typed member: %d (%.1f%%); in an untyped byte run (`raw_*`, no layout known): %d (%d runs)' %
+             (t, tt, 100.0 * tt / max(1, t), t - tt, R.get('raw_runs', (0, 0))[0]))
+    L.append('- typed bytes mapped in total: %d (touched or not); every N64 byte has at most one native home' % R.get('owned_typed', 0))
+    L.append('- overlap resolution (one home per byte): ' + ', '.join('%s %d' % kv for kv in sorted(R.get('ownership', {}).items())))
+    L.append('')
+    L.append('## Left out of the model')
+    for k, v in sorted(R['skipped'].items()):
+        L.append('- %s: %d rows%s' % (k, v, (' (%d bytes)' % R['skipped_bytes'][k]) if R['skipped_bytes'].get(k) else ''))
+    for k, v in sorted(R['rec_skipped'].items()):
+        L.append('- record rows, %s: %d' % (k, v))
+    for k, v in sorted(R['rec_dropped'].items()):
+        L.append('- record rows dropped, %s: %d' % (k, v))
+    L.append('')
+    L.append('## Renamed (name clash with a macro, a C identifier or another block)')
+    for a, b in M.names.renamed:
+        L.append('- `%s` -> `%s`' % (a, b))
+    L.append('')
+    L.append('## Views (overlapping accesses kept out of the struct)')
+    for s in M.structs:
+        if s.views:
+            L.append('- `%s`: %s' % (s.name, ', '.join('%s %s@0x%X%s' % (v[1], v[0], v[2], ('x%d' % v[4]) if v[4] > 1 else '') for v in s.views[:12]) + (' ...' if len(s.views) > 12 else '')))
+    return '\n'.join(L) + '\n'
+
+
+def write_if_changed(path, text, check):
+    old = open(path).read() if os.path.exists(path) else None
+    if check:
+        if old != text:
+            print('gen_native: %s is out of date' % os.path.relpath(path, ROOT))
+            return False
+        return True
+    if old != text:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        open(path, 'w').write(text)
+    return True
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--check', action='store_true')
+    args = ap.parse_args()
+    M = build_model()
+    finalize(M)
+    resolve_ownership(M)
+    add_raw_runs(M)
+    finalize_names(M)
+    ok = True
+    for path, text in ((OUT_H, emit_header(M)), (OUT_C, emit_layout_c(M)), (OUT_T, emit_tsv(M)), (OUT_M, emit_report(M))):
+        ok = write_if_changed(path, text, args.check) and ok
+    print('gen_native: %d roots, %d structs, %d members' % (len(M.live_roots), len(M.structs), sum(len(s.members) for s in M.structs)))
+    return 0 if ok else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())
+
+
