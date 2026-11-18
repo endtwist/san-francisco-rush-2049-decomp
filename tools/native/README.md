@@ -126,6 +126,8 @@ Nothing goes into `game/`. The walk-through with the numbers is in `plans/native
   `native_raw.tsv`, `native_model.md`; `harness/state_native.c` -- the state module on the generated serializer.
 - `core_tests.sh`, `ser_test.c`, `heap_test.c`, `res_test.c`, `tree_test.c` -- standalone tests of the native state (no game,
   ASan + UBSan); the whole-game acceptance is `tools/refactor/gram.py --native-head`.
+- `schedule.py`, `unblock.sh`, `callee_interfaces.py`, `opaque_rules.py`, `pointer_typing.py`, `design_decisions.tsv` -- the conversion schedule and
+  the tables it reads (plans/native-conversion.md, "Unblock tables"); `unblock.sh` regenerates them in order.
 - `harness/dc_main.c` -- the replay engine; `harness/dc_iface.h` -- the state module contract;
   `harness/state_identity.c` -- the identity module.
 - `game/runtime/pp_registry.c`, `pp_rt.h` -- the `PP_CALLREC` recorder (off unless built with `PP_CALLREC=1`).
