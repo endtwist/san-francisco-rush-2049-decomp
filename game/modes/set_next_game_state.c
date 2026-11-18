@@ -7,16 +7,15 @@
  * ROM: 0x800B5570 (12 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 
 void pp_set_next_game_state(s32 arg0);
 
 /* set_next_game_state @ 0x800B5570 */
 void pp_set_next_game_state(s32 arg0)
 {
-    {
-        ST(g_gstate_next, arg0);
-    }
+    gstate_next = arg0;
 }
 
 PPRet pp_thunk_set_next_game_state(const PPArg *a)

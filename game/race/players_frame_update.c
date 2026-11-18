@@ -8,26 +8,21 @@
  * ROM: 0x800D5798 (144 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
+#include "race/native_bound.h"
 
 void pp_players_frame_update(void);
 
 void pp_players_frame_update(void)
 {
-    {
-        s32 i;
-        u32 r;
-        ST(g_running, 0);
-        for (i = 0, r = 0x8014A250u; i < (s8)pp_ld_u8(0x80152744u); i++, r = r + 2056 * 1u)
-            {
-                car_sounds_stop(r);
-            }
-        if (!(pp_ld_s32(0x801174B4u) & 8))
-            {
-                rumble_init_all();
-            }
-    }
+    s32 i;
+    running = 0;
+    for (i = 0; i < num_cars; i++)
+        car_sounds_stop(nat_map_n64(&cars[nb_idx(i, 6)]));
+    if (!(gstate & 8))
+        rumble_init_all();
 }
 
 PPRet pp_thunk_players_frame_update(const PPArg *a)
