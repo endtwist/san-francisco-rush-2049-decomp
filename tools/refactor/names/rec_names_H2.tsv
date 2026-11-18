@@ -1,0 +1,332 @@
+type	offset	width_kind	struct_name	field_name	c_type	confidence	evidence
+Car+*	1608	4:u	cars	push_state	u32	low	loaded as Car.push then passed to surface_push_apply
+Car+*	1628	2:s	cars	bog_state	s16	medium	tested nonzero in sym.c (MODELDAT.bog_state)
+rec2+284	0	4:u	rec2	program_start	u32	medium	macStart stores program; voiceFree zeroes it; voices_update tests nonzero
+rec2+284	4	4:u	rec2	program_counter	u32	high	macHandle reads pc; macStart stores program + offset*8
+rec2+284	8	4:u	rec2	unk_8	u32	low	zeroed in macStart only
+rec2+284	16	4:u	rec2	next_identifier	u32	medium	set to -1 in macStart; vidRemoveVoiceReferences compares to -1
+rec2+284	20	4:u	rec2	parent_identifier	u32	medium	set to -1 in macStart; vidRemoveVoiceReferences compares to -1
+rec2+284	24	4:u	rec2	sequence_node	u32	medium	vidMakeNew stores node; read as base for SequenceNode.previous
+rec2+284	28	4:u	rec2	unk_1c	u32	low	zeroed in macHandle only
+rec2+284	32	4:u	rec2	unk_20	u32	low	zeroed in macHandle only
+rec2+284	36	4:u	rec2	flags	u32	high	macStart ORs bit 2 and keeps 16; key_off ORs 128
+rec2+284	40	4:u	rec2	age_count	u32	medium	set in macStart; add_age_count adds delta; age_cnt_speed divides it
+rec2+284	44	2:u	rec2	age_speed	u16	medium	set 1024 in macStart; voices_update subtracts speed*tick from age
+rec2+284	46	1:u	rec2	channel	u8	high	cleared in voiceFree; compared in voiceSetPriority; used in voiceRemovePriority
+rec2+284	47	1:u	rec2	unk_2f	u8	low	copied from 0x56 in macHandle; purpose unclear
+rec2+284	48	4:u	rec2	volume_level	u32	medium	copied from target 0x88 in voices_update; used by volume ramp
+rec2+284	52	4:u	rec2	unk_34	u32	low	set to b52<<16 in macHandle; no other use in batch
+rec2+284	56	4:u	rec2	panning_level	u32	medium	set to b53<<16 in macHandle; read as s1 in voices_update
+rec2+284	64	4:u	rec2	unk_40	u32	low	zeroed in macHandle; summed with 0x44 in voices_update
+rec2+284	68	4:u	rec2	unk_44	u32	low	zeroed in macHandle; summed with 0x40 in voices_update
+rec2+284	72	1:u	rec2	unk_48	u8	low	zeroed in macHandle only
+rec2+284	73	1:u	rec2	unk_49	u8	low	zeroed in macHandle only
+rec2+284	74	1:u	rec2	midi_channel	u8	medium	copied from 0x54 in macHandle; passed as channel to inpGetMidiCtrl
+rec2+284	75	1:u	rec2	midi_set	u8	medium	copied from 0x55 in macHandle; passed as set to inpGetMidiCtrl
+rec2+284	76	1:u	rec2	is_external	u8	medium	macStart sets 1; voices_update picks bank by it; allocate compares to music
+rec2+284	78	2:u	rec2	original_note	u16	high	macStart stores key; add_note adds offset to it
+rec2+284	79	1:u	rec2	unk_4f	u8	low	read in macHandle only
+rec2+284	80	2:u	rec2	note	u16	high	macStart stores key; add_note and set_note write it
+rec2+284	82	1:u	rec2	volume	u8	high	macStart stores volume; macHandle reads it back as b52
+rec2+284	83	1:u	rec2	panning	u8	high	macStart stores panning; macHandle reads it back as b53
+rec2+284	84	1:u	rec2	channel_index	u8	medium	macStart stores index; copied into midi_channel
+rec2+284	85	1:u	rec2	set_index	u8	medium	macStart sets 255; copied into midi_set
+rec2+284	86	1:u	rec2	section	u8	medium	macStart stores section
+rec2+284	88	4:u	rec2	sample_address	u32	high	start_sample stores SampleInfo.address
+rec2+284	92	4:u	rec2	pitch	u32	medium	start_sample stores info; key_to_pitch passes it to sndGetPitch
+rec2+284	96	4:u	rec2	identifier	u32	medium	macStart packs macro, key, index; hwBreak and hwSetADSR read it
+rec2+284	100	2:u	rec2	macro_id	u16	medium	macStart stores macro
+rec2+284	104	1:u	rec2	unk_68	u8	low	zeroed in macHandle only
+rec2+284	105	1:u	rec2	unk_69	u8	low	zeroed in macHandle only
+rec2+284	106	1:u	rec2	unk_6a	u8	low	set 2 in macHandle; scales an add in voices_update
+rec2+284	107	1:u	rec2	unk_6b	u8	low	set 2 in macHandle; scales an add in voices_update
+rec2+284	108	4:u	rec2	vibrato_time	u32	medium	vibrato zeroes it; voices_update adds tick to get phase
+rec2+284	112	4:u	rec2	vibrato_period	u32	medium	set in vibrato; read as per in voices_update
+rec2+284	116	4:u	rec2	unk_74	u32	low	read as scale in voices_update; no setter in batch
+rec2+284	120	1:u	rec2	vibrato_key_range	u8	high	set from keyRange in vibrato; read in voices_update
+rec2+284	121	1:u	rec2	vibrato_cent_range	u8	high	set from centRange in vibrato; read in voices_update
+rec2+284	132	4:s	rec2	ramp_delta	s32	high	volume_ramp_start stores (target-start)/milliseconds
+rec2+284	136	4:u	rec2	ramp_target	u32	high	volume_ramp_start stores target; voices_update copies it to level
+rec2+284	140	4:u	rec2	unk_8c	u32	low	zeroed in macHandle only
+rec2+284	144	4:u	rec2	unk_90	u32	low	set 0x64 in macHandle only
+rec2+284	152	1:u	rec2	unk_98	u8	low	zeroed in macHandle only
+rec2+284	153	1:u	rec2	gain	u8	medium	set 0x80 in macHandle; voices_update scales by it
+rec2+284	154	1:u	rec2	gain_offset	u8	low	zeroed in macHandle; added <<16 in voices_update
+rec2+284	156	4:u	rec2	wait_deadline	u32	high	wait stores clock + delay; macHandle tests it against zero
+rec2+284	160	4:u	rec2	unk_a0	u32	low	zeroed in macHandle only
+rec2+284	164	4:u	rec2	clock	u32	medium	zeroed in macHandle; base for wait deadline
+rec2+284	180	4:u	rec2	ramp_time	u32	medium	set from command in volume_ramp_start; decremented by tick in voices_update
+rec2+284	184	1:u	rec2	pitch_bend_hi	u8	medium	macHandle sets 0x20; voices_update stores high byte of pb
+rec2+284	184	2:u	rec2	pitch_bend	u16	medium	voices_update loads pb from 0xB8; macHandle centers it at 0x2000
+rec2+284	185	1:u	rec2	pitch_bend_lo	u8	medium	macHandle zeroes; voices_update stores low byte of pb
+rec2+284	186	2:u	rec2	allocation_id	u16	medium	macStart stores allocation; voiceAllocate matches it against 0xBA
+rec2+284	189	1:u	rec2	in_use	u8	medium	voiceAllocate tests it as busy flag; voices_update tests nonzero
+rec2+284	190	1:u	rec2	group_index	u8	medium	voices_update indexes 0x28-stride table with it; macHandle copies it from 0xBF
+rec2+284	191	1:u	rec2	group	u8	medium	macStart stores group; macHandle copies it to 0xBE
+rec2+284	192	1:s	rec2	detune	s8	medium	add_note and set_note store it; voices_update adds it to pitch
+rec2+284	192	1:u	rec2	detune	u8	medium	same byte as s8 detune; macStart zeroes it
+rec2+284	193	1:u	rec2	unk_c1	u8	low	macHandle writes r or v1 here; meaning unclear
+rec2+284	194	1:u	rec2	unk_c2	u8	low	voices_update writes high byte of t6; macHandle zeroes it
+rec2+284	195	1:u	rec2	unk_c3	u8	low	voices_update writes low byte of t6; macHandle zeroes it
+rec2+284	364	4:u	rec2	unk_16c	u32	low	zeroed in macHandle; read as per in voices_update
+rec2+284	368	1:u	rec2	unk_170	u8	low	zeroed in macHandle only
+rec2+284	369	1:u	rec2	unk_171	u8	low	zeroed in macHandle only
+rec2+284	376	4:u	rec2	unk_178	u32	low	zeroed in macHandle only
+rec2+284	380	1:u	rec2	unk_17c	u8	low	zeroed in macHandle only
+rec2+284	381	1:u	rec2	unk_17d	u8	low	zeroed in macHandle only
+Car	12	1:s	cars	category	s8	medium	car_sounds_start indexes a 64-byte table with it
+Car	13	1:s	cars	traction_type	s8	high	set by tab(2) in race_init; indexes traction table in carsetup
+Car	14	1:s	cars	mass_type	s8	high	set by tab(3) in race_init; mass lookup in carsetup
+Car	28	4:f	cars	accum_x	f32	low	pa_phase_e adds constant c0 each frame
+Car	32	4:f	cars	accum_y	f32	low	pa_phase_e adds constant c1 each frame
+Car	36	4:f	cars	accum_z	f32	low	pa_phase_e adds constant c2 each frame
+Car	40	4:f	cars	scaled_x	f32	low	pa_phase_f sets it to car[0x10] times s
+Car	44	4:f	cars	scaled_y	f32	low	pa_phase_f sets it to car[0x14] times s
+Car	48	4:f	cars	scaled_z	f32	low	pa_phase_f sets it to car[0x18] times s
+Car	88	4:f	cars	time_x	f32	medium	Vec3 zeroed in carsetup; pa_phase_b sets it from car[0x2EC]
+Car	92	4:f	cars	time_y	f32	medium	Vec3 zeroed in carsetup; pa_phase_b sets it from car[0x2F8]
+Car	96	4:f	cars	time_z	f32	medium	Vec3 zeroed in carsetup; pa_phase_b sets it from a phase table
+Car	156	4:f	cars	unk_9c	f32	low	respawn sets it; stride-12 group with 168, 180, 192
+Car	168	4:f	cars	unk_a8	f32	low	respawn sets it; stride-12 group
+Car	180	4:f	cars	unk_b4	f32	low	respawn sets it; stride-12 group
+Car	192	4:f	cars	unk_c0	f32	low	respawn sets it; stride-12 group
+Car	200	4:f	cars	crash_vel_0	f32	low	crash_detect tests < -700 in one OR chain with 212, 224, 236
+Car	212	4:f	cars	crash_vel_1	f32	low	crash_detect tests < -700 in one OR chain
+Car	224	4:f	cars	crash_vel_2	f32	low	crash_detect tests < -700 in one OR chain
+Car	236	4:f	cars	crash_vel_3	f32	low	crash_detect tests < -700 in one OR chain
+Car	520	4:f	cars	angular_x	f32	low	zeroed in carsetup only
+Car	524	4:f	cars	angular_y	f32	low	zeroed in carsetup only
+Car	528	4:f	cars	angular_z	f32	low	zeroed in carsetup only
+Car	572	4:f	cars	unk_23c	f32	low	compared in pa_phase_c; no setter in batch
+Car	724	4:f	cars	gravity_x	f32	low	zeroed in carsetup only
+Car	728	4:f	cars	gravity_y	f32	medium	set to minus mass in carsetup; pa_phase_c scales by -1
+Car	732	4:f	cars	gravity_z	f32	low	zeroed in carsetup only
+Car	760	4:f	cars	local_up_x	f32	low	dotted with mtx rows in pa_face_contact
+Car	764	4:f	cars	local_up_y	f32	low	dotted with mtx in pa_face_contact; gates roof test in crash_detect
+Car	768	4:f	cars	local_up_z	f32	low	dotted with mtx in pa_face_contact
+Car	772	4:f	cars	unk_304	f32	low	used in s = car[0x48] - car[0x304] * ... in pa_phase_b
+Car	948	4:f	cars	unk_3b4	f32	low	zeroed in initialize
+Car	952	4:f	cars	unk_3b8	f32	low	zeroed in initialize
+Car	956	4:f	cars	unk_3bc	f32	low	set to 50 in initialize
+Car	960	4:f	cars	unk_3c0	f32	low	set to 50 in initialize
+Car	964	4:f	cars	steer_gain	f32	medium	sym.c sets steerangle = steergain times in_wheel
+Car	972	4:f	cars	clutch	f32	high	sym.c copies in_clutch; whatslips compares it to 0.8
+Car	976	4:f	cars	throttle	f32	medium	exhaust flames tests < 0.1; pa_phase_b uses 1 minus it
+Car	984	4:f	cars	unk_3d8	f32	low	set to 3.0 in initialize
+Car	1004	4:f	cars	unk_3ec	f32	low	zeroed in initialize
+Car	1012	2:s	cars	gear	s16	medium	pa_input_smooth tests < 0; pa_pre_sub writes it; table index in tire_force_calc
+Car	1014	2:s	cars	command_gear	s16	medium	sym.c copies in_gear into it; pa_pre_sub reads cmd from car[0x3F6]
+Car	1028	4:f	cars	engine_torque	f32	high	carsetup zeroes Vehicle2056.engine_torque; torque() writes it
+Car	1032	4:f	cars	engine_rpm	f32	high	rpm = car[0x408] times k in input_smooth; pa_pre_sub compares to up
+Car	1036	4:s	cars	unk_40c	s32	low	passed as a word to enginetorque; meaning unclear
+Car	1036	4:u	cars	torque_curve	u32	medium	carsetup stores the address of a static table
+Car	1040	4:f	cars	dw_torque	f32	medium	whatslips zeroes it as dwtorque
+Car	1044	4:f	cars	dw_inv_inertia	f32	medium	carsetup sets it from a tire value; whatslips reads it as dwinvmi
+Car	1048	4:f	cars	efdw_inv_inertia	f32	medium	whatslips sets it from dw_inv_inertia
+Car	1052	4:f	cars	dw_ang_vel	f32	medium	whatslips reads it as dwangvel
+Car	1056	4:f	cars	clutch_torque	f32	medium	whatslips zeroes it
+Car	1060	4:f	cars	clutch_ang_vel	f32	medium	whatslips sets it from engangvel
+Car	1068	4:f	cars	total_ratio	f32	medium	whatslips squares it
+Car	1144	4:f	cars	unk_478	f32	low	respawn sets it as a ratio of two car fields
+Car	1160	1:s	cars	unk_488	s8	low	ai_drive compares it to 40
+Car	1236	4:f	cars	unk_4d4	f32	low	respawn sets it as a ratio of two car fields
+Car	1252	1:s	cars	unk_4e4	s8	low	ai_drive compares it to 40
+Car	1328	4:f	cars	unk_530	f32	low	respawn sets it as a ratio of two car fields
+Car	1420	4:f	cars	unk_58c	f32	low	respawn sets it as a ratio of two car fields
+Car	1449	1:s	cars	unk_5a9	s8	low	pa_phase_c branches on it; no setter in batch
+Car	1452	4:f	cars	drag	f32	medium	carsetup sets it from resistance; pa_phase_d reads it
+Car	1456	4:f	cars	rolling_resistance	f32	medium	carsetup sets it from traction factor; tire_force_calc scales by it
+Car	1460	4:f	cars	torque_scale	f32	medium	carsetup sets it from slip factor; tire_force_calc scales by it
+Car	1464	4:f	cars	unk_5b8	f32	low	carsetup sets it from a table lookup; meaning unclear
+Car	1468	4:f	cars	mass	f32	high	tire_force_calc compares normal load to it; carsetup sets it from mass_scale
+Car	1472	4:f	cars	mass_scale	f32	medium	carsetup sets it from car_mass_scale_calc; tire_friction_circle scales by it
+Car	1476	4:f	cars	spring	f32	high	carsetup sets it from spring base plus mass delta
+Car	1480	4:f	cars	wheelbase	f32	high	carsetup sets it from tire position difference; tire_constants divides by it
+Car	1484	4:f	cars	unk_5cc	f32	low	respawn zeroes it
+Car	1488	4:f	cars	unk_5d0	f32	low	respawn zeroes it
+Car	1492	4:f	cars	unk_5d4	f32	low	respawn zeroes it
+Car	1496	4:f	cars	unk_5d8	f32	low	respawn zeroes it
+Car	1548	4:s	cars	unk_60c	s32	low	pa_phase_d compares it to 8
+Car	1552	4:s	cars	unk_610	s32	low	pa_phase_d compares it to 8
+Car	1556	4:s	cars	unk_614	s32	low	read as w0 in pa_input_smooth
+Car	1560	4:s	cars	unk_618	s32	low	read as w1 in pa_input_smooth
+Car	1582	2:s	cars	unk_62e	s16	low	respawn zeroes it
+Car	1584	2:s	cars	unk_630	s16	low	respawn zeroes it
+Car	1586	2:s	cars	unk_632	s16	low	respawn zeroes it
+Car	1596	4:f	cars	damping	f32	medium	carsetup writes a damping formula; crash_detect reads it as lim
+Car	1603	1:s	cars	last_collision_kind	s8	medium	impact_feedback compares against it; respawn copies a byte into it
+Car	1604	2:s	cars	collision_mask	s16	medium	crash_detect stores mask; impact_feedback reads it
+Car	1608	4:u	cars	best_candidate	u32	low	pa_wheel_force stores best; pa_phase_b tests it
+Car	1612	4:f	cars	unk_64c	f32	low	initialize sets it from a constant
+Car	1616	4:f	cars	vec_length	f32	medium	pa_phase_c sets it from vec3_length; pa_phase_g tests it nonzero
+Car	1624	4:f	cars	unk_658	f32	low	zeroed in initialize only
+Car	1628	2:s	cars	bog_state	s16	medium	initialize sets it to 3; sym.c tests it nonzero
+Car	1636	4:f	cars	unk_664	f32	low	respawn sets it from a path value and adds to it
+Car	1644	4:f	cars	respawn_pos_x	f32	medium	respawn_node_select reads it as x of the respawn position
+Car	1648	4:f	cars	respawn_pos_y	f32	medium	respawn reads it as y of the respawn position
+Car	1652	4:f	cars	respawn_pos_z	f32	medium	respawn reads it as z of the respawn position
+Car	1728	4:f	cars	speed	f32	medium	car_place_on_path zeroes Vehicle2056.speed; respawn reads it
+Car	1736	4:f	cars	resurrect_time	f32	high	respawn copies time into it; update_resurrecting_car computes time minus it
+Car	1741	1:s	cars	arena_placed	s8	low	respawn tests it when arena mode is on
+Car	1796	4:f	cars	grid_pos_x	f32	medium	zero_grid zeroes it
+Car	1800	4:f	cars	grid_pos_y	f32	medium	zero_grid zeroes it
+Car	1804	4:f	cars	grid_pos_z	f32	medium	zero_grid zeroes it
+Car	1828	4:f	cars	in_clutch	f32	high	sym.c copies it into clutch
+heap_800992AC_5440	0	4:u	sound_node	next_node	u32	high	Link.next: snd_node_free writes it and tests it for null
+heap_800992AC_5440	0	1:u	sound_node	unk_0	u8	low	byte increment in snd_voice_rank_apply on another pointer; unclear
+heap_800992AC_5440	4	4:u	sound_node	prev_node	u32	high	snd_node_free writes Link.prev through next and tests it
+heap_800992AC_5440	8	4:u	sound_node	owner_list	u32	medium	list_remove takes it with the node; snd_play stores a list head
+heap_800992AC_5440	12	4:u	sound_node	tag	u32	medium	snd_play packs a source serial into it
+heap_800992AC_5440	16	4:u	sound_node	state	u32	medium	sound_cmd_thread tests it against 0 and 2
+heap_800992AC_5440	16	4:s	sound_node	state	s32	high	requeue sets it to 3; voice rank compares it to 2
+heap_800992AC_5440	20	4:s	sound_node	mode	s32	medium	voice rank compares Sound.mode to 1
+heap_800992AC_5440	20	4:u	sound_node	unk_14	u32	low	equality compare against another object's word in sound_cmd_thread
+heap_800992AC_5440	24	1:s	sound_node	unk_18	s8	low	sound_cmd_thread tests it against 0 when state is 2
+heap_800992AC_5440	24	1:u	sound_node	unk_18	u8	low	zeroed in sound_cmd_thread
+heap_800992AC_5440	25	1:s	sound_node	looped	s8	medium	Sound.looped read in voice rank; sound_cmd_thread tests s3+0x19
+heap_800992AC_5440	26	1:u	sound_node	msg_count	u8	medium	Entity.msgCount incremented in snd_free and snd_params_set
+heap_800992AC_5440	27	1:u	sound_node	value	u8	low	Record.value read as a priority result
+heap_800992AC_5440	32	4:f	sound_node	start	f32	medium	snd_play sets it to -1; Record.start is tested against 0 in priority
+heap_800992AC_5440	36	4:f	sound_node	pos_x	f32	medium	Entity.x compared with incoming x in snd_params_set
+heap_800992AC_5440	40	4:f	sound_node	pos_y	f32	medium	Entity.y compared with incoming y in snd_params_set
+heap_800992AC_5440	44	4:f	sound_node	pos_z	f32	medium	Entity.z compared with incoming z in snd_params_set
+heap_800992AC_5440	48	4:f	sound_node	pos_w	f32	medium	Entity.w compared with incoming w in snd_params_set
+heap_800992AC_5440	52	4:u	sound_node	sound_id	u32	low	compared between two objects and passed to voice_request_start
+heap_800992AC_5440	56	4:u	sound_node	unk_38	u32	low	equality compare between two objects; no other use
+heap_800992AC_5440	60	4:u	sound_node	voice_handle	u32	medium	passed to voice_request_stop and volume_set; compared to 0xFFFFFFFF
+heap_800992AC_5440	60	4:s	sound_node	voice_link	s32	medium	Entity.link passed to voice_is_active
+heap_800992AC_5440	64	4:u	sound_node	camera	u32	medium	Entity.cam read by voice_position_set; points at a camera block
+track+*	0	4:u	track	next_voice	u32	medium	skid_marks loops p = Voice.next; pool and frame callbacks test it
+track+*	0	4:f	track	pos_x	f32	low	ai_steer_target reads it from prev as a float
+track+*	0	4:s	track	handle	s32	medium	car_explosion_spawn tests it against -1
+track+*	0	2:s	track	unk_0	s16	low	only s16 use is a circuit_session_rebuild write that does not match this offset
+track+*	0	1:s	track	res_f0	s8	low	ResSlot.f0 zeroed in playgame_state_change
+track+*	0	1:u	track	unk_0	u8	low	zeroed in boot_spine block clear
+track+*	1	1:s	track	res_loaded	s8	medium	ResSlot.loaded set 1 in res_slot_fixup and 0 in playgame_state_change
+track+*	1	1:u	track	unk_1	u8	low	zeroed in boot_spine block clear
+track+*	2	1:u	track	res_active	u8	medium	ResSlot.active set 1 in res_slot_activate and 0 in slot_deactivate
+track+*	2	1:s	track	res_flag_2	s8	low	ResSlot.f2 zeroed; race_load tests it against 0
+track+*	2	2:s	track	handle_low	s16	medium	car_explosion_spawn reads the low half of a particle handle at +2
+track+*	3	1:s	track	res_flag_3	s8	low	ResSlot.f3 tested against 0 in res_slot_fixup
+track+*	4	4:u	track	node_next	u32	medium	pool_node_remove writes node.next and reads it as the next link
+track+*	4	1:s	track	res_flag_4	s8	low	ResSlot.f4 zeroed in playgame_state_change
+track+*	4	1:u	track	unk_4	u8	low	zeroed in boot_spine block clear
+track+*	5	1:s	track	res_flag_5	s8	low	ResSlot.f5 set from flag and tested against 0
+track+*	5	1:u	track	kind	u8	low	boot_spine stores kind here
+track+*	6	1:u	track	type_id	u8	medium	boot_spine stores id here; res_slot_fixup tests a type range 101 to 119
+track+*	8	4:f	track	start_time	f32	medium	skid_marks_fade subtracts it from timer; car_skids stores timer here
+track+*	8	4:u	track	block_size	u32	medium	boot_spine stores heap_block_size of the next pointer
+track+*	12	4:u	track	poly_record	u32	medium	poly_record_free takes it; res_release tests it against zero
+track+*	12	4:s	track	poly_handle	s32	medium	skid_marks_fade passes it to poly_record_set
+track+*	16	4:u	track	res_w10	u32	low	res_slot_fixup stores a double-dereferenced pointer here
+track+*	28	4:f	track	len_sq	f32	high	car_skids zeroes lenSq and tests it greater than 0
+track+*	32	4:s	track	enabled	s32	medium	skid_marks_fade tests it; car_skids zeroes it as f20
+track+*	32	4:u	track	ready	u32	medium	segment_midpoint_store sets .ready to 1
+track+*	52	4:f	track	scale	f32	medium	particle update reads it and adds dscale; spawn sets size here
+track+*	56	4:f	track	dscale	f32	medium	particle update adds it to scale each frame
+track+*	60	4:f	track	yaw	f32	medium	mat3_rotate_y uses it; spawn zeroes it
+track+*	64	4:f	track	dyaw	f32	medium	added to yaw each frame
+track+*	68	4:f	track	pitch	f32	medium	mat3_rotate_x uses it; spawn zeroes it
+track+*	72	4:f	track	dpitch	f32	medium	added to pitch each frame
+track+*	76	1:u	track	alpha	u8	medium	spawn sets 128; update copies it into the output color
+track+*	77	1:u	track	fade	u8	medium	update tests fade against alpha; spawn sets it from a random timer
+track+*	80	4:f	track	height	f32	low	update derives dx and dz from it; spawn zeroes it
+heap_8010FC80_3328	0	2:u	audio_state	unk_0	u16	low	only write seen is a span output store with a different base; unclear
+heap_8010FC80_3328	0	1:u	audio_state	active	u8	high	hw_voice_activate sets 1; hw_voice_reset clears; build_sfd tests == 1
+heap_8010FC80_3328	1	1:u	audio_state	held	u8	high	env_update tests == 0; voice_advance tests != 0 for looping
+heap_8010FC80_3328	2	2:u	audio_state	flags	u16	high	hw_voice_reset stores flags; build_sfd tests bit 1 for resident sample
+heap_8010FC80_3328	4	2:u	audio_state	rate	u16	medium	voice_advance multiplies it by samples; reset sets it to 4096
+heap_8010FC80_3328	8	8:f	audio_state	position	f64	high	voice_advance reads it as a double and compares to loop bounds
+heap_8010FC80_3328	32	2:u	audio_state	initial_count	u16	medium	env_attack copies it into count
+heap_8010FC80_3328	34	2:u	audio_state	decay_count	u16	medium	env_update copies it into count
+heap_8010FC80_3328	36	4:f	audio_state	sustain	f32	medium	env_update copies it into scale
+heap_8010FC80_3328	40	2:u	audio_state	release_count	u16	medium	env_release and env_update copy it into count
+heap_8010FC80_3328	44	4:u	audio_state	sample_base	u32	low	build_sfd reads a base at +0x2C of the voice record
+heap_8010FC80_3328	48	4:u	audio_state	length	u32	medium	voice_advance compares position plus increment to it
+heap_8010FC80_3328	52	4:u	audio_state	loop_start	u32	high	voice_advance uses it with loop_length to test the loop end
+heap_8010FC80_3328	56	4:u	audio_state	loop_length	u32	high	voice_advance tests it nonzero and adds it to loop_start
+heap_8010FC80_3328	60	4:u	audio_state	stop_loop	u32	medium	voice_advance tests it against 0 with the held flag
+heap_8010FC80_3328	72	2:u	audio_state	count	u16	high	env_attack, env_release and env_update load it from initial or release count
+heap_8010FC80_3328	76	4:f	audio_state	value	f32	high	env_attack zeroes it; env_release saves it to saved_value
+heap_8010FC80_3328	80	4:u	audio_state	step	u32	medium	env attack, release and update zero it
+heap_8010FC80_3328	84	4:f	audio_state	scale	f32	medium	env_attack sets 1.0; env_release and env_update set 0.0
+heap_8010FC80_3328	88	4:f	audio_state	saved_value	f32	high	env_release stores value into it
+heap_8010FC80_3328	92	1:u	audio_state	env_state	u8	medium	env attack sets 0, release sets 3; env_update tests it != 3
+heap_8010FC80_3328	93	1:u	audio_state	format	u8	medium	build_sfd reads it as fmt from the sample record
+heap_8010FC80_3328	96	1:u	audio_state	unk_60	u8	low	build_sfd stores a2 here; meaning unclear
+heap_80097798_1194272	0	4:u	scene_record	unk_0	u32	low	excerpts reach this offset through other record pointers; unclear
+heap_80097798_1194272	0	1:u	scene_record	unk_0	u8	low	strncmp reads bytes at this offset of another string; unclear
+heap_80097798_1194272	0	4:f	scene_record	unk_0	f32	low	fe10 writes e+0x38 from w and kr; unclear
+heap_80097798_1194272	0	4:s	scene_record	unk_0	s32	low	anim_object_start ORs a flag at +64 of another key; unclear
+heap_80097798_1194272	4	4:u	scene_record	unk_4	u32	low	tex_dl_scroll reads Command.second; another struct
+heap_80097798_1194272	4	4:f	scene_record	unk_4	f32	low	fe10 writes e+0x3C from w and kr
+heap_80097798_1194272	8	4:f	scene_record	unk_8	f32	low	fe10 writes e+0x40 from w and kr
+heap_80097798_1194272	12	4:f	scene_record	unk_c	f32	low	fe10 copies kr+0xC into w
+heap_80097798_1194272	16	4:u	scene_record	flags	u32	medium	camera_scene_trigger_update clears a bit in it
+heap_80097798_1194272	16	4:s	scene_record	flags	s32	high	anim_object_start tests bit 32 and bit 1
+heap_80097798_1194272	16	4:f	scene_record	unk_10	f32	low	fe10 copies kr+0x10 into w+4
+heap_80097798_1194272	20	2:s	scene_record	count	s16	high	anim_object_start loops i < count and tests idx >= count - 1
+heap_80097798_1194272	20	4:f	scene_record	unk_14	f32	low	fe10 copies kr+0x14 into w+8
+heap_80097798_1194272	22	2:s	scene_record	id	s16	high	anim_object_start checks id > 0; camera_scene_trigger reads it
+heap_80097798_1194272	28	4:u	scene_record	keys	u32	high	anim_object_start indexes the pointer with a 68-byte stride
+heap_80097798_1194272	32	4:u	scene_record	current_ctl	u32	medium	anim_object_start stores ctl here
+heap_80097798_1194272	52	4:f	scene_record	key_delta	f32	low	fe10 sets sp from kr+0x34 times t over dur
+heap_80097798_1194272	56	4:f	scene_record	duration	f32	high	fe10 reads kr+0x38 as dur
+heap_80097798_1194272	60	4:f	scene_record	start_value	f32	medium	fe10 reads kr+0x3C as v0
+heap_80097798_1194272	64	4:u	scene_record	key_flags	u32	medium	fe10 tests bits of kr+0x40
+track_render+*	0	4:u	track_render	word0	u32	medium	display list word written as w0 in fe10_video and draw_tex_rect
+track_render+*	4	4:u	track_render	word1	u32	medium	display list word written as w1 in fe10_video and draw_tex_rect
+heap_80097798_12864	-12	4:u	lang_table	unk_neg_c	u32	low	read at t-0xC in fe10_ptend; negative offset, unclear
+heap_80097798_12864	0	4:u	lang_table	str_0	u32	medium	relocated by lang_text_parse; passed to text_sprintf
+heap_80097798_12864	0	1:u	lang_table	lead_byte	u8	medium	compared to 255 to mark wide text in wrap and length code
+heap_80097798_12864	0	2:u	lang_table	unk_0	u16	low	used as a table index in fe10_menudraw; unclear
+heap_80097798_12864	2	2:u	lang_table	unk_2	u16	low	index read in fe10_trackdraw; unclear
+heap_80097798_12864	40	2:u	lang_table	str_idx_28	u16	medium	u16 index at +0x28 selects a string in menu draw
+heap_80097798_12864	42	2:u	lang_table	str_idx_2a	u16	medium	u16 index at +0x2A selects a string in menu draw
+heap_80097798_12864	44	2:u	lang_table	str_idx_2c	u16	medium	u16 index at +0x2C selects a string in menu draw
+heap_80097798_12864	48	2:u	lang_table	str_idx_30	u16	medium	menu_assets header u16 at +0x30 indexes the string table
+heap_80097798_12864	48	4:u	lang_table	str_30	u32	medium	g_lang_strs entry at +0x30 used as text
+heap_80097798_12864	54	2:u	lang_table	str_idx_36	u16	medium	menu_assets header u16 at +0x36 indexes the string table
+heap_80097798_12864	74	2:u	lang_table	str_idx_4a	u16	medium	menu_assets header u16 at +0x4A indexes the string table
+heap_80097798_12864	78	2:u	lang_table	str_idx_4e	u16	medium	menu_assets header u16 at +0x4E indexes the string table
+heap_80097798_12864	80	2:u	lang_table	str_idx_50	u16	medium	menu_assets header u16 at +0x50 indexes the string table
+heap_80097798_12864	88	4:u	lang_table	str_58	u32	medium	g_lang_strs entry at +0x58 assigned to a text slot
+heap_80097798_12864	90	2:u	lang_table	str_idx_5a	u16	medium	menu_assets header u16 at +0x5A indexes the string table
+heap_80097798_12864	108	2:u	lang_table	str_idx_6c	u16	medium	menu_assets header u16 at +0x6C indexes the string table
+heap_80097798_12864	110	2:u	lang_table	str_idx_6e	u16	medium	menu_assets header u16 at +0x6E indexes the string table
+heap_80097798_12864	112	2:u	lang_table	str_idx_70	u16	medium	menu_assets header u16 at +0x70 indexes the string table
+heap_80097798_12864	116	4:u	lang_table	unk_74	u32	low	read as t+0x74 and passed to text_sprintf
+heap_80097798_12864	128	4:u	lang_table	str_80	u32	medium	g_lang_strs entry at +0x80 used as text
+heap_80097798_12864	136	4:u	lang_table	str_88	u32	medium	g_lang_strs entry at +0x88 used as text
+heap_80097798_12864	156	4:u	lang_table	unk_9c	u32	low	read through a pointer and passed to text_center_x
+heap_80097798_12864	204	4:u	lang_table	str_cc	u32	medium	pointer at +0xCC passed to PRINT as text
+heap_80097798_12864	208	4:u	lang_table	str_d0	u32	medium	pointer at +0xD0 passed to text_width
+heap_80097798_12864	212	4:u	lang_table	unk_d4	u32	low	read as g+0xD4; meaning unclear
+heap_80097798_12864	216	4:u	lang_table	str_d8	u32	medium	pointer at +0xD8 passed to PRINT as text
+heap_80097798_12864	252	4:u	lang_table	str_fc	u32	medium	pointer at +0xFC passed to text_draw
+heap_80097798_12864	344	4:u	lang_table	unk_158	u32	low	copied to fp+0x1C in boot_frontend; meaning unclear
+heap_80097798_12864	352	4:u	lang_table	unk_160	u32	low	copied to fp+0x10 in boot_frontend; meaning unclear
+heap_80097798_12864	360	4:u	lang_table	unk_168	u32	low	copied to fp+0x14 in boot_frontend; meaning unclear
+heap_80097798_12864	380	4:u	lang_table	unk_17c	u32	low	read as s3 in menu draw; meaning unclear
+heap_80097798_12864	520	4:u	lang_table	str_208	u32	medium	g_lang_strs entry at +0x208 used as text
+heap_80097798_12864	592	4:u	lang_table	unk_250	u32	low	read as s3 in a menu draw case; meaning unclear
+heap_80097798_12864	600	4:u	lang_table	str_258	u32	medium	g_lang_strs entry at +0x258 passed to width
+heap_80097798_12864	604	4:u	lang_table	str_25c	u32	medium	pointer at +0x25C passed to TEXTW
+heap_80097798_12864	608	4:u	lang_table	str_260	u32	medium	g_lang_strs entry at +0x260 or +0x264 chosen by a flag
+heap_80097798_12864	616	4:u	lang_table	unk_268	u32	low	copied into a call argument list; meaning unclear
+heap_80097798_12864	672	4:u	lang_table	unk_2a0	u32	low	read as s3 in a menu draw case; meaning unclear
+heap_80097798_12864	676	4:u	lang_table	unk_2a4	u32	low	read as s3 in a menu draw case; meaning unclear
+heap_80097798_12864	684	4:u	lang_table	str_2ac	u32	medium	g_lang_strs entry at +0x2AC used as text
+heap_80097798_12864	820	4:u	lang_table	unk_334	u32	low	read as s3 minus 2 in a result draw; unclear
+heap_80097798_12864	824	4:s	lang_table	tempo	s32	medium	g_lang_strs integer at +0x338 passed to music_tempo_adjust
+heap_80097798_12864	832	4:u	lang_table	str_340	u32	medium	g_lang_strs entry at +0x340 used as text
+heap_80097798_12864	840	4:u	lang_table	str_348	u32	medium	g_lang_strs entry at +0x348 used as text
+heap_80097798_12864	852	4:u	lang_table	str_354	u32	medium	g_lang_strs entry at +0x354 used as text
+heap_80097798_12864	860	4:u	lang_table	str_35c	u32	medium	g_lang_strs entry at +0x35C used as text
+heap_80097798_12864	864	4:u	lang_table	str_360	u32	medium	g_lang_strs entry at +0x360 passed to w2_centred
+heap_80097798_12864	900	4:u	lang_table	str_384	u32	medium	pointer at +0x384 passed to TEXTW
+heap_80097798_12864	904	4:u	lang_table	str_388	u32	medium	pointer at +0x388 passed to text_width
+heap_80097798_12864	920	4:u	lang_table	str_398	u32	medium	pointer at +0x398 passed to text_draw
+heap_80097798_12864	936	4:u	lang_table	str_3a8	u32	medium	g_lang_strs entry at +0x3A8 used as text
+heap_80097798_12864	940	4:u	lang_table	str_3ac	u32	medium	pointer at +0x3AC passed to text_draw
+heap_80097798_12864	944	4:u	lang_table	str_3b0	u32	medium	pointer at +0x3B0 passed to text_draw
