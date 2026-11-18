@@ -141,3 +141,7 @@ array snd_sin_table 0x8002CC54 s16 1024
 #   the pitch ratio table of sndGetPitch: 128 f32 ratios for a note above the reference (0x8002C640) followed by 257 for a note below it
 #   (0x8002C840); the offset is note - reference, up to 255, so the first table is read into the second: one array of 385
 array snd_pitch_ratio 0x8002C640 f32 385
+#   the first two of the eight words snd_set_hooks (0x80038000) copies to the sound engine's host interface; the other six are hw.frame_callback_install_fn ..
+#   hw.free_fn from 0x80038008 (code addresses, kept as values: a proposal for function pointers when the callers are converted)
+global snd_hook_0 0x80038000 u32
+global snd_hook_1 0x80038004 u32

@@ -7,31 +7,30 @@
  * ROM: 0x80014F14 (108 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
+#include "musyx_native.h"
 
-void pp_snd_group_insert_macros(u32 ids, u32 resources);
+void pp_snd_group_insert_macros(const u8 *ids, const u8 *resources);
 
-void pp_snd_group_insert_macros(u32 ids, u32 resources)
+void pp_snd_group_insert_macros(const u8 *ids, const u8 *resources)
 {
-    {
-        u16 id;
-        u32 entry;
-        while ((id = pp_ld_u16(ids)) != 65535)
-            {
-                entry = snd_pool_find_macro(id, resources);
-                if (entry != 0)
-                    {
-                        dataInsertMacro(pp_ld_u16(ids), entry + 8 * 1u);
-                    }
-                ({ u32 _o = ids; ids += 2u; ids; });
-            }
+    u16 id;
+    const u8 *entry;
+    while ((id = mxr_be16(ids)) != 65535) {
+        entry = (const u8 *)mxr_from(snd_pool_find_macro(id, nat_map_n64(resources)));
+        if (entry != NULL) {
+            dataInsertMacro(id, nat_map_n64(entry + 8));
+        }
+        ids += 2;
     }
 }
 
 PPRet pp_thunk_snd_group_insert_macros(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_snd_group_insert_macros(a[0].v.i, a[1].v.i);
+    pp_snd_group_insert_macros(mxr_ptr(a[0].v.i), mxr_ptr(a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_snd_group_insert_macros = { "snd_group_insert_macros", 0x80014F14u, "ii", 'v', 32, pp_thunk_snd_group_insert_macros, 'g' };

@@ -8,30 +8,29 @@
  * ROM: 0x80014E1C (72 bytes)
  */
 #include "pp_rt.h"
-#include "records.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "rom_calls.h"
+#include "musyx_native.h"
 
-u32 pp_snd_pool_find(u16 id, u32 entry);
+const u8 *pp_snd_pool_find(u16 id, const u8 *entry);
 
-u32 pp_snd_pool_find(u16 id, u32 entry)
+const u8 *pp_snd_pool_find(u16 id, const u8 *entry)
 {
-    {
-        u32 offset;
-        while ((offset = pp_ld_u32(entry + 0 /*RelativeEntry.next_offset*/)) != 4294967295u)
-            {
-                if (LDR(heap_80097798_12544, entry, id) == id)
-                    {
-                        return entry;
-                    }
-                entry = entry + offset * 1u;
-            }
-        return 0;
+    u32 offset;
+    while ((offset = mxr_be32(entry)) != 4294967295u) {
+        if (mxr_be16(entry + 4) == id) {
+            return entry;
+        }
+        entry = entry + offset;
     }
+    return NULL;
 }
 
 PPRet pp_thunk_snd_pool_find(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_snd_pool_find((u16)a[0].v.i, a[1].v.i);
+    r.i = nat_map_n64(pp_snd_pool_find((u16)a[0].v.i, mxr_ptr(a[1].v.i)));
     return r;
 }
 const PPPortInfo pp_info_snd_pool_find = { "snd_pool_find", 0x80014E1Cu, "ii", 'i', 32, pp_thunk_snd_pool_find, 'g' };

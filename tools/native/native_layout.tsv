@@ -343,7 +343,9 @@ root	unk_80037DAB		0x80037DAB	0	1	1	1	be	u8				6
 root	pfsbuf		0x80037F60	0	1	60	1	be	struct	pfsbuf_t			
 root	unk_80037F9C		0x80037F9C	0	4	1	4	be	u32				4
 root	unk_80037FA0		0x80037FA0	0	1	1	1	be	u8				8
-root	arr_80037FA8		0x80037FA8	0	12	8	12	be	struct	arr_80037FA8_t			
+root	arr_80037FA8		0x80037FA8	0	12	7	12	be	struct	arr_80037FA8_t			
+root	snd_hook_0		0x80038000	0	4	1	4	be	u32				1000000
+root	snd_hook_1		0x80038004	0	4	1	4	be	u32				1000000
 root	hw		0x80038008	0	860	1	860	be	struct	hw_t			
 root	nrec		0x80038028	0	2	1	2	be	u16				14
 root	recs		0x8003802C	0	4	1	4	be	ptr				10

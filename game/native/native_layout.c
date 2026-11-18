@@ -345,7 +345,9 @@ u8 unk_80037DAB;
 pfsbuf_t pfsbuf[60];
 u32 unk_80037F9C;
 u8 unk_80037FA0;
-arr_80037FA8_t arr_80037FA8[8];
+arr_80037FA8_t arr_80037FA8[7];
+u32 snd_hook_0;
+u32 snd_hook_1;
 hw_t hw;
 u16 nrec;
 void *recs;
@@ -438435,7 +438437,9 @@ const NatRoot nat_roots[] = {
     { "pfsbuf", (void *)pfsbuf, 0x80037F60u, 60, 1, sizeof(pfsbuf_t), 31, 0, 0 },
     { "unk_80037F9C", (void *)&unk_80037F9C, 0x80037F9Cu, 1, 4, 4, -1, 5, 4 },
     { "unk_80037FA0", (void *)&unk_80037FA0, 0x80037FA0u, 1, 1, 1, -1, 1, 1 },
-    { "arr_80037FA8", (void *)arr_80037FA8, 0x80037FA8u, 8, 12, sizeof(arr_80037FA8_t), 32, 0, 0 },
+    { "arr_80037FA8", (void *)arr_80037FA8, 0x80037FA8u, 7, 12, sizeof(arr_80037FA8_t), 32, 0, 0 },
+    { "snd_hook_0", (void *)&snd_hook_0, 0x80038000u, 1, 4, 4, -1, 5, 4 },
+    { "snd_hook_1", (void *)&snd_hook_1, 0x80038004u, 1, 4, 4, -1, 5, 4 },
     { "hw", (void *)&hw, 0x80038008u, 1, 860, sizeof(hw_t), 10, 0, 0 },
     { "nrec", (void *)&nrec, 0x80038028u, 1, 2, 2, -1, 3, 2 },
     { "recs", (void *)&recs, 0x8003802Cu, 1, 4, sizeof(void *), -1, 10, 4 },
@@ -453973,7 +453977,7 @@ const NatRoot nat_roots[] = {
     { "unk_807E0248", (void *)&unk_807E0248, 0x807E0248u, 1, 4, 4, -1, 8, 4 },
     { "unk_807E0274", (void *)&unk_807E0274, 0x807E0274u, 1, 4, 4, -1, 8, 4 },
 };
-const unsigned nat_nroots = 15880;
+const unsigned nat_nroots = 15882;
 const NatHeapType nat_heap_types[] = {
     { 160, 2384 },
     { 192, 2359 },
