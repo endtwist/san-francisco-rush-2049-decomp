@@ -61,7 +61,7 @@ void nl_verify_load(const NlVerifyIn *in, NlVerifyOut *out)
     out->dl_problems = nl_res_dl_problems(r);
 
     u8 *buf = (u8 *)calloc(1, (size_t)fs + 16);
-    size_t n = nl_res_serialize(r, buf, (size_t)fs);
+    size_t n = nl_res_serialize_loaded(r, buf, (size_t)fs);
     const u8 *ram = pp_p(in->base, (u32)fs);
     int ok = 1;
     if (n != (size_t)fs) {

@@ -361,8 +361,9 @@ const NlModel *nl_objs_find_model(const NlObjs *o, const char *name)
 }
 
 /* ---- serialize ----------------------------------------------------------------------------------- */
-static size_t objs_serialize(const NlRes *r, u8 *out, size_t cap)
+static size_t objs_serialize(const NlRes *r, u8 *out, size_t cap, int final)
 {
+    (void)final;
     const NlObjs *o = (const NlObjs *)r->data;
     u32 base = r->p.base;
     if (cap < r->size)

@@ -28,6 +28,65 @@ static const PPPortInfo *g_real;
 
 typedef struct { u32 slot, id, f3, f5, base, size, flags, mirror, nhum, hhigh; } Pre;
 
+/* ---- drift: what the game changes in a loaded block after the loader is done ------------------------ */
+typedef struct { int live; u32 id, slot, base, size; u8 *snap; } Trk;
+static Trk g_trk[128];
+static const char *g_session;
+
+static u32 slot_base(u32 slot, u32 *id)
+{
+    u32 r = SLOT0 + slot * 20u;
+    u32 d = pp_ld_u32(r + 12);
+    *id = pp_ld_u8(r + 6);
+    if (!d) return 0;
+    return pp_ld_s8(r + 5) ? pp_ld_u32(d) : d;
+}
+static void track_add(const Pre *p, u32 fsize)
+{
+    for (int i = 0; i < 128; i++)
+        if (g_trk[i].live && g_trk[i].slot == p->slot) { free(g_trk[i].snap); g_trk[i].live = 0; }
+    for (int i = 0; i < 128; i++)
+        if (!g_trk[i].live) {
+            g_trk[i].live = 1; g_trk[i].id = p->id; g_trk[i].slot = p->slot; g_trk[i].base = p->base; g_trk[i].size = fsize;
+            g_trk[i].snap = (u8 *)malloc(fsize);
+            memcpy(g_trk[i].snap, pp_p(p->base, fsize), fsize);
+            return;
+        }
+}
+static void drift_check(void)
+{
+    for (int i = 0; i < 128; i++) {
+        Trk *t = &g_trk[i];
+        if (!t->live) continue;
+        u32 id, b = slot_base(t->slot, &id);
+        if (b == 0 || id != t->id) { free(t->snap); t->live = 0; continue; }
+        if (b != t->base) {
+            fprintf(g_log, "NLMOVE %s %u slot=%u 0x%08X -> 0x%08X\n", g_session, t->id, t->slot, t->base, b);
+            t->base = b; memcpy(t->snap, pp_p(b, t->size), t->size); continue;
+        }
+        const u8 *ram = pp_p(t->base, t->size);
+        if (memcmp(ram, t->snap, t->size) == 0) continue;
+        char buf[400]; int n = 0; u32 total = 0, nr = 0;
+        for (u32 k = 0; k < t->size; ) {
+            if (ram[k] == t->snap[k]) { k++; continue; }
+            u32 s = k, last = k;
+            while (k < t->size && (ram[k] != t->snap[k] || k - last < 8)) { if (ram[k] != t->snap[k]) last = k; k++; }
+            u32 len = last - s + 1; total += len; nr++;
+            if (nr <= 8) n += snprintf(buf + n, sizeof buf - n, " +0x%X(%u)", s, len);
+            if (getenv("NL_DRIFT_BYTES") && nr <= 4) {
+                fprintf(g_log, "NLDRIFTBYTES %u +0x%X old", t->id, s);
+                for (u32 q = 0; q < len && q < 32; q++) fprintf(g_log, " %02X", t->snap[s + q]);
+                fprintf(g_log, " new");
+                for (u32 q = 0; q < len && q < 32; q++) fprintf(g_log, " %02X", ram[s + q]);
+                fprintf(g_log, "\n");
+            }
+        }
+        fprintf(g_log, "NLDRIFT %s %u slot=%u 0x%08X bytes=%u ranges=%u%s\n", g_session, t->id, t->slot, t->base, total, nr, buf);
+        fflush(g_log);
+        memcpy(t->snap, ram, t->size);
+    }
+}
+
 static void pre_capture(u32 slot, Pre *p)
 {
     u32 r = SLOT0 + slot * 20u;
@@ -64,13 +123,16 @@ static PPRet cap_res_load(const PPArg *a)
             pre.base, out.file_size, pre.f3, pre.f5, pre.flags, pre.mirror != 0, out.format[0] ? out.format : "-",
             out.ok ? "OK" : "FAIL", out.detail);
     fflush(g_log);
+    if (out.file_size) track_add(&pre, out.file_size);
     return r;
 }
 static const PPPortInfo g_info = { "res_load", RES_LOAD, "i", 'v', 32, cap_res_load, 'h' };
 
 static void reach(const PPPortInfo *p)
 {
+    static unsigned cnt;
     (void)p;
+    if (g_installed && (++cnt & 0x3FF) == 0) drift_check();
     if (g_installed) return;
     g_installed = 1;
     g_real = pp_lookup_generated(RES_LOAD);
@@ -84,4 +146,5 @@ __attribute__((constructor)) static void cap_init(void)
     g_log = lp ? fopen(lp, "w") : stderr;
     if (!g_log) g_log = stderr;
     pp_port_reach_hook = reach;
+    g_session = getenv("NL_SESSION") ? getenv("NL_SESSION") : "run";
 }

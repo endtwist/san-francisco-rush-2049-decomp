@@ -110,6 +110,7 @@ typedef struct NlLoadParams {
     u32 flags;       /* relocation mask: 2 / 4 for 1 / 2 human players, 16 / 8 for high / low detail option */
     int mirror;      /* mirror mode: triangle winding is flipped at load */
     int first;       /* first load (not a relocation after a heap move) */
+    u32 sample_pool_rom;   /* cartridge offset of the sample pool (audio_init: 0x39B40); 0 = that value */
 } NlLoadParams;
 
 typedef struct NlRes NlRes;
@@ -127,6 +128,9 @@ size_t        nl_res_file_size(const NlRes *r);
  * back, converting every pointer to its N64 address. Returns the byte count, 0 on a too-small buffer.
  */
 size_t        nl_res_serialize(const NlRes *r, u8 *out, size_t cap);
+/* The same resource as it is right after the game's res_load, before any second-stage loader (lang_text_parse,
+ * the venue loader, road_data_load, audio_init) turned file offsets into addresses. */
+size_t        nl_res_serialize_loaded(const NlRes *r, u8 *out, size_t cap);
 
 /* What the original loader stores in the per-slot tables (OBHD 0x801161F4, TXHD 0x80151AE8, PLHD 0x80138670,
  * the level PTHD pair 0x801392D0/D4): the chunk's N64 address and its count. All zero for formats without. */

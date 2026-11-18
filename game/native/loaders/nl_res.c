@@ -47,8 +47,9 @@ static int blob_load(NlRes *r, const u8 *file, size_t size, const char **err)
     nl_map_add(&r->map, r->p.base, (u32)size, r->blob, "blob");
     return 0;
 }
-static size_t blob_serialize(const NlRes *r, u8 *out, size_t cap)
+static size_t blob_serialize(const NlRes *r, u8 *out, size_t cap, int final)
 {
+    (void)final;
     if (cap < r->size)
         return 0;
     memcpy(out, r->blob, r->size);
@@ -57,13 +58,21 @@ static size_t blob_serialize(const NlRes *r, u8 *out, size_t cap)
 static void blob_release(NlRes *r) { (void)r; }
 const NlFmtOps nl_ops_blob = { NL_FMT_NONE, "blob", blob_load, blob_serialize, blob_release };
 
-extern const NlFmtOps nl_ops_strings, nl_ops_fontmetrics, nl_ops_placement, nl_ops_road, nl_ops_route, nl_ops_musyx,
-    nl_ops_song, nl_ops_samples;
+extern const NlFmtOps nl_ops_strings, nl_ops_fontmetrics, nl_ops_placement, nl_ops_road, nl_ops_route, nl_ops_song,
+    nl_ops_samples, nl_ops_proj, nl_ops_pool, nl_ops_sdir;
 
-static const NlFmtOps *ops_for(NlFormat f)
+static const NlFmtOps *ops_for(NlFormat f, int id)
 {
     switch (f) {
     case NL_FMT_OBJS: return &nl_ops_objs;
+    case NL_FMT_STRINGS: return &nl_ops_strings;
+    case NL_FMT_FONT_METRICS: return &nl_ops_fontmetrics;
+    case NL_FMT_PLACEMENT: return &nl_ops_placement;
+    case NL_FMT_ROAD: return &nl_ops_road;
+    case NL_FMT_ROUTE: return &nl_ops_route;
+    case NL_FMT_MUSYX_POOL: return id == 6 ? &nl_ops_proj : id == 7 ? &nl_ops_pool : &nl_ops_sdir;
+    case NL_FMT_SONG: return &nl_ops_song;
+    case NL_FMT_SAMPLES: return &nl_ops_samples;
     default: return &nl_ops_blob;
     }
 }
@@ -83,7 +92,7 @@ NlRes *nl_res_load(int res_id, const u8 *file, size_t size, const NlLoadParams *
     r = (NlRes *)nl_alloc(sizeof *r);
     r->id = res_id;
     r->p = *p;
-    r->ops = ops_for(f);
+    r->ops = ops_for(f, res_id);
     nl_map_init(&r->map);
     if (r->ops->load(r, file, size, err) != 0) {
         if (!*err)
@@ -100,6 +109,7 @@ void nl_res_free(NlRes *r)
         return;
     if (r->ops && r->ops->release)
         r->ops->release(r);
+    nl_arrs_release(r);
     free(r->blob);
     nl_map_free(&r->map);
     free(r);
@@ -112,7 +122,12 @@ size_t nl_res_file_size(const NlRes *r) { return r->size; }
 
 size_t nl_res_serialize(const NlRes *r, u8 *out, size_t cap)
 {
-    return r->ops->serialize(r, out, cap);
+    return r->ops->serialize(r, out, cap, 1);
+}
+
+size_t nl_res_serialize_loaded(const NlRes *r, u8 *out, size_t cap)
+{
+    return r->ops->serialize(r, out, cap, 0);
 }
 
 void nl_res_coverage(const NlRes *r, NlCoverage *c)
