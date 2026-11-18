@@ -1,0 +1,206 @@
+key	struct_path	name	type	confidence	evidence
+0x803BAD80+0x0	fe_ovl.players[i]	choose_row	s32	high	cursor row 0..13 of the choose sub-state; fe_players_choose rowp, fe_players_setup sets 3 (boot_players.c)
+0x803BADBC+0x0	fe_ovl.players[i]	pad_index	s8	high	pad byte q of player p (record byte +1 copy); fe_players_rows/choose/name index the pad tables with it
+0x803BADC8+0x0	fe_ovl.players[i]	car_row	s8	high	row r 0..13 of sub-state 4 (fe_players_car); rows 3..10 are the pad's car objects
+0x803BAC80+0x0	fe_ovl.players[i]	car_object	u32	high	car object chosen/walked by the player (fe_players_choose selection, fe_players_car chosen object word)
+0x803BAC98+0x0	fe_ovl.players[i]	name	u8	high	13-byte profile name entry per player; zeroed by fe_players_enter k 3, edited by fe_players_name, drawn by fe_players_draw
+0x803BACD0+0x0	fe_ovl.players[i]	key_cursor	s16	high	cursor on the 6 x 9 key grid 0..53 or END/DEL/SPACE (-1/-2/-3) in fe_players_name
+0x803BACD8+0x0	fe_ovl.players[i]	name_length	s16	high	number of characters of the name in entry; DEL removes the last (fe_players_name)
+0x803BAC20+0x0	fe_ovl.pads[i]	slot_status	s32	high	per-pad slot status: -4 no pad, -1/-2/-3 errors, else number of listed car objects (fe_players_pads)
+0x803BAC68+0x0	fe_ovl.pads[i]	busy	u32	high	per-pad busy word: 0 without a pad/with an error (fe_players_pads)
+0x803BADB8+0x0	fe_ovl.players[i]	changed	s8	medium	byte cleared at each cursor step, toggled by left/right on car rows; activates the car on B (fe_players_choose); scenarios.inc calls it pready
+0x803BACE0+0x0	fe_ovl.players[i]	substate	u32	high	players-screen sub-state per player (jump table 0x803B94EC, 7 cases) set by fe_players_enter
+0x803BADCC+0x0	fe_ovl.players[i]	name_pending	s8	high	a car name is pending a YES/NO answer in sub-state 4 (fe_players_car)
+0x803BADD0+0x0	fe_ovl.players[i]	answer_yes	u8	medium	YES/NO answer of the pending name prompt; toggled by left/right, NO on a new prompt (fe_players_car)
+0x803BADD4+0x0	fe_ovl.players[i]	dialog_open	s8	medium	dialog open flag of sub-state 4; B/A close it first (fe_players_car)
+0x803BADC0+0x0	fe_ovl.players[i]	pad_status	s8	high	low byte of the pad's slot status (signed), set by fe_players_rows
+0x803BAD78+0x0	fe_ovl.players[i]	visible_count	u8	high	number of nonzero row-visible flags of the player (fe_players_rows)
+0x803BA888+0x0	fe_ovl.players[i]	redraw	u32	high	per-player redraw flag set by fe_players_enter/entry, steps of fe_players_car
+0x803BA868+0x0	fe_ovl.players[i]	entry_built	u32	medium	set to 1 when the player's 3D entry is built (fe_players_entry), cleared in fe_players_leave
+0x803BAC08+0x0	fe_ovl.players[i]	ui_element	u32	high	UI element created per player in fe_players_setup, freed in fe_players_leave
+0x803B9FC0+0x0	fe_ovl.car_select[i]	box_handle	u32	high	UI box handle per player moved by ui_box_move in car select (fe_car_screen player_input)
+0x803B9FD0+0x0	fe_ovl.car_select[i]	car	s8	high	car index of player p (written from car_list[car_list_index]; stored in the race-entry record at confirm)
+0x803B9FD4+0x0	fe_ovl.car_select[i]	car_list_index	s8	high	index into the player's car_list; left/right on row kind 0 wraps it over car_count until the car is unlocked
+0x803B9FD8+0x0	fe_ovl.car_select[i]	car_list	s8	high	13 car ids per player (stride 13) offered in car select; indexed by car_list_index
+0x803BA018+0x0	fe_ovl.car_select[i]	shown_car	s16	medium	car whose model is currently shown per player, -1 none (player_input shown:, fe_car_ghosts)
+0x803BA01A+0x0	fe_ovl.car_select[i]	shown_car	s16	medium	same array as 0x803BA018 (elements 1..3 reset to -1 by fe_car_slots_reset)
+0x803BA020+0x0	fe_ovl.car_select[i]	car_count	s16	high	length of the player's car_list; the car index wraps over it (player_input)
+0x803BA028+0x0	fe_ovl.car_select[i]	confirmed	s8	high	player confirmed (A/B) in car select; fe_car_screen waits for all
+0x803BA048+0x0	fe_ovl.car_select[i]	input_armed	s8	medium	1 once the row window is set; 0 plays the 'not allowed' sound on left/right (player_input)
+0x803BA050+0x0	fe_ovl.car_select[i]	row_count	s32	high	number of option rows of the player; cursor wraps over it (player_input)
+0x803BA060+0x0	fe_ovl.car_select[i]	row_kind	u32	high	row kinds 0..18 per option row, 0x4C bytes per player; selects the jump-table case (player_input)
+0x803BA190+0x0	fe_ovl.car_select[i]	stat_factor	f32	high	four stat-bar factors per player (16 bytes); fe_car_stat_factors writes, fe_cd_bars multiplies
+0x803BA1D0+0x0	fe_ovl.car_select[i]	part_sound	u32	medium	sound handle of the part sound previewed by an option row; freed and replaced on each change (player_input case 9)
+0x803BA200+0x0	fe_ovl.car_select[i]	camera_step	f32	medium	easing step of the camera height toward its target (fe10_carfns1.c 584)
+0x803BA210+0x0	fe_ovl.car_select[i]	row_y_step	f32	medium	easing step of the option row y toward its slot (fe10_carfns1.c 640)
+0x803B28B0+0x0	fe_ovl.car_select[i]	part_texture	s16	high	option row 15 value 0..10 passed to car_part_texture_set(car, p, v) (player_input)
+0x803B28B8+0x0	fe_ovl.car_select[i]	cursor_row	u32	high	cursor row of the player in the option list (ROW(p) in fe10_car.c)
+0x803BA038+0x0	fe_ovl.car_select[i]	top_row	u32	high	first visible row of the option window (TOP(p)); fe_car_setup sets 1
+0x803BA030	fe_ovl.car_select	confirm_frames	u32	high	frame counter, cleared at each confirm/leave; the race starts once all confirmed and >= 10 (fe_car_frame)
+0x803BA02C	fe_ovl.car_select	all_confirmed	s8	high	1 when every player has confirmed (fe_car_frame); fe_car_setup clears
+0x80110638	audio_options	selected_row	s32	high	selected row 0..3, wrapped by audio_options_input, opened by audio_options_anim, coloured by audio_options_draw
+0x80110640	audio_options	song	s32	high	song number 0..13 of row 2; also stored in 0x80110644 and option byte 14 (audio_options_input header)
+0x80110644	audio_options	current_song	s32	medium	copy of the song number written by audio_options_input when row 2 changes (header: also stored in 0x80110644)
+0x801105B4	audio_options	rows_built	s32	high	0 until audio_options_setup built the rows (sets 1); audio_options_anim returns while 0; audio_options_draw tests it
+0x80110648	audio_options	title_box	s32	high	UI box of the title: audio_options_title_box_set moves or creates it, audio_options_exit clears
+0x8011064C	audio_options	controller_flag	s8	high	1 when the current pad is disconnected: selects the title string (audio_options_title_box_set, audio_options_draw)
+0x80110634	audio_options	boxes_created	s8	high	first-call flag of audio_options_boxes_create_once; cleared by audio_options_exit
+0x801105BC	audio_options	speed_scale	f32	high	selector speed scale: eases at 180 to 540 times it (audio_options_anim)
+0x801104BC	audio_options.selector	angle	f32	high	record 8 (0x801102B4 + 0x200) +8: selector angle advancing 2 pi per second (audio_options_anim)
+0x801104E4	audio_options.selector	x	f32	high	record 8 +0x30: x = -160 (audio_options_anim)
+0x801104E8	audio_options.selector	y	f32	high	record 8 +0x34: y = selected row y * 225 / 300 (audio_options_anim)
+0x801104EC	audio_options.selector	z	f32	high	record 8 +0x38: z = 225 (audio_options_anim)
+0x801102B4+0x108	audio_options.records[i]	angle	f32	high	row record twin +8: angle copied from its row (audio_options_anim)
+0x801102B4+0x130	audio_options.records[i]	x	f32	high	record +0x30 position x (audio_options_anim)
+0x801102B4+0x134	audio_options.records[i]	y	f32	high	record +0x34 position y (audio_options_anim)
+0x801102B4+0x138	audio_options.records[i]	z	f32	high	record +0x38 position z (audio_options_anim)
+0x801102B4+0x104	audio_options.records[i]	handle	s32	high	record +4: scene node handle shown/hidden by audio_options_anim; freed by audio_options_exit
+0x8011AD44	video_options	selected_row	s32	high	selected row moved by 0x400/0x800 (video_options_screen), tested by video_options_draw
+0x8011AD4C	video_options	y_offset	s32	high	row 0 value -32..32; stored in option byte 20 and passed as y to update_viewport (video_options_screen)
+0x8011AD50	video_options	x_offset	s32	high	row 1 value -32..32; stored in option byte 19 and passed as x to update_viewport (video_options_screen)
+0x8011AC98	video_options	snap_rows	s32	medium	1 puts the row models at their place at once; cleared at the end of video_options_draw
+0x8011AC94	video_options	rows_built	s32	high	screen drawn only while non-zero (video_options_draw); cleared by video_options_exit
+0x8011AD30	video_options	open	s8	high	screen is open (video_options_exit, video_options_screen)
+0x8011AD3C	video_options	leave_code	s32	high	set to 2 to leave the screen (video_options_screen); code 16 leaves to state 16
+0x8011AD68	video_options	title_box	u32	high	title UI box (video_options_title_box_set); cleared by video_options_exit
+0x8011AC9C	video_options	speed_scale	f32	high	selector speed scale (video_options_draw: 180 to 540 times it)
+0x80152678	video_options	selector_step	f32	medium	easing step of the selector height (video_options_draw)
+0x8011AB9C	video_options.selector	angle	f32	high	selector record +8 angle, 2 pi per second (video_options_draw)
+0x8011ABC4	video_options.selector	x	f32	high	selector record +0x30 (video_options_draw)
+0x8011ABC8	video_options.selector	y	f32	high	selector record +0x34 height at the selected row (video_options_draw)
+0x8011ABCC	video_options.selector	z	f32	high	selector record +0x38 (video_options_draw)
+0x8011A994+0x108	video_options.records[i]	angle	f32	high	row record +8 angle toward pi for the selected row (video_options_draw)
+0x8011A994+0x104	video_options.records[i]	handle	s32	high	row record +4 scene node handle shown/hidden (video_options_draw); reset to -1 by video_options_exit
+0x8011A994+0x130	video_options.records[i]	x	f32	high	row record +0x30 position (video_options_draw)
+0x8011A994+0x134	video_options.records[i]	y	f32	high	row record +0x34 position, eased toward the stacked place (video_options_draw)
+0x8011A994+0x138	video_options.records[i]	z	f32	high	row record +0x38 position (video_options_draw)
+0x80146114	options	music_volume	s8	high	option byte 12: audio row 1, 0..10; results_flow_update uses it/10 as music blend; text "%d" in audio_options_slide_draw
+0x80146116	options	song	s8	high	option byte 14: song number 0..13 chosen on audio row 2; results_flow_update tests < 13
+0x8014611B	options	screen_x_offset	s8	high	option byte 19 = video row 1 value, first argument (x) of update_viewport
+0x8014611C	options	screen_y_offset	s8	high	option byte 20 = video row 0 value, second argument (y) of update_viewport
+0x80146120	options	diff	s8	medium	option 24 (track-select row 18, 0..5): init_state_begin copies it to 0x80152030 diff
+0x80146123	options	track_variant	s8	medium	option 27 (track-select row, flipped): init_state_begin copies it to 0x80152570 which shifts the track/commit indices by 6 and 19
+0x80146124	options	mirror_mode	s8	high	option 28 (0..2): init_state_begin sets mirror flag 0x80140A04 when > 0 and 0x8013F1D9 when >= 2; fe_track_frame tests it
+0x80146127	options	elimination_rule	s8	high	option 31: init_state_begin copies it to 0x80142760 elimination_rule (modes 0)
+0x80146128	options	stunt_win_type	s8	high	option 32 (0..2): init_state_begin copies it to 0x801407BC win_type (stunt); track-select row 3 strings
+0x8014612A	options	stunt_score_limit	s8	high	option 34 (row 5, %d, default 0x45): init_state_begin copies it to 0x80140A00 score_limit
+0x8014612B	options	stunt_time_limit_minutes	s8	high	option 35 (row 6, %d, default 5): init_state_begin copies it to 0x80140804 time_limit_minutes
+0x8014612D	options	battle_win_type	s8	high	option 37 (row 8, 0/1): init_state_begin copies it to 0x80140B08 win_type (battle)
+0x8014612E	options	battle_kill_limit	s8	high	option 38 (row 9, steps of 5, 5..50, default 10): init_state_begin copies it to 0x80142510 kill_limit
+0x8014612F	options	battle_time_limit_minutes	s8	high	option 39 (row 10, %d, default 8): init_state_begin copies it to 0x80140BD8 time_limit_minutes
+0x803BA8B0+0x0	fe_ovl.track_select[i]	row_kind	s16	high	row kinds 0..20 of the offered rows (appended by fe_track_setup/fe_track_frame when fe_track_row_ok accepts); KIND(r) in fe10_track.c
+0x803B7CD8	fe_ovl.track_select	vertex_rows	s32	high	number n of vertex rows of the track model (fe_track_venue_load copies 64n+64 bytes, fe_track_venue_draw loops j < n)
+0x803B7CE0	fe_ovl.track_select	phase	f32	high	phase of the lit vertex row, += frame time / 5 modulo 1 (fe_track_venue_draw); fe_track_setup clears
+0x803B8288	fe_ovl.track_select	venue_sound	u32	high	venue sound handle created by fe_track_venue_load, stopped by fe_track_snd_stop
+0x803B828C	fe_ovl.track_select	venue_sound_2	u32	high	second venue sound (row 14 offered) created by fe_track_venue_load; fe_track_light fills its colour; stopped by fe_track_snd_stop
+0x803B8284	fe_ovl.track_select	name_object	s32	high	venue name text object released by fe_track_snd_release and fe_track_venue_anim, created by fe_track_venue_load
+0x803B8350	fe_ovl.track_select	spin	f32	high	venue model spin angle, += frame time * k / 10 modulo (fe_track_venue_anim)
+0x803BAC78	fe_ovl.track_select	shown_venue	u32	high	venue copy currently loaded; fe_track_venue_load sets it, -1 at set-up; fe_track_venue_anim compares it with target_venue
+0x803BAC90	fe_ovl.track_select	target_venue	u32	high	venue selected on the screen; fe_track_screen sets it when the venue changes, fe_track_venue_anim reloads while it differs from shown_venue
+0x803BAAE0	fe_ovl.track_select	models_built	s8	high	1 once the venue models exist (fe_track_venue_models), tested by fe_track_venue_draw, cleared by fe_track_leave
+0x803B7CD0	fe_ovl.track_select	blit	u32	high	screen blit created by fe_track_setup (NewMultiBlit), removed by fe_track_leave
+0x803B7CD4	fe_ovl.track_select	set_up	u8	high	1 after fe_track_setup ran; fe_track_screen calls the set-up while 0; fe_track_leave clears
+0x803B7718	fe_ovl.track_select	snap_rows	u32	high	1 places the row list without easing (fe_track_rows 'unless snapping 0x803B7718')
+0x803B771C	fe_ovl.track_select	row_scale	f32	high	screen scale applied to the row pitch (fe_track_rows, fe_td_text)
+0x803B7720	fe_ovl.track_select	row_pitch	f32	high	row pitch times row_scale (fe_track_rows, fe_td_text)
+0x803BA85C	fe_ovl.track_select	list_speed	f32	high	speed of the row list following the cursor: 60/10 x distance clamped 180..540 x scale (fe_track_rows)
+0x803BA87C	fe_ovl.track_select	row_speed	f32	high	speed of a row's y following its slot; 0 when nothing moves (fe_track_rows)
+0x803B8290	fe_ovl.track_select	sky_angle	f32	high	sky angle turned by 30 x dt, direction by mirror/reverse flags (fe_track_frame)
+0x803B7CE4+0x0	fe_ovl.track_venues[i]	handle	s32	high	venue model record (stride 0x48, 20 records) object handle, -1 none (fe_track_venue_draw)
+0x803B7CE4+0xC	fe_ovl.track_venues[i]	angle	f32	high	record angle (mat3_turn_z(-angle)) in fe_track_venue_draw; blended in fe_track_venue_anim
+0x803B7CE4+0x10	fe_ovl.track_venues[i]	scale	f32	high	record scale (mat3_scale) in fe_track_venue_draw; blended with +0x14 in fe_track_venue_anim
+0x803B7CE4+0x14	fe_ovl.track_venues[i]	scale_target	f32	medium	record scale the venue blends toward when selected (fe_track_venue_anim, fe_track_venue_models)
+0x803B7CE4+0x3C	fe_ovl.track_venues[i]	pos_x	f32	high	record position x = 0x803B8388 + offset x (fe_track_venue_draw)
+0x803B7CE4+0x40	fe_ovl.track_venues[i]	pos_y	f32	high	record position y = 0x803B838C + offset y (fe_track_venue_draw)
+0x803B7CE4+0x44	fe_ovl.track_venues[i]	pos_z	f32	high	record position z = 0x803B8390 (fe_track_venue_draw)
+0x803B6B14+0x4	fe_ovl.track_rows[i]	handle	u32	high	row record (0x40 bytes, 21 rows, ROWREC) scene object handle shown/hidden by fe_track_rows
+0x803B6B14+0x8	fe_ovl.track_rows[i]	highlight	f32	high	row highlight easing to 0x803B92F0 on the cursor row, else 0 (fe_track_rows)
+0x803B6B14+0x34	fe_ovl.track_rows[i]	y	f32	high	row position y following its slot (fe_track_rows)
+0x803B6B14+0x38	fe_ovl.track_rows[i]	z	f32	medium	row position z (fe_track_rows, fe_td_text reads +0x38)
+0x803B6B14+0x3C	fe_ovl.track_rows[i]	alpha	u8	high	row alpha byte tested by fe_td_text before drawing the label
+0x803BA918+0x0	fe_ovl.track_carousel[i]	venue	s8	high	venue of the carousel record (0x18 bytes, 19 venues), set by fe_track_setup
+0x803BA918+0x4	fe_ovl.track_carousel[i]	x_home	f32	medium	x the record slides toward: +4 and +0x10 slide by (+0x10 - +4) / 10 x 30 dt (fe_track_frame)
+0x803BA918+0x8	fe_ovl.track_carousel[i]	y	f32	medium	y = -5.0 at set-up (fe_track_setup)
+0x803BA918+0xC	fe_ovl.track_carousel[i]	z	f32	medium	z = 0 at set-up (fe_track_setup)
+0x803BA918+0x10	fe_ovl.track_carousel[i]	x	f32	high	carousel x: 0 for the selection, else +100 steps; moved by 100 on a slot change (fe_track_setup, fe_track_frame)
+0x803BA918+0x14	fe_ovl.track_carousel[i]	slot	u8	high	slot = (index - selected venue index) mod count (fe_track_frame, fe_track_setup)
+0x803B470C+0x8	fe_ovl.players_block[i].rows[j]	highlight	f32	high	row record +8 highlight of the player's panel; the cursor row rises to its maximum (fe_players_draw)
+0x803B470C+0x34	fe_ovl.players_block[i].rows[j]	y	f32	high	row record +0x34 position y, laid out down the list (fe_players_draw)
+0x803B470C+0x30	fe_ovl.players_block[i].rows[j]	x	f32	high	row record +0x30 position x (fe_players_entry)
+0x803B470C+0x38	fe_ovl.players_block[i].rows[j]	z	f32	medium	row record +0x38 position z (fe_players_draw)
+0x803B470C+0x3C	fe_ovl.players_block[i].rows[j]	alpha	u8	high	row alpha: full inside the window, ramped at the edges (fe_players_draw)
+0x803B470C+0x388	fe_ovl.players_block[i].rows[14]	highlight	f32	high	record 14 +8 highlight (fe_players_draw eases 14 rows)
+0x803B470C+0x3C8	fe_ovl.players_block[i].rows[15]	highlight	f32	medium	record 15 +8 highlight (fe_players_draw)
+0x803B470C+0x448	fe_ovl.players_block[i].rows[17]	highlight	f32	medium	record 17 +8 highlight (fe_players_draw)
+0x803B470C+0x3BC	fe_ovl.players_block[i].rows[14]	alpha	u8	medium	record 14 +0x3C alpha (fe_players_draw)
+0x803B470C+0x3B0	fe_ovl.players_block[i].rows[14]	x	f32	medium	record 14 +0x30 position x (fe_players_entry)
+0x803B470C+0x3B4	fe_ovl.players_block[i].rows[14]	y	f32	medium	record 14 +0x34 position y (fe_players_entry)
+0x803B470C+0x3B8	fe_ovl.players_block[i].rows[14]	z	f32	medium	record 14 +0x38 position z (fe_players_entry)
+0x803B470C+0x3F0	fe_ovl.players_block[i].rows[15]	x	f32	medium	record 15 +0x30 position x (fe_players_entry)
+0x803B470C+0x3F4	fe_ovl.players_block[i].rows[15]	y	f32	medium	record 15 +0x34 position y (fe_players_entry)
+0x803B470C+0x3F8	fe_ovl.players_block[i].rows[15]	z	f32	medium	record 15 +0x38 position z (fe_players_entry)
+0x803B470C+0x3FC	fe_ovl.players_block[i].rows[15]	alpha	u8	medium	record 15 +0x3C alpha (fe_players_entry)
+0x803B470C+0x430	fe_ovl.players_block[i].rows[16]	x	f32	high	record 16 +0x30: B+0x430 = (0, 105 or 115, 200) set by fe_players_entry
+0x803B470C+0x434	fe_ovl.players_block[i].rows[16]	y	f32	high	record 16 +0x34: y 105 (n < 2) or 115 (fe_players_entry)
+0x803B470C+0x438	fe_ovl.players_block[i].rows[16]	z	f32	high	record 16 +0x38: z = 200 (fe_players_entry)
+0x803B5D10	fe_ovl.players_layout	spacing	f32	medium	players-screen layout word 2 of 0x803B5D0C..28 (scale, spacing, offsets) set by fe_players_setup from 0x803B94E4/E8; read by fe_players_draw and menu draw
+0x803B5ED0	fe_ovl.players_screen	set_up	u8	high	set-up flag: fe_players_setup sets 1, fe_players_leave clears, fe_players_screen runs set-up while 0
+0x803B30C0+0x4	fe_ovl.cir_models[i]	handle	u32	high	circuit-screen model record (0x40 bytes, 12 records) object handle +4 (fe_cir_models/fe_cir_build create, fe_cir_leave frees)
+0x803B30C0+0x8	fe_ovl.cir_models[i]	highlight	f32	high	record +8 highlight eased by fe_cir_models, read by fe_cir_draw
+0x803B30C0+0x30	fe_ovl.cir_models[i]	x	f32	high	record +0x30 position x written by fe_cir_build/fe_cir_models
+0x803B30C0+0x34	fe_ovl.cir_models[i]	y	f32	high	record +0x34 position y written by fe_cir_build/fe_cir_models
+0x803B30C0+0x38	fe_ovl.cir_models[i]	z	f32	high	record +0x38 position z written by fe_cir_build/fe_cir_models
+0x803B30C0+0x3C	fe_ovl.cir_models[i]	alpha	u8	high	record +0x3C alpha written by fe_cir_models, tested by fe_cir_draw
+0x803B3408	fe_ovl.cir_screen	blit	u32	high	screen blit (NewMultiBlit in fe_cir_setup), removed in fe_cir_leave
+0x803B341C	fe_ovl.cir_screen	code_check_zero	u8	medium	set when the circuit code check (0x800FE080) returns 0; fe_cir_draw shows string 0x218 while this or code_check_minus1 is set
+0x803B3420	fe_ovl.cir_screen	code_check_minus1	u8	medium	set when the circuit code check returns -1; cleared with code_check_zero on the next key
+0x803B9A84	fe_ovl.cir_screen	race	s16	medium	race number copied from the circuit progress record (s8 +9) after a valid code; fe_cir_draw/fe_cir_standings compare it
+0x803B9A86	fe_ovl.cir_screen	layout_width	s16	high	widest text of the panel (fe_cir_layout maxw)
+0x803B9A88	fe_ovl.cir_screen	layout_height	s16	high	accumulated panel height (+0x23/+0xF + glyph height + 0x1E) in fe_cir_layout
+0x803B42F4+0x0	fe_ovl.mode_items[i]	string_id	u32	high	record +0: string id from the table 0x803B42D4 (boot_mode.c header)
+0x803B42F4+0x4	fe_ovl.mode_items[i]	handle	u32	high	record +4 object handle (fe_mode_setup, freed in mode exit)
+0x803B42F4+0x8	fe_ovl.mode_items[i]	highlight	f32	high	record +8 highlight timer eased to selected/unselected level (fe_mode_animate), read by the draw
+0x803B42F4+0x30	fe_ovl.mode_items[i]	x	f32	high	record +0x30 x = 0x803B4644 (fe_mode_animate)
+0x803B42F4+0x34	fe_ovl.mode_items[i]	y	f32	high	record +0x34 y following the target row (fe_mode_animate)
+0x803B42F4+0x38	fe_ovl.mode_items[i]	z	f32	high	record +0x38 z = 0x803B464C (fe_mode_animate)
+0x803B4638	fe_ovl.mode_select	snap	u32	high	snap flag: highlights and y jump instead of easing (fe_mode_setup sets 1, fe_mode_animate clears)
+0x803B463C	fe_ovl.mode_select	scale	f32	high	screen scale (boot_mode.c header)
+0x803B4644	fe_ovl.mode_select	x0	f32	high	row x0 (boot_mode.c header 0x803B4644..4C x0 y0 z)
+0x803B464C	fe_ovl.mode_select	z	f32	high	row z (boot_mode.c header)
+0x803BAC18	fe_ovl.mode_select	marker_speed	f32	high	follow speed of the selection bar marker passed to fe_marker_follow (fe_mode_animate)
+0x803B6A4C	fe_ovl.main_menu	snap	u32	high	snap flag: first update after entry jumps the highlights (boot_menu.c header)
+0x803B6A50	fe_ovl.main_menu	scale	f32	high	screen scale (boot_menu.c header)
+0x803B6A58	fe_ovl.main_menu	x0	f32	high	row x0 (boot_menu.c header 0x803B6A58..64 x0 y0 z depth)
+0x803B6A60	fe_ovl.main_menu	z	f32	high	row z (boot_menu.c header)
+0x803BAC1C	fe_ovl.main_menu	marker_speed_a	f32	high	follow speed of the first marker (boot_menu.c header)
+0x803BAC60	fe_ovl.main_menu	marker_speed_b	f32	high	follow speed of the second marker (boot_menu.c header)
+0x803B6A6C	fe_ovl.main_menu	max_players	u32	high	number of leading connected pads: bounds the player count and colours the digits (fe_menu_draw_3d, fe_main_menu)
+0x803B6AE4	fe_ovl.after_title	music_started	u32	high	1 once the screen's music has started (fe_after_title)
+0x803B6AE8	fe_ovl.after_title	music_handle	u32	high	handle of the title-follow music (fe_after_title)
+0x803BA7E0+0x0	fe_ovl.records_screen[i]	row_enabled	s8	high	ROWSA: enable byte of row i (11 rows), cursor skips disabled rows (fe_rec_rows, fe_rec_records_input)
+0x803BA7F0+0x0	fe_ovl.records_screen[i]	row_visible	s8	medium	ROWSB: visible byte of row i, set with ROWSA by fe_rec_rows
+0x803BA818+0x0	fe_ovl.pak_screen[i]	port_status	u32	medium	per-port status word (fe_rec_records_input STATI + 4 port); used by the pak page screen too
+0x803BA830+0x0	fe_ovl.pak_screen[i]	port_note_count	u32	medium	per-port note count NCOUNT + 4 port; ROWSB[2] = count < 1 (fe_rec_rows)
+0x80149DD8+0x0	text.cmd_buf[i]	byte	u8	high	800-byte text command buffer filled by text_draw_string (command byte 0/1/2 + value, then the string); length in 0x80149DD0 flushed at 800 (text_draw_string)
+0x8014A248	ui	draw_mode	s32	high	last 2D draw mode emitted by ui_draw_mode_set so a repeated mode emits nothing (header); read by ui_draw_flags_set/clear, draw_tex_rect
+0x80117338	pause_panel	blit_kind_1	u32	high	panel blit created by pause_panel_setup for kind 1, removed by pause_panel_clear kind 0
+0x8011733C	pause_panel	blit_shared	u32	high	panel blit created for kinds 6, 7 and 8 (w2_sound 0x801172A8), removed by pause_panel_clear
+0x80117340	pause_panel	blit_kind_6	u32	high	extra panel blit of kind 6 (pause_panel_setup), removed by pause_panel_clear
+0x80117348	pause_panel	blit_kind_7	u32	high	extra panel blit of kind 7 (pause_panel_setup), removed by pause_panel_clear
+0x80117344	pause_panel	blit_kind_8	u32	high	extra panel blit of kind 8 (pause_panel_setup), removed by pause_panel_clear
+0x8011734C	pause_panel	box	u32	high	title UI box created on demand by fe10_ptend (ui_box_create / ui_box_move), cleared by pause_panel_clear
+0x80112AA4	mainui.layout	y0	f32	medium	LAY(0x0C): 0 (or -30) set by fe_mainui_setup per player count; same layout block as the players screen
+0x80112AA8	mainui.layout	z	f32	medium	LAY(0x10): 120 or 95 set by fe_mainui_setup; read by fe_mainui_board/frame
+0x80112AB0	mainui.layout	depth	f32	high	LAY(0x18): 300.0; divisor of the screen projection in game_results_exit and results_menu_row_blit_update
+0x803B5D14	fe_ovl.players_layout	x0	f32	medium	layout word 3 (40 for every n) set by fe_players_setup, read by fe_players_draw; same slot as LAY(0x08) of mainui
+0x801460FC	ghost_save	confirm_open	s8	high	1 while the overwrite yes/no confirm is shown (ghost_save_update row 2, fe_ptu draw)
+0x80146131	ghost_save	confirm_yes	s8	high	yes/no byte of the confirm; toggled by left/right, drives the colours in fe_ptu
+0x801460F0	ghost_save	notice_name_open	s8	medium	message box with string +0x37C and the slot's name (rec +0xA) is shown (ghost_save_update, fe_ptu)
+0x80146148	ghost_save	notice_port_open	s8	medium	message box with string +0x378 and the port's name 0x8011EAD0[port] is shown (ghost_save_update, fe_ptu)
+0x80149778	results	title_box	u32	high	title box refreshed by results_standings_text; cleared by results_screen_mode_set/results_boxes_free
+0x80143CE8	results	circuit_code_ready	s8	medium	set to 1 by results_flow_update when a circuit code was built for the next race; results_screen_mode_set(2) when set
+0x80154640	circuit	schedule_length	s8	high	circuit session schedule length n*4 or n*2 (circuit_session_rebuild); races counted against it by results_flow_update and unl_circuit_progress
+0x80116D10	options_menu	snap	s32	medium	0 eases the row nodes at 'speed', non-zero places them at once (options_menu_anim)
+0x80116D98	options_menu	blit	s32	high	screen blit created by options_menu_setup, removed by options_menu_leave
+0x80116DA4	options_menu	title_box	u32	high	title UI box (options_title_box_place), cleared by options_menu_leave
+0x8015273C	options_menu	row_speed	f32	medium	y easing speed of the options rows: 180 minimum, grows with the distance (options_menu_anim)

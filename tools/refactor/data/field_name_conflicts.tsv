@@ -29,3 +29,4 @@ size_warn	0x80152818+0x33C	N2.tsv	route	type s16 is 2 bytes, row size 4 (applied
 size_warn	0x80152818+0xF8	N1.tsv	mph	type s16 is 2 bytes, row size 4 (applied)
 size_warn	0x80161450+0x0	N1.tsv	pos	type f32 is 4 bytes, row size 0 (applied)
 size_warn	0x803B6610+0xC	N4.tsv	transform	type u32 is 4 bytes, row size 0 (applied)
+ambiguous_row	0x803BAC98+0x0	N3a.tsv	name	2 state_map rows with different sizes ['1', '4']: a union, name one explicitly
