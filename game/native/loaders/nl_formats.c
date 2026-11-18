@@ -237,27 +237,40 @@ const NlPlacement *nl_res_placement(const NlRes *r) { return r->ops == &nl_ops_p
 static int road_load(NlRes *r, const u8 *f, size_t size, const char **err)
 {
     NlRoad *s = (NlRoad *)nl_alloc(sizeof *s);
-    u32 o = NL_ROADHEADER_SIZE;
+    u32 o = NL_ROADHEADER_SIZE, at[7];
     r->data = s;
     nl_blob_start(r, f, size);
     NEED(size >= o, "road: shorter than its header");
     nl_RoadHeader_read(&s->hdr, f);
     nl_typed_mark(r, 0, o);
     const u16 *c = s->hdr.count;
+    at[0] = o;
     s->seg = (NlRoadSeg *)typed(r, f, "road segments", o, c[0], NL_ROADSEG_SIZE, sizeof(NlRoadSeg), nl_RoadSeg_read, nl_RoadSeg_write, err);
     NEED(!*err, "road: segments"); o += c[0] * NL_ROADSEG_SIZE;
+    at[1] = o;
     s->node = (NlRoadNode *)typed(r, f, "road nodes", o, c[1], NL_ROADNODE_SIZE, sizeof(NlRoadNode), nl_RoadNode_read, nl_RoadNode_write, err);
     NEED(!*err, "road: nodes"); o += c[1] * NL_ROADNODE_SIZE;
+    at[2] = o;
     s->poly = (NlRoadPoly *)typed(r, f, "road polys", o, c[2], NL_ROADPOLY_SIZE, sizeof(NlRoadPoly), nl_RoadPoly_read, nl_RoadPoly_write, err);
     NEED(!*err, "road: polys"); o += c[2] * NL_ROADPOLY_SIZE;
+    at[3] = o;
     s->vert = (NlRoadVert *)typed(r, f, "road vertices", o, c[3], NL_ROADVERT_SIZE, sizeof(NlRoadVert), nl_RoadVert_read, nl_RoadVert_write, err);
     NEED(!*err, "road: vertices"); o += c[3] * NL_ROADVERT_SIZE;
+    at[4] = o;
     s->mover = (NlRoadMover *)typed(r, f, "road movers", o, c[4], NL_ROADMOVER_SIZE, sizeof(NlRoadMover), nl_RoadMover_read, nl_RoadMover_write, err);
     NEED(!*err, "road: movers"); o += c[4] * NL_ROADMOVER_SIZE;
     NEED((u64)o + c[5] + s->hdr.polylist_bytes <= size, "road: the lists run past the end");
-    s->vidx = r->blob + o;
+    at[5] = o;
     o += c[5];
-    s->polylists = r->blob + o;
+    at[6] = o;
+    /* an empty table still has an address (the arenas have no segments or movers): where it would start */
+    if (!s->seg) s->seg = (NlRoadSeg *)nl_ptr_from(r, at[0]);
+    if (!s->node) s->node = (NlRoadNode *)nl_ptr_from(r, at[1]);
+    if (!s->poly) s->poly = (NlRoadPoly *)nl_ptr_from(r, at[2]);
+    if (!s->vert) s->vert = (NlRoadVert *)nl_ptr_from(r, at[3]);
+    if (!s->mover) s->mover = (NlRoadMover *)nl_ptr_from(r, at[4]);
+    s->vidx = nl_ptr_from(r, at[5]);
+    s->polylists = nl_ptr_from(r, at[6]);
     return 0;
 }
 static size_t road_serialize(const NlRes *r, u8 *out, size_t cap, int final)
@@ -379,16 +392,10 @@ static int sdir_load(NlRes *r, const u8 *f, size_t size, const char **err)
 }
 static size_t sdir_serialize(const NlRes *r, u8 *out, size_t cap, int final)
 {
-    const NlSdir *s = FMT_DATA(NlSdir, r);
+    (void)final;   /* the reference counts and cartridge addresses are state the audio engine writes: see nl_audio_push_group */
     if (cap < r->size) return 0;
     memcpy(out, r->blob, r->size);
     nl_arrs_write(r, out);
-    if (final) {
-        /* audio_init: each entry gets the cartridge address of its sample: 0xB0000000 | pool + offset */
-        u32 pool = r->p.sample_pool_rom ? r->p.sample_pool_rom : 0x39B40u;
-        for (int i = 0; i < s->nent; i++)
-            nl_put32(out + (size_t)i * NL_SDIRENT_SIZE + 8, 0xB0000000u | (pool + s->ent[i].sample_off));
-    }
     return r->size;
 }
 const NlFmtOps nl_ops_sdir = { NL_FMT_MUSYX_POOL, "sdir", sdir_load, sdir_serialize, generic_release };
@@ -415,9 +422,12 @@ static int proj_load(NlRes *r, const u8 *f, size_t size, const char **err)
         nl_typed_mark(r, p, 8 + 4 * g->noff);
         if (g->hdr.type == 1) {
             u32 so = p + 8 + g->off[5];
-            NEED(so >= p && so <= p + g->hdr.length, "proj: SFX table outside its group");
-            g->nsfx = (int)((p + g->hdr.length - so) / NL_PROJSFX_SIZE);
-            g->sfx = (NlProjSfx *)typed(r, f, "proj sfx", so, (u32)g->nsfx, NL_PROJSFX_SIZE, sizeof(NlProjSfx), nl_ProjSfx_read, nl_ProjSfx_write, err);
+            NEED(so >= p && (u64)so + 4 <= (u64)p + g->hdr.length, "proj: SFX table outside its group");
+            g->nsfx = nl_be16(f + so);
+            g->sfx_z = nl_be16(f + so + 2);
+            NEED((u64)so + 4 + (u64)g->nsfx * NL_PROJSFX_SIZE <= (u64)p + g->hdr.length, "proj: SFX table runs past its group");
+            nl_typed_mark(r, so, 4);
+            g->sfx = (NlProjSfx *)typed(r, f, "proj sfx", so + 4, (u32)g->nsfx, NL_PROJSFX_SIZE, sizeof(NlProjSfx), nl_ProjSfx_read, nl_ProjSfx_write, err);
             NEED(!*err, "proj: SFX table");
         }
         p += g->hdr.length;
@@ -436,13 +446,17 @@ static size_t proj_serialize(const NlRes *r, u8 *out, size_t cap, int final)
         const NlProjGroup *g = &s->grp[k];
         nl_ProjGroupHdr_write(&g->hdr, out + g->file_off);
         for (int i = 0; i < g->noff; i++) nl_put32(out + g->file_off + 8 + 4 * i, g->off[i]);
+        if (g->hdr.type == 1) {
+            nl_put16(out + g->file_off + 8 + g->off[5], (u32)g->nsfx);
+            nl_put16(out + g->file_off + 8 + g->off[5] + 2, g->sfx_z);
+        }
     }
     nl_arrs_write(r, out);
     if (final)   /* audio_init: byte 9 of every SFX entry goes from 0 to 0x1F */
         for (int k = 0; k < s->ngrp; k++) {
             const NlProjGroup *g = &s->grp[k];
             for (int i = 0; i < g->nsfx; i++)
-                out[g->file_off + 8 + g->off[5] + (size_t)i * NL_PROJSFX_SIZE + 9] = 0x1F;
+                out[g->file_off + 8 + g->off[5] + 4 + (size_t)i * NL_PROJSFX_SIZE + 9] = 0x1F;
         }
     return r->size;
 }
@@ -456,6 +470,41 @@ static void proj_release(NlRes *r)
 }
 const NlFmtOps nl_ops_proj = { NL_FMT_MUSYX_POOL, "proj", proj_load, proj_serialize, proj_release };
 const NlProj *nl_res_proj(const NlRes *r) { return r->ops == &nl_ops_proj ? (const NlProj *)r->data : NULL; }
+
+int nl_audio_push_group(NlRes *sdir_r, const NlRes *proj_r, u16 group_id, u32 base)
+{
+    NlSdir *sd;
+    const NlProj *pj;
+    if (!sdir_r || sdir_r->ops != &nl_ops_sdir || !proj_r || proj_r->ops != &nl_ops_proj)
+        return 0;
+    sd = (NlSdir *)sdir_r->data;
+    pj = (const NlProj *)proj_r->data;
+    for (int k = 0; k < pj->ngrp; k++) {
+        const NlProjGroup *g = &pj->grp[k];
+        u32 p;
+        if (g->hdr.id != group_id)
+            continue;
+        if (!sd->registered) {
+            for (int i = 0; i < sd->nent; i++) sd->ent[i].refcount = 0;
+            sd->registered = 1;
+        }
+        /* the sample id list: u16s ended by 0xFFFF, at the group's second offset (bytes the project keeps verbatim) */
+        for (p = g->file_off + 8 + g->off[1]; p + 2 <= proj_r->size; p += 2) {
+            u16 id = nl_be16(proj_r->blob + p);
+            if (id == 0xFFFF)
+                break;
+            for (int i = 0; i < sd->nent; i++)
+                if (sd->ent[i].id == id) {
+                    if (sd->ent[i].refcount == 0)
+                        sd->ent[i].cart_addr = base + sd->ent[i].sample_off;
+                    sd->ent[i].refcount++;
+                    break;
+                }
+        }
+        return 1;
+    }
+    return 0;
+}
 
 /* ==== MusyX macro pool (id 7) ======================================================================== */
 static int pool_objs(NlRes *r, NlPool *s, const u8 *f, u32 p, u32 end, int *n, const char **err)
@@ -546,7 +595,7 @@ static int song_load(NlRes *r, const u8 *f, size_t size, const char **err)
         for (;;) {
             NEED((u64)p + 12 * (n + 1) <= size, "song: track runs past the end");
             n++;
-            if ((s16)nl_be16(f + p + 12 * (n - 1) + 8) == -2) break;
+            if ((s16)nl_be16(f + p + 12 * (n - 1) + 8) < 0) break;   /* region -2, or -1 in songs 10 and 11 */
             NEED(n < 100000, "song: unterminated track");
         }
         s->track[i].nseg = (int)n;

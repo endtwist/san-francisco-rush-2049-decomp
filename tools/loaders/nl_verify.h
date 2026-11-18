@@ -28,4 +28,12 @@ typedef struct NlVerifyOut {
 
 void nl_verify_load(const NlVerifyIn *in, NlVerifyOut *out);
 
+/* pieces for the second-stage checks (capture.c) */
+struct NlRes;
+uint8_t *nl_verify_file(int id, uint32_t *size, char *detail, size_t dn);
+struct NlRes *nl_verify_native(const NlVerifyIn *in, uint32_t *fsize, char *detail, size_t dn);
+/* ignore: pairs {offset, length} of bytes that are derived run-time state, not loaded data (nignore pairs) */
+int nl_verify_block(const struct NlRes *r, uint32_t base, uint32_t fsize, int final, const uint32_t *ignore, int nignore,
+                    char *detail, size_t dn);
+
 #endif

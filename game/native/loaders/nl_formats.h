@@ -96,13 +96,15 @@ const NlRoute *nl_res_route(const NlRes *r);
 typedef struct NlSdir {            /* id 8: the sample directory */
     NlSdirEnt *ent;
     int        nent;               /* entries before the 0xFFFF terminator */
+    int        registered;         /* dataInsertSDir has run: the reference counts were reset */
 } NlSdir;
 typedef struct NlProjGroup {
     NlProjGroupHdr hdr;
     u32            file_off;       /* byte offset of the group in the file */
     u32            off[8];         /* the offsets after the header, relative to group + 8 */
     int            noff;           /* 8 for a song group, 6 for an SFX group */
-    NlProjSfx     *sfx;            /* SFX groups: the SFX table */
+    u16            sfx_z;          /* SFX groups: the table is a u16 count (nsfx), this u16, then the entries */
+    NlProjSfx     *sfx;
     int            nsfx;
 } NlProjGroup;
 typedef struct NlProj {            /* id 6: the project: 16 groups */
@@ -121,12 +123,19 @@ typedef struct NlPool {            /* id 7: sound macros and tables */
     int         nobj;
 } NlPool;
 const NlSdir *nl_res_sdir(const NlRes *r);
+/*
+ * sndPushGroup, native: the sample part. Registers the directory on the first push (every reference count
+ * becomes 0), then takes a reference on each sample the group lists (an id list ended by 0xFFFF in the project
+ * file). A sample's first reference sets its cartridge address to `base` + its offset (0xB0000000 | pool rom
+ * offset: what audio_init passes through hwTransAddr). Returns 0 when the project has no such group.
+ */
+int nl_audio_push_group(NlRes *sdir, const NlRes *proj, u16 group_id, u32 base);
 const NlProj *nl_res_proj(const NlRes *r);
 const NlPool *nl_res_pool(const NlRes *r);
 
 /* ---- songs (ids 10..21) ---------------------------------------------------------------------------- */
 typedef struct NlSongTrack {
-    NlSongSeg *seg;                /* segments up to and including the region -2 terminator */
+    NlSongSeg *seg;                /* segments up to and including the terminator (a negative region: -2, or -1 in songs 10 and 11) */
     int        nseg;
 } NlSongTrack;
 typedef struct NlSong {

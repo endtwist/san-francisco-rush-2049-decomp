@@ -57,6 +57,19 @@ def parse(path):
     return rows
 
 
+def parse2(path):
+    rows = []
+    try:
+        for l in open(path):
+            if l.startswith('NLSTAGE2 '):
+                t = l.rstrip('\n').split(' ', 3)
+                ok = ' OK' in l and ' FAIL' not in l
+                rows.append(dict(session=t[1], what=t[2], ok=ok, line=l.rstrip('\n')))
+    except OSError:
+        pass
+    return rows
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--only')
@@ -80,8 +93,24 @@ def main():
     for _, name, _ in items:
         rows += parse(os.path.join(a.work, name + '.nl'))
     summarize(rows)
-    bad = [r for r in rows if not r['ok']]
+    rows2 = []
+    for _, name, _ in items:
+        rows2 += parse2(os.path.join(a.work, name + '.nl'))
+    summarize2(rows2)
+    bad = [r for r in rows if not r['ok']] + [r for r in rows2 if not r['ok']]
     sys.exit(1 if bad or not rows else 0)
+
+
+def summarize2(rows):
+    by = collections.OrderedDict()
+    for r in rows:
+        by.setdefault(r['what'], []).append(r)
+    print()
+    print('%-18s %6s %6s %6s  %s' % ('second stage', 'checks', 'ok', 'fail', 'first failure'))
+    for k, rs in by.items():
+        ok = sum(1 for r in rs if r['ok'])
+        first = next((r for r in rs if not r['ok']), None)
+        print('%-18s %6d %6d %6d  %s' % (k, len(rs), ok, len(rs) - ok, first['line'][9:150] if first else ''))
 
 
 def summarize(rows):

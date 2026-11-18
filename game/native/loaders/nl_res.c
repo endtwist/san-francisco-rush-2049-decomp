@@ -119,6 +119,7 @@ NlFormat nl_res_format(const NlRes *r) { return r->ops == &nl_ops_blob ? nl_form
 int nl_res_id(const NlRes *r) { return r->id; }
 const NlAddrMap *nl_res_map(const NlRes *r) { return &r->map; }
 size_t nl_res_file_size(const NlRes *r) { return r->size; }
+u32 nl_res_n64(const NlRes *r, const void *p) { return nl_n64_of(r, p); }
 
 size_t nl_res_serialize(const NlRes *r, u8 *out, size_t cap)
 {

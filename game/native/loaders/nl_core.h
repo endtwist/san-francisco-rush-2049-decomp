@@ -110,7 +110,6 @@ typedef struct NlLoadParams {
     u32 flags;       /* relocation mask: 2 / 4 for 1 / 2 human players, 16 / 8 for high / low detail option */
     int mirror;      /* mirror mode: triangle winding is flipped at load */
     int first;       /* first load (not a relocation after a heap move) */
-    u32 sample_pool_rom;   /* cartridge offset of the sample pool (audio_init: 0x39B40); 0 = that value */
 } NlLoadParams;
 
 typedef struct NlRes NlRes;
@@ -123,6 +122,8 @@ NlFormat      nl_res_format(const NlRes *r);
 int           nl_res_id(const NlRes *r);
 const NlAddrMap *nl_res_map(const NlRes *r);
 size_t        nl_res_file_size(const NlRes *r);
+/* the N64 address the native object `p` of this resource had (0: not an object of it) */
+u32           nl_res_n64(const NlRes *r, const void *p);
 /*
  * The bytes the original loader leaves in RDRAM at [base, base + size): serialize the native structs
  * back, converting every pointer to its N64 address. Returns the byte count, 0 on a too-small buffer.
