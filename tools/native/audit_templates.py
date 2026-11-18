@@ -1,0 +1,88 @@
+"""tools/native/audit_templates.py -- per-subcategory text of the lane-D audit: what the code relies on, and the explicit native
+replacement. Keys are the subcategory codes of audit_scan.py / audit_build.py (the part before the first space or colon)."""
+
+T = {
+ # ---------------------------------------------------------------- addresses used as values
+ 'AV1': ('A ROM code address (0x8000xxxx..0x800Fxxxx) is used as a value: a callback, thread entry, handler or call target is stored in game state or passed to a callee, and later called through the registry by address.',
+         'Store a typed function pointer (or a small callback enum plus one dispatch table) where the address is stored today; the state hash and the rollback serializer write the enum, never a code address. Direct calls (callee named in source) replace pass-by-address.'),
+ 'AV2': ('Indirect call through a code address read from memory or taken from an argument (callback in a table, object type handler, compare function, pak error callback). The ROM address of the callee is the only link.',
+         'Replace the u32 by a typed function pointer in the owning struct (void (*onHit)(Obj *), int (*cmp)(const void *, const void *)); initialise the tables with function names, not addresses. Rollback/hash: serialize the table index, never the pointer.'),
+ 'AV3': ('Direct call of a ROM function by its address through the registry (pp_call*/ext_call*/hand wrappers). Not a dependence on memory contents; the address is the link name.',
+         'Direct C call with a real prototype (phase 4); the registry lookup and the argument marshalling go away. No state changes.'),
+ 'AV4': ('The address of a global, array element or static record is stored into a field of another record (a pointer member initialised with an N64 address).',
+         'A real typed pointer member (T *p = &obj / &arr[i]); for the state block use the pointer-to-offset serializer (plans/online.md, desync section). If the field is also compared or indexed as an integer, split it into pointer + index.'),
+ 'AV5': ('The address of a static object (global, array, record) is passed to a callee as a pointer argument.',
+         '&object / array name (typed). Mechanical, but the callee parameter must be typed in the same step.'),
+ 'AV6': ('Static array or record base address (a literal 0x80xxxxxx) combined with an index and a stride to reach an element: address arithmetic standing for arr[i].',
+         'arr[i] / &arr[i] with the stride dropped (sizeof from the typed struct); bound-check i against the array count. Where the code walks past the declared count, see the OR rows.'),
+ 'AV7': ('A loop over a static array stops by comparing a pointer or index variable with the literal end address of the array (== / != / < 0x80xxxxxx), or an address is compared for identity with a global.',
+         'for (i = 0; i < COUNT; i++) with COUNT the declared array size (a build constant: 4/6 faithful, 16 online); identity tests become pointer equality (&arr[0] == p) or an index test.'),
+ 'AV8': ('Two addresses are ordered with < / > (heap block containment, memmove overlap direction, string buffer end). The result depends on where the allocator placed the objects.',
+         'Allocator internals disappear with the native allocator (no containment test needed: the block is known). memmove stays the C library one. Where the game compares two heap pointers, replace by an index/handle comparison; never order addresses.'),
+ 'AV11': ('The address of a frame local (a slot of the emulated shadow stack, _fp + N) is passed to a callee as an out/in buffer.',
+          '&local of a real struct/array/scalar local; the callee gets a typed pointer. Locals that are read before written (see PC3 rows) must be initialised explicitly.'),
+ # ---------------------------------------------------------------- pointer arithmetic
+ 'PA1': ('Masks a virtual address down to a physical one (& 0x1FFFFFFF / 0x7FFFFFFF) to index the RDRAM image or a device register: the KSEG0/KSEG1 address model.',
+         'None in native code: pointers are host pointers. Keep one translate function at the renderer / DMA-device boundary only (phys = ptr - base); the game code stops using physical addresses.'),
+ 'PA2': ('Uses the uncached KSEG1 alias (| 0xA0000000) of a buffer to read data another agent wrote (RSP/VI/PI), bypassing the data cache.',
+         'No cache alias in native code. The producer (renderer, device model) hands over the data through a normal pointer or a return value.'),
+ 'PA3': ('Sets the KSEG0 bit (| 0x80000000) to form a virtual address from a physical one or a flag word.',
+         'No address construction in native code; if the bit is a flag in a value (not an address) give it a named flag.'),
+ 'PA4': ('Rounds a size or an address to an alignment (32-byte heap granule, 64-byte DMA/framebuffer alignment, 4-byte word windows) or tests alignment.',
+         'Size rounding belongs to the allocator only (keep the 32-byte granule inside the native allocator, or drop it and size arenas from the trace). Alignment of a DL/framebuffer buffer stays an alignas on the host buffer. Never mask a pointer value in game code.'),
+ 'PA5': ('Subtracts two addresses (length from a start/end pair, offset of a pointer inside a buffer).',
+         'ptrdiff_t on pointers into one array, or keep the length as a size_t field; if the two pointers point into different objects the code has an OR/AV finding to resolve first.'),
+ 'PA6': ('Steps a pointer variable through memory by a constant or computed stride (p += 0x808, v += 0x3C ...) to walk records, bytes or display-list commands.',
+         'for loop over a typed array (for (i = 0; i < n; i++) use(&arr[i])) or a typed pointer increment p++ on T *p; the end condition becomes an index bound (see AV7). Byte walks over text/stream data become a const u8 * cursor with an explicit end.'),
+ 'PA7': ('Splits an address into segment number and 24-bit offset (>> 24, & 0xFFFFFF) or re-adds a segment base inside a display list or resource word.',
+         'Resource-relative offsets are stored as (resource id, byte offset) or as a pointer fixed up once at load; the renderer owns the segment table. No 24-bit wrap in game code.'),
+ # ---------------------------------------------------------------- out of record
+ 'OR1': ('Reads or writes at a negative offset from the base variable: the base points into the middle of a record (a field or the payload) and the access reaches the bytes before it (record header, previous field, previous element).',
+         'Hold the pointer to the real record base and use field names; for the heap header at payload-32 use the allocator\'s own block descriptor. A pointer to the middle of a record (T *row = &t->rows[i]) with a negative field offset is rewritten as the field of the whole record.'),
+ 'OR2': ('Dynamic: the load or store at this site touches bytes outside the heap block that contains its base pointer (observed in the 22 sessions).',
+         'Resolve per site: give the field its place in the typed struct (the record is bigger than the allocation assumed) or bound the loop. Until then the native struct must be at least as large as the farthest observed offset (see the row\'s offset and block size).'),
+ 'OR3': ('Static or trace-based: the constant offset of the access is larger than the stride of the record array the base was placed in, so it reaches the next element or past the array.',
+         'Merge the neighbouring layout into the struct (the field belongs to an inner sub-record) or index the correct array; add a static_assert on sizeof and offsetof. Check against the 6-car/4-human array counts.'),
+ 'OR4': ('Array local modelled on the emulated stack frame: indices past the declared count run into neighbouring locals or the caller\'s frame, and the C reproduces that aliasing deliberately.',
+         'Ordinary local arrays sized MAX_CARS (a build constant) with bounds checks. The original behaviour past 6 entries is a bug of the N64 game (not reachable with <= 6 cars); do not reproduce it, and test with the 16-slot build.'),
+ # ---------------------------------------------------------------- type punning
+ 'TP1': ('The same record bytes are accessed with different widths or kinds (u32 and u8/u16 parts, float and int): the code depends on the big-endian layout of the bytes.',
+         'Separate named fields of the real width in the typed struct (or a union with the byte order made explicit at a conversion boundary). Convert once at load/save; the game logic touches only typed fields.'),
+ 'TP2': ('A float is moved through an integer word (memcpy bit-copy, union, f2u/u2f helper) to store it in a word field, pass it in an integer argument or compare bit patterns.',
+         'Store the float in an f32 field and pass it as a float; keep memcpy only at the file-format and hash boundary. The helpers f2u/u2f remain valid and byte-order independent.'),
+ 'TP3': ('Assembles or splits a multi-byte value one byte at a time (<< 8 | byte, (u8)(v >> 8)): the code encodes a byte order (big-endian record or little-endian bit stream).',
+         'Use explicit read_be16/read_be32/write_be* helpers at the file/pak/stream boundary only; structs in memory use native types. The inflate bit buffer reads little-endian 16-bit words of the stream: keep that as an explicit le16 read of a byte buffer.'),
+ 'TP4': ('64-bit load or store pairs two 32-bit words of the mirror (timestamps, OSTime, tile ids, doubles).',
+         'u64/s64/f64 member; on the host the pair order is no longer a concern. Timer values stay u64 in the typed OS structs.'),
+ 'TP5': ('Bulk copy, move or clear of a memory range (memcpy/memmove/memset/pp_copy/bzero): the range may span several fields or records of different types, or is a byte buffer of the on-disk format.',
+         'Struct assignment or memcpy/memset of a typed object; check that the source and destination are the same C type (else copy field by field). Byte buffers of formats stay u8 arrays. Overlapping moves keep memmove.'),
+ # ---------------------------------------------------------------- prior contents
+ 'PC1': ('Dynamic: the load reads bytes that nothing wrote before in this run (static data/BSS or a state field): it depends on zeroed memory at power-on or on the loader.',
+         'Give the object an initialiser (static storage is zero in C, so a static/global typed object is enough). Where the zero comes from the boot clear of a region that is reused later, call the explicit init/reset function instead of relying on the clear.'),
+ 'PC2': ('Dynamic: the load reads heap payload bytes that were not written since the block was allocated: either never written (zero because RDRAM started zeroed) or left by the previous occupant of the block.',
+         'Allocate with calloc/memset to the value the game saw (zero for never-written bytes), or initialise the field explicitly before the read. A read of stale previous-occupant data needs the specific fix recorded in the row: the value must come from the field it logically belongs to, not from heap reuse.'),
+ 'PC3': ('Dynamic or static: the load reads a frame slot that was not written since the frame was opened: an uninitialised local, or a word left by an earlier call that used the same stack addresses.',
+         'Declare the local and initialise it (the value the original reached, usually the stale word is zero or the caller\'s own value: see the row). Variables carried between calls (the code writes them back at the end) become static or members of the owning state struct.'),
+ 'PC4': ('Dynamic: the load reads a heap block after heap_free and before the next allocation (poisoned with 0x7FFF0BAD or still holding the old data).',
+         'A use-after-free in the original: native frees the object, so the read must go (reorder or keep the object alive); with an arena allocator the bytes would stay valid and mask the bug, so fix the order.'),
+ 'PC5': ('Calls the RDRAM heap allocator: the order of allocation, free, compaction and relocation decides where blocks live and when the heap runs out; handles are slot addresses; blocks are located by address.',
+         'Native allocator behind the same call shape (alloc, handle_alloc, alloc_top, free, owner slot). Preserve: tags/lock counts (compaction frees unlocked unreferenced blocks), top allocation of the two 140832-byte framebuffers and the inflate work area (replace by dedicated static buffers), fixed-address claims for overlays (replace by static overlay objects). Never rely on addresses or on relocation.'),
+ 'PC7': ('The function keeps locals in a frame on the emulated shadow stack in the RDRAM scratch region (PP_FRAME/PP_FRAME_ROM): locals have addresses, uninitialised slots keep older values, and callees write through frame pointers.',
+         'Real C locals. Each frame slot that is read before it is written (rows PC3) needs an explicit initialiser; frame slots whose address is passed (AV11) become &local.'),
+ # ---------------------------------------------------------------- DMA / cache / segment
+ 'DM1': ('Cartridge PI DMA into RDRAM: a request block (size, cart address, RAM address) is queued and a thread waits on a message queue; the destination is raw RDRAM that other code reads as typed data.',
+         'Load the extracted resource (files already ship as the resources folder) into a typed allocation at the call that wanted it; completion is a return value or a callback, not a message queue. The cart address becomes a resource id.'),
+ 'DM2': ('Data/instruction cache maintenance around a DMA or decompression (osInvalDCache/ICache, osWritebackDCache).',
+         'Delete: no caches in the native build. The call sites mark the places where another agent (PI, RSP, RDP) reads or writes the buffer: keep them as comments for the host device boundary.'),
+ 'DM3': ('Converts a virtual address to a physical one (osVirtualToPhysical) or uses the segment table, for an RCP task or display list.',
+         'The renderer takes host pointers and translates inside its own module. No physical addresses in game state.'),
+ 'DM4': ('Code/data overlay loaded into the fixed area 0x8038A400.. (front end image A, battle HUD image B): the area is reserved by address in the heap, inflated, its BSS zeroed, and the image flag byte set; the other image\'s state lives at the same addresses.',
+         'Each overlay becomes its own typed static module (front-end state struct, battle-HUD state struct). The overlay switch calls an explicit init (what the inflate + bzero did: initialised .data values from the resource files, zeroed BSS) and a teardown. The overlay flags become an enum.'),
+ 'DM5': ('Resource pointer relocation: a loaded resource holds offsets or segment-relative words that are rewritten in place to absolute addresses (chunk tables, display-list image words, model sub-records), and rewritten again when the heap moves the block.',
+         'Keep offsets in the loaded blob and form pointers once at load (or keep (blob, offset) pairs); do not move blocks (no second rebase). Display lists stay a byte buffer owned by the renderer, with image references as resource ids.'),
+}
+
+
+def lookup(sub):
+    code = sub.split(' ')[0].split(':')[0]
+    return T.get(code, ('', ''))
