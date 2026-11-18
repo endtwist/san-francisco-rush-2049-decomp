@@ -8,18 +8,21 @@
  * ROM: 0x800F8754 (76 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
+
+void pp_results_menu_close(void);
 
 void pp_results_menu_close(void)
 {
     results_menu_boxes_set(0);
     ui_boxes_release_all(1);
-    if (LD(results_menu.handle) != 0) {
-        RemoveBlit(LD(results_menu.handle));
-        ST(results_menu.handle, 0);
+    if (results_menu_80114728.handle != 0) {
+        RemoveBlit(results_menu_80114728.handle);
+        results_menu_80114728.handle = 0;
     }
-    pp_st_u8(0x80114728u, 0);
+    results_menu_80114728.shown = 0;
 }
 
 PPRet pp_thunk_results_menu_close(const PPArg *a)

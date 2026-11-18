@@ -10,32 +10,25 @@
  * ROM: 0x800987E8 (120 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
-#include "records.h"
 
 s32 pp_voice_is_active(s32 id);
 
+/* True while the voice with this id is playing: it holds a slot of the voice table (rec57) and, once started, its effect is live. */
 s32 pp_voice_is_active(s32 id)
 {
-    {
-        u8 slot;
-        u32 e;
-        if (id != -1)
-            {
-                slot = (u8)id;
-                if (id == pp_ld_s32(LD(snd_voices.table) + slot * 24u + 8 /*.id*/))
-                    {
-                        if (pp_ld_s8(LD(snd_voices.table) + slot * 24u + 1 /*.b1*/) != 0)
-                            {
-                                e = LD(snd_voices.table) + (u32)(s32)slot * 24u;
-                                return sndFXCheck(LDR(heap_800A4CB8_384, e, fx_handle)) != (u32)-1;
-                            }
-                        return 1;
-                    }
-            }
-        return 0;
+    u8 slot;
+    if (id != -1) {
+        slot = (u8)id;
+        if (slot < sizeof rec57 / sizeof rec57[0] && id == rec57[slot].unk_8) {
+            if (rec57[slot].unk_1 != 0)
+                return sndFXCheck((u32)rec57[slot].unk_10) != (u32)-1;
+            return 1;
+        }
     }
+    return 0;
 }
 
 PPRet pp_thunk_voice_is_active(const PPArg *a)

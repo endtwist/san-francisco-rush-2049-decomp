@@ -9,23 +9,21 @@
  * ROM: 0x800958B8 (100 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 
 void pp_voices_stop_all(void);
 
+/* Flags every active voice slot (rec57) to stop and raises the stop-pending flag. The flag is the byte at N64 +0 of the word
+ * snd_voices_80110288.stop_pending (big-endian: its top byte). */
 void pp_voices_stop_all(void)
 {
-    {
-        s32 i;
-        for (i = 0; i < LD(snd_voices.count); i++)
-            {
-                if (pp_ld_s8(LD(snd_voices.table) + (u32)i * 24u + 0 /*.active*/))
-                    {
-                        pp_st_u8(LD(snd_voices.table) + (u32)i * 24u + 4 /*.flag*/, 1);
-                    }
-            }
-        pp_st_u8(0x8011028Cu, 1);
+    s32 i;
+    for (i = 0; i < snd_voices_801460F4.count && i < (s32)(sizeof rec57 / sizeof rec57[0]); i++) {
+        if (rec57[i].unk_0)
+            rec57[i].unk_4 = 1;
     }
+    snd_voices_80110288.stop_pending = (s32)(((u32)snd_voices_80110288.stop_pending & 0x00FFFFFFu) | (1u << 24));
 }
 
 PPRet pp_thunk_voices_stop_all(const PPArg *a)

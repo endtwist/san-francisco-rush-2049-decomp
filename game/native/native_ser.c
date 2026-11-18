@@ -536,6 +536,7 @@ void nat_obj_free(const void *host)
 }
 
 static u8 *g_scr;
+static u8 *g_scr0;   /* the scratch image as imported: nat_scratch_export writes the stack words a callee patched since */
 static struct { u32 phys; u32 v; } g_cell[1024];
 static u32 g_ncell;
 /* ------------------------------------------------------------------------------------------------- patching */
@@ -668,7 +669,9 @@ void nat_patch_words(const u32 *phys, const u32 *val, int n)
 void nat_scratch_import(const u8 *scratch)
 {
     if (!g_scr) g_scr = malloc(SCRATCH_SIZE);
+    if (!g_scr0) g_scr0 = malloc(SCRATCH_SIZE);
     memcpy(g_scr, scratch, SCRATCH_SIZE);
+    memcpy(g_scr0, scratch, SCRATCH_SIZE);
     g_ncell = 0;
 }
 
@@ -692,6 +695,10 @@ void *nat_ptr(u32 n64)
 
 void nat_scratch_export(u8 *scratch)
 {
+    if (g_scr && g_scr0) {          /* stack words a callee changed (nat_patch_words) without a cell: the caller's frame sees them */
+        for (u32 o = 0; o < SCRATCH_SIZE; o += 4)
+            if (memcmp(g_scr + o, g_scr0 + o, 4)) memcpy(scratch + o, g_scr + o, 4);
+    }
     for (u32 i = 0; i < g_ncell; i++) pb32(scratch + (g_cell[i].phys - SCRATCH_BASE), g_cell[i].v);
 }
 

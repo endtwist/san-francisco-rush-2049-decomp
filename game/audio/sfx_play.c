@@ -8,24 +8,19 @@
  * ROM: 0x800B61A8 (84 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 s32 pp_sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 
 s32 pp_sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3)
 {
-    {
-        if (LD(g_sfx_enable) == 0)
-            {
-                return -1;
-            }
-        if (arg0 == -1)
-            {
-                return -1;
-            }
-        return snd_play(arg0, arg1, arg2, arg3);
-    }
+    if (sfx_enable.unk_0 == 0)
+        return -1;
+    if (arg0 == -1)
+        return -1;
+    return snd_play(arg0, arg1, arg2, arg3);
 }
 
 PPRet pp_thunk_sfx_play(const PPArg *a)
