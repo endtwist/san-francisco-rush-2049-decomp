@@ -24,10 +24,13 @@ size_warn	0x80144030+0xC	N3.tsv	pfs	type u32 is 4 bytes, row size 0 (applied)
 size_warn	0x801497A8	N3.tsv	mutex_queue	type u32 is 4 bytes, row size 0 (applied)
 size_warn	0x801497D0	N3.tsv	lock_queue	type u32 is 4 bytes, row size 0 (applied)
 ambiguous_row	0x80149B90+0x0	N3.tsv	tick	2 state_map rows with different sizes ['2', '4']: a union, name one explicitly
+size_warn	0x8014A250+0xF4	N12.tsv	BODYR[0][0]	type f32 is 4 bytes, row size 0 (applied)
 size_warn	0x80150E30+0x0	N3.tsv	car1	type u8 is 1 bytes, row size 0 (applied)
 size_warn	0x801527E4	N3.tsv	lock_msgs	type u32 is 4 bytes, row size 0 (applied)
+size_warn	0x80152818+0x338	N12.tsv	nav_point	type s16 is 2 bytes, row size 4 (applied)
 size_warn	0x80152818+0x33C	N2.tsv	route	type s16 is 2 bytes, row size 4 (applied)
 size_warn	0x80152818+0xF8	N1.tsv	mph	type s16 is 2 bytes, row size 4 (applied)
+name_conflict	0x80154640	N3a.tsv,N3b.tsv	race_count/schedule_length	N3a.tsv:schedule_length; N3b.tsv:race_count
 size_warn	0x80161450+0x0	N1.tsv	pos	type f32 is 4 bytes, row size 0 (applied)
 size_warn	0x80394280+0x0	N3b.tsv	bright_r	type u8 is 1 bytes, row size 4 (applied)
 size_warn	0x80394280+0x4	N3b.tsv	dark_r	type u8 is 1 bytes, row size 4 (applied)
