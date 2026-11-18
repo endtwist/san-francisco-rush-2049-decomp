@@ -35,6 +35,7 @@ typedef struct NatStruct {
     u32 native_size;
     u32 first, nmem;      /* members: nat_members[first .. first + nmem) in N64 offset order */
     u32 heap_size;        /* heap record types: the allocation size, else 0 */
+    u32 span;             /* the N64 bytes the members reach (end of the last member): what an object of a heap record type claims */
 } NatStruct;
 
 typedef struct NatRoot {

@@ -332,7 +332,7 @@ static void *obj_create(s32 sid, u32 n64, int *fresh);
 static void *import_ptr_typed(u32 v, s32 target)
 {
     if (target >= 0 && v >= 0x80000000u && v < 0x80000000u + RDRAM_MAX && !(v & 3) && g_nobj < 200000) {
-        u32 size = nat_structs[target].heap_size ? nat_structs[target].heap_size : nat_structs[target].n64_size;
+        u32 size = nat_structs[target].heap_size ? nat_structs[target].span : nat_structs[target].n64_size;
         u32 phys = PHYS(v);
         const NatObj *o = obj_find(phys);
         if (o && PHYS(o->n64) == phys && o->sid == target) return o->host;
@@ -472,7 +472,7 @@ static void *obj_create(s32 sid, u32 n64, int *fresh)
     *fresh = 0;
     if (old && PHYS(old->n64) == phys && old->sid == sid) return old->host;
     if (old) pp_fault("nat_obj_at: overlaps a live object", n64);
-    u32 size = st->heap_size ? st->heap_size : st->n64_size;
+    u32 size = st->heap_size ? st->span : st->n64_size;      /* a record of a heap block claims the bytes its members map, not the block */
     if (phys + size > RDRAM_MAX) pp_fault("nat_obj_at: object runs past RDRAM", n64);
     u32 off = (g_arena_used + 15u) & ~15u;
     if (off + st->native_size > NAT_ARENA_SIZE) pp_fault("nat_obj_at: arena full", n64);

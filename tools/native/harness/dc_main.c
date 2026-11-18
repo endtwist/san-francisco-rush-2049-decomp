@@ -418,11 +418,13 @@ int main(int argc, char **argv)
         if (isdup) { dup++; continue; }
         if (skip) { char h[24]; snprintf(h, sizeof h, "%016llx", (unsigned long long)c->hash); if (strstr(skip, h)) { nskip++; continue; } }
         if (maxcases && ran >= maxcases) break;
+        { const char *nf = getenv("DC_NOFORK");          /* DC_NOFORK=<case hash>: only that case, in this process (debugger) */
+          if (nf && strcmp(nf, "1")) { char h[24]; snprintf(h, sizeof h, "%016llx", (unsigned long long)c->hash); if (!strstr(nf, h)) continue; } }
         ran++;
         int fds[2];
         if (pipe(fds)) { perror("pipe"); return 2; }
         fflush(stdout); fflush(stderr);
-        pid_t pid = fork();
+        pid_t pid = getenv("DC_NOFORK") ? 0 : fork();       /* DC_NOFORK=1 or =<case hash>: run the (selected) case in this process, for a debugger */
         if (pid == 0) {
             close(fds[0]); dup2(fds[1], 3); signal(SIGALRM, on_alarm); alarm((unsigned)secs);
             int bad = run_case(c);
