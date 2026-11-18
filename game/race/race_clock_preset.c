@@ -8,28 +8,32 @@
  * ROM: 0x800E762C (228 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "race/native_bound.h"
+
+void pp_race_clock_preset(s32 t);
 
 void pp_race_clock_preset(s32 t)
 {
-    s32 v0 = -t;
-    pp_st_u32(0x80143FF4u, (u32)v0);
-    f32 k = LD(g_tick_len);
-    f32 f12 = (f32)v0 * k;
-    pp_st_f32(0x801543CCu, f12);
-    s32 mode = (s32)pp_ld_u32(0x8014A110u);
-    u32 p;
-    for (p = 0x8014A250u; p != 0x8014D280u; p += 0x808u) {
-        f32 sc;
-        if (mode != 2 || p == 0x8014A250u || (sc = pp_ld_f32(p + 0x718)) == 0.0f) {
-            pp_st_u32(p + 0x710, (u32)v0);
-            pp_st_f32(p + 0x714, f12);
-            pp_st_f32(p + 0x718, k);
+    s32 neg = -t;
+    framecount = neg;
+    f32 k = tick_len;
+    f32 clock = (f32)neg * k;
+    race_clock = clock;
+    s32 mode = game_mode;
+    for (int i = 0; i < 6; i++) {
+        Car *car = &cars[nb_idx(i, 6)];
+        f32 scale = car->fastin_modeltime;
+        if (mode != 2 || i == 0 || scale == 0.0f) {
+            car->fastin_lasttime = neg;
+            car->clock = clock;
+            car->fastin_modeltime = k;
             continue;
         }
-        f32 q = f12 / sc;
-        pp_st_u32(p + 0x710, (u32)(q < 0.0f ? pp_cv_s32(q - 0.5f) : pp_cv_s32(q + 0.5f)));
-        pp_st_f32(p + 0x714, f12);
+        f32 q = clock / scale;
+        car->fastin_lasttime = q < 0.0f ? pp_cv_s32(q - 0.5f) : pp_cv_s32(q + 0.5f);
+        car->clock = clock;
     }
 }
 

@@ -8,17 +8,15 @@
  * ROM: 0x800FBE30 (48 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 
 void pp_countdown_player_noop(void);
 
 void pp_countdown_player_noop(void)
 {
-    {
-        s16 i;
-        for (i = 0; i < LD(g_num_humans); i++)
-            {
-            }
+    s16 i;
+    for (i = 0; i < num_humans; i++) {
     }
 }
 

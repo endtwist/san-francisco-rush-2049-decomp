@@ -14,42 +14,46 @@
  * ROM: 0x800FBE60 (120 bytes)  race_go_reset
  * ROM: 0x800FBED8 (84 bytes)  race_time_limit
  */
-#include "runtime/pp_rt.h"
-#include "race/race.h"
+#include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
-#include "state.h"
-#include "records.h"
+#include "race/native_bound.h"
 
 /* 0x800FBF2C */
 void race_countdown(void)
 {
-    f32 t = viGetTimeToDeadline() + pp_ld_f32(0x801247F8u);
-    pp_st_s16(0x80152032u, (s16)pp_f2i_s32(t));
-    if (!(pp_ld_s16(0x80152032u) > 0)) pp_st_u32(0x801174B8u, 0x100000u);
+    f32 t = viGetTimeToDeadline() + unk_801247F8;
+    unk_80152032 = (s16)pp_f2i_s32(t);
+    if (!(unk_80152032 > 0))
+        gstate_next = 0x100000;
 }
 
 /* 0x800FBE60 */
 void race_go_reset(void)
 {
-    s32 n = LD(g_num_cars);
-    ST(g_lead_time, 0.0f);
-    ST(g_lead_flag, 0);
-    u32 rec = 0x80152818u, out = 0x80152218u;
-    for (s32 i = 0; i < n; i++, rec += 0x3B8u, out += 12u) {
-        f32 x = pp_ld_f32(rec + 8), y = pp_ld_f32(rec + 0xC), z = pp_ld_f32(rec + 0x10);
-        pp_st_f32(rec + 0x108, 0.0f);
-        pp_st_f32(out, x);
-        STR(StuntScore_x, out, time, y);
-        pp_st_f32(out + 8, z);
+    s32 n = num_cars;
+    s32 i;
+    lead_time = 0.0f;
+    lead_flag = 0;
+    for (i = 0; i < n; i++) {
+        f32 x = game_car[nb_idx(i, 6)].pos[0];
+        f32 y = game_car[i].pos[1];
+        f32 z = game_car[i].pos[2];
+        game_car[i].odo = 0.0f;
+        prev_pos[i].unk_0 = x;
+        prev_pos[i].unk_4 = y;
+        prev_pos[i].unk_8 = z;
     }
 }
 
 /* 0x800FBED8 */
 f32 race_time_limit(void)
 {
-    if (LD(g_game_mode) == 2) {
-        s32 k = LD(g_track_index);
-        if (k >= 0 && k < 6) return pp_ld_f32(0x80111754u + (u32)k * 4u);
+    if (game_mode == 2) {
+        s32 k = track_index;
+        if (k >= 0 && k < 6)
+            return arr_80111754[k];
     }
     return 600.0f;
 }

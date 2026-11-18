@@ -39,7 +39,6 @@
 #include "race/stunt_frame.c"
 #include "race/drone_catchup.c"
 #include "race/race_state.c"
-#include "race/race_countdown.c"
 
 s32 race_branch_remap(s32 node, s32 pos, u32 out_node, u32 out_pos, s32 stop_typed);
 s32 race_branch_map(s32 node, s32 pos, u32 out_node, u32 out_pos, s32 stop_typed, s32 depth);

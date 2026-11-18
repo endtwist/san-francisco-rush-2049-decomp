@@ -7,22 +7,19 @@
  * ROM: 0x800D5050 (148 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
+#include "race/native_bound.h"
 
 void pp_players_race_update(void);
 
 void pp_players_race_update(void)
 {
-    {
-        u32 r;
-        s32 i;
-        for (i = 0, r = 0x8014A250u; i != 6; i++, r = r + 2056 * 1u)
-            {
-                if (pp_ld_s16(r + 1992 * 1u) != 0 && (s8)pp_ld_u8(0x80152818u + (u32)i * 952u + 236 /*.pad0EC*/ + 621 * 1u) < 2)
-                    {
-                        car_reckon_snapshot(r);
-                    }
-            }
+    s32 i;
+    for (i = 0; i != 6; i++) {
+        if (cars[nb_idx(i, 6)].in_game_7C8 != 0 && game_car[i].pl_excluded < 2)
+            car_reckon_snapshot(nat_map_n64(&cars[i]));
     }
 }
 
