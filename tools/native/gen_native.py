@@ -987,8 +987,18 @@ def build_model():
                 break
         else:
             raise SystemExit('heap_types.spec: ptrfield %s +%d: no 4-byte member there' % (tname, off))
+    spec_by_name = {st.name: st for st in sst}
     for gname, addr, kind, gcount in sglob:
         r = Root(gname)
+        if kind in spec_by_name or kind + '_t' in spec_by_name:
+            # an array (or single instance) of a record type of the spec: `global NAME ADDR RECORD [COUNT]`
+            st = spec_by_name.get(kind) or spec_by_name[kind + '_t']
+            r.base, r.array, r.count, r.stride = addr, gcount > 1, gcount, st.n64_size
+            r.struct, r.ctype, r.members, r.off0 = st, None, list(st.members), 0
+            r.views = []
+            r.weight, r.named, r.cname_want, r.size = 10 ** 6, True, gname, st.n64_size
+            roots.append(r)
+            continue
         r.base, r.array, r.count, r.stride = addr, gcount > 1, gcount, (SIZE.get(kind, 4) if gcount > 1 else 0)
         r.struct, r.ctype, r.members, r.off0 = None, kind, None, 0
         r.weight, r.named, r.cname_want, r.size = 10 ** 6, True, gname, SIZE.get(kind, 4)

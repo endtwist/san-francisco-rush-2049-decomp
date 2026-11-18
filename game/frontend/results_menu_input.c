@@ -8,140 +8,106 @@
  * ROM: 0x800F87A0 (968 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 void pp_results_menu_input(void);
 
+/* posts a command block of the given kind to the sound thread's queue */
+static void post_sound_command(u8 kind)
+{
+    SndCmdSlot *msg;
+
+    rom_osRecvMesg(0x80142728u, 0, 1);
+    msg = (SndCmdSlot *)nat_map_host(snd_cmd_alloc());
+    msg->kind = kind;
+    rom_osSendMesg(0x80142728u, 0, 0);
+    rom_osSendMesg(0x801427A8u, nat_map_n64(msg), 0);
+}
+
+/* leaves the results for a new race: drops the track data and the effect nodes, resets the polygon pool and the split screen */
+static void release_race_for_restart(void)
+{
+    track_data_release((s32)track_index);
+    while (freelist != 0) {
+        effect_node_free(nat_map_n64(freelist), 1);
+    }
+    poly_pool_reset();
+    nplayers = 1;
+    split_views_setup_2p_narrow(1);
+    if (players_hud_blit != 0) {
+        RemoveBlit(players_hud_blit);
+        players_hud_blit = 0;
+    }
+}
+
 void pp_results_menu_input(void)
 {
-    {
-        u32 msg;
-        s32 buttons;
-        buttons = pp_ld_s32(0x8015694Cu);
-        if (buttons & 3)
-            {
-                menu_input_sound_play(buttons);
-                switch (LD(results_menu.selected))
-                    {
-                        case 0:
-                            results_menu_boxes_set(2);
-                        break;
-                        case 1:
-                            if (LD(g_game_mode) == 2)
-                                {
-                                    rom_osRecvMesg(0x80142728u, 0, 1);
-                                    pp_st_u8((msg = snd_cmd_alloc()) + 2 /*.unk2*/, 1);
-                                    rom_osSendMesg(0x80142728u, 0, 0);
-                                    rom_osSendMesg(0x801427A8u, msg, 0);
-                                    track_data_release((s32)LD(g_track_index));
-                                    while (LD(freelist) != 0)
-                                        {
-                                            effect_node_free(LD(freelist), 1);
-                                        }
-                                    poly_pool_reset();
-                                    ST(g_nplayers, 1);
-                                    split_views_setup_2p_narrow(1);
-                                    if (pp_ld_s32(0x801541A4u) != 0)
-                                        {
-                                            RemoveBlit(pp_ld_s32(0x801541A4u));
-                                            pp_st_s32(0x801541A4u, 0);
-                                        }
-                                    results_menu_close();
-                                    pp_st_s32(0x801174BCu, 262144);
-                                    ST(g_gstate_next, 4);
-                                }
-                            else
-                                {
-                                    results_menu_close();
-                                    pp_st_u8(0x80114650u, 1);
-                                    rom_osRecvMesg(0x80142728u, 0, 1);
-                                    pp_st_u8((msg = snd_cmd_alloc()) + 2 /*.unk2*/, 7);
-                                    rom_osSendMesg(0x80142728u, 0, 0);
-                                    rom_osSendMesg(0x801427A8u, msg, 0);
-                                    race_teardown();
-                                }
-                        break;
-                        case 2:
-                            case 3:
-                                case 4:
-                                    case 5:
-                                        case 6:
-                                            rom_osRecvMesg(0x80142728u, 0, 1);
-                        pp_st_u8((msg = snd_cmd_alloc()) + 2 /*.unk2*/, 1);
-                        rom_osSendMesg(0x80142728u, 0, 0);
-                        rom_osSendMesg(0x801427A8u, msg, 0);
-                        track_data_release((s32)LD(g_track_index));
-                        while (LD(freelist) != 0)
-                            {
-                                effect_node_free(LD(freelist), 1);
-                            }
-                        poly_pool_reset();
-                        ST(g_nplayers, 1);
-                        split_views_setup_2p_narrow(1);
-                        if (pp_ld_s32(0x801541A4u) != 0)
-                            {
-                                RemoveBlit(pp_ld_s32(0x801541A4u));
-                                pp_st_s32(0x801541A4u, 0);
-                            }
-                        if (LD(results_menu.selected) == 2)
-                            {
-                                pp_st_s32(0x801174BCu, 64);
-                            }
-                        else
-                            if (LD(results_menu.selected) == 3)
-                                {
-                                    pp_st_s32(0x801174BCu, 128);
-                                }
-                            else
-                                if (LD(results_menu.selected) == 4)
-                                    {
-                                        pp_st_s32(0x801174BCu, 256);
-                                    }
-                                else
-                                    if (LD(results_menu.selected) == 5)
-                                        {
-                                            pp_st_s32(0x801174BCu, 16384);
-                                        }
-                                    else
-                                        if (LD(results_menu.selected) == 6)
-                                            {
-                                                pp_st_s32(0x801174BCu, 16);
-                                            }
-                        results_menu_close();
-                        ST(g_gstate_next, 4);
-                        break;
-                    }
+    s32 buttons;
+
+    buttons = any_edge;
+    if (buttons & 3) {
+        menu_input_sound_play(buttons);
+        switch (results_menu.selected) {
+        case 0:
+            results_menu_boxes_set(2);
+            break;
+        case 1:
+            if (game_mode == 2) {
+                post_sound_command(1);
+                release_race_for_restart();
+                results_menu_close();
+                gstate_latch = 262144;
+                gstate_next = 4;
+            } else {
+                results_menu_close();
+                no_hud = 1;
+                post_sound_command(7);
+                race_teardown();
             }
-        else
-            {
-                buttons = pp_ld_s32(0x80149784u);
-                if (buttons & 1024)
-                    {
-                        menu_input_sound_updown(buttons);   /* ROM: a0 = *(s32 *)0x80149784 */
-                        do
-                            {
-                                if (({ u32 _t1 = 0x801391E0u; s32 _o = pp_ld_s32(_t1); s32 _n = _o - 1; pp_st_s32(_t1, _n); _n; }) < 0)
-                                    {
-                                        ST(results_menu.selected, 6);
-                                    }
-                            }
-                        while (results_menu_row_enabled(LD(results_menu.selected)) == 0);
-                    }
-                else
-                    if (buttons & 2048)
-                        {
-                            menu_input_sound_updown(buttons);   /* ROM: a0 = *(s32 *)0x80149784 */
-                            do
-                                {
-                                    if (({ u32 _t2 = 0x801391E0u; s32 _o = pp_ld_s32(_t2); s32 _n = _o + 1; pp_st_s32(_t2, _n); _n; }) >= 7)
-                                        {
-                                            ST(results_menu.selected, 0);
-                                        }
-                                }
-                            while (results_menu_row_enabled(LD(results_menu.selected)) == 0);
-                        }
+            break;
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+            post_sound_command(1);
+            release_race_for_restart();
+            if (results_menu.selected == 2) {
+                gstate_latch = 64;
+            } else if (results_menu.selected == 3) {
+                gstate_latch = 128;
+            } else if (results_menu.selected == 4) {
+                gstate_latch = 256;
+            } else if (results_menu.selected == 5) {
+                gstate_latch = 16384;
+            } else if (results_menu.selected == 6) {
+                gstate_latch = 16;
             }
+            results_menu_close();
+            gstate_next = 4;
+            break;
+        }
+    } else {
+        buttons = any_repeat;
+        if (buttons & 1024) {
+            menu_input_sound_updown(buttons);
+            do {
+                results_menu.selected = results_menu.selected - 1;
+                if (results_menu.selected < 0) {
+                    results_menu.selected = 6;
+                }
+            } while (results_menu_row_enabled(results_menu.selected) == 0);
+        } else if (buttons & 2048) {
+            menu_input_sound_updown(buttons);
+            do {
+                results_menu.selected = results_menu.selected + 1;
+                if (results_menu.selected >= 7) {
+                    results_menu.selected = 0;
+                }
+            } while (results_menu_row_enabled(results_menu.selected) == 0);
+        }
     }
 }
 

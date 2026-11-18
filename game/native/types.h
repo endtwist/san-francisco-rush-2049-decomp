@@ -2406,6 +2406,7 @@ typedef struct heap_8038CD14_4064 heap_8038CD14_4064;
 typedef struct heap_8038CD14_6496 heap_8038CD14_6496;
 typedef struct Heap Heap;
 typedef struct Block Block;
+typedef struct SndCmdSlot SndCmdSlot;
 
 /* struct ids of the serializer tables (nat_obj_at, nat_structs[]) */
 enum {
@@ -4803,6 +4804,7 @@ enum {
     NAT_SID_heap_8038CD14_6496 = 2391,
     NAT_SID_Heap = 2392,
     NAT_SID_Block = 2393,
+    NAT_SID_SndCmdSlot = 2394,
 };
 
 /* rdram_base_t: 4 bytes native, 128 bytes N64 */
@@ -21272,6 +21274,13 @@ struct Block {
     u8 lock;  /* N64 +0x16 */
 };
 
+/* SndCmdSlot: 4 bytes native, 24 bytes N64 */
+struct SndCmdSlot {
+    s16 id;  /* N64 +0x0 */
+    u8 kind;  /* N64 +0x2 */
+    s8 used;  /* N64 +0x3 */
+};
+
 extern rdram_base_t rdram_base[1];
 extern u32 unk_80000004;
 extern u32 unk_80000008;
@@ -25574,6 +25583,7 @@ extern s32 arr_801407E0[4];
 extern u16 map_net;
 extern void *route_pts;
 extern road_graph_t road_graph;
+extern s32 unk_80140800;
 extern arr_80140808_t arr_80140808[4];
 extern u8 arr_801409F0[16];
 extern mirror_b_t mirror_b;
@@ -25630,10 +25640,8 @@ extern u16 gSyncMagic;
 extern s8 unk_80142DB0;
 extern s8 arr_80142DB3[1];
 extern s8 arr_80142DB4[36];
-extern arr_80142DD8_t arr_80142DD8[1];
-extern s8 unk_80142F42;
-extern s8 arr_801439D8[1];
-extern u8 unk_801439E1[11];
+extern SndCmdSlot arr_80142DD8[128];
+extern u8 unk_801439D8[32];
 extern s8 arr_801439F8[8];
 extern repeat_t repeat[5];
 extern venue_load_t venue_load;
@@ -26265,15 +26273,7 @@ extern s16 num_humans;
 extern s16 ncols;
 extern u8 shown[4];
 extern s32 game_mode;
-extern PlayerRec players[2];
-extern s8 unk_8014A1B0;
-extern s8 unk_8014A1B1;
-extern s8 unk_8014A1F2;
-extern s32 unk_8014A1F4;
-extern s8 unk_8014A1FC;
-extern s8 unk_8014A1FD;
-extern s8 unk_8014A23E;
-extern s32 unk_8014A240;
+extern PlayerRec players[4];
 extern ui_t ui;
 extern Car cars[6];
 extern s8 unk_8014A453;
@@ -26487,6 +26487,7 @@ extern void *unk_80156948;
 extern u32 any_edge;
 extern s16 unk_80156950;
 extern p1_cur_t p1_cur[1];
+extern s32 unk_8015698C;
 extern u32 flags_b;
 extern s32 gObjectMaxCount;
 extern s32 unk_801569AC;
@@ -36279,6 +36280,6 @@ extern f32 unk_807E0248;
 extern f32 unk_807E0274;
 
 /* The touched bytes no member covers (untyped runs, tools/native/native_raw.tsv): one store, the runs are slices of it. */
-extern u8 nat_raw_store[1385083];
+extern u8 nat_raw_store[1382342];
 
 #endif

@@ -4302,6 +4302,7 @@ root	arr_801407E0		0x801407E0	0	4	4	4	be	s32				4
 root	map_net		0x801407F0	0	2	1	2	be	u16				41
 root	route_pts		0x801407F4	0	4	1	4	be	ptr				77
 root	road_graph		0x801407F8	0	8	1	8	be	struct	road_graph_t			
+root	unk_80140800		0x80140800	0	4	1	4	be	s32				1000000
 root	arr_80140808		0x80140808	0	120	4	120	be	struct	arr_80140808_t			
 root	arr_801409F0		0x801409F0	0	1	16	1	be	u8				1
 root	mirror_b		0x80140A04	0	6	1	6	be	struct	mirror_b_t			
@@ -4358,10 +4359,8 @@ root	gSyncMagic		0x80142D90	0	2	1	2	be	u16				1
 root	unk_80142DB0		0x80142DB0	0	1	1	1	be	s8				17
 root	arr_80142DB3		0x80142DB3	0	1	1	1	be	s8				1
 root	arr_80142DB4		0x80142DB4	0	1	36	1	be	s8				2
-root	arr_80142DD8		0x80142DD8	0	24	1	24	be	struct	arr_80142DD8_t			
-root	unk_80142F42		0x80142F42	0	1	1	1	be	s8				3
-root	arr_801439D8		0x801439D8	0	1	1	8	be	s8				4
-root	unk_801439E1		0x801439E1	0	1	11	1	be	u8				9
+root	arr_80142DD8		0x80142DD8	0	24	128	24	be	struct	SndCmdSlot			
+root	unk_801439D8		0x801439D8	0	1	32	1	be	u8				1000000
 root	arr_801439F8		0x801439F8	0	1	8	1	be	s8				3
 root	repeat		0x80143A00	0	4	5	4	be	struct	repeat_t			
 root	venue_load		0x80143A14	0	36	1	36	be	struct	venue_load_t			
@@ -4993,15 +4992,7 @@ root	num_humans		0x8014A108	0	2	1	2	be	s16				332
 root	ncols		0x8014A10A	0	2	1	2	be	s16				7
 root	shown		0x8014A10C	0	1	4	1	be	u8				4
 root	game_mode		0x8014A110	0	4	1	4	be	s32				305
-root	players		0x8014A118	0	76	2	76	be	struct	PlayerRec			
-root	unk_8014A1B0		0x8014A1B0	0	1	1	1	be	s8				1
-root	unk_8014A1B1		0x8014A1B1	0	1	1	1	be	s8				1
-root	unk_8014A1F2		0x8014A1F2	0	1	1	1	be	s8				1
-root	unk_8014A1F4		0x8014A1F4	0	4	1	4	be	s32				1
-root	unk_8014A1FC		0x8014A1FC	0	1	1	1	be	s8				1
-root	unk_8014A1FD		0x8014A1FD	0	1	1	1	be	s8				1
-root	unk_8014A23E		0x8014A23E	0	1	1	1	be	s8				1
-root	unk_8014A240		0x8014A240	0	4	1	4	be	s32				1
+root	players		0x8014A118	0	76	4	76	be	struct	PlayerRec			
 root	ui		0x8014A248	0	4	1	4	be	struct	ui_t			
 root	cars		0x8014A250	0	2056	6	2056	be	struct	Car			
 root	unk_8014A453		0x8014A453	0	1	1	1	be	s8				1
@@ -5215,6 +5206,7 @@ root	unk_80156948		0x80156948	0	4	1	4	be	ptr				5
 root	any_edge		0x8015694C	0	4	1	4	be	u32				68
 root	unk_80156950		0x80156950	0	2	1	2	be	s16				4
 root	p1_cur		0x80156978	0	4	1	4	be	struct	p1_cur_t			
+root	unk_8015698C		0x8015698C	0	4	1	4	be	s32				1000000
 root	flags_b		0x8015699C	0	4	1	4	be	u32				2
 root	gObjectMaxCount		0x801569A8	0	4	1	4	be	s32				2
 root	unk_801569AC		0x801569AC	0	4	1	4	be	s32				3
@@ -21896,3 +21888,6 @@ member	Block	owner	0x10	32	4	1	4	be	ptr			heap_types.spec	20
 member	Block	used	0x14	40	1	1	1	be	s8			heap_types.spec	20
 member	Block	tag	0x15	41	1	1	1	be	s8			heap_types.spec	20
 member	Block	lock	0x16	42	1	1	1	be	u8			heap_types.spec	20
+member	SndCmdSlot	id	0x0	0	2	1	2	be	s16			heap_types.spec	20
+member	SndCmdSlot	kind	0x2	2	1	1	1	be	u8			heap_types.spec	20
+member	SndCmdSlot	used	0x3	3	1	1	1	be	s8			heap_types.spec	20

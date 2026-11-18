@@ -7,62 +7,58 @@
  * ROM: 0x80105B74 (564 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_idx.h"
 #include "rom_calls.h"
 
 s32 pp_results_order_build(s32 arg0);
 
 s32 pp_results_order_build(s32 arg0)
 {
-    PP_FRAME(_fp, 16);
-    {
-        s32 k;
-        s16 i;
-        s16 j;
-        s16 idx;
-        s16 num;
-        for (k = 0; k < 4; k++)
-            {
-                time_to_digits(LD(game_car, k, place_locked) == 1 ? LD(game_car, k, fintime) : pp_ld_f32(0x801543CCu), 0x801439D8u + (u32)k * 8u, 102);
-            }
-        for (i = 0; i < 6; i++)
-            {
-                pp_st_s8(0x80142DB4u + (u32)i * 1u, -1);
-            }
-        num = LD(g_num_cars);
-        for (i = 0; i < num; i++)
-            {
-                idx = 0;
-                for (j = 0; j < num; j++)
-                    {
-                        idx = LD(cars, j, slot);
-                        if (i == LD(game_car, idx, place))
-                            {
-                                break;
-                            }
-                    }
-                pp_st_s16(_fp + 0 + (u32)i * 2u, idx);
-            }
-        i = 0;
-        for (j = 0; j < pp_ld_s16(0x80153FD2u); j++)
-            {
-                pp_st_s8(0x80142DB4u + (u32)(num - j - 1) * 1u, (s8)pp_ld_u8(0x8014A118u + (u32)j * 76u + 0 /*.slot*/));
-            }
-        for (; i < num; i++)
-            {
-                idx = pp_ld_s16(_fp + 0 + (u32)i * 2u);
-                if (LD(cars, idx, kind) == 1)
-                    {
-                        pp_st_s8(0x80142DB4u + (u32)(num - j++ - 1) * 1u, (s8)idx);
-                    }
-                if (j == num)
-                    {
-                        break;
-                    }
-            }
-        pp_st_s16(0x80142D70u, 1);
-        return 1;
+    s32 k;
+    s16 i;
+    s16 j;
+    s16 idx;
+    s16 num;
+    s16 by_place[6];    /* the car slot of each place: the original kept these in its frame */
+
+    (void)arg0;
+    for (k = 0; k < 4; k++) {
+        const CarData *gc = &game_car[nat_idx(k, 6)];
+        /* the digits of car k: an 8-byte string at 0x801439D8 + 8 * k, filled by time_to_digits */
+        time_to_digits(gc->place_locked_EF == 1 ? gc->fintime : race_clock, nat_map_n64(&unk_801439D8[k * 8]), 102);
     }
+    for (i = 0; i < 6; i++) {
+        arr_80142DB4[i] = -1;
+    }
+    num = num_cars;
+    for (i = 0; i < num; i++) {
+        idx = 0;
+        for (j = 0; j < num; j++) {
+            idx = cars[nat_idx(j, 6)].slot_7C6;
+            if (i == game_car[nat_idx(idx, 6)].place_EE) {
+                break;
+            }
+        }
+        by_place[nat_idx(i, 6)] = idx;
+    }
+    i = 0;
+    for (j = 0; j < local_player_count; j++) {
+        arr_80142DB4[nat_idx(num - j - 1, 6)] = (s8)players[nat_idx(j, 4)].raw_0[0];    /* raw_0[0]: the slot byte of the player record */
+    }
+    for (; i < num; i++) {
+        idx = by_place[nat_idx(i, 6)];
+        if (cars[nat_idx(idx, 6)].kind == 1) {
+            arr_80142DB4[nat_idx(num - j - 1, 6)] = (s8)idx;
+            j++;
+        }
+        if (j == num) {
+            break;
+        }
+    }
+    unk_80142D70 = 1;
+    return 1;
 }
 
 PPRet pp_thunk_results_order_build(const PPArg *a)
