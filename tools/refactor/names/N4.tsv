@@ -1,0 +1,300 @@
+key	struct_path	name	type	confidence	evidence
+0x800344E4	os_thread_800344E0	priority	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the priority value at +0x4 of the OSThread; libultra OSThread field
+0x800344E8	os_thread_800344E0	queue	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the queue value at +0x8 of the OSThread; libultra OSThread field
+0x800344EC	os_thread_800344E0	tlnext	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the tlnext value at +0xC of the OSThread; libultra OSThread field
+0x800344F0	os_thread_800344E0	state	u16	high	osCreateThread (k_create_thread, boot_os.c) stores the state value at +0x10 of the OSThread; libultra OSThread field
+0x800344F2	os_thread_800344E0	flags	u16	high	osCreateThread (k_create_thread, boot_os.c) stores the flags value at +0x12 of the OSThread; libultra OSThread field
+0x800344F4	os_thread_800344E0	id	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the id value at +0x14 of the OSThread; libultra OSThread field
+0x800344F8	os_thread_800344E0	fp	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the fp value at +0x18 of the OSThread; libultra OSThread field
+0x80034518	os_thread_800344E0	context.a0_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.a0_hi value at +0x38 of the OSThread; libultra OSThread field
+0x8003451C	os_thread_800344E0	context.a0	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.a0 value at +0x3C of the OSThread; libultra OSThread field
+0x800345D0	os_thread_800344E0	context.sp_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sp_hi value at +0xF0 of the OSThread; libultra OSThread field
+0x800345D4	os_thread_800344E0	context.sp	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sp value at +0xF4 of the OSThread; libultra OSThread field
+0x800345E0	os_thread_800344E0	context.ra_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.ra_hi value at +0x100 of the OSThread; libultra OSThread field
+0x800345E4	os_thread_800344E0	context.ra	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.ra value at +0x104 of the OSThread; libultra OSThread field
+0x800345F8	os_thread_800344E0	context.sr	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sr value at +0x118 of the OSThread; libultra OSThread field
+0x800345FC	os_thread_800344E0	context.pc	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.pc value at +0x11C of the OSThread; libultra OSThread field
+0x80034608	os_thread_800344E0	context.rcp	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.rcp value at +0x128 of the OSThread; libultra OSThread field
+0x8003460C	os_thread_800344E0	context.fpcsr	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.fpcsr value at +0x12C of the OSThread; libultra OSThread field
+0x80034694	os_thread_80034690	priority	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the priority value at +0x4 of the OSThread; libultra OSThread field
+0x80034698	os_thread_80034690	queue	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the queue value at +0x8 of the OSThread; libultra OSThread field
+0x8003469C	os_thread_80034690	tlnext	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the tlnext value at +0xC of the OSThread; libultra OSThread field
+0x800346A0	os_thread_80034690	state	u16	high	osCreateThread (k_create_thread, boot_os.c) stores the state value at +0x10 of the OSThread; libultra OSThread field
+0x800346A2	os_thread_80034690	flags	u16	high	osCreateThread (k_create_thread, boot_os.c) stores the flags value at +0x12 of the OSThread; libultra OSThread field
+0x800346A4	os_thread_80034690	id	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the id value at +0x14 of the OSThread; libultra OSThread field
+0x800346A8	os_thread_80034690	fp	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the fp value at +0x18 of the OSThread; libultra OSThread field
+0x800346C8	os_thread_80034690	context.a0_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.a0_hi value at +0x38 of the OSThread; libultra OSThread field
+0x800346CC	os_thread_80034690	context.a0	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.a0 value at +0x3C of the OSThread; libultra OSThread field
+0x80034780	os_thread_80034690	context.sp_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sp_hi value at +0xF0 of the OSThread; libultra OSThread field
+0x80034784	os_thread_80034690	context.sp	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sp value at +0xF4 of the OSThread; libultra OSThread field
+0x80034790	os_thread_80034690	context.ra_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.ra_hi value at +0x100 of the OSThread; libultra OSThread field
+0x80034794	os_thread_80034690	context.ra	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.ra value at +0x104 of the OSThread; libultra OSThread field
+0x800347A8	os_thread_80034690	context.sr	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sr value at +0x118 of the OSThread; libultra OSThread field
+0x800347AC	os_thread_80034690	context.pc	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.pc value at +0x11C of the OSThread; libultra OSThread field
+0x800347B8	os_thread_80034690	context.rcp	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.rcp value at +0x128 of the OSThread; libultra OSThread field
+0x800347BC	os_thread_80034690	context.fpcsr	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.fpcsr value at +0x12C of the OSThread; libultra OSThread field
+0x80034844	os_thread_80034840	priority	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the priority value at +0x4 of the OSThread; libultra OSThread field
+0x80034848	os_thread_80034840	queue	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the queue value at +0x8 of the OSThread; libultra OSThread field
+0x8003484C	os_thread_80034840	tlnext	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the tlnext value at +0xC of the OSThread; libultra OSThread field
+0x80034850	os_thread_80034840	state	u16	high	osCreateThread (k_create_thread, boot_os.c) stores the state value at +0x10 of the OSThread; libultra OSThread field
+0x80034852	os_thread_80034840	flags	u16	high	osCreateThread (k_create_thread, boot_os.c) stores the flags value at +0x12 of the OSThread; libultra OSThread field
+0x80034854	os_thread_80034840	id	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the id value at +0x14 of the OSThread; libultra OSThread field
+0x80034858	os_thread_80034840	fp	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the fp value at +0x18 of the OSThread; libultra OSThread field
+0x80034878	os_thread_80034840	context.a0_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.a0_hi value at +0x38 of the OSThread; libultra OSThread field
+0x8003487C	os_thread_80034840	context.a0	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.a0 value at +0x3C of the OSThread; libultra OSThread field
+0x80034930	os_thread_80034840	context.sp_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sp_hi value at +0xF0 of the OSThread; libultra OSThread field
+0x80034934	os_thread_80034840	context.sp	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sp value at +0xF4 of the OSThread; libultra OSThread field
+0x80034940	os_thread_80034840	context.ra_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.ra_hi value at +0x100 of the OSThread; libultra OSThread field
+0x80034944	os_thread_80034840	context.ra	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.ra value at +0x104 of the OSThread; libultra OSThread field
+0x80034958	os_thread_80034840	context.sr	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sr value at +0x118 of the OSThread; libultra OSThread field
+0x8003495C	os_thread_80034840	context.pc	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.pc value at +0x11C of the OSThread; libultra OSThread field
+0x80034968	os_thread_80034840	context.rcp	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.rcp value at +0x128 of the OSThread; libultra OSThread field
+0x8003496C	os_thread_80034840	context.fpcsr	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.fpcsr value at +0x12C of the OSThread; libultra OSThread field
+0x800349F4	os_thread_800349F0	priority	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the priority value at +0x4 of the OSThread; libultra OSThread field
+0x800349F8	os_thread_800349F0	queue	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the queue value at +0x8 of the OSThread; libultra OSThread field
+0x800349FC	os_thread_800349F0	tlnext	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the tlnext value at +0xC of the OSThread; libultra OSThread field
+0x80034A00	os_thread_800349F0	state	u16	high	osCreateThread (k_create_thread, boot_os.c) stores the state value at +0x10 of the OSThread; libultra OSThread field
+0x80034A02	os_thread_800349F0	flags	u16	high	osCreateThread (k_create_thread, boot_os.c) stores the flags value at +0x12 of the OSThread; libultra OSThread field
+0x80034A04	os_thread_800349F0	id	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the id value at +0x14 of the OSThread; libultra OSThread field
+0x80034A08	os_thread_800349F0	fp	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the fp value at +0x18 of the OSThread; libultra OSThread field
+0x80034A28	os_thread_800349F0	context.a0_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.a0_hi value at +0x38 of the OSThread; libultra OSThread field
+0x80034A2C	os_thread_800349F0	context.a0	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.a0 value at +0x3C of the OSThread; libultra OSThread field
+0x80034AE0	os_thread_800349F0	context.sp_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sp_hi value at +0xF0 of the OSThread; libultra OSThread field
+0x80034AE4	os_thread_800349F0	context.sp	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sp value at +0xF4 of the OSThread; libultra OSThread field
+0x80034AF0	os_thread_800349F0	context.ra_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.ra_hi value at +0x100 of the OSThread; libultra OSThread field
+0x80034AF4	os_thread_800349F0	context.ra	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.ra value at +0x104 of the OSThread; libultra OSThread field
+0x80034B08	os_thread_800349F0	context.sr	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sr value at +0x118 of the OSThread; libultra OSThread field
+0x80034B0C	os_thread_800349F0	context.pc	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.pc value at +0x11C of the OSThread; libultra OSThread field
+0x80034B18	os_thread_800349F0	context.rcp	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.rcp value at +0x128 of the OSThread; libultra OSThread field
+0x80034B1C	os_thread_800349F0	context.fpcsr	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.fpcsr value at +0x12C of the OSThread; libultra OSThread field
+0x80034BA4	os_thread_80034BA0	priority	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the priority value at +0x4 of the OSThread; libultra OSThread field
+0x80034BA8	os_thread_80034BA0	queue	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the queue value at +0x8 of the OSThread; libultra OSThread field
+0x80034BAC	os_thread_80034BA0	tlnext	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the tlnext value at +0xC of the OSThread; libultra OSThread field
+0x80034BB0	os_thread_80034BA0	state	u16	high	osCreateThread (k_create_thread, boot_os.c) stores the state value at +0x10 of the OSThread; libultra OSThread field
+0x80034BB2	os_thread_80034BA0	flags	u16	high	osCreateThread (k_create_thread, boot_os.c) stores the flags value at +0x12 of the OSThread; libultra OSThread field
+0x80034BB4	os_thread_80034BA0	id	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the id value at +0x14 of the OSThread; libultra OSThread field
+0x80034BB8	os_thread_80034BA0	fp	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the fp value at +0x18 of the OSThread; libultra OSThread field
+0x80034BD8	os_thread_80034BA0	context.a0_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.a0_hi value at +0x38 of the OSThread; libultra OSThread field
+0x80034BDC	os_thread_80034BA0	context.a0	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.a0 value at +0x3C of the OSThread; libultra OSThread field
+0x80034C90	os_thread_80034BA0	context.sp_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sp_hi value at +0xF0 of the OSThread; libultra OSThread field
+0x80034C94	os_thread_80034BA0	context.sp	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sp value at +0xF4 of the OSThread; libultra OSThread field
+0x80034CA0	os_thread_80034BA0	context.ra_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.ra_hi value at +0x100 of the OSThread; libultra OSThread field
+0x80034CA4	os_thread_80034BA0	context.ra	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.ra value at +0x104 of the OSThread; libultra OSThread field
+0x80034CB8	os_thread_80034BA0	context.sr	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sr value at +0x118 of the OSThread; libultra OSThread field
+0x80034CBC	os_thread_80034BA0	context.pc	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.pc value at +0x11C of the OSThread; libultra OSThread field
+0x80034CC8	os_thread_80034BA0	context.rcp	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.rcp value at +0x128 of the OSThread; libultra OSThread field
+0x80034CCC	os_thread_80034BA0	context.fpcsr	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.fpcsr value at +0x12C of the OSThread; libultra OSThread field
+0x80034D54	os_thread_80034D50	priority	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the priority value at +0x4 of the OSThread; libultra OSThread field
+0x80034D58	os_thread_80034D50	queue	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the queue value at +0x8 of the OSThread; libultra OSThread field
+0x80034D5C	os_thread_80034D50	tlnext	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the tlnext value at +0xC of the OSThread; libultra OSThread field
+0x80034D60	os_thread_80034D50	state	u16	high	osCreateThread (k_create_thread, boot_os.c) stores the state value at +0x10 of the OSThread; libultra OSThread field
+0x80034D62	os_thread_80034D50	flags	u16	high	osCreateThread (k_create_thread, boot_os.c) stores the flags value at +0x12 of the OSThread; libultra OSThread field
+0x80034D64	os_thread_80034D50	id	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the id value at +0x14 of the OSThread; libultra OSThread field
+0x80034D68	os_thread_80034D50	fp	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the fp value at +0x18 of the OSThread; libultra OSThread field
+0x80034D88	os_thread_80034D50	context.a0_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.a0_hi value at +0x38 of the OSThread; libultra OSThread field
+0x80034D8C	os_thread_80034D50	context.a0	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.a0 value at +0x3C of the OSThread; libultra OSThread field
+0x80034E40	os_thread_80034D50	context.sp_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sp_hi value at +0xF0 of the OSThread; libultra OSThread field
+0x80034E44	os_thread_80034D50	context.sp	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sp value at +0xF4 of the OSThread; libultra OSThread field
+0x80034E50	os_thread_80034D50	context.ra_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.ra_hi value at +0x100 of the OSThread; libultra OSThread field
+0x80034E54	os_thread_80034D50	context.ra	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.ra value at +0x104 of the OSThread; libultra OSThread field
+0x80034E68	os_thread_80034D50	context.sr	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sr value at +0x118 of the OSThread; libultra OSThread field
+0x80034E6C	os_thread_80034D50	context.pc	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.pc value at +0x11C of the OSThread; libultra OSThread field
+0x80034E78	os_thread_80034D50	context.rcp	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.rcp value at +0x128 of the OSThread; libultra OSThread field
+0x80034E7C	os_thread_80034D50	context.fpcsr	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.fpcsr value at +0x12C of the OSThread; libultra OSThread field
+0x80034F04	os_thread_80034F00	priority	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the priority value at +0x4 of the OSThread; libultra OSThread field
+0x80034F08	os_thread_80034F00	queue	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the queue value at +0x8 of the OSThread; libultra OSThread field
+0x80034F0C	os_thread_80034F00	tlnext	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the tlnext value at +0xC of the OSThread; libultra OSThread field
+0x80034F10	os_thread_80034F00	state	u16	high	osCreateThread (k_create_thread, boot_os.c) stores the state value at +0x10 of the OSThread; libultra OSThread field
+0x80034F12	os_thread_80034F00	flags	u16	high	osCreateThread (k_create_thread, boot_os.c) stores the flags value at +0x12 of the OSThread; libultra OSThread field
+0x80034F14	os_thread_80034F00	id	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the id value at +0x14 of the OSThread; libultra OSThread field
+0x80034F18	os_thread_80034F00	fp	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the fp value at +0x18 of the OSThread; libultra OSThread field
+0x80034F38	os_thread_80034F00	context.a0_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.a0_hi value at +0x38 of the OSThread; libultra OSThread field
+0x80034F3C	os_thread_80034F00	context.a0	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.a0 value at +0x3C of the OSThread; libultra OSThread field
+0x80034FF0	os_thread_80034F00	context.sp_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sp_hi value at +0xF0 of the OSThread; libultra OSThread field
+0x80034FF4	os_thread_80034F00	context.sp	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sp value at +0xF4 of the OSThread; libultra OSThread field
+0x80035000	os_thread_80034F00	context.ra_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.ra_hi value at +0x100 of the OSThread; libultra OSThread field
+0x80035004	os_thread_80034F00	context.ra	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.ra value at +0x104 of the OSThread; libultra OSThread field
+0x80035018	os_thread_80034F00	context.sr	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sr value at +0x118 of the OSThread; libultra OSThread field
+0x8003501C	os_thread_80034F00	context.pc	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.pc value at +0x11C of the OSThread; libultra OSThread field
+0x80035028	os_thread_80034F00	context.rcp	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.rcp value at +0x128 of the OSThread; libultra OSThread field
+0x8003502C	os_thread_80034F00	context.fpcsr	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.fpcsr value at +0x12C of the OSThread; libultra OSThread field
+0x800350B4	os_thread_800350B0	priority	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the priority value at +0x4 of the OSThread; libultra OSThread field
+0x800350B8	os_thread_800350B0	queue	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the queue value at +0x8 of the OSThread; libultra OSThread field
+0x800350BC	os_thread_800350B0	tlnext	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the tlnext value at +0xC of the OSThread; libultra OSThread field
+0x800350C0	os_thread_800350B0	state	u16	high	osCreateThread (k_create_thread, boot_os.c) stores the state value at +0x10 of the OSThread; libultra OSThread field
+0x800350C2	os_thread_800350B0	flags	u16	high	osCreateThread (k_create_thread, boot_os.c) stores the flags value at +0x12 of the OSThread; libultra OSThread field
+0x800350C4	os_thread_800350B0	id	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the id value at +0x14 of the OSThread; libultra OSThread field
+0x800350C8	os_thread_800350B0	fp	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the fp value at +0x18 of the OSThread; libultra OSThread field
+0x800350E8	os_thread_800350B0	context.a0_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.a0_hi value at +0x38 of the OSThread; libultra OSThread field
+0x800350EC	os_thread_800350B0	context.a0	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.a0 value at +0x3C of the OSThread; libultra OSThread field
+0x800351A0	os_thread_800350B0	context.sp_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sp_hi value at +0xF0 of the OSThread; libultra OSThread field
+0x800351A4	os_thread_800350B0	context.sp	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sp value at +0xF4 of the OSThread; libultra OSThread field
+0x800351B0	os_thread_800350B0	context.ra_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.ra_hi value at +0x100 of the OSThread; libultra OSThread field
+0x800351B4	os_thread_800350B0	context.ra	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.ra value at +0x104 of the OSThread; libultra OSThread field
+0x800351C8	os_thread_800350B0	context.sr	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sr value at +0x118 of the OSThread; libultra OSThread field
+0x800351CC	os_thread_800350B0	context.pc	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.pc value at +0x11C of the OSThread; libultra OSThread field
+0x800351D8	os_thread_800350B0	context.rcp	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.rcp value at +0x128 of the OSThread; libultra OSThread field
+0x800351DC	os_thread_800350B0	context.fpcsr	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.fpcsr value at +0x12C of the OSThread; libultra OSThread field
+0x80035264	os_thread_80035260	priority	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the priority value at +0x4 of the OSThread; libultra OSThread field
+0x80035268	os_thread_80035260	queue	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the queue value at +0x8 of the OSThread; libultra OSThread field
+0x8003526C	os_thread_80035260	tlnext	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the tlnext value at +0xC of the OSThread; libultra OSThread field
+0x80035270	os_thread_80035260	state	u16	high	osCreateThread (k_create_thread, boot_os.c) stores the state value at +0x10 of the OSThread; libultra OSThread field
+0x80035272	os_thread_80035260	flags	u16	high	osCreateThread (k_create_thread, boot_os.c) stores the flags value at +0x12 of the OSThread; libultra OSThread field
+0x80035274	os_thread_80035260	id	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the id value at +0x14 of the OSThread; libultra OSThread field
+0x80035278	os_thread_80035260	fp	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the fp value at +0x18 of the OSThread; libultra OSThread field
+0x80035298	os_thread_80035260	context.a0_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.a0_hi value at +0x38 of the OSThread; libultra OSThread field
+0x8003529C	os_thread_80035260	context.a0	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.a0 value at +0x3C of the OSThread; libultra OSThread field
+0x80035350	os_thread_80035260	context.sp_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sp_hi value at +0xF0 of the OSThread; libultra OSThread field
+0x80035354	os_thread_80035260	context.sp	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sp value at +0xF4 of the OSThread; libultra OSThread field
+0x80035360	os_thread_80035260	context.ra_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.ra_hi value at +0x100 of the OSThread; libultra OSThread field
+0x80035364	os_thread_80035260	context.ra	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.ra value at +0x104 of the OSThread; libultra OSThread field
+0x80035378	os_thread_80035260	context.sr	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sr value at +0x118 of the OSThread; libultra OSThread field
+0x8003537C	os_thread_80035260	context.pc	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.pc value at +0x11C of the OSThread; libultra OSThread field
+0x80035388	os_thread_80035260	context.rcp	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.rcp value at +0x128 of the OSThread; libultra OSThread field
+0x8003538C	os_thread_80035260	context.fpcsr	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.fpcsr value at +0x12C of the OSThread; libultra OSThread field
+0x800354F4	os_thread_800354F0	priority	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the priority value at +0x4 of the OSThread; libultra OSThread field
+0x800354F8	os_thread_800354F0	queue	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the queue value at +0x8 of the OSThread; libultra OSThread field
+0x800354FC	os_thread_800354F0	tlnext	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the tlnext value at +0xC of the OSThread; libultra OSThread field
+0x80035502	os_thread_800354F0	flags	u16	high	osCreateThread (k_create_thread, boot_os.c) stores the flags value at +0x12 of the OSThread; libultra OSThread field
+0x80035528	os_thread_800354F0	context.a0_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.a0_hi value at +0x38 of the OSThread; libultra OSThread field
+0x8003552C	os_thread_800354F0	context.a0	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.a0 value at +0x3C of the OSThread; libultra OSThread field
+0x800355E0	os_thread_800354F0	context.sp_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sp_hi value at +0xF0 of the OSThread; libultra OSThread field
+0x800355E4	os_thread_800354F0	context.sp	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sp value at +0xF4 of the OSThread; libultra OSThread field
+0x800355F0	os_thread_800354F0	context.ra_hi	s32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.ra_hi value at +0x100 of the OSThread; libultra OSThread field
+0x800355F4	os_thread_800354F0	context.ra	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.ra value at +0x104 of the OSThread; libultra OSThread field
+0x80035608	os_thread_800354F0	context.sr	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.sr value at +0x118 of the OSThread; libultra OSThread field
+0x8003560C	os_thread_800354F0	context.pc	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.pc value at +0x11C of the OSThread; libultra OSThread field
+0x80035618	os_thread_800354F0	context.rcp	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.rcp value at +0x128 of the OSThread; libultra OSThread field
+0x8003561C	os_thread_800354F0	context.fpcsr	u32	high	osCreateThread (k_create_thread, boot_os.c) stores the context.fpcsr value at +0x12C of the OSThread; libultra OSThread field
+0x8002ECC4	msg_queue_8002ECC0	fullqueue	u32	medium	OSMesgQueue field at +0x4 (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x8002ECC8	msg_queue_8002ECC0	valid_count	s32	medium	OSMesgQueue field at +0x8 (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x8002ECCC	msg_queue_8002ECC0	first	s32	medium	OSMesgQueue field at +0xC (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x8002ECD4	msg_queue_8002ECC0	msg	u32	medium	OSMesgQueue field at +0x14 (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x8002ECFC	msg_queue_8002ECF8	fullqueue	u32	medium	OSMesgQueue field at +0x4 (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x8002ED00	msg_queue_8002ECF8	valid_count	s32	medium	OSMesgQueue field at +0x8 (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x8002ED04	msg_queue_8002ECF8	first	s32	medium	OSMesgQueue field at +0xC (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x8002ED0C	msg_queue_8002ECF8	msg	u32	medium	OSMesgQueue field at +0x14 (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x8002F194	msg_queue_8002F190	fullqueue	u32	medium	OSMesgQueue field at +0x4 (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x8002F198	msg_queue_8002F190	valid_count	s32	medium	OSMesgQueue field at +0x8 (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x8002F19C	msg_queue_8002F190	first	s32	medium	OSMesgQueue field at +0xC (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x8002F1A4	msg_queue_8002F190	msg	u32	medium	OSMesgQueue field at +0x14 (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x80035414	msg_queue_80035410	fullqueue	u32	medium	OSMesgQueue field at +0x4 (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x80035424	msg_queue_80035410	msg	u32	medium	OSMesgQueue field at +0x14 (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x8003542C	msg_queue_80035428	fullqueue	u32	medium	OSMesgQueue field at +0x4 (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x8003543C	msg_queue_80035428	msg	u32	medium	OSMesgQueue field at +0x14 (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x80035444	msg_queue_80035440	fullqueue	u32	medium	OSMesgQueue field at +0x4 (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x80035448	msg_queue_80035440	valid_count	s32	medium	OSMesgQueue field at +0x8 (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x8003544C	msg_queue_80035440	first	s32	medium	OSMesgQueue field at +0xC (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x80035454	msg_queue_80035440	msg	u32	medium	OSMesgQueue field at +0x14 (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x800366A4	msg_queue_800366A0	fullqueue	u32	medium	OSMesgQueue field at +0x4 (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x800366A8	msg_queue_800366A0	valid_count	s32	medium	OSMesgQueue field at +0x8 (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x800366AC	msg_queue_800366A0	first	s32	medium	OSMesgQueue field at +0xC (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x800366B0	msg_queue_800366A0	msg_count	s32	medium	OSMesgQueue field at +0x10 (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x800366B4	msg_queue_800366A0	msg	u32	medium	OSMesgQueue field at +0x14 (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x80037A84	msg_queue_80037A80	fullqueue	u32	medium	OSMesgQueue field at +0x4 (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x80037A88	msg_queue_80037A80	valid_count	s32	medium	OSMesgQueue field at +0x8 (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x80037A8C	msg_queue_80037A80	first	s32	medium	OSMesgQueue field at +0xC (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x80037A90	msg_queue_80037A80	msg_count	s32	medium	OSMesgQueue field at +0x10 (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x80037A94	msg_queue_80037A80	msg	u32	medium	OSMesgQueue field at +0x14 (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x80037AB0	msg_queue_80037AB0	mtqueue	u32	medium	OSMesgQueue field at +0x0 (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x80037AB8	msg_queue_80037AB0	valid_count	s32	medium	OSMesgQueue field at +0x8 (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x80037AC0	msg_queue_80037AB0	msg_count	s32	medium	OSMesgQueue field at +0x10 (libultra layout; the accessors match u32 fullqueue, s32 validCount, s32 first, u32 msg)
+0x8002C400	os_vi_context_curr	state	u16	medium	OSViContext layout (libultra): k_vi_init sets retraceCount=1 at +2 and framep=0x80000000 at +4 of both contexts
+0x8002C402	os_vi_context_curr	retrace_count	u16	medium	OSViContext layout (libultra): k_vi_init sets retraceCount=1 at +2 and framep=0x80000000 at +4 of both contexts
+0x8002C404	os_vi_context_curr	framep	u32	medium	OSViContext layout (libultra): k_vi_init sets retraceCount=1 at +2 and framep=0x80000000 at +4 of both contexts
+0x8002C408	os_vi_context_curr	modep	u32	medium	OSViContext layout (libultra): k_vi_init sets retraceCount=1 at +2 and framep=0x80000000 at +4 of both contexts
+0x8002C40C	os_vi_context_curr	control	u32	medium	OSViContext layout (libultra): k_vi_init sets retraceCount=1 at +2 and framep=0x80000000 at +4 of both contexts
+0x8002C410	os_vi_context_curr	msgq	u32	medium	OSViContext layout (libultra): k_vi_init sets retraceCount=1 at +2 and framep=0x80000000 at +4 of both contexts
+0x8002C414	os_vi_context_curr	msg	u32	medium	OSViContext layout (libultra): k_vi_init sets retraceCount=1 at +2 and framep=0x80000000 at +4 of both contexts
+0x8002C430	os_vi_context_next	state	u16	medium	OSViContext layout (libultra): k_vi_init sets retraceCount=1 at +2 and framep=0x80000000 at +4 of both contexts
+0x8002C432	os_vi_context_next	retrace_count	u16	medium	OSViContext layout (libultra): k_vi_init sets retraceCount=1 at +2 and framep=0x80000000 at +4 of both contexts
+0x8002C434	os_vi_context_next	framep	u32	medium	OSViContext layout (libultra): k_vi_init sets retraceCount=1 at +2 and framep=0x80000000 at +4 of both contexts
+0x8002C438	os_vi_context_next	modep	u32	medium	OSViContext layout (libultra): k_vi_init sets retraceCount=1 at +2 and framep=0x80000000 at +4 of both contexts
+0x8002C43C	os_vi_context_next	control	u32	medium	OSViContext layout (libultra): k_vi_init sets retraceCount=1 at +2 and framep=0x80000000 at +4 of both contexts
+0x8002C440	os_vi_context_next	msgq	u32	medium	OSViContext layout (libultra): k_vi_init sets retraceCount=1 at +2 and framep=0x80000000 at +4 of both contexts
+0x8002C444	os_vi_context_next	msg	u32	medium	OSViContext layout (libultra): k_vi_init sets retraceCount=1 at +2 and framep=0x80000000 at +4 of both contexts
+0x8002C334	vi_mgr	thread	u32	high	OSDevMgr layout: t_create_vimgr / t_create_pimgr store thread at +4, cmdQueue +8, evtQueue +0xC, acsQueue +0x10, dma +0x14, edma +0x18
+0x8002C338	vi_mgr	cmd_queue	u32	high	OSDevMgr layout: t_create_vimgr / t_create_pimgr store thread at +4, cmdQueue +8, evtQueue +0xC, acsQueue +0x10, dma +0x14, edma +0x18
+0x8002C33C	vi_mgr	evt_queue	u32	high	OSDevMgr layout: t_create_vimgr / t_create_pimgr store thread at +4, cmdQueue +8, evtQueue +0xC, acsQueue +0x10, dma +0x14, edma +0x18
+0x8002C340	vi_mgr	acs_queue	u32	high	OSDevMgr layout: t_create_vimgr / t_create_pimgr store thread at +4, cmdQueue +8, evtQueue +0xC, acsQueue +0x10, dma +0x14, edma +0x18
+0x8002C344	vi_mgr	dma	u32	high	OSDevMgr layout: t_create_vimgr / t_create_pimgr store thread at +4, cmdQueue +8, evtQueue +0xC, acsQueue +0x10, dma +0x14, edma +0x18
+0x8002C348	vi_mgr	edma	u32	high	OSDevMgr layout: t_create_vimgr / t_create_pimgr store thread at +4, cmdQueue +8, evtQueue +0xC, acsQueue +0x10, dma +0x14, edma +0x18
+0x8002C384	pi_mgr	thread	u32	high	OSDevMgr layout: t_create_vimgr / t_create_pimgr store thread at +4, cmdQueue +8, evtQueue +0xC, acsQueue +0x10, dma +0x14, edma +0x18
+0x8002C388	pi_mgr	cmd_queue	u32	high	OSDevMgr layout: t_create_vimgr / t_create_pimgr store thread at +4, cmdQueue +8, evtQueue +0xC, acsQueue +0x10, dma +0x14, edma +0x18
+0x8002C38C	pi_mgr	evt_queue	u32	high	OSDevMgr layout: t_create_vimgr / t_create_pimgr store thread at +4, cmdQueue +8, evtQueue +0xC, acsQueue +0x10, dma +0x14, edma +0x18
+0x8002C390	pi_mgr	acs_queue	u32	high	OSDevMgr layout: t_create_vimgr / t_create_pimgr store thread at +4, cmdQueue +8, evtQueue +0xC, acsQueue +0x10, dma +0x14, edma +0x18
+0x8002C394	pi_mgr	dma	u32	high	OSDevMgr layout: t_create_vimgr / t_create_pimgr store thread at +4, cmdQueue +8, evtQueue +0xC, acsQueue +0x10, dma +0x14, edma +0x18
+0x8002C398	pi_mgr	edma	u32	high	OSDevMgr layout: t_create_vimgr / t_create_pimgr store thread at +4, cmdQueue +8, evtQueue +0xC, acsQueue +0x10, dma +0x14, edma +0x18
+0x800366D2	vi_retrace_msg	pri	u8	medium	OSMesgHdr.pri, cleared by t_create_vimgr
+0x800366D4	vi_retrace_msg	ret_queue	u32	medium	OSMesgHdr.retQueue, cleared by t_create_vimgr
+0x800366EA	vi_counter_msg	pri	u8	medium	OSMesgHdr.pri, cleared by t_create_vimgr
+0x800366EC	vi_counter_msg	ret_queue	u32	medium	OSMesgHdr.retQueue, cleared by t_create_vimgr
+0x80037AA0+0x2	pifram[i]	rxsize	u8	high	osContGetInitData / osContGetReadData take the controller errno from the top two bits of byte +2 (rxsize) (__OSContRequesFormat / __OSContReadFormat, 8-byte block per controller)
+0x80037AA0+0x5	pifram[i]	typel	u8	high	osContGetInitData: type = byte +5 << 8 | byte +4 (typel, typeh) (__OSContRequesFormat / __OSContReadFormat, 8-byte block per controller)
+0x80037AA0+0x6	pifram[i]	status	u8	high	osContGetInitData reads the pak status here; in a read-data frame the same byte is stick_x (__OSContRequesFormat / __OSContReadFormat, 8-byte block per controller)
+0x80037AA0+0x7	pifram[i]	stick_y	s8	high	osContGetReadData stores byte +7 as pad.stick_y (__OSContRequesFormat / __OSContReadFormat, 8-byte block per controller)
+0x80037F60+0x1	pfsbuf[i]	rxsize	u8	medium	pf_get_one takes the errno from the top bits of byte +1 (single-channel PIF command block, __osContBuildRequest / ParseResponse)
+0x80037F60+0x3	pfsbuf[i]	typeh	u8	medium	pf_get_one: type = byte +4 << 8 | byte +3 (single-channel PIF command block, __osContBuildRequest / ParseResponse)
+0x80037F60+0x4	pfsbuf[i]	typel	u8	medium	pf_get_one: type = byte +4 << 8 | byte +3 (single-channel PIF command block, __osContBuildRequest / ParseResponse)
+0x80037F60+0x5	pfsbuf[i]	status	u8	medium	pf_get_one stores byte +5 as OSContStatus.status (single-channel PIF command block, __osContBuildRequest / ParseResponse)
+0x80037F60+0x6	pfsbuf[i]	end	u8	medium	pf_request_one terminates the block with 0xFE here (PIF command end) (single-channel PIF command block, __osContBuildRequest / ParseResponse)
+0x80037B30+0x3C	motorbuf[i]	pifstatus	u32	high	pf_motor_access writes 1 to +0x3C of the 64-byte PIF block before __osSiRawStartDma (OSPifRam.pifstatus)
+0x803B6610+0x0	menu_rec[i]	string_id	u32	medium	fe_menu_enter indexes the string pointer table 0x803B65F0 with it (boot_menu.c)
+0x803B6610+0x4	menu_rec[i]	object_handle	s32	medium	fe_menu_enter fills it when -1 with the scene object handle (boot_menu.c)
+0x803B6610+0x6	menu_rec[i]	object_handle_lo	s16	medium	bind_text reads the s16 object handle at +6 (boot_menu.c)
+0x803B6610+0x8	menu_rec[i]	highlight	f32	medium	fe_menu_update eases it to the selected / unselected level; the draw tests it against thresholds (boot_menu.c)
+0x803B6610+0xC	menu_rec[i]	transform	u32	medium	fe_menu_enter copies a 0x30-byte identity transform here (boot_menu.c)
+0x803B6610+0x30	menu_rec[i]	x	f32	medium	menu_pos(rec+0x30) draw position x (boot_menu.c)
+0x803B6610+0x34	menu_rec[i]	y	f32	medium	menu_pos draw position y (boot_menu.c)
+0x803B6610+0x38	menu_rec[i]	z	f32	medium	menu_pos draw position z (boot_menu.c)
+0x8004BEB8+0x2F	synth_voices[i]	volume_curve	u8	medium	synth_voices_update (0x8001A658): index into the u8 table at 0x8004F2B8 scaling the voice volume (0xFF = none)
+0x8004BEB8+0x6A	synth_voices[i]	bend_range_down	u8	high	synth_voices_update (0x8001A658): multiplies a negative pitch-bend offset (<<3) into the pitch
+0x8004BEB8+0x6B	synth_voices[i]	bend_range_up	u8	high	synth_voices_update (0x8001A658): multiplies a positive pitch-bend offset (<<3) into the pitch
+0x8004BEB8+0x6C	synth_voices[i]	vibrato_phase	u32	high	synth_voices_update (0x8001A658): advanced by the tick count each update while flag 0x4000 is set
+0x8004BEB8+0x70	synth_voices[i]	vibrato_period	u32	high	synth_voices_update (0x8001A658): period the vibrato phase is taken modulo
+0x8004BEB8+0x74	synth_voices[i]	vibrato_value	u32	high	synth_voices_update (0x8001A658): sndSin of the phase, scaled by the depth into the pitch
+0x8004BEB8+0x78	synth_voices[i]	vibrato_depth_keys	u8	medium	synth_voices_update (0x8001A658): depth in semitones (<<8) of the vibrato
+0x8004BEB8+0x79	synth_voices[i]	vibrato_depth_cents	u8	medium	synth_voices_update (0x8001A658): depth fraction, (value<<8)/100 added to the semitone depth
+0x8004BEB8+0x88	synth_voices[i]	volume_target	u32	high	synth_voices_update (0x8001A658): end value of the volume ramp (ramp(0x30, target 0x88, rate 0x84, time 0xB4))
+0x8004BEB8+0xA8	synth_voices[i]	pan_ramp_time	u32	high	synth_voices_update (0x8001A658): time left of the pan ramp; counts down by the tick and stops the ramp at 0
+0x8004BEB8+0xAC	synth_voices[i]	pan_target	u32	high	synth_voices_update (0x8001A658): end value of the pan ramp (ramp(0x38, target 0xAC, rate 0x3C, time 0xA8))
+0x8004BEB8+0xB4	synth_voices[i]	volume_ramp_time	u32	high	synth_voices_update (0x8001A658): time left of the volume ramp; counts down by the tick
+0x8004BEB8+0xC2	synth_voices[i]	output_level	u16	medium	synth_voices_update (0x8001A658): final volume >> 8 stored as hi/lo bytes at +0xC2/+0xC3 after hwSetVolume inputs are computed
+0x8004BEB8+0xC3	synth_voices[i]	output_level_lo	u8	medium	synth_voices_update (0x8001A658): low byte of output_level (+0xC2)
+0x8004BEB8+0xB8	synth_voices[i]	pitch_bend	u16	high	synth_voices_update (0x8001A658): 14-bit pitch bend (0x2000 = centre) from inpGetPitchBend, stored as hi/lo bytes
+0x8004BEB8+0xB9	synth_voices[i]	pitch_bend_lo	u8	medium	synth_voices_update (0x8001A658): low byte of pitch_bend (+0xB8)
+0x8004BEB8+0x40	synth_voices[i]	pitch_accum	u32	medium	synth_voices_update (0x8001A658): two accumulators added to the pitch; each steps by pitch_step_delta every pitch_step_count updates and resets to 0
+0x8004BEB8+0x48	synth_voices[i]	pitch_step_reload	u8	medium	synth_voices_update (0x8001A658): reload value of the countdown pitch_step_count[j]; 0 disables the step counter
+0x8004BEB8+0xB0	synth_voices[i]	pitch_step_count	u8	medium	synth_voices_update (0x8001A658): countdown of step counter j, reloaded from +0x48+j
+0x8004BEB8+0x7C	synth_voices[i]	pitch_step_delta	u32	medium	synth_voices_update (0x8001A658): amount added to pitch_accum[j] each update
+0x8004BEB8+0x168	synth_voices[i].lfo[j]	phase	u32	high	synth_voices_update (0x8001A658): two LFOs (stride 0xC): phase +0x168, period +0x16C, output +0x170/171 (hi/lo bytes of sndSin result)
+0x8004BEB8+0x16C	synth_voices[i].lfo[j]	period	u32	high	synth_voices_update (0x8001A658): two LFOs (stride 0xC): phase +0x168, period +0x16C, output +0x170/171 (hi/lo bytes of sndSin result)
+0x8004BEB8+0x16C	synth_voices[i].lfo[j]	period	u32	high	synth_voices_update (0x8001A658): two LFOs (stride 0xC): phase +0x168, period +0x16C, output +0x170/171 (hi/lo bytes of sndSin result)
+0x8004BEB8+0x170	synth_voices[i].lfo[j]	value	u16	high	synth_voices_update (0x8001A658): two LFOs (stride 0xC): phase +0x168, period +0x16C, output +0x170/171 (hi/lo bytes of sndSin result)
+0x8004BEB8+0x170	synth_voices[i].lfo[j]	value	u16	high	synth_voices_update (0x8001A658): two LFOs (stride 0xC): phase +0x168, period +0x16C, output +0x170/171 (hi/lo bytes of sndSin result)
+0x8004BEB8+0x171	synth_voices[i].lfo[j]	value_lo	u8	high	synth_voices_update (0x8001A658): two LFOs (stride 0xC): phase +0x168, period +0x16C, output +0x170/171 (hi/lo bytes of sndSin result)
+0x8004BEB8+0x178	synth_voices[i].lfo[1]	period	u32	medium	synthInit (0x8001C1D8) clears it; it is lfo[1].period (+0x16C + 0xC)
+0x8004BEB8+0x17C	synth_voices[i].lfo[1]	value	u16	medium	synthInit clears it; it is lfo[1].value (+0x170 + 0xC)
+0x8002C5DC	hw	engine_lock_depth	s32	medium	hwDisableIrq / hwEnableIrq nest on it (reference: engine lock depth)
+0x80038008	hw	frame_callback_install_fn	u32	medium	hw_frame_callback_install calls through it with snd_audio_frame (0x80013DEC)
+0x8003800C	hw	frame_callback_remove_fn	u32	medium	hw_frame_callback_remove calls through it with snd_audio_frame
+0x80038010	hw	dma_request_fn	u32	high	reference: *0x80038010 = dma_list_start (sample and codebook fetch requests)
+0x80038014	hw	addr_translate_fn	u32	medium	hwTransAddr calls it for addresses outside KSEG0/KSEG1
+0x80038018	hw	alloc_fn	u32	medium	hw_ai_thread / hw_voices_alloc / hw_delay_alloc call it as alloc(size, flag)
+0x8003801C	hw	free_fn	u32	medium	hw_voices_free / hw_delay_release call it with the block
+0x80038288	hw	ai_playing_index	u8	high	hw_ai_thread advances it modulo the buffer count on each AI buffer done; reference: playing index
+0x80038290	hw	ai_ring_24	u8	high	hwInit sets it from flag bit 20; hw_ai_thread uses 24 buffers when set, else 16
+0x80038291	hw	ai_paused	u8	medium	hw_ai_halt sets it to 1; reference: pause flag
+0x80038292	hw	ai_buffer_count	u16	high	hw_ai_thread sets 24, 16 or halves it for low sample rates; the ring has this many 768-byte buffers
+0x80038294	hw	voice_slots	u32	high	hw_voices_alloc copies the allocated block here; hw* functions index it by 104 bytes per hardware voice
+0x80038298	hw	voice_block	u32	high	hw_voices_alloc stores the allocation (count * 104 bytes); hw_voices_free releases it
+0x8003829C	hw	voice_count	u16	high	hw_voices_alloc stores the hardware voice count; the voice loops run to it
+0x8003829E	hw	sfd_buffer_index	u8	medium	hw_frame_begin indexes the two SFD buffers with it
+0x800382CE	hw	sfd_block_count	u16	medium	hw_voices_alloc sizes each of the two SFD buffers as this many 0xA10-byte blocks
+0x800382D0	hw	sfd_current	u32	medium	hw_frame_begin sets it to the current SFD buffer (0x800382D8[sfd_buffer_index])
+0x800382D4	hw	sfd_used_ptr	u32	medium	hw_frame_begin points it at the used-block counter 0x800382E0 + 2 * sfd_buffer_index
+0x800382E0	hw	sfd_used0	u16	medium	per-buffer SFD block counter of buffer 0 (cleared by hw_voices_alloc)
+0x800382E2	hw	sfd_used1	u16	medium	per-buffer SFD block counter of buffer 1
+0x80038362	hw	frame_callback_drain	s16	medium	hw_frame_callback_remove sets it to the AI buffer count and waits for the audio thread to count it to 0
+0x800382D8	hw	sfd_buffer0	u32	medium	hw_voices_alloc allocates SFD buffer 0 here
+0x800382DC	hw	sfd_buffer1	u32	medium	hw_voices_alloc allocates SFD buffer 1 here
