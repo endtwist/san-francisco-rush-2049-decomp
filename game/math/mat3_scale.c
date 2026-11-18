@@ -6,29 +6,30 @@
  * ROM: 0x8008B32C (116 bytes)
  */
 #include "pp_rt.h"
+#include "native/nat.h"
+#include "native/nat_thunk_buf.h"
 
-void pp_mat3_scale(u32 src, u32 dst, f32 scale);
+void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 
 /* mat3_scale @ 0x8008B32C */
-void pp_mat3_scale(u32 src, u32 dst, f32 scale)
+void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale)
 {
-    {
-        s32 i;
-        s32 j;
-        for (i = 0; i < 3; i++)
-            {
-                for (j = 0; j < 3; j++)
-                    {
-                        pp_st_f32(dst + (u32)i * 12u + (u32)j * 4u, pp_ld_f32(src + (u32)i * 12u + (u32)j * 4u) * scale);
-                    }
-            }
-    }
+    s32 i;
+    s32 j;
+    for (i = 0; i < 3; i++)
+        for (j = 0; j < 3; j++)
+            dst[i][j] = src[i][j] * scale;
 }
 
 PPRet pp_thunk_mat3_scale(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_mat3_scale(a[0].v.i, a[1].v.i, a[2].v.f);
+    PPRet r; memset(&r, 0, sizeof r);
+    f32 src[3][3], dst[3][3], dst0[3][3];
+    nat_words_get(a[0].v.i, src, 9);
+    nat_words_get(a[1].v.i, dst, 9);
+    memcpy(dst0, dst, sizeof dst0);
+    mat3_scale((const f32 (*)[3])src, dst, a[2].v.f);
+    nat_words_put(a[1].v.i, dst, dst0, 9);
     return r;
 }
 const PPPortInfo pp_info_mat3_scale = { "mat3_scale", 0x8008B32Cu, "iif", 'v', 32, pp_thunk_mat3_scale, 'g' };

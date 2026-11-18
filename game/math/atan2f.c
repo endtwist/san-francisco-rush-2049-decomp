@@ -9,46 +9,40 @@
  * ROM: 0x8008C768 (268 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
-f32 pp_atan2f(f32 y, f32 x);
+f32 atan2f_n(f32 y, f32 x);
 
-/* atan2f @ 0x8008C768 */
-f32 pp_atan2f(f32 y, f32 x)
+/* atan2f @ 0x8008C768; named atan2f_n because atan2f is libm's symbol */
+f32 atan2f_n(f32 y, f32 x)
 {
-    {
-        if (y == y + x)
-            {
-                if (y == 0.0f)
-                    {
-                        return (f32)0;
-                    }
-                if (y > 0.0f)
-                    {
-                        return pp_ld_f32(0x801238F4u);
-                    }
-                return pp_ld_f32(0x801238F8u);
-            }
-        if (x < 0.0f)
-            {
-                if (y >= 0.0f)
-                    {
-                        return pp_ld_f32(0x801238FCu) - atanf_pos(-y / x);
-                    }
-                return atanf_pos(y / x) + pp_ld_f32(0x80123900u);
-            }
-        if (y > (f32)0)
-            {
-                return rom_atanf(y / x);
-            }
-        return -rom_atanf(-y / x);
+    if (y == y + x) {
+        if (y == 0.0f) {
+            return (f32)0;
+        }
+        if (y > 0.0f) {
+            return unk_801238F4;
+        }
+        return unk_801238F8;
     }
+    if (x < 0.0f) {
+        if (y >= 0.0f) {
+            return unk_801238FC - atanf_pos(-y / x);
+        }
+        return atanf_pos(y / x) + unk_80123900;
+    }
+    if (y > (f32)0) {
+        return rom_atanf(y / x);
+    }
+    return -rom_atanf(-y / x);
 }
 
 PPRet pp_thunk_atan2f(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.f = pp_atan2f(a[0].v.f, a[1].v.f);
+    PPRet r; memset(&r, 0, sizeof r);
+    r.f = atan2f_n(a[0].v.f, a[1].v.f);
     return r;
 }
 const PPPortInfo pp_info_atan2f = { "atan2f", 0x8008C768u, "ff", 'f', 32, pp_thunk_atan2f, 'g' };

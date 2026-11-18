@@ -6,30 +6,34 @@
  * ROM: 0x800C0828 (52 bytes)
  */
 #include "pp_rt.h"
+#include "native/nat.h"
+#include "native/nat_thunk_buf.h"
 
-void pp_mat3_transpose(u32 a);
+void mat3_transpose(f32 (*a)[3]);
 
 /* mat3_transpose @ 0x800C0828 */
-void pp_mat3_transpose(u32 a)
+void mat3_transpose(f32 (*a)[3])
 {
-    {
-        f32 t;
-        t = pp_ld_f32(a + 1 * 4u);
-        pp_st_f32(a + 1 * 4u, pp_ld_f32(a + 3 * 4u));
-        pp_st_f32(a + 3 * 4u, t);
-        t = pp_ld_f32(a + 2 * 4u);
-        pp_st_f32(a + 2 * 4u, pp_ld_f32(a + 6 * 4u));
-        pp_st_f32(a + 6 * 4u, t);
-        t = pp_ld_f32(a + 5 * 4u);
-        pp_st_f32(a + 5 * 4u, pp_ld_f32(a + 7 * 4u));
-        pp_st_f32(a + 7 * 4u, t);
-    }
+    f32 t;
+    t = a[0][1];
+    a[0][1] = a[1][0];
+    a[1][0] = t;
+    t = a[0][2];
+    a[0][2] = a[2][0];
+    a[2][0] = t;
+    t = a[1][2];
+    a[1][2] = a[2][1];
+    a[2][1] = t;
 }
 
 PPRet pp_thunk_mat3_transpose(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_mat3_transpose(a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    f32 m[3][3], m0[3][3];
+    nat_words_get(a[0].v.i, m, 9);
+    memcpy(m0, m, sizeof m0);
+    mat3_transpose(m);
+    nat_words_put(a[0].v.i, m, m0, 9);
     return r;
 }
 const PPPortInfo pp_info_mat3_transpose = { "mat3_transpose", 0x800C0828u, "i", 'v', 32, pp_thunk_mat3_transpose, 'g' };
