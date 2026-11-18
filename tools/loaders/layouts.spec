@@ -195,3 +195,73 @@ struct RoutePathHdr 8
   0   u16  count
   2   u16  w2
   4   u32  file_ptr
+
+# ---- Controller Pak saves (references/controller-pak-and-saves.md; game/frontend/fe10_ptpak.c "check / repair") ----
+# the 0x810-byte player profile is a run of blocks, each starting with its checksum word (pak_block_checksum of the
+# bytes after it); every block below is one of them
+struct ProfHead 72
+  0   u32  cs_head
+  12  u8   version
+  13  chr  name 15
+  28  u32  cs_opts
+  32  u8   opts 21
+  56  u32  cs_ctl
+  60  u8   ctl 11
+  71  u8   mode
+struct ProfMode20 20
+  0   u32  cs
+  4   u8   track
+  5   u8   car
+  6   u8   colour
+  7   u8   view
+  8   u8   opts 10
+struct ProfMode16 16
+  0   u32  cs
+  4   u8   track
+  5   u8   car
+  6   u8   colour
+  7   u8   view
+  8   u8   opts 8
+struct ProfMode12 12
+  0   u32  cs
+  4   u8   track
+  5   u8   car
+  6   u8   colour
+  7   u8   view
+  8   u8   opts 4
+struct ProfTrack 96
+  0   u32  cs
+  4   f32  best 15
+  88  s32  mileage
+  92  u16  coins
+struct ProfStunt 64
+  0   u32  cs
+  12  s32  points
+  60  u16  coins
+struct ProfBattle 12
+  0   u32  cs
+  8   u16  points
+struct ProfOther 24
+  0   u32  cs
+struct ProfCircuit 28
+  0   u32  cs
+  4   u16  races
+  6   u16  first
+  8   u16  second
+  10  u16  third
+struct ProfSession 76
+  0   u32  cs
+struct ProfCar 16
+  0   u32  cs
+  4   u8   opts 12
+# ghost save block header (88 bytes) and the compressed frame data that follows
+struct GhostHdr 88
+  0   u32  cs
+  4   u8   format
+  5   u8   loaded
+  60  u32  csize
+  64  u32  isize
+  68  u32  cs_a
+  72  u32  cs_b
+  76  u32  buffer
+  84  u32  count

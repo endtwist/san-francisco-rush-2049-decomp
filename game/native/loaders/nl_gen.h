@@ -737,4 +737,364 @@ static inline void nl_RoutePathHdr_write(const void *src, u8 *p)
     nl_put32(p + 4, (u32)(o->file_ptr));
 }
 
+typedef struct NlProfHead {
+    u32 cs_head;   /* +0x00 */
+    u8 pad_04[8];
+    u8 version;   /* +0x0C */
+    char name[15];   /* +0x0D */
+    u32 cs_opts;   /* +0x1C */
+    u8 opts[21];   /* +0x20 */
+    u8 pad_35[3];
+    u32 cs_ctl;   /* +0x38 */
+    u8 ctl[11];   /* +0x3C */
+    u8 mode;   /* +0x47 */
+} NlProfHead;
+#define NL_PROFHEAD_SIZE 72
+#define NL_PROFHEAD_NAMED 61
+static inline void nl_ProfHead_read(void *dst, const u8 *p)
+{
+    NlProfHead *o = (NlProfHead *)dst;
+    o->cs_head = nl_be32(p + 0);
+    memcpy(o->pad_04, p + 4, 8);
+    o->version = p[12];
+    memcpy(o->name, p + 13, 15);
+    o->cs_opts = nl_be32(p + 28);
+    for (int i = 0; i < 21; i++) o->opts[i] = p[32 + 1 * i];
+    memcpy(o->pad_35, p + 53, 3);
+    o->cs_ctl = nl_be32(p + 56);
+    for (int i = 0; i < 11; i++) o->ctl[i] = p[60 + 1 * i];
+    o->mode = p[71];
+}
+static inline void nl_ProfHead_write(const void *src, u8 *p)
+{
+    const NlProfHead *o = (const NlProfHead *)src;
+    nl_put32(p + 0, (u32)(o->cs_head));
+    memcpy(p + 4, o->pad_04, 8);
+    p[12] = (u8)(o->version);
+    memcpy(p + 13, o->name, 15);
+    nl_put32(p + 28, (u32)(o->cs_opts));
+    for (int i = 0; i < 21; i++) p[32 + 1 * i] = (u8)(o->opts[i]);
+    memcpy(p + 53, o->pad_35, 3);
+    nl_put32(p + 56, (u32)(o->cs_ctl));
+    for (int i = 0; i < 11; i++) p[60 + 1 * i] = (u8)(o->ctl[i]);
+    p[71] = (u8)(o->mode);
+}
+
+typedef struct NlProfMode20 {
+    u32 cs;   /* +0x00 */
+    u8 track;   /* +0x04 */
+    u8 car;   /* +0x05 */
+    u8 colour;   /* +0x06 */
+    u8 view;   /* +0x07 */
+    u8 opts[10];   /* +0x08 */
+    u8 pad_12[2];
+} NlProfMode20;
+#define NL_PROFMODE20_SIZE 20
+#define NL_PROFMODE20_NAMED 18
+static inline void nl_ProfMode20_read(void *dst, const u8 *p)
+{
+    NlProfMode20 *o = (NlProfMode20 *)dst;
+    o->cs = nl_be32(p + 0);
+    o->track = p[4];
+    o->car = p[5];
+    o->colour = p[6];
+    o->view = p[7];
+    for (int i = 0; i < 10; i++) o->opts[i] = p[8 + 1 * i];
+    memcpy(o->pad_12, p + 18, 2);
+}
+static inline void nl_ProfMode20_write(const void *src, u8 *p)
+{
+    const NlProfMode20 *o = (const NlProfMode20 *)src;
+    nl_put32(p + 0, (u32)(o->cs));
+    p[4] = (u8)(o->track);
+    p[5] = (u8)(o->car);
+    p[6] = (u8)(o->colour);
+    p[7] = (u8)(o->view);
+    for (int i = 0; i < 10; i++) p[8 + 1 * i] = (u8)(o->opts[i]);
+    memcpy(p + 18, o->pad_12, 2);
+}
+
+typedef struct NlProfMode16 {
+    u32 cs;   /* +0x00 */
+    u8 track;   /* +0x04 */
+    u8 car;   /* +0x05 */
+    u8 colour;   /* +0x06 */
+    u8 view;   /* +0x07 */
+    u8 opts[8];   /* +0x08 */
+} NlProfMode16;
+#define NL_PROFMODE16_SIZE 16
+#define NL_PROFMODE16_NAMED 16
+static inline void nl_ProfMode16_read(void *dst, const u8 *p)
+{
+    NlProfMode16 *o = (NlProfMode16 *)dst;
+    o->cs = nl_be32(p + 0);
+    o->track = p[4];
+    o->car = p[5];
+    o->colour = p[6];
+    o->view = p[7];
+    for (int i = 0; i < 8; i++) o->opts[i] = p[8 + 1 * i];
+}
+static inline void nl_ProfMode16_write(const void *src, u8 *p)
+{
+    const NlProfMode16 *o = (const NlProfMode16 *)src;
+    nl_put32(p + 0, (u32)(o->cs));
+    p[4] = (u8)(o->track);
+    p[5] = (u8)(o->car);
+    p[6] = (u8)(o->colour);
+    p[7] = (u8)(o->view);
+    for (int i = 0; i < 8; i++) p[8 + 1 * i] = (u8)(o->opts[i]);
+}
+
+typedef struct NlProfMode12 {
+    u32 cs;   /* +0x00 */
+    u8 track;   /* +0x04 */
+    u8 car;   /* +0x05 */
+    u8 colour;   /* +0x06 */
+    u8 view;   /* +0x07 */
+    u8 opts[4];   /* +0x08 */
+} NlProfMode12;
+#define NL_PROFMODE12_SIZE 12
+#define NL_PROFMODE12_NAMED 12
+static inline void nl_ProfMode12_read(void *dst, const u8 *p)
+{
+    NlProfMode12 *o = (NlProfMode12 *)dst;
+    o->cs = nl_be32(p + 0);
+    o->track = p[4];
+    o->car = p[5];
+    o->colour = p[6];
+    o->view = p[7];
+    for (int i = 0; i < 4; i++) o->opts[i] = p[8 + 1 * i];
+}
+static inline void nl_ProfMode12_write(const void *src, u8 *p)
+{
+    const NlProfMode12 *o = (const NlProfMode12 *)src;
+    nl_put32(p + 0, (u32)(o->cs));
+    p[4] = (u8)(o->track);
+    p[5] = (u8)(o->car);
+    p[6] = (u8)(o->colour);
+    p[7] = (u8)(o->view);
+    for (int i = 0; i < 4; i++) p[8 + 1 * i] = (u8)(o->opts[i]);
+}
+
+typedef struct NlProfTrack {
+    u32 cs;   /* +0x00 */
+    f32 best[15];   /* +0x04 */
+    u8 pad_40[24];
+    s32 mileage;   /* +0x58 */
+    u16 coins;   /* +0x5C */
+    u8 pad_5E[2];
+} NlProfTrack;
+#define NL_PROFTRACK_SIZE 96
+#define NL_PROFTRACK_NAMED 70
+static inline void nl_ProfTrack_read(void *dst, const u8 *p)
+{
+    NlProfTrack *o = (NlProfTrack *)dst;
+    o->cs = nl_be32(p + 0);
+    for (int i = 0; i < 15; i++) o->best[i] = nl_bef32(p + 4 + 4 * i);
+    memcpy(o->pad_40, p + 64, 24);
+    o->mileage = (s32)nl_be32(p + 88);
+    o->coins = nl_be16(p + 92);
+    memcpy(o->pad_5E, p + 94, 2);
+}
+static inline void nl_ProfTrack_write(const void *src, u8 *p)
+{
+    const NlProfTrack *o = (const NlProfTrack *)src;
+    nl_put32(p + 0, (u32)(o->cs));
+    for (int i = 0; i < 15; i++) nl_putf32(p + 4 + 4 * i, o->best[i]);
+    memcpy(p + 64, o->pad_40, 24);
+    nl_put32(p + 88, (u32)(o->mileage));
+    nl_put16(p + 92, (u32)(o->coins));
+    memcpy(p + 94, o->pad_5E, 2);
+}
+
+typedef struct NlProfStunt {
+    u32 cs;   /* +0x00 */
+    u8 pad_04[8];
+    s32 points;   /* +0x0C */
+    u8 pad_10[44];
+    u16 coins;   /* +0x3C */
+    u8 pad_3E[2];
+} NlProfStunt;
+#define NL_PROFSTUNT_SIZE 64
+#define NL_PROFSTUNT_NAMED 10
+static inline void nl_ProfStunt_read(void *dst, const u8 *p)
+{
+    NlProfStunt *o = (NlProfStunt *)dst;
+    o->cs = nl_be32(p + 0);
+    memcpy(o->pad_04, p + 4, 8);
+    o->points = (s32)nl_be32(p + 12);
+    memcpy(o->pad_10, p + 16, 44);
+    o->coins = nl_be16(p + 60);
+    memcpy(o->pad_3E, p + 62, 2);
+}
+static inline void nl_ProfStunt_write(const void *src, u8 *p)
+{
+    const NlProfStunt *o = (const NlProfStunt *)src;
+    nl_put32(p + 0, (u32)(o->cs));
+    memcpy(p + 4, o->pad_04, 8);
+    nl_put32(p + 12, (u32)(o->points));
+    memcpy(p + 16, o->pad_10, 44);
+    nl_put16(p + 60, (u32)(o->coins));
+    memcpy(p + 62, o->pad_3E, 2);
+}
+
+typedef struct NlProfBattle {
+    u32 cs;   /* +0x00 */
+    u8 pad_04[4];
+    u16 points;   /* +0x08 */
+    u8 pad_0A[2];
+} NlProfBattle;
+#define NL_PROFBATTLE_SIZE 12
+#define NL_PROFBATTLE_NAMED 6
+static inline void nl_ProfBattle_read(void *dst, const u8 *p)
+{
+    NlProfBattle *o = (NlProfBattle *)dst;
+    o->cs = nl_be32(p + 0);
+    memcpy(o->pad_04, p + 4, 4);
+    o->points = nl_be16(p + 8);
+    memcpy(o->pad_0A, p + 10, 2);
+}
+static inline void nl_ProfBattle_write(const void *src, u8 *p)
+{
+    const NlProfBattle *o = (const NlProfBattle *)src;
+    nl_put32(p + 0, (u32)(o->cs));
+    memcpy(p + 4, o->pad_04, 4);
+    nl_put16(p + 8, (u32)(o->points));
+    memcpy(p + 10, o->pad_0A, 2);
+}
+
+typedef struct NlProfOther {
+    u32 cs;   /* +0x00 */
+    u8 pad_04[20];
+} NlProfOther;
+#define NL_PROFOTHER_SIZE 24
+#define NL_PROFOTHER_NAMED 4
+static inline void nl_ProfOther_read(void *dst, const u8 *p)
+{
+    NlProfOther *o = (NlProfOther *)dst;
+    o->cs = nl_be32(p + 0);
+    memcpy(o->pad_04, p + 4, 20);
+}
+static inline void nl_ProfOther_write(const void *src, u8 *p)
+{
+    const NlProfOther *o = (const NlProfOther *)src;
+    nl_put32(p + 0, (u32)(o->cs));
+    memcpy(p + 4, o->pad_04, 20);
+}
+
+typedef struct NlProfCircuit {
+    u32 cs;   /* +0x00 */
+    u16 races;   /* +0x04 */
+    u16 first;   /* +0x06 */
+    u16 second;   /* +0x08 */
+    u16 third;   /* +0x0A */
+    u8 pad_0C[16];
+} NlProfCircuit;
+#define NL_PROFCIRCUIT_SIZE 28
+#define NL_PROFCIRCUIT_NAMED 12
+static inline void nl_ProfCircuit_read(void *dst, const u8 *p)
+{
+    NlProfCircuit *o = (NlProfCircuit *)dst;
+    o->cs = nl_be32(p + 0);
+    o->races = nl_be16(p + 4);
+    o->first = nl_be16(p + 6);
+    o->second = nl_be16(p + 8);
+    o->third = nl_be16(p + 10);
+    memcpy(o->pad_0C, p + 12, 16);
+}
+static inline void nl_ProfCircuit_write(const void *src, u8 *p)
+{
+    const NlProfCircuit *o = (const NlProfCircuit *)src;
+    nl_put32(p + 0, (u32)(o->cs));
+    nl_put16(p + 4, (u32)(o->races));
+    nl_put16(p + 6, (u32)(o->first));
+    nl_put16(p + 8, (u32)(o->second));
+    nl_put16(p + 10, (u32)(o->third));
+    memcpy(p + 12, o->pad_0C, 16);
+}
+
+typedef struct NlProfSession {
+    u32 cs;   /* +0x00 */
+    u8 pad_04[72];
+} NlProfSession;
+#define NL_PROFSESSION_SIZE 76
+#define NL_PROFSESSION_NAMED 4
+static inline void nl_ProfSession_read(void *dst, const u8 *p)
+{
+    NlProfSession *o = (NlProfSession *)dst;
+    o->cs = nl_be32(p + 0);
+    memcpy(o->pad_04, p + 4, 72);
+}
+static inline void nl_ProfSession_write(const void *src, u8 *p)
+{
+    const NlProfSession *o = (const NlProfSession *)src;
+    nl_put32(p + 0, (u32)(o->cs));
+    memcpy(p + 4, o->pad_04, 72);
+}
+
+typedef struct NlProfCar {
+    u32 cs;   /* +0x00 */
+    u8 opts[12];   /* +0x04 */
+} NlProfCar;
+#define NL_PROFCAR_SIZE 16
+#define NL_PROFCAR_NAMED 16
+static inline void nl_ProfCar_read(void *dst, const u8 *p)
+{
+    NlProfCar *o = (NlProfCar *)dst;
+    o->cs = nl_be32(p + 0);
+    for (int i = 0; i < 12; i++) o->opts[i] = p[4 + 1 * i];
+}
+static inline void nl_ProfCar_write(const void *src, u8 *p)
+{
+    const NlProfCar *o = (const NlProfCar *)src;
+    nl_put32(p + 0, (u32)(o->cs));
+    for (int i = 0; i < 12; i++) p[4 + 1 * i] = (u8)(o->opts[i]);
+}
+
+typedef struct NlGhostHdr {
+    u32 cs;   /* +0x00 */
+    u8 format;   /* +0x04 */
+    u8 loaded;   /* +0x05 */
+    u8 pad_06[54];
+    u32 csize;   /* +0x3C */
+    u32 isize;   /* +0x40 */
+    u32 cs_a;   /* +0x44 */
+    u32 cs_b;   /* +0x48 */
+    u32 buffer;   /* +0x4C */
+    u8 pad_50[4];
+    u32 count;   /* +0x54 */
+} NlGhostHdr;
+#define NL_GHOSTHDR_SIZE 88
+#define NL_GHOSTHDR_NAMED 30
+static inline void nl_GhostHdr_read(void *dst, const u8 *p)
+{
+    NlGhostHdr *o = (NlGhostHdr *)dst;
+    o->cs = nl_be32(p + 0);
+    o->format = p[4];
+    o->loaded = p[5];
+    memcpy(o->pad_06, p + 6, 54);
+    o->csize = nl_be32(p + 60);
+    o->isize = nl_be32(p + 64);
+    o->cs_a = nl_be32(p + 68);
+    o->cs_b = nl_be32(p + 72);
+    o->buffer = nl_be32(p + 76);
+    memcpy(o->pad_50, p + 80, 4);
+    o->count = nl_be32(p + 84);
+}
+static inline void nl_GhostHdr_write(const void *src, u8 *p)
+{
+    const NlGhostHdr *o = (const NlGhostHdr *)src;
+    nl_put32(p + 0, (u32)(o->cs));
+    p[4] = (u8)(o->format);
+    p[5] = (u8)(o->loaded);
+    memcpy(p + 6, o->pad_06, 54);
+    nl_put32(p + 60, (u32)(o->csize));
+    nl_put32(p + 64, (u32)(o->isize));
+    nl_put32(p + 68, (u32)(o->cs_a));
+    nl_put32(p + 72, (u32)(o->cs_b));
+    nl_put32(p + 76, (u32)(o->buffer));
+    memcpy(p + 80, o->pad_50, 4);
+    nl_put32(p + 84, (u32)(o->count));
+}
+
 #endif

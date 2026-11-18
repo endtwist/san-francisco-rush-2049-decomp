@@ -25,6 +25,8 @@
 #include "nl_verify.h"
 #include "../../game/native/loaders/nl_core.h"
 #include "../../game/native/loaders/nl_formats.h"
+#include "../../game/native/loaders/nl_save.h"
+#include "../../game/native/loaders/nl_data.h"
 
 #define RES_LOAD 0x80097164u
 #define SLOT0 0x80156D38u
@@ -126,12 +128,17 @@ static void params_now(Pre *p, u32 slot)
 }
 
 int nl_exhaustive_run(void);
+static void check_resdir(void);
 static const PPPortInfo *g_real_load;
 static PPRet cap_res_load(const PPArg *a)
 {
     Pre pre;
     params_now(&pre, a[0].v.i);
     PPRet r = g_real_load->fn(a);
+    {
+        static int once;
+        if (!once) { once = 1; check_resdir(); }
+    }
     NlVerifyIn in = { .slot = pre.slot, .id = pre.id, .f3 = pre.f3, .f5 = pre.f5, .base = pre.base,
                       .size = pre.size, .flags = pre.flags, .mirror = pre.mirror != 0,
                       .nhum = (s16)pre.nhum, .hhigh = pre.hhigh, .session = nl_session };
@@ -309,6 +316,92 @@ static void post_audio(const PPArg *a)
 }
 WRAP(audio, post_audio)
 
+/* ---- the resource directory: compared once, at the first load -------------------------------------------- */
+static u8 *read_file(const char *rel, size_t *n)
+{
+    char path[1024];
+    FILE *f;
+    u8 *b;
+    snprintf(path, sizeof path, "%s/data/%s", gc_res_dir(), rel);
+    f = fopen(path, "rb");
+    if (!f) return NULL;
+    fseek(f, 0, SEEK_END); *n = (size_t)ftell(f); fseek(f, 0, SEEK_SET);
+    b = (u8 *)malloc(*n);
+    if (fread(b, 1, *n, f) != *n) { free(b); b = NULL; }
+    fclose(f);
+    return b;
+}
+static void check_resdir(void)
+{
+    static NlResDir d;
+    size_t n1, n2, n3;
+    u8 *gc = read_file("code/gamecode/data_8010FD80.bin", &n1), *b1 = read_file("code/boot/boot_data_1_8002AF80.bin", &n2),
+       *b2 = read_file("code/boot/boot_data_2_8002E440.bin", &n3);
+    int bad = 0, first = -1;
+    if (!gc || !b1 || !b2 || nl_resdir_load(&d, gc, n1, b1, n2, b2, n3) != 0) {
+        fprintf(nl_log, "NLDATA resdir FAIL cannot load the data sections\n");
+        goto out;
+    }
+    for (int i = 0; i < NL_RESDIR_COUNT; i++) {
+        if (d.rom[i] != pp_ld_u32(0x8011B5BCu + 4u * (u32)i) || (u32)d.method[i] != pp_ld_u32(0x80123564u + 4u * (u32)i) ||
+            d.chunked[i] != pp_ld_s8(0x801234ACu + (u32)i) || d.size[i] != pp_ld_u32(0x8002E580u + 4u * (u32)i)) {
+            bad++;
+            if (first < 0) first = i;
+        }
+    }
+    if (d.language != pp_ld_u8(0x8002E860u) || d.overlay_rom[0] != pp_ld_u32(0x8002B020u) || d.overlay_rom[1] != pp_ld_u32(0x8002B024u)) bad++;
+    fprintf(nl_log, "NLDATA %s resdir %s entries=%d bad=%d%s\n", nl_session, bad ? "FAIL" : "OK", NL_RESDIR_COUNT, bad, first >= 0 ? " (first id)" : "");
+out:
+    free(gc); free(b1); free(b2);
+}
+
+/* ---- save data ------------------------------------------------------------------------------------------ */
+/* profile_load 0x800CCEFC: the profile image the note holds is parsed natively, written back and its block checksums checked */
+static void post_profile(const PPArg *a)
+{
+    u32 h = a[0].v.i, obj = pp_ld_u32(h), data = obj && pp_ld_u32(obj + 44) ? pp_ld_u32(pp_ld_u32(obj + 44)) : 0;   /* **(obj + 0x2C) */
+    NlProfile pr;
+    u8 img[NL_PROFILE_SIZE], out[NL_PROFILE_SIZE];
+    int vok = 0, bad;
+    char which[160];
+    if (!data) return;
+    memcpy(img, pp_p(data, NL_PROFILE_SIZE), NL_PROFILE_SIZE);
+    nl_profile_parse(&pr, img, sizeof img);
+    nl_profile_serialize(&pr, out, sizeof out);
+    bad = nl_profile_check(&pr, &vok, which, sizeof which);
+    {   /* the game's own check (no repair): it must call the same blocks bad */
+        s32 game_bad = (s32)pp_call_i(0x800C7818u, "ii", "pak_note_check_repair", 2, pp_ai(h), pp_ai(0));
+        fprintf(nl_log, "NLSAVE %s profile_check game_bad=%d native_bad=%d %s\n", nl_session, game_bad != 0, bad != 0 || !vok,
+                (game_bad != 0) == (bad != 0 || !vok) ? "OK" : "FAIL");
+    }
+    fprintf(nl_log, "NLSAVE %s profile data=0x%08X %s checksums_bad=%d version_ok=%d%s\n", nl_session, data,
+            memcmp(img, out, sizeof img) == 0 ? "OK" : "FAIL", bad, vok, which);
+    fflush(nl_log);
+}
+WRAP(profile, post_profile)
+
+/* ghost_load_inflate 0x800CBE08: the frames the game inflated against the native inflate of the note */
+static void post_ghost(const PPArg *a)
+{
+    u32 h = a[0].v.i, o = pp_ld_u32(h), m = o ? pp_ld_u32(pp_ld_u32(o + 40)) : 0, buf, csize;
+    NlGhost g;
+    int rc, ok = 0;
+    char det[120] = "";
+    if (!m) return;
+    buf = pp_ld_u32(m + 76);
+    csize = pp_ld_u32(m + 60);
+    if (!buf || csize > 0x100000u) return;
+    rc = nl_ghost_load(&g, pp_p(m, 88 + csize), 88 + csize);
+    if (rc) snprintf(det, sizeof det, "native load rc=%d", rc);
+    else if (g.count != pp_ld_u32(m + 84)) snprintf(det, sizeof det, "count native %u ram %u", g.count, pp_ld_u32(m + 84));
+    else if (memcmp(g.frames, pp_p(buf, (u32)g.nframes_bytes), g.nframes_bytes)) snprintf(det, sizeof det, "frames differ");
+    else ok = 1;
+    fprintf(nl_log, "NLSAVE %s ghost note=0x%08X csize=%u frames=%u %s %s\n", nl_session, m, csize, rc ? 0 : g.count, ok ? "OK" : "FAIL", det);
+    if (!rc) nl_ghost_free(&g);
+    fflush(nl_log);
+}
+WRAP(ghost, post_ghost)
+
 /* ---- install, sampling -------------------------------------------------------------------------------- */
 static void reach(const PPPortInfo *p)
 {
@@ -331,6 +424,8 @@ static void reach(const PPPortInfo *p)
     INSTALL(route, 0x800BAAA0u);
     INSTALL(road, 0x800AB638u);
     INSTALL(audio, 0x800A5D34u);
+    INSTALL(profile, 0x800CCEFCu);
+    INSTALL(ghost, 0x800CBE08u);
 }
 
 __attribute__((constructor)) static void cap_init(void)

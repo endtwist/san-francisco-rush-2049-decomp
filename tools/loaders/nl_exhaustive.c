@@ -20,6 +20,8 @@
 #include "nl_verify.h"
 #include "../../game/native/loaders/nl_core.h"
 #include "../../game/native/loaders/nl_formats.h"
+#include "../../game/native/loaders/nl_save.h"
+#include <zlib.h>
 
 extern FILE *nl_log;
 extern const char *nl_session;
@@ -210,6 +212,51 @@ static int free_slot(void)
     return -1;
 }
 
+/* ghost frames: a note compressed the way pak_ghost_compress does (raw DEFLATE, level 9, 1 KB window, memLevel 4),
+ * inflated by the game's inflate_ram and by the native loader */
+static void ghost_differential(void)
+{
+    enum { NFR = 1500 };
+    u8 frames[3 * NFR], packed[8192];
+    z_stream z;
+    u32 seed = 12345;
+    Save sb;
+    int ok = 0, rc = -9;
+    size_t csize;
+    char det[120] = "";
+    for (int i = 0; i < 3 * NFR; i++) {
+        seed = seed * 1664525u + 1013904223u;
+        frames[i] = (u8)((i / 3) % 7 == 0 ? (seed >> 24) : (i % 3) * 40 + ((i / 90) & 15));
+    }
+    memset(&z, 0, sizeof z);
+    deflateInit2(&z, 9, Z_DEFLATED, -10, 4, Z_DEFAULT_STRATEGY);
+    z.next_in = frames; z.avail_in = sizeof frames; z.next_out = packed; z.avail_out = sizeof packed;
+    deflate(&z, Z_FINISH);
+    csize = z.total_out;
+    deflateEnd(&z);
+    save(&sb, SCRATCH, 0x40000);
+    {
+        u8 *m = pp_p(SCRATCH, 0x40000);
+        memset(m, 0, 88);
+        m[4] = 0x11;
+        nl_put32(m + 60, (u32)csize);
+        nl_put32(m + 64, sizeof frames);
+        memcpy(m + 88, packed, csize);
+        s32 n = (s32)pp_call_i(0x8000697Cu, "iii", "inflate_ram", 3, pp_ai(SCRATCH + 88), pp_ai((u32)csize), pp_ai(SCRATCH + 0x20000));
+        NlGhost g;
+        rc = nl_ghost_load(&g, m, 88 + csize);
+        if (rc) snprintf(det, sizeof det, "native load rc=%d", rc);
+        else if ((size_t)n != sizeof frames) snprintf(det, sizeof det, "game inflated %d bytes, expected %zu", n, sizeof frames);
+        else if (g.nframes_bytes != sizeof frames || memcmp(g.frames, frames, sizeof frames)) snprintf(det, sizeof det, "native frames differ");
+        else if (memcmp(pp_p(SCRATCH + 0x20000, sizeof frames), g.frames, sizeof frames)) snprintf(det, sizeof det, "game frames differ from native");
+        else if (g.count != NFR) snprintf(det, sizeof det, "count %u", g.count);
+        else ok = 1;
+        if (!rc) nl_ghost_free(&g);
+    }
+    restore(&sb);
+    fprintf(nl_log, "NLEXH ghost inflate_ram-differential %s csize=%zu frames=%d %s\n", ok ? "OK" : "FAIL", csize, NFR, det);
+}
+
 int nl_exhaustive_run(void)
 {
     int slot = free_slot();
@@ -219,6 +266,7 @@ int nl_exhaustive_run(void)
         if (is_objs(id)) objs_differential(id, (u32)slot);
     for (int id = 0; id <= 5; id++) strings_differential(id, (u32)slot);
     for (int id = 139; id <= 157; id++) road_differential(id);
+    ghost_differential();
     fflush(nl_log);
     return 0;
 }
