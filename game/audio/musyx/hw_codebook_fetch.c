@@ -13,6 +13,7 @@
  * ROM: 0x80012234 (372 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 #define ACTIVE   0x80038344u
@@ -24,27 +25,27 @@
 
 u32 pp_hw_codebook_fetch(u32 id)
 {
-    u32 head = pp_ld_u32(ACTIVE), n, fr, c, r;
+    u32 head = LD(g_active), n, fr, c, r;
     for (n = head; n != 0; n = pp_ld_u32(n)) {
         if (pp_ld_u32(n + 0xC) == id) {
             pp_st_u16(n + 0x10, 2);
             return pp_ld_u32(n + 8);
         }
     }
-    fr = pp_ld_u32(FREEL);
+    fr = LD(g_freel);
     if (fr != 0) {
         u32 nx = pp_ld_u32(fr);
-        pp_st_u32(FREEL, nx);
+        ST(g_freel, nx);
         if (nx != 0) {
             pp_st_u32(nx + 4, 0);
-            head = pp_ld_u32(ACTIVE);
+            head = LD(g_active);
         }
         if (head != 0) {
             pp_st_u32(head + 4, fr);
-            head = pp_ld_u32(ACTIVE);
+            head = LD(g_active);
         }
         pp_st_u32(fr, head);
-        pp_st_u32(ACTIVE, fr);
+        ST(g_active, fr);
         n = fr;
     } else {
         n = head;
@@ -53,15 +54,15 @@ u32 pp_hw_codebook_fetch(u32 id)
     }
     pp_st_u16(n + 0x10, 2);
     pp_st_u32(n + 0xC, id);
-    c = pp_ld_u32(COUNTER) + 0xC;
+    c = LD(g_counter) + 0xC;
     pp_st_u32(pp_sp + 0, id);                         /* sw a2, 0x20(sp): caller home slot */
-    pp_st_u32(COUNTER, c);
-    r = dcache_create_dirty_range(pp_ld_u32(HANDLE), c);
-    pp_st_u32(HANDLE, r);
-    pp_st_u32(pp_ld_u32(RECS) + pp_ld_u16(NREC) * 12u + 4, id);
-    pp_st_u32(pp_ld_u32(RECS) + pp_ld_u16(NREC) * 12u + 0, 0x100);
-    pp_st_u32(pp_ld_u32(RECS) + pp_ld_u16(NREC) * 12u + 8, pp_ld_u32(n + 8));
-    pp_st_u16(NREC, (u16)(pp_ld_u16(NREC) + 1));
+    ST(g_counter, c);
+    r = dcache_create_dirty_range(LD(g_handle), c);
+    ST(g_handle, r);
+    pp_st_u32(LD(g_recs) + LD(nrec) * 12u + 4, id);
+    pp_st_u32(LD(g_recs) + LD(nrec) * 12u + 0, 0x100);
+    pp_st_u32(LD(g_recs) + LD(nrec) * 12u + 8, pp_ld_u32(n + 8));
+    ST(nrec, (u16)(LD(nrec) + 1));
     return pp_ld_u32(n + 8);
 }
 

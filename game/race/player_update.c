@@ -15,6 +15,7 @@
 #include "runtime/pp_rt.h"
 #include "race/race.h"
 #include "rom_calls.h"
+#include "state.h"
 
 #define G_MODE      0x8014A110u
 #define G_STATE     0x801174B4u
@@ -66,7 +67,7 @@ static void viewed_car_cycle(void)
         v++;
         rec += 0x3B8u;
         if (!(v < pp_ld_s16(G_NCARS2))) { rec = G_PREC; v = 0; }
-        if (pp_ld_s16(G_CARS + (u32)v * 0x808u + 0x7C8) != 0) break;
+        if (LD(cars, v, in_game) != 0) break;
         if (pp_ld_s8(rec + 0x35C) >= 0) break;
     }
     pp_st_s8(rec + 0x35C, 0);
@@ -99,7 +100,7 @@ static s32 attract_camera(u32 rec, s32 s, s32 m)
 
 static s32 pad_camera(u32 in, u32 rec, s32 m)
 {
-    if (pp_ld_s8(G_PADLOCK + pp_ld_u8(in)) != 0 && m != 4) return 5;
+    if (LD(g_finished, pp_ld_u8(in), controller) != 0 && m != 4) return 5;
     if (m == 4) return m;
     if ((pp_ld_u32(in + 0x34) & pp_ld_u32(in + 4)) == 0) return m;
     m++;
@@ -141,16 +142,16 @@ static void wheel_contacts(u32 car, s32 s)
 /* 0x800EB90C */
 void race_player_update(void)
 {
-    if (pp_ld_s32(G_MODE) == 2 && (pp_ld_u32(G_FLAGS_A) & 2u) && (pp_ld_u32(G_FLAGS_B) & 4u))
+    if (LD(g_game_mode) == 2 && (LD(p1_cur, 1, buttons) & 2u) && (LD(flags_b) & 4u))
         viewed_car_cycle();
 
     u32 in = G_INPUT, view = G_VIEWS;
-    for (s32 v = 0; v < pp_ld_s16(G_NVIEWS); v++, view += 0x98u, in += 0x4Cu) {
+    for (s32 v = 0; v < LD(g_nplayers); v++, view += 0x98u, in += 0x4Cu) {
         u32 c = pp_ld_u8(view + 0x94);
         u32 rec = G_PREC + c * 0x3B8u, car = G_CARS + c * 0x808u;
         s32 m = pp_ld_s8(rec + 0x35D);
         s32 s = pp_ld_s8(rec + 0x35C);
-        if (pp_ld_u32(G_STATE) & 8u) m = attract_camera(rec, s, m);
+        if (LD(g_gstate) & 8u) m = attract_camera(rec, s, m);
         else m = pad_camera(in, rec, m);
         if (m != pp_ld_s8(rec + 0x35D)) {
             pp_st_s8(rec + 0x35E, (s8)m);

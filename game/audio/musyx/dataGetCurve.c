@@ -18,7 +18,7 @@ u32 pp_dataGetCurve(u16 key)
 {
     {
         pp_st_u16(0x80042674u, key);
-        pp_st_u32(0x80042678u, sndBSearch(0x80042670u, 0x80038610u, pp_ld_s32(0x80038608u), 8, 0x80016E40u));
+        pp_st_u32(0x80042678u, sndBSearch(0x80042670u, 0x80038610u, LD(data_registry.curve_count), 8, 0x80016E40u));
         if (LD(data_lookup.curve_result) != 0)
             {
                 return pp_ld_u32(LD(data_lookup.curve_result) + 0 /*LookupEntry.value*/);

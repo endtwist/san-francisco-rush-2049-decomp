@@ -22,7 +22,7 @@ void pp_music_stop(void)
                 new_var = LD(g_music.song_handle);
                 (s32)pp_call_i(0x80018E2Cu, "ii", "sndSeqStop", 2, pp_ai((u32)new_var), pp_ai((u32)LD(g_music.song_handle)));
                 sndPopGroup();
-                res_slot_release(pp_ld_s32(0x80151AD4u));
+                res_slot_release(LD(g_music.resource_slot));
                 ST(g_music.song_handle, -1);
             }
     }

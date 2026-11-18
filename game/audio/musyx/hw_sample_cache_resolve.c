@@ -18,6 +18,7 @@
  * ROM: 0x80012730 (1512 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 #define HEAD   0x80038358u
@@ -31,9 +32,9 @@
  * (stored in the ROM order src, len, dst; operands loaded after the call), count++ */
 static void dma_call(void)
 {
-    u32 c = pp_ld_u32(CNT) + 0xCu;
-    pp_st_u32(CNT, c);
-    pp_st_u32(PTR, dcache_create_dirty_range(pp_ld_u32(PTR), c));
+    u32 c = LD(g_counter) + 0xCu;
+    ST(g_counter, c);
+    pp_st_u32(PTR, dcache_create_dirty_range(LD(g_handle), c));
 }
 #define REQ(k) (pp_ld_u32(REQS) + (u32)pp_ld_u16(NREQ) * 12u + (k))
 #define DMA_ENTRY(len, src, dst) do { pp_st_u32(REQ(4), (src)); pp_st_u32(REQ(0), (len)); pp_st_u32(REQ(8), (dst)); \
@@ -47,7 +48,7 @@ void pp_hw_sample_cache_resolve(u32 out, u32 a1, u32 a2, u32 tag)
     u32 s4 = 0;
 #define PIECE(src, len, ram) do { pp_st_u32(fp + 0x6Cu + 4u * s4, (ram)); pp_st_u32(fp + 0x5Cu + 4u * s4, (src)); \
                                   pp_st_u32(fp + 0x64u + 4u * s4, (len)); s4 = (s4 + 1) & 0xFFFF; } while (0)
-    for (s0 = pp_ld_u32(HEAD); s0; s0 = nx) {
+    for (s0 = LD(head_038358); s0; s0 = nx) {
         u32 base;
         nx = pp_ld_u32(s0 + 4);
         if (tag != pp_ld_u32(s0 + 0xC))
@@ -69,7 +70,7 @@ void pp_hw_sample_cache_resolve(u32 out, u32 a1, u32 a2, u32 tag)
                 pp_st_u32(s0 + 0x10, pp_ld_u32(s0 + 0x10) + s1);
             }
         }
-        if (s0 != pp_ld_u32(HEAD)) {                       /* move to the front */
+        if (s0 != LD(head_038358)) {                       /* move to the front */
             u32 p = pp_ld_u32(s0), n = pp_ld_u32(s0 + 4);
             if (p) {
                 pp_st_u32(p + 4, n);
@@ -78,11 +79,11 @@ void pp_hw_sample_cache_resolve(u32 out, u32 a1, u32 a2, u32 tag)
             if (n)
                 pp_st_u32(n, p);
             else
-                pp_st_u32(TAIL, p);
-            pp_st_u32(pp_ld_u32(HEAD), s0);
+                ST(g_tail, p);
+            pp_st_u32(LD(head_038358), s0);
             pp_st_u32(s0, 0);
-            pp_st_u32(s0 + 4, pp_ld_u32(HEAD));
-            pp_st_u32(HEAD, s0);
+            pp_st_u32(s0 + 4, LD(head_038358));
+            ST(head_038358, s0);
         }
         base = pp_ld_u32(s0 + 8);
         if (s5 < base) {                                   /* line covers the request's tail */

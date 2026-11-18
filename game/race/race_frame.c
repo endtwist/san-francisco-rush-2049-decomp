@@ -15,6 +15,7 @@
 #include "race/race.h"
 #include <string.h>
 #include "rom_calls.h"
+#include "state.h"
 
 
 #define G_MODE       0x8014A110u
@@ -35,9 +36,9 @@
 void race_frame_players(void)
 {
     update_game_data();
-    if (pp_ld_s32(G_MODE) == 2 && pp_ld_s16(G_NHUMANS) >= 2) {
+    if (LD(g_game_mode) == 2 && LD(g_num_humans) >= 2) {
         u32 rec = G_PREC + 0x3B8u;
-        for (s32 i = 1; i < pp_ld_s16(G_NHUMANS); i++, rec += 0x3B8u)
+        for (s32 i = 1; i < LD(g_num_humans); i++, rec += 0x3B8u)
             scene_node_pose_set((s32)pp_ld_s16(rec + 0xF6), rec + 8, rec + 0x50);
     }
     CheckCameraView();
@@ -50,7 +51,7 @@ void race_frame_update(void)
     const u32 slot_at = fp + 0x0A;           /* s16 slot (ROM sp+0xBA); its address goes to 0x800AF06C */
 
     rom_race_frame_players();
-    s32 mode = pp_ld_s32(G_MODE);
+    s32 mode = LD(g_game_mode);
     if (mode == 4) {
         rom_race_stunt_frame();
     } else if (mode == 6) {
@@ -65,14 +66,14 @@ void race_frame_update(void)
     rom_race_frame_human_visibility();
 
     u32 rec = G_PREC, car = G_CARS;
-    for (s32 i = 0; i < pp_ld_s8(G_NCARS); i++, rec += 0x3B8u, car += 0x808u) {
+    for (s32 i = 0; i < LD(g_num_cars); i++, rec += 0x3B8u, car += 0x808u) {
         pp_st_s16(slot_at, pp_ld_s16(car + 0x7C6));
         if (pp_ld_s8(rec + 0xED) < 0) {
             /* re-placed this frame (rec+0xED < 0) */
             s32 mk = pp_ld_s8(rec + 0x35C);
-            if (!(pp_ld_u32(G_STATE) & 8)) {
+            if (!(LD(g_gstate) & 8)) {
                 s32 sl = pp_ld_s16(slot_at);
-                if (sl < pp_ld_s16(G_NHUMANS)) {
+                if (sl < LD(g_num_humans)) {
                     u32 c = G_PLAYERS + (u32)(sl * 0x4C) + 0x40;
                     pp_st_u16(c, (u16)(pp_ld_u16(c) + 1));   /* resets counter */
                 }
@@ -89,24 +90,24 @@ void race_frame_update(void)
             car_sounds_stop(car);
             s32 m2;
             if (pp_ld_s8(car + 0x7CC) == 2) {
-                m2 = pp_ld_s32(G_MODE);
+                m2 = LD(g_game_mode);
                 int quiet = 0;
                 if (m2 == 2) {
                     u32 r = pp_ld_u32(G_REPLAY + (u32)(pp_ld_s16(car + 0x7C6) * 4));
                     if (r && pp_ld_s8(pp_ld_u32(pp_ld_u32(pp_ld_u32(r) + 0x28)) + 5) >= 0) quiet = 1;   /* replay playing */
                 }
-                if (!quiet && pp_ld_s8(G_SFX_ON) != 0) {
+                if (!quiet && LD(g_sfx_enable) != 0) {
                     snd_play(0x2D, (s32)pp_ld_s16(car + 0x7C6), 1, 1);
-                    m2 = pp_ld_s32(G_MODE);
+                    m2 = LD(g_game_mode);
                 }
             } else {
                 s32 sl = pp_ld_s16(car + 0x7C6);
-                if (pp_ld_s8(G_SFX_ON) != 0)
+                if (LD(g_sfx_enable) != 0)
                     /* a1 is an int the ROM never reads (it stores it to its frame and does not load it back;
                      * the ROM caller loads it with the word 0x801141B0); args 3..6 are f32 (o32: after the
                      * int first arguments they travel in a2, a3 and the stack as raw words) */
                     voice_play_3d(car + 0x22C, 0x801141B0u, 400.0f, 0.0f, 1.0f, 0.0f, 0x2D, sl, 0, 0x80);
-                m2 = pp_ld_s32(G_MODE);
+                m2 = LD(g_game_mode);
             }
             if (m2 == 4) stunt_abort((s32)pp_ld_s16(slot_at));
             pp_st_s8(rec + 0xED, 0);
@@ -123,11 +124,11 @@ void race_frame_update(void)
         car_effects_update((s32)pp_ld_s16(slot_at));
         u32 kind = pp_ld_u8(G_SLOTS + 7 + (u32)(pp_ld_s16(slot_at) * 8));
         if (kind == 0 || kind == 6) {
-            if (pp_ld_s32(G_MODE) != 2 || pp_ld_s16(slot_at) == 0)
+            if (LD(g_game_mode) != 2 || pp_ld_s16(slot_at) == 0)
                 race_car_object_hit_test((s32)pp_ld_s16(slot_at));
         }
     }
     tex_anim_update();
     race_car_reset_check();
-    if (pp_ld_s8(G_NO_HUD) == 0) race_hud_and_hint_update();
+    if (LD(g_no_hud) == 0) race_hud_and_hint_update();
 }

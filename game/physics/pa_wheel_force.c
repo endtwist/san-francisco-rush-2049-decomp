@@ -23,6 +23,7 @@
  */
 #include "physics/physai.h"
 #include "rom_calls.h"
+#include "state.h"
 
 static f32 rom_floor(f32 f)
 {
@@ -63,12 +64,12 @@ void phys_wheel_force(u32 car_in, u32 pos_in, u32 out, u32 code_in, u32 basis_in
         c2 = LDUW(s_car) + 2 * (u32)LDW(s_wheel);
         goto miss;
     }
-    u32 src = LDUW(0x80152460u) + t;
+    u32 src = LD(g_polylists) + t;
     c2 = LDUW(s_car) + 2 * (u32)LDW(s_wheel);
     u32 n = LDUB(src);
     trk_polylist_decode(src + 1, n, list, LDUH(c2 + 0x5A0));
     for (u32 i = 0; i < n; i++) {
-        u32 face = LDUW(0x801497F8u) + (u32)LDUH(list + 2 * i) * 24u;
+        u32 face = LD(g_g_polys) + (u32)LDUH(list + 2 * i) * 24u;
         u32 ty = LDUH(face) & 15;
         if (ty == 5 || ty == 6 || ty == 15)
             continue;
@@ -127,7 +128,7 @@ void phys_wheel_force(u32 car_in, u32 pos_in, u32 out, u32 code_in, u32 basis_in
             if (LDB(rec + 0x359) != 0 || LDB(rec + 0x358) != 0 || LDH(car + 0x6C4) != -1)
                 return;
             if (s == 4) {
-                s32 mode = LDW(0x8014A110u);
+                s32 mode = LD(g_game_mode);
                 if (mode == 6 || mode == 4) {
                     pp_call_v(0x803914B4u, "iii", "battle_splash", 3, pp_ai((u32)(s32)(s8)slot), pp_ai((u32)(s32)(s8)slot),
                               pp_ai((u32)-1));
@@ -140,7 +141,7 @@ void phys_wheel_force(u32 car_in, u32 pos_in, u32 out, u32 code_in, u32 basis_in
             } else {
                 STB(car + 0x6CD, 1);
                 car_respawn_start((s32)slot, 1);
-                if (LDB(0x8010FFC0u) != 0)
+                if (LD(g_sfx_enable) != 0)
                     snd_play(0x15, 0, 1, 2);
             }
         }

@@ -73,12 +73,12 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, u32 vec)
         if (w & 0x40) { w &= ~0x40u; pp_st_u32(a, w); pp_st_u32(a, w | 0x80u); return; }
         if (w & 0x80) {
             w &= ~0x80u; pp_st_u32(a, w);
-            if (pp_ld_s16(G_HUMANS) < 3) return;
+            if (LD(g_num_humans) < 3) return;
             pp_st_u32(a, w | 0x80000u); return;
         }
         if (w & 0x80000u) { pp_st_u32(a, w & ~0x80000u); return; }   /* lui 0xFFF7 / ori 0xFFFF */
     } else {
-        if (!(pp_ld_s16(G_HUMANS) < 3)) return;
+        if (!(LD(g_num_humans) < 3)) return;
         if (!(v < 115)) count = 4;
         else if (!(v < 100)) count = 3;
         else if (!(v < 85)) count = 2;
@@ -159,7 +159,7 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, u32 vec)
         case 4: {
             u32 a = G_CARFLAGS + (u32)slot * 4u;
             pp_st_u32(a, pp_ld_u32(a) | 0x40u);
-            if (pp_ld_s16(G_HUMANS) == 1) pp_st_f32(ent + 0x3C, pp_ld_f32(ent + 0x3C) + half);
+            if (LD(g_num_humans) == 1) pp_st_f32(ent + 0x3C, pp_ld_f32(ent + 0x3C) + half);
             u32 w = pp_ld_u32(a);
             if (!(w & 0x20)) { pp_st_u32(a, w | 0x20u); pp_st_u8(0x8013A020u + (u32)slot, 0xAF); w = pp_ld_u32(a); }
             if (w & 0x10) pp_st_u32(a, w & ~0x10u);

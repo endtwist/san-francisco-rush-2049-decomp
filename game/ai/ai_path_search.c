@@ -21,6 +21,7 @@
  */
 #include "ai/ai.h"
 #include "rom_calls.h"
+#include "state.h"
 
 #define CLOCK      0x801543CCu
 #define LAST_T     0x80154190u
@@ -33,7 +34,7 @@ static s16 next_point(s16 i, s16 path)
 {
     return (s16)path_point_next((s32)i, (s32)path);
 }
-static u32 point_addr(s16 path, s16 i) { return LDUW(PATHS + 8 * (u32)(s32)path + 4) + (u32)(s32)i * 8u; }
+static u32 point_addr(s16 path, s16 i) { return LD(routes, path, points) + (u32)(s32)i * 8u; }
 
 void ai_path_search(u32 flag, u32 car, u32 nav)
 {
@@ -55,7 +56,7 @@ void ai_path_search(u32 flag, u32 car, u32 nav)
                 STH(RR_IDX, (s16)(LDH(RR_IDX) + 1));
                 if (!(LDH(RR_IDX) < LDH(RR_COUNT)))
                     STH(RR_IDX, 0);
-                if (LDH(PA_CARS + (u32)(s32)LDH(RR_LIST + 2 * (u32)(s32)LDH(RR_IDX)) * PA_CAR_STRIDE + 0x7CA) != 0)
+                if (LD(cars, LDH(RR_LIST + 2 * (u32)(s32)LDH(RR_IDX)), s7CA) != 0)
                     break;
                 i = (s16)(i + 1);
             } while (i < LDH(RR_COUNT));

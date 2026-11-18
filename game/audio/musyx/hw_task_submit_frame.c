@@ -5,6 +5,7 @@
  * ROM: 0x800119E0 (48 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_hw_task_submit_frame(void);
@@ -12,7 +13,7 @@ void pp_hw_task_submit_frame(void);
 void pp_hw_task_submit_frame(void)
 {
     {
-        hw_task_submit(pp_ld_u32(0x800382D0u), pp_ld_u16(pp_ld_u32(0x800382D4u)));
+        hw_task_submit(LD(g_hw.sfd_current), pp_ld_u16(LD(g_hw.sfd_used_ptr)));
     }
 }
 

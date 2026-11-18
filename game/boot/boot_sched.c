@@ -100,11 +100,11 @@ void bs_on_retrace(u32 sc)
     pp_st_u32(fp + 0x20, 0);
     pp_st_u32(fp + 0x1C, 0);
     pp_st_u32(sc + 0x27C, pp_ld_u32(sc + 0x27C) + 1);
-    if (pp_ld_u32(G_PENDING_FB) != 0 && pp_ld_u32(sc + 0x27C) - pp_ld_u32(G_LASTSWAP) >= 2u) {
-        osViSwapBuffer(pp_ld_u32(G_PENDING_FB));
+    if (LD(pending_fb) != 0 && pp_ld_u32(sc + 0x27C) - LD(lastswap) >= 2u) {
+        osViSwapBuffer(LD(pending_fb));
         display_mode_tick();
-        pp_st_u32(G_LASTSWAP, pp_ld_u32(sc + 0x27C));
-        pp_st_u32(G_PENDING_FB, 0);
+        ST(lastswap, pp_ld_u32(sc + 0x27C));
+        ST(pending_fb, 0);
     }
     u32 c = pp_ld_u32(sc + 0x260);
     pp_st_u32(fp + 0x28, c);
@@ -169,7 +169,7 @@ u32 bs_task_ready(u32 sc, u32 t)
     u32 cur = osViGetCurrentFramebuffer();
     u32 nxt = osViGetNextFramebuffer();
     if (nxt != cur) return 0;
-    if (pp_ld_u32(G_PENDING_FB) != 0 && pp_ld_u32(sc + 0x27C) - pp_ld_u32(G_LASTSWAP) < 2u) return 0;
+    if (LD(pending_fb) != 0 && pp_ld_u32(sc + 0x27C) - LD(lastswap) < 2u) return 0;
     return t;
 }
 
@@ -180,15 +180,15 @@ s32 bs_task_complete(u32 sc, u32 t)
     if (pp_ld_u32(t + 4) & 3) return 0;
     pp_st_s32(fp + 0x1C, rom_osSendMesg(pp_ld_u32(t + 0x50), pp_ld_u32(t + 0x54), 1));
     if (pp_ld_u32(t + 0x10) == 1) {
-        pp_st_u16(G_TASKCOUNT, (u16)(pp_ld_s16(G_TASKCOUNT) - 1));
+        pp_st_u16(G_TASKCOUNT, (u16)(LD(taskcount) - 1));
         u32 fl = pp_ld_u32(t + 8);
         if ((fl & 0x40) && (fl & 0x20)) {
-            if (pp_ld_u32(sc + 0x27C) - pp_ld_u32(G_LASTSWAP) >= 2u) {
-                pp_st_u32(G_LASTSWAP, pp_ld_u32(sc + 0x27C));
+            if (pp_ld_u32(sc + 0x27C) - LD(lastswap) >= 2u) {
+                ST(lastswap, pp_ld_u32(sc + 0x27C));
                 osViSwapBuffer(pp_ld_u32(t + 0xC));
                 display_mode_tick();
             } else {
-                pp_st_u32(G_PENDING_FB, pp_ld_u32(t + 0xC));
+                ST(pending_fb, pp_ld_u32(t + 0xC));
             }
         }
     }
@@ -218,11 +218,11 @@ void bs_exec(u32 sc, u32 sp, u32 dp)
     if (sp != 0) {
         if (pp_ld_u32(sp + 0x10) == 2) {
             u64 t = rom_osGetTime();
-            pp_st_u64(G_AUDIOTIME, t);
-            pp_st_u32(G_AUDIOTASK, sp);
+            ST(audiotime, t);
+            ST(cur_aud, sp);
         } else if (!(pp_ld_u32(sp + 4) & 0x20)) {
             pp_st_u32(G_GFXTIME, pp_ld_u32(G_RETRACETIME));
-            pp_st_u32(G_GFXTIME + 4, pp_ld_u32(G_RETRACETIME + 4));
+            ST(__osScRetraceTimeLo, LD(__osScFrameTimeLo));
         }
         CV(0x80007810u, "", "osWritebackDCacheAll", 0);
         pp_st_u32(sp + 4, pp_ld_u32(sp + 4) & ~0x30u);
@@ -333,7 +333,7 @@ void bs_main(u32 sc)
             break;
         case 2: {                                  /* 0x29C DP done */
             u64 t = rom_osGetTime();
-            pp_st_u32(G_RDPTIME, (u32)(t - pp_ld_u64(G_GFXTIME)));
+            ST(rdptime, (u32)(t - pp_ld_u64(G_GFXTIME)));
             __scHandleRDP(sc);
             break;
         }

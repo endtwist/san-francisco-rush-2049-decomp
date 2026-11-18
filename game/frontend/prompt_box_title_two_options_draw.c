@@ -40,10 +40,10 @@ void pp_prompt_box_title_two_options_draw(s32 flag, s32 row, s32 col, u32 buf)
     base = pp_ld_s16(r + 0x1E) + pp_ld_s16(r + 0x1A) - n * 3;
     slot_locked(flag ? 11 : 10);
     text_color_set(flag ? 1 : 0x16);
-    text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 0 : 1) + n), pp_ld_u32(pp_ld_u32(UI + 4) + 0x3B0));
+    text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 0 : 1) + n), pp_ld_u32(LD(g_lang_strs) + 0x3B0));
     slot_locked(flag ? 10 : 11);
     text_color_set(flag ? 0x16 : 1);
-    text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 1 : 0)), pp_ld_u32(pp_ld_u32(UI + 0x10) + pp_ld_u16(pp_ld_u32(UI + 0xC) + 0x32) * 4u));
+    text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 1 : 0)), pp_ld_u32(LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x32) * 4u));
     ST(justify_v, 3);
     ST(g_justify, 0);
 }

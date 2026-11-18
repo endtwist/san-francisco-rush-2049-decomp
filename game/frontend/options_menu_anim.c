@@ -133,14 +133,14 @@ void pp_options_menu_anim(void)
                 pp_st_f32(0x8011650Cu + (u32)(i + 14) * 64u + 48 /*.pos*/ + 0 * 4u, 1.5e2f);
                 ST(arr_8011650C, i + 14, pos[1], (LD(arr_8011650C, i, pos[1]) * 31.0f) / 3.0e1f);
                 ST(arr_8011650C, i + 14, pos[2], 3.1e2f);
-                mat3_tilt_x(pp_ld_f32(0x8011650Cu + (u32)i * 64u + 8 /*.ang*/) - 1.5707964f, 0x8011650Cu + (u32)i * 64u + 12 /*.mat*/);
-                mat3_tilt_x(pp_ld_f32(0x8011650Cu + (u32)(i + 14) * 64u + 8 /*.ang*/) - 1.5707964f, 0x8011650Cu + (u32)(i + 14) * 64u + 12 /*.mat*/);
+                mat3_tilt_x(LD(arr_8011650C, i, ang) - 1.5707964f, 0x8011650Cu + (u32)i * 64u + 12 /*.mat*/);
+                mat3_tilt_x(LD(arr_8011650C, i + 14, ang) - 1.5707964f, 0x8011650Cu + (u32)(i + 14) * 64u + 12 /*.mat*/);
                 if (1.5707964f < LD(arr_8011650C, i, ang))
-                    name = MBOX_FindTexture_Err(0x80121048u, _fp + 40, 0, (s32)(s8)(pp_ld_u8(0x80140BDCu) - 1), 1);
+                    name = MBOX_FindTexture_Err(0x80121048u, _fp + 40, 0, (s32)(s8)(LD(g_lang) - 1), 1);
                 else
-                    name = MBOX_FindTexture_Err(0x80121058u, _fp + 40, 0, (s32)(s8)(pp_ld_u8(0x80140BDCu) - 1), 1);
-                scene_node_tex_set((s16)pp_ld_s32(0x8011650Cu + (u32)i * 64u + 4 /*.handle*/), name, -1);
-                scene_node_tex_set((s16)pp_ld_s32(0x8011650Cu + (u32)(i + 14) * 64u + 4 /*.handle*/), name, -1);
+                    name = MBOX_FindTexture_Err(0x80121058u, _fp + 40, 0, (s32)(s8)(LD(g_lang) - 1), 1);
+                scene_node_tex_set((s16)LD(arr_8011650C, i, handle), name, -1);
+                scene_node_tex_set((s16)LD(arr_8011650C, i + 14, handle), name, -1);
                 if (1.4e2f < LD(arr_8011650C, i, pos[1]) || LD(arr_8011650C, i, pos[1]) < -1.6e2f)
                     ST(arr_8011650C, i, alpha, 0);
                 else
@@ -157,21 +157,21 @@ void pp_options_menu_anim(void)
                 pp_copy(0x8012E700u + (u32)(s16)LD(arr_8011650C, i + 14, handle) * 68u + 60 /*.color*/, _fp + 44, 4u);
                 if (pp_ld_s32(0x80116D14u + (u32)i * 4u) == 0)
                     {
-                        scene_node_hide(pp_ld_s32(0x8011650Cu + (u32)i * 64u + 4 /*.handle*/), 0, 15);
-                        scene_node_hide(pp_ld_s32(0x8011650Cu + (u32)(i + 14) * 64u + 4 /*.handle*/), 0, 15);
+                        scene_node_hide(LD(arr_8011650C, i, handle), 0, 15);
+                        scene_node_hide(LD(arr_8011650C, i + 14, handle), 0, 15);
                         ST(arr_8011650C, i, alpha, 0);
                     }
                 else
                     {
                         if (pp_ld_u8(_fp + 44 + 3 /*.a*/) == 0)
                             {
-                                scene_node_hide(pp_ld_s32(0x8011650Cu + (u32)i * 64u + 4 /*.handle*/), 0, 15);
-                                scene_node_hide(pp_ld_s32(0x8011650Cu + (u32)(i + 14) * 64u + 4 /*.handle*/), 0, 15);
+                                scene_node_hide(LD(arr_8011650C, i, handle), 0, 15);
+                                scene_node_hide(LD(arr_8011650C, i + 14, handle), 0, 15);
                             }
                         else
                             {
-                                scene_node_show(pp_ld_s32(0x8011650Cu + (u32)i * 64u + 4 /*.handle*/), 0, 15);
-                                scene_node_show(pp_ld_s32(0x8011650Cu + (u32)(i + 14) * 64u + 4 /*.handle*/), 0, 15);
+                                scene_node_show(LD(arr_8011650C, i, handle), 0, 15);
+                                scene_node_show(LD(arr_8011650C, i + 14, handle), 0, 15);
                             }
                         yi = (s32)((f32)yi - 4.0e1f);
                     }

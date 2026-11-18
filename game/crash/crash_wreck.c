@@ -14,6 +14,7 @@
  */
 #include "crash/crash.h"
 #include "rom_calls.h"
+#include "state.h"
 
 #define G_MODE  0x8014A110u
 #define G_PREC  0x80152818u
@@ -34,7 +35,7 @@ void crash_wreck_timer(s32 index_w)
         pp_st_f32(rec + 0x10C, pp_ld_f32(car + 0x714));
     } else if (st == 1) {
         u32 car = G_CARS + (u32)i * 0x808u;
-        f32 limit = pp_ld_s32(G_MODE) == 6 ? 2.25f : 3.5f;
+        f32 limit = LD(g_game_mode) == 6 ? 2.25f : 3.5f;
         f32 dt = pp_ld_f32(car + 0x714) - pp_ld_f32(rec + 0x10C);
         if (limit < dt) pp_st_s8(rec + 0x358, 2);
     }

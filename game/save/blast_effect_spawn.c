@@ -63,8 +63,8 @@ void pp_blast_effect_spawn(u32 src, s32 attach, f32 level, s32 cue)
             pp_st_u8(v1 + 0x35, 0);
             ST(models, nh, v3C, saved);
             pp_st_f32(v1 + 0x38, pp_ld_f32(0x80123C00u));
-            pp_st_u32(t0, pp_ld_u32(FREELIST));
-            pp_st_u32(FREELIST, t0);
+            pp_st_u32(t0, LD(freelist));
+            ST(freelist, t0);
         }
     }
     rec = effect_node_alloc();
@@ -92,8 +92,8 @@ void pp_blast_effect_spawn(u32 src, s32 attach, f32 level, s32 cue)
     pp_st_s16(rec + 4, 0);
     v0 = scene_node_create(pp_ld_u16(0x80142908u), slot, -1, 0x50000u);
     pp_st_s16(rec + 6, (s16)v0);
-    pp_st_u32(rec, pp_ld_u32(FREELIST));
-    pp_st_u32(FREELIST, rec);
+    pp_st_u32(rec, LD(freelist));
+    ST(freelist, rec);
     ST(models, pp_ld_s16(rec + 6), scaleA, level);
     ST(blast_effects.next_slot, (s16)(LD(blast_effects.next_slot) + 1));
     if (LD(blast_effects.next_slot) >= 50)

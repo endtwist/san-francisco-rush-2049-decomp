@@ -36,9 +36,9 @@ void pp_options_defaults_init(void)
         controls_map_apply(1);
         for (i = 0; i < 41; i++)
             pp_st_s8(0x80146108u + (u32)i * 1u, (s8)option_default_get(i));
-        snd_master_volume_queue((f32)pp_ld_s8(0x80146108u + 13 * 1u) / 1.0e1f, pp_ld_f32(0x80124308u), 0, 1);
-        snd_master_volume_queue((f32)pp_ld_s8(0x80146108u + 12 * 1u) / 1.0e1f, pp_ld_f32(0x8012430Cu), 1, 0);
-        snd_cmd_music_fade_post((s32)pp_ld_s8(0x80146108u + 15 * 1u));
+        snd_master_volume_queue((f32)LD(g_options.sfx_volume) / 1.0e1f, pp_ld_f32(0x80124308u), 0, 1);
+        snd_master_volume_queue((f32)LD(g_options.music_volume) / 1.0e1f, pp_ld_f32(0x8012430Cu), 1, 0);
+        snd_cmd_music_fade_post((s32)LD(g_options.music_mode));
         ST(total_laps, LD(g_options.laps));
         state = 0x801164A4u;
         pp_st_s16(0x80142724u, LD(g_options.extra_cars));

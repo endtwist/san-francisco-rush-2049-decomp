@@ -14,6 +14,7 @@
  */
 #include "physics/physai.h"
 #include "rom_calls.h"
+#include "state.h"
 
 #define G_TAIL_LOCK  0x8017A4D8u
 #define G_MODE       0x8014A110u
@@ -33,11 +34,11 @@ void phys_phase_a_tail(u32 car)
 {
     PP_FRAME(fp, 40);
     const u32 d = fp + 0, p = fp + 12, q = fp + 24;
-    if (LDB(G_TAIL_LOCK) && LDW(G_MODE) != 1)
+    if (LD(tail_lock) && LD(g_game_mode) != 1)
         return;
     if (!LDB(car + 0x7EA))
         return;
-    if (LDW(G_MODE) == 2)
+    if (LD(g_game_mode) == 2)
         return;
     for (u32 o = car + PA_CAR_STRIDE; o < CARS_END; o += PA_CAR_STRIDE) {
         if (!LDH(o + 0x7C8) || !LDB(o + 0x7EA))

@@ -17,6 +17,7 @@
  */
 #include "physics/physai.h"
 #include "rom_calls.h"
+#include "state.h"
 
 #define HIT_TEMPLATE  0x801174DCu
 #define WHEEL_ORDER   0x801174C4u
@@ -66,12 +67,12 @@ void phys_wheel_pre_pass(u32 car)
             t |= 0x10000;
         if (t == 0)
             continue;
-        u32 src = LDUW(FACE_LISTS) + (u32)t;
+        u32 src = LD(g_polylists) + (u32)t;
         s32 end = LDUB(src);
         trk_polylist_decode(src + 1, end, list + 2 * (u32)cnt, 0);
         end = end + cnt;
         for (s32 j = cnt; j < end; j++) {
-            u32 face = LDUW(FACES) + (u32)LDUH(list + 2 * (u32)j) * 24u;
+            u32 face = LD(g_g_polys) + (u32)LDUH(list + 2 * (u32)j) * 24u;
             if (LDUW(hit + 0) == face)
                 continue;
             s32 fl = LDUH(face);
@@ -85,7 +86,7 @@ void phys_wheel_pre_pass(u32 car)
     if (LDUW(hit + 0) != 0)
         phys_contact_apply(car, hit);
     for (s32 k = 0; k < cnt; k++) {
-        u32 face = LDUW(FACES) + (u32)LDUH(list + 2 * (u32)k) * 24u;
+        u32 face = LD(g_g_polys) + (u32)LDUH(list + 2 * (u32)k) * 24u;
         pp_st_u16(face, (u16)(LDUH(face) & 0xBFFF));
         if (!(LDUH(face) & 0x2000))
             continue;

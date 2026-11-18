@@ -15,6 +15,7 @@
  * ROM: none (C helper)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include <setjmp.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -148,7 +149,7 @@ void pp_port_reset(void) { pp_cur_port = NULL; pp_cur_entry_sp = 0; pp_frame_top
 /* ---- overlay-aware dispatch (pp_rt.h) -------------------- */
 int pp_ovl_resident(void)
 {
-    int a = pp_ld_s8(PP_OVL_FLAG_A) != 0, b = pp_ld_s8(PP_OVL_FLAG_B) != 0;
+    int a = LD(pp_ovl_flag_a) != 0, b = LD(pp_ovl_flag_b) != 0;
     return a && !b ? 1 : b && !a ? 2 : 0;   /* both set never happens (one region); treat as unknown */
 }
 PPRet pp_ovl_dispatch(int image, pp_thunk fn, const PPArg *args)

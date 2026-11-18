@@ -131,9 +131,9 @@ block_8:
                         text_font_set(11);
                         rom_osSendMesg(2148819408u, 0, 0);
                         text_color_set(1);
-                        text_strcpy(_fp + 76, pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 404 * 1u));
+                        text_strcpy(_fp + 76, pp_ld_s32(LD(g_lang_strs) + 404 * 1u));
                         text_strcat(_fp + 76, 2148667504u);
-                        text_strcat(_fp + 76, pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 408 * 1u));
+                        text_strcat(_fp + 76, pp_ld_s32(LD(g_lang_strs) + 408 * 1u));
                         temp_a2 = pp_ld_s16(var_s1_2 + 28 * 1u);
                         temp_v1 = (s16)(pp_ld_s16(var_s1_2 + 30 * 1u) - 20);
                         pp_st_s32(2148634144u + 0 * 1u, 1);
@@ -173,25 +173,25 @@ block_8:
                             }
                         text_strcpy(_fp + 372, var_a1);
                         text_strcat(_fp + 372, 2148667508u);
-                        text_strcat(_fp + 372, pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 432 * 1u));
+                        text_strcat(_fp + 372, pp_ld_s32(LD(g_lang_strs) + 432 * 1u));
                         sp764 = var_s4;
                         sp58 = var_s1_2;
                         pp_call_v(0x800DCDF4u, "iiiiii", "prompt_box_title_two_options_draw", 6, pp_ai((u32)pp_ld_s8(var_s1_2 + 1 * 1u)), pp_ai((u32)arg0), pp_ai((u32)var_s4), pp_ai(_fp + 372), pp_ai((u32)pp_ld_s32(LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 50 * 1u) * 4u)), pp_ai((u32)pp_ld_s32(LD(g_lang_strs) + 944 * 1u)));
                         break;
                         case 4:
                             pp_prompt_box_mark_done(arg0, var_s4);
-                        text_strcpy(_fp + 700, pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 436 * 1u));
+                        text_strcpy(_fp + 700, pp_ld_s32(LD(g_lang_strs) + 436 * 1u));
                         text_strcat(_fp + 700, 2148667512u);
-                        text_strcat(_fp + 700, pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 440 * 1u));
+                        text_strcat(_fp + 700, pp_ld_s32(LD(g_lang_strs) + 440 * 1u));
                         sp58 = var_s1_2;
                         sp764 = var_s4;
                         prompt_box_title_draw(arg0, var_s4, _fp + 700);
                         break;
                         case 15:
                             pp_prompt_box_mark_done(arg0, var_s4);
-                        text_strcpy(_fp + 972, pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 444 * 1u));
+                        text_strcpy(_fp + 972, pp_ld_s32(LD(g_lang_strs) + 444 * 1u));
                         text_strcat(_fp + 972, 2148667528u);
-                        text_strcat(_fp + 972, pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 408 * 1u));
+                        text_strcat(_fp + 972, pp_ld_s32(LD(g_lang_strs) + 408 * 1u));
                         sp58 = var_s1_2;
                         sp764 = var_s4;
                         prompt_box_title_draw(arg0, var_s4, _fp + 972);
@@ -212,18 +212,18 @@ block_8:
                         case 6:
                             sp58 = var_s1_2;
                         pp_prompt_box_toggle_enable(arg0, var_s4);
-                        text_strcpy(_fp + 1236, pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 452 * 1u));
+                        text_strcpy(_fp + 1236, pp_ld_s32(LD(g_lang_strs) + 452 * 1u));
                         text_strcat(_fp + 1236, 2148667516u);
-                        text_strcat(_fp + 1236, pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 456 * 1u));
+                        text_strcat(_fp + 1236, pp_ld_s32(LD(g_lang_strs) + 456 * 1u));
                         sp58 = var_s1_2;
                         sp764 = var_s4;
                         prompt_box_title_draw(arg0, var_s4, _fp + 1236);
                         break;
                         case 9:
                             pp_prompt_box_mark_done(arg0, var_s4);
-                        text_strcpy(_fp + 1500, pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 460 * 1u));
+                        text_strcpy(_fp + 1500, pp_ld_s32(LD(g_lang_strs) + 460 * 1u));
                         text_strcat(_fp + 1500, 2148667520u);
-                        text_strcat(_fp + 1500, pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 440 * 1u));
+                        text_strcat(_fp + 1500, pp_ld_s32(LD(g_lang_strs) + 440 * 1u));
                         sp58 = var_s1_2;
                         sp764 = var_s4;
                         prompt_box_title_draw(arg0, var_s4, _fp + 1500);
@@ -274,7 +274,7 @@ block_8:
                         temp_v1_2 = (u32)(pp_ld_s32(0x8017A4E0u + 16 * 1u) + pp_ld_u16(LD(menu_assets.header) + 52 * 1u) * 4);
                         sp764 = var_s4;
                         sp58 = var_s1_2;
-                        prompt_box_title_three_options_draw(pp_ld_s8(var_s1_2 + 1 * 1u), arg0, var_s4, pp_ld_s8(var_s1_2 + 2 * 1u), pp_ld_s32(pp_ld_u32(0x8017A4E4u) + 472 * 1u), pp_ld_s32(pp_ld_u32(0x8017A4E4u) + 944 * 1u), pp_ld_s32(temp_v1_2 + 0 * 1u), pp_ld_s32(temp_v1_2 + 4 * 1u));
+                        prompt_box_title_three_options_draw(pp_ld_s8(var_s1_2 + 1 * 1u), arg0, var_s4, pp_ld_s8(var_s1_2 + 2 * 1u), pp_ld_s32(LD(g_lang_strs) + 472 * 1u), pp_ld_s32(LD(g_lang_strs) + 944 * 1u), pp_ld_s32(temp_v1_2 + 0 * 1u), pp_ld_s32(temp_v1_2 + 4 * 1u));
                         break;
                         case 11:
                             if (pp_ld_u32(var_s1_2 + 40 * 1u) < (u32)LD(g_tick))
@@ -283,7 +283,7 @@ block_8:
                                 }
                         sp764 = var_s4;
                         sp58 = var_s1_2;
-                        prompt_box_title_draw(arg0, var_s4, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 476 * 1u));
+                        prompt_box_title_draw(arg0, var_s4, pp_ld_u32(LD(g_lang_strs) + 476 * 1u));
                         break;
                         case 12:
                             if (pp_ld_u32(var_s1_2 + 40 * 1u) < (u32)LD(g_tick))
@@ -292,7 +292,7 @@ block_8:
                                 }
                         sp764 = var_s4;
                         sp58 = var_s1_2;
-                        prompt_box_title_draw(arg0, var_s4, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 480 * 1u));
+                        prompt_box_title_draw(arg0, var_s4, pp_ld_u32(LD(g_lang_strs) + 480 * 1u));
                         break;
                         case 13:
                             if (pp_ld_u32(var_s1_2 + 40 * 1u) < (u32)LD(g_tick))
@@ -301,7 +301,7 @@ block_8:
                                 }
                         sp764 = var_s4;
                         sp58 = var_s1_2;
-                        prompt_box_title_draw(arg0, var_s4, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 484 * 1u));
+                        prompt_box_title_draw(arg0, var_s4, pp_ld_u32(LD(g_lang_strs) + 484 * 1u));
                         break;
                         case 14:
                             pp_st_s8(var_s1_2 + 0 * 1u, 1);

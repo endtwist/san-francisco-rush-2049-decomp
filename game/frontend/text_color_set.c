@@ -8,6 +8,7 @@
  * ROM: 0x800B74A0 (1028 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_text_color_set(s32 mode);
@@ -30,7 +31,7 @@ void pp_text_color_set(s32 mode)
             }
         else
             {
-                set_text_rgba(pp_ld_u8(0x80118E34u + (u32)mode * 8u + 0 /*Color8.color*/ + 0 /*Color4.r*/), pp_ld_u8(0x80118E34u + (u32)mode * 8u + 0 /*Color8.color*/ + 1 /*Color4.g*/), pp_ld_u8(0x80118E34u + (u32)mode * 8u + 0 /*Color8.color*/ + 2 /*Color4.b*/), pp_ld_u8(0x80118E34u + (u32)mode * 8u + 0 /*Color8.color*/ + 3 /*Color4.a*/));
+                set_text_rgba(pp_ld_u8(0x80118E34u + (u32)mode * 8u + 0 /*Color8.color*/ + 0 /*Color4.r*/), pp_ld_u8(0x80118E34u + (u32)mode * 8u + 0 /*Color8.color*/ + 1 /*Color4.g*/), LD(arr_80118E34, mode, color[2]), LD(arr_80118E34, mode, color[3]));
             }
     }
 }

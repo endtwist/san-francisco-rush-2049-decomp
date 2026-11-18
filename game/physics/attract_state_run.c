@@ -49,7 +49,7 @@ void pp_attract_state_run(void)
             {
                 if (LD(attract_blit))
                     {
-                        RemoveBlit(pp_ld_u32(0x80114150u));
+                        RemoveBlit(LD(attract_blit));
                         ST(attract_blit, 0);
                     }
                 attract_demo_race(0);
@@ -62,7 +62,7 @@ void pp_attract_state_run(void)
                     selected = (LD(g_any_edge) & 1) != 0;
                     if (LD(attract_blit))
                         {
-                            RemoveBlit(pp_ld_u32(0x80114150u));
+                            RemoveBlit(LD(attract_blit));
                             ST(attract_blit, 0);
                         }
                     attract_demo_race(0);

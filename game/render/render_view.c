@@ -113,11 +113,11 @@ void pp_render_view(s32 view, u32 eye)
         if (pp_ld_s32(cam + 8 /*.ortho*/))
             {
                 s32 pad1;
-                guOrtho(pp_ld_u32(0x8015B250u) + 128 /*.proj*/ + (u32)view * 64u, -pp_ld_f32(cam + 36 /*.w*/) * 0.5f, pp_ld_f32(cam + 36 /*.w*/) * 0.5f, -pp_ld_f32(cam + 40 /*.h*/) * 0.5f, pp_ld_f32(cam + 40 /*.h*/) * 0.5f, pp_ld_f32(cam + 56 /*.near*/) * 16.0f, pp_ld_f32(cam + 60 /*.far*/) * 16.0f, 1.0f);
+                guOrtho(LD(gfx_frame.block) + 128 /*.proj*/ + (u32)view * 64u, -pp_ld_f32(cam + 36 /*.w*/) * 0.5f, pp_ld_f32(cam + 36 /*.w*/) * 0.5f, -pp_ld_f32(cam + 40 /*.h*/) * 0.5f, pp_ld_f32(cam + 40 /*.h*/) * 0.5f, pp_ld_f32(cam + 56 /*.near*/) * 16.0f, pp_ld_f32(cam + 60 /*.far*/) * 16.0f, 1.0f);
             }
         else
             {
-                guPerspective(pp_ld_u32(0x8015B250u) + 128 /*.proj*/ + (u32)view * 64u, _fp + 0, pp_ld_f32(cam + 16 /*.fov*/) * 57.295776f, pp_ld_f32(cam + 52 /*.aspect*/), pp_ld_f32(cam + 56 /*.near*/) * 16.0f, pp_ld_f32(cam + 60 /*.far*/) * 16.0f, 1.0f);
+                guPerspective(LD(gfx_frame.block) + 128 /*.proj*/ + (u32)view * 64u, _fp + 0, pp_ld_f32(cam + 16 /*.fov*/) * 57.295776f, pp_ld_f32(cam + 52 /*.aspect*/), pp_ld_f32(cam + 56 /*.near*/) * 16.0f, pp_ld_f32(cam + 60 /*.far*/) * 16.0f, 1.0f);
                 {
                     u32 _g = ({ u32 _t10 = 0x801497C8u; u32 _o = pp_ld_u32(_t10); u32 _n = _o + 8; pp_st_u32(_t10, _n); _o; });
                     pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((219 & (u32)((1 << 8) - 1)) << 24) | ((14 & (u32)((1 << 8) - 1)) << 16) | ((0 & (u32)((1 << 16) - 1)) << 0));
@@ -145,13 +145,13 @@ void pp_render_view(s32 view, u32 eye)
         else
             if (LD(mirror_b))
                 {
-                    guLookAtF(0x801613F0u, 0.0f, 0.0f, 0.0f, - -pp_ld_f32(0x80150B70u + (u32)view * 152u + 0 /*.rot*/ + 2 * 12u + 0 * 4u), pp_ld_f32(0x80150B70u + (u32)view * 152u + 0 /*.rot*/ + 2 * 12u + 1 * 4u), pp_ld_f32(0x80150B70u + (u32)view * 152u + 0 /*.rot*/ + 2 * 12u + 2 * 4u), - -pp_ld_f32(0x80150B70u + (u32)view * 152u + 0 /*.rot*/ + 1 * 12u + 0 * 4u), pp_ld_f32(0x80150B70u + (u32)view * 152u + 0 /*.rot*/ + 1 * 12u + 1 * 4u), pp_ld_f32(0x80150B70u + (u32)view * 152u + 0 /*.rot*/ + 1 * 12u + 2 * 4u));
+                    guLookAtF(0x801613F0u, 0.0f, 0.0f, 0.0f, - -LD(views, view, rot[6]), LD(views, view, rot[7]), LD(views, view, rot[8]), - -LD(views, view, rot[3]), LD(views, view, rot[4]), pp_ld_f32(0x80150B70u + (u32)view * 152u + 0 /*.rot*/ + 1 * 12u + 2 * 4u));
                 }
             else
                 {
-                    guLookAtF(0x801613F0u, 0.0f, 0.0f, 0.0f, -pp_ld_f32(0x80150B70u + (u32)view * 152u + 0 /*.rot*/ + 2 * 12u + 0 * 4u), pp_ld_f32(0x80150B70u + (u32)view * 152u + 0 /*.rot*/ + 2 * 12u + 1 * 4u), pp_ld_f32(0x80150B70u + (u32)view * 152u + 0 /*.rot*/ + 2 * 12u + 2 * 4u), -pp_ld_f32(0x80150B70u + (u32)view * 152u + 0 /*.rot*/ + 1 * 12u + 0 * 4u), pp_ld_f32(0x80150B70u + (u32)view * 152u + 0 /*.rot*/ + 1 * 12u + 1 * 4u), pp_ld_f32(0x80150B70u + (u32)view * 152u + 0 /*.rot*/ + 1 * 12u + 2 * 4u));
+                    guLookAtF(0x801613F0u, 0.0f, 0.0f, 0.0f, -LD(views, view, rot[6]), LD(views, view, rot[7]), LD(views, view, rot[8]), -LD(views, view, rot[3]), LD(views, view, rot[4]), pp_ld_f32(0x80150B70u + (u32)view * 152u + 0 /*.rot*/ + 1 * 12u + 2 * 4u));
                 }
-        guLookAtF(0x80124EF0u, pp_ld_f32(0x80150B70u + (u32)view * 152u + 0 /*.rot*/ + 2 * 12u + 0 * 4u), pp_ld_f32(0x80150B70u + (u32)view * 152u + 0 /*.rot*/ + 2 * 12u + 1 * 4u), pp_ld_f32(0x80150B70u + (u32)view * 152u + 0 /*.rot*/ + 2 * 12u + 2 * 4u), 0.0f, 0.0f, 0.0f, pp_ld_f32(0x80150B70u + (u32)view * 152u + 0 /*.rot*/ + 1 * 12u + 0 * 4u), pp_ld_f32(0x80150B70u + (u32)view * 152u + 0 /*.rot*/ + 1 * 12u + 1 * 4u), pp_ld_f32(0x80150B70u + (u32)view * 152u + 0 /*.rot*/ + 1 * 12u + 2 * 4u));
+        guLookAtF(0x80124EF0u, LD(views, view, rot[6]), LD(views, view, rot[7]), LD(views, view, rot[8]), 0.0f, 0.0f, 0.0f, LD(views, view, rot[3]), LD(views, view, rot[4]), pp_ld_f32(0x80150B70u + (u32)view * 152u + 0 /*.rot*/ + 1 * 12u + 2 * 4u));
         if (LD(g_scene.view_scale) != (f32)1)
             {
                 s32 j;
@@ -175,14 +175,14 @@ void pp_render_view(s32 view, u32 eye)
                 pp_st_s16(LD(gfx_frame.block) + 64 /*.vtx*/ + (u32)view * 16u + 0 /*.v*/ + 0 /*.ob*/ + 1 * 2u, 0);
                 pp_st_s16(LD(gfx_frame.block) + 64 /*.vtx*/ + (u32)view * 16u + 0 /*.v*/ + 0 /*.ob*/ + 2 * 2u, 0);
             }
-        mtx_rot_to_fixed(0x801613F0u, pp_ld_u32(0x8015B250u) + 384 /*.look*/ + (u32)view * 64u);
+        mtx_rot_to_fixed(0x801613F0u, LD(gfx_frame.block) + 384 /*.look*/ + (u32)view * 64u);
         {
             u32 _g = ({ u32 _t15 = 0x801497C8u; u32 _o = pp_ld_u32(_t15); u32 _n = _o + 8; pp_st_u32(_t15, _n); _o; });
             pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((218 & (u32)((1 << 8) - 1)) << 24) | ((pp_div_u32(64u - 1, 8) & ((1 << 5) - 1)) << 19) | (((u32)pp_div_s32(0, 8) & ((1 << 8) - 1)) << 8) | ((((4 | 0 | 0) ^ 1) & (u32)((1 << 8) - 1)) << 0));
             pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, LD(gfx_frame.block) + 384 /*.look*/ + (u32)view * 64u);
         }
         ;
-        guMtxIdent(pp_ld_u32(0x8015B250u) + 1664 /*.ident*/);
+        guMtxIdent(LD(gfx_frame.block) + 1664 /*.ident*/);
         if (!LD(mirror_b))
             {
                 pp_st_s32(LD(gfx_frame.block) + 1664 /*.ident*/ + 0 /*.m*/ + 0 * 16u + 0 * 4u, (s32)4294901760u);
@@ -200,7 +200,7 @@ void pp_render_view(s32 view, u32 eye)
         ST(scene_extra.root_b, -1);
         if (LD(g_scene.root) >= 0)
             {
-                scene_walk(0x801497C8u, 0, 0x8012E700u + (u32)pp_ld_s16(0x8015B254u) * 68u, view, 0, 1, 0, 0);
+                scene_walk(0x801497C8u, 0, 0x8012E700u + (u32)LD(g_scene.root) * 68u, view, 0, 1, 0, 0);
                 ST(arr_8017A510, 4, ortho, -1);
                 ST(gfx_state.last_texture, 0);
             }
@@ -382,7 +382,7 @@ void pp_render_view(s32 view, u32 eye)
                         tex = LD(arr_80151AE8, pp_ld_u16(poly + 4 /*.tex*/) >> 10, first) + (u32)(pp_ld_u16(poly + 4 /*.tex*/) & 1023) * 36u;
                         if (tex != LD(gfx_state.last_texture))
                             {
-                                render_display_list(0x801497C8u, pp_ld_u32(0x80151AE8u + (u32)(pp_ld_u16(poly + 4 /*.tex*/) >> 10) * 8u + 0 /*.tex*/) + (u32)(pp_ld_u16(poly + 4 /*.tex*/) & 1023) * 36u, 0, 0, pp_ld_u32(0x80138670u + (u32)(pp_ld_u16(poly + 4 /*.tex*/) >> 10) * 8u + 0 /*.pal*/));
+                                render_display_list(0x801497C8u, LD(arr_80151AE8, pp_ld_u16(poly + 4 /*.tex*/) >> 10, first) + (u32)(pp_ld_u16(poly + 4 /*.tex*/) & 1023) * 36u, 0, 0, LD(arr_80138670, pp_ld_u16(poly + 4 /*.tex*/) >> 10, pal));
                                 ST(gfx_state.last_texture, tex);
                             }
                         if (pp_ld_u16(poly + 2 /*.flags*/) & 512)

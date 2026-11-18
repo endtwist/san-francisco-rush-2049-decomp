@@ -25,7 +25,7 @@ void pp_scene_node_link(s16 a, s16 b)
                     }
                 else
                     {
-                        pp_st_s16(0x8012E700u + (u32)scene_node_last_sibling((s32)pp_ld_s16(0x8015B254u)) * 68u + 24 /*.s24*/, a);
+                        pp_st_s16(0x8012E700u + (u32)scene_node_last_sibling((s32)LD(g_scene.root)) * 68u + 24 /*.s24*/, a);
                     }
             }
         else
@@ -36,7 +36,7 @@ void pp_scene_node_link(s16 a, s16 b)
                     }
                 else
                     {
-                        pp_st_s16(0x8012E700u + (u32)scene_node_last_sibling((s32)pp_ld_s16(0x8012E700u + (u32)b * 68u + 22 /*.s22*/)) * 68u + 24 /*.s24*/, a);
+                        pp_st_s16(0x8012E700u + (u32)scene_node_last_sibling((s32)LD(models, b, child)) * 68u + 24 /*.s24*/, a);
                     }
             }
     }

@@ -114,7 +114,7 @@ static void op_start_sound(u32 msg)
         if (s4 != 0)
             s4 = find_match(s4, pp_ld_u32(msg + 0x14), 0);
         if (s4 == 0) {
-            s4 = pp_ld_u32(LIST2);
+            s4 = LD(list2);
             if (s4 != 0)
                 s4 = find_match(s4, pp_ld_u32(msg + 0x14), 1);
         }
@@ -265,7 +265,7 @@ static void op_stop_all(void)
         pp_st_u8(v0 + 0xE, 1);
     voices_stop_all();
     free_list(pp_ld_u32(LISTBLK + 8));
-    free_list(pp_ld_u32(LIST2));
+    free_list(LD(list2));
 }
 
 static void op_pause_all(void)
@@ -278,7 +278,7 @@ static void op_pause_all(void)
             voice_request_doppler_set(pp_ld_u32(s4 + 0x3C), 0.0f);
         pp_st_u8(s4 + 0x18, 1);
     }
-    for (s4 = pp_ld_u32(LIST2); s4 != 0; s4 = s3) {
+    for (s4 = LD(list2); s4 != 0; s4 = s3) {
         s3 = pp_ld_u32(s4);
         pp_st_u8(s4 + 0x18, 1);
     }
@@ -295,7 +295,7 @@ static void op_resume_all(void)
             voice_request_doppler_set(pp_ld_u32(s4 + 0x3C), pp_ld_f32(s4 + 0x30));
         }
     }
-    for (s4 = pp_ld_u32(LIST2); s4 != 0; s4 = s3) {
+    for (s4 = LD(list2); s4 != 0; s4 = s3) {
         s3 = pp_ld_u32(s4);
         pp_st_u8(s4 + 0x18, 0);
     }
@@ -307,16 +307,16 @@ static void dispatch(u32 msg)
     u32 a0, v1;
     switch (pp_ld_u8(msg + 2)) {
     case 0:
-        a0 = pp_ld_u32(CUR_SONG);
+        a0 = LD(g_cur_song);
         v1 = pp_ld_u32(msg + 4);
         if (a0 == v1 || (s32)a0 >= 0) break;
-        pp_st_u32(CUR_SONG, v1);
+        ST(g_cur_song, v1);
         music_start(v1, (s32)pp_ld_s8(msg + 8));
         break;
     case 1:
-        if ((s32)pp_ld_u32(CUR_SONG) < 0) break;
+        if ((s32)LD(g_cur_song) < 0) break;
         music_stop();
-        pp_st_u32(CUR_SONG, 0xFFFFFFFFu);
+        ST(g_cur_song, 0xFFFFFFFFu);
         break;
     case 2: op_start_sound(msg); break;
     case 3: op_voice_start(msg); break;

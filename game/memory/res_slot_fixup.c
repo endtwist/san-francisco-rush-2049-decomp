@@ -115,7 +115,7 @@ void pp_res_slot_fixup(s32 slot, s32 first)
                                     {
                                         ({ u32 _t3 = pp_ld_u32(objs + 0 /*Tab.ptr*/) + (u32)i * 88u + 32 /*ObjRec.sub*/ + (u32)j * 16u + 0 /*SubRec.a*/; pp_st_u32(_t3, pp_ld_u32(_t3) + (first != 0 ? src : base) * 1u); });
                                         ({ u32 _t4 = pp_ld_u32(objs + 0 /*Tab.ptr*/) + (u32)i * 88u + 32 /*ObjRec.sub*/ + (u32)j * 16u + 4 /*SubRec.b*/; pp_st_u32(_t4, pp_ld_u32(_t4) + (first != 0 ? src : base) * 1u); });
-                                        dl_relocate(pp_ld_u32(pp_ld_u32(objs + 0 /*Tab.ptr*/) + (u32)i * 88u + 32 /*ObjRec.sub*/ + (u32)j * 16u + 0 /*SubRec.a*/), (s32)(first != 0 ? src : base), -1, pp_ld_s8(0x80140A04u) != 0, flags);
+                                        dl_relocate(pp_ld_u32(pp_ld_u32(objs + 0 /*Tab.ptr*/) + (u32)i * 88u + 32 /*ObjRec.sub*/ + (u32)j * 16u + 0 /*SubRec.a*/), (s32)(first != 0 ? src : base), -1, LD(mirror_b) != 0, flags);
                                     }
                             }
                     }

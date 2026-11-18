@@ -14,6 +14,7 @@
  */
 #include "runtime/pp_rt.h"
 #include "race/race.h"
+#include "state.h"
 
 #define G_TICK_LEN   0x8002AFB8u
 #define G_NO_PLAY    0x80114738u
@@ -27,16 +28,16 @@
 /* |ticks| mod m == 2 (the ROM: negu, div, mfhi; |INT_MIN| stays INT_MIN) */
 static int tick_phase2(s32 m)
 {
-    s32 t = pp_ld_s32(G_TICKS);
+    s32 t = LD(g_framecount);
     s32 a = t < 0 ? (s32)(0u - (u32)t) : t;
     return pp_rem_s32(a, m) == 2;
 }
 
 s32 race_replay_step(s32 player, u32 dt_out)
 {
-    pp_st_f32(dt_out, pp_ld_f32(G_TICK_LEN));
-    if (pp_ld_s8(G_NO_PLAY) != 0) return 0;
-    u32 slot = pp_ld_u32(G_SLOTS + (u32)player * 4u);
+    pp_st_f32(dt_out, LD(g_tick_len));
+    if (LD(disable_flag) != 0) return 0;
+    u32 slot = LD(slot_table, player, slot);
     if (slot == 0) return 0;
     u32 s = pp_ld_u32(pp_ld_u32(pp_ld_u32(slot) + 0x28));
     s32 mode = pp_ld_s8(s + 5);
@@ -46,7 +47,7 @@ s32 race_replay_step(s32 player, u32 dt_out)
     if (mode > 0) {                                   /* playback */
         pp_st_f32(dt_out, pp_ld_f32(s + 0x34));
         f32 rate = pp_ld_f32(s + 0x34);
-        if (pp_ld_f32(G_TICK_LEN) != rate && pp_ld_f32(G_RATE_50) == rate && tick_phase2(6)) return -1;
+        if (LD(g_tick_len) != rate && LD(dt_pal_addr) == rate && tick_phase2(6)) return -1;
         u32 pos = pp_ld_u32(s + 0x50);
         if (pp_ld_u32(s + 0x54) == pos) {             /* end of stream: neutral controls */
             pp_st_s8(car + 0x732, 0);
@@ -68,12 +69,12 @@ s32 race_replay_step(s32 player, u32 dt_out)
             pp_st_u32(s + 0x50, pp_ld_u32(s + 0x50) + 1);
         }
         rate = pp_ld_f32(s + 0x34);
-        if (pp_ld_f32(G_TICK_LEN) != rate && pp_ld_f32(G_RATE_30) == rate && tick_phase2(5)) return 1;
+        if (LD(g_tick_len) != rate && LD(dt_ntsc_addr) == rate && tick_phase2(5)) return 1;
         return 0;
     }
 
     /* record (mode < 0): not once the car has finished, not past the end */
-    if (pp_ld_s8(G_PREC + (u32)player * 0x3B8u + 0xEF) != 0) return 0;
+    if (LD(game_car, player, place_locked) != 0) return 0;
     u32 pos = pp_ld_u32(s + 0x50);
     if (!(pos < pp_ld_u32(s + 0x54))) return 0;
     pp_st_u8(pp_ld_u32(s + 0x4C) + pos,

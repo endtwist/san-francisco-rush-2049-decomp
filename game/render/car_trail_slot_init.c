@@ -37,7 +37,7 @@ void pp_car_trail_slot_init(s16 slot, s16 idx)
         pp_st_f32(_fp + 0 + 2 * 4u, 0.0f);
         pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(0x8011B4B8u + (u32)(b8 * 12) * 1u));
         k = pp_ld_s8(0x80111299u + (u32)(slot * 13 + b8) * 1u) * 4 + idx + 224;
-        pp_st_s16(0x80152818u + (u32)slot * 952u + 656 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/, (s16)scene_node_create_owned((s32)pp_ld_u16(0x801427C0u + (u32)k * 2u), 15, pp_ld_s32(0x80139320u + (u32)slot * 64u + 0 /*SndCtl.first*/), 0, (s32)slot, -1, 1));
+        pp_st_s16(0x80152818u + (u32)slot * 952u + 656 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/, (s16)scene_node_create_owned((s32)LD(texframes, k, tex_id), 15, pp_ld_s32(0x80139320u + (u32)slot * 64u + 0 /*SndCtl.first*/), 0, (s32)slot, -1, 1));
         scene_node_pose_set(pp_ld_s16(0x80152818u + (u32)slot * 952u + 656 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/), _fp + 0, 0);
         scene_node_hide(pp_ld_s16(0x80152818u + (u32)slot * 952u + 656 * 1u + (u32)idx * 24u + 6 /*SndSlot.handle*/), 1, 15);
         car_vis_flag_clear(slot, idx);

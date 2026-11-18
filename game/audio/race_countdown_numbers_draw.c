@@ -49,7 +49,7 @@ void pp_race_countdown_numbers_draw(s32 show)
                             }
                         if (pp_ld_u32(0x80154368u + (u32)player * 4u) == 0)
                             {
-                                MBOX_FindTexture_Err(0x80120288u, 0x80154398u, 0, (s32)(s8)(pp_ld_u8(0x80140BDCu) - 1), 1);
+                                MBOX_FindTexture_Err(0x80120288u, 0x80154398u, 0, (s32)(s8)(LD(g_lang) - 1), 1);
                                 pp_st_u32(0x80154368u + (u32)player * 4u, prim_alloc(4, _fp + 0 + 0 * 12u, pp_ld_u16(0x80154398u), 0x801140F4u, (u16)((1 << player) | 33472), 1));
                                 pp_st_u16(0x801543A4u, 4);
                             }
@@ -59,7 +59,7 @@ void pp_race_countdown_numbers_draw(s32 show)
                                     if (player + 1 == LD(g_nplayers))
                                         {
                                             rom_sprintf(_fp + 48, 0x80120290u, (s32)pp_ld_s16(0x80152032u));
-                                            MBOX_FindTexture_Err(_fp + 48, 0x80154398u, 0, (s32)(s8)(pp_ld_u8(0x80140BDCu) - 1), 1);
+                                            MBOX_FindTexture_Err(_fp + 48, 0x80154398u, 0, (s32)(s8)(LD(g_lang) - 1), 1);
                                             pp_st_u16(0x801543A4u, (u16)pp_ld_s16(0x80152032u));
                                             if (pp_ld_s16(0x80152032u) == 3)
                                                 {

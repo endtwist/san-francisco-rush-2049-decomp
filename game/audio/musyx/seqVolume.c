@@ -45,7 +45,7 @@ void pp_seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags)
             {
                 if (!(identifier & 2147483648u))
                     {
-                        synthVolume(channel, duration, pp_ld_u8(0x80043EB8u + identifier * 4088u + 4036 /*SequenceContext.channelFC4*/), flags, original);
+                        synthVolume(channel, duration, LD(arr_80043EB8, identifier, channelFC4), flags, original);
                         for (i = 0; i < 64; i++)
                             {
                                 if (pp_ld_u8(0x80043EB8u + identifier * 4088u + 1320 /*SequenceContext.channels528*/ + (u32)i * 1u) != LD(arr_80043EB8, identifier, channelFC4))

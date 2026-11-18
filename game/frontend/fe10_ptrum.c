@@ -45,7 +45,7 @@ s32 pause_rumble_draw(u32 blit)
     }
     if (pp_ld_s8(blit + 0x1A) != 0) return 1;
     text_depth_set(0.0f);
-    s32 n = pp_ld_s16(NPL);
+    s32 n = LD(g_num_humans);
     if (n > 0) {
         u32 p = 0;
         do {
@@ -64,13 +64,13 @@ s32 pause_rumble_draw(u32 blit)
     }
     lock(0xB);
     text_color_set(1);
-    if (pp_ld_s16(NPL) > 0) {
+    if (LD(g_num_humans) > 0) {
         u32 p = 0;
         do {
             u32 so = 0x18u * p;
-            s32 x = pp_ld_s16(0x80117100u + 0x60u * (u32)(s32)pp_ld_s16(NPL) + so - 0x4E);
+            s32 x = pp_ld_s16(0x80117100u + 0x60u * (u32)(s32)LD(g_num_humans) + so - 0x4E);
             s32 h = line_h();
-            s32 y = (s16)(pp_ld_s32(0x80117100u + 0x60u * (u32)(s32)pp_ld_s16(NPL) + so - 0x4C) - h);
+            s32 y = (s16)(pp_ld_s32(0x80117100u + 0x60u * (u32)(s32)LD(g_num_humans) + so - 0x4C) - h);
             text_color_set(pp_ld_u32(0x801146ACu + 4u * p));
             u32 rec = 0x8014A118u + 0x4Cu * p;
             centre(x, y, pp_ld_u32(pp_ld_u32(rec + 0x48)) + 0x14);
@@ -81,7 +81,7 @@ s32 pause_rumble_draw(u32 blit)
             text_color_set(1);
             centre(x, y, s);
             p = (p + 1) & 0xFFFF;
-        } while ((s32)p < pp_ld_s16(NPL));
+        } while ((s32)p < LD(g_num_humans));
     }
     text_depth_set(-1.0f);
     return 1;

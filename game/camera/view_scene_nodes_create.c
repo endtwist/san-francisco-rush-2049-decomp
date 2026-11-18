@@ -36,7 +36,7 @@ void pp_view_scene_nodes_create(void)
         dst = 0x80124FD0u;
         for (i = 0; i < (s16)pp_ld_u16(0x80151AD0u); i++)
             {
-                handle = res_record_find_by_name(0x8012120Cu, 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 1);
+                handle = res_record_find_by_name(0x8012120Cu, 0, (s8)(LD(g_lang) - 1), 1);
                 val = xform_alloc();
                 pp_st_s32(dst, val);
                 scene_node_create(handle, val, -1, ((s16)(1 << (i & 31)) << 8) ^ 3840);

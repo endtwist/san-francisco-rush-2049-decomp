@@ -55,11 +55,11 @@ void fe_track_snd_stop(void)
 {
     PP_FRAME_ROM(fp, 0x18); (void)fp;
     if (LD(fe_ovl.track_select.venue_sound) != 0) {
-        RemoveBlit(pp_ld_u32(0x803B8288u));
+        RemoveBlit(LD(fe_ovl.track_select.venue_sound));
         ST(fe_ovl.track_select.venue_sound, 0);
     }
     if (LD(fe_ovl.track_select.venue_sound_2) != 0) {
-        RemoveBlit(pp_ld_u32(0x803B828Cu));
+        RemoveBlit(LD(fe_ovl.track_select.venue_sound_2));
         ST(fe_ovl.track_select.venue_sound_2, 0);
     }
 }
@@ -91,7 +91,7 @@ void fe_track_light(s32 a0)
     const u32 L = 0x803BA1E0u;
     s32 v1 = LD(old_trans, 4, unlocked);
     if (v1 < 0x13) {
-        pp_st_u8(0x801427A0u, (u8)pp_ld_s8(VENUE));
+        pp_st_u8(0x801427A0u, (u8)LD(g_track_index));
         v1 = LD(old_trans, 4, unlocked);
     }
     u32 t = 0x80114658u + (u32)(v1 * 3);
@@ -120,7 +120,7 @@ void fe_track_light(s32 a0)
         pp_st_u16(o + 0x12, 0x7E00);
         pp_st_u8(LD(fe_ovl.track_select.venue_sound_2) + 0x18, pp_ld_u8(L + 3));
         pp_st_u32(LD(fe_ovl.track_select.venue_sound_2) + 4, 0x803BA1E8u);
-        UpdateBlit(pp_ld_u32(0x803B828Cu));
+        UpdateBlit(LD(fe_ovl.track_select.venue_sound_2));
     }
 }
 
@@ -145,19 +145,19 @@ void fe_track_venue_load(void)
     PP_FRAME_ROM(fp, 0xB0);
     pp_st_u32(fp + 0x20, pp_ld_u32(0x803B8328u));
     CV(0x8038AE50u, "", "fe_track_snd_stop", 0);
-    s32 v = pp_ld_s8(VENUE);
+    s32 v = LD(g_track_index);
     if (v >= 0 && v < 0x13) {
         u32 h = NewBlit(pp_ld_u32(0x803B7788u + 4u * (u32)v), 0xB0, 0x20);
         ST(fe_ovl.track_select.venue_sound, h);
         pp_st_u16(h + 0x12, 0x7F00);
-        UpdateBlit(pp_ld_u32(0x803B8288u));
+        UpdateBlit(LD(fe_ovl.track_select.venue_sound));
         u32 e = 0x80140BF0u + ((u32)pp_ld_u16(LD(fe_ovl.track_select.venue_sound) + 0x34) << 5);
         pp_st_u8(e + 0x15, (u8)(pp_ld_u8(e + 0x15) | 1));
         if (row_ok(0xE) == 1) {
             h = NewBlit(0x803B9260u, 0xB0, 0x20);
             ST(fe_ovl.track_select.venue_sound_2, h);
             pp_st_u16(h + 0x12, 0x7E00);
-            UpdateBlit(pp_ld_u32(0x803B828Cu));
+            UpdateBlit(LD(fe_ovl.track_select.venue_sound_2));
         }
     }
     s32 vc = pp_ld_s32(0x803BAC90u);
@@ -172,7 +172,7 @@ void fe_track_venue_load(void)
             src = pp_ld_u32(0x803BABC8u + 4u * LD(fe_ovl.track_select.target_venue));
             rom_memcpy(pp_ld_u32(0x803BABE0u), src, n * 5u * 8u + 0x38u);
         }
-        s32 mode = pp_ld_s32(MODE);
+        s32 mode = LD(g_game_mode);
         u32 v1 = pp_ld_u32(0x803BAB50u);
         int emit;
         if (mode == 3) emit = pp_ld_u8(0x801543DAu + (u32)(LD(g_circuit.race_index) * 5)) == 1;
@@ -245,15 +245,15 @@ void fe_track_venue_anim(void)
     const u32 S7 = 0x803BAC78u, S3 = 0x803BACCCu, S2 = 0x803BAC30u, S4 = 0x803B8254u;
     {
         f32 f2 = F(0x803B92D8u);
-        f32 f0 = F(0x803B8350u) + (F(DT) * f2) / 10.0f;
-        SF(0x803B8350u, f0);
-        if (f2 < f0) SF(0x803B8350u, f0 - f2);
+        f32 f0 = LD(fe_ovl.track_select.spin) + (LD(tick_dt) * f2) / 10.0f;
+        ST(fe_ovl.track_select.spin, f0);
+        if (f2 < f0) ST(fe_ovl.track_select.spin, f0 - f2);
     }
     u32 a3 = LD(fe_ovl.track_select.shown_venue);
     const f32 f22 = 1.0f;
     f32 f20;
     if (LD(fe_ovl.track_select.target_venue) != a3) {
-        SF(S3, F(S3) - F(DT) * 4.0f);
+        SF(S3, F(S3) - LD(tick_dt) * 4.0f);
         f20 = F(S3);
         if (f20 < 0.0f) {
             SF(S3, 0.0f);
@@ -269,7 +269,7 @@ void fe_track_venue_anim(void)
             a3 = LD(fe_ovl.track_select.shown_venue);
         }
     } else {
-        SF(S3, F(S3) + F(DT) * 4.0f);
+        SF(S3, F(S3) + LD(tick_dt) * 4.0f);
         f20 = F(S3);
         if (f22 < f20) { SF(S3, f22); f20 = F(S3); }
     }
@@ -302,7 +302,7 @@ void fe_track_venue_anim(void)
         mat3_scale(IDENT, S4, sc);
     }
     {
-        s32 mode = pp_ld_s32(MODE);
+        s32 mode = LD(g_game_mode);
         int mir;
         if (mode == 3 && pp_ld_u8(0x801543DAu + (u32)(LD(g_circuit.race_index) * 5)) == 1) mir = 1;
         else if (mode == 3 || mode == 4 || mode == 6 || mode == 5) mir = 0;
@@ -316,7 +316,7 @@ void fe_track_venue_anim(void)
     {
         u32 t9 = LD(fe_ovl.track_select.shown_venue);
         f20 = F(S3);
-        f32 f4 = f22 - f20, f0 = F(0x803B8350u);
+        f32 f4 = f22 - f20, f0 = LD(fe_ovl.track_select.spin);
         f32 f6 = F(S0 + t9 * 0x48u + 0xC) * f4;
         f32 f10 = f0 * f20;
         mat3_rows_rotate_y(f6 + f10, S2);
@@ -332,7 +332,7 @@ void fe_track_venue_anim(void)
     {
         u32 t8 = LD(fe_ovl.track_select.shown_venue);
         f20 = F(S3);
-        f32 f4 = f22 - f20, f0 = F(0x803B8350u);
+        f32 f4 = f22 - f20, f0 = LD(fe_ovl.track_select.spin);
         f32 f8 = F(S0 + t8 * 0x48u + 0xC) * f4;
         f32 f6 = f0 * f20;
         mat3_rows_rotate_y(f8 + f6, S4);
@@ -385,7 +385,7 @@ void fe_track_venue_draw(void)
             f6 = F(s7 + 8);
             f4 = F(0x803B838Cu);
             SF(s7 + 0x40, f4 + f6);
-            if (v0 == pp_ld_s8(VENUE)) {
+            if (v0 == LD(g_track_index)) {
                 pp_st_u32(fp + 0x5C, (u32)v0);
                 mat3_scale(s3, s3, f20);
                 v0 = pp_ld_s32(fp + 0x5C);
@@ -407,10 +407,10 @@ void fe_track_venue_draw(void)
         if (a2 <= 0) continue;
         s32 a3 = a2 - 1;
         for (s32 t0 = 0; t0 < a2; t0++) {
-            f32 f0 = (f32)a2 * F(0x803B7CE0u);
-            s32 t9 = pp_ld_s8(OPT + 0x1B);
+            f32 f0 = (f32)a2 * LD(fe_ovl.track_select.phase);
+            s32 t9 = LD(g_options.track_variant);
             u32 v1 = pp_ld_u32(s3 + 0xC) + ((u32)(4 * t0) << 4);
-            s32 t2 = pp_ld_s8(VENUE);
+            s32 t2 = LD(g_track_index);
             s32 a0 = t9 == 0 ? pp_f2i_s32(f0 - (f32)t0) : pp_f2i_s32(f0 + (f32)t0);
             if (a0 < 0) a0 += a2;
             if (a3 < a0) a0 -= a2;
@@ -447,11 +447,11 @@ void fe_track_venue_draw(void)
     }
     {
         const f32 one = 1.0f;
-        SF(0x803B7CE0u, F(0x803B7CE0u) + F(DT) / 5.0f);
-        f32 f0 = F(0x803B7CE0u);
+        ST(fe_ovl.track_select.phase, LD(fe_ovl.track_select.phase) + LD(tick_dt) / 5.0f);
+        f32 f0 = LD(fe_ovl.track_select.phase);
         while (one < f0) {
-            SF(0x803B7CE0u, f0 - one);
-            f0 = F(0x803B7CE0u);
+            ST(fe_ovl.track_select.phase, f0 - one);
+            f0 = LD(fe_ovl.track_select.phase);
         }
     }
 }
@@ -491,15 +491,15 @@ void fe_track_rows(void)
     f32 f20;
     {
         f32 f2 = (f32)(LD(st_nrows) - 1);
-        f32 f14 = F(0x803B7728u), f4 = F(0x803B772Cu), f12 = F(0x803B7720u), f18 = F(S5);
+        f32 f14 = F(0x803B7728u), f4 = F(0x803B772Cu), f12 = LD(fe_ovl.track_select.row_pitch), f18 = LD(fe_ovl.track_select.row_scale);
         f32 f0 = f14 - f4;
-        if (f0 < (f2 * f12) * f18) f20 = f14 - ((f32)pp_ld_s16(CURSOR) * f0) / f2;
-        else f20 = f14 - ((f32)pp_ld_s16(CURSOR) * f12) * f18;
+        if (f0 < (f2 * f12) * f18) f20 = f14 - ((f32)LD(cursor_3BA85A) * f0) / f2;
+        else f20 = f14 - ((f32)LD(cursor_3BA85A) * f12) * f18;
     }
     rom_memcpy(fp + 0x5C, 0x803B7604u, 0xC);
     {
         f32 f2 = F(0x803B92E4u);
-        SF(R + 0xAC8, F(R + 0xAC8) + f2 * F(DT));
+        SF(R + 0xAC8, F(R + 0xAC8) + f2 * LD(tick_dt));
         f32 f0 = F(R + 0xAC8);
         if (f2 < f0) SF(R + 0xAC8, f0 - f2);
     }
@@ -507,7 +507,7 @@ void fe_track_rows(void)
     {
         f32 f0 = F(0x803B7734u), f2 = F(0x803B7730u), f4 = F(0x803B7724u);
         f32 f8 = f4 * f0;
-        f18 = F(S5);
+        f18 = LD(fe_ovl.track_select.row_scale);
         SF(R + 0xAF8, f0);
         f32 f4b = -180.0f * f18;
         f32 f6 = f20 * f0;
@@ -515,7 +515,7 @@ void fe_track_rows(void)
         SF(R + 0xAF4, f6 / f2);
     }
     if (LD(fe_ovl.track_select.snap_rows) == 0) {
-        f32 f22 = F(fp + 0x60), f16 = F(R + 0xAF4), f2 = F(0x803BA85Cu);
+        f32 f22 = F(fp + 0x60), f16 = F(R + 0xAF4), f2 = LD(fe_ovl.track_select.list_speed);
         f32 f14 = fabsf(f16 - f22);
         if (f2 < (f14 * 60.0f) / 10.0f) {
             f32 f12 = 540.0f * f18, f0 = 180.0f * f18;
@@ -523,37 +523,37 @@ void fe_track_rows(void)
             if (!(f2 < f12)) f2 = f12;
             if (!(f0 < f2)) f2 = f0;
         }
-        if (f22 + f2 * F(DT) < f16) {
-            SF(R + 0xAF4, f22 + f2 * F(DT));
-            SF(0x803BA85Cu, f2);
-        } else if (f16 < f22 - f2 * F(DT)) {
-            SF(R + 0xAF4, f22 - f2 * F(DT));
-            SF(0x803BA85Cu, f2);
+        if (f22 + f2 * LD(tick_dt) < f16) {
+            SF(R + 0xAF4, f22 + f2 * LD(tick_dt));
+            ST(fe_ovl.track_select.list_speed, f2);
+        } else if (f16 < f22 - f2 * LD(tick_dt)) {
+            SF(R + 0xAF4, f22 - f2 * LD(tick_dt));
+            ST(fe_ovl.track_select.list_speed, f2);
         } else {
-            SF(0x803BA85Cu, 180.0f * f18);
+            ST(fe_ovl.track_select.list_speed, 180.0f * f18);
         }
     }
     mat3_scale(IDENT, 0x803B75E0u, f18 * F(0x803B92E8u));
     mat3_turn_z(F(R + 0xAC8), 0x803B75E0u);
     const f32 f28 = F(0x803B92ECu);
     mat3_tilt_x(f28, 0x803B75E0u);
-    f32 f24 = ((f32)pp_ld_s16(CURSOR) * F(0x803B7720u)) * F(S5) + f20;
+    f32 f24 = ((f32)LD(cursor_3BA85A) * LD(fe_ovl.track_select.row_pitch)) * LD(fe_ovl.track_select.row_scale) + f20;
     const f32 f26 = 0.0f, f30 = F(0x803B92F0u);
     u32 s0 = R, sfp = 0x803B6B44u, s3 = 0x803B6B20u, s4 = 0x803B7060u;
     for (s32 s1 = 0; s1 != 0x15; s1++, s0 += 0x40, sfp += 0x40, s3 += 0x40, s4 += 0x40) {
-        if (s1 == pp_ld_s16(KIND(pp_ld_s16(CURSOR)))) {
+        if (s1 == pp_ld_s16(KIND(LD(cursor_3BA85A)))) {
             f32 g = F(s0 + 8);
-            if (g < f30) { SF(s0 + 8, g + F(0x803B92F4u) * F(DT)); g = F(s0 + 8); }
+            if (g < f30) { SF(s0 + 8, g + F(0x803B92F4u) * LD(tick_dt)); g = F(s0 + 8); }
             if (f30 < g) SF(s0 + 8, f30);
             if (LD(fe_ovl.track_select.snap_rows) != 0) SF(s0 + 8, f30);
         } else {
             f32 g = F(s0 + 8);
-            if (f26 < g) { SF(s0 + 8, g - F(0x803B92F8u) * F(DT)); g = F(s0 + 8); }
+            if (f26 < g) { SF(s0 + 8, g - F(0x803B92F8u) * LD(tick_dt)); g = F(s0 + 8); }
             if (g < f26) SF(s0 + 8, f26);
             if (LD(fe_ovl.track_select.snap_rows) != 0) SF(s0 + 8, f26);
         }
         {
-            s32 mode = pp_ld_s32(MODE);
+            s32 mode = LD(g_game_mode);
             int zero;
             if (mode == 3) zero = LD(g_circuit.race_index) != 0 || s1 != 0x14;
             else zero = mode == 2 && s1 == 2;
@@ -562,12 +562,12 @@ void fe_track_rows(void)
         }
         rom_memcpy(fp + 0x5C, sfp, 0xC);
         const f32 f20b = F(0x803B7724u);
-        f18 = F(S5);
+        f18 = LD(fe_ovl.track_select.row_scale);
         SF(s0 + 0x34, f24);
         SF(s0 + 0x30, -155.0f * f18 + f20b);
         pp_st_u32(s0 + 0x38, pp_ld_u32(0x803B7730u));
         if (LD(fe_ovl.track_select.snap_rows) == 0) {
-            f32 f22 = F(fp + 0x60), f2 = F(s0 + 0x34), f16 = F(0x803BA87Cu);
+            f32 f22 = F(fp + 0x60), f2 = F(s0 + 0x34), f16 = LD(fe_ovl.track_select.row_speed);
             f32 f14 = fabsf(f2 - f22);
             if (f16 < (f14 * 60.0f) / 10.0f) {
                 f32 f12 = 540.0f * f18, f0 = 180.0f * f18;
@@ -575,16 +575,16 @@ void fe_track_rows(void)
                 if (!(f16 < f12)) f16 = f12;
                 if (!(f0 < f16)) f16 = f0;
             }
-            if (f22 + f16 * F(DT) < f2) {
+            if (f22 + f16 * LD(tick_dt) < f2) {
                 pp_st_u8(fp + 0x53, 0);
-                SF(s0 + 0x34, f22 + f16 * F(DT));
-                SF(0x803BA87Cu, f16);
+                SF(s0 + 0x34, f22 + f16 * LD(tick_dt));
+                ST(fe_ovl.track_select.row_speed, f16);
             } else {
-                SF(0x803BA87Cu, f16);
-                if (f2 < f22 - f16 * F(DT)) {
+                ST(fe_ovl.track_select.row_speed, f16);
+                if (f2 < f22 - f16 * LD(tick_dt)) {
                     pp_st_u8(fp + 0x53, 0);
-                    SF(s0 + 0x34, f22 - f16 * F(DT));
-                    SF(0x803BA87Cu, f16);
+                    SF(s0 + 0x34, f22 - f16 * LD(tick_dt));
+                    ST(fe_ovl.track_select.row_speed, f16);
                 }
             }
         }
@@ -595,7 +595,7 @@ void fe_track_rows(void)
             SF(s0 + 0x570, x + f20b);
             mat3_scale(IDENT, s3, f18);
         }
-        mat3_scale(IDENT, s4, F(S5));
+        mat3_scale(IDENT, s4, LD(fe_ovl.track_select.row_scale));
         mat3_tilt_x(F(s0 + 8) - f28, s3);
         mat3_tilt_x(F(s0 + 0x548) - f28, s4);
         {
@@ -613,7 +613,7 @@ void fe_track_rows(void)
             scene_node_tex_set((s32)pp_ld_s16(s0 + 0x546), v, 0xFFFFFFFFu);
         }
         {
-            f32 f14 = F(0x803B7728u), f12 = F(0x803B7720u) * F(S5), f2 = F(s0 + 0x34);
+            f32 f14 = F(0x803B7728u), f12 = LD(fe_ovl.track_select.row_pitch) * LD(fe_ovl.track_select.row_scale), f2 = F(s0 + 0x34);
             u8 al;
             if (f14 + f12 < f2) al = 0;
             else {
@@ -645,9 +645,9 @@ void fe_track_rows(void)
             scene_node_show(pp_ld_u32(s0 + 4), 0, 0xF);
             scene_node_show(pp_ld_u32(s0 + 0x544), 0, 0xF);
         }
-        f24 = f24 - F(0x803B7720u) * F(S5);
+        f24 = f24 - LD(fe_ovl.track_select.row_pitch) * LD(fe_ovl.track_select.row_scale);
     }
-    if (pp_ld_s8(fp + 0x53) == 1) SF(0x803BA87Cu, f26);
+    if (pp_ld_s8(fp + 0x53) == 1) ST(fe_ovl.track_select.row_speed, f26);
     ST(fe_ovl.track_select.snap_rows, 0);
 }
 
@@ -676,19 +676,19 @@ void fe_track_frame(void)
             ST(st_nrows, (s16)(c + 1));
         }
     }
-    f32 f18 = F(DT) * 30.0f;
+    f32 f18 = LD(tick_dt) * 30.0f;
     {
         s32 v0 = LD(hhigh);
         int dec = v0 != 0 ? LD(mirror_b) == 0 : LD(mirror_b) != 0;
         if (dec) {
-            f32 f12 = F(0x803B8290u) - F(0x803B92FCu) * f18;
-            SF(0x803B8290u, f12);
-            if (f12 < 0.0f) SF(0x803B8290u, f12 + F(0x803B9300u));
+            f32 f12 = LD(fe_ovl.track_select.sky_angle) - F(0x803B92FCu) * f18;
+            ST(fe_ovl.track_select.sky_angle, f12);
+            if (f12 < 0.0f) ST(fe_ovl.track_select.sky_angle, f12 + F(0x803B9300u));
         } else {
             f32 f0 = F(0x803B9304u);
-            f32 f12 = F(0x803B8290u) + F(0x803B9308u) * f18;
-            SF(0x803B8290u, f12);
-            if (f0 <= f12) SF(0x803B8290u, f12 - f0);
+            f32 f12 = LD(fe_ovl.track_select.sky_angle) + F(0x803B9308u) * f18;
+            ST(fe_ovl.track_select.sky_angle, f12);
+            if (f0 <= f12) ST(fe_ovl.track_select.sky_angle, f12 - f0);
         }
     }
     const u32 T = 0x803BA918u;
@@ -738,7 +738,7 @@ void fe_track_frame(void)
         SF(V + 4, f0 + (((f4 - 5.0f) - f0) / 10.0f) * f18);
         mat3_copy(IDENT, fp + 0x5C);
     }
-    mat3_rotate_y(F(0x803B8290u), fp + 0x5C);
+    mat3_rotate_y(LD(fe_ovl.track_select.sky_angle), fp + 0x5C);
     pp_st_f32(fp + 0x10, 2.5f);
     mat3_scale_rows(fp + 0x5C, fp + 0x5C, 2.0f, 1.0f, 2.5f);
 }

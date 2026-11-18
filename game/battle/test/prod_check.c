@@ -10,6 +10,7 @@
  *      stub (pp_shim_unported_calls).
  * Exit status = number of unresolved addresses + stub calls (0 = zero stubs). */
 #include "pp_rt.h"
+#include "state.h"
 #include "../../runtime/shims/pp_shims.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -93,7 +94,7 @@ int main(int argc, char **argv)
         jmp_buf jb; extern jmp_buf *pp_fault_jmp; extern char pp_fault_msg[];
         const char *dn = strrchr(dumps[di], '/') ? strrchr(dumps[di], '/') + 1 : dumps[di];
         if (load_gz(dumps[di])) { printf("SMOKE cannot load %s\n", dumps[di]); unresolved++; continue; }
-        pp_st_u32(0x80149438u, 0x807C0000u);   /* display-list cursor, as the oracle HUD cases */
+        ST(gfx2p, 0x807C0000u);   /* display-list cursor, as the oracle HUD cases */
         pp_shim_reset_counters();
         for (unsigned i = 0; i < sizeof entry / sizeof entry[0]; i++) {
             PPArg arg[2] = { pp_ai(entry[i].a0), pp_ai(entry[i].a1) };

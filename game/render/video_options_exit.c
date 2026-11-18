@@ -42,7 +42,7 @@ void pp_video_options_exit(void)
                 pp_st_s32(0x8011AD68u, 0);
                 if (LD(video_options.multiblit) != 0)
                     {
-                        RemoveBlit(pp_ld_s32(0x8011AD34u));
+                        RemoveBlit(LD(video_options.multiblit));
                         ST(video_options.multiblit, 0);
                     }
                 view_frame_quads_free();

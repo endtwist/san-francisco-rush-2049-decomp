@@ -32,7 +32,7 @@ void pp_view_setup(s32 index, u32 first, u32 bounds, f32 horizontal, f32 vertica
         ST(arr_8017A510, index, green, 0);
         ST(arr_8017A510, index, blue, 0);
         ST(arr_8017A510, index, alpha, 255);
-        fill_color_set((u16)(((pp_ld_u8(0x8017A510u + (u32)index * 72u + 68 /*Descriptor72.red*/) << 8) & 63488) | ((pp_ld_u8(0x8017A510u + (u32)index * 72u + 69 /*Descriptor72.green*/) << 3) & 1984) | ((pp_ld_u8(0x8017A510u + (u32)index * 72u + 70 /*Descriptor72.blue*/) >> 2) & 62) | (1 & 1)));
+        fill_color_set((u16)(((LD(arr_8017A510, index, red) << 8) & 63488) | ((LD(arr_8017A510, index, green) << 3) & 1984) | ((LD(arr_8017A510, index, blue) >> 2) & 62) | (1 & 1)));
     }
 }
 

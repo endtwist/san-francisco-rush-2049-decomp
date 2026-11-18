@@ -140,7 +140,7 @@ grow:
         if (pp_ld_u32(v + 12 /*B137Visual24.flags*/) & 16)
             {
                 mat3_copy(0x8011418Cu, _fp + 12);
-                mat3_rotate_x(pp_ld_f32(pp_ld_u32(0x80152818u + (u32)slot * 952u + 896 /*B137Car952.pose*/) + 20 /*B137Pose.angle*/) * pp_ld_f32(0x801239FCu), _fp + 12);
+                mat3_rotate_x(pp_ld_f32(LD(game_car, slot, pl_input) + 20 /*B137Pose.angle*/) * pp_ld_f32(0x801239FCu), _fp + 12);
                 scene_node_pose_set(pp_ld_s16(v + 6 /*B137Visual24.object*/), 0, _fp + 12);
                 if (LD(g_num_humans) == 1)
                     rom_crash_effect_spawn(slot, reverse ? 7 : 6, 0, _fp + 0);

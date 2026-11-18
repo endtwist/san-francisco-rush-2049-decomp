@@ -33,7 +33,7 @@
 
 static u32 lfo(u32 ph_addr, u32 period)
 {
-    u32 ph = pp_ld_u32(ph_addr) + TICK();
+    u32 ph = pp_ld_u32(ph_addr) + LD(ticks_04BE90);
     pp_st_u32(ph_addr, ph);
     ph = pp_ld_u32(ph_addr);
     u32 a0 = pp_div_u32(pp_rem_u32(ph, period) << 4, period >> 8) & 0xFFFF;
@@ -82,7 +82,7 @@ void pp_synth_voices_update(void)
         /* vibrato LFO */
         if (pp_ld_u32(s2 + 0x24) & 0x4000u) {
             u32 per = pp_ld_u32(s2 + 0x70);
-            u32 ph = pp_ld_u32(s2 + 0x6C) + TICK();
+            u32 ph = pp_ld_u32(s2 + 0x6C) + LD(ticks_04BE90);
             pp_st_u32(s2 + 0x6C, ph);
             ph = pp_ld_u32(s2 + 0x6C);
             u32 a0 = pp_div_u32(pp_rem_u32(ph, per) << 4, per >> 8) & 0xFFFF;
@@ -141,7 +141,7 @@ void pp_synth_voices_update(void)
         {
             u32 v0 = pp_ld_u32(s2 + 0x28);
             if (v0 != 0) {
-                pp_st_u32(s2 + 0x28, v0 - pp_ld_u16(s2 + 0x2C) * TICK());
+                pp_st_u32(s2 + 0x28, v0 - pp_ld_u16(s2 + 0x2C) * LD(ticks_04BE90));
                 if ((s32)pp_ld_u32(s2 + 0x28) < 0)
                     pp_st_u32(s2 + 0x28, 0);
             }
@@ -149,7 +149,7 @@ void pp_synth_voices_update(void)
         /* pan ramp */
         if (pp_ld_u32(s2 + 0x24) & 0x10000u) {
             ramp(s2, 0x38, 0xAC, 0x3C, 0xA8);
-            pp_st_u32(s2 + 0xA8, pp_ld_u32(s2 + 0xA8) - TICK());
+            pp_st_u32(s2 + 0xA8, pp_ld_u32(s2 + 0xA8) - LD(ticks_04BE90));
             if (pp_ld_u32(s2 + 0xA8) == 0) {
                 pp_st_u32(s2 + 0x24, pp_ld_u32(s2 + 0x24) & 0xFFFEFFFFu);
                 pp_st_u32(s2 + 0x38, pp_ld_u32(s2 + 0xAC));
@@ -206,7 +206,7 @@ void pp_synth_voices_update(void)
         /* volume ramp */
         if (pp_ld_u32(s2 + 0x24) & 0x20000u) {
             ramp(s2, 0x30, 0x88, 0x84, 0xB4);
-            pp_st_u32(s2 + 0xB4, pp_ld_u32(s2 + 0xB4) - TICK());
+            pp_st_u32(s2 + 0xB4, pp_ld_u32(s2 + 0xB4) - LD(ticks_04BE90));
             if ((s32)pp_ld_u32(s2 + 0xB4) <= 0) {
                 pp_st_u32(s2 + 0x24, pp_ld_u32(s2 + 0x24) & 0xFFFDFFFFu);
                 pp_st_u32(s2 + 0x30, pp_ld_u32(s2 + 0x88));
@@ -275,7 +275,7 @@ groups:
             s32 v0 = (s32)(pp_ld_u32(s0 + 4) - pp_ld_u32(s0 + 8) * (u32)((s32)v1 >> 8));
             u32 tick;
             pp_st_u32(s0, (u32)v0);
-            tick = TICK();
+            tick = LD(ticks_04BE90);
             if (v0 < 0) {
                 pp_st_u32(s0, 0);
                 v1 = pp_ld_u32(s0 + 0xC);
@@ -299,7 +299,7 @@ groups:
             s32 v0 = (s32)(pp_ld_u32(s0 + 0x1C) - pp_ld_u32(s0 + 0x20) * (u32)((s32)v1 >> 8));
             u32 tick;
             pp_st_u32(s0 + 0x18, (u32)v0);
-            tick = TICK();
+            tick = LD(ticks_04BE90);
             if (v0 < 0) {
                 pp_st_u32(s0 + 0x18, 0);
                 v1 = pp_ld_u32(s0 + 0x24);

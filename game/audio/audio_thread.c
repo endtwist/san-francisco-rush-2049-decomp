@@ -107,21 +107,21 @@ s32 gc_audio_thread_step(void)
     type = pp_ld_s16(pp_ld_u32(fp));
     switch (type) {
     case 1: {
-        u32 cb = pp_ld_u32(CB_FRAME);
+        u32 cb = LD(g_cb_frame);
         if (cb != 0) {
             /* ROM: spin while the scheduler's current RSP task is the audio task. On the host
              * the RSP stage is synchronous, so a task still current here is one a dump caught
              * in flight: finish it (RSP stage + __scTaskComplete) instead of spinning. */
-            u32 cur = pp_ld_u32(CUR_AUD);
+            u32 cur = LD(cur_aud);
             if (cur != 0 && cur == pp_ld_u32(GC_AUD_SCHED + 0x274)) {
                 gc_audio_sp_task_start(cur + 0x10);
                 complete_task(cur);
             }
             pp_call_v(cb, "i", "audio frame callback", 1, pp_ai(cb));
         }
-        pp_st_f32(CLOCK, pp_ld_f32(CLOCK) + pp_ld_f32(CLOCK_INC));
-        if (pp_ld_f32(CLOCK) > 14400.0f)
-            pp_st_f32(CLOCK, pp_ld_f32(CLOCK) - 14400.0f);
+        ST(st_clock, LD(st_clock) + LD(g_tick_len));
+        if (LD(st_clock) > 14400.0f)
+            ST(st_clock, LD(st_clock) - 14400.0f);
         break;
     }
     case 4:
@@ -145,7 +145,7 @@ s32 gc_audio_ai_step(void)
     if (m == 1) {
         u32 nb = LD(g_hw.ai_buffer_count);
         ST(g_hw.ai_playing_index, (u8)pp_rem_s32(LD(g_hw.ai_playing_index) + 1, (s32)nb));
-        osAiSetNextBuffer(pp_ld_u32(0x80038228u + pp_ld_u8(0x80038288u) * 4u), 768);
+        osAiSetNextBuffer(LD(ai_buffers, LD(g_hw.ai_playing_index), ptr), 768);
     }
     return m;
 }

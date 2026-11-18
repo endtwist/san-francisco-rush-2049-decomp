@@ -37,7 +37,7 @@ s32 pp_hud_rumble_insert_prompt(s32 arg0)
         rom_osRecvMesg(0x801461D0u, 0, 1);
         text_font_set(11);
         rom_osSendMesg(0x801461D0u, 0, 0);
-        temp_v0 = text_width(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 904 * 1u), -1);
+        temp_v0 = text_width(pp_ld_u32(LD(g_lang_strs) + 904 * 1u), -1);
         var_s5 = temp_v0;
         if ((s16)pp_ld_u16(0x80151AD0u) >= 3)
             {
@@ -57,7 +57,7 @@ s32 pp_hud_rumble_insert_prompt(s32 arg0)
                 rom_osRecvMesg(0x801461D0u, 0, 1);
                 text_font_set(12);
                 rom_osSendMesg(0x801461D0u, 0, 0);
-                var_s5 = text_width(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 904 * 1u), -1);
+                var_s5 = text_width(pp_ld_u32(LD(g_lang_strs) + 904 * 1u), -1);
             }
         var_t4 = (s16)pp_ld_u16(0x80151AD0u);
         temp_s4 = text_line_height();

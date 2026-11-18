@@ -23,7 +23,7 @@ s32 pp_results_order_build(s32 arg0)
         s16 num;
         for (k = 0; k < 4; k++)
             {
-                time_to_digits(pp_ld_s8(0x80152818u + (u32)k * 952u + 239 /*.finished*/) == 1 ? pp_ld_f32(0x80152818u + (u32)k * 952u + 240 /*.time*/) : pp_ld_f32(0x801543CCu), 0x801439D8u + (u32)k * 8u, 102);
+                time_to_digits(LD(game_car, k, place_locked) == 1 ? LD(game_car, k, fintime) : pp_ld_f32(0x801543CCu), 0x801439D8u + (u32)k * 8u, 102);
             }
         for (i = 0; i < 6; i++)
             {

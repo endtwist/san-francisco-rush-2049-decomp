@@ -30,7 +30,7 @@ void pp_explosion_ring_update(u32 node, s16 update)
             {
                 if (LD(arr_80154FD8, pp_ld_s16(node + 8 /*Node.index*/), id) != -1)
                     {
-                        scene_node_free((s16)pp_ld_s32(0x80154FD8u + (u32)pp_ld_s16(node + 8 /*Node.index*/) * 60u + 0 /*Effect.id*/ + 0 /*Id.handle*/), 0, 0);
+                        scene_node_free((s16)LD(arr_80154FD8, pp_ld_s16(node + 8 /*Node.index*/), id), 0, 0);
                         ST(arr_80154FD8, pp_ld_s16(node + 8 /*Node.index*/), id, -1);
                     }
                 goto release;
@@ -55,7 +55,7 @@ release:
                     {
                         if (LD(arr_80154FD8, pp_ld_s16(node + 8 /*Node.index*/), id) != -1)
                             {
-                                scene_node_free((s16)pp_ld_s32(0x80154FD8u + (u32)pp_ld_s16(node + 8 /*Node.index*/) * 60u + 0 /*Effect.id*/ + 0 /*Id.handle*/), 0, 0);
+                                scene_node_free((s16)LD(arr_80154FD8, pp_ld_s16(node + 8 /*Node.index*/), id), 0, 0);
                                 ST(arr_80154FD8, pp_ld_s16(node + 8 /*Node.index*/), id, -1);
                             }
                         goto release;

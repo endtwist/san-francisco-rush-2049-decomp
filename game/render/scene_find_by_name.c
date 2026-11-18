@@ -10,6 +10,7 @@
  * ROM: 0x800A7C9C (208 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s16 pp_scene_find_by_name(u32 a);
@@ -21,7 +22,7 @@ s16 pp_scene_find_by_name(u32 a)
         u32 e = 0x8012E700u;
         for (i = 0; i < pp_ld_s32(0x80156990u); i++, ({ u32 _o = e; e += 68u; _o; }))
             {
-                if (rom_strcmp(a, pp_ld_u32(0x801161F4u + (u32)(pp_ld_u16(e + 20 /*.key*/) >> 10) * 8u + 0 /*.base*/) + (u32)((pp_ld_u16(e + 20 /*.key*/) & 1023) * 88) * 1u) == 0)
+                if (rom_strcmp(a, LD(model_tabs, pp_ld_u16(e + 20 /*.key*/) >> 10, ptr) + (u32)((pp_ld_u16(e + 20 /*.key*/) & 1023) * 88) * 1u) == 0)
                     {
                         return (s16)i;
                     }

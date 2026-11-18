@@ -38,7 +38,7 @@ void pp_hw_dma_init(u16 count, u32 frequency, u8 mode)
         ST(g_recs, pp_call_i(LD(g_hw.alloc_fn), "ii", "indirect", 2, pp_ai((u32)(LD(g_hw.dma_slot_count) * 2) * 12u), pp_ai(0)));
         rom_osCreateMesgQueue(0x800382B0u, 0x800382C8u, 1);
         ST(g_hw.dma_busy, 0);
-        hw_codebook_cache_init((s32)pp_ld_u16(0x800382A8u));
+        hw_codebook_cache_init((s32)LD(g_hw.dma_slot_count));
         hw_sample_cache_init((u16)(pp_ld_u16(0x8002C5D0u + mode * 2u) * count));
     }
 }

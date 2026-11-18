@@ -16,6 +16,7 @@
  */
 #include "physics/physai.h"
 #include "rom_calls.h"
+#include "state.h"
 
 static f32 mag(u32 v) { return vec3_length(v); }
 
@@ -30,7 +31,7 @@ void phys_phase_g(u32 car)
         if (fabsf(LDF(v + 0)) < eps) STF(v + 0, 0.0f);
         if (fabsf(LDF(v + 8)) < eps) STF(v + 8, 0.0f);
     }
-    if (LDB(PA_RECS + (u32)LDH(car + 0x7C6) * PA_REC_STRIDE + 0x359) != 2)
+    if (LD(game_car, LDH(car + 0x7C6), pl_excluded) != 2)
         STF(car + 0x3F0, mag(v));
     f32 speed = LDF(car + 0x3F0);
     if (speed > 300.0f) {

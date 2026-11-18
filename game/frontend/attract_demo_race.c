@@ -25,10 +25,10 @@ void pp_attract_demo_race(s32 start)
                         if (!(LD(g_gstate) & 33554432))
                             {
                                 ST(g_game_mode, 0);
-                                attract_slots_setup(pp_ld_s16(0x80114158u));
+                                attract_slots_setup(LD(attract_step));
                             }
                     }
-                if (!pp_ld_s8(0x80114154u) && race_prepare_step((s32)(pp_ld_u32(0x801174B4u) & 8), 0))
+                if (!pp_ld_s8(0x80114154u) && race_prepare_step((s32)(LD(g_gstate) & 8), 0))
                     {
                         camera_race_setup();
                         rom_race_frame_players();
@@ -46,19 +46,19 @@ void pp_attract_demo_race(s32 start)
                 pp_st_s8(0x8011415Cu, 0);
                 pp_st_s8(0x80114154u, 0);
                 for (i = 0; i < LD(g_num_cars); i++)
-                    car_sound_reset(pp_ld_s16(0x8014A250u + (u32)i * 2056u + 1990 /*ModelSlot.handle*/));
+                    car_sound_reset(LD(cars, i, slot));
                 players_frame_update();
                 snd_listeners_free();
                 race_hud_release();
                 while (LD(freelist))
-                    effect_node_free(pp_ld_u32(0x801391F0u), 1);
+                    effect_node_free(LD(freelist), 1);
                 poly_pool_reset();
                 for (i = 0; i < LD(g_num_cars); i++)
                     car_visuals_hide(i);
                 for (i = 0; i < 4; i++)
                     pp_st_s8(0x8014A118u + (u32)i * 76u + 0 /*InputSlot.index*/, (s8)i);
                 if (!(LD(g_gstate) & 33554432))
-                    track_data_release(pp_ld_s8(0x8014978Cu));
+                    track_data_release(LD(g_track_index));
             }
     }
 }

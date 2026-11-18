@@ -29,7 +29,7 @@ void pp_profile_car_parts_default_set(u32 p, s32 idx)
         profile_car_part_set(p, (u8)idx, 2, pp_ld_s8(0x8011119Cu + (u32)idx * 1u));
         profile_car_part_set(p, (u8)idx, 3, pp_ld_s8(0x80111230u + (u32)idx * 1u));
         profile_car_part_set(p, (u8)idx, 4, pp_ld_s8(0x8011128Cu + (u32)idx * 1u));
-        profile_car_part_set(p, (u8)idx, 5, pp_ld_s8(0x80111604u + (u32)idx * 1u));
+        profile_car_part_set(p, (u8)idx, 5, LD(car_model_type, idx, type));
         profile_car_part_set(p, (u8)idx, 6, pp_ld_s8(0x80111648u + (u32)idx * 1u));
         profile_car_part_set(p, (u8)idx, 7, pp_ld_s8(0x8011168Cu + (u32)idx * 1u));
         profile_car_part_set(p, (u8)idx, 8, pp_ld_s8(0x8011157Cu + (u32)idx * 1u));

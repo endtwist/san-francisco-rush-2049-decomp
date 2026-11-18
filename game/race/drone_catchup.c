@@ -15,6 +15,7 @@
 #include "runtime/pp_rt.h"
 #include "race/race.h"
 #include "rom_calls.h"
+#include "state.h"
 
 #define G_NCARS     0x80152744u
 #define G_CARS      0x8014A250u
@@ -69,13 +70,13 @@ static void steer(s16 index, s32 n, s16 nhum)
     s16 index2 = pp_ld_s16(CAR(index) + 0x7E6);
     s16 my_place = pp_ld_s16(PLACE(index));
     f32 place_scale;
-    if (pp_ld_s8(G_DIFF) == 5) place_scale = 0.0f;
+    if (LD(g_diff) == 5) place_scale = 0.0f;
     else if (my_place == 0) place_scale = 0.5f / (f32)(n - 1);
     else place_scale = (f32)my_place / (f32)(n - 1);
-    f32 diff_scale = 1.0f - (f32)pp_ld_s8(G_DIFF) / 5.0f;
-    if (pp_ld_s32(G_MODE) == 3) {
-        s16 col = pp_ld_s8(G_HCOL);
-        s16 high = pp_ld_s8(G_HHIGH) ? 6 : 0;
+    f32 diff_scale = 1.0f - (f32)LD(g_diff) / 5.0f;
+    if (LD(g_game_mode) == 3) {
+        s16 col = LD(g_track_index);
+        s16 high = LD(hhigh) ? 6 : 0;
         s16 slot = pp_ld_s16(CAR(index) + 0x7C6);
         f32 h = (f32)pp_ld_s16(G_HANDICAP + (u32)(slot * 0x4C) + (u32)((col + high) * 2));
         diff_scale = diff_scale * (h * 0.125f + 0.75f);
@@ -157,8 +158,8 @@ static void steer(s16 index, s32 n, s16 nhum)
             }
         }
     }
-    if (pp_ld_s8(G_OVER_A) || pp_ld_s8(G_OVER_B)) time_scale = min_boost;
-    if (pp_ld_s8(G_LASTHUMAN) && pp_ld_s8(REC(pp_ld_s16(HUMAN(nhum - 1))) + 0xEE) > pp_ld_s16(PLACE(index))) {
+    if (LD(race_over) || LD(race_over_b)) time_scale = min_boost;
+    if (LD(g_final_lap) && pp_ld_s8(REC(pp_ld_s16(HUMAN(nhum - 1))) + 0xEE) > pp_ld_s16(PLACE(index))) {
         scale = min_brake;
         time_scale = min_boost;
     }
@@ -175,7 +176,7 @@ void race_drone_catchup(void)
     s16 nhum = 0, ndr = 0;
 
     set_catchup();
-    s32 n = pp_ld_s8(G_NCARS);
+    s32 n = LD(g_num_cars);
     for (i = 0; i < n; i++) {
         s16 sl = pp_ld_s16(CAR(i) + 0x7C6);
         pp_st_s16(PLACE(sl), pp_ld_s8(REC(sl) + 0xEE));
@@ -192,7 +193,7 @@ void race_drone_catchup(void)
     }
     for (i = 0; i < ndr; i++) pp_st_s16(REC(pp_ld_s16(DRONE(i))) + 0x356, i);
 
-    if (pp_ld_u32(G_STATE) & 8u) {
+    if (LD(g_gstate) & 8u) {
         for (i = 0; i < n; i++) {
             index = pp_ld_s16(CAR(i) + 0x7C6);
             if (pp_ld_s8(CAR(index) + 0x7CC) == 1) pp_st_f32(CAR(index) + 0x7EC, 1.0f);

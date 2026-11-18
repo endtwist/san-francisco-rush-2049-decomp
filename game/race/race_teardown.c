@@ -26,7 +26,7 @@ void pp_race_teardown(void)
                 pp_st_u32(0x801541A4u, 0);
             }
         for (i = 0; i < LD(g_num_cars); i++)
-            car_sound_reset(pp_ld_s16(0x8014A250u + (u32)i * 2056u + 1990 /*Vehicle2056.resource*/));
+            car_sound_reset(LD(cars, i, slot));
         players_frame_update();
         snd_listeners_free();
         while ((node = LD(freelist)) != 0)
@@ -42,7 +42,7 @@ void pp_race_teardown(void)
         else
             {
                 ghost_race_setup();
-                track_data_release((s32)pp_ld_s8(0x8014978Cu));
+                track_data_release((s32)LD(g_track_index));
                 ST(g_nplayers, 1);
                 split_views_setup_2p_narrow(1);
                 ST(g_gstate_next, 4);

@@ -193,7 +193,7 @@ static void switch_to(BootThread *next)
     save_rt(me);
     g_cur = next;
     mirror_state(next, T_RUNNING);
-    if (next->addr) pp_st_u32(A_RUNNING, next->addr);
+    if (next->addr) ST(g___osRunningThread, next->addr);
     if (g_cfg && g_cfg->verbose)
         fprintf(stderr, "[boot] field %u: %s -> %s\n", g_field, tname(me), tname(next));
     if (!next->host_started) {
@@ -401,14 +401,14 @@ static void vi_retrace(void)
  * then __osViCurr <-> __osViNext and *next = *curr (0x30 bytes). */
 static void vi_swap_context(void)
 {
-    u32 next = pp_ld_u32(A_VINEXT);
+    u32 next = LD(vinext);
     u32 fb = pp_ld_u32(next + 4), mode = pp_ld_u32(next + 8);
     if (g_cfg && g_cfg->hooks.present && fb) g_cfg->hooks.present(g_cfg->hooks.user, fb, mode);
     /* the ROM clears the swap-pending flag bits as it programs the registers:
      * state &= ~(0x10|...)? -- __osViSwapContext keeps state; viMgr copies */
-    u32 curr = pp_ld_u32(A_VICURR);
-    pp_st_u32(A_VICURR, next);
-    pp_st_u32(A_VINEXT, curr);
+    u32 curr = LD(vicurr);
+    ST(vicurr, next);
+    ST(vinext, curr);
     pp_copy(curr, next, 0x30);
     boot_stats.swaps++;
 }
@@ -416,10 +416,10 @@ static void vi_swap_context(void)
 /* viMgrMain 0x80006BB0 (thread body, arg = __osViDevMgr 0x8002C330) */
 static void boot_vimgr(u32 mgr)
 {
-    u32 v = pp_ld_u32(A_VICURR);
+    u32 v = LD(vicurr);
     u16 rc = pp_ld_u16(v + 2);
-    pp_st_u16(A_VIRETRACE, rc);
-    if (rc == 0) pp_st_u16(A_VIRETRACE, 1);
+    ST(viretrace, rc);
+    if (rc == 0) ST(viretrace, 1);
     for (;;) {
         PP_FRAME(fp, 0x50);
         u32 msgp = fp + 0x44;
@@ -428,18 +428,18 @@ static void boot_vimgr(u32 mgr)
         u16 type = pp_ld_u16(pp_ld_u32(msgp));
         if (type == 13) {                         /* VI */
             vi_swap_context();
-            u16 c = (u16)(pp_ld_u16(A_VIRETRACE) - 1);
-            pp_st_u16(A_VIRETRACE, c);
+            u16 c = (u16)(LD(viretrace) - 1);
+            ST(viretrace, c);
             if (c == 0) {
-                u32 q = pp_ld_u32(A_VICURR);
+                u32 q = LD(vicurr);
                 if (pp_ld_u32(q + 0x10) != 0) k_send(pp_ld_u32(q + 0x10), pp_ld_u32(q + 0x14), 0, 0);
-                pp_st_u16(A_VIRETRACE, pp_ld_u16(q + 2));
+                ST(viretrace, pp_ld_u16(q + 2));
             }
-            pp_st_u32(A_VIINTRCOUNT, pp_ld_u32(A_VIINTRCOUNT) + 1);
-            u32 cnt = (u32)g_count, base = pp_ld_u32(A_BASECOUNT);
-            u64 t = pp_ld_u64(A_CURTIME) + (cnt - base);
-            pp_st_u32(A_BASECOUNT, cnt);
-            pp_st_u64(A_CURTIME, t);
+            ST(viintrcount, LD(viintrcount) + 1);
+            u32 cnt = (u32)g_count, base = LD(basecount);
+            u64 t = LD(curtime) + (cnt - base);
+            ST(basecount, cnt);
+            ST(curtime, t);
         } else if (type == 14) {                  /* COUNTER */
             pp_call(0x8000C11Cu, "", "__osTimerInterrupt", 0, NULL);
         }
@@ -466,8 +466,8 @@ static void k_create_thread(u32 t, s32 id, u32 entry, u32 arg, u32 sp, s32 pri)
     pp_st_u32(t + 0x18, 0);
     pp_st_u16(t + 0x10, 1);
     pp_st_u16(t + 0x12, 0);
-    pp_st_u32(t + 0x0C, pp_ld_u32(A_ACTIVEQUEUE));
-    pp_st_u32(A_ACTIVEQUEUE, t);
+    pp_st_u32(t + 0x0C, LD(activequeue));
+    ST(activequeue, t);
     BootThread *b = find_thread(t);
     if (!b) {
         if (g_nt >= MAXT) gc_fatal("boot: too many threads");
@@ -550,11 +550,11 @@ static void k_sp_task_load(u32 task)
         if (a) pp_st_u32(A_TASKTEMP + offs[i], pp_shim_osVirtualToPhysical(a));
     }
     if (pp_ld_u32(A_TASKTEMP + 4) & 1) {
-        pp_st_u32(A_TASKTEMP + 0x18, pp_ld_u32(A_TASKTEMP + 0x38));
+        ST(gViModePtr1, LD(gViModePtr6));
         pp_st_u32(A_TASKTEMP + 0x1C, pp_ld_u32(A_TASKTEMP + 0x3C));
         pp_st_u32(task + 4, pp_ld_u32(task + 4) & ~1u);
         if (pp_ld_u32(A_TASKTEMP + 4) & 4)
-            pp_st_u32(A_TASKTEMP + 0x10, pp_ld_u32((pp_ld_u32(task + 0x38) + 0xBFC) | 0xA0000000u));
+            ST(gViModePtr0, pp_ld_u32((pp_ld_u32(task + 0x38) + 0xBFC) | 0xA0000000u));
     }
     g_sp_task = task;
 }
@@ -682,32 +682,32 @@ static PPRet t_jam(const PPArg *a) { RET0; r.i = (u32)k_send(AI(0), AI(1), (s32)
 /* osViSetEvent 0x80006ED0: next->msgq = mq; next->msg = m; next->retraceCount = n */
 static PPRet t_vi_set_event(const PPArg *a)
 {
-    RET0; u32 n = pp_ld_u32(A_VINEXT);
-    pp_st_u32(n + 0x10, AI(0)); pp_st_u32(pp_ld_u32(A_VINEXT) + 0x14, AI(1));
-    pp_st_u16(pp_ld_u32(A_VINEXT) + 2, (u16)AI(2));
+    RET0; u32 n = LD(vinext);
+    pp_st_u32(n + 0x10, AI(0)); pp_st_u32(LD(vinext) + 0x14, AI(1));
+    pp_st_u16(LD(vinext) + 2, (u16)AI(2));
     return r;
 }
 /* osViSwapBuffer 0x80007590: next->framep = fb; next->state |= 0x10 */
 static PPRet t_vi_swap(const PPArg *a)
 {
-    RET0; pp_st_u32(pp_ld_u32(A_VINEXT) + 4, AI(0));
-    u32 n = pp_ld_u32(A_VINEXT); pp_st_u16(n, (u16)(pp_ld_u16(n) | 0x10));
+    RET0; pp_st_u32(LD(vinext) + 4, AI(0));
+    u32 n = LD(vinext); pp_st_u16(n, (u16)(pp_ld_u16(n) | 0x10));
     return r;
 }
-static PPRet t_vi_get_cur(const PPArg *a) { RET0; (void)a; r.i = pp_ld_u32(pp_ld_u32(A_VICURR) + 4); return r; }
-static PPRet t_vi_get_next(const PPArg *a) { RET0; (void)a; r.i = pp_ld_u32(pp_ld_u32(A_VINEXT) + 4); return r; }
+static PPRet t_vi_get_cur(const PPArg *a) { RET0; (void)a; r.i = pp_ld_u32(LD(vicurr) + 4); return r; }
+static PPRet t_vi_get_next(const PPArg *a) { RET0; (void)a; r.i = pp_ld_u32(LD(vinext) + 4); return r; }
 /* osViSetMode 0x80006D40: next->modep = m; next->state = 1; next->control = m->comRegs.ctrl (+4) */
 static PPRet t_vi_set_mode(const PPArg *a)
 {
-    RET0; u32 n = pp_ld_u32(A_VINEXT);
-    pp_st_u32(n + 8, AI(0)); pp_st_u16(pp_ld_u32(A_VINEXT), 1);
-    n = pp_ld_u32(A_VINEXT); pp_st_u32(n + 0xC, pp_ld_u32(pp_ld_u32(n + 8) + 4));
+    RET0; u32 n = LD(vinext);
+    pp_st_u32(n + 8, AI(0)); pp_st_u16(LD(vinext), 1);
+    n = LD(vinext); pp_st_u32(n + 0xC, pp_ld_u32(pp_ld_u32(n + 8) + 4));
     return r;
 }
 /* osViBlack 0x80006DA0 (u8 active): next->state |= 0x20 / &= ~0x20 */
 static PPRet t_vi_black(const PPArg *a)
 {
-    RET0; u32 n = pp_ld_u32(A_VINEXT);
+    RET0; u32 n = LD(vinext);
     if ((u8)AI(0)) pp_st_u16(n, (u16)(pp_ld_u16(n) | 0x20)); else pp_st_u16(n, (u16)(pp_ld_u16(n) & 0xFFDF));
     return r;
 }
@@ -717,17 +717,17 @@ static PPRet t_vi_black(const PPArg *a)
 static void k_vi_init(void)
 {
     pp_shim_bzero(0x8002C400u, 0x60);
-    pp_st_u32(A_VICURR, 0x8002C400u);
-    pp_st_u32(A_VINEXT, 0x8002C430u);
+    ST(vicurr, 0x8002C400u);
+    ST(vinext, 0x8002C430u);
     ST(os_vi_context_next.retrace_count, 1);
-    pp_st_u16(pp_ld_u32(A_VICURR) + 2, 1);
-    pp_st_u32(pp_ld_u32(A_VINEXT) + 4, 0x80000000u);
-    pp_st_u32(pp_ld_u32(A_VICURR) + 4, 0x80000000u);
+    pp_st_u16(LD(vicurr) + 2, 1);
+    pp_st_u32(LD(vinext) + 4, 0x80000000u);
+    pp_st_u32(LD(vicurr) + 4, 0x80000000u);
     u32 tv = pp_ld_u32(0x80000300u);
     u32 mode = tv == 0 ? 0x8002C4E0u : tv == 2 ? 0x8002C530u : 0x8002C580u;   /* PAL / MPAL / NTSC LAN1 */
-    pp_st_u32(pp_ld_u32(A_VINEXT) + 8, mode);
-    pp_st_u16(pp_ld_u32(A_VINEXT), 0x20);
-    u32 n = pp_ld_u32(A_VINEXT);
+    pp_st_u32(LD(vinext) + 8, mode);
+    pp_st_u16(LD(vinext), 0x20);
+    u32 n = LD(vinext);
     pp_st_u32(n + 0xC, pp_ld_u32(pp_ld_u32(n + 8) + 4));
     vi_swap_context();
 }
@@ -739,8 +739,8 @@ static PPRet t_create_vimgr(const PPArg *a)
     const u32 mgr = 0x8002C330u;
     if (LD(gViMgrState) != 0) return r;
     /* __osTimerServicesInit 0x8000C090 */
-    pp_st_u32(A_CURTIME, 0); pp_st_u32(A_CURTIME + 4, 0);
-    pp_st_u32(A_BASECOUNT, 0); pp_st_u32(A_VIINTRCOUNT, 0);
+    pp_st_u32(A_CURTIME, 0); ST(gViTimeAccumLo, 0);
+    ST(basecount, 0); ST(viintrcount, 0);
     { u32 tl = LD(timerlist);
       pp_st_u32(tl + 4, tl); pp_st_u32(tl, pp_ld_u32(tl + 4));
       pp_st_u32(tl + 0x10, 0); pp_st_u32(tl + 0x14, 0);
@@ -804,7 +804,7 @@ static PPRet t_pi_start_dma(const PPArg *a)
 {
     RET0;
     u32 mb = AI(0), dir = AI(2), dev = AI(3), v = AI(4), n = AI(5), mq = AI(6);
-    if (pp_ld_u32(PPS_osPiMgrState) == 0) { r.i = (u32)-1; return r; }
+    if (LD(g___osPiMgrState) == 0) { r.i = (u32)-1; return r; }
     pp_st_u16(mb + 0, dir == 0 ? 0xB : 0xC);
     pp_st_u8(mb + 2, (u8)AI(1));
     pp_st_u32(mb + 4, mq); pp_st_u32(mb + 8, v); pp_st_u32(mb + 0xC, dev);
@@ -858,7 +858,7 @@ static PPRet t_pi_read_io(const PPArg *a)
 static PPRet t_vi_special(const PPArg *a)
 {
     RET0;
-    u32 f = AI(0), n = pp_ld_u32(A_VINEXT);
+    u32 f = AI(0), n = LD(vinext);
     u32 c = pp_ld_u32(n + 0xC);
     if (f & 1) c |= 8;
     if (f & 2) c &= ~8u;
@@ -921,7 +921,7 @@ static PPRet t_get_count(const PPArg *a) { RET0; (void)a; r.i = (u32)g_count; re
 static PPRet t_get_time(const PPArg *a)
 {
     RET0; (void)a;
-    u64 t = pp_ld_u64(A_CURTIME) + ((u32)g_count - pp_ld_u32(A_BASECOUNT));
+    u64 t = LD(curtime) + ((u32)g_count - LD(basecount));
     r.i = (u32)(t >> 32); r.i2 = (u32)t;
     return r;
 }

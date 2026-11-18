@@ -17,6 +17,7 @@
 #include <stdlib.h>
 #include <zlib.h>
 #include "rom_calls.h"
+#include "state.h"
 
 extern jmp_buf *pp_fault_jmp;
 extern char pp_fault_msg[200];
@@ -169,8 +170,8 @@ int main(void)
         for (int i = 0; i < 64; i++) fputc(i * 3, tf);
         fclose(tf);
         CHECK(gc_pi_map_file(0x00B00000u, 64, tmp, 0) == 0, "map PI file");
-        u32 mgr = pp_ld_u32(PPS_osPiMgrState);
-        if (!mgr) pp_st_u32(PPS_osPiMgrState, 1);
+        u32 mgr = LD(g___osPiMgrState);
+        if (!mgr) ST(g___osPiMgrState, 1);
         const u32 IOM = 0x807F0500u, DST = 0x807F0600u;
         rom_osCreateMesgQueue(Q, MB, 4);
         s32 rr = rom_osPiStartDma(IOM, 0, 0, 0x00B00000u, DST, 64, Q);

@@ -21,7 +21,7 @@ void pp_text_style_reset(void)
     {
         rom_osRecvMesg(0x801461D0u, 0, 1);
         text_style_defaults(0x80149B48u, 0x80114748u, 0x80149D92u, 0x80149D9Eu, 0x80149DA0u, 0x80149B60u, 0x80149B70u);
-        text_font_set((s32)pp_ld_s8(0x80149DA0u));
+        text_font_set((s32)LD(g_text.font));
         pp_st_s32(0x80149B88u, 0);
         if (LD(g_video.height) >= 221)
             {

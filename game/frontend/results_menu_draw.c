@@ -21,7 +21,7 @@ void pp_results_menu_draw(void)
     text_color_set(1);
     s32 x = pp_ld_u8(0x80114724u);
     s32 y = pp_ld_u8(0x80114725u);
-    text_draw((s32)(s16)x, (s32)(s16)y, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0xFC));
+    text_draw((s32)(s16)x, (s32)(s16)y, pp_ld_u32(LD(g_lang_strs) + 0xFC));
     y = 0x76;
     rom_osRecvMesg(0x801461D0u, 0, 1);
     text_font_set(10);
@@ -35,7 +35,7 @@ void pp_results_menu_draw(void)
             if (m != 4 && m != 6)
                 str = pp_ld_u32(LD(g_lang_strs));
         }
-        text_color_set(i == pp_ld_s32(0x801391E0u) ? 0x16 : 1);
+        text_color_set(i == LD(results_menu.selected) ? 0x16 : 1);
         text_draw((s32)(s16)x, (s32)(s16)y, str);
         y = (s16)(y + text_line_height());
     }

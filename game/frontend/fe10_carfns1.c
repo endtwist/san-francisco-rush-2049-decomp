@@ -46,7 +46,7 @@ void fe_car_leave(void)
     if (pp_ld_s8(ATTR) != 0) {
         res_release_by_id(0x50);
         res_release_by_id(0x3D);
-    } else if (pp_ld_s8(VENUE) >= 6) res_release_by_id(0x50);
+    } else if (LD(g_track_index) >= 6) res_release_by_id(0x50);
     else res_release_by_id(0x51);
     for (u32 a = 0x803B9FC0u; a < 0x803B9FD0u; a += 4) {
         u32 h = pp_ld_u32(a);
@@ -55,7 +55,7 @@ void fe_car_leave(void)
         pp_st_u32(a, 0);
     }
     s32 p = 0;
-    if (pp_ld_s16(NPL) > 0) {
+    if (LD(g_num_humans) > 0) {
         u32 ob = 0x803B25CCu;
         do {
             s32 q = (s8)p;
@@ -90,7 +90,7 @@ void fe_car_leave(void)
             }
             p++;
             ob += 8;
-        } while (p < pp_ld_s16(NPL));
+        } while (p < LD(g_num_humans));
         p = 0;
     }
     if (pp_ld_u32(0x803B28ACu) != 0) {
@@ -102,13 +102,13 @@ void fe_car_leave(void)
     ST(g_nplayers, 1);
     viewport_fullscreen_set();
     scene_reset();
-    if (pp_ld_s16(NPL) > 0) {
+    if (LD(g_num_humans) > 0) {
         u32 a = 0x803BA1D0u;
         do {
             snd_free(pp_ld_u32(a));
             p++;
             a += 4;
-        } while (p < pp_ld_s16(NPL));
+        } while (p < LD(g_num_humans));
     }
     pp_st_u8(0x803B28A8u, 0);
 }
@@ -117,7 +117,7 @@ void fe_car_leave(void)
 /* the f32 at +0x20 of the data record of node n (node +0 -> data) */
 static f32 tm(u32 n) { return pp_ld_f32(pp_ld_u32(n) + 0x20); }
 /* data record d matches the venue / 0x80152570 */
-static int here(u32 d) { return pp_ld_s8(VENUE) == pp_ld_s8(d + 8) && pp_ld_s8(F2570) == pp_ld_u8(d + 9); }
+static int here(u32 d) { return LD(g_track_index) == pp_ld_s8(d + 8) && LD(hhigh) == pp_ld_u8(d + 9); }
 /* data record d is the profile's own (0x8008AD04 (d + 0xA, prof + 0x14) == 0, +0x18 / +0x1C equal) */
 static int mine(u32 d, u32 prof)
 {
@@ -130,11 +130,11 @@ static int mine(u32 d, u32 prof)
 static int ins_down(u32 n, u32 d)
 {
     for (s32 s0 = 3; s0 != 0; s0--) {
-        u32 v = pp_ld_u32(SLOTS + 4u * (u32)s0);
+        u32 v = LD(slot_table, s0, slot);
         if (v != 0 && !(tm(v) < pp_ld_f32(d + 0x20))) continue;
         if (MIVG(n) == 0) continue;
-        for (s32 i = 1; i < s0; i++) pp_st_u32(SLOTS + 4u * (u32)i, pp_ld_u32(SLOTS + 4u * (u32)i + 4));
-        pp_st_u32(SLOTS + 4u * (u32)s0, n);
+        for (s32 i = 1; i < s0; i++) ST(slot_table, i, slot, pp_ld_u32(SLOTS + 4u * (u32)i + 4));
+        ST(slot_table, s0, slot, n);
         return 1;
     }
     return 0;
@@ -143,11 +143,11 @@ static int ins_down(u32 n, u32 d)
 static int ins_up(u32 n, u32 d)
 {
     for (s32 s0 = 1; s0 != 4; s0++) {
-        u32 v = pp_ld_u32(SLOTS + 4u * (u32)s0);
+        u32 v = LD(slot_table, s0, slot);
         if (v != 0 && !(pp_ld_f32(d + 0x20) < tm(v))) continue;
         if (MIVG(n) == 0) continue;
-        for (s32 i = 3; i > s0; i--) pp_st_u32(SLOTS + 4u * (u32)i, pp_ld_u32(SLOTS + 4u * (u32)i - 4));
-        pp_st_u32(SLOTS + 4u * (u32)s0, n);
+        for (s32 i = 3; i > s0; i--) ST(slot_table, i, slot, pp_ld_u32(SLOTS + 4u * (u32)i - 4));
+        ST(slot_table, s0, slot, n);
         return 1;
     }
     return 0;
@@ -191,9 +191,9 @@ void fe_car_ghosts(void)
     for (u32 a = SLOTS; a < SLOTS + 0x10; a += 4) pp_st_u32(a, 0);
     for (u32 a = fp + 0x54; a < fp + 0x68; a += 4) pp_st_u32(a, 0);
     for (u32 a = 0x803BA01Au; a != 0x803BA020u; a += 2) pp_st_u16(a, 0xFFFFu);
-    if (pp_ld_s32(MODE) != 2) return;
+    if (LD(g_game_mode) != 2) return;
     if (LD(old_tracks, 4, track1) == 0) {
-        for (u32 n = pp_ld_u32(HEAD), nx; n != 0; n = nx) {
+        for (u32 n = LD(head_152028), nx; n != 0; n = nx) {
             u32 d = pp_ld_u32(n);
             nx = pp_ld_u32(d);
             if (!here(d) || !mine(d, prof)) continue;
@@ -201,23 +201,23 @@ void fe_car_ghosts(void)
             if (MIVG(n) != 0) best = n;
         }
         for (s32 k = 0; k != 3; k++) {
-            u32 n = pp_ld_u32(SBASE) + 4u * (u32)k, d = pp_ld_u32(n);
+            u32 n = LD(sbase) + 4u * (u32)k, d = pp_ld_u32(n);
             if (pp_ld_u32(d + 0x28) == 0 || !here(d) || !mine(d, prof)) continue;
             if (best != 0 && !(pp_ld_f32(d + 0x20) < tm(best))) continue;
             if (MIVG(n) != 0) best = n;
         }
         if (best == 0) {
-            for (u32 n = pp_ld_u32(HEAD), nx; n != 0; n = nx) {
+            for (u32 n = LD(head_152028), nx; n != 0; n = nx) {
                 u32 d = pp_ld_u32(n);
                 nx = pp_ld_u32(d);
                 if (here(d)) ins_down(n, d);
             }
-            u32 lim = pp_ld_u32(SBASE) + 0xC;
-            for (u32 n = pp_ld_u32(SBASE); n < lim; n += 4) {
+            u32 lim = LD(sbase) + 0xC;
+            for (u32 n = LD(sbase); n < lim; n += 4) {
                 u32 d = pp_ld_u32(n);
                 if (pp_ld_u32(d + 0x28) == 0 || !here(d)) continue;
                 ins_down(n, d);
-                lim = pp_ld_u32(SBASE) + 0xC;
+                lim = LD(sbase) + 0xC;
             }
             for (s32 s0 = 1; s0 < 3; s0++) {
                 u32 s1 = SLOTS + 4u * (u32)s0;
@@ -230,40 +230,40 @@ void fe_car_ghosts(void)
             }
         } else {
             pp_st_u32(fp + 0x5C, best);
-            for (u32 n = pp_ld_u32(HEAD), nx; n != 0; n = nx) {
+            for (u32 n = LD(head_152028), nx; n != 0; n = nx) {
                 u32 d = pp_ld_u32(n);
                 nx = pp_ld_u32(d);
                 if (!here(d) || n == best) continue;
                 neighbour(fp, n, d, best);
             }
-            u32 lim = pp_ld_u32(SBASE) + 0xC;
-            for (u32 n = pp_ld_u32(SBASE); n < lim; n += 4) {
+            u32 lim = LD(sbase) + 0xC;
+            for (u32 n = LD(sbase); n < lim; n += 4) {
                 u32 d = pp_ld_u32(n);
                 if (pp_ld_u32(d + 0x28) == 0 || !here(d) || n == best) continue;
                 neighbour(fp, n, d, best);
-                lim = pp_ld_u32(SBASE) + 0xC;
+                lim = LD(sbase) + 0xC;
             }
             s32 v0 = 1;
-            if (pp_ld_u32(fp + 0x54) != 0) { pp_st_u32(SLOTS + 4, pp_ld_u32(fp + 0x54)); v0 = 2; }
+            if (pp_ld_u32(fp + 0x54) != 0) { ST(g_ghost.list_cursor0, pp_ld_u32(fp + 0x54)); v0 = 2; }
             for (u32 o = 0x58; o != 0x68; o += 4) {
                 u32 a0 = pp_ld_u32(fp + o);
                 if (a0 == 0 || v0 >= 4) continue;
-                pp_st_u32(SLOTS + 4u * (u32)v0, a0);
+                ST(slot_table, v0, slot, a0);
                 v0++;
             }
         }
     } else {
-        for (u32 n = pp_ld_u32(HEAD), nx; n != 0; n = nx) {
+        for (u32 n = LD(head_152028), nx; n != 0; n = nx) {
             u32 d = pp_ld_u32(n);
             nx = pp_ld_u32(d);
             if (here(d)) ins_up(n, d);
         }
-        u32 lim = pp_ld_u32(SBASE) + 0xC;
-        for (u32 n = pp_ld_u32(SBASE); n < lim; n += 4) {
+        u32 lim = LD(sbase) + 0xC;
+        for (u32 n = LD(sbase); n < lim; n += 4) {
             u32 d = pp_ld_u32(n);
             if (pp_ld_u32(d + 0x28) == 0 || !here(d)) continue;
             ins_up(n, d);
-            lim = pp_ld_u32(SBASE) + 0xC;
+            lim = LD(sbase) + 0xC;
         }
     }
     if (pp_ld_s8(ATTR) != 0) return;
@@ -301,7 +301,7 @@ s32 fe_car_row_ok(s32 k, s32 p)
     if ((k == 13 || k == 14) && pp_ld_s8(0x801407D0u) == 0) v = 0;
     if (pp_ld_s8(ATTR) == 0) {
         if (k == 11) {
-            s32 venue = pp_ld_s8(VENUE);
+            s32 venue = LD(g_track_index);
             if (venue >= 0 && venue < 6) v = 0;
         }
         if (k == 0x11 || k == 0x12) v = 0;
@@ -311,15 +311,15 @@ s32 fe_car_row_ok(s32 k, s32 p)
         else if (k == 0x11 || k == 0x12) v = 0;
     }
     if (k == 6) {
-        s32 m = pp_ld_s32(MODE);
+        s32 m = LD(g_game_mode);
         if (m == 2 || m == 6) v = 0;
     }
-    if ((k == 7 || k == 8 || k == 9) && pp_ld_s32(MODE) == 6 && LD(g_cheats.battle_paint_shop_value) == 0) v = 0;
+    if ((k == 7 || k == 8 || k == 9) && LD(g_game_mode) == 6 && LD(g_cheats.battle_paint_shop_value) == 0) v = 0;
     if (k == 7 && !(pp_ld_s8(0x803B3020u + (u32)pp_ld_s8(0x803B9FD0u + (u32)p)) & 1)) v = 0;
     if (k == 8 && !(pp_ld_s8(0x803B3020u + (u32)pp_ld_s8(0x803B9FD0u + (u32)p)) & 2)) v = 0;
     if (k == 9 && !(pp_ld_s8(0x803B3020u + (u32)pp_ld_s8(0x803B9FD0u + (u32)p)) & 4)) v = 0;
-    if (k == 10 && pp_ld_s32(MODE) != 6) v = 0;
-    if ((k == 0x10 || k == 0x11 || k == 0x12) && pp_ld_s32(MODE) != 2) v = 0;
+    if (k == 10 && LD(g_game_mode) != 6) v = 0;
+    if ((k == 0x10 || k == 0x11 || k == 0x12) && LD(g_game_mode) != 2) v = 0;
     if (k == 12 || k == 15) v = 0;
     return v;
 }
@@ -341,7 +341,7 @@ void fe_car_rows_build(s32 p)
 /* ---- 0x8039FF04 (player: the byte at the caller's sp + 3) ------------------ */
 #define SMAT 0x8011418Cu
 static void ident(u32 dst) { rom_memcpy(dst, SMAT, 0x24); }
-static s32 lang1(void) { return (s8)(pp_ld_u8(LANG) - 1); }
+static s32 lang1(void) { return (s8)(LD(g_lang) - 1); }
 static u32 text(u32 fp, u32 id)
 {
     return MBOX_FindTexture_Err(id, fp + 0x46, 0, lang1(), 1);
@@ -391,7 +391,7 @@ void fe_car_rows_setup(void)
         pp_st_f32(s0 + 0x9B4, y);
         pp_st_f32(s0 + 0x9B8, 200.0f * f0);
     }
-    if (pp_ld_s32(MODE) == 2) scene_node_show(pp_ld_u32(s0 + 0x984), 0, 15);
+    if (LD(g_game_mode) == 2) scene_node_show(pp_ld_u32(s0 + 0x984), 0, 15);
     v = text(fp, 0x803B8640u);
     scene_node_tex_set((s32)pp_ld_s16(s0 + 0x9C6), v, 0xFFFFFFFFu);
     v = text(fp, 0x803B8648u);
@@ -445,11 +445,11 @@ s32 fe_car_ghost_next(u32 s1, s32 d)
     s32 s2 = (s8)d;
     if (s1 == 0) {
         if (s2 > 0) s1 = LD(head_152028);
-        else s1 = pp_ld_u32(SBASE) + 8;
+        else s1 = LD(sbase) + 8;
     }
     while (s1 != 0) {
         u32 a0 = pp_ld_u32(s1), s0;
-        s32 venue = pp_ld_s8(VENUE);
+        s32 venue = LD(g_track_index);
         if (s2 > 0) s0 = pp_ld_u32(a0);
         else {
             u32 v0 = LD(head_152028);
@@ -463,8 +463,8 @@ s32 fe_car_ghost_next(u32 s1, s32 d)
                 }
             }
         }
-        if (venue == pp_ld_s8(a0 + 8) && pp_ld_s8(F2570) == pp_ld_u8(a0 + 9)
-            && s1 != pp_ld_u32(SLOTS + 4) && s1 != pp_ld_u32(SLOTS + 8) && s1 != pp_ld_u32(SLOTS + 0xC)) {
+        if (venue == pp_ld_s8(a0 + 8) && LD(hhigh) == pp_ld_u8(a0 + 9)
+            && s1 != LD(g_ghost.list_cursor0) && s1 != LD(g_ghost.list_cursor1) && s1 != LD(g_ghost.list_cursor2)) {
             u32 t9;
             if (pp_ld_u32(a0 + 4) == 0) t9 = pp_ld_u32(a0 + 0x24);
             else if (MIVG(s1) == 0) goto next;
@@ -473,7 +473,7 @@ s32 fe_car_ghost_next(u32 s1, s32 d)
         }
     next:
         if (s0 == 0) {
-            u32 v0 = pp_ld_u32(SBASE);
+            u32 v0 = LD(sbase);
             if (s1 == v0) s0 = s2 > 0 ? v0 + 4 : pp_ld_u32(0x8015202Cu);
             else if (s1 == v0 + 4) s0 = s2 > 0 ? v0 + 8 : v0;
             else if (s1 == v0 + 8) { if (s2 < 0) s0 = v0 + 4; }
@@ -567,7 +567,7 @@ void fe_car_rows_update(s32 p)
     rom_memcpy(fp + 0x88, ob + 0x9F0, 0xC);
     {
         f32 f2 = pp_ld_f32(0x803B9610u);
-        pp_st_f32(ob + 0x9C8, pp_ld_f32(ob + 0x9C8) + f2 * pp_ld_f32(FT));
+        pp_st_f32(ob + 0x9C8, pp_ld_f32(ob + 0x9C8) + f2 * LD(tick_dt));
         f32 f0 = pp_ld_f32(ob + 0x9C8);
         if (f2 < f0) pp_st_f32(ob + 0x9C8, f0 - f2);
     }
@@ -597,8 +597,8 @@ void fe_car_rows_update(s32 p)
             else pp_st_f32(v0, f0);
             f2 = pp_ld_f32(v0);
         }
-        if (f2 * pp_ld_f32(FT) + f22 < f16) pp_st_f32(ob + 0x9F4, f2 * pp_ld_f32(FT) + f22);
-        else if (f16 < f22 - f2 * pp_ld_f32(FT)) pp_st_f32(ob + 0x9F4, f22 - f2 * pp_ld_f32(FT));
+        if (f2 * LD(tick_dt) + f22 < f16) pp_st_f32(ob + 0x9F4, f2 * LD(tick_dt) + f22);
+        else if (f16 < f22 - f2 * LD(tick_dt)) pp_st_f32(ob + 0x9F4, f22 - f2 * LD(tick_dt));
         else pp_st_f32(v0, 180.0f * f18);
     }
     pp_st_u32(fp + 0x54, a3);
@@ -618,14 +618,14 @@ void fe_car_rows_update(s32 p)
         f32 f0 = pp_ld_f32(s0 + 8);
         if ((u32)s2 == kind) {
             if (f0 < f26) {
-                pp_st_f32(s0 + 8, f0 + pp_ld_f32(0x803B9620u) * pp_ld_f32(FT));
+                pp_st_f32(s0 + 8, f0 + pp_ld_f32(0x803B9620u) * LD(tick_dt));
                 f0 = pp_ld_f32(s0 + 8);
             }
             if (f26 < f0) pp_st_f32(s0 + 8, f26);
             if (pp_ld_u32(pp_ld_u32(fp + 0x54)) != 0) pp_st_f32(s0 + 8, f26);
         } else {
             if (f28 < f0) {
-                pp_st_f32(s0 + 8, f0 - pp_ld_f32(0x803B9624u) * pp_ld_f32(FT));
+                pp_st_f32(s0 + 8, f0 - pp_ld_f32(0x803B9624u) * LD(tick_dt));
                 f0 = pp_ld_f32(s0 + 8);
             }
             if (f0 < f28) pp_st_f32(s0 + 8, f28);
@@ -653,12 +653,12 @@ void fe_car_rows_update(s32 p)
                 else pp_st_f32(v0, g0);
                 f2 = pp_ld_f32(v0);
             }
-            if (f2 * pp_ld_f32(FT) + f22 < f12) {
+            if (f2 * LD(tick_dt) + f22 < f12) {
                 pp_st_u8(fp + 0x7F, 0);
-                pp_st_f32(s0 + 0x34, f2 * pp_ld_f32(FT) + f22);
-            } else if (f12 < f22 - f2 * pp_ld_f32(FT)) {
+                pp_st_f32(s0 + 0x34, f2 * LD(tick_dt) + f22);
+            } else if (f12 < f22 - f2 * LD(tick_dt)) {
                 pp_st_u8(fp + 0x7F, 0);
-                pp_st_f32(s0 + 0x34, f22 - f2 * pp_ld_f32(FT));
+                pp_st_f32(s0 + 0x34, f22 - f2 * LD(tick_dt));
             }
         }
         {

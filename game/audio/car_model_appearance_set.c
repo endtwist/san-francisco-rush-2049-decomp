@@ -71,7 +71,7 @@ void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply)
             pp_resource_set_object((s16)pp_ld_s32(0x80139320u + (u32)player * 64u + 28 /*Slot64.wheels*/ + (u32)i * 4u), LD(car_models.detail_model_id));
         if (pp_ld_s8(0x80156994u) || LD(g_track_index) >= 6)
             {
-                scene_node_tex_set((s16)pp_ld_s32(slot + 28 /*Slot64.wheels*/ + 0 * 4u), pp_ld_u32(0x80143F74u + (u32)pp_ld_s8(0x8014A250u + (u32)player * 2056u + 15 /*Vehicle2056.type*/) * 4u), -1);
+                scene_node_tex_set((s16)pp_ld_s32(slot + 28 /*Slot64.wheels*/ + 0 * 4u), LD(car_variant_tex, LD(cars, player, body_type), tex), -1);
             }
         else
             {

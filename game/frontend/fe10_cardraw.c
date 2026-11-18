@@ -55,7 +55,7 @@ u32 fe_cd_colour(u32 e)
     u32 v = pp_ld_u32(e + 0x2C);
     s32 p = (s32)(v & 0xF);
     u32 k = (v >> 16) & 0xFF;
-    if (!(p < pp_ld_s16(NPL))) {
+    if (!(p < LD(g_num_humans))) {
         hide_q(e, 1);
         pp_st_u32(e + 0x28, 0);
         return 1;
@@ -115,7 +115,7 @@ u32 fe_cd_bars(u32 e)
     s32 p = (s32)((v >> 4) & 0xF);
     u32 r = v & 0xF;
     u32 k = v >> 16;
-    if (!(p < pp_ld_s16(NPL))) {
+    if (!(p < LD(g_num_humans))) {
         hide_q(e, 1);
         pp_st_u32(e + 0x28, 0);
         return 1;
@@ -164,12 +164,12 @@ u32 fe_cd_cells(u32 e)
     s32 p = (s32)((v >> 8) & 0xF);
     u32 j = v & 0xF;
     if ((v >> 31) == 0) {
-        if (!(pp_ld_s16(NPL) < 3) && p < 2) {
+        if (!(LD(g_num_humans) < 3) && p < 2) {
             RenameBlit(e, 0x803B85D8u, 0);
             v = pp_ld_u32(e + 0x2C);
         }
         pp_st_u32(e + 0x2C, v | 0x80000000u);
-        s32 n = pp_ld_s16(NPL);
+        s32 n = LD(g_num_humans);
         if (p < n && n == 1 && pp_ld_u32(GMODE) != 2) {
             s32 h8 = pp_ld_s16(e + 0x16) / 8;
             pp_st_s16(e + 0xE, 10);
@@ -205,7 +205,7 @@ u32 fe_cd_labels(u32 e)
     text_depth_set(0.0f);
     font_size_set(0xC);
     text_color_set(1);
-    s32 n = pp_ld_s16(NPL);
+    s32 n = LD(g_num_humans);
     u32 conf = CONF;
     for (s32 pl = 0; pl < n; pl++, conf++) {
         if (pp_ld_s8(conf) == 1) continue;
@@ -218,9 +218,9 @@ u32 fe_cd_labels(u32 e)
             u32 o = MBOX_FindTexture_Err(0x803B85E8u, fp + 0x66, 0, lang, 1);
             s32 y = (s32)(row * 2u) * (pp_ld_u16(o + 0x12) / 8) + 0x30;
             s32 d = text_line_height();
-            u32 str = pp_ld_u32(pp_ld_u32(TEXTTAB + 0x10) + pp_ld_u16(pp_ld_u32(TEXTTAB + 0xC) + 0x1A) * 4u + row * 4u);
+            u32 str = pp_ld_u32(LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x1A) * 4u + row * 4u);
             text_draw(0xA, (s32)(s16)(y - d), str);
-            n = pp_ld_s16(NPL);
+            n = LD(g_num_humans);
         }
     }
     text_depth_set(-1.0f);
@@ -241,7 +241,7 @@ static u32 ghost_name(u32 fp, u32 slot)
     if (g != 0) {
         text_strcpy(fp + 0xDC, pp_ld_u32(g) + 0xA);
     } else {
-        u32 t = pp_ld_u32(pp_ld_u32(TEXTTAB + 0x10) + pp_ld_u16(pp_ld_u32(TEXTTAB + 0xC) + 0x1E) * 4u);
+        u32 t = pp_ld_u32(LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x1E) * 4u);
         text_strcpy(fp + 0xDC, t);
     }
     return fp + 0xDC;
@@ -251,7 +251,7 @@ static u32 ghost_name(u32 fp, u32 slot)
 static u32 tab_entry(u32 hw, u32 b)
 {
     u32 c = (u32)(s32)pp_ld_s8(b);
-    return pp_ld_u32(pp_ld_u32(TEXTTAB + 0x10) + c * 4u + pp_ld_u16(pp_ld_u32(TEXTTAB + 0xC) + hw) * 4u);
+    return pp_ld_u32(LD(menu_assets.strings) + c * 4u + pp_ld_u16(LD(menu_assets.header) + hw) * 4u);
 }
 
 /* the value string of stat id s4 (jump table 0x803B97C8), 0 = none */
@@ -286,7 +286,7 @@ u32 fe_cd_names(u32 e)
 {
     PP_FRAME_ROM(fp, 0x138);
     pp_st_u32(fp + 0x138, e);
-    s32 v1 = pp_ld_s16(NPL);
+    s32 v1 = LD(g_num_humans);
     if (v1 <= 0) return 1;
     f32 f30 = pp_ld_f32(0x803B97BCu), f28 = pp_ld_f32(0x803B97C0u), f26 = pp_ld_f32(0x803B97C4u);
     u32 s5 = TEXTTAB;
@@ -363,7 +363,7 @@ u32 fe_cd_names(u32 e)
             proj(s3, fp + 0xAC, fp + 0xD8);
             s1 = pp_ld_s16(fp + 0xD8);
             s32 d = text_line_height();
-            s32 n = pp_ld_s16(NPL);
+            s32 n = LD(g_num_humans);
             s2 = pp_ld_s16(fp + 0xDA) - d;
             u32 cnt = 0, other = 0;
             for (s32 o = 0; o < n; o++)
@@ -449,7 +449,7 @@ u32 fe_cd_names(u32 e)
             screen_fade_set(-1.0f);
             text_depth_set(-1.0f);
         }
-        v1 = pp_ld_s16(NPL);
+        v1 = LD(g_num_humans);
     }
     return 1;
 }

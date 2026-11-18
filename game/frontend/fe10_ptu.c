@@ -300,7 +300,7 @@ void ghost_save_draw(void)
         lock(0xA);
         s32 port = LD(g_ghost.save_port);
         u32 rec = pp_ld_u32(0x80146198u + 4u * (u32)port);
-        CV(0x800B4360u, "iii", "text_sprintf", 3, A(fp + 0x1B0), A(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x37C)), A(pp_ld_u32(rec) + 0xA));
+        CV(0x800B4360u, "iii", "text_sprintf", 3, A(fp + 0x1B0), A(pp_ld_u32(LD(g_lang_strs) + 0x37C)), A(pp_ld_u32(rec) + 0xA));
         gs_box(6, fp + 0x1B0);
         return;
     }
@@ -323,7 +323,7 @@ void ghost_save_draw(void)
     if (LD(ghost_save.notice_port_open) == 1) {
         lock(0xA);
         s32 port = LD(g_ghost.save_port);
-        CV(0x800B4360u, "iii", "text_sprintf", 3, A(fp + 0x1B0), A(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x378)),
+        CV(0x800B4360u, "iii", "text_sprintf", 3, A(fp + 0x1B0), A(pp_ld_u32(LD(g_lang_strs) + 0x378)),
            A(pp_ld_u32(0x8011EAD0u + 4u * (u32)port)));
         gs_box(6, fp + 0x1B0);
         return;
@@ -439,7 +439,7 @@ u32 pak_ghost_entry_add(u32 entry)
         pp_st_u8(0x80146118u, (u8)o);
         pp_st_u16(0x8013FEC8u, (u16)o);
         lang_update();
-        update_viewport((s32)pp_ld_s8(0x8014611Bu), (s32)pp_ld_s8(0x8014611Cu));
+        update_viewport((s32)LD(g_options.screen_x_offset), (s32)LD(g_options.screen_y_offset));
     }
     node = LD(arr_8012E690, 6, z);
     while (node != 0) {

@@ -24,6 +24,7 @@
  */
 #include "ai/ai.h"
 #include "rom_calls.h"
+#include "state.h"
 
 #define CLOCK     0x801543CCu
 #define PATHS     0x8012E5E8u
@@ -38,7 +39,7 @@ static s16 next_pt(s16 i, s16 path)
 {
     return (s16)path_point_next((s32)i, (s32)path);
 }
-static u32 pts_of(s16 path) { return LDUW(PATHS + 8 * (u32)(s32)path + 4); }
+static u32 pts_of(s16 path) { return LD(routes, path, points); }
 static void path_search(u32 flag, u32 car, u32 nav)
 {
     rom_ai_path_search(flag, car, nav);
@@ -136,12 +137,12 @@ void ai_drive(u32 car)
         STF(brake, 0.0f);
     } else {
         f32 vx = LDF(car + 0x220), vz = LDF(car + 0x228);
-        f32 want = s * RO_F32(0x80124468u);
+        f32 want = s * LD(ai_speed_scale);
         f32 have = sqrtf(vx * vx + vy * vy + vz * vz);
         f32 e = want - have;
         if (want < have)
             e = e * 0.5f;
-        STF(gas, LDF(gas) + e * RO_F32(0x8012446Cu));
+        STF(gas, LDF(gas) + e * LD(ai_throttle_int_gain));
         G = LDF(gas);
         if (G < -0.75f)
             STF(brake, LDF(brake) - (G + 0.75f) / 4.0f);

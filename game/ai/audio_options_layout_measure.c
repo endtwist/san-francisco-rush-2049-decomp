@@ -43,10 +43,10 @@ void pp_audio_options_layout_measure(void)
         off = 0;
         do
             {
-                v = text_width(pp_ld_u32(pp_ld_u32(0x8017A4F0u) + (u32)(pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 78 * 1u) * 4) * 1u + (u32)off * 1u), -1);
+                v = text_width(pp_ld_u32(LD(menu_assets.strings) + (u32)(pp_ld_u16(LD(menu_assets.header) + 78 * 1u) * 4) * 1u + (u32)off * 1u), -1);
                 if (w0 < v)
                     {
-                        w0 = text_width(pp_ld_u32(pp_ld_u32(0x8017A4F0u) + (u32)(pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 78 * 1u) * 4) * 1u + (u32)off * 1u), -1);
+                        w0 = text_width(pp_ld_u32(LD(menu_assets.strings) + (u32)(pp_ld_u16(LD(menu_assets.header) + 78 * 1u) * 4) * 1u + (u32)off * 1u), -1);
                     }
                 if (row == 0 || row == 1)
                     {
@@ -68,12 +68,12 @@ void pp_audio_options_layout_measure(void)
                                     else
                                         if (i == 12)
                                             {
-                                                text_strcpy(_fp + 0, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 136 * 1u));
+                                                text_strcpy(_fp + 0, pp_ld_u32(LD(g_lang_strs) + 136 * 1u));
                                             }
                                         else
                                             if (i == 13)
                                                 {
-                                                    text_strcpy(_fp + 0, pp_ld_u32(pp_ld_u32(0x8017A4F0u) + pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 32 * 1u) * 4u));
+                                                    text_strcpy(_fp + 0, pp_ld_u32(LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 32 * 1u) * 4u));
                                                 }
                                     for (p = _fp + 0; (c = pp_ld_u8(p)) != 0; p++)
                                         {
@@ -96,15 +96,15 @@ void pp_audio_options_layout_measure(void)
                     else
                         if (row == 3)
                             {
-                                v = text_width(pp_ld_u32(pp_ld_u32(0x8017A4F0u) + pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 80 * 1u) * 4u), -1);
+                                v = text_width(pp_ld_u32(LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 80 * 1u) * 4u), -1);
                                 if (w1 < v)
                                     {
-                                        w1 = text_width(pp_ld_u32(pp_ld_u32(0x8017A4F0u) + pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 80 * 1u) * 4u), -1);
+                                        w1 = text_width(pp_ld_u32(LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 80 * 1u) * 4u), -1);
                                     }
-                                v = text_width(pp_ld_u32(pp_ld_u32(0x8017A4F0u) + (u32)(pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 80 * 1u) + 1) * 4u), -1);
+                                v = text_width(pp_ld_u32(LD(menu_assets.strings) + (u32)(pp_ld_u16(LD(menu_assets.header) + 80 * 1u) + 1) * 4u), -1);
                                 if (w1 < v)
                                     {
-                                        w1 = text_width(pp_ld_u32(pp_ld_u32(0x8017A4F0u) + (u32)(pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 80 * 1u) + 1) * 4u), -1);
+                                        w1 = text_width(pp_ld_u32(LD(menu_assets.strings) + (u32)(pp_ld_u16(LD(menu_assets.header) + 80 * 1u) + 1) * 4u), -1);
                                     }
                             }
                 count++;
@@ -113,7 +113,7 @@ void pp_audio_options_layout_measure(void)
             }
         while (row != 4);
         ST(audio_options.layout.width, (s32)(w0 + w1 + 10));
-        pp_st_s32(0x80110650u + 2 * 4u, (s32)((u32)text_line_height() * (u32)count));
+        ST(audio_options.layout.height, (s32)((u32)text_line_height() * (u32)count));
         ST(audio_options.layout.x, 160 - pp_div_s32(LD(audio_options.layout.width), 2));
         ST(audio_options.layout.value_x, (s32)((u32)LD(audio_options.layout.x) + w0 + 5));
     }

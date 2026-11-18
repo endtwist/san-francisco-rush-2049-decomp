@@ -282,7 +282,7 @@ void fe_menu_update(void)
         mat3_scale_rows(0x8011418Cu, 0x803B6A18u, 0.6f, k, k);
     }
     mat3_scale(0x803B6A18u, 0x803B6A18u, pp_ld_f32(sc));
-    mat3_tilt_x(pp_ld_f32(R + 8) + f28, 0x803B6A18u);
+    mat3_tilt_x(LD(menu_rec, 0, highlight) + f28, 0x803B6A18u);
     pp_st_u32(0x803B6A4Cu, 0);
 }
 
@@ -343,8 +343,8 @@ void fe_menu_draw_3d(void)
     s32 s2 = pp_ld_s16(fp + 0x38);
     font_size_set(0xD);
     text_color_set(1);
-    u32 cx = text_center_x(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x9C), (s32)(s16)s2);
-    text_draw((s32)(s16)cx, (s32)(s16)pp_f2i_s32(f20), pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x9C));
+    u32 cx = text_center_x(pp_ld_u32(LD(g_lang_strs) + 0x9C), (s32)(s16)s2);
+    text_draw((s32)(s16)cx, (s32)(s16)pp_f2i_s32(f20), pp_ld_u32(LD(g_lang_strs) + 0x9C));
     font_size_set(0xA);
     const f32 f30 = pp_ld_f32(0x803B99C0u), f28 = pp_ld_f32(0x803B99C4u);
     const f32 f26 = pp_ld_f32(0x803B99C8u), f24 = pp_ld_f32(0x803B99CCu), f22 = -1.0f;
@@ -410,7 +410,7 @@ s32 fe_menu_screen(u32 elem)
     text_mode_set(1, 3);
     font_size_set(0xD);
     text_color_set(1);
-    text_draw(0xA0, (s32)(s16)pp_f2i_s32(10.0f), pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x9C));
+    text_draw(0xA0, (s32)(s16)pp_f2i_s32(10.0f), pp_ld_u32(LD(g_lang_strs) + 0x9C));
     text_line_height();
     font_size_set(0xA);
     f32 f20 = 40.0f;

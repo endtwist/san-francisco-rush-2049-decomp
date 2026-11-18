@@ -49,7 +49,7 @@ void pp_music_start_selected(s32 mode)
                     sync_entry_register(selected, 1);
                 else
                     if (LD(g_options.song) < 12)
-                        sync_entry_register((s32)pp_ld_s8(0x80146108u + 14 * 1u), 1);
+                        sync_entry_register((s32)LD(g_options.song), 1);
             }
     }
 }

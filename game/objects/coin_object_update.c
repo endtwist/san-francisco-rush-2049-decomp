@@ -86,7 +86,7 @@ void pp_coin_object_update(u32 node, s16 update)
                         pp_st_s16(coin + 74 /*Coin.number*/, (s16)number);
                         ST(g_coins.next_number, LD(g_coins.next_number) + 1);
                     }
-                pp_resource_set_object(pp_ld_s16(entity + 12 /*Entity.id*/ + 0 /*Id.part*/ + 2 /*.index*/), (s16)res_record_find_by_name(0x80121DB0u, 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 1));
+                pp_resource_set_object(pp_ld_s16(entity + 12 /*Entity.id*/ + 0 /*Id.part*/ + 2 /*.index*/), (s16)res_record_find_by_name(0x80121DB0u, 0, (s8)(LD(g_lang) - 1), 1));
                 pp_st_f32(coin + 60 /*Coin.spin*/ + 0 * 4u, 0.0f);
                 pp_st_f32(coin + 60 /*Coin.spin*/ + 2 * 4u, 0.0f);
                 pp_st_f32(coin + 60 /*Coin.spin*/ + 1 * 4u, 3.0f);
@@ -96,12 +96,12 @@ void pp_coin_object_update(u32 node, s16 update)
                 pp_st_f32(coin + 40 /*Coin.position*/ + 2 * 4u, pp_ld_f32(entity + 56 /*Entity.position*/ + 2 * 4u));
                 if (pp_ld_u8(entity + 4 /*Entity.flags*/) & 64)
                     {
-                        pp_st_s32(coin + 0 /*Coin.model*/, scene_node_create(res_record_find_by_name(0x80121DBCu, 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 1), coin + 4 /*Coin.matrix*/, (s16)-1, 262144));
+                        pp_st_s32(coin + 0 /*Coin.model*/, scene_node_create(res_record_find_by_name(0x80121DBCu, 0, (s8)(LD(g_lang) - 1), 1), coin + 4 /*Coin.matrix*/, (s16)-1, 262144));
                         pp_resource_set_color(pp_ld_s16(entity + 12 /*Entity.id*/ + 0 /*Id.part*/ + 2 /*.index*/), _fp + 12);
                     }
                 else
                     {
-                        pp_st_s32(coin + 0 /*Coin.model*/, scene_node_create(res_record_find_by_name(0x80121DCCu, 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 1), coin + 4 /*Coin.matrix*/, (s16)-1, 262144));
+                        pp_st_s32(coin + 0 /*Coin.model*/, scene_node_create(res_record_find_by_name(0x80121DCCu, 0, (s8)(LD(g_lang) - 1), 1), coin + 4 /*Coin.matrix*/, (s16)-1, 262144));
                         pp_resource_set_color(pp_ld_s16(entity + 12 /*Entity.id*/ + 0 /*Id.part*/ + 2 /*.index*/), _fp + 16);
                     }
                 pp_st_u16(coin + 72 /*Coin.missing*/, 0);

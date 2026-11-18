@@ -55,10 +55,10 @@ void fe_car_setup(void)
     if (pp_ld_s8(ATTR) != 0) {
         req(0x50);
         req(0x3D);
-    } else if (pp_ld_s8(VENUE) >= 6) req(0x50);
+    } else if (LD(g_track_index) >= 6) req(0x50);
     else req(0x51);
 
-    s32 n = pp_ld_s16(NPL), p = 0;
+    s32 n = LD(g_num_humans), p = 0;
     pp_st_u8(0x803BA02Cu, 0);
     if (n > 0) {
         do {
@@ -68,7 +68,7 @@ void fe_car_setup(void)
             pp_st_u8(0x803BA028u + (u32)p, 0);
             pp_st_u32(0x803BA1D0u + 4u * (u32)p, 0xFFFFFFFFu);
             CV(0x8039D300u, "i", "fe_car_stat_factors", 1, A((u32)p));
-            n = pp_ld_s16(NPL);
+            n = LD(g_num_humans);
             p++;
         } while (p < n);
         p = 0;
@@ -95,9 +95,9 @@ void fe_car_setup(void)
     pp_st_u8(0x80146183u, 0);
     ST(game_car, 6, nav_seg_len, 90.0f);
     viewport_fullscreen_set();
-    pp_st_s16(0x80151AD0u, pp_ld_s16(NPL));
+    ST(g_nplayers, LD(g_num_humans));
     if (LD(g_nplayers) == 3) ST(g_nplayers, 4);
-    if (pp_ld_s32(MODE) == 2) {
+    if (LD(g_game_mode) == 2) {
         s32 attr = pp_ld_s8(ATTR);
         pp_st_u8(0x803BA00Cu, 3);
         ST(g_nplayers, 4);
@@ -106,7 +106,7 @@ void fe_car_setup(void)
             ST(g_nplayers, 2);
         }
     }
-    split_views_setup_2p_full_width((s32)pp_ld_s16(0x80151AD0u));
+    split_views_setup_2p_full_width((s32)LD(g_nplayers));
     {
         /* camera floats: rodata 0x803B9720.. (1 view) / 0x803B972C.. (else) */
         u32 k = LD(g_nplayers) == 1 ? 0x803B9720u : 0x803B972Cu;
@@ -126,7 +126,7 @@ void fe_car_setup(void)
         pp_st_u32(a, ui_box_create(-20, 0, -10, 10, 0xC0, 0, 0, 0));
 
     p = 0;
-    if (pp_ld_s16(NPL) <= 0) goto done;
+    if (LD(g_num_humans) <= 0) goto done;
     pp_st_u32(fp + 0xA8, 0x803B9E70u);
     pp_st_u32(fp + 0xA4, 0x803B25CCu);
     pp_st_u32(fp + 0xA0, 0x8011103Cu);
@@ -154,17 +154,17 @@ void fe_car_setup(void)
         mat3_copy(0x8011418Cu, LS(0xA8));
         /* the two objects: 0x8008E398 returns the handle (registry 'v' is
          * wrong: the ROM stores its v0) */
-        s32 lang = (s8)(pp_ld_u8(LANG) - 1);
+        s32 lang = (s8)(LD(g_lang) - 1);
         u32 s = res_record_find_by_name(0x803B85B0u, 0, lang, 1);
         u32 h = sign_extend_call(s, LS(0xAC), 0xFFFFFFFFu, 0x40000u);
         pp_st_u32(LS(0xA4), h);
-        lang = (s8)(pp_ld_u8(LANG) - 1);
+        lang = (s8)(LD(g_lang) - 1);
         s = res_record_find_by_name(0x803B85BCu, 0, lang, 1);
         h = sign_extend_call(s, LS(0xA8), 0xFFFFFFFFu, 0);
         pp_st_u32(LS(0xA4) + 4, h);
         scene_node_hide(pp_ld_u32(LS(0xA4)), 1, 15);
         scene_node_hide(pp_ld_u32(LS(0xA4) + 4), 1, 15);
-        if (pp_ld_s32(MODE) == 2) {
+        if (LD(g_game_mode) == 2) {
             scene_node_show(pp_ld_u32(LS(0xA4)), 0, 15);
             scene_node_show(pp_ld_u32(LS(0xA4) + 4), 0, 15);
         } else {
@@ -210,7 +210,7 @@ void fe_car_setup(void)
             unlock_fix(0x800F75B0u, "unl_frame_unlocked", p, s2 + 0xD);
             profile_car_part_set(pp_ld_u32(rec + 0x48), (u32)c & 0xFFu, 3, (s32)pp_ld_s8(s2 + 0xD));
             pp_st_u8(s7 + 0xD, (u8)cda(rec, c, 4));
-            if (pp_ld_s32(MODE) != 4 && pp_ld_s8(s7 + 0xD) >= 2) pp_st_u8(s7 + 0xD, 1);
+            if (LD(g_game_mode) != 4 && pp_ld_s8(s7 + 0xD) >= 2) pp_st_u8(s7 + 0xD, 1);
             pp_st_u8(LS(0x70) + 0xD, (u8)cda(rec, c, 5));
             pp_st_u8(LS(0x68) + 0xD, (u8)cda(rec, c, 6));
             pp_st_u8(LS(0x60) + 0xD, (u8)cda(rec, c, 7));
@@ -283,7 +283,7 @@ void fe_car_setup(void)
                 } while (k < cnt);
             }
         }
-        if (pp_ld_s32(MODE) == 6) pp_st_u8(rec + 0x42, 6);
+        if (LD(g_game_mode) == 6) pp_st_u8(rec + 0x42, 6);
         else {
             u32 v = profile_colour_get(pp_ld_u32(rec + 0x48));
             pp_st_u8(rec + 0x42, (u8)v);
@@ -333,7 +333,7 @@ void fe_car_setup(void)
         }
         p++;
         rec += 0x4C;
-    } while (p < pp_ld_s16(NPL));
+    } while (p < LD(g_num_humans));
 done:
     pp_st_u32(0x803B28ACu, NewMultiBlit(0, 0, 0x803B2AB8u, 0x26));
     view_records_reset_all();

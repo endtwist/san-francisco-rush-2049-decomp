@@ -47,7 +47,7 @@ void pp_controller_missing_ticker(void)
         rom_sprintf(_fp + 0, 0x80120308u, i + 1);
         obj = LD(g_lang_strs);
         (s32)pp_call_i(0x80004990u, "iiiiiiiii", "sprintf", 9, pp_ai(_fp + 8), pp_ai(0x8012030Cu), pp_ai(pp_ld_u32(obj + 496 * 1u)), pp_ai(_fp + 0), pp_ai(pp_ld_u32(obj + 500 * 1u)), pp_ai(_fp + 0), pp_ai(pp_ld_u32(obj + 504 * 1u)), pp_ai((u32)n), pp_ai(pp_ld_u32(obj + 508 * 1u)));
-        rom_strcat(_fp + 8, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 512 * 1u));
+        rom_strcat(_fp + 8, pp_ld_u32(LD(g_lang_strs) + 512 * 1u));
         rom_osRecvMesg(0x801461D0u, 0, 1);
         text_font_set(11);
         rom_osSendMesg(0x801461D0u, 0, 0);
@@ -57,11 +57,11 @@ void pp_controller_missing_ticker(void)
             {
                 if ((v & 1073741824) || (v & 4) || (v & 8))
                     {
-                        text_draw((s32)(s16)pp_ld_s32(0x801146F8u), 8, _fp + 8);
+                        text_draw((s32)(s16)LD(controller_missing_x), 8, _fp + 8);
                     }
                 else
                     {
-                        text_draw((s32)(s16)pp_ld_s32(0x801146F8u), 205, _fp + 8);
+                        text_draw((s32)(s16)LD(controller_missing_x), 205, _fp + 8);
                     }
             }
         x = LD(controller_missing_x);

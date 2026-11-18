@@ -24,6 +24,7 @@
 #include <string.h>
 #include <math.h>
 #include <zlib.h>
+#include "state.h"
 
 extern jmp_buf *pp_fault_jmp;
 extern char pp_fault_msg[200];
@@ -633,8 +634,8 @@ static void suite_os(void)
         D("osCreateMesgQueue", ctx, 3, "iii", c);
         /* osSetEventMesg: random event incl. OS_EVENT_PRENMI (14) with shutdown flags */
         u32 ev = t % 4 == 0 ? 14 : rnd() % 15;
-        pp_st_u32(0x8002C36Cu, rnd() & 1);   /* __osShutdown */
-        pp_st_u32(0x8002C350u, rnd() & 1);   /* gEventTypeFlag */
+        ST(g___osShutdown, rnd() & 1);   /* __osShutdown */
+        ST(g_gEventTypeFlag, rnd() & 1);   /* gEventTypeFlag */
         pp_st_s32(Q + 8, 0);
         PPArg e[3] = { AI(ev), AI(Q), AI(rnd()) };
         D("osSetEventMesg", ctx, 3, "iii", e);
@@ -651,8 +652,8 @@ static void suite_os(void)
         D("osVirtualToPhysical", ctx, 1, "i", v);
         /* VI time: random tick globals */
         pp_st_u32(PPS_gViTickCounter, rnd()); pp_st_u32(PPS_gViLastTick, pp_ld_u32(PPS_gViTickCounter) - rnd() % 12);
-        pp_st_u32(PPS_gScTimeEnabled, t & 1); pp_st_u32(PPS_gViAccumTotal, rnd()); pp_st_u32(PPS_gViAccumTime, rnd());
-        if (t & 2) pp_st_f32(PPS_gScaleSecondsPerTick, rndf(1e-9f, 1e-6f));
+        ST(g_gScTimeEnabled, t & 1); pp_st_u32(PPS_gViAccumTotal, rnd()); pp_st_u32(PPS_gViAccumTime, rnd());
+        if (t & 2) ST(g_tick_len, rndf(1e-9f, 1e-6f));
         D("viUpdateTime", ctx, 0, "", NULL);
         D("viGetTimeToDeadline", ctx, 0, "", NULL);
         D("viDeadlinePassed", ctx, 0, "", NULL);

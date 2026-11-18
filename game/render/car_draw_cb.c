@@ -167,7 +167,7 @@ have_col:
         v1 = (s32)(LD(g_gstate) & 256);
         if (v1 != 0 && LD(g_cheats.car_mines) != 0 && pp_ld_s8(c + 863 * 1u) == 0)
             {
-                pp_st_u16(0x80142998u, (u16)res_record_find_by_name(0x801234A4u, 0, (s32)(s8)(pp_ld_u8(0x80140BDCu) - 1), 0));
+                pp_st_u16(0x80142998u, (u16)res_record_find_by_name(0x801234A4u, 0, (s32)(s8)(LD(g_lang) - 1), 0));
                 pp_st_u8(c + 863 * 1u, 1);
                 v1 = (s32)(LD(g_gstate) & 256);
             }

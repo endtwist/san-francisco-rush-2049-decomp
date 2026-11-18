@@ -34,10 +34,10 @@ void pp_results_menu_input(void)
                                     pp_st_u8((msg = snd_cmd_alloc()) + 2 /*.unk2*/, 1);
                                     rom_osSendMesg(0x80142728u, 0, 0);
                                     rom_osSendMesg(0x801427A8u, msg, 0);
-                                    track_data_release((s32)pp_ld_s8(0x8014978Cu));
+                                    track_data_release((s32)LD(g_track_index));
                                     while (LD(freelist) != 0)
                                         {
-                                            effect_node_free(pp_ld_u32(0x801391F0u), 1);
+                                            effect_node_free(LD(freelist), 1);
                                         }
                                     poly_pool_reset();
                                     ST(g_nplayers, 1);
@@ -71,10 +71,10 @@ void pp_results_menu_input(void)
                         pp_st_u8((msg = snd_cmd_alloc()) + 2 /*.unk2*/, 1);
                         rom_osSendMesg(0x80142728u, 0, 0);
                         rom_osSendMesg(0x801427A8u, msg, 0);
-                        track_data_release((s32)pp_ld_s8(0x8014978Cu));
+                        track_data_release((s32)LD(g_track_index));
                         while (LD(freelist) != 0)
                             {
-                                effect_node_free(pp_ld_u32(0x801391F0u), 1);
+                                effect_node_free(LD(freelist), 1);
                             }
                         poly_pool_reset();
                         ST(g_nplayers, 1);
@@ -126,7 +126,7 @@ void pp_results_menu_input(void)
                                         ST(results_menu.selected, 6);
                                     }
                             }
-                        while (results_menu_row_enabled(pp_ld_s32(0x801391E0u)) == 0);
+                        while (results_menu_row_enabled(LD(results_menu.selected)) == 0);
                     }
                 else
                     if (buttons & 2048)
@@ -139,7 +139,7 @@ void pp_results_menu_input(void)
                                             ST(results_menu.selected, 0);
                                         }
                                 }
-                            while (results_menu_row_enabled(pp_ld_s32(0x801391E0u)) == 0);
+                            while (results_menu_row_enabled(LD(results_menu.selected)) == 0);
                         }
             }
     }

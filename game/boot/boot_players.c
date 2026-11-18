@@ -39,7 +39,7 @@
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
 #define A pp_ai
 
-#define NPL()    ((s32)pp_ld_s16(0x8014A108u))
+#define NPL()    ((s32)LD(g_num_humans))
 #define PREC(i)  (0x8014A118u + (u32)(i) * 0x4Cu)
 #define SUBST(i) (0x803BACE0u + (u32)(i) * 4u)
 
@@ -313,7 +313,7 @@ s32 fe_players_car_taken(u32 obj, s32 p)
     if (obj == 0) return 0;
     s32 n = NPL();
     for (s32 q = 0; q < n; q = (s8)(q + 1))
-        if (q != p && obj == pp_ld_u32(PREC(q) + 0x48)) v = 1;
+        if (q != p && obj == LD(players, q, handle)) v = 1;
     return v;
 }
 /* 0x80396F44 / 0x80396EE8 (a1 player p; a0 not read): 1 when another player
@@ -594,13 +594,13 @@ void fe_players_setup(void)
 {
     PP_FRAME_ROM(fp, 0x48);
     for (s32 i = 0; i < NPL(); i++) {
-        u32 obj = pp_ld_u32(PREC(i) + 0x48);
+        u32 obj = LD(players, i, handle);
         if (obj != 0) pak_file_active_set(pp_ld_u32(pp_ld_u32(obj) + 8), 0);
     }
     CV(0x80394834u, "", "fe_players_pad_status", 0);
     for (s32 i = 0; i < NPL(); i++) {
         pp_st_u8(0x8012E67Cu + (u32)i, (u8)i);
-        pp_st_u8(PREC(i) + 1, (u8)i);
+        ST(players, i, port, (u8)i);
         pp_st_u32(0x803BAD80u + (u32)i * 4u, 3);
         pl_entry_update(i, 0);
         s32 n = NPL();
@@ -824,7 +824,7 @@ screen:
             CV(0x803949CCu, "", "fe_players_leave", 0);
             set_next_game_state(0x10);
             n = NPL();
-            for (s32 i = 0; i < n; i++) pp_st_u32(PREC(i) + 0x48, 0);
+            for (s32 i = 0; i < n; i++) ST(players, i, handle, 0);
         }
         pp_st_u32(0x803B5ED4u, 0);
     }

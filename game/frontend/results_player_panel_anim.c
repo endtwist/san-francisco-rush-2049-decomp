@@ -65,7 +65,7 @@ s32 pp_results_player_panel_anim(u32 blt)
             ST(g_justify, 1);
             lay = w2_layout(i);
             s32 bw = pp_ld_s32(lay - 0x58);
-            text_draw_wrapped((s32)pp_ld_s16(lay - 0x4E), (s32)pp_ld_s16(lay - 0x4A), (s32)(s16)(bw / 2), (s32)pp_ld_s16(lay - 0x52), -1, 0, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x98));
+            text_draw_wrapped((s32)pp_ld_s16(lay - 0x4E), (s32)pp_ld_s16(lay - 0x4A), (s32)(s16)(bw / 2), (s32)pp_ld_s16(lay - 0x52), -1, 0, pp_ld_u32(LD(g_lang_strs) + 0x98));
             ST(justify_v, 3);
             ST(g_justify, 0);
             continue;

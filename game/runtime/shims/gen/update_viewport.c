@@ -46,7 +46,7 @@ void pp_vi_mode_build(void)
             {
                 pp_st_u32(0x8002B014u, 0x8002EC00u + 0 * 80u);
             }
-        rom_memcpy(pp_ld_u32(0x8002B014u), pp_ld_u32(0x8002EBFCu), 80u);
+        rom_memcpy(pp_ld_u32(0x8002B014u), LD(gViewportStruct), 80u);
         left = pp_f2i_s32((f32)left - (1.0f - (f32)pp_ld_u32(pp_ld_u32(0x8002B014u) + 4 /*.comRegs*/ + 28 /*.xScale*/) / (f32)pp_ld_u32(LD(gViewportStruct) + 4 /*.comRegs*/ + 28 /*.xScale*/)) * 5.0f);
         pp_st_u32(pp_ld_u32(0x8002B014u) + 4 /*.comRegs*/ + 24 /*.hStart*/, ((u32)left << 16) | (u32)right);
         pp_st_u32(pp_ld_u32(0x8002B014u) + 4 /*.comRegs*/ + 28 /*.xScale*/, pp_f2i_u32(((f32)LD(gViewportScale) * xRatio) * LD(gViewportFloatA)));

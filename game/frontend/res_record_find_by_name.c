@@ -51,7 +51,7 @@ s32 pp_res_record_find_by_name(u32 name, s8 first, s8 last, s8 complain)
                     {
                         continue;
                     }
-                found = rom_bsearch(_fp + 0, pp_ld_u32(0x801161F4u + (u32)i * 8u + 0 /*RecTable.base*/), pp_ld_u32(0x801161F4u + (u32)i * 8u + 4 /*RecTable.count*/), 88u, 0x80095120u);
+                found = rom_bsearch(_fp + 0, LD(model_tabs, i, ptr), pp_ld_u32(0x801161F4u + (u32)i * 8u + 4 /*RecTable.count*/), 88u, 0x80095120u);
                 if (found != 0)
                     {
                         break;

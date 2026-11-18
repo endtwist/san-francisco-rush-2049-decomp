@@ -66,7 +66,7 @@ again:
             {
                 z = pp_ld_f32(pos + 2 * 4u);
             }
-        node = coll_quad_find(pp_ld_u32(0x80124EECu), (s16)pp_f2i_s32(x), (s16)pp_f2i_s32(z), _fp_rom + 274);
+        node = coll_quad_find(LD(g_grid_base), (s16)pp_f2i_s32(x), (s16)pp_f2i_s32(z), _fp_rom + 274);
         if (node != 0)
             {
                 off = pp_ld_u16(node + 12 /*QNode.child*/ + (u32)pp_ld_s16(_fp_rom + 274) * 2u);

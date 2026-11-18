@@ -58,7 +58,7 @@ void pp_profile_obstacle_stats_accumulate(void)
                                     pp_st_u16(stats + 20 /*Stats24.enabled_finished*/, (u16)(pp_ld_u16(stats + 20 /*Stats24.enabled_finished*/) + 1));
                             }
                     }
-                profile_stats_commit(pp_ld_u32(record + 72 /*Player.handle*/), (u8)pp_ld_s8(0x8014978Cu));
+                profile_stats_commit(pp_ld_u32(record + 72 /*Player.handle*/), (u8)LD(g_track_index));
             }
     }
 }

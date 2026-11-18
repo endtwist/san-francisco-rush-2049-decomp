@@ -53,7 +53,7 @@ void pp_RaceStateMachine_Update(void)
         ST(p1_cur, 5, buttons, (u32)i);
         pp_st_u8(0x80117350u, pp_ld_s8(0x80156CF0u + (u32)(i * 16)) == 0);
         B4FB0(1);
-        pp_st_u32(MENUROW, 0);
+        ST(menurow, 0);
         call0(0x800013C0u, "func_800013C0");
         w2_msg(7);
         snd_master_volume_queue(0.0f, pp_ld_f32(0x801242A8u), 1, 0);
@@ -72,7 +72,7 @@ void pp_RaceStateMachine_Update(void)
         u32 f = w2_flags();
         if (f & 2) {
             snd_play(0x25, 0, 1, 0);
-            switch (pp_ld_u32(MENUROW)) {
+            switch (LD(menurow)) {
             case 0:
             row0:
                 B4FB0(0);
@@ -110,13 +110,13 @@ void pp_RaceStateMachine_Update(void)
         } else if (f & 0x400) {
             menu_input_sound_updown(f);
             s32 r = pp_ld_s32(MENUROW) - 1;
-            pp_st_u32(MENUROW, (u32)r);
-            if (r < 0) pp_st_u32(MENUROW, 7);
+            ST(menurow, (u32)r);
+            if (r < 0) ST(menurow, 7);
         } else if (f & 0x800) {
             menu_input_sound_updown(f);
             s32 r = pp_ld_s32(MENUROW) + 1;
-            pp_st_u32(MENUROW, (u32)r);
-            if (!(r < 8)) pp_st_u32(MENUROW, 0);
+            ST(menurow, (u32)r);
+            if (!(r < 8)) ST(menurow, 0);
         } else if (f & 5) {
             menu_input_sound_play(f);
             goto row0;

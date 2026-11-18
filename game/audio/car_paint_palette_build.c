@@ -17,6 +17,7 @@
  * ROM: 0x800B10D4 (1248 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static u32 pp_rgba5551_lerp(s32 ratio, u32 left, u32 right);
@@ -69,7 +70,7 @@ void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 
         pp_st_u8(0x8013FE90u + (u32)index * 1u, 1);
         colors = heap_alloc(0, 512);
         rom_sprintf(_fp + 0, 0x80123498u, palette + 1);
-        rom_memcpy(colors, pp_ld_u32(pp_call_i(0x800B0F68u, "iiiii", "res_palette_find", 5, pp_ai(_fp + 0), pp_ai(_fp + 32), pp_ai(0), pp_ai((u32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1)) + 20 /*Resource24.data*/), 512);
+        rom_memcpy(colors, pp_ld_u32(pp_call_i(0x800B0F68u, "iiiii", "res_palette_find", 5, pp_ai(_fp + 0), pp_ai(_fp + 32), pp_ai(0), pp_ai((u32)(s8)(LD(g_lang) - 1)), pp_ai(1)) + 20 /*Resource24.data*/), 512);
         if (first == 0)
             {
                 for (i = 1; i < 32; i++)

@@ -16,7 +16,7 @@ void pp_results_menu_close(void)
     results_menu_boxes_set(0);
     ui_boxes_release_all(1);
     if (LD(results_menu.handle) != 0) {
-        RemoveBlit(pp_ld_u32(0x8011472Cu));
+        RemoveBlit(LD(results_menu.handle));
         ST(results_menu.handle, 0);
     }
     pp_st_u8(0x80114728u, 0);

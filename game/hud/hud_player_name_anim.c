@@ -38,7 +38,7 @@ s32 pp_hud_player_name_anim(u32 blt)
     ST(g_justify, 1);
     ST(justify_v, 1);
     w2_lock_setup(0xB);
-    u32 w = text_width(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x388), -1);
+    u32 w = text_width(pp_ld_u32(LD(g_lang_strs) + 0x388), -1);
     s32 n = LD(g_nplayers);
     u32 lim = n >= 3 ? 160 : n >= 2 ? 240 : 320;
     if (lim + 8 < w) {
@@ -53,7 +53,7 @@ s32 pp_hud_player_name_anim(u32 blt)
         u32 p = 0x80115FA8u + (u32)(n << 5) + (u32)(i * 8);
         s32 x = pp_ld_s32(p - 0x20), y = pp_ld_s32(p - 0x1C);
         text_color_set(pp_ld_u32(0x801146ACu + (u32)i * 4));
-        text_draw((s32)(s16)x, (s32)(s16)y, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x388));
+        text_draw((s32)(s16)x, (s32)(s16)y, pp_ld_u32(LD(g_lang_strs) + 0x388));
         n = LD(g_nplayers);
     }
     ST(justify_v, 3);

@@ -26,7 +26,7 @@ void pp_profile_options_sync(s32 arg0)
                     {
                         pp_st_s8(0x80146108u + (u32)i * 1u, (s8)profile_option_get(arg0, i & 255));
                     }
-                update_viewport(pp_ld_s8(0x80146108u + 19 * 1u), pp_ld_s8(0x80146108u + 20 * 1u));
+                update_viewport(LD(g_options.screen_x_offset), LD(g_options.screen_y_offset));
                 return;
             }
         for (i = 0; i < 21; i++)

@@ -29,7 +29,7 @@ s32 pp_snd_reinit(u32 _a_frequency, u8 voices, u8 setting1, u8 setting2, u16 cou
             }
         ST(voice_pool.sequenced_limit, setting1);
         ST(voice_pool.external_limit, setting2);
-        result = hw_reinit(_fp + 0, pp_ld_u8(0x8004FA18u), count, flags);
+        result = hw_reinit(_fp + 0, LD(snd_engine.voice_count), count, flags);
         if (result == 0)
             {
                 result = snd_init_engine(pp_ld_u32(_fp + 0));

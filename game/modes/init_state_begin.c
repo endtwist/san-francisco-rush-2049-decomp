@@ -37,7 +37,7 @@ void pp_init_state_begin(void)
                             {
                                 for (setting = 0; setting < 21; setting++)
                                     {
-                                        profile_option_set(pp_ld_u32(0x8014A118u + (u32)i * 76u + 72 /*InputRecord.player*/), (u8)setting, pp_ld_s8(0x80146108u + (u32)setting * 1u));
+                                        profile_option_set(LD(players, i, handle), (u8)setting, pp_ld_s8(0x80146108u + (u32)setting * 1u));
                                     }
                             }
                     }

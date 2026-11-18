@@ -56,11 +56,11 @@ void pp_audio_options_title_box_set(void)
             }
         else
             {
-                w = text_width(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 52 * 4u), -1);
+                w = text_width(pp_ld_u32(LD(g_lang_strs) + 52 * 4u), -1);
             }
         if (LD(audio_options.title_box))
             {
-                ui_box_move(pp_ld_s32(0x80110648u), 152 - pp_div_s32(w, 2), 6, pp_div_s32(w, 2) + 168, (s16)text_line_height() + 14);
+                ui_box_move(LD(audio_options.title_box), 152 - pp_div_s32(w, 2), 6, pp_div_s32(w, 2) + 168, (s16)text_line_height() + 14);
             }
         else
             {

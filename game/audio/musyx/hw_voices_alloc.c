@@ -44,8 +44,8 @@ void pp_hw_voices_alloc(u16 count, u32 frequency)
         ST(g_hw.sfd_used1, 0);
         ST(g_hw.sfd_used0, 0);
         ST(g_hw.work_buffer, pp_call_i(LD(g_hw.alloc_fn), "ii", "indirect", 2, pp_ai(664), pp_ai(0)));
-        rom_bzero(pp_ld_u32(0x800382E4u), 664);
-        rom_osWritebackDCache(pp_ld_u32(0x800382E4u), 664);
+        rom_bzero(LD(g_hw.work_buffer), 664);
+        rom_osWritebackDCache(LD(g_hw.work_buffer), 664);
     }
 }
 

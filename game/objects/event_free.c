@@ -25,7 +25,7 @@ void pp_event_free(u32 ipa_s0)
                 list_remove(0x80149860u, ipa_s0);
                 pp_st_s8(ipa_s0 + 13 * 1u, 0);
             }
-        list_insert_before(0x80149808u, ipa_s0, pp_ld_u32(0x80149808u + 8 * 1u));
+        list_insert_before(0x80149808u, ipa_s0, LD(event_free_list.head));
         pp_st_s8(ipa_s0 + 12 * 1u, 1);
     }
 }

@@ -58,7 +58,7 @@ void pp_finish_state_alt(void)
                 pp_st_u8(msg + 2 * 1u, 1);
                 rom_osSendMesg(0x80142728u, 0, 0);
                 rom_osSendMesg(0x801427A8u, msg, 0);
-                track_data_release((s32)pp_ld_s8(0x8014978Cu));
+                track_data_release((s32)LD(g_track_index));
                 while ((e = LD(freelist)) != 0)
                     {
                         effect_node_free(e, 1);

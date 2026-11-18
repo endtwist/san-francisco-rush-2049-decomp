@@ -12,6 +12,7 @@
  */
 #include "runtime/pp_rt.h"
 #include "race/race.h"
+#include "state.h"
 
 #define G_ROUTE_N     0x801407F0u   /* u16 route point count */
 #define G_ROUTE_PTS   0x801407F4u   /* u32 -> s16[3] points, stride 6 */
@@ -21,18 +22,18 @@
 
 static void progress_max(s32 idx)
 {
-    if (pp_ld_s16(G_PROGRESS) < idx) pp_st_s16(G_PROGRESS, (s16)idx);
+    if (LD(cars, 0, path_node) < idx) ST(cars, 0, path_node, (s16)idx);
 }
 
 void race_route_progress(void)
 {
     PP_FRAME(fp, 0x68);
-    s32 n = pp_ld_u16(G_ROUTE_N);
-    f32 x = pp_ld_f32(G_REC0_POS), y = pp_ld_f32(G_REC0_POS + 4), z = pp_ld_f32(G_REC0_POS + 8);
-    f32 best = pp_ld_f32(G_FAR);
+    s32 n = LD(g_map_net);
+    f32 x = pp_ld_f32(G_REC0_POS), y = LD(game_car, 0, pos[1]), z = LD(game_car, 0, pos[2]);
+    f32 best = LD(far_124174);
     if (n > 0) {
         s32 idx = pp_ld_s32(fp + 0x60);          /* stale stack slot (see header) */
-        u32 pt = pp_ld_u32(G_ROUTE_PTS);
+        u32 pt = LD(route_pts);
         for (s32 i = 0; i < n; i++, pt += 6) {
             f32 dx = (f32)pp_ld_s16(pt) - x;
             f32 dy = (f32)pp_ld_s16(pt + 2) - y;
@@ -45,13 +46,13 @@ void race_route_progress(void)
     s32 idx = pp_ld_s32(fp + 0x60);
     if (idx & 1) { progress_max(idx - 1); return; }
 
-    u32 p = pp_ld_u32(G_ROUTE_PTS) + (u32)idx * 6u;
+    u32 p = LD(route_pts) + (u32)idx * 6u;
     f32 v0 = (f32)pp_ld_s16(p + 6) - (f32)pp_ld_s16(p);
     f32 v1 = (f32)pp_ld_s16(p + 8) - (f32)pp_ld_s16(p + 2);
     f32 v2 = (f32)pp_ld_s16(p + 10) - (f32)pp_ld_s16(p + 4);
     f32 w0 = pp_ld_f32(G_REC0_POS) - (f32)pp_ld_s16(p);
-    f32 w1 = pp_ld_f32(G_REC0_POS + 4) - (f32)pp_ld_s16(p + 2);
-    f32 w2 = pp_ld_f32(G_REC0_POS + 8) - (f32)pp_ld_s16(p + 4);
+    f32 w1 = LD(game_car, 0, pos[1]) - (f32)pp_ld_s16(p + 2);
+    f32 w2 = LD(game_car, 0, pos[2]) - (f32)pp_ld_s16(p + 4);
     f32 dot = v2 * w2 + (v0 * w0 + v1 * w1);
     if (dot < 0.0f && idx > 0) idx -= 2;
     progress_max(idx);

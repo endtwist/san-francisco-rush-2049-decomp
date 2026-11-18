@@ -36,7 +36,7 @@ static u32 w2_sound(u32 desc)
     return NewMultiBlit(0, 0, desc, 1);
 }
 
-static u32 w2_str(u32 off) { return pp_ld_u32(pp_ld_u32(W2_G + 4) + off); }
+static u32 w2_str(u32 off) { return pp_ld_u32(LD(g_lang_strs) + off); }
 
 void pp_pause_panel_setup(s32 kind);
 
@@ -56,7 +56,7 @@ void pp_pause_panel_setup(s32 kind)
         w2_lock(0xA);
         s32 wmax = 0;
         for (u32 off = 0; off != 0x20; off += 4) {
-            u32 tab = pp_ld_u32(W2_G + 0x10) + pp_ld_u16(pp_ld_u32(W2_G + 0xC) + 0x70) * 4u;
+            u32 tab = LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x70) * 4u;
             s32 w = w2_width(pp_ld_u32(tab + off + 4));
             if (wmax < w) wmax = w;
         }

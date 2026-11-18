@@ -24,8 +24,8 @@
 /* one 8-byte display-list command: pointer += 8, then w1 / w0 */
 static void dl(u32 w0, u32 w1)
 {
-    u32 p = pp_ld_u32(DLP);
-    pp_st_u32(DLP, p + 8);
+    u32 p = LD(gfx2p);
+    ST(gfx2p, p + 8);
     pp_st_u32(p + 4, w1);
     pp_st_u32(p, w0);
 }
@@ -99,7 +99,7 @@ static void box(u32 fp, int k)
     }
     mesg_setup(0xA);
     if (pp_ld_u32(hnd) == 0) {
-        u32 v = text_wrap_line_count((s32)pp_ld_s16(hh), pp_ld_u32(pp_ld_u32(0x8017A4E4u) + off));
+        u32 v = text_wrap_line_count((s32)pp_ld_s16(hh), pp_ld_u32(LD(g_lang_strs) + off));
         s32 s0 = (s16)(k ? v + 1 : v);
         u32 n = text_line_height();
         s32 h = pp_ld_s16(hh);
@@ -123,18 +123,18 @@ static void box(u32 fp, int k)
     u32 n = text_line_height();
     s32 h = pp_ld_s16(0x801569B0u);
     t0 = pp_ld_s16(0x8011AD84u);
-    u32 tab = pp_ld_u32(GAME + 0x10);
+    u32 tab = LD(menu_assets.strings);
     s32 y = t0 - (s32)n + 0x37;
     s32 x = 0xA0 - h / 4;
-    u32 s3 = pp_ld_u32(tab + 4u * pp_ld_u16(pp_ld_u32(GAME + 0xC) + 0x30));
+    u32 s3 = pp_ld_u32(tab + 4u * pp_ld_u16(LD(menu_assets.header) + 0x30));
     u32 a2 = LD(video_options.swap_rows) != 0 ? 0x16u : 1u;
     text_color_set(a2);
     s32 s2 = (s16)y;
     text_draw((s32)(s16)x, s2, s3);
     h = pp_ld_s16(0x801569B0u);
-    u32 ix = pp_ld_u16(pp_ld_u32(GAME + 0xC) + 0x30);
+    u32 ix = pp_ld_u16(LD(menu_assets.header) + 0x30);
     x = h / 4 + 0xA0;
-    s3 = pp_ld_u32(pp_ld_u32(GAME + 0x10) + 4u * ix + 4);
+    s3 = pp_ld_u32(LD(menu_assets.strings) + 4u * ix + 4);
     a2 = LD(video_options.swap_rows) != 0 ? 1u : 0x16u;
     text_color_set(a2);
     text_draw((s32)(s16)x, s2, s3);
@@ -180,7 +180,7 @@ void fe_video_adjust(void)
         }
         pp_st_u32(fp + 0x10, fp + 0xF8);
         title_pos_calc(0, rec + 0x30, 0x80150B70u, 0, fp + 0xF8);
-        u32 nm = pp_ld_u32(pp_ld_u32(GAME + 0x10) + 4u * pp_ld_u16(pp_ld_u32(GAME + 0xC) + 0x52) + 4 * k);
+        u32 nm = pp_ld_u32(LD(menu_assets.strings) + 4u * pp_ld_u16(LD(menu_assets.header) + 0x52) + 4 * k);
         s1 = pp_ld_s16(fp + 0xF8) - 0x37;
         s0 = pp_ld_s16(fp + 0xFA);
         text_draw((s32)(s16)s1, (s32)(s16)s0, nm);
@@ -265,10 +265,10 @@ s32 fe_video_draw(u32 a0)
     u32 buf = fp + 0x18C;
     if ((LD(g_gstate) & 0x7C0000u) && LD(video_options.controller_flag) != 0) {
         u32 a2 = LD(p1_cur, 5, buttons) + 1;
-        CV(0x800B4360u, "iiii", "text_sprintf", 4, A(buf), A(0x80122628u), A(a2), A(pp_ld_u32(pp_ld_u32(GAME + 4) + 0x3A4)));
+        CV(0x800B4360u, "iiii", "text_sprintf", 4, A(buf), A(0x80122628u), A(a2), A(pp_ld_u32(LD(g_lang_strs) + 0x3A4)));
         centred(buf);
     } else {
-        centred(pp_ld_u32(pp_ld_u32(GAME + 4) + 0xD4));
+        centred(pp_ld_u32(LD(g_lang_strs) + 0xD4));
     }
     u32 s6 = (u32)text_line_height() * 2 + 10;
     mesg_setup(0xB);
@@ -277,7 +277,7 @@ s32 fe_video_draw(u32 a0)
         if (pp_ld_s8(0x8011AD40u + k) == 0) continue;
         u32 a2 = k == pp_ld_u32(0x8011AD44u) ? 0x16u : 1u;
         text_color_set(a2);
-        u32 nm = pp_ld_u32(pp_ld_u32(GAME + 0x10) + 4u * pp_ld_u16(pp_ld_u32(GAME + 0xC) + 0x52) + 4 * k);
+        u32 nm = pp_ld_u32(LD(menu_assets.strings) + 4u * pp_ld_u16(LD(menu_assets.header) + 0x52) + 4 * k);
         s32 xr = (s16)(LD(video_options.name_box.label_x) - 5);
         u32 w = text_width(nm, 0xFFFFFFFFu);
         s32 y = (s16)s6;

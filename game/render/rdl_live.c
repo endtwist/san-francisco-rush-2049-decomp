@@ -19,6 +19,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "rom_calls.h"
+#include "state.h"
 
 extern jmp_buf *pp_fault_jmp;
 extern char pp_fault_msg[200];
@@ -49,9 +50,9 @@ static uint32_t g_emit_a, g_emit_b;
 static const PPPortInfo *g_view_port;
 static PPRet view_wrap(const PPArg *a)
 {
-    if (g_view_calls++ == 0) g_emit_a = pp_ld_u32(A_GFXP);
+    if (g_view_calls++ == 0) g_emit_a = LD(g_gfxp);
     PPRet r = g_view_port->fn(a);
-    g_emit_b = pp_ld_u32(A_GFXP);
+    g_emit_b = LD(g_gfxp);
     return r;
 }
 
@@ -73,7 +74,7 @@ int rdl_live_build(unsigned steps, RdlLiveFrame *o)
 {
     memset(o, 0, sizeof *o);
     pp_rt_init();
-    o->idx = pp_ld_s8(A_FRAMEIDX) & 1;
+    o->idx = LD(frameidx) & 1;
     o->task = A_TASKREC + (u32)o->idx * 128u + 16u;
     pp_stub_frame_mark();   /* per-frame window only: never resets the process totals */
 
@@ -97,8 +98,8 @@ int rdl_live_build(unsigned steps, RdlLiveFrame *o)
         if (steps & RDL_LIVE_BEGIN) {
             gfx_frame_begin();
         }
-        o->dl = pp_ld_u32(A_TASKREC + (u32)o->idx * 128u + 88u) + DL_OFFSET;
-        o->dl2 = pp_ld_u32(A_GFX2P) ? A_GFX2BASE + (u32)pp_ld_s32(A_GFX2IDX) * GFX2_SIZE : 0;
+        o->dl = LD(taskrec, o->idx, commands) + DL_OFFSET;
+        o->dl2 = LD(gfx2p) ? A_GFX2BASE + (u32)LD(arr_8012E690, 4, x) * GFX2_SIZE : 0;
         o->dl2_buf_end = o->dl2 ? o->dl2 + GFX2_SIZE : 0;
         if (steps & RDL_LIVE_DRAW) {
             if (view) {
@@ -116,13 +117,13 @@ int rdl_live_build(unsigned steps, RdlLiveFrame *o)
             ui_frame_draw(0);
             pp_hand_table = saved_hand;
         }
-        uint32_t c2 = pp_ld_u32(A_GFX2P);
+        uint32_t c2 = LD(gfx2p);
         if (c2) o->dl2_end = c2;
         if (steps & RDL_LIVE_END) {
             frame_task_submit();
             o->dl_end = pp_ld_u32(o->task + 48) + pp_ld_u32(o->task + 52);
         } else {
-            o->dl_end = pp_ld_u32(A_GFXP);
+            o->dl_end = LD(g_gfxp);
         }
     } else {
         pp_hand_table = saved_hand;
@@ -235,9 +236,9 @@ int rdl_live_check(const uint8_t *dump, int task, int verbose, RdlLiveReport *re
 
     /* pre-frame state the frame's own steps changed (begin toggles the 2D
      * index, end toggles the frame index) */
-    pp_st_s8(A_FRAMEIDX, (s8)t);
-    pp_st_s32(A_GFX2IDX, u ^ 1);
-    pp_st_u32(A_GFX2P, 0);
+    ST(frameidx, (s8)t);
+    ST(arr_8012E690, 4, x, u ^ 1);
+    ST(gfx2p, 0);
     /* poison what the frame writes, so an unwritten byte cannot match */
     memset(gc_rdram + (base & 0x7FFFFFu), 0xA5, DL_OFFSET + ds + 64);
     memset(gc_rdram + (A_GFX2BASE & 0x7FFFFFu) + (uint32_t)u * GFX2_SIZE, 0xA5, GFX2_SIZE);

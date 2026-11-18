@@ -49,7 +49,7 @@ void pp_respawn_node_select(u32 s0, u32 s2, u32 s3)
 
     if (mode == 6) {
         pp_call_v(0x8038CA24u, "i", "func_8038CA24", 1, pp_ai((u32)(s32)pp_ld_s16(s0 + 0x7C6)));
-        s32 cnt = pp_ld_u16(PATHS);
+        s32 cnt = LD(g_map_net);
         f32 f24 = 0.0f;
         f32 fc = (f32)cnt;
         s32 t5 = 0;
@@ -94,10 +94,10 @@ void pp_respawn_node_select(u32 s0, u32 s2, u32 s3)
         goto out;
     }
     {
-        s32 t3 = pp_ld_u16(PATHS);
+        s32 t3 = LD(g_map_net);
         f32 x = pp_ld_f32(s0 + 0x66C), y = pp_ld_f32(s0 + 0x670), z = pp_ld_f32(s0 + 0x674);
         if (t3 > 0) {
-            u32 nd = pp_ld_u32(PATHS + 4);
+            u32 nd = LD(route_pts);
             for (s32 a3 = 0; a3 < t3; a3++, nd += 6u) {
                 f32 d = dist3(nd, x, y, z);
                 if (d < best) { best = d; pp_st_s32(p80, a3); }
@@ -106,8 +106,8 @@ void pp_respawn_node_select(u32 s0, u32 s2, u32 s3)
         if (mode == 1 || mode == 4)
             goto out;
         if (1600.0f < best) {
-            s32 t0 = pp_ld_u8(PATHS + 8);
-            u32 a2 = pp_ld_u32(PATHS + 0xC);
+            s32 t0 = LD(road_graph.branch_count);
+            u32 a2 = LD(road_graph.branches);
             for (s32 a1 = 0; a1 < t0; a1++, a2 += 0x10u) {
                 s32 n = pp_ld_u16(a2 + 0xA);
                 u32 v1 = 0;
@@ -123,10 +123,10 @@ void pp_respawn_node_select(u32 s0, u32 s2, u32 s3)
             }
         }
         s32 k = pp_ld_s32(p84);
-        if (k >= 0 && pp_ld_u8(pp_ld_u32(PATHS + 0xC) + (u32)k * 16u) == 0)
+        if (k >= 0 && pp_ld_u8(LD(road_graph.branches) + (u32)k * 16u) == 0)
             rom_race_branch_remap(k, pp_ld_u32(p80), p84, p80, 1);
         k = pp_ld_s32(p84);
-        if (k >= 0 && pp_ld_u8(pp_ld_u32(PATHS + 0xC) + (u32)k * 16u) == 2)
+        if (k >= 0 && pp_ld_u8(LD(road_graph.branches) + (u32)k * 16u) == 2)
             goto out;
         k = pp_ld_s32(p84);
         if (k >= 0) {
@@ -146,7 +146,7 @@ void pp_respawn_node_select(u32 s0, u32 s2, u32 s3)
                     if (a2 < v0)
                         goto l3a00;
                     best = f26;
-                    u32 a1 = pp_ld_u32(PATHS + 0xC) + (u32)pp_ld_s32(p84) * 16u;
+                    u32 a1 = LD(road_graph.branches) + (u32)pp_ld_s32(p84) * 16u;
                     u32 vo = (u32)v0 * 6u;
                     s32 lim;
                     do {
@@ -168,7 +168,7 @@ void pp_respawn_node_select(u32 s0, u32 s2, u32 s3)
             } else {
                 u32 rp = SECT + (u32)(s32)pp_ld_s16(s0 + 0x7E4) * 80u;
                 if (pp_ld_s16(rp + (u32)t0 * 2u + 0x2E) < 0) {
-                    if (a0 != pp_ld_s8(pp_ld_u32(PATHS + 0xC) + (u32)k * 16u + 8)) {
+                    if (a0 != pp_ld_s8(LD(road_graph.branches) + (u32)k * 16u + 8)) {
                         pp_st_s32(p84, -1);
                         pp_st_s32(p80, -1);
                     }
@@ -179,9 +179,9 @@ l3a00:
         if (pp_ld_s32(p84) < 0) {
             s32 v0 = pp_ld_s16(s0 + 0x7E4), a0 = pp_ld_s16(s0 + 0x7E2);
             s32 v1;
-            if (v0 < a0) v1 = pp_ld_u16(PATHS);
-            else         v1 = pp_ld_s16(SECT + (u32)v0 * 80u + 0x2E);
-            v0 = pp_ld_s16(SECT + (u32)a0 * 80u + 0x2E);
+            if (v0 < a0) v1 = LD(g_map_net);
+            else         v1 = LD(checkpoints, v0, node);
+            v0 = LD(checkpoints, a0, node);
             s32 a3 = v0;
             s32 t7 = pp_ld_s32(p80);
             if (!(t7 < v0) && t7 < v1)

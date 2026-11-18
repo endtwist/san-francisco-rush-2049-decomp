@@ -75,7 +75,7 @@ void pp_car_place_on_path(s16 mode, u32 state, u32 callbackFlag)
                             pp_st_f32(state + 1644 /*Vehicle2056.position*/ + 0 * 4u, (f32)pp_ld_s16(LD(route_pts) + (u32)LD(checkpoints, pp_ld_s16(state + 2018 /*Vehicle2056.current*/), node) * 6u + 0 /*Position.x*/));
                             pp_st_f32(state + 1644 /*Vehicle2056.position*/ + 1 * 4u, (f32)pp_ld_s16(LD(route_pts) + (u32)LD(checkpoints, pp_ld_s16(state + 2018 /*Vehicle2056.current*/), node) * 6u + 2 /*Position.y*/));
                             pp_st_f32(state + 1644 /*Vehicle2056.position*/ + 2 * 4u, (f32)pp_ld_s16(LD(route_pts) + (u32)LD(checkpoints, pp_ld_s16(state + 2018 /*Vehicle2056.current*/), node) * 6u + 4 /*Position.z*/));
-                            car_orient_on_path(1, (s32)pp_ld_s16(0x80151CE8u + (u32)pp_ld_s16(state + 2018 /*Vehicle2056.current*/) * 80u + 46 * 1u), -1, state + 1656 /*Vehicle2056.matrix*/);
+                            car_orient_on_path(1, (s32)LD(checkpoints, pp_ld_s16(state + 2018 /*Vehicle2056.current*/), node), -1, state + 1656 /*Vehicle2056.matrix*/);
                             car_path_point_from_section(pp_ld_s16(state + 1990 /*Vehicle2056.player*/));
                         }
                 pp_st_f32(state + 1728 /*Vehicle2056.speed*/, 0.0f);

@@ -8,6 +8,7 @@
  * ROM: 0x800959DC (72 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_snd_node_requeue_state3(u32 n);
@@ -17,7 +18,7 @@ void pp_snd_node_requeue_state3(u32 n)
     {
         pp_st_s32(n + 16 /*Node.state*/, 3);
         list_remove(pp_ld_u32(n + 8 /*Node.next*/), n);
-        list_insert_before(0x80144C50u, n, pp_ld_u32(0x80144C50u + 8 /*Node.next*/));
+        list_insert_before(0x80144C50u, n, LD(list2));
         pp_st_u32(n + 8 /*Node.next*/, 0x80144C50u);
     }
 }

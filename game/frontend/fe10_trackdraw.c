@@ -83,7 +83,7 @@ u32 fe_td_arrow(u32 e)
 {
     PP_FRAME_ROM(fp, 0x38);
     u32 v = pp_ld_u32(e + 0x2C);
-    u32 a1 = pp_ld_u32(SHOWN);
+    u32 a1 = LD(shown_3B7714);
     /* the id nibbles, kept in the frame (sp + 0x36 / 34 / 32 / 30) and re-read from there by the ROM;
      * the frame is private, so the port keeps them in locals as well */
     s32 k0 = (s32)(v & 0xF), k1 = (s32)((v >> 4) & 0xF), k2 = (s32)((v >> 8) & 0xF), k3 = (s32)((v >> 12) & 0xF);
@@ -95,10 +95,10 @@ u32 fe_td_arrow(u32 e)
     if (k2 == 1 && blit_hide_set(e, k1 == 2) != 0) return 1;
     if (k2 == 0) {
         if (k1 == 2) {
-            s32 top = pp_ld_s16(TOP);
+            s32 top = LD(g_top);
             if (blit_hide_set(e, top == 0) != 0) return 1;
         } else if (k1 == 3) {
-            s32 d = pp_ld_s16(NROWS) - pp_ld_s16(TOP);
+            s32 d = LD(st_nrows) - LD(g_top);
             if (blit_hide_set(e, d < 5) != 0) return 1;
         }
     }
@@ -119,17 +119,17 @@ u32 fe_td_arrow(u32 e)
         pp_st_u32(fp + 0x24, v1);    /* spill across the call */
         font_size_set(0xB);
         if (v1 == 0) {
-            s32 cur = pp_ld_s16(CURSOR);
-            u32 idx = pp_ld_u32(STRS + 0xC);
+            s32 cur = LD(cursor_3BA85A);
+            u32 idx = LD(menu_assets.header);
             s32 kind = pp_ld_s16(KIND + ((u32)cur << 1));
-            u32 tab = pp_ld_u32(STRS + 0x10);
+            u32 tab = LD(menu_assets.strings);
             u32 lang = pp_ld_u16(idx + 2);
             u32 s = pp_ld_u32(tab + ((u32)kind << 2) + (lang << 2));
             u32 wd = text_width(s, 0xFFFFFFFFu);
             pp_st_s16(e + 0xE, (s16)(pp_ld_s16(e + 0xE) - (s32)wd));
         }
         if (v1 == 0 || v1 == 4) {
-            s32 d = pp_ld_s16(CURSOR) - pp_ld_s16(TOP);
+            s32 d = LD(cursor_3BA85A) - LD(g_top);
             pp_st_s16(e + 0x10, (s16)(pp_ld_s16(e + 0x10) + d * 13));
         }
     }
@@ -179,8 +179,8 @@ static void put(s32 s1, s32 s2, u32 str)
 /* string table entry: *(0x8017A4F0) [idx(off) + on] */
 static u32 onoff(u32 off, s32 on)
 {
-    u32 idx = pp_ld_u32(STRS + 0xC);
-    u32 tab = pp_ld_u32(STRS + 0x10);
+    u32 idx = LD(menu_assets.header);
+    u32 tab = LD(menu_assets.strings);
     return pp_ld_u32(tab + ((u32)on << 2) + ((u32)pp_ld_u16(idx + off) << 2));
 }
 
@@ -199,9 +199,9 @@ static void row_value(u32 fp, s32 kind, s32 s1, s32 s2)
         put(s1, s2, pp_ld_u32(0x8011A8D8u + ((u32)(s32)LD(g_track_index) << 2)));
         break;
     case 1: {
-        u32 idx = pp_ld_u32(STRS + 0xC);
+        u32 idx = LD(menu_assets.header);
         s32 b = LD(old_tracks, 4, track1);
-        u32 tab = pp_ld_u32(STRS + 0x10);
+        u32 tab = LD(menu_assets.strings);
         put(s1, s2, pp_ld_u32(tab + ((u32)pp_ld_u16(idx + 0x46) << 2) + ((u32)b << 2)));
         break;
     }
@@ -209,9 +209,9 @@ static void row_value(u32 fp, s32 kind, s32 s1, s32 s2)
     case 3: {
         s32 b = pp_ld_s8(opt + 0x20);
         u32 s;
-        if (b == 0) s = pp_ld_u32(pp_ld_u32(STRS + 4) + 0x340);
-        else if (b == 1) s = pp_ld_u32(pp_ld_u32(STRS + 4) + 0x208);
-        else s = pp_ld_u32(pp_ld_u32(STRS + 4) + 0x30);
+        if (b == 0) s = pp_ld_u32(LD(g_lang_strs) + 0x340);
+        else if (b == 1) s = pp_ld_u32(LD(g_lang_strs) + 0x208);
+        else s = pp_ld_u32(LD(g_lang_strs) + 0x30);
         put(s1, s2, s);
         break;
     }
@@ -220,8 +220,8 @@ static void row_value(u32 fp, s32 kind, s32 s1, s32 s2)
     case 6: printv(fp, s1, s2, 0x803B924Cu, pp_ld_s8(opt + 0x23)); break;
     case 7: printv(fp, s1, s2, 0x803B9250u, pp_ld_s8(opt + 0x24)); break;
     case 8:
-        if (pp_ld_s8(opt + 0x25) == 1) put(s1, s2, pp_ld_u32(pp_ld_u32(STRS + 4) + 0x340));
-        else put(s1, s2, pp_ld_u32(pp_ld_u32(STRS + 4) + 0x208));
+        if (pp_ld_s8(opt + 0x25) == 1) put(s1, s2, pp_ld_u32(LD(g_lang_strs) + 0x340));
+        else put(s1, s2, pp_ld_u32(LD(g_lang_strs) + 0x208));
         break;
     case 9: printv(fp, s1, s2, 0x803B9254u, pp_ld_s8(opt + 0x26)); break;
     case 10: printv(fp, s1, s2, 0x803B9258u, pp_ld_s8(opt + 0x27)); break;
@@ -234,8 +234,8 @@ static void row_value(u32 fp, s32 kind, s32 s1, s32 s2)
         } else {
             s32 b = pp_ld_s8(opt + 0x1C);
             if (b == 2) {
-                u32 idx = pp_ld_u32(STRS + 0xC);
-                u32 tab = pp_ld_u32(STRS + 0x10);
+                u32 idx = LD(menu_assets.header);
+                u32 tab = LD(menu_assets.strings);
                 put(s1, s2, pp_ld_u32(tab + ((u32)pp_ld_u16(idx + 0x24) << 2) + 8));
             } else put(s1, s2, onoff(0x20, b != 0));
         }
@@ -250,7 +250,7 @@ u32 fe_td_text(u32 e)
 {
     PP_FRAME_ROM(fp, 0xD8);
     pp_st_u32(fp + 0xD8, e);
-    if (pp_ld_u32(SHOWN) != 1) return 1;
+    if (LD(shown_3B7714) != 1) return 1;
     text_depth_set(0.0f);
     text_mode_set(0, 1);
     title_pos_calc(0, 0x803B75C4u, SCRN, 0, fp + 0x74);
@@ -258,7 +258,7 @@ u32 fe_td_text(u32 e)
     font_size_set(0xD);
     text_color_set(1);
     u32 s4 = fp + 0x7C;
-    CV(0x800B4360u, "ii", "text_sprintf", 2, A(s4), A(pp_ld_u32(pp_ld_u32(STRS + 4) + 0xB4)));
+    CV(0x800B4360u, "ii", "text_sprintf", 2, A(s4), A(pp_ld_u32(LD(g_lang_strs) + 0xB4)));
     u32 x = text_center_x(s4, (s32)(s16)s1);
     put((s32)x, s2, s4);
     if (pp_ld_s8(0x80156994u) == 0 && LD(g_track_index) == 5) {
@@ -269,7 +269,7 @@ u32 fe_td_text(u32 e)
         pp_st_f32(fp + 0x6C, f0 - f16);
         font_size_set(0xB);
         title_pos_calc(0, fp + 0x68, SCRN, 0, fp + 0x74);
-        u32 str = pp_ld_u32(pp_ld_u32(STRS + 4) + 0x3A0);
+        u32 str = pp_ld_u32(LD(g_lang_strs) + 0x3A0);
         s1 = pp_ld_s16(fp + 0x74); s2 = pp_ld_s16(fp + 0x76);
         pp_st_u32(fp + 0x78, str);
         text_color_set(0x16);
@@ -279,7 +279,7 @@ u32 fe_td_text(u32 e)
     font_size_set(0xB);
     pp_st_u32(fp + 0xCC, 0);
     u32 s6 = KIND;
-    for (s32 i = 0; i < pp_ld_s16(NROWS); s6 += 2) {
+    for (s32 i = 0; i < LD(st_nrows); s6 += 2) {
         s32 kind = pp_ld_s16(s6);
         u32 r = ROWREC(kind);
         f32 f0 = pp_ld_f32(r + 8);
@@ -288,9 +288,9 @@ u32 fe_td_text(u32 e)
             u32 al = pp_ld_u8(r + 0x3C);
             if (al != 0) {
                 text_row(fp, r, 0x30, 8, 0x803B99E8u, al, &s1, &s2);
-                u32 idx = pp_ld_u32(STRS + 0xC);
+                u32 idx = LD(menu_assets.header);
                 s32 k2 = pp_ld_s16(s6);
-                u32 tab = pp_ld_u32(STRS + 0x10);
+                u32 tab = LD(menu_assets.strings);
                 put(s1, s2, pp_ld_u32(tab + ((u32)k2 << 2) + ((u32)pp_ld_u16(idx + 2) << 2)));
             }
         }

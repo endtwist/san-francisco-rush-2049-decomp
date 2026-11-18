@@ -61,7 +61,7 @@ u8 pp_seq_track_events_handle(void)
                                 advance = 4;
                                 if ((key & 128) == 128 && velocity == 0)
                                     {
-                                        seq_program_change(pp_ld_u32(0x8004BE80u), (u8)(key & 127), channel);
+                                        seq_program_change(LD(st_seq.current_context), (u8)(key & 127), channel);
                                     }
                                 else
                                     if ((key & 128) == 128 && velocity == 1)
@@ -75,7 +75,7 @@ u8 pp_seq_track_events_handle(void)
                                                     {
                                                         if (pp_ld_u8(LD(st_seq.current_context) + 4084 /*SequenceContext.pending*/))
                                                             {
-                                                                seqCrossFade(pp_ld_u32(0x8004BE80u) + 4040 /*SequenceContext.request*/, pp_ld_u32(pp_ld_u32(0x8004BE80u) + 4080 /*SequenceContext.result*/), 1);
+                                                                seqCrossFade(LD(st_seq.current_context) + 4040 /*SequenceContext.request*/, pp_ld_u32(LD(st_seq.current_context) + 4080 /*SequenceContext.result*/), 1);
                                                                 pp_st_u8(LD(st_seq.current_context) + 4084 /*SequenceContext.pending*/, 0);
                                                             }
                                                     }
@@ -101,7 +101,7 @@ u8 pp_seq_track_events_handle(void)
                                                                     note = seq_note_alloc();
                                                                     if (note != 0)
                                                                         {
-                                                                            identifier = synthStartSound(program, (u8)key, (u8)velocity, 64, channel, (u8)pp_ld_u32(0x8004BE78u), 0, (u16)number, pp_ld_u8(pp_ld_u32(0x8004BE80u) + 1320 /*SequenceContext.groups*/ + (u32)number * 1u), (s16)(pp_ld_u8(0x8004BE7Cu) ? -1 : 0));
+                                                                            identifier = synthStartSound(program, (u8)key, (u8)velocity, 64, channel, (u8)LD(st_seq.current_index), 0, (u16)number, pp_ld_u8(LD(st_seq.current_context) + 1320 /*SequenceContext.groups*/ + (u32)number * 1u), (s16)(LD(st_seq.current_fade_out_active) ? -1 : 0));
                                                                             if (identifier != 4294967295u)
                                                                                 {
                                                                                     pp_st_u32(note + 8 /*SequenceNote.identifier*/, identifier);

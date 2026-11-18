@@ -43,7 +43,7 @@ void pp_video_options_screen_setup(void)
                         if (pp_ld_s32(rec + 4 * 1u) == -1)
                             {
                                 rom_memcpy(rec + 12 * 1u, 0x8011418Cu, 36);
-                                s = res_record_find_by_name(pp_ld_u32(0x8011A970u + (u32)pp_ld_s32(rec) * 4u), 0, (s32)(s8)(pp_ld_u8(0x80140BDCu) - 1), 1);
+                                s = res_record_find_by_name(pp_ld_u32(0x8011A970u + (u32)pp_ld_s32(rec) * 4u), 0, (s32)(s8)(LD(g_lang) - 1), 1);
                                 v1 = pp_ld_s32(rec);
                                 flags = v1 == 0 || v1 == 1 || v1 == 2 ? 270336 : 0;
                                 id = scene_node_create(s, rec + 12 * 1u, -1, flags);
@@ -51,8 +51,8 @@ void pp_video_options_screen_setup(void)
                                 pp_st_u32(0x8012E700u + (u32)(id * 68) * 1u + 60 * 1u, keep);
                             }
                     }
-                scene_node_tex_set((s32)pp_ld_s16(0x8011AB9Au), MBOX_FindTexture_Err(0x8012268Cu, _fp + 0, 0, (s32)(s8)(pp_ld_u8(0x80140BDCu) - 1), 1), -1);
-                scene_node_tex_set((s32)pp_ld_s16(0x8011ABDAu), MBOX_FindTexture_Err(0x80122694u, _fp + 0, 0, (s32)(s8)(pp_ld_u8(0x80140BDCu) - 1), 1), -1);
+                scene_node_tex_set((s32)pp_ld_s16(0x8011AB9Au), MBOX_FindTexture_Err(0x8012268Cu, _fp + 0, 0, (s32)(s8)(LD(g_lang) - 1), 1), -1);
+                scene_node_tex_set((s32)pp_ld_s16(0x8011ABDAu), MBOX_FindTexture_Err(0x80122694u, _fp + 0, 0, (s32)(s8)(LD(g_lang) - 1), 1), -1);
                 rom_memcpy(0x8011ABE0u, 0x8011418Cu, 36);
                 ang = pp_ld_f32(0x80123DE4u);
                 mat3_tilt_x(ang, 0x8011ABE0u);
@@ -65,7 +65,7 @@ void pp_video_options_screen_setup(void)
                 pp_st_f32(0x8011AC48u, pp_ld_f32(0x80123DE8u));
                 pp_st_f32(0x8011AC4Cu, 1.0e2f);
                 pp_st_f32(0x8011AC44u, pp_ld_f32(0x80123DF0u));
-                scene_node_tex_set((s32)pp_ld_s16(0x8011AC5Au), MBOX_FindTexture_Err(0x80122698u, _fp + 0, 0, (s32)(s8)(pp_ld_u8(0x80140BDCu) - 1), 1), -1);
+                scene_node_tex_set((s32)pp_ld_s16(0x8011AC5Au), MBOX_FindTexture_Err(0x80122698u, _fp + 0, 0, (s32)(s8)(LD(g_lang) - 1), 1), -1);
                 rom_memcpy(0x8011AC60u, 0x8011418Cu, 36);
                 mat3_tilt_x(ang, 0x8011AC60u);
                 pp_st_f32(0x8011AC88u, 115.0f);

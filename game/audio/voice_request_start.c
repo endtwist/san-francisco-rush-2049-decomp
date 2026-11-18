@@ -43,17 +43,17 @@ static void pp_voice_request_post(u32 node)
                         if (entry == pp_ld_u32(cur + 12 /*Node.entry*/))
                             {
                                 list_remove(0x80146160u, cur);
-                                list_insert_before(0x80146138u, cur, pp_ld_u32(0x80146138u + 8 /*List.tail*/));
+                                list_insert_before(0x80146138u, cur, LD(voice_req_free_list.head));
                                 entry = pp_ld_u32(node + 12 /*Node.entry*/);
                             }
                         cur = next;
                     }
                 pp_st_s8(entry + 0 /*Entry.flags*/ + 0 * 1u, 0);
                 pp_st_s32(entry + 8 /*Entry.handle*/, 0);
-                list_insert_before(0x80146138u, node, pp_ld_u32(0x80146138u + 8 /*List.tail*/));
+                list_insert_before(0x80146138u, node, LD(voice_req_free_list.head));
             }
         else
-            list_insert_before(0x80146160u, node, pp_ld_u32(0x80146160u + 8 /*List.tail*/));
+            list_insert_before(0x80146160u, node, LD(voice_req_active_list.head));
     }
 }
 

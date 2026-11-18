@@ -33,7 +33,7 @@ static void order_push(s32 s1)
 {
     s32 v1 = LH(0x80152768u);
     SH(0x801527D8u + (u32)v1 * 2u, s1);
-    s32 a0 = LH(0x8015274Cu);
+    s32 a0 = LD(ai_count);
     SH(0x80152768u, v1 + 1);
     SH(0x80152808u + (u32)a0 * 2u, s1);
     SH(0x8015274Cu, a0 + 1);
@@ -64,19 +64,19 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
     if (LB(0x801146F4u) == 0) {
         SB(0x801146F4u, 1);
         CALL0(0x800C9BE0u, "init_state_begin");
-        u32 v0 = FLAGS();
+        u32 v0 = LD(g_gstate);
         s32 w = (v0 & 8) ? 0 : (v0 & 0x02000000u) == 0;
         sfx_flag_set_effects_volume(w);
-        v0 = FLAGS();
+        v0 = LD(g_gstate);
         if (v0 & 0x02000000u) {
             /* first frame of a restart: rebuild records and order tables, load the track */
             SH(0x8015274Cu, 0);
-            s32 v1 = LH(0x8015274Cu);
+            s32 v1 = LD(ai_count);
             SH(0x80152768u, v1);
             SH(0x80153FD2u, v1);
             s1 = 0;
             s0 = 0x8014A118u;
-            if (LH(0x8014A108u) > 0) {
+            if (LD(g_num_humans) > 0) {
                 do {
                     u32 slot = LBU(s0);
                     u32 t0 = 0x80153E88u + slot * 8u;
@@ -95,9 +95,9 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
                     order_push(s1);
                     s1++;
                     s0 += 0x4C;
-                } while (s1 < LH(0x8014A108u));
+                } while (s1 < LD(g_num_humans));
             }
-            if (s1 < LB(0x80152744u)) {
+            if (s1 < LD(g_num_cars)) {
                 u32 pv = 0x8014A250u + (u32)s1 * 0x808u;
                 u32 rv = 0x80152818u + (u32)s1 * 0x3B8u;
                 do {
@@ -110,27 +110,27 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
                     s1++;
                     pv += 0x808;
                     rv += 0x3B8;
-                } while (s1 < LB(0x80152744u));
+                } while (s1 < LD(g_num_cars));
             }
-            SH(0x80153E84u, LH(0x8015274Cu));
+            SH(0x80153E84u, LD(ai_count));
             SH(0x80153F08u, LH(0x80153E84u));
             SH(0x80153F24u, -1);
             SH(0x80153F40u, 0);
             CALL0(0x800FAF6Cu, "race_slot_configs_assign");
             SB(0x80152718u, 0);
-            SB(0x80152014u, LH(0x80152734u));
+            SB(0x80152014u, LD(total_laps));
             CALL0(0x800FAEE4u, "view_float_tables_reset");
             SB(0x8013FECBu, 0);
             SB(0x80142699u, 0);
             ST(g_force_scale, pp_ld_f32(0x801247F0u));
             s1 = 0;
-            if (LB(0x80152744u) > 0) {
+            if (LD(g_num_cars) > 0) {
                 s0 = 0x8014A250u;
                 do {
                     rom_race_car_reset(0, (s32)LH(s0 + 0x7C6));
                     s1++;
                     s0 += 0x808;
-                } while (s1 < LB(0x80152744u));
+                } while (s1 < LD(g_num_cars));
             }
             CALL0(0x800F0100u, "race_hud_and_hint_update");
             SB(0x801146F4u, 0);
@@ -139,7 +139,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
         ST(game_car, 6, nav_seg_len, 90.0f);
         if ((v0 & 8) == 0)
             post_status(1);
-        if (LB(0x80114650u) != 0) {
+        if (LD(g_no_hud) != 0) {
             SW(0x80156990u, 0);
             SW(0x80156CE0u, 0);
             SW(0x801613ACu, 0);
@@ -151,7 +151,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
             SH(0x80140618u, 0);
             SW(0x801406B8u, 0x8011EA18u);
             CALL0(0x800A5488u, "hud_obj_pool_init");
-        } else if ((FLAGS() & 8) == 0) {
+        } else if ((LD(g_gstate) & 8) == 0) {
             CALL0(0x800A5BB8u, "race_load_slots_reset");
         }
         CALL0(0x800EC914u, "munge_gLink_data");
@@ -159,18 +159,18 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
         CALL0(0x800F7EB0u, "race_lap_state_reset");
     }
     /* countdown start */
-    if (LB(0x801427A0u) < 0x13)
-        SB(0x801427A0u, LB(0x8014978Cu));
-    if ((FLAGS() & 8) == 0) {
+    if (LD(old_trans, 4, unlocked) < 0x13)
+        SB(0x801427A0u, LD(g_track_index));
+    if ((LD(g_gstate) & 8) == 0) {
         ST(game_car, 6, nav_seg_len, 90.0f);
         CALL0(0x800A5A40u, "viewport_fullscreen_set");
         if ((s32)LW(0x8014A110u) == 2) SH(0x80151AD0u, 1);
-        else SH(0x80151AD0u, LH(0x8014A108u));
-        pp_call_v(0x800A6BE4u, "i", "split_views_setup_2p_narrow", 1, pp_ai((u32)(s32)LH(0x80151AD0u)));
+        else SH(0x80151AD0u, LD(g_num_humans));
+        pp_call_v(0x800A6BE4u, "i", "split_views_setup_2p_narrow", 1, pp_ai((u32)(s32)LD(g_nplayers)));
     }
     {
-        s32 a0 = LB(0x8014978Cu);
-        if (LB(0x80114650u) != 0) {
+        s32 a0 = LD(g_track_index);
+        if (LD(g_no_hud) != 0) {
             SB(0x80143A10u, 0);
             pp_call_v(0x800BB9B0u, "iii", "func_800BB9B0", 3, pp_ai((u32)a0), pp_ai(0), pp_ai(1));
         } else if (rom_race_load_venue(a0, 1, 0) == 0) {
@@ -180,20 +180,20 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
     CALL0(0x800BDAA8u, "tex_anim_init");
     SB(0x80114650u, 0);
     s1 = 0;
-    if (LH(0x80151AD0u) > 0) {
+    if (LD(g_nplayers) > 0) {
         s0 = 0x80150B94u;
         do {
-            u32 c = 0x80114658u + (u32)(s32)LB(0x801427A0u) * 3u;
+            u32 c = 0x80114658u + (u32)(s32)LD(old_trans, 4, unlocked) * 3u;
             view_fog_set(1000, 999, LBU(c), LBU(c + 1), LBU(c + 2), 0xFF, s1);
             view_fog_update(s1, s0);
             s1++;
             s0 += 0x98;
-        } while (s1 < LH(0x80151AD0u));
+        } while (s1 < LD(g_nplayers));
     }
-    if ((FLAGS() & 8) == 0)
+    if ((LD(g_gstate) & 8) == 0)
         post_status(7);
     SB(0x80152718u, 0);
-    SB(0x80152014u, LH(0x80152734u));
+    SB(0x80152014u, LD(total_laps));
     CALL0(0x800EC2F8u, "world_physics_tick");
     {
         u32 p;
@@ -210,15 +210,15 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
     }
     s1 = 0;
     {
-        s32 n = LB(0x80152744u);
+        s32 n = LD(g_num_cars);
         if (n > 0) {
             s0 = 0x8014A250u;
             do {
                 s32 v0 = LH(s0 + 0x7C6);
-                u32 st = LBU(0x80153E8Fu + (u32)v0 * 8u);
+                u32 st = LD(slots, v0, kind);
                 if (st == 0 || st == 6) {
                     rom_race_car_reset(0, v0);
-                    n = LB(0x80152744u);
+                    n = LD(g_num_cars);
                 }
                 s1++;
                 s0 += 0x808;
@@ -231,7 +231,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
     if (arg0 != 0)
         CALL0(0x800F0100u, "race_hud_and_hint_update");
     {
-        s32 v1 = LH(0x8014A108u);
+        s32 v1 = LD(g_num_humans);
         s0 = 0x8014A118u;
         if (v1 > 0) {
             u32 rv = 0x80152818u;
@@ -242,7 +242,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
                 pp_st_f32(rv + 0x3AC, 0.0f);
                 if ((s32)LW(0x8014A110u) == 6) {
                     pp_call_v(0x8038CA24u, "i", "ovl_8038CA24", 1, pp_ai((u32)(s32)(s16)s1));
-                    v1 = LH(0x8014A108u);
+                    v1 = LD(g_num_humans);
                 }
                 SB(0x80114654u, 0);
                 s1++;
@@ -251,7 +251,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
             } while (s1 < v1);
         }
     }
-    if ((FLAGS() & 8) == 0)
+    if ((LD(g_gstate) & 8) == 0)
         CALL0(0x800B6138u, "controller_and_player_input_clear");
     CALL0(0x800D6530u, "snd_listeners_init");
     {
@@ -273,9 +273,9 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
             SW(0x80152738u, 0);
         }
     }
-    if ((FLAGS() & 8) == 0)
+    if ((LD(g_gstate) & 8) == 0)
         SB(0x8011EAE4u, 1);
-    SB(0x80151AD8u, LH(0x801164AAu));
+    SB(0x80151AD8u, LD(g_cheats.track_orientation_value));
     SB(0x801146F4u, 0);
     return 1;
 }

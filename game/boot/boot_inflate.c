@@ -34,6 +34,7 @@
  */
 #include "boot.h"
 #include "rom_calls.h"
+#include "state.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -65,10 +66,10 @@
 /* the inlined NEXTBYTE pair of every NEEDBITS: two input bytes while the input lasts, else the refill */
 static u32 bi_word(void)
 {
-    u32 p = pp_ld_u32(G_INPTR);
-    if (p < pp_ld_u32(G_INEND)) {
-        pp_st_u32(G_INPTR, p + 2);
-        p = pp_ld_u32(G_INPTR);
+    u32 p = LD(inptr);
+    if (p < LD(inend)) {
+        ST(inptr, p + 2);
+        p = LD(inptr);
         return (u32)pp_ld_u8(p - 1) << 8 | pp_ld_u8(p - 2);
     }
     return inflate_refill();
@@ -90,16 +91,16 @@ static void bi_need(u32 *b, u32 *k, u32 n)
 /* 0x80004D50 */
 void bi_huft_pool_init(u32 base, u32 size)
 {
-    pp_st_u32(G_POOL, base);
-    pp_st_u32(G_PSIZE, size);
-    pp_st_u32(G_USED, 0);
+    ST(pool_0354C4, base);
+    ST(psize, size);
+    ST(g_used, 0);
 }
 
 /* 0x80004D6C */
 u32 bi_huft_alloc(u32 n)
 {
-    pp_st_u32(G_USED, pp_ld_u32(G_USED) + n);
-    return pp_ld_u32(G_USED) - n + pp_ld_u32(G_POOL);
+    ST(g_used, LD(g_used) + n);
+    return LD(g_used) - n + LD(pool_0354C4);
 }
 
 /* 0x80004D98 huft_build(b, n, s, d, e, t, m): frame 0x170; c[17] sp+0x128, x[17] sp+0x70, u[16] sp+0xBC,
@@ -259,10 +260,10 @@ s32 bi_inflate_codes(u32 tl, u32 td, u32 bl, u32 bd)
     pp_st_u32(fp + 0x64, td);
     pp_st_u32(fp + 0x68, bl);
     pp_st_u32(fp + 0x6C, bd);
-    pp_st_u32(fp + 0x44, pp_ld_u16(T_MASK + bd * 2));
-    pp_st_u32(fp + 0x48, pp_ld_u16(T_MASK + bl * 2));
-    b = pp_ld_u32(G_BITBUF);
-    k = pp_ld_u32(G_BITCNT);
+    pp_st_u32(fp + 0x44, LD(t_mask, bd, mask));
+    pp_st_u32(fp + 0x48, LD(t_mask, bl, mask));
+    b = LD(bitbuf);
+    k = LD(bitcnt);
     for (;;) {
         NEEDBITS(bl)
         tp = (b & pp_ld_u32(fp + 0x48)) * 8 + tl;
@@ -273,23 +274,23 @@ s32 bi_inflate_codes(u32 tl, u32 td, u32 bl, u32 bd)
             k -= pp_ld_u8(tp + 1);
             e -= 16;
             NEEDBITS(e)
-            tp = (pp_ld_u16(T_MASK + e * 2) & b) * 8 + pp_ld_u32(tp + 4);
+            tp = (LD(t_mask, e, mask) & b) * 8 + pp_ld_u32(tp + 4);
             e = pp_ld_u8(tp);
         }
         b = SR(b, pp_ld_u8(tp + 1));
         k -= pp_ld_u8(tp + 1);
         if (e == 16) {
-            pp_st_u8(pp_ld_u32(G_OUTPTR), (u8)pp_ld_u16(tp + 4));
-            pp_st_u32(G_OUTPTR, pp_ld_u32(G_OUTPTR) + 1);
+            pp_st_u8(LD(outptr), (u8)pp_ld_u16(tp + 4));
+            ST(outptr, LD(outptr) + 1);
             continue;
         }
         if (e == 15) {
-            pp_st_u32(G_BITBUF, b);
-            pp_st_u32(G_BITCNT, k);
+            ST(bitbuf, b);
+            ST(bitcnt, k);
             return 0;
         }
         NEEDBITS(e)
-        n = (pp_ld_u16(T_MASK + e * 2) & b) + pp_ld_u16(tp + 4);
+        n = (LD(t_mask, e, mask) & b) + pp_ld_u16(tp + 4);
         k -= e;
         b = SR(b, e);
         NEEDBITS(bd)
@@ -301,23 +302,23 @@ s32 bi_inflate_codes(u32 tl, u32 td, u32 bl, u32 bd)
             k -= pp_ld_u8(tp + 1);
             e -= 16;
             NEEDBITS(e)
-            tp = (pp_ld_u16(T_MASK + e * 2) & b) * 8 + pp_ld_u32(tp + 4);
+            tp = (LD(t_mask, e, mask) & b) * 8 + pp_ld_u32(tp + 4);
             e = pp_ld_u8(tp);
         }
         b = SR(b, pp_ld_u8(tp + 1));
         k -= pp_ld_u8(tp + 1);
         NEEDBITS(e)
-        dd = -pp_ld_u16(tp + 4) - (s32)(pp_ld_u16(T_MASK + e * 2) & b);
+        dd = -pp_ld_u16(tp + 4) - (s32)(LD(t_mask, e, mask) & b);
         k -= e;
         b = SR(b, e);
         if (dd < -8) {
-            rom_memcpy(pp_ld_u32(G_OUTPTR), pp_ld_u32(G_OUTPTR) + (u32)dd, n);
-            pp_st_u32(G_OUTPTR, pp_ld_u32(G_OUTPTR) + n);
+            rom_memcpy(LD(outptr), LD(outptr) + (u32)dd, n);
+            ST(outptr, LD(outptr) + n);
         } else {
             while (n--) {
-                u32 o = pp_ld_u32(G_OUTPTR);
+                u32 o = LD(outptr);
                 pp_st_u8(o, pp_ld_u8(o + (u32)dd));
-                pp_st_u32(G_OUTPTR, pp_ld_u32(G_OUTPTR) + 1);
+                ST(outptr, LD(outptr) + 1);
             }
         }
     }
@@ -327,7 +328,7 @@ s32 bi_inflate_codes(u32 tl, u32 td, u32 bl, u32 bd)
 s32 bi_inflate_stored(void)
 {
     PP_FRAME_ROM(fp, 0x30);
-    u32 k = pp_ld_u32(G_BITCNT), b = pp_ld_u32(G_BITBUF), n;
+    u32 k = LD(bitcnt), b = LD(bitbuf), n;
     (void)fp;
     n = k & 7;
     k -= n;
@@ -342,13 +343,13 @@ s32 bi_inflate_stored(void)
     k -= 16;
     while (n--) {
         NEEDBITS(8)
-        pp_st_u8(pp_ld_u32(G_OUTPTR), (u8)b);
+        pp_st_u8(LD(outptr), (u8)b);
         b >>= 8;
-        pp_st_u32(G_OUTPTR, pp_ld_u32(G_OUTPTR) + 1);
+        ST(outptr, LD(outptr) + 1);
         k -= 8;
     }
-    pp_st_u32(G_BITBUF, b);
-    pp_st_u32(G_BITCNT, k);
+    ST(bitbuf, b);
+    ST(bitcnt, k);
     return 0;
 }
 
@@ -367,7 +368,7 @@ s32 bi_inflate_fixed(void)
     pp_st_u32(fp + 0x38, 7);
     r = huft_build(pp_ld_u32(fp + 0x30), 288, 257, T_CPLENS, T_CPLEXT, fp + 0x40, fp + 0x38);
     if (r != 0) {
-        pp_st_u32(G_USED, 0);
+        ST(g_used, 0);
         return r;
     }
     l = pp_ld_u32(fp + 0x30);
@@ -375,12 +376,12 @@ s32 bi_inflate_fixed(void)
     pp_st_u32(fp + 0x34, 5);
     r = huft_build(pp_ld_u32(fp + 0x30), 30, 0, T_CPDIST, T_CPDEXT, fp + 0x3C, fp + 0x34);
     if (r > 1) {
-        pp_st_u32(G_USED, 0);
+        ST(g_used, 0);
         return r;
     }
     r = inflate_codes(pp_ld_u32(fp + 0x40), pp_ld_u32(fp + 0x3C), pp_ld_u32(fp + 0x38), pp_ld_u32(fp + 0x34));
     if (r != 0) return r < 0 ? r : 1;
-    pp_st_u32(G_USED, 0);
+    ST(g_used, 0);
     return 0;
 }
 
@@ -392,8 +393,8 @@ s32 bi_inflate_dynamic(void)
     u32 ll, b, k, nb, j, i, l, n, td, bt;
     s32 r;
     ll = huft_alloc(0x4F0);
-    k = pp_ld_u32(G_BITCNT);
-    b = pp_ld_u32(G_BITBUF);
+    k = LD(bitcnt);
+    b = LD(bitbuf);
     NEEDBITS(5)
     k -= 5;
     pp_st_u32(fp + 0x6C, (b & 0x1F) + 257);
@@ -429,12 +430,12 @@ s32 bi_inflate_dynamic(void)
     pp_st_u32(fp + 0x78, 7);
     r = huft_build(ll, 19, 19, 0, 0, fp + 0x80, fp + 0x78);
     if (r != 0) {
-        pp_st_u32(G_USED, 0);
+        ST(g_used, 0);
         return r;
     }
     n = pp_ld_u32(fp + 0x6C) + pp_ld_u32(fp + 0x68);
     pp_st_u32(fp + 0x84, n);
-    pp_st_u32(fp + 0x88, pp_ld_u16(T_MASK + pp_ld_u32(fp + 0x78) * 2));
+    pp_st_u32(fp + 0x88, LD(t_mask, pp_ld_u32(fp + 0x78), mask));
     l = 0;
     i = 0;
     if (n != 0) {
@@ -485,24 +486,24 @@ s32 bi_inflate_dynamic(void)
             }
         } while (i < pp_ld_u32(fp + 0x84));
     }
-    pp_st_u32(G_USED, 0x4F0);
-    pp_st_u32(G_BITBUF, b);
-    pp_st_u32(G_BITCNT, k);
-    pp_st_u32(fp + 0x78, pp_ld_u32(T_LBITS));
+    ST(g_used, 0x4F0);
+    ST(bitbuf, b);
+    ST(bitcnt, k);
+    pp_st_u32(fp + 0x78, LD(t_lbits));
     r = huft_build(ll, pp_ld_u32(fp + 0x6C), 257, T_CPLENS, T_CPLEXT, fp + 0x80, fp + 0x78);
     if (r != 0) {
-        pp_st_u32(G_USED, 0);
+        ST(g_used, 0);
         return r;
     }
-    pp_st_u32(fp + 0x74, pp_ld_u32(T_DBITS));
+    pp_st_u32(fp + 0x74, LD(t_dbits));
     r = huft_build(pp_ld_u32(fp + 0x6C) * 4 + ll, pp_ld_u32(fp + 0x68), 0, T_CPDIST, T_CPDEXT, fp + 0x7C, fp + 0x74);
     if (r != 0) {
-        pp_st_u32(G_USED, 0);
+        ST(g_used, 0);
         return r;
     }
     r = inflate_codes(pp_ld_u32(fp + 0x80), pp_ld_u32(fp + 0x7C), pp_ld_u32(fp + 0x78), pp_ld_u32(fp + 0x74));
     if (r != 0) return r < 0 ? r : 1;
-    pp_st_u32(G_USED, 0);
+    ST(g_used, 0);
     return 0;
 }
 
@@ -510,7 +511,7 @@ s32 bi_inflate_dynamic(void)
 s32 bi_inflate_block(u32 ep)
 {
     PP_FRAME_ROM(fp, 0x28);
-    u32 k = pp_ld_u32(G_BITCNT), b = pp_ld_u32(G_BITBUF), t;
+    u32 k = LD(bitcnt), b = LD(bitbuf), t;
     pp_st_u32(fp + 0x28, ep);
     NEEDBITS(1)
     k -= 1;
@@ -519,8 +520,8 @@ s32 bi_inflate_block(u32 ep)
     NEEDBITS(2)
     t = b & 3;
     b >>= 2;
-    pp_st_u32(G_BITBUF, b);
-    pp_st_u32(G_BITCNT, k - 2);
+    ST(bitbuf, b);
+    ST(bitcnt, k - 2);
     if (t == 2) return inflate_dynamic();
     if (t == 0) return inflate_stored();
     if (t == 1) return inflate_fixed();
@@ -531,8 +532,8 @@ s32 bi_inflate_block(u32 ep)
 s32 bi_inflate_loop(void)
 {
     PP_FRAME_ROM(fp, 0x28);
-    pp_st_u32(G_BITCNT, 0);
-    pp_st_u32(G_BITBUF, 0);
+    ST(bitcnt, 0);
+    ST(bitbuf, 0);
     do {
         if (inflate_block(fp + 0x24) != 0) return 1;
     } while (pp_ld_u32(fp + 0x24) == 0);
@@ -546,22 +547,22 @@ u32 bi_inflate_refill(void)
     u32 fill, p;
     while (rom_osRecvMesg(G_MQ, fp + 0x3C, 0) == -1) {
     }
-    if (pp_ld_u32(G_TOGGLE) != 0) {
+    if (LD(g_toggle) != 0) {
         pp_st_u32(G_INPTR, BUF_A);
         fill = BUF_B;
-        pp_st_u32(G_TOGGLE, 0);
+        ST(g_toggle, 0);
     } else {
-        pp_st_u32(G_TOGGLE, 1);
+        ST(g_toggle, 1);
         pp_st_u32(G_INPTR, BUF_B);
         fill = BUF_A;
     }
-    p = pp_ld_u32(G_INPTR);
-    pp_st_u32(G_INEND, p + 0x1000);
-    pp_st_u32(G_SRC, pp_ld_u32(G_SRC) + 0x1000);
+    p = LD(inptr);
+    ST(inend, p + 0x1000);
+    ST(st_src, LD(st_src) + 0x1000);
     rom_osInvalDCache(p, 0x1000);
-    rom_osPiStartDma(G_PIMB, 0, 0, pp_ld_u32(G_SRC), fill, 0x1000, G_MQ);
-    pp_st_u32(G_INPTR, pp_ld_u32(G_INPTR) + 2);
-    p = pp_ld_u32(G_INPTR);
+    rom_osPiStartDma(G_PIMB, 0, 0, LD(st_src), fill, 0x1000, G_MQ);
+    ST(inptr, LD(inptr) + 2);
+    p = LD(inptr);
     return (u32)pp_ld_u8(p - 1) << 8 | pp_ld_u8(p - 2);
 }
 
@@ -572,15 +573,15 @@ u32 bi_inflate_ram(u32 src, u32 len, u32 dst)
     PP_FRAME_ROM(fp, 0x20);
     u32 h;
     pp_st_u32(fp + 0x28, dst);
-    pp_st_u32(G_OUTPTR, dst);
-    pp_st_u32(G_INPTR, src);
-    pp_st_u32(G_INEND, pp_ld_u32(G_INPTR) + len);
+    ST(outptr, dst);
+    ST(inptr, src);
+    ST(inend, LD(inptr) + len);
     h = heap_alloc_top(0, 0x2EE0);
     pp_st_u32(fp + 0x1C, h);
     huft_pool_init(h, 0x2EE0);
     inflate_loop();
     heap_free_locked(pp_ld_u32(fp + 0x1C));
-    return pp_ld_u32(G_OUTPTR) - pp_ld_u32(fp + 0x28);
+    return LD(outptr) - pp_ld_u32(fp + 0x28);
 }
 
 /* ---- dispatch entries (installed by boot_install() through boot_adapters.c, and by hand_boot_register()) ---- */

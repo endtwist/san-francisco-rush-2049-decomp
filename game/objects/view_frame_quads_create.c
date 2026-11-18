@@ -32,7 +32,7 @@ void pp_view_frame_quads_create(void)
         for (i = 0; i < 4; i++)
             {
                 pp_copy(_fp + 52, 0x8011464Cu, 4u);
-                pp_st_u32(0x80114638u, MBOX_FindTexture_Err(0x801202E8u, _fp + 48, 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 1));
+                pp_st_u32(0x80114638u, MBOX_FindTexture_Err(0x801202E8u, _fp + 48, 0, (s8)(LD(g_lang) - 1), 1));
                 scale = (f32)pp_ld_s32(0x801391E4u);
                 right = pp_ld_f32(0x80114264u + (u32)(LD(g_nplayers) - 1) * 224u + 0 /*.slot*/ + (u32)i * 56u + 0 /*.rect*/ + 1 * 4u) * scale;
                 bottom = pp_ld_f32(0x80114264u + (u32)(LD(g_nplayers) - 1) * 224u + 0 /*.slot*/ + (u32)i * 56u + 0 /*.rect*/ + 3 * 4u) * scale;
@@ -50,7 +50,7 @@ void pp_view_frame_quads_create(void)
                 pp_st_f32(_fp + 0 + 9 * 4u, right);
                 pp_st_f32(_fp + 0 + 10 * 4u, top);
                 pp_st_f32(_fp + 0 + 11 * 4u, scale);
-                pp_st_u32(0x80114628u + (u32)i * 4u, prim_alloc(4, _fp + 0, pp_ld_u16(_fp + 48), _fp + 52, pp_ld_u32(0x801145D4u + (u32)pp_ld_s16(0x80151AD0u) * 16u + (u32)i * 4u) | 4624, 1));
+                pp_st_u32(0x80114628u + (u32)i * 4u, prim_alloc(4, _fp + 0, pp_ld_u16(_fp + 48), _fp + 52, pp_ld_u32(0x801145D4u + (u32)LD(g_nplayers) * 16u + (u32)i * 4u) | 4624, 1));
                 ({ u32 _t1 = pp_ld_u32(0x80114628u + (u32)i * 4u) + 2 /*.flags*/; pp_st_u16(_t1, (u16)(pp_ld_u16(_t1) & 32767)); });
                 if (pp_ld_s32(0x8011463Cu + (u32)(LD(g_nplayers) - 1) * 4u) == 1)
                     {

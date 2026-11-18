@@ -36,7 +36,7 @@ void pp_model_node_tree_create(u32 node, s16 parent)
                 if (!venue_object_spawn_node(current, parent, 0, 1, -1, 1, 0))
                     {
                         result = parent;
-                        model = res_record_find_by_name(current, 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 1);
+                        model = res_record_find_by_name(current, 0, (s8)(LD(g_lang) - 1), 1);
                         if (LD(g_gstate) & 8)
                             result = (s16)scene_node_create(model, current + 16 /*Node104.transform*/, (s16)result, pp_node_flags(current) | 3584);
                         else

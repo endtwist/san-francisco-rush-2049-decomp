@@ -58,7 +58,7 @@ void pp_stunt_stats_add(void)
                         for (j = 0; j < 10; j++)
                             pp_st_u32(stats + 20 /*.counters*/ + (u32)j * 4u, pp_ld_u32(stats + 20 /*.counters*/ + (u32)j * 4u) + (u32)pp_ld_s16(live + 72 /*.counters*/ + (u32)j * 2u));
                     }
-                profile_stats_commit(pp_ld_u32(record + 72 /*Player76.handle*/), (u8)pp_ld_s8(0x8014978Cu));
+                profile_stats_commit(pp_ld_u32(record + 72 /*Player76.handle*/), (u8)LD(g_track_index));
             }
     }
 }

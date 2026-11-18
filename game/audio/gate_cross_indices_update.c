@@ -140,7 +140,7 @@ void pp_gate_cross_indices_update(s16 mode)
                     {
                         next = k + 1;
                     }
-                pp_st_f32(0x80151CE8u + (u32)k * 80u + 88 /*.len*/, rom_race_road_length((s32)pp_ld_s16(0x80151CE8u + (u32)k * 80u + 46 /*.idx*/ + 0 * 2u), (s32)pp_ld_s16(0x80151CE8u + (u32)next * 80u + 46 /*.idx*/ + 0 * 2u)));
+                pp_st_f32(0x80151CE8u + (u32)k * 80u + 88 /*.len*/, rom_race_road_length((s32)LD(checkpoints, k, node), (s32)LD(checkpoints, next, node)));
                 if (k > 0 && k == LD(cp_hdr.finish_checkpoint))
                     {
                         done = 1;

@@ -24,7 +24,7 @@
 #include "state.h"
 #include "rom_calls.h"
 
-#define BLOCK() (pp_ld_u32(0x800382D0u) + (u32)pp_ld_u16(pp_ld_u32(0x800382D4u)) * 0xA10u)
+#define BLOCK() (LD(g_hw.sfd_current) + (u32)pp_ld_u16(LD(g_hw.sfd_used_ptr)) * 0xA10u)
 
 static void dma_pieces(u32 fp, u32 dst, u32 a1, u32 a2, u32 a3, u32 v1, u32 t4, u32 t5)
 {
@@ -55,7 +55,7 @@ void pp_hw_voice_build_sfd(u32 a0, u32 a1, u32 a2)
         u32 na = LD(g_hw.cmd_cursor) + 0x50;
         ST(g_hw.cmd_cursor, na);
         pp_st_u32(fp + 0x40, v1);
-        pp_st_u32(0x80038034u, dcache_create_dirty_range(pp_ld_u32(0x80038034u), na));
+        pp_st_u32(0x80038034u, dcache_create_dirty_range(LD(g_hw.cmd_cursor_aligned), na));
     }
     n = ((pp_ld_u16(s0 + 4) * 192u + 0xFFFu) >> 12) + 6;
     pp_st_u32(fp + 0x74, n);

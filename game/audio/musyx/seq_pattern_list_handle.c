@@ -59,7 +59,7 @@ u8 pp_seq_pattern_list_handle(void)
                                         if (first_loop)
                                             {
                                                 first_loop = 0;
-                                                seq_tempo_track_restart(pp_ld_u32(pp_ld_u32(pp_ld_u32(0x8004BE80u) + 268 /*Context.sequence*/) + 20 /*SequenceHeader.loop_time*/));
+                                                seq_tempo_track_restart(pp_ld_u32(pp_ld_u32(LD(st_seq.current_context) + 268 /*Context.sequence*/) + 20 /*SequenceHeader.loop_time*/));
                                                 ({ u32 _t1 = LD(st_seq.current_context) + 4038 /*Context.loop_count*/; u16 _o = pp_ld_u16(_t1); u16 _n = (u16)(_o + 1); pp_st_u16(_t1, _n); _o; });
                                             }
                                         break;
@@ -98,11 +98,11 @@ u8 pp_seq_pattern_list_handle(void)
                                         pp_st_u8(LD(st_seq.current_context) + 1384 /*Context.playback*/ + (u32)i * 40u + 39 /*Playback.index*/, (u8)i);
                                         if (pp_ld_u8(event + 4 /*SequenceEvent.program*/) != 255)
                                             {
-                                                seq_program_change(pp_ld_u32(0x8004BE80u), pp_ld_u8(event + 4 /*SequenceEvent.program*/), pp_ld_u8(pp_ld_u32(0x8004BE80u) + 1384 /*Context.playback*/ + (u32)i * 40u + 36 /*Playback.channel*/));
+                                                seq_program_change(LD(st_seq.current_context), pp_ld_u8(event + 4 /*SequenceEvent.program*/), pp_ld_u8(LD(st_seq.current_context) + 1384 /*Context.playback*/ + (u32)i * 40u + 36 /*Playback.channel*/));
                                             }
                                         if (pp_ld_u8(event + 5 /*SequenceEvent.controller*/) != 255)
                                             {
-                                                seq_channel_volume_set(pp_ld_u8(event + 5 /*SequenceEvent.controller*/), pp_ld_u8(pp_ld_u32(0x8004BE80u) + 1384 /*Context.playback*/ + (u32)i * 40u + 36 /*Playback.channel*/));
+                                                seq_channel_volume_set(pp_ld_u8(event + 5 /*SequenceEvent.controller*/), pp_ld_u8(LD(st_seq.current_context) + 1384 /*Context.playback*/ + (u32)i * 40u + 36 /*Playback.channel*/));
                                             }
                                         ({ u32 _t2 = LD(st_seq.current_context) + 296 /*Context.tracks*/ + (u32)i * 16u + 4 /*Track.cursor*/; u32 _o = pp_ld_u32(_t2); u32 _n = _o + 12; pp_st_u32(_t2, _n); _o; });
                                         break;

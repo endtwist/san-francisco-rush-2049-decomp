@@ -14,6 +14,7 @@
  * ROM: 0x800E4300 (540 bytes)
  */
 #include "ai/ai.h"
+#include "state.h"
 
 #define AI_ROWS   0x80151CE8u
 #define AI_PATHS  0x8012E5E8u
@@ -31,7 +32,7 @@ s32 ai_path_nearest(u32 pos, u32 a_prev, u32 a_pt, u32 a_row, u32 a_cur)
     u32 ent = AI_ROWS + (u32)(s32)row * 80u;
     s16 d = (s16)(LDH(ent + 48 + 2 * (u32)(s32)cur) - LDH(ent + 48 + 2 * (u32)(s32)prev));
     s16 diff;
-    if (row + 1 == LDH(AI_ROWS + 8))
+    if (row + 1 == LD(cp_hdr.count))
         diff = (s16)((LDUH(AI_PATHS + 8 * (u32)(s32)cur) - LDUH(AI_PATHS + 8 * (u32)(s32)prev)) - d);
     else
         diff = (s16)((LDH(ent + 80 + 48 + 2 * (u32)(s32)cur) - LDH(ent + 80 + 48 + 2 * (u32)(s32)prev)) - d);
@@ -47,7 +48,7 @@ s32 ai_path_nearest(u32 pos, u32 a_prev, u32 a_pt, u32 a_row, u32 a_cur)
     s32 k = 0;
     if (win > 0) {
         for (;;) {
-            u32 p = LDUW(AI_PATHS + 8 * (u32)(s32)cur + 4) + (u32)i * 8u;
+            u32 p = LD(routes, cur, points) + (u32)i * 8u;
             f32 dx = (f32)(LDH(p + 0) - LDH(pos + 0));
             f32 dy = (f32)(LDH(p + 2) - LDH(pos + 2));
             f32 dz = (f32)(LDH(p + 4) - LDH(pos + 4));
@@ -57,7 +58,7 @@ s32 ai_path_nearest(u32 pos, u32 a_prev, u32 a_pt, u32 a_row, u32 a_cur)
                 best = (s16)i;
             }
             if (i == LDUH(AI_PATHS + 8 * (u32)(s32)cur) - 1)
-                i = LDH(AI_ROWS + (u32)(s32)LDH(AI_ROWS + 2) * 80u + 48 + 2 * (u32)(s32)cur);
+                i = LD(checkpoints, LD(cp_hdr.loop_checkpoint), first_point, cur);
             else
                 i++;
             if (++k == win)

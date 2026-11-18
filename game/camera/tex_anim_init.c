@@ -37,7 +37,7 @@ void pp_tex_anim_init(void)
             {
                 pp_st_f32(row + 12 /*Row20.time*/, 0.0333333f);
                 if (pp_ld_s8(row + 9 /*Row20.kind*/) >= 9)
-                    pp_st_u32(row + 16 /*Row20.data*/, pp_ld_u32((u32)MBOX_FindTexture_Err(pp_ld_u32(row + 0 /*Row20.name*/), _fp + 0, 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 1) + 24 /*Resource32.data*/));
+                    pp_st_u32(row + 16 /*Row20.data*/, pp_ld_u32((u32)MBOX_FindTexture_Err(pp_ld_u32(row + 0 /*Row20.name*/), _fp + 0, 0, (s8)(LD(g_lang) - 1), 1) + 24 /*Resource32.data*/));
                 else
                     {
                         resource = pp_call_i(0x800B0F68u, "iiiii", "res_palette_find", 5, pp_ai(pp_ld_u32(row + 0 /*Row20.name*/)), pp_ai(_fp + 0), pp_ai(0), pp_ai((u32)(s8)(LD(g_lang) - 1)), pp_ai(1));
@@ -58,12 +58,12 @@ second:
                     {
                         if (pp_ld_s8(0x80156994u) || LD(g_track_index) >= 6)
                             {
-                                pp_st_u32(pp_ld_u32(sequence + 16 /*Sequence20.items*/) + (u32)i * 12u + 4 /*Item12.resource*/, MBOX_FindTexture_Err(pp_ld_u32(pp_ld_u32(sequence + 16 /*Sequence20.items*/) + (u32)i * 12u + 0 /*Item12.name*/), _fp + 0, 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 1));
+                                pp_st_u32(pp_ld_u32(sequence + 16 /*Sequence20.items*/) + (u32)i * 12u + 4 /*Item12.resource*/, MBOX_FindTexture_Err(pp_ld_u32(pp_ld_u32(sequence + 16 /*Sequence20.items*/) + (u32)i * 12u + 0 /*Item12.name*/), _fp + 0, 0, (s8)(LD(g_lang) - 1), 1));
                             }
                         else
                             if (!pp_ld_s8(0x80156994u) && LD(g_track_index) >= 0 && LD(g_track_index) < 6 && pp_ld_u32(sequence + 16 /*Sequence20.items*/) != 0x8011905Cu)
                                 {
-                                    pp_st_u32(pp_ld_u32(sequence + 16 /*Sequence20.items*/) + (u32)i * 12u + 4 /*Item12.resource*/, MBOX_FindTexture_Err(pp_ld_u32(pp_ld_u32(sequence + 16 /*Sequence20.items*/) + (u32)i * 12u + 0 /*Item12.name*/), _fp + 0, 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 1));
+                                    pp_st_u32(pp_ld_u32(sequence + 16 /*Sequence20.items*/) + (u32)i * 12u + 4 /*Item12.resource*/, MBOX_FindTexture_Err(pp_ld_u32(pp_ld_u32(sequence + 16 /*Sequence20.items*/) + (u32)i * 12u + 0 /*Item12.name*/), _fp + 0, 0, (s8)(LD(g_lang) - 1), 1));
                                 }
                             else
                                 continue;

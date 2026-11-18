@@ -31,14 +31,14 @@ static u32 w2_f2u(f32 f)
     s32 r = (s32)f;
     return r < 0 ? 0xFFFFFFFFu : (u32)r;
 }
-static u32 strtab(u32 off) { return pp_ld_u32(pp_ld_u32(STRTAB) + off); }
+static u32 strtab(u32 off) { return pp_ld_u32(LD(g_lang_strs) + off); }
 
 s32 pp_hud_finish_panel_anim(s32 arg0)
 {
     PP_FRAME(fp, 0x190);
     (void)arg0;
     u32 s7 = fp + 0x104;
-    s32 n = pp_ld_s16(NPLAYERS);
+    s32 n = LD(g_nplayers);
     s32 finished = 0, team = 0;
     if (n > 0) {
         u32 end = PREC + (u32)n * 0x808u;
@@ -60,7 +60,7 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
     text_font_set(10);
     rom_osSendMesg(0x801461D0u, 0, 0);
 
-    n = pp_ld_s16(NPLAYERS);
+    n = LD(g_nplayers);
     if (n >= 2 && finished == n && (LD(elimination_rule) == 0 || team != 0)) {
         if (pp_ld_u32(0x80154360u) == 0) {
             s32 v = text_line_height();
@@ -69,8 +69,8 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
         }
         text_color_set(0x16);
         s32 me = pp_ld_s8(0x80143F54u);
-        s32 t6 = pp_ld_s16(PREC + (u32)me * 0x808u + 0x7C6);
-        if (pp_ld_s8(PREC + (u32)t6 * 0x808u + 0x7CC) == 1) {
+        s32 t6 = LD(cars, me, slot);
+        if (LD(cars, t6, kind) == 1) {
             pp_call_v(0x800B4360u, "ii", "text_sprintf", 2, pp_ai(s7), pp_ai(strtab(0x320)));
         } else {
             u32 lap = pp_ld_u32(0x80150B60u);
@@ -85,7 +85,7 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
     }
 
     text_color_set(1);
-    n = pp_ld_s16(NPLAYERS);
+    n = LD(g_nplayers);
     if (n > 0) {
         u32 r = PREC;
         s32 i = 0;
@@ -153,7 +153,7 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
                               pp_ai(fp + 0xC8), pp_ai(fp + 0xA8));
                 }
                 text_draw_wrapped((s32)(s16)x, (s32)(s16)y, 0xA0, 0x6E, -1, 0, s7);
-                n = pp_ld_s16(NPLAYERS);
+                n = LD(g_nplayers);
             }
 next:
             i++;

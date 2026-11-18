@@ -34,11 +34,11 @@ void pp_game_late_init(void)
         while (!pp_ld_s32(0x80000300u))
             {
             }
-        viewport_setup(pp_ld_s32(0x80000300u), vi_mode_index(), pp_ld_s32(0x8002AFC0u), pp_ld_s32(0x8002AFC4u));
+        viewport_setup(pp_ld_s32(0x80000300u), vi_mode_index(), LD(g_video.width), LD(g_video.height));
         pp_st_u32(0x8002EBB0u, heap_alloc(0, 140832));
-        heap_block_use_count_adjust(pp_ld_u32(0x8002EBB0u), 0);
+        heap_block_use_count_adjust(LD(g_gfx.dl_buffer), 0);
         pp_st_u32(0x80156CECu, heap_alloc_top(0, 140832));
-        heap_block_use_count_adjust(pp_ld_u32(0x80156CECu), 0);
+        heap_block_use_count_adjust(LD(taskrec, 2, framebuffer), 0);
         pp_st_u32(0x80157240u, heap_alloc_top(0, 140832));
         heap_block_use_count_adjust(pp_ld_u32(0x80157240u), 0);
         ST(g_gfx.dl_buffer, (LD(g_gfx.dl_buffer) + 32) & ~63u);

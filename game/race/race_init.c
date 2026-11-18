@@ -54,11 +54,11 @@ static void init_slot(s32 i)
     for (u32 j = 0; j < 0x3B8u; j++) pp_st_s8(rec + j, 0);
 
     pp_st_s16(car + 0x7CA, (s16)(pp_ld_u8(slot + 7) == 0));
-    pp_st_u32(car, pp_ld_u32(G_CAR_OBJ));
+    pp_st_u32(car, LD(car_obj));
     pp_st_s8(rec + 0x35E, 2);
     pp_st_s8(rec + 0x35C, -1);
     pp_st_s8(rec + 0x35D, pp_ld_s8(rec + 0x35E));
-    s32 grid = pp_ld_u8(slot + 7) == 6 ? 6 - i : i - pp_ld_s16(G_NHUMANS) + 1;
+    s32 grid = pp_ld_u8(slot + 7) == 6 ? 6 - i : i - LD(g_num_humans) + 1;
     pp_st_f32(rec + 0x100, (f32)-grid);
     pp_st_s8(car + 0x7EB, 1);
     pp_st_s8(car + 0x7EA, 1);
@@ -78,9 +78,9 @@ static void init_slot(s32 i)
     pp_st_s16(car + 0x7C8, (s16)((pp_ld_u8(slot + 6) & 0x80u) != 0));
     if (pp_ld_s16(car + 0x7C8) == 0) return;
 
-    s32 n = pp_ld_s8(G_NCARS);
+    s32 n = LD(g_num_cars);
     pp_st_s16(G_CARS + (u32)(n * 0x808) + 0x7C6, (s16)i);
-    pp_st_s8(G_NCARS, (s8)(n + 1));
+    ST(g_num_cars, (s8)(n + 1));
     pp_st_s8(rec + 0x35B, (s8)i);
     pp_st_s8(rec + 0xEE, (s8)pp_ld_u8(slot + 5));
     pp_st_s8(car + 0x7CC, (s8)(pp_ld_u8(slot + 7) < 6 ? 1 : 2));
@@ -110,7 +110,7 @@ static void init_slot(s32 i)
     }
     pp_st_s16(car + 0x7E2, 0);
     s32 nx = pp_ld_s16(car + 0x7E2) + 1;                 /* inlined 0x800B930C */
-    if (nx == pp_ld_s16(G_ROUTE + 8)) nx = pp_ld_s16(G_ROUTE + 2);
+    if (nx == LD(cp_hdr.count)) nx = LD(cp_hdr.loop_checkpoint);
     pp_st_s16(car + 0x7E4, (s16)nx);
     rom_race_record_init(car, rec);
     if (pp_ld_u32(rec + 0x380) == 0 && pp_ld_s16(car + 0x7CA) == 0) {
@@ -132,18 +132,18 @@ static void init_slot(s32 i)
 /* 0x800EC2F8 */
 void race_init(void)
 {
-    pp_st_s8(G_NCARS, 0);
+    ST(g_num_cars, 0);
     s32 i;
     for (i = 0; i < pp_ld_s16(G_NSLOTS); i++) init_slot(i);
     for (i = pp_ld_s16(G_NSLOTS); i < 6; i++) {
         u32 car = G_CARS + (u32)i * 0x808u;
-        pp_st_s16(car + 0x7CA, (s16)(pp_ld_u8(G_SLOTS + (u32)i * 8u + 7) == 0));
+        pp_st_s16(car + 0x7CA, (s16)(LD(slots, i, kind) == 0));
         pp_st_s8(car + 0x7CC, 0);
         pp_st_s16(car + 0x7C8, 0);
     }
-    if (pp_ld_u32(G_STATE) & 8u) {
-        pp_st_s8(G_CARS + 9, 0);
-        pp_st_s8(G_CARS + 10, 1);
+    if (LD(g_gstate) & 8u) {
+        ST(cars, 0, transmission_type, 0);
+        ST(cars, 0, flag, 1);
     }
     ST(g_final_lap, 0);
     pp_st_s16(0x80153E84u, LD(ai_count));

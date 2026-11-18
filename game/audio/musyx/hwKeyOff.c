@@ -26,7 +26,7 @@ void pp_hwKeyOff(s32 index)
                     }
                 else
                     {
-                        hw_env_release(pp_ld_u32(0x80038294u) + (u32)index * 104u);
+                        hw_env_release(LD(g_hw.voice_slots) + (u32)index * 104u);
                     }
             }
     }

@@ -25,13 +25,13 @@ s32 pp_hud_coin_icons_draw(s32 arg0)
     PP_FRAME(fp, 0x100);
     (void)arg0;
     text_depth_set(0.0f);
-    s32 n0 = pp_ld_s16(NPLAYERS);
+    s32 n0 = LD(g_nplayers);
     rom_osRecvMesg(0x801461D0u, 0, 1);
     text_font_set(n0 == 1 ? 10 : 12);
     rom_osSendMesg(0x801461D0u, 0, 0);
     ST(g_justify, 0);
     ST(justify_v, 1);
-    if (pp_ld_s16(NPLAYERS) > 0) {
+    if (LD(g_nplayers) > 0) {
         f32 f26 = LD(hud_icons.scale_default), f20 = LD(hud_icons.scale_mode_1_2);
         s32 p = 0;
         do {
@@ -56,7 +56,7 @@ s32 pp_hud_coin_icons_draw(s32 arg0)
                 mat3_rotate_y(pp_ld_f32(0x80116178u), s0p + 4);
                 {
                     u32 base = anchor_base();
-                    s32 n = pp_ld_s16(NPLAYERS);
+                    s32 n = LD(g_nplayers);
                     u32 a0 = (u32)(n << 5) + (u32)p * 8u + base;
                     pp_st_u16(fp + 0xFC, (u16)pp_ld_u32(a0 - 0x20));
                     pp_st_u16(fp + 0xFE, (u16)((u32)step_y(n) * (u32)k + pp_ld_u32(a0 - 0x1C)));
@@ -65,7 +65,7 @@ s32 pp_hud_coin_icons_draw(s32 arg0)
                 if (LD(g_options.coin_display) != 0 && LD(game_car, p, place_locked) != 1) {
                     scene_node_show((s32)pp_ld_s16(s0p), 0, pp_ld_u32(0x80114C48u + (u32)p * 4u));
                     u32 base = anchor_base();
-                    s32 n = pp_ld_s16(NPLAYERS);
+                    s32 n = LD(g_nplayers);
                     u32 a0 = (u32)(n << 5) + (u32)p * 8u + base;
                     s32 x = (s16)((n == 1 ? 12 : 8) + pp_ld_s32(a0 - 0x20));
                     s32 y = (s16)((u32)step_y(n) * (u32)k + pp_ld_u32(a0 - 0x1C));
@@ -83,7 +83,7 @@ s32 pp_hud_coin_icons_draw(s32 arg0)
                 }
             } while (k < 2);
             p = (s16)(p + 1);
-        } while (p < pp_ld_s16(NPLAYERS));
+        } while (p < LD(g_nplayers));
         ST(g_justify, 0);
     }
     ST(justify_v, 3);

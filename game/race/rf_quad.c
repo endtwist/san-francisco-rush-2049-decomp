@@ -40,13 +40,13 @@ void rf_car_quad(u32 task, u32 a1)
     int hide;
     if (on == 0 || (s32)(LD(g_gstate) << 9) >= 0) hide = 1;
     else if (pp_ld_s8(rec + 0x358) == 0 && pp_ld_s16(car + 0x6C4) < 0) hide = 0;
-    else hide = pp_ld_s32(G_MODE) == 6;
+    else hide = LD(g_game_mode) == 6;
     if (hide) {
         u32 s = SLOTS + (u32)(pp_ld_s16(task + 6) * 0x58);
         pp_st_u16(s + 2, (u16)(pp_ld_u16(s + 2) | 0x8000));
         return;
     }
-    s32 mode = pp_ld_s32(G_MODE);
+    s32 mode = LD(g_game_mode);
     if (mode == 6 && (pp_ld_u32(rec + 0x38C) & 1)) {
         s8 v = pp_ld_s8(rec + 0x3A2);
         u8 c;
@@ -134,6 +134,6 @@ void rf_car_quad(u32 task, u32 a1)
             WF(o + 4, ((RF(rec + 0x0C) + RF(o + 4) * m) + m) + 5.0f);
             WF(o + 8, RF(rec + 0x10) + RF(o + 8) * m);
         }
-        quad_draw(task, fp, pp_ld_s32(G_MODE) == 6 ? 0x3600u : 0x1600u);
+        quad_draw(task, fp, LD(g_game_mode) == 6 ? 0x3600u : 0x1600u);
     }
 }

@@ -132,7 +132,7 @@ static void att_sound(u32 d)
 /* the key steps of one frame; returns the current key's record */
 static u32 att_keys(u32 e, u32 st, u32 d)
 {
-    pp_st_f32(st + 4, pp_ld_f32(st + 4) + pp_ld_f32(FT));
+    pp_st_f32(st + 4, pp_ld_f32(st + 4) + LD(tick_dt));
     s32 k = pp_ld_s16(st + 0xC);
     int stop = 0;
     u32 kr = KEY(d, k);
@@ -307,7 +307,7 @@ void att_pos(u32 e)
     pp_st_f32(w + 8, pp_ld_f32(e + 0x40) - pp_ld_f32(st + 0x20));
     f32 x = pp_ld_f32(w), y = pp_ld_f32(w + 4), z = pp_ld_f32(w + 8);
     f32 r = sqrtf(z * z + (x * x + y * y));
-    pp_st_f32(st + 0x10, r / pp_ld_f32(FT));
+    pp_st_f32(st + 0x10, r / LD(tick_dt));
     if (!(pp_ld_u32(d + 0x10) & 0x20)) return;
     int near = 1;
     if (LD(g_game_mode) == 5) {
@@ -365,7 +365,7 @@ void anim_object_update(u32 task, u32 a1)
     }
     u32 ty = 0x80117530u + (u32)(s32)pp_ld_s16(e + 0x10) * 0x30u;
     if (pp_ld_s16(ty + 0x14) != -1) {
-        f32 tm = pp_ld_f32(task + 0x10) - pp_ld_f32(FT);
+        f32 tm = pp_ld_f32(task + 0x10) - LD(tick_dt);
         pp_st_f32(task + 0x10, tm);
         if (!(tm <= 0.0f)) return;
         s32 snd = pp_ld_s16(ty + 0x14);

@@ -52,16 +52,16 @@ void pp_voices_init(s32 count)
             }
         ST(snd_voices.count, count);
         pp_list_init(0x80146138u, 0, 1);
-        pp_st_u32(0x80144C48u, heap_alloc(0, (s32)((u32)pp_ld_s32(0x801460F4u) * 24u)));
-        heap_block_use_count_adjust(pp_ld_u32(0x80144C48u), 0);
-        rom_memset(pp_ld_u32(0x80144C48u), 0, (u32)pp_ld_s32(0x801460F4u) * 24u);
+        pp_st_u32(0x80144C48u, heap_alloc(0, (s32)((u32)LD(snd_voices.count) * 24u)));
+        heap_block_use_count_adjust(LD(snd_voices.table), 0);
+        rom_memset(LD(snd_voices.table), 0, (u32)LD(snd_voices.count) * 24u);
         n = count * 3;
         pp_st_u32(0x80146100u, heap_alloc(0, (s32)((u32)n * 32u)));
-        heap_block_use_count_adjust(pp_ld_u32(0x80146100u), 0);
-        rom_memset(pp_ld_u32(0x80146100u), 0, (u32)n * 32u);
+        heap_block_use_count_adjust(LD(voice_req.pool), 0);
+        rom_memset(LD(voice_req.pool), 0, (u32)n * 32u);
         for (i = 0; i < n; i++)
             {
-                list_insert_before(0x80146138u, pp_ld_u32(0x80146100u) + (u32)i * 32u + 0 /*.link*/, pp_ld_u32(0x80146138u + 8 /*List.head*/));
+                list_insert_before(0x80146138u, LD(voice_req.pool) + (u32)i * 32u + 0 /*.link*/, LD(voice_req_free_list.head));
             }
         pp_st_s32(0x80144DB8u, count);
         for (i = 0; i < 5; i++)

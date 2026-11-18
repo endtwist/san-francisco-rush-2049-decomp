@@ -60,7 +60,7 @@ u32 pp_world_raycast(u32 start, u32 end, u32 mat, f32 radius, s32 snap, s32 skip
             {
                 z = pp_ld_f32(_fp + 44 + 2 * 4u);
             }
-        node = coll_quad_find(pp_ld_u32(0x80124EECu), (s16)pp_f2i_s32(x), (s16)pp_f2i_s32(z), _fp + 36);
+        node = coll_quad_find(LD(g_grid_base), (s16)pp_f2i_s32(x), (s16)pp_f2i_s32(z), _fp + 36);
         if (node == 0)
             {
                 return 0;
@@ -81,7 +81,7 @@ u32 pp_world_raycast(u32 start, u32 end, u32 mat, f32 radius, s32 snap, s32 skip
             {
                 z = pp_ld_f32(end + 2 * 4u);
             }
-        endNode = coll_quad_find(pp_ld_u32(0x80124EECu), (s16)pp_f2i_s32(x), (s16)pp_f2i_s32(z), _fp + 40);
+        endNode = coll_quad_find(LD(g_grid_base), (s16)pp_f2i_s32(x), (s16)pp_f2i_s32(z), _fp + 40);
         for (; ; )
             {
                 mx = (s16)(pp_ld_s16(node + 4 /*QNode.x0*/) + pp_ld_s16(node + 6 /*QNode.x1*/));
@@ -166,17 +166,17 @@ u32 pp_world_raycast(u32 start, u32 end, u32 mat, f32 radius, s32 snap, s32 skip
                         pp_st_f32(_fp + 68 + 2 * 4u, pp_ld_f32(_fp + 56 + 2 * 4u) * t + pp_ld_f32(_fp + 44 + 2 * 4u));
                         if (pp_ld_f32(_fp + 68 + 2 * 4u) == (f32)(s32)minz && pp_ld_f32(_fp + 56 + 2 * 4u) < 0.0f)
                             {
-                                node = coll_quad_find(pp_ld_u32(0x80124EECu), (s16)(minx - 1), (s16)(minz - 1), _fp + 36);
+                                node = coll_quad_find(LD(g_grid_base), (s16)(minx - 1), (s16)(minz - 1), _fp + 36);
                                 goto moved;
                             }
                         if (pp_ld_f32(_fp + 68 + 2 * 4u) == (f32)(s32)maxz && pp_ld_f32(_fp + 56 + 2 * 4u) < 0.0f)
                             {
-                                node = coll_quad_find(pp_ld_u32(0x80124EECu), (s16)(minx - 1), (s16)(maxz - 1), _fp + 36);
+                                node = coll_quad_find(LD(g_grid_base), (s16)(minx - 1), (s16)(maxz - 1), _fp + 36);
                                 goto moved;
                             }
                         if ((f32)(s32)minz <= pp_ld_f32(_fp + 68 + 2 * 4u) && pp_ld_f32(_fp + 68 + 2 * 4u) <= (f32)(s32)maxz)
                             {
-                                node = coll_quad_find(pp_ld_u32(0x80124EECu), (s16)(minx - 1), (s16)pp_f2i_s32(pp_ld_f32(_fp + 68 + 2 * 4u) < 0.0f && (f32)pp_f2i_s32(pp_ld_f32(_fp + 68 + 2 * 4u)) != pp_ld_f32(_fp + 68 + 2 * 4u) ? pp_ld_f32(_fp + 68 + 2 * 4u) - 1.0f : pp_ld_f32(_fp + 68 + 2 * 4u)), _fp + 36);
+                                node = coll_quad_find(LD(g_grid_base), (s16)(minx - 1), (s16)pp_f2i_s32(pp_ld_f32(_fp + 68 + 2 * 4u) < 0.0f && (f32)pp_f2i_s32(pp_ld_f32(_fp + 68 + 2 * 4u)) != pp_ld_f32(_fp + 68 + 2 * 4u) ? pp_ld_f32(_fp + 68 + 2 * 4u) - 1.0f : pp_ld_f32(_fp + 68 + 2 * 4u)), _fp + 36);
                                 goto moved;
                             }
                     }
@@ -189,17 +189,17 @@ u32 pp_world_raycast(u32 start, u32 end, u32 mat, f32 radius, s32 snap, s32 skip
                             pp_st_f32(_fp + 68 + 2 * 4u, pp_ld_f32(_fp + 56 + 2 * 4u) * t + pp_ld_f32(_fp + 44 + 2 * 4u));
                             if (pp_ld_f32(_fp + 68 + 2 * 4u) == (f32)(s32)minz && pp_ld_f32(_fp + 56 + 2 * 4u) < 0.0f)
                                 {
-                                    node = coll_quad_find(pp_ld_u32(0x80124EECu), maxx, (s16)(minz - 1), _fp + 36);
+                                    node = coll_quad_find(LD(g_grid_base), maxx, (s16)(minz - 1), _fp + 36);
                                     goto moved;
                                 }
                             if (pp_ld_f32(_fp + 68 + 2 * 4u) == (f32)(s32)maxz && pp_ld_f32(_fp + 56 + 2 * 4u) < 0.0f)
                                 {
-                                    node = coll_quad_find(pp_ld_u32(0x80124EECu), maxx, (s16)(maxz - 1), _fp + 36);
+                                    node = coll_quad_find(LD(g_grid_base), maxx, (s16)(maxz - 1), _fp + 36);
                                     goto moved;
                                 }
                             if ((f32)(s32)minz <= pp_ld_f32(_fp + 68 + 2 * 4u) && pp_ld_f32(_fp + 68 + 2 * 4u) <= (f32)(s32)maxz)
                                 {
-                                    node = coll_quad_find(pp_ld_u32(0x80124EECu), maxx, (s16)pp_f2i_s32(pp_ld_f32(_fp + 68 + 2 * 4u) < 0.0f && (f32)pp_f2i_s32(pp_ld_f32(_fp + 68 + 2 * 4u)) != pp_ld_f32(_fp + 68 + 2 * 4u) ? pp_ld_f32(_fp + 68 + 2 * 4u) - 1.0f : pp_ld_f32(_fp + 68 + 2 * 4u)), _fp + 36);
+                                    node = coll_quad_find(LD(g_grid_base), maxx, (s16)pp_f2i_s32(pp_ld_f32(_fp + 68 + 2 * 4u) < 0.0f && (f32)pp_f2i_s32(pp_ld_f32(_fp + 68 + 2 * 4u)) != pp_ld_f32(_fp + 68 + 2 * 4u) ? pp_ld_f32(_fp + 68 + 2 * 4u) - 1.0f : pp_ld_f32(_fp + 68 + 2 * 4u)), _fp + 36);
                                     goto moved;
                                 }
                         }
@@ -211,17 +211,17 @@ u32 pp_world_raycast(u32 start, u32 end, u32 mat, f32 radius, s32 snap, s32 skip
                         pp_st_f32(_fp + 68 + 0 * 4u, pp_ld_f32(_fp + 56 + 0 * 4u) * t + pp_ld_f32(_fp + 44 + 0 * 4u));
                         if (pp_ld_f32(_fp + 68 + 0 * 4u) == (f32)(s32)minx && pp_ld_f32(_fp + 56 + 0 * 4u) < 0.0f)
                             {
-                                node = coll_quad_find(pp_ld_u32(0x80124EECu), (s16)(minx - 1), (s16)(minz - 1), _fp + 36);
+                                node = coll_quad_find(LD(g_grid_base), (s16)(minx - 1), (s16)(minz - 1), _fp + 36);
                                 goto moved;
                             }
                         if (pp_ld_f32(_fp + 68 + 0 * 4u) == (f32)(s32)maxx && pp_ld_f32(_fp + 56 + 0 * 4u) < 0.0f)
                             {
-                                node = coll_quad_find(pp_ld_u32(0x80124EECu), (s16)(maxx - 1), (s16)(minz - 1), _fp + 36);
+                                node = coll_quad_find(LD(g_grid_base), (s16)(maxx - 1), (s16)(minz - 1), _fp + 36);
                                 goto moved;
                             }
                         if ((f32)(s32)minx <= pp_ld_f32(_fp + 68 + 0 * 4u) && pp_ld_f32(_fp + 68 + 0 * 4u) <= (f32)(s32)maxx)
                             {
-                                node = coll_quad_find(pp_ld_u32(0x80124EECu), (s16)pp_f2i_s32(pp_ld_f32(_fp + 68 + 0 * 4u) < 0.0f && (f32)pp_f2i_s32(pp_ld_f32(_fp + 68 + 0 * 4u)) != pp_ld_f32(_fp + 68 + 0 * 4u) ? pp_ld_f32(_fp + 68 + 0 * 4u) - 1.0f : pp_ld_f32(_fp + 68 + 0 * 4u)), (s16)(minz - 1), _fp + 36);
+                                node = coll_quad_find(LD(g_grid_base), (s16)pp_f2i_s32(pp_ld_f32(_fp + 68 + 0 * 4u) < 0.0f && (f32)pp_f2i_s32(pp_ld_f32(_fp + 68 + 0 * 4u)) != pp_ld_f32(_fp + 68 + 0 * 4u) ? pp_ld_f32(_fp + 68 + 0 * 4u) - 1.0f : pp_ld_f32(_fp + 68 + 0 * 4u)), (s16)(minz - 1), _fp + 36);
                                 goto moved;
                             }
                     }
@@ -234,17 +234,17 @@ u32 pp_world_raycast(u32 start, u32 end, u32 mat, f32 radius, s32 snap, s32 skip
                             pp_st_f32(_fp + 68 + 0 * 4u, pp_ld_f32(_fp + 56 + 0 * 4u) * t + pp_ld_f32(_fp + 44 + 0 * 4u));
                             if (pp_ld_f32(_fp + 68 + 0 * 4u) == (f32)(s32)minx && pp_ld_f32(_fp + 56 + 0 * 4u) < 0.0f)
                                 {
-                                    node = coll_quad_find(pp_ld_u32(0x80124EECu), (s16)(minx - 1), maxz, _fp + 36);
+                                    node = coll_quad_find(LD(g_grid_base), (s16)(minx - 1), maxz, _fp + 36);
                                     goto moved;
                                 }
                             if (pp_ld_f32(_fp + 68 + 0 * 4u) == (f32)(s32)maxx && pp_ld_f32(_fp + 56 + 0 * 4u) < 0.0f)
                                 {
-                                    node = coll_quad_find(pp_ld_u32(0x80124EECu), (s16)(maxx - 1), maxz, _fp + 36);
+                                    node = coll_quad_find(LD(g_grid_base), (s16)(maxx - 1), maxz, _fp + 36);
                                     goto moved;
                                 }
                             if ((f32)(s32)minx <= pp_ld_f32(_fp + 68 + 0 * 4u) && pp_ld_f32(_fp + 68 + 0 * 4u) <= (f32)(s32)maxx)
                                 {
-                                    node = coll_quad_find(pp_ld_u32(0x80124EECu), (s16)pp_f2i_s32(pp_ld_f32(_fp + 68 + 0 * 4u) < 0.0f && (f32)pp_f2i_s32(pp_ld_f32(_fp + 68 + 0 * 4u)) != pp_ld_f32(_fp + 68 + 0 * 4u) ? pp_ld_f32(_fp + 68 + 0 * 4u) - 1.0f : pp_ld_f32(_fp + 68 + 0 * 4u)), maxz, _fp + 36);
+                                    node = coll_quad_find(LD(g_grid_base), (s16)pp_f2i_s32(pp_ld_f32(_fp + 68 + 0 * 4u) < 0.0f && (f32)pp_f2i_s32(pp_ld_f32(_fp + 68 + 0 * 4u)) != pp_ld_f32(_fp + 68 + 0 * 4u) ? pp_ld_f32(_fp + 68 + 0 * 4u) - 1.0f : pp_ld_f32(_fp + 68 + 0 * 4u)), maxz, _fp + 36);
                                     goto moved;
                                 }
                         }

@@ -22,7 +22,7 @@ void pp_stream_buffers_flush(void)
             {
                 if (LD(arr_8004FA50, i, mode) == 1)
                     {
-                        hw_stream_loop_pad(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 8 /*SampleBuffer.buffer*/), pp_ld_u32(0x8004FA50u + (u32)i * 24u + 12 /*SampleBuffer.samples*/));
+                        hw_stream_loop_pad(LD(arr_8004FA50, i, buffer), LD(arr_8004FA50, i, samples));
                     }
             }
     }
