@@ -11,10 +11,8 @@ u8 pp_synth_mcmd_doppler_select(u32 state, u32 command);
 
 u8 pp_synth_mcmd_doppler_select(u32 state, u32 command)
 {
-    {
-        synth_input_select(state, state + 268 * 1u, command, 536870912);
-        return 0;
-    }
+    synth_input_select(state, state + 268 * 1u, command, 536870912);
+    return 0;
 }
 
 PPRet pp_thunk_synth_mcmd_doppler_select(const PPArg *a)

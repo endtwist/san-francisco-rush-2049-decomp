@@ -14,9 +14,7 @@ s32 pp_sndSeqPlayEx(u16 group, u16 item, u32 context, u32 option);
 
 s32 pp_sndSeqPlayEx(u16 group, u16 item, u32 context, u32 option)
 {
-    {
-        return seqPlaySong(group, item, context, option, 0);
-    }
+    return seqPlaySong(group, item, context, option, 0);
 }
 
 PPRet pp_thunk_sndSeqPlayEx(const PPArg *a)

@@ -11,9 +11,7 @@ u8 pp_synth_mcmd_fade_in(u32 state, u32 command);
 
 u8 pp_synth_mcmd_fade_in(u32 state, u32 command)
 {
-    {
-        return (u8)synth_volume_ramp_start(state, command, 0);
-    }
+    return (u8)synth_volume_ramp_start(state, command, 0);
 }
 
 PPRet pp_thunk_synth_mcmd_fade_in(const PPArg *a)

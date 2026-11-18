@@ -12,10 +12,8 @@ u8 pp_synth_mcmd_pitchwheel_select(u32 state, u32 command);
 
 u8 pp_synth_mcmd_pitchwheel_select(u32 state, u32 command)
 {
-    {
-        synth_input_select(state, state + 250 * 1u, command, 8388608);
-        return 0;
-    }
+    synth_input_select(state, state + 250 * 1u, command, 8388608);
+    return 0;
 }
 
 PPRet pp_thunk_synth_mcmd_pitchwheel_select(const PPArg *a)

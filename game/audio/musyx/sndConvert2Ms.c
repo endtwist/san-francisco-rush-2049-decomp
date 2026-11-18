@@ -10,9 +10,7 @@ u32 pp_sndConvert2Ms(u32 time);
 
 u32 pp_sndConvert2Ms(u32 time)
 {
-    {
-        return pp_div_u32(time, 256u);
-    }
+    return pp_div_u32(time, 256u);
 }
 
 PPRet pp_thunk_sndConvert2Ms(const PPArg *a)

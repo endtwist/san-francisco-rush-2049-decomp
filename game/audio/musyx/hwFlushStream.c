@@ -14,9 +14,7 @@ void pp_hwFlushStream(u32 buffer, u32 samples);
 
 void pp_hwFlushStream(u32 buffer, u32 samples)
 {
-    {
-        rom_osWritebackDCache(buffer, (s32)(samples * 2));
-    }
+    rom_osWritebackDCache(buffer, (s32)(samples * 2));
 }
 
 PPRet pp_thunk_hwFlushStream(const PPArg *a)

@@ -10,9 +10,7 @@ void pp_hwStart(u32 index);
 
 void pp_hwStart(u32 index)
 {
-    {
-        hw_voice_activate((u16)index);
-    }
+    hw_voice_activate((u16)index);
 }
 
 PPRet pp_thunk_hwStart(const PPArg *a)

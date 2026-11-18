@@ -5,16 +5,14 @@
  * ROM: 0x8001E0C0 (20 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
 
 void pp_s3dInit(void);
 
 void pp_s3dInit(void)
 {
-    {
-        ST(s3d.emitter_list, 0);
-        pp_st_u32(0x8004FD54u, 0);
-    }
+    s3d.emitter_list = 0;
+    unk_8004FD54 = 0;
 }
 
 PPRet pp_thunk_s3dInit(const PPArg *a)

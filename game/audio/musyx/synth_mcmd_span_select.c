@@ -11,10 +11,8 @@ u8 pp_synth_mcmd_span_select(u32 state, u32 command);
 
 u8 pp_synth_mcmd_span_select(u32 state, u32 command)
 {
-    {
-        synth_input_select(state, state + 232 * 1u, command, 268435456);
-        return 0;
-    }
+    synth_input_select(state, state + 232 * 1u, command, 268435456);
+    return 0;
 }
 
 PPRet pp_thunk_synth_mcmd_span_select(const PPArg *a)

@@ -14,33 +14,19 @@ u8 pp_hw_flags_to_mode(u32 flags);
 
 u8 pp_hw_flags_to_mode(u32 flags)
 {
-    {
-        u8 result;
-        if (flags & 65536)
-            {
-                result = 2;
-            }
-        else
-            if (flags & 131072)
-                {
-                    result = 3;
-                }
-            else
-                if (flags & 262144)
-                    {
-                        result = 4;
-                    }
-                else
-                    if (flags & 524288)
-                        {
-                            result = 0;
-                        }
-                    else
-                        {
-                            result = 1;
-                        }
-        return result;
+    u8 result;
+    if (flags & 65536) {
+        result = 2;
+    } else if (flags & 131072) {
+        result = 3;
+    } else if (flags & 262144) {
+        result = 4;
+    } else if (flags & 524288) {
+        result = 0;
+    } else {
+        result = 1;
     }
+    return result;
 }
 
 PPRet pp_thunk_hw_flags_to_mode(const PPArg *a)

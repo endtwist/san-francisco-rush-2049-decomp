@@ -11,9 +11,7 @@ u16 pp_inpGetVolume(u32 voice);
 
 u16 pp_inpGetVolume(u32 voice)
 {
-    {
-        return (u16)synth_input_eval(voice, voice + 196 * 1u);
-    }
+    return (u16)synth_input_eval(voice, voice + 196 * 1u);
 }
 
 PPRet pp_thunk_inpGetVolume(const PPArg *a)

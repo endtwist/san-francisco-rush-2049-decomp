@@ -10,9 +10,7 @@ s32 pp_hwGlobalActivity(void);
 
 s32 pp_hwGlobalActivity(void)
 {
-    {
-        return 0;
-    }
+    return 0;
 }
 
 PPRet pp_thunk_hwGlobalActivity(const PPArg *a)

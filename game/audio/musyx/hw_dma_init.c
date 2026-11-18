@@ -12,35 +12,31 @@
  * ROM: 0x800114C0 (904 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "musyx_native.h"
 #include "rom_calls.h"
 
 void pp_hw_dma_init(u16 count, u32 frequency, u8 mode);
 
 void pp_hw_dma_init(u16 count, u32 frequency, u8 mode)
 {
-    {
-        if (LD(g_hw.ai_ring_24) == 0)
-            {
-                ST(g_hw.dma_slot_count, (u16)(count * (pp_f2i_u16((((f32)frequency / 5.0e1f) * pp_ld_f32(0x8002D8C0u)) / 192.0f) + 1)));
-            }
-        else
-            {
-                ST(g_hw.dma_slot_count, (u16)(count * (pp_f2i_u16((((f32)frequency / 25.0f) * pp_ld_f32(0x8002D8C4u)) / 192.0f) + 1)));
-            }
-        pp_st_u32(0x800382ACu, 784);
-        if (pp_ld_u32(0x800382ACu) < 192)
-            {
-                pp_st_u32(0x800382ACu, 192);
-            }
-        pp_st_u32(0x800382ACu, pp_f2i_u32((f32)(LD(g_hw.dma_slot_count) * pp_ld_u32(0x800382ACu)) * pp_ld_f32(0x8002D8C8u)));
-        pp_st_u32(0x800382ACu, (((pp_ld_u32(0x800382ACu) + 63) >> 6) * 40 + 15) & 65520);
-        ST(g_recs, pp_call_i(LD(g_hw.alloc_fn), "ii", "indirect", 2, pp_ai((u32)(LD(g_hw.dma_slot_count) * 2) * 12u), pp_ai(0)));
-        rom_osCreateMesgQueue(0x800382B0u, 0x800382C8u, 1);
-        ST(g_hw.dma_busy, 0);
-        hw_codebook_cache_init((s32)LD(g_hw.dma_slot_count));
-        hw_sample_cache_init((u16)(pp_ld_u16(0x8002C5D0u + mode * 2u) * count));
+    u32 size;
+    if (hw.ai_ring_24 == 0) {
+        hw.dma_slot_count = (u16)(count * (pp_f2i_u16((((f32)frequency / 5.0e1f) * unk_8002D8C0) / 192.0f) + 1));
+    } else {
+        hw.dma_slot_count = (u16)(count * (pp_f2i_u16((((f32)frequency / 25.0f) * unk_8002D8C4) / 192.0f) + 1));
     }
+    size = 784; /* the original clamps to at least 192 here, which 784 never needs */
+    size = pp_f2i_u32((f32)(hw.dma_slot_count * size) * unk_8002D8C8);
+    size = (((size + 63) >> 6) * 40 + 15) & 65520;
+    unk_800382AC = size;
+    recs = nat_map_host(pp_call_i(hw.alloc_fn, "ii", "indirect", 2, pp_ai((u32)(hw.dma_slot_count * 2) * 12u), pp_ai(0)));
+    rom_osCreateMesgQueue(0x800382B0u, 0x800382C8u, 1);
+    hw.dma_busy = 0;
+    hw_codebook_cache_init((s32)hw.dma_slot_count);
+    MX_CHECK(mode, arr_8002C5D0);
+    hw_sample_cache_init((u16)(arr_8002C5D0[mode] * count));
 }
 
 PPRet pp_thunk_hw_dma_init(const PPArg *a)

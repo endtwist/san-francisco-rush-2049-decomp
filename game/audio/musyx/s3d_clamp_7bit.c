@@ -9,11 +9,9 @@ u8 pp_s3d_clamp_7bit(u8 value);
 
 u8 pp_s3d_clamp_7bit(u8 value)
 {
-    {
-        if (value > 127)
-            return 127;
-        return value;
-    }
+    if (value > 127)
+        return 127;
+    return value;
 }
 
 PPRet pp_thunk_s3d_clamp_7bit(const PPArg *a)

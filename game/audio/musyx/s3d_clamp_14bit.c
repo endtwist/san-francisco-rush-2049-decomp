@@ -9,13 +9,10 @@ u16 pp_s3d_clamp_14bit(u32 value);
 
 u16 pp_s3d_clamp_14bit(u32 value)
 {
-    {
-        if (value > 16383)
-            {
-                return 16383;
-            }
-        return (u16)value;
+    if (value > 16383) {
+        return 16383;
     }
+    return (u16)value;
 }
 
 PPRet pp_thunk_s3d_clamp_14bit(const PPArg *a)

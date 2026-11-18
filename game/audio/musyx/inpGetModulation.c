@@ -11,9 +11,7 @@ u16 pp_inpGetModulation(u32 voice);
 
 u16 pp_inpGetModulation(u32 voice)
 {
-    {
-        return (u16)synth_input_eval(voice, voice + 286 * 1u);
-    }
+    return (u16)synth_input_eval(voice, voice + 286 * 1u);
 }
 
 PPRet pp_thunk_inpGetModulation(const PPArg *a)

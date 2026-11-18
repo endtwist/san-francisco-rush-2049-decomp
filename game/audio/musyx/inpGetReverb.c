@@ -11,9 +11,7 @@ u16 pp_inpGetReverb(u32 voice);
 
 u16 pp_inpGetReverb(u32 voice)
 {
-    {
-        return (u16)synth_input_eval(voice, voice + 340 * 1u);
-    }
+    return (u16)synth_input_eval(voice, voice + 340 * 1u);
 }
 
 PPRet pp_thunk_inpGetReverb(const PPArg *a)
