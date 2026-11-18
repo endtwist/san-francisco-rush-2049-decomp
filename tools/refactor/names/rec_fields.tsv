@@ -165,8 +165,8 @@ Car	1012	2:s	cars	gear	s16	high	rr+rushtherock_game/modeldat.h
 Car	1014	2:s	cars	commandgear	s16	high	rr+rushtherock_game/modeldat.h	
 Car	1028	4:f	cars	engtorque	f32	high	rr+rushtherock_game/modeldat.h	
 Car	1032	4:f	cars	engangvel	f32	high	rr+rushtherock_game/modeldat.h	
-Car	1036	4:s	cars	torquecurve	s32	high	rr+rushtherock_game/modeldat.h	
-Car	1036	4:u	cars	unk_40c	u32	low	H2+rr-overlap	torque_curve
+Car	1036	4:s	cars	unk_40c	s32	low	H2	
+Car	1036	4:u	cars	torquecurve	u32	high	rr+rushtherock_game/modeldat.h	
 Car	1040	4:f	cars	dwtorque	f32	high	rr+rushtherock_game/modeldat.h	
 Car	1044	4:f	cars	dwinvmi	f32	high	rr+rushtherock_game/modeldat.h	
 Car	1048	4:f	cars	efdwinvmi	f32	high	rr+rushtherock_game/modeldat.h	
@@ -674,7 +674,7 @@ StuntScore+*	104	4:s	stunt_scores	mult	s32	high	H3
 StuntScore+*	108	4:s	stunt_scores	prev_mult	s32	medium	H3	
 StuntScore+*	112	4:s	stunt_scores	unk_70	s32	low	H3	
 StuntScore+*	116	4:s	stunt_scores	unk_74	s32	low	H3+low-demoted	flag
-StuntTrick	0	4:s	stunt_tricks	flags	s32	high	rr+ours_game/modes/stunt_detect_flip.c	
+StuntTrick	0	4:u	stunt_tricks	flags	u32	high	rr+ours_game/modes/stunt_detect_flip.c	
 StuntTrick	4	4:f	stunt_tricks	unk_4_f32	f32	low	H4+rr-overlap	a04
 StuntTrick	4	4:u	stunt_tricks	unk_4_u32	u32	low	rr+ours_game/modes/stunt_detect_flip.c	
 StuntTrick	8	4:f	stunt_tricks	unk_8_f32	f32	low	H4+rr-overlap	a08

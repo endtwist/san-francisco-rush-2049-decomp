@@ -163,7 +163,7 @@ Car	1012	2:s	cars	gear	s16	high	rushtherock game/modeldat.h	current gear, -1 rev
 Car	1014	2:s	cars	commandgear	s16	high	rushtherock game/modeldat.h	gear commanded by controls/autoshift; MODELDAT.commandgear
 Car	1028	4:f	cars	engtorque	f32	high	rushtherock game/modeldat.h	engine torque from enginetorque in phase input_smooth; MODELDAT.engtorque
 Car	1032	4:f	cars	engangvel	f32	high	rushtherock game/modeldat.h	engine angular speed, x constant gives rpm for enginetorque; MODELDAT.engangvel
-Car	1036	4:s	cars	torquecurve	s32	high	rushtherock game/modeldat.h	pointer to the torque curve passed to enginetorque; set by carsetup; MODELDAT.torquecurve
+Car	1036	4:u	cars	torquecurve	u32	high	rushtherock game/modeldat.h	pointer to the torque curve passed to enginetorque; set by carsetup; MODELDAT.torquecurve
 Car	1040	4:f	cars	dwtorque	f32	high	rushtherock game/modeldat.h	drive torque split onto the rear wheels in drivetrain; MODELDAT.dwtorque
 Car	1044	4:f	cars	dwinvmi	f32	high	rushtherock game/modeldat.h	carsetup: rear tire inverse inertia / 2; MODELDAT.dwinvmi
 Car	1048	4:f	cars	efdwinvmi	f32	high	rushtherock game/modeldat.h	effective driveline inverse inertia, doubled into rear tires in drivetrain; MODELDAT.efdwinvmi
@@ -520,7 +520,7 @@ SlotStatus	4	1:u	slots	variant	u8	medium	ours game/cars/car_slots_shuffle_load.c
 SlotStatus	5	1:u	slots	selection	u8	medium	ours game/camera/race_slot_configs_assign.c	unique selection ordinal assigned to the slot; no arcade field
 SlotStatus	6	1:u	slots	flags	u8	medium	rushtherock game/dis.h	slot flag bits (0xB0 / 0xA0 / 0) set by race_slot_configs_assign; LinkInfo.flags
 SlotStatus	7	1:u	slots	kind	u8	high	ours game/race/race.h	slot kind 0 human, 6/7 others; RACE_SLOT_STATUS +7
-StuntTrick	0	4:s	stunt_tricks	flags	s32	high	ours game/modes/stunt_detect_flip.c	detector flag bits: 64 flip, 32 roll, 16 spin, 2 endo, 4 wheelie; no arcade field
+StuntTrick	0	4:u	stunt_tricks	flags	u32	high	ours game/modes/stunt_detect_flip.c	detector flag bits: 64 flip, 32 roll, 16 spin, 2 endo, 4 wheelie; no arcade field
 StuntTrick	4	4:u	stunt_tricks	unk_4	u32	low	ours game/modes/stunt_detect_flip.c	drafted names (a04.., ucode, msgq, ...) are OSTask fields, not the detector; offset left unnamed
 StuntTrick	8	4:u	stunt_tricks	unk_8	u32	low	ours game/modes/stunt_detect_flip.c	drafted names (a04.., ucode, msgq, ...) are OSTask fields, not the detector; offset left unnamed
 StuntTrick	12	4:u	stunt_tricks	unk_c	u32	low	ours game/modes/stunt_detect_flip.c	drafted names (a04.., ucode, msgq, ...) are OSTask fields, not the detector; offset left unnamed
