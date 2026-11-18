@@ -12,84 +12,73 @@
  *
  * ROM: 0x8009D708 (660 bytes)
  */
+#include <math.h>
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat.h"
+#include "scene_native.h"
+#include "thunk_words.h"
 
-void pp_scene_mtx_far(s32 idx, u32 obj, u32 m, f32 scale, s32 absolute);
+void scene_mtx_far(s32 view, const f32 (*obj)[3], u32 *m, f32 scale, s32 absolute);
 
-void pp_scene_mtx_far(s32 idx, u32 obj, u32 m, f32 scale, s32 absolute)
+/* Builds the RDP fixed-point matrix (16 words: integer halves in m[0..7], fraction halves in m[8..15]) of a far object: the translation
+ * is taken relative to the view's position unless `absolute`, and a vector longer than 1600 is brought back to 1600 (the rotation
+ * rows are scaled down by the same factor). obj is a 4x3 f32 record: three rotation rows, then the translation. */
+void scene_mtx_far(s32 view, const f32 (*obj)[3], u32 *m, f32 scale, s32 absolute)
 {
-    {
-        f32 x;
-        f32 y;
-        f32 z;
-        f32 s;
-        s32 a;
-        s32 b;
-        s32 xi;
-        s32 yi;
-        s32 zi;
-        s32 wi;
-        if (absolute)
-            {
-                x = pp_ld_f32(obj + 36 /*.pos*/ + 0 * 4u);
-                y = pp_ld_f32(obj + 36 /*.pos*/ + 1 * 4u);
-                z = pp_ld_f32(obj + 36 /*.pos*/ + 2 * 4u);
-            }
-        else
-            {
-                x = pp_ld_f32(obj + 36 /*.pos*/ + 0 * 4u) - pp_ld_f32(0x80150B70u + (u32)idx * 152u + 36 /*.pos*/ + 0 * 4u);
-                y = pp_ld_f32(obj + 36 /*.pos*/ + 1 * 4u) - LD(views, idx, pos[1]);
-                z = pp_ld_f32(obj + 36 /*.pos*/ + 2 * 4u) - LD(views, idx, pos[2]);
-            }
-        s = sqrtf((x * x + y * y) + z * z);
-        if (s > 1.6e3f)
-            {
-                s = 1.6e3f / s;
-                x = x * s;
-                y = y * s;
-                z = z * s;
-            }
-        else
-            {
-                s = 1.0f;
-            }
-        xi = pp_f2i_s32(x * 1048576.0f);
-        yi = pp_f2i_s32(y * 1048576.0f);
-        zi = pp_f2i_s32(z * 1048576.0f);
-        pp_st_u32(m + 6 * 4u, ((u32)xi & 4294901760u) | ((u32)yi >> 16));
-        pp_st_u32(m + 14 * 4u, (u32)((xi << 16) | (yi & 65535)));
-        pp_st_u32(m + 7 * 4u, ((u32)zi & 4294901760u) | ((u32)pp_f2i_s32(scale * 65536.0f) >> 16));
-        pp_st_u32(m + 15 * 4u, (u32)((zi << 16) | (pp_f2i_s32(scale * 65536.0f) & 65535)));
-        s = s * (f32)65536;
-        a = pp_f2i_s32(pp_ld_f32(obj + 0 /*.rot*/ + 0 * 12u + 0 * 4u) * s);
-        b = pp_f2i_s32(pp_ld_f32(obj + 0 /*.rot*/ + 0 * 12u + 1 * 4u) * s);
-        pp_st_u32(m + 0 * 4u, ((u32)a & 4294901760u) | ((u32)b >> 16));
-        pp_st_u32(m + 8 * 4u, (u32)((a << 16) | (b & 65535)));
-        a = pp_f2i_s32(pp_ld_f32(obj + 0 /*.rot*/ + 0 * 12u + 2 * 4u) * s);
-        pp_st_u32(m + 1 * 4u, (u32)a & 4294901760u);
-        pp_st_u32(m + 9 * 4u, (u32)(a << 16));
-        a = pp_f2i_s32(pp_ld_f32(obj + 0 /*.rot*/ + 1 * 12u + 0 * 4u) * s);
-        b = pp_f2i_s32(pp_ld_f32(obj + 0 /*.rot*/ + 1 * 12u + 1 * 4u) * s);
-        pp_st_u32(m + 2 * 4u, ((u32)a & 4294901760u) | ((u32)b >> 16));
-        pp_st_u32(m + 10 * 4u, (u32)((a << 16) | (b & 65535)));
-        a = pp_f2i_s32(pp_ld_f32(obj + 0 /*.rot*/ + 1 * 12u + 2 * 4u) * s);
-        pp_st_u32(m + 3 * 4u, (u32)a & 4294901760u);
-        pp_st_u32(m + 11 * 4u, (u32)(a << 16));
-        a = pp_f2i_s32(pp_ld_f32(obj + 0 /*.rot*/ + 2 * 12u + 0 * 4u) * s);
-        b = pp_f2i_s32(pp_ld_f32(obj + 0 /*.rot*/ + 2 * 12u + 1 * 4u) * s);
-        pp_st_u32(m + 4 * 4u, ((u32)a & 4294901760u) | ((u32)b >> 16));
-        pp_st_u32(m + 12 * 4u, (u32)((a << 16) | (b & 65535)));
-        a = pp_f2i_s32(pp_ld_f32(obj + 0 /*.rot*/ + 2 * 12u + 2 * 4u) * s);
-        pp_st_u32(m + 5 * 4u, (u32)a & 4294901760u);
-        pp_st_u32(m + 13 * 4u, (u32)(a << 16));
+    const f32 *pos = obj[3];
+    f32 x, y, z, s;
+    s32 xi, yi, zi, wi;
+    s32 row;
+
+    if (absolute) {
+        x = pos[0];
+        y = pos[1];
+        z = pos[2];
+    } else {
+        const View *v = &NAT_AT(views, view);
+
+        x = pos[0] - v->pos_24[0];
+        y = pos[1] - v->pos_24[1];
+        z = pos[2] - v->pos_24[2];
+    }
+    s = sqrtf((x * x + y * y) + z * z);
+    if (s > 1.6e3f) {
+        s = 1.6e3f / s;
+        x = x * s;
+        y = y * s;
+        z = z * s;
+    } else {
+        s = 1.0f;
+    }
+    xi = pp_f2i_s32(x * 1048576.0f);
+    yi = pp_f2i_s32(y * 1048576.0f);
+    zi = pp_f2i_s32(z * 1048576.0f);
+    wi = pp_f2i_s32(scale * 65536.0f);
+    m[6] = ((u32)xi & 0xFFFF0000u) | ((u32)yi >> 16);
+    m[14] = ((u32)xi << 16) | ((u32)yi & 0xFFFFu);
+    m[7] = ((u32)zi & 0xFFFF0000u) | ((u32)wi >> 16);
+    m[15] = ((u32)zi << 16) | ((u32)wi & 0xFFFFu);
+    s = s * (f32)65536;
+    for (row = 0; row < 3; row++) {
+        s32 a = pp_f2i_s32(obj[row][0] * s);
+        s32 b = pp_f2i_s32(obj[row][1] * s);
+        s32 c = pp_f2i_s32(obj[row][2] * s);
+
+        m[2 * row] = ((u32)a & 0xFFFF0000u) | ((u32)b >> 16);
+        m[2 * row + 8] = ((u32)a << 16) | ((u32)b & 0xFFFFu);
+        m[2 * row + 1] = (u32)c & 0xFFFF0000u;
+        m[2 * row + 9] = (u32)c << 16;
     }
 }
 
 PPRet pp_thunk_scene_mtx_far(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_scene_mtx_far((s32)a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.f, (s32)a[4].v.i);
+    ThunkWords obj, m;
+
+    scene_mtx_far((s32)a[0].v.i, (const f32 (*)[3])thunk_words_load(&obj, a[1].v.i, 12), (u32 *)thunk_words_load(&m, a[2].v.i, 16),
+                  a[3].v.f, (s32)a[4].v.i);
+    thunk_words_store(&m);
     return r;
 }
 const PPPortInfo pp_info_scene_mtx_far = { "scene_mtx_far", 0x8009D708u, "iiifi", 'v', 32, pp_thunk_scene_mtx_far, 'g' };

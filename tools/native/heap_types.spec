@@ -136,3 +136,7 @@ global unk_80150F14 0x80150F14 s8
 #      claimed by unrelated placeholder blocks, but the sessions keep up to 373 nodes live (scene_node_find_parent over every recorded call: the
 #      count at 0x80156990 reaches 373). 373 is the evidence-based length (highest node in use in the 22 sessions); the real capacity is not known.
 root models 0x8012E700 ModelRec 373
+#      two words of overlay data that scene_node_world_pos reads as the f32 z of a node object: the trace holds only the upper halfword of each (a u16 member of
+#      another block), so the f32 had no home (diffcheck of pt_circuit cases 217 and 219)
+global unk_8034696C 0x8034696C f32
+global unk_803479AC 0x803479AC f32
