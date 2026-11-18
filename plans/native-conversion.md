@@ -315,6 +315,109 @@ The serializer and the allocator on their own (`tools/native/core_tests.sh`, ASa
   rerun `gen_native.py`.
 - Anything ROM-derived in git.
 
+## Coexistence: end-state code on the branch, one switch (decided; branch `native/unblock`)
+
+**Decision.** The native branch holds end-state code. A converted function is written once, in its final form (native structs, typed
+pointers, real locals), and is verified on its own against `main`'s version of the same function: `tools/native/diffcheck`
+(recorded calls, perturbation) and mutation (V3), through the harness thunk that imports the native state from the recorded image
+and exports it back. The whole game switches to native state **once, at final integration**, when no function reads the RDRAM
+mirror any more. There is no bridge between converted and unconverted functions (no import/export at every `pp_call` boundary) and no
+intermediate build that mixes them.
+
+Consequences, all measured on `native/model2` (`game/run_all.sh`, 21 suites, with the fixtures linked in):
+
+- A tree that contains converted functions cannot run a suite that links or plays the production ports on the mirror: the converted
+  file reads the native globals, which only the diffcheck thunks fill. 9 of the 23 suites failed for that reason alone (link errors
+  on `unk_*` globals, the playable smoke, the live-frame oracle). `game/native_branch.sh` is the one place that knows: `native_mixed`
+  is true when a `game/*.c` outside `game/native/` includes `native/types.h`; a suite or stage that cannot run says
+  `SKIP native branch: deferred to switch (<what>)` and exits 0. Deferred whole suites: `tests/oracle`, `tests/oracle_loop`,
+  `tests/oracle_musyx`, `tests/oracle_ui`, `tests/oracle_vehicle`, `tests/oracle_world` (the ROM-vs-port oracles link the production
+  library). Deferred stages inside suites that otherwise run: `boot` (playable smoke), `race` (hand-port oracle, first-frame keys),
+  `render` (live-frame oracle build, `mutate_live`). Every other stage keeps running and keeps passing.
+  `GC_NATIVE_FORCE_RUN=1` runs the deferred ones anyway.
+- The deferral ends at the switch: when the last function is converted `native_mixed` is still true (the files include `native/types.h`),
+  so the helper is deleted with the mirror, and the oracle suites are rebuilt against the native state then.
+- What guards correctness meanwhile: per function diffcheck + mutation against `main`; the serializer and G-ram on the tree without
+  converted functions (`tools/refactor/gram.py --native-head`, `tools/native/core_tests.sh`); `run_all.sh` on the stages that do
+  not link converted functions. The final integration runs G-ram with the native state end to end.
+
+**The escape rule follows from it.** A function passing an address (a literal N64 address, or a pointer variable) to a callee is
+an escape only if the callee cannot take a native pointer. A call from a converted function to a callee in the same or an earlier wave
+is fine: that callee is converted in the same branch and its signature changes there (the schedule's DAG has no SCC of more than one
+unit, so every callee of a unit is in an earlier wave or is the unit itself). Verification by diffcheck does not need the callee's new
+signature: the thunk converts the typed pointer back through the address map (`nat_map_n64`, including frame cells) where the recorded
+call has an address. What still blocks a caller: a callee that is itself not convertible (its verdict propagates, fixed point in
+`schedule.py`), a host / runtime / ROM-only callee without a native-pointer interface, a call through a computed target whose observed
+targets are not all convertible.
+
+## Unblock tables (branch `native/unblock`)
+
+Generated and hand-kept inputs of `tools/native/schedule.py` (`tools/native/unblock.sh` regenerates everything in order):
+
+| file | what | made by |
+|---|---|---|
+| `callee_interfaces.tsv` | every address-taking callee that is not a schedule unit (27 host / runtime names, 57 ROM-only addresses): disposition, native-pointer interface, why | `callee_interfaces.py` (data in the script) |
+| `design_decisions.tsv` | the 16 DMA / cache / overlay units: drop the op, direct call, platform layer, or needs a type | by hand |
+| `opaque_classes.tsv`, `opaque_hand.tsv`, `opaque_globals.tsv` | every opaque address expression classified (mechanical rule or hand rewrite with file:line) | `opaque_rules.py` |
+| `pointer_types_extra.tsv`, `pointer_untyped.tsv`, `game/native/ptr_placeholders.h` | pointer variables typed from trace and shape; the rest with the reason | `pointer_typing.py` |
+
+### Address-taking callees
+
+Dispositions (`callee_interfaces.tsv`; `native`, `platform`, `scalar` clear the escape of every caller, `dispatch` clears it when every
+observed target of the caller is convertible, `keep` and `convert` do not):
+
+- **ROM-only callees (57)** are not unknown ROM code: they are libultra / libc host shims (`game/runtime/shims/shims.c`), boot host
+  functions (`boot_adapters.c`) and hand ports registered through `*_adapters.c` that have no `pp_info_*` entry. 19 are `platform`:
+  the standard libultra prototypes with typed pointers. `osCreateMesgQueue`, `osSendMesg`, `osRecvMesg` (123 + 120 + 16 callers, the
+  largest single block: `0x80007270` alone) already exist with `OSMesgQueue *` in `game/core/os_shim.c`; the queue objects are platform
+  state declared as `OSMesgQueue`, outside the sim-state model. The cache ops (`osInvalDCache`, `osInvalICache`, `osWritebackDCache`)
+  are inline no-ops in `game/native/nat_platform.h`; `osVirtualToPhysical` and `osPiStartDma` vanish into the loaders; thread, motor,
+  controller and Controller Pak calls have their prototypes in `nat_platform.h` and are provided by the platform layer at the switch
+  (**declared, not implemented here**). 6 are `native`: `sprintf` / `bzero` are libc, `res_request`, `inflate_decompress`,
+  `lzss_decompress`, `inflate_ram` are what the native loaders replace. 32 are `convert`: game functions of hand ports and the battle
+  overlay that are not schedule units (they run through `*_adapters.c`); callers stay blocked until they are converted or added as units.
+- **Host / runtime callees (27)**: `pp_copy` (17 callers), `pp_copy_block` are `memcpy` / struct assignment on typed pointers;
+  `pp_list_*`, `pp_pool_init` typed list / pool records; `pp_mem_free`, `pp_heap_resolve_arg*`, `pp_heap_or_default` the native heap
+  (`nat_heap_*`); `pp_mmio_note` vanishes (hardware); `guOrthoF` / `guPerspectiveF` keep libultra's `float mf[4][4]`;
+  `pp_call_i / _v / _f` are dispatch, not an address-taking callee: the callee is the escape and the targets are judged (observed
+  targets of the unit in the 22 sessions; **targets not seen in a session are not known**). `keep`: `pp_interp` (ROM machine code in
+  the interpreter: no ROM code exists in the end state, so a caller needing it is not convertible) and `pp_Hidden`.
+- Also found while classifying: 1,323 scan rows with an empty callee were not calls: `LD(x)` / `ST(x, v)` are `_Generic` selections the
+  scan cannot name, so it reported the state access as an address passed to an unnamed call. They are accesses (checked by the
+  `access` rule now) and were 183 of the "escape" first reasons. And a pp_ function defined in the caller's own file is the
+  unit's own helper, not a host function.
+
+### Pointer types
+
+`tools/refactor/data/pointer_types.tsv` names the function as the C function (`pp_<name>` for a generated port) and gives a trace-found
+record as `rec14`; the schedule looked up `<name>` and `rec14`, and the struct is `rec14_t`: 150 of the 449 pointer blocks were
+lookup errors, not missing types (fixed). `pointer_typing.py` then types what is left, from the weighted votes of the sessions
+(which modelled container the observed values land in), from the access shape of an interior-base pointer (`T+*`: 28 types: a
+`Vec3` or a matrix inside a `Car`, a `View`, a `ghost`: typed by the offsets and widths accessed through that very variable, as
+`Vec3`, `Mat4` or `ptrshape_N`) and from the table's record type where the model has no struct (placeholder names). Placeholder and shape
+structs are in `game/native/ptr_placeholders.h`: **the layout of a shape is the N64 layout of the sub-record; that the native storage
+it points into has the same members in the same order is not checked.** Global pointer words typed from the trace still have a `u32`
+member in `types.h`: they need a `ptrfield` line in `heap_types.spec` (a model change that needs G-ram again) when their lane converts.
+The numbers and the untyped list with reasons are in the commit messages and `pointer_untyped.tsv`.
+
+### Opaque address expressions
+
+The 263 units / 1,794 rows are, in the main, spellings the scan cannot reduce, not unknowable addresses (`opaque_rules.py`):
+mechanical rewrites (resolver rules that `schedule.py` applies: the row becomes the pointer check of its base) are `var_index`
+(pointer variable + offset + index * stride), `global_ptr` (`LD(root.member)` + ...: a pointer loaded from a global word, whose address
+is compiled from `state.h`), `record_ptr` (`LD(root, i, field)`), `field_ptr` (`pp_ld_u32(var + off)`), `cursor` (`*p++`),
+`byte_index`, `literal_table`. Everything else is a hand rewrite listed with file:line in `opaque_hand.tsv`: two pointer bases
+(`s2 + dst`, heap-link arithmetic), arithmetic or masks in the address (the `va_list` alignment of the host `vsprintf`), register
+names of the decompiler (`v0 + 9`).
+
+### Hardware / DMA (16 units)
+
+Decided per unit in `design_decisions.tsv`: 5 `dcache` units drop the cache op (the audit's native replacement is "drop"); 3 `overlay`
+units call their overlay function directly (overlays do not exist natively; the callee is a unit); 2 `task-submit` units
+(`audio_task_submit`, `hw_task_submit`) stay in the platform layer (the RSP audio task becomes a struct posted to the host mixer; slice B
+R19) and leave the schedule; 6 `cart-address` / `region-mask` units have a decided native equivalent (sample id + bank offset, a
+`SampleSource` kind) that needs a type the model does not have: they stay blocked on `design`.
+
 ## Model 2 and the conversion schedule (branch `native/model2`)
 
 Measured on this branch; generated files: `tools/native/{native_model.md,schedule.tsv,schedule.md,converted.tsv}`.

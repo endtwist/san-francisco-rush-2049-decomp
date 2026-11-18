@@ -10,6 +10,7 @@
 # fixtures + mixer mutants) and the evidence pass over cases_designed.txt. Picked up by run_all.sh through a
 # game/tests/oracle_all.sh that runs gamecore/wave2/*/test.sh (run_all globs one level deep).
 GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
+. "$GC_TREE/native_branch.sh"; native_defer_suite "musyx oracle links converted musyx functions; converted functions read the native state, which only the diffcheck thunks fill"
 set -u
 D=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$D/../../.." && pwd)
