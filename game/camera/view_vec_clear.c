@@ -6,29 +6,25 @@
  * ROM: 0x800F8E90 (56 bytes)
  */
 #include "pp_rt.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-void pp_view_vec_clear(s16 arg0);
+void view_vec_clear(s16 view);
 
 /* view_vec_clear @ 0x800F8E90 */
-void pp_view_vec_clear(s16 arg0)
+void view_vec_clear(s16 view)
 {
-    {
-        u32 temp_v0;
-        u32 new_var;
-        u32 new_var2;
-        new_var2 = 0x801526A8u;
-        temp_v0 = (u32)(arg0 * 12) * 1u + new_var2;
-        new_var2 = 8 * 1u + (new_var = temp_v0);
-        pp_st_f32(temp_v0 + 0 * 1u, 0.0f);
-        pp_st_f32(temp_v0 + 4 * 1u, 0.0f);
-        pp_st_f32(new_var2, 0.0f);
-    }
+    vec_t *v = &vec[NAT_IDX(view, 4)];
+    v->x = 0.0f;
+    v->y = 0.0f;
+    v->z = 0.0f;
 }
 
 PPRet pp_thunk_view_vec_clear(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_view_vec_clear((s16)a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    view_vec_clear((s16)a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_view_vec_clear = { "view_vec_clear", 0x800F8E90u, "i", 'v', 32, pp_thunk_view_vec_clear, 'g' };
