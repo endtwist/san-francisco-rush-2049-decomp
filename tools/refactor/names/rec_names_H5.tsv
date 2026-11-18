@@ -1,0 +1,321 @@
+type	offset	width_kind	struct_name	field_name	c_type	confidence	evidence
+unk_8011AE58	0	4:u	unk_8011AE58	unk_0	u32	low	stored from val in car_parts_color_set
+unk_8011AE58	0	4:s	unk_8011AE58	unk_0	s32	low	s32 stored to state+844 in car_model_build unclear
+heap_800B2DF8_1216	0	4:s	coin	model	s32	high	coin+0 /*Coin.model*/ set to scene_node_create result
+heap_800B2DF8_1216	2	2:s	coin	handle	s16	high	scene_node_free(coin+2 /*EntityHdr.handle*/)
+heap_800B2DF8_1216	72	2:u	coin	missing	u16	medium	coin+72 /*Coin.missing*/ cleared to 0
+heap_800B2DF8_1216	74	2:s	coin	number	s16	high	coin+74 /*Coin.number*/ set from number argument
+track+10292	0	4:s	track	unk_0	s32	low	h = ld_s32(v1) with no further use shown
+track+10292	40	4:f	track	pos_x	f32	medium	copied from cr+0x8 on spawn
+track+10292	44	4:f	track	pos_y	f32	medium	copied from cr+0xC on spawn
+track+10292	48	4:f	track	pos_z	f32	medium	copied from cr+0x10 on spawn
+track+10292	52	1:u	track	alpha	u8	medium	set to 0xF0 on spawn
+track+10292	53	1:u	track	unk_35	u8	low	set to 0 right after alpha
+track+10292	56	4:f	track	unk_38	f32	low	loaded from fixed float constant
+ghost+44024	0	4:u	ghost	base	u32	medium	ld(ptr) read as data+0 .base then +140 .tracks
+track+16880	0	1:s	track	disabled	s8	low	early return if nonzero in fe_car_row_ok and fe_car_leave
+CarData+704	6	2:s	game_car	model	s16	high	record+6 /*ModelObj.model*/ passed to scene_node_show
+CarData+704	8	2:s	game_car	player	s16	high	record+8 /*ModelObj.player*/ scales car index
+CarData+704	12	4:u	game_car	flags	u32	high	record+12 /*ModelObj.flags*/ bit 0 selects side
+track+7084	0	4:s	track	unk_0	s32	low	compared to 0 in hud_rumble_insert_prompt and zeroed in race_hud_release
+track+7084	0	4:u	track	unk_0	u32	low	compared to 0 in hud_finish_panel_anim
+track+8204	0	4:s	track	handle	s32	high	extra+0 /*ExtraParticle.handle*/ tested against -1
+track+8204	52	1:u	track	alpha	u8	high	extra+52 /*ExtraParticle.alpha*/ set to 95
+track+8204	53	1:u	track	flag	u8	medium	extra+53 /*ExtraParticle.flag*/ cleared on spawn
+heap_800CD104_2336	0	1:u	pak_block	dirty_bits	u8	medium	bit OR'd per index in pak_dirty_mark_port
+heap_800CD104_2336	0	4:u	pak_block	checksum	u32	high	s0 = pak_block_checksum(s0+4, 0x18)
+heap_800CD104_2336	4	4:u	pak_block	stamp	u32	medium	stored from global at 0x8002EB64
+heap_800CD104_2336	8	4:u	pak_block	packed_key	u32	medium	(s3 << 3) OR fp+0xE0
+stunt_rules+*	0	4:f	stunt_rules	force	f32	high	Impact24.force read in pp_car_impact_feedback
+stunt_rules+*	20	4:s	stunt_rules	flag	s32	high	Impact24.flag compared to 0
+heap_80097798_160512	0	2:u	item	tag	u16	high	tag compared to item+0 /*Item.tag*/
+heap_80097798_160512	2	2:u	item	matrix	u16	high	item+2 /*Item.matrix*/ indexes matrix table
+heap_80097798_160512	6	2:u	item	unk_6	u16	low	written through pt+6 (OutPoint.frac) not an item field
+heap_80097798_160512	22	2:u	item	point	u16	high	item+22 /*Item.point*/ indexes vertex table
+heap_80097798_160512	30	2:u	item	frac	u16	high	item+30 /*Item.frac*/ read for position fraction
+split_view_bounds+*	0	4:s	split_view_bounds	buttons_prev	s32	low	(prev ^ cur) and cur edge test in pad_process
+split_view_bounds+*	0	1:s	split_view_bounds	range_x	s8	medium	x range compared with stick in pad_process
+split_view_bounds+*	0	2:s	split_view_bounds	index	s16	low	set to -1 in playgame_state_change
+split_view_bounds+*	1	1:s	split_view_bounds	range_y	s8	medium	b15g comment: y range byte +1
+heap_80097798_12544	0	4:u	snd_block	next_offset	u32	high	RelativeEntry.next_offset walked until 0xFFFFFFFF
+heap_80097798_12544	0	2:u	snd_block	attack	u16	medium	Envelope.attack from PackedEnvelope byte swap
+heap_80097798_12544	2	2:u	snd_block	decay	u16	high	Envelope.decay from PackedEnvelope byte swap
+heap_80097798_12544	4	2:u	snd_block	id	u16	medium	RelativeEntry.id compared in snd_pool_find also envelope sustain
+heap_80097798_12544	6	2:u	snd_block	release	u16	high	Envelope.release from PackedEnvelope byte swap
+View	52	4:f	views	flip_x	f32	medium	e+52 /*.f34*/ negated in pp_view_records_update
+View	56	4:f	views	flip_y	f32	medium	e+56 /*.f38*/ negated
+View	60	4:f	views	flip_z	f32	medium	e+60 /*.f3C*/ negated
+View	72	4:f	views	flip_w	f32	low	e+72 /*.f48*/ negated
+View	84	4:f	views	mirror_x	f32	medium	e+84 set from e+36 /*.f24*/
+View	88	4:f	views	mirror_y	f32	medium	e+88 set from e+40 /*.f28*/
+View	92	4:f	views	mirror_z	f32	medium	e+92 set from e+44 /*.f2C*/
+unk_80161438	0	2:u	unk_80161438	type	u16	high	mb+0 set to 0xB or 0xC by direction
+unk_80161438	2	1:u	unk_80161438	pri	u8	medium	mb+2 set from AI(1)
+unk_80161438	4	4:u	unk_80161438	mq	u32	medium	mb+4 set to mq queue argument
+unk_80161438	8	4:u	unk_80161438	dram_addr	u32	medium	mb+8 set to v argument
+unk_80161438	12	4:u	unk_80161438	dev_addr	u32	medium	mb+0xC set to dev argument
+unk_80161438	16	4:u	unk_80161438	size	u32	medium	mb+0x10 set to n argument
+unk_80161438	20	4:u	unk_80161438	unk_14	u32	low	mb+0x14 set to 0
+hud+808	0	4:s	hud	snd_handle	s32	medium	passed to snd_free in car_impact_feedback
+mirror_b+4	0	2:s	mirror_b	unk_0	s16	low	s16 read in car_impact_feedback
+heap_80097798_219296	24	4:u	resource	data	u32	high	resource+24 /*Resource32.data*/ copied into item output
+heap_80097798_219296	28	4:u	resource	flags	u32	high	resource+28 /*Resource32.flags*/ tested for bit 0x08000000
+results_menu+496	-46	2:s	results_menu	y	s16	medium	s16 y = b-0x2E in hs_entry_draw
+results_menu+496	-40	2:s	results_menu	x	s16	medium	s16 x = b-0x28 in hs_entry_draw
+battle_state+4	0	1:u	battle_state	color_r	u8	medium	r = t[0] feeds fog color
+battle_state+4	1	1:u	battle_state	color_g	u8	medium	g = t[1] feeds fog color
+battle_state+4	2	1:u	battle_state	color_b	u8	medium	b = t[2] feeds fog color
+heap_80097798_192	1	1:u	bank	mode	u8	high	Bank.mode compared to 1 for tex_fmt
+heap_80097798_192	2	1:u	bank	unk_2	u8	low	bank+2 added to bank+3 in AnimateSpeed
+heap_80097798_192	3	1:u	bank	unk_3	u8	low	bank+3 plus t1 in AnimateSpeed
+heap_80097798_192	9	1:s	bank	spacing_prev	s8	medium	Bank.f9 saved as old value in text_spacing_set
+texttab	28	4:u	texttab	label_table	u32	low	lt = TB+0x1C in fe_md_cheats_draw
+texttab	32	4:u	texttab	label_strings	u32	low	ls = TB+0x20 read beside lt
+texttab	36	4:u	texttab	strings	u32	medium	strs = TB+0x24 read as string list
+unk_801141B0	0	4:f	unk_801141B0	x	f32	medium	a+0 /*Vec3.x*/ copied into packet a
+unk_801141B0	4	4:f	unk_801141B0	y	f32	medium	a+4 /*Vec3.y*/ copied into packet a
+unk_801141B0	8	4:f	unk_801141B0	z	f32	medium	a+8 /*Vec3.z*/ copied into packet a
+msg_queue_80037AB0	4	1:u	msg_queue_80037AB0	rx_word	u8	medium	low byte of u16 p+4 copied to status
+msg_queue_80037AB0	4	2:u	msg_queue_80037AB0	rx_word	u16	medium	u16 p+4 copied to pad
+msg_queue_80037AB0	5	1:u	msg_queue_80037AB0	rx_word_hi	u8	medium	high byte of u16 p+4 in bl_cont_get_init
+msg_queue_80037AB0	6	1:s	msg_queue_80037AB0	stick_x	s8	medium	s8 p+6 copied to pad+2
+msg_queue_80037AB0	6	1:u	msg_queue_80037AB0	status_byte	u8	medium	u8 p+6 copied to status+2
+msg_queue_80037AB0	7	1:s	msg_queue_80037AB0	stick_y	s8	medium	s8 p+7 copied to pad+3
+track_render+38896	0	1:s	track_render	flag_a	s8	low	ListHead.unk0 set to arg a in pp_list_head_init
+track_render+38896	1	1:s	track_render	flag_b	s8	low	ListHead.unk1 set to arg b in pp_list_head_init
+track_render+38896	4	4:s	track_render	unk_4	s32	low	ListHead.unk4 cleared in pp_list_head_clear
+track_render+38896	8	4:s	track_render	unk_8	s32	low	ListHead.unk8 cleared in pp_list_head_clear
+track_render+38896	8	4:u	track_render	unk_8	u32	low	PAK+8 read in fe_rec_records_input different use
+track_render+38896	12	4:s	track_render	unk_c	s32	low	ListHead.unkC cleared in pp_list_head_clear
+hud+832	0	4:u	hud	replay	u32	low	pointer chain reaches replay record in race_frame and race_load
+lang+4	0	4:f	lang	unk_0	f32	low	f32 compared to 0.0 in car_impact_feedback
+rec7+40	26	1:s	rec7	hide	s8	high	spr+26 /*.unk1A*/ compared with Blit.Hide flag
+unk_80120674+4	0	1:u	unk_80120674	unk_0	u8	low	byte compared in checkword
+data_registry+21640	0	2:u	data_registry	count	u16	high	ResourceRange.count checked for zero
+data_registry+21640	2	2:u	data_registry	first	u16	high	ResourceRange.first read in dataRemoveMacro
+heap_800A4CB8_384	8	4:s	resource_entry	handle	s32	high	ResourceEntry24.handle compared in voice request
+heap_800A4CB8_384	12	4:s	resource_entry	resource	s32	high	ResourceEntry24.resource stored from argument
+heap_800A4CB8_384	16	4:u	resource_entry	fx_handle	u32	medium	.handle passed to sndFXCheck in voice_is_active
+pool_13F1E0	16	4:u	pool	active	u32	high	Pool.active set from node.prev in pool_node_remove
+pool_13F1E0	20	4:u	pool	free	u32	high	Pool.free read as node.prev in pool_node_remove
+voice_entity_active_list	1	1:u	list	doubly	u8	high	List.doubly tested in list_insert_before
+voice_entity_active_list	12	4:u	list	tail	u32	high	List.tail read in list_insert_before
+data_registry+112	0	4:u	data_registry	payload	u32	medium	ResourceEntry.payload stored in dataInsertCurve
+data_registry+112	4	2:u	data_registry	id	u16	medium	ResourceEntry.id stored in dataInsertCurve
+data_registry+112	6	2:u	data_registry	references	u16	high	ResourceEntry.references set to 1
+gfx+*	4	4:u	gfx	ctrl	u32	medium	VI ctrl register via comRegs+0
+gfx+*	8	4:u	gfx	width	u32	medium	comRegs+4 /*.width*/ set from gViewportScale
+gfx+*	28	4:u	gfx	h_start	u32	medium	comRegs+24 /*.hStart*/ set from left and right
+gfx+*	32	4:u	gfx	left	u32	low	left computed with xScale ratio in vi_mode_build
+ghost+47408	71	1:u	ghost	mode	u8	high	v+71 /*.mode*/ switched on in pp_profile_car_get
+ghost+47408	77	1:u	ghost	unk_4d	u8	low	returned as .b77 by pp_profile_car_get
+ghost+47408	97	1:u	ghost	unk_61	u8	low	returned as .b97 by pp_profile_car_get
+ghost+47408	113	1:u	ghost	unk_71	u8	low	returned as .b113 by pp_profile_car_get
+ghost+47408	133	1:u	ghost	unk_85	u8	low	returned as .b133 by pp_profile_car_get
+unk_80151410	4	4:u	unk_80151410	stat_0	u32	medium	first stat printed by fe_records_stats
+unk_80151410	8	4:u	unk_80151410	stat_1	u32	medium	second stat printed by fe_records_stats
+unk_80151410	12	4:u	unk_80151410	stat_2	u32	medium	third stat printed by fe_records_stats
+unk_80151410	16	2:u	unk_80151410	stat_3	u16	medium	u16 fourth stat printed by fe_records_stats
+unk_80151410	20	4:u	unk_80151410	stat_4	u32	medium	stat printed on page6
+movcoll_item_count+4	0	4:f	movcoll_item_count	contact_avg	f32	low	zeroed in wheel_contacts of player_update
+rec8+40	0	2:s	rec8	y	s16	medium	part[1] .y incremented in ui_box_move
+track+6044	0	2:s	track	ai_cursor	s16	medium	G_AI_CURSOR read in race_sim_step
+PlayerRec	-76	1:u	players	unk_m4c	u8	low	byte read at element -0x4C in lap_table
+PlayerRec	-75	1:u	players	unk_m4b	u8	low	byte set to 5 in fe_after_title
+PlayerRec	-4	4:u	players	stats	u32	low	pointer dereferenced then +0x14 in stunt_results_draw
+heap_80097798_40128	0	1:u	gate_node	type	u8	high	r+0 /*.type*/ compared to 2
+heap_80097798_40128	10	2:u	gate_node	num	u16	high	r+10 /*.num*/ loop bound
+heap_80097798_40128	12	4:u	gate_node	pts	u32	high	r+12 /*.pts*/ pointer to x/y entries
+results_menu+5920	-32	4:s	results_menu	x	s32	medium	x = base + ld(a0-0x20) in hud_coin_icons_draw
+results_menu+5920	-32	4:u	results_menu	x	u32	medium	u16 of a0-0x20 stored to fp+0xFC
+results_menu+5920	-28	4:u	results_menu	y	u32	medium	y term plus step in hud_coin_icons_draw
+CarData	246	2:s	game_car	pose_node	s16	medium	car+246 /*Cr.s_f6*/ passed to scene_node_pose_set
+CarData	838	2:s	game_car	unk_346	s16	low	zeroed in race_respawn_place
+CarData	840	2:s	game_car	unk_348	s16	low	zeroed in race_respawn_place
+CarData	842	2:s	game_car	unk_34a	s16	low	zeroed in race_respawn_place
+ghost+48956	4	2:u	ghost	count	u16	high	stats+4 /*Stats12.count*/ incremented
+ghost+48956	6	2:u	ghost	wins	u16	high	stats+6 /*Stats12.wins*/ incremented
+ghost+48956	8	2:u	ghost	others	u16	high	stats+8 /*Stats12.others*/ accumulated
+ghost+48956	10	2:u	ghost	absolute	u16	high	stats+10 /*Stats12.absolute*/ accumulated
+synth+928	0	4:u	synth	unk_0	u32	low	ld_u32(g) scaled into vol in pp_synth_voices_update
+synth+928	12	4:u	synth	pending	u32	high	state+12 /*ChannelState.pending0C*/ tested for 0
+synth+928	20	1:u	synth	kind	u8	high	state+20 /*ChannelState.kind14*/ compared to 4
+synth+928	24	4:u	synth	unk_18	u32	low	g+0x18 scaled into vol in pp_synth_voices_update
+track+17812	0	1:s	track	unk_0	s8	low	cleared in pp_lang_res_swap
+track+17812	1	1:s	track	loaded	s8	high	ResSlot.loaded cleared in pp_lang_res_swap
+track+17812	4	1:s	track	unk_4	s8	low	cleared in pp_lang_res_swap
+track+17812	6	1:u	track	type	u8	high	ResSlot.type set from arg1
+unk_80110E78+5	9	1:u	unk_80110E78	unk_9	u8	low	set to b in fe_car_setup
+unk_80110E78+5	14	1:u	unk_80110E78	unk_e	u8	low	set to b in fe_car_setup
+unk_80110E78+5	15	1:u	unk_80110E78	unk_f	u8	low	set to b in fe_car_setup
+unk_80110E78+5	16	1:u	unk_80110E78	unk_10	u8	low	set to b in fe_car_setup
+unk_8013FEC4	-4	1:u	unk_8013FEC4	unk_m4	u8	low	cleared in fe_car_models_reset
+unk_8013FEC4	-3	1:u	unk_8013FEC4	unk_m3	u8	low	cleared in fe_car_models_reset
+unk_8013FEC4	-2	1:u	unk_8013FEC4	unk_m2	u8	low	cleared in fe_car_models_reset
+unk_8013FEC4	-1	1:u	unk_8013FEC4	unk_m1	u8	low	cleared in fe_car_models_reset
+unlocks+4	0	2:s	unlocks	x	s16	medium	rect x read in w2_player_boxes
+unlocks+4	2	2:s	unlocks	y	s16	medium	rect y read in w2_player_boxes
+unlocks+4	4	2:s	unlocks	w	s16	medium	rect width read in w2_player_boxes
+unlocks+4	6	2:s	unlocks	h	s16	medium	rect height read in w2_player_boxes
+elimination_timer+4	0	1:s	elimination_timer	count	s8	medium	cnt zeroed in wheel_contacts
+hud+7520	0	4:f	hud	unk_0	f32	low	f32 read in car_impact_feedback
+pak_scan+*	0	1:s	pak_scan	unk_0	s8	low	zeroed in pak_note_scan
+rec8+46	0	2:s	rec8	height	s16	high	part .height decremented in ui_box_move
+scene_extra+12	0	4:s	scene_extra	unk_0	s32	low	stored from val in view_scene_nodes_create
+snd_priority_tree+1132	0	4:f	snd_priority_tree	delay	f32	medium	delay compared with clock in attract_camera
+snd_wait_list+16	0	4:u	snd_wait_list	next	u32	high	Link.next walked in list_insert_before
+unk_801211E0	0	1:u	unk_801211E0	unk_0	u8	low	compared to 0xFF in pak_str_encode
+unk_8015256C+*	0	1:s	unk_8015256C	unk_0	s8	low	accumulated with G_PREC in battle_end
+Car+1644	0	4:f	cars	saved_x	f32	low	copied by cp3 in respawn
+Car+1644	4	4:f	cars	saved_y	f32	low	copied by cp3 in respawn
+Car+1644	8	4:f	cars	saved_z	f32	low	copied by cp3 in respawn
+Car+1976	0	4:u	cars	next	u32	high	p = pp_ld_u32(p) list walk in RaceStateMachine_Update
+Car+1976	96	4:u	cars	unk_60	u32	low	set to -1 in RaceStateMachine_Update
+Car+1976	100	1:u	cars	unk_64	u8	low	set to 2 in RaceStateMachine_Update
+CarData+24	116	4:f	game_car	pos_x	f32	medium	x += ld(w+0x74) in crash_effect_spawn
+CarData+24	120	4:f	game_car	pos_y	f32	medium	y += ld(w+0x78) in crash_effect_spawn
+CarData+24	124	4:f	game_car	pos_z	f32	medium	z += ld(w+0x7C) in crash_effect_spawn
+unk_801141A4	0	4:f	unk_801141A4	x	f32	medium	c+0 /*Vec3.x*/ copied into packet c
+unk_801141A4	4	4:f	unk_801141A4	y	f32	medium	c+4 /*Vec3.y*/ copied into packet c
+unk_801141A4	8	4:f	unk_801141A4	z	f32	medium	c+8 /*Vec3.z*/ copied into packet c
+ObjectModel	20	2:s	object_models	shape	s16	medium	Metadata48.f20 read as shape in venue_placements_spawn
+ghost+12384	0	4:u	ghost	slot	u32	low	ld(slotp) read in car_draw_cb
+ghost+42192	0	4:u	ghost	next	u32	high	Node.next compared to node in effect_node_free
+ghost+44200	20	4:s	ghost	model	s32	high	p+20 /*.model*/ passed to scene_node_tex_set
+ghost+47400	0	1:u	ghost	unk_0	u8	low	byte read in crash_effect_spawn
+heap_80097798_157728	2	2:u	push	flags	u16	high	Push.flags masked for magnitude in surface_push_apply
+heap_800CDEEC_160	0	4:u	profile_slot	ghost_ptr	u32	low	slot pointer dereferenced to ghost record in fe_car_ghosts
+heap_800CDEEC_1600	40	4:u	profile_ghost	unk_28	u32	low	zero-tested as presence check in fe_car_ghosts
+hud_options+28	2	2:u	hud_options	flags	u16	high	poly+2 /*.flags*/ masked in car_shadow_quad_update
+msg_queue_80037AB0+*	0	4:u	msg_queue_80037AB0	pif_word	u32	low	PIFRAM words zeroed in bl_pack_request and bl_pack_read
+music+1512	2	2:u	music	group_id	u16	medium	SeqEntry.h2 passed to sndPushGroup in pp_music_start
+rec10+38	0	2:s	rec10	x	s16	high	blt+14 /*Blit.X*/ adjusted by scale in AnimateTraffic
+rec10+40	0	2:s	rec10	y	s16	high	blt+16 /*Blit.Y*/ adjusted in AnimateTraffic
+rec15+4	26	1:s	rec15	hide	s8	medium	blit+0x1A compared with hidden in pause_rumble_draw
+rec8+38	0	2:s	rec8	x	s16	high	part[2] .x incremented in ui_box_move
+screen+4	0	4:u	screen	unk_0	u32	low	slot value tested for zero in w2_player_boxes
+track+10820	0	4:s	track	unk_0	s32	low	p tested for zero in frame_callback_add
+track+7206	0	2:s	track	nslots	s16	high	G_NSLOTS bounds race_init slot loop
+track+8256	0	1:u	track	alpha	u8	medium	car explosion particle alpha at +388 in car_explosion_particles_update
+unk_80035470	0	1:s	unk_80035470	unk_0	s8	low	flag tested in frame_event_dispatch
+unk_80042A40	0	4:u	unk_80042A40	next	u32	high	SequenceNode.next set in pp_seq_note_pool_init
+unk_801106A0+4	0	4:f	unk_801106A0	last_clock	f32	medium	last read in attract_camera
+unk_80149774+4	4	4:u	unk_80149774	unk_4	u32	low	tested for zero in results_screen_mode_set
+CarData+788	8	4:f	game_car	cross	f32	medium	nav+8 cross-product term in ai_path_search
+CarData+788	28	4:f	game_car	dir_z	f32	medium	nav+0x1C used in atan2 heading in ai_drive
+PadState	10	1:u	pads	unk_a	u8	low	cleared in bsp_pad_read
+PadState	11	1:u	pads	unk_b	u8	low	cleared in bsp_pad_read
+hud_options+116	2	2:u	hud_options	flags	u16	medium	s+2 bit 0x8000 set in rf_car_quad
+hud_options+116	6	2:u	hud_options	state	u16	high	Record88.state set to 1 in car_models_quads_create
+rec7+104	4	4:u	rec7	image	u32	high	blt+4 /*Blit.image*/ set in blit_hide_callback
+rec7+104	40	4:u	rec7	anim_func	u32	high	blt+40 /*Blit.AnimFunc*/ cleared in blit_hide_callback
+results_menu+4960	-32	4:s	results_menu	x	s32	medium	x = ld(v-0x20) - step in AnimateSpeed
+results_menu+4960	-28	4:s	results_menu	y	s32	medium	y = ld(v-0x1C) in AnimateSpeed
+results_menu+5448	-8	4:s	results_menu	x	s32	medium	x = ld(v-8) in hud_time_remaining_clock
+results_menu+5448	-4	4:s	results_menu	y	s32	medium	y = ld(v-4) in hud_time_remaining_clock
+results_menu+5480	-8	4:s	results_menu	x	s32	medium	x = ld(row-8) in rdl_hud race clock
+results_menu+5480	-4	4:s	results_menu	y	s32	medium	y = ld(row-4) in rdl_hud race clock
+results_menu+6176	-32	4:s	results_menu	x	s32	medium	x = ld(v0-0x20) in hud_finish_panel_anim
+results_menu+6176	-28	4:s	results_menu	y	s32	medium	y = ld(v0-0x1C) in hud_finish_panel_anim
+results_menu+6304	-32	4:s	results_menu	x	s32	medium	x = ld(p-0x20) in hud_player_name_anim
+results_menu+6304	-28	4:s	results_menu	y	s32	medium	y = ld(p-0x1C) in hud_player_name_anim
+scenery_off+6	-4	4:f	scenery_off	unk_m4	f32	low	f32 stored at -4 in pad_process
+scenery_off+6	0	4:f	scenery_off	stick_x	f32	medium	pad_stick_scale result stored in pad_process
+snd_priority_tree+1672	172	4:f	snd_priority_tree	up_rate	f32	medium	params+0xAC used as up in phys_pre_sub
+snd_priority_tree+1672	176	4:f	snd_priority_tree	down_rate	f32	medium	params+0xB0 used as down in phys_pre_sub
+track+16820	0	4:f	track	unk_0	f32	low	e+0 /*.unk0*/ copied in player_record_activate
+track+16820	4	4:f	track	unk_4	f32	low	e+4 /*.unk4*/ copied in player_record_activate
+unk_80111080+*	13	1:s	unk_80111080	unk_d	s8	low	s0+0xD read as part arg in fe_car_setup
+unk_80111080+*	13	1:u	unk_80111080	unk_d	u8	low	s0+0xD set from cda in fe_car_setup
+unk_8011119C+*	13	1:s	unk_8011119C	unk_d	s8	low	s1+0xD read as part arg in fe_car_setup
+unk_8011119C+*	13	1:u	unk_8011119C	unk_d	u8	low	s1+0xD set from cda in fe_car_setup
+unk_80143F58	0	4:u	unk_80143F58	cmp	u32	high	t+0 /*.cmp*/ called in pp_tree_insert
+unk_80143F58	4	4:s	unk_80143F58	count	s32	high	t+4 /*.count*/ incremented in pp_tree_insert
+Car+1560	0	4:s	cars	code	s32	low	LDW(code) compared to 8 in rear_blend
+Car+1640	101	1:s	cars	index	s8	high	object+101 /*.index*/ scales car array in object_box_car_collide
+Checkpoint+50	4	2:s	checkpoints	index	s16	medium	G_CPH+4 compared with next checkpoint index in race_respawn_place
+Route+*	0	1:u	routes	bits	u8	medium	code bits written at route table in code_bits_write
+Route+4	4	4:u	routes	entries	u32	medium	pointer to 8-byte entries read in race_respawn_place
+UnlockRec+10	0	1:s	unlocks	count	s8	medium	per-category counter incremented in venue_object_spawn_node
+UnlockRec+8	0	1:s	unlocks	count	s8	medium	per-category counter incremented in venue_placements_spawn
+battle_rules+1160	21	1:u	battle_rules	unk_15	u8	low	PadConfig_s.unk15 OR'd with 128
+battle_rules+32	40	4:u	battle_rules	unk_28	u32	low	s1 stored at s3+0x28 in race_load_ghosts
+battle_rules+6648	0	4:u	battle_rules	unk_0	u32	low	RL_LW(s1) loaded in race_load_ghosts
+battle_rules+840	21	1:u	battle_rules	unk_15	u8	low	e+0x15 OR'd with 1 in fe_track_venue_load
+cmd	4	4:u	cmd	unk_4	u32	low	CMD+4 set from pointer chain in pp_macHandle
+coins+*	0	4:s	coins	unk_0	s32	low	ent value read in results_standings_text
+coins+856	0	1:u	coins	unk_0	u8	low	byte read in pp_strcmp
+data_registry+118	0	2:u	data_registry	references	u16	high	ResourceEntry.references decremented in dataRemoveCurve
+data_registry+21654	0	2:u	data_registry	first	u16	high	ResourceRange.first incremented in dataInsertMacro
+ghost+4156	0	4:u	ghost	flags	u32	high	B137Object68.flags masked with bit 31 in car_visuals_update
+ghost+43776	44	4:u	ghost	unk_2c	u32	low	pointer loaded from t9+0x2C in fe_cir_screen
+ghost+47636	0	4:u	ghost	distance	u32	medium	stats+88 /*RaceStats.distance*/ accumulated in race_stats_commit
+ghost+49193	0	1:u	ghost	unk_0	u8	low	passed to code_bits_write in circuit_code_build
+heap_80006814_12000	0	4:s	heap_block	unk_0	s32	low	value stored in heap_poison
+hud+8072	0	4:f	hud	unk_0	f32	low	f32 read in hud_laptime_box_anim
+hud_options+20748	0	4:f	hud_options	node_m1_6	f32	medium	node.m element scaled by car scale in exhaust flames
+hud_options+20752	0	4:f	hud_options	node_m1_7	f32	medium	node.m element scaled by car scale in exhaust flames
+hud_options+20756	0	4:f	hud_options	node_m1_8	f32	medium	node.m element scaled by car scale in exhaust flames
+hud_options+20772	0	4:f	hud_options	node_m2_0	f32	medium	node.m element scaled by car scale in exhaust flames
+hud_options+20776	0	4:f	hud_options	node_m2_1	f32	medium	node.m element scaled by car scale in exhaust flames
+hud_options+20780	0	4:f	hud_options	node_m2_2	f32	medium	node.m element scaled by car scale in exhaust flames
+hud_options+20784	0	4:f	hud_options	node_m2_3	f32	medium	node.m element scaled by car scale in exhaust flames
+hud_options+20788	0	4:f	hud_options	node_m2_4	f32	medium	node.m element scaled by car scale in exhaust flames
+hud_options+20792	0	4:f	hud_options	node_m2_5	f32	medium	node.m element scaled by car scale in exhaust flames
+hud_options+20844	0	4:f	hud_options	node_m0_6	f32	medium	node.m element scaled by car scale in exhaust flames
+hud_options+20848	0	4:f	hud_options	node_m0_7	f32	medium	node.m element scaled by car scale in exhaust flames
+hud_options+20852	0	4:f	hud_options	node_m0_8	f32	medium	node.m element scaled by car scale in exhaust flames
+opt	40	1:s	opt	toggle	s8	medium	onoff(0x20, opt+0x28 != 0) in row_value
+race_over+5	0	4:s	race_over	unk_0	s32	low	s0 written from v1 in pp_pad_process
+rec13+14	0	2:s	rec13	x	s16	high	Blit.X adjusted by car position in AnimateDot
+rec13+16	0	2:s	rec13	y	s16	high	Blit.Y adjusted by car position in AnimateDot
+rec14+40	26	1:s	rec14	hide	s8	medium	rec+0x1A tested in battle_round_text_draw
+rec2+48	0	4:u	rec2	time	u32	medium	time scaled by 256 in sndConvertMs
+rec3+12	0	4:f	rec3	scale	f32	high	Resource.scale increased in car_effect_entities_update
+rec3+63	0	1:u	rec3	alpha	u8	high	Resource.alpha decreased in car_effect_entities_update
+rec8+44	0	2:s	rec8	width	s16	high	part .width decremented in ui_box_move
+seed+4	0	4:f	seed	unk_0	f32	low	clamped to 0 in race_respawn_place
+seq+4046	0	2:u	seq	loop_count	u16	high	Context.loop_count incremented in seq_pattern_list_handle
+sfx_enable+4	0	1:s	sfx_enable	ready	s8	high	set to 1 in car_sounds_start
+snd_priority_tree+5256	20	4:f	snd_priority_tree	gain	f32	medium	tune+0x14 loaded as gain in phys_pre_sub
+track+10296	0	4:f	track	matrix_00	f32	medium	effect matrix diagonal +1.5 in explosion_ring_update
+track+10312	0	4:f	track	matrix_11	f32	medium	effect matrix diagonal +1.5 in explosion_ring_update
+track+10328	0	4:f	track	matrix_22	f32	medium	effect matrix diagonal +1.5 in explosion_ring_update
+track+10344	0	1:u	track	alpha	u8	high	Effect.alpha decremented in explosion_ring_update
+track+10345	0	1:u	track	phase	u8	high	Effect.phase incremented in explosion_ring_update
+track+10348	0	4:f	track	delay	f32	high	Effect.delay decremented by tick_dt
+track+16856	0	4:u	track	flags_a	u32	medium	G_FLAGS_A tested in race_player_update
+track+16884	0	4:s	track	unk_0	s32	low	t value stored into r+4 in player_record_activate
+track+5988	0	2:s	track	sched_row	s16	medium	G_SCHED_ROW set from G_SCHED_ROW0 in race_sim_step
+track+6108	0	4:f	track	amount	f32	medium	amount set to -1 in pp_text_style_defaults
+track+6188	0	2:s	track	x	s16	medium	x set to 0 in pp_text_style_defaults
+track+6620	0	2:s	track	y	s16	medium	y set to 0 in pp_text_style_defaults
+track+6624	0	1:s	track	bank	s8	medium	bank set to -1 in pp_text_style_defaults
+track+6632	0	1:s	track	unk_0	s8	low	byte read in fe_mainui_frame
+track+6640	0	1:s	track	mode	s8	medium	mode set to -1 in pp_text_style_defaults
+track+6648	0	1:s	track	variant	s8	medium	variant set to -1 in pp_text_style_defaults
+track+7188	0	4:f	track	wrong_way_time	f32	medium	tim set from g_timer_sec in AnimateWrongWay
+track+8257	0	1:u	track	phase	u8	high	car explosion .phase incremented
+track+8260	0	4:f	track	life	f32	high	car explosion .life decremented by tick_dt
+track+8264	0	4:f	track	timer	f32	high	car explosion .timer decremented by tick_dt
+track_render+38872	0	4:s	track_render	depth	s32	medium	ui_dl_begin counter compared to 2
+unk_80035471	0	1:s	unk_80035471	unk_0	s8	low	flag tested in frame_event_dispatch
+unk_80042638	4	2:u	unk_80042638	key	u16	high	PackedKey.key compared in snd_macro_id_compare
+unk_80042648	0	2:u	unk_80042648	key	u16	medium	u16 compared in data_sdir_compare
+unk_80042670	4	2:u	unk_80042670	key	u16	high	PackedKey.key compared in data_entry_compare
+unk_800426A0	0	2:u	unk_800426A0	key	u16	high	PackedLeadingKey.key compared in data_fx_compare
+unk_8004453C	0	4:u	unk_8004453C	stream_pos	u32	low	stream position advanced in seq_pitchbend_stream_handle
+unk_8004F648	0	4:u	unk_8004F648	scale	u32	low	ld_u32 scales vol in pp_synth_voices_update
+unk_80110E78	13	1:u	unk_80110E78	unk_d	u8	low	a2r+0xD set to b in fe_car_setup
+unk_80114744+4	0	4:f	unk_80114744	amount	f32	medium	amount set to -1 in pp_text_style_defaults
+unk_801211B0+*	0	1:u	unk_801211B0	byte	u8	medium	byte copied in pp_memcpy
+unk_80124184	0	4:f	unk_80124184	route_scale	f32	low	constant scaled into sec distance in race_respawn_place
+unk_80124188	0	4:f	unk_80124188	scale_a	f32	low	constant selected by rec+0x309 in race_respawn_place
+unk_80124194	0	4:f	unk_80124194	settle_time	f32	low	constant stored to G_SETTLE in race_respawn_place
+unk_80124198	0	4:f	unk_80124198	route_scale_b	f32	low	constant scales route distance in race_respawn_place
+unk_8012419C	0	4:f	unk_8012419C	route_scale_c	f32	low	constant scales route distance in race_respawn_place
+unk_801428FA+*	0	2:u	unk_801428FA	texture	u16	medium	texture id read by scene_node_create in car_explosion_spawn
+unk_80143EF0	0	1:u	unk_80143EF0	end_marker	u8	low	0xFF compared in pp_text_char_count
+unk_80143EF0+*	0	1:u	unk_80143EF0	char	u8	low	byte copied in postrace_screen_draw
+unk_80143FC8	0	1:u	unk_80143FC8	unk_0	u8	low	cleared in pp_pool_init
+unk_8014A95F+29	0	2:s	unk_8014A95F	progress	s16	medium	G_PROGRESS raised to idx in progress_max
