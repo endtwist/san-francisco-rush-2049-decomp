@@ -8,23 +8,20 @@
  * ROM: 0x80096238 (80 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 void pp_music_stop(void);
 
 void pp_music_stop(void)
 {
-    {
-        s32 new_var;
-        if (LD(g_music.song_handle) != -1)
-            {
-                new_var = LD(g_music.song_handle);
-                (s32)pp_call_i(0x80018E2Cu, "ii", "sndSeqStop", 2, pp_ai((u32)new_var), pp_ai((u32)LD(g_music.song_handle)));
-                sndPopGroup();
-                res_slot_release(LD(g_music.resource_slot));
-                ST(g_music.song_handle, -1);
-            }
+    if (music.song_handle != -1) {
+        s32 handle = music.song_handle;
+        (void)pp_call_i(0x80018E2Cu, "ii", "sndSeqStop", 2, pp_ai((u32)handle), pp_ai((u32)music.song_handle));
+        sndPopGroup();
+        res_slot_release(music_80151A6C.resource_slot);
+        music.song_handle = -1;
     }
 }
 
