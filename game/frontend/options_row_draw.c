@@ -7,36 +7,39 @@
  * ROM: 0x8010A7A4 (300 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_idx.h"
 #include "rom_calls.h"
 
-static void w2_colour(s32 c) { text_color_set(c); }
-
-void pp_options_row_draw(s32 index, s32 x, s32 y, u32 label, u32 value);
+void pp_options_row_draw(s32 index, s32 x, s32 y, const char *label, const char *value);
 
 /* options_row_draw @ 0x8010A7A4: hand decompiled (wave2/loop) */
-void pp_options_row_draw(s32 index, s32 x, s32 y, u32 label, u32 value)
+void pp_options_row_draw(s32 index, s32 x, s32 y, const char *label, const char *value)
 {
-    PP_FRAME(_fp, 0x38);
-    (void)_fp;
-    if (LD(options_menu.list_mode) == 1) {
-        f32 a = pp_ld_f32(0x80116514u + (u32)(index << 6));
-        u32 c0 = LD(g_text.menu_shadow_a), c1 = LD(g_text.menu_shadow_b);
-        ST(g_text.shadow_color_a, c0);
-        ST(g_text.shadow_color_b, c1);
-        w2_colour(a < pp_ld_f32(0x801248D4u) ? 1 : 0x16);
+    s32 colour;
+    s32 ry;
+
+    if (options_menu.list_mode == 1) {
+        /* the slide table has 32 rows (0x8011650C, stride 64) */
+        f32 angle = arr_8011650C[nat_idx(index, 32)].ang;
+        text_801146BC_t *shadow = &text_801146BC;
+        text_80118E28.shadow_color_a = shadow->menu_shadow_a;
+        text_80118E28.shadow_color_b = shadow->menu_shadow_b;
+        colour = angle < unk_801248D4 ? 1 : 0x16;
     } else {
-        w2_colour(index == LD(cursor_116D9C) ? 0x16 : 1);
+        colour = index == cursor_116D9C ? 0x16 : 1;
     }
-    s32 ry = (s16)y;
-    text_draw((s32)(s16)(x - 0x69), ry, label);
-    text_draw((s32)(s16)(x + 0x28), ry, value);
+    text_color_set(colour);
+    ry = (s16)y;
+    text_draw((s32)(s16)(x - 0x69), ry, nat_map_n64(label));
+    text_draw((s32)(s16)(x + 0x28), ry, nat_map_n64(value));
 }
 
 PPRet pp_thunk_options_row_draw(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    pp_options_row_draw((s32)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i, a[3].v.i, a[4].v.i);
+    pp_options_row_draw((s32)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i, (const char *)nat_map_host(a[3].v.i), (const char *)nat_map_host(a[4].v.i));
     return r;
 }
 const PPPortInfo pp_info_options_row_draw = { "options_row_draw", 0x8010A7A4u, "iiiii", 'v', 32, pp_thunk_options_row_draw, 'o' };

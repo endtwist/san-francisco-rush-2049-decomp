@@ -7609,10 +7609,9 @@ struct level_t {
     u32 placement_keys;  /* N64 +0x50 */
 };
 
-/* unk_80149774_t: 8 bytes native, 12 bytes N64 */
+/* unk_80149774_t: 1 bytes native, 12 bytes N64 */
 struct unk_80149774_t {
     u8 unk_0;  /* N64 +0x0 */
-    u32 unk_4;  /* N64 +0x8 */
 };
 
 /* results_title_boxes_t: 4 bytes native, 4 bytes N64 */
@@ -24085,19 +24084,36 @@ extern s16 cheat_alltracks;
 extern s16 cheat_allparts;
 extern u32 arr_801164D0[6];
 extern u32 arr_801164E8[9];
-extern arr_8011650C_t arr_8011650C[19];
-extern unk_801169F4_t unk_801169F4[584];
-extern f32 unk_80116C3C;
-extern f32 unk_80116C40;
-extern f32 unk_80116C44;
-extern s16 unk_80116C52;
-extern f32 unk_80116C7C;
-extern f32 unk_80116C80;
-extern f32 unk_80116C84;
-extern unk_80116C9C_t unk_80116C9C[96];
-extern s32 unk_80116CFC;
-extern f32 unk_80116D00;
-extern f32 unk_80116D04;
+extern arr_8011650C_t arr_8011650C[32];
+extern unk_801169F4_t unk_801169F4[8];
+extern f32 unk_80116A24;
+extern f32 unk_80116A34;
+extern f32 unk_80116A38;
+extern unk_80116A74_t unk_80116A74;
+extern f32 unk_80116A9C;
+extern f32 unk_80116AA0;
+extern f32 unk_80116AF4;
+extern f32 unk_80116AF8;
+extern f32 unk_80116B1C;
+extern unk_80116B34_t unk_80116B34;
+extern f32 unk_80116B5C;
+extern f32 unk_80116B60;
+extern f32 unk_80116B74;
+extern f32 unk_80116B78;
+extern f32 unk_80116BB4;
+extern f32 unk_80116BB8;
+extern f32 unk_80116BDC;
+extern unk_80116BF4_t unk_80116BF4;
+extern f32 unk_80116C1C;
+extern f32 unk_80116C20;
+extern f32 unk_80116C24;
+extern f32 unk_80116C34;
+extern f32 unk_80116C38;
+extern unk_80116C9C_t unk_80116C9C[32];
+extern f32 unk_80116CDC;
+extern f32 unk_80116CE0;
+extern f32 unk_80116CF4;
+extern f32 unk_80116CF8;
 extern options_menu_t options_menu;
 extern options_menu_rows_t options_menu_rows[32];
 extern s16 cursor_116D9C;
@@ -26191,23 +26207,20 @@ extern s32 unk_80147EC8;
 extern u32 unk_80147ECC;
 extern u32 unk_80149410;
 extern screen_t screen;
-extern results_boxes_t results_boxes[2];
-extern s8 arr_80149422[1];
+extern results_boxes_t results_boxes[4];
 extern s8 score_matrix[4];
 extern void *gfx2p;
 extern cont_status_t cont_status[4];
 extern blit_pool_t blit_pool[200];
 extern level_t level;
 extern unk_80149774_t unk_80149774;
-extern results_title_boxes_t results_title_boxes[1];
+extern results_title_boxes_t results_title_boxes[2];
 extern text_t text;
 extern u32 any_repeat;
 extern hud_t hud;
 extern s8 track_index;
 extern u8 unk_80149794;
-extern results_menu_boxes_t results_menu_boxes[1];
-extern u32 unk_8014979C;
-extern u32 unk_801497A0;
+extern results_menu_boxes_t results_menu_boxes[3];
 extern u8 unk_801497C4;
 extern void *gfxp;
 extern u8 unk_801497E8;
@@ -26441,6 +26454,7 @@ extern f32 lap_length;
 extern u32 unk_801543B0;
 extern f32 race_clock;
 extern u8 arr_801543D3[1];
+extern u8 unk_801543D4;
 extern arr_801543D8_t arr_801543D8[24];
 extern circuit_schedule_t circuit_schedule[24];
 extern gShadowTextureId_t gShadowTextureId[6];
@@ -36265,6 +36279,6 @@ extern f32 unk_807E0248;
 extern f32 unk_807E0274;
 
 /* The touched bytes no member covers (untyped runs, tools/native/native_raw.tsv): one store, the runs are slices of it. */
-extern u8 nat_raw_store[1384810];
+extern u8 nat_raw_store[1385083];
 
 #endif

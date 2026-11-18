@@ -2812,19 +2812,36 @@ root	cheat_alltracks		0x801164C2	0	2	1	2	be	s16				9
 root	cheat_allparts		0x801164C4	0	2	1	2	be	s16				8
 root	arr_801164D0		0x801164D0	0	4	6	4	be	u32				2
 root	arr_801164E8		0x801164E8	0	4	9	4	be	u32				2
-root	arr_8011650C		0x8011650C	0	64	19	64	be	struct	arr_8011650C_t			
-root	unk_801169F4		0x801169F4	0	1	584	1	be	struct	unk_801169F4_t			
-root	unk_80116C3C		0x80116C3C	0	4	1	4	be	f32				1
-root	unk_80116C40		0x80116C40	0	4	1	4	be	f32				4
-root	unk_80116C44		0x80116C44	0	4	1	4	be	f32				1
-root	unk_80116C52		0x80116C52	0	2	1	2	be	s16				1
-root	unk_80116C7C		0x80116C7C	0	4	1	4	be	f32				1
-root	unk_80116C80		0x80116C80	0	4	1	4	be	f32				1
-root	unk_80116C84		0x80116C84	0	4	1	4	be	f32				1
-root	unk_80116C9C		0x80116C9C	0	1	96	1	be	struct	unk_80116C9C_t			
-root	unk_80116CFC		0x80116CFC	0	4	1	4	be	s32				1
-root	unk_80116D00		0x80116D00	0	4	1	4	be	f32				1
-root	unk_80116D04		0x80116D04	0	4	1	4	be	f32				1
+root	arr_8011650C		0x8011650C	0	64	32	64	be	struct	arr_8011650C_t			
+root	unk_801169F4		0x801169F4	0	1	8	1	be	struct	unk_801169F4_t			
+root	unk_80116A24		0x80116A24	0	4	1	4	be	f32				1
+root	unk_80116A34		0x80116A34	0	4	1	4	be	f32				3
+root	unk_80116A38		0x80116A38	0	4	1	4	be	f32				3
+root	unk_80116A74		0x80116A74	0	4	1	4	be	struct	unk_80116A74_t			
+root	unk_80116A9C		0x80116A9C	0	4	1	4	be	f32				2
+root	unk_80116AA0		0x80116AA0	0	4	1	4	be	f32				2
+root	unk_80116AF4		0x80116AF4	0	4	1	4	be	f32				2
+root	unk_80116AF8		0x80116AF8	0	4	1	4	be	f32				2
+root	unk_80116B1C		0x80116B1C	0	4	1	4	be	f32				2
+root	unk_80116B34		0x80116B34	0	4	1	4	be	struct	unk_80116B34_t			
+root	unk_80116B5C		0x80116B5C	0	4	1	4	be	f32				2
+root	unk_80116B60		0x80116B60	0	4	1	4	be	f32				2
+root	unk_80116B74		0x80116B74	0	4	1	4	be	f32				2
+root	unk_80116B78		0x80116B78	0	4	1	4	be	f32				2
+root	unk_80116BB4		0x80116BB4	0	4	1	4	be	f32				2
+root	unk_80116BB8		0x80116BB8	0	4	1	4	be	f32				2
+root	unk_80116BDC		0x80116BDC	0	4	1	4	be	f32				2
+root	unk_80116BF4		0x80116BF4	0	4	1	4	be	struct	unk_80116BF4_t			
+root	unk_80116C1C		0x80116C1C	0	4	1	4	be	f32				4
+root	unk_80116C20		0x80116C20	0	4	1	4	be	f32				2
+root	unk_80116C24		0x80116C24	0	4	1	4	be	f32				2
+root	unk_80116C34		0x80116C34	0	4	1	4	be	f32				7
+root	unk_80116C38		0x80116C38	0	4	1	4	be	f32				5
+root	unk_80116C9C		0x80116C9C	0	1	32	1	be	struct	unk_80116C9C_t			
+root	unk_80116CDC		0x80116CDC	0	4	1	4	be	f32				2
+root	unk_80116CE0		0x80116CE0	0	4	1	4	be	f32				2
+root	unk_80116CF4		0x80116CF4	0	4	1	4	be	f32				3
+root	unk_80116CF8		0x80116CF8	0	4	1	4	be	f32				3
 root	options_menu		0x80116D0C	0	157	1	157	be	struct	options_menu_t			
 root	options_menu_rows		0x80116D14	0	4	32	4	be	struct	options_menu_rows_t			
 root	cursor_116D9C		0x80116D9C	0	2	1	2	be	s16				23
@@ -4918,23 +4935,20 @@ root	unk_80147EC8		0x80147EC8	0	4	1	4	be	s32				1
 root	unk_80147ECC		0x80147ECC	0	4	1	4	be	u32				2
 root	unk_80149410		0x80149410	0	4	1	4	be	u32				2
 root	screen		0x80149414	0	8	1	8	be	struct	screen_t			
-root	results_boxes		0x80149418	0	4	2	4	be	struct	results_boxes_t			
-root	arr_80149422		0x80149422	0	1	1	4	be	s8				1
+root	results_boxes		0x80149418	0	4	4	4	be	struct	results_boxes_t			
 root	score_matrix		0x80149428	0	1	4	4	be	s8				6
 root	gfx2p		0x80149438	0	4	1	4	be	ptr				461
 root	cont_status		0x80149440	0	4	4	4	be	struct	cont_status_t			
 root	blit_pool		0x80149450	0	4	200	4	be	struct	blit_pool_t			
 root	level		0x80149770	0	84	1	84	be	struct	level_t			
 root	unk_80149774		0x80149774	0	12	1	12	be	struct	unk_80149774_t			
-root	results_title_boxes		0x80149778	0	4	1	4	be	struct	results_title_boxes_t			
+root	results_title_boxes		0x80149778	0	4	2	4	be	struct	results_title_boxes_t			
 root	text		0x80149780	0	1569	1	1569	be	struct	text_t			
 root	any_repeat		0x80149784	0	4	1	4	be	u32				30
 root	hud		0x80149788	0	4	1	4	be	struct	hud_t			
 root	track_index		0x8014978C	0	1	1	1	be	s8				193
 root	unk_80149794		0x80149794	0	1	1	1	be	u8				3
-root	results_menu_boxes		0x80149798	0	4	1	4	be	struct	results_menu_boxes_t			
-root	unk_8014979C		0x8014979C	0	4	1	4	be	u32				2
-root	unk_801497A0		0x801497A0	0	4	1	4	be	u32				2
+root	results_menu_boxes		0x80149798	0	4	3	4	be	struct	results_menu_boxes_t			
 root	unk_801497C4		0x801497C4	0	1	1	1	be	u8				3
 root	gfxp		0x801497C8	0	4	1	4	be	ptr				242
 root	unk_801497E8		0x801497E8	0	1	1	1	be	u8				1
@@ -5168,6 +5182,7 @@ root	lap_length		0x801543AC	0	4	1	4	be	f32				5
 root	unk_801543B0		0x801543B0	0	4	1	4	be	u32				8
 root	race_clock		0x801543CC	0	4	1	4	be	f32				1000000
 root	arr_801543D3		0x801543D3	0	1	1	5	be	u8				1
+root	unk_801543D4		0x801543D4	0	1	1	1	be	u8				1000000
 root	arr_801543D8		0x801543D8	0	5	24	5	be	struct	arr_801543D8_t			
 root	circuit_schedule		0x801543D8	0	5	24	5	be	struct	circuit_schedule_t			
 root	gShadowTextureId		0x80154450	0	76	6	76	be	struct	gShadowTextureId_t			
@@ -16259,7 +16274,6 @@ member	blit_pool_t	blit	0x0	0	4	1	4	be	u32			N3.tsv	6
 member	level_t	object_tree	0x0	0	4	1	4	be	u32			N2.tsv	4
 member	level_t	placement_keys	0x50	4	4	1	4	be	u32			N2.tsv	6
 member	unk_80149774_t	unk_0	0x0	0	1	1	1	be	u8				3
-member	unk_80149774_t	unk_4	0x8	4	4	1	4	be	u32			rec H5	3
 member	results_title_boxes_t	handle	0x0	0	4	1	4	be	u32			N3.tsv	5
 member	results_menu_boxes_t	handle	0x0	0	4	1	4	be	u32			N3.tsv	5
 member	event_free_list_t	head	0x0	0	4	1	4	be	u32			N4b.tsv	4
