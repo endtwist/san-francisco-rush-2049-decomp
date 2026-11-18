@@ -11,48 +11,34 @@
  * ROM: 0x800C54F0 (244 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include <assert.h>
 #include "rom_calls.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-void pp_car_respawn_start(s16 arg0, s32 arg1);
+void car_respawn_start(s16 slot, s32 arg1);
 
-void pp_car_respawn_start(s16 arg0, s32 arg1)
+void car_respawn_start(s16 slot, s32 arg1)
 {
-    {
-        u32 temp_v0_2;
-        u32 new_var;
-        s32 new_var2;
-        s32 temp_v0;
-        if (!(pp_ld_f32(0x801543CCu) < 5.0f))
-            {
-                ;
-                new_var2 = (s32)-1u;
-                new_var = 0x8014A250u;
-                if (LD(g_game_mode) == 4)
-                    {
-                        stunt_abort((s32)arg0);
-                    }
-                if (LD(g_game_mode) == 6)
-                    {
-                        (s32)pp_call_i(0x8038CA24u, "i", "func_8038ca24", 1, pp_ai((u32)arg0));
-                    }
-                car_place_on_path(2, (u32)(arg0 * 2056) * 1u + new_var, temp_v0 = 1);
-                temp_v0_2 = 0x80152818u + (u32)arg0 * 952u;
-                pp_st_u8(temp_v0_2 + 236 /*.pad0EC*/ + 620 * 1u, 2);
-                if ((s8)pp_ld_u8(0x80142760u) != 0 && arg1 != 0)
-                    {
-                        pp_st_u8(temp_v0_2 + 236 /*.pad0EC*/ + 621 * 1u, 0);
-                        return;
-                    }
-                pp_st_u8(temp_v0_2 + 236 /*.pad0EC*/ + 621 * 1u, (u8)new_var2);
-            }
-    }
+    if (race_clock < 5.0f)
+        return;
+    assert(slot >= 0 && slot < 6);
+    if (game_mode == 4)
+        stunt_abort((s32)slot);
+    if (game_mode == 6)
+        pp_call_i(0x8038CA24u, "i", "func_8038ca24", 1, pp_ai((u32)slot));
+    car_place_on_path(2, nat_map_n64(&cars[slot]), 1);
+    game_car[slot].clear = 2;
+    if (elimination_rule != 0 && arg1 != 0)
+        game_car[slot].pl_excluded = 0;
+    else
+        game_car[slot].pl_excluded = -1;
 }
 
 PPRet pp_thunk_car_respawn_start(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_respawn_start((s16)a[0].v.i, (s32)a[1].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    car_respawn_start((s16)a[0].v.i, (s32)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_car_respawn_start = { "car_respawn_start", 0x800C54F0u, "ii", 'v', 32, pp_thunk_car_respawn_start, 'g' };
