@@ -6,7 +6,7 @@
  * ROM: 0x800F8E90 (56 bytes)
  */
 #include "pp_rt.h"
-#include <assert.h>
+#include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
 
@@ -15,10 +15,10 @@ void view_vec_clear(s16 view);
 /* view_vec_clear @ 0x800F8E90 */
 void view_vec_clear(s16 view)
 {
-    assert(view >= 0 && view < 4);
-    vec[view].x = 0.0f;
-    vec[view].y = 0.0f;
-    vec[view].z = 0.0f;
+    vec_t *v = &vec[NAT_IDX(view, 4)];
+    v->x = 0.0f;
+    v->y = 0.0f;
+    v->z = 0.0f;
 }
 
 PPRet pp_thunk_view_vec_clear(const PPArg *a)

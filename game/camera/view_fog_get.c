@@ -7,7 +7,7 @@
  * ROM: 0x800A7428 (88 bytes)
  */
 #include "pp_rt.h"
-#include <assert.h>
+#include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
 
@@ -16,13 +16,13 @@ void view_fog_get(u16 *near_clip, u16 *far_clip, u8 *red, u8 *green, u8 *blue, u
 /* view_fog_get @ 0x800A7428 */
 void view_fog_get(u16 *near_clip, u16 *far_clip, u8 *red, u8 *green, u8 *blue, u8 *alpha, s32 view)
 {
-    assert(view >= 0 && view < 4);
-    *near_clip = arr_8017A510[view].near_clip;
-    *far_clip = arr_8017A510[view].far_clip;
-    *red = arr_8017A510[view].red;
-    *green = arr_8017A510[view].green;
-    *blue = arr_8017A510[view].blue;
-    *alpha = arr_8017A510[view].alpha;
+    arr_8017A510_t *v = &arr_8017A510[NAT_IDX(view, 4)];
+    *near_clip = v->near_clip;
+    *far_clip = v->far_clip;
+    *red = v->red;
+    *green = v->green;
+    *blue = v->blue;
+    *alpha = v->alpha;
 }
 
 PPRet pp_thunk_view_fog_get(const PPArg *a)

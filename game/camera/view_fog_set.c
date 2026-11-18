@@ -7,7 +7,7 @@
  * ROM: 0x800A7480 (136 bytes)
  */
 #include "pp_rt.h"
-#include <assert.h>
+#include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
 
@@ -17,13 +17,13 @@ void view_fog_set(s16 near_clip, s16 far_clip, s8 red, s8 green, u8 blue, u8 alp
 void view_fog_set(s16 near_clip, s16 far_clip, s8 red, s8 green, u8 blue, u8 alpha, s32 view)
 {
     s32 color;
-    assert(view >= 0 && view < 4);
-    arr_8017A510[view].near_clip = (u16)near_clip;
-    arr_8017A510[view].far_clip = (u16)far_clip;
-    arr_8017A510[view].red = (u8)red;
-    arr_8017A510[view].green = (u8)green;
-    arr_8017A510[view].blue = blue;
-    arr_8017A510[view].alpha = alpha;
+    arr_8017A510_t *v = &arr_8017A510[NAT_IDX(view, 4)];
+    v->near_clip = (u16)near_clip;
+    v->far_clip = (u16)far_clip;
+    v->red = (u8)red;
+    v->green = (u8)green;
+    v->blue = blue;
+    v->alpha = alpha;
     color = (((red << 8) & 63488) | ((green * 8) & 1984) | ((blue >> 2) & 62) | 1) & 65535;
     gfx_80124FC8.fill_color_word = (u32)((color << 16) | color);
 }

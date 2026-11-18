@@ -10,7 +10,7 @@
  * ROM: 0x800D0B14 (140 bytes)
  */
 #include "pp_rt.h"
-#include <assert.h>
+#include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
 
@@ -18,10 +18,9 @@ f32 car_mass_scale_calc(const Car *car);
 
 f32 car_mass_scale_calc(const Car *car)
 {
-    assert(car->car_type < 13 && car->mass_type >= 0 && car->mass_type < 6 && car->tune_type_B >= 0 && car->tune_type_B < 2);
-    f32 d = mass_part_value[car->mass_type].value - k_car_mass.part_reference;
-    return ((car_type_base_mass[car->car_type].mass + d * k_car_mass.scale_per_unit) + (f32)cheats_80143F1C.mass * k_car_mass.scale_per_unit) *
-           tune_table[car->tune_type_B].mass_factor;
+    f32 d = mass_part_value[NAT_IDX(car->mass_type, 6)].value - k_car_mass.part_reference;
+    return ((car_type_base_mass[NAT_IDX(car->car_type, 13)].mass + d * k_car_mass.scale_per_unit) + (f32)cheats_80143F1C.mass * k_car_mass.scale_per_unit) *
+           tune_table[NAT_IDX(car->tune_type_B, 2)].mass_factor;
 }
 
 PPRet pp_thunk_car_mass_scale_calc(const PPArg *a)

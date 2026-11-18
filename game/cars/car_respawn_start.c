@@ -11,7 +11,7 @@
  * ROM: 0x800C54F0 (244 bytes)
  */
 #include "pp_rt.h"
-#include <assert.h>
+#include "native/nat_idx.h"
 #include "rom_calls.h"
 #include "native/types.h"
 #include "native/nat.h"
@@ -24,7 +24,7 @@ void car_respawn_start(s16 slot, s32 arg1)
 {
     if (race_clock < 5.0f)
         return;
-    assert(slot >= 0 && slot < 6);
+    NAT_IDX(slot, 6);
     if (game_mode == 4)
         stunt_abort((s32)slot);
     if (game_mode == 6)

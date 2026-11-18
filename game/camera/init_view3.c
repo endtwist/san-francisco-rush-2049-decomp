@@ -8,7 +8,7 @@
  * ROM: 0x800E9234 (148 bytes)
  */
 #include "pp_rt.h"
-#include <assert.h>
+#include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
 
@@ -21,7 +21,7 @@ void init_view3(CarData *gc)
     gc->saved_render_state = 2;
     view = gc->slot_35C;
     gc->render_state = gc->saved_render_state;
-    assert(view >= 0 && view < 4);
+    NAT_IDX(view, 4);
     if (gstate & 8) {
         chase_cam[view].offset_dir_scale = 5.0f;
         chase_cam_801526F8[view].offset_axis_scale = 2.0e1f;
