@@ -5178,18 +5178,23 @@
 "src_sha": "51ca6a0aad4402422d17fa0cdd4d4a2d5a99c7f68167614163ed9c488af9eaf6"
 },
 "option_default_get": {
-"code_lines": 91,
+"cases": 50,
+"code_lines": 16,
 "equivalent": 0,
-"executed_lines": 29,
-"killed": 1,
+"executed_lines": 16,
+"killed": 4,
 "log": [
-"' == ' -> ' != ' line 57: killed"
+"' == ' -> ' != ' line 31: killed",
+"' == ' -> ' != ' line 30: killed",
+"' < ' -> ' <= ' line 27: killed",
+"' > ' -> ' >= ' line 27: killed"
 ],
-"mutants": 1,
-"sites_executed": 1,
-"sites_total": 1,
+"mutants": 4,
+"sites_executed": 4,
+"sites_total": 4,
 "src": "game/save/option_default_get.c",
-"src_sha": "c23b85a6dbcac132b6c8b139c88326210c391dbae89b0930ea2d7a9467274cf8"
+"src_sha": "40ca6aa324a474b828198f009eb295b829810fe921f22e5ef6fa9b5bed112c93",
+"via": "native-diffcheck"
 },
 "overlay_b_load": {
 "code_lines": 5,
@@ -5271,20 +5276,20 @@
 "src_sha": "7478666cb0c300951deb05598dec4053e5c0d40a250ae79ccd4c084e1603418b"
 },
 "pak_enabled_get": {
-"code_lines": 5,
+"cases": 62,
+"code_lines": 6,
 "equivalent": 0,
-"executed_lines": 5,
-"killed": 3,
+"executed_lines": 6,
+"killed": 1,
 "log": [
-"' + ' -> ' - ' line 16: killed",
-"' * ' -> ' + ' line 16: killed",
-"' * ' -> ' + ' line 16: killed"
+"' != ' -> ' == ' line 17: killed"
 ],
-"mutants": 3,
-"sites_executed": 3,
-"sites_total": 3,
+"mutants": 1,
+"sites_executed": 1,
+"sites_total": 1,
 "src": "game/save/pak_enabled_get.c",
-"src_sha": "3567c7d0079de47a015d53495ab52e77332332bf70e031bdd87e92e402cea3e7"
+"src_sha": "f15eb192ff642c688ec7fa1296cab4d08651f065dfe0a6656f654ccf6670f14f",
+"via": "native-diffcheck"
 },
 "pak_entry_alloc": {
 "code_lines": 38,
@@ -5362,61 +5367,55 @@
 "src_sha": "2f695a5d2a04c6b86420d572aa48a57d1f2bb8a3eea2666e75c4845732099cce"
 },
 "pak_free_pages": {
-"code_lines": 5,
+"cases": 24,
+"code_lines": 6,
 "equivalent": 0,
-"executed_lines": 5,
-"killed": 6,
+"executed_lines": 6,
+"killed": 3,
 "log": [
-"' * ' -> ' + ' line 16: killed",
-"' + ' -> ' - ' line 16: killed",
-"' + ' -> ' - ' line 16: killed",
-"' * ' -> ' + ' line 16: killed",
-"' + ' -> ' - ' line 16: killed",
-"' + 255)' -> ' + 259)' line 16: killed"
+"' != ' -> ' == ' line 17: killed",
+"' + ' -> ' - ' line 20: killed",
+"' + 255)' -> ' + 259)' line 20: killed"
 ],
-"mutants": 6,
-"sites_executed": 6,
-"sites_total": 6,
+"mutants": 3,
+"sites_executed": 3,
+"sites_total": 3,
 "src": "game/save/pak_free_pages.c",
-"src_sha": "8c353cc9c8a95de3ab08dd6c86f012dc21dee840bb2a885ae47c4e51380894cd"
+"src_sha": "63a171dbb4a0d364dbbf310fbb599ea1942f38d97fd9f4f6d4e02a5b15a891b8",
+"via": "native-diffcheck"
 },
 "pak_insert_poll": {
-"code_lines": 24,
-"equivalent": 1,
-"executed_lines": 24,
-"killed": 6,
+"cases": 160,
+"code_lines": 15,
+"equivalent": 0,
+"executed_lines": 15,
+"killed": 1,
 "log": [
-"' + ' -> ' - ' line 31: killed",
-"' < ' -> ' <= ' line 19: SURVIVED",
-"' + ' -> ' - ' line 32: killed",
-"'pp_ld_u8(' -> 'pp_ld_s8(' line 21: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 25: killed",
-"' + ' -> ' - ' line 23: killed",
-"' + ' -> ' - ' line 29: killed",
-"' * ' -> ' + ' line 31: killed"
+"' != ' -> ' == ' line 22: killed"
 ],
-"mutants": 7,
-"sites_executed": 31,
-"sites_total": 31,
+"mutants": 1,
+"sites_executed": 1,
+"sites_total": 1,
 "src": "game/save/pak_insert_poll.c",
-"src_sha": "9a3c7e2dec884bf28db4136b3eee1e18f8b4241178da2514b8e6c1b9febd546e"
+"src_sha": "2b9197442d294772d9568c15c3f6252bf7f734df9b118d7fa3092a5ed2db57ba",
+"via": "native-diffcheck"
 },
 "pak_is_disabled": {
-"code_lines": 5,
+"cases": 34,
+"code_lines": 6,
 "equivalent": 0,
-"executed_lines": 5,
-"killed": 4,
+"executed_lines": 6,
+"killed": 2,
 "log": [
-"' + ' -> ' - ' line 16: killed",
-"' * ' -> ' + ' line 16: killed",
-"' * ' -> ' + ' line 16: killed",
-"' == ' -> ' != ' line 16: killed"
+"' == ' -> ' != ' line 19: killed",
+"' != ' -> ' == ' line 16: killed"
 ],
-"mutants": 4,
-"sites_executed": 4,
-"sites_total": 4,
+"mutants": 2,
+"sites_executed": 2,
+"sites_total": 2,
 "src": "game/save/pak_is_disabled.c",
-"src_sha": "44fa8e2b1b74716cc34661e3a73b6fb070f7c2707bbb44a572c5acfda19fac13"
+"src_sha": "18880827fa27bf6532617b42c287b21e7b2fb25ed0f1b589912e3fc8dc11ef4a",
+"via": "native-diffcheck"
 },
 "pak_lock": {
 "code_lines": 10,
@@ -5518,53 +5517,52 @@
 "src_sha": "203219e27b4d512667b9018d07aca15b8735014f731515ff1213132c21b8a034"
 },
 "pak_present_get": {
-"code_lines": 5,
+"cases": 43,
+"code_lines": 6,
 "equivalent": 0,
-"executed_lines": 5,
-"killed": 3,
+"executed_lines": 6,
+"killed": 1,
 "log": [
-"' + ' -> ' - ' line 16: killed",
-"' * ' -> ' + ' line 16: killed",
-"' * ' -> ' + ' line 16: killed"
+"' != ' -> ' == ' line 17: killed"
 ],
-"mutants": 3,
-"sites_executed": 3,
-"sites_total": 3,
+"mutants": 1,
+"sites_executed": 1,
+"sites_total": 1,
 "src": "game/save/pak_present_get.c",
-"src_sha": "ec56593283bc93b162386173c76caaf77c972b5c053c03f0206ec955df0b42e6"
+"src_sha": "c7cec335f09a0de512cd4a50b262a32fa971d9c808e2f38ecceea230a7bafd5c",
+"via": "native-diffcheck"
 },
 "pak_state_byte5_get": {
-"code_lines": 5,
+"cases": 44,
+"code_lines": 6,
 "equivalent": 0,
-"executed_lines": 5,
-"killed": 4,
+"executed_lines": 6,
+"killed": 1,
 "log": [
-"' * ' -> ' + ' line 16: killed",
-"' + ' -> ' - ' line 16: killed",
-"' + ' -> ' - ' line 16: killed",
-"' * ' -> ' + ' line 16: killed"
+"' != ' -> ' == ' line 18: killed"
 ],
-"mutants": 4,
-"sites_executed": 4,
-"sites_total": 4,
+"mutants": 1,
+"sites_executed": 1,
+"sites_total": 1,
 "src": "game/save/pak_state_byte5_get.c",
-"src_sha": "ba2ee765a3d76eae78d66e8740944c58e7171b6656b75ade26b57799d332eb18"
+"src_sha": "acb58cba3c3fd59688958c51f2eda4bdd4c90f3ee4298339188c8f713c5d3707",
+"via": "native-diffcheck"
 },
 "pak_state_byte6_get": {
-"code_lines": 5,
+"cases": 44,
+"code_lines": 6,
 "equivalent": 0,
-"executed_lines": 5,
-"killed": 3,
+"executed_lines": 6,
+"killed": 1,
 "log": [
-"' + ' -> ' - ' line 16: killed",
-"' * ' -> ' + ' line 16: killed",
-"' * ' -> ' + ' line 16: killed"
+"' != ' -> ' == ' line 18: killed"
 ],
-"mutants": 3,
-"sites_executed": 3,
-"sites_total": 3,
+"mutants": 1,
+"sites_executed": 1,
+"sites_total": 1,
 "src": "game/save/pak_state_byte6_get.c",
-"src_sha": "faefc6d9f596fc3e93302ea4945f271bc72e4cdf27dfd1ff5a744994c9eae79e"
+"src_sha": "e912923e5819971593387d005e894eed2f8aecbd76e9af09e4ba1d8f11d194d4",
+"via": "native-diffcheck"
 },
 "pak_str_decode": {
 "code_lines": 55,

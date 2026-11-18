@@ -6,102 +6,31 @@
  * 0. A selector above 40 falls off the end without returning a value.
  *
  * ROM: 0x800CCB40 (396 bytes)
+ * Native: the defaults are a table indexed by the selector (0 to 40); option 9 is 1 on a console whose TV type word (unk_80000300) is 0.
+ * A selector outside 0 to 40 returned no value in the original (it fell off the end); here it returns -1.
  */
 #include "pp_rt.h"
+#include "native/types.h"
 
 s8 pp_option_default_get(s32 selector);
 
 s8 pp_option_default_get(s32 selector)
 {
-    {
-        switch (selector)
-            {
-                case 21:
-                    return 3;
-                case 22:
-                    return 5;
-                case 0:
-                    return 1;
-                case 23:
-                    return 1;
-                case 1:
-                    return 1;
-                case 2:
-                    return 1;
-                case 3:
-                    return 1;
-                case 4:
-                    return 1;
-                case 5:
-                    return 1;
-                case 6:
-                    return 1;
-                case 7:
-                    return 1;
-                case 8:
-                    return 1;
-                case 24:
-                    return 2;
-                case 25:
-                    return 0;
-                case 26:
-                    return 2;
-                case 27:
-                    return 0;
-                case 28:
-                    return 0;
-                case 29:
-                    return 0;
-                case 30:
-                    return 0;
-                case 9:
-                    return (s8)(pp_ld_u32(0x80000300u) == 0 || 0);
-                case 31:
-                    return 0;
-                case 10:
-                    return 1;
-                case 11:
-                    return 1;
-                case 12:
-                    return 10;
-                case 13:
-                    return 10;
-                case 14:
-                    return 12;
-                case 15:
-                    return 0;
-                case 16:
-                    return 0;
-                case 17:
-                    return 0;
-                case 18:
-                    return 1;
-                case 19:
-                    return 0;
-                case 20:
-                    return 0;
-                case 32:
-                    return 0;
-                case 33:
-                    return 0;
-                case 35:
-                    return 5;
-                case 34:
-                    return 69;
-                case 36:
-                    return 30;
-                case 37:
-                    return 0;
-                case 39:
-                    return 8;
-                case 38:
-                    return 10;
-                case 40:
-                    return 0;
-                default:
-                    break;
-            }
+    static const s8 defaults[41] = {
+        1, 1, 1, 1, 1, 1, 1, 1, 1, 0,
+        1, 1, 10, 10, 12, 0, 0, 0, 1, 0,
+        0, 3, 5, 1, 2, 0, 2, 0, 0, 0,
+        0, 0, 0, 0, 69, 5, 30, 0, 10, 8,
+        0,
+    };
+
+    if (selector < 0 || selector > 40) {
+        return -1;
     }
+    if (selector == 9) {
+        return (s8)(unk_80000300 == 0);
+    }
+    return defaults[selector];
 }
 
 PPRet pp_thunk_option_default_get(const PPArg *a)

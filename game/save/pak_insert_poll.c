@@ -8,35 +8,27 @@
  * (record +3) is set so pak_poll re-reads the port.
  *
  * ROM: 0x800A43FC (212 bytes)
+ * Native: the pak system flag is pak.active, the controller status bytes cont_status[port].status and the port records paks[port] (four ports).
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
 
 void pp_pak_insert_poll(void);
 
 void pp_pak_insert_poll(void)
 {
-    {
-        s32 i;
-        if (LD(st_pak.active))
-            {
-                for (i = 0; i < 4; i++)
-                    {
-                        if ((LD(cont_status, i, status) & 1) && !(LD(cont_status, i, status) & 2))
-                            {
-                                if (!LD(paks, i, inserted))
-                                    {
-                                        ST(paks, i, inserted, 1);
-                                    }
-                            }
-                        else
-                            if (LD(paks, i, inserted))
-                                {
-                                    ST(paks, i, inserted, 0);
-                                    ST(paks, i, changed, 1);
-                                }
-                    }
+    s32 i;
+    if (pak.active) {
+        for (i = 0; i != 4; i++) {
+            if ((cont_status[i].status & 1) && !(cont_status[i].status & 2)) {
+                if (!paks[i].inserted) {
+                    paks[i].inserted = 1;
+                }
+            } else if (paks[i].inserted) {
+                paks[i].inserted = 0;
+                paks[i].changed = 1;
             }
+        }
     }
 }
 
