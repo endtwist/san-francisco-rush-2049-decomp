@@ -11,7 +11,7 @@ into the single resources folder:
   tools/content/meshes/<name>_textures.json  per-mesh texture table (key -> w, h, cms, cmt, ...)
     start/snap_*.gz           start-state RDRAM images (scripts/make_snapshots.sh)
     frontend/                 fe_globals.bin, fe_module_state.bin, rom_strings.json
-    ui/                       ROM font sheets + metrics, menu_bg.png
+    ui/                       ROM font sheets + metrics
     dev/                      decomp_trajectory.json (self-test reference column)
     models/                   (GLB per OBJS object + LOD; empty)
     data/                     (game data resources by id, data lane; empty)
@@ -90,7 +90,7 @@ def main():
             mv(p, os.path.join(DST, "start", name))
         elif name in ("fe_globals.bin", "fe_module_state.bin", "rom_strings.json"):
             mv(p, os.path.join(DST, "frontend", name))
-        elif name.startswith("font_") or name == "menu_bg.png":
+        elif name.startswith("font_"):
             mv(p, os.path.join(DST, "ui", name))
         elif name == "decomp_trajectory.json":
             mv(p, os.path.join(DST, "dev", name))
