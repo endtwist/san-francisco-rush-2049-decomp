@@ -9,18 +9,18 @@
  * ROM: 0x80095528 (404 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 void pp_snd_master_volume_set(f32 value, u16 channel, s32 first, s32 second);
 
 void pp_snd_master_volume_set(f32 value, u16 channel, s32 first, s32 second)
 {
-    {
-        if (first)
-            sndMasterVolume((u8)pp_f2i_u32((value * 127.0f) * pp_ld_f32(0x80123A6Cu)), channel, 1, 0);
-        if (second)
-            sndMasterVolume((u8)pp_f2i_u32(value * 127.0f), channel, 0, 1);
-    }
+    if (first)
+        sndMasterVolume((u8)pp_f2i_u32((value * 127.0f) * unk_80123A6C), channel, 1, 0);
+    if (second)
+        sndMasterVolume((u8)pp_f2i_u32(value * 127.0f), channel, 0, 1);
 }
 
 PPRet pp_thunk_snd_master_volume_set(const PPArg *a)
