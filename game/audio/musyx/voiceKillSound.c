@@ -14,130 +14,74 @@
  * ROM: 0x8001FA18 (204 bytes)  voiceKillSound
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "musyx_native.h"
 #include "rom_calls.h"
-#include "records.h"
+#include "musyx_voice.h"
 
-static u32 pp_vid_list_find(u32 key);
-static void pp_vidRemoveVoiceReferences(u32 state);
+static VidNode *pp_vid_list_find(u32 key);
 static s32 pp_vidGetInternalId(u32 key);
-static void pp_voiceKill(u32 state);
+static void pp_voiceKill(VoiceState *state);
 s32 pp_voiceKillSound(u32 key);
 
-static u32 pp_vid_list_find(u32 key)
+static VidNode *pp_vid_list_find(u32 key)
 {
-    {
-        u32 node;
-        node = LD(vid_list.head);
-        while (node != 0)
-            {
-                if (key == LDR(vid_list_x, node, key))
-                    return node;
-                if (key < LDR(vid_list_x, node, key))
-                    break;
-                node = LDR(vid_list_x, node, next);
-            }
-        return 0;
+    VidNode *node;
+    node = vid_list.head;
+    while (node != NULL) {
+        if (key == node->key)
+            return node;
+        if (key < node->key)
+            break;
+        node = node->next;
     }
-}
-
-static void pp_vidRemoveVoiceReferences(u32 state)
-{
-    {
-        voiceResetLastStarted(state);
-        if (pp_ld_u32(state + 96 /*VoiceState.identifier60*/) != 4294967295u)
-            {
-                if (pp_ld_u32(state + 20 /*VoiceState.parent_identifier*/) != 4294967295u)
-                    {
-                        ST(arr_8004BEB8, pp_ld_u32(state + 20 /*VoiceState.parent_identifier*/) & 255, next_identifier, pp_ld_u32(state + 16 /*VoiceState.next_identifier*/));
-                        if (pp_ld_u32(state + 16 /*VoiceState.next_identifier*/) != 4294967295u)
-                            {
-                                ST(arr_8004BEB8, pp_ld_u32(state + 16 /*VoiceState.next_identifier*/) & 255, parent_identifier, pp_ld_u32(state + 20 /*VoiceState.parent_identifier*/));
-                            }
-                    }
-                else
-                    if (pp_ld_u32(state + 16 /*VoiceState.next_identifier*/) != 4294967295u)
-                        {
-                            pp_st_s32(pp_ld_u32(state + 24 /*VoiceState.entry18*/) + 12 /*SequenceNode.value*/, (s32)pp_ld_u32(state + 16 /*VoiceState.next_identifier*/));
-                            ST(arr_8004BEB8, pp_ld_u32(state + 16 /*VoiceState.next_identifier*/) & 255, parent_identifier, 4294967295u);
-                            ST(arr_8004BEB8, pp_ld_u32(state + 16 /*VoiceState.next_identifier*/) & 255, entry18, pp_ld_u32(state + 24 /*VoiceState.entry18*/));
-                        }
-                    else
-                        {
-                            if (pp_ld_u32(pp_ld_u32(state + 24 /*VoiceState.entry18*/) + 4 /*SequenceNode.previous*/) != 0)
-                                {
-                                    pp_st_u32(pp_ld_u32(pp_ld_u32(state + 24 /*VoiceState.entry18*/) + 4 /*SequenceNode.previous*/) + 0 /*SequenceNode.next*/, pp_ld_u32(pp_ld_u32(state + 24 /*VoiceState.entry18*/) + 0 /*SequenceNode.next*/));
-                                }
-                            else
-                                {
-                                    ST(vid_list.head, pp_ld_u32(pp_ld_u32(state + 24 /*VoiceState.entry18*/) + 0 /*SequenceNode.next*/));
-                                }
-                            if (pp_ld_u32(pp_ld_u32(state + 24 /*VoiceState.entry18*/) + 0 /*SequenceNode.next*/) != 0)
-                                {
-                                    pp_st_u32(pp_ld_u32(pp_ld_u32(state + 24 /*VoiceState.entry18*/) + 0 /*SequenceNode.next*/) + 4 /*SequenceNode.previous*/, pp_ld_u32(pp_ld_u32(state + 24 /*VoiceState.entry18*/) + 4 /*SequenceNode.previous*/));
-                                }
-                            pp_st_u32(pp_ld_u32(state + 24 /*VoiceState.entry18*/) + 0 /*SequenceNode.next*/, LD(vid_list.free_nodes));
-                            if (LD(vid_list.free_nodes) != 0)
-                                pp_st_u32(LD(vid_list.free_nodes) + 4 /*SequenceNode.previous*/, pp_ld_u32(state + 24 /*VoiceState.entry18*/));
-                            pp_st_u32(pp_ld_u32(state + 24 /*VoiceState.entry18*/) + 4 /*SequenceNode.previous*/, 0);
-                            ST(vid_list.free_nodes, pp_ld_u32(state + 24 /*VoiceState.entry18*/));
-                        }
-            }
-    }
+    return NULL;
 }
 
 static s32 pp_vidGetInternalId(u32 key)
 {
-    {
-        u32 node;
-        if (key != 4294967295u)
-            {
-                node = pp_vid_list_find(key);
-                if (node != 0)
-                    return LDR(vid_list_x, node, value);
-            }
-        return -1;
+    VidNode *node;
+    if (key != 4294967295u) {
+        node = pp_vid_list_find(key);
+        if (node != NULL)
+            return node->value;
     }
+    return -1;
 }
 
-static void pp_voiceKill(u32 state)
+static void pp_voiceKill(VoiceState *state)
 {
-    {
-        pp_vidRemoveVoiceReferences(state);
-        pp_st_u32(state + 36 /*VoiceState.flags24*/, pp_ld_u32(state + 36 /*VoiceState.flags24*/) & ~3u);
-        pp_st_u32(state + 40 /*VoiceState.value28*/, 0);
-        voiceFree(state);
-    }
+    mx_vid_remove_voice_references(state);
+    state->flags &= ~3u;
+    state->age_count = 0;
+    voiceFree(nat_map_n64(state));
 }
 
+/* Kills every voice of the public sound id `key` (the chain starts at the voice the id node names) and keys off its hardware
+ * voice. Returns 0 if any voice was found, else -1. */
 s32 pp_voiceKillSound(u32 key)
 {
-    {
-        s32 result;
-        u32 index;
-        u32 next;
-        result = -1;
-        if (LD(snd_engine.initialized))
-            {
-                key = (u32)pp_vidGetInternalId(key);
-                while (key != 4294967295u)
-                    {
-                        index = key & 255;
-                        next = LD(arr_8004BEB8, index, next_identifier);
-                        if (key == LD(arr_8004BEB8, index, identifier))
-                            {
-                                result = 0;
-                                if (LD(arr_8004BEB8, index, command00) != 0)
-                                    {
-                                        pp_voiceKill(0x8004BEB8u + index * 416u);
-                                    }
-                                hwKeyOff((s32)index);
-                            }
-                        key = next;
-                    }
+    s32 result;
+    u32 index;
+    u32 next;
+    result = -1;
+    if (snd_engine.initialized) {
+        key = (u32)pp_vidGetInternalId(key);
+        while (key != 4294967295u) {
+            index = key & 255;
+            MX_CHECK(index, voices);
+            next = voices[index].next_identifier;
+            if (key == voices[index].identifier) {
+                result = 0;
+                if (voices[index].command00 != NULL)
+                    pp_voiceKill(&voices[index]);
+                hwKeyOff((s32)index);
             }
-        return result;
+            key = next;
+        }
     }
+    return result;
 }
 
 PPRet pp_thunk_voiceKillSound(const PPArg *a)

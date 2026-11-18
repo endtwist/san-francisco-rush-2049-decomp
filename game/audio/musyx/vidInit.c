@@ -8,29 +8,28 @@
  * ROM: 0x8001E9B0 (240 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
-#include "records.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "musyx_native.h"
 
 void pp_vidInit(void);
 
+/* No ids used; the 32 id nodes chained into the free list. */
 void pp_vidInit(void)
 {
-    {
-        u32 previous;
-        s32 i;
-        ST(vid_list.next_id, 0);
-        ST(vid_list.head, 0);
-        ST(vid_list.free_nodes, 0x80050A50u);
-        previous = 0;
-        for (i = 0; i < 32; i++)
-            {
-                ST(arr_80050A50, i, previous, previous);
-                if (previous != 0)
-                    STR(vid_list_x, previous, next, 0x80050A50u + (u32)i * 16u);
-                previous = 0x80050A50u + (u32)i * 16u;
-            }
-        STR(vid_list_x, previous, next, 0);
+    VidNode *previous;
+    s32 i;
+    vid_list.next_id = 0;
+    vid_list.head = NULL;
+    vid_list.free_nodes = &vid_nodes[0];
+    previous = NULL;
+    for (i = 0; i < MX_COUNT(vid_nodes); i++) {
+        vid_nodes[i].previous = previous;
+        if (previous != NULL)
+            previous->next = &vid_nodes[i];
+        previous = &vid_nodes[i];
     }
+    previous->next = NULL;
 }
 
 PPRet pp_thunk_vidInit(const PPArg *a)

@@ -5,39 +5,33 @@
  * ROM: 0x80021844 (136 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "musyx_native.h"
 
-void pp_voiceResetLastStarted(u32 voice);
+void pp_voiceResetLastStarted(VoiceState *voice);
 
-void pp_voiceResetLastStarted(u32 voice)
+void pp_voiceResetLastStarted(VoiceState *voice)
 {
-    {
-        u8 index;
-        if (pp_ld_u32(voice + 96 /*VoiceState.id60*/) != 4294967295u && pp_ld_u8(voice + 74 /*VoiceState.channel4A*/) != 255)
-            {
-                index = (u8)pp_ld_u32(voice + 96 /*VoiceState.id60*/);
-                if (pp_ld_u8(voice + 75 /*VoiceState.set4B*/) == 255)
-                    {
-                        if (LD(last_started, index, voice_index) == index)
-                            {
-                                ST(last_started, index, voice_index, 255);
-                            }
-                    }
-                else
-                    {
-                        if (pp_ld_u8(0x80056160u + pp_ld_u8(voice + 75 /*VoiceState.set4B*/) * 16u + pp_ld_u8(voice + 74 /*VoiceState.channel4A*/) * 1u) == index)
-                            {
-                                pp_st_u8(0x80056160u + pp_ld_u8(voice + 75 /*VoiceState.set4B*/) * 16u + pp_ld_u8(voice + 74 /*VoiceState.channel4A*/) * 1u, 255);
-                            }
-                    }
-            }
+    u8 index;
+    if (voice->identifier != 4294967295u && voice->midi_channel != 255) {
+        index = (u8)voice->identifier;
+        if (voice->midi_set == 255) {
+            MX_CHECK(index, last_started);
+            if (last_started[index].voice_index == index)
+                last_started[index].voice_index = 255;
+        } else {
+            MX_CHECK(voice->midi_set * 16 + voice->midi_channel, last_started_sets);
+            if (last_started_sets[voice->midi_set * 16 + voice->midi_channel] == index)
+                last_started_sets[voice->midi_set * 16 + voice->midi_channel] = 255;
+        }
     }
 }
 
 PPRet pp_thunk_voiceResetLastStarted(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_voiceResetLastStarted(a[0].v.i);
+    pp_voiceResetLastStarted((VoiceState *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_voiceResetLastStarted = { "voiceResetLastStarted", 0x80021844u, "i", 'v', 32, pp_thunk_voiceResetLastStarted, 'g' };
