@@ -6,14 +6,15 @@
  * ROM: 0x800F7604 (28 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
 
 s8 pp_unl_engine_unlocked(s32 row, s32 column);
 
 s8 pp_unl_engine_unlocked(s32 row, s32 column)
 {
-    {
-        return pp_ld_s8(0x80150ED8u + (u32)row * 9u + (u32)column * 1u);
-    }
+    if ((u32)row >= 4 || (u32)column >= 9)
+        return 0;
+    return unlock_engines[row].engine[column];
 }
 
 PPRet pp_thunk_unl_engine_unlocked(const PPArg *a)

@@ -7,24 +7,23 @@
  * ROM: 0x800F7564 (76 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
 
 s32 pp_unl_any_circuit(s32 field);
 
 s32 pp_unl_any_circuit(s32 field)
 {
-    {
-        s32 found = 0;
-        s32 i;
-        for (i = 0; i < LD(g_num_humans); i++)
-            {
-                if (pp_ld_s8(0x80150E88u + (u32)i * 4u + (u32)field * 1u))
-                    {
-                        found = 1;
-                    }
-            }
-        return found;
-    }
+    s32 found = 0;
+    s32 i;
+
+    if ((u32)field >= 4)
+        return 0;
+    for (i = 0; i < num_humans; i++)
+        {
+            if (unlock_circuits[i].circuit[field])
+                found = 1;
+        }
+    return found;
 }
 
 PPRet pp_thunk_unl_any_circuit(const PPArg *a)

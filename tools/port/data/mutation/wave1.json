@@ -11216,44 +11216,39 @@
 "src_sha": "2ab50e100c802f525657ea7e8b7f7070c432762a58d5a5f8b4dcacf72167457f"
 },
 "unl_any_circuit": {
-"code_lines": 14,
+"cases": 95,
+"code_lines": 12,
 "equivalent": 0,
-"executed_lines": 14,
-"killed": 6,
+"executed_lines": 12,
+"killed": 2,
 "log": [
-"' + ' -> ' - ' line 20: killed",
-"' < ' -> ' <= ' line 18: killed",
-"' * ' -> ' + ' line 20: killed",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 18: killed",
-"' + ' -> ' - ' line 20: killed",
-"' * ' -> ' + ' line 20: killed"
+"' < ' -> ' <= ' line 21: killed",
+"' >= ' -> ' > ' line 19: killed"
 ],
-"mutants": 6,
-"sites_executed": 6,
-"sites_total": 6,
+"mutants": 2,
+"sites_executed": 2,
+"sites_total": 2,
 "src": "game/unlocks/unl_any_circuit.c",
-"src_sha": "678fc0799a387f79838b6898d69a4017156fec9fcc80bf15d65261f89ff804c5"
+"src_sha": "11ae82662476bcd5be5591d0078c40137ada64f0cccecc5c6f1222eb9fe903e3",
+"via": "native-diffcheck"
 },
 "unl_any_track": {
-"code_lines": 12,
-"equivalent": 1,
-"executed_lines": 12,
-"killed": 7,
+"cases": 203,
+"cases_left_out": 3,
+"code_lines": 13,
+"equivalent": 0,
+"executed_lines": 13,
+"killed": 2,
 "log": [
-"' + ' -> ' - ' line 20: killed",
-"' < ' -> ' <= ' line 18: killed",
-"' * ' -> ' + ' line 20: killed",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 18: killed",
-"' + ' -> ' - ' line 20: EQUIVALENT (identical object)",
-"' + 0 /*.b*/)' -> ' + 4 /*.b*/)' line 20: killed",
-"' + ' -> ' - ' line 20: killed",
-"' * ' -> ' + ' line 20: killed"
+"' >= ' -> ' > ' line 20: killed",
+"' < ' -> ' <= ' line 22: killed"
 ],
-"mutants": 7,
-"sites_executed": 8,
-"sites_total": 8,
+"mutants": 2,
+"sites_executed": 2,
+"sites_total": 2,
 "src": "game/unlocks/unl_any_track.c",
-"src_sha": "74cddd2158b3e08f4b64e6f6f1d39514343677b25716d7d3eeffb080bb88316d"
+"src_sha": "575a8a915533ce002835dea5e8d0bea787c5bb7da508f18e0e20ebb3be08e7b2",
+"via": "native-diffcheck"
 },
 "unl_bitcount": {
 "code_lines": 15,
@@ -11271,55 +11266,55 @@
 "src_sha": "fc56dd9b224bb11edb893503ec3840eac0b1b74e767148c576ebeddd4abc0d04"
 },
 "unl_car_unlocked": {
+"cases": 61,
 "code_lines": 5,
 "equivalent": 0,
 "executed_lines": 5,
-"killed": 4,
+"killed": 2,
 "log": [
-"' + ' -> ' - ' line 16: killed",
-"' * ' -> ' + ' line 16: killed",
-"' + ' -> ' - ' line 16: killed",
-"' * ' -> ' + ' line 16: killed"
+"' >= ' -> ' > ' line 15: killed",
+"' >= ' -> ' > ' line 15: killed"
 ],
-"mutants": 4,
-"sites_executed": 4,
-"sites_total": 4,
+"mutants": 2,
+"sites_executed": 2,
+"sites_total": 2,
 "src": "game/unlocks/unl_car_unlocked.c",
-"src_sha": "af19935648d8aa4af6854c3e73687d0e9d130a4e2d0fa1dc7fbdb3689c7de9e2"
+"src_sha": "58676c60288b7ad2470a850bbaf71536de987d9889826c60a6fe27bec4faeb8a",
+"via": "native-diffcheck"
 },
 "unl_engine_unlocked": {
+"cases": 57,
 "code_lines": 5,
 "equivalent": 0,
 "executed_lines": 5,
-"killed": 4,
+"killed": 2,
 "log": [
-"' + ' -> ' - ' line 16: killed",
-"' * ' -> ' + ' line 16: killed",
-"' + ' -> ' - ' line 16: killed",
-"' * ' -> ' + ' line 16: killed"
+"' >= ' -> ' > ' line 15: killed",
+"' >= ' -> ' > ' line 15: killed"
 ],
-"mutants": 4,
-"sites_executed": 4,
-"sites_total": 4,
+"mutants": 2,
+"sites_executed": 2,
+"sites_total": 2,
 "src": "game/unlocks/unl_engine_unlocked.c",
-"src_sha": "bc96986301aa1b20bf4160e83b7d5a69d55f063c9121408ead4c0246f3e71989"
+"src_sha": "140c6174e9a37e415e2dc8d3c1cabe30cb57f13c028ef6ffeffbf1b6131bb375",
+"via": "native-diffcheck"
 },
 "unl_frame_unlocked": {
+"cases": 70,
 "code_lines": 5,
 "equivalent": 0,
 "executed_lines": 5,
-"killed": 4,
+"killed": 2,
 "log": [
-"' + ' -> ' - ' line 16: killed",
-"' * ' -> ' + ' line 16: killed",
-"' + ' -> ' - ' line 16: killed",
-"' * ' -> ' + ' line 16: killed"
+"' >= ' -> ' > ' line 15: killed",
+"' >= ' -> ' > ' line 15: killed"
 ],
-"mutants": 4,
-"sites_executed": 4,
-"sites_total": 4,
+"mutants": 2,
+"sites_executed": 2,
+"sites_total": 2,
 "src": "game/unlocks/unl_frame_unlocked.c",
-"src_sha": "7e03227de74ffff434f6cf371e99c7688871202add33a3c3226f963e36b86122"
+"src_sha": "32d2e244b1547b77ae8783e85057fb3b1ee4b593c0703e13d87e4a7aea961c71",
+"via": "native-diffcheck"
 },
 "unl_recompute": {
 "code_lines": 295,
@@ -11343,38 +11338,38 @@
 "src_sha": "a8c22450386c9c29125b1327b84d57a766dedab192ddfd37e963adb3aec3cec4"
 },
 "unl_tire_unlocked": {
+"cases": 57,
 "code_lines": 5,
 "equivalent": 0,
 "executed_lines": 5,
-"killed": 4,
+"killed": 2,
 "log": [
-"' + ' -> ' - ' line 16: killed",
-"' * ' -> ' + ' line 16: killed",
-"' + ' -> ' - ' line 16: killed",
-"' * ' -> ' + ' line 16: killed"
+"' >= ' -> ' > ' line 15: killed",
+"' >= ' -> ' > ' line 15: killed"
 ],
-"mutants": 4,
-"sites_executed": 4,
-"sites_total": 4,
+"mutants": 2,
+"sites_executed": 2,
+"sites_total": 2,
 "src": "game/unlocks/unl_tire_unlocked.c",
-"src_sha": "ba486df2c46672d2eb1e1d373310d22394b144f34bb915204bd37d0619b2d819"
+"src_sha": "375918e86a53de5523d21b698e7364cee189a6f3b62ee5770197fa1f39d95487",
+"via": "native-diffcheck"
 },
 "unl_trans_unlocked": {
+"cases": 39,
 "code_lines": 5,
 "equivalent": 0,
 "executed_lines": 5,
-"killed": 4,
+"killed": 2,
 "log": [
-"' + ' -> ' - ' line 16: killed",
-"' * ' -> ' + ' line 16: killed",
-"' + ' -> ' - ' line 16: killed",
-"' * ' -> ' + ' line 16: killed"
+"' >= ' -> ' > ' line 15: killed",
+"' >= ' -> ' > ' line 15: killed"
 ],
-"mutants": 4,
-"sites_executed": 4,
-"sites_total": 4,
+"mutants": 2,
+"sites_executed": 2,
+"sites_total": 2,
 "src": "game/unlocks/unl_trans_unlocked.c",
-"src_sha": "59608a125d9f56b64e12f58959948bd1ce4a13149deb63d3607a0cf92a6e2153"
+"src_sha": "29b97e446e05a71bf0b019217383a0ad5734a83a09ba091c3db39d12869e75be",
+"via": "native-diffcheck"
 },
 "unlocks_msg_update": {
 "code_lines": 47,

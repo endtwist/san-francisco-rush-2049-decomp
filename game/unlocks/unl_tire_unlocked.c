@@ -6,14 +6,15 @@
  * ROM: 0x800F75D0 (28 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
 
 s8 pp_unl_tire_unlocked(s32 row, s32 column);
 
 s8 pp_unl_tire_unlocked(s32 row, s32 column)
 {
-    {
-        return pp_ld_s8(0x80150F00u + (u32)row * 5u + (u32)column * 1u);
-    }
+    if ((u32)row >= 4 || (u32)column >= 5)
+        return 0;
+    return unlock_tires[row].tire[column];
 }
 
 PPRet pp_thunk_unl_tire_unlocked(const PPArg *a)
