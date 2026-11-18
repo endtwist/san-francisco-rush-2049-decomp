@@ -7,70 +7,66 @@
  * 0x801497D0.
  *
  * ROM: 0x800E7710 (248 bytes)
+ *
+ * Native: the message queues, the message buffers and the controller status are libultra objects: platform state outside the
+ * model, so the OS calls keep their ROM addresses (the converted callees take the objects themselves at the switch). The
+ * message the lock hands back is not used, so its slot is NULL. si_message (the s16 payload of the SI event, a static of
+ * this function at 0x80150F58) has its two bytes in the model as unlock_frames[4].frame[0..1], where the model puts them.
+ * Never called in the 22 sessions (it runs before them): there are no recorded cases for it.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
-static void pp_pak_queue_init(void);
-static void pp_pak_lock(void);
-static void pp_pak_unlock(void);
-void pp_pad_init(void);
+#undef pad_init   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
-/* NOTE: static local pad_init.si_message at 0x80150F58 (data/linkaddrs.txt, verified in retail code) */
+static void pad_pak_queue_init(void);
+static void pad_pak_lock(void);
+static void pad_pak_unlock(void);
+void pad_init(void);
 
-static
-void pp_pak_queue_init(void)
+static void pad_pak_queue_init(void)
 {
-    {
-        if (!LD(siq_created))
-            {
-                ST(siq_created, 1);
-                rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
-                rom_osSendMesg(0x801497D0u, 0, 0);
-            }
-    }
-}
-
-static
-void pp_pak_lock(void)
-{
-    PP_FRAME(_fp, 8);
-    {
-        pp_pak_queue_init();
-        rom_osRecvMesg(0x801497D0u, _fp + 0, 1);
-    }
-}
-
-static
-void pp_pak_unlock(void)
-{
-    {
+    if (!siq_created) {
+        siq_created = 1;
+        rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
         rom_osSendMesg(0x801497D0u, 0, 0);
     }
 }
 
-void pp_pad_init(void)
+static void pad_pak_lock(void)
 {
-    {
-        s32 i;
-        rom_osCreateMesgQueue(0x80035458u, 0x80150F18u, 8);
-        pp_st_s16(0x80150F58u, 5);
-        rom_osSetEventMesg(5, 0x80035458u, 0x80150F58u);
-        pp_pak_lock();
-        osContInit(0x80035458u, 0x80111950u, 0x80149440u);
-        pp_pak_unlock();
-        for (i = 0; i < 4; i++)
-            {
-                pp_st_u8(0x80156CF0u + (u32)i * 16u + 0 /*Rumble16.flag*/, 0);
-            }
+    pad_pak_queue_init();
+    rom_osRecvMesg(0x801497D0u, 0, 1);
+}
+
+static void pad_pak_unlock(void)
+{
+    rom_osSendMesg(0x801497D0u, 0, 0);
+}
+
+/* pad_init @ 0x800E7710 */
+void pad_init(void)
+{
+    s32 i;
+    rom_osCreateMesgQueue(0x80035458u, 0x80150F18u, 8);
+    unlock_frames[4].frame[0] = 0;   /* si_message = 5 (big-endian s16) */
+    unlock_frames[4].frame[1] = 5;
+    rom_osSetEventMesg(5, 0x80035458u, 0x80150F58u);
+    pad_pak_lock();
+    osContInit(0x80035458u, 0x80111950u, 0x80149440u);
+    pad_pak_unlock();
+    for (i = 0; i < 4; i++) {
+        pads[i].connected = 0;
     }
 }
 
 PPRet pp_thunk_pad_init(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_pad_init();
+    pad_init();
     return r;
 }
 const PPPortInfo pp_info_pad_init = { "pad_init", 0x800E7710u, "", 'v', 32, pp_thunk_pad_init, 'g' };
