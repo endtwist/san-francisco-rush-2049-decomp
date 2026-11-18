@@ -707,10 +707,12 @@ SPEC = os.path.join(HERE, 'heap_types.spec')
 
 def load_spec(names):
     """structs, global scalars and pointer fields of tools/native/heap_types.spec (what no access table has).
-    Returns (structs, globals [(name, addr, kind)], ptrfields [(record type, offset, target type)])"""
+    Returns (structs, globals [(name, addr, kind)], ptrfields [(record type, offset, target type)],
+    spec roots [(form, name, addr, struct or kind, count, stride)])"""
     out = []
     glob = []
     ptrf = []
+    sroots = []
     st = None
     for l in open(SPEC):
         l = l.split('#')[0].rstrip()
@@ -723,6 +725,11 @@ def load_spec(names):
         if f[0] == 'ptrfield':
             ptrf.append((f[1], int(f[2], 0), f[3]))
             continue
+        if f[0] in ('root', 'array'):
+            # root NAME ADDR STRUCT COUNT [STRIDE]: a global array of a spec struct (stride defaults to the struct's N64 size)
+            # array NAME ADDR KIND COUNT [STRIDE]: a global array of scalars (stride defaults to the width)
+            sroots.append((f[0], f[1], int(f[2], 0), f[3], int(f[4], 0), int(f[5], 0) if len(f) > 5 else 0))
+            continue
         if f[0] == 'struct':
             st = Struct(names.ident(f[1], 'type'))
             st.n64_size = int(f[2], 0)
@@ -730,13 +737,17 @@ def load_spec(names):
             out.append(st)
             continue
         nm, off, kind = f[0], int(f[1], 0), f[2]
+        cnt = 1
+        if kind.endswith(']'):           # s8[13]: an array member, elements one width apart
+            kind, cnt = kind[:-1].split('[')
+            cnt = int(cnt)
         if kind == 'ptr':
             m = Member(nm, 'ptr', off, 4, 1, None, 20, True, 'heap_types.spec')
             m.target = f[3] if len(f) > 3 else ''
         else:
-            m = Member(nm, kind, off, SIZE[kind], 1, None, 20, True, 'heap_types.spec')
+            m = Member(nm, kind, off, SIZE[kind], cnt, None, 20, True, 'heap_types.spec')
         st.members.append(m)
-    return out, glob, ptrf
+    return out, glob, ptrf, sroots
 
 
 def build_model():
@@ -972,7 +983,7 @@ def build_model():
         st.rec_type = t
         structs.append(st)
 
-    sst, sglob, sptr = load_spec(names)
+    sst, sglob, sptr, sroots = load_spec(names)
     structs.extend(sst)
     by_type = {getattr(st, 'rec_type', None) or st.name: st for st in structs}
     for tname, off, target in sptr:
@@ -988,6 +999,20 @@ def build_model():
         r.base, r.array, r.count, r.stride = addr, False, 1, 0
         r.struct, r.ctype, r.members, r.off0 = None, kind, None, 0
         r.weight, r.named, r.cname_want, r.size = 10 ** 6, True, gname, SIZE.get(kind, 4)
+        roots.append(r)
+    for form, rname, addr, what, count, stride in sroots:
+        r = Root(rname)
+        r.base, r.count, r.array = addr, count, count > 1
+        r.weight, r.named, r.cname_want, r.spec_root, r.src = 10 ** 6, True, rname, True, 'heap_types.spec'
+        if form == 'root':
+            st = by_type[what]
+            r.struct, r.ctype, r.members, r.off0 = st, None, None, 0
+            r.stride = stride or st.n64_size
+            r.size = r.stride
+        else:
+            r.struct, r.ctype, r.members, r.off0 = None, what, None, 0
+            r.stride = stride or SIZE[what]
+            r.size = SIZE[what]
         roots.append(r)
 
     M = Model()
@@ -1013,7 +1038,7 @@ def resolve_ownership(M):
     keeps the members and elements whose bytes are still free. What is dropped stays a view: the bytes have a better home."""
     owner = bytearray(0x800000)
     dropped = collections.Counter()
-    order = sorted(M.live_roots, key=lambda r: (0 if (getattr(r, 'named', False) or (r.struct is not None and any(m.named for m in r.struct.members))) else 1,
+    order = sorted(M.live_roots, key=lambda r: (0 if getattr(r, 'spec_root', False) else 1, 0 if (getattr(r, 'named', False) or (r.struct is not None and any(m.named for m in r.struct.members))) else 1,
                                               -(r.weight if r.struct is None else sum(m.weight for m in r.struct.members)), r.base, r.name))
 
     def free(a, w):
