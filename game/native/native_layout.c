@@ -54,8 +54,7 @@ u32 unk_8002C584;
 u16 arr_8002C5D0[6];
 hw_8002C5DC_t hw_8002C5DC;
 snd_engine_t snd_engine;
-f32 arr_8002C640[128];
-f32 arr_8002C840[257];
+f32 snd_pitch_ratio[385];
 f32 unk_8002CC44[3];
 snd_rand_t snd_rand;
 s16 snd_sin_table[1024];
@@ -438145,8 +438144,7 @@ const NatRoot nat_roots[] = {
     { "arr_8002C5D0", (void *)arr_8002C5D0, 0x8002C5D0u, 6, 2, 2, -1, 3, 2 },
     { "hw_8002C5DC", (void *)&hw_8002C5DC, 0x8002C5DCu, 1, 4, sizeof(hw_8002C5DC_t), 9, 0, 0 },
     { "snd_engine", (void *)&snd_engine, 0x8002C630u, 1, 1, sizeof(snd_engine_t), 11, 0, 0 },
-    { "arr_8002C640", (void *)arr_8002C640, 0x8002C640u, 128, 4, 4, -1, 8, 4 },
-    { "arr_8002C840", (void *)arr_8002C840, 0x8002C840u, 257, 4, 4, -1, 8, 4 },
+    { "snd_pitch_ratio", (void *)snd_pitch_ratio, 0x8002C640u, 385, 4, 4, -1, 8, 4 },
     { "unk_8002CC44", (void *)unk_8002CC44, 0x8002CC44u, 3, 4, 4, -1, 8, 4 },
     { "snd_rand", (void *)&snd_rand, 0x8002CC50u, 1, 4, sizeof(snd_rand_t), 13, 0, 0 },
     { "snd_sin_table", (void *)snd_sin_table, 0x8002CC54u, 1024, 2, 2, -1, 2, 2 },
@@ -453975,7 +453973,7 @@ const NatRoot nat_roots[] = {
     { "unk_807E0248", (void *)&unk_807E0248, 0x807E0248u, 1, 4, 4, -1, 8, 4 },
     { "unk_807E0274", (void *)&unk_807E0274, 0x807E0274u, 1, 4, 4, -1, 8, 4 },
 };
-const unsigned nat_nroots = 15881;
+const unsigned nat_nroots = 15880;
 const NatHeapType nat_heap_types[] = {
     { 160, 2384 },
     { 192, 2359 },

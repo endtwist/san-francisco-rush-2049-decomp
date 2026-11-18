@@ -52,8 +52,7 @@ root	unk_8002C584		0x8002C584	0	4	1	4	be	u32				1
 root	arr_8002C5D0		0x8002C5D0	0	2	6	2	be	u16				1
 root	hw_8002C5DC		0x8002C5DC	0	4	1	4	be	struct	hw_8002C5DC_t			
 root	snd_engine		0x8002C630	0	1	1	1	be	struct	snd_engine_t			
-root	arr_8002C640		0x8002C640	0	4	128	4	be	f32				1
-root	arr_8002C840		0x8002C840	0	4	257	4	be	f32				1
+root	snd_pitch_ratio		0x8002C640	0	4	385	4	be	f32				1000000
 root	unk_8002CC44		0x8002CC44	0	4	3	4	be	f32				3
 root	snd_rand		0x8002CC50	0	4	1	4	be	struct	snd_rand_t			
 root	snd_sin_table		0x8002CC54	0	2	1024	2	be	s16				1000000

@@ -26,9 +26,9 @@ u32 pp_sndGetPitch(u8 note, u32 encoded_value)
     reference = (u8)(encoded_value >> 24);
     if (reference != note) {
         if (reference < note) {
-            factor = NAT_AT(arr_8002C640, note - reference);
+            factor = NAT_AT(snd_pitch_ratio, note - reference);
         } else {
-            factor = NAT_AT(arr_8002C840, reference - note);
+            factor = NAT_AT(snd_pitch_ratio, 128 + (reference - note));
         }
         value = factor * (f32)(encoded_value & 16777215u);
     } else {

@@ -138,3 +138,6 @@ global unk_80150F14 0x80150F14 s8
 count synth_tick_rate 9
 #   the sine table of sndSin: 1024 s16 from 0x8002CC54 (the state map has it as two blocks, arr_8002CC54 and unk_8002CE54)
 array snd_sin_table 0x8002CC54 s16 1024
+#   the pitch ratio table of sndGetPitch: 128 f32 ratios for a note above the reference (0x8002C640) followed by 257 for a note below it
+#   (0x8002C840); the offset is note - reference, up to 255, so the first table is read into the second: one array of 385
+array snd_pitch_ratio 0x8002C640 f32 385
