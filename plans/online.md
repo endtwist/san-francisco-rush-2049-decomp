@@ -230,6 +230,9 @@ input delay 2 and the build hash.
 ### Desync detection
 
 - Every 30 ticks each peer sends a 64-bit hash of its sim state after that canonical tick.
+- Game state holds real C pointers (plans/refactor.md, phase 3). The hash comes from a routine generated from the
+  struct map that hashes each pointer as its offset from the state block's start, so it is the same on every
+  machine. Mid-match state transfer uses a generated serializer built the same way.
 - The host relays all votes. The majority wins; a tie goes to the group holding the earliest seat in the
   migration order. The host can be outvoted.
 - A peer in the minority re-syncs by rebuilding from the match start through the canonical log. Dropping

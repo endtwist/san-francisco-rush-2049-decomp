@@ -109,6 +109,9 @@ Decided by the owner (2026-11-16).
   button prompts (see "Queued features"). It is created as a copy of `game/` once the readability work is far
   enough along (at least phase 2), so the refactor isn't done twice. After the copy, fixes land in `game/` first
   and are merged into `game-online/`. `game-online/` changes only what its features need.
+- Owner (2026-11-17): a copy is fine for now, but the fundamental changes between the two trees stay minimal.
+  Both use the same code logic and the same state representation (real pointers, below); `game-online/` adds its
+  features (16-player arrays, the online module, the HUD and prompt work) without reshaping the shared code.
 - The order of work is fixed by the owner: readability first, then named state, then 16 players, then online.
 
 ## Gates
@@ -465,6 +468,14 @@ Gate: G-block and G-trace.
   and G-trace take over.
 - Resource loading (the extracted game data) converts at load time, field by field, using the same struct map.
 - This is one coordinated switch for the whole block, done once phase 2's exit criterion is met everywhere.
+- Pointers in game state become real C pointers (owner, 2026-11-17), so code reads `car->model_node->parent`
+  with no handle wrappers. Rollback restores state in place, so pointers into the block stay valid. On the N64
+  pointers are 4 bytes and the ROM layout still holds; on a 64-bit PC, structs that contain pointers grow, so the
+  layout asserts apply to pointer-free structs (and to all structs on an N64 build).
+- Anything that hashes or transfers state (desync hashes, mid-match joins in `game-online/`) uses routines
+  generated from the struct map that write each pointer as its offset from the state block's start and turn
+  offsets back into pointers on arrival, so the result is the same on every machine. `game/` and `game-online/`
+  share this.
 
 ## Phase 4: structure
 
