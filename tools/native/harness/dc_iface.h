@@ -1,0 +1,37 @@
+/*
+ * dc_iface.h -- the contract between the differential harness (dc_main.c) and a native state module.
+ *
+ * A "native state module" is the code that turns the emulated memory image into the native game state (structs,
+ * real pointers) and back. Stage 1 generates one from the struct map; a lane that has not got it yet can write a
+ * small one by hand for the state its functions touch (the proofs in tools/native/README.md do). The harness links
+ * exactly one module with the native function(s) under test (diffcheck --state FILE.c ...); without one it links
+ * state_identity.c, where the native state IS the image, which runs the existing (unconverted) ports through the
+ * whole harness and is how the harness itself is proven.
+ *
+ * The image is the pair the game itself uses: the 8 MB big-endian RDRAM mirror (what gc_rdram points to, N64 physical
+ * 0x000000..0x7FFFFF, address = 0x80000000 | phys) and the 256 KB shadow-stack scratch above it (pp_scratch,
+ * addresses 0x80800000..0x8083FFFF). Words the recording did not touch are zero.
+ */
+#ifndef DC_IFACE_H
+#define DC_IFACE_H
+#include "pp_rt.h"
+
+/* Build the native state from the image. Called before every case; must set every native field the module maps (a
+ * case must not see the state of the one before). */
+void dc_native_import(const u8 *rdram, const u8 *scratch);
+
+/* Write the native state back into the image. The buffers hold the image as it was before the call: write the bytes
+ * the module maps, leave every other byte as it is. The harness compares the result with the original function's
+ * result word by word and reports a word the native code changed that the original did not touch. */
+void dc_native_export(u8 *rdram, u8 *scratch);
+
+/* Optional, strong definition in a module that can do it cheaply: set the words at addr[i] (N64 physical address,
+ * multiple of 4) to val[i] (as the game reads a u32) in the native state. The harness uses it to replay the effect
+ * of a callee that the native function called through the registry. The default exports, patches the image and
+ * imports again. */
+void dc_native_patch(const u32 *phys, const u32 *val, int n);
+
+/* 1 in state_identity.c (the native state is gc_rdram / pp_scratch themselves), 0 in a real module. */
+extern const int dc_native_identity;
+
+#endif

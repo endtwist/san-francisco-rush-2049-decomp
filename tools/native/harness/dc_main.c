@@ -1,0 +1,452 @@
+/*
+ * dc_main.c -- the per-function differential harness (tools/native/diffcheck).
+ *
+ * For every recorded call of one function (tools/native/record_calls.py; pp_registry.c PP_CALLREC) it
+ *   1. rebuilds the memory image the call saw: every word the call touched, at its value on entry, zero elsewhere;
+ *   2. converts the image to native state (dc_native_import, dc_iface.h);
+ *   3. runs the function through its registry thunk with the recorded arguments. Calls it makes to other functions
+ *      are not run: each is checked against the next recorded call (address, arguments) and answered with the
+ *      recorded return value, and the words that callee changed are applied to the state (replayed callees);
+ *   4. converts the native state back (dc_native_export) and compares with what the original function left:
+ *      the return value, every touched word at its exit value, no other word changed, and every recorded call made,
+ *      in order.
+ * Each case runs in a forked child with a time limit, so a crash or a loop in the function under test is a FAIL of that
+ * case and the run goes on. Output: one `CASE` line per case that failed (or every case with -v), then
+ *   SUMMARY addr name cases pass fail dup skipped(--skip)
+ * Exit 0 when every case passed and at least one ran; 1 on a failure; 2 on usage or an unreadable case file; 3 when
+ * no case could be run (nothing recorded).
+ *
+ *   dc_bin [-v] [-x] [-t SECONDS] [-n MAXCASES] [--skip HASH,HASH..] --fn 0xADDR  FILE.dcc ...
+ *   dc_bin --perturb K --perturb-out DIR --fn 0xADDR FILE.dcc ...      (the reference build, diffcheck --perturb)
+ */
+#include "dc_iface.h"
+#include <setjmp.h>
+#include <stdarg.h>
+#include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <fcntl.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+/* provided by the generated dc_targets.c */
+const PPPortInfo *dc_find(u32 addr);
+
+extern jmp_buf *pp_fault_jmp;
+extern char pp_fault_msg[200];
+
+typedef struct { u32 k; u64 bits; } DArg;
+typedef struct { u32 addr, nargs; DArg a[PP_MAXARGS]; u32 ri, ri2, rf; u64 rd; u32 nchg; u32 *chg; u32 nin; u32 *in; } DChild;
+typedef struct {
+    u32 addr, seq, entry_sp, nargs, retk; DArg a[PP_MAXARGS]; u32 ri, ri2, rf; u64 rd;
+    u32 nw; u32 *w; u32 nk; DChild *kid; const char *file; int idx; u64 hash;
+} DCase;
+
+static DCase *g_cases; static int g_ncases, g_capcases;
+static u8 *g_prer, *g_pres;           /* image before the call */
+static const PPPortInfo *g_info;
+
+static int rd32(FILE *f, u32 *v) { return fread(v, 4, 1, f) == 1; }
+static int rd64(FILE *f, u64 *v) { return fread(v, 8, 1, f) == 1; }
+
+static u64 mix(u64 h, u64 v) { h ^= v + 0x9E3779B97F4A7C15ull + (h << 6) + (h >> 2); return h; }
+
+static int read_args(FILE *f, DArg *a, u32 n)
+{
+    if (n > PP_MAXARGS) return 0;
+    for (u32 i = 0; i < n; i++) if (!rd32(f, &a[i].k) || !rd64(f, &a[i].bits)) return 0;
+    return 1;
+}
+static int read_ret(FILE *f, u32 *i, u32 *i2, u32 *fb, u64 *d)
+{
+    return rd32(f, i) && rd32(f, i2) && rd32(f, fb) && rd64(f, d);
+}
+
+/* reads every record of one file whose function is `want` */
+static int load_file(const char *path, u32 want)
+{
+    FILE *f = fopen(path, "rb");
+    if (!f) { fprintf(stderr, "dc: cannot open %s\n", path); return -1; }
+    int idx = 0;
+    for (;;) {
+        u32 hdr[5];
+        if (fread(hdr, 4, 5, f) != 5) break;
+        if (hdr[0] != 0x31434344u) { fprintf(stderr, "dc: %s: bad record magic\n", path); fclose(f); return -1; }
+        DCase c; memset(&c, 0, sizeof c);
+        c.addr = hdr[1]; c.seq = hdr[2]; c.entry_sp = hdr[3]; c.nargs = hdr[4]; c.file = path; c.idx = idx++;
+        u32 sl = 0;
+        if (!rd32(f, &c.retk) || !rd32(f, &sl) || sl > 256 || fseek(f, (long)((sl + 3) & ~3u), SEEK_CUR) || !read_args(f, c.a, c.nargs) || !read_ret(f, &c.ri, &c.ri2, &c.rf, &c.rd) || !rd32(f, &c.nw)) goto trunc;
+        c.w = malloc((size_t)c.nw * 12 + 4);
+        if (fread(c.w, 12, c.nw, f) != c.nw) goto trunc;
+        if (!rd32(f, &c.nk)) goto trunc;
+        c.kid = calloc(c.nk ? c.nk : 1, sizeof *c.kid);
+        for (u32 k = 0; k < c.nk; k++) {
+            DChild *d = &c.kid[k];
+            if (!rd32(f, &d->addr) || !rd32(f, &d->nargs) || !read_args(f, d->a, d->nargs) || !read_ret(f, &d->ri, &d->ri2, &d->rf, &d->rd) ||
+                !rd32(f, &d->nchg)) goto trunc;
+            d->chg = malloc((size_t)d->nchg * 8 + 4);
+            if (fread(d->chg, 8, d->nchg, f) != d->nchg) goto trunc;
+            if (!rd32(f, &d->nin)) goto trunc;
+            d->in = malloc((size_t)d->nin * 8 + 4);
+            if (fread(d->in, 8, d->nin, f) != d->nin) goto trunc;
+        }
+        if (c.addr != want) continue;      /* (a file holds one function; a mixed file is read anyway) */
+        u64 h = 1469598103934665603ull;
+        for (u32 i = 0; i < c.nargs; i++) { h = mix(h, c.a[i].k); h = mix(h, c.a[i].bits); }
+        for (u32 i = 0; i < c.nw; i++) { h = mix(h, c.w[3 * i]); h = mix(h, c.w[3 * i + 1]); }
+        for (u32 k = 0; k < c.nk; k++) { h = mix(h, c.kid[k].addr); h = mix(h, c.kid[k].ri); for (u32 i = 0; i < c.kid[k].nargs; i++) h = mix(h, c.kid[k].a[i].bits); }
+        c.hash = h;
+        if (g_ncases == g_capcases) { g_capcases = g_capcases ? g_capcases * 2 : 64; g_cases = realloc(g_cases, (size_t)g_capcases * sizeof *g_cases); }
+        g_cases[g_ncases++] = c;
+        continue;
+trunc:
+        fprintf(stderr, "dc: %s: truncated record %d\n", path, idx - 1);
+        break;       /* a run killed mid-write leaves a partial last record: the complete ones are used */
+    }
+    fclose(f);
+    return 0;
+}
+
+/* ---- replay state of one case (in the child) ----------------------------------------------------------------------- */
+static int g_perturb_run;      /* 1: running a perturbed variant on the reference to record it: no comparison with the recording */
+static const DCase *cur;
+static u32 next_kid;
+static char why[1024]; static int nwhy, failed;
+static void fail(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+static void fail(const char *fmt, ...)
+{
+    va_list ap; va_start(ap, fmt);
+    if (nwhy < (int)sizeof why - 2) nwhy += vsnprintf(why + nwhy, sizeof why - (size_t)nwhy, fmt, ap);
+    va_end(ap);
+    if (nwhy < (int)sizeof why - 2) why[nwhy++] = ';';
+    failed = 1;
+}
+
+static void poke_word(u8 *r, u8 *s, u32 phys, u32 v)
+{
+    u8 *b = phys < GC_RDRAM_SIZE ? r + phys : s + (phys - GC_RDRAM_SIZE);
+    b[0] = (u8)(v >> 24); b[1] = (u8)(v >> 16); b[2] = (u8)(v >> 8); b[3] = (u8)v;
+}
+static u32 peek_word(const u8 *r, const u8 *s, u32 phys)
+{
+    const u8 *b = phys < GC_RDRAM_SIZE ? r + phys : s + (phys - GC_RDRAM_SIZE);
+    return (u32)b[0] << 24 | (u32)b[1] << 16 | (u32)b[2] << 8 | b[3];
+}
+
+__attribute__((weak)) void dc_native_patch(const u32 *phys, const u32 *val, int n)
+{
+    if (dc_native_identity) { for (int i = 0; i < n; i++) pp_st_u32(0x80000000u | phys[i], val[i]); return; }   /* through pp_p: a PP_CALLREC build sees the callee's effect */
+    dc_native_export(gc_rdram, pp_scratch);
+    for (int i = 0; i < n; i++) poke_word(gc_rdram, pp_scratch, phys[i], val[i]);
+    dc_native_import(gc_rdram, pp_scratch);
+}
+
+static int arg_is_stack(const DArg *a) { return a->k == 'i' && a->bits >= 0x80800000u && a->bits < 0x80840000u; }
+static int args_equal(const DArg *rec, u32 i, const PPArg *got)
+{
+    const DArg *r = &rec[i];
+    if ((char)r->k != got->k) return 0;
+    switch (got->k) {
+    case 'f': { u32 t; memcpy(&t, &got->v.f, 4); return t == (u32)r->bits; }
+    case 'd': { u64 t; memcpy(&t, &got->v.d, 8); return t == r->bits; }
+    case 'l': return got->v.l == r->bits;
+    default:  return arg_is_stack(r) ? (got->v.i >= 0x80000000u) : got->v.i == (u32)r->bits;   /* a shadow-stack address has no native counterpart */
+    }
+}
+
+/* the harness's pp_unported_call: every call the function under test makes lands here (pp_prefer_ports = 0) */
+PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, const PPArg *args)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    (void)sig;
+    if (next_kid >= cur->nk) { fail("extra call %s 0x%08X (recorded %u calls)", label ? label : "?", addr, cur->nk); return r; }
+    const DChild *d = &cur->kid[next_kid++];
+    if (d->addr != addr) { fail("call %u: made 0x%08X %s, recorded 0x%08X", next_kid - 1, addr, label ? label : "?", d->addr); }
+    else if ((u32)n != d->nargs) fail("call %u 0x%08X: %d arguments, recorded %u", next_kid - 1, addr, n, d->nargs);
+    else for (int i = 0; i < n; i++) if (!args_equal(d->a, (u32)i, &args[i])) {
+        if (args[i].k == 'i') fail("call %u 0x%08X arg %d: made 0x%X, recorded 0x%llX", next_kid - 1, addr, i, args[i].v.i, (unsigned long long)d->a[i].bits);
+        else fail("call %u 0x%08X arg %d (%c): differs from the recording", next_kid - 1, addr, i, args[i].k);
+    }
+    if (d->nin) {      /* what the callee read must be what the original left there */
+        const u8 *sr = gc_rdram, *ss = pp_scratch; u8 *tr = NULL, *ts = NULL;
+        if (!dc_native_identity) {
+            tr = malloc(GC_RDRAM_SIZE); ts = malloc(PP_SCRATCH_SIZE);
+            memcpy(tr, gc_rdram, GC_RDRAM_SIZE); memcpy(ts, pp_scratch, PP_SCRATCH_SIZE);
+            dc_native_export(tr, ts); sr = tr; ss = ts;
+        }
+        int shown = 0;
+        for (u32 i = 0; i < d->nin; i++) {
+            u32 p = d->in[2 * i], want = d->in[2 * i + 1];
+            if (!dc_native_identity && p >= GC_RDRAM_SIZE && 0x80000000u + p < cur->entry_sp) continue;   /* the caller's own emulated frame */
+            u32 got = peek_word(sr, ss, p);
+            if (got != want && shown++ < 3) fail("call %u 0x%08X reads word 0x%08X = %08X, recorded %08X", next_kid - 1, addr, 0x80000000u | p, got, want);
+        }
+        free(tr); free(ts);
+    }
+    if (d->nchg) {
+        u32 *ph = malloc(d->nchg * 4), *va = malloc(d->nchg * 4);
+        for (u32 i = 0; i < d->nchg; i++) { ph[i] = d->chg[2 * i]; va[i] = d->chg[2 * i + 1]; }
+        dc_native_patch(ph, va, (int)d->nchg);
+        free(ph); free(va);
+    }
+    r.i = d->ri; r.i2 = d->ri2; memcpy(&r.f, &d->rf, 4); memcpy(&r.d, &d->rd, 8);
+    return r;
+}
+
+static int run_case(const DCase *c)
+{
+    cur = c; next_kid = 0; nwhy = 0; why[0] = 0; failed = 0;
+    memset(gc_rdram, 0, GC_RDRAM_SIZE); memset(pp_scratch, 0, PP_SCRATCH_SIZE);
+    for (u32 i = 0; i < c->nw; i++) poke_word(gc_rdram, pp_scratch, c->w[3 * i], c->w[3 * i + 1]);
+    memcpy(g_prer, gc_rdram, GC_RDRAM_SIZE); memcpy(g_pres, pp_scratch, PP_SCRATCH_SIZE);
+    dc_native_import(gc_rdram, pp_scratch);
+    if (!dc_native_identity) {
+        /* the serializer alone must reproduce the image: a difference here is the module's, not the function's */
+        u8 *tr = malloc(GC_RDRAM_SIZE), *ts = malloc(PP_SCRATCH_SIZE);
+        memcpy(tr, g_prer, GC_RDRAM_SIZE); memcpy(ts, g_pres, PP_SCRATCH_SIZE);
+        dc_native_export(tr, ts);
+        for (u32 i = 0; i < c->nw; i++) {
+            u32 p = c->w[3 * i];
+            if (p >= GC_RDRAM_SIZE && 0x80000000u + p < c->entry_sp) continue;
+            if (peek_word(tr, ts, p) != c->w[3 * i + 1]) { fail("SERIALIZER round trip changes 0x%08X (%08X -> %08X)", 0x80000000u | p, c->w[3 * i + 1], peek_word(tr, ts, p)); break; }
+        }
+        free(tr); free(ts);
+        if (failed) return 1;
+    }
+    pp_sp = c->entry_sp;
+    PPArg a[PP_MAXARGS];
+    memset(a, 0, sizeof a);
+    for (int i = 0; i < PP_MAXARGS; i++) a[i].k = 'i';
+    for (u32 i = 0; i < c->nargs; i++) {
+        a[i].k = (char)c->a[i].k;
+        switch (a[i].k) {
+        case 'f': { u32 t = (u32)c->a[i].bits; memcpy(&a[i].v.f, &t, 4); } break;
+        case 'd': memcpy(&a[i].v.d, &c->a[i].bits, 8); break;
+        case 'l': a[i].v.l = c->a[i].bits; break;
+        default: a[i].v.i = (u32)c->a[i].bits;
+        }
+    }
+    jmp_buf jb;
+    pp_fault_jmp = &jb;
+    PPRet r; memset(&r, 0, sizeof r);
+    if (setjmp(jb)) { pp_fault_jmp = NULL; pp_port_reset(); fail("fault: %s", pp_fault_msg); return 1; }
+    pp_call_nargs = (int)c->nargs;
+    r = pp_run_port(g_info, a);
+    pp_fault_jmp = NULL;
+    dc_native_export(gc_rdram, pp_scratch);
+
+    if (g_perturb_run) {          /* the reference's own result is what gets recorded; only the callee log must have held */
+        if (next_kid != c->nk) fail("made %u of %u recorded calls", next_kid, c->nk);
+        return failed;
+    }
+    /* return value */
+    char rk = (char)(c->retk & 0xFF);
+    if (rk == 'i' || rk == 'l') {
+        u32 mask = (rk == 'i' && g_info->rbits > 0 && g_info->rbits < 32) ? (1u << g_info->rbits) - 1u : 0xFFFFFFFFu;
+        if ((r.i & mask) != (c->ri & mask)) fail("return 0x%08X, recorded 0x%08X", r.i, c->ri);
+        if (rk == 'l' && r.i2 != c->ri2) fail("return low word 0x%08X, recorded 0x%08X", r.i2, c->ri2);
+    } else if (rk == 'f') {
+        u32 t; memcpy(&t, &r.f, 4);
+        if (t != c->rf) fail("return float bits 0x%08X, recorded 0x%08X", t, c->rf);
+    } else if (rk == 'd') {
+        u64 t; memcpy(&t, &r.d, 8);
+        if (t != c->rd) fail("return double bits 0x%016llX, recorded 0x%016llX", (unsigned long long)t, (unsigned long long)c->rd);
+    }
+    if (next_kid != c->nk) fail("made %u of %u recorded calls", next_kid, c->nk);
+    /* touched words at their exit values */
+    int shown = 0;
+    for (u32 i = 0; i < c->nw; i++) {
+        u32 p = c->w[3 * i], want = c->w[3 * i + 2], got = peek_word(gc_rdram, pp_scratch, p);
+        if (p >= GC_RDRAM_SIZE && 0x80000000u + p < c->entry_sp) continue;   /* the call's own frame and its callees' frames: recorded as input only */
+        if (got != want && shown++ < 6) fail("word 0x%08X = %08X, recorded %08X (entry %08X)", 0x80000000u | p, got, want, c->w[3 * i + 1]);
+    }
+    /* words outside the recorded set must be as they were */
+    u8 *mark = calloc((GC_RDRAM_SIZE + PP_SCRATCH_SIZE) >> 5, 1);
+    for (u32 i = 0; i < c->nw; i++) mark[c->w[3 * i] >> 5] |= (u8)(1u << ((c->w[3 * i] >> 2) & 7));
+    int stray = 0;
+    for (u32 p = 0; p < GC_RDRAM_SIZE + PP_SCRATCH_SIZE; p += 4) {
+        if (mark[p >> 5] & (1u << ((p >> 2) & 7))) continue;
+        if (p >= GC_RDRAM_SIZE && 0x80000000u + p < c->entry_sp) continue;      /* the function's own emulated frame */
+        u32 was = peek_word(g_prer, g_pres, p), now = peek_word(gc_rdram, pp_scratch, p);
+        if (was != now && stray++ < 4) fail("stray write 0x%08X: %08X -> %08X (the original never touched it)", 0x80000000u | p, was, now);
+    }
+    free(mark);
+    return failed;
+}
+
+/* ---- perturbed variants (diffcheck --perturb) ------------------------------------------------------------------------
+ * A recorded call is varied (one argument or one touched entry word changed) and the REFERENCE (the unconverted port, a
+ * PP_CALLREC build in identity mode) is run on it with the recorded callee log replayed; the recorder inside it writes the
+ * variant as a new case. A variant whose callee calls differ from the recording is dropped: what those callees
+ * would have done is unknown. */
+static u32 lcg(u64 *s) { *s = *s * 6364136223846793005ull + 1442695040888963407ull; return (u32)(*s >> 33); }
+static int ptr_like(u32 v) { return v >= 0x80000000u && v < 0x80840000u; }
+static u32 vary(u32 x, u64 *s)
+{
+    switch (lcg(s) % 12) {
+    case 0: return x + 1;
+    case 1: return x - 1;
+    case 2: return 0;
+    case 3: return ~x;
+    case 4: return x ^ (1u << (lcg(s) % 32));
+    case 5: return x ^ 0x80000000u;
+    case 6: return x * 2;
+    case 7: { u32 sh = 8 * (lcg(s) % 4); u32 b = (x >> sh) & 0xFF; b = (lcg(s) & 1) ? b + 1 : b - 1; return (x & ~(0xFFu << sh)) | ((b & 0xFF) << sh); }
+    case 8: return x + 2 + lcg(s) % 3;
+    case 9: return 0xFFFFFFFFu;
+    case 10: { u32 sh = 16 * (lcg(s) & 1); u32 h = (x >> sh) & 0xFFFF; h = (lcg(s) & 1) ? h + 1 : h - 1; return (x & ~(0xFFFFu << sh)) | ((h & 0xFFFF) << sh); }
+    default: return lcg(s) % 17;
+    }
+}
+static int perturb(const DCase *c, DCase *v, u64 seed, int n)
+{
+    *v = *c; v->w = malloc((size_t)c->nw * 12 + 4); memcpy(v->w, c->w, (size_t)c->nw * 12);
+    u32 nargcand = 0, cand[PP_MAXARGS + 1];
+    for (u32 i = 0; i < c->nargs; i++) if ((c->a[i].k == 'i' && !ptr_like((u32)c->a[i].bits)) || c->a[i].k == 'f') cand[nargcand++] = i;
+    u64 s = seed;
+    /* the first variants walk the neighbourhood of every integer argument (+-1, +-2, +-3): the boundaries of the
+     * function's own comparisons sit there */
+    static const int delta[6] = { 1, -1, 2, -2, 3, -3 };
+    if (nargcand && (u32)n < nargcand * 6) {
+        u32 i = cand[(u32)n / 6];
+        if (v->a[i].k != 'i') return 0;
+        v->a[i].bits = (u32)((s32)(u32)v->a[i].bits + delta[n % 6]);
+        return 1;
+    }
+    /* then random variants of one to three changes (an argument or an entry word each) */
+    int nch = 1 + (int)(lcg(&s) % 3), changed = 0;
+    for (int ch = 0; ch < nch; ch++) {
+        int byarg = nargcand && (c->nw == 0 || lcg(&s) % 3 == 0);
+        if (byarg) {
+            u32 i = cand[lcg(&s) % nargcand];
+            u32 nv = vary((u32)v->a[i].bits, &s);
+            if (nv != (u32)v->a[i].bits) { v->a[i].bits = nv; changed = 1; }
+            continue;
+        }
+        for (u32 tries = 0; c->nw && tries < 16; tries++) {
+            u32 j = lcg(&s) % c->nw;
+            if (ptr_like(v->w[3 * j + 1])) continue;
+            u32 nv = vary(v->w[3 * j + 1], &s);
+            if (nv == v->w[3 * j + 1]) continue;
+            v->w[3 * j + 1] = nv; changed = 1;
+            break;
+        }
+    }
+    return changed;
+}
+
+static void on_alarm(int s) { (void)s; const char m[] = "TIMEOUT\n"; (void)!write(3, m, sizeof m - 1); _exit(124); }
+
+
+static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 want)
+{
+    if (!outdir) { fprintf(stderr, "dc: --perturb needs --perturb-out DIR\n"); return 2; }
+    char tmp[1100], outf[1100], cmd[1200];
+    snprintf(tmp, sizeof tmp, "%s/.tmp%d", outdir, (int)getpid());
+    snprintf(cmd, sizeof cmd, "mkdir -p '%s' '%s'", outdir, tmp); if (system(cmd)) return 2;
+    snprintf(outf, sizeof outf, "%s/%08X.dcc", outdir, want);
+    FILE *of = fopen(outf, "wb"); if (!of) { perror(outf); return 2; }
+    setenv("PP_CALLREC_DIR", tmp, 1);
+    char fnh[16]; snprintf(fnh, sizeof fnh, "%08X", want); setenv("PP_CALLREC_FN", fnh, 1);
+    setenv("PP_CALLREC_MAX", "1000000", 1);
+    g_perturb_run = 1;
+    int made = 0, tried = 0, ran = 0;
+    for (int i = 0; i < g_ncases; i++) {
+        DCase *c = &g_cases[i];
+        int isdup = 0;
+        for (int j = 0; j < i; j++) if (g_cases[j].hash == c->hash) { isdup = 1; break; }
+        if (isdup) continue;
+        if (maxcases && ran >= maxcases) break;
+        ran++;
+        for (int n = 0; n < k; n++) {
+            if (ftell(of) > (32L << 20)) break;         /* a function with big touched sets: the first 32 MB of variants */
+            DCase v;
+            if (!perturb(c, &v, c->hash * 0x9E3779B97F4A7C15ull + (u64)n * 7919u + 1, n)) continue;
+            tried++;
+            pid_t pid = fork();
+            if (pid == 0) {
+                signal(SIGALRM, on_alarm); alarm((unsigned)secs);
+                int fd = open("/dev/null", 1); dup2(fd, 3);
+                int bad = run_case(&v);
+                _exit(bad);
+            }
+            int st; waitpid(pid, &st, 0);
+            char rf[1200]; snprintf(rf, sizeof rf, "%s/%08X.dcc", tmp, want);
+            if (WIFEXITED(st) && WEXITSTATUS(st) == 0) {
+                FILE *f = fopen(rf, "rb");
+                if (f) { char b[65536]; size_t m; while ((m = fread(b, 1, sizeof b, f)) > 0) fwrite(b, 1, m, of); fclose(f); made++; }
+            }
+            unlink(rf);
+            free(v.w);
+        }
+    }
+    fclose(of);
+    snprintf(cmd, sizeof cmd, "rm -rf '%s'", tmp); (void)!system(cmd);
+    printf("PERTURB 0x%08X %s variants=%d valid=%d from %d cases\n", want, g_info->name, tried, made, ran);
+    return made ? 0 : 3;
+}
+
+int main(int argc, char **argv)
+{
+    int verbose = 0, xfirst = 0, secs = 20, maxcases = 0, nperturb = 0; u32 want = 0; const char *pert_out = NULL, *skip = NULL; int nfiles = 0; const char *files[4096];
+    for (int i = 1; i < argc; i++) {
+        if (!strcmp(argv[i], "-v")) verbose = 1;
+        else if (!strcmp(argv[i], "-x")) xfirst = 1;
+        else if (!strcmp(argv[i], "-t") && i + 1 < argc) secs = atoi(argv[++i]);
+        else if (!strcmp(argv[i], "-n") && i + 1 < argc) maxcases = atoi(argv[++i]);
+        else if (!strcmp(argv[i], "--perturb") && i + 1 < argc) nperturb = atoi(argv[++i]);
+        else if (!strcmp(argv[i], "--skip") && i + 1 < argc) skip = argv[++i];
+        else if (!strcmp(argv[i], "--perturb-out") && i + 1 < argc) pert_out = argv[++i];
+        else if (!strcmp(argv[i], "--fn") && i + 1 < argc) want = (u32)strtoul(argv[++i], NULL, 16);
+        else if (argv[i][0] == '-') { fprintf(stderr, "dc: unknown option %s\n", argv[i]); return 2; }
+        else if (nfiles < 4096) files[nfiles++] = argv[i];
+    }
+    if (!want) { fprintf(stderr, "usage: dc_bin [-v] [-x] [-t SECONDS] [-n MAXCASES] --fn 0xADDR FILE.dcc ...\n"); return 2; }
+    g_info = dc_find(want);
+    if (!g_info) { fprintf(stderr, "dc: no registry entry for 0x%08X in this build\n", want); return 2; }
+    for (int i = 0; i < nfiles; i++) if (load_file(files[i], want) < 0) return 2;
+    gc_rdram_init(); pp_rt_init();
+    g_prer = malloc(GC_RDRAM_SIZE); g_pres = malloc(PP_SCRATCH_SIZE);
+    pp_prefer_ports = 0;          /* every call the function makes goes to dc_unported_call */
+    int pass = 0, fl = 0, dup = 0, ran = 0, nskip = 0;
+    if (nperturb) return perturb_main(nperturb, secs, maxcases, pert_out, want);
+    for (int i = 0; i < g_ncases; i++) {
+        DCase *c = &g_cases[i];
+        int isdup = 0;
+        for (int j = 0; j < i; j++) if (g_cases[j].hash == c->hash) { isdup = 1; break; }
+        if (isdup) { dup++; continue; }
+        if (skip) { char h[24]; snprintf(h, sizeof h, "%016llx", (unsigned long long)c->hash); if (strstr(skip, h)) { nskip++; continue; } }
+        if (maxcases && ran >= maxcases) break;
+        ran++;
+        int fds[2];
+        if (pipe(fds)) { perror("pipe"); return 2; }
+        fflush(stdout); fflush(stderr);
+        pid_t pid = fork();
+        if (pid == 0) {
+            close(fds[0]); dup2(fds[1], 3); signal(SIGALRM, on_alarm); alarm((unsigned)secs);
+            int bad = run_case(c);
+            alarm(0);
+            if (bad) (void)!write(3, why, strlen(why));
+            if (getenv("DC_PROFILE")) exit(bad);      /* coverage runs (diffcheck --mutate) need the profile written */
+            _exit(bad);
+        }
+        close(fds[1]);
+        char buf[1100]; ssize_t n = 0, m;
+        while ((m = read(fds[0], buf + n, sizeof buf - 1 - (size_t)n)) > 0 && n < (ssize_t)sizeof buf - 2) n += m;
+        buf[n > 0 ? n : 0] = 0; close(fds[0]);
+        int st; waitpid(pid, &st, 0);
+        int bad = !(WIFEXITED(st) && WEXITSTATUS(st) == 0);
+        if (bad) {
+            fl++;
+            if (WIFSIGNALED(st)) snprintf(buf, sizeof buf, "crashed (signal %d)", WTERMSIG(st));
+            printf("CASE %08X #%u %s:%d hash=%016llx FAIL %s\n", want, c->seq, c->file, c->idx, (unsigned long long)c->hash, buf);
+            if (xfirst) break;
+        } else {
+            pass++;
+            if (verbose) printf("CASE %08X #%u %s:%d hash=%016llx PASS\n", want, c->seq, c->file, c->idx, (unsigned long long)c->hash);
+        }
+    }
+    printf("SUMMARY 0x%08X %s cases=%d pass=%d fail=%d dup=%d skipped=%d\n", want, g_info->name, ran, pass, fl, dup, nskip);
+    return ran == 0 ? 3 : fl ? 1 : 0;
+}

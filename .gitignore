@@ -80,3 +80,7 @@ assets/models/zxside.png
 tools/refactor/build/
 # the plain access trace (tools/refactor/record_access.sh) is 80+ MB; the .gz beside it is the committed copy
 tools/refactor/data/access_trace.tsv
+
+# per-call recordings of the native differential harness (tools/native/record_calls.py): derived from running the game
+# on the extracted resources, so ROM-derived; they live outside the repo by default ($TMPDIR/native-cases)
+*.dcc
