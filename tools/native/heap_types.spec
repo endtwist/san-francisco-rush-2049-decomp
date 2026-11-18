@@ -37,3 +37,60 @@ global race_clock 0x801543CC f32
 # Pointer fields the access tables do not show as pointers (a record type, the byte offset, the record type pointed to).
 #   the next-sibling link of a tree node (game/memory/tree_walk.c, tree_insert.c)
 ptrfield heap_800992AC_960 4 heap_800992AC_960
+
+# ---- lane c2-hud: blocks the state map fragments (only the bytes some port touched have members, so a block indexed at run time
+# or passed around by address has no struct). Roots below take their bytes before every other block (gen_native.py: root, array).
+#   Blit: one HUD element object of the pool at 0x80146210, 64 bytes each, 200 of them (hud_obj_pool_init; blit_pool at 0x80149450
+#   lists them). Field names: names/rec_fields.tsv (rec13) and the Blit.* names of the ported code; unk_NN where there is none.
+struct Blit 64
+  name         0  u32
+  image        4  u32
+  info         8  ptr heap_80097798_16416
+  tex_index   12  u16
+  x           14  s16
+  y           16  s16
+  state       18  u16
+  width       20  s16
+  height      22  s16
+  alpha       24  u8
+  flip        25  u8
+  hide        26  s8
+  active      27  u8
+  top         28  s16
+  bot         30  s16
+  left        32  s16
+  right       34  s16
+  color       36  s16
+  anim_func   40  u32
+  anim_id     44  u32
+  unk_30      48  s32
+  render_slot 52  u16
+  unk_38      56  s32
+  child       60  ptr Blit
+root blits 0x80146210 Blit 200
+ptrfield blit_pool_t 0 Blit
+
+#   Unlock tables of the profile, one row of flags per player (unlocks.h: u8[player][n]; the code indexes both at run time).
+struct UnlockCarRow 13
+  car 0 s8[13]
+struct UnlockCircuitRow 4
+  circuit 0 s8[4]
+struct UnlockTransRow 8
+  trans 0 s8[8]
+struct UnlockEngineRow 9
+  engine 0 s8[9]
+struct UnlockTireRow 5
+  tire 0 s8[5]
+struct UnlockFrameRow 6
+  frame 0 s8[6]
+root unlock_cars 0x80150E30 UnlockCarRow 4
+root unlock_circuits 0x80150E88 UnlockCircuitRow 4
+root unlock_trans 0x80150EB8 UnlockTransRow 4
+root unlock_engines 0x80150ED8 UnlockEngineRow 4
+root unlock_tires 0x80150F00 UnlockTireRow 4
+root unlock_frames 0x80150F40 UnlockFrameRow 4
+
+#   Digit rows of time_to_digits' caller (results_order_build): six rows of eight digits, terminated by 0.
+struct TimeDigitRow 8
+  digit 0 u8[8]
+root time_digits 0x801439D8 TimeDigitRow 6
