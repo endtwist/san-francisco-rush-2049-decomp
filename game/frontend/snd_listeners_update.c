@@ -5,26 +5,29 @@
  * (0x8014A250 + 0x808 * model).
  *
  * ROM: 0x800DEC8C (236 bytes)
+ * Native: the player records, the car records and the view records are players[], cars[] and views[] of native/types.h; the vectors go to the callee (still a registry call)
+ * as their N64 addresses from the address map. The record count of players[] in the model is 2: the loop bound is checked against it.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 void pp_snd_listeners_update(void);
 
+#include <assert.h>
+
 void pp_snd_listeners_update(void)
 {
-    {
-        s32 i;
-        u32 node;
-        for (i = 0; i < LD(g_num_humans); i++)
-            {
-                if (pp_ld_u32(0x8014A118u + (u32)i * 76u + 68 /*.node*/) != (u32)-1)
-                    {
-                        node = pp_ld_u32(0x8014A118u + (u32)i * 76u + 68 /*.node*/);
-                        snd_listener_vectors_set(node, 0x8014A250u + pp_ld_u8(0x8014A118u + (u32)i * 76u + 0 /*.model*/) * 2056u + 556 /*.pos*/, 0x801141B0u, 0x80150B70u + (u32)i * 152u + 24 /*.b*/, 0x80150B70u + (u32)i * 152u + 12 /*.a*/);
-                    }
-            }
+    s32 i;
+    for (i = 0; i < num_humans; i++) {
+        assert(i < (s32)(sizeof players / sizeof players[0]) && i < (s32)(sizeof views / sizeof views[0]));
+        if (players[i].handle_44 != -1) {
+            u8 model = players[i].raw_0[0];
+            assert(model < sizeof cars / sizeof cars[0]);
+            snd_listener_vectors_set((u32)players[i].handle_44, nat_map_n64(&cars[model].RWR), nat_map_n64(&unk_801141B0),
+                                     nat_map_n64(&views[i].rot_0[6]), nat_map_n64(&views[i].rot_0[3]));
+        }
     }
 }
 

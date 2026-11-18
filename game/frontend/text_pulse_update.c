@@ -4,30 +4,22 @@
  * Adds the frame time (0x8002EB94) to 0x80118E30 and turns it into a triangle wave between 0 and 1 stored in 0x8017A630 (read by text_color_set mode 22).
  *
  * ROM: 0x800947F0 (152 bytes)
+ * Native: the phase unk_80118E30, the amount unk_8017A630 and the frame time tick_dt are globals of native/types.h; the intermediate stores of the amount are one local.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
 
 void pp_text_pulse_update(void);
 
 void pp_text_pulse_update(void)
 {
-    {
-        f32 t;
-        f32 u;
-        pp_st_f32(0x80118E30u, pp_ld_f32(0x80118E30u) + LD(tick_dt));
-        t = pp_ld_f32(0x80118E30u);
-        pp_st_f32(0x8017A630u, t + t);
-        u = pp_ld_f32(0x8017A630u);
-        pp_st_f32(0x8017A630u, u - (f32)pp_f2i_s32(u));
-        u = pp_ld_f32(0x8017A630u);
-        if (u > 0.5f)
-            {
-                pp_st_f32(0x8017A630u, 1.0f - u);
-                u = pp_ld_f32(0x8017A630u);
-            }
-        pp_st_f32(0x8017A630u, u + u);
-    }
+    f32 u;
+    unk_80118E30 = unk_80118E30 + tick_dt;
+    u = unk_80118E30 + unk_80118E30;
+    u = u - (f32)pp_f2i_s32(u);
+    if (u > 0.5f)
+        u = 1.0f - u;
+    unk_8017A630 = u + u;
 }
 
 PPRet pp_thunk_text_pulse_update(const PPArg *a)
