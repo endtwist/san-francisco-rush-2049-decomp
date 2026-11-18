@@ -31,6 +31,8 @@ static inline u64 be64(const u8 *p) { return (u64)be32(p) << 32 | be32(p + 4); }
 static inline void pb16(u8 *p, u16 v) { p[0] = (u8)(v >> 8); p[1] = (u8)v; }
 static inline void pb32(u8 *p, u32 v) { p[0] = (u8)(v >> 24); p[1] = (u8)(v >> 16); p[2] = (u8)(v >> 8); p[3] = (u8)v; }
 static inline void pb64(u8 *p, u64 v) { pb32(p, (u32)(v >> 32)); pb32(p + 4, (u32)v); }
+/* the N64 bytes of a member (all its elements) from its first byte to the end of its last */
+static inline u32 member_span(const NatMember *m) { return m->kind == NAT_BYTES ? m->count : (m->count - 1) * m->es + m->width; }
 static inline size_t host_size_of(const NatMember *m) { return m->kind == NAT_PTR ? sizeof(void *) : (m->kind == NAT_BYTES ? 1 : m->width); }
 
 /* ------------------------------------------------------------------------------------------------- tables */
@@ -349,7 +351,7 @@ static void imp_struct(s32 sid, const u8 *img_elem, u8 *host_elem, u32 elem_phys
     const NatStruct *st = &nat_structs[sid];
     const NatMember *m = &nat_members[st->first];
     for (u32 i = 0; i < st->nmem; i++, m++) {
-        if (!is_obj && ANY_CLAIM && claimed(elem_phys + m->n64_off, 1)) continue;
+        if (!is_obj && ANY_CLAIM && claimed(elem_phys + m->n64_off, member_span(m))) continue;
         u8 *d = host_elem + m->native_off;
         if (m->kind == NAT_BYTES) { memcpy(d, img_elem + m->n64_off, m->count); continue; }
         const u8 *s = img_elem + m->n64_off;
@@ -369,7 +371,7 @@ static void exp_struct(s32 sid, u8 *img_elem, const u8 *host_elem, u32 elem_phys
     const NatStruct *st = &nat_structs[sid];
     const NatMember *m = &nat_members[st->first];
     for (u32 i = 0; i < st->nmem; i++, m++) {
-        if (!is_obj && ANY_CLAIM && claimed(elem_phys + m->n64_off, 1)) continue;
+        if (!is_obj && ANY_CLAIM && claimed(elem_phys + m->n64_off, member_span(m))) continue;
         const u8 *s = host_elem + m->native_off;
         u8 *d = img_elem + m->n64_off;
         if (m->kind == NAT_BYTES) { memcpy(d, s, m->count); continue; }
@@ -533,6 +535,9 @@ void nat_obj_free(const void *host)
         }
 }
 
+static u8 *g_scr;
+static struct { u32 phys; u32 v; } g_cell[1024];
+static u32 g_ncell;
 /* ------------------------------------------------------------------------------------------------- patching */
 /* the member element that holds byte `pa`: its native storage, N64 start address, kind and width */
 typedef struct { u8 *host; const NatMember *m; u32 start; u8 kind, width; u32 count; } Home;
@@ -641,8 +646,53 @@ void nat_poke_u32(u32 n64, u32 v)
 void nat_patch_words(const u32 *phys, const u32 *val, int n)
 {
     init_tables();
-    for (int i = 0; i < n; i++)
+    for (int i = 0; i < n; i++) {
+        if (PHYS(phys[i]) >= RDRAM_MAX) {                  /* a word of the emulated stack: its cell and the copy of the scratch image */
+            u32 pa = PHYS(phys[i]);
+            if (g_scr && pa + 4 <= RDRAM_MAX + 0x40000u) pb32(g_scr + (pa - RDRAM_MAX), val[i]);
+            for (u32 k = 0; k < g_ncell; k++) if (g_cell[k].phys == pa) g_cell[k].v = val[i];
+            continue;
+        }
         for (int b = 0; b < 4; b++) patch_byte(phys[i] + (u32)b, (u8)(val[i] >> (24 - 8 * b)));
+    }
+}
+
+/* ------------------------------------------------------------------------------------------------- stack cells */
+/* The emulated stack (the shadow stack above RDRAM, physical 0x800000 ..) is no game state in the native design: frame slots become
+ * locals. A function that the harness calls with a pointer into a caller's frame gets a cell for the word instead; cells are read
+ * from the scratch image at first use and written back by nat_scratch_export. */
+#define SCRATCH_BASE RDRAM_MAX
+#define SCRATCH_SIZE 0x40000u
+#define NAT_MAX_CELLS 1024
+
+void nat_scratch_import(const u8 *scratch)
+{
+    if (!g_scr) g_scr = malloc(SCRATCH_SIZE);
+    memcpy(g_scr, scratch, SCRATCH_SIZE);
+    g_ncell = 0;
+}
+
+u32 *nat_cell(u32 n64)
+{
+    u32 pa = PHYS(n64);
+    if (pa < SCRATCH_BASE || pa + 4 > SCRATCH_BASE + SCRATCH_SIZE || (pa & 3)) pp_fault("nat_cell: not a word of the stack", n64);
+    for (u32 i = 0; i < g_ncell; i++) if (g_cell[i].phys == pa) return &g_cell[i].v;
+    if (g_ncell == NAT_MAX_CELLS) pp_fault("nat_cell: table full", n64);
+    g_cell[g_ncell].phys = pa;
+    g_cell[g_ncell].v = g_scr ? be32(g_scr + (pa - SCRATCH_BASE)) : 0;
+    return &g_cell[g_ncell++].v;
+}
+
+void *nat_ptr(u32 n64)
+{
+    u32 pa = PHYS(n64);
+    if (pa >= SCRATCH_BASE) return nat_cell(n64);
+    return nat_map_host(n64);
+}
+
+void nat_scratch_export(u8 *scratch)
+{
+    for (u32 i = 0; i < g_ncell; i++) pb32(scratch + (g_cell[i].phys - SCRATCH_BASE), g_cell[i].v);
 }
 
 /* ------------------------------------------------------------------------------------------------- mapped ranges */
@@ -666,7 +716,7 @@ void nat_each_mapped(NatRangeFn fn, void *ud)
             const NatStruct *s = &nat_structs[r->sid];
             const NatMember *m = &nat_members[s->first];
             for (u32 i = 0; i < s->nmem; i++, m++) {
-                if (ANY_CLAIM && claimed(eb + m->n64_off, 1)) continue;
+                if (ANY_CLAIM && claimed(eb + m->n64_off, member_span(m))) continue;
                 if (m->kind == NAT_BYTES) { ADD(eb + m->n64_off, m->count); continue; }
                 for (u32 k = 0; k < m->count; k++) ADD(eb + m->n64_off + k * m->es, m->width);
             }

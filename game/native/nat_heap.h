@@ -1,0 +1,36 @@
+/*
+ * nat_heap.h -- the native heap: the game's heap functions (game/memory/heap_*.c) on native Heap and Block structs.
+ *
+ * The game heap is a first-fit block allocator. Every block has a 32-byte header (magic, neighbours, size, owner, flags) in
+ * front of its payload. Here the headers are native objects (struct Block, struct Heap of types.h, registered in the address
+ * map by nat_obj_at / nat_obj_new) and the neighbours are typed pointers. Allocation still answers in N64 addresses and
+ * answers the same address the game's allocator would, so the fixed-address blocks of the state model (and the recorded
+ * return values of diffcheck) stay valid; the payload itself is not an object here: a payload that has a record type is made by
+ * nat_obj_new(sid, address), one that holds a resource is made by the loaders (nat_res.h).
+ *
+ * Mirrored, one for one: heap_alloc, heap_alloc_top, heap_alloc_at, heap_free (and heap_free_locked: the lock is not modelled),
+ * heap_block_size, heap_find, heap_block_find, heap_block_alloc (the first-fit step of heap_alloc and heap_init).
+ * Not mirrored: heap_compact and heap_block_relocate (they move payload bytes: they need object relocation in the address map),
+ * heap_handle_alloc and the handle tables, heap_system_init, and heap_poison (freed bytes are not state). The plan lists them.
+ */
+#ifndef NAT_HEAP_H
+#define NAT_HEAP_H
+#include "native/types.h"
+#include "native/nat.h"
+
+#define NAT_HEAP_MAGIC 0xFEDCBA98u
+#define NAT_DEFAULT_HEAP_PTR 0x801527C8u      /* g_heap.default_heap */
+
+Heap *nat_heap_at(u32 heap_n64);              /* the heap header object at that address; its block chain is made with it */
+Heap *nat_heap_default(void);                 /* the heap the pointer at 0x801527C8 holds */
+u32 nat_heap_n64(const Heap *h);
+Heap *nat_heap_find(u32 addr);                /* heap_find: the last heap whose [first block, end) holds addr, or NULL */
+Block *nat_heap_block_find(Heap *h, u32 addr, s32 tag);   /* heap_block_find (a handle slot address is followed to its payload) */
+u32 nat_heap_alloc(Heap *h, u32 size);        /* heap_alloc: payload N64 address (h NULL: the default heap) */
+u32 nat_heap_alloc_top(Heap *h, u32 size);    /* heap_alloc_top */
+u32 nat_heap_alloc_at(u32 addr, u32 size);    /* heap_alloc_at */
+void nat_heap_free(u32 addr, s32 tag);        /* heap_free */
+u32 nat_heap_block_size(u32 addr);            /* heap_block_size */
+/* heap_init: the header at heap_n64 with its end address at +16 already set by the caller (as the game does) */
+Heap *nat_heap_init(u32 heap_n64, u32 end_n64, u16 count, u16 a);
+#endif

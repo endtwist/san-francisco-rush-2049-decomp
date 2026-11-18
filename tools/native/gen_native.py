@@ -416,6 +416,13 @@ def build_roots(leaves, cur, names, report):
         split.append((rn, None, cur_g))
     byname = collections.Counter(s[0] for s in split)
     wanted = set()
+    # of several blocks of one name the curated array / the best-used one keeps the plain name
+    best = {}
+    for rn, base, lst in split:
+        cs = cur.get(base[0]) if base is not None else None
+        score = (1 if (cs and cs.get('path') == rn and cs['stride'] == base[1]) else 0, sum(l[0].weight for l in lst))
+        if rn not in best or score > best[rn][0]:
+            best[rn] = (score, base, lst[0][0].addr)
     for rn, base, lst in split:
         r = Root(rn)
         r.array = base is not None
@@ -425,7 +432,7 @@ def build_roots(leaves, cur, names, report):
         else:
             r.base = min(l[0].addr for l in lst)
         want = rn
-        if byname[rn] > 1:
+        if byname[rn] > 1 and not (best[rn][1] == base and best[rn][2] == lst[0][0].addr):
             if ('%08X' % r.base) not in rn.upper():
                 want = '%s_%08X' % (rn, r.base)
             if want in wanted:
@@ -698,14 +705,23 @@ SPEC = os.path.join(HERE, 'heap_types.spec')
 
 
 def load_spec(names):
-    """structs of tools/native/heap_types.spec (no access table has them)"""
+    """structs, global scalars and pointer fields of tools/native/heap_types.spec (what no access table has).
+    Returns (structs, globals [(name, addr, kind)], ptrfields [(record type, offset, target type)])"""
     out = []
+    glob = []
+    ptrf = []
     st = None
     for l in open(SPEC):
         l = l.split('#')[0].rstrip()
         if not l.strip():
             continue
         f = l.split()
+        if f[0] == 'global':
+            glob.append((f[1], int(f[2], 0), f[3]))
+            continue
+        if f[0] == 'ptrfield':
+            ptrf.append((f[1], int(f[2], 0), f[3]))
+            continue
         if f[0] == 'struct':
             st = Struct(names.ident(f[1], 'type'))
             st.n64_size = int(f[2], 0)
@@ -719,7 +735,7 @@ def load_spec(names):
         else:
             m = Member(nm, kind, off, SIZE[kind], 1, None, 20, True, 'heap_types.spec')
         st.members.append(m)
-    return out
+    return out, glob, ptrf
 
 
 def build_model():
@@ -943,7 +959,23 @@ def build_model():
         st.rec_type = t
         structs.append(st)
 
-    structs.extend(load_spec(names))
+    sst, sglob, sptr = load_spec(names)
+    structs.extend(sst)
+    by_type = {getattr(st, 'rec_type', None) or st.name: st for st in structs}
+    for tname, off, target in sptr:
+        st = by_type[tname]
+        for m in st.members:
+            if m.off == off and m.w == 4:
+                m.target = target
+                break
+        else:
+            raise SystemExit('heap_types.spec: ptrfield %s +%d: no 4-byte member there' % (tname, off))
+    for gname, addr, kind in sglob:
+        r = Root(gname)
+        r.base, r.array, r.count, r.stride = addr, False, 1, 0
+        r.struct, r.ctype, r.members, r.off0 = None, kind, None, 0
+        r.weight, r.named, r.cname_want, r.size = 10 ** 6, True, gname, SIZE.get(kind, 4)
+        roots.append(r)
 
     M = Model()
     M.names, M.roots, M.structs, M.report, M.cur = names, roots, structs, report, cur

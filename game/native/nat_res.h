@@ -1,0 +1,23 @@
+/*
+ * nat_res.h -- the native resource loaders (game/native/loaders) wired to the native heap and the address map.
+ *
+ * nat_res_load takes a resource block from the native heap (the N64 address the game's allocator would give it), loads the
+ * resource file into native structs with that base address, and registers every native array and byte run of the resource in
+ * the address map as a foreign object at the N64 address it would have in RDRAM. From then on nat_map_host / nat_map_n64
+ * (and so the serializer's pointer members) resolve addresses into the resource, and the loader's own map (nl_res_map)
+ * stays what it was. nat_res_release unregisters, frees the heap block and frees the resource.
+ */
+#ifndef NAT_RES_H
+#define NAT_RES_H
+#include "native/nat_heap.h"
+#include "native/loaders/nl_core.h"
+
+typedef struct NatRes NatRes;
+
+/* heap NULL: the default heap. flags / mirror / first as in NlLoadParams. Returns NULL (with *err) when the file does not load or
+ * the heap has no room. */
+NatRes *nat_res_load(Heap *heap, int res_id, const unsigned char *file, size_t size, u32 flags, int mirror, const char **err);
+NlRes *nat_res_get(const NatRes *r);
+u32 nat_res_base(const NatRes *r);                    /* N64 address of the resource block */
+void nat_res_release(NatRes *r);
+#endif

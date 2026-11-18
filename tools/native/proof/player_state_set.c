@@ -1,12 +1,14 @@
 /*
- * player_state_set -- sets one player's state byte (native version, scratch proof of tools/native/diffcheck).
+ * player_state_set -- sets the enable flag of one player, or of all four with -1 (native version; the worked example of
+ * plans/native-conversion.md and a scratch proof of tools/native/diffcheck, never part of game/).
  *
- * Writes the state byte of player 0 to 3. Player -1 sets all four. Other indexes do nothing.
+ * Native types: or_enable[] is the array of four flag bytes of game/native/types.h.
  *
- * ROM: 0x800C9158 (60 bytes)
+ * ROM: 0x800C9158 (80 bytes)
  */
 #include "pp_rt.h"
-#include "native/native_state.h"
+#include "native/types.h"
+#include "native/nat.h"
 
 void player_state_set(s32 player, s32 value);
 
@@ -15,10 +17,10 @@ void player_state_set(s32 player, s32 value)
     s32 i;
     if (player == -1) {
         for (i = 0; i < 4; i++) {
-            n_or_enable[i].enabled = (s8)value;
+            or_enable[i].enabled = (s8)value;
         }
     } else if (player < 4) {
-        n_or_enable[player].enabled = (s8)value;
+        or_enable[player].enabled = (s8)value;
     }
 }
 

@@ -1,36 +1,39 @@
 /*
- * race_clock_preset -- presets the race tick counter and clock to -t (native version, scratch proof of
- * tools/native/diffcheck).
+ * race_clock_preset -- sets the race clock and the per-car clocks from a tick count (native version; the worked example of
+ * plans/native-conversion.md and a scratch proof of tools/native/diffcheck, never part of game/).
  *
- * Sets the global time offset to -t and, for each of the six cars, its tick offset and scale. In link mode
- * (game_mode == 2) the remote records keep their own scale and get round(t * k / scale).
+ * The clock starts at -t ticks. The shared tick counter and the race clock take -t and -t * tick_len; each car
+ * gets the same values, except in game mode 2 where cars 1.. with a non-zero scale keep their scale and get their own tick
+ * count, the clock divided by the scale, rounded half away from zero.
+ * Native types: cars[i] is struct Car, the globals are plain C variables (game/native/types.h).
  *
- * ROM: 0x800E762C (228 bytes)
+ * ROM: 0x800E762C (176 bytes)
  */
 #include "pp_rt.h"
-#include "native/native_state.h"
+#include "native/types.h"
+#include "native/nat.h"
 
 void race_clock_preset(s32 t);
 
 void race_clock_preset(s32 t)
 {
     s32 neg = -t;
-    n_time_offset = neg;
-    f32 k = n_tick_len;
+    framecount = neg;
+    f32 k = tick_len;
     f32 clock = (f32)neg * k;
-    n_race_clock = clock;
-    s32 mode = n_game_mode;
+    race_clock = clock;
+    s32 mode = game_mode;
     for (int i = 0; i < 6; i++) {
-        NCarClock *car = &n_car_clock[i];
-        f32 scale = car->scale;
+        Car *car = &cars[i];
+        f32 scale = car->fastin_modeltime;
         if (mode != 2 || i == 0 || scale == 0.0f) {
-            car->tick_offset = neg;
+            car->fastin_lasttime = neg;
             car->clock = clock;
-            car->scale = k;
+            car->fastin_modeltime = k;
             continue;
         }
         f32 q = clock / scale;
-        car->tick_offset = q < 0.0f ? pp_cv_s32(q - 0.5f) : pp_cv_s32(q + 0.5f);
+        car->fastin_lasttime = q < 0.0f ? pp_cv_s32(q - 0.5f) : pp_cv_s32(q + 0.5f);
         car->clock = clock;
     }
 }

@@ -28,3 +28,12 @@ struct Block 32
   used        20  s8
   tag         21  s8
   lock        22  u8
+
+# Global scalars of the state that state_map.tsv has no field for (they are reached through a computed base). Proposals for the
+# naming lane (tools/refactor/names): the name and the type are the ones the ported code uses.
+#   race_clock: the race clock in seconds, written by race_clock_preset (game/race/race_clock_preset.c) as time_offset * tick_len
+global race_clock 0x801543CC f32
+
+# Pointer fields the access tables do not show as pointers (a record type, the byte offset, the record type pointed to).
+#   the next-sibling link of a tree node (game/memory/tree_walk.c, tree_insert.c)
+ptrfield heap_800992AC_960 4 heap_800992AC_960
