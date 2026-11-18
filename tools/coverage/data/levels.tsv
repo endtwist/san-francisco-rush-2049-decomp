@@ -864,10 +864,10 @@ game	0x80097164	res_load	V3	report:wave2/loop	2937	-	counter	-
 game	0x800972BC	func_800972BC	UNPORTED	-	0	a	-	-
 game	0x800972C4	res_slot_type_init	V3	report:wave1	2937	-	counter	-
 game	0x8009731C	heap_block_size	V3	report:wave1	2912	-	counter	-
-game	0x80097384	heap_block_alloc	V2	report:wave1	4887	-	counter	-
+game	0x80097384	heap_block_alloc	V3	report:wave1	4887	-	counter	-
 game	0x80097468	heap_resolve_arg	UNPORTED	-	0	a	-	-
-game	0x80097470	heap_alloc	V2	report:wave1	4314	-	counter	-
-game	0x800974EC	heap_handle_alloc	V2	report:wave1	545	-	counter	-
+game	0x80097470	heap_alloc	NOMUT	report:wave1	4314	-	counter	-
+game	0x800974EC	heap_handle_alloc	V3	report:wave1	545	-	counter	-
 game	0x8009768C	func_8009768C	UNPORTED	-	0	a	-	-
 game	0x80097694	res_slot_find	V3	report:wave1	3607719	-	counter	-
 game	0x80097798	res_request	V3	lane:B:26	2909	-	counter	-
@@ -924,7 +924,7 @@ game	0x8009F058	render_view	V3	report:wave2/loop	226331	-	counter	-
 game	0x800A04C4	ui_frame_draw	V3	report:wave1	179396	-	counter	-
 game	0x800A0F64	func_800A0F64	UNPORTED	-	0	a	-	-
 game	0x800A0F6C	MP_TargetSpeed	UNPORTED	-	0	a	-	-
-game	0x800A0FDC	heap_alloc_at	V2	report:wave1	145	-	counter	-
+game	0x800A0FDC	heap_alloc_at	V3	report:wave1	145	-	counter	-
 game	0x800A11E4	game_load_overlay	V3	report:wave1	147	-	counter	-
 game	0x800A1244	overlay_b_load	NOMUT	report:wave1	70	-	counter	-
 game	0x800A12CC	assign_default_paths	UNPORTED	-	0	a	-	-
@@ -1395,7 +1395,7 @@ game	0x800CBE08	ghost_load_inflate	V3	report:wave2/ui	2	-	counter	-
 game	0x800CBE8C	ghost_entry_images_release	V3	report:wave1	1	-	counter	-
 game	0x800CBF2C	ghost_slot_bind	V3	report:wave1	2	-	counter	-
 game	0x800CC040	pak_ghost_save	V3	lane:H-final:4	3	-	counter	-
-game	0x800CC3C0	heap_alloc_top	V2	report:wave1	2090	-	counter	-
+game	0x800CC3C0	heap_alloc_top	V3	report:wave1	2090	-	counter	-
 game	0x800CC50C	pak_ghost_compress	V3	report:wave2/loop	3	-	counter	-
 game	0x800CC804	ghost_slot_bind_back_select	NOMUT	report:wave1	1	-	counter	-
 game	0x800CC848	func_800CC848	UNPORTED	-	0	a	-	-
