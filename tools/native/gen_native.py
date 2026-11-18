@@ -862,6 +862,7 @@ class Model:
 
 
 SPEC = os.path.join(HERE, 'heap_types.spec')
+PTR_ROOT_T = {}     # `ptrglobal NAME TARGET` lines of the spec: the pointee of a global pointer word (a root of kind ptr), by root name
 CNT_OVERRIDE = {}   # `count BLOCK N` lines of the spec: the real element count of an array block whose trace-based count is too small
 
 
@@ -894,6 +895,9 @@ def load_spec(names):
             continue
         if f[0] == 'count':
             CNT_OVERRIDE[f[1]] = int(f[2], 0)
+            continue
+        if f[0] == 'ptrglobal':
+            PTR_ROOT_T[f[1]] = f[2]
             continue
         if f[0] == 'struct':
             st = Struct(names.ident(f[1], 'type'))
@@ -1728,6 +1732,15 @@ def finalize(M):
                 m.alts = []
         layout_struct(st, names)
     M.typed = typed
+    for r in M.roots:
+        tn = PTR_ROOT_T.get(r.name) or PTR_ROOT_T.get(r.cname)
+        if tn is not None and r.ctype == 'ptr':
+            if typed.get(tn) is None:
+                raise SystemExit('heap_types.spec: ptrglobal %s: no struct %s' % (r.name, tn))
+            r.target = typed[tn]
+    for tn in PTR_ROOT_T:
+        if not any((r.name == tn or r.cname == tn) and r.ctype == 'ptr' for r in M.roots):
+            raise SystemExit('heap_types.spec: ptrglobal %s: no global pointer word of that name' % tn)
 
 
 def finalize_names(M):
@@ -1821,7 +1834,7 @@ def root_decl(r, ext):
     pre = 'extern ' if ext else ''
     if r.struct is not None:
         return '%s%s %s%s;' % (pre, r.struct.name, r.cname, '[%d]' % r.count if r.array else '')
-    t = 'void *' if r.ctype == 'ptr' else r.ctype + ' '
+    t = ((r.target.name + ' *') if r.target is not None else 'void *') if r.ctype == 'ptr' else r.ctype + ' '
     return '%s%s%s%s;' % (pre, t, r.cname, '[%d]' % r.count if r.array else '')
 
 

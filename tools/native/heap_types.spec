@@ -154,3 +154,27 @@ struct LangText 40
   ptrs5   36 ptr
 root lang_text 0x8017A4E0 LangText 1
 array lang_data 0x8019D500 u8 12896
+
+# ---- U2-types-model, part 4: members for the units whose literal address had none.
+# xform_alloc (game/render/xform_alloc.c): the transform pool at 0x8015F740, 48-byte records: the 3x3 matrix (mat3_copy writes 9 floats,
+# +0..+35), the position +36..+44; the count of records in use and its high-water mark. 131 records: index 130 is the highest
+# any session reaches (xform_peak in the recorded calls; trace evidence, not a loader fact). scene_reset zeroes the count.
+struct Xform 48
+  m     0 f32[9]
+  pos_x 36 f32
+  pos_y 40 f32
+  pos_z 44 f32
+root xform_pool 0x8015F740 Xform 131
+global xform_count 0x80156BAC s32
+global xform_peak 0x80156BD0 s32
+# scene_reset stores the address 0x8011EA18 in the layer table (arr_80140640[6].handle, and race_load stores it at unk_801403DC.unk_2DC):
+# the default viewport record, 24 bytes before the viewport words at 0x8011EA30 (viewport_fullscreen_set writes it). No port reads a member
+# of it, only its address is taken; the words are named by position.
+struct ViewRecord 24
+  w 0 u32[6]
+root default_view 0x8011EA18 ViewRecord 1
+# scene_reset and race_load store the default viewport's address at 0x801406B8 (the state map calls it element 6 of the layer table at
+# 0x80140640, whose elements are 20 bytes; the model has it as the word unk_801403DC.unk_2DC, the other bytes of that element are not state): the
+# word is a pointer to the viewport record
+global viewport_ptr 0x801406B8 ptr
+ptrglobal viewport_ptr ViewRecord
