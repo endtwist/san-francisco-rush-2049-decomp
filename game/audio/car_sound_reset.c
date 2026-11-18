@@ -8,27 +8,22 @@
  * ROM: 0x800D5828 (100 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 void pp_car_sound_reset(s16 arg0);
 
 void pp_car_sound_reset(s16 arg0)
 {
-    {
-        u32 sp1C;
-        u32 temp_a0;
-        temp_a0 = (u32)(arg0 * 2056) * 1u + 0x8014A250u;
-        if (1)
-            {
-                pp_st_s16(temp_a0 + 1820 * 1u, 0);
-                sp1C = temp_a0;
-                car_sounds_stop(temp_a0);
-                pp_st_f32(temp_a0 + 2044 * 1u, 0.0f);
-                pp_st_f32(temp_a0 + 2048 * 1u, 0.0f);
-            }
-        pp_st_f32(temp_a0 + 2052 * 1u, 0.0f);
-        pp_st_f32(temp_a0 + 2040 * 1u, 0.0f);
-    }
+    Car *car = &cars[arg0];
+
+    car->selected = 0;
+    car_sounds_stop(nat_map_n64(car));
+    car->wheel_b = 0.0f;
+    car->wheel_c = 0.0f;
+    car->wheel_d = 0.0f;
+    car->level_vj_level = 0.0f;
 }
 
 PPRet pp_thunk_car_sound_reset(const PPArg *a)
