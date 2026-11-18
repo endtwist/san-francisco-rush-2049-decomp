@@ -136,3 +136,8 @@ global unk_80150F14 0x80150F14 s8
 # there, so a Car * cannot reach them). `field TYPE OFFSET KIND NAME`: one more member of an existing record type (gen_native.py load_spec_fields).
 #   second front wheel-height word, read by view1_suscomp_offset (camera/view1_suscomp_offset.c)
 field Car 0x760 f32 unk_760
+#   antispin_gain_get (physics/antispin_gain_get.c): the gain table is 5 traction rows of 3 floats (row = traction type * 12, column = tune type * 4)
+#   from 0x801111E0 to the traction-factor table at 0x8011121C; the state map has it as 3 records of one float at stride 16 (the touched words)
+struct AntispinRow 12
+  gain 0 f32[3]
+root antispin_gain 0x801111E0 AntispinRow 5

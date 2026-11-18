@@ -2757,7 +2757,7 @@ root	arr_80111130		0x80111130	0	4	6	16	be	f32				1
 root	unk_8011113C		0x8011113C	0	4	3	12	be	f32				144328
 root	car_tire		0x8011119C	0	14	1	14	be	struct	car_tire_t			
 root	unk_8011119D		0x8011119D	0	38	1	38	be	struct	unk_8011119D_t			
-root	antispin_gain		0x801111E0	0	16	3	16	be	struct	antispin_gain_t			
+root	antispin_gain		0x801111E0	0	12	5	12	be	struct	AntispinRow			
 root	arr_8011121C		0x8011121C	0	4	5	4	be	f32				2
 root	car_frame		0x80111230	0	14	1	14	be	struct	car_frame_t			
 root	unk_80111231		0x80111231	0	327	1	327	be	struct	unk_80111231_t			
@@ -22455,6 +22455,7 @@ member	UnlockEngineRow	engine	0x0	0	1	9	1	be	s8			heap_types.spec	20
 member	UnlockTireRow	tire	0x0	0	1	5	1	be	s8			heap_types.spec	20
 member	UnlockFrameRow	frame	0x0	0	1	6	1	be	s8			heap_types.spec	20
 member	TimeDigitRow	digit	0x0	0	1	8	1	be	u8			heap_types.spec	20
+member	AntispinRow	gain	0x0	0	4	3	4	be	f32			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35

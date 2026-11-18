@@ -609,25 +609,24 @@
 "src_sha": "69af8fa9b1921b2310fa8d411ece75bb4323de3b6f4308f020b646794a6cda0a"
 },
 "antispin_gain_get": {
-"code_lines": 18,
+"cases": 234,
+"cases_left_out": 82,
+"code_lines": 8,
 "equivalent": 0,
-"executed_lines": 18,
-"killed": 7,
+"executed_lines": 8,
+"killed": 4,
 "log": [
-"' + ' -> ' - ' line 19: killed",
-"' == ' -> ' != ' line 20: killed",
-"' + ' -> ' - ' line 18: killed",
-"' == ' -> ' != ' line 25: killed",
-"' + ' -> ' - ' line 22: killed",
+"' == ' -> ' != ' line 26: killed",
+"' + ' -> ' - ' line 25: killed",
 "' - ' -> ' + ' line 27: killed",
-"'pp_ld_u8(' -> 'pp_ld_s8(' line 19: SURVIVED",
-"' + ' -> ' - ' line 18: killed"
+"' == ' -> ' != ' line 24: killed"
 ],
-"mutants": 8,
-"sites_executed": 17,
-"sites_total": 17,
+"mutants": 4,
+"sites_executed": 4,
+"sites_total": 4,
 "src": "game/physics/antispin_gain_get.c",
-"src_sha": "ef6b5c6424c5838419c354b3bf823a5dd2e192d7cf2b8309b0d80d09388d96ac"
+"src_sha": "2fe13905eb19fcec1bf6589c00c393cd2bc714ef7fd202931dce8802262a1552",
+"via": "native-diffcheck"
 },
 "asin_acos_kernel": {
 "code_lines": 54,

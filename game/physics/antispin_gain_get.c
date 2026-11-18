@@ -1,43 +1,37 @@
 /*
- * antispin_gain_get — gain of the yaw-assist (anti-spin) moment.
+ * antispin_gain_get — returns a car's anti-spin gain.
  *
- * Looks the gain up in the table at 0x801111E0 by two indices of the car
- * descriptor (s8 +13 as the row of 3 floats, s8 +11 as the column), then
- * adds one constant when the s8 from table 0x8011156C (indexed by the
- * descriptor's u8 +8) is 0 and subtracts another when it is 2. The result
- * is stored at car+0x5AC and read only by the yaw-assist phase.
+ * Starts from the gain table entry of the car's traction type and tune type (traction rows of three floats), then adds or
+ * subtracts a constant by the car type's body class (class 0 adds, class 2 subtracts).
  *
- * ROM: 0x800D0A34 (108 bytes)
+ * Native: the car is a Car; the table is antispin_gain[traction_type].gain[tune_type_B] (AntispinRow x 5, spec), the body class
+ * is car_type_body_class[car_type].class, the two constants are k_antispin.gain_plus / gain_minus.
+ *
+ * ROM: 0x800D0A34 (140 bytes)
  */
 #include "pp_rt.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-f32 pp_antispin_gain_get(u32 arg0);
+f32 antispin_gain_get(const Car *car);
 
-
-f32 pp_antispin_gain_get(u32 arg0)
+/* antispin_gain_get @ 0x800D0A34 */
+f32 antispin_gain_get(const Car *car)
 {
-    {
-        f32 var_f2;
-        s8 temp_v0;
-        var_f2 = pp_ld_f32(0x801111E0u + (u32)pp_ld_s8(arg0 + 13 * 1u) * 12u + (u32)pp_ld_s8(arg0 + 11 * 1u) * 4u);
-        temp_v0 = pp_ld_s8(0x8011156Cu + pp_ld_u8(arg0 + 8 * 1u) * 1u);
-        if (temp_v0 == 0)
-            {
-                var_f2 = var_f2 + pp_ld_f32(0x80124148u);
-            }
-        else
-            if (temp_v0 == 2)
-                {
-                    var_f2 = var_f2 - pp_ld_f32(0x8012414Cu);
-                }
-        return var_f2;
-    }
+    f32 gain = antispin_gain[NAT_IDX(car->traction_type, 5)].gain[NAT_IDX(car->tune_type_B, 3)];
+    s8 body_class = car_type_body_class[NAT_IDX(car->car_type, 16)].class;
+    if (body_class == 0)
+        gain = gain + k_antispin.gain_plus;
+    else if (body_class == 2)
+        gain = gain - k_antispin.gain_minus;
+    return gain;
 }
 
 PPRet pp_thunk_antispin_gain_get(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.f = pp_antispin_gain_get(a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    r.f = antispin_gain_get((const Car *)nat_map_host(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_antispin_gain_get = { "antispin_gain_get", 0x800D0A34u, "i", 'f', 32, pp_thunk_antispin_gain_get, 'g' };
