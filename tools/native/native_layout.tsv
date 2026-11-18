@@ -2813,19 +2813,36 @@ root	cheat_alltracks		0x801164C2	0	2	1	2	be	s16				9
 root	cheat_allparts		0x801164C4	0	2	1	2	be	s16				8
 root	arr_801164D0		0x801164D0	0	4	6	4	be	u32				2
 root	arr_801164E8		0x801164E8	0	4	9	4	be	u32				2
-root	arr_8011650C		0x8011650C	0	64	19	64	be	struct	arr_8011650C_t			
-root	unk_801169F4		0x801169F4	0	1	584	1	be	struct	unk_801169F4_t			
-root	unk_80116C3C		0x80116C3C	0	4	1	4	be	f32				1
-root	unk_80116C40		0x80116C40	0	4	1	4	be	f32				4
-root	unk_80116C44		0x80116C44	0	4	1	4	be	f32				1
-root	unk_80116C52		0x80116C52	0	2	1	2	be	s16				1
-root	unk_80116C7C		0x80116C7C	0	4	1	4	be	f32				1
-root	unk_80116C80		0x80116C80	0	4	1	4	be	f32				1
-root	unk_80116C84		0x80116C84	0	4	1	4	be	f32				1
-root	unk_80116C9C		0x80116C9C	0	1	96	1	be	struct	unk_80116C9C_t			
-root	unk_80116CFC		0x80116CFC	0	4	1	4	be	s32				1
-root	unk_80116D00		0x80116D00	0	4	1	4	be	f32				1
-root	unk_80116D04		0x80116D04	0	4	1	4	be	f32				1
+root	arr_8011650C		0x8011650C	0	64	32	64	be	struct	arr_8011650C_t			
+root	unk_801169F4		0x801169F4	0	1	8	1	be	struct	unk_801169F4_t			
+root	unk_80116A24		0x80116A24	0	4	1	4	be	f32				1
+root	unk_80116A34		0x80116A34	0	4	1	4	be	f32				3
+root	unk_80116A38		0x80116A38	0	4	1	4	be	f32				3
+root	unk_80116A74		0x80116A74	0	4	1	4	be	struct	unk_80116A74_t			
+root	unk_80116A9C		0x80116A9C	0	4	1	4	be	f32				2
+root	unk_80116AA0		0x80116AA0	0	4	1	4	be	f32				2
+root	unk_80116AF4		0x80116AF4	0	4	1	4	be	f32				2
+root	unk_80116AF8		0x80116AF8	0	4	1	4	be	f32				2
+root	unk_80116B1C		0x80116B1C	0	4	1	4	be	f32				2
+root	unk_80116B34		0x80116B34	0	4	1	4	be	struct	unk_80116B34_t			
+root	unk_80116B5C		0x80116B5C	0	4	1	4	be	f32				2
+root	unk_80116B60		0x80116B60	0	4	1	4	be	f32				2
+root	unk_80116B74		0x80116B74	0	4	1	4	be	f32				2
+root	unk_80116B78		0x80116B78	0	4	1	4	be	f32				2
+root	unk_80116BB4		0x80116BB4	0	4	1	4	be	f32				2
+root	unk_80116BB8		0x80116BB8	0	4	1	4	be	f32				2
+root	unk_80116BDC		0x80116BDC	0	4	1	4	be	f32				2
+root	unk_80116BF4		0x80116BF4	0	4	1	4	be	struct	unk_80116BF4_t			
+root	unk_80116C1C		0x80116C1C	0	4	1	4	be	f32				4
+root	unk_80116C20		0x80116C20	0	4	1	4	be	f32				2
+root	unk_80116C24		0x80116C24	0	4	1	4	be	f32				2
+root	unk_80116C34		0x80116C34	0	4	1	4	be	f32				7
+root	unk_80116C38		0x80116C38	0	4	1	4	be	f32				5
+root	unk_80116C9C		0x80116C9C	0	1	32	1	be	struct	unk_80116C9C_t			
+root	unk_80116CDC		0x80116CDC	0	4	1	4	be	f32				2
+root	unk_80116CE0		0x80116CE0	0	4	1	4	be	f32				2
+root	unk_80116CF4		0x80116CF4	0	4	1	4	be	f32				3
+root	unk_80116CF8		0x80116CF8	0	4	1	4	be	f32				3
 root	options_menu		0x80116D0C	0	157	1	157	be	struct	options_menu_t			
 root	options_menu_rows		0x80116D14	0	4	32	4	be	struct	options_menu_rows_t			
 root	cursor_116D9C		0x80116D9C	0	2	1	2	be	s16				23
@@ -4288,6 +4305,7 @@ root	arr_801407E0		0x801407E0	0	4	4	4	be	s32				4
 root	map_net		0x801407F0	0	2	1	2	be	u16				41
 root	route_pts		0x801407F4	0	4	1	4	be	ptr				77
 root	road_graph		0x801407F8	0	8	1	8	be	struct	road_graph_t			
+root	unk_80140800		0x80140800	0	4	1	4	be	s32				1000000
 root	arr_80140808		0x80140808	0	120	4	120	be	struct	arr_80140808_t			
 root	arr_801409F0		0x801409F0	0	1	16	1	be	u8				1
 root	mirror_b		0x80140A04	0	6	1	6	be	struct	mirror_b_t			
@@ -4344,12 +4362,8 @@ root	gSyncMagic		0x80142D90	0	2	1	2	be	u16				1
 root	unk_80142DB0		0x80142DB0	0	1	1	1	be	s8				17
 root	arr_80142DB3		0x80142DB3	0	1	1	1	be	s8				1
 root	arr_80142DB4		0x80142DB4	0	1	36	1	be	s8				2
-root	arr_80142DD8		0x80142DD8	0	24	1	24	be	struct	arr_80142DD8_t			
-root	unk_80142F42		0x80142F42	0	1	1	1	be	s8				3
-root	arr_801439D8		0x801439D8	0	1	1	8	be	s8				4
-root	unk_801439E1		0x801439E1	0	1	11	1	be	u8				9
-root	arr_801439F8		0x801439F8	0	1	8	1	be	s8				3
-root	repeat		0x80143A00	0	4	5	4	be	struct	repeat_t			
+root	arr_80142DD8		0x80142DD8	0	24	128	24	be	struct	SndCmdSlot			
+root	time_digits		0x801439D8	0	8	6	8	be	struct	TimeDigitRow			
 root	venue_load		0x80143A14	0	36	1	36	be	struct	venue_load_t			
 root	track_res_slots		0x80143A18	0	20	1	20	be	struct	track_res_slots_t			
 root	arr_80143A40		0x80143A40	0	2	7	2	be	s16				1
@@ -4504,7 +4518,7 @@ root	snd_handle		0x801460F8	0	16	1	16	be	struct	snd_handle_t
 root	voice_req		0x80146100	0	4	1	4	be	struct	voice_req_t			
 root	opt		0x80146108	0	41	1	41	be	struct	opt_t			
 root	options		0x80146108	0	40	1	40	be	struct	options_t			
-root	unk_80146119		0x80146119	0	1	1	1	be	u8				2
+root	unk_80146119		0x80146119	0	1	1	1	be	u8				1000000
 root	unk_80146121		0x80146121	0	1	1	1	be	s8				3
 root	unk_80146122		0x80146122	0	1	1	1	be	s8				4
 root	unk_80146125		0x80146125	0	1	1	1	be	s8				5
@@ -4533,411 +4547,23 @@ root	snd_manager_80146200		0x80146200	0	4	1	4	be	struct	snd_manager_80146200_t
 root	nviews		0x80146204	0	1	1	1	be	u8				7
 root	unk_80146205		0x80146205	0	1	1	1	be	u8				1
 root	results_80146208		0x80146208	0	4	1	4	be	struct	results_80146208_t			
-root	unk_801465C0		0x801465C0	0	4	1	4	be	s32				2
-root	unk_801465E0		0x801465E0	0	2	1	2	be	s16				5
-root	unk_801465E2_s0		0x801465E2	0	2	1	2	be	u16				2
-root	unk_801465E4		0x801465E4	0	2	1	2	be	s16				5
-root	unk_801465E6		0x801465E6	0	2	1	2	be	s16				3
-root	rec7		0x801465E8	0	128	49	128	be	struct	rec7_t			
-root	unk_801465EC		0x801465EC	0	2	1	2	be	s16				1
-root	unk_801465F0		0x801465F0	0	2	1	2	be	s16				1
-root	rec8		0x801465F8	0	64	1	64	be	struct	rec8_t			
-root	unk_80146600		0x80146600	0	4	1	4	be	u32				1
-root	unk_80146608		0x80146608	0	4	1	4	be	s32				1
-root	unk_80146618		0x80146618	0	4	1	4	be	u32				3
-root	unk_80146658		0x80146658	0	4	1	4	be	u32				4
-root	unk_8014665E		0x8014665E	0	2	1	2	be	s16				5
-root	unk_80146664		0x80146664	0	2	1	2	be	s16				6
-root	unk_80146666		0x80146666	0	2	1	2	be	s16				4
-root	unk_8014666C		0x8014666C	0	2	1	2	be	s16				1
-root	unk_80146670		0x80146670	0	2	1	2	be	s16				1
-root	unk_80146680		0x80146680	0	4	1	4	be	u32				1
-root	unk_80146694		0x80146694	0	4	1	4	be	u32				4
-root	unk_80146698		0x80146698	0	4	1	4	be	u32				4
-root	unk_8014669E		0x8014669E	0	2	1	2	be	s16				4
-root	unk_801466B0		0x801466B0	0	2	1	2	be	s16				3
-root	unk_801466B2		0x801466B2	0	2	1	2	be	s16				3
-root	unk_801466D8		0x801466D8	0	4	1	4	be	u32				4
-root	unk_801466DE		0x801466DE	0	2	1	2	be	s16				4
-root	unk_801466E0		0x801466E0	0	2	1	2	be	s16				4
-root	unk_801466E4		0x801466E4	0	2	1	2	be	s16				3
-root	unk_801466E6		0x801466E6	0	2	1	2	be	s16				3
-root	unk_80146700		0x80146700	0	4	1	4	be	u32				1
-root	unk_80146708		0x80146708	0	4	1	4	be	s32				1
-root	unk_80146714		0x80146714	0	4	1	4	be	u32				6
-root	unk_80146729		0x80146729	0	1	1	1	be	u8				1
-root	unk_80146748		0x80146748	0	4	1	4	be	s32				1
-root	unk_80146758		0x80146758	0	4	1	4	be	u32				4
-root	unk_80146764		0x80146764	0	2	1	2	be	s16				4
-root	unk_80146766		0x80146766	0	2	1	2	be	s16				4
-root	unk_80146780		0x80146780	0	4	1	4	be	u32				1
-root	unk_801467A0		0x801467A0	0	2	1	2	be	s16				4
-root	unk_801467C0		0x801467C0	0	4	1	4	be	s32				2
-root	unk_801467C8		0x801467C8	0	4	1	4	be	s32				1
-root	unk_801467D8		0x801467D8	0	4	1	4	be	u32				4
-root	unk_801467DE		0x801467DE	0	2	1	2	be	s16				3
-root	unk_801467E0		0x801467E0	0	2	1	2	be	s16				4
-root	unk_801467E4		0x801467E4	0	2	1	2	be	s16				2
-root	unk_801467E6		0x801467E6	0	2	1	2	be	s16				3
-root	rec9		0x801467F8	0	64	10	64	be	struct	rec9_t			
-root	unk_80146800		0x80146800	0	4	1	4	be	u32				1
-root	unk_80146818		0x80146818	0	4	1	4	be	u32				3
-root	unk_80146840		0x80146840	0	4	1	4	be	u32				1
-root	unk_80146848		0x80146848	0	4	1	4	be	s32				1
-root	unk_80146858		0x80146858	0	4	1	4	be	u32				3
-root	unk_80146864		0x80146864	0	2	1	2	be	s16				3
-root	unk_80146866		0x80146866	0	2	1	2	be	s16				3
-root	unk_801468B0		0x801468B0	0	2	1	2	be	s16				3
-root	unk_801468B2		0x801468B2	0	2	1	2	be	s16				3
-root	unk_801468C0		0x801468C0	0	4	1	4	be	u32				1
-root	unk_801468C8		0x801468C8	0	4	1	4	be	s32				1
-root	unk_801468D8		0x801468D8	0	4	1	4	be	u32				3
-root	unk_801468E4		0x801468E4	0	2	1	2	be	s16				3
-root	unk_801468E6		0x801468E6	0	2	1	2	be	s16				3
-root	unk_80146908		0x80146908	0	4	1	4	be	s32				1
-root	unk_80146929		0x80146929	0	1	1	1	be	u8				1
-root	unk_80146940		0x80146940	0	4	1	4	be	u32				1
-root	unk_80146948		0x80146948	0	4	1	4	be	s32				1
-root	unk_80146958		0x80146958	0	4	1	4	be	u32				4
-root	unk_80146964		0x80146964	0	2	1	2	be	s16				3
-root	unk_80146966		0x80146966	0	2	1	2	be	s16				4
-root	unk_8014696C		0x8014696C	0	2	1	2	be	s16				3
-root	unk_8014696E		0x8014696E	0	2	1	2	be	s16				3
-root	unk_80146980		0x80146980	0	4	1	4	be	s32				2
-root	unk_801469A4		0x801469A4	0	2	1	2	be	s16				5
-root	unk_801469A6		0x801469A6	0	2	1	2	be	s16				5
-root	unk_801469A9		0x801469A9	0	1	1	1	be	u8				1
-root	unk_801469C0		0x801469C0	0	4	1	4	be	u32				1
-root	unk_801469C8		0x801469C8	0	4	1	4	be	s32				1
-root	unk_801469D8		0x801469D8	0	4	1	4	be	u32				4
-root	unk_801469E4		0x801469E4	0	2	1	2	be	s16				4
-root	unk_801469E6		0x801469E6	0	2	1	2	be	s16				4
-root	unk_80146A18		0x80146A18	0	4	1	4	be	u32				3
-root	unk_80146A24		0x80146A24	0	2	1	2	be	s16				3
-root	unk_80146A26		0x80146A26	0	2	1	2	be	s16				3
-root	unk_80146A29		0x80146A29	0	1	1	1	be	u8				1
-root	unk_80146A40		0x80146A40	0	4	1	4	be	u32				1
-root	unk_80146A48		0x80146A48	0	4	1	4	be	s32				1
-root	unk_80146A58		0x80146A58	0	4	1	4	be	u32				3
-root	unk_80146A70		0x80146A70	0	2	1	2	be	s16				3
-root	unk_80146A72		0x80146A72	0	2	1	2	be	s16				3
-root	unk_80146A94		0x80146A94	0	4	1	4	be	u32				6
-root	unk_80146A98		0x80146A98	0	4	1	4	be	u32				4
-root	unk_80146A9E		0x80146A9E	0	2	1	2	be	s16				3
-root	unk_80146AA0		0x80146AA0	0	2	1	2	be	s16				4
-root	unk_80146AA4		0x80146AA4	0	2	1	2	be	s16				3
-root	unk_80146AA6		0x80146AA6	0	2	1	2	be	s16				4
-root	unk_80146AA9		0x80146AA9	0	1	1	1	be	u8				1
-root	unk_80146AC0		0x80146AC0	0	4	1	4	be	u32				1
-root	unk_80146B14		0x80146B14	0	4	1	4	be	u32				4
-root	unk_80146B18		0x80146B18	0	4	1	4	be	u32				4
-root	unk_80146B1E		0x80146B1E	0	2	1	2	be	s16				3
-root	unk_80146B20		0x80146B20	0	2	1	2	be	s16				3
-root	unk_80146B24		0x80146B24	0	2	1	2	be	s16				2
-root	unk_80146B26		0x80146B26	0	2	1	2	be	s16				2
-root	unk_80146B2E		0x80146B2E	0	2	1	2	be	s16				3
-root	unk_80146B60		0x80146B60	0	2	1	2	be	s16				5
-root	unk_80146B80		0x80146B80	0	4	1	4	be	s32				2
-root	unk_80146B88		0x80146B88	0	4	1	4	be	s32				1
-root	unk_80146B94		0x80146B94	0	4	1	4	be	u32				3
-root	unk_80146B98		0x80146B98	0	4	1	4	be	u32				3
-root	unk_80146BA4		0x80146BA4	0	2	1	2	be	s16				6
-root	unk_80146BA6		0x80146BA6	0	2	1	2	be	s16				6
-root	unk_80146BA9_s0		0x80146BA9	0	1	1	1	be	u8				1
-root	unk_80146BAC		0x80146BAC	0	2	1	2	be	s16				1
-root	rec10		0x80146BB8	0	64	13	64	be	struct	rec10_t			
-root	unk_80146C00		0x80146C00	0	4	1	4	be	u32				1
-root	unk_80146C08		0x80146C08	0	4	1	4	be	s32				1
-root	unk_80146C14		0x80146C14	0	4	1	4	be	u32				3
-root	unk_80146C29		0x80146C29	0	1	1	1	be	u8				1
-root	unk_80146C88		0x80146C88	0	4	1	4	be	s32				1
-root	unk_80146C94		0x80146C94	0	4	1	4	be	u32				3
-root	unk_80146CA9		0x80146CA9	0	1	1	1	be	u8				1
-root	unk_80146CC8		0x80146CC8	0	4	1	4	be	s32				1
-root	unk_80146D08		0x80146D08	0	4	1	4	be	s32				1
-root	unk_80146D14		0x80146D14	0	4	1	4	be	u32				2
-root	unk_80146D29		0x80146D29	0	1	1	1	be	u8				2
-root	unk_80146D40		0x80146D40	0	4	1	4	be	s32				1
-root	unk_80146D88		0x80146D88	0	4	1	4	be	s32				1
-root	unk_80146D94		0x80146D94	0	4	1	4	be	u32				2
-root	unk_80146E08		0x80146E08	0	4	1	4	be	s32				1
-root	unk_80146E14		0x80146E14	0	4	1	4	be	u32				2
-root	unk_80146E88		0x80146E88	0	4	1	4	be	s32				1
-root	unk_80146E94		0x80146E94	0	4	1	4	be	u32				2
-root	unk_80146EA9		0x80146EA9	0	1	1	1	be	u8				1
-root	unk_80146F00		0x80146F00	0	4	1	4	be	s32				1
-root	unk_80146F40		0x80146F40	0	4	1	4	be	s32				1
-root	unk_80146F58		0x80146F58	0	4	1	4	be	u32				3
-root	unk_80146F5E		0x80146F5E	0	2	1	2	be	s16				2
-root	unk_80146F60		0x80146F60	0	2	1	2	be	s16				2
-root	unk_80146F64		0x80146F64	0	2	1	2	be	s16				3
-root	unk_80146F66		0x80146F66	0	2	1	2	be	s16				3
-root	unk_80146F98		0x80146F98	0	4	1	4	be	u32				3
-root	unk_80146FC8		0x80146FC8	0	4	1	4	be	s32				1
-root	unk_80146FD8		0x80146FD8	0	4	1	4	be	u32				3
-root	unk_80146FE4		0x80146FE4	0	2	1	2	be	s16				4
-root	unk_80146FE6		0x80146FE6	0	2	1	2	be	s16				4
-root	unk_80147030		0x80147030	0	2	1	2	be	s16				3
-root	unk_80147032		0x80147032	0	2	1	2	be	s16				3
-root	unk_80147048		0x80147048	0	4	1	4	be	s32				1
-root	unk_80147058		0x80147058	0	4	1	4	be	u32				3
-root	unk_8014705E		0x8014705E	0	2	1	2	be	s16				2
-root	unk_80147060		0x80147060	0	2	1	2	be	s16				2
-root	unk_80147064		0x80147064	0	2	1	2	be	s16				3
-root	unk_80147066		0x80147066	0	2	1	2	be	s16				3
-root	unk_80147088		0x80147088	0	4	1	4	be	s32				1
-root	unk_801470A9		0x801470A9	0	1	1	1	be	u8				1
-root	unk_801470C8		0x801470C8	0	4	1	4	be	s32				1
-root	unk_801470D8		0x801470D8	0	4	1	4	be	u32				4
-root	unk_801470DE		0x801470DE	0	2	1	2	be	s16				2
-root	unk_801470E0		0x801470E0	0	2	1	2	be	s16				2
-root	unk_801470E4		0x801470E4	0	2	1	2	be	s16				3
-root	unk_801470E6		0x801470E6	0	2	1	2	be	s16				3
-root	unk_801470EC		0x801470EC	0	2	1	2	be	s16				3
-root	unk_801470EE		0x801470EE	0	2	1	2	be	s16				3
-root	unk_80147100		0x80147100	0	4	1	4	be	s32				1
-root	unk_80147120		0x80147120	0	2	1	2	be	s16				2
-root	unk_80147124		0x80147124	0	2	1	2	be	s16				2
-root	unk_80147126		0x80147126	0	2	1	2	be	s16				2
-root	unk_80147129		0x80147129	0	1	1	1	be	u8				1
-root	unk_80147148		0x80147148	0	4	1	4	be	s32				1
-root	unk_80147158		0x80147158	0	4	1	4	be	u32				3
-root	unk_8014715E		0x8014715E	0	2	1	2	be	s16				2
-root	unk_80147160		0x80147160	0	2	1	2	be	s16				2
-root	unk_80147164		0x80147164	0	2	1	2	be	s16				1
-root	unk_80147166		0x80147166	0	2	1	2	be	s16				1
-root	unk_80147198		0x80147198	0	4	1	4	be	u32				3
-root	unk_8014719E		0x8014719E	0	2	1	2	be	s16				2
-root	unk_801471A0		0x801471A0	0	2	1	2	be	s16				2
-root	unk_801471A4		0x801471A4	0	2	1	2	be	s16				2
-root	unk_801471A6		0x801471A6	0	2	1	2	be	s16				2
-root	unk_801471A9		0x801471A9	0	1	1	1	be	u8				1
-root	unk_801471C8		0x801471C8	0	4	1	4	be	s32				1
-root	unk_801471D8		0x801471D8	0	4	1	4	be	u32				3
-root	unk_801471DE		0x801471DE	0	2	1	2	be	s16				2
-root	unk_801471F0		0x801471F0	0	2	1	2	be	s16				3
-root	unk_801471F2		0x801471F2	0	2	1	2	be	s16				3
-root	unk_80147214		0x80147214	0	4	1	4	be	u32				2
-root	unk_80147218		0x80147218	0	4	1	4	be	u32				3
-root	unk_8014721E		0x8014721E	0	2	1	2	be	s16				2
-root	unk_80147226		0x80147226	0	2	1	2	be	s16				3
-root	unk_80147229_s0		0x80147229	0	1	1	1	be	u8				1
-root	unk_80147248		0x80147248	0	4	1	4	be	s32				1
-root	unk_80147288		0x80147288	0	4	1	4	be	s32				1
-root	unk_80147294		0x80147294	0	4	1	4	be	u32				2
-root	unk_80147298		0x80147298	0	4	1	4	be	u32				3
-root	unk_8014729E		0x8014729E	0	2	1	2	be	s16				2
-root	unk_801472A0		0x801472A0	0	2	1	2	be	s16				2
-root	unk_801472A4		0x801472A4	0	2	1	2	be	s16				2
-root	unk_801472A6		0x801472A6	0	2	1	2	be	s16				2
-root	unk_801472A9		0x801472A9	0	1	1	1	be	u8				1
-root	unk_801472C8		0x801472C8	0	4	1	4	be	s32				1
-root	unk_801472E0		0x801472E0	0	2	1	2	be	s16				2
-root	unk_80147300		0x80147300	0	4	1	4	be	s32				1
-root	unk_80147314		0x80147314	0	4	1	4	be	u32				2
-root	unk_80147318		0x80147318	0	4	1	4	be	u32				3
-root	unk_8014731E		0x8014731E	0	2	1	2	be	s16				2
-root	unk_80147320		0x80147320	0	2	1	2	be	s16				2
-root	unk_80147324		0x80147324	0	2	1	2	be	s16				2
-root	unk_80147326		0x80147326	0	2	1	2	be	s16				2
-root	unk_80147329		0x80147329	0	1	1	1	be	u8				1
-root	unk_80147358		0x80147358	0	4	1	4	be	u32				3
-root	unk_80147394		0x80147394	0	4	1	4	be	u32				2
-root	unk_80147398		0x80147398	0	4	1	4	be	u32				3
-root	unk_8014739E		0x8014739E	0	2	1	2	be	s16				2
-root	unk_801473A0		0x801473A0	0	2	1	2	be	s16				2
-root	unk_801473A4		0x801473A4	0	2	1	2	be	s16				1
-root	unk_801473A6		0x801473A6	0	2	1	2	be	s16				1
-root	unk_801473A9		0x801473A9	0	1	1	1	be	u8				1
-root	unk_801473F0		0x801473F0	0	2	1	2	be	s16				2
-root	unk_801473F2		0x801473F2	0	2	1	2	be	s16				2
-root	unk_80147408		0x80147408	0	4	1	4	be	s32				1
-root	unk_80147414		0x80147414	0	4	1	4	be	u32				2
-root	unk_80147418		0x80147418	0	4	1	4	be	u32				3
-root	unk_80147424		0x80147424	0	2	1	2	be	s16				3
-root	unk_80147426		0x80147426	0	2	1	2	be	s16				3
-root	unk_80147429		0x80147429	0	1	1	1	be	u8				1
-root	unk_80147488		0x80147488	0	4	1	4	be	s32				1
-root	unk_80147494		0x80147494	0	4	1	4	be	u32				2
-root	unk_80147498		0x80147498	0	4	1	4	be	u32				3
-root	unk_8014749E		0x8014749E	0	2	1	2	be	s16				2
-root	unk_801474A0		0x801474A0	0	2	1	2	be	s16				2
-root	unk_801474A4		0x801474A4	0	2	1	2	be	s16				2
-root	unk_801474A6		0x801474A6	0	2	1	2	be	s16				2
-root	unk_801474A9		0x801474A9	0	1	1	1	be	u8				1
-root	unk_801474AC		0x801474AC	0	2	1	2	be	s16				3
-root	unk_801474AE		0x801474AE	0	2	1	2	be	s16				3
-root	unk_801474C0		0x801474C0	0	4	1	4	be	s32				1
-root	unk_801474E0		0x801474E0	0	2	1	2	be	s16				2
-root	unk_801474E4		0x801474E4	0	2	1	2	be	s16				2
-root	unk_801474E6		0x801474E6	0	2	1	2	be	s16				2
-root	unk_80147508		0x80147508	0	4	1	4	be	s32				1
-root	unk_80147514		0x80147514	0	4	1	4	be	u32				2
-root	unk_80147518		0x80147518	0	4	1	4	be	u32				3
-root	unk_8014751E		0x8014751E	0	2	1	2	be	s16				2
-root	unk_80147520		0x80147520	0	2	1	2	be	s16				2
-root	unk_80147524		0x80147524	0	2	1	2	be	s16				2
-root	unk_80147526		0x80147526	0	2	1	2	be	s16				2
-root	unk_80147558		0x80147558	0	4	1	4	be	u32				3
-root	unk_8014755E		0x8014755E	0	2	1	2	be	s16				2
-root	unk_80147560		0x80147560	0	2	1	2	be	s16				2
-root	unk_80147564		0x80147564	0	2	1	2	be	s16				2
-root	unk_80147566		0x80147566	0	2	1	2	be	s16				2
-root	unk_80147588		0x80147588	0	4	1	4	be	s32				1
-root	unk_80147594		0x80147594	0	4	1	4	be	u32				3
-root	unk_80147598		0x80147598	0	4	1	4	be	u32				4
-root	unk_8014759E		0x8014759E	0	2	1	2	be	s16				2
-root	unk_801475B0		0x801475B0	0	2	1	2	be	s16				3
-root	unk_801475B2		0x801475B2	0	2	1	2	be	s16				3
-root	rec13		0x801475D0	0	64	19	64	be	struct	rec13_t			
-root	unk_80147600		0x80147600	0	4	1	4	be	u32				1
-root	unk_80147608		0x80147608	0	4	1	4	be	s32				1
-root	unk_80147614		0x80147614	0	4	1	4	be	u32				3
-root	unk_80147629		0x80147629	0	1	1	1	be	u8				2
-root	unk_80147648		0x80147648	0	4	1	4	be	s32				1
-root	unk_80147680		0x80147680	0	4	1	4	be	u32				1
-root	unk_80147688		0x80147688	0	4	1	4	be	s32				1
-root	unk_801476C0		0x801476C0	0	4	1	4	be	s32				2
-root	unk_801476C8		0x801476C8	0	4	1	4	be	s32				1
-root	unk_80147700		0x80147700	0	4	1	4	be	u32				1
-root	unk_80147740		0x80147740	0	4	1	4	be	u32				1
-root	unk_801477C0		0x801477C0	0	4	1	4	be	u32				1
-root	unk_80147808		0x80147808	0	4	1	4	be	s32				1
-root	unk_80147829		0x80147829	0	1	1	1	be	u8				2
-root	unk_80147840		0x80147840	0	4	1	4	be	u32				1
-root	unk_80147848		0x80147848	0	4	1	4	be	s32				1
-root	unk_801478A9		0x801478A9	0	1	1	1	be	u8				1
-root	unk_801478C8		0x801478C8	0	4	1	4	be	s32				1
-root	unk_80147929		0x80147929	0	1	1	1	be	u8				1
-root	unk_80147948		0x80147948	0	4	1	4	be	s32				1
-root	unk_80147994		0x80147994	0	4	1	4	be	u32				2
-root	unk_801479A9		0x801479A9	0	1	1	1	be	u8				1
-root	unk_801479C8		0x801479C8	0	4	1	4	be	s32				1
-root	unk_80147A08		0x80147A08	0	4	1	4	be	s32				1
-root	unk_80147A14		0x80147A14	0	4	1	4	be	u32				3
-root	unk_80147A29		0x80147A29	0	1	1	1	be	u8				1
-root	unk_80147A48		0x80147A48	0	4	1	4	be	s32				1
-root	unk_80147A80		0x80147A80	0	4	1	4	be	s32				2
-root	unk_80147A88		0x80147A88	0	4	1	4	be	s32				1
-root	unk_80147A94		0x80147A94	0	4	1	4	be	u32				4
-root	unk_80147A98		0x80147A98	0	4	1	4	be	u32				2
-root	unk_80147A9E		0x80147A9E	0	2	1	2	be	s16				4
-root	unk_80147AA0		0x80147AA0	0	2	1	2	be	s16				4
-root	unk_80147AA4		0x80147AA4	0	2	1	2	be	s16				3
-root	unk_80147AA6		0x80147AA6	0	2	1	2	be	s16				3
-root	unk_80147AA9		0x80147AA9	0	1	1	1	be	u8				1
-root	unk_80147AC0		0x80147AC0	0	4	1	4	be	u32				1
-root	unk_80147AD8		0x80147AD8	0	4	1	4	be	u32				2
-root	unk_80147B00		0x80147B00	0	4	1	4	be	u32				1
-root	unk_80147B08		0x80147B08	0	4	1	4	be	s32				1
-root	unk_80147B14		0x80147B14	0	4	1	4	be	u32				4
-root	unk_80147B18		0x80147B18	0	4	1	4	be	u32				2
-root	unk_80147B1E		0x80147B1E	0	2	1	2	be	s16				4
-root	unk_80147B20		0x80147B20	0	2	1	2	be	s16				4
-root	unk_80147B24		0x80147B24	0	2	1	2	be	s16				3
-root	unk_80147B26		0x80147B26	0	2	1	2	be	s16				3
-root	unk_80147B29		0x80147B29	0	1	1	1	be	u8				1
-root	unk_80147B70		0x80147B70	0	2	1	2	be	s16				2
-root	unk_80147B72		0x80147B72	0	2	1	2	be	s16				2
-root	unk_80147B80		0x80147B80	0	4	1	4	be	u32				1
-root	unk_80147B94		0x80147B94	0	4	1	4	be	u32				4
-root	unk_80147B98		0x80147B98	0	4	1	4	be	u32				2
-root	unk_80147B9E		0x80147B9E	0	2	1	2	be	s16				3
-root	unk_80147BA0		0x80147BA0	0	2	1	2	be	s16				4
-root	unk_80147BA4		0x80147BA4	0	2	1	2	be	s16				3
-root	unk_80147BA6		0x80147BA6	0	2	1	2	be	s16				4
-root	unk_80147BA9		0x80147BA9	0	1	1	1	be	u8				1
-root	unk_80147BAC		0x80147BAC	0	2	1	2	be	s16				3
-root	unk_80147BAE		0x80147BAE	0	2	1	2	be	s16				3
-root	unk_80147C00		0x80147C00	0	4	1	4	be	u32				1
-root	unk_80147C14		0x80147C14	0	4	1	4	be	u32				4
-root	unk_80147C18		0x80147C18	0	4	1	4	be	u32				3
-root	unk_80147C1E		0x80147C1E	0	2	1	2	be	s16				4
-root	unk_80147C20		0x80147C20	0	2	1	2	be	s16				4
-root	unk_80147C24		0x80147C24	0	2	1	2	be	s16				4
-root	unk_80147C26		0x80147C26	0	2	1	2	be	s16				4
-root	unk_80147C29		0x80147C29	0	1	1	1	be	u8				1
-root	unk_80147C2C		0x80147C2C	0	2	1	2	be	s16				3
-root	unk_80147C2E		0x80147C2E	0	2	1	2	be	s16				3
-root	unk_80147C40		0x80147C40	0	4	1	4	be	s32				2
-root	unk_80147C60		0x80147C60	0	2	1	2	be	s16				4
-root	unk_80147C64		0x80147C64	0	2	1	2	be	s16				3
-root	unk_80147C66		0x80147C66	0	2	1	2	be	s16				3
-root	unk_80147C80		0x80147C80	0	4	1	4	be	u32				1
-root	unk_80147C88		0x80147C88	0	4	1	4	be	s32				1
-root	unk_80147C94		0x80147C94	0	4	1	4	be	u32				3
-root	unk_80147C98		0x80147C98	0	4	1	4	be	u32				2
-root	unk_80147CA4		0x80147CA4	0	2	1	2	be	s16				4
-root	unk_80147CA6		0x80147CA6	0	2	1	2	be	s16				4
-root	unk_80147CD8		0x80147CD8	0	4	1	4	be	u32				2
-root	unk_80147CDE		0x80147CDE	0	2	1	2	be	s16				3
-root	unk_80147CE0		0x80147CE0	0	2	1	2	be	s16				4
-root	unk_80147CE4		0x80147CE4	0	2	1	2	be	s16				2
-root	unk_80147CE6		0x80147CE6	0	2	1	2	be	s16				3
-root	unk_80147CEC		0x80147CEC	0	2	1	2	be	s16				2
-root	unk_80147CEE		0x80147CEE	0	2	1	2	be	s16				2
-root	unk_80147CF2		0x80147CF2	0	2	1	2	be	s16				2
-root	unk_80147CF4		0x80147CF4	0	2	1	2	be	s16				1
-root	unk_80147D00		0x80147D00	0	4	1	4	be	u32				1
-root	unk_80147D08		0x80147D08	0	4	1	4	be	s32				1
-root	unk_80147D14		0x80147D14	0	4	1	4	be	u32				4
-root	unk_80147D18		0x80147D18	0	4	1	4	be	u32				3
-root	unk_80147D1E		0x80147D1E	0	2	1	2	be	s16				4
-root	unk_80147D30		0x80147D30	0	2	1	2	be	s16				3
-root	unk_80147D32		0x80147D32	0	2	1	2	be	s16				3
-root	unk_80147D6B		0x80147D6B	0	1	1	1	be	u8				1
-root	unk_80147D74		0x80147D74	0	2	1	2	be	s16				1
-root	unk_80147D80		0x80147D80	0	4	1	4	be	s32				2
-root	unk_80147D88		0x80147D88	0	4	1	4	be	s32				1
-root	unk_80147D94		0x80147D94	0	4	1	4	be	u32				3
-root	unk_80147DA9_s0		0x80147DA9	0	1	1	1	be	u8				1
-root	unk_80147DC8		0x80147DC8	0	4	1	4	be	s32				1
-root	unk_80147DD8		0x80147DD8	0	4	1	4	be	u32				2
-root	unk_80147DDE		0x80147DDE	0	2	1	2	be	s16				4
-root	unk_80147DE0		0x80147DE0	0	2	1	2	be	s16				4
-root	unk_80147DE4		0x80147DE4	0	2	1	2	be	s16				3
-root	unk_80147DE6		0x80147DE6	0	2	1	2	be	s16				3
-root	unk_80147E00		0x80147E00	0	4	1	4	be	u32				1
-root	unk_80147E08		0x80147E08	0	4	1	4	be	s32				1
-root	unk_80147E20		0x80147E20	0	2	1	2	be	s16				4
-root	unk_80147E40		0x80147E40	0	4	1	4	be	s32				2
-root	unk_80147E48		0x80147E48	0	4	1	4	be	s32				1
-root	unk_80147E58		0x80147E58	0	4	1	4	be	u32				3
-root	unk_80147E5E		0x80147E5E	0	2	1	2	be	s16				2
-root	unk_80147E60		0x80147E60	0	2	1	2	be	s16				2
-root	unk_80147E64		0x80147E64	0	2	1	2	be	s16				2
-root	unk_80147E66		0x80147E66	0	2	1	2	be	s16				2
-root	unk_80147E68		0x80147E68	0	1	1	1	be	u8				3
-root	unk_80147E69		0x80147E69	0	1	1	1	be	u8				1
-root	unk_80147E6A		0x80147E6A	0	1	1	1	be	s8				2
-root	unk_80147E78		0x80147E78	0	4	1	4	be	s32				1
-root	unk_80147E7C		0x80147E7C	0	4	1	4	be	u32				1
-root	unk_80147E84		0x80147E84	0	2	1	2	be	u16				2
-root	unk_80147E98		0x80147E98	0	4	1	4	be	u32				3
-root	unk_80147EB8		0x80147EB8	0	4	1	4	be	s32				1
-root	unk_80147EBC		0x80147EBC	0	4	1	4	be	u32				1
-root	unk_80147EC4		0x80147EC4	0	2	1	2	be	u16				2
-root	unk_80147EC8		0x80147EC8	0	4	1	4	be	s32				1
-root	unk_80147ECC		0x80147ECC	0	4	1	4	be	u32				2
+root	blits		0x80146210	0	64	200	64	be	struct	Blit			
 root	unk_80149410		0x80149410	0	4	1	4	be	u32				2
 root	screen		0x80149414	0	8	1	8	be	struct	screen_t			
-root	results_boxes		0x80149418	0	4	2	4	be	struct	results_boxes_t			
-root	arr_80149422		0x80149422	0	1	1	4	be	s8				1
+root	results_boxes		0x80149418	0	4	4	4	be	struct	results_boxes_t			
 root	score_matrix		0x80149428	0	1	4	4	be	s8				6
 root	gfx2p		0x80149438	0	4	1	4	be	ptr				461
 root	cont_status		0x80149440	0	4	4	4	be	struct	cont_status_t			
 root	blit_pool		0x80149450	0	4	200	4	be	struct	blit_pool_t			
 root	level		0x80149770	0	84	1	84	be	struct	level_t			
 root	unk_80149774		0x80149774	0	12	1	12	be	struct	unk_80149774_t			
-root	results_title_boxes		0x80149778	0	4	1	4	be	struct	results_title_boxes_t			
+root	results_title_boxes		0x80149778	0	4	2	4	be	struct	results_title_boxes_t			
 root	text		0x80149780	0	1569	1	1569	be	struct	text_t			
 root	any_repeat		0x80149784	0	4	1	4	be	u32				30
 root	hud		0x80149788	0	4	1	4	be	struct	hud_t			
 root	track_index		0x8014978C	0	1	1	1	be	s8				193
 root	unk_80149794		0x80149794	0	1	1	1	be	u8				3
-root	results_menu_boxes		0x80149798	0	4	1	4	be	struct	results_menu_boxes_t			
-root	unk_8014979C		0x8014979C	0	4	1	4	be	u32				2
-root	unk_801497A0		0x801497A0	0	4	1	4	be	u32				2
+root	results_menu_boxes		0x80149798	0	4	3	4	be	struct	results_menu_boxes_t			
 root	unk_801497C4		0x801497C4	0	1	1	1	be	u8				3
 root	gfxp		0x801497C8	0	4	1	4	be	ptr				242
 root	unk_801497E8		0x801497E8	0	1	1	1	be	u8				1
@@ -4982,15 +4608,7 @@ root	num_humans		0x8014A108	0	2	1	2	be	s16				332
 root	ncols		0x8014A10A	0	2	1	2	be	s16				7
 root	shown		0x8014A10C	0	1	4	1	be	u8				4
 root	game_mode		0x8014A110	0	4	1	4	be	s32				305
-root	players		0x8014A118	0	76	2	76	be	struct	PlayerRec			
-root	unk_8014A1B0		0x8014A1B0	0	1	1	1	be	s8				1
-root	unk_8014A1B1		0x8014A1B1	0	1	1	1	be	s8				1
-root	unk_8014A1F2		0x8014A1F2	0	1	1	1	be	s8				1
-root	unk_8014A1F4		0x8014A1F4	0	4	1	4	be	s32				1
-root	unk_8014A1FC		0x8014A1FC	0	1	1	1	be	s8				1
-root	unk_8014A1FD		0x8014A1FD	0	1	1	1	be	s8				1
-root	unk_8014A23E		0x8014A23E	0	1	1	1	be	s8				1
-root	unk_8014A240		0x8014A240	0	4	1	4	be	s32				1
+root	players		0x8014A118	0	76	4	76	be	struct	PlayerRec			
 root	ui		0x8014A248	0	4	1	4	be	struct	ui_t			
 root	cars		0x8014A250	0	2056	6	2056	be	struct	Car			
 root	unk_8014A453		0x8014A453	0	1	1	1	be	s8				1
@@ -5031,15 +4649,15 @@ root	views		0x80150B70	0	152	4	152	be	struct	View
 root	level_objects_no_hud		0x80150DD0	0	1	1	1	be	s8				6
 root	unlock_tracks		0x80150DD8	0	19	4	19	be	struct	UnlockRec			
 root	arr_80150E28		0x80150E28	0	1	8	1	be	s8				8
-root	unlock_cars		0x80150E30	0	13	4	13	be	struct	unlock_cars_t			
+root	unlock_cars		0x80150E30	0	13	4	13	be	struct	UnlockCarRow			
 root	arr_80150E68		0x80150E68	0	4	8	4	be	u32				2
-root	unlock_circuits		0x80150E88	0	4	4	4	be	struct	unlock_circuits_t			
+root	unlock_circuits		0x80150E88	0	4	4	4	be	struct	UnlockCircuitRow			
 root	arr_80150E98		0x80150E98	0	4	8	4	be	u32				17
-root	unlock_trans		0x80150EB8	0	8	4	8	be	struct	unlock_trans_t			
-root	unlock_engines		0x80150ED8	0	9	4	9	be	struct	unlock_engines_t			
-root	unlock_tires		0x80150F00	0	5	11	5	be	struct	unlock_tires_t			
+root	unlock_trans		0x80150EB8	0	8	4	8	be	struct	UnlockTransRow			
+root	unlock_engines		0x80150ED8	0	9	4	9	be	struct	UnlockEngineRow			
+root	unlock_tires		0x80150F00	0	5	4	5	be	struct	UnlockTireRow			
 root	movcoll_bodies		0x80150F38	0	4	1	4	be	ptr				8
-root	unlock_frames		0x80150F40	0	6	9	6	be	struct	unlock_frames_t			
+root	unlock_frames		0x80150F40	0	6	4	6	be	struct	UnlockFrameRow			
 root	movcoll_body_slots		0x80150F78	0	4	1	4	be	s32				7
 root	circuit_placed		0x80150F7D	0	3	1	3	be	struct	circuit_placed_t			
 root	movcoll_body_count		0x80150F80	0	4	1	4	be	s32				9
@@ -5171,6 +4789,7 @@ root	lap_length		0x801543AC	0	4	1	4	be	f32				5
 root	unk_801543B0		0x801543B0	0	4	1	4	be	u32				8
 root	race_clock		0x801543CC	0	4	1	4	be	f32				1000000
 root	arr_801543D3		0x801543D3	0	1	1	5	be	u8				1
+root	unk_801543D4		0x801543D4	0	1	1	1	be	u8				1000000
 root	arr_801543D8		0x801543D8	0	5	24	5	be	struct	arr_801543D8_t			
 root	circuit_schedule		0x801543D8	0	5	24	5	be	struct	circuit_schedule_t			
 root	gShadowTextureId		0x80154450	0	76	6	76	be	struct	gShadowTextureId_t			
@@ -5203,7 +4822,8 @@ root	unk_80156948		0x80156948	0	4	1	4	be	ptr				5
 root	any_edge		0x8015694C	0	4	1	4	be	u32				68
 root	unk_80156950		0x80156950	0	2	1	2	be	s16				4
 root	p1_cur		0x80156978	0	4	1	4	be	struct	p1_cur_t			
-root	flags_b		0x8015699C	0	4	1	4	be	u32				2
+root	unk_8015698C		0x8015698C	0	4	1	4	be	s32				1000000
+root	unk_80156998		0x80156998	0	4	4	4	be	u32				1000000
 root	gObjectMaxCount		0x801569A8	0	4	1	4	be	s32				2
 root	unk_801569AC		0x801569AC	0	4	1	4	be	s32				3
 root	unk_801569B0		0x801569B0	0	2	1	2	be	s16				3
@@ -16257,11 +15877,10 @@ member	screen_t	left_once	0x0	0	1	1	1	be	s8			N3.tsv	5
 member	results_boxes_t	handle	0x0	0	4	1	4	be	u32			N3.tsv	15
 member	cont_status_t	status	0x2	0	1	1	1	be	u8			decomp struct field OSContStatus.status (port generator comment)	2
 member	cont_status_t	unk_3	0x3	1	1	1	1	be	u8				3
-member	blit_pool_t	blit	0x0	0	4	1	4	be	u32			N3.tsv	6
+member	blit_pool_t	blit	0x0	0	4	1	4	be	ptr	Blit		N3.tsv	6
 member	level_t	object_tree	0x0	0	4	1	4	be	u32			N2.tsv	4
 member	level_t	placement_keys	0x50	4	4	1	4	be	u32			N2.tsv	6
 member	unk_80149774_t	unk_0	0x0	0	1	1	1	be	u8				3
-member	unk_80149774_t	unk_4	0x8	4	4	1	4	be	u32			rec H5	3
 member	results_title_boxes_t	handle	0x0	0	4	1	4	be	u32			N3.tsv	5
 member	results_menu_boxes_t	handle	0x0	0	4	1	4	be	u32			N3.tsv	5
 member	event_free_list_t	head	0x0	0	4	1	4	be	u32			N4b.tsv	4
@@ -16996,11 +16615,10 @@ member	track_801527A4_t	unk_0_41B4	0x41B4	92	4	1	4	be	f32			rec H5	3
 member	track_801527A4_t	unk_4_41B8	0x41B8	96	4	1	4	be	f32			rec H5	3
 member	track_801527A4_t	flags_a	0x41D8	100	4	1	4	be	u32			rec H5	13
 member	track_801527A4_t	unk_0_41F0	0x41F0	104	1	1	1	be	s8			rec H5+low-demoted	3
-member	track_801527A4_t	unk_0_41F4	0x41F4	108	4	1	4	be	s32			rec H5	3
-member	track_801527A4_t	unk_0_4594	0x4594	112	1	1	1	be	s8			rec H5	3
-member	track_801527A4_t	loaded	0x4595	113	1	1	1	be	s8			rec H5	13
-member	track_801527A4_t	unk_4_4598	0x4598	114	1	1	1	be	s8			rec H5	3
-member	track_801527A4_t	type	0x459A	115	1	1	1	be	u8			rec H5	13
+member	track_801527A4_t	unk_0_4594	0x4594	105	1	1	1	be	s8			rec H5	3
+member	track_801527A4_t	loaded	0x4595	106	1	1	1	be	s8			rec H5	13
+member	track_801527A4_t	unk_4_4598	0x4598	107	1	1	1	be	s8			rec H5	3
+member	track_801527A4_t	type	0x459A	108	1	1	1	be	u8			rec H5	13
 member	heap_t	default_heap	0x0	0	4	1	4	be	u32			N4b.tsv	30
 member	ai_list_t	car_index_0	0x0	0	2	1	2	be	s16			N1.tsv	4
 member	CarData	unk_0_vj_unk_0	0x0	0	1	1	1	be	s8				2
@@ -17896,37 +17514,51 @@ member	rec7_t	unk_68	0x68	48	4	1	4	be	s32			trace	32
 member	rec7_t	image	0x6C	52	4	1	4	be	u32			rec H5	13
 member	rec7_t	unk_74	0x74	56	2	1	2	be	s16			trace	32
 member	rec7_t	unk_7A	0x7A	58	2	1	2	be	u16			trace	15
-member	rec8_t	unk_4	0x1C	0	4	1	4	be	u32			rec H3	3
-member	rec8_t	x_26	0x26	4	2	1	2	be	s16			rec H3	13
-member	rec8_t	y_28	0x28	6	2	1	2	be	s16			rec H3	13
-member	rec8_t	width_2C	0x2C	8	2	1	2	be	s16			rec H3	13
-member	rec8_t	height	0x2E	10	2	1	2	be	s16			rec H5	13
-member	rec8_t	top	0x34	12	2	1	2	be	s16			rec H3	13
-member	rec8_t	bot	0x36	14	2	1	2	be	s16			rec H3	13
-member	rec8_t	left	0x38	16	2	1	2	be	s16			rec H3+review-ok	13
-member	rec8_t	right	0x3A	18	2	1	2	be	s16			rec H3	13
+member	rec8_t	unk_0	0x0	0	4	1	4	be	u32			trace	9
+member	rec8_t	unk_4	0x1C	4	4	1	4	be	u32			rec H3	3
+member	rec8_t	unk_24	0x24	8	2	1	2	be	s16			trace	6
+member	rec8_t	x_26	0x26	10	2	1	2	be	s16			rec H3	13
+member	rec8_t	y_28	0x28	12	2	1	2	be	s16			rec H3	13
+member	rec8_t	unk_12	0x2A	14	2	1	2	be	u16			rec H3	3
+member	rec8_t	width_2C	0x2C	16	2	1	2	be	s16			rec H3	13
+member	rec8_t	height	0x2E	18	2	1	2	be	s16			rec H5	13
+member	rec8_t	unk_30	0x30	20	1	1	1	be	u8			trace	3
+member	rec8_t	hide	0x32	21	1	1	1	be	s8			rec H3	13
+member	rec8_t	top	0x34	22	2	1	2	be	s16			rec H3	13
+member	rec8_t	bot	0x36	24	2	1	2	be	s16			rec H3	13
+member	rec8_t	left	0x38	26	2	1	2	be	s16			rec H3+review-ok	13
+member	rec8_t	right	0x3A	28	2	1	2	be	s16			rec H3	13
 member	unk_80146669_t	unk_80146669_0_	0x0	0	2	1	2	be	s16			trace	16
 member	unk_80146669_t	raw_2	0x2	2	1	2	1	be	bytes			view bytes	0
 member	unk_801466E2_t	unk_801466E2_0_	0x0	0	2	1	2	be	s16			trace	29
 member	unk_801466E2_t	raw_2	0x2	2	1	2	1	be	bytes			view bytes	0
 member	unk_801467E2_t	unk_801467E2_0_	0x0	0	2	1	2	be	s16			trace	32
 member	unk_801467E2_t	raw_2	0x2	2	1	2	1	be	bytes			view bytes	0
-member	rec9_t	x	0x26	0	2	1	2	be	s16			rec H4+review-ok	13
-member	rec9_t	y	0x28	2	2	1	2	be	s16			rec H4	13
+member	rec9_t	unk_0	0x0	0	4	1	4	be	u32			trace	14
+member	rec9_t	unk_4	0x4	4	4	1	4	be	u32			trace	6
+member	rec9_t	x	0x26	8	2	1	2	be	s16			rec H4+review-ok	13
+member	rec9_t	y	0x28	10	2	1	2	be	s16			rec H4	13
+member	rec9_t	half18	0x2A	12	2	1	2	be	u16			rec H4	13
+member	rec9_t	status	0x30	14	1	1	1	be	u8			rec H4	13
+member	rec9_t	disabled	0x32	15	1	1	1	be	s8			rec H4	13
 member	unk_801468B8_t	unk_801468B8_0_	0x0	0	2	1	2	be	s16			trace	63
 member	unk_801468B8_t	raw_2	0x2	2	1	2	1	be	bytes			view bytes	0
 member	unk_80146AA2_t	unk_80146AA2_0_	0x0	0	2	1	2	be	s16			trace	19
 member	unk_80146AA2_t	raw_2	0x2	2	1	2	1	be	bytes			view bytes	0
 member	unk_80146BA9_t	unk_80146BA9_0_	0x0	0	2	1	2	be	s16			trace	17
-member	rec10_t	unk_20	0x20	0	4	1	4	be	u32			trace	4
-member	rec10_t	x_26	0x26	4	2	1	2	be	s16			rec H3+review-ok	13
-member	rec10_t	y_28	0x28	6	2	1	2	be	s16			rec H3	13
-member	rec10_t	width	0x2C	8	2	1	2	be	s16			rec H3	13
-member	rec10_t	height	0x2E	10	2	1	2	be	s16			rec H3	13
-member	rec10_t	top	0x34	12	2	1	2	be	s16			rec H3	13
-member	rec10_t	bot	0x36	14	2	1	2	be	s16			rec H3+review-ok	13
-member	rec10_t	left	0x38	16	2	1	2	be	s16			rec H3	13
-member	rec10_t	right	0x3A	18	2	1	2	be	s16			rec H3	13
+member	rec10_t	unk_0	0x0	0	4	1	4	be	u32			trace	10
+member	rec10_t	unk_4	0x4	4	4	1	4	be	u32			trace	7
+member	rec10_t	unk_20	0x20	8	4	1	4	be	u32			trace	4
+member	rec10_t	x_26	0x26	12	2	1	2	be	s16			rec H3+review-ok	13
+member	rec10_t	y_28	0x28	14	2	1	2	be	s16			rec H3	13
+member	rec10_t	width	0x2C	16	2	1	2	be	s16			rec H3	13
+member	rec10_t	height	0x2E	18	2	1	2	be	s16			rec H3	13
+member	rec10_t	unk_30	0x30	20	1	1	1	be	u8			trace	7
+member	rec10_t	hide	0x32	21	1	1	1	be	s8			rec H3+review-ok	13
+member	rec10_t	top	0x34	22	2	1	2	be	s16			rec H3	13
+member	rec10_t	bot	0x36	24	2	1	2	be	s16			rec H3+review-ok	13
+member	rec10_t	left	0x38	26	2	1	2	be	s16			rec H3	13
+member	rec10_t	right	0x3A	28	2	1	2	be	s16			rec H3	13
 member	unk_80146BF8_t	unk_80146BF8_0_	0x0	0	2	1	2	be	s16			trace	109
 member	unk_80146BF8_t	raw_2	0x2	2	1	2	1	be	bytes			view bytes	0
 member	unk_80146E62_t	unk_80146E62_0_	0x0	0	2	1	2	be	s16			trace	23
@@ -17950,15 +17582,24 @@ member	unk_80147229_t	unk_80147229_0_	0x0	0	2	1	2	be	s16			trace	26
 member	unk_80147229_t	raw_2	0x2	2	1	2	1	be	bytes			view bytes	0
 member	unk_80147322_t	unk_80147322_0_	0x0	0	2	1	2	be	s16			trace	98
 member	unk_80147322_t	raw_2	0x2	2	1	2	1	be	bytes			view bytes	0
-member	rec13_t	info	0x8	0	4	1	4	be	ptr	heap_80097798_16416		rec H3	13
-member	rec13_t	x_E	0xE	8	2	1	2	be	s16			rec H3	13
-member	rec13_t	y_10	0x10	10	2	1	2	be	s16			rec H3	13
-member	rec13_t	width	0x14	12	2	1	2	be	s16			rec H3	13
-member	rec13_t	height	0x16	14	2	1	2	be	s16			rec H3	13
-member	rec13_t	top	0x1C	16	2	1	2	be	s16			rec H3+review-ok	13
-member	rec13_t	bot	0x1E	18	2	1	2	be	s16			rec H3	13
-member	rec13_t	left	0x20	20	2	1	2	be	s16			rec H3	13
-member	rec13_t	right	0x22	22	2	1	2	be	s16			rec H3	13
+member	rec13_t	unk_0	0x0	0	4	1	4	be	s32			trace	6
+member	rec13_t	info	0x8	8	4	1	4	be	ptr	heap_80097798_16416		rec H3	13
+member	rec13_t	unk_C	0xC	16	2	1	2	be	s16			trace	7
+member	rec13_t	x_E	0xE	18	2	1	2	be	s16			rec H3	13
+member	rec13_t	y_10	0x10	20	2	1	2	be	s16			rec H3	13
+member	rec13_t	width	0x14	22	2	1	2	be	s16			rec H3	13
+member	rec13_t	height	0x16	24	2	1	2	be	s16			rec H3	13
+member	rec13_t	alpha	0x18	26	1	1	1	be	u8			rec H3	13
+member	rec13_t	flip	0x19	27	1	1	1	be	u8			rec H3	13
+member	rec13_t	hide_s8	0x1A	28	1	1	1	be	s8		hide_u8:u8	rec H3	13
+member	rec13_t	top	0x1C	30	2	1	2	be	s16			rec H3+review-ok	13
+member	rec13_t	bot	0x1E	32	2	1	2	be	s16			rec H3	13
+member	rec13_t	left	0x20	34	2	1	2	be	s16			rec H3	13
+member	rec13_t	right	0x22	36	2	1	2	be	s16			rec H3	13
+member	rec13_t	unk_28	0x28	40	4	1	4	be	u32			trace	7
+member	rec13_t	anim_id	0x2C	44	4	1	4	be	u32			rec H3	13
+member	rec13_t	render_slot	0x34	48	2	1	2	be	u16			rec H3	13
+member	rec13_t	unk_3C	0x3C	52	4	1	4	be	u32			trace	6
 member	unk_801475E2_t	unk_801475E2_0_	0x0	0	2	1	2	be	s16			trace	36
 member	unk_801475E2_t	raw_2	0x2	2	1	2	1	be	bytes			view bytes	0
 member	unk_801476E2_t	unk_801476E2_0_	0x0	0	2	1	2	be	s16			trace	112
@@ -21891,3 +21532,37 @@ member	EffectNode	state	0x8	12	2	1	2	be	s16			heap_types.spec	20
 member	EffectNode	link	0xC	16	4	1	4	be	ptr			heap_types.spec	20
 member	EffectNode	value	0x10	24	4	1	4	be	f32			heap_types.spec	20
 member	EffectNode	unk_14	0x14	28	4	1	4	be	u32			heap_types.spec	20
+member	SndCmdSlot	id	0x0	0	2	1	2	be	s16			heap_types.spec	20
+member	SndCmdSlot	kind	0x2	2	1	1	1	be	u8			heap_types.spec	20
+member	SndCmdSlot	used	0x3	3	1	1	1	be	s8			heap_types.spec	20
+member	Blit	name	0x0	0	4	1	4	be	u32			heap_types.spec	20
+member	Blit	image	0x4	4	4	1	4	be	u32			heap_types.spec	20
+member	Blit	info	0x8	8	4	1	4	be	ptr	heap_80097798_16416		heap_types.spec	20
+member	Blit	tex_index	0xC	16	2	1	2	be	u16			heap_types.spec	20
+member	Blit	x	0xE	18	2	1	2	be	s16			heap_types.spec	20
+member	Blit	y	0x10	20	2	1	2	be	s16			heap_types.spec	20
+member	Blit	state	0x12	22	2	1	2	be	u16			heap_types.spec	20
+member	Blit	width	0x14	24	2	1	2	be	s16			heap_types.spec	20
+member	Blit	height	0x16	26	2	1	2	be	s16			heap_types.spec	20
+member	Blit	alpha	0x18	28	1	1	1	be	u8			heap_types.spec	20
+member	Blit	flip	0x19	29	1	1	1	be	u8			heap_types.spec	20
+member	Blit	hide	0x1A	30	1	1	1	be	s8			heap_types.spec	20
+member	Blit	active	0x1B	31	1	1	1	be	u8			heap_types.spec	20
+member	Blit	top	0x1C	32	2	1	2	be	s16			heap_types.spec	20
+member	Blit	bot	0x1E	34	2	1	2	be	s16			heap_types.spec	20
+member	Blit	left	0x20	36	2	1	2	be	s16			heap_types.spec	20
+member	Blit	right	0x22	38	2	1	2	be	s16			heap_types.spec	20
+member	Blit	color	0x24	40	2	1	2	be	s16			heap_types.spec	20
+member	Blit	anim_func	0x28	44	4	1	4	be	u32			heap_types.spec	20
+member	Blit	anim_id	0x2C	48	4	1	4	be	u32			heap_types.spec	20
+member	Blit	unk_30	0x30	52	4	1	4	be	s32			heap_types.spec	20
+member	Blit	render_slot	0x34	56	2	1	2	be	u16			heap_types.spec	20
+member	Blit	unk_38	0x38	60	4	1	4	be	s32			heap_types.spec	20
+member	Blit	child	0x3C	64	4	1	4	be	ptr	Blit		heap_types.spec	20
+member	UnlockCarRow	car	0x0	0	1	13	1	be	s8			heap_types.spec	20
+member	UnlockCircuitRow	circuit	0x0	0	1	4	1	be	s8			heap_types.spec	20
+member	UnlockTransRow	trans	0x0	0	1	8	1	be	s8			heap_types.spec	20
+member	UnlockEngineRow	engine	0x0	0	1	9	1	be	s8			heap_types.spec	20
+member	UnlockTireRow	tire	0x0	0	1	5	1	be	s8			heap_types.spec	20
+member	UnlockFrameRow	frame	0x0	0	1	6	1	be	s8			heap_types.spec	20
+member	TimeDigitRow	digit	0x0	0	1	8	1	be	u8			heap_types.spec	20

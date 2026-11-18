@@ -2407,6 +2407,15 @@ typedef struct heap_8038CD14_6496 heap_8038CD14_6496;
 typedef struct Heap Heap;
 typedef struct Block Block;
 typedef struct EffectNode EffectNode;
+typedef struct SndCmdSlot SndCmdSlot;
+typedef struct Blit Blit;
+typedef struct UnlockCarRow UnlockCarRow;
+typedef struct UnlockCircuitRow UnlockCircuitRow;
+typedef struct UnlockTransRow UnlockTransRow;
+typedef struct UnlockEngineRow UnlockEngineRow;
+typedef struct UnlockTireRow UnlockTireRow;
+typedef struct UnlockFrameRow UnlockFrameRow;
+typedef struct TimeDigitRow TimeDigitRow;
 
 /* struct ids of the serializer tables (nat_obj_at, nat_structs[]) */
 enum {
@@ -4805,6 +4814,15 @@ enum {
     NAT_SID_Heap = 2392,
     NAT_SID_Block = 2393,
     NAT_SID_EffectNode = 2394,
+    NAT_SID_SndCmdSlot = 2395,
+    NAT_SID_Blit = 2396,
+    NAT_SID_UnlockCarRow = 2397,
+    NAT_SID_UnlockCircuitRow = 2398,
+    NAT_SID_UnlockTransRow = 2399,
+    NAT_SID_UnlockEngineRow = 2400,
+    NAT_SID_UnlockTireRow = 2401,
+    NAT_SID_UnlockFrameRow = 2402,
+    NAT_SID_TimeDigitRow = 2403,
 };
 
 /* rdram_base_t: 4 bytes native, 128 bytes N64 */
@@ -7599,9 +7617,9 @@ struct cont_status_t {
     u8 unk_3;  /* N64 +0x3 */
 };
 
-/* blit_pool_t: 4 bytes native, 4 bytes N64 */
+/* blit_pool_t: 8 bytes native, 4 bytes N64 */
 struct blit_pool_t {
-    u32 blit;  /* N64 +0x0 */
+    Blit *blit;  /* N64 +0x0 */
 };
 
 /* level_t: 8 bytes native, 84 bytes N64 */
@@ -7610,10 +7628,9 @@ struct level_t {
     u32 placement_keys;  /* N64 +0x50 */
 };
 
-/* unk_80149774_t: 8 bytes native, 12 bytes N64 */
+/* unk_80149774_t: 1 bytes native, 12 bytes N64 */
 struct unk_80149774_t {
     u8 unk_0;  /* N64 +0x0 */
-    u32 unk_4;  /* N64 +0x8 */
 };
 
 /* results_title_boxes_t: 4 bytes native, 4 bytes N64 */
@@ -8588,7 +8605,7 @@ struct rear_view_blend_t {
     f32 blend;  /* N64 +0x0 */
 };
 
-/* track_801527A4_t: 116 bytes native, 17819 bytes N64 */
+/* track_801527A4_t: 112 bytes native, 17819 bytes N64 */
 struct track_801527A4_t {
     u16 vertex_count;  /* N64 +0x0 */
     s16 sched_row;  /* N64 +0x1764 */
@@ -8624,7 +8641,6 @@ struct track_801527A4_t {
     f32 unk_4_41B8;  /* N64 +0x41B8 */
     u32 flags_a;  /* N64 +0x41D8 */
     s8 unk_0_41F0;  /* N64 +0x41F0 */
-    s32 unk_0_41F4;  /* N64 +0x41F4 */
     s8 unk_0_4594;  /* N64 +0x4594 */
     s8 loaded;  /* N64 +0x4595 */
     s8 unk_4_4598;  /* N64 +0x4598 */
@@ -10266,13 +10282,18 @@ struct rec7_t {
     u16 unk_7A;  /* N64 +0x7A */
 };
 
-/* rec8_t: 20 bytes native, 64 bytes N64 */
+/* rec8_t: 32 bytes native, 64 bytes N64 */
 struct rec8_t {
+    u32 unk_0;  /* N64 +0x0 */
     u32 unk_4;  /* N64 +0x1C */
+    s16 unk_24;  /* N64 +0x24 */
     s16 x_26;  /* N64 +0x26 */
     s16 y_28;  /* N64 +0x28 */
+    u16 unk_12;  /* N64 +0x2A */
     s16 width_2C;  /* N64 +0x2C */
     s16 height;  /* N64 +0x2E */
+    u8 unk_30;  /* N64 +0x30 */
+    s8 hide;  /* N64 +0x32 */
     s16 top;  /* N64 +0x34 */
     s16 bot;  /* N64 +0x36 */
     s16 left;  /* N64 +0x38 */
@@ -10297,10 +10318,15 @@ struct unk_801467E2_t {
     u8 raw_2[2];  /* N64 +0x2 */
 };
 
-/* rec9_t: 4 bytes native, 64 bytes N64 */
+/* rec9_t: 16 bytes native, 64 bytes N64 */
 struct rec9_t {
+    u32 unk_0;  /* N64 +0x0 */
+    u32 unk_4;  /* N64 +0x4 */
     s16 x;  /* N64 +0x26 */
     s16 y;  /* N64 +0x28 */
+    u16 half18;  /* N64 +0x2A */
+    u8 status;  /* N64 +0x30 */
+    s8 disabled;  /* N64 +0x32 */
 };
 
 /* unk_801468B8_t: 4 bytes native, 1 bytes N64 */
@@ -10320,13 +10346,17 @@ struct unk_80146BA9_t {
     s16 unk_80146BA9_0_;  /* N64 +0x0 */
 };
 
-/* rec10_t: 20 bytes native, 64 bytes N64 */
+/* rec10_t: 32 bytes native, 64 bytes N64 */
 struct rec10_t {
+    u32 unk_0;  /* N64 +0x0 */
+    u32 unk_4;  /* N64 +0x4 */
     u32 unk_20;  /* N64 +0x20 */
     s16 x_26;  /* N64 +0x26 */
     s16 y_28;  /* N64 +0x28 */
     s16 width;  /* N64 +0x2C */
     s16 height;  /* N64 +0x2E */
+    u8 unk_30;  /* N64 +0x30 */
+    s8 hide;  /* N64 +0x32 */
     s16 top;  /* N64 +0x34 */
     s16 bot;  /* N64 +0x36 */
     s16 left;  /* N64 +0x38 */
@@ -10388,17 +10418,26 @@ struct unk_80147322_t {
     u8 raw_2[2];  /* N64 +0x2 */
 };
 
-/* rec13_t: 24 bytes native, 64 bytes N64 */
+/* rec13_t: 56 bytes native, 64 bytes N64 */
 struct rec13_t {
+    s32 unk_0;  /* N64 +0x0 */
     heap_80097798_16416 *info;  /* N64 +0x8 */
+    s16 unk_C;  /* N64 +0xC */
     s16 x_E;  /* N64 +0xE */
     s16 y_10;  /* N64 +0x10 */
     s16 width;  /* N64 +0x14 */
     s16 height;  /* N64 +0x16 */
+    u8 alpha;  /* N64 +0x18 */
+    u8 flip;  /* N64 +0x19 */
+    union { s8 hide_s8; u8 hide_u8; };  /* N64 +0x1A */
     s16 top;  /* N64 +0x1C */
     s16 bot;  /* N64 +0x1E */
     s16 left;  /* N64 +0x20 */
     s16 right;  /* N64 +0x22 */
+    u32 unk_28;  /* N64 +0x28 */
+    u32 anim_id;  /* N64 +0x2C */
+    u16 render_slot;  /* N64 +0x34 */
+    u32 unk_3C;  /* N64 +0x3C */
 };
 
 /* unk_801475E2_t: 4 bytes native, 1 bytes N64 */
@@ -21285,6 +21324,76 @@ struct EffectNode {
     u32 unk_14;  /* N64 +0x14 */
 };
 
+/* SndCmdSlot: 4 bytes native, 24 bytes N64 */
+struct SndCmdSlot {
+    s16 id;  /* N64 +0x0 */
+    u8 kind;  /* N64 +0x2 */
+    s8 used;  /* N64 +0x3 */
+};
+
+/* Blit: 72 bytes native, 64 bytes N64 */
+struct Blit {
+    u32 name;  /* N64 +0x0 */
+    u32 image;  /* N64 +0x4 */
+    heap_80097798_16416 *info;  /* N64 +0x8 */
+    u16 tex_index;  /* N64 +0xC */
+    s16 x;  /* N64 +0xE */
+    s16 y;  /* N64 +0x10 */
+    u16 state;  /* N64 +0x12 */
+    s16 width;  /* N64 +0x14 */
+    s16 height;  /* N64 +0x16 */
+    u8 alpha;  /* N64 +0x18 */
+    u8 flip;  /* N64 +0x19 */
+    s8 hide;  /* N64 +0x1A */
+    u8 active;  /* N64 +0x1B */
+    s16 top;  /* N64 +0x1C */
+    s16 bot;  /* N64 +0x1E */
+    s16 left;  /* N64 +0x20 */
+    s16 right;  /* N64 +0x22 */
+    s16 color;  /* N64 +0x24 */
+    u32 anim_func;  /* N64 +0x28 */
+    u32 anim_id;  /* N64 +0x2C */
+    s32 unk_30;  /* N64 +0x30 */
+    u16 render_slot;  /* N64 +0x34 */
+    s32 unk_38;  /* N64 +0x38 */
+    Blit *child;  /* N64 +0x3C */
+};
+
+/* UnlockCarRow: 13 bytes native, 13 bytes N64 */
+struct UnlockCarRow {
+    s8 car[13];  /* N64 +0x0 */
+};
+
+/* UnlockCircuitRow: 4 bytes native, 4 bytes N64 */
+struct UnlockCircuitRow {
+    s8 circuit[4];  /* N64 +0x0 */
+};
+
+/* UnlockTransRow: 8 bytes native, 8 bytes N64 */
+struct UnlockTransRow {
+    s8 trans[8];  /* N64 +0x0 */
+};
+
+/* UnlockEngineRow: 9 bytes native, 9 bytes N64 */
+struct UnlockEngineRow {
+    s8 engine[9];  /* N64 +0x0 */
+};
+
+/* UnlockTireRow: 5 bytes native, 5 bytes N64 */
+struct UnlockTireRow {
+    s8 tire[5];  /* N64 +0x0 */
+};
+
+/* UnlockFrameRow: 6 bytes native, 6 bytes N64 */
+struct UnlockFrameRow {
+    s8 frame[6];  /* N64 +0x0 */
+};
+
+/* TimeDigitRow: 8 bytes native, 8 bytes N64 */
+struct TimeDigitRow {
+    u8 digit[8];  /* N64 +0x0 */
+};
+
 extern rdram_base_t rdram_base[1];
 extern u32 unk_80000004;
 extern u32 unk_80000008;
@@ -23909,6 +24018,7 @@ extern u32 unk_801140EC;
 extern u32 unk_801140F0;
 extern arr_801140F8_t arr_801140F8[7];
 extern u32 attract_blit;
+extern s8 unk_80114154;
 extern s16 attract_step;
 extern s8 unk_8011415C;
 extern f32 unk_80114160;
@@ -24097,19 +24207,36 @@ extern s16 cheat_alltracks;
 extern s16 cheat_allparts;
 extern u32 arr_801164D0[6];
 extern u32 arr_801164E8[9];
-extern arr_8011650C_t arr_8011650C[19];
-extern unk_801169F4_t unk_801169F4[584];
-extern f32 unk_80116C3C;
-extern f32 unk_80116C40;
-extern f32 unk_80116C44;
-extern s16 unk_80116C52;
-extern f32 unk_80116C7C;
-extern f32 unk_80116C80;
-extern f32 unk_80116C84;
-extern unk_80116C9C_t unk_80116C9C[96];
-extern s32 unk_80116CFC;
-extern f32 unk_80116D00;
-extern f32 unk_80116D04;
+extern arr_8011650C_t arr_8011650C[32];
+extern unk_801169F4_t unk_801169F4[8];
+extern f32 unk_80116A24;
+extern f32 unk_80116A34;
+extern f32 unk_80116A38;
+extern unk_80116A74_t unk_80116A74;
+extern f32 unk_80116A9C;
+extern f32 unk_80116AA0;
+extern f32 unk_80116AF4;
+extern f32 unk_80116AF8;
+extern f32 unk_80116B1C;
+extern unk_80116B34_t unk_80116B34;
+extern f32 unk_80116B5C;
+extern f32 unk_80116B60;
+extern f32 unk_80116B74;
+extern f32 unk_80116B78;
+extern f32 unk_80116BB4;
+extern f32 unk_80116BB8;
+extern f32 unk_80116BDC;
+extern unk_80116BF4_t unk_80116BF4;
+extern f32 unk_80116C1C;
+extern f32 unk_80116C20;
+extern f32 unk_80116C24;
+extern f32 unk_80116C34;
+extern f32 unk_80116C38;
+extern unk_80116C9C_t unk_80116C9C[32];
+extern f32 unk_80116CDC;
+extern f32 unk_80116CE0;
+extern f32 unk_80116CF4;
+extern f32 unk_80116CF8;
 extern options_menu_t options_menu;
 extern options_menu_rows_t options_menu_rows[32];
 extern s16 cursor_116D9C;
@@ -25572,6 +25699,7 @@ extern s32 arr_801407E0[4];
 extern u16 map_net;
 extern void *route_pts;
 extern road_graph_t road_graph;
+extern s32 unk_80140800;
 extern arr_80140808_t arr_80140808[4];
 extern u8 arr_801409F0[16];
 extern mirror_b_t mirror_b;
@@ -25628,12 +25756,8 @@ extern u16 gSyncMagic;
 extern s8 unk_80142DB0;
 extern s8 arr_80142DB3[1];
 extern s8 arr_80142DB4[36];
-extern arr_80142DD8_t arr_80142DD8[1];
-extern s8 unk_80142F42;
-extern s8 arr_801439D8[1];
-extern u8 unk_801439E1[11];
-extern s8 arr_801439F8[8];
-extern repeat_t repeat[5];
+extern SndCmdSlot arr_80142DD8[128];
+extern TimeDigitRow time_digits[6];
 extern venue_load_t venue_load;
 extern track_res_slots_t track_res_slots;
 extern s16 arr_80143A40[7];
@@ -25817,411 +25941,23 @@ extern snd_manager_80146200_t snd_manager_80146200;
 extern u8 nviews;
 extern u8 unk_80146205;
 extern results_80146208_t results_80146208;
-extern s32 unk_801465C0;
-extern s16 unk_801465E0;
-extern u16 unk_801465E2_s0;
-extern s16 unk_801465E4;
-extern s16 unk_801465E6;
-extern rec7_t rec7[49];
-extern s16 unk_801465EC;
-extern s16 unk_801465F0;
-extern rec8_t rec8[1];
-extern u32 unk_80146600;
-extern s32 unk_80146608;
-extern u32 unk_80146618;
-extern u32 unk_80146658;
-extern s16 unk_8014665E;
-extern s16 unk_80146664;
-extern s16 unk_80146666;
-extern s16 unk_8014666C;
-extern s16 unk_80146670;
-extern u32 unk_80146680;
-extern u32 unk_80146694;
-extern u32 unk_80146698;
-extern s16 unk_8014669E;
-extern s16 unk_801466B0;
-extern s16 unk_801466B2;
-extern u32 unk_801466D8;
-extern s16 unk_801466DE;
-extern s16 unk_801466E0;
-extern s16 unk_801466E4;
-extern s16 unk_801466E6;
-extern u32 unk_80146700;
-extern s32 unk_80146708;
-extern u32 unk_80146714;
-extern u8 unk_80146729;
-extern s32 unk_80146748;
-extern u32 unk_80146758;
-extern s16 unk_80146764;
-extern s16 unk_80146766;
-extern u32 unk_80146780;
-extern s16 unk_801467A0;
-extern s32 unk_801467C0;
-extern s32 unk_801467C8;
-extern u32 unk_801467D8;
-extern s16 unk_801467DE;
-extern s16 unk_801467E0;
-extern s16 unk_801467E4;
-extern s16 unk_801467E6;
-extern rec9_t rec9[10];
-extern u32 unk_80146800;
-extern u32 unk_80146818;
-extern u32 unk_80146840;
-extern s32 unk_80146848;
-extern u32 unk_80146858;
-extern s16 unk_80146864;
-extern s16 unk_80146866;
-extern s16 unk_801468B0;
-extern s16 unk_801468B2;
-extern u32 unk_801468C0;
-extern s32 unk_801468C8;
-extern u32 unk_801468D8;
-extern s16 unk_801468E4;
-extern s16 unk_801468E6;
-extern s32 unk_80146908;
-extern u8 unk_80146929;
-extern u32 unk_80146940;
-extern s32 unk_80146948;
-extern u32 unk_80146958;
-extern s16 unk_80146964;
-extern s16 unk_80146966;
-extern s16 unk_8014696C;
-extern s16 unk_8014696E;
-extern s32 unk_80146980;
-extern s16 unk_801469A4;
-extern s16 unk_801469A6;
-extern u8 unk_801469A9;
-extern u32 unk_801469C0;
-extern s32 unk_801469C8;
-extern u32 unk_801469D8;
-extern s16 unk_801469E4;
-extern s16 unk_801469E6;
-extern u32 unk_80146A18;
-extern s16 unk_80146A24;
-extern s16 unk_80146A26;
-extern u8 unk_80146A29;
-extern u32 unk_80146A40;
-extern s32 unk_80146A48;
-extern u32 unk_80146A58;
-extern s16 unk_80146A70;
-extern s16 unk_80146A72;
-extern u32 unk_80146A94;
-extern u32 unk_80146A98;
-extern s16 unk_80146A9E;
-extern s16 unk_80146AA0;
-extern s16 unk_80146AA4;
-extern s16 unk_80146AA6;
-extern u8 unk_80146AA9;
-extern u32 unk_80146AC0;
-extern u32 unk_80146B14;
-extern u32 unk_80146B18;
-extern s16 unk_80146B1E;
-extern s16 unk_80146B20;
-extern s16 unk_80146B24;
-extern s16 unk_80146B26;
-extern s16 unk_80146B2E;
-extern s16 unk_80146B60;
-extern s32 unk_80146B80;
-extern s32 unk_80146B88;
-extern u32 unk_80146B94;
-extern u32 unk_80146B98;
-extern s16 unk_80146BA4;
-extern s16 unk_80146BA6;
-extern u8 unk_80146BA9_s0;
-extern s16 unk_80146BAC;
-extern rec10_t rec10[13];
-extern u32 unk_80146C00;
-extern s32 unk_80146C08;
-extern u32 unk_80146C14;
-extern u8 unk_80146C29;
-extern s32 unk_80146C88;
-extern u32 unk_80146C94;
-extern u8 unk_80146CA9;
-extern s32 unk_80146CC8;
-extern s32 unk_80146D08;
-extern u32 unk_80146D14;
-extern u8 unk_80146D29;
-extern s32 unk_80146D40;
-extern s32 unk_80146D88;
-extern u32 unk_80146D94;
-extern s32 unk_80146E08;
-extern u32 unk_80146E14;
-extern s32 unk_80146E88;
-extern u32 unk_80146E94;
-extern u8 unk_80146EA9;
-extern s32 unk_80146F00;
-extern s32 unk_80146F40;
-extern u32 unk_80146F58;
-extern s16 unk_80146F5E;
-extern s16 unk_80146F60;
-extern s16 unk_80146F64;
-extern s16 unk_80146F66;
-extern u32 unk_80146F98;
-extern s32 unk_80146FC8;
-extern u32 unk_80146FD8;
-extern s16 unk_80146FE4;
-extern s16 unk_80146FE6;
-extern s16 unk_80147030;
-extern s16 unk_80147032;
-extern s32 unk_80147048;
-extern u32 unk_80147058;
-extern s16 unk_8014705E;
-extern s16 unk_80147060;
-extern s16 unk_80147064;
-extern s16 unk_80147066;
-extern s32 unk_80147088;
-extern u8 unk_801470A9;
-extern s32 unk_801470C8;
-extern u32 unk_801470D8;
-extern s16 unk_801470DE;
-extern s16 unk_801470E0;
-extern s16 unk_801470E4;
-extern s16 unk_801470E6;
-extern s16 unk_801470EC;
-extern s16 unk_801470EE;
-extern s32 unk_80147100;
-extern s16 unk_80147120;
-extern s16 unk_80147124;
-extern s16 unk_80147126;
-extern u8 unk_80147129;
-extern s32 unk_80147148;
-extern u32 unk_80147158;
-extern s16 unk_8014715E;
-extern s16 unk_80147160;
-extern s16 unk_80147164;
-extern s16 unk_80147166;
-extern u32 unk_80147198;
-extern s16 unk_8014719E;
-extern s16 unk_801471A0;
-extern s16 unk_801471A4;
-extern s16 unk_801471A6;
-extern u8 unk_801471A9;
-extern s32 unk_801471C8;
-extern u32 unk_801471D8;
-extern s16 unk_801471DE;
-extern s16 unk_801471F0;
-extern s16 unk_801471F2;
-extern u32 unk_80147214;
-extern u32 unk_80147218;
-extern s16 unk_8014721E;
-extern s16 unk_80147226;
-extern u8 unk_80147229_s0;
-extern s32 unk_80147248;
-extern s32 unk_80147288;
-extern u32 unk_80147294;
-extern u32 unk_80147298;
-extern s16 unk_8014729E;
-extern s16 unk_801472A0;
-extern s16 unk_801472A4;
-extern s16 unk_801472A6;
-extern u8 unk_801472A9;
-extern s32 unk_801472C8;
-extern s16 unk_801472E0;
-extern s32 unk_80147300;
-extern u32 unk_80147314;
-extern u32 unk_80147318;
-extern s16 unk_8014731E;
-extern s16 unk_80147320;
-extern s16 unk_80147324;
-extern s16 unk_80147326;
-extern u8 unk_80147329;
-extern u32 unk_80147358;
-extern u32 unk_80147394;
-extern u32 unk_80147398;
-extern s16 unk_8014739E;
-extern s16 unk_801473A0;
-extern s16 unk_801473A4;
-extern s16 unk_801473A6;
-extern u8 unk_801473A9;
-extern s16 unk_801473F0;
-extern s16 unk_801473F2;
-extern s32 unk_80147408;
-extern u32 unk_80147414;
-extern u32 unk_80147418;
-extern s16 unk_80147424;
-extern s16 unk_80147426;
-extern u8 unk_80147429;
-extern s32 unk_80147488;
-extern u32 unk_80147494;
-extern u32 unk_80147498;
-extern s16 unk_8014749E;
-extern s16 unk_801474A0;
-extern s16 unk_801474A4;
-extern s16 unk_801474A6;
-extern u8 unk_801474A9;
-extern s16 unk_801474AC;
-extern s16 unk_801474AE;
-extern s32 unk_801474C0;
-extern s16 unk_801474E0;
-extern s16 unk_801474E4;
-extern s16 unk_801474E6;
-extern s32 unk_80147508;
-extern u32 unk_80147514;
-extern u32 unk_80147518;
-extern s16 unk_8014751E;
-extern s16 unk_80147520;
-extern s16 unk_80147524;
-extern s16 unk_80147526;
-extern u32 unk_80147558;
-extern s16 unk_8014755E;
-extern s16 unk_80147560;
-extern s16 unk_80147564;
-extern s16 unk_80147566;
-extern s32 unk_80147588;
-extern u32 unk_80147594;
-extern u32 unk_80147598;
-extern s16 unk_8014759E;
-extern s16 unk_801475B0;
-extern s16 unk_801475B2;
-extern rec13_t rec13[19];
-extern u32 unk_80147600;
-extern s32 unk_80147608;
-extern u32 unk_80147614;
-extern u8 unk_80147629;
-extern s32 unk_80147648;
-extern u32 unk_80147680;
-extern s32 unk_80147688;
-extern s32 unk_801476C0;
-extern s32 unk_801476C8;
-extern u32 unk_80147700;
-extern u32 unk_80147740;
-extern u32 unk_801477C0;
-extern s32 unk_80147808;
-extern u8 unk_80147829;
-extern u32 unk_80147840;
-extern s32 unk_80147848;
-extern u8 unk_801478A9;
-extern s32 unk_801478C8;
-extern u8 unk_80147929;
-extern s32 unk_80147948;
-extern u32 unk_80147994;
-extern u8 unk_801479A9;
-extern s32 unk_801479C8;
-extern s32 unk_80147A08;
-extern u32 unk_80147A14;
-extern u8 unk_80147A29;
-extern s32 unk_80147A48;
-extern s32 unk_80147A80;
-extern s32 unk_80147A88;
-extern u32 unk_80147A94;
-extern u32 unk_80147A98;
-extern s16 unk_80147A9E;
-extern s16 unk_80147AA0;
-extern s16 unk_80147AA4;
-extern s16 unk_80147AA6;
-extern u8 unk_80147AA9;
-extern u32 unk_80147AC0;
-extern u32 unk_80147AD8;
-extern u32 unk_80147B00;
-extern s32 unk_80147B08;
-extern u32 unk_80147B14;
-extern u32 unk_80147B18;
-extern s16 unk_80147B1E;
-extern s16 unk_80147B20;
-extern s16 unk_80147B24;
-extern s16 unk_80147B26;
-extern u8 unk_80147B29;
-extern s16 unk_80147B70;
-extern s16 unk_80147B72;
-extern u32 unk_80147B80;
-extern u32 unk_80147B94;
-extern u32 unk_80147B98;
-extern s16 unk_80147B9E;
-extern s16 unk_80147BA0;
-extern s16 unk_80147BA4;
-extern s16 unk_80147BA6;
-extern u8 unk_80147BA9;
-extern s16 unk_80147BAC;
-extern s16 unk_80147BAE;
-extern u32 unk_80147C00;
-extern u32 unk_80147C14;
-extern u32 unk_80147C18;
-extern s16 unk_80147C1E;
-extern s16 unk_80147C20;
-extern s16 unk_80147C24;
-extern s16 unk_80147C26;
-extern u8 unk_80147C29;
-extern s16 unk_80147C2C;
-extern s16 unk_80147C2E;
-extern s32 unk_80147C40;
-extern s16 unk_80147C60;
-extern s16 unk_80147C64;
-extern s16 unk_80147C66;
-extern u32 unk_80147C80;
-extern s32 unk_80147C88;
-extern u32 unk_80147C94;
-extern u32 unk_80147C98;
-extern s16 unk_80147CA4;
-extern s16 unk_80147CA6;
-extern u32 unk_80147CD8;
-extern s16 unk_80147CDE;
-extern s16 unk_80147CE0;
-extern s16 unk_80147CE4;
-extern s16 unk_80147CE6;
-extern s16 unk_80147CEC;
-extern s16 unk_80147CEE;
-extern s16 unk_80147CF2;
-extern s16 unk_80147CF4;
-extern u32 unk_80147D00;
-extern s32 unk_80147D08;
-extern u32 unk_80147D14;
-extern u32 unk_80147D18;
-extern s16 unk_80147D1E;
-extern s16 unk_80147D30;
-extern s16 unk_80147D32;
-extern u8 unk_80147D6B;
-extern s16 unk_80147D74;
-extern s32 unk_80147D80;
-extern s32 unk_80147D88;
-extern u32 unk_80147D94;
-extern u8 unk_80147DA9_s0;
-extern s32 unk_80147DC8;
-extern u32 unk_80147DD8;
-extern s16 unk_80147DDE;
-extern s16 unk_80147DE0;
-extern s16 unk_80147DE4;
-extern s16 unk_80147DE6;
-extern u32 unk_80147E00;
-extern s32 unk_80147E08;
-extern s16 unk_80147E20;
-extern s32 unk_80147E40;
-extern s32 unk_80147E48;
-extern u32 unk_80147E58;
-extern s16 unk_80147E5E;
-extern s16 unk_80147E60;
-extern s16 unk_80147E64;
-extern s16 unk_80147E66;
-extern u8 unk_80147E68;
-extern u8 unk_80147E69;
-extern s8 unk_80147E6A;
-extern s32 unk_80147E78;
-extern u32 unk_80147E7C;
-extern u16 unk_80147E84;
-extern u32 unk_80147E98;
-extern s32 unk_80147EB8;
-extern u32 unk_80147EBC;
-extern u16 unk_80147EC4;
-extern s32 unk_80147EC8;
-extern u32 unk_80147ECC;
+extern Blit blits[200];
 extern u32 unk_80149410;
 extern screen_t screen;
-extern results_boxes_t results_boxes[2];
-extern s8 arr_80149422[1];
+extern results_boxes_t results_boxes[4];
 extern s8 score_matrix[4];
 extern void *gfx2p;
 extern cont_status_t cont_status[4];
 extern blit_pool_t blit_pool[200];
 extern level_t level;
 extern unk_80149774_t unk_80149774;
-extern results_title_boxes_t results_title_boxes[1];
+extern results_title_boxes_t results_title_boxes[2];
 extern text_t text;
 extern u32 any_repeat;
 extern hud_t hud;
 extern s8 track_index;
 extern u8 unk_80149794;
-extern results_menu_boxes_t results_menu_boxes[1];
-extern u32 unk_8014979C;
-extern u32 unk_801497A0;
+extern results_menu_boxes_t results_menu_boxes[3];
 extern u8 unk_801497C4;
 extern void *gfxp;
 extern u8 unk_801497E8;
@@ -26266,15 +26002,7 @@ extern s16 num_humans;
 extern s16 ncols;
 extern u8 shown[4];
 extern s32 game_mode;
-extern PlayerRec players[2];
-extern s8 unk_8014A1B0;
-extern s8 unk_8014A1B1;
-extern s8 unk_8014A1F2;
-extern s32 unk_8014A1F4;
-extern s8 unk_8014A1FC;
-extern s8 unk_8014A1FD;
-extern s8 unk_8014A23E;
-extern s32 unk_8014A240;
+extern PlayerRec players[4];
 extern ui_t ui;
 extern Car cars[6];
 extern s8 unk_8014A453;
@@ -26315,15 +26043,15 @@ extern View views[4];
 extern s8 level_objects_no_hud;
 extern UnlockRec unlock_tracks[4];
 extern s8 arr_80150E28[8];
-extern unlock_cars_t unlock_cars[4];
+extern UnlockCarRow unlock_cars[4];
 extern u32 arr_80150E68[8];
-extern unlock_circuits_t unlock_circuits[4];
+extern UnlockCircuitRow unlock_circuits[4];
 extern u32 arr_80150E98[8];
-extern unlock_trans_t unlock_trans[4];
-extern unlock_engines_t unlock_engines[4];
-extern unlock_tires_t unlock_tires[11];
+extern UnlockTransRow unlock_trans[4];
+extern UnlockEngineRow unlock_engines[4];
+extern UnlockTireRow unlock_tires[4];
 extern void *movcoll_bodies;
-extern unlock_frames_t unlock_frames[9];
+extern UnlockFrameRow unlock_frames[4];
 extern s32 movcoll_body_slots;
 extern circuit_placed_t circuit_placed;
 extern s32 movcoll_body_count;
@@ -26455,6 +26183,7 @@ extern f32 lap_length;
 extern u32 unk_801543B0;
 extern f32 race_clock;
 extern u8 arr_801543D3[1];
+extern u8 unk_801543D4;
 extern arr_801543D8_t arr_801543D8[24];
 extern circuit_schedule_t circuit_schedule[24];
 extern gShadowTextureId_t gShadowTextureId[6];
@@ -26487,7 +26216,8 @@ extern void *unk_80156948;
 extern u32 any_edge;
 extern s16 unk_80156950;
 extern p1_cur_t p1_cur[1];
-extern u32 flags_b;
+extern s32 unk_8015698C;
+extern u32 unk_80156998[4];
 extern s32 gObjectMaxCount;
 extern s32 unk_801569AC;
 extern s16 unk_801569B0;
@@ -36279,6 +36009,6 @@ extern f32 unk_807E0248;
 extern f32 unk_807E0274;
 
 /* The touched bytes no member covers (untyped runs, tools/native/native_raw.tsv): one store, the runs are slices of it. */
-extern u8 nat_raw_store[1382638];
+extern u8 nat_raw_store[1377595];
 
 #endif

@@ -720,6 +720,8 @@ def load_spec(names):
         if not l.strip():
             continue
         f = l.split()
+        if l[0] in ' \t':               # an indented line is a member of the current struct (its name may be `count`, `root`, ...)
+            f = ['\x00member'] + f
         if f[0] == 'global':
             glob.append((f[1], int(f[2], 0), f[3], int(f[4], 0) if len(f) > 4 else 1))
             continue
@@ -740,6 +742,7 @@ def load_spec(names):
             st.spec = True
             out.append(st)
             continue
+        f = f[1:] if f[0] == '\x00member' else f
         nm, off, kind = f[0], int(f[1], 0), f[2]
         cnt = 1
         if kind.endswith(']'):           # s8[13]: an array member, elements one width apart
