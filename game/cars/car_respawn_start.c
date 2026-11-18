@@ -16,6 +16,8 @@
 #include "native/types.h"
 #include "native/nat.h"
 
+#undef car_respawn_start /* rom_calls.h: the registry call macro of this function */
+
 void car_respawn_start(s16 slot, s32 arg1);
 
 void car_respawn_start(s16 slot, s32 arg1)

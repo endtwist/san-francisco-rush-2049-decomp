@@ -7,37 +7,31 @@
  * ROM: 0x800A7480 (136 bytes)
  */
 #include "pp_rt.h"
+#include <assert.h>
+#include "native/types.h"
+#include "native/nat.h"
 
-void pp_view_fog_set(s16 arg0, s16 arg1, s8 arg2, s8 arg3, u8 arg4, u8 arg5, s32 arg6);
+void view_fog_set(s16 near_clip, s16 far_clip, s8 red, s8 green, u8 blue, u8 alpha, s32 view);
 
 /* view_fog_set @ 0x800A7480 */
-void pp_view_fog_set(s16 arg0, s16 arg1, s8 arg2, s8 arg3, u8 arg4, u8 arg5, s32 arg6)
+void view_fog_set(s16 near_clip, s16 far_clip, s8 red, s8 green, u8 blue, u8 alpha, s32 view)
 {
-    {
-        u32 temp_v0;
-        s32 temp_t2;
-        temp_v0 = (u32)(arg6 * 72) * 1u + 0x8017A510u;
-        do
-            {
-                pp_st_s16(temp_v0 + 64 * 1u, arg0);
-                arg0++;
-                arg0--;
-                pp_st_s16(temp_v0 + 66 * 1u, arg1);
-                pp_st_s8(temp_v0 + 68 * 1u, arg2);
-                pp_st_s8(temp_v0 + 69 * 1u, arg3);
-                pp_st_u8(temp_v0 + 70 * 1u, arg4);
-                pp_st_u8(temp_v0 + 71 * 1u, arg5);
-            }
-        while (0);
-        temp_t2 = (((arg2 << 8) & 63488) | ((arg3 * 8) & 1984) | ((arg4 >> 2) & 62) | 1) & 65535;
-        pp_st_s32(0x80124FC8u, (temp_t2 << 16) | temp_t2);
-    }
+    s32 color;
+    assert(view >= 0 && view < 4);
+    arr_8017A510[view].near_clip = (u16)near_clip;
+    arr_8017A510[view].far_clip = (u16)far_clip;
+    arr_8017A510[view].red = (u8)red;
+    arr_8017A510[view].green = (u8)green;
+    arr_8017A510[view].blue = blue;
+    arr_8017A510[view].alpha = alpha;
+    color = (((red << 8) & 63488) | ((green * 8) & 1984) | ((blue >> 2) & 62) | 1) & 65535;
+    gfx_80124FC8.fill_color_word = (u32)((color << 16) | color);
 }
 
 PPRet pp_thunk_view_fog_set(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_view_fog_set((s16)a[0].v.i, (s16)a[1].v.i, (s8)a[2].v.i, (s8)a[3].v.i, (u8)a[4].v.i, (u8)a[5].v.i, (s32)a[6].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    view_fog_set((s16)a[0].v.i, (s16)a[1].v.i, (s8)a[2].v.i, (s8)a[3].v.i, (u8)a[4].v.i, (u8)a[5].v.i, (s32)a[6].v.i);
     return r;
 }
 const PPPortInfo pp_info_view_fog_set = { "view_fog_set", 0x800A7480u, "iiiiiii", 'v', 32, pp_thunk_view_fog_set, 'g' };
