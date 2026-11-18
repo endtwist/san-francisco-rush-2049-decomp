@@ -6,33 +6,36 @@
  * ROM: 0x800ACBC4 (84 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_thunk_b6.h"
 
-void pp_trk_lerp3(u32 arg0, u32 arg1, f32 arg2, u32 arg3);
+void trk_lerp3(const f32 a[3], const f32 b[3], f32 t, f32 out[3]);
 
-/* trk_lerp3 @ 0x800ACBC4 */
-void pp_trk_lerp3(u32 arg0, u32 arg1, f32 arg2, u32 arg3)
+void trk_lerp3(const f32 a[3], const f32 b[3], f32 t, f32 out[3])
 {
-    {
-        s16 i;
-        f32 c;
-        i = 0;
-        do
-            {
-                i = (s16)(i + 1);
-                c = 1.0f - arg2;
-                pp_st_f32(arg3, pp_ld_f32(arg0 + 0 * 4u) * c + pp_ld_f32(arg1 + 0 * 4u) * arg2);
-                ({ u32 _o = arg3; arg3 += 4u; _o; });
-                ({ u32 _o = arg0; arg0 += 4u; _o; });
-                ({ u32 _o = arg1; arg1 += 4u; _o; });
-            }
-        while (i < 3);
-    }
+    f32 c = 1.0f - t;
+
+    out[0] = a[0] * c + b[0] * t;
+    out[1] = a[1] * c + b[1] * t;
+    out[2] = a[2] * c + b[2] * t;
 }
 
 PPRet pp_thunk_trk_lerp3(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_trk_lerp3(a[0].v.i, a[1].v.i, a[2].v.f, a[3].v.i);
+    {
+        f32 va[3], vb[3], vo[3];
+        s32 i;
+        for (i = 0; i < 3; i++) {
+            va[i] = nt_get_f32(a[0].v.i + 4u * (u32)i);
+            vb[i] = nt_get_f32(a[1].v.i + 4u * (u32)i);
+            vo[i] = nt_get_f32(a[3].v.i + 4u * (u32)i);
+        }
+        trk_lerp3(va, vb, a[2].v.f, vo);
+        for (i = 0; i < 3; i++)
+            nt_put_f32(a[3].v.i + 4u * (u32)i, vo[i]);
+    }
     return r;
 }
 const PPPortInfo pp_info_trk_lerp3 = { "trk_lerp3", 0x800ACBC4u, "iifi", 'v', 32, pp_thunk_trk_lerp3, 'g' };
