@@ -9,42 +9,48 @@
  * count. Equal nodes go to the right.
  *
  * ROM: 0x80098620 (144 bytes)
+ * Native: the nodes are heap_800992AC_960 objects with typed child and next pointers and the link `pp` is a pointer to a typed link; the tree root word (snd_priority_tree_80143F60.root) is still a u32 in the model, so the thunk presents it as a typed link and writes it back. The comparison callback stays a registry call on its address (t->cmp).
  */
 #include "pp_rt.h"
-#include "records.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-void pp_tree_insert(u32 t, u32 pp, u32 n);
+void pp_tree_insert(unk_80143F58_t *t, heap_800992AC_960 **pp, heap_800992AC_960 *n);
 
-/* tree_insert @ 0x80098620 */
-void pp_tree_insert(u32 t, u32 pp, u32 n)
+/* Inserts node n below the link `*pp` of the tree t: descends to the first empty link by the order of t->cmp (the callback, called with n and the node met; negative = first child, else second child),
+ * stores n there as a leaf (both links cleared) and counts it in t->count. */
+void pp_tree_insert(unk_80143F58_t *t, heap_800992AC_960 **pp, heap_800992AC_960 *n)
 {
-    {
-        while (1)
-            {
-                if (pp_ld_u32(pp) == 0)
-                    {
-                        pp_st_u32(pp, n);
-                        STR(heap_800992AC_960, n, child, 0);
-                        pp_st_u32(pp_ld_u32(pp) + 4 /*Node.right*/, 0);
-                        STR(unk_80143F58, t, count, LDR(unk_80143F58, t, count) + 1);
-                        return;
-                    }
-                if ((s32)pp_call_i(LDR(unk_80143F58, t, cmp), "ii", "indirect", 2, pp_ai(n), pp_ai(pp_ld_u32(pp))) < 0)
-                    {
-                        pp = pp_ld_u32(pp) + 0 /*Node.left*/;
-                    }
-                else
-                    {
-                        pp = pp_ld_u32(pp) + 4 /*Node.right*/;
-                    }
-            }
+    while (1) {
+        if (*pp == NULL) {
+            *pp = n;
+            n->child = NULL;
+            (*pp)->next = NULL;
+            t->count = t->count + 1;
+            return;
+        }
+        if ((s32)pp_call_i(t->cmp, "ii", "indirect", 2, pp_ai(nat_map_n64(n)), pp_ai(nat_map_n64(*pp))) < 0)
+            pp = &(*pp)->child;
+        else
+            pp = &(*pp)->next;
     }
 }
 
 PPRet pp_thunk_tree_insert(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_tree_insert(a[0].v.i, a[1].v.i, a[2].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    heap_800992AC_960 *root = NULL, **slot;
+    int root_slot = a[1].v.i == 0x80143F60u;   /* the root word is a u32 in the model: marshal it as a typed link */
+    unk_80143F58_t *t = (unk_80143F58_t *)nat_ptr(a[0].v.i);
+    if (root_slot) {
+        if (snd_priority_tree_80143F60.root != 0)
+            root = (heap_800992AC_960 *)nat_obj_at(NAT_SID_heap_800992AC_960, snd_priority_tree_80143F60.root);
+        slot = &root;
+    } else
+        slot = (heap_800992AC_960 **)nat_ptr(a[1].v.i);
+    pp_tree_insert(t, slot, (heap_800992AC_960 *)nat_obj_at(NAT_SID_heap_800992AC_960, a[2].v.i));
+    if (root_slot)
+        snd_priority_tree_80143F60.root = root != NULL ? nat_map_n64(root) : 0;
     return r;
 }
 const PPPortInfo pp_info_tree_insert = { "tree_insert", 0x80098620u, "iii", 'v', 32, pp_thunk_tree_insert, 'g' };

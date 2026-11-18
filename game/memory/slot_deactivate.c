@@ -7,55 +7,22 @@
  * res_debug_hook.
  *
  * ROM: 0x800AC840 (88 bytes)
+ * Native: the slot index is checked against the table's 64 entries; the empty debug hook (res_debug_hook @ 0x80096288) is dropped; the use-count adjust stays a registry call on the data word.
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
-static void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2);
 void pp_slot_deactivate(s32 index);
 
-static /* res_debug_hook @ 0x80096288 */
-void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2)
-{
-    {
-        s32 t;
-        if (arg0)
-            {
-            }
-        if (arg1)
-            {
-            }
-        t = !arg2;
-        if (arg2 != 0)
-            {
-                if (t)
-                    {
-                    }
-                if (t)
-                    {
-                    }
-            }
-        if (t)
-            {
-            }
-        /* if (0) block dropped */
-    }
-}
-
-/* slot_deactivate @ 0x800AC840 */
+/* Marks resource slot `index` inactive and adjusts the use count of its data block (heap_block_use_count_adjust with 1). */
 void pp_slot_deactivate(s32 index)
 {
-    {
-        u32 slot;
-        pp_res_debug_hook(index, 0, 0);
-        slot = 0x80156D38u + (u32)index * 20u;
-        heap_block_use_count_adjust(pp_ld_u32(slot + 12 /*ResSlot.data*/), 1);
-        do
-            {
-                pp_st_u8(slot + 2 /*ResSlot.active*/, 0);
-            }
-        while (0);
-    }
+    arr_80156D38_t *slot = &NAT_AT(arr_80156D38, index);
+    heap_block_use_count_adjust(slot->p0C, 1);
+    slot->active = 0;
 }
 
 PPRet pp_thunk_slot_deactivate(const PPArg *a)

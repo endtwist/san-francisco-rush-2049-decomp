@@ -7,27 +7,27 @@
  * dma_list_next to start the first request. Always returns 1.
  *
  * ROM: 0x8010FD1C (68 bytes)
+ * Native: the state is the unk_80153F10 block (active, count) and the three words around it (id, source, aux).
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 s32 pp_dma_list_start(s32 arg0, s32 arg1, s32 arg2);
 
-/* dma_list_start @ 0x8010FD1C */
+/* Starts a DMA list when `arg1` (the list id) is nonzero: records source `arg0`, id, aux word `arg2`, count 0, active = 1 and runs the first step. Always returns 1. */
 s32 pp_dma_list_start(s32 arg0, s32 arg1, s32 arg2)
 {
-    {
-        if (arg1 != 0)
-            {
-                pp_st_s32(0x80153F10u + 8 /*.arg*/, arg0);
-                pp_st_s16(0x80153F10u + 2 /*.id*/, (s16)arg1);
-                pp_st_s32(0x80153F10u + 12 /*.aux*/, arg2);
-                pp_st_s16(0x80153F10u + 4 /*.count*/, 0);
-                pp_st_s8(0x80153F10u + 0 /*.active*/, 1);
-                dma_list_next();
-            }
-        return 1;
+    if (arg1 != 0) {
+        unk_80153F18 = nat_map_host((u32)arg0);   /* the model types the source word as a pointer; the value is a cart address, so it becomes a token */
+        unk_80153F12 = (u16)arg1;
+        unk_80153F1C = (u32)arg2;
+        unk_80153F10.unk_4 = 0;
+        unk_80153F10.unk_0 = 1;
+        dma_list_next();
     }
+    return 1;
 }
 
 PPRet pp_thunk_dma_list_start(const PPArg *a)

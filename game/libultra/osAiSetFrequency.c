@@ -9,9 +9,11 @@
  * In the port the two registers are the host variables gc_ai_dacrate and gc_ai_bitrate.
  *
  * ROM: 0x8000BF00 (324 bytes)
+ * Native: the clock word is gAudioDmaBufferPtr (osViClock); the two AI registers are host variables of the platform layer, outside the model.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 
 u32 gc_ai_dacrate = 0, gc_ai_bitrate = 0;   /* host AI_DACRATE / AI_BITRATE */
 
@@ -19,9 +21,10 @@ u32 gc_ai_dacrate = 0, gc_ai_bitrate = 0;   /* host AI_DACRATE / AI_BITRATE */
  * defines the real function); a no-op in every other build. */
 __attribute__((weak)) void pp_mmio_note(u32 vaddr, u32 v) { (void)vaddr; (void)v; }
 
+/* Programs the audio sample rate: the DAC rate is round(clock / frequency) (single precision, frequency read as unsigned); below 0x84 nothing is set and -1 is returned. */
 s32 pp_osAiSetFrequency(u32 frequency)
 {
-    s32 clock = LD(gAudioDmaBufferPtr);
+    s32 clock = gAudioDmaBufferPtr;
     f32 ff = (f32)(s32)frequency, f, q;
     u32 dac, bit;
     if ((s32)frequency < 0)
@@ -38,7 +41,7 @@ s32 pp_osAiSetFrequency(u32 frequency)
     pp_mmio_note(0xA4500010u, gc_ai_dacrate);   /* AI_DACRATE */
     gc_ai_bitrate = bit - 1;
     pp_mmio_note(0xA4500014u, gc_ai_bitrate);   /* AI_BITRATE */
-    return LD(gAudioDmaBufferPtr) / (s32)dac;
+    return gAudioDmaBufferPtr / (s32)dac;
 }
 
 PPRet pp_thunk_osAiSetFrequency(const PPArg *a)
