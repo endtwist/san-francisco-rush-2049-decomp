@@ -132,3 +132,7 @@ struct TimeDigitRow 8
 root time_digits 0x801439D8 TimeDigitRow 4
 # merge of the c2 lanes: the catch-up mode byte (game/ai/set_catchup.c reads 0x80150F14); the table unlock_tires ends at 0x80150F13
 global unk_80150F14 0x80150F14 s8
+# ---- lane r1-B4 (game/render scene nodes): the scene-node pool. The state map cut `models` at 61 records because the bytes after them are
+#      claimed by unrelated placeholder blocks, but the sessions keep up to 373 nodes live (scene_node_find_parent over every recorded call: the
+#      count at 0x80156990 reaches 373). 373 is the evidence-based length (highest node in use in the 22 sessions); the real capacity is not known.
+root models 0x8012E700 ModelRec 373

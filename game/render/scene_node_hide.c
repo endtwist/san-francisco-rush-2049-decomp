@@ -14,60 +14,49 @@
  * ROM: 0x8008AE8C (372 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat.h"
+#include "scene_native.h"
 
-void pp_scene_node_hide(s32 a, s32 mode, u32 v);
+void scene_node_hide(s32 node, s32 mode, u32 views);
 
-void pp_scene_node_hide(s32 a, s32 mode, u32 v)
+/* Hides a node. mode 0: the whole-node bit (flags bit 31). 1: the per-view bits (views << 8) of this node. 2: those bits on this node
+ * and, for its child chain, on every node below (mode 3). 3: the bits on this node and its later siblings, recursing into each child chain. */
+void scene_node_hide(s32 node, s32 mode, u32 views)
 {
-    {
-        s32 t;
-        s32 c;
-        if (mode == 2)
-            {
-                t = (s32)pp_ld_u32(0x8012E700u + (u32)(s16)a * 68u + 0 /*.flags*/);
-                pp_st_u32(0x8012E700u + (u32)a * 68u + 0 /*.flags*/, (u32)t | (v << 8));
-                if (a < 0)
-                    ;
-                t = LD(models, a, child);
-                if (t != -1)
-                    pp_scene_node_hide(t, 3, v);
-            }
-        else
-            if (mode == 0)
-                {
-                    t = (s32)pp_ld_u32(0x8012E700u + (u32)(s16)a * 68u + 0 /*.flags*/);
-                    pp_st_u32(0x8012E700u + (u32)a * 68u + 0 /*.flags*/, (u32)t | 2147483648u);
-                }
-            else
-                if (mode == 1)
-                    {
-                        t = (s32)pp_ld_u32(0x8012E700u + (u32)(s16)a * 68u + 0 /*.flags*/);
-                        pp_st_u32(0x8012E700u + (u32)a * 68u + 0 /*.flags*/, (u32)t | (v << 8));
-                    }
-                else
-                    if (mode == 3)
-                        {
-                            do
-                                {
-                                    t = (s32)pp_ld_u32(0x8012E700u + (u32)(s16)a * 68u + 0 /*.flags*/);
-                                    pp_st_u32(0x8012E700u + (u32)a * 68u + 0 /*.flags*/, (u32)t | (v << 8));
-                                    if (a < 0)
-                                        ;
-                                    c = LD(models, a, child);
-                                    if (c != -1)
-                                        pp_scene_node_hide(c, 3, v);
-                                    a = LD(models, a, sibling);
-                                }
-                            while (a != -1);
-                        }
+    switch (mode) {
+    case 0:
+        SCENE_NODE(node).flags |= 0x80000000u;
+        break;
+    case 1:
+        SCENE_NODE(node).flags |= views << 8;
+        break;
+    case 2: {
+        s32 child;
+
+        SCENE_NODE(node).flags |= views << 8;
+        child = SCENE_NODE(node).child;
+        if (child != -1)
+            scene_node_hide(child, 3, views);
+        break;
+    }
+    case 3:
+        do {
+            s32 child;
+
+            SCENE_NODE(node).flags |= views << 8;
+            child = SCENE_NODE(node).child;
+            if (child != -1)
+                scene_node_hide(child, 3, views);
+            node = SCENE_NODE(node).sibling;
+        } while (node != -1);
+        break;
     }
 }
 
 PPRet pp_thunk_scene_node_hide(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_scene_node_hide((s32)a[0].v.i, (s32)a[1].v.i, a[2].v.i);
+    scene_node_hide((s32)a[0].v.i, (s32)a[1].v.i, a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_scene_node_hide = { "scene_node_hide", 0x8008AE8Cu, "iii", 'v', 32, pp_thunk_scene_node_hide, 'g' };

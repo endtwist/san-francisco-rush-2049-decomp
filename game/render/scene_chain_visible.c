@@ -10,33 +10,31 @@
  * ROM: 0x8009DC50 (200 bytes)
  */
 #include "pp_rt.h"
+#include "native/nat.h"
+#include "scene_native.h"
 
-s32 pp_scene_chain_visible(u32 node, s32 type);
+s32 scene_chain_visible(const ModelRec *node, s32 view);
 
-s32 pp_scene_chain_visible(u32 node, s32 type)
+/* 1 if any node of the chain starting at `node` (its child chains recursively, its later siblings in a loop) is not hidden in `view`. */
+s32 scene_chain_visible(const ModelRec *node, s32 view)
 {
-    {
-        u32 mask = (u32)(256 << (type & 31));
-        while (1)
-            {
-                if (!(pp_ld_u32(node + 0 /*TrackNode.flags*/) & mask))
-                    return 1;
-                if (pp_ld_s16(node + 22 /*TrackNode.left*/) >= 0 && pp_scene_chain_visible(0x8012E700u + (u32)pp_ld_s16(node + 22 /*TrackNode.left*/) * 68u, type))
-                    return 1;
-                if (pp_ld_s16(node + 24 /*TrackNode.right*/) >= 0)
-                    {
-                        node = 0x8012E700u + (u32)pp_ld_s16(node + 24 /*TrackNode.right*/) * 68u;
-                        continue;
-                    }
-                return 0;
-            }
+    u32 hidden = (u32)256 << (view & 31);
+
+    for (;;) {
+        if (!(node->flags & hidden))
+            return 1;
+        if (node->child >= 0 && scene_chain_visible(&SCENE_NODE(node->child), view))
+            return 1;
+        if (node->sibling < 0)
+            return 0;
+        node = &SCENE_NODE(node->sibling);
     }
 }
 
 PPRet pp_thunk_scene_chain_visible(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_scene_chain_visible(a[0].v.i, (s32)a[1].v.i);
+    r.i = (u32)scene_chain_visible((const ModelRec *)nat_ptr(a[0].v.i), (s32)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_scene_chain_visible = { "scene_chain_visible", 0x8009DC50u, "ii", 'i', 32, pp_thunk_scene_chain_visible, 'g' };

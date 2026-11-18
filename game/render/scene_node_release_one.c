@@ -7,21 +7,21 @@
  * ROM: 0x80090254 (48 bytes)
  */
 #include "pp_rt.h"
+#include "native/nat.h"
 #include "rom_calls.h"
+#undef scene_node_release_one   /* rom_calls.h names the registry call; this file defines the function */
 
-void pp_scene_node_release_one(s16 arg0);
+void scene_node_release_one(s16 index);
 
-void pp_scene_node_release_one(s16 arg0)
+void scene_node_release_one(s16 index)
 {
-    {
-        scene_node_free(arg0, 0, 0);
-    }
+    scene_node_free(index, 0, 0);
 }
 
 PPRet pp_thunk_scene_node_release_one(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_scene_node_release_one((s16)a[0].v.i);
+    scene_node_release_one((s16)a[0].v.i);
     return r;
 }
 const PPPortInfo pp_info_scene_node_release_one = { "scene_node_release_one", 0x80090254u, "i", 'v', 32, pp_thunk_scene_node_release_one, 'g' };

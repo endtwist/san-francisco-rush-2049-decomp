@@ -12,65 +12,50 @@
  * ROM: 0x8008E26C (300 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat.h"
+#include "scene_native.h"
 #include "rom_calls.h"
+#undef scene_node_create   /* rom_calls.h names the registry call; this file defines the function */
 
-s32 pp_scene_node_create(s32 a, u32 b, s16 parent, s32 d);
+s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
 
-s32 pp_scene_node_create(s32 a, u32 b, s16 parent, s32 d)
+s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags)
 {
-    {
-        u32 e;
-        s32 i;
-        s32 off;
-        for (i = 0; i < pp_ld_s32(0x80156990u); i++)
-            {
-                if (LD(models, i, id) == 65535)
-                    {
-                        break;
-                    }
-            }
-        off = (s32)((u32)i * 68u);
-        if (i == pp_ld_s32(0x80156990u))
-            {
-                pp_st_s32(0x80156990u, pp_ld_s32(0x80156990u) + 1);
-            }
-        if (LD(gObjectMaxCount) < pp_ld_s32(0x80156990u))
-            {
-                ST(gObjectMaxCount, pp_ld_s32(0x80156990u));
-            }
-        e = 0x8012E700u + (u32)off * 1u;
-        pp_st_s32(e + 0 /*Ent.w0*/, d);
-        pp_st_s32(e + 4 /*Ent.w4*/, 0);
-        pp_st_u32(e + 8 /*Ent.owner*/, b);
-        pp_st_f32(e + 12 /*Ent.scaleA*/, 1.0f);
-        pp_st_f32(e + 16 /*Ent.scaleB*/, 1.0f);
-        pp_st_u16(e + 20 /*Ent.id*/, (u16)a);
-        pp_st_s16(e + 22 /*Ent.link*/ + 0 * 2u, -1);
-        pp_st_s16(e + 22 /*Ent.link*/ + 1 * 2u, -1);
-        pp_st_s16(e + 22 /*Ent.link*/ + 2 * 2u, -1);
-        pp_st_s32(e + 28 /*Ent.w28*/ + 0 * 4u, 0);
-        pp_st_s32(e + 28 /*Ent.w28*/ + 1 * 4u, 0);
-        pp_st_s32(e + 28 /*Ent.w28*/ + 2 * 4u, 0);
-        pp_st_s32(e + 28 /*Ent.w28*/ + 3 * 4u, 0);
-        pp_st_s32(e + 28 /*Ent.w28*/ + 4 * 4u, 0);
-        pp_st_s32(e + 28 /*Ent.w28*/ + 5 * 4u, 0);
-        pp_st_s32(e + 28 /*Ent.w28*/ + 6 * 4u, 0);
-        pp_st_s32(e + 28 /*Ent.w28*/ + 7 * 4u, 0);
-        pp_st_s32(e + 28 /*Ent.w28*/ + 8 * 4u, 0);
-        scene_node_link((s16)i, parent);
-        if (i < 0 || i >= pp_ld_s32(0x80156990u))
-            {
-                ;
-            }
-        return (s16)i;
+    ModelRec *node;
+    s32 i;
+    s32 k;
+
+    for (i = 0; i < SCENE_NODE_COUNT; i++) {
+        if (SCENE_NODE(i).id == 0xFFFF)
+            break;
     }
+    if (i == SCENE_NODE_COUNT)
+        SCENE_NODE_COUNT++;
+    if (gObjectMaxCount < SCENE_NODE_COUNT)
+        gObjectMaxCount = SCENE_NODE_COUNT;
+    node = &SCENE_NODE(i);
+    node->flags = (u32)flags;
+    node->w4 = 0;
+    node->obj = object;
+    node->scaleA = 1.0f;
+    node->scaleB = 1.0f;
+    node->id = (u16)id;
+    node->child = -1;
+    node->sibling = -1;
+    node->raw_1A = -1;
+    for (k = 0; k < 6; k++)
+        node->w28_1C[k] = 0;
+    node->value = 0;
+    node->sound = 0;
+    node->v3C = 0;
+    scene_node_link((s16)i, parent);
+    return (s16)i;
 }
 
 PPRet pp_thunk_scene_node_create(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_scene_node_create((s32)a[0].v.i, a[1].v.i, (s16)a[2].v.i, (s32)a[3].v.i);
+    r.i = (u32)scene_node_create((s32)a[0].v.i, a[1].v.i, (s16)a[2].v.i, (s32)a[3].v.i);
     return r;
 }
 const PPPortInfo pp_info_scene_node_create = { "scene_node_create", 0x8008E26Cu, "iiii", 'i', 32, pp_thunk_scene_node_create, 'g' };

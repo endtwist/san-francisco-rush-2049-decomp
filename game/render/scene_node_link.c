@@ -9,43 +9,34 @@
  * ROM: 0x8008E19C (208 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat.h"
+#include "scene_native.h"
 #include "rom_calls.h"
+#undef scene_node_link   /* rom_calls.h names the registry call; this file defines the function */
 
-void pp_scene_node_link(s16 a, s16 b);
+void scene_node_link(s16 node, s16 parent);
 
-void pp_scene_node_link(s16 a, s16 b)
+void scene_node_link(s16 node, s16 parent)
 {
-    {
-        if (b < 0)
-            {
-                if (LD(g_scene.root) < 0)
-                    {
-                        ST(g_scene.root, a);
-                    }
-                else
-                    {
-                        pp_st_s16(0x8012E700u + (u32)scene_node_last_sibling((s32)LD(g_scene.root)) * 68u + 24 /*.s24*/, a);
-                    }
-            }
+    if (parent < 0) {
+        if (scene.root < 0)
+            scene.root = node;
         else
-            {
-                if (LD(models, b, child) == -1)
-                    {
-                        ST(models, b, child, a);
-                    }
-                else
-                    {
-                        pp_st_s16(0x8012E700u + (u32)scene_node_last_sibling((s32)LD(models, b, child)) * 68u + 24 /*.s24*/, a);
-                    }
-            }
+            SCENE_NODE((s16)scene_node_last_sibling(scene.root)).sibling = node;
+    } else {
+        ModelRec *p = &SCENE_NODE(parent);
+
+        if (p->child == -1)
+            p->child = node;
+        else
+            SCENE_NODE((s16)scene_node_last_sibling(p->child)).sibling = node;
     }
 }
 
 PPRet pp_thunk_scene_node_link(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_scene_node_link((s16)a[0].v.i, (s16)a[1].v.i);
+    scene_node_link((s16)a[0].v.i, (s16)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_scene_node_link = { "scene_node_link", 0x8008E19Cu, "ii", 'v', 32, pp_thunk_scene_node_link, 'g' };
