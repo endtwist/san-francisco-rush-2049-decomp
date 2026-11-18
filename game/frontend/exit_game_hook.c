@@ -11,8 +11,6 @@ void pp_exit_game_hook(void);
 
 void pp_exit_game_hook(void)
 {
-    {
-    }
 }
 
 PPRet pp_thunk_exit_game_hook(const PPArg *a)

@@ -7,20 +7,17 @@
  * ROM: 0x800A510C (76 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
 #include "rom_calls.h"
 
 void pp_lang_update(void);
 
 void pp_lang_update(void)
 {
-    {
-        if (LD(g_language.current) != pp_ld_u8(0x80140A10u))
-            {
-                lang_res_swap((s32)pp_ld_u8(0x80140A10u), (s32)LD(g_language.current));
-                pp_st_u8(0x80140A10u, (u8)LD(g_language.current));
-                lang_text_parse();
-            }
+    if (language.current != unk_80140A10) {
+        lang_res_swap((s32)unk_80140A10, (s32)language.current);
+        unk_80140A10 = (u8)language.current;
+        lang_text_parse();
     }
 }
 

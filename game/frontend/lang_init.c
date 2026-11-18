@@ -7,25 +7,21 @@
  * ROM: 0x800A5158 (128 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
 #include "rom_calls.h"
 
 void pp_lang_init(void);
 
 void pp_lang_init(void)
 {
-    {
-        s8 initialized = 1;
-        if (pp_ld_s8(0x80118EE4u) == 0)
-            {
-                pp_st_s8(0x80118EE4u, initialized);
-                ST(g_language.current, 0);
-                pp_st_u8(0x80140A10u, pp_ld_u8(0x8002E860u));
-                pp_st_s32(0x80140AF0u, res_request((s32)pp_ld_u8(0x8002E860u), 0, 0, 0, 0));
-                res_slot_activate(pp_ld_s32(0x80140AF0u));
-                lang_text_parse();
-                lang_update();
-            }
+    if (unk_80118EE4 == 0) {
+        unk_80118EE4 = 1;
+        language.current = 0;
+        unk_80140A10 = unk_8002E860;
+        unk_80140AF0 = res_request((s32)unk_8002E860, 0, 0, 0, 0);
+        res_slot_activate(unk_80140AF0);
+        lang_text_parse();
+        lang_update();
     }
 }
 
