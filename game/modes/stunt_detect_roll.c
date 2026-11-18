@@ -11,6 +11,7 @@
  * ROM: 0x800C1B60 (1188 bytes)  stunt_award
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_stunt_award(s32 idx, s32 code, s32 hits);
@@ -193,7 +194,7 @@ void pp_stunt_detect_roll(s32 idx)
         fl = pp_ld_s32(p + 0 /*Ply.flags*/);
         if (fl & 32)
             {
-                if (pp_ld_s32(0x80156CE4u) != 0 || pp_ld_s32(0x80157238u) >= 3)
+                if (LD(stunt_tricks, 6, endo_start) != 0 || LD(g_mode_addr) >= 3)
                     {
                         pp_st_s32(p + 0 /*Ply.flags*/, fl & ~32);
                     }
@@ -207,30 +208,30 @@ void pp_stunt_detect_roll(s32 idx)
                 pp_st_f32(_fp + 0 + 0 * 4u, fabsf(pp_ld_f32(p + 4 /*Ply.a04*/)));
                 pp_st_f32(_fp + 0 + 1 * 4u, fabsf(pp_ld_f32(p + 8 /*Ply.a08*/)));
                 pp_st_f32(_fp + 0 + 2 * 4u, fabsf(pp_ld_f32(p + 12 /*Ply.a0C*/)));
-                if (pp_ld_f32(0x80123F1Cu) < pp_ld_f32(_fp + 0 + 0 * 4u) || pp_ld_f32(0x80123F20u) < pp_ld_f32(_fp + 0 + 1 * 4u))
+                if (LD(stunt_roll.off_axis_limit_x) < pp_ld_f32(_fp + 0 + 0 * 4u) || LD(stunt_roll.off_axis_limit_y) < pp_ld_f32(_fp + 0 + 1 * 4u))
                     {
                         pp_st_s32(p + 0 /*Ply.flags*/, pp_ld_s32(p + 0 /*Ply.flags*/) & ~32);
                         return;
                     }
-                if ((pp_ld_f32(0x80123F24u) < pp_ld_f32(_fp + 0 + 2 * 4u) && pp_ld_f32(_fp + 0 + 2 * 4u) < pp_ld_f32(0x80123F28u)) || ((pp_ld_s32(0x80156CE4u) != 0 || pp_ld_s32(0x80157238u) > 0 || (pp_ld_s32(0x80152818u + (u32)idx * 952u + 232 /*PCar.fE8*/) & 1048576)) && pp_ld_f32(0x80123F2Cu) < pp_ld_f32(_fp + 0 + 2 * 4u)))
+                if ((LD(stunt_roll.window_min) < pp_ld_f32(_fp + 0 + 2 * 4u) && pp_ld_f32(_fp + 0 + 2 * 4u) < LD(stunt_roll.window_max)) || ((LD(stunt_tricks, 6, endo_start) != 0 || LD(g_mode_addr) > 0 || (pp_ld_s32(0x80152818u + (u32)idx * 952u + 232 /*PCar.fE8*/) & 1048576)) && LD(stunt_roll.assist_min) < pp_ld_f32(_fp + 0 + 2 * 4u)))
                     {
                         pp_st_s32(p + 0 /*Ply.flags*/, pp_ld_s32(p + 0 /*Ply.flags*/) & ~128);
                         if (pp_ld_f32(p + 12 /*Ply.a0C*/) > 0.0f)
                             {
                                 pp_stunt_award(idx, 3, 0);
-                                pp_st_f32(p + 12 /*Ply.a0C*/, pp_ld_f32(p + 12 /*Ply.a0C*/) + pp_ld_f32(0x80123F30u));
+                                pp_st_f32(p + 12 /*Ply.a0C*/, pp_ld_f32(p + 12 /*Ply.a0C*/) + LD(stunt_roll.turn_adjust_pos));
                             }
                         else
                             {
                                 pp_stunt_award(idx, 2, 0);
-                                pp_st_f32(p + 12 /*Ply.a0C*/, pp_ld_f32(p + 12 /*Ply.a0C*/) + pp_ld_f32(0x80123F34u));
+                                pp_st_f32(p + 12 /*Ply.a0C*/, pp_ld_f32(p + 12 /*Ply.a0C*/) + LD(stunt_roll.turn_adjust_neg));
                             }
                         pp_st_f32(p + 8 /*Ply.a08*/, 0.0f);
                         pp_st_f32(p + 4 /*Ply.a04*/, 0.0f);
                     }
             }
         else
-            if (pp_ld_s32(0x80161360u) != 0 && pp_ld_f32(0x80161388u + 1 * 4u) < pp_ld_f32(0x80161388u + 2 * 4u) && pp_ld_f32(0x80161388u + 0 * 4u) < pp_ld_f32(0x80161388u + 2 * 4u))
+            if (LD(g_airborne) != 0 && LD(g_rates.y_rate) < LD(g_rates.z_rate) && pp_ld_f32(0x80161388u + 0 * 4u) < LD(g_rates.z_rate))
                 {
                     pp_st_s32(p + 0 /*Ply.flags*/, fl | 32);
                     c = 0x80152818u + (u32)idx * 952u;

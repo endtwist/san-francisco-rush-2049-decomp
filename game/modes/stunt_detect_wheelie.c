@@ -11,6 +11,7 @@
  * ROM: 0x800C1B60 (1188 bytes)  stunt_award
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_stunt_award(s32 idx, s32 code, s32 hits);
@@ -194,7 +195,7 @@ void pp_stunt_detect_wheelie(s32 idx)
         fl = pp_ld_s32(p + 0 /*Ply.flags*/);
         if (fl & 4)
             {
-                if (pp_ld_s32(0x80157238u) >= 3 || pp_ld_s32(0x8015F730u) > 0 || pp_ld_f32(h + 1524 /*HudRec.f5F4*/) > 0.75f || pp_ld_f32(h + 1528 /*HudRec.f5F8*/) > 0.75f || pp_ld_f32(h + 1516 /*HudRec.f5EC*/) < 1.0f || pp_ld_f32(h + 1520 /*HudRec.f5F0*/) < 1.0f)
+                if (LD(g_mode_addr) >= 3 || LD(g_f730_addr) > 0 || pp_ld_f32(h + 1524 /*HudRec.f5F4*/) > 0.75f || pp_ld_f32(h + 1528 /*HudRec.f5F8*/) > 0.75f || pp_ld_f32(h + 1516 /*HudRec.f5EC*/) < 1.0f || pp_ld_f32(h + 1520 /*HudRec.f5F0*/) < 1.0f)
                     {
                         pp_st_s32(p + 0 /*Ply.flags*/, fl & ~4);
                         pp_st_f32(p + 80 /*Ply.t50*/, pp_ld_f32(0x801543CCu));
@@ -211,7 +212,7 @@ void pp_stunt_detect_wheelie(s32 idx)
                     }
             }
         else
-            if ((pp_ld_s32(0x80157238u) == 2 && pp_ld_s32(0x8015F728u) == 2) || ((pp_ld_f32(h + 1524 /*HudRec.f5F4*/) < 0.75f || pp_ld_f32(h + 1528 /*HudRec.f5F8*/) < 0.75f) && pp_ld_f32(h + 1516 /*HudRec.f5EC*/) > 2.5f && pp_ld_f32(h + 1520 /*HudRec.f5F0*/) > 2.5f))
+            if ((LD(g_mode_addr) == 2 && LD(g_f728_addr) == 2) || ((pp_ld_f32(h + 1524 /*HudRec.f5F4*/) < 0.75f || pp_ld_f32(h + 1528 /*HudRec.f5F8*/) < 0.75f) && pp_ld_f32(h + 1516 /*HudRec.f5EC*/) > 2.5f && pp_ld_f32(h + 1520 /*HudRec.f5F0*/) > 2.5f))
                 {
                     pp_st_s32(p + 0 /*Ply.flags*/, fl | 4);
                     pp_st_f32(p + 76 /*Ply.t4C*/, pp_ld_f32(0x801543CCu));

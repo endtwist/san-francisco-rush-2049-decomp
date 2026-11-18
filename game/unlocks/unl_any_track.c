@@ -7,6 +7,7 @@
  * ROM: 0x800F7644 (88 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 s32 pp_unl_any_track(s32 idx);
 
@@ -15,7 +16,7 @@ s32 pp_unl_any_track(s32 idx)
     {
         s32 r = 0;
         s32 i;
-        for (i = 0; i < pp_ld_s16(0x8014A108u); i++)
+        for (i = 0; i < LD(g_num_humans); i++)
             {
                 if (pp_ld_s8(0x80150DD8u + (u32)i * 19u + 0 /*.b*/ + (u32)idx * 1u))
                     r = 1;

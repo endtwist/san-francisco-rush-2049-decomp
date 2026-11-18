@@ -12,6 +12,7 @@
  * ROM: 0x800F2A28 (2728 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_unl_recompute(void);
@@ -40,9 +41,9 @@ void pp_unl_recompute(void)
         u32 data4;
         u32 base;
         s8 flag;
-        if (pp_ld_s16(0x801164C0u) == 1)
+        if (LD(cheat_allcars) == 1)
             {
-                for (i = 0; i < pp_ld_s16(0x8014A108u); i++)
+                for (i = 0; i < LD(g_num_humans); i++)
                     {
                         for (j = 0; j < 13; j++)
                             {
@@ -52,7 +53,7 @@ void pp_unl_recompute(void)
             }
         else
             {
-                for (i = 0; i < pp_ld_s16(0x8014A108u); i++)
+                for (i = 0; i < LD(g_num_humans); i++)
                     {
                         p = 0x8014A118u + (u32)i * 76u;
                         n0 = 0;
@@ -116,11 +117,11 @@ void pp_unl_recompute(void)
                             }
                     }
             }
-        if (pp_ld_s16(0x801164C4u) == 1)
+        if (LD(cheat_allparts) == 1)
             {
-                for (i = 0; i < pp_ld_s16(0x8014A108u); i++)
+                for (i = 0; i < LD(g_num_humans); i++)
                     {
-                        if (pp_ld_u32(pp_ld_u32(pp_ld_u32(0x8014A118u + (u32)i * 76u + 72 /*.ref*/) + 0 /*.car*/) + 44 /*.data*/) == 0)
+                        if (pp_ld_u32(pp_ld_u32(LD(players, i, handle) + 0 /*.car*/) + 44 /*.data*/) == 0)
                             {
                                 continue;
                             }
@@ -151,10 +152,10 @@ void pp_unl_recompute(void)
             }
         else
             {
-                for (i = 0; i < pp_ld_s16(0x8014A108u); i++)
+                for (i = 0; i < LD(g_num_humans); i++)
                     {
                         sum = 0;
-                        data = pp_ld_u32(pp_ld_u32(pp_ld_u32(0x8014A118u + (u32)i * 76u + 72 /*.ref*/) + 0 /*.car*/) + 44 /*.data*/);
+                        data = pp_ld_u32(pp_ld_u32(LD(players, i, handle) + 0 /*.car*/) + 44 /*.data*/);
                         if (data == 0)
                             {
                                 continue;
@@ -194,9 +195,9 @@ void pp_unl_recompute(void)
                         pp_st_s8(0x80150F40u + (u32)i * 6u + 5 * 1u, (s8)(sum >= 700));
                     }
             }
-        if (pp_ld_s16(0x801164C2u) == 1)
+        if (LD(cheat_alltracks) == 1)
             {
-                for (i = 0; i < pp_ld_s16(0x8014A108u); i++)
+                for (i = 0; i < LD(g_num_humans); i++)
                     {
                         for (j = 0; j < 19; j++)
                             {
@@ -206,7 +207,7 @@ void pp_unl_recompute(void)
             }
         else
             {
-                for (i = 0; i < pp_ld_s16(0x8014A108u); i++)
+                for (i = 0; i < LD(g_num_humans); i++)
                     {
                         total2 = 0;
                         total = 0;
@@ -223,7 +224,7 @@ void pp_unl_recompute(void)
                         pp_st_s8(0x80150DD8u + (u32)i * 19u + 7 * 1u, 1);
                         pp_st_s8(0x80150DD8u + (u32)i * 19u + 8 * 1u, 1);
                         pp_st_s8(0x80150DD8u + (u32)i * 19u + 9 * 1u, 1);
-                        data = pp_ld_u32(pp_ld_u32(pp_ld_u32(0x8014A118u + (u32)i * 76u + 72 /*.ref*/) + 0 /*.car*/) + 44 /*.data*/);
+                        data = pp_ld_u32(pp_ld_u32(LD(players, i, handle) + 0 /*.car*/) + 44 /*.data*/);
                         if (data == 0)
                             {
                                 continue;
@@ -248,9 +249,9 @@ void pp_unl_recompute(void)
                         pp_st_s8(0x80150DD8u + (u32)i * 19u + 13 * 1u, (s8)(total2 >= 1000));
                     }
             }
-        if (pp_ld_s16(0x801164C2u) == 1)
+        if (LD(cheat_alltracks) == 1)
             {
-                for (i = 0; i < pp_ld_s16(0x8014A108u); i++)
+                for (i = 0; i < LD(g_num_humans); i++)
                     {
                         for (j = 0; j < 4; j++)
                             {
@@ -265,11 +266,11 @@ void pp_unl_recompute(void)
         else
             {
                 i = 0;
-                if (i < pp_ld_s16(0x8014A108u))
+                if (i < LD(g_num_humans))
                     {
                         do
                             {
-                                data4 = pp_ld_u32(pp_ld_u32(pp_ld_u32(0x8014A118u + (u32)i * 76u + 72 /*.ref*/) + 0 /*.car*/) + 44 /*.data*/);
+                                data4 = pp_ld_u32(pp_ld_u32(LD(players, i, handle) + 0 /*.car*/) + 44 /*.data*/);
                                 if (data4 == 0)
                                     {
                                         continue;
@@ -305,7 +306,7 @@ void pp_unl_recompute(void)
                                             }
                                     }
                             }
-                        while (++i < pp_ld_s16(0x8014A108u));
+                        while (++i < LD(g_num_humans));
                         if (data4)
                             {
                             }

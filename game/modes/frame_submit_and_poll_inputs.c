@@ -11,6 +11,7 @@
  * ROM: 0x800C9AE0 (256 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_frame_submit_and_poll_inputs(void);
@@ -20,7 +21,7 @@ void pp_frame_submit_and_poll_inputs(void)
 {
     PP_FRAME(_fp, 40);
     {
-        pp_st_u8(0x80035472u, 1);
+        ST(gGameStateFlag, 1);
         pp_st_s16(_fp + 0 + 0 /*.type*/, 2750);
         rom_osSendMesg(0x8002ECF8u, _fp + 0, 1);
         pp_st_u8(0x80035471u, 0);

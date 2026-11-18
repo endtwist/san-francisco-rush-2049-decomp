@@ -52,10 +52,10 @@ using namespace clang;
 static std::string g_resource_dir, g_sysroot;
 
 // ---------------------------------------------------------------- edits ----
-enum PassId { P_STMTEXPR = 0, P_CASTS = 1, P_PARENS = 2, P_HEXFLOAT = 3, P_RENAME = 4, P_CALLSCAN = 5, P_CALLWRAP = 6 };
+enum PassId { P_STMTEXPR = 0, P_CASTS = 1, P_PARENS = 2, P_HEXFLOAT = 3, P_RENAME = 4, P_CALLSCAN = 5, P_CALLWRAP = 6, P_FIELDRW = 7 };
 static const char *pass_name(int p)
 {
-    static const char *n[] = {"stmtexpr", "casts", "parens", "hexfloat", "rename", "callscan", "callwrap"};
+    static const char *n[] = {"stmtexpr", "casts", "parens", "hexfloat", "rename", "callscan", "callwrap", "fieldrw"};
     return n[p];
 }
 
@@ -1728,6 +1728,252 @@ struct CallPass : RecursiveASTVisitor<CallPass> {
     }
 };
 
+// ------------------------------------------------------- pass: fieldrw ----
+// Phase 2: a pp_ld_<t> / pp_st_<t> call whose address is a state-map field becomes LD(field) / ST(field, v)
+// (game/runtime/state.h). The address is resolved as a linear form  C + sum(k_i * idx_i)  (literals, + - * <<, casts,
+// parens; every non-constant factor is one opaque index expression) and looked up in the rewrite table
+// (tools/refactor/data/field_table.tsv, written by gen_state_h.py) by (C, stride, inner stride). The call's width
+// and type must be the field's. Everything else stays raw and is counted by reason (fieldrw-skip:<reason>).
+static bool read_file(const std::string &p, std::string &out);
+struct FieldRow {
+    std::string ctype, tpl;
+};
+static std::map<std::string, FieldRow> g_fields;  // "C:stride:inner"
+struct ArrRow { unsigned long long c; unsigned stride, inner; FieldRow row; };
+static std::vector<ArrRow> g_arrays;  // the indexed entries, for a constant address into element k
+static bool load_field_table(const std::string &path)
+{
+    std::string t;
+    if (!read_file(path, t)) return false;
+    std::stringstream ss(t);
+    std::string line;
+    while (std::getline(ss, line)) {
+        if (line.empty() || line[0] == '#' || line.compare(0, 5, "addr\t") == 0) continue;
+        std::vector<std::string> c;
+        std::stringstream ls(line);
+        std::string x;
+        while (std::getline(ls, x, '\t')) c.push_back(x);
+        if (c.size() < 5) continue;
+        unsigned long long a = strtoull(c[0].c_str(), nullptr, 16);
+        g_fields[std::to_string(a) + ":" + c[1] + ":" + c[2]] = {c[3], c[4]};
+        if (c[1] != "0") g_arrays.push_back({a, (unsigned)atoi(c[1].c_str()), (unsigned)atoi(c[2].c_str()), {c[3], c[4]}});
+    }
+    return true;
+}
+
+static std::string add_state_include(const std::string &text, FileResult &res)
+{
+    if (!res.counts.count("fieldrw") || text.find("\"state.h\"") != std::string::npos) return text;
+    size_t at = text.find("#include \"pp_rt.h\"");
+    if (at == std::string::npos) {
+        size_t last = std::string::npos, p = 0;
+        while ((p = text.find("\n#include", p)) != std::string::npos) { last = p + 1; p++; }
+        if (last == std::string::npos) { res.error = "no include to put state.h after"; return text; }
+        at = last;
+    }
+    size_t eol = text.find('\n', at);
+    if (eol == std::string::npos) eol = text.size();
+    return text.substr(0, eol) + "\n#include \"state.h\"" + text.substr(eol);
+}
+
+struct FieldSite {
+    unsigned b, e;  // replaced range
+    std::vector<std::pair<std::string, std::pair<unsigned, unsigned>>> parts;  // literal text, or (when empty) an index range
+    bool top = true;
+};
+
+struct FieldPass : RecursiveASTVisitor<FieldPass> {
+    Ctx &X;
+    std::vector<Edit> &out;
+    std::vector<FieldSite> sites;
+    FieldPass(Ctx &x, std::vector<Edit> &o) : X(x), out(o) {}
+
+    struct Term { unsigned coef; const Expr *idx; };
+    struct Lin { unsigned c = 0; std::vector<Term> t; };
+
+    bool const_of(const Expr *E, unsigned *v)
+    {
+        Expr::EvalResult R;
+        if (E->isValueDependent() || !E->EvaluateAsInt(R, X.C)) return false;
+        *v = (unsigned)R.Val.getInt().getExtValue();
+        return true;
+    }
+    static const Expr *strip_pi(const Expr *E)
+    {
+        while (true) {
+            if (auto *P = dyn_cast<ParenExpr>(E)) E = P->getSubExpr();
+            else if (auto *I = dyn_cast<ImplicitCastExpr>(E)) E = I->getSubExpr();
+            else return E;
+        }
+    }
+    // an index expression: strip parens, implicit casts and casts to a 32/64-bit integer (the LD/ST macros cast the index to
+    // u32 themselves, so the address is the same u32 arithmetic as the raw access)
+    const Expr *idx_of(const Expr *E)
+    {
+        while (true) {
+            E = strip_pi(E);
+            auto *C = dyn_cast<CStyleCastExpr>(E);
+            if (!C) return E;
+            QualType T = C->getType();
+            if (!T->isIntegerType() || X.C.getTypeSize(T) < 32) return E;
+            E = C->getSubExpr();
+        }
+    }
+    void lin(const Expr *E, Lin &L, unsigned mul)
+    {
+        E = strip_pi(E);
+        unsigned v;
+        if (const_of(E, &v)) { L.c += v * mul; return; }
+        if (auto *B = dyn_cast<BinaryOperator>(E)) {
+            if (B->getOpcode() == BO_Add) { lin(B->getLHS(), L, mul); lin(B->getRHS(), L, mul); return; }
+            if (B->getOpcode() == BO_Sub) { lin(B->getLHS(), L, mul); lin(B->getRHS(), L, 0u - mul); return; }
+            if (B->getOpcode() == BO_Mul) {
+                if (const_of(strip_pi(B->getLHS()), &v)) { L.t.push_back({v * mul, idx_of(B->getRHS())}); return; }
+                if (const_of(strip_pi(B->getRHS()), &v)) { L.t.push_back({v * mul, idx_of(B->getLHS())}); return; }
+            }
+            if (B->getOpcode() == BO_Shl && const_of(strip_pi(B->getRHS()), &v) && v < 32) {
+                L.t.push_back({(1u << v) * mul, idx_of(B->getLHS())});
+                return;
+            }
+        }
+        L.t.push_back({mul, idx_of(E)});
+    }
+
+    bool plain_range(const Expr *E, unsigned *b, unsigned *e)
+    {
+        if (!all_locs_plain(X, E)) return false;
+        *b = off(X, E->getBeginLoc());
+        *e = tok_end(X, E->getEndLoc());
+        return true;
+    }
+    void skip(const std::string &why) { X.res.counts["fieldrw-skip:" + why]++; }
+
+    bool VisitCallExpr(CallExpr *CE)
+    {
+        const FunctionDecl *FD = CE->getDirectCallee();
+        bool ld = is_pp_ld(FD), st = !ld && is_pp_st(FD);
+        if (!ld && !st) return true;
+        if (!X.SM.isWrittenInMainFile(X.SM.getExpansionLoc(CE->getBeginLoc()))) return true;
+        std::string acc = FD->getNameAsString().substr(6);  // u8 .. f64
+        if ((int)CE->getNumArgs() != (ld ? 1 : 2)) { skip("shape"); return true; }
+        if (!all_locs_plain(X, CE)) { skip("macro"); return true; }
+        Lin L;
+        lin(CE->getArg(0), L, 1);
+        if (L.t.size() > 2) { skip("unresolved"); return true; }
+        for (auto &t : L.t)
+            if (!t.idx->getType()->isIntegerType()) { skip("unresolved"); return true; }
+        unsigned c = L.c;
+        if (!(c >= 0x80000000u && c < 0x80800000u)) { skip("unresolved"); return true; }
+        auto key = [&](unsigned s, unsigned i) { return std::to_string(c) + ":" + std::to_string(s) + ":" + std::to_string(i); };
+        const FieldRow *row = nullptr;
+        std::vector<const Expr *> ix;
+        std::vector<std::string> kfix;   // a constant address into element k of an array: the literal indices
+        if (L.t.empty()) {
+            auto it = g_fields.find(key(0, 0));
+            if (it != g_fields.end()) row = &it->second;
+            else {
+                unsigned bestk = 99;
+                for (auto &A : g_arrays) {
+                    if (A.c > c || A.inner) continue;
+                    unsigned long long d = c - A.c;
+                    if (d % A.stride || d / A.stride >= 8 || d / A.stride >= bestk) continue;
+                    bestk = (unsigned)(d / A.stride);
+                    row = &A.row;
+                    kfix = {std::to_string(bestk)};
+                }
+            }
+        } else if (L.t.size() == 1) {
+            auto it = g_fields.find(key(L.t[0].coef, 0));
+            if (it != g_fields.end()) { row = &it->second; ix = {L.t[0].idx}; }
+        } else {
+            auto it = g_fields.find(key(L.t[0].coef, L.t[1].coef));
+            if (it != g_fields.end()) { row = &it->second; ix = {L.t[0].idx, L.t[1].idx}; }
+            else {
+                it = g_fields.find(key(L.t[1].coef, L.t[0].coef));
+                if (it != g_fields.end()) { row = &it->second; ix = {L.t[1].idx, L.t[0].idx}; }
+            }
+        }
+        if (!row) {
+            if (getenv("RUSH_FIELD_DEBUG")) {
+                std::string k = std::to_string(c) + ":";
+                for (auto &t : L.t) k += std::to_string(t.coef) + ",";
+                fprintf(stderr, "noentry 0x%X terms %s line %u\n", c, k.c_str(), X.SM.getSpellingLineNumber(CE->getBeginLoc()));
+            }
+            skip(L.t.empty() ? "noentry" : "noentry-indexed");
+            return true;
+        }
+        if (row->tpl == "-") { skip("unnamed"); return true; }
+        if (row->tpl[0] == '!') { skip(row->tpl.substr(1)); return true; }
+        if (row->ctype != acc) { skip("type"); return true; }
+        FieldSite S;
+        S.b = off(X, CE->getBeginLoc());
+        S.e = ld ? tok_end(X, CE->getEndLoc()) : off(X, CE->getArg(1)->getBeginLoc());
+        if (!ld) {
+            while (S.e > S.b && isspace((unsigned char)X.text[S.e - 1])) S.e--;
+            if (X.text[S.e - 1] != ',') { skip("comma"); return true; }
+        }
+        S.parts.push_back({ld ? "LD(" : "ST(", {0, 0}});
+        const std::string &tp = row->tpl;
+        std::string lit;
+        for (size_t i = 0; i < tp.size(); i++) {
+            if (tp[i] == '$' && i + 1 < tp.size() && isdigit((unsigned char)tp[i + 1])) {
+                size_t k = tp[i + 1] - '0';
+                if (k >= ix.size() && k >= kfix.size()) { skip("template"); return true; }
+                if (!lit.empty()) S.parts.push_back({lit, {0, 0}});
+                lit.clear();
+                if (!kfix.empty()) S.parts.push_back({kfix[k], {0, 0}});
+                else {
+                    unsigned ib, ie;
+                    if (!plain_range(ix[k], &ib, &ie)) { skip("macro"); return true; }
+                    S.parts.push_back({"", {ib, ie}});
+                }
+                i++;
+            } else lit += tp[i];
+        }
+        if (!lit.empty()) S.parts.push_back({lit, {0, 0}});
+        S.parts.push_back({ld ? ")" : ",", {0, 0}});
+        sites.push_back(S);
+        return true;
+    }
+
+    std::string render(const FieldSite &S)
+    {
+        std::string r;
+        for (auto &p : S.parts) {
+            if (!p.first.empty()) r += p.first;
+            else r += slice(p.second.first, p.second.second);
+        }
+        return r;
+    }
+    // the file text of [b, e) with the sites inside it replaced
+    std::string slice(unsigned b, unsigned e)
+    {
+        std::string r;
+        unsigned pos = b;
+        for (auto &S : sites) {
+            if (S.b < pos || S.e > e) continue;
+            r += X.text.substr(pos, S.b - pos);
+            r += render(S);
+            pos = S.e;
+        }
+        r += X.text.substr(pos, e - pos);
+        return r;
+    }
+    void finish()
+    {
+        std::sort(sites.begin(), sites.end(), [](const FieldSite &a, const FieldSite &b) { return a.b != b.b ? a.b < b.b : a.e > b.e; });
+        unsigned top_end = 0;
+        for (auto &S : sites) {
+            if (S.b < top_end) { S.top = false; continue; }  // rendered inside the site that contains it
+            top_end = S.e;
+        }
+        for (auto &S : sites) {
+            if (S.top) out.push_back({S.b, S.e, render(S), P_FIELDRW, "field"});
+            X.res.counts["fieldrw"]++;
+        }
+    }
+};
+
 // ------------------------------------------------------------- driver ----
 struct RunPass : ASTConsumer {
     int pass;
@@ -1752,6 +1998,7 @@ struct RunPass : ASTConsumer {
         case P_HEXFLOAT: { HexFloatPass p(X, edits); p.TraverseDecl(TU); break; }
         case P_STMTEXPR: { StmtExprPass p(X, edits); p.TraverseDecl(TU); break; }
         case P_RENAME: { RenamePass p(X, edits); p.finish(TU); break; }
+        case P_FIELDRW: { FieldPass p(X, edits); p.TraverseDecl(TU); p.finish(); break; }
         case P_CALLSCAN:
         case P_CALLWRAP: { CallPass p(X, edits, pass == P_CALLSCAN); p.TraverseDecl(TU); p.finish(); break; }
         }
@@ -1860,7 +2107,7 @@ static std::string process(const std::string &file, const std::string &orig, con
                 }
                 if (nt == text) break;
                 text = nt;
-                if (p == P_RENAME || p == P_HEXFLOAT) break;  // single-round passes
+                if (p == P_RENAME || p == P_HEXFLOAT || p == P_FIELDRW) break;  // single-round passes
                 if (round == 63) {
                     res.error = std::string("pass ") + pass_name(p) + " did not converge";
                     return orig;
@@ -1870,7 +2117,7 @@ static std::string process(const std::string &file, const std::string &orig, con
         if (text == before) return text;
         // the rename pass is a one-shot map, not a fixed point: a second application would apply a chained or
         // exchanged rename again (a -> b -> c, or a pair that swaps back)
-        if (passes.size() == 1 && passes[0] == P_RENAME) return text;
+        if (passes.size() == 1 && (passes[0] == P_RENAME || passes[0] == P_FIELDRW)) return add_state_include(text, res);
     }
     res.error = "pipeline did not converge";
     return orig;
@@ -1931,7 +2178,7 @@ static int selftest()
 int main(int argc, char **argv)
 {
     if (argc == 2 && std::string(argv[1]) == "--selftest") return selftest();
-    std::string compdb, report, rename, callwrap, callnames;
+    std::string compdb, report, rename, callwrap, callnames, fieldtable;
     std::vector<int> passes = {P_STMTEXPR, P_CASTS, P_PARENS, P_HEXFLOAT};
     bool to_stdout = false;
     std::vector<std::string> files;
@@ -1945,11 +2192,12 @@ int main(int argc, char **argv)
             std::string t;
             while (std::getline(ss, t, ',')) {
                 int id = -1;
-                for (int k = 0; k <= P_CALLWRAP; k++) if (t == pass_name(k)) id = k;
+                for (int k = 0; k <= P_FIELDRW; k++) if (t == pass_name(k)) id = k;
                 if (id < 0) { fprintf(stderr, "unknown pass %s\n", t.c_str()); return 2; }
                 passes.push_back(id);
             }
         } else if (a.rfind("--callwrap=", 0) == 0) callwrap = a.substr(11);
+        else if (a.rfind("--fieldtable=", 0) == 0) fieldtable = a.substr(13);
         else if (a.rfind("--callscan-out=", 0) == 0) g_scan_out = a.substr(15);
         else if (a.rfind("--callnames=", 0) == 0) callnames = a.substr(12);
         else if (a == "--callwrap-loose-kind") g_loose_kind = true;
@@ -1996,6 +2244,7 @@ int main(int argc, char **argv)
             g_wraps[strtoull(col[0].c_str(), nullptr, 16)] = W;
         }
     }
+    if (!fieldtable.empty() && !load_field_table(fieldtable)) { fprintf(stderr, "cannot read %s\n", fieldtable.c_str()); return 2; }
     if (!callnames.empty()) {
         std::string t;
         if (!read_file(callnames, t)) { fprintf(stderr, "cannot read %s\n", callnames.c_str()); return 2; }

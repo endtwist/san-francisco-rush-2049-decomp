@@ -11,6 +11,7 @@
  * ROM: 0x800CA300 (180 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static s32 pp_res_slot_find(s32 arg0, s8 arg1);
@@ -24,7 +25,7 @@ s32 pp_res_slot_find(s32 arg0, s8 arg1)
         s32 i;
         for (i = 0; i < 64; i++)
             {
-                if (pp_ld_u32(0x80156D38u + (u32)i * 20u + 12 /*ResSlot.p0C*/) != 0 && arg0 == pp_ld_u8(0x80156D38u + (u32)i * 20u + 6 /*ResSlot.type*/) && (arg1 < 0 || arg1 == pp_ld_s8(0x80156D38u + (u32)i * 20u + 5 /*ResSlot.f5*/)))
+                if (LD(arr_80156D38, i, p0C) != 0 && arg0 == LD(arr_80156D38, i, type) && (arg1 < 0 || arg1 == LD(arr_80156D38, i, sub)))
                     {
                         return i;
                     }
@@ -48,7 +49,7 @@ void pp_res_ensure_active(s32 id)
 void pp_state_change_preprocess(void)
 {
     {
-        u32 state = pp_ld_u32(0x801174B4u);
+        u32 state = LD(g_gstate);
         if (state & 16384)
             res_release_by_id(57);
         else

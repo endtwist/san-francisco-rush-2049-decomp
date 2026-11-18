@@ -472,7 +472,7 @@
 "sites_executed": 103,
 "sites_total": 103,
 "src": "game/modes/playgame_state_change.c",
-"src_sha": "835ca3a613aa97fbf0af84816d2b1354a880066d979c7d53313a961fbc09b86f"
+"src_sha": "3df0835be7df7978027ae254138fd80c71ea8c4a91a1ff734960dabf155745e3"
 },
 "profile_ctrl_config_set": {
 "code_lines": 16,

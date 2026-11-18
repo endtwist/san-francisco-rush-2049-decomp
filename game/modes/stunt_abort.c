@@ -10,6 +10,7 @@
  * ROM: 0x800C1B60 (1188 bytes)  stunt_award
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_stunt_award(s32 idx, s32 code, s32 hits);
@@ -182,8 +183,8 @@ void pp_stunt_award(s32 idx, s32 code, s32 hits)
 void pp_stunt_abort(s32 idx)
 {
     {
-        pp_st_s16(0x80152038u + (u32)idx * 120u + 2 /*Stunt.done*/, 1);
-        if (pp_ld_s32(0x80152038u + (u32)idx * 120u + 24 /*Stunt.count*/) != 0)
+        ST(stunt_scores, idx, no_bonus, 1);
+        if (LD(stunt_scores, idx, count) != 0)
             {
                 pp_stunt_award(idx, 11, 0);
             }

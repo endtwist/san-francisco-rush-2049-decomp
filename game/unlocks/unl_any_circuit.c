@@ -7,6 +7,7 @@
  * ROM: 0x800F7564 (76 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 s32 pp_unl_any_circuit(s32 field);
 
@@ -15,7 +16,7 @@ s32 pp_unl_any_circuit(s32 field)
     {
         s32 found = 0;
         s32 i;
-        for (i = 0; i < pp_ld_s16(0x8014A108u); i++)
+        for (i = 0; i < LD(g_num_humans); i++)
             {
                 if (pp_ld_s8(0x80150E88u + (u32)i * 4u + (u32)field * 1u))
                     {

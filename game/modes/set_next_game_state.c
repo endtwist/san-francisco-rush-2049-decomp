@@ -7,6 +7,7 @@
  * ROM: 0x800B5570 (12 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_set_next_game_state(s32 arg0);
 
@@ -14,7 +15,7 @@ void pp_set_next_game_state(s32 arg0);
 void pp_set_next_game_state(s32 arg0)
 {
     {
-        pp_st_s32(0x801174B8u, arg0);
+        ST(g_gstate_next, arg0);
     }
 }
 
