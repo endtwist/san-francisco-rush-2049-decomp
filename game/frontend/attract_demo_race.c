@@ -7,60 +7,63 @@
  * ROM: 0x800FCDF8 (532 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
 void pp_attract_demo_race(s32 start);
 
 void pp_attract_demo_race(s32 start)
 {
-    {
-        s16 i;
-        if (start)
-            {
-                if (!pp_ld_s8(0x8011415Cu))
-                    {
-                        pp_st_s8(0x8011415Cu, 1);
-                        ST(g_nplayers, 1);
-                        if (!(LD(g_gstate) & 33554432))
-                            {
-                                ST(g_game_mode, 0);
-                                attract_slots_setup(LD(attract_step));
-                            }
-                    }
-                if (!pp_ld_s8(0x80114154u) && race_prepare_step((s32)(LD(g_gstate) & 8), 0))
-                    {
-                        camera_race_setup();
-                        rom_race_frame_players();
-                        rom_race_go_reset();
-                        pp_st_s8(0x80114154u, 1);
-                    }
-                else
-                    if (pp_ld_s8(0x80114154u))
+    s16 i;
+
+    if (start)
+        {
+            if (!unk_8011415C)
+                {
+                    unk_8011415C = 1;
+                    nplayers = 1;
+                    if (!(gstate & 0x2000000u))
                         {
-                            rom_race_frame_update();
+                            game_mode = 0;
+                            attract_slots_setup(attract_step);
                         }
-            }
-        else
-            {
-                pp_st_s8(0x8011415Cu, 0);
-                pp_st_s8(0x80114154u, 0);
-                for (i = 0; i < LD(g_num_cars); i++)
-                    car_sound_reset(LD(cars, i, slot));
-                players_frame_update();
-                snd_listeners_free();
-                race_hud_release();
-                while (LD(freelist))
-                    effect_node_free(LD(freelist), 1);
-                poly_pool_reset();
-                for (i = 0; i < LD(g_num_cars); i++)
-                    car_visuals_hide(i);
-                for (i = 0; i < 4; i++)
-                    pp_st_s8(0x8014A118u + (u32)i * 76u + 0 /*InputSlot.index*/, (s8)i);
-                if (!(LD(g_gstate) & 33554432))
-                    track_data_release(LD(g_track_index));
-            }
-    }
+                }
+            if (!unk_80114154 && race_prepare_step((s32)(gstate & 8), 0))
+                {
+                    camera_race_setup();
+                    rom_race_frame_players();
+                    rom_race_go_reset();
+                    unk_80114154 = 1;
+                }
+            else if (unk_80114154)
+                {
+                    rom_race_frame_update();
+                }
+        }
+    else
+        {
+            unk_8011415C = 0;
+            unk_80114154 = 0;
+            for (i = 0; i < num_cars; i++)
+                car_sound_reset(NAT_AT(cars, i).slot_7C6);
+            players_frame_update();
+            snd_listeners_free();
+            race_hud_release();
+            while (freelist)
+                effect_node_free(nat_map_n64(freelist), 1);
+            poly_pool_reset();
+            for (i = 0; i < num_cars; i++)
+                car_visuals_hide(i);
+            /* the index byte of the four input slots: the model holds slots 0 and 1 as players[] and the byte of slots 2 and 3 as scalars */
+            players[0].raw_0[0] = 0;
+            players[1].raw_0[0] = 1;
+            unk_8014A1B0 = 2;
+            unk_8014A1FC = 3;
+            if (!(gstate & 0x2000000u))
+                track_data_release(track_index);
+        }
 }
 
 PPRet pp_thunk_attract_demo_race(const PPArg *a)

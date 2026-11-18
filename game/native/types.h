@@ -23897,6 +23897,7 @@ extern u32 unk_801140EC;
 extern u32 unk_801140F0;
 extern arr_801140F8_t arr_801140F8[7];
 extern u32 attract_blit;
+extern s8 unk_80114154;
 extern s16 attract_step;
 extern s8 unk_8011415C;
 extern f32 unk_80114160;
@@ -36265,6 +36266,6 @@ extern f32 unk_807E0248;
 extern f32 unk_807E0274;
 
 /* The touched bytes no member covers (untyped runs, tools/native/native_raw.tsv): one store, the runs are slices of it. */
-extern u8 nat_raw_store[1384810];
+extern u8 nat_raw_store[1384809];
 
 #endif

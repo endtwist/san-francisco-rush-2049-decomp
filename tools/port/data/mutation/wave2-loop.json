@@ -137,25 +137,21 @@
 "src_sha": "46bef036598e9efdc96d97d114bf945b4c4634f09215ee6918aa91df174c0476"
 },
 "attract_demo_race": {
-"code_lines": 49,
+"cases": 156,
+"code_lines": 48,
 "equivalent": 0,
-"executed_lines": 45,
-"killed": 7,
+"executed_lines": 48,
+"killed": 2,
 "log": [
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 47: SURVIVED",
-"' < ' -> ' <= ' line 54: killed",
-"' < ' -> ' <= ' line 46: killed",
-"' < ' -> ' <= ' line 56: killed",
-"' + ' -> ' - ' line 57: killed",
-"' + ' -> ' - ' line 47: killed",
-"' * ' -> ' + ' line 57: killed",
-"' * ' -> ' + ' line 47: killed"
+"' < ' -> ' <= ' line 57: killed",
+"' < ' -> ' <= ' line 49: killed"
 ],
-"mutants": 8,
-"sites_executed": 12,
-"sites_total": 13,
+"mutants": 2,
+"sites_executed": 2,
+"sites_total": 2,
 "src": "game/frontend/attract_demo_race.c",
-"src_sha": "dd7cfb384a95d1bd7c0e20351094cff0698d9fabc49e50ef4fd0050ccac03898"
+"src_sha": "280d2ee26c6ce16cc61e86a3145b588078d217c89baabd8971f1c861236b60d8",
+"via": "native-diffcheck"
 },
 "attract_text_draw": {
 "code_lines": 35,

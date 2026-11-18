@@ -37,3 +37,7 @@ global race_clock 0x801543CC f32
 # Pointer fields the access tables do not show as pointers (a record type, the byte offset, the record type pointed to).
 #   the next-sibling link of a tree node (game/memory/tree_walk.c, tree_insert.c)
 ptrfield heap_800992AC_960 4 heap_800992AC_960
+
+# Lane S2-frontend-1: a byte of the attract demo that the access trace shows (game/frontend/attract_demo_race.c: set once the demo race
+# has been set up, cleared when it ends) and no state-map block holds. The name is the unnamed-state convention (address), no meaning is claimed.
+global unk_80114154 0x80114154 s8
