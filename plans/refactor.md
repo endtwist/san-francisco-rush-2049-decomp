@@ -484,6 +484,12 @@ it (heap allocation, curated array, state struct, trace record, stack) into `dat
 a decided C struct. Not attributed: sites in functions no session reaches, bases that are not a plain variable
 (`*[sp]`, nested loads), and variables whose recorded bases fall in no known region.
 
+`tools/refactor/record_names.py` links the record types to the state map (`data/record_struct_map.tsv`,
+`data/record_field_map.tsv`: 440 types, 395 linked, 2,577 of 8,701 field sites on a named field; `T+N` shifts by N,
+`T+*` is resolved per site from the recorded base addresses) and writes the naming work lists
+(`names/rec_worklist.tsv`, `names/rec_batch_NN.tsv`, about 60 fields each, with accessors, code excerpts, allocation
+site and pointer edge) for the fields that stay unnamed.
+
 ## Phase 3: host byte order
 
 Gate: G-block and G-trace.

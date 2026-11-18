@@ -143,6 +143,14 @@ def main():
                 n, sites = layout[t][(off, wk)]
                 out.write('%s\t%d\t%s\t%d\t%d\t%s\n' % (t, off, wk, n, len(sites), ','.join(sorted(sites)[:6])))
 
+    # the same layouts with every site (record_layouts.tsv keeps six): read by record_names.py
+    with gzip.open(os.path.join(DATA, 'record_layouts_sites.tsv.gz'), 'wt') as out:
+        out.write('record_type\toffset\twidth_kind\taccess_count\tsite_count\tsites\n')
+        for t in sorted(layout):
+            for (off, wk) in sorted(layout[t]):
+                n, sites = layout[t][(off, wk)]
+                out.write('%s\t%d\t%s\t%d\t%d\t%s\n' % (t, off, wk, n, len(sites), ','.join(sorted(sites))))
+
     # --- report
     bysites = collections.Counter()
     for k, (t, conf, tot, nt) in proposals.items():
