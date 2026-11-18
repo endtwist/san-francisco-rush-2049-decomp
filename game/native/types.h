@@ -2406,6 +2406,7 @@ typedef struct heap_8038CD14_4064 heap_8038CD14_4064;
 typedef struct heap_8038CD14_6496 heap_8038CD14_6496;
 typedef struct Heap Heap;
 typedef struct Block Block;
+typedef struct EffectNode EffectNode;
 
 /* struct ids of the serializer tables (nat_obj_at, nat_structs[]) */
 enum {
@@ -4803,6 +4804,7 @@ enum {
     NAT_SID_heap_8038CD14_6496 = 2391,
     NAT_SID_Heap = 2392,
     NAT_SID_Block = 2393,
+    NAT_SID_EffectNode = 2394,
 };
 
 /* rdram_base_t: 4 bytes native, 128 bytes N64 */
@@ -6900,7 +6902,6 @@ struct ghost_8012E6F8_t {
     u32 slot_table;  /* N64 +0x0 */
     u32 flags;  /* N64 +0x103C */
     u32 unk_0_3060;  /* N64 +0x3060 */
-    u32 next;  /* N64 +0xA4D0 */
     u32 unk_2c;  /* N64 +0xAB2C */
     u32 base;  /* N64 +0xABF8 */
     s32 model;  /* N64 +0xACBC */
@@ -21273,6 +21274,17 @@ struct Block {
     u8 lock;  /* N64 +0x16 */
 };
 
+/* EffectNode: 32 bytes native, 24 bytes N64 */
+struct EffectNode {
+    EffectNode *next;  /* N64 +0x0 */
+    s16 count;  /* N64 +0x4 */
+    s16 handle;  /* N64 +0x6 */
+    s16 state;  /* N64 +0x8 */
+    void *link;  /* N64 +0xC */
+    f32 value;  /* N64 +0x10 */
+    u32 unk_14;  /* N64 +0x14 */
+};
+
 extern rdram_base_t rdram_base[1];
 extern u32 unk_80000004;
 extern u32 unk_80000008;
@@ -25023,7 +25035,9 @@ extern s32 unk_8012C2A4;
 extern Route routes[6];
 extern code_bits_8012E618_t code_bits_8012E618;
 extern fixed_camera_pos_t fixed_camera_pos[4];
-extern s8 arr_8012E670[10];
+extern s16 effect_node_count;
+extern s8 arr_8012E670[8];
+extern s16 effect_node_peak;
 extern s16 unk_8012E67A;
 extern s8 team_table[20];
 extern arr_8012E690_t arr_8012E690[4];
@@ -25291,12 +25305,12 @@ extern s16 arr_80138668[4];
 extern arr_80138670_t arr_80138670[64];
 extern results_menu_t results_menu;
 extern s16 arr_80138878[4];
-extern arr_80138880_t arr_80138880[35];
+extern EffectNode effect_node_pool[100];
 extern s32 unk_801391E4;
 extern s16 arr_801391E8[4];
 extern void *freelist;
 extern f32 arr_801392B8[4];
-extern effect_nodes_t effect_nodes;
+extern void *effect_free_list;
 extern void *venue_scene_records;
 extern unk_801392D4_t unk_801392D4;
 extern carflags_t carflags[6];
@@ -36265,6 +36279,6 @@ extern f32 unk_807E0248;
 extern f32 unk_807E0274;
 
 /* The touched bytes no member covers (untyped runs, tools/native/native_raw.tsv): one store, the runs are slices of it. */
-extern u8 nat_raw_store[1384810];
+extern u8 nat_raw_store[1382638];
 
 #endif

@@ -3750,7 +3750,9 @@ root	unk_8012C2A4		0x8012C2A4	0	4	1	4	be	s32				1
 root	routes		0x8012E5E8	0	8	6	8	be	struct	Route			
 root	code_bits_8012E618		0x8012E618	0	1	1	1	be	struct	code_bits_8012E618_t			
 root	fixed_camera_pos		0x8012E638	0	12	4	12	be	struct	fixed_camera_pos_t			
-root	arr_8012E670		0x8012E670	0	1	10	1	be	s8				3
+root	effect_node_count		0x8012E66C	0	2	1	2	be	s16				1000000
+root	arr_8012E670		0x8012E670	0	1	8	1	be	s8				3
+root	effect_node_peak		0x8012E678	0	2	1	2	be	s16				1000000
 root	unk_8012E67A		0x8012E67A	0	2	1	2	be	s16				3
 root	team_table		0x8012E67C	0	1	20	1	be	s8				41
 root	arr_8012E690		0x8012E690	0	12	4	12	be	struct	arr_8012E690_t			
@@ -4018,12 +4020,12 @@ root	arr_80138668		0x80138668	0	2	4	2	be	s16				1
 root	arr_80138670		0x80138670	0	8	64	8	be	struct	arr_80138670_t			
 root	results_menu		0x80138870	0	2420	1	2420	be	struct	results_menu_t			
 root	arr_80138878		0x80138878	0	2	4	2	be	s16				2
-root	arr_80138880		0x80138880	0	24	35	24	be	struct	arr_80138880_t			
+root	effect_node_pool		0x80138880	0	24	100	24	be	struct	EffectNode			
 root	unk_801391E4		0x801391E4	0	4	1	4	be	s32				2
 root	arr_801391E8		0x801391E8	0	2	4	2	be	s16				3
 root	freelist		0x801391F0	0	4	1	4	be	ptr				41
 root	arr_801392B8		0x801392B8	0	4	4	4	be	f32				4
-root	effect_nodes		0x801392C8	0	4	1	4	be	struct	effect_nodes_t			
+root	effect_free_list		0x801392C8	0	4	1	4	be	ptr				1000000
 root	venue_scene_records		0x801392D0	0	4	1	4	be	ptr				32
 root	unk_801392D4		0x801392D4	0	8	1	8	be	struct	unk_801392D4_t			
 root	carflags		0x801392D8	0	4	6	4	be	struct	carflags_t			
@@ -15935,36 +15937,35 @@ member	arr_8012E690_t	z	0x8	8	4	1	4	be	u32			decomp struct field V3.z (port gene
 member	ghost_8012E6F8_t	slot_table	0x0	0	4	1	4	be	u32			N3.tsv	7
 member	ghost_8012E6F8_t	flags	0x103C	4	4	1	4	be	u32			rec H5	13
 member	ghost_8012E6F8_t	unk_0_3060	0x3060	8	4	1	4	be	u32			rec H5+low-demoted	3
-member	ghost_8012E6F8_t	next	0xA4D0	12	4	1	4	be	u32			rec H5	13
-member	ghost_8012E6F8_t	unk_2c	0xAB2C	16	4	1	4	be	u32			rec H5	3
-member	ghost_8012E6F8_t	base	0xABF8	20	4	1	4	be	u32			rec H5	13
-member	ghost_8012E6F8_t	model	0xACBC	24	4	1	4	be	s32			rec H5	13
-member	ghost_8012E6F8_t	unk_0_B928	0xB928	28	1	1	1	be	u8			rec H5	3
-member	ghost_8012E6F8_t	mode_B977	0xB977	29	1	1	1	be	u8			rec H5	13
-member	ghost_8012E6F8_t	unk_4d	0xB97D	30	1	1	1	be	u8			rec H5	3
-member	ghost_8012E6F8_t	unk_61	0xB991	31	1	1	1	be	u8			rec H5	3
-member	ghost_8012E6F8_t	unk_71	0xB9A1	32	1	1	1	be	u8			rec H5	3
-member	ghost_8012E6F8_t	unk_85	0xB9B5	33	1	1	1	be	u8			rec H5	3
-member	ghost_8012E6F8_t	checksum_B9BC	0xB9BC	36	4	1	4	be	u32			rec H4	13
-member	ghost_8012E6F8_t	bits_3c	0xB9F8	40	2	1	2	be	u16			rec H4	13
-member	ghost_8012E6F8_t	sum	0xB9FC	44	4	1	4	be	f32			rec H4	13
-member	ghost_8012E6F8_t	flagged	0xBA00	48	2	1	2	be	u16			rec H4	13
-member	ghost_8012E6F8_t	count_BA02	0xBA02	50	2	1	2	be	u16			rec H4	13
-member	ghost_8012E6F8_t	samples	0xBA0A	52	2	1	2	be	u16			rec H4	13
-member	ghost_8012E6F8_t	updates	0xBA10	54	2	1	2	be	u16			rec H4	13
-member	ghost_8012E6F8_t	distance_BA14	0xBA14	56	4	1	4	be	u32			rec H4	13
-member	ghost_8012E6F8_t	bits_5c	0xBA18	60	2	1	2	be	u16			rec H4	13
-member	ghost_8012E6F8_t	count_BF40	0xBF40	62	2	1	2	be	u16			rec H5	13
-member	ghost_8012E6F8_t	wins	0xBF42	64	2	1	2	be	u16			rec H5	13
-member	ghost_8012E6F8_t	others	0xBF44	66	2	1	2	be	u16			rec H5	13
-member	ghost_8012E6F8_t	absolute	0xBF46	68	2	1	2	be	u16			rec H5	13
-member	ghost_8012E6F8_t	checksum_C024	0xC024	72	4	1	4	be	u32			rec H4	13
-member	ghost_8012E6F8_t	unk_4	0xC028	76	1	1	1	be	u8			rec H4	3
-member	ghost_8012E6F8_t	unk_0_C029	0xC029	77	1	1	1	be	u8			rec H5	3
-member	ghost_8012E6F8_t	flag6	0xC02A	78	1	1	1	be	u8			rec H4+review-ok	13
-member	ghost_8012E6F8_t	mode_C02C	0xC02C	79	1	1	1	be	s8			rec H4+review-ok	13
-member	ghost_8012E6F8_t	lim	0xC02D	80	1	1	1	be	s8			rec H4	13
-member	ghost_8012E6F8_t	seed	0xC030	84	4	1	4	be	u32			rec H4	13
+member	ghost_8012E6F8_t	unk_2c	0xAB2C	12	4	1	4	be	u32			rec H5	3
+member	ghost_8012E6F8_t	base	0xABF8	16	4	1	4	be	u32			rec H5	13
+member	ghost_8012E6F8_t	model	0xACBC	20	4	1	4	be	s32			rec H5	13
+member	ghost_8012E6F8_t	unk_0_B928	0xB928	24	1	1	1	be	u8			rec H5	3
+member	ghost_8012E6F8_t	mode_B977	0xB977	25	1	1	1	be	u8			rec H5	13
+member	ghost_8012E6F8_t	unk_4d	0xB97D	26	1	1	1	be	u8			rec H5	3
+member	ghost_8012E6F8_t	unk_61	0xB991	27	1	1	1	be	u8			rec H5	3
+member	ghost_8012E6F8_t	unk_71	0xB9A1	28	1	1	1	be	u8			rec H5	3
+member	ghost_8012E6F8_t	unk_85	0xB9B5	29	1	1	1	be	u8			rec H5	3
+member	ghost_8012E6F8_t	checksum_B9BC	0xB9BC	32	4	1	4	be	u32			rec H4	13
+member	ghost_8012E6F8_t	bits_3c	0xB9F8	36	2	1	2	be	u16			rec H4	13
+member	ghost_8012E6F8_t	sum	0xB9FC	40	4	1	4	be	f32			rec H4	13
+member	ghost_8012E6F8_t	flagged	0xBA00	44	2	1	2	be	u16			rec H4	13
+member	ghost_8012E6F8_t	count_BA02	0xBA02	46	2	1	2	be	u16			rec H4	13
+member	ghost_8012E6F8_t	samples	0xBA0A	48	2	1	2	be	u16			rec H4	13
+member	ghost_8012E6F8_t	updates	0xBA10	50	2	1	2	be	u16			rec H4	13
+member	ghost_8012E6F8_t	distance_BA14	0xBA14	52	4	1	4	be	u32			rec H4	13
+member	ghost_8012E6F8_t	bits_5c	0xBA18	56	2	1	2	be	u16			rec H4	13
+member	ghost_8012E6F8_t	count_BF40	0xBF40	58	2	1	2	be	u16			rec H5	13
+member	ghost_8012E6F8_t	wins	0xBF42	60	2	1	2	be	u16			rec H5	13
+member	ghost_8012E6F8_t	others	0xBF44	62	2	1	2	be	u16			rec H5	13
+member	ghost_8012E6F8_t	absolute	0xBF46	64	2	1	2	be	u16			rec H5	13
+member	ghost_8012E6F8_t	checksum_C024	0xC024	68	4	1	4	be	u32			rec H4	13
+member	ghost_8012E6F8_t	unk_4	0xC028	72	1	1	1	be	u8			rec H4	3
+member	ghost_8012E6F8_t	unk_0_C029	0xC029	73	1	1	1	be	u8			rec H5	3
+member	ghost_8012E6F8_t	flag6	0xC02A	74	1	1	1	be	u8			rec H4+review-ok	13
+member	ghost_8012E6F8_t	mode_C02C	0xC02C	75	1	1	1	be	s8			rec H4+review-ok	13
+member	ghost_8012E6F8_t	lim	0xC02D	76	1	1	1	be	s8			rec H4	13
+member	ghost_8012E6F8_t	seed	0xC030	80	4	1	4	be	u32			rec H4	13
 member	ghost_8012E6F8_t	unk_0_DA30	0xDA30	88	4	1	4	be	ptr			rec H3+low-demoted	3
 member	ghost_t	save_port	0x0	0	1	1	1	be	s8			N3.tsv	30
 member	ghost_t	compressed	0xE8	4	4	1	4	be	u32			N3.tsv	10
@@ -21882,3 +21883,10 @@ member	Block	owner	0x10	32	4	1	4	be	ptr			heap_types.spec	20
 member	Block	used	0x14	40	1	1	1	be	s8			heap_types.spec	20
 member	Block	tag	0x15	41	1	1	1	be	s8			heap_types.spec	20
 member	Block	lock	0x16	42	1	1	1	be	u8			heap_types.spec	20
+member	EffectNode	next	0x0	0	4	1	4	be	ptr	EffectNode		heap_types.spec	20
+member	EffectNode	count	0x4	8	2	1	2	be	s16			heap_types.spec	20
+member	EffectNode	handle	0x6	10	2	1	2	be	s16			heap_types.spec	20
+member	EffectNode	state	0x8	12	2	1	2	be	s16			heap_types.spec	20
+member	EffectNode	link	0xC	16	4	1	4	be	ptr			heap_types.spec	20
+member	EffectNode	value	0x10	24	4	1	4	be	f32			heap_types.spec	20
+member	EffectNode	unk_14	0x14	28	4	1	4	be	u32			heap_types.spec	20
