@@ -8,6 +8,7 @@
  */
 #include "pp_rt.h"
 #include "state.h"
+#include "records.h"
 
 s32 pp_camera_scene_trigger_update(u32 cam, u32 player, s32 arg2, s32 arg3);
 
@@ -35,8 +36,8 @@ s32 pp_camera_scene_trigger_update(u32 cam, u32 player, s32 arg2, s32 arg3)
                 ;
             }
         ctl = pp_ld_u32(cam + 108 /*Camera.ctl*/);
-        sc = pp_ld_u32(ctl + 0 /*CamCtl.scene*/);
-        id = pp_ld_s16(sc + 22 /*CamScene.id*/);
+        sc = LDR(heap_800B2DF8_1536, ctl, scene);
+        id = LDR(heap_80097798_1194272, sc, id);
         id = id << 11;
         f0 = pp_ld_u16(LD(g_g_polys) + pp_ld_u16(car + 1440 /*Car.wheelPoly*/ + 0 * 2u) * 24u + 2 /*Poly24.flags*/);
         f1 = pp_ld_u16(LD(g_g_polys) + pp_ld_u16(car + 1440 /*Car.wheelPoly*/ + 1 * 2u) * 24u + 2 /*Poly24.flags*/);

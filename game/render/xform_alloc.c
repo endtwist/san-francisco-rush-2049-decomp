@@ -11,6 +11,7 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#include "records.h"
 
 u32 pp_xform_alloc(void);
 
@@ -24,9 +25,9 @@ u32 pp_xform_alloc(void)
                 pp_st_s32(0x80156BD0u, pp_ld_s32(0x80156BACu));
             }
         e = 0x8015F740u + (u32)pp_ld_s32(0x80156BACu) * 48u;
-        pp_st_f32(e + 36 /*.f24*/, 0.0f);
-        pp_st_f32(e + 40 /*.f28*/, 0.0f);
-        pp_st_f32(e + 44 /*.f2C*/, 0.0f);
+        STR(hud_options_x, e, pos_x, 0.0f);
+        STR(hud_options_x, e, pos_y, 0.0f);
+        STR(hud_options_x, e, pos_z, 0.0f);
         mat3_copy(0x8011418Cu, e);
         return e;
     }

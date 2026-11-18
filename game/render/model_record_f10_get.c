@@ -9,6 +9,7 @@
  */
 #include "pp_rt.h"
 #include "state.h"
+#include "records.h"
 
 f32 pp_model_record_f10_get(s32 arg0);
 
@@ -25,11 +26,11 @@ f32 pp_model_record_f10_get(s32 arg0)
             }
         e = 0x801161F4u + (u32)(idx * 8) * 1u;
         sub = arg0 & 1023;
-        if (sub >= pp_ld_s32(e + 4 /*.count*/))
+        if (sub >= LDR(results_menu_x, e, count))
             {
                 return 0.0f;
             }
-        return pp_ld_f32(pp_ld_u32(e + 0 /*.ptr*/) + (u32)(sub * 88) * 1u + 16 * 1u);
+        return pp_ld_f32(LDR(results_menu_x, e, ptr) + (u32)(sub * 88) * 1u + 16 * 1u);
     }
 }
 

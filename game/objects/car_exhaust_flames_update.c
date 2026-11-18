@@ -117,7 +117,7 @@ void pp_car_exhaust_flames_update(s16 idx, s32 hidden)
             else
                 {
                     st = 0x8014A250u + (u32)idx * 2056u;
-                    if (pp_ld_f32(st + 976 /*CarState.f3D0*/) < 0.1f)
+                    if (LDR(Car, st, throttle) < 0.1f)
                         {
                             if (pp_ld_f32(car + 884 /*Car.scale*/ + 0 * 4u) < 0.28f)
                                 {

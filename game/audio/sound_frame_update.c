@@ -21,6 +21,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_sound_frame_update(void);
 
@@ -56,7 +57,7 @@ void pp_sound_frame_update(void)
                             {
                                 pp_st_s32(effect + 28 * 1u, snd_priority_calc(effect));
                                 node = LD(snd_priority_tree.nodes) + (u32)pp_ld_s32(0x80143F58u + 4 /*Tree.count*/) * 12u;
-                                pp_st_u32(node + 8 /*TreeNode.object*/, effect);
+                                STR(heap_800992AC_960, node, sound, effect);
                                 tree_insert(0x80143F58u, 0x80143F58u + 8 /*Tree.root*/, node);
                             }
                         effect = next;
@@ -84,7 +85,7 @@ void pp_sound_frame_update(void)
                             ST(snd_stats.waiting_other_count, LD(snd_stats.waiting_other_count) + 1);
                         pp_st_s32(effect + 28 * 1u, snd_priority_calc(effect));
                         node = LD(snd_priority_tree.nodes) + (u32)pp_ld_s32(0x80143F58u + 4 /*Tree.count*/) * 12u;
-                        pp_st_u32(node + 8 /*TreeNode.object*/, effect);
+                        STR(heap_800992AC_960, node, sound, effect);
                         tree_insert(0x80143F58u, 0x80143F58u + 8 /*Tree.root*/, node);
                         effect = next;
                     }

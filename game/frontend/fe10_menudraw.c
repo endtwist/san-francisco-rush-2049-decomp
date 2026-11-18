@@ -16,6 +16,7 @@
 #include <string.h>
 #include "rom_calls.h"
 #include "state.h"
+#include "records.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -60,7 +61,7 @@ s32 fe_md_cheats_draw(u32 a0)
     s32 gh = text_glyph_height();
     s32 h = 0x12 - gh;
     u32 t = LD(g_lang_strs);
-    PRINT(x, h / 2 + 6, pp_ld_u32(t + 0xD8));
+    PRINT(x, h / 2 + 6, LDR(heap_80097798_12864, t, str_d8));
     COL(0xC);
     s32 y = 0x2F;
     for (s32 row = 0; row != 13; row++) {
@@ -131,7 +132,7 @@ s32 fe_md_mode_draw(u32 a0)
     } else {
         u32 lt = LD(menu_assets.header), ls = LD(menu_assets.strings);
         CV(0x800B4360u, "iiii", "text_sprintf", 4, A(fp + 0x5C), A(0x803B885Cu), A((u32)np),
-           A(pp_ld_u32(ls + 4 * (u32)pp_ld_u16(lt + 0x28))));
+           A(pp_ld_u32(ls + 4 * (u32)LDR(heap_80097798_12864, lt, str_idx_28))));
     }
     STY(0xA);
     y = (s16)(y + 2 * LINEH());
@@ -156,7 +157,7 @@ s32 fe_md_mode_draw(u32 a0)
             y = pp_ld_s16(fp + 0x5A);
         }
         u32 lt = LD(menu_assets.header), ls = LD(menu_assets.strings);
-        PRINT(x, y, pp_ld_u32(ls + 4 * (u32)pp_ld_u16(lt + 0x2C) + 4 * (u32)row));
+        PRINT(x, y, pp_ld_u32(ls + 4 * (u32)LDR(heap_80097798_12864, lt, str_idx_2c) + 4 * (u32)row));
         y = (s16)(y + LINEH());
     }
     MODE(0, 3);
@@ -313,7 +314,7 @@ void fe_md_panel(s32 p)
             xa4 = pp_f2i_s32((f32)pp_ld_s16(fp + 0x70) - q);
         }
         u32 lt = LD(menu_assets.header), ls = LD(menu_assets.strings);
-        u32 base = ls + 4 * (u32)pp_ld_u16(lt + 0x2A);
+        u32 base = ls + 4 * (u32)LDR(heap_80097798_12864, lt, str_idx_2a);
         if (row < 4) s3 = pp_ld_u32(base + 4 * (u32)row);
         else if (row < 0xB) s3 = pp_ld_u32(base + 0xC);
         else s3 = pp_ld_u32(base + 4 * (u32)row - 0x1C);
@@ -397,7 +398,7 @@ void fe_md_panel(s32 p)
                 if (pp_ld_f32(blk + 0x388) < f30) { shadow(fp); STY(1); }
                 else { shadow(fp); STY(0x16); }
                 u32 t = LD(g_lang_strs);
-                PRINT(xa4, ya8, pp_ld_u32(t + 0xCC));
+                PRINT(xa4, ya8, LDR(heap_80097798_12864, t, str_cc));
             }
         }
     }
@@ -499,9 +500,9 @@ void fe_md_name(void)
         pp_st_s16(fp + 0x3A, (s16)(ry - 4));
         STY(1);
         u32 t = LD(g_lang_strs);
-        s32 w = ALIGN(pp_ld_u32(t + 0x258), rx);
+        s32 w = ALIGN(LDR(heap_80097798_12864, t, str_258), rx);
         t = LD(g_lang_strs);
-        PRINT(w, ry, pp_ld_u32(t + 0x258));
+        PRINT(w, ry, LDR(heap_80097798_12864, t, str_258));
     }
     COL(0xC);
     n = LD(g_num_humans);
@@ -675,7 +676,7 @@ void fe_md_9088(s32 p)
                 STY(pp_ld_s8(0x803BADC8u + (u32)p) == 1 ? 0x16 : 1);
                 u32 lt = LD(menu_assets.header), ls = LD(menu_assets.strings);
                 s32 yy = (s16)y108;
-                PRINT(fpv, yy, pp_ld_u32(ls + 4 * (u32)pp_ld_u16(lt + 0x2A) + 4 * (u32)row));
+                PRINT(fpv, yy, pp_ld_u32(ls + 4 * (u32)LDR(heap_80097798_12864, lt, str_idx_2a) + 4 * (u32)row));
                 s7 = pp_ld_u32(0x8011EAD0u + 4 * (u32)(s32)pp_ld_s8(name));
                 PRINT(x38b, yy, s7);
             } else if (row == 2) {

@@ -19,6 +19,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 static void pp_voice_request_post(u32 node);
 void pp_voice_request_stop(s32 handle);
@@ -46,7 +47,7 @@ void pp_voice_request_post(u32 node)
                         cur = next;
                     }
                 pp_st_s8(entry + 0 /*Entry.flags*/ + 0 * 1u, 0);
-                pp_st_s32(entry + 8 /*Entry.handle*/, 0);
+                STR(heap_800A4CB8_384, entry, handle, 0);
                 list_insert_before(0x80146138u, node, LD(voice_req_free_list.head));
             }
         else
@@ -65,9 +66,9 @@ void pp_voice_request_stop(s32 handle)
                 if (handle == pp_ld_s32(LD(snd_voices.table) + (u32)offset * 1u + 8 * 1u))
                     {
                         node = LD(voice_req_free_list.tail);
-                        pp_st_u8(node + 9 /*Node.busy*/, 0);
+                        STR(heap_800A4CB8_1536, node, busy, 0);
                         list_remove(0x80146138u, node);
-                        pp_st_u8(node + 8 /*Node.kind*/, 2);
+                        STR(heap_800A4CB8_1536, node, kind, 2);
                         pp_st_u32(node + 12 /*Node.entry*/, LD(snd_voices.table) + (u32)offset * 1u);
                         pp_st_s8(pp_ld_u32(node + 12 /*Node.entry*/) + 0 /*Entry.flags*/ + 2 * 1u, 1);
                         pp_st_s32(pp_ld_u32(node + 12 /*Node.entry*/) + 8 /*Entry.handle*/, 0);

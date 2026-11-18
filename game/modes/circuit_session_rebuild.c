@@ -17,6 +17,7 @@
  */
 #include "pp_rt.h"
 #include "state.h"
+#include "records.h"
 
 static s32 pp_rand_r(u32 seed);
 static u16 pp_irand(u16 max);
@@ -56,15 +57,15 @@ void pp_circuit_session_rebuild(void)
         u32 info;
         v = pp_ld_u32(pp_ld_u32(pp_ld_u32(LD(players, pp_ld_u8(0x801543D4u), handle)) + 44 /*.s*/));
         info = v + 1780 /*.info*/;
-        ST(g_circuit.seed, pp_ld_u32(info + 12 /*.seed*/));
-        n = LD(circuit_mode, pp_ld_s8(info + 8 /*.mode*/), track_count);
+        ST(g_circuit.seed, LDR(ghost_49188, info, seed));
+        n = LD(circuit_mode, LDR(ghost_49188, info, mode), track_count);
         if (pp_ld_s8(0x80156994u) == 0 && n >= 5)
             n = 5;
-        if (pp_ld_s8(info + 8 /*.mode*/) == 3)
+        if (LDR(ghost_49188, info, mode) == 3)
             pp_st_s8(0x80154640u, (s8)(n * 4));
         else
             pp_st_s8(0x80154640u, (s8)(n * 2));
-        ST(g_circuit.race_index, (s8)(pp_ld_s8(info + 9 /*.lim*/) < pp_ld_s8(0x80154640u) - 1 ? (s32)pp_ld_s8(info + 9 /*.lim*/) : pp_ld_s8(0x80154640u) - 1));
+        ST(g_circuit.race_index, (s8)(LDR(ghost_49188, info, lim) < pp_ld_s8(0x80154640u) - 1 ? (s32)LDR(ghost_49188, info, lim) : pp_ld_s8(0x80154640u) - 1));
         for (i = 0; i < n; i++)
             pp_st_u8(0x80154FD0u + (u32)i * 1u, 0);
         cnt = 6 - LD(g_num_humans);
@@ -108,7 +109,7 @@ again:
             }
         for (i = 0; i <= LD(g_circuit.race_index); i++)
             {
-                if (pp_ld_s8(info + 8 /*.mode*/) == 3)
+                if (LDR(ghost_49188, info, mode) == 3)
                     {
                         ST(circuit_schedule, i, track, (u8)pp_irand((u16)(n - 1)));
                         ST(circuit_schedule, i, direction, (u8)(u16)(pp_rand_r(0x80154658u) & 1));
@@ -147,17 +148,17 @@ again:
                         ST(circuit_schedule, i, track, (u8)pp_rem_s32(i, n));
                         ST(circuit_schedule, i, direction, (u8)(i >= n));
                     }
-                r = pp_irand(LD(arr_80111794, pp_ld_s8(info + 8 /*.mode*/), lo));
+                r = pp_irand(LD(arr_80111794, LDR(ghost_49188, info, mode), lo));
                 pp_st_u8(0x801543D8u + (u32)i * 5u + 3 /*.d*/, (u8)(r < 4 ? 0 : (r < 7 ? 1 : (r < 9 ? 2 : 3))));
-                pp_st_u8(0x801543D8u + (u32)i * 5u + 4 /*.e*/, (u8)pp_irand(LD(arr_801117A4, pp_ld_s8(info + 8 /*.mode*/), lo)));
+                pp_st_u8(0x801543D8u + (u32)i * 5u + 4 /*.e*/, (u8)pp_irand(LD(arr_801117A4, LDR(ghost_49188, info, mode), lo)));
             }
         m = 6 - (LD(g_num_humans) == 1 ? 0 : 2);
         for (i = 0; i < m; i++)
             {
-                ST(gShadowTextureId, i, h2, (u16)(pp_ld_u8(info + 6 /*.flag6*/) ? (s32)pp_ld_u16(0x80155148u + LD(players, pp_ld_u8(0x801543D4u), port) * 12u + (u32)i * 2u) : 0));
-                for (j = 0; j < pp_ld_s8(info + 9 /*.lim*/); j++)
+                ST(gShadowTextureId, i, h2, (u16)(LDR(ghost_49188, info, flag6) ? (s32)pp_ld_u16(0x80155148u + LD(players, pp_ld_u8(0x801543D4u), port) * 12u + (u32)i * 2u) : 0));
+                for (j = 0; j < LDR(ghost_49188, info, lim); j++)
                     {
-                        if (pp_ld_u8(info + 6 /*.flag6*/) && j < pp_ld_u8(0x80155140u + LD(players, pp_ld_u8(0x801543D4u), port) * 1u))
+                        if (LDR(ghost_49188, info, flag6) && j < pp_ld_u8(0x80155140u + LD(players, pp_ld_u8(0x801543D4u), port) * 1u))
                             {
                                 pp_st_u8(0x80154450u + (u32)i * 76u + 4 /*.b4*/ + (u32)j * 1u, 6);
                                 pp_st_u8(0x80154450u + (u32)i * 76u + 28 /*.b28*/ + (u32)j * 1u, 0);

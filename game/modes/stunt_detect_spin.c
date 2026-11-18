@@ -13,6 +13,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 static void pp_stunt_award(s32 idx, s32 code, s32 hits);
 void pp_stunt_detect_spin(s32 idx);
@@ -202,11 +203,11 @@ void pp_stunt_detect_spin(s32 idx)
                         c = 0x80152818u + (u32)idx * 952u;
                         pp_st_f32(p + 28 /*Ply.a1C*/, pp_ld_f32(p + 28 /*Ply.a1C*/) + pp_ld_f32(c + 872 /*PCar.vx*/));
                         pp_st_f32(p + 32 /*Ply.a20*/, pp_ld_f32(p + 32 /*Ply.a20*/) + pp_ld_f32(c + 876 /*PCar.vy*/));
-                        pp_st_f32(p + 36 /*Ply.a24*/, pp_ld_f32(p + 36 /*Ply.a24*/) + pp_ld_f32(c + 880 /*PCar.vz*/));
+                        STR(StuntTrick, p, a24, LDR(StuntTrick, p, a24) + pp_ld_f32(c + 880 /*PCar.vz*/));
                     }
                 pp_st_f32(_fp + 0 + 0 * 4u, fabsf(pp_ld_f32(p + 28 /*Ply.a1C*/)));
                 pp_st_f32(_fp + 0 + 1 * 4u, fabsf(pp_ld_f32(p + 32 /*Ply.a20*/)));
-                pp_st_f32(_fp + 0 + 2 * 4u, fabsf(pp_ld_f32(p + 36 /*Ply.a24*/)));
+                pp_st_f32(_fp + 0 + 2 * 4u, fabsf(LDR(StuntTrick, p, a24)));
                 if (LD(stunt_spin.off_axis_limit) < pp_ld_f32(_fp + 0 + 0 * 4u) || LD(stunt_spin.off_axis_limit) < pp_ld_f32(_fp + 0 + 2 * 4u))
                     {
                         pp_st_s32(p + 0 /*Ply.flags*/, pp_ld_s32(p + 0 /*Ply.flags*/) & ~16);
@@ -217,7 +218,7 @@ void pp_stunt_detect_spin(s32 idx)
                         pp_st_s32(p + 0 /*Ply.flags*/, pp_ld_s32(p + 0 /*Ply.flags*/) & ~128);
                         pp_stunt_award(idx, 4, 0);
                         d = pp_ld_f32(p + 32 /*Ply.a20*/) > 0.0f ? LD(stunt_spin.turn_adjust_pos) : LD(stunt_spin.turn_adjust_neg);
-                        pp_st_f32(p + 36 /*Ply.a24*/, 0.0f);
+                        STR(StuntTrick, p, a24, 0.0f);
                         pp_st_f32(p + 28 /*Ply.a1C*/, 0.0f);
                         pp_st_f32(p + 32 /*Ply.a20*/, pp_ld_f32(p + 32 /*Ply.a20*/) + d);
                     }
@@ -229,7 +230,7 @@ void pp_stunt_detect_spin(s32 idx)
                     c = 0x80152818u + (u32)idx * 952u;
                     pp_st_f32(p + 28 /*Ply.a1C*/, pp_ld_f32(c + 872 /*PCar.vx*/));
                     pp_st_f32(p + 32 /*Ply.a20*/, pp_ld_f32(c + 876 /*PCar.vy*/));
-                    pp_st_f32(p + 36 /*Ply.a24*/, pp_ld_f32(c + 880 /*PCar.vz*/));
+                    STR(StuntTrick, p, a24, pp_ld_f32(c + 880 /*PCar.vz*/));
                 }
     }
 }

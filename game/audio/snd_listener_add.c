@@ -12,6 +12,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 u32 pp_snd_listener_add(u32 a, u32 b, u32 c, u32 d);
 
@@ -25,22 +26,22 @@ u32 pp_snd_listener_add(u32 a, u32 b, u32 c, u32 d)
         rom_osRecvMesg(0x80142728u, 0, 1);
         packet = LD(snd_listener_free_list.head);
         list_remove(0x80146170u, packet + 0 /*Packet.link*/);
-        pp_st_u8(packet + 8 /*Packet.type*/, 0);
+        STR(heap_800C84FC_320, packet, type, 0);
         result = packet;
-        pp_st_f32(packet + 12 /*Packet.a*/ + 0 /*Vec3.x*/, pp_ld_f32(a + 0 /*Vec3.x*/));
-        pp_st_f32(packet + 12 /*Packet.a*/ + 4 /*Vec3.y*/, pp_ld_f32(a + 4 /*Vec3.y*/));
-        pp_st_f32(packet + 12 /*Packet.a*/ + 8 /*Vec3.z*/, pp_ld_f32(a + 8 /*Vec3.z*/));
-        pp_st_f32(packet + 24 /*Packet.b*/ + 0 /*Vec3.x*/, pp_ld_f32(b + 0 /*Vec3.x*/));
-        pp_st_f32(packet + 24 /*Packet.b*/ + 4 /*Vec3.y*/, pp_ld_f32(b + 4 /*Vec3.y*/));
-        pp_st_f32(packet + 24 /*Packet.b*/ + 8 /*Vec3.z*/, pp_ld_f32(b + 8 /*Vec3.z*/));
-        pp_st_f32(packet + 36 /*Packet.c*/ + 0 /*Vec3.x*/, pp_ld_f32(c + 0 /*Vec3.x*/));
-        pp_st_f32(packet + 36 /*Packet.c*/ + 4 /*Vec3.y*/, pp_ld_f32(c + 4 /*Vec3.y*/));
-        pp_st_f32(packet + 36 /*Packet.c*/ + 8 /*Vec3.z*/, pp_ld_f32(c + 8 /*Vec3.z*/));
-        pp_st_f32(packet + 48 /*Packet.d*/ + 0 /*Vec3.x*/, pp_ld_f32(d + 0 /*Vec3.x*/));
-        pp_st_f32(packet + 48 /*Packet.d*/ + 4 /*Vec3.y*/, pp_ld_f32(d + 4 /*Vec3.y*/));
-        pp_st_f32(packet + 48 /*Packet.d*/ + 8 /*Vec3.z*/, pp_ld_f32(d + 8 /*Vec3.z*/));
+        STR(heap_800C84FC_320, packet, a_x, LDR(unk_801141B0, a, x));
+        STR(heap_800C84FC_320, packet, a_y, LDR(unk_801141B0, a, y));
+        STR(heap_800C84FC_320, packet, a_z, LDR(unk_801141B0, a, z));
+        pp_st_f32(packet + 24 /*Packet.b*/ + 0 /*Vec3.x*/, LDR(unk_801141B0, b, x));
+        STR(heap_800C84FC_320, packet, b_y, LDR(unk_801141B0, b, y));
+        STR(heap_800C84FC_320, packet, b_z, LDR(unk_801141B0, b, z));
+        STR(heap_800C84FC_320, packet, c_x, LDR(unk_801141A4, c, x));
+        STR(heap_800C84FC_320, packet, c_y, LDR(unk_801141A4, c, y));
+        STR(heap_800C84FC_320, packet, c_z, LDR(unk_801141A4, c, z));
+        STR(heap_800C84FC_320, packet, d_x, pp_ld_f32(d + 0 /*Vec3.x*/));
+        STR(heap_800C84FC_320, packet, d_y, pp_ld_f32(d + 4 /*Vec3.y*/));
+        STR(heap_800C84FC_320, packet, d_z, pp_ld_f32(d + 8 /*Vec3.z*/));
         list_insert_before(0x80146188u, packet + 0 /*Packet.link*/, LD(snd_listener_list.head));
-        pp_st_u8(packet + 9 /*Packet.ready*/, 1);
+        STR(heap_800C84FC_320, packet, ready, 1);
         rom_osSendMesg(0x80142728u, 0, 0);
         return result;
     }

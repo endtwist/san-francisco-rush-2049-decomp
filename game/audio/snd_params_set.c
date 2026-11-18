@@ -14,6 +14,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 static u32 pp_snd_handle_lookup(s32 h);
 static u32 pp_snd_cmd_alloc(void);
@@ -58,25 +59,25 @@ void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w)
         u32 e = pp_snd_handle_lookup(h);
         if (e != 0)
             {
-                if ((x != -2.0f && x != pp_ld_f32(e + 36 /*Entity.x*/)) || (y != -2.0f && y != pp_ld_f32(e + 40 /*Entity.y*/)) || (z != -2.0f && z != pp_ld_f32(e + 44 /*Entity.z*/)) || (w != -2.0f && w != pp_ld_f32(e + 48 /*Entity.w*/)))
+                if ((x != -2.0f && x != LDR(heap_800992AC_5440, e, pos_x)) || (y != -2.0f && y != LDR(heap_800992AC_5440, e, pos_y)) || (z != -2.0f && z != LDR(heap_800992AC_5440, e, pos_z)) || (w != -2.0f && w != LDR(heap_800992AC_5440, e, pos_w)))
                     {
                         m = pp_snd_cmd_alloc();
                         pp_st_s8(m + 2 /*Msg.type*/, 4);
                         pp_st_u32(m + 20 /*Msg.ent*/, e);
-                        pp_st_u8(e + 26 /*Entity.msgCount*/, (u8)(pp_ld_u8(e + 26 /*Entity.msgCount*/) + 1));
-                        if (x != -2.0f && x != pp_ld_f32(e + 36 /*Entity.x*/))
+                        STR(heap_800992AC_5440, e, msg_count, (u8)(LDR(heap_800992AC_5440, e, msg_count) + 1));
+                        if (x != -2.0f && x != LDR(heap_800992AC_5440, e, pos_x))
                             pp_st_f32(m + 4 /*Msg.payload*/ + 0 /*.value*/ + 0 /*.x*/, x);
                         else
                             pp_st_f32(m + 4 /*Msg.payload*/ + 0 /*.value*/ + 0 /*.x*/, -2.0f);
-                        if (y != -2.0f && y != pp_ld_f32(e + 40 /*Entity.y*/))
+                        if (y != -2.0f && y != LDR(heap_800992AC_5440, e, pos_y))
                             pp_st_f32(m + 4 /*Msg.payload*/ + 0 /*.value*/ + 4 /*.y*/, y);
                         else
                             pp_st_f32(m + 4 /*Msg.payload*/ + 0 /*.value*/ + 4 /*.y*/, -2.0f);
-                        if (z != -2.0f && z != pp_ld_f32(e + 44 /*Entity.z*/))
+                        if (z != -2.0f && z != LDR(heap_800992AC_5440, e, pos_z))
                             pp_st_f32(m + 4 /*Msg.payload*/ + 0 /*.value*/ + 8 /*.z*/, z);
                         else
                             pp_st_f32(m + 4 /*Msg.payload*/ + 0 /*.value*/ + 8 /*.z*/, -2.0f);
-                        if (w != -2.0f && w != pp_ld_f32(e + 48 /*Entity.w*/))
+                        if (w != -2.0f && w != LDR(heap_800992AC_5440, e, pos_w))
                             pp_st_f32(m + 4 /*Msg.payload*/ + 0 /*.value*/ + 12 /*.w*/, w);
                         else
                             pp_st_f32(m + 4 /*Msg.payload*/ + 0 /*.value*/ + 12 /*.w*/, -2.0f);

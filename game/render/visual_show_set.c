@@ -9,6 +9,7 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#include "records.h"
 
 s32 pp_visual_show_set(s32 flag, u32 obj);
 
@@ -17,11 +18,11 @@ s32 pp_visual_show_set(s32 flag, u32 obj)
     {
         if (flag)
             {
-                scene_node_show(pp_ld_s16(obj + 6 /*.model*/), 0, 15);
+                scene_node_show(LDR(CarData_x, obj, object), 0, 15);
             }
         else
             {
-                scene_node_hide(pp_ld_s16(obj + 6 /*.model*/), 1, 15);
+                scene_node_hide(LDR(CarData_x, obj, object), 1, 15);
             }
         return flag;
     }

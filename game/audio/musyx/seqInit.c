@@ -13,6 +13,7 @@
  */
 #include "pp_rt.h"
 #include "state.h"
+#include "records.h"
 
 static void pp_seq_note_pool_init(void);
 static void pp_seq_id_counter_reset(void);
@@ -30,11 +31,11 @@ static void pp_seq_note_pool_init(void)
                 ST(arr_800426B0, i, previous, previous);
                 if (previous != 0)
                     {
-                        pp_st_u32(previous + 0 /*SequenceNode.next*/, 0x800426B0u + (u32)i * 24u);
+                        STR(unk_80042A40, previous, next, 0x800426B0u + (u32)i * 24u);
                     }
                 previous = 0x800426B0u + (u32)i * 24u;
             }
-        pp_st_u32(previous + 0 /*SequenceNode.next*/, 0);
+        STR(unk_80042A40, previous, next, 0);
     }
 }
 

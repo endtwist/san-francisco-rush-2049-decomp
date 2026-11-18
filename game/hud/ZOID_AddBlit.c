@@ -9,6 +9,7 @@
  * ROM: 0x800A79F4 (240 bytes)
  */
 #include "pp_rt.h"
+#include "records.h"
 
 s32 pp_ZOID_AddBlit(s16 arg0, u32 arg1, u32 arg2, s16 arg3, s32 arg4, s32 arg5, s32 arg6);
 
@@ -54,21 +55,21 @@ loop_2:
             {
                 pp_st_s32(0x8013C234u, var_v0);
             }
-        pp_st_u32(temp_a0 + 4 /*PadConfig_s.unk4*/, arg1);
-        pp_st_u32(temp_a0 + 0 /*PadConfig_s.unk0*/, arg2);
+        STR(battle_rules_x, temp_a0, tex, arg1);
+        STR(battle_rules_x, temp_a0, pal, arg2);
         pp_st_s16(temp_a0 + 8 /*PadConfig_s.unk8*/, arg0);
-        pp_st_s16(temp_a0 + 10 /*PadConfig_s.unkA*/, arg3);
+        STR(battle_rules_x, temp_a0, x, arg3);
         pp_st_s16(temp_a0 + 14 /*PadConfig_s.unkE*/, 0);
-        pp_st_u8(temp_a0 + 20 /*PadConfig_s.unk14*/, 255);
-        pp_st_s16(temp_a0 + 24 /*PadConfig_s.unk18*/, 0);
-        pp_st_s16(temp_a0 + 26 /*PadConfig_s.unk1A*/, 0);
-        pp_st_s16(temp_a0 + 28 /*PadConfig_s.unk1C*/, (s16)(arg6 - 1));
-        pp_st_s16(temp_a0 + 30 /*PadConfig_s.unk1E*/, (s16)(arg5 - 1));
+        STR(battle_rules_x, temp_a0, color, 255);
+        STR(battle_rules_x, temp_a0, t0, 0);
+        STR(battle_rules_x, temp_a0, s0, 0);
+        STR(battle_rules_x, temp_a0, t1, (s16)(arg6 - 1));
+        STR(battle_rules_x, temp_a0, s1, (s16)(arg5 - 1));
         pp_st_u8(temp_a0 + 22 /*PadConfig_s.unk16*/, 0);
         pp_st_u8(temp_a0 + 21 /*PadConfig_s.unk15*/, 0);
-        pp_st_s16(temp_a0 + 16 /*PadConfig_s.unk10*/, (s16)arg5);
-        pp_st_s16(temp_a0 + 18 /*PadConfig_s.unk12*/, new_var);
-        pp_st_s16(temp_a0 + 12 /*PadConfig_s.unkC*/, (s16)arg4);
+        STR(battle_rules_x, temp_a0, w, (s16)arg5);
+        STR(battle_rules_x, temp_a0, h, new_var);
+        STR(battle_rules_x, temp_a0, y, (s16)arg4);
         return var_v1;
     }
 }

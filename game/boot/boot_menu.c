@@ -25,6 +25,7 @@
 #include "boot.h"
 #include "rom_calls.h"
 #include "state.h"
+#include "records.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -318,7 +319,7 @@ static void menu_pos(u32 fp, u32 node)
 static u32 row_label(s32 i)
 {
     u32 def = LD(menu_assets.header), tab = LD(menu_assets.strings);
-    return pp_ld_u32(tab + (u32)pp_ld_u16(def + 0x28) * 4 + (u32)i * 4);
+    return pp_ld_u32(tab + (u32)LDR(heap_80097798_12864, def, str_idx_28) * 4 + (u32)i * 4);
 }
 
 /* 0x803ADDA8 (the 3D main menu's text layer, called by 0x803AE1C0 when the

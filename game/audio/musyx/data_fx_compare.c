@@ -7,13 +7,14 @@
  * ROM: 0x80017018 (40 bytes)
  */
 #include "pp_rt.h"
+#include "records.h"
 
 s32 pp_data_fx_compare(u32 left, u32 right);
 
 s32 pp_data_fx_compare(u32 left, u32 right)
 {
     {
-        return pp_ld_u16(left + 0 /*PackedLeadingKey.key*/) - pp_ld_u16(right + 0 /*PackedLeadingKey.key*/);
+        return LDR(unk_800426A0, left, key) - pp_ld_u16(right + 0 /*PackedLeadingKey.key*/);
     }
 }
 

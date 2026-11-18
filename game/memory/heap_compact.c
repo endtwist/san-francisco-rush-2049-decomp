@@ -17,6 +17,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 static u32 pp_heap_resolve_arg_compact(u32 heap);
 void pp_heap_compact(u32 hint);
@@ -103,24 +104,24 @@ void pp_heap_compact(u32 hint)
                                     {
                                         tail = cursor + size * 1u + 32 * 1u;
                                         if (adjacent)
-                                            pp_st_u32(tail + 4 /*Block.next*/, after);
+                                            STR(heap_800CA3B4_89056, tail, next, after);
                                         else
-                                            pp_st_u32(tail + 4 /*Block.next*/, pp_ld_u32(cursor + 4 /*Block.next*/));
-                                        if (pp_ld_u32(tail + 4 /*Block.next*/) != 0)
-                                            pp_st_u32(pp_ld_u32(tail + 4 /*Block.next*/) + 8 /*Block.prev*/, tail);
+                                            STR(heap_800CA3B4_89056, tail, next, pp_ld_u32(cursor + 4 /*Block.next*/));
+                                        if (LDR(heap_800CA3B4_89056, tail, next) != 0)
+                                            pp_st_u32(LDR(heap_800CA3B4_89056, tail, next) + 8 /*Block.prev*/, tail);
                                         else
                                             pp_st_u32(heap + 12 /*Heap.last*/, tail);
-                                        pp_st_u32(tail + 8 /*Block.prev*/, cursor);
+                                        STR(heap_800CA3B4_89056, tail, prev, cursor);
                                         if (adjacent)
                                             difference = 0;
                                         else
                                             difference = size + 32;
-                                        pp_st_u32(tail + 12 /*Block.size*/, pp_ld_u32(cursor + 12 /*Block.size*/) - difference);
-                                        pp_st_u32(tail + 16 /*Block.ref*/, 0);
-                                        pp_st_s8(tail + 20 /*Block.used*/, (s8)adjacent);
-                                        pp_st_s8(tail + 21 /*Block.tag*/, 0);
-                                        pp_st_u8(tail + 22 /*Block.lock*/, 0);
-                                        pp_st_u32(tail + 0 /*Block.magic*/, 4275878552u);
+                                        STR(heap_800CA3B4_89056, tail, size, pp_ld_u32(cursor + 12 /*Block.size*/) - difference);
+                                        STR(heap_800CA3B4_89056, tail, ref, 0);
+                                        STR(heap_800CA3B4_89056, tail, used, (s8)adjacent);
+                                        STR(heap_800CA3B4_89056, tail, tag, 0);
+                                        STR(heap_800CA3B4_89056, tail, lock, 0);
+                                        STR(heap_800CA3B4_89056, tail, magic, 4275878552u);
                                         pp_st_u32(cursor + 4 /*Block.next*/, tail);
                                         pp_st_u32(cursor + 12 /*Block.size*/, size);
                                         if (adjacent)
@@ -131,7 +132,7 @@ void pp_heap_compact(u32 hint)
                                 if (pp_ld_u32(after + 0 /*Block.magic*/) != 4275878552u)
                                     {
                                         if (pp_ld_u32(block + 0 /*Block.magic*/) != 4275878552u)
-                                            after = pp_ld_u32(previous + 4 /*Block.next*/);
+                                            after = LDR(heap_800CA3B4_89056, previous, next);
                                         else
                                             after = pp_ld_u32(block + 4 /*Block.next*/);
                                     }

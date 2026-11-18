@@ -9,6 +9,7 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_gfx_frame_begin(void);
 
@@ -19,7 +20,7 @@ void pp_gfx_frame_begin(void)
         u32 color;
         s32 layout;
         frame = 0x80156BE0u + (u32)pp_ld_s8(0x8015F72Du) * 128u;
-        pp_st_u32(0x8015B250u, pp_ld_u32(frame + 88 /*Frame128.commands*/));
+        pp_st_u32(0x8015B250u, LDR(StuntTrick_56, frame, commands));
         pp_st_u32(0x8015B260u, pp_ld_u32(0x8015B250u) + 1728 * 1u);
         pp_st_u32(0x801497C8u, pp_ld_u32(0x8015B250u) + 40128 * 1u);
         do
@@ -104,7 +105,7 @@ void pp_gfx_frame_begin(void)
             {
                 u32 command = ({ u32 _t12 = 0x801497C8u; u32 _o = pp_ld_u32(_t12); u32 _n = _o + 8; pp_st_u32(_t12, _n); _o; });
                 pp_st_u32(command + 0 /*Gfx.w0*/, 4279238656u | (u32)((pp_ld_s32(0x8002AFC0u) - 1) & 4095));
-                pp_st_u32(command + 4 /*Gfx.w1*/, rom_osVirtualToPhysical(pp_ld_u32(frame + 124 /*Frame128.colorBuffer*/)));
+                pp_st_u32(command + 4 /*Gfx.w1*/, rom_osVirtualToPhysical(LDR(StuntTrick_56, frame, colorbuffer)));
             }
         while (0);
         do

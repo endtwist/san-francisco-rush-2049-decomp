@@ -15,6 +15,7 @@
  */
 #include "pp_rt.h"
 #include "state.h"
+#include "records.h"
 
 void pp_poly_record_set(u32 record, s32 count, u32 positions, u16 parameter, u32 color, u16 flags, s32 indexed);
 
@@ -25,19 +26,19 @@ void pp_poly_record_set(u32 record, s32 count, u32 positions, u16 parameter, u32
         s32 i;
         s32 corner;
         if (!count)
-            count = pp_ld_s16(record + 0 /*Record88.count*/);
+            count = LDR(hud_options_x, record, count);
         else
-            pp_st_s16(record + 0 /*Record88.count*/, (s16)count);
+            STR(hud_options_x, record, count, (s16)count);
         if (flags)
             pp_st_u16(record + 2 /*Record88.flags*/, flags);
         if (indexed)
             {
-                pp_st_u16(record + 4 /*Record88.parameter*/, parameter);
+                STR(hud_options_x, record, parameter, parameter);
                 pp_st_u16(record + 2 /*Record88.flags*/, (u16)(pp_ld_u16(record + 2 /*Record88.flags*/) | 1024));
             }
         if (pp_ld_u16(record + 2 /*Record88.flags*/) & 1024)
             {
-                texture = LD(arr_80151AE8, pp_ld_u16(record + 4 /*Record88.parameter*/) >> 10, first) + (u32)(pp_ld_u16(record + 4 /*Record88.parameter*/) & 1023) * 36u;
+                texture = LD(arr_80151AE8, LDR(hud_options_x, record, parameter) >> 10, first) + (u32)(LDR(hud_options_x, record, parameter) & 1023) * 36u;
             }
         else
             texture = 0;

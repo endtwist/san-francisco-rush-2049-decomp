@@ -13,6 +13,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 static u32 pp_snd_handle_lookup(s32 h);
 static void pp_voice_slot_hook_noop(u32 c);
@@ -55,14 +56,14 @@ void pp_voice_position_set(s32 h, u32 p, s32 unused, f32 a, f32 b)
         e = pp_snd_handle_lookup(h);
         if (e != 0)
             {
-                c = pp_ld_u32(e + 64 /*Entity.cam*/);
+                c = LDR(heap_800992AC_5440, e, camera);
                 pp_voice_slot_hook_noop(c);
-                pp_st_f32(c + 12 /*CamSlot.x*/, pp_ld_f32(p + 0 * 4u));
-                pp_st_f32(c + 16 /*CamSlot.y*/, pp_ld_f32(p + 1 * 4u));
-                pp_st_f32(c + 20 /*CamSlot.z*/, pp_ld_f32(p + 2 * 4u));
+                STR(heap_800C84FC_2816, c, x_c, pp_ld_f32(p + 0 * 4u));
+                STR(heap_800C84FC_2816, c, y_10, pp_ld_f32(p + 1 * 4u));
+                STR(heap_800C84FC_2816, c, z, pp_ld_f32(p + 2 * 4u));
                 if (a < 0.0f)
                     {
-                        pp_st_f32(c + 28 /*CamSlot.blend*/, 0.0f);
+                        STR(heap_800C84FC_2816, c, x_1c, 0.0f);
                     }
                 else
                     {
@@ -70,9 +71,9 @@ void pp_voice_position_set(s32 h, u32 p, s32 unused, f32 a, f32 b)
                             value = 1.0f;
                         else
                             value = a;
-                        pp_st_f32(c + 28 /*CamSlot.blend*/, value);
+                        STR(heap_800C84FC_2816, c, x_1c, value);
                     }
-                pp_st_f32(c + 36 /*CamSlot.extra*/, b);
+                STR(heap_800C84FC_2816, c, f36, b);
             }
         rom_osSendMesg(0x80142728u, 0, 0);
     }

@@ -44,7 +44,7 @@ s32 pp_AnimateDot(u32 blt)
         s32 map_height;
         s32 xo;
         s32 yo;
-        id = pp_ld_u32(blt + 44 /*Blit.AnimID*/);
+        id = LDR(rec13, blt, anim_id);
         slot = pp_ld_s8(0x80142DB4u + (id & 15) * 1u);
         if (pp_Hidden(blt, LD(g_nplayers) >= 5 || slot == -1 || !pp_ld_s8(0x80156BDCu)))
             return 1;
@@ -52,7 +52,7 @@ s32 pp_AnimateDot(u32 blt)
         car = 0x80152818u + (u32)slot * 952u;
         world_width = LD(map_max) - LD(map_min);
         world_height = pp_ld_s16(0x801407B4u + 4 /*WorldPoint.z*/) - pp_ld_s16(0x801407D4u + 4 /*WorldPoint.z*/);
-        size = pp_ld_s16(blt + 22 /*Blit.Height*/);
+        size = LDR(rec13, blt, height);
         if (world_height < world_width)
             {
                 map_width = pp_ld_s32(0x801161C4u) - 8;
@@ -65,8 +65,8 @@ s32 pp_AnimateDot(u32 blt)
             }
         xo = pp_div_s32(pp_ld_s32(0x801161C4u) - map_width - 8, 2) + 4;
         yo = pp_div_s32(pp_ld_s32(0x801161C4u) - map_height - 8, 2) + 4;
-        pp_st_s16(blt + 14 /*Blit.X*/, (s16)(pp_ld_s32(0x801160A8u + (u32)(LD(g_nplayers) - 1) * 8u + 0 /*MapOrigin.x*/) + xo - pp_div_s32(size + pp_ld_s32(0x801161C4u), 2)));
-        pp_st_s16(blt + 16 /*Blit.Y*/, (s16)(pp_ld_s32(0x801160A8u + (u32)(LD(g_nplayers) - 1) * 8u + 4 /*MapOrigin.y*/) + yo - pp_div_s32(size + pp_ld_s32(0x801161C4u), 2)));
+        STR(rec13, blt, x, (s16)(pp_ld_s32(0x801160A8u + (u32)(LD(g_nplayers) - 1) * 8u + 0 /*MapOrigin.x*/) + xo - pp_div_s32(size + pp_ld_s32(0x801161C4u), 2)));
+        STR(rec13, blt, y, (s16)(pp_ld_s32(0x801160A8u + (u32)(LD(g_nplayers) - 1) * 8u + 4 /*MapOrigin.y*/) + yo - pp_div_s32(size + pp_ld_s32(0x801161C4u), 2)));
         if (LD(mirror_b))
             {
                 ({ u32 _t1 = blt + 14 /*Blit.X*/; STR(rec13_14, _t1, x, pp_cv_s16((f32)LDR(rec13_14, _t1, x) + ((pp_ld_f32(car + 8 /*Car.position*/ + 0 * 4u) - (f32)(s32)LD(map_min)) * (f32)map_width) / (f32)world_width)); });
@@ -76,7 +76,7 @@ s32 pp_AnimateDot(u32 blt)
                 ({ u32 _t2 = blt + 14 /*Blit.X*/; STR(rec13_14, _t2, x, pp_cv_s16((f32)LDR(rec13_14, _t2, x) + ((f32)(map_width - 1) - ((pp_ld_f32(car + 8 /*Car.position*/ + 0 * 4u) - (f32)(s32)LD(map_min)) * (f32)map_width) / (f32)world_width))); });
             }
         ({ u32 _t3 = blt + 16 /*Blit.Y*/; STR(rec13_16, _t3, y, pp_cv_s16((f32)LDR(rec13_16, _t3, y) + ((pp_ld_f32(car + 8 /*Car.position*/ + 2 * 4u) - (f32)(s32)pp_ld_s16(0x801407D4u + 4 /*WorldPoint.z*/)) * (f32)map_height) / (f32)world_height)); });
-        ({ u32 _t4 = 0x80140BF0u + pp_ld_u16(blt + 52 /*Blit.render_slot*/) * 32u + 21 /*RenderRec.flags*/; pp_st_u8(_t4, (u8)(pp_ld_u8(_t4) | 1)); });
+        ({ u32 _t4 = 0x80140BF0u + LDR(rec13, blt, render_slot) * 32u + 21 /*RenderRec.flags*/; pp_st_u8(_t4, (u8)(pp_ld_u8(_t4) | 1)); });
         if (size)
             {
             }
@@ -85,7 +85,7 @@ s32 pp_AnimateDot(u32 blt)
             flash = 0;
         if (slot < pp_ld_s16(0x801543CAu))
             {
-                pp_st_u8(blt + 24 /*Blit.Alpha*/, (u8)((pp_ld_u32(0x8002E8E8u + 636 /*Clock.tick*/) & 8) && flash ? 64 : 255));
+                STR(rec13, blt, alpha, (u8)((pp_ld_u32(0x8002E8E8u + 636 /*Clock.tick*/) & 8) && flash ? 64 : 255));
                 if (pp_ld_s8(m + 1996 /*Model.mode*/) == 2)
                     stat_race_update(blt, (s32)slot, (s32)size, (s32)size);
                 else

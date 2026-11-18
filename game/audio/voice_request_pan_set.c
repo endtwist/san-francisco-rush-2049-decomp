@@ -33,9 +33,9 @@ void pp_voice_request_pan_set(s32 handle, u32 value_bits)
         return;
     }
     node = LD(voice_req_free_list.tail);
-    pp_st_u8(node + 9, 0);
+    STR(heap_800A4CB8_1536, node, busy, 0);
     list_remove(0x80146138u, node);
-    pp_st_u8(node + 8, 3);
+    STR(heap_800A4CB8_1536, node, kind, 3);
     pp_st_u32(node + 0x10, 0xC0000000u);                       /* -2.0f */
     pp_st_u32(node + 0xC, idx + LD(snd_voices.table));
     pp_st_u32(node + 0x18, 0xC0000000u);

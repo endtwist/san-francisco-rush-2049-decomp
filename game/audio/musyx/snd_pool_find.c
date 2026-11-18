@@ -8,6 +8,7 @@
  * ROM: 0x80014E1C (72 bytes)
  */
 #include "pp_rt.h"
+#include "records.h"
 
 u32 pp_snd_pool_find(u16 id, u32 entry);
 
@@ -17,7 +18,7 @@ u32 pp_snd_pool_find(u16 id, u32 entry)
         u32 offset;
         while ((offset = pp_ld_u32(entry + 0 /*RelativeEntry.next_offset*/)) != 4294967295u)
             {
-                if (pp_ld_u16(entry + 4 /*RelativeEntry.id*/) == id)
+                if (LDR(heap_80097798_12544, entry, id) == id)
                     {
                         return entry;
                     }

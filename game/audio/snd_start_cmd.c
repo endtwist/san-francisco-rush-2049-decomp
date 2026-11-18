@@ -14,6 +14,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 static u32 pp_snd_node_alloc(void);
 u32 pp_snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32 z);
@@ -29,20 +30,20 @@ u32 pp_snd_node_alloc(void)
         if (node == 0)
             {
             }
-        pp_st_u32(node + 12 /*Node68.tag*/, (LD(snd_handle.source_serial) << (pp_ld_u32(0x801460F8u) & 31)) | (pp_ld_u32(node + 12 /*Node68.tag*/) & pp_ld_u32(0x80146104u)));
+        STR(heap_800992AC_5440, node, tag, (LD(snd_handle.source_serial) << (pp_ld_u32(0x801460F8u) & 31)) | (LDR(heap_800992AC_5440, node, tag) & pp_ld_u32(0x80146104u)));
         if (LD(snd_handle.source_serial) >= (~pp_ld_u32(0x80146104u) >> ((pp_ld_u32(0x801460F8u) + 1) & 31)))
             ST(snd_handle.source_serial, 1);
         else
             ({ u32 _t1 = 0x80110254u; u32 _o = pp_ld_u32(_t1); u32 _n = _o + 1; pp_st_u32(_t1, _n); _o; });
-        pp_st_u32(node + 64 /*Node68.p64*/, 0);
-        pp_st_f32(node + 36 /*Node68.f36*/, 0.0f);
-        pp_st_f32(node + 40 /*Node68.f40*/, 0.0f);
-        pp_st_f32(node + 44 /*Node68.f44*/, 0.0f);
-        pp_st_f32(node + 32 /*Node68.f32*/, -1.0f);
-        pp_st_f32(node + 48 /*Node68.f48*/, 1.0f);
+        STR(heap_800992AC_5440, node, camera, 0);
+        STR(heap_800992AC_5440, node, pos_x, 0.0f);
+        STR(heap_800992AC_5440, node, pos_y, 0.0f);
+        STR(heap_800992AC_5440, node, pos_z, 0.0f);
+        STR(heap_800992AC_5440, node, start, -1.0f);
+        STR(heap_800992AC_5440, node, pos_w, 1.0f);
         pp_list_remove(0x80143FF8u, node);
         pp_list_insert_before(0x80144C50u, node, LD(list2));
-        pp_st_u32(node + 8 /*Node68.list*/, 0x80144C50u);
+        STR(heap_800992AC_5440, node, owner_list, 0x80144C50u);
         return node;
     }
 }
@@ -100,29 +101,29 @@ void pp_list_remove(u32 list, u32 object)
             node = object;
         if (pp_ld_u8(list + 1 /*List.doubly*/))
             {
-                if (pp_ld_u32(node + 0 /*Link.next*/))
+                if (LDR(heap_800992AC_5440, node, next_node))
                     {
                         if (pp_ld_u8(list + 0 /*List.indirect*/))
-                            pp_st_u32(pp_ld_u32(pp_ld_u32(node + 0 /*Link.next*/) + 0 /*Link.next*/) + 4 /*Link.prev*/, pp_ld_u32(node + 4 /*Link.prev*/));
+                            pp_st_u32(pp_ld_u32(LDR(heap_800992AC_5440, node, next_node) + 0 /*Link.next*/) + 4 /*Link.prev*/, LDR(heap_800992AC_5440, node, prev_node));
                         else
-                            pp_st_u32(pp_ld_u32(node + 0 /*Link.next*/) + 4 /*Link.prev*/, pp_ld_u32(node + 4 /*Link.prev*/));
+                            pp_st_u32(LDR(heap_800992AC_5440, node, next_node) + 4 /*Link.prev*/, LDR(heap_800992AC_5440, node, prev_node));
                     }
                 else
-                    pp_st_u32(list + 12 /*List.tail*/, pp_ld_u32(node + 4 /*Link.prev*/));
-                if (pp_ld_u32(node + 4 /*Link.prev*/))
+                    pp_st_u32(list + 12 /*List.tail*/, LDR(heap_800992AC_5440, node, prev_node));
+                if (LDR(heap_800992AC_5440, node, prev_node))
                     {
                         if (pp_ld_u8(list + 0 /*List.indirect*/))
-                            pp_st_u32(pp_ld_u32(pp_ld_u32(node + 4 /*Link.prev*/) + 0 /*Link.next*/) + 0 /*Link.next*/, pp_ld_u32(node + 0 /*Link.next*/));
+                            pp_st_u32(pp_ld_u32(LDR(heap_800992AC_5440, node, prev_node) + 0 /*Link.next*/) + 0 /*Link.next*/, LDR(heap_800992AC_5440, node, next_node));
                         else
-                            pp_st_u32(pp_ld_u32(node + 4 /*Link.prev*/) + 0 /*Link.next*/, pp_ld_u32(node + 0 /*Link.next*/));
+                            pp_st_u32(LDR(heap_800992AC_5440, node, prev_node) + 0 /*Link.next*/, LDR(heap_800992AC_5440, node, next_node));
                     }
                 else
-                    pp_st_u32(list + 8 /*List.head*/, pp_ld_u32(node + 0 /*Link.next*/));
+                    pp_st_u32(list + 8 /*List.head*/, LDR(heap_800992AC_5440, node, next_node));
             }
         else
             if (object == pp_ld_u32(list + 8 /*List.head*/))
                 {
-                    pp_st_u32(list + 8 /*List.head*/, pp_ld_u32(node + 0 /*Link.next*/));
+                    pp_st_u32(list + 8 /*List.head*/, LDR(heap_800992AC_5440, node, next_node));
                     if (pp_ld_u32(list + 8 /*List.head*/) == 0)
                         pp_st_u32(list + 12 /*List.tail*/, 0);
                 }
@@ -136,8 +137,8 @@ void pp_list_remove(u32 list, u32 object)
                                 next = pp_ld_u32(header + 0 /*Link.next*/);
                                 if (object == next)
                                     {
-                                        pp_st_u32(header + 0 /*Link.next*/, pp_ld_u32(node + 0 /*Link.next*/));
-                                        if (pp_ld_u32(node + 0 /*Link.next*/) == 0)
+                                        pp_st_u32(header + 0 /*Link.next*/, LDR(heap_800992AC_5440, node, next_node));
+                                        if (LDR(heap_800992AC_5440, node, next_node) == 0)
                                             pp_st_u32(list + 12 /*List.tail*/, current);
                                         break;
                                     }
@@ -152,8 +153,8 @@ void pp_list_remove(u32 list, u32 object)
                                 header = pp_ld_u32(current + 0 /*Link.next*/);
                                 if (object == header)
                                     {
-                                        pp_st_u32(current + 0 /*Link.next*/, pp_ld_u32(node + 0 /*Link.next*/));
-                                        if (pp_ld_u32(node + 0 /*Link.next*/) == 0)
+                                        pp_st_u32(current + 0 /*Link.next*/, LDR(heap_800992AC_5440, node, next_node));
+                                        if (LDR(heap_800992AC_5440, node, next_node) == 0)
                                             pp_st_u32(list + 12 /*List.tail*/, current);
                                         break;
                                     }
@@ -193,17 +194,17 @@ void pp_list_insert_before(u32 list, u32 object, u32 before)
             {
                 if (pp_ld_u8(list + 1 /*List.doubly*/))
                     {
-                        if (pp_ld_u32(at + 4 /*Link.prev*/))
+                        if (LDR(heap_800992AC_5440, at, prev_node))
                             {
                                 if (pp_ld_u8(list + 0 /*List.indirect*/))
-                                    pp_st_u32(pp_ld_u32(pp_ld_u32(at + 4 /*Link.prev*/) + 0 /*Link.next*/) + 0 /*Link.next*/, object);
+                                    pp_st_u32(pp_ld_u32(LDR(heap_800992AC_5440, at, prev_node) + 0 /*Link.next*/) + 0 /*Link.next*/, object);
                                 else
-                                    pp_st_u32(pp_ld_u32(at + 4 /*Link.prev*/) + 0 /*Link.next*/, object);
+                                    pp_st_u32(LDR(heap_800992AC_5440, at, prev_node) + 0 /*Link.next*/, object);
                             }
                         else
                             pp_st_u32(list + 8 /*List.head*/, object);
-                        pp_st_u32(node + 4 /*Link.prev*/, pp_ld_u32(at + 4 /*Link.prev*/));
-                        pp_st_u32(at + 4 /*Link.prev*/, object);
+                        pp_st_u32(node + 4 /*Link.prev*/, LDR(heap_800992AC_5440, at, prev_node));
+                        STR(heap_800992AC_5440, at, prev_node, object);
                     }
                 else
                     if (before == pp_ld_u32(list + 8 /*List.head*/))

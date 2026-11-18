@@ -16,6 +16,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_car_part_texture_set(s16 part, s16 car, s16 tex);
 
@@ -53,8 +54,8 @@ void pp_car_part_texture_set(s16 part, s16 car, s16 tex)
             {
                 t = MBOX_FindTexture_Err(pp_ld_u32(0x8011B438u + (u32)tex * 4u), _fp + 0, 0, (s8)(LD(g_lang) - 1), 1);
                 p = 0x80139320u + (u32)(car * 13 + part) * 64u;
-                scene_node_tex_set((s16)pp_ld_s32(p + 20 /*.model*/), t, -1);
-                scene_node_show(pp_ld_s32(p + 20 /*.model*/), 0, (s32)mask);
+                scene_node_tex_set((s16)LDR(ghost_44200, p, model), t, -1);
+                scene_node_show(LDR(ghost_44200, p, model), 0, (s32)mask);
             }
     }
 }

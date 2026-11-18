@@ -20,6 +20,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 static void pp_resource_set_object(s16 index, s16 object);
 static void pp_resource_set_color(s16 index, u32 color);
@@ -62,7 +63,7 @@ void pp_coin_object_update(u32 node, s16 update)
             return;
         entity = pp_ld_u32(node + 12 /*Node.entity*/);
         coin = pp_ld_u32(entity + 108 /*Entity.coin*/);
-        if (pp_ld_u8(entity + 4 /*Entity.flags*/) & 128)
+        if (LDR(Car_x, entity, node_flags) & 128)
             {
                 scene_node_free(pp_ld_s16(coin + 2 /*EntityHdr.handle*/), 0, 0);
                 scene_node_free(pp_ld_s16(entity + 12 /*Entity.id*/ + 0 /*Id.part*/ + 2 /*.index*/), 0, 0);
@@ -70,11 +71,11 @@ void pp_coin_object_update(u32 node, s16 update)
                 effect_node_free(node, 1);
                 return;
             }
-        if (!(pp_ld_u8(entity + 4 /*Entity.flags*/) & 1))
+        if (!(LDR(Car_x, entity, node_flags) & 1))
             {
                 pp_st_u32(_fp + 12 + 0 * 4u, pp_ld_u32(0x80118E14u));
                 pp_st_u32(_fp + 16 + 0 * 4u, pp_ld_u32(0x80118E18u));
-                if (pp_ld_u8(entity + 4 /*Entity.flags*/) & 64)
+                if (LDR(Car_x, entity, node_flags) & 64)
                     {
                         number = LD(g_coins.next_number_special) + 8;
                         pp_st_s16(coin + 74 /*Coin.number*/, (s16)number);
@@ -94,7 +95,7 @@ void pp_coin_object_update(u32 node, s16 update)
                 pp_st_f32(coin + 40 /*Coin.position*/ + 0 * 4u, pp_ld_f32(entity + 56 /*Entity.position*/ + 0 * 4u));
                 pp_st_f32(coin + 40 /*Coin.position*/ + 1 * 4u, pp_ld_f32(entity + 56 /*Entity.position*/ + 1 * 4u));
                 pp_st_f32(coin + 40 /*Coin.position*/ + 2 * 4u, pp_ld_f32(entity + 56 /*Entity.position*/ + 2 * 4u));
-                if (pp_ld_u8(entity + 4 /*Entity.flags*/) & 64)
+                if (LDR(Car_x, entity, node_flags) & 64)
                     {
                         pp_st_s32(coin + 0 /*Coin.model*/, scene_node_create(res_record_find_by_name(0x80121DBCu, 0, (s8)(LD(g_lang) - 1), 1), coin + 4 /*Coin.matrix*/, (s16)-1, 262144));
                         pp_resource_set_color(pp_ld_s16(entity + 12 /*Entity.id*/ + 0 /*Id.part*/ + 2 /*.index*/), _fp + 12);
@@ -128,7 +129,7 @@ void pp_coin_object_update(u32 node, s16 update)
                         effect_node_free(node, 1);
                         return;
                     }
-                pp_st_u8(entity + 4 /*Entity.flags*/, (u8)(pp_ld_u8(entity + 4 /*Entity.flags*/) | 1));
+                STR(Car_x, entity, node_flags, (u8)(LDR(Car_x, entity, node_flags) | 1));
             }
         rate = pp_ld_u32(entity + 108 /*Entity.coin*/) + 60 /*Coin.spin*/;
         pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(rate + 0 * 4u) * LD(tick_dt));

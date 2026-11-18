@@ -10,6 +10,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_snd_cmd_music_fade_handle(s32 value);
 
@@ -17,9 +18,9 @@ void pp_snd_cmd_music_fade_handle(s32 value)
 {
     {
         u32 node = LD(voice_req_free_list.tail);
-        pp_st_u8(node + 9 /*Node.busy*/, 0);
+        STR(heap_800A4CB8_1536, node, busy, 0);
         list_remove(0x80146138u, node);
-        pp_st_u8(node + 8 /*Node.kind*/, 4);
+        STR(heap_800A4CB8_1536, node, kind, 4);
         pp_st_u32(node + 12 /*Node.entry*/, 0);
         pp_st_f32(node + 16 /*Node.value*/, (f32)value);
         voice_request_post(node);

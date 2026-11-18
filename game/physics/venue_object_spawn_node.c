@@ -78,12 +78,12 @@ void pp_venue_object_node_activate(u32 node)
             }
         if (pp_ld_u16(metadata + 18 /*Metadata48.flags*/) & 16384)
             {
-                if ((pp_ld_u8(node + 4 /*Node.flags*/) & 16) == 0)
+                if ((LDR(Car_x, node, node_flags) & 16) == 0)
                     pp_call_v(pp_ld_u32(metadata + 8 /*Metadata48.callback*/), "i", "indirect", 1, pp_ai(node));
                 else
                     {
                         pp_copy(_fp + 0, 0x80118DFCu, 12u);
-                        movcoll_body_set((s32)pp_ld_s8(node + 101 /*Node.index*/), _fp + 0, node + 68 /*Node.xform*/, node + 20 /*Node.matrix*/);
+                        movcoll_body_set((s32)LDR(Car_x, node, index), _fp + 0, node + 68 /*Node.xform*/, node + 20 /*Node.matrix*/);
                     }
             }
     }
@@ -103,15 +103,15 @@ void pp_sound_node_state_assign(u32 node, u32 metadata, s32 category)
                 if (pp_ld_u16(metadata + 18 /*Metadata48.flags*/) & 8)
                     {
                         pp_st_u32(node + 108 /*Node.state*/, pp_ld_u32(0x80150E98u + (u32)category * 4u));
-                        if (!(pp_ld_u8(node + 4 /*Node.flags*/) & 16) && category == 4)
+                        if (!(LDR(Car_x, node, node_flags) & 16) && category == 4)
                             {
-                                j = pp_ld_s8(node + 101 /*Node.index*/);
+                                j = LDR(Car_x, node, index);
                                 pp_st_u32(pp_ld_u32(node + 108 /*Node.state*/), LD(venue_scene_records) + (u32)j * 36u);
                                 if (LD(venue_scene_records))
                                     {
                                     }
                                 if (pp_ld_u32(pp_ld_u32(pp_ld_u32(node + 108 /*Node.state*/)) + 16 /*Scene36.flags*/) & 16)
-                                    pp_st_u8(node + 4 /*Node.flags*/, (u8)(pp_ld_u8(node + 4 /*Node.flags*/) & ~8));
+                                    STR(Car_x, node, node_flags, (u8)(LDR(Car_x, node, node_flags) & ~8));
                             }
                         pp_st_u32(0x80150E98u + (u32)category * 4u, pp_ld_u32(0x80150E98u + (u32)category * 4u) + (u32)(s32)pp_ld_u8(0x80117510u + (u32)category * 1u) * 1u);
                     }
@@ -122,8 +122,8 @@ void pp_sound_node_state_assign(u32 node, u32 metadata, s32 category)
                         }
                 if (pp_ld_s16(metadata + 16 /*Metadata48.kind*/) == 4)
                     {
-                        pp_st_s8(node + 101 /*Node.index*/, (s8)({ u32 _t2 = 0x80150F80u; s32 _o = pp_ld_s32(_t2); s32 _n = _o + 1; pp_st_s32(_t2, _n); _o; }));
-                        matrix = pp_ld_u32(0x80150F38u) + (u32)pp_ld_s8(node + 101 /*Node.index*/) * 64u;
+                        STR(Car_x, node, index, (s8)({ u32 _t2 = 0x80150F80u; s32 _o = pp_ld_s32(_t2); s32 _n = _o + 1; pp_st_s32(_t2, _n); _o; }));
+                        matrix = pp_ld_u32(0x80150F38u) + (u32)LDR(Car_x, node, index) * 64u;
                         mat3_copy(0x8011418Cu, matrix + 4 /*Matrix64.matrix*/);
                         for (index = 0; index < 3; index++)
                             {
@@ -227,7 +227,7 @@ s32 pp_venue_object_spawn_node(u32 rec, s16 parent, u32 pos, u32 src, s8 index, 
                     }
                 pp_st_s32(node + 8 /*Node.key*/, res_record_find_by_name(pp_ld_u32(md + 4 /*Metadata48.file*/), 0, (s8)(LD(g_lang) - 1), 1));
                 pp_st_s16(node + 16 /*Node.metadata*/, (s16)i);
-                shape = pp_ld_s16(md + 20 /*Metadata48.f20*/);
+                shape = LDR(ObjectModel, md, shape);
                 pp_st_s8(node + 92 /*Node.f92*/, -1);
                 pp_st_s16(node + 80 /*Node.f80*/, shape);
                 pp_st_s16(node + 88 /*Node.texture*/, shape);

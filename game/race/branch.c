@@ -16,6 +16,7 @@
 #include "race/race.h"
 #include "rom_calls.h"
 #include "state.h"
+#include "records.h"
 
 #define G_ROAD        0x801407F0u   /* road graph header */
 #define G_VISITED     0x80124F88u   /* s32[] nodes visited by the recursion */
@@ -43,15 +44,15 @@ s32 race_branch_map(s32 node, s32 pos, u32 out_node, u32 out_pos, s32 stop_typed
     s32 next = pp_ld_s8(r + 1);
     if (next == pp_ld_s8(r + 4)) {
         /* branch that leaves and rejoins the same node: linear remap */
-        s32 a = pp_ld_u16(r + 2), b = pp_ld_u16(r + 6);
+        s32 a = pp_ld_u16(r + 2), b = LDR(heap_80097798_30656, r, branch_b);
         if (a < b) {
             s32 span = b - a + 1;
-            pp_st_s32(out_pos, a + pp_div_s32(pos * span, pp_ld_u16(r + 0xA)));
+            pp_st_s32(out_pos, a + pp_div_s32(pos * span, LDR(heap_80097798_30656, r, count)));
         } else {
             if (next != -1) return 0;
             /* rejoins the main road across the start line: wrap */
             s32 span = b - last_cp_start() + main_len() - a + 1;
-            s32 np = a + pp_div_s32(pos * span, pp_ld_u16(r + 0xA));
+            s32 np = a + pp_div_s32(pos * span, LDR(heap_80097798_30656, r, count));
             pp_st_s32(out_pos, np);
             if (np >= main_len()) pp_st_s32(out_pos, np + last_cp_start() - main_len());
         }

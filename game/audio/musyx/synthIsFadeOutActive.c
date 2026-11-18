@@ -6,6 +6,7 @@
  * ROM: 0x8001BDB8 (92 bytes)
  */
 #include "pp_rt.h"
+#include "records.h"
 
 s32 pp_synthIsFadeOutActive(u8 index);
 
@@ -14,7 +15,7 @@ s32 pp_synthIsFadeOutActive(u8 index)
     {
         u32 state;
         state = 0x8004F300u + index * 40u;
-        if (pp_ld_u8(state + 20 /*ChannelState.kind14*/) != 4 && pp_ld_u32(state + 12 /*ChannelState.pending0C*/) != 0 && pp_ld_s32(state + 8 /*ChannelState.flags08*/) < 0)
+        if (LDR(synth_928, state, kind) != 4 && LDR(synth_928, state, pending) != 0 && pp_ld_s32(state + 8 /*ChannelState.flags08*/) < 0)
             return 1;
         return 0;
     }

@@ -12,6 +12,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 u32 pp_prim_alloc(s32 active, u32 vertices, u16 parameter, u32 color, u16 flags, s32 indexed);
 
@@ -36,7 +37,7 @@ u32 pp_prim_alloc(s32 active, u32 vertices, u16 parameter, u32 color, u16 flags,
         if (indexed)
             {
                 pp_st_u16(record + 2 /*Record88.flags*/, (u16)(pp_ld_u16(record + 2 /*Record88.flags*/) | 1024));
-                pp_st_u16(record + 4 /*Record88.parameter*/, parameter);
+                STR(hud_options_x, record, parameter, parameter);
             }
         poly_record_set(record, active, vertices, parameter, color, 0, indexed);
         return record;

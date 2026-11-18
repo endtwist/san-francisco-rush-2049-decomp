@@ -15,6 +15,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_surface_push_apply(u32 m);
 
@@ -44,7 +45,7 @@ void pp_surface_push_apply(u32 m)
                         pp_st_f32(_fp + 0 + 2 * 4u, (f32)(s32)pp_ld_s16(p + 4 /*Push.dir*/ + 2 * 2u) * (1.0f / 16384.0f));
                         d = (pp_ld_f32(_fp + 0 + 0 * 4u) * pp_ld_f32(m + 544 /*Car.uv*/ + 0 * 4u) + pp_ld_f32(_fp + 0 + 1 * 4u) * pp_ld_f32(m + 544 /*Car.uv*/ + 1 * 4u)) + pp_ld_f32(_fp + 0 + 2 * 4u) * pp_ld_f32(m + 544 /*Car.uv*/ + 2 * 4u);
                         d = (f32)mag * 1.4666667f - d;
-                        d = d * pp_ld_f32(m + 1472 /*Car.mass*/);
+                        d = d * LDR(Car_x, m, mass);
                         pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u) * d);
                         pp_st_f32(_fp + 12 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u) * d);
                         pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(_fp + 0 + 2 * 4u) * d);
@@ -97,9 +98,9 @@ void pp_surface_push_apply(u32 m)
                                 pp_st_f32(_fp + 0 + 1 * 4u, (f32)(s32)pp_ld_s16(p + 4 /*Push.dir*/ + 1 * 2u) * (1.0f / 16384.0f));
                                 pp_st_f32(_fp + 0 + 2 * 4u, (f32)(s32)pp_ld_s16(p + 4 /*Push.dir*/ + 2 * 2u) * (1.0f / 16384.0f));
                             }
-                        pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u) * (3.0e1f * pp_ld_f32(m + 1472 /*Car.mass*/)));
-                        pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u) * (3.0e1f * pp_ld_f32(m + 1472 /*Car.mass*/)));
-                        pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(_fp + 0 + 2 * 4u) * (3.0e1f * pp_ld_f32(m + 1472 /*Car.mass*/)));
+                        pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u) * (3.0e1f * LDR(Car_x, m, mass)));
+                        pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u) * (3.0e1f * LDR(Car_x, m, mass)));
+                        pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(_fp + 0 + 2 * 4u) * (3.0e1f * LDR(Car_x, m, mass)));
                         mat3_mul_vec3(_fp + 0, _fp + 12, m + 748 /*Car.bodyUV*/);
                         if (i)
                             {

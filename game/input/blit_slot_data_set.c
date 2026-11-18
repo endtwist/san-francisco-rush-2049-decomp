@@ -7,6 +7,7 @@
  * ROM: 0x80094DB0 (80 bytes)
  */
 #include "pp_rt.h"
+#include "records.h"
 
 void pp_blit_slot_data_set(s32 arg0, s32 arg1, s32 arg2, u16 arg3);
 
@@ -22,7 +23,7 @@ void pp_blit_slot_data_set(s32 arg0, s32 arg1, s32 arg2, u16 arg3)
                 pp_st_u8(temp_v0 + 22 /*PadConfig_s.unk16*/, (u8)(arg1 != 0));
                 if (arg2 >= 0)
                     {
-                        pp_st_u8(temp_v0 + 20 /*PadConfig_s.unk14*/, (u8)arg2);
+                        STR(battle_rules_x, temp_v0, color, (u8)arg2);
                     }
                 if (arg3 != 65535)
                     {

@@ -7,6 +7,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_hw_voice_activate(u16 index);
 
@@ -15,7 +16,7 @@ void pp_hw_voice_activate(u16 index)
     {
         u32 audio = LD(g_hw.voice_slots) + index * 104u;
         hw_env_attack(audio);
-        pp_st_u8(audio + 0 /*AudioState.active*/, 1);
+        STR(heap_8010FC80_3328, audio, active, 1);
     }
 }
 

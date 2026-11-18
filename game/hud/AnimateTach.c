@@ -10,6 +10,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 s32 pp_AnimateTach(u32 blt);
 
@@ -20,26 +21,26 @@ s32 pp_AnimateTach(u32 blt)
         s32 kind;
         s32 hide;
         f32 amount;
-        slot = (s32)((pp_ld_u32(blt + 44 /*Blit.AnimID*/) & 240) >> 4);
-        kind = (s32)(pp_ld_u32(blt + 44 /*Blit.AnimID*/) & 15);
+        slot = (s32)((LDR(rec8_24, blt, anim_id) & 240) >> 4);
+        kind = (s32)(LDR(rec8_24, blt, anim_id) & 15);
         if (slot >= LD(g_nplayers))
             {
                 if (slot >= LD(g_num_humans))
                     pp_st_u32(blt + 40 /*Blit.AnimFunc*/, 0);
-                if (pp_ld_s8(blt + 26 /*Blit.Hide*/) != 1)
+                if (LDR(rec8_24, blt, hide) != 1)
                     {
-                        pp_st_s8(blt + 26 /*Blit.Hide*/, 1);
+                        STR(rec8_24, blt, hide, 1);
                         UpdateBlit(blt);
                     }
                 return 1;
             }
         hide = LD(g_hud.tach_on) == 0 || LD(cars, slot, flag) != 0 || LD(game_car, LD(cars, slot, slot), place_locked) == 1;
-        if (hide != pp_ld_s8(blt + 26 /*Blit.Hide*/))
+        if (hide != LDR(rec8_24, blt, hide))
             {
-                pp_st_s8(blt + 26 /*Blit.Hide*/, (s8)hide);
+                STR(rec8_24, blt, hide, (s8)hide);
                 UpdateBlit(blt);
             }
-        if (pp_ld_s8(blt + 26 /*Blit.Hide*/))
+        if (LDR(rec8_24, blt, hide))
             return 1;
         if (LD(g_nplayers) == 2)
             RenameBlit(blt, 0x80120D9Cu, 0);

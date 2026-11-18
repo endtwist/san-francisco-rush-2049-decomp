@@ -14,6 +14,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 static void pp_trk_seg_local(u32 origin, u32 basis, u32 position, u32 out);
 static void pp_mat3_mul_vec3(u32 arg0, u32 arg1, u32 arg2);
@@ -62,15 +63,15 @@ void pp_fPathInterp(s32 arg0, u16 idx, u32 pos, u32 outPos, u32 outMat)
         r0 = LD(g_segs) + idx * 132u;
         r1 = LD(g_segs) + (u32)next * 132u;
         pp_trk_seg_local(r0 + 0 /*.pos*/, r0 + 12 /*.uvs*/ + 0 * 12u, pos, _fp + 96);
-        len = pp_ld_f32(_fp + 96 + 0 * 4u) * (pp_ld_f32(r0 + 96 /*.skew1*/) - pp_ld_f32(r0 + 92 /*.skew0*/)) + pp_ld_f32(r0 + 88 /*.len0*/);
-        u = (pp_ld_f32(_fp + 96 + 2 * 4u) - pp_ld_f32(_fp + 96 + 0 * 4u) * pp_ld_f32(r0 + 92 /*.skew0*/)) / len;
+        len = pp_ld_f32(_fp + 96 + 0 * 4u) * (LDR(heap_80097798_351456, r0, skew1) - LDR(heap_80097798_351456, r0, skew0)) + LDR(heap_80097798_351456, r0, len0);
+        u = (pp_ld_f32(_fp + 96 + 2 * 4u) - pp_ld_f32(_fp + 96 + 0 * 4u) * LDR(heap_80097798_351456, r0, skew0)) / len;
         if (pp_ld_f32(_fp + 96 + 0 * 4u) > 0.0f)
             {
-                v = (pp_ld_f32(_fp + 96 + 0 * 4u) / (pp_ld_f32(_fp + 96 + 2 * 4u) * pp_ld_f32(r0 + 112 /*.wR1*/) + pp_ld_f32(r0 + 108 /*.wR0*/))) * 0.5f + 0.5f;
+                v = (pp_ld_f32(_fp + 96 + 0 * 4u) / (pp_ld_f32(_fp + 96 + 2 * 4u) * LDR(heap_80097798_351456, r0, w_r1) + LDR(heap_80097798_351456, r0, w_r0))) * 0.5f + 0.5f;
             }
         else
             {
-                v = (pp_ld_f32(_fp + 96 + 0 * 4u) / (pp_ld_f32(_fp + 96 + 2 * 4u) * pp_ld_f32(r0 + 104 /*.wL1*/) + pp_ld_f32(r0 + 100 /*.wL0*/))) * -0.5f + 0.5f;
+                v = (pp_ld_f32(_fp + 96 + 0 * 4u) / (pp_ld_f32(_fp + 96 + 2 * 4u) * LDR(heap_80097798_351456, r0, w_l1) + LDR(heap_80097798_351456, r0, w_l0))) * -0.5f + 0.5f;
             }
         trk_lerp3(r0 + 60 /*.fwdL*/, r0 + 72 /*.fwdR*/, v, _fp + 0);
         trk_lerp3(r1 + 60 /*.fwdL*/, r1 + 72 /*.fwdR*/, v, _fp + 12);
@@ -87,15 +88,15 @@ void pp_fPathInterp(s32 arg0, u16 idx, u32 pos, u32 outPos, u32 outMat)
             }
         for (i = 0; i < 3; i++)
             {
-                pp_st_f32(_fp + 60 + (u32)i * 4u, pp_ld_f32(r0 + 0 /*.pos*/ + (u32)i * 4u) + pp_ld_f32(r0 + 48 /*.right*/ + (u32)i * 4u) * ((v - 0.5f) * pp_ld_f32(r0 + 84 /*.halfWidth*/)));
+                pp_st_f32(_fp + 60 + (u32)i * 4u, pp_ld_f32(r0 + 0 /*.pos*/ + (u32)i * 4u) + pp_ld_f32(r0 + 48 /*.right*/ + (u32)i * 4u) * ((v - 0.5f) * LDR(heap_80097798_351456, r0, half_width)));
             }
         for (i = 0; i < 3; i++)
             {
-                pp_st_f32(_fp + 72 + (u32)i * 4u, pp_ld_f32(r1 + 0 /*.pos*/ + (u32)i * 4u) + pp_ld_f32(r1 + 48 /*.right*/ + (u32)i * 4u) * ((v - 0.5f) * pp_ld_f32(r1 + 84 /*.halfWidth*/)));
+                pp_st_f32(_fp + 72 + (u32)i * 4u, pp_ld_f32(r1 + 0 /*.pos*/ + (u32)i * 4u) + pp_ld_f32(r1 + 48 /*.right*/ + (u32)i * 4u) * ((v - 0.5f) * LDR(heap_80097798_351456, r1, half_width)));
             }
         trk_lerp3(_fp + 60, _fp + 72, u, _fp + 84);
-        h0 = pp_ld_f32(r0 + 116 /*.hL*/) + (pp_ld_f32(r0 + 120 /*.hR*/) - pp_ld_f32(r0 + 116 /*.hL*/)) * v;
-        h1 = -(pp_ld_f32(r1 + 116 /*.hL*/) + (pp_ld_f32(r1 + 120 /*.hR*/) - pp_ld_f32(r1 + 116 /*.hL*/)) * v);
+        h0 = LDR(heap_80097798_351456, r0, h_l) + (LDR(heap_80097798_351456, r0, h_r) - LDR(heap_80097798_351456, r0, h_l)) * v;
+        h1 = -(LDR(heap_80097798_351456, r1, h_l) + (LDR(heap_80097798_351456, r1, h_r) - LDR(heap_80097798_351456, r1, h_l)) * v);
         uu = u * u;
         off = (((u * uu) * (h0 + h1) - uu * ((h0 + h0) + h1)) + u * h0) * len;
         for (i = 0; i < 3; i++)

@@ -15,6 +15,7 @@
  * ROM: 0x800E2AC4 (428 bytes)
  */
 #include "pp_rt.h"
+#include "records.h"
 
 void pp_whatslips(u32 m);
 
@@ -26,41 +27,41 @@ void pp_whatslips(u32 m)
         f32 curclmaxt;
         f32 angvel;
         s32 was_slipping;
-        totratsq = pp_ld_f32(m + 1068 /*Model2056.totalratio*/) * pp_ld_f32(m + 1068 /*Model2056.totalratio*/);
-        if (pp_ld_f32(m + 1032 /*Model2056.engangvel*/) < (f32)((f64)1000 * ((2.0 * 3.14159) / 6.0e1)))
-            pp_st_f32(m + 1032 /*Model2056.engangvel*/, (f32)((f64)1000 * ((2.0 * 3.14159) / 6.0e1)));
-        if ((f32)0.8 < pp_ld_f32(m + 972 /*Model2056.clutch*/))
+        totratsq = LDR(Car, m, total_ratio) * LDR(Car, m, total_ratio);
+        if (LDR(Car, m, engine_rpm) < (f32)((f64)1000 * ((2.0 * 3.14159) / 6.0e1)))
+            STR(Car, m, engine_rpm, (f32)((f64)1000 * ((2.0 * 3.14159) / 6.0e1)));
+        if ((f32)0.8 < LDR(Car, m, clutch))
             curclmaxt = (f32)0;
         else
-            curclmaxt = (((f32)0.8 - pp_ld_f32(m + 972 /*Model2056.clutch*/)) * (f32)1.25) * pp_ld_f32(pp_ld_u32(m + 0 /*Model2056.parameters*/) + 168 /*Parameters.clutchmaxt*/);
-        if (pp_ld_s16(m + 1012 /*Model2056.gear*/) == 0 || curclmaxt == (f32)0)
+            curclmaxt = (((f32)0.8 - LDR(Car, m, clutch)) * (f32)1.25) * pp_ld_f32(pp_ld_u32(m + 0 /*Model2056.parameters*/) + 168 /*Parameters.clutchmaxt*/);
+        if (LDR(Car, m, gear_3f4) == 0 || curclmaxt == (f32)0)
             {
-                pp_st_f32(m + 1056 /*Model2056.clutchtorque*/, (f32)0);
-                pp_st_f32(m + 1040 /*Model2056.dwtorque*/, (f32)0);
-                pp_st_f32(m + 1060 /*Model2056.clutchangvel*/, pp_ld_f32(m + 1032 /*Model2056.engangvel*/));
-                pp_st_f32(m + 1032 /*Model2056.engangvel*/, pp_ld_f32(m + 1032 /*Model2056.engangvel*/) + (pp_ld_f32(m + 1028 /*Model2056.engtorque*/) * pp_ld_f32(pp_ld_u32(m + 0 /*Model2056.parameters*/) + 160 /*Parameters.enginvmi*/)) * pp_ld_f32(m + 1588 /*Model2056.dt*/));
-                pp_st_f32(m + 1048 /*Model2056.efdwinvmi*/, pp_ld_f32(m + 1044 /*Model2056.dwinvmi*/));
+                STR(Car, m, clutch_torque, (f32)0);
+                STR(Car, m, dw_torque, (f32)0);
+                STR(Car, m, clutch_ang_vel, LDR(Car, m, engine_rpm));
+                STR(Car, m, engine_rpm, LDR(Car, m, engine_rpm) + (LDR(Car, m, engine_torque) * pp_ld_f32(pp_ld_u32(m + 0 /*Model2056.parameters*/) + 160 /*Parameters.enginvmi*/)) * pp_ld_f32(m + 1588 /*Model2056.dt*/));
+                STR(Car, m, efdw_inv_inertia, LDR(Car, m, dw_inv_inertia));
                 return;
             }
         curclmaxt = curclmaxt * pp_ld_f32(pp_ld_u32(m + 4 /*Model2056.tuning*/) + 16 /*Tuning.clutch_gain*/);
-        pp_st_f32(m + 1060 /*Model2056.clutchangvel*/, pp_ld_f32(m + 1052 /*Model2056.dwangvel*/) * pp_ld_f32(m + 1068 /*Model2056.totalratio*/));
+        STR(Car, m, clutch_ang_vel, LDR(Car, m, dw_ang_vel) * LDR(Car, m, total_ratio));
         was_slipping = 0;
-        if (pp_ld_f32(m + 1032 /*Model2056.engangvel*/) > pp_ld_f32(m + 1060 /*Model2056.clutchangvel*/))
+        if (LDR(Car, m, engine_rpm) > LDR(Car, m, clutch_ang_vel))
             was_slipping = 1;
         if (was_slipping)
-            pp_st_f32(m + 1056 /*Model2056.clutchtorque*/, curclmaxt);
+            STR(Car, m, clutch_torque, curclmaxt);
         else
-            pp_st_f32(m + 1056 /*Model2056.clutchtorque*/, -curclmaxt);
-        angvel = ((pp_ld_f32(m + 1028 /*Model2056.engtorque*/) - pp_ld_f32(m + 1056 /*Model2056.clutchtorque*/)) * pp_ld_f32(pp_ld_u32(m + 0 /*Model2056.parameters*/) + 160 /*Parameters.enginvmi*/)) * pp_ld_f32(m + 1588 /*Model2056.dt*/);
-        if ((pp_ld_f32(m + 1032 /*Model2056.engangvel*/) + angvel > pp_ld_f32(m + 1060 /*Model2056.clutchangvel*/)) ^ was_slipping)
+            STR(Car, m, clutch_torque, -curclmaxt);
+        angvel = ((LDR(Car, m, engine_torque) - LDR(Car, m, clutch_torque)) * pp_ld_f32(pp_ld_u32(m + 0 /*Model2056.parameters*/) + 160 /*Parameters.enginvmi*/)) * pp_ld_f32(m + 1588 /*Model2056.dt*/);
+        if ((LDR(Car, m, engine_rpm) + angvel > LDR(Car, m, clutch_ang_vel)) ^ was_slipping)
             {
-                pp_st_f32(m + 1032 /*Model2056.engangvel*/, pp_ld_f32(m + 1060 /*Model2056.clutchangvel*/));
-                pp_st_f32(m + 1056 /*Model2056.clutchtorque*/, pp_ld_f32(m + 1028 /*Model2056.engtorque*/));
+                STR(Car, m, engine_rpm, LDR(Car, m, clutch_ang_vel));
+                STR(Car, m, clutch_torque, LDR(Car, m, engine_torque));
             }
         else
-            pp_st_f32(m + 1032 /*Model2056.engangvel*/, pp_ld_f32(m + 1032 /*Model2056.engangvel*/) + angvel);
-        pp_st_f32(m + 1048 /*Model2056.efdwinvmi*/, (f32)1.0 / ((f32)1.0 / pp_ld_f32(m + 1044 /*Model2056.dwinvmi*/) + totratsq / pp_ld_f32(pp_ld_u32(m + 0 /*Model2056.parameters*/) + 160 /*Parameters.enginvmi*/)));
-        pp_st_f32(m + 1040 /*Model2056.dwtorque*/, pp_ld_f32(m + 1056 /*Model2056.clutchtorque*/) * pp_ld_f32(m + 1068 /*Model2056.totalratio*/));
+            STR(Car, m, engine_rpm, LDR(Car, m, engine_rpm) + angvel);
+        STR(Car, m, efdw_inv_inertia, (f32)1.0 / ((f32)1.0 / LDR(Car, m, dw_inv_inertia) + totratsq / pp_ld_f32(pp_ld_u32(m + 0 /*Model2056.parameters*/) + 160 /*Parameters.enginvmi*/)));
+        STR(Car, m, dw_torque, LDR(Car, m, clutch_torque) * LDR(Car, m, total_ratio));
     }
 }
 

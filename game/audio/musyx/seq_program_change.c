@@ -10,6 +10,7 @@
  * ROM: 0x80017720 (204 bytes)
  */
 #include "pp_rt.h"
+#include "records.h"
 
 void pp_seq_program_change(u32 context, u8 program, u8 channel);
 
@@ -21,7 +22,7 @@ void pp_seq_program_change(u32 context, u8 program, u8 channel)
                 program = pp_ld_u8(context + 8 /*Context.primary_map*/ + program * 1u);
                 if (program != 255)
                     {
-                        pp_st_u32(context + 3968 /*Context.selected*/ + channel * 4u, ((u32)pp_ld_u16(pp_ld_u32(context + 4 /*Context.primary*/) + program * 8u + 0 /*ProgramEntry.high*/) << 16) | pp_ld_u8(pp_ld_u32(context + 4 /*Context.primary*/) + program * 8u + 3 /*ProgramEntry.low*/) | ((u32)pp_ld_u8(pp_ld_u32(context + 4 /*Context.primary*/) + program * 8u + 2 /*ProgramEntry.middle*/) << 8));
+                        pp_st_u32(context + 3968 /*Context.selected*/ + channel * 4u, ((u32)pp_ld_u16(LDR(seq_8, context, primary) + program * 8u + 0 /*ProgramEntry.high*/) << 16) | pp_ld_u8(LDR(seq_8, context, primary) + program * 8u + 3 /*ProgramEntry.low*/) | ((u32)pp_ld_u8(LDR(seq_8, context, primary) + program * 8u + 2 /*ProgramEntry.middle*/) << 8));
                     }
             }
         else

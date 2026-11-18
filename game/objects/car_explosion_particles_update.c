@@ -107,7 +107,7 @@ done:
                         p = 0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 0 /*.piece*/ + (u32)i * 84u;
                         if (pp_ld_s32(p + 0 /*.handle*/) == -1)
                             continue;
-                        pp_st_f32(p + 4 /*.mat*/ + 0 * 12u + 0 * 4u, pp_st_f32(p + 4 /*.mat*/ + 1 * 12u + 1 * 4u, pp_st_f32(p + 4 /*.mat*/ + 2 * 12u + 2 * 4u, pp_ld_f32(p + 52 /*.scale*/))));
+                        pp_st_f32(p + 4 /*.mat*/ + 0 * 12u + 0 * 4u, pp_st_f32(p + 4 /*.mat*/ + 1 * 12u + 1 * 4u, pp_st_f32(p + 4 /*.mat*/ + 2 * 12u + 2 * 4u, LDR(track_x, p, scale))));
                         pp_st_f32(p + 4 /*.mat*/ + 0 * 12u + 1 * 4u, pp_st_f32(p + 4 /*.mat*/ + 0 * 12u + 2 * 4u, 0.0f));
                         pp_st_f32(p + 4 /*.mat*/ + 1 * 12u + 0 * 4u, pp_st_f32(p + 4 /*.mat*/ + 1 * 12u + 2 * 4u, 0.0f));
                         pp_st_f32(p + 4 /*.mat*/ + 2 * 12u + 0 * 4u, pp_st_f32(p + 4 /*.mat*/ + 2 * 12u + 1 * 4u, 0.0f));
@@ -131,20 +131,20 @@ done:
                         pp_st_f32(p + 40 /*.pos*/ + 2 * 4u, LD(game_car, pp_ld_s16(obj + 8 /*.car*/), pos[2]) + dz);
                         pp_st_f32(p + 40 /*.pos*/ + 1 * 4u, (LD(game_car, pp_ld_s16(obj + 8 /*.car*/), pos[1]) + pp_ld_f32(p + 80 /*.height*/)) - 3.0f);
                         pp_st_f32(p + 80 /*.height*/, pp_ld_f32(p + 80 /*.height*/) + 0.2f);
-                        mat3_rotate_x(pp_ld_f32(p + 68 /*.pitch*/), p + 4 /*.mat*/);
-                        mat3_rotate_y(pp_ld_f32(p + 60 /*.yaw*/), p + 4 /*.mat*/);
-                        pp_st_f32(p + 52 /*.scale*/, pp_ld_f32(p + 52 /*.scale*/) + pp_ld_f32(p + 56 /*.dscale*/));
-                        pp_st_f32(p + 56 /*.dscale*/, pp_ld_f32(p + 56 /*.dscale*/) - 0.002f);
-                        pp_st_f32(p + 60 /*.yaw*/, pp_ld_f32(p + 60 /*.yaw*/) + pp_ld_f32(p + 64 /*.dyaw*/));
-                        pp_st_f32(p + 68 /*.pitch*/, pp_ld_f32(p + 68 /*.pitch*/) + pp_ld_f32(p + 72 /*.dpitch*/));
+                        mat3_rotate_x(LDR(track_x, p, pitch), p + 4 /*.mat*/);
+                        mat3_rotate_y(LDR(track_x, p, yaw), p + 4 /*.mat*/);
+                        STR(track_x, p, scale, LDR(track_x, p, scale) + LDR(track_x, p, dscale));
+                        STR(track_x, p, dscale, LDR(track_x, p, dscale) - 0.002f);
+                        STR(track_x, p, yaw, LDR(track_x, p, yaw) + LDR(track_x, p, dyaw));
+                        STR(track_x, p, pitch, LDR(track_x, p, pitch) + LDR(track_x, p, dpitch));
                         if (LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), life) < 0.2f)
                             {
                                 pp_st_u8(_fp + 16 + 0 * 1u, 244);
                                 pp_st_u8(_fp + 16 + 1 * 1u, 205);
                                 pp_st_u8(_fp + 16 + 2 * 1u, 20);
-                                pp_st_u8(_fp + 16 + 3 * 1u, pp_ld_u8(p + 76 /*.alpha*/));
-                                if (pp_ld_u8(p + 77 /*.fade*/) < pp_ld_u8(p + 76 /*.alpha*/))
-                                    pp_st_u8(p + 76 /*.alpha*/, (u8)(pp_ld_u8(p + 76 /*.alpha*/) - pp_ld_u8(p + 77 /*.fade*/)));
+                                pp_st_u8(_fp + 16 + 3 * 1u, LDR(track_x, p, alpha));
+                                if (LDR(track_x, p, fade) < LDR(track_x, p, alpha))
+                                    STR(track_x, p, alpha, (u8)(LDR(track_x, p, alpha) - LDR(track_x, p, fade)));
                                 ST(models, (s16)pp_ld_s32(p + 0 /*.handle*/), v3C, pp_ld_u32(_fp + 16));
                             }
                     }

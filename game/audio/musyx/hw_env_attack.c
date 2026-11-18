@@ -8,18 +8,19 @@
  * ROM: 0x80011A10 (44 bytes)
  */
 #include "pp_rt.h"
+#include "records.h"
 
 void pp_hw_env_attack(u32 audio);
 
 void pp_hw_env_attack(u32 audio)
 {
     {
-        pp_st_u8(audio + 92 /*AudioState.state*/, 0);
-        pp_st_u32(audio + 80 /*AudioState.step*/, 0);
-        pp_st_f32(audio + 88 /*AudioState.saved_value*/, 0.0f);
-        pp_st_f32(audio + 76 /*AudioState.value*/, 0.0f);
-        pp_st_u16(audio + 72 /*AudioState.count*/, pp_ld_u16(audio + 32 /*AudioState.initial_count*/));
-        pp_st_f32(audio + 84 /*AudioState.scale*/, 1.0f);
+        STR(heap_8010FC80_3328, audio, env_state, 0);
+        STR(heap_8010FC80_3328, audio, step, 0);
+        STR(heap_8010FC80_3328, audio, saved_value, 0.0f);
+        STR(heap_8010FC80_3328, audio, value, 0.0f);
+        STR(heap_8010FC80_3328, audio, count, LDR(heap_8010FC80_3328, audio, initial_count));
+        STR(heap_8010FC80_3328, audio, scale, 1.0f);
     }
 }
 

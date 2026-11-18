@@ -10,6 +10,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 u8 pp_player_coin_count(s32 index, s32 lane);
 
@@ -28,8 +29,8 @@ u8 pp_player_coin_count(s32 index, s32 lane)
                 resource = pp_ld_u32(pp_ld_u32(pp_ld_u32(player + 72 /*Player.handle*/) + 0 /*Handle.object*/) + 44 /*Object.resource*/);
                 if (resource == 0)
                     return 16;
-                record = pp_ld_u32(resource + 0 /*Resource.data*/) + 140 * 1u + (u32)mode * 96u;
-                bits = pp_ld_u16(record + 92 /*Record96.bits*/);
+                record = LDR(ghost_44024, resource, base) + 140 * 1u + (u32)mode * 96u;
+                bits = LDR(ghost_47548, record, bits_5c);
             }
         else
             if (mode >= 14 && mode < 18)
@@ -39,7 +40,7 @@ u8 pp_player_coin_count(s32 index, s32 lane)
                     if (pp_ld_u32(player + 72 /*Player.handle*/) == 0)
                         pp_st_u32(player + 72 /*Player.handle*/, 0x80146150u + pp_ld_u8(player + 1 /*Player.selector*/) * 4u);
                     record = pp_ld_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(player + 72 /*Player.handle*/) + 0 /*Handle.object*/) + 44 /*Object.resource*/) + 0 /*Resource.data*/) + 396 * 1u + (u32)mode * 64u;
-                    bits = pp_ld_u16(record + 60 /*Record64.bits*/);
+                    bits = LDR(ghost_47548, record, bits_3c);
                 }
             else
                 bits = 0;

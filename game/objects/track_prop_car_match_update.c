@@ -15,6 +15,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_track_prop_car_match_update(u32 h, s16 on);
 
@@ -38,7 +39,7 @@ void pp_track_prop_car_match_update(u32 h, s16 on)
         if (LD(walk_disable) != 0)
             return;
         t = pp_ld_u32(h + 12 /*.thing*/);
-        if (pp_ld_u8(t + 4 /*.flags*/) & 2)
+        if (LDR(Car_x, t, node_flags) & 2)
             {
                 vel = pp_ld_u32(t + 108 /*.vel*/);
                 pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(vel + 0 * 4u) * LD(tick_dt));
@@ -91,7 +92,7 @@ void pp_track_prop_car_match_update(u32 h, s16 on)
                         if (on)
                             {
                                 scene_node_show(handle, 0, 15);
-                                pp_st_u8(t + 4 /*.flags*/, (u8)(pp_ld_u8(t + 4 /*.flags*/) | 2));
+                                STR(Car_x, t, node_flags, (u8)(LDR(Car_x, t, node_flags) | 2));
                             }
                     }
             }

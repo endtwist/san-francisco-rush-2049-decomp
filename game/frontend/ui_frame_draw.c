@@ -9,6 +9,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_ui_frame_draw(s32 arg0);
 
@@ -174,22 +175,22 @@ void pp_ui_frame_draw(s32 arg0)
                 s32 x1;
                 e = 0x80140BF0u + (u32)i * 32u;
                 tile = 0;
-                tex = pp_ld_u32(e + 4 /*.tex*/);
-                if (pp_ld_s8(e + 22 /*.hidden*/))
+                tex = LDR(battle_rules_x, e, tex);
+                if (LDR(battle_rules_x, e, hidden))
                     {
                         continue;
                     }
                 if (pp_ld_u8(e + 21 /*.flags*/) & 128)
                     {
-                        if (pp_ld_u32(e + 4 /*.tex*/) != 0)
+                        if (LDR(battle_rules_x, e, tex) != 0)
                             {
-                                pp_call_v(pp_ld_u32(e + 4 /*.tex*/), "i", "indirect", 1, pp_ai(pp_ld_u32(e + 0 /*.pal*/)));
+                                pp_call_v(LDR(battle_rules_x, e, tex), "i", "indirect", 1, pp_ai(LDR(battle_rules_x, e, pal)));
                             }
                         continue;
                     }
-                if (pp_ld_u16(e + 14 /*.mode*/) != 0)
+                if (LDR(battle_rules_x, e, mode) != 0)
                     {
-                        ui_prim_depth_set(pp_ld_u16(e + 14 /*.mode*/));
+                        ui_prim_depth_set(LDR(battle_rules_x, e, mode));
                     }
                 else
                     {
@@ -203,38 +204,38 @@ void pp_ui_frame_draw(s32 arg0)
                     {
                         ui_draw_flags_clear(4);
                     }
-                if (pp_ld_s16(e + 16 /*.w*/) == 0 || pp_ld_s16(e + 18 /*.h*/) == 0)
+                if (LDR(battle_rules_x, e, w) == 0 || LDR(battle_rules_x, e, h) == 0)
                     {
                         continue;
                     }
                 if (tex == 0)
                     {
-                        if (pp_ld_u8(e + 20 /*.color*/) == 255)
+                        if (LDR(battle_rules_x, e, color) == 255)
                             {
                                 ui_draw_flags_clear(32);
                             }
                         else
                             {
-                                ui_fade_apply(pp_ld_u8(e + 20 /*.color*/));
+                                ui_fade_apply(LDR(battle_rules_x, e, color));
                             }
-                        x = pp_ld_s16(e + 10 /*.x*/);
-                        y = pp_ld_s16(e + 12 /*.y*/);
-                        flip = pp_ld_s16(e + 10 /*.x*/) + pp_ld_s16(e + 16 /*.w*/);
-                        lines = pp_ld_s16(e + 12 /*.y*/) + pp_ld_s16(e + 18 /*.h*/);
+                        x = LDR(battle_rules_x, e, x);
+                        y = LDR(battle_rules_x, e, y);
+                        flip = LDR(battle_rules_x, e, x) + LDR(battle_rules_x, e, w);
+                        lines = LDR(battle_rules_x, e, y) + LDR(battle_rules_x, e, h);
                         ui_clip_rect_set(x, y, flip - 1, lines - 1);
-                        ui_fill_rect(x, y, flip, lines, pp_ld_u32(e + 0 /*.pal*/));
+                        ui_fill_rect(x, y, flip, lines, LDR(battle_rules_x, e, pal));
                         continue;
                     }
-                x = pp_ld_s16(e + 10 /*.x*/);
-                y = pp_ld_s16(e + 12 /*.y*/);
-                lines = pp_ld_s16(e + 18 /*.h*/);
+                x = LDR(battle_rules_x, e, x);
+                y = LDR(battle_rules_x, e, y);
+                lines = LDR(battle_rules_x, e, h);
                 if (LD(g_video.height) > 240)
                     {
                         lines = lines + lines;
                     }
-                ui_clip_rect_set(x, y, x + pp_ld_s16(e + 16 /*.w*/) - 1, y + lines - 1);
-                sw = pp_ld_s16(e + 30 /*.s1*/) - pp_ld_s16(e + 26 /*.s0*/) + 1;
-                th = pp_ld_s16(e + 28 /*.t1*/) - pp_ld_s16(e + 24 /*.t0*/) + 1;
+                ui_clip_rect_set(x, y, x + LDR(battle_rules_x, e, w) - 1, y + lines - 1);
+                sw = LDR(battle_rules_x, e, s1) - LDR(battle_rules_x, e, s0) + 1;
+                th = LDR(battle_rules_x, e, t1) - LDR(battle_rules_x, e, t0) + 1;
                 flip = pp_ld_u16(tex + 16 /*.width*/);
                 lines = pp_ld_u16(0x8011ED0Cu + (u32)(flip >> ((4 - pp_ld_u8(tex + 20 /*.siz*/)) & 31)) * 2u);
                 if (pp_ld_u8(tex + 21 /*.fmt*/) == 2 || pp_ld_u8(tex + 21 /*.fmt*/) == 5)
@@ -272,51 +273,51 @@ void pp_ui_frame_draw(s32 arg0)
                     {
                         ui_draw_flags_set(1);
                     }
-                if (pp_ld_u8(e + 20 /*.color*/) == 255)
+                if (LDR(battle_rules_x, e, color) == 255)
                     {
                         ui_draw_flags_clear(32);
                     }
                 else
                     {
-                        ui_fade_apply(pp_ld_u8(e + 20 /*.color*/));
+                        ui_fade_apply(LDR(battle_rules_x, e, color));
                     }
-                if (pp_ld_u32(e + 0 /*.pal*/) != 0)
+                if (LDR(battle_rules_x, e, pal) != 0)
                     {
-                        pal = pp_ld_u32(e + 0 /*.pal*/);
+                        pal = LDR(battle_rules_x, e, pal);
                         ui_palette_set(pp_ld_s32(pal + 20 /*.table*/), (s32)pp_ld_u8(tex + 21 /*.fmt*/), (s32)pp_ld_u8(tex + 20 /*.siz*/), 0);
                     }
                 else
                     if (pp_ld_s16(tex + 22 /*.palette*/) >= 0)
                         {
-                            pal = LD(arr_80138670, pp_ld_u16(e + 8 /*.model*/) >> 10, pal) + (u32)pp_ld_s16(tex + 22 /*.palette*/) * 24u;
+                            pal = LD(arr_80138670, LDR(battle_rules_x, e, model) >> 10, pal) + (u32)pp_ld_s16(tex + 22 /*.palette*/) * 24u;
                             ui_palette_set(pp_ld_s32(pal + 20 /*.table*/), (s32)pp_ld_u8(tex + 21 /*.fmt*/), (s32)pp_ld_u8(tex + 20 /*.siz*/), 0);
                         }
                     else
                         if (pp_ld_u8(tex + 21 /*.fmt*/) == 3)
                             {
-                                pp_st_u8(0x8011ED08u + 3 * 1u, pp_ld_u8(e + 20 /*.color*/));
+                                pp_st_u8(0x8011ED08u + 3 * 1u, LDR(battle_rules_x, e, color));
                                 ui_palette_set(0x8011ED08u, (s32)pp_ld_u8(tex + 21 /*.fmt*/), (s32)pp_ld_u8(tex + 20 /*.siz*/), 0);
                             }
                         else
                             if (pp_ld_u8(tex + 21 /*.fmt*/) != 0)
                                 {
-                                    if (LD(arr_80138670, pp_ld_u16(e + 8 /*.model*/) >> 10, count) != 0)
+                                    if (LD(arr_80138670, LDR(battle_rules_x, e, model) >> 10, count) != 0)
                                         {
-                                            pal = LD(arr_80138670, pp_ld_u16(e + 8 /*.model*/) >> 10, pal);
+                                            pal = LD(arr_80138670, LDR(battle_rules_x, e, model) >> 10, pal);
                                             ui_palette_set(pp_ld_s32(pal + 20 /*.table*/), (s32)pp_ld_u8(tex + 21 /*.fmt*/), (s32)pp_ld_u8(tex + 20 /*.siz*/), 0);
                                         }
                                 }
-                if (pp_ld_s16(e + 28 /*.t1*/) >= pp_ld_u16(tex + 18 /*.height*/))
+                if (LDR(battle_rules_x, e, t1) >= pp_ld_u16(tex + 18 /*.height*/))
                     {
-                        pp_st_s16(e + 28 /*.t1*/, (s16)(pp_ld_u16(tex + 18 /*.height*/) - 1));
+                        STR(battle_rules_x, e, t1, (s16)(pp_ld_u16(tex + 18 /*.height*/) - 1));
                     }
-                if (pp_ld_s16(e + 24 /*.t0*/) < 0)
+                if (LDR(battle_rules_x, e, t0) < 0)
                     {
                         t = 0;
                     }
                 else
                     {
-                        t = pp_ld_s16(e + 24 /*.t0*/);
+                        t = LDR(battle_rules_x, e, t0);
                     }
                 if (th < lines)
                     {
@@ -324,14 +325,14 @@ void pp_ui_frame_draw(s32 arg0)
                     }
                 if (flip)
                     {
-                        while (t < pp_ld_s16(e + 28 /*.t1*/))
+                        while (t < LDR(battle_rules_x, e, t1))
                             {
-                                if (pp_ld_s16(e + 28 /*.t1*/) < t + lines)
+                                if (LDR(battle_rules_x, e, t1) < t + lines)
                                     {
-                                        lines = pp_ld_s16(e + 28 /*.t1*/) - t + 1;
+                                        lines = LDR(battle_rules_x, e, t1) - t + 1;
                                     }
                                 tex_image_load_emit(pp_ld_u32(tex + 24 /*.image*/), pp_ld_u8(tex + 21 /*.fmt*/), pp_ld_u8(tex + 20 /*.siz*/), pp_ld_u16(tex + 16 /*.width*/), pp_ld_u16(tex + 18 /*.height*/), 0, (u16)(pp_ld_u16(tex + 18 /*.height*/) - (t + lines)), (u16)(sw - 1), (u16)(pp_ld_u16(tex + 18 /*.height*/) - t - 1), 0, tile);
-                                draw_tex_rect(x, y, x + sw - 1, y + lines - 1, (s32)pp_ld_s16(e + 26 /*.s0*/), pp_ld_u16(tex + 18 /*.height*/) - t - lines);
+                                draw_tex_rect(x, y, x + sw - 1, y + lines - 1, (s32)LDR(battle_rules_x, e, s0), pp_ld_u16(tex + 18 /*.height*/) - t - lines);
                                 if (LD(g_video.height) > 240)
                                     {
                                         y = y + lines;
@@ -342,14 +343,14 @@ void pp_ui_frame_draw(s32 arg0)
                     }
                 else
                     {
-                        while (t < pp_ld_s16(e + 28 /*.t1*/))
+                        while (t < LDR(battle_rules_x, e, t1))
                             {
-                                if (pp_ld_s16(e + 28 /*.t1*/) < t + lines)
+                                if (LDR(battle_rules_x, e, t1) < t + lines)
                                     {
-                                        lines = pp_ld_s16(e + 28 /*.t1*/) - t + 1;
+                                        lines = LDR(battle_rules_x, e, t1) - t + 1;
                                     }
                                 tex_image_load_emit(pp_ld_u32(tex + 24 /*.image*/), pp_ld_u8(tex + 21 /*.fmt*/), pp_ld_u8(tex + 20 /*.siz*/), pp_ld_u16(tex + 16 /*.width*/), pp_ld_u16(tex + 18 /*.height*/), 0, (u16)t, (u16)(sw - 1), (u16)(t + lines - 1), 0, tile);
-                                draw_tex_rect(x, y, x + sw - 1, y + lines - 1, (s32)pp_ld_s16(e + 26 /*.s0*/), t);
+                                draw_tex_rect(x, y, x + sw - 1, y + lines - 1, (s32)LDR(battle_rules_x, e, s0), t);
                                 if (LD(g_video.height) > 240)
                                     {
                                         y = y + lines;

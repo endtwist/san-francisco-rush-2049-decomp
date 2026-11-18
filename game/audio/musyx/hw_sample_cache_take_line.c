@@ -11,6 +11,7 @@
  */
 #include "pp_rt.h"
 #include "state.h"
+#include "records.h"
 
 u32 pp_hw_sample_cache_take_line(u32 tag);
 
@@ -21,15 +22,15 @@ u32 pp_hw_sample_cache_take_line(u32 tag)
         if (pp_ld_u32(0x8003835Cu) != 0)
             {
                 node = pp_ld_u32(0x8003835Cu);
-                pp_st_u32(0x8003835Cu, pp_ld_u32(node + 0 /*AudioCacheNode.next*/));
+                pp_st_u32(0x8003835Cu, LDR(heap_8010FC80_6144, node, next_node));
                 if (pp_ld_u32(0x8003835Cu) != 0)
                     {
                         pp_st_u32(pp_ld_u32(0x8003835Cu) + 4 /*AudioCacheNode.previous*/, 0);
                     }
                 if (LD(head_038358) == 0)
                     {
-                        pp_st_u32(node + 0 /*AudioCacheNode.next*/, LD(g_tail));
-                        if (pp_ld_u32(node + 0 /*AudioCacheNode.next*/) != 0)
+                        STR(heap_8010FC80_6144, node, next_node, LD(g_tail));
+                        if (LDR(heap_8010FC80_6144, node, next_node) != 0)
                             {
                                 pp_st_u32(LD(g_tail) + 4 /*AudioCacheNode.previous*/, node);
                             }
@@ -38,19 +39,19 @@ u32 pp_hw_sample_cache_take_line(u32 tag)
                     }
                 else
                     {
-                        pp_st_u32(node + 0 /*AudioCacheNode.next*/, 0);
-                        pp_st_u32(node + 4 /*AudioCacheNode.previous*/, LD(head_038358));
+                        STR(heap_8010FC80_6144, node, next_node, 0);
+                        STR(heap_8010FC80_6144, node, prev_node, LD(head_038358));
                         pp_st_u32(LD(head_038358) + 0 /*AudioCacheNode.next*/, node);
                         ST(head_038358, node);
                     }
                 return node;
             }
         node = LD(g_tail);
-        pp_st_u32(pp_ld_u32(node + 0 /*AudioCacheNode.next*/) + 4 /*AudioCacheNode.previous*/, 0);
-        ST(g_tail, pp_ld_u32(node + 0 /*AudioCacheNode.next*/));
+        pp_st_u32(LDR(heap_8010FC80_6144, node, next_node) + 4 /*AudioCacheNode.previous*/, 0);
+        ST(g_tail, LDR(heap_8010FC80_6144, node, next_node));
         pp_st_u32(LD(head_038358) + 0 /*AudioCacheNode.next*/, node);
-        pp_st_u32(node + 4 /*AudioCacheNode.previous*/, LD(head_038358));
-        pp_st_u32(node + 0 /*AudioCacheNode.next*/, 0);
+        STR(heap_8010FC80_6144, node, prev_node, LD(head_038358));
+        STR(heap_8010FC80_6144, node, next_node, 0);
         ST(head_038358, node);
         return node;
     }

@@ -19,6 +19,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 static f32 pp_traction_type_factor_get(u32 m);
 void pp_carsetup(u32 m);
@@ -27,7 +28,7 @@ static
 f32 pp_traction_type_factor_get(u32 m)
 {
     {
-        return pp_ld_f32(0x8011121Cu + (u32)pp_ld_s8(m + 13 /*Vehicle2056.traction_type*/) * 4u);
+        return pp_ld_f32(0x8011121Cu + (u32)LDR(Car, m, traction_type) * 4u);
     }
 }
 
@@ -66,14 +67,14 @@ void pp_carsetup(u32 m)
         pp_st_f32(m + 1456 /*Vehicle2056.rolling_resistance*/, pp_traction_type_factor_get(m));
         pp_st_f32(m + 1480 /*Vehicle2056.wheelbase*/, pp_ld_f32(car + 120 /*Car.tire_positions*/ + 0 * 12u + 0 /*Vec3.x*/) - pp_ld_f32(car + 120 /*Car.tire_positions*/ + 2 * 12u + 0 /*Vec3.x*/));
         size = 0x8011F844u + pp_ld_u8(m + 8 /*Vehicle2056.car_type*/) * 16u;
-        pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 0 * 12u + 0 /*Vec3.x*/, pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 2 * 12u + 0 /*Vec3.x*/, pp_ld_f32(size + 8 /*Collision16.side*/)));
-        pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 1 * 12u + 0 /*Vec3.x*/, pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 3 * 12u + 0 /*Vec3.x*/, -pp_ld_f32(size + 8 /*Collision16.side*/)));
-        pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 0 * 12u + 4 /*Vec3.y*/, pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 1 * 12u + 4 /*Vec3.y*/, pp_ld_f32(size + 12 /*Collision16.height*/)));
-        pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 2 * 12u + 4 /*Vec3.y*/, pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 3 * 12u + 4 /*Vec3.y*/, pp_ld_f32(size + 12 /*Collision16.height*/)));
-        pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 0 * 12u + 8 /*Vec3.z*/, pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 1 * 12u + 8 /*Vec3.z*/, pp_ld_f32(size + 0 /*Collision16.front*/)));
-        pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 2 * 12u + 8 /*Vec3.z*/, pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 3 * 12u + 8 /*Vec3.z*/, -pp_ld_f32(size + 4 /*Collision16.rear*/)));
-        max_length = pp_ld_f32(size + 4 /*Collision16.rear*/) < pp_ld_f32(size + 0 /*Collision16.front*/) ? pp_ld_f32(size + 0 /*Collision16.front*/) : pp_ld_f32(size + 4 /*Collision16.rear*/);
-        pp_st_f32(m + 1620 /*Vehicle2056.collision_radius*/, sqrtf((max_length * max_length + pp_ld_f32(size + 8 /*Collision16.side*/) * pp_ld_f32(size + 8 /*Collision16.side*/)) + pp_ld_f32(size + 12 /*Collision16.height*/) * pp_ld_f32(size + 12 /*Collision16.height*/)));
+        pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 0 * 12u + 0 /*Vec3.x*/, pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 2 * 12u + 0 /*Vec3.x*/, LDR(music_x, size, side)));
+        pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 1 * 12u + 0 /*Vec3.x*/, pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 3 * 12u + 0 /*Vec3.x*/, -LDR(music_x, size, side)));
+        pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 0 * 12u + 4 /*Vec3.y*/, pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 1 * 12u + 4 /*Vec3.y*/, LDR(music_x, size, height)));
+        pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 2 * 12u + 4 /*Vec3.y*/, pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 3 * 12u + 4 /*Vec3.y*/, LDR(music_x, size, height)));
+        pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 0 * 12u + 8 /*Vec3.z*/, pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 1 * 12u + 8 /*Vec3.z*/, LDR(music_x, size, front)));
+        pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 2 * 12u + 8 /*Vec3.z*/, pp_st_f32(m + 244 /*Vehicle2056.body_corner*/ + 3 * 12u + 8 /*Vec3.z*/, -LDR(music_x, size, rear)));
+        max_length = LDR(music_x, size, rear) < LDR(music_x, size, front) ? LDR(music_x, size, front) : LDR(music_x, size, rear);
+        pp_st_f32(m + 1620 /*Vehicle2056.collision_radius*/, sqrtf((max_length * max_length + LDR(music_x, size, side) * LDR(music_x, size, side)) + LDR(music_x, size, height) * LDR(music_x, size, height)));
         for (i = 0; i < 4; i++)
             {
                 tire_desc_copy(pp_ld_u32(car + 96 /*Car.tire_info*/ + (u32)i * 4u), m + 1072 /*Vehicle2056.tires*/ + (u32)i * 92u);

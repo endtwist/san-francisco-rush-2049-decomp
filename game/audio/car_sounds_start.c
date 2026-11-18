@@ -35,7 +35,7 @@ void pp_car_sounds_start(u32 vehicle)
             return;
         ready = 0x8010FFC4u + (u32)player * 1u;
         state = 0x80140420u + (u32)player * 84u;
-        pp_st_u32(state + 0 /*Player84.definition*/, 0x8010FD80u + (u32)pp_ld_s8(vehicle + 12 /*Vehicle2056.category*/) * 64u);
+        pp_st_u32(state + 0 /*Player84.definition*/, 0x8010FD80u + (u32)LDR(Car, vehicle, category) * 64u);
         for (i = 0, pair = state + 4 /*Player84.pair*/; i < 2; i++, ({ u32 _o = pair; pair += 20u; _o; }))
             {
                 snd_layer_state_init(pair);

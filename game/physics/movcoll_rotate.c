@@ -16,6 +16,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_movcoll_rotate(s32 tag, u32 origin, u32 m1, u32 m2);
 static void pp_trk_poly_mat(u32 p, u32 o);
@@ -36,13 +37,13 @@ void pp_movcoll_rotate(s32 tag, u32 origin, u32 m1, u32 m2)
         item = LD(movcoll_items);
         for (i = 0; i < LD(movcoll_item_count); i++, ({ u32 _o = item; item += 32u; _o; }))
             {
-                if (tag == pp_ld_u16(item + 0 /*Item.tag*/))
+                if (tag == LDR(heap_80097798_160512, item, tag))
                     {
                         count++;
                         pp_trk_poly_mat(item + 4 /*Item.rot*/, _fp + 36);
                         mat3_mul(m1, _fp + 36, _fp + 72);
                         mat3_mul(m2, _fp + 72, _fp + 36);
-                        out = LD(g_g_polys) + pp_ld_u16(item + 2 /*Item.matrix*/) * 24u + 4 /*OutMatrix.rot*/;
+                        out = LD(g_g_polys) + LDR(heap_80097798_160512, item, matrix) * 24u + 4 /*OutMatrix.rot*/;
                         pp_st_s16(out + 0 * 2u, pp_f2i_s16(pp_ld_f32(_fp + 36 + 0 * 12u + 0 * 4u) * 16384.0f));
                         pp_st_s16(out + 1 * 2u, pp_f2i_s16(pp_ld_f32(_fp + 36 + 0 * 12u + 1 * 4u) * 16384.0f));
                         pp_st_s16(out + 2 * 2u, pp_f2i_s16(pp_ld_f32(_fp + 36 + 0 * 12u + 2 * 4u) * 16384.0f));
@@ -52,9 +53,9 @@ void pp_movcoll_rotate(s32 tag, u32 origin, u32 m1, u32 m2)
                         pp_st_s16(out + 6 * 2u, pp_f2i_s16(pp_ld_f32(_fp + 36 + 2 * 12u + 0 * 4u) * 16384.0f));
                         pp_st_s16(out + 7 * 2u, pp_f2i_s16(pp_ld_f32(_fp + 36 + 2 * 12u + 1 * 4u) * 16384.0f));
                         pp_st_s16(out + 8 * 2u, pp_f2i_s16(pp_ld_f32(_fp + 36 + 2 * 12u + 2 * 4u) * 16384.0f));
-                        pp_st_f32(_fp + 12 + 0 * 4u, (f32)((pp_ld_s16(item + 24 /*Item.pos*/ + 0 * 2u) << 5) + ((pp_ld_u16(item + 30 /*Item.frac*/) & 31744) >> 10)) * 0.03125f);
-                        pp_st_f32(_fp + 12 + 1 * 4u, (f32)((pp_ld_s16(item + 24 /*Item.pos*/ + 1 * 2u) << 5) + ((pp_ld_u16(item + 30 /*Item.frac*/) & 992) >> 5)) * 0.03125f);
-                        pp_st_f32(_fp + 12 + 2 * 4u, (f32)((pp_ld_s16(item + 24 /*Item.pos*/ + 2 * 2u) << 5) + (pp_ld_u16(item + 30 /*Item.frac*/) & 31)) * 0.03125f);
+                        pp_st_f32(_fp + 12 + 0 * 4u, (f32)((pp_ld_s16(item + 24 /*Item.pos*/ + 0 * 2u) << 5) + ((LDR(heap_80097798_160512, item, frac) & 31744) >> 10)) * 0.03125f);
+                        pp_st_f32(_fp + 12 + 1 * 4u, (f32)((pp_ld_s16(item + 24 /*Item.pos*/ + 1 * 2u) << 5) + ((LDR(heap_80097798_160512, item, frac) & 992) >> 5)) * 0.03125f);
+                        pp_st_f32(_fp + 12 + 2 * 4u, (f32)((pp_ld_s16(item + 24 /*Item.pos*/ + 2 * 2u) << 5) + (LDR(heap_80097798_160512, item, frac) & 31)) * 0.03125f);
                         pp_st_f32(_fp + 24 + 0 * 4u, pp_ld_f32(_fp + 12 + 0 * 4u) - pp_ld_f32(origin + 0 * 4u));
                         pp_st_f32(_fp + 24 + 1 * 4u, pp_ld_f32(_fp + 12 + 1 * 4u) - pp_ld_f32(origin + 1 * 4u));
                         pp_st_f32(_fp + 24 + 2 * 4u, pp_ld_f32(_fp + 12 + 2 * 4u) - pp_ld_f32(origin + 2 * 4u));
@@ -69,7 +70,7 @@ void pp_movcoll_rotate(s32 tag, u32 origin, u32 m1, u32 m2)
                         pp_st_s32(_fp + 0 + 0 * 4u, pp_f2i_s32(pp_ld_f32(_fp + 12 + 0 * 4u) * 32.0f));
                         pp_st_s32(_fp + 0 + 1 * 4u, pp_f2i_s32(pp_ld_f32(_fp + 12 + 1 * 4u) * 32.0f));
                         pp_st_s32(_fp + 0 + 2 * 4u, pp_f2i_s32(pp_ld_f32(_fp + 12 + 2 * 4u) * 32.0f));
-                        pt = LD(g_g_verts) + pp_ld_u16(item + 22 /*Item.point*/) * 8u;
+                        pt = LD(g_g_verts) + LDR(heap_80097798_160512, item, point) * 8u;
                         pp_st_u16(pt + 6 /*OutPoint.frac*/, (u16)(((pp_ld_s32(_fp + 0 + 0 * 4u) & 31) << 10) + ((pp_ld_s32(_fp + 0 + 1 * 4u) & 31) << 5) + (pp_ld_s32(_fp + 0 + 2 * 4u) & 31)));
                         pp_st_s16(pt + 0 /*OutPoint.pos*/ + 0 * 2u, (s16)(pp_ld_s32(_fp + 0 + 0 * 4u) >> 5));
                         pp_st_s16(pt + 0 /*OutPoint.pos*/ + 1 * 2u, (s16)(pp_ld_s32(_fp + 0 + 1 * 4u) >> 5));

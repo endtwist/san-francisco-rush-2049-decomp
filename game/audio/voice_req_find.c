@@ -10,6 +10,7 @@
  */
 #include "pp_rt.h"
 #include "state.h"
+#include "records.h"
 
 u32 pp_voice_req_find(s32 key);
 
@@ -17,9 +18,9 @@ u32 pp_voice_req_find(s32 key)
 {
     {
         u32 node;
-        for (node = LD(voice_req_active_list.tail); node != 0; node = pp_ld_u32(node + 4 /*Node.next*/))
+        for (node = LD(voice_req_active_list.tail); node != 0; node = LDR(heap_800A4CB8_1536, node, prev_link))
             {
-                if (pp_ld_s32(node + 12 /*Node.key*/) == key && pp_ld_u8(node + 8 /*Node.kind*/) == 3)
+                if (pp_ld_s32(node + 12 /*Node.key*/) == key && LDR(heap_800A4CB8_1536, node, kind) == 3)
                     return node;
             }
         return 0;

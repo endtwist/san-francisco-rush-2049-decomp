@@ -12,6 +12,7 @@
  */
 #include "pp_rt.h"
 #include "state.h"
+#include "records.h"
 
 u32 pp_track_coin_collected(s32 player, s32 bit);
 
@@ -37,7 +38,7 @@ u32 pp_track_coin_collected(s32 player, s32 bit)
                 data = pp_ld_u32(pp_ld_u32(ref + 0 /*Ref.car*/) + 44 /*Car.data*/);
                 if (!data)
                     return 1;
-                return pp_ld_u16(pp_ld_u32(data + 0 /*Data.base*/) + 232 * 1u + (u32)(selector * 96) * 1u) & (1u << (bit & 31));
+                return pp_ld_u16(LDR(ghost_44024, data, base) + 232 * 1u + (u32)(selector * 96) * 1u) & (1u << (bit & 31));
             }
         if (selector >= 14 && selector < 18)
             {

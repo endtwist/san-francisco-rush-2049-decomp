@@ -20,6 +20,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 static s32 pp_clock_deadline_passed(f32 x, f32 delta);
 void pp_snd_voice_rank_apply(u32 v, s32 dist);
@@ -41,7 +42,7 @@ void pp_snd_voice_rank_apply(u32 v, s32 dist)
     {
         u32 s;
         u32 c;
-        s = pp_ld_u32(v + 8 /*Voice.sound*/);
+        s = LDR(heap_800992AC_960, v, sound);
         if (pp_ld_s32(s + 16 /*Sound.state*/) == 2)
             {
             }
@@ -50,7 +51,7 @@ void pp_snd_voice_rank_apply(u32 v, s32 dist)
                 {
                     return;
                 }
-        if ((f32)dist >= (f32)LD(snd_manager.voice_limit) * 0.75f || (pp_ld_s8(s + 25 /*Sound.looped*/) && pp_ld_s32(s + 16 /*Sound.state*/) == 2 && pp_ld_f32(s + 36 /*Sound.level*/) <= 0.0f && pp_clock_deadline_passed(pp_ld_f32(s + 32 /*Sound.start*/), 0.2f)))
+        if ((f32)dist >= (f32)LD(snd_manager.voice_limit) * 0.75f || (LDR(heap_800992AC_5440, s, looped) && pp_ld_s32(s + 16 /*Sound.state*/) == 2 && LDR(heap_800992AC_5440, s, pos_x) <= 0.0f && pp_clock_deadline_passed(LDR(heap_800992AC_5440, s, start), 0.2f)))
             {
                 if (pp_ld_s32(s + 16 /*Sound.state*/) != 2)
                     {
@@ -59,7 +60,7 @@ void pp_snd_voice_rank_apply(u32 v, s32 dist)
                 c = snd_cmd_alloc();
                 pp_st_u32(0x80143CF0u + (u32)({ u32 _t1 = 0x80110250u; s32 _o = pp_ld_s32(_t1); s32 _n = _o + 1; pp_st_s32(_t1, _n); _o; }) * 4u, c);
                 pp_st_s8(c + 2 /*Cmd.kind*/, 5);
-                pp_st_u32(c + 4 /*Cmd.sound*/, pp_ld_u32(v + 8 /*Voice.sound*/));
+                pp_st_u32(c + 4 /*Cmd.sound*/, LDR(heap_800992AC_960, v, sound));
                 ({ u32 _t2 = pp_ld_u32(c + 4 /*Cmd.sound*/) + 26 /*Sound.refs*/; u8 _o = pp_ld_u8(_t2); u8 _n = (u8)(_o + 1); pp_st_u8(_t2, _n); _o; });
                 return;
             }
@@ -67,12 +68,12 @@ void pp_snd_voice_rank_apply(u32 v, s32 dist)
             {
                 return;
             }
-        if (pp_ld_f32(s + 36 /*Sound.level*/) > 0.1f || (!pp_ld_s8(s + 25 /*Sound.looped*/) && pp_ld_s32(s + 20 /*Sound.mode*/) == 1))
+        if (LDR(heap_800992AC_5440, s, pos_x) > 0.1f || (!LDR(heap_800992AC_5440, s, looped) && LDR(heap_800992AC_5440, s, mode) == 1))
             {
                 c = snd_cmd_alloc();
                 pp_st_u32(0x80143AE8u + (u32)({ u32 _t3 = 0x8011024Cu; s32 _o = pp_ld_s32(_t3); s32 _n = _o + 1; pp_st_s32(_t3, _n); _o; }) * 4u, c);
                 pp_st_s8(c + 2 /*Cmd.kind*/, 3);
-                pp_st_u32(c + 4 /*Cmd.sound*/, pp_ld_u32(v + 8 /*Voice.sound*/));
+                pp_st_u32(c + 4 /*Cmd.sound*/, LDR(heap_800992AC_960, v, sound));
                 ({ u32 _t4 = pp_ld_u32(c + 4 /*Cmd.sound*/) + 26 /*Sound.refs*/; u8 _o = pp_ld_u8(_t4); u8 _n = (u8)(_o + 1); pp_st_u8(_t4, _n); _o; });
             }
     }

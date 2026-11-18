@@ -11,6 +11,7 @@
  * ROM: 0x80098620 (144 bytes)
  */
 #include "pp_rt.h"
+#include "records.h"
 
 void pp_tree_insert(u32 t, u32 pp, u32 n);
 
@@ -23,12 +24,12 @@ void pp_tree_insert(u32 t, u32 pp, u32 n)
                 if (pp_ld_u32(pp) == 0)
                     {
                         pp_st_u32(pp, n);
-                        pp_st_u32(n + 0 /*Node.left*/, 0);
+                        STR(heap_800992AC_960, n, child, 0);
                         pp_st_u32(pp_ld_u32(pp) + 4 /*Node.right*/, 0);
-                        pp_st_s32(t + 4 /*.count*/, pp_ld_s32(t + 4 /*.count*/) + 1);
+                        STR(unk_80143F58, t, count, LDR(unk_80143F58, t, count) + 1);
                         return;
                     }
-                if ((s32)pp_call_i(pp_ld_u32(t + 0 /*.cmp*/), "ii", "indirect", 2, pp_ai(n), pp_ai(pp_ld_u32(pp))) < 0)
+                if ((s32)pp_call_i(LDR(unk_80143F58, t, cmp), "ii", "indirect", 2, pp_ai(n), pp_ai(pp_ld_u32(pp))) < 0)
                     {
                         pp = pp_ld_u32(pp) + 0 /*Node.left*/;
                     }

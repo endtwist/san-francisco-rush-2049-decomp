@@ -7,17 +7,18 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#include "records.h"
 
 u8 pp_synth_mcmd_set_note(u32 state, u32 command);
 
 u8 pp_synth_mcmd_set_note(u32 state, u32 command)
 {
     {
-        pp_st_u16(state + 80 /*MacroState_800225FC.note50*/, (u16)((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 8) & 127));
+        STR(rec2_284, state, note, (u16)((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 8) & 127));
         pp_st_s8(state + 192 /*MacroState_800225FC.detuneC0*/, (s8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 16));
         if (voiceIsLastStarted(state))
             {
-                inpSetMidiLastNote(pp_ld_u8(state + 74 /*MacroState_800225FC.channel4A*/), pp_ld_u8(state + 75 /*MacroState_800225FC.set4B*/), (u8)pp_ld_u16(state + 80 /*MacroState_800225FC.note50*/));
+                inpSetMidiLastNote(LDR(rec2_284, state, midi_channel), LDR(rec2_284, state, midi_set), (u8)LDR(rec2_284, state, note));
             }
         pp_st_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u, 4);
         return (u8)synth_mcmd_wait(state, command);

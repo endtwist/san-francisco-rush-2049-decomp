@@ -13,6 +13,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 static void pp_update_rear_camera(u32 car, f32 ab, f32 AB, u32 camoff);
 void pp_DeathCam(u32 car, u32 pos, u32 uvs);
@@ -124,7 +125,7 @@ void pp_DeathCam(u32 car, u32 pos, u32 uvs)
         s32 j;
         s32 slot;
         slot = pp_ld_s8(car + 860 /*Cr.player*/);
-        scene_node_pose_set(pp_ld_s16(car + 246 /*Cr.s_f6*/), pos, uvs);
+        scene_node_pose_set(LDR(CarData, car, pose_node), pos, uvs);
         pp_st_f32(0x80152708u + (u32)slot * 4u, 0.13f);
         pp_update_rear_camera(car, (f32)30, (f32)16, _fp + 12);
         for (i = 0; i < 3; i++)

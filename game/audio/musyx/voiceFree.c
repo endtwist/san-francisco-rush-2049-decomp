@@ -12,6 +12,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_voiceFree(u32 state);
 
@@ -25,20 +26,20 @@ void pp_voiceFree(u32 state)
         link = 0x80050440u + index * 4u;
         pp_st_u32(state + 0 /*VoiceState.command00*/, 0);
         pp_st_u8(state + 46 /*VoiceState.channel2E*/, 0);
-        if (pp_ld_u16(link + 2 /*FreeLink.active*/) == 0)
+        if (LDR(unk_80050440_4, link, active) == 0)
             {
-                pp_st_u16(link + 2 /*FreeLink.active*/, 1);
+                STR(unk_80050440_4, link, active, 1);
                 if (LD(voice_pool.free_head) != 255)
                     {
-                        pp_st_u8(link + 0 /*FreeLink.previous*/, LD(voice_pool.free_tail));
-                        pp_st_u8(link + 1 /*FreeLink.next*/, 255);
+                        STR(unk_80050440_4, link, previous, LD(voice_pool.free_tail));
+                        STR(unk_80050440_4, link, next, 255);
                         ST(arr_80050440, LD(voice_pool.free_tail), next, (u8)index);
                     }
                 else
                     {
                         ST(voice_pool.free_head, (u8)index);
-                        pp_st_u8(link + 1 /*FreeLink.next*/, 255);
-                        pp_st_u8(link + 0 /*FreeLink.previous*/, 255);
+                        STR(unk_80050440_4, link, next, 255);
+                        STR(unk_80050440_4, link, previous, 255);
                     }
                 ST(voice_pool.free_tail, (u8)index);
                 if (pp_ld_u8(state + 76 /*VoiceState.external4C*/))

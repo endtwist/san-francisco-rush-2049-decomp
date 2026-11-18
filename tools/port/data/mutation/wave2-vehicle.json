@@ -123,7 +123,7 @@
 "sites_executed": 216,
 "sites_total": 239,
 "src": "game/audio/car_engine_sound_update.c",
-"src_sha": "740c27f850a07a408fa8114e8c66c48cf9bcd1470a42eca921df81d295d69939"
+"src_sha": "8ccd054c625692be82261a1e38b6b8aaf72ee9f3725e7424d9ebd62300571731"
 },
 "car_exhaust_flames_update": {
 "code_lines": 167,
@@ -144,7 +144,7 @@
 "sites_executed": 708,
 "sites_total": 813,
 "src": "game/objects/car_exhaust_flames_update.c",
-"src_sha": "26ea5e6958a9ba756ed5945376863c2076989e4c374a059af0db651743a75cf3"
+"src_sha": "4a88a73dcbc08a85bce0d1f3363add971e72adbb1966181aa46cd6dca6ab1464"
 },
 "car_explosion_particles_update": {
 "code_lines": 129,
@@ -165,7 +165,7 @@
 "sites_executed": 527,
 "sites_total": 527,
 "src": "game/objects/car_explosion_particles_update.c",
-"src_sha": "7006a995f1e9637586044148f4031de7773699cec53acdb410c01c3aacc1c8d5"
+"src_sha": "3c84db97ce2bfea505867bb6a4ec3895893a005bde900ed55f6de60436ce8853"
 },
 "car_orient_on_path": {
 "code_lines": 123,
@@ -400,7 +400,7 @@
 "sites_executed": 155,
 "sites_total": 155,
 "src": "game/track/frame_task_submit.c",
-"src_sha": "e574fb79d7c24aacf0ec7948d8955f407bab100e093fb467cfdd9f2daa17b4f7"
+"src_sha": "e37aba54546284ad6460417e97b5da7df6879f6c8aff96096649f7bcf684e42f"
 },
 "gate_path_lengths_compute": {
 "code_lines": 150,
@@ -442,7 +442,7 @@
 "sites_executed": 61,
 "sites_total": 61,
 "src": "game/hud/hud_elapsed_bg_anim.c",
-"src_sha": "5e23ed5b6fe466b96925a5c115b1238772be78a54fedd92e43744872456f4743"
+"src_sha": "597e1c854b1dcd279dcb4066a61b05a3815b3d997b52698719b8cb7d33bbdade"
 },
 "hud_place_counter_draw": {
 "code_lines": 60,
@@ -484,7 +484,7 @@
 "sites_executed": 16,
 "sites_total": 16,
 "src": "game/save/lang_res_swap.c",
-"src_sha": "c2697d1abbdf4bd3c9358f9f8d2c01a8dfe6224a90753fba074cbd8e3a94cb5e"
+"src_sha": "3606581cc35e15651cf378db1b6afc14d3d777437df6c4531e0749ad82c5d445"
 },
 "model_node_tree_create": {
 "code_lines": 50,
@@ -505,7 +505,7 @@
 "sites_executed": 61,
 "sites_total": 61,
 "src": "game/physics/model_node_tree_create.c",
-"src_sha": "f3ad16f5b65c4e4a2a4f5414b24a67029ea95e2183b3db257c263322d1df2458"
+"src_sha": "8fd7d2a48ce7ae015615659620dfe370de3eaf4d568c6750c6ba5f2f0a2cd4b8"
 },
 "notice_box_create_once": {
 "code_lines": 22,
@@ -631,7 +631,7 @@
 "sites_executed": 145,
 "sites_total": 153,
 "src": "game/ai/race_stats_commit_mode2.c",
-"src_sha": "c00b96e50db2212ebde50cb7f43bfa715a603b596d121c385a71ee94f382dc6f"
+"src_sha": "21c067598bb93387abf59e55cee185a44016a38ca09f5a52edc7b00dd8bc2e1b"
 },
 "res_release_by_id": {
 "code_lines": 14,
@@ -799,7 +799,7 @@
 "sites_executed": 54,
 "sites_total": 54,
 "src": "game/objects/track_prop_car_match_update.c",
-"src_sha": "67e22cee104091a41681a7702d20092718814c08772ca2a79c84430df33587c0"
+"src_sha": "ebe3d7be6422584cfddd51c7802dfe868947525e52b99727a20026d9335a30bc"
 },
 "trk_poly_test": {
 "code_lines": 103,

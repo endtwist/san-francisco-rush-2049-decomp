@@ -10,6 +10,7 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#include "records.h"
 
 static s32 pp_visual_show_set(s32 show, u32 v);
 s32 pp_visual_part_show_set(u32 v, s32 show, s32 part);
@@ -20,9 +21,9 @@ s32 pp_visual_show_set(s32 show, u32 v)
 {
     {
         if (show)
-            scene_node_show(pp_ld_s16(v + 6 /*Visual.object*/), 0, 15);
+            scene_node_show(LDR(CarData_x, v, object), 0, 15);
         else
-            scene_node_hide(pp_ld_s16(v + 6 /*Visual.object*/), 1, 15);
+            scene_node_hide(LDR(CarData_x, v, object), 1, 15);
         return show;
     }
 }
@@ -33,9 +34,9 @@ s32 pp_visual_part_show_set(u32 v, s32 show, s32 part)
         if (part < 0)
             return pp_visual_show_set(show, v);
         if (show)
-            scene_node_show(pp_ld_s16(v + 6 /*Visual.object*/), 0, 1 << (part & 31));
+            scene_node_show(LDR(CarData_x, v, object), 0, 1 << (part & 31));
         else
-            scene_node_hide(pp_ld_s16(v + 6 /*Visual.object*/), 1, 1 << (part & 31));
+            scene_node_hide(LDR(CarData_x, v, object), 1, 1 << (part & 31));
         return show;
     }
 }

@@ -12,6 +12,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 s32 pp_voice_is_active(s32 id);
 
@@ -28,7 +29,7 @@ s32 pp_voice_is_active(s32 id)
                         if (pp_ld_s8(LD(snd_voices.table) + slot * 24u + 1 /*.b1*/) != 0)
                             {
                                 e = LD(snd_voices.table) + (u32)(s32)slot * 24u;
-                                return sndFXCheck(pp_ld_u32(e + 16 /*.handle*/)) != (u32)-1;
+                                return sndFXCheck(LDR(heap_800A4CB8_384, e, fx_handle)) != (u32)-1;
                             }
                         return 1;
                     }

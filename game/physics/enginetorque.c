@@ -11,6 +11,7 @@
  * ROM: 0x800E2D18 (488 bytes)
  */
 #include "pp_rt.h"
+#include "records.h"
 
 static s16 pp_interp(s32 a, s32 b, s32 rem, s32 total);
 s16 pp_enginetorque(u32 m, s16 rpm, s16 throttle, u32 torquecurve);
@@ -61,7 +62,7 @@ s16 pp_enginetorque(u32 m, s16 rpm, s16 throttle, u32 torquecurve)
         hi_ptr = torquecurve + (u32)((tindex + 1) * 12) * 2u + (u32)(s32)rindex * 2u + 1 * 2u;
         right = pp_interp(pp_ld_s16(low_ptr), pp_ld_s16(hi_ptr), rrem, 1150 - 1);
         right = pp_interp(left, right, trem, 14);
-        right = (s16)((f32)right * (pp_ld_f32(pp_ld_u32(m + 4 /*.unk4*/) + 8 /*.unk8*/) * pp_ld_f32(0x801110C4u + (u32)pp_ld_s8(m + 12 /*.unkC*/) * 12u + (u32)pp_ld_s8(m + 11 /*.unkB*/) * 4u)));
+        right = (s16)((f32)right * (pp_ld_f32(pp_ld_u32(m + 4 /*.unk4*/) + 8 /*.unk8*/) * pp_ld_f32(0x801110C4u + (u32)LDR(Car, m, category) * 12u + (u32)pp_ld_s8(m + 11 /*.unkB*/) * 4u)));
         return right;
     }
 }

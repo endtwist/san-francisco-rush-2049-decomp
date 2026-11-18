@@ -19,6 +19,7 @@
 #include "runtime/pp_rt.h"
 #include "rom_calls.h"
 #include "state.h"
+#include "records.h"
 
 void (*race_load_spin_hook)(void);
 #define SPIN_NO_HOOK() pp_fault("race_load: gfx task count != 0 and no host spin hook (only the threaded boot can wait here)", 0x800A5BB8u)
@@ -295,23 +296,23 @@ void race_load_ghosts(void)
             u32 rows = RL_LW(RL_LW(RL_LW(RL_LW(s4 + 0x48)) + 0x2C));
             s32 trk = LD(g_track_index);
             pp_st_u32(s0 + 0x30, pp_ld_u16(rows + (u32)v0 * 96u + (u32)trk * 96u + 0xE0));
-            pp_st_u8(s0 + 6, (u8)LD(g_track_index));
-            pp_st_u8(s0 + 7, (u8)LD(hhigh));
+            STR(hud_7544, s0, track_index, (u8)LD(g_track_index));
+            STR(hud_7544, s0, hhigh_, (u8)LD(hhigh));
             rl_memcpy(s0 + 0x16, RL_LW(RL_LW(s4 + 0x48)) + 0x14, 0xD);
             rl_memcpy(s0 + 0x28, RL_LW(RL_LW(s4 + 0x48)) + 0xC, 8);
-            pp_st_u8(s0 + 9, (u8)profile_colour_get(RL_LW(s4 + 0x48)));
+            STR(hud_7544, s0, colour, (u8)profile_colour_get(RL_LW(s4 + 0x48)));
             u32 prof = RL_LW(RL_LW(RL_LW(RL_LW(s4 + 0x48)) + 0x2C));
             rl_memcpy(s0 + 0xA, prof + pp_ld_u8(s6 + 1) * 16u + 0x744, 0xC);
             pp_st_u8(s0 + 8, pp_ld_u8(s6 + 1));
-            pp_st_f32(s0 + 0x34, LD(g_tick_len));
+            STR(hud_7544, s0, tick_len, LD(g_tick_len));
             if (LD(g_no_hud) == 0) {
                 f32 f6 = pp_ld_f32(0x80111754u + (u32)LD(g_track_index) * 4u);
                 f32 f4 = (f32)(f6 + 10.0);
                 s32 t = pp_f2i_s32(f4 * LD(ticks_per_sec));
-                pp_st_u32(s0 + 0x54, (u32)t);
-                pp_st_u32(s0 + 0x4C, heap_alloc(0, t * 3));
+                STR(hud_7544, s0, len, (u32)t);
+                STR(hud_7544, s0, pos_buf, heap_alloc(0, t * 3));
             }
-            pp_st_u32(s0 + 0x50, 0);
+            STR(hud_7544, s0, pos, 0);
             s5++; lst += 4; s1 += 4; s2 += 4; s3 += 0x2C; s4 += 0x4C; s6 += 8;
         } while (s5 < LD(g_num_humans));
     }
@@ -330,7 +331,7 @@ void race_load_ghosts(void)
                 pp_st_u32(RL_LW(RL_LW(ent + 0x28)) + 0x4C, RL_LW(RL_LW(ent + 0x24)));
                 u32 s0 = RL_LW(RL_LW(ent + 0x28));
                 u32 s4 = 0x8014A118u + 0x4Cu * (u32)s5;
-                pp_st_u32(s0 + 0x50, 0);
+                STR(hud_7544, s0, pos, 0);
                 u32 s2 = pp_ld_u32(sp + 0x84) + 0x801409F0u;
                 u32 k13 = 13u * (u32)s5, k52 = 52u * (u32)s5;
                 u32 s1 = pp_ld_u8(s0 + 8);
@@ -340,7 +341,7 @@ void race_load_ghosts(void)
                 rl_memset(RL_LW(s2), 0x30);
                 rl_memcpy(RL_LW(RL_LW(s4 + 0x48)) + 0x14, s0 + 0x16, 0xD);
                 pp_st_u8(s4, (u8)s5); pp_st_u8(s4 + 1, (u8)s5);
-                pp_st_u8(s4 + 0x42, pp_ld_u8(s0 + 9));
+                pp_st_u8(s4 + 0x42, LDR(hud_7544, s0, colour));
                 pp_st_u8(0x8011103Cu + k13 + s1 + 0xD, (u8)pp_ld_s8(s0 + 0xA));
                 pp_st_u8(0x80111080u + k13 + s1 + 0xD, (u8)pp_ld_s8(s0 + 0xB));
                 pp_st_u8(0x8011119Cu + k13 + s1 + 0xD, (u8)pp_ld_s8(s0 + 0xC));
@@ -359,7 +360,7 @@ void race_load_ghosts(void)
                 pp_st_u8(s3 + 6, 0xB0);
                 pp_st_u8(s3 + 7, 6);
                 pp_st_u8(s6 + 0x7CC, 2);
-                f32 f4 = pp_ld_f32(s0 + 0x34);
+                f32 f4 = LDR(hud_7544, s0, tick_len);
                 u32 c1 = pp_ld_u32(sp + 0xA8) + 1;
                 pp_st_u32(sp + 0xA8, c1);
                 pp_st_f32(s6 + 0x718, f4);

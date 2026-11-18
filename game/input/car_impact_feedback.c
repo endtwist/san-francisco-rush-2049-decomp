@@ -97,9 +97,9 @@ void pp_car_impact_feedback(u32 m)
         do
             {
                 var_v1 = var_v1 + 24;
-                if (pp_ld_s32(var_v0 + 20 /*Impact24.flag*/) != 0)
+                if (LDR(stunt_rules_x, var_v0, flag) != 0)
                     {
-                        temp_f0_2 = pp_ld_f32(var_v0 + 0 /*Impact24.force*/);
+                        temp_f0_2 = LDR(stunt_rules_x, var_v0, force);
                         if (var_f12 < temp_f0_2)
                             {
                                 var_f12 = temp_f0_2;
@@ -128,14 +128,14 @@ void pp_car_impact_feedback(u32 m)
         var_f18 = (var_f2 * 0.00390625f) * temp_f22_2;
         do
             {
-                if (pp_ld_s32(var_v0_2 + 20 /*Impact24.flag*/) != 0)
+                if (LDR(stunt_rules_x, var_v0_2, flag) != 0)
                     {
-                        if (var_f12 * 0.5f < pp_ld_f32(var_v0_2 + 0 /*Impact24.force*/))
+                        if (var_f12 * 0.5f < LDR(stunt_rules_x, var_v0_2, force))
                             {
                                 var_s0 = (s16)(var_s0 | (1 << var_a0));
                             }
-                        pp_st_f32(var_v0_2 + 0 /*Impact24.force*/, 0.0f);
-                        pp_st_s32(var_v0_2 + 20 /*Impact24.flag*/, 0);
+                        STR(stunt_rules_x, var_v0_2, force, 0.0f);
+                        STR(stunt_rules_x, var_v0_2, flag, 0);
                     }
                 var_a0 = var_a0 + 1;
                 ({ u32 _o = var_v0_2; var_v0_2 += 24u; _o; });
@@ -328,25 +328,25 @@ block_68:
                 pp_st_f32(temp_a0, 0.0f);
             }
         temp_v0 = pp_ld_s8(m + 1602 /*AudioModel2056.collision_kind*/);
-        if (temp_v0 < pp_ld_s8(m + 1603 /*AudioModel2056.last_collision_kind*/))
+        if (temp_v0 < LDR(Car, m, last_collision_kind))
             {
-                pp_st_s8(m + 1603 /*AudioModel2056.last_collision_kind*/, temp_v0);
+                STR(Car, m, last_collision_kind, temp_v0);
             }
-        if (temp_v0 != pp_ld_s8(m + 1603 /*AudioModel2056.last_collision_kind*/) && (pp_st_s8(m + 1603 /*AudioModel2056.last_collision_kind*/, temp_v0), pp_ld_f32(temp_a0) == 0.0f) && (pp_st_f32(temp_a0, LD(g_timer_sec)), !(pp_ld_s32(0x801174B4u) & 2097152)))
+        if (temp_v0 != LDR(Car, m, last_collision_kind) && (STR(Car, m, last_collision_kind, temp_v0), pp_ld_f32(temp_a0) == 0.0f) && (pp_st_f32(temp_a0, LD(g_timer_sec)), !(pp_ld_s32(0x801174B4u) & 2097152)))
             {
-                temp_v0_2 = pp_ld_s8(m + 1603 /*AudioModel2056.last_collision_kind*/);
+                temp_v0_2 = LDR(Car, m, last_collision_kind);
                 switch ((s32)temp_v0_2)
                     {
                         case 1:
-                            temp_v0_3 = pp_ld_s16(m + 1604 /*AudioModel2056.collision_direction*/);
+                            temp_v0_3 = LDR(Car, m, collision_mask);
                         snd_start_cmd(9u, pp_ld_s16(m + 1990 /*AudioModel2056.player*/), 1u, 2u, 1.0f, (f32)pp_ld_s16(0x8011F020u + (u32)temp_v0_3 * 2u), (f32)pp_ld_s16(0x8011F040u + (u32)temp_v0_3 * 2u));
                         return;
                         case 2:
-                            temp_v0_4 = pp_ld_s16(m + 1604 /*AudioModel2056.collision_direction*/);
+                            temp_v0_4 = LDR(Car, m, collision_mask);
                         snd_start_cmd(5u, pp_ld_s16(m + 1990 /*AudioModel2056.player*/), 1u, 2u, 1.0f, (f32)pp_ld_s16(0x8011F020u + (u32)temp_v0_4 * 2u), (f32)pp_ld_s16(0x8011F040u + (u32)temp_v0_4 * 2u));
                         return;
                         case 3:
-                            temp_v0_5 = pp_ld_s16(m + 1604 /*AudioModel2056.collision_direction*/);
+                            temp_v0_5 = LDR(Car, m, collision_mask);
                         snd_start_cmd(3u, pp_ld_s16(m + 1990 /*AudioModel2056.player*/), 1u, 2u, 1.0f, (f32)pp_ld_s16(0x8011F020u + (u32)temp_v0_5 * 2u), (f32)pp_ld_s16(0x8011F040u + (u32)temp_v0_5 * 2u));
                         break;
                     }

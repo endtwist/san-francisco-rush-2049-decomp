@@ -14,6 +14,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_music_start(s32 arg0, s32 arg1);
 
@@ -29,8 +30,8 @@ void pp_music_start(s32 arg0, s32 arg1)
                         res_slot_activate(LD(g_music.resource_slot));
                         pp_st_u32(0x80151ADCu, res_slot_data_get(LD(g_music.resource_slot)));
                         e = 0x8011F070u + (u32)arg0 * 4u;
-                        sndPushGroup(pp_ld_u32(0x80152464u), pp_ld_u16(e + 2 /*SeqEntry.h2*/), LD(g_audio.sample_bank_rom_offset), pp_ld_u32(0x80152690u), pp_ld_u32(0x801526D8u));
-                        pp_st_s32(0x8011EAA0u, sndSeqPlayEx(pp_ld_u16(e + 2 /*SeqEntry.h2*/), (u16)arg0, pp_ld_u32(0x80151ADCu), 0));
+                        sndPushGroup(pp_ld_u32(0x80152464u), LDR(music_1512, e, group_id), LD(g_audio.sample_bank_rom_offset), pp_ld_u32(0x80152690u), pp_ld_u32(0x801526D8u));
+                        pp_st_s32(0x8011EAA0u, sndSeqPlayEx(LDR(music_1512, e, group_id), (u16)arg0, pp_ld_u32(0x80151ADCu), 0));
                         ST(g_music.current_song, arg0);
                     }
             }

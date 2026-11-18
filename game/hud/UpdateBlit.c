@@ -9,6 +9,7 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#include "records.h"
 
 static void pp_Input_InitPadHandlers(u32 index, u32 h8, u32 w4, u32 w0, u32 hA, u32 hC, u32 h10, u32 h12);
 void pp_UpdateBlit(u32 spr);
@@ -18,9 +19,9 @@ void pp_Input_InitPadHandlers(u32 index, u32 h8, u32 w4, u32 w0, u32 hA, u32 hC,
 {
     {
         u32 r = 0x80140BF0u + index * 32u;
-        pp_st_u32(r + 4 /*.word4*/, w4);
-        pp_st_u32(r + 0 /*.word0*/, w0);
-        pp_st_u16(r + 8 /*.half8*/, (u16)h8);
+        STR(battle_rules_x, r, tex, w4);
+        STR(battle_rules_x, r, pal, w0);
+        STR(battle_rules_x, r, model, (u16)h8);
         pp_st_u16(r + 10 /*.halfA*/, (u16)hA);
         pp_st_u16(r + 12 /*.halfC*/, (u16)hC);
         pp_st_u16(r + 16 /*.half10*/, (u16)h10);

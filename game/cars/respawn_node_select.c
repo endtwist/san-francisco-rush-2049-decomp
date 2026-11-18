@@ -110,15 +110,15 @@ void pp_respawn_node_select(u32 s0, u32 s2, u32 s3)
             s32 t0 = LD(road_graph.branch_count);
             u32 a2 = LD(road_graph.branches);
             for (s32 a1 = 0; a1 < t0; a1++, a2 += 0x10u) {
-                s32 n = pp_ld_u16(a2 + 0xA);
+                s32 n = LDR(heap_80097798_30656, a2, count);
                 u32 v1 = 0;
                 for (s32 a3 = 0; a3 < n; a3++, v1 += 6u) {
-                    f32 d = dist3(pp_ld_u32(a2 + 0xC) + v1, x, y, z);
+                    f32 d = dist3(LDR(heap_80097798_30656, a2, points) + v1, x, y, z);
                     if (d < best) {
                         pp_st_s32(p80, a3);
                         pp_st_s32(p84, a1);
                         best = d;
-                        n = pp_ld_u16(a2 + 0xA);
+                        n = LDR(heap_80097798_30656, a2, count);
                     }
                 }
             }

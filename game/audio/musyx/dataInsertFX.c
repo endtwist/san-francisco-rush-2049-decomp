@@ -11,6 +11,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 s32 pp_dataInsertFX(u16 id, u32 descriptors, u16 count);
 
@@ -29,7 +30,7 @@ s32 pp_dataInsertFX(u16 id, u32 descriptors, u16 count)
                 ST(arr_80042230, LD(data_registry.fx_count), descriptors, descriptors);
                 for (i = 0; i < count; i++)
                     {
-                        pp_st_u8(descriptors + 9 /*.state*/, 31);
+                        STR(heap_80097798_6880, descriptors, parameter, 31);
                         ({ u32 _o = descriptors; descriptors += 12u; _o; });
                     }
                 ST(data_registry.fx_count, LD(data_registry.fx_count) + 1);

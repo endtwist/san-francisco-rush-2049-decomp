@@ -13,6 +13,7 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_tire_friction_circle(u32 m, u32 tirev, f32 normalforce, f32 torque, u32 tire, u32 sfp, u32 trp);
 
@@ -38,7 +39,7 @@ void pp_tire_friction_circle(u32 m, u32 tirev, f32 normalforce, f32 torque, u32 
         f32 realtorque;
         f32 alpha;
         realtorque = torque;
-        temp = pp_ld_f32(m + 1472 /*.mass*/) * pp_ld_f32(tire + 0 /*.tradius*/);
+        temp = LDR(Car, m, mass_scale) * pp_ld_f32(tire + 0 /*.tradius*/);
         pp_st_s8(tire + 88 /*.slipflag*/, 0);
         torque = (temp * torque) / (temp + (f32)1.0 / pp_ld_f32(tire + 20 /*.invmi*/));
         if (normalforce <= (f32)0)
