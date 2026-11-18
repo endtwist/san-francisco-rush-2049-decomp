@@ -1,0 +1,341 @@
+type	offset	width_kind	struct_name	field_name	c_type	confidence	evidence
+seq+*	0	4:u	seq	track_cursor	u32	medium	Track.cursor at tracks+4 in seq_pattern_list_handle
+seq+*	4	4:u	seq	bank_a	u32	high	/*SequenceContext.bank_a*/ seqStartPlay.c:115
+seq+*	136	4:u	seq	bank_b	u32	high	/*SequenceContext.bank_b*/ seqStartPlay.c:127
+seq+*	268	4:u	seq	data	u32	high	/*SequenceContext.data*/ seqStartPlay.c:47
+seq+*	280	4:u	seq	step_fraction	u32	high	/*Context.step_fraction*/ seq_pattern_list_handle.c:111
+seq+*	284	4:u	seq	step_time	u32	high	/*Context.step_time*/ seq_pattern_list_handle.c:113
+seq+*	288	4:u	seq	lookahead	u32	high	/*Context.lookahead*/ seq_pattern_list_handle.c:42
+seq+*	292	4:u	seq	tempo	u32	high	/*SequenceContext.tempo*/ seqStartPlay.c:88
+seq+*	3944	4:u	seq	master_current	u32	high	/*SequenceContext.master*/ + /*SequenceStream.current*/ seqStartPlay.c:96
+seq+*	3960	4:u	seq	note_head	u32	high	/*SequenceContext.note_head*/ seqStartPlay.c:110
+seq+*	3964	4:u	seq	note_tail	u32	high	/*SequenceContext.note_tail*/ seqStartPlay.c:110
+seq+*	4032	1:u	seq	active	u8	high	/*SequenceContext.active*/ seqStartPlay.c:148
+seq+*	4033	1:u	seq	available	u8	high	/*SequenceContext.available*/ seqStartPlay.c:150
+seq+*	4034	2:u	seq	speed	u16	high	/*SequenceContext.speed*/ seqStartPlay.c:56
+seq+*	4036	1:u	seq	group	u8	high	/*SequenceContext.group*/ seqStartPlay.c:50
+seq+*	4037	1:u	seq	state	u8	high	/*SequenceContext.state*/ seqStartPlay.c:97
+seq+*	4038	2:u	seq	counter	u16	high	/*SequenceContext.counter*/ seqStartPlay.c:141
+seq+*	4084	1:u	seq	pending	u8	high	/*SequenceContext.pending*/ seqStartPlay.c:44
+CarData+392	4	2:s	game_car	state	s16	high	/*.state*/ car_spark_bottom_update.c:117
+CarData+392	6	2:s	game_car	model	s16	high	/*.model*/ car_spark_bottom_update.c:103
+CarData+392	8	2:s	game_car	player	s16	high	/*.player*/ car_spark_bottom_update.c:100
+heap_8038CD14_4064	0	4:u	venue_gfx_list	gfx_w0	u32	medium	display list word 0x01004008 stored
+heap_8038CD14_4064	4	4:u	venue_gfx_list	gfx_w1	u32	medium	display list word 2 (texture address) stored
+heap_8038CD14_4064	8	4:u	venue_gfx_list	gfx_w2	u32	medium	display list word 0xE7000000 stored
+heap_8038CD14_4064	12	4:u	venue_gfx_list	gfx_w3	u32	medium	display list word 0 stored
+heap_8038CD14_4064	16	4:u	venue_gfx_list	gfx_w4	u32	medium	display list word 0xE200001C stored
+heap_8038CD14_4064	20	4:u	venue_gfx_list	gfx_w5	u32	medium	display list word 0xC8112230 stored
+heap_8038CD14_4064	24	4:u	venue_gfx_list	gfx_w6	u32	medium	display list word 0xFCFFFFFF stored
+heap_8038CD14_4064	28	4:u	venue_gfx_list	gfx_w7	u32	medium	display list word 0xFFFE7C38 stored
+heap_80097798_16416	0	1:u	texture_desc	unk_0	u8	low	no field label in excerpts
+heap_80097798_16416	16	2:u	texture_desc	width	u16	high	/*.width*/ ui_frame_draw.c:238
+heap_80097798_16416	18	2:u	texture_desc	height	u16	high	/*.height*/ ui_frame_draw.c:309
+heap_80097798_16416	20	1:u	texture_desc	siz	u8	high	/*.siz*/ ui_frame_draw.c:239
+heap_80097798_16416	20	4:s	texture_desc	table	s32	high	/*.table*/ ui_frame_draw.c:286
+heap_80097798_16416	21	1:u	texture_desc	fmt	u8	high	/*.fmt*/ ui_frame_draw.c:240
+heap_80097798_16416	22	2:s	texture_desc	palette	s16	high	/*.palette*/ ui_frame_draw.c:289
+heap_80097798_16416	24	4:u	texture_desc	image	u32	high	/*.image*/ ui_frame_draw.c:333
+hud+7544	5	1:s	hud	mode	s8	medium	replay reads s+5 as mode; race_load sets 0xFF
+hud+7544	5	1:u	hud	mode	u8	medium	race_load sets s0+5 to 0xFF
+hud+7544	6	1:u	hud	track_index	u8	medium	stored (u8)LD(g_track_index)
+hud+7544	7	1:u	hud	hhigh	u8	medium	stored (u8)LD(hhigh)
+hud+7544	8	1:u	hud	unk_8	u8	low	no field label in excerpts
+hud+7544	9	1:u	hud	colour	u8	medium	stored profile_colour_get(...)
+hud+7544	48	4:u	hud	unk_30	u32	low	no field label in excerpts
+hud+7544	52	4:f	hud	tick_len	f32	medium	stored LD(g_tick_len) as f32
+hud+7544	76	4:u	hud	pos_buf	u32	medium	heap_alloc(0,t*3) stored here; bytes indexed by pos
+hud+7544	80	4:u	hud	pos	u32	medium	read as replay position pp_ld_u32(s+0x50)
+hud+7544	84	4:u	hud	len	u32	medium	bound check pos < ld(s+0x54)
+heap_800C84FC_2816	0	4:u	snd_cam	next	u32	high	/*Link.next*/ voice_play_3d.c:287
+heap_800C84FC_2816	4	4:u	snd_cam	prev	u32	high	/*Link.prev*/ voice_play_3d.c:235
+heap_800C84FC_2816	8	1:s	snd_cam	active	s8	high	/*Cam.active*/ voice_play_3d.c:100
+heap_800C84FC_2816	9	1:s	snd_cam	queued	s8	high	/*Cam.queued*/ voice_play_3d.c:103
+heap_800C84FC_2816	12	4:f	snd_cam	x	f32	high	/*CamSlot.x*/ voice_position_set.c:60
+heap_800C84FC_2816	16	4:f	snd_cam	y	f32	high	/*CamSlot.y*/ voice_position_set.c:61
+heap_800C84FC_2816	20	4:f	snd_cam	z	f32	high	/*CamSlot.z*/ voice_position_set.c:62
+heap_800C84FC_2816	24	4:f	snd_cam	volume	f32	high	/*Cam.volume*/ voice_play_3d.c:76
+heap_800C84FC_2816	28	4:f	snd_cam	x	f32	high	/*Cam.x*/ voice_play_3d.c:77
+heap_800C84FC_2816	32	4:f	snd_cam	y	f32	high	/*Cam.y*/ voice_play_3d.c:78
+heap_800C84FC_2816	36	4:f	snd_cam	f36	f32	high	/*Cam.f36*/ voice_play_3d.c:79
+heap_800C84FC_2816	40	4:u	snd_cam	tag	u32	high	/*Cam.tag*/ voice_play_3d.c:96
+heap_800C84FC_320	0	4:u	snd_listener_packet	next	u32	medium	list walk s0 = pp_ld_u32(s0)
+heap_800C84FC_320	8	1:u	snd_listener_packet	type	u8	high	/*Packet.type*/ snd_listener_add.c:28
+heap_800C84FC_320	9	1:u	snd_listener_packet	ready	u8	high	/*Packet.ready*/ snd_listener_add.c:43
+heap_800C84FC_320	12	4:f	snd_listener_packet	a_x	f32	high	/*Packet.a*/ + /*Vec3.x*/ snd_listener_add.c:30
+heap_800C84FC_320	16	4:f	snd_listener_packet	a_y	f32	high	/*Packet.a*/ + /*Vec3.y*/ snd_listener_add.c:31
+heap_800C84FC_320	20	4:f	snd_listener_packet	a_z	f32	high	/*Packet.a*/ + /*Vec3.z*/ snd_listener_add.c:32
+heap_800C84FC_320	24	1:s	snd_listener_packet	skip_flag	s8	medium	if pp_ld_s8(s0+0x18) != 0 skip entry
+heap_800C84FC_320	24	4:f	snd_listener_packet	b_x	f32	high	/*Packet.b*/ + /*Vec3.x*/ snd_listener_add.c:33
+heap_800C84FC_320	28	4:f	snd_listener_packet	b_y	f32	high	/*Packet.b*/ + /*Vec3.y*/ snd_listener_add.c:34
+heap_800C84FC_320	32	4:f	snd_listener_packet	b_z	f32	high	/*Packet.b*/ + /*Vec3.z*/ snd_listener_add.c:35
+heap_800C84FC_320	36	4:f	snd_listener_packet	c_x	f32	high	/*Packet.c*/ + /*Vec3.x*/ snd_listener_add.c:36
+heap_800C84FC_320	40	4:f	snd_listener_packet	c_y	f32	high	/*Packet.c*/ + /*Vec3.y*/ snd_listener_add.c:37
+heap_800C84FC_320	44	4:f	snd_listener_packet	c_z	f32	high	/*Packet.c*/ + /*Vec3.z*/ snd_listener_add.c:38
+heap_800C84FC_320	48	4:f	snd_listener_packet	d_x	f32	high	/*Packet.d*/ + /*Vec3.x*/ snd_listener_add.c:39
+heap_800C84FC_320	52	4:f	snd_listener_packet	d_y	f32	high	/*Packet.d*/ + /*Vec3.y*/ snd_listener_add.c:40
+heap_800C84FC_320	56	4:f	snd_listener_packet	d_z	f32	high	/*Packet.d*/ + /*Vec3.z*/ snd_listener_add.c:41
+CarData+344	4	2:s	game_car	state	s16	high	/*.state*/ car_spark_update_tire0.c:117
+CarData+344	6	2:s	game_car	model	s16	high	/*.model*/ car_spark_update_tire0.c:103
+CarData+344	8	2:s	game_car	player	s16	high	/*.player*/ car_spark_update_tire0.c:100
+CarData+368	4	2:s	game_car	state	s16	high	/*.state*/ car_spark_update_tire2.c:117
+CarData+368	6	2:s	game_car	model	s16	high	/*.model*/ car_spark_update_tire2.c:103
+CarData+368	8	2:s	game_car	player	s16	high	/*.player*/ car_spark_update_tire2.c:100
+vid_list+*	0	4:u	vid_list	next	u32	high	/*SequenceNode.next*/ vidGetInternalId.c:27
+vid_list+*	4	4:u	vid_list	previous	u32	high	/*SequenceNode.previous*/ vidMakeNew.c:54
+vid_list+*	8	4:u	vid_list	key	u32	high	/*SequenceNode.key*/ vidGetInternalId.c:23
+vid_list+*	12	4:s	vid_list	value	s32	high	/*SequenceNode.value*/ vidGetInternalId.c:41
+StuntTrick	4	4:f	stunt_tricks	a04	f32	high	/*Ply.a04*/ stunt_detect_roll.c:204
+StuntTrick	8	4:f	stunt_tricks	a08	f32	high	/*Ply.a08*/ stunt_detect_roll.c:205
+StuntTrick	12	4:f	stunt_tricks	a0c	f32	high	/*Ply.a0C*/ stunt_detect_roll.c:206
+StuntTrick	16	4:f	stunt_tricks	a10	f32	high	/*Ply.a10*/ stunt_detect_flip.c:206
+StuntTrick	36	4:f	stunt_tricks	a24	f32	high	/*Ply.a24*/ stunt_detect_spin.c:205
+CarData+*	0	4:f	game_car	unk_0	f32	low	no field label in excerpts
+CarData+*	0	4:u	game_car	u0	u32	high	/*CarData.u0*/ update_game_data.c:53
+CarData+*	4	2:s	game_car	tire	s16	high	/*Visual.tire*/ anim_state_update.c:55
+CarData+*	6	2:s	game_car	object	s16	high	/*Visual.object*/ anim_state_update.c:130
+CarData+*	8	2:s	game_car	slot	s16	high	/*Visual.slot*/ anim_state_update.c:54
+CarData+*	12	4:f	game_car	angle	f32	high	/*Visual.angle*/ anim_state_update.c:104
+CarData+*	20	4:u	game_car	function	u32	high	/*C119Callback.function*/ car_effects_update.c:88
+heap_80097798_5472	0	2:u	sample_record	identifier	u16	high	/*SampleRecord.identifier*/ dataAddSampleReference.c:28
+heap_80097798_5472	0	4:u	sample_record	frequency	u32	high	/*SampleInfo.frequency*/ dataGetSample.c:32
+heap_80097798_5472	2	2:u	sample_record	references	u16	high	/*SampleRecord.references*/ dataAddSampleReference.c:32
+heap_80097798_5472	4	4:u	sample_record	offset	u32	high	/*SampleRecord.offset*/ dataAddSampleReference.c:34
+heap_80097798_5472	8	4:u	sample_record	data	u32	high	/*SampleRecord.data*/ dataAddSampleReference.c:34
+heap_80097798_5472	12	4:u	sample_record	looplength	u32	high	/*SamplePayload.loopLength*/ dataGetSample.c:37
+CarData+656	4	2:s	game_car	index	s16	high	/*B137Visual24.index*/ car_visuals_update.c:100
+CarData+656	6	2:s	game_car	object	s16	high	/*B137Visual24.object*/ car_visuals_update.c:125
+CarData+656	8	2:s	game_car	slot	s16	high	/*B137Visual24.slot*/ car_visuals_update.c:36
+CarData+656	16	4:f	game_car	time	f32	high	/*B137Visual24.time*/ car_visuals_update.c:101
+unk_8038A3E0	0	4:u	unk_8038a3e0	magic	u32	high	/*Block.magic*/ heap_alloc_at.c:102
+unk_8038A3E0	4	4:u	unk_8038a3e0	next	u32	high	/*Block.next*/ heap_alloc_at.c:51
+unk_8038A3E0	8	4:u	unk_8038a3e0	prev	u32	high	/*Block.prev*/ heap_alloc_at.c:69
+unk_8038A3E0	12	4:u	unk_8038a3e0	size	u32	high	/*Block.size*/ heap_alloc_at.c:66
+unk_8038A3E0	16	4:u	unk_8038a3e0	owner	u32	high	/*Block.owner*/ heap_alloc_at.c:60
+unk_8038A3E0	20	1:s	unk_8038a3e0	used	s8	high	/*Block.used*/ heap_alloc_at.c:61
+unk_8038A3E0	21	1:u	unk_8038a3e0	tag	u8	high	/*Block.tag*/ heap_alloc_at.c:100
+unk_807B8480	0	4:u	unk_807b8480	magic	u32	high	/*Block.magic*/ heap_alloc_top.c:83
+unk_807B8480	4	4:u	unk_807b8480	next	u32	high	/*Block.next*/ heap_alloc_top.c:68
+unk_807B8480	8	4:u	unk_807b8480	prev	u32	high	/*Block.prev*/ heap_alloc_top.c:77
+unk_807B8480	12	4:u	unk_807b8480	size	u32	high	/*Block.size*/ heap_alloc_top.c:78
+unk_807B8480	16	4:u	unk_807b8480	owner	u32	high	/*Block.owner*/ heap_alloc_top.c:79
+unk_807B8480	20	1:s	unk_807b8480	used	s8	high	/*Block.used*/ heap_alloc_top.c:80
+unk_807B8480	21	1:s	unk_807b8480	tag	s8	high	/*Block.tag*/ heap_free_locked.c:101
+unk_807B8480	21	1:u	unk_807b8480	tag	u8	high	/*Block.tag*/ heap_alloc_top.c:81
+unk_807B8480	22	1:u	unk_807b8480	counter	u8	high	/*Block.counter*/ heap_free_locked.c:102
+ghost+49188	0	4:u	ghost	checksum	u32	medium	stored as pak_block_checksum(record+4, 72)
+ghost+49188	4	1:u	ghost	unk_4	u8	low	no field label in excerpts
+ghost+49188	6	1:u	ghost	flag6	u8	high	/*.flag6*/ circuit_session_rebuild.c:157
+ghost+49188	8	1:s	ghost	mode	s8	high	/*.mode*/ circuit_session_rebuild.c:111
+ghost+49188	9	1:s	ghost	lim	s8	high	/*.lim*/ circuit_session_rebuild.c:158
+ghost+49188	12	4:u	ghost	seed	u32	high	/*.seed*/ circuit_session_rebuild.c:59
+snd_priority_tree+*	0	1:s	snd_priority_tree	unk_0	s8	low	no field label in excerpts
+snd_priority_tree+*	0	4:s	snd_priority_tree	unk_0	s32	low	no field label in excerpts
+snd_priority_tree+*	0	1:u	snd_priority_tree	unk_0	u8	low	no field label in excerpts
+snd_priority_tree+*	0	4:f	snd_priority_tree	unk_0	f32	low	no field label in excerpts
+snd_priority_tree+*	8	4:f	snd_priority_tree	unk_8	f32	low	no field label in excerpts
+snd_priority_tree+*	13	1:s	snd_priority_tree	part_id	s8	medium	stored cda(rec,c,3), passed to profile_car_part_set
+snd_priority_tree+*	13	1:u	snd_priority_tree	part_id	u8	medium	stored cda(rec,c,3), passed to profile_car_part_set
+snd_priority_tree+*	112	4:f	snd_priority_tree	unk_70	f32	low	no field label in excerpts
+snd_priority_tree+*	116	4:f	snd_priority_tree	unk_74	f32	low	no field label in excerpts
+snd_priority_tree+*	120	4:f	snd_priority_tree	unk_78	f32	low	no field label in excerpts
+heap_80097798_45696	0	4:u	seq_data	track_offsets	u32	high	/*SequenceData.track_offsets*/ seqStartPlay.c:98
+heap_80097798_45696	4	4:u	seq_data	patterns	u32	high	/*SequenceHeader.patterns*/ seq_pattern_list_handle.c:68
+heap_80097798_45696	4	1:u	seq_data	program	u8	high	/*SequenceEvent.program*/ seq_pattern_list_handle.c:99
+heap_80097798_45696	5	1:u	seq_data	controller	u8	high	/*SequenceEvent.controller*/ seq_pattern_list_handle.c:103
+heap_80097798_45696	8	2:u	seq_data	code	u16	high	/*SequenceEvent.code*/ seq_pattern_list_handle.c:45
+heap_80097798_45696	8	4:u	seq_data	optional08	u32	high	/*Pattern.optional08*/ seq_pattern_list_handle.c:84
+heap_80097798_45696	10	1:s	seq_data	value_bytes	s8	high	/*SequenceEvent.value*/ + /*.bytes*/ seq_pattern_list_handle.c:97
+heap_80097798_45696	10	2:u	seq_data	value_jump	u16	high	/*SequenceEvent.value*/ + /*.jump*/ seq_pattern_list_handle.c:56
+heap_80097798_45696	11	1:s	seq_data	unk_B	s8	low	no field label in excerpts
+heap_80097798_45696	12	4:u	seq_data	master_offset	u32	high	/*SequenceData.master_offset*/ seqStartPlay.c:90
+heap_80097798_45696	16	4:u	seq_data	tempo	u32	high	/*SequenceData.tempo*/ seqStartPlay.c:88
+StuntTrick+56	32	4:u	stunt_tricks	ucode	u32	medium	TaskRecord128.list.OSTask.t + Task.ucode
+StuntTrick+56	40	4:u	stunt_tricks	ucode_data	u32	medium	Task.ucode_data
+StuntTrick+56	44	4:u	stunt_tricks	ucode_data_size	u32	medium	Task.ucode_data_size
+StuntTrick+56	48	4:u	stunt_tricks	dram_stack	u32	medium	Task.dram_stack
+StuntTrick+56	52	4:u	stunt_tricks	dram_stack_size	u32	medium	Task.dram_stack_size
+StuntTrick+56	56	4:u	stunt_tricks	output_buff	u32	medium	Task.output_buff
+StuntTrick+56	60	4:u	stunt_tricks	output_buff_size	u32	medium	Task.output_buff_size
+StuntTrick+56	64	4:u	stunt_tricks	data_ptr	u32	medium	Task.data_ptr
+StuntTrick+56	68	4:u	stunt_tricks	data_size	u32	medium	Task.data_size
+StuntTrick+56	72	4:u	stunt_tricks	yield_data_ptr	u32	medium	Task.yield_data_ptr
+StuntTrick+56	76	4:u	stunt_tricks	yield_data_size	u32	medium	Task.yield_data_size
+StuntTrick+56	80	4:u	stunt_tricks	msgq	u32	high	/*TaskRecord128.msgq*/ frame_task_submit.c:63
+StuntTrick+56	84	4:u	stunt_tricks	message	u32	high	/*TaskRecord128.message*/ frame_task_submit.c:64
+StuntTrick+56	88	4:u	stunt_tricks	commands	u32	high	/*Frame128.commands*/ gfx_frame_begin.c:22
+StuntTrick+56	124	4:u	stunt_tricks	colorbuffer	u32	high	/*Frame128.colorBuffer*/ gfx_frame_begin.c:107
+track+7208	0	4:f	track	unk_0	f32	low	no field label in excerpts
+rec9+24	14	2:s	rec9	x	s16	high	/*.x*/ hud_elapsed_bg_anim.c:58
+rec9+24	16	2:s	rec9	y	s16	high	/*.y*/ hud_elapsed_bg_anim.c:59
+rec9+24	18	2:u	rec9	half18	u16	high	/*.half18*/ hud_elapsed_bg_anim.c:60
+rec9+24	24	1:u	rec9	status	u8	high	/*.status*/ hud_elapsed_bg_anim.c:61
+rec9+24	26	1:s	rec9	disabled	s8	high	/*.disabled*/ hud_elapsed_bg_anim.c:24
+rec9+24	40	4:s	rec9	active	s32	high	/*.active*/ hud_elapsed_bg_anim.c:31
+rec9+24	40	4:u	rec9	unk_28	u32	low	no field label in excerpts
+rec9+24	44	4:u	rec9	packed	u32	high	/*.packed*/ hud_elapsed_bg_anim.c:23
+data_registry+*	0	2:u	data_registry	count	u16	high	/*ResourceRange.count*/ dataInsertMacro.c:33
+data_registry+*	0	4:u	data_registry	value	u32	high	/*LookupEntry.value*/ dataGetMacro.c:34
+data_registry+*	2	2:u	data_registry	first	u16	high	/*ResourceRange.first*/ dataInsertMacro.c:35
+data_registry+*	4	2:u	data_registry	id	u16	high	/*ResourceEntry.id*/ dataInsertMacro.c:48
+data_registry+*	6	2:u	data_registry	references	u16	high	/*ResourceEntry.references*/ dataInsertMacro.c:72
+heap_80097798_17952	1	1:u	font_bank	mode	u8	high	/*Bank.mode*/ font_char_width.c:73
+heap_80097798_17952	5	1:u	font_bank	unk_5	u8	low	no field label in excerpts
+heap_80097798_17952	6	1:u	font_bank	f6	u8	high	/*Bank.f6*/ font_char_width.c:84
+heap_80097798_17952	7	1:u	font_bank	f7	u8	high	/*Bank.f7*/ font_char_width.c:86
+heap_80097798_17952	8	1:u	font_bank	f8	u8	high	/*Bank.f8*/ text_char_spacing_set.c:108
+heap_80097798_17952	9	1:s	font_bank	f9	s8	high	/*Bank.f9*/ font_char_width.c:83
+heap_80097798_17952	9	1:u	font_bank	unk_9	u8	low	no field label in excerpts
+heap_8010FC80_1920	0	4:u	audio_node	next	u32	high	/*AudioNode.next*/ hw_codebook_cache_age.c:20
+heap_8010FC80_1920	4	4:u	audio_node	unk_4	u32	low	no field label in excerpts
+heap_8010FC80_1920	8	4:u	audio_node	unk_8	u32	low	no field label in excerpts
+heap_8010FC80_1920	12	4:u	audio_node	id	u32	medium	compared to id in hw_codebook_fetch
+heap_8010FC80_1920	16	2:u	audio_node	countdown	u16	high	/*AudioNode.countdown*/ hw_codebook_cache_age.c:22
+unk_80056208	0	4:u	unk_80056208	frequency	u32	high	/*SampleInfo.frequency*/ dataGetSample.c:32
+unk_80056208	4	4:u	unk_80056208	data	u32	high	/*SampleInfo.data*/ dataGetSample.c:33
+unk_80056208	8	4:u	unk_80056208	offset	u32	high	/*SampleInfo.offset*/ dataGetSample.c:34
+unk_80056208	12	4:u	unk_80056208	length	u32	high	/*SampleInfo.length*/ dataGetSample.c:36
+unk_80056208	16	4:u	unk_80056208	loopstart	u32	high	/*SampleInfo.loopStart*/ dataGetSample.c:35
+unk_80056208	20	4:u	unk_80056208	looplength	u32	high	/*SampleInfo.loopLength*/ dataGetSample.c:37
+unk_80056208	24	1:u	unk_80056208	format	u8	high	/*SampleInfo.format*/ dataGetSample.c:38
+unk_8010FDA0	4	2:u	unk_8010fda0	r0	u16	high	/*.r0*/ car_engine_sound_update.c:80
+unk_8010FDA0	6	2:u	unk_8010fda0	r1	u16	high	/*.r1*/ car_engine_sound_update.c:80
+unk_8010FDA0	8	2:u	unk_8010fda0	b0	u16	high	/*.b0*/ car_engine_sound_update.c:82
+unk_8010FDA0	10	2:u	unk_8010fda0	b1	u16	high	/*.b1*/ car_engine_sound_update.c:87
+unk_8010FDA0	12	2:u	unk_8010fda0	b2	u16	high	/*.b2*/ car_engine_sound_update.c:93
+unk_8010FDA0	16	4:f	unk_8010fda0	p0	f32	high	/*.p0*/ car_engine_sound_update.c:84
+unk_8010FDA0	20	4:f	unk_8010fda0	p1	f32	high	/*.p1*/ car_engine_sound_update.c:90
+unk_8010FDA0	24	4:f	unk_8010fda0	p2	f32	high	/*.p2*/ car_engine_sound_update.c:100
+heap_800992AC_960	0	4:u	tree_node	child	u32	high	/*Node.child*/ tree_walk.c:20
+heap_800992AC_960	4	4:u	tree_node	next	u32	high	/*Node.next*/ tree_walk.c:23
+heap_800992AC_960	8	4:u	tree_node	sound	u32	high	/*Voice.sound*/ snd_voice_rank_apply.c:44
+results_menu+*	0	4:u	results_menu	ptr	u32	high	/*Tab.ptr*/ res_slot_fixup.c:116
+results_menu+*	0	1:s	results_menu	unk_0	s8	low	no field label in excerpts
+results_menu+*	0	4:s	results_menu	unk_0	s32	low	no field label in excerpts
+results_menu+*	4	4:s	results_menu	count	s32	high	/*Tab.count*/ res_slot_fixup.c:112
+results_menu+*	8	4:f	results_menu	angle	f32	high	/*OptionRow.angle*/ options_hud_list_draw.c:42
+results_menu+*	60	1:u	results_menu	alpha	u8	high	/*OptionRow.alpha*/ ?:?
+music+*	0	2:s	music	unk_0	s16	low	no field label in excerpts
+music+*	0	4:f	music	front	f32	high	/*Collision16.front*/ carsetup.c:73
+music+*	0	4:u	music	unk_0	u32	low	no field label in excerpts
+music+*	2	2:u	music	unk_2	u16	low	no field label in excerpts
+music+*	4	4:f	music	rear	f32	high	/*Collision16.rear*/ carsetup.c:74
+music+*	8	4:f	music	side	f32	high	/*Collision16.side*/ carsetup.c:69
+music+*	12	4:f	music	height	f32	high	/*Collision16.height*/ carsetup.c:71
+heap_8038CD14_6496	-16	2:s	venue_ribbon	x	s16	medium	vertex layout from s0-0x10 writes (x,y,z,flag,s,t,rgba)
+heap_8038CD14_6496	-14	2:s	venue_ribbon	y	s16	medium	vertex layout from s0-0xE writes
+heap_8038CD14_6496	-12	2:s	venue_ribbon	z	s16	medium	vertex layout from s0-0xC writes
+heap_8038CD14_6496	-10	2:u	venue_ribbon	flag	u16	medium	written 0x8000 at s0-0xA
+heap_8038CD14_6496	-8	2:u	venue_ribbon	tc_s	u16	medium	written 0 at s0-8
+heap_8038CD14_6496	-6	2:u	venue_ribbon	tc_t	u16	medium	written 0 at s0-6
+heap_8038CD14_6496	-4	1:u	venue_ribbon	r	u8	medium	colour byte at s0-4
+heap_8038CD14_6496	-3	1:u	venue_ribbon	g	u8	medium	colour byte at s0-3
+heap_8038CD14_6496	-2	1:u	venue_ribbon	b	u8	medium	colour byte at s0-2
+heap_8038CD14_6496	-1	1:u	venue_ribbon	a	u8	medium	colour byte at s0-1
+heap_8038CD14_6496	12	1:u	venue_ribbon	draw_c0	u8	low	copied from s0+2 in fe10_trackframe
+heap_8038CD14_6496	13	1:u	venue_ribbon	draw_c1	u8	low	copied from s0+1 in fe10_trackframe
+heap_8038CD14_6496	14	1:u	venue_ribbon	draw_c2	u8	low	copied from s0 in fe10_trackframe
+heap_8038CD14_6496	15	1:u	venue_ribbon	draw_c3	u8	low	copied from s0+3 in fe10_trackframe
+unk_801392D4+4	0	4:u	unk_801392d4	flags	u32	medium	bit set 0x40 and clear 0x20 in crash/race frame
+unk_801392D4+4	0	4:s	unk_801392d4	flags	s32	medium	bit clear in car_vis_flag_clear
+heap_800CA3B4_89056	0	4:u	heap_block	magic	u32	high	/*Block.magic*/ heap_compact.c:123
+heap_800CA3B4_89056	4	4:u	heap_block	next	u32	high	/*Block.next*/ heap_compact.c:108
+heap_800CA3B4_89056	8	4:u	heap_block	prev	u32	high	/*Block.prev*/ heap_compact.c:113
+heap_800CA3B4_89056	12	4:u	heap_block	size	u32	high	/*Block.size*/ heap_compact.c:118
+heap_800CA3B4_89056	16	4:u	heap_block	ref	u32	high	/*Block.ref*/ heap_compact.c:119
+heap_800CA3B4_89056	18	2:u	heap_block	unk_12	u16	low	no field label in excerpts
+heap_800CA3B4_89056	20	1:s	heap_block	used	s8	high	/*Block.used*/ heap_compact.c:120
+heap_800CA3B4_89056	21	1:s	heap_block	tag	s8	high	/*Block.tag*/ heap_compact.c:121
+heap_800CA3B4_89056	22	1:u	heap_block	lock	u8	high	/*Block.lock*/ heap_compact.c:122
+gc_aud_sctask	4	4:u	gc_aud_sctask	flags	u32	medium	bit test 0x10, stored masked &3
+gc_aud_sctask	8	4:u	gc_aud_sctask	unk_8	u32	low	no field label in excerpts
+gc_aud_sctask	12	4:u	gc_aud_sctask	framebuffer	u32	medium	passed to osViSwapBuffer
+gc_aud_sctask	80	4:u	gc_aud_sctask	msgq	u32	medium	first arg of rom_osSendMesg
+gc_aud_sctask	84	4:u	gc_aud_sctask	msg	u32	medium	second arg of rom_osSendMesg
+heap_80097798_1248	0	2:s	route_points	pos_x	s16	medium	(f32)pp_ld_s16(pt) - x in race_route_progress
+heap_80097798_1248	2	2:s	route_points	pos_y	s16	medium	(f32)pp_ld_s16(pt+2) - y
+heap_80097798_1248	4	2:s	route_points	pos_z	s16	medium	(f32)pp_ld_s16(pt+4) - z
+heap_80097798_1248	6	2:s	route_points	unk_6	s16	low	no field label in excerpts
+heap_80097798_1248	8	2:s	route_points	unk_8	s16	low	no field label in excerpts
+heap_80097798_1248	10	2:s	route_points	unk_A	s16	low	no field label in excerpts
+gViewportStruct+4	4	4:u	gviewportstruct	flags	u32	medium	bit test 0x40 in bv_mode_build
+gViewportStruct+4	8	4:u	gviewportstruct	unk_8	u32	low	no field label in excerpts
+gViewportStruct+4	28	4:u	gviewportstruct	unk_1C	u32	low	no field label in excerpts
+gViewportStruct+4	32	4:u	gviewportstruct	unk_20	u32	low	no field label in excerpts
+gViewportStruct+4	40	4:u	gviewportstruct	unk_28	u32	low	no field label in excerpts
+gViewportStruct+4	44	4:u	gviewportstruct	unk_2C	u32	low	no field label in excerpts
+gViewportStruct+4	48	4:u	gviewportstruct	unk_30	u32	low	no field label in excerpts
+gViewportStruct+4	60	4:u	gviewportstruct	unk_3C	u32	low	no field label in excerpts
+gViewportStruct+4	64	4:u	gviewportstruct	unk_40	u32	low	no field label in excerpts
+gViewportStruct+4	68	4:u	gviewportstruct	unk_44	u32	low	no field label in excerpts
+heap_800992AC_384	8	4:u	sound_event	value	u32	high	/*Node16.value*/ event_alloc.c:27
+heap_800992AC_384	12	1:u	sound_event	busy	u8	high	/*Node16.busy*/ event_alloc.c:26
+heap_800992AC_384	13	1:u	sound_event	active	u8	high	/*Event.active*/ event_post.c:71
+heap_800992AC_384	14	1:u	sound_event	flag14	u8	high	/*Event.flag14*/ event_post.c:62
+heap_800992AC_384	16	4:f	sound_event	start	f32	high	/*Event.start*/ event_post.c:58
+heap_800992AC_384	20	4:f	sound_event	delay	f32	high	/*Event.delay*/ event_post.c:59
+heap_800992AC_384	24	1:u	sound_event	flag24	u8	high	/*Event.flag24*/ event_post.c:63
+heap_800992AC_384	44	4:s	sound_event	data	s32	high	/*Event.data*/ event_post.c:61
+heap_800992AC_384	48	4:s	sound_event	func	s32	high	/*Event.func*/ event_post.c:60
+heap_800992AC_384	52	1:u	sound_event	type	u8	high	/*Event.type*/ event_post.c:57
+heap_800992AC_384	56	4:s	sound_event	link	s32	high	/*Event.link*/ event_post.c:69
+heap_800CA3B4_390080	0	4:u	track_venue_copy	w0	u32	low	copied as 16-byte block (copy16)
+heap_800CA3B4_390080	4	4:u	track_venue_copy	w1	u32	low	copied as 16-byte block (copy16)
+heap_800CA3B4_390080	8	4:u	track_venue_copy	w2	u32	low	copied as 16-byte block (copy16)
+heap_800CA3B4_390080	12	4:u	track_venue_copy	w3	u32	low	copied as 16-byte block (copy16)
+heap_800CA3B4_390080	24	4:u	track_venue_copy	unk_18	u32	low	no field label in excerpts
+heap_800CA3B4_390080	28	4:u	track_venue_copy	unk_1C	u32	low	no field label in excerpts
+heap_800CA3B4_390080	32	4:u	track_venue_copy	unk_20	u32	low	no field label in excerpts
+heap_800CA3B4_390080	36	4:u	track_venue_copy	unk_24	u32	low	no field label in excerpts
+heap_800B2DF8_832	0	4:u	venue_placement	record	u32	high	/*Matrix64.record*/ venue_placements_spawn.c:143
+Car+1548	0	4:s	cars	code_w0	s32	low	LDW(code+0) compared to 1,2,8
+Car+1548	4	4:s	cars	code_w1	s32	low	LDW(code+4) compared to 8
+Car+1548	8	4:s	cars	code_w2	s32	low	LDW(code+8) compared to 1,2,8
+Car+1548	12	4:s	cars	code_w3	s32	low	LDW(code+12) compared to 1,2
+CarData+536	4	2:s	game_car	target	s16	high	/*Record24.target*/ car_models_quads_create.c:82
+CarData+536	6	2:s	game_car	handle	s16	high	/*Record24.handle*/ car_models_quads_create.c:88
+CarData+536	8	2:s	game_car	owner	s16	high	/*Record24.owner*/ car_models_quads_create.c:81
+CarData+536	20	4:u	game_car	callback	u32	high	/*Record24.callback*/ car_models_quads_create.c:80
+heap_800CA3B4_384	1	1:u	font_bank	mode	u8	high	/*Bank.mode*/ playgame_state_change.c:152
+heap_800CA3B4_384	4	1:u	font_bank	f4	u8	high	/*Bank.f4*/ playgame_state_change.c:149
+heap_800CA3B4_384	8	1:u	font_bank	f8	u8	high	/*Bank.f8*/ playgame_state_change.c:150
+heap_800CA3B4_384	10	1:u	font_bank	f10	u8	high	/*Bank.f10*/ playgame_state_change.c:123
+heap_800CA3B4_384	11	1:u	font_bank	f11	u8	high	/*Bank.f11*/ playgame_state_change.c:144
+heap_800CA3B4_384	12	1:u	font_bank	f12	u8	high	/*Bank.f12*/ playgame_state_change.c:122
+unk_80050440+4	0	1:u	unk_80050440	previous	u8	high	/*FreeLink.previous*/ voiceFree.c:33
+unk_80050440+4	1	1:u	unk_80050440	next	u8	high	/*FreeLink.next*/ voiceFree.c:34
+unk_80050440+4	2	2:u	unk_80050440	active	u16	high	/*FreeLink.active*/ voiceFree.c:28
+snd_playing_list+15	6	1:s	snd_playing_list	unk_6	s8	low	no field label in excerpts
+snd_playing_list+15	8	1:s	snd_playing_list	result	s8	high	/*C96Channel.result*/ pak_port_flush.c:27
+snd_playing_list+15	11	1:s	snd_playing_list	modified	s8	high	/*C96Channel.modified*/ pak_port_flush.c:28
+snd_playing_list+15	132	1:u	snd_playing_list	unk_84	u8	low	no field label in excerpts
+snd_playing_list+15	133	1:s	snd_playing_list	unk_85	s8	low	no field label in excerpts
+snd_playing_list+15	133	1:u	snd_playing_list	unk_85	u8	low	no field label in excerpts
+snd_playing_list+15	134	1:u	snd_playing_list	unk_86	u8	low	no field label in excerpts
+snd_playing_list+15	136	2:u	snd_playing_list	blocks	u16	medium	(((sz+0x1F)>>5)+7)>>3 block count stored
+synth+*	0	4:u	synth	unk_0	u32	low	no field label in excerpts
+synth+*	4	4:u	synth	unk_4	u32	low	no field label in excerpts
+synth+*	8	4:u	synth	unk_8	u32	low	no field label in excerpts
+synth+*	12	4:u	synth	unk_C	u32	low	no field label in excerpts
+synth+*	21	1:u	synth	active	u8	medium	u32 act = pp_ld_u8(s0+0x15)
+synth+*	36	4:u	synth	unk_24	u32	low	no field label in excerpts
+rec6+36	0	4:u	rec6	prev	u32	high	/*Node.prev*/ pool_node_remove.c:30
+rec6+36	8	4:u	rec6	unk_8	u32	low	no field label in excerpts
+rec6+36	44	4:u	rec6	img	u32	medium	stored img at rec+0x2C
+t_dbits+4	28	4:u	t_dbits	unk_1C	u32	low	no field label in excerpts
+t_dbits+4	32	4:u	t_dbits	comregs_xscale	u32	high	/*.comRegs*/ + /*.xScale*/ update_viewport.c:50
+t_dbits+4	40	4:u	t_dbits	unk_28	u32	low	no field label in excerpts
+t_dbits+4	44	4:u	t_dbits	unk_2C	u32	low	no field label in excerpts
+t_dbits+4	48	4:u	t_dbits	unk_30	u32	low	no field label in excerpts
+t_dbits+4	60	4:u	t_dbits	unk_3C	u32	low	no field label in excerpts
+ghost+47548	0	4:u	ghost	checksum	u32	medium	stored as pak_block_checksum(record+4, 92)
+ghost+47548	60	2:u	ghost	bits	u16	high	/*Record64.bits*/ player_coin_count.c:42
+ghost+47548	64	4:f	ghost	sum	f32	high	/*Stats96.sum*/ race_stats_commit_mode2.c:92
+ghost+47548	68	2:u	ghost	flagged	u16	high	/*Stats96.flagged*/ race_stats_commit_mode2.c:90
+ghost+47548	70	2:u	ghost	count	u16	high	/*Stats96.count*/ race_stats_commit_mode2.c:87
+ghost+47548	78	2:u	ghost	samples	u16	high	/*Stats96.samples*/ race_stats_commit_mode2.c:89
+ghost+47548	84	2:u	ghost	updates	u16	high	/*Stats96.updates*/ race_stats_commit_mode2.c:88
+ghost+47548	88	4:u	ghost	distance	u32	high	/*Stats96.distance*/ race_stats_commit_mode2.c:93
+ghost+47548	92	2:u	ghost	bits	u16	high	/*Record96.bits*/ player_coin_count.c:32
+track+6660	0	2:s	track	unk_0	s16	low	no field label in excerpts
+track+6660	0	2:u	track	unk_0	u16	low	no field label in excerpts
