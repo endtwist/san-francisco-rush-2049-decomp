@@ -1,0 +1,122 @@
+# tools/native -- per-function differential harness for the native conversion (stage 2)
+
+`game/` keeps all state in the emulated 8 MB RDRAM image. Stage 2 rewrites it function by function into native C
+(structs, real pointers, real locals). Every converted function has to behave exactly like the one it replaces, and has
+to keep its V3 evidence. This directory is the tool for both.
+
+```sh
+tools/native/record_calls                       # once: record calls over the 22 G-ram sessions
+tools/native/diffcheck FUNCTION|FILE|0xADDR ... # the check: one command per function or per file
+tools/native/diffcheck --perturb 24 F           # add varied cases (see below), then check
+tools/native/diffcheck --mutate F               # mutation testing of the native code: does it keep V3?
+```
+
+Every command takes `--tree DIR` (a scratch copy of `game/`, default `game`) and `--state FILE.c` (the native state
+module, below). `diffcheck --help` lists the rest.
+
+## What is compared
+
+`record_calls` builds the headless runner with `PP_CALLREC=1` (`game/runtime/pp_registry.c`, `pp_rt.h`: compiled out
+of every normal build; `pp_registry.o` is byte-identical to the one before) and plays the 22 sessions of
+`tools/refactor/gram.py`. For selected calls of every ported function (the first three and then powers of two, at most
+16 per function per session) it writes one record per call to `<cases>/<session>/<ROM addr>.dcc`:
+
+- the arguments and the return value;
+- every 32-bit word of RDRAM or of the caller's shadow-stack frame the call read or wrote, with its value at entry and at
+  exit (collected in `pp_p`, so all accessors, `pp_copy`, `pp_zero` and direct `pp_p` users are seen);
+- the calls it made to other functions through the registry (`pp_call*`): address, arguments, return value, the words
+  each one changed and the words it read without changing them.
+
+`diffcheck F` takes each record and
+
+1. rebuilds the image the call saw (touched words at their entry values, zero elsewhere) and has the state module turn
+   it into native state;
+2. runs the function through its registry thunk with the recorded arguments. Calls it makes are not run: each is checked
+   against the next recorded call (address, every argument; a shadow-stack address only has to be a stack address; the words
+   the callee read must hold the values it saw) and answered with the recorded return value, and the words that callee
+   changed are applied to the state;
+3. turns the native state back into an image and compares: return value, every touched word at its exit value, no
+   other word changed ("stray write"), and every recorded call made, in order. The state module alone must also
+   reproduce the image (a `SERIALIZER` failure is the module's, not the function's).
+
+Which implementation is replayed is the one that ran when the calls were recorded (the record header carries its origin):
+where a function has both a generated port and a hand port, production runs the hand one and that is the one checked.
+
+Each case runs in a forked child with a time limit, so a crash or a loop is a failed case. Exit status 0 means every
+function passed every case. Cases that repeat another (same arguments, entry words and callee log) are counted once.
+Recordings derive from the ROM: they are never committed (`*.dcc` is in `.gitignore`); by default they live in
+`$TMPDIR/native-cases` (`DC_CASES` or `--cases` to move them).
+
+## The native state module (`harness/dc_iface.h`)
+
+The one thing a lane supplies. `dc_native_import(rdram, scratch)` builds the native state from the image,
+`dc_native_export(rdram, scratch)` writes it back over the image as it was before the call (only the bytes the module
+maps change). Stage 1's generated serializer is this interface. The optional `dc_native_patch` applies a callee's
+effect to the state without a round trip; the default is export, patch the words, import. Without `--state` the module
+is `harness/state_identity.c`, where the native state is the image itself: that runs the existing ports through the
+whole harness and is how the harness itself is proven (below).
+
+Rules for the file under test, so the harness can isolate it:
+
+- it keeps `pp_info_<name>` and its thunk (`pp_thunk_<name>`), which convert the PPArgs to the native types;
+- calls to other functions keep going through `pp_call_*` (a direct C call to a function in another file is not
+  intercepted: it runs for real and its effects are not in the call log). Static helpers in the same file are fine;
+- the function does not use the emulated frame (`PP_FRAME`). The words of the call's own frame are recorded (the
+  unconverted port may read a local before it writes it) but not compared: a native function has no emulated frame.
+
+Not covered (the recorder drops such a call, or the harness reports it): a call during which another host thread ran
+(game threads handing over inside the call), calls that depend on host state outside RDRAM (audio hardware tables,
+the display-list buffer), a callee that writes into the function's own frame. A function whose touched set exceeds
+`--words` words (default 65536) is not recorded.
+
+## Perturbed cases
+
+The calls the 22 sessions make rarely pin every branch (a boundary `player < 4` is never tested at 4). `--perturb K`
+varies every recorded call K ways (one argument or one entry word changed: +-1, zero, a flipped bit, a byte or halfword
+lane, a sign flip, ...), runs the **reference** on it, and keeps the variant as a new case under `<cases>/perturbed/`
+when the callee calls it makes are the recorded ones (otherwise what the callees would have done is unknown). The
+reference is the unconverted port: `--ref-tree DIR`, or `--ref-rev REV` (default: the merge base of HEAD and main,
+exported once with `git archive`). The reference is a `PP_CALLREC` build in identity mode, so the variant is recorded by
+the same recorder. `--recorded-only` leaves the perturbed cases out. A perturbed case can lie outside the function's domain (a player
+index of -65536 makes the original write 64 KB below its table; native code cannot): it fails, the report says so
+and gives its hash, and `--skip HASH,..` leaves it out. `--mutate` leaves out the cases the unmutated native code
+already fails and says how many.
+
+## Mutation (keeping V3)
+
+V3 is the ROM differential plus an executed-line mutant kill rate of at least 80%. The converted function is
+equal to the old port on the recorded and perturbed calls, and the old port is equal to the ROM, so the chain holds;
+what has to be measured again is the kill rate, now against the native source. `diffcheck --mutate F` applies
+`tools/port/mutate.py`'s operators to executed lines of the function (executed lines from an llvm-cov build run
+over the cases), rebuilds, replays the cases against each mutant, and counts a mutant killed when any case fails,
+crashes or times out. Identical object code is "equivalent" and not counted. The result is JSON in the
+shape of `tools/port/data/mutation/*.json` with `src`, `src_sha` and `"via": "native-diffcheck"`; `--archive` merges
+it into the part's archive file so `tools/port/report.py` counts the entry while the source keeps that sha256.
+`--per N` sets the mutants per function (default 8, as `tools/port/mutgate.py`). The exit status is nonzero below 80%.
+
+## Proving the harness
+
+`tools/native/diffcheck` with no `--state` runs the existing ports. Every function it can run must pass every case
+there (the numbers are in the commit message of the harness); a failure means the recorder or the replay is wrong, not
+a port. Which functions it can run: the registry ports (origin `g`/`o` in `game/runtime/manifest.tsv`) and the hand ports
+of a `*_adapters.c` with a `hand_<key>_register`. Host-implemented functions (boot, libultra HLE, the entries of
+`boot_adapters.c` and the built-in table of `hand_adapters.c`) have no registry entry the harness can reach and report
+`NOSRC` or a harness error.
+
+## A worked example
+
+`tools/native/proof.sh` takes a scratch copy of `game/`, converts `player_state_set`, `race_clock_preset` and `tree_walk`
+in it by hand (`tools/native/proof/`: the three native files and a small native state module with real pointers for the
+tree nodes and the counter cell), records, perturbs, checks and mutates them, and checks that a deliberately broken
+`tree_walk` fails. Nothing goes into `game/`.
+
+## Files
+
+- `diffcheck`, `dc.py` -- the driver: resolve, build, run, perturb, mutate.
+- `record_calls`, `record_calls.py` -- the recording over the sessions.
+- `proof.sh`, `proof/` -- the worked example.
+- `harness/dc_main.c` -- the replay engine; `harness/dc_iface.h` -- the state module contract;
+  `harness/state_identity.c` -- the identity module.
+- `game/runtime/pp_registry.c`, `pp_rt.h` -- the `PP_CALLREC` recorder (off unless built with `PP_CALLREC=1`).
+
+Build directory: `$DC_BUILD` (default `$TMPDIR/native-diffcheck-build`).

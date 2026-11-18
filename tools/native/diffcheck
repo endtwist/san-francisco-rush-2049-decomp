@@ -1,0 +1,3 @@
+#!/bin/sh
+# tools/native/diffcheck -- per-function differential check of native code against recorded calls (usage: dc.py, README.md)
+exec python3 "$(dirname "$0")/dc.py" "$@"

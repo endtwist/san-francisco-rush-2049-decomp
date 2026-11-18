@@ -199,6 +199,14 @@ decomp's names. Most names in the map are still low-confidence decomp candidates
 
 `tools/refactor/progress.py` is the progress report above, per subsystem.
 
+`tools/native/` is the per-function differential harness for the native conversion (see `tools/native/README.md`).
+`tools/native/record_calls` records calls of every ported function over the 22 sessions (arguments, every word touched
+at entry and exit, the calls made, the return value). `tools/native/diffcheck FUNCTION|FILE` rebuilds the image of each
+recorded call, converts it to native state with a state module (`harness/dc_iface.h`: Stage 1's serializer, or a hand-written
+one), runs the native function with its callees replayed from the recording, converts back and compares state, return
+value and calls. `--perturb K` adds varied cases run on the unconverted port, `--mutate` measures the executed-line mutant
+kill rate against the native source so a converted function keeps V3.
+
 Smaller helpers: `tools/refactor/tree.sh` (the `GC_TREE` switch, which points tools at a scratch copy of
 `game/`), `tools/refactor/link_game_data.sh` (links the gitignored, ROM-derived fixtures from the main checkout
 into a worktree).

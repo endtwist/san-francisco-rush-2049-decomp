@@ -32,8 +32,17 @@ void pp_rt_init(void);              /* idempotent; sets pp_scratch, pp_sp */
 void pp_fault(const char *what, u32 addr);   /* longjmps if armed, else fatal */
 u8  *pp_p_slow(u32 a, u32 n);
 
+#ifdef PP_CALLREC
+/* Per-call recording build (tools/native/record_calls.py; pp_registry.c, "PP_CALLREC"): every access to RDRAM or the
+ * shadow stack goes through pp_p, which reports the touched words to the active call frames. */
+extern int pp_cr_active;
+void pp_cr_touch(u32 a, u32 n);
+#endif
 static inline u8 *pp_p(u32 a, u32 n)
 {
+#ifdef PP_CALLREC
+    if (__builtin_expect(pp_cr_active, 0)) pp_cr_touch(a, n);
+#endif
     u32 p = a & 0x1FFFFFFFu;
     if (__builtin_expect(a >= 0x80000000u && a < 0xC0000000u && p + n <= GC_RDRAM_SIZE && gc_rdram != 0, 1))
         return gc_rdram + p;

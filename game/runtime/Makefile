@@ -49,6 +49,12 @@ PP_CFLAGS += -DPP_TRACE=1
 HOST_CFLAGS += -DPP_TRACE=1
 HAND_CFLAGS += -DPP_TRACE=1
 endif
+# per-call recording build (PP_CALLREC=1 in the environment: tools/native/record_calls.py, pp_registry.c); unset = the normal build
+ifdef PP_CALLREC
+PP_CFLAGS += -DPP_CALLREC=1
+HOST_CFLAGS += -DPP_CALLREC=1
+HAND_CFLAGS += -DPP_CALLREC=1
+endif
 
 # ---- the wave-1 validation set (tests/oracle/sources.mk: PP_GEN_SRCS PP_OVR_SRCS, tree-relative) ----------
 include $(TESTS)/sources.mk
