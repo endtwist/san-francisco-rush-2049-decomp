@@ -147,16 +147,18 @@
 "src_sha": "6c9f8b5db5fa1366588604521b077756b6227b095093d27287155a74f8a34fb8"
 },
 "font_size_set": {
-"code_lines": 9,
+"cases": 26,
+"code_lines": 7,
 "equivalent": 0,
-"executed_lines": 9,
+"executed_lines": 7,
 "killed": 0,
 "log": [],
 "mutants": 0,
 "sites_executed": 0,
 "sites_total": 0,
 "src": "game/frontend/font_size_set.c",
-"src_sha": "c50768488b0493418789e2faf695c0accad17519245ecf57c614a65f406cea3e"
+"src_sha": "84a87a0be4612208c57d4070fc2068d19849f3f7d82d477ffefa8ecd3f16574e",
+"via": "native-diffcheck"
 },
 "gfx_frame_begin": {
 "code_lines": 317,
