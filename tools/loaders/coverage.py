@@ -51,6 +51,8 @@ def main():
         if not l.startswith('NLEXH '):
             continue
         t = l.rstrip('\n').split(' ')
+        if not t[1].isdigit():
+            continue
         i = int(t[1])
         if len(t) > 3 and t[3] == 'roundtrip':
             kv = dict(x.split('=') for x in t if '=' in x)
