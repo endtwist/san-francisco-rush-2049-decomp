@@ -16767,45 +16767,45 @@ _Static_assert(offsetof(Car, category) == 12, "Car.category");
 _Static_assert(offsetof(Car, traction_type) == 13, "Car.traction_type");
 _Static_assert(offsetof(Car, mass_type) == 14, "Car.mass_type");
 _Static_assert(offsetof(Car, body_type) == 15, "Car.body_type");
-_Static_assert(offsetof(Car, F_x) == 16, "Car.F_x");
+_Static_assert(offsetof(Car, F_x_10) == 16, "Car.F_x_10");
 _Static_assert(offsetof(Car, F_y) == 20, "Car.F_y");
 _Static_assert(offsetof(Car, F_z) == 24, "Car.F_z");
 _Static_assert(offsetof(Car, M_x) == 28, "Car.M_x");
-_Static_assert(offsetof(Car, M_y) == 32, "Car.M_y");
+_Static_assert(offsetof(Car, M_y_20) == 32, "Car.M_y_20");
 _Static_assert(offsetof(Car, M_z) == 36, "Car.M_z");
-_Static_assert(offsetof(Car, A_x) == 40, "Car.A_x");
+_Static_assert(offsetof(Car, A_x_28) == 40, "Car.A_x_28");
 _Static_assert(offsetof(Car, A_y) == 44, "Car.A_y");
-_Static_assert(offsetof(Car, A_z) == 48, "Car.A_z");
+_Static_assert(offsetof(Car, A_z_30) == 48, "Car.A_z_30");
 _Static_assert(offsetof(Car, AA_x) == 52, "Car.AA_x");
-_Static_assert(offsetof(Car, AA_y) == 56, "Car.AA_y");
+_Static_assert(offsetof(Car, AA_y_38) == 56, "Car.AA_y_38");
 _Static_assert(offsetof(Car, AA_z) == 60, "Car.AA_z");
-_Static_assert(offsetof(Car, V_x) == 64, "Car.V_x");
+_Static_assert(offsetof(Car, V_x_40) == 64, "Car.V_x_40");
 _Static_assert(offsetof(Car, V_y) == 68, "Car.V_y");
-_Static_assert(offsetof(Car, V_z) == 72, "Car.V_z");
+_Static_assert(offsetof(Car, V_z_48) == 72, "Car.V_z_48");
 _Static_assert(offsetof(Car, W_x) == 76, "Car.W_x");
-_Static_assert(offsetof(Car, W_y) == 80, "Car.W_y");
+_Static_assert(offsetof(Car, W_y_50) == 80, "Car.W_y_50");
 _Static_assert(offsetof(Car, W_z) == 84, "Car.W_z");
-_Static_assert(offsetof(Car, D_x) == 88, "Car.D_x");
+_Static_assert(offsetof(Car, D_x_58) == 88, "Car.D_x_58");
 _Static_assert(offsetof(Car, D_y) == 92, "Car.D_y");
-_Static_assert(offsetof(Car, D_z) == 96, "Car.D_z");
+_Static_assert(offsetof(Car, D_z_60) == 96, "Car.D_z_60");
 _Static_assert(offsetof(Car, TIREFORCE_0_x) == 100, "Car.TIREFORCE_0_x");
-_Static_assert(offsetof(Car, TIREFORCE_0_y) == 104, "Car.TIREFORCE_0_y");
+_Static_assert(offsetof(Car, TIREFORCE_0_y_68) == 104, "Car.TIREFORCE_0_y_68");
 _Static_assert(offsetof(Car, TIREFORCE_0_z) == 108, "Car.TIREFORCE_0_z");
-_Static_assert(offsetof(Car, TIREFORCE_1_x) == 112, "Car.TIREFORCE_1_x");
+_Static_assert(offsetof(Car, TIREFORCE_1_x_70) == 112, "Car.TIREFORCE_1_x_70");
 _Static_assert(offsetof(Car, TIREFORCE_1_y) == 116, "Car.TIREFORCE_1_y");
-_Static_assert(offsetof(Car, TIREFORCE_1_z) == 120, "Car.TIREFORCE_1_z");
+_Static_assert(offsetof(Car, TIREFORCE_1_z_78) == 120, "Car.TIREFORCE_1_z_78");
 _Static_assert(offsetof(Car, TIREFORCE_2_x) == 124, "Car.TIREFORCE_2_x");
-_Static_assert(offsetof(Car, TIREFORCE_2_y) == 128, "Car.TIREFORCE_2_y");
+_Static_assert(offsetof(Car, TIREFORCE_2_y_80) == 128, "Car.TIREFORCE_2_y_80");
 _Static_assert(offsetof(Car, TIREFORCE_2_z_84) == 132, "Car.TIREFORCE_2_z_84");
-_Static_assert(offsetof(Car, TIREFORCE_3_x) == 136, "Car.TIREFORCE_3_x");
+_Static_assert(offsetof(Car, TIREFORCE_3_x_88) == 136, "Car.TIREFORCE_3_x_88");
 _Static_assert(offsetof(Car, TIREFORCE_3_y) == 140, "Car.TIREFORCE_3_y");
-_Static_assert(offsetof(Car, TIREFORCE_3_z) == 144, "Car.TIREFORCE_3_z");
+_Static_assert(offsetof(Car, TIREFORCE_3_z_90) == 144, "Car.TIREFORCE_3_z_90");
 _Static_assert(offsetof(Car, TIREV_0_x) == 148, "Car.TIREV_0_x");
-_Static_assert(offsetof(Car, TIREV_0_y) == 152, "Car.TIREV_0_y");
+_Static_assert(offsetof(Car, TIREV_0_y_98) == 152, "Car.TIREV_0_y_98");
 _Static_assert(offsetof(Car, TIREV_0_z) == 156, "Car.TIREV_0_z");
-_Static_assert(offsetof(Car, TIREV_1_x) == 160, "Car.TIREV_1_x");
+_Static_assert(offsetof(Car, TIREV_1_x_A0) == 160, "Car.TIREV_1_x_A0");
 _Static_assert(offsetof(Car, TIREV_1_y) == 164, "Car.TIREV_1_y");
-_Static_assert(offsetof(Car, TIREV_1_z) == 168, "Car.TIREV_1_z");
+_Static_assert(offsetof(Car, TIREV_1_z_A8) == 168, "Car.TIREV_1_z_A8");
 _Static_assert(offsetof(Car, TIREV_2_x) == 172, "Car.TIREV_2_x");
 _Static_assert(offsetof(Car, TIREV_2_y) == 176, "Car.TIREV_2_y");
 _Static_assert(offsetof(Car, TIREV_2_z) == 180, "Car.TIREV_2_z");
@@ -16813,29 +16813,29 @@ _Static_assert(offsetof(Car, TIREV_3_x) == 184, "Car.TIREV_3_x");
 _Static_assert(offsetof(Car, TIREV_3_y) == 188, "Car.TIREV_3_y");
 _Static_assert(offsetof(Car, TIREV_3_z) == 192, "Car.TIREV_3_z");
 _Static_assert(offsetof(Car, BODYFORCE_0_x) == 196, "Car.BODYFORCE_0_x");
-_Static_assert(offsetof(Car, BODYFORCE_0_y) == 200, "Car.BODYFORCE_0_y");
+_Static_assert(offsetof(Car, BODYFORCE_0_y_C8) == 200, "Car.BODYFORCE_0_y_C8");
 _Static_assert(offsetof(Car, BODYFORCE_0_z) == 204, "Car.BODYFORCE_0_z");
-_Static_assert(offsetof(Car, BODYFORCE_1_x) == 208, "Car.BODYFORCE_1_x");
+_Static_assert(offsetof(Car, BODYFORCE_1_x_D0) == 208, "Car.BODYFORCE_1_x_D0");
 _Static_assert(offsetof(Car, BODYFORCE_1_y) == 212, "Car.BODYFORCE_1_y");
-_Static_assert(offsetof(Car, BODYFORCE_1_z) == 216, "Car.BODYFORCE_1_z");
+_Static_assert(offsetof(Car, BODYFORCE_1_z_D8) == 216, "Car.BODYFORCE_1_z_D8");
 _Static_assert(offsetof(Car, BODYFORCE_2_x) == 220, "Car.BODYFORCE_2_x");
-_Static_assert(offsetof(Car, BODYFORCE_2_y) == 224, "Car.BODYFORCE_2_y");
+_Static_assert(offsetof(Car, BODYFORCE_2_y_E0) == 224, "Car.BODYFORCE_2_y_E0");
 _Static_assert(offsetof(Car, BODYFORCE_2_z) == 228, "Car.BODYFORCE_2_z");
-_Static_assert(offsetof(Car, BODYFORCE_3_x) == 232, "Car.BODYFORCE_3_x");
+_Static_assert(offsetof(Car, BODYFORCE_3_x_E8) == 232, "Car.BODYFORCE_3_x_E8");
 _Static_assert(offsetof(Car, BODYFORCE_3_y) == 236, "Car.BODYFORCE_3_y");
-_Static_assert(offsetof(Car, BODYFORCE_3_z) == 240, "Car.BODYFORCE_3_z");
+_Static_assert(offsetof(Car, BODYFORCE_3_z_F0) == 240, "Car.BODYFORCE_3_z_F0");
 _Static_assert(offsetof(Car, BODYR_0_x) == 244, "Car.BODYR_0_x");
-_Static_assert(offsetof(Car, BODYR_0_y) == 248, "Car.BODYR_0_y");
+_Static_assert(offsetof(Car, BODYR_0_y_F8) == 248, "Car.BODYR_0_y_F8");
 _Static_assert(offsetof(Car, BODYR_0_z) == 252, "Car.BODYR_0_z");
-_Static_assert(offsetof(Car, BODYR_1_x) == 256, "Car.BODYR_1_x");
+_Static_assert(offsetof(Car, BODYR_1_x_100) == 256, "Car.BODYR_1_x_100");
 _Static_assert(offsetof(Car, BODYR_1_y) == 260, "Car.BODYR_1_y");
 _Static_assert(offsetof(Car, BODYR_1_z_108) == 264, "Car.BODYR_1_z_108");
 _Static_assert(offsetof(Car, BODYR_2_x) == 268, "Car.BODYR_2_x");
-_Static_assert(offsetof(Car, BODYR_2_y) == 272, "Car.BODYR_2_y");
+_Static_assert(offsetof(Car, BODYR_2_y_110) == 272, "Car.BODYR_2_y_110");
 _Static_assert(offsetof(Car, BODYR_2_z) == 276, "Car.BODYR_2_z");
-_Static_assert(offsetof(Car, BODYR_3_x) == 280, "Car.BODYR_3_x");
+_Static_assert(offsetof(Car, BODYR_3_x_118) == 280, "Car.BODYR_3_x_118");
 _Static_assert(offsetof(Car, BODYR_3_y) == 284, "Car.BODYR_3_y");
-_Static_assert(offsetof(Car, BODYR_3_z) == 288, "Car.BODYR_3_z");
+_Static_assert(offsetof(Car, BODYR_3_z_120) == 288, "Car.BODYR_3_z_120");
 _Static_assert(offsetof(Car, CENTERFORCE_x) == 292, "Car.CENTERFORCE_x");
 _Static_assert(offsetof(Car, CENTERFORCE_y) == 296, "Car.CENTERFORCE_y");
 _Static_assert(offsetof(Car, CENTERFORCE_z) == 300, "Car.CENTERFORCE_z");
@@ -16857,37 +16857,37 @@ _Static_assert(offsetof(Car, peak_center_force_0_z) == 360, "Car.peak_center_for
 _Static_assert(offsetof(Car, peak_center_force_1_x) == 364, "Car.peak_center_force_1_x");
 _Static_assert(offsetof(Car, peak_center_force_1_y) == 368, "Car.peak_center_force_1_y");
 _Static_assert(offsetof(Car, peak_center_force_1_z) == 372, "Car.peak_center_force_1_z");
-_Static_assert(offsetof(Car, G_x) == 376, "Car.G_x");
+_Static_assert(offsetof(Car, G_x_208) == 376, "Car.G_x_208");
 _Static_assert(offsetof(Car, G_y) == 380, "Car.G_y");
-_Static_assert(offsetof(Car, G_z) == 384, "Car.G_z");
+_Static_assert(offsetof(Car, G_z_210) == 384, "Car.G_z_210");
 _Static_assert(offsetof(Car, RWA_x) == 388, "Car.RWA_x");
-_Static_assert(offsetof(Car, RWA_y) == 392, "Car.RWA_y");
+_Static_assert(offsetof(Car, RWA_y_218) == 392, "Car.RWA_y_218");
 _Static_assert(offsetof(Car, RWA_z) == 396, "Car.RWA_z");
-_Static_assert(offsetof(Car, RWV_x) == 400, "Car.RWV_x");
+_Static_assert(offsetof(Car, RWV_x_220) == 400, "Car.RWV_x_220");
 _Static_assert(offsetof(Car, RWV_y) == 404, "Car.RWV_y");
-_Static_assert(offsetof(Car, RWV_z) == 408, "Car.RWV_z");
+_Static_assert(offsetof(Car, RWV_z_228) == 408, "Car.RWV_z_228");
 _Static_assert(offsetof(Car, RWR) == 412, "Car.RWR");
-_Static_assert(offsetof(Car, lastRWR_x) == 424, "Car.lastRWR_x");
+_Static_assert(offsetof(Car, lastRWR_x_238) == 424, "Car.lastRWR_x_238");
 _Static_assert(offsetof(Car, lastRWR_y) == 428, "Car.lastRWR_y");
-_Static_assert(offsetof(Car, lastRWR_z) == 432, "Car.lastRWR_z");
+_Static_assert(offsetof(Car, lastRWR_z_240) == 432, "Car.lastRWR_z_240");
 _Static_assert(offsetof(Car, TIRERWR_0_x) == 436, "Car.TIRERWR_0_x");
-_Static_assert(offsetof(Car, TIRERWR_0_y) == 440, "Car.TIRERWR_0_y");
+_Static_assert(offsetof(Car, TIRERWR_0_y_248) == 440, "Car.TIRERWR_0_y_248");
 _Static_assert(offsetof(Car, TIRERWR_0_z) == 444, "Car.TIRERWR_0_z");
-_Static_assert(offsetof(Car, TIRERWR_1_x) == 448, "Car.TIRERWR_1_x");
+_Static_assert(offsetof(Car, TIRERWR_1_x_250) == 448, "Car.TIRERWR_1_x_250");
 _Static_assert(offsetof(Car, TIRERWR_1_y) == 452, "Car.TIRERWR_1_y");
-_Static_assert(offsetof(Car, TIRERWR_1_z) == 456, "Car.TIRERWR_1_z");
+_Static_assert(offsetof(Car, TIRERWR_1_z_258) == 456, "Car.TIRERWR_1_z_258");
 _Static_assert(offsetof(Car, TIRERWR_2_x) == 460, "Car.TIRERWR_2_x");
-_Static_assert(offsetof(Car, TIRERWR_2_y) == 464, "Car.TIRERWR_2_y");
+_Static_assert(offsetof(Car, TIRERWR_2_y_260) == 464, "Car.TIRERWR_2_y_260");
 _Static_assert(offsetof(Car, TIRERWR_2_z) == 468, "Car.TIRERWR_2_z");
-_Static_assert(offsetof(Car, TIRERWR_3_x) == 472, "Car.TIRERWR_3_x");
+_Static_assert(offsetof(Car, TIRERWR_3_x_268) == 472, "Car.TIRERWR_3_x_268");
 _Static_assert(offsetof(Car, TIRERWR_3_y) == 476, "Car.TIRERWR_3_y");
-_Static_assert(offsetof(Car, TIRERWR_3_z) == 480, "Car.TIRERWR_3_z");
+_Static_assert(offsetof(Car, TIRERWR_3_z_270) == 480, "Car.TIRERWR_3_z_270");
 _Static_assert(offsetof(Car, BODYRWR_0_x) == 484, "Car.BODYRWR_0_x");
-_Static_assert(offsetof(Car, BODYRWR_0_y) == 488, "Car.BODYRWR_0_y");
+_Static_assert(offsetof(Car, BODYRWR_0_y_278) == 488, "Car.BODYRWR_0_y_278");
 _Static_assert(offsetof(Car, BODYRWR_0_z) == 492, "Car.BODYRWR_0_z");
-_Static_assert(offsetof(Car, BODYRWR_1_x) == 496, "Car.BODYRWR_1_x");
+_Static_assert(offsetof(Car, BODYRWR_1_x_280) == 496, "Car.BODYRWR_1_x_280");
 _Static_assert(offsetof(Car, BODYRWR_1_y) == 500, "Car.BODYRWR_1_y");
-_Static_assert(offsetof(Car, BODYRWR_1_z) == 504, "Car.BODYRWR_1_z");
+_Static_assert(offsetof(Car, BODYRWR_1_z_288) == 504, "Car.BODYRWR_1_z_288");
 _Static_assert(offsetof(Car, BODYRWR_2_x) == 508, "Car.BODYRWR_2_x");
 _Static_assert(offsetof(Car, BODYRWR_2_y) == 512, "Car.BODYRWR_2_y");
 _Static_assert(offsetof(Car, BODYRWR_2_z) == 516, "Car.BODYRWR_2_z");
@@ -16898,15 +16898,15 @@ _Static_assert(offsetof(Car, GRW_x) == 532, "Car.GRW_x");
 _Static_assert(offsetof(Car, GRW_y) == 536, "Car.GRW_y");
 _Static_assert(offsetof(Car, GRW_z) == 540, "Car.GRW_z");
 _Static_assert(offsetof(Car, euler_sum) == 544, "Car.euler_sum");
-_Static_assert(offsetof(Car, UV_00) == 556, "Car.UV_00");
+_Static_assert(offsetof(Car, UV_00_2EC) == 556, "Car.UV_00_2EC");
 _Static_assert(offsetof(Car, UV_01) == 560, "Car.UV_01");
-_Static_assert(offsetof(Car, UV_02) == 564, "Car.UV_02");
+_Static_assert(offsetof(Car, UV_02_2F4) == 564, "Car.UV_02_2F4");
 _Static_assert(offsetof(Car, UV_10) == 568, "Car.UV_10");
-_Static_assert(offsetof(Car, UV_11) == 572, "Car.UV_11");
+_Static_assert(offsetof(Car, UV_11_2FC) == 572, "Car.UV_11_2FC");
 _Static_assert(offsetof(Car, UV_12) == 576, "Car.UV_12");
-_Static_assert(offsetof(Car, UV_20) == 580, "Car.UV_20");
+_Static_assert(offsetof(Car, UV_20_304) == 580, "Car.UV_20_304");
 _Static_assert(offsetof(Car, UV_21) == 584, "Car.UV_21");
-_Static_assert(offsetof(Car, UV_22) == 588, "Car.UV_22");
+_Static_assert(offsetof(Car, UV_22_30C) == 588, "Car.UV_22_30C");
 _Static_assert(offsetof(Car, steerangle) == 592, "Car.steerangle");
 _Static_assert(offsetof(Car, torque_0) == 596, "Car.torque_0");
 _Static_assert(offsetof(Car, torque_1) == 600, "Car.torque_1");
@@ -17041,9 +17041,9 @@ _Static_assert(offsetof(Car, unk_5b8) == 1104, "Car.unk_5b8");
 _Static_assert(offsetof(Car, mass) == 1108, "Car.mass");
 _Static_assert(offsetof(Car, mass_scale) == 1112, "Car.mass_scale");
 _Static_assert(offsetof(Car, spring) == 1116, "Car.spring");
-_Static_assert(offsetof(Car, wheelbase) == 1120, "Car.wheelbase");
+_Static_assert(offsetof(Car, wheelbase_5C8) == 1120, "Car.wheelbase_5C8");
 _Static_assert(offsetof(Car, suscomp_0) == 1124, "Car.suscomp_0");
-_Static_assert(offsetof(Car, suscomp_1) == 1128, "Car.suscomp_1");
+_Static_assert(offsetof(Car, suscomp_1_5D0) == 1128, "Car.suscomp_1_5D0");
 _Static_assert(offsetof(Car, suscomp_2) == 1132, "Car.suscomp_2");
 _Static_assert(offsetof(Car, suscomp_3) == 1136, "Car.suscomp_3");
 _Static_assert(offsetof(Car, tpcomp_0) == 1140, "Car.tpcomp_0");
@@ -17054,7 +17054,7 @@ _Static_assert(offsetof(Car, wheel_gap) == 1156, "Car.wheel_gap");
 _Static_assert(offsetof(Car, airvel_0) == 1172, "Car.airvel_0");
 _Static_assert(offsetof(Car, airvel_1) == 1176, "Car.airvel_1");
 _Static_assert(offsetof(Car, airvel_2) == 1180, "Car.airvel_2");
-_Static_assert(offsetof(Car, airvel_3) == 1184, "Car.airvel_3");
+_Static_assert(offsetof(Car, airvel_3_608) == 1184, "Car.airvel_3_608");
 _Static_assert(offsetof(Car, roadcode_0_60C) == 1188, "Car.roadcode_0_60C");
 _Static_assert(offsetof(Car, roadcode_1_610) == 1192, "Car.roadcode_1_610");
 _Static_assert(offsetof(Car, roadcode_2_614) == 1196, "Car.roadcode_2_614");
@@ -17167,7 +17167,7 @@ _Static_assert(offsetof(Car, laps_7E8) == 1564, "Car.laps_7E8");
 _Static_assert(offsetof(Car, cp_side) == 1565, "Car.cp_side");
 _Static_assert(offsetof(Car, done_a) == 1566, "Car.done_a");
 _Static_assert(offsetof(Car, done_b) == 1567, "Car.done_b");
-_Static_assert(offsetof(Car, drone_scale) == 1568, "Car.drone_scale");
+_Static_assert(offsetof(Car, drone_scale_7EC) == 1568, "Car.drone_scale_7EC");
 _Static_assert(offsetof(Car, time_boost) == 1572, "Car.time_boost");
 _Static_assert(offsetof(Car, time_fudge_7F4_) == 1576, "Car.time_fudge_7F4_");
 _Static_assert(offsetof(Car, level_vj_level) == 1580, "Car.level_vj_level");
@@ -25647,45 +25647,45 @@ const NatMember nat_members[] = {
     { 13, offsetof(Car, traction_type), 1, 1, 0, 1, -1, "traction_type" },
     { 14, offsetof(Car, mass_type), 1, 1, 0, 1, -1, "mass_type" },
     { 15, offsetof(Car, body_type), 1, 1, 0, 1, -1, "body_type" },
-    { 16, offsetof(Car, F_x), 1, 4, 8, 4, -1, "F_x" },
+    { 16, offsetof(Car, F_x_10), 1, 4, 8, 4, -1, "F_x_10" },
     { 20, offsetof(Car, F_y), 1, 4, 8, 4, -1, "F_y" },
     { 24, offsetof(Car, F_z), 1, 4, 8, 4, -1, "F_z" },
     { 28, offsetof(Car, M_x), 1, 4, 8, 4, -1, "M_x" },
-    { 32, offsetof(Car, M_y), 1, 4, 8, 4, -1, "M_y" },
+    { 32, offsetof(Car, M_y_20), 1, 4, 8, 4, -1, "M_y_20" },
     { 36, offsetof(Car, M_z), 1, 4, 8, 4, -1, "M_z" },
-    { 40, offsetof(Car, A_x), 1, 4, 8, 4, -1, "A_x" },
+    { 40, offsetof(Car, A_x_28), 1, 4, 8, 4, -1, "A_x_28" },
     { 44, offsetof(Car, A_y), 1, 4, 8, 4, -1, "A_y" },
-    { 48, offsetof(Car, A_z), 1, 4, 8, 4, -1, "A_z" },
+    { 48, offsetof(Car, A_z_30), 1, 4, 8, 4, -1, "A_z_30" },
     { 52, offsetof(Car, AA_x), 1, 4, 8, 4, -1, "AA_x" },
-    { 56, offsetof(Car, AA_y), 1, 4, 8, 4, -1, "AA_y" },
+    { 56, offsetof(Car, AA_y_38), 1, 4, 8, 4, -1, "AA_y_38" },
     { 60, offsetof(Car, AA_z), 1, 4, 8, 4, -1, "AA_z" },
-    { 64, offsetof(Car, V_x), 1, 4, 8, 4, -1, "V_x" },
+    { 64, offsetof(Car, V_x_40), 1, 4, 8, 4, -1, "V_x_40" },
     { 68, offsetof(Car, V_y), 1, 4, 8, 4, -1, "V_y" },
-    { 72, offsetof(Car, V_z), 1, 4, 8, 4, -1, "V_z" },
+    { 72, offsetof(Car, V_z_48), 1, 4, 8, 4, -1, "V_z_48" },
     { 76, offsetof(Car, W_x), 1, 4, 8, 4, -1, "W_x" },
-    { 80, offsetof(Car, W_y), 1, 4, 8, 4, -1, "W_y" },
+    { 80, offsetof(Car, W_y_50), 1, 4, 8, 4, -1, "W_y_50" },
     { 84, offsetof(Car, W_z), 1, 4, 8, 4, -1, "W_z" },
-    { 88, offsetof(Car, D_x), 1, 4, 8, 4, -1, "D_x" },
+    { 88, offsetof(Car, D_x_58), 1, 4, 8, 4, -1, "D_x_58" },
     { 92, offsetof(Car, D_y), 1, 4, 8, 4, -1, "D_y" },
-    { 96, offsetof(Car, D_z), 1, 4, 8, 4, -1, "D_z" },
+    { 96, offsetof(Car, D_z_60), 1, 4, 8, 4, -1, "D_z_60" },
     { 100, offsetof(Car, TIREFORCE_0_x), 1, 4, 8, 4, -1, "TIREFORCE_0_x" },
-    { 104, offsetof(Car, TIREFORCE_0_y), 1, 4, 8, 4, -1, "TIREFORCE_0_y" },
+    { 104, offsetof(Car, TIREFORCE_0_y_68), 1, 4, 8, 4, -1, "TIREFORCE_0_y_68" },
     { 108, offsetof(Car, TIREFORCE_0_z), 1, 4, 8, 4, -1, "TIREFORCE_0_z" },
-    { 112, offsetof(Car, TIREFORCE_1_x), 1, 4, 8, 4, -1, "TIREFORCE_1_x" },
+    { 112, offsetof(Car, TIREFORCE_1_x_70), 1, 4, 8, 4, -1, "TIREFORCE_1_x_70" },
     { 116, offsetof(Car, TIREFORCE_1_y), 1, 4, 8, 4, -1, "TIREFORCE_1_y" },
-    { 120, offsetof(Car, TIREFORCE_1_z), 1, 4, 8, 4, -1, "TIREFORCE_1_z" },
+    { 120, offsetof(Car, TIREFORCE_1_z_78), 1, 4, 8, 4, -1, "TIREFORCE_1_z_78" },
     { 124, offsetof(Car, TIREFORCE_2_x), 1, 4, 8, 4, -1, "TIREFORCE_2_x" },
-    { 128, offsetof(Car, TIREFORCE_2_y), 1, 4, 8, 4, -1, "TIREFORCE_2_y" },
+    { 128, offsetof(Car, TIREFORCE_2_y_80), 1, 4, 8, 4, -1, "TIREFORCE_2_y_80" },
     { 132, offsetof(Car, TIREFORCE_2_z_84), 1, 4, 8, 4, -1, "TIREFORCE_2_z_84" },
-    { 136, offsetof(Car, TIREFORCE_3_x), 1, 4, 8, 4, -1, "TIREFORCE_3_x" },
+    { 136, offsetof(Car, TIREFORCE_3_x_88), 1, 4, 8, 4, -1, "TIREFORCE_3_x_88" },
     { 140, offsetof(Car, TIREFORCE_3_y), 1, 4, 8, 4, -1, "TIREFORCE_3_y" },
-    { 144, offsetof(Car, TIREFORCE_3_z), 1, 4, 8, 4, -1, "TIREFORCE_3_z" },
+    { 144, offsetof(Car, TIREFORCE_3_z_90), 1, 4, 8, 4, -1, "TIREFORCE_3_z_90" },
     { 148, offsetof(Car, TIREV_0_x), 1, 4, 8, 4, -1, "TIREV_0_x" },
-    { 152, offsetof(Car, TIREV_0_y), 1, 4, 8, 4, -1, "TIREV_0_y" },
+    { 152, offsetof(Car, TIREV_0_y_98), 1, 4, 8, 4, -1, "TIREV_0_y_98" },
     { 156, offsetof(Car, TIREV_0_z), 1, 4, 8, 4, -1, "TIREV_0_z" },
-    { 160, offsetof(Car, TIREV_1_x), 1, 4, 8, 4, -1, "TIREV_1_x" },
+    { 160, offsetof(Car, TIREV_1_x_A0), 1, 4, 8, 4, -1, "TIREV_1_x_A0" },
     { 164, offsetof(Car, TIREV_1_y), 1, 4, 8, 4, -1, "TIREV_1_y" },
-    { 168, offsetof(Car, TIREV_1_z), 1, 4, 8, 4, -1, "TIREV_1_z" },
+    { 168, offsetof(Car, TIREV_1_z_A8), 1, 4, 8, 4, -1, "TIREV_1_z_A8" },
     { 172, offsetof(Car, TIREV_2_x), 1, 4, 8, 4, -1, "TIREV_2_x" },
     { 176, offsetof(Car, TIREV_2_y), 1, 4, 8, 4, -1, "TIREV_2_y" },
     { 180, offsetof(Car, TIREV_2_z), 1, 4, 8, 4, -1, "TIREV_2_z" },
@@ -25693,29 +25693,29 @@ const NatMember nat_members[] = {
     { 188, offsetof(Car, TIREV_3_y), 1, 4, 8, 4, -1, "TIREV_3_y" },
     { 192, offsetof(Car, TIREV_3_z), 1, 4, 8, 4, -1, "TIREV_3_z" },
     { 196, offsetof(Car, BODYFORCE_0_x), 1, 4, 8, 4, -1, "BODYFORCE_0_x" },
-    { 200, offsetof(Car, BODYFORCE_0_y), 1, 4, 8, 4, -1, "BODYFORCE_0_y" },
+    { 200, offsetof(Car, BODYFORCE_0_y_C8), 1, 4, 8, 4, -1, "BODYFORCE_0_y_C8" },
     { 204, offsetof(Car, BODYFORCE_0_z), 1, 4, 8, 4, -1, "BODYFORCE_0_z" },
-    { 208, offsetof(Car, BODYFORCE_1_x), 1, 4, 8, 4, -1, "BODYFORCE_1_x" },
+    { 208, offsetof(Car, BODYFORCE_1_x_D0), 1, 4, 8, 4, -1, "BODYFORCE_1_x_D0" },
     { 212, offsetof(Car, BODYFORCE_1_y), 1, 4, 8, 4, -1, "BODYFORCE_1_y" },
-    { 216, offsetof(Car, BODYFORCE_1_z), 1, 4, 8, 4, -1, "BODYFORCE_1_z" },
+    { 216, offsetof(Car, BODYFORCE_1_z_D8), 1, 4, 8, 4, -1, "BODYFORCE_1_z_D8" },
     { 220, offsetof(Car, BODYFORCE_2_x), 1, 4, 8, 4, -1, "BODYFORCE_2_x" },
-    { 224, offsetof(Car, BODYFORCE_2_y), 1, 4, 8, 4, -1, "BODYFORCE_2_y" },
+    { 224, offsetof(Car, BODYFORCE_2_y_E0), 1, 4, 8, 4, -1, "BODYFORCE_2_y_E0" },
     { 228, offsetof(Car, BODYFORCE_2_z), 1, 4, 8, 4, -1, "BODYFORCE_2_z" },
-    { 232, offsetof(Car, BODYFORCE_3_x), 1, 4, 8, 4, -1, "BODYFORCE_3_x" },
+    { 232, offsetof(Car, BODYFORCE_3_x_E8), 1, 4, 8, 4, -1, "BODYFORCE_3_x_E8" },
     { 236, offsetof(Car, BODYFORCE_3_y), 1, 4, 8, 4, -1, "BODYFORCE_3_y" },
-    { 240, offsetof(Car, BODYFORCE_3_z), 1, 4, 8, 4, -1, "BODYFORCE_3_z" },
+    { 240, offsetof(Car, BODYFORCE_3_z_F0), 1, 4, 8, 4, -1, "BODYFORCE_3_z_F0" },
     { 244, offsetof(Car, BODYR_0_x), 1, 4, 8, 4, -1, "BODYR_0_x" },
-    { 248, offsetof(Car, BODYR_0_y), 1, 4, 8, 4, -1, "BODYR_0_y" },
+    { 248, offsetof(Car, BODYR_0_y_F8), 1, 4, 8, 4, -1, "BODYR_0_y_F8" },
     { 252, offsetof(Car, BODYR_0_z), 1, 4, 8, 4, -1, "BODYR_0_z" },
-    { 256, offsetof(Car, BODYR_1_x), 1, 4, 8, 4, -1, "BODYR_1_x" },
+    { 256, offsetof(Car, BODYR_1_x_100), 1, 4, 8, 4, -1, "BODYR_1_x_100" },
     { 260, offsetof(Car, BODYR_1_y), 1, 4, 8, 4, -1, "BODYR_1_y" },
     { 264, offsetof(Car, BODYR_1_z_108), 1, 4, 8, 4, -1, "BODYR_1_z_108" },
     { 268, offsetof(Car, BODYR_2_x), 1, 4, 8, 4, -1, "BODYR_2_x" },
-    { 272, offsetof(Car, BODYR_2_y), 1, 4, 8, 4, -1, "BODYR_2_y" },
+    { 272, offsetof(Car, BODYR_2_y_110), 1, 4, 8, 4, -1, "BODYR_2_y_110" },
     { 276, offsetof(Car, BODYR_2_z), 1, 4, 8, 4, -1, "BODYR_2_z" },
-    { 280, offsetof(Car, BODYR_3_x), 1, 4, 8, 4, -1, "BODYR_3_x" },
+    { 280, offsetof(Car, BODYR_3_x_118), 1, 4, 8, 4, -1, "BODYR_3_x_118" },
     { 284, offsetof(Car, BODYR_3_y), 1, 4, 8, 4, -1, "BODYR_3_y" },
-    { 288, offsetof(Car, BODYR_3_z), 1, 4, 8, 4, -1, "BODYR_3_z" },
+    { 288, offsetof(Car, BODYR_3_z_120), 1, 4, 8, 4, -1, "BODYR_3_z_120" },
     { 292, offsetof(Car, CENTERFORCE_x), 1, 4, 8, 4, -1, "CENTERFORCE_x" },
     { 296, offsetof(Car, CENTERFORCE_y), 1, 4, 8, 4, -1, "CENTERFORCE_y" },
     { 300, offsetof(Car, CENTERFORCE_z), 1, 4, 8, 4, -1, "CENTERFORCE_z" },
@@ -25737,37 +25737,37 @@ const NatMember nat_members[] = {
     { 364, offsetof(Car, peak_center_force_1_x), 1, 4, 8, 4, -1, "peak_center_force_1_x" },
     { 368, offsetof(Car, peak_center_force_1_y), 1, 4, 8, 4, -1, "peak_center_force_1_y" },
     { 372, offsetof(Car, peak_center_force_1_z), 1, 4, 8, 4, -1, "peak_center_force_1_z" },
-    { 520, offsetof(Car, G_x), 1, 4, 8, 4, -1, "G_x" },
+    { 520, offsetof(Car, G_x_208), 1, 4, 8, 4, -1, "G_x_208" },
     { 524, offsetof(Car, G_y), 1, 4, 8, 4, -1, "G_y" },
-    { 528, offsetof(Car, G_z), 1, 4, 8, 4, -1, "G_z" },
+    { 528, offsetof(Car, G_z_210), 1, 4, 8, 4, -1, "G_z_210" },
     { 532, offsetof(Car, RWA_x), 1, 4, 8, 4, -1, "RWA_x" },
-    { 536, offsetof(Car, RWA_y), 1, 4, 8, 4, -1, "RWA_y" },
+    { 536, offsetof(Car, RWA_y_218), 1, 4, 8, 4, -1, "RWA_y_218" },
     { 540, offsetof(Car, RWA_z), 1, 4, 8, 4, -1, "RWA_z" },
-    { 544, offsetof(Car, RWV_x), 1, 4, 8, 4, -1, "RWV_x" },
+    { 544, offsetof(Car, RWV_x_220), 1, 4, 8, 4, -1, "RWV_x_220" },
     { 548, offsetof(Car, RWV_y), 1, 4, 8, 4, -1, "RWV_y" },
-    { 552, offsetof(Car, RWV_z), 1, 4, 8, 4, -1, "RWV_z" },
+    { 552, offsetof(Car, RWV_z_228), 1, 4, 8, 4, -1, "RWV_z_228" },
     { 556, offsetof(Car, RWR), 3, 4, 8, 4, -1, "RWR" },
-    { 568, offsetof(Car, lastRWR_x), 1, 4, 8, 4, -1, "lastRWR_x" },
+    { 568, offsetof(Car, lastRWR_x_238), 1, 4, 8, 4, -1, "lastRWR_x_238" },
     { 572, offsetof(Car, lastRWR_y), 1, 4, 8, 4, -1, "lastRWR_y" },
-    { 576, offsetof(Car, lastRWR_z), 1, 4, 8, 4, -1, "lastRWR_z" },
+    { 576, offsetof(Car, lastRWR_z_240), 1, 4, 8, 4, -1, "lastRWR_z_240" },
     { 580, offsetof(Car, TIRERWR_0_x), 1, 4, 8, 4, -1, "TIRERWR_0_x" },
-    { 584, offsetof(Car, TIRERWR_0_y), 1, 4, 8, 4, -1, "TIRERWR_0_y" },
+    { 584, offsetof(Car, TIRERWR_0_y_248), 1, 4, 8, 4, -1, "TIRERWR_0_y_248" },
     { 588, offsetof(Car, TIRERWR_0_z), 1, 4, 8, 4, -1, "TIRERWR_0_z" },
-    { 592, offsetof(Car, TIRERWR_1_x), 1, 4, 8, 4, -1, "TIRERWR_1_x" },
+    { 592, offsetof(Car, TIRERWR_1_x_250), 1, 4, 8, 4, -1, "TIRERWR_1_x_250" },
     { 596, offsetof(Car, TIRERWR_1_y), 1, 4, 8, 4, -1, "TIRERWR_1_y" },
-    { 600, offsetof(Car, TIRERWR_1_z), 1, 4, 8, 4, -1, "TIRERWR_1_z" },
+    { 600, offsetof(Car, TIRERWR_1_z_258), 1, 4, 8, 4, -1, "TIRERWR_1_z_258" },
     { 604, offsetof(Car, TIRERWR_2_x), 1, 4, 8, 4, -1, "TIRERWR_2_x" },
-    { 608, offsetof(Car, TIRERWR_2_y), 1, 4, 8, 4, -1, "TIRERWR_2_y" },
+    { 608, offsetof(Car, TIRERWR_2_y_260), 1, 4, 8, 4, -1, "TIRERWR_2_y_260" },
     { 612, offsetof(Car, TIRERWR_2_z), 1, 4, 8, 4, -1, "TIRERWR_2_z" },
-    { 616, offsetof(Car, TIRERWR_3_x), 1, 4, 8, 4, -1, "TIRERWR_3_x" },
+    { 616, offsetof(Car, TIRERWR_3_x_268), 1, 4, 8, 4, -1, "TIRERWR_3_x_268" },
     { 620, offsetof(Car, TIRERWR_3_y), 1, 4, 8, 4, -1, "TIRERWR_3_y" },
-    { 624, offsetof(Car, TIRERWR_3_z), 1, 4, 8, 4, -1, "TIRERWR_3_z" },
+    { 624, offsetof(Car, TIRERWR_3_z_270), 1, 4, 8, 4, -1, "TIRERWR_3_z_270" },
     { 628, offsetof(Car, BODYRWR_0_x), 1, 4, 8, 4, -1, "BODYRWR_0_x" },
-    { 632, offsetof(Car, BODYRWR_0_y), 1, 4, 8, 4, -1, "BODYRWR_0_y" },
+    { 632, offsetof(Car, BODYRWR_0_y_278), 1, 4, 8, 4, -1, "BODYRWR_0_y_278" },
     { 636, offsetof(Car, BODYRWR_0_z), 1, 4, 8, 4, -1, "BODYRWR_0_z" },
-    { 640, offsetof(Car, BODYRWR_1_x), 1, 4, 8, 4, -1, "BODYRWR_1_x" },
+    { 640, offsetof(Car, BODYRWR_1_x_280), 1, 4, 8, 4, -1, "BODYRWR_1_x_280" },
     { 644, offsetof(Car, BODYRWR_1_y), 1, 4, 8, 4, -1, "BODYRWR_1_y" },
-    { 648, offsetof(Car, BODYRWR_1_z), 1, 4, 8, 4, -1, "BODYRWR_1_z" },
+    { 648, offsetof(Car, BODYRWR_1_z_288), 1, 4, 8, 4, -1, "BODYRWR_1_z_288" },
     { 652, offsetof(Car, BODYRWR_2_x), 1, 4, 8, 4, -1, "BODYRWR_2_x" },
     { 656, offsetof(Car, BODYRWR_2_y), 1, 4, 8, 4, -1, "BODYRWR_2_y" },
     { 660, offsetof(Car, BODYRWR_2_z), 1, 4, 8, 4, -1, "BODYRWR_2_z" },
@@ -25778,15 +25778,15 @@ const NatMember nat_members[] = {
     { 728, offsetof(Car, GRW_y), 1, 4, 8, 4, -1, "GRW_y" },
     { 732, offsetof(Car, GRW_z), 1, 4, 8, 4, -1, "GRW_z" },
     { 736, offsetof(Car, euler_sum), 3, 4, 8, 4, -1, "euler_sum" },
-    { 748, offsetof(Car, UV_00), 1, 4, 8, 4, -1, "UV_00" },
+    { 748, offsetof(Car, UV_00_2EC), 1, 4, 8, 4, -1, "UV_00_2EC" },
     { 752, offsetof(Car, UV_01), 1, 4, 8, 4, -1, "UV_01" },
-    { 756, offsetof(Car, UV_02), 1, 4, 8, 4, -1, "UV_02" },
+    { 756, offsetof(Car, UV_02_2F4), 1, 4, 8, 4, -1, "UV_02_2F4" },
     { 760, offsetof(Car, UV_10), 1, 4, 8, 4, -1, "UV_10" },
-    { 764, offsetof(Car, UV_11), 1, 4, 8, 4, -1, "UV_11" },
+    { 764, offsetof(Car, UV_11_2FC), 1, 4, 8, 4, -1, "UV_11_2FC" },
     { 768, offsetof(Car, UV_12), 1, 4, 8, 4, -1, "UV_12" },
-    { 772, offsetof(Car, UV_20), 1, 4, 8, 4, -1, "UV_20" },
+    { 772, offsetof(Car, UV_20_304), 1, 4, 8, 4, -1, "UV_20_304" },
     { 776, offsetof(Car, UV_21), 1, 4, 8, 4, -1, "UV_21" },
-    { 780, offsetof(Car, UV_22), 1, 4, 8, 4, -1, "UV_22" },
+    { 780, offsetof(Car, UV_22_30C), 1, 4, 8, 4, -1, "UV_22_30C" },
     { 944, offsetof(Car, steerangle), 1, 4, 8, 4, -1, "steerangle" },
     { 948, offsetof(Car, torque_0), 1, 4, 8, 4, -1, "torque_0" },
     { 952, offsetof(Car, torque_1), 1, 4, 8, 4, -1, "torque_1" },
@@ -25921,9 +25921,9 @@ const NatMember nat_members[] = {
     { 1468, offsetof(Car, mass), 1, 4, 8, 4, -1, "mass" },
     { 1472, offsetof(Car, mass_scale), 1, 4, 8, 4, -1, "mass_scale" },
     { 1476, offsetof(Car, spring), 1, 4, 8, 4, -1, "spring" },
-    { 1480, offsetof(Car, wheelbase), 1, 4, 8, 4, -1, "wheelbase" },
+    { 1480, offsetof(Car, wheelbase_5C8), 1, 4, 8, 4, -1, "wheelbase_5C8" },
     { 1484, offsetof(Car, suscomp_0), 1, 4, 8, 4, -1, "suscomp_0" },
-    { 1488, offsetof(Car, suscomp_1), 1, 4, 8, 4, -1, "suscomp_1" },
+    { 1488, offsetof(Car, suscomp_1_5D0), 1, 4, 8, 4, -1, "suscomp_1_5D0" },
     { 1492, offsetof(Car, suscomp_2), 1, 4, 8, 4, -1, "suscomp_2" },
     { 1496, offsetof(Car, suscomp_3), 1, 4, 8, 4, -1, "suscomp_3" },
     { 1500, offsetof(Car, tpcomp_0), 1, 4, 8, 4, -1, "tpcomp_0" },
@@ -25934,7 +25934,7 @@ const NatMember nat_members[] = {
     { 1532, offsetof(Car, airvel_0), 1, 4, 8, 4, -1, "airvel_0" },
     { 1536, offsetof(Car, airvel_1), 1, 4, 8, 4, -1, "airvel_1" },
     { 1540, offsetof(Car, airvel_2), 1, 4, 8, 4, -1, "airvel_2" },
-    { 1544, offsetof(Car, airvel_3), 1, 4, 8, 4, -1, "airvel_3" },
+    { 1544, offsetof(Car, airvel_3_608), 1, 4, 8, 4, -1, "airvel_3_608" },
     { 1548, offsetof(Car, roadcode_0_60C), 1, 4, 4, 4, -1, "roadcode_0_60C" },
     { 1552, offsetof(Car, roadcode_1_610), 1, 4, 4, 4, -1, "roadcode_1_610" },
     { 1556, offsetof(Car, roadcode_2_614), 1, 4, 4, 4, -1, "roadcode_2_614" },
@@ -26047,7 +26047,7 @@ const NatMember nat_members[] = {
     { 2025, offsetof(Car, cp_side), 1, 1, 0, 1, -1, "cp_side" },
     { 2026, offsetof(Car, done_a), 1, 1, 0, 1, -1, "done_a" },
     { 2027, offsetof(Car, done_b), 1, 1, 0, 1, -1, "done_b" },
-    { 2028, offsetof(Car, drone_scale), 1, 4, 8, 4, -1, "drone_scale" },
+    { 2028, offsetof(Car, drone_scale_7EC), 1, 4, 8, 4, -1, "drone_scale_7EC" },
     { 2032, offsetof(Car, time_boost), 1, 4, 8, 4, -1, "time_boost" },
     { 2036, offsetof(Car, time_fudge_7F4_), 1, 4, 8, 4, -1, "time_fudge_7F4_" },
     { 2040, offsetof(Car, level_vj_level), 1, 4, 8, 4, -1, "level_vj_level" },

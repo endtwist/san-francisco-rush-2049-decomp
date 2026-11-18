@@ -7800,45 +7800,45 @@ struct Car {
     s8 traction_type;  /* N64 +0xD */
     s8 mass_type;  /* N64 +0xE */
     s8 body_type;  /* N64 +0xF */
-    f32 F_x;  /* N64 +0x10 */
+    f32 F_x_10;  /* N64 +0x10 */
     f32 F_y;  /* N64 +0x14 */
     f32 F_z;  /* N64 +0x18 */
     f32 M_x;  /* N64 +0x1C */
-    f32 M_y;  /* N64 +0x20 */
+    f32 M_y_20;  /* N64 +0x20 */
     f32 M_z;  /* N64 +0x24 */
-    f32 A_x;  /* N64 +0x28 */
+    f32 A_x_28;  /* N64 +0x28 */
     f32 A_y;  /* N64 +0x2C */
-    f32 A_z;  /* N64 +0x30 */
+    f32 A_z_30;  /* N64 +0x30 */
     f32 AA_x;  /* N64 +0x34 */
-    f32 AA_y;  /* N64 +0x38 */
+    f32 AA_y_38;  /* N64 +0x38 */
     f32 AA_z;  /* N64 +0x3C */
-    f32 V_x;  /* N64 +0x40 */
+    f32 V_x_40;  /* N64 +0x40 */
     f32 V_y;  /* N64 +0x44 */
-    f32 V_z;  /* N64 +0x48 */
+    f32 V_z_48;  /* N64 +0x48 */
     f32 W_x;  /* N64 +0x4C */
-    f32 W_y;  /* N64 +0x50 */
+    f32 W_y_50;  /* N64 +0x50 */
     f32 W_z;  /* N64 +0x54 */
-    f32 D_x;  /* N64 +0x58 */
+    f32 D_x_58;  /* N64 +0x58 */
     f32 D_y;  /* N64 +0x5C */
-    f32 D_z;  /* N64 +0x60 */
+    f32 D_z_60;  /* N64 +0x60 */
     f32 TIREFORCE_0_x;  /* N64 +0x64 */
-    f32 TIREFORCE_0_y;  /* N64 +0x68 */
+    f32 TIREFORCE_0_y_68;  /* N64 +0x68 */
     f32 TIREFORCE_0_z;  /* N64 +0x6C */
-    f32 TIREFORCE_1_x;  /* N64 +0x70 */
+    f32 TIREFORCE_1_x_70;  /* N64 +0x70 */
     f32 TIREFORCE_1_y;  /* N64 +0x74 */
-    f32 TIREFORCE_1_z;  /* N64 +0x78 */
+    f32 TIREFORCE_1_z_78;  /* N64 +0x78 */
     f32 TIREFORCE_2_x;  /* N64 +0x7C */
-    f32 TIREFORCE_2_y;  /* N64 +0x80 */
+    f32 TIREFORCE_2_y_80;  /* N64 +0x80 */
     f32 TIREFORCE_2_z_84;  /* N64 +0x84 */
-    f32 TIREFORCE_3_x;  /* N64 +0x88 */
+    f32 TIREFORCE_3_x_88;  /* N64 +0x88 */
     f32 TIREFORCE_3_y;  /* N64 +0x8C */
-    f32 TIREFORCE_3_z;  /* N64 +0x90 */
+    f32 TIREFORCE_3_z_90;  /* N64 +0x90 */
     f32 TIREV_0_x;  /* N64 +0x94 */
-    f32 TIREV_0_y;  /* N64 +0x98 */
+    f32 TIREV_0_y_98;  /* N64 +0x98 */
     f32 TIREV_0_z;  /* N64 +0x9C */
-    f32 TIREV_1_x;  /* N64 +0xA0 */
+    f32 TIREV_1_x_A0;  /* N64 +0xA0 */
     f32 TIREV_1_y;  /* N64 +0xA4 */
-    f32 TIREV_1_z;  /* N64 +0xA8 */
+    f32 TIREV_1_z_A8;  /* N64 +0xA8 */
     f32 TIREV_2_x;  /* N64 +0xAC */
     f32 TIREV_2_y;  /* N64 +0xB0 */
     f32 TIREV_2_z;  /* N64 +0xB4 */
@@ -7846,29 +7846,29 @@ struct Car {
     f32 TIREV_3_y;  /* N64 +0xBC */
     f32 TIREV_3_z;  /* N64 +0xC0 */
     f32 BODYFORCE_0_x;  /* N64 +0xC4 */
-    f32 BODYFORCE_0_y;  /* N64 +0xC8 */
+    f32 BODYFORCE_0_y_C8;  /* N64 +0xC8 */
     f32 BODYFORCE_0_z;  /* N64 +0xCC */
-    f32 BODYFORCE_1_x;  /* N64 +0xD0 */
+    f32 BODYFORCE_1_x_D0;  /* N64 +0xD0 */
     f32 BODYFORCE_1_y;  /* N64 +0xD4 */
-    f32 BODYFORCE_1_z;  /* N64 +0xD8 */
+    f32 BODYFORCE_1_z_D8;  /* N64 +0xD8 */
     f32 BODYFORCE_2_x;  /* N64 +0xDC */
-    f32 BODYFORCE_2_y;  /* N64 +0xE0 */
+    f32 BODYFORCE_2_y_E0;  /* N64 +0xE0 */
     f32 BODYFORCE_2_z;  /* N64 +0xE4 */
-    f32 BODYFORCE_3_x;  /* N64 +0xE8 */
+    f32 BODYFORCE_3_x_E8;  /* N64 +0xE8 */
     f32 BODYFORCE_3_y;  /* N64 +0xEC */
-    f32 BODYFORCE_3_z;  /* N64 +0xF0 */
+    f32 BODYFORCE_3_z_F0;  /* N64 +0xF0 */
     f32 BODYR_0_x;  /* N64 +0xF4 */
-    f32 BODYR_0_y;  /* N64 +0xF8 */
+    f32 BODYR_0_y_F8;  /* N64 +0xF8 */
     f32 BODYR_0_z;  /* N64 +0xFC */
-    f32 BODYR_1_x;  /* N64 +0x100 */
+    f32 BODYR_1_x_100;  /* N64 +0x100 */
     f32 BODYR_1_y;  /* N64 +0x104 */
     f32 BODYR_1_z_108;  /* N64 +0x108 */
     f32 BODYR_2_x;  /* N64 +0x10C */
-    f32 BODYR_2_y;  /* N64 +0x110 */
+    f32 BODYR_2_y_110;  /* N64 +0x110 */
     f32 BODYR_2_z;  /* N64 +0x114 */
-    f32 BODYR_3_x;  /* N64 +0x118 */
+    f32 BODYR_3_x_118;  /* N64 +0x118 */
     f32 BODYR_3_y;  /* N64 +0x11C */
-    f32 BODYR_3_z;  /* N64 +0x120 */
+    f32 BODYR_3_z_120;  /* N64 +0x120 */
     f32 CENTERFORCE_x;  /* N64 +0x124 */
     f32 CENTERFORCE_y;  /* N64 +0x128 */
     f32 CENTERFORCE_z;  /* N64 +0x12C */
@@ -7890,37 +7890,37 @@ struct Car {
     f32 peak_center_force_1_x;  /* N64 +0x16C */
     f32 peak_center_force_1_y;  /* N64 +0x170 */
     f32 peak_center_force_1_z;  /* N64 +0x174 */
-    f32 G_x;  /* N64 +0x208 */
+    f32 G_x_208;  /* N64 +0x208 */
     f32 G_y;  /* N64 +0x20C */
-    f32 G_z;  /* N64 +0x210 */
+    f32 G_z_210;  /* N64 +0x210 */
     f32 RWA_x;  /* N64 +0x214 */
-    f32 RWA_y;  /* N64 +0x218 */
+    f32 RWA_y_218;  /* N64 +0x218 */
     f32 RWA_z;  /* N64 +0x21C */
-    f32 RWV_x;  /* N64 +0x220 */
+    f32 RWV_x_220;  /* N64 +0x220 */
     f32 RWV_y;  /* N64 +0x224 */
-    f32 RWV_z;  /* N64 +0x228 */
+    f32 RWV_z_228;  /* N64 +0x228 */
     f32 RWR[3];  /* N64 +0x22C */
-    f32 lastRWR_x;  /* N64 +0x238 */
+    f32 lastRWR_x_238;  /* N64 +0x238 */
     f32 lastRWR_y;  /* N64 +0x23C */
-    f32 lastRWR_z;  /* N64 +0x240 */
+    f32 lastRWR_z_240;  /* N64 +0x240 */
     f32 TIRERWR_0_x;  /* N64 +0x244 */
-    f32 TIRERWR_0_y;  /* N64 +0x248 */
+    f32 TIRERWR_0_y_248;  /* N64 +0x248 */
     f32 TIRERWR_0_z;  /* N64 +0x24C */
-    f32 TIRERWR_1_x;  /* N64 +0x250 */
+    f32 TIRERWR_1_x_250;  /* N64 +0x250 */
     f32 TIRERWR_1_y;  /* N64 +0x254 */
-    f32 TIRERWR_1_z;  /* N64 +0x258 */
+    f32 TIRERWR_1_z_258;  /* N64 +0x258 */
     f32 TIRERWR_2_x;  /* N64 +0x25C */
-    f32 TIRERWR_2_y;  /* N64 +0x260 */
+    f32 TIRERWR_2_y_260;  /* N64 +0x260 */
     f32 TIRERWR_2_z;  /* N64 +0x264 */
-    f32 TIRERWR_3_x;  /* N64 +0x268 */
+    f32 TIRERWR_3_x_268;  /* N64 +0x268 */
     f32 TIRERWR_3_y;  /* N64 +0x26C */
-    f32 TIRERWR_3_z;  /* N64 +0x270 */
+    f32 TIRERWR_3_z_270;  /* N64 +0x270 */
     f32 BODYRWR_0_x;  /* N64 +0x274 */
-    f32 BODYRWR_0_y;  /* N64 +0x278 */
+    f32 BODYRWR_0_y_278;  /* N64 +0x278 */
     f32 BODYRWR_0_z;  /* N64 +0x27C */
-    f32 BODYRWR_1_x;  /* N64 +0x280 */
+    f32 BODYRWR_1_x_280;  /* N64 +0x280 */
     f32 BODYRWR_1_y;  /* N64 +0x284 */
-    f32 BODYRWR_1_z;  /* N64 +0x288 */
+    f32 BODYRWR_1_z_288;  /* N64 +0x288 */
     f32 BODYRWR_2_x;  /* N64 +0x28C */
     f32 BODYRWR_2_y;  /* N64 +0x290 */
     f32 BODYRWR_2_z;  /* N64 +0x294 */
@@ -7931,15 +7931,15 @@ struct Car {
     f32 GRW_y;  /* N64 +0x2D8 */
     f32 GRW_z;  /* N64 +0x2DC */
     f32 euler_sum[3];  /* N64 +0x2E0 */
-    f32 UV_00;  /* N64 +0x2EC */
+    f32 UV_00_2EC;  /* N64 +0x2EC */
     f32 UV_01;  /* N64 +0x2F0 */
-    f32 UV_02;  /* N64 +0x2F4 */
+    f32 UV_02_2F4;  /* N64 +0x2F4 */
     f32 UV_10;  /* N64 +0x2F8 */
-    f32 UV_11;  /* N64 +0x2FC */
+    f32 UV_11_2FC;  /* N64 +0x2FC */
     f32 UV_12;  /* N64 +0x300 */
-    f32 UV_20;  /* N64 +0x304 */
+    f32 UV_20_304;  /* N64 +0x304 */
     f32 UV_21;  /* N64 +0x308 */
-    f32 UV_22;  /* N64 +0x30C */
+    f32 UV_22_30C;  /* N64 +0x30C */
     f32 steerangle;  /* N64 +0x3B0 */
     f32 torque_0;  /* N64 +0x3B4 */
     f32 torque_1;  /* N64 +0x3B8 */
@@ -8074,9 +8074,9 @@ struct Car {
     f32 mass;  /* N64 +0x5BC */
     f32 mass_scale;  /* N64 +0x5C0 */
     f32 spring;  /* N64 +0x5C4 */
-    f32 wheelbase;  /* N64 +0x5C8 */
+    f32 wheelbase_5C8;  /* N64 +0x5C8 */
     f32 suscomp_0;  /* N64 +0x5CC */
-    f32 suscomp_1;  /* N64 +0x5D0 */
+    f32 suscomp_1_5D0;  /* N64 +0x5D0 */
     f32 suscomp_2;  /* N64 +0x5D4 */
     f32 suscomp_3;  /* N64 +0x5D8 */
     f32 tpcomp_0;  /* N64 +0x5DC */
@@ -8087,7 +8087,7 @@ struct Car {
     f32 airvel_0;  /* N64 +0x5FC */
     f32 airvel_1;  /* N64 +0x600 */
     f32 airvel_2;  /* N64 +0x604 */
-    f32 airvel_3;  /* N64 +0x608 */
+    f32 airvel_3_608;  /* N64 +0x608 */
     s32 roadcode_0_60C;  /* N64 +0x60C */
     s32 roadcode_1_610;  /* N64 +0x610 */
     s32 roadcode_2_614;  /* N64 +0x614 */
@@ -8200,7 +8200,7 @@ struct Car {
     s8 cp_side;  /* N64 +0x7E9 */
     s8 done_a;  /* N64 +0x7EA */
     s8 done_b;  /* N64 +0x7EB */
-    f32 drone_scale;  /* N64 +0x7EC */
+    f32 drone_scale_7EC;  /* N64 +0x7EC */
     f32 time_boost;  /* N64 +0x7F0 */
     f32 time_fudge_7F4_;  /* N64 +0x7F4 */
     f32 level_vj_level;  /* N64 +0x7F8 */

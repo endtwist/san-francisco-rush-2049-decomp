@@ -1,59 +1,141 @@
 # Native conversion: guide for Stage 2 lanes
 
-Branch `native/base` is the integration of Stage 1. This page says what is on it, what is not, and how a Stage 2 lane
-converts a function. Statements about things that exist were checked on this branch; items marked **proposal** are
-not implemented and are the lane's or the owner's decision.
+Branch `native/core` is `native/base` (the integration of Stage 1) plus the native state: the generated structs, the serializer,
+the address map, the native heap and the loader wiring. This page says what is on it, how a Stage 2 lane converts a function, and
+what is still open. Statements about things that exist were checked on this branch; items marked **proposal** are not
+implemented and are the lane's or the owner's decision.
 
-End state (owner decision): ordinary C with native structs, typed pointers, real locals and structured control flow,
-and no emulated memory for game state. Display lists stay a byte command buffer (output to the GPU, not game state).
-Order of work stays as in `plans/refactor.md`: the faithful port is frozen first; the native tree is separate.
+End state (owner decision): ordinary C with native structs, typed pointers, real locals and structured control flow, and no
+emulated memory for game state. Display lists stay a byte command buffer (output to the GPU, not game state). Order of work stays
+as in `plans/refactor.md`: the faithful port is frozen first; the native tree is separate. `game/` behaviour is unchanged on this
+branch: everything new is under `game/native/` and `tools/native/`, plus the G-ram adapter in `tools/playable/run` / `run.c` and
+`tools/refactor/gram.py` (tools, not game objects).
 
-## What Stage 1 delivered
+## What is on the branch
 
-| lane | on `native/base` | what it gives a Stage 2 lane |
+| lane | on the branch | what it gives a Stage 2 lane |
 |---|---|---|
-| S1-loaders | yes: `game/native/loaders/`, `tools/loaders/`, `plans/native-loaders.md` | typed host-order structs for every resource format, an N64-address map, round-trip serializers, the acceptance run |
-| S1-harness | yes: `tools/native/{diffcheck,dc.py,record_calls*,proof.sh,harness/,proof/}`, `PP_CALLREC` recorder in `game/runtime/pp_registry.c` | per-function differential against the recorded calls, perturbation, mutation |
-| S1-audit-a..d | yes: `tools/native/address_audit_{a,b,c,d}.*`, merged by `tools/native/address_audit_merge.py` into `address_audit.tsv` / `.md` | 6,661 rows of address and memory-image dependences with a rule for each class |
-| S1-core | **no**: `native/s1-core` has no commits beyond the Stage 1 start | see below |
+| S1-loaders | `game/native/loaders/`, `tools/loaders/`, `plans/native-loaders.md` | typed host-order structs for every resource format, an N64-address map, round-trip serializers |
+| S1-harness | `tools/native/{diffcheck,dc.py,record_calls*,proof.sh,harness/,proof/}`, `PP_CALLREC` recorder in `game/runtime/pp_registry.c` | per-function differential against the recorded calls, perturbation, mutation |
+| S1-audit-a..d | `tools/native/address_audit_*`, merged into `address_audit.tsv` / `.md` | 6,661 rows of address and memory-image dependences with a rule for each class |
+| S1-core | `tools/native/gen_native.py`, `game/native/{types.h,native_layout.c,nat.h,native_ser.c,nat_heap.*,nat_res.*}`, `tools/native/{native_layout.tsv,native_raw.tsv,native_model.md,heap_types.spec}` | the native structs and globals, the layout table, the serializer, the allocator, the loaders on the allocator |
 
-### What is missing because S1-core did not run
+## The native state (S1-core)
 
-None of these exist on `native/base`, so no lane may assume them:
+### Generation
 
-- `game/native/types.h` and the layout table generator (`tools/native/gen_native.py`). Field names are not yet turned
-  into native structs. `native/base` was cut from `main` at the commit that already held the current `rec_fields.tsv`, so
-  `git merge main` was a no-op; nothing consumes the table for native structs yet. When the naming lane lands more names
-  on `main`, merge `main` into the lane branch before generating.
-- The generated serializer (`dc_native_import` / `dc_native_export` of `tools/native/harness/dc_iface.h`) and the
-  22-session round trip over it. `diffcheck --state` therefore has no real state module except the three hand-written
-  ones in `tools/native/proof/`.
-- The G-ram adapter (serializer path equals direct path).
-- The native allocator API and the display-list buffer interface.
+`python3 tools/native/gen_native.py` reads `tools/refactor/state_map.tsv` (+ `data/address_inventory.tsv`, `arrays.tsv`,
+`array_real_counts.tsv`), `names/rec_fields.tsv` (the names of the naming lane, rushtherock names included, `source: rushtherock`),
+`data/record_struct_map.tsv`, `record_layouts.tsv`, `pointer_fields.tsv`, `access_trace.tsv.gz` and the hand-written
+`tools/native/heap_types.spec`, and writes `game/native/types.h`, `game/native/native_layout.c`, `tools/native/native_layout.tsv`,
+`tools/native/native_raw.tsv` and `tools/native/native_model.md` (counts, what is left out, renamed, views). `--check` verifies
+that the committed files are current. When the naming lane lands more names on `main`, merge `main` into the lane branch and
+regenerate; never invent a name in a native file.
 
-A Stage 2 lane that needs one of these stops and reports; it does not write a private version, because the serializer and
-the struct set must be one for the whole game (they decide the desync hash, plans/online.md).
+### What a block looks like
+
+- A **root** is one global state block, an ordinary C global with the name of its state-map block: `u32 unk_8010FDA0;`,
+  `f32 tick_len;`, `or_enable_t or_enable[4];`, `Car cars[6];`. A scalar array whose N64 stride differs from its width
+  (`u16` at stride 0x1B0) is still a plain array; the N64 stride is in the table.
+- A **struct** is named after its record type (`Car`, `CarData`, `StuntTrick`, ..., `heap_80097798_12864` for a heap record type
+  named by allocation site and size) or `<block>_t`. Members are in N64 offset order with natural alignment and no padding
+  members: bytes no code reads or writes are not state and have no member. `sizeof` differs from the N64 stride; the table has both
+  (`tools/native/native_layout.tsv`: `n64_off`, `native_off`, `width`, `count`, `es` = N64 element stride, endianness, kind).
+- A member is a scalar (`s8 u8 s16 u16 s32 u32 s64 u64 f32 f64`), an array (`count` elements, element k at N64 offset
+  `off + k * es`), a **pointer** or an untyped `bytes` run. A pointer member is a typed `T *` where the access tables name the
+  pointee (73 pointer members, 28 typed; `heap_types.spec` adds the ones the tables miss), else `void *`.
+- Overlapping accesses of the same bytes (the same word read as `u32` and as `f32`, as two `s16`): the best-used field is the
+  member; a field of the same offset, width and shape becomes an alternative in an anonymous union with it (value-exact, same
+  width). **Only the first member of a union is filled and written back by the serializer: native code that writes an
+  alternative loses the write.** A different width is a *view* that stays out of the struct (listed in `native_model.md`; a
+  converted function reads it with an explicit shift of the member that covers the bytes, the PUNNING rule); bytes covered only by
+  a view become a `bytes` member `raw_XXX` of the struct so that no accessed byte is dropped.
+- **One home per byte.** The state map holds several overlapping interpretations of the same heap buffers (arrays of different
+  strides and records over the same words). The generator keeps, for every N64 byte, the best home (named and record-merged blocks
+  first, then by access count) and cuts or drops the others (`native_model.md`: "overlap resolution"). The property is checked
+  by the tests (`ser_test`: sum of member sizes equals the size of the merged mapped ranges).
+- **Untyped runs.** The access trace lists every address a port touched in the 22 sessions. What no member covers is kept as
+  untyped byte runs: one `u8 nat_raw_store[]` and a table `tools/native/native_raw.tsv` (N64 address, length, offset). They are
+  state that needs a type: give it a record in the naming lane, regenerate, and the run leaves the list.
+- Array counts are the curated ones (`arrays.tsv`, `array_real_counts.tsv`: **cars are 6**, rule R6 of the audit), else the count
+  the trace found, else the room up to the next block (at most 64 KB). These are lower or upper bounds of unverified quality
+  (the 34 arrays of `array_real_counts.tsv`, slice A): every conversion adds the bound check of the audit rule.
+- Names that clash with a macro or a global symbol of `game/` or the C library get `_n` (`vec3_inv_len_n`), two blocks of one name
+  get the address (`cars_8014A250`; the curated or best-used one keeps the plain name). Converted files include `native/types.h`
+  **instead of** `state.h` / `records.h` (the names are the same macros there).
+
+Measured on this branch (`tools/native/native_model.md`): 14,990 blocks (13,515 scalars or arrays of scalars, 1,475 structs or
+arrays of structs) and 108,207 untyped byte runs; 2,394 struct types (45 heap record types, the heap structures `Heap` and `Block`
+of the spec); 6,892 members. Of the 3,229,474 bytes any port touched in the 22 sessions, **1,863,857 (57.7%) are in typed members and
+1,365,617 (42.3%) in untyped runs**. Of the typed bytes **98,710 are in blocks with at least one real (non `unk_`) name**;
+1,858,281 are in blocks whose every member is an `unk_` name made from the access trace (a width and sign are known, a meaning
+is not): 2,629 of 18,115 members and plain blocks have a real name. Left out of the model: 617 blocks that code only passes by
+address (no size is known), 6,090 heap blocks the static analysis found accesses in without any layout (968,960 bytes: the
+untyped runs hold the touched part), 294 record rows of `T+*` types (interior base varies), 110 rows with a name the path grammar
+does not parse.
+
+### The serializer (`game/native/nat.h`, `native_ser.c`)
+
+The tables are generated; the engine is table driven and knows no field by name.
+
+| call | meaning |
+|---|---|
+| `nat_import(rdram)` | image to native: every member of every block; takes a private copy of the image |
+| `nat_export(rdram)` | native to image: writes every mapped byte, nothing else (the contract of `harness/dc_iface.h`) |
+| `nat_compose(src, dst)` | copy `src`, poison (xor 0xFF) every mapped byte, export: the image the game would have if the mapped bytes came from the native state alone |
+| `nat_each_mapped`, `nat_member_bytes` | the mapped N64 ranges, for the one-home test |
+| `nat_map_host(n64)` / `nat_map_n64(p)` | the address map: N64 address to native pointer (a pointer to a block, a heap object or a loader object at a member boundary; else a **token**) and back |
+| `nat_obj_at(sid, n64)` | the heap object of struct `sid` (`NAT_SID_<name>` of `types.h`) at that address, read from the image copy; typed pointer members make their target objects; the object claims the bytes its members map (blocks inside lose them) |
+| `nat_obj_new(sid, n64)`, `nat_obj_free(p)`, `nat_obj_n64(p)` | an object that did not exist before (the allocator); forget one; its N64 address |
+| `nat_peek_u32(n64)`, `nat_poke_u32(n64, v)` | a word as the game would read or write it |
+| `nat_patch_words(phys, val, n)` | the effect of image words that changed behind the state's back (the harness's callee replay), applied to the members |
+| `nat_cell(n64)`, `nat_ptr(n64)`, `nat_scratch_import/export` | the emulated stack is not state: a pointer into a caller's frame gets a cell; `nat_ptr` gives the native pointer for any N64 address |
+| `nat_foreign_add/remove/clear` | register native objects owned by someone else (the loaders) at their N64 addresses |
+
+A **token** is a pointer to a cell that stores the N64 value: a pointer field whose value is no member boundary of any registered
+object round-trips exactly, and native code never dereferences it (it is what the audit calls an address value). Measured over the
+22 sessions (the run below), per field about 122 pointer members are imported: 79% resolve to a block or object member, 11.6% are
+null, 9.5% become tokens.
+
+### The native heap and the loaders (`nat_heap.h`, `nat_res.h`)
+
+`struct Heap` and `struct Block` (`tools/native/heap_types.spec`, from `game/memory/heap_*.c`) are native objects with typed
+`next`, `prev`, `first`, `last` pointers. The functions answer in N64 addresses and the **same address the game's allocator
+gives**, so blocks the state model fixes by address and the recorded return values of diffcheck stay valid:
+
+    Heap *nat_heap_init(heap, end, count, a)  nat_heap_alloc(h, size)  nat_heap_alloc_top(h, size)  nat_heap_alloc_at(addr, size)
+    nat_heap_free(addr, tag)  nat_heap_block_size(addr)  nat_heap_find(addr)  nat_heap_block_find(h, addr, tag)  nat_heap_default()
+
+Not mirrored (listed, not hidden): `heap_compact` and `heap_block_relocate` (they move payload bytes: object relocation in the
+address map is not built), `heap_handle_alloc` and the handle tables, `heap_system_init`, `heap_poison` (freed bytes are not
+state: the poison fill is not reproduced) and the heap lock. A payload that has a record type is made with `nat_obj_new`.
+
+`nat_res_load(heap, id, file, size, flags, mirror, &err)` takes the resource block from the native heap, loads the file with the
+native loaders at that base, and registers every native array and byte run of the resource as a foreign object at its N64 address;
+`nat_res_release` undoes all three. Display lists stay byte buffers of the loaders; the renderer resolves their address words
+through the same map (`nat_map_host`).
 
 ## Conventions (**proposal** where marked; the audit rules below are binding)
 
-- Names: struct names are the record type names of `tools/refactor/data/record_table.tsv` (`Car`, `Player`, ...); field
-  names are `field_name` of `tools/refactor/names/rec_fields.tsv`, which is the single source and is merged from the
-  naming lane on `main`. Never invent a field name in a native file: change the table on `main` and regenerate.
-  A rushtherock name is used only where its row says `source: rushtherock ...` (naming policy of `plans/refactor.md`).
-- Types: `u8 s8 u16 s16 u32 s32 f32 f64` as in `game/runtime`. No `size_t`, `long`, `uintptr_t` or host pointer in a struct
-  that is part of sim state (it is hashed and serialized); a pointer there is a typed `T *` that the serializer writes as an
-  offset from the state block start. **Proposal:** sim state in one block, so an offset is well defined.
-- Pointers: a field or local that holds an address is `T *`, an index, or an opaque handle; never `u32`. Code addresses
-  are function pointers, or an enum id with a dispatch table where the value is hashed or serialized (audit R3).
+- Names: struct names are the record type names of `tools/refactor/data/record_table.tsv` (`Car`, `Player`, ...); field names are
+  `field_name` of `tools/refactor/names/rec_fields.tsv` (state-map names for the blocks without one), the single source merged from
+  the naming lane on `main`. A name the generator needed and no table has is added to `tools/native/heap_types.spec` (`global`,
+  `ptrfield`, `struct` lines) as a **proposal** for the naming lane; there are two: `race_clock` (f32 at 0x801543CC) and the `next`
+  link of `heap_800992AC_960`.
+- Types: `u8 s8 u16 s16 u32 s32 f32 f64` as in `game/runtime`. No `size_t`, `long`, `uintptr_t` or host pointer in a struct that is
+  part of sim state (it is hashed and serialized); a pointer there is a typed `T *` that the serializer writes through the address
+  map. **Proposal:** sim state in one block so a hash runs over serialized bytes.
+- Pointers: a field or local that holds an address is `T *`, an index, or an opaque handle; never `u32`. Code addresses are function
+  pointers, or an enum id with a dispatch table where the value is hashed or serialized (audit R3).
 - Locals: no `PP_FRAME`, no `_fp`/`fp + off`. Frame slots become locals; `fp + off` arguments become `&local` or a local array.
-- Control flow: structured (`for`, `while`, `switch`); no `goto` unless the decompiler output has no honest loop form;
-  no register names (`v0`, `s1`, `a0`) as variable names.
+- Control flow: structured (`for`, `while`, `switch`); no `goto` unless the decompiler output has no honest loop form; no register
+  names (`v0`, `s1`, `a0`) as variable names.
 - Function boundaries stay as they are (rule 4 of `plans/refactor.md`): the ROM oracles and the recorded cases work per function.
   Keep `ROM: 0x... (N bytes)` in each header comment, `pp_info_<name>` and `pp_thunk_<name>`.
-- Calls to functions not yet converted keep going through `pp_call_*`; a direct call into a function in another file is
-  not intercepted by the harness (it runs for real and is not in the call log).
-- Never touch `game/runtime/` (state.h, records.h, pp_rt.h, pp_registry.c, the mirror, the accessors). It is converted
-  once, at final integration, when no function reads the mirror any more.
+- Calls to functions not yet converted keep going through `pp_call_*`; a direct call into a function in another file is not
+  intercepted by the harness (it runs for real and is not in the call log).
+- Never touch `game/runtime/` (state.h, records.h, pp_rt.h, pp_registry.c, the mirror, the accessors). It is converted once, at final
+  integration, when no function reads the mirror any more.
 - Never commit ROM-derived data: `*.dcc` recordings, fixtures, extracted resources are gitignored. Use
   `tools/refactor/link_game_data.sh`, and remove the links when done.
 
@@ -95,44 +177,107 @@ stale-word dependences in `race_route_progress`, `hud_place_counter_draw`, `pak_
 ## Resources
 
 Game code receives loaded resources through `game/native/loaders` (`nl_res_load`, typed accessors `nl_res_objs`,
-`nl_res_strings`, `nl_res_road`, ...; the address map `NlAddrMap` converts pointer to N64 address and back for the
-renderer's display-list words). The loaders are verified byte-identical to the game's loaders in the 22 sessions
-(`plans/native-loaders.md` lists what is not: heap-move relocation, Controller Pak file system, ghost save, road and song
-byte runs kept as bytes). A lane never parses a resource itself.
+`nl_res_strings`, `nl_res_road`, ...) and, inside the native heap, through `nat_res_load` above; the address map converts a pointer
+to its N64 address and back for the renderer's display-list words. The loaders are verified byte-identical to the game's loaders in
+the 22 sessions (`plans/native-loaders.md` lists what is not: heap-move relocation, Controller Pak file system, ghost save, road and
+song byte runs kept as bytes). A lane never parses a resource itself.
 
 ## Verifying a function
 
-The tool is `tools/native/diffcheck` (full text: `tools/native/README.md`).
+The tool is `tools/native/diffcheck` (full text: `tools/native/README.md`). The state module is the generated serializer:
 
-1. Record once (needs ROM-derived fixtures, 22 sessions, about 3 minutes for a few functions, 643 MB for all; output is
-   outside the repo, `DC_CASES` or `$TMPDIR/native-cases`): `tools/native/record_calls [--fn a,b] [--out DIR]`.
-2. Convert the function in a scratch copy of `game/` (or in the lane tree), keeping `pp_info_<name>` and the thunk, with no
-   `PP_FRAME`.
-3. `tools/native/diffcheck --state STATE.c --tree TREE FUNCTION|FILE|0xADDR` replays every recorded call: arguments in,
-   return value, every touched word at exit, no stray write, every callee call in order. Exit 0 iff every case passes.
-4. `--perturb 24` adds varied cases computed by the unconverted port as reference (`--ref-tree` or `--ref-rev`). A
-   perturbed case outside the function's domain fails and is reported with its hash; `--skip HASH` is allowed only with the
-   reason written in the commit message.
-5. `--mutate [--per 8|12] [--archive]` applies the mutation operators to executed native lines. The bar is V3: kill
-   rate at least 80%; below that the function is not done. The harness cannot see out-of-bounds native writes (for example
-   `player < 4` mutated to `<= 4` into a neighbouring global): add an assertion or a bounds test for each array index.
+    S="--state game/native/native_layout.c --state game/native/native_ser.c --state tools/native/harness/state_native.c"
+
+1. Record once (needs ROM-derived fixtures, 22 sessions, about 3 minutes for a few functions, 643 MB for all; output is outside the
+   repo, `DC_CASES` or `$TMPDIR/native-cases`): `tools/native/record_calls [--fn a,b] [--out DIR]`.
+2. Convert the function in a scratch copy of `game/` (or in the lane tree), keeping `pp_info_<name>` and the thunk, with no `PP_FRAME`.
+3. `tools/native/diffcheck $S --tree TREE FUNCTION|FILE|0xADDR` replays every recorded call: arguments in, return value, every touched
+   word at exit, no stray write, every callee call in order. Exit 0 iff every case passes. (`DC_NOFORK=<case hash>` runs one case in
+   the process, for a debugger.)
+4. `--perturb 24` adds varied cases computed by the unconverted port as reference (`--ref-tree` or `--ref-rev`). A perturbed case
+   outside the function's domain fails and is reported with its hash; `--skip HASH` is allowed only with the reason written in the
+   commit message.
+5. `--mutate [--per 8|12] [--archive]` applies the mutation operators to executed native lines. The bar is V3: kill rate at least
+   80%; below that the function is not done. The harness cannot see out-of-bounds native writes (for example `player < 4` mutated to
+   `<= 4` into a neighbouring global): add an assertion or a bounds test for each array index.
 6. `--archive` writes the result into `tools/port/data/mutation/*.json` with `"via": "native-diffcheck"` and the source sha.
 
-State module: `harness/dc_iface.h` is the contract (`dc_native_import(rdram, scratch)`, `dc_native_export`, optional
-`dc_native_patch`). The generated serializer must implement it (missing, see above). Without `--state`, `state_identity.c`
-runs the existing ports and is how the harness is proven. `tools/native/proof.sh` is the worked example with three
-hand-converted functions.
+What the generated state module does for a function: the thunk turns each argument into a native pointer (`nat_ptr(addr)` for a word
+the caller owns, `nat_obj_at(NAT_SID_<type>, addr)` for a heap record, `&cars[i]` from the global), the function runs on the native
+globals, and the export writes the changes back to the image the harness compares. A callee run through the registry is replayed with
+`nat_patch_words`.
 
-Not recordable and so not verified by diffcheck: calls during which another host thread ran, calls that depend on host
-state outside RDRAM (audio hardware tables, the display-list buffer), a callee that writes into the function's own frame,
-functions that touch more than 65,536 words, and the 250 functions of the identity baseline with no registry entry (204
-hand ports registered by `boot_adapters.c` / `hand_adapters.c`, 46 host functions). `hw_ai_thread` and `race_init` failed
-in the identity baseline of the harness lane; `race_init` was not diagnosed. These need their own test (the lane adds one) or
-the whole-game gate.
+Not recordable and so not verified by diffcheck: calls during which another host thread ran, calls that depend on host state outside
+RDRAM (audio hardware tables, the display-list buffer), a callee that writes into the function's own frame, functions that touch more
+than 65,536 words, and the 250 functions of the identity baseline with no registry entry (204 hand ports registered by
+`boot_adapters.c` / `hand_adapters.c`, 46 host functions). `hw_ai_thread` and `race_init` failed in the identity baseline of the
+harness lane; `race_init` was not diagnosed. These need their own test (the lane adds one) or the whole-game gate.
 
 Whole-game gates stay required at every merge: `game/run_all.sh` (21 suites pass), the regcheck inside it, and G-ram
-(`tools/refactor/gram.py`, 22 sessions) while the mirror is the reference. Once a function no longer touches the mirror its
-words come from the serializer, so G-ram runs through the G-ram adapter (missing, see above).
+(`tools/refactor/gram.py`, 22 sessions). Once a function no longer touches the mirror its words come from the serializer, so G-ram
+runs through the adapter:
+
+    GC_BUILD_DIR=/tmp/<yours> tools/refactor/gram.py --native-head       # head runs hash nat_compose(import(image)); base runs hash the image
+
+`--native-head` builds the head runner with `game/native` (the runner `tools/playable/run` links it when the tree has it), and each
+session line carries the counters of `run.c --native-image`. PASS says the serializer image equalled the direct image of the base
+tree on every field of every session. The standalone tests of the native state (no game, no recordings, ASan + UBSan) are
+`tools/native/core_tests.sh`.
+
+## Converting one function: a worked example
+
+`player_state_set(player, value)` (ROM 0x800C9158): `player == -1` sets the enable flag of all four players, `player < 4` of one.
+
+1. List its audit rows (above): the table `or_enable` at 0x80149B64 is a literal address with an index: PTR_ARITH, rule "`arr[i].f` over
+   a declared array with its real length". `grep -P "^root\tor_enable\t" tools/native/native_layout.tsv` shows the block: four elements of
+   one `s8` member `enabled`, N64 stride 1. `game/native/types.h` has `or_enable_t or_enable[4];`.
+2. Write the native function in a scratch copy (`tools/native/proof/player_state_set.c`; it keeps the header comment with the ROM line,
+   `pp_info_player_state_set` and the thunk, and includes `native/types.h` instead of `state.h`):
+
+        void player_state_set(s32 player, s32 value)
+        {
+            s32 i;
+            if (player == -1) { for (i = 0; i < 4; i++) or_enable[i].enabled = (s8)value; }
+            else if (player < 4) or_enable[player].enabled = (s8)value;
+        }
+
+   The bound `player < 4` is the original's: a negative index below -1 would write below the table in the original. Native code cannot
+   (and must not), so those perturbed cases fail and are reported: the audit row asks for the bound to be tested first
+   (`player >= 0 && player < 4`) and the lane then adds that case to its own test.
+3. `tools/native/proof.sh /tmp/<yours>` does steps 1 to 6 for three functions (`player_state_set`, `race_clock_preset`, `tree_walk`) in a
+   scratch copy of `game/`: records them, replays the unconverted ports through the harness (identity), the native versions on
+   the recorded cases, with 24 perturbations per case, with mutation, and a deliberately broken `tree_walk` that must fail.
+4. G-ram with the adapter at the merge.
+
+Results of that run on this branch (`tools/native/proof.sh`, cases from the 22 sessions):
+
+| function | recorded cases | perturbed variants kept | native result | mutants killed |
+|---|---:|---:|---|---|
+| `player_state_set` | 5 (108 duplicates skipped) | 116 of 118 | recorded 5/5; with perturbation 3 of 98 fail (player below -1: outside the domain) | 2 of 3 = 67%: `player < 4` to `<= 4` survives (the write goes to the next global, invisible to the harness) |
+| `race_clock_preset` | 10 (25) | 237 of 240 | all 240 pass | 7 of 8 = 88% |
+| `tree_walk` | 40 (252) | 2 of 957 (the callee calls of a variant must equal the recording) | all 42 pass | 2 of 2 = 100% |
+
+`player_state_set` is below the V3 bar of 80% for the reason step 5 names: it needs the bounds test above before it is done. The broken
+`tree_walk` (second child first) fails 38 of 42 cases.
+
+## Measured on the branch
+
+@MEASURED@
+
+## What is open
+
+- 1,365,617 touched bytes (42.3%) are in untyped runs and 1,858,281 typed bytes sit in blocks without a real name: the naming lane
+  and the record typing are the work that turns them into structs. A Stage 2 lane that needs one of these blocks asks for the type on
+  `main` (the table), regenerates, and converts after; it does not type a block privately.
+- Heap objects are made by `nat_obj_at` from typed pointers and by the allocator; a heap block of a type without a record struct is
+  not an object. The 6,090 heap blocks with scattered accesses and no layout (above) are the same gap.
+- `heap_compact`, `heap_block_relocate`, `heap_handle_alloc`, `heap_system_init` and poison are not mirrored (above). The audit rule for
+  ALLOC_ORDER holds for them.
+- Union alternatives are not written back; views are not representable as members (99 alternatives, 3,019 views, listed in
+  `tools/native/native_model.md`).
+- Array counts that are not curated are evidence or room based, not verified (above).
+- The heap lock, thread hand-off and audio hardware tables are not part of the native state.
+- The serializer does not yet carry the display-list buffer or the renderer's tables: they stay outside the model.
 
 ## What not to touch
 
@@ -140,4 +285,6 @@ words come from the serializer, so G-ram runs through the G-ram adapter (missing
 - `tools/refactor/names/*`, `tools/refactor/data/*` and `main`'s name tables: names are changed only by the naming lane on `main`.
 - The slice audit files `address_audit_{a,b,c,d}.*`: edit the slice, rerun `address_audit_merge.py`, commit both.
 - `tools/port/data/mutation/*.json` entries of functions you did not convert.
+- The generated files `game/native/types.h`, `native_layout.c` and `tools/native/native_*.tsv`, `native_model.md`: edit the inputs,
+  rerun `gen_native.py`.
 - Anything ROM-derived in git.

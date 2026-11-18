@@ -3,7 +3,7 @@
 - global blocks (roots): 14990  (13515 scalars or arrays of scalars, 1475 structs or arrays of structs) and 108207 untyped byte runs
 - struct types: 2394  (45 of them heap record types), members: 6892
 - pointer members: 73, with a typed target: 28
-- union alternatives: 99, views kept out of the structs: 3019, bytes members covering view-only bytes: 339
+- union alternatives: 99, views kept out of the structs: 3020, bytes members covering view-only bytes: 339
 
 ## Coverage of the access trace (tools/refactor/data/access_trace.tsv.gz: every address a port touched in the 22 sessions)
 - bytes touched in the sessions: 3229474; of them in a typed member: 1863857 (57.7%); in an untyped byte run (`raw_*`, no layout known): 1365617 (108207 runs)
@@ -18,10 +18,39 @@
 - odd size: 23 rows
 - struct marker: 6 rows
 - record rows, T+* (interior base varies): 294
-- record rows, no record_struct_map row: 59
 - record rows dropped, beyond the element: 69
 - record rows dropped, heap: negative / beyond block / bad type: 15
 - record rows dropped, negative offset in array element: 3
+
+## Record types (names/rec_fields.tsv): 338; fields in a struct: 310 types (curated array elements, interior pieces of state blocks, heap records); no struct: 28
+- `Car+*`: interior base varies (pointer walks sub-records)
+- `CarData+*`: interior base varies (pointer walks sub-records)
+- `Route+*`: interior base varies (pointer walks sub-records)
+- `StuntScore+*`: interior base varies (pointer walks sub-records)
+- `battle_rules+*`: interior base varies (pointer walks sub-records)
+- `coins+*`: interior base varies (pointer walks sub-records)
+- `data_registry+*`: interior base varies (pointer walks sub-records)
+- `gfx+*`: interior base varies (pointer walks sub-records)
+- `ghost+*`: interior base varies (pointer walks sub-records)
+- `hud_options+*`: interior base varies (pointer walks sub-records)
+- `msg_queue_80037AB0+*`: interior base varies (pointer walks sub-records)
+- `music+*`: interior base varies (pointer walks sub-records)
+- `pak_scan+*`: interior base varies (pointer walks sub-records)
+- `results_menu+*`: interior base varies (pointer walks sub-records)
+- `seq+*`: interior base varies (pointer walks sub-records)
+- `snd_priority_tree+*`: interior base varies (pointer walks sub-records)
+- `split_view_bounds+*`: interior base varies (pointer walks sub-records)
+- `stunt_rules+*`: interior base varies (pointer walks sub-records)
+- `synth+*`: interior base varies (pointer walks sub-records)
+- `track+*`: interior base varies (pointer walks sub-records)
+- `track_render+*`: interior base varies (pointer walks sub-records)
+- `unk_80111080+*`: interior base varies (pointer walks sub-records)
+- `unk_8011119C+*`: interior base varies (pointer walks sub-records)
+- `unk_801211B0+*`: interior base varies (pointer walks sub-records)
+- `unk_801428FA+*`: interior base varies (pointer walks sub-records)
+- `unk_80143EF0+*`: interior base varies (pointer walks sub-records)
+- `unk_8015256C+*`: interior base varies (pointer walks sub-records)
+- `vid_list+*`: interior base varies (pointer walks sub-records)
 
 ## Renamed (name clash with a macro, a C identifier or another block)
 - `unk_803F70DC_t` -> `unk_803F70DC_t_1`
@@ -116,7 +145,7 @@
 - `arr_80149DA8_t`: s8 unk_0_vj_unk_0@0x0, u8 unk_1@0x1
 - `arr_80149DD8_t`: u8 unk_1@0x1, u8 unk_2@0x2, u8 unk_3@0x3, u8 unk_4@0x4
 - `PlayerRec`: s32 car@0x0
-- `Car`: f32 RWR_x@0x22C, f32 RWR_y@0x230, f32 RWR_z@0x234, f32 airdist_0@0x5EC, f32 airdist_1@0x5F0, f32 airdist_2@0x5F4, f32 airdist_3@0x5F8, u16 sviscode_0@0x61C, u16 sviscode_1@0x61E, u16 sviscode_2@0x620, f32 reckon_RWR_x@0x794, f32 reckon_RWR_y@0x798 ...
+- `Car`: f32 RWR_x@0x22C, f32 RWR_y_230@0x230, f32 RWR_y_230_@0x230, f32 RWR_z@0x234, f32 airdist_0@0x5EC, f32 airdist_1@0x5F0, f32 airdist_2@0x5F4, f32 airdist_3@0x5F8, u16 sviscode_0@0x61C, u16 sviscode_1@0x61E, u16 sviscode_2@0x620, f32 reckon_RWR_x@0x794 ...
 - `cars_8014A250_t`: u16 sviscode@0x61C
 - `car_base_t`: f32 suspension@0x5CC
 - `cameras_t`: f32 pos@0x24

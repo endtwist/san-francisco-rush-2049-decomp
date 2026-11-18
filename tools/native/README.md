@@ -49,12 +49,19 @@ Recordings derive from the ROM: they are never committed (`*.dcc` is in `.gitign
 
 ## The native state module (`harness/dc_iface.h`)
 
-The one thing a lane supplies. `dc_native_import(rdram, scratch)` builds the native state from the image,
-`dc_native_export(rdram, scratch)` writes it back over the image as it was before the call (only the bytes the module
-maps change). Stage 1's generated serializer is this interface. The optional `dc_native_patch` applies a callee's
-effect to the state without a round trip; the default is export, patch the words, import. Without `--state` the module
-is `harness/state_identity.c`, where the native state is the image itself: that runs the existing ports through the
-whole harness and is how the harness itself is proven (below).
+The one thing a lane supplies, and since Stage 1's S1-core it is generated: `game/native/native_layout.c` (tables written by
+`tools/native/gen_native.py`) + `game/native/native_ser.c` (the serializer) + `harness/state_native.c` (this contract on top of it).
+`dc_native_import(rdram, scratch)` builds the native state (the structs and globals of `game/native/types.h`) from the image,
+`dc_native_export(rdram, scratch)` writes it back over the image as it was before the call (only the bytes the model maps change),
+`dc_native_patch` applies a callee's effect to the members without a round trip:
+
+    tools/native/diffcheck --state game/native/native_layout.c --state game/native/native_ser.c \
+        --state tools/native/harness/state_native.c --tree TREE FUNCTION
+
+Heap records are made in the thunk with `nat_obj_at(NAT_SID_<type>, addr)`, a word of the caller's emulated frame with
+`nat_ptr(addr)`. Without `--state`, `state_identity.c` runs the existing ports: the native state is the image itself, which is how the
+harness itself is proven (below). `DC_NOFORK=1` (or `=<case hash>`) runs the (selected) case in the harness process instead of a
+forked child, for a debugger.
 
 Rules for the file under test, so the harness can isolate it:
 
@@ -106,15 +113,19 @@ of a `*_adapters.c` with a `hand_<key>_register`. Host-implemented functions (bo
 ## A worked example
 
 `tools/native/proof.sh` takes a scratch copy of `game/`, converts `player_state_set`, `race_clock_preset` and `tree_walk`
-in it by hand (`tools/native/proof/`: the three native files and a small native state module with real pointers for the
-tree nodes and the counter cell), records, perturbs, checks and mutates them, and checks that a deliberately broken
-`tree_walk` fails. Nothing goes into `game/`.
+in it by hand against the generated native types (`tools/native/proof/`: the three native files; the state module is the
+generated serializer), records, perturbs, checks and mutates them, and checks that a deliberately broken `tree_walk` fails.
+Nothing goes into `game/`. The walk-through with the numbers is in `plans/native-conversion.md`.
 
 ## Files
 
 - `diffcheck`, `dc.py` -- the driver: resolve, build, run, perturb, mutate.
 - `record_calls`, `record_calls.py` -- the recording over the sessions.
 - `proof.sh`, `proof/` -- the worked example.
+- `gen_native.py` (+ `heap_types.spec`) -- the generator of `game/native/types.h`, `native_layout.c`, `native_layout.tsv`,
+  `native_raw.tsv`, `native_model.md`; `harness/state_native.c` -- the state module on the generated serializer.
+- `core_tests.sh`, `ser_test.c`, `heap_test.c`, `res_test.c`, `tree_test.c` -- standalone tests of the native state (no game,
+  ASan + UBSan); the whole-game acceptance is `tools/refactor/gram.py --native-head`.
 - `harness/dc_main.c` -- the replay engine; `harness/dc_iface.h` -- the state module contract;
   `harness/state_identity.c` -- the identity module.
 - `game/runtime/pp_registry.c`, `pp_rt.h` -- the `PP_CALLREC` recorder (off unless built with `PP_CALLREC=1`).

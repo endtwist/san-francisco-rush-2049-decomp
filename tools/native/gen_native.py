@@ -761,6 +761,7 @@ def build_model():
 
     # --- records: fields of record types that sit in a state-map root
     rec_skipped = collections.Counter()
+    rec_unplaced = collections.OrderedDict()
     heap_types = collections.OrderedDict()
     rec_rows_by_type = collections.defaultdict(list)
     for row in recs:
@@ -771,10 +772,18 @@ def build_model():
             continue
         if t.endswith('+*'):
             rec_skipped['T+* (interior base varies)'] += len(rows)
+            rec_unplaced[t] = 'interior base varies (pointer walks sub-records)'
             continue
         info = rmap.get(t)
+        mt = re.match(r'^(.+)\+(\d+)$', t)
+        if not info and mt and mt.group(1) in rmap and rmap[mt.group(1)]['base_offset'] not in ('*',):
+            # an interior piece of a record the map knows: Type+N is Type's bytes from N on
+            base = rmap[mt.group(1)]
+            info = dict(base)
+            info['base_offset'] = str(int(base['base_offset']) + int(mt.group(2)))
         if not info:
             rec_skipped['no record_struct_map row'] += len(rows)
+            rec_unplaced[t] = 'no record_struct_map row'
             continue
         rn = info['root']
         cand = by_root.get(rn, [])
@@ -821,6 +830,7 @@ def build_model():
                     r.pending.append((abase + bo + int(row['offset']) - r.base, row, t))
         else:
             rec_skipped['no base'] += len(rows)
+            rec_unplaced[t] = 'no base address'
 
     # fold pending record rows into the members of their roots
     rec_dropped = collections.Counter()
@@ -929,6 +939,8 @@ def build_model():
                 r.ctype = 'ptr'
     report['rec_skipped'] = rec_skipped
     report['rec_dropped'] = rec_dropped
+    report['rec_unplaced'] = rec_unplaced
+    report['rec_types'] = len(rec_rows_by_type)
 
     # heap record types: one struct per allocation-site type
     for t, rows in heap_types.items():
@@ -1411,6 +1423,12 @@ def emit_report(M):
         L.append('- record rows, %s: %d' % (k, v))
     for k, v in sorted(R['rec_dropped'].items()):
         L.append('- record rows dropped, %s: %d' % (k, v))
+    L.append('')
+    ru = R.get('rec_unplaced', {})
+    L.append('## Record types (names/rec_fields.tsv): %d; fields in a struct: %d types (curated array elements, interior pieces of state blocks, heap records); no struct: %d' %
+             (R.get('rec_types', 0), R.get('rec_types', 0) - len(ru), len(ru)))
+    for t, why in ru.items():
+        L.append('- `%s`: %s' % (t, why))
     L.append('')
     L.append('## Renamed (name clash with a macro, a C identifier or another block)')
     for a, b in M.names.renamed:
