@@ -48,4 +48,73 @@ static inline void nat_words_put(u32 n64, const void *src, const void *before, u
             nat_poke_u32(n64 + i * 4u, s[i]);
     }
 }
+
+/*
+ * Aliases, for a function that passes a pointer into such a buffer to a callee that is still a ROM-address call (pp_call_*): the
+ * callee takes an N64 address, the buffer has none, and the callee reads and writes the words in the native state, not in the
+ * buffer. nat_alias_add makes nat_map_n64 give the N64 address of a pointer into the buffer; nat_alias_flush writes the
+ * buffer's changed words to the state (before the call, so the callee sees the function's stores); nat_alias_refresh reads
+ * the state back into the buffers (after the call, so the function sees the callee's stores); nat_alias_end flushes and
+ * forgets. Once the callee is converted it takes the pointer itself and the function calls it directly.
+ */
+#define NAT_ALIAS_MAX 4
+typedef struct { void *host; unsigned nwords; u32 n64; u32 before[NAT_THUNK_BUF_WORDS]; } NatAlias;
+static NatAlias nat_alias_tab[NAT_ALIAS_MAX] __attribute__((unused));
+static unsigned nat_alias_n __attribute__((unused));
+static u32 (*nat_alias_prev)(const void *) __attribute__((unused));
+
+static inline u32 nat_alias_hook(const void *p)
+{
+    unsigned i;
+    for (i = 0; i < nat_alias_n; i++) {
+        const unsigned char *lo = (const unsigned char *)nat_alias_tab[i].host;
+        const unsigned char *q = (const unsigned char *)p;
+        if (q >= lo && q < lo + nat_alias_tab[i].nwords * 4u)
+            return nat_alias_tab[i].n64 + (u32)(q - lo);
+    }
+    return nat_alias_prev ? nat_alias_prev(p) : 0xFFFFFFFFu;
+}
+
+static inline void nat_alias_add(void *host, unsigned nwords, u32 n64)
+{
+    NatAlias *a;
+    if (nat_alias_n == NAT_ALIAS_MAX || nwords > NAT_THUNK_BUF_WORDS)
+        pp_fault("nat_alias_add: table full", n64);
+    if (nat_alias_n == 0) {
+        nat_alias_prev = nat_foreign_n64;
+        nat_foreign_n64 = nat_alias_hook;
+    }
+    a = &nat_alias_tab[nat_alias_n++];
+    a->host = host;
+    a->nwords = nwords;
+    a->n64 = n64;
+    memcpy(a->before, host, nwords * 4u);
+}
+
+static inline void nat_alias_flush(void)
+{
+    unsigned i;
+    for (i = 0; i < nat_alias_n; i++) {
+        NatAlias *a = &nat_alias_tab[i];
+        nat_words_put(a->n64, a->host, a->before, a->nwords);
+        memcpy(a->before, a->host, a->nwords * 4u);
+    }
+}
+
+static inline void nat_alias_refresh(void)
+{
+    unsigned i;
+    for (i = 0; i < nat_alias_n; i++) {
+        NatAlias *a = &nat_alias_tab[i];
+        nat_words_get(a->n64, a->host, a->nwords);
+        memcpy(a->before, a->host, a->nwords * 4u);
+    }
+}
+
+static inline void nat_alias_end(void)
+{
+    nat_alias_flush();
+    nat_alias_n = 0;
+    nat_foreign_n64 = nat_alias_prev;
+}
 #endif

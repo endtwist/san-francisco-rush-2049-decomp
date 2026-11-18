@@ -11,108 +11,73 @@
  * ROM: 0x800E6460 (956 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "input/pad_homes.h"
 
-void pp_car_pedal_input(u32 st, u32 in);
+void car_pedal_input(Car *st, const PlayerRec *in);
 
-void pp_car_pedal_input(u32 st, u32 in)
+void car_pedal_input(Car *st, const PlayerRec *in)
 {
-    {
-        f32 q;
-        if (LD(race_over) != 0)
-            {
-                pp_st_f32(st + 1836 /*.throttle*/, 0.0f);
-                pp_st_f32(st + 1832 /*.brake*/, 0.0f);
-                return;
-            }
-        if (pp_ld_u32(in + 24 /*.map*/ + 0 * 4u) == 19 || pp_ld_u32(in + 24 /*.map*/ + 0 * 4u) == 25)
-            {
-                pp_st_f32(st + 1836 /*.throttle*/, pp_ld_f32(0x80140620u + pp_ld_u8(in + 1 /*.pad*/) * 8u + 1 * 4u));
-                if (pp_ld_f32(st + 1836 /*.throttle*/) < 0.0f)
-                    {
-                        pp_st_f32(st + 1836 /*.throttle*/, 0.0f);
-                    }
-            }
-        else
-            if (pp_ld_u32(in + 24 /*.map*/ + 0 * 4u) == 21)
-                {
-                    pp_st_f32(st + 1836 /*.throttle*/, (f32)(u32)LD(pads, pp_ld_u8(in + 1 /*.pad*/), throttle) / 255.0f);
-                }
-            else
-                if (pp_ld_u32(in + 24 /*.map*/ + 0 * 4u) == 22)
-                    {
-                        pp_st_f32(st + 1836 /*.throttle*/, (f32)(u32)LD(pads, pp_ld_u8(in + 1 /*.pad*/), brake) / 255.0f);
-                    }
-                else
-                    if (LD(cur, pp_ld_u8(in + 1 /*.pad*/), buttons) & pp_ld_u32(in + 24 /*.map*/ + 0 * 4u))
-                        {
-                            pp_st_f32(st + 1836 /*.throttle*/, 1.0f);
-                        }
-                    else
-                        {
-                            pp_st_f32(st + 1836 /*.throttle*/, 0.0f);
-                        }
-        if (LD(cur, pp_ld_u8(in + 1 /*.pad*/), buttons) & pp_ld_u32(in + 24 /*.map*/ + 5 * 4u))
-            {
-                pp_st_f32(st + 1836 /*.throttle*/, 1.0f);
-            }
-        if (LD(g_no_brake) != 0)
-            {
-                pp_st_f32(st + 1832 /*.brake*/, 0.0f);
-            }
-        else
-            if (pp_ld_u32(in + 24 /*.map*/ + 1 * 4u) == 19 || pp_ld_u32(in + 24 /*.map*/ + 1 * 4u) == 25)
-                {
-                    pp_st_f32(st + 1832 /*.brake*/, -pp_ld_f32(0x80140620u + pp_ld_u8(in + 1 /*.pad*/) * 8u + 1 * 4u));
-                    if (pp_ld_f32(st + 1832 /*.brake*/) < LD(brake_min))
-                        {
-                            pp_st_f32(st + 1832 /*.brake*/, 0.0f);
-                        }
-                }
-            else
-                if (pp_ld_u32(in + 24 /*.map*/ + 1 * 4u) == 21)
-                    {
-                        pp_st_f32(st + 1832 /*.brake*/, (f32)(u32)LD(pads, pp_ld_u8(in + 1 /*.pad*/), throttle) / 255.0f);
-                    }
-                else
-                    if (pp_ld_u32(in + 24 /*.map*/ + 1 * 4u) == 22)
-                        {
-                            pp_st_f32(st + 1832 /*.brake*/, (f32)(u32)LD(pads, pp_ld_u8(in + 1 /*.pad*/), brake) / 255.0f);
-                        }
-                    else
-                        if (LD(cur, pp_ld_u8(in + 1 /*.pad*/), buttons) & pp_ld_u32(in + 24 /*.map*/ + 1 * 4u))
-                            {
-                                pp_st_f32(st + 1832 /*.brake*/, 1.0f);
-                            }
-                        else
-                            {
-                                pp_st_f32(st + 1832 /*.brake*/, 0.0f);
-                            }
-        if (pp_ld_f32(st + 1836 /*.throttle*/) * 15.0f < 0.0f)
-            {
-                q = pp_ld_f32(st + 1836 /*.throttle*/) * 15.0f - 0.5f;
-            }
-        else
-            {
-                q = pp_ld_f32(st + 1836 /*.throttle*/) * 15.0f + 0.5f;
-            }
-        pp_st_f32(st + 1836 /*.throttle*/, (f32)pp_f2i_s32(q) / (f32)15);
-        if (pp_ld_f32(st + 1832 /*.brake*/) * 15.0f < 0.0f)
-            {
-                q = pp_ld_f32(st + 1832 /*.brake*/) * 15.0f - 0.5f;
-            }
-        else
-            {
-                q = pp_ld_f32(st + 1832 /*.brake*/) * 15.0f + 0.5f;
-            }
-        pp_st_f32(st + 1832 /*.brake*/, (f32)pp_f2i_s32(q) / (f32)15);
+    f32 q;
+    s32 pad = in->port;
+    if (race_over.unk_0_0 != 0) {
+        st->gas = 0.0f;
+        st->brake_728 = 0.0f;
+        return;
     }
+    if (in->gas == 19 || in->gas == 25) {
+        st->gas = fstick[NAT_IDX(pad, 4)].unk_4;
+        if (st->gas < 0.0f) {
+            st->gas = 0.0f;
+        }
+    } else if (in->gas == 21) {
+        st->gas = (f32)(u32)pads[NAT_IDX(pad, 4)].throttle / 255.0f;
+    } else if (in->gas == 22) {
+        st->gas = (f32)(u32)pads[NAT_IDX(pad, 4)].brake / 255.0f;
+    } else if (pad_buttons_cur(pad) & in->gas) {
+        st->gas = 1.0f;
+    } else {
+        st->gas = 0.0f;
+    }
+    if (pad_buttons_cur(pad) & in->reverse) {
+        st->gas = 1.0f;
+    }
+    if (no_brake != 0) {
+        st->brake_728 = 0.0f;
+    } else if (in->brake == 19 || in->brake == 25) {
+        st->brake_728 = -fstick[NAT_IDX(pad, 4)].unk_4;
+        if (st->brake_728 < brake_min) {
+            st->brake_728 = 0.0f;
+        }
+    } else if (in->brake == 21) {
+        st->brake_728 = (f32)(u32)pads[NAT_IDX(pad, 4)].throttle / 255.0f;
+    } else if (in->brake == 22) {
+        st->brake_728 = (f32)(u32)pads[NAT_IDX(pad, 4)].brake / 255.0f;
+    } else if (pad_buttons_cur(pad) & in->brake) {
+        st->brake_728 = 1.0f;
+    } else {
+        st->brake_728 = 0.0f;
+    }
+    if (st->gas * 15.0f < 0.0f) {
+        q = st->gas * 15.0f - 0.5f;
+    } else {
+        q = st->gas * 15.0f + 0.5f;
+    }
+    st->gas = (f32)pp_f2i_s32(q) / (f32)15;
+    if (st->brake_728 * 15.0f < 0.0f) {
+        q = st->brake_728 * 15.0f - 0.5f;
+    } else {
+        q = st->brake_728 * 15.0f + 0.5f;
+    }
+    st->brake_728 = (f32)pp_f2i_s32(q) / (f32)15;
 }
 
 PPRet pp_thunk_car_pedal_input(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_pedal_input(a[0].v.i, a[1].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    car_pedal_input((Car *)nat_ptr(a[0].v.i), (const PlayerRec *)nat_ptr(a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_car_pedal_input = { "car_pedal_input", 0x800E6460u, "ii", 'v', 32, pp_thunk_car_pedal_input, 'g' };

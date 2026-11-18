@@ -35,4 +35,36 @@ static inline f32 pad_stick_x(s32 pad)
     default: return unk_801403DC.unk_24C[2];
     }
 }
+
+/* controller words of the pad scan, 0x80156978 + 4 * pad (the model's p1_cur holds pad 0; pads 1..3 sit in bigger blocks) */
+static inline u32 pad_p1_cur(s32 pad)
+{
+    switch (NAT_IDX(pad, 4)) {
+    case 0: return p1_cur[0].buttons;
+    case 1: return track_801527A4.flags_a;
+    case 2: return (u32)unk_801551EC.unk_1794;
+    default: return (u32)unk_801551EC.unk_1798;
+    }
+}
+
+/* stick axes of the pad as the scan leaves them, 0x80156958 + 8 * pad (horizontal) and + 4 (vertical) */
+static inline f32 pad_axis_h(s32 pad)
+{
+    switch (NAT_IDX(pad, 4)) {
+    case 0: return track_801527A4.unk_0_41B4;
+    case 1: return unk_801551EC.unk_1774[0];
+    case 2: return unk_801551EC.unk_1774[2];
+    default: return unk_801551EC.unk_1774[4];
+    }
+}
+
+static inline f32 pad_axis_v(s32 pad)
+{
+    switch (NAT_IDX(pad, 4)) {
+    case 0: return track_801527A4.unk_4_41B8;
+    case 1: return unk_801551EC.unk_1774[1];
+    case 2: return unk_801551EC.unk_1774[3];
+    default: return unk_801551EC.unk_1774[5];
+    }
+}
 #endif

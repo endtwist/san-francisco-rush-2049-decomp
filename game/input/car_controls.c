@@ -13,270 +13,188 @@
  * ROM: 0x800E6AE8 (8 bytes)  car_manual_gear_update (called from car_controls)
  */
 #include "pp_rt.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "input/pad_homes.h"
 
-static void pp_car_steer_input(u32 st, u32 in);
-static void pp_car_pedal_input(u32 st, u32 in);
-void pp_car_controls(void);
-static void pp_car_manual_gear_update(u32 st, u32 in);
+static void steer_input(Car *st, const PlayerRec *in);
+static void pedal_input(Car *st, const PlayerRec *in);
+void car_controls(void);
+static void manual_gear_update(Car *st, const PlayerRec *in);
 
-static
-void pp_car_steer_input(u32 st, u32 in)
+#define NCARS ((s32)(sizeof cars / sizeof cars[0]))
+#define NGAMECARS ((s32)(sizeof game_car / sizeof game_car[0]))
+
+static void steer_input(Car *st, const PlayerRec *in)
 {
-    {
-        f32 x;
-        f32 q;
-        f32 d;
-        f32 prev;
-        if (pp_ld_s8(0x8013FECBu) != 0)
-            {
-                pp_st_f32(st + 1824 /*.steer*/, 0.0f);
-                return;
-            }
-        x = pp_ld_f32(0x80140620u + pp_ld_u8(in + 1 /*.pad*/) * 8u + 0 * 4u);
-        prev = pp_ld_f32(st + 1824 /*.steer*/);
-        if (pp_ld_u32(in + 24 /*.map*/ + 2 * 4u) == 25)
-            {
-                if (x < pp_ld_f32(0x80124498u))
-                    {
-                        f32 c = pp_ld_f32(0x8012449Cu);
-                        x = x + c;
-                    }
-                else
-                    if (pp_ld_f32(0x801244A0u) < x)
-                        {
-                            x = x - pp_ld_f32(0x801244A0u);
-                        }
-                    else
-                        {
-                            x = (f32)0.0;
-                        }
-            }
-        else
-            {
-                x = ((x >= 0.0f ? x : -x) * (x >= 0.0f ? x : -x)) * x;
-            }
-        q = x * 127.0f;
-        x = (f32)pp_f2i_s32(q < 0.0f ? q - 0.5f : q + 0.5f) / (f32)127;
-        d = x - prev;
-        if (pp_ld_f32(0x801244A4u) < d)
-            {
-                prev = x;
-            }
-        else
-            if (d < pp_ld_f32(0x801244A8u))
-                {
-                    prev = x;
-                }
-        if ((pp_ld_s8(0x80151AD8u) != 0 || pp_ld_s8(0x80140A04u) != 0) && (pp_ld_s8(0x80151AD8u) == 0 || pp_ld_s8(0x80140A04u) == 0 || pp_ld_s8(0x8013F1D9u) != 0))
-            {
-                prev = -prev;
-            }
-        pp_st_f32(st + 1824 /*.steer*/, prev);
+    f32 x;
+    f32 q;
+    f32 d;
+    f32 prev;
+    if (race_over.unk_0_0 != 0) {
+        st->steer = 0.0f;
+        return;
     }
+    x = pad_stick_x(in->port);
+    prev = st->steer;
+    if (in->steer == 25) {
+        if (x < steer_k.unk_0) {
+            f32 c = steer_k.deadzone_low_shift;
+            x = x + c;
+        } else if (steer_k.deadzone_high < x) {
+            x = x - steer_k.deadzone_high;
+        } else {
+            x = (f32)0.0;
+        }
+    } else {
+        x = ((x >= 0.0f ? x : -x) * (x >= 0.0f ? x : -x)) * x;
+    }
+    q = x * 127.0f;
+    x = (f32)pp_f2i_s32(q < 0.0f ? q - 0.5f : q + 0.5f) / (f32)127;
+    d = x - prev;
+    if (steer_k.change_up < d) {
+        prev = x;
+    } else if (d < steer_k.change_down) {
+        prev = x;
+    }
+    if ((mirror_a != 0 || mirror_b.unk_0_0 != 0) && (mirror_a == 0 || mirror_b.unk_0_0 == 0 || mirror_c != 0)) {
+        prev = -prev;
+    }
+    st->steer = prev;
 }
 
-static
-void pp_car_pedal_input(u32 st, u32 in)
+static void pedal_input(Car *st, const PlayerRec *in)
 {
-    {
-        f32 q;
-        if (pp_ld_s8(0x8013FECBu) != 0)
-            {
-                pp_st_f32(st + 1836 /*.throttle*/, 0.0f);
-                pp_st_f32(st + 1832 /*.brake*/, 0.0f);
-                return;
-            }
-        if (pp_ld_u32(in + 24 /*.map*/ + 0 * 4u) == 19 || pp_ld_u32(in + 24 /*.map*/ + 0 * 4u) == 25)
-            {
-                pp_st_f32(st + 1836 /*.throttle*/, pp_ld_f32(0x80140620u + pp_ld_u8(in + 1 /*.pad*/) * 8u + 1 * 4u));
-                if (pp_ld_f32(st + 1836 /*.throttle*/) < 0.0f)
-                    {
-                        pp_st_f32(st + 1836 /*.throttle*/, 0.0f);
-                    }
-            }
-        else
-            if (pp_ld_u32(in + 24 /*.map*/ + 0 * 4u) == 21)
-                {
-                    pp_st_f32(st + 1836 /*.throttle*/, (f32)(u32)pp_ld_u8(0x80156CF0u + pp_ld_u8(in + 1 /*.pad*/) * 16u + 12 /*.throttle*/) / 255.0f);
-                }
-            else
-                if (pp_ld_u32(in + 24 /*.map*/ + 0 * 4u) == 22)
-                    {
-                        pp_st_f32(st + 1836 /*.throttle*/, (f32)(u32)pp_ld_u8(0x80156CF0u + pp_ld_u8(in + 1 /*.pad*/) * 16u + 13 /*.brake*/) / 255.0f);
-                    }
-                else
-                    if (pp_ld_u32(0x8013FED0u + pp_ld_u8(in + 1 /*.pad*/) * 4u) & pp_ld_u32(in + 24 /*.map*/ + 0 * 4u))
-                        {
-                            pp_st_f32(st + 1836 /*.throttle*/, 1.0f);
-                        }
-                    else
-                        {
-                            pp_st_f32(st + 1836 /*.throttle*/, 0.0f);
-                        }
-        if (pp_ld_u32(0x8013FED0u + pp_ld_u8(in + 1 /*.pad*/) * 4u) & pp_ld_u32(in + 24 /*.map*/ + 5 * 4u))
-            {
-                pp_st_f32(st + 1836 /*.throttle*/, 1.0f);
-            }
-        if (pp_ld_s8(0x8013F2FCu) != 0)
-            {
-                pp_st_f32(st + 1832 /*.brake*/, 0.0f);
-            }
-        else
-            if (pp_ld_u32(in + 24 /*.map*/ + 1 * 4u) == 19 || pp_ld_u32(in + 24 /*.map*/ + 1 * 4u) == 25)
-                {
-                    pp_st_f32(st + 1832 /*.brake*/, -pp_ld_f32(0x80140620u + pp_ld_u8(in + 1 /*.pad*/) * 8u + 1 * 4u));
-                    if (pp_ld_f32(st + 1832 /*.brake*/) < pp_ld_f32(0x801244ACu))
-                        {
-                            pp_st_f32(st + 1832 /*.brake*/, 0.0f);
-                        }
-                }
-            else
-                if (pp_ld_u32(in + 24 /*.map*/ + 1 * 4u) == 21)
-                    {
-                        pp_st_f32(st + 1832 /*.brake*/, (f32)(u32)pp_ld_u8(0x80156CF0u + pp_ld_u8(in + 1 /*.pad*/) * 16u + 12 /*.throttle*/) / 255.0f);
-                    }
-                else
-                    if (pp_ld_u32(in + 24 /*.map*/ + 1 * 4u) == 22)
-                        {
-                            pp_st_f32(st + 1832 /*.brake*/, (f32)(u32)pp_ld_u8(0x80156CF0u + pp_ld_u8(in + 1 /*.pad*/) * 16u + 13 /*.brake*/) / 255.0f);
-                        }
-                    else
-                        if (pp_ld_u32(0x8013FED0u + pp_ld_u8(in + 1 /*.pad*/) * 4u) & pp_ld_u32(in + 24 /*.map*/ + 1 * 4u))
-                            {
-                                pp_st_f32(st + 1832 /*.brake*/, 1.0f);
-                            }
-                        else
-                            {
-                                pp_st_f32(st + 1832 /*.brake*/, 0.0f);
-                            }
-        if (pp_ld_f32(st + 1836 /*.throttle*/) * 15.0f < 0.0f)
-            {
-                q = pp_ld_f32(st + 1836 /*.throttle*/) * 15.0f - 0.5f;
-            }
-        else
-            {
-                q = pp_ld_f32(st + 1836 /*.throttle*/) * 15.0f + 0.5f;
-            }
-        pp_st_f32(st + 1836 /*.throttle*/, (f32)pp_f2i_s32(q) / (f32)15);
-        if (pp_ld_f32(st + 1832 /*.brake*/) * 15.0f < 0.0f)
-            {
-                q = pp_ld_f32(st + 1832 /*.brake*/) * 15.0f - 0.5f;
-            }
-        else
-            {
-                q = pp_ld_f32(st + 1832 /*.brake*/) * 15.0f + 0.5f;
-            }
-        pp_st_f32(st + 1832 /*.brake*/, (f32)pp_f2i_s32(q) / (f32)15);
+    f32 q;
+    s32 pad = in->port;
+    if (race_over.unk_0_0 != 0) {
+        st->gas = 0.0f;
+        st->brake_728 = 0.0f;
+        return;
     }
+    if (in->gas == 19 || in->gas == 25) {
+        st->gas = fstick[NAT_IDX(pad, 4)].unk_4;
+        if (st->gas < 0.0f) {
+            st->gas = 0.0f;
+        }
+    } else if (in->gas == 21) {
+        st->gas = (f32)(u32)pads[NAT_IDX(pad, 4)].throttle / 255.0f;
+    } else if (in->gas == 22) {
+        st->gas = (f32)(u32)pads[NAT_IDX(pad, 4)].brake / 255.0f;
+    } else if (pad_buttons_cur(pad) & in->gas) {
+        st->gas = 1.0f;
+    } else {
+        st->gas = 0.0f;
+    }
+    if (pad_buttons_cur(pad) & in->reverse) {
+        st->gas = 1.0f;
+    }
+    if (no_brake != 0) {
+        st->brake_728 = 0.0f;
+    } else if (in->brake == 19 || in->brake == 25) {
+        st->brake_728 = -fstick[NAT_IDX(pad, 4)].unk_4;
+        if (st->brake_728 < brake_min) {
+            st->brake_728 = 0.0f;
+        }
+    } else if (in->brake == 21) {
+        st->brake_728 = (f32)(u32)pads[NAT_IDX(pad, 4)].throttle / 255.0f;
+    } else if (in->brake == 22) {
+        st->brake_728 = (f32)(u32)pads[NAT_IDX(pad, 4)].brake / 255.0f;
+    } else if (pad_buttons_cur(pad) & in->brake) {
+        st->brake_728 = 1.0f;
+    } else {
+        st->brake_728 = 0.0f;
+    }
+    if (st->gas * 15.0f < 0.0f) {
+        q = st->gas * 15.0f - 0.5f;
+    } else {
+        q = st->gas * 15.0f + 0.5f;
+    }
+    st->gas = (f32)pp_f2i_s32(q) / (f32)15;
+    if (st->brake_728 * 15.0f < 0.0f) {
+        q = st->brake_728 * 15.0f - 0.5f;
+    } else {
+        q = st->brake_728 * 15.0f + 0.5f;
+    }
+    st->brake_728 = (f32)pp_f2i_s32(q) / (f32)15;
 }
 
-void pp_car_controls(void)
+void car_controls(void)
 {
-    {
-        u32 in;
-        u32 st;
-        s32 i;
-        in = 0x8014A118u;
-        for (i = 0; i < pp_ld_s16(0x8014A108u); i++, ({ u32 _o = in; in += 76u; _o; }))
-            {
-                st = 0x8014A250u + pp_ld_u8(in + 0 /*.player*/) * 2056u;
-                if (pp_ld_s32(0x801170FCu) != 0 || (pp_ld_s32(0x801174B4u) & 8))
-                    {
-                        continue;
-                    }
-                pp_car_pedal_input(st, in);
-                pp_car_steer_input(st, in);
-                pp_car_manual_gear_update(st, in);
-                if (pp_ld_s32(0x8014A110u) != 2 && pp_ld_s8(0x8013FECBu) == 0 && (pp_ld_u32(0x8013FED0u + pp_ld_u8(in + 1 /*.pad*/) * 4u) & pp_ld_u32(in + 24 /*.map*/ + 9 * 4u)))
-                    {
-                        pp_st_s8(st + 1841 /*.button3C*/, 1);
-                    }
-                else
-                    {
-                        pp_st_s8(st + 1841 /*.button3C*/, 0);
-                    }
-                if (pp_ld_s32(0x8014A110u) != 6 && pp_ld_s8(0x8013FECBu) == 0 && (pp_ld_u32(0x801403C0u + pp_ld_u8(in + 1 /*.pad*/) * 4u) & pp_ld_u32(in + 24 /*.map*/ + 6 * 4u)))
-                    {
-                        pp_st_s8(st + 1842 /*.button30*/, 1);
-                        continue;
-                    }
-                else
-                    {
-                        pp_st_s8(st + 1842 /*.button30*/, 0);
-                    }
-            }
+    s32 i;
+    for (i = 0; i < num_humans; i++) {
+        PlayerRec *in = &players[NAT_IDX(i, 4)];
+        Car *st;
+        if (walk_disable != 0 || (gstate & 8)) {
+            continue;
+        }
+        st = &cars[NAT_IDX(in->raw_0, NCARS)];
+        pedal_input(st, in);
+        steer_input(st, in);
+        manual_gear_update(st, in);
+        if (game_mode != 2 && race_over.unk_0_0 == 0 && (pad_buttons_cur(in->port) & in->btn731)) {
+            st->flagB = 1;
+        } else {
+            st->flagB = 0;
+        }
+        if (game_mode != 6 && race_over.unk_0_0 == 0 && (edge_801403C0[NAT_IDX(in->port, 4)] & in->btn732)) {
+            st->flagA = 1;
+            continue;
+        } else {
+            st->flagA = 0;
+        }
     }
 }
 
 PPRet pp_thunk_car_controls(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_controls();
+    car_controls();
     return r;
 }
 const PPPortInfo pp_info_car_controls = { "car_controls", 0x800E681Cu, "", 'v', 32, pp_thunk_car_controls, 'g' };
 
-static
-void pp_car_manual_gear_update(u32 st, u32 in)
+static void manual_gear_update(Car *st, const PlayerRec *in)
 {
-    {
-        s32 speed;
-        if (pp_ld_s8(st + 1600 /*.autoGear*/) != 0)
-            {
-                return;
-            }
-        if (pp_ld_s8(0x80152818u + (u32)pp_ld_s16(st + 1990 /*.car*/) * 952u + 857 /*.f359*/) > 0 || pp_ld_s8(0x8013FECBu) != 0)
-            {
-                return;
-            }
-        if (pp_ld_u32(0x8013FED0u + pp_ld_u8(in + 1 /*.pad*/) * 4u) & pp_ld_u32(in + 24 /*.map*/ + 5 * 4u))
-            {
-                pp_st_s8(st + 1840 /*.gear*/, -1);
-                return;
-            }
-        if (pp_ld_u32(0x801403C0u + pp_ld_u8(in + 1 /*.pad*/) * 4u) & pp_ld_u32(in + 24 /*.map*/ + 4 * 4u))
-            {
-                if (({ u32 _t1 = st + 1840 /*.gear*/; s8 _o = pp_ld_s8(_t1); s8 _n = (s8)(_o - 1); pp_st_s8(_t1, _n); _n; }) <= 0)
-                    {
-                        pp_st_s8(st + 1840 /*.gear*/, 1);
-                    }
-                return;
-            }
-        if (pp_ld_u32(0x801403C0u + pp_ld_u8(in + 1 /*.pad*/) * 4u) & pp_ld_u32(in + 24 /*.map*/ + 3 * 4u))
-            {
-                pp_st_s8(st + 1840 /*.gear*/, (s8)(pp_ld_s8(st + 1840 /*.gear*/) + 1));
-                if (pp_ld_s8(st + 1840 /*.gear*/) >= 5)
-                    {
-                        pp_st_s8(st + 1840 /*.gear*/, 4);
-                    }
-                if (pp_ld_s8(st + 1840 /*.gear*/) != 0)
-                    {
-                        return;
-                    }
-            }
-        else
-            if (pp_ld_s8(st + 1840 /*.gear*/) >= 0)
-                {
-                    return;
-                }
-        speed = pp_ld_s16(0x80152818u + (u32)pp_ld_s16(st + 1990 /*.car*/) * 952u + 248 /*.speed*/) >> 2;
-        if (speed >= 111)
-            {
-                pp_st_s8(st + 1840 /*.gear*/, 4);
-            }
-        else
-            if (speed >= 81)
-                {
-                    pp_st_s8(st + 1840 /*.gear*/, 3);
-                }
-            else
-                if (speed >= 51)
-                    {
-                        pp_st_s8(st + 1840 /*.gear*/, 2);
-                    }
-                else
-                    {
-                        pp_st_s8(st + 1840 /*.gear*/, 1);
-                    }
+    s32 speed;
+    s32 pad = in->port;
+    if (st->enabled != 0) {
+        return;
+    }
+    if (game_car[NAT_IDX(st->slot_7C6, NGAMECARS)].pl_excluded > 0 || race_over.unk_0_0 != 0) {
+        return;
+    }
+    if (pad_buttons_cur(pad) & in->reverse) {
+        st->gear_730 = -1;
+        return;
+    }
+    if (edge_801403C0[NAT_IDX(pad, 4)] & in->geardn) {
+        st->gear_730 = (s8)(st->gear_730 - 1);
+        if (st->gear_730 <= 0) {
+            st->gear_730 = 1;
+        }
+        return;
+    }
+    if (edge_801403C0[NAT_IDX(pad, 4)] & in->gearup) {
+        st->gear_730 = (s8)(st->gear_730 + 1);
+        if (st->gear_730 >= 5) {
+            st->gear_730 = 4;
+        }
+        if (st->gear_730 != 0) {
+            return;
+        }
+    } else if (st->gear_730 >= 0) {
+        return;
+    }
+    speed = game_car[NAT_IDX(st->slot_7C6, NGAMECARS)].mph_F8_ >> 2;
+    if (speed >= 111) {
+        st->gear_730 = 4;
+    } else if (speed >= 81) {
+        st->gear_730 = 3;
+    } else if (speed >= 51) {
+        st->gear_730 = 2;
+    } else {
+        st->gear_730 = 1;
     }
 }

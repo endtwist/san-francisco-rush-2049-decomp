@@ -9,44 +9,43 @@
  * ROM: 0x800C997C (356 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "input/pad_homes.h"
 #include "rom_calls.h"
 
-void pp_process_inputs(void);
+#undef process_inputs   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
-void pp_process_inputs(void)
+void process_inputs(void);
+
+void process_inputs(void)
 {
-    {
-        s32 player;
-        u32 record;
-        controller_poll();
-        for (player = 0; player < 4; player++)
-            {
-                record = 0x8014A118u + (u32)player * 76u;
-                if (pp_ld_u8(record + 1 /*Player76.selector*/) == 5 || player >= LD(g_num_humans))
-                    {
-                        pp_st_u32(record + 8 /*Player76.current*/, 0);
-                        pp_st_u32(record + 4 /*Player76.previous*/, 0);
-                        pp_st_u32(record + 12 /*Player76.pressed*/, 0);
-                        pp_st_f32(record + 16 /*Player76.horizontal*/, 0.0f);
-                        pp_st_f32(record + 20 /*Player76.vertical*/, 0.0f);
-                    }
-                else
-                    {
-                        pp_st_u32(record + 8 /*Player76.current*/, LD(p1_cur, pp_ld_u8(record + 1 /*Player76.selector*/), buttons));
-                        pp_st_u32(record + 4 /*Player76.previous*/, LD(edge, pp_ld_u8(record + 1 /*Player76.selector*/), buttons));
-                        pp_st_u32(record + 12 /*Player76.pressed*/, LD(repeat, pp_ld_u8(record + 1 /*Player76.selector*/), buttons));
-                        pp_st_f32(record + 16 /*Player76.horizontal*/, pp_ld_f32(0x80156958u + pp_ld_u8(record + 1 /*Player76.selector*/) * 8u + 0 /*Axes8.horizontal*/));
-                        pp_st_f32(record + 20 /*Player76.vertical*/, pp_ld_f32(0x80156958u + pp_ld_u8(record + 1 /*Player76.selector*/) * 8u + 4 /*Axes8.vertical*/));
-                    }
-            }
+    s32 player;
+    controller_poll();
+    for (player = 0; player < 4; player++) {
+        PlayerRec *record = &players[player];
+        if (record->port == 5 || player >= num_humans) {
+            record->cur = 0;
+            record->edge = 0;
+            record->repeat = 0;
+            record->sx = 0.0f;
+            record->sy = 0.0f;
+        } else {
+            s32 sel = record->port;
+            record->cur = pad_p1_cur(sel);
+            record->edge = unk_80156998[NAT_IDX(sel, 4)];
+            record->repeat = repeat[NAT_IDX(sel, 5)].buttons;
+            record->sx = pad_axis_h(sel);
+            record->sy = pad_axis_v(sel);
+        }
     }
 }
 
 PPRet pp_thunk_process_inputs(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_process_inputs();
+    process_inputs();
     return r;
 }
 const PPPortInfo pp_info_process_inputs = { "process_inputs", 0x800C997Cu, "", 'v', 32, pp_thunk_process_inputs, 'g' };
