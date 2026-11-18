@@ -175,3 +175,9 @@ residue_strict	no runtime data (function never executed), local: its assignments
 residue_strict	multi-line call	2	
 residue_strict	typed, blocked: index stride is neither the field width nor the record stride	2	
 residue_strict	no runtime data (site not executed), local: its assignments give different types	1	
+placeholder	P3 only | sites rewritable with placeholder names (gain over baseline)	3466	of which depend on a placeholder: 2852; the rest are the existing-rows gains
+placeholder	P3 only | distinct (type, offset, width) fields needing names	682	
+placeholder	P3 only | top 10 types by sites unlocked	2852	Car 798 (123 fields); CarData 315 (65 fields); PlayerRec 159 (16 fields); gfxp 140 (1 fields); StuntTrick 105 (18 fields); hint:internal_state 97 (3 fields); Car+* 93 (17 fields); CarData+788 66 (10 fields); CarData+* 61 (22 fields); SlotStatus 54 (11 fields)
+placeholder	P1+P2+P3+P4 | sites rewritable with placeholder names (gain over baseline)	4369	of which depend on a placeholder: 3706; the rest are the existing-rows gains
+placeholder	P1+P2+P3+P4 | distinct (type, offset, width) fields needing names	852	
+placeholder	P1+P2+P3+P4 | top 10 types by sites unlocked	3706	Car 798 (123 fields); CarData 318 (65 fields); gfxp 226 (1 fields); PlayerRec 173 (16 fields); StuntTrick 105 (18 fields); hint:internal_state 97 (3 fields); hint:internal_state+12 96 (1 fields); Car+* 93 (17 fields); CarData+788 66 (10 fields); hint:internal_state+5792 64 (1 fields)
