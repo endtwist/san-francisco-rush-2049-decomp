@@ -85,6 +85,7 @@ def aliases():
 class Data:
     def __init__(self):
         self.ptypes = {}
+        self.cur = self.cur_site = None
         for r in read_tsv(os.path.join(DATA, 'pointer_types.tsv')):
             self.ptypes[(r['file'], r['function'], r['variable'])] = r
         self.funcs_of_file = collections.defaultdict(set)
@@ -111,6 +112,30 @@ class Data:
                 self.offs[r['type']].append(int(r['offset']))
         for t in self.offs:
             self.offs[t].sort()
+
+
+    def resolve(self, site):
+        """-> (record type, None) or (None, reason): the type of the base variable of a site"""
+        rel, fn, var = site[:3]
+        pr = self.ptypes.get((rel, fn, var))
+        if pr is None:
+            return None, 'variable has no record type'
+        if pr['source'] == 'mixed' or pr['alt_types'] or pr['distinct_types'] != '1' or pr['record_type'] in ('-', 'stack'):
+            return None, 'type ambiguous (alt_types / mixed / stack)'
+        return pr['record_type'], None
+
+    def has_rows(self, t):
+        return self.type_status.get(t) is not None
+
+    def layout_has(self, rel, off, wk, t, site):
+        lt = self.lines.get((rel, off, wk))
+        return bool(lt) and t in lt
+
+    def row(self, t, off, wk):
+        return self.table.get((t, off, wk))
+
+    def overlaid(self, t):
+        return t in G.OVERLAID
 
 
 def _strip(a):
@@ -160,6 +185,17 @@ def pure(e):
         if not (m.group(1) in ('u32', 's32', 'u16', 's16', 'u8', 's8', 'int', 'unsigned') or re.match(r'pp_ld_|LD[A-Z0-9]*$|LDR', m.group(1))):
             return False
     return bool(PURE.match(e))
+
+
+class Rec(collections.Counter):
+    """Counter that also reports each count to a hook: hook(key) for the site being classified (rewrite_records.process
+    sets .hook before each site; typing_measure.py collects per-site outcomes through it)"""
+    hook = None
+
+    def __setitem__(self, k, v):
+        super().__setitem__(k, v)
+        if Rec.hook:
+            Rec.hook(k)
 
 
 def parse_addr(a):
@@ -254,6 +290,8 @@ def process(rel, D, al, pstats, apply, strict=False, istats=None):
             else:
                 continue
             r = scan_args(l, m.end())
+            D.cur_site = None
+            D.cur = (rel, fn_of[i], i, m.start(), kind, wk, l[m.end():r[0]].strip() if r else '')
             if r is None:
                 stats['multi-line call'] += 1
                 continue
@@ -278,30 +316,25 @@ def process(rel, D, al, pstats, apply, strict=False, istats=None):
                 stats['more than one index term'] += 1
                 continue
             fn = fn_of[i]
-            pr = D.ptypes.get((rel, fn, var))
-            if pr is None:
-                stats['variable has no record type'] += 1
+            site = (rel, fn, var, i, m.start(), kind, wk, off, addr, bool(ix))
+            D.cur_site = site
+            t, why = D.resolve(site)
+            if why:
+                stats[why] += 1
                 continue
-            if pr['source'] == 'mixed' or pr['alt_types'] or pr['distinct_types'] != '1' or pr['record_type'] in ('-', 'stack'):
-                stats['type ambiguous (alt_types / mixed / stack)'] += 1
-                continue
-            t = pr['record_type']
             if G.sname(t) in D.macros:
                 stats['type name is a macro of game/'] += 1
                 continue
-            ts = D.type_status.get(t)
-            if ts is None:
+            if not D.has_rows(t):
                 stats['type has no field rows'] += 1
                 continue
-            if t in G.OVERLAID:
+            if D.overlaid(t):
                 stats['overlaid type'] += 1
                 continue
-            if not ix:
-                lt = D.lines.get((rel, off, wk))
-                if not lt or t not in lt:
-                    stats['no layout site in file'] += 1
-                    continue
-            row = D.table.get((t, off, wk))
+            if not ix and not D.layout_has(rel, off, wk, t, site):
+                stats['no layout site in file'] += 1
+                continue
+            row = D.row(t, off, wk)
             if row is None:
                 stats['no field row (offset, width)'] += 1
                 continue
@@ -374,8 +407,8 @@ def main():
     files = a.only or sorted({os.path.relpath(os.path.join(d, f), GAME)
                               for d, _, fs in os.walk(GAME) for f in fs if f.endswith('.c')
                               and not os.path.relpath(os.path.join(d, f), GAME).startswith(('tests/', 'runtime/'))})
-    stats = collections.Counter()
-    istats = collections.Counter()
+    stats = Rec()
+    istats = Rec()
     tot = 0
     touched = []
     for rel in files:
