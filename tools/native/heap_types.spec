@@ -37,3 +37,20 @@ global race_clock 0x801543CC f32
 # Pointer fields the access tables do not show as pointers (a record type, the byte offset, the record type pointed to).
 #   the next-sibling link of a tree node (game/memory/tree_walk.c, tree_insert.c)
 ptrfield heap_800992AC_960 4 heap_800992AC_960
+
+# ---- lane c2-battle-objects: the effect-node pool (game/objects/effect_node_*.c, the node callbacks in game/objects/).
+# The state map has the pool as a 35-element array that only shows the touched bytes, a counter pair no table lists, and the free-list
+# head as a u32; the pool is 100 nodes of 24 bytes (effect_node_pool_init). Field names are the Node.* names of the ported code.
+#   handle: scene-node handle (-1: none); state: the car (or -1) the effect belongs to; value: countdown; link: the model or object it drives
+struct EffectNode 24
+  next      0  ptr EffectNode
+  count     4  s16
+  handle    6  s16
+  state     8  s16
+  link     12  ptr
+  value    16  f32
+  unk_14   20  u32
+root effect_node_pool 0x80138880 EffectNode 100
+global effect_node_count 0x8012E66C s16
+global effect_node_peak 0x8012E678 s16
+global effect_free_list 0x801392C8 ptr
