@@ -6235,9 +6235,10 @@ struct snd_rand_t {
     u32 seed;  /* N64 +0x0 */
 };
 
-/* arr_8002CC54_t: 2 bytes native, 2 bytes N64 */
+/* arr_8002CC54_t: 4 bytes native, 2 bytes N64 */
 struct arr_8002CC54_t {
     s16 unk_0;  /* N64 +0x0 */
+    s16 unk_7FE;  /* N64 +0x7FE */
 };
 
 /* arr_8002D476_t: 2 bytes native, 2 bytes N64 */
@@ -226371,8 +226372,7 @@ extern f32 arr_8002C640[128];
 extern f32 arr_8002C840[257];
 extern f32 unk_8002CC44[3];
 extern snd_rand_t snd_rand;
-extern arr_8002CC54_t arr_8002CC54[256];
-extern s16 unk_8002CE54[768];
+extern s16 snd_sin_table[1024];
 extern arr_8002D476_t arr_8002D476[5];
 extern u8 unk_8002D480;
 extern u8 unk_8002D484;
@@ -227919,9 +227919,7 @@ extern u8 unk_8004F815;
 extern s8 unk_8004F916[19];
 extern snd_engine_8004FA18_t snd_engine_8004FA18;
 extern voice_pool_t voice_pool;
-extern synth_tick_rate_t synth_tick_rate[6];
-extern u8 arr_8004FA38[1];
-extern u32 unk_8004FA40;
+extern synth_tick_rate_t synth_tick_rate[9];
 extern arr_8004FA50_t arr_8004FA50[32];
 extern s3d_t s3d;
 extern u32 unk_8004FD54;

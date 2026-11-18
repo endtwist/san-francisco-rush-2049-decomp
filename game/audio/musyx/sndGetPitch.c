@@ -10,39 +10,31 @@
  * ROM: 0x8001E50C (380 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat_bounds.h"
 
 u32 pp_sndGetPitch(u8 note, u32 encoded_value);
 
 u32 pp_sndGetPitch(u8 note, u32 encoded_value)
 {
-    {
-        u8 reference;
-        f32 factor;
-        f32 value;
-        if (encoded_value == 4294967295u)
-            {
-                encoded_value = 1073763874u;
-            }
-        reference = (u8)(encoded_value >> 24);
-        if (reference != note)
-            {
-                if (reference < note)
-                    {
-                        factor = pp_ld_f32(0x8002C640u + (u32)(note - reference) * 4u);
-                    }
-                else
-                    {
-                        factor = pp_ld_f32(0x8002C840u + (u32)(reference - note) * 4u);
-                    }
-                value = factor * (f32)(encoded_value & 16777215u);
-            }
-        else
-            {
-                value = (f32)(encoded_value & 16777215u);
-            }
-        return pp_f2i_u32((value * 4096.0f) / (f32)LD(g_synth.mixer_rate));
+    u8 reference;
+    f32 factor;
+    f32 value;
+    if (encoded_value == 4294967295u) {
+        encoded_value = 1073763874u;
     }
+    reference = (u8)(encoded_value >> 24);
+    if (reference != note) {
+        if (reference < note) {
+            factor = NAT_AT(arr_8002C640, note - reference);
+        } else {
+            factor = NAT_AT(arr_8002C840, reference - note);
+        }
+        value = factor * (f32)(encoded_value & 16777215u);
+    } else {
+        value = (f32)(encoded_value & 16777215u);
+    }
+    return pp_f2i_u32((value * 4096.0f) / (f32)synth.mixer_rate);
 }
 
 PPRet pp_thunk_sndGetPitch(const PPArg *a)

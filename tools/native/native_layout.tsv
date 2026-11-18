@@ -56,8 +56,7 @@ root	arr_8002C640		0x8002C640	0	4	128	4	be	f32				1
 root	arr_8002C840		0x8002C840	0	4	257	4	be	f32				1
 root	unk_8002CC44		0x8002CC44	0	4	3	4	be	f32				3
 root	snd_rand		0x8002CC50	0	4	1	4	be	struct	snd_rand_t			
-root	arr_8002CC54		0x8002CC54	0	2	256	2	be	struct	arr_8002CC54_t			
-root	unk_8002CE54		0x8002CE54	0	2	768	2	be	s16				748
+root	snd_sin_table		0x8002CC54	0	2	1024	2	be	s16				1000000
 root	arr_8002D476		0x8002D476	0	2	5	2	be	struct	arr_8002D476_t			
 root	unk_8002D480		0x8002D480	0	1	1	1	be	u8				2
 root	unk_8002D484		0x8002D484	0	1	1	1	be	u8				1
@@ -1604,9 +1603,7 @@ root	unk_8004F815		0x8004F815	0	1	1	1	be	u8				1
 root	unk_8004F916		0x8004F916	0	1	19	1	be	s8				418
 root	snd_engine_8004FA18		0x8004FA18	0	1	1	1	be	struct	snd_engine_8004FA18_t			
 root	voice_pool		0x8004FA19	0	2731	1	2731	be	struct	voice_pool_t			
-root	synth_tick_rate		0x8004FA20	0	4	6	4	be	struct	synth_tick_rate_t			
-root	arr_8004FA38		0x8004FA38	0	1	1	24	be	u8				1
-root	unk_8004FA40		0x8004FA40	0	4	1	4	be	u32				22
+root	synth_tick_rate		0x8004FA20	0	4	9	4	be	struct	synth_tick_rate_t			
 root	arr_8004FA50		0x8004FA50	0	24	32	24	be	struct	arr_8004FA50_t			
 root	s3d		0x8004FD50	0	1761	1	1761	be	struct	s3d_t			
 root	unk_8004FD54		0x8004FD54	0	4	1	4	be	u32				2
@@ -15967,6 +15964,7 @@ member	snd_engine_t	initialized	0x0	0	1	1	1	be	u8			N4b.tsv	35
 member	snd_engine_8004FA18_t	voice_count	0x0	0	1	1	1	be	u8			N4b.tsv	24
 member	snd_rand_t	seed	0x0	0	4	1	4	be	u32			N4b.tsv	3
 member	arr_8002CC54_t	unk_0	0x0	0	2	1	2	be	s16				2
+member	arr_8002CC54_t	unk_7FE	0x7FE	2	2	1	2	be	s16				2
 member	arr_8002D476_t	unk_0	0x0	0	2	1	2	be	u16				6
 member	arr_8002E580_t	unk_0	0x0	0	4	1	4	be	s32				4
 member	gfx_t	dl_buffer	0x0	0	4	1	4	be	u32			N3.tsv	10

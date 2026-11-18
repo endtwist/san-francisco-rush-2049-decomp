@@ -132,3 +132,9 @@ struct TimeDigitRow 8
 root time_digits 0x801439D8 TimeDigitRow 4
 # merge of the c2 lanes: the catch-up mode byte (game/ai/set_catchup.c reads 0x80150F14); the table unlock_tires ends at 0x80150F13
 global unk_80150F14 0x80150F14 s8
+
+# ---- round 1, batch B2 (game/audio/musyx): counts the code indexes up to
+#   synth_tick_rate: nine tempo slots (index 8 is the global one, synthSetBpm maps 255 to it)
+count synth_tick_rate 9
+#   the sine table of sndSin: 1024 s16 from 0x8002CC54 (the state map has it as two blocks, arr_8002CC54 and unk_8002CE54)
+array snd_sin_table 0x8002CC54 s16 1024
