@@ -8,49 +8,43 @@
  * returns -xden / xnum. A remainder below the constant at 0x80123BA8 uses xden = 1.
  *
  * ROM: 0x800A557C (456 bytes)
+ * Native: the frame words of the original (the two modff out-parameters and a scratch float) are locals; modff is called directly by its native signature (diffcheck replays the recorded modff calls through tools/native/targeted/b9_modff_replay.c, linked with --extra); the constants are the model's unk_80123B98 .. unk_80123BC4 floats.
  */
 #include "pp_rt.h"
-#include "rom_calls.h"
+#include "native/types.h"
+#include "native/nat.h"
 
 f32 pp_tanf(f32 x);
+f32 pp_modff(f32 input, f32 *ip);   /* libm modff (game/runtime/shims/gen/modff.c) */
 
-/* tanf @ 0x800A557C */
+/* tan(x) by the rational approximation: reduces x by multiples of pi/2 (constants unk_80123B98 .. unk_80123BC4), returns 0 beyond the range limit, and the quotient is inverted and negated for odd multiples. */
 f32 pp_tanf(f32 x)
 {
-    PP_FRAME(_fp, 8);
-    {
-        f32 xnum;
-        f32 y;
-        f32 f;
-        f32 xden;
-        if (fabsf(x) > pp_ld_f32(0x80123B98u))
-            {
-                return 0.0f;
-            }
-        y = rom_modff(x * pp_ld_f32(0x80123B9Cu), _fp + 4);
-        if (fabsf(y) >= 0.5f)
-            {
-                pp_st_f32(_fp + 4, pp_ld_f32(_fp + 4) + (x < 0.0f ? -1.0f : 1.0f));
-            }
-        f = rom_modff(x, _fp + 0);
-        xnum = ((pp_ld_f32(_fp + 0) - pp_ld_f32(_fp + 4) * pp_ld_f32(0x80123BA0u)) + f) - pp_ld_f32(_fp + 4) * pp_ld_f32(0x80123BA4u);
-        f = xnum;
-        if (fabsf(xnum) < pp_ld_f32(0x80123BA8u))
-            {
-                xden = 1.0f;
-            }
-        else
-            {
-                pp_st_f32(_fp + 0, f * f);
-                xnum = (((pp_ld_f32(0x80123BACu) * pp_ld_f32(_fp + 0) + pp_ld_f32(0x80123BB0u)) * pp_ld_f32(_fp + 0) + pp_ld_f32(0x80123BB4u)) * pp_ld_f32(_fp + 0)) * f + f;
-                xden = (((pp_ld_f32(0x80123BB8u) * pp_ld_f32(_fp + 0) + pp_ld_f32(0x80123BBCu)) * pp_ld_f32(_fp + 0) + pp_ld_f32(0x80123BC0u)) * pp_ld_f32(_fp + 0) + pp_ld_f32(0x80123BC4u)) * pp_ld_f32(_fp + 0) + 1.0f;
-            }
-        if (pp_f2i_s32(pp_ld_f32(_fp + 4)) & 1)
-            {
-                return xden / -xnum;
-            }
-        return xnum / xden;
+    f32 xnum;
+    f32 y;
+    f32 f;
+    f32 xden;
+    f32 quadrant;        /* integer part of x * 2/pi after rounding to nearest */
+    f32 whole;           /* integer part of x */
+    f32 g;
+    if (fabsf(x) > unk_80123B98)
+        return 0.0f;
+    y = pp_modff(x * unk_80123B9C, &quadrant);
+    if (fabsf(y) >= 0.5f)
+        quadrant = quadrant + (x < 0.0f ? -1.0f : 1.0f);
+    f = pp_modff(x, &whole);
+    xnum = ((whole - quadrant * unk_80123BA0) + f) - quadrant * unk_80123BA4;
+    f = xnum;
+    if (fabsf(xnum) < unk_80123BA8) {
+        xden = 1.0f;
+    } else {
+        g = f * f;
+        xnum = (((unk_80123BAC * g + unk_80123BB0) * g + unk_80123BB4) * g) * f + f;
+        xden = (((unk_80123BB8 * g + unk_80123BBC) * g + unk_80123BC0) * g + unk_80123BC4) * g + 1.0f;
     }
+    if (pp_f2i_s32(quadrant) & 1)
+        return xden / -xnum;
+    return xnum / xden;
 }
 
 PPRet pp_thunk_tanf(const PPArg *a)

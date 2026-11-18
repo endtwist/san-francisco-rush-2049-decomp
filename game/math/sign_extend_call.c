@@ -6,18 +6,19 @@
  * extension.
  *
  * ROM: 0x8008E398 (40 bytes)
+ * Native: no state of its own: the four words go to scene_node_create (a registry call) unchanged apart from the index's sign extension; `value` and `data` stay address values until that callee is converted.
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);
 
-/* sign_extend_call @ 0x8008E398 */
+/* Calls scene_node_create(value, data, index, flags) with the index sign-extended from 16 bits and returns its result. */
 s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags)
 {
-    {
-        return scene_node_create(value, data, (s16)index, flags);
-    }
+    return scene_node_create(value, data, (s16)index, flags);
 }
 
 PPRet pp_thunk_sign_extend_call(const PPArg *a)
