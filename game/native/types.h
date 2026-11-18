@@ -8588,7 +8588,7 @@ struct rear_view_blend_t {
     f32 blend;  /* N64 +0x0 */
 };
 
-/* track_801527A4_t: 116 bytes native, 17819 bytes N64 */
+/* track_801527A4_t: 112 bytes native, 17819 bytes N64 */
 struct track_801527A4_t {
     u16 vertex_count;  /* N64 +0x0 */
     s16 sched_row;  /* N64 +0x1764 */
@@ -8624,7 +8624,6 @@ struct track_801527A4_t {
     f32 unk_4_41B8;  /* N64 +0x41B8 */
     u32 flags_a;  /* N64 +0x41D8 */
     s8 unk_0_41F0;  /* N64 +0x41F0 */
-    s32 unk_0_41F4;  /* N64 +0x41F4 */
     s8 unk_0_4594;  /* N64 +0x4594 */
     s8 loaded;  /* N64 +0x4595 */
     s8 unk_4_4598;  /* N64 +0x4598 */
@@ -26488,7 +26487,7 @@ extern u32 any_edge;
 extern s16 unk_80156950;
 extern p1_cur_t p1_cur[1];
 extern s32 unk_8015698C;
-extern u32 flags_b;
+extern u32 unk_80156998[4];
 extern s32 gObjectMaxCount;
 extern s32 unk_801569AC;
 extern s16 unk_801569B0;
@@ -36280,6 +36279,6 @@ extern f32 unk_807E0248;
 extern f32 unk_807E0274;
 
 /* The touched bytes no member covers (untyped runs, tools/native/native_raw.tsv): one store, the runs are slices of it. */
-extern u8 nat_raw_store[1382342];
+extern u8 nat_raw_store[1382334];
 
 #endif

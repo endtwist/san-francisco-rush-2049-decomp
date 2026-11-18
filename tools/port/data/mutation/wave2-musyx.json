@@ -2451,25 +2451,23 @@
 "src_sha": "bae21121846226a82c0ccd42d6074b1854372cf4c70d671d477f9ab11e1fa01a"
 },
 "results_sort": {
-"code_lines": 124,
-"equivalent": 3,
-"executed_lines": 124,
-"killed": 4,
+"cases": 66,
+"cases_left_out": 6,
+"code_lines": 17,
+"equivalent": 0,
+"executed_lines": 17,
+"killed": 3,
 "log": [
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 47: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 97: killed",
-"' + ' -> ' - ' line 67: killed",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 36: EQUIVALENT (identical object)",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 70: EQUIVALENT (identical object)",
-"' < ' -> ' <= ' line 45: killed",
-"' < ' -> ' <= ' line 63: SURVIVED",
-"' + ' -> ' - ' line 82: killed"
+"' < ' -> ' <= ' line 71: killed",
+"' == ' -> ' != ' line 77: killed",
+"' == ' -> ' != ' line 74: killed"
 ],
-"mutants": 5,
-"sites_executed": 241,
-"sites_total": 241,
+"mutants": 3,
+"sites_executed": 3,
+"sites_total": 3,
 "src": "game/frontend/results_sort.c",
-"src_sha": "4c30cb671bf53903f8c4cf4de06573dc51490a29c57d83a8b538e615c1e7ddfb"
+"src_sha": "a1a42823f85c70f5a3dae61b4b727b585031edd7c8a9f8513b567fb6de483bac",
+"via": "native-diffcheck"
 },
 "rgba5551_lerp": {
 "code_lines": 17,
