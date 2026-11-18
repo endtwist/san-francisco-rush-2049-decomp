@@ -1,0 +1,27 @@
+## Facts from the recorder tables
+
+**Memory map used to classify addresses** (section kinds and addresses from the resource manifest, which lists the link layout): boot code 0x80000400..0x8002AF80, boot `.data` 0x8002AF80..0x8002E8E0, boot `.bss` 0x8002E8E0..0x80086A50, game code 0x80086A50..0x8010FD80, game `.data` 0x8010FD80..0x801249F0, game `.bss` 0x801249F0..0x8017A640 (zeroed by `main` after the code image is inflated), heap above that, front-end overlay 0x8038A400..0x803BB380 (its `.bss` 0x803B9A50 is zeroed by the overlay loader).
+
+**Heap allocations touched by this slice.** The 7,089 recorded sites of the slice touched 45 distinct heap allocations (allocating port and size). Of the 16,654 recorded (site, address) pairs placed inside an allocation, none lies outside it: no access below the block start and none at or past its end (16 addresses are kept per site, so this is a sample, not a proof). Largest by accesses (allocating port 0x80097798 unless noted):
+
+| Size (bytes) | Accesses | Files in this slice | Highest recorded extent | Content |
+|---|---|---|---|---|
+| 93,312 | 30.4 M | 6 | 59,676 | texture / model part records |
+| 351,456 | 30.0 M | 18 | 350,549 | track block (polygons, vertices, grid) |
+| 19,072 | 9.5 M | 13 | 17,436 | collision / wheel data |
+| 285,280 (via 0x800C937C) | 4.8 M | 5 | 258,832 | model and display-list data |
+| 1,194,272 | 2.2 M | 10 | 1,194,176 | scene / track object block |
+| 30,656 | 1.1 M | 15 | 30,625 | road graph and AI paths |
+
+28 of the 8,436 recorded heap addresses belong to different allocations in different sessions, so numeric heap addresses are not stable across sessions.
+
+**Reads no traced store wrote** (any function, 22 sessions; 92 ROM functions of the slice have at least one): game `.data` 3,687 (function, address) pairs, heap 817, boot `.data` 25, game `.bss` 5 pairs over 4 addresses. The `.bss` ones are listed in finding 10. The `.data` ones are float tables, curves, type tables and defaults (rows `prior-unwritten`, risk L). The heap ones are loaded display lists, text and track data (text strings 0x8019E185..0x8019F36A read by `text_draw_wrapped` and `text_wrap_line_count`; display-list bytes read by `dl_relocate` and `scene_walk`). The recorder has no event order, so reads that happen before the first write of a later-written address are not detected.
+
+**Out-of-array reads seen** (finding 3): `scene_node_free` 57 reads of 0x8012E6D0 in 17 sessions; `poly_record_free` 75 reads of 0x8015B210 in 18 sessions. A scan of the 14 curated arrays with a declared count (`arrays.tsv`) for accesses within 64 bytes outside the array found only adjacent globals and the `Car`-array over-extension of finding 5.
+
+**Car array extent.** `arrays.tsv`: 8 cars. `array_real_counts.tsv`: real count 6, last touched element 15. Physics: `CARS_END = 0x8014D280` = 0x8014A250 + 6 * 0x808. 344 of 1,645 `array:Car` sites have a recorded base at or above 0x8014D280.
+
+**Stack.** 89 `PP_FRAME` frames in 76 files (two `PP_FRAME_ROM`: `pa_face_contact` 608 bytes, `rdl_hud` 0xB8 bytes). The 24-byte frame is the most common (18 frames).
+
+**Field-width overlaps** (`record_layouts_sites`, sites in the slice): 45 pairs of accesses at overlapping offsets of one record type with different width or kind (19 same offset with different widths, 19 overlapping fields, 7 same position with different kind). Most are merged pointer types (`Car+*`, `ghost+*`, `track+*`, `hud_options+*`, `CarData+*`) where one pointer variable walks different record kinds; they are listed as `pun-width` rows with risk L and the note "merged pointer type".
+
