@@ -10,82 +10,40 @@
  * ROM: 0x80020A04 (932 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "musyx_native.h"
+#include "rom_calls.h"
 
 u16 pp_inpGetMidiCtrl(u8 controller, u8 channel, u8 set);
 
+/* the 134 controller bytes of a channel: set s channel c is channel s * 16 + c of the table, the default set (255) follows the 8 sets */
+static u8 *mx_midi_ctrl(u8 channel, u8 set)
+{
+    s32 index = set != 255 ? set * 16 + channel : 128 + channel;
+    MX_CHECK(index, midi_ctrl_channels);
+    return midi_ctrl_channels[index].ctrl;
+}
+
 u16 pp_inpGetMidiCtrl(u8 controller, u8 channel, u8 set)
 {
-    {
-        u32 pair;
-        if (set != 255)
-            {
-                if (controller < 64)
-                    {
-                        pair = 0x80050D00u + set * 2144u + channel * 134u + (u32)(controller & 31) * 1u;
-                        return (u16)((pp_ld_u8(pair + 0 * 1u) << 7) | pp_ld_u8(pair + 32 * 1u));
-                    }
-                else
-                    if (controller == 128 || controller == 129)
-                        {
-                            pair = 0x80050D00u + set * 2144u + channel * 134u + (u32)(controller & 254) * 1u;
-                            return (u16)((pp_ld_u8(pair + 0 * 1u) << 7) | pp_ld_u8(pair + 1 * 1u));
-                        }
-                    else
-                        if (controller == 132 || controller == 133)
-                            {
-                                pair = 0x80050D00u + set * 2144u + channel * 134u + (u32)(controller & 254) * 1u;
-                                return (u16)((pp_ld_u8(pair + 0 * 1u) << 7) | pp_ld_u8(pair + 1 * 1u));
-                            }
-                        else
-                            if (controller < 70)
-                                {
-                                    return (u16)(pp_ld_u8(0x80050D00u + set * 2144u + channel * 134u + controller * 1u) < 64 ? 0 : 16383);
-                                }
-                            else
-                                if (controller >= 96 && controller <= 101)
-                                    {
-                                        return 0;
-                                    }
-                                else
-                                    {
-                                        return (u16)(pp_ld_u8(0x80050D00u + set * 2144u + channel * 134u + controller * 1u) << 7);
-                                    }
-            }
-        else
-            {
-                if (controller < 64)
-                    {
-                        pair = 0x80055000u + channel * 134u + (u32)(controller & 31) * 1u;
-                        return (u16)((pp_ld_u8(pair + 0 * 1u) << 7) | pp_ld_u8(pair + 32 * 1u));
-                    }
-                else
-                    if (controller == 128 || controller == 129)
-                        {
-                            pair = 0x80055000u + channel * 134u + (u32)(controller & 254) * 1u;
-                            return (u16)((pp_ld_u8(pair + 0 * 1u) << 7) | pp_ld_u8(pair + 1 * 1u));
-                        }
-                    else
-                        if (controller == 132 || controller == 133)
-                            {
-                                pair = 0x80055000u + channel * 134u + (u32)(controller & 254) * 1u;
-                                return (u16)((pp_ld_u8(pair + 0 * 1u) << 7) | pp_ld_u8(pair + 1 * 1u));
-                            }
-                        else
-                            if (controller < 70)
-                                {
-                                    return (u16)(pp_ld_u8(0x80055000u + channel * 134u + controller * 1u) < 64 ? 0 : 16383);
-                                }
-                            else
-                                if (controller >= 96 && controller <= 101)
-                                    {
-                                        return 0;
-                                    }
-                                else
-                                    {
-                                        return (u16)(pp_ld_u8(0x80055000u + channel * 134u + controller * 1u) << 7);
-                                    }
-            }
+    const u8 *ctrl = mx_midi_ctrl(channel, set);
+    const u8 *pair;
+    assert(controller < 134);
+    if (controller < 64) {
+        pair = ctrl + (controller & 31);
+        return (u16)((pair[0] << 7) | pair[32]);
+    } else if (controller == 128 || controller == 129) {
+        pair = ctrl + (controller & 254);
+        return (u16)((pair[0] << 7) | pair[1]);
+    } else if (controller == 132 || controller == 133) {
+        pair = ctrl + (controller & 254);
+        return (u16)((pair[0] << 7) | pair[1]);
+    } else if (controller < 70) {
+        return (u16)(ctrl[controller] < 64 ? 0 : 16383);
+    } else if (controller >= 96 && controller <= 101) {
+        return 0;
     }
+    return (u16)(ctrl[controller] << 7);
 }
 
 PPRet pp_thunk_inpGetMidiCtrl(const PPArg *a)

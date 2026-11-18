@@ -9,37 +9,32 @@
  * ROM: 0x80015F28 (308 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "musyx_native.h"
 #include "rom_calls.h"
-#include "records.h"
 
 s32 pp_dataRemoveCurve(u16 id);
 
 s32 pp_dataRemoveCurve(u16 id)
 {
-    {
-        s32 i;
-        s32 j;
-        hwDisableIrq();
-        for (i = 0; i < LD(data_registry.curve_count) && id != LD(arr_80038610, i, id); i++)
-            {
+    s32 i;
+    s32 j;
+    assert(data_registry_800385A0.curve_count >= 0 && data_registry_800385A0.curve_count <= MX_COUNT(curve_table));
+    hwDisableIrq();
+    for (i = 0; i < data_registry_800385A0.curve_count && id != curve_table[i].id; i++) {}
+    if (i != data_registry_800385A0.curve_count) {
+        curve_table[i].references = (u16)(curve_table[i].references - 1);
+        if (curve_table[i].references == 0) {
+            for (j = i + 1; j < data_registry_800385A0.curve_count; j++) {
+                curve_table[j - 1] = curve_table[j];
             }
-        if (i != LD(data_registry.curve_count))
-            {
-                if (({ u32 _t1 = 0x80038610u + (u32)i * 8u + 6 /*.references*/; u16 _o = LDR(data_registry_118, _t1, references); u16 _n = (u16)(_o - 1); STR(data_registry_118, _t1, references, _n); _n; }) == 0)
-                    {
-                        for (j = i + 1; j < LD(data_registry.curve_count); j++)
-                            {
-                                pp_copy(0x80038610u + (u32)(j - 1) * 8u, 0x80038610u + (u32)j * 8u, 8u);
-                            }
-                        ST(data_registry.curve_count, LD(data_registry.curve_count) - 1);
-                        hwEnableIrq();
-                        return 1;
-                    }
-            }
-        hwEnableIrq();
-        return 0;
+            data_registry_800385A0.curve_count = data_registry_800385A0.curve_count - 1;
+            hwEnableIrq();
+            return 1;
+        }
     }
+    hwEnableIrq();
+    return 0;
 }
 
 PPRet pp_thunk_dataRemoveCurve(const PPArg *a)

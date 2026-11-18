@@ -9,23 +9,20 @@
  * ROM: 0x80017644 (220 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "musyx_native.h"
 
 u32 pp_seqGetPrivateId(u32 identifier);
 
 u32 pp_seqGetPrivateId(u32 identifier)
 {
-    {
-        s32 i;
-        for (i = 0; i < 8; ++i)
-            {
-                if (LD(arr_80043EB8, i, inactiveFC1) == 0 && LD(arr_80043EB8, i, identifier) == (identifier & 2147483647u))
-                    {
-                        return (identifier & 2147483648u) | (u32)i;
-                    }
-            }
-        return 4294967295u;
+    s32 i;
+    for (i = 0; i < MX_COUNT(arr_80043EB8); ++i) {
+        if (arr_80043EB8[i].inactiveFC1 == 0 && arr_80043EB8[i].identifier == (identifier & 2147483647u)) {
+            return (identifier & 2147483648u) | (u32)i;
+        }
     }
+    return 4294967295u;
 }
 
 PPRet pp_thunk_seqGetPrivateId(const PPArg *a)

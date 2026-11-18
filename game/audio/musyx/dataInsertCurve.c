@@ -11,65 +11,50 @@
  * ROM: 0x80015D68 (448 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "musyx_native.h"
 #include "rom_calls.h"
-#include "records.h"
 
 s32 pp_dataInsertCurve(u16 id, u32 payload);
 
 s32 pp_dataInsertCurve(u16 id, u32 payload)
 {
-    {
-        s32 i;
-        s32 j;
-        u32 entry;
-        hwDisableIrq();
-        for (i = 0; i < LD(data_registry.curve_count) && LD(arr_80038610, i, id) < id; ++i)
-            {
-            }
-        if (i < LD(data_registry.curve_count))
-            {
-                entry = 0x80038610u + (u32)i * 8u;
-                if (LDR(data_registry_112, entry, id) != id)
-                    {
-                        if (LD(data_registry.curve_count) < 2048)
-                            {
-                                for (j = LD(data_registry.curve_count) - 1; j >= i; --j)
-                                    {
-                                        pp_copy(0x80038610u + (u32)(j + 1) * 8u, 0x80038610u + (u32)j * 8u, 8u);
-                                    }
-                                ST(data_registry.curve_count, LD(data_registry.curve_count) + 1);
-                            }
-                        else
-                            {
-                                hwEnableIrq();
-                                return 0;
-                            }
-                    }
-                else
-                    {
-                        hwEnableIrq();
-                        STR(data_registry_112, entry, references, (u16)(LDR(data_registry_112, entry, references) + 1));
-                        return 0;
-                    }
-            }
-        else
-            if (LD(data_registry.curve_count) < 2048)
-                {
-                    entry = 0x80038610u + (u32)i * 8u;
-                    ST(data_registry.curve_count, LD(data_registry.curve_count) + 1);
+    s32 i;
+    s32 j;
+    CurveEntry *entry;
+    assert(data_registry_800385A0.curve_count >= 0 && data_registry_800385A0.curve_count <= MX_COUNT(curve_table));
+    hwDisableIrq();
+    for (i = 0; i < data_registry_800385A0.curve_count && curve_table[i].id < id; ++i) {}
+    if (i < data_registry_800385A0.curve_count) {
+        entry = &curve_table[i];
+        if (entry->id != id) {
+            if (data_registry_800385A0.curve_count < 2048) {
+                for (j = data_registry_800385A0.curve_count - 1; j >= i; --j) {
+                    curve_table[j + 1] = curve_table[j];
                 }
-            else
-                {
-                    hwEnableIrq();
-                    return 0;
-                }
-        STR(data_registry_112, entry, payload, payload);
-        STR(data_registry_112, entry, id, id);
-        STR(data_registry_112, entry, references, 1);
+                data_registry_800385A0.curve_count = data_registry_800385A0.curve_count + 1;
+            } else {
+                hwEnableIrq();
+                return 0;
+            }
+        } else {
+            hwEnableIrq();
+            entry->references = (u16)(entry->references + 1);
+            return 0;
+        }
+    } else if (data_registry_800385A0.curve_count < 2048) {
+        MX_CHECK(i, curve_table);
+        entry = &curve_table[i];
+        data_registry_800385A0.curve_count = data_registry_800385A0.curve_count + 1;
+    } else {
         hwEnableIrq();
-        return 1;
+        return 0;
     }
+    entry->payload = payload;
+    entry->id = id;
+    entry->references = 1;
+    hwEnableIrq();
+    return 1;
 }
 
 PPRet pp_thunk_dataInsertCurve(const PPArg *a)

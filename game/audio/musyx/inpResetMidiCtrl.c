@@ -10,41 +10,39 @@
  * ROM: 0x80020820 (484 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "musyx_native.h"
 #include "rom_calls.h"
 
 void pp_inpResetMidiCtrl(u8 channel, u8 set);
 
+/* the 134 controller bytes of a channel: set s channel c is channel s * 16 + c of the table, the default set (255) follows the 8 sets */
+static u8 *mx_midi_ctrl(u8 channel, u8 set)
+{
+    s32 index = set != 255 ? set * 16 + channel : 128 + channel;
+    MX_CHECK(index, midi_ctrl_channels);
+    return midi_ctrl_channels[index].ctrl;
+}
+
 void pp_inpResetMidiCtrl(u8 channel, u8 set)
 {
-    {
-        u32 i;
-        if (set != 255)
-            {
-                for (i = 0; i < 134; i++)
-                    {
-                        pp_st_u8(0x80050D00u + set * 2144u + channel * 134u + i * 1u, 0);
-                    }
-            }
-        else
-            {
-                for (i = 0; i < 134; i++)
-                    {
-                        pp_st_u8(0x80055000u + channel * 134u + i * 1u, 0);
-                    }
-            }
-        inpSetMidiCtrl(7, channel, set, 127);
-        inpSetMidiCtrl(10, channel, set, 64);
-        inpSetMidiCtrl(128, channel, set, 64);
-        inpSetMidiCtrl(129, channel, set, 0);
-        inpSetMidiCtrl(64, channel, set, 0);
-        inpSetMidiCtrl(65, channel, set, 0);
-        inpSetMidiCtrl(91, channel, set, 0);
-        inpSetMidiCtrl(131, channel, set, 0);
-        inpSetMidiCtrl(132, channel, set, 64);
-        inpSetMidiCtrl(133, channel, set, 0);
-        inpSetMidiLastNote(channel, set, 255);
-        synth_porta_flag_set(channel, set, 0);
+    u8 *ctrl = mx_midi_ctrl(channel, set);
+    u32 i;
+    for (i = 0; i < 134; i++) {
+        ctrl[i] = 0;
     }
+    inpSetMidiCtrl(7, channel, set, 127);
+    inpSetMidiCtrl(10, channel, set, 64);
+    inpSetMidiCtrl(128, channel, set, 64);
+    inpSetMidiCtrl(129, channel, set, 0);
+    inpSetMidiCtrl(64, channel, set, 0);
+    inpSetMidiCtrl(65, channel, set, 0);
+    inpSetMidiCtrl(91, channel, set, 0);
+    inpSetMidiCtrl(131, channel, set, 0);
+    inpSetMidiCtrl(132, channel, set, 64);
+    inpSetMidiCtrl(133, channel, set, 0);
+    inpSetMidiLastNote(channel, set, 255);
+    synth_porta_flag_set(channel, set, 0);
 }
 
 PPRet pp_thunk_inpResetMidiCtrl(const PPArg *a)

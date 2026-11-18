@@ -9,36 +9,32 @@
  * ROM: 0x800158D8 (308 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "musyx_native.h"
 #include "rom_calls.h"
 
 s32 pp_dataRemoveKeymap(u16 id);
 
 s32 pp_dataRemoveKeymap(u16 id)
 {
-    {
-        s32 i;
-        s32 j;
-        hwDisableIrq();
-        for (i = 0; i < LD(data_registry.keymap_count) && id != LD(arr_8003C618, i, id); i++)
-            {
+    s32 i;
+    s32 j;
+    assert(data_registry.keymap_count >= 0 && data_registry.keymap_count <= MX_COUNT(arr_8003C618));
+    hwDisableIrq();
+    for (i = 0; i < data_registry.keymap_count && id != arr_8003C618[i].id; i++) {}
+    if (i != data_registry.keymap_count) {
+        arr_8003C618[i].references = (u16)(arr_8003C618[i].references - 1);
+        if (arr_8003C618[i].references == 0) {
+            for (j = i + 1; j < data_registry.keymap_count; j++) {
+                arr_8003C618[j - 1] = arr_8003C618[j];
             }
-        if (i != LD(data_registry.keymap_count))
-            {
-                if (({ u32 _t1 = 0x8003C618u + (u32)i * 8u + 6 /*.references*/; u16 _o = pp_ld_u16(_t1); u16 _n = (u16)(_o - 1); pp_st_u16(_t1, _n); _n; }) == 0)
-                    {
-                        for (j = i + 1; j < LD(data_registry.keymap_count); j++)
-                            {
-                                pp_copy(0x8003C618u + (u32)(j - 1) * 8u, 0x8003C618u + (u32)j * 8u, 8u);
-                            }
-                        ST(data_registry.keymap_count, LD(data_registry.keymap_count) - 1);
-                        hwEnableIrq();
-                        return 1;
-                    }
-            }
-        hwEnableIrq();
-        return 0;
+            data_registry.keymap_count = data_registry.keymap_count - 1;
+            hwEnableIrq();
+            return 1;
+        }
     }
+    hwEnableIrq();
+    return 0;
 }
 
 PPRet pp_thunk_dataRemoveKeymap(const PPArg *a)

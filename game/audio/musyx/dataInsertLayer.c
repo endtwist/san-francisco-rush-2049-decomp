@@ -12,65 +12,51 @@
  * ROM: 0x80015A0C (512 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "musyx_native.h"
 #include "rom_calls.h"
 
 s32 pp_dataInsertLayer(u16 id, u32 payload, u16 parameter);
 
 s32 pp_dataInsertLayer(u16 id, u32 payload, u16 parameter)
 {
-    {
-        s32 i;
-        s32 j;
-        u32 entry;
-        hwDisableIrq();
-        for (i = 0; i < LD(data_registry.layer_count) && LD(arr_8003CE20, i, id) < id; ++i)
-            {
-            }
-        if (i < LD(data_registry.layer_count))
-            {
-                entry = 0x8003CE20u + (u32)i * 12u;
-                if (pp_ld_u16(entry + 4 /*ResourceEntry.id*/) != id)
-                    {
-                        if (LD(data_registry.layer_count) < 256)
-                            {
-                                for (j = LD(data_registry.layer_count) - 1; j >= i; --j)
-                                    {
-                                        pp_copy(0x8003CE20u + (u32)(j + 1) * 12u, 0x8003CE20u + (u32)j * 12u, 12u);
-                                    }
-                                ST(data_registry.layer_count, LD(data_registry.layer_count) + 1);
-                            }
-                        else
-                            {
-                                hwEnableIrq();
-                                return 0;
-                            }
-                    }
-                else
-                    {
-                        pp_st_u16(entry + 8 /*ResourceEntry.references*/, (u16)(pp_ld_u16(entry + 8 /*ResourceEntry.references*/) + 1));
-                        hwEnableIrq();
-                        return 0;
-                    }
-            }
-        else
-            if (LD(data_registry.layer_count) < 256)
-                {
-                    entry = 0x8003CE20u + (u32)i * 12u;
-                    ST(data_registry.layer_count, LD(data_registry.layer_count) + 1);
+    s32 i;
+    s32 j;
+    arr_8003CE20_t *entry;
+    assert(data_registry.layer_count >= 0 && data_registry.layer_count <= MX_COUNT(arr_8003CE20));
+    hwDisableIrq();
+    for (i = 0; i < data_registry.layer_count && arr_8003CE20[i].id < id; ++i) {}
+    if (i < data_registry.layer_count) {
+        entry = &arr_8003CE20[i];
+        if (entry->id != id) {
+            if (data_registry.layer_count < 256) {
+                for (j = data_registry.layer_count - 1; j >= i; --j) {
+                    arr_8003CE20[j + 1] = arr_8003CE20[j];
                 }
-            else
-                {
-                    hwEnableIrq();
-                    return 0;
-                }
-        pp_st_u32(entry + 0 /*ResourceEntry.payload*/, payload);
-        pp_st_u16(entry + 4 /*ResourceEntry.id*/, id);
-        pp_st_u16(entry + 6 /*ResourceEntry.parameter*/, parameter);
-        pp_st_u16(entry + 8 /*ResourceEntry.references*/, 1);
+                data_registry.layer_count = data_registry.layer_count + 1;
+            } else {
+                hwEnableIrq();
+                return 0;
+            }
+        } else {
+            entry->references = (u16)(entry->references + 1);
+            hwEnableIrq();
+            return 0;
+        }
+    } else if (data_registry.layer_count < 256) {
+        MX_CHECK(i, arr_8003CE20);
+        entry = &arr_8003CE20[i];
+        data_registry.layer_count = data_registry.layer_count + 1;
+    } else {
         hwEnableIrq();
-        return 1;
+        return 0;
     }
+    entry->payload = payload;
+    entry->id = id;
+    entry->parameter = parameter;
+    entry->references = 1;
+    hwEnableIrq();
+    return 1;
 }
 
 PPRet pp_thunk_dataInsertLayer(const PPArg *a)

@@ -9,33 +9,33 @@
  * ROM: 0x80016C20 (192 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "musyx_native.h"
 #include "rom_calls.h"
 
 u32 pp_dataGetMacro(u16 key);
 
 u32 pp_dataGetMacro(u16 key)
 {
-    {
-        s32 group;
-        s32 first;
-        s32 count;
-        group = key >> 6;
-        count = LD(arr_8003DA28, group, count);
-        pp_st_s32(0x80042634u, group);
-        if (count != 0)
-            {
-                first = LD(arr_8003DA28, group, first);
-                pp_st_u16(0x8004263Cu, key);
-                pp_st_s32(0x80042630u, first);
-                pp_st_u32(0x80042640u, sndBSearch(0x80042638u, 0x8003E228u + (u32)first * 8u, count, 8, 0x80016BF8u));
-                if (LD(data_lookup.macro_result) != 0)
-                    {
-                        return pp_ld_u32(LD(data_lookup.macro_result) + 0 /*LookupEntry.value*/);
-                    }
-            }
-        return 0;
+    s32 group;
+    s32 first;
+    s32 count;
+    group = key >> 6;
+    MX_CHECK(group, macro_ranges);
+    count = macro_ranges[group].count;
+    unk_80042634 = group;
+    if (count != 0) {
+        first = macro_ranges[group].first;
+        unk_80042638.key = key;
+        unk_80042630 = first;
+        MX_CHECK(first, arr_8003E228);
+        /* the key record starts 4 bytes before its only member */
+        data_lookup.macro_result = sndBSearch(MX_ADDR(&unk_80042638) - 4u, MX_ADDR(&arr_8003E228[first]), count, 8, 0x80016BF8u);
+        if (data_lookup.macro_result != 0) {
+            return MX_PTR(arr_8003E228_t, data_lookup.macro_result)->payload;
+        }
     }
+    return 0;
 }
 
 PPRet pp_thunk_dataGetMacro(const PPArg *a)
