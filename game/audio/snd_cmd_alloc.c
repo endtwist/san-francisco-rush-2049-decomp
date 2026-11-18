@@ -10,6 +10,7 @@
  * ROM: 0x80091B00 (168 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 u32 pp_snd_cmd_alloc(void);
 
@@ -22,7 +23,7 @@ u32 pp_snd_cmd_alloc(void)
                 if (pp_ld_s8(0x80142DD8u + (u32)i * 24u + 3 /*Slot18.f3*/) == 0)
                     {
                         pp_st_s8(0x80142DD8u + (u32)i * 24u + 3 /*Slot18.f3*/, 1);
-                        pp_st_s16(0x80142DD8u + (u32)i * 24u + 0 /*Slot18.f0*/, -1);
+                        ST(arr_80142DD8, i, id, -1);
                         return 0x80142DD8u + (u32)i * 24u;
                     }
             }

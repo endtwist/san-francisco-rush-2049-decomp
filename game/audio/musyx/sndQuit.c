@@ -7,6 +7,7 @@
  * ROM: 0x800109C0 (64 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_sndQuit(void);
@@ -14,11 +15,11 @@ void pp_sndQuit(void);
 void pp_sndQuit(void)
 {
     {
-        if (pp_ld_u8(0x8002C630u) != 0)
+        if (LD(snd_engine.initialized) != 0)
             {
                 hwExit();
                 s3dExit();
-                pp_st_u8(0x8002C630u, 0);
+                ST(snd_engine.initialized, 0);
             }
     }
 }

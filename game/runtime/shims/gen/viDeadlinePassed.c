@@ -7,6 +7,7 @@
  * ROM: 0x800015BC  viDeadlinePassed
  */
 #include "pp_rt.h"
+#include "state.h"
 
 s32 pp_viDeadlinePassed(void);
 
@@ -14,7 +15,7 @@ s32 pp_viDeadlinePassed(void);
 s32 pp_viDeadlinePassed(void)
 {
     {
-        return pp_ld_s32(0x8002EB9Cu) - pp_ld_s32(0x8002EB64u) < 1;
+        return LD(g_gViAccumTime) - LD(g_tick) < 1;
     }
 }
 

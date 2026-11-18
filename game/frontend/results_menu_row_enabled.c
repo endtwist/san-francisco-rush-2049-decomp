@@ -6,6 +6,7 @@
  * ROM: 0x800F84B0 (204 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 s32 pp_results_menu_row_enabled(s32 arg0);
 
@@ -13,7 +14,7 @@ s32 pp_results_menu_row_enabled(s32 arg0)
 {
     {
         s32 result = 1;
-        if (pp_ld_s32(0x8014A110u) == 3)
+        if (LD(g_game_mode) == 3)
             {
                 if (arg0 == 1 || arg0 == 2 || arg0 == 3 || arg0 == 4)
                     {
@@ -25,7 +26,7 @@ s32 pp_results_menu_row_enabled(s32 arg0)
                     }
             }
         else
-            if (pp_ld_s32(0x8014A110u) == 1)
+            if (LD(g_game_mode) == 1)
                 {
                     if (arg0 == 0 || arg0 == 1 || arg0 == 2 || arg0 == 5)
                         {

@@ -8,6 +8,7 @@
  * ROM: 0x80105480 (1780 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 #define LOCK()   (u32)rom_osRecvMesg(0x801461D0u, 0, 1)
@@ -16,10 +17,10 @@
 #define COLOR(c) text_color_set(c)
 #define DRAW(x, y, s) text_draw((u32)(s32)(s16)(x), (u32)(s32)(s16)(y), s)
 static u32 width(u32 s) { return text_width(s, -1); }
-static u32 str(u32 off) { return pp_ld_u32(pp_ld_u32(0x8017A4E4u) + off); }
+static u32 str(u32 off) { return pp_ld_u32(LD(g_lang_strs) + off); }
 static void team_color(s32 row)
 {
-    s32 v = pp_ld_s8(0x80151AC0u + (u32)(pp_ld_s8(0x801148D0u) * 5) + (u32)row);
+    s32 v = pp_ld_s8(0x80151AC0u + (u32)(LD(g_results.record_kind) * 5) + (u32)row);
     COLOR(v == -1 ? 1u : pp_ld_u32(0x801146ACu + (u32)v * 4u));
 }
 
@@ -60,11 +61,11 @@ s32 pp_postrace_screen_draw(s32 arg0)
         break;
     }
     case 3: {
-        s32 np = pp_ld_s16(0x8014A108u);
+        s32 np = LD(g_num_humans);
         for (s32 i = 0; i < np; i++) {
-            if (pp_ld_s8(0x80143F18u + (u32)i) == 1) {
+            if (LD(new_aux, i, flag) == 1) {
                 highscore_name_entry_draw(i);
-                np = pp_ld_s16(0x8014A108u);
+                np = LD(g_num_humans);
             }
         }
         break;
@@ -75,9 +76,9 @@ s32 pp_postrace_screen_draw(s32 arg0)
     case 5: {
         LOCK(); SLOT(13); UNLOCK();
         COLOR(1);
-        u32 tt = pp_ld_u32(0x8017A4F0u) + pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x36) * 4u;
-        u32 w = width(pp_ld_u32(tt + (u32)(pp_ld_s8(0x801148D0u) * 4)));
-        tt = pp_ld_u32(0x8017A4F0u) + pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x36) * 4u;
+        u32 tt = LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x36) * 4u;
+        u32 w = width(pp_ld_u32(tt + (u32)(LD(g_results.record_kind) * 4)));
+        tt = LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x36) * 4u;
         DRAW(0xA0 - (w >> 1), 10, pp_ld_u32(tt + (u32)(pp_ld_s8(0x801148D0u) * 4)));
         u32 buf = fp + 0x188;
         s32 y = 0x4C;
@@ -88,7 +89,7 @@ s32 pp_postrace_screen_draw(s32 arg0)
             u32 wr = width(buf);
             DRAW(0x10, y, buf);
             LOCK(); SLOT(11); UNLOCK();
-            u32 col = pp_ld_u32(0x8017A4F0u) + pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x6E) * 4u + (u32)r * 4u;
+            u32 col = LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x6E) * 4u + (u32)r * 4u;
             DRAW(wr + 0x10, y + 2, pp_ld_u32(col));
         }
         u32 tb = fp + 0x88;

@@ -16,6 +16,7 @@
  * ROM: 0x800D5E64 (584 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_car_sounds_start(u32 vehicle);
@@ -29,7 +30,7 @@ void pp_car_sounds_start(u32 vehicle)
         u32 pair;
         s32 i;
         s32 object;
-        if (!pp_ld_s8(0x8010FFC0u) || pp_ld_s8(vehicle + 1600 /*Vehicle2056.disabled*/))
+        if (!LD(g_sfx_enable) || pp_ld_s8(vehicle + 1600 /*Vehicle2056.disabled*/))
             return;
         ready = 0x8010FFC4u + (u32)player * 1u;
         state = 0x80140420u + (u32)player * 84u;

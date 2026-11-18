@@ -8,6 +8,7 @@
  * ROM: 0x800AEFE0 (132 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_voice_play_3d_checked(u32 first, s32 second, f32 x, f32 y, f32 z, f32 scalar, s32 index, s32 mode, s32 flags, u8 final);
@@ -16,7 +17,7 @@ s32 pp_voice_play_3d_checked(u32 first, s32 second, f32 x, f32 y, f32 z, f32 sca
 s32 pp_voice_play_3d_checked(u32 first, s32 second, f32 x, f32 y, f32 z, f32 scalar, s32 index, s32 mode, s32 flags, u8 final)
 {
     {
-        if (!pp_ld_s8(0x8010FFC0u))
+        if (!LD(g_sfx_enable))
             return -1;
         if (index == -1)
             return -1;

@@ -12,6 +12,7 @@
  * ROM: 0x800E8D50 (448 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_cam_view_follow(u32 object, u32 carpos, u32 matrix, u32 res);
@@ -25,20 +26,20 @@ void pp_cam_view_follow(u32 object, u32 carpos, u32 matrix, u32 res)
         s32 slot = pp_ld_s8(object + 860 /*.slot*/);
         if (matrix)
             car_matrix_frame_scale(object, carpos, matrix);
-        if (pp_ld_s16(0x8014A914u + (u32)pp_ld_s8(object + 859 /*.car*/) * 2056u + 0 /*.status*/) >= 0)
+        if (LD(cars, pp_ld_s8(object + 859 /*.car*/), respawn) >= 0)
             {
                 pp_st_f32(0x80152708u + (u32)slot * 4u, 0.0f);
             }
         else
             {
-                pp_st_f32(0x80152708u + (u32)slot * 4u, pp_ld_f32(0x80152720u + (u32)slot * 4u) * 0.6f);
-                if (pp_ld_s32(0x8002EB98u) == 3)
+                pp_st_f32(0x80152708u + (u32)slot * 4u, LD(rear_view_blend, slot, blend) * 0.6f);
+                if (LD(ticks_02EB98) == 3)
                     pp_st_f32(0x80152708u + (u32)slot * 4u, pp_ld_f32(0x80152708u + (u32)slot * 4u) * 0.75f);
                 else
-                    if (pp_ld_s32(0x8002EB98u) == 4)
+                    if (LD(ticks_02EB98) == 4)
                         pp_st_f32(0x80152708u + (u32)slot * 4u, pp_ld_f32(0x80152708u + (u32)slot * 4u) * 0.6f);
                     else
-                        if (pp_ld_s32(0x8002EB98u) == 5)
+                        if (LD(ticks_02EB98) == 5)
                             pp_st_f32(0x80152708u + (u32)slot * 4u, pp_ld_f32(0x80152708u + (u32)slot * 4u) * 0.5f);
             }
         for (i = 0; i < 3; i++)

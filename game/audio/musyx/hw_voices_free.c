@@ -6,16 +6,17 @@
  * ROM: 0x8001144C (116 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_hw_voices_free(void);
 
 void pp_hw_voices_free(void)
 {
     {
-        pp_call_v(pp_ld_u32(0x8003801Cu), "i", "indirect", 1, pp_ai(pp_ld_u32(0x800382D8u + 0 * 4u)));
-        pp_call_v(pp_ld_u32(0x8003801Cu), "i", "indirect", 1, pp_ai(pp_ld_u32(0x800382D8u + 1 * 4u)));
-        pp_call_v(pp_ld_u32(0x8003801Cu), "i", "indirect", 1, pp_ai(pp_ld_u32(0x80038298u)));
-        pp_call_v(pp_ld_u32(0x8003801Cu), "i", "indirect", 1, pp_ai(pp_ld_u32(0x800382E4u)));
+        pp_call_v(LD(g_hw.free_fn), "i", "indirect", 1, pp_ai(LD(g_hw.sfd_buffer0)));
+        pp_call_v(LD(g_hw.free_fn), "i", "indirect", 1, pp_ai(LD(g_hw.sfd_buffer1)));
+        pp_call_v(LD(g_hw.free_fn), "i", "indirect", 1, pp_ai(LD(g_hw.voice_block)));
+        pp_call_v(LD(g_hw.free_fn), "i", "indirect", 1, pp_ai(LD(g_hw.work_buffer)));
     }
 }
 

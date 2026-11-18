@@ -6,6 +6,7 @@
  * ROM: 0x800DC88C (264 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_prompt_box_title_draw(s32 row, s32 col, u32 buf);
@@ -24,11 +25,11 @@ void pp_prompt_box_title_draw(s32 row, s32 col, u32 buf)
     r = 0x80153FD8u + (u32)(row * 88) + (u32)(col * 44);
     w = pp_ld_s16(r + 0x1C);
     h = pp_ld_s16(r + 0x1E);
-    pp_st_u32(0x80118E20u, 1);
-    pp_st_u32(0x80118E24u, 1);
+    ST(g_justify, 1);
+    ST(justify_v, 1);
     text_draw_wrapped((s32)(s16)(w / 2 + pp_ld_s16(r + 0x18)), (s32)(s16)(h / 2 + pp_ld_s16(r + 0x1A)), w, h, -1, 0, buf);
-    pp_st_u32(0x80118E24u, 3);
-    pp_st_u32(0x80118E20u, 0);
+    ST(justify_v, 3);
+    ST(g_justify, 0);
 }
 
 PPRet pp_thunk_prompt_box_title_draw(const PPArg *a)

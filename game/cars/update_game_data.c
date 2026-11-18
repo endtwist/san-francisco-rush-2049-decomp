@@ -20,6 +20,7 @@
  * ROM: 0x800E847C (2100 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_update_game_data(void);
@@ -44,7 +45,7 @@ void pp_update_game_data(void)
         for (i = 0; i < 6; i++)
             {
                 gc = 0x80152818u + (u32)i * 952u;
-                if (!pp_ld_s16(0x8014A250u + (u32)i * 2056u + 1992 /*Model.in_game*/) || pp_ld_s8(gc + 857 /*CarData.f359*/) >= 2)
+                if (!LD(cars, i, in_game) || pp_ld_s8(gc + 857 /*CarData.f359*/) >= 2)
                     {
                         continue;
                     }
@@ -71,7 +72,7 @@ void pp_update_game_data(void)
                 pp_st_f32(_fp + 8 + 0 * 4u, pp_ld_f32(_fp + 8 + 0 * 4u) + pp_ld_f32(m + 100 /*Model.force*/ + 3 * 12u + 0 * 4u));
                 pp_st_f32(_fp + 8 + 1 * 4u, pp_ld_f32(_fp + 8 + 1 * 4u) + pp_ld_f32(m + 100 /*Model.force*/ + 3 * 12u + 1 * 4u));
                 pp_st_f32(_fp + 8 + 2 * 4u, pp_ld_f32(_fp + 8 + 2 * 4u) + pp_ld_f32(m + 100 /*Model.force*/ + 3 * 12u + 2 * 4u));
-                curve = pp_ld_u32(0x80111560u + (u32)pp_ld_s8(0x8011156Cu + pp_ld_u8(m + 8 /*Model.body*/) * 1u) * 4u);
+                curve = LD(body_force_curve, LD(car_type_body_class, pp_ld_u8(m + 8 /*Model.body*/), class), curve);
                 value = pp_ld_f32(_fp + 8 + 2 * 4u) - pp_ld_f32(curve + 0 * 4u);
                 if (value > 0.0f)
                     {
@@ -147,7 +148,7 @@ void pp_update_game_data(void)
                 pp_st_f32(gc + 32 /*CarData.dr_vel*/ + 0 * 4u, pp_ld_f32(m + 1916 /*Model.vel*/ + 0 * 4u));
                 pp_st_f32(gc + 32 /*CarData.dr_vel*/ + 1 * 4u, pp_ld_f32(m + 1916 /*Model.vel*/ + 1 * 4u));
                 pp_st_f32(gc + 32 /*CarData.dr_vel*/ + 2 * 4u, pp_ld_f32(m + 1916 /*Model.vel*/ + 2 * 4u));
-                if (pp_ld_u8(0x80153E88u + (u32)i * 8u + 7 /*Slot.b7*/) == 0 || pp_ld_u8(0x80153E88u + (u32)i * 8u + 7 /*Slot.b7*/) == 6)
+                if (LD(slots, i, kind) == 0 || LD(slots, i, kind) == 6)
                     {
                         high_index = 0;
                         for (k = 0; k < 4; k++)

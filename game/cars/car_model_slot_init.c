@@ -14,6 +14,7 @@
  * ROM: 0x800BB02C (276 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_car_model_slot_init(s32 index, s32 kind, u32 data);
@@ -22,25 +23,25 @@ void pp_car_model_slot_init(s32 index, s32 kind, u32 data)
 {
     {
         s32 i;
-        pp_st_u8(0x8013FEE0u + (u32)index * 24u + 0 /*Slot24.flag*/, 0);
-        pp_st_u8(0x8013FEE0u + (u32)index * 24u + 16 /*Slot24.active*/, 0);
-        pp_st_u8(0x8013FEE0u + (u32)index * 24u + 17 /*Slot24.marker*/, 255);
-        pp_st_u16(0x8013FEE0u + (u32)index * 24u + 18 /*Slot24.value*/, 32768);
+        ST(arr_8013FEE0, index, flag, 0);
+        ST(arr_8013FEE0, index, active, 0);
+        ST(arr_8013FEE0, index, marker, 255);
+        ST(arr_8013FEE0, index, value, 32768);
         if (data != 0)
             {
-                pp_st_u32(0x8013FEE0u + (u32)index * 24u + 20 /*Slot24.data*/, data);
+                ST(arr_8013FEE0, index, data, data);
             }
         else
             if (heap_free_bytes(0) < 512)
                 {
                     for (i = 0; i < index; i++)
                         {
-                            if (kind == pp_ld_u8(0x80153E88u + (u32)i * 8u + 1 /*Link.kind*/))
+                            if (kind == LD(slots, i, model))
                                 {
-                                    pp_st_u32(0x8013FEE0u + (u32)index * 24u + 20 /*Slot24.data*/, pp_ld_u32(0x8013FEE0u + (u32)i * 24u + 20 /*Slot24.data*/));
-                                    pp_st_u8(0x80153E88u + (u32)index * 8u + 2 /*Link.payload*/ + 0 * 1u, pp_ld_u8(0x80153E88u + (u32)i * 8u + 2 /*Link.payload*/ + 0 * 1u));
-                                    pp_st_u8(0x80153E88u + (u32)index * 8u + 2 /*Link.payload*/ + 1 * 1u, pp_ld_u8(0x80153E88u + (u32)i * 8u + 2 /*Link.payload*/ + 1 * 1u));
-                                    pp_st_u8(0x80153E88u + (u32)index * 8u + 2 /*Link.payload*/ + 2 * 1u, pp_ld_u8(0x80153E88u + (u32)i * 8u + 2 /*Link.payload*/ + 2 * 1u));
+                                    ST(arr_8013FEE0, index, data, LD(arr_8013FEE0, i, data));
+                                    ST(slots, index, type, LD(slots, i, type));
+                                    ST(slots, index, tune, LD(slots, i, tune));
+                                    ST(slots, index, variant, LD(slots, i, variant));
                                     break;
                                 }
                         }

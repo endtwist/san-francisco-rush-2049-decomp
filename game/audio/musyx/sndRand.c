@@ -7,14 +7,15 @@
  * ROM: 0x8001E790 (44 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 u16 pp_sndRand(void);
 
 u16 pp_sndRand(void)
 {
     {
-        pp_st_u32(0x8002CC50u, pp_ld_u32(0x8002CC50u) * 2822053219u);
-        return (u16)(pp_ld_u32(0x8002CC50u) >> 6);
+        ST(snd_rand.seed, LD(snd_rand.seed) * 2822053219u);
+        return (u16)(LD(snd_rand.seed) >> 6);
     }
 }
 

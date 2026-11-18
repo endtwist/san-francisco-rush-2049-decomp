@@ -11,6 +11,7 @@
 #include "runtime/pp_rt.h"
 #include <string.h>
 #include "rom_calls.h"
+#include "state.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -71,7 +72,7 @@ u32 fe_td_venue_box(u32 e)
         s32 wm = pp_ld_s16(e + 0x14) - 1;
         if (t2 == 0xE) pp_st_s16(e + 0x22, (s16)((s32)((u32)wm * (u32)(s32)pp_ld_s8(0x8013F1D8u)) / 3));
         else if (t2 == 0xF) pp_st_s16(e + 0x22, (s16)quarter((s32)((u32)wm * (u32)(s32)pp_ld_s8(0x80142726u))));
-        else if (t2 == 0x12) pp_st_s16(e + 0x22, (s16)((s32)((u32)wm * (u32)(s32)pp_ld_s8(0x80152030u)) / 5));
+        else if (t2 == 0x12) pp_st_s16(e + 0x22, (s16)((s32)((u32)wm * (u32)(s32)LD(g_diff)) / 5));
         else if (t2 == 0x13) pp_st_s16(e + 0x22, (s16)half((s32)((u32)wm * (u32)(s32)pp_ld_s8(0x80150EFCu))));
     }
     UpdateBlit(e);
@@ -145,8 +146,8 @@ u32 fe_td_arrow(u32 e)
  * by value: also in the home slots sp+0 / sp+4) and 0x800B74A0 (1 near, 0x16 far) */
 static void colour(u32 fp, int near)
 {
-    pp_st_u32(fp + 0, pp_ld_u32(0x801146BCu));
-    u32 a1 = pp_ld_u32(0x801146C0u);
+    pp_st_u32(fp + 0, LD(g_text.menu_shadow_a));
+    u32 a1 = LD(g_text.menu_shadow_b);
     u32 a0 = pp_ld_u32(fp + 0);
     pp_st_u32(fp + 4, a1);
     text_shadow_set(a0, a1);
@@ -161,7 +162,7 @@ static void text_row(u32 fp, u32 r, u32 pos, u32 foff, u32 limaddr, u32 alpha, s
     if ((s32)alpha < 0) f12 = f12 + 4294967296.0f;
     screen_fade_set(f12);
     title_pos_calc(0, r + pos, SCRN, 0, fp + 0x74);
-    f32 k = 35.0f * pp_ld_f32(0x803B771Cu);
+    f32 k = 35.0f * LD(fe_ovl.track_select.row_scale);
     f32 x = (f32)pp_ld_s16(fp + 0x74);
     f32 f = pp_ld_f32(r + foff);
     *s2 = pp_ld_s16(fp + 0x76);
@@ -195,16 +196,16 @@ static void row_value(u32 fp, s32 kind, s32 s1, s32 s2)
     if ((u32)kind >= 0x15) return;
     switch (kind) {   /* jump table 0x803B99F8 */
     case 0:
-        put(s1, s2, pp_ld_u32(0x8011A8D8u + ((u32)(s32)pp_ld_s8(0x8014978Cu) << 2)));
+        put(s1, s2, pp_ld_u32(0x8011A8D8u + ((u32)(s32)LD(g_track_index) << 2)));
         break;
     case 1: {
         u32 idx = pp_ld_u32(STRS + 0xC);
-        s32 b = pp_ld_s8(0x801426ECu);
+        s32 b = LD(old_tracks, 4, track1);
         u32 tab = pp_ld_u32(STRS + 0x10);
         put(s1, s2, pp_ld_u32(tab + ((u32)pp_ld_u16(idx + 0x46) << 2) + ((u32)b << 2)));
         break;
     }
-    case 2: printv(fp, s1, s2, 0x803B9244u, pp_ld_s16(0x80152734u)); break;
+    case 2: printv(fp, s1, s2, 0x803B9244u, LD(total_laps)); break;
     case 3: {
         s32 b = pp_ld_s8(opt + 0x20);
         u32 s;
@@ -225,11 +226,11 @@ static void row_value(u32 fp, s32 kind, s32 s1, s32 s2)
     case 9: printv(fp, s1, s2, 0x803B9254u, pp_ld_s8(opt + 0x26)); break;
     case 10: printv(fp, s1, s2, 0x803B9258u, pp_ld_s8(opt + 0x27)); break;
     case 11: put(s1, s2, onoff(0x20, pp_ld_s8(opt + 0x28) != 0)); break;
-    case 12: put(s1, s2, onoff(0x20, pp_ld_s8(0x80152570u) != 0)); break;
+    case 12: put(s1, s2, onoff(0x20, LD(hhigh) != 0)); break;
     case 13:
         if (pp_ld_u32(0x8014A110u) == 3) {
-            s32 p = pp_ld_s8(0x80154628u);
-            put(s1, s2, onoff(0x20, pp_ld_u8(0x801543DAu + (u32)p * 5u) != 0));
+            s32 p = LD(g_circuit.race_index);
+            put(s1, s2, onoff(0x20, LD(circuit_schedule, p, mirror) != 0));
         } else {
             s32 b = pp_ld_s8(opt + 0x1C);
             if (b == 2) {
@@ -240,7 +241,7 @@ static void row_value(u32 fp, s32 kind, s32 s1, s32 s2)
         }
         break;
     case 17: printv(fp, s1, s2, 0x803B925Cu, pp_ld_s16(0x80142724u)); break;
-    case 20: put(s1, s2, onoff(0x20, pp_ld_s8(0x80142760u) != 0)); break;
+    case 20: put(s1, s2, onoff(0x20, LD(elimination_rule) != 0)); break;
     default: break;
     }
 }
@@ -260,8 +261,8 @@ u32 fe_td_text(u32 e)
     CV(0x800B4360u, "ii", "text_sprintf", 2, A(s4), A(pp_ld_u32(pp_ld_u32(STRS + 4) + 0xB4)));
     u32 x = text_center_x(s4, (s32)(s16)s1);
     put((s32)x, s2, s4);
-    if (pp_ld_s8(0x80156994u) == 0 && pp_ld_s8(0x8014978Cu) == 5) {
-        f32 f16 = pp_ld_f32(0x803B7720u) * pp_ld_f32(0x803B771Cu);
+    if (pp_ld_s8(0x80156994u) == 0 && LD(g_track_index) == 5) {
+        f32 f16 = LD(fe_ovl.track_select.row_pitch) * LD(fe_ovl.track_select.row_scale);
         f32 f0 = pp_ld_f32(0x803B6B14u + 0x34);
         pp_st_f32(fp + 0x70, pp_ld_f32(0x803B6B14u + 0x38));
         pp_st_f32(fp + 0x68, 0.0f);

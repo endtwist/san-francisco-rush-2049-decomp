@@ -12,6 +12,7 @@
  * ROM: none (C helper)  camera_track_entry
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static s32 pp_camera_track_entry(u32 cam, f32 f2C, s32 id, s32 s28);
@@ -21,7 +22,7 @@ static /* camera_track_entry @ 0x00000000 */
 s32 pp_camera_track_entry(u32 cam, f32 f2C, s32 id, s32 s28)
 {
     {
-        if (pp_ld_s8(0x8010FFC0u) == 0)
+        if (LD(g_sfx_enable) == 0)
             {
                 return -1;
             }

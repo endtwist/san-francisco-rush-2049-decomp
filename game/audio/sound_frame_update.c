@@ -19,6 +19,7 @@
  * ROM: 0x80098FB8 (756 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_sound_frame_update(void);
@@ -31,15 +32,15 @@ void pp_sound_frame_update(void)
         u32 next;
         u32 node;
         s32 i;
-        if (pp_ld_s8(0x8011023Cu))
+        if (LD(snd_manager.running))
             {
                 sound_emitters_spatialize();
                 sound_emitter_schedule();
                 rom_osRecvMesg(0x80142728u, 0, 1);
-                pp_st_u32(0x80143F58u + 8 /*Tree.root*/, 0);
+                ST(snd_priority_tree.root, 0);
                 pp_st_s32(0x80143F58u + 4 /*Tree.count*/, 0);
-                pp_st_s32(0x80110250u, 0);
-                pp_st_s32(0x8011024Cu, 0);
+                ST(snd_cmds.stop_count, 0);
+                ST(snd_cmds.start_count, 0);
                 effect = pp_ld_u32(0x80144020u + 8 /*List.head*/);
                 while (effect)
                     {
@@ -54,16 +55,16 @@ void pp_sound_frame_update(void)
                         else
                             {
                                 pp_st_s32(effect + 28 * 1u, snd_priority_calc(effect));
-                                node = pp_ld_u32(0x80110248u) + (u32)pp_ld_s32(0x80143F58u + 4 /*Tree.count*/) * 12u;
+                                node = LD(snd_priority_tree.nodes) + (u32)pp_ld_s32(0x80143F58u + 4 /*Tree.count*/) * 12u;
                                 pp_st_u32(node + 8 /*TreeNode.object*/, effect);
                                 tree_insert(0x80143F58u, 0x80143F58u + 8 /*Tree.root*/, node);
                             }
                         effect = next;
                     }
-                pp_st_s32(0x80110278u, (s32)pp_ld_u32(0x80144020u + 4 /*List.count*/));
-                pp_st_s32(0x80110280u, 0);
-                pp_st_s32(0x8011027Cu, 0);
-                effect = pp_ld_u32(0x80144C58u);
+                ST(snd_stats.playing_count, (s32)pp_ld_u32(0x80144020u + 4 /*List.count*/));
+                ST(snd_stats.waiting_other_count, 0);
+                ST(snd_stats.waiting_state1_count, 0);
+                effect = LD(list2);
                 while (effect)
                     {
                         next = pp_ld_u32(effect + 0 * 1u);
@@ -78,11 +79,11 @@ void pp_sound_frame_update(void)
                                     }
                             }
                         if (pp_ld_s32(effect + 16 * 1u) == 1)
-                            pp_st_s32(0x8011027Cu, pp_ld_s32(0x8011027Cu) + 1);
+                            ST(snd_stats.waiting_state1_count, LD(snd_stats.waiting_state1_count) + 1);
                         else
-                            pp_st_s32(0x80110280u, pp_ld_s32(0x80110280u) + 1);
+                            ST(snd_stats.waiting_other_count, LD(snd_stats.waiting_other_count) + 1);
                         pp_st_s32(effect + 28 * 1u, snd_priority_calc(effect));
-                        node = pp_ld_u32(0x80110248u) + (u32)pp_ld_s32(0x80143F58u + 4 /*Tree.count*/) * 12u;
+                        node = LD(snd_priority_tree.nodes) + (u32)pp_ld_s32(0x80143F58u + 4 /*Tree.count*/) * 12u;
                         pp_st_u32(node + 8 /*TreeNode.object*/, effect);
                         tree_insert(0x80143F58u, 0x80143F58u + 8 /*Tree.root*/, node);
                         effect = next;
@@ -90,9 +91,9 @@ void pp_sound_frame_update(void)
                 pp_st_s32(_fp + 0, 0);
                 tree_walk(0x80143F58u, pp_ld_u32(0x80143F58u + 8 /*Tree.root*/), _fp + 0, 0x800951E0u);
                 rom_osSendMesg(0x80142728u, 0, 0);
-                for (i = 0; i < pp_ld_s32(0x80110250u); i++)
+                for (i = 0; i < LD(snd_cmds.stop_count); i++)
                     rom_osSendMesg(0x801427A8u, pp_ld_u32(0x80143CF0u + (u32)i * 4u), 0);
-                for (i = 0; i < pp_ld_s32(0x8011024Cu); i++)
+                for (i = 0; i < LD(snd_cmds.start_count); i++)
                     rom_osSendMesg(0x801427A8u, pp_ld_u32(0x80143AE8u + (u32)i * 4u), 0);
             }
         rom_osRecvMesg(0x80142728u, 0, 1);

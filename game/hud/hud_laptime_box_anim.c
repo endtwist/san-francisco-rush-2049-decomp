@@ -8,6 +8,7 @@
  * ROM: 0x80108154 (896 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_hud_laptime_box_anim(u32 arg0);
@@ -49,7 +50,7 @@ s32 pp_hud_laptime_box_anim(u32 arg0)
                 var_v0 = (s8)((pp_ld_s32(0x801174B4u) & 8) != 0);
                 if (var_v0 == 0)
                     {
-                        temp_t8 = (s8)(pp_ld_s8(0x8015723Cu) == 0);
+                        temp_t8 = (s8)(LD(clock_on) == 0);
                         var_v0 = temp_t8;
                         if (temp_t8 == 0)
                             {

@@ -10,6 +10,7 @@
  * ROM: 0x800AF51C (196 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_car_effect_pools_init(void);
@@ -38,7 +39,7 @@ void pp_car_effect_pools_init(void)
                 pp_st_s32(p3 + (u32)(i * 400) * 1u + 168 * 1u, -1);
                 pp_st_s32(p3 + (u32)(i * 400) * 1u + 252 * 1u, -1);
             }
-        pp_st_s16(0x8013C094u, 0);
+        ST(blast_effects.next_slot, 0);
     }
 }
 

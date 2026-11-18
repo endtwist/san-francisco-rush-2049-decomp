@@ -12,6 +12,7 @@
  * ROM: 0x8008B3A0 (40 bytes)  scene_node_matrix_get
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_car_anim_slot_init(s16 slot, s16 idx);
@@ -24,7 +25,7 @@ void pp_car_anim_slot_init(s16 slot, s16 idx)
         u32 h;
         s32 k;
         s16 hd;
-        if (pp_ld_s32(0x8014A110u) == 2 || pp_ld_s32(0x8014A110u) == 6 || (h = 0x8014A250u + (u32)slot * 2056u, pp_ld_s16(h + 1994 /*HudRec.s7CA*/) != 0))
+        if (LD(g_game_mode) == 2 || LD(g_game_mode) == 6 || (h = 0x8014A250u + (u32)slot * 2056u, pp_ld_s16(h + 1994 /*HudRec.s7CA*/) != 0))
             {
                 pp_st_u32(0x80152818u + (u32)slot * 952u + 704 * 1u + (u32)idx * 24u + 20 /*SndSlot.cb*/, 0);
                 return;

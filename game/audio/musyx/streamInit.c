@@ -5,10 +5,11 @@
  * ROM: 0x8001C390 (60 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_streamInit(void)
 {
-    u32 n = pp_ld_u8(0x8004FA18u);
+    u32 n = LD(snd_engine.voice_count);
     u32 p = 0x8004FA50u, end;
     if ((s32)n <= 0)
         return;

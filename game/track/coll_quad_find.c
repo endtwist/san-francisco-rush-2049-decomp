@@ -10,6 +10,7 @@
  * ROM: 0x800ACA9C (216 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 u32 pp_coll_quad_find(u32 n, s16 x, s16 y, u32 out);
@@ -21,7 +22,7 @@ u32 pp_coll_quad_find(u32 n, s16 x, s16 y, u32 out)
         s16 outside;
         if (n == 0)
             {
-                n = pp_ld_u32(0x80124EECu);
+                n = LD(g_grid_base);
             }
         while (1)
             {
@@ -32,7 +33,7 @@ u32 pp_coll_quad_find(u32 n, s16 x, s16 y, u32 out)
                     {
                         return 0;
                     }
-                n = pp_ld_u32(0x80124EECu) + (u32)pp_ld_s16(n + 0 /*QNode.next*/) * 20u;
+                n = LD(g_grid_base) + (u32)pp_ld_s16(n + 0 /*QNode.next*/) * 20u;
             }
         return trk_grid_descend(n, x, y, out);
     }

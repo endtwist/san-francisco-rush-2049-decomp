@@ -12,6 +12,7 @@
  * ROM: 0x80018FEC (128 bytes)  seqContinue
  */
 #include "pp_rt.h"
+#include "state.h"
 
 static u32 pp_seqGetPrivateId(u32 identifier);
 void pp_seqContinue(u32 identifier);
@@ -22,7 +23,7 @@ static u32 pp_seqGetPrivateId(u32 identifier)
         s32 i;
         for (i = 0; i < 8; ++i)
             {
-                if (pp_ld_u8(0x80043EB8u + (u32)i * 4088u + 4033 /*SequenceContext.inactiveFC1*/) == 0 && pp_ld_u32(0x80043EB8u + (u32)i * 4088u + 0 /*SequenceContext.identifier*/) == (identifier & 2147483647u))
+                if (LD(arr_80043EB8, i, inactiveFC1) == 0 && LD(arr_80043EB8, i, identifier) == (identifier & 2147483647u))
                     {
                         return (identifier & 2147483648u) | (u32)i;
                     }
@@ -40,7 +41,7 @@ void pp_seqContinue(u32 identifier)
             {
                 if ((index & 2147483648u) == 0)
                     {
-                        pp_st_u8(0x80043EB8u + index * 4088u + 4032 /*SequenceContext.activeFC0*/, 1);
+                        ST(arr_80043EB8, index, activeFC0, 1);
                     }
                 else
                     {

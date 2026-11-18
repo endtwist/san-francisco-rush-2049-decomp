@@ -12,6 +12,7 @@
  * ROM: 0x800DC628 (248 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 s32 pp_code_bits_begin(u32 a, u32 b);
 
@@ -19,26 +20,26 @@ s32 pp_code_bits_begin(u32 a, u32 b)
 {
     {
         s32 i;
-        if (pp_ld_s32(0x801170F8u))
+        if (LD(code_bits.inverse_pending))
             {
-                pp_st_s32(0x801170F8u, 0);
+                ST(code_bits.inverse_pending, 0);
                 for (i = 0; i < 32; i++)
                     {
-                        pp_st_u8(0x80116FE8u + pp_ld_u8(pp_ld_u32(0x80116FE4u) + (u32)i * 1u) * 1u, (u8)i);
+                        ST(code_symbols_inverse, pp_ld_u8(LD(code_symbols.chars) + (u32)i * 1u), index, (u8)i);
                     }
             }
-        pp_st_u16(0x801170E8u, (u16)((a + b + 7) >> 3));
-        if (pp_ld_u16(0x801170E8u) > 32)
+        ST(code_bits.byte_count, (u16)((a + b + 7) >> 3));
+        if (LD(code_bits.byte_count) > 32)
             return 0;
         if (b > 32)
             return 0;
-        for (i = 0; i < pp_ld_u16(0x801170E8u); i++)
+        for (i = 0; i < LD(code_bits.byte_count); i++)
             {
                 pp_st_u8(0x8012E618u + (u32)i * 1u, 0);
             }
-        pp_st_u16(0x801170ECu, (u16)a);
-        pp_st_u16(0x801170F0u, (u16)b);
-        pp_st_u16(0x801170F4u, 0);
+        ST(code_bits.data_bits, (u16)a);
+        ST(code_bits.check_bits, (u16)b);
+        ST(code_bits.cursor, 0);
         return 1;
     }
 }

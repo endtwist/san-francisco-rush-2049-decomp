@@ -24,6 +24,7 @@
  * ROM: 0x800B9338 (112 bytes)  path_point_next
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_gate_path_lengths_compute(void);
@@ -107,7 +108,7 @@ loop_6:
         var_f20 = 0.0f;
         if (var_v0_3 < temp_a0)
             {
-                var_v1_2 = pp_ld_u32(0x8012E5ECu) + (u32)(var_v0_3 * 8) * 1u;
+                var_v1_2 = LD(routes, 0, points) + (u32)(var_v0_3 * 8) * 1u;
                 do
                     {
                         temp_f6 = (f32)(pp_ld_s16(var_v1_2 + 8 * 1u) - pp_ld_s16(var_v1_2 + 0 * 1u));
@@ -126,10 +127,10 @@ loop_6:
                 while (var_v0_3 < temp_a0);
             }
         temp_s0 = var_v0_3 * 8;
-        sp18 = (f32)(pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)(pp_path_point_next((s16)var_v0_3, 0) * 8) * 1u + 0 * 1u) - pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)temp_s0 * 1u + 0 * 1u));
-        sp1C = (f32)(pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)(pp_path_point_next((s16)var_v0_3, 0) * 8) * 1u + 2 * 1u) - pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)temp_s0 * 1u + 2 * 1u));
-        temp_v1 = pp_ld_u32(0x8012E5ECu) + (u32)temp_s0 * 1u;
-        temp_f8_2 = (f32)(pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)(pp_path_point_next((s16)var_v0_3, 0) * 8) * 1u + 4 * 1u) - pp_ld_s16(temp_v1 + 4 * 1u));
+        sp18 = (f32)(pp_ld_s16(LD(routes, 0, points) + (u32)(pp_path_point_next((s16)var_v0_3, 0) * 8) * 1u + 0 * 1u) - pp_ld_s16(LD(routes, 0, points) + (u32)temp_s0 * 1u + 0 * 1u));
+        sp1C = (f32)(pp_ld_s16(LD(routes, 0, points) + (u32)(pp_path_point_next((s16)var_v0_3, 0) * 8) * 1u + 2 * 1u) - pp_ld_s16(LD(routes, 0, points) + (u32)temp_s0 * 1u + 2 * 1u));
+        temp_v1 = LD(routes, 0, points) + (u32)temp_s0 * 1u;
+        temp_f8_2 = (f32)(pp_ld_s16(LD(routes, 0, points) + (u32)(pp_path_point_next((s16)var_v0_3, 0) * 8) * 1u + 4 * 1u) - pp_ld_s16(temp_v1 + 4 * 1u));
         sp20 = temp_f8_2;
         temp_t8 = pp_ld_u8(temp_v1 + 6 * 1u);
         var_f6 = (f32)temp_t8;
@@ -179,7 +180,7 @@ static s16 pp_path_point_next(s16 arg0, s16 arg1)
     {
         if (arg0 + 1 == pp_ld_u16(0x8012E5E8u + (u32)(arg1 * 8) * 1u))
             {
-                return pp_ld_s16((u32)(pp_ld_s16(0x80151CE8u + 2 * 1u) * 80) * 1u + (0, 0x80151CE8u) + (u32)(arg1 * 2) * 1u + 48 * 1u);
+                return pp_ld_s16((u32)(LD(cp_hdr.loop_checkpoint) * 80) * 1u + (0, 0x80151CE8u) + (u32)(arg1 * 2) * 1u + 48 * 1u);
             }
         return (s16)(((u32)arg0 & 4294967295u) + 1);
     }

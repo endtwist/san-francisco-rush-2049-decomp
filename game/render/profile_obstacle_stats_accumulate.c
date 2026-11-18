@@ -14,6 +14,7 @@
  * ROM: 0x800F4B8C (520 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_profile_obstacle_stats_accumulate(void);
@@ -23,11 +24,11 @@ void pp_profile_obstacle_stats_accumulate(void)
     {
         s32 player;
         s32 which;
-        s32 table = pp_ld_s8(0x8014978Cu) - 18;
+        s32 table = LD(g_track_index) - 18;
         u32 record;
         u32 stats;
         u32 model;
-        for (player = 0; player < pp_ld_s16(0x8014A108u); player++)
+        for (player = 0; player < LD(g_num_humans); player++)
             {
                 record = 0x8014A118u + (u32)player * 76u;
                 if (pp_ld_u32(record + 72 /*Player.handle*/) == 0)
@@ -50,7 +51,7 @@ void pp_profile_obstacle_stats_accumulate(void)
                                     pp_st_f32(stats + 4 /*Stats24.minimum*/, pp_ld_f32(model + 240 /*Model952.time*/));
                             }
                         pp_st_u16(stats + 16 /*Stats24.sum*/, (u16)(pp_ld_u16(stats + 16 /*Stats24.sum*/) + pp_ld_u16(record + 64 /*Player.count*/)));
-                        if (pp_ld_s8(0x80142760u))
+                        if (LD(elimination_rule))
                             {
                                 pp_st_u16(stats + 18 /*Stats24.enabled*/, (u16)(pp_ld_u16(stats + 18 /*Stats24.enabled*/) + 1));
                                 if (pp_ld_u8(0x80144018u + (u32)player * 1u) == 1)

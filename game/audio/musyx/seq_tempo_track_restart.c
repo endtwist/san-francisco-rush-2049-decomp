@@ -11,6 +11,7 @@
  * ROM: 0x80018B3C (80 bytes)  seq_tempo_track_restart
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_seq_tempo_track_handle(void);
@@ -19,14 +20,14 @@ void pp_seq_tempo_track_restart(u32 value);
 static void pp_seq_tempo_track_handle(void)
 {
     {
-        if (pp_ld_u32(pp_ld_u32(0x8004BE80u) + 3944 /*SequenceContext.timingStartF68*/))
+        if (pp_ld_u32(LD(st_seq.current_context) + 3944 /*SequenceContext.timingStartF68*/))
             {
-                while (pp_ld_u32(pp_ld_u32(pp_ld_u32(0x8004BE80u) + 3948 /*SequenceContext.currentF6C*/) + 0 /*SequenceTimedValue.time*/) != 4294967295u)
+                while (pp_ld_u32(pp_ld_u32(LD(st_seq.current_context) + 3948 /*SequenceContext.currentF6C*/) + 0 /*SequenceTimedValue.time*/) != 4294967295u)
                     {
-                        if (pp_ld_u32(pp_ld_u32(0x8004BE80u) + 3956 /*SequenceContext.highF74*/) + pp_ld_u32(pp_ld_u32(0x8004BE80u) + 288 /*SequenceContext.half120*/) < pp_ld_u32(pp_ld_u32(pp_ld_u32(0x8004BE80u) + 3948 /*SequenceContext.currentF6C*/) + 0 /*SequenceTimedValue.time*/))
+                        if (pp_ld_u32(LD(st_seq.current_context) + 3956 /*SequenceContext.highF74*/) + pp_ld_u32(LD(st_seq.current_context) + 288 /*SequenceContext.half120*/) < pp_ld_u32(pp_ld_u32(LD(st_seq.current_context) + 3948 /*SequenceContext.currentF6C*/) + 0 /*SequenceTimedValue.time*/))
                             break;
                         synthSetBpm(pp_st_u32(pp_ld_u32(0x8004BE80u) + 292 /*SequenceContext.rate124*/, pp_ld_u32(pp_ld_u32(pp_ld_u32(0x8004BE80u) + 3948 /*SequenceContext.currentF6C*/) + 4 /*SequenceTimedValue.value*/)), (u8)pp_ld_u32(0x8004BE78u));
-                        ({ u32 _t1 = pp_ld_u32(0x8004BE80u) + 3948 /*SequenceContext.currentF6C*/; u32 _o = pp_ld_u32(_t1); u32 _n = _o + 8; pp_st_u32(_t1, _n); _o; });
+                        ({ u32 _t1 = LD(st_seq.current_context) + 3948 /*SequenceContext.currentF6C*/; u32 _o = pp_ld_u32(_t1); u32 _n = _o + 8; pp_st_u32(_t1, _n); _o; });
                     }
             }
     }
@@ -35,11 +36,11 @@ static void pp_seq_tempo_track_handle(void)
 void pp_seq_tempo_track_restart(u32 value)
 {
     {
-        if (pp_ld_u32(pp_ld_u32(0x8004BE80u) + 3944 /*SequenceContext.timingStartF68*/))
+        if (pp_ld_u32(LD(st_seq.current_context) + 3944 /*SequenceContext.timingStartF68*/))
             {
-                pp_st_u32(pp_ld_u32(0x8004BE80u) + 3948 /*SequenceContext.currentF6C*/, pp_ld_u32(pp_ld_u32(0x8004BE80u) + 3944 /*SequenceContext.timingStartF68*/));
-                pp_st_u32(pp_ld_u32(0x8004BE80u) + 3956 /*SequenceContext.highF74*/, value);
-                pp_st_u32(pp_ld_u32(0x8004BE80u) + 3952 /*SequenceContext.lowF70*/, 0);
+                pp_st_u32(LD(st_seq.current_context) + 3948 /*SequenceContext.currentF6C*/, pp_ld_u32(LD(st_seq.current_context) + 3944 /*SequenceContext.timingStartF68*/));
+                pp_st_u32(LD(st_seq.current_context) + 3956 /*SequenceContext.highF74*/, value);
+                pp_st_u32(LD(st_seq.current_context) + 3952 /*SequenceContext.lowF70*/, 0);
                 pp_seq_tempo_track_handle();
                 seq_tick_rate_update();
             }

@@ -23,6 +23,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <zlib.h>
+#include "state.h"
 
 int boot_res_overlay;
 u32 boot_res_overlay_rom;
@@ -125,8 +126,8 @@ int boot_res_power_on(void)
             fprintf(stderr, "boot: code guard on (RUSH_GUARD_CODE): %ld bytes of boot code protected\n", gc_guard_protected_bytes());
     }
     pp_st_u32(0x80000300u, 1);
-    pp_st_u32(0x80000308u, 0xB0000000u);
-    pp_st_u32(0x80000318u, 0x00800000u);
+    ST(g_osRomBase, 0xB0000000u);
+    ST(g_osMemSize, 0x00800000u);
     return 0;
 }
 

@@ -13,6 +13,7 @@
  * ROM: 0x800BE078 (1084 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u32 text);
@@ -134,9 +135,9 @@ void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 ski
                                         else
                                             draw_x = x;
                                     if (draw_x != -32768)
-                                        pp_st_s16(0x80149D92u, draw_x);
+                                        ST(g_text.x, draw_x);
                                     if (cursor_y != -32768)
-                                        pp_st_s16(0x80149D9Eu, cursor_y);
+                                        ST(g_text.y, cursor_y);
                                     text_draw_string(line_start - (u32)(wide ? 1 : 0) * 1u, count);
                                     if (wide)
                                         pp_st_u8(line_start + (u32)-1 * 1u, saved_byte);

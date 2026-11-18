@@ -10,6 +10,7 @@
  * ROM: 0x80098874 (100 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_event_free(u32 ipa_s0);
@@ -18,7 +19,7 @@ void pp_event_free(u32 ipa_s0);
 void pp_event_free(u32 ipa_s0)
 {
     {
-        pp_st_s32(ipa_s0 + 8 * 1u, pp_ld_s32(ipa_s0 + 8 * 1u) & pp_ld_s32(0x80146104u));
+        pp_st_s32(ipa_s0 + 8 * 1u, pp_ld_s32(ipa_s0 + 8 * 1u) & LD(snd_handle.index_mask));
         if (pp_ld_s8(ipa_s0 + 13 * 1u) != 0)
             {
                 list_remove(0x80149860u, ipa_s0);

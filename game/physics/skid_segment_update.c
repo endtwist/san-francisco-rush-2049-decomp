@@ -13,6 +13,7 @@
  * ROM: 0x800AFB38 (540 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_skid_quad_init(u32 slot, s16 player, u32 wheel, u32 color);
@@ -41,10 +42,10 @@ void pp_skid_quad_init(u32 slot, s16 player, u32 wheel, u32 color)
                 pp_st_f32(slot + 68 /*.left*/ + (u32)i * 4u, pp_ld_f32(slot + 16 /*.pos*/ + (u32)i * 4u) - wid);
                 pp_st_f32(slot + 80 /*.right*/ + (u32)i * 4u, pp_ld_f32(slot + 16 /*.pos*/ + (u32)i * 4u) + wid);
             }
-        up = pp_ld_f32(0x80123C08u);
+        up = LD(k_skid.road_lift);
         pp_st_f32(slot + 68 /*.left*/ + 1 * 4u, pp_ld_f32(slot + 68 /*.left*/ + 1 * 4u) + up);
         pp_st_f32(slot + 80 /*.right*/ + 1 * 4u, pp_ld_f32(slot + 80 /*.right*/ + 1 * 4u) + up);
-        pp_st_f32(obj + 8 /*EffectObj.f8*/, pp_ld_f32(0x8002EB90u + 0 * 4u));
+        pp_st_f32(obj + 8 /*EffectObj.f8*/, LD(g_timer_sec));
         pp_st_u8(obj + 28 /*EffectObj.color*/ + 0 * 1u, pp_ld_u8(color + 0 * 1u));
         pp_st_u8(obj + 28 /*EffectObj.color*/ + 1 * 1u, pp_ld_u8(color + 1 * 1u));
         pp_st_u8(obj + 28 /*EffectObj.color*/ + 2 * 1u, pp_ld_u8(color + 2 * 1u));

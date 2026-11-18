@@ -11,6 +11,7 @@
  * ROM: 0x800B338C (504 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_venue_ids_init_and_spawn(void);
@@ -34,7 +35,7 @@ void pp_venue_ids_init_and_spawn(void)
             {
                 pp_st_u16(0x801427C0u + (u32)i * 2u, (u16)res_record_find_by_name(pp_ld_u32(0x8011AFFCu + (u32)(i - 224) * 4u), 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 0));
             }
-        if (pp_ld_s8(0x8013FECCu) || pp_ld_s8(0x8013FECDu))
+        if (LD(g_cheats.cone_mines) || LD(g_cheats.car_mines))
             {
                 pp_st_u16(0x801427C0u + (u32)i * 2u, (u16)res_record_find_by_name(0x8012325Cu, 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 0));
                 i++;

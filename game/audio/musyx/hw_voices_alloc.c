@@ -12,6 +12,7 @@
  * ROM: 0x80011104 (840 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_hw_voices_alloc(u16 count, u32 frequency);
@@ -20,29 +21,29 @@ void pp_hw_voices_alloc(u16 count, u32 frequency)
 {
     {
         u16 i;
-        pp_st_u16(0x8003829Cu, count);
-        pp_st_u32(0x80038298u, pp_call_i(pp_ld_u32(0x80038018u), "ii", "indirect", 2, pp_ai(pp_ld_u16(0x8003829Cu) * 104u), pp_ai(0)));
-        pp_st_u32(0x80038294u, pp_ld_u32(0x80038298u));
-        pp_st_u8(0x8003829Eu, 0);
-        for (i = 0; i < pp_ld_u16(0x8003829Cu); i++)
+        ST(g_hw.voice_count, count);
+        ST(g_hw.voice_block, pp_call_i(LD(g_hw.alloc_fn), "ii", "indirect", 2, pp_ai(LD(g_hw.voice_count) * 104u), pp_ai(0)));
+        ST(g_hw.voice_slots, LD(g_hw.voice_block));
+        ST(g_hw.sfd_buffer_index, 0);
+        for (i = 0; i < LD(g_hw.voice_count); i++)
             {
-                pp_st_u8(pp_ld_u32(0x80038298u) + i * 104u + 0 /*AudioState.active*/, 0);
-                pp_st_u8(pp_ld_u32(0x80038298u) + i * 104u + 97 /*AudioState.changed*/, 0);
-                pp_st_u8(pp_ld_u32(0x80038298u) + i * 104u + 96 /*AudioState.bit_index*/, 255);
+                pp_st_u8(LD(g_hw.voice_block) + i * 104u + 0 /*AudioState.active*/, 0);
+                pp_st_u8(LD(g_hw.voice_block) + i * 104u + 97 /*AudioState.changed*/, 0);
+                pp_st_u8(LD(g_hw.voice_block) + i * 104u + 96 /*AudioState.bit_index*/, 255);
             }
-        if (pp_ld_u8(0x80038290u) == 0)
+        if (LD(g_hw.ai_ring_24) == 0)
             {
-                pp_st_u16(0x800382CEu, (u16)(pp_f2i_u32((((f32)frequency / 5.0e1f) / 192.0f) * pp_ld_f32(0x8002D8B8u)) + 1));
+                ST(g_hw.sfd_block_count, (u16)(pp_f2i_u32((((f32)frequency / 5.0e1f) / 192.0f) * pp_ld_f32(0x8002D8B8u)) + 1));
             }
         else
             {
-                pp_st_u16(0x800382CEu, (u16)(pp_f2i_u32((((f32)frequency / 25.0f) / 192.0f) * pp_ld_f32(0x8002D8BCu)) + 1));
+                ST(g_hw.sfd_block_count, (u16)(pp_f2i_u32((((f32)frequency / 25.0f) / 192.0f) * pp_ld_f32(0x8002D8BCu)) + 1));
             }
-        pp_st_u32(0x800382D8u, pp_call_i(pp_ld_u32(0x80038018u), "ii", "indirect", 2, pp_ai(pp_ld_u16(0x800382CEu) * 2576u), pp_ai(0)));
-        pp_st_u32(0x800382DCu, pp_call_i(pp_ld_u32(0x80038018u), "ii", "indirect", 2, pp_ai(pp_ld_u16(0x800382CEu) * 2576u), pp_ai(0)));
-        pp_st_u16(0x800382E0u + 1 * 2u, 0);
-        pp_st_u16(0x800382E0u + 0 * 2u, 0);
-        pp_st_u32(0x800382E4u, pp_call_i(pp_ld_u32(0x80038018u), "ii", "indirect", 2, pp_ai(664), pp_ai(0)));
+        ST(g_hw.sfd_buffer0, pp_call_i(LD(g_hw.alloc_fn), "ii", "indirect", 2, pp_ai(LD(g_hw.sfd_block_count) * 2576u), pp_ai(0)));
+        ST(g_hw.sfd_buffer1, pp_call_i(LD(g_hw.alloc_fn), "ii", "indirect", 2, pp_ai(LD(g_hw.sfd_block_count) * 2576u), pp_ai(0)));
+        ST(g_hw.sfd_used1, 0);
+        ST(g_hw.sfd_used0, 0);
+        ST(g_hw.work_buffer, pp_call_i(LD(g_hw.alloc_fn), "ii", "indirect", 2, pp_ai(664), pp_ai(0)));
         rom_bzero(pp_ld_u32(0x800382E4u), 664);
         rom_osWritebackDCache(pp_ld_u32(0x800382E4u), 664);
     }

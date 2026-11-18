@@ -7,6 +7,7 @@
  * ROM: 0x80096298 (60 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 static void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2);
 u32 pp_res_slot_data_get(s32 index);
@@ -44,7 +45,7 @@ u32 pp_res_slot_data_get(s32 index)
 {
     {
         pp_res_debug_hook(index, 0, 0);
-        return pp_ld_u32(0x80156D38u + (u32)index * 20u + 12 /*ResSlot.data*/);
+        return LD(arr_80156D38, index, p0C);
     }
 }
 

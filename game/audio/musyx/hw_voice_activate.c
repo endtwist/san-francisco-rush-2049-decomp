@@ -5,6 +5,7 @@
  * ROM: 0x80011C84 (84 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_hw_voice_activate(u16 index);
@@ -12,7 +13,7 @@ void pp_hw_voice_activate(u16 index);
 void pp_hw_voice_activate(u16 index)
 {
     {
-        u32 audio = pp_ld_u32(0x80038294u) + index * 104u;
+        u32 audio = LD(g_hw.voice_slots) + index * 104u;
         hw_env_attack(audio);
         pp_st_u8(audio + 0 /*AudioState.active*/, 1);
     }

@@ -18,6 +18,7 @@
  * ROM: none (C helper)  et_rand
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static s32 pp_et_rand(void);
@@ -27,8 +28,8 @@ static /* et_rand @ 0x00000000 */
 s32 pp_et_rand(void)
 {
     {
-        pp_st_s32(0x8011735Cu, pp_ld_s32(0x8011735Cu) * 1103515245 + 12345);
-        return (pp_ld_s32(0x8011735Cu) >> 16) & 32767;
+        ST(g_seed, LD(g_seed) * 1103515245 + 12345);
+        return (LD(g_seed) >> 16) & 32767;
     }
 }
 
@@ -62,43 +63,43 @@ void pp_car_exhaust_flames_update(s16 idx, s32 hidden)
         scene_node_show(pp_ld_s32(mdl + 0 /*CarModels.id*/ + 1 * 4u), 0, 15);
         scene_node_show(pp_ld_s32(mdl + 0 /*CarModels.id*/ + 2 * 4u), 0, 15);
         scene_node_show(pp_ld_s32(mdl + 0 /*CarModels.id*/ + 3 * 4u), 0, 15);
-        if (pp_ld_s32(0x8014A110u) == 2 && idx > 0)
+        if (LD(g_game_mode) == 2 && idx > 0)
             {
                 pp_st_u8(_fp + 0 + 0 /*.b*/ + 3 * 1u, 128);
             }
         else
-            if (pp_ld_s32(0x8014A110u) == 6 && (pp_ld_u32(0x80152818u + (u32)idx * 952u + 908 /*Car.f38C*/) & 1))
+            if (LD(g_game_mode) == 6 && (LD(game_car, idx, pl_flags) & 1))
                 {
-                    pp_st_u8(_fp + 0 + 0 /*.b*/ + 3 * 1u, pp_ld_u8(0x80152818u + (u32)idx * 952u + 929 /*Car.b3A1*/));
+                    pp_st_u8(_fp + 0 + 0 /*.b*/ + 3 * 1u, LD(game_car, idx, pl_armour_alpha));
                 }
-        pp_st_u32(0x8012E700u + (u32)(s16)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 1 * 4u) * 68u + 60 /*ModelSlot.colA*/, pp_ld_u32(_fp + 0 + 0 /*.w*/));
-        pp_st_u32(0x8012E700u + (u32)(s16)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 2 * 4u) * 68u + 60 /*ModelSlot.colA*/, pp_ld_u32(_fp + 0 + 0 /*.w*/));
-        pp_st_u32(0x8012E700u + (u32)(s16)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 3 * 4u) * 68u + 60 /*ModelSlot.colA*/, pp_ld_u32(_fp + 0 + 0 /*.w*/));
+        ST(models, (s16)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 1 * 4u), v3C, pp_ld_u32(_fp + 0 + 0 /*.w*/));
+        ST(models, (s16)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 2 * 4u), v3C, pp_ld_u32(_fp + 0 + 0 /*.w*/));
+        ST(models, (s16)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 3 * 4u), v3C, pp_ld_u32(_fp + 0 + 0 /*.w*/));
         car = 0x80152818u + (u32)idx * 952u;
-        src = pp_ld_u32(0x8012E700u + (u32)(s16)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 0 * 4u) * 68u + 8 /*ModelSlot.node*/);
+        src = LD(models, (s16)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 0 * 4u), obj);
         pp_st_f32(_fp + 4 + 0 * 4u, (pp_ld_f32(src + 0 /*Node.m*/ + 3 * 4u) + pp_ld_f32(src + 0 /*Node.m*/ + 3 * 4u)) + pp_ld_f32(src + 36 /*Node.t*/ + 0 * 4u));
         pp_st_f32(_fp + 4 + 1 * 4u, (pp_ld_f32(src + 0 /*Node.m*/ + 4 * 4u) + pp_ld_f32(src + 0 /*Node.m*/ + 4 * 4u)) + pp_ld_f32(src + 36 /*Node.t*/ + 1 * 4u));
         pp_st_f32(_fp + 4 + 2 * 4u, (pp_ld_f32(src + 0 /*Node.m*/ + 5 * 4u) + pp_ld_f32(src + 0 /*Node.m*/ + 5 * 4u)) + pp_ld_f32(src + 36 /*Node.t*/ + 2 * 4u));
         pp_st_f32(_fp + 4 + 0 * 4u, pp_ld_f32(src + 0 /*Node.m*/ + 6 * 4u) * -5.6f + pp_ld_f32(_fp + 4 + 0 * 4u));
         pp_st_f32(_fp + 4 + 1 * 4u, pp_ld_f32(src + 0 /*Node.m*/ + 7 * 4u) * -5.6f + pp_ld_f32(_fp + 4 + 1 * 4u));
         pp_st_f32(_fp + 4 + 2 * 4u, pp_ld_f32(src + 0 /*Node.m*/ + 8 * 4u) * -5.6f + pp_ld_f32(_fp + 4 + 2 * 4u));
-        pp_st_u32(_fp + 16 + 0 * 4u, pp_ld_u32(0x8012E700u + (u32)(s16)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 1 * 4u) * 68u + 8 /*ModelSlot.node*/));
+        pp_st_u32(_fp + 16 + 0 * 4u, LD(models, (s16)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 1 * 4u), obj));
         mat3_copy(src, pp_ld_u32(_fp + 16 + 0 * 4u));
         pp_st_f32(pp_ld_u32(_fp + 16 + 0 * 4u) + 36 /*Node.t*/ + 0 * 4u, pp_ld_f32(_fp + 4 + 0 * 4u));
         pp_st_f32(pp_ld_u32(_fp + 16 + 0 * 4u) + 36 /*Node.t*/ + 1 * 4u, pp_ld_f32(_fp + 4 + 1 * 4u));
         pp_st_f32(pp_ld_u32(_fp + 16 + 0 * 4u) + 36 /*Node.t*/ + 2 * 4u, pp_ld_f32(_fp + 4 + 2 * 4u));
-        pp_st_u32(_fp + 16 + 1 * 4u, pp_ld_u32(0x8012E700u + (u32)(s16)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 2 * 4u) * 68u + 8 /*ModelSlot.node*/));
+        pp_st_u32(_fp + 16 + 1 * 4u, LD(models, (s16)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 2 * 4u), obj));
         mat3_copy(src, pp_ld_u32(_fp + 16 + 1 * 4u));
         pp_st_f32(pp_ld_u32(_fp + 16 + 1 * 4u) + 36 /*Node.t*/ + 0 * 4u, pp_ld_f32(_fp + 4 + 0 * 4u));
         pp_st_f32(pp_ld_u32(_fp + 16 + 1 * 4u) + 36 /*Node.t*/ + 1 * 4u, pp_ld_f32(_fp + 4 + 1 * 4u));
         pp_st_f32(pp_ld_u32(_fp + 16 + 1 * 4u) + 36 /*Node.t*/ + 2 * 4u, pp_ld_f32(_fp + 4 + 2 * 4u));
-        pp_st_u32(_fp + 16 + 2 * 4u, pp_ld_u32(0x8012E700u + (u32)(s16)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 3 * 4u) * 68u + 8 /*ModelSlot.node*/));
+        pp_st_u32(_fp + 16 + 2 * 4u, LD(models, (s16)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 3 * 4u), obj));
         mat3_copy(src, pp_ld_u32(_fp + 16 + 2 * 4u));
         pp_st_f32(pp_ld_u32(_fp + 16 + 2 * 4u) + 36 /*Node.t*/ + 0 * 4u, pp_ld_f32(_fp + 4 + 0 * 4u));
         pp_st_f32(pp_ld_u32(_fp + 16 + 2 * 4u) + 36 /*Node.t*/ + 1 * 4u, pp_ld_f32(_fp + 4 + 1 * 4u));
         pp_st_f32(pp_ld_u32(_fp + 16 + 2 * 4u) + 36 /*Node.t*/ + 2 * 4u, pp_ld_f32(_fp + 4 + 2 * 4u));
         big = 0;
-        if (pp_ld_s32(0x8014A110u) == 6 && pp_ld_s8(car + 900 /*Car.b384*/) == 3)
+        if (LD(g_game_mode) == 6 && pp_ld_s8(car + 900 /*Car.b384*/) == 3)
             {
                 big = 1;
                 pp_st_f32(car + 884 /*Car.scale*/ + 0 * 4u, 0.1f);
@@ -180,7 +181,7 @@ void pp_car_exhaust_flames_update(s16 idx, s32 hidden)
                 ({ u32 _t14 = pp_ld_u32(_fp + 16 + 2 * 4u) + 0 /*Node.m*/ + 4 * 4u; pp_st_f32(_t14, pp_ld_f32(_t14) * pp_ld_f32(car + 884 /*Car.scale*/ + 2 * 4u)); });
                 ({ u32 _t15 = pp_ld_u32(_fp + 16 + 2 * 4u) + 0 /*Node.m*/ + 5 * 4u; pp_st_f32(_t15, pp_ld_f32(_t15) * pp_ld_f32(car + 884 /*Car.scale*/ + 2 * 4u)); });
             }
-        if (pp_ld_s32(0x8014A110u) == 6 && pp_ld_s16(0x8014A250u + (u32)idx * 2056u + 1732 /*CarState.s6C4*/) >= 0)
+        if (LD(g_game_mode) == 6 && LD(cars, idx, respawn) >= 0)
             {
                 ({ u32 _t16 = 0x8012E700u + (u32)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 1 * 4u) * 68u + 0 /*ModelSlot.flags*/; pp_st_u32(_t16, pp_ld_u32(_t16) | 2147483648u); });
                 ({ u32 _t17 = 0x8012E700u + (u32)pp_ld_s32(mdl + 0 /*CarModels.id*/ + 2 * 4u) * 68u + 0 /*ModelSlot.flags*/; pp_st_u32(_t17, pp_ld_u32(_t17) | 2147483648u); });

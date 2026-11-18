@@ -13,6 +13,7 @@
  * ROM: 0x800E1F80 (1060 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_surface_push_apply(u32 m);
@@ -58,7 +59,7 @@ void pp_surface_push_apply(u32 m)
             {
                 if (pp_ld_f32(m + 1516 /*Car.tireLoad*/ + (u32)i * 4u) <= 0.0f)
                     {
-                        if (pp_ld_u16(pp_ld_u32(0x801497F8u) + pp_ld_u16(m + 1440 /*Car.surface*/ + (u32)i * 2u) * 24u + 2 /*Surface.flags*/) & 48)
+                        if (pp_ld_u16(LD(g_g_polys) + pp_ld_u16(m + 1440 /*Car.surface*/ + (u32)i * 2u) * 24u + 2 /*Surface.flags*/) & 48)
                             {
                                 count++;
                                 mask = mask | (u32)(1 << (i & 31));

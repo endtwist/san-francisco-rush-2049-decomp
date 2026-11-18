@@ -10,6 +10,7 @@
  * ROM: 0x800FD8DC (284 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_car_push_apply(u32 car, u32 dir);
@@ -24,14 +25,14 @@ void pp_car_push_apply(u32 car, u32 dir)
         s32 i;
         if (pp_ld_s8(car + 1600 /*.unk640*/) == 0)
             {
-                mag = pp_ld_f32(0x801247FCu);
+                mag = LD(k_car_push.magnitude_normal);
             }
         else
             {
-                mag = pp_ld_f32(0x80124800u);
+                mag = LD(k_car_push.magnitude_crashed);
             }
         len = (pp_ld_f32(dir + 0 * 4u) * pp_ld_f32(dir + 0 * 4u) + pp_ld_f32(dir + 1 * 4u) * pp_ld_f32(dir + 1 * 4u)) + pp_ld_f32(dir + 2 * 4u) * pp_ld_f32(dir + 2 * 4u);
-        if (len < pp_ld_f32(0x80124804u))
+        if (len < LD(k_car_push.min_len2))
             {
                 pp_st_f32(_fp + 0 + 0 * 4u, mag);
                 pp_st_f32(_fp + 0 + 1 * 4u, 0.0f);

@@ -15,6 +15,7 @@
  * ROM: 0x80095A24 (236 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_voice_request_post(u32 node);
@@ -32,7 +33,7 @@ void pp_voice_request_post(u32 node)
         if (pp_ld_u8(node + 8 /*Node.kind*/) != 4 && pp_ld_u8(node + 8 /*Node.kind*/) == 2 && pp_ld_s8(pp_ld_u32(node + 12 /*Node.entry*/) + 0 /*Entry.flags*/ + 1 * 1u) == 0)
             {
                 entry = pp_ld_u32(node + 12 /*Node.entry*/);
-                cur = pp_ld_u32(0x80146160u + 12 /*List.head*/);
+                cur = LD(voice_req_active_list.tail);
                 while (cur)
                     {
                         next = pp_ld_u32(cur + 4 /*Node.next*/);
@@ -58,7 +59,7 @@ static
 u32 pp_voice_req_find(u32 entry)
 {
     {
-        u32 p = pp_ld_u32(0x80146160u + 12 /*List.head*/);
+        u32 p = LD(voice_req_active_list.tail);
         while (p)
             {
                 if (entry == pp_ld_u32(p + 12 /*Node.entry*/) && pp_ld_u8(p + 8 /*Node.kind*/) == 3)
@@ -77,17 +78,17 @@ void pp_voice_request_surround_pan_set(s32 handle, f32 value)
         if (handle != -1)
             {
                 offset = (handle & 255) * 24;
-                if (handle == pp_ld_s32(pp_ld_u32(0x80144C48u) + (u32)offset * 1u + 8 * 1u))
+                if (handle == pp_ld_s32(LD(snd_voices.table) + (u32)offset * 1u + 8 * 1u))
                     {
-                        node = pp_voice_req_find((u32)offset * 1u + pp_ld_u32(0x80144C48u));
+                        node = pp_voice_req_find((u32)offset * 1u + LD(snd_voices.table));
                         if (node == 0)
                             {
-                                node = pp_ld_u32(0x80146138u + 12 /*List.head*/);
+                                node = LD(voice_req_free_list.tail);
                                 pp_st_u8(node + 9 /*Node.busy*/, 0);
                                 list_remove(0x80146138u, node);
                                 pp_st_u8(node + 8 /*Node.kind*/, 3);
                                 pp_st_f32(node + 16 /*Node.value*/, -2.0f);
-                                pp_st_u32(node + 12 /*Node.entry*/, (u32)offset * 1u + pp_ld_u32(0x80144C48u));
+                                pp_st_u32(node + 12 /*Node.entry*/, (u32)offset * 1u + LD(snd_voices.table));
                                 pp_st_f32(node + 20 /*Node.stream*/, -2.0f);
                                 pp_st_f32(node + 28 /*Node.route*/, -2.0f);
                                 pp_st_f32(node + 24 /*Node.priority*/, value);

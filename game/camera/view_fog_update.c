@@ -7,6 +7,7 @@
  * ROM: 0x800AB18C (924 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_view_fog_update(s32 index, u32 pos);
 
@@ -25,11 +26,11 @@ void pp_view_fog_update(s32 index, u32 pos)
         if (pp_ld_s8(0x8013F1D8u))
             {
                 view = (u32)((s32)0x8017A510u + index * 72);
-                pp_st_u16(view + 64 /*.near_clip*/, (u16)pp_ld_s16(0x8011E810u + (u32)pp_ld_s16(0x8014A108u) * 8u + (u32)pp_ld_s8(0x8013F1D8u) * 2u));
+                pp_st_u16(view + 64 /*.near_clip*/, (u16)pp_ld_s16(0x8011E810u + (u32)LD(g_num_humans) * 8u + (u32)pp_ld_s8(0x8013F1D8u) * 2u));
                 pp_st_u16(view + 66 /*.far_clip*/, 1000);
-                pp_st_f32(view + 60 /*.fog*/, (f32)pp_ld_s16(0x8011E7F0u + (u32)pp_ld_s16(0x8014A108u) * 8u + (u32)pp_ld_s8(0x8013F1D8u) * 2u));
-                pp_st_f32(0x80151AA0u, pp_ld_f32(0x8011E7A8u + (u32)pp_ld_s16(0x8014A108u) * 16u + (u32)pp_ld_s8(0x8013F1D8u) * 4u));
-                region = pp_ld_u32(0x8011E76Cu + (u32)pp_ld_s8(0x8014978Cu) * 4u);
+                pp_st_f32(view + 60 /*.fog*/, (f32)pp_ld_s16(0x8011E7F0u + (u32)LD(g_num_humans) * 8u + (u32)pp_ld_s8(0x8013F1D8u) * 2u));
+                ST(g_fog.value, pp_ld_f32(0x8011E7A8u + (u32)LD(g_num_humans) * 16u + (u32)pp_ld_s8(0x8013F1D8u) * 4u));
+                region = pp_ld_u32(0x8011E76Cu + (u32)LD(g_track_index) * 4u);
                 if (region)
                     {
                         nearest = 0;
@@ -70,7 +71,7 @@ void pp_view_fog_update(s32 index, u32 pos)
                                         pp_st_u16(view + 64 /*.near_clip*/, (u16)(pp_ld_u16(view + 66 /*.far_clip*/) - 4));
                                     }
                                 pp_st_f32(view + 60 /*.fog*/, (f32)(s32)pp_ld_s16(nearest + 10 /*.fog*/) + ratio * (pp_ld_f32(view + 60 /*.fog*/) - (f32)(s32)pp_ld_s16(nearest + 10 /*.fog*/)));
-                                pp_st_f32(0x80151AA0u, (f32)(s32)pp_ld_s16(nearest + 10 /*.fog*/) + ratio * (pp_ld_f32(0x80151AA0u) - (f32)(s32)pp_ld_s16(nearest + 10 /*.fog*/)));
+                                ST(g_fog.value, (f32)(s32)pp_ld_s16(nearest + 10 /*.fog*/) + ratio * (LD(g_fog.value) - (f32)(s32)pp_ld_s16(nearest + 10 /*.fog*/)));
                             }
                     }
             }

@@ -8,6 +8,7 @@
  * ROM: 0x800B61A8 (84 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
@@ -15,7 +16,7 @@ s32 pp_sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 s32 pp_sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3)
 {
     {
-        if (pp_ld_s8(0x8010FFC0u) == 0)
+        if (LD(g_sfx_enable) == 0)
             {
                 return -1;
             }

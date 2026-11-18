@@ -16,6 +16,7 @@
  * ROM: 0x8008D93C (1840 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_anim_state_update(u32 v, s16 op);
@@ -97,7 +98,7 @@ void pp_anim_state_update(u32 v, s16 op)
                         spring2 = (f32)0;
                     else
                         spring2 = ((((f32)rom_rand() * 2.0f) / 32768.0f - 1.0f) * t) * 0.25f;
-                pp_st_f32(0x80150B70u + (u32)controller * 152u + 144 /*Control152.spring_save*/, pp_ld_f32(0x80150B70u + (u32)controller * 152u + 144 /*Control152.spring_save*/) * 0.75f + spring2);
+                ST(views, controller, spring_save, LD(views, controller, spring_save) * 0.75f + spring2);
             }
         vel = pp_ld_f32(m + 1080 /*Model2056.tires*/ + (u32)tire * 92u + 64 /*Tire92.angular_velocity*/);
         lastpos = pp_ld_f32(v + 12 /*Visual.angle*/);

@@ -9,6 +9,7 @@
  * ROM: 0x80023B50 (140 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_synth_var_set(u32 voice, u8 isController, u8 index, s16 value);
@@ -29,7 +30,7 @@ void pp_synth_var_set(u32 voice, u8 isController, u8 index, s16 value)
                     }
                 else
                     {
-                        pp_st_s16(0x8004BE98u + (u32)(index - 16) * 2u, value);
+                        ST(arr_8004BE98, index - 16, word, value);
                     }
             }
     }

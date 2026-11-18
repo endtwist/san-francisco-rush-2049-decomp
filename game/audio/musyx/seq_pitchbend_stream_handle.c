@@ -9,6 +9,7 @@
  * ROM: 0x8001824C (508 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_seq_pitchbend_stream_handle(void);
@@ -28,20 +29,20 @@ void pp_seq_pitchbend_stream_handle(void)
         for (i = 0; i < 64; i++)
             {
                 done = 0;
-                if (pp_ld_u32(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 16 /*Track.first10*/) != 0)
+                if (pp_ld_u32(LD(st_seq.current_context) + 1384 /*Context.tracks*/ + (u32)i * 40u + 16 /*Track.first10*/) != 0)
                     {
                         do
                             {
-                                first = pp_ld_u8(pp_ld_u32(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 16 /*Track.first10*/) + 0 * 1u);
-                                second = pp_ld_u8(pp_ld_u32(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 16 /*Track.first10*/) + 1 * 1u);
+                                first = pp_ld_u8(pp_ld_u32(LD(st_seq.current_context) + 1384 /*Context.tracks*/ + (u32)i * 40u + 16 /*Track.first10*/) + 0 * 1u);
+                                second = pp_ld_u8(pp_ld_u32(LD(st_seq.current_context) + 1384 /*Context.tracks*/ + (u32)i * 40u + 16 /*Track.first10*/) + 1 * 1u);
                                 if (first == 128 && second == 0)
                                     {
-                                        pp_st_u32(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 16 /*Track.first10*/, 0);
+                                        pp_st_u32(LD(st_seq.current_context) + 1384 /*Context.tracks*/ + (u32)i * 40u + 16 /*Track.first10*/, 0);
                                         done = 1;
                                     }
                                 else
                                     {
-                                        now = pp_ld_u32(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 4 /*Track.whole*/) + pp_ld_u32(pp_ld_u32(0x8004BE80u) + 288 /*Context.lookahead120*/);
+                                        now = pp_ld_u32(LD(st_seq.current_context) + 1384 /*Context.tracks*/ + (u32)i * 40u + 4 /*Track.whole*/) + pp_ld_u32(LD(st_seq.current_context) + 288 /*Context.lookahead120*/);
                                         if (first & 128)
                                             {
                                                 increment = (u16)(((first & 127) << 8) | second);
@@ -52,28 +53,28 @@ void pp_seq_pitchbend_stream_handle(void)
                                                 increment = first;
                                                 width = 1;
                                             }
-                                        deadline = pp_ld_u32(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 28 /*Track.firstTime1C*/) + increment;
+                                        deadline = pp_ld_u32(LD(st_seq.current_context) + 1384 /*Context.tracks*/ + (u32)i * 40u + 28 /*Track.firstTime1C*/) + increment;
                                         if (now >= deadline)
                                             {
-                                                ({ u32 _t1 = pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 16 /*Track.first10*/; pp_st_u32(_t1, pp_ld_u32(_t1) + (u32)width * 1u); });
-                                                pp_st_u32(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 28 /*Track.firstTime1C*/, deadline);
-                                                first = pp_ld_u8(pp_ld_u32(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 16 /*Track.first10*/) + 0 * 1u);
-                                                second = pp_ld_u8(pp_ld_u32(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 16 /*Track.first10*/) + 1 * 1u);
+                                                ({ u32 _t1 = LD(st_seq.current_context) + 1384 /*Context.tracks*/ + (u32)i * 40u + 16 /*Track.first10*/; pp_st_u32(_t1, pp_ld_u32(_t1) + (u32)width * 1u); });
+                                                pp_st_u32(LD(st_seq.current_context) + 1384 /*Context.tracks*/ + (u32)i * 40u + 28 /*Track.firstTime1C*/, deadline);
+                                                first = pp_ld_u8(pp_ld_u32(LD(st_seq.current_context) + 1384 /*Context.tracks*/ + (u32)i * 40u + 16 /*Track.first10*/) + 0 * 1u);
+                                                second = pp_ld_u8(pp_ld_u32(LD(st_seq.current_context) + 1384 /*Context.tracks*/ + (u32)i * 40u + 16 /*Track.first10*/) + 1 * 1u);
                                                 if (first & 128)
                                                     {
                                                         change = (s16)(((u32)first << 8) | second);
                                                         change = (s16)((u16)change << 1);
                                                         change = (s16)(change >> 1);
-                                                        ({ u32 _t2 = pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 16 /*Track.first10*/; pp_st_u32(_t2, pp_ld_u32(_t2) + 2 * 1u); });
+                                                        ({ u32 _t2 = LD(st_seq.current_context) + 1384 /*Context.tracks*/ + (u32)i * 40u + 16 /*Track.first10*/; pp_st_u32(_t2, pp_ld_u32(_t2) + 2 * 1u); });
                                                     }
                                                 else
                                                     {
                                                         change = first;
                                                         change = (s16)((u16)change << 9);
                                                         change = (s16)(change >> 9);
-                                                        ({ u32 _t3 = pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 16 /*Track.first10*/; u32 _o = pp_ld_u32(_t3); u32 _n = _o + 1; pp_st_u32(_t3, _n); _n; });
+                                                        ({ u32 _t3 = LD(st_seq.current_context) + 1384 /*Context.tracks*/ + (u32)i * 40u + 16 /*Track.first10*/; u32 _o = pp_ld_u32(_t3); u32 _n = _o + 1; pp_st_u32(_t3, _n); _n; });
                                                     }
-                                                ({ u32 _t4 = pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 24 /*Track.first18*/; pp_st_u16(_t4, (u16)(pp_ld_u16(_t4) + change)); });
+                                                ({ u32 _t4 = LD(st_seq.current_context) + 1384 /*Context.tracks*/ + (u32)i * 40u + 24 /*Track.first18*/; pp_st_u16(_t4, (u16)(pp_ld_u16(_t4) + change)); });
                                                 inpSetMidiCtrl(128, pp_ld_u8(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 36 /*Track.channel24*/), (u8)pp_ld_u32(0x8004BE78u), (u8)(pp_ld_u16(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 24 /*Track.first18*/) >> 7));
                                                 inpSetMidiCtrl(129, pp_ld_u8(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 36 /*Track.channel24*/), (u8)pp_ld_u32(0x8004BE78u), (u8)(pp_ld_u16(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 24 /*Track.first18*/) & 127));
                                             }

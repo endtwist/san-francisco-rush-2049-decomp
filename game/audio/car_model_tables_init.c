@@ -19,6 +19,7 @@
  * ROM: 0x800B2928 (692 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_car_model_tables_init(s32 for_game);
@@ -33,7 +34,7 @@ void pp_car_model_tables_init(s32 for_game)
         s32 model;
         for (i = 0; i < 32; i++)
             {
-                pp_st_u32(0x8013F300u + (u32)i * 4u, (u32)((u16)(((pp_ld_u8(0x801226C0u + (u32)i * 4u + 0 /*Rgb.r*/) << 8) & 63488) | ((pp_ld_u8(0x801226C0u + (u32)i * 4u + 1 /*Rgb.g*/) << 3) & 1984) | ((pp_ld_u8(0x801226C0u + (u32)i * 4u + 2 /*Rgb.b*/) >> 2) & 62) | (0 & 1)) | 1));
+                pp_st_u32(0x8013F300u + (u32)i * 4u, (u32)((u16)(((LD(arr_801226C0, i, r) << 8) & 63488) | ((LD(arr_801226C0, i, g) << 3) & 1984) | ((pp_ld_u8(0x801226C0u + (u32)i * 4u + 2 /*Rgb.b*/) >> 2) & 62) | (0 & 1)) | 1));
             }
         pp_st_u8(0x80138664u + 0 /*Four.a*/, 11);
         pp_st_u8(0x80138664u + 1 /*Four.b*/, 5);
@@ -44,7 +45,7 @@ void pp_car_model_tables_init(s32 for_game)
                 return;
             }
         rom_memset(0x80139320u, 0, 3328);
-        if (pp_ld_u32(0x801174B4u) & 256)
+        if (LD(g_gstate) & 256)
             {
                 pp_call_v(0x80391470u, "", "fe_car_models_reset", 0);
                 for (j = 0; j < 156; j++)
@@ -64,7 +65,7 @@ void pp_car_model_tables_init(s32 for_game)
             {
                 if (MBOX_FindTexture_Err(pp_ld_u32(0x8011B3A0u + (u32)k * 4u), _fp + 0, 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 0))
                     {
-                        pp_st_u32(0x80143F68u + (u32)k * 4u, pp_ld_u32(0x80151AE8u + (u32)(pp_ld_u16(_fp + 0) >> 10) * 8u + 0 /*TexTable.defs*/) + (u32)(pp_ld_u16(_fp + 0) & 1023) * 36u);
+                        pp_st_u32(0x80143F68u + (u32)k * 4u, LD(arr_80151AE8, pp_ld_u16(_fp + 0) >> 10, first) + (u32)(pp_ld_u16(_fp + 0) & 1023) * 36u);
                     }
                 else
                     {

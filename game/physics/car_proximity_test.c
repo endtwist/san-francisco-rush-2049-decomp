@@ -11,6 +11,7 @@
  * ROM: 0x8010C6C8 (260 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 s32 pp_car_proximity_test(u32 player_index, u32 point, u32 radius_in, u32 radial_error);
 
@@ -27,7 +28,7 @@ s32 pp_car_proximity_test(u32 player_index, u32 point, u32 radius_in, u32 radial
         index = pp_ld_s16(player_index);
         player = 0x80152818u + (u32)index * 952u;
         radius = pp_ld_f32(radius_in);
-        if (!pp_ld_s8(0x8014AA3Au + (u32)index * 2056u + 0 /*ProximityEnabled.enabled*/))
+        if (!LD(cars, index, done_a))
             return 0;
         {
             pp_st_f32(_fp + 12 + 0 * 4u, pp_ld_f32(point + 0 * 4u));

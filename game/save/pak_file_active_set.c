@@ -11,6 +11,7 @@
  * ROM: 0x800A3424 (228 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_pak_file_active_set(u32 handle, s32 active);
 
@@ -27,7 +28,7 @@ void pp_pak_file_active_set(u32 handle, s32 active)
                         pp_st_s8(0x80144030u + (u32)port * 772u + 132 /*Pak772.files*/ + pp_ld_u8(pp_ld_u32(handle + 0 /*Handle.object*/) + 17 /*Object.file*/) * 40u + 0 /*PakFile40.active*/, (s8)active);
                         if (active)
                             {
-                                pp_st_s8(0x80144030u + (u32)port * 772u + 10 /*Pak772.files_active*/, 1);
+                                ST(paks, port, files_active, 1);
                             }
                         else
                             {
@@ -40,10 +41,10 @@ void pp_pak_file_active_set(u32 handle, s32 active)
                                     }
                                 if (i >= 16)
                                     {
-                                        pp_st_s8(0x80144030u + (u32)port * 772u + 10 /*Pak772.files_active*/, 0);
+                                        ST(paks, port, files_active, 0);
                                         if (pp_ld_s8(0x80144030u + (u32)port * 772u + 9 /*Pak772.retained*/) == 0)
                                             {
-                                                pp_st_s8(0x80144030u + (u32)port * 772u + 1 /*Pak772.enabled*/, 0);
+                                                ST(paks, port, enabled, 0);
                                             }
                                     }
                             }

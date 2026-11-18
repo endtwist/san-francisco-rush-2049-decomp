@@ -14,6 +14,7 @@
  * ROM: 0x800B4B00 (148 bytes)  profile_track_option_get
  */
 #include "pp_rt.h"
+#include "state.h"
 
 static s8 pp_profile_option_primary_get(u32 owner, u8 selector);
 static s8 pp_profile_option_secondary_get(u32 owner, u8 selector);
@@ -143,7 +144,7 @@ s32 pp_profile_option_get(u32 owner, u8 selector)
             {
                 return pp_ld_s8(pp_ld_u32(pp_ld_u32(pp_ld_u32(owner + 0 /*Owner.object*/) + 44 /*Object.resource*/) + 0 /*Resource.fields*/) + 32 /*Fields.normal*/ + selector * 1u);
             }
-        mode = pp_ld_s8(0x8014978Cu);
+        mode = LD(g_track_index);
         if (mode >= 0 && mode < 6)
             {
                 return pp_profile_track_option_get(owner, selector, mode);

@@ -7,6 +7,7 @@
  * ROM: 0x8010E8B4 (340 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_notice_box_create_once(s32 arg0);
@@ -23,7 +24,7 @@ s32 pp_notice_box_create_once(s32 arg0)
                         rom_osRecvMesg(0x801461D0u, 0, 1);
                         sp44 = text_font_set(13);
                         rom_osSendMesg(0x801461D0u, 0, 0);
-                        pp_st_s8(0x8011AD6Cu, (s8)(pp_ld_u8(0x80156CF0u + (u32)(pp_ld_s32(0x8015698Cu) * 16) * 1u) == 0));
+                        ST(video_options.controller_flag, (s8)(pp_ld_u8(0x80156CF0u + (u32)(pp_ld_s32(0x8015698Cu) * 16) * 1u) == 0));
                         video_options_title_box_set();
                         temp_t0 = (s16)(text_line_height() * 2 + 10);
                         ui_box_create(pp_ld_s32(0x8011AD70u + 0 * 1u) - 8, temp_t0 - 4, pp_ld_s32(0x8011AD70u + 0 * 1u) + pp_ld_s32(0x8011AD70u + 4 * 1u) + 8, temp_t0 + pp_ld_s32(0x8011AD70u + 8 * 1u) + 4, 176, 0, 0, 0);

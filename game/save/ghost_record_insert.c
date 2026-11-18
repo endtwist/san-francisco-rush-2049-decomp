@@ -18,6 +18,7 @@
  * ROM: 0x800CB748 (600 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_ghost_record_insert(u32 entry, u32 payload);
@@ -33,11 +34,11 @@ void pp_ghost_record_insert(u32 entry, u32 payload)
         u32 row;
         if (pp_ld_s8(0x80156994u) == 0)
             {
-                row = pp_ld_u32(0x8012E6F8u);
+                row = LD(g_ghost.slot_table);
             }
         else
             {
-                row = pp_ld_u32(0x8012E6F8u) + (u32)(((pp_ld_u8(entry + 7 /*Header88.mode*/) ? 6 : 0) + pp_ld_s8(entry + 6 /*Header88.player*/)) * 3) * 4u;
+                row = LD(g_ghost.slot_table) + (u32)(((pp_ld_u8(entry + 7 /*Header88.mode*/) ? 6 : 0) + pp_ld_s8(entry + 6 /*Header88.player*/)) * 3) * 4u;
             }
         for (i = 0; i < pp_ld_u8(0x8013FECAu); i++)
             {

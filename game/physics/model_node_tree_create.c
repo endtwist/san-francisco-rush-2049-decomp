@@ -14,6 +14,7 @@
  * ROM: 0x800AC3D8 (648 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_model_node_tree_create(u32 node, s16 parent);
@@ -36,7 +37,7 @@ void pp_model_node_tree_create(u32 node, s16 parent)
                     {
                         result = parent;
                         model = res_record_find_by_name(current, 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 1);
-                        if (pp_ld_u32(0x801174B4u) & 8)
+                        if (LD(g_gstate) & 8)
                             result = (s16)scene_node_create(model, current + 16 /*Node104.transform*/, (s16)result, pp_node_flags(current) | 3584);
                         else
                             result = (s16)scene_node_create(model, current + 16 /*Node104.transform*/, (s16)result, pp_ld_u32(current + 64 /*Node104.flags*/));
@@ -51,7 +52,7 @@ void pp_model_node_tree_create(u32 node, s16 parent)
                             first = (s16)result;
                     }
                 if (pp_ld_s16(current + 68 /*Node104.sibling*/) >= 0)
-                    current = pp_ld_u32(0x80149B80u) + (u32)pp_ld_s16(current + 68 /*Node104.sibling*/) * 104u;
+                    current = LD(scene_boxes) + (u32)pp_ld_s16(current + 68 /*Node104.sibling*/) * 104u;
                 else
                     current = 0;
             }
@@ -59,10 +60,10 @@ void pp_model_node_tree_create(u32 node, s16 parent)
         while (current)
             {
                 if (pp_ld_s16(current + 70 /*Node104.child*/) >= 0)
-                    pp_model_node_tree_create(pp_ld_u32(0x80149B80u) + (u32)pp_ld_s16(current + 70 /*Node104.child*/) * 104u, first);
+                    pp_model_node_tree_create(LD(scene_boxes) + (u32)pp_ld_s16(current + 70 /*Node104.child*/) * 104u, first);
                 first++;
                 if (pp_ld_s16(current + 68 /*Node104.sibling*/) >= 0)
-                    current = pp_ld_u32(0x80149B80u) + (u32)pp_ld_s16(current + 68 /*Node104.sibling*/) * 104u;
+                    current = LD(scene_boxes) + (u32)pp_ld_s16(current + 68 /*Node104.sibling*/) * 104u;
                 else
                     current = 0;
             }

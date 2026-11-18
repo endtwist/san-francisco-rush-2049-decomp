@@ -7,6 +7,7 @@
  * ROM: 0x800FFDE8 (1916 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 #define W2_NP 0x80151AD0u
@@ -53,7 +54,7 @@ void pp_game_results_exit(s32 arg)
     pp_st_s32(0x80118E24u, 1);
     if (pp_ld_u8(rec + 1) == 5) goto end;
     u32 flag = 0x8015418Cu + (u32)player;
-    if (pp_ld_s8(flag) != 1 && (pp_ld_u32(0x801174B4u) & 0x7C0000u) == 0) goto end;
+    if (pp_ld_s8(flag) != 1 && (LD(g_gstate) & 0x7C0000u) == 0) goto end;
     {
         u32 car = 0x80111998u + (u32)(player * 1088);
         u32 cam = 0x80150B70u + (u32)(player * 152);
@@ -69,7 +70,7 @@ void pp_game_results_exit(s32 arg)
         pp_st_s32(0x80118E20u, 0);
         pp_st_s32(0x80118E24u, 1);
         if (pp_ld_s8(flag) == 0) {
-            if ((pp_ld_u32(0x801174B4u) & 0x7C0000u) != 0) {
+            if ((LD(g_gstate) & 0x7C0000u) != 0) {
                 w2_lock(pp_ld_s16(W2_NP) == 1 ? 0xA : 0xB);
                 w2_colour(1);
                 u32 b = 0x80113EE0u + (u32)(pp_ld_s16(W2_NP) * 96) + (u32)((s8)arg * 24);
@@ -93,15 +94,15 @@ void pp_game_results_exit(s32 arg)
             screen_dim_curve_set(pp_ld_f32(row + 0x38) - 10.0f);
             w2_project((s8)arg, row + 0x30, cam, out);
             f32 k = i == 10 ? 35.0f : i == 11 ? 55.0f : 45.0f;
-            f32 d = ((k * scale) * 300.0f) / pp_ld_f32(0x80112AB0u);
+            f32 d = ((k * scale) * 300.0f) / LD(g_mainui.layout.depth);
             x = pp_f2i_s32((f32)pp_ld_s16(out) - d);
             y = pp_ld_s16(out + 2);
-            pp_st_u32(0x80118E28u, pp_ld_u32(0x801146BCu));
-            pp_st_u32(0x80118E2Cu, pp_ld_u32(0x801146C0u));
+            ST(g_text.shadow_color_a, LD(g_text.menu_shadow_a));
+            ST(g_text.shadow_color_b, LD(g_text.menu_shadow_b));
             if (pp_ld_f32(row + 8) < pp_ld_f32(0x80124844u)) {
                 w2_colour(1);
                 u32 t = pp_ld_u8(rec + 1);
-                if (pp_ld_s8(0x80144036u + t * 772u) == 0 && i == 10) w2_colour(3);
+                if (LD(paks, t, rumble_pak) == 0 && i == 10) w2_colour(3);
             } else {
                 w2_colour(0x16);
             }
@@ -109,9 +110,9 @@ void pp_game_results_exit(s32 arg)
             if (i == 10) {
                 f32 d2 = (25.0f * scale) * 300.0f;
                 w2_project((s8)arg, car + 0x330, cam, out);
-                x = pp_f2i_s32((f32)pp_ld_s16(out) - d2 / pp_ld_f32(0x80112AB0u));
+                x = pp_f2i_s32((f32)pp_ld_s16(out) - d2 / LD(g_mainui.layout.depth));
                 u32 t = pp_ld_u8(rec + 1);
-                s32 sel = pp_ld_s8(0x80144036u + t * 772u);
+                s32 sel = LD(paks, t, rumble_pak);
                 y = pp_ld_s16(out + 2);
                 u32 s;
                 if (sel == 0) s = w2_string(0x20, 0);

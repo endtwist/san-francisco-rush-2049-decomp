@@ -7,6 +7,7 @@
  * ROM: 0x80092B80 (72 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 u16 pp_car_model_texture_get(s16 arg0, u8 arg1);
 
@@ -18,7 +19,7 @@ u16 pp_car_model_texture_get(s16 arg0, u8 arg1)
             {
                 return pp_ld_u16(0x801428FAu);
             }
-        return pp_ld_u16(0x801427C0u + (u32)(arg0 * 3) * 2u);
+        return LD(texframes, arg0 * 3, tex_id);
     }
 }
 

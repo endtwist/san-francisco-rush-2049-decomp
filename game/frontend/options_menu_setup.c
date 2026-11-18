@@ -6,6 +6,7 @@
  * ROM: 0x800DABDC (1540 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_options_menu_setup(void);
@@ -29,7 +30,7 @@ void pp_options_menu_setup(void)
         s32 temp_t9;
         s32 temp_v0;
         s32 temp_v1;
-        pp_st_s8(0x80117428u, 1);
+        ST(g_options.synced, 1);
         rom_osRecvMesg(0x801461D0u, 0, 1);
         text_font_set(13);
         rom_osSendMesg(0x801461D0u, 0, 0);
@@ -38,7 +39,7 @@ void pp_options_menu_setup(void)
         text_font_set(11);
         rom_osSendMesg(0x801461D0u, 0, 0);
         temp_s4_2 = temp_s4 - text_line_height();
-        pp_st_s16(0x80149D9Cu, 0);
+        ST(options_menu.row_count, 0);
         var_v1 = 0x80116D14u;
         do
             {
@@ -46,32 +47,32 @@ void pp_options_menu_setup(void)
                 var_v1 = var_v1 + 1 * 4u;
                 if (temp_t9 != 0)
                     {
-                        pp_st_s16(0x80149D9Cu, (s16)(pp_ld_s16(0x80149D9Cu) + 1));
+                        ST(options_menu.row_count, (s16)(LD(options_menu.row_count) + 1));
                     }
             }
         while (var_v1 != 0x80116D4Cu);
-        if (pp_ld_s16(0x80149D9Cu) < pp_div_s32(temp_s4_2, (s32)pp_call_i(0x800B3F50u, "i", "text_line_height", 1, pp_ai(0))))
+        if (LD(options_menu.row_count) < pp_div_s32(temp_s4_2, (s32)pp_call_i(0x800B3F50u, "i", "text_line_height", 1, pp_ai(0))))
             {
-                pp_st_s16(0x80149B84u, pp_ld_s16(0x80149D9Cu));
+                ST(options_menu.visible_rows, LD(options_menu.row_count));
             }
         else
             {
                 pp_st_s16(0x80149B84u, (s16)pp_div_s32(temp_s4_2, text_line_height()));
             }
-        pp_st_s16(0x80116D9Cu, 0);
-        if (pp_ld_s32(0x80116D14u + (u32)pp_ld_s16(0x80116D9Cu) * 4u) == 0)
+        ST(cursor_116D9C, 0);
+        if (pp_ld_s32(0x80116D14u + (u32)LD(cursor_116D9C) * 4u) == 0)
             {
                 do
                     {
-                        pp_st_s16(0x80116D9Cu, (s16)(pp_ld_s16(0x80116D9Cu) + 1));
-                        if (pp_ld_s16(0x80116D9Cu) >= 14)
+                        ST(cursor_116D9C, (s16)(LD(cursor_116D9C) + 1));
+                        if (LD(cursor_116D9C) >= 14)
                             {
-                                pp_st_s16(0x80116D9Cu, 0);
+                                ST(cursor_116D9C, 0);
                             }
                     }
-                while (pp_ld_s32(0x80116D14u + (u32)pp_ld_s16(0x80116D9Cu) * 4u) == 0);
+                while (pp_ld_s32(0x80116D14u + (u32)LD(cursor_116D9C) * 4u) == 0);
             }
-        pp_st_s16(0x80149DA2u, pp_ld_s16(0x80116D9Cu));
+        ST(options_menu.scroll, LD(cursor_116D9C));
         pp_st_s32(0x80116DA0u, 0);
         if (pp_ld_s32(0x801174B4u) & 2080636926)
             {
@@ -118,14 +119,14 @@ void pp_options_menu_setup(void)
                 pp_st_f32(0x8011650Cu + 2036 * 1u, 115.0f);
                 pp_st_s32(0x80116CFCu + 0 * 1u, 0);
                 pp_st_f32(0x8011650Cu + 2040 * 1u, 2.0e2f);
-                pp_st_s32(0x80116D0Cu, 1);
-                pp_st_s32(0x80116D10u, 1);
+                ST(options_menu.list_mode, 1);
+                ST(options_menu.snap, 1);
                 view_records_reset_all();
                 var_v0 = NewMultiBlit(0, 0, 0x80116D4Cu, 1);
             }
         else
             {
-                pp_st_s8(0x80116DA8u, (s8)(pp_ld_u8(0x80156CF0u + (u32)(pp_ld_s32(2148886924u) * 16) * 1u) == 0));
+                ST(options_menu.controller_removed, (s8)(pp_ld_u8(0x80156CF0u + (u32)(pp_ld_s32(2148886924u) * 16) * 1u) == 0));
                 rom_osRecvMesg(0x801461D0u, 0, 1);
                 text_font_set(13);
                 rom_osSendMesg(0x801461D0u, 0, 0);
@@ -137,9 +138,9 @@ void pp_options_menu_setup(void)
                 ui_box_create(40, temp_s4_3 - 4, 280, text_line_height() * pp_ld_s16(0x80149B84u) + temp_s4_3 + 4, 176, 0, 0, 0);
                 var_v0 = NewMultiBlit(0, 0, 0x80116D70u, 1);
             }
-        pp_st_s32(0x80116D98u, (s32)var_v0);
+        ST(options_menu.blit, (s32)var_v0);
         (s32)pp_call_i(0x800B6138u, "i", "controller_and_player_input_clear", 1, pp_ai(0));
-        pp_st_s8(0x80116D94u, 1);
+        ST(options_menu.built, 1);
     }
 }
 

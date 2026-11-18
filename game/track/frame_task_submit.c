@@ -14,6 +14,7 @@
  * ROM: 0x800EDACC (540 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_frame_task_submit(void);
@@ -25,9 +26,9 @@ void pp_frame_task_submit(void)
         u32 record;
         u32 command;
         u32 display;
-        pp_st_u32(0x80156BA8u, pp_ld_u32(0x801497C8u));
-        pp_st_u32(0x80156BCCu, pp_ld_u32(0x80149438u));
-        record = 0x80156BE0u + (u32)pp_ld_s8(0x8015F72Du) * 128u;
+        pp_st_u32(0x80156BA8u, LD(g_gfxp));
+        pp_st_u32(0x80156BCCu, LD(gfx2p));
+        record = 0x80156BE0u + (u32)LD(frameidx) * 128u;
         text_cmd_queue_replay(1);
         display = ui_dl_end();
         command = ({ u32 _t1 = 0x801497C8u; u32 _o = pp_ld_u32(_t1); u32 _n = _o + 8; pp_st_u32(_t1, _n); _o; });
@@ -39,15 +40,15 @@ void pp_frame_task_submit(void)
         command = ({ u32 _t3 = 0x801497C8u; u32 _o = pp_ld_u32(_t3); u32 _n = _o + 8; pp_st_u32(_t3, _n); _o; });
         pp_st_u32(command + 0 /*Gfx.words*/ + 4 /*.w1*/, 0);
         pp_st_u32(command + 0 /*Gfx.words*/ + 0 /*.w0*/, 3741319168u);
-        pp_st_u32(record + 16 /*TaskRecord128.list*/ + 0 /*OSTask.t*/ + 48 /*Task.data_ptr*/, pp_ld_u32(0x8015B250u) + 40128 * 1u);
-        pp_st_u32(record + 16 /*TaskRecord128.list*/ + 0 /*OSTask.t*/ + 52 /*Task.data_size*/, (u32)((s32)(pp_ld_u32(0x801497C8u) - (pp_ld_u32(0x8015B250u) + 40128 * 1u)) / 8) * 8u);
+        pp_st_u32(record + 16 /*TaskRecord128.list*/ + 0 /*OSTask.t*/ + 48 /*Task.data_ptr*/, LD(gfx_frame.block) + 40128 * 1u);
+        pp_st_u32(record + 16 /*TaskRecord128.list*/ + 0 /*OSTask.t*/ + 52 /*Task.data_size*/, (u32)((s32)(LD(g_gfxp) - (LD(gfx_frame.block) + 40128 * 1u)) / 8) * 8u);
         pp_st_u32(record + 16 /*TaskRecord128.list*/ + 0 /*OSTask.t*/ + 0 /*Task.type*/, 1);
         pp_st_u32(record + 16 /*TaskRecord128.list*/ + 0 /*OSTask.t*/ + 8 /*Task.ucode_boot*/, 0x80027DD0u);
         pp_st_u32(record + 16 /*TaskRecord128.list*/ + 0 /*OSTask.t*/ + 12 /*Task.ucode_boot_size*/, (s32)(0x80027EA0u - 0x80027DD0u) / 1);
         pp_st_u32(record + 16 /*TaskRecord128.list*/ + 0 /*OSTask.t*/ + 28 /*Task.ucode_data_size*/, 2048);
         pp_st_u32(record + 16 /*TaskRecord128.list*/ + 0 /*OSTask.t*/ + 32 /*Task.dram_stack*/, 0x8007BA50u);
         pp_st_u32(record + 16 /*TaskRecord128.list*/ + 0 /*OSTask.t*/ + 36 /*Task.dram_stack_size*/, 1024);
-        if (pp_ld_u32(0x80114730u) == 0)
+        if (LD(frame_events_pending) == 0)
             pp_st_u32(record + 16 /*TaskRecord128.list*/ + 0 /*OSTask.t*/ + 4 /*Task.flags*/, 0);
         else
             pp_st_u32(record + 16 /*TaskRecord128.list*/ + 0 /*OSTask.t*/ + 4 /*Task.flags*/, 2);
@@ -63,7 +64,7 @@ void pp_frame_task_submit(void)
         pp_st_u32(record + 84 /*TaskRecord128.message*/, record + 92 /*TaskRecord128.event*/);
         pp_st_u32(record + 12 /*TaskRecord128.framebuffer*/, pp_ld_u32(record + 124 /*TaskRecord128.next_framebuffer*/));
         osStopThread(0x8002E998u);
-        pp_st_s16(0x8002EB70u, (s16)(pp_ld_s16(0x8002EB70u) + 1));
+        ST(taskcount, (s16)(LD(taskcount) + 1));
         osStartThread(0x8002E998u);
         rom_osSendMesg(0x8002E960u, record, 1);
         pp_st_u32(0x8002EB98u, pp_ld_u32(0x8002E8E8u + 636 * 1u));

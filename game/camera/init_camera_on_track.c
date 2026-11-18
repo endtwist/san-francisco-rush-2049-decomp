@@ -7,6 +7,7 @@
  * ROM: 0x800EB690 (636 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_init_camera_on_track(u32 object);
@@ -24,10 +25,10 @@ void pp_init_camera_on_track(u32 object)
                 index = (s16)path_point_next(index, 0);
                 advances--;
             }
-        pp_st_f32(_fp + 36 + 0 * 4u, (f32)pp_ld_s16(pp_ld_u32(0x8012E5E8u + (u32)pp_ld_s16(object + 828 /*Object.track*/) * 8u + 4 /*Path8.points*/) + (u32)index * 8u + 0 /*Point8.x*/));
-        pp_st_f32(_fp + 36 + 1 * 4u, (f32)pp_ld_s16(pp_ld_u32(0x8012E5E8u + (u32)pp_ld_s16(object + 828 /*Object.track*/) * 8u + 4 /*Path8.points*/) + (u32)index * 8u + 2 /*Point8.y*/));
-        pp_st_f32(_fp + 36 + 2 * 4u, (f32)pp_ld_s16(pp_ld_u32(0x8012E5E8u + (u32)pp_ld_s16(object + 828 /*Object.track*/) * 8u + 4 /*Path8.points*/) + (u32)index * 8u + 4 /*Point8.z*/));
-        entry = pp_ld_u32(0x801108B0u + (u32)pp_ld_s8(0x8014978Cu) * 4u);
+        pp_st_f32(_fp + 36 + 0 * 4u, (f32)pp_ld_s16(LD(routes, pp_ld_s16(object + 828 /*Object.track*/), points) + (u32)index * 8u + 0 /*Point8.x*/));
+        pp_st_f32(_fp + 36 + 1 * 4u, (f32)pp_ld_s16(LD(routes, pp_ld_s16(object + 828 /*Object.track*/), points) + (u32)index * 8u + 2 /*Point8.y*/));
+        pp_st_f32(_fp + 36 + 2 * 4u, (f32)pp_ld_s16(LD(routes, pp_ld_s16(object + 828 /*Object.track*/), points) + (u32)index * 8u + 4 /*Point8.z*/));
+        entry = pp_ld_u32(0x801108B0u + (u32)LD(g_track_index) * 4u);
         if (entry != 0)
             {
                 while (pp_ld_f32(entry + 4 /*Position16.position*/ + 1 * 4u) != pp_ld_f32(0x80124558u))

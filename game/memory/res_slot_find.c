@@ -8,6 +8,7 @@
  * ROM: 0x80097694 (260 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 s32 pp_res_slot_find(s32 arg0, s8 arg1);
 
@@ -18,7 +19,7 @@ s32 pp_res_slot_find(s32 arg0, s8 arg1)
         s32 i;
         for (i = 0; i < 64; i++)
             {
-                if (pp_ld_u32(0x80156D38u + (u32)i * 20u + 12 /*.ptr*/) != 0 && arg0 == pp_ld_u8(0x80156D38u + (u32)i * 20u + 6 /*.id*/) && (arg1 < 0 || arg1 == pp_ld_s8(0x80156D38u + (u32)i * 20u + 5 /*.sub*/)))
+                if (LD(arr_80156D38, i, p0C) != 0 && arg0 == LD(arr_80156D38, i, type) && (arg1 < 0 || arg1 == LD(arr_80156D38, i, sub)))
                     {
                         return i;
                     }

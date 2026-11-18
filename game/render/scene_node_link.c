@@ -9,6 +9,7 @@
  * ROM: 0x8008E19C (208 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_scene_node_link(s16 a, s16 b);
@@ -18,9 +19,9 @@ void pp_scene_node_link(s16 a, s16 b)
     {
         if (b < 0)
             {
-                if (pp_ld_s16(0x8015B254u) < 0)
+                if (LD(g_scene.root) < 0)
                     {
-                        pp_st_s16(0x8015B254u, a);
+                        ST(g_scene.root, a);
                     }
                 else
                     {
@@ -29,9 +30,9 @@ void pp_scene_node_link(s16 a, s16 b)
             }
         else
             {
-                if (pp_ld_s16(0x8012E700u + (u32)b * 68u + 22 /*.s22*/) == -1)
+                if (LD(models, b, child) == -1)
                     {
-                        pp_st_s16(0x8012E700u + (u32)b * 68u + 22 /*.s22*/, a);
+                        ST(models, b, child, a);
                     }
                 else
                     {

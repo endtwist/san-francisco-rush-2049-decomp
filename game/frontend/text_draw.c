@@ -7,6 +7,7 @@
  * ROM: 0x800B71D4 (396 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_text_draw(s16 x, s16 y, u32 object);
@@ -33,9 +34,9 @@ void pp_text_draw(s16 x, s16 y, u32 object)
                     y = (s16)(y - (s16)object_bytes23_sum());
                 }
         if (x != -32768)
-            pp_st_s16(0x80149D92u, x);
+            ST(g_text.x, x);
         if (y != -32768)
-            pp_st_s16(0x80149D9Eu, y);
+            ST(g_text.y, y);
         text_draw_string(object, -1);
     }
 }

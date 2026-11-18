@@ -10,6 +10,7 @@
  * ROM: 0x800163A8 (296 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_dataRemoveSampleReference(u16 id);
@@ -22,10 +23,10 @@ s32 pp_dataRemoveSampleReference(u16 id)
         s32 found;
         u32 i;
         found = 0;
-        for (i = 0; i < (u32)pp_ld_s32(0x800385A0u); i++)
+        for (i = 0; i < (u32)LD(data_registry.sample_dir_count); i++)
             {
                 used = 0;
-                for (resource = pp_ld_u32(0x800385A8u + i * 12u + 0 /*RegisteredSamples.records*/); pp_ld_u16(resource + 0 /*SampleRecord.identifier*/) != 65535; ({ u32 _o = resource; resource += 28u; _o; }))
+                for (resource = LD(arr_800385A8, i, records); pp_ld_u16(resource + 0 /*SampleRecord.identifier*/) != 65535; ({ u32 _o = resource; resource += 28u; _o; }))
                     {
                         if (pp_ld_u16(resource + 0 /*SampleRecord.identifier*/) == id)
                             {

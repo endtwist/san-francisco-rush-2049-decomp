@@ -8,6 +8,7 @@
  * ROM: 0x8008C5E0 (160 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 f32 pp_atanf_poly(f32 arg0);
 
@@ -20,11 +21,11 @@ f32 pp_atanf_poly(f32 arg0)
         f32 temp_f2;
         f32 new_var3;
         temp_f2 = arg0 * arg0;
-        new_var3 = pp_ld_f32(0x801238C0u);
+        new_var3 = LD(atanf_coef.p0);
         new_var2 = arg0 * arg0;
         new_var = temp_f2;
         /* if (0) block dropped */
-        return (((((pp_ld_f32(0x801238C4u) * new_var2 + pp_ld_f32(0x801238C8u)) * new_var2 + pp_ld_f32(0x801238CCu)) * new_var2 + pp_ld_f32(0x801238D0u)) * new_var + new_var3) / (((((temp_f2 + pp_ld_f32(0x801238D4u)) * new_var2 + pp_ld_f32(0x801238D8u)) * new_var2 + pp_ld_f32(0x801238DCu)) * new_var2 + pp_ld_f32(0x801238E0u)) * new_var2 + new_var3 * 1.0f)) * arg0;
+        return (((((LD(atanf_coef.p4) * new_var2 + LD(atanf_coef.p3)) * new_var2 + LD(atanf_coef.p2)) * new_var2 + LD(atanf_coef.p1)) * new_var + new_var3) / (((((temp_f2 + LD(atanf_coef.q4)) * new_var2 + LD(atanf_coef.q3)) * new_var2 + LD(atanf_coef.q2)) * new_var2 + LD(atanf_coef.q1)) * new_var2 + new_var3 * 1.0f)) * arg0;
     }
 }
 

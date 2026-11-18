@@ -12,6 +12,7 @@
  * ROM: 0x800F54C0 (544 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_race_distance_stats_commit(void);
@@ -21,16 +22,16 @@ void pp_race_distance_stats_commit(void)
     {
         s32 player;
         s32 which;
-        s32 table = pp_ld_s8(0x8014978Cu);
-        s32 refresh = pp_ld_s8(0x8014978Cu);
+        s32 table = LD(g_track_index);
+        s32 refresh = LD(g_track_index);
         u32 record;
         u32 stats;
-        if (pp_ld_s8(0x80152570u))
+        if (LD(hhigh))
             {
                 table = table + 6;
                 refresh = refresh + 19;
             }
-        for (player = 0; player < pp_ld_s16(0x8014A108u); player++)
+        for (player = 0; player < LD(g_num_humans); player++)
             {
                 record = 0x8014A118u + (u32)player * 76u;
                 if (pp_ld_u32(record + 72 /*Player.handle*/) == 0)
@@ -43,7 +44,7 @@ void pp_race_distance_stats_commit(void)
                             stats = pp_ld_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(record + 72 /*Player.handle*/) + 0 /*Handle.object*/) + 44 /*Object.resource*/) + 0 /*Resource.data*/) + (u32)(table * 96) * 1u + 140 * 1u;
                         else
                             stats = 0x80150F88u + (u32)(table * 96) * 1u;
-                        ({ u32 _t1 = stats + 88 * 1u; pp_st_u32(_t1, pp_cv_u32((f32)pp_ld_u32(_t1) + pp_ld_f32(0x80152818u + pp_ld_u8(record + 0 /*Player.index*/) * 952u + 264 /*Model952.distance*/) / 528.0f)); });
+                        ({ u32 _t1 = stats + 88 * 1u; pp_st_u32(_t1, pp_cv_u32((f32)pp_ld_u32(_t1) + LD(game_car, pp_ld_u8(record + 0 /*Player.index*/), odo) / 528.0f)); });
                     }
                 profile_stats_commit(pp_ld_u32(record + 72 /*Player.handle*/), (u8)refresh);
             }

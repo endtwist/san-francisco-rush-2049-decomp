@@ -10,6 +10,7 @@
  * ROM: 0x800A501C (240 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_lang_res_swap(s32 arg0, s32 arg1);
@@ -24,13 +25,13 @@ void pp_lang_res_swap(s32 arg0, s32 arg1)
                 v = res_slot_find(arg0, (s8)-1);
                 if (v >= 0)
                     {
-                        if (pp_ld_s16(0x8002EB70u) != 0)
+                        if (LD(taskcount) != 0)
                             {
                                 do
                                     {
                                         pp_spin();   /* ROM: lh / bnel self on the gfx-task count, ended by the scheduler thread */
                                     }
-                                while (pp_ld_s16(0x8002EB70u) != 0);
+                                while (LD(taskcount) != 0);
                             }
                         res_debug_hook(v, 1, 1);
                         r = 0x80156D38u + (u32)v * 20u;

@@ -5,13 +5,14 @@
  * ROM: 0x800175A8 (12 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_seq_id_counter_reset(void);
 
 void pp_seq_id_counter_reset(void)
 {
     {
-        pp_st_u32(0x8004BE84u, 0);
+        ST(st_seq.public_id_counter, 0);
     }
 }
 

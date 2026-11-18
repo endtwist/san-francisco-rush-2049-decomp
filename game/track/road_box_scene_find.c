@@ -10,6 +10,7 @@
  * ROM: 0x800AB53C (252 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_road_box_scene_find(u32 position);
@@ -19,7 +20,7 @@ s32 pp_road_box_scene_find(u32 position)
 {
     PP_FRAME(_fp, 16);
     {
-        u32 base = pp_ld_u32(0x80149B80u);
+        u32 base = LD(scene_boxes);
         u32 box = base;
         s32 next;
         for (; ; )

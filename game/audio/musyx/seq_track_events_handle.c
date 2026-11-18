@@ -19,6 +19,7 @@
  * ROM: 0x80017D38 (872 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 u8 pp_seq_track_events_handle(void);
@@ -40,20 +41,20 @@ u8 pp_seq_track_events_handle(void)
         active = 0;
         for (i = 0; i < 64; i++)
             {
-                if (pp_ld_u32(pp_ld_u32(0x8004BE80u) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 12 /*SequenceTrack.events*/) != 0)
+                if (pp_ld_u32(LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 12 /*SequenceTrack.events*/) != 0)
                     active = 1;
-                while (pp_ld_u32(pp_ld_u32(0x8004BE80u) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 12 /*SequenceTrack.events*/) != 0)
+                while (pp_ld_u32(LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 12 /*SequenceTrack.events*/) != 0)
                     {
-                        due = pp_ld_u32(pp_ld_u32(0x8004BE80u) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 8 /*SequenceTrack.event_time*/) + pp_ld_u16(pp_ld_u32(pp_ld_u32(0x8004BE80u) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 12 /*SequenceTrack.events*/));
-                        if (pp_ld_u32(pp_ld_u32(0x8004BE80u) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 0 /*SequenceTrack.time*/ + 4 /*SequenceTime.whole*/) + pp_ld_u32(pp_ld_u32(0x8004BE80u) + 288 /*SequenceContext.lookahead*/) < due)
+                        due = pp_ld_u32(LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 8 /*SequenceTrack.event_time*/) + pp_ld_u16(pp_ld_u32(LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 12 /*SequenceTrack.events*/));
+                        if (pp_ld_u32(LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 0 /*SequenceTrack.time*/ + 4 /*SequenceTime.whole*/) + pp_ld_u32(LD(st_seq.current_context) + 288 /*SequenceContext.lookahead*/) < due)
                             break;
-                        pp_st_u32(pp_ld_u32(0x8004BE80u) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 8 /*SequenceTrack.event_time*/, due);
-                        channel = pp_ld_u8(pp_ld_u32(0x8004BE80u) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 36 /*SequenceTrack.channel*/);
-                        key = pp_ld_u8(pp_ld_u32(pp_ld_u32(0x8004BE80u) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 12 /*SequenceTrack.events*/) + 2 * 1u);
-                        velocity = pp_ld_u8(pp_ld_u32(pp_ld_u32(0x8004BE80u) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 12 /*SequenceTrack.events*/) + 3 * 1u);
+                        pp_st_u32(LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 8 /*SequenceTrack.event_time*/, due);
+                        channel = pp_ld_u8(LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 36 /*SequenceTrack.channel*/);
+                        key = pp_ld_u8(pp_ld_u32(LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 12 /*SequenceTrack.events*/) + 2 * 1u);
+                        velocity = pp_ld_u8(pp_ld_u32(LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 12 /*SequenceTrack.events*/) + 3 * 1u);
                         if (key == 255 && velocity == 255)
                             {
-                                pp_st_u32(pp_ld_u32(0x8004BE80u) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 12 /*SequenceTrack.events*/, 0);
+                                pp_st_u32(LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 12 /*SequenceTrack.events*/, 0);
                             }
                         else
                             {
@@ -72,10 +73,10 @@ u8 pp_seq_track_events_handle(void)
                                             {
                                                 if ((velocity & 127) == 104)
                                                     {
-                                                        if (pp_ld_u8(pp_ld_u32(0x8004BE80u) + 4084 /*SequenceContext.pending*/))
+                                                        if (pp_ld_u8(LD(st_seq.current_context) + 4084 /*SequenceContext.pending*/))
                                                             {
                                                                 seqCrossFade(pp_ld_u32(0x8004BE80u) + 4040 /*SequenceContext.request*/, pp_ld_u32(pp_ld_u32(0x8004BE80u) + 4080 /*SequenceContext.result*/), 1);
-                                                                pp_st_u8(pp_ld_u32(0x8004BE80u) + 4084 /*SequenceContext.pending*/, 0);
+                                                                pp_st_u8(LD(st_seq.current_context) + 4084 /*SequenceContext.pending*/, 0);
                                                             }
                                                     }
                                                 else
@@ -87,15 +88,15 @@ u8 pp_seq_track_events_handle(void)
                                             if (key != 0 || velocity != 0)
                                                 {
                                                     advance = 6;
-                                                    number = pp_ld_u8(pp_ld_u32(0x8004BE80u) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 39 /*SequenceTrack.number*/);
-                                                    if (pp_ld_u32(pp_ld_u32(0x8004BE80u) + 272 /*SequenceContext.enabled*/ + (u32)pp_div_s32(number, 32) * 4u) & (1u << (number & 31 & 31)))
+                                                    number = pp_ld_u8(LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 39 /*SequenceTrack.number*/);
+                                                    if (pp_ld_u32(LD(st_seq.current_context) + 272 /*SequenceContext.enabled*/ + (u32)pp_div_s32(number, 32) * 4u) & (1u << (number & 31 & 31)))
                                                         {
-                                                            program = pp_ld_u32(pp_ld_u32(0x8004BE80u) + 3968 /*SequenceContext.programs*/ + channel * 4u);
+                                                            program = pp_ld_u32(LD(st_seq.current_context) + 3968 /*SequenceContext.programs*/ + channel * 4u);
                                                             if (program != 4294967295u)
                                                                 {
-                                                                    key = key + pp_ld_s8(pp_ld_u32(0x8004BE80u) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 38 /*SequenceTrack.transpose*/);
+                                                                    key = key + pp_ld_s8(LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 38 /*SequenceTrack.transpose*/);
                                                                     key = key > 127 ? 127 : (key < 0 ? 0 : key);
-                                                                    velocity = velocity + pp_ld_s8(pp_ld_u32(0x8004BE80u) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 37 /*SequenceTrack.velocity_offset*/);
+                                                                    velocity = velocity + pp_ld_s8(LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 37 /*SequenceTrack.velocity_offset*/);
                                                                     velocity = velocity > 127 ? 127 : (velocity < 0 ? 0 : velocity);
                                                                     note = seq_note_alloc();
                                                                     if (note != 0)
@@ -104,8 +105,8 @@ u8 pp_seq_track_events_handle(void)
                                                                             if (identifier != 4294967295u)
                                                                                 {
                                                                                     pp_st_u32(note + 8 /*SequenceNote.identifier*/, identifier);
-                                                                                    pp_st_u32(note + 12 /*SequenceNote.due*/, pp_ld_u16(pp_ld_u32(pp_ld_u32(0x8004BE80u) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 12 /*SequenceTrack.events*/) + 4 * 1u) + due);
-                                                                                    pp_copy(note + 16 /*SequenceNote.time*/, pp_ld_u32(0x8004BE80u) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 0 /*SequenceTrack.time*/, 8u);
+                                                                                    pp_st_u32(note + 12 /*SequenceNote.due*/, pp_ld_u16(pp_ld_u32(LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 12 /*SequenceTrack.events*/) + 4 * 1u) + due);
+                                                                                    pp_copy(note + 16 /*SequenceNote.time*/, LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 0 /*SequenceTrack.time*/, 8u);
                                                                                 }
                                                                             else
                                                                                 seq_note_free(note);
@@ -113,7 +114,7 @@ u8 pp_seq_track_events_handle(void)
                                                                 }
                                                         }
                                                 }
-                                ({ u32 _t1 = pp_ld_u32(0x8004BE80u) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 12 /*SequenceTrack.events*/; pp_st_u32(_t1, pp_ld_u32(_t1) + (u32)advance * 1u); });
+                                ({ u32 _t1 = LD(st_seq.current_context) + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 12 /*SequenceTrack.events*/; pp_st_u32(_t1, pp_ld_u32(_t1) + (u32)advance * 1u); });
                             }
                     }
             }

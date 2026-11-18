@@ -10,6 +10,7 @@
  * ROM: 0x8001DA74 (404 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 s32 pp_s3d_starting_emitter_add(u32 object, f32 distance, f32 first, f32 second, f32 third, f32 fourth);
 
@@ -22,14 +23,14 @@ s32 pp_s3d_starting_emitter_add(u32 object, f32 distance, f32 first, f32 second,
         u32 head;
         u32 next;
         u32 node;
-        for (i = 0; i < pp_ld_u8(0x8004FF20u); i++)
+        for (i = 0; i < LD(s3d.group_count); i++)
             {
-                if (pp_ld_u32(0x8004FDA0u + (u32)i * 12u + 0 /*EmitGroup.identifier*/) == pp_ld_u32(object + 56 /*EmitObject.group38*/))
+                if (LD(arr_8004FDA0, i, identifier) == pp_ld_u32(object + 56 /*EmitObject.group38*/))
                     break;
             }
-        if (i == pp_ld_u8(0x8004FF20u))
+        if (i == LD(s3d.group_count))
             {
-                if (pp_ld_u8(0x8004FF20u) == 32)
+                if (LD(s3d.group_count) == 32)
                     return 0;
                 group = 0x8004FDA0u + (u32)i * 12u;
                 pp_st_u32(group + 4 /*EmitGroup.large*/, 0);
@@ -37,7 +38,7 @@ s32 pp_s3d_starting_emitter_add(u32 object, f32 distance, f32 first, f32 second,
                 pp_st_u32(group + 0 /*EmitGroup.identifier*/, pp_ld_u32(object + 56 /*EmitObject.group38*/));
                 ({ u32 _t1 = 0x8004FF20u; u8 _o = pp_ld_u8(_t1); u8 _n = (u8)(_o + 1); pp_st_u8(_t1, _n); _n; });
             }
-        if (pp_ld_u8(0x800502A8u) == 32)
+        if (LD(s3d.start_queue_count) == 32)
             return 0;
         group = 0x8004FDA0u + (u32)i * 12u;
         head = pp_ld_u32(group + 4 /*EmitGroup.large*/);
@@ -52,17 +53,17 @@ s32 pp_s3d_starting_emitter_add(u32 object, f32 distance, f32 first, f32 second,
                         current = next;
                         next = pp_ld_u32(current + 0 /*LargeNode.next*/);
                     }
-                node = 0x8004FF28u + pp_ld_u8(0x800502A8u) * 28u;
+                node = 0x8004FF28u + LD(s3d.start_queue_count) * 28u;
                 pp_st_u32(node + 0 /*LargeNode.next*/, next);
                 pp_st_u32(current + 0 /*LargeNode.next*/, node);
             }
         else
             {
-                node = 0x8004FF28u + pp_ld_u8(0x800502A8u) * 28u;
+                node = 0x8004FF28u + LD(s3d.start_queue_count) * 28u;
                 pp_st_u32(node + 0 /*LargeNode.next*/, head);
                 pp_st_u32(group + 4 /*EmitGroup.large*/, node);
             }
-        node = 0x8004FF28u + pp_ld_u8(0x800502A8u) * 28u;
+        node = 0x8004FF28u + LD(s3d.start_queue_count) * 28u;
         pp_st_f32(node + 4 /*LargeNode.distance*/, distance);
         pp_st_f32(node + 8 /*LargeNode.first*/, first);
         pp_st_f32(node + 12 /*LargeNode.second*/, second);

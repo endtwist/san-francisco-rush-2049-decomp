@@ -7,6 +7,7 @@
  * ROM: 0x800FECA4 (352 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_gfx_lock(void);
@@ -46,18 +47,18 @@ s32 pp_audio_options_boxes_create_once(s32 arg0)
 {
     {
         s16 h;
-        if (!pp_ld_s8(0x80110634u))
+        if (!LD(audio_options.boxes_created))
             {
                 if (!(pp_ld_s32(0x801174B4u) & 2080636926))
                     {
                         pp_font_set(13);
-                        pp_st_s8(0x8011064Cu, (s8)!pp_ld_s8(0x80156CF0u + (u32)pp_ld_s32(0x8015698Cu) * 16u + 0 /*.flag*/));
+                        ST(audio_options.controller_flag, (s8)!LD(pads, pp_ld_s32(0x8015698Cu), connected));
                         audio_options_title_box_set();
                         h = (s16)((s16)text_line_height() * 2 + 10);
                         pp_font_set(10);
                         ui_box_create(pp_ld_s32(0x80110650u + 0 * 4u) - 8, h - 4, pp_ld_s32(0x80110650u + 1 * 4u) + pp_ld_s32(0x80110650u + 0 * 4u) + 8, h + pp_ld_s32(0x80110650u + 2 * 4u) + 4, 176, 0, 0, 0);
                     }
-                pp_st_s8(0x80110634u, 1);
+                ST(audio_options.boxes_created, 1);
             }
         return 1;
     }

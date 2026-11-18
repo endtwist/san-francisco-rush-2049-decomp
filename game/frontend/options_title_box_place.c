@@ -7,6 +7,7 @@
  * ROM: 0x800DA174 (332 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_options_title_box_place(void)
@@ -16,21 +17,21 @@ void pp_options_title_box_place(void)
     rom_osRecvMesg(0x801461D0u, 0, 1);
     text_font_set(13);
     rom_osSendMesg(0x801461D0u, 0, 0);
-    if (pp_ld_s8(0x80116DA8u) != 0) {
+    if (LD(options_menu.controller_removed) != 0) {
         pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf), pp_ai(0x80121004u),
-                  pp_ai(pp_ld_u32(0x8015698Cu) + 1), pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x3A4)));
+                  pp_ai(LD(p1_cur, 5, buttons) + 1), pp_ai(pp_ld_u32(LD(g_lang_strs) + 0x3A4)));
         w = text_width(buf, -1);
     } else {
         w = text_width(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0xC8), -1);
     }
     s32 half = (s32)w / 2;
-    if (pp_ld_u32(0x80116DA4u) != 0) {
+    if (LD(options_menu.title_box) != 0) {
         v = text_line_height();
         ui_box_move(pp_ld_u32(0x80116DA4u), 0x98 - half, 6, half + 0xA8, v + 14);
     } else {
         v = text_line_height();
         v = ui_box_create(0x98 - half, 6, half + 0xA8, v + 14, 0xB0, 0, 0, 0);
-        pp_st_u32(0x80116DA4u, v);
+        ST(options_menu.title_box, v);
     }
 }
 

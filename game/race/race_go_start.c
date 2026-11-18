@@ -7,6 +7,7 @@
  * ROM: 0x800D60AC (180 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_race_go_start(void);
@@ -25,9 +26,9 @@ void pp_race_go_start(void)
             }
         if (!(pp_ld_s32(0x801174B4u) & 8))
             {
-                pp_st_s8(0x8011EAE4u, 1);
+                ST(g_rumble.enabled, 1);
             }
-        pp_st_s16(0x801525F0u, 1);
+        ST(g_running, 1);
     }
 }
 

@@ -9,6 +9,7 @@
  * ROM: 0x800175B4 (144 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 u32 pp_seq_public_id_new(u32 slot);
 
@@ -20,10 +21,10 @@ u32 pp_seq_public_id_new(u32 slot)
         do
             {
                 identifier = ({ u32 _t1 = 0x8004BE84u; u32 _o = pp_ld_u32(_t1); u32 _n = _o + 1; pp_st_u32(_t1, _n); _o; });
-                pp_st_u32(0x8004BE84u, pp_ld_u32(0x8004BE84u) & 2147483647u);
+                ST(st_seq.public_id_counter, LD(st_seq.public_id_counter) & 2147483647u);
                 for (i = 0; i < 8; i++)
                     {
-                        if (pp_ld_u8(0x80043EB8u + (u32)i * 4088u + 4033 /*SequenceContext.inactiveFC1*/) == 0 && pp_ld_u32(0x80043EB8u + (u32)i * 4088u + 0 /*SequenceContext.identifier*/) == identifier)
+                        if (LD(arr_80043EB8, i, inactiveFC1) == 0 && LD(arr_80043EB8, i, identifier) == identifier)
                             {
                                 identifier = 4294967295u;
                                 break;
@@ -31,7 +32,7 @@ u32 pp_seq_public_id_new(u32 slot)
                     }
             }
         while (identifier == 4294967295u);
-        pp_st_u32(0x80043EB8u + slot * 4088u + 0 /*SequenceContext.identifier*/, identifier);
+        ST(arr_80043EB8, slot, identifier, identifier);
         return identifier;
     }
 }

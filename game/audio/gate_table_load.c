@@ -11,6 +11,7 @@
  * ROM: 0x800BADE0 (388 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_gate_table_load(void);
@@ -21,32 +22,32 @@ void pp_gate_table_load(void)
         s16 i;
         s16 j;
         rom_memcpy(0x80151CE8u, pp_ld_u32(0x80153F20u), 812);
-        pp_st_s16(0x80151CE8u + 6 /*Track812.selected_c*/, -1);
-        pp_st_s16(0x80151CE8u + 2 /*Track812.selected_a*/, pp_ld_s16(0x80151CE8u + 6 /*Track812.selected_c*/));
-        pp_st_s16(0x80151CE8u + 4 /*Track812.selected_b*/, pp_ld_s16(0x80151CE8u + 2 /*Track812.selected_a*/));
+        ST(cp_hdr.arming_checkpoint, -1);
+        ST(cp_hdr.loop_checkpoint, LD(cp_hdr.arming_checkpoint));
+        ST(cp_hdr.finish_checkpoint, LD(cp_hdr.loop_checkpoint));
         pp_st_s16(0x80151CE8u + 0 /*Track812.limit*/, 90);
-        for (i = 0; i < pp_ld_s16(0x80151CE8u + 8 /*Track812.count*/); i++)
+        for (i = 0; i < LD(cp_hdr.count); i++)
             {
                 for (j = 0; j < 3; j++)
                     {
                     }
-                if (pp_ld_s16(0x80151CE8u + 4 /*Track812.selected_b*/) < 0 && (pp_ld_s16(0x80151CE8u + 12 /*Track812.tracks*/ + (u32)i * 80u + 28 /*Track80.flags*/) & 1))
-                    pp_st_s16(0x80151CE8u + 4 /*Track812.selected_b*/, i);
-                if (pp_ld_s16(0x80151CE8u + 2 /*Track812.selected_a*/) < 0 && (pp_ld_s16(0x80151CE8u + 12 /*Track812.tracks*/ + (u32)i * 80u + 28 /*Track80.flags*/) & 4))
-                    pp_st_s16(0x80151CE8u + 2 /*Track812.selected_a*/, i);
-                if (pp_ld_s16(0x80151CE8u + 6 /*Track812.selected_c*/) < 0 && (pp_ld_s16(0x80151CE8u + 12 /*Track812.tracks*/ + (u32)i * 80u + 28 /*Track80.flags*/) & 2))
-                    pp_st_s16(0x80151CE8u + 6 /*Track812.selected_c*/, i);
+                if (LD(cp_hdr.finish_checkpoint) < 0 && (pp_ld_s16(0x80151CE8u + 12 /*Track812.tracks*/ + (u32)i * 80u + 28 /*Track80.flags*/) & 1))
+                    ST(cp_hdr.finish_checkpoint, i);
+                if (LD(cp_hdr.loop_checkpoint) < 0 && (pp_ld_s16(0x80151CE8u + 12 /*Track812.tracks*/ + (u32)i * 80u + 28 /*Track80.flags*/) & 4))
+                    ST(cp_hdr.loop_checkpoint, i);
+                if (LD(cp_hdr.arming_checkpoint) < 0 && (pp_ld_s16(0x80151CE8u + 12 /*Track812.tracks*/ + (u32)i * 80u + 28 /*Track80.flags*/) & 2))
+                    ST(cp_hdr.arming_checkpoint, i);
                 for (j = 0; j < 20; j++)
                     pp_st_s16(0x80151CE8u + 12 /*Track812.tracks*/ + (u32)i * 80u + 34 /*Track80.cells*/ + (u32)j * 2u, 0);
-                pp_st_s16(0x80151CE8u + 12 /*Track812.tracks*/ + (u32)i * 80u + 32 /*Track80.timer_b*/, 45);
-                pp_st_s16(0x80151CE8u + 12 /*Track812.tracks*/ + (u32)i * 80u + 30 /*Track80.timer_a*/, pp_ld_s16(0x80151CE8u + 12 /*Track812.tracks*/ + (u32)i * 80u + 32 /*Track80.timer_b*/));
+                ST(checkpoints, i, timer_b, 45);
+                ST(checkpoints, i, timer_a, LD(checkpoints, i, timer_b));
             }
-        if (pp_ld_s16(0x80151CE8u + 4 /*Track812.selected_b*/) < 0)
-            pp_st_s16(0x80151CE8u + 4 /*Track812.selected_b*/, 0);
-        if (pp_ld_s16(0x80151CE8u + 2 /*Track812.selected_a*/) < 0)
-            pp_st_s16(0x80151CE8u + 2 /*Track812.selected_a*/, 0);
-        if (pp_ld_s16(0x80151CE8u + 6 /*Track812.selected_c*/) < 0)
-            pp_st_s16(0x80151CE8u + 6 /*Track812.selected_c*/, 0);
+        if (LD(cp_hdr.finish_checkpoint) < 0)
+            ST(cp_hdr.finish_checkpoint, 0);
+        if (LD(cp_hdr.loop_checkpoint) < 0)
+            ST(cp_hdr.loop_checkpoint, 0);
+        if (LD(cp_hdr.arming_checkpoint) < 0)
+            ST(cp_hdr.arming_checkpoint, 0);
     }
 }
 

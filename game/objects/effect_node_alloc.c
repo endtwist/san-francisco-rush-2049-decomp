@@ -9,6 +9,7 @@
  * ROM: 0x80090284 (132 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 u32 pp_effect_node_alloc(void);
 
@@ -17,10 +18,10 @@ u32 pp_effect_node_alloc(void)
 {
     {
         u32 node;
-        if (!pp_ld_u32(0x801392C8u))
+        if (!LD(effect_nodes.free_list))
             return 0;
-        node = pp_ld_u32(0x801392C8u);
-        pp_st_u32(0x801392C8u, pp_ld_u32(node + 0 /*Node.next*/));
+        node = LD(effect_nodes.free_list);
+        ST(effect_nodes.free_list, pp_ld_u32(node + 0 /*Node.next*/));
         pp_st_s16(0x8012E66Cu, (s16)(pp_ld_s16(0x8012E66Cu) + 1));
         if (pp_ld_s16(0x8012E66Cu) > pp_ld_s16(0x8012E678u))
             pp_st_s16(0x8012E678u, pp_ld_s16(0x8012E66Cu));

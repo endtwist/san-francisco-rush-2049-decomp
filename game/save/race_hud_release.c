@@ -12,6 +12,7 @@
  * ROM: 0x800D58CC (312 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_race_hud_release(void);
@@ -61,7 +62,7 @@ void pp_race_hud_release(void)
                 RemoveBlit(pp_ld_s32(0x801541A0u));
                 pp_st_s32(0x801541A0u, 0);
             }
-        if (pp_ld_s32(0x8014A110u) == 6 || pp_ld_s32(0x8014A110u) == 4)
+        if (LD(g_game_mode) == 6 || LD(g_game_mode) == 4)
             {
                 (s32)pp_call_i(0x8039244Cu, "", "func_8039244c", 0);
             }

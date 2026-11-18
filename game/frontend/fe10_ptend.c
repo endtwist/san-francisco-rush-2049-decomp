@@ -12,6 +12,7 @@
 #include "runtime/pp_rt.h"
 #include <string.h>
 #include "rom_calls.h"
+#include "state.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -65,19 +66,19 @@ void msg_box_draw(void)
     } else {
         u32 st = pp_ld_u32(0x801170FCu);
         if (st == 7 || st == 8) {
-            u32 tab = pp_ld_u32(0x8017A4F0u) + 4u * pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x70);
+            u32 tab = LD(menu_assets.strings) + 4u * pp_ld_u16(LD(menu_assets.header) + 0x70);
             w = width(pp_ld_u32(tab + 4u * st));
         } else if (st == 6) {
             w = 0;
         } else {
-            u32 name = pp_ld_u32(pp_ld_u32(0x8014A160u + 0x4Cu * pp_ld_u32(0x8015698Cu))) + 0x14;
-            u32 tab = pp_ld_u32(0x8017A4F0u) + 4u * pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x70);
+            u32 name = pp_ld_u32(LD(players, LD(p1_cur, 5, buttons), handle)) + 0x14;
+            u32 tab = LD(menu_assets.strings) + 4u * pp_ld_u16(LD(menu_assets.header) + 0x70);
             CV(0x800B4360u, "iiii", "text_sprintf", 4, A(buf), A(0x801210C4u), A(name), A(pp_ld_u32(tab)));
             w = width(buf);
         }
     }
-    s32 x = pp_ld_s16(0x80117280u), y = pp_ld_s16(0x80117282u);
-    if (pp_ld_u32(0x8011734Cu) == 0)
+    s32 x = LD(pause_panel.anchor_x), y = LD(pause_panel.anchor_y);
+    if (LD(pause_panel.box) == 0)
         pp_st_u32(0x8011734Cu, ui_box_create(-0x14, 0, -10, 10, 0xB0, 0, 0, 0));
     if (w == 0) {
         ui_box_move(pp_ld_u32(0x8011734Cu), -0x14, 0, -10, 10);
@@ -89,7 +90,7 @@ void msg_box_draw(void)
 }
 
 /* ---- 0x80104704 ------------------------------------------------------------------------------ */
-static u32 hs_rec(s32 p) { return 0x801148E8u + 0x30u * (u32)(s32)pp_ld_s16(0x80151AD0u) + 12u * (u32)p; }
+static u32 hs_rec(s32 p) { return 0x801148E8u + 0x30u * (u32)(s32)LD(g_nplayers) + 12u * (u32)p; }
 
 /* centred text: x - (width >> 1) */
 static void hs_text(s32 x, s32 y, u32 s)
@@ -113,8 +114,8 @@ void hs_entry_draw(s32 p)
     s32 y = pp_ld_s16(b - 0x2E), x = pp_ld_s16(b - 0x28);
     pp_st_u8(fp + 0x85, 0);
     colour(1);
-    u32 w = width(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x258));
-    text((s32)((u32)x - (w >> 1)), y + 4, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x258));   /* the ROM re-reads the pointer */
+    u32 w = width(pp_ld_u32(LD(g_lang_strs) + 0x258));
+    text((s32)((u32)x - (w >> 1)), y + 4, pp_ld_u32(LD(g_lang_strs) + 0x258));   /* the ROM re-reads the pointer */
     b = hs_rec(p);
     y = pp_ld_s16(b - 0x2E); x = pp_ld_s16(b - 0x28);
     colour(0x16);
@@ -149,7 +150,7 @@ void hs_entry_draw(s32 p)
 void stunt_results_draw(void)
 {
     PP_FRAME_ROM(fp, 0x178);
-    s32 cols = pp_ld_s16(0x8014A108u) + 1;
+    s32 cols = LD(g_num_humans) + 1;
     pp_st_u32(fp + 0x13C, 0xD);
     pp_st_u32(fp + 0x138, (u32)cols);
     u32 col = fp + 0x124;
@@ -172,8 +173,8 @@ void stunt_results_draw(void)
         }
     }
     text_depth_set(0.0f);
-    pp_st_u32(0x80118E20u, 1);
-    pp_st_u32(0x80118E24u, 1);
+    ST(g_justify, 1);
+    ST(justify_v, 1);
     lock(0xB);
     u32 num = fp + 0x140;
     s32 r = 0;
@@ -196,12 +197,12 @@ void stunt_results_draw(void)
                 } else {
                     if (c == 0) {
                         lock(0xC);
-                        if (r == 1) { colour(1); s2 = pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x208); }
-                        else if (r == 2) { colour(1); s2 = pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x354); }
+                        if (r == 1) { colour(1); s2 = pp_ld_u32(LD(g_lang_strs) + 0x208); }
+                        else if (r == 2) { colour(1); s2 = pp_ld_u32(LD(g_lang_strs) + 0x354); }
                         else {
                             s2 = num;
                             colour(1);
-                            u32 t = pp_ld_u32(0x8017A4F0u) + 4u * pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x4A) + 4u * (u32)r;
+                            u32 t = LD(menu_assets.strings) + 4u * pp_ld_u16(LD(menu_assets.header) + 0x4A) + 4u * (u32)r;
                             CV(0x800B4360u, "ii", "text_sprintf", 2, A(num), A(pp_ld_u32(t - 0xC)));
                         }
                     } else if (r == 1) {
@@ -229,15 +230,15 @@ void stunt_results_draw(void)
         r++;
     } while (r != (s32)pp_ld_u32(fp + 0x13C));
     text_depth_set(-1.0f);
-    pp_st_u32(0x80118E24u, 3);
-    pp_st_u32(0x80118E20u, 0);
+    ST(justify_v, 3);
+    ST(g_justify, 0);
 }
 
 /* ---- 0x80101904 ------------------------------------------------------------------------------ */
 void battle_results_draw(void)
 {
     PP_FRAME_ROM(fp, 0x168);
-    s32 rows = pp_ld_s8(0x80152744u) + 1;
+    s32 rows = LD(g_num_cars) + 1;
     pp_st_u32(fp + 0x12C, (u32)rows);
     pp_st_u32(fp + 0x128, 3);
     u32 col = fp + 0x114;
@@ -251,8 +252,8 @@ void battle_results_draw(void)
             }
     }
     text_depth_set(0.0f);
-    pp_st_u32(0x80118E20u, 1);
-    pp_st_u32(0x80118E24u, 1);
+    ST(g_justify, 1);
+    ST(justify_v, 1);
     lock(0xB);
     if ((s32)pp_ld_u32(fp + 0x12C) <= 0) goto done;
     u32 s1 = pp_ld_u32(fp + 0x158);
@@ -264,10 +265,10 @@ void battle_results_draw(void)
                 u32 s5 = (u32)r + 0x80143F54u;
                 lock(0xB);
                 s32 v = pp_ld_s8(s5 - 1);
-                if (v < pp_ld_s16(0x8014A108u)) {
+                if (v < LD(g_num_humans)) {
                     colour(pp_ld_u32(0x801146ACu + 4u * (u32)(s32)pp_ld_s8(0x8012E67Cu + (u32)v)));
                     s32 q = pp_ld_s8(s5 - 1);
-                    s1 = pp_ld_u32(pp_ld_u32(0x8014A160u + 0x4Cu * (u32)q)) + 0x14;
+                    s1 = pp_ld_u32(LD(players, q, handle)) + 0x14;
                 } else {
                     s1 = 0x80120354u;
                     colour(4);
@@ -277,16 +278,16 @@ void battle_results_draw(void)
                 continue;
             }
             if (r == 0) {
-                if (c == 1) { colour(1); s1 = pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x208); }
-                else if (c == 2) { colour(1); s1 = pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x30); }
+                if (c == 1) { colour(1); s1 = pp_ld_u32(LD(g_lang_strs) + 0x208); }
+                else if (c == 2) { colour(1); s1 = pp_ld_u32(LD(g_lang_strs) + 0x30); }
             } else {
                 s32 n = 0;
                 s1 = fp + 0x130;
                 if (c == 1) {
                     s32 v = pp_ld_s8(0x80143F53u + (u32)r);
-                    n = pp_ld_s8(0x80152BBBu + 0x3B8u * pp_ld_u8(0x8014A118u + 0x4Cu * (u32)v));
+                    n = LD(game_car, pp_ld_u8(0x8014A118u + 0x4Cu * (u32)v), pl_3a3);
                 } else if (c == 2) {
-                    s32 np = pp_ld_s16(0x8014A108u);
+                    s32 np = LD(g_num_humans);
                     if (np > 0) {
                         u32 v1 = 0x80149428u, end = (u32)np * 4u + v1;
                         u32 a0 = (u32)(s32)pp_ld_s8(0x80143F53u + (u32)r) + v1;
@@ -306,8 +307,8 @@ void battle_results_draw(void)
     pp_st_u32(fp + 0x158, s1);
 done:
     text_depth_set(-1.0f);
-    pp_st_u32(0x80118E24u, 3);
-    pp_st_u32(0x80118E20u, 0);
+    ST(justify_v, 3);
+    ST(g_justify, 0);
 }
 
 #define RET0 PPRet r; memset(&r, 0, sizeof r)

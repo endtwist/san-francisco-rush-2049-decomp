@@ -7,6 +7,7 @@
  * ROM: 0x800B4FB0 (1472 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 #define W2_G 0x8017A4E0u
@@ -42,16 +43,16 @@ void pp_pause_panel_setup(s32 kind);
 /* pause_panel_setup @ 0x800B4FB0: hand decompiled (wave2/loop) */
 void pp_pause_panel_setup(s32 kind)
 {
-    pp_st_s32(0x801170FCu, kind);
+    ST(walk_disable, kind);
     pause_panel_clear();
-    s32 v = pp_ld_s32(0x801170FCu);
+    s32 v = LD(walk_disable);
     if (v == 1) {
-        if (pp_ld_u32(0x80117338u) == 0) pp_st_u32(0x80117338u, w2_sound(0x80117284u));
+        if (LD(pause_panel.blit_kind_1) == 0) ST(pause_panel.blit_kind_1, w2_sound(0x80117284u));
         pause_msg_box_update();
         w2_lock(0xD);
-        s32 cx = pp_ld_s16(0x80117280u);
+        s32 cx = LD(pause_panel.anchor_x);
         s32 h = w2_sum();
-        s32 y = h * 2 + pp_ld_s16(0x80117282u);
+        s32 y = h * 2 + LD(pause_panel.anchor_y);
         w2_lock(0xA);
         s32 wmax = 0;
         for (u32 off = 0; off != 0x20; off += 4) {
@@ -62,8 +63,8 @@ void pp_pause_panel_setup(s32 kind)
         s32 lh = w2_sum();
         s32 half = wmax / 2;
         w2_box(cx - half - 8, y - 4, half + cx + 8, lh * 8 + y + 4, 0);
-        pp_st_u32(0x8011733Cu, w2_sound(0x801172A8u));
-        pp_st_u32(0x80117340u, w2_sound(0x801172CCu));
+        ST(pause_panel.blit_shared, w2_sound(0x801172A8u));
+        ST(pause_panel.blit_kind_6, w2_sound(0x801172CCu));
     } else if (v == 6) {
         pp_st_u8(0x80117354u, 0);
         pause_msg_box_update();
@@ -79,35 +80,35 @@ void pp_pause_panel_setup(s32 kind)
         s32 wa = w2_width(w2_str(0x2AC));
         s32 wb = w2_width(w2_str(0x2A8));
         if (!((u32)wb < (u32)wa)) wa = w2_width(w2_str(0x2A8));
-        s32 n = pp_ld_s16(0x8014A108u);
+        s32 n = LD(g_num_humans);
         if (n > 0) {
             half = wa / 2;
             u32 off = 0;
             for (s32 i = 0; i < n; i++, off += 0x18) {
                 s32 px = pp_ld_s32(0x80117100u + (u32)(n * 96) + off - 0x50);
                 s32 h1 = w2_sum();
-                s32 py = pp_ld_s32(0x80117100u + (u32)(pp_ld_s16(0x8014A108u) * 96) + off - 0x4C) - h1;
+                s32 py = pp_ld_s32(0x80117100u + (u32)(LD(g_num_humans) * 96) + off - 0x4C) - h1;
                 s32 h2 = w2_sum();
                 w2_box(px - half - 8, py - 4, half + px + 8, h2 * 2 + py + 4, 0);
-                n = pp_ld_s16(0x8014A108u);
+                n = LD(g_num_humans);
             }
         }
-        pp_st_u32(0x8011733Cu, w2_sound(0x801172A8u));
-        pp_st_u32(0x80117348u, w2_sound(0x80117314u));
+        ST(pause_panel.blit_shared, w2_sound(0x801172A8u));
+        ST(pause_panel.blit_kind_7, w2_sound(0x80117314u));
     } else if (v == 7 || v == 8) {
         pp_st_u8(0x80117354u, 0);
         pause_msg_box_update();
         w2_lock(0xD);
-        s32 cx = pp_ld_s16(0x80117280u);
+        s32 cx = LD(pause_panel.anchor_x);
         s32 h = w2_sum();
-        s32 y = h * 2 + pp_ld_s16(0x80117282u);
+        s32 y = h * 2 + LD(pause_panel.anchor_y);
         w2_lock(0xA);
         s32 w = w2_width(w2_str(0x360));
         s32 lh = w2_sum();
         s32 half = w / 2;
         w2_box(cx - half - 8, y - 4, half + cx + 8, lh * 2 + y + 4, 0);
-        pp_st_u32(0x8011733Cu, w2_sound(0x801172A8u));
-        pp_st_u32(0x80117344u, w2_sound(0x801172F0u));
+        ST(pause_panel.blit_shared, w2_sound(0x801172A8u));
+        ST(pause_panel.blit_kind_8, w2_sound(0x801172F0u));
     }
 }
 

@@ -7,6 +7,7 @@
  * ROM: 0x80020274 (80 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_sndSilence(void);
@@ -14,7 +15,7 @@ void pp_sndSilence(void);
 void pp_sndSilence(void)
 {
     {
-        if (pp_ld_u8(0x8002C630u))
+        if (LD(snd_engine.initialized))
             {
                 hwDisableIrq();
                 seqKillAllInstances();

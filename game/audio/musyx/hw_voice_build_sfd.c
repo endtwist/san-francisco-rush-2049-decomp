@@ -21,6 +21,7 @@
  * ROM: 0x80012D18 (3148 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 #define BLOCK() (pp_ld_u32(0x800382D0u) + (u32)pp_ld_u16(pp_ld_u32(0x800382D4u)) * 0xA10u)
@@ -51,8 +52,8 @@ void pp_hw_voice_build_sfd(u32 a0, u32 a1, u32 a2)
     v0 = BLOCK();
     v1 = v0 + pp_ld_u16(v0) * 0x50u + 0x10;
     {
-        u32 na = pp_ld_u32(0x80038030u) + 0x50;
-        pp_st_u32(0x80038030u, na);
+        u32 na = LD(g_hw.cmd_cursor) + 0x50;
+        ST(g_hw.cmd_cursor, na);
         pp_st_u32(fp + 0x40, v1);
         pp_st_u32(0x80038034u, dcache_create_dirty_range(pp_ld_u32(0x80038034u), na));
     }

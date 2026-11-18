@@ -5,13 +5,14 @@
  * ROM: 0x80014D1C (20 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_hw_ai_halt(void);
 
 void pp_hw_ai_halt(void)
 {
     {
-        pp_st_u8(0x80038291u, 1);
+        ST(g_hw.ai_paused, 1);
     }
 }
 

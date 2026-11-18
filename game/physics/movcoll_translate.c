@@ -10,6 +10,7 @@
  * ROM: 0x800C0294 (568 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_movcoll_translate(s32 id, u32 off);
 
@@ -22,13 +23,13 @@ void pp_movcoll_translate(s32 id, u32 off)
         s32 n;
         u32 i;
         n = 0;
-        r = pp_ld_u32(0x801525ECu);
-        for (i = 0; i < pp_ld_u16(0x8015267Cu); i++, ({ u32 _o = r; r += 32u; _o; }))
+        r = LD(movcoll_items);
+        for (i = 0; i < LD(movcoll_item_count); i++, ({ u32 _o = r; r += 32u; _o; }))
             {
                 if (id == pp_ld_u16(r + 0 /*.id*/))
                     {
                         n++;
-                        v = pp_ld_u32(0x8015201Cu) + pp_ld_u16(r + 22 /*.vtx*/) * 8u;
+                        v = LD(g_g_verts) + pp_ld_u16(r + 22 /*.vtx*/) * 8u;
                         pp_st_f32(_fp + 16 + 0 * 4u, (f32)((pp_ld_s16(v + 0 /*.pos*/ + 0 * 2u) << 5) + ((pp_ld_u16(v + 6 /*.frac*/) & 31744) >> 10)) * 0.03125f);
                         pp_st_f32(_fp + 16 + 1 * 4u, (f32)((pp_ld_s16(v + 0 /*.pos*/ + 1 * 2u) << 5) + ((pp_ld_u16(v + 6 /*.frac*/) & 992) >> 5)) * 0.03125f);
                         pp_st_f32(_fp + 16 + 2 * 4u, (f32)((pp_ld_s16(v + 0 /*.pos*/ + 2 * 2u) << 5) + (pp_ld_u16(v + 6 /*.frac*/) & 31)) * 0.03125f);

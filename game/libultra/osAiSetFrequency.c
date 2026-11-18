@@ -11,6 +11,7 @@
  * ROM: 0x8000BF00 (324 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 u32 gc_ai_dacrate = 0, gc_ai_bitrate = 0;   /* host AI_DACRATE / AI_BITRATE */
 
@@ -20,7 +21,7 @@ __attribute__((weak)) void pp_mmio_note(u32 vaddr, u32 v) { (void)vaddr; (void)v
 
 s32 pp_osAiSetFrequency(u32 frequency)
 {
-    s32 clock = pp_ld_s32(0x8002C368u);
+    s32 clock = LD(gAudioDmaBufferPtr);
     f32 ff = (f32)(s32)frequency, f, q;
     u32 dac, bit;
     if ((s32)frequency < 0)
@@ -37,7 +38,7 @@ s32 pp_osAiSetFrequency(u32 frequency)
     pp_mmio_note(0xA4500010u, gc_ai_dacrate);   /* AI_DACRATE */
     gc_ai_bitrate = bit - 1;
     pp_mmio_note(0xA4500014u, gc_ai_bitrate);   /* AI_BITRATE */
-    return pp_ld_s32(0x8002C368u) / (s32)dac;
+    return LD(gAudioDmaBufferPtr) / (s32)dac;
 }
 
 PPRet pp_thunk_osAiSetFrequency(const PPArg *a)

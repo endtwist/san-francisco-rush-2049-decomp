@@ -10,6 +10,7 @@
  * ROM: 0x800EDCE8 (216 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_text_style_reset(void);
@@ -22,7 +23,7 @@ void pp_text_style_reset(void)
         text_style_defaults(0x80149B48u, 0x80114748u, 0x80149D92u, 0x80149D9Eu, 0x80149DA0u, 0x80149B60u, 0x80149B70u);
         text_font_set((s32)pp_ld_s8(0x80149DA0u));
         pp_st_s32(0x80149B88u, 0);
-        if (pp_ld_s32(0x8002AFC4u) >= 221)
+        if (LD(g_video.height) >= 221)
             {
                 pp_st_s32(0x80149B88u, 32768);
             }

@@ -9,6 +9,7 @@
  * ROM: 0x80013C84 (236 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_hw_voice_positions_latch(void);
 
@@ -16,12 +17,12 @@ void pp_hw_voice_positions_latch(void)
 {
     {
         s32 i;
-        for (i = 0; i < pp_ld_u16(0x8003829Cu); i++)
+        for (i = 0; i < LD(g_hw.voice_count); i++)
             {
-                if (pp_ld_u8(pp_ld_u32(0x80038294u) + (u32)i * 104u + 0 /*AudioState.active*/) != 0)
+                if (pp_ld_u8(LD(g_hw.voice_slots) + (u32)i * 104u + 0 /*AudioState.active*/) != 0)
                     {
-                        pp_st_u32(pp_ld_u32(0x80038294u) + (u32)i * 104u + 20 /*AudioState.position*/, pp_ld_u32(pp_ld_u32(0x80038294u) + (u32)i * 104u + 16 /*AudioState.current*/));
-                        pp_st_u32(pp_ld_u32(0x80038294u) + (u32)i * 104u + 16 /*AudioState.current*/, pp_f2i_u32(pp_ld_f64(pp_ld_u32(0x80038294u) + (u32)i * 104u + 8 /*AudioState.sample_position*/)));
+                        pp_st_u32(LD(g_hw.voice_slots) + (u32)i * 104u + 20 /*AudioState.position*/, pp_ld_u32(LD(g_hw.voice_slots) + (u32)i * 104u + 16 /*AudioState.current*/));
+                        pp_st_u32(LD(g_hw.voice_slots) + (u32)i * 104u + 16 /*AudioState.current*/, pp_f2i_u32(pp_ld_f64(LD(g_hw.voice_slots) + (u32)i * 104u + 8 /*AudioState.sample_position*/)));
                     }
             }
     }

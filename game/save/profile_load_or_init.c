@@ -11,6 +11,7 @@
  * ROM: 0x800CD058 (156 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_profile_car_parts_default_set(u32 p, s32 idx);
@@ -60,15 +61,15 @@ void pp_profile_init(u32 h)
             {
                 profile_option_set(h, (u8)i, (s8)option_default_get(i));
             }
-        saved = pp_ld_s8(0x8014978Cu);
-        for (pp_st_s8(0x8014978Cu, 0); pp_ld_s8(0x8014978Cu) < 19; pp_st_s8(0x8014978Cu, (s8)(pp_ld_s8(0x8014978Cu) + 1)))
+        saved = LD(g_track_index);
+        for (ST(g_track_index, 0); LD(g_track_index) < 19; ST(g_track_index, (s8)(LD(g_track_index) + 1)))
             {
                 for (i = 21; i < 41; i++)
                     {
                         profile_option_set(h, (u8)i, (s8)option_default_get(i));
                     }
             }
-        pp_st_s8(0x8014978Cu, saved);
+        ST(g_track_index, saved);
         for (pp_st_u8(data + 71 * 1u, 0); pp_ld_u8(data + 71 * 1u) < 7; pp_st_u8(data + 71 * 1u, (u8)(pp_ld_u8(data + 71 * 1u) + 1)))
             {
                 profile_car_set(h, 2);
@@ -104,14 +105,14 @@ s32 pp_profile_load(u32 h)
         profile_ctrl_config_set(h, obj + 33 * 1u);
         if (rom_strcmp(obj + 20 * 1u, 0x801211CCu) == 0)
             {
-                pp_st_s8(0x801164A1u, 1);
+                ST(g_cheat_menu_on, 1);
                 for (i = 1; i < 21; i++)
                     {
                     }
-                pp_st_s16(0x801164A4u + 14 * 2u, 1);
-                pp_st_s16(0x801164A4u + 15 * 2u, 1);
-                pp_st_s16(0x801164A4u + 16 * 2u, 1);
-                pp_st_s8(0x801148E4u, 1);
+                ST(cheat_allcars, 1);
+                ST(cheat_alltracks, 1);
+                ST(cheat_allparts, 1);
+                ST(g_unlocks.all_unlocked, 1);
             }
         return 1;
     }

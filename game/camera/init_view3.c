@@ -8,6 +8,7 @@
  * ROM: 0x800E9234 (148 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_init_view3(u32 arg0);
 
@@ -22,12 +23,12 @@ void pp_init_view3(u32 arg0)
         if (pp_ld_s32(0x801174B4u) & 8)
             {
                 pp_st_f32(0x801526E0u + (u32)temp_v0 * 4u, 5.0f);
-                pp_st_f32(0x801526F8u + (u32)temp_v0 * 4u, 2.0e1f);
+                ST(chase_cam, temp_v0, offset_axis_scale, 2.0e1f);
             }
         else
             {
                 pp_st_f32(0x801526E0u + (u32)temp_v0 * 4u, 3.0f);
-                pp_st_f32(0x801526F8u + (u32)temp_v0 * 4u, 16.0f);
+                ST(chase_cam, temp_v0, offset_axis_scale, 16.0f);
             }
         pp_st_s8(0x80152574u + (u32)temp_v0 * 1u, 1);
     }

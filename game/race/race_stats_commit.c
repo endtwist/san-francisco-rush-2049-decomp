@@ -7,6 +7,7 @@
  * ROM: 0x800F56E0 (2072 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_race_stats_commit(void);
@@ -24,20 +25,20 @@ void pp_race_stats_commit(void)
         s32 shift;
         f32 mean;
         u32 stats;
-        course = pp_ld_s8(0x8014978Cu);
-        resource_course = pp_ld_s8(0x8014978Cu);
-        if (pp_ld_s8(0x80152570u))
+        course = LD(g_track_index);
+        resource_course = LD(g_track_index);
+        if (LD(hhigh))
             {
                 course = course + 6;
                 resource_course = resource_course + 19;
             }
-        for (player = 0; player < pp_ld_s16(0x8014A108u); player++)
+        for (player = 0; player < LD(g_num_humans); player++)
             {
-                if (pp_ld_u32(0x8014A118u + (u32)player * 76u + 72 /*PlayerRecord.resource*/) == 0)
+                if (LD(players, player, handle) == 0)
                     {
-                        pp_st_u32(0x8014A118u + (u32)player * 76u + 72 /*PlayerRecord.resource*/, 0x80146150u + pp_ld_u8(0x8014A118u + (u32)player * 76u + 1 /*PlayerRecord.resource_index*/) * 4u);
+                        ST(players, player, handle, 0x80146150u + LD(players, player, port) * 4u);
                     }
-                if (pp_ld_u32(pp_ld_u32(pp_ld_u32(0x8014A118u + (u32)player * 76u + 72 /*PlayerRecord.resource*/)) + 44 /*ResourceRoot.payload*/) == 0)
+                if (pp_ld_u32(pp_ld_u32(LD(players, player, handle)) + 44 /*ResourceRoot.payload*/) == 0)
                     {
                         return;
                     }
@@ -45,7 +46,7 @@ void pp_race_stats_commit(void)
                     {
                         if (phase == 0)
                             {
-                                stats = pp_ld_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(0x8014A118u + (u32)player * 76u + 72 /*PlayerRecord.resource*/)) + 44 /*ResourceRoot.payload*/) + 0 /*StatsPayload.data*/) + 140 * 1u + (u32)course * 96u;
+                                stats = pp_ld_u32(pp_ld_u32(pp_ld_u32(LD(players, player, handle)) + 44 /*ResourceRoot.payload*/) + 0 /*StatsPayload.data*/) + 140 * 1u + (u32)course * 96u;
                             }
                         else
                             {
@@ -63,17 +64,17 @@ void pp_race_stats_commit(void)
                                                         pp_st_f32(stats + 4 /*RaceStats.samples*/ + (u32)shift * 4u, pp_ld_f32(stats + 4 /*RaceStats.samples*/ + (u32)(shift - 1) * 4u));
                                                         if (phase == 1)
                                                             {
-                                                                pp_st_s8(0x80151AC0u + (u32)shift * 1u, pp_ld_s8(0x80151AC0u + (u32)(shift - 1) * 1u));
+                                                                ST(places, shift, player, LD(places, shift - 1, player));
                                                                 pp_st_u32(0x80151690u + (u32)course * 60u + (u32)shift * 4u, pp_ld_u32(0x80151690u + (u32)course * 60u + (u32)(shift - 1) * 4u));
                                                             }
                                                     }
                                                 pp_st_f32(stats + 4 /*RaceStats.samples*/ + (u32)rank * 4u, pp_ld_f32(0x80149A78u + (u32)player * 32u + (u32)lap * 4u));
                                                 if (phase == 1)
                                                     {
-                                                        pp_st_s8(0x80151AC0u + (u32)rank * 1u, (s8)player);
-                                                        if (pp_ld_s32(pp_ld_u32(pp_ld_u32(0x8014A118u + (u32)player * 76u + 72 /*PlayerRecord.resource*/)) + 8 /*ResourceRoot.enabled*/))
+                                                        ST(places, rank, player, (s8)player);
+                                                        if (pp_ld_s32(pp_ld_u32(LD(players, player, handle)) + 8 /*ResourceRoot.enabled*/))
                                                             {
-                                                                pp_st_u32(0x80151690u + (u32)course * 60u + (u32)rank * 4u, pp_ld_u32(0x8014A118u + (u32)player * 76u + 72 /*PlayerRecord.resource*/));
+                                                                pp_st_u32(0x80151690u + (u32)course * 60u + (u32)rank * 4u, LD(players, player, handle));
                                                             }
                                                     }
                                                 break;
@@ -97,17 +98,17 @@ void pp_race_stats_commit(void)
                                                         pp_st_f32(stats + 24 /*RaceStats.means*/ + (u32)shift * 4u, pp_ld_f32(stats + 24 /*RaceStats.means*/ + (u32)(shift - 1) * 4u));
                                                         if (phase == 1)
                                                             {
-                                                                pp_st_s8(0x80151AC0u + (u32)(shift + 5) * 1u, pp_ld_s8(0x80151AC0u + (u32)(shift + 4) * 1u));
+                                                                ST(places, shift + 5, player, LD(places, shift + 4, player));
                                                                 pp_st_u32(0x80151690u + (u32)course * 60u + (u32)(shift + 5) * 4u, pp_ld_u32(0x80151690u + (u32)course * 60u + (u32)(shift + 4) * 4u));
                                                             }
                                                     }
                                                 pp_st_f32(stats + 24 /*RaceStats.means*/ + (u32)rank * 4u, mean);
                                                 if (phase == 1)
                                                     {
-                                                        pp_st_s8(0x80151AC0u + (u32)(shift + 5) * 1u, (s8)player);
-                                                        if (pp_ld_s32(pp_ld_u32(pp_ld_u32(0x8014A118u + (u32)player * 76u + 72 /*PlayerRecord.resource*/)) + 8 /*ResourceRoot.enabled*/))
+                                                        ST(places, shift + 5, player, (s8)player);
+                                                        if (pp_ld_s32(pp_ld_u32(LD(players, player, handle)) + 8 /*ResourceRoot.enabled*/))
                                                             {
-                                                                pp_st_u32(0x80151690u + (u32)course * 60u + (u32)(rank + 5) * 4u, pp_ld_u32(0x8014A118u + (u32)player * 76u + 72 /*PlayerRecord.resource*/));
+                                                                pp_st_u32(0x80151690u + (u32)course * 60u + (u32)(rank + 5) * 4u, LD(players, player, handle));
                                                             }
                                                     }
                                                 break;
@@ -117,30 +118,30 @@ void pp_race_stats_commit(void)
                         if (pp_ld_s8(car + 239 /*CarRecord.finished*/))
                             {
                                 pp_st_u16(stats + 70 /*RaceStats.finished_count*/, (u16)(pp_ld_u16(stats + 70 /*RaceStats.finished_count*/) + 1));
-                                if (pp_ld_s8(car + 238 /*CarRecord.place*/) == 0 && pp_ld_s8(0x80152744u) >= 2)
+                                if (pp_ld_s8(car + 238 /*CarRecord.place*/) == 0 && LD(g_num_cars) >= 2)
                                     {
                                         pp_st_u16(stats + 72 /*RaceStats.first_count*/, (u16)(pp_ld_u16(stats + 72 /*RaceStats.first_count*/) + 1));
                                     }
                                 else
-                                    if (pp_ld_s8(car + 238 /*CarRecord.place*/) == 1 && pp_ld_s8(0x80152744u) >= 3)
+                                    if (pp_ld_s8(car + 238 /*CarRecord.place*/) == 1 && LD(g_num_cars) >= 3)
                                         {
                                             pp_st_u16(stats + 74 /*RaceStats.second_count*/, (u16)(pp_ld_u16(stats + 74 /*RaceStats.second_count*/) + 1));
                                         }
                                     else
-                                        if (pp_ld_s8(car + 238 /*CarRecord.place*/) == 2 && pp_ld_s8(0x80152744u) >= 4)
+                                        if (pp_ld_s8(car + 238 /*CarRecord.place*/) == 2 && LD(g_num_cars) >= 4)
                                             {
                                                 pp_st_u16(stats + 76 /*RaceStats.third_count*/, (u16)(pp_ld_u16(stats + 76 /*RaceStats.third_count*/) + 1));
                                             }
-                                if (pp_ld_s8(0x80142760u))
+                                if (LD(elimination_rule))
                                     {
                                         pp_st_u16(stats + 80 /*RaceStats.flag_count*/, (u16)(pp_ld_u16(stats + 80 /*RaceStats.flag_count*/) + 1));
-                                        if (pp_ld_s16(0x80152734u) == pp_ld_u8(0x80144018u + (u32)player * 1u))
+                                        if (LD(total_laps) == pp_ld_u8(0x80144018u + (u32)player * 1u))
                                             {
                                                 pp_st_u16(stats + 82 /*RaceStats.flag_all_samples_count*/, (u16)(pp_ld_u16(stats + 82 /*RaceStats.flag_all_samples_count*/) + 1));
                                             }
                                     }
                             }
-                        pp_st_u16(stats + 78 /*RaceStats.event_count*/, (u16)(pp_ld_u16(stats + 78 /*RaceStats.event_count*/) + pp_ld_u16(0x8014A118u + (u32)player * 76u + 64 /*PlayerRecord.event_count*/)));
+                        pp_st_u16(stats + 78 /*RaceStats.event_count*/, (u16)(pp_ld_u16(stats + 78 /*RaceStats.event_count*/) + LD(players, player, count)));
                         pp_st_u16(stats + 68 /*RaceStats.sample_count*/, (u16)(pp_ld_u16(stats + 68 /*RaceStats.sample_count*/) + pp_ld_u8(0x80144018u + (u32)player * 1u)));
                         for (shift = 0; shift < pp_ld_u8(0x80144018u + (u32)player * 1u); shift++)
                             {

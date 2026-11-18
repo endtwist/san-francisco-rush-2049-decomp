@@ -8,16 +8,17 @@
  * ROM: 0x80011D24 (80 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_hw_dma_list_start(void);
 
 void pp_hw_dma_list_start(void)
 {
     {
-        if (pp_ld_u16(0x80038028u) != 0)
+        if (LD(nrec) != 0)
             {
-                pp_st_u8(0x800382CCu, 1);
-                pp_call_v(pp_ld_u32(0x80038010u), "iii", "indirect", 3, pp_ai(pp_ld_u32(0x8003802Cu)), pp_ai(pp_ld_u16(0x80038028u)), pp_ai(0x800382B0u));
+                ST(g_hw.dma_busy, 1);
+                pp_call_v(LD(g_hw.dma_request_fn), "iii", "indirect", 3, pp_ai(LD(g_recs)), pp_ai(LD(nrec)), pp_ai(0x800382B0u));
             }
     }
 }

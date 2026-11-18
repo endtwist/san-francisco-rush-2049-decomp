@@ -10,6 +10,7 @@
  * ROM: 0x800B9740 (408 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_track_bounds_compute(void);
 
@@ -23,11 +24,11 @@ void pp_track_bounds_compute(void)
         s32 eligible;
         u32 range;
         u32 vertex;
-        pp_st_s16(0x801407D4u + 0 * 2u, pp_st_s16(0x801407D4u + 1 * 2u, pp_st_s16(0x801407D4u + 2 * 2u, 32767)));
-        pp_st_s16(0x801407B4u + 0 * 2u, pp_st_s16(0x801407B4u + 1 * 2u, pp_st_s16(0x801407B4u + 2 * 2u, -32767)));
+        ST(map_min, ST(track_bounds.min_y, pp_st_s16(0x801407D4u + 2 * 2u, 32767)));
+        ST(map_max, ST(track_bounds.max_y, pp_st_s16(0x801407B4u + 2 * 2u, -32767)));
         for (i = 0; i < pp_ld_u16(0x801527A4u); i++)
             {
-                if (i < pp_ld_u16(0x801407F0u + 0 /*VertexSelection.primary_count*/))
+                if (i < LD(g_map_net))
                     {
                         eligible = 1;
                     }
@@ -35,8 +36,8 @@ void pp_track_bounds_compute(void)
                     {
                         eligible = 0;
                         vertex = pp_ld_u32(0x801409E8u) + (u32)i * 6u;
-                        range = pp_ld_u32(0x801407F0u + 12 /*VertexSelection.ranges*/);
-                        for (j = 0; j < pp_ld_u8(0x801407F0u + 8 /*VertexSelection.range_count*/); j++, ({ u32 _o = range; range += 16u; _o; }))
+                        range = LD(road_graph.branches);
+                        for (j = 0; j < LD(road_graph.branch_count); j++, ({ u32 _o = range; range += 16u; _o; }))
                             {
                                 if (vertex >= pp_ld_u32(range + 12 /*VertexRange.points*/) && vertex < pp_ld_u32(range + 12 /*VertexRange.points*/) + (u32)(s32)pp_ld_u16(range + 10 /*VertexRange.count*/) * 6u && pp_ld_u8(range + 0 /*VertexRange.kind*/) == 1)
                                     eligible = 1;

@@ -10,6 +10,7 @@
  * ROM: 0x800B5688 (196 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_video_options_exit(void);
@@ -20,7 +21,7 @@ void pp_video_options_exit(void)
         u32 var_s0;
         s32 temp_v0;
         u32 new_var;
-        if ((u64)pp_ld_s8(0x8011AD30u) != (0 & 18446744073709551615ull))
+        if ((u64)LD(video_options.open) != (0 & 18446744073709551615ull))
             {
                 visual_objects_update(1);
                 var_s0 = 0x8011A994u;
@@ -36,17 +37,17 @@ void pp_video_options_exit(void)
                         var_s0 = var_s0 + 16 * 4u;
                     }
                 while (var_s0 != new_var);
-                pp_st_s32(0x8011AC94u, 0);
+                ST(video_options.rows_built, 0);
                 ui_boxes_release_all(0);
                 pp_st_s32(0x8011AD68u, 0);
-                if (pp_ld_s32(0x8011AD34u) != 0)
+                if (LD(video_options.multiblit) != 0)
                     {
                         RemoveBlit(pp_ld_s32(0x8011AD34u));
-                        pp_st_s32(0x8011AD34u, 0);
+                        ST(video_options.multiblit, 0);
                     }
                 view_frame_quads_free();
                 pp_st_s8(0x8011AD38u, 0);
-                pp_st_s8(0x8011AD30u, 0);
+                ST(video_options.open, 0);
             }
     }
 }

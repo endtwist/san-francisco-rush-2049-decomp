@@ -8,6 +8,7 @@
  * ROM: 0x800EC914 (596 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_munge_gLink_data(void);
 
@@ -19,37 +20,37 @@ void pp_munge_gLink_data(void)
         s32 j;
         u32 m;
         u32 gc;
-        pp_st_s8(0x80152744u, 0);
+        ST(g_num_cars, 0);
         for (i = 0; i < pp_ld_s16(0x801543CAu); i++)
             {
                 m = 0x8014A250u + (u32)i * 2056u;
                 gc = 0x80152818u + (u32)i * 952u;
-                pp_st_s16(m + 1994 /*.we_control*/, (s16)(pp_ld_u8(0x80153E88u + (u32)i * 8u + 7 /*.owner*/) == 0));
+                pp_st_s16(m + 1994 /*.we_control*/, (s16)(LD(slots, i, kind) == 0));
                 pp_st_s8(m + 1996 /*.drone_type*/, 0);
                 pp_st_s16(m + 1992 /*.in_game*/, (s16)((pp_ld_u8(0x80153E88u + (u32)i * 8u + 6 /*.flags*/) & 128) != 0));
                 if (pp_ld_s16(m + 1992 /*.in_game*/))
                     {
-                        pp_st_s16(0x8014A250u + (u32)({ u32 _t1 = 0x80152744u; s8 _o = pp_ld_s8(_t1); s8 _n = (s8)(_o + 1); pp_st_s8(_t1, _n); _o; }) * 2056u + 1990 /*.slot*/, (s16)i);
+                        ST(cars, ({ u32 _t1 = 0x80152744u; s8 _o = pp_ld_s8(_t1); s8 _n = (s8)(_o + 1); pp_st_s8(_t1, _n); _o; }), slot, (s16)i);
                         pp_st_s8(gc + 859 /*.place*/, (s8)i);
-                        pp_st_u8(gc + 238 /*.unkEE*/, pp_ld_u8(0x80153E88u + (u32)i * 8u + 5 /*.unk5*/));
-                        pp_st_s8(m + 1996 /*.drone_type*/, (s8)(pp_ld_u8(0x80153E88u + (u32)i * 8u + 7 /*.owner*/) < 6 ? 1 : 2));
+                        pp_st_u8(gc + 238 /*.unkEE*/, LD(slots, i, selection));
+                        pp_st_s8(m + 1996 /*.drone_type*/, (s8)(LD(slots, i, kind) < 6 ? 1 : 2));
                     }
             }
         for (i = pp_ld_s16(0x801543CAu); i < 6; i++)
             {
                 m = 0x8014A250u + (u32)i * 2056u;
-                pp_st_s16(m + 1994 /*.we_control*/, (s16)(pp_ld_u8(0x80153E88u + (u32)i * 8u + 7 /*.owner*/) == 0));
+                pp_st_s16(m + 1994 /*.we_control*/, (s16)(LD(slots, i, kind) == 0));
                 pp_st_s8(m + 1996 /*.drone_type*/, 0);
                 pp_st_s16(m + 1992 /*.in_game*/, 0);
             }
-        pp_st_s16(0x8015274Cu, 0);
-        j = pp_ld_s16(0x8015274Cu);
+        ST(ai_count, 0);
+        j = LD(ai_count);
         pp_st_s16(0x80152768u, (s16)j);
         pp_st_s16(0x80153FD2u, (s16)j);
-        for (i = 0; i < pp_ld_s8(0x80152744u); i++)
+        for (i = 0; i < LD(g_num_cars); i++)
             {
-                index = pp_ld_s16(0x8014A250u + (u32)i * 2056u + 1990 /*.slot*/);
-                if (pp_ld_s8(0x8014A250u + (u32)index * 2056u + 1996 /*.drone_type*/) == 2)
+                index = LD(cars, i, slot);
+                if (LD(cars, index, kind) == 2)
                     {
                         j = pp_ld_s16(0x80153FD2u);
                         pp_st_s16(0x80143A40u + (u32)j * 2u, (s16)index);
@@ -60,13 +61,13 @@ void pp_munge_gLink_data(void)
                         j = pp_ld_s16(0x80152768u);
                         pp_st_s16(0x801527D8u + (u32)j * 2u, (s16)index);
                         pp_st_s16(0x80152768u, (s16)(j + 1));
-                        if (pp_ld_s16(0x8014A250u + (u32)index * 2056u + 1994 /*.we_control*/))
+                        if (LD(cars, index, s7CA))
                             {
-                                pp_st_s16(0x80152808u + (u32)({ u32 _t2 = 0x8015274Cu; s16 _o = pp_ld_s16(_t2); s16 _n = (s16)(_o + 1); pp_st_s16(_t2, _n); _o; }) * 2u, (s16)index);
+                                ST(ai_list, ({ u32 _t2 = 0x8015274Cu; s16 _o = pp_ld_s16(_t2); s16 _n = (s16)(_o + 1); pp_st_s16(_t2, _n); _o; }), car_index, (s16)index);
                             }
                     }
             }
-        pp_st_s32(0x80143FF4u, 0);
+        ST(g_framecount, 0);
     }
 }
 

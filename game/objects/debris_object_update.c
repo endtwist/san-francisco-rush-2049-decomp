@@ -12,6 +12,7 @@
  * ROM: none (C helper)  debris_remove
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_debris_remove(u32 obj, u32 m, u32 k);
@@ -44,7 +45,7 @@ void pp_debris_object_update(u32 obj, s16 mode)
                 effect_node_free(obj, 1);
                 return;
             }
-        if (pp_ld_s32(0x801170FCu) != 0)
+        if (LD(walk_disable) != 0)
             {
                 return;
             }
@@ -56,11 +57,11 @@ void pp_debris_object_update(u32 obj, s16 mode)
                 pp_st_f32(v + (u32)i * 4u, pp_ld_f32(v + (u32)i * 4u) + pp_ld_f32(0x80121DDCu + (u32)i * 4u) * 0.15f);
                 pp_st_f32(m + 56 /*Model.RWR*/ + (u32)i * 4u, pp_ld_f32(m + 56 /*Model.RWR*/ + (u32)i * 4u) + (pp_ld_f32(v + (u32)i * 4u) + pp_ld_f32(0x80121DDCu + (u32)i * 4u) * 0.15f));
             }
-        pp_st_f32(_fp + 24 + 0 * 4u, pp_ld_f32(p + 0 /*Phys.W*/ + 0 * 4u) * pp_ld_f32(0x8002EB94u));
-        pp_st_f32(_fp + 24 + 1 * 4u, pp_ld_f32(p + 0 /*Phys.W*/ + 1 * 4u) * pp_ld_f32(0x8002EB94u));
-        pp_st_f32(_fp + 24 + 2 * 4u, pp_ld_f32(p + 0 /*Phys.W*/ + 2 * 4u) * pp_ld_f32(0x8002EB94u));
+        pp_st_f32(_fp + 24 + 0 * 4u, pp_ld_f32(p + 0 /*Phys.W*/ + 0 * 4u) * LD(tick_dt));
+        pp_st_f32(_fp + 24 + 1 * 4u, pp_ld_f32(p + 0 /*Phys.W*/ + 1 * 4u) * LD(tick_dt));
+        pp_st_f32(_fp + 24 + 2 * 4u, pp_ld_f32(p + 0 /*Phys.W*/ + 2 * 4u) * LD(tick_dt));
         rotateuv(_fp + 24, m + 20 /*Model.UV*/);
-        pp_st_f32(obj + 16 /*Obj.timer*/, pp_ld_f32(obj + 16 /*Obj.timer*/) - pp_ld_f32(0x8002EB94u));
+        pp_st_f32(obj + 16 /*Obj.timer*/, pp_ld_f32(obj + 16 /*Obj.timer*/) - LD(tick_dt));
         if (pp_ld_f32(obj + 16 /*Obj.timer*/) <= 0.0f)
             {
                 pp_debris_remove(obj, m, 0x80117530u + (u32)pp_ld_s16(m + 16 /*Model.type*/) * 48u);

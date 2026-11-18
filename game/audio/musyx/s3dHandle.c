@@ -19,6 +19,7 @@
  * ROM: 0x8001DDE0 (736 bytes)  s3dHandle
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_s3d_emitter_shutdown(u32 state);
@@ -33,7 +34,7 @@ static void pp_s3d_emitter_shutdown(u32 state)
         if (pp_ld_u32(state + 4 /*StateNode.previous*/) != 0)
             pp_st_u32(pp_ld_u32(state + 4 /*StateNode.previous*/) + 0 /*StateNode.next*/, pp_ld_u32(state + 0 /*StateNode.next*/));
         else
-            pp_st_u32(0x8004FD50u, pp_ld_u32(state + 0 /*StateNode.next*/));
+            ST(s3d.emitter_list, pp_ld_u32(state + 0 /*StateNode.next*/));
         pp_st_u32(state + 8 /*StateNode.flags08*/, pp_ld_u32(state + 8 /*StateNode.flags08*/) & 65535);
         if (pp_ld_u32(state + 52 /*StateNode.identifier34*/) != 4294967295u)
             synthSendKeyOff(pp_ld_u32(state + 52 /*StateNode.identifier34*/));
@@ -43,9 +44,9 @@ static void pp_s3d_emitter_shutdown(u32 state)
 static void pp_s3d_start_lists_clear(void)
 {
     {
-        pp_st_u8(0x8004FF20u, 0);
-        pp_st_u8(0x800502A8u, 0);
-        pp_st_u8(0x80050430u, 0);
+        ST(s3d.group_count, 0);
+        ST(s3d.start_queue_count, 0);
+        ST(s3d.running_entry_count, 0);
     }
 }
 
@@ -56,7 +57,7 @@ void pp_s3dHandle(void)
         u32 emitter;
         u32 next;
         pp_s3d_start_lists_clear();
-        emitter = pp_ld_u32(0x8004FD50u);
+        emitter = LD(s3d.emitter_list);
         for (; emitter != 0; emitter = next)
             {
                 next = pp_ld_u32(emitter + 0 /*StateNode.next*/);

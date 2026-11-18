@@ -8,6 +8,7 @@
  * ROM: 0x8010E694 (152 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_object_rotate_by_velocity_update(u32 arg0, s16 arg1);
@@ -25,13 +26,13 @@ void pp_object_rotate_by_velocity_update(u32 arg0, s16 arg1)
                 effect_node_free(arg0, 1);
                 return;
             }
-        if (pp_ld_s32(0x801170FCu) == 0)
+        if (LD(walk_disable) == 0)
             {
                 temp_v1 = pp_ld_u32(arg0 + 12 * 1u);
                 temp_v0 = pp_ld_u32(temp_v1 + 108 * 1u);
-                pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(temp_v0 + 0 * 1u) * pp_ld_f32(0x8002EB94u));
-                pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(temp_v0 + 4 * 1u) * pp_ld_f32(0x8002EB94u));
-                pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(temp_v0 + 8 * 1u) * pp_ld_f32(0x8002EB94u));
+                pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(temp_v0 + 0 * 1u) * LD(tick_dt));
+                pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(temp_v0 + 4 * 1u) * LD(tick_dt));
+                pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(temp_v0 + 8 * 1u) * LD(tick_dt));
                 rotateuv(_fp + 0, temp_v1 + 20 * 1u);
             }
     }

@@ -10,6 +10,7 @@
  * ROM: 0x800B9B64 (516 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_road_graph_nearest(s32 skip, s32 atStart, u32 outNode, u32 pos, u32 outIdx);
 
@@ -26,11 +27,11 @@ void pp_road_graph_nearest(s32 skip, s32 atStart, u32 outNode, u32 pos, u32 outI
         s32 j;
         best = pp_ld_f32(0x80123DF8u);
         pp_st_s32(outNode, -1);
-        for (i = 0; i < pp_ld_u16(0x801407F0u + 0 /*.numPoints*/); i++)
+        for (i = 0; i < LD(g_map_net); i++)
             {
-                dx = (f32)(pp_ld_s16(pp_ld_u32(0x801407F0u + 4 /*.points*/) + (u32)i * 6u + 0 /*.x*/) - pp_ld_s16(pos + 0 /*.x*/));
-                dy = (f32)(pp_ld_s16(pp_ld_u32(0x801407F0u + 4 /*.points*/) + (u32)i * 6u + 2 /*.y*/) - pp_ld_s16(pos + 2 /*.y*/));
-                dz = (f32)(pp_ld_s16(pp_ld_u32(0x801407F0u + 4 /*.points*/) + (u32)i * 6u + 4 /*.z*/) - pp_ld_s16(pos + 4 /*.z*/));
+                dx = (f32)(pp_ld_s16(LD(route_pts) + (u32)i * 6u + 0 /*.x*/) - pp_ld_s16(pos + 0 /*.x*/));
+                dy = (f32)(pp_ld_s16(LD(route_pts) + (u32)i * 6u + 2 /*.y*/) - pp_ld_s16(pos + 2 /*.y*/));
+                dz = (f32)(pp_ld_s16(LD(route_pts) + (u32)i * 6u + 4 /*.z*/) - pp_ld_s16(pos + 4 /*.z*/));
                 d = (dx * dx + dy * dy) + dz * dz;
                 if (d < best)
                     {
@@ -38,25 +39,25 @@ void pp_road_graph_nearest(s32 skip, s32 atStart, u32 outNode, u32 pos, u32 outI
                         pp_st_s32(outIdx, i);
                     }
             }
-        for (j = 0; j < pp_ld_u8(0x801407F0u + 8 /*.numNodes*/); j++)
+        for (j = 0; j < LD(road_graph.branch_count); j++)
             {
                 if (j == skip)
                     {
                         continue;
                     }
-                if (atStart && j < skip && pp_ld_s8(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)j * 16u + 1 /*.next*/) == skip && pp_ld_u16(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)j * 16u + 2 /*.nextPos*/) == 0)
+                if (atStart && j < skip && pp_ld_s8(LD(road_graph.branches) + (u32)j * 16u + 1 /*.next*/) == skip && pp_ld_u16(LD(road_graph.branches) + (u32)j * 16u + 2 /*.nextPos*/) == 0)
                     {
                         continue;
                     }
-                if (!atStart && j < skip && pp_ld_s8(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)j * 16u + 4 /*.prev*/) == skip && pp_ld_u16(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)j * 16u + 6 /*.prevPos*/) + 1 == pp_ld_u16(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)skip * 16u + 10 /*.numPoints*/))
+                if (!atStart && j < skip && pp_ld_s8(LD(road_graph.branches) + (u32)j * 16u + 4 /*.prev*/) == skip && pp_ld_u16(LD(road_graph.branches) + (u32)j * 16u + 6 /*.prevPos*/) + 1 == pp_ld_u16(LD(road_graph.branches) + (u32)skip * 16u + 10 /*.numPoints*/))
                     {
                         continue;
                     }
-                for (i = 0; i < pp_ld_u16(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)j * 16u + 10 /*.numPoints*/); i++)
+                for (i = 0; i < pp_ld_u16(LD(road_graph.branches) + (u32)j * 16u + 10 /*.numPoints*/); i++)
                     {
-                        dx = (f32)(pp_ld_s16(pp_ld_u32(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)j * 16u + 12 /*.points*/) + (u32)i * 6u + 0 /*.x*/) - pp_ld_s16(pos + 0 /*.x*/));
-                        dy = (f32)(pp_ld_s16(pp_ld_u32(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)j * 16u + 12 /*.points*/) + (u32)i * 6u + 2 /*.y*/) - pp_ld_s16(pos + 2 /*.y*/));
-                        dz = (f32)(pp_ld_s16(pp_ld_u32(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)j * 16u + 12 /*.points*/) + (u32)i * 6u + 4 /*.z*/) - pp_ld_s16(pos + 4 /*.z*/));
+                        dx = (f32)(pp_ld_s16(pp_ld_u32(LD(road_graph.branches) + (u32)j * 16u + 12 /*.points*/) + (u32)i * 6u + 0 /*.x*/) - pp_ld_s16(pos + 0 /*.x*/));
+                        dy = (f32)(pp_ld_s16(pp_ld_u32(LD(road_graph.branches) + (u32)j * 16u + 12 /*.points*/) + (u32)i * 6u + 2 /*.y*/) - pp_ld_s16(pos + 2 /*.y*/));
+                        dz = (f32)(pp_ld_s16(pp_ld_u32(LD(road_graph.branches) + (u32)j * 16u + 12 /*.points*/) + (u32)i * 6u + 4 /*.z*/) - pp_ld_s16(pos + 4 /*.z*/));
                         d = (dx * dx + dy * dy) + dz * dz;
                         if (d < best)
                             {

@@ -9,6 +9,7 @@
  * ROM: 0x80015F28 (308 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_dataRemoveCurve(u16 id);
@@ -19,18 +20,18 @@ s32 pp_dataRemoveCurve(u16 id)
         s32 i;
         s32 j;
         hwDisableIrq();
-        for (i = 0; i < pp_ld_s32(0x80038608u) && id != pp_ld_u16(0x80038610u + (u32)i * 8u + 4 /*.id*/); i++)
+        for (i = 0; i < LD(data_registry.curve_count) && id != LD(arr_80038610, i, id); i++)
             {
             }
-        if (i != pp_ld_s32(0x80038608u))
+        if (i != LD(data_registry.curve_count))
             {
                 if (({ u32 _t1 = 0x80038610u + (u32)i * 8u + 6 /*.references*/; u16 _o = pp_ld_u16(_t1); u16 _n = (u16)(_o - 1); pp_st_u16(_t1, _n); _n; }) == 0)
                     {
-                        for (j = i + 1; j < pp_ld_s32(0x80038608u); j++)
+                        for (j = i + 1; j < LD(data_registry.curve_count); j++)
                             {
                                 pp_copy(0x80038610u + (u32)(j - 1) * 8u, 0x80038610u + (u32)j * 8u, 8u);
                             }
-                        pp_st_s32(0x80038608u, pp_ld_s32(0x80038608u) - 1);
+                        ST(data_registry.curve_count, LD(data_registry.curve_count) - 1);
                         hwEnableIrq();
                         return 1;
                     }

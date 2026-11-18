@@ -15,6 +15,7 @@
  * ROM: 0x800C8918 (628 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_voice_manager_shutdown(void);
@@ -24,17 +25,17 @@ void pp_voice_manager_shutdown(void)
     {
         u32 m;
         u32 end;
-        if (pp_ld_s8(0x8011023Cu))
+        if (LD(snd_manager.running))
             {
-                if (pp_ld_u32(0x8011025Cu))
+                if (LD(snd_buffers.listener))
                     {
                         heap_free_locked(pp_ld_u32(0x8011025Cu));
-                        pp_st_u32(0x8011025Cu, 0);
+                        ST(snd_buffers.listener, 0);
                     }
-                if (pp_ld_u32(0x80110260u))
+                if (LD(snd_buffers.voice_manager))
                     {
                         heap_free_locked(pp_ld_u32(0x80110260u));
-                        pp_st_u32(0x80110260u, 0);
+                        ST(snd_buffers.voice_manager, 0);
                     }
                 snd_cmd_post_music_stop();
                 snd_cmd_post_stop_all();
@@ -54,7 +55,7 @@ void pp_voice_manager_shutdown(void)
                         if (m < end) pp_spin();   /* ROM 0x800C8AA4 restart: a slot still in use */
                     }
                 while (m < end);
-                pp_st_s8(0x8011023Cu, 0);
+                ST(snd_manager.running, 0);
                 audio_shutdown();
                 heap_free_locked(pp_ld_u32(0x80110244u));
                 heap_free_locked(pp_ld_u32(0x80110248u));

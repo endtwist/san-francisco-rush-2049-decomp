@@ -15,6 +15,7 @@
  * ROM: 0x80011A64 (440 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_hw_env_update(u32 audio, u16 samples, u32 active);
 
@@ -23,7 +24,7 @@ void pp_hw_env_update(u32 audio, u16 samples, u32 active)
     {
         u32 increment;
         f32 ratio;
-        increment = pp_div_u32(samples * 32000u, pp_ld_u32(0x8003828Cu)) << 11;
+        increment = pp_div_u32(samples * 32000u, LD(g_hw.ai_sample_rate)) << 11;
         if (pp_ld_u8(audio + 1 /*AudioState.held*/) == 0 && pp_ld_u8(audio + 92 /*AudioState.state*/) != 3)
             {
                 pp_st_u8(audio + 92 /*AudioState.state*/, 3);

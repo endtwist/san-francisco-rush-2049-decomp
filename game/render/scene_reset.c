@@ -10,6 +10,7 @@
  * ROM: 0x800A5B3C (116 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_scene_reset(void);
@@ -21,12 +22,12 @@ void pp_scene_reset(void)
         pp_st_s32(0x80156CE0u, 0);
         pp_st_s32(0x801613ACu, 0);
         pp_st_s32(0x80156BACu, 0);
-        pp_st_s32(0x801613B4u, 0);
-        pp_st_s16(0x8015B254u, -1);
+        ST(prim_pool.count, 0);
+        ST(g_scene.root, -1);
         viewport_fullscreen_set();
-        pp_st_f32(0x801613B8u, 1.0f);
+        ST(g_scene.view_scale, 1.0f);
         pp_st_u16(0x80140618u, 0);
-        pp_st_s32(0x801406B8u, (s32)0x8011EA18u);
+        ST(arr_80140640, 6, handle, (s32)0x8011EA18u);
     }
 }
 

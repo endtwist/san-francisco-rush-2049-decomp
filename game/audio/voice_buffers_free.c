@@ -14,6 +14,7 @@
  * ROM: 0x800C885C (188 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static u32 pp_heap_find(u32 arg0);
@@ -137,15 +138,15 @@ void pp_heap_free_locked(u32 address)
 void pp_voice_buffers_free(void)
 {
     {
-        if (pp_ld_u32(0x8011025Cu))
+        if (LD(snd_buffers.listener))
             {
-                pp_heap_free_locked(pp_ld_u32(0x8011025Cu));
-                pp_st_u32(0x8011025Cu, 0);
+                pp_heap_free_locked(LD(snd_buffers.listener));
+                ST(snd_buffers.listener, 0);
             }
-        if (pp_ld_u32(0x80110260u))
+        if (LD(snd_buffers.voice_manager))
             {
-                pp_heap_free_locked(pp_ld_u32(0x80110260u));
-                pp_st_u32(0x80110260u, 0);
+                pp_heap_free_locked(LD(snd_buffers.voice_manager));
+                ST(snd_buffers.voice_manager, 0);
             }
     }
 }

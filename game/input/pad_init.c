@@ -9,6 +9,7 @@
  * ROM: 0x800E7710 (248 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_pak_queue_init(void);
@@ -22,9 +23,9 @@ static
 void pp_pak_queue_init(void)
 {
     {
-        if (!pp_ld_s8(0x8011194Cu))
+        if (!LD(siq_created))
             {
-                pp_st_s8(0x8011194Cu, 1);
+                ST(siq_created, 1);
                 rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
                 rom_osSendMesg(0x801497D0u, 0, 0);
             }

@@ -8,6 +8,7 @@
  * ROM: 0x800D5798 (144 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_players_frame_update(void);
@@ -17,7 +18,7 @@ void pp_players_frame_update(void)
     {
         s32 i;
         u32 r;
-        pp_st_s16(0x801525F0u, 0);
+        ST(g_running, 0);
         for (i = 0, r = 0x8014A250u; i < (s8)pp_ld_u8(0x80152744u); i++, r = r + 2056 * 1u)
             {
                 car_sounds_stop(r);

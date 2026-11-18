@@ -8,6 +8,7 @@
  * ROM: 0x800161A0 (268 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_dataRemoveSDir(u32 records);
@@ -17,17 +18,17 @@ s32 pp_dataRemoveSDir(u32 records)
     {
         s32 index;
         s32 following;
-        for (index = 0; index < pp_ld_s32(0x800385A0u) && pp_ld_u32(0x800385A8u + (u32)index * 12u + 0 /*RegisteredSamples.records*/) != records; ++index)
+        for (index = 0; index < LD(data_registry.sample_dir_count) && LD(arr_800385A8, index, records) != records; ++index)
             {
             }
-        if (index != pp_ld_s32(0x800385A0u))
+        if (index != LD(data_registry.sample_dir_count))
             {
                 hwDisableIrq();
-                for (following = index + 1; following < pp_ld_s32(0x800385A0u); ++following)
+                for (following = index + 1; following < LD(data_registry.sample_dir_count); ++following)
                     {
                         pp_copy(0x800385A8u + (u32)(following - 1) * 12u, 0x800385A8u + (u32)following * 12u, 12u);
                     }
-                pp_st_s32(0x800385A0u, pp_ld_s32(0x800385A0u) - 1);
+                ST(data_registry.sample_dir_count, LD(data_registry.sample_dir_count) - 1);
                 hwEnableIrq();
                 return 1;
             }

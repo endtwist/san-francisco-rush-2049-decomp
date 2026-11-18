@@ -13,6 +13,7 @@
  * ROM: 0x80019C8C (580 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 u32 pp_synth_legato_retrigger(u8 key, u8 channel, u8 set);
@@ -26,7 +27,7 @@ u32 pp_synth_legato_retrigger(u8 key, u8 channel, u8 set)
         u32 state;
         u32 last;
         result = 4294967295u;
-        for (i = 0, state = 0x8004BEB8u; i < pp_ld_u8(0x8004FA18u); i++, ({ u32 _o = state; state += 416u; _o; }))
+        for (i = 0, state = 0x8004BEB8u; i < LD(snd_engine.voice_count); i++, ({ u32 _o = state; state += 416u; _o; }))
             {
                 if (pp_ld_u32(state + 96 /*VoiceState_80019C8C.identifier*/) != 4294967295u && pp_ld_u8(state + 74 /*VoiceState_80019C8C.channel*/) == channel && pp_ld_u8(state + 75 /*VoiceState_80019C8C.set*/) == set && (pp_ld_u32(state + 36 /*VoiceState_80019C8C.flags*/) & 16) && (!(pp_ld_u32(state + 36 /*VoiceState_80019C8C.flags*/) & 8) || (pp_ld_u32(state + 36 /*VoiceState_80019C8C.flags*/) & 1073741824)) && (u8)hwIsActive(i))
                     {
@@ -48,7 +49,7 @@ u32 pp_synth_legato_retrigger(u8 key, u8 channel, u8 set)
                             }
                         else
                             {
-                                pp_st_u32(0x8004BEB8u + (previous & 255) * 416u + 16 /*VoiceState_80019C8C.child*/, pp_ld_u32(state + 96 /*VoiceState_80019C8C.identifier*/));
+                                ST(arr_8004BEB8, previous & 255, next_identifier, pp_ld_u32(state + 96 /*VoiceState_80019C8C.identifier*/));
                                 pp_st_u32(state + 20 /*VoiceState_80019C8C.parent*/, previous);
                                 previous = pp_ld_u32(state + 96 /*VoiceState_80019C8C.identifier*/);
                             }

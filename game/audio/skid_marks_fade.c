@@ -14,6 +14,7 @@
  * ROM: 0x800B066C (508 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_skid_marks_fade(void);
@@ -37,7 +38,7 @@ void pp_skid_marks_fade(void)
                         continue;
                     }
                 {
-                    rate = (pp_ld_f32(0x8002EB90u) - pp_ld_f32(p + 8 /*Voice.start*/)) / (((f32)count + (f32)count) / 1.0e2f + 2.0f);
+                    rate = (LD(g_timer_sec) - pp_ld_f32(p + 8 /*Voice.start*/)) / (((f32)count + (f32)count) / 1.0e2f + 2.0f);
                     amount = pp_f2i_u32(rate * 255.0f + 63.0f);
                     if (amount < 255)
                         {

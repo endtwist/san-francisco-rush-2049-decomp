@@ -10,6 +10,7 @@
  * ROM: 0x80017540 (104 bytes)  seq_keyoff_notes_reap
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_seq_keyoff_note_free(u32 node);
@@ -28,15 +29,15 @@ static void pp_seq_keyoff_note_free(u32 node)
             }
         else
             {
-                pp_st_u32(pp_ld_u32(0x8004BE80u) + 3964 /*SequenceContext.pending*/, pp_ld_u32(node + 0 /*SequenceNode.next*/));
+                pp_st_u32(LD(st_seq.current_context) + 3964 /*SequenceContext.pending*/, pp_ld_u32(node + 0 /*SequenceNode.next*/));
             }
-        pp_st_u32(node + 0 /*SequenceNode.next*/, pp_ld_u32(0x80043EB0u));
+        pp_st_u32(node + 0 /*SequenceNode.next*/, LD(st_seq.note_free_list));
         if (pp_ld_u32(node + 0 /*SequenceNode.next*/) != 0)
             {
-                pp_st_u32(pp_ld_u32(0x80043EB0u) + 4 /*SequenceNode.previous*/, node);
+                pp_st_u32(LD(st_seq.note_free_list) + 4 /*SequenceNode.previous*/, node);
             }
         pp_st_u32(node + 4 /*SequenceNode.previous*/, 0);
-        pp_st_u32(0x80043EB0u, node);
+        ST(st_seq.note_free_list, node);
     }
 }
 
@@ -45,7 +46,7 @@ void pp_seq_keyoff_notes_reap(void)
     {
         u32 entry;
         u32 next;
-        entry = pp_ld_u32(pp_ld_u32(0x8004BE80u) + 3964 /*SequenceContext.pending*/);
+        entry = pp_ld_u32(LD(st_seq.current_context) + 3964 /*SequenceContext.pending*/);
         while (entry != 0)
             {
                 next = pp_ld_u32(entry + 0 /*SequenceNode.next*/);

@@ -13,6 +13,7 @@
  * ROM: 0x800BA61C (424 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 s16 pp_gate_road_cross_find(s16 arg0);
 
@@ -34,16 +35,16 @@ s16 pp_gate_road_cross_find(s16 arg0)
         s16 i;
         s16 j;
         pp_st_f32(_fp + 8 + 0 * 4u, pp_ld_f32(0x80151CE8u + (u32)arg0 * 80u + 24 /*Obj80.dirx*/));
-        pp_st_f32(_fp + 8 + 1 * 4u, pp_ld_f32(0x80151CE8u + (u32)arg0 * 80u + 32 /*Obj80.dirz*/));
+        pp_st_f32(_fp + 8 + 1 * 4u, LD(checkpoints, arg0, normal[2]));
         minDist = 1.0e20f;
-        for (i = -1, j = 0; i < pp_ld_u16(0x801407F0u); j++, i++)
+        for (i = -1, j = 0; i < LD(g_map_net); j++, i++)
             {
-                if (j == pp_ld_u16(0x801407F0u))
+                if (j == LD(g_map_net))
                     {
                         j = 0;
                     }
-                pp_st_f32(_fp + 0 + 0 * 4u, (f32)(s32)pp_ld_s16(pp_ld_u32(0x801407F4u) + (u32)j * 6u + 0 /*PathPt.x*/) - pp_ld_f32(0x80151CE8u + (u32)arg0 * 80u + 12 /*Obj80.x*/));
-                pp_st_f32(_fp + 0 + 1 * 4u, (f32)(s32)pp_ld_s16(pp_ld_u32(0x801407F4u) + (u32)j * 6u + 4 /*PathPt.z*/) - pp_ld_f32(0x80151CE8u + (u32)arg0 * 80u + 20 /*Obj80.z*/));
+                pp_st_f32(_fp + 0 + 0 * 4u, (f32)(s32)pp_ld_s16(LD(route_pts) + (u32)j * 6u + 0 /*PathPt.x*/) - pp_ld_f32(0x80151CE8u + (u32)arg0 * 80u + 12 /*Obj80.x*/));
+                pp_st_f32(_fp + 0 + 1 * 4u, (f32)(s32)pp_ld_s16(LD(route_pts) + (u32)j * 6u + 4 /*PathPt.z*/) - LD(checkpoints, arg0, pos[2]));
                 dist = pp_ld_f32(_fp + 0 + 0 * 4u) * pp_ld_f32(_fp + 0 + 0 * 4u) + pp_ld_f32(_fp + 0 + 1 * 4u) * pp_ld_f32(_fp + 0 + 1 * 4u);
                 if (pp_ld_f32(_fp + 0 + 0 * 4u) * pp_ld_f32(_fp + 8 + 0 * 4u) + pp_ld_f32(_fp + 0 + 1 * 4u) * pp_ld_f32(_fp + 8 + 1 * 4u) < 0.0f)
                     {
@@ -58,14 +59,14 @@ s16 pp_gate_road_cross_find(s16 arg0)
                         minDist = dist;
                         pp_st_s16(_fp_rom + 18, j);
                     }
-                if (i >= 0 && dist <= (f32)pp_ld_s32(0x80151CE8u + (u32)arg0 * 80u + 36 /*Obj80.radius*/) && prevDist <= (f32)pp_ld_s32(0x80151CE8u + (u32)arg0 * 80u + 36 /*Obj80.radius*/) && side != prevSide)
+                if (i >= 0 && dist <= (f32)LD(checkpoints, arg0, radius2) && prevDist <= (f32)LD(checkpoints, arg0, radius2) && side != prevSide)
                     {
                         break;
                     }
                 prevDist = dist;
                 prevSide = side;
             }
-        if (i == pp_ld_u16(0x801407F0u))
+        if (i == LD(g_map_net))
             {
                 return pp_ld_s16(_fp_rom + 18);
             }

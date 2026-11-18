@@ -7,6 +7,7 @@
  * ROM: 0x800C1A00 (352 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_camera_scene_dir_get(s32 id, u32 out);
 
@@ -20,7 +21,7 @@ void pp_camera_scene_dir_get(s32 id, u32 out)
         pp_st_f32(out + 0 * 4u, 0.0f);
         pp_st_f32(out + 1 * 4u, 0.0f);
         pp_st_f32(out + 2 * 4u, 0.0f);
-        for (i = 0; i < pp_ld_s32(0x8013F1DCu); i++)
+        for (i = 0; i < LD(camera_list.count); i++)
             {
                 ctl = pp_ld_u32(pp_ld_u32(0x8013C300u + (u32)i * 4u) + 108 /*Camera.ctl*/);
                 sc = pp_ld_u32(ctl + 0 /*CamCtl.scene*/);

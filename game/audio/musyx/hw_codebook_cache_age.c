@@ -9,6 +9,7 @@
  * ROM: 0x80012200 (52 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_hw_codebook_cache_age(void);
 
@@ -16,7 +17,7 @@ void pp_hw_codebook_cache_age(void)
 {
     {
         u32 node;
-        for (node = pp_ld_u32(0x80038344u); node != 0; node = pp_ld_u32(node + 0 /*AudioNode.next*/))
+        for (node = LD(g_active); node != 0; node = pp_ld_u32(node + 0 /*AudioNode.next*/))
             {
                 if (pp_ld_u16(node + 16 /*AudioNode.countdown*/) != 0)
                     {

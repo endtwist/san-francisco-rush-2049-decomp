@@ -14,6 +14,7 @@
  * ROM: 0x800BFD68 (36 bytes)  acos
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static f32 pp_asin_acos_kernel(f32 x, s32 flag);
@@ -58,16 +59,16 @@ f32 pp_asin_acos_kernel(f32 x, s32 flag)
             {
                 if (x < 0.0f)
                     {
-                        r = (pp_ld_f32(0x8011F010u + (u32)(i + 2) * 4u) + r) + pp_ld_f32(0x8011F010u + (u32)(i + 2) * 4u);
+                        r = (LD(asin_acos_coef, i + 2, coef) + r) + LD(asin_acos_coef, i + 2, coef);
                     }
                 else
                     {
-                        r = (pp_ld_f32(0x8011F010u + (u32)i * 4u) - r) + pp_ld_f32(0x8011F010u + (u32)i * 4u);
+                        r = (LD(asin_acos_coef, i, coef) - r) + LD(asin_acos_coef, i, coef);
                     }
             }
         else
             {
-                r = (pp_ld_f32(0x8011F010u + (u32)i * 4u) + r) + pp_ld_f32(0x8011F010u + (u32)i * 4u);
+                r = (LD(asin_acos_coef, i, coef) + r) + LD(asin_acos_coef, i, coef);
                 if (x < 0.0f)
                     {
                         r = -r;

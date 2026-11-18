@@ -24,6 +24,7 @@
  * ROM: 0x800A5D34 (836 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_audio_init(u32 a0, u32 a1, u32 a2)
@@ -35,7 +36,7 @@ void pp_audio_init(u32 a0, u32 a1, u32 a2)
     pp_st_u32(fp + 0x38, a2);
     pp_st_u8(0x80151960u, (u8)t7);
     pp_st_u32(fp + 0x2C, (t7 & 0xFF) ? 0x80000u : 0x10000u);
-    v = (u32)(s32)pp_ld_s8(0x8011EAA4u);
+    v = (u32)(s32)LD(g_audio.initialized);
     if (v == 0) {
         rom_osCreateMesgQueue(0x80152750u, 0x8015276Cu, 1);
         osCreateThread(0x80035260u, 3, 0x8008AC74u, 0, 0x80033EA0u, 10);
@@ -49,12 +50,12 @@ void pp_audio_init(u32 a0, u32 a1, u32 a2)
                 s0 = res_request(6 + k, 0, 0, 0, 0);
                 res_slot_activate(s0);
                 res_debug_hook(s0, 0, 0);
-                pp_st_u32(dst[k], pp_ld_u32(0x80156D44u + s0 * 20u));
+                pp_st_u32(dst[k], LD(arr_80156D38, s0, p0C));
             }
         }
-        pp_st_u32(0x801525FCu, 0x39B40u);
+        ST(g_audio.sample_bank_rom_offset, 0x39B40u);
         snd_set_hooks(0x8011EAACu);
-        v = (u32)(s32)pp_ld_s8(0x8011EAA4u);
+        v = (u32)(s32)LD(g_audio.initialized);
     }
     if (v != 0) {
         sndSilence();

@@ -7,6 +7,7 @@
  * ROM: 0x800A04C4 (2720 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_ui_frame_draw(s32 arg0);
@@ -15,16 +16,16 @@ void pp_ui_frame_draw(s32 arg0)
 {
     {
         s32 i;
-        pp_st_s32(0x8017A4B0u, 0);
-        pp_st_s32(0x8017A638u, -1);
-        pp_st_u32(0x8017A508u, 0);
+        ST(g_track_render.last_palette_table, 0);
+        ST(arr_8017A510, 4, ortho, -1);
+        ST(gfx_state.last_texture, 0);
         {
             u32 _g = ({ u32 _t1 = 0x801497C8u; u32 _o = pp_ld_u32(_t1); u32 _n = _o + 8; pp_st_u32(_t1, _n); _o; });
             pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((217 & (u32)((1 << 8) - 1)) << 24) | ((~(u32)(131072 | 262144) & ((1 << 24) - 1)) << 0));
             pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0);
         }
         ;
-        pp_st_s8(0x80124F84u, 0);
+        ST(g_track_render.lookat_count, 0);
         if (pp_ld_s16(0x80140618u) >= 0)
             {
                 switch ((s32)pp_ld_s16(0x80140618u))
@@ -106,8 +107,8 @@ void pp_ui_frame_draw(s32 arg0)
                         break;
                     }
             }
-        pp_st_u32(0x80161434u, 0x80161498u + (u32)pp_ld_s8(0x8015F72Du) * 51200u);
-        for (i = 0; i < pp_ld_u8(0x80146204u); i++)
+        pp_st_u32(0x80161434u, 0x80161498u + (u32)LD(frameidx) * 51200u);
+        for (i = 0; i < LD(nviews); i++)
             {
                 render_view(i, 0x80150B70u + (u32)i * 152u);
             }
@@ -126,7 +127,7 @@ void pp_ui_frame_draw(s32 arg0)
         {
             u32 _g = ({ u32 _t14 = 0x801497C8u; u32 _o = pp_ld_u32(_t14); u32 _n = _o + 8; pp_st_u32(_t14, _n); _o; });
             pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((237 & (u32)((1 << 8) - 1)) << 24) | (((u32)pp_f2i_s32((f32)0 * 4.0f) & ((1 << 12) - 1)) << 12) | (((u32)pp_f2i_s32((f32)0 * 4.0f) & ((1 << 12) - 1)) << 0));
-            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 2) - 1)) << 24) | (((u32)pp_f2i_s32((f32)pp_ld_s32(0x8002AFC0u) * 4.0f) & ((1 << 12) - 1)) << 12) | (((u32)pp_f2i_s32((f32)pp_ld_s32(0x8002AFC4u) * 4.0f) & ((1 << 12) - 1)) << 0));
+            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, ((0 & (u32)((1 << 2) - 1)) << 24) | (((u32)pp_f2i_s32((f32)LD(g_video.width) * 4.0f) & ((1 << 12) - 1)) << 12) | (((u32)pp_f2i_s32((f32)LD(g_video.height) * 4.0f) & ((1 << 12) - 1)) << 0));
         }
         ;
         {
@@ -151,7 +152,7 @@ void pp_ui_frame_draw(s32 arg0)
             {
                 return;
             }
-        if (pp_ld_s32(0x8002AFC4u) > 240)
+        if (LD(g_video.height) > 240)
             {
                 ui_draw_flags_set(32768);
             }
@@ -227,7 +228,7 @@ void pp_ui_frame_draw(s32 arg0)
                 x = pp_ld_s16(e + 10 /*.x*/);
                 y = pp_ld_s16(e + 12 /*.y*/);
                 lines = pp_ld_s16(e + 18 /*.h*/);
-                if (pp_ld_s32(0x8002AFC4u) > 240)
+                if (LD(g_video.height) > 240)
                     {
                         lines = lines + lines;
                     }
@@ -287,7 +288,7 @@ void pp_ui_frame_draw(s32 arg0)
                 else
                     if (pp_ld_s16(tex + 22 /*.palette*/) >= 0)
                         {
-                            pal = pp_ld_u32(0x80138670u + (u32)(pp_ld_u16(e + 8 /*.model*/) >> 10) * 8u + 0 /*.pal*/) + (u32)pp_ld_s16(tex + 22 /*.palette*/) * 24u;
+                            pal = LD(arr_80138670, pp_ld_u16(e + 8 /*.model*/) >> 10, pal) + (u32)pp_ld_s16(tex + 22 /*.palette*/) * 24u;
                             ui_palette_set(pp_ld_s32(pal + 20 /*.table*/), (s32)pp_ld_u8(tex + 21 /*.fmt*/), (s32)pp_ld_u8(tex + 20 /*.siz*/), 0);
                         }
                     else
@@ -299,9 +300,9 @@ void pp_ui_frame_draw(s32 arg0)
                         else
                             if (pp_ld_u8(tex + 21 /*.fmt*/) != 0)
                                 {
-                                    if (pp_ld_s32(0x80138670u + (u32)(pp_ld_u16(e + 8 /*.model*/) >> 10) * 8u + 4 /*.count*/) != 0)
+                                    if (LD(arr_80138670, pp_ld_u16(e + 8 /*.model*/) >> 10, count) != 0)
                                         {
-                                            pal = pp_ld_u32(0x80138670u + (u32)(pp_ld_u16(e + 8 /*.model*/) >> 10) * 8u + 0 /*.pal*/);
+                                            pal = LD(arr_80138670, pp_ld_u16(e + 8 /*.model*/) >> 10, pal);
                                             ui_palette_set(pp_ld_s32(pal + 20 /*.table*/), (s32)pp_ld_u8(tex + 21 /*.fmt*/), (s32)pp_ld_u8(tex + 20 /*.siz*/), 0);
                                         }
                                 }
@@ -331,7 +332,7 @@ void pp_ui_frame_draw(s32 arg0)
                                     }
                                 tex_image_load_emit(pp_ld_u32(tex + 24 /*.image*/), pp_ld_u8(tex + 21 /*.fmt*/), pp_ld_u8(tex + 20 /*.siz*/), pp_ld_u16(tex + 16 /*.width*/), pp_ld_u16(tex + 18 /*.height*/), 0, (u16)(pp_ld_u16(tex + 18 /*.height*/) - (t + lines)), (u16)(sw - 1), (u16)(pp_ld_u16(tex + 18 /*.height*/) - t - 1), 0, tile);
                                 draw_tex_rect(x, y, x + sw - 1, y + lines - 1, (s32)pp_ld_s16(e + 26 /*.s0*/), pp_ld_u16(tex + 18 /*.height*/) - t - lines);
-                                if (pp_ld_s32(0x8002AFC4u) > 240)
+                                if (LD(g_video.height) > 240)
                                     {
                                         y = y + lines;
                                     }
@@ -349,7 +350,7 @@ void pp_ui_frame_draw(s32 arg0)
                                     }
                                 tex_image_load_emit(pp_ld_u32(tex + 24 /*.image*/), pp_ld_u8(tex + 21 /*.fmt*/), pp_ld_u8(tex + 20 /*.siz*/), pp_ld_u16(tex + 16 /*.width*/), pp_ld_u16(tex + 18 /*.height*/), 0, (u16)t, (u16)(sw - 1), (u16)(t + lines - 1), 0, tile);
                                 draw_tex_rect(x, y, x + sw - 1, y + lines - 1, (s32)pp_ld_s16(e + 26 /*.s0*/), t);
-                                if (pp_ld_s32(0x8002AFC4u) > 240)
+                                if (LD(g_video.height) > 240)
                                     {
                                         y = y + lines;
                                     }

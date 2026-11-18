@@ -16,6 +16,7 @@
  * ROM: 0x8008D120 (1424 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_car_shadow_quad_update(u32 v, s16 op);
@@ -112,10 +113,10 @@ void pp_car_shadow_quad_update(u32 v, s16 op)
                 pp_st_f32(_fp + 48 + 2 * 12u + (u32)i * 4u, pp_ld_f32(_fp + 48 + 2 * 12u + (u32)i * 4u) - len * bscale);
             }
         ({ u32 _t10 = 0x8015B268u + (u32)pp_ld_s16(v + 6 /*Visual.objnum*/) * 88u + 2 /*.flags*/; pp_st_u16(_t10, (u16)(pp_ld_u16(_t10) & 32767)); });
-        pp_st_u8(0x8011AD8Cu + 3 * 1u, pp_f2i_u8(255.0f - (d1 * 8.0f < 2.0e1f ? 2.0e1f : (d1 * 8.0f > 255.0f ? 255.0f : d1 * 8.0f))));
-        if (pp_ld_u8(0x8011AD8Cu + 3 * 1u) > 192)
+        ST(car_shadow_alpha, pp_f2i_u8(255.0f - (d1 * 8.0f < 2.0e1f ? 2.0e1f : (d1 * 8.0f > 255.0f ? 255.0f : d1 * 8.0f))));
+        if (LD(car_shadow_alpha) > 192)
             {
-                pp_st_u8(0x8011AD8Cu + 3 * 1u, 192);
+                ST(car_shadow_alpha, 192);
             }
         i = pp_ld_s8(car + 860 /*.unk35C*/);
         if (i >= 0 && (pp_ld_s8(car + 861 /*.unk35D*/) == 0 || pp_ld_s8(car + 861 /*.unk35D*/) == 1))

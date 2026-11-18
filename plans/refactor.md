@@ -11,7 +11,8 @@ the commit before it, so the code stays identical in behaviour to the ROM-verifi
 - The wrong-name pass is done.
 - Typed call wrappers are done (`game/` in three steps: the object-identical rewrite, the `voice_play_3d`
   signature fix, then the discarded-result sites with their evidence re-measured).
-- Next: phase 2.
+- Phase 2, first step done: named fields are read and written through `LD` / `ST` (see "Phase 2 status"). Unnamed and
+  pointer-based accesses are still raw.
 
 The progress report (`tools/refactor/progress.py`) on the production files of `game/`, November 2026:
 
@@ -118,7 +119,7 @@ Decided by the owner (2026-11-16).
 | G-ram: identical RDRAM at every field | The state layout and every write are unchanged | Phases 1 and 2 | Built: `tools/refactor/gram.py` |
 | ROM oracles (`game/tests/oracle*`) | Each function still matches the ROM | Phases 1 and 2 (they read RDRAM at ROM addresses, so they work while the bytes stay put) | Built |
 | Whole-game gates: `game/run_all.sh -j 5`, `tools/playable/playthru_gate.sh`, `tools/playable/run --modes`, `tools/gate/app_selftest.sh`, `tools/gate/no_rom.sh --strict`, `tools/gate/playable_keys.sh`, `tools/gate/pak.sh`, the render dump cases | The game still plays and renders the same | Every merge | Built |
-| G-mips: compile-only MIPS build of `game/` (big-endian, o32) with the struct layout asserts | The code stays N64-portable | Phase 2 on | Not built |
+| G-mips: compile-only MIPS build of `game/` (big-endian, o32) with the struct layout asserts | The code stays N64-portable | Phase 2 on | Header layout asserts checked with Homebrew clang `--target=mips-unknown-elf -mabi=32` (compile-only, a stub `pp_rt.h`); the whole of `game/` is not built for MIPS (no sysroot) |
 | G-block: typed state diff. The per-frame RDRAM of the base is converted to host byte order field by field, using the struct map, and compared with the new state block | Same state after the byte-order switch | Phases 3 and 4 | Not built |
 | G-trace: golden traces. The base records each function's calls during the gate scripts and a sample of oracle cases (arguments, memory read and written, return value), and each refactored function is replayed against them | Function-level equivalence once the ROM oracles stop applying | Phases 3 and 4 | Not built |
 
@@ -427,6 +428,32 @@ Gate: G-ram and the ROM oracles. G-mips starts here.
   matches a state-map field into the typed accessors and leaves everything else alone.
 - Exit criterion: zero untyped accesses. Every load and store goes through a state-map field, and the progress
   report shows `raw` = 0. Phase 3 can only convert bytes whose type it knows.
+
+### Phase 2 status: named fields through `LD` / `ST`
+
+`tools/refactor/gen_state_h.py` writes `game/runtime/state.h` and `tools/refactor/data/field_table.tsv` from the
+state map joined with `address_inventory.tsv`. `tools/refactor/data/state_macros.tsv` keeps the macro names chosen
+so that a regeneration after the rewrite gives the same header. The header has one struct per state object (explicit
+padding, `_Static_assert` on size and every field offset, stride equal to `sizeof`). Only fields with a real name
+become members. A field the C struct cannot hold stays raw and its table row says why (overlap with a better-used
+member, a second width, an inner stride that is not the element size, a name that clashes with a macro or an
+identifier of `game/`, an array nested in a struct).
+
+- Scalars and scalar structs are lvalues at their ROM address: `LD(g_num_humans)`, `ST(g_circuit.seed, v)`.
+- Indexed fields use the comma form: `LD(players, i, handle)`, `ST(cars, i, step_dt, v)`, `LD(table, i, row, j)`.
+  An lvalue `cars[i].f` made clang widen the index to 64 bits and changed the object code, so the address is the same
+  u32 arithmetic as the raw access (`base + (u32)i * sizeof(T) + offsetof(T, f)`). The owner kept this form (2026-11-17).
+- The `rush-rewrite` pass `fieldrw` (`run.py --passes fieldrw --fieldtable tools/refactor/data/field_table.tsv`)
+  rewrites a `pp_ld_*` / `pp_st_*` call whose address resolves to a named field of the same width and type.
+  A site with a different signedness stays raw (no casts added).
+- Checkpoint 2 result: 683 files rewritten plus the pilot (`unlocks`, `modes`), G-obj 743 compile pairs identical,
+  18 files whose object code differed were put back as they were (`audio/audio_options_input.c`,
+  `audio/musyx/{hw_frame_begin,hw_subframe_process,snd_audio_frame,voiceAllocate,voiceInit,voice_free_list_init}.c`,
+  `cars/car_mass_scale_calc.c`, `frontend/{font_size_set,gfx_frame_begin,options_menu_input,text_font_set}.c`,
+  `hud/hud_icons_task.c`, `input/car_controls.c`, `physics/antispin_gain_get.c`, `render/{gfx_fill_screen,video_options_screen}.c`,
+  `save/ghost_save_update.c`). Evidence re-stamped, 0 refused.
+- Left: unnamed fields, pointer and stack based addresses (heap types are the next step), type-mismatch sites, sites
+  inside local macros (`LDF` and similar), and the 18 files above. Phase 2's exit criterion (raw = 0) is not met.
 
 ## Phase 3: host byte order
 

@@ -6,15 +6,16 @@
  * ROM: 0x8001D928 (28 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_s3d_start_lists_clear(void);
 
 void pp_s3d_start_lists_clear(void)
 {
     {
-        pp_st_u8(0x8004FF20u, 0);
-        pp_st_u8(0x800502A8u, 0);
-        pp_st_u8(0x80050430u, 0);
+        ST(s3d.group_count, 0);
+        ST(s3d.start_queue_count, 0);
+        ST(s3d.running_entry_count, 0);
     }
 }
 

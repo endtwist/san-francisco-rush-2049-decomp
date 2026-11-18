@@ -5,14 +5,15 @@
  * ROM: 0x8001C19C (60 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_synthSetMusicVolumeType(u8 channel, u8 value);
 
 void pp_synthSetMusicVolumeType(u8 channel, u8 value)
 {
     {
-        if (pp_ld_u8(0x8002C630u))
-            pp_st_u8(0x8004F314u + channel * 40u + 0 * 1u, value);
+        if (LD(snd_engine.initialized))
+            ST(arr_8004F300, channel, type, value);
     }
 }
 

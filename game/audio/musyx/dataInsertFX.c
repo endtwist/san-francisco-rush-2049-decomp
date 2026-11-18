@@ -9,6 +9,7 @@
  * ROM: 0x800164D0 (332 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_dataInsertFX(u16 id, u32 descriptors, u16 count);
@@ -17,21 +18,21 @@ s32 pp_dataInsertFX(u16 id, u32 descriptors, u16 count)
 {
     {
         s32 i;
-        for (i = 0; i < pp_ld_s32(0x80042228u) && pp_ld_u16(0x80042230u + (u32)i * 8u + 0 /*.id*/) != id; i++)
+        for (i = 0; i < LD(data_registry.fx_count) && LD(arr_80042230, i, id) != id; i++)
             {
             }
-        if (i == pp_ld_s32(0x80042228u) && pp_ld_s32(0x80042228u) < 128)
+        if (i == LD(data_registry.fx_count) && LD(data_registry.fx_count) < 128)
             {
                 hwDisableIrq();
-                pp_st_u16(0x80042230u + (u32)pp_ld_s32(0x80042228u) * 8u + 0 /*.id*/, id);
-                pp_st_u16(0x80042230u + (u32)pp_ld_s32(0x80042228u) * 8u + 2 /*.count*/, count);
-                pp_st_u32(0x80042230u + (u32)pp_ld_s32(0x80042228u) * 8u + 4 /*.descriptors*/, descriptors);
+                ST(arr_80042230, LD(data_registry.fx_count), id, id);
+                ST(arr_80042230, LD(data_registry.fx_count), count, count);
+                ST(arr_80042230, LD(data_registry.fx_count), descriptors, descriptors);
                 for (i = 0; i < count; i++)
                     {
                         pp_st_u8(descriptors + 9 /*.state*/, 31);
                         ({ u32 _o = descriptors; descriptors += 12u; _o; });
                     }
-                pp_st_s32(0x80042228u, pp_ld_s32(0x80042228u) + 1);
+                ST(data_registry.fx_count, LD(data_registry.fx_count) + 1);
                 hwEnableIrq();
                 return 1;
             }

@@ -17,6 +17,7 @@
  * ROM: 0x800AF06C (1200 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_blast_effect_spawn(u32 src, s32 attach, f32 level, s32 cue);
@@ -30,13 +31,13 @@ void pp_blast_effect_spawn(u32 src, s32 attach, f32 level, s32 cue)
     s32 v0;
 
     if (pp_ld_s8(0x80156994u) == 0) {
-        s32 m = pp_ld_s8(0x8014978Cu);
+        s32 m = LD(g_track_index);
         if (m >= 0 && m < 6) {
             car_explosion_spawn((s32)pp_ld_s16(src));
             return;
         }
     }
-    if (attach != 0 && pp_ld_s16(0x8014A108u) < 4) {
+    if (attach != 0 && LD(g_num_humans) < 4) {
         u32 saved = pp_ld_u32(0x8011B554u);
         s16 car = pp_ld_s16(src);
         u32 t0 = effect_node_alloc();
@@ -60,7 +61,7 @@ void pp_blast_effect_spawn(u32 src, s32 attach, f32 level, s32 cue)
             pp_st_s32(v1, nh);
             pp_st_u8(v1 + 0x34, 0xF0);
             pp_st_u8(v1 + 0x35, 0);
-            pp_st_u32(0x8012E73Cu + (u32)nh * 68u, saved);
+            ST(models, nh, v3C, saved);
             pp_st_f32(v1 + 0x38, pp_ld_f32(0x80123C00u));
             pp_st_u32(t0, pp_ld_u32(FREELIST));
             pp_st_u32(FREELIST, t0);
@@ -69,7 +70,7 @@ void pp_blast_effect_spawn(u32 src, s32 attach, f32 level, s32 cue)
     rec = effect_node_alloc();
     if (rec == 0)
         return;
-    slot = pp_ld_u32(0x8013C238u + (u32)(s32)pp_ld_s16(0x8013C094u) * 4u);
+    slot = pp_ld_u32(0x8013C238u + (u32)(s32)LD(blast_effects.next_slot) * 4u);
     mat3_copy(0x8011418Cu, slot);
     pp_st_u32(rec + 0x14, 0x800908A0u);
     pp_st_f32(rec + 0x10, pp_ld_f32(0x80123C04u));
@@ -93,17 +94,17 @@ void pp_blast_effect_spawn(u32 src, s32 attach, f32 level, s32 cue)
     pp_st_s16(rec + 6, (s16)v0);
     pp_st_u32(rec, pp_ld_u32(FREELIST));
     pp_st_u32(FREELIST, rec);
-    pp_st_f32(0x8012E70Cu + (u32)(s32)pp_ld_s16(rec + 6) * 68u, level);
-    pp_st_s16(0x8013C094u, (s16)(pp_ld_s16(0x8013C094u) + 1));
-    if (pp_ld_s16(0x8013C094u) >= 50)
-        pp_st_s16(0x8013C094u, 0);
+    ST(models, pp_ld_s16(rec + 6), scaleA, level);
+    ST(blast_effects.next_slot, (s16)(LD(blast_effects.next_slot) + 1));
+    if (LD(blast_effects.next_slot) >= 50)
+        ST(blast_effects.next_slot, 0);
     if (cue == 0)
         return;
     {
         s32 kind;
         if (1.0f <= level) kind = 0x2D;
         else kind = 0.5f <= level ? 0x45 : 0x2F;
-        if (pp_ld_s8(0x8010FFC0u) == 0)
+        if (LD(g_sfx_enable) == 0)
             return;
         if (kind == -1)
             return;

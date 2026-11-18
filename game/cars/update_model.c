@@ -21,6 +21,7 @@
  * ROM: 0x800E56F8 (1436 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_update_model(s32 ipa_s4);
@@ -65,12 +66,12 @@ void pp_update_model(s32 ipa_s4)
                         return;
                     }
                 idx = pp_ld_s16(0x80153F40u);
-                var_a0 = pp_ld_s16(0x8015274Cu) - 1;
+                var_a0 = LD(ai_count) - 1;
                 for (; idx < var_a0; idx++)
                     {
-                        pp_st_s16(0x80152808u + (u32)idx * 2u, pp_ld_s16(0x80152808u + (u32)(idx + 1) * 2u));
+                        ST(ai_list, idx, car_index, LD(ai_list, idx + 1, car_index));
                     }
-                pp_st_s16(0x8015274Cu, (s16)var_a0);
+                ST(ai_count, (s16)var_a0);
                 pp_st_s16(0x80153F40u, (s16)(pp_ld_s16(0x80153F40u) - 1));
                 pp_st_s16(0x80153F08u, (s16)(pp_ld_s16(0x80153F08u) - 1));
                 return;
@@ -88,7 +89,7 @@ void pp_update_model(s32 ipa_s4)
                 {
                     pp_st_s8(temp_s0_2 + 1600 * 1u, 0);
                 }
-        temp_f0 = (pp_ld_f32(temp_s0_2 + 1024 * 1u) * pp_ld_f32(temp_s0_2 + 2032 * 1u)) * ((f32)pp_ld_s16(temp_s0_2 + 1572 * 1u) * pp_ld_f32(0x8012447Cu) + 1.0f);
+        temp_f0 = (pp_ld_f32(temp_s0_2 + 1024 * 1u) * pp_ld_f32(temp_s0_2 + 2032 * 1u)) * ((f32)pp_ld_s16(temp_s0_2 + 1572 * 1u) * LD(k_car.roadboost_scale) + 1.0f);
         pp_st_f32(temp_s0_2 + 2036 * 1u, temp_f0);
         pp_st_f32(temp_s0_2 + 1816 * 1u, pp_ld_f32(temp_s0_2 + 1816 * 1u) * temp_f0);
         if (pp_ld_s16(temp_s0_2 + 1732 * 1u) >= 0)
@@ -113,11 +114,11 @@ void pp_update_model(s32 ipa_s4)
                     if (temp_s3 != 0)
                         {
                             sym(temp_s0_2);
-                            if ((pp_ld_s32(0x801174B4u) & 4194304) && (pp_ld_s32(0x8014A110u) != 2 || (temp_v1 = pp_ld_s32(0x80152698u + (u32)pp_ld_s16(temp_s0_2 + 1990 * 1u) * 4u), temp_v1 == 0) || pp_ld_s8(pp_ld_u32(pp_ld_u32(pp_ld_u32((u32)temp_v1 + 0 * 1u) + 40 * 1u)) + 5 * 1u) < 0))
+                            if ((pp_ld_s32(0x801174B4u) & 4194304) && (LD(g_game_mode) != 2 || (temp_v1 = pp_ld_s32(0x80152698u + (u32)pp_ld_s16(temp_s0_2 + 1990 * 1u) * 4u), temp_v1 == 0) || pp_ld_s8(pp_ld_u32(pp_ld_u32(pp_ld_u32((u32)temp_v1 + 0 * 1u) + 40 * 1u)) + 5 * 1u) < 0))
                                 {
                                     temp_f6 = pp_f2i_s32((fabsf(pp_ld_f32(temp_s0_2 + 16 * 1u)) + fabsf(pp_ld_f32(temp_s0_2 + 20 * 1u))) + fabsf(pp_ld_f32(temp_s0_2 + 24 * 1u)));
                                     var_a0 = temp_f6;
-                                    if (pp_ld_s32(0x8014A110u) == 6)
+                                    if (LD(g_game_mode) == 6)
                                         {
                                             var_a0 = pp_div_s32(var_a0, 2);
                                             if ((s8)pp_ld_u8(temp_s2 + 236 /*.pad0EC*/ + 620 * 1u) == 1)
@@ -167,7 +168,7 @@ block_40:
                         }
                     rom_race_car_snapshot(ipa_s4, pp_ld_s32(temp_s0_2 + 1812 * 1u));
                 }
-        if (pp_ld_s32(0x8014A110u) != 2 || pp_ld_s16(temp_s0_2 + 1990 * 1u) == 0)
+        if (LD(g_game_mode) != 2 || pp_ld_s16(temp_s0_2 + 1990 * 1u) == 0)
             {
                 car_sound_update(temp_s0_2);
             }
@@ -194,7 +195,7 @@ block_40:
                     {
                         var_f0 = pp_ld_f32(temp_s0_2 + 1812 * 1u) - pp_ld_f32(temp_s2 + 780 * 1u);
                     }
-                if (((s8)pp_ld_u8(0x8013FECBu) != 0 || ((pp_ld_s32(0x8014A110u) != 6 || pp_ld_s32(0x8014A110u) != 5) && var_f0 >= 5.0f) || ((pp_ld_s32(0x8014A110u) == 6 || pp_ld_s32(0x8014A110u) == 5) && pp_ld_f32(0x80124480u) < var_f0)) && ((temp_v0_3 = pp_ld_u8(0x80153E8Fu + (u32)(pp_ld_s16(temp_s0_2 + 1990 * 1u) * 8) * 1u), temp_v0_3 == 0) || temp_v0_3 == 6))
+                if (((s8)pp_ld_u8(0x8013FECBu) != 0 || ((LD(g_game_mode) != 6 || LD(g_game_mode) != 5) && var_f0 >= 5.0f) || ((LD(g_game_mode) == 6 || LD(g_game_mode) == 5) && LD(k_car.collidable_grace_modes_5_6) < var_f0)) && ((temp_v0_3 = pp_ld_u8(0x80153E8Fu + (u32)(pp_ld_s16(temp_s0_2 + 1990 * 1u) * 8) * 1u), temp_v0_3 == 0) || temp_v0_3 == 6))
                     {
                         pp_st_s8(temp_s0_2 + 2026 * 1u, 1);
                         pp_st_s8(temp_s0_2 + 2027 * 1u, 1);

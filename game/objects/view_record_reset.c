@@ -9,6 +9,7 @@
  * ROM: 0x800B821C (172 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_view_record_reset(s16 arg0);
@@ -18,12 +19,12 @@ void pp_view_record_reset(s16 arg0)
 {
     {
         s32 i = (arg0 & 1) ? 0 : ((arg0 & 2) ? 1 : ((arg0 & 4) ? 2 : 3));
-        pp_st_s8(0x80150B70u + (u32)i * 152u + 148 /*PartSlot.f94*/, (s8)i);
+        ST(views, i, player, (s8)i);
         pp_st_f32(0x80150B70u + (u32)i * 152u + 36 /*PartSlot.f24*/, 0.0f);
-        pp_st_f32(0x80150B70u + (u32)i * 152u + 40 /*PartSlot.f28*/, 0.0f);
-        pp_st_f32(0x80150B70u + (u32)i * 152u + 44 /*PartSlot.f2C*/, 0.0f);
+        ST(views, i, pos[1], 0.0f);
+        ST(views, i, pos[2], 0.0f);
         mat3_copy(0x8011418Cu, 0x80150B70u + (u32)i * 152u);
-        pp_st_f32(0x80150B70u + (u32)i * 152u + 144 /*PartSlot.f90*/, 0.0f);
+        ST(views, i, spring_save, 0.0f);
     }
 }
 

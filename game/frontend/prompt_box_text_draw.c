@@ -8,6 +8,7 @@
  * ROM: 0x800DD0C0 (908 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_prompt_box_text_draw(s32 row, s32 col);
@@ -26,7 +27,7 @@ void pp_prompt_box_text_draw(s32 row, s32 col)
 {
     PP_FRAME(fp, 0x1B8);
     u32 buf = fp + 0xAC;
-    s32 wide = (pp_ld_u32(0x801174B4u) & 0x7C03FFFEu) == 0;
+    s32 wide = (LD(g_gstate) & 0x7C03FFFEu) == 0;
     s32 v1, s4, a2, x, y, h;
     u32 r;
 
@@ -34,8 +35,8 @@ void pp_prompt_box_text_draw(s32 row, s32 col)
     text_color_set(1);
     text_strcpy(buf, pp_ld_u32(pp_ld_u32(UI + 4) + 0x1A0));
     text_strcat(buf, pp_ld_u32(pp_ld_u32(UI + 4) + (wide ? 0x19C : 0x198)));
-    pp_st_u32(0x80118E20u, 1);
-    pp_st_u32(0x80118E24u, 1);
+    ST(g_justify, 1);
+    ST(justify_v, 1);
     v1 = wide ? 40 : 20;
     s4 = wide ? 40 : 20;
     r = 0x80153FD8u + (u32)(row * 88) + (u32)(col * 44);
@@ -62,8 +63,8 @@ void pp_prompt_box_text_draw(s32 row, s32 col)
         flag = pp_ld_s8(r + 1);
         text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 1 : 0)), pp_ld_u32(pp_ld_u32(UI + 0x10) + pp_ld_u16(pp_ld_u32(UI + 0xC) + 0x32) * 4u));
     }
-    pp_st_u32(0x80118E24u, 3);
-    pp_st_u32(0x80118E20u, 0);
+    ST(justify_v, 3);
+    ST(g_justify, 0);
     slot_locked(11);
 }
 

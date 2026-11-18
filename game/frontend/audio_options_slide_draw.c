@@ -7,6 +7,7 @@
  * ROM: 0x800FEE04 (1172 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void w2_lock_setup(s32 v)
@@ -27,9 +28,9 @@ static void w2_colour(s32 c) { text_color_set(c); }
 static void w2_fade(f32 f) { screen_fade_set(f); }
 static void w2_copy_tint(void)
 {
-    u32 a = pp_ld_u32(0x801146BCu), b = pp_ld_u32(0x801146C0u);
-    pp_st_u32(0x80118E28u, a);
-    pp_st_u32(0x80118E2Cu, b);
+    u32 a = LD(g_text.menu_shadow_a), b = LD(g_text.menu_shadow_b);
+    ST(g_text.shadow_color_a, a);
+    ST(g_text.shadow_color_b, b);
 }
 
 void pp_audio_options_slide_draw(void);
@@ -40,14 +41,14 @@ void pp_audio_options_slide_draw(void)
     PP_FRAME(_fp, 0xF0);
     const u32 out = _fp + 0xB8, buf = _fp + 0xBC;
     text_depth_set(0.0f);
-    pp_st_u32(0x80118E24u, 1);
-    pp_st_u32(0x80118E20u, 0);
+    ST(justify_v, 1);
+    ST(g_justify, 0);
     w2_lock_setup(0xD);
     w2_colour(1);
     w2_pos(0x801105A4u, out);
     s32 x = pp_ld_s16(out), y = pp_ld_s16(out + 2);
     u32 w = text_width(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0xD0), -1);
-    w2_text(x - (s32)(w >> 1), y, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0xD0));
+    w2_text(x - (s32)(w >> 1), y, pp_ld_u32(LD(g_lang_strs) + 0xD0));
     w2_lock_setup(0xB);
     f32 l28 = pp_ld_f32(0x80124828u), l26 = pp_ld_f32(0x8012482Cu);
     f32 l24 = pp_ld_f32(0x80124830u), l22 = pp_ld_f32(0x80124834u);
@@ -60,27 +61,27 @@ void pp_audio_options_slide_draw(void)
         else { w2_copy_tint(); w2_colour(0x16); }
         w2_pos(row + 0x30, out);
         x = pp_ld_s16(out) - 0x37; y = pp_ld_s16(out + 2);
-        u32 lab = pp_ld_u32(pp_ld_u32(0x8017A4F0u) + (u32)pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x4E) * 4 + (u32)i * 4);
+        u32 lab = pp_ld_u32(LD(menu_assets.strings) + (u32)pp_ld_u16(LD(menu_assets.header) + 0x4E) * 4 + (u32)i * 4);
         w2_text(x, y, lab);
         switch (i) {
         case 0:
-            pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(buf), pp_ai(0x8011F6E0u), pp_ai((u32)(s32)pp_ld_s8(0x80146115u)));
+            pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(buf), pp_ai(0x8011F6E0u), pp_ai((u32)(s32)LD(g_options.sfx_volume)));
             break;
         case 1:
-            pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(buf), pp_ai(0x8011F6E4u), pp_ai((u32)(s32)pp_ld_s8(0x80146114u)));
+            pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(buf), pp_ai(0x8011F6E4u), pp_ai((u32)(s32)LD(g_options.music_volume)));
             break;
         case 2: {
-            s32 m = pp_ld_s32(0x80110640u);
+            s32 m = LD(audio_options.song);
             u32 s;
-            if (m == 12) s = pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x88);
-            else if (m == 13) s = pp_ld_u32(pp_ld_u32(0x8017A4F0u) + (u32)pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x20) * 4);
+            if (m == 12) s = pp_ld_u32(LD(g_lang_strs) + 0x88);
+            else if (m == 13) s = pp_ld_u32(LD(menu_assets.strings) + (u32)pp_ld_u16(LD(menu_assets.header) + 0x20) * 4);
             else s = pp_ld_u32(0x80110030u + (u32)(m * 4));
             text_strcpy(buf, s);
             break;
         }
         default: {
-            u32 s = pp_ld_u32(pp_ld_u32(0x8017A4F0u) + (u32)(pp_ld_s8(0x80146117u) * 4)
-                              + (u32)pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x50) * 4);
+            u32 s = pp_ld_u32(LD(menu_assets.strings) + (u32)(LD(g_options.music_mode) * 4)
+                              + (u32)pp_ld_u16(LD(menu_assets.header) + 0x50) * 4);
             text_strcpy(buf, s);
             break;
         }
@@ -93,8 +94,8 @@ void pp_audio_options_slide_draw(void)
         x = pp_ld_s16(out) - 0x23; y = pp_ld_s16(out + 2);
         w2_text(x, y, buf);
     }
-    pp_st_u32(0x80118E24u, 3);
-    pp_st_u32(0x80118E20u, 0);
+    ST(justify_v, 3);
+    ST(g_justify, 0);
     w2_fade(-1.0f);
     w2_copy_tint();
     text_depth_set(-1.0f);

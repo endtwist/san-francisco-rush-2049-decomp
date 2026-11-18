@@ -11,6 +11,7 @@
  * ROM: 0x800F6928 (400 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_screen_dim_curve_set(f32 value);
@@ -23,17 +24,17 @@ void pp_screen_dim_curve_set(f32 value)
         f32 b;
         f32 d;
         i = 0;
-        while (value > pp_ld_f32(0x80114750u + (u32)i * 8u + 0 /*.x*/) && pp_ld_f32(0x80114750u + (u32)i * 8u + 0 /*.x*/) < 3.2e4f)
+        while (value > LD(arr_80114750, i, x) && LD(arr_80114750, i, x) < 3.2e4f)
             {
                 i++;
             }
         if (i > 0)
             {
-                d = pp_ld_f32(0x80114750u + (u32)i * 8u + 0 /*.x*/) - pp_ld_f32(0x80114750u + (u32)(i - 1) * 8u + 0 /*.x*/);
-                b = pp_ld_f32(0x80114750u + (u32)i * 8u + 4 /*.y*/) - pp_ld_f32(0x80114750u + (u32)(i - 1) * 8u + 4 /*.y*/);
-                a = value - pp_ld_f32(0x80114750u + (u32)(i - 1) * 8u + 0 /*.x*/);
+                d = LD(arr_80114750, i, x) - LD(arr_80114750, i - 1, x);
+                b = LD(arr_80114750, i, y) - LD(arr_80114750, i - 1, y);
+                a = value - LD(arr_80114750, i - 1, x);
                 value = (a * b) / d;
-                value = value + pp_ld_f32(0x80114750u + (u32)(i - 1) * 8u + 4 /*.y*/);
+                value = value + LD(arr_80114750, i - 1, y);
             }
         pp_st_f32(0x80114744u, value);
         if (value > 0.0f)

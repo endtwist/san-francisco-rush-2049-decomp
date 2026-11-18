@@ -10,6 +10,7 @@
  * ROM: 0x8008B4C4 (380 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_LookInDir(u32 dir, u32 m);
@@ -30,9 +31,9 @@ void pp_LookInDir(u32 dir, u32 m)
         len = vec3_length(m + 0 * 12u);
         if (len <= 0.01f)
             {
-                pp_st_f32(m + 0 * 12u + 0 * 4u, pp_ld_f32(0x801141C8u + 0 * 4u));
-                pp_st_f32(m + 0 * 12u + 1 * 4u, pp_ld_f32(0x801141C8u + 1 * 4u));
-                pp_st_f32(m + 0 * 12u + 2 * 4u, pp_ld_f32(0x801141C8u + 2 * 4u));
+                pp_st_f32(m + 0 * 12u + 0 * 4u, LD(g_math.default_dir[0]));
+                pp_st_f32(m + 0 * 12u + 1 * 4u, LD(g_math.default_dir[1]));
+                pp_st_f32(m + 0 * 12u + 2 * 4u, LD(g_math.default_dir[2]));
             }
         else
             {

@@ -7,6 +7,7 @@
  * ROM: 0x800A5908 (312 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_view_setup(s32 index, u32 first, u32 bounds, f32 horizontal, f32 vertical, f32 width, f32 height, f32 near_plane, f32 far_plane);
@@ -15,22 +16,22 @@ void pp_view_setup(s32 index, u32 first, u32 bounds, f32 horizontal, f32 vertica
 void pp_view_setup(s32 index, u32 first, u32 bounds, f32 horizontal, f32 vertical, f32 width, f32 height, f32 near_plane, f32 far_plane)
 {
     {
-        pp_st_u32(0x8017A510u + (u32)index * 72u + 0 /*Descriptor72.first*/, first);
+        ST(arr_8017A510, index, first, first);
         pp_st_u32(0x8017A510u + (u32)index * 72u + 4 /*Descriptor72.bounds*/, bounds);
-        pp_st_f32(0x8017A510u + (u32)index * 72u + 56 /*Descriptor72.zoom*/, 2.5f);
-        pp_st_f32(0x8017A510u + (u32)index * 72u + 60 /*Descriptor72.fog*/, 2.0e3f);
-        pp_st_f32(0x80151AA0u, 2.0e3f);
-        pp_st_s16(0x8011EA30u + 0 /*Viewport16.scale*/ + 0 * 2u, pp_f2i_s16(width * (f32)2));
+        ST(arr_8017A510, index, near, 2.5f);
+        ST(arr_8017A510, index, fog, 2.0e3f);
+        ST(g_fog.value, 2.0e3f);
+        ST(g_viewport.scale_x, pp_f2i_s16(width * (f32)2));
         pp_st_s16(0x8011EA30u + 8 /*Viewport16.translate*/ + 0 * 2u, pp_f2i_s16(near_plane * (f32)2));
         pp_st_s16(0x8011EA30u + 0 /*Viewport16.scale*/ + 1 * 2u, pp_f2i_s16(height * (f32)2));
         pp_st_s16(0x8011EA30u + 8 /*Viewport16.translate*/ + 1 * 2u, pp_f2i_s16(far_plane * (f32)2));
         view_projection_set(index, horizontal, vertical, width, height, near_plane, far_plane);
         pp_st_s16(0x8017A510u + (u32)index * 72u + 64 /*Descriptor72.range_start*/, 1000);
         pp_st_s16(0x8017A510u + (u32)index * 72u + 66 /*Descriptor72.range_end*/, 999);
-        pp_st_u8(0x8017A510u + (u32)index * 72u + 68 /*Descriptor72.red*/, 0);
-        pp_st_u8(0x8017A510u + (u32)index * 72u + 69 /*Descriptor72.green*/, 0);
-        pp_st_u8(0x8017A510u + (u32)index * 72u + 70 /*Descriptor72.blue*/, 0);
-        pp_st_u8(0x8017A510u + (u32)index * 72u + 71 /*Descriptor72.alpha*/, 255);
+        ST(arr_8017A510, index, red, 0);
+        ST(arr_8017A510, index, green, 0);
+        ST(arr_8017A510, index, blue, 0);
+        ST(arr_8017A510, index, alpha, 255);
         fill_color_set((u16)(((pp_ld_u8(0x8017A510u + (u32)index * 72u + 68 /*Descriptor72.red*/) << 8) & 63488) | ((pp_ld_u8(0x8017A510u + (u32)index * 72u + 69 /*Descriptor72.green*/) << 3) & 1984) | ((pp_ld_u8(0x8017A510u + (u32)index * 72u + 70 /*Descriptor72.blue*/) >> 2) & 62) | (1 & 1)));
     }
 }

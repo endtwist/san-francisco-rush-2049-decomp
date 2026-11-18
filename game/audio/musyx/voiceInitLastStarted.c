@@ -6,6 +6,7 @@
  * ROM: 0x800218CC (112 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_voiceInitLastStarted(void);
 
@@ -23,7 +24,7 @@ void pp_voiceInitLastStarted(void)
             }
         for (index = 0; index < 32; index++)
             {
-                pp_st_u8(0x800561E0u + index * 1u, 255);
+                ST(last_started, index, voice_index, 255);
             }
     }
 }

@@ -19,6 +19,7 @@
  * ROM: 0x800D000C (884 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_update_resurrecting_car(u32 m);
@@ -44,7 +45,7 @@ void pp_update_resurrecting_car(u32 m)
                         temp = (f32)100;
                     }
                 interpolate(m + 1748 /*.init_pos*/, m + 1632 /*.res_pos*/, 3, 0.0f, pp_ld_f32(0x80154390u), pp_ld_f32(0x80154390u) / (f32)2, 0x80161450u + (u32)node * 12u);
-                pp_st_f32(0x80161450u + (u32)node * 12u + 1 * 4u, pp_ld_f32(0x80161450u + (u32)node * 12u + 1 * 4u) + temp);
+                ST(resurrect_nodes, node, pos[1], LD(resurrect_nodes, node, pos[1]) + temp);
                 pp_st_s32(m + 2004 /*.appearance*/, pp_ld_s32(m + 2004 /*.appearance*/) & ~8);
             }
         pp_st_s16(m + 1732 /*.moving_state*/, (s16)(pp_ld_s16(m + 1732 /*.moving_state*/) + 1));
@@ -56,7 +57,7 @@ void pp_update_resurrecting_car(u32 m)
                         pp_st_s32(m + 2004 /*.appearance*/, pp_ld_s32(m + 2004 /*.appearance*/) & ~16);
                     }
                 pp_st_s16(m + 1732 /*.moving_state*/, -2);
-                if (pp_ld_u8(0x80153E88u + (u32)node * 8u + 7 /*.state*/) == 6 || pp_ld_s16(m + 1994 /*.we_control*/))
+                if (LD(slots, node, kind) == 6 || pp_ld_s16(m + 1994 /*.we_control*/))
                     {
                         pp_st_s8(m + 2015 /*.hide_car*/, 0);
                     }
@@ -74,7 +75,7 @@ void pp_update_resurrecting_car(u32 m)
                         interpolate(m + 1692 /*.quat_start*/, m + 1708 /*.quat_end*/, 4, (f32)0.0, pp_ld_f32(0x80154390u) / (f32)2, scale, _fp + 60);
                         make_uvs_from_quat(_fp + 60, _fp + 24);
                         scale = (f32)1 - ((f32)2 * scale) / pp_ld_f32(0x80154390u);
-                        if (pp_ld_u8(0x80153E88u + (u32)node * 8u + 7 /*.state*/) == 6)
+                        if (LD(slots, node, kind) == 6)
                             {
                                 for (i = 0; i < 3; i++)
                                     {
@@ -85,7 +86,7 @@ void pp_update_resurrecting_car(u32 m)
                                     }
                             }
                         mat3_copy(_fp + 24 + 0 * 12u + 0 * 4u, m + 748 /*.uvs*/ + 0 * 12u + 0 * 4u);
-                        if (pp_ld_s8(0x801427A1u))
+                        if (LD(g_cheats.super_speed))
                             {
                                 car_orientation_renormalize(m);
                             }

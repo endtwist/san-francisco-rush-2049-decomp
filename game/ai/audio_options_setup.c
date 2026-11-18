@@ -18,6 +18,7 @@
  * ROM: 0x800D71D0 (1124 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_audio_options_setup(void);
@@ -39,7 +40,7 @@ void pp_audio_options_setup(void)
         s32 n;
         pp_st_u8(0x80117428u, 1);
         audio_options_layout_measure();
-        if (pp_ld_u32(0x801174B4u) & 2080636926)
+        if (LD(g_gstate) & 2080636926)
             {
                 pp_call_v(0x800B8374u, "i", "view_frame_quads_create", 1, pp_ai(0));
                 keep = pp_ld_u32(0x80110660u);
@@ -76,8 +77,8 @@ void pp_audio_options_setup(void)
                 pp_st_f32(0x801105A8u, 115.0f);
                 pp_st_f32(0x801105A4u, 0.0f);
                 pp_st_f32(0x801105ACu, 2.0e2f);
-                pp_st_s32(0x801105B4u, 1);
-                pp_st_s32(0x801105B8u, 1);
+                ST(audio_options.rows_built, 1);
+                ST(audio_options.snap, 1);
                 view_records_reset_all();
                 pp_st_s32(0x80110630u, NewMultiBlit(0, 0, 0x801105C0u, 1));
             }
@@ -86,18 +87,18 @@ void pp_audio_options_setup(void)
                 pp_st_s32(0x80110630u, NewMultiBlit(0, 0, 0x801105E4u, 2));
             }
         controller_and_player_input_clear();
-        pp_st_s32(0x8011063Cu, 0);
-        pp_st_s32(0x80110640u, pp_ld_s8(0x80146116u));
-        if (pp_ld_s32(0x80110638u) == 1 || pp_ld_s32(0x80110638u) == 2)
+        ST(audio_options.leave_state, 0);
+        ST(audio_options.song, LD(g_options.song));
+        if (LD(audio_options.selected_row) == 1 || LD(audio_options.selected_row) == 2)
             {
                 rom_osRecvMesg(0x80142728u, 0, 1);
                 msg = snd_cmd_alloc();
                 pp_st_u8(msg + 2 * 1u, 1);
                 rom_osSendMesg(0x80142728u, 0, 0);
                 rom_osSendMesg(0x801427A8u, msg, 0);
-                blend = (f32)pp_ld_s8(0x80146114u) / 1.0e1f;
+                blend = (f32)LD(g_options.music_volume) / 1.0e1f;
                 snd_master_volume_queue(blend, pp_ld_f32(0x801241D0u), 1, 0);
-                n = pp_ld_s32(0x80110640u);
+                n = LD(audio_options.song);
                 if (n < 12)
                     {
                         sync_entry_register(n, 1);
@@ -105,7 +106,7 @@ void pp_audio_options_setup(void)
                 else
                     if (n == 12)
                         {
-                            if (pp_ld_u32(0x801174B4u) & 2080636926)
+                            if (LD(g_gstate) & 2080636926)
                                 {
                                     sync_entry_register(6, 1);
                                 }

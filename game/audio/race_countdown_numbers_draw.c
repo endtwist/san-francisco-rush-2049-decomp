@@ -16,6 +16,7 @@
  * ROM: 0x800B61FC (952 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_race_countdown_numbers_draw(s32 show);
@@ -29,7 +30,7 @@ void pp_race_countdown_numbers_draw(s32 show)
         u32 view;
         f32 t;
         f32 size;
-        for (player = 0; player < pp_ld_s16(0x80151AD0u); player++)
+        for (player = 0; player < LD(g_nplayers); player++)
             {
                 if (show)
                     {
@@ -55,7 +56,7 @@ void pp_race_countdown_numbers_draw(s32 show)
                         else
                             if (pp_ld_s16(0x80152032u) < pp_ld_u16(0x801543A4u))
                                 {
-                                    if (player + 1 == pp_ld_s16(0x80151AD0u))
+                                    if (player + 1 == LD(g_nplayers))
                                         {
                                             rom_sprintf(_fp + 48, 0x80120290u, (s32)pp_ld_s16(0x80152032u));
                                             MBOX_FindTexture_Err(_fp + 48, 0x80154398u, 0, (s32)(s8)(pp_ld_u8(0x80140BDCu) - 1), 1);

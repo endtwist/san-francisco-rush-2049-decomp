@@ -9,6 +9,7 @@
  * ROM: 0x80014B3C (116 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_hwKeyOff(s32 index);
@@ -16,12 +17,12 @@ void pp_hwKeyOff(s32 index);
 void pp_hwKeyOff(s32 index)
 {
     {
-        if (pp_ld_u8(pp_ld_u32(0x80038294u) + (u32)index * 104u + 0 /*AudioState.active*/) != 0)
+        if (pp_ld_u8(LD(g_hw.voice_slots) + (u32)index * 104u + 0 /*AudioState.active*/) != 0)
             {
-                pp_st_u16(pp_ld_u32(0x80038294u) + (u32)index * 104u + 40 /*AudioState.release_count*/, 20);
-                if (pp_ld_u8(pp_ld_u32(0x80038294u) + (u32)index * 104u + 1 /*AudioState.pending*/) != 0)
+                pp_st_u16(LD(g_hw.voice_slots) + (u32)index * 104u + 40 /*AudioState.release_count*/, 20);
+                if (pp_ld_u8(LD(g_hw.voice_slots) + (u32)index * 104u + 1 /*AudioState.pending*/) != 0)
                     {
-                        pp_st_u8(pp_ld_u32(0x80038294u) + (u32)index * 104u + 1 /*AudioState.pending*/, 0);
+                        pp_st_u8(LD(g_hw.voice_slots) + (u32)index * 104u + 1 /*AudioState.pending*/, 0);
                     }
                 else
                     {

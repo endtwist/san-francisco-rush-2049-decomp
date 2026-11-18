@@ -18,6 +18,7 @@
  * ROM: 0x800E3430 (756 bytes)  controls
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_controls(u32 m);
@@ -43,14 +44,14 @@ void pp_controls(u32 m)
             {
                 pp_st_f32(m + 976 /*MODELDAT.throttle*/, pp_ld_f32(m + 1836 /*MODELDAT.in_throttle*/));
             }
-        if (pp_ld_s8(0x80152718u) || pp_ld_s8(gc + 239 /*CAR_DATA.place_locked*/))
+        if (LD(race_over_b) || pp_ld_s8(gc + 239 /*CAR_DATA.place_locked*/))
             {
                 pp_st_f32(m + 980 /*MODELDAT.brake*/, 0.7f);
                 pp_st_f32(m + 976 /*MODELDAT.throttle*/, 0.0f);
                 pp_st_f32(m + 972 /*MODELDAT.clutch*/, 1.0f);
             }
         else
-            if (pp_ld_s8(0x8013FECBu))
+            if (LD(race_over))
                 {
                     pp_st_f32(m + 980 /*MODELDAT.brake*/, 0.33f);
                     pp_st_f32(m + 976 /*MODELDAT.throttle*/, 0.0f);
@@ -130,7 +131,7 @@ void pp_sym(u32 m)
         s32 i;
         s32 j;
         pp_controls(m);
-        if (pp_ld_s8(m + 1600 /*MODELDAT.crashflag*/) || pp_ld_s8(0x80152818u + (u32)pp_ld_s16(m + 1990 /*MODELDAT.net_node*/) * 952u + 857 /*CAR_DATA.unk359*/))
+        if (pp_ld_s8(m + 1600 /*MODELDAT.crashflag*/) || LD(game_car, pp_ld_s16(m + 1990 /*MODELDAT.net_node*/), pl_excluded))
             {
                 pp_st_f32(m + 944 /*MODELDAT.steerangle*/, 0.0f);
                 pp_st_f32(m + 972 /*MODELDAT.clutch*/, 0.0f);

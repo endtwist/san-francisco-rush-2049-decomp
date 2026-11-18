@@ -12,6 +12,7 @@
  * ROM: 0x800B811C (256 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_view_records_update(void);
@@ -35,7 +36,7 @@ void pp_view_records_update(void)
                 pp_st_f32(e + 56 /*.f38*/, -pp_ld_f32(e + 56 /*.f38*/));
                 pp_st_f32(e + 60 /*.f3C*/, -pp_ld_f32(e + 60 /*.f3C*/));
                 pp_st_f32(e + 72 /*.f48*/, -pp_ld_f32(e + 72 /*.f48*/));
-                if (pp_ld_s32(0x801170FCu) == 0)
+                if (LD(walk_disable) == 0)
                     {
                         view_record_pos_to_player_node(i);
                     }

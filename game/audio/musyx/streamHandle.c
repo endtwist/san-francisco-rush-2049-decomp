@@ -13,6 +13,7 @@
  * ROM: 0x8001C3CC (316 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_streamHandle(void);
@@ -22,30 +23,30 @@ void pp_streamHandle(void)
     {
         s32 i;
         u32 position;
-        for (i = 0; i < pp_ld_u8(0x8004FA18u); i++)
+        for (i = 0; i < LD(snd_engine.voice_count); i++)
             {
-                if (pp_ld_u8(0x8004FA50u + (u32)i * 24u + 0 /*SampleBuffer.mode*/) == 1)
+                if (LD(arr_8004FA50, i, mode) == 1)
                     {
                         position = hwGetPos(i);
-                        if (position != pp_ld_u32(0x8004FA50u + (u32)i * 24u + 16 /*SampleBuffer.position*/))
+                        if (position != LD(arr_8004FA50, i, position))
                             {
-                                if (position > pp_ld_u32(0x8004FA50u + (u32)i * 24u + 16 /*SampleBuffer.position*/))
+                                if (position > LD(arr_8004FA50, i, position))
                                     {
-                                        if ((s32)pp_call_i(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 4 /*SampleBuffer.callback*/), "iiiii", "indirect", 5, pp_ai(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 8 /*SampleBuffer.buffer*/) + pp_ld_u32(0x8004FA50u + (u32)i * 24u + 16 /*SampleBuffer.position*/) * 2u), pp_ai(position - pp_ld_u32(0x8004FA50u + (u32)i * 24u + 16 /*SampleBuffer.position*/)), pp_ai(0), pp_ai(0), pp_ai(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 20 /*SampleBuffer.context*/))))
+                                        if ((s32)pp_call_i(LD(arr_8004FA50, i, callback), "iiiii", "indirect", 5, pp_ai(LD(arr_8004FA50, i, buffer) + LD(arr_8004FA50, i, position) * 2u), pp_ai(position - LD(arr_8004FA50, i, position)), pp_ai(0), pp_ai(0), pp_ai(LD(arr_8004FA50, i, context))))
                                             {
                                                 hwFlushStream(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 8 /*SampleBuffer.buffer*/) + pp_ld_u32(0x8004FA50u + (u32)i * 24u + 16 /*SampleBuffer.position*/) * 2u, position - pp_ld_u32(0x8004FA50u + (u32)i * 24u + 16 /*SampleBuffer.position*/));
                                             }
                                     }
                                 else
                                     {
-                                        if ((s32)pp_call_i(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 4 /*SampleBuffer.callback*/), "iiiii", "indirect", 5, pp_ai(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 8 /*SampleBuffer.buffer*/) + pp_ld_u32(0x8004FA50u + (u32)i * 24u + 16 /*SampleBuffer.position*/) * 2u), pp_ai(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 12 /*SampleBuffer.samples*/) - pp_ld_u32(0x8004FA50u + (u32)i * 24u + 16 /*SampleBuffer.position*/)), pp_ai(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 8 /*SampleBuffer.buffer*/)), pp_ai(position), pp_ai(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 20 /*SampleBuffer.context*/))))
+                                        if ((s32)pp_call_i(LD(arr_8004FA50, i, callback), "iiiii", "indirect", 5, pp_ai(LD(arr_8004FA50, i, buffer) + LD(arr_8004FA50, i, position) * 2u), pp_ai(LD(arr_8004FA50, i, samples) - LD(arr_8004FA50, i, position)), pp_ai(LD(arr_8004FA50, i, buffer)), pp_ai(position), pp_ai(LD(arr_8004FA50, i, context))))
                                             {
                                                 hwFlushStream(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 8 /*SampleBuffer.buffer*/) + pp_ld_u32(0x8004FA50u + (u32)i * 24u + 16 /*SampleBuffer.position*/) * 2u, pp_ld_u32(0x8004FA50u + (u32)i * 24u + 12 /*SampleBuffer.samples*/) - pp_ld_u32(0x8004FA50u + (u32)i * 24u + 16 /*SampleBuffer.position*/));
                                                 hwFlushStream(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 8 /*SampleBuffer.buffer*/), position);
                                             }
                                     }
                             }
-                        pp_st_u32(0x8004FA50u + (u32)i * 24u + 16 /*SampleBuffer.position*/, position);
+                        ST(arr_8004FA50, i, position, position);
                     }
             }
     }

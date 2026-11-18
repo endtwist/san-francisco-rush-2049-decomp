@@ -9,6 +9,7 @@
  * ROM: 0x800ED804 (712 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_text_cmd_queue_replay(s32 arg);
@@ -58,9 +59,9 @@ void pp_text_cmd_queue_replay(s32 arg)
                                 s16 x = (s16)((pp_ld_u8(p + 0 * 1u) << 8) | pp_ld_u8(p + 1 * 1u));
                                 s16 y = (s16)((pp_ld_u8(p + 2 * 1u) << 8) | pp_ld_u8(p + 3 * 1u));
                                 if (x != -32768)
-                                    pp_st_s16(0x80149D92u, x);
+                                    ST(g_text.x, x);
                                 if (y != -32768)
-                                    pp_st_s16(0x80149D9Eu, y);
+                                    ST(g_text.y, y);
                                 i = i + 4;
                                 break;
                             }

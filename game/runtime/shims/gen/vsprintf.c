@@ -12,6 +12,7 @@
  * ROM: 0x80004674  __round_helper
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 f64 pp_modf(f64 input, u32 ip);
@@ -540,7 +541,7 @@ s32 pp___ecvt_internal(f64 number, s32 prec, s32 flags, u32 signp, s32 fmtch, u3
                 for (p = endp - 1 * 1u; pp_ld_f64(_fp + 8); pp_st_s32(_fp + 0, pp_ld_s32(_fp + 0) + 1))
                     {
                         pp_st_f64(_fp + 16, pp_modf(pp_ld_f64(_fp + 8) / (f64)10, _fp + 8));
-                        pp_st_u8(p--, (u8)(48 + pp_f2i_s32((pp_ld_f64(_fp + 16) + pp_ld_f64(0x8002D6C0u)) * (f64)10)));
+                        pp_st_u8(p--, (u8)(48 + pp_f2i_s32((pp_ld_f64(_fp + 16) + LD(gPerspFov)) * (f64)10)));
                     }
             }
         else
@@ -634,7 +635,7 @@ eformat:
                     case 71:
                         if (!prec)
                             ++prec;
-                if (pp_ld_s32(_fp + 0) > prec || (!pp_ld_s32(_fp + 0) && fract && fract < pp_ld_f64(0x8002D6C8u)))
+                if (pp_ld_s32(_fp + 0) > prec || (!pp_ld_s32(_fp + 0) && fract && fract < LD(gPerspAspect)))
                     {
                         --prec;
                         fmtch = fmtch - 2;

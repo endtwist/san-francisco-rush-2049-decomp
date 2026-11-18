@@ -30,6 +30,7 @@
 #include "boot.h"
 #include <stdio.h>
 #include "rom_calls.h"
+#include "state.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -118,12 +119,12 @@ void bsp_main(u32 arg)
     game_late_init();
     ui_dl_begin();
     osCreateThread(0x800344E0u, 7, 0x800024FCu, pp_ld_u32(fp + 0x50), 0x80030AB0u + 0x12C0u, 5);
-    pp_st_u16(0x80142D90u, 0xABF);
+    ST(gSyncMagic, 0xABF);
     if (pp_ld_s8(0x8002B028u) == 0) osStartThread(0x800344E0u);
     do {
         rom_osRecvMesg(0x8002ECF8u, fp + 0x2C, 1);
     } while (pp_ld_s16(pp_ld_u32(fp + 0x2C)) != 0xABE);
-    pp_st_u8(0x80035472u, 0);
+    ST(gGameStateFlag, 0);
     ui_dl_end();
     for (;;) frame_event_dispatch();
 }
@@ -198,11 +199,11 @@ s32 bsp_inflate(u32 rom, u32 dst, u32 alloc)
 s32 bsp_inflate_rom(u32 rom, u32 dst, u32 alloc)
 {
     PP_FRAME_ROM(fp, 0x48);
-    pp_st_u32(0x800354B8u, dst);
-    pp_st_u32(0x800354D0u, rom);
-    pp_st_u32(0x800354B0u, 0x80084A50u);
-    pp_st_u32(0x800354B4u, 0x80084A50u);
-    pp_st_u32(0x800354D4u, 1);
+    ST(outptr, dst);
+    ST(st_src, rom);
+    ST(inptr, 0x80084A50u);
+    ST(inend, 0x80084A50u);
+    ST(g_toggle, 1);
     rom_osInvalDCache(0x80084A50u, 0x1000);
     u32 work = 0;
     if (alloc) work = heap_alloc_top(0, 0x2EE0);
@@ -210,11 +211,11 @@ s32 bsp_inflate_rom(u32 rom, u32 dst, u32 alloc)
     if (n < 0) n = boot_res_load_by_rom(rom, dst, 0);
     if (n < 0) gc_fatal("boot: inflate_rom 0x%06X -> 0x%08X: no data/code_%06X.bin and no resource with that ROM offset in the resources folder",
                         rom, dst, rom);
-    pp_st_u32(0x800354B8u, dst + (u32)n);
+    ST(outptr, dst + (u32)n);
     if (alloc) heap_free_locked(work);
     rom_osInvalICache(dst, n);
     (void)fp;
-    return (s32)(pp_ld_u32(0x800354B8u) - dst);
+    return (s32)(LD(outptr) - dst);
 }
 
 /* 0x80004AFC (rom, dst): the LZSS decoder. The ROM double-buffers the
@@ -237,7 +238,7 @@ s32 bsp_lzss_decode(u32 rom, u32 dst)
     if (c <= 0) gc_fatal("boot: LZSS 0x%06X: the resources folder has no compressed size for it (MANIFEST.txt from an older "
                          "make_resources.py: rerun tools/playable/make_resources.py)", rom);
     u32 refills = (u32)((c + 0xFFF) / 0x1000);
-    pp_st_u32(0x800354A0u, rom + 0x1000u * (refills + 1));
+    ST(gLzssSrc, rom + 0x1000u * (refills + 1));
     pp_st_u32(0x80035480u, 1u ^ (refills & 1u));
     return (s32)n;
 }
@@ -258,14 +259,14 @@ s32 bsp_game_loop(void)
         pp_st_u32(0x80142AFCu, 0);
         pp_st_u8(0x801146ECu, 1);
     }
-    if (pp_ld_u32(0x801174B4u) == pp_ld_u32(0x801174B8u)) {
+    if (LD(g_gstate) == pp_ld_u32(0x801174B8u)) {
         frame_submit_and_poll_inputs();
     } else {
         /* wait until no gfx task is in flight (lh / bnel spin: interrupts run) */
-        while (pp_ld_s16(0x8002EB70u) != 0) boot_os_spin();
-        pp_st_u32(0x80149438u, 0);
+        while (LD(taskcount) != 0) boot_os_spin();
+        ST(gfx2p, 0);
         gfx_frame_begin();
-        pp_st_u32(0x801497F4u, pp_ld_u32(0x801497C8u));
+        pp_st_u32(0x801497F4u, LD(g_gfxp));
         process_inputs();
     }
     {
@@ -274,25 +275,25 @@ s32 bsp_game_loop(void)
         u32 d = pp_ld_u32(0x8002E8E8u + 0x27C) - pp_ld_u32(0x80111958u);
         f32 f = (f32)(s32)d;
         if ((s32)d < 0) f = f + 4294967296.0f;
-        f32 secs = f * pp_ld_f32(0x8002AFB8u);
+        f32 secs = f * LD(g_tick_len);
         if (300.0f < secs) {
-            if ((pp_ld_u32(0x801174B4u) & 0x4000000Fu) == 0) {
-                if (pp_ld_u32(0x801146E8u) == 0)
+            if ((LD(g_gstate) & 0x4000000Fu) == 0) {
+                if (LD(game_state_flags) == 0)
                     pp_st_u32(0x801146E8u, NewMultiBlit(0, 0, 0x801146C4u, 1));
                 goto after_sound;
             }
         }
-        if (pp_ld_u32(0x801146E8u) != 0) {
+        if (LD(game_state_flags) != 0) {
             RemoveBlit(pp_ld_u32(0x801146E8u));
-            pp_st_u32(0x801146E8u, 0);
+            ST(game_state_flags, 0);
         }
     }
 after_sound:
     playgame_state_change();
-    u32 st = pp_ld_u32(0x801174B4u);
+    u32 st = LD(g_gstate);
     if (st & 0x7C03FFFEu) {
         fe_screen_dispatch();
-        st = pp_ld_u32(0x801174B4u);
+        st = LD(g_gstate);
     }
     if ((st & (1u << 21)) || (st & (1u << 22))) {   /* sll 10 / sll 9: bits 21, 22 */
         RaceStateMachine_Update();
@@ -305,10 +306,10 @@ after_sound:
             return 1;   /* the ROM returns 1 here without the frame-counter increment */
         }
     }
-    st = pp_ld_u32(0x801174B4u);
+    st = LD(g_gstate);
     if (st & 0x03FC0000u) {
         rom_race_state_update();
-        st = pp_ld_u32(0x801174B4u);
+        st = LD(g_gstate);
     }
     if (st == pp_ld_u32(0x801174B8u)) {
         controller_missing_ticker();
@@ -350,7 +351,7 @@ void bsp_loader_thread(u32 arg)
 s32 bsp_pad_read(void)
 {
     PP_FRAME_ROM(fp, 0x78);
-    if (pp_ld_s8(0x8011194Cu) == 0) {
+    if (LD(siq_created) == 0) {
         pp_st_u8(0x8011194Cu, 1);
         rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
         rom_osSendMesg(0x801497D0u, 0, 0);
@@ -359,11 +360,11 @@ s32 bsp_pad_read(void)
     rom_osRecvMesg(0x801497D0u, fp + 0x4C, 1);
     const u32 q = 0x80035458u;
     rom_osRecvMesg(q, fp + 0x74, 0);
-    u8 c = (u8)(pp_ld_u8(0x80111964u) + 1);
-    pp_st_u8(0x80111964u, c);
+    u8 c = (u8)(LD(requery_cnt) + 1);
+    ST(requery_cnt, c);
     if (c == 30) {
         osContStartQuery(q);
-        pp_st_u8(0x80111964u, 0);
+        ST(requery_cnt, 0);
         do {
             rom_osRecvMesg(q, fp + 0x74, 1);
         } while (pp_ld_s16(pp_ld_u32(fp + 0x74)) != 5);
@@ -490,8 +491,8 @@ void bsp_vi_tick_start(void)
     PP_FRAME_ROM(fp, 0x28);
     pp_st_u32(fp + 0x24, osSetIntMask(1));
     pp_st_u32(0x8002EBA4u, pp_ld_u32(0x8002EB64u));
-    f32 f20 = 2.0f * pp_ld_f32(0x8002AFB8u);
-    pp_st_f32(0x8002EB94u, f20);
-    pp_st_f32(0x8002EB90u, f20);
+    f32 f20 = 2.0f * LD(g_tick_len);
+    ST(tick_dt, f20);
+    ST(g_timer_sec, f20);
     osSetIntMask(pp_ld_u32(fp + 0x24));
 }

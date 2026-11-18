@@ -12,6 +12,7 @@
  * ROM: 0x8008B0D8 (404 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_scene_node_show(s32 a, s32 mode, u32 v);
 
@@ -26,7 +27,7 @@ void pp_scene_node_show(s32 a, s32 mode, u32 v)
                 pp_st_u32(0x8012E700u + (u32)a * 68u + 0 /*.flags*/, (u32)t & ~((v << 8) | 2147483648u));
                 if (a < 0)
                     ;
-                t = pp_ld_s16(0x8012E700u + (u32)a * 68u + 22 /*.child*/);
+                t = LD(models, a, child);
                 if (t != -1)
                     pp_scene_node_show(t, 2, v);
             }
@@ -51,10 +52,10 @@ void pp_scene_node_show(s32 a, s32 mode, u32 v)
                                     pp_st_u32(0x8012E700u + (u32)a * 68u + 0 /*.flags*/, (u32)t & ~((v << 8) | 2147483648u));
                                     if (a < 0)
                                         ;
-                                    c = pp_ld_s16(0x8012E700u + (u32)a * 68u + 22 /*.child*/);
+                                    c = LD(models, a, child);
                                     if (c != -1)
                                         pp_scene_node_show(c, 2, v);
-                                    a = pp_ld_s16(0x8012E700u + (u32)a * 68u + 24 /*.sibling*/);
+                                    a = LD(models, a, sibling);
                                 }
                             while (a != -1);
                         }

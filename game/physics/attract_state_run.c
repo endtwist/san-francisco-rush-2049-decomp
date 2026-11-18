@@ -15,6 +15,7 @@
  * ROM: 0x800FD024 (532 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_attract_state_run(void);
@@ -28,51 +29,51 @@ void pp_attract_state_run(void)
             {
                 pp_st_u32(0x80114150u, NewMultiBlit(0, 0, 0x80114128u, 1));
                 viScheduleTick(3.0e1f);
-                pp_st_s16(0x80114158u, (s16)(pp_ld_s16(0x80114158u) + 1));
+                ST(attract_step, (s16)(LD(attract_step) + 1));
                 pp_st_s32(0x80138660u, 0);
-                if (pp_ld_s16(0x80114158u) >= 6)
+                if (LD(attract_step) >= 6)
                     {
                         pp_st_s32(0x80138660u, 1);
-                        pp_st_s16(0x80114158u, 0);
+                        ST(attract_step, 0);
                     }
-                if (!pp_ld_s8(0x80156994u) && pp_ld_s16(0x80114158u) >= 5)
+                if (!pp_ld_s8(0x80156994u) && LD(attract_step) >= 5)
                     {
                         pp_st_s32(0x80138660u, 1);
-                        pp_st_s16(0x80114158u, 0);
+                        ST(attract_step, 0);
                     }
                 pp_st_s8(0x8011414Cu, 1);
                 controller_and_player_input_clear();
             }
         attract_demo_race(1);
-        if (pp_ld_s8(0x80157244u) && pp_ld_s8(0x80114154u))
+        if (LD(g_abort_flag) && pp_ld_s8(0x80114154u))
             {
-                if (pp_ld_u32(0x80114150u))
+                if (LD(attract_blit))
                     {
                         RemoveBlit(pp_ld_u32(0x80114150u));
-                        pp_st_u32(0x80114150u, 0);
+                        ST(attract_blit, 0);
                     }
                 attract_demo_race(0);
                 pp_st_s8(0x8011414Cu, 0);
-                pp_st_s32(0x801174B8u, 4);
+                ST(g_gstate_next, 4);
             }
         else
-            if (((pp_ld_u32(0x8015694Cu) & 7) && pp_ld_s8(0x80114154u)) || viDeadlinePassed())
+            if (((LD(g_any_edge) & 7) && pp_ld_s8(0x80114154u)) || viDeadlinePassed())
                 {
-                    selected = (pp_ld_u32(0x8015694Cu) & 1) != 0;
-                    if (pp_ld_u32(0x80114150u))
+                    selected = (LD(g_any_edge) & 1) != 0;
+                    if (LD(attract_blit))
                         {
                             RemoveBlit(pp_ld_u32(0x80114150u));
-                            pp_st_u32(0x80114150u, 0);
+                            ST(attract_blit, 0);
                         }
                     attract_demo_race(0);
                     pp_st_s8(0x8011414Cu, 0);
-                    if (pp_ld_s16(0x80114158u) == 5 && viDeadlinePassed())
+                    if (LD(attract_step) == 5 && viDeadlinePassed())
                         {
-                            pp_st_s32(0x801174B8u, 2);
+                            ST(g_gstate_next, 2);
                         }
                     else
                         {
-                            pp_st_s32(0x801174B8u, 4);
+                            ST(g_gstate_next, 4);
                             if (selected)
                                 pp_st_s32(0x801174BCu, 16);
                         }

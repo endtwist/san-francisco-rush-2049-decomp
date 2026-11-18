@@ -8,6 +8,7 @@
  * ROM: 0x800972C4 (88 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_res_slot_type_init(s32 arg0);
 
@@ -15,11 +16,11 @@ void pp_res_slot_type_init(s32 arg0);
 void pp_res_slot_type_init(s32 arg0)
 {
     {
-        if (pp_st_s8(0x80156D38u + (u32)arg0 * 20u + 3 /*ResSlot.f3*/, pp_ld_s8(0x801234ACu + pp_ld_u8(0x80156D38u + (u32)arg0 * 20u + 6 /*ResSlot.type*/) * 1u)) != 0)
+        if (pp_st_s8(0x80156D38u + (u32)arg0 * 20u + 3 /*ResSlot.f3*/, pp_ld_s8(0x801234ACu + LD(arr_80156D38, arg0, type) * 1u)) != 0)
             {
-                if (!(arg0 < pp_ld_u8(0x80140BDCu)))
+                if (!(arg0 < LD(g_lang)))
                     {
-                        pp_st_u8(0x80140BDCu, (u8)(arg0 + 1));
+                        ST(g_lang, (u8)(arg0 + 1));
                     }
             }
     }

@@ -9,6 +9,7 @@
  */
 #include "runtime/pp_rt.h"
 #include "rom_calls.h"
+#include "state.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -92,23 +93,23 @@ void fe_car_setup(void)
     pp_st_u8(0x80146181u, 0);
     pp_st_u8(0x80146182u, 0);
     pp_st_u8(0x80146183u, 0);
-    pp_st_f32(0x80154188u, 90.0f);
+    ST(game_car, 6, nav_seg_len, 90.0f);
     viewport_fullscreen_set();
     pp_st_s16(0x80151AD0u, pp_ld_s16(NPL));
-    if (pp_ld_s16(0x80151AD0u) == 3) pp_st_s16(0x80151AD0u, 4);
+    if (LD(g_nplayers) == 3) ST(g_nplayers, 4);
     if (pp_ld_s32(MODE) == 2) {
         s32 attr = pp_ld_s8(ATTR);
         pp_st_u8(0x803BA00Cu, 3);
-        pp_st_s16(0x80151AD0u, 4);
+        ST(g_nplayers, 4);
         if (attr == 0) {
             pp_st_u8(0x803BA00Cu, 1);
-            pp_st_s16(0x80151AD0u, 2);
+            ST(g_nplayers, 2);
         }
     }
     split_views_setup_2p_full_width((s32)pp_ld_s16(0x80151AD0u));
     {
         /* camera floats: rodata 0x803B9720.. (1 view) / 0x803B972C.. (else) */
-        u32 k = pp_ld_s16(0x80151AD0u) == 1 ? 0x803B9720u : 0x803B972Cu;
+        u32 k = LD(g_nplayers) == 1 ? 0x803B9720u : 0x803B972Cu;
         pp_st_f32(0x803B25A8u, 1.0f);
         pp_st_f32(0x803B25ACu, pp_ld_f32(k));
         pp_st_f32(0x803B25B0u, 40.0f);

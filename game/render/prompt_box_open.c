@@ -14,6 +14,7 @@
  * ROM: 0x800DDFAC (608 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_prompt_box_open(s32 player, s32 mode, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
@@ -48,7 +49,7 @@ void pp_prompt_box_open(s32 player, s32 mode, s32 arg2, s32 arg3, s32 arg4, s32 
                     }
             }
         pp_st_s8(0x80153FD8u + (u32)player * 88u + (u32)j * 44u + 0 /*.busy*/, 0);
-        pp_st_u32(0x80153FD8u + (u32)player * 88u + (u32)j * 44u + 40 /*.deadline*/, (u32)pp_f2i_s32(3.0f * pp_ld_f32(0x8002AFB4u)) + pp_ld_u32(0x8002E8E8u + 636 /*.unk27C*/));
+        pp_st_u32(0x80153FD8u + (u32)player * 88u + (u32)j * 44u + 40 /*.deadline*/, (u32)pp_f2i_s32(3.0f * LD(ticks_per_sec)) + pp_ld_u32(0x8002E8E8u + 636 /*.unk27C*/));
         pp_st_s8(0x80153FD8u + (u32)player * 88u + (u32)j * 44u + 1 /*.enabled*/, 1);
         pp_st_s8(0x80153FD8u + (u32)player * 88u + (u32)j * 44u + 2 /*.unk2*/, 0);
         pp_st_s32(0x80153FD8u + (u32)player * 88u + (u32)j * 44u + 20 /*.mode*/, mode);
@@ -79,7 +80,7 @@ void pp_prompt_box_open(s32 player, s32 mode, s32 arg2, s32 arg3, s32 arg4, s32 
                         player_mode_set((s32)pp_ld_s8(0x80153FD8u + (u32)player * 88u + (u32)j * 44u + 3 /*.player*/), 1);
                     }
             }
-        present = pp_ld_s8(0x80144030u + (u32)player * 772u + 6 /*.present*/);
+        present = LD(paks, player, rumble_pak);
         pp_st_s16(0x80153FD8u + (u32)player * 88u + (u32)j * 44u + 24 /*.arg*/ + 0 * 2u, (s16)arg2);
         pp_st_s8(0x80153FD8u + (u32)player * 88u + (u32)j * 44u + 16 /*.present*/, present);
         pp_st_s16(0x80153FD8u + (u32)player * 88u + (u32)j * 44u + 24 /*.arg*/ + 1 * 2u, (s16)arg3);

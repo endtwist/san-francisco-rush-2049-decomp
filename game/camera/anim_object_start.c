@@ -10,6 +10,7 @@
  * ROM: 0x800C1604 (1020 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_anim_path_reset(s32 idx, u32 cam);
@@ -100,7 +101,7 @@ void pp_anim_object_start(u32 cam)
             {
                 pp_st_u16(ctl + 14 /*CamCtl.mode*/, 0);
                 pp_st_f32(ctl + 4 /*CamCtl.t*/, 0.0f);
-                if (pp_ld_s32(0x8014A110u) == 2 && pp_ld_s16(sc + 22 /*CamScene.id*/) > 0)
+                if (LD(g_game_mode) == 2 && pp_ld_s16(sc + 22 /*CamScene.id*/) > 0)
                     {
                         u32 s;
                         s32 j;
@@ -187,8 +188,8 @@ void pp_anim_object_start(u32 cam)
                                         {
                                             pp_st_f32(node + 16 /*CamNode.f10*/, 0.0425f);
                                         }
-                                pp_st_u32(node + 0 /*CamNode.next*/, pp_ld_u32(0x801391F0u));
-                                pp_st_u32(0x801391F0u, node);
+                                pp_st_u32(node + 0 /*CamNode.next*/, LD(freelist));
+                                ST(freelist, node);
                             }
                     }
                 pp_st_u8(cam + 4 /*Camera.flags*/, (u8)(pp_ld_u8(cam + 4 /*Camera.flags*/) | 1));

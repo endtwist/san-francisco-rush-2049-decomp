@@ -14,6 +14,7 @@
  * ROM: 0x800EEA7C (820 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_game_late_init(void);
@@ -29,7 +30,7 @@ void pp_game_late_init(void)
         pp_st_s32(0x80161380u, 0);
         pp_st_s32(0x80161398u, 0);
         pp_st_s32(0x801613A4u, 0);
-        pp_st_f32(0x80154188u, 9.0e1f);
+        ST(game_car, 6, nav_seg_len, 9.0e1f);
         while (!pp_ld_s32(0x80000300u))
             {
             }
@@ -40,38 +41,38 @@ void pp_game_late_init(void)
         heap_block_use_count_adjust(pp_ld_u32(0x80156CECu), 0);
         pp_st_u32(0x80157240u, heap_alloc_top(0, 140832));
         heap_block_use_count_adjust(pp_ld_u32(0x80157240u), 0);
-        pp_st_u32(0x8002EBB0u, (pp_ld_u32(0x8002EBB0u) + 32) & ~63u);
-        pp_st_u32(0x80156CECu, (pp_ld_u32(0x80156CECu) + 32) & ~63u);
+        ST(g_gfx.dl_buffer, (LD(g_gfx.dl_buffer) + 32) & ~63u);
+        ST(taskrec, 2, framebuffer, (LD(taskrec, 2, framebuffer) + 32) & ~63u);
         pp_st_u32(0x80157240u, (pp_ld_u32(0x80157240u) + 32) & ~63u);
-        pp_st_u32(0x80156BE0u + 1 * 128u + 124 /*TaskView128.buffer*/, pp_ld_u32(0x80157240u));
-        pp_st_u32(0x80156BE0u + 0 * 128u + 88 /*TaskView128.commands*/, 0x800586D0u);
-        pp_st_u32(0x80156BE0u + 1 * 128u + 88 /*TaskView128.commands*/, 0x8006A090u);
+        ST(taskrec, 1, next_framebuffer, pp_ld_u32(0x80157240u));
+        ST(taskrec, 0, commands, 0x800586D0u);
+        ST(taskrec, 1, commands, 0x8006A090u);
         pp_st_u16(0x80156BE0u + 0 * 128u + 92 /*TaskView128.kind*/, 2);
         pp_st_u16(0x80156BE0u + 1 * 128u + 92 /*TaskView128.kind*/, 2);
-        pp_st_u32(0x80156BE0u + 0 * 128u + 124 /*TaskView128.buffer*/, pp_ld_u32(0x80156CECu));
-        pp_st_u32(0x8015B250u, 0x800586D0u);
-        pp_st_u32(0x8015B260u, 0x800586D0u + 1728 * 1u);
-        pp_st_u32(0x801497C8u, 0x800586D0u + 40128 * 1u);
-        pp_st_u32(0x801497F4u, pp_ld_u32(0x801497C8u));
+        ST(taskrec, 0, next_framebuffer, LD(taskrec, 2, framebuffer));
+        ST(gfx_frame.block, 0x800586D0u);
+        ST(gfx_frame.mtx_cursor, 0x800586D0u + 1728 * 1u);
+        ST(g_gfxp, 0x800586D0u + 40128 * 1u);
+        pp_st_u32(0x801497F4u, LD(g_gfxp));
         scene_reset();
         hud_obj_pool_init();
         view_records_reset_all();
         voice_manager_start(32, 16, 16, 5, 64, 1.0f, 2.0e2f, 0);
         if (!pp_ld_s8(0x80156994u))
             {
-                if ((release = pp_ld_u32(0x8011025Cu)) != 0)
+                if ((release = LD(snd_buffers.listener)) != 0)
                     {
                         rom_osRecvMesg(0x80152770u, 0, 1);
                         heap_free(release, 0);
                         rom_osSendMesg(0x80152770u, 0, 0);
-                        pp_st_u32(0x8011025Cu, 0);
+                        ST(snd_buffers.listener, 0);
                     }
-                if ((release = pp_ld_u32(0x80110260u)) != 0)
+                if ((release = LD(snd_buffers.voice_manager)) != 0)
                     {
                         rom_osRecvMesg(0x80152770u, 0, 1);
                         heap_free(release, 0);
                         rom_osSendMesg(0x80152770u, 0, 0);
-                        pp_st_u32(0x80110260u, 0);
+                        ST(snd_buffers.voice_manager, 0);
                     }
             }
         input_and_ctrl_configs_reset();
@@ -84,7 +85,7 @@ void pp_game_late_init(void)
                 rom_osCreateMesgQueue(0x801461D0u, 0x801461FCu, 1);
                 rom_osSendMesg(0x801461D0u, 0, 0);
             }
-        pp_st_s8(0x80149DA0u, -1);
+        ST(g_text.font, -1);
     }
 }
 

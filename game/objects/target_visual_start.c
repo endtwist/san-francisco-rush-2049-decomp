@@ -10,6 +10,7 @@
  * ROM: none (C helper)  PointInDir
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_PointInDir(u32 dir, u32 m);
@@ -35,7 +36,7 @@ void pp_target_visual_start(u32 t)
                 return;
             }
         pp_st_s16(v + 4 /*Visual.index*/, 0);
-        pp_st_u32(v + 20 /*Visual.func*/, pp_ld_u32(0x80117530u + (u32)pp_ld_s16(t + 16 /*Target.type*/) * 48u + 12 /*TargInfo.visFunc*/));
+        pp_st_u32(v + 20 /*Visual.func*/, LD(object_models, pp_ld_s16(t + 16 /*Target.type*/), animation));
         pp_st_u32(v + 12 /*Visual.data*/, t);
         pp_st_f32(v + 16 /*Visual.timeStamp*/, 0.0333333f);
         pp_st_s16(t + 90 /*Target.state*/, 4);
@@ -43,8 +44,8 @@ void pp_target_visual_start(u32 t)
         car = 0x80152818u + (u32)pp_ld_s8(t + 92 /*Target.slot*/) * 952u;
         pp_PointInDir(car + 20 /*GameCar.RWV*/, _fp + 0);
         mat3_copy(_fp + 0 + 0 /*MATRIX.uvs*/, t + 20 /*Target.uv*/);
-        pp_st_u32(v + 0 /*Visual.next*/, pp_ld_u32(0x801391F0u));
-        pp_st_u32(0x801391F0u, v);
+        pp_st_u32(v + 0 /*Visual.next*/, LD(freelist));
+        ST(freelist, v);
         car_sfx_play_at(pp_ld_s32(0x80117530u + (u32)pp_ld_s16(t + 16 /*Target.type*/) * 48u + 28 /*TargInfo.sound*/), (s32)pp_ld_s8(t + 92 /*Target.slot*/), t + 56 /*Target.soundPos*/, 2);
     }
 }

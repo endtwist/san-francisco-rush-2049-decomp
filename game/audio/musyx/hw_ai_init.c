@@ -10,6 +10,7 @@
  * ROM: 0x80010C68 (212 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_hw_ai_init(u32 frequency);
@@ -21,8 +22,8 @@ void pp_hw_ai_init(u32 frequency)
         rom_osCreateMesgQueue(0x800381F8u, 0x80038210u, 4);
         rom_osSetEventMesg(6, 0x800381F8u, 0x80038220u);
         pp_st_u32(0x8003828Cu, (u32)osAiSetFrequency(pp_ld_u32(frequency)));
-        pp_st_u32(frequency, pp_ld_u32(0x8003828Cu));
-        pp_st_u32(0x800381F0u, pp_call_i(pp_ld_u32(0x80038018u), "ii", "indirect", 2, pp_ai(1024), pp_ai(128)));
+        pp_st_u32(frequency, LD(g_hw.ai_sample_rate));
+        pp_st_u32(0x800381F0u, pp_call_i(LD(g_hw.alloc_fn), "ii", "indirect", 2, pp_ai(1024), pp_ai(128)));
         osCreateThread(0x80038040u, 0, 0x80010A40u, 0, pp_ld_u32(0x800381F0u) + 1024 * 1u, 122);
         osStartThread(0x80038040u);
     }

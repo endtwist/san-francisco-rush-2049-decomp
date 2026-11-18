@@ -7,6 +7,7 @@
  * ROM: 0x800DDEA4 (132 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 s8 pp_in_stick_dpad_get(s32 arg0);
 
@@ -33,7 +34,7 @@ s8 pp_in_stick_dpad_get(s32 arg0)
                     }
                 return 1;
             }
-        return pp_ld_s8((u32)arg0 + 2148859904u + (u32)-25740 * 1u);
+        return LD(stick_dpad, arg0, enabled);
     }
 }
 

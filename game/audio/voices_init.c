@@ -14,6 +14,7 @@
  * ROM: 0x800A4CB8 (408 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_list_head_clear(u32 list);
@@ -49,7 +50,7 @@ void pp_voices_init(s32 count)
         if (count == 0)
             {
             }
-        pp_st_s32(0x801460F4u, count);
+        ST(snd_voices.count, count);
         pp_list_init(0x80146138u, 0, 1);
         pp_st_u32(0x80144C48u, heap_alloc(0, (s32)((u32)pp_ld_s32(0x801460F4u) * 24u)));
         heap_block_use_count_adjust(pp_ld_u32(0x80144C48u), 0);
@@ -68,7 +69,7 @@ void pp_voices_init(s32 count)
                 pp_st_s32(0x801460C8u + (u32)i * 4u, 0);
             }
         pp_st_s8(0x8011028Cu, 0);
-        pp_st_s8(0x80110284u, 1);
+        ST(snd_manager.voices_running, 1);
     }
 }
 

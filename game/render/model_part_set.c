@@ -11,6 +11,7 @@
  * ROM: 0x8008B000 (216 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 s32 pp_model_part_set(u16 id, s16 part, u16 value);
 
@@ -19,7 +20,7 @@ s32 pp_model_part_set(u16 id, s16 part, u16 value)
     {
         u32 m;
         s32 i;
-        m = pp_ld_u32(0x801161F4u + (u32)(id >> 10) * 8u + 0 /*.models*/) + (u32)(id & 1023) * 88u;
+        m = LD(model_tabs, id >> 10, ptr) + (u32)(id & 1023) * 88u;
         if (part >= 0)
             {
                 if (part >= pp_ld_s16(m + 22 /*.count*/))

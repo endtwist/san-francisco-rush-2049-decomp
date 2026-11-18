@@ -7,6 +7,7 @@
  * ROM: 0x800E9E2C (732 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_circle_camera_around_car(u32 object, u32 carpos, u32 matrix);
@@ -18,19 +19,19 @@ void pp_circle_camera_around_car(u32 object, u32 carpos, u32 matrix)
     {
         f32 ang;
         s32 slot = pp_ld_s8(object + 860 /*.slot*/);
-        if (pp_ld_s8(0x80110680u + (u32)pp_ld_s8(object + 859 /*.car*/) * 1u) == 1 && pp_ld_f32(0x80110668u + (u32)pp_ld_s8(object + 859 /*.car*/) * 4u) + 1.0e1f < pp_ld_f32(0x801543CCu))
+        if (LD(g_finished, pp_ld_s8(object + 859 /*.car*/), controller) == 1 && LD(finish_cam, pp_ld_s8(object + 859 /*.car*/), circle_clock) + 1.0e1f < pp_ld_f32(0x801543CCu))
             {
-                pp_st_f32(0x80110668u + (u32)pp_ld_s8(object + 859 /*.car*/) * 4u, pp_ld_f32(0x801543CCu));
-                pp_st_s8(0x80110680u + (u32)pp_ld_s8(object + 859 /*.car*/) * 1u, 2);
+                ST(finish_cam, pp_ld_s8(object + 859 /*.car*/), circle_clock, pp_ld_f32(0x801543CCu));
+                ST(g_finished, pp_ld_s8(object + 859 /*.car*/), controller, 2);
             }
-        if (pp_ld_s8(0x80110680u + (u32)pp_ld_s8(object + 859 /*.car*/) * 1u) == 2)
-            ang = ((f32)pp_rem_u32(pp_f2i_u32(pp_ld_f32(0x80110668u + (u32)pp_ld_s8(object + 859 /*.car*/) * 4u) * 1.0e3f), 6000) * (1.0f / (f32)6000)) * 6.2831855f;
+        if (LD(g_finished, pp_ld_s8(object + 859 /*.car*/), controller) == 2)
+            ang = ((f32)pp_rem_u32(pp_f2i_u32(LD(finish_cam, pp_ld_s8(object + 859 /*.car*/), circle_clock) * 1.0e3f), 6000) * (1.0f / (f32)6000)) * 6.2831855f;
         else
             ang = ((f32)pp_rem_u32(pp_f2i_u32(pp_ld_f32(0x801543CCu) * 1.0e3f), 6000) * (1.0f / (f32)6000)) * 6.2831855f;
         pp_st_f32(_fp + 0 + 0 * 4u, rom_cosf(ang) * 15.0f);
         pp_st_f32(_fp + 0 + 1 * 4u, 1.0e1f);
         pp_st_f32(_fp + 0 + 2 * 4u, rom_sinf(ang) * 15.0f);
-        pp_st_f32(0x80152720u + (u32)slot * 4u, 0.0f);
+        ST(rear_view_blend, slot, blend, 0.0f);
         cam_view_follow(object, carpos, matrix, _fp + 0);
     }
 }

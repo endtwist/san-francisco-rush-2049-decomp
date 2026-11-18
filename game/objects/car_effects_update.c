@@ -12,6 +12,7 @@
  * ROM: 0x800B0180 (848 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_car_effects_update(s16 player);
@@ -27,19 +28,19 @@ void pp_car_effects_update(s16 player)
         s16 i;
         car = 0x80152818u + (u32)player * 952u;
         callback = car + 272 /*.callbacks*/;
-        elapsed = (f32)pp_div_u64(pp_ld_u32(0x80124F70u + 0 * 4u) * (u64)64, 3000);
-        if (pp_ld_f32(0x8002AFB4u) == 5.0e1f)
+        elapsed = (f32)pp_div_u64(LD(rdptime) * (u64)64, 3000);
+        if (LD(ticks_per_sec) == 5.0e1f)
             {
-                pp_st_s8(0x80143F14u, (s8)(elapsed < pp_ld_f32(0x80123C10u)));
+                ST(crash_effect_early, (s8)(elapsed < pp_ld_f32(0x80123C10u)));
             }
         else
-            if (pp_ld_s16(0x8014A108u) >= 2)
+            if (LD(g_num_humans) >= 2)
                 {
-                    pp_st_s8(0x80143F14u, (s8)(elapsed < pp_ld_f32(0x80123C14u)));
+                    ST(crash_effect_early, (s8)(elapsed < pp_ld_f32(0x80123C14u)));
                 }
             else
                 {
-                    pp_st_s8(0x80143F14u, (s8)(elapsed < pp_ld_f32(0x80123C18u)));
+                    ST(crash_effect_early, (s8)(elapsed < pp_ld_f32(0x80123C18u)));
                 }
         if (pp_ld_u32(car + 232 /*.flags*/) & 96)
             {

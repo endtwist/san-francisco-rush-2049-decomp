@@ -25,6 +25,7 @@
  * ROM: 0x8001A658 (2812 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 #define TICK()  pp_ld_u32(0x8004BE90u)
@@ -56,7 +57,7 @@ void pp_synth_voices_update(void)
 {
     u32 s2 = 0x8004BEB8u;
     s32 s6 = 0;
-    if (pp_ld_u8(0x8004FA18u) == 0)
+    if (LD(snd_engine.voice_count) == 0)
         goto groups;
     do {
         u32 s0, a3, a1;
@@ -225,7 +226,7 @@ void pp_synth_voices_update(void)
                 vol = (s32)(pp_ld_u8(0x8004F2B8u + v1) * (u32)(vol >> 7));
             a0 = pp_ld_u8(s2 + 0x4A);
             a1 = a0;
-            if (pp_ld_u8(0x8004F2F8u) == 0) {
+            if (LD(g_synth.mono) == 0) {
                 if (a0 == 0xFF) {
                     a3 = 0;
                 } else {
@@ -266,7 +267,7 @@ void pp_synth_voices_update(void)
     next:
         s6++;
         s2 += 0x1A0;
-    } while (s6 < pp_ld_u8(0x8004FA18u));
+    } while (s6 < LD(snd_engine.voice_count));
 groups:
     for (u32 s0 = 0x8004F300u; s0 != 0x8004F800u; s0 += 0x28) {
         u32 v1 = pp_ld_u32(s0 + 0xC);

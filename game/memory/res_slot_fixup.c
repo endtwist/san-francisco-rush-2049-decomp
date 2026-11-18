@@ -19,6 +19,7 @@
  * ROM: 0x80096CA8 (1204 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_res_slot_fixup(s32 slot, s32 first);
@@ -49,16 +50,16 @@ void pp_res_slot_fixup(s32 slot, s32 first)
             }
         if (first != 0 || pp_ld_s8(r + 5 /*ResSlot.f5*/) != 0)
             {
-                if (pp_ld_s16(0x8014A108u) == 1)
+                if (LD(g_num_humans) == 1)
                     {
                         flags = 2;
                     }
                 else
-                    if (pp_ld_s16(0x8014A108u) == 2)
+                    if (LD(g_num_humans) == 2)
                         {
                             flags = 4;
                         }
-                if (pp_ld_s8(0x80152570u) != 0)
+                if (LD(hhigh) != 0)
                     {
                         flags = flags | 16;
                     }
@@ -110,7 +111,7 @@ void pp_res_slot_fixup(s32 slot, s32 first)
                     {
                         for (i = 0; i < pp_ld_s32(objs + 4 /*Tab.count*/); i++)
                             {
-                                for (j = 0; j < pp_ld_s16(pp_ld_u32(0x801161F4u + (u32)slot * 8u + 0 /*Tab.ptr*/) + (u32)i * 88u + 22 /*ObjRec.nsub*/); j++)
+                                for (j = 0; j < pp_ld_s16(LD(model_tabs, slot, ptr) + (u32)i * 88u + 22 /*ObjRec.nsub*/); j++)
                                     {
                                         ({ u32 _t3 = pp_ld_u32(objs + 0 /*Tab.ptr*/) + (u32)i * 88u + 32 /*ObjRec.sub*/ + (u32)j * 16u + 0 /*SubRec.a*/; pp_st_u32(_t3, pp_ld_u32(_t3) + (first != 0 ? src : base) * 1u); });
                                         ({ u32 _t4 = pp_ld_u32(objs + 0 /*Tab.ptr*/) + (u32)i * 88u + 32 /*ObjRec.sub*/ + (u32)j * 16u + 4 /*SubRec.b*/; pp_st_u32(_t4, pp_ld_u32(_t4) + (first != 0 ? src : base) * 1u); });
@@ -122,8 +123,8 @@ void pp_res_slot_fixup(s32 slot, s32 first)
                     {
                         for (i = 0; i < pp_ld_s32(0x801392D4u); i++)
                             {
-                                ({ u32 _t5 = pp_ld_u32(0x801392D0u) + (u32)i * 36u + 28 /*TexRec.w1C*/; pp_st_u32(_t5, pp_ld_u32(_t5) + (first != 0 ? src : base) * 1u); });
-                                ({ u32 _t6 = pp_ld_u32(0x801392D0u) + (u32)i * 36u + 24 /*TexRec.w18*/; pp_st_u32(_t6, pp_ld_u32(_t6) + (first != 0 ? src : base) * 1u); });
+                                ({ u32 _t5 = LD(venue_scene_records) + (u32)i * 36u + 28 /*TexRec.w1C*/; pp_st_u32(_t5, pp_ld_u32(_t5) + (first != 0 ? src : base) * 1u); });
+                                ({ u32 _t6 = LD(venue_scene_records) + (u32)i * 36u + 24 /*TexRec.w18*/; pp_st_u32(_t6, pp_ld_u32(_t6) + (first != 0 ? src : base) * 1u); });
                             }
                     }
                 pp_st_s8(r + 1 /*ResSlot.loaded*/, 1);

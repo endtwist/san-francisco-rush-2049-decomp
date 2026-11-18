@@ -12,6 +12,7 @@
  * ROM: 0x8010C448 (320 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 s32 pp_OverlapTarget(u32 slotp, u32 pos, u32 radiusp, u32 dist);
 
@@ -25,7 +26,7 @@ s32 pp_OverlapTarget(u32 slotp, u32 pos, u32 radiusp, u32 dist)
         s16 slot = pp_ld_s16(slotp);
         f32 radius = pp_ld_f32(radiusp);
         u32 gc;
-        if (pp_ld_s8(0x8014A250u + (u32)slot * 2056u + 2026 /*ModelDat.collidable*/) == 0)
+        if (LD(cars, slot, done_a) == 0)
             {
                 return 0;
             }

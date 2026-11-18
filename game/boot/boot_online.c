@@ -25,6 +25,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "rom_calls.h"
+#include "state.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -66,7 +67,7 @@ static u32 g_s_a1, g_s_online;            /* host copies: "A1" (texture name), "
 static const f32 PI = 3.14159274f, HALF_PI = 1.57079637f;
 
 /* ---- small helpers --------------------------------------------------------- */
-static u32 lang(void) { return (u32)(s32)(s8)(pp_ld_u8(0x80140BDCu) - 1); }
+static u32 lang(void) { return (u32)(s32)(s8)(LD(g_lang) - 1); }
 static u32 g_pool = H_STR;
 static u32 hstr(const char *s)            /* a host string on the mirror (per-frame pool) */
 {
@@ -85,7 +86,7 @@ static u32 hfix(u32 *at, const char *s)    /* a fixed host string */
     return a;
 }
 /* string i of the game's text table *(0x8017A4F0) (the table the menus label rows from) */
-static u32 gstr(u32 i) { return pp_ld_u32(pp_ld_u32(0x8017A4F0u) + i * 4u); }
+static u32 gstr(u32 i) { return pp_ld_u32(LD(menu_assets.strings) + i * 4u); }
 static void gcopy(char *out, size_t n, u32 a)
 {
     size_t i = 0;
@@ -151,7 +152,7 @@ static void obj_new(int i, u32 model)
     u32 fl = model <= M_S2 ? 0x42000u : 0u;
     s32 h = scene_node_create(s, r + 0xC, 0xFFFFFFFFu, fl);
     pp_st_s32(r + 4, h);
-    pp_st_u32(0x8012E700u + (u32)(s32)(s16)h * 68u + 60u, 0xFFFFFFFFu);
+    ST(models, (s16)h, v3C, 0xFFFFFFFFu);
     pp_st_u32(r + 0x3C, 0xFFFFFFFFu);
 }
 static void obj_show(int i, int on)
@@ -365,7 +366,7 @@ static void go(int sc)
 /* ---- per-frame pill update (the OPTIONS screen's 0x800DA2C0 behaviour) ----------- */
 static f32 follow(u32 spd, f32 cur, f32 tgt, f32 lo, f32 hi, int *moving)
 {
-    f32 dt = pp_ld_f32(0x8002EB94u);
+    f32 dt = LD(tick_dt);
     f32 s = pp_ld_f32(spd);
     f32 want = fabsf(tgt - cur) * 60.0f / 10.0f;
     if (s < want) { s = want; if (s > hi) s = hi; if (s < lo) s = lo; }
@@ -377,7 +378,7 @@ static f32 follow(u32 spd, f32 cur, f32 tgt, f32 lo, f32 hi, int *moving)
 static void ease_flip(int i, int lit)
 {
     u32 r = REC(i);
-    f32 a = pp_ld_f32(r + 8), dt = pp_ld_f32(0x8002EB94u), rate = 4.0f * PI;
+    f32 a = pp_ld_f32(r + 8), dt = LD(tick_dt), rate = 4.0f * PI;
     if (lit) { if (a < PI) a += rate * dt; if (a > PI || g_snap) a = PI; }
     else { if (a > 0.0f) a -= rate * dt; if (a < 0.0f || g_snap) a = 0.0f; }
     pp_st_f32(r + 8, a);
@@ -404,7 +405,7 @@ static u32 g_rowa[MAXROWS];
 static void update_pills(void)
 {
     int sel = g_sel[g_sc];
-    f32 dt = pp_ld_f32(0x8002EB94u);
+    f32 dt = LD(tick_dt);
     /* cursor spin (OPTIONS record 28: += 2 pi dt, rotZ, rotX pi / 2, scale 0.4) */
     {
         u32 r = REC(R_CURSOR);
@@ -532,7 +533,7 @@ static void enter_lobby(int room, int from)
 
 static void input(void)
 {
-    u32 b = pp_ld_u32(0x8015694Cu), rp = pp_ld_u32(0x80149784u) | (b & (B_UP | B_DOWN | B_LEFT | B_RIGHT));
+    u32 b = LD(g_any_edge), rp = LD(g_any_repeat) | (b & (B_UP | B_DOWN | B_LEFT | B_RIGHT));
     int sel = g_sel[g_sc];
     if (g_sc == SC_BROWSE) {
         int list[NROOMS], n = browse_list(list);
@@ -606,7 +607,7 @@ static void input(void)
 /* the online screens' per-frame handler (state 0x10000000) */
 static void online_frame(void)
 {
-    if (pp_ld_u32(0x801174BCu) != 1) pp_st_u32(0x801174BCu, 1);
+    if (LD(g_gstate_latch) != 1) ST(g_gstate_latch, 1);
     if (g_built != g_sc) screen_build();
     input();
     if (g_built != g_sc) {                     /* left the online screens, or changed screen */
@@ -614,7 +615,7 @@ static void online_frame(void)
         screen_build();
     }
     build_rows();
-    if (g_sc == SC_LOBBY && g_ready && (g_count += pp_ld_f32(0x8002EB94u)) >= 3.0f) { g_ready = 0; g_count = 0; g_sel[SC_RESULTS] = 0; go(SC_RESULTS); screen_build(); }
+    if (g_sc == SC_LOBBY && g_ready && (g_count += LD(tick_dt)) >= 3.0f) { g_ready = 0; g_count = 0; g_sel[SC_RESULTS] = 0; go(SC_RESULTS); screen_build(); }
     update_fixed();
     update_pills();
     g_snap = 0;
@@ -640,8 +641,8 @@ static void draw_rows(void)
         if (ang > 0.698f && ang < 2.444f) continue;            /* mid-flip: no text (0x8010A8D0) */
         fade((f32)g_rowa[i]);
         depth(32384.0f);
-        pp_st_u32(0x80118E28u, pp_ld_u32(0x801146BCu));
-        pp_st_u32(0x80118E2Cu, pp_ld_u32(0x801146C0u));
+        ST(g_text.shadow_color_a, LD(g_text.menu_shadow_a));
+        ST(g_text.shadow_color_b, LD(g_text.menu_shadow_b));
         colour(ang < HALF_PI ? 1 : 0x16);
         s32 x, y;
         proj(r + 0x30, &x, &y);
@@ -785,7 +786,7 @@ static void draw_results(void)
     char b[48], t[24];
     static const int order[16] = { 2, 0, 1, 5, 3, 7, 4, 6, 8, 9, 10, 11, 12, 13, 14, 15 };
     const s32 ty = 40, rh = 10;
-    u32 place = pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x58), time = pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x340);
+    u32 place = pp_ld_u32(LD(g_lang_strs) + 0x58), time = pp_ld_u32(LD(g_lang_strs) + 0x340);
     for (int c = 0; c < 2; c++) {
         s32 x = c == 0 ? 6 : 162;
         cell(x, ty, 152, rh - 1, 0, 0, 0x60, 0xC0);
@@ -834,16 +835,16 @@ static s32 online_draw(u32 elem)
     (void)elem;
     g_pool = H_STR;
     depth(0.0f);
-    pp_st_u32(0x80118E24u, 1);
-    pp_st_u32(0x80118E20u, 0);
+    ST(justify_v, 1);
+    ST(g_justify, 0);
     draw_title();
     if (g_sc == SC_BROWSE) draw_browse();
     else if (g_sc == SC_LOBBY) draw_lobby();
     else if (g_sc == SC_RESULTS) draw_results();
     draw_rows();
     if (g_sc == SC_ONLINE) draw_hint();
-    pp_st_u32(0x80118E24u, 3);
-    pp_st_u32(0x80118E20u, 0);
+    ST(justify_v, 3);
+    ST(g_justify, 0);
     fade(-1.0f);
     shadow_default();
     depth(-1.0f);
@@ -856,7 +857,7 @@ static void main_menu_row5(void)
 {
     /* row 5 enabled (as if the image's table byte were 1) and labelled ONLINE */
     pp_st_u8(0x803B65E4u + 5u, 1);
-    u32 def = pp_ld_u32(0x8017A4ECu), tab = pp_ld_u32(0x8017A4F0u);
+    u32 def = LD(menu_assets.header), tab = LD(menu_assets.strings);
     pp_st_u32(tab + pp_ld_u16(def + 0x28) * 4u + 5u * 4u, g_s_online);
 }
 static int g_init;
@@ -871,7 +872,7 @@ static void host_init(void)                 /* the host page, once the machine i
 static PPRet t_dispatch(const PPArg *a)
 {
     if (!g_init) host_init();
-    u32 s = pp_ld_u32(0x801174B4u);
+    u32 s = LD(g_gstate);
     if (s & 0x10000000u) {                     /* the online screens (NEW) */
         PP_FRAME_ROM(fp, 0x18); (void)fp;
         online_frame();
@@ -884,8 +885,8 @@ static PPRet t_dispatch(const PPArg *a)
     PPRet r = g_disp->fn(a);
     /* A on row 5: the ROM's case 0x803909B8 is empty, the menu tore itself down
      * (0x803B65DC = 0) and stays in state 0x10: go to the online screens */
-    if (menu && pp_ld_u8(0x803B65DCu) == 0 && pp_ld_u32(0x803B6A68u) == 5u &&
-        pp_ld_u32(0x801174B4u) == 0x10u && pp_ld_u32(0x801174B8u) == 0x10u) {
+    if (menu && LD(menu_ready) == 0 && LD(menu_sel) == 5u &&
+        LD(g_gstate) == 0x10u && pp_ld_u32(0x801174B8u) == 0x10u) {
         g_sc = SC_ONLINE; g_built = -1; g_sel[SC_ONLINE] = 0;
         set_next_game_state(0x10000000u);
     }

@@ -10,6 +10,7 @@
  * ROM: 0x80019AD4 (272 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 u32 pp_synth_portamento_apply(u32 state, u32 target);
 
@@ -28,11 +29,11 @@ u32 pp_synth_portamento_apply(u32 state, u32 target)
                 if (duration > 0)
                     {
                         previous = pp_ld_u32(state + 148 /*RampState.current94*/);
-                        ({ u32 _t1 = state + 148 /*RampState.current94*/; pp_st_u32(_t1, pp_ld_u32(_t1) + (u32)pp_div_s32((s32)(pp_ld_u32(0x8004BE90u) * (u32)((s32)(target - pp_ld_u32(state + 148 /*RampState.current94*/)) >> 8)), duration)); });
+                        ({ u32 _t1 = state + 148 /*RampState.current94*/; pp_st_u32(_t1, pp_ld_u32(_t1) + (u32)pp_div_s32((s32)(LD(ticks_04BE90) * (u32)((s32)(target - pp_ld_u32(state + 148 /*RampState.current94*/)) >> 8)), duration)); });
                         if ((previous < target && pp_ld_u32(state + 148 /*RampState.current94*/) < target) || (previous > target && pp_ld_u32(state + 148 /*RampState.current94*/) > target))
                             {
                                 target = pp_ld_u32(state + 148 /*RampState.current94*/);
-                                pp_st_u32(state + 140 /*RampState.start8C*/, start + pp_ld_u32(0x8004BE90u));
+                                pp_st_u32(state + 140 /*RampState.start8C*/, start + LD(ticks_04BE90));
                             }
                         else
                             {

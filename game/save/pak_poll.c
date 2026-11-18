@@ -24,6 +24,7 @@
  * ROM: 0x800A377C (3200 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_pak_poll(s32 arg0, s32 arg1);
@@ -78,7 +79,7 @@ void pp_pak_poll(s32 arg0, s32 arg1)
         u32 var_s1_2;
         pp_st_s8(_fp + 0 + 6 * 1u, 0);
         pp_st_s8(_fp + 0 + 5 * 1u, 0);
-        if (pp_ld_s8(0x8011EAE0u) == 0)
+        if (LD(st_pak.active) == 0)
             {
                 goto block_118;
             }
@@ -94,11 +95,11 @@ loop_2:
         var_s8 = 0;
 loop_4:
         temp_a3 = var_s8 * 16;
-        if (pp_ld_s8(0x8011EAE8u) < 0)
+        if (LD(st_pak.error_port) < 0)
             {
                 goto block_6;
             }
-        if (var_s8 != pp_ld_s8(0x8011EAE8u))
+        if (var_s8 != LD(st_pak.error_port))
             {
                 goto block_116;
             }
@@ -236,18 +237,18 @@ block_34:
 block_36:
         rom_osSendMesg(0x801497D0u, 0, 0);
 loop_37:
-        pp_st_s8(0x8011EAE8u, var_s8);
-        (s32)pp_call_i(pp_ld_u32(0x80144008u), "iiiiiii", "indirect", 7, pp_ai((u32)var_s8), pp_ai(10), pp_ai(0), pp_ai(0), pp_ai(_fp + 0 + 5 * 1u), pp_ai(_fp + 0 + 6 * 1u), pp_ai(0x8008A6A4u));
-        pp_st_s8(0x8011EAE8u, -1);
+        ST(st_pak.error_port, var_s8);
+        (s32)pp_call_i(LD(st_pak.error_callback), "iiiiiii", "indirect", 7, pp_ai((u32)var_s8), pp_ai(10), pp_ai(0), pp_ai(0), pp_ai(_fp + 0 + 5 * 1u), pp_ai(_fp + 0 + 6 * 1u), pp_ai(0x8008A6A4u));
+        ST(st_pak.error_port, -1);
         if (pp_ld_s8(var_s4 + 1 * 1u) != 0)
             {
                 goto block_41;
             }
-        if (pp_ld_s8(0x8011194Cu) != 0)
+        if (LD(siq_created) != 0)
             {
                 goto block_40;
             }
-        pp_st_s8(0x8011194Cu, 1);
+        ST(siq_created, 1);
         rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
         rom_osSendMesg(0x801497D0u, 0, 0);
 block_40:
@@ -259,11 +260,11 @@ block_41:
             {
                 goto block_48;
             }
-        if (pp_ld_s8(0x8011194Cu) != 0)
+        if (LD(siq_created) != 0)
             {
                 goto block_44;
             }
-        pp_st_s8(0x8011194Cu, 1);
+        ST(siq_created, 1);
         rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
         rom_osSendMesg(0x801497D0u, 0, 0);
 block_44:
@@ -280,24 +281,24 @@ block_44:
             {
                 goto block_47;
             }
-        pp_st_s8(0x8011EAE8u, var_s8);
-        (s32)pp_call_i(pp_ld_u32(0x80144008u), "iiiiiii", "indirect", 7, pp_ai((u32)var_s8), pp_ai(12), pp_ai(0), pp_ai(0), pp_ai(_fp + 0 + 5 * 1u), pp_ai(_fp + 0 + 6 * 1u), pp_ai(0));
-        pp_st_s8(0x8011EAE8u, -1);
+        ST(st_pak.error_port, var_s8);
+        (s32)pp_call_i(LD(st_pak.error_callback), "iiiiiii", "indirect", 7, pp_ai((u32)var_s8), pp_ai(12), pp_ai(0), pp_ai(0), pp_ai(_fp + 0 + 5 * 1u), pp_ai(_fp + 0 + 6 * 1u), pp_ai(0));
+        ST(st_pak.error_port, -1);
         goto loop_37;
 block_47:
-        pp_st_s8(0x8011EAE8u, var_s8);
-        (s32)pp_call_i(pp_ld_u32(0x80144008u), "iiiiiii", "indirect", 7, pp_ai((u32)var_s8), pp_ai(13), pp_ai(0), pp_ai(0), pp_ai(_fp + 0 + 5 * 1u), pp_ai(_fp + 0 + 6 * 1u), pp_ai(0));
+        ST(st_pak.error_port, var_s8);
+        (s32)pp_call_i(LD(st_pak.error_callback), "iiiiiii", "indirect", 7, pp_ai((u32)var_s8), pp_ai(13), pp_ai(0), pp_ai(0), pp_ai(_fp + 0 + 5 * 1u), pp_ai(_fp + 0 + 6 * 1u), pp_ai(0));
         goto block_53;
 block_48:
         if (pp_ld_s8(_fp + 0 + 5 * 1u) == 0)
             {
                 goto block_52;
             }
-        if (pp_ld_s8(0x8011194Cu) != 0)
+        if (LD(siq_created) != 0)
             {
                 goto block_51;
             }
-        pp_st_s8(0x8011194Cu, 1);
+        ST(siq_created, 1);
         rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
         rom_osSendMesg(0x801497D0u, 0, 0);
 block_51:
@@ -307,15 +308,15 @@ block_51:
         pp_st_s8(sp7C + 0 * 1u, 0);
         goto block_116;
 block_52:
-        pp_st_s8(0x8011EAE8u, var_s8);
-        (s32)pp_call_i(pp_ld_u32(0x80144008u), "iiiiiii", "indirect", 7, pp_ai((u32)var_s8), pp_ai(11), pp_ai(0), pp_ai(0), pp_ai(_fp + 0 + 5 * 1u), pp_ai(_fp + 0 + 6 * 1u), pp_ai(0));
+        ST(st_pak.error_port, var_s8);
+        (s32)pp_call_i(LD(st_pak.error_callback), "iiiiiii", "indirect", 7, pp_ai((u32)var_s8), pp_ai(11), pp_ai(0), pp_ai(0), pp_ai(_fp + 0 + 5 * 1u), pp_ai(_fp + 0 + 6 * 1u), pp_ai(0));
 block_53:
-        pp_st_s8(0x8011EAE8u, -1);
-        if (pp_ld_s8(0x8011194Cu) != 0)
+        ST(st_pak.error_port, -1);
+        if (LD(siq_created) != 0)
             {
                 goto block_55;
             }
-        pp_st_s8(0x8011194Cu, 1);
+        ST(siq_created, 1);
         rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
         rom_osSendMesg(0x801497D0u, 0, 0);
 block_55:
@@ -514,22 +515,22 @@ block_96:
                 goto block_100;
             }
         pp_st_s8(sp7C + 0 * 1u, 0);
-        if (pp_ld_s8(0x8011194Cu) != 0)
+        if (LD(siq_created) != 0)
             {
                 goto block_99;
             }
-        pp_st_s8(0x8011194Cu, 1);
+        ST(siq_created, 1);
         rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
         rom_osSendMesg(0x801497D0u, 0, 0);
 block_99:
         rom_osRecvMesg(0x801497D0u, _fp + 0x80, 1);
         goto block_116;
 block_100:
-        if (pp_ld_s8(0x8011194Cu) != 0)
+        if (LD(siq_created) != 0)
             {
                 goto block_102;
             }
-        pp_st_s8(0x8011194Cu, 1);
+        ST(siq_created, 1);
         rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
         rom_osSendMesg(0x801497D0u, 0, 0);
 block_102:
@@ -631,10 +632,10 @@ block_116:
                 goto loop_4;
             }
         rom_osSendMesg(0x801497D0u, 0, 0);
-        pp_st_s8(0x80144030u, pp_ld_s8(_fp + 0 + 0 * 1u));
-        pp_st_s8(0x80144334u, pp_ld_s8(_fp + 0 + 1 * 1u));
-        pp_st_s8(0x80144638u, pp_ld_s8(_fp + 0 + 2 * 1u));
-        pp_st_s8(0x8014493Cu, pp_ld_s8(_fp + 0 + 3 * 1u));
+        ST(paks, 0, has_pak, pp_ld_s8(_fp + 0 + 0 * 1u));
+        ST(paks, 1, has_pak, pp_ld_s8(_fp + 0 + 1 * 1u));
+        ST(paks, 2, has_pak, pp_ld_s8(_fp + 0 + 2 * 1u));
+        ST(paks, 3, has_pak, pp_ld_s8(_fp + 0 + 3 * 1u));
 block_118:
         return;
     }

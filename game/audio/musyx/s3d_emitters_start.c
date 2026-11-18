@@ -16,6 +16,7 @@
  * ROM: 0x8001DC08 (472 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_s3d_emitters_start(void);
@@ -31,7 +32,7 @@ void pp_s3d_emitters_start(void)
         f32 upper;
         f32 lower;
         i = 0;
-        if (pp_ld_u8(0x8004FF20u) > 0)
+        if (LD(s3d.group_count) > 0)
             {
                 lower = pp_ld_f32(0x8002D908u);
                 upper = pp_ld_f32(0x8002D904u);
@@ -77,7 +78,7 @@ void pp_s3d_emitters_start(void)
                         i++;
                         ({ u32 _o = group; group += 12u; _o; });
                     }
-                while (i < pp_ld_u8(0x8004FF20u));
+                while (i < LD(s3d.group_count));
             }
     }
 }

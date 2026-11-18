@@ -20,6 +20,7 @@
  * ROM: 0x800B4738  profile_track_option_set
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static u32 pp_pak_block_checksum(u32 data, u32 size);
@@ -264,7 +265,7 @@ void pp_profile_option_set(u32 handle, u8 selector, s8 value)
                 pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), data + 28 * 1u, 25);
                 return;
             }
-        mode = pp_ld_s8(0x8014978Cu);
+        mode = LD(g_track_index);
         if (mode >= 0 && mode < 6)
             {
                 pp_profile_track_option_set(handle, selector, value);

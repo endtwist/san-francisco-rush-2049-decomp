@@ -13,6 +13,7 @@
  * ROM: 0x800AAE68 (804 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_heap_free_locked(u32 address);
@@ -81,10 +82,10 @@ u32 pp_deflate_mem(u32 next_in, u32 avail_in, u32 next_out, u32 avail_out, s32 l
         pp_st_u32(s + 5768 /*internal_state.d_buf*/, overlay + pp_div_u32(pp_ld_u32(s + 5760 /*internal_state.lit_bufsize*/), 2u) * 2u);
         pp_st_u32(s + 5756 /*internal_state.l_buf*/, pp_ld_u32(s + 4 /*internal_state.pending_buf*/) + (1 + 2u) * pp_ld_u32(s + 5760 /*internal_state.lit_bufsize*/) * 1u);
         pp_st_s32(s + 108 /*internal_state.level*/, level);
-        pp_st_u32(s + 112 /*internal_state.good_match*/, pp_ld_u16(0x8011E838u + (u32)level * 8u + 0 /*config_s.good_length*/));
-        pp_st_u32(s + 104 /*internal_state.max_lazy_match*/, pp_ld_u16(0x8011E838u + (u32)level * 8u + 2 /*config_s.max_lazy*/));
-        pp_st_s32(s + 116 /*internal_state.nice_match*/, pp_ld_u16(0x8011E838u + (u32)level * 8u + 4 /*config_s.nice_length*/));
-        pp_st_u32(s + 100 /*internal_state.max_chain_length*/, pp_ld_u16(0x8011E838u + (u32)level * 8u + 6 /*config_s.max_chain*/));
+        pp_st_u32(s + 112 /*internal_state.good_match*/, LD(arr_8011E838, level, good_length));
+        pp_st_u32(s + 104 /*internal_state.max_lazy_match*/, LD(arr_8011E838, level, max_lazy));
+        pp_st_s32(s + 116 /*internal_state.nice_match*/, LD(arr_8011E838, level, nice_length));
+        pp_st_u32(s + 100 /*internal_state.max_chain_length*/, LD(arr_8011E838, level, max_chain));
         s = pp_ld_u32(_fp + 0 + 24 /*z_stream_s.state*/);
         pp_st_s32(s + 12 /*internal_state.pending*/, 0);
         pp_st_u32(s + 8 /*internal_state.pending_out*/, pp_ld_u32(s + 4 /*internal_state.pending_buf*/));

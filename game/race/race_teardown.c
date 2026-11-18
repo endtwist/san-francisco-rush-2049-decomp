@@ -7,6 +7,7 @@
  * ROM: 0x800D5A04 (428 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_race_teardown(void);
@@ -24,11 +25,11 @@ void pp_race_teardown(void)
                 RemoveBlit(pp_ld_u32(0x801541A4u));
                 pp_st_u32(0x801541A4u, 0);
             }
-        for (i = 0; i < pp_ld_s8(0x80152744u); i++)
+        for (i = 0; i < LD(g_num_cars); i++)
             car_sound_reset(pp_ld_s16(0x8014A250u + (u32)i * 2056u + 1990 /*Vehicle2056.resource*/));
         players_frame_update();
         snd_listeners_free();
-        while ((node = pp_ld_u32(0x801391F0u)) != 0)
+        while ((node = LD(freelist)) != 0)
             effect_node_free(node, 1);
         poly_pool_reset();
         rom_osRecvMesg(0x80142728u, 0, 1);
@@ -36,15 +37,15 @@ void pp_race_teardown(void)
         pp_st_u8(message + 2 /*MessageNode.operation*/, 7);
         rom_osSendMesg(0x80142728u, 0, 0);
         rom_osSendMesg(0x801427A8u, message, 0);
-        if (pp_ld_s8(0x80114650u))
-            pp_st_s32(0x801174B8u, 262144);
+        if (LD(g_no_hud))
+            ST(g_gstate_next, 262144);
         else
             {
                 ghost_race_setup();
                 track_data_release((s32)pp_ld_s8(0x8014978Cu));
-                pp_st_s16(0x80151AD0u, 1);
+                ST(g_nplayers, 1);
                 split_views_setup_2p_narrow(1);
-                pp_st_s32(0x801174B8u, 4);
+                ST(g_gstate_next, 4);
                 playgame_state_change();
                 pp_call_v(0x8038F454u, "", "fe_after_title_screen", 0);
             }

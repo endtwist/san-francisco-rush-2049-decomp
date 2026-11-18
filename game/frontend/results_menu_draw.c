@@ -7,13 +7,14 @@
  * ROM: 0x8010221C (548 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_results_menu_draw(void)
 {
     text_depth_set(0.0f);
-    pp_st_u32(0x80118E24u, 3);
-    pp_st_u32(0x80118E20u, 1);
+    ST(justify_v, 3);
+    ST(g_justify, 1);
     rom_osRecvMesg(0x801461D0u, 0, 1);
     text_font_set(13);
     rom_osSendMesg(0x801461D0u, 0, 0);
@@ -28,18 +29,18 @@ void pp_results_menu_draw(void)
     for (s32 i = 0; i != 7; i++) {
         if (results_menu_row_enabled(i) == 0)
             continue;
-        u32 str = pp_ld_u32(pp_ld_u32(0x8017A4F0u) + pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x5A) * 4u + (u32)i * 4u);
+        u32 str = pp_ld_u32(LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x5A) * 4u + (u32)i * 4u);
         if (i == 0) {
-            s32 m = pp_ld_s32(0x8014A110u);
+            s32 m = LD(g_game_mode);
             if (m != 4 && m != 6)
-                str = pp_ld_u32(pp_ld_u32(0x8017A4E4u));
+                str = pp_ld_u32(LD(g_lang_strs));
         }
         text_color_set(i == pp_ld_s32(0x801391E0u) ? 0x16 : 1);
         text_draw((s32)(s16)x, (s32)(s16)y, str);
         y = (s16)(y + text_line_height());
     }
-    pp_st_u32(0x80118E24u, 3);
-    pp_st_u32(0x80118E20u, 0);
+    ST(justify_v, 3);
+    ST(g_justify, 0);
     text_depth_set(-1.0f);
     switch (pp_ld_u32(0x8014A110u)) {
     case 0: case 2: case 3: case 5:

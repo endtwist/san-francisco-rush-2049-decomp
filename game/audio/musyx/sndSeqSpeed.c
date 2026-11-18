@@ -9,6 +9,7 @@
  * ROM: 0x80018FA4 (72 bytes)  sndSeqSpeed
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static u32 pp_seqGetPrivateId(u32 identifier);
@@ -21,7 +22,7 @@ static u32 pp_seqGetPrivateId(u32 identifier)
         s32 i;
         for (i = 0; i < 8; ++i)
             {
-                if (pp_ld_u8(0x80043EB8u + (u32)i * 4088u + 4033 /*SequenceContext.inactiveFC1*/) == 0 && pp_ld_u32(0x80043EB8u + (u32)i * 4088u + 0 /*SequenceContext.identifier*/) == (identifier & 2147483647u))
+                if (LD(arr_80043EB8, i, inactiveFC1) == 0 && LD(arr_80043EB8, i, identifier) == (identifier & 2147483647u))
                     {
                         return (identifier & 2147483648u) | (u32)i;
                     }
@@ -39,12 +40,12 @@ static void pp_seqSpeed(u32 identifier, u16 value)
             {
                 if ((index & 2147483648u) == 0)
                     {
-                        pp_st_u16(0x80043EB8u + index * 4088u + 4034 /*SequenceContext.valueFC2*/, value);
+                        ST(arr_80043EB8, index, speed, value);
                     }
                 else
                     {
                         index = index & 2147483647u;
-                        pp_st_u16(0x80043EB8u + index * 4088u + 4076 /*SequenceContext.valueFEC*/, value);
+                        ST(arr_80043EB8, index, valueFEC, value);
                         pp_st_u8(0x80043EB8u + index * 4088u + 4078 /*SequenceContext.flagsFEE*/, (u8)(pp_ld_u8(0x80043EB8u + index * 4088u + 4078 /*SequenceContext.flagsFEE*/) | 32));
                     }
             }
@@ -54,7 +55,7 @@ static void pp_seqSpeed(u32 identifier, u16 value)
 void pp_sndSeqSpeed(u32 identifier, u16 value)
 {
     {
-        if (pp_ld_u8(0x8002C630u))
+        if (LD(snd_engine.initialized))
             {
                 hwDisableIrq();
                 pp_seqSpeed(identifier, value);

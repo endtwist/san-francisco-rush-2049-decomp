@@ -7,6 +7,7 @@
  * ROM: 0x80094E00 (136 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_blit_slot_crop_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
@@ -15,11 +16,11 @@ void pp_blit_slot_crop_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
     {
         if (arg1 < 0)
             {
-                pp_st_s16(0x80140BF0u + (u32)arg0 * 32u + 24 /*PadConfig_s.unk18*/, 0);
+                ST(input_buffer, arg0, t0, 0);
             }
         else
             {
-                pp_st_s16(0x80140BF0u + (u32)arg0 * 32u + 24 /*PadConfig_s.unk18*/, (s16)arg1);
+                ST(input_buffer, arg0, t0, (s16)arg1);
             }
         if (arg3 < 0)
             {
@@ -31,15 +32,15 @@ void pp_blit_slot_crop_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
             }
         if (arg2 < 0)
             {
-                pp_st_s16(0x80140BF0u + (u32)arg0 * 32u + 28 /*PadConfig_s.unk1C*/, (s16)(pp_ld_s16(0x80140BF0u + (u32)arg0 * 32u + 18 /*PadConfig_s.unk12*/) - 1));
+                ST(input_buffer, arg0, t1, (s16)(LD(input_buffer, arg0, h) - 1));
             }
         else
             {
-                pp_st_s16(0x80140BF0u + (u32)arg0 * 32u + 28 /*PadConfig_s.unk1C*/, (s16)arg2);
+                ST(input_buffer, arg0, t1, (s16)arg2);
             }
         if (arg4 < 0)
             {
-                pp_st_s16(0x80140BF0u + (u32)arg0 * 32u + 30 /*PadConfig_s.unk1E*/, (s16)(pp_ld_s16(0x80140BF0u + (u32)arg0 * 32u + 16 /*PadConfig_s.unk10*/) - 1));
+                pp_st_s16(0x80140BF0u + (u32)arg0 * 32u + 30 /*PadConfig_s.unk1E*/, (s16)(LD(input_buffer, arg0, w) - 1));
                 return;
             }
         pp_st_s16(0x80140BF0u + (u32)arg0 * 32u + 30 /*PadConfig_s.unk1E*/, (s16)arg4);

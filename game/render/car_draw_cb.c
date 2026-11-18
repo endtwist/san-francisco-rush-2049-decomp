@@ -18,6 +18,7 @@
  * ROM: 0x80093B20 (3280 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_car_draw_cb(u32 ent, s16 alive);
@@ -74,7 +75,7 @@ void pp_car_draw_cb(u32 ent, s16 alive)
             {
                 car_exhaust_flames_update(car, hidden);
             }
-        pal = pp_ld_u32(0x8011AF90u + (u32)pp_ld_s8(0x8014978Cu) * 4u);
+        pal = pp_ld_u32(0x8011AF90u + (u32)LD(g_track_index) * 4u);
         p0 = pal + (u32)(((pp_ld_u16(c + 836 * 1u) & 63488) >> 11) * 4) * 1u;
         p3 = pal + (u32)(((pp_ld_u16(c + 842 * 1u) & 63488) >> 11) * 4) * 1u;
         p1 = pal + (u32)(((pp_ld_u16(c + 838 * 1u) & 63488) >> 11) * 4) * 1u;
@@ -88,12 +89,12 @@ void pp_car_draw_cb(u32 ent, s16 alive)
                 f2 = (f0 - 2.0e1f) * pp_ld_f32(0x80123A60u);
                 if (1.0f < f2)
                     {
-                        pp_st_u32(_fp + 8, pp_ld_u32(pal + (u32)(pp_ld_s32(0x8011B468u + (u32)pp_ld_s8(0x8014978Cu) * 4u) * 4) * 1u));
+                        pp_st_u32(_fp + 8, pp_ld_u32(pal + (u32)(pp_ld_s32(0x8011B468u + (u32)LD(g_track_index) * 4u) * 4) * 1u));
                         goto have_col;
                     }
                 if (0.0f < f2)
                     {
-                        pp_st_u32(_fp + 12, pp_ld_u32(pal + (u32)(pp_ld_s32(0x8011B468u + (u32)pp_ld_s8(0x8014978Cu) * 4u) * 4) * 1u));
+                        pp_st_u32(_fp + 12, pp_ld_u32(pal + (u32)(pp_ld_s32(0x8011B468u + (u32)LD(g_track_index) * 4u) * 4) * 1u));
                         g = 1.0f - f2;
                         pp_st_u8(_fp + 16 + 0 * 1u, (u8)pp_f2i_u32((f32)pp_ld_u8(_fp + 16 + 0 * 1u) * g + (f32)pp_ld_u8(_fp + 12 + 0 * 1u) * f2));
                         pp_st_u8(_fp + 16 + 1 * 1u, (u8)pp_f2i_u32((f32)pp_ld_u8(_fp + 16 + 1 * 1u) * g + (f32)pp_ld_u8(_fp + 12 + 1 * 1u) * f2));
@@ -105,8 +106,8 @@ void pp_car_draw_cb(u32 ent, s16 alive)
 have_col:
         pp_st_u32(c + 848 * 1u, pp_ld_u32(c + 844 * 1u));
         pp_st_u32(c + 844 * 1u, pp_ld_u32(_fp + 8));
-        pp_st_u32(_fp + 0, pp_ld_u32(0x8011ADC0u + (u32)(pp_ld_s8(0x8014978Cu) * 2) * 4u));
-        pp_st_u32(_fp + 4, pp_ld_u32(0x8011ADC0u + (u32)(pp_ld_s8(0x8014978Cu) * 2 + 1) * 4u));
+        pp_st_u32(_fp + 0, pp_ld_u32(0x8011ADC0u + (u32)(LD(g_track_index) * 2) * 4u));
+        pp_st_u32(_fp + 4, pp_ld_u32(0x8011ADC0u + (u32)(LD(g_track_index) * 2 + 1) * 4u));
         if (pp_ld_s8(c + 858 * 1u) != 0)
             {
                 if (pp_ld_u32(c + 864 * 1u) < 32)
@@ -131,12 +132,12 @@ have_col:
             }
         pp_st_u8(_fp + 0 + 3 * 1u, (u8)pp_ld_u32(c + 864 * 1u));
         pp_st_u8(_fp + 4 + 3 * 1u, (u8)pp_ld_u32(c + 864 * 1u));
-        if (pp_ld_s32(0x8014A110u) == 2 && car > 0)
+        if (LD(g_game_mode) == 2 && car > 0)
             {
                 pp_st_u8(_fp + 8 + 3 * 1u, 128);
             }
         else
-            if (pp_ld_s32(0x8014A110u) == 6 && (pp_ld_u32(c + 908 * 1u) & 1))
+            if (LD(g_game_mode) == 6 && (pp_ld_u32(c + 908 * 1u) & 1))
                 {
                     pp_st_u8(_fp + 8 + 3 * 1u, pp_ld_u8(c + 929 * 1u));
                     pp_st_u8(_fp + 0 + 3 * 1u, pp_ld_u8(c + 929 * 1u));
@@ -163,14 +164,14 @@ have_col:
                 visual_part_show_set(ent, 1, (s32)pp_ld_s8(c + 860 * 1u));
                 return;
             }
-        v1 = (s32)(pp_ld_u32(0x801174B4u) & 256);
-        if (v1 != 0 && pp_ld_s8(0x8013FECDu) != 0 && pp_ld_s8(c + 863 * 1u) == 0)
+        v1 = (s32)(LD(g_gstate) & 256);
+        if (v1 != 0 && LD(g_cheats.car_mines) != 0 && pp_ld_s8(c + 863 * 1u) == 0)
             {
                 pp_st_u16(0x80142998u, (u16)res_record_find_by_name(0x801234A4u, 0, (s32)(s8)(pp_ld_u8(0x80140BDCu) - 1), 0));
                 pp_st_u8(c + 863 * 1u, 1);
-                v1 = (s32)(pp_ld_u32(0x801174B4u) & 256);
+                v1 = (s32)(LD(g_gstate) & 256);
             }
-        if (v1 != 0 && pp_ld_s8(0x8013FECDu) == 0 && pp_ld_s8(c + 863 * 1u) != 0)
+        if (v1 != 0 && LD(g_cheats.car_mines) == 0 && pp_ld_s8(c + 863 * 1u) != 0)
             {
                 pp_st_u8(c + 863 * 1u, 0);
             }
@@ -185,7 +186,7 @@ have_col:
                 visual_part_show_set(ent, pp_ld_s8(c + 861 * 1u) >= 2, (s32)pp_ld_s8(c + 860 * 1u));
                 return;
             }
-        if (pp_ld_u32(0x801174B4u) & 256)
+        if (LD(g_gstate) & 256)
             {
                 return;
             }
@@ -206,12 +207,12 @@ have_col:
                     }
             }
         else
-            if ((pp_ld_s32(0x8014A110u) == 6 || pp_ld_s32(0x8014A110u) == 4) && pp_ld_s16(0x80151AD0u) >= 3)
+            if ((LD(g_game_mode) == 6 || LD(g_game_mode) == 4) && LD(g_nplayers) >= 3)
                 {
                     scene_node_hide(m14, 1, 15);
                 }
             else
-                if ((pp_ld_u32(0x801174B4u) & 8126464) && pp_ld_s8(0x8013F1D8u) != 0)
+                if ((LD(g_gstate) & 8126464) && pp_ld_s8(0x8013F1D8u) != 0)
                     {
                         scene_node_hide(m14, 1, 15);
                     }
@@ -233,7 +234,7 @@ have_col:
                 pp_st_u16(0x8012E700u + (u32)(pp_ld_s16(ent + 6 * 1u) * 68) * 1u + 20 * 1u, t);
             }
         slotp = 0x8012E700u + (u32)(pp_ld_s16(ent + 6 * 1u) * 68) * 1u;
-        if (pp_ld_s32(0x8014A110u) == 6 && pp_ld_s16(st + 1732 * 1u) >= 0)
+        if (LD(g_game_mode) == 6 && pp_ld_s16(st + 1732 * 1u) >= 0)
             {
                 ({ u32 _t1 = 0x8012E700u + (u32)(pp_ld_s16(ent + 6 * 1u) * 68) * 1u; pp_st_u32(_t1, pp_ld_u32(_t1) | 2147483648u); });
             }
@@ -246,14 +247,14 @@ have_col:
                 {
                     ({ u32 _t3 = 0x8012E700u + (u32)(pp_ld_s16(ent + 6 * 1u) * 68) * 1u; pp_st_u32(_t3, pp_ld_u32(_t3) & 2147483647); });
                 }
-        if (pp_ld_s8(c + 861 * 1u) != 1 || pp_ld_s16(0x80151AD0u) >= 2)
+        if (pp_ld_s8(c + 861 * 1u) != 1 || LD(g_nplayers) >= 2)
             {
                 scene_node_hide(m10, 1, 15);
                 return;
             }
         slotp = 0x8012E700u + (u32)((s16)m10 * 68) * 1u;
         t0p = 0x8012E700u + (u32)m10 * 68 * 1u;
-        t = pp_ld_u16(0x801427C0u + (u32)(s16)(car * 3 + 1) * 2u);
+        t = LD(texframes, (s16)(car * 3 + 1), tex_id);
         a3 = pp_ld_s8(c + 860 * 1u);
         v0 = pp_ld_u32(slotp);
         if (pp_ld_u16(t0p + 20 * 1u) != t)

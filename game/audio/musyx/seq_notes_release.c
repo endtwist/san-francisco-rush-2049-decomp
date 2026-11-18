@@ -5,6 +5,7 @@
  * ROM: 0x8001729C (176 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_seq_notes_release(u32 state);
 
@@ -19,12 +20,12 @@ void pp_seq_notes_release(u32 state)
                     {
                         node = pp_ld_u32(node + 0 /*SequenceNode.next*/);
                     }
-                if (pp_ld_u32(0x80043EB0u) != 0)
+                if (LD(st_seq.note_free_list) != 0)
                     {
-                        pp_st_u32(node + 0 /*SequenceNode.next*/, pp_ld_u32(0x80043EB0u));
-                        pp_st_u32(pp_ld_u32(0x80043EB0u) + 4 /*SequenceNode.previous*/, node);
+                        pp_st_u32(node + 0 /*SequenceNode.next*/, LD(st_seq.note_free_list));
+                        pp_st_u32(LD(st_seq.note_free_list) + 4 /*SequenceNode.previous*/, node);
                     }
-                pp_st_u32(0x80043EB0u, pp_ld_u32(state + 3960 /*SequenceContext.active*/));
+                ST(st_seq.note_free_list, pp_ld_u32(state + 3960 /*SequenceContext.active*/));
                 pp_st_u32(state + 3960 /*SequenceContext.active*/, 0);
             }
         node = pp_ld_u32(state + 3964 /*SequenceContext.pending*/);
@@ -34,12 +35,12 @@ void pp_seq_notes_release(u32 state)
                     {
                         node = pp_ld_u32(node + 0 /*SequenceNode.next*/);
                     }
-                if (pp_ld_u32(0x80043EB0u) != 0)
+                if (LD(st_seq.note_free_list) != 0)
                     {
-                        pp_st_u32(node + 0 /*SequenceNode.next*/, pp_ld_u32(0x80043EB0u));
-                        pp_st_u32(pp_ld_u32(0x80043EB0u) + 4 /*SequenceNode.previous*/, node);
+                        pp_st_u32(node + 0 /*SequenceNode.next*/, LD(st_seq.note_free_list));
+                        pp_st_u32(LD(st_seq.note_free_list) + 4 /*SequenceNode.previous*/, node);
                     }
-                pp_st_u32(0x80043EB0u, pp_ld_u32(state + 3964 /*SequenceContext.pending*/));
+                ST(st_seq.note_free_list, pp_ld_u32(state + 3964 /*SequenceContext.pending*/));
                 pp_st_u32(state + 3964 /*SequenceContext.pending*/, 0);
             }
     }

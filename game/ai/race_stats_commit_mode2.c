@@ -18,6 +18,7 @@
  * ROM: 0x800F4FEC (1236 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_race_stats_commit_mode2(void);
@@ -31,18 +32,18 @@ void pp_race_stats_commit_mode2(void)
         s32 i;
         s32 j;
         s32 sample;
-        s32 table = pp_ld_s8(0x8014978Cu);
-        s32 refresh = pp_ld_s8(0x8014978Cu);
+        s32 table = LD(g_track_index);
+        s32 refresh = LD(g_track_index);
         u32 record;
         u32 stats;
         u32 model;
         f32 time;
-        if (pp_ld_s8(0x80152570u))
+        if (LD(hhigh))
             {
                 table = table + 6;
                 refresh = refresh + 19;
             }
-        for (player = 0; player < pp_ld_s16(0x8014A108u); player++)
+        for (player = 0; player < LD(g_num_humans); player++)
             {
                 record = 0x8014A118u + (u32)player * 76u;
                 if (pp_ld_u32(record + 72 /*Player.handle*/) == 0)
@@ -68,14 +69,14 @@ void pp_race_stats_commit_mode2(void)
                                                         pp_st_f32(stats + 44 /*Stats96.ranks*/ + (u32)j * 4u, pp_ld_f32(stats + 44 /*Stats96.ranks*/ + (u32)(j - 1) * 4u));
                                                         if (which == 1)
                                                             {
-                                                                pp_st_s8(0x80151AC0u + (u32)(10 + j) * 1u, pp_ld_s8(0x80151AC0u + (u32)(9 + j) * 1u));
+                                                                ST(places, 10 + j, player, LD(places, 9 + j, player));
                                                                 pp_st_u32(0x80151690u + (u32)table * 60u + 40 /*Ranks60.ranks*/ + (u32)j * 4u, pp_ld_u32(0x80151690u + (u32)table * 60u + 40 /*Ranks60.ranks*/ + (u32)(j - 1) * 4u));
                                                             }
                                                     }
                                                 pp_st_f32(stats + 44 /*Stats96.ranks*/ + (u32)i * 4u, time);
                                                 if (which == 1)
                                                     {
-                                                        pp_st_s8(0x80151AC0u + (u32)(10 + j) * 1u, (s8)player);
+                                                        ST(places, 10 + j, player, (s8)player);
                                                         if (pp_ld_u32(pp_ld_u32(pp_ld_u32(record + 72 /*Player.handle*/) + 0 /*Handle.object*/) + 8 /*Object.context*/) != 0)
                                                             pp_st_u32(0x80151690u + (u32)table * 60u + 40 /*Ranks60.ranks*/ + (u32)i * 4u, pp_ld_u32(record + 72 /*Player.handle*/));
                                                     }

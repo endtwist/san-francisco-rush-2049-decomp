@@ -9,6 +9,7 @@
  * ROM: 0x80011894 (44 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_hw_dma_list_reset(void);
 
@@ -16,10 +17,10 @@ void pp_hw_dma_list_reset(void)
 {
     {
         u32 value;
-        value = pp_ld_u32(0x8003802Cu);
-        pp_st_u32(0x8003803Cu, value & ~15u);
-        pp_st_u32(0x80038038u, value);
-        pp_st_u16(0x80038028u, 0);
+        value = LD(g_recs);
+        ST(g_handle, value & ~15u);
+        ST(g_counter, value);
+        ST(nrec, 0);
     }
 }
 

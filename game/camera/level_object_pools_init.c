@@ -13,6 +13,7 @@
  * ROM: none (C helper)  pool_init
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_pool_init(u32 p, u32 mem, s32 count, s32 size);
@@ -36,7 +37,7 @@ void pp_level_object_pools_init(s32 arg0)
     {
         s16 i;
         pp_pool_init(0x80143FC8u, 0x8014D280u, 130, 112);
-        pp_st_s8(0x80150DD0u, pp_ld_s8(0x80114650u));
+        pp_st_s8(0x80150DD0u, LD(g_no_hud));
         camera_list_clear();
         pp_st_s32(0x80150B64u, 0);
         for (i = 0; i < 8; i++)
@@ -47,12 +48,12 @@ void pp_level_object_pools_init(s32 arg0)
         for (i = 0; i < 4; i++)
             {
                 pp_st_s32(0x80151528u + (u32)i * 20u + 0 /*.w*/ + 0 * 4u, 0);
-                pp_st_s32(0x80151528u + (u32)i * 20u + 0 /*.w*/ + 1 * 4u, 0);
-                pp_st_s32(0x80151528u + (u32)i * 20u + 0 /*.w*/ + 2 * 4u, 0);
-                pp_st_s32(0x80151528u + (u32)i * 20u + 0 /*.w*/ + 3 * 4u, 0);
+                ST(arr_80151528, i, w[1], 0);
+                ST(arr_80151528, i, w[2], 0);
+                ST(arr_80151528, i, w[3], 0);
                 pp_st_s32(0x80151528u + (u32)i * 20u + 0 /*.w*/ + 4 * 4u, 0);
             }
-        if (pp_ld_s32(0x8014A110u) == 6)
+        if (LD(g_game_mode) == 6)
             {
                 if (pp_ld_s8(0x80150DD0u) == 0)
                     {
@@ -65,8 +66,8 @@ void pp_level_object_pools_init(s32 arg0)
         pp_st_s32(0x80150F78u, 0);
         pp_st_s32(0x80151688u, pp_ld_s32(0x80151688u) * 0);
         pp_st_s32(0x801515F0u, 0);
-        pp_st_s32(0x80151964u, pp_ld_s32(0x80151964u) * 0);
-        pp_st_s32(0x80151610u, 0);
+        ST(g_coins.next_number, LD(g_coins.next_number) * 0);
+        ST(g_coins.next_number_special, 0);
     }
 }
 

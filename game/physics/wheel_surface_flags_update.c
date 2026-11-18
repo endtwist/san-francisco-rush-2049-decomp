@@ -15,6 +15,7 @@
  * ROM: 0x800E7FA0 (1244 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_wheel_surface_flags_update(s16 index);
 
@@ -48,7 +49,7 @@ void pp_wheel_surface_flags_update(s16 index)
                         pp_st_u32(car + 2004 /*Car.flags*/, pp_ld_u32(car + 2004 /*Car.flags*/) & ~(pp_ld_u32(0x80120EDCu + (u32)i * 4u) | pp_ld_u32(0x80120ECCu + (u32)i * 4u)));
                     }
             }
-        if (blocked || alternate || pp_ld_s8(0x8013FECBu) != 0)
+        if (blocked || alternate || LD(race_over) != 0)
             {
                 for (i = 0; i < 4; i++)
                     {
@@ -98,7 +99,7 @@ void pp_wheel_surface_flags_update(s16 index)
                                 break;
                             }
                         magnitude = (f32)sample;
-                        if (pp_ld_s32(0x8014A110u) == 6)
+                        if (LD(g_game_mode) == 6)
                             {
                                 scale = 3.0f;
                             }

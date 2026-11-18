@@ -15,6 +15,7 @@
  * ROM: 0x800D1248 (324 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_check_if_finished_resurrecting(u32 arg0);
@@ -28,11 +29,11 @@ void pp_check_if_finished_resurrecting(u32 arg0)
             {
                 return;
             }
-        if (pp_ld_s16(0x8014A96Cu))
+        if (LD(cars, 0, selected))
             {
-                if (pp_ld_s16(0x8014A96Cu))
+                if (LD(cars, 0, selected))
                     {
-                        if (pp_ld_s16(0x8014A96Cu))
+                        if (LD(cars, 0, selected))
                             {
                             }
                     }

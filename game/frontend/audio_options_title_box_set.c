@@ -7,6 +7,7 @@
  * ROM: 0x800D67C0 (332 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_gfx_lock(void);
@@ -48,16 +49,16 @@ void pp_audio_options_title_box_set(void)
     {
         s32 w;
         pp_font_set(13);
-        if (pp_ld_s8(0x8011064Cu))
+        if (LD(audio_options.controller_flag))
             {
-                pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(_fp + 0), pp_ai(0x8011F6B0u), pp_ai((u32)(pp_ld_s32(0x8015698Cu) + 1)), pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 233 * 4u)));
+                pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(_fp + 0), pp_ai(0x8011F6B0u), pp_ai((u32)(pp_ld_s32(0x8015698Cu) + 1)), pp_ai(pp_ld_u32(LD(g_lang_strs) + 233 * 4u)));
                 w = text_width(_fp + 0, -1);
             }
         else
             {
                 w = text_width(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 52 * 4u), -1);
             }
-        if (pp_ld_s32(0x80110648u))
+        if (LD(audio_options.title_box))
             {
                 ui_box_move(pp_ld_s32(0x80110648u), 152 - pp_div_s32(w, 2), 6, pp_div_s32(w, 2) + 168, (s16)text_line_height() + 14);
             }

@@ -7,6 +7,7 @@
  * ROM: 0x800F1114 (252 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_results_boxes_free(void);
@@ -15,12 +16,12 @@ void pp_results_boxes_free(void)
 {
     {
         s32 i;
-        if (pp_ld_u32(0x80146208u) != 0)
+        if (LD(g_results.sound_handles) != 0)
             {
                 ui_box_release(pp_ld_u32(0x80146208u));
-                pp_st_u32(0x80146208u, 0);
+                ST(g_results.sound_handles, 0);
             }
-        for (i = 0; i < pp_ld_s16(0x8014A108u); i++)
+        for (i = 0; i < LD(g_num_humans); i++)
             {
                 if (pp_ld_u32(0x80149418u + (u32)i * 4u) != 0)
                     {
@@ -44,8 +45,8 @@ void pp_results_boxes_free(void)
                         pp_st_u32(0x80149798u + (u32)i * 4u, 0);
                     }
             }
-        pp_st_u8(0x801148A4u, 0);
-        pp_st_s32(0x801174B8u, 8388608);
+        ST(g_results.started, 0);
+        ST(g_gstate_next, 8388608);
     }
 }
 

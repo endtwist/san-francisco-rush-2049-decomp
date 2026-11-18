@@ -10,6 +10,7 @@
  * ROM: 0x8001D4CC (76 bytes)  sndRemoveEmitter
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_s3d_emitter_shutdown(u32 state);
@@ -23,7 +24,7 @@ static void pp_s3d_emitter_shutdown(u32 state)
         if (pp_ld_u32(state + 4 /*StateNode.previous*/) != 0)
             pp_st_u32(pp_ld_u32(state + 4 /*StateNode.previous*/) + 0 /*StateNode.next*/, pp_ld_u32(state + 0 /*StateNode.next*/));
         else
-            pp_st_u32(0x8004FD50u, pp_ld_u32(state + 0 /*StateNode.next*/));
+            ST(s3d.emitter_list, pp_ld_u32(state + 0 /*StateNode.next*/));
         pp_st_u32(state + 8 /*StateNode.flags08*/, pp_ld_u32(state + 8 /*StateNode.flags08*/) & 65535);
         if (pp_ld_u32(state + 52 /*StateNode.identifier34*/) != 4294967295u)
             synthSendKeyOff(pp_ld_u32(state + 52 /*StateNode.identifier34*/));
@@ -33,7 +34,7 @@ static void pp_s3d_emitter_shutdown(u32 state)
 s32 pp_sndRemoveEmitter(u32 state)
 {
     {
-        if (pp_ld_u8(0x8002C630u))
+        if (LD(snd_engine.initialized))
             {
                 hwDisableIrq();
                 pp_s3d_emitter_shutdown(state);

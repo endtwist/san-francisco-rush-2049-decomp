@@ -14,6 +14,7 @@
  * ROM: 0x800F497C (528 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_profile_battle_stats_accumulate(void);
@@ -25,11 +26,11 @@ void pp_profile_battle_stats_accumulate(void)
         s32 which;
         s32 other;
         s32 value;
-        s32 table = pp_ld_s8(0x8014978Cu) - 6;
+        s32 table = LD(g_track_index) - 6;
         u8 refresh;
         u32 record;
         u32 stats;
-        for (player = 0; player < pp_ld_s16(0x8014A108u); player++)
+        for (player = 0; player < LD(g_num_humans); player++)
             {
                 record = 0x8014A118u + (u32)player * 76u;
                 if (pp_ld_u32(record + 72 /*Player.handle*/) == 0)
@@ -42,7 +43,7 @@ void pp_profile_battle_stats_accumulate(void)
                             stats = pp_ld_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(record + 72 /*Player.handle*/) + 0 /*Handle.object*/) + 44 /*Object.resource*/) + 0 /*Resource.data*/) + (u32)(table * 12) * 1u + 1548 * 1u;
                         else
                             stats = 0x80151578u + (u32)table * 12u;
-                        for (other = 0; other < pp_ld_s16(0x8014A108u); other++)
+                        for (other = 0; other < LD(g_num_humans); other++)
                             {
                                 if (other != player)
                                     pp_st_u16(stats + 8 /*Stats12.others*/, (u16)(pp_ld_u16(stats + 8 /*Stats12.others*/) + pp_ld_s8(0x80149428u + (u32)player * 4u + (u32)other * 1u)));
@@ -53,7 +54,7 @@ void pp_profile_battle_stats_accumulate(void)
                         if (player == pp_ld_s8(0x80143F54u) || pp_ld_s8(0x8012E67Cu + (u32)player * 1u) == pp_ld_s8(0x8012E67Cu + (u32)pp_ld_s8(0x80143F54u) * 1u) || pp_ld_s8(0x80150B68u + (u32)player * 1u) == 1)
                             pp_st_u16(stats + 6 /*Stats12.wins*/, (u16)(pp_ld_u16(stats + 6 /*Stats12.wins*/) + 1));
                     }
-                refresh = (u8)pp_ld_s8(0x8014978Cu);
+                refresh = (u8)LD(g_track_index);
                 profile_stats_commit(pp_ld_u32(record + 72 /*Player.handle*/), refresh);
             }
     }

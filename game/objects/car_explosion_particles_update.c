@@ -15,6 +15,7 @@
  * ROM: 0x80090FEC (2184 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_car_explosion_particles_update(u32 obj, s16 mode);
@@ -28,10 +29,10 @@ void pp_car_explosion_particles_update(u32 obj, s16 mode)
         f32 dz;
         s32 i;
         u32 p;
-        if (pp_ld_s32(0x801170FCu) != 0)
+        if (LD(walk_disable) != 0)
             return;
-        ({ u32 _t1 = 0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 392 /*.life*/; pp_st_f32(_t1, pp_ld_f32(_t1) - pp_ld_f32(0x8002EB94u)); });
-        if (pp_ld_f32(0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 392 /*.life*/) <= 0.0f || pp_ld_s16(0x8014A250u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 2056u + 1732 /*.resurrect*/) >= 0)
+        ({ u32 _t1 = 0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 392 /*.life*/; pp_st_f32(_t1, pp_ld_f32(_t1) - LD(tick_dt)); });
+        if (LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), life) <= 0.0f || LD(cars, pp_ld_s16(obj + 8 /*.car*/), respawn) >= 0)
             {
                 for (i = 0; i < 4; i++)
                     {
@@ -41,13 +42,13 @@ void pp_car_explosion_particles_update(u32 obj, s16 mode)
                         pp_st_s32(p + 0 /*.handle*/, -1);
                     }
             }
-        if (pp_ld_s8(0x8014A250u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 2056u + 1600 /*.active*/) == 0)
+        if (LD(cars, pp_ld_s16(obj + 8 /*.car*/), enabled) == 0)
             {
-                if (pp_ld_s8(0x80156994u) != 0 || pp_ld_s8(0x8014978Cu) >= 6)
+                if (pp_ld_s8(0x80156994u) != 0 || LD(g_track_index) >= 6)
                     {
-                        if (pp_ld_s32(0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 336 /*.glow*/) != -1)
+                        if (LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), glow) != -1)
                             scene_node_free((s16)pp_ld_s32(0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 336 /*.glow*/), 0, 0);
-                        pp_st_s32(0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 336 /*.glow*/, -1);
+                        ST(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), glow, -1);
                     }
                 for (i = 0; i < 4; i++)
                     {
@@ -65,40 +66,40 @@ done:
                 return;
             }
         pp_st_f32(0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 376 /*.pos*/ + 0 * 4u, pp_ld_f32(0x80152818u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 952u + 8 /*.pos*/ + 0 * 4u));
-        pp_st_f32(0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 376 /*.pos*/ + 1 * 4u, pp_ld_f32(0x80152818u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 952u + 8 /*.pos*/ + 1 * 4u));
-        pp_st_f32(0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 376 /*.pos*/ + 2 * 4u, pp_ld_f32(0x80152818u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 952u + 8 /*.pos*/ + 2 * 4u));
+        ST(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), pos[1], LD(game_car, pp_ld_s16(obj + 8 /*.car*/), pos[1]));
+        ST(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), pos[2], LD(game_car, pp_ld_s16(obj + 8 /*.car*/), pos[2]));
         if (obj == 0)
             {
             }
-        ({ u32 _t2 = 0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 396 /*.timer*/; pp_st_f32(_t2, pp_ld_f32(_t2) - pp_ld_f32(0x8002EB94u)); });
-        if (pp_ld_f32(0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 396 /*.timer*/) <= 0.0f)
+        ({ u32 _t2 = 0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 396 /*.timer*/; pp_st_f32(_t2, pp_ld_f32(_t2) - LD(tick_dt)); });
+        if (LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), timer) <= 0.0f)
             {
-                if (pp_ld_u8(0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 389 /*.phase*/) == 0)
+                if (LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), phase) == 0)
                     {
                         ({ u32 _t3 = 0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 388 /*.alpha*/; pp_st_u8(_t3, (u8)(pp_ld_u8(_t3) - 31)); });
                     }
                 else
-                    if (pp_ld_u8(0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 389 /*.phase*/) == 1)
+                    if (LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), phase) == 1)
                         {
                             ({ u32 _t4 = 0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 388 /*.alpha*/; pp_st_u8(_t4, (u8)(pp_ld_u8(_t4) + 31)); });
                         }
                     else
-                        if (pp_ld_u8(0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 389 /*.phase*/) >= 2)
+                        if (LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), phase) >= 2)
                             {
-                                pp_st_s32(0x8011735Cu, pp_ld_s32(0x8011735Cu) * 1103515245 + 12345);
-                                pp_st_u8(0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 389 /*.phase*/, (u8)(pp_f2i_s32(((f32)((pp_ld_s32(0x8011735Cu) >> 16) & 32767) * 3.0f) / 32768.0f) * -1));
-                                pp_st_u8(0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 388 /*.alpha*/, 95);
+                                ST(g_seed, LD(g_seed) * 1103515245 + 12345);
+                                ST(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), phase, (u8)(pp_f2i_s32(((f32)((LD(g_seed) >> 16) & 32767) * 3.0f) / 32768.0f) * -1));
+                                ST(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), alpha, 95);
                             }
                 ({ u32 _t5 = 0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 389 /*.phase*/; u8 _o = pp_ld_u8(_t5); u8 _n = (u8)(_o + 1); pp_st_u8(_t5, _n); _o; });
-                if (pp_ld_s16(0x8014A108u) < 4 && (pp_ld_s8(0x80156994u) != 0 || pp_ld_s8(0x8014978Cu) >= 6))
+                if (LD(g_num_humans) < 4 && (pp_ld_s8(0x80156994u) != 0 || LD(g_track_index) >= 6))
                     {
                         pp_st_u8(_fp + 16 + 0 * 1u, 255);
                         pp_st_u8(_fp + 16 + 1 * 1u, 255);
                         pp_st_u8(_fp + 16 + 2 * 1u, 255);
-                        pp_st_u8(_fp + 16 + 3 * 1u, pp_ld_u8(0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 388 /*.alpha*/));
-                        pp_st_u32(0x8012E700u + (u32)(s16)pp_ld_s32(0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 336 /*.glow*/) * 68u + 60 /*.color*/, pp_ld_u32(_fp + 16));
-                        if (pp_ld_f32(0x8012E700u + (u32)pp_ld_s32(0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 336 /*.glow*/) * 68u + 12 /*.glow*/) < 1.0f)
-                            ({ u32 _t6 = 0x8012E700u + (u32)pp_ld_s32(0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 336 /*.glow*/) * 68u + 12 /*.glow*/; pp_st_f32(_t6, pp_ld_f32(_t6) + 0.05f); });
+                        pp_st_u8(_fp + 16 + 3 * 1u, LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), alpha));
+                        ST(models, (s16)LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), glow), v3C, pp_ld_u32(_fp + 16));
+                        if (LD(models, LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), glow), scaleA) < 1.0f)
+                            ({ u32 _t6 = 0x8012E700u + (u32)LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), glow) * 68u + 12 /*.glow*/; pp_st_f32(_t6, pp_ld_f32(_t6) + 0.05f); });
                     }
                 for (i = 0; i < 4; i++)
                     {
@@ -126,8 +127,8 @@ done:
                                 break;
                             }
                         pp_st_f32(p + 40 /*.pos*/ + 0 * 4u, pp_ld_f32(0x80152818u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 952u + 8 /*.pos*/ + 0 * 4u) + dx);
-                        pp_st_f32(p + 40 /*.pos*/ + 2 * 4u, pp_ld_f32(0x80152818u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 952u + 8 /*.pos*/ + 2 * 4u) + dz);
-                        pp_st_f32(p + 40 /*.pos*/ + 1 * 4u, (pp_ld_f32(0x80152818u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 952u + 8 /*.pos*/ + 1 * 4u) + pp_ld_f32(p + 80 /*.height*/)) - 3.0f);
+                        pp_st_f32(p + 40 /*.pos*/ + 2 * 4u, LD(game_car, pp_ld_s16(obj + 8 /*.car*/), pos[2]) + dz);
+                        pp_st_f32(p + 40 /*.pos*/ + 1 * 4u, (LD(game_car, pp_ld_s16(obj + 8 /*.car*/), pos[1]) + pp_ld_f32(p + 80 /*.height*/)) - 3.0f);
                         pp_st_f32(p + 80 /*.height*/, pp_ld_f32(p + 80 /*.height*/) + 0.2f);
                         mat3_rotate_x(pp_ld_f32(p + 68 /*.pitch*/), p + 4 /*.mat*/);
                         mat3_rotate_y(pp_ld_f32(p + 60 /*.yaw*/), p + 4 /*.mat*/);
@@ -135,7 +136,7 @@ done:
                         pp_st_f32(p + 56 /*.dscale*/, pp_ld_f32(p + 56 /*.dscale*/) - 0.002f);
                         pp_st_f32(p + 60 /*.yaw*/, pp_ld_f32(p + 60 /*.yaw*/) + pp_ld_f32(p + 64 /*.dyaw*/));
                         pp_st_f32(p + 68 /*.pitch*/, pp_ld_f32(p + 68 /*.pitch*/) + pp_ld_f32(p + 72 /*.dpitch*/));
-                        if (pp_ld_f32(0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 392 /*.life*/) < 0.2f)
+                        if (LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), life) < 0.2f)
                             {
                                 pp_st_u8(_fp + 16 + 0 * 1u, 244);
                                 pp_st_u8(_fp + 16 + 1 * 1u, 205);
@@ -143,10 +144,10 @@ done:
                                 pp_st_u8(_fp + 16 + 3 * 1u, pp_ld_u8(p + 76 /*.alpha*/));
                                 if (pp_ld_u8(p + 77 /*.fade*/) < pp_ld_u8(p + 76 /*.alpha*/))
                                     pp_st_u8(p + 76 /*.alpha*/, (u8)(pp_ld_u8(p + 76 /*.alpha*/) - pp_ld_u8(p + 77 /*.fade*/)));
-                                pp_st_u32(0x8012E700u + (u32)(s16)pp_ld_s32(p + 0 /*.handle*/) * 68u + 60 /*.color*/, pp_ld_u32(_fp + 16));
+                                ST(models, (s16)pp_ld_s32(p + 0 /*.handle*/), v3C, pp_ld_u32(_fp + 16));
                             }
                     }
-                pp_st_f32(0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 396 /*.timer*/, 0.0333333f);
+                ST(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), timer, 0.0333333f);
             }
     }
 }

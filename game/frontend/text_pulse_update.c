@@ -6,6 +6,7 @@
  * ROM: 0x800947F0 (152 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_text_pulse_update(void);
 
@@ -14,7 +15,7 @@ void pp_text_pulse_update(void)
     {
         f32 t;
         f32 u;
-        pp_st_f32(0x80118E30u, pp_ld_f32(0x80118E30u) + pp_ld_f32((u32)(s32)0x8002EB94u));
+        pp_st_f32(0x80118E30u, pp_ld_f32(0x80118E30u) + LD(tick_dt));
         t = pp_ld_f32(0x80118E30u);
         pp_st_f32(0x8017A630u, t + t);
         u = pp_ld_f32(0x8017A630u);

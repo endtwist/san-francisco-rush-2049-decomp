@@ -7,6 +7,7 @@
  * ROM: 0x800A5744 (452 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 u32 pp_view_projection_set(s32 idx, f32 fovx, f32 fovy, f32 width, f32 height, f32 nearz, f32 farz);
@@ -23,7 +24,7 @@ u32 pp_view_projection_set(s32 idx, f32 fovx, f32 fovy, f32 width, f32 height, f
         pp_st_f32(v + 40 /*View.height*/, height);
         pp_st_f32(v + 44 /*View.nearz*/, nearz);
         pp_st_f32(v + 48 /*View.farz*/, farz);
-        if (pp_ld_s32(0x8002AFC4u) > 240)
+        if (LD(g_video.height) > 240)
             {
                 pp_st_f32(v + 52 /*View.aspect*/, width / (height / 2.0f));
             }
@@ -40,7 +41,7 @@ u32 pp_view_projection_set(s32 idx, f32 fovx, f32 fovy, f32 width, f32 height, f
                     }
                 else
                     {
-                        if (pp_ld_s32(0x8002AFC4u) > 240)
+                        if (LD(g_video.height) > 240)
                             {
                                 h = height / 2.0f;
                             }

@@ -21,6 +21,7 @@
  * ROM: 0x800953CC (212 bytes)  voice_request_post
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_voice_request_post(u32 node);
@@ -35,7 +36,7 @@ static void pp_voice_request_post(u32 node)
         if (pp_ld_u8(node + 8 /*Node.kind*/) != 4 && pp_ld_u8(node + 8 /*Node.kind*/) == 2 && pp_ld_s8(pp_ld_u32(node + 12 /*Node.entry*/) + 0 /*Entry.flags*/ + 1 * 1u) == 0)
             {
                 entry = pp_ld_u32(node + 12 /*Node.entry*/);
-                cur = pp_ld_u32(0x80146160u + 12 /*List.head*/);
+                cur = LD(voice_req_active_list.tail);
                 while (cur)
                     {
                         next = pp_ld_u32(cur + 4 /*Node.next*/);
@@ -66,27 +67,27 @@ s32 pp_voice_request_start(s32 resource, f32 value, f32 stream)
             return -1;
         for (i = 0; i < pp_ld_u32(0x801460F4u); i++)
             {
-                if (pp_ld_s8(pp_ld_u32(0x80144C48u) + i * 24u + 0 /*ResourceEntry24.flags*/ + 0 * 1u) == 0)
+                if (pp_ld_s8(LD(snd_voices.table) + i * 24u + 0 /*ResourceEntry24.flags*/ + 0 * 1u) == 0)
                     {
-                        pp_st_s32(pp_ld_u32(0x80144C48u) + i * 24u + 16 /*ResourceEntry24.state16*/, -1);
-                        pp_st_s8(pp_ld_u32(0x80144C48u) + i * 24u + 0 /*ResourceEntry24.flags*/ + 0 * 1u, 1);
-                        pp_st_s8(pp_ld_u32(0x80144C48u) + i * 24u + 0 /*ResourceEntry24.flags*/ + 1 * 1u, 0);
-                        pp_st_s8(pp_ld_u32(0x80144C48u) + i * 24u + 0 /*ResourceEntry24.flags*/ + 2 * 1u, 0);
-                        pp_st_s8(pp_ld_u32(0x80144C48u) + i * 24u + 0 /*ResourceEntry24.flags*/ + 3 * 1u, 0);
-                        pp_st_s8(pp_ld_u32(0x80144C48u) + i * 24u + 0 /*ResourceEntry24.flags*/ + 4 * 1u, 0);
-                        pp_st_s8(pp_ld_u32(0x80144C48u) + i * 24u + 0 /*ResourceEntry24.flags*/ + 5 * 1u, 0);
-                        pp_st_s32(pp_ld_u32(0x80144C48u) + i * 24u + 8 /*ResourceEntry24.handle*/, (s32)((pp_ld_u32(0x80110288u) << 8) | i));
-                        if (pp_ld_u32(0x80110288u) >= 16777215)
-                            pp_st_u32(0x80110288u, 1);
+                        pp_st_s32(LD(snd_voices.table) + i * 24u + 16 /*ResourceEntry24.state16*/, -1);
+                        pp_st_s8(LD(snd_voices.table) + i * 24u + 0 /*ResourceEntry24.flags*/ + 0 * 1u, 1);
+                        pp_st_s8(LD(snd_voices.table) + i * 24u + 0 /*ResourceEntry24.flags*/ + 1 * 1u, 0);
+                        pp_st_s8(LD(snd_voices.table) + i * 24u + 0 /*ResourceEntry24.flags*/ + 2 * 1u, 0);
+                        pp_st_s8(LD(snd_voices.table) + i * 24u + 0 /*ResourceEntry24.flags*/ + 3 * 1u, 0);
+                        pp_st_s8(LD(snd_voices.table) + i * 24u + 0 /*ResourceEntry24.flags*/ + 4 * 1u, 0);
+                        pp_st_s8(LD(snd_voices.table) + i * 24u + 0 /*ResourceEntry24.flags*/ + 5 * 1u, 0);
+                        pp_st_s32(LD(snd_voices.table) + i * 24u + 8 /*ResourceEntry24.handle*/, (s32)((LD(snd_voices.handle_counter) << 8) | i));
+                        if (LD(snd_voices.handle_counter) >= 16777215)
+                            ST(snd_voices.handle_counter, 1);
                         else
-                            pp_st_u32(0x80110288u, pp_ld_u32(0x80110288u) + 1);
-                        entry = pp_ld_u32(0x80144C48u) + i * 24u;
+                            ST(snd_voices.handle_counter, LD(snd_voices.handle_counter) + 1);
+                        entry = LD(snd_voices.table) + i * 24u;
                         break;
                     }
             }
         if (!entry)
             return -1;
-        submission = pp_ld_u32(0x80146138u + 12 /*List.head*/);
+        submission = LD(voice_req_free_list.tail);
         pp_st_u8(submission + 0 /*Submission24.prefix*/ + 9 /*Node.busy*/, 0);
         list_remove(0x80146138u, submission + 0 /*Submission24.prefix*/);
         pp_st_u8(submission + 0 /*Submission24.prefix*/ + 8 /*Node.kind*/, 0);

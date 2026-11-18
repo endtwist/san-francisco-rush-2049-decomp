@@ -11,6 +11,7 @@
  * ROM: 0x80098710 (216 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 static f32 pp_clock_elapsed_scaled(f32 arg0, f32 arg1);
 s32 pp_snd_priority_calc(u32 record);
@@ -21,10 +22,10 @@ f32 pp_clock_elapsed_scaled(f32 arg0, f32 arg1)
 {
     {
         f32 var_f2;
-        var_f2 = pp_ld_f32(0x80152748u);
-        if (pp_ld_f32(0x80152748u) < arg0)
+        var_f2 = LD(st_clock);
+        if (LD(st_clock) < arg0)
             {
-                var_f2 = pp_ld_f32(0x80152748u) + 1.44e4f;
+                var_f2 = LD(st_clock) + 1.44e4f;
             }
         return (var_f2 - arg0) / arg1;
     }

@@ -19,6 +19,7 @@
  * ROM: 0x800988D8 (380 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_sound_emitter_schedule(void);
@@ -51,12 +52,12 @@ void pp_sound_emitter_schedule(void)
                                         temp_f0 = pp_ld_f32((u32)var_s3 + 16 * 1u);
                                         temp_f14 = temp_f0 + pp_ld_f32((u32)var_s3 + 20 * 1u);
                                         var_f12 = temp_f14;
-                                        if (pp_ld_f32(0x80152748u) < temp_f0)
+                                        if (LD(st_clock) < temp_f0)
                                             {
                                                 var_f12 = temp_f14 - 1.44e4f;
                                             }
                                         var_v0 = 0;
-                                        if (var_f12 < pp_ld_f32(0x80152748u))
+                                        if (var_f12 < LD(st_clock))
                                             {
                                                 var_v0 = 1;
                                             }

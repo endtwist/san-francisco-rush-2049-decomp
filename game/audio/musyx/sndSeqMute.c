@@ -9,6 +9,7 @@
  * ROM: 0x80019144 (80 bytes)  sndSeqMute
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static u32 pp_seqGetPrivateId(u32 identifier);
@@ -21,7 +22,7 @@ static u32 pp_seqGetPrivateId(u32 identifier)
         s32 i;
         for (i = 0; i < 8; ++i)
             {
-                if (pp_ld_u8(0x80043EB8u + (u32)i * 4088u + 4033 /*SequenceContext.inactiveFC1*/) == 0 && pp_ld_u32(0x80043EB8u + (u32)i * 4088u + 0 /*SequenceContext.identifier*/) == (identifier & 2147483647u))
+                if (LD(arr_80043EB8, i, inactiveFC1) == 0 && LD(arr_80043EB8, i, identifier) == (identifier & 2147483647u))
                     {
                         return (identifier & 2147483648u) | (u32)i;
                     }
@@ -39,14 +40,14 @@ static void pp_seqMute(u32 identifier, u32 first, u32 second)
             {
                 if ((index & 2147483648u) == 0)
                     {
-                        pp_st_u32(0x80043EB8u + index * 4088u + 272 /*SequenceContext.first110*/, first);
-                        pp_st_u32(0x80043EB8u + index * 4088u + 276 /*SequenceContext.second114*/, second);
+                        ST(arr_80043EB8, index, enabled, first);
+                        ST(arr_80043EB8, index, second114, second);
                     }
                 else
                     {
                         index = index & 2147483647u;
-                        pp_st_u32(0x80043EB8u + index * 4088u + 4068 /*SequenceContext.firstFE4*/, first);
-                        pp_st_u32(0x80043EB8u + index * 4088u + 4072 /*SequenceContext.secondFE8*/, second);
+                        ST(arr_80043EB8, index, firstFE4, first);
+                        ST(arr_80043EB8, index, secondFE8, second);
                         pp_st_u8(0x80043EB8u + index * 4088u + 4078 /*SequenceContext.flagsFEE*/, (u8)(pp_ld_u8(0x80043EB8u + index * 4088u + 4078 /*SequenceContext.flagsFEE*/) | 16));
                     }
             }
@@ -56,7 +57,7 @@ static void pp_seqMute(u32 identifier, u32 first, u32 second)
 void pp_sndSeqMute(u32 identifier, u32 first, u32 second)
 {
     {
-        if (pp_ld_u8(0x8002C630u))
+        if (LD(snd_engine.initialized))
             {
                 hwDisableIrq();
                 pp_seqMute(identifier, first, second);

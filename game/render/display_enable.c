@@ -10,6 +10,7 @@
  * ROM: 0x800C8FA4 (316 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_display_enable(s32 on);
@@ -20,30 +21,30 @@ void pp_display_enable(s32 on)
     {
         if (on)
             {
-                if (pp_ld_s32(0x801174C0u) == 0)
+                if (LD(g_display.enabled) == 0)
                     {
-                        if (pp_ld_s8(0x8011ED04u))
+                        if (LD(pp_ovl_flag_b))
                             {
                                 rom_osRecvMesg(0x80152770u, 0, 1);
                                 heap_free(0x8038A400u, 0);
                                 rom_osSendMesg(0x80152770u, 0, 0);
-                                pp_st_s8(0x8011ED04u, 0);
+                                ST(pp_ovl_flag_b, 0);
                             }
                         sync_maxpath_to_checkpoint();
-                        pp_st_s32(0x801174C0u, 1);
+                        ST(g_display.enabled, 1);
                     }
             }
         else
-            if (pp_ld_s32(0x801174C0u))
+            if (LD(g_display.enabled))
                 {
-                    if (pp_ld_s8(0x8011ED00u))
+                    if (LD(pp_ovl_flag_a))
                         {
                             rom_osRecvMesg(0x80152770u, 0, 1);
                             heap_free(0x8038A400u, 0);
                             rom_osSendMesg(0x80152770u, 0, 0);
-                            pp_st_s8(0x8011ED00u, 0);
+                            ST(pp_ovl_flag_a, 0);
                         }
-                    pp_st_s32(0x801174C0u, 0);
+                    ST(g_display.enabled, 0);
                 }
     }
 }

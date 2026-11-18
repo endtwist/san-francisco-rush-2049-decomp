@@ -10,6 +10,7 @@
  * ROM: 0x800A7E10 (704 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_model_bbox_vertices(u32 min, u32 max, s16 idx);
 
@@ -18,7 +19,7 @@ void pp_model_bbox_vertices(u32 min, u32 max, s16 idx)
     {
         u32 vtx;
         vtx = 0x80157248u + (u32)pp_ld_s32(0x80156CE0u) * 16u;
-        pp_st_u32(0x8012E700u + (u32)idx * 68u + 4 /*.flags*/, pp_ld_u32(0x8012E700u + (u32)idx * 68u + 4 /*.flags*/) | (u32)((pp_ld_s32(0x80156CE0u) << 3) | 7));
+        ST(models, idx, w4, LD(models, idx, w4) | (u32)((pp_ld_s32(0x80156CE0u) << 3) | 7));
         pp_st_s32(0x80156CE0u, pp_ld_s32(0x80156CE0u) + 8);
         if (pp_ld_s32(0x80156D30u) < pp_ld_s32(0x80156CE0u))
             {

@@ -16,6 +16,7 @@
 #include "runtime/pp_rt.h"
 #include "race/race.h"
 #include "rom_calls.h"
+#include "state.h"
 
 #define G_STATE     0x801174B4u
 #define G_REQ       0x801174B8u
@@ -52,7 +53,7 @@ static void music_fade(void)     /* 0x800F7F3C + 0x800C9210 (s1 1, s2 0, f20 0.0
 
 static void pre_go(void)
 {
-    if (pp_ld_s8(0x80114650u) != 0) return;
+    if (LD(g_no_hud) != 0) return;
     camera_race_setup();
     rom_race_frame_players();
     tex_anim_update();
@@ -71,9 +72,9 @@ static void go(void)
 {
     s32 m = pp_ld_s32(G_MODE);
     if (m == 1) deadline(1800.0f);
-    else if (m == 4) deadline(pp_ld_s32(0x801407BCu) == 0 ? (f32)(pp_ld_s32(0x80140804u) * 60) : 600.0f);
+    else if (m == 4) deadline(LD(stunt_rules.win_type) == 0 ? (f32)(LD(stunt_rules.time_limit_minutes) * 60) : 600.0f);
     else if (m == 5) deadline(300.0f);
-    else if (m == 6) deadline(pp_ld_s32(0x80140B08u) == 1 ? (f32)(pp_ld_s32(0x80140BD8u) * 60) : 1200.0f);
+    else if (m == 6) deadline(LD(g_battle_rules.win_type) == 1 ? (f32)(LD(g_battle_rules.time_limit_minutes) * 60) : 1200.0f);
     else deadline(rom_race_time_limit());
     sfx(0x4E, 1);
     music_start_selected(0);
@@ -101,14 +102,14 @@ static void over_wait(void)
 
 static void stunt_end(void)
 {
-    switch (pp_ld_s32(0x801407BCu)) {
+    switch (LD(stunt_rules.win_type)) {
     case 0:
         if (deadline_passed()) over();
         break;
     case 1: {
-        s32 n = pp_ld_s16(G_NHUMANS), lim = pp_ld_s32(0x80140A00u);
+        s32 n = pp_ld_s16(G_NHUMANS), lim = LD(stunt_rules.score_limit);
         for (s32 i = 0; i < n; i++)
-            if (pp_ld_s32(0x80152038u + (u32)i * 0x78u + 0x14) >= lim) over();
+            if (LD(stunt_scores, i, key) >= lim) over();
         break;
     }
     case 2: {
@@ -125,7 +126,7 @@ static void stunt_end(void)
 
 static void battle_end(void)
 {
-    s32 b = pp_ld_s32(0x80140B08u);
+    s32 b = LD(g_battle_rules.win_type);
     if (b != 0) {
         if (b == 1 && deadline_passed()) {
             results_sort();
@@ -139,11 +140,11 @@ static void battle_end(void)
         pp_st_s8(t, (s8)(pp_ld_s8(t) + pp_ld_s8(G_PREC + (u32)i * 0x3B8u + 0x3A3)));
     }
     for (u32 t = 0x8015256Cu; t != 0x80152570u; t++) {
-        if (pp_ld_s8(0x80114654u) == 0 && pp_ld_s32(0x80142510u) == pp_ld_s8(t) + 1) {
-            pp_st_s8(0x80114654u, 1);
+        if (LD(battle_state.match_point_sfx_played) == 0 && LD(g_battle_rules.kill_limit) == pp_ld_s8(t) + 1) {
+            ST(battle_state.match_point_sfx_played, 1);
             sfx(2, 2);
         }
-        if (!(pp_ld_s8(t) < pp_ld_s32(0x80142510u))) {
+        if (!(pp_ld_s8(t) < LD(g_battle_rules.kill_limit))) {
             results_sort();
             over();
         }
@@ -155,12 +156,12 @@ static void lap_end(void)          /* modes 0, 1, 3: the local players' laps */
     s32 n = pp_ld_s16(G_NHUMANS);
     for (s32 i = 0; i < n; i++)
         if (pp_ld_s8(G_PREC + pp_ld_u8(G_INPUT + (u32)i * 0x4Cu) * 0x3B8u + 0xEF) == 0) return;
-    pp_st_s32(0x80143F10u, 0);
+    ST(g_race_state.local_finished_all_laps, 0);
     s32 team = pp_ld_s16(G_TEAM);
     for (s32 i = 0; i < n; i++)
-        if (team == pp_ld_s8(G_CARS + (u32)i * 0x808u + 0x7E8)) pp_st_s32(0x80143F10u, 1);
+        if (team == pp_ld_s8(G_CARS + (u32)i * 0x808u + 0x7E8)) ST(g_race_state.local_finished_all_laps, 1);
     /* the ROM tests the 0x8013FECB value it loaded before the mode switch (0 on this path) */
-    if (pp_ld_s8(G_ELIM) != 0) pp_st_f32(0x801525F4u, 0.0f);
+    if (pp_ld_s8(G_ELIM) != 0) ST(elimination_timer, 0.0f);
     pp_st_s8(G_OVER, 1);
     results_sort();
     music_fade();
@@ -180,7 +181,7 @@ static void other_end(void)        /* any other mode: the deadline ends the race
         if (team == pp_ld_s8(G_CARS + slot * 0x808u + 0x7E8)) continue;
         int quiet = 0;
         if (pp_ld_s32(G_MODE) == 2) {
-            u32 r = pp_ld_u32(0x80152698u + slot * 4u);
+            u32 r = LD(slot_table, slot, slot);
             if (r && pp_ld_s8(pp_ld_u32(pp_ld_u32(pp_ld_u32(r) + 0x28)) + 5) >= 0) quiet = 1;   /* replay playing */
         }
         if (!quiet) sfx(0x16, 1);
@@ -213,7 +214,7 @@ static void racing(void)
 
 static void results(void)
 {
-    for (s32 i = 0; i < pp_ld_s8(0x80152744u); i++) {
+    for (s32 i = 0; i < LD(g_num_cars); i++) {
         u32 rec = G_PREC + (u32)i * 0x3B8u;
         car_sound_reset((s32)pp_ld_s16(G_CARS + (u32)i * 0x808u + 0x7C6));
         pp_st_s32(rec + 0xE8, pp_ld_s32(rec + 0xE8) & ~8);
@@ -256,7 +257,7 @@ setup:
 
     if (pp_ld_u32(G_STATE) & 0x600000u) {
         u32 vp = 0x80150B94u;
-        for (s32 i = 0; i < pp_ld_s16(0x80151AD0u); i++, vp += 0x98u)
+        for (s32 i = 0; i < LD(g_nplayers); i++, vp += 0x98u)
             view_fog_update(i, vp);
     }
 }

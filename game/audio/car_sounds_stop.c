@@ -16,6 +16,7 @@
  * ROM: 0x800D5524 (628 bytes)  car_sounds_stop
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_player_conditional_check(u32 rec, s32 arg1);
@@ -68,7 +69,7 @@ void pp_car_sounds_stop(u32 m)
                         pp_player_conditional_check(0x801406C0u + (u32)slot * 60u + 2 * 20u, 0);
                         snd_free(pp_ld_s32(0x80140AE0u + (u32)slot * 4u));
                         pp_st_s32(0x80140AE0u + (u32)slot * 4u, -1);
-                        pp_st_s16(0x80140A08u + (u32)slot * 2u, 0);
+                        ST(impact_state, slot, scrape_state, 0);
                         pp_st_f32(0x80140B10u + (u32)slot * 4u, 0.0f);
                         snd_free(pp_ld_s32(0x801407E0u + (u32)slot * 4u));
                         pp_st_s32(0x801407E0u + (u32)slot * 4u, -1);

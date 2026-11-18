@@ -13,6 +13,7 @@
  * ROM: 0x800DB81C (2148 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 #define GSTATE 0x801170FCu
@@ -41,7 +42,7 @@ void pp_RaceStateMachine_Update(void)
         pak_note_scan(0, 0);
     switch (pp_ld_u32(GSTATE)) {
     case 0: {
-        s32 n = pp_ld_s16(0x80151AD0u), i;
+        s32 n = LD(g_nplayers), i;
         if (n <= 0) return;
         for (i = 0; i < n; i++) {
             int hit = (pp_ld_u32(0x8014A118u + (u32)(i * 0x4C) + 4) & 1) != 0;
@@ -49,7 +50,7 @@ void pp_RaceStateMachine_Update(void)
             if (hit) break;
         }
         if (i >= n) return;
-        pp_st_u32(0x8015698Cu, (u32)i);
+        ST(p1_cur, 5, buttons, (u32)i);
         pp_st_u8(0x80117350u, pp_ld_s8(0x80156CF0u + (u32)(i * 16)) == 0);
         B4FB0(1);
         pp_st_u32(MENUROW, 0);
@@ -58,7 +59,7 @@ void pp_RaceStateMachine_Update(void)
         snd_master_volume_queue(0.0f, pp_ld_f32(0x801242A8u), 1, 0);
         call0(0x800D5374u, "snd_listeners_free");
         call0(0x800D5798u, "players_frame_update");
-        for (u32 p = pp_ld_u32(0x80143FD8u); p; p = pp_ld_u32(p)) {
+        for (u32 p = LD(g_race_state.level_object_list); p; p = pp_ld_u32(p)) {
             pp_st_u8(p + 0x64, 2);
             pp_st_u32(p + 0x60, (u32)-1);
         }
@@ -79,13 +80,13 @@ void pp_RaceStateMachine_Update(void)
                 call0(0x800D6530u, "snd_listeners_init");
                 w2_msg(9);
                 w2_D6160(1);
-                if (!((pp_ld_u32(0x801174B4u) << 10) & 0x80000000u)) w2_D6160(0);
+                if (!((LD(g_gstate) << 10) & 0x80000000u)) w2_D6160(0);
                 call0(0x800D60ACu, "race_go_start");
                 player_mode_set(-1, 0);
                 return;
             case 1: B4FB0(5); break;
             case 2:
-                pp_st_u8(0x8015418Cu + pp_ld_u32(0x8015698Cu), 1);
+                pp_st_u8(0x8015418Cu + LD(p1_cur, 5, buttons), 1);
                 B4FB0(4);
                 break;
             case 3: B4FB0(2); break;
@@ -97,7 +98,7 @@ void pp_RaceStateMachine_Update(void)
                 break;
             case 7:
                 if (pp_ld_f32(0x801543CCu) < 15.0f) {
-                    u32 o = pp_ld_u32(0x801174B4u);
+                    u32 o = LD(g_gstate);
                     pp_st_u8(0x80114650u, 0);
                     if (!((o << 9) & 0x80000000u)) goto e68;
                     goto de0;
@@ -140,7 +141,7 @@ void pp_RaceStateMachine_Update(void)
         }
         if (f & 2) {
             if (pp_ld_s8(0x80117354u) != 0) {
-                u32 o = pp_ld_u32(0x801174B4u);
+                u32 o = LD(g_gstate);
                 u32 st = pp_ld_u32(GSTATE);
                 if (((o << 9) & 0x80000000u) && st == 8) goto de0;
                 pp_st_u8(0x80114650u, st == 7);
@@ -157,7 +158,7 @@ void pp_RaceStateMachine_Update(void)
     }
     goto tail;
 de0:
-    pp_st_u8(0x80142699u, 1);
+    ST(gRaceControlByte, 1);
     w2_reset_seq();
     goto tail;
 e68:
@@ -172,7 +173,7 @@ tail:;
             if (st != 5 && st != 4 && st != 2 && st != 3) call0(0x800B438Cu, "pause_msg_box_update");
         }
     }
-    if (pp_ld_s8(0x80157244u) != 0) {
+    if (LD(g_abort_flag) != 0) {
         pp_st_u8(0x80114650u, 0);
         w2_reset_seq();
         call0(0x800D5A04u, "race_teardown");

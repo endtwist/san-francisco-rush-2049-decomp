@@ -14,6 +14,7 @@
  * ROM: 0x800AD650 (228 bytes)  trk_poly_mat
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_movcoll_rotate(s32 tag, u32 origin, u32 m1, u32 m2);
@@ -32,8 +33,8 @@ void pp_movcoll_rotate(s32 tag, u32 origin, u32 m1, u32 m2)
         u32 i;
         s32 count;
         count = 0;
-        item = pp_ld_u32(0x801525ECu);
-        for (i = 0; i < pp_ld_u16(0x8015267Cu); i++, ({ u32 _o = item; item += 32u; _o; }))
+        item = LD(movcoll_items);
+        for (i = 0; i < LD(movcoll_item_count); i++, ({ u32 _o = item; item += 32u; _o; }))
             {
                 if (tag == pp_ld_u16(item + 0 /*Item.tag*/))
                     {
@@ -41,7 +42,7 @@ void pp_movcoll_rotate(s32 tag, u32 origin, u32 m1, u32 m2)
                         pp_trk_poly_mat(item + 4 /*Item.rot*/, _fp + 36);
                         mat3_mul(m1, _fp + 36, _fp + 72);
                         mat3_mul(m2, _fp + 72, _fp + 36);
-                        out = pp_ld_u32(0x801497F8u) + pp_ld_u16(item + 2 /*Item.matrix*/) * 24u + 4 /*OutMatrix.rot*/;
+                        out = LD(g_g_polys) + pp_ld_u16(item + 2 /*Item.matrix*/) * 24u + 4 /*OutMatrix.rot*/;
                         pp_st_s16(out + 0 * 2u, pp_f2i_s16(pp_ld_f32(_fp + 36 + 0 * 12u + 0 * 4u) * 16384.0f));
                         pp_st_s16(out + 1 * 2u, pp_f2i_s16(pp_ld_f32(_fp + 36 + 0 * 12u + 1 * 4u) * 16384.0f));
                         pp_st_s16(out + 2 * 2u, pp_f2i_s16(pp_ld_f32(_fp + 36 + 0 * 12u + 2 * 4u) * 16384.0f));
@@ -68,7 +69,7 @@ void pp_movcoll_rotate(s32 tag, u32 origin, u32 m1, u32 m2)
                         pp_st_s32(_fp + 0 + 0 * 4u, pp_f2i_s32(pp_ld_f32(_fp + 12 + 0 * 4u) * 32.0f));
                         pp_st_s32(_fp + 0 + 1 * 4u, pp_f2i_s32(pp_ld_f32(_fp + 12 + 1 * 4u) * 32.0f));
                         pp_st_s32(_fp + 0 + 2 * 4u, pp_f2i_s32(pp_ld_f32(_fp + 12 + 2 * 4u) * 32.0f));
-                        pt = pp_ld_u32(0x8015201Cu) + pp_ld_u16(item + 22 /*Item.point*/) * 8u;
+                        pt = LD(g_g_verts) + pp_ld_u16(item + 22 /*Item.point*/) * 8u;
                         pp_st_u16(pt + 6 /*OutPoint.frac*/, (u16)(((pp_ld_s32(_fp + 0 + 0 * 4u) & 31) << 10) + ((pp_ld_s32(_fp + 0 + 1 * 4u) & 31) << 5) + (pp_ld_s32(_fp + 0 + 2 * 4u) & 31)));
                         pp_st_s16(pt + 0 /*OutPoint.pos*/ + 0 * 2u, (s16)(pp_ld_s32(_fp + 0 + 0 * 4u) >> 5));
                         pp_st_s16(pt + 0 /*OutPoint.pos*/ + 1 * 2u, (s16)(pp_ld_s32(_fp + 0 + 1 * 4u) >> 5));

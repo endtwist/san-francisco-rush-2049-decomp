@@ -9,6 +9,7 @@
  * ROM: 0x800AC8D4 (232 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_car_part_slots_init(s16 idx);
 
@@ -18,7 +19,7 @@ void pp_car_part_slots_init(s16 idx)
     {
         u32 car;
         u32 r;
-        if (pp_ld_u32(0x801174B4u) & 8)
+        if (LD(g_gstate) & 8)
             {
                 return;
             }

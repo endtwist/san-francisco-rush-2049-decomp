@@ -11,6 +11,7 @@
  * ROM: 0x8001C1D8 (440 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_synthInit(u32 configuration);
@@ -19,54 +20,54 @@ void pp_synthInit(u32 configuration)
 {
     {
         s32 i;
-        pp_st_s32(0x8004F800u, (s32)configuration);
+        ST(g_synth.mixer_rate, (s32)configuration);
         pp_st_u32(0x8004F804u, 10240);
         synthSetBpm(120, 255);
-        pp_st_u8(0x8004F2F8u, 0);
+        ST(g_synth.mono, 0);
         for (i = 0; i < 32; i++)
             {
-                pp_st_u32(0x8004BEB8u + (u32)i * 416u + 96 /*VoiceState_80019C8C.identifier*/, 4294967295u);
-                pp_st_u32(0x8004BEB8u + (u32)i * 416u + 0 /*VoiceState_80019C8C.command00*/, 0);
+                ST(arr_8004BEB8, i, identifier, 4294967295u);
+                ST(arr_8004BEB8, i, command00, 0);
                 pp_st_u32(0x8004BEB8u + (u32)i * 416u + 36 /*VoiceState_80019C8C.flags*/, 0);
-                pp_st_u32(0x8004BEB8u + (u32)i * 416u + 40 /*VoiceState_80019C8C.age28*/, 0);
-                pp_st_u8(0x8004BEB8u + (u32)i * 416u + 46 /*VoiceState_80019C8C.channel2E*/, 0);
-                pp_st_u16(0x8004BEB8u + (u32)i * 416u + 104 /*VoiceState_80019C8C.loop68*/, 0);
-                pp_st_u8(0x8004BEB8u + (u32)i * 416u + 74 /*VoiceState_80019C8C.channel*/, 255);
-                pp_st_u32(0x8004BEB8u + (u32)i * 416u + 48 /*VoiceState_80019C8C.volume30*/, 0);
-                pp_st_u8(0x8004BEB8u + (u32)i * 416u + 153 /*VoiceState_80019C8C.depth99*/, 128);
-                pp_st_u8(0x8004BEB8u + (u32)i * 416u + 154 /*VoiceState_80019C8C.flag9A*/, 0);
-                pp_st_u32(0x8004BEB8u + (u32)i * 416u + 56 /*VoiceState_80019C8C.panning38*/, 4128768);
-                pp_st_u32(0x8004BEB8u + (u32)i * 416u + 64 /*VoiceState_80019C8C.words40*/ + 0 * 4u, 0);
-                pp_st_u32(0x8004BEB8u + (u32)i * 416u + 64 /*VoiceState_80019C8C.words40*/ + 1 * 4u, 0);
-                pp_st_u8(0x8004BEB8u + (u32)i * 416u + 72 /*VoiceState_80019C8C.status48*/, 0);
-                pp_st_u8(0x8004BEB8u + (u32)i * 416u + 73 /*VoiceState_80019C8C.status49*/, 0);
-                pp_st_u8(0x8004BEB8u + (u32)i * 416u + 189 /*VoiceState_80019C8C.activeBD*/, 0);
-                pp_st_u8(0x8004BEB8u + (u32)i * 416u + 190 /*VoiceState_80019C8C.groupBE*/, 23);
+                ST(arr_8004BEB8, i, age28, 0);
+                ST(arr_8004BEB8, i, channel2E, 0);
+                ST(arr_8004BEB8, i, loop68, 0);
+                ST(arr_8004BEB8, i, channel, 255);
+                ST(arr_8004BEB8, i, volume30, 0);
+                ST(arr_8004BEB8, i, depth99, 128);
+                ST(arr_8004BEB8, i, flag9A, 0);
+                ST(arr_8004BEB8, i, panning38, 4128768);
+                ST(synth_voices, i, pitch_accum, 0);
+                ST(arr_8004BEB8, i, words40[1], 0);
+                ST(synth_voices, i, pitch_step_reload, 0);
+                ST(arr_8004BEB8, i, status49, 0);
+                ST(arr_8004BEB8, i, activeBD, 0);
+                ST(arr_8004BEB8, i, groupBE, 23);
                 pp_st_u32(0x8004BEB8u + (u32)i * 416u + 364 /*VoiceState_80019C8C.word16C*/, 0);
                 pp_st_u16(0x8004BEB8u + (u32)i * 416u + 368 /*VoiceState_80019C8C.half170*/, 0);
                 pp_st_u32(0x8004BEB8u + (u32)i * 416u + 376 /*VoiceState_80019C8C.word178*/, 0);
                 pp_st_u16(0x8004BEB8u + (u32)i * 416u + 380 /*VoiceState_80019C8C.half17C*/, 0);
-                pp_st_u32(0x8004BEB8u + (u32)i * 416u + 140 /*VoiceState_80019C8C.glide*/, 100);
-                pp_st_u8(0x8004BEB8u + (u32)i * 416u + 152 /*VoiceState_80019C8C.state98*/, 0);
+                ST(arr_8004BEB8, i, glide, 100);
+                ST(arr_8004BEB8, i, state98, 0);
             }
         for (i = 0; i < 32; i++)
             {
-                pp_st_u32(0x8004F300u + (u32)i * 40u + 0 /*ChannelState.word00*/, 0);
-                pp_st_u32(0x8004F300u + (u32)i * 40u + 4 /*ChannelState.word04*/, 0);
-                pp_st_u32(0x8004F300u + (u32)i * 40u + 12 /*ChannelState.pending0C*/, 0);
-                pp_st_u8(0x8004F300u + (u32)i * 40u + 20 /*ChannelState.kind14*/, 4);
-                pp_st_u32(0x8004F300u + (u32)i * 40u + 24 /*ChannelState.value18*/, 8323072);
+                ST(arr_8004F300, i, volume, 0);
+                ST(arr_8004F300, i, target, 0);
+                ST(arr_8004F300, i, time, 0);
+                ST(arr_8004F300, i, type, 4);
+                ST(arr_8004F300, i, pauseVolume, 8323072);
             }
         pp_st_u8(0x8004F300u + 31 * 40u + 20 /*ChannelState.kind14*/, 1);
         for (i = 0; i < 8; i++)
-            pp_st_u8(0x8004F300u + (u32)(i + 23) * 40u + 20 /*ChannelState.kind14*/, 0);
+            ST(arr_8004F300, i + 23, type, 0);
         pp_st_u32(0x8004F300u + 21 * 40u + 0 /*ChannelState.word00*/, 8323072);
         pp_st_u32(0x8004F300u + 22 * 40u + 0 /*ChannelState.word00*/, 8323072);
         vidInit();
         voiceInit();
         for (i = 0; i < 16; i++)
             {
-                pp_st_s16(0x8004BE98u + (u32)i * 2u, 0);
+                ST(arr_8004BE98, i, word, 0);
             }
         voiceInitLastStarted();
     }

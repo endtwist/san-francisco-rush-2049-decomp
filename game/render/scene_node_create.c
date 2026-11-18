@@ -12,6 +12,7 @@
  * ROM: 0x8008E26C (300 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_scene_node_create(s32 a, u32 b, s16 parent, s32 d);
@@ -24,7 +25,7 @@ s32 pp_scene_node_create(s32 a, u32 b, s16 parent, s32 d)
         s32 off;
         for (i = 0; i < pp_ld_s32(0x80156990u); i++)
             {
-                if (pp_ld_u16(0x8012E700u + (u32)i * 68u + 20 /*Ent.id*/) == 65535)
+                if (LD(models, i, id) == 65535)
                     {
                         break;
                     }
@@ -34,9 +35,9 @@ s32 pp_scene_node_create(s32 a, u32 b, s16 parent, s32 d)
             {
                 pp_st_s32(0x80156990u, pp_ld_s32(0x80156990u) + 1);
             }
-        if (pp_ld_s32(0x801569A8u) < pp_ld_s32(0x80156990u))
+        if (LD(gObjectMaxCount) < pp_ld_s32(0x80156990u))
             {
-                pp_st_s32(0x801569A8u, pp_ld_s32(0x80156990u));
+                ST(gObjectMaxCount, pp_ld_s32(0x80156990u));
             }
         e = 0x8012E700u + (u32)off * 1u;
         pp_st_s32(e + 0 /*Ent.w0*/, d);

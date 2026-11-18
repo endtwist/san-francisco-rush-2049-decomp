@@ -7,6 +7,7 @@
  * ROM: 0x800D6698 (296 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_audio_options_exit(void);
@@ -24,7 +25,7 @@ void pp_audio_options_exit(void)
         temp_v0_2 = 0;
         rom_osSendMesg(0x80142728u, 0, 0);
         rom_osSendMesg(0x801427A8u, temp_v0, 0);
-        if (pp_ld_s8(0x8011062Cu) != temp_v0_2)
+        if (LD(audio_options.open) != temp_v0_2)
             {
                 var_s0 = 0x801102B4u;
                 /* fixed: the near-miss source called snd_cmd_alloc (message-slot allocator) a second time here;
@@ -41,23 +42,23 @@ void pp_audio_options_exit(void)
                         var_s0 = var_s0 + 16 * 4u;
                     }
                 while (var_s0 != 0x801105B4u);
-                pp_st_s32(0x801105B4u, new_var);
+                ST(audio_options.rows_built, new_var);
                 temp_v0_2++;
                 temp_v0_2--;
                 if (!(pp_ld_s32(0x801174B4u) & 2080636926))
                     {
                         ui_boxes_release_all(new_var);
-                        pp_st_s32(0x80110648u, new_var);
+                        ST(audio_options.title_box, new_var);
                     }
-                pp_st_s8(0x8011062Cu, (s8)(pp_ld_s8(0x8011062Cu) + new_var));
-                if (pp_ld_s32(0x80110630u) != new_var)
+                ST(audio_options.open, (s8)(LD(audio_options.open) + new_var));
+                if (LD(audio_options.blit) != new_var)
                     {
                         RemoveBlit(pp_ld_s32(0x80110630u));
-                        pp_st_s32(0x80110630u, 0);
+                        ST(audio_options.blit, 0);
                     }
                 view_frame_quads_free();
-                pp_st_s8(0x80110634u, (s8)new_var);
-                pp_st_s8(0x8011062Cu, 0);
+                ST(audio_options.boxes_created, (s8)new_var);
+                ST(audio_options.open, 0);
             }
     }
 }

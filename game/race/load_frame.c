@@ -18,6 +18,7 @@
  */
 #include "runtime/pp_rt.h"
 #include "rom_calls.h"
+#include "state.h"
 
 #define LOS 0x801613C0u
 #define PREC 0x80152818u      /* player records, 0x3B8 bytes */
@@ -28,8 +29,8 @@ void race_frame_human_visibility(void)
     PP_FRAME_ROM(sp, 0xB0);   /* frame */
     for (u32 a = LOS; a < LOS + 16u; a++) pp_st_u8(a, 0);
     if (pp_ld_s8(0x801613A8u) == 0) return;
-    if (pp_ld_s32(0x8014A110u) != 6) return;
-    s32 n = pp_ld_s16(0x8014A108u);
+    if (LD(g_game_mode) != 6) return;
+    s32 n = LD(g_num_humans);
     s32 last = n - 1;
     if (last <= 0) return;
     s32 i = 0;
@@ -54,7 +55,7 @@ void race_frame_human_visibility(void)
                     pp_st_u8(LOS + 4u * (u32)i + (u32)j, 1);
                     pp_st_u8(LOS + 4u * (u32)j + (u32)i, 1);
                 }
-                n = pp_ld_s16(0x8014A108u);
+                n = LD(g_num_humans);
                 j++;
                 pj += 0x3B8u;
             } while (j < n);

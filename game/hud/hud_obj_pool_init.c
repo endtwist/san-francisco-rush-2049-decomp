@@ -6,6 +6,7 @@
  * ROM: 0x800A5488 (116 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_hud_obj_pool_init(void);
 
@@ -17,7 +18,7 @@ void pp_hud_obj_pool_init(void)
             {
                 pp_st_s32(0x80149450u + (u32)i * 4u, (s32)(0x80146210u + (u32)(i << 6) * 1u));
             }
-        pp_st_s32(0x80149788u, 0);
+        ST(g_hud.blit_active_count, 0);
         pp_st_s32(0x801146E8u, 0);
     }
 }

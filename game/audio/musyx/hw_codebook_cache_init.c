@@ -10,6 +10,7 @@
  * ROM: 0x80011F60 (604 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_hw_codebook_cache_init(s32 count);
@@ -18,11 +19,11 @@ void pp_hw_codebook_cache_init(s32 count)
 {
     {
         s32 i;
-        pp_st_u32(0x80038338u, pp_call_i(pp_ld_u32(0x80038018u), "ii", "indirect", 2, pp_ai((u32)count * 20u), pp_ai(0)));
-        pp_st_u32(0x8003833Cu, pp_call_i(pp_ld_u32(0x80038018u), "ii", "indirect", 2, pp_ai((u32)(count * 256)), pp_ai(0)));
+        pp_st_u32(0x80038338u, pp_call_i(LD(g_hw.alloc_fn), "ii", "indirect", 2, pp_ai((u32)count * 20u), pp_ai(0)));
+        pp_st_u32(0x8003833Cu, pp_call_i(LD(g_hw.alloc_fn), "ii", "indirect", 2, pp_ai((u32)(count * 256)), pp_ai(0)));
         rom_osInvalDCache(pp_ld_u32(0x8003833Cu), count * 256);
-        pp_st_u32(0x80038344u, 0);
-        pp_st_u32(0x80038348u, pp_ld_u32(0x80038338u));
+        ST(g_active, 0);
+        ST(g_freel, pp_ld_u32(0x80038338u));
         pp_st_u32(pp_ld_u32(0x80038338u) + 0 * 20u + 8 /*AudioBufferNode.buffer*/, pp_ld_u32(0x8003833Cu));
         pp_st_u32(pp_ld_u32(0x80038338u) + 0 * 20u + 4 /*AudioBufferNode.previous*/, 0);
         for (i = 1; i < count; i++)

@@ -10,6 +10,7 @@
  * ROM: 0x800A78BC (252 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 u32 pp_prim_alloc(s32 active, u32 vertices, u16 parameter, u32 color, u16 flags, s32 indexed);
@@ -19,7 +20,7 @@ u32 pp_prim_alloc(s32 active, u32 vertices, u16 parameter, u32 color, u16 flags,
     {
         s32 i;
         u32 record;
-        for (i = 0; i < pp_ld_s32(0x801613B4u); i++)
+        for (i = 0; i < LD(prim_pool.count); i++)
             {
                 if (!pp_ld_s16(0x8015B268u + (u32)i * 88u + 0 /*Record88.active*/))
                     break;
@@ -27,10 +28,10 @@ u32 pp_prim_alloc(s32 active, u32 vertices, u16 parameter, u32 color, u16 flags,
         if (i >= 200)
             return 0;
         record = 0x8015B268u + (u32)i * 88u;
-        if (i >= pp_ld_s32(0x801613B4u))
-            pp_st_s32(0x801613B4u, i + 1);
-        if (pp_ld_s32(0x8014269Cu) < pp_ld_s32(0x801613B4u))
-            pp_st_s32(0x8014269Cu, pp_ld_s32(0x801613B4u));
+        if (i >= LD(prim_pool.count))
+            ST(prim_pool.count, i + 1);
+        if (pp_ld_s32(0x8014269Cu) < LD(prim_pool.count))
+            pp_st_s32(0x8014269Cu, LD(prim_pool.count));
         pp_st_u16(record + 2 /*Record88.flags*/, flags);
         if (indexed)
             {

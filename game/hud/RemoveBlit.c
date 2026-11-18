@@ -7,6 +7,7 @@
  * ROM: 0x800B358C (160 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_RemoveBlit(u32 voice);
 
@@ -17,9 +18,9 @@ void pp_RemoveBlit(u32 voice)
         s32 s;
         while (voice != 0)
             {
-                for (i = 0; i < pp_ld_s32(0x80149788u); i++)
+                for (i = 0; i < LD(g_hud.blit_active_count); i++)
                     {
-                        if (voice == pp_ld_u32(0x80149450u + (u32)i * 4u))
+                        if (voice == LD(blit_pool, i, blit))
                             break;
                     }
                 if (i)
@@ -27,9 +28,9 @@ void pp_RemoveBlit(u32 voice)
                     }
                 s = pp_ld_u16(voice + 52 /*Voice.slot*/);
                 pp_st_u8(0x80140BF0u + (u32)s * 32u + 22 /*PadConfig.state*/, 2);
-                pp_st_s32(0x80149788u, pp_ld_s32(0x80149788u) - 1);
-                pp_st_u32(0x80149450u + (u32)i * 4u, pp_ld_u32(0x80149450u + (u32)pp_ld_s32(0x80149788u) * 4u));
-                pp_st_u32(0x80149450u + (u32)pp_ld_s32(0x80149788u) * 4u, voice);
+                ST(g_hud.blit_active_count, LD(g_hud.blit_active_count) - 1);
+                ST(blit_pool, i, blit, LD(blit_pool, LD(g_hud.blit_active_count), blit));
+                ST(blit_pool, LD(g_hud.blit_active_count), blit, voice);
                 voice = pp_ld_u32(voice + 60 /*Voice.next*/);
             }
     }

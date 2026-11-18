@@ -6,6 +6,7 @@
  * ROM: 0x800F2888 (416 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_name_entry_init(void);
@@ -17,12 +18,12 @@ void pp_name_entry_init(void)
         s32 j;
         s32 k;
         u32 profile;
-        for (i = 0; i < pp_ld_s16(0x8014A108u); i++)
+        for (i = 0; i < LD(g_num_humans); i++)
             {
-                profile = pp_ld_u32(0x8014A118u + (u32)i * 76u + 72 /*.profile*/);
+                profile = LD(players, i, handle);
                 if (pp_ld_s32(pp_ld_u32(profile) + 8 /*.unk08*/) == 0)
                     {
-                        pp_st_s32(0x801424F0u + (u32)i * 4u, pp_ld_s32(0x801148D4u + pp_ld_u8(0x8014A118u + (u32)i * 76u + 1 /*.active*/) * 4u));
+                        pp_st_s32(0x801424F0u + (u32)i * 4u, pp_ld_s32(0x801148D4u + LD(players, i, port) * 4u));
                     }
                 else
                     {
@@ -34,18 +35,18 @@ void pp_name_entry_init(void)
                             {
                                 if (pp_ld_s8(0x80151AC0u + (u32)j * 5u + (u32)k * 1u) == i)
                                     {
-                                        pp_st_s8(0x80143F18u + (u32)i * 1u, 1);
+                                        ST(new_aux, i, flag, 1);
                                     }
                             }
                     }
-                if (pp_ld_s8(0x80143F18u + (u32)i * 1u) == 0)
+                if (LD(new_aux, i, flag) == 0)
                     {
                         continue;
                     }
                 if (pp_ld_s32(pp_ld_u32(profile) + 8 /*.unk08*/) == 0)
                     {
-                        pp_st_s8(0x80143F18u + (u32)i * 1u, 1);
-                        pp_st_s16(0x80144010u + (u32)i * 2u, -1);
+                        ST(new_aux, i, flag, 1);
+                        ST(name_entry, i, cell, -1);
                         if ((u32)pp_ld_s32(0x801424F0u + (u32)i * 4u) == 4294967295u)
                             {
                                 rom_memset(0x80143A50u + (u32)i * 13u, 0, 13);
@@ -58,7 +59,7 @@ void pp_name_entry_init(void)
                     }
                 else
                     {
-                        pp_st_s8(0x80143F18u + (u32)i * 1u, 0);
+                        ST(new_aux, i, flag, 0);
                         rom_strcpy(0x80143A50u + (u32)i * 13u, pp_ld_u32(profile) + 20 /*.name*/);
                     }
             }

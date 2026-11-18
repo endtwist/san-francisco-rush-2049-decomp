@@ -5,6 +5,7 @@
  * ROM: 0x800171C0 (220 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_seq_note_pool_init(void);
 
@@ -14,10 +15,10 @@ void pp_seq_note_pool_init(void)
         u32 previous;
         s32 i;
         previous = 0;
-        pp_st_u32(0x80043EB0u, 0x800426B0u);
+        ST(st_seq.note_free_list, 0x800426B0u);
         for (i = 0; i < 256; i++)
             {
-                pp_st_u32(0x800426B0u + (u32)i * 24u + 4 /*SequenceNode.previous*/, previous);
+                ST(arr_800426B0, i, previous, previous);
                 if (previous != 0)
                     {
                         pp_st_u32(previous + 0 /*SequenceNode.next*/, 0x800426B0u + (u32)i * 24u);

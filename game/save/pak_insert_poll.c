@@ -10,6 +10,7 @@
  * ROM: 0x800A43FC (212 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_pak_insert_poll(void);
 
@@ -17,22 +18,22 @@ void pp_pak_insert_poll(void)
 {
     {
         s32 i;
-        if (pp_ld_s8(0x8011EAE0u))
+        if (LD(st_pak.active))
             {
                 for (i = 0; i < 4; i++)
                     {
-                        if ((pp_ld_u8(0x80149440u + (u32)i * 4u + 2 /*OSContStatus.status*/) & 1) && !(pp_ld_u8(0x80149440u + (u32)i * 4u + 2 /*OSContStatus.status*/) & 2))
+                        if ((LD(cont_status, i, status) & 1) && !(LD(cont_status, i, status) & 2))
                             {
-                                if (!pp_ld_s8(0x80144030u + (u32)i * 772u + 2 /*Pak772.inserted*/))
+                                if (!LD(paks, i, inserted))
                                     {
-                                        pp_st_s8(0x80144030u + (u32)i * 772u + 2 /*Pak772.inserted*/, 1);
+                                        ST(paks, i, inserted, 1);
                                     }
                             }
                         else
-                            if (pp_ld_s8(0x80144030u + (u32)i * 772u + 2 /*Pak772.inserted*/))
+                            if (LD(paks, i, inserted))
                                 {
-                                    pp_st_s8(0x80144030u + (u32)i * 772u + 2 /*Pak772.inserted*/, 0);
-                                    pp_st_s8(0x80144030u + (u32)i * 772u + 3 /*Pak772.changed*/, 1);
+                                    ST(paks, i, inserted, 0);
+                                    ST(paks, i, changed, 1);
                                 }
                     }
             }

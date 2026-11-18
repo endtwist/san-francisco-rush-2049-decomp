@@ -11,6 +11,7 @@
  * ROM: 0x800BA2B8 (436 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 s16 pp_gate_route_cross_find(s16 gate, s16 path);
 
@@ -31,7 +32,7 @@ s16 pp_gate_route_cross_find(s16 gate, s16 path)
         s16 i;
         s16 sign;
         pp_st_f32(_fp + 8 + 0 * 4u, pp_ld_f32(0x80151CE8u + (u32)gate * 80u + 24 /*Gate.dir*/ + 0 * 4u));
-        pp_st_f32(_fp + 8 + 1 * 4u, pp_ld_f32(0x80151CE8u + (u32)gate * 80u + 24 /*Gate.dir*/ + 2 * 4u));
+        pp_st_f32(_fp + 8 + 1 * 4u, LD(checkpoints, gate, normal[2]));
         best = 1.0e20f;
         for (n = -1, i = 0; n < pp_ld_u16(0x8012E5E8u + (u32)path * 8u + 0 /*PathDesc.count*/); i++, n++)
             {
@@ -39,8 +40,8 @@ s16 pp_gate_route_cross_find(s16 gate, s16 path)
                     {
                         i = 0;
                     }
-                pp_st_f32(_fp + 0 + 0 * 4u, (f32)(s32)pp_ld_s16(pp_ld_u32(0x8012E5E8u + (u32)path * 8u + 4 /*PathDesc.points*/) + (u32)i * 8u + 0 /*PathPoint.x*/) - pp_ld_f32(0x80151CE8u + (u32)gate * 80u + 12 /*Gate.pos*/ + 0 * 4u));
-                pp_st_f32(_fp + 0 + 1 * 4u, (f32)(s32)pp_ld_s16(pp_ld_u32(0x8012E5E8u + (u32)path * 8u + 4 /*PathDesc.points*/) + (u32)i * 8u + 4 /*PathPoint.z*/) - pp_ld_f32(0x80151CE8u + (u32)gate * 80u + 12 /*Gate.pos*/ + 2 * 4u));
+                pp_st_f32(_fp + 0 + 0 * 4u, (f32)(s32)pp_ld_s16(LD(routes, path, points) + (u32)i * 8u + 0 /*PathPoint.x*/) - pp_ld_f32(0x80151CE8u + (u32)gate * 80u + 12 /*Gate.pos*/ + 0 * 4u));
+                pp_st_f32(_fp + 0 + 1 * 4u, (f32)(s32)pp_ld_s16(LD(routes, path, points) + (u32)i * 8u + 4 /*PathPoint.z*/) - LD(checkpoints, gate, pos[2]));
                 dist = pp_ld_f32(_fp + 0 + 0 * 4u) * pp_ld_f32(_fp + 0 + 0 * 4u) + pp_ld_f32(_fp + 0 + 1 * 4u) * pp_ld_f32(_fp + 0 + 1 * 4u);
                 if (pp_ld_f32(_fp + 0 + 0 * 4u) * pp_ld_f32(_fp + 8 + 0 * 4u) + pp_ld_f32(_fp + 0 + 1 * 4u) * pp_ld_f32(_fp + 8 + 1 * 4u) < 0.0f)
                     {
@@ -55,7 +56,7 @@ s16 pp_gate_route_cross_find(s16 gate, s16 path)
                         best = dist;
                         pp_st_s16(_fp_rom + 18, i);
                     }
-                if (n >= 0 && dist <= (f32)pp_ld_s32(0x80151CE8u + (u32)gate * 80u + 36 /*Gate.radius*/) && lastDist <= (f32)pp_ld_s32(0x80151CE8u + (u32)gate * 80u + 36 /*Gate.radius*/) && sign != lastSign)
+                if (n >= 0 && dist <= (f32)LD(checkpoints, gate, radius2) && lastDist <= (f32)LD(checkpoints, gate, radius2) && sign != lastSign)
                     {
                         break;
                     }

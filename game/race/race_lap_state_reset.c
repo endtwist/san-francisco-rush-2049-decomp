@@ -8,6 +8,7 @@
  * ROM: 0x800F7EB0 (140 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_race_lap_state_reset(void);
 
@@ -16,7 +17,7 @@ void pp_race_lap_state_reset(void)
     {
         s32 i;
         s32 j;
-        for (i = 0; i < pp_ld_s16(0x8014A108u); i++)
+        for (i = 0; i < LD(g_num_humans); i++)
             {
                 pp_st_u8(0x80144018u + (u32)i * 1u, 0);
                 pp_st_f32(0x80144DA8u + (u32)i * 4u, 5999.999f);

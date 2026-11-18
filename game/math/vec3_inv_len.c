@@ -7,6 +7,7 @@
  * ROM: 0x8008B424 (80 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 f32 pp_vec3_inv_len(u32 v);
 
@@ -15,8 +16,8 @@ f32 pp_vec3_inv_len(u32 v)
 {
     {
         f32 sum = (pp_ld_f32(v + 0 * 4u) * pp_ld_f32(v + 0 * 4u) + pp_ld_f32(v + 1 * 4u) * pp_ld_f32(v + 1 * 4u)) + pp_ld_f32(v + 2 * 4u) * pp_ld_f32(v + 2 * 4u);
-        if (sum < pp_ld_f32(0x80123888u))
-            sum = pp_ld_f32(0x80123888u);
+        if (sum < LD(g_vec3_inv_len.min_length_sq))
+            sum = LD(g_vec3_inv_len.min_length_sq);
         return 1.0f / sqrtf(sum);
     }
 }

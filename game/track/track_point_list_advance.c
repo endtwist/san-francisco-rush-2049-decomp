@@ -9,6 +9,7 @@
  * ROM: 0x800B9284 (136 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_track_point_list_advance(void);
 
@@ -18,10 +19,10 @@ void pp_track_point_list_advance(void)
     {
         s32 index;
         s32 next;
-        if (pp_ld_s8(0x80152570u))
-            index = pp_ld_s8(0x8014978Cu) + 6;
+        if (LD(hhigh))
+            index = LD(g_track_index) + 6;
         else
-            index = pp_ld_s8(0x8014978Cu);
+            index = LD(g_track_index);
         next = pp_ld_s16(0x801613D0u + (u32)index * 2u) + 1;
         if (next < 0 || next >= pp_ld_s16(0x80117408u + (u32)index * 2u))
             next = 0;

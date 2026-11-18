@@ -9,6 +9,7 @@
  * ROM: 0x8008B640 (92 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static u32 pp_model_mat(s16 idx);
@@ -19,7 +20,7 @@ static
 u32 pp_model_mat(s16 idx)
 {
     {
-        return pp_ld_u32(0x8012E708u + (u32)idx * 68u + 0 /*.m*/);
+        return LD(models, idx, obj);
     }
 }
 

@@ -18,6 +18,7 @@
  */
 #include "crash/crash.h"
 #include "rom_calls.h"
+#include "state.h"
 
 #define G_HUMANS   0x8014A108u   /* s16 */
 #define G_CARFLAGS 0x801392D8u   /* u32[slot] */
@@ -56,7 +57,7 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, u32 vec)
     s16 sub = (s16)pp_ld_u16(car + 0x61C + type * 2u);
     u32 col[6];
     for (int k = 0; k < 6; k++) col[k] = pp_ld_u32(0x8011749Cu + 4u * (u32)k);   /* sp+0x274..0x260 */
-    if (pp_ld_s8(0x80143F14u) == 0 && type < 4 && alt == 0) return;
+    if (LD(crash_effect_early) == 0 && type < 4 && alt == 0) return;
     s32 v = (s16)(pp_ld_s16(rec + 0xF8) >> 2);
     f32 fv = rf((u32)v); fv = fv < 0.0f ? -fv : fv;
     s32 count = 1;
@@ -103,7 +104,7 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, u32 vec)
             pp_st_u32(ent + 0x34, m);
             pp_st_f32(model_rec(m) + 0x10, pp_ld_f32(0x80123964u));
         } else {
-            s32 vn = pp_ld_s8(0x8014978Cu);
+            s32 vn = LD(g_track_index);
             u32 m;
             if (pp_ld_s8(0x80156994u) == 0 && vn >= 0 && vn < 6) {
                 pp_st_s16(ent + 0x56, 0);
@@ -182,7 +183,7 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, u32 vec)
         case 5: {
             pp_st_f32(model_rec(pp_ld_u32(ent + 0x34)) + 0xC, pp_ld_f32(0x80123990u));
             u32 h = pp_ld_u16(0x8013F380u + (u32)i * 2u);
-            u32 p = (h & 0x3FFu) * 36u + pp_ld_u32(0x80151AE8u + (u32)((s32)h >> 10) * 8u);
+            u32 p = (h & 0x3FFu) * 36u + LD(arr_80151AE8, (s32)h >> 10, first);
             scene_node_tex_set((s32)pp_ld_s16(ent + 0x36), p, -1);
             x = pp_ld_f32(rec + 8); y = pp_ld_f32(rec + 0xC); z = pp_ld_f32(rec + 0x10);
             pp_st_f32(ent + 0x44, rf(rng()) * 4.0f / k32768 - 2.0f);

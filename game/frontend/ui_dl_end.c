@@ -7,6 +7,7 @@
  * ROM: 0x800A48C8 (108 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 u32 pp_ui_dl_end(void);
 
@@ -15,7 +16,7 @@ u32 pp_ui_dl_end(void)
     {
         s32 temp_v0;
         u32 new_var;
-        new_var = (u32)(pp_ld_s32(0x8012E6C0u) * 19200) * 1u + 0x80124FE8u;
+        new_var = (u32)(LD(arr_8012E690, 4, x) * 19200) * 1u + 0x80124FE8u;
         do
             {
                 temp_v0 = pp_ld_s32(0x80149438u);

@@ -10,6 +10,7 @@
  * ROM: 0x800A1BB4 (184 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_pak_port_dirty_refresh(s32 index);
 
@@ -19,9 +20,9 @@ void pp_pak_port_dirty_refresh(s32 index)
         u32 data;
         u32 p;
         u32 next;
-        if (pp_ld_s8(0x80144030u + (u32)index * 772u + 11 /*Rec.active*/) != 0)
+        if (LD(paks, index, active) != 0)
             {
-                p = pp_ld_u32(0x80144D68u + (u32)index * 16u + 0 /*ModelList.head*/);
+                p = LD(pak_note_lists, index, head);
                 while (p != 0)
                     {
                         data = pp_ld_u32(p + 0 /*ModelLink.data*/);
@@ -34,7 +35,7 @@ void pp_pak_port_dirty_refresh(s32 index)
                         p = next;
                     }
                 if (p == 0)
-                    pp_st_s8(0x80144030u + (u32)index * 772u + 11 /*Rec.active*/, 0);
+                    ST(paks, index, active, 0);
             }
     }
 }

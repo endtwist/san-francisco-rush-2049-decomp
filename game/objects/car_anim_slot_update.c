@@ -13,6 +13,7 @@
  * ROM: 0x80091874 (636 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_car_anim_slot_update(u32 record, s16 mode);
@@ -40,7 +41,7 @@ void pp_car_anim_slot_update(u32 record, s16 mode)
         if (pp_ld_u32(player + 668 /*Player952.side*/ + (u32)side * 24u + 0 /*Side24.flags*/) & 16)
             {
                 scene_node_show(pp_ld_s16(record + 6 /*ModelObj.model*/), 0, 15);
-                pose = pp_ld_u32(0x8012E700u + (u32)pp_ld_s16(record + 6 /*ModelObj.model*/) * 68u + 8 /*Model68.pose*/);
+                pose = LD(models, pp_ld_s16(record + 6 /*ModelObj.model*/), obj);
                 mat3_copy(0x8011418Cu, pose);
                 if (side)
                     scale = pp_ld_f32(pp_ld_u32(player + 896 /*Player952.pose*/) + 0 /*Pose.values*/ + 4 * 4u) * 8.0f;

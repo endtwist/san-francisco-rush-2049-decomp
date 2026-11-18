@@ -9,6 +9,7 @@
  * ROM: 0x80019370 (88 bytes)  sndSeqVolume
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static u32 pp_seqGetPrivateId(u32 identifier);
@@ -21,7 +22,7 @@ static u32 pp_seqGetPrivateId(u32 identifier)
         s32 i;
         for (i = 0; i < 8; ++i)
             {
-                if (pp_ld_u8(0x80043EB8u + (u32)i * 4088u + 4033 /*SequenceContext.inactiveFC1*/) == 0 && pp_ld_u32(0x80043EB8u + (u32)i * 4088u + 0 /*SequenceContext.identifier*/) == (identifier & 2147483647u))
+                if (LD(arr_80043EB8, i, inactiveFC1) == 0 && LD(arr_80043EB8, i, identifier) == (identifier & 2147483647u))
                     {
                         return (identifier & 2147483648u) | (u32)i;
                     }
@@ -44,7 +45,7 @@ static void pp_seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags)
                         synthVolume(channel, duration, pp_ld_u8(0x80043EB8u + identifier * 4088u + 4036 /*SequenceContext.channelFC4*/), flags, original);
                         for (i = 0; i < 64; i++)
                             {
-                                if (pp_ld_u8(0x80043EB8u + identifier * 4088u + 1320 /*SequenceContext.channels528*/ + (u32)i * 1u) != pp_ld_u8(0x80043EB8u + identifier * 4088u + 4036 /*SequenceContext.channelFC4*/))
+                                if (pp_ld_u8(0x80043EB8u + identifier * 4088u + 1320 /*SequenceContext.channels528*/ + (u32)i * 1u) != LD(arr_80043EB8, identifier, channelFC4))
                                     {
                                         synthVolume(channel, duration, pp_ld_u8(0x80043EB8u + identifier * 4088u + 1320 /*SequenceContext.channels528*/ + (u32)i * 1u), 0, 0);
                                     }
@@ -56,17 +57,17 @@ static void pp_seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags)
                         switch (flags & 15)
                             {
                                 case 0:
-                                    pp_st_u8(0x80043EB8u + identifier * 4088u + 4064 /*SequenceContext.valueFE0*/, channel);
+                                    ST(arr_80043EB8, identifier, valueFE0, channel);
                                 break;
                                 case 1:
-                                    pp_st_u32(0x80043EB8u + identifier * 4088u + 4080 /*SequenceContext.pendingFF0*/, 0);
+                                    ST(arr_80043EB8, identifier, pendingFF0, 0);
                                 break;
                                 case 2:
-                                    pp_st_u8(0x80043EB8u + identifier * 4088u + 4064 /*SequenceContext.valueFE0*/, channel);
+                                    ST(arr_80043EB8, identifier, valueFE0, channel);
                                 pp_st_u8(0x80043EB8u + identifier * 4088u + 4078 /*SequenceContext.flagsFEE*/, (u8)(pp_ld_u8(0x80043EB8u + identifier * 4088u + 4078 /*SequenceContext.flagsFEE*/) | 8));
                                 break;
                                 case 3:
-                                    pp_st_u8(0x80043EB8u + identifier * 4088u + 4064 /*SequenceContext.valueFE0*/, channel);
+                                    ST(arr_80043EB8, identifier, valueFE0, channel);
                                 pp_st_u8(0x80043EB8u + identifier * 4088u + 4078 /*SequenceContext.flagsFEE*/, (u8)(pp_ld_u8(0x80043EB8u + identifier * 4088u + 4078 /*SequenceContext.flagsFEE*/) | 128));
                                 break;
                             }
@@ -78,7 +79,7 @@ static void pp_seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags)
 void pp_sndSeqVolume(u8 value, u16 duration, u32 identifier, u8 mode)
 {
     {
-        if (pp_ld_u8(0x8002C630u))
+        if (LD(snd_engine.initialized))
             {
                 hwDisableIrq();
                 pp_seqVolume(value, duration, identifier, mode);

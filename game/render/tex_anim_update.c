@@ -21,6 +21,7 @@
  * ROM: 0x800BD2C8 (1884 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_tex_anim_update(void);
@@ -35,14 +36,14 @@ void pp_tex_anim_update(void)
         s32 i;
         s32 offset;
         u32 object;
-        if ((pp_ld_u32(0x801174B4u) & 8) && !pp_ld_s8(0x80156994u))
+        if ((LD(g_gstate) & 8) && !pp_ld_s8(0x80156994u))
             return;
-        palette_animation = pp_ld_u32(0x8011A840u + (u32)pp_ld_s8(0x8014978Cu) * 4u);
+        palette_animation = LD(tex_anim_table, LD(g_track_index), row);
         if (palette_animation && pp_ld_u32(palette_animation + 0 /*PaletteAnimation20.owner*/))
             {
                 do
                     {
-                        pp_st_f32(palette_animation + 12 /*PaletteAnimation20.delay*/, pp_ld_f32(palette_animation + 12 /*PaletteAnimation20.delay*/) - pp_ld_f32(0x8002EB94u));
+                        pp_st_f32(palette_animation + 12 /*PaletteAnimation20.delay*/, pp_ld_f32(palette_animation + 12 /*PaletteAnimation20.delay*/) - LD(tick_dt));
                         if (!(pp_ld_f32(palette_animation + 12 /*PaletteAnimation20.delay*/) > 0.0f))
                             {
                                 pp_st_f32(palette_animation + 12 /*PaletteAnimation20.delay*/, pp_ld_f32(palette_animation + 12 /*PaletteAnimation20.delay*/) + (f32)pp_ld_s16(palette_animation + 10 /*PaletteAnimation20.ticks*/) * 0.0333333f);
@@ -138,7 +139,7 @@ void pp_tex_anim_update(void)
                                         pp_st_s8(palette_animation + 8 /*PaletteAnimation20.step*/, (s8)(pp_ld_s8(palette_animation + 8 /*PaletteAnimation20.step*/) + 1));
                                         break;
                                         case 9:
-                                            pp_st_s16(palette_animation + 4 /*PaletteAnimation20.first*/, (s16)(pp_ld_s16(palette_animation + 4 /*PaletteAnimation20.first*/) + pp_ld_s8(palette_animation + 8 /*PaletteAnimation20.step*/) * pp_ld_s32(0x8002EB98u)));
+                                            pp_st_s16(palette_animation + 4 /*PaletteAnimation20.first*/, (s16)(pp_ld_s16(palette_animation + 4 /*PaletteAnimation20.first*/) + pp_ld_s8(palette_animation + 8 /*PaletteAnimation20.step*/) * LD(ticks_02EB98)));
                                         if (pp_ld_s16(palette_animation + 4 /*PaletteAnimation20.first*/) < 0)
                                             pp_st_s16(palette_animation + 4 /*PaletteAnimation20.first*/, (s16)(pp_ld_s16(palette_animation + 4 /*PaletteAnimation20.first*/) + pp_ld_s16(palette_animation + 6 /*PaletteAnimation20.last*/)));
                                         else
@@ -147,7 +148,7 @@ void pp_tex_anim_update(void)
                                         tex_dl_scroll(palette, pp_ld_s16(palette_animation + 4 /*PaletteAnimation20.first*/) >> 2, -1, -1, -1);
                                         break;
                                         case 10:
-                                            pp_st_s16(palette_animation + 4 /*PaletteAnimation20.first*/, (s16)(pp_ld_s16(palette_animation + 4 /*PaletteAnimation20.first*/) + pp_ld_s8(palette_animation + 8 /*PaletteAnimation20.step*/) * pp_ld_s32(0x8002EB98u)));
+                                            pp_st_s16(palette_animation + 4 /*PaletteAnimation20.first*/, (s16)(pp_ld_s16(palette_animation + 4 /*PaletteAnimation20.first*/) + pp_ld_s8(palette_animation + 8 /*PaletteAnimation20.step*/) * LD(ticks_02EB98)));
                                         if (pp_ld_s16(palette_animation + 4 /*PaletteAnimation20.first*/) < 0)
                                             pp_st_s16(palette_animation + 4 /*PaletteAnimation20.first*/, (s16)(pp_ld_s16(palette_animation + 4 /*PaletteAnimation20.first*/) + pp_ld_s16(palette_animation + 6 /*PaletteAnimation20.last*/)));
                                         else
@@ -161,14 +162,14 @@ void pp_tex_anim_update(void)
                     }
                 while (pp_ld_u32(palette_animation + 0 /*PaletteAnimation20.owner*/));
             }
-        object_animation = pp_ld_u32(0x8011A31Cu + (u32)pp_ld_s8(0x8014978Cu) * 4u);
+        object_animation = LD(tex_flipbook_table, LD(g_track_index), sequence);
         if (object_animation && pp_ld_s16(object_animation + 0 /*ObjectAnimation20.count*/))
             {
                 do
                     {
-                        if (!(!pp_ld_s8(0x80156994u) && pp_ld_s8(0x8014978Cu) >= 0 && pp_ld_s8(0x8014978Cu) < 6 && pp_ld_u32(object_animation + 16 /*ObjectAnimation20.frames*/) == 0x8011905Cu))
+                        if (!(!pp_ld_s8(0x80156994u) && LD(g_track_index) >= 0 && LD(g_track_index) < 6 && pp_ld_u32(object_animation + 16 /*ObjectAnimation20.frames*/) == 0x8011905Cu))
                             {
-                                pp_st_f32(object_animation + 8 /*ObjectAnimation20.delay*/, pp_ld_f32(object_animation + 8 /*ObjectAnimation20.delay*/) - pp_ld_f32(0x8002EB94u));
+                                pp_st_f32(object_animation + 8 /*ObjectAnimation20.delay*/, pp_ld_f32(object_animation + 8 /*ObjectAnimation20.delay*/) - LD(tick_dt));
                                 if (pp_ld_f32(object_animation + 8 /*ObjectAnimation20.delay*/) <= 0.0f)
                                     {
                                         pp_st_f32(object_animation + 8 /*ObjectAnimation20.delay*/, pp_ld_f32(object_animation + 12 /*ObjectAnimation20.interval*/));

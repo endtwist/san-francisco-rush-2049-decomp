@@ -11,6 +11,7 @@
  * ROM: 0x8001D944 (304 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_s3d_running_emitter_add(u32 object, f32 distance);
 
@@ -21,13 +22,13 @@ void pp_s3d_running_emitter_add(u32 object, f32 distance)
         u32 group;
         u32 current;
         u32 previous;
-        for (i = 0; i < pp_ld_u8(0x8004FF20u); i++)
+        for (i = 0; i < LD(s3d.group_count); i++)
             {
-                if (pp_ld_u32(0x8004FDA0u + (u32)i * 12u + 0 /*EmitGroup.identifier*/) == pp_ld_u32(object + 56 /*EmitObject.group38*/))
+                if (LD(arr_8004FDA0, i, identifier) == pp_ld_u32(object + 56 /*EmitObject.group38*/))
                     break;
             }
         group = 0x8004FDA0u + (u32)i * 12u;
-        if (i == pp_ld_u8(0x8004FF20u))
+        if (i == LD(s3d.group_count))
             {
                 pp_st_u32(group + 4 /*EmitGroup.large*/, 0);
                 pp_st_u32(group + 8 /*EmitGroup.small*/, 0);
@@ -44,12 +45,12 @@ void pp_s3d_running_emitter_add(u32 object, f32 distance)
                 current = pp_ld_u32(current + 0 /*SmallNode.next*/);
             }
         if (previous == 0)
-            pp_st_u32(group + 8 /*EmitGroup.small*/, 0x800502B0u + pp_ld_u8(0x80050430u) * 12u);
+            pp_st_u32(group + 8 /*EmitGroup.small*/, 0x800502B0u + LD(s3d.running_entry_count) * 12u);
         else
-            pp_st_u32(previous + 0 /*SmallNode.next*/, 0x800502B0u + pp_ld_u8(0x80050430u) * 12u);
-        pp_st_u32(0x800502B0u + pp_ld_u8(0x80050430u) * 12u + 0 /*SmallNode.next*/, current);
-        pp_st_f32(0x800502B0u + pp_ld_u8(0x80050430u) * 12u + 4 /*SmallNode.distance*/, distance);
-        pp_st_u32(0x800502B0u + pp_ld_u8(0x80050430u) * 12u + 8 /*SmallNode.object*/, object);
+            pp_st_u32(previous + 0 /*SmallNode.next*/, 0x800502B0u + LD(s3d.running_entry_count) * 12u);
+        ST(arr_800502B0, LD(s3d.running_entry_count), next, current);
+        ST(arr_800502B0, LD(s3d.running_entry_count), distance, distance);
+        ST(arr_800502B0, LD(s3d.running_entry_count), object, object);
         ({ u32 _t2 = 0x80050430u; u8 _o = pp_ld_u8(_t2); u8 _n = (u8)(_o + 1); pp_st_u8(_t2, _n); _n; });
     }
 }

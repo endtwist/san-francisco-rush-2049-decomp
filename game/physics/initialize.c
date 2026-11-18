@@ -11,6 +11,7 @@
  * ROM: 0x800D1004 (440 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_initialize(u32 car);
@@ -36,7 +37,7 @@ void pp_initialize(u32 car)
         pp_st_f32(car + 16 /*Car.vectors*/ + 4 * 12u + 2 * 4u, pp_st_f32(car + 16 /*Car.vectors*/ + 4 * 12u + 1 * 4u, pp_st_f32(car + 16 /*Car.vectors*/ + 4 * 12u + 0 * 4u, 0.0f)));
         pp_st_f32(car + 1032 /*Car.x1032*/, 0.0f);
         mat3_copy(0x8011418Cu, car + 748 /*Car.matrix*/);
-        if (pp_ld_s8(0x801427A1u))
+        if (LD(g_cheats.super_speed))
             {
                 f32 diagonal = pp_ld_f32(0x80124168u);
                 pp_st_f32(car + 748 /*Car.matrix*/ + 0 * 4u, diagonal);
@@ -47,12 +48,12 @@ void pp_initialize(u32 car)
         init_road(car);
         init_collision(car);
         pp_st_u8(car + 1600 /*Car.x1600*/, 0);
-        pp_st_s16(0x80152818u + (u32)pp_ld_s16(car + 1990 /*Car.index1990*/) * 952u + 902 /*Player952.x902*/, 800);
-        pp_st_u8(0x80152818u + (u32)pp_ld_s16(car + 1990 /*Car.index1990*/) * 952u + 928 /*Player952.x928*/, 0);
-        pp_st_u8(0x80152818u + (u32)pp_ld_s16(car + 1990 /*Car.index1990*/) * 952u + 930 /*Player952.x930*/, 0);
-        pp_st_u32(0x80152818u + (u32)pp_ld_s16(car + 1990 /*Car.index1990*/) * 952u + 908 /*Player952.x908*/, 0);
-        pp_st_f32(0x80152818u + (u32)pp_ld_s16(car + 1990 /*Car.index1990*/) * 952u + 944 /*Player952.x944*/, 0.0f);
-        pp_st_f32(0x80152818u + (u32)pp_ld_s16(car + 1990 /*Car.index1990*/) * 952u + 948 /*Player952.x948*/, 0.0f);
+        ST(game_car, pp_ld_s16(car + 1990 /*Car.index1990*/), pl_health, 800);
+        ST(game_car, pp_ld_s16(car + 1990 /*Car.index1990*/), pl_3a0, 0);
+        ST(game_car, pp_ld_s16(car + 1990 /*Car.index1990*/), pl_3a2, 0);
+        ST(game_car, pp_ld_s16(car + 1990 /*Car.index1990*/), pl_flags, 0);
+        ST(game_car, pp_ld_s16(car + 1990 /*Car.index1990*/), pl_aim_pitch, 0.0f);
+        ST(game_car, pp_ld_s16(car + 1990 /*Car.index1990*/), pl_aim_yaw, 0.0f);
         pp_st_u8(0x80152818u + (u32)pp_ld_s16(car + 1990 /*Car.index1990*/) * 952u + 856 /*Player952.x856*/, 0);
         pp_st_f32(car + 1616 /*Car.x1616*/, 0.0f);
         pp_st_s16(car + 1628 /*Car.x1628*/, 3);

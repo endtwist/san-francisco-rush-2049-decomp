@@ -8,6 +8,7 @@
  * ROM: 0x8001661C (256 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_dataRemoveFX(u16 id);
@@ -17,17 +18,17 @@ s32 pp_dataRemoveFX(u16 id)
     {
         s32 i;
         s32 j;
-        for (i = 0; i < pp_ld_s32(0x80042228u) && id != pp_ld_u16(0x80042230u + (u32)i * 8u + 0 /*.id*/); i++)
+        for (i = 0; i < LD(data_registry.fx_count) && id != LD(arr_80042230, i, id); i++)
             {
             }
-        if (i != pp_ld_s32(0x80042228u))
+        if (i != LD(data_registry.fx_count))
             {
                 hwDisableIrq();
-                for (j = i + 1; j < pp_ld_s32(0x80042228u); j++)
+                for (j = i + 1; j < LD(data_registry.fx_count); j++)
                     {
                         pp_copy(0x80042230u + (u32)(j - 1) * 8u, 0x80042230u + (u32)j * 8u, 8u);
                     }
-                pp_st_s32(0x80042228u, pp_ld_s32(0x80042228u) - 1);
+                ST(data_registry.fx_count, LD(data_registry.fx_count) - 1);
                 hwEnableIrq();
                 return 1;
             }

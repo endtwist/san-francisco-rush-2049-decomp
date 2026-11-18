@@ -12,6 +12,7 @@
  * ROM: 0x800C4CF8 (624 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_path_nearest_point_set(u32 state, s16 selector, s16 point);
@@ -37,27 +38,27 @@ void pp_path_nearest_point_set(u32 state, s16 selector, s16 point)
         best = pp_ld_f32(0x80123F88u);
         if (selector >= 0)
             {
-                position = pp_ld_u32(pp_ld_u32(0x801407FCu) + (u32)selector * 16u + 12 /*PositionEntry.points*/) + (u32)point * 6u;
+                position = pp_ld_u32(LD(road_graph.branches) + (u32)selector * 16u + 12 /*PositionEntry.points*/) + (u32)point * 6u;
                 x = (f32)pp_ld_s16(position + 0 /*Position.x*/);
                 y = (f32)pp_ld_s16(position + 2 /*Position.y*/);
                 z = (f32)pp_ld_s16(position + 4 /*Position.z*/);
             }
         else
             {
-                x = (f32)pp_ld_s16(pp_ld_u32(0x801407F4u) + (u32)point * 6u + 0 /*Position.x*/);
-                y = (f32)pp_ld_s16(pp_ld_u32(0x801407F4u) + (u32)point * 6u + 2 /*Position.y*/);
-                z = (f32)pp_ld_s16(pp_ld_u32(0x801407F4u) + (u32)point * 6u + 4 /*Position.z*/);
+                x = (f32)pp_ld_s16(LD(route_pts) + (u32)point * 6u + 0 /*Position.x*/);
+                y = (f32)pp_ld_s16(LD(route_pts) + (u32)point * 6u + 2 /*Position.y*/);
+                z = (f32)pp_ld_s16(LD(route_pts) + (u32)point * 6u + 4 /*Position.z*/);
             }
         region = 0x80152818u + (u32)pp_ld_s16(state + 1990 /*State.player*/) * 952u + 788 /*Player.region*/;
         if (pp_ld_s16(state + 2020 /*State.previous*/) < pp_ld_s16(state + 2018 /*State.next*/))
             stop = pp_ld_u16(0x8012E5E8u + (u32)pp_ld_s16(region + 40 /*Region.path*/) * 8u + 0 /*CountEntry.count*/);
         else
-            stop = pp_ld_s16(0x80151D18u + (u32)pp_ld_s16(state + 2020 /*State.previous*/) * 80u + 0 /*Waypoint.index*/ + (u32)pp_ld_s16(region + 40 /*Region.path*/) * 2u);
-        i = pp_ld_s16(0x80151D18u + (u32)pp_ld_s16(state + 2018 /*State.next*/) * 80u + 0 /*Waypoint.index*/ + (u32)pp_ld_s16(region + 40 /*Region.path*/) * 2u);
+            stop = LD(checkpoints, pp_ld_s16(state + 2020 /*State.previous*/), first_point, pp_ld_s16(region + 40 /*Region.path*/));
+        i = LD(checkpoints, pp_ld_s16(state + 2018 /*State.next*/), first_point, pp_ld_s16(region + 40 /*Region.path*/));
         point = 0;
         if (i < stop)
             {
-                scan = pp_ld_u32(0x8012E5ECu + (u32)pp_ld_s16(region + 40 /*Region.path*/) * 8u + 0 /*PointEntry.points*/) + (u32)i * 8u;
+                scan = LD(routes, pp_ld_s16(region + 40 /*Region.path*/), points) + (u32)i * 8u;
                 do
                     {
                         dx = (f32)pp_ld_s16(scan + 0 /*SearchPoint.x*/) - x;

@@ -16,6 +16,7 @@
  * ROM: 0x800C36A0 (1072 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_phys_contact_apply(u32 car, u32 col);
@@ -60,14 +61,14 @@ void pp_phys_contact_apply(u32 car, u32 col)
         mat3_mul_vec3(_fp + 12, _fp + 0, col + 4 /*CCol.m*/);
         pp_st_u32(car + 2004 /*CCar.flags2004*/, pp_ld_u32(car + 2004 /*CCar.flags2004*/) | 1048576);
         i = pp_ld_u16(poly + 0 /*CPoly.type*/) & 15;
-        f12 = pp_ld_f32(0x80123F54u) / pp_ld_f32(car + 1472 /*CCar.f1472*/);
+        f12 = LD(k_contact.mass_numerator) / pp_ld_f32(car + 1472 /*CCar.f1472*/);
         if (i == 5 || (pp_ld_u16(poly + 0 /*CPoly.type*/) & 8192) || i == 6)
             {
-                k = (pp_ld_f32(car + 1592 /*CCar.f1592*/) * f12) * pp_ld_f32(0x80123F58u);
+                k = (pp_ld_f32(car + 1592 /*CCar.f1592*/) * f12) * LD(k_contact.response_wall);
             }
         else
             {
-                k = (pp_ld_f32(car + 1592 /*CCar.f1592*/) * f12) * pp_ld_f32(0x80123F5Cu);
+                k = (pp_ld_f32(car + 1592 /*CCar.f1592*/) * f12) * LD(k_contact.response_rest);
             }
         pp_st_f32(_fp + 12 + 0 * 4u, -pp_ld_f32(_fp + 0 + 0 * 4u) * k);
         pp_st_f32(_fp + 12 + 2 * 4u, -pp_ld_f32(_fp + 0 + 2 * 4u) * k);

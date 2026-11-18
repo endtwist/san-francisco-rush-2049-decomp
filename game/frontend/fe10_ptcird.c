@@ -10,6 +10,7 @@
 #include "runtime/pp_rt.h"
 #include <string.h>
 #include "rom_calls.h"
+#include "state.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -49,7 +50,7 @@ static void project(u32 sp, u32 anchor) { title_pos_calc(0, anchor, CAM, 0, sp +
 /* x = trunc.w ((f32) s16 px - 35.0f * f32 0x803B33C8) */
 static s32 list_x(u32 sp)
 {
-    f32 f8 = 35.0f * pp_ld_f32(0x803B33C8u);
+    f32 f8 = 35.0f * LD(scale_3B33C8);
     f32 f6 = (f32)pp_ld_s16(sp + 0x84) - f8;
     return pp_f2i_s32(f6);
 }
@@ -77,7 +78,7 @@ s32 fe_cir_draw(u32 a0)
 {
     PP_FRAME_ROM(sp, 0x158);
     pp_st_u32(sp + 0x158, a0);
-    if (pp_ld_u32(0x803B33C0u) != 1) return 1;
+    if (LD(models_e) != 1) return 1;
     text_depth_set(0.0f);
     mode(0, 1);
     project(sp, 0x803B3270u);
@@ -88,7 +89,7 @@ s32 fe_cir_draw(u32 a0)
     s32 cx = centre_x(pp_ld_u32(sp + 0x88), x);
     text_at(cx, y, pp_ld_u32(sp + 0x88));
     u32 buf = sp + 0x8C;
-    if (pp_ld_s8(0x803B3414u) != 0) {
+    if (LD(g_dlg) != 0) {
         /* name entry */
         mode(0, 3);
         font(0xB);
@@ -121,19 +122,19 @@ s32 fe_cir_draw(u32 a0)
         s32 s2 = 0x7E;
         i = 0;
         do {
-            pp_st_u8(buf, pp_ld_u8(pp_ld_u32(0x80116FE4u) + (u32)i));
-            colour(i == pp_ld_s16(0x803B9A80u) ? 0x16 : 1);
+            pp_st_u8(buf, pp_ld_u8(LD(code_symbols.chars) + (u32)i));
+            colour(i == LD(codecur) ? 0x16 : 1);
             text_at(centre_x(buf, s1 + 5), s2, buf);
             i++;
             s1 += 0xB;
             if (i % 12 == 0) { s5 += 0xB; s2 = (s16)s5; s1 = 0x5E; }
         } while (i != 0x20);
-        s32 cur = pp_ld_s16(0x803B9A80u);
+        s32 cur = LD(codecur);
         s1 += 0xC;
         colour(cur == -2 ? 0x16 : 1);
         text_at(centre_x(pp_ld_u32(0x803B3454u), s1 + 5), s2, pp_ld_u32(0x803B3454u));
         if (pp_ld_u32(BOX) != 0) box_at(0x50, 0x37, 0xF0, 0xA5);
-    } else if (pp_ld_s8(0x803B3418u) != 0) {
+    } else if (LD(dlg2) != 0) {
         /* YES / NO */
         mode(1, 3);
         font(0xB);
@@ -191,7 +192,7 @@ s32 fe_cir_draw(u32 a0)
             }
         }
         screen_fade_set(-1.0f);
-        if (pp_ld_s8(0x803B342Cu) != 0) {
+        if (LD(g_spin) != 0) {
             /* circuit complete */
             mode(0, 3);
             font(0xB);
@@ -224,7 +225,7 @@ s32 fe_cir_draw(u32 a0)
             text_at(centre_x(buf, 0xA0), 0x81, buf);
             s32 h = line_h();
             u32 kind = pp_ld_u32(0x803BAD38u);
-            s32 t1 = pp_ld_s32(0x80111784u + 4u * kind);
+            s32 t1 = LD(circuit_mode, kind, track_count);
             s32 s5 = h + 0x81;
             if (pp_ld_s8(0x80156994u) == 0 && !(t1 < 5)) t1 = 5;
             u32 t0 = kind == 3 ? 4 : 2;
@@ -232,7 +233,7 @@ s32 fe_cir_draw(u32 a0)
             w = max_w(w, buf);
             s5 = msg_line(buf, s5);
             msg_box(w, 0x7D, s5);
-        } else if (pp_ld_s8(0x803B3428u) == 0) {
+        } else if (LD(kind1) == 0) {
             box_at((u32)-0x14, 0x64, (u32)-0xA, 0x78);
         } else {
             /* circuit kind info */
@@ -245,7 +246,7 @@ s32 fe_cir_draw(u32 a0)
                 if (pp_ld_u32(BOX) != 0) box_at(0xC, 0x7D, 0x134, 0xCD);
             } else {
                 s32 w, s5;
-                if (pp_ld_s8(0x803B3424u) != 0) {
+                if (LD(kind0) != 0) {
                     CV(0x800B4360u, "iiii", "text_sprintf", 4, A(buf), A(0x803B877Cu),
                        A(str_tab(0x58, (u32)(s32)pp_ld_s8(pp_ld_u32(PROG) + 8))), A(txt(0x10C)));
                     w = width(buf) < 0x14 ? 0x14 : (s16)width(buf);
@@ -320,14 +321,14 @@ void fe_cir_standings(void)
             }
         }
         s32 x0 = p < 3 ? 0x10 : 0xA0;
-        colour(s1 < pp_ld_s16(0x8014A108u) ? 0x11u : 1u);
+        colour(s1 < LD(g_num_humans) ? 0x11u : 1u);
         font(5);
         CV(0x800B4360u, "iii", "text_sprintf", 3, A(s4), A(0x803B878Cu), A((u32)(p + 1)));
         s32 x = centre_x(s4, x0 + 6);
         s32 y = p % 3 * 24 + 0x81;
         text_at(x, y + 1, s4);
         font(0xB);
-        if (s1 < pp_ld_s16(0x8014A108u))
+        if (s1 < LD(g_num_humans))
             text_strcpy(s7, pp_ld_u32(pp_ld_u32(0x8014A160u + 0x4Cu * (u32)s1)) + 0x14);
         else
             text_strcpy(s7, pp_ld_u32(0x801147C8u + 4u * pp_ld_u8(rec)));

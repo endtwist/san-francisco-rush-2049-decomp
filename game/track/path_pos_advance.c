@@ -12,6 +12,7 @@
  * ROM: 0x800D2928 (332 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_path_pos_advance(s32 mode, s32 segment, s32 distance, s32 increment, u32 out_segment, u32 out_distance);
 
@@ -25,24 +26,24 @@ void pp_path_pos_advance(s32 mode, s32 segment, s32 distance, s32 increment, u32
                 pp_st_s32(out_distance, distance + increment);
                 if (mode)
                     {
-                        while (pp_ld_s32(out_distance) >= pp_ld_u16(0x801407F0u + 0 /*Header.total*/))
-                            pp_st_s32(out_distance, pp_ld_s32(out_distance) + pp_ld_s16(0x80151CE8u + (u32)pp_ld_s16(0x80151CE8u + 0 * 80u + 2 /*TrackRecord.anchor*/) * 80u + 46 /*TrackRecord.total*/) - pp_ld_u16(0x801407F0u + 0 /*Header.total*/));
+                        while (pp_ld_s32(out_distance) >= LD(g_map_net))
+                            pp_st_s32(out_distance, pp_ld_s32(out_distance) + LD(checkpoints, LD(cp_hdr.loop_checkpoint), node) - LD(g_map_net));
                     }
                 else
                     {
                         while (pp_ld_s32(out_distance) >= pp_ld_u16(0x8012E5E8u + (u32)segment * 8u + 0 /*Count.total*/))
-                            pp_st_s32(out_distance, pp_ld_s16(0x80151CE8u + (u32)pp_ld_s16(0x80151CE8u + 0 * 80u + 2 /*TrackRecord.anchor*/) * 80u + 48 /*TrackRecord.first*/ + (u32)segment * 2u) + pp_ld_s32(out_distance) - pp_ld_u16(0x8012E5E8u + (u32)segment * 8u + 0 /*Count.total*/));
+                            pp_st_s32(out_distance, LD(checkpoints, LD(cp_hdr.loop_checkpoint), first_point, segment) + pp_ld_s32(out_distance) - pp_ld_u16(0x8012E5E8u + (u32)segment * 8u + 0 /*Count.total*/));
                     }
             }
         else
-            if (distance + increment < pp_ld_u16(pp_ld_u32(0x801407F0u + 12 /*Header.nodes*/) + (u32)segment * 16u + 10 /*Descriptor.delta*/))
+            if (distance + increment < pp_ld_u16(LD(road_graph.branches) + (u32)segment * 16u + 10 /*Descriptor.delta*/))
                 {
                     pp_st_s32(out_segment, segment);
                     pp_st_s32(out_distance, distance + increment);
                 }
             else
                 {
-                    pp_path_pos_advance(mode, pp_ld_s8(pp_ld_u32(0x801407F0u + 12 /*Header.nodes*/) + (u32)segment * 16u + 4 /*Descriptor.parent*/), pp_ld_u16(pp_ld_u32(0x801407F0u + 12 /*Header.nodes*/) + (u32)segment * 16u + 6 /*Descriptor.end*/), increment - pp_ld_u16(pp_ld_u32(0x801407F0u + 12 /*Header.nodes*/) + (u32)segment * 16u + 10 /*Descriptor.delta*/) + distance, out_segment, out_distance);
+                    pp_path_pos_advance(mode, pp_ld_s8(LD(road_graph.branches) + (u32)segment * 16u + 4 /*Descriptor.parent*/), pp_ld_u16(LD(road_graph.branches) + (u32)segment * 16u + 6 /*Descriptor.end*/), increment - pp_ld_u16(LD(road_graph.branches) + (u32)segment * 16u + 10 /*Descriptor.delta*/) + distance, out_segment, out_distance);
                 }
     }
 }

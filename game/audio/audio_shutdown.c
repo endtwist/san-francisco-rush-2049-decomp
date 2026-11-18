@@ -8,6 +8,7 @@
  * ROM: 0x800A4C54 (84 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_audio_shutdown(void);
@@ -16,7 +17,7 @@ void pp_audio_shutdown(void)
 {
     {
         voices_shutdown();
-        pp_call_v(0x80096238u, "i", "music_stop", 1, pp_ai((u32)pp_ld_s32(0x80151A6Cu)));
+        pp_call_v(0x80096238u, "i", "music_stop", 1, pp_ai((u32)LD(g_music.current_song)));
         sndSilence();
         if (sndIsIdle() == 0)
             {

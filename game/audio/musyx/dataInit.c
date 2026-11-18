@@ -9,6 +9,7 @@
  * ROM: 0x80017108 (184 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_dataInit(void);
@@ -17,16 +18,16 @@ void pp_dataInit(void)
 {
     {
         s32 i;
-        pp_st_s32(0x800385A0u, 0);
-        pp_st_s32(0x80038608u, 0);
-        pp_st_s32(0x8003C610u, 0);
-        pp_st_s32(0x8003CE18u, 0);
-        pp_st_s32(0x80042228u, 0);
-        pp_st_s32(0x8003DA20u, 0);
+        ST(data_registry.sample_dir_count, 0);
+        ST(data_registry.curve_count, 0);
+        ST(data_registry.keymap_count, 0);
+        ST(data_registry.layer_count, 0);
+        ST(data_registry.fx_count, 0);
+        ST(data_registry.macro_count, 0);
         for (i = 0; i < 512; ++i)
             {
-                pp_st_u16(0x8003DA28u + (u32)i * 4u + 0 /*ResourceRange.count*/, 0);
-                pp_st_u16(0x8003DA28u + (u32)i * 4u + 2 /*ResourceRange.first*/, 0);
+                ST(arr_8003DA28, i, count, 0);
+                ST(arr_8003DA28, i, first, 0);
             }
         hw_data_init_noop();
     }

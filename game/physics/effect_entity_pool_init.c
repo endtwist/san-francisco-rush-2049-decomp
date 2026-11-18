@@ -10,6 +10,7 @@
  * ROM: 0x800B9194 (240 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_effect_entity_pool_init(void);
@@ -22,7 +23,7 @@ void pp_effect_entity_pool_init(void)
             pp_st_u32(0x8013F1E0u + 12 /*Pool.mem*/, 0x8013C378u);
             pp_st_s32(0x8013F1E0u + 4 /*Pool.count*/, 100);
             pp_st_s32(0x8013F1E0u + 8 /*Pool.size*/, 88);
-            pp_st_u8(0x8013F1E0u + 0 /*Pool.flag*/, 0);
+            ST(pool_13F1E0, 0);
         }
         ;
         pool_linked_list_init(0x8013F1E0u);
@@ -30,7 +31,7 @@ void pp_effect_entity_pool_init(void)
             {
                 pp_st_s32(0x801392D8u + (u32)i * 4u, 0);
             }
-        if (pp_ld_s8(0x80156994u) || pp_ld_s8(0x8014978Cu) >= 6)
+        if (pp_ld_s8(0x80156994u) || LD(g_track_index) >= 6)
             {
                 for (i = 0; i < 6; i++)
                     {

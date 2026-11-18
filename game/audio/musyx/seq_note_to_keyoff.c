@@ -5,6 +5,7 @@
  * ROM: 0x800174D0 (112 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_seq_note_to_keyoff(u32 node);
 
@@ -22,16 +23,16 @@ void pp_seq_note_to_keyoff(u32 node)
             }
         else
             {
-                pp_st_u32(pp_ld_u32(0x8004BE80u) + 3960 /*SequenceContext.active*/, pp_ld_u32(node + 0 /*SequenceNode.next*/));
+                pp_st_u32(LD(st_seq.current_context) + 3960 /*SequenceContext.active*/, pp_ld_u32(node + 0 /*SequenceNode.next*/));
             }
-        head = pp_ld_u32(pp_ld_u32(0x8004BE80u) + 3964 /*SequenceContext.pending*/);
+        head = pp_ld_u32(LD(st_seq.current_context) + 3964 /*SequenceContext.pending*/);
         pp_st_u32(node + 0 /*SequenceNode.next*/, head);
         if (head != 0)
             {
-                pp_st_u32(pp_ld_u32(pp_ld_u32(0x8004BE80u) + 3964 /*SequenceContext.pending*/) + 4 /*SequenceNode.previous*/, node);
+                pp_st_u32(pp_ld_u32(LD(st_seq.current_context) + 3964 /*SequenceContext.pending*/) + 4 /*SequenceNode.previous*/, node);
             }
         pp_st_u32(node + 4 /*SequenceNode.previous*/, 0);
-        pp_st_u32(pp_ld_u32(0x8004BE80u) + 3964 /*SequenceContext.pending*/, node);
+        pp_st_u32(LD(st_seq.current_context) + 3964 /*SequenceContext.pending*/, node);
     }
 }
 

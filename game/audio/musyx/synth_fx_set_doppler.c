@@ -8,6 +8,7 @@
  * ROM: 0x8001B4A4 (336 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_synth_fx_set_doppler(u32 identifier, u16 value);
@@ -24,7 +25,7 @@ s32 pp_synth_fx_set_doppler(u32 identifier, u16 value)
         while (identifier != 4294967295u)
             {
                 index = identifier & 255;
-                if (pp_ld_u32(0x8004BEB8u + index * 416u + 96 /*VoiceState.identifier60*/) == identifier)
+                if (LD(arr_8004BEB8, index, identifier) == identifier)
                     {
                         result = 0;
                         low = (u8)(value & 127);
@@ -40,7 +41,7 @@ s32 pp_synth_fx_set_doppler(u32 identifier, u16 value)
                                 inpSetMidiCtrl(132, slot, pp_ld_u8(0x8004BEB8u + index * 416u + 75 /*VoiceState.channel4B*/), (u8)(value >> 7));
                                 inpSetMidiCtrl(133, slot, pp_ld_u8(0x8004BEB8u + index * 416u + 75 /*VoiceState.channel4B*/), low);
                             }
-                        identifier = pp_ld_u32(0x8004BEB8u + index * 416u + 16 /*VoiceState.next10*/);
+                        identifier = LD(arr_8004BEB8, index, next_identifier);
                     }
                 else
                     {

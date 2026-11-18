@@ -9,6 +9,7 @@
  * ROM: 0x800B2CB4 (108 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_movcoll_disable_tag(u32 id);
 
@@ -16,11 +17,11 @@ void pp_movcoll_disable_tag(u32 id)
 {
     {
         s32 i;
-        u32 p = pp_ld_u32(0x801525ECu);
-        for (i = 0; i < pp_ld_u16(0x8015267Cu); i++, ({ u32 _o = p; p += 32u; _o; }))
+        u32 p = LD(movcoll_items);
+        for (i = 0; i < LD(movcoll_item_count); i++, ({ u32 _o = p; p += 32u; _o; }))
             {
                 if (pp_ld_u16(p + 0 /*.id*/) == id)
-                    pp_st_u16(pp_ld_u32(0x801497F8u) + pp_ld_u16(p + 2 /*.slot*/) * 24u + 0 /*.mode*/, 15);
+                    pp_st_u16(LD(g_g_polys) + pp_ld_u16(p + 2 /*.slot*/) * 24u + 0 /*.mode*/, 15);
             }
     }
 }

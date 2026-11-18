@@ -13,6 +13,7 @@
  * ROM: 0x80019F48 (808 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 u32 pp_synth_layer_start(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group);
@@ -70,8 +71,8 @@ u32 pp_synth_layer_start(u32 packed, u16 allocation, u8 key, u8 volume, u8 panni
                                         current = macStart(nextPacked, allocation, (u8)(note | (key & 128)), scaled, (u8)pan, channel, set, offset, section, 0, group);
                                         if (current != 4294967295u)
                                             {
-                                                pp_st_u32(0x8004BEB8u + (previous & 255) * 416u + 16 /*Voice.child*/, current);
-                                                pp_st_u32(0x8004BEB8u + (current & 255) * 416u + 20 /*Voice.parent*/, previous);
+                                                ST(arr_8004BEB8, previous & 255, next_identifier, current);
+                                                ST(arr_8004BEB8, current & 255, parent_identifier, previous);
                                                 previous = current;
                                             }
                                     }

@@ -8,6 +8,7 @@
  * ROM: 0x800B2BDC (216 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_effect_node_pool_init(void);
 
@@ -16,15 +17,15 @@ void pp_effect_node_pool_init(void)
 {
     {
         s32 i;
-        pp_st_u32(0x801392C8u, 0x80138880u);
+        ST(effect_nodes.free_list, 0x80138880u);
         for (i = 0; i < 99; i++)
             {
-                pp_st_u32(0x80138880u + (u32)i * 24u + 0 /*Node.next*/, 0x80138880u + (u32)(i + 1) * 24u);
+                ST(arr_80138880, i, next, 0x80138880u + (u32)(i + 1) * 24u);
                 pp_st_s16(0x80138880u + (u32)i * 24u + 6 /*Node.field6*/, -1);
             }
-        pp_st_u32(0x80138880u + (u32)i * 24u + 0 /*Node.next*/, 0);
+        ST(arr_80138880, i, next, 0);
         pp_st_s16(0x80138880u + (u32)i * 24u + 6 /*Node.field6*/, -1);
-        pp_st_u32(0x801391F0u, 0);
+        ST(freelist, 0);
         pp_st_s16(0x8012E66Cu, 0);
     }
 }

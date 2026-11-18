@@ -10,6 +10,7 @@
  * ROM: 0x80016998 (608 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_dataRemoveMacro(u16 id);
@@ -27,7 +28,7 @@ s32 pp_dataRemoveMacro(u16 id)
         if (pp_ld_u16(range + 0 /*ResourceRange.count*/) != 0)
             {
                 first = pp_ld_u16(range + 2 /*ResourceRange.first*/);
-                for (i = 0; i < pp_ld_u16(range + 0 /*ResourceRange.count*/) && pp_ld_u16(0x8003E228u + (u32)(first + i) * 8u + 4 /*ResourceEntry.id*/) != id; ++i)
+                for (i = 0; i < pp_ld_u16(range + 0 /*ResourceRange.count*/) && LD(arr_8003E228, first + i, id) != id; ++i)
                     {
                     }
                 if (i < pp_ld_u16(range + 0 /*ResourceRange.count*/))
@@ -36,19 +37,19 @@ s32 pp_dataRemoveMacro(u16 id)
                         pp_st_u16(entry + 6 /*ResourceEntry.references*/, (u16)(pp_ld_u16(entry + 6 /*ResourceEntry.references*/) - 1));
                         if (pp_ld_u16(entry + 6 /*ResourceEntry.references*/) == 0)
                             {
-                                for (j = first + i + 1; j < pp_ld_s32(0x8003DA20u); ++j)
+                                for (j = first + i + 1; j < LD(data_registry.macro_count); ++j)
                                     {
                                         pp_copy(0x8003E228u + (u32)(j - 1) * 8u, 0x8003E228u + (u32)j * 8u, 8u);
                                     }
                                 for (i = 0; i < 512; ++i)
                                     {
-                                        if (first < pp_ld_u16(0x8003DA28u + (u32)i * 4u + 2 /*ResourceRange.first*/))
+                                        if (first < LD(arr_8003DA28, i, first))
                                             {
-                                                pp_st_u16(0x8003DA28u + (u32)i * 4u + 2 /*ResourceRange.first*/, (u16)(pp_ld_u16(0x8003DA28u + (u32)i * 4u + 2 /*ResourceRange.first*/) - 1));
+                                                ST(arr_8003DA28, i, first, (u16)(LD(arr_8003DA28, i, first) - 1));
                                             }
                                     }
                                 pp_st_u16(range + 0 /*ResourceRange.count*/, (u16)(pp_ld_u16(range + 0 /*ResourceRange.count*/) - 1));
-                                pp_st_s32(0x8003DA20u, pp_ld_s32(0x8003DA20u) - 1);
+                                ST(data_registry.macro_count, LD(data_registry.macro_count) - 1);
                             }
                     }
             }

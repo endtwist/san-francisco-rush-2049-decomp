@@ -7,6 +7,7 @@
  * ROM: 0x80105B74 (564 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_results_order_build(s32 arg0);
@@ -28,14 +29,14 @@ s32 pp_results_order_build(s32 arg0)
             {
                 pp_st_s8(0x80142DB4u + (u32)i * 1u, -1);
             }
-        num = pp_ld_s8(0x80152744u);
+        num = LD(g_num_cars);
         for (i = 0; i < num; i++)
             {
                 idx = 0;
                 for (j = 0; j < num; j++)
                     {
-                        idx = pp_ld_s16(0x8014A250u + (u32)j * 2056u + 1990 /*.slot*/);
-                        if (i == pp_ld_s8(0x80152818u + (u32)idx * 952u + 238 /*.place*/))
+                        idx = LD(cars, j, slot);
+                        if (i == LD(game_car, idx, place))
                             {
                                 break;
                             }
@@ -50,7 +51,7 @@ s32 pp_results_order_build(s32 arg0)
         for (; i < num; i++)
             {
                 idx = pp_ld_s16(_fp + 0 + (u32)i * 2u);
-                if (pp_ld_s8(0x8014A250u + (u32)idx * 2056u + 1996 /*.active*/) == 1)
+                if (LD(cars, idx, kind) == 1)
                     {
                         pp_st_s8(0x80142DB4u + (u32)(num - j++ - 1) * 1u, (s8)idx);
                     }

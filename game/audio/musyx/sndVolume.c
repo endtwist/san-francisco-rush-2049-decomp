@@ -6,6 +6,7 @@
  * ROM: 0x8002043C (88 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_sndVolume(u8 channel, u16 duration, u8 mode);
@@ -13,7 +14,7 @@ void pp_sndVolume(u8 channel, u16 duration, u8 mode);
 void pp_sndVolume(u8 channel, u16 duration, u8 mode)
 {
     {
-        if (pp_ld_u8(0x8002C630u))
+        if (LD(snd_engine.initialized))
             {
                 hwDisableIrq();
                 synthVolume(channel, duration, mode, 0, 0);

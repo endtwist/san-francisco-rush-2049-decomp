@@ -14,6 +14,7 @@
  * ROM: 0x800D6160 (304 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_music_start_selected(s32 mode);
@@ -25,16 +26,16 @@ void pp_music_start_selected(s32 mode)
         s8 level;
         u32 seed;
         f32 amount;
-        level = pp_ld_s8(0x80146108u + 12 * 1u);
+        level = LD(g_options.music_volume);
         if (level)
             {
-                selected = pp_ld_s32(0x8010FFD4u + (u32)pp_ld_s8(0x8014978Cu) * 4u);
+                selected = pp_ld_s32(0x8010FFD4u + (u32)LD(g_track_index) * 4u);
                 if (selected == -1)
                     {
                         do
                             {
-                                seed = (u32)pp_ld_s32(0x8011735Cu) * 1103515245 + 12345;
-                                pp_st_s32(0x8011735Cu, (s32)seed);
+                                seed = (u32)LD(g_seed) * 1103515245 + 12345;
+                                ST(g_seed, (s32)seed);
                                 selected = pp_f2i_s32(((f32)(((s32)seed >> 16) & 32767) * 12.0f) / 32768.0f);
                             }
                         while (selected == 5);
@@ -44,10 +45,10 @@ void pp_music_start_selected(s32 mode)
                 else
                     amount = pp_ld_f32(0x801241A8u);
                 snd_master_volume_queue((f32)level / 1.0e1f, amount, 1, 0);
-                if (pp_ld_s8(0x80146108u + 14 * 1u) == 12)
+                if (LD(g_options.song) == 12)
                     sync_entry_register(selected, 1);
                 else
-                    if (pp_ld_s8(0x80146108u + 14 * 1u) < 12)
+                    if (LD(g_options.song) < 12)
                         sync_entry_register((s32)pp_ld_s8(0x80146108u + 14 * 1u), 1);
             }
     }

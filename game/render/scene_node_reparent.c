@@ -13,6 +13,7 @@
  * ROM: 0x800A7AE4 (276 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_scene_node_reparent(s16 arg0, s16 arg1);
@@ -37,9 +38,9 @@ void pp_scene_node_reparent(s16 arg0, s16 arg1)
                 else
                     {
                         arg0 = arg0;
-                        if (arg0 == pp_ld_s16(0x8015B254u))
+                        if (arg0 == LD(g_scene.root))
                             {
-                                pp_st_s16(0x8015B254u, pp_ld_s16(0x8012E700u + (u32)(arg0 * 68) * 1u + 24 * 1u));
+                                ST(g_scene.root, pp_ld_s16(0x8012E700u + (u32)(arg0 * 68) * 1u + 24 * 1u));
                             }
                         else
                             {

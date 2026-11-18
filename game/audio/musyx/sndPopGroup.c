@@ -9,6 +9,7 @@
  * ROM: 0x800154A4 (208 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_sndPopGroup(void);
@@ -17,7 +18,7 @@ s32 pp_sndPopGroup(void)
 {
     {
         u32 group;
-        if (pp_ld_u8(0x8002C630u) != 0 && pp_ld_s16(0x80038390u) != 0)
+        if (LD(snd_engine.initialized) != 0 && LD(snd_group_stack.count) != 0)
             {
                 group = pp_ld_u32(0x80038398u + (u32)({ u32 _t1 = 0x80038390u; s16 _o = pp_ld_s16(_t1); s16 _n = (s16)(_o - 1); pp_st_s16(_t1, _n); _n; }) * 4u);
                 snd_group_remove_macros(group + pp_ld_u32(group + 8 /*ResourceGroup.offsets*/ + 0 * 4u) * 1u + 8 * 1u);

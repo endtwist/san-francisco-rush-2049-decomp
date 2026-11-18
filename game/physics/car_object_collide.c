@@ -18,6 +18,7 @@
  * ROM: 0x800FD9F8 (1424 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_car_object_collide(s32 arg0, u32 m, u32 m2, u32 dir, u32 pos);
@@ -143,7 +144,7 @@ void pp_car_object_collide(s32 arg0, u32 m, u32 m2, u32 dir, u32 pos)
         flag = pp_ld_s8(m + 1996 /*.unk7CC*/) == 2;
         if (pp_ld_s8(0x8017A634u) == 1 || (pp_ld_s8(0x8017A634u) == 2 && flag) || vec3_length(_fp + 48) > pp_ld_f32(m + 1596 /*.unk63C*/) * 0.8f)
             {
-                if (pp_ld_s32(0x8014A110u) != 6 && pp_ld_s8(m + 1600 /*.unk640*/) == 0 && pp_ld_s8(0x80152818u + (u32)pp_ld_s16(m + 1990 /*.net_node*/) * 952u + 857 /*.unk359*/) != 2)
+                if (LD(g_game_mode) != 6 && pp_ld_s8(m + 1600 /*.unk640*/) == 0 && LD(game_car, pp_ld_s16(m + 1990 /*.net_node*/), pl_excluded) != 2)
                     {
                         pp_st_s8(m + 1600 /*.unk640*/, 1);
                     }

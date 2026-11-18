@@ -11,6 +11,7 @@
  * ROM: 0x800C4200 (1232 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 u32 pp_trk_surface_probe(u32 pos, u32 out, u32 mat);
@@ -75,14 +76,14 @@ again:
                     }
                 if (off != 0)
                     {
-                        p = pp_ld_u32(0x80152460u) + off * 1u;
+                        p = LD(g_polylists) + off * 1u;
                         bestH = (f32)250;
                         n = pp_ld_u8(p++);
                         bestAbs = 2.5e2f;
                         trk_polylist_decode(p, (s32)n, _fp_rom + 172, -1);
                         for (i = 0; i < n; i++)
                             {
-                                poly = pp_ld_u32(0x801497F8u) + pp_ld_u16(_fp_rom + 172 + i * 2u) * 24u;
+                                poly = LD(g_g_polys) + pp_ld_u16(_fp_rom + 172 + i * 2u) * 24u;
                                 if ((pp_ld_u16(poly + 0 /*Poly.type*/) & 15) == 5 || (pp_ld_u16(poly + 0 /*Poly.type*/) & 15) == 6 || (pp_ld_u16(poly + 0 /*Poly.type*/) & 15) == 15)
                                     {
                                         continue;

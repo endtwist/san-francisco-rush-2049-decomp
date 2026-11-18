@@ -6,6 +6,7 @@
  * ROM: 0x8001FFA0 (84 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_snd_fx_doppler(u32 identifier, u16 value);
@@ -15,7 +16,7 @@ s32 pp_snd_fx_doppler(u32 identifier, u16 value)
     {
         s32 result;
         result = -1;
-        if (pp_ld_u8(0x8002C630u))
+        if (LD(snd_engine.initialized))
             {
                 hwDisableIrq();
                 result = synth_fx_set_doppler(identifier, value);

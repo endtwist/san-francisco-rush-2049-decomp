@@ -8,16 +8,17 @@
  * ROM: 0x800148F8 (196 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_hwSetADSR(s32 index, u32 data);
 
 void pp_hwSetADSR(s32 index, u32 data)
 {
     {
-        pp_st_u16(pp_ld_u32(0x80038294u) + (u32)index * 104u + 32 /*AudioSlot.value20*/, pp_ld_u16(data + 0 * 2u));
-        pp_st_u16(pp_ld_u32(0x80038294u) + (u32)index * 104u + 34 /*AudioSlot.value22*/, pp_ld_u16(data + 1 * 2u));
-        pp_st_f32(pp_ld_u32(0x80038294u) + (u32)index * 104u + 36 /*AudioSlot.value24*/, (f32)((f32)(u32)pp_ld_u16(data + 2 * 2u) * (1.0 / 4096.0)));
-        pp_st_u16(pp_ld_u32(0x80038294u) + (u32)index * 104u + 40 /*AudioSlot.release_count*/, pp_ld_u16(data + 3 * 2u));
+        pp_st_u16(LD(g_hw.voice_slots) + (u32)index * 104u + 32 /*AudioSlot.value20*/, pp_ld_u16(data + 0 * 2u));
+        pp_st_u16(LD(g_hw.voice_slots) + (u32)index * 104u + 34 /*AudioSlot.value22*/, pp_ld_u16(data + 1 * 2u));
+        pp_st_f32(LD(g_hw.voice_slots) + (u32)index * 104u + 36 /*AudioSlot.value24*/, (f32)((f32)(u32)pp_ld_u16(data + 2 * 2u) * (1.0 / 4096.0)));
+        pp_st_u16(LD(g_hw.voice_slots) + (u32)index * 104u + 40 /*AudioSlot.release_count*/, pp_ld_u16(data + 3 * 2u));
     }
 }
 

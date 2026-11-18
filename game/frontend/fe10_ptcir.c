@@ -24,6 +24,7 @@
 #include <string.h>
 #include <math.h>
 #include "rom_calls.h"
+#include "state.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -59,7 +60,7 @@
 #define PROG     0x803BAD90u
 #define YESNO    0x803BADC4u
 
-static u32 lang(void) { return (u32)(s32)(s8)(pp_ld_u8(0x80140BDCu) - 1); }
+static u32 lang(void) { return (u32)(s32)(s8)(LD(g_lang) - 1); }
 static u32 prof(u32 k) { return pp_ld_u32(REC0 + 0x48u + 0x4Cu * k); }
 
 /* ---- 0x8039A448 ------------------------------------------------------------------------------ */
@@ -82,7 +83,7 @@ void fe_cir_leave(void)
     for (u32 s0 = MODELS; s0 != MODELS_E; s0 += 0x40) {
         u32 v0 = pp_ld_u32(s0 + 4);
         if (v0 == 0xFFFFFFFFu) continue;
-        if (pp_ld_u32(0x801174B4u) & 0x7C03FFFEu)
+        if (LD(g_gstate) & 0x7C03FFFEu)
             scene_node_release_one((s32)(s16)v0);
         pp_st_u32(s0 + 4, 0xFFFFFFFFu);
     }
@@ -202,20 +203,20 @@ void fe_cir_unl_progress(void)   /* 0x8039B120 unl_circuit_progress (renamed: ga
     pp_st_u8(KIND1, pp_ld_u8(v1 + 4));
     s32 a0 = pp_ld_s8(v1 + 8);
     if (a0 > 0) {
-        pp_st_u8(0x80150E89u, 1);
-        pp_st_u8(0x80150DDCu, 1);
+        ST(unlock_circuits, 0, item1, 1);
+        ST(unlock_tracks, 0, track5, 1);
         pp_st_u8(0x80150F7Du, 1);
         a0 = pp_ld_s8(v1 + 8);
     }
     if (!(a0 < 2) && pp_ld_s8(0x80156994u) != 0) {
-        pp_st_u8(0x80150E8Au, 1);
-        pp_st_u8(0x80150DDDu, 1);
+        ST(unlock_circuits, 0, item2, 1);
+        ST(unlock_tracks, 0, track6, 1);
         pp_st_u8(0x80150F7Eu, 1);
         a0 = pp_ld_s8(v1 + 8);
     }
     s32 att = pp_ld_s8(0x80156994u);
     if (a0 == 3) {
-        pp_st_u8(0x80150E8Bu, 1);
+        ST(unlock_circuits, 0, item3, 1);
         pp_st_u8(0x80150F7Fu, 1);
     }
     if (att == 0 && pp_ld_s8(v1 + 8) == 2) pp_st_u8(KIND0, 0);
@@ -235,7 +236,7 @@ void fe_cir_str_908(u32 buf, u32 p)
     PP_FRAME_ROM(fp, 0x38);
     strcpy_(buf, str_(0x140));
     const u32 s3 = fp + 0x18;   /* frame */
-    sprintf_(s3, 0x803B87A0u, pp_ld_u16(0x80154452u + p * 0x4Cu));
+    sprintf_(s3, 0x803B87A0u, LD(gShadowTextureId, p, h2));
     strcat_(buf, s3);
     strcat_(buf, str_(0x208));
 }
@@ -246,7 +247,7 @@ void fe_cir_str_988(u32 buf, u32 p)
 {
     PP_FRAME_ROM(fp, 0x18); (void)fp;
     strcpy_(buf, str_(0x134));
-    u32 k = pp_ld_u8(0x80154451u + p * 0x4Cu);
+    u32 k = LD(gShadowTextureId, p, place);
     u32 t = pp_ld_u32(STRTAB + 0x10) + k * 4u;
     u32 i = pp_ld_u16(pp_ld_u32(STRTAB + 0xC) + 0x6C);
     strcat_(buf, pp_ld_u32(t + i * 4u));
@@ -430,14 +431,14 @@ void fe_cir_screen(void)
     u32 t9 = pp_ld_u32(prof(pp_ld_u8(0x801543D4u)));
     u32 t6 = pp_ld_u32(t9 + 0x2C);
     pp_st_u32(PROG, pp_ld_u32(t6) + 0x6F4);
-    u32 v0 = pp_ld_u32(0x801174BCu);
+    u32 v0 = LD(g_gstate_latch);
     if (v0 != 1) {
-        if (pp_ld_u32(0x801174B4u) != v0) { set_next_game_state(0x80); return; }
-        pp_st_u32(0x801174BCu, 1);
+        if (LD(g_gstate) != v0) { set_next_game_state(0x80); return; }
+        ST(g_gstate_latch, 1);
     }
     if (pp_ld_s8(SETUP) == 0) CV(0x8039BE48u, "", "fe_cir_setup", 0);
     const u32 s5 = ROW;
-    if (row_ok(pp_ld_u32(s5)) == 0) step_row(s5, 1);
+    if (row_ok(LD(g_row)) == 0) step_row(s5, 1);
     if (pp_ld_s8(SPIN) != 0) {
         f32 f6 = F(DT), f10 = F(0x803B95B8u);
         f32 f8 = -90.0f * f6;
@@ -460,7 +461,7 @@ void fe_cir_screen(void)
         if (a1 & 1) {
             snd_play(0x2E, 0, 1, 0);
             if (pp_ld_s8(DLG2) != 0) { pp_st_u8(DLG2, 0); pp_st_u8(YESNO, 0); pp_st_u32(SNAP, 1); goto tail; }
-            if (row_ok(0) == 0) { pp_st_u32(s5, 2); sel = 1; }
+            if (row_ok(0) == 0) { ST(g_row, 2); sel = 1; }
             else { circuit_session_rebuild(); pp_st_u32(LEAVE, 1); goto tail; }
         } else if (a1 & 2) {
             snd_play(0x25, 0, 1, 0);
@@ -504,7 +505,7 @@ void fe_cir_screen(void)
             }
         }
         if (sel) {
-            v0 = pp_ld_u32(s5);
+            v0 = LD(g_row);
             if (v0 == 0) { circuit_session_rebuild(); pp_st_u32(LEAVE, 1); }
             else if (v0 == 2) {
                 if (pp_ld_s8(YESNO) != 0 || pp_ld_s8(KIND0) == 0) {
@@ -515,8 +516,8 @@ void fe_cir_screen(void)
                 else { pp_st_u8(YESNO, 0); pp_st_u8(DLG2, 1); }
             } else if (v0 == 3) {
                 pp_st_u8(DLG, 1);
-                pp_st_s16(0x803B9A82u, 0);
-                pp_st_s16(0x803B9A80u, pp_ld_s16(0x803B9A82u));
+                ST(codeidx, 0);
+                ST(codecur, LD(codeidx));
                 text_strcpy(0x803BAD98u, 0x803B8738u);
                 pp_st_u8(0x803B341Cu, 0);
                 pp_st_u8(0x803B3420u, 0);
@@ -542,14 +543,14 @@ tail:;
             v1 += 0x4C;
         } while (a1 < pp_ld_s16(NPLAYERS));
     }
-    if (pp_ld_s8(0x80157244u) != 0) {
+    if (LD(g_abort_flag) != 0) {
         CV(0x8039B00Cu, "", "fe_cir_leave", 0);
         set_next_game_state(4);
     } else if (pp_ld_u32(LEAVE) != 0) {
         CV(0x8039B00Cu, "", "fe_cir_leave", 0);
         v0 = pp_ld_u32(LEAVE);
         if (v0 == 1) {
-            v0 = pp_ld_u32(s5);
+            v0 = LD(g_row);
             if (v0 == 0) set_next_game_state(0x80);
             else if (v0 == 2) set_next_game_state(0x80);
         } else if (v0 == 2) set_next_game_state(0x40);
@@ -765,7 +766,7 @@ void fe_cir_code_input(void)
 {
     PP_FRAME_ROM(fp, 0x18);
     (void)fp;
-    u32 rp = pp_ld_u32(0x80149784u);
+    u32 rp = LD(g_any_repeat);
     if (rp & 0x400) {
         code_sfx(0x28);
         s32 v = pp_ld_s16(CODECUR);
@@ -798,7 +799,7 @@ void fe_cir_code_input(void)
         }
         s32 n = pp_ld_s16(CODEIDX);
         if (!(n < 0x14)) return;
-        pp_st_u8(CODEBUF + (u32)n, pp_ld_u8(pp_ld_u32(0x80116FE4u) + (u32)v));
+        pp_st_u8(CODEBUF + (u32)n, pp_ld_u8(LD(code_symbols.chars) + (u32)v));
         pp_st_u16(CODEIDX, (u16)(n + 1));
         if (pp_ld_s16(CODEIDX) != 0x14) return;
         s32 r = circuit_code_apply(CODEBUF);

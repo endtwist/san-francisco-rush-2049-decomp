@@ -9,6 +9,7 @@
  * ROM: 0x800D5374 (328 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_object_activate(u32 arg0);
@@ -40,7 +41,7 @@ void pp_snd_listeners_free(void)
 {
     {
         s32 i;
-        for (i = 0; i < pp_ld_s16(0x8014A108u); i++)
+        for (i = 0; i < LD(g_num_humans); i++)
             {
                 pp_object_activate((u32)pp_ld_s32(0x8014A118u + (u32)i * 76u + 68 /*Entry.object*/));
                 pp_st_s32(0x8014A118u + (u32)i * 76u + 68 /*Entry.object*/, -1);

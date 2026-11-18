@@ -8,6 +8,7 @@
  */
 #include "runtime/pp_rt.h"
 #include "rom_calls.h"
+#include "state.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -19,7 +20,7 @@
 extern void (*race_load_spin_hook)(void);
 static void gfx_wait(void)
 {
-    while (pp_ld_s16(0x8002EB70u) != 0) {
+    while (LD(taskcount) != 0) {
         if (!race_load_spin_hook) pp_fault("fe10: gfx task count != 0 and no host spin hook", 0x8038BA1Cu);
         race_load_spin_hook();
     }
@@ -50,26 +51,26 @@ void fe_track_leave(void)
     for (u32 r = 0x803B6B14u; r != 0x803B7714u; r += 0x40) {
         s32 h = pp_ld_s32(r + 4);
         if (h == -1) continue;
-        if (pp_ld_u32(0x801174B4u) & 0x7C03FFFEu)
+        if (LD(g_gstate) & 0x7C03FFFEu)
             scene_node_release_one((s32)(s16)h);
         pp_st_u32(r + 4, 0xFFFFFFFFu);
     }
-    pp_st_u32(0x803B7714u, 0);
-    if (pp_ld_u32(0x803B7CD0u) != 0) {
+    ST(shown_3B7714, 0);
+    if (LD(fe_ovl.track_select.blit) != 0) {
         RemoveBlit(pp_ld_u32(0x803B7CD0u));
-        pp_st_u32(0x803B7CD0u, 0);
+        ST(fe_ovl.track_select.blit, 0);
     }
     view_frame_quads_free();
     CV(0x8038AE50u, "", "fe_track_8038AE50", 0);
     {
-        s32 h = pp_ld_s32(0x803B8284u);
+        s32 h = LD(fe_ovl.track_select.name_object);
         if (h != -1) {
             scene_node_release_one((s32)(s16)h);
             pp_st_u32(0x803B8284u, 0xFFFFFFFFu);
         }
     }
     gfx_wait();
-    if (pp_ld_s8(0x803BAAE0u) != 0) {
+    if (LD(fe_ovl.track_select.models_built) != 0) {
         for (u32 r = 0x803B7CE4u; r != 0x803B8284u; r += 0x48) {
             s32 h = pp_ld_s32(r);
             if (h == -1) continue;
@@ -79,9 +80,9 @@ void fe_track_leave(void)
         gfx_wait();
         for (s32 k = 0; k != 7; k++) {
             s32 idx = k < 6 ? k : 0x13;
-            s32 lang = (s8)(pp_ld_u8(0x80140BDCu) - 1);
+            s32 lang = (s8)(LD(g_lang) - 1);
             s32 v = res_record_find_by_name(pp_ld_u32(0x803B7738u + 4u * (u32)idx), 0, lang, 1);
-            u32 g = pp_ld_u32(0x801161F4u + ((u32)(v >> 10) << 3)) + ((u32)v & 0x3FFu) * 0x58u;
+            u32 g = LD(model_tabs, v >> 10, ptr) + ((u32)v & 0x3FFu) * 0x58u;
             u32 src = 0x803BAB58u + 16u * (u32)k;
             pp_st_u32(g + 0x18, pp_ld_u32(src));
             pp_st_u32(g + 0x1C, pp_ld_u32(src + 4));
@@ -99,7 +100,7 @@ void fe_track_leave(void)
         pp_st_u8(0x803BAAE0u, 0);
     }
     scene_reset();
-    pp_st_u8(0x803B7CD4u, 0);
+    ST(fe_ovl.track_select.set_up, 0);
 }
 static void leave(void) { CV(0x8038B940u, "", "fe_track_leave", 0); }
 
@@ -174,15 +175,15 @@ static void stack_residue(u32 fp, u32 s0) { pp_st_u32(fp - 0x14, s0); }
 void fe_track_screen(void)
 {
     PP_FRAME_ROM(fp, 0x78);
-    u32 st0 = pp_ld_u32(0x801174BCu);
+    u32 st0 = LD(g_gstate_latch);
     if (st0 != 1) {
-        if (pp_ld_u32(0x801174B4u) != st0) { set_next_game_state(0x100); return; }
-        pp_st_u32(0x801174BCu, 1);
+        if (LD(g_gstate) != st0) { set_next_game_state(0x100); return; }
+        ST(g_gstate_latch, 1);
     }
     if (pp_ld_s8(0x803B7CD4u) == 0) CV(0x8038DFECu, "", "fe_track_setup", 0);
     CV(0x8038C5ECu, "", "fe_track_frame", 0);
     u32 s0 = REC0;   /* the ROM's s0 after this loop: see stack_residue() */
-    for (s32 p = 0; p < pp_ld_s16(0x8014A108u); p++, s0 += 0x4C) {
+    for (s32 p = 0; p < LD(g_num_humans); p++, s0 += 0x4C) {
         u32 rec = REC0 + 0x4Cu * (u32)p;
         u32 v = pp_ld_u32(pp_ld_u32(pp_ld_u32(rec + 0x48)) + 8);
         if (v == 0) continue;
@@ -192,24 +193,24 @@ void fe_track_screen(void)
             return;
         }
     }
-    if (pp_ld_s8(0x80157244u) != 0) {
+    if (LD(g_abort_flag) != 0) {
         leave();
         set_next_game_state(4);
         return;
     }
-    u32 edge = pp_ld_u32(0x8015694Cu);
+    u32 edge = LD(g_any_edge);
     if ((edge & 3) && (pp_ld_s8(ATTR) != 0 || pp_ld_s8(VENUE) != 5)) {
         menu_input_sound_play(edge);
         set_next_game_state(0x100);
         leave();
         pp_st_u32(fp + 0x70, 0);
-        if (pp_ld_s16(0x8014A108u) <= 0) return;
+        if (LD(g_num_humans) <= 0) return;
         u32 rec = REC0;
         do {
             options_to_profile(rec);
             pp_st_u32(fp + 0x70, pp_ld_u32(fp + 0x70) + 1);
             rec += 0x4C;
-        } while ((s32)pp_ld_u32(fp + 0x70) < pp_ld_s16(0x8014A108u));
+        } while ((s32)pp_ld_u32(fp + 0x70) < LD(g_num_humans));
         return;
     }
     if (edge & 4) {
@@ -219,24 +220,24 @@ void fe_track_screen(void)
         return;
     }
     s32 a1;
-    if (pp_ld_u32(0x80156944u) & 0x3080u) {
-        u32 rep = pp_ld_u32(0x80149784u);
+    if (LD(g_any_cur) & 0x3080u) {
+        u32 rep = LD(g_any_repeat);
         s32 d = (rep & 0x1000) ? -1 : (rep & 0x2000) ? 1 : 0;
-        a1 = pp_ld_s32(0x8014A110u);
+        a1 = LD(g_game_mode);
         int skip;
-        if (a1 == 3 && (pp_ld_s8(0x80154628u) > 0 || pp_ld_s16(KIND(pp_ld_s16(CURSOR))) != 0x14)) skip = 1;
+        if (a1 == 3 && (LD(g_circuit.race_index) > 0 || pp_ld_s16(KIND(pp_ld_s16(CURSOR))) != 0x14)) skip = 1;
         else if (d == 0 && pp_ld_s8(0x803BA910u) == 0) skip = 1;
         else skip = a1 == 2 && pp_ld_s16(KIND(pp_ld_s16(CURSOR))) == 2;
         if (skip) goto venue_check;
         menu_input_sound_leftright(rep);
-        if (pp_ld_s8(0x8013F1D9u) >= 2) d = -d;
+        if (LD(mirror_c) >= 2) d = -d;
         u32 kind = pp_ld_u16(KIND(pp_ld_s16(CURSOR)));
         switch (kind < 21 ? kind : 21) {
         case 0:
             if (d == 0) break;
-            pp_st_s16(0x803BA856u, (s16)(pp_ld_s16(0x803BA856u) + d));
-            if (pp_ld_s16(0x803BA856u) < 0) pp_st_s16(0x803BA856u, (s16)(pp_ld_s16(0x803BA852u) - 1));
-            else if (pp_ld_s16(0x803BA856u) >= pp_ld_s16(0x803BA852u)) pp_st_s16(0x803BA856u, 0);
+            ST(vidx, (s16)(LD(vidx) + d));
+            if (LD(vidx) < 0) ST(vidx, (s16)(LD(vcnt) - 1));
+            else if (LD(vidx) >= LD(vcnt)) ST(vidx, 0);
             do {
                 pp_st_u8(VENUE, (u8)(pp_ld_s8(VENUE) + d));
                 if (pp_ld_s8(VENUE) < 0) pp_st_u8(VENUE, 0x12);
@@ -247,7 +248,7 @@ void fe_track_screen(void)
                 for (u32 k = 0x15; k != 0x29; k++, s0++)
                     pp_st_u8(s0, (u8)profile_option_get(pp_ld_u32(REC0 + 0x48), k & 0xFF));
             }
-            if (pp_ld_s8(ATTR) == 0) pp_st_u32(0x803B7718u, 1);
+            if (pp_ld_s8(ATTR) == 0) ST(fe_ovl.track_select.snap_rows, 1);
             break;
         case 1:  if (d) step_lohi(0x19, d, 1, 2, 0); else pp_st_u8(OPT + 0x19, 0); break;
         case 2:  if (d) step_pos(0x15, d, 8, 9, 1); else pp_st_u8(OPT + 0x15, 3); break;
@@ -271,7 +272,7 @@ void fe_track_screen(void)
             if (d) flip(0x1B); else pp_st_u8(OPT + 0x1B, 0);
             CV(0x8038B388u, "", "fe_track_8038B388", 0);
             CV(0x8038AEB0u, "", "fe_track_8038AEB0", 0);
-            pp_st_f32(0x803B7CE0u, 1.0f - pp_ld_f32(0x803B7CE0u));
+            ST(fe_ovl.track_select.phase, 1.0f - LD(fe_ovl.track_select.phase));
             break;
         case 13:
             if (d) {
@@ -296,7 +297,7 @@ void fe_track_screen(void)
         case 19: if (d) step_lohi(0x1A, d, 2, 3, 0); else pp_st_u8(OPT + 0x1A, 2); break;
         case 20:
             if (d) flip(0x1F); else pp_st_u8(OPT + 0x1F, 0);
-            if (pp_ld_s32(0x8014A110u) == 3) {
+            if (LD(g_game_mode) == 3) {
                 u32 rec = REC0 + 0x4Cu * pp_ld_u8(0x801543D4u);
                 u32 o = pp_ld_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(rec + 0x48)) + 0x2C));
                 pp_st_u8(o + 0x6F9, (u8)pp_ld_s8(OPT + 0x1F));
@@ -307,45 +308,45 @@ void fe_track_screen(void)
         init_state_begin();
         options_to_profile(REC0);
     } else {
-        u32 rep = pp_ld_u32(0x80149784u);
+        u32 rep = LD(g_any_repeat);
         if (rep & 0x400) {
             if (pp_ld_s8(ATTR) != 0 || pp_ld_s8(VENUE) != 5) {
                 snd_play(0x28, 0, 1, 0);
                 stack_residue(fp, s0);
                 pp_st_s16(CURSOR, (s16)(pp_ld_s16(CURSOR) - 1));
-                if (pp_ld_s16(CURSOR) < 0) pp_st_s16(CURSOR, (s16)(pp_ld_s16(0x803BA898u) - 1));
+                if (pp_ld_s16(CURSOR) < 0) pp_st_s16(CURSOR, (s16)(LD(st_nrows) - 1));
             }
         } else if (rep & 0x800) {
             if (pp_ld_s8(ATTR) != 0 || pp_ld_s8(VENUE) != 5) {
                 snd_play(0x27, 0, 1, 0);
                 stack_residue(fp, s0);
                 pp_st_s16(CURSOR, (s16)(pp_ld_s16(CURSOR) + 1));
-                if (pp_ld_s16(CURSOR) >= pp_ld_s16(0x803BA898u)) pp_st_s16(CURSOR, 0);
+                if (pp_ld_s16(CURSOR) >= LD(st_nrows)) pp_st_s16(CURSOR, 0);
             }
         }
     }
     {
-        s32 cur = pp_ld_s16(CURSOR), cnt = pp_ld_s16(0x803BA898u);
-        s32 top = pp_ld_s16(0x803BA878u);
-        if (cur - 1 < top) { pp_st_s16(0x803BA878u, (s16)(cur - 1)); top = pp_ld_s16(0x803BA878u); }
-        if (top < cur - 2) { pp_st_s16(0x803BA878u, (s16)(cur - 2)); top = pp_ld_s16(0x803BA878u); }
-        if (cnt - 4 < top) { pp_st_s16(0x803BA878u, (s16)(cnt - 4)); top = pp_ld_s16(0x803BA878u); }
-        if (top < 0) pp_st_s16(0x803BA878u, 0);
+        s32 cur = pp_ld_s16(CURSOR), cnt = LD(st_nrows);
+        s32 top = LD(g_top);
+        if (cur - 1 < top) { ST(g_top, (s16)(cur - 1)); top = LD(g_top); }
+        if (top < cur - 2) { ST(g_top, (s16)(cur - 2)); top = LD(g_top); }
+        if (cnt - 4 < top) { ST(g_top, (s16)(cnt - 4)); top = LD(g_top); }
+        if (top < 0) ST(g_top, 0);
     }
-    a1 = pp_ld_s32(0x8014A110u);
+    a1 = LD(g_game_mode);
 venue_check:;
     {
         s32 venue = pp_ld_s8(VENUE);
         u32 f = a1 != 3;
         if (!f) {
-            f = pp_ld_s8(0x80154628u) == 0;
+            f = LD(g_circuit.race_index) == 0;
             if (f) f = pp_ld_s16(KIND(pp_ld_s16(CURSOR))) == 0x14;
         }
         pp_st_u8(0x803BA908u, (u8)f);
-        if (pp_ld_s16(0x803BA84Eu) != venue) {
-            pp_st_u32(0x803BAC90u, (u32)venue);
-            pp_st_s16(0x803BA84Eu, (s16)venue);
-            for (s32 p = 0; p < pp_ld_s16(0x8014A108u); p++) {
+        if (LD(shown_3BA84E) != venue) {
+            ST(fe_ovl.track_select.target_venue, (u32)venue);
+            ST(shown_3BA84E, (s16)venue);
+            for (s32 p = 0; p < LD(g_num_humans); p++) {
                 u32 mode = pp_ld_u32(0x8014A110u);
                 s32 v = pp_ld_s8(VENUE), lo, hi;
                 if (mode >= 7) continue;

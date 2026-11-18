@@ -8,17 +8,18 @@
  * ROM: 0x80011848 (76 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_hw_dma_exit(void);
 
 void pp_hw_dma_exit(void)
 {
     {
-        while (pp_ld_u8(0x800382CCu) != 0)
+        while (LD(g_hw.dma_busy) != 0)
             {
                 pp_spin();   /* ROM: lbu / bnel self on 0x800382CC, cleared by the audio thread on its exit */
             }
-        pp_call_v(pp_ld_u32(0x8003801Cu), "i", "indirect", 1, pp_ai(pp_ld_u32(0x8003802Cu)));
+        pp_call_v(LD(g_hw.free_fn), "i", "indirect", 1, pp_ai(LD(g_recs)));
     }
 }
 

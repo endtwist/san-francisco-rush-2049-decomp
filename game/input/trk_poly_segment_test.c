@@ -15,6 +15,7 @@
  * ROM: 0x800AD650 (228 bytes)  trk_poly_mat
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static f32 pp_lsq(u32 v);
@@ -137,7 +138,7 @@ s16 pp_trk_poly_segment_test(u32 p1, u32 p2, u32 out, u32 poly, u32 outIdx, s32 
         n = (u32)(pp_ld_u16(poly + 2 /*Poly.cnt*/) & 15);
         pp_st_s16(outIdx, (s16)pp_trk_vidx_decode((u32)(pp_ld_s32(0x80152568u) + pp_ld_u16(poly + 22 /*Poly.off*/)), (s32)n, _fp + 0));
         i = pp_ld_u16(_fp + 0 + 0 * 2u);
-        e = (u32)i * 8u + pp_ld_u32(0x8015201Cu);
+        e = (u32)i * 8u + LD(g_g_verts);
         pp_st_f32(_fp + 80 + 0 * 4u, (f32)((pp_ld_s16(e + 0 /*PV.x*/) << 5) + ((pp_ld_u16(e + 6 /*PV.w*/) & 31744) >> 10)) * 0.03125f);
         pp_st_f32(_fp + 80 + 1 * 4u, (f32)((pp_ld_s16(e + 2 /*PV.y*/) << 5) + ((pp_ld_u16(e + 6 /*PV.w*/) & 992) >> 5)) * 0.03125f);
         pp_st_f32(_fp + 80 + 2 * 4u, (f32)((pp_ld_s16(e + 4 /*PV.z*/) << 5) + (pp_ld_u16(e + 6 /*PV.w*/) & 31)) * 0.03125f);
@@ -172,7 +173,7 @@ s16 pp_trk_poly_segment_test(u32 p1, u32 p2, u32 out, u32 poly, u32 outIdx, s32 
                 pp_st_f32(_fp + 32 + 2 * 4u, pp_ld_f32(_fp + 32 + 2 * 4u) - pp_ld_f32(_fp + 56 + 2 * 4u) * t);
             }
         i = pp_ld_u16(_fp + 0 + (n - 1) * 2u);
-        e = (u32)i * 8u + pp_ld_u32(0x8015201Cu);
+        e = (u32)i * 8u + LD(g_g_verts);
         pp_st_f32(_fp + 68 + 0 * 4u, (f32)((pp_ld_s16(e + 0 /*PV.x*/) << 5) + ((pp_ld_u16(e + 6 /*PV.w*/) & 31744) >> 10)) * 0.03125f);
         pp_st_f32(_fp + 68 + 1 * 4u, (f32)((pp_ld_s16(e + 2 /*PV.y*/) << 5) + ((pp_ld_u16(e + 6 /*PV.w*/) & 992) >> 5)) * 0.03125f);
         pp_st_f32(_fp + 68 + 2 * 4u, (f32)((pp_ld_s16(e + 4 /*PV.z*/) << 5) + (pp_ld_u16(e + 6 /*PV.w*/) & 31)) * 0.03125f);
@@ -191,7 +192,7 @@ s16 pp_trk_poly_segment_test(u32 p1, u32 p2, u32 out, u32 poly, u32 outIdx, s32 
                 goto done;
             }
         i = pp_ld_u16(_fp + 0 + 1 * 2u);
-        e = (u32)i * 8u + pp_ld_u32(0x8015201Cu);
+        e = (u32)i * 8u + LD(g_g_verts);
         pp_st_f32(_fp + 68 + 0 * 4u, (f32)((pp_ld_s16(e + 0 /*PV.x*/) << 5) + ((pp_ld_u16(e + 6 /*PV.w*/) & 31744) >> 10)) * 0.03125f);
         pp_st_f32(_fp + 68 + 1 * 4u, (f32)((pp_ld_s16(e + 2 /*PV.y*/) << 5) + ((pp_ld_u16(e + 6 /*PV.w*/) & 992) >> 5)) * 0.03125f);
         pp_st_f32(_fp + 68 + 2 * 4u, (f32)((pp_ld_s16(e + 4 /*PV.z*/) << 5) + (pp_ld_u16(e + 6 /*PV.w*/) & 31)) * 0.03125f);
@@ -214,7 +215,7 @@ s16 pp_trk_poly_segment_test(u32 p1, u32 p2, u32 out, u32 poly, u32 outIdx, s32 
                 pp_st_f32(_fp + 92 + 0 * 4u, pp_ld_f32(_fp + 68 + 0 * 4u));
                 pp_st_f32(_fp + 92 + 2 * 4u, pp_ld_f32(_fp + 68 + 2 * 4u));
                 i = pp_ld_u16(_fp + 0 + (u32)k * 2u);
-                e = (u32)i * 8u + pp_ld_u32(0x8015201Cu);
+                e = (u32)i * 8u + LD(g_g_verts);
                 pp_st_f32(_fp + 68 + 0 * 4u, (f32)((pp_ld_s16(e + 0 /*PV.x*/) << 5) + ((pp_ld_u16(e + 6 /*PV.w*/) & 31744) >> 10)) * 0.03125f);
                 pp_st_f32(_fp + 68 + 1 * 4u, (f32)((pp_ld_s16(e + 2 /*PV.y*/) << 5) + ((pp_ld_u16(e + 6 /*PV.w*/) & 992) >> 5)) * 0.03125f);
                 pp_st_f32(_fp + 68 + 2 * 4u, (f32)((pp_ld_s16(e + 4 /*PV.z*/) << 5) + (pp_ld_u16(e + 6 /*PV.w*/) & 31)) * 0.03125f);

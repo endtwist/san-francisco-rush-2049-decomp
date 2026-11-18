@@ -12,6 +12,7 @@
  * ROM: 0x8010B5D0 (556 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_battle_round_text_draw(u32 rec)
@@ -27,30 +28,30 @@ s32 pp_battle_round_text_draw(u32 rec)
     rom_osRecvMesg(0x801461D0u, 0, 1);
     pp_st_u32(fp + 0x44, text_font_set(13));
     rom_osSendMesg(0x801461D0u, 0, 0);
-    s32 x = pp_ld_s16(0x80117280u), y = pp_ld_s16(0x80117282u);
+    s32 x = LD(pause_panel.anchor_x), y = LD(pause_panel.anchor_y);
     u32 buf = fp + 0x60, str = buf;
     pp_st_u32(fp + 0x88, buf);
     pp_st_u32(fp + 0x90, (u32)x);
     pp_st_u32(fp + 0x8C, (u32)y);
     if (pp_ld_s8(0x80117350u) != 0) {
         pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf), pp_ai(0x801210CCu),
-                  pp_ai(pp_ld_u32(0x8015698Cu) + 1), pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x3A4)));
+                  pp_ai(LD(p1_cur, 5, buttons) + 1), pp_ai(pp_ld_u32(LD(g_lang_strs) + 0x3A4)));
         text_color_set(1);
     } else {
-        s32 st = pp_ld_s32(0x801170FCu);
+        s32 st = LD(walk_disable);
         if (st == 7 || st == 8) {
-            u32 idx = pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x70);
-            str = pp_ld_u32(pp_ld_u32(0x8017A4F0u) + idx * 4u + (u32)st * 4u);
+            u32 idx = pp_ld_u16(LD(menu_assets.header) + 0x70);
+            str = pp_ld_u32(LD(menu_assets.strings) + idx * 4u + (u32)st * 4u);
             pp_st_u32(fp + 0x88, str);
             text_color_set(1);
         } else if (st == 6) {
             pp_st_u8(buf, 0);
         } else {
-            u32 t = pp_ld_u32(0x8015698Cu);
-            u32 rp = pp_ld_u32(0x8014A160u + t * 76u);
-            u32 idx = pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x70);
+            u32 t = LD(p1_cur, 5, buttons);
+            u32 rp = LD(players, t, handle);
+            u32 idx = pp_ld_u16(LD(menu_assets.header) + 0x70);
             pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf), pp_ai(0x801210E0u),
-                      pp_ai(pp_ld_u32(rp) + 0x14), pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4F0u) + idx * 4u)));
+                      pp_ai(pp_ld_u32(rp) + 0x14), pp_ai(pp_ld_u32(LD(menu_assets.strings) + idx * 4u)));
             text_color_set(pp_ld_u32(0x801146ACu + pp_ld_u32(0x8015698Cu) * 4u));
         }
     }

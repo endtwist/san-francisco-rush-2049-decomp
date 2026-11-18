@@ -30,6 +30,7 @@
  */
 #include "boot.h"
 #include "rom_calls.h"
+#include "state.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -362,7 +363,7 @@ void bs_vi_mode_tick(void)
     s16 c = (s16)(pp_ld_s16(0x8002B010u) - 1);
     pp_st_u16(0x8002B010u, (u16)c);
     if (c != 0) return;
-    if ((pp_ld_u32(pp_ld_u32(0x8002EBFCu) + 0x2C) & 0xFFFF) == (pp_ld_u32(pp_ld_u32(0x8002B014u) + 0x2C) & 0xFFFF))
+    if ((pp_ld_u32(LD(gViewportStruct) + 0x2C) & 0xFFFF) == (pp_ld_u32(pp_ld_u32(0x8002B014u) + 0x2C) & 0xFFFF))
         osViBlack(0);
     osViSetMode(pp_ld_u32(0x8002B014u));
     osViSetSpecialFeatures(0xAA);

@@ -15,6 +15,7 @@
  * ROM: 0x800CF374 (656 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_init_road(u32 m);
@@ -25,7 +26,7 @@ void pp_init_road(u32 m)
     {
         s32 i;
         mat3_copy(m + 1760 /*.inituvs*/, m + 748 /*.uvs*/);
-        if (pp_ld_s8(0x801427A1u))
+        if (LD(g_cheats.super_speed))
             {
                 car_orientation_renormalize(m);
             }
@@ -52,8 +53,8 @@ void pp_init_road(u32 m)
         ;
         {
             pp_st_f32(0x80152818u + (u32)pp_ld_s16(m + 1990 /*.slot*/) * 952u + 8 /*.RWR*/ + 0 * 4u, pp_ld_f32(m + 556 /*.RWR*/ + 0 * 4u));
-            pp_st_f32(0x80152818u + (u32)pp_ld_s16(m + 1990 /*.slot*/) * 952u + 8 /*.RWR*/ + 1 * 4u, pp_ld_f32(m + 556 /*.RWR*/ + 1 * 4u));
-            pp_st_f32(0x80152818u + (u32)pp_ld_s16(m + 1990 /*.slot*/) * 952u + 8 /*.RWR*/ + 2 * 4u, pp_ld_f32(m + 556 /*.RWR*/ + 2 * 4u));
+            ST(game_car, pp_ld_s16(m + 1990 /*.slot*/), pos[1], pp_ld_f32(m + 556 /*.RWR*/ + 1 * 4u));
+            ST(game_car, pp_ld_s16(m + 1990 /*.slot*/), pos[2], pp_ld_f32(m + 556 /*.RWR*/ + 2 * 4u));
         }
         ;
         for (i = 0; i < 4; i++)

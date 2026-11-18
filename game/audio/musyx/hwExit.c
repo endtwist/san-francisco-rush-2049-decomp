@@ -8,6 +8,7 @@
  * ROM: 0x800144F0 (96 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_hwExit(void);
@@ -15,7 +16,7 @@ void pp_hwExit(void);
 void pp_hwExit(void)
 {
     {
-        if (pp_ld_u8(0x8002C630u) != 0)
+        if (LD(snd_engine.initialized) != 0)
             {
                 hw_frame_callback_remove();
                 hw_task_wait();

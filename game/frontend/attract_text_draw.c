@@ -7,6 +7,7 @@
  * ROM: 0x8010A53C (616 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void w2_text(s32 x, s32 y, u32 s)
@@ -21,7 +22,7 @@ s32 pp_attract_text_draw(u32 blt)
 {
     PP_FRAME(_fp, 0x40);
     (void)_fp;
-    s32 hv = (pp_ld_u32(0x801174B4u) & 8) == 0;
+    s32 hv = (LD(g_gstate) & 8) == 0;
     if (!hv) hv = pp_ld_u32(0x80138660u) == 0;
     s32 hide = pp_ld_s8(blt + 0x1A);
     if (hv != hide) {
@@ -42,7 +43,7 @@ s32 pp_attract_text_draw(u32 blt)
     rom_osSendMesg(0x801461D0u, 0, 0);
     text_color_set(0xE);
     x = (s16)x;
-    u32 t = pp_ld_u32(0x8017A4F0u) + (u32)pp_ld_u16(pp_ld_u32(0x8017A4ECu)) * 4 + (u32)(pp_ld_s32(0x80154394u) * 4);
+    u32 t = LD(menu_assets.strings) + (u32)pp_ld_u16(LD(menu_assets.header)) * 4 + (u32)(pp_ld_s32(0x80154394u) * 4);
     w2_text(x, y, pp_ld_u32(t));
     text_color_set(1);
     y += 15;

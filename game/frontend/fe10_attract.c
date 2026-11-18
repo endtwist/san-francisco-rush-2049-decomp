@@ -14,6 +14,7 @@
 #include <string.h>
 #include <math.h>
 #include "rom_calls.h"
+#include "state.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -27,7 +28,7 @@ static void colour(u32 e, u32 w)
 {
     u16 v = pp_ld_u16(w);
     s32 slot = pp_ld_s16(e + 0xE);
-    pp_st_u16(0x8012E714u + (u32)slot * 0x44u, v);
+    ST(models, slot, id, v);
 }
 
 /* the state s turned around: from flag `from` to `to`, time mirrored on its key */
@@ -238,7 +239,7 @@ void att_rot(u32 e)
     }
     if (!(pp_ld_u32(d + 0x10) & 0x20)) return;
     int near = 1;
-    if (pp_ld_s32(0x8014A110u) == 5) {
+    if (LD(g_game_mode) == 5) {
         u32 c = 0x80152818u;
         f32 dx = pp_ld_f32(e + 0x38) - pp_ld_f32(c + 8);
         pp_st_f32(fp + 0x44, dx);
@@ -248,7 +249,7 @@ void att_rot(u32 e)
         f32 xy = dx * dx + dy * dy;
         pp_st_f32(fp + 0x4C, dz);
         f32 r2 = dz * dz + xy;
-        if (pp_ld_f32(0x80123E84u) < r2) near = 0;
+        if (LD(sfxdist2_a) < r2) near = 0;
     }
     if (near)
         movcoll_rotate((s32)pp_ld_s16(d + 0x16), e + 0x38, st + 0x24, m);
@@ -309,7 +310,7 @@ void att_pos(u32 e)
     pp_st_f32(st + 0x10, r / pp_ld_f32(FT));
     if (!(pp_ld_u32(d + 0x10) & 0x20)) return;
     int near = 1;
-    if (pp_ld_s32(0x8014A110u) == 5) {
+    if (LD(g_game_mode) == 5) {
         u32 c = 0x80152818u;
         f32 dx = pp_ld_f32(e + 0x38) - pp_ld_f32(c + 8);
         pp_st_f32(fp + 0x68, dx);
@@ -319,7 +320,7 @@ void att_pos(u32 e)
         f32 xy = dx * dx + dy * dy;
         pp_st_f32(fp + 0x70, dz);
         f32 r2 = dz * dz + xy;
-        if (pp_ld_f32(0x80123E88u) < r2) near = 0;
+        if (LD(sfxdist2_b) < r2) near = 0;
     }
     if (near)
         movcoll_translate((s32)pp_ld_s16(d + 0x16), w);
@@ -336,7 +337,7 @@ void anim_object_update(u32 task, u32 a1)
         effect_node_free(task, 1);
         return;
     }
-    u32 gs = pp_ld_u32(0x801174B4u);
+    u32 gs = LD(g_gstate);
     if (!(gs & 0x7C0000u) && !(gs & 8)) return;
     if (pp_ld_u32(0x801170FCu) != 0) return;
     u32 e = pp_ld_u32(task + 0xC);
@@ -369,15 +370,15 @@ void anim_object_update(u32 task, u32 a1)
         if (!(tm <= 0.0f)) return;
         s32 snd = pp_ld_s16(ty + 0x14);
         if (snd == 0x169) pp_st_f32(task + 0x10, 0.25f);
-        else if (snd == 0x16D) pp_st_f32(task + 0x10, pp_ld_f32(0x80123E8Cu));
+        else if (snd == 0x16D) pp_st_f32(task + 0x10, LD(textimer_b));
         s32 c = pp_ld_s16(task + 4) + 1;          /* not truncated: compared as the register */
         pp_st_s16(task + 4, (s16)c);
         if (!(c < pp_ld_s16(e + 0x5A))) { pp_st_s16(task + 4, 0); c = 0; }
         s32 fr = (s16)(pp_ld_s16(e + 0x58) + c);
         if (fr != pp_ld_s16(e + 0x50)) {
-            u16 cw = pp_ld_u16(0x801427C0u + (u32)fr * 2u);
+            u16 cw = LD(texframes, fr, tex_id);
             if (!(pp_ld_u32(d + 0x10) & 0x8000))
-                pp_st_u16(0x8012E714u + (u32)(s32)pp_ld_s16(e + 0xE) * 0x44u, cw);
+                ST(models, pp_ld_s16(e + 0xE), id, cw);
             pp_st_s16(e + 0x50, (s16)fr);
         }
     }

@@ -19,6 +19,7 @@
  * ROM: 0x800D348C (1684 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 #define PATHS 0x801407F0u
@@ -41,7 +42,7 @@ void pp_respawn_node_select(u32 s0, u32 s2, u32 s3)
     PP_FRAME(fp, 0xC8);
     u32 p84 = fp + 0x84, p80 = fp + 0x80;
     f32 f26 = pp_ld_f32(0x80124180u);
-    s32 mode = pp_ld_s32(0x8014A110u);
+    s32 mode = LD(g_game_mode);
     pp_st_s32(p84, -1);
     pp_st_s32(p80, 0);
     f32 best = f26;
@@ -59,7 +60,7 @@ void pp_respawn_node_select(u32 s0, u32 s2, u32 s3)
         f32 f0 = prod / 32768.0f;
         if (cnt > 0) {
             s32 t4 = pp_f2i_s32(f0);
-            s32 np = pp_ld_s16(0x8014A108u);
+            s32 np = LD(g_num_humans);
             s32 a3 = 0;
             do {
                 s32 v0 = t4 + a3;
@@ -69,7 +70,7 @@ void pp_respawn_node_select(u32 s0, u32 s2, u32 s3)
                 for (s32 a1 = 0; a1 < np; a1++) {
                     if (a1 == pp_ld_s16(s0 + 0x7C6))
                         continue;
-                    u32 nd = pp_ld_u32(0x801407F4u) + (u32)a2 * 6u;
+                    u32 nd = LD(route_pts) + (u32)a2 * 6u;
                     f32 nx = (f32)pp_ld_s16(nd), nz = (f32)pp_ld_s16(nd + 4);
                     u32 pr = 0x8014A250u + (u32)a1 * 0x808u;
                     f32 px, pz;
@@ -188,7 +189,7 @@ l3a00:
             if (!(v0 < v1))
                 goto out;
             best = f26;
-            u32 nd = pp_ld_u32(0x801407F4u) + (u32)v0 * 6u;
+            u32 nd = LD(route_pts) + (u32)v0 * 6u;
             do {
                 f32 d = dist3(nd, x, y, z);
                 if (d < best) { best = d; pp_st_s32(p80, a3); }

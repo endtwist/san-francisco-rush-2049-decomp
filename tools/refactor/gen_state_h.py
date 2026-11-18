@@ -381,7 +381,16 @@ def main():
     objs = []   # (top, macro, kind, data)
     used_macros = set()
     mac_of = {}
+    # names chosen by an earlier run stay (the rewritten sources use them, so a scan of game/ would call them taken)
+    keep_path = os.path.join(D, 'state_macros.tsv')
+    kept = dict(l.rstrip('\n').split('\t') for l in open(keep_path)) if os.path.exists(keep_path) else {}
     for top, ws0 in tops.items():
+        isarr = any(w.stride for w in ws0)
+        if top in kept:
+            macro = kept[top]
+            used_macros.update([macro] if not isarr else [macro + '_base', macro + '_count'])
+            mac_of[top] = macro
+            continue
         isarr = any(w.stride for w in ws0)
         macro = top
         # an array object is never a macro (LD(cars, i, field) pastes cars_t / cars_base); its identifiers are cars_t,
@@ -574,6 +583,7 @@ def main():
         ok = open(OUT_H).read() == hs and open(OUT_T).read() == ts
         print('state.h / field_table.tsv up to date' if ok else 'state.h / field_table.tsv are stale: run gen_state_h.py')
         sys.exit(0 if ok else 1)
+    open(keep_path, 'w').write(''.join('%s\t%s\n' % kv for kv in sorted(mac_of.items())))
     open(OUT_H, 'w').write(hs)
     open(OUT_T, 'w').write(ts)
     print('objects %d; inventory site weight by outcome: %s' % (len(objs), ', '.join('%s=%d' % kv for kv in sorted(stats.items(), key=lambda kv: -kv[1]))))

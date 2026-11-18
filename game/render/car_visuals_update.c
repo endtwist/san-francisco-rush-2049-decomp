@@ -15,6 +15,7 @@
  * ROM: 0x800924F4 (1676 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_car_visuals_update(u32 v, s16 op);
@@ -47,7 +48,7 @@ void pp_car_visuals_update(u32 v, s16 op)
         pp_st_f32(_fp + 0 + 0 * 4u, sign * pp_ld_f32(0x8011B4B4u + pp_ld_u8(model + 8 /*B137Model2056.type*/) * 12u + 0 * 4u));
         pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(0x8011B4B4u + pp_ld_u8(model + 8 /*B137Model2056.type*/) * 12u + 1 * 4u));
         pp_st_f32(_fp + 0 + 2 * 4u, 0.0f);
-        if (pp_ld_s16(model + 1016 /*B137Model2056.state*/) == 0 || pp_ld_s8(0x8013FECBu) != 0)
+        if (pp_ld_s16(model + 1016 /*B137Model2056.state*/) == 0 || LD(race_over) != 0)
             {
                 if (pp_ld_u32(v + 12 /*B137Visual24.flags*/) & 16)
                     {
@@ -112,7 +113,7 @@ grow:
                 else
                     if (pp_ld_u32(v + 12 /*B137Visual24.flags*/) & 512)
                         {
-                            if (pp_ld_s16(model + 1016 /*B137Model2056.state*/) != 0 && pp_ld_s8(0x8013FECBu) == 0)
+                            if (pp_ld_s16(model + 1016 /*B137Model2056.state*/) != 0 && LD(race_over) == 0)
                                 {
                                     pp_st_u32(v + 12 /*B137Visual24.flags*/, pp_ld_u32(v + 12 /*B137Visual24.flags*/) & (u32)~512);
                                     pp_st_u32(v + 12 /*B137Visual24.flags*/, pp_ld_u32(v + 12 /*B137Visual24.flags*/) | 256);
@@ -141,7 +142,7 @@ grow:
                 mat3_copy(0x8011418Cu, _fp + 12);
                 mat3_rotate_x(pp_ld_f32(pp_ld_u32(0x80152818u + (u32)slot * 952u + 896 /*B137Car952.pose*/) + 20 /*B137Pose.angle*/) * pp_ld_f32(0x801239FCu), _fp + 12);
                 scene_node_pose_set(pp_ld_s16(v + 6 /*B137Visual24.object*/), 0, _fp + 12);
-                if (pp_ld_s16(0x8014A108u) == 1)
+                if (LD(g_num_humans) == 1)
                     rom_crash_effect_spawn(slot, reverse ? 7 : 6, 0, _fp + 0);
             }
         car = 0x80152818u + (u32)slot * 952u;

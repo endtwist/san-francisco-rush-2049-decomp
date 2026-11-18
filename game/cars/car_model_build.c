@@ -15,6 +15,7 @@
  * ROM: 0x800B15B4 (1428 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_car_model_build(s16 index, s16 palette, s32 mode);
@@ -41,7 +42,7 @@ void pp_car_model_build(s16 index, s16 palette, s32 mode)
         u32 state;
         u32 vehicle;
         u32 values;
-        offset = pp_ld_s16(0x8014A108u) == 1 || mode == 0 ? 0 : 5;
+        offset = LD(g_num_humans) == 1 || mode == 0 ? 0 : 5;
         base = (u32)((!mode ? 262148 : 0) | 8192);
         resource_index = (s16)(index * 3);
         resources = 0x801427C0u + (u32)resource_index * 2u;
@@ -59,7 +60,7 @@ void pp_car_model_build(s16 index, s16 palette, s32 mode)
             }
         else
             {
-                pair = 0x8011ADC0u + (u32)pp_ld_s8(0x8014978Cu) * 8u;
+                pair = 0x8011ADC0u + (u32)LD(g_track_index) * 8u;
                 pp_st_u32(model + 60 /*.texture0*/, pp_ld_u32(pair + 0 /*.first*/));
                 pp_st_u32(model + 64 /*.texture1*/, pp_ld_u32(pair + 4 /*.second*/));
             }
@@ -67,17 +68,17 @@ void pp_car_model_build(s16 index, s16 palette, s32 mode)
             flags = (u32)(offset | 262144 | 8196 | 8192);
         else
             {
-                variant = pp_ld_s16(0x8014A108u) == 1 ? 0 : 5;
+                variant = LD(g_num_humans) == 1 ? 0 : 5;
                 flags = (u32)(variant | offset | 8192);
             }
         pp_st_s32(handles + 28 /*.details*/ + 0 * 4u + 0 /*.value*/, scene_node_create_owned(pp_ld_u16(0x801428F8u), palette, (s16)pp_ld_s32(handles + 0 /*.root*/ + 0 /*.value*/), flags, index, 3, mode));
         pp_st_s32(handles + 28 /*.details*/ + 1 * 4u + 0 /*.value*/, scene_node_create_owned(pp_ld_u16(0x801428F8u), palette, (s16)pp_ld_s32(handles + 0 /*.root*/ + 0 /*.value*/), flags, index, 4, mode));
         pp_st_s32(handles + 28 /*.details*/ + 2 * 4u + 0 /*.value*/, scene_node_create_owned(pp_ld_u16(0x801428F8u), palette, (s16)pp_ld_s32(handles + 0 /*.root*/ + 0 /*.value*/), flags, index, 5, mode));
         pp_st_s32(handles + 28 /*.details*/ + 3 * 4u + 0 /*.value*/, scene_node_create_owned(pp_ld_u16(0x801428F8u), palette, (s16)pp_ld_s32(handles + 0 /*.root*/ + 0 /*.value*/), flags, index, 6, mode));
-        if (pp_ld_s8(0x80156994u) || pp_ld_s8(0x8014978Cu) >= 6)
+        if (pp_ld_s8(0x80156994u) || LD(g_track_index) >= 6)
             {
                 car = pp_rem_s32(index, 13);
-                variant = pp_ld_u8(0x80153E88u + (u32)car * 8u + 7 /*.type*/) == 6 ? car + 1 : 0;
+                variant = LD(slots, car, kind) == 6 ? car + 1 : 0;
                 scene_node_tex_set(pp_ld_s16(handles + 28 /*.details*/ + 0 * 4u + 0 /*.parts*/ + 2 /*.id*/), pp_ld_u32(0x80143F74u + (u32)pp_ld_s8(0x8011157Cu + (u32)(variant * 13 + car) * 1u) * 4u), -1);
             }
         else
@@ -102,7 +103,7 @@ void pp_car_model_build(s16 index, s16 palette, s32 mode)
             {
                 state = 0x80152818u + (u32)index * 952u;
                 pp_st_s32(state + 864 /*.color*/, 255);
-                values = pp_ld_u32(0x8011AF90u + (u32)pp_ld_s8(0x8014978Cu) * 4u);
+                values = pp_ld_u32(0x8011AF90u + (u32)LD(g_track_index) * 4u);
                 pp_st_s32(state + 844 /*.texture0*/, pp_ld_s32(values));
                 pp_st_s32(state + 848 /*.texture1*/, pp_ld_s32(values));
                 vehicle = 0x8014A250u + (u32)index * 2056u;

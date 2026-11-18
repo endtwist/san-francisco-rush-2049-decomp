@@ -16,6 +16,7 @@
  * ROM: 0x800E3430 (756 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_controls(u32 m);
 
@@ -39,14 +40,14 @@ void pp_controls(u32 m)
             {
                 pp_st_f32(m + 976 /*MODELDAT.throttle*/, pp_ld_f32(m + 1836 /*MODELDAT.in_throttle*/));
             }
-        if (pp_ld_s8(0x80152718u) || pp_ld_s8(gc + 239 /*CAR_DATA.place_locked*/))
+        if (LD(race_over_b) || pp_ld_s8(gc + 239 /*CAR_DATA.place_locked*/))
             {
                 pp_st_f32(m + 980 /*MODELDAT.brake*/, 0.7f);
                 pp_st_f32(m + 976 /*MODELDAT.throttle*/, 0.0f);
                 pp_st_f32(m + 972 /*MODELDAT.clutch*/, 1.0f);
             }
         else
-            if (pp_ld_s8(0x8013FECBu))
+            if (LD(race_over))
                 {
                     pp_st_f32(m + 980 /*MODELDAT.brake*/, 0.33f);
                     pp_st_f32(m + 976 /*MODELDAT.throttle*/, 0.0f);

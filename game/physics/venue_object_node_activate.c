@@ -16,6 +16,7 @@
  * ROM: 0x800AB7D8 (896 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_venue_object_node_activate(u32 node);
@@ -37,8 +38,8 @@ void pp_venue_object_node_activate(u32 node)
         if (pp_ld_s16(node + 88 /*Node.texture*/) != -1)
             {
                 resource = (s16)pp_ld_s32(node + 12 /*Node.handle*/);
-                value = pp_ld_u16(0x801427C0u + (u32)pp_ld_s16(node + 88 /*Node.texture*/) * 2u);
-                pp_st_u16(0x8012E700u + (u32)resource * 68u + 20 /*Ent.id*/, value);
+                value = LD(texframes, pp_ld_s16(node + 88 /*Node.texture*/), tex_id);
+                ST(models, resource, id, value);
             }
         if (pp_ld_u16(metadata + 18 /*Metadata48.flags*/) & 2)
             {
@@ -49,8 +50,8 @@ void pp_venue_object_node_activate(u32 node)
                         pp_st_u32(animation + 20 /*Animation24.data*/, pp_ld_u32(metadata + 12 /*Metadata48.animation*/));
                         pp_st_u32(animation + 12 /*Animation24.node*/, node);
                         pp_st_f32(animation + 16 /*Animation24.time*/, 0.0f);
-                        pp_st_u32(animation + 0 /*Animation24.next*/, pp_ld_u32(0x801391F0u));
-                        pp_st_u32(0x801391F0u, animation);
+                        pp_st_u32(animation + 0 /*Animation24.next*/, LD(freelist));
+                        ST(freelist, animation);
                         if ((pp_ld_u16(metadata + 18 /*Metadata48.flags*/) & 4) && pp_ld_u32(metadata + 8 /*Metadata48.callback*/))
                             pp_call_v(pp_ld_u32(metadata + 8 /*Metadata48.callback*/), "i", "indirect", 1, pp_ai(node));
                     }
@@ -85,7 +86,7 @@ void pp_sound_node_state_assign(u32 node, u32 metadata, s32 category)
         u32 matrix;
         u32 scene;
         u32 slot;
-        if (!(pp_ld_u32(0x801174B4u) & 4194304))
+        if (!(LD(g_gstate) & 4194304))
             {
                 if (pp_ld_u16(metadata + 18 /*Metadata48.flags*/) & 8)
                     {
@@ -93,8 +94,8 @@ void pp_sound_node_state_assign(u32 node, u32 metadata, s32 category)
                         if (!(pp_ld_u8(node + 4 /*Node.flags*/) & 16) && category == 4)
                             {
                                 j = pp_ld_s8(node + 101 /*Node.index*/);
-                                pp_st_u32(pp_ld_u32(node + 108 /*Node.state*/), pp_ld_u32(0x801392D0u) + (u32)j * 36u);
-                                if (pp_ld_u32(0x801392D0u))
+                                pp_st_u32(pp_ld_u32(node + 108 /*Node.state*/), LD(venue_scene_records) + (u32)j * 36u);
+                                if (LD(venue_scene_records))
                                     {
                                     }
                                 if (pp_ld_u32(pp_ld_u32(pp_ld_u32(node + 108 /*Node.state*/)) + 16 /*Scene36.flags*/) & 16)
@@ -117,7 +118,7 @@ void pp_sound_node_state_assign(u32 node, u32 metadata, s32 category)
                                 pp_st_f32(matrix + 52 /*Matrix64.velocity*/ + (u32)index * 4u, 0.0f);
                                 pp_st_f32(matrix + 40 /*Matrix64.position*/ + (u32)index * 4u, 0.0f);
                             }
-                        index = pp_f2i_s32(pp_ld_f32(0x80117530u + (u32)pp_ld_s16(node + 16 /*Node.metadata*/) * 48u + 24 /*Metadata48.value*/));
+                        index = pp_f2i_s32(LD(object_models, pp_ld_s16(node + 16 /*Node.metadata*/), value));
                         pp_st_u32(matrix + 0 /*Matrix64.record*/, 0x80118C10u + (u32)(index * 32) * 1u);
                     }
             }

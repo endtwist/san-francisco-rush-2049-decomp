@@ -11,6 +11,7 @@
  * ROM: 0x800B2D20 (216 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_movcoll_restore_tag(s32 arg0);
@@ -23,7 +24,7 @@ void pp_movcoll_restore_tag(s32 arg0)
         s32 new_var;
         var_s0 = pp_ld_s32(0x801525ECu);
         var_s1 = 0;
-        if (pp_ld_u16(0x8015267Cu) > 0)
+        if (LD(movcoll_item_count) > 0)
             {
                 do
                     {
@@ -35,7 +36,7 @@ void pp_movcoll_restore_tag(s32 arg0)
                         var_s1 = var_s1 + 1;
                         var_s0 = var_s0 + 32;
                     }
-                while (var_s1 < pp_ld_u16(0x8015267Cu));
+                while (var_s1 < LD(movcoll_item_count));
             }
     }
 }

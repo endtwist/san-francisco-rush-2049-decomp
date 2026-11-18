@@ -9,6 +9,7 @@
  * ROM: 0x800B55FC (140 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_visual_objects_update(s32 action);
@@ -20,7 +21,7 @@ void pp_visual_objects_update(s32 action)
         u32 node;
         for (i = 0; i < 4; i++)
             {
-                for (node = pp_ld_u32(0x80144D60u + (u32)i * 16u + 8 /*VisualList.head*/); node; node = pp_ld_u32(pp_ld_u32(node + 0 /*VisualNode.body*/) + 0 /*VisualBody.next*/))
+                for (node = LD(pak_note_lists, i, head); node; node = pp_ld_u32(pp_ld_u32(node + 0 /*VisualNode.body*/) + 0 /*VisualBody.next*/))
                     {
                         if (pp_ld_u32(pp_ld_u32(node + 0 /*VisualNode.body*/) + 72 /*VisualBody.enabled*/))
                             {

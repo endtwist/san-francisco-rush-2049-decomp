@@ -15,6 +15,7 @@
  * ROM: 0x800F4D94 (600 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_stunt_stats_add(void);
@@ -26,12 +27,12 @@ void pp_stunt_stats_add(void)
         s32 which;
         s32 j;
         s32 offset;
-        s32 selector = pp_ld_s8(0x8014978Cu) - 14;
+        s32 selector = LD(g_track_index) - 14;
         u32 record;
         u32 live;
         u32 stats;
         u32 value;
-        for (player = 0; player < pp_ld_s16(0x8014A108u); player++)
+        for (player = 0; player < LD(g_num_humans); player++)
             {
                 record = 0x8014A118u + (u32)player * 76u;
                 offset = selector * 64;
@@ -48,11 +49,11 @@ void pp_stunt_stats_add(void)
                             stats = 0x80151410u + (u32)offset * 1u;
                         if (pp_ld_u32(stats + 4 /*.maximum*/) < pp_ld_u32(live + 8 /*.maximum*/))
                             pp_st_u32(stats + 4 /*.maximum*/, pp_ld_u32(live + 8 /*.maximum*/));
-                        value = (u32)pp_div_s32(pp_ld_s32(live + 20 /*.total*/), pp_ld_s32(0x80140804u));
+                        value = (u32)pp_div_s32(pp_ld_s32(live + 20 /*.total*/), LD(stunt_rules.time_limit_minutes));
                         if (pp_ld_u32(stats + 8 /*.rate*/) < value)
                             pp_st_u32(stats + 8 /*.rate*/, value);
                         pp_st_u32(stats + 12 /*.total*/, pp_ld_u32(stats + 12 /*.total*/) + (u32)pp_ld_s32(live + 20 /*.total*/));
-                        pp_st_u16(stats + 16 /*.frames*/, (u16)(pp_ld_u16(stats + 16 /*.frames*/) + pp_ld_s32(0x80140804u)));
+                        pp_st_u16(stats + 16 /*.frames*/, (u16)(pp_ld_u16(stats + 16 /*.frames*/) + LD(stunt_rules.time_limit_minutes)));
                         pp_st_u16(stats + 18 /*.extra*/, (u16)(pp_ld_u16(stats + 18 /*.extra*/) + pp_ld_u16(record + 64 /*Player76.half64*/)));
                         for (j = 0; j < 10; j++)
                             pp_st_u32(stats + 20 /*.counters*/ + (u32)j * 4u, pp_ld_u32(stats + 20 /*.counters*/ + (u32)j * 4u) + (u32)pp_ld_s16(live + 72 /*.counters*/ + (u32)j * 2u));

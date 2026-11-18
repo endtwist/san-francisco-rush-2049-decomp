@@ -9,6 +9,7 @@
  * ROM: 0x80022324 (172 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 u8 pp_synth_mcmd_send_keyoff(u32 voice, u32 command);
@@ -20,9 +21,9 @@ u8 pp_synth_mcmd_send_keyoff(u32 voice, u32 command)
         u32 id;
         id = (((pp_ld_u32(command + 0 /*MacroCommand.word0*/) >> 8) & 255) + pp_ld_u16(voice + 78 /*VoiceState.keyGroup4E*/)) << 8;
         id = id | ((pp_ld_u32(command + 0 /*MacroCommand.word0*/) >> 16) << 16);
-        for (i = 0; i < pp_ld_u8(0x8004FA18u); ++i)
+        for (i = 0; i < LD(snd_engine.voice_count); ++i)
             {
-                if ((id | i) == pp_ld_u32(0x8004BEB8u + i * 416u + 96 /*VoiceState.id60*/))
+                if ((id | i) == LD(arr_8004BEB8, i, identifier))
                     {
                         macSetExternalKeyoff(id | i);
                     }

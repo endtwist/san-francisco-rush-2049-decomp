@@ -6,6 +6,7 @@
  * ROM: 0x8001EE9C (240 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_voiceRemovePriority(u32 state);
 
@@ -18,21 +19,21 @@ void pp_voiceRemovePriority(u32 state)
         if (pp_ld_u16(link + 2 /*ChannelLink_8001EE9C.active*/) == 1)
             {
                 if (pp_ld_u8(link + 0 /*ChannelLink_8001EE9C.previous*/) != 255)
-                    pp_st_u8(0x800504C8u + pp_ld_u8(link + 0 /*ChannelLink_8001EE9C.previous*/) * 4u + 1 /*ChannelLink_8001EE9C.next*/, pp_ld_u8(link + 1 /*ChannelLink_8001EE9C.next*/));
+                    ST(arr_800504C8, pp_ld_u8(link + 0 /*ChannelLink_8001EE9C.previous*/), next, pp_ld_u8(link + 1 /*ChannelLink_8001EE9C.next*/));
                 else
-                    pp_st_u8(0x80050548u + pp_ld_u8(state + 46 /*VoicePrefix_8001EE9C.channel2E*/) * 1u, pp_ld_u8(link + 1 /*ChannelLink_8001EE9C.next*/));
+                    ST(voice_channel_head, pp_ld_u8(state + 46 /*VoicePrefix_8001EE9C.channel2E*/), voice_index, pp_ld_u8(link + 1 /*ChannelLink_8001EE9C.next*/));
                 if (pp_ld_u8(link + 1 /*ChannelLink_8001EE9C.next*/) != 255)
-                    pp_st_u8(0x800504C8u + pp_ld_u8(link + 1 /*ChannelLink_8001EE9C.next*/) * 4u + 0 /*ChannelLink_8001EE9C.previous*/, pp_ld_u8(link + 0 /*ChannelLink_8001EE9C.previous*/));
+                    ST(arr_800504C8, pp_ld_u8(link + 1 /*ChannelLink_8001EE9C.next*/), previous, pp_ld_u8(link + 0 /*ChannelLink_8001EE9C.previous*/));
                 else
                     if (pp_ld_u8(link + 0 /*ChannelLink_8001EE9C.previous*/) == 255)
                         {
                             group = 0x80050648u + pp_ld_u8(state + 46 /*VoicePrefix_8001EE9C.channel2E*/) * 4u;
                             if (pp_ld_u16(group + 2 /*GroupLink_8001EE9C.previous*/) != 65535)
-                                pp_st_u16(0x80050648u + pp_ld_u16(group + 2 /*GroupLink_8001EE9C.previous*/) * 4u + 0 /*GroupLink_8001EE9C.next*/, pp_ld_u16(group + 0 /*GroupLink_8001EE9C.next*/));
+                                ST(arr_80050648, pp_ld_u16(group + 2 /*GroupLink_8001EE9C.previous*/), next, pp_ld_u16(group + 0 /*GroupLink_8001EE9C.next*/));
                             else
-                                pp_st_u16(0x80050A48u, pp_ld_u16(group + 0 /*GroupLink_8001EE9C.next*/));
+                                ST(voice_group_list.head, pp_ld_u16(group + 0 /*GroupLink_8001EE9C.next*/));
                             if (pp_ld_u16(group + 0 /*GroupLink_8001EE9C.next*/) != 65535)
-                                pp_st_u16(0x80050648u + pp_ld_u16(group + 0 /*GroupLink_8001EE9C.next*/) * 4u + 2 /*GroupLink_8001EE9C.previous*/, pp_ld_u16(group + 2 /*GroupLink_8001EE9C.previous*/));
+                                ST(arr_80050648, pp_ld_u16(group + 0 /*GroupLink_8001EE9C.next*/), previous, pp_ld_u16(group + 2 /*GroupLink_8001EE9C.previous*/));
                         }
                 pp_st_u16(link + 2 /*ChannelLink_8001EE9C.active*/, 0);
             }

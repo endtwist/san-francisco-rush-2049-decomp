@@ -15,6 +15,7 @@
 #include "runtime/pp_rt.h"
 #include <string.h>
 #include "rom_calls.h"
+#include "state.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -41,7 +42,7 @@
  * ROM's own outgoing words sp+0 / sp+4) */
 static void shadow(u32 fp)
 {
-    u32 a0 = pp_ld_u32(0x801146BCu), a1 = pp_ld_u32(0x801146C0u);
+    u32 a0 = LD(g_text.menu_shadow_a), a1 = LD(g_text.menu_shadow_b);
     pp_st_u32(fp + 0, a0);
     pp_st_u32(fp + 4, a1);
     text_shadow_set(a0, a1);
@@ -63,7 +64,7 @@ s32 fe_md_cheats_draw(u32 a0)
     COL(0xC);
     s32 y = 0x2F;
     for (s32 row = 0; row != 13; row++) {
-        s32 cur = pp_ld_s32(0x803B3094u);
+        s32 cur = LD(cs_sel);
         u32 val = fp + 0x70, strs, id;
         s32 it = row + cur - 6;
         if (it < 0) it += 0x15;
@@ -72,7 +73,7 @@ s32 fe_md_cheats_draw(u32 a0)
             CV(0x800B4360u, "iii", "text_sprintf", 3, A(fp + 0x70), A(0x803B8668u), A((u32)(s32)pp_ld_s8(0x801613ABu)));
             u32 lt = pp_ld_u32(TB + 0x1C), ls = pp_ld_u32(TB + 0x20);
             id = pp_ld_u16(ls + 2 * (u32)pp_ld_u16(lt) + 2 * (u32)it);
-            cur = pp_ld_s32(0x803B3094u);
+            cur = LD(cs_sel);
             strs = pp_ld_u32(TB + 0x24);
         } else {
             u32 lt = pp_ld_u32(TB + 0x1C), ls = pp_ld_u32(TB + 0x20);
@@ -85,17 +86,17 @@ s32 fe_md_cheats_draw(u32 a0)
         COL(it == cur ? 0xB : 0xC);
         STY(it == pp_ld_s32(0x803B3094u) ? 0x16 : 1);
         s32 nx = (s16)text_right_align_x(name, 0x96);
-        s32 up = it == pp_ld_s32(0x803B3094u) ? 1 : 0;
+        s32 up = it == LD(cs_sel) ? 1 : 0;
         PRINT(nx, y - up, name);
         u32 fl = 0x8011648Cu + (u32)it;
         s32 c = 0xC;
-        if (pp_ld_s8(fl) != 0 && it == pp_ld_s32(0x803B3094u)) c = 0xB;
+        if (pp_ld_s8(fl) != 0 && it == LD(cs_sel)) c = 0xB;
         COL(c);
         s32 st = 4;
-        if (pp_ld_s8(fl) != 0) st = it == pp_ld_s32(0x803B3094u) ? 0xB : 1;
+        if (pp_ld_s8(fl) != 0) st = it == LD(cs_sel) ? 0xB : 1;
         STY(st);
         up = 0;
-        if (pp_ld_s8(fl) != 0 && it == pp_ld_s32(0x803B3094u)) up = 1;
+        if (pp_ld_s8(fl) != 0 && it == LD(cs_sel)) up = 1;
         PRINT(0xA6, y - up, val);
         y += LINEH();
     }
@@ -170,7 +171,7 @@ static s32 trunc_off(s32 x, f32 k, f32 f22, f32 f24)
 {
     f32 a = k * f22;
     f32 b = a * f24;
-    f32 q = b / pp_ld_f32(0x803B5D24u);
+    f32 q = b / LD(g_k24);
     return pp_f2i_s32((f32)x - q);
 }
 
@@ -205,7 +206,7 @@ static u32 car_search(u32 head, s32 row, s32 sel, u32 name, u32 cls)
         }
     }
     if (s0 != 0) return s0;
-    if (sel < row || pp_ld_s8(cls) < 8) s0 = pp_ld_u32(0x8012E6E0u);
+    if (sel < row || pp_ld_s8(cls) < 8) s0 = LD(arr_8012E690, 6, z);
     else s0 = pp_ld_u32(0x8012E6E4u);
     if (s0 == 0) return 0;
     v1 = pp_ld_u32(s0);
@@ -308,7 +309,7 @@ void fe_md_panel(s32 p)
             f32 f20 = a * f24;
             pp_st_u32(fp + 0x10, fp + 0x70);
             POS((u32)p, blk + 0x3F0, vp, fp + 0x70);
-            f32 q = f20 / pp_ld_f32(0x803B5D24u);
+            f32 q = f20 / LD(g_k24);
             xa4 = pp_f2i_s32((f32)pp_ld_s16(fp + 0x70) - q);
         }
         u32 lt = pp_ld_u32(TB + 0xC), ls = pp_ld_u32(TB + 0x10);
@@ -381,7 +382,7 @@ void fe_md_panel(s32 p)
         u32 sel = 0x803BADB8u + (u32)p;
         pp_st_u32(fp + 0x10, fp + 0x70);
         POS((u32)p, blk + 0x3B0, vp, fp + 0x70);
-        f32 q = f20 / pp_ld_f32(0x803B5D24u);
+        f32 q = f20 / LD(g_k24);
         ya8 = pp_ld_s16(fp + 0x72);
         xa4 = pp_f2i_s32((f32)pp_ld_s16(fp + 0x70) - q);
         STY(pp_ld_s8(sel) == 1 ? 0x16 : 1);
@@ -410,7 +411,7 @@ void fe_md_wait(s32 p)
 {
     PP_FRAME_ROM(fp, 0x58);
     COL(pp_ld_s16(NPL) < 2 ? 0xD : 0xB);
-    u32 car = pp_ld_u32(0x8014A160u + (u32)p * 0x4C);
+    u32 car = LD(players, p, handle);
     u32 off = (u32)p << 2, s1;
     if (car != 0) s1 = pp_ld_u32(car) + 0x14;
     else s1 = pp_ld_u32(0x80146150u + off) + 0x14;
@@ -446,7 +447,7 @@ void fe_md_wait(s32 p)
     if (cnt == 1) {
         u32 o4 = (u32)other << 2;
         STY(pp_ld_u32(0x801146ACu + o4));
-        u32 oc = pp_ld_u32(0x8014A160u + (u32)pp_ld_s32(fp + 0x3C) * 0x4C);
+        u32 oc = LD(players, pp_ld_s32(fp + 0x3C), handle);
         if (oc == 0) s1 = pp_ld_u32(0x80146150u + o4) + 0x14;
         else s1 = pp_ld_u32(oc) + 0x14;
     } else {
@@ -564,7 +565,7 @@ void fe_md_9088(s32 p)
     if (!(n < 2)) f22 = f22 * 0.5f;
     COL(n < 2 ? 0xD : 0xC);
     u32 off = (u32)p << 2;
-    u32 s7 = pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x230);
+    u32 s7 = pp_ld_u32(LD(g_lang_strs) + 0x230);
     STY(pp_ld_u32(0x801146ACu + off));
     MODE(0, 1);
     u32 blk = BLK(p), vp = VP(p);
@@ -586,7 +587,7 @@ void fe_md_9088(s32 p)
         y108 = y108 + LINEH();
         s32 s5 = (s16)(y108 - 4);
         u32 buf = fp + 0x80;
-        u32 t = pp_ld_u32(0x8017A4E4u);
+        u32 t = LD(g_lang_strs);
         if (ghost) {
             u32 a4 = pp_ld_u32(t + 0x238);
             pp_st_u32(fp + 0x10, a4);
@@ -659,14 +660,14 @@ void fe_md_9088(s32 p)
                 f32 f20 = a * f24;
                 pp_st_u32(fp + 0x10, fp + 0x70);
                 POS((u32)p, blk + 0x3B0, vp, fp + 0x70);
-                f32 q = f20 / pp_ld_f32(0x803B5D24u);
+                f32 q = f20 / LD(g_k24);
                 x104 = pp_f2i_s32((f32)pp_ld_s16(fp + 0x70) - q);
             } else if (row == 1) {
                 f32 a = 25.0f * f22;
                 f32 f20 = a * f24;
                 pp_st_u32(fp + 0x10, fp + 0x70);
                 POS((u32)p, blk + 0x3F0, vp, fp + 0x70);
-                f32 q = f20 / pp_ld_f32(0x803B5D24u);
+                f32 q = f20 / LD(g_k24);
                 x104 = pp_f2i_s32((f32)pp_ld_s16(fp + 0x70) - q);
             }
             if (row == 1) {
@@ -681,8 +682,8 @@ void fe_md_9088(s32 p)
                 s32 b = pp_ld_s8(cls);
                 f32 a = 65.0f * f22;
                 f32 bb = a * f24;
-                f32 f2 = bb / pp_ld_f32(0x803B5D24u);
-                u32 t = pp_ld_u32(0x8017A4E4u);
+                f32 f2 = bb / LD(g_k24);
+                u32 t = LD(g_lang_strs);
                 switch ((u32)(b + 5) < 6 ? b + 5 : -1) {   /* jump table 0x803B9878 */
                 case 0: s7 = pp_ld_u32(t + 0x284); break;
                 case 1: s7 = pp_ld_u32(t + 0x294); break;

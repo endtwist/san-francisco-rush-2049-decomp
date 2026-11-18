@@ -8,6 +8,7 @@
  * ROM: 0x800ABB58 (120 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 f32 pp_model_record_f10_get(s32 arg0);
 
@@ -18,7 +19,7 @@ f32 pp_model_record_f10_get(s32 arg0)
         s32 sub;
         u32 e;
         idx = arg0 >> 10;
-        if (idx >= pp_ld_u8(0x80140BDCu))
+        if (idx >= LD(g_lang))
             {
                 return 0.0f;
             }

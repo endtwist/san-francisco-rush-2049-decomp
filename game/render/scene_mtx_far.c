@@ -13,6 +13,7 @@
  * ROM: 0x8009D708 (660 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_scene_mtx_far(s32 idx, u32 obj, u32 m, f32 scale, s32 absolute);
 
@@ -38,8 +39,8 @@ void pp_scene_mtx_far(s32 idx, u32 obj, u32 m, f32 scale, s32 absolute)
         else
             {
                 x = pp_ld_f32(obj + 36 /*.pos*/ + 0 * 4u) - pp_ld_f32(0x80150B70u + (u32)idx * 152u + 36 /*.pos*/ + 0 * 4u);
-                y = pp_ld_f32(obj + 36 /*.pos*/ + 1 * 4u) - pp_ld_f32(0x80150B70u + (u32)idx * 152u + 36 /*.pos*/ + 1 * 4u);
-                z = pp_ld_f32(obj + 36 /*.pos*/ + 2 * 4u) - pp_ld_f32(0x80150B70u + (u32)idx * 152u + 36 /*.pos*/ + 2 * 4u);
+                y = pp_ld_f32(obj + 36 /*.pos*/ + 1 * 4u) - LD(views, idx, pos[1]);
+                z = pp_ld_f32(obj + 36 /*.pos*/ + 2 * 4u) - LD(views, idx, pos[2]);
             }
         s = sqrtf((x * x + y * y) + z * z);
         if (s > 1.6e3f)

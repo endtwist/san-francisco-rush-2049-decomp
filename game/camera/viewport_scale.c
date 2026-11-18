@@ -8,6 +8,7 @@
  * ROM: 0x800A7508 (808 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_viewport_scale(f32 x, f32 y);
 
@@ -17,7 +18,7 @@ void pp_viewport_scale(f32 x, f32 y)
     {
         s32 i;
         u32 record;
-        for (i = 0; i < pp_ld_u8(0x80146204u); i++)
+        for (i = 0; i < LD(nviews); i++)
             {
                 record = 0x8017A510u + (u32)i * 72u;
                 pp_st_u16(pp_ld_u32(record + 4 /*Record.bounds*/) + 0 * 2u, (u16)pp_f2i_u32((f32)(u32)pp_ld_u16(pp_ld_u32(record + 4 /*Record.bounds*/) + 0 * 2u) * x));

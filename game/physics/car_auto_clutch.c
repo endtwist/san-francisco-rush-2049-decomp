@@ -10,6 +10,7 @@
  * ROM: 0x800E5C9C (200 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_car_auto_clutch(u32 object);
 
@@ -23,10 +24,10 @@ void pp_car_auto_clutch(u32 object)
             magnitude = value;
         else
             magnitude = -value;
-        if (magnitude < 1000 && pp_ld_f32(object + 1836 * 1u) < pp_ld_f32(0x80124484u))
+        if (magnitude < 1000 && pp_ld_f32(object + 1836 * 1u) < LD(k_auto_clutch.gas_limit))
             pp_st_f32(object + 1828 * 1u, 1.0f);
         else
-            if (pp_ld_f32(object + 1832 * 1u) > pp_ld_f32(0x80124488u))
+            if (pp_ld_f32(object + 1832 * 1u) > LD(k_auto_clutch.brake_threshold))
                 {
                     if (magnitude < 4000)
                         pp_st_f32(object + 1828 * 1u, 1.0f);
@@ -34,7 +35,7 @@ void pp_car_auto_clutch(u32 object)
                         if (magnitude >= 5000)
                             pp_st_f32(object + 1828 * 1u, 0.0f);
                         else
-                            pp_st_f32(object + 1828 * 1u, (f32)(5000 - magnitude) * pp_ld_f32(0x8012448Cu));
+                            pp_st_f32(object + 1828 * 1u, (f32)(5000 - magnitude) * LD(k_auto_clutch.ramp));
                 }
             else
                 pp_st_f32(object + 1828 * 1u, 0.0f);

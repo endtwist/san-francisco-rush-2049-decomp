@@ -19,6 +19,7 @@
  * ROM: 0x800B200C (980 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_resource_set_object(s16 index, u16 object);
@@ -28,7 +29,7 @@ static
 void pp_resource_set_object(s16 index, u16 object)
 {
     {
-        pp_st_u16(0x8012E700u + (u32)index * 68u + 20 /*Resource68.object*/, object);
+        ST(models, index, id, object);
     }
 }
 
@@ -45,7 +46,7 @@ void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply)
                 if (pp_ld_u32(0x80152818u + (u32)player * 952u + 232 /*Model952.flags*/) & 16)
                     {
                         osStopThread(0x80034840u);
-                        if (pp_ld_u8(0x80153E88u + (u32)player * 8u + 7 /*Config8.mode*/) != 6 || pp_ld_s8(0x80146180u + (u32)player * 1u) == 0)
+                        if (LD(slots, player, kind) != 6 || pp_ld_s8(0x80146180u + (u32)player * 1u) == 0)
                             mask = ~16;
                         else
                             if (pp_ld_s8(0x80146180u + (u32)player * 1u) == 2)
@@ -67,8 +68,8 @@ void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply)
         pp_st_s32(model + 244 /*Model952.model*/, pp_ld_s32(slot + 0 /*Slot64.root*/));
         pp_resource_set_object((s16)pp_ld_s32(slot + 16 /*Slot64.body*/), pp_ld_u16(0x801427C2u + (u32)(s16)(player * 3) * 2u));
         for (i = 0; i < 4; i++)
-            pp_resource_set_object((s16)pp_ld_s32(0x80139320u + (u32)player * 64u + 28 /*Slot64.wheels*/ + (u32)i * 4u), pp_ld_u16(0x801428F8u));
-        if (pp_ld_s8(0x80156994u) || pp_ld_s8(0x8014978Cu) >= 6)
+            pp_resource_set_object((s16)pp_ld_s32(0x80139320u + (u32)player * 64u + 28 /*Slot64.wheels*/ + (u32)i * 4u), LD(car_models.detail_model_id));
+        if (pp_ld_s8(0x80156994u) || LD(g_track_index) >= 6)
             {
                 scene_node_tex_set((s16)pp_ld_s32(slot + 28 /*Slot64.wheels*/ + 0 * 4u), pp_ld_u32(0x80143F74u + (u32)pp_ld_s8(0x8014A250u + (u32)player * 2056u + 15 /*Vehicle2056.type*/) * 4u), -1);
             }

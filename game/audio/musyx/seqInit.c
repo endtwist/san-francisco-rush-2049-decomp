@@ -12,6 +12,7 @@
  * ROM: 0x800199F4 (108 bytes)  seqInit
  */
 #include "pp_rt.h"
+#include "state.h"
 
 static void pp_seq_note_pool_init(void);
 static void pp_seq_id_counter_reset(void);
@@ -23,10 +24,10 @@ static void pp_seq_note_pool_init(void)
         u32 previous;
         s32 i;
         previous = 0;
-        pp_st_u32(0x80043EB0u, 0x800426B0u);
+        ST(st_seq.note_free_list, 0x800426B0u);
         for (i = 0; i < 256; i++)
             {
-                pp_st_u32(0x800426B0u + (u32)i * 24u + 4 /*SequenceNode.previous*/, previous);
+                ST(arr_800426B0, i, previous, previous);
                 if (previous != 0)
                     {
                         pp_st_u32(previous + 0 /*SequenceNode.next*/, 0x800426B0u + (u32)i * 24u);
@@ -40,7 +41,7 @@ static void pp_seq_note_pool_init(void)
 static void pp_seq_id_counter_reset(void)
 {
     {
-        pp_st_u32(0x8004BE84u, 0);
+        ST(st_seq.public_id_counter, 0);
     }
 }
 
@@ -50,8 +51,8 @@ void pp_seqInit(void)
         u32 index;
         for (index = 0; index < 8; index++)
             {
-                pp_st_u8(0x80043EB8u + index * 4088u + 4032 /*SequenceContext.activeFC0*/, 0);
-                pp_st_u8(0x80043EB8u + index * 4088u + 4033 /*SequenceContext.inactiveFC1*/, 1);
+                ST(arr_80043EB8, index, activeFC0, 0);
+                ST(arr_80043EB8, index, inactiveFC1, 1);
             }
         pp_seq_note_pool_init();
         pp_seq_id_counter_reset();

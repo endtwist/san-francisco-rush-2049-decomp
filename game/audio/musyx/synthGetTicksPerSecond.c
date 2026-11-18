@@ -6,13 +6,14 @@
  * ROM: 0x80019AA8 (44 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 u32 pp_synthGetTicksPerSecond(u32 state);
 
 u32 pp_synthGetTicksPerSecond(u32 state)
 {
     {
-        return pp_ld_u32(0x8004FA20u + (u32)(pp_ld_u8(state + 75 * 1u) == 255 ? 8 : (s32)pp_ld_u8(state + 75 * 1u)) * 4u);
+        return LD(synth_tick_rate, pp_ld_u8(state + 75 * 1u) == 255 ? 8 : (s32)pp_ld_u8(state + 75 * 1u), rate);
     }
 }
 

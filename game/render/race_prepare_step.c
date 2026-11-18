@@ -16,6 +16,7 @@
  * ROM: 0x800FB2C8 (2356 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 #define LB(a)  pp_ld_s8(a)
@@ -121,7 +122,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
             CALL0(0x800FAEE4u, "view_float_tables_reset");
             SB(0x8013FECBu, 0);
             SB(0x80142699u, 0);
-            pp_st_f32(0x80142764u, pp_ld_f32(0x801247F0u));
+            ST(g_force_scale, pp_ld_f32(0x801247F0u));
             s1 = 0;
             if (LB(0x80152744u) > 0) {
                 s0 = 0x8014A250u;
@@ -135,7 +136,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
             SB(0x801146F4u, 0);
             return 1;
         }
-        pp_st_f32(0x80154188u, 90.0f);
+        ST(game_car, 6, nav_seg_len, 90.0f);
         if ((v0 & 8) == 0)
             post_status(1);
         if (LB(0x80114650u) != 0) {
@@ -146,7 +147,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
             SW(0x801613B4u, 0);
             SH(0x8015B254u, -1);
             CALL0(0x800A5A40u, "viewport_fullscreen_set");
-            pp_st_f32(0x801613B8u, 1.0f);
+            ST(g_scene.view_scale, 1.0f);
             SH(0x80140618u, 0);
             SW(0x801406B8u, 0x8011EA18u);
             CALL0(0x800A5488u, "hud_obj_pool_init");
@@ -161,7 +162,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
     if (LB(0x801427A0u) < 0x13)
         SB(0x801427A0u, LB(0x8014978Cu));
     if ((FLAGS() & 8) == 0) {
-        pp_st_f32(0x80154188u, 90.0f);
+        ST(game_car, 6, nav_seg_len, 90.0f);
         CALL0(0x800A5A40u, "viewport_fullscreen_set");
         if ((s32)LW(0x8014A110u) == 2) SH(0x80151AD0u, 1);
         else SH(0x80151AD0u, LH(0x8014A108u));
@@ -205,7 +206,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
         SB(0x80142699u, 0);
         SB(0x80142690u, 0);
         f32 f8 = pp_ld_f32(0x801202F8u + (u32)t6 * 4u) * pp_ld_f32(0x801247F4u);
-        pp_st_f32(0x80142764u, f8);
+        ST(g_force_scale, f8);
     }
     s1 = 0;
     {
@@ -268,7 +269,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
                 memset_rom(a0, 0x7C);
                 SW(a0, LW(a0) | 0x15000000u);
             }
-            pp_st_f32(0x8016139Cu, 0.0f);
+            ST(ltimer, 0.0f);
             SW(0x80152738u, 0);
         }
     }

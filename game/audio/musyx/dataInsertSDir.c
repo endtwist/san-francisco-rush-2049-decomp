@@ -10,6 +10,7 @@
  * ROM: 0x8001605C (324 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_dataInsertSDir(u32 records, u32 base);
@@ -21,12 +22,12 @@ s32 pp_dataInsertSDir(u32 records, u32 base)
         u16 count;
         u16 i;
         u32 entry;
-        for (index = 0; index < pp_ld_s32(0x800385A0u) && pp_ld_u32(0x800385A8u + (u32)index * 12u + 0 /*RegisteredSamples.records*/) != records; ++index)
+        for (index = 0; index < LD(data_registry.sample_dir_count) && LD(arr_800385A8, index, records) != records; ++index)
             {
             }
-        if (index == pp_ld_s32(0x800385A0u))
+        if (index == LD(data_registry.sample_dir_count))
             {
-                if (pp_ld_s32(0x800385A0u) < 8)
+                if (LD(data_registry.sample_dir_count) < 8)
                     {
                         count = 0;
                         entry = records;
@@ -37,15 +38,15 @@ s32 pp_dataInsertSDir(u32 records, u32 base)
                             }
                         entry = records;
                         hwDisableIrq();
-                        pp_st_u32(0x800385A8u + (u32)pp_ld_s32(0x800385A0u) * 12u + 0 /*RegisteredSamples.records*/, records);
-                        pp_st_u32(0x800385A8u + (u32)pp_ld_s32(0x800385A0u) * 12u + 4 /*RegisteredSamples.base*/, base);
-                        pp_st_u16(0x800385A8u + (u32)pp_ld_s32(0x800385A0u) * 12u + 8 /*RegisteredSamples.count*/, count);
+                        ST(arr_800385A8, LD(data_registry.sample_dir_count), records, records);
+                        ST(arr_800385A8, LD(data_registry.sample_dir_count), base, base);
+                        ST(arr_800385A8, LD(data_registry.sample_dir_count), count, count);
                         for (i = 0; i < count; ++i)
                             {
                                 pp_st_u16(entry + 2 /*SampleRecord.references*/, 0);
                                 ({ u32 _o = entry; entry += 28u; entry; });
                             }
-                        pp_st_s32(0x800385A0u, pp_ld_s32(0x800385A0u) + 1);
+                        ST(data_registry.sample_dir_count, LD(data_registry.sample_dir_count) + 1);
                         hwEnableIrq();
                         return 1;
                     }

@@ -17,6 +17,7 @@
  * ROM: 0x800F769C (1020 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_stats_totals_accumulate(u32 object);
 
@@ -47,10 +48,10 @@ void pp_stats_totals_accumulate(u32 object)
             }
         for (i = 0; i < 4; i++)
             {
-                if (pp_ld_u32(0x80151410u + (u32)i * 64u + 4 /*StatsB.max0*/) < pp_ld_u32(s + 1292 /*Statistics.b*/ + (u32)i * 64u + 4 /*StatsB.max0*/))
-                    pp_st_u32(0x80151410u + (u32)i * 64u + 4 /*StatsB.max0*/, pp_ld_u32(s + 1292 /*Statistics.b*/ + (u32)i * 64u + 4 /*StatsB.max0*/));
-                if (pp_ld_u32(0x80151410u + (u32)i * 64u + 8 /*StatsB.max1*/) < pp_ld_u32(s + 1292 /*Statistics.b*/ + (u32)i * 64u + 8 /*StatsB.max1*/))
-                    pp_st_u32(0x80151410u + (u32)i * 64u + 8 /*StatsB.max1*/, pp_ld_u32(s + 1292 /*Statistics.b*/ + (u32)i * 64u + 8 /*StatsB.max1*/));
+                if (LD(arr_80151410, i, max0) < pp_ld_u32(s + 1292 /*Statistics.b*/ + (u32)i * 64u + 4 /*StatsB.max0*/))
+                    ST(arr_80151410, i, max0, pp_ld_u32(s + 1292 /*Statistics.b*/ + (u32)i * 64u + 4 /*StatsB.max0*/));
+                if (LD(arr_80151410, i, max1) < pp_ld_u32(s + 1292 /*Statistics.b*/ + (u32)i * 64u + 8 /*StatsB.max1*/))
+                    ST(arr_80151410, i, max1, pp_ld_u32(s + 1292 /*Statistics.b*/ + (u32)i * 64u + 8 /*StatsB.max1*/));
                 pp_st_u32(0x80151410u + (u32)i * 64u + 12 /*StatsB.total*/, pp_ld_u32(0x80151410u + (u32)i * 64u + 12 /*StatsB.total*/) + pp_ld_u32(s + 1292 /*Statistics.b*/ + (u32)i * 64u + 12 /*StatsB.total*/));
                 pp_st_u16(0x80151410u + (u32)i * 64u + 16 /*StatsB.count0*/, (u16)(pp_ld_u16(0x80151410u + (u32)i * 64u + 16 /*StatsB.count0*/) + pp_ld_u16(s + 1292 /*Statistics.b*/ + (u32)i * 64u + 16 /*StatsB.count0*/)));
                 pp_st_u16(0x80151410u + (u32)i * 64u + 18 /*StatsB.count1*/, (u16)(pp_ld_u16(0x80151410u + (u32)i * 64u + 18 /*StatsB.count1*/) + pp_ld_u16(s + 1292 /*Statistics.b*/ + (u32)i * 64u + 18 /*StatsB.count1*/)));
@@ -67,8 +68,8 @@ void pp_stats_totals_accumulate(u32 object)
             }
         for (i = 0; i != 1; i++)
             {
-                if (pp_ld_f32(s + 1644 /*Statistics.d*/ + (u32)i * 24u + 4 /*StatsD.minimum*/) > 0.0f && (pp_ld_f32(0x801515F8u + (u32)i * 24u + 4 /*StatsD.minimum*/) == 0.0f || pp_ld_f32(s + 1644 /*Statistics.d*/ + (u32)i * 24u + 4 /*StatsD.minimum*/) < pp_ld_f32(0x801515F8u + (u32)i * 24u + 4 /*StatsD.minimum*/)))
-                    pp_st_f32(0x801515F8u + (u32)i * 24u + 4 /*StatsD.minimum*/, pp_ld_f32(s + 1644 /*Statistics.d*/ + (u32)i * 24u + 4 /*StatsD.minimum*/));
+                if (pp_ld_f32(s + 1644 /*Statistics.d*/ + (u32)i * 24u + 4 /*StatsD.minimum*/) > 0.0f && (LD(arr_801515F8, i, minimum) == 0.0f || pp_ld_f32(s + 1644 /*Statistics.d*/ + (u32)i * 24u + 4 /*StatsD.minimum*/) < LD(arr_801515F8, i, minimum)))
+                    ST(arr_801515F8, i, minimum, pp_ld_f32(s + 1644 /*Statistics.d*/ + (u32)i * 24u + 4 /*StatsD.minimum*/));
                 pp_st_f32(0x801515F8u + (u32)i * 24u + 8 /*StatsD.total*/, pp_ld_f32(0x801515F8u + (u32)i * 24u + 8 /*StatsD.total*/) + pp_ld_f32(s + 1644 /*Statistics.d*/ + (u32)i * 24u + 8 /*StatsD.total*/));
                 pp_st_u16(0x801515F8u + (u32)i * 24u + 12 /*StatsD.count*/ + 0 * 2u, (u16)(pp_ld_u16(0x801515F8u + (u32)i * 24u + 12 /*StatsD.count*/ + 0 * 2u) + pp_ld_u16(s + 1644 /*Statistics.d*/ + (u32)i * 24u + 12 /*StatsD.count*/ + 0 * 2u)));
                 pp_st_u16(0x801515F8u + (u32)i * 24u + 12 /*StatsD.count*/ + 1 * 2u, (u16)(pp_ld_u16(0x801515F8u + (u32)i * 24u + 12 /*StatsD.count*/ + 1 * 2u) + pp_ld_u16(s + 1644 /*Statistics.d*/ + (u32)i * 24u + 12 /*StatsD.count*/ + 1 * 2u)));
@@ -84,8 +85,8 @@ void pp_stats_totals_accumulate(u32 object)
                 pp_st_u16(0x80151618u + (u32)k * 28u + 4 /*StatsE.count*/ + 3 * 2u, (u16)(pp_ld_u16(0x80151618u + (u32)k * 28u + 4 /*StatsE.count*/ + 3 * 2u) + pp_ld_u16(s + 1668 /*Statistics.e*/ + (u32)k * 28u + 4 /*StatsE.count*/ + 3 * 2u)));
                 pp_st_u16(0x80151618u + (u32)k * 28u + 4 /*StatsE.count*/ + 4 * 2u, (u16)(pp_ld_u16(0x80151618u + (u32)k * 28u + 4 /*StatsE.count*/ + 4 * 2u) + pp_ld_u16(s + 1668 /*Statistics.e*/ + (u32)k * 28u + 4 /*StatsE.count*/ + 4 * 2u)));
                 pp_st_u16(0x80151618u + (u32)k * 28u + 4 /*StatsE.count*/ + 5 * 2u, (u16)(pp_ld_u16(0x80151618u + (u32)k * 28u + 4 /*StatsE.count*/ + 5 * 2u) + pp_ld_u16(s + 1668 /*Statistics.e*/ + (u32)k * 28u + 4 /*StatsE.count*/ + 5 * 2u)));
-                if (pp_ld_u16(0x80151618u + (u32)k * 28u + 16 /*StatsE.maximum*/) < pp_ld_u16(s + 1668 /*Statistics.e*/ + (u32)k * 28u + 16 /*StatsE.maximum*/))
-                    pp_st_u16(0x80151618u + (u32)k * 28u + 16 /*StatsE.maximum*/, pp_ld_u16(s + 1668 /*Statistics.e*/ + (u32)k * 28u + 16 /*StatsE.maximum*/));
+                if (LD(arr_80151618, k, maximum) < pp_ld_u16(s + 1668 /*Statistics.e*/ + (u32)k * 28u + 16 /*StatsE.maximum*/))
+                    ST(arr_80151618, k, maximum, pp_ld_u16(s + 1668 /*Statistics.e*/ + (u32)k * 28u + 16 /*StatsE.maximum*/));
                 pp_st_u32(0x80151618u + (u32)k * 28u + 24 /*StatsE.total*/, pp_ld_u32(0x80151618u + (u32)k * 28u + 24 /*StatsE.total*/) + pp_ld_u32(s + 1668 /*Statistics.e*/ + (u32)k * 28u + 24 /*StatsE.total*/));
             }
     }

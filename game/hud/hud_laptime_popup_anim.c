@@ -7,6 +7,7 @@
  * ROM: 0x801084D4 (1500 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_hud_laptime_popup_anim(s32 arg0);
@@ -39,14 +40,14 @@ s32 pp_hud_laptime_popup_anim(s32 arg0)
         s32 old;
         s32 s;
         f32 t;
-        if ((pp_ld_u32(0x801174B4u) & 8) || pp_ld_s8(0x8015723Cu) == 0)
+        if ((LD(g_gstate) & 8) || LD(clock_on) == 0)
             {
                 return 1;
             }
         text_depth_set((f32)0);
         pp_st_s32(0x80118E20u + 1 * 4u, 3);
         pp_st_s32(0x80118E20u + 0 * 4u, 1);
-        if (pp_ld_s16(0x80151AD0u) == 1)
+        if (LD(g_nplayers) == 1)
             {
                 rom_osRecvMesg(0x801461D0u, 0, 1);
                 s = (s8)text_font_set(1);
@@ -62,14 +63,14 @@ s32 pp_hud_laptime_popup_anim(s32 arg0)
         old = (s8)text_spacing_set(0);
         w2 = (u8)font_char_width(58) + 1;
         text_spacing_set((s8)old);
-        for (i = 0; i < pp_ld_s16(0x80151AD0u); i++)
+        for (i = 0; i < LD(g_nplayers); i++)
             {
-                if (pp_ld_s32(0x801170FCu) == 0)
+                if (LD(walk_disable) == 0)
                     {
-                        pp_st_f32(0x80142740u + (u32)i * 4u, pp_ld_f32(0x80142740u + (u32)i * 4u) - pp_ld_f32(0x8002EB94u));
+                        pp_st_f32(0x80142740u + (u32)i * 4u, pp_ld_f32(0x80142740u + (u32)i * 4u) - LD(tick_dt));
                     }
                 t = pp_ld_f32(0x80142740u + (u32)i * 4u);
-                if (t <= 0.0f || pp_ld_s8(0x80152818u + (u32)i * 952u + 239 /*.state*/) == 1)
+                if (t <= 0.0f || LD(game_car, i, place_locked) == 1)
                     {
                         pp_st_f32(0x80142740u + (u32)i * 4u, 0.0f);
                         continue;
@@ -91,8 +92,8 @@ s32 pp_hud_laptime_popup_anim(s32 arg0)
                     {
                         screen_fade_set((f32)pp_f2i_s32((t * 255.0f) / 3.0f));
                     }
-                y = (s16)pp_ld_s32(0x80115EA8u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 32u + (u32)i * 8u + 4 /*.y*/);
-                px = pp_ld_s32(0x80115EA8u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 32u + (u32)i * 8u + 0 /*.x*/) - x;
+                y = (s16)pp_ld_s32(0x80115EA8u + (u32)(LD(g_nplayers) - 1) * 32u + (u32)i * 8u + 4 /*.y*/);
+                px = pp_ld_s32(0x80115EA8u + (u32)(LD(g_nplayers) - 1) * 32u + (u32)i * 8u + 0 /*.x*/) - x;
                 for (j = 0; j < 9; j++)
                     {
                         pp_st_u8(_fp + 12 + 0 * 1u, pp_ld_u8(_fp + 0 + (u32)j * 1u));

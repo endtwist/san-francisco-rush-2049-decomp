@@ -11,6 +11,7 @@
  * ROM: none (C helper)  controller_present
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static s8 pp_controller_present(u8 port);
@@ -19,7 +20,7 @@ s32 pp_blit_controllers_present_update(u32 spr);
 static s8 pp_controller_present(u8 port)
 {
     {
-        return pp_ld_s8(0x80144030u + port * 772u + 6 /*.present*/);
+        return LD(paks, port, rumble_pak);
     }
 }
 
@@ -29,9 +30,9 @@ s32 pp_blit_controllers_present_update(u32 spr)
         s32 i;
         s32 flag;
         flag = 1;
-        for (i = 0; i < pp_ld_s16(0x8014A108u); i++)
+        for (i = 0; i < LD(g_num_humans); i++)
             {
-                if (pp_controller_present(pp_ld_u8(0x8014A118u + (u32)i * 76u + 1 /*.port*/)) == 0)
+                if (pp_controller_present(LD(players, i, port)) == 0)
                     {
                         flag = 0;
                     }

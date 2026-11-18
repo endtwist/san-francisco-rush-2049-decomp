@@ -14,6 +14,7 @@
 #include <string.h>
 #include <math.h>
 #include "rom_calls.h"
+#include "state.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -159,8 +160,8 @@ void fe_track_screen_objects(void)
     pp_st_f32(s0 + 0xBF4, f24);
     pp_st_f32(s0 + 0xBF8, f20);
     pp_st_f32(s0 + 0xBF0, pp_ld_f32(0x803B9328u));
-    pp_st_u32(0x803B7714u, 1);
-    pp_st_u32(0x803B7718u, 1);
+    ST(shown_3B7714, 1);
+    ST(fe_ovl.track_select.snap_rows, 1);
     view_records_reset_all();
 }
 
@@ -213,7 +214,7 @@ static void copy16(u32 dst, u32 src)
 /* a string's 0x58-byte glyph record +0x18 (table 0x801161F4 [v >> 10] + (v & 0x3FF) x 0x58) */
 static u32 glyph18(u32 v)
 {
-    return pp_ld_u32(0x801161F4u + ((u32)((s32)v >> 10) << 3)) + (v & 0x3FFu) * 0x58u + 0x18u;
+    return LD(model_tabs, (s32)v >> 10, ptr) + (v & 0x3FFu) * 0x58u + 0x18u;
 }
 
 static u32 alloc(u32 size) { return heap_alloc(0, size); }
@@ -224,7 +225,7 @@ static u32 ribbon(u32 fp, u32 *s0p, u32 s3, f32 f26, f32 f28)
 {
     const u32 t5 = 0x801407F0u;
     u32 s0 = *s0p;
-    s32 n = pp_ld_s32(0x803B7CD8u);
+    s32 n = LD(fe_ovl.track_select.vertex_rows);
     if (n <= 0) return s3;
     s32 t2 = 0, s4 = 0, t1;
     pp_st_f32(fp + 0x150, f26);
@@ -234,8 +235,8 @@ static u32 ribbon(u32 fp, u32 *s0p, u32 s3, f32 f26, f32 f28)
         f28 = pp_ld_f32(fp + 0x14C);
         s32 s1 = 0, s5, s6, t0, a3, a0, t8;
         u32 v0;
-        if (s4 > 0) { v0 = pp_ld_u16(t5); s5 = (s32)(v0 * (u32)(s4 - 1)) / n; }
-        else { s5 = -1; v0 = pp_ld_u16(t5); }
+        if (s4 > 0) { v0 = LD(g_map_net); s5 = (s32)(v0 * (u32)(s4 - 1)) / n; }
+        else { s5 = -1; v0 = LD(g_map_net); }
         a0 = n - 1;
         t1 = s4 + 1;
         s6 = (s32)(v0 * (u32)s4) / n;
@@ -245,14 +246,14 @@ static u32 ribbon(u32 fp, u32 *s0p, u32 s3, f32 f26, f32 f28)
         } else {
             pp_st_u32(fp + 0x3C, (u32)t2);
             t0 = gate_road_cross_find((s32)pp_ld_s16(0x80151CEAu));
-            n = pp_ld_s32(0x803B7CD8u);
+            n = LD(fe_ovl.track_select.vertex_rows);
             t1 = s4 + 1;
             a0 = n - 1;
             t8 = n - 2;
         }
-        if (s4 < t8) a3 = (s32)(pp_ld_u16(t5) * (u32)(s4 + 2)) / n;
+        if (s4 < t8) a3 = (s32)(LD(g_map_net) * (u32)(s4 + 2)) / n;
         else a3 = -1;
-        u32 v1 = pp_ld_u32(t5 + 4);
+        u32 v1 = LD(route_pts);
         u32 a1 = v1 + (u32)s6 * 6u;
         f32 f4 = (f32)pp_ld_s16(a1), f10 = (f32)pp_ld_s16(a1 + 4);
         u32 a2 = v1 + (u32)t0 * 6u;
@@ -290,7 +291,7 @@ static u32 ribbon(u32 fp, u32 *s0p, u32 s3, f32 f26, f32 f28)
         f8 = pp_ld_f32(fp + 0x198);
         f4 = pp_ld_f32(fp + 0x194);
         f28 = f16 - f18;
-        s32 t6h = pp_ld_s16(0x801407D6u);
+        s32 t6h = LD(track_bounds.min_y);
         s32 nv = 4;
         f26 = f8 - f16;
         f2 = f22 - f4;
@@ -441,7 +442,7 @@ static u32 ribbon(u32 fp, u32 *s0p, u32 s3, f32 f26, f32 f28)
                 pp_st_u8(s0 - 3, pp_ld_u8(0x803B8355u));
                 pp_st_u8(s0 - 2, pp_ld_u8(0x803B8356u));
                 pp_st_u8(s0 - 1, pp_ld_u8(0x803B8357u));
-                a0 = pp_ld_s32(0x803B7CD8u) - 1;
+                a0 = LD(fe_ovl.track_select.vertex_rows) - 1;
                 if (s4 == a0) nv = 8;
             } while (s1 < nv);
         }
@@ -481,7 +482,7 @@ static u32 ribbon(u32 fp, u32 *s0p, u32 s3, f32 f26, f32 f28)
             pp_st_u32(d + 4, 0x0008000Eu);
             pp_st_u32(d, 0x06060E00u);
         }
-        n = pp_ld_s32(0x803B7CD8u);
+        n = LD(fe_ovl.track_select.vertex_rows);
         s4 = t1;
         t2 += 4;
         s3 += 8;
@@ -546,11 +547,11 @@ void fe_track_venue_models(void)
                     s5 = pp_ld_s8(VENUE);
                 } else pp_st_u32(0x803B7CDCu, 0xFFFFFFFFu);
                 /* centre and scale of the path */
-                s32 v0 = pp_ld_s16(0x801407B4u), v1 = pp_ld_s16(0x801407D4u);
+                s32 v0 = LD(map_max), v1 = LD(map_min);
                 s32 a0 = pp_ld_s16(0x801407B8u), a1 = pp_ld_s16(0x801407D8u);
                 f32 f26 = (f32)(-(v0 + v1) / 2);
                 s32 t8 = -(a0 + a1);
-                s32 y0 = pp_ld_s16(0x801407B6u), y1 = pp_ld_s16(0x801407D6u);
+                s32 y0 = LD(track_bounds.max_y), y1 = LD(track_bounds.min_y);
                 s32 t1 = v0 - v1, t0 = a0 - a1;
                 f32 f28 = (f32)(t8 / 2);
                 pp_st_f32(fp + 0x148, (f32)(-(y0 + y1) / 2));
@@ -560,7 +561,7 @@ void fe_track_venue_models(void)
                 u32 g = glyph18(str);
                 pp_st_u32(fp + 0x13C, str);
                 copy16(0x803BAB58u + ((u32)pp_ld_s8(VENUE) << 4), g);
-                u32 sz = ((u32)pp_ld_s32(0x803B7CD8u) << 6) + 0x40;
+                u32 sz = ((u32)LD(fe_ovl.track_select.vertex_rows) << 6) + 0x40;
                 pp_st_u32(fp + 0x6C, g);
                 pp_st_u32(fp + 0x12C, sz);
                 u32 vb = alloc(sz + 7);
@@ -568,7 +569,7 @@ void fe_track_venue_models(void)
                 u32 s0 = (vb + 7) & ~7u;
                 pp_st_u32(0x803BABE8u + ((u32)s5 << 2), vb);
                 pp_st_u32(0x803BAAF4u + ((u32)s5 << 4), s0);
-                sz = (u32)pp_ld_s32(0x803B7CD8u) * 40u + 0x38;
+                sz = (u32)LD(fe_ovl.track_select.vertex_rows) * 40u + 0x38;
                 pp_st_u32(fp + 0x128, sz);
                 u32 db = alloc(sz + 7);
                 s5 = pp_ld_s8(VENUE);
@@ -628,8 +629,8 @@ void fe_track_venue_models(void)
         u32 str = res_record_find_by_name(pp_ld_u32(0x803B7784u), 0, lang1(), 1);
         u32 g = glyph18(str);
         copy16(0x803BABB8u, g);
-        u32 b = alloc(((u32)pp_ld_s32(0x803B7CD8u) << 6) + 0x47);
-        u32 n5 = (u32)pp_ld_s32(0x803B7CD8u) * 5u;
+        u32 b = alloc(((u32)LD(fe_ovl.track_select.vertex_rows) << 6) + 0x47);
+        u32 n5 = (u32)LD(fe_ovl.track_select.vertex_rows) * 5u;
         pp_st_u32(0x803BAC00u, b);
         pp_st_u32(0x803BAB54u, (b + 7) & ~7u);
         b = alloc(n5 * 8u + 0x3F);
@@ -651,7 +652,7 @@ void fe_track_venue_models(void)
     }
 done:
     pp_st_u8(0x803BAAE0u, 1);
-    pp_st_f32(0x803B7CE0u, 0.0f);
+    ST(fe_ovl.track_select.phase, 0.0f);
 }
 
 /* 0x8038DFEC (frame 0x18; saves only ra: s0..s7 / fp / f20..f26 clobbered).
@@ -679,10 +680,10 @@ done:
 void fe_track_setup(void)
 {
     PP_FRAME_ROM(fp, 0x18); (void)fp;
-    pp_st_s16(0x803BA85Au, 0);
-    pp_st_s16(0x803BA878u, 0);
+    ST(cursor_3BA85A, 0);
+    ST(g_top, 0);
     pp_st_u8(0x803BA910u, 0);
-    pp_st_u32(0x803BAC78u, 0xFFFFFFFFu);
+    ST(fe_ovl.track_select.shown_venue, 0xFFFFFFFFu);
     pp_st_s16(CNT, 0);
     for (s32 k = 0; k < 0x15; k++) {
         if (row_ok(k) == 0) continue;
@@ -693,7 +694,7 @@ void fe_track_setup(void)
     CV(0x8038CD14u, "", "fe_track_venue_models", 0);
     s32 mode = pp_ld_s32(MODE);
     if (mode == 3) {
-        u8 b = pp_ld_u8(0x801543D8u + 5u * (u32)pp_ld_s8(0x80154628u));
+        u8 b = LD(circuit_schedule, LD(g_circuit.race_index), track);
         pp_st_u8(VENUE, b);
         pp_st_s16(SHOWN, (s8)b);
     } else {
@@ -794,10 +795,10 @@ void fe_track_setup(void)
     view_record_reset(1);
     view_records_update();
     controller_and_player_input_clear();
-    pp_st_u8(0x803B7CD4u, 1);
+    ST(fe_ovl.track_select.set_up, 1);
     s32 venue = pp_ld_s8(VENUE);
-    pp_st_u32(0x803BAC78u, 0xFFFFFFFFu);
-    pp_st_u32(0x803BAC90u, (u32)venue);
+    ST(fe_ovl.track_select.shown_venue, 0xFFFFFFFFu);
+    ST(fe_ovl.track_select.target_venue, (u32)venue);
     pp_st_f32(0x803BACCCu, 0.0f);
 }
 

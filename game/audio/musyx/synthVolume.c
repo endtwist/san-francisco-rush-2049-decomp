@@ -10,6 +10,7 @@
  * ROM: 0x8001B9F8 (960 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId);
@@ -31,24 +32,24 @@ void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId)
                 case 255:
                     for (i = 0; i < 32; ++i)
                         {
-                            if (pp_ld_u8(0x8004F300u + (u32)i * 40u + 20 /*MasterFader.type*/) == 0 || pp_ld_u8(0x8004F300u + (u32)i * 40u + 20 /*MasterFader.type*/) == 1)
+                            if (LD(arr_8004F300, i, type) == 0 || LD(arr_8004F300, i, type) == 1)
                                 {
-                                    pp_st_u32(0x8004F300u + (u32)i * 40u + 4 /*MasterFader.target*/, (u32)(volume << 16));
-                                    pp_st_u32(0x8004F300u + (u32)i * 40u + 12 /*MasterFader.time*/, pp_ld_u32(_fp + 0));
-                                    pp_st_s32(0x8004F300u + (u32)i * 40u + 8 /*MasterFader.delta*/, pp_div_s32((s32)(pp_ld_u32(0x8004F300u + (u32)i * 40u + 4 /*MasterFader.target*/) - pp_ld_u32(0x8004F300u + (u32)i * 40u + 0 /*MasterFader.volume*/)), time));
-                                    pp_st_u32(0x8004F300u + (u32)i * 40u + 16 /*MasterFader.seqId*/, 4294967295u);
+                                    ST(arr_8004F300, i, target, (u32)(volume << 16));
+                                    ST(arr_8004F300, i, time, pp_ld_u32(_fp + 0));
+                                    ST(arr_8004F300, i, delta, pp_div_s32((s32)(LD(arr_8004F300, i, target) - LD(arr_8004F300, i, volume)), time));
+                                    ST(arr_8004F300, i, seqId, 4294967295u);
                                 }
                         }
                 return;
                 case 252:
                     for (i = 0; i < 32; ++i)
                         {
-                            if (pp_ld_u8(0x8004F300u + (u32)i * 40u + 20 /*MasterFader.type*/) == 2 || pp_ld_u8(0x8004F300u + (u32)i * 40u + 20 /*MasterFader.type*/) == 3)
+                            if (LD(arr_8004F300, i, type) == 2 || LD(arr_8004F300, i, type) == 3)
                                 {
-                                    pp_st_u32(0x8004F300u + (u32)i * 40u + 4 /*MasterFader.target*/, (u32)(volume << 16));
-                                    pp_st_u32(0x8004F300u + (u32)i * 40u + 12 /*MasterFader.time*/, pp_ld_u32(_fp + 0));
-                                    pp_st_s32(0x8004F300u + (u32)i * 40u + 8 /*MasterFader.delta*/, pp_div_s32((s32)(pp_ld_u32(0x8004F300u + (u32)i * 40u + 4 /*MasterFader.target*/) - pp_ld_u32(0x8004F300u + (u32)i * 40u + 0 /*MasterFader.volume*/)), time));
-                                    pp_st_u32(0x8004F300u + (u32)i * 40u + 16 /*MasterFader.seqId*/, 4294967295u);
+                                    ST(arr_8004F300, i, target, (u32)(volume << 16));
+                                    ST(arr_8004F300, i, time, pp_ld_u32(_fp + 0));
+                                    ST(arr_8004F300, i, delta, pp_div_s32((s32)(LD(arr_8004F300, i, target) - LD(arr_8004F300, i, volume)), time));
+                                    ST(arr_8004F300, i, seqId, 4294967295u);
                                 }
                         }
                 return;
@@ -67,22 +68,22 @@ void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId)
 setup_type:
                 for (i = 0; i < 32; ++i)
                     {
-                        if (pp_ld_u8(0x8004F300u + (u32)i * 40u + 20 /*MasterFader.type*/) == type)
+                        if (LD(arr_8004F300, i, type) == type)
                             {
-                                pp_st_u32(0x8004F300u + (u32)i * 40u + 4 /*MasterFader.target*/, (u32)(volume << 16));
-                                pp_st_u32(0x8004F300u + (u32)i * 40u + 12 /*MasterFader.time*/, pp_ld_u32(_fp + 0));
-                                pp_st_s32(0x8004F300u + (u32)i * 40u + 8 /*MasterFader.delta*/, pp_div_s32((s32)(pp_ld_u32(0x8004F300u + (u32)i * 40u + 4 /*MasterFader.target*/) - pp_ld_u32(0x8004F300u + (u32)i * 40u + 0 /*MasterFader.volume*/)), time));
-                                pp_st_u32(0x8004F300u + (u32)i * 40u + 16 /*MasterFader.seqId*/, 4294967295u);
+                                ST(arr_8004F300, i, target, (u32)(volume << 16));
+                                ST(arr_8004F300, i, time, pp_ld_u32(_fp + 0));
+                                ST(arr_8004F300, i, delta, pp_div_s32((s32)(LD(arr_8004F300, i, target) - LD(arr_8004F300, i, volume)), time));
+                                ST(arr_8004F300, i, seqId, 4294967295u);
                             }
                     }
                 return;
                 default:
                     i = vGroup;
-                pp_st_u32(0x8004F300u + (u32)i * 40u + 4 /*MasterFader.target*/, (u32)(volume << 16));
-                pp_st_u32(0x8004F300u + (u32)i * 40u + 12 /*MasterFader.time*/, pp_ld_u32(_fp + 0));
-                pp_st_s32(0x8004F300u + (u32)i * 40u + 8 /*MasterFader.delta*/, pp_div_s32((s32)(pp_ld_u32(0x8004F300u + (u32)i * 40u + 4 /*MasterFader.target*/) - pp_ld_u32(0x8004F300u + (u32)i * 40u + 0 /*MasterFader.volume*/)), time));
-                pp_st_u8(0x8004F300u + (u32)i * 40u + 21 /*MasterFader.seqMode*/, seqMode);
-                pp_st_u32(0x8004F300u + (u32)i * 40u + 16 /*MasterFader.seqId*/, seqId);
+                ST(arr_8004F300, i, target, (u32)(volume << 16));
+                ST(arr_8004F300, i, time, pp_ld_u32(_fp + 0));
+                ST(arr_8004F300, i, delta, pp_div_s32((s32)(LD(arr_8004F300, i, target) - LD(arr_8004F300, i, volume)), time));
+                ST(arr_8004F300, i, seqMode, seqMode);
+                ST(arr_8004F300, i, seqId, seqId);
                 return;
             }
     }

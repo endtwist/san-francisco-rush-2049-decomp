@@ -11,6 +11,7 @@
  * ROM: 0x800CE1EC (364 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_ForceApart(u32 car, u32 a, u32 b, u32 dir);
@@ -33,15 +34,15 @@ void pp_ForceApart(u32 car, u32 a, u32 b, u32 dir)
                 other = a;
             }
         len = (pp_ld_f32(dir + 0 * 4u) * pp_ld_f32(dir + 0 * 4u) + pp_ld_f32(dir + 1 * 4u) * pp_ld_f32(dir + 1 * 4u)) + pp_ld_f32(dir + 2 * 4u) * pp_ld_f32(dir + 2 * 4u);
-        if (len < pp_ld_f32(0x801240FCu))
+        if (len < LD(k_force_apart.min_len2))
             {
-                pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(0x80124100u));
+                pp_st_f32(_fp + 0 + 0 * 4u, LD(k_force_apart.fixed_x_push));
                 pp_st_f32(_fp + 0 + 1 * 4u, 0.0f);
                 pp_st_f32(_fp + 0 + 2 * 4u, 0.0f);
             }
         else
             {
-                len = pp_ld_f32(0x80124104u) / sqrtf(len);
+                len = LD(k_force_apart.scale) / sqrtf(len);
                 for (i = 0; i < 3; i++)
                     {
                         pp_st_f32(_fp + 0 + (u32)i * 4u, pp_ld_f32(dir + (u32)i * 4u) * len);

@@ -7,6 +7,7 @@
  * ROM: 0x80101D84 (1176 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_results_standings_stunt_draw(void);
@@ -25,7 +26,7 @@ void pp_results_standings_stunt_draw(void)
 {
     PP_FRAME(fp, 0x188);
     u32 col = fp + 0x134, name = fp + 0x68, num = fp + 0x150;
-    s32 nrows = pp_ld_s8(0x80152744u) + 1, ncols = 3, r, c;
+    s32 nrows = LD(g_num_cars) + 1, ncols = 3, r, c;
     u32 s6 = pp_ld_u32(fp + 0x178);          /* the ROM keeps the string pointer in a frame slot */
 
     for (r = 0; r < nrows; r++)
@@ -51,8 +52,8 @@ void pp_results_standings_stunt_draw(void)
             results_cell_box_draw(c * 60 + 70, 60, col, r * 14 + 36, 14);
         }
     text_depth_set(0.0f);
-    pp_st_u32(0x80118E20u, 1);
-    pp_st_u32(0x80118E24u, 1);
+    ST(g_justify, 1);
+    ST(justify_v, 1);
     slot_locked(11);
     for (r = 0; r < nrows; r++) {
         for (c = 0; c < ncols; c++) {
@@ -63,7 +64,7 @@ void pp_results_standings_stunt_draw(void)
                 s32 slot;
                 slot_locked(11);
                 slot = pp_ld_s8(SLOTS + r - 1);
-                if (slot < pp_ld_s16(0x8014A108u)) {
+                if (slot < LD(g_num_humans)) {
                     text_color_set(pp_ld_u32(0x801146ACu + (u32)slot * 4u));
                     slot = pp_ld_s8(SLOTS + r - 1);
                     s6 = pp_ld_u32(pp_ld_u32(0x8014A160u + (u32)(slot * 76))) + 0x14;
@@ -79,10 +80,10 @@ void pp_results_standings_stunt_draw(void)
                 slot_locked(12);
                 if (c == 1) {
                     text_color_set(1);
-                    s6 = pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x208);
+                    s6 = pp_ld_u32(LD(g_lang_strs) + 0x208);
                 } else if (c == 2) {
                     text_color_set(1);
-                    s6 = pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x354);
+                    s6 = pp_ld_u32(LD(g_lang_strs) + 0x354);
                 }
             } else if (c == 1) {
                 text_color_set(1);
@@ -104,8 +105,8 @@ void pp_results_standings_stunt_draw(void)
     }
     pp_st_u32(fp + 0x178, s6);
     text_depth_set(-1.0f);
-    pp_st_u32(0x80118E24u, 3);
-    pp_st_u32(0x80118E20u, 0);
+    ST(justify_v, 3);
+    ST(g_justify, 0);
 }
 
 PPRet pp_thunk_results_standings_stunt_draw(const PPArg *a)

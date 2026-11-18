@@ -9,6 +9,7 @@
  * ROM: 0x80017644 (220 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 u32 pp_seqGetPrivateId(u32 identifier);
 
@@ -18,7 +19,7 @@ u32 pp_seqGetPrivateId(u32 identifier)
         s32 i;
         for (i = 0; i < 8; ++i)
             {
-                if (pp_ld_u8(0x80043EB8u + (u32)i * 4088u + 4033 /*SequenceContext.inactiveFC1*/) == 0 && pp_ld_u32(0x80043EB8u + (u32)i * 4088u + 0 /*SequenceContext.identifier*/) == (identifier & 2147483647u))
+                if (LD(arr_80043EB8, i, inactiveFC1) == 0 && LD(arr_80043EB8, i, identifier) == (identifier & 2147483647u))
                     {
                         return (identifier & 2147483648u) | (u32)i;
                     }

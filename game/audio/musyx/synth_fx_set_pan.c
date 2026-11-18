@@ -6,6 +6,7 @@
  * ROM: 0x8001B29C (260 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_synth_fx_set_pan(u32 identifier, u8 value);
@@ -20,7 +21,7 @@ s32 pp_synth_fx_set_pan(u32 identifier, u8 value)
         while (identifier != 4294967295u)
             {
                 index = identifier & 255;
-                if (pp_ld_u32(0x8004BEB8u + index * 416u + 96 /*VoiceState_80019C8C.identifier*/) == identifier)
+                if (LD(arr_8004BEB8, index, identifier) == identifier)
                     {
                         result = 0;
                         if (pp_ld_u32(0x8004BEB8u + index * 416u + 36 /*VoiceState_80019C8C.flags*/) & 2)
@@ -31,7 +32,7 @@ s32 pp_synth_fx_set_pan(u32 identifier, u8 value)
                             {
                                 inpSetMidiCtrl(10, (u8)index, pp_ld_u8(0x8004BEB8u + index * 416u + 75 /*VoiceState_80019C8C.set*/), value);
                             }
-                        identifier = pp_ld_u32(0x8004BEB8u + index * 416u + 16 /*VoiceState_80019C8C.child*/);
+                        identifier = LD(arr_8004BEB8, index, next_identifier);
                     }
                 else
                     {

@@ -8,6 +8,7 @@
  * ROM: 0x8001EF8C (432 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_voiceSetPriority(u32 state, u8 channel);
@@ -29,45 +30,45 @@ void pp_voiceSetPriority(u32 state, u8 channel)
             }
         pp_st_u16(link + 2 /*ChannelLink.active*/, 1);
         pp_st_u8(link + 0 /*ChannelLink.previous*/, 255);
-        pp_st_u8(link + 1 /*ChannelLink.next*/, pp_ld_u8(0x80050548u + channel * 1u));
-        if (pp_ld_u8(0x80050548u + channel * 1u) != 255)
+        pp_st_u8(link + 1 /*ChannelLink.next*/, LD(voice_channel_head, channel, voice_index));
+        if (LD(voice_channel_head, channel, voice_index) != 255)
             {
-                pp_st_u8(0x800504C8u + pp_ld_u8(0x80050548u + channel * 1u) * 4u + 0 /*ChannelLink.previous*/, index);
+                ST(arr_800504C8, LD(voice_channel_head, channel, voice_index), previous, index);
             }
         else
             {
-                if (pp_ld_u16(0x80050A48u) != 65535)
+                if (LD(voice_group_list.head) != 65535)
                     {
-                        if (channel >= pp_ld_u16(0x80050A48u))
+                        if (channel >= LD(voice_group_list.head))
                             {
-                                current = pp_ld_u16(0x80050A48u);
+                                current = LD(voice_group_list.head);
                                 while (current != 65535 && channel >= current)
                                     {
                                         previous = current;
-                                        current = pp_ld_u16(0x80050648u + current * 4u + 0 /*GroupLink.next*/);
+                                        current = LD(arr_80050648, current, next);
                                     }
-                                pp_st_u16(0x80050648u + previous * 4u + 0 /*GroupLink.next*/, channel);
-                                pp_st_u16(0x80050648u + channel * 4u + 0 /*GroupLink.next*/, current);
-                                pp_st_u16(0x80050648u + channel * 4u + 2 /*GroupLink.previous*/, previous);
+                                ST(arr_80050648, previous, next, channel);
+                                ST(arr_80050648, channel, next, current);
+                                ST(arr_80050648, channel, previous, previous);
                                 if (current != 65535)
-                                    pp_st_u16(0x80050648u + current * 4u + 2 /*GroupLink.previous*/, channel);
+                                    ST(arr_80050648, current, previous, channel);
                             }
                         else
                             {
-                                pp_st_u16(0x80050648u + channel * 4u + 0 /*GroupLink.next*/, pp_ld_u16(0x80050A48u));
-                                pp_st_u16(0x80050648u + channel * 4u + 2 /*GroupLink.previous*/, 65535);
-                                pp_st_u16(0x80050648u + pp_ld_u16(0x80050A48u) * 4u + 2 /*GroupLink.previous*/, channel);
-                                pp_st_u16(0x80050A48u, channel);
+                                ST(arr_80050648, channel, next, LD(voice_group_list.head));
+                                ST(arr_80050648, channel, previous, 65535);
+                                ST(arr_80050648, LD(voice_group_list.head), previous, channel);
+                                ST(voice_group_list.head, channel);
                             }
                     }
                 else
                     {
-                        pp_st_u16(0x80050648u + channel * 4u + 0 /*GroupLink.next*/, 65535);
-                        pp_st_u16(0x80050648u + channel * 4u + 2 /*GroupLink.previous*/, 65535);
-                        pp_st_u16(0x80050A48u, channel);
+                        ST(arr_80050648, channel, next, 65535);
+                        ST(arr_80050648, channel, previous, 65535);
+                        ST(voice_group_list.head, channel);
                     }
             }
-        pp_st_u8(0x80050548u + channel * 1u, index);
+        ST(voice_channel_head, channel, voice_index, index);
         pp_st_u8(state + 46 /*VoicePrefix.channel2E*/, channel);
     }
 }

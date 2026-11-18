@@ -7,6 +7,7 @@
  * ROM: 0x800E9C70 (444 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_fix_camera_in_space(s16 arg0, u32 arg1, u32 arg2, s32 arg3);
@@ -44,7 +45,7 @@ void pp_fix_camera_in_space(s16 arg0, u32 arg1, u32 arg2, s32 arg3)
         pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(temp_v0 + 0 * 1u) - pp_ld_f32(arg2 + 0 * 1u));
         pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(temp_v0 + 4 * 1u) - pp_ld_f32(arg2 + 4 * 1u));
         pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(temp_v0 + 8 * 1u) - pp_ld_f32(arg2 + 8 * 1u));
-        pp_st_f32(0x80152720u + (u32)temp_v1 * 4u, 0.0f);
+        ST(rear_view_blend, temp_v1, blend, 0.0f);
         if (pp_ld_s8(0x8012E670u + (u32)temp_v1 * 1u) != 0)
             {
                 temp_f0 = pp_vec3_length(_fp + 0);

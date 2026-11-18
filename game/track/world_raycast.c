@@ -10,6 +10,7 @@
  * ROM: 0x800ADD58 (3580 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 u32 pp_world_raycast(u32 start, u32 end, u32 mat, f32 radius, s32 snap, s32 skipType);
@@ -106,12 +107,12 @@ u32 pp_world_raycast(u32 start, u32 end, u32 mat, f32 radius, s32 snap, s32 skip
                     }
                 if (off != 0)
                     {
-                        p = pp_ld_u32(0x80152460u) + off * 1u;
+                        p = LD(g_polylists) + off * 1u;
                         n = pp_ld_u8(p++);
                         trk_polylist_decode(p, (s32)n, _fp + 96, -1);
                         for (i = 0; i < n; i++)
                             {
-                                poly = pp_ld_u32(0x801497F8u) + pp_ld_u16(_fp + 96 + i * 2u) * 24u;
+                                poly = LD(g_g_polys) + pp_ld_u16(_fp + 96 + i * 2u) * 24u;
                                 if ((pp_ld_u16(poly + 0 /*Poly.type*/) & 15) == 15 || (pp_ld_u16(poly + 0 /*Poly.type*/) & 15) == skipType)
                                     {
                                         continue;

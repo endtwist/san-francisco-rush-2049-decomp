@@ -8,6 +8,7 @@
  * ROM: 0x80011C1C (104 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_hw_voice_reset(u16 index, u16 flags);
 
@@ -15,7 +16,7 @@ void pp_hw_voice_reset(u16 index, u16 flags)
 {
     {
         u32 audio;
-        audio = pp_ld_u32(0x80038294u) + index * 104u;
+        audio = LD(g_hw.voice_slots) + index * 104u;
         pp_st_u8(audio + 0 /*AudioState.active*/, 0);
         pp_st_u16(audio + 2 /*AudioState.flags*/, flags);
         pp_st_u16(audio + 4 /*AudioState.gain*/, 4096);

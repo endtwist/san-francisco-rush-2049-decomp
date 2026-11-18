@@ -14,6 +14,7 @@
  * ROM: 0x80095B10 (236 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_voice_request_pan_set(s32 handle, u32 value_bits)
@@ -22,7 +23,7 @@ void pp_voice_request_pan_set(s32 handle, u32 value_bits)
     if (handle == -1)
         return;
     idx = (u32)(handle & 0xFF) * 24u;
-    rec = pp_ld_u32(0x80144C48u) + idx;
+    rec = LD(snd_voices.table) + idx;
     if (pp_ld_s32(rec + 8) != handle)
         return;
     v = voice_req_find(rec);
@@ -30,12 +31,12 @@ void pp_voice_request_pan_set(s32 handle, u32 value_bits)
         pp_st_u32(v + 0x14, value_bits);
         return;
     }
-    node = pp_ld_u32(0x80146138u + 0xC);
+    node = LD(voice_req_free_list.tail);
     pp_st_u8(node + 9, 0);
     list_remove(0x80146138u, node);
     pp_st_u8(node + 8, 3);
     pp_st_u32(node + 0x10, 0xC0000000u);                       /* -2.0f */
-    pp_st_u32(node + 0xC, idx + pp_ld_u32(0x80144C48u));
+    pp_st_u32(node + 0xC, idx + LD(snd_voices.table));
     pp_st_u32(node + 0x18, 0xC0000000u);
     pp_st_u32(node + 0x1C, 0xC0000000u);
     pp_st_u32(node + 0x14, value_bits);

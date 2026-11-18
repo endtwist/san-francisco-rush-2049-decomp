@@ -8,6 +8,7 @@
  * ROM: 0x800B24EC (364 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 u32 pp_MBOX_FindTexture_Err(u32 name, u32 out, s8 lo, s8 hi, s32 err);
@@ -24,9 +25,9 @@ u32 pp_MBOX_FindTexture_Err(u32 name, u32 out, s8 lo, s8 hi, s32 err)
             {
                 lo = 0;
             }
-        if (hi < 0 || hi >= pp_ld_u8(0x80140BDCu))
+        if (hi < 0 || hi >= LD(g_lang))
             {
-                hi = (s8)(pp_ld_u8(0x80140BDCu) - 1);
+                hi = (s8)(LD(g_lang) - 1);
             }
         for (i = lo; i <= hi; i++)
             {
@@ -54,7 +55,7 @@ u32 pp_MBOX_FindTexture_Err(u32 name, u32 out, s8 lo, s8 hi, s32 err)
                 pp_st_s16(out, 0);
                 return 0;
             }
-        pp_st_s16(out, (s16)(((s32)(found - pp_ld_u32(0x80151AE8u + (u32)i * 8u + 0 /*NameTable.base*/)) / 36) | (i << 10)));
+        pp_st_s16(out, (s16)(((s32)(found - LD(arr_80151AE8, i, first)) / 36) | (i << 10)));
         return found;
     }
 }

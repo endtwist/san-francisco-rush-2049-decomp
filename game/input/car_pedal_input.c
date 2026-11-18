@@ -11,6 +11,7 @@
  * ROM: 0x800E6460 (956 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_car_pedal_input(u32 st, u32 in);
 
@@ -18,7 +19,7 @@ void pp_car_pedal_input(u32 st, u32 in)
 {
     {
         f32 q;
-        if (pp_ld_s8(0x8013FECBu) != 0)
+        if (LD(race_over) != 0)
             {
                 pp_st_f32(st + 1836 /*.throttle*/, 0.0f);
                 pp_st_f32(st + 1832 /*.brake*/, 0.0f);
@@ -35,15 +36,15 @@ void pp_car_pedal_input(u32 st, u32 in)
         else
             if (pp_ld_u32(in + 24 /*.map*/ + 0 * 4u) == 21)
                 {
-                    pp_st_f32(st + 1836 /*.throttle*/, (f32)(u32)pp_ld_u8(0x80156CF0u + pp_ld_u8(in + 1 /*.pad*/) * 16u + 12 /*.throttle*/) / 255.0f);
+                    pp_st_f32(st + 1836 /*.throttle*/, (f32)(u32)LD(pads, pp_ld_u8(in + 1 /*.pad*/), throttle) / 255.0f);
                 }
             else
                 if (pp_ld_u32(in + 24 /*.map*/ + 0 * 4u) == 22)
                     {
-                        pp_st_f32(st + 1836 /*.throttle*/, (f32)(u32)pp_ld_u8(0x80156CF0u + pp_ld_u8(in + 1 /*.pad*/) * 16u + 13 /*.brake*/) / 255.0f);
+                        pp_st_f32(st + 1836 /*.throttle*/, (f32)(u32)LD(pads, pp_ld_u8(in + 1 /*.pad*/), brake) / 255.0f);
                     }
                 else
-                    if (pp_ld_u32(0x8013FED0u + pp_ld_u8(in + 1 /*.pad*/) * 4u) & pp_ld_u32(in + 24 /*.map*/ + 0 * 4u))
+                    if (LD(cur, pp_ld_u8(in + 1 /*.pad*/), buttons) & pp_ld_u32(in + 24 /*.map*/ + 0 * 4u))
                         {
                             pp_st_f32(st + 1836 /*.throttle*/, 1.0f);
                         }
@@ -51,11 +52,11 @@ void pp_car_pedal_input(u32 st, u32 in)
                         {
                             pp_st_f32(st + 1836 /*.throttle*/, 0.0f);
                         }
-        if (pp_ld_u32(0x8013FED0u + pp_ld_u8(in + 1 /*.pad*/) * 4u) & pp_ld_u32(in + 24 /*.map*/ + 5 * 4u))
+        if (LD(cur, pp_ld_u8(in + 1 /*.pad*/), buttons) & pp_ld_u32(in + 24 /*.map*/ + 5 * 4u))
             {
                 pp_st_f32(st + 1836 /*.throttle*/, 1.0f);
             }
-        if (pp_ld_s8(0x8013F2FCu) != 0)
+        if (LD(g_no_brake) != 0)
             {
                 pp_st_f32(st + 1832 /*.brake*/, 0.0f);
             }
@@ -63,7 +64,7 @@ void pp_car_pedal_input(u32 st, u32 in)
             if (pp_ld_u32(in + 24 /*.map*/ + 1 * 4u) == 19 || pp_ld_u32(in + 24 /*.map*/ + 1 * 4u) == 25)
                 {
                     pp_st_f32(st + 1832 /*.brake*/, -pp_ld_f32(0x80140620u + pp_ld_u8(in + 1 /*.pad*/) * 8u + 1 * 4u));
-                    if (pp_ld_f32(st + 1832 /*.brake*/) < pp_ld_f32(0x801244ACu))
+                    if (pp_ld_f32(st + 1832 /*.brake*/) < LD(brake_min))
                         {
                             pp_st_f32(st + 1832 /*.brake*/, 0.0f);
                         }
@@ -71,15 +72,15 @@ void pp_car_pedal_input(u32 st, u32 in)
             else
                 if (pp_ld_u32(in + 24 /*.map*/ + 1 * 4u) == 21)
                     {
-                        pp_st_f32(st + 1832 /*.brake*/, (f32)(u32)pp_ld_u8(0x80156CF0u + pp_ld_u8(in + 1 /*.pad*/) * 16u + 12 /*.throttle*/) / 255.0f);
+                        pp_st_f32(st + 1832 /*.brake*/, (f32)(u32)LD(pads, pp_ld_u8(in + 1 /*.pad*/), throttle) / 255.0f);
                     }
                 else
                     if (pp_ld_u32(in + 24 /*.map*/ + 1 * 4u) == 22)
                         {
-                            pp_st_f32(st + 1832 /*.brake*/, (f32)(u32)pp_ld_u8(0x80156CF0u + pp_ld_u8(in + 1 /*.pad*/) * 16u + 13 /*.brake*/) / 255.0f);
+                            pp_st_f32(st + 1832 /*.brake*/, (f32)(u32)LD(pads, pp_ld_u8(in + 1 /*.pad*/), brake) / 255.0f);
                         }
                     else
-                        if (pp_ld_u32(0x8013FED0u + pp_ld_u8(in + 1 /*.pad*/) * 4u) & pp_ld_u32(in + 24 /*.map*/ + 1 * 4u))
+                        if (LD(cur, pp_ld_u8(in + 1 /*.pad*/), buttons) & pp_ld_u32(in + 24 /*.map*/ + 1 * 4u))
                             {
                                 pp_st_f32(st + 1832 /*.brake*/, 1.0f);
                             }

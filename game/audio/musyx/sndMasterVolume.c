@@ -9,6 +9,7 @@
  * ROM: 0x80020494 (132 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_sndMasterVolume(u8 channel, u16 duration, u8 first, u8 second);
@@ -16,7 +17,7 @@ void pp_sndMasterVolume(u8 channel, u16 duration, u8 first, u8 second);
 void pp_sndMasterVolume(u8 channel, u16 duration, u8 first, u8 second)
 {
     {
-        if (pp_ld_u8(0x8002C630u))
+        if (LD(snd_engine.initialized))
             {
                 hwDisableIrq();
                 if (first)

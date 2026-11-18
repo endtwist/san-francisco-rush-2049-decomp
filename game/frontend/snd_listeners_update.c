@@ -7,6 +7,7 @@
  * ROM: 0x800DEC8C (236 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_snd_listeners_update(void);
@@ -16,7 +17,7 @@ void pp_snd_listeners_update(void)
     {
         s32 i;
         u32 node;
-        for (i = 0; i < pp_ld_s16(0x8014A108u); i++)
+        for (i = 0; i < LD(g_num_humans); i++)
             {
                 if (pp_ld_u32(0x8014A118u + (u32)i * 76u + 68 /*.node*/) != (u32)-1)
                     {

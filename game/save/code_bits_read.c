@@ -10,6 +10,7 @@
  * ROM: 0x800DC57C (172 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 s32 pp_code_bits_read(u32 arg0, u32 arg1);
 
@@ -21,14 +22,14 @@ s32 pp_code_bits_read(u32 arg0, u32 arg1)
             {
                 return 0;
             }
-        if (pp_ld_u16(0x801170ECu) < pp_ld_u16(0x801170F4u) + arg1)
+        if (LD(code_bits.data_bits) < LD(code_bits.cursor) + arg1)
             {
                 return 0;
             }
         pp_st_s32(arg0, 0);
         for (i = 0; i < arg1; i++, ({ u32 _t1 = 0x801170F4u; u16 _o = pp_ld_u16(_t1); u16 _n = (u16)(_o + 1); pp_st_u16(_t1, _n); _o; }))
             {
-                pp_st_s32(arg0, pp_ld_s32(arg0) | (((pp_ld_u8(0x8012E618u + (u32)(pp_ld_u16(0x801170F4u) >> 3) * 1u) >> (pp_ld_u16(0x801170F4u) & 7 & 31)) & 1) << (i & 31)));
+                pp_st_s32(arg0, pp_ld_s32(arg0) | (((pp_ld_u8(0x8012E618u + (u32)(LD(code_bits.cursor) >> 3) * 1u) >> (LD(code_bits.cursor) & 7 & 31)) & 1) << (i & 31)));
             }
         return 1;
     }

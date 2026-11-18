@@ -19,6 +19,7 @@
 #include <math.h>
 #include <string.h>
 #include "rom_calls.h"
+#include "state.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -609,7 +610,7 @@ void fe_rec_screen(void)
         if (pp_ld_u32(NOTE) != 0) CV(0x803931C0u, "i", "fe_rec_page", 1, A(0));
         pp_st_u32(NOTE, 0);
     }
-    if (pp_ld_s8(0x80157244u) != 0) {
+    if (LD(g_abort_flag) != 0) {
         CV(0x803932E4u, "", "fe_rec_leave", 0);
         set_next_game_state(0x10);
         goto end;

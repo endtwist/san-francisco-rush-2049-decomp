@@ -6,6 +6,7 @@
  * ROM: 0x80021764 (128 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 s32 pp_voiceIsLastStarted(u32 voice);
 
@@ -18,7 +19,7 @@ s32 pp_voiceIsLastStarted(u32 voice)
                 index = (u8)pp_ld_u32(voice + 96 /*VoiceState.id60*/);
                 if (pp_ld_u8(voice + 75 /*VoiceState.set4B*/) == 255)
                     {
-                        if (pp_ld_u8(0x800561E0u + index * 1u) == index)
+                        if (LD(last_started, index, voice_index) == index)
                             return 1;
                     }
                 else

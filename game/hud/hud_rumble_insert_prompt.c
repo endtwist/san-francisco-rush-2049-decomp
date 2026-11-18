@@ -8,6 +8,7 @@
  * ROM: 0x80106874 (712 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_hud_rumble_insert_prompt(s32 arg0);
@@ -66,7 +67,7 @@ s32 pp_hud_rumble_insert_prompt(s32 arg0)
                 var_s2 = 0x80154350u;
                 do
                     {
-                        if ((pp_ld_s32(0x801174B4u) & 2097152) && pp_ld_s32(0x801170FCu) == 0 && pp_ld_u8(0x80144036u + (u32)(pp_ld_u8(0x8014A119u + (u32)(var_s1 * 76) * 1u) * 772) * 1u) == 0)
+                        if ((pp_ld_s32(0x801174B4u) & 2097152) && LD(walk_disable) == 0 && pp_ld_u8(0x80144036u + (u32)(pp_ld_u8(0x8014A119u + (u32)(var_s1 * 76) * 1u) * 772) * 1u) == 0)
                             {
                                 temp_v1 = var_s1 * 8;
                                 if (pp_ld_s32(var_s2) == 0)

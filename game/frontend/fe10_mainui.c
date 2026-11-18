@@ -15,6 +15,7 @@
 #include <string.h>
 #include <math.h>
 #include "rom_calls.h"
+#include "state.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -53,7 +54,7 @@ static int col_ok(u32 fp, u32 cur, u32 rec, u32 s4, s32 a0)
 {
     pp_st_u32(fp + 0, s4);   /* the caller-frame word sp+0, as the ROM (frame) */
     if (mainui_column_enabled(a0) == 0) return 0;
-    if (pp_ld_s8(0x80144036u + 0x304u * pp_ld_u8(rec + 1)) != 0) return 1;
+    if (LD(paks, pp_ld_u8(rec + 1), rumble_pak) != 0) return 1;
     return pp_ld_s16(cur) != 10;
 }
 
@@ -294,7 +295,7 @@ void fe_mainui_frame(void)
             u32 c = pp_ld_u32(rec + 0x48);
             if (c != 0) {
                 u32 o = pp_ld_u32(pp_ld_u32(c) + 8);
-                if (o != 0 && pp_ld_s8(0x80144031u + 0x304u * pp_ld_u8(pp_ld_u32(o) + 0x10)) == 0)
+                if (o != 0 && LD(paks, pp_ld_u8(pp_ld_u32(o) + 0x10), enabled) == 0)
                     closeq = 1;
             }
         }
@@ -315,7 +316,7 @@ void fe_mainui_frame(void)
                     menu_input_sound_play(e);
                     if (k != 5) {
                         u32 c = pp_ld_u32(rec + 0x48);
-                        u32 src = c != 0 ? pp_ld_u32(c) : pp_ld_u32(0x80146150u + 4u * k);
+                        u32 src = c != 0 ? pp_ld_u32(c) : LD(default_car, k, object);
                         if (rom_memcmp(k * 10u + 0x8013C068u, src + 0x21, 10) != 0)
                             pp_st_u8(0x80139300u + k, 1);
                     }
@@ -337,7 +338,7 @@ void fe_mainui_frame(void)
             if (b == 1) pp_st_u32(DONE, 0);
         } while (v1 < end);
     }
-    if (pp_ld_s8(0x80157244u) == 0 && pp_ld_u32(DONE) == 0) return;
+    if (LD(g_abort_flag) == 0 && pp_ld_u32(DONE) == 0) return;
     rom_fe_mainui_close();
     if ((pp_ld_u32(STATE) & SMASK) == 0) {
         ui_boxes_release_all(0);
@@ -505,7 +506,7 @@ void fe_mainui_board(u32 t2)
         if (lit == 0) pp_st_u8(s1 + 0x3C, 0);
         u32 obj = pp_ld_u32(s1 + 4);
         pp_st_u8(fp + 0xAF, pp_ld_u8(s1 + 0x3C));
-        pp_st_u32(0x8012E73Cu + 0x44u * (u32)(s32)(s16)obj, pp_ld_u32(fp + 0xAC));
+        ST(models, (s16)obj, v3C, pp_ld_u32(fp + 0xAC));
         if (s3 == 10) {
             u32 c = s5 + off;
             pp_st_f32(s5 + 0x330, pp_ld_f32(c + 0x30));
@@ -517,7 +518,7 @@ void fe_mainui_board(u32 t2)
             mat3_scale(ORIGIN, s2, f18);
             mat3_tilt_x(pp_ld_f32(c + 8) - f28, s2);
             scene_node_tex_set((s32)pp_ld_s16(s5 + 0x306), s4, 0xFFFFFFFFu);
-            pp_st_u32(0x8012E73Cu + 0x44u * (u32)(s32)pp_ld_s16(s5 + 0x306), pp_ld_u32(fp + 0xAC));
+            ST(models, pp_ld_s16(s5 + 0x306), v3C, pp_ld_u32(fp + 0xAC));
             obj = pp_ld_u32(s1 + 4);
         }
         if (s3 == 8) vis = 0;
@@ -553,7 +554,7 @@ void fe_mainui_setup(u32 p32)
         u32 fl = id == 0 || id == 1 || id == 2 || id == 9 || id == 10 ? 0x42000u : 0;
         u32 h = scene_node_create(s, s1, 0xFFFFFFFFu, fl);
         pp_st_u32(s0 + 4, h);
-        pp_st_u32(0x8012E73Cu + 0x44u * h, pp_ld_u32(fp + 0x6C));
+        ST(models, h, v3C, pp_ld_u32(fp + 0x6C));
         scene_node_hide(h, 1, 15);
         scene_node_show(pp_ld_u32(s0 + 4), 0, m);
     }

@@ -20,6 +20,7 @@
 #include "runtime/pp_rt.h"
 #include <string.h>
 #include "rom_calls.h"
+#include "state.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -97,8 +98,8 @@ void fe_car_leave(void)
         pp_st_u32(0x803B28ACu, 0);
     }
     view_frame_quads_free();
-    pp_st_f32(0x80154188u, 90.0f);
-    pp_st_s16(0x80151AD0u, 1);
+    ST(game_car, 6, nav_seg_len, 90.0f);
+    ST(g_nplayers, 1);
     viewport_fullscreen_set();
     scene_reset();
     if (pp_ld_s16(NPL) > 0) {
@@ -185,13 +186,13 @@ static void neighbour(u32 fp, u32 n, u32 d, u32 b)
 void fe_car_ghosts(void)
 {
     PP_FRAME_ROM(fp, 0x68);
-    u32 prof = pp_ld_u32(pp_ld_u32(0x8014A160u));
+    u32 prof = pp_ld_u32(LD(players, 0, handle));
     u32 best = 0;
     for (u32 a = SLOTS; a < SLOTS + 0x10; a += 4) pp_st_u32(a, 0);
     for (u32 a = fp + 0x54; a < fp + 0x68; a += 4) pp_st_u32(a, 0);
     for (u32 a = 0x803BA01Au; a != 0x803BA020u; a += 2) pp_st_u16(a, 0xFFFFu);
     if (pp_ld_s32(MODE) != 2) return;
-    if (pp_ld_s8(0x801426ECu) == 0) {
+    if (LD(old_tracks, 4, track1) == 0) {
         for (u32 n = pp_ld_u32(HEAD), nx; n != 0; n = nx) {
             u32 d = pp_ld_u32(n);
             nx = pp_ld_u32(d);
@@ -313,7 +314,7 @@ s32 fe_car_row_ok(s32 k, s32 p)
         s32 m = pp_ld_s32(MODE);
         if (m == 2 || m == 6) v = 0;
     }
-    if ((k == 7 || k == 8 || k == 9) && pp_ld_s32(MODE) == 6 && pp_ld_s16(0x801164BEu) == 0) v = 0;
+    if ((k == 7 || k == 8 || k == 9) && pp_ld_s32(MODE) == 6 && LD(g_cheats.battle_paint_shop_value) == 0) v = 0;
     if (k == 7 && !(pp_ld_s8(0x803B3020u + (u32)pp_ld_s8(0x803B9FD0u + (u32)p)) & 1)) v = 0;
     if (k == 8 && !(pp_ld_s8(0x803B3020u + (u32)pp_ld_s8(0x803B9FD0u + (u32)p)) & 2)) v = 0;
     if (k == 9 && !(pp_ld_s8(0x803B3020u + (u32)pp_ld_s8(0x803B9FD0u + (u32)p)) & 4)) v = 0;
@@ -357,7 +358,7 @@ void fe_car_rows_setup(void)
 {
     PP_FRAME_ROM(fp, 0x50);
     pp_st_u32(fp + 0x4C, pp_ld_u32(0x803B305Cu));
-    if (pp_ld_s16(0x80151AD0u) == 1) pp_st_f32(0x803B3060u, 1.0f);
+    if (LD(g_nplayers) == 1) pp_st_f32(0x803B3060u, 1.0f);
     s32 p = pp_ld_s8(fp + 0x53);
     u32 s0 = 0x803AF9A8u + 0xB00u * (u32)p;
     for (u32 o = 0; o != 0xB00u; o += 0x40, s0 += 0x40) {
@@ -382,7 +383,7 @@ void fe_car_rows_setup(void)
     f32 f22 = pp_ld_f32(0x803B96F8u);
     mat3_tilt_x(f22, s0 + 0x98C);
     pp_st_f32(s0 + 0x9B0, 0.0f);
-    pp_st_f32(s0 + 0x9B4, pp_ld_s16(0x80151AD0u) >= 2 ? 105.0f : 115.0f);
+    pp_st_f32(s0 + 0x9B4, LD(g_nplayers) >= 2 ? 105.0f : 115.0f);
     {
         f32 f0 = 1.0f / pp_ld_f32(0x803B3060u);
         f32 x = pp_ld_f32(s0 + 0x9B0) * f0, y = pp_ld_f32(s0 + 0x9B4) * f0;
@@ -399,7 +400,7 @@ void fe_car_rows_setup(void)
     mat3_tilt_x(f22, s0 + 0xA0C);
     pp_st_f32(s0 + 0xA30, pp_ld_f32(0x803B96FCu));
     f32 f24, f26;
-    if (pp_ld_s16(0x80151AD0u) >= 2) {
+    if (LD(g_nplayers) >= 2) {
         f24 = pp_ld_f32(0x803B9700u);
         pp_st_f32(s0 + 0xA34, f24);
         f26 = pp_ld_f32(0x803B9704u);
@@ -415,20 +416,20 @@ void fe_car_rows_setup(void)
     mat3_tilt_x(f22, s0 + 0xA4C);
     mat3_turn_z(pp_ld_f32(0x803B9710u), s0 + 0xA4C);
     pp_st_f32(s0 + 0xA70, pp_ld_f32(0x803B9714u));
-    pp_st_f32(s0 + 0xA74, pp_ld_s16(0x80151AD0u) >= 2 ? f24 : f26);
+    pp_st_f32(s0 + 0xA74, LD(g_nplayers) >= 2 ? f24 : f26);
     pp_st_f32(s0 + 0xA78, f20);
     v = text(fp, 0x803B864Cu);
     scene_node_tex_set((s32)pp_ld_s16(s0 + 0xA86), v, 0xFFFFFFFFu);
     ident(s0 + 0xA8C);
     mat3_tilt_x(f22, s0 + 0xA8C);
     pp_st_f32(s0 + 0xAB0, pp_ld_f32(0x803B9718u));
-    pp_st_f32(s0 + 0xAB4, pp_ld_s16(0x80151AD0u) < 2 ? f26 : f24);
+    pp_st_f32(s0 + 0xAB4, LD(g_nplayers) < 2 ? f26 : f24);
     scale(s0 + 0xAB0, f20);
     mat3_scale(s0 + 0xA8C, s0 + 0xA8C, 0.5f);
     ident(s0 + 0xACC);
     mat3_tilt_x(f22, s0 + 0xACC);
     pp_st_f32(s0 + 0xAF0, pp_ld_f32(0x803B971Cu));
-    pp_st_f32(s0 + 0xAF4, pp_ld_s16(0x80151AD0u) < 2 ? f26 : f24);
+    pp_st_f32(s0 + 0xAF4, LD(g_nplayers) < 2 ? f26 : f24);
     scale(s0 + 0xAF0, f20);
     p = pp_ld_s8(fp + 0x53);
     pp_st_u32(0x803B9B90u + 4u * (u32)p, 1);
@@ -443,7 +444,7 @@ s32 fe_car_ghost_next(u32 s1, s32 d)
     pp_st_u32(fp + 0x1C, (u32)d);
     s32 s2 = (s8)d;
     if (s1 == 0) {
-        if (s2 > 0) s1 = pp_ld_u32(0x80152028u);
+        if (s2 > 0) s1 = LD(head_152028);
         else s1 = pp_ld_u32(SBASE) + 8;
     }
     while (s1 != 0) {
@@ -451,7 +452,7 @@ s32 fe_car_ghost_next(u32 s1, s32 d)
         s32 venue = pp_ld_s8(VENUE);
         if (s2 > 0) s0 = pp_ld_u32(a0);
         else {
-            u32 v0 = pp_ld_u32(0x80152028u);
+            u32 v0 = LD(head_152028);
             if (s1 == v0) s0 = 0;
             else {
                 s0 = v0;

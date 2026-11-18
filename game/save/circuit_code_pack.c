@@ -19,6 +19,7 @@
  * ROM: 0x800F45F8 (900 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_circuit_code_pack(u32 values, f32 time);
@@ -35,8 +36,8 @@ void pp_circuit_code_pack(u32 values, f32 time)
         s32 first;
         s32 second;
         s32 difference;
-        session = pp_ld_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(0x8014A118u + pp_ld_u8(0x801543D4u) * 76u + 72 /*Player76.handle*/) + 0 /*Handle.object*/) + 44 /*Object.resource*/) + 0 /*Resource.data*/) + 1780 * 1u;
-        count = 6 - (pp_ld_s16(0x8014A108u) == 1 ? 0 : 2);
+        session = pp_ld_u32(pp_ld_u32(pp_ld_u32(LD(players, pp_ld_u8(0x801543D4u), handle) + 0 /*Handle.object*/) + 44 /*Object.resource*/) + 0 /*Resource.data*/) + 1780 * 1u;
+        count = 6 - (LD(g_num_humans) == 1 ? 0 : 2);
         if (pp_ld_u8(0x801543D4u) > 0)
             {
                 pp_st_u8(values + 0 * 1u, (u8)(pp_ld_u8(values + 0 * 1u) ^ pp_ld_u8(values + 1 * 1u)));
@@ -45,7 +46,7 @@ void pp_circuit_code_pack(u32 values, f32 time)
             }
         for (i = 0; i < count; i++)
             {
-                bit = pp_ld_s8(0x80154628u) * 3;
+                bit = LD(g_circuit.race_index) * 3;
                 for (j = 0; j < 3; j++)
                     {
                         pp_st_u8(session + 20 /*Session76.packed*/ + (u32)(i * 9 + (bit >> 3)) * 1u, (u8)((pp_ld_u8(session + 20 /*Session76.packed*/ + (u32)(i * 9 + (bit >> 3)) * 1u) & ~(1 << (bit & 7))) | ((pp_ld_u8(values + (u32)i * 1u) & 1) << (bit & 7))));
@@ -56,24 +57,24 @@ void pp_circuit_code_pack(u32 values, f32 time)
         pp_st_f32(session + 16 /*Session76.score*/, pp_ld_f32(session + 16 /*Session76.score*/) + time);
         pp_st_s8(session + 9 /*Session76.length*/, (s8)(pp_ld_s8(session + 9 /*Session76.length*/) + 1));
         circuit_session_rebuild();
-        pp_st_s8(0x80154628u, (s8)(pp_ld_s8(0x80154628u) - 1));
+        ST(g_circuit.race_index, (s8)(LD(g_circuit.race_index) - 1));
         if (pp_ld_s8(session + 9 /*Session76.length*/) >= pp_ld_s8(0x80154640u))
             circuit_stats_add();
         if (pp_ld_s8(session + 8 /*Session76.mode*/) == 3)
             {
-                if (pp_ld_s16(0x8014A108u) == 1)
-                    best = pp_ld_u8(0x80154450u + 0 * 76u + 1 /*Ranking76.place*/);
+                if (LD(g_num_humans) == 1)
+                    best = LD(gShadowTextureId, 0, place);
                 else
-                    best = pp_ld_u8(0x80154450u + 0 * 76u + 1 /*Ranking76.place*/) < pp_ld_u8(0x80154450u + 1 * 76u + 1 /*Ranking76.place*/) ? (s32)pp_ld_u8(0x80154450u + 0 * 76u + 1 /*Ranking76.place*/) : (s32)pp_ld_u8(0x80154450u + 1 * 76u + 1 /*Ranking76.place*/);
+                    best = LD(gShadowTextureId, 0, place) < LD(gShadowTextureId, 1, place) ? (s32)LD(gShadowTextureId, 0, place) : (s32)LD(gShadowTextureId, 1, place);
                 for (i = 0; i < 6; i++)
                     {
-                        if (pp_ld_u8(0x80154450u + (u32)i * 76u + 1 /*Ranking76.place*/) == 0)
+                        if (LD(gShadowTextureId, i, place) == 0)
                             first = i;
                         else
-                            if (pp_ld_u8(0x80154450u + (u32)i * 76u + 1 /*Ranking76.place*/) == 1)
+                            if (LD(gShadowTextureId, i, place) == 1)
                                 second = i;
                     }
-                difference = pp_ld_u16(0x80154450u + (u32)first * 76u + 2 /*Ranking76.score*/) - pp_ld_u16(0x80154450u + (u32)second * 76u + 2 /*Ranking76.score*/);
+                difference = LD(gShadowTextureId, first, h2) - LD(gShadowTextureId, second, h2);
                 if ((best == 0 && pp_ld_u8(session + 7 /*Session76.level*/) < 5 && difference >= 20) || (best == 0 && pp_ld_u8(session + 7 /*Session76.level*/) < 4 && difference >= 6) || (best < 2 && pp_ld_u8(session + 7 /*Session76.level*/) < 3) || (best < 3 && pp_ld_u8(session + 7 /*Session76.level*/) < 2) || (best < 4 && pp_ld_u8(session + 7 /*Session76.level*/) <= 0))
                     pp_st_u8(session + 7 /*Session76.level*/, (u8)(pp_ld_u8(session + 7 /*Session76.level*/) + 1));
             }

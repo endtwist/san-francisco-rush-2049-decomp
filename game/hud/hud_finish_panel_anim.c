@@ -9,6 +9,7 @@
  * ROM: 0x80105EA8 (2508 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 #define NPLAYERS 0x80151AD0u
@@ -41,26 +42,26 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
     s32 finished = 0, team = 0;
     if (n > 0) {
         u32 end = PREC + (u32)n * 0x808u;
-        s32 local = pp_ld_s16(0x80152734u);
+        s32 local = LD(total_laps);
         u32 r = PREC;
         do {
             if (local == pp_ld_s8(r + 0x7E8))
                 team = 1;
             s32 idx = pp_ld_s16(r + 0x7C6);
             r += 0x808u;
-            if (pp_ld_s8(0x80152818u + (u32)idx * 952u + 0xEF) == 1)
+            if (LD(game_car, idx, place_locked) == 1)
                 finished++;
         } while (r < end);
     }
     text_depth_set(0.0f);
-    pp_st_u32(0x80118E20u, 1);
-    pp_st_u32(0x80118E24u, 1);
+    ST(g_justify, 1);
+    ST(justify_v, 1);
     rom_osRecvMesg(0x801461D0u, 0, 1);
     text_font_set(10);
     rom_osSendMesg(0x801461D0u, 0, 0);
 
     n = pp_ld_s16(NPLAYERS);
-    if (n >= 2 && finished == n && (pp_ld_s8(0x80142760u) == 0 || team != 0)) {
+    if (n >= 2 && finished == n && (LD(elimination_rule) == 0 || team != 0)) {
         if (pp_ld_u32(0x80154360u) == 0) {
             s32 v = text_line_height();
             s32 h = v / 2;
@@ -78,7 +79,7 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
                           pp_ai(lap + 1), pp_ai(PREC));
             else
                 pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(s7), pp_ai(strtab(0x31C)),
-                          pp_ai(pp_ld_u32(pp_ld_u32(0x8014A160u + (u32)me * 76u)) + 0x14), pp_ai(PREC));
+                          pp_ai(pp_ld_u32(LD(players, me, handle)) + 0x14), pp_ai(PREC));
         }
         text_draw_wrapped(0xA0, 0x6E, 0xA0, 0x6E, -1, 0, s7);
     }
@@ -89,9 +90,9 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
         u32 r = PREC;
         s32 i = 0;
         do {
-            if (pp_ld_s8(0x80142760u) != 0 && pp_ld_s16(0x80152734u) != pp_ld_s8(r + 0x7E8))
+            if (LD(elimination_rule) != 0 && LD(total_laps) != pp_ld_s8(r + 0x7E8))
                 goto next;
-            if (pp_ld_s8(0x80152907u + (u32)(s32)pp_ld_s16(r + 0x7C6) * 952u) != 1)
+            if (LD(game_car, pp_ld_s16(r + 0x7C6), place_locked) != 1)
                 goto next;
             {
                 u32 v0 = (u32)(n << 5) + (u32)i * 8u + 0x80115F28u;
@@ -109,7 +110,7 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
                     pp_st_u32(slot, box);
                     ui_box_text_pair_set(box, s0, s0 + 4);
                 }
-                s32 mode = pp_ld_s32(0x8014A110u);
+                s32 mode = LD(g_game_mode);
                 u32 name = pp_ld_u32(pp_ld_u32(s1 + 0x48)) + 0x14;
                 if (mode == 4) {
                     pp_call_v(0x800B4360u, "iiiii", "text_sprintf", 5, pp_ai(s7), pp_ai(0x80120DBCu), pp_ai(name),
@@ -119,7 +120,7 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
                         pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(s7), pp_ai(0x80120DC8u), pp_ai(name),
                                   pp_ai(strtab(0x358)));
                     } else {
-                        f32 t = pp_ld_f32(0x80152908u + pp_ld_u8(s1) * 952u);
+                        f32 t = LD(game_car, pp_ld_u8(s1), fintime);
                         u32 sec = w2_f2u(t);
                         u32 ms = w2_f2u(t * 1000.0f);
                         pp_call_v(0x800B4360u, "iiiiiii", "text_sprintf", 7, pp_ai(s7), pp_ai(0x80120DD0u), pp_ai(name),
@@ -127,22 +128,22 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
                     }
                 } else if (mode == 6) {
                     pp_call_v(0x800B4360u, "iiiii", "text_sprintf", 5, pp_ai(s7), pp_ai(0x80120DE4u), pp_ai(name),
-                              pp_ai((u32)(s32)pp_ld_s8(0x80152BBBu + (u32)i * 952u)), pp_ai(strtab(0x208)));
+                              pp_ai((u32)(s32)LD(game_car, i, pl_3a3)), pp_ai(strtab(0x208)));
                 } else {
                     u32 rr = pp_ld_u8(s1) * 952u;
                     s32 pos = pp_ld_s8(0x80152906u + rr);
-                    u32 ord = pp_ld_u32(pp_ld_u32(0x8017A4F0u) + pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x6E) * 4u +
+                    u32 ord = pp_ld_u32(LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x6E) * 4u +
                                         (u32)pos * 4u);
                     pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(fp + 0xC8), pp_ai(strtab(0x318)),
                               pp_ai((u32)(pos + 1)), pp_ai(ord));
                     u32 t1 = pp_ld_u8(s1);
-                    s32 tm = pp_ld_s8(0x8014AA38u + t1 * 0x808u);
-                    s32 local = pp_ld_s16(0x80152734u);
+                    s32 tm = LD(cars, t1, laps);
+                    s32 local = LD(total_laps);
                     if (local != tm) {
                         pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(fp + 0xA8), pp_ai(strtab(0x33C)),
                                   pp_ai((u32)tm), pp_ai((u32)local));
                     } else {
-                        f32 t = pp_ld_f32(0x80152908u + t1 * 952u);
+                        f32 t = LD(game_car, t1, fintime);
                         u32 sec = w2_f2u(t);
                         u32 ms = w2_f2u(t * 1000.0f);
                         pp_call_v(0x800B4360u, "iiiiii", "text_sprintf", 6, pp_ai(fp + 0xA8), pp_ai(0x80120DF0u),
@@ -160,8 +161,8 @@ next:
         } while (i < n);
     }
     text_depth_set(-1.0f);
-    pp_st_u32(0x80118E24u, 3);
-    pp_st_u32(0x80118E20u, 0);
+    ST(justify_v, 3);
+    ST(g_justify, 0);
     return 1;
 }
 

@@ -6,13 +6,14 @@
  * ROM: 0x80020518 (16 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_snd_set_mono(u8 value);
 
 void pp_snd_set_mono(u8 value)
 {
     {
-        pp_st_u8(0x8004F2F8u, value);
+        ST(g_synth.mono, value);
     }
 }
 

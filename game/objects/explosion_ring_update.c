@@ -13,6 +13,7 @@
  * ROM: 0x80090B68 (820 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_explosion_ring_update(u32 node, s16 update);
@@ -23,14 +24,14 @@ void pp_explosion_ring_update(u32 node, s16 update)
     PP_FRAME(_fp, 16);
     {
         s32 phase;
-        if (pp_ld_s32(0x801170FCu))
+        if (LD(walk_disable))
             return;
-        if (!pp_ld_s8(0x8014A250u + (u32)pp_ld_s16(node + 8 /*Node.index*/) * 2056u + 1600 /*Car.enabled*/))
+        if (!LD(cars, pp_ld_s16(node + 8 /*Node.index*/), enabled))
             {
-                if (pp_ld_s32(0x80154FD8u + (u32)pp_ld_s16(node + 8 /*Node.index*/) * 60u + 0 /*Effect.id*/ + 0 /*Id.handle*/) != -1)
+                if (LD(arr_80154FD8, pp_ld_s16(node + 8 /*Node.index*/), id) != -1)
                     {
                         scene_node_free((s16)pp_ld_s32(0x80154FD8u + (u32)pp_ld_s16(node + 8 /*Node.index*/) * 60u + 0 /*Effect.id*/ + 0 /*Id.handle*/), 0, 0);
-                        pp_st_s32(0x80154FD8u + (u32)pp_ld_s16(node + 8 /*Node.index*/) * 60u + 0 /*Effect.id*/ + 0 /*Id.handle*/, -1);
+                        ST(arr_80154FD8, pp_ld_s16(node + 8 /*Node.index*/), id, -1);
                     }
                 goto release;
             }
@@ -41,21 +42,21 @@ release:
                 return;
             }
         pp_st_f32(0x80154FD8u + (u32)pp_ld_s16(node + 8 /*Node.index*/) * 60u + 40 /*Effect.position*/ + 0 /*Vec3.x*/, pp_ld_f32(0x80152818u + (u32)pp_ld_s16(node + 8 /*Node.index*/) * 952u + 8 /*Player.position*/ + 0 /*Vec3.x*/));
-        pp_st_f32(0x80154FD8u + (u32)pp_ld_s16(node + 8 /*Node.index*/) * 60u + 40 /*Effect.position*/ + 4 /*Vec3.y*/, pp_ld_f32(0x80152818u + (u32)pp_ld_s16(node + 8 /*Node.index*/) * 952u + 8 /*Player.position*/ + 4 /*Vec3.y*/));
-        pp_st_f32(0x80154FD8u + (u32)pp_ld_s16(node + 8 /*Node.index*/) * 60u + 40 /*Effect.position*/ + 8 /*Vec3.z*/, pp_ld_f32(0x80152818u + (u32)pp_ld_s16(node + 8 /*Node.index*/) * 952u + 8 /*Player.position*/ + 8 /*Vec3.z*/));
-        ({ u32 _t1 = 0x80154FD8u + (u32)pp_ld_s16(node + 8 /*Node.index*/) * 60u + 56 /*Effect.delay*/; pp_st_f32(_t1, pp_ld_f32(_t1) - pp_ld_f32(0x8002EB94u)); });
-        if (pp_ld_f32(0x80154FD8u + (u32)pp_ld_s16(node + 8 /*Node.index*/) * 60u + 56 /*Effect.delay*/) <= 0.0f)
+        ST(arr_80154FD8, pp_ld_s16(node + 8 /*Node.index*/), position[1], LD(game_car, pp_ld_s16(node + 8 /*Node.index*/), pos[1]));
+        ST(arr_80154FD8, pp_ld_s16(node + 8 /*Node.index*/), position[2], LD(game_car, pp_ld_s16(node + 8 /*Node.index*/), pos[2]));
+        ({ u32 _t1 = 0x80154FD8u + (u32)pp_ld_s16(node + 8 /*Node.index*/) * 60u + 56 /*Effect.delay*/; pp_st_f32(_t1, pp_ld_f32(_t1) - LD(tick_dt)); });
+        if (LD(arr_80154FD8, pp_ld_s16(node + 8 /*Node.index*/), delay) <= 0.0f)
             {
                 ({ u32 _t2 = 0x80154FD8u + (u32)pp_ld_s16(node + 8 /*Node.index*/) * 60u + 4 /*Effect.matrix*/ + 0 * 12u + 0 * 4u; pp_st_f32(_t2, pp_ld_f32(_t2) + 1.5f); });
                 ({ u32 _t3 = 0x80154FD8u + (u32)pp_ld_s16(node + 8 /*Node.index*/) * 60u + 4 /*Effect.matrix*/ + 1 * 12u + 1 * 4u; pp_st_f32(_t3, pp_ld_f32(_t3) + 1.5f); });
                 ({ u32 _t4 = 0x80154FD8u + (u32)pp_ld_s16(node + 8 /*Node.index*/) * 60u + 4 /*Effect.matrix*/ + 2 * 12u + 2 * 4u; pp_st_f32(_t4, pp_ld_f32(_t4) + 1.5f); });
-                phase = pp_ld_u8(0x80154FD8u + (u32)pp_ld_s16(node + 8 /*Node.index*/) * 60u + 53 /*Effect.phase*/);
+                phase = LD(arr_80154FD8, pp_ld_s16(node + 8 /*Node.index*/), phase);
                 if (phase >= 16)
                     {
-                        if (pp_ld_s32(0x80154FD8u + (u32)pp_ld_s16(node + 8 /*Node.index*/) * 60u + 0 /*Effect.id*/ + 0 /*Id.handle*/) != -1)
+                        if (LD(arr_80154FD8, pp_ld_s16(node + 8 /*Node.index*/), id) != -1)
                             {
                                 scene_node_free((s16)pp_ld_s32(0x80154FD8u + (u32)pp_ld_s16(node + 8 /*Node.index*/) * 60u + 0 /*Effect.id*/ + 0 /*Id.handle*/), 0, 0);
-                                pp_st_s32(0x80154FD8u + (u32)pp_ld_s16(node + 8 /*Node.index*/) * 60u + 0 /*Effect.id*/ + 0 /*Id.handle*/, -1);
+                                ST(arr_80154FD8, pp_ld_s16(node + 8 /*Node.index*/), id, -1);
                             }
                         goto release;
                     }
@@ -64,16 +65,16 @@ release:
                         pp_st_u8(_fp + 12 + 0 /*Color.component*/ + 0 /*.red*/, 255);
                         pp_st_u8(_fp + 12 + 0 /*Color.component*/ + 1 /*.green*/, 255);
                         pp_st_u8(_fp + 12 + 0 /*Color.component*/ + 2 /*.blue*/, 255);
-                        pp_st_u8(_fp + 12 + 0 /*Color.component*/ + 3 /*.alpha*/, pp_ld_u8(0x80154FD8u + (u32)pp_ld_s16(node + 8 /*Node.index*/) * 60u + 52 /*Effect.alpha*/));
+                        pp_st_u8(_fp + 12 + 0 /*Color.component*/ + 3 /*.alpha*/, LD(arr_80154FD8, pp_ld_s16(node + 8 /*Node.index*/), alpha));
                         phase = pp_ld_s16(0x80154FD8u + (u32)pp_ld_s16(node + 8 /*Node.index*/) * 60u + 0 /*Effect.id*/ + 0 /*Id.part*/ + 2 /*.index*/);
-                        pp_st_u32(0x8012E700u + (u32)phase * 68u + 60 /*Resource.color*/, pp_ld_u32(_fp + 12 + 0 /*Color.word*/));
-                        if (pp_ld_u8(0x80154FD8u + (u32)pp_ld_s16(node + 8 /*Node.index*/) * 60u + 52 /*Effect.alpha*/) >= 25)
+                        ST(models, phase, v3C, pp_ld_u32(_fp + 12 + 0 /*Color.word*/));
+                        if (LD(arr_80154FD8, pp_ld_s16(node + 8 /*Node.index*/), alpha) >= 25)
                             {
                                 ({ u32 _t5 = 0x80154FD8u + (u32)pp_ld_s16(node + 8 /*Node.index*/) * 60u + 52 /*Effect.alpha*/; pp_st_u8(_t5, (u8)(pp_ld_u8(_t5) - 24)); });
                             }
                     }
                 ({ u32 _t6 = 0x80154FD8u + (u32)pp_ld_s16(node + 8 /*Node.index*/) * 60u + 53 /*Effect.phase*/; u8 _o = pp_ld_u8(_t6); u8 _n = (u8)(_o + 1); pp_st_u8(_t6, _n); _o; });
-                pp_st_f32(0x80154FD8u + (u32)pp_ld_s16(node + 8 /*Node.index*/) * 60u + 56 /*Effect.delay*/, 0.0333333f);
+                ST(arr_80154FD8, pp_ld_s16(node + 8 /*Node.index*/), delay, 0.0333333f);
             }
         return;
     }

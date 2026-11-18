@@ -8,6 +8,7 @@
  * ROM: 0x80016EE0 (120 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 u32 pp_dataGetKeymap(u16 key);
@@ -17,9 +18,9 @@ u32 pp_dataGetKeymap(u16 key)
     {
         pp_st_u16(0x80042684u, key);
         pp_st_u32(0x80042688u, sndBSearch(0x80042680u, 0x8003C618u, pp_ld_s32(0x8003C610u), 8, 0x80016E40u));
-        if (pp_ld_u32(0x80042688u) != 0)
+        if (LD(data_lookup.keymap_result) != 0)
             {
-                return pp_ld_u32(pp_ld_u32(0x80042688u) + 0 /*LookupEntry.value*/);
+                return pp_ld_u32(LD(data_lookup.keymap_result) + 0 /*LookupEntry.value*/);
             }
         return 0;
     }

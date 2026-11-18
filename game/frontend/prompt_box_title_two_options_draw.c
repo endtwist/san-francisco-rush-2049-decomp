@@ -7,6 +7,7 @@
  * ROM: 0x800DCDF4 (692 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_prompt_box_title_two_options_draw(s32 flag, s32 row, s32 col, u32 buf);
@@ -31,8 +32,8 @@ void pp_prompt_box_title_two_options_draw(s32 flag, s32 row, s32 col, u32 buf)
     r = 0x80153FD8u + (u32)(row * 88) + (u32)(col * 44);
     w = pp_ld_s16(r + 0x1C);
     h = pp_ld_s16(r + 0x1E) - 40;
-    pp_st_u32(0x80118E20u, 1);
-    pp_st_u32(0x80118E24u, 1);
+    ST(g_justify, 1);
+    ST(justify_v, 1);
     text_draw_wrapped((s32)(s16)(w / 2 + pp_ld_s16(r + 0x18)), (s32)(s16)(h / 2 + pp_ld_s16(r + 0x1A) + 20), w, (s32)(s16)h, -1, 0, buf);
     n = text_line_height();
     cx = pp_ld_s16(r + 0x1C) / 2 + pp_ld_s16(r + 0x18);
@@ -43,8 +44,8 @@ void pp_prompt_box_title_two_options_draw(s32 flag, s32 row, s32 col, u32 buf)
     slot_locked(flag ? 10 : 11);
     text_color_set(flag ? 0x16 : 1);
     text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 1 : 0)), pp_ld_u32(pp_ld_u32(UI + 0x10) + pp_ld_u16(pp_ld_u32(UI + 0xC) + 0x32) * 4u));
-    pp_st_u32(0x80118E24u, 3);
-    pp_st_u32(0x80118E20u, 0);
+    ST(justify_v, 3);
+    ST(g_justify, 0);
 }
 
 PPRet pp_thunk_prompt_box_title_two_options_draw(const PPArg *a)

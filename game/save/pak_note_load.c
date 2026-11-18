@@ -15,6 +15,7 @@
  * ROM: 0x800A2990 (852 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_pak_note_load(u32 node, s32 offset, s32 size);
@@ -45,9 +46,9 @@ void pp_pak_note_load(u32 node, s32 offset, s32 size)
         pp_st_u32(req + 72 * 1u, h);
         rom_memset(pp_ld_u32(h) + pp_ld_u32(req + 64 * 1u), 0, pp_ld_u16(file + 136 * 1u));
         rom_osInvalDCache(pp_ld_u32(pp_ld_u32(req + 72 * 1u)), pp_ld_s32(req + 64 * 1u));
-        if (pp_ld_s8(0x8011194Cu) == 0)
+        if (LD(siq_created) == 0)
             {
-                pp_st_s8(0x8011194Cu, 1);
+                ST(siq_created, 1);
                 rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
                 rom_osSendMesg(0x801497D0u, 0, 0);
             }
@@ -71,12 +72,12 @@ void pp_pak_note_load(u32 node, s32 offset, s32 size)
                         return;
                     }
                 rom_osSendMesg(0x801497D0u, 0, 0);
-                pp_st_s8(0x8011EAE8u, (s8)port);
-                pp_call_v(pp_ld_u32(0x80144008u), "iiiiiii", "indirect", 7, pp_ai((u32)(s32)port), pp_ai((u32)pp_ld_s32(ctl + 116 * 1u)), pp_ai(0), pp_ai(0), pp_ai(_fp + 8), pp_ai(_fp + 12), pp_ai(0x8008A6A4u));
-                pp_st_s8(0x8011EAE8u, -1);
-                if (pp_ld_s8(0x8011194Cu) == 0)
+                ST(st_pak.error_port, (s8)port);
+                pp_call_v(LD(st_pak.error_callback), "iiiiiii", "indirect", 7, pp_ai((u32)(s32)port), pp_ai((u32)pp_ld_s32(ctl + 116 * 1u)), pp_ai(0), pp_ai(0), pp_ai(_fp + 8), pp_ai(_fp + 12), pp_ai(0x8008A6A4u));
+                ST(st_pak.error_port, -1);
+                if (LD(siq_created) == 0)
                     {
-                        pp_st_s8(0x8011194Cu, 1);
+                        ST(siq_created, 1);
                         rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
                         rom_osSendMesg(0x801497D0u, 0, 0);
                     }

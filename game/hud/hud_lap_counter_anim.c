@@ -8,6 +8,7 @@
  * ROM: 0x80107EDC (632 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_hud_lap_counter_anim(s32 arg0);
@@ -19,14 +20,14 @@ s32 pp_hud_lap_counter_anim(s32 arg0)
         s32 x;
         s32 y;
         s32 slot;
-        if ((pp_ld_u32(0x801174B4u) & 8) || !(pp_ld_u32(0x801174B4u) & 4194304) || pp_ld_s32(0x8014A110u) == 1 || pp_ld_s32(0x8014A110u) == 5 || pp_ld_s8(0x8016137Cu) == 0)
+        if ((LD(g_gstate) & 8) || !(LD(g_gstate) & 4194304) || LD(g_game_mode) == 1 || LD(g_game_mode) == 5 || LD(hud_options.show_lap_place_counters) == 0)
             {
                 return 1;
             }
         text_depth_set(0.0f);
         pp_st_s32(0x80118E20u + 1 * 4u, 3);
         pp_st_s32(0x80118E20u + 0 * 4u, 1);
-        if (pp_ld_s16(0x80151AD0u) == 1)
+        if (LD(g_nplayers) == 1)
             {
                 rom_osRecvMesg(0x801461D0u, 0, 1);
                 slot = (s8)text_font_set(11);
@@ -38,22 +39,22 @@ s32 pp_hud_lap_counter_anim(s32 arg0)
                 slot = (s8)text_font_set(12);
                 rom_osSendMesg(0x801461D0u, 0, 0);
             }
-        for (i = 0; i < pp_ld_s16(0x80151AD0u); i++)
+        for (i = 0; i < LD(g_nplayers); i++)
             {
-                if (pp_ld_s16(0x80152734u) == pp_ld_s8(0x8014A250u + (u32)i * 2056u + 2024 /*.side*/))
+                if (LD(total_laps) == LD(cars, i, laps))
                     {
                         continue;
                     }
-                if (pp_ld_s8(0x80152818u + (u32)i * 952u + 239 /*.state*/) == 1)
+                if (LD(game_car, i, place_locked) == 1)
                     {
                         continue;
                     }
-                x = pp_ld_s32(0x80115DA8u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 32u + (u32)i * 8u + 0 /*.x*/);
-                y = pp_ld_s32(0x80115DA8u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 32u + (u32)i * 8u + 4 /*.y*/);
+                x = pp_ld_s32(0x80115DA8u + (u32)(LD(g_nplayers) - 1) * 32u + (u32)i * 8u + 0 /*.x*/);
+                y = pp_ld_s32(0x80115DA8u + (u32)(LD(g_nplayers) - 1) * 32u + (u32)i * 8u + 4 /*.y*/);
                 text_color_set(0);
-                pp_call_v(0x800BE9E8u, "iiiii", "music_tempo_adjust", 5, pp_ai((u32)(s16)(x + 1)), pp_ai((u32)(s16)(y + 1)), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E0u + 4 /*.song*/) + 824 /*.tempo*/)), pp_ai((u32)(pp_ld_s8(0x8014A250u + (u32)i * 2056u + 2024 /*.side*/) + 1)), pp_ai((u32)(s32)pp_ld_s16(0x80152734u)));
+                pp_call_v(0x800BE9E8u, "iiiii", "music_tempo_adjust", 5, pp_ai((u32)(s16)(x + 1)), pp_ai((u32)(s16)(y + 1)), pp_ai((u32)pp_ld_s32(LD(g_lang_strs) + 824 /*.tempo*/)), pp_ai((u32)(LD(cars, i, laps) + 1)), pp_ai((u32)(s32)LD(total_laps)));
                 text_color_set(1);
-                pp_call_v(0x800BE9E8u, "iiiii", "music_tempo_adjust", 5, pp_ai((u32)(s16)x), pp_ai((u32)(s16)y), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E0u + 4 /*.song*/) + 824 /*.tempo*/)), pp_ai((u32)(pp_ld_s8(0x8014A250u + (u32)i * 2056u + 2024 /*.side*/) + 1)), pp_ai((u32)(s32)pp_ld_s16(0x80152734u)));
+                pp_call_v(0x800BE9E8u, "iiiii", "music_tempo_adjust", 5, pp_ai((u32)(s16)x), pp_ai((u32)(s16)y), pp_ai((u32)pp_ld_s32(LD(g_lang_strs) + 824 /*.tempo*/)), pp_ai((u32)(LD(cars, i, laps) + 1)), pp_ai((u32)(s32)LD(total_laps)));
             }
         pp_st_s32(0x80118E20u + 1 * 4u, 3);
         pp_st_s32(0x80118E20u + 0 * 4u, 0);

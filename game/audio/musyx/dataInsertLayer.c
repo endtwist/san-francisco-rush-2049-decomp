@@ -12,6 +12,7 @@
  * ROM: 0x80015A0C (512 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_dataInsertLayer(u16 id, u32 payload, u16 parameter);
@@ -23,21 +24,21 @@ s32 pp_dataInsertLayer(u16 id, u32 payload, u16 parameter)
         s32 j;
         u32 entry;
         hwDisableIrq();
-        for (i = 0; i < pp_ld_s32(0x8003CE18u) && pp_ld_u16(0x8003CE20u + (u32)i * 12u + 4 /*ResourceEntry.id*/) < id; ++i)
+        for (i = 0; i < LD(data_registry.layer_count) && LD(arr_8003CE20, i, id) < id; ++i)
             {
             }
-        if (i < pp_ld_s32(0x8003CE18u))
+        if (i < LD(data_registry.layer_count))
             {
                 entry = 0x8003CE20u + (u32)i * 12u;
                 if (pp_ld_u16(entry + 4 /*ResourceEntry.id*/) != id)
                     {
-                        if (pp_ld_s32(0x8003CE18u) < 256)
+                        if (LD(data_registry.layer_count) < 256)
                             {
-                                for (j = pp_ld_s32(0x8003CE18u) - 1; j >= i; --j)
+                                for (j = LD(data_registry.layer_count) - 1; j >= i; --j)
                                     {
                                         pp_copy(0x8003CE20u + (u32)(j + 1) * 12u, 0x8003CE20u + (u32)j * 12u, 12u);
                                     }
-                                pp_st_s32(0x8003CE18u, pp_ld_s32(0x8003CE18u) + 1);
+                                ST(data_registry.layer_count, LD(data_registry.layer_count) + 1);
                             }
                         else
                             {
@@ -53,10 +54,10 @@ s32 pp_dataInsertLayer(u16 id, u32 payload, u16 parameter)
                     }
             }
         else
-            if (pp_ld_s32(0x8003CE18u) < 256)
+            if (LD(data_registry.layer_count) < 256)
                 {
                     entry = 0x8003CE20u + (u32)i * 12u;
-                    pp_st_s32(0x8003CE18u, pp_ld_s32(0x8003CE18u) + 1);
+                    ST(data_registry.layer_count, LD(data_registry.layer_count) + 1);
                 }
             else
                 {

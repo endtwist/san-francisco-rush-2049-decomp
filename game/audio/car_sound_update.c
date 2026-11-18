@@ -20,6 +20,7 @@
  * ROM: 0x800E05F0 (1328 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_layer_set(u32 state, f32 level, f32 style);
@@ -66,7 +67,7 @@ void pp_car_sound_update(u32 model)
         f32 weighted;
         f32 value;
         s32 i;
-        if (!pp_ld_s8(0x8010FFC0u))
+        if (!LD(g_sfx_enable))
             return;
         if (pp_ld_s8(0x8010FFCCu + (u32)original_slot * 1u))
             {
@@ -131,11 +132,11 @@ void pp_car_sound_update(u32 model)
             return;
         rom_rf_car_surface_layers(model);
         car_impact_feedback(model);
-        if (pp_ld_f32(0x8002EB90u) < pp_ld_f32(0x80110020u + (u32)original_slot * 4u))
+        if (LD(g_timer_sec) < pp_ld_f32(0x80110020u + (u32)original_slot * 4u))
             pp_st_f32(0x80110020u + (u32)original_slot * 4u, 0.0f);
-        if (!(pp_ld_s32(model + 2004 * 1u) & 16) && (pp_ld_s32(0x8014A118u + (u32)(original_slot * 76 + 4) * 1u) & pp_ld_s32(0x8014A118u + (u32)(original_slot * 76 + 56) * 1u)) && pp_ld_f32(0x8002EB90u) - pp_ld_f32(0x80110020u + (u32)original_slot * 4u) > 0.1f)
+        if (!(pp_ld_s32(model + 2004 * 1u) & 16) && (pp_ld_s32(0x8014A118u + (u32)(original_slot * 76 + 4) * 1u) & pp_ld_s32(0x8014A118u + (u32)(original_slot * 76 + 56) * 1u)) && LD(g_timer_sec) - pp_ld_f32(0x80110020u + (u32)original_slot * 4u) > 0.1f)
             {
-                pp_st_f32(0x80110020u + (u32)original_slot * 4u, pp_ld_f32(0x8002EB90u));
+                pp_st_f32(0x80110020u + (u32)original_slot * 4u, LD(g_timer_sec));
                 pp_st_s32(0x801407E0u + (u32)original_slot * 4u, snd_play(pp_ld_s8(0x801115CDu + (u32)(original_slot * 13 + pp_ld_u8(model + 8 * 1u)) * 1u) + 26, original_slot, 1, 4));
             }
         if (pp_ld_s16(model + 1628 * 1u) == 1)

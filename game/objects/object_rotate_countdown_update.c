@@ -9,6 +9,7 @@
  * ROM: 0x8010E828 (140 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_object_rotate_countdown_update(u32 arg0, s16 arg1);
@@ -26,7 +27,7 @@ void pp_object_rotate_countdown_update(u32 arg0, s16 arg1)
             {
                 effect_node_free(arg0, 1);
             }
-        if (pp_ld_s32(0x801170FCu) == 0)
+        if (LD(walk_disable) == 0)
             {
                 new_var = pp_ld_u32(arg0 + 12 * 1u);
                 temp_v0 = new_var;

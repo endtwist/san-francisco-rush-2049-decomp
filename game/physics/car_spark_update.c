@@ -18,6 +18,7 @@
  * ROM: 0x8008B69C (712 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static s32 pp_visual_show_set(s32 flag, u32 obj);
@@ -47,8 +48,8 @@ static
 s32 pp_rand(void)
 {
     {
-        pp_st_s32(0x8011735Cu, pp_ld_s32(0x8011735Cu) * 1103515245 + 12345);
-        return (pp_ld_s32(0x8011735Cu) >> 16) & 32767;
+        ST(g_seed, LD(g_seed) * 1103515245 + 12345);
+        return (LD(g_seed) >> 16) & 32767;
     }
 }
 
@@ -66,7 +67,7 @@ static
 u32 pp_model_mat(s16 idx)
 {
     {
-        return pp_ld_u32(0x8012E708u + (u32)idx * 68u + 0 /*.m*/);
+        return LD(models, idx, obj);
     }
 }
 
@@ -103,7 +104,7 @@ void pp_car_spark_update(u32 ipa_s1, s32 arg1, s32 ipa_s2, f32 ipa_f20, f32 ipa_
                             }
                         pp_st_s16(ipa_s1 + 4 /*.state*/, 0);
                         pp_scene_node_orient_place(pp_ld_s16(ipa_s1 + 6 /*.model*/), pp_ld_f32(car + 164 * 1u), pp_ld_f32(car + 168 * 1u), pp_ld_f32(car + 172 * 1u), ipa_f20, ipa_f22, ipa_f24);
-                        t = (s16)pp_f2i_s32(pp_ld_f32(0x8014A640u + (u32)pp_ld_s16(ipa_s1 + 8 /*.player*/) * 2056u + 0 /*.v*/));
+                        t = (s16)pp_f2i_s32(LD(cars, pp_ld_s16(ipa_s1 + 8 /*.player*/), magvel));
                         if (t < 100)
                             {
                                 m = pp_model_mat(pp_ld_s16(ipa_s1 + 6 /*.model*/));
@@ -114,7 +115,7 @@ void pp_car_spark_update(u32 ipa_s1, s32 arg1, s32 ipa_s2, f32 ipa_f20, f32 ipa_
                     if (arg1 != 0)
                         {
                             pp_scene_node_orient_place(pp_ld_s16(ipa_s1 + 6 /*.model*/), pp_ld_f32(car + 164 * 1u), pp_ld_f32(car + 168 * 1u), pp_ld_f32(car + 172 * 1u), ipa_f20, ipa_f22, ipa_f24);
-                            t = (s16)pp_f2i_s32(pp_ld_f32(0x8014A640u + (u32)pp_ld_s16(ipa_s1 + 8 /*.player*/) * 2056u + 0 /*.v*/));
+                            t = (s16)pp_f2i_s32(LD(cars, pp_ld_s16(ipa_s1 + 8 /*.player*/), magvel));
                             if (t < 100)
                                 {
                                     m = pp_model_mat(pp_ld_s16(ipa_s1 + 6 /*.model*/));

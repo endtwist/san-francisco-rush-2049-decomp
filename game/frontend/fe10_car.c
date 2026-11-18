@@ -9,6 +9,7 @@
  */
 #include "runtime/pp_rt.h"
 #include "rom_calls.h"
+#include "state.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -89,7 +90,7 @@ static void mode2_boxes(u32 fp)
         title_pos_calc(k, fp + 0xB8, 0x80150B70u + 0x98u * (u32)k, 0, fp + 0xB4);
         s32 s5 = pp_ld_s16(fp + 0xB4), s2 = pp_ld_s16(fp + 0xB6);
         font_size_set(0xC);
-        u32 v1 = pp_ld_u32(0x80152698u + 4u * (u32)k);
+        u32 v1 = LD(slot_table, k, slot);
         s32 s0, s1;
         if (v1 == 0) {
             if (pp_ld_u32(0x803AF980u) == 0) s0 = (s16)TEXTW(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x384));
@@ -193,7 +194,7 @@ static void player_input(u32 fp, s32 p)
         pp_st_u8(v0 + 6, 0xA0);
         s32 car = pp_ld_s8(CAR(p));
         pp_st_u8(v0 + 1, (u8)car);
-        if (pp_ld_s32(MODE) == 6 && pp_ld_s16(0x801164BEu) == 0) {
+        if (pp_ld_s32(MODE) == 6 && LD(g_cheats.battle_paint_shop_value) == 0) {
             u8 c = pp_ld_u8(0x80138664u + (u32)(s32)pp_ld_s8(0x8012E67Cu + (u32)p));
             pp_st_u8(v0 + 2, c);
             pp_st_u8(v0 + 3, c);
@@ -420,23 +421,23 @@ void fe_car_screen(void)
 {
     PP_FRAME_ROM(fp, 0x108);
     pp_st_u32(fp + 0x100, 1);
-    if (pp_ld_s8(0x80156994u) == 0) pp_st_u32(0x803BA010u, pp_ld_u32(0x8012E6F8u));
+    if (pp_ld_s8(0x80156994u) == 0) ST(sbase, LD(g_ghost.slot_table));
     else {
-        s32 v1 = pp_ld_s8(0x80152570u) != 0 ? 6 : 0;
-        pp_st_u32(0x803BA010u, (u32)((v1 + pp_ld_s8(0x8014978Cu)) * 12) + pp_ld_u32(0x8012E6F8u));
+        s32 v1 = LD(hhigh) != 0 ? 6 : 0;
+        ST(sbase, (u32)((v1 + LD(g_track_index)) * 12) + LD(g_ghost.slot_table));
     }
-    u32 st0 = pp_ld_u32(0x801174BCu);
+    u32 st0 = LD(g_gstate_latch);
     if (st0 != 1) {
-        if (pp_ld_u32(0x801174B4u) != st0) {
+        if (LD(g_gstate) != st0) {
             CV(0x803A0498u, "", "fe_car_ghosts", 0);
             set_next_game_state(0x40000);
             return;
         }
-        pp_st_u32(0x801174BCu, 1);
+        ST(g_gstate_latch, 1);
     }
     for (s32 k = 1; k < 4; k++) {
         u32 slot = 0x80152698u + 4u * (u32)k;
-        u32 s1 = pp_ld_u32(0x80152028u);
+        u32 s1 = LD(head_152028);
         while (s1 != 0) {
             u32 n = pp_ld_u32(s1);
             u32 v1 = pp_ld_u32(n + 4), s2 = pp_ld_u32(n);
@@ -445,7 +446,7 @@ void fe_car_screen(void)
             s1 = s2;
         }
         if (s1 == 0) {
-            u32 base = pp_ld_u32(0x803BA010u), cur = pp_ld_u32(slot);
+            u32 base = LD(sbase), cur = pp_ld_u32(slot);
             for (s32 j = 0; j < 3; j++)
                 if (base + 4u * (u32)j == cur) { s1 = cur; break; }
         }
@@ -463,7 +464,7 @@ void fe_car_screen(void)
             return;
         }
     }
-    if (pp_ld_s8(0x80157244u) != 0) {
+    if (LD(g_abort_flag) != 0) {
         leave();
         set_next_game_state(4);
         pp_st_u32(0x803BA030u, 0);
@@ -496,7 +497,7 @@ void fe_car_screen(void)
     leave();
     if (pp_ld_s32(MODE) == 3) circuit_session_rebuild();
     if (pp_ld_s32(MODE) == 2) {
-        for (u32 s0 = pp_ld_u32(0x80152028u); s0 != 0; s0 = pp_ld_u32(pp_ld_u32(s0)))
+        for (u32 s0 = LD(head_152028); s0 != 0; s0 = pp_ld_u32(pp_ld_u32(s0)))
             ghost_entry_images_release(s0);
         s32 n = pp_ld_s8(0x803BA00Cu);
         for (int pass = 0; pass < 2; pass++)

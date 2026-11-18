@@ -5,13 +5,14 @@
  * ROM: 0x80014C18 (40 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 u32 pp_hwGetPos(s32 index);
 
 u32 pp_hwGetPos(s32 index)
 {
     {
-        return pp_ld_u32(pp_ld_u32(0x80038294u) + (u32)index * 104u + 20 /*AudioState.position*/);
+        return pp_ld_u32(LD(g_hw.voice_slots) + (u32)index * 104u + 20 /*AudioState.position*/);
     }
 }
 

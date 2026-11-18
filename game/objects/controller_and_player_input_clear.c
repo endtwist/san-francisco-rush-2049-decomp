@@ -8,6 +8,7 @@
  * ROM: 0x800B6138 (112 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_controller_and_player_input_clear(void);
@@ -21,7 +22,7 @@ void pp_controller_and_player_input_clear(void)
         controller_input_state_clear();
         var_v0 = 0x8014A118u;
         var_v1 = 0;
-        if (pp_ld_s16(0x8014A108u) > 0)
+        if (LD(g_num_humans) > 0)
             {
                 do
                     {
@@ -33,7 +34,7 @@ void pp_controller_and_player_input_clear(void)
                         var_v1 = var_v1 + 1;
                         var_v0 += 76 * 1u;
                     }
-                while (var_v1 < pp_ld_s16(0x8014A108u));
+                while (var_v1 < LD(g_num_humans));
             }
     }
 }

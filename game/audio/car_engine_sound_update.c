@@ -19,6 +19,7 @@
  * ROM: 0x800E0050 (1440 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_eng_volume(s32 h, f32 value);
@@ -50,7 +51,7 @@ void pp_car_engine_sound_update(u32 m)
         u32 pos;
         u32 ref;
         slot = pp_ld_s16(m + 1990 /*.slot*/);
-        if (pp_ld_s8(0x8010FFC0u) == 0)
+        if (LD(g_sfx_enable) == 0)
             {
                 return;
             }
@@ -63,7 +64,7 @@ void pp_car_engine_sound_update(u32 m)
                 rpm = (f32)pp_ld_s16(m + 2000 /*.rpm*/);
             }
         load = pp_ld_f32(m + 1028 /*.f404*/);
-        if (!(pp_ld_u32(0x801174B4u) & 4194304) && pp_ld_s8(m + 1996 /*.unk7CC*/) != 2 && !(rpm < 8.9e2f))
+        if (!(LD(g_gstate) & 4194304) && pp_ld_s8(m + 1996 /*.unk7CC*/) != 2 && !(rpm < 8.9e2f))
             {
                 rpm = 8.9e2f;
             }
@@ -101,7 +102,7 @@ void pp_car_engine_sound_update(u32 m)
                 pitch = pitch * (0.85f + ((load + 2.0e2f) / 9.0e2f) * 0.15f);
                 if (pp_ld_s8(m + 1996 /*.unk7CC*/) == 2)
                     {
-                        pitch = pitch * (0.8f - 0.05f * (f32)(pp_ld_s32(0x8014A110u) == 2 ? 1 : (s32)pp_ld_s16(0x8014A108u)));
+                        pitch = pitch * (0.8f - 0.05f * (f32)(LD(g_game_mode) == 2 ? 1 : (s32)LD(g_num_humans)));
                         if (vol != pp_ld_f32(set + 4 /*.rec*/ + (u32)i * 20u + 4 /*.unk4*/ + 1 * 4u))
                             {
                                 pp_st_f32(set + 4 /*.rec*/ + (u32)i * 20u + 4 /*.unk4*/ + 1 * 4u, vol);
@@ -117,7 +118,7 @@ void pp_car_engine_sound_update(u32 m)
                     {
                         pitch = pitch * 0.75f;
                         pos = m + 556 /*.pos*/;
-                        if (pp_ld_u32(0x801174B4u) & 4194304)
+                        if (LD(g_gstate) & 4194304)
                             {
                                 if (pp_ld_s32(set + 4 /*.rec*/ + 3 * 20u + 0 /*.handle*/) != -1)
                                     {

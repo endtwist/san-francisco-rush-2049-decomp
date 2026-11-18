@@ -15,6 +15,7 @@
  * ROM: 0x800C813C (900 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_pak_note_scan(u32 a0, u32 a1);
@@ -42,17 +43,17 @@ void pp_pak_note_scan(u32 a0, u32 a1)
         u32 temp_v0_4;
         u32 var_s8;
         pak_poll(a0, a1);   /* ROM 0x800C816C: a0/a1 passed through untouched */
-        if (pp_ld_s8(0x8011742Cu) >= 2)
+        if (LD(pak_scan.wait_frames) >= 2)
             {
-                pp_st_s8(0x8011742Cu, (s8)(pp_ld_s8(0x8011742Cu) - 1));
+                ST(pak_scan.wait_frames, (s8)(LD(pak_scan.wait_frames) - 1));
                 return;
             }
-        var_v1 = pp_ld_s8(0x80117430u);
+        var_v1 = LD(pak_scan.port);
         sp9C = 0;
         sp54 = 0x80117434u;
         do
             {
-                if (pp_ld_s8(0x8011742Cu) != 0 || pp_ld_s8(sp54) != 0 || ((temp_s8 = (u32)(sp9C * 772) * 1u + 0x80144030u, pp_ld_s8(temp_s8 + 0 * 1u) != 0) && pp_ld_s8(temp_s8 + 1 * 1u) != 0 && pp_ld_s8(temp_s8 + 6 * 1u) == 0))
+                if (LD(pak_scan.wait_frames) != 0 || pp_ld_s8(sp54) != 0 || ((temp_s8 = (u32)(sp9C * 772) * 1u + 0x80144030u, pp_ld_s8(temp_s8 + 0 * 1u) != 0) && pp_ld_s8(temp_s8 + 1 * 1u) != 0 && pp_ld_s8(temp_s8 + 6 * 1u) == 0))
                     {
                         pp_st_s8(sp54, 1);
                         if (var_v1 != sp9C)
@@ -61,7 +62,7 @@ void pp_pak_note_scan(u32 a0, u32 a1)
                                 if (var_s2 != 0)
                                     {
                                         var_s8 = (u32)(sp9C * 772) * 1u + 0x80144030u;
-                                        pp_st_s8(0x80117430u, (s8)sp9C);
+                                        ST(pak_scan.port, (s8)sp9C);
 loop_11:
                                         if (pp_ld_s8(var_s8 + 1 * 1u) != 0)
                                             {
@@ -77,7 +78,7 @@ loop_11:
                                                             }
                                                         else
                                                             {
-                                                                var_s0 = pp_ld_u32(0x80152028u);
+                                                                var_s0 = LD(head_152028);
                                                                 if (var_s0 != 0)
                                                                     {
 loop_16:
@@ -129,7 +130,7 @@ block_19:
                                                                                         pp_st_f32(temp_s1 + 32 * 1u, pp_ld_f32(temp_s3 + 56 * 1u));
                                                                                         pak_note_image_free(var_s2);
                                                                                         pp_st_u32(temp_s1 + 40 * 1u, 0);
-                                                                                        var_a2 = pp_ld_u32(0x80152028u);
+                                                                                        var_a2 = LD(head_152028);
                                                                                         if (var_a2 != 0)
                                                                                             {
 loop_26:
@@ -165,8 +166,8 @@ loop_26:
                 sp9C = temp_t9;
             }
         while (temp_t9 != 4);
-        pp_st_s8(0x80117430u, var_v1);
-        pp_st_s8(0x8011742Cu, 0);
+        ST(pak_scan.port, var_v1);
+        ST(pak_scan.wait_frames, 0);
     }
 }
 

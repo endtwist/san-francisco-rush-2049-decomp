@@ -11,6 +11,7 @@
  * ROM: 0x800D6530 (352 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_snd_listeners_init(void);
@@ -21,9 +22,9 @@ void pp_snd_listeners_init(void)
         u32 record;
         if (!(pp_ld_s32(0x801174B4u) & 8))
             {
-                for (record = 0x8014A118u; record < 0x8014A118u + (u32)(s32)pp_ld_s16(0x8014A108u) * 76u; ({ u32 _o = record; record += 76u; _o; }))
+                for (record = 0x8014A118u; record < 0x8014A118u + (u32)(s32)LD(g_num_humans) * 76u; ({ u32 _o = record; record += 76u; _o; }))
                     {
-                        if (pp_ld_s32(0x8014A110u) != 2 || pp_ld_u8(record + 0 /*.fields*/ + 0 * 1u) == 0)
+                        if (LD(g_game_mode) != 2 || pp_ld_u8(record + 0 /*.fields*/ + 0 * 1u) == 0)
                             pp_st_s32(record + 68 /*.message*/, snd_listener_add(0x801141B0u, 0x801141B0u, 0x801141A4u, 0x80114198u));
                         else
                             pp_st_s32(record + 68 /*.message*/, -1);

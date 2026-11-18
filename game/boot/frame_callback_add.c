@@ -9,6 +9,7 @@
  * ROM: 0x800B73E4 (84 bytes)  frame_callbacks_init
  */
 #include "pp_rt.h"
+#include "state.h"
 
 static void pp_frame_callbacks_init(void);
 void pp_frame_callback_add(s32 arg0);
@@ -18,9 +19,9 @@ void pp_frame_callbacks_init(void)
 {
     {
         s32 i;
-        if (pp_ld_s8(0x801147C4u) == 0)
+        if (LD(frame_callbacks.initialized) == 0)
             {
-                pp_st_s8(0x801147C4u, 1);
+                ST(frame_callbacks.initialized, 1);
                 for (i = 0; i < 10; i++)
                     pp_st_s32(0x801551E8u + (u32)i * 4u, 0);
             }
@@ -32,7 +33,7 @@ void pp_frame_callback_add(s32 arg0)
 {
     {
         u32 p;
-        if (pp_ld_s8(0x801147C4u) == 0)
+        if (LD(frame_callbacks.initialized) == 0)
             {
                 pp_frame_callbacks_init();
             }

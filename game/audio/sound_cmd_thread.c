@@ -33,6 +33,7 @@
  * ROM: 0x800992AC (2180 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 #define CUR_SONG   0x80110240u
@@ -169,7 +170,7 @@ static void op_voice_start(u32 msg)
         s3 = pp_ld_u32(msg + 4);
     }
     pp_st_u32(s3 + 0x10, 2);
-    pp_st_f32(pp_ld_u32(msg + 4) + 0x20, pp_ld_f32(0x80152748u));
+    pp_st_f32(pp_ld_u32(msg + 4) + 0x20, LD(st_clock));
 }
 
 static void op_update_sound(u32 msg)
@@ -260,7 +261,7 @@ static void free_list(u32 s4)
 
 static void op_stop_all(void)
 {
-    for (u32 v0 = pp_ld_u32(0x80149868u); v0 != 0; v0 = pp_ld_u32(v0))
+    for (u32 v0 = LD(event_list.head); v0 != 0; v0 = pp_ld_u32(v0))
         pp_st_u8(v0 + 0xE, 1);
     voices_stop_all();
     free_list(pp_ld_u32(LISTBLK + 8));

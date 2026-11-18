@@ -7,16 +7,17 @@
  * ROM: 0x80014AF0 (76 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_hwBreak(s32 index);
 
 void pp_hwBreak(s32 index)
 {
     {
-        if (pp_ld_u8(pp_ld_u32(0x80038294u) + (u32)index * 104u + 0 /*AudioState.active*/))
+        if (pp_ld_u8(LD(g_hw.voice_slots) + (u32)index * 104u + 0 /*AudioState.active*/))
             {
-                pp_st_u8(pp_ld_u32(0x80038294u) + (u32)index * 104u + 0 /*AudioState.active*/, 0);
-                pp_st_u8(pp_ld_u32(0x80038294u) + (u32)index * 104u + 97 /*AudioState.release_pending*/, 1);
+                pp_st_u8(LD(g_hw.voice_slots) + (u32)index * 104u + 0 /*AudioState.active*/, 0);
+                pp_st_u8(LD(g_hw.voice_slots) + (u32)index * 104u + 97 /*AudioState.release_pending*/, 1);
             }
     }
 }

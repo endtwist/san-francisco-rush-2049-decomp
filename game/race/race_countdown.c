@@ -17,6 +17,7 @@
 #include "runtime/pp_rt.h"
 #include "race/race.h"
 #include "rom_calls.h"
+#include "state.h"
 
 /* 0x800FBF2C */
 void race_countdown(void)
@@ -29,9 +30,9 @@ void race_countdown(void)
 /* 0x800FBE60 */
 void race_go_reset(void)
 {
-    s32 n = pp_ld_s8(0x80152744u);
-    pp_st_f32(0x80152018u, 0.0f);
-    pp_st_s8(0x80152031u, 0);
+    s32 n = LD(g_num_cars);
+    ST(g_lead_time, 0.0f);
+    ST(g_lead_flag, 0);
     u32 rec = 0x80152818u, out = 0x80152218u;
     for (s32 i = 0; i < n; i++, rec += 0x3B8u, out += 12u) {
         f32 x = pp_ld_f32(rec + 8), y = pp_ld_f32(rec + 0xC), z = pp_ld_f32(rec + 0x10);
@@ -45,8 +46,8 @@ void race_go_reset(void)
 /* 0x800FBED8 */
 f32 race_time_limit(void)
 {
-    if (pp_ld_s32(0x8014A110u) == 2) {
-        s32 k = pp_ld_s8(0x8014978Cu);
+    if (LD(g_game_mode) == 2) {
+        s32 k = LD(g_track_index);
         if (k >= 0 && k < 6) return pp_ld_f32(0x80111754u + (u32)k * 4u);
     }
     return 600.0f;

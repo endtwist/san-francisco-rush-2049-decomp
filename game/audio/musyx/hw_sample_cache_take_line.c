@@ -10,6 +10,7 @@
  * ROM: 0x80012660 (208 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 u32 pp_hw_sample_cache_take_line(u32 tag);
 
@@ -25,32 +26,32 @@ u32 pp_hw_sample_cache_take_line(u32 tag)
                     {
                         pp_st_u32(pp_ld_u32(0x8003835Cu) + 4 /*AudioCacheNode.previous*/, 0);
                     }
-                if (pp_ld_u32(0x80038358u) == 0)
+                if (LD(head_038358) == 0)
                     {
-                        pp_st_u32(node + 0 /*AudioCacheNode.next*/, pp_ld_u32(0x80038354u));
+                        pp_st_u32(node + 0 /*AudioCacheNode.next*/, LD(g_tail));
                         if (pp_ld_u32(node + 0 /*AudioCacheNode.next*/) != 0)
                             {
-                                pp_st_u32(pp_ld_u32(0x80038354u) + 4 /*AudioCacheNode.previous*/, node);
+                                pp_st_u32(LD(g_tail) + 4 /*AudioCacheNode.previous*/, node);
                             }
-                        pp_st_u32(0x80038354u, node);
-                        pp_st_u32(0x80038358u, node);
+                        ST(g_tail, node);
+                        ST(head_038358, node);
                     }
                 else
                     {
                         pp_st_u32(node + 0 /*AudioCacheNode.next*/, 0);
-                        pp_st_u32(node + 4 /*AudioCacheNode.previous*/, pp_ld_u32(0x80038358u));
-                        pp_st_u32(pp_ld_u32(0x80038358u) + 0 /*AudioCacheNode.next*/, node);
-                        pp_st_u32(0x80038358u, node);
+                        pp_st_u32(node + 4 /*AudioCacheNode.previous*/, LD(head_038358));
+                        pp_st_u32(LD(head_038358) + 0 /*AudioCacheNode.next*/, node);
+                        ST(head_038358, node);
                     }
                 return node;
             }
-        node = pp_ld_u32(0x80038354u);
+        node = LD(g_tail);
         pp_st_u32(pp_ld_u32(node + 0 /*AudioCacheNode.next*/) + 4 /*AudioCacheNode.previous*/, 0);
-        pp_st_u32(0x80038354u, pp_ld_u32(node + 0 /*AudioCacheNode.next*/));
-        pp_st_u32(pp_ld_u32(0x80038358u) + 0 /*AudioCacheNode.next*/, node);
-        pp_st_u32(node + 4 /*AudioCacheNode.previous*/, pp_ld_u32(0x80038358u));
+        ST(g_tail, pp_ld_u32(node + 0 /*AudioCacheNode.next*/));
+        pp_st_u32(LD(head_038358) + 0 /*AudioCacheNode.next*/, node);
+        pp_st_u32(node + 4 /*AudioCacheNode.previous*/, LD(head_038358));
         pp_st_u32(node + 0 /*AudioCacheNode.next*/, 0);
-        pp_st_u32(0x80038358u, node);
+        ST(head_038358, node);
         return node;
     }
 }

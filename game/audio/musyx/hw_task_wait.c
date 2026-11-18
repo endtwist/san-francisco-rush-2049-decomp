@@ -7,6 +7,7 @@
  * ROM: 0x800118C0 (80 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_hw_task_wait(void);
@@ -14,11 +15,11 @@ void pp_hw_task_wait(void);
 void pp_hw_task_wait(void)
 {
     {
-        if (pp_ld_u8(0x800382CDu) != 0)
+        if (LD(g_hw.task_pending) != 0)
             {
-                pp_call_v(pp_ld_u32(0x80038004u), "", "indirect", 0);
+                pp_call_v(LD(arr_80037FA8, 7, size), "", "indirect", 0);
                 osYieldThread();
-                pp_st_u8(0x800382CDu, 0);
+                ST(g_hw.task_pending, 0);
             }
     }
 }

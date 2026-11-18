@@ -9,13 +9,14 @@
  * ROM: 0x800D8078 (220 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 s32 pp_ctrl_map_entry_valid(s8 car);
 
 s32 pp_ctrl_map_entry_valid(s8 car)
 {
     {
-        u32 row = 0x8013C068u + pp_ld_u8(0x8014A118u + (u32)car * 76u + 1 /*.row*/) * 10u;
+        u32 row = 0x8013C068u + LD(players, car, port) * 10u;
         s16 idx = pp_ld_s16(0x8014A0F8u + (u32)car * 2u);
         return pp_ld_s8(row + (u32)idx * 1u) != 23 && pp_ld_s8(0x80114060u + (u32)pp_ld_s8(row + (u32)idx * 1u) * 1u) == 1 && (idx != 2 || pp_ld_s8(row + 2 * 1u) == 25 || pp_ld_s8(row + 2 * 1u) == 19) && (idx < 3 || (pp_ld_s8(row + (u32)idx * 1u) != 19 && pp_ld_s8(row + (u32)idx * 1u) != 25));
     }

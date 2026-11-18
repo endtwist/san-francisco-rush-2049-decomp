@@ -13,6 +13,7 @@
  * ROM: 0x800FEA00 (608 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_car_sfx_play_at(s32 sound, s32 slot, u32 position, u8 mode);
@@ -27,7 +28,7 @@ s32 pp_car_sfx_play_at(s32 sound, s32 slot, u32 position, u8 mode)
         f32 side_squared;
         f32 forward_squared;
         s32 direction;
-        if (pp_ld_s8(0x8010FFC0u) == 0)
+        if (LD(g_sfx_enable) == 0)
             {
                 return -1;
             }

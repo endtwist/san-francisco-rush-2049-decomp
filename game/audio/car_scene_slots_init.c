@@ -24,6 +24,7 @@
  * ROM: 0x800B0A88 (448 bytes)  car_trail_slot_init
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_car_anim_slot_init(s16 slot, s16 idx);
@@ -36,7 +37,7 @@ static void pp_car_anim_slot_init(s16 slot, s16 idx)
         u32 h;
         s32 k;
         s32 hd;
-        if (pp_ld_s32(0x8014A110u) == 2 || pp_ld_s32(0x8014A110u) == 6 || (h = 0x8014A250u + (u32)slot * 2056u, pp_ld_s16(h + 1994 /*HudRec.s7CA*/) != 0))
+        if (LD(g_game_mode) == 2 || LD(g_game_mode) == 6 || (h = 0x8014A250u + (u32)slot * 2056u, pp_ld_s16(h + 1994 /*HudRec.s7CA*/) != 0))
             {
                 pp_st_u32(0x80152818u + (u32)slot * 952u + 704 * 1u + (u32)idx * 24u + 20 /*SndSlot.cb*/, 0);
                 return;
@@ -59,7 +60,7 @@ static void pp_car_trail_slot_init(s16 slot, s16 idx)
         u32 h;
         s32 k;
         s32 b8;
-        if (pp_ld_s32(0x8014A110u) == 2 || pp_ld_s32(0x8014A110u) == 6 || (h = 0x8014A250u + (u32)slot * 2056u, pp_ld_s16(h + 1994 /*HudRec.s7CA*/) != 0))
+        if (LD(g_game_mode) == 2 || LD(g_game_mode) == 6 || (h = 0x8014A250u + (u32)slot * 2056u, pp_ld_s16(h + 1994 /*HudRec.s7CA*/) != 0))
             {
                 pp_st_u32(0x80152818u + (u32)slot * 952u + 656 * 1u + (u32)idx * 24u + 20 /*SndSlot.cb*/, 0);
                 return;
@@ -96,12 +97,12 @@ void pp_car_scene_slots_init(s16 slot)
                 pp_car_anim_slot_init(slot, 0);
                 pp_car_anim_slot_init(slot, 1);
             }
-        if (pp_ld_s32(0x8014A110u) == 6)
+        if (LD(g_game_mode) == 6)
             {
                 (s32)pp_call_i(0x8038C910u, "i", "func_8038c910", 1, pp_ai((u32)slot));
             }
         dst = pp_ld_u32(0x8013FEF4u + (u32)slot * 24 * 1u);
-        if (pp_ld_s8(0x8014978Cu) == 3 || pp_ld_s8(0x8014978Cu) == 5)
+        if (LD(g_track_index) == 3 || LD(g_track_index) == 5)
             {
                 pp_st_u16(dst + 320 * 1u + 0 * 2u, pp_ld_u16(0x8011B58Cu + 0 * 2u));
                 pp_st_u16(dst + 320 * 1u + 1 * 2u, pp_ld_u16(0x8011B58Cu + 1 * 2u));

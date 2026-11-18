@@ -7,6 +7,7 @@
  * ROM: 0x800A5560 (28 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_fill_color_set(u16 color);
 
@@ -14,7 +15,7 @@ void pp_fill_color_set(u16 color);
 void pp_fill_color_set(u16 color)
 {
     {
-        pp_st_u32(0x80124FC8u, (u32)((color << 16) | color));
+        ST(g_gfx.fill_color_word, (u32)((color << 16) | color));
     }
 }
 

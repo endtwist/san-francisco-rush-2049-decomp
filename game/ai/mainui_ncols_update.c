@@ -11,6 +11,7 @@
  * ROM: 0x800D9058 (328 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_mainui_ncols_update(void);
@@ -23,11 +24,11 @@ void pp_mainui_ncols_update(void)
         s32 count;
         s32 index;
         s32 enabled;
-        height = pp_ld_s32(0x80113E8Cu + (u32)(pp_ld_s16(0x80151AD0u) * 24) * 4u);
+        height = pp_ld_s32(0x80113E8Cu + (u32)(LD(g_nplayers) * 24) * 4u);
         rom_osRecvMesg(0x801461D0u, 0, 1);
         text_font_set(11);
         rom_osSendMesg(0x801461D0u, 0, 0);
-        pp_st_s16(0x8014A10Au, (s16)pp_div_s32((s32)((u32)height - 24u), 16));
+        ST(g_ncols, (s16)pp_div_s32((s32)((u32)height - 24u), 16));
         count = 2;
         for (index = 0; index < 12; index++)
             {
@@ -41,9 +42,9 @@ void pp_mainui_ncols_update(void)
                         count++;
                     }
             }
-        if (count < pp_ld_s16(0x8014A10Au) || (pp_ld_u32(0x801174B4u) & 2080636926u))
+        if (count < LD(g_ncols) || (LD(g_gstate) & 2080636926u))
             {
-                pp_st_s16(0x8014A10Au, (s16)count);
+                ST(g_ncols, (s16)count);
             }
     }
 }

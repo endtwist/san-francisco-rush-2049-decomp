@@ -9,6 +9,7 @@
  * ROM: 0x800C997C (356 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_process_inputs(void);
@@ -22,7 +23,7 @@ void pp_process_inputs(void)
         for (player = 0; player < 4; player++)
             {
                 record = 0x8014A118u + (u32)player * 76u;
-                if (pp_ld_u8(record + 1 /*Player76.selector*/) == 5 || player >= pp_ld_s16(0x8014A108u))
+                if (pp_ld_u8(record + 1 /*Player76.selector*/) == 5 || player >= LD(g_num_humans))
                     {
                         pp_st_u32(record + 8 /*Player76.current*/, 0);
                         pp_st_u32(record + 4 /*Player76.previous*/, 0);
@@ -32,9 +33,9 @@ void pp_process_inputs(void)
                     }
                 else
                     {
-                        pp_st_u32(record + 8 /*Player76.current*/, pp_ld_u32(0x80156978u + pp_ld_u8(record + 1 /*Player76.selector*/) * 4u));
-                        pp_st_u32(record + 4 /*Player76.previous*/, pp_ld_u32(0x80156998u + pp_ld_u8(record + 1 /*Player76.selector*/) * 4u));
-                        pp_st_u32(record + 12 /*Player76.pressed*/, pp_ld_u32(0x80143A00u + pp_ld_u8(record + 1 /*Player76.selector*/) * 4u));
+                        pp_st_u32(record + 8 /*Player76.current*/, LD(p1_cur, pp_ld_u8(record + 1 /*Player76.selector*/), buttons));
+                        pp_st_u32(record + 4 /*Player76.previous*/, LD(edge, pp_ld_u8(record + 1 /*Player76.selector*/), buttons));
+                        pp_st_u32(record + 12 /*Player76.pressed*/, LD(repeat, pp_ld_u8(record + 1 /*Player76.selector*/), buttons));
                         pp_st_f32(record + 16 /*Player76.horizontal*/, pp_ld_f32(0x80156958u + pp_ld_u8(record + 1 /*Player76.selector*/) * 8u + 0 /*Axes8.horizontal*/));
                         pp_st_f32(record + 20 /*Player76.vertical*/, pp_ld_f32(0x80156958u + pp_ld_u8(record + 1 /*Player76.selector*/) * 8u + 4 /*Axes8.vertical*/));
                     }

@@ -13,6 +13,7 @@
  * ROM: 0x800BA46C (432 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 s32 pp_gate_node_cross_find(s16 who, s16 route);
 
@@ -26,11 +27,11 @@ s32 pp_gate_node_cross_find(s16 who, s16 route)
         s16 first;
         u32 r;
         first = 1;
-        if (route >= pp_ld_u8(0x801407F0u + 8 /*.count*/))
+        if (route >= LD(road_graph.branch_count))
             {
                 return -1;
             }
-        r = pp_ld_u32(0x801407F0u + 12 /*.routes*/) + (u32)route * 16u * 1u;
+        r = LD(road_graph.branches) + (u32)route * 16u * 1u;
         if (pp_ld_u8(r + 0 /*.type*/) == 2)
             {
                 if (who == 0)
@@ -40,12 +41,12 @@ s32 pp_gate_node_cross_find(s16 who, s16 route)
                 return -1;
             }
         pp_st_f32(_fp + 8 + 0 * 4u, pp_ld_f32(0x80151CE8u + (u32)who * 80u + 24 /*.dx*/));
-        pp_st_f32(_fp + 8 + 1 * 4u, pp_ld_f32(0x80151CE8u + (u32)who * 80u + 32 /*.dz*/));
+        pp_st_f32(_fp + 8 + 1 * 4u, LD(checkpoints, who, normal[2]));
         for (i = 0; i < pp_ld_u16(r + 10 /*.num*/); i++)
             {
                 pp_st_f32(_fp + 0 + 0 * 4u, (f32)(s32)pp_ld_s16(pp_ld_u32(r + 12 /*.pts*/) + (u32)i * 6u + 0 /*.x*/) - pp_ld_f32(0x80151CE8u + (u32)who * 80u + 12 /*.x*/));
-                pp_st_f32(_fp + 0 + 1 * 4u, (f32)(s32)pp_ld_s16(pp_ld_u32(r + 12 /*.pts*/) + (u32)i * 6u + 4 /*.z*/) - pp_ld_f32(0x80151CE8u + (u32)who * 80u + 20 /*.z*/));
-                if (pp_ld_f32(_fp + 0 + 0 * 4u) * pp_ld_f32(_fp + 0 + 0 * 4u) + pp_ld_f32(_fp + 0 + 1 * 4u) * pp_ld_f32(_fp + 0 + 1 * 4u) <= (f32)pp_ld_s32(0x80151CE8u + (u32)who * 80u + 36 /*.range*/))
+                pp_st_f32(_fp + 0 + 1 * 4u, (f32)(s32)pp_ld_s16(pp_ld_u32(r + 12 /*.pts*/) + (u32)i * 6u + 4 /*.z*/) - LD(checkpoints, who, pos[2]));
+                if (pp_ld_f32(_fp + 0 + 0 * 4u) * pp_ld_f32(_fp + 0 + 0 * 4u) + pp_ld_f32(_fp + 0 + 1 * 4u) * pp_ld_f32(_fp + 0 + 1 * 4u) <= (f32)LD(checkpoints, who, radius2))
                     {
                         if (pp_ld_f32(_fp + 0 + 0 * 4u) * pp_ld_f32(_fp + 8 + 0 * 4u) + pp_ld_f32(_fp + 0 + 1 * 4u) * pp_ld_f32(_fp + 8 + 1 * 4u) < 0.0f)
                             {

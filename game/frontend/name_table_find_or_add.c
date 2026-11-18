@@ -6,6 +6,7 @@
  * ROM: 0x800F1D04 (888 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s16 pp_name_table_find_or_add(u32 name);
@@ -35,7 +36,7 @@ s16 pp_name_table_find_or_add(u32 name)
             }
         for (i = 0; i < 20; i++)
             {
-                if (pp_ld_u8(0x80151968u + (u32)i * 13u + 0 * 1u) == 0)
+                if (LD(names, i, chars) == 0)
                     {
                         rom_strcpy(0x80151968u + (u32)i * 13u, name);
                         pp_st_u16(0x80151A78u + (u32)i * 2u, 0);

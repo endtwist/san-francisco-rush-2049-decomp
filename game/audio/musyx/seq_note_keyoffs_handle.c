@@ -11,6 +11,7 @@
  * ROM: 0x80018184 (200 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_seq_note_keyoffs_handle(void);
@@ -21,13 +22,13 @@ s32 pp_seq_note_keyoffs_handle(void)
         u32 node;
         u32 next;
         s32 sum;
-        if (pp_ld_u32(pp_ld_u32(0x8004BE80u) + 3960 /*Context.headF78*/) == 0)
+        if (pp_ld_u32(LD(st_seq.current_context) + 3960 /*Context.headF78*/) == 0)
             return 0;
-        node = pp_ld_u32(pp_ld_u32(0x8004BE80u) + 3960 /*Context.headF78*/);
+        node = pp_ld_u32(LD(st_seq.current_context) + 3960 /*Context.headF78*/);
         while (node != 0)
             {
                 next = pp_ld_u32(node + 0 /*TimedNode.next*/);
-                sum = (s32)((u32)pp_ld_s32(node + 20 /*TimedNode.whole*/) + (u32)pp_ld_s32(pp_ld_u32(0x8004BE80u) + 288 /*Context.half120*/));
+                sum = (s32)((u32)pp_ld_s32(node + 20 /*TimedNode.whole*/) + (u32)pp_ld_s32(LD(st_seq.current_context) + 288 /*Context.half120*/));
                 if (sum >= pp_ld_s32(node + 12 /*TimedNode.deadline*/))
                     {
                         synthSendKeyOff(pp_ld_u32(node + 8 /*TimedNode.identifier*/));
@@ -35,10 +36,10 @@ s32 pp_seq_note_keyoffs_handle(void)
                     }
                 else
                     {
-                        sum = (s32)(pp_ld_u32(node + 16 /*TimedNode.fraction*/) + pp_ld_u32(pp_ld_u32(0x8004BE80u) + 280 /*Context.fraction118*/));
+                        sum = (s32)(pp_ld_u32(node + 16 /*TimedNode.fraction*/) + pp_ld_u32(LD(st_seq.current_context) + 280 /*Context.fraction118*/));
                         pp_st_u32(node + 16 /*TimedNode.fraction*/, (u32)sum & 65535);
                         sum = sum >> 16;
-                        pp_st_s32(node + 20 /*TimedNode.whole*/, (s32)((u32)pp_ld_s32(node + 20 /*TimedNode.whole*/) + (u32)sum + (u32)pp_ld_s32(pp_ld_u32(0x8004BE80u) + 284 /*Context.whole11C*/)));
+                        pp_st_s32(node + 20 /*TimedNode.whole*/, (s32)((u32)pp_ld_s32(node + 20 /*TimedNode.whole*/) + (u32)sum + (u32)pp_ld_s32(LD(st_seq.current_context) + 284 /*Context.whole11C*/)));
                     }
                 node = next;
             }

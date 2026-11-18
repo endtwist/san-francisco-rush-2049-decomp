@@ -14,6 +14,7 @@
 #include "race/race.h"
 #include <math.h>
 #include "rom_calls.h"
+#include "state.h"
 
 #define G_NCARS     0x80152744u   /* s8 active car count (rebuilt here) */
 #define G_NSLOTS    0x801543CAu   /* s16 */
@@ -144,8 +145,8 @@ void race_init(void)
         pp_st_s8(G_CARS + 9, 0);
         pp_st_s8(G_CARS + 10, 1);
     }
-    pp_st_s8(0x80152015u, 0);
-    pp_st_s16(0x80153E84u, pp_ld_s16(0x8015274Cu));
+    ST(g_final_lap, 0);
+    pp_st_s16(0x80153E84u, LD(ai_count));
     if (pp_ld_s16(0x80153FD2u) >= 2) pp_st_s16(0x80153E84u, (s16)(pp_ld_s16(0x80153E84u) + 7));
     pp_st_s16(0x80153F08u, pp_ld_s16(0x80153E84u));
     pp_st_s16(0x80153F24u, -1);

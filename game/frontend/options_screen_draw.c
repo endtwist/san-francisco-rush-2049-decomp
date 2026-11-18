@@ -7,6 +7,7 @@
  * ROM: 0x8010AEAC (1652 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_options_screen_draw(u32 state);
@@ -20,7 +21,7 @@ s32 pp_options_screen_draw(u32 state)
         s16 visible;
         u32 label;
         (void)state;
-        if (pp_ld_s32(0x80116D0Cu) == 1)
+        if (LD(options_menu.list_mode) == 1)
             {
                 options_hud_list_draw();
                 return 1;
@@ -30,14 +31,14 @@ s32 pp_options_screen_draw(u32 state)
         text_font_set(13);
         rom_osSendMesg(0x801461D0u, 0, 0);
         text_color_set(1);
-        if ((pp_ld_u32(0x801174B4u) & 8126464) && pp_ld_s8(0x80116DA8u))
+        if ((LD(g_gstate) & 8126464) && LD(options_menu.controller_removed))
             {
-                pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(_fp + 0), pp_ai(0x80121018u), pp_ai((u32)(pp_ld_s32(0x8015698Cu) + 1)), pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E0u + 4 /*MenuAssets.labels*/) + 233 * 4u)));
+                pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(_fp + 0), pp_ai(0x80121018u), pp_ai((u32)(pp_ld_s32(0x8015698Cu) + 1)), pp_ai(pp_ld_u32(LD(g_lang_strs) + 233 * 4u)));
                 text_draw((s16)(160 - ((u32)text_width(_fp + 0, (s16)-1) >> 1)), 10, _fp + 0);
             }
         else
             {
-                label = pp_ld_u32(pp_ld_u32(0x8017A4E0u + 4 /*MenuAssets.labels*/) + 50 * 4u);
+                label = pp_ld_u32(LD(g_lang_strs) + 50 * 4u);
                 text_draw((s16)(160 - ((u32)text_width(label, (s16)-1) >> 1)), 10, label);
             }
         y = text_line_height() * 2 + 10;
@@ -47,7 +48,7 @@ s32 pp_options_screen_draw(u32 state)
         visible = 0;
         for (index = 0; index < 14; index++)
             {
-                if (!pp_ld_s32(0x80116D14u + (u32)index * 4u) || index < pp_ld_s16(0x80149DA2u) || visible >= pp_ld_s16(0x80149B84u))
+                if (!pp_ld_s32(0x80116D14u + (u32)index * 4u) || index < LD(options_menu.scroll) || visible >= LD(options_menu.visible_rows))
                     {
                         continue;
                     }

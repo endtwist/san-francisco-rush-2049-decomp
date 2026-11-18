@@ -8,6 +8,7 @@
  * ROM: 0x801073D8 (580 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_hud_elapsed_bg_anim(u32 pad);
@@ -19,7 +20,7 @@ s32 pp_hud_elapsed_bg_anim(u32 pad)
         s32 width56;
         s32 width58;
         s8 old;
-        disabled = (pp_ld_u32(pad + 44 /*.packed*/) == 1 && pp_ld_s16(0x80151AD0u) >= 2) || (pp_ld_u32(pad + 44 /*.packed*/) == 2 && pp_ld_s16(0x80151AD0u) < 2);
+        disabled = (pp_ld_u32(pad + 44 /*.packed*/) == 1 && LD(g_nplayers) >= 2) || (pp_ld_u32(pad + 44 /*.packed*/) == 2 && LD(g_nplayers) < 2);
         if (disabled != pp_ld_s8(pad + 26 /*.disabled*/))
             {
                 pp_st_s8(pad + 26 /*.disabled*/, (s8)disabled);
@@ -30,7 +31,7 @@ s32 pp_hud_elapsed_bg_anim(u32 pad)
                 pp_st_s32(pad + 40 /*.active*/, 0);
                 return 1;
             }
-        disabled = (pp_ld_u32(0x801174B4u) & 8) != 0 || (pp_ld_u32(0x801174B4u) & 4194304) == 0 || pp_ld_s8(0x8015723Cu) == 0;
+        disabled = (LD(g_gstate) & 8) != 0 || (LD(g_gstate) & 4194304) == 0 || LD(clock_on) == 0;
         if (disabled != pp_ld_s8(pad + 26 /*.disabled*/))
             {
                 pp_st_s8(pad + 26 /*.disabled*/, (s8)disabled);
@@ -38,7 +39,7 @@ s32 pp_hud_elapsed_bg_anim(u32 pad)
             }
         if (pp_ld_s8(pad + 26 /*.disabled*/))
             return 1;
-        if (pp_ld_s16(0x80151AD0u) == 1)
+        if (LD(g_nplayers) == 1)
             {
                 rom_osRecvMesg(0x801461D0u, 0, 1);
                 text_font_set(1);
@@ -54,8 +55,8 @@ s32 pp_hud_elapsed_bg_anim(u32 pad)
         old = (s8)text_spacing_set(0);
         width58 = font_char_width(58) + 1;
         text_spacing_set(old);
-        pp_st_s16(pad + 14 /*.x*/, (s16)(pp_ld_s32(0x80115C88u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 8u + 0 /*Position8.x*/) - pp_div_s32(width56 * 7 + width58 * 2, 2)));
-        pp_st_s16(pad + 16 /*.y*/, (s16)(pp_ld_s32(0x80115C88u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 8u + 4 /*Position8.y*/) - 1));
+        pp_st_s16(pad + 14 /*.x*/, (s16)(pp_ld_s32(0x80115C88u + (u32)(LD(g_nplayers) - 1) * 8u + 0 /*Position8.x*/) - pp_div_s32(width56 * 7 + width58 * 2, 2)));
+        pp_st_s16(pad + 16 /*.y*/, (s16)(pp_ld_s32(0x80115C88u + (u32)(LD(g_nplayers) - 1) * 8u + 4 /*Position8.y*/) - 1));
         pp_st_u16(pad + 18 /*.half18*/, 100);
         pp_st_u8(pad + 24 /*.status*/, pp_ld_u8(0x80116187u));
         UpdateBlit(pad);

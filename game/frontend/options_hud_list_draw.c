@@ -6,6 +6,7 @@
  * ROM: 0x8010A8D0 (1500 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_options_hud_list_draw(void);
@@ -30,7 +31,7 @@ void pp_options_hud_list_draw(void)
         text_font_set(13);
         rom_osSendMesg(0x801461D0u, 0, 0);
         text_color_set(1);
-        label = pp_ld_u32(pp_ld_u32(0x8017A4E0u + 4 /*MenuAssets.labels*/) + 50 * 4u);
+        label = pp_ld_u32(LD(g_lang_strs) + 50 * 4u);
         text_draw((s16)((u32)x - ((u32)text_width(label, (s16)-1) >> 1)), (s16)y, label);
         rom_osRecvMesg(0x801461D0u, 0, 1);
         text_font_set(11);

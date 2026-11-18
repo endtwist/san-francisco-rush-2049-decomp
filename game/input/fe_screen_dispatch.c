@@ -10,6 +10,7 @@
  * ROM: 0x800FD238 (484 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_fe_screen_dispatch(void);
@@ -39,7 +40,7 @@ void pp_fe_screen_dispatch(void)
                     else
                         if (pp_ld_s32(0x801174B4u) & 16)
                             {
-                                pp_st_s8(0x80140A04u, 0);
+                                ST(mirror_b, 0);
                                 res_models_mirror_apply(res_slot_find(54, (s8)-1));
                                 (s32)pp_call_i(0x80390418u, "", "fe_menu_screen", 0);
                             }

@@ -9,6 +9,7 @@
  * ROM: 0x800D2C10 (196 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 s16 pp_path_nearest_point(u32 pos, s16 set);
 
@@ -31,7 +32,7 @@ s16 pp_path_nearest_point(u32 pos, s16 set)
         i = 0;
         if (pp_ld_u16(0x8012E5E8u + (u32)set * 8u + 0 /*.n*/) > 0)
             {
-                p = pp_ld_u32(0x8012E5E8u + (u32)set * 8u + 4 /*.pts*/);
+                p = LD(routes, set, points);
 loop:
                 dx = (f32)(pp_ld_s16(p + 0 /*.x*/) - pp_ld_s16(pos + 0 /*.x*/));
                 dy = (f32)(pp_ld_s16(p + 2 /*.y*/) - pp_ld_s16(pos + 2 /*.y*/));

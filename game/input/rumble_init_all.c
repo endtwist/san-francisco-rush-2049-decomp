@@ -9,6 +9,7 @@
  * ROM: 0x800A13E8 (276 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_pak_queue_init(void);
@@ -20,9 +21,9 @@ static
 void pp_pak_queue_init(void)
 {
     {
-        if (!pp_ld_s8(0x8011194Cu))
+        if (!LD(siq_created))
             {
-                pp_st_s8(0x8011194Cu, 1);
+                ST(siq_created, 1);
                 rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
                 rom_osSendMesg(0x801497D0u, 0, 0);
             }
@@ -59,7 +60,7 @@ void pp_rumble_init_all(void)
     {
         s32 i;
         u32 p;
-        pp_st_s8(0x8011EAE4u, 0);
+        ST(g_rumble.enabled, 0);
         pp_pak_lock();
         for (i = 0; i < 4; i++)
             {

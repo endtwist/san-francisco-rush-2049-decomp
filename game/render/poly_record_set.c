@@ -14,6 +14,7 @@
  * ROM: 0x8008C074 (1232 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_poly_record_set(u32 record, s32 count, u32 positions, u16 parameter, u32 color, u16 flags, s32 indexed);
 
@@ -36,7 +37,7 @@ void pp_poly_record_set(u32 record, s32 count, u32 positions, u16 parameter, u32
             }
         if (pp_ld_u16(record + 2 /*Record88.flags*/) & 1024)
             {
-                texture = pp_ld_u32(0x80151AE8u + (u32)(pp_ld_u16(record + 4 /*Record88.parameter*/) >> 10) * 8u + 0 /*TextureList8.entries*/) + (u32)(pp_ld_u16(record + 4 /*Record88.parameter*/) & 1023) * 36u;
+                texture = LD(arr_80151AE8, pp_ld_u16(record + 4 /*Record88.parameter*/) >> 10, first) + (u32)(pp_ld_u16(record + 4 /*Record88.parameter*/) & 1023) * 36u;
             }
         else
             texture = 0;
@@ -45,7 +46,7 @@ void pp_poly_record_set(u32 record, s32 count, u32 positions, u16 parameter, u32
                 if (texture)
                     {
                         corner = i;
-                        if (pp_ld_s8(0x80140A04u) && (pp_ld_u16(record + 2 /*Record88.flags*/) & 128))
+                        if (LD(mirror_b) && (pp_ld_u16(record + 2 /*Record88.flags*/) & 128))
                             corner = i + 4;
                         switch (corner)
                             {

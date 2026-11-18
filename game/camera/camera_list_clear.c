@@ -7,6 +7,7 @@
  * ROM: 0x800BB7F4 (64 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_camera_list_clear(void);
 
@@ -19,7 +20,7 @@ void pp_camera_list_clear(void)
             {
                 pp_st_s32(0x8013C300u + (u32)i * 4u, 0);
             }
-        pp_st_s32(0x8013F1DCu, 0);
+        ST(camera_list.count, 0);
     }
 }
 

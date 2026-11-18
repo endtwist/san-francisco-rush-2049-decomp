@@ -7,6 +7,7 @@
  * ROM: 0x800EC190 (224 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_attract_slots_setup(s8 owner);
 
@@ -16,7 +17,7 @@ void pp_attract_slots_setup(s8 owner)
         s16 i;
         s16 n;
         s16 v;
-        pp_st_s8(0x8014978Cu, owner);
+        ST(g_track_index, owner);
         pp_st_s16(0x801543CAu, 6);
         for (i = 0, n = 0; i < 6; i++)
             {
@@ -29,7 +30,7 @@ void pp_attract_slots_setup(s8 owner)
                     {
                         pp_st_s8(0x80153E88u + (u32)i * 8u + 7 /*Slot.index*/, 0);
                         pp_st_s8(0x80153E88u + (u32)i * 8u + 5 /*Slot.ordinal*/, (s8)n++);
-                        pp_st_s8(0x80153E88u + (u32)i * 8u + 0 /*Slot.owner*/, pp_ld_s8(0x8014978Cu));
+                        ST(slots, i, owner, LD(g_track_index));
                         pp_st_u8(0x80153E88u + (u32)i * 8u + 6 /*Slot.flags*/, 176);
                     }
             }
@@ -39,7 +40,7 @@ void pp_attract_slots_setup(s8 owner)
                 v = 0;
             }
         pp_st_s8(0x8014A118u, (s8)v);
-        pp_st_s8(0x80150C04u, (s8)v);
+        ST(views, 0, player, (s8)v);
         pp_st_s8(0x80150F14u, 2);
         pp_st_s16(0x801163F4u, v);
     }

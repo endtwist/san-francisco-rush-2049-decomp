@@ -9,6 +9,7 @@
  * ROM: 0x8010FBE0 (128 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_audio_task_submit(u32 task);
@@ -16,7 +17,7 @@ void pp_audio_task_submit(u32 task);
 void pp_audio_task_submit(u32 task)
 {
     {
-        pp_st_u32(0x80155238u + 0 /*OSScTask_s.next*/, 0);
+        ST(gc_aud_sctask, 0);
         pp_st_u32(0x80155288u, 0x80152750u);
         pp_st_u32(0x8015528Cu, 0);
         pp_st_u32(0x80155240u, 2);

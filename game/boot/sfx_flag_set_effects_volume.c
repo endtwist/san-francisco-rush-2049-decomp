@@ -12,6 +12,7 @@
  * ROM: 0x800C9210  snd_master_volume_queue
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
@@ -62,11 +63,11 @@ void pp_sfx_flag_set_effects_volume(s32 flag)
 {
     {
         f32 blend;
-        pp_st_s8(0x8010FFC0u, (s8)flag);
+        ST(g_sfx_enable, (s8)flag);
         if (flag)
             blend = 0.0f;
         else
-            blend = (f32)pp_ld_s8(0x80146115u) / 1.0e1f;
+            blend = (f32)LD(g_options.sfx_volume) / 1.0e1f;
         pp_snd_master_volume_queue(blend, pp_ld_f32(0x801247ECu), 0, 1);
     }
 }

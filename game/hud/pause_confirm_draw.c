@@ -8,6 +8,7 @@
  * ROM: 0x8010B9C8 (700 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void w2_lock_setup(s32 v)
@@ -31,7 +32,7 @@ s32 pp_pause_confirm_draw(u32 blt)
 {
     PP_FRAME(_fp, 0x98);
     (void)_fp;
-    s32 hv = pp_ld_s32(0x801170FCu) < 7;
+    s32 hv = LD(walk_disable) < 7;
     s32 hide = pp_ld_s8(blt + 0x1A);
     if (hv != hide) {
         pp_st_u8(blt + 0x1A, (u8)hv);
@@ -41,20 +42,20 @@ s32 pp_pause_confirm_draw(u32 blt)
     if (hide != 0) return 1;
     text_depth_set(0.0f);
     w2_lock_setup(0xD);
-    s32 x = pp_ld_s16(0x80117280u);
-    s32 y = w2_lineh() * 2 + pp_ld_s16(0x80117282u);
+    s32 x = LD(pause_panel.anchor_x);
+    s32 y = w2_lineh() * 2 + LD(pause_panel.anchor_y);
     w2_lock_setup(0xA);
     w2_colour(1);
-    w2_centred(x, y, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x360));
+    w2_centred(x, y, pp_ld_u32(LD(g_lang_strs) + 0x360));
     y += w2_lineh();
-    s32 w = (s32)w2_width(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x360));
-    u32 tab = pp_ld_u32(0x8017A4F0u) + (u32)pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x30) * 4;
-    x = pp_ld_s16(0x80117280u) - w / 4;
+    s32 w = (s32)w2_width(pp_ld_u32(LD(g_lang_strs) + 0x360));
+    u32 tab = LD(menu_assets.strings) + (u32)pp_ld_u16(LD(menu_assets.header) + 0x30) * 4;
+    x = LD(pause_panel.anchor_x) - w / 4;
     u32 s = pp_ld_u32(tab);
     w2_colour(pp_ld_s8(0x80117354u) ? 0x16 : 1);
     w2_centred(x, y, s);
-    x = pp_ld_s16(0x80117280u) + w / 4;
-    s = pp_ld_u32(pp_ld_u32(0x8017A4F0u) + (u32)pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x30) * 4 + 4);
+    x = LD(pause_panel.anchor_x) + w / 4;
+    s = pp_ld_u32(LD(menu_assets.strings) + (u32)pp_ld_u16(LD(menu_assets.header) + 0x30) * 4 + 4);
     w2_colour(pp_ld_s8(0x80117354u) ? 1 : 0x16);
     w2_centred(x, y, s);
     text_depth_set(-1.0f);

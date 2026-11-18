@@ -10,6 +10,7 @@
  * ROM: none (C helper)  heap_or_default, heap_free_bytes_sum
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static u32 pp_heap_or_default(u32 heap);
@@ -23,7 +24,7 @@ static u32 pp_heap_or_default(u32 heap)
             {
                 return heap;
             }
-        return pp_ld_u32(0x801527C8u);
+        return LD(g_heap.default_heap);
     }
 }
 

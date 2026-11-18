@@ -6,6 +6,7 @@
  * ROM: 0x800180A0 (228 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_seq_track_time_advance(void);
 
@@ -16,12 +17,12 @@ void pp_seq_track_time_advance(void)
         s32 sum;
         for (i = 0; i < 64; i++)
             {
-                if (pp_ld_u32(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 12 /*Track.active0C*/) || pp_ld_u32(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 16 /*Track.active10*/) || pp_ld_u32(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 20 /*Track.active14*/))
+                if (pp_ld_u32(LD(st_seq.current_context) + 1384 /*Context.tracks*/ + (u32)i * 40u + 12 /*Track.active0C*/) || pp_ld_u32(LD(st_seq.current_context) + 1384 /*Context.tracks*/ + (u32)i * 40u + 16 /*Track.active10*/) || pp_ld_u32(LD(st_seq.current_context) + 1384 /*Context.tracks*/ + (u32)i * 40u + 20 /*Track.active14*/))
                     {
-                        sum = (s32)(pp_ld_u32(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 0 /*Track.fraction*/) + pp_ld_u32(pp_ld_u32(0x8004BE80u) + 280 /*Context.fraction118*/));
-                        pp_st_u32(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 0 /*Track.fraction*/, (u32)sum & 65535);
+                        sum = (s32)(pp_ld_u32(LD(st_seq.current_context) + 1384 /*Context.tracks*/ + (u32)i * 40u + 0 /*Track.fraction*/) + pp_ld_u32(LD(st_seq.current_context) + 280 /*Context.fraction118*/));
+                        pp_st_u32(LD(st_seq.current_context) + 1384 /*Context.tracks*/ + (u32)i * 40u + 0 /*Track.fraction*/, (u32)sum & 65535);
                         sum = sum >> 16;
-                        pp_st_s32(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 4 /*Track.whole*/, (s32)((u32)pp_ld_s32(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 4 /*Track.whole*/) + (u32)sum + (u32)pp_ld_s32(pp_ld_u32(0x8004BE80u) + 284 /*Context.whole11C*/)));
+                        pp_st_s32(LD(st_seq.current_context) + 1384 /*Context.tracks*/ + (u32)i * 40u + 4 /*Track.whole*/, (s32)((u32)pp_ld_s32(LD(st_seq.current_context) + 1384 /*Context.tracks*/ + (u32)i * 40u + 4 /*Track.whole*/) + (u32)sum + (u32)pp_ld_s32(LD(st_seq.current_context) + 284 /*Context.whole11C*/)));
                     }
             }
     }

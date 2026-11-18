@@ -10,6 +10,7 @@
  * ROM: 0x800D63EC (324 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 u32 pp_snd_listener_add(u32 a, u32 b, u32 c, u32 d);
@@ -19,10 +20,10 @@ u32 pp_snd_listener_add(u32 a, u32 b, u32 c, u32 d)
     {
         u32 packet;
         u32 result;
-        if (!pp_ld_u32(0x8011025Cu))
+        if (!LD(snd_buffers.listener))
             return (u32)-1;
         rom_osRecvMesg(0x80142728u, 0, 1);
-        packet = pp_ld_u32(0x80146170u + 8 /*List.head*/);
+        packet = LD(snd_listener_free_list.head);
         list_remove(0x80146170u, packet + 0 /*Packet.link*/);
         pp_st_u8(packet + 8 /*Packet.type*/, 0);
         result = packet;

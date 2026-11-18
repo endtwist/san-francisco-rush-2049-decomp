@@ -8,6 +8,7 @@
  * ROM: 0x8001EE34 (104 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_voiceInitPrioSort(void);
 
@@ -15,15 +16,15 @@ void pp_voiceInitPrioSort(void)
 {
     {
         u32 i;
-        for (i = 0; i < pp_ld_u8(0x8004FA18u); i++)
+        for (i = 0; i < LD(snd_engine.voice_count); i++)
             {
-                pp_st_u16(0x800504C8u + i * 4u + 2 /*ChannelLink_8001EE9C.active*/, 0);
+                ST(arr_800504C8, i, active, 0);
             }
         for (i = 0; i < 256; i++)
             {
-                pp_st_u8(0x80050548u + i * 1u, 255);
+                ST(voice_channel_head, i, voice_index, 255);
             }
-        pp_st_u16(0x80050A48u, 65535);
+        ST(voice_group_list.head, 65535);
     }
 }
 

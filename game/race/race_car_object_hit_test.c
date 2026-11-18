@@ -17,6 +17,7 @@
  * ROM: 0x800BEAA0 (908 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_race_car_object_hit_test(s16 _a_player);
@@ -45,7 +46,7 @@ void pp_race_car_object_hit_test(s16 _a_player)
             {
                 return;
             }
-        if (pp_ld_s32(0x8014A110u) == 6)
+        if (LD(g_game_mode) == 6)
             {
                 for (node = pp_ld_u32(0x80151AA8u + 16 /*Pool.active*/); node != 0; node = next)
                     {
@@ -70,13 +71,13 @@ void pp_race_car_object_hit_test(s16 _a_player)
         idx = 0;
         for (; ; )
             {
-                tree = pp_ld_u32(0x80149770u) + (u32)idx * 28u;
+                tree = LD(g_level.object_tree) + (u32)idx * 28u;
                 if (pp_ld_f32(tree + 4 /*Tree.minx*/) <= pp_ld_f32(_fp + 28 + 0 * 4u) && pp_ld_f32(_fp + 28 + 0 * 4u) < pp_ld_f32(tree + 8 /*Tree.maxx*/) && pp_ld_f32(tree + 12 /*Tree.minz*/) <= pp_ld_f32(_fp + 28 + 2 * 4u) && pp_ld_f32(_fp + 28 + 2 * 4u) < pp_ld_f32(tree + 16 /*Tree.maxz*/))
                     {
                         if (pp_ld_u8(tree + 3 /*Tree.flags*/) & 1)
                             {
-                                z = pp_ld_f32(pp_ld_u32(0x80149770u) + pp_ld_u16(tree + 24 /*Tree.child2*/) * 28u + 16 /*Tree.maxz*/);
-                                x = pp_ld_f32(pp_ld_u32(0x80149770u) + pp_ld_u16(tree + 24 /*Tree.child2*/) * 28u + 8 /*Tree.maxx*/);
+                                z = pp_ld_f32(LD(g_level.object_tree) + pp_ld_u16(tree + 24 /*Tree.child2*/) * 28u + 16 /*Tree.maxz*/);
+                                x = pp_ld_f32(LD(g_level.object_tree) + pp_ld_u16(tree + 24 /*Tree.child2*/) * 28u + 8 /*Tree.maxx*/);
                                 if (z <= pp_ld_f32(_fp + 28 + 2 * 4u))
                                     {
                                         if (pp_ld_f32(_fp + 28 + 0 * 4u) < x)
@@ -112,7 +113,7 @@ void pp_race_car_object_hit_test(s16 _a_player)
             }
         for (i = 0; i < pp_ld_u16(tree + 20 /*Tree.count*/); i++)
             {
-                obj = pp_ld_u32(pp_ld_u32(0x801497C0u) + (u32)(pp_ld_u16(tree + 22 /*Tree.first*/) + i) * 4u);
+                obj = pp_ld_u32(LD(g_level.placement_keys) + (u32)(pp_ld_u16(tree + 22 /*Tree.first*/) + i) * 4u);
                 if (obj != 0 && (pp_ld_u8(obj + 4 /*Object.flags*/) & 2) && (pp_ld_u8(obj + 4 /*Object.flags*/) & 8))
                     {
                         type = 0x80117530u + (u32)pp_ld_s16(obj + 16 /*Object.type*/) * 48u;

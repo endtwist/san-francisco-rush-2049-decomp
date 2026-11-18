@@ -7,6 +7,7 @@
  * ROM: 0x800EF288 (808 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void w2_lock(s32 arg)
@@ -35,25 +36,25 @@ s32 pp_AnimateShifter(s32 arg0)
     PP_FRAME(_fp, 8);
     (void)arg0;
     text_depth_set(0.0f);
-    s32 n = pp_ld_s16(0x80151AD0u);
+    s32 n = LD(g_nplayers);
     w2_lock(n == 1 ? 0xA : n == 2 ? 0xB : 0xC);
-    s32 np = pp_ld_s16(0x80151AD0u);
+    s32 np = LD(g_nplayers);
     u32 pl = 0x8014A250u;
     for (s32 i = 0; i < np; i++, pl += 0x808) {
         s32 gear = pp_ld_s8(pl + 0x730);
-        if (pp_ld_s8(0x80161394u) == 0) continue;
+        if (LD(g_hud.shifter_on) == 0) continue;
         if (pp_ld_s8(pl + 0xA) != 0) continue;
         if (pp_ld_s8(0x80152907u + (u32)(pp_ld_s16(pl + 0x7C6) * 952)) == 1) continue;
         u32 r = 0x80115BE8u + (u32)(np * 32) + (u32)(i * 8);
         s32 x = (s16)(pp_ld_s32(r - 0x20) - 4);
         s32 y = pp_ld_s16(r - 0x1A);
         w2_colour(0);
-        s32 w = w2_width(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x330));
-        w2_text(x + 1 - w, y + 1, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x330));
+        s32 w = w2_width(pp_ld_u32(LD(g_lang_strs) + 0x330));
+        w2_text(x + 1 - w, y + 1, pp_ld_u32(LD(g_lang_strs) + 0x330));
         w2_colour(1);
-        w = w2_width(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x330));
-        w2_text(x - w, y, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x330));
-        r = 0x80115BE8u + (u32)(pp_ld_s16(0x80151AD0u) * 32) + (u32)(i * 8);
+        w = w2_width(pp_ld_u32(LD(g_lang_strs) + 0x330));
+        w2_text(x - w, y, pp_ld_u32(LD(g_lang_strs) + 0x330));
+        r = 0x80115BE8u + (u32)(LD(g_nplayers) * 32) + (u32)(i * 8);
         x = (s16)(pp_ld_s32(r - 0x20) + 4);
         y = pp_ld_s16(r - 0x1A);
         pp_st_u8(_fp + 0, (u8)(gear == -1 ? 'R' : gear == 0 ? 'N' : gear + 0x30));
@@ -62,7 +63,7 @@ s32 pp_AnimateShifter(s32 arg0)
         w2_text(x + 1, y + 1, _fp);
         w2_colour(14);
         w2_text(x, y, _fp);
-        np = pp_ld_s16(0x80151AD0u);
+        np = LD(g_nplayers);
     }
     text_depth_set(-1.0f);
     return 1;

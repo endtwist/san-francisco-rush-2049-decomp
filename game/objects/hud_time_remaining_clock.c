@@ -14,6 +14,7 @@
  * ROM: 0x800EEDB0 (1240 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 #define NPLAYERS 0x80151AD0u
@@ -22,14 +23,14 @@ s32 pp_hud_time_remaining_clock(s32 arg0)
 {
     PP_FRAME(fp, 0xD8);
     (void)arg0;
-    if ((s32)(pp_ld_u32(0x801174B4u) << 9) >= 0)
+    if ((s32)(LD(g_gstate) << 9) >= 0)
         return 1;
-    if (pp_ld_s8(0x8015B24Cu) == 0)
+    if (LD(hud_options.clock_enabled) == 0)
         return 1;
-    s32 mode = pp_ld_s32(0x8014A110u);
+    s32 mode = LD(g_game_mode);
     if (mode == 6 && pp_ld_u32(0x80140B08u) == 0)
         return 1;
-    if (mode == 4 && pp_ld_s32(0x801407BCu) == 1)
+    if (mode == 4 && LD(stunt_rules.win_type) == 1)
         return 1;
     if (mode == 0 || mode == 1 || mode == 3)
         return 1;
@@ -53,15 +54,15 @@ s32 pp_hud_time_remaining_clock(s32 arg0)
     u32 v = (u32)(pp_ld_s16(NPLAYERS) << 3) + 0x80115C68u;
     s32 x = pp_ld_s32(v - 8), y = pp_ld_s32(v - 4);
     text_depth_set(0.0f);
-    pp_st_u32(0x80118E24u, 3);
-    pp_st_u32(0x80118E20u, 1);
-    if (pp_ld_s32(0x8014A110u) == 4) {
+    ST(justify_v, 3);
+    ST(g_justify, 1);
+    if (LD(g_game_mode) == 4) {
         s32 n = pp_ld_s16(NPLAYERS);
         if (n >= 2) {
             u32 a = (u32)(n << 3) + 0x801160A8u;
             x = pp_ld_s32(a - 8);
             y = pp_ld_s32(a - 4);
-            pp_st_u32(0x80118E24u, 1);
+            ST(justify_v, 1);
         }
     }
     u32 buf = fp + 0xCC;
@@ -97,8 +98,8 @@ s32 pp_hud_time_remaining_clock(s32 arg0)
         else
             x += wd;
     }
-    pp_st_u32(0x80118E24u, 3);
-    pp_st_u32(0x80118E20u, 0);
+    ST(justify_v, 3);
+    ST(g_justify, 0);
     text_depth_set(-1.0f);
     return 1;
 }

@@ -8,6 +8,7 @@
  * ROM: 0x800E92C8 (788 bytes)  update_rear_camera
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_update_rear_camera(u32 car, f32 ab, f32 AB, u32 camoff);
@@ -96,15 +97,15 @@ void pp_update_rear_camera(u32 car, f32 ab, f32 AB, u32 camoff)
                 pp_st_f32(_fp + 12 + 2 * 4u, pp_ld_f32(_fp + 24 + 2 * 4u));
             }
         if (pp_ld_s8(car + 861 /*Cr.mode*/) == 8)
-            pp_st_f32(0x80152720u + (u32)pl * 4u, 0.0f);
+            ST(rear_view_blend, pl, blend, 0.0f);
         else
             if (pp_ld_s8(car + 861 /*Cr.mode*/) == 4)
-                pp_st_f32(0x80152720u + (u32)pl * 4u, 1.0f - magvel / 1.0e2f);
+                ST(rear_view_blend, pl, blend, 1.0f - magvel / 1.0e2f);
             else
                 if (magvel < 1.0e2f)
-                    pp_st_f32(0x80152720u + (u32)pl * 4u, 1.0f - magvel * 0.01f);
+                    ST(rear_view_blend, pl, blend, 1.0f - magvel * 0.01f);
                 else
-                    pp_st_f32(0x80152720u + (u32)pl * 4u, 0.0f);
+                    ST(rear_view_blend, pl, blend, 0.0f);
         pp_st_f32(camoff + 0 * 4u, pp_ld_f32(_fp + 12 + 0 * 4u));
         pp_st_f32(camoff + 1 * 4u, pp_ld_f32(_fp + 12 + 1 * 4u));
         pp_st_f32(camoff + 2 * 4u, pp_ld_f32(_fp + 12 + 2 * 4u));
@@ -121,11 +122,11 @@ void pp_UpdateCarObj(u32 car, u32 arg1, u32 arg2, s32 arg3)
         car_matrix_frame_scale(car, arg1, arg2);
         if (pp_ld_s8(car + 861 /*Cr.mode*/) == 10)
             {
-                pp_update_rear_camera(car, -pp_ld_f32(0x801526F8u + (u32)pl * 4u), pp_ld_f32(0x801526E0u + (u32)pl * 4u), _fp + 20);
+                pp_update_rear_camera(car, -LD(chase_cam, pl, offset_axis_scale), pp_ld_f32(0x801526E0u + (u32)pl * 4u), _fp + 20);
             }
         else
             {
-                pp_update_rear_camera(car, pp_ld_f32(0x801526F8u + (u32)pl * 4u), pp_ld_f32(0x801526E0u + (u32)pl * 4u), _fp + 20);
+                pp_update_rear_camera(car, LD(chase_cam, pl, offset_axis_scale), pp_ld_f32(0x801526E0u + (u32)pl * 4u), _fp + 20);
             }
         cam_view_follow(car, arg3, 0, _fp + 20);
     }

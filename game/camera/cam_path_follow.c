@@ -11,6 +11,7 @@
  * ROM: 0x800E8F10 (804 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_cam_path_follow(s16 update, u32 object, u32 position, u32 matrix);
@@ -42,9 +43,9 @@ void pp_cam_path_follow(s16 update, u32 object, u32 position, u32 matrix)
                 for (previous = pp_ld_s16(0x801391E8u + (u32)slot * 2u); ; )
                     {
                         next = (s16)path_point_next(previous, track);
-                        pp_st_f32(_fp + 12 + 0 * 4u, (f32)(pp_ld_s16(pp_ld_u32(0x8012E5E8u + (u32)track * 8u + 4 /*.points*/) + (u32)next * 8u + 0 /*.x*/) - pp_ld_s16(pp_ld_u32(0x8012E5E8u + (u32)track * 8u + 4 /*.points*/) + (u32)previous * 8u + 0 /*.x*/)));
-                        pp_st_f32(_fp + 12 + 1 * 4u, (f32)(pp_ld_s16(pp_ld_u32(0x8012E5E8u + (u32)track * 8u + 4 /*.points*/) + (u32)next * 8u + 2 /*.y*/) - pp_ld_s16(pp_ld_u32(0x8012E5E8u + (u32)track * 8u + 4 /*.points*/) + (u32)previous * 8u + 2 /*.y*/)));
-                        pp_st_f32(_fp + 12 + 2 * 4u, (f32)(pp_ld_s16(pp_ld_u32(0x8012E5E8u + (u32)track * 8u + 4 /*.points*/) + (u32)next * 8u + 4 /*.z*/) - pp_ld_s16(pp_ld_u32(0x8012E5E8u + (u32)track * 8u + 4 /*.points*/) + (u32)previous * 8u + 4 /*.z*/)));
+                        pp_st_f32(_fp + 12 + 0 * 4u, (f32)(pp_ld_s16(LD(routes, track, points) + (u32)next * 8u + 0 /*.x*/) - pp_ld_s16(LD(routes, track, points) + (u32)previous * 8u + 0 /*.x*/)));
+                        pp_st_f32(_fp + 12 + 1 * 4u, (f32)(pp_ld_s16(LD(routes, track, points) + (u32)next * 8u + 2 /*.y*/) - pp_ld_s16(LD(routes, track, points) + (u32)previous * 8u + 2 /*.y*/)));
+                        pp_st_f32(_fp + 12 + 2 * 4u, (f32)(pp_ld_s16(LD(routes, track, points) + (u32)next * 8u + 4 /*.z*/) - pp_ld_s16(LD(routes, track, points) + (u32)previous * 8u + 4 /*.z*/)));
                         length = sqrtf((pp_ld_f32(_fp + 12 + 0 * 4u) * pp_ld_f32(_fp + 12 + 0 * 4u) + pp_ld_f32(_fp + 12 + 1 * 4u) * pp_ld_f32(_fp + 12 + 1 * 4u)) + pp_ld_f32(_fp + 12 + 2 * 4u) * pp_ld_f32(_fp + 12 + 2 * 4u));
                         if (length <= amount)
                             {
@@ -55,9 +56,9 @@ void pp_cam_path_follow(s16 update, u32 object, u32 position, u32 matrix)
                             }
                         else
                             {
-                                pp_st_f32(_fp + 0 + 0 * 4u, (amount / length) * pp_ld_f32(_fp + 12 + 0 * 4u) + (f32)(s32)pp_ld_s16(pp_ld_u32(0x8012E5E8u + (u32)track * 8u + 4 /*.points*/) + (u32)previous * 8u + 0 /*.x*/));
-                                pp_st_f32(_fp + 0 + 1 * 4u, (amount / length) * pp_ld_f32(_fp + 12 + 1 * 4u) + (f32)(s32)pp_ld_s16(pp_ld_u32(0x8012E5E8u + (u32)track * 8u + 4 /*.points*/) + (u32)previous * 8u + 2 /*.y*/));
-                                pp_st_f32(_fp + 0 + 2 * 4u, (amount / length) * pp_ld_f32(_fp + 12 + 2 * 4u) + (f32)(s32)pp_ld_s16(pp_ld_u32(0x8012E5E8u + (u32)track * 8u + 4 /*.points*/) + (u32)previous * 8u + 4 /*.z*/));
+                                pp_st_f32(_fp + 0 + 0 * 4u, (amount / length) * pp_ld_f32(_fp + 12 + 0 * 4u) + (f32)(s32)pp_ld_s16(LD(routes, track, points) + (u32)previous * 8u + 0 /*.x*/));
+                                pp_st_f32(_fp + 0 + 1 * 4u, (amount / length) * pp_ld_f32(_fp + 12 + 1 * 4u) + (f32)(s32)pp_ld_s16(LD(routes, track, points) + (u32)previous * 8u + 2 /*.y*/));
+                                pp_st_f32(_fp + 0 + 2 * 4u, (amount / length) * pp_ld_f32(_fp + 12 + 2 * 4u) + (f32)(s32)pp_ld_s16(LD(routes, track, points) + (u32)previous * 8u + 4 /*.z*/));
                                 break;
                             }
                     }
@@ -65,7 +66,7 @@ void pp_cam_path_follow(s16 update, u32 object, u32 position, u32 matrix)
                 pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u) - pp_ld_f32(position + 0 * 4u));
                 pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u) - pp_ld_f32(position + 1 * 4u));
                 pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(_fp + 0 + 2 * 4u) - pp_ld_f32(position + 2 * 4u));
-                pp_st_f32(0x80152720u + (u32)slot * 4u, 0.0f);
+                ST(rear_view_blend, slot, blend, 0.0f);
                 cam_view_follow(object, position, matrix, _fp + 0);
             }
     }

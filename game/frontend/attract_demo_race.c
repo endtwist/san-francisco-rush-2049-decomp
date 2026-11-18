@@ -7,6 +7,7 @@
  * ROM: 0x800FCDF8 (532 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_attract_demo_race(s32 start);
@@ -20,10 +21,10 @@ void pp_attract_demo_race(s32 start)
                 if (!pp_ld_s8(0x8011415Cu))
                     {
                         pp_st_s8(0x8011415Cu, 1);
-                        pp_st_s16(0x80151AD0u, 1);
-                        if (!(pp_ld_u32(0x801174B4u) & 33554432))
+                        ST(g_nplayers, 1);
+                        if (!(LD(g_gstate) & 33554432))
                             {
-                                pp_st_s32(0x8014A110u, 0);
+                                ST(g_game_mode, 0);
                                 attract_slots_setup(pp_ld_s16(0x80114158u));
                             }
                     }
@@ -44,19 +45,19 @@ void pp_attract_demo_race(s32 start)
             {
                 pp_st_s8(0x8011415Cu, 0);
                 pp_st_s8(0x80114154u, 0);
-                for (i = 0; i < pp_ld_s8(0x80152744u); i++)
+                for (i = 0; i < LD(g_num_cars); i++)
                     car_sound_reset(pp_ld_s16(0x8014A250u + (u32)i * 2056u + 1990 /*ModelSlot.handle*/));
                 players_frame_update();
                 snd_listeners_free();
                 race_hud_release();
-                while (pp_ld_u32(0x801391F0u))
+                while (LD(freelist))
                     effect_node_free(pp_ld_u32(0x801391F0u), 1);
                 poly_pool_reset();
-                for (i = 0; i < pp_ld_s8(0x80152744u); i++)
+                for (i = 0; i < LD(g_num_cars); i++)
                     car_visuals_hide(i);
                 for (i = 0; i < 4; i++)
                     pp_st_s8(0x8014A118u + (u32)i * 76u + 0 /*InputSlot.index*/, (s8)i);
-                if (!(pp_ld_u32(0x801174B4u) & 33554432))
+                if (!(LD(g_gstate) & 33554432))
                     track_data_release(pp_ld_s8(0x8014978Cu));
             }
     }

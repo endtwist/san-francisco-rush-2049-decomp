@@ -13,6 +13,7 @@
  * ROM: 0x8009D99C (692 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 s32 pp_scene_mtx_axes(s32 idx, u32 m, u32 pos, u32 out, f32 w, s32 absolute);
 
@@ -37,8 +38,8 @@ s32 pp_scene_mtx_axes(s32 idx, u32 m, u32 pos, u32 out, f32 w, s32 absolute)
         else
             {
                 x = pp_ld_f32(pos + 0 * 4u) - pp_ld_f32(0x80150B70u + (u32)idx * 152u + 36 /*.pos*/ + 0 * 4u);
-                y = pp_ld_f32(pos + 1 * 4u) - pp_ld_f32(0x80150B70u + (u32)idx * 152u + 36 /*.pos*/ + 1 * 4u);
-                z = pp_ld_f32(pos + 2 * 4u) - pp_ld_f32(0x80150B70u + (u32)idx * 152u + 36 /*.pos*/ + 2 * 4u);
+                y = pp_ld_f32(pos + 1 * 4u) - LD(views, idx, pos[1]);
+                z = pp_ld_f32(pos + 2 * 4u) - LD(views, idx, pos[2]);
             }
         if (x <= -2048.0f || x >= 2048.0f)
             {

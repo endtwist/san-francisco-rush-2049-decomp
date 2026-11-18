@@ -9,6 +9,7 @@
  * ROM: 0x80017470 (96 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_seq_keyoff_note_free(u32 node);
 
@@ -25,15 +26,15 @@ void pp_seq_keyoff_note_free(u32 node)
             }
         else
             {
-                pp_st_u32(pp_ld_u32(0x8004BE80u) + 3964 /*SequenceContext.pending*/, pp_ld_u32(node + 0 /*SequenceNode.next*/));
+                pp_st_u32(LD(st_seq.current_context) + 3964 /*SequenceContext.pending*/, pp_ld_u32(node + 0 /*SequenceNode.next*/));
             }
-        pp_st_u32(node + 0 /*SequenceNode.next*/, pp_ld_u32(0x80043EB0u));
+        pp_st_u32(node + 0 /*SequenceNode.next*/, LD(st_seq.note_free_list));
         if (pp_ld_u32(node + 0 /*SequenceNode.next*/) != 0)
             {
-                pp_st_u32(pp_ld_u32(0x80043EB0u) + 4 /*SequenceNode.previous*/, node);
+                pp_st_u32(LD(st_seq.note_free_list) + 4 /*SequenceNode.previous*/, node);
             }
         pp_st_u32(node + 4 /*SequenceNode.previous*/, 0);
-        pp_st_u32(0x80043EB0u, node);
+        ST(st_seq.note_free_list, node);
     }
 }
 

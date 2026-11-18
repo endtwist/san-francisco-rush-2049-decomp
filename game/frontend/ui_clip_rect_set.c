@@ -7,6 +7,7 @@
  * ROM: 0x8008A3E4 (136 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_ui_clip_rect_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
@@ -31,7 +32,7 @@ void pp_ui_clip_rect_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
             {
                 pp_st_s32(0x8012E668u, arg1);
             }
-        temp_v0 = pp_ld_s32(0x8002AFC0u) - 1;
+        temp_v0 = LD(g_video.width) - 1;
         if (temp_v0 < arg2)
             {
                 pp_st_s32(0x8012E610u, temp_v0);
@@ -40,7 +41,7 @@ void pp_ui_clip_rect_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
             {
                 pp_st_s32(0x8012E610u, arg2);
             }
-        temp_v0_2 = pp_ld_s32(0x8002AFC4u) - 1;
+        temp_v0_2 = LD(g_video.height) - 1;
         if (temp_v0_2 < arg3)
             {
                 pp_st_s32(0x8012E674u, temp_v0_2);

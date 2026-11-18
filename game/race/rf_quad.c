@@ -12,6 +12,7 @@
  */
 #include "race/raceframe.h"
 #include "rom_calls.h"
+#include "state.h"
 
 #define RF(a)  pp_ld_f32(a)
 #define WF(a, v) pp_st_f32((a), (v))
@@ -37,7 +38,7 @@ void rf_car_quad(u32 task, u32 a1)
     pp_st_s32(fp + 0x78, pp_ld_s16(task + 4));
     pp_st_u32(fp + 0x70, pp_ld_u32(0x8011B578u));
     int hide;
-    if (on == 0 || (s32)(pp_ld_u32(0x801174B4u) << 9) >= 0) hide = 1;
+    if (on == 0 || (s32)(LD(g_gstate) << 9) >= 0) hide = 1;
     else if (pp_ld_s8(rec + 0x358) == 0 && pp_ld_s16(car + 0x6C4) < 0) hide = 0;
     else hide = pp_ld_s32(G_MODE) == 6;
     if (hide) {

@@ -8,6 +8,7 @@
  * ROM: 0x8001B8C4 (164 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_synthSendKeyOff(u32 key);
@@ -18,18 +19,18 @@ s32 pp_synthSendKeyOff(u32 key)
         u32 index;
         s32 result;
         result = -1;
-        if (pp_ld_u8(0x8002C630u))
+        if (LD(snd_engine.initialized))
             {
                 key = (u32)vidGetInternalId(key);
                 while (key != 4294967295u)
                     {
                         index = key & 255;
-                        if (pp_ld_u32(0x8004BEB8u + index * 416u + 96 /*VoiceState_80019C8C.identifier*/) == key)
+                        if (LD(arr_8004BEB8, index, identifier) == key)
                             {
                                 pp_st_u32(0x8004BEB8u + index * 416u + 36 /*VoiceState_80019C8C.flags*/, pp_ld_u32(0x8004BEB8u + index * 416u + 36 /*VoiceState_80019C8C.flags*/) | 8);
                                 result = 0;
                             }
-                        key = pp_ld_u32(0x8004BEB8u + index * 416u + 16 /*VoiceState_80019C8C.child*/);
+                        key = LD(arr_8004BEB8, index, next_identifier);
                     }
             }
         return result;

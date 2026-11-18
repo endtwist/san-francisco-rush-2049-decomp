@@ -8,6 +8,7 @@
  * ROM: 0x8008D0C0 (96 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_poly_record_free(u32 arg0);
 
@@ -15,16 +16,16 @@ void pp_poly_record_free(u32 arg0)
 {
     {
         pp_st_s16(arg0, 0);
-        if (arg0 + 44 * 2u == 0x8015B268u + (u32)pp_ld_s32(0x801613B4u) * 88u)
+        if (arg0 + 44 * 2u == 0x8015B268u + (u32)LD(prim_pool.count) * 88u)
             {
                 do
                     {
-                        pp_st_s32(0x801613B4u, pp_ld_s32(0x801613B4u) - 1);
+                        ST(prim_pool.count, LD(prim_pool.count) - 1);
                         arg0 -= 44 * 2u;
                         if (pp_ld_s16(arg0))
                             break;
                     }
-                while (pp_ld_s32(0x801613B4u) > 0);
+                while (LD(prim_pool.count) > 0);
             }
     }
 }

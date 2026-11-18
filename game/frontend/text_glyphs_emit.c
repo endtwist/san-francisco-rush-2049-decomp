@@ -7,6 +7,7 @@
  * ROM: 0x800B6788 (1124 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void page_setup(u32 v0)
@@ -44,12 +45,12 @@ void pp_text_glyphs_emit(u32 s0in, u32 s2in)
     if (pp_ld_u32(S1) & 0x20)
         pp_st_u8(0x80149B4Bu, (u8)f2u_rz(pp_ld_f32(0x80114748u)));
     ui_palette_set(0x80149B48u, pp_ld_u32(0x80149B08u), pp_ld_u32(0x80149B28u), 0);
-    page_setup(pp_ld_u32(0x80149820u));
+    page_setup(LD(g_text.page_tex));
     s3 = 0;
     if (pp_ld_u8(str) == 0xFF) { s0 = (s0 - 2) & 0xFFFF; t2 = str + 1; wide = 1; step = 2; }
     else                       { s0 = (s0 - 1) & 0xFFFF; t2 = str;     wide = 0; step = 1; }
-    s2 = pp_ld_s16(0x80149D92u);
-    s4 = pp_ld_s16(0x80149D9Eu);
+    s2 = LD(g_text.x);
+    s4 = LD(g_text.y);
     v1 = -1;
     count = (s32)s0;
     if (count <= 0) return;
@@ -58,29 +59,29 @@ void pp_text_glyphs_emit(u32 s0in, u32 s2in)
         if (wide) s1 = pp_ld_u8(t2 + s3) << 8 | pp_ld_u8(t2 + s3 + 1);
         else      s1 = pp_ld_u8(t2 + s3);
         if (s1 == 0x0A) {
-            v0 = pp_ld_u32(S5);
-            s2 = pp_ld_s16(0x80149D92u);
+            v0 = LD(g_text.bank);
+            s2 = LD(g_text.x);
             s1 = -1;
-            s4 = s4 + pp_ld_u8(v0 + 2) + pp_ld_u8(v0 + 3) + pp_ld_s8(0x80149B60u);
+            s4 = s4 + pp_ld_u8(v0 + 2) + pp_ld_u8(v0 + 3) + LD(g_text.line_gap);
             goto next;
         }
         if (s1 == 0x20 || s1 >= 0x100) goto advance;
         s1 = pp_ld_s16(0x80149878u + (u32)s1 * 2);
         if (s1 < 0) goto advance;
         if (v1 > 0) {
-            v0 = pp_ld_u32(S5);
+            v0 = LD(g_text.bank);
             if (pp_ld_u8(v0 + 0xA) != 0 && pp_ld_u8(v0 + 9) == 0)
-                s2 -= pp_ld_u8(pp_ld_u32(pp_ld_u32(FP) + (u32)s1 * 12) + (u32)v1);
+                s2 -= pp_ld_u8(pp_ld_u32(LD(g_text.glyphs) + (u32)s1 * 12) + (u32)v1);
         }
         {
-            u32 g = pp_ld_u32(FP) + (u32)s1 * 12;
+            u32 g = LD(g_text.glyphs) + (u32)s1 * 12;
             u32 t0 = pp_ld_u8(g + 5), t1, gw;
             s32 off = 0, a0;
             if (s6 != t0) {
                 s6 = t0;
                 page_setup(pp_ld_u32(0x80149820u + t0 * 4));
             }
-            v0 = pp_ld_u32(S5);
+            v0 = LD(g_text.bank);
             t1 = pp_ld_u8(g + 8);
             gw = pp_ld_u8(g + 6);
             if (pp_ld_u8(v0 + 9) != 0)
@@ -90,7 +91,7 @@ void pp_text_glyphs_emit(u32 s0in, u32 s2in)
                 u32 t7 = pp_ld_u8(g + 9), gh = pp_ld_u8(g + 7);
                 draw_tex_rect(a0, s4, t1 + a0 - gw, t7 + s4 - gh, gw, gh);
             }
-            v0 = pp_ld_u32(S5);
+            v0 = LD(g_text.bank);
             {
                 s32 adv = pp_ld_u8(v0 + 9) != 0 ? (s32)pp_ld_u8(v0 + 6)
                                                 : pp_ld_u8(g + 8) - pp_ld_u8(g + 6) + 1;
@@ -99,7 +100,7 @@ void pp_text_glyphs_emit(u32 s0in, u32 s2in)
             goto next;
         }
     advance:
-        v0 = pp_ld_u32(S5);
+        v0 = LD(g_text.bank);
         s1 = -1;
         if (pp_ld_u8(v0 + 9) == 0) s2 += pp_ld_u8(v0 + 7);
         else                       s2 += pp_ld_u8(v0 + 6) + pp_ld_s8(S7);

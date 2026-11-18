@@ -7,6 +7,7 @@
  * ROM: 0x800F64D4 (976 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_results_screen_step(void);
@@ -22,7 +23,7 @@ void pp_results_screen_step(void)
                 pak_note_scan(1, 0);
                 visual_objects_update(0);
             }
-        if (pp_ld_s8(0x80157244u) != 0)
+        if (LD(g_abort_flag) != 0)
             {
                 results_screen_mode_set(0);
                 return;
@@ -33,9 +34,9 @@ void pp_results_screen_step(void)
                     unlocks_msg_update();
                 break;
                 case 2:
-                    for (i = 0; i < pp_ld_s16(0x8014A108u); i++)
+                    for (i = 0; i < LD(g_num_humans); i++)
                         {
-                            if ((pp_ld_u32(0x8014A118u + (u32)i * 76u + 4 /*Rec76.w4*/) & 3) != 0 || viDeadlinePassed() != 0)
+                            if ((LD(players, i, edge) & 3) != 0 || viDeadlinePassed() != 0)
                                 {
                                     menu_input_sound_play(pp_ld_u32(0x8014A118u + (u32)i * 76u + 4 /*Rec76.w4*/));
                                     results_screen_mode_set(3);
@@ -44,9 +45,9 @@ void pp_results_screen_step(void)
                 break;
                 case 3:
                     flag = 1;
-                for (i = 0; i < pp_ld_s16(0x8014A108u); i++)
+                for (i = 0; i < LD(g_num_humans); i++)
                     {
-                        if (pp_ld_s8(0x80143F18u + (u32)i * 1u) == 1)
+                        if (LD(new_aux, i, flag) == 1)
                             {
                                 GetHighScoreName(i);
                                 flag = 0;
@@ -60,18 +61,18 @@ void pp_results_screen_step(void)
                     }
                 if (flag == 1)
                     {
-                        if (pp_ld_s32(0x8014A110u) == 2 && pp_ld_s32(0x80140800u) != 0)
+                        if (LD(g_game_mode) == 2 && LD(layers, 5, handle[5]) != 0)
                             {
                                 res_release_by_id(pp_ld_s8(0x8014978Cu) + 139);
                                 pp_st_s32(0x801461A8u, pak_ghost_compress(pp_ld_s32(0x80140800u), 0x803BA7EBu));
-                                pp_st_s32(0x80140800u, 0);
-                                if (pp_ld_s8(0x801148E4u) != 0)
+                                ST(layers, 5, handle[5], 0);
+                                if (LD(g_unlocks.all_unlocked) != 0)
                                     {
                                         results_screen_mode_set(4);
                                     }
                                 else
                                     {
-                                        pp_call_v(0x800CC040u, "iiii", "pak_ghost_save", 4, pp_ai((u32)(s32)pp_ld_s8(0x801460C0u)), pp_ai((u32)pp_ld_s32(0x8014A160u)), pp_ai((u32)pp_ld_s32(0x801461A8u)), pp_ai(1));
+                                        pp_call_v(0x800CC040u, "iiii", "pak_ghost_save", 4, pp_ai((u32)(s32)LD(g_ghost.save_port)), pp_ai((u32)pp_ld_s32(0x8014A160u)), pp_ai((u32)pp_ld_s32(0x801461A8u)), pp_ai(1));
                                         pp_st_s32(0x801461A8u, 0);
                                         results_screen_mode_set(5);
                                     }
@@ -87,22 +88,22 @@ void pp_results_screen_step(void)
                 ghost_save_update();
                 break;
                 case 5:
-                    if (pp_ld_s32(0x8014A110u) != 2 && (pp_ld_u32(0x8015694Cu) & 12288) != 0)
+                    if (LD(g_game_mode) != 2 && (LD(g_any_edge) & 12288) != 0)
                         {
                             menu_input_sound_leftright(pp_ld_u32(0x8015694Cu));
-                            if (pp_ld_s8(0x801148D0u) == 0)
-                                pp_st_s8(0x801148D0u, 1);
+                            if (LD(g_results.record_kind) == 0)
+                                ST(g_results.record_kind, 1);
                             else
-                                pp_st_s8(0x801148D0u, 0);
+                                ST(g_results.record_kind, 0);
                             results_standings_text();
                             viScheduleTick(15.0f);
                         }
                     else
-                        if ((pp_ld_u32(0x8015694Cu) & 3) != 0 || viDeadlinePassed() != 0)
+                        if ((LD(g_any_edge) & 3) != 0 || viDeadlinePassed() != 0)
                             {
-                                if (pp_ld_s32(0x8014A110u) != 2 && viDeadlinePassed() != 0 && pp_ld_s8(0x801148D0u) == 0)
+                                if (LD(g_game_mode) != 2 && viDeadlinePassed() != 0 && LD(g_results.record_kind) == 0)
                                     {
-                                        pp_st_s8(0x801148D0u, 1);
+                                        ST(g_results.record_kind, 1);
                                         results_standings_text();
                                         viScheduleTick(15.0f);
                                     }

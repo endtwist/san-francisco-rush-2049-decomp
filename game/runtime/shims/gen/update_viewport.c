@@ -11,6 +11,7 @@
  * ROM: 0x800015F0  vi_mode_build
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_vi_mode_build(void);
@@ -28,14 +29,14 @@ void pp_vi_mode_build(void)
         u32 verticalScale;
         f32 xRatio;
         f32 yRatio;
-        if (pp_ld_u32(0x8002EBFCu) == 0)
+        if (LD(gViewportStruct) == 0)
             return;
-        left = pp_ld_s16(0x8002ECA0u) + pp_ld_s16(0x8002ECB0u);
-        right = pp_ld_s16(0x8002ECA4u) + pp_ld_s16(0x8002ECB0u) + pp_ld_s16(0x8002ECA8u);
-        top = pp_ld_s16(0x8002ECA2u) + pp_ld_s16(0x8002ECB2u);
-        bottom = pp_ld_s16(0x8002ECA6u) + pp_ld_s16(0x8002ECB2u) + pp_ld_s16(0x8002ECAAu);
-        xRatio = (f32)(pp_ld_s16(0x8002ECA4u) - pp_ld_s16(0x8002ECA0u)) / (f32)(right - left);
-        yRatio = (f32)(pp_ld_s16(0x8002ECA6u) - pp_ld_s16(0x8002ECA2u)) / (f32)(bottom - top);
+        left = LD(gViewportLeftEdge) + LD(gViewportScaleX);
+        right = LD(gViewportRightEdge) + LD(gViewportScaleX) + LD(gViewportXOverflow);
+        top = LD(gViewportTopEdge) + LD(gViewportScaleY);
+        bottom = LD(gViewportBottomEdge) + LD(gViewportScaleY) + LD(gViewportYOverflow);
+        xRatio = (f32)(LD(gViewportRightEdge) - LD(gViewportLeftEdge)) / (f32)(right - left);
+        yRatio = (f32)(LD(gViewportBottomEdge) - LD(gViewportTopEdge)) / (f32)(bottom - top);
         saved = osSetIntMask(1);
         if (pp_ld_u32(0x8002B014u) == 0x8002EC00u + 0 * 80u)
             {
@@ -46,22 +47,22 @@ void pp_vi_mode_build(void)
                 pp_st_u32(0x8002B014u, 0x8002EC00u + 0 * 80u);
             }
         rom_memcpy(pp_ld_u32(0x8002B014u), pp_ld_u32(0x8002EBFCu), 80u);
-        left = pp_f2i_s32((f32)left - (1.0f - (f32)pp_ld_u32(pp_ld_u32(0x8002B014u) + 4 /*.comRegs*/ + 28 /*.xScale*/) / (f32)pp_ld_u32(pp_ld_u32(0x8002EBFCu) + 4 /*.comRegs*/ + 28 /*.xScale*/)) * 5.0f);
+        left = pp_f2i_s32((f32)left - (1.0f - (f32)pp_ld_u32(pp_ld_u32(0x8002B014u) + 4 /*.comRegs*/ + 28 /*.xScale*/) / (f32)pp_ld_u32(LD(gViewportStruct) + 4 /*.comRegs*/ + 28 /*.xScale*/)) * 5.0f);
         pp_st_u32(pp_ld_u32(0x8002B014u) + 4 /*.comRegs*/ + 24 /*.hStart*/, ((u32)left << 16) | (u32)right);
-        pp_st_u32(pp_ld_u32(0x8002B014u) + 4 /*.comRegs*/ + 28 /*.xScale*/, pp_f2i_u32(((f32)pp_ld_s16(0x8002ECACu) * xRatio) * pp_ld_f32(0x8002D4C0u)));
+        pp_st_u32(pp_ld_u32(0x8002B014u) + 4 /*.comRegs*/ + 28 /*.xScale*/, pp_f2i_u32(((f32)LD(gViewportScale) * xRatio) * LD(gViewportFloatA)));
         pp_st_u32(pp_ld_u32(0x8002B014u) + 40 /*.fldRegs*/ + 0 * 20u + 8 /*.vStart*/, (u32)(((top & 1023) << 16) | (bottom & 1023)));
-        pp_st_u32(pp_ld_u32(0x8002B014u) + 40 /*.fldRegs*/ + 0 * 20u + 0 /*.origin*/, (u32)(pp_ld_s16(0x8002ECACu) * 2));
-        verticalScale = pp_f2i_u32(((f32)pp_ld_s16(0x8002ECAEu) * yRatio) * pp_ld_f32(0x8002D4C4u) + 16.5f);
-        if (pp_ld_u32(pp_ld_u32(0x8002EBFCu) + 40 /*.fldRegs*/ + 0 * 20u + 0 /*.origin*/) != pp_ld_u32(pp_ld_u32(0x8002EBFCu) + 40 /*.fldRegs*/ + 1 * 20u + 0 /*.origin*/))
+        pp_st_u32(pp_ld_u32(0x8002B014u) + 40 /*.fldRegs*/ + 0 * 20u + 0 /*.origin*/, (u32)(LD(gViewportScale) * 2));
+        verticalScale = pp_f2i_u32(((f32)LD(gViewportScaleYAlt) * yRatio) * LD(gViewportFloatB) + 16.5f);
+        if (pp_ld_u32(LD(gViewportStruct) + 40 /*.fldRegs*/ + 0 * 20u + 0 /*.origin*/) != pp_ld_u32(LD(gViewportStruct) + 40 /*.fldRegs*/ + 1 * 20u + 0 /*.origin*/))
             {
-                pp_st_u32(pp_ld_u32(0x8002B014u) + 40 /*.fldRegs*/ + 1 * 20u + 0 /*.origin*/, (u32)(pp_ld_s16(0x8002ECACu) * 4));
-                pp_st_u32(pp_ld_u32(0x8002B014u) + 4 /*.comRegs*/ + 4 /*.width*/, (u32)(pp_ld_s16(0x8002ECACu) * 2));
+                pp_st_u32(pp_ld_u32(0x8002B014u) + 40 /*.fldRegs*/ + 1 * 20u + 0 /*.origin*/, (u32)(LD(gViewportScale) * 4));
+                pp_st_u32(pp_ld_u32(0x8002B014u) + 4 /*.comRegs*/ + 4 /*.width*/, (u32)(LD(gViewportScale) * 2));
                 verticalScale = verticalScale >> 1;
             }
         else
             {
-                pp_st_u32(pp_ld_u32(0x8002B014u) + 40 /*.fldRegs*/ + 1 * 20u + 0 /*.origin*/, (u32)(pp_ld_s16(0x8002ECACu) * 2));
-                pp_st_u32(pp_ld_u32(0x8002B014u) + 4 /*.comRegs*/ + 4 /*.width*/, (u32)pp_ld_s16(0x8002ECACu));
+                pp_st_u32(pp_ld_u32(0x8002B014u) + 40 /*.fldRegs*/ + 1 * 20u + 0 /*.origin*/, (u32)(LD(gViewportScale) * 2));
+                pp_st_u32(pp_ld_u32(0x8002B014u) + 4 /*.comRegs*/ + 4 /*.width*/, (u32)LD(gViewportScale));
             }
         if (pp_ld_u32(pp_ld_u32(0x8002B014u) + 4 /*.comRegs*/ + 0 /*.ctrl*/) & 64)
             {
@@ -90,17 +91,17 @@ void pp_update_viewport(s32 x, s32 y)
         s32 bottom;
         if (pp_ld_u32(0x8002B014u) == 0)
             return;
-        left = pp_ld_s16(0x8002ECA0u) + x;
-        top = pp_ld_s16(0x8002ECA2u) + y;
-        right = pp_ld_s16(0x8002ECA4u) + x + pp_ld_s16(0x8002ECA8u);
-        bottom = pp_ld_s16(0x8002ECA6u) + y + pp_ld_s16(0x8002ECAAu);
-        if (left > pp_ld_s16(0x8002AFC8u + (u32)pp_ld_s16(0x8002EBF8u) * 16u + 0 * 2u) && left < pp_ld_s16(0x8002AFC8u + (u32)pp_ld_s16(0x8002EBF8u) * 16u + 1 * 2u) && right > pp_ld_s16(0x8002AFC8u + (u32)pp_ld_s16(0x8002EBF8u) * 16u + 2 * 2u) && right < pp_ld_s16(0x8002AFC8u + (u32)pp_ld_s16(0x8002EBF8u) * 16u + 3 * 2u))
+        left = LD(gViewportLeftEdge) + x;
+        top = LD(gViewportTopEdge) + y;
+        right = LD(gViewportRightEdge) + x + LD(gViewportXOverflow);
+        bottom = LD(gViewportBottomEdge) + y + LD(gViewportYOverflow);
+        if (left > LD(gViewportBoundsTable, LD(gViewportX), left_min) && left < LD(gViewportBoundsTable, LD(gViewportX), left_max) && right > LD(gViewportBoundsTable, LD(gViewportX), right_min) && right < LD(gViewportBoundsTable, LD(gViewportX), right_max))
             {
-                pp_st_s16(0x8002ECB0u, (s16)(pp_ld_s16(0x8002AFFCu + (u32)pp_ld_s16(0x8002EBF8u) * 8u + 0 * 2u) + x));
+                ST(gViewportScaleX, (s16)(pp_ld_s16(0x8002AFFCu + (u32)LD(gViewportX) * 8u + 0 * 2u) + x));
             }
-        if (top > pp_ld_s16(0x8002AFC8u + (u32)pp_ld_s16(0x8002EBF8u) * 16u + 4 * 2u) && top < pp_ld_s16(0x8002AFC8u + (u32)pp_ld_s16(0x8002EBF8u) * 16u + 5 * 2u) && bottom > pp_ld_s16(0x8002AFC8u + (u32)pp_ld_s16(0x8002EBF8u) * 16u + 6 * 2u) && bottom < pp_ld_s16(0x8002AFC8u + (u32)pp_ld_s16(0x8002EBF8u) * 16u + 7 * 2u))
+        if (top > LD(gViewportBoundsTable, LD(gViewportX), top_min) && top < LD(gViewportBoundsTable, LD(gViewportX), top_max) && bottom > LD(gViewportBoundsTable, LD(gViewportX), bottom_min) && bottom < LD(gViewportBoundsTable, LD(gViewportX), bottom_max))
             {
-                pp_st_s16(0x8002ECB2u, (s16)(pp_ld_s16(0x8002AFFEu + (u32)pp_ld_s16(0x8002EBF8u) * 8u + 0 * 2u) + y));
+                ST(gViewportScaleY, (s16)(pp_ld_s16(0x8002AFFEu + (u32)LD(gViewportX) * 8u + 0 * 2u) + y));
             }
         pp_vi_mode_build();
     }

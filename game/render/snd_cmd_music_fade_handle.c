@@ -8,6 +8,7 @@
  * ROM: 0x800954A8 (128 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_snd_cmd_music_fade_handle(s32 value);
@@ -15,7 +16,7 @@ void pp_snd_cmd_music_fade_handle(s32 value);
 void pp_snd_cmd_music_fade_handle(s32 value)
 {
     {
-        u32 node = pp_ld_u32(0x80146138u + 12 /*List.head*/);
+        u32 node = LD(voice_req_free_list.tail);
         pp_st_u8(node + 9 /*Node.busy*/, 0);
         list_remove(0x80146138u, node);
         pp_st_u8(node + 8 /*Node.kind*/, 4);

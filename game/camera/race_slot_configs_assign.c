@@ -13,6 +13,7 @@
  * ROM: 0x800FAF6C (712 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 static s32 pp_rand(void);
 static f32 pp_frand(f32 range);
@@ -22,8 +23,8 @@ static /* rand @ 0x8008B2B4 */
 s32 pp_rand(void)
 {
     {
-        pp_st_s32(0x8011735Cu, pp_ld_s32(0x8011735Cu) * 1103515245 + 12345);
-        return (pp_ld_s32(0x8011735Cu) >> 16) & 32767;
+        ST(g_seed, LD(g_seed) * 1103515245 + 12345);
+        return (LD(g_seed) >> 16) & 32767;
     }
 }
 
@@ -46,11 +47,11 @@ void pp_race_slot_configs_assign(void)
         u8 next = 0;
         u32 config;
         extra = pp_ld_s16(0x80142724u);
-        if (6 - pp_ld_s16(0x8014A108u) < extra)
+        if (6 - LD(g_num_humans) < extra)
             {
-                extra = 6 - pp_ld_s16(0x8014A108u);
+                extra = 6 - LD(g_num_humans);
             }
-        switch (pp_ld_s32(0x8014A110u))
+        switch (LD(g_game_mode))
             {
                 case 4:
                     case 5:
@@ -58,15 +59,15 @@ void pp_race_slot_configs_assign(void)
                             extra = 0;
                 break;
             }
-        pp_st_s16(0x801543CAu, (s16)(pp_ld_s16(0x8014A108u) + extra));
+        pp_st_s16(0x801543CAu, (s16)(LD(g_num_humans) + extra));
         config = 0x80153E88u;
         for (slot = 0; slot < 6; slot++, ({ u32 _o = config; config += 8u; _o; }))
             {
-                if (pp_ld_s32(0x8014A110u) == 3 && slot < pp_ld_s16(0x801543CAu) && pp_ld_s8(0x80154628u) > 0)
+                if (LD(g_game_mode) == 3 && slot < pp_ld_s16(0x801543CAu) && LD(g_circuit.race_index) > 0)
                     {
-                        pp_st_u8(config + 5 /*Config.selection*/, pp_ld_u8(0x80154450u + (u32)(slot == 0 ? (s32)pp_ld_u8(0x801543D4u) : (slot == 1 ? pp_ld_u8(0x801543D4u) ^ 1 : slot)) * 76u + 1 /*Player.id*/));
+                        pp_st_u8(config + 5 /*Config.selection*/, LD(gShadowTextureId, slot == 0 ? (s32)pp_ld_u8(0x801543D4u) : (slot == 1 ? pp_ld_u8(0x801543D4u) ^ 1 : slot), place));
                         pp_st_u8(config + 6 /*Config.flags*/, 176);
-                        if (slot < pp_ld_s16(0x8014A108u))
+                        if (slot < LD(g_num_humans))
                             {
                                 pp_st_u8(config + 7 /*Config.kind*/, 6);
                             }
@@ -76,7 +77,7 @@ void pp_race_slot_configs_assign(void)
                             }
                     }
                 else
-                    if (slot < pp_ld_s16(0x8014A108u))
+                    if (slot < LD(g_num_humans))
                         {
                             pp_st_u8(config + 5 /*Config.selection*/, (u8)extra++);
                             pp_st_u8(config + 7 /*Config.kind*/, 6);
@@ -85,14 +86,14 @@ void pp_race_slot_configs_assign(void)
                     else
                         if (slot < pp_ld_s16(0x801543CAu))
                             {
-                                if (pp_ld_s32(0x8014A110u) == 3)
+                                if (LD(g_game_mode) == 3)
                                     {
                                         do
                                             {
                                                 pp_st_u8(config + 5 /*Config.selection*/, pp_f2i_u8(pp_frand((f32)pp_ld_s16(0x801543CAu))));
                                                 for (prior = 0; prior < slot; prior++)
                                                     {
-                                                        if (pp_ld_u8(config + 5 /*Config.selection*/) == pp_ld_u8(0x80153E88u + (u32)prior * 8u + 5 /*Config.selection*/))
+                                                        if (pp_ld_u8(config + 5 /*Config.selection*/) == LD(slots, prior, selection))
                                                             {
                                                                 break;
                                                             }
@@ -112,7 +113,7 @@ void pp_race_slot_configs_assign(void)
                                 pp_st_u8(config + 7 /*Config.kind*/, 7);
                                 pp_st_u8(config + 6 /*Config.flags*/, 0);
                             }
-                pp_st_s8(config + 0 /*Config.type*/, pp_ld_s8(0x8014978Cu));
+                pp_st_s8(config + 0 /*Config.type*/, LD(g_track_index));
             }
     }
 }

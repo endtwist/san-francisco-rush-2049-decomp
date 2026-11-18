@@ -9,6 +9,7 @@
  * ROM: 0x800949D4 (112 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_ghost_ref_replace(s32 arg0, s32 arg1);
 
@@ -19,7 +20,7 @@ void pp_ghost_ref_replace(s32 arg0, s32 arg1)
         u32 var_v0;
         s32 var_v0_2;
         u32 temp_v1_2;
-        var_v0 = pp_ld_u32(0x8012E6E0u);
+        var_v0 = LD(arr_8012E690, 6, z);
         if (var_v0 != 0)
             {
 loop_1:

@@ -6,6 +6,7 @@
  * ROM: 0x80008E50  guPerspective (libultra)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_guPerspectiveF(u32 mf, u32 perspNorm, f32 fovy, f32 aspect, f32 near, f32 far, f32 scale);
@@ -19,7 +20,7 @@ void pp_guPerspectiveF(u32 mf, u32 perspNorm, f32 fovy, f32 aspect, f32 near, f3
         s32 i;
         s32 j;
         guMtxIdentF(mf);
-        fovy = (f32)(fovy * pp_ld_f64(0x8002D7F0u));
+        fovy = (f32)(fovy * LD(gOrthoScale));
         cot = rom_cosf(fovy / (f32)2) / rom_sinf(fovy / (f32)2);
         pp_st_f32(mf + 0 * 16u + 0 * 4u, cot / aspect);
         pp_st_f32(mf + 1 * 16u + 1 * 4u, cot);

@@ -12,6 +12,7 @@
  * ROM: 0x800979A0 (292 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_music_start(s32 arg0, s32 arg1);
@@ -22,7 +23,7 @@ void pp_music_start(s32 arg0, s32 arg1)
         u32 e;
         if (pp_ld_u8(0x80151960u) == 0)
             {
-                if (pp_ld_s32(0x8011EAA0u) == -1 || arg0 != pp_ld_s32(0x80151A6Cu))
+                if (LD(g_music.song_handle) == -1 || arg0 != LD(g_music.current_song))
                     {
                         pp_st_s32(0x80151AD4u, res_request(arg0 + 10, 0, 0, 0, 0));
                         res_slot_activate(pp_ld_s32(0x80151AD4u));
@@ -30,7 +31,7 @@ void pp_music_start(s32 arg0, s32 arg1)
                         e = 0x8011F070u + (u32)arg0 * 4u;
                         sndPushGroup(pp_ld_u32(0x80152464u), pp_ld_u16(e + 2 /*SeqEntry.h2*/), pp_ld_u32(0x801525FCu), pp_ld_u32(0x80152690u), pp_ld_u32(0x801526D8u));
                         pp_st_s32(0x8011EAA0u, sndSeqPlayEx(pp_ld_u16(e + 2 /*SeqEntry.h2*/), (u16)arg0, pp_ld_u32(0x80151ADCu), 0));
-                        pp_st_s32(0x80151A6Cu, arg0);
+                        ST(g_music.current_song, arg0);
                     }
             }
     }

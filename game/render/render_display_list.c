@@ -18,6 +18,7 @@
  * ROM: 0x80099B30 (204 bytes)  tex_tlut_load
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_tex_tlut_load(u32 gfxp, u32 tex);
@@ -30,9 +31,9 @@ void pp_tex_tlut_load(u32 gfxp, u32 tex)
 {
     {
         u32 gfx = pp_ld_u32(gfxp);
-        if (pp_ld_s32(0x8017A4B0u) != pp_ld_s32(tex + 20 /*.table*/) || pp_ld_u32(0x80161430u) != 0)
+        if (LD(g_track_render.last_palette_table) != pp_ld_s32(tex + 20 /*.table*/) || pp_ld_u32(0x80161430u) != 0)
             {
-                pp_st_s32(0x8017A4B0u, pp_ld_s32(tex + 20 /*.table*/));
+                ST(g_track_render.last_palette_table, pp_ld_s32(tex + 20 /*.table*/));
                 {
                     {
                         u32 _g = ({ u32 _o = gfx; gfx += 8u; _o; });
@@ -133,7 +134,7 @@ void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 palettes)
                 cmt = (u16)((pp_ld_u32(tex + 28 /*.flags*/) & 524288) ? cmt | 1 : (s32)cmt);
                 if (pp_ld_u8(tex + 21 /*.fmt*/) == 0)
                     {
-                        if (pp_ld_s32(0x8017A638u) != 0)
+                        if (LD(arr_8017A510, 4, ortho) != 0)
                             {
                                 {
                                     u32 _g = ({ u32 _t2 = _fp + 0; u32 _o = pp_ld_u32(_t2); u32 _n = _o + 8; pp_st_u32(_t2, _n); _o; });
@@ -141,7 +142,7 @@ void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 palettes)
                                     pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0 << 14);
                                 }
                                 ;
-                                pp_st_s32(0x8017A638u, 0);
+                                ST(arr_8017A510, 4, ortho, 0);
                             }
                         if (pp_ld_u8(tex + 20 /*.siz*/) == 2)
                             {
@@ -341,7 +342,7 @@ void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 palettes)
                 else
                     if (pp_ld_u8(tex + 21 /*.fmt*/) == 2)
                         {
-                            if (pp_ld_s32(0x8017A638u) != 1)
+                            if (LD(arr_8017A510, 4, ortho) != 1)
                                 {
                                     {
                                         u32 _g = ({ u32 _t31 = _fp + 0; u32 _o = pp_ld_u32(_t31); u32 _n = _o + 8; pp_st_u32(_t31, _n); _o; });
@@ -349,7 +350,7 @@ void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 palettes)
                                         pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 2 << 14);
                                     }
                                     ;
-                                    pp_st_s32(0x8017A638u, 1);
+                                    ST(arr_8017A510, 4, ortho, 1);
                                 }
                             if (pp_ld_u8(tex + 20 /*.siz*/) == 1)
                                 {
@@ -549,7 +550,7 @@ void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 palettes)
                     else
                         if (pp_ld_u8(tex + 21 /*.fmt*/) == 4)
                             {
-                                if (pp_ld_s32(0x8017A638u) != 0)
+                                if (LD(arr_8017A510, 4, ortho) != 0)
                                     {
                                         {
                                             u32 _g = ({ u32 _t60 = _fp + 0; u32 _o = pp_ld_u32(_t60); u32 _n = _o + 8; pp_st_u32(_t60, _n); _o; });
@@ -557,7 +558,7 @@ void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 palettes)
                                             pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0 << 14);
                                         }
                                         ;
-                                        pp_st_s32(0x8017A638u, 0);
+                                        ST(arr_8017A510, 4, ortho, 0);
                                     }
                                 if (pp_ld_u8(tex + 20 /*.siz*/) == 1)
                                     {
@@ -757,7 +758,7 @@ void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 palettes)
                         else
                             if (pp_ld_u8(tex + 21 /*.fmt*/) == 3)
                                 {
-                                    if (pp_ld_s32(0x8017A638u) != 0)
+                                    if (LD(arr_8017A510, 4, ortho) != 0)
                                         {
                                             {
                                                 u32 _g = ({ u32 _t89 = _fp + 0; u32 _o = pp_ld_u32(_t89); u32 _n = _o + 8; pp_st_u32(_t89, _n); _o; });
@@ -765,7 +766,7 @@ void pp_render_display_list(u32 gp, u32 tex, u32 rect, u32 clip, u32 palettes)
                                                 pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0 << 14);
                                             }
                                             ;
-                                            pp_st_s32(0x8017A638u, 0);
+                                            ST(arr_8017A510, 4, ortho, 0);
                                         }
                                     if (pp_ld_u8(tex + 20 /*.siz*/) == 2)
                                         {

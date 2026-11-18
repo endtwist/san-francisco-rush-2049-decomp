@@ -7,6 +7,7 @@
  * ROM: 0x800DE45C (1020 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_options_defaults_init(void);
@@ -38,57 +39,57 @@ void pp_options_defaults_init(void)
         snd_master_volume_queue((f32)pp_ld_s8(0x80146108u + 13 * 1u) / 1.0e1f, pp_ld_f32(0x80124308u), 0, 1);
         snd_master_volume_queue((f32)pp_ld_s8(0x80146108u + 12 * 1u) / 1.0e1f, pp_ld_f32(0x8012430Cu), 1, 0);
         snd_cmd_music_fade_post((s32)pp_ld_s8(0x80146108u + 15 * 1u));
-        pp_st_s16(0x80152734u, pp_ld_s8(0x80146108u + 21 * 1u));
+        ST(total_laps, LD(g_options.laps));
         state = 0x801164A4u;
-        pp_st_s16(0x80142724u, pp_ld_s8(0x80146108u + 22 * 1u));
-        pp_st_s8(0x80156BDCu, pp_ld_s8(0x80146108u + 0 * 1u));
-        pp_st_s8(0x801543C8u, pp_ld_s8(0x80146108u + 23 * 1u));
-        pp_st_s8(0x80156CE8u, pp_ld_s8(0x80146108u + 1 * 1u));
-        pp_st_s8(0x8015723Cu, pp_ld_s8(0x80146108u + 2 * 1u));
-        pp_st_s8(0x8015B24Cu, pp_ld_s8(0x80146108u + 3 * 1u));
-        pp_st_s8(0x8015B25Cu, pp_ld_s8(0x80146108u + 4 * 1u));
-        pp_st_s8(0x8015F72Cu, pp_ld_s8(0x80146108u + 5 * 1u));
-        pp_st_s8(0x8015F734u, pp_ld_s8(0x80146108u + 6 * 1u));
-        pp_st_s8(0x8016137Cu, pp_ld_s8(0x80146108u + 7 * 1u));
-        pp_st_s8(0x80161394u, pp_ld_s8(0x80146108u + 8 * 1u));
-        pp_st_s8(0x80152030u, pp_ld_s8(0x80146108u + 24 * 1u));
-        pp_st_s8(0x801426ECu, pp_ld_s8(0x80146108u + 25 * 1u));
+        pp_st_s16(0x80142724u, LD(g_options.extra_cars));
+        pp_st_s8(0x80156BDCu, LD(g_opt));
+        pp_st_s8(0x801543C8u, LD(g_options.ai_difficulty));
+        pp_st_s8(0x80156CE8u, LD(g_options.radar_on));
+        ST(clock_on, pp_ld_s8(0x80146108u + 2 * 1u));
+        ST(hud_options.clock_enabled, LD(g_options.countdown_clock_on));
+        ST(g_hud.tach_on, LD(g_options.tach_on));
+        ST(speedo_on, pp_ld_s8(0x80146108u + 5 * 1u));
+        ST(g_hud.odometer_on, LD(g_options.odometer_on));
+        ST(hud_options.show_lap_place_counters, LD(g_options.counters_on));
+        ST(g_hud.shifter_on, LD(g_options.shifter_on));
+        ST(g_diff, LD(g_options.diff));
+        ST(old_tracks, 4, track1, pp_ld_s8(0x80146108u + 25 * 1u));
         pp_st_s8(0x80150EFCu, pp_ld_s8(0x80146108u + 26 * 1u));
-        pp_st_s8(0x80152570u, pp_ld_s8(0x80146108u + 27 * 1u));
-        pp_st_s8(0x80140A04u, (s8)(pp_ld_s8(0x80146108u + 28 * 1u) > 0));
-        pp_st_s8(0x8013F1D9u, (s8)(pp_ld_s8(0x80146108u + 28 * 1u) >= 2));
+        ST(hhigh, LD(g_options.track_variant));
+        ST(mirror_b, (s8)(LD(g_options.mirror_mode) > 0));
+        ST(mirror_c, (s8)(LD(g_options.mirror_mode) >= 2));
         pp_st_s8(0x8013F1D8u, pp_ld_s8(0x80146108u + 29 * 1u));
         pp_st_s8(0x80142726u, pp_ld_s8(0x80146108u + 30 * 1u));
-        pp_st_s8(0x801613AAu, pp_ld_s8(0x80146108u + 9 * 1u));
-        pp_st_s8(0x80142760u, pp_ld_s8(0x80146108u + 31 * 1u));
-        pp_st_s8(0x801613A8u, pp_ld_s8(0x80146108u + 10 * 1u));
-        pp_st_s8(0x801613A9u, pp_ld_s8(0x80146108u + 11 * 1u));
-        pp_st_s16(0x8013FEC8u, pp_ld_s8(0x80146108u + 16 * 1u));
-        pp_st_s8(0x801613A0u, pp_ld_s8(0x80146108u + 18 * 1u));
-        pp_st_s32(0x801407BCu, pp_ld_s8(0x80146108u + 32 * 1u));
+        ST(metric, pp_ld_s8(0x80146108u + 9 * 1u));
+        ST(elimination_rule, pp_ld_s8(0x80146108u + 31 * 1u));
+        pp_st_s8(0x801613A8u, LD(g_options.player_arrows));
+        pp_st_s8(0x801613A9u, LD(g_options.coin_display));
+        ST(g_language.current, LD(g_options.language));
+        ST(g_hud.wrong_way_on, LD(g_options.wrong_way_on));
+        ST(stunt_rules.win_type, LD(g_options.stunt_win_type));
         pp_st_s32(0x801407DCu, pp_ld_s8(0x80146108u + 33 * 1u));
-        pp_st_s32(0x80140804u, pp_ld_s8(0x80146108u + 35 * 1u));
-        pp_st_s32(0x80140A00u, pp_ld_s8(0x80146108u + 34 * 1u));
+        ST(stunt_rules.time_limit_minutes, LD(g_options.stunt_time_limit_minutes));
+        ST(stunt_rules.score_limit, LD(g_options.stunt_score_limit));
         pp_st_s32(0x80140AD8u, pp_ld_s8(0x80146108u + 36 * 1u));
-        pp_st_s32(0x80140B08u, pp_ld_s8(0x80146108u + 37 * 1u));
-        pp_st_s32(0x80140BD8u, pp_ld_s8(0x80146108u + 39 * 1u));
-        pp_st_s32(0x80142510u, pp_ld_s8(0x80146108u + 38 * 1u));
-        pp_st_s8(0x8017A4D8u, 0);
-        pp_st_s8(0x801427A0u, 0);
-        pp_st_s8(0x8013FECCu, 0);
-        pp_st_s8(0x8013FECDu, 0);
+        ST(g_battle_rules.win_type, LD(g_options.battle_win_type));
+        ST(g_battle_rules.time_limit_minutes, LD(g_options.battle_time_limit_minutes));
+        ST(g_battle_rules.kill_limit, LD(g_options.battle_kill_limit));
+        ST(tail_lock, 0);
+        ST(old_trans, 4, unlocked, 0);
+        ST(g_cheats.cone_mines, 0);
+        ST(g_cheats.car_mines, 0);
         pp_st_s16(state + 3 * 2u, 0);
-        pp_st_s8(0x80151AD8u, 0);
-        pp_st_s8(0x801403D0u, 0);
-        pp_st_s8(0x80142B00u, 0);
+        ST(mirror_a, 0);
+        ST(g_cheats.auto_abort, 0);
+        ST(human_nocrash, 0);
         pp_st_s8(0x80140418u, 0);
-        pp_st_s8(0x8014061Au, 0);
-        pp_st_s8(0x8013F2FCu, 0);
+        ST(scenery_off, 0);
+        ST(g_no_brake, 0);
         pp_st_s8(0x80142DB0u, 0);
-        pp_st_s8(0x80143F1Cu, 0);
+        ST(g_cheats.mass, 0);
         pp_st_s8(0x8017A634u, 0);
         pp_st_s16(state + 13 * 2u, pp_st_s16(state + 14 * 2u, pp_st_s16(state + 15 * 2u, pp_st_s16(state + 16 * 2u, 0))));
-        pp_st_s8(0x801427A1u, 0);
+        ST(g_cheats.super_speed, 0);
         pp_st_s8(0x801407B0u, 0);
         pp_st_s8(0x801613ABu, 0);
         pp_st_s8(0x801407D0u, 0);
@@ -96,8 +97,8 @@ void pp_options_defaults_init(void)
         pp_st_s8(0x80146180u + 2 * 1u, 0);
         pp_st_s8(0x80146180u + 3 * 1u, 0);
         pp_st_s8(0x80146180u + 0 * 1u, 0);
-        pp_st_s16(0x80151AD0u, 1);
-        pp_st_s16(0x8014A108u, 1);
+        ST(g_nplayers, 1);
+        ST(g_num_humans, 1);
     }
 }
 

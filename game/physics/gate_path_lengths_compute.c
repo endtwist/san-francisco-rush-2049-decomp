@@ -14,6 +14,7 @@
  * ROM: 0x800B93A8 (920 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_gate_path_lengths_compute(void);
@@ -59,7 +60,7 @@ void pp_gate_path_lengths_compute(void)
         temp_f22 = pp_ld_f32(0x80123DF4u);
         var_s5 = 0;
         var_s3 = 0x80151CE8u;
-        var_a0 = pp_ld_s16(0x80151CEEu);
+        var_a0 = LD(cp_hdr.arming_checkpoint);
 loop_1:
         var_v0 = var_a0 == 0;
         if (var_v0 == 0)
@@ -73,7 +74,7 @@ loop_1:
             }
         else
             {
-                var_v1 = pp_ld_s16(0x80151CECu);
+                var_v1 = LD(cp_hdr.finish_checkpoint);
             }
 loop_6:
         var_v0_2 = (s16)(var_v1 + 1);
@@ -95,7 +96,7 @@ loop_6:
         var_f20 = 0.0f;
         if (var_v0_3 < temp_a0)
             {
-                var_v1_2 = pp_ld_u32(0x8012E5ECu) + (u32)(var_v0_3 * 8) * 1u;
+                var_v1_2 = LD(routes, 0, points) + (u32)(var_v0_3 * 8) * 1u;
                 do
                     {
                         temp_f6 = (f32)(pp_ld_s16(var_v1_2 + 8 * 1u) - pp_ld_s16(var_v1_2 + 0 * 1u));
@@ -118,10 +119,10 @@ loop_6:
                 while (var_v0_3 < temp_a0);
             }
         temp_s0 = var_v0_3 * 8;
-        sp18 = (f32)(pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)(path_point_next((s32)var_v0_3, 0) * 8) * 1u + 0 * 1u) - pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)temp_s0 * 1u + 0 * 1u));
-        sp1C = (f32)(pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)(path_point_next((s32)var_v0_3, 0) * 8) * 1u + 2 * 1u) - pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)temp_s0 * 1u + 2 * 1u));
-        temp_v1 = pp_ld_u32(0x8012E5ECu) + (u32)temp_s0 * 1u;
-        temp_f8_2 = (f32)(pp_ld_s16(pp_ld_u32(0x8012E5ECu) + (u32)(path_point_next((s32)var_v0_3, 0) * 8) * 1u + 4 * 1u) - pp_ld_s16(temp_v1 + 4 * 1u));
+        sp18 = (f32)(pp_ld_s16(LD(routes, 0, points) + (u32)(path_point_next((s32)var_v0_3, 0) * 8) * 1u + 0 * 1u) - pp_ld_s16(LD(routes, 0, points) + (u32)temp_s0 * 1u + 0 * 1u));
+        sp1C = (f32)(pp_ld_s16(LD(routes, 0, points) + (u32)(path_point_next((s32)var_v0_3, 0) * 8) * 1u + 2 * 1u) - pp_ld_s16(LD(routes, 0, points) + (u32)temp_s0 * 1u + 2 * 1u));
+        temp_v1 = LD(routes, 0, points) + (u32)temp_s0 * 1u;
+        temp_f8_2 = (f32)(pp_ld_s16(LD(routes, 0, points) + (u32)(path_point_next((s32)var_v0_3, 0) * 8) * 1u + 4 * 1u) - pp_ld_s16(temp_v1 + 4 * 1u));
         sp20 = temp_f8_2;
         temp_t8 = pp_ld_u8(temp_v1 + 6 * 1u);
         var_f6 = (f32)temp_t8;
@@ -132,7 +133,7 @@ loop_6:
             }
         var_v1 = var_v0_2;
         pp_st_s16(temp_s2 + (u32)var_s5 * 1u + 42 * 1u, (s16)pp_f2i_s32(var_f20 + temp_f0_2 / (var_f6 * temp_f22)));
-        var_a0 = pp_ld_s16(0x80151CECu);
+        var_a0 = LD(cp_hdr.finish_checkpoint);
         if (var_v0_2 != var_a0)
             {
                 goto loop_6;
@@ -148,7 +149,7 @@ loop_6:
                 var_s3 = 0x80151CE8u;
                 goto loop_1;
             }
-        temp_a0_2 = pp_ld_s16(0x80151CECu);
+        temp_a0_2 = LD(cp_hdr.finish_checkpoint);
         var_v1_3 = temp_a0_2;
         pp_st_s16(var_s3 + 0 * 1u, (s16)(pp_ld_s16(var_s3 + 42 * 1u) + 10));
         var_f20_2 = 0.0f;

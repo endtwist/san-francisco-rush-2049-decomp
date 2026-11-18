@@ -14,6 +14,7 @@
  * ROM: 0x800BF45C (796 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 #define CLIP(h, a3, sp10) voice_position_set(h, obj + 0x38, 0x801141B0u, a3, sp10)
@@ -26,7 +27,7 @@ void pp_anim_object_sound_update(u32 obj)
     if (st == 1) {
         s32 h = (s32)pp_ld_u32(obj + 0x60);
         if (h == -1) return;
-        s32 mode = (s32)pp_ld_u32(0x80117550u + (u32)(s32)pp_ld_s16(obj + 0x10) * 48u);
+        s32 mode = (s32)LD(object_models, pp_ld_s16(obj + 0x10), loop_track);
         f32 f22 = 1.0f, f0 = 1.0f;
         if (mode == 1) {
             u32 t = pp_ld_u32(obj + 0x6C);
@@ -61,7 +62,7 @@ void pp_anim_object_sound_update(u32 obj)
     }
     f32 f20 = 0.0f, f22 = 1.0f;
     u32 v0;
-    if (pp_ld_s8(0x8010FFC0u) == 0) {
+    if (LD(g_sfx_enable) == 0) {
         v0 = (u32)-1;
     } else {
         f32 f0 = pp_ld_f32(v1 + 0x2C);

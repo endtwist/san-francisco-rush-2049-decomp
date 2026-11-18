@@ -9,6 +9,7 @@
  * ROM: 0x800DC080 (160 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 s16 pp_path_point_prev(s16 arg0, s16 arg1);
 
@@ -16,11 +17,11 @@ s16 pp_path_point_prev(s16 arg0, s16 arg1);
 s16 pp_path_point_prev(s16 arg0, s16 arg1)
 {
     {
-        if (arg0 == 0 && pp_ld_s16(0x80151CE8u + 2 * 1u) > 0)
+        if (arg0 == 0 && LD(cp_hdr.loop_checkpoint) > 0)
             {
                 return arg0;
             }
-        if (arg0 == 0 || arg0 == pp_ld_s16(0x80151CE8u + 48 * 1u + (u32)pp_ld_s16(0x80151CE8u + 2 * 1u) * 80u + (u32)arg1 * 2u))
+        if (arg0 == 0 || arg0 == LD(checkpoints, LD(cp_hdr.loop_checkpoint), first_point, arg1))
             {
                 return (s16)(pp_ld_u16(0x8012E5E8u + (u32)(arg1 * 8) * 1u) - 1);
             }

@@ -5,6 +5,7 @@
  * ROM: 0x80014A0C (104 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_hwSetPitch(s32 index, u16 rate);
 
@@ -13,11 +14,11 @@ void pp_hwSetPitch(s32 index, u16 rate)
     {
         if (rate <= 8192)
             {
-                pp_st_u16(pp_ld_u32(0x80038294u) + (u32)index * 104u + 4 /*AudioSlot.rate*/, rate);
+                pp_st_u16(LD(g_hw.voice_slots) + (u32)index * 104u + 4 /*AudioSlot.rate*/, rate);
             }
         else
             {
-                pp_st_u16(pp_ld_u32(0x80038294u) + (u32)index * 104u + 4 /*AudioSlot.rate*/, 8192);
+                pp_st_u16(LD(g_hw.voice_slots) + (u32)index * 104u + 4 /*AudioSlot.rate*/, 8192);
             }
     }
 }

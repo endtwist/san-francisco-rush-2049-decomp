@@ -15,6 +15,7 @@
  * ROM: 0x800FBC30 (496 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_controller_missing_ticker(void);
@@ -29,7 +30,7 @@ void pp_controller_missing_ticker(void)
         u32 v;
         s32 x;
         s32 w;
-        n = pp_ld_s32(0x8014A110u) == 2 ? 1 : (s32)pp_ld_s16(0x8014A108u);
+        n = LD(g_game_mode) == 2 ? 1 : (s32)LD(g_num_humans);
         for (i = 0; i < n; i++)
             {
                 if (pp_ld_s8(0x80156CF0u + (u32)(i * 16) * 1u) == 0)
@@ -40,18 +41,18 @@ void pp_controller_missing_ticker(void)
         pp_st_s32(0x801613B0u, i);
         if (!(i < n))
             {
-                pp_st_s32(0x801146F8u, 320);
+                ST(controller_missing_x, 320);
                 return;
             }
         rom_sprintf(_fp + 0, 0x80120308u, i + 1);
-        obj = pp_ld_u32(0x8017A4E4u);
+        obj = LD(g_lang_strs);
         (s32)pp_call_i(0x80004990u, "iiiiiiiii", "sprintf", 9, pp_ai(_fp + 8), pp_ai(0x8012030Cu), pp_ai(pp_ld_u32(obj + 496 * 1u)), pp_ai(_fp + 0), pp_ai(pp_ld_u32(obj + 500 * 1u)), pp_ai(_fp + 0), pp_ai(pp_ld_u32(obj + 504 * 1u)), pp_ai((u32)n), pp_ai(pp_ld_u32(obj + 508 * 1u)));
         rom_strcat(_fp + 8, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 512 * 1u));
         rom_osRecvMesg(0x801461D0u, 0, 1);
         text_font_set(11);
         rom_osSendMesg(0x801461D0u, 0, 0);
         text_color_set(22);
-        v = pp_ld_u32(0x801174B4u);
+        v = LD(g_gstate);
         if (!(v & 1) && !(v & 2))
             {
                 if ((v & 1073741824) || (v & 4) || (v & 8))
@@ -63,12 +64,12 @@ void pp_controller_missing_ticker(void)
                         text_draw((s32)(s16)pp_ld_s32(0x801146F8u), 205, _fp + 8);
                     }
             }
-        x = pp_ld_s32(0x801146F8u);
+        x = LD(controller_missing_x);
         w = text_width(_fp + 8, -1);
-        pp_st_s32(0x801146F8u, x - 1);
+        ST(controller_missing_x, x - 1);
         if (x - 1 < -w)
             {
-                pp_st_s32(0x801146F8u, 320);
+                ST(controller_missing_x, 320);
             }
     }
 }

@@ -9,6 +9,7 @@
  * ROM: 0x800AD128 (928 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_trk_seg_local(u32 origin, u32 basis, u32 position, u32 out);
@@ -43,14 +44,14 @@ void pp_trk_road_tube(s32 arg0, u16 idx, u32 position, u32 outPosition, u32 outM
         f32 y;
         f32 z;
         f32 len;
-        r0 = pp_ld_u32(0x80152034u) + idx * 132u;
+        r0 = LD(g_segs) + idx * 132u;
         if (idx + 1 < pp_ld_u16(pp_ld_u32(0x801526F0u)))
             {
                 r1 = r0 + 1 * 132u;
             }
         else
             {
-                r1 = pp_ld_u32(0x80152034u);
+                r1 = LD(g_segs);
             }
         pp_mat3_copy(r0 + 12 /*.uvs*/, outMatrix);
         pp_trk_seg_local(r0 + 0 /*.pos*/, r0 + 12 /*.uvs*/ + 0 * 12u, position, _fp + 0);

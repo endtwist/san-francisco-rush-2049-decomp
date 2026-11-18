@@ -6,6 +6,7 @@
  * ROM: 0x8000BE50  osGetThreadId (libultra)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 s32 pp_osGetThreadId(u32 thread);
 
@@ -15,7 +16,7 @@ s32 pp_osGetThreadId(u32 thread)
     {
         if (thread == 0)
             {
-                thread = pp_ld_u32(0x8002C3E0u);
+                thread = LD(g___osRunningThread);
             }
         return pp_ld_s32(thread + 20 /*OSThread_s.id*/);
     }

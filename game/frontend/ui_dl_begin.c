@@ -8,6 +8,7 @@
  * ROM: 0x800A4934 (400 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_ui_dl_begin(void);
@@ -15,20 +16,20 @@ void pp_ui_dl_begin(void);
 void pp_ui_dl_begin(void)
 {
     {
-        if (pp_ld_u32(0x80149438u) == 0)
+        if (LD(gfx2p) == 0)
             {
                 pp_st_u32(0x8012E608u, 0);
                 pp_st_s32(0x8012E60Cu, 0);
                 pp_st_s32(0x8012E668u, 0);
-                pp_st_s32(0x8012E610u, pp_ld_s32(0x8002AFC0u) - 1);
-                pp_st_s32(0x8012E674u, pp_ld_s32(0x8002AFC4u) - 1);
+                pp_st_s32(0x8012E610u, LD(g_video.width) - 1);
+                pp_st_s32(0x8012E674u, LD(g_video.height) - 1);
                 pp_st_s16(0x8012E67Au, 0);
                 pp_st_u8(0x8011EACFu, 255);
                 pp_st_u32(0x8012E684u, 0);
                 pp_st_s64(0x8012E688u, 0);
                 if (({ u32 _t1 = 0x8012E6C0u; s32 _o = pp_ld_s32(_t1); s32 _n = _o + 1; pp_st_s32(_t1, _n); _n; }) >= 2)
-                    pp_st_s32(0x8012E6C0u, 0);
-                pp_st_u32(0x80149438u, 0x80124FE8u + (u32)pp_ld_s32(0x8012E6C0u) * 19200u);
+                    ST(arr_8012E690, 4, x, 0);
+                ST(gfx2p, 0x80124FE8u + (u32)LD(arr_8012E690, 4, x) * 19200u);
                 pp_st_s32(0x8014A248u, -1);
                 pp_st_s32(0x8012E680u, -1);
                 pp_st_s32(0x8012E6D0u, 0);
@@ -57,7 +58,7 @@ void pp_ui_dl_begin(void)
                 }
                 ;
                 ui_draw_mode_set(1);
-                if (pp_ld_s32(0x8002AFC4u) >= 221)
+                if (LD(g_video.height) >= 221)
                     ui_draw_flags_set(32768);
             }
     }

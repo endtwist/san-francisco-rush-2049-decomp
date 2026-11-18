@@ -15,6 +15,7 @@
  * ROM: none (C helper)  heap_region_init
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag);
@@ -120,8 +121,8 @@ void pp_heap_region_init(void)
     {
         u32 h;
         h = (0x8017A640u + 31) & (u32)~31;
-        pp_st_u32(0x801527C8u, h);
-        pp_st_u32(h + 16 /*Heap.end*/, pp_ld_u32(0x80000318u) | 2147483648u);
+        ST(g_heap.default_heap, h);
+        pp_st_u32(h + 16 /*Heap.end*/, LD(g_osMemSize) | 2147483648u);
         if (pp_ld_u32(h + 16 /*Heap.end*/) >= 2151677953u)
             {
                 pp_st_s8(0x80156994u, 1);
@@ -140,7 +141,7 @@ void pp_heap_system_init(u16 count, u16 a)
                 rom_osSendMesg(0x80152770u, 0, 0);
             }
         pp_heap_region_init();
-        pp_heap_init(pp_ld_u32(0x801527C8u), count, a);
+        pp_heap_init(LD(g_heap.default_heap), count, a);
     }
 }
 

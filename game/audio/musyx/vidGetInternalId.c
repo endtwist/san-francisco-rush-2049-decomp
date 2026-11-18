@@ -8,6 +8,7 @@
  * ROM: 0x8001EDF4 (64 bytes)  vidGetInternalId
  */
 #include "pp_rt.h"
+#include "state.h"
 
 static u32 pp_vid_list_find(u32 key);
 s32 pp_vidGetInternalId(u32 key);
@@ -16,7 +17,7 @@ static u32 pp_vid_list_find(u32 key)
 {
     {
         u32 node;
-        node = pp_ld_u32(0x80050C50u);
+        node = LD(vid_list.head);
         while (node != 0)
             {
                 if (key == pp_ld_u32(node + 8 /*SequenceNode.key*/))

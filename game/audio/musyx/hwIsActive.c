@@ -5,13 +5,14 @@
  * ROM: 0x8001467C (48 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 u8 pp_hwIsActive(s32 index);
 
 u8 pp_hwIsActive(s32 index)
 {
     {
-        return (u8)(pp_ld_u8(pp_ld_u32(0x80038294u) + (u32)index * 104u + 0 /*AudioSlot.active*/) != 0);
+        return (u8)(pp_ld_u8(LD(g_hw.voice_slots) + (u32)index * 104u + 0 /*AudioSlot.active*/) != 0);
     }
 }
 

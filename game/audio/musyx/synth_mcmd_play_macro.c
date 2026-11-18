@@ -12,6 +12,7 @@
  * ROM: 0x80022160 (452 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 u8 pp_synth_mcmd_play_macro(u32 state, u32 command);
@@ -32,11 +33,11 @@ u8 pp_synth_mcmd_play_macro(u32 state, u32 command)
         pp_st_u8(state + 189 /*MacroState.activeBD*/, 0);
         if (child != 4294967295u)
             {
-                pp_st_u32(0x8004BEB8u + (u8)child * 416u + 20 /*MacroState.parent14*/, pp_ld_u32(state + 96 /*MacroState.identifier60*/));
+                ST(arr_8004BEB8, (u8)child, parent_identifier, pp_ld_u32(state + 96 /*MacroState.identifier60*/));
                 if (pp_ld_u32(state + 16 /*MacroState.child10*/) != 4294967295u)
                     {
-                        pp_st_u32(0x8004BEB8u + (u8)child * 416u + 16 /*MacroState.child10*/, pp_ld_u32(state + 16 /*MacroState.child10*/));
-                        pp_st_u32(0x8004BEB8u + (u8)pp_ld_u32(state + 16 /*MacroState.child10*/) * 416u + 20 /*MacroState.parent14*/, child);
+                        ST(arr_8004BEB8, (u8)child, next_identifier, pp_ld_u32(state + 16 /*MacroState.child10*/));
+                        ST(arr_8004BEB8, (u8)pp_ld_u32(state + 16 /*MacroState.child10*/), parent_identifier, child);
                     }
                 pp_st_u32(state + 16 /*MacroState.child10*/, child);
                 if (pp_ld_u8(state + 76 /*MacroState.external4C*/))

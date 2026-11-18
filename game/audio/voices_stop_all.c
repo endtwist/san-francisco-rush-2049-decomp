@@ -9,6 +9,7 @@
  * ROM: 0x800958B8 (100 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_voices_stop_all(void);
 
@@ -16,11 +17,11 @@ void pp_voices_stop_all(void)
 {
     {
         s32 i;
-        for (i = 0; i < pp_ld_s32(0x801460F4u); i++)
+        for (i = 0; i < LD(snd_voices.count); i++)
             {
-                if (pp_ld_s8(pp_ld_u32(0x80144C48u) + (u32)i * 24u + 0 /*.active*/))
+                if (pp_ld_s8(LD(snd_voices.table) + (u32)i * 24u + 0 /*.active*/))
                     {
-                        pp_st_u8(pp_ld_u32(0x80144C48u) + (u32)i * 24u + 4 /*.flag*/, 1);
+                        pp_st_u8(LD(snd_voices.table) + (u32)i * 24u + 4 /*.flag*/, 1);
                     }
             }
         pp_st_u8(0x8011028Cu, 1);

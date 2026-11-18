@@ -11,6 +11,7 @@
  * ROM: 0x800DEF68 (2976 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_car_impact_feedback(u32 m);
@@ -85,7 +86,7 @@ void pp_car_impact_feedback(u32 m)
         temp_f0 = pp_ld_f32(temp_s2);
         var_s0 = 0;
         var_f12 = 0.0f;
-        if (temp_f0 != 0.0f && (pp_ld_f32(0x8002EB90u) - temp_f0 > 1.0f || pp_ld_f32(0x8002EB90u) < temp_f0))
+        if (temp_f0 != 0.0f && (LD(g_timer_sec) - temp_f0 > 1.0f || LD(g_timer_sec) < temp_f0))
             {
                 pp_st_f32(temp_s2, 0.0f);
             }
@@ -107,7 +108,7 @@ void pp_car_impact_feedback(u32 m)
             }
         while (var_v1 < 96);
         var_f2 = 1.5e2f;
-        temp_f0_3 = var_f12 * pp_ld_f32(0x80124328u);
+        temp_f0_3 = var_f12 * LD(k_impact.hit_force_scale);
         if (temp_f0_3 < 1.5e2f)
             {
             }
@@ -143,15 +144,15 @@ void pp_car_impact_feedback(u32 m)
             {
                 if (pp_ld_f32(temp_s2) == 0.0f)
                     {
-                        temp_t7 = (s32)((u32)pp_ld_s32(0x8011735Cu) * 1103515245u + 12345u);
-                        pp_st_s32(0x8011735Cu, temp_t7);
+                        temp_t7 = (s32)((u32)LD(g_seed) * 1103515245u + 12345u);
+                        ST(g_seed, temp_t7);
                         snd_start_cmd(pp_f2i_s32(((f32)((temp_t7 >> 16) & 32767) * 13.0f) / 32768.0f + 48.0f), pp_ld_s16(m + 1990 /*AudioModel2056.player*/), 1u, 1u, var_f18, (f32)pp_ld_s16(0x8011F020u + (u32)var_s0 * 2u), (f32)pp_ld_s16(0x8011F040u + (u32)var_s0 * 2u));
-                        pp_st_f32(temp_s2, pp_ld_f32(0x8002EB90u));
+                        pp_st_f32(temp_s2, LD(g_timer_sec));
                     }
                 else
                     {
-                        temp_t8 = (s32)((u32)pp_ld_s32(0x8011735Cu) * 1103515245u + 12345u);
-                        pp_st_s32(0x8011735Cu, temp_t8);
+                        temp_t8 = (s32)((u32)LD(g_seed) * 1103515245u + 12345u);
+                        ST(g_seed, temp_t8);
                         snd_start_cmd(pp_f2i_s32(((f32)((temp_t8 >> 16) & 32767) * 13.0f) / 32768.0f + 48.0f), pp_ld_s16(m + 1990 /*AudioModel2056.player*/), 1u, 1u, var_f18, (f32)pp_ld_s16(0x8011F020u + (u32)var_s0 * 2u), (f32)pp_ld_s16(0x8011F040u + (u32)var_s0 * 2u));
                         pp_st_f32(temp_s2, 0.0f);
                     }
@@ -177,7 +178,7 @@ void pp_car_impact_feedback(u32 m)
                             }
                         while (var_v0_3 != 12);
                         var_f2_2 = 1.8e2f;
-                        temp_f0_4 = var_f12_2 * pp_ld_f32(0x80124330u);
+                        temp_f0_4 = var_f12_2 * LD(k_impact.scrape_force_scale);
                         if (temp_f0_4 < 1.8e2f)
                             {
                             }
@@ -222,8 +223,8 @@ void pp_car_impact_feedback(u32 m)
                     }
                 if (var_s0 != 0)
                     {
-                        temp_t9 = (s32)((u32)pp_ld_s32(0x8011735Cu) * 1103515245u + 12345u);
-                        pp_st_s32(0x8011735Cu, temp_t9);
+                        temp_t9 = (s32)((u32)LD(g_seed) * 1103515245u + 12345u);
+                        ST(g_seed, temp_t9);
                         snd_start_cmd(pp_f2i_s32(((f32)((temp_t9 >> 16) & 32767) * 13.0f) / 32768.0f + 48.0f), pp_ld_s16(m + 1990 /*AudioModel2056.player*/), 1u, 1u, var_f18, (f32)pp_ld_s16(0x8011F020u + (u32)var_s0 * 2u), (f32)pp_ld_s16(0x8011F040u + (u32)var_s0 * 2u));
                     }
             }
@@ -244,7 +245,7 @@ void pp_car_impact_feedback(u32 m)
                 switch ((s32)temp_v1)
                     {
                         case 0:
-                            pp_st_f32(0x80140B10u + (u32)temp_s6 * 4u, pp_ld_f32(0x8002EB90u));
+                            pp_st_f32(0x80140B10u + (u32)temp_s6 * 4u, LD(g_timer_sec));
                         pp_st_s16(temp_s2_2, var_v0_4);
                         var_s4 = var_v0_4;
                         break;
@@ -263,7 +264,7 @@ block_68:
                                     else
                                         {
                                             temp_f0_5 = pp_ld_f32(0x80140B10u + (u32)temp_s6 * 4u);
-                                            if (pp_ld_f32(0x80124350u) < pp_ld_f32(0x8002EB90u) - temp_f0_5 || pp_ld_f32(0x8002EB90u) < temp_f0_5)
+                                            if (LD(k_impact.scrape_free_delay) < LD(g_timer_sec) - temp_f0_5 || LD(g_timer_sec) < temp_f0_5)
                                                 {
                                                     pp_st_s16(temp_s2_2, (s16)(temp_v1 + 3));
                                                     var_s4 = pp_ld_s16(temp_s2_2);
@@ -286,18 +287,18 @@ block_68:
                 switch ((s32)var_s4)
                     {
                         case 1:
-                            temp_t7_2 = (s32)((u32)pp_ld_s32(0x8011735Cu) * 1103515245u + 12345u);
-                        pp_st_s32(0x8011735Cu, temp_t7_2);
+                            temp_t7_2 = (s32)((u32)LD(g_seed) * 1103515245u + 12345u);
+                        ST(g_seed, temp_t7_2);
                         snd_start_cmd(pp_f2i_s32(((f32)((temp_t7_2 >> 16) & 32767) * 13.0f) / 32768.0f + 48.0f), pp_ld_s16(m + 1990 /*AudioModel2056.player*/), 1u, 1u, temp_f22_2, 1.0f, 0.0f);
                         break;
                         case 2:
-                            temp_t6 = (s32)((u32)pp_ld_s32(0x8011735Cu) * 1103515245u + 12345u);
-                        pp_st_s32(0x8011735Cu, temp_t6);
+                            temp_t6 = (s32)((u32)LD(g_seed) * 1103515245u + 12345u);
+                        ST(g_seed, temp_t6);
                         snd_start_cmd(pp_f2i_s32(((f32)((temp_t6 >> 16) & 32767) * 13.0f) / 32768.0f + 48.0f), pp_ld_s16(m + 1990 /*AudioModel2056.player*/), 1u, 1u, temp_f22_2, -1.0f, 0.0f);
                         break;
                         case 3:
-                            temp_t9_2 = (s32)((u32)pp_ld_s32(0x8011735Cu) * 1103515245u + 12345u);
-                        pp_st_s32(0x8011735Cu, temp_t9_2);
+                            temp_t9_2 = (s32)((u32)LD(g_seed) * 1103515245u + 12345u);
+                        ST(g_seed, temp_t9_2);
                         snd_start_cmd(pp_f2i_s32(((f32)((temp_t9_2 >> 16) & 32767) * 13.0f) / 32768.0f + 48.0f), pp_ld_s16(m + 1990 /*AudioModel2056.player*/), 1u, 1u, temp_f22_2, 0.0f, 0.0f);
                         break;
                         case 4:
@@ -316,12 +317,12 @@ block_68:
                 temp_s0_3 = 0x80140AE0u + (u32)temp_s6 * 4u;
                 snd_free(pp_ld_s32(temp_s0_3));
                 pp_st_s32(temp_s0_3, -1);
-                pp_st_s16(0x80140A08u + (u32)temp_s6 * 2u, 0);
+                ST(impact_state, temp_s6, scrape_state, 0);
                 pp_st_f32(0x80140B10u + (u32)temp_s6 * 4u, 0.0f);
             }
         temp_a0 = 0x80142518u + (u32)temp_s6 * 4u;
         temp_f0_6 = pp_ld_f32(temp_a0);
-        if (temp_f0_6 != 0.0f && (pp_ld_f32(0x8012436Cu) < pp_ld_f32(0x8002EB90u) - temp_f0_6 || pp_ld_f32(0x8002EB90u) < temp_f0_6))
+        if (temp_f0_6 != 0.0f && (LD(k_impact.collision_sound_delay) < LD(g_timer_sec) - temp_f0_6 || LD(g_timer_sec) < temp_f0_6))
             {
                 pp_st_f32(temp_a0, 0.0f);
             }
@@ -330,7 +331,7 @@ block_68:
             {
                 pp_st_s8(m + 1603 /*AudioModel2056.last_collision_kind*/, temp_v0);
             }
-        if (temp_v0 != pp_ld_s8(m + 1603 /*AudioModel2056.last_collision_kind*/) && (pp_st_s8(m + 1603 /*AudioModel2056.last_collision_kind*/, temp_v0), pp_ld_f32(temp_a0) == 0.0f) && (pp_st_f32(temp_a0, pp_ld_f32(0x8002EB90u)), !(pp_ld_s32(0x801174B4u) & 2097152)))
+        if (temp_v0 != pp_ld_s8(m + 1603 /*AudioModel2056.last_collision_kind*/) && (pp_st_s8(m + 1603 /*AudioModel2056.last_collision_kind*/, temp_v0), pp_ld_f32(temp_a0) == 0.0f) && (pp_st_f32(temp_a0, LD(g_timer_sec)), !(pp_ld_s32(0x801174B4u) & 2097152)))
             {
                 temp_v0_2 = pp_ld_s8(m + 1603 /*AudioModel2056.last_collision_kind*/);
                 switch ((s32)temp_v0_2)

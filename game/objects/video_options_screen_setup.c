@@ -14,6 +14,7 @@
  * ROM: 0x800B8820 (1012 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_video_options_screen_setup(void);
@@ -33,7 +34,7 @@ void pp_video_options_screen_setup(void)
         s32 idx;
         pp_st_u8(0x80117428u, 1);
         video_options_names_layout();
-        if (pp_ld_u32(0x801174B4u) & 2080636926)
+        if (LD(g_gstate) & 2080636926)
             {
                 pp_call_v(0x800B8374u, "i", "view_frame_quads_create", 1, pp_ai(0));
                 keep = pp_ld_u32(0x8011AD88u);
@@ -70,8 +71,8 @@ void pp_video_options_screen_setup(void)
                 pp_st_f32(0x8011AC88u, 115.0f);
                 pp_st_f32(0x8011AC84u, 0.0f);
                 pp_st_f32(0x8011AC8Cu, 2.0e2f);
-                pp_st_s32(0x8011AC94u, 1);
-                pp_st_s32(0x8011AC98u, 1);
+                ST(video_options.rows_built, 1);
+                ST(video_options.snap_rows, 1);
                 view_records_reset_all();
                 pp_st_s32(0x8011AD34u, NewMultiBlit(0, 0, 0x8011ACA0u, 2));
             }
@@ -79,19 +80,19 @@ void pp_video_options_screen_setup(void)
             {
                 pp_st_s32(0x8011AD34u, NewMultiBlit(0, 0, 0x8011ACE8u, 2));
             }
-        pp_st_s32(0x8011AD4Cu, pp_ld_s8(0x8014611Cu));
-        pp_st_s32(0x8011AD50u, pp_ld_s8(0x8014611Bu));
+        ST(video_options.y_offset, LD(g_options.screen_y_offset));
+        ST(video_options.x_offset, LD(g_options.screen_x_offset));
         controller_and_player_input_clear();
-        idx = pp_ld_s32(0x8011AD44u);
+        idx = LD(video_options.selected_row);
         if (pp_ld_s8(0x8011AD40u + (u32)idx * 1u) == 0)
             {
                 for (; ; )
                     {
                         idx++;
-                        pp_st_s32(0x8011AD44u, idx);
+                        ST(video_options.selected_row, idx);
                         if (idx >= 4)
                             {
-                                pp_st_s32(0x8011AD44u, 0);
+                                ST(video_options.selected_row, 0);
                                 break;
                             }
                         if (pp_ld_s8(0x8011AD40u + (u32)idx * 1u) != 0)
@@ -103,7 +104,7 @@ void pp_video_options_screen_setup(void)
         pp_st_u8(0x8011AD54u, 0);
         pp_st_u8(0x8011AD58u, 0);
         pp_st_u8(0x8011AD5Cu, 0);
-        pp_st_s32(0x8011AD3Cu, 0);
+        ST(video_options.leave_code, 0);
         pp_st_u8(0x8011AD30u, 1);
     }
 }

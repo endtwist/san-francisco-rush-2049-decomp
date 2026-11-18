@@ -8,6 +8,7 @@
  * ROM: 0x800F1210 (1816 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 #define W2_CUR      0x80140B20u   /* current screen mode */
@@ -46,7 +47,7 @@ static void w2_player_boxes(void)
     for (s32 i = 0; i < pp_ld_s16(W2_NPLAYERS); i++) {
         u32 slot = 0x80149418u + (u32)i * 4u;
         if (pp_ld_u32(slot) != 0) continue;
-        u32 r = 0x801148E8u + (u32)(pp_ld_s16(0x80151AD0u) * 48) + (u32)(i * 12) - 0x30u;
+        u32 r = 0x801148E8u + (u32)(LD(g_nplayers) * 48) + (u32)(i * 12) - 0x30u;
         s32 x = pp_ld_s16(r), y = pp_ld_s16(r + 2), w = pp_ld_s16(r + 4), h = pp_ld_s16(r + 6);
         pp_st_u32(slot, w2_box(x, y, w + x, h + y));
     }
@@ -103,7 +104,7 @@ void pp_results_screen_mode_set(s32 mode)
         break;
     case 2: {
         u32 b = w2_box_c(0x53, 0x46, 0xED, 0x88, 0xC0u);   /* 800F14B0: 5th arg 0xC0 */
-        pp_st_u32(0x80146208u, b);
+        ST(g_results.sound_handles, b);
         w2_wait(600.0f);
         v = pp_ld_s32(W2_CUR);
         break;
@@ -133,19 +134,19 @@ void pp_results_screen_mode_set(s32 mode)
         break;
     }
     case 5: {
-        pp_st_u8(0x801148D0u, pp_ld_s32(0x8014A110u) == 2 ? 2 : 0);
+        pp_st_u8(0x801148D0u, LD(g_game_mode) == 2 ? 2 : 0);
         results_standings_text();
         const u32 s = 0x80149778u;
-        if (pp_ld_u32(s) == 0) {
+        if (LD(g_results.title_box) == 0) {
             w2_lock(0xD);
             u32 g = 0x8017A4E0u;
             u32 tab = pp_ld_u32(g + 0x10) + pp_ld_u16(pp_ld_u32(g + 0xC) + 0x36) * 4u;
-            u32 obj = pp_ld_u32(tab + (u32)(pp_ld_s8(0x801148D0u) * 4));
-            pp_st_u32(s, w2_title(obj));
+            u32 obj = pp_ld_u32(tab + (u32)(LD(g_results.record_kind) * 4));
+            ST(g_results.title_box, w2_title(obj));
         }
         if (pp_ld_u32(s + 4) == 0)
             pp_st_u32(s + 4, w2_box(8, 0x4B, 0x138, 0xC8));
-        w2_wait(pp_ld_s32(0x8014A110u) == 2 ? 30.0f : 15.0f);
+        w2_wait(LD(g_game_mode) == 2 ? 30.0f : 15.0f);
         v = pp_ld_s32(W2_CUR);
         break;
     }

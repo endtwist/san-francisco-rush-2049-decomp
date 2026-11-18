@@ -12,6 +12,7 @@
  * ROM: 0x80004A10 (236 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 u32 pp_inflate_io_wait(void);
@@ -25,7 +26,7 @@ u32 pp_inflate_io_wait(void)
         while (rom_osRecvMesg(0x80035428u, _fp + 0, 0) == -1)
             {
             }
-        if (pp_ld_s32(0x80035480u) == 1)
+        if (LD(gLzssToggle) == 1)
             {
                 fill = 0x80085A50u;
                 next = 0x80084A50u;
@@ -37,8 +38,8 @@ u32 pp_inflate_io_wait(void)
             }
         rom_osInvalDCache(fill, 4096);
         rom_osPiStartDma(0x80035488u, 0, 0, pp_ld_u32(0x800354A0u), fill, 4096, 0x80035428u);
-        pp_st_u32(0x800354A0u, pp_ld_u32(0x800354A0u) + 4096);
-        pp_st_s32(0x80035480u, pp_ld_s32(0x80035480u) ^ 1);
+        ST(gLzssSrc, LD(gLzssSrc) + 4096);
+        ST(gLzssToggle, LD(gLzssToggle) ^ 1);
         return next;
     }
 }

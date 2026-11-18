@@ -8,6 +8,7 @@
  * ROM: 0x80106B3C (600 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void w2_lock_setup(s32 v)
@@ -23,7 +24,7 @@ s32 pp_hud_player_name_anim(u32 blt)
 {
     PP_FRAME(_fp, 0x40);
     (void)_fp;
-    u32 h = pp_ld_u32(0x801174B4u) & 0x400000u;
+    u32 h = LD(g_gstate) & 0x400000u;
     s32 hide = pp_ld_s8(blt + 0x1A);
     if ((s32)h != hide) {
         pp_st_u8(blt + 0x1A, (u8)h);
@@ -34,29 +35,29 @@ s32 pp_hud_player_name_anim(u32 blt)
         pp_st_u32(blt + 0x28, 0);
         return 0;
     }
-    pp_st_u32(0x80118E20u, 1);
-    pp_st_u32(0x80118E24u, 1);
+    ST(g_justify, 1);
+    ST(justify_v, 1);
     w2_lock_setup(0xB);
     u32 w = text_width(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x388), -1);
-    s32 n = pp_ld_s16(0x80151AD0u);
+    s32 n = LD(g_nplayers);
     u32 lim = n >= 3 ? 160 : n >= 2 ? 240 : 320;
     if (lim + 8 < w) {
         w2_lock_setup(0xC);
-        n = pp_ld_s16(0x80151AD0u);
+        n = LD(g_nplayers);
     }
     for (s32 i = 0; i < n; i++) {
-        if (!(pp_ld_u32(0x801174B4u) & 0x200000u)) continue;
+        if (!(LD(g_gstate) & 0x200000u)) continue;
         if (pp_ld_u32(0x801170FCu) != 0) continue;
-        u32 sl = 0x80144030u + (u32)pp_ld_u8(0x8014A118u + (u32)i * 0x4C + 1) * 0x304;
+        u32 sl = 0x80144030u + (u32)LD(players, i, port) * 0x304;
         if (pp_ld_s8(sl + 6) != 0) continue;
         u32 p = 0x80115FA8u + (u32)(n << 5) + (u32)(i * 8);
         s32 x = pp_ld_s32(p - 0x20), y = pp_ld_s32(p - 0x1C);
         text_color_set(pp_ld_u32(0x801146ACu + (u32)i * 4));
         text_draw((s32)(s16)x, (s32)(s16)y, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x388));
-        n = pp_ld_s16(0x80151AD0u);
+        n = LD(g_nplayers);
     }
-    pp_st_u32(0x80118E24u, 3);
-    pp_st_u32(0x80118E20u, 0);
+    ST(justify_v, 3);
+    ST(g_justify, 0);
     return 1;
 }
 

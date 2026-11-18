@@ -7,6 +7,7 @@
  * ROM: 0x80014CAC (72 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 u32 pp_hwTransAddr(u32 address);
 
@@ -17,7 +18,7 @@ u32 pp_hwTransAddr(u32 address)
         region = address & 4278190080u;
         if (region != 2147483648u && region != 2952790016u)
             {
-                address = pp_call_i(pp_ld_u32(0x80038014u), "i", "indirect", 1, pp_ai(address));
+                address = pp_call_i(LD(g_hw.addr_translate_fn), "i", "indirect", 1, pp_ai(address));
             }
         return address;
     }

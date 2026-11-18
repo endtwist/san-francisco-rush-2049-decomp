@@ -11,6 +11,7 @@
 #include "runtime/pp_rt.h"
 #include <string.h>
 #include "rom_calls.h"
+#include "state.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -60,19 +61,19 @@ void fe_cheats_screen(void)
     PP_FRAME_ROM(fp, 0x20);
     s32 cur;
     if (pp_ld_s8(SETUP) == 0) {
-        pp_st_s16(VAL(0), pp_ld_s8(0x8017A4D8u));
-        pp_st_s16(VAL(1), pp_ld_s8(0x8013FECCu));
-        pp_st_s16(VAL(2), pp_ld_s8(0x8013FECDu));
-        pp_st_s16(VAL(4), pp_ld_s8(0x801403D0u));
-        pp_st_s16(VAL(5), pp_ld_s8(0x801427A1u));
-        pp_st_s16(VAL(6), pp_ld_s8(0x80142B00u));
+        pp_st_s16(VAL(0), LD(tail_lock));
+        pp_st_s16(VAL(1), LD(g_cheats.cone_mines));
+        pp_st_s16(VAL(2), LD(g_cheats.car_mines));
+        pp_st_s16(VAL(4), LD(g_cheats.auto_abort));
+        pp_st_s16(VAL(5), LD(g_cheats.super_speed));
+        pp_st_s16(VAL(6), LD(human_nocrash));
         pp_st_s16(VAL(7), pp_ld_s8(0x80140418u));
-        pp_st_s16(VAL(8), pp_ld_s8(0x8014061Au));
-        pp_st_s16(VAL(9), pp_ld_s8(0x8013F2FCu));
+        pp_st_s16(VAL(8), LD(scenery_off));
+        pp_st_s16(VAL(9), LD(g_no_brake));
         s32 b10 = pp_ld_s8(0x80142DB0u);
-        s32 b20 = pp_ld_s8(0x801427A0u);
+        s32 b20 = LD(old_trans, 4, unlocked);
         pp_st_s16(VAL(10), (s16)(b10 == 2));
-        pp_st_s16(VAL(11), pp_ld_s8(0x80143F1Cu));
+        pp_st_s16(VAL(11), LD(g_cheats.mass));
         pp_st_s16(VAL(12), pp_ld_s8(0x8017A634u));
         pp_st_s16(VAL(17), pp_ld_s8(0x801407B0u));
         pp_st_s16(VAL(18), pp_ld_s8(0x801613ABu));
@@ -87,8 +88,8 @@ void fe_cheats_screen(void)
         pp_st_u32(CURSOR, 0);
         pp_st_u32(EXITREQ, 0);
         pp_st_u32(CODEREC, 0x803B3460u + 0xA4u * pp_ld_u32(CURSOR));
-        pp_st_f32(0x803B427Cu, 0.0f);
-        pp_st_u32(0x803B4280u, 0);
+        ST(code_deadline, 0.0f);
+        ST(cheat_step, 0);
         pp_st_u8(SETUP, 1);
     }
     u32 pad = pp_ld_u32(PAD);
@@ -97,7 +98,7 @@ void fe_cheats_screen(void)
         pad = pp_ld_u32(PAD);
         pp_st_u32(EXITREQ, 2);
     } else {
-        u32 rep = pp_ld_u32(0x80149784u);
+        u32 rep = LD(g_any_repeat);
         if (rep & 0xC00) {
             if (rep & 0x400) {
                 snd_play(0x28, 0, 1, 0);
@@ -111,9 +112,9 @@ void fe_cheats_screen(void)
                 if (cur >= 0x15) { pp_st_s32(CURSOR, 0); cur = 0; }
             }
             pp_st_u32(CODEREC, (u32)cur * 0xA4u + 0x803B3460u);
-            pp_st_f32(0x803B427Cu, 0.0f);
+            ST(code_deadline, 0.0f);
             pad = pp_ld_u32(PAD);
-            pp_st_u32(0x803B4280u, 0);
+            ST(cheat_step, 0);
         }
     }
     cur = pp_ld_s32(CURSOR);
@@ -168,7 +169,7 @@ void fe_cheats_screen(void)
         s32 v0 = (s32)CI(0x8038F648u, "", "fe_cheats_code_match", 0);
         pp_st_u8(FLAG + (u32)pp_ld_s32(CURSOR), (u8)v0);
     }
-    if (pp_ld_s8(0x80157244u) != 0) leave(4);
+    if (LD(g_abort_flag) != 0) leave(4);
     else if (pp_ld_u32(EXITREQ) != 0) leave(0x10);
 }
 

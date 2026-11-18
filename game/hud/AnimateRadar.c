@@ -8,6 +8,7 @@
  * ROM: 0x80108DA8 (408 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_AnimateRadar(u32 node);
@@ -18,7 +19,7 @@ s32 pp_AnimateRadar(u32 node)
         s32 index;
         s32 hidden;
         index = pp_ld_s32(node + 44 /*MenuNode.index*/);
-        if (index >= pp_ld_s16(0x80151AD0u) || (pp_ld_s32(0x801174B4u) & 8) || pp_ld_s16(0x801543CAu) < 2)
+        if (index >= LD(g_nplayers) || (pp_ld_s32(0x801174B4u) & 8) || pp_ld_s16(0x801543CAu) < 2)
             {
                 pp_st_s32(node + 40 /*MenuNode.word28*/, 0);
                 if (pp_ld_s8(node + 26 /*MenuNode.hidden*/) != 1)
@@ -31,7 +32,7 @@ s32 pp_AnimateRadar(u32 node)
         hidden = pp_ld_s8(0x80156CE8u) == 0;
         if (hidden == 0)
             {
-                hidden = pp_ld_s8(0x801528F0u + (u32)index * 952u + 23 /*.state*/) == 1;
+                hidden = LD(game_car, index, place_locked) == 1;
             }
         if (hidden != pp_ld_s8(node + 26 /*MenuNode.hidden*/))
             {
@@ -42,9 +43,9 @@ s32 pp_AnimateRadar(u32 node)
             {
                 return 1;
             }
-        pp_st_s16(node + 14 /*MenuNode.x*/, (s16)pp_ld_s32(0x80116028u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 32u + (u32)index * 8u + 0 /*.x*/));
-        pp_st_s16(node + 16 /*MenuNode.y*/, (s16)pp_ld_s32(0x80116028u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 32u + (u32)index * 8u + 4 /*.y*/));
-        if (pp_ld_s16(0x80151AD0u) >= 2)
+        pp_st_s16(node + 14 /*MenuNode.x*/, (s16)pp_ld_s32(0x80116028u + (u32)(LD(g_nplayers) - 1) * 32u + (u32)index * 8u + 0 /*.x*/));
+        pp_st_s16(node + 16 /*MenuNode.y*/, (s16)pp_ld_s32(0x80116028u + (u32)(LD(g_nplayers) - 1) * 32u + (u32)index * 8u + 4 /*.y*/));
+        if (LD(g_nplayers) >= 2)
             {
                 RenameBlit(node, 0x80120E34u, 0);
                 pp_st_s8(node + 24 /*MenuNode.alpha*/, 96);

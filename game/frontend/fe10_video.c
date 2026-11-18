@@ -11,6 +11,7 @@
 #include "runtime/pp_rt.h"
 #include <string.h>
 #include "rom_calls.h"
+#include "state.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -63,11 +64,11 @@ static void centred(u32 s)
  * first through the local word at fp + lo, the second kept at fp + lo + 4 */
 static void colour_words(u32 fp, u32 lo)
 {
-    pp_st_u32(fp + lo, pp_ld_u32(0x801146BCu));
+    pp_st_u32(fp + lo, LD(g_text.menu_shadow_a));
     u32 a = pp_ld_u32(fp + lo);
-    u32 b = pp_ld_u32(0x801146C0u);
-    pp_st_u32(0x80118E28u, a);
-    pp_st_u32(0x80118E2Cu, b);
+    u32 b = LD(g_text.menu_shadow_b);
+    ST(g_text.shadow_color_a, a);
+    ST(g_text.shadow_color_b, b);
     pp_st_u32(fp + lo + 4, b);
 }
 
@@ -112,7 +113,7 @@ static void box(u32 fp, int k)
         pp_st_u32(hnd, ui_box_create(0x98 - half, 0x33, half + 0xA8, t0 + 0x3B, 0xB0, 0, 0, 0));
     }
     s32 t0 = pp_ld_s16(hv);
-    u32 g = pp_ld_u32(0x8017A4E4u);
+    u32 g = LD(g_lang_strs);
     pp_st_u32(fp + 0x10, 0xFFFFFFFFu);
     pp_st_u32(fp + 0x14, 0);
     u32 w = pp_ld_u32(g + off);
@@ -126,7 +127,7 @@ static void box(u32 fp, int k)
     s32 y = t0 - (s32)n + 0x37;
     s32 x = 0xA0 - h / 4;
     u32 s3 = pp_ld_u32(tab + 4u * pp_ld_u16(pp_ld_u32(GAME + 0xC) + 0x30));
-    u32 a2 = pp_ld_s8(0x8011AD5Cu) != 0 ? 0x16u : 1u;
+    u32 a2 = LD(video_options.swap_rows) != 0 ? 0x16u : 1u;
     text_color_set(a2);
     s32 s2 = (s16)y;
     text_draw((s32)(s16)x, s2, s3);
@@ -134,7 +135,7 @@ static void box(u32 fp, int k)
     u32 ix = pp_ld_u16(pp_ld_u32(GAME + 0xC) + 0x30);
     x = h / 4 + 0xA0;
     s3 = pp_ld_u32(pp_ld_u32(GAME + 0x10) + 4u * ix + 4);
-    a2 = pp_ld_s8(0x8011AD5Cu) != 0 ? 1u : 0x16u;
+    a2 = LD(video_options.swap_rows) != 0 ? 1u : 0x16u;
     text_color_set(a2);
     text_draw((s32)(s16)x, s2, s3);
 }
@@ -146,13 +147,13 @@ void fe_video_adjust(void)
     PP_FRAME_ROM(fp, 0x138);
     pp_st_s16(0x80156988u, 0xA0);
     text_depth_set(0.0f);
-    pp_st_u32(0x80118E24u, 1);
-    pp_st_u32(0x80118E20u, 0);
+    ST(justify_v, 1);
+    ST(g_justify, 0);
     mesg_setup(0xD);
     text_color_set(1);
     pp_st_u32(fp + 0x10, fp + 0xF8);
     title_pos_calc(0, 0x8011AC84u, 0x80150B70u, 0, fp + 0xF8);
-    u32 g = pp_ld_u32(0x8017A4E4u);
+    u32 g = LD(g_lang_strs);
     s32 s1 = pp_ld_s16(fp + 0xF8), s0 = pp_ld_s16(fp + 0xFA);
     u32 s3 = pp_ld_u32(g + 0xD4);
     u32 w = text_width(s3, 0xFFFFFFFFu);
@@ -192,15 +193,15 @@ void fe_video_adjust(void)
         else if (k == 1)
             player_value(buf, 0x8012266Cu, 0x80122674u, 0x80122678u, 0x8011AD50u, (u32)s1, (u32)s0);
     }
-    pp_st_u32(0x80118E20u, 1);
-    pp_st_u32(0x80118E24u, 3);
+    ST(g_justify, 1);
+    ST(justify_v, 3);
     screen_fade_set(-1.0f);
     colour_words(fp, 0x78);
     text_depth_set(-1.0f);
     box(fp, 0);
     box(fp, 1);
-    pp_st_u32(0x80118E20u, 0);
-    pp_st_u32(0x80118E24u, 3);
+    ST(g_justify, 0);
+    ST(justify_v, 3);
 }
 
 /* 0x8010F218: the VIDEO screen's blit draw (a0 = the blit, saved only) */
@@ -254,7 +255,7 @@ s32 fe_video_draw(u32 a0)
     dl(0xFA000000u, 0xFF);
     rect(q, 0x320, p, 0x2D0);
     dl(0xE7000000u, 0);
-    if (pp_ld_s32(0x8011AC94u) == 1) {
+    if (LD(video_options.rows_built) == 1) {
         fe_video_adjust();
         return 1;
     }
@@ -262,8 +263,8 @@ s32 fe_video_draw(u32 a0)
     mesg_setup(0xD);
     text_color_set(1);
     u32 buf = fp + 0x18C;
-    if ((pp_ld_u32(0x801174B4u) & 0x7C0000u) && pp_ld_s8(0x8011AD6Cu) != 0) {
-        u32 a2 = pp_ld_u32(0x8015698Cu) + 1;
+    if ((LD(g_gstate) & 0x7C0000u) && LD(video_options.controller_flag) != 0) {
+        u32 a2 = LD(p1_cur, 5, buttons) + 1;
         CV(0x800B4360u, "iiii", "text_sprintf", 4, A(buf), A(0x80122628u), A(a2), A(pp_ld_u32(pp_ld_u32(GAME + 4) + 0x3A4)));
         centred(buf);
     } else {
@@ -271,13 +272,13 @@ s32 fe_video_draw(u32 a0)
     }
     u32 s6 = (u32)text_line_height() * 2 + 10;
     mesg_setup(0xB);
-    u32 s7 = pp_ld_u32(0x8011AD7Cu) + 5;
+    u32 s7 = LD(video_options.name_box.label_x) + 5;
     for (u32 k = 0; k != 4; k++) {
         if (pp_ld_s8(0x8011AD40u + k) == 0) continue;
         u32 a2 = k == pp_ld_u32(0x8011AD44u) ? 0x16u : 1u;
         text_color_set(a2);
         u32 nm = pp_ld_u32(pp_ld_u32(GAME + 0x10) + 4u * pp_ld_u16(pp_ld_u32(GAME + 0xC) + 0x52) + 4 * k);
-        s32 xr = (s16)(pp_ld_u32(0x8011AD7Cu) - 5);
+        s32 xr = (s16)(LD(video_options.name_box.label_x) - 5);
         u32 w = text_width(nm, 0xFFFFFFFFu);
         s32 y = (s16)s6;
         text_draw((s32)(s16)((u32)xr - w), y, nm);
@@ -288,9 +289,9 @@ s32 fe_video_draw(u32 a0)
         s6 += (u32)text_line_height();
     }
     screen_fade_set(-1.0f);
-    u32 a = pp_ld_u32(0x801146BCu), b = pp_ld_u32(0x801146C0u);
-    pp_st_u32(0x80118E28u, a);
-    pp_st_u32(0x80118E2Cu, b);
+    u32 a = LD(g_text.menu_shadow_a), b = LD(g_text.menu_shadow_b);
+    ST(g_text.shadow_color_a, a);
+    ST(g_text.shadow_color_b, b);
     pp_st_u32(fp + 0x88, a);
     pp_st_u32(fp + 0x8C, b);
     text_depth_set(-1.0f);

@@ -8,6 +8,7 @@
  * ROM: 0x800EF8F4 (1460 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_AnimateSpeed(u32 arg0);
@@ -29,27 +30,27 @@ s32 pp_AnimateSpeed(u32 arg0)
     u32 rec;
     (void)arg0;                            /* ROM only spills it to its home slot */
 
-    if (pp_ld_s8(0x8015F72Cu) == 0)
+    if (LD(speedo_on) == 0)
         return 1;
     text_depth_set(0.0f);
     pp_st_s32(0x80118E24u, 3);
     pp_st_s32(0x80118E20u, 1);
-    locked_slot(pp_ld_s16(0x80151AD0u) == 1 ? 4 : 1);
+    locked_slot(LD(g_nplayers) == 1 ? 4 : 1);
     step = font_char_width(0x38) + 1;
 
     rec = 0x8014A250u;                      /* sp+0x50: per-player 0x808-byte records */
-    for (i = 0; i < pp_ld_s16(0x80151AD0u); i++, rec += 0x808) {
-        s32 np = pp_ld_s16(0x80151AD0u);
+    for (i = 0; i < LD(g_nplayers); i++, rec += 0x808) {
+        s32 np = LD(g_nplayers);
         f32 f0, f6;
         s32 x, y, ylab, d;
         s16 y16;
         u32 s0;
 
-        if (pp_ld_s8(0x80152818u + (u32)pp_ld_s16(rec + 0x7C6) * 0x3B8u + 0xEF) == 1)
+        if (LD(game_car, pp_ld_s16(rec + 0x7C6), place_locked) == 1)
             continue;
-        f0 = (f32)(pp_ld_s16(0x80152818u + (u32)i * 0x3B8u + 0xF8) >> 2) * pp_ld_f32(0x801245ACu);
-        if (pp_ld_s8(0x801613AAu) != 0)
-            f0 = f0 * pp_ld_f32(0x801245B0u);
+        f0 = (f32)(pp_ld_s16(0x80152818u + (u32)i * 0x3B8u + 0xF8) >> 2) * LD(speed_k);
+        if (LD(metric) != 0)
+            f0 = f0 * LD(speed_kph);
         if (f0 < 0.0f)
             f0 = -f0;
         f6 = f0 / 100.0f;
@@ -79,21 +80,21 @@ s32 pp_AnimateSpeed(u32 arg0)
             text_draw((s32)(s16)x, (s32)y16, buf);
         }
 
-        x = pp_ld_s32(0x80115A48u + (u32)pp_ld_s16(0x80151AD0u) * 32u + (u32)i * 8u);
+        x = pp_ld_s32(0x80115A48u + (u32)LD(g_nplayers) * 32u + (u32)i * 8u);
         {   /* inlined object_bytes_sum_global() font metrics (two text_font_tables_refresh(t0=0)) */
             u8 t1;
             text_font_tables_refresh(0);
-            t1 = pp_ld_u8(pp_ld_u32(0x801497F0u) + 2);
+            t1 = pp_ld_u8(LD(g_text.bank) + 2);
             text_font_tables_refresh(0);
-            d = (s16)(pp_ld_u8(pp_ld_u32(0x801497F0u) + 3) + t1);
+            d = (s16)(pp_ld_u8(LD(g_text.bank) + 3) + t1);
         }
         ylab = y + d - 4;
         locked_slot(12);
         {
-            u32 lab = pp_ld_u32(pp_ld_u32(0x8017A4E4u) + (pp_ld_s8(0x801613AAu) != 0 ? 0x32C : 0x328));
+            u32 lab = pp_ld_u32(LD(g_lang_strs) + (LD(metric) != 0 ? 0x32C : 0x328));
             text_color_set(0);
             text_draw((s32)(s16)(x + 1), (s32)(s16)(ylab + 1), lab);
-            lab = pp_ld_u32(pp_ld_u32(0x8017A4E4u) + (pp_ld_s8(0x801613AAu) != 0 ? 0x32C : 0x328));
+            lab = pp_ld_u32(LD(g_lang_strs) + (LD(metric) != 0 ? 0x32C : 0x328));
             text_color_set(1);
             text_draw((s32)(s16)x, (s32)(s16)ylab, lab);
         }

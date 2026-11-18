@@ -15,6 +15,7 @@
  * ROM: 0x800908A0 (712 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_explosion_flipbook_update(u32 node, s16 update);
@@ -23,9 +24,9 @@ void pp_explosion_flipbook_update(u32 node, s16 update);
 void pp_explosion_flipbook_update(u32 node, s16 update)
 {
     {
-        if (pp_ld_s32(0x801170FCu))
+        if (LD(walk_disable))
             return;
-        if (!update || (pp_ld_s16(node + 8 /*Node.state*/) >= 0 && !pp_ld_s8(0x8014A250u + (u32)pp_ld_s16(node + 8 /*Node.state*/) * 2056u + 1600 /*Model2056.active*/)))
+        if (!update || (pp_ld_s16(node + 8 /*Node.state*/) >= 0 && !LD(cars, pp_ld_s16(node + 8 /*Node.state*/), enabled)))
             {
                 scene_node_free(pp_ld_s16(node + 6 /*Node.id*/), 0, 0);
                 pp_st_s16(node + 6 /*Node.id*/, -1);
@@ -34,11 +35,11 @@ void pp_explosion_flipbook_update(u32 node, s16 update)
             }
         if (pp_ld_s16(node + 8 /*Node.state*/) >= 0)
             {
-                pp_st_f32(pp_ld_u32(0x8012E700u + (u32)pp_ld_s16(node + 6 /*Node.id*/) * 68u + 8 /*Object68.data*/) + 9 * 4u, pp_ld_f32(0x80152818u + (u32)pp_ld_s16(node + 8 /*Node.state*/) * 952u + 8 /*Car952.pos*/ + 0 * 4u));
-                pp_st_f32(pp_ld_u32(0x8012E700u + (u32)pp_ld_s16(node + 6 /*Node.id*/) * 68u + 8 /*Object68.data*/) + 10 * 4u, pp_ld_f32(0x80152818u + (u32)pp_ld_s16(node + 8 /*Node.state*/) * 952u + 8 /*Car952.pos*/ + 1 * 4u));
-                pp_st_f32(pp_ld_u32(0x8012E700u + (u32)pp_ld_s16(node + 6 /*Node.id*/) * 68u + 8 /*Object68.data*/) + 11 * 4u, pp_ld_f32(0x80152818u + (u32)pp_ld_s16(node + 8 /*Node.state*/) * 952u + 8 /*Car952.pos*/ + 2 * 4u));
+                pp_st_f32(LD(models, pp_ld_s16(node + 6 /*Node.id*/), obj) + 9 * 4u, pp_ld_f32(0x80152818u + (u32)pp_ld_s16(node + 8 /*Node.state*/) * 952u + 8 /*Car952.pos*/ + 0 * 4u));
+                pp_st_f32(LD(models, pp_ld_s16(node + 6 /*Node.id*/), obj) + 10 * 4u, LD(game_car, pp_ld_s16(node + 8 /*Node.state*/), pos[1]));
+                pp_st_f32(LD(models, pp_ld_s16(node + 6 /*Node.id*/), obj) + 11 * 4u, LD(game_car, pp_ld_s16(node + 8 /*Node.state*/), pos[2]));
             }
-        pp_st_f32(node + 16 /*Node.value*/, pp_ld_f32(node + 16 /*Node.value*/) - pp_ld_f32(0x8002EB94u));
+        pp_st_f32(node + 16 /*Node.value*/, pp_ld_f32(node + 16 /*Node.value*/) - LD(tick_dt));
         if (pp_ld_s16(node + 8 /*Node.state*/) < 0 || pp_ld_f32(node + 16 /*Node.value*/) <= 0.0f)
             {
                 pp_st_f32(node + 16 /*Node.value*/, pp_ld_f32(0x801239C8u));
@@ -49,11 +50,11 @@ void pp_explosion_flipbook_update(u32 node, s16 update)
                         effect_node_free(node, 1);
                         return;
                     }
-                pp_st_u16(0x8012E700u + (u32)pp_ld_s16(node + 6 /*Node.id*/) * 68u + 20 /*Object68.texture*/, pp_ld_u16(0x80142908u + (u32)pp_ld_s16(node + 4 /*Node.count*/) * 2u));
+                ST(models, pp_ld_s16(node + 6 /*Node.id*/), id, pp_ld_u16(0x80142908u + (u32)pp_ld_s16(node + 4 /*Node.count*/) * 2u));
                 pp_st_s16(node + 4 /*Node.count*/, (s16)(pp_ld_s16(node + 4 /*Node.count*/) + 1));
                 if (pp_ld_s16(node + 8 /*Node.state*/) >= 0)
                     {
-                        if (pp_ld_s16(0x8014A108u) < 4 && (pp_ld_s8(0x80156994u) || pp_ld_s8(0x8014978Cu) >= 6) && pp_ld_s16(node + 4 /*Node.count*/) == 4)
+                        if (LD(g_num_humans) < 4 && (pp_ld_s8(0x80156994u) || LD(g_track_index) >= 6) && pp_ld_s16(node + 4 /*Node.count*/) == 4)
                             pp_call_v(0x8038A408u, "ii", "func_8038A408", 2, pp_ai(0x80152818u + (u32)pp_ld_s16(node + 8 /*Node.state*/) * 952u + 8 /*Car952.pos*/), pp_ai((u32)(s32)pp_ld_s16(node + 8 /*Node.state*/)));   /* ROM: a1 = (s16)node->state */
                         if (pp_ld_s16(node + 4 /*Node.count*/) == 3)
                             car_explosion_spawn(pp_ld_s16(node + 8 /*Node.state*/));

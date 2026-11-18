@@ -16,6 +16,7 @@
  * ROM: 0x800D0424 (996 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_positions(u32 m);
@@ -42,7 +43,7 @@ void pp_positions(u32 m)
         pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(m + 76 /*MODELDAT.W*/ + 0 * 4u) * pp_ld_f32(m + 1588 /*MODELDAT.dt*/));
         pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(m + 76 /*MODELDAT.W*/ + 1 * 4u) * pp_ld_f32(m + 1588 /*MODELDAT.dt*/));
         pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(m + 76 /*MODELDAT.W*/ + 2 * 4u) * pp_ld_f32(m + 1588 /*MODELDAT.dt*/));
-        if (pp_ld_s32(0x8014A110u) == 4)
+        if (LD(g_game_mode) == 4)
             {
                 pp_st_f32(m + 736 /*MODELDAT.angle*/ + 0 * 4u, pp_ld_f32(_fp + 0 + 0 * 4u) + pp_ld_f32(m + 736 /*MODELDAT.angle*/ + 0 * 4u));
                 pp_st_f32(m + 736 /*MODELDAT.angle*/ + 1 * 4u, pp_ld_f32(_fp + 0 + 1 * 4u) + pp_ld_f32(m + 736 /*MODELDAT.angle*/ + 1 * 4u));
@@ -51,7 +52,7 @@ void pp_positions(u32 m)
         rotateuv(_fp + 0, m + 748 /*MODELDAT.UV*/);
         if ((pp_ld_s32(m + 1808 /*MODELDAT.frame*/) & 1023) == 1023)
             {
-                if (pp_ld_s8(0x801427A1u) != 0)
+                if (LD(g_cheats.super_speed) != 0)
                     {
                         car_orientation_renormalize(m);
                     }

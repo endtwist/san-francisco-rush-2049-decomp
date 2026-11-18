@@ -13,6 +13,7 @@
  * ROM: 0x800AAB3C (812 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 static void pp_tr_static_init(void);
 void pp__tr_init(u32 s);
@@ -42,18 +43,18 @@ void pp_tr_static_init(void)
                 pp_st_s32(0x80152578u + (u32)code * 4u, length);
                 for (n = 0; n < (1 << (pp_ld_s32(0x8011E888u + (u32)code * 4u) & 31)); n++)
                     {
-                        pp_st_u8(0x80152468u + (u32)length++ * 1u, (u8)code);
+                        ST(zlib_length_code, length++, code, (u8)code);
                     }
             }
         ;
-        pp_st_u8(0x80152468u + (u32)(length - 1) * 1u, (u8)code);
+        ST(zlib_length_code, length - 1, code, (u8)code);
         dist = 0;
         for (code = 0; code < 16; code++)
             {
                 pp_st_s32(0x80152600u + (u32)code * 4u, dist);
                 for (n = 0; n < (1 << (pp_ld_s32(0x8011E8FCu + (u32)code * 4u) & 31)); n++)
                     {
-                        pp_st_u8(0x80152260u + (u32)dist++ * 1u, (u8)code);
+                        ST(zlib_dist_code, dist++, code, (u8)code);
                     }
             }
         ;
@@ -63,7 +64,7 @@ void pp_tr_static_init(void)
                 pp_st_s32(0x80152600u + (u32)code * 4u, dist << 7);
                 for (n = 0; n < (1 << ((pp_ld_s32(0x8011E8FCu + (u32)code * 4u) - 7) & 31)); n++)
                     {
-                        pp_st_u8(0x80152260u + (u32)(256 + dist++) * 1u, (u8)code);
+                        ST(zlib_dist_code, 256 + dist++, code, (u8)code);
                     }
             }
         ;
@@ -71,18 +72,18 @@ void pp_tr_static_init(void)
             pp_st_u16(_fp + 8 + (u32)bits * 2u, 0);
         n = 0;
         while (n <= 143)
-            pp_st_u16(0x801249F0u + (u32)n++ * 4u + 2 /*ct_data_s.dl*/ + 0 /*.len*/, 8), ({ u32 _t1 = _fp + 8 + 8 * 2u; u16 _o = pp_ld_u16(_t1); u16 _n = (u16)(_o + 1); pp_st_u16(_t1, _n); _o; });
+            ST(arr_801249F2, n++, len, 8), ({ u32 _t1 = _fp + 8 + 8 * 2u; u16 _o = pp_ld_u16(_t1); u16 _n = (u16)(_o + 1); pp_st_u16(_t1, _n); _o; });
         while (n <= 255)
-            pp_st_u16(0x801249F0u + (u32)n++ * 4u + 2 /*ct_data_s.dl*/ + 0 /*.len*/, 9), ({ u32 _t2 = _fp + 8 + 9 * 2u; u16 _o = pp_ld_u16(_t2); u16 _n = (u16)(_o + 1); pp_st_u16(_t2, _n); _o; });
+            ST(arr_801249F2, n++, len, 9), ({ u32 _t2 = _fp + 8 + 9 * 2u; u16 _o = pp_ld_u16(_t2); u16 _n = (u16)(_o + 1); pp_st_u16(_t2, _n); _o; });
         while (n <= 279)
-            pp_st_u16(0x801249F0u + (u32)n++ * 4u + 2 /*ct_data_s.dl*/ + 0 /*.len*/, 7), ({ u32 _t3 = _fp + 8 + 7 * 2u; u16 _o = pp_ld_u16(_t3); u16 _n = (u16)(_o + 1); pp_st_u16(_t3, _n); _o; });
+            ST(arr_801249F2, n++, len, 7), ({ u32 _t3 = _fp + 8 + 7 * 2u; u16 _o = pp_ld_u16(_t3); u16 _n = (u16)(_o + 1); pp_st_u16(_t3, _n); _o; });
         while (n <= 287)
-            pp_st_u16(0x801249F0u + (u32)n++ * 4u + 2 /*ct_data_s.dl*/ + 0 /*.len*/, 8), ({ u32 _t4 = _fp + 8 + 8 * 2u; u16 _o = pp_ld_u16(_t4); u16 _n = (u16)(_o + 1); pp_st_u16(_t4, _n); _o; });
+            ST(arr_801249F2, n++, len, 8), ({ u32 _t4 = _fp + 8 + 8 * 2u; u16 _o = pp_ld_u16(_t4); u16 _n = (u16)(_o + 1); pp_st_u16(_t4, _n); _o; });
         pp_gen_codes(0x801249F0u, 256 + 1 + 29 + 1, _fp + 8);
         for (n = 0; n < 30; n++)
             {
-                pp_st_u16(0x80124E70u + (u32)n * 4u + 2 /*ct_data_s.dl*/ + 0 /*.len*/, 5);
-                pp_st_u16(0x80124E70u + (u32)n * 4u + 0 /*ct_data_s.fc*/ + 0 /*.code*/, (u16)pp_bi_reverse((u32)n, 5));
+                ST(arr_80124E70, n, dl, 5);
+                ST(arr_80124E70, n, code, (u16)pp_bi_reverse((u32)n, 5));
             }
         pp_st_s32(0x8011EA10u, 1);
     }

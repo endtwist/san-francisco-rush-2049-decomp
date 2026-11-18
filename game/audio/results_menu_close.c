@@ -8,15 +8,16 @@
  * ROM: 0x800F8754 (76 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_results_menu_close(void)
 {
     results_menu_boxes_set(0);
     ui_boxes_release_all(1);
-    if (pp_ld_u32(0x8011472Cu) != 0) {
+    if (LD(results_menu.handle) != 0) {
         RemoveBlit(pp_ld_u32(0x8011472Cu));
-        pp_st_u32(0x8011472Cu, 0);
+        ST(results_menu.handle, 0);
     }
     pp_st_u8(0x80114728u, 0);
 }

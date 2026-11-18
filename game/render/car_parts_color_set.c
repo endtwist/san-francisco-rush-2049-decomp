@@ -8,6 +8,7 @@
  * ROM: 0x80092FE0 (188 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_car_parts_color_set(s16 idx, u32 val);
 
@@ -23,17 +24,17 @@ void pp_car_parts_color_set(s16 idx, u32 val)
         s16 e;
         s16 f;
         a = pp_ld_s16(r + 2 /*PlayerRec.a*/);
-        pp_st_u32(0x8012E700u + (u32)a * 68u + 60 /*ModelSlot.v3C*/, pp_ld_u32(val));
+        ST(models, a, v3C, pp_ld_u32(val));
         b = pp_ld_s16(r + 18 /*PlayerRec.b*/);
-        pp_st_u32(0x8012E700u + (u32)b * 68u + 60 /*ModelSlot.v3C*/, pp_ld_u32(val));
+        ST(models, b, v3C, pp_ld_u32(val));
         c = pp_ld_s16(r + 30 /*PlayerRec.c*/);
-        pp_st_u32(0x8012E700u + (u32)c * 68u + 60 /*ModelSlot.v3C*/, pp_ld_u32(val));
+        ST(models, c, v3C, pp_ld_u32(val));
         d = pp_ld_s16(r + 34 /*PlayerRec.d*/);
-        pp_st_u32(0x8012E700u + (u32)d * 68u + 60 /*ModelSlot.v3C*/, pp_ld_u32(val));
+        ST(models, d, v3C, pp_ld_u32(val));
         e = pp_ld_s16(r + 38 /*PlayerRec.e*/);
-        pp_st_u32(0x8012E700u + (u32)e * 68u + 60 /*ModelSlot.v3C*/, pp_ld_u32(val));
+        ST(models, e, v3C, pp_ld_u32(val));
         f = pp_ld_s16(r + 42 /*PlayerRec.f*/);
-        pp_st_u32(0x8012E700u + (u32)f * 68u + 60 /*ModelSlot.v3C*/, pp_ld_u32(val));
+        ST(models, f, v3C, pp_ld_u32(val));
     }
 }
 

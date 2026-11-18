@@ -8,6 +8,7 @@
  * ROM: 0x800145DC (72 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_hwEnableIrq(void);
@@ -15,7 +16,7 @@ void pp_hwEnableIrq(void);
 void pp_hwEnableIrq(void)
 {
     {
-        if (pp_ld_s32(0x8002C5DCu) > 0)
+        if (LD(g_hw.engine_lock_depth) > 0)
             {
                 if (({ u32 _t1 = 0x8002C5DCu; s32 _o = pp_ld_s32(_t1); s32 _n = _o - 1; pp_st_s32(_t1, _n); _n; }) == 0)
                     {

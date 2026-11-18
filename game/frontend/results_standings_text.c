@@ -7,6 +7,7 @@
  * ROM: 0x800F0914 (1584 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 /* IDO cvt.w.s-based float -> u32 (see header) */
@@ -29,11 +30,11 @@ void pp_results_standings_text(void);
 /* results_standings_text @ 0x800F0914: hand decompiled (wave2/loop) */
 void pp_results_standings_text(void)
 {
-    s32 mirror = pp_ld_s8(0x80152570u);
-    s32 track = pp_ld_s8(0x8014978Cu);
-    pp_st_s16(0x80142528u, (s16)((mirror ? 6 : 0) + track));
-    s32 kind = pp_ld_s8(0x801148D0u);
-    s32 row = pp_ld_s16(0x80142528u);
+    s32 mirror = LD(hhigh);
+    s32 track = LD(g_track_index);
+    ST(g_results.records_group, (s16)((mirror ? 6 : 0) + track));
+    s32 kind = LD(g_results.record_kind);
+    s32 row = LD(g_results.records_group);
     u32 ent = 0x80151690u + (u32)(row * 60) + (u32)(kind * 20);          /* $s3 */
     u32 tim = 0x80150F88u + (u32)(row * 96) + (u32)(kind * 20) + 4u;     /* $s4 */
     f32 t = pp_ld_f32(0x8002E870u + (u32)((mirror ? 0x13 : 0) * 4) + (u32)(track * 4));
@@ -68,13 +69,13 @@ void pp_results_standings_text(void)
                   pp_ai(secs % 60u), pp_ai(ms));
     }
     const u32 s = 0x80149778u;
-    if (pp_ld_u32(s) == 0) return;
+    if (LD(g_results.title_box) == 0) return;
     rom_osRecvMesg(0x801461D0u, 0, 1);
     text_font_set(0xDu);          /* IPA: $s2 */
     rom_osSendMesg(0x801461D0u, 0, 0);
     u32 g = 0x8017A4E0u;
     u32 tab = pp_ld_u32(g + 0x10) + pp_ld_u16(pp_ld_u32(g + 0xC) + 0x36) * 4u;
-    u32 obj = pp_ld_u32(tab + (u32)(pp_ld_s8(0x801148D0u) * 4));
+    u32 obj = pp_ld_u32(tab + (u32)(LD(g_results.record_kind) * 4));
     s32 width = text_width(obj, -1);
     s32 sum = text_line_height();
     s32 half = width / 2;

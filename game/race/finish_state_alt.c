@@ -15,6 +15,7 @@
  * ROM: 0x800F8B70 (556 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_finish_state_alt(void);
@@ -25,19 +26,19 @@ void pp_finish_state_alt(void)
         s32 i;
         u32 msg;
         u32 e;
-        if (pp_ld_s8(0x80114728u) == 0)
+        if (LD(results_menu.shown) == 0)
             {
                 results_menu_boxes_set(1);
-                pp_st_s32(0x801391E0u, 0);
+                ST(results_menu.selected, 0);
                 if (results_menu_row_enabled(0) == 0)
                     {
                         for (; ; )
                             {
-                                i = pp_ld_s32(0x801391E0u) + 1;
-                                pp_st_s32(0x801391E0u, i);
+                                i = LD(results_menu.selected) + 1;
+                                ST(results_menu.selected, i);
                                 if (i >= 7)
                                     {
-                                        pp_st_s32(0x801391E0u, 0);
+                                        ST(results_menu.selected, 0);
                                         break;
                                     }
                                 if (results_menu_row_enabled(i) != 0)
@@ -47,10 +48,10 @@ void pp_finish_state_alt(void)
                             }
                     }
                 pp_st_s32(0x8011472Cu, NewMultiBlit(0, 0, 0x80114700u, 1));
-                pp_st_s8(0x80114728u, 1);
+                ST(results_menu.shown, 1);
             }
         blink_resurrecting_cars();
-        if (pp_ld_s8(0x80157244u) != 0)
+        if (LD(g_abort_flag) != 0)
             {
                 rom_osRecvMesg(0x80142728u, 0, 1);
                 msg = snd_cmd_alloc();
@@ -58,12 +59,12 @@ void pp_finish_state_alt(void)
                 rom_osSendMesg(0x80142728u, 0, 0);
                 rom_osSendMesg(0x801427A8u, msg, 0);
                 track_data_release((s32)pp_ld_s8(0x8014978Cu));
-                while ((e = pp_ld_u32(0x801391F0u)) != 0)
+                while ((e = LD(freelist)) != 0)
                     {
                         effect_node_free(e, 1);
                     }
                 poly_pool_reset();
-                pp_st_s16(0x80151AD0u, 1);
+                ST(g_nplayers, 1);
                 split_views_setup_2p_narrow(1);
                 if (pp_ld_s32(0x801541A4u) != 0)
                     {
@@ -73,17 +74,17 @@ void pp_finish_state_alt(void)
                 gfx_fill_screen(1);
                 pp_st_s32(0x801174BCu, 1);
                 results_menu_close();
-                pp_st_s32(0x801174B8u, 4);
+                ST(g_gstate_next, 4);
             }
         else
-            if (pp_ld_s32(0x80138870u) == 1)
+            if (LD(results_menu.mode) == 1)
                 {
                     results_menu_input();
                 }
             else
-                if (pp_ld_s32(0x80138870u) == 2)
+                if (LD(results_menu.mode) == 2)
                     {
-                        if (pp_ld_u32(0x8015694Cu) & 7)
+                        if (LD(g_any_edge) & 7)
                             {
                                 menu_input_sound_play(4);
                                 results_menu_boxes_set(1);

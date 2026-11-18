@@ -10,6 +10,7 @@
  * ROM: 0x8009079C (260 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_effect_node_free(u32 node, s32 unlink);
@@ -26,9 +27,9 @@ void pp_effect_node_free(u32 node, s32 unlink)
         pp_st_s16(node + 6 /*Node.handle*/, -1);
         if (unlink)
             {
-                current = pp_ld_u32(0x801391F0u);
+                current = LD(freelist);
                 if (node == current)
-                    pp_st_u32(0x801391F0u, pp_ld_u32(current + 0 /*Node.next*/));
+                    ST(freelist, pp_ld_u32(current + 0 /*Node.next*/));
                 else
                     {
                         previous = current;
@@ -40,9 +41,9 @@ void pp_effect_node_free(u32 node, s32 unlink)
                             pp_st_u32(previous + 0 /*Node.next*/, pp_ld_u32(node + 0 /*Node.next*/));
                     }
             }
-        pp_st_u32(node + 0 /*Node.next*/, pp_ld_u32(0x801392C8u));
+        pp_st_u32(node + 0 /*Node.next*/, LD(effect_nodes.free_list));
         pp_st_s16(0x8012E66Cu, (s16)(pp_ld_s16(0x8012E66Cu) - 1));
-        pp_st_u32(0x801392C8u, node);
+        ST(effect_nodes.free_list, node);
         if (pp_ld_s16(0x8012E678u) < pp_ld_s16(0x8012E66Cu))
             pp_st_s16(0x8012E678u, pp_ld_s16(0x8012E66Cu));
     }

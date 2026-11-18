@@ -10,6 +10,7 @@
  * ROM: 0x8001E50C (380 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 u32 pp_sndGetPitch(u8 note, u32 encoded_value);
 
@@ -40,7 +41,7 @@ u32 pp_sndGetPitch(u8 note, u32 encoded_value)
             {
                 value = (f32)(encoded_value & 16777215u);
             }
-        return pp_f2i_u32((value * 4096.0f) / (f32)pp_ld_s32(0x8004F800u));
+        return pp_f2i_u32((value * 4096.0f) / (f32)LD(g_synth.mixer_rate));
     }
 }
 

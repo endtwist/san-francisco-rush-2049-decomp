@@ -10,6 +10,7 @@
  * ROM: 0x8008C5E0 (160 bytes)  atanf_poly
  */
 #include "pp_rt.h"
+#include "state.h"
 
 static f32 pp_atanf_poly(f32 arg0);
 f32 pp_atanf_pos(f32 arg0);
@@ -21,8 +22,8 @@ f32 pp_atanf_poly(f32 arg0)
         f32 square;
         f32 constant;
         square = arg0 * arg0;
-        constant = pp_ld_f32(0x801238C0u);
-        return (((((pp_ld_f32(0x801238C4u) * square + pp_ld_f32(0x801238C8u)) * square + pp_ld_f32(0x801238CCu)) * square + pp_ld_f32(0x801238D0u)) * square + constant) / (((((square + pp_ld_f32(0x801238D4u)) * square + pp_ld_f32(0x801238D8u)) * square + pp_ld_f32(0x801238DCu)) * square + pp_ld_f32(0x801238E0u)) * square + constant)) * arg0;
+        constant = LD(atanf_coef.p0);
+        return (((((LD(atanf_coef.p4) * square + LD(atanf_coef.p3)) * square + LD(atanf_coef.p2)) * square + LD(atanf_coef.p1)) * square + constant) / (((((square + LD(atanf_coef.q4)) * square + LD(atanf_coef.q3)) * square + LD(atanf_coef.q2)) * square + LD(atanf_coef.q1)) * square + constant)) * arg0;
     }
 }
 
@@ -30,15 +31,15 @@ f32 pp_atanf_poly(f32 arg0)
 f32 pp_atanf_pos(f32 arg0)
 {
     {
-        if (arg0 < pp_ld_f32(0x801238E4u))
+        if (arg0 < LD(atanf_range.small_limit))
             {
                 return pp_atanf_poly(arg0);
             }
-        if (pp_ld_f32(0x801238E8u) < arg0)
+        if (LD(atanf_range.large_limit) < arg0)
             {
-                return pp_ld_f32(0x801238ECu) - pp_atanf_poly(1.0f / arg0);
+                return LD(atanf_range.half_pi) - pp_atanf_poly(1.0f / arg0);
             }
-        return pp_atanf_poly((arg0 - 1.0f) / (arg0 + 1.0f)) + pp_ld_f32(0x801238F0u);
+        return pp_atanf_poly((arg0 - 1.0f) / (arg0 + 1.0f)) + LD(atanf_range.quarter_pi);
     }
 }
 

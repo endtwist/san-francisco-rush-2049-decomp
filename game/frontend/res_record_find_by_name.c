@@ -8,6 +8,7 @@
  * ROM: 0x80092E2C (436 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static inline u32 pp_strcpy_(u32 d, u32 s)
@@ -40,9 +41,9 @@ s32 pp_res_record_find_by_name(u32 name, s8 first, s8 last, s8 complain)
             {
                 first = 0;
             }
-        if (last < 0 || last >= pp_ld_u8(0x80140BDCu))
+        if (last < 0 || last >= LD(g_lang))
             {
-                last = (s8)(pp_ld_u8(0x80140BDCu) - 1);
+                last = (s8)(LD(g_lang) - 1);
             }
         for (i = first; i <= last; i++)
             {
@@ -62,7 +63,7 @@ s32 pp_res_record_find_by_name(u32 name, s8 first, s8 last, s8 complain)
                     ;
                 return -1;
             }
-        return ((s32)(found - pp_ld_u32(0x801161F4u + (u32)i * 8u + 0 /*RecTable.base*/)) / 88) | (i << 10);
+        return ((s32)(found - LD(model_tabs, i, ptr)) / 88) | (i << 10);
     }
 }
 

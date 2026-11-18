@@ -21,6 +21,7 @@
  * ROM: 0x80010110 (80 bytes)  osYieldThread
  */
 #include "pp_rt.h"
+#include "state.h"
 #include <string.h>
 #include "rom_calls.h"
 
@@ -31,9 +32,9 @@ u32 gc_ai_dram_addr, gc_ai_len;   /* host AI registers (AI_DRAM_ADDR / AI_LEN) *
 s32 audio_ai_set_next_buffer(u32 vaddr, u32 len)
 {
     u32 a1 = vaddr;
-    if (pp_ld_u8(0x8002C3C0u) != 0)
+    if (LD(g___osAiNeedsAlign) != 0)
         a1 = vaddr - 0x2000;
-    pp_st_u8(0x8002C3C0u, ((vaddr + len) & 0x1FFF) == 0 ? 1 : 0);
+    ST(g___osAiNeedsAlign, ((vaddr + len) & 0x1FFF) == 0 ? 1 : 0);
     gc_ai_dram_addr = rom_osVirtualToPhysical(a1);
     gc_ai_len = len;
     return 0;

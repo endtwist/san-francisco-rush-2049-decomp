@@ -10,6 +10,7 @@
  * ROM: 0x800C46D0 (1484 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_car_orient_on_path(s32 mode, s32 idx, s32 path, u32 m);
@@ -32,14 +33,14 @@ void pp_car_orient_on_path(s32 mode, s32 idx, s32 path, u32 m)
         f32 len;
         if (path < 0)
             {
-                v0 = pp_ld_u32(0x801407F4u) + (u32)(idx * 6) * 1u;
+                v0 = LD(route_pts) + (u32)(idx * 6) * 1u;
                 pp_st_f32(_fp + 0 + 0 * 4u, (f32)pp_ld_s16(v0 + 0 * 2u));
                 pp_st_f32(_fp + 0 + 1 * 4u, (f32)pp_ld_s16(v0 + 1 * 2u));
                 pp_st_f32(_fp + 0 + 2 * 4u, (f32)pp_ld_s16(v0 + 2 * 2u));
-                if (idx + 1 == pp_ld_u16(0x801407F0u))
+                if (idx + 1 == LD(g_map_net))
                     {
-                        t = pp_ld_s16(0x80151CE8u + (u32)(pp_ld_s16(0x80151CEAu) * 80) * 1u + 46 * 1u);
-                        v1 = pp_ld_u32(0x801407F4u) + (u32)(t * 6) * 1u;
+                        t = pp_ld_s16(0x80151CE8u + (u32)(LD(cp_hdr.loop_checkpoint) * 80) * 1u + 46 * 1u);
+                        v1 = LD(route_pts) + (u32)(t * 6) * 1u;
                         pp_st_f32(_fp + 12 + 0 * 4u, (f32)(pp_ld_s16(v1 + 0 * 2u) - pp_ld_s16(v0 + 0 * 2u)));
                         pp_st_f32(_fp + 12 + 1 * 4u, (f32)(pp_ld_s16(v1 + 1 * 2u) - pp_ld_s16(v0 + 1 * 2u)));
                         pp_st_f32(_fp + 12 + 2 * 4u, (f32)(pp_ld_s16(v1 + 2 * 2u) - pp_ld_s16(v0 + 2 * 2u)));
@@ -61,7 +62,7 @@ void pp_car_orient_on_path(s32 mode, s32 idx, s32 path, u32 m)
                     pp_st_f32(_fp + 0 + 2 * 4u, (f32)pp_ld_s16(v0 + 2 * 2u));
                     if (idx + 1 == pp_ld_u16(0x8012E5E8u + (u32)(path * 8) * 1u))
                         {
-                            t = pp_ld_s16(0x80151CE8u + (u32)(pp_ld_s16(0x80151CEAu) * 80) * 1u + 48 * 1u + (u32)(path * 2) * 1u);
+                            t = pp_ld_s16(0x80151CE8u + (u32)(LD(cp_hdr.loop_checkpoint) * 80) * 1u + 48 * 1u + (u32)(path * 2) * 1u);
                             v1 = pts + (u32)(t * 4) * 2u;
                             pp_st_f32(_fp + 12 + 0 * 4u, (f32)(pp_ld_s16(v1 + 0 * 2u) - pp_ld_s16(v0 + 0 * 2u)));
                             pp_st_f32(_fp + 12 + 1 * 4u, (f32)(pp_ld_s16(v1 + 1 * 2u) - pp_ld_s16(v0 + 1 * 2u)));
@@ -76,7 +77,7 @@ void pp_car_orient_on_path(s32 mode, s32 idx, s32 path, u32 m)
                 }
             else
                 {
-                    br = pp_ld_u32(0x801407FCu) + (u32)(path * 16) * 1u;
+                    br = LD(road_graph.branches) + (u32)(path * 16) * 1u;
                     v0 = pp_ld_u32(br + 12 * 1u) + (u32)(idx * 6) * 1u;
                     pp_st_f32(_fp + 0 + 0 * 4u, (f32)pp_ld_s16(v0 + 0 * 2u));
                     pp_st_f32(_fp + 0 + 1 * 4u, (f32)pp_ld_s16(v0 + 1 * 2u));
@@ -86,12 +87,12 @@ void pp_car_orient_on_path(s32 mode, s32 idx, s32 path, u32 m)
                             a1 = pp_ld_s8(br + 4 * 1u);
                             if (a1 >= 0)
                                 {
-                                    rec = pp_ld_u32(0x801407FCu) + (u32)(a1 * 16) * 1u;
+                                    rec = LD(road_graph.branches) + (u32)(a1 * 16) * 1u;
                                     v1 = pp_ld_u32(rec + 12 * 1u) + (u32)(pp_ld_u16(br + 6 * 1u) * 6) * 1u;
                                 }
                             else
                                 {
-                                    v1 = pp_ld_u32(0x801407F4u) + (u32)(pp_ld_u16(br + 6 * 1u) * 6) * 1u;
+                                    v1 = LD(route_pts) + (u32)(pp_ld_u16(br + 6 * 1u) * 6) * 1u;
                                 }
                             pp_st_f32(_fp + 12 + 0 * 4u, (f32)pp_ld_s16(v1 + 0 * 2u) - pp_ld_f32(_fp + 0 + 0 * 4u));
                             pp_st_f32(_fp + 12 + 1 * 4u, (f32)pp_ld_s16(v1 + 1 * 2u) - pp_ld_f32(_fp + 0 + 1 * 4u));

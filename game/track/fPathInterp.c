@@ -12,6 +12,7 @@
  * ROM: 0x800A61B0  mat3_mul_vec3
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_trk_seg_local(u32 origin, u32 basis, u32 position, u32 out);
@@ -58,8 +59,8 @@ void pp_fPathInterp(s32 arg0, u16 idx, u32 pos, u32 outPos, u32 outMat)
         f32 uu;
         f32 off;
         next = idx + 1 < pp_ld_u16(pp_ld_u32(0x801526F0u)) ? idx + 1 : 0;
-        r0 = pp_ld_u32(0x80152034u) + idx * 132u;
-        r1 = pp_ld_u32(0x80152034u) + (u32)next * 132u;
+        r0 = LD(g_segs) + idx * 132u;
+        r1 = LD(g_segs) + (u32)next * 132u;
         pp_trk_seg_local(r0 + 0 /*.pos*/, r0 + 12 /*.uvs*/ + 0 * 12u, pos, _fp + 96);
         len = pp_ld_f32(_fp + 96 + 0 * 4u) * (pp_ld_f32(r0 + 96 /*.skew1*/) - pp_ld_f32(r0 + 92 /*.skew0*/)) + pp_ld_f32(r0 + 88 /*.len0*/);
         u = (pp_ld_f32(_fp + 96 + 2 * 4u) - pp_ld_f32(_fp + 96 + 0 * 4u) * pp_ld_f32(r0 + 92 /*.skew0*/)) / len;

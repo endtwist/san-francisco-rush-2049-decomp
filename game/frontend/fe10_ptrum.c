@@ -10,6 +10,7 @@
 #include "runtime/pp_rt.h"
 #include <string.h>
 #include "rom_calls.h"
+#include "state.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -48,9 +49,9 @@ s32 pause_rumble_draw(u32 blit)
     if (n > 0) {
         u32 p = 0;
         do {
-            u32 v = pp_ld_u8(0x8014A118u + 0x4Cu * p + 1);
+            u32 v = LD(players, p, port);
             p = (p + 1) & 0xFFFF;
-            if (pp_ld_s8(0x80144030u + 0x304u * v + 6) == 0) all = 0;
+            if (LD(paks, v, rumble_pak) == 0) all = 0;
         } while ((s32)p < n);
     }
     if (!all) {
@@ -59,7 +60,7 @@ s32 pause_rumble_draw(u32 blit)
         s32 h = line_h();
         s32 y = (s16)(pp_ld_s32(0x8011712Cu) - h / 2);
         text_color_set(0x16);
-        centre(x, y, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x388));
+        centre(x, y, pp_ld_u32(LD(g_lang_strs) + 0x388));
     }
     lock(0xB);
     text_color_set(1);
@@ -75,8 +76,8 @@ s32 pause_rumble_draw(u32 blit)
             centre(x, y, pp_ld_u32(pp_ld_u32(rec + 0x48)) + 0x14);
             y = (s16)(y + line_h());
             u32 v = pp_ld_u8(rec + 1);
-            u32 s = pp_ld_s8(0x80144036u + 0x304u * v) == 0 ? pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x2A8)
-                                                            : pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x2AC);
+            u32 s = LD(paks, v, rumble_pak) == 0 ? pp_ld_u32(LD(g_lang_strs) + 0x2A8)
+                                                            : pp_ld_u32(LD(g_lang_strs) + 0x2AC);
             text_color_set(1);
             centre(x, y, s);
             p = (p + 1) & 0xFFFF;

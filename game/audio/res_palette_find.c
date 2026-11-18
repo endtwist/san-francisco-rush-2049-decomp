@@ -13,6 +13,7 @@
  * ROM: 0x800B0F68 (364 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 u32 pp_res_palette_find(u32 name, u32 out, s8 lo, s8 hi);
@@ -28,9 +29,9 @@ u32 pp_res_palette_find(u32 name, u32 out, s8 lo, s8 hi)
             {
                 lo = 0;
             }
-        if (hi < 0 || hi >= pp_ld_u8(0x80140BDCu))
+        if (hi < 0 || hi >= LD(g_lang))
             {
-                hi = (s8)(pp_ld_u8(0x80140BDCu) - 1);
+                hi = (s8)(LD(g_lang) - 1);
             }
         for (i = lo; i <= hi; i++)
             {
@@ -49,7 +50,7 @@ u32 pp_res_palette_find(u32 name, u32 out, s8 lo, s8 hi)
                 pp_st_u16(out, 0);
                 return 0;
             }
-        pp_st_u16(out, (u16)(pp_div_s32((s32)(found - pp_ld_u32(0x80138670u + (u32)i * 8u + 0 /*.base*/)) / 1, 24) | (i << 10)));
+        pp_st_u16(out, (u16)(pp_div_s32((s32)(found - LD(arr_80138670, i, pal)) / 1, 24) | (i << 10)));
         return found;
     }
 }

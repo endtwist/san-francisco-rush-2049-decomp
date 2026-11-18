@@ -15,6 +15,7 @@
  * ROM: 0x80092360 (292 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static u32 pp_snd_node_alloc(void);
@@ -27,13 +28,13 @@ static
 u32 pp_snd_node_alloc(void)
 {
     {
-        u32 node = pp_ld_u32(0x80143FF8u + 8 /*List.head*/);
+        u32 node = LD(snd_free_list.head);
         if (node == 0)
             {
             }
-        pp_st_u32(node + 12 /*Node68.tag*/, (pp_ld_u32(0x80110254u) << (pp_ld_u32(0x801460F8u) & 31)) | (pp_ld_u32(node + 12 /*Node68.tag*/) & pp_ld_u32(0x80146104u)));
-        if (pp_ld_u32(0x80110254u) >= (~pp_ld_u32(0x80146104u) >> ((pp_ld_u32(0x801460F8u) + 1) & 31)))
-            pp_st_u32(0x80110254u, 1);
+        pp_st_u32(node + 12 /*Node68.tag*/, (LD(snd_handle.source_serial) << (pp_ld_u32(0x801460F8u) & 31)) | (pp_ld_u32(node + 12 /*Node68.tag*/) & pp_ld_u32(0x80146104u)));
+        if (LD(snd_handle.source_serial) >= (~pp_ld_u32(0x80146104u) >> ((pp_ld_u32(0x801460F8u) + 1) & 31)))
+            ST(snd_handle.source_serial, 1);
         else
             ({ u32 _t1 = 0x80110254u; u32 _o = pp_ld_u32(_t1); u32 _n = _o + 1; pp_st_u32(_t1, _n); _o; });
         pp_st_u32(node + 64 /*Node68.p64*/, 0);
@@ -43,7 +44,7 @@ u32 pp_snd_node_alloc(void)
         pp_st_f32(node + 32 /*Node68.f32*/, -1.0f);
         pp_st_f32(node + 48 /*Node68.f48*/, 1.0f);
         pp_list_remove(0x80143FF8u, node);
-        pp_list_insert_before(0x80144C50u, node, pp_ld_u32(0x80144C50u + 8 /*List.head*/));
+        pp_list_insert_before(0x80144C50u, node, LD(list2));
         pp_st_u32(node + 8 /*Node68.list*/, 0x80144C50u);
         return node;
     }

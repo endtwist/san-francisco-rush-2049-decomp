@@ -11,6 +11,7 @@
  * ROM: 0x800F7A98 (392 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 u32 pp_track_coin_collected(s32 player, s32 bit);
 
@@ -22,16 +23,16 @@ u32 pp_track_coin_collected(s32 player, s32 bit)
         u32 p;
         u32 ref;
         u32 data;
-        if (pp_ld_u32(0x801174B4u) & 8)
+        if (LD(g_gstate) & 8)
             return 1;
-        selector = pp_ld_s8(0x8014978Cu);
+        selector = LD(g_track_index);
         if (selector >= 0 && selector < 6)
             {
                 p = 0x8014A118u + (u32)player * 76u;
                 ref = pp_ld_u32(p + 72 /*Player76.ref*/);
                 if (!ref)
                     {
-                        return pp_ld_u16(pp_ld_u32(pp_ld_u32(pp_ld_u32(0x80146150u + pp_ld_u8(p + 1 /*Player76.index*/) * 4u) + 44 /*Car.data*/) + 0 /*Data.base*/) + 232 * 1u + (u32)(selector * 96) * 1u) & (1u << (bit & 31));
+                        return pp_ld_u16(pp_ld_u32(pp_ld_u32(LD(default_car, pp_ld_u8(p + 1 /*Player76.index*/), object) + 44 /*Car.data*/) + 0 /*Data.base*/) + 232 * 1u + (u32)(selector * 96) * 1u) & (1u << (bit & 31));
                     }
                 data = pp_ld_u32(pp_ld_u32(ref + 0 /*Ref.car*/) + 44 /*Car.data*/);
                 if (!data)
@@ -44,7 +45,7 @@ u32 pp_track_coin_collected(s32 player, s32 bit)
                 ref = pp_ld_u32(p + 72 /*Player76.ref*/);
                 if (!ref)
                     {
-                        return pp_ld_u16(pp_ld_u32(pp_ld_u32(pp_ld_u32(0x80146150u + pp_ld_u8(p + 1 /*Player76.index*/) * 4u) + 44 /*Car.data*/) + 0 /*Data.base*/) + 456 * 1u + (u32)(selector * 64) * 1u) & (1u << (bit & 31));
+                        return pp_ld_u16(pp_ld_u32(pp_ld_u32(LD(default_car, pp_ld_u8(p + 1 /*Player76.index*/), object) + 44 /*Car.data*/) + 0 /*Data.base*/) + 456 * 1u + (u32)(selector * 64) * 1u) & (1u << (bit & 31));
                     }
                 return pp_ld_u16(pp_ld_u32(pp_ld_u32(pp_ld_u32(ref + 0 /*Ref.car*/) + 44 /*Car.data*/) + 0 /*Data.base*/) + 456 * 1u + (u32)(selector * 64) * 1u) & (1u << (bit & 31));
             }

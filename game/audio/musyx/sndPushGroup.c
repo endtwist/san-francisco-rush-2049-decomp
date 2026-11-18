@@ -13,6 +13,7 @@
  * ROM: 0x8001536C (312 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_sndPushGroup(u32 groups, u16 identifier, u32 address, u32 records, u32 resources);
@@ -21,14 +22,14 @@ s32 pp_sndPushGroup(u32 groups, u16 identifier, u32 address, u32 records, u32 re
 {
     {
         u32 group;
-        if (pp_ld_u8(0x8002C630u) && pp_ld_s16(0x80038390u) < 128)
+        if (LD(snd_engine.initialized) && LD(snd_group_stack.count) < 128)
             {
                 group = groups;
                 while (pp_ld_u32(group + 0 /*ResourceGroup.next_offset*/) != 4294967295u)
                     {
                         if (pp_ld_u16(group + 4 /*ResourceGroup.identifier*/) == identifier)
                             {
-                                pp_st_u32(0x80038398u + (u32)pp_ld_s16(0x80038390u) * 4u, group);
+                                pp_st_u32(0x80038398u + (u32)LD(snd_group_stack.count) * 4u, group);
                                 snd_group_insert_macros(pp_ld_u32(group + 8 /*ResourceGroup.offsets*/ + 0 * 4u) * 1u + group + 8 * 1u, resources);
                                 snd_group_insert_sdir(pp_ld_u32(group + 8 /*ResourceGroup.offsets*/ + 1 * 4u) * 1u + group + 8 * 1u, address, records);
                                 snd_group_insert_curves(pp_ld_u32(group + 8 /*ResourceGroup.offsets*/ + 2 * 4u) * 1u + group + 8 * 1u, resources);
@@ -38,7 +39,7 @@ s32 pp_sndPushGroup(u32 groups, u16 identifier, u32 address, u32 records, u32 re
                                     {
                                         snd_group_insert_fx(identifier, pp_ld_u32(group + 8 /*ResourceGroup.offsets*/ + 5 * 4u) * 1u + group + 8 * 1u);
                                     }
-                                pp_st_s16(0x80038390u, (s16)(pp_ld_s16(0x80038390u) + 1));
+                                ST(snd_group_stack.count, (s16)(LD(snd_group_stack.count) + 1));
                                 return 1;
                             }
                         group = group + pp_ld_u32(group + 0 /*ResourceGroup.next_offset*/) * 1u;

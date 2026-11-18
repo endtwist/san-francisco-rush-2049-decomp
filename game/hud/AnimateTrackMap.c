@@ -7,6 +7,7 @@
  * ROM: 0x80109468 (1528 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_AnimateTrackMap(u32 blt);
@@ -32,7 +33,7 @@ s32 pp_AnimateTrackMap(u32 blt)
         u32 row;
         s32 hide;
         s32 t;
-        hide = pp_ld_s16(0x80151AD0u) >= 5 || pp_ld_s8(0x80156BDCu) == 0;
+        hide = LD(g_nplayers) >= 5 || pp_ld_s8(0x80156BDCu) == 0;
         if (hide != pp_ld_s8(blt + 26 /*Blit.Hide*/))
             {
                 pp_st_s8(blt + 26 /*Blit.Hide*/, (s8)hide);
@@ -46,7 +47,7 @@ s32 pp_AnimateTrackMap(u32 blt)
             {
                 return 1;
             }
-        if (pp_ld_s16(0x80151AD0u) == 4)
+        if (LD(g_nplayers) == 4)
             {
                 RenameBlit(blt, 0x80120E40u, 0);
             }
@@ -54,11 +55,11 @@ s32 pp_AnimateTrackMap(u32 blt)
         if (pp_ld_u32(blt + 44 /*Blit.AnimID*/) & 16)
             {
                 pp_st_u32(blt + 44 /*Blit.AnimID*/, pp_ld_u32(blt + 44 /*Blit.AnimID*/) & 15);
-                pp_st_s16(blt + 14 /*Blit.X*/, (s16)(pp_ld_s32(0x801160A8u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 8u + 0 /*.x*/) - pp_div_s32(pp_ld_s32(0x801161C4u), 2)));
-                pp_st_s16(blt + 16 /*Blit.Y*/, (s16)(pp_ld_s32(0x801160A8u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 8u + 4 /*.y*/) - pp_div_s32(pp_ld_s32(0x801161C4u), 2)));
+                pp_st_s16(blt + 14 /*Blit.X*/, (s16)(pp_ld_s32(0x801160A8u + (u32)(LD(g_nplayers) - 1) * 8u + 0 /*.x*/) - pp_div_s32(pp_ld_s32(0x801161C4u), 2)));
+                pp_st_s16(blt + 16 /*Blit.Y*/, (s16)(pp_ld_s32(0x801160A8u + (u32)(LD(g_nplayers) - 1) * 8u + 4 /*.y*/) - pp_div_s32(pp_ld_s32(0x801161C4u), 2)));
                 UpdateBlit(blt);
             }
-        dx = pp_ld_s16(0x801407B4u + 0 * 2u) - pp_ld_s16(0x801407D4u + 0 * 2u);
+        dx = LD(map_max) - LD(map_min);
         dz = pp_ld_s16(0x801407B4u + 2 * 2u) - pp_ld_s16(0x801407D4u + 2 * 2u);
         if (dz < dx)
             {
@@ -81,32 +82,32 @@ s32 pp_AnimateTrackMap(u32 blt)
                         pp_st_u8(pp_ld_u32(pp_ld_u32(blt + 8 /*Blit.info*/) + 24 /*TexDef.data*/) + (u32)(pp_div_s32(pz * pp_ld_s32(0x801161C4u), 2) + px) * 1u, 0);
                     }
             }
-        for (i = 0; i < pp_ld_u16(0x801407F0u + 0 /*PathGraph.count*/); i++)
+        for (i = 0; i < LD(g_map_net); i++)
             {
-                if (i >= pp_ld_u16(0x801407F0u + 0 /*PathGraph.count*/))
+                if (i >= LD(g_map_net))
                     {
-                        for (j = 0; j < pp_ld_u8(0x801407F0u + 8 /*PathGraph.numSets*/); j++)
+                        for (j = 0; j < LD(road_graph.branch_count); j++)
                             {
-                                if (pp_ld_u32(0x801409E8u) + (u32)i * 6u >= pp_ld_u32(pp_ld_u32(0x801407F0u + 12 /*PathGraph.sets*/) + (u32)j * 16u + 12 /*PathSet.points*/) && pp_ld_u32(0x801409E8u) + (u32)i * 6u < pp_ld_u32(pp_ld_u32(0x801407F0u + 12 /*PathGraph.sets*/) + (u32)j * 16u + 12 /*PathSet.points*/) + (u32)(s32)pp_ld_u16(pp_ld_u32(0x801407F0u + 12 /*PathGraph.sets*/) + (u32)j * 16u + 10 /*PathSet.count*/) * 6u)
+                                if (pp_ld_u32(0x801409E8u) + (u32)i * 6u >= pp_ld_u32(LD(road_graph.branches) + (u32)j * 16u + 12 /*PathSet.points*/) && pp_ld_u32(0x801409E8u) + (u32)i * 6u < pp_ld_u32(LD(road_graph.branches) + (u32)j * 16u + 12 /*PathSet.points*/) + (u32)(s32)pp_ld_u16(LD(road_graph.branches) + (u32)j * 16u + 10 /*PathSet.count*/) * 6u)
                                     {
                                         break;
                                     }
                             }
-                        if (pp_ld_u8(pp_ld_u32(0x801407F0u + 12 /*PathGraph.sets*/) + (u32)j * 16u + 0 /*PathSet.type*/) == 0)
+                        if (pp_ld_u8(LD(road_graph.branches) + (u32)j * 16u + 0 /*PathSet.type*/) == 0)
                             {
-                                i = i + (pp_ld_u16(pp_ld_u32(0x801407F0u + 12 /*PathGraph.sets*/) + (u32)j * 16u + 10 /*PathSet.count*/) - 1);
+                                i = i + (pp_ld_u16(LD(road_graph.branches) + (u32)j * 16u + 10 /*PathSet.count*/) - 1);
                                 continue;
                             }
                     }
-                px = pp_div_s32((pp_ld_s16(pp_ld_u32(0x801407F0u + 4 /*PathGraph.points*/) + (u32)i * 6u + 0 /*PathPoint.pos*/ + 0 * 2u) - pp_ld_s16(0x801407D4u + 0 * 2u)) * w, dx) + offx;
-                pz = pp_div_s32((pp_ld_s16(pp_ld_u32(0x801407F0u + 4 /*PathGraph.points*/) + (u32)i * 6u + 0 /*PathPoint.pos*/ + 2 * 2u) - pp_ld_s16(0x801407D4u + 2 * 2u)) * h, dz) + offz;
+                px = pp_div_s32((pp_ld_s16(LD(route_pts) + (u32)i * 6u + 0 /*PathPoint.pos*/ + 0 * 2u) - LD(map_min)) * w, dx) + offx;
+                pz = pp_div_s32((pp_ld_s16(LD(route_pts) + (u32)i * 6u + 0 /*PathPoint.pos*/ + 2 * 2u) - pp_ld_s16(0x801407D4u + 2 * 2u)) * h, dz) + offz;
                 for (y = pz - 2; y <= pz + 2; y++)
                     {
                         for (x = px - 2; x <= px + 2; x++)
                             {
                                 if (x >= 0 && x < pp_ld_s32(0x801161C4u) && y >= 0 && y < pp_ld_s32(0x801161C4u))
                                     {
-                                        col = pp_ld_s8(0x80140A04u) == 0 ? pp_ld_s32(0x801161C4u) - x - 1 : x;
+                                        col = LD(mirror_b) == 0 ? pp_ld_s32(0x801161C4u) - x - 1 : x;
                                         row = pp_ld_u32(pp_ld_u32(blt + 8 /*Blit.info*/) + 24 /*TexDef.data*/) + (u32)pp_div_s32((pp_ld_s32(0x801161C4u) - y - 1) * pp_ld_s32(0x801161C4u), 2) * 1u + (u32)pp_div_s32(col, 2) * 1u;
                                         if (x <= px - 2 || x >= px + 2 || y <= pz - 2 || y >= pz + 2)
                                             {

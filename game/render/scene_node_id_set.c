@@ -6,13 +6,14 @@
  * ROM: 0x80090770 (44 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_scene_node_id_set(s16 index, u16 value);
 
 void pp_scene_node_id_set(s16 index, u16 value)
 {
     {
-        pp_st_u16(0x8012E700u + (u32)index * 68u + 20 /*IndexedRecord44.value*/, value);
+        ST(models, index, id, value);
     }
 }
 

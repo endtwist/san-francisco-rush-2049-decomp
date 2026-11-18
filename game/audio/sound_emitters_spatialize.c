@@ -16,6 +16,7 @@
  * ROM: 0x80098AE4 (1236 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_sound_emitters_spatialize(void)
@@ -25,7 +26,7 @@ void pp_sound_emitters_spatialize(void)
     const f32 zero = 0.0f, one = 1.0f;
     u32 s4;
     rom_osRecvMesg(0x80142728u, 0, 1);
-    s4 = pp_ld_u32(0x801461F0u);
+    s4 = LD(voice_entity_active_list.head);
     while (s4) {
         u32 next = pp_ld_u32(s4);
         u32 v0 = snd_handle_lookup(pp_ld_u32(s4 + 0x28));
@@ -43,7 +44,7 @@ void pp_sound_emitters_spatialize(void)
             u32 a1 = fp + 0xE8, a2 = fp + 0xC0, a3 = fp + 0xD4;    /* s2 / s1 / s3 arrays */
             u32 p2 = a1, p1 = a2, p3 = a3, d = fp + 0x130;
             s32 i, n;
-            s0 = pp_ld_u32(S5 + 8);
+            s0 = LD(snd_listener_list.head);
             while (s0) {
                 f32 dist, m0x, m0y, m0z, m1x, m1y, m1z, cx, cy, cz, dx, dy, dz, P, R, f14, f2, f0;
                 pp_st_f32(d + 0, pp_ld_f32(s4 + 0xC) - pp_ld_f32(s0 + 0xC));
@@ -80,7 +81,7 @@ void pp_sound_emitters_spatialize(void)
             }
             if (f20 < zero) gain = zero;
             else gain = one < f20 ? one : f20;
-            n = pp_ld_s32(S5 + 4);
+            n = LD(snd_listener_list.count);
             for (i = 0; i < n; i++) {
                 f32 f0;
                 if (f20 == zero) continue;

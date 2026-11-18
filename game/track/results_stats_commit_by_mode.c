@@ -8,6 +8,7 @@
  * ROM: 0x800F5EF8 (152 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_results_stats_commit_by_mode(void);
@@ -16,7 +17,7 @@ void pp_results_stats_commit_by_mode(void);
 void pp_results_stats_commit_by_mode(void)
 {
     {
-        switch (pp_ld_s32(0x8014A110u))
+        switch (LD(g_game_mode))
             {
                 case 0:
                     case 3:

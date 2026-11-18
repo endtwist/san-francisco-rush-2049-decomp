@@ -11,6 +11,7 @@
  * ROM: 0x800C54F0 (244 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_car_respawn_start(s16 arg0, s32 arg1);
@@ -27,11 +28,11 @@ void pp_car_respawn_start(s16 arg0, s32 arg1)
                 ;
                 new_var2 = (s32)-1u;
                 new_var = 0x8014A250u;
-                if (pp_ld_s32(0x8014A110u) == 4)
+                if (LD(g_game_mode) == 4)
                     {
                         stunt_abort((s32)arg0);
                     }
-                if (pp_ld_s32(0x8014A110u) == 6)
+                if (LD(g_game_mode) == 6)
                     {
                         (s32)pp_call_i(0x8038CA24u, "i", "func_8038ca24", 1, pp_ai((u32)arg0));
                     }

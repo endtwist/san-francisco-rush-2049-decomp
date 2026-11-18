@@ -11,6 +11,7 @@
  * ROM: 0x800A21A4 (468 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_pak_port_flush(s32 index, s32 mode);
@@ -26,15 +27,15 @@ s32 pp_pak_port_flush(s32 index, s32 mode)
         pp_st_s8(channel + 8 /*C96Channel.result*/, 0);
         if (!pp_ld_s8(channel + 11 /*C96Channel.modified*/))
             return 1;
-        if (!pp_ld_s8(0x8011194Cu))
+        if (!LD(siq_created))
             {
-                pp_st_s8(0x8011194Cu, 1);
+                ST(siq_created, 1);
                 rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
                 rom_osSendMesg(0x801497D0u, 0, 0);
             }
         rom_osRecvMesg(0x801497D0u, _fp + 0, 1);
         pp_st_s8(channel + 7 /*C96Channel.busy*/, 1);
-        node = pp_ld_u32(0x80144D68u + (u32)index * 16u + 0 /*C96List.head*/);
+        node = LD(pak_note_lists, index, head);
         while (node)
             {
                 file = pp_ld_u32(node + 0 /*C96Handle.file*/);

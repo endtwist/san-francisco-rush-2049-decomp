@@ -10,6 +10,7 @@
  * ROM: 0x800AB638 (212 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_road_tables_init(void);
 
@@ -19,14 +20,14 @@ void pp_road_tables_init(void)
     {
         u32 header = pp_ld_u32(0x801526DCu);
         pp_st_u32(0x801526F0u, header);
-        pp_st_u32(0x80152034u, header + 1 * 16u);
-        pp_st_u32(0x80124EECu, pp_ld_u32(0x80152034u) + (u32)(pp_ld_u16(header + 0 /*Header.count*/ + 0 * 2u) * 132) * 1u);
-        pp_st_u32(0x801497F8u, pp_ld_u32(0x80124EECu) + (u32)(pp_ld_u16(header + 0 /*Header.count*/ + 1 * 2u) * 20) * 1u);
-        pp_st_u32(0x8015201Cu, pp_ld_u32(0x801497F8u) + (u32)(pp_ld_u16(header + 0 /*Header.count*/ + 2 * 2u) * 24) * 1u);
-        pp_st_u32(0x801525ECu, pp_ld_u32(0x8015201Cu) + (u32)(pp_ld_u16(header + 0 /*Header.count*/ + 3 * 2u) * 8) * 1u);
-        pp_st_u16(0x8015267Cu, pp_ld_u16(header + 0 /*Header.count*/ + 4 * 2u));
-        pp_st_u32(0x80152568u, pp_ld_u32(0x801525ECu) + (u32)(pp_ld_u16(header + 0 /*Header.count*/ + 4 * 2u) * 32) * 1u);
-        pp_st_u32(0x80152460u, pp_ld_u32(0x80152568u) + (u32)(s32)pp_ld_u16(header + 0 /*Header.count*/ + 5 * 2u) * 1u);
+        ST(g_segs, header + 1 * 16u);
+        ST(g_grid_base, LD(g_segs) + (u32)(pp_ld_u16(header + 0 /*Header.count*/ + 0 * 2u) * 132) * 1u);
+        ST(g_g_polys, LD(g_grid_base) + (u32)(pp_ld_u16(header + 0 /*Header.count*/ + 1 * 2u) * 20) * 1u);
+        ST(g_g_verts, LD(g_g_polys) + (u32)(pp_ld_u16(header + 0 /*Header.count*/ + 2 * 2u) * 24) * 1u);
+        ST(movcoll_items, LD(g_g_verts) + (u32)(pp_ld_u16(header + 0 /*Header.count*/ + 3 * 2u) * 8) * 1u);
+        ST(movcoll_item_count, pp_ld_u16(header + 0 /*Header.count*/ + 4 * 2u));
+        ST(g_vidx, LD(movcoll_items) + (u32)(pp_ld_u16(header + 0 /*Header.count*/ + 4 * 2u) * 32) * 1u);
+        ST(g_polylists, LD(g_vidx) + (u32)(s32)pp_ld_u16(header + 0 /*Header.count*/ + 5 * 2u) * 1u);
     }
 }
 

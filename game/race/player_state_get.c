@@ -8,6 +8,7 @@
  * ROM: 0x800AC898 (60 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 static void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2);
 s8 pp_player_state_get(s32 index);
@@ -43,7 +44,7 @@ s8 pp_player_state_get(s32 index)
 {
     {
         pp_res_debug_hook(index, 0, 0);
-        return pp_ld_s8(0x80156D38u + (u32)index * 20u + 1 /*ResSlot.state*/);
+        return LD(arr_80156D38, index, loaded);
     }
 }
 

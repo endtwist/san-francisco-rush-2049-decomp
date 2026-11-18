@@ -15,6 +15,7 @@
  * ROM: 0x800AFD5C (1060 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_skid_quad_init(u32 slot, s16 player, u32 wheel, u32 color);
@@ -45,10 +46,10 @@ void pp_skid_quad_init(u32 slot, s16 player, u32 wheel, u32 color)
                 pp_st_f32(slot + 68 /*.left*/ + (u32)i * 4u, pp_ld_f32(slot + 16 /*.pos*/ + (u32)i * 4u) - wid);
                 pp_st_f32(slot + 80 /*.right*/ + (u32)i * 4u, pp_ld_f32(slot + 16 /*.pos*/ + (u32)i * 4u) + wid);
             }
-        up = pp_ld_f32(0x80123C08u);
+        up = LD(k_skid.road_lift);
         pp_st_f32(slot + 68 /*.left*/ + 1 * 4u, pp_ld_f32(slot + 68 /*.left*/ + 1 * 4u) + up);
         pp_st_f32(slot + 80 /*.right*/ + 1 * 4u, pp_ld_f32(slot + 80 /*.right*/ + 1 * 4u) + up);
-        pp_st_f32(obj + 8 /*EffectObj.f8*/, pp_ld_f32(0x8002EB90u + 0 * 4u));
+        pp_st_f32(obj + 8 /*EffectObj.f8*/, LD(g_timer_sec));
         pp_st_u8(obj + 28 /*EffectObj.color*/ + 0 * 1u, pp_ld_u8(color + 0 * 1u));
         pp_st_u8(obj + 28 /*EffectObj.color*/ + 1 * 1u, pp_ld_u8(color + 1 * 1u));
         pp_st_u8(obj + 28 /*EffectObj.color*/ + 2 * 1u, pp_ld_u8(color + 2 * 1u));
@@ -183,7 +184,7 @@ void pp_car_skids_update(s32 slot)
         s32 on;
         s32 laston;
         u32 color;
-        if (pp_ld_s16(0x8014A108u) >= 3)
+        if (LD(g_num_humans) >= 3)
             {
                 return;
             }
@@ -191,7 +192,7 @@ void pp_car_skids_update(s32 slot)
         ns = 0x80155290u + (u32)slot * 368u;
         for (i = 0; i < 4; i++, ({ u32 _o = ns; ns += 92u; _o; }))
             {
-                on = (pp_ld_u32(0x80152818u + (u32)slot * 952u + 232 /*.wheelFlags*/) & pp_ld_u32(0x8011743Cu + (u32)i * 4u)) != 0 && pp_ld_s16(m + 1732 /*.airborne*/ + 0 * 2u) == -1 && pp_ld_u16(m + 1564 /*.terrain*/ + (u32)i * 2u) != 8 && (pp_ld_u16(pp_ld_u32(0x801497F8u) + pp_ld_u16(m + 1440 /*.surface*/ + (u32)i * 2u) * 24u + 2 /*.flags*/) & 48) == 0;
+                on = (pp_ld_u32(0x80152818u + (u32)slot * 952u + 232 /*.wheelFlags*/) & pp_ld_u32(0x8011743Cu + (u32)i * 4u)) != 0 && pp_ld_s16(m + 1732 /*.airborne*/ + 0 * 2u) == -1 && pp_ld_u16(m + 1564 /*.terrain*/ + (u32)i * 2u) != 8 && (pp_ld_u16(LD(g_g_polys) + pp_ld_u16(m + 1440 /*.surface*/ + (u32)i * 2u) * 24u + 2 /*.flags*/) & 48) == 0;
                 laston = pp_ld_u32(ns + 0 /*.obj*/) != 0;
                 color = pp_ld_u16(m + 1564 /*.terrain*/ + (u32)i * 2u) == 0 ? 0x8011AD8Cu : 0x80117438u;
                 if (!laston && on)

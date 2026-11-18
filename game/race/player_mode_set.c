@@ -7,6 +7,7 @@
  * ROM: 0x800C84C0 (60 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_player_mode_set(s32 player, s32 value);
 
@@ -18,13 +19,13 @@ void pp_player_mode_set(s32 player, s32 value)
             {
                 for (i = 0; i < 4; i++)
                     {
-                        pp_st_s8(0x80149B74u + (u32)i * 1u, (s8)value);
+                        ST(stick_dpad, i, enabled, (s8)value);
                     }
             }
         else
             if (player < 4)
                 {
-                    pp_st_s8(0x80149B74u + (u32)player * 1u, (s8)value);
+                    ST(stick_dpad, player, enabled, (s8)value);
                 }
     }
 }

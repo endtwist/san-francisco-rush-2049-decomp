@@ -11,6 +11,7 @@
  * ROM: 0x80097CA0 (2228 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_voices_update(void);
@@ -62,7 +63,7 @@ void pp_voices_update(void)
         u32 temp_v1;
         u32 temp_v1_2;
         u32 temp_v1_3;
-        if (pp_ld_s8(0x80110284u) != 0)
+        if (LD(snd_manager.voices_running) != 0)
             {
                 pp_st_s32(0x80144DB8u, pp_ld_s32(0x80144DB8u) + pp_ld_s32(0x801460D8u));
                 var_v0 = 0x801460D8u;
@@ -74,9 +75,9 @@ void pp_voices_update(void)
                     }
                 while (var_v0 >= 0x801460CCu);
                 pp_st_s32(0x801460C8u, 0);
-                if (pp_ld_s32(0x8011028Cu) != 0)
+                if (LD(snd_voices.stop_pending) != 0)
                     {
-                        temp_v0 = pp_ld_s32(0x801460F4u);
+                        temp_v0 = LD(snd_voices.count);
                         var_s4 = 0;
                         var_s1 = 0;
                         var_s0 = 0;
@@ -106,19 +107,19 @@ block_10:
                             }
                         if (var_s4 == temp_v0)
                             {
-                                pp_st_s32(0x8011028Cu, 0);
+                                ST(snd_voices.stop_pending, 0);
                             }
                     }
                 var_s4_2 = 0;
                 var_s0_2 = 0;
-                if (pp_ld_s32(0x801460F4u) > 0)
+                if (LD(snd_voices.count) > 0)
                     {
                         do
                             {
                                 temp_v1_2 = (u32)(pp_ld_s32(0x80144C48u) + var_s0_2);
                                 if (pp_ld_s8(temp_v1_2 + 0 * 1u) != 0 && pp_ld_s8(temp_v1_2 + 1 * 1u) != 0 && sndFXCheck(pp_ld_s32((u32)(var_s0_2 + pp_ld_s32(0x80144C48u)) + 16 * 1u)) == -1)
                                     {
-                                        var_s1_2 = pp_ld_u32(0x80146160u + 12 * 1u);
+                                        var_s1_2 = LD(voice_req_active_list.tail);
                                         temp_v0_2 = pp_ld_s32(0x80144C48u);
                                         if (var_s1_2 != 0)
                                             {
@@ -142,9 +143,9 @@ block_10:
                                 var_s4_2 = var_s4_2 + 1;
                                 var_s0_2 = var_s0_2 + 24;
                             }
-                        while (var_s4_2 < pp_ld_s32(0x801460F4u));
+                        while (var_s4_2 < LD(snd_voices.count));
                     }
-                var_s1_3 = pp_ld_u32(0x80146160u + 12 * 1u);
+                var_s1_3 = LD(voice_req_active_list.tail);
                 if (var_s1_3 != 0)
                     {
                         do
@@ -421,7 +422,7 @@ block_104:
                             }
                         while (temp_s2_2 != 0);
                     }
-                var_s1_4 = pp_ld_u32(0x80146160u + 12 * 1u);
+                var_s1_4 = LD(voice_req_active_list.tail);
                 if (var_s1_4 != 0)
                     {
                         do

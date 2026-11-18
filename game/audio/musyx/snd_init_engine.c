@@ -10,6 +10,7 @@
  * ROM: 0x800107E0 (96 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_snd_init_engine(u32 frequency);
@@ -20,11 +21,11 @@ s32 pp_snd_init_engine(u32 frequency)
         dataInitStack();
         dataInit();
         seqInit();
-        pp_st_u8(0x8004BE94u, 0);
+        ST(voice_pool.alloc_locked, 0);
         synthInit(frequency);
         streamInit();
         s3dInit();
-        pp_st_u8(0x8002C630u, 1);
+        ST(snd_engine.initialized, 1);
         return 0;
     }
 }

@@ -8,6 +8,7 @@
  * ROM: 0x800B3704 (228 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 u32 pp_NewBlit(u32 owner, s32 x, s32 y);
@@ -16,9 +17,9 @@ u32 pp_NewBlit(u32 owner, s32 x, s32 y)
 {
     {
         u32 object;
-        if (pp_ld_s32(0x80149788u) >= 200)
+        if (LD(g_hud.blit_active_count) >= 200)
             return 0;
-        object = pp_ld_u32(0x80149450u + (u32)({ u32 _t1 = 0x80149788u; s32 _o = pp_ld_s32(_t1); s32 _n = _o + 1; pp_st_s32(_t1, _n); _o; }) * 4u);
+        object = LD(blit_pool, ({ u32 _t1 = 0x80149788u; s32 _o = pp_ld_s32(_t1); s32 _n = _o + 1; pp_st_s32(_t1, _n); _o; }), blit);
         pp_st_u32(object + 0 /*PoolObject.owner*/, owner);
         pp_st_s16(object + 14 /*PoolObject.x*/, (s16)x);
         pp_st_s16(object + 16 /*PoolObject.y*/, (s16)y);

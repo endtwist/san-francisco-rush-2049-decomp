@@ -10,6 +10,7 @@
  * ROM: 0x8008BEA4 (464 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_car_light_tex_select(u32 in, s16 flag);
 
@@ -22,10 +23,10 @@ void pp_car_light_tex_select(u32 in, s16 flag)
         s32 ok;
         i = pp_ld_s16(in + 8 /*.idx*/);
         ok = (pp_ld_u32(0x80152900u + (u32)i * 952u + 0 /*.flags*/) & 4096) != 0 && (pp_ld_u32(0x80152900u + (u32)i * 952u + 0 /*.flags*/) & 16) == 0;
-        o = pp_ld_u32(0x8013FEF4u + (u32)i * 24u + 0 /*.o*/);
+        o = LD(arr_8013FEE0, i, data);
         if (flag == 0 || !ok)
             {
-                if (pp_ld_s8(0x8014978Cu) == 3 || pp_ld_s8(0x8014978Cu) == 5)
+                if (LD(g_track_index) == 3 || LD(g_track_index) == 5)
                     {
                         do
                             {
@@ -58,7 +59,7 @@ void pp_car_light_tex_select(u32 in, s16 flag)
             }
         else
             {
-                if (pp_ld_s8(0x8014978Cu) == 3 || pp_ld_s8(0x8014978Cu) == 5)
+                if (LD(g_track_index) == 3 || LD(g_track_index) == 5)
                     {
                         do
                             {

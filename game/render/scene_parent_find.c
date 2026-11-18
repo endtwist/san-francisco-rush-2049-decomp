@@ -8,6 +8,7 @@
  * ROM: 0x800A7BF8 (164 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 s16 pp_scene_parent_find(s16 child);
 
@@ -35,7 +36,7 @@ s16 pp_scene_parent_find(s16 child)
                             {
                                 do
                                     {
-                                        sibling = pp_ld_s16(0x8012E700u + (u32)next * 68u + 24 /*SceneRecord.sibling*/);
+                                        sibling = LD(models, next, sibling);
                                         if (search_key == sibling)
                                             return (s16)i;
                                         next = sibling;

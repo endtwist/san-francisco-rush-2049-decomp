@@ -12,6 +12,7 @@
  * ROM: 0x800114C0 (904 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_hw_dma_init(u16 count, u32 frequency, u8 mode);
@@ -19,24 +20,24 @@ void pp_hw_dma_init(u16 count, u32 frequency, u8 mode);
 void pp_hw_dma_init(u16 count, u32 frequency, u8 mode)
 {
     {
-        if (pp_ld_u8(0x80038290u) == 0)
+        if (LD(g_hw.ai_ring_24) == 0)
             {
-                pp_st_u16(0x800382A8u, (u16)(count * (pp_f2i_u16((((f32)frequency / 5.0e1f) * pp_ld_f32(0x8002D8C0u)) / 192.0f) + 1)));
+                ST(g_hw.dma_slot_count, (u16)(count * (pp_f2i_u16((((f32)frequency / 5.0e1f) * pp_ld_f32(0x8002D8C0u)) / 192.0f) + 1)));
             }
         else
             {
-                pp_st_u16(0x800382A8u, (u16)(count * (pp_f2i_u16((((f32)frequency / 25.0f) * pp_ld_f32(0x8002D8C4u)) / 192.0f) + 1)));
+                ST(g_hw.dma_slot_count, (u16)(count * (pp_f2i_u16((((f32)frequency / 25.0f) * pp_ld_f32(0x8002D8C4u)) / 192.0f) + 1)));
             }
         pp_st_u32(0x800382ACu, 784);
         if (pp_ld_u32(0x800382ACu) < 192)
             {
                 pp_st_u32(0x800382ACu, 192);
             }
-        pp_st_u32(0x800382ACu, pp_f2i_u32((f32)(pp_ld_u16(0x800382A8u) * pp_ld_u32(0x800382ACu)) * pp_ld_f32(0x8002D8C8u)));
+        pp_st_u32(0x800382ACu, pp_f2i_u32((f32)(LD(g_hw.dma_slot_count) * pp_ld_u32(0x800382ACu)) * pp_ld_f32(0x8002D8C8u)));
         pp_st_u32(0x800382ACu, (((pp_ld_u32(0x800382ACu) + 63) >> 6) * 40 + 15) & 65520);
-        pp_st_u32(0x8003802Cu, pp_call_i(pp_ld_u32(0x80038018u), "ii", "indirect", 2, pp_ai((u32)(pp_ld_u16(0x800382A8u) * 2) * 12u), pp_ai(0)));
+        ST(g_recs, pp_call_i(LD(g_hw.alloc_fn), "ii", "indirect", 2, pp_ai((u32)(LD(g_hw.dma_slot_count) * 2) * 12u), pp_ai(0)));
         rom_osCreateMesgQueue(0x800382B0u, 0x800382C8u, 1);
-        pp_st_u8(0x800382CCu, 0);
+        ST(g_hw.dma_busy, 0);
         hw_codebook_cache_init((s32)pp_ld_u16(0x800382A8u));
         hw_sample_cache_init((u16)(pp_ld_u16(0x8002C5D0u + mode * 2u) * count));
     }

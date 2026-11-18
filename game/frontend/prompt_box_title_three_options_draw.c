@@ -7,6 +7,7 @@
  * ROM: 0x800DC99C (820 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_prompt_box_title_three_options_draw(s32 f1, s32 row, s32 col, s32 f2, u32 buf, u32 str1, u32 str2, u32 str3);
@@ -25,8 +26,8 @@ void pp_prompt_box_title_three_options_draw(s32 f1, s32 row, s32 col, s32 f2, u3
     u32 r;
     s32 w, h, n, cx, base, any = f1 != 0 || f2 != 0;
 
-    pp_st_u32(0x80118E20u, 1);
-    pp_st_u32(0x80118E24u, 1);
+    ST(g_justify, 1);
+    ST(justify_v, 1);
     slot_locked(11);
     text_color_set(1);
     r = 0x80153FD8u + (u32)(row * 88) + (u32)(col * 44);
@@ -45,8 +46,8 @@ void pp_prompt_box_title_three_options_draw(s32 f1, s32 row, s32 col, s32 f2, u3
     slot_locked(any ? 11 : 10);
     text_color_set(any ? 1 : 0x16);
     text_draw(cx, (s32)(s16)(base - (any ? 0 : 1) + n * 2), str3);
-    pp_st_u32(0x80118E24u, 3);
-    pp_st_u32(0x80118E20u, 0);
+    ST(justify_v, 3);
+    ST(g_justify, 0);
 }
 
 PPRet pp_thunk_prompt_box_title_three_options_draw(const PPArg *a)

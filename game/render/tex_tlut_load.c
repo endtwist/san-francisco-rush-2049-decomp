@@ -12,6 +12,7 @@
  * ROM: 0x80099B30 (204 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_tex_tlut_load(u32 gfxp, u32 tex);
 
@@ -19,9 +20,9 @@ void pp_tex_tlut_load(u32 gfxp, u32 tex)
 {
     {
         u32 gfx = pp_ld_u32(gfxp);
-        if (pp_ld_s32(0x8017A4B0u) != pp_ld_s32(tex + 20 /*.table*/) || pp_ld_u32(0x80161430u) != 0)
+        if (LD(g_track_render.last_palette_table) != pp_ld_s32(tex + 20 /*.table*/) || pp_ld_u32(0x80161430u) != 0)
             {
-                pp_st_s32(0x8017A4B0u, pp_ld_s32(tex + 20 /*.table*/));
+                ST(g_track_render.last_palette_table, pp_ld_s32(tex + 20 /*.table*/));
                 {
                     {
                         u32 _g = ({ u32 _o = gfx; gfx += 8u; _o; });

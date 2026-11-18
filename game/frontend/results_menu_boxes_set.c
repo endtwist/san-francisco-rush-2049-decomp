@@ -7,6 +7,7 @@
  * ROM: 0x800F857C (464 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static s32 pp_text_font_set(s32 selection);
@@ -17,8 +18,8 @@ s32 pp_text_font_set(s32 selection)
 {
     {
         s8 old;
-        old = pp_ld_s8(0x80149DA0u);
-        pp_st_s8(0x80149DA0u, (s8)selection);
+        old = LD(g_text.font);
+        ST(g_text.font, (s8)selection);
         if (selection != -1)
             {
                 if (pp_st_s32(0x80149780u, res_slot_find(pp_ld_s8(0x80149DA0u) + 38, -1)) < 0)
@@ -49,16 +50,16 @@ void pp_results_menu_boxes_set(s32 mode)
         s32 count;
         s32 i;
         s32 old;
-        if (mode == pp_ld_s32(0x80138870u))
+        if (mode == LD(results_menu.mode))
             {
                 return;
             }
-        if (pp_ld_s32(0x80138870u) == 1)
+        if (LD(results_menu.mode) == 1)
             {
                 ui_boxes_release_all(0);
             }
-        pp_st_s32(0x80138870u, mode);
-        if (pp_ld_s32(0x80138870u) == 1)
+        ST(results_menu.mode, mode);
+        if (LD(results_menu.mode) == 1)
             {
                 rom_osRecvMesg(0x801461D0u, 0, 1);
                 old = pp_text_font_set(13);

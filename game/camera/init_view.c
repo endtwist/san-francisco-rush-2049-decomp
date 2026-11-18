@@ -7,6 +7,7 @@
  * ROM: 0x800FADE0 (260 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_init_view(void);
@@ -17,14 +18,14 @@ void pp_init_view(void)
     {
         s32 i;
         u32 b;
-        for (i = 0; i < pp_ld_s16(0x80151AD0u); i++)
+        for (i = 0; i < LD(g_nplayers); i++)
             {
                 b = 0x80152818u + pp_ld_u8(0x80150B70u + (u32)i * 152u + 148 /*.idx*/) * 952u;
                 pp_st_u8(b + 860 /*.f860*/, (u8)i);
                 init_view3(b);
                 pp_st_u8(b + 861 /*.f861*/, 7);
                 init_steady_move_cam(b);
-                pp_st_f32(0x801106B4u + (u32)i * 4u, 0.0f);
+                ST(cam_hold, i, time, 0.0f);
             }
         for (i = 0; i < 6; i++)
             {

@@ -18,6 +18,7 @@
  * ROM: 0x8009211C (348 bytes)  list_remove
  */
 #include "pp_rt.h"
+#include "state.h"
 
 static void pp_list_insert_before(u32 list, u32 object, u32 before);
 static void pp_list_remove(u32 list, u32 object);
@@ -211,7 +212,7 @@ void pp_snd_node_free(u32 effect)
                                 pp_list_remove(0x801461E8u, owner);
                                 pp_st_s8(owner + 9 * 1u, 0);
                             }
-                        pp_list_insert_before(0x801461B0u, owner, pp_ld_u32(0x801461B0u + 8 /*List.head*/));
+                        pp_list_insert_before(0x801461B0u, owner, LD(voice_entity_free_list.head));
                         pp_st_s8(owner + 8 * 1u, 1);
                         pp_st_u32(effect + 64 * 1u, 0);
                     }
@@ -219,7 +220,7 @@ void pp_snd_node_free(u32 effect)
         if (!pp_ld_u8(effect + 26 * 1u))
             {
                 pp_list_remove(pp_ld_u32(effect + 8 * 1u), effect);
-                pp_list_insert_before(0x80143FF8u, effect, pp_ld_u32(0x80143FF8u + 8 /*List.head*/));
+                pp_list_insert_before(0x80143FF8u, effect, LD(snd_free_list.head));
                 pp_st_u32(effect + 8 * 1u, 0x80143FF8u);
             }
     }

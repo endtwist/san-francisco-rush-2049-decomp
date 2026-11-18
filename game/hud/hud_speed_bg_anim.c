@@ -7,6 +7,7 @@
  * ROM: 0x800EFEA8 (600 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 #define APPLY(o) UpdateBlit(o)
@@ -16,7 +17,7 @@ s32 pp_hud_speed_bg_anim(u32 obj)
     u32 w = pp_ld_u32(obj + 0x2C);
     u32 kind = (w & 0xF0) >> 4;
     s32 idx = (s32)(w & 0xF);
-    s32 n = pp_ld_s16(0x80151AD0u);
+    s32 n = LD(g_nplayers);
     s32 hide;
     if (kind == 1 && n >= 2) hide = 1;
     else if (kind == 2 && n < 2) hide = 1;
@@ -24,20 +25,20 @@ s32 pp_hud_speed_bg_anim(u32 obj)
     s32 cur = pp_ld_s8(obj + 0x1A);
     if (hide != cur) { pp_st_u8(obj + 0x1A, (u8)hide); APPLY(obj); cur = pp_ld_s8(obj + 0x1A); }
     if (cur != 0) { pp_st_u32(obj + 0x28, 0); return 1; }
-    if (pp_ld_s8(0x8015F72Cu) == 0) hide = 1;
+    if (LD(speedo_on) == 0) hide = 1;
     else {
-        s32 pl = pp_ld_s16(0x8014AA16u + (u32)idx * 0x808u);
-        hide = pp_ld_s8(0x80152907u + (u32)pl * 0x3B8u) == 1;
+        s32 pl = LD(cars, idx, slot);
+        hide = LD(game_car, pl, place_locked) == 1;
     }
     if (hide != cur) { pp_st_u8(obj + 0x1A, (u8)hide); APPLY(obj); cur = pp_ld_s8(obj + 0x1A); }
     if (cur != 0) return 1;
     pp_call_v(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(1));
-    pp_call_v(0x800B4200u, "i", "text_font_set", 1, pp_ai(pp_ld_s16(0x80151AD0u) == 1 ? 4 : 1));
+    pp_call_v(0x800B4200u, "i", "text_font_set", 1, pp_ai(LD(g_nplayers) == 1 ? 4 : 1));
     pp_call_v(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(0x801461D0u), pp_ai(0), pp_ai(0));
     s32 sh = font_char_width(0x38);
-    n = pp_ld_s16(0x80151AD0u);
+    n = LD(g_nplayers);
     pp_st_u16(obj + 0xE, (u16)(pp_ld_u32(0x80115A68u + (u32)n * 32u + (u32)idx * 8u - 0x20) - (u32)sh * 2u - 2u));
-    n = pp_ld_s16(0x80151AD0u);
+    n = LD(g_nplayers);
     pp_st_u16(obj + 0x10, (u16)((u32)(n == 1) + pp_ld_u32(0x80115A68u + (u32)n * 32u + (u32)idx * 8u - 0x1C)));
     pp_st_u16(obj + 0x12, 100);
     pp_st_u8(obj + 0x18, pp_ld_u8(0x80116187u));

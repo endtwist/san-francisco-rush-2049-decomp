@@ -33,6 +33,7 @@
  */
 #include "boot.h"
 #include "rom_calls.h"
+#include "state.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -78,7 +79,7 @@ void fe_players_pads(void)
     PP_FRAME_ROM(fp, 0x18); (void)fp;
     for (u32 k = 0; k != 4; k++) {
         u32 st = 0x803BAC20u + 4 * k, busy = 0x803BAC68u + 4 * k;
-        s8 present = pp_ld_s8(0x80156CF0u + 0x10 * k);
+        s8 present = LD(pads, k, connected);
         pp_st_u32(busy, 0);
         if (present == 0) { pp_st_u32(st, (u32)-4); continue; }
         if (pak_enabled_get(k) == 0) { pp_st_u32(st, (u32)-1); continue; }
@@ -90,7 +91,7 @@ void fe_players_pads(void)
                 if ((s32)k == pp_ld_s8(0x803BADBCu + (u32)i)) pp_st_u32(0x803BA888u + 4 * (u32)i, 1);
         }
         pp_st_u32(st, 0);
-        for (u32 node = pp_ld_u32(0x8012E6E0u); node != 0; node = pp_ld_u32(pp_ld_u32(node)))
+        for (u32 node = LD(arr_8012E690, 6, z); node != 0; node = pp_ld_u32(pp_ld_u32(node)))
             if (k == obj_id(node)) pp_st_u32(st, pp_ld_u32(st) + 1);
         if (pp_ld_u32(st) == 0) pp_st_u32(st, 0);
         u32 a = pak_free_pages(k);
@@ -166,7 +167,7 @@ void fe_players_enter(s32 p, s32 k)
     if (k == 0) {
         u32 sel = 0x803BAC80u + 4u * (u32)p;
         pp_st_u32(sel, 0);
-        u32 head = pp_ld_u32(0x8012E6E0u), o = head;
+        u32 head = LD(arr_8012E690, 6, z), o = head;
         if (head != 0) {
             u32 car = pp_ld_u32(rec + 0x48);
             while (o != car) {
@@ -214,7 +215,7 @@ void fe_players_enter(s32 p, s32 k)
 }
 
 /* (s8)(language byte - 1): the string-table column of every text lookup */
-static u32 lang(void) { return (u32)(s32)(s8)(pp_ld_u8(0x80140BDCu) - 1); }
+static u32 lang(void) { return (u32)(s32)(s8)(LD(g_lang) - 1); }
 static void copy_ident(u32 dst) { rom_memcpy(dst, 0x8011418Cu, 0x24); }
 /* a text object for `str` bound to the object whose s16 handle is at hp */
 static void bind_text(u32 fp, u32 str, u32 hp)
@@ -530,12 +531,12 @@ void fe_slots_release(void)
         pp_st_u8(0x8014A10Cu + k, 0);
         rom_fe_mainui_clear(k);
     }
-    u32 h = pp_ld_u32(0x80113ED8u);
+    u32 h = LD(snd_113ED8);
     if (h != 0) {
         RemoveBlit(h);
-        pp_st_u32(0x80113ED8u, 0);
+        ST(snd_113ED8, 0);
     }
-    pp_st_u8(0x80113ED4u, 0);
+    ST(setup_113ED4, 0);
 }
 
 /* 0x803949CC (leaving the players screen): per player the 22 records of
@@ -570,8 +571,8 @@ void fe_players_leave(void)
         pp_st_u32(0x803B5ED8u, 0);
     }
     view_frame_quads_free();
-    pp_st_f32(0x80154188u, 90.0f);
-    pp_st_s16(0x80151AD0u, 1);
+    ST(game_car, 6, nav_seg_len, 90.0f);
+    ST(g_nplayers, 1);
     viewport_fullscreen_set();
     scene_reset();
     pp_st_u8(0x803B5ED0u, 0);
@@ -615,22 +616,22 @@ void fe_players_setup(void)
     pl_refresh();
     const u32 L = 0x803B5D0Cu;
     pp_st_s16(0x80151AD0u, (s16)NPL());
-    s16 c = pp_ld_s16(0x80151AD0u);
-    if (c == 3) { pp_st_s16(0x80151AD0u, 4); c = pp_ld_s16(0x80151AD0u); }
+    s16 c = LD(g_nplayers);
+    if (c == 3) { ST(g_nplayers, 4); c = LD(g_nplayers); }
     pp_st_f32(L + 0x00, 1.0f);
     if (c == 1) {
         pp_st_f32(L + 0x04, 1.0f);
         pp_st_f32(L + 0x08, 40.0f);
-        pp_st_f32(L + 0x0C, 0.0f);
-        pp_st_f32(L + 0x10, 100.0f);
+        ST(k18, 0.0f);
+        ST(k1c, 100.0f);
     } else {
         pp_st_u32(L + 0x04, pp_ld_u32(c == 2 ? 0x803B94E4u : 0x803B94E8u));
         pp_st_f32(L + 0x08, 40.0f);
-        pp_st_f32(L + 0x0C, 0.0f);
-        pp_st_f32(L + 0x10, 69.0f);
+        ST(k18, 0.0f);
+        ST(k1c, 69.0f);
     }
-    pp_st_f32(L + 0x14, -120.0f);
-    pp_st_f32(L + 0x18, 300.0f);
+    ST(k20, -120.0f);
+    ST(g_k24, 300.0f);
     pp_st_f32(L + 0x1C, 225.0f);
     split_views_setup_2p_full_width((s32)c);
     view_frame_quads_create();
@@ -666,10 +667,10 @@ void fe_players_screen(void)
 {
     PP_FRAME_ROM(fp, 0xC0);
     s32 n;
-    if (pp_ld_u32(0x801174BCu) != 1) {
-        u32 e = pp_ld_u32(0x801174BCu);
-        if (pp_ld_u32(0x801174B4u) == e) {
-            pp_st_u32(0x801174BCu, 1);
+    if (LD(g_gstate_latch) != 1) {
+        u32 e = LD(g_gstate_latch);
+        if (LD(g_gstate) == e) {
+            ST(g_gstate_latch, 1);
             goto screen;
         }
         s32 i = 0;
@@ -678,14 +679,14 @@ void fe_players_screen(void)
             do {
                 u32 obj = pp_ld_u32(rec + 0x48);
                 if (slot != obj) {
-                    u32 v = pp_ld_u32(0x8012E6E0u);
+                    u32 v = LD(arr_8012E690, 6, z);
                     if (v != 0)
                         while (v != obj) {
                             v = pp_ld_u32(pp_ld_u32(v));
                             if (v == 0) break;
                         }
                     if (v == 0) {
-                        pp_st_u32(0x801174BCu, 1);
+                        ST(g_gstate_latch, 1);
                         goto screen;
                     }
                 }
@@ -767,7 +768,7 @@ screen:
             if (pp_ld_u32(SUBST(i)) != 1) all = 0;
         if (all == 1) pp_st_u32(0x803B5ED4u, 1);
     }
-    if (pp_ld_s8(0x80157244u) != 0) {
+    if (LD(g_abort_flag) != 0) {
         CV(0x803949CCu, "", "fe_players_leave", 0);
         set_next_game_state(4);
         goto tail;
@@ -777,7 +778,7 @@ screen:
         if (req == 0) goto tail;
         if (req == 1) {
             /* release every listed car object no player owns */
-            u32 o = pp_ld_u32(0x8012E6E0u);
+            u32 o = LD(arr_8012E690, 6, z);
             while (o != 0) {
                 s32 k = 0;
                 u32 rec = PREC(0);
@@ -1034,7 +1035,7 @@ void fe_players_car(s32 p)
                 a1 = pp_ld_s8(s4 + (u32)r);
                 u32 v1 = pp_ld_u32(fpw);
                 if (v1 != 0) v1 = pl_walk(fpw, pp_ld_u32(pp_ld_u32(v1)), 0, s2);
-                if (v1 == 0) pl_walk(fpw, pp_ld_u32(0x8012E6E0u), 0, s2);
+                if (v1 == 0) pl_walk(fpw, LD(arr_8012E690, 6, z), 0, s2);
                 pp_st_u32(redraw, 1);
             }
             if (a1 == 0) continue;
@@ -1067,7 +1068,7 @@ void fe_players_car(s32 p)
             if (pp_ld_s8(ans) == 1) {
                 menu_input_sound_play(b);
                 profile_load_or_init(pp_ld_u32(fpw));
-                u32 v = pp_ld_u32(0x8012E6E0u);
+                u32 v = LD(arr_8012E690, 6, z);
                 while (v != 0 && v != pp_ld_u32(fpw)) v = pp_ld_u32(pp_ld_u32(v));
                 if (v == 0) {
                     s32 np = NPL();

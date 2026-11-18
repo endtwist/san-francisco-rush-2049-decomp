@@ -10,6 +10,7 @@
  * ROM: 0x800B98D8 (308 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 s32 pp_road_node_walk_check(s32 node, s32 depth);
 
@@ -18,9 +19,9 @@ s32 pp_road_node_walk_check(s32 node, s32 depth)
 {
     {
         s32 i;
-        if (node >= 0 && pp_ld_u8(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)node * 16u + 0 /*.type*/) != 0)
+        if (node >= 0 && pp_ld_u8(LD(road_graph.branches) + (u32)node * 16u + 0 /*.type*/) != 0)
             {
-                if ((pp_ld_s8(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)node * 16u + 1 /*.next*/) >= 0 && pp_ld_u8(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)pp_ld_s8(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)node * 16u + 1 /*.next*/) * 16u + 0 /*.type*/) == 0) || (pp_ld_s8(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)node * 16u + 4 /*.prev*/) >= 0 && pp_ld_u8(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)pp_ld_s8(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)node * 16u + 4 /*.prev*/) * 16u + 0 /*.type*/) == 0))
+                if ((pp_ld_s8(LD(road_graph.branches) + (u32)node * 16u + 1 /*.next*/) >= 0 && pp_ld_u8(LD(road_graph.branches) + (u32)pp_ld_s8(LD(road_graph.branches) + (u32)node * 16u + 1 /*.next*/) * 16u + 0 /*.type*/) == 0) || (pp_ld_s8(LD(road_graph.branches) + (u32)node * 16u + 4 /*.prev*/) >= 0 && pp_ld_u8(LD(road_graph.branches) + (u32)pp_ld_s8(LD(road_graph.branches) + (u32)node * 16u + 4 /*.prev*/) * 16u + 0 /*.type*/) == 0))
                     {
                         return 0;
                     }

@@ -9,6 +9,7 @@
  * ROM: 0x800A3640 (204 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_pak_notes_close_all(s32 index);
@@ -20,7 +21,7 @@ void pp_pak_notes_close_all(s32 index)
         u32 next;
         u32 object;
         u32 allocation;
-        handle = pp_ld_u32(0x80144D60u + (u32)index * 16u + 8 /*List.head*/);
+        handle = LD(pak_note_lists, index, head);
         while (handle != 0)
             {
                 object = pp_ld_u32(handle + 0 /*Handle.object*/);

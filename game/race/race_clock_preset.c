@@ -8,12 +8,13 @@
  * ROM: 0x800E762C (228 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_race_clock_preset(s32 t)
 {
     s32 v0 = -t;
     pp_st_u32(0x80143FF4u, (u32)v0);
-    f32 k = pp_ld_f32(0x8002AFB8u);
+    f32 k = LD(g_tick_len);
     f32 f12 = (f32)v0 * k;
     pp_st_f32(0x801543CCu, f12);
     s32 mode = (s32)pp_ld_u32(0x8014A110u);

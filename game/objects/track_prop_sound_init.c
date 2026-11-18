@@ -12,6 +12,7 @@
  * ROM: 0x8010D85C (368 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_track_prop_sound_init(u32 obj, s16 mode);
@@ -38,7 +39,7 @@ void pp_track_prop_sound_init(u32 obj, s16 mode)
                 effect_node_free(obj, 1);
                 return;
             }
-        if (pp_ld_s32(0x801170FCu) != 0)
+        if (LD(walk_disable) != 0)
             {
                 return;
             }
@@ -60,9 +61,9 @@ void pp_track_prop_sound_init(u32 obj, s16 mode)
                         {
                             i = 0;
                         }
-                r = (s32)pp_call_i(0x800B0F68u, "iiiii", "res_palette_find", 5, pp_ai(pp_ld_u32(0x80118E08u + (u32)i * 4u)), pp_ai(_fp + 16), pp_ai(0), pp_ai((u32)(s32)(s8)(pp_ld_u8(0x80140BDCu) - 1)), pp_ai(1));
+                r = (s32)pp_call_i(0x800B0F68u, "iiiii", "res_palette_find", 5, pp_ai(pp_ld_u32(0x80118E08u + (u32)i * 4u)), pp_ai(_fp + 16), pp_ai(0), pp_ai((u32)(s32)(s8)(LD(g_lang) - 1)), pp_ai(1));
                 i = pp_ld_s16(m + 14 /*Model.id*/);
-                pp_st_s32(0x8012E700u + (u32)i * 68u + 56 /*Ent.sound*/, r);
+                ST(models, i, sound, r);
                 p = rom_strstr(pp_ld_u32(m + 108 /*Model.name*/), 0x80121DA8u);
                 if (p != 0)
                     {

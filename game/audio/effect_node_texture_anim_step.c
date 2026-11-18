@@ -16,6 +16,7 @@
  * ROM: 0x80094888 (332 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_effect_node_texture_anim_step(u32 obj, s16 mode);
@@ -34,12 +35,12 @@ apply:
                 effect_node_free(obj, 1);
                 return;
             }
-        if (pp_ld_s32(0x801170FCu) != 0)
+        if (LD(walk_disable) != 0)
             {
                 return;
             }
         m = pp_ld_u32(obj + 12 /*Obj.model*/);
-        ({ u32 _t1 = obj + 16 /*Obj.timer*/; pp_st_f32(_t1, pp_ld_f32(_t1) - pp_ld_f32(0x8002EB94u)); });
+        ({ u32 _t1 = obj + 16 /*Obj.timer*/; pp_st_f32(_t1, pp_ld_f32(_t1) - LD(tick_dt)); });
         if (pp_ld_f32(obj + 16 /*Obj.timer*/) > 0.0f)
             {
                 return;
@@ -64,8 +65,8 @@ apply:
         if (f != pp_ld_s16(m + 80 /*Model.cur*/))
             {
                 id = pp_ld_s16(m + 14 /*Model.id*/);
-                tex = pp_ld_u16(0x801427C0u + (u32)f * 2u);
-                pp_st_u16(0x8012E700u + (u32)id * 68u + 20 /*Ent.tex*/, tex);
+                tex = LD(texframes, f, tex_id);
+                ST(models, id, id, tex);
                 pp_st_s16(m + 80 /*Model.cur*/, f);
             }
     }

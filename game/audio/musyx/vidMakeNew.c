@@ -12,6 +12,7 @@
  * ROM: 0x8001ECE0 (276 bytes)  vidMakeNew
  */
 #include "pp_rt.h"
+#include "state.h"
 
 static u32 pp_vid_next_id(void);
 u32 pp_vidMakeNew(u32 state);
@@ -38,7 +39,7 @@ u32 pp_vidMakeNew(u32 state)
         u32 key;
         key = pp_vid_next_id();
         previous = 0;
-        for (current = pp_ld_u32(0x80050C50u); current != 0; current = pp_ld_u32(current + 0 /*SequenceNode.next*/))
+        for (current = LD(vid_list.head); current != 0; current = pp_ld_u32(current + 0 /*SequenceNode.next*/))
             {
                 if (key < pp_ld_u32(current + 8 /*SequenceNode.key*/))
                     break;
@@ -46,13 +47,13 @@ u32 pp_vidMakeNew(u32 state)
                     key = pp_vid_next_id();
                 previous = current;
             }
-        node = pp_ld_u32(0x80050C54u);
+        node = LD(vid_list.free_nodes);
         if (node == 0)
             return 4294967295u;
-        if (pp_st_u32(0x80050C54u, pp_ld_u32(pp_ld_u32(0x80050C54u) + 0 /*SequenceNode.next*/)) != 0)
-            pp_st_u32(pp_ld_u32(0x80050C54u) + 4 /*SequenceNode.previous*/, 0);
+        if (ST(vid_list.free_nodes, pp_ld_u32(LD(vid_list.free_nodes) + 0 /*SequenceNode.next*/)) != 0)
+            pp_st_u32(LD(vid_list.free_nodes) + 4 /*SequenceNode.previous*/, 0);
         if (previous == 0)
-            pp_st_u32(0x80050C50u, node);
+            ST(vid_list.head, node);
         else
             pp_st_u32(previous + 0 /*SequenceNode.next*/, node);
         pp_st_u32(node + 4 /*SequenceNode.previous*/, previous);

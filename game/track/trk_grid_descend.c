@@ -10,6 +10,7 @@
  * ROM: 0x800AC9BC (224 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 u32 pp_trk_grid_descend(u32 n, s16 x, s16 y, u32 out);
 
@@ -27,8 +28,8 @@ u32 pp_trk_grid_descend(u32 n, s16 x, s16 y, u32 out)
                     q = (s16)(q + 2);
                 if (!(pp_ld_u8(n + 3 /*QNode.mask*/) & (1 << (q & 31))))
                     break;
-                n = pp_ld_u32(0x80124EECu) + pp_ld_u16(n + 12 /*QNode.child*/ + (u32)q * 2u) * 20u;
-                if (n == pp_ld_u32(0x80124EECu))
+                n = LD(g_grid_base) + pp_ld_u16(n + 12 /*QNode.child*/ + (u32)q * 2u) * 20u;
+                if (n == LD(g_grid_base))
                     return 0;
             }
         pp_st_s16(out, q);

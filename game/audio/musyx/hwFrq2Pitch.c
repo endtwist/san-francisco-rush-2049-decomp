@@ -9,13 +9,14 @@
  * ROM: 0x80014D30 (208 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 u32 pp_hwFrq2Pitch(u32 rate);
 
 u32 pp_hwFrq2Pitch(u32 rate)
 {
     {
-        return pp_f2i_u32(((f32)rate * 4096.0f) / (f32)pp_ld_s32(0x8004F800u));
+        return pp_f2i_u32(((f32)rate * 4096.0f) / (f32)LD(g_synth.mixer_rate));
     }
 }
 

@@ -7,6 +7,7 @@
  * ROM: 0x8008B2B4 (48 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 s32 pp_rand(void);
 
@@ -14,8 +15,8 @@ s32 pp_rand(void);
 s32 pp_rand(void)
 {
     {
-        pp_st_s32(0x8011735Cu, pp_ld_s32(0x8011735Cu) * 1103515245 + 12345);
-        return (pp_ld_s32(0x8011735Cu) >> 16) & 32767;
+        ST(g_seed, LD(g_seed) * 1103515245 + 12345);
+        return (LD(g_seed) >> 16) & 32767;
     }
 }
 

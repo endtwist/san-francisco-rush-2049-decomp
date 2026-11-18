@@ -15,6 +15,7 @@
  * ROM: 0x800D197C (308 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include <stdarg.h>
 #include "rom_calls.h"
 
@@ -25,7 +26,7 @@ static /* get_time (C helper) */
 f32 pp_get_time(void)
 {
     {
-        return pp_ld_f32(0x80152748u);
+        return LD(st_clock);
     }
 }
 

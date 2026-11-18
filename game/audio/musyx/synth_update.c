@@ -8,6 +8,7 @@
  * ROM: 0x8001B154 (124 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_synth_update(void);
@@ -15,9 +16,9 @@ void pp_synth_update(void);
 void pp_synth_update(void)
 {
     {
-        if (pp_ld_s32(0x8004F808u) != 0)
+        if (LD(g_synth.frame_samples) != 0)
             {
-                pp_st_u32(0x8004BE90u, (u32)pp_div_s32((s32)((u32)pp_ld_s32(0x8004F808u) * 32000u), pp_ld_s32(0x8004F800u)) << 3);
+                ST(ticks_04BE90, (u32)pp_div_s32((s32)((u32)LD(g_synth.frame_samples) * 32000u), LD(g_synth.mixer_rate)) << 3);
                 synth_voices_update();
             }
     }

@@ -10,6 +10,7 @@
 #include "runtime/pp_rt.h"
 #include <string.h>
 #include "rom_calls.h"
+#include "state.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -62,12 +63,12 @@ static void cell_colour(u32 c, s32 tint, s32 team)
 void rs_race_draw(void)
 {
     PP_FRAME_ROM(fp, 0x210);
-    s32 rows = pp_ld_s16(0x8014A108u) + 1;
+    s32 rows = LD(g_num_humans) + 1;
     pp_st_u32(fp + 0x1D4, (u32)rows);
     s32 cols;
     if (pp_ld_s16(0x801543CAu) == 1) cols = 3;
-    else if (pp_ld_s32(0x8014A110u) != 3) cols = 4;
-    else cols = pp_ld_s8(0x80152907u + 0x3B8u * pp_ld_u8(0x801543D4u)) != 0 ? 4 : 3;
+    else if (LD(g_game_mode) != 3) cols = 4;
+    else cols = LD(game_car, pp_ld_u8(0x801543D4u), place_locked) != 0 ? 4 : 3;
     pp_st_u32(fp + 0x1D0, (u32)cols);
     u32 col = fp + 0x1BC;
     /* pass 1: background boxes */
@@ -83,8 +84,8 @@ void rs_race_draw(void)
         }
     pp_st_u32(fp + 0x1CC, 0);
     text_depth_set(0.0f);
-    pp_st_u32(0x80118E20u, 1);
-    pp_st_u32(0x80118E24u, 1);
+    ST(g_justify, 1);
+    ST(justify_v, 1);
     lock(0xB);
     if (rows <= 0) goto done;
     u32 s6 = pp_ld_u32(fp + 0x200);
@@ -99,10 +100,10 @@ void rs_race_draw(void)
                 pp_st_u32(fp + 0x24, (u32)y);
                 lock(0xB);
                 s32 p = pp_ld_s8(s4 - 1);
-                if (p < pp_ld_s16(0x8014A108u)) {
+                if (p < LD(g_num_humans)) {
                     text_color_set(pp_ld_u32(0x801146ACu + 4u * (u32)p));
                     s32 q = pp_ld_s8(s4 - 1);
-                    s6 = pp_ld_u32(pp_ld_u32(0x8014A160u + 0x4Cu * (u32)q)) + 0x14;
+                    s6 = pp_ld_u32(LD(players, q, handle)) + 0x14;
                 } else {
                     s6 = 0x8012031Cu;
                     text_color_set(4);
@@ -114,13 +115,13 @@ void rs_race_draw(void)
             if (r == 0) {
                 lock(0xB);
                 text_color_set(1);
-                if (c == 1) s6 = pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x340);
-                else if (c == 2) s6 = pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x348);
-                else if (c == 3) s6 = pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x58);
+                if (c == 1) s6 = pp_ld_u32(LD(g_lang_strs) + 0x340);
+                else if (c == 2) s6 = pp_ld_u32(LD(g_lang_strs) + 0x348);
+                else if (c == 3) s6 = pp_ld_u32(LD(g_lang_strs) + 0x58);
             } else if (c == 1) {
                 s32 p = pp_ld_s8(0x80143F53u + (u32)r);
-                if (pp_ld_s16(0x80152734u) == pp_ld_u8(0x80144018u + (u32)p)) {
-                    f32 t = pp_ld_f32(0x80152908u + 0x3B8u * (u32)p);
+                if (LD(total_laps) == pp_ld_u8(0x80144018u + (u32)p)) {
+                    f32 t = LD(game_car, p, fintime);
                     s6 = fp + 0x1D8;
                     lock(3);
                     text_color_set(1);
@@ -128,7 +129,7 @@ void rs_race_draw(void)
                 } else {
                     lock(0xB);
                     text_color_set(1);
-                    s6 = pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x35C);
+                    s6 = pp_ld_u32(LD(g_lang_strs) + 0x35C);
                 }
             } else if (c == 2) {
                 s32 p = pp_ld_s8(0x80143F53u + (u32)r);
@@ -141,17 +142,17 @@ void rs_race_draw(void)
                 } else {
                     lock(0xB);
                     text_color_set(1);
-                    s6 = pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x35C);
+                    s6 = pp_ld_u32(LD(g_lang_strs) + 0x35C);
                 }
             } else if (c == 3) {
                 u32 s4 = (u32)r + 0x80143F54u;
                 lock(0xB);
                 text_color_set(1);
                 s32 p = pp_ld_s8(s4 - 1);
-                s32 car = pp_ld_s16(0x8014AA16u + 0x808u * (u32)p);
-                s32 k = pp_ld_s8(0x80152906u + 0x3B8u * (u32)car);
-                u32 tab = pp_ld_u32(0x8017A4F0u) + 4u * (u32)k;
-                s6 = pp_ld_u32(tab + 4u * pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 0x6C));
+                s32 car = LD(cars, p, slot);
+                s32 k = LD(game_car, car, place);
+                u32 tab = LD(menu_assets.strings) + 4u * (u32)k;
+                s6 = pp_ld_u32(tab + 4u * pp_ld_u16(LD(menu_assets.header) + 0x6C));
             }
             s32 x = (s32)((u32)c * 60u) - cols * 60 / 2 + 0xBE;
             text_draw((s32)(s16)x, (s32)(s16)(r * 14 + 0x2B), s6);
@@ -160,8 +161,8 @@ void rs_race_draw(void)
     pp_st_u32(fp + 0x200, s6);
 done:
     text_depth_set(-1.0f);
-    pp_st_u32(0x80118E24u, 3);
-    pp_st_u32(0x80118E20u, 0);
+    ST(justify_v, 3);
+    ST(g_justify, 0);
 }
 
 /* the colour bytes of a lap-table cell: {0,0,0,0xC0}, tinted by the column's player s0 - 1 */
@@ -182,8 +183,8 @@ static void lap_colour(u32 c, s32 s0, s32 s3)
 /* 0x80102F30 lap-time table body (game modes 0 / 2 / 3 / 5 via the jump table) */
 static void lap_table(u32 fp)
 {
-    s32 rows = pp_ld_s16(0x80152734u) + 3;
-    s32 cols = pp_ld_s16(0x8014A108u) + 1;
+    s32 rows = LD(total_laps) + 3;
+    s32 cols = LD(g_num_humans) + 1;
     pp_st_u32(fp + 0x23C, (u32)rows);
     pp_st_u32(fp + 0x238, (u32)cols);
     u32 s1 = fp + 0x224;
@@ -208,8 +209,8 @@ static void lap_table(u32 fp)
             bgbox((u32)(s7 + x), 0x3C, s1, pp_ld_u32(fp + 0x26C), 0x10);
         }
     text_depth_set(0.0f);
-    pp_st_u32(0x80118E20u, 1);
-    pp_st_u32(0x80118E24u, 1);
+    ST(g_justify, 1);
+    ST(justify_v, 1);
     pp_st_u32(fp + 0x234, 0);
     lock(0xB);
     if (rows <= 0) return;
@@ -235,10 +236,10 @@ static void lap_table(u32 fp)
                 lock(0xB);
                 if (s3 == 1) {
                     text_color_set(1);
-                    s5 = pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x340);
+                    s5 = pp_ld_u32(LD(g_lang_strs) + 0x340);
                 } else if (s3 == 2) {
                     text_color_set(1);
-                    s5 = pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x348);
+                    s5 = pp_ld_u32(LD(g_lang_strs) + 0x348);
                 } else {
                     s5 = fp + 0x240;
                     text_color_set(1);
@@ -250,8 +251,8 @@ static void lap_table(u32 fp)
                 u32 v = pp_ld_u8(s4 - 0x4C);
                 f32 t = 0.0f; u32 fmt = 0; int ok;
                 if (s3 == 1) {
-                    ok = pp_ld_s16(0x80152734u) == pp_ld_u8(0x80144018u + v);
-                    if (ok) { t = pp_ld_f32(0x80152908u + 0x3B8u * v); fmt = 0x80120360u; }
+                    ok = LD(total_laps) == pp_ld_u8(0x80144018u + v);
+                    if (ok) { t = LD(game_car, v, fintime); fmt = 0x80120360u; }
                 } else if (s3 == 2) {
                     ok = pp_ld_u8(0x80144018u + pp_ld_u8(s4 - 0x4C)) != 0;
                     if (ok) { t = pp_ld_f32(0x80144DA4u + 4u * (u32)s0); fmt = 0x80120370u; }
@@ -267,7 +268,7 @@ static void lap_table(u32 fp)
                 } else {
                     lock(0xB);
                     text_color_set(1);
-                    s5 = pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x35C);
+                    s5 = pp_ld_u32(LD(g_lang_strs) + 0x35C);
                 }
             }
             text_draw((s32)(s16)((s32)((u32)s0 * 60u) - cols * 60 / 2 + 0xBE), (s32)(s16)(pp_ld_u32(fp + 0x26C) + 8), s5);
@@ -297,8 +298,8 @@ s32 rs_lap_draw(u32 a0)
     }
     lap_table(fp);
     text_depth_set(-1.0f);
-    pp_st_u32(0x80118E24u, 3);
-    pp_st_u32(0x80118E20u, 0);
+    ST(justify_v, 3);
+    ST(g_justify, 0);
     return 1;
 }
 

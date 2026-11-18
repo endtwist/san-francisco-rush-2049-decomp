@@ -11,6 +11,7 @@
  * ROM: 0x800A8284 (1268 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_compress_block(u32 s, u32 ltree, u32 dtree);
 
@@ -60,7 +61,7 @@ void pp_compress_block(u32 s, u32 ltree, u32 dtree)
                         }
                     else
                         {
-                            code = pp_ld_u8(0x80152468u + (u32)lc * 1u);
+                            code = LD(zlib_length_code, lc, code);
                             {
                                 s32 len = pp_ld_u16(ltree + (code + 256 + 1) * 4u + 2 /*ct_data_s.dl*/ + 0 /*.len*/);
                                 if (pp_ld_s32(s + 5796 /*internal_state.bi_valid*/) > (s32)(8 * 2 * 1u) - len)
@@ -121,7 +122,7 @@ void pp_compress_block(u32 s, u32 ltree, u32 dtree)
                                     ;
                                 }
                             dist--;
-                            code = (u32)(dist < 256 ? (s32)pp_ld_u8(0x80152260u + dist * 1u) : (s32)pp_ld_u8(0x80152260u + (256 + (dist >> 7)) * 1u));
+                            code = (u32)(dist < 256 ? (s32)LD(zlib_dist_code, dist, code) : (s32)LD(zlib_dist_code, 256 + (dist >> 7), code));
                             ;
                             {
                                 s32 len = pp_ld_u16(dtree + code * 4u + 2 /*ct_data_s.dl*/ + 0 /*.len*/);

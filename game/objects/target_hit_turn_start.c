@@ -11,6 +11,7 @@
  * ROM: 0x8010DBB8 (324 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_target_hit_turn_start(u32 t);
@@ -40,8 +41,8 @@ void pp_target_hit_turn_start(u32 t)
                 mat3_rotate_y(3.1415927f, t + 20 /*Target.pos*/);
             }
         pp_st_u8(t + 4 /*Target.flags*/, (u8)(pp_ld_u8(t + 4 /*Target.flags*/) & ~6));
-        pp_st_u32(v + 0 /*Visual.next*/, pp_ld_u32(0x801391F0u));
-        pp_st_u32(0x801391F0u, v);
+        pp_st_u32(v + 0 /*Visual.next*/, LD(freelist));
+        ST(freelist, v);
         car_sfx_play_at(pp_ld_s32(0x80117530u + (u32)pp_ld_s16(t + 16 /*Target.type*/) * 48u + 28 /*TargInfo.sound*/), (s32)pp_ld_s8(t + 92 /*Target.slot*/), t + 56 /*Target.soundPos*/, 2);
     }
 }

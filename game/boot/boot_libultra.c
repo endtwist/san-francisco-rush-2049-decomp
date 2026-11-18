@@ -32,6 +32,7 @@
  */
 #include "boot.h"
 #include "rom_calls.h"
+#include "state.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -48,7 +49,7 @@
 void bl_si_create_access(void)
 {
     PP_FRAME_ROM(fp, 0x18); (void)fp;
-    pp_st_u32(0x8002C4B0u, 1);
+    ST(__osSiInitialized, 1);
     rom_osCreateMesgQueue(0x80037C98u, 0x80037C90u, 1);
     rom_osSendMesg(0x80037C98u, 0, 0);
 }
@@ -56,7 +57,7 @@ void bl_si_create_access(void)
 void bl_si_get_access(void)
 {
     PP_FRAME_ROM(fp, 0x20);
-    if (pp_ld_u32(0x8002C4B0u) == 0) __osSiCreateAccessQueue();
+    if (LD(__osSiInitialized) == 0) __osSiCreateAccessQueue();
     rom_osRecvMesg(0x80037C98u, fp + 0x1C, 1);
 }
 /* __osSiRelAccess 0x8000E5F4 */
@@ -117,8 +118,8 @@ void bl_cont_get_init(u32 bitp, u32 status)
 s32 bl_cont_init(u32 mq, u32 bitp, u32 status)
 {
     PP_FRAME_ROM(fp, 0x70);
-    if (pp_ld_u32(0x8002C3B0u) != 0) return 0;
-    pp_st_u32(0x8002C3B0u, 1);
+    if (LD(__osContPifBuf) != 0) return 0;
+    ST(__osContPifBuf, 1);
     u64 t = rom_osGetTime();
     pp_st_u64(fp + 0x60, t);
     if (t < 0x0165A0BCull) {                   /* 500 ms of 46.875 MHz counts */

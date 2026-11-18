@@ -10,6 +10,7 @@
  * ROM: 0x800BB69C (344 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_view_scene_nodes_create(void);
@@ -27,7 +28,7 @@ void pp_view_scene_nodes_create(void)
                 player_xform_table_clear();
                 return;
             }
-        if (pp_ld_s8(0x8014978Cu) == 7 || pp_ld_s8(0x8014978Cu) == 8 || pp_ld_s8(0x8014978Cu) == 9 || pp_ld_s8(0x8014978Cu) == 10 || pp_ld_s8(0x8014978Cu) == 11 || pp_ld_s8(0x8014978Cu) == 12 || pp_ld_s8(0x8014978Cu) == 13 || pp_ld_s8(0x8014978Cu) == 17 || pp_ld_s8(0x8014978Cu) == 18)
+        if (LD(g_track_index) == 7 || LD(g_track_index) == 8 || LD(g_track_index) == 9 || LD(g_track_index) == 10 || LD(g_track_index) == 11 || LD(g_track_index) == 12 || LD(g_track_index) == 13 || LD(g_track_index) == 17 || LD(g_track_index) == 18)
             {
                 player_xform_table_clear();
                 return;

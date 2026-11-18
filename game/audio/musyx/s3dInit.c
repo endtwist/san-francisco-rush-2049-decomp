@@ -5,13 +5,14 @@
  * ROM: 0x8001E0C0 (20 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_s3dInit(void);
 
 void pp_s3dInit(void)
 {
     {
-        pp_st_u32(0x8004FD50u, 0);
+        ST(s3d.emitter_list, 0);
         pp_st_u32(0x8004FD54u, 0);
     }
 }

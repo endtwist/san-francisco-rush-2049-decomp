@@ -9,6 +9,7 @@
  * ROM: 0x80018AEC (80 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_seq_master_time_advance(void);
 
@@ -16,12 +17,12 @@ void pp_seq_master_time_advance(void)
 {
     {
         u32 value;
-        if (pp_ld_u32(pp_ld_u32(0x8004BE80u) + 986 * 4u))
+        if (pp_ld_u32(LD(st_seq.current_context) + 986 * 4u))
             {
-                value = pp_ld_u32(pp_ld_u32(0x8004BE80u) + 70 * 4u) + pp_ld_u32(pp_ld_u32(0x8004BE80u) + 988 * 4u);
-                pp_st_u32(pp_ld_u32(0x8004BE80u) + 988 * 4u, value & 65535);
+                value = pp_ld_u32(LD(st_seq.current_context) + 70 * 4u) + pp_ld_u32(LD(st_seq.current_context) + 988 * 4u);
+                pp_st_u32(LD(st_seq.current_context) + 988 * 4u, value & 65535);
                 value = value >> 16;
-                pp_st_u32(pp_ld_u32(0x8004BE80u) + 989 * 4u, pp_ld_u32(pp_ld_u32(0x8004BE80u) + 989 * 4u) + value + pp_ld_u32(pp_ld_u32(0x8004BE80u) + 71 * 4u));
+                pp_st_u32(LD(st_seq.current_context) + 989 * 4u, pp_ld_u32(LD(st_seq.current_context) + 989 * 4u) + value + pp_ld_u32(LD(st_seq.current_context) + 71 * 4u));
             }
     }
 }

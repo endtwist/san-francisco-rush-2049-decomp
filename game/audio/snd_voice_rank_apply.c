@@ -18,6 +18,7 @@
  * ROM: 0x800951E0 (444 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static s32 pp_clock_deadline_passed(f32 x, f32 delta);
@@ -29,9 +30,9 @@ s32 pp_clock_deadline_passed(f32 x, f32 delta)
 {
     {
         f32 sum = x + delta;
-        if (pp_ld_f32(0x80152748u) < x)
+        if (LD(st_clock) < x)
             sum = sum - 1.44e4f;
-        return sum < pp_ld_f32(0x80152748u);
+        return sum < LD(st_clock);
     }
 }
 
@@ -49,7 +50,7 @@ void pp_snd_voice_rank_apply(u32 v, s32 dist)
                 {
                     return;
                 }
-        if ((f32)dist >= (f32)pp_ld_s32(0x80146200u) * 0.75f || (pp_ld_s8(s + 25 /*Sound.looped*/) && pp_ld_s32(s + 16 /*Sound.state*/) == 2 && pp_ld_f32(s + 36 /*Sound.level*/) <= 0.0f && pp_clock_deadline_passed(pp_ld_f32(s + 32 /*Sound.start*/), 0.2f)))
+        if ((f32)dist >= (f32)LD(snd_manager.voice_limit) * 0.75f || (pp_ld_s8(s + 25 /*Sound.looped*/) && pp_ld_s32(s + 16 /*Sound.state*/) == 2 && pp_ld_f32(s + 36 /*Sound.level*/) <= 0.0f && pp_clock_deadline_passed(pp_ld_f32(s + 32 /*Sound.start*/), 0.2f)))
             {
                 if (pp_ld_s32(s + 16 /*Sound.state*/) != 2)
                     {

@@ -14,6 +14,7 @@
  * ROM: 0x800AF690 (436 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_car_slot_nodes_init(s16 arg0);
@@ -38,7 +39,7 @@ void pp_car_slot_nodes_init(s16 arg0)
                 pp_st_s32(temp_s2 + 4 * 1u, scene_node_create_owned((s32)pp_ld_u16(0x8014296Au), 15, -1, 270336, (s32)arg0, -1, 1));
                 pp_st_f32(temp_s1 + 884 * 1u, 0.25f);
             }
-        if ((pp_ld_s32(0x8014A110u) == 6 || pp_ld_s32(0x8014A110u) == 4) && pp_ld_s16(0x8014A108u) >= 3)
+        if ((LD(g_game_mode) == 6 || LD(g_game_mode) == 4) && LD(g_num_humans) >= 3)
             {
                 scene_node_hide(pp_ld_s32(temp_s2 + 20 * 1u), 1, 15);
             }

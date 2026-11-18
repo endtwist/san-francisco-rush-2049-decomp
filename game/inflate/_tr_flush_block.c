@@ -16,6 +16,7 @@
  * ROM: 0x800A99C8 (1632 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 static void pp_init_block(u32 s);
 static void pp_pqdownheap(u32 s, u32 tree, s32 k);
@@ -599,7 +600,7 @@ s32 pp_build_bl_tree(u32 s)
         pp_build_tree(s, s + 2836 /*internal_state.bl_desc*/);
         for (max_blindex = 19 - 1; max_blindex >= 3; max_blindex--)
             {
-                if (pp_ld_u16(s + 2656 /*internal_state.bl_tree*/ + pp_ld_u8(0x8011E9C0u + (u32)max_blindex * 1u) * 4u + 2 /*ct_data_s.dl*/ + 0 /*.len*/) != 0)
+                if (pp_ld_u16(s + 2656 /*internal_state.bl_tree*/ + LD(zlib_bl_order, max_blindex, code_length_index) * 4u + 2 /*ct_data_s.dl*/ + 0 /*.len*/) != 0)
                     break;
             }
         ({ u32 _t1 = s + 5772 /*internal_state.opt_len*/; pp_st_u32(_t1, pp_ld_u32(_t1) + (u32)(3 * (max_blindex + 1) + 5 + 5 + 4)); });
@@ -706,7 +707,7 @@ void pp_send_all_trees(u32 s, s32 lcodes, s32 dcodes, s32 blcodes)
                     s32 len = 3;
                     if (pp_ld_s32(s + 5796 /*internal_state.bi_valid*/) > (s32)(8 * 2 * 1u) - len)
                         {
-                            s32 val = pp_ld_u16(s + 2656 /*internal_state.bl_tree*/ + pp_ld_u8(0x8011E9C0u + (u32)rank * 1u) * 4u + 2 /*ct_data_s.dl*/ + 0 /*.len*/);
+                            s32 val = pp_ld_u16(s + 2656 /*internal_state.bl_tree*/ + LD(zlib_bl_order, rank, code_length_index) * 4u + 2 /*ct_data_s.dl*/ + 0 /*.len*/);
                             ({ u32 _t19 = s + 5792 /*internal_state.bi_buf*/; pp_st_u16(_t19, (u16)(pp_ld_u16(_t19) | (val << (pp_ld_s32(s + 5796 /*internal_state.bi_valid*/) & 31)))); });
                             {
                                 {
@@ -724,7 +725,7 @@ void pp_send_all_trees(u32 s, s32 lcodes, s32 dcodes, s32 blcodes)
                         }
                     else
                         {
-                            ({ u32 _t23 = s + 5792 /*internal_state.bi_buf*/; pp_st_u16(_t23, (u16)(pp_ld_u16(_t23) | (pp_ld_u16(s + 2656 /*internal_state.bl_tree*/ + pp_ld_u8(0x8011E9C0u + (u32)rank * 1u) * 4u + 2 /*ct_data_s.dl*/ + 0 /*.len*/) << (pp_ld_s32(s + 5796 /*internal_state.bi_valid*/) & 31)))); });
+                            ({ u32 _t23 = s + 5792 /*internal_state.bi_buf*/; pp_st_u16(_t23, (u16)(pp_ld_u16(_t23) | (pp_ld_u16(s + 2656 /*internal_state.bl_tree*/ + LD(zlib_bl_order, rank, code_length_index) * 4u + 2 /*ct_data_s.dl*/ + 0 /*.len*/) << (pp_ld_s32(s + 5796 /*internal_state.bi_valid*/) & 31)))); });
                             ({ u32 _t24 = s + 5796 /*internal_state.bi_valid*/; pp_st_s32(_t24, pp_ld_s32(_t24) + len); });
                         }
                 }
@@ -938,7 +939,7 @@ void pp_compress_block(u32 s, u32 ltree, u32 dtree)
                         }
                     else
                         {
-                            code = pp_ld_u8(0x80152468u + (u32)lc * 1u);
+                            code = LD(zlib_length_code, lc, code);
                             {
                                 s32 len = pp_ld_u16(ltree + (code + 256 + 1) * 4u + 2 /*ct_data_s.dl*/ + 0 /*.len*/);
                                 if (pp_ld_s32(s + 5796 /*internal_state.bi_valid*/) > (s32)(8 * 2 * 1u) - len)
@@ -999,7 +1000,7 @@ void pp_compress_block(u32 s, u32 ltree, u32 dtree)
                                     ;
                                 }
                             dist--;
-                            code = (u32)(dist < 256 ? (s32)pp_ld_u8(0x80152260u + dist * 1u) : (s32)pp_ld_u8(0x80152260u + (256 + (dist >> 7)) * 1u));
+                            code = (u32)(dist < 256 ? (s32)LD(zlib_dist_code, dist, code) : (s32)LD(zlib_dist_code, 256 + (dist >> 7), code));
                             ;
                             {
                                 s32 len = pp_ld_u16(dtree + code * 4u + 2 /*ct_data_s.dl*/ + 0 /*.len*/);

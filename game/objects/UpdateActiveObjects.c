@@ -9,6 +9,7 @@
  * ROM: 0x800F733C (192 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_UpdateActiveObjects(void);
@@ -22,7 +23,7 @@ void pp_UpdateActiveObjects(void)
         u32 var_v1;
         s32 var_s0;
         u32 new_var;
-        if (pp_ld_s32(0x80149788u) > 0)
+        if (LD(g_hud.blit_active_count) > 0)
             {
                 var_s1 = 0x80149450u;
 loop_2:
@@ -33,7 +34,7 @@ loop_2:
                     {
                         RemoveBlit(var_s0);
                         var_s1 -= 1 * 4u;
-                        var_v1 = 0x80149450u + (u32)pp_ld_s32(0x80149788u) * 4u;
+                        var_v1 = 0x80149450u + (u32)LD(g_hud.blit_active_count) * 4u;
                     }
                 else
                     {
@@ -42,12 +43,12 @@ loop_2:
                 goto dummy_label_90098;
 dummy_label_90098:
                 ;
-                if (pp_ld_s32(0x80149788u) != 0)
+                if (LD(g_hud.blit_active_count) != 0)
                     {
                     }
                 ;
                 var_s1 += 1 * 4u;
-                if (var_s1 < 0x80149450u + (u32)pp_ld_s32(0x80149788u) * 4u)
+                if (var_s1 < 0x80149450u + (u32)LD(g_hud.blit_active_count) * 4u)
                     {
                         goto loop_2;
                     }

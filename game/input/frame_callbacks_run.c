@@ -7,6 +7,7 @@
  * ROM: 0x800C9528 (104 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_frame_callbacks_run(void);
@@ -15,7 +16,7 @@ void pp_frame_callbacks_run(void)
 {
     {
         u32 p;
-        if (pp_ld_s8(0x801147C4u) == 0)
+        if (LD(frame_callbacks.initialized) == 0)
             {
                 frame_callbacks_init();
             }

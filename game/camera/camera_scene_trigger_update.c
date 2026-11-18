@@ -7,6 +7,7 @@
  * ROM: 0x8010C2E4 (356 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 s32 pp_camera_scene_trigger_update(u32 cam, u32 player, s32 arg2, s32 arg3);
 
@@ -37,10 +38,10 @@ s32 pp_camera_scene_trigger_update(u32 cam, u32 player, s32 arg2, s32 arg3)
         sc = pp_ld_u32(ctl + 0 /*CamCtl.scene*/);
         id = pp_ld_s16(sc + 22 /*CamScene.id*/);
         id = id << 11;
-        f0 = pp_ld_u16(pp_ld_u32(0x801497F8u) + pp_ld_u16(car + 1440 /*Car.wheelPoly*/ + 0 * 2u) * 24u + 2 /*Poly24.flags*/);
-        f1 = pp_ld_u16(pp_ld_u32(0x801497F8u) + pp_ld_u16(car + 1440 /*Car.wheelPoly*/ + 1 * 2u) * 24u + 2 /*Poly24.flags*/);
-        f2 = pp_ld_u16(pp_ld_u32(0x801497F8u) + pp_ld_u16(car + 1440 /*Car.wheelPoly*/ + 2 * 2u) * 24u + 2 /*Poly24.flags*/);
-        f3 = pp_ld_u16(pp_ld_u32(0x801497F8u) + pp_ld_u16(car + 1440 /*Car.wheelPoly*/ + 3 * 2u) * 24u + 2 /*Poly24.flags*/);
+        f0 = pp_ld_u16(LD(g_g_polys) + pp_ld_u16(car + 1440 /*Car.wheelPoly*/ + 0 * 2u) * 24u + 2 /*Poly24.flags*/);
+        f1 = pp_ld_u16(LD(g_g_polys) + pp_ld_u16(car + 1440 /*Car.wheelPoly*/ + 1 * 2u) * 24u + 2 /*Poly24.flags*/);
+        f2 = pp_ld_u16(LD(g_g_polys) + pp_ld_u16(car + 1440 /*Car.wheelPoly*/ + 2 * 2u) * 24u + 2 /*Poly24.flags*/);
+        f3 = pp_ld_u16(LD(g_g_polys) + pp_ld_u16(car + 1440 /*Car.wheelPoly*/ + 3 * 2u) * 24u + 2 /*Poly24.flags*/);
         if (((f0 & 32) && (f0 & 63488) == id) || ((f1 & 32) && (f1 & 63488) == id) || ((f2 & 32) && (f2 & 63488) == id) || ((f3 & 32) && (f3 & 63488) == id))
             {
                 if ((pp_ld_u32(sc + 16 /*CamScene.flags*/) >> 24) == 0 || (pp_ld_u32(sc + 16 /*CamScene.flags*/) & 16384))

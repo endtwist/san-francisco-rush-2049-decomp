@@ -23,6 +23,7 @@
 s32 pp_shim_post_event(u32 e);
 #include <stdio.h>
 #include "rom_calls.h"
+#include "state.h"
 
 #define OS_RECV   0x80007270u   /* osRecvMesg                      (host shim) */
 #define OS_SEND   0x800075E0u   /* osSendMesg (symbol name osJamMesg, host shim) */
@@ -138,12 +139,12 @@ s32 gc_audio_ai_step(void)
     pp_shim_post_event(6);   /* OS_EVENT_AI: the exception handler's post (shims) */
     if (recv_nb(GC_AUD_AI_QUEUE, fp) != 0)
         return -1;
-    if (pp_ld_u8(0x80038291u) != 0)
+    if (LD(g_hw.ai_paused) != 0)
         return -2;
     m = pp_ld_u8(pp_ld_u32(fp));
     if (m == 1) {
-        u32 nb = pp_ld_u16(0x80038292u);
-        pp_st_u8(0x80038288u, (u8)pp_rem_s32(pp_ld_u8(0x80038288u) + 1, (s32)nb));
+        u32 nb = LD(g_hw.ai_buffer_count);
+        ST(g_hw.ai_playing_index, (u8)pp_rem_s32(LD(g_hw.ai_playing_index) + 1, (s32)nb));
         osAiSetNextBuffer(pp_ld_u32(0x80038228u + pp_ld_u8(0x80038288u) * 4u), 768);
     }
     return m;

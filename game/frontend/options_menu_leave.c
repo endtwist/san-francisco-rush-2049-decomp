@@ -6,6 +6,7 @@
  * ROM: 0x800DA0BC (184 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_options_menu_leave(void);
@@ -24,10 +25,10 @@ void pp_options_menu_leave(void)
             }
         do
             {
-                if (pp_ld_s32(0x80116D98u) != 0)
+                if (LD(options_menu.blit) != 0)
                     {
                         RemoveBlit(pp_ld_s32(0x80116D98u));
-                        pp_st_s32(0x80116D98u, 0);
+                        ST(options_menu.blit, 0);
                     }
                 new_var2 = 0;
                 view_frame_quads_free();
@@ -46,8 +47,8 @@ void pp_options_menu_leave(void)
                 while (var_s0 != 0x80116D0Cu);
             }
         while (0 != 0);
-        pp_st_s32(0x80116D0Cu, new_var2);
-        pp_st_s8(0x80116D94u, (s8)new_var2);
+        ST(options_menu.list_mode, new_var2);
+        ST(options_menu.built, (s8)new_var2);
     }
 }
 

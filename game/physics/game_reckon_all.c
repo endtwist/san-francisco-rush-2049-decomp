@@ -10,6 +10,7 @@
  * ROM: 0x800D4EF4 (348 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_game_reckon_all(f32 time);
@@ -25,7 +26,7 @@ void pp_game_reckon_all(f32 time)
         for (i = 0; i < 6; i++)
             {
                 m = 0x8014A250u + (u32)i * 2056u;
-                if (pp_ld_s16(m + 1992 /*MODELDAT.in_game*/) && pp_ld_s8(0x80152818u + (u32)i * 952u + 857 /*CAR_DATA.state*/) < 2)
+                if (pp_ld_s16(m + 1992 /*MODELDAT.in_game*/) && LD(game_car, i, pl_excluded) < 2)
                     {
                         deltime = (time - pp_ld_f32(m + 1812 /*MODELDAT.lasttime*/)) * pp_ld_f32(m + 2036 /*MODELDAT.time_fudge*/);
                         pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(m + 544 /*MODELDAT.RWV*/ + 0 * 4u) * deltime);

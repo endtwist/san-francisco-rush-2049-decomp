@@ -16,6 +16,7 @@
  * ROM: 0x8008AA40 (420 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_controller_rumble_thunk(void);
@@ -36,25 +37,25 @@ void pp_audio_thread_main(u32 arg)
         pp_st_u32(_fp + 8, 0);
         rom_osCreateMesgQueue(0x80152788u, 0x801527A8u, 8);
         osScAddClient(0x8002E8E8u, _fp + 0, 0x80152788u);
-        pp_st_f32(0x80152748u, 0.0f);
+        ST(st_clock, 0.0f);
         while (1)
             {
                 rom_osRecvMesg(0x80152788u, _fp + 8, 1);
                 switch ((s32)pp_ld_s16(pp_ld_u32(_fp + 8)))
                     {
                         case 1:
-                            if (pp_ld_u32(0x8011EAA8u) != 0)
+                            if (LD(g_cb_frame) != 0)
                                 {
-                                    while (pp_ld_u32(0x8002AFA0u) != 0 && pp_ld_u32(0x8002AFA0u) == pp_ld_u32(0x8002E8E8u + 628 /*.cur*/))
+                                    while (LD(cur_aud) != 0 && LD(cur_aud) == pp_ld_u32(0x8002E8E8u + 628 /*.cur*/))
                                         {
                                             pp_spin();   /* ROM: busy wait while the scheduler's current task is the retrace task; the scheduler thread ends it */
                                         }
-                                    pp_call_v(pp_ld_u32(0x8011EAA8u), "i", "indirect", 1, pp_ai(pp_ld_u32(0x8011EAA8u)));
+                                    pp_call_v(LD(g_cb_frame), "i", "indirect", 1, pp_ai(LD(g_cb_frame)));
                                 }
-                        pp_st_f32(0x80152748u, pp_ld_f32(0x80152748u) + pp_ld_f32(0x8002AFB8u));
-                        if (pp_ld_f32(0x80152748u) > 1.44e4f)
+                        ST(st_clock, LD(st_clock) + LD(g_tick_len));
+                        if (LD(st_clock) > 1.44e4f)
                             {
-                                pp_st_f32(0x80152748u, pp_ld_f32(0x80152748u) - 1.44e4f);
+                                ST(st_clock, LD(st_clock) - 1.44e4f);
                             }
                         break;
                         case 4:

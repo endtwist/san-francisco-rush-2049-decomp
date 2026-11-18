@@ -7,6 +7,7 @@
  * ROM: 0x8001FE58 (76 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_sndFXKeyOff(u32 identifier);
@@ -16,7 +17,7 @@ s32 pp_sndFXKeyOff(u32 identifier)
     {
         s32 result;
         result = -1;
-        if (pp_ld_u8(0x8002C630u))
+        if (LD(snd_engine.initialized))
             {
                 hwDisableIrq();
                 result = synthSendKeyOff(identifier);

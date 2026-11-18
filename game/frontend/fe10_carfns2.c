@@ -16,6 +16,7 @@
 #include "runtime/pp_rt.h"
 #include <string.h>
 #include "rom_calls.h"
+#include "state.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -285,9 +286,9 @@ void fe_car_model(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7
         s32 tyre = pp_ld_s8(0x80111589u + 13u * (u32)sl + pp_ld_u32(fp + 0x5C));
         v1 = pp_ld_u32(fp + 0x6C);
         if (pp_ld_s32(s0 + 0xC) != tyre) {
-            u32 a1t = pp_ld_u32(0x80143F68u + ((u32)tyre << 2) + 0xC);
+            u32 a1t = LD(car_variant_tex, tyre, tex);
             pp_st_u32(s0 + 0xC, (u32)tyre);
-            s32 v = pp_ld_s8(0x8014978Cu);
+            s32 v = LD(g_track_index);
             pp_st_u32(fp + 0x6C, v1);
             if (pp_ld_s8(0x80156994u) == 0 && v >= 0 && v < 6)
                 scene_node_tex_set((s32)pp_ld_s16(v1 + 0x1E), pp_ld_u32(0x80143FA8u), 0xFFFFFFFFu);
@@ -296,7 +297,7 @@ void fe_car_model(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7
             v1 = pp_ld_u32(fp + 0x6C);
         }
         if (pp_ld_s8(0x80156994u) == 0) {
-            s32 v = pp_ld_s8(0x8014978Cu);
+            s32 v = LD(g_track_index);
             if (v >= 0 && v < 6) {
                 pp_st_u32(fp + 0x6C, v1);
                 scene_node_tex_set((s32)pp_ld_s16(v1 + 0x1E), pp_ld_u32(0x80143FA8u), 0xFFFFFFFFu);
@@ -427,7 +428,7 @@ void fe_car_stats(u32 s6)
     u32 s5 = s6 + 0x803B9FD0u;
     u32 s3 = ((u32)(s32)pp_ld_s8(s5) << 6) + 0x340u * s6 + 0x80139320u;
     if (pp_ld_s32(0x803B25C8u) == -1) {
-        s32 lang = (s8)(pp_ld_u8(0x80140BDCu) - 1);
+        s32 lang = (s8)(LD(g_lang) - 1);
         u32 str = res_record_find_by_name(0x803B85CCu, 0, lang, 1);
         u32 part = scene_node_matrix_get((s32)pp_ld_s16(s3 + 2));
         u32 h = scene_node_create_for_views(str, part, 0xF, 0xFFFFFFFFu, 0);
@@ -435,7 +436,7 @@ void fe_car_stats(u32 s6)
         scene_node_hide(h, 1, 0xF);
     } else {
         u32 part = scene_node_matrix_get((s32)pp_ld_s16(s3 + 2));
-        pp_st_u32(0x8012E708u + 68u * pp_ld_u32(0x803B25C8u), part);
+        ST(models, pp_ld_u32(0x803B25C8u), obj, part);
     }
     {
         f32 f0 = text_scale_get();
@@ -484,7 +485,7 @@ void fe_car_stats(u32 s6)
                 pp_st_u16(s0, 0xFFFF);
                 pp_st_u16(s0 + 2, 0xFFFF);
             }
-            s32 lang = (s8)(pp_ld_u8(0x80140BDCu) - 1);
+            s32 lang = (s8)(LD(g_lang) - 1);
             u32 str = res_record_find_by_name(fp + 0x54, 0, lang, 1);
             /* 0x8008E398 returns 0x8008E26C's v0 (registry sig says 'v') */
             u32 obj = sign_extend_call(str, s1b, 0xFFFFFFFFu, 0);
@@ -648,7 +649,7 @@ void fe_car_frame(void)
                     pp_st_f32(fp + 0xC8, 40.5f);
                 }
                 u32 s1 = pp_f2i_u32(pp_ld_f32(s3) * 255.0f) & 0xFFu;
-                if (pp_ld_s32(MODE) == 6 && pp_ld_s16(0x801164BEu) == 0) {
+                if (pp_ld_s32(MODE) == 6 && LD(g_cheats.battle_paint_shop_value) == 0) {
                     u32 c = pp_ld_u8(0x80138664u + (u32)(s32)pp_ld_s8(0x8012E67Cu + (u32)p));
                     MDL(A((u32)car), A((u32)(s32)pp_ld_s16(fp + 0x46)), A(c), A(c), A(c), A((u32)(s32)pp_ld_s16(pp_ld_u32(fp + 0x40))),
                         A(s5), A(s4), A(s1));
@@ -674,7 +675,7 @@ void fe_car_frame(void)
                     pp_st_u8(v1 + 9, (u8)(c2 + 0x1A));
                     f32 fa = (f32)(s32)s1;
                     if ((s32)s1 < 0) fa += 4294967296.0f;
-                    if (pp_ld_s32(MODE) == 6 && pp_ld_s16(0x801164BEu) == 0) {
+                    if (pp_ld_s32(MODE) == 6 && LD(g_cheats.battle_paint_shop_value) == 0) {
                         u32 c = pp_ld_u8(0x80138664u + (u32)(s32)pp_ld_s8(0x8012E67Cu + (u32)p));
                         u32 al = pp_f2i_u32(fa / 1.5f);
                         MDL(A((u32)(s32)pp_ld_s8(v1 + 9)), A((u32)s0), A(c), A(c), A(c), A((u32)(s32)pp_ld_s16(pp_ld_u32(fp + 0x40))),
@@ -760,7 +761,7 @@ void fe_car_frame(void)
         }
         if (npl == 1 && pp_ld_s32(MODE) != 2) {
             u32 a0 = 0;
-            if (pp_ld_s8(0x803BA028u) == 0) {
+            if (LD(conf_3BA028) == 0) {
                 s32 kind = pp_ld_s32(0x803BA060u + 0x4Cu * (u32)p + (pp_ld_u32(0x803B28B8u + 4u * (u32)p) << 2));
                 a0 = kind == 1 || kind == 2 || kind == 3 || kind == 4 || kind == 5;
             }

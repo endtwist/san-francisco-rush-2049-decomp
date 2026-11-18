@@ -10,6 +10,7 @@
  * ROM: 0x800B4DA4 (196 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_profile_options_sync(s32 arg0);
@@ -18,9 +19,9 @@ void pp_profile_options_sync(s32 arg0)
 {
     {
         s32 i;
-        if (pp_ld_s8(0x80117428u) == 0)
+        if (LD(g_options.synced) == 0)
             {
-                pp_st_s8(0x80117428u, 1);
+                ST(g_options.synced, 1);
                 for (i = 0; i < 21; i++)
                     {
                         pp_st_s8(0x80146108u + (u32)i * 1u, (s8)profile_option_get(arg0, i & 255));

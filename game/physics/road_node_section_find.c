@@ -13,6 +13,7 @@
  * ROM: 0x800B98D8 (308 bytes)  road_node_walk_check
  */
 #include "pp_rt.h"
+#include "state.h"
 
 static s32 pp_road_node_walk_check(s32 node, s32 depth);
 s32 pp_road_node_section_find(s32 node, s32 pos, u32 out, s32 depth);
@@ -22,9 +23,9 @@ s32 pp_road_node_walk_check(s32 node, s32 depth)
 {
     {
         s32 i;
-        if (node >= 0 && pp_ld_u8(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)node * 16u + 0 /*.type*/) != 0)
+        if (node >= 0 && pp_ld_u8(LD(road_graph.branches) + (u32)node * 16u + 0 /*.type*/) != 0)
             {
-                if ((pp_ld_s8(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)node * 16u + 1 /*.next*/) >= 0 && pp_ld_u8(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)pp_ld_s8(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)node * 16u + 1 /*.next*/) * 16u + 0 /*.type*/) == 0) || (pp_ld_s8(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)node * 16u + 4 /*.prev*/) >= 0 && pp_ld_u8(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)pp_ld_s8(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)node * 16u + 4 /*.prev*/) * 16u + 0 /*.type*/) == 0))
+                if ((pp_ld_s8(LD(road_graph.branches) + (u32)node * 16u + 1 /*.next*/) >= 0 && pp_ld_u8(LD(road_graph.branches) + (u32)pp_ld_s8(LD(road_graph.branches) + (u32)node * 16u + 1 /*.next*/) * 16u + 0 /*.type*/) == 0) || (pp_ld_s8(LD(road_graph.branches) + (u32)node * 16u + 4 /*.prev*/) >= 0 && pp_ld_u8(LD(road_graph.branches) + (u32)pp_ld_s8(LD(road_graph.branches) + (u32)node * 16u + 4 /*.prev*/) * 16u + 0 /*.type*/) == 0))
                     {
                         return 0;
                     }
@@ -52,9 +53,9 @@ s32 pp_road_node_section_find(s32 node, s32 pos, u32 out, s32 depth)
             }
         if (node < 0)
             {
-                for (i = 1; i < pp_ld_s16(0x80151CE8u + 0 * 80u + 8 /*.count*/); i++)
+                for (i = 1; i < LD(cp_hdr.count); i++)
                     {
-                        if (pos < pp_ld_s16(0x80151CE8u + (u32)i * 80u + 46 /*.start*/))
+                        if (pos < LD(checkpoints, i, node))
                             {
                                 break;
                             }
@@ -63,19 +64,19 @@ s32 pp_road_node_section_find(s32 node, s32 pos, u32 out, s32 depth)
                 return 1;
             }
         best = -1;
-        for (i = 0; i < pp_ld_s16(0x80151CE8u + 0 * 80u + 8 /*.count*/); i++)
+        for (i = 0; i < LD(cp_hdr.count); i++)
             {
-                if (pp_ld_s16(0x80151CE8u + (u32)i * 80u + 56 /*.nodeStart*/ + (u32)node * 2u) >= 0 && (best < 0 || best < pp_ld_s16(0x80151CE8u + (u32)i * 80u + 56 /*.nodeStart*/ + (u32)node * 2u)) && pos >= pp_ld_s16(0x80151CE8u + (u32)i * 80u + 56 /*.nodeStart*/ + (u32)node * 2u))
+                if (LD(checkpoints, i, second_point, node) >= 0 && (best < 0 || best < LD(checkpoints, i, second_point, node)) && pos >= LD(checkpoints, i, second_point, node))
                     {
                         pp_st_s32(out, i);
-                        best = pp_ld_s16(0x80151CE8u + (u32)i * 80u + 56 /*.nodeStart*/ + (u32)node * 2u);
+                        best = LD(checkpoints, i, second_point, node);
                     }
             }
         if (best >= 0)
             {
                 return 1;
             }
-        return pp_road_node_section_find(pp_ld_s8(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)node * 16u + 1 /*.next*/), pp_ld_u16(pp_ld_u32(0x801407F0u + 12 /*.nodes*/) + (u32)node * 16u + 2 /*.nextPos*/), out, depth + 1);
+        return pp_road_node_section_find(pp_ld_s8(LD(road_graph.branches) + (u32)node * 16u + 1 /*.next*/), pp_ld_u16(LD(road_graph.branches) + (u32)node * 16u + 2 /*.nextPos*/), out, depth + 1);
     }
 }
 

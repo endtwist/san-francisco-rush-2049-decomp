@@ -9,6 +9,7 @@
  * ROM: 0x80014594 (72 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_hwDisableIrq(void);
@@ -16,11 +17,11 @@ void pp_hwDisableIrq(void);
 void pp_hwDisableIrq(void)
 {
     {
-        if (pp_ld_s32(0x8002C5DCu) == 0)
+        if (LD(g_hw.engine_lock_depth) == 0)
             {
                 rom_osRecvMesg(0x80038368u, 0, 1);
             }
-        pp_st_s32(0x8002C5DCu, pp_ld_s32(0x8002C5DCu) + 1);
+        ST(g_hw.engine_lock_depth, LD(g_hw.engine_lock_depth) + 1);
     }
 }
 

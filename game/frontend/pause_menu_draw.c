@@ -6,6 +6,7 @@
  * ROM: 0x8010B7FC (460 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_pause_menu_draw(u32 arg0);
@@ -36,8 +37,8 @@ s32 pp_pause_menu_draw(u32 arg0)
                 rom_osRecvMesg(0x801461D0u, 0, 1);
                 text_font_set(13);
                 rom_osSendMesg(0x801461D0u, 0, 0);
-                temp_s6 = pp_ld_s16(0x80117280u);
-                var_s4 = text_line_height() * 2 + pp_ld_s16(0x80117282u);
+                temp_s6 = LD(pause_panel.anchor_x);
+                var_s4 = text_line_height() * 2 + LD(pause_panel.anchor_y);
                 rom_osRecvMesg(0x801461D0u, 0, 1);
                 text_font_set(10);
                 rom_osSendMesg(0x801461D0u, 0, 0);
@@ -51,7 +52,7 @@ s32 pp_pause_menu_draw(u32 arg0)
                                 var_a0 = 22;
                             }
                         text_color_set(var_a0);
-                        temp_s0 = pp_ld_u32((u32)(pp_ld_s32(0x8017A4F0u) + pp_ld_u16(pp_ld_u32(0x8017A4ECu) + 112 * 1u) * 4 + var_s2) + 4 * 1u);
+                        temp_s0 = pp_ld_u32((u32)(pp_ld_s32(0x8017A4F0u) + pp_ld_u16(LD(menu_assets.header) + 112 * 1u) * 4 + var_s2) + 4 * 1u);
                         text_draw((s16)((u32)temp_s6 - ((u32)text_width(temp_s0, -1) >> 1)), (s16)var_s4, temp_s0);
                         var_s1 = var_s1 + 1;
                         var_s2 = var_s2 + 4;

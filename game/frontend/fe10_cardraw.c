@@ -13,6 +13,7 @@
 #include "runtime/pp_rt.h"
 #include <string.h>
 #include "rom_calls.h"
+#include "state.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -212,7 +213,7 @@ u32 fe_cd_labels(u32 e)
             if (!(pl < n)) continue;
             if (n != 1) continue;
             if (pp_ld_u32(GMODE) == 2) continue;
-            u32 lang = (u32)(s32)(s8)(pp_ld_u8(0x80140BDCu) - 1);
+            u32 lang = (u32)(s32)(s8)(LD(g_lang) - 1);
             pp_st_u32(fp + 0x10, 1);
             u32 o = MBOX_FindTexture_Err(0x803B85E8u, fp + 0x66, 0, lang, 1);
             s32 y = (s32)(row * 2u) * (pp_ld_u16(o + 0x12) / 8) + 0x30;
@@ -296,11 +297,11 @@ u32 fe_cd_names(u32 e)
         f32 f22 = pp_ld_f32(0x803B25ACu);
         u32 conf = CONF + s3;
         u32 s6 = 0x8014A118u + s3 * 0x4Cu;
-        if (!(pp_ld_s16(0x80151AD0u) < 2)) f22 = f22 * 0.5f;
+        if (!(LD(g_nplayers) < 2)) f22 = f22 * 0.5f;
         text_depth_set(0.0f);
         text_mode_set(1, 1);
         u32 s4 = 0x45;
-        if (pp_ld_s16(0x80151AD0u) == 1) {
+        if (LD(g_nplayers) == 1) {
             s4 = 0x8C;
             font_size_set(0xD);
         } else {
@@ -394,7 +395,7 @@ u32 fe_cd_names(u32 e)
         } else {
             /* the stat rows */
             u32 cntp = 0x803BA050u + s98;
-            if (pp_ld_s16(0x80151AD0u) == 1) font_size_set(0xB);
+            if (LD(g_nplayers) == 1) font_size_set(0xB);
             else font_size_set(0xC);
             if (pp_ld_s32(cntp) > 0) {
                 u32 scr = SCR + s3 * 0xB00u;
@@ -414,7 +415,7 @@ u32 fe_cd_names(u32 e)
                         f32 f12 = (f32)(s32)al;
                         f32 f20 = 45.0f * f22 * 300.0f;
                         screen_fade_set(f12);
-                        u32 a0 = pp_ld_u32(0x801146BCu), a1 = pp_ld_u32(0x801146C0u);
+                        u32 a0 = LD(g_text.menu_shadow_a), a1 = LD(g_text.menu_shadow_b);
                         pp_st_u32(fp + 0, a0);
                         pp_st_u32(fp + 4, a1);
                         text_shadow_set(a0, a1);
@@ -425,7 +426,7 @@ u32 fe_cd_names(u32 e)
                         f32 sh = f20 / pp_ld_f32(0x803B25C0u);
                         s2 = pp_ld_s16(fp + 0xDA);
                         s1 = pp_f2i_s32((f32)pp_ld_s16(fp + 0xD8) - sh);
-                        u32 hw = pp_ld_s16(0x80151AD0u) == 1 ? 4u : 6u;
+                        u32 hw = LD(g_nplayers) == 1 ? 4u : 6u;
                         s0 = pp_ld_u32(pp_ld_u32(s5 + 0x10) + pp_ld_u16(pp_ld_u32(s5 + 0xC) + hw) * 4u + id * 4u);
                         text_draw((s32)(s16)s1, (s32)(s16)s2, s0);
                         s0 = cd_value(fp, id, s3);

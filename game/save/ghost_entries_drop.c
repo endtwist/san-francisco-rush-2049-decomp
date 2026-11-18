@@ -11,6 +11,7 @@
  * ROM: 0x80094C28 (248 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_ghost_entries_drop(u32 identifier);
@@ -21,21 +22,21 @@ void pp_ghost_entries_drop(u32 identifier)
         u32 node;
         u32 pending;
         s32 i;
-        for (node = pp_ld_u32(0x8012E6D8u + 8 /*List16.head*/); node != 0; node = pp_ld_u32(pp_ld_u32(node + 0 /*Handle.object*/) + 0 /*Object.next*/))
+        for (node = LD(arr_8012E690, 6, z); node != 0; node = pp_ld_u32(pp_ld_u32(node + 0 /*Handle.object*/) + 0 /*Object.next*/))
             {
                 if (pp_ld_u32(pp_ld_u32(node + 0 /*Handle.object*/) + 8 /*Object.primary_id*/) == identifier)
                     {
-                        for (i = 0; i < pp_ld_s16(0x8014A108u); i++)
+                        for (i = 0; i < LD(g_num_humans); i++)
                             {
-                                if (pp_ld_u32(0x8014A118u + (u32)i * 76u + 72 /*Player76.handle*/) == node)
-                                    pp_st_u32(0x8014A118u + (u32)i * 76u + 72 /*Player76.handle*/, 0);
+                                if (LD(players, i, handle) == node)
+                                    ST(players, i, handle, 0);
                             }
                         records_remove_owner(node);
                         list_remove(0x8012E6D8u, node);
                         return;
                     }
             }
-        for (pending = pp_ld_u32(0x80152020u + 8 /*List16.head*/); pending != 0; pending = pp_ld_u32(pp_ld_u32(pending + 0 /*Handle.object*/) + 0 /*Object.next*/))
+        for (pending = LD(head_152028); pending != 0; pending = pp_ld_u32(pp_ld_u32(pending + 0 /*Handle.object*/) + 0 /*Object.next*/))
             {
                 if (pp_ld_u32(pp_ld_u32(pending + 0 /*Handle.object*/) + 4 /*Object.secondary_id*/) == identifier)
                     {

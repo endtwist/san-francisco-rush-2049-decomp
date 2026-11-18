@@ -11,6 +11,7 @@
  * ROM: 0x80015720 (440 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_dataInsertKeymap(u16 id, u32 payload);
@@ -21,20 +22,20 @@ s32 pp_dataInsertKeymap(u16 id, u32 payload)
         s32 i;
         s32 j;
         hwDisableIrq();
-        for (i = 0; i < pp_ld_s32(0x8003C610u) && pp_ld_u16(0x8003C618u + (u32)i * 8u + 4 /*.id*/) < id; i++)
+        for (i = 0; i < LD(data_registry.keymap_count) && LD(arr_8003C618, i, id) < id; i++)
             {
             }
-        if (i < pp_ld_s32(0x8003C610u))
+        if (i < LD(data_registry.keymap_count))
             {
-                if (pp_ld_u16(0x8003C618u + (u32)i * 8u + 4 /*.id*/) != id)
+                if (LD(arr_8003C618, i, id) != id)
                     {
-                        if (pp_ld_s32(0x8003C610u) < 2048)
+                        if (LD(data_registry.keymap_count) < 2048)
                             {
-                                for (j = pp_ld_s32(0x8003C610u) - 1; j >= i; j--)
+                                for (j = LD(data_registry.keymap_count) - 1; j >= i; j--)
                                     {
                                         pp_copy(0x8003C618u + (u32)(j + 1) * 8u, 0x8003C618u + (u32)j * 8u, 8u);
                                     }
-                                pp_st_s32(0x8003C610u, pp_ld_s32(0x8003C610u) + 1);
+                                ST(data_registry.keymap_count, LD(data_registry.keymap_count) + 1);
                             }
                         else
                             {
@@ -44,16 +45,16 @@ s32 pp_dataInsertKeymap(u16 id, u32 payload)
                     }
                 else
                     {
-                        pp_st_u16(0x8003C618u + (u32)i * 8u + 6 /*.references*/, (u16)(pp_ld_u16(0x8003C618u + (u32)i * 8u + 6 /*.references*/) + 1));
+                        ST(arr_8003C618, i, references, (u16)(LD(arr_8003C618, i, references) + 1));
                         hwEnableIrq();
                         return 0;
                     }
             }
         else
             {
-                if (pp_ld_s32(0x8003C610u) < 2048)
+                if (LD(data_registry.keymap_count) < 2048)
                     {
-                        pp_st_s32(0x8003C610u, pp_ld_s32(0x8003C610u) + 1);
+                        ST(data_registry.keymap_count, LD(data_registry.keymap_count) + 1);
                     }
                 else
                     {
@@ -61,9 +62,9 @@ s32 pp_dataInsertKeymap(u16 id, u32 payload)
                         return 0;
                     }
             }
-        pp_st_u32(0x8003C618u + (u32)i * 8u + 0 /*.payload*/, payload);
-        pp_st_u16(0x8003C618u + (u32)i * 8u + 4 /*.id*/, id);
-        pp_st_u16(0x8003C618u + (u32)i * 8u + 6 /*.references*/, 1);
+        ST(arr_8003C618, i, payload, payload);
+        ST(arr_8003C618, i, id, id);
+        ST(arr_8003C618, i, references, 1);
         hwEnableIrq();
         return 1;
     }

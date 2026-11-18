@@ -13,6 +13,7 @@
  * ROM: 0x800F42C8 (240 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_circuit_code_build(s32 arg0);
@@ -29,7 +30,7 @@ void pp_circuit_code_build(s32 arg0)
         circuit_session_rebuild();
         do
             {
-                pp_st_s8(0x80154628u, (s8)(pp_ld_s8(0x80154628u) - 1));
+                ST(g_circuit.race_index, (s8)(LD(g_circuit.race_index) - 1));
                 code_bits_begin(86u, 14u);
                 code_bits_write(pp_ld_s8(temp_s0 + 8 * 1u), 3u);
                 new_var3 = temp_s0 + 5 * 1u;

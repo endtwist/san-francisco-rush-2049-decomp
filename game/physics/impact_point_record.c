@@ -14,6 +14,7 @@
  * ROM: 0x800DED78 (488 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_impact_point_record(s32 player, s16 index, u32 vec, f32 threshold);
 
@@ -28,11 +29,11 @@ void pp_impact_point_record(s32 player, s16 index, u32 vec, f32 threshold)
                     {
                         if (pp_ld_f32(vec + 0 * 4u) == (f32)0 && pp_ld_f32(vec + 1 * 4u) == (f32)0 && pp_ld_f32(vec + 2 * 4u) == (f32)0)
                             {
-                                if (pp_ld_f32(0x8002EB90u) - pp_ld_f32(0x80140808u + (u32)player * 120u + 0 /*Impact120.point*/ + (u32)index * 24u + 16 /*Impact24.timestamp*/) > 0.5f)
+                                if (LD(g_timer_sec) - pp_ld_f32(0x80140808u + (u32)player * 120u + 0 /*Impact120.point*/ + (u32)index * 24u + 16 /*Impact24.timestamp*/) > 0.5f)
                                     pp_st_f32(0x80140808u + (u32)player * 120u + 0 /*Impact120.point*/ + (u32)index * 24u + 16 /*Impact24.timestamp*/, (f32)0);
                             }
                         else
-                            pp_st_f32(0x80140808u + (u32)player * 120u + 0 /*Impact120.point*/ + (u32)index * 24u + 16 /*Impact24.timestamp*/, pp_ld_f32(0x8002EB90u));
+                            pp_st_f32(0x80140808u + (u32)player * 120u + 0 /*Impact120.point*/ + (u32)index * 24u + 16 /*Impact24.timestamp*/, LD(g_timer_sec));
                     }
                 else
                     {
@@ -47,14 +48,14 @@ void pp_impact_point_record(s32 player, s16 index, u32 vec, f32 threshold)
                                                 pp_st_f32(0x80140808u + (u32)player * 120u + 0 /*Impact120.point*/ + (u32)index * 24u + 4 /*Impact24.vector*/ + 0 * 4u, pp_ld_f32(vec + 0 * 4u));
                                                 pp_st_f32(0x80140808u + (u32)player * 120u + 0 /*Impact120.point*/ + (u32)index * 24u + 4 /*Impact24.vector*/ + 1 * 4u, pp_ld_f32(vec + 1 * 4u));
                                                 pp_st_f32(0x80140808u + (u32)player * 120u + 0 /*Impact120.point*/ + (u32)index * 24u + 4 /*Impact24.vector*/ + 2 * 4u, pp_ld_f32(vec + 2 * 4u));
-                                                pp_st_f32(0x80140808u + (u32)player * 120u + 0 /*Impact120.point*/ + (u32)index * 24u + 16 /*Impact24.timestamp*/, pp_ld_f32(0x8002EB90u));
+                                                pp_st_f32(0x80140808u + (u32)player * 120u + 0 /*Impact120.point*/ + (u32)index * 24u + 16 /*Impact24.timestamp*/, LD(g_timer_sec));
                                             }
                                     }
                             }
-                        if (pp_ld_f32(0x80140808u + (u32)player * 120u + 0 /*Impact120.point*/ + (u32)index * 24u + 16 /*Impact24.timestamp*/) && pp_ld_f32(0x8002EB90u) - pp_ld_f32(0x80140808u + (u32)player * 120u + 0 /*Impact120.point*/ + (u32)index * 24u + 16 /*Impact24.timestamp*/) > pp_ld_f32(0x80124320u))
+                        if (pp_ld_f32(0x80140808u + (u32)player * 120u + 0 /*Impact120.point*/ + (u32)index * 24u + 16 /*Impact24.timestamp*/) && LD(g_timer_sec) - pp_ld_f32(0x80140808u + (u32)player * 120u + 0 /*Impact120.point*/ + (u32)index * 24u + 16 /*Impact24.timestamp*/) > LD(k_impact.point_age_limit))
                             {
                                 pp_st_s32(0x80140808u + (u32)player * 120u + 0 /*Impact120.point*/ + (u32)index * 24u + 20 /*Impact24.flag*/, 1);
-                                pp_st_f32(0x80140808u + (u32)player * 120u + 0 /*Impact120.point*/ + (u32)index * 24u + 16 /*Impact24.timestamp*/, pp_ld_f32(0x8002EB90u));
+                                pp_st_f32(0x80140808u + (u32)player * 120u + 0 /*Impact120.point*/ + (u32)index * 24u + 16 /*Impact24.timestamp*/, LD(g_timer_sec));
                             }
                     }
             }

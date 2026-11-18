@@ -9,6 +9,7 @@
  * ROM: 0x80015C0C (348 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_dataRemoveLayer(u16 id);
@@ -19,18 +20,18 @@ s32 pp_dataRemoveLayer(u16 id)
         s32 i;
         s32 j;
         hwDisableIrq();
-        for (i = 0; i < pp_ld_s32(0x8003CE18u) && pp_ld_u16(0x8003CE20u + (u32)i * 12u + 4 /*.id*/) != id; i++)
+        for (i = 0; i < LD(data_registry.layer_count) && LD(arr_8003CE20, i, id) != id; i++)
             {
             }
-        if (i != pp_ld_s32(0x8003CE18u))
+        if (i != LD(data_registry.layer_count))
             {
                 if (({ u32 _t1 = 0x8003CE20u + (u32)i * 12u + 8 /*.references*/; u16 _o = pp_ld_u16(_t1); u16 _n = (u16)(_o - 1); pp_st_u16(_t1, _n); _n; }) == 0)
                     {
-                        for (j = i + 1; j < pp_ld_s32(0x8003CE18u); j++)
+                        for (j = i + 1; j < LD(data_registry.layer_count); j++)
                             {
                                 pp_copy(0x8003CE20u + (u32)(j - 1) * 12u, 0x8003CE20u + (u32)j * 12u, 12u);
                             }
-                        pp_st_s32(0x8003CE18u, pp_ld_s32(0x8003CE18u) - 1);
+                        ST(data_registry.layer_count, LD(data_registry.layer_count) - 1);
                         hwEnableIrq();
                         return 1;
                     }

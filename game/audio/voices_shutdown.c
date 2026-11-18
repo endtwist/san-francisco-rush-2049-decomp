@@ -12,6 +12,7 @@
  * ROM: 0x800A4B6C (232 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_heap_lock_take(void);
@@ -53,13 +54,13 @@ void pp_voices_shutdown(void)
             {
                 pp_spin();   /* ROM: lb / bnel self on 0x8011028C, cleared by another thread */
             }
-        while (pp_ld_u32(0x80146160u + 8 /*List16.head*/) != 0)
+        while (LD(voice_req_active_list.head) != 0)
             {
                 pp_spin();   /* ROM: lw / bnel self on the list head, emptied by another thread */
             }
-        pp_st_s8(0x80110284u, 0);
-        pp_heap_free_with_lock(pp_ld_u32(0x80144C48u));
-        pp_heap_free_with_lock(pp_ld_u32(0x80146100u));
+        ST(snd_manager.voices_running, 0);
+        pp_heap_free_with_lock(LD(snd_voices.table));
+        pp_heap_free_with_lock(LD(voice_req.pool));
     }
 }
 

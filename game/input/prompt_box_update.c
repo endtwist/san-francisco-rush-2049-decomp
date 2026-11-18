@@ -10,6 +10,7 @@
  * ROM: 0x800DD4AC (2552 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_prompt_box_toggle_enable(s32 arg0, s32 arg1);
@@ -164,18 +165,18 @@ block_8:
                         pp_prompt_box_toggle_enable(arg0, var_s4);
                         if (pp_ld_s8(var_s1_2 + 16 * 1u) == 0)
                             {
-                                var_a1 = pp_ld_s32(pp_ld_u32(0x8017A4E4u) + 428 * 1u);
+                                var_a1 = pp_ld_s32(LD(g_lang_strs) + 428 * 1u);
                             }
                         else
                             {
-                                var_a1 = pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 424 * 1u);
+                                var_a1 = pp_ld_s32(LD(g_lang_strs) + 424 * 1u);
                             }
                         text_strcpy(_fp + 372, var_a1);
                         text_strcat(_fp + 372, 2148667508u);
                         text_strcat(_fp + 372, pp_ld_s32(pp_ld_u32(0x8017A4E4u + 0 * 1u) + 432 * 1u));
                         sp764 = var_s4;
                         sp58 = var_s1_2;
-                        pp_call_v(0x800DCDF4u, "iiiiii", "prompt_box_title_two_options_draw", 6, pp_ai((u32)pp_ld_s8(var_s1_2 + 1 * 1u)), pp_ai((u32)arg0), pp_ai((u32)var_s4), pp_ai(_fp + 372), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E0u + 16 /*.unk10*/) + pp_ld_u16(pp_ld_u32(0x8017A4E0u + 12 /*.unkC*/) + 50 * 1u) * 4u)), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E4u) + 944 * 1u)));
+                        pp_call_v(0x800DCDF4u, "iiiiii", "prompt_box_title_two_options_draw", 6, pp_ai((u32)pp_ld_s8(var_s1_2 + 1 * 1u)), pp_ai((u32)arg0), pp_ai((u32)var_s4), pp_ai(_fp + 372), pp_ai((u32)pp_ld_s32(LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 50 * 1u) * 4u)), pp_ai((u32)pp_ld_s32(LD(g_lang_strs) + 944 * 1u)));
                         break;
                         case 4:
                             pp_prompt_box_mark_done(arg0, var_s4);
@@ -200,13 +201,13 @@ block_8:
                                 sp58 = var_s1_2;
                         pp_prompt_box_toggle_enable(arg0, var_s4);
                         sp764 = var_s4;
-                        pp_call_v(0x800DCDF4u, "iiiiii", "prompt_box_title_two_options_draw", 6, pp_ai((u32)pp_ld_s8(var_s1_2 + 1 * 1u)), pp_ai((u32)arg0), pp_ai((u32)var_s4), pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 444 * 1u)), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E0u + 16 /*.unk10*/) + (u32)(pp_ld_u16(pp_ld_u32(0x8017A4E0u + 12 /*.unkC*/) + 52 * 1u) + 1) * 4u)), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E4u) + 944 * 1u)));
+                        pp_call_v(0x800DCDF4u, "iiiiii", "prompt_box_title_two_options_draw", 6, pp_ai((u32)pp_ld_s8(var_s1_2 + 1 * 1u)), pp_ai((u32)arg0), pp_ai((u32)var_s4), pp_ai(pp_ld_u32(LD(g_lang_strs) + 444 * 1u)), pp_ai((u32)pp_ld_s32(LD(menu_assets.strings) + (u32)(pp_ld_u16(LD(menu_assets.header) + 52 * 1u) + 1) * 4u)), pp_ai((u32)pp_ld_s32(LD(g_lang_strs) + 944 * 1u)));
                         break;
                         case 8:
                             sp58 = var_s1_2;
                         pp_prompt_box_toggle_enable(arg0, var_s4);
                         sp764 = var_s4;
-                        pp_call_v(0x800DCDF4u, "iiiiii", "prompt_box_title_two_options_draw", 6, pp_ai((u32)pp_ld_s8(var_s1_2 + 1 * 1u)), pp_ai((u32)arg0), pp_ai((u32)var_s4), pp_ai(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 448 * 1u)), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E0u + 16 /*.unk10*/) + (u32)(pp_ld_u16(pp_ld_u32(0x8017A4E0u + 12 /*.unkC*/) + 48 * 1u) + 0) * 4u)), pp_ai((u32)pp_ld_s32(pp_ld_u32(0x8017A4E0u + 16 /*.unk10*/) + (u32)(pp_ld_u16(pp_ld_u32(0x8017A4E0u + 12 /*.unkC*/) + 48 * 1u) + 1) * 4u)));
+                        pp_call_v(0x800DCDF4u, "iiiiii", "prompt_box_title_two_options_draw", 6, pp_ai((u32)pp_ld_s8(var_s1_2 + 1 * 1u)), pp_ai((u32)arg0), pp_ai((u32)var_s4), pp_ai(pp_ld_u32(LD(g_lang_strs) + 448 * 1u)), pp_ai((u32)pp_ld_s32(LD(menu_assets.strings) + (u32)(pp_ld_u16(LD(menu_assets.header) + 48 * 1u) + 0) * 4u)), pp_ai((u32)pp_ld_s32(LD(menu_assets.strings) + (u32)(pp_ld_u16(LD(menu_assets.header) + 48 * 1u) + 1) * 4u)));
                         break;
                         case 6:
                             sp58 = var_s1_2;
@@ -270,13 +271,13 @@ block_8:
                                 snd_play(37, 0, 1, 0);
                                 pp_st_s8(var_s1_2 + 0 * 1u, 1);
                             }
-                        temp_v1_2 = (u32)(pp_ld_s32(0x8017A4E0u + 16 * 1u) + pp_ld_u16(pp_ld_u32(0x8017A4E0u + 12 * 1u) + 52 * 1u) * 4);
+                        temp_v1_2 = (u32)(pp_ld_s32(0x8017A4E0u + 16 * 1u) + pp_ld_u16(LD(menu_assets.header) + 52 * 1u) * 4);
                         sp764 = var_s4;
                         sp58 = var_s1_2;
                         prompt_box_title_three_options_draw(pp_ld_s8(var_s1_2 + 1 * 1u), arg0, var_s4, pp_ld_s8(var_s1_2 + 2 * 1u), pp_ld_s32(pp_ld_u32(0x8017A4E4u) + 472 * 1u), pp_ld_s32(pp_ld_u32(0x8017A4E4u) + 944 * 1u), pp_ld_s32(temp_v1_2 + 0 * 1u), pp_ld_s32(temp_v1_2 + 4 * 1u));
                         break;
                         case 11:
-                            if (pp_ld_u32(var_s1_2 + 40 * 1u) < (u32)pp_ld_s32(0x8002EB64u))
+                            if (pp_ld_u32(var_s1_2 + 40 * 1u) < (u32)LD(g_tick))
                                 {
                                     pp_st_s8(var_s1_2 + 0 * 1u, 1);
                                 }
@@ -285,7 +286,7 @@ block_8:
                         prompt_box_title_draw(arg0, var_s4, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 476 * 1u));
                         break;
                         case 12:
-                            if (pp_ld_u32(var_s1_2 + 40 * 1u) < (u32)pp_ld_s32(0x8002EB64u))
+                            if (pp_ld_u32(var_s1_2 + 40 * 1u) < (u32)LD(g_tick))
                                 {
                                     pp_st_s8(var_s1_2 + 0 * 1u, 1);
                                 }
@@ -294,7 +295,7 @@ block_8:
                         prompt_box_title_draw(arg0, var_s4, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 480 * 1u));
                         break;
                         case 13:
-                            if (pp_ld_u32(var_s1_2 + 40 * 1u) < (u32)pp_ld_s32(0x8002EB64u))
+                            if (pp_ld_u32(var_s1_2 + 40 * 1u) < (u32)LD(g_tick))
                                 {
                                     pp_st_s8(var_s1_2 + 0 * 1u, 1);
                                 }

@@ -13,6 +13,7 @@
  * ROM: 0x80014198 (476 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_hw_init_common(u32 frequency, u16 count, u16 size, u8 mode);
@@ -26,15 +27,15 @@ void pp_hw_init_common(u32 frequency, u16 count, u16 size, u8 mode)
             {
                 count = 32;
             }
-        pp_st_u8(0x800382CDu, 0);
+        ST(g_hw.task_pending, 0);
         hw_voices_alloc(count, pp_ld_u32(frequency));
         hw_dma_init(count, pp_ld_u32(frequency), mode);
         hw_delay_alloc(pp_ld_u32(frequency), size);
         hw_frame_callback_install();
         frame_samples = (f32)pp_ld_u32(frequency) / 6.0e1f;
-        pp_st_u32(0x800382A4u, pp_f2i_u32(frame_samples / 192.0f + 0.5f));
-        pp_st_u32(0x800382A0u, pp_ld_u32(0x800382A4u));
-        pp_st_u32(0x8004F808u, pp_ld_u32(0x800382A4u) * 192);
+        ST(g_hw.subframes_per_frame, pp_f2i_u32(frame_samples / 192.0f + 0.5f));
+        ST(g_hw.subframes_left, LD(g_hw.subframes_per_frame));
+        pp_st_u32(0x8004F808u, LD(g_hw.subframes_per_frame) * 192);
         pp_st_u32(0x8004F810u + 0 /*AudioConfiguration.frequency*/, pp_ld_u32(frequency));
         pp_st_u8(0x8004F810u + 5 /*AudioConfiguration.sample_bits*/, 16);
         pp_st_u8(0x8004F810u + 4 /*AudioConfiguration.mode*/, 1);

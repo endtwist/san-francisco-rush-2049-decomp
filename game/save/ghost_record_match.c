@@ -16,6 +16,7 @@
  * ROM: 0x800F0F44 (464 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_ghost_record_match(s32 idx);
@@ -23,12 +24,12 @@ void pp_ghost_record_match(s32 idx);
 void pp_ghost_record_match(s32 idx)
 {
     {
-        u32 r = pp_ld_u32(pp_ld_u32(0x8014A160u));   /* double indirection: the reference is **0x8014A160 */
+        u32 r = pp_ld_u32(LD(players, 0, handle));   /* double indirection: the reference is **0x8014A160 */
         u32 sl;
         u32 n;
         u32 o;
         pp_st_s32(0x80146198u + (u32)idx * 4u, 0);
-        if (pp_ld_s8(0x80156CF0u + (u32)idx * 16u + 0 * 1u) == 0)
+        if (LD(pads, idx, connected) == 0)
             {
                 pp_st_s32(0x801461C0u + (u32)idx * 4u, -4);
                 return;
@@ -50,18 +51,18 @@ void pp_ghost_record_match(s32 idx)
                 return;
             }
         pp_st_s32(0x801461C0u + (u32)idx * 4u, 0);
-        if (pp_ld_s32(0x8014A110u) == 2)
+        if (LD(g_game_mode) == 2)
             {
-                for (n = pp_ld_u32(0x80152028u); n != 0; n = pp_ld_u32(o + 0 /*Obj.next*/))
+                for (n = LD(head_152028); n != 0; n = pp_ld_u32(o + 0 /*Obj.next*/))
                     {
                         o = pp_ld_u32(n);
                         if (pp_ld_u32(o + 4 /*Obj.q*/) == 0)
                             continue;
                         if (pp_ld_u8(pp_ld_u32(pp_ld_u32(o + 4 /*Obj.q*/)) + 16 /*Q.id*/) != idx)
                             continue;
-                        if (pp_ld_s8(0x8014978Cu) != pp_ld_s8(o + 8 /*Obj.b8*/))
+                        if (LD(g_track_index) != pp_ld_s8(o + 8 /*Obj.b8*/))
                             continue;
-                        if (pp_ld_s8(0x80152570u) != pp_ld_u8(o + 9 /*Obj.b9*/))
+                        if (LD(hhigh) != pp_ld_u8(o + 9 /*Obj.b9*/))
                             continue;
                         if (rom_strncmp(pp_ld_u32(pp_ld_u32(o + 4 /*Obj.q*/)) + 18 /*Q.name*/, pp_ld_u32(pp_ld_u32(r + 8 /*Ref.qq*/)) + 18 /*Q.name*/, 14) != 0)
                             continue;

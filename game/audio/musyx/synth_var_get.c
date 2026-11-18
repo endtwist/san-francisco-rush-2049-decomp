@@ -9,6 +9,7 @@
  * ROM: 0x80023AD4 (124 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s16 pp_synth_var_get(u32 voice, u8 isController, u8 index);
@@ -22,7 +23,7 @@ s16 pp_synth_var_get(u32 voice, u8 isController, u8 index)
                 return (s16)(u16)inpGetExCtrl(voice, index);
             }
         index = (u8)(index & 31);
-        value = index < 16 ? (s32)pp_ld_s16(voice + 384 /*VoiceState.variables180*/ + index * 2u) : (s32)pp_ld_s16(0x8004BE98u + (u32)(index - 16) * 2u);
+        value = index < 16 ? (s32)pp_ld_s16(voice + 384 /*VoiceState.variables180*/ + index * 2u) : (s32)LD(arr_8004BE98, index - 16, word);
         return (s16)value;
     }
 }

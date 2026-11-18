@@ -9,6 +9,7 @@
  * ROM: 0x800158D8 (308 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_dataRemoveKeymap(u16 id);
@@ -19,18 +20,18 @@ s32 pp_dataRemoveKeymap(u16 id)
         s32 i;
         s32 j;
         hwDisableIrq();
-        for (i = 0; i < pp_ld_s32(0x8003C610u) && id != pp_ld_u16(0x8003C618u + (u32)i * 8u + 4 /*.id*/); i++)
+        for (i = 0; i < LD(data_registry.keymap_count) && id != LD(arr_8003C618, i, id); i++)
             {
             }
-        if (i != pp_ld_s32(0x8003C610u))
+        if (i != LD(data_registry.keymap_count))
             {
                 if (({ u32 _t1 = 0x8003C618u + (u32)i * 8u + 6 /*.references*/; u16 _o = pp_ld_u16(_t1); u16 _n = (u16)(_o - 1); pp_st_u16(_t1, _n); _n; }) == 0)
                     {
-                        for (j = i + 1; j < pp_ld_s32(0x8003C610u); j++)
+                        for (j = i + 1; j < LD(data_registry.keymap_count); j++)
                             {
                                 pp_copy(0x8003C618u + (u32)(j - 1) * 8u, 0x8003C618u + (u32)j * 8u, 8u);
                             }
-                        pp_st_s32(0x8003C610u, pp_ld_s32(0x8003C610u) - 1);
+                        ST(data_registry.keymap_count, LD(data_registry.keymap_count) - 1);
                         hwEnableIrq();
                         return 1;
                     }

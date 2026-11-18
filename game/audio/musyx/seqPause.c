@@ -13,6 +13,7 @@
  * ROM: 0x80018C2C (212 bytes)  seqPause
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_seq_notes_release(u32 state);
@@ -31,12 +32,12 @@ static void pp_seq_notes_release(u32 state)
                     {
                         node = pp_ld_u32(node + 0 /*SequenceNode.next*/);
                     }
-                if (pp_ld_u32(0x80043EB0u) != 0)
+                if (LD(st_seq.note_free_list) != 0)
                     {
-                        pp_st_u32(node + 0 /*SequenceNode.next*/, pp_ld_u32(0x80043EB0u));
-                        pp_st_u32(pp_ld_u32(0x80043EB0u) + 4 /*SequenceNode.previous*/, node);
+                        pp_st_u32(node + 0 /*SequenceNode.next*/, LD(st_seq.note_free_list));
+                        pp_st_u32(LD(st_seq.note_free_list) + 4 /*SequenceNode.previous*/, node);
                     }
-                pp_st_u32(0x80043EB0u, pp_ld_u32(state + 3960 /*SequenceContext.active*/));
+                ST(st_seq.note_free_list, pp_ld_u32(state + 3960 /*SequenceContext.active*/));
                 pp_st_u32(state + 3960 /*SequenceContext.active*/, 0);
             }
         node = pp_ld_u32(state + 3964 /*SequenceContext.pending*/);
@@ -46,12 +47,12 @@ static void pp_seq_notes_release(u32 state)
                     {
                         node = pp_ld_u32(node + 0 /*SequenceNode.next*/);
                     }
-                if (pp_ld_u32(0x80043EB0u) != 0)
+                if (LD(st_seq.note_free_list) != 0)
                     {
-                        pp_st_u32(node + 0 /*SequenceNode.next*/, pp_ld_u32(0x80043EB0u));
-                        pp_st_u32(pp_ld_u32(0x80043EB0u) + 4 /*SequenceNode.previous*/, node);
+                        pp_st_u32(node + 0 /*SequenceNode.next*/, LD(st_seq.note_free_list));
+                        pp_st_u32(LD(st_seq.note_free_list) + 4 /*SequenceNode.previous*/, node);
                     }
-                pp_st_u32(0x80043EB0u, pp_ld_u32(state + 3964 /*SequenceContext.pending*/));
+                ST(st_seq.note_free_list, pp_ld_u32(state + 3964 /*SequenceContext.pending*/));
                 pp_st_u32(state + 3964 /*SequenceContext.pending*/, 0);
             }
     }
@@ -82,7 +83,7 @@ static u32 pp_seqGetPrivateId(u32 identifier)
         s32 i;
         for (i = 0; i < 8; ++i)
             {
-                if (pp_ld_u8(0x80043EB8u + (u32)i * 4088u + 4033 /*SequenceContext.inactiveFC1*/) == 0 && pp_ld_u32(0x80043EB8u + (u32)i * 4088u + 0 /*SequenceContext.identifier*/) == (identifier & 2147483647u))
+                if (LD(arr_80043EB8, i, inactiveFC1) == 0 && LD(arr_80043EB8, i, identifier) == (identifier & 2147483647u))
                     {
                         return (identifier & 2147483648u) | (u32)i;
                     }
@@ -99,9 +100,9 @@ void pp_seqPause(u32 identifier)
             {
                 if ((identifier & 2147483648u) == 0)
                     {
-                        if (pp_ld_u8(0x80043EB8u + identifier * 4088u + 4032 /*SequenceContext.activeFC0*/) && !pp_ld_u8(0x80043EB8u + identifier * 4088u + 4033 /*SequenceContext.inactiveFC1*/))
+                        if (LD(arr_80043EB8, identifier, activeFC0) && !LD(arr_80043EB8, identifier, inactiveFC1))
                             {
-                                pp_st_u8(0x80043EB8u + identifier * 4088u + 4032 /*SequenceContext.activeFC0*/, 0);
+                                ST(arr_80043EB8, identifier, activeFC0, 0);
                                 pp_seq_notes_kill(0x80043EB8u + identifier * 4088u);
                                 pp_seq_notes_release(0x80043EB8u + identifier * 4088u);
                             }
@@ -109,7 +110,7 @@ void pp_seqPause(u32 identifier)
                 else
                     {
                         identifier = identifier & 2147483647u;
-                        if (pp_ld_u8(0x80043EB8u + identifier * 4088u + 4032 /*SequenceContext.activeFC0*/) && !pp_ld_u8(0x80043EB8u + identifier * 4088u + 4033 /*SequenceContext.inactiveFC1*/))
+                        if (LD(arr_80043EB8, identifier, activeFC0) && !LD(arr_80043EB8, identifier, inactiveFC1))
                             {
                                 pp_st_u8(0x80043EB8u + identifier * 4088u + 4078 /*SequenceContext.flagsFEE*/, (u8)(pp_ld_u8(0x80043EB8u + identifier * 4088u + 4078 /*SequenceContext.flagsFEE*/) | 8));
                             }

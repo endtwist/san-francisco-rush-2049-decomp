@@ -8,6 +8,7 @@
  * ROM: 0x800B9338 (112 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 s16 pp_path_point_next(s16 arg0, s16 arg1);
 
@@ -17,7 +18,7 @@ s16 pp_path_point_next(s16 arg0, s16 arg1)
     {
         if (arg0 + 1 == pp_ld_u16(0x8012E5E8u + (u32)(arg1 * 8) * 1u))
             {
-                return pp_ld_s16((u32)(pp_ld_s16(0x80151CE8u + 2 * 1u) * 80) * 1u + (0, 0x80151CE8u) + (u32)(arg1 * 2) * 1u + 48 * 1u);
+                return pp_ld_s16((u32)(LD(cp_hdr.loop_checkpoint) * 80) * 1u + (0, 0x80151CE8u) + (u32)(arg1 * 2) * 1u + 48 * 1u);
             }
         return (s16)(((u32)arg0 & 4294967295u) + 1);
     }

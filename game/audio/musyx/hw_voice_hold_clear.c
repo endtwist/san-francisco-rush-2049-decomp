@@ -5,13 +5,14 @@
  * ROM: 0x800149DC (40 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_hw_voice_hold_clear(s32 index);
 
 void pp_hw_voice_hold_clear(s32 index)
 {
     {
-        pp_st_u8(pp_ld_u32(0x80038294u) + (u32)index * 104u + 1 /*AudioState.pending*/, 0);
+        pp_st_u8(LD(g_hw.voice_slots) + (u32)index * 104u + 1 /*AudioState.pending*/, 0);
     }
 }
 

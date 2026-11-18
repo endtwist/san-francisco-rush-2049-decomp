@@ -11,6 +11,7 @@
  * ROM: 0x800953CC (212 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_voice_request_post(u32 s4)
@@ -20,7 +21,7 @@ void pp_voice_request_post(u32 s4)
     if (v1 != 4 && v1 == 2) {
         u32 v0 = pp_ld_u32(s4 + 0xC);
         if (pp_ld_s8(v0 + 1) == 0) {
-            u32 s0 = pp_ld_u32(active + 0xC);
+            u32 s0 = LD(voice_req_active_list.tail);
             while (s0) {
                 u32 t7 = pp_ld_u32(s0 + 0xC);
                 u32 s1 = pp_ld_u32(s0 + 4);

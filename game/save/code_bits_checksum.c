@@ -10,6 +10,7 @@
  * ROM: 0x800DC120 (140 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 s32 pp_code_bits_checksum(void);
 
@@ -19,19 +20,19 @@ s32 pp_code_bits_checksum(void)
         u32 bit;
         u32 i;
         s32 sum;
-        if (pp_ld_u16(0x801170F0u) == 0)
+        if (LD(code_bits.check_bits) == 0)
             {
                 return 0;
             }
         i = 0;
         sum = 0;
-        while (i < pp_ld_u16(0x801170ECu))
+        while (i < LD(code_bits.data_bits))
             {
                 bit = (u32)(pp_ld_u8(0x8012E618u + (i >> 3) * 1u) & (1 << (i & 7 & 31)));
                 i++;
-                while (bit >= (u32)(1 << (pp_ld_u16(0x801170F0u) & 31)))
+                while (bit >= (u32)(1 << (LD(code_bits.check_bits) & 31)))
                     {
-                        bit = bit >> (pp_ld_u16(0x801170F0u) & 31);
+                        bit = bit >> (LD(code_bits.check_bits) & 31);
                     }
                 sum = (s32)((u32)sum + bit);
             }

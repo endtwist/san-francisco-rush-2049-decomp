@@ -13,6 +13,7 @@
  * ROM: 0x80090308 (1128 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_car_explosion_spawn(s16 car);
@@ -53,9 +54,9 @@ void pp_car_explosion_spawn(s16 car)
                         pp_st_f32(p + 4 /*Particle.matrix*/ + 0 * 12u + 0 * 4u, pp_st_f32(p + 4 /*Particle.matrix*/ + 1 * 12u + 1 * 4u, pp_st_f32(p + 4 /*Particle.matrix*/ + 2 * 12u + 2 * 4u, pp_ld_f32(p + 52 /*Particle.size*/))));
                         pp_st_f32(p + 56 /*Particle.stretch*/, ((f32)((pp_st_u32(0x8011735Cu, pp_ld_u32(0x8011735Cu) * 1103515245 + 12345) >> 16) & 32767) * pp_ld_f32(0x801239B4u)) / 32768.0f + pp_ld_f32(0x801239B8u));
                         pp_st_f32(p + 60 /*Particle.zero60*/, 0.0f);
-                        pp_st_f32(p + 64 /*Particle.spin_y*/, pp_ld_f32(0x801239B0u) - ((f32)((pp_st_u32(0x8011735Cu, pp_ld_u32(0x8011735Cu) * 1103515245 + 12345) >> 16) & 32767) * pp_ld_f32(0x801239ACu)) / 32768.0f);
+                        pp_st_f32(p + 64 /*Particle.spin_y*/, LD(explosion_spin_base) - ((f32)((pp_st_u32(0x8011735Cu, pp_ld_u32(0x8011735Cu) * 1103515245 + 12345) >> 16) & 32767) * LD(explosion_extra_scale)) / 32768.0f);
                         pp_st_f32(p + 68 /*Particle.zero68*/, 0.0f);
-                        pp_st_f32(p + 72 /*Particle.spin_z*/, pp_ld_f32(0x801239B0u) - ((f32)((pp_st_u32(0x8011735Cu, pp_ld_u32(0x8011735Cu) * 1103515245 + 12345) >> 16) & 32767) * pp_ld_f32(0x801239ACu)) / 32768.0f);
+                        pp_st_f32(p + 72 /*Particle.spin_z*/, LD(explosion_spin_base) - ((f32)((pp_st_u32(0x8011735Cu, pp_ld_u32(0x8011735Cu) * 1103515245 + 12345) >> 16) & 32767) * LD(explosion_extra_scale)) / 32768.0f);
                         pp_st_u8(p + 76 /*Particle.alpha*/, 128);
                         pp_st_u8(p + 77 /*Particle.timer*/, (u8)(pp_f2i_s32(((f32)((pp_st_u32(0x8011735Cu, pp_ld_u32(0x8011735Cu) * 1103515245 + 12345) >> 16) & 32767) * 1.0e1f) / 32768.0f) + 25));
                         pp_st_f32(p + 80 /*Particle.zero80*/, 0.0f);
@@ -64,7 +65,7 @@ void pp_car_explosion_spawn(s16 car)
                         ({ u32 _o = texture; texture += 2u; _o; });
                     }
                 while (texture != 0x801427C0u + 162 * 2u);
-                if (pp_ld_s16(0x8014A108u) < 4 && (pp_ld_s8(0x80156994u) || pp_ld_s8(0x8014978Cu) >= 6))
+                if (LD(g_num_humans) < 4 && (pp_ld_s8(0x80156994u) || LD(g_track_index) >= 6))
                     {
                         u32 extra = 0x80154660u + (u32)car * 400u + 336 /*ParticlePool.extra*/;
                         mat3_copy(0x8011418Cu, extra + 4 /*ExtraParticle.matrix*/);
@@ -76,18 +77,18 @@ void pp_car_explosion_spawn(s16 car)
                         pp_st_s32(extra + 0 /*ExtraParticle.handle*/, scene_node_create(pp_ld_u16(0x80142904u), extra + 4 /*ExtraParticle.matrix*/, -1, 335872));
                         pp_st_u8(extra + 52 /*ExtraParticle.alpha*/, 95);
                         pp_st_u8(extra + 53 /*ExtraParticle.flag*/, 0);
-                        pp_st_f32(0x8012E700u + (u32)pp_ld_s32(extra + 0 /*ExtraParticle.handle*/) * 68u + 12 /*Object68.scale*/, pp_ld_f32(0x801239ACu));
-                        pp_st_f32(0x8012E700u + (u32)pp_ld_s32(extra + 0 /*ExtraParticle.handle*/) * 68u + 16 /*Object68.scale2*/, pp_ld_f32(0x801239BCu));
+                        ST(models, pp_ld_s32(extra + 0 /*ExtraParticle.handle*/), scaleA, LD(explosion_extra_scale));
+                        ST(models, pp_ld_s32(extra + 0 /*ExtraParticle.handle*/), scaleB, pp_ld_f32(0x801239BCu));
                         pp_st_u8(_fp + 0 + 0 /*Color.c*/ + 0 /*.r*/, pp_st_u8(_fp + 0 + 0 /*Color.c*/ + 1 /*.g*/, pp_st_u8(_fp + 0 + 0 /*Color.c*/ + 2 /*.b*/, 255)));
                         pp_st_u8(_fp + 0 + 0 /*Color.c*/ + 3 /*.a*/, 95);
                         pp_copy(0x8012E700u + (u32)pp_ld_s32(extra + 0 /*ExtraParticle.handle*/) * 68u + 60 /*Object68.color*/, _fp + 0, 4u);
                     }
-                pp_st_f32(0x80154660u + (u32)car * 400u + 336 /*ParticlePool.extra*/ + 56 /*ExtraParticle.delay*/, pp_ld_f32(0x801239C0u));
-                pp_st_f32(0x80154660u + (u32)car * 400u + 336 /*ParticlePool.extra*/ + 60 /*ExtraParticle.time*/, pp_ld_f32(0x801239C4u));
-                pp_st_u32(node + 0 /*Node.next*/, pp_ld_u32(0x801391F0u));
-                pp_st_u32(0x801391F0u, node);
+                ST(arr_80154660, car, life, pp_ld_f32(0x801239C0u));
+                ST(arr_80154660, car, timer, pp_ld_f32(0x801239C4u));
+                pp_st_u32(node + 0 /*Node.next*/, LD(freelist));
+                ST(freelist, node);
             }
-        if (pp_ld_s16(0x8014A108u) < 4 && (pp_ld_s8(0x80156994u) || pp_ld_s8(0x8014978Cu) >= 6))
+        if (LD(g_num_humans) < 4 && (pp_ld_s8(0x80156994u) || LD(g_track_index) >= 6))
             rom_crash_effect_spawn(car, 5, 0, 0);
     }
 }

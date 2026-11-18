@@ -9,6 +9,7 @@
  * ROM: 0x800D0894 (80 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_steer_constants(u32 arg0);
 
@@ -18,7 +19,7 @@ void pp_steer_constants(u32 arg0)
     {
         u32 temp_v0;
         temp_v0 = pp_ld_u32(arg0 + 0 * 1u);
-        pp_st_f32(arg0 + 964 * 1u, (5.4e2f / pp_ld_f32(temp_v0 + 80 * 1u)) * pp_ld_f32(0x80124134u));
+        pp_st_f32(arg0 + 964 * 1u, (5.4e2f / pp_ld_f32(temp_v0 + 80 * 1u)) * LD(k_steer.gain_scale));
         pp_st_f32(arg0 + 968 * 1u, (pp_ld_f32(temp_v0 + 84 * 1u) * pp_ld_f32(temp_v0 + 80 * 1u)) / (pp_ld_f32(arg0 + 1468 * 1u) * (pp_ld_f32(temp_v0 + 144 * 1u) / pp_ld_f32(arg0 + 1480 * 1u))));
     }
 }

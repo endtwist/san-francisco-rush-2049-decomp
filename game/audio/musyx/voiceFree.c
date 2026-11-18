@@ -10,6 +10,7 @@
  * ROM: 0x8001F6EC (256 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_voiceFree(u32 state);
@@ -27,23 +28,23 @@ void pp_voiceFree(u32 state)
         if (pp_ld_u16(link + 2 /*FreeLink.active*/) == 0)
             {
                 pp_st_u16(link + 2 /*FreeLink.active*/, 1);
-                if (pp_ld_u8(0x800504C0u) != 255)
+                if (LD(voice_pool.free_head) != 255)
                     {
-                        pp_st_u8(link + 0 /*FreeLink.previous*/, pp_ld_u8(0x800504C1u));
+                        pp_st_u8(link + 0 /*FreeLink.previous*/, LD(voice_pool.free_tail));
                         pp_st_u8(link + 1 /*FreeLink.next*/, 255);
-                        pp_st_u8(0x80050440u + pp_ld_u8(0x800504C1u) * 4u + 1 /*FreeLink.next*/, (u8)index);
+                        ST(arr_80050440, LD(voice_pool.free_tail), next, (u8)index);
                     }
                 else
                     {
-                        pp_st_u8(0x800504C0u, (u8)index);
+                        ST(voice_pool.free_head, (u8)index);
                         pp_st_u8(link + 1 /*FreeLink.next*/, 255);
                         pp_st_u8(link + 0 /*FreeLink.previous*/, 255);
                     }
-                pp_st_u8(0x800504C1u, (u8)index);
+                ST(voice_pool.free_tail, (u8)index);
                 if (pp_ld_u8(state + 76 /*VoiceState.external4C*/))
-                    pp_st_u8(0x800504C2u, (u8)(pp_ld_u8(0x800504C2u) - 1));
+                    ST(voice_pool.external_in_use, (u8)(LD(voice_pool.external_in_use) - 1));
                 else
-                    pp_st_u8(0x800504C3u, (u8)(pp_ld_u8(0x800504C3u) - 1));
+                    ST(voice_pool.sequenced_in_use, (u8)(LD(voice_pool.sequenced_in_use) - 1));
             }
         pp_st_u32(state + 96 /*VoiceState.identifier60*/, 4294967295u);
     }

@@ -11,6 +11,7 @@
  * ROM: 0x800965BC (284 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_res_models_mirror_apply(s32 index);
@@ -26,10 +27,10 @@ void pp_res_models_mirror_apply(s32 index)
         res_debug_hook(index, 1, 1);
         if (pp_ld_s8(0x80156D38u + (u32)index * 20u + 3 /*ResSlot.loaded*/))
             {
-                if (pp_ld_u8(0x80156D38u + (u32)index * 20u + 4 /*ResSlot.mode*/) != (pp_ld_s8(0x80140A04u) != 0))
+                if (LD(arr_80156D38, index, mode) != (LD(mirror_b) != 0))
                     {
-                        m = pp_ld_u32(0x801161F4u + (u32)index * 8u + 0 /*.models*/);
-                        count = pp_ld_s32(0x801161F4u + (u32)index * 8u + 4 /*.count*/);
+                        m = LD(model_tabs, index, ptr);
+                        count = LD(model_tabs, index, count);
                         for (i = 0; i < count; i++)
                             {
                                 for (j = 0; j < 4; j++)
@@ -41,7 +42,7 @@ void pp_res_models_mirror_apply(s32 index)
                                     }
                                 ({ u32 _o = m; m += 88u; _o; });
                             }
-                        pp_st_u8(0x80156D38u + (u32)index * 20u + 4 /*ResSlot.mode*/, (u8)(pp_ld_s8(0x80140A04u) != 0));
+                        ST(arr_80156D38, index, mode, (u8)(LD(mirror_b) != 0));
                     }
             }
     }

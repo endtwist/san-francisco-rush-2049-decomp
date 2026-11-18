@@ -16,6 +16,7 @@
  * ROM: 0x800CC50C (760 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 u32 pp_pak_ghost_compress(u32 arg0, u32 arg1);
@@ -44,7 +45,7 @@ u32 pp_pak_ghost_compress(u32 arg0, u32 arg1)
         u32 temp_v0;
         u32 temp_s2_4;
         temp_s2 = pp_ld_u32(arg0 + 76 * 1u);
-        temp_f10 = pp_f2i_s32((f32)(pp_ld_f32(0x80111754u + (u32)(pp_ld_s8(0x8014978Cu) * 4) * 1u) + 1.0e1) * pp_ld_f32(0x8002AFB4u));
+        temp_f10 = pp_f2i_s32((f32)(pp_ld_f32(0x80111754u + (u32)(LD(g_track_index) * 4) * 1u) + 1.0e1) * LD(ticks_per_sec));
         sp58 = temp_s2;
         temp_a2 = pp_ld_s32(arg0 + 84 * 1u);
         sp5C = temp_f10;

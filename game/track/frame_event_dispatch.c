@@ -15,6 +15,7 @@
  * ROM: 0x800EE5DC (464 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_frame_event_dispatch(void);
@@ -36,15 +37,15 @@ void pp_frame_event_dispatch(void)
                     snd_pre_nmi();
                 apply_display_mode();
                 osViBlack(1);
-                pp_st_s16(0x801525F0u, 0);
+                ST(g_running, 0);
                 rumble_init_all();
-                pp_st_s8(0x8011EAE0u, 0);
+                ST(st_pak.active, 0);
                 for (; ; )
                     {
                     }
                 case 1:
                     framebuffer = osViGetCurrentFramebuffer();
-                if (osViGetNextFramebuffer() == framebuffer && !pp_ld_s8(pending) && !pp_ld_s8(current) && !pp_ld_s8(render) && pp_ld_u32(0x8002E8E8u + 636 /*FrameOwnerView.framebuffer*/) != pp_ld_u32(0x8002EB98u) && pp_ld_u32(0x80114730u) < 2)
+                if (osViGetNextFramebuffer() == framebuffer && !pp_ld_s8(pending) && !pp_ld_s8(current) && !pp_ld_s8(render) && pp_ld_u32(0x8002E8E8u + 636 /*FrameOwnerView.framebuffer*/) != pp_ld_u32(0x8002EB98u) && LD(frame_events_pending) < 2)
                     {
                         pp_st_s32(0x80151AE0u, 0);
                         gfx_frame_begin();
@@ -56,12 +57,12 @@ void pp_frame_event_dispatch(void)
                 case 2750:
                     pp_st_s8(render, 0);
                 frame_task_submit();
-                pp_st_s8(0x8015F72Du, (s8)(pp_ld_s8(0x8015F72Du) ^ 1));
-                pp_st_u32(0x80114730u, pp_ld_u32(0x80114730u) + 1);
+                ST(frameidx, (s8)(LD(frameidx) ^ 1));
+                ST(frame_events_pending, LD(frame_events_pending) + 1);
                 break;
                 case 2:
                     pp_st_s32(0x801161CCu, pp_ld_s32(0x801161CCu) ^ 1);
-                pp_st_u32(0x80114730u, pp_ld_u32(0x80114730u) - 1);
+                ST(frame_events_pending, LD(frame_events_pending) - 1);
                 break;
             }
     }

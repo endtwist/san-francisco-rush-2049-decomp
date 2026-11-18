@@ -8,6 +8,7 @@
  * ROM: 0x80006E10  osSetEventMesg (libultra)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_osSetEventMesg(u32 event, u32 mq, u32 msg);
@@ -24,11 +25,11 @@ void pp_osSetEventMesg(u32 event, u32 mq, u32 msg)
         pp_st_u32(es + 4 /*.message*/, msg);
         if (event == 14)
             {
-                if (pp_ld_u32(0x8002C36Cu) && !pp_ld_u32(0x8002C350u))
+                if (LD(g___osShutdown) && !LD(g_gEventTypeFlag))
                     {
                         rom_osSendMesg(mq, msg, 0);
                     }
-                pp_st_u32(0x8002C350u, 1);
+                ST(g_gEventTypeFlag, 1);
             }
         __osRestoreInt(saveMask);
     }

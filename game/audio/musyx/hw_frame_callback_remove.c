@@ -10,18 +10,19 @@
  * ROM: 0x80014140 (88 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 void pp_hw_frame_callback_remove(void);
 
 void pp_hw_frame_callback_remove(void)
 {
     {
-        pp_st_s16(0x80038362u, (s16)pp_ld_u16(0x80038292u));
-        while (pp_ld_s16(0x80038362u) > 0)
+        ST(g_hw.frame_callback_drain, (s16)LD(g_hw.ai_buffer_count));
+        while (LD(g_hw.frame_callback_drain) > 0)
             {
                 pp_spin();   /* ROM: lh / bgtzl self on 0x80038362, counted down by the audio thread */
             }
-        pp_call_v(pp_ld_u32(0x8003800Cu), "i", "indirect", 1, pp_ai(0x80013DECu));
+        pp_call_v(LD(g_hw.frame_callback_remove_fn), "i", "indirect", 1, pp_ai(0x80013DECu));
     }
 }
 

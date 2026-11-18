@@ -8,6 +8,7 @@
  * ROM: 0x800B78F0 (336 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 u8 pp_player_coin_count(s32 index, s32 lane);
@@ -15,7 +16,7 @@ u8 pp_player_coin_count(s32 index, s32 lane);
 u8 pp_player_coin_count(s32 index, s32 lane)
 {
     {
-        s32 mode = pp_ld_s8(0x8014978Cu);
+        s32 mode = LD(g_track_index);
         u32 bits;
         if (mode >= 0 && mode < 6)
             {

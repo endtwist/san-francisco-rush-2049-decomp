@@ -12,6 +12,7 @@
  * ROM: 0x800D2A74 (412 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 s32 pp_path_dist_to_section(s32 mode, s32 path, s32 point, s32 sec);
 
@@ -21,23 +22,23 @@ s32 pp_path_dist_to_section(s32 mode, s32 path, s32 point, s32 sec)
     {
         if (mode == 0)
             {
-                if (pp_ld_s16(0x80151CE8u + (u32)sec * 80u + 48 /*TrackRecord.first*/ + (u32)path * 2u) < point)
+                if (LD(checkpoints, sec, first_point, path) < point)
                     {
-                        return pp_ld_u16(0x8012E5E8u + (u32)path * 8u + 0 /*Count.total*/) - point + pp_ld_s16(0x80151CE8u + (u32)sec * 80u + 48 /*TrackRecord.first*/ + (u32)path * 2u) - (sec >= pp_ld_s16(0x80151CE8u + 0 * 80u + 2 /*TrackRecord.anchor*/) ? (s32)pp_ld_s16(0x80151CE8u + (u32)pp_ld_s16(0x80151CE8u + 0 * 80u + 2 /*TrackRecord.anchor*/) * 80u + 48 /*TrackRecord.first*/ + (u32)path * 2u) : 0);
+                        return pp_ld_u16(0x8012E5E8u + (u32)path * 8u + 0 /*Count.total*/) - point + LD(checkpoints, sec, first_point, path) - (sec >= LD(cp_hdr.loop_checkpoint) ? (s32)LD(checkpoints, LD(cp_hdr.loop_checkpoint), first_point, path) : 0);
                     }
-                return pp_ld_s16(0x80151CE8u + (u32)sec * 80u + 48 /*TrackRecord.first*/ + (u32)path * 2u) - point;
+                return LD(checkpoints, sec, first_point, path) - point;
             }
         if (path < 0)
             {
-                if (pp_ld_s16(0x80151CE8u + (u32)sec * 80u + 46 /*TrackRecord.total*/) < point)
+                if (LD(checkpoints, sec, node) < point)
                     {
-                        return pp_ld_u16(0x801407F0u + 0 /*Header.total*/) - point + pp_ld_s16(0x80151CE8u + (u32)sec * 80u + 46 /*TrackRecord.total*/) - (sec >= pp_ld_s16(0x80151CE8u + 0 * 80u + 2 /*TrackRecord.anchor*/) ? (s32)pp_ld_s16(0x80151CE8u + (u32)pp_ld_s16(0x80151CE8u + 0 * 80u + 2 /*TrackRecord.anchor*/) * 80u + 46 /*TrackRecord.total*/) : 0);
+                        return LD(g_map_net) - point + LD(checkpoints, sec, node) - (sec >= LD(cp_hdr.loop_checkpoint) ? (s32)LD(checkpoints, LD(cp_hdr.loop_checkpoint), node) : 0);
                     }
-                return pp_ld_s16(0x80151CE8u + (u32)sec * 80u + 46 /*TrackRecord.total*/) - point;
+                return LD(checkpoints, sec, node) - point;
             }
-        if (pp_ld_s16(0x80151CE8u + (u32)sec * 80u + 56 /*TrackRecord.second*/ + (u32)path * 2u) >= 0 && pp_ld_s16(0x80151CE8u + (u32)sec * 80u + 56 /*TrackRecord.second*/ + (u32)path * 2u) >= point)
-            return pp_ld_s16(0x80151CE8u + (u32)sec * 80u + 56 /*TrackRecord.second*/ + (u32)path * 2u) - point;
-        return pp_ld_u16(pp_ld_u32(0x801407F0u + 12 /*Header.nodes*/) + (u32)path * 16u + 10 /*Descriptor.delta*/) + pp_path_dist_to_section(mode, pp_ld_s8(pp_ld_u32(0x801407F0u + 12 /*Header.nodes*/) + (u32)path * 16u + 4 /*Descriptor.parent*/), pp_ld_u16(pp_ld_u32(0x801407F0u + 12 /*Header.nodes*/) + (u32)path * 16u + 6 /*Descriptor.end*/), sec) - point;
+        if (LD(checkpoints, sec, second_point, path) >= 0 && LD(checkpoints, sec, second_point, path) >= point)
+            return LD(checkpoints, sec, second_point, path) - point;
+        return pp_ld_u16(LD(road_graph.branches) + (u32)path * 16u + 10 /*Descriptor.delta*/) + pp_path_dist_to_section(mode, pp_ld_s8(LD(road_graph.branches) + (u32)path * 16u + 4 /*Descriptor.parent*/), pp_ld_u16(LD(road_graph.branches) + (u32)path * 16u + 6 /*Descriptor.end*/), sec) - point;
     }
 }
 

@@ -22,6 +22,7 @@
  */
 #include "boot.h"
 #include "rom_calls.h"
+#include "state.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -33,7 +34,7 @@ void fe_marker_follow(u32 spd, u32 pos, f32 tgt, f32 f2);   /* boot_menu.c */
 #define MSEL   0x803B469Cu
 #define MCONF  0x803B46A0u
 
-static u32 lang(void) { return (u32)(s32)(s8)(pp_ld_u8(0x80140BDCu) - 1); }
+static u32 lang(void) { return (u32)(s32)(s8)(LD(g_lang) - 1); }
 static void copy_ident(u32 dst) { rom_memcpy(dst, 0x8011418Cu, 0x24); }
 static void bind_text(u32 fp, u32 out, u32 str, u32 hp)
 {
@@ -49,7 +50,7 @@ static void bind_text(u32 fp, u32 out, u32 str, u32 hp)
 s32 fe_mode_enabled(s32 item)
 {
     PP_FRAME_ROM(fp, 0x18); (void)fp;
-    s32 v = pp_ld_s8(0x803B4679u + (u32)(pp_ld_s16(0x8014A108u) * 7) + (u32)item);
+    s32 v = pp_ld_s8(0x803B4679u + (u32)(LD(g_num_humans) * 7) + (u32)item);
     if (item == 5 && unl_any_track(0x12) == 0) v = 0;
     return v;
 }
@@ -117,7 +118,7 @@ void fe_mode_setup(void)
     pp_st_f32(R + 0x334, 115.0f);
     pp_st_f32(R + 0x330, 0.0f);
     pp_st_f32(R + 0x338, 200.0f);
-    pp_st_u32(0x803B4634u, 1);
+    ST(mode_active, 1);
     pp_st_u32(0x803B4638u, 1);
     view_records_reset_all();
     pp_st_u32(0x803B467Cu, NewMultiBlit(0, 0, 0x803B4654u, 1));
@@ -126,7 +127,7 @@ void fe_mode_setup(void)
     u32 v = profile_mode_get(pp_ld_u32(0x8014A160u));
     pp_st_u32(MSEL, v);
     pp_st_u32(MSEL, v - 1 < 6 ? v : 0);
-    pp_st_u8(0x803B4678u, 1);
+    ST(mode_setup, 1);
 }
 
 /* 0x803993EC (SELECT MODE per-frame animation while 0x803B4634): per mode k
@@ -144,7 +145,7 @@ void fe_mode_setup(void)
 void fe_mode_animate(void)
 {
     PP_FRAME_ROM(fp, 0x60);
-    if (pp_ld_u32(0x803B4634u) == 0) return;
+    if (LD(mode_active) == 0) return;
     const u32 dt = 0x8002EB94u, snap = 0x803B4638u;
     f32 f20 = pp_ld_f32(0x803B4648u);
     const f32 f30 = pp_ld_f32(0x803B951Cu), f28 = pp_ld_f32(0x803B9520u), f24 = 180.0f, f26 = 0.0f;
@@ -154,12 +155,12 @@ void fe_mode_animate(void)
         if ((u32)k == pp_ld_u32(MSEL)) {
             f32 f0 = pp_ld_f32(r + 8);
             pp_st_f32(fp + 0x3C, f20);
-            if (f0 < f22) { pp_st_f32(r + 8, f0 + f28 * pp_ld_f32(dt)); f0 = pp_ld_f32(r + 8); }
+            if (f0 < f22) { pp_st_f32(r + 8, f0 + f28 * LD(tick_dt)); f0 = pp_ld_f32(r + 8); }
             if (f22 < f0) pp_st_f32(r + 8, f22);
             else if (pp_ld_u32(snap) == 1) pp_st_f32(r + 8, f22);
         } else {
             f32 f0 = pp_ld_f32(r + 8);
-            if (f26 < f0) { pp_st_f32(r + 8, f0 - f28 * pp_ld_f32(dt)); f0 = pp_ld_f32(r + 8); }
+            if (f26 < f0) { pp_st_f32(r + 8, f0 - f28 * LD(tick_dt)); f0 = pp_ld_f32(r + 8); }
             if (f0 < f26) pp_st_f32(r + 8, f26);
             else if (pp_ld_u32(snap) == 1) pp_st_f32(r + 8, f26);
         }
@@ -171,8 +172,8 @@ void fe_mode_animate(void)
         pp_st_u32(r + 0x38, pp_ld_u32(0x803B464Cu));
         if (sn == 0) {
             f32 f2 = pp_ld_f32(fp + 0x48), f0 = pp_ld_f32(r + 0x34);
-            if (f2 + f24 * pp_ld_f32(dt) < f0) { pp_st_f32(r + 0x34, f2 + f24 * pp_ld_f32(dt)); f0 = pp_ld_f32(r + 0x34); }
-            if (f0 < f2 - f24 * pp_ld_f32(dt)) pp_st_f32(r + 0x34, f2 - f24 * pp_ld_f32(dt));
+            if (f2 + f24 * LD(tick_dt) < f0) { pp_st_f32(r + 0x34, f2 + f24 * LD(tick_dt)); f0 = pp_ld_f32(r + 0x34); }
+            if (f0 < f2 - f24 * LD(tick_dt)) pp_st_f32(r + 0x34, f2 - f24 * LD(tick_dt));
         }
         mat3_tilt_x(pp_ld_f32(r + 8) - f30, r + 0xC);
         bind_text(fp, fp + 0x36, f30 < pp_ld_f32(r + 8) ? 0x803B8884u : 0x803B8894u, r + 6);
@@ -187,7 +188,7 @@ void fe_mode_animate(void)
     const u32 R = MREC, bar = 0x803B44C0u;
     {
         f32 f2 = pp_ld_f32(0x803B9528u);
-        pp_st_f32(R + 0x1C8, pp_ld_f32(R + 0x1C8) + f2 * pp_ld_f32(dt));
+        pp_st_f32(R + 0x1C8, pp_ld_f32(R + 0x1C8) + f2 * LD(tick_dt));
         f32 f0 = pp_ld_f32(R + 0x1C8);
         if (f2 < f0) pp_st_f32(R + 0x1C8, f0 - f2);
     }
@@ -216,14 +217,14 @@ static void mode_exit(void)
         scene_node_release_one((s32)(s16)h);
         pp_st_u32(r + 4, 0xFFFFFFFFu);
     }
-    pp_st_u32(0x803B4634u, 0);
-    u32 snd = pp_ld_u32(0x803B467Cu);
+    ST(mode_active, 0);
+    u32 snd = LD(mode_screenobj);
     if (snd != 0) {
         RemoveBlit(snd);
-        pp_st_u32(0x803B467Cu, 0);
+        ST(mode_screenobj, 0);
     }
     view_frame_quads_free();
-    pp_st_u8(0x803B4678u, 0);
+    ST(mode_setup, 0);
 }
 
 /* 0x80399D10 (SELECT MODE, front-end state 0x40). Entry while the "entered"
@@ -239,9 +240,9 @@ static void mode_exit(void)
 void fe_mode_screen(void)
 {
     PP_FRAME_ROM(fp, 0xB0);
-    u32 e = pp_ld_u32(0x801174BCu);
+    u32 e = LD(g_gstate_latch);
     if (e != 1) {
-        if (pp_ld_u32(0x801174B4u) == e) pp_st_u32(0x801174BCu, 1);
+        if (LD(g_gstate) == e) ST(g_gstate_latch, 1);
         else {
             set_next_game_state(e == 0x4000 ? 0x4000 : 0x80);
             return;
@@ -257,7 +258,7 @@ void fe_mode_screen(void)
         } while (1);
     }
     CV(0x803993ECu, "", "fe_mode_animate", 0);
-    u32 ed = pp_ld_u32(0x8015694Cu);
+    u32 ed = LD(g_any_edge);
     if (ed & 3) {
         menu_input_sound_play(ed);
         pp_st_u32(MCONF, 1);
@@ -281,7 +282,7 @@ void fe_mode_screen(void)
             if (enabled(a)) break;
         }
     }
-    for (s32 i = 0; i < pp_ld_s16(0x8014A108u); i++) {
+    for (s32 i = 0; i < LD(g_num_humans); i++) {
         u32 rec = 0x8014A118u + 0x4Cu * (u32)i;
         u32 v = pp_ld_u32(pp_ld_u32(pp_ld_u32(rec + 0x48)) + 8);
         if (v == 0) continue;
@@ -292,7 +293,7 @@ void fe_mode_screen(void)
             return;
         }
     }
-    if (pp_ld_s8(0x80157244u) != 0) {
+    if (LD(g_abort_flag) != 0) {
         mode_exit();
         set_next_game_state(4);
         return;

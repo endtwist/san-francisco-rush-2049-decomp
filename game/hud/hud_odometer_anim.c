@@ -8,6 +8,7 @@
  * ROM: 0x80106D94 (1604 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_hud_odometer_anim(u32 blt);
@@ -28,12 +29,12 @@ s32 pp_hud_odometer_anim(u32 blt)
         slot = (s32)((pp_ld_u32(blt + 44 /*Blit.AnimID*/) & 240) >> 4);
         digit = (s32)(pp_ld_u32(blt + 44 /*Blit.AnimID*/) & 15);
         frac = 0.0f;
-        dist = pp_ld_f32(0x80152818u + (u32)slot * 952u + 264 /*.distance*/);
+        dist = LD(game_car, slot, odo);
         if (pp_ld_s8(0x80146111u))
             {
                 dist = dist / 0.6f;
             }
-        if (!(slot < pp_ld_s16(0x80151AD0u)) || pp_ld_s32(0x8014A110u) == 5)
+        if (!(slot < LD(g_nplayers)) || LD(g_game_mode) == 5)
             {
                 pp_st_s32(blt + 40 /*Blit.AnimDTA*/, 0);
                 if (pp_ld_s8(blt + 26 /*Blit.Hide*/) != 1)
@@ -43,7 +44,7 @@ s32 pp_hud_odometer_anim(u32 blt)
                     }
                 return 1;
             }
-        hide = pp_ld_s8(0x8015F734u) == 0 || pp_ld_s8(0x80152818u + (u32)pp_ld_s16(0x8014A250u + (u32)slot * 2056u + 1990 /*.unk7C6*/) * 952u + 239 /*.unkEF*/) == 1;
+        hide = LD(g_hud.odometer_on) == 0 || LD(game_car, LD(cars, slot, slot), place_locked) == 1;
         if (hide != pp_ld_s8(blt + 26 /*Blit.Hide*/))
             {
                 pp_st_s8(blt + 26 /*Blit.Hide*/, (s8)hide);
@@ -63,8 +64,8 @@ s32 pp_hud_odometer_anim(u32 blt)
         switch (digit)
             {
                 case 0:
-                    pp_st_s16(blt + 14 /*Blit.X*/, (s16)(pp_ld_s32(0x80115AE8u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 32u + (u32)slot * 8u + 0 /*.x*/) - pp_div_s32(pp_ld_s16(blt + 20 /*Blit.Width*/), 2) * 2));
-                pp_st_s16(blt + 16 /*Blit.Y*/, (s16)pp_ld_s32(0x80115AE8u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 32u + (u32)slot * 8u + 4 /*.y*/));
+                    pp_st_s16(blt + 14 /*Blit.X*/, (s16)(pp_ld_s32(0x80115AE8u + (u32)(LD(g_nplayers) - 1) * 32u + (u32)slot * 8u + 0 /*.x*/) - pp_div_s32(pp_ld_s16(blt + 20 /*Blit.Width*/), 2) * 2));
+                pp_st_s16(blt + 16 /*Blit.Y*/, (s16)pp_ld_s32(0x80115AE8u + (u32)(LD(g_nplayers) - 1) * 32u + (u32)slot * 8u + 4 /*.y*/));
                 pp_st_s16(blt + 32 /*Blit.Left*/, 0);
                 pp_st_s16(blt + 28 /*Blit.Top*/, (s16)(pp_rem_s32(pp_f2i_s32(dist / 5.28e5f), 10) * pp_div_s32(pp_ld_s16(blt + 20 /*Blit.Width*/), 2)));
                 if (pp_rem_s32(pp_f2i_s32(dist / 5.28e4f), 10) == 9 && pp_rem_s32(pp_f2i_s32(dist / 5.28e3f), 10) == 9 && pp_rem_s32(itenths, 10) == 9)
@@ -73,8 +74,8 @@ s32 pp_hud_odometer_anim(u32 blt)
                     }
                 break;
                 case 1:
-                    pp_st_s16(blt + 14 /*Blit.X*/, (s16)(pp_ld_s32(0x80115AE8u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 32u + (u32)slot * 8u + 0 /*.x*/) - pp_div_s32(pp_ld_s16(blt + 20 /*Blit.Width*/), 2)));
-                pp_st_s16(blt + 16 /*Blit.Y*/, (s16)pp_ld_s32(0x80115AE8u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 32u + (u32)slot * 8u + 4 /*.y*/));
+                    pp_st_s16(blt + 14 /*Blit.X*/, (s16)(pp_ld_s32(0x80115AE8u + (u32)(LD(g_nplayers) - 1) * 32u + (u32)slot * 8u + 0 /*.x*/) - pp_div_s32(pp_ld_s16(blt + 20 /*Blit.Width*/), 2)));
+                pp_st_s16(blt + 16 /*Blit.Y*/, (s16)pp_ld_s32(0x80115AE8u + (u32)(LD(g_nplayers) - 1) * 32u + (u32)slot * 8u + 4 /*.y*/));
                 pp_st_s16(blt + 32 /*Blit.Left*/, 0);
                 pp_st_s16(blt + 28 /*Blit.Top*/, (s16)(pp_rem_s32(pp_f2i_s32(dist / 5.28e4f), 10) * pp_div_s32(pp_ld_s16(blt + 20 /*Blit.Width*/), 2)));
                 if (pp_rem_s32(pp_f2i_s32(dist / 5.28e3f), 10) == 9 && pp_rem_s32(itenths, 10) == 9)
@@ -83,8 +84,8 @@ s32 pp_hud_odometer_anim(u32 blt)
                     }
                 break;
                 case 2:
-                    pp_st_s16(blt + 14 /*Blit.X*/, (s16)pp_ld_s32(0x80115AE8u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 32u + (u32)slot * 8u + 0 /*.x*/));
-                pp_st_s16(blt + 16 /*Blit.Y*/, (s16)pp_ld_s32(0x80115AE8u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 32u + (u32)slot * 8u + 4 /*.y*/));
+                    pp_st_s16(blt + 14 /*Blit.X*/, (s16)pp_ld_s32(0x80115AE8u + (u32)(LD(g_nplayers) - 1) * 32u + (u32)slot * 8u + 0 /*.x*/));
+                pp_st_s16(blt + 16 /*Blit.Y*/, (s16)pp_ld_s32(0x80115AE8u + (u32)(LD(g_nplayers) - 1) * 32u + (u32)slot * 8u + 4 /*.y*/));
                 pp_st_s16(blt + 32 /*Blit.Left*/, 0);
                 pp_st_s16(blt + 28 /*Blit.Top*/, (s16)(pp_rem_s32(pp_f2i_s32(dist / 5.28e3f), 10) * pp_div_s32(pp_ld_s16(blt + 20 /*Blit.Width*/), 2)));
                 if (pp_rem_s32(itenths, 10) == 9)
@@ -93,8 +94,8 @@ s32 pp_hud_odometer_anim(u32 blt)
                     }
                 break;
                 case 3:
-                    pp_st_s16(blt + 14 /*Blit.X*/, (s16)(pp_ld_s32(0x80115AE8u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 32u + (u32)slot * 8u + 0 /*.x*/) + pp_div_s32(pp_ld_s16(blt + 20 /*Blit.Width*/), 2)));
-                pp_st_s16(blt + 16 /*Blit.Y*/, (s16)pp_ld_s32(0x80115AE8u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 32u + (u32)slot * 8u + 4 /*.y*/));
+                    pp_st_s16(blt + 14 /*Blit.X*/, (s16)(pp_ld_s32(0x80115AE8u + (u32)(LD(g_nplayers) - 1) * 32u + (u32)slot * 8u + 0 /*.x*/) + pp_div_s32(pp_ld_s16(blt + 20 /*Blit.Width*/), 2)));
+                pp_st_s16(blt + 16 /*Blit.Y*/, (s16)pp_ld_s32(0x80115AE8u + (u32)(LD(g_nplayers) - 1) * 32u + (u32)slot * 8u + 4 /*.y*/));
                 pp_st_s16(blt + 32 /*Blit.Left*/, (s16)pp_div_s32(pp_ld_s16(blt + 20 /*Blit.Width*/), 2));
                 pp_st_s16(blt + 28 /*Blit.Top*/, pp_f2i_s16((f32)pp_div_s32(pp_ld_s16(blt + 20 /*Blit.Width*/), 2) * (((f32)pp_rem_s32(itenths, 10) + tenths) - (f32)itenths)));
                 break;

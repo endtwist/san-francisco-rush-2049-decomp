@@ -12,6 +12,7 @@
  * ROM: 0x800AA028 (508 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 
 s32 pp__tr_tally(u32 s, u32 dist, u32 lc);
 
@@ -29,8 +30,8 @@ s32 pp__tr_tally(u32 s, u32 dist, u32 lc)
                 pp_st_u32(s + 5784 /*internal_state.matches*/, pp_ld_u32(s + 5784 /*internal_state.matches*/) + 1);
                 dist--;
                 ;
-                ({ u32 _t4 = s + 120 /*internal_state.dyn_ltree*/ + (u32)(pp_ld_u8(0x80152468u + lc * 1u) + 256 + 1) * 4u + 0 /*ct_data_s.fc*/ + 0 /*.freq*/; u16 _o = pp_ld_u16(_t4); u16 _n = (u16)(_o + 1); pp_st_u16(_t4, _n); _o; });
-                ({ u32 _t5 = s + 2412 /*internal_state.dyn_dtree*/ + (u32)(dist < 256 ? (s32)pp_ld_u8(0x80152260u + dist * 1u) : (s32)pp_ld_u8(0x80152260u + (256 + (dist >> 7)) * 1u)) * 4u + 0 /*ct_data_s.fc*/ + 0 /*.freq*/; u16 _o = pp_ld_u16(_t5); u16 _n = (u16)(_o + 1); pp_st_u16(_t5, _n); _o; });
+                ({ u32 _t4 = s + 120 /*internal_state.dyn_ltree*/ + (u32)(LD(zlib_length_code, lc, code) + 256 + 1) * 4u + 0 /*ct_data_s.fc*/ + 0 /*.freq*/; u16 _o = pp_ld_u16(_t4); u16 _n = (u16)(_o + 1); pp_st_u16(_t4, _n); _o; });
+                ({ u32 _t5 = s + 2412 /*internal_state.dyn_dtree*/ + (u32)(dist < 256 ? (s32)LD(zlib_dist_code, dist, code) : (s32)LD(zlib_dist_code, 256 + (dist >> 7), code)) * 4u + 0 /*ct_data_s.fc*/ + 0 /*.freq*/; u16 _o = pp_ld_u16(_t5); u16 _n = (u16)(_o + 1); pp_st_u16(_t5, _n); _o; });
             }
         if (pp_ld_s32(s + 108 /*internal_state.level*/) > 2 && (pp_ld_u32(s + 5764 /*internal_state.last_lit*/) & 4095) == 0)
             {

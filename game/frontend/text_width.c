@@ -7,6 +7,7 @@
  * ROM: 0x800B3FA4 (532 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_text_width(u32 str, s16 maxlen);
@@ -40,9 +41,9 @@ s32 pp_text_width(u32 str, s16 maxlen)
         prev = -1;
         while ((maxlen < 0 || (s32)str < maxlen) && (pp_ld_u8(s + (u32)pos * 1u) != 0 || (wide && pp_ld_u8(s + (u32)(pos + 1) * 1u) != 0)))
             {
-                if (pp_ld_u8(pp_ld_u32(0x801497F0u) + 9 /*FontHdr.monospace*/))
+                if (pp_ld_u8(LD(g_text.bank) + 9 /*FontHdr.monospace*/))
                     {
-                        width = width + (pp_ld_u8(pp_ld_u32(0x801497F0u) + 6 /*FontHdr.fixedWidth*/) + pp_ld_s8(0x80149B70u));
+                        width = width + (pp_ld_u8(LD(g_text.bank) + 6 /*FontHdr.fixedWidth*/) + pp_ld_s8(0x80149B70u));
                         prev = ch;
                     }
                 else
@@ -57,7 +58,7 @@ s32 pp_text_width(u32 str, s16 maxlen)
                             }
                         if (ch == 32 || ch >= 256)
                             {
-                                width = width + pp_ld_u8(pp_ld_u32(0x801497F0u) + 7 /*FontHdr.spaceWidth*/);
+                                width = width + pp_ld_u8(LD(g_text.bank) + 7 /*FontHdr.spaceWidth*/);
                                 ch = -1;
                                 prev = -1;
                             }
@@ -70,15 +71,15 @@ s32 pp_text_width(u32 str, s16 maxlen)
                                 ch = pp_ld_s16(0x80149878u + (u32)ch * 2u);
                                 if (ch < 0)
                                     {
-                                        width = width + pp_ld_u8(pp_ld_u32(0x801497F0u) + 7 /*FontHdr.spaceWidth*/);
+                                        width = width + pp_ld_u8(LD(g_text.bank) + 7 /*FontHdr.spaceWidth*/);
                                         prev = ch;
                                     }
                                 else
                                     {
-                                        width = width + (pp_ld_u8(pp_ld_u32(0x80149800u) + (u32)ch * 12u + 8 /*Glyph.right*/) - pp_ld_u8(pp_ld_u32(0x80149800u) + (u32)ch * 12u + 6 /*Glyph.left*/) + pp_ld_s8(0x80149B70u) + 1);
-                                        if (prev > 0 && pp_ld_u8(pp_ld_u32(0x801497F0u) + 10 /*FontHdr.kerning*/))
+                                        width = width + (pp_ld_u8(LD(g_text.glyphs) + (u32)ch * 12u + 8 /*Glyph.right*/) - pp_ld_u8(LD(g_text.glyphs) + (u32)ch * 12u + 6 /*Glyph.left*/) + pp_ld_s8(0x80149B70u) + 1);
+                                        if (prev > 0 && pp_ld_u8(LD(g_text.bank) + 10 /*FontHdr.kerning*/))
                                             {
-                                                width = width - pp_ld_u8(pp_ld_u32(pp_ld_u32(0x80149800u) + (u32)ch * 12u + 0 /*Glyph.kern*/) + (u32)prev * 1u);
+                                                width = width - pp_ld_u8(pp_ld_u32(LD(g_text.glyphs) + (u32)ch * 12u + 0 /*Glyph.kern*/) + (u32)prev * 1u);
                                             }
                                         prev = ch;
                                     }

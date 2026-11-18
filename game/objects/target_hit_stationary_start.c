@@ -8,6 +8,7 @@
  * ROM: 0x8010DAF8 (192 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_target_hit_stationary_start(u32 arg0);
@@ -28,8 +29,8 @@ void pp_target_hit_stationary_start(u32 arg0)
                 pp_st_u32(temp_v0 + 12 * 1u, arg0);
                 pp_st_f32(temp_v0 + 16 * 1u, pp_ld_f32(0x801249C0u));
                 pp_st_u8(arg0 + 4 * 1u, (u8)(pp_ld_u8(arg0 + 4 * 1u) & 65529));
-                pp_st_u32(temp_v0 + 0 * 1u, pp_ld_u32(0x801391F0u));
-                pp_st_u32(0x801391F0u, temp_v0);
+                pp_st_u32(temp_v0 + 0 * 1u, LD(freelist));
+                ST(freelist, temp_v0);
                 car_sfx_play_at(pp_ld_s32(0x8011754Cu + (u32)(pp_ld_s16(arg0 + 16 * 1u) * 48) * 1u), (s32)pp_ld_s8(arg0 + 92 * 1u), arg0 + 56 * 1u, 2);
             }
     }

@@ -20,6 +20,7 @@
  * ROM: 0x8008A774  pak_lock_release
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_pak_lock_init(void);
@@ -31,7 +32,7 @@ static
 void pp_pak_lock_init(void)
 {
     {
-        pp_st_s8(0x8011194Cu, 1);
+        ST(siq_created, 1);
         rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
         rom_osSendMesg(0x801497D0u, 0, 0);
     }
@@ -42,7 +43,7 @@ void pp_pak_lock(void)
 {
     PP_FRAME(_fp, 8);
     {
-        if (!pp_ld_s8(0x8011194Cu))
+        if (!LD(siq_created))
             {
                 pp_pak_lock_init();
             }
@@ -74,7 +75,7 @@ void pp_rumble_thread_main(u32 arg)
                 pp_pak_lock();
                 for (i = 0; i < 4; i++)
                     {
-                        switch ((s32)pp_ld_s8(0x80144030u + (u32)i * 772u + 6 /*.present*/))
+                        switch ((s32)LD(paks, i, rumble_pak))
                             {
                                 case 0:
 skip:
@@ -83,26 +84,26 @@ skip:
                         retried = 0;
                         if (({ u32 _t1 = 0x80144030u + (u32)i * 772u + 128 /*.phase*/; s16 _o = pp_ld_s16(_t1); s16 _n = (s16)(_o + 1); pp_st_s16(_t1, _n); _n; }) >= 10)
                             {
-                                pp_st_s16(0x80144030u + (u32)i * 772u + 128 /*.phase*/, 0);
+                                ST(paks, i, phase, 0);
                             }
-                        level = pp_ld_s8(0x80144030u + (u32)i * 772u + 125 /*.request*/);
+                        level = LD(paks, i, request);
                         if (level > 40)
                             {
                                 level = 40;
                             }
-                        if (level < pp_ld_s8(0x80144030u + (u32)i * 772u + 126 /*.level*/))
+                        if (level < LD(paks, i, level))
                             {
-                                level = pp_ld_s8(0x80144030u + (u32)i * 772u + 126 /*.level*/) - 1;
+                                level = LD(paks, i, level) - 1;
                             }
-                        pp_st_s8(0x80144030u + (u32)i * 772u + 126 /*.level*/, (s8)level);
-                        if (pp_ld_s8(0x8011EAE4u) == 0)
+                        ST(paks, i, level, (s8)level);
+                        if (LD(g_rumble.enabled) == 0)
                             goto off;
                         if (level > 0)
                             goto check;
 off:
-                        if (pp_ld_s8(0x80144030u + (u32)i * 772u + 124 /*.motorOn*/))
+                        if (LD(paks, i, motorOn))
                             {
-                                if (!pp_ld_s8(0x8011EAE4u))
+                                if (!LD(g_rumble.enabled))
                                     {
                                         osMotorInit(0x80035458u, 0x80144030u + (u32)i * 772u + 12 /*.pfs*/, i);
                                     }
@@ -110,7 +111,7 @@ off:
                                     {
                                         if (__osMotorAccess(0x80144030u + (u32)i * 772u + 12 /*.pfs*/, 0) == 0)
                                             {
-                                                pp_st_s8(0x80144030u + (u32)i * 772u + 124 /*.motorOn*/, 0);
+                                                ST(paks, i, motorOn, 0);
                                                 break;
                                             }
                                         if (retried)
@@ -125,13 +126,13 @@ check:
                         if (level < 10)
                             goto check2;
 on:
-                        if (!pp_ld_s8(0x80144030u + (u32)i * 772u + 124 /*.motorOn*/))
+                        if (!LD(paks, i, motorOn))
                             {
                                 while (1)
                                     {
                                         if (__osMotorAccess(0x80144030u + (u32)i * 772u + 12 /*.pfs*/, 1) == 0)
                                             {
-                                                pp_st_s8(0x80144030u + (u32)i * 772u + 124 /*.motorOn*/, 1);
+                                                ST(paks, i, motorOn, 1);
                                                 break;
                                             }
                                         if (retried)
@@ -143,7 +144,7 @@ on:
                             }
                         goto skip;
 check2:
-                        if (pp_ld_u16(0x8011ECECu + (u32)level * 2u) & (1 << (pp_ld_s16(0x80144030u + (u32)i * 772u + 128 /*.phase*/) & 31)))
+                        if (pp_ld_u16(0x8011ECECu + (u32)level * 2u) & (1 << (LD(paks, i, phase) & 31)))
                             goto on;
                         goto off;
                     }

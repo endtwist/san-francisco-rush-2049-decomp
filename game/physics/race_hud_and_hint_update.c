@@ -14,6 +14,7 @@
  * ROM: 0x800F0100 (1396 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static u32 width(u32 s) { return text_width(s, -1); }
@@ -36,16 +37,16 @@ void pp_race_hud_and_hint_update(void)
             for (int j = 0; j < 3; j++) pp_st_f32(icon_f[i][j], 0.0f);
             for (int j = 0; j < 2; j++) pp_st_s16(icon_h[i][j], -1);
         }
-        u32 fl = pp_ld_u32(0x801174B4u);
+        u32 fl = LD(g_gstate);
         if ((s32)(fl << 6) < 0 || (fl & 8)) {
             pp_st_u32(0x80154198u, snd(0x80115A44u, 1));
         } else {
-            if (pp_ld_s8(0x80156994u) != 0 || pp_ld_s8(0x8014978Cu) >= 6) {
-                s32 n = pp_ld_s16(0x80151AD0u);
+            if (pp_ld_s8(0x80156994u) != 0 || LD(g_track_index) >= 6) {
+                s32 n = LD(g_nplayers);
                 if (n == 2)      pp_st_u32(0x801541A4u, snd(0x801159FCu, 1));
                 else if (n == 3) pp_st_u32(0x801541A4u, snd(0x80115A20u, 1));
             }
-            s32 mode = pp_ld_s32(0x8014A110u);
+            s32 mode = LD(g_game_mode);
             if (mode == 6 || mode == 4)
                 pp_call_v(0x803925D0u, "i", "func_803925D0", 1, pp_ai(0));
             else
@@ -55,7 +56,7 @@ void pp_race_hud_and_hint_update(void)
         pp_st_s16(0x80142D70u, 0);
         init = 1;
     }
-    if (!(pp_ld_u32(0x801174B4u) & 8))
+    if (!(LD(g_gstate) & 8))
         return;
     if (pp_ld_u32(0x80138660u) == 0)
         return;
@@ -64,10 +65,10 @@ void pp_race_hud_and_hint_update(void)
         viScheduleTick(90.0f);
         f32 t = viGetTimeToDeadline();
         pp_st_f32(0x8015462Cu, t / 13.0f);
-        pp_st_f32(0x80154644u, pp_ld_f32(0x8002EB90u));
+        pp_st_f32(0x80154644u, LD(g_timer_sec));
     }
     f32 next = pp_ld_f32(0x80154644u);
-    if (!(next <= pp_ld_f32(0x8002EB90u)))
+    if (!(next <= LD(g_timer_sec)))
         return;
     f32 per = pp_ld_f32(0x8015462Cu);
     u32 seed = pp_ld_u32(0x8011735Cu) * 0x41C64E6Du + 0x3039u;
@@ -82,7 +83,7 @@ void pp_race_hud_and_hint_update(void)
     text_font_set(11);
     rom_osSendMesg(0x801461D0u, 0, 0);
     u32 hint = 0x80154394u, wmax = 0x801543A8u, cnt = 0x801543B0u, lines = 0x80114A0Cu;
-    u32 title = pp_ld_u32(pp_ld_u32(0x8017A4F0u) + pp_ld_u16(pp_ld_u32(0x8017A4ECu)) * 4u + pp_ld_u32(hint) * 4u);
+    u32 title = pp_ld_u32(LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header)) * 4u + pp_ld_u32(hint) * 4u);
     pp_st_u32(wmax, width(title));
     pp_st_u32(cnt, 0);
     u32 a0 = pp_ld_u32(lines + pp_ld_u32(hint) * 44u);

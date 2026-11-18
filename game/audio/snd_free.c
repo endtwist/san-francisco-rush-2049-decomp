@@ -10,6 +10,7 @@
  * ROM: 0x80091C04 (160 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static u32 pp_snd_handle_lookup(s32 h);
@@ -25,11 +26,11 @@ u32 pp_snd_handle_lookup(s32 h)
             {
                 return 0;
             }
-        if (pp_ld_s32(pp_ld_u32(0x80110244u) + (u32)(h & pp_ld_s32(0x80146104u)) * 68u + 12 /*Entity.id*/) != h)
+        if (pp_ld_s32(LD(snd_sources.table) + (u32)(h & LD(snd_handle.index_mask)) * 68u + 12 /*Entity.id*/) != h)
             {
                 return 0;
             }
-        return pp_ld_u32(0x80110244u) + (u32)(h & pp_ld_s32(0x80146104u)) * 68u;
+        return LD(snd_sources.table) + (u32)(h & LD(snd_handle.index_mask)) * 68u;
     }
 }
 
@@ -44,7 +45,7 @@ u32 pp_snd_cmd_alloc(void)
                 if (pp_ld_s8(0x80142DD8u + (u32)i * 24u + 3 /*Msg.used*/) == 0)
                     {
                         pp_st_s8(0x80142DD8u + (u32)i * 24u + 3 /*Msg.used*/, 1);
-                        pp_st_s16(0x80142DD8u + (u32)i * 24u + 0 /*Msg.id*/, -1);
+                        ST(arr_80142DD8, i, id, -1);
                         return 0x80142DD8u + (u32)i * 24u;
                     }
             }

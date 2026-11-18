@@ -7,6 +7,7 @@
  * ROM: 0x80010D3C (56 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_hw_ai_set_frequency(u32 frequency);
@@ -15,7 +16,7 @@ void pp_hw_ai_set_frequency(u32 frequency)
 {
     {
         pp_st_u32(0x8003828Cu, (u32)osAiSetFrequency(pp_ld_u32(frequency)));
-        pp_st_u32(frequency, pp_ld_u32(0x8003828Cu));
+        pp_st_u32(frequency, LD(g_hw.ai_sample_rate));
     }
 }
 

@@ -32,6 +32,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "state.h"
 
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
 
@@ -103,7 +104,7 @@ static u64 g_ai_end;                   /* COUNT at which the playing buffer ends
 u64 (*boot_os_ai_len_hook)(u32 len, u64 now, u64 dflt);
 static u64 ai_count_len(u32 len)
 {
-    u64 clock = (u32)pp_ld_s32(0x8002C368u);    /* osViClock */
+    u64 clock = (u32)LD(gAudioDmaBufferPtr);    /* osViClock */
     u64 d = !clock || !gc_ai_dacrate ? 781250u     /* no rate programmed yet: one field */
           : len / 4u * 46875000ull * ((u64)gc_ai_dacrate + 1u) / clock;
     return boot_os_ai_len_hook ? boot_os_ai_len_hook(len, g_count, d) : d;
@@ -718,7 +719,7 @@ static void k_vi_init(void)
     pp_shim_bzero(0x8002C400u, 0x60);
     pp_st_u32(A_VICURR, 0x8002C400u);
     pp_st_u32(A_VINEXT, 0x8002C430u);
-    pp_st_u16(0x8002C430u + 2, 1);
+    ST(os_vi_context_next.retrace_count, 1);
     pp_st_u16(pp_ld_u32(A_VICURR) + 2, 1);
     pp_st_u32(pp_ld_u32(A_VINEXT) + 4, 0x80000000u);
     pp_st_u32(pp_ld_u32(A_VICURR) + 4, 0x80000000u);
@@ -736,19 +737,19 @@ static PPRet t_create_vimgr(const PPArg *a)
 {
     RET0; s32 pri = (s32)AI(0);
     const u32 mgr = 0x8002C330u;
-    if (pp_ld_u32(mgr) != 0) return r;
+    if (LD(gViMgrState) != 0) return r;
     /* __osTimerServicesInit 0x8000C090 */
     pp_st_u32(A_CURTIME, 0); pp_st_u32(A_CURTIME + 4, 0);
     pp_st_u32(A_BASECOUNT, 0); pp_st_u32(A_VIINTRCOUNT, 0);
-    { u32 tl = pp_ld_u32(0x8002C3F0u);
+    { u32 tl = LD(timerlist);
       pp_st_u32(tl + 4, tl); pp_st_u32(tl, pp_ld_u32(tl + 4));
       pp_st_u32(tl + 0x10, 0); pp_st_u32(tl + 0x14, 0);
       pp_st_u32(tl + 8, 0); pp_st_u32(tl + 0xC, 0);
       pp_st_u32(tl + 0x18, 0); pp_st_u32(tl + 0x1C, 0); }
-    pp_st_u32(0x8002C34Cu, 0);
+    ST(gViMgrEventCount, 0);
     pp_shim_mq_create(0x800366A0u, 0x800366B8u, 5);
-    pp_st_u16(0x800366D0u, 13); pp_st_u8(0x800366D2u, 0); pp_st_u32(0x800366D4u, 0);
-    pp_st_u16(0x800366E8u, 14); pp_st_u8(0x800366EAu, 0); pp_st_u32(0x800366ECu, 0);
+    ST(gViMgrEventDP, 13); pp_st_u8(0x800366D2u, 0); pp_st_u32(0x800366D4u, 0);
+    ST(gViMgrEventSP, 14); pp_st_u8(0x800366EAu, 0); pp_st_u32(0x800366ECu, 0);
     PPArg ev[3] = { pp_ai(7), pp_ai(0x800366A0u), pp_ai(0x800366D0u) };
     pp_call(0x80006E10u, "iii", "osSetEventMesg", 3, ev);
     ev[0] = pp_ai(3); ev[2] = pp_ai(0x800366E8u);
@@ -756,11 +757,11 @@ static PPRet t_create_vimgr(const PPArg *a)
     s32 oldpri = -1;
     s32 mypri = g_cur ? g_cur->pri : 0;
     if (mypri < pri) { oldpri = mypri; k_set_pri(0, pri); }
-    pp_st_u32(mgr + 0, 1);
-    pp_st_u32(mgr + 4, 0x800354F0u);
-    pp_st_u32(mgr + 8, 0x800366A0u);
-    pp_st_u32(mgr + 0xC, 0x800366A0u);
-    pp_st_u32(mgr + 0x10, 0); pp_st_u32(mgr + 0x14, 0); pp_st_u32(mgr + 0x18, 0);
+    ST(gViMgrState, 1);
+    ST(vi_mgr.thread, 0x800354F0u);
+    ST(vi_mgr.cmd_queue, 0x800366A0u);
+    ST(vi_mgr.evt_queue, 0x800366A0u);
+    ST(vi_mgr.acs_queue, 0); ST(vi_mgr.dma, 0); ST(vi_mgr.edma, 0);
     k_create_thread(0x800354F0u, 0, 0x80006BB0u, mgr, 0x800366A0u, pri);
     k_vi_init();
     k_start_thread(0x800354F0u);
@@ -776,23 +777,23 @@ static PPRet t_create_pimgr(const PPArg *a)
 {
     RET0;
     const u32 mgr = PPS_osPiMgrState;
-    if (pp_ld_u32(mgr) != 0) return r;
+    if (LD(g___osPiMgrState) != 0) return r;
     pp_shim_mq_create(AI(1), AI(2), (s32)AI(3));
     pp_shim_mq_create(0x80037A80u, 0x80037A98u, 1);
-    if (pp_ld_u32(0x8002C4A0u) == 0) {      /* __osPiCreateAccessQueue 0x8000DBC0 */
-        pp_st_u32(0x8002C4A0u, 1);
+    if (LD(__osPiInitialized) == 0) {      /* __osPiCreateAccessQueue 0x8000DBC0 */
+        ST(__osPiInitialized, 1);
         pp_shim_mq_create(0x80037AB0u, 0x80037AC8u, 1);
         pp_shim_mq_send(0x80037AB0u, 0, 0);
     }
     PPArg ev[3] = { pp_ai(8), pp_ai(0x80037A80u), pp_ai(0x22222222u) };
     pp_call(0x80006E10u, "iii", "osSetEventMesg", 3, ev);
-    pp_st_u32(mgr + 0, 1);
-    pp_st_u32(mgr + 4, 0x80037930u);
+    ST(g___osPiMgrState, 1);
+    ST(pi_mgr.thread, 0x80037930u);
     pp_st_u32(mgr + 8, AI(1));
-    pp_st_u32(mgr + 0xC, 0x80037A80u);
-    pp_st_u32(mgr + 0x10, 0x80037AB0u);
-    pp_st_u32(mgr + 0x14, 0x8000DCD0u);
-    pp_st_u32(mgr + 0x18, 0x8000DDA0u);
+    ST(pi_mgr.evt_queue, 0x80037A80u);
+    ST(pi_mgr.acs_queue, 0x80037AB0u);
+    ST(pi_mgr.dma, 0x8000DCD0u);
+    ST(pi_mgr.edma, 0x8000DDA0u);
     return r;
 }
 
@@ -835,7 +836,7 @@ static PPRet t_pi_start_dma(const PPArg *a)
 static PPRet t_pi_read_io(const PPArg *a)
 {
     RET0;
-    u32 phys = (pp_ld_u32(0x80000308u) | AI(0) | 0xA0000000u) & 0x1FFFFFFFu, w;
+    u32 phys = (LD(g_osRomBase) | AI(0) | 0xA0000000u) & 0x1FFFFFFFu, w;
     u32 rom = phys - 0x10000000u;
     if (phys >= 0x10000000u && phys < 0x10C00000u) {
         PP_FRAME(fp, 8);
@@ -891,7 +892,7 @@ static PPRet t_vi_special(const PPArg *a)
 static PPRet t_os_initialize(const PPArg *a)
 {
     RET0; (void)a;
-    pp_st_u32(0x800367D0u, 1);
+    ST(gSpTaskState, 1);
     u32 hi = (EXC_HANDLER + 0x8000u) >> 16, lo = EXC_HANDLER & 0xFFFFu;   /* addiu sign-extends lo */
     const u32 pre[4] = {
         0x3C000000u | (26u << 16) | hi,              /* lui   k0, hi       (0x3C1A8001) */
@@ -906,8 +907,8 @@ static PPRet t_os_initialize(const PPArg *a)
      * (__ll_mul then __ull_div); osResetType (0x8000030C) == 0 -> bzero osAppNMIBuffer 0x8000031C (64);
      * osViClock (0x8002C368) by osTvType (0x80000300): PAL 0 -> 0x02F5B2D2, MPAL 2 -> 0x02E6025C,
      * else NTSC 0x02E6D354 */
-    pp_st_u64(0x8002C360u, pp_ld_u64(0x8002C360u) * 3u / 4u);
-    if (pp_ld_u32(0x8000030Cu) == 0) pp_zero(0x8000031Cu, 0x40);
+    ST(gAudioDmaCounter, LD(gAudioDmaCounter) * 3u / 4u);
+    if (LD(g_osResetType) == 0) pp_zero(0x8000031Cu, 0x40);
     {
         u32 tv = pp_ld_u32(0x80000300u);
         pp_st_u32(0x8002C368u, tv == 0 ? 0x02F5B2D2u : tv == 2 ? 0x02E6025Cu : 0x02E6D354u);
@@ -946,8 +947,8 @@ static PPRet t_ai_next(const PPArg *a)
     RET0;
     u32 buf = AI(0), size = AI(1);
     if (g_ai_n == 2) { r.i = (u32)-1; return r; }
-    u32 reg = pp_ld_u8(0x8002C3C0u) != 0 ? buf - 0x2000u : buf;
-    pp_st_u8(0x8002C3C0u, ((buf + size) & 0x1FFFu) == 0 ? 1 : 0);
+    u32 reg = LD(g___osAiNeedsAlign) != 0 ? buf - 0x2000u : buf;
+    ST(g___osAiNeedsAlign, ((buf + size) & 0x1FFFu) == 0 ? 1 : 0);
     (void)reg;   /* AI_DRAM_ADDR_REG; played = reg + (flag was set ? 0x2000 : 0) = buf */
     /* AI_LEN write: into the FIFO; an idle AI starts playing it at once */
     g_ai_len[g_ai_n++] = size;

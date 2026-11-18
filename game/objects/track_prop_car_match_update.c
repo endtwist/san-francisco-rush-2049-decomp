@@ -13,6 +13,7 @@
  * ROM: 0x8010D680 (476 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_track_prop_car_match_update(u32 h, s16 on);
@@ -34,15 +35,15 @@ void pp_track_prop_car_match_update(u32 h, s16 on)
                 effect_node_free(h, 1);
                 return;
             }
-        if (pp_ld_s32(0x801170FCu) != 0)
+        if (LD(walk_disable) != 0)
             return;
         t = pp_ld_u32(h + 12 /*.thing*/);
         if (pp_ld_u8(t + 4 /*.flags*/) & 2)
             {
                 vel = pp_ld_u32(t + 108 /*.vel*/);
-                pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(vel + 0 * 4u) * pp_ld_f32(0x8002EB94u));
-                pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(vel + 1 * 4u) * pp_ld_f32(0x8002EB94u));
-                pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(vel + 2 * 4u) * pp_ld_f32(0x8002EB94u));
+                pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(vel + 0 * 4u) * LD(tick_dt));
+                pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(vel + 1 * 4u) * LD(tick_dt));
+                pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(vel + 2 * 4u) * LD(tick_dt));
                 rotateuv(_fp + 0, t + 20 /*.pos*/);
                 return;
             }
@@ -82,9 +83,9 @@ void pp_track_prop_car_match_update(u32 h, s16 on)
                     }
                 if (index != -1)
                     {
-                        for (i = 0; i < pp_ld_s16(0x8014A108u); i++)
+                        for (i = 0; i < LD(g_num_humans); i++)
                             {
-                                if (index == pp_ld_s8(0x80152818u + (u32)i * 952u + 900 /*.index*/))
+                                if (index == LD(game_car, i, pl_weapon))
                                     on = 0;
                             }
                         if (on)

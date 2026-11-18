@@ -15,6 +15,7 @@
  * ROM: 0x800B574C (332 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_video_options_title_box_set(void)
@@ -26,21 +27,21 @@ void pp_video_options_title_box_set(void)
     rom_osRecvMesg(q, 0, 1);
     text_font_set(13);
     rom_osSendMesg(q, 0, 0);
-    if (pp_ld_s8(0x8011AD6Cu) != 0) {
+    if (LD(video_options.controller_flag) != 0) {
         u32 buf = fp + 0x44;
         pp_call_i(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf), pp_ai(0x80122614u),
-                  pp_ai(pp_ld_u32(0x8015698Cu) + 1), pp_ai(pp_ld_u32(pp_ld_u32(cfg) + 0x3A4)));
+                  pp_ai(LD(p1_cur, 5, buttons) + 1), pp_ai(pp_ld_u32(LD(g_lang_strs) + 0x3A4)));
         s0 = text_width(buf, -1);
     } else {
         s0 = text_width(pp_ld_u32(pp_ld_u32(cfg) + 0xD4), -1);
     }
     v0 = text_line_height();
     v1 = s0 / 2;                                        /* sra with round-toward-zero fixup */
-    if (pp_ld_u32(hslot) != 0) {
+    if (LD(video_options.title_box) != 0) {
         ui_box_move(pp_ld_u32(hslot), 0x98 - v1, 6, v1 + 0xA8, v0 + 0xE);
     } else {
         u32 h = ui_box_create(0x98 - v1, 6, v1 + 0xA8, v0 + 0xE, 0xB0, 0, 0, 0);
-        pp_st_u32(hslot, h);
+        ST(video_options.title_box, h);
     }
 }
 

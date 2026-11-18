@@ -18,6 +18,7 @@
  * ROM: none (C helper)  resource_set_color
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static void pp_resource_set_object(s16 index, s16 object);
@@ -36,7 +37,7 @@ static /* resource_set_color @ 0x00000000 */
 void pp_resource_set_color(s16 index, u32 color)
 {
     {
-        pp_st_u32(0x8012E700u + (u32)index * 68u + 60 /*Resource.color*/, pp_ld_u32(color));
+        ST(models, index, v3C, pp_ld_u32(color));
     }
 }
 
@@ -57,7 +58,7 @@ void pp_coin_object_update(u32 node, s16 update)
                 effect_node_free(node, 1);
                 return;
             }
-        if (pp_ld_s32(0x801170FCu))
+        if (LD(walk_disable))
             return;
         entity = pp_ld_u32(node + 12 /*Node.entity*/);
         coin = pp_ld_u32(entity + 108 /*Entity.coin*/);
@@ -75,15 +76,15 @@ void pp_coin_object_update(u32 node, s16 update)
                 pp_st_u32(_fp + 16 + 0 * 4u, pp_ld_u32(0x80118E18u));
                 if (pp_ld_u8(entity + 4 /*Entity.flags*/) & 64)
                     {
-                        number = pp_ld_s32(0x80151610u) + 8;
+                        number = LD(g_coins.next_number_special) + 8;
                         pp_st_s16(coin + 74 /*Coin.number*/, (s16)number);
-                        pp_st_s32(0x80151610u, pp_ld_s32(0x80151610u) + 1);
+                        ST(g_coins.next_number_special, LD(g_coins.next_number_special) + 1);
                     }
                 else
                     {
-                        number = pp_ld_s32(0x80151964u);
+                        number = LD(g_coins.next_number);
                         pp_st_s16(coin + 74 /*Coin.number*/, (s16)number);
-                        pp_st_s32(0x80151964u, pp_ld_s32(0x80151964u) + 1);
+                        ST(g_coins.next_number, LD(g_coins.next_number) + 1);
                     }
                 pp_resource_set_object(pp_ld_s16(entity + 12 /*Entity.id*/ + 0 /*Id.part*/ + 2 /*.index*/), (s16)res_record_find_by_name(0x80121DB0u, 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 1));
                 pp_st_f32(coin + 60 /*Coin.spin*/ + 0 * 4u, 0.0f);
@@ -105,7 +106,7 @@ void pp_coin_object_update(u32 node, s16 update)
                     }
                 pp_st_u16(coin + 72 /*Coin.missing*/, 0);
                 alone = 1;
-                for (i = 0; i < pp_ld_s16(0x8014A108u); i++)
+                for (i = 0; i < LD(g_num_humans); i++)
                     {
                         if (!track_coin_collected(i, number))
                             {
@@ -130,9 +131,9 @@ void pp_coin_object_update(u32 node, s16 update)
                 pp_st_u8(entity + 4 /*Entity.flags*/, (u8)(pp_ld_u8(entity + 4 /*Entity.flags*/) | 1));
             }
         rate = pp_ld_u32(entity + 108 /*Entity.coin*/) + 60 /*Coin.spin*/;
-        pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(rate + 0 * 4u) * pp_ld_f32(0x8002EB94u));
-        pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(rate + 1 * 4u) * pp_ld_f32(0x8002EB94u));
-        pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(rate + 2 * 4u) * pp_ld_f32(0x8002EB94u));
+        pp_st_f32(_fp + 0 + 0 * 4u, pp_ld_f32(rate + 0 * 4u) * LD(tick_dt));
+        pp_st_f32(_fp + 0 + 1 * 4u, pp_ld_f32(rate + 1 * 4u) * LD(tick_dt));
+        pp_st_f32(_fp + 0 + 2 * 4u, pp_ld_f32(rate + 2 * 4u) * LD(tick_dt));
         rotateuv(_fp + 0, coin + 4 /*Coin.matrix*/);
         if (entity)
             {

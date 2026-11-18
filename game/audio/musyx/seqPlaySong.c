@@ -12,6 +12,7 @@
  * ROM: 0x8001558C (348 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_seqPlaySong(u16 id, u16 program_id, u32 stream, u32 options, u8 unlocked);
@@ -25,9 +26,9 @@ s32 pp_seqPlaySong(u16 id, u16 program_id, u32 stream, u32 options, u8 unlocked)
         u32 bank_b;
         u32 program;
         s32 result;
-        if (pp_ld_u8(0x8002C630u))
+        if (LD(snd_engine.initialized))
             {
-                for (i = 0; i < pp_ld_s16(0x80038390u); i++)
+                for (i = 0; i < LD(snd_group_stack.count); i++)
                     {
                         resource = pp_ld_u32(0x80038398u + (u32)i * 4u);
                         if (pp_ld_u16(resource + 4 /*.id*/) == id)

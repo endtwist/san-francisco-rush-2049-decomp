@@ -14,6 +14,7 @@
  * ROM: 0x800D6E7C (852 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_audio_options_layout_measure(void);
@@ -111,10 +112,10 @@ void pp_audio_options_layout_measure(void)
                 row++;
             }
         while (row != 4);
-        pp_st_s32(0x80110650u + 1 * 4u, (s32)(w0 + w1 + 10));
+        ST(audio_options.layout.width, (s32)(w0 + w1 + 10));
         pp_st_s32(0x80110650u + 2 * 4u, (s32)((u32)text_line_height() * (u32)count));
-        pp_st_s32(0x80110650u + 0 * 4u, 160 - pp_div_s32(pp_ld_s32(0x80110650u + 1 * 4u), 2));
-        pp_st_s32(0x80110650u + 3 * 4u, (s32)((u32)pp_ld_s32(0x80110650u + 0 * 4u) + w0 + 5));
+        ST(audio_options.layout.x, 160 - pp_div_s32(LD(audio_options.layout.width), 2));
+        ST(audio_options.layout.value_x, (s32)((u32)LD(audio_options.layout.x) + w0 + 5));
     }
 }
 

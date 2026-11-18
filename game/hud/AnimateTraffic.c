@@ -8,6 +8,7 @@
  * ROM: 0x80108F40 (1320 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 static s32 pp_Hidden(u32 blt, s32 hide);
@@ -41,13 +42,13 @@ s32 pp_AnimateTraffic(u32 blt)
         view = (s32)((pp_ld_u32(blt + 44 /*Blit.AnimID*/) >> 8) & 15);
         width = pp_f2i_s32((f32)(s32)pp_ld_s16(blt + 20 /*Blit.Width*/) * 0.125f);
         height = pp_ld_s16(blt + 22 /*Blit.Height*/);
-        if (view >= pp_ld_s16(0x80151AD0u) || (pp_ld_s32(0x801174B4u) & 8) || pp_ld_s16(0x801543CAu) < 2)
+        if (view >= LD(g_nplayers) || (pp_ld_s32(0x801174B4u) & 8) || pp_ld_s16(0x801543CAu) < 2)
             {
                 pp_st_u32(blt + 40 /*Blit.AnimFunc*/, 0);
                 return pp_Hidden(blt, 1);
             }
         slot = (s16)(pp_ld_u32(blt + 44 /*Blit.AnimID*/) & 15);
-        if (pp_Hidden(blt, !pp_ld_s8(0x80156CE8u) || pp_ld_s8(0x80152818u + (u32)view * 952u + 239 /*Car.mode*/) == 1))
+        if (pp_Hidden(blt, !pp_ld_s8(0x80156CE8u) || LD(game_car, view, place_locked) == 1))
             return 1;
         m = 0x8014A250u + (u32)slot * 2056u;
         if (!pp_ld_s16(m + 1992 /*Model.in_game*/))
@@ -65,7 +66,7 @@ s32 pp_AnimateTraffic(u32 blt)
         mat3_mul_vec3(_fp + 12, _fp + 0, view_car + 44 /*Car.dr_uvs*/ + 0 * 12u);
         pp_st_s16(blt + 14 /*Blit.X*/, pp_f2i_s16((f32)pp_ld_s32(0x8011617Cu) * 0.5f));
         pp_st_s16(blt + 16 /*Blit.Y*/, 16);
-        if (pp_ld_s8(0x80140A04u))
+        if (LD(mirror_b))
             {
                 scale = 1.0f / 4.8e2f;
                 ({ u32 _t1 = blt + 14 /*Blit.X*/; pp_st_s16(_t1, pp_cv_s16((f32)pp_ld_s16(_t1) + (-pp_ld_f32(_fp + 0 + 0 * 4u) * scale) * (f32)pp_ld_s32(0x8011617Cu))); });
@@ -78,8 +79,8 @@ s32 pp_AnimateTraffic(u32 blt)
         ({ u32 _t3 = blt + 16 /*Blit.Y*/; pp_st_s16(_t3, pp_cv_s16((f32)pp_ld_s16(_t3) + (pp_ld_f32(_fp + 0 + 2 * 4u) * -scale) * (f32)pp_ld_s32(0x80116180u))); });
         if (pp_Hidden(blt, pp_ld_s16(blt + 14 /*Blit.X*/) < width || pp_ld_s16(blt + 14 /*Blit.X*/) > pp_ld_s32(0x8011617Cu) - width || pp_ld_s16(blt + 16 /*Blit.Y*/) < height || pp_ld_s16(blt + 16 /*Blit.Y*/) > pp_ld_s32(0x80116180u) - height))
             return 1;
-        pp_st_s16(blt + 14 /*Blit.X*/, (s16)(pp_ld_s16(blt + 14 /*Blit.X*/) + pp_ld_s32(0x80116028u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 32u + (u32)view * 8u + 0 /*.x*/)));
-        pp_st_s16(blt + 16 /*Blit.Y*/, (s16)(pp_ld_s16(blt + 16 /*Blit.Y*/) + pp_ld_s32(0x80116028u + (u32)(pp_ld_s16(0x80151AD0u) - 1) * 32u + (u32)view * 8u + 4 /*.y*/)));
+        pp_st_s16(blt + 14 /*Blit.X*/, (s16)(pp_ld_s16(blt + 14 /*Blit.X*/) + pp_ld_s32(0x80116028u + (u32)(LD(g_nplayers) - 1) * 32u + (u32)view * 8u + 0 /*.x*/)));
+        pp_st_s16(blt + 16 /*Blit.Y*/, (s16)(pp_ld_s16(blt + 16 /*Blit.Y*/) + pp_ld_s32(0x80116028u + (u32)(LD(g_nplayers) - 1) * 32u + (u32)view * 8u + 4 /*.y*/)));
         if (pp_ld_s8(m + 1996 /*Model.drone_type*/) == 2)
             stat_race_update(blt, (s32)pp_ld_s16(m + 1990 /*Model.index*/), pp_f2i_s32((f32)(s32)pp_ld_s16(blt + 20 /*Blit.Width*/) * 0.125f), (s32)pp_ld_s16(blt + 22 /*Blit.Height*/));
         else

@@ -11,6 +11,7 @@
  * ROM: 0x80015D68 (448 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_dataInsertCurve(u16 id, u32 payload);
@@ -22,21 +23,21 @@ s32 pp_dataInsertCurve(u16 id, u32 payload)
         s32 j;
         u32 entry;
         hwDisableIrq();
-        for (i = 0; i < pp_ld_s32(0x80038608u) && pp_ld_u16(0x80038610u + (u32)i * 8u + 4 /*ResourceEntry.id*/) < id; ++i)
+        for (i = 0; i < LD(data_registry.curve_count) && LD(arr_80038610, i, id) < id; ++i)
             {
             }
-        if (i < pp_ld_s32(0x80038608u))
+        if (i < LD(data_registry.curve_count))
             {
                 entry = 0x80038610u + (u32)i * 8u;
                 if (pp_ld_u16(entry + 4 /*ResourceEntry.id*/) != id)
                     {
-                        if (pp_ld_s32(0x80038608u) < 2048)
+                        if (LD(data_registry.curve_count) < 2048)
                             {
-                                for (j = pp_ld_s32(0x80038608u) - 1; j >= i; --j)
+                                for (j = LD(data_registry.curve_count) - 1; j >= i; --j)
                                     {
                                         pp_copy(0x80038610u + (u32)(j + 1) * 8u, 0x80038610u + (u32)j * 8u, 8u);
                                     }
-                                pp_st_s32(0x80038608u, pp_ld_s32(0x80038608u) + 1);
+                                ST(data_registry.curve_count, LD(data_registry.curve_count) + 1);
                             }
                         else
                             {
@@ -52,10 +53,10 @@ s32 pp_dataInsertCurve(u16 id, u32 payload)
                     }
             }
         else
-            if (pp_ld_s32(0x80038608u) < 2048)
+            if (LD(data_registry.curve_count) < 2048)
                 {
                     entry = 0x80038610u + (u32)i * 8u;
-                    pp_st_s32(0x80038608u, pp_ld_s32(0x80038608u) + 1);
+                    ST(data_registry.curve_count, LD(data_registry.curve_count) + 1);
                 }
             else
                 {
