@@ -775,7 +775,21 @@ def settle_struct(members, report_views):
             pieces.append([a, b])
     # the pieces must not overlap kept members (they were computed against the cover, so they do not)
     for a, b in pieces:
-        kept.append(Member('raw_%X' % a, 'bytes', a, 1, b - a, 1, 0, False, 'view bytes'))
+        # a piece that is a whole number of elements of one view (a scalar or an array) keeps that view's scalar type
+        done = False
+        for v in views:
+            if v.ctype == 'bytes' or v.ctype == 'ptr' or v.w < 1:
+                continue
+            for k in range(v.count):
+                lo_ = v.off + k * v.es
+                if lo_ <= a < lo_ + v.w and (a - lo_) % v.w == 0 and v.es == v.w and (b - a) % v.w == 0 and a >= v.off and b <= v.off + v.count * v.es:
+                    kept.append(Member('raw_%X' % a, v.ctype, a, v.w, (b - a) // v.w, v.w, 0, False, 'view bytes'))
+                    done = True
+                    break
+            if done:
+                break
+        if not done:
+            kept.append(Member('raw_%X' % a, 'u8', a, 1, b - a, 1, 0, False, 'view bytes'))
     return kept, views
 
 
@@ -1442,6 +1456,28 @@ def extend_arrays(M, owner, touched):
     M.report['grown'] = grown
 
 
+def add_free(atoms, owner, p, w, cts):
+    """atoms for the free bytes of [p, p + w): the whole access when all are free, else natural pieces of the free runs"""
+    if not any(owner[p:p + w]):
+        atoms.append((p, w, cts, 1))
+        return 1
+    n = 0
+    q = p
+    while q < p + w:
+        if owner[q]:
+            q += 1
+            continue
+        e = q
+        while e < p + w and not owner[e]:
+            e += 1
+        while q < e:
+            piece = 4 if (q % 4 == 0 and e - q >= 4) else 2 if (q % 2 == 0 and e - q >= 2) else 1
+            atoms.append((q, piece, ['u%d' % (8 * piece)], 1))
+            n += 1
+            q += piece
+    return n
+
+
 def add_placeholders(M):
     """Every byte a session touched, and every byte a state-map row names without placing it, that no member covers gets a home:
     a typed member of an unk_ placeholder block (one block per run of nearby bytes), widths and signs from the access trace.
@@ -1490,10 +1526,9 @@ def add_placeholders(M):
     nleaf = 0
     for a, w, ct in sorted(M.report.get('leaf_atoms', [])):
         pa = a & 0x1FFFFFFF
-        if pa + w <= n and not any(owner[pa:pa + w]) and (pa, w) not in have:
-            atoms.append((pa, w, [ct], 1))
+        if pa + w <= n and (pa, w) not in have and not all(owner[pa:pa + w]):
+            nleaf += add_free(atoms, owner, pa, w, [ct])
             have.add((pa, w))
-            nleaf += 1
     M.report['leaf_atoms_unowned'] = nleaf
     # literal addresses of the static scan (tools/native/data/access_scan.tsv.gz: tools/refactor/scan.py over the production sources)
     sw = {'u8': 1, 's8': 1, 'u16': 2, 's16': 2, 'u32': 4, 's32': 4, 'f32': 4, 'u64': 8, 's64': 8, 'f64': 8}
@@ -1509,10 +1544,9 @@ def add_placeholders(M):
             except ValueError:
                 continue
             w = sw[f[5]]
-            if pa + w <= n and not any(owner[pa:pa + w]) and (pa, w) not in have:
-                atoms.append((pa, w, [f[5]], 1))
+            if pa + w <= n and (pa, w) not in have and not all(owner[pa:pa + w]):
+                nscan += add_free(atoms, owner, pa, w, [f[5]])
                 have.add((pa, w))
-                nscan += 1
     M.report['scan_atoms_unowned'] = nscan
     covered = bytearray(n)
     for a, w, ct, wt in atoms:
