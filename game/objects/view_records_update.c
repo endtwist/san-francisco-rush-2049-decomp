@@ -14,6 +14,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_view_records_update(void);
 
@@ -28,13 +29,13 @@ void pp_view_records_update(void)
             {
                 e = 0x80150B70u + (u32)i * 152u;
                 b = 0x80150BA0u + (u32)i * 152u;
-                pp_st_f32(e + 84 /*.f54*/, pp_ld_f32(e + 36 /*.f24*/));
-                pp_st_f32(e + 88 /*.f58*/, pp_ld_f32(e + 40 /*.f28*/));
-                pp_st_f32(e + 92 /*.f5C*/, pp_ld_f32(e + 44 /*.f2C*/));
+                STR(View, e, mirror_x, pp_ld_f32(e + 36 /*.f24*/));
+                STR(View, e, mirror_y, pp_ld_f32(e + 40 /*.f28*/));
+                STR(View, e, mirror_z, pp_ld_f32(e + 44 /*.f2C*/));
                 mat3_copy(e, b);
-                pp_st_f32(e + 52 /*.f34*/, -pp_ld_f32(e + 52 /*.f34*/));
-                pp_st_f32(e + 56 /*.f38*/, -pp_ld_f32(e + 56 /*.f38*/));
-                pp_st_f32(e + 60 /*.f3C*/, -pp_ld_f32(e + 60 /*.f3C*/));
+                STR(View, e, flip_x, -LDR(View, e, flip_x));
+                STR(View, e, flip_y, -LDR(View, e, flip_y));
+                STR(View, e, flip_z, -LDR(View, e, flip_z));
                 pp_st_f32(e + 72 /*.f48*/, -pp_ld_f32(e + 72 /*.f48*/));
                 if (LD(walk_disable) == 0)
                     {

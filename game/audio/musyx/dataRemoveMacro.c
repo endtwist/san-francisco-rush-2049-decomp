@@ -12,6 +12,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 s32 pp_dataRemoveMacro(u16 id);
 
@@ -25,17 +26,17 @@ s32 pp_dataRemoveMacro(u16 id)
         s32 j;
         hwDisableIrq();
         range = 0x8003DA28u + (u32)(id >> 6) * 4u;
-        if (pp_ld_u16(range + 0 /*ResourceRange.count*/) != 0)
+        if (LDR(data_registry_21640, range, count) != 0)
             {
-                first = pp_ld_u16(range + 2 /*ResourceRange.first*/);
-                for (i = 0; i < pp_ld_u16(range + 0 /*ResourceRange.count*/) && LD(arr_8003E228, first + i, id) != id; ++i)
+                first = LDR(data_registry_21640, range, first);
+                for (i = 0; i < LDR(data_registry_21640, range, count) && LD(arr_8003E228, first + i, id) != id; ++i)
                     {
                     }
-                if (i < pp_ld_u16(range + 0 /*ResourceRange.count*/))
+                if (i < LDR(data_registry_21640, range, count))
                     {
                         entry = 0x8003E228u + (u32)(first + i) * 8u;
-                        pp_st_u16(entry + 6 /*ResourceEntry.references*/, (u16)(pp_ld_u16(entry + 6 /*ResourceEntry.references*/) - 1));
-                        if (pp_ld_u16(entry + 6 /*ResourceEntry.references*/) == 0)
+                        STR(data_registry_x, entry, references, (u16)(LDR(data_registry_x, entry, references) - 1));
+                        if (LDR(data_registry_x, entry, references) == 0)
                             {
                                 for (j = first + i + 1; j < LD(data_registry.macro_count); ++j)
                                     {
@@ -48,7 +49,7 @@ s32 pp_dataRemoveMacro(u16 id)
                                                 ST(arr_8003DA28, i, first, (u16)(LD(arr_8003DA28, i, first) - 1));
                                             }
                                     }
-                                pp_st_u16(range + 0 /*ResourceRange.count*/, (u16)(pp_ld_u16(range + 0 /*ResourceRange.count*/) - 1));
+                                STR(data_registry_21640, range, count, (u16)(LDR(data_registry_21640, range, count) - 1));
                                 ST(data_registry.macro_count, LD(data_registry.macro_count) - 1);
                             }
                     }

@@ -10,6 +10,14 @@ variable plus a constant becomes `LDR(Car, car, field)` / `STR(Car, nav, field, 
   3. data/record_table.tsv has a field of that type at that offset and width kind with status ok (named, no overlap with
      another named field of the type, not an overlaid type).
 Same call, same u32 arithmetic (the offset is an int constant): the object code must not change (G-obj).
+
+Indexed addresses (comments /*..*/ and 32-bit casts are ignored, constant products fold): `var + off + idx * S`
+  - S == width of the field at `off` (an array field: element 0 is the named field, the next named field is at least
+    two elements further) -> LDA(T, var, field, idx) / STA(T, var, field, idx, v)
+  - S == the stride of T (curated array element, rec_T padded to it, record_strides.tsv)
+    -> LDR_IX(T, var, idx, field) / STR_IX(T, var, idx, field, v), ((T *)var)[idx].field
+  idx must be a pure expression (no assignment, ++/--, statement expression, call other than loads); one index term only.
+  The macros compute (p) + OFS + (u32)(idx) * S, the same u32 sum as the raw address (G-obj proves it per file).
 Everything else is counted by reason and left as it is.
 
   python3 tools/refactor/rewrite_records.py [--apply] [--limit N] [--only FILE...] [--exclude-from FILE] [--touched OUT]
@@ -27,7 +35,8 @@ WK = {'u8': '1:u', 's8': '1:s', 'u16': '2:u', 's16': '2:s', 'u32': '4:u', 's32':
       's64': '8:s', 'f64': '8:f'}
 HEAD = re.compile(r'\b(pp_ld_(?:u8|s8|u16|s16|u32|s32|u64|s64|f32|f64)|pp_st_(?:u8|s8|u16|s16|u32|s32|u64|s64|f32|f64)'
                   r'|[A-Z][A-Z0-9_]*)\(')
-ADDR = re.compile(r'^(\w+)(?:\s*\+\s*(0[xX][0-9A-Fa-f]+|\d+)[uU]?)?$')
+KC = r'(?:0[xX][0-9A-Fa-f]+|\d+)[uU]?'
+ADDR_OLD = re.compile(r'^(\w+)(?:\s*\+\s*(0[xX][0-9A-Fa-f]+|\d+)[uU]?)?$')
 FUNC = re.compile(r'^[A-Za-z_][\w \t\*]*?\b([A-Za-z_]\w*)\s*\(')
 
 
@@ -87,10 +96,104 @@ class Data:
                 f, _, ln = s.rpartition(':')
                 self.lines[(f, int(r['offset']), r['width_kind'])].add(r['record_type'])
         self.table = {}
+        self.strides = {}
+        self.macros = G.game_macros()
+        sp = os.path.join(DATA, 'record_strides.tsv')
+        if os.path.exists(sp):
+            for r in read_tsv(sp):
+                self.strides[r['type']] = int(r['stride'])
+        self.offs = collections.defaultdict(list)
         self.type_status = collections.defaultdict(set)
         for r in read_tsv(os.path.join(DATA, 'record_table.tsv')):
             self.type_status[r['type']].add(r['status'])
             self.table[(r['type'], int(r['offset']), r['width_kind'])] = r
+            if r['status'] == 'ok':
+                self.offs[r['type']].append(int(r['offset']))
+        for t in self.offs:
+            self.offs[t].sort()
+
+
+def _strip(a):
+    a = re.sub(r'/\*.*?\*/', '', a)
+    return re.sub(r'\((?:u32|s32|int|unsigned)\)\s*', '', a).strip()
+
+
+def _split_top(a):
+    out, d, cur = [], 0, ''
+    for c in a:
+        if c in '([{':
+            d += 1
+        elif c in ')]}':
+            d -= 1
+        if c == '+' and d == 0:
+            out.append(cur)
+            cur = ''
+        else:
+            cur += c
+    out.append(cur)
+    return [x.strip() for x in out]
+
+
+def _unparen(t):
+    while t.startswith('(') and t.endswith(')'):
+        d = 0
+        for i, c in enumerate(t):
+            d += (c == '(') - (c == ')')
+            if d == 0 and i < len(t) - 1:
+                return t
+        t = t[1:-1].strip()
+    return t
+
+
+def _num(x):
+    return int(x.rstrip('uU'), 0)
+
+
+PURE = re.compile(r'^[\w\s\(\)\+\-\*<>&\|\^~/]*$')
+
+
+def pure(e):
+    """an index expression whose evaluation has no side effect: names, numbers, arithmetic, casts, loads"""
+    if '++' in e or '--' in e or '=' in e or '{' in e or '?' in e or ',' in e:
+        return False
+    for m in re.finditer(r'(\w+)\s*\(', e):
+        if not (m.group(1) in ('u32', 's32', 'u16', 's16', 'u8', 's8', 'int', 'unsigned') or re.match(r'pp_ld_|LD[A-Z0-9]*$|LDR', m.group(1))):
+            return False
+    return bool(PURE.match(e))
+
+
+def parse_addr(a):
+    """`var + c + idx * S ...` -> (var, constant offset, [(idx expr, stride)]) or None. Comments, 32-bit casts ignored;
+    constant products and shifts fold into the offset; a term that is none of constant / idx*S / idx<<k -> None"""
+    a = _strip(a)
+    ts = _split_top(a)
+    if not re.fullmatch(r'[A-Za-z_]\w*', ts[0]):
+        return None
+    c, ix, nz = 0, [], 0
+    for t in ts[1:]:
+        t = _unparen(t)
+        if re.fullmatch(KC, t):
+            c += _num(t)
+            nz += _num(t) != 0
+            continue
+        m = re.fullmatch(r'(.+?)\s*\*\s*(' + KC + ')', t)
+        n = re.fullmatch('(' + KC + r')\s*\*\s*(.+)', t)
+        sh = re.fullmatch(r'(.+?)\s*<<\s*(\d+)', t)
+        if m and re.fullmatch(KC, _unparen(m.group(1))):
+            c += _num(_unparen(m.group(1))) * _num(m.group(2))
+            nz += _num(_unparen(m.group(1))) * _num(m.group(2)) != 0
+        elif n and re.fullmatch(KC, _unparen(n.group(2))):
+            c += _num(n.group(1)) * _num(_unparen(n.group(2)))
+            nz += _num(n.group(1)) * _num(_unparen(n.group(2))) != 0
+        elif m:
+            ix.append((_unparen(m.group(1)), _num(m.group(2))))
+        elif n:
+            ix.append((_unparen(n.group(2)), _num(n.group(1))))
+        elif sh and not re.fullmatch(KC, _unparen(sh.group(1))):
+            ix.append((_unparen(sh.group(1)), 1 << int(sh.group(2))))
+        else:
+            return None
+    return ts[0], c, ix, nz
 
 
 def functions(lines):
@@ -123,7 +226,8 @@ def scan_args(s, i):
     return None
 
 
-def process(rel, D, al, stats, apply):
+def process(rel, D, al, pstats, apply, strict=False, istats=None):
+    stats = pstats
     path = os.path.join(GAME, rel)
     src = open(path, errors='surrogateescape').read()
     lines = src.split('\n')
@@ -158,14 +262,20 @@ def process(rel, D, al, stats, apply):
                 stats['complex address'] += 1
                 continue
             addr = l[m.end():e].strip()
-            am = ADDR.match(addr)
-            if not am:
+            pa = parse_addr(addr)
+            if pa is None:
                 stats['complex address'] += 1
                 continue
-            var = am.group(1)
-            off = int(am.group(2), 0) if am.group(2) else 0
+            var, off, ix, nz = pa
+            stats = pstats if not ix else istats
+            if nz > 1 and strict:
+                stats['several constant terms (folding them reassociates the sum: object code differs)'] += 1
+                continue
             if re.fullmatch(r'0[xX][0-9A-Fa-f]+|\d+', var) or var.isupper():
                 stats['constant / macro address'] += 1
+                continue
+            if len(ix) > 1:
+                stats['more than one index term'] += 1
                 continue
             fn = fn_of[i]
             pr = D.ptypes.get((rel, fn, var))
@@ -176,6 +286,9 @@ def process(rel, D, al, stats, apply):
                 stats['type ambiguous (alt_types / mixed / stack)'] += 1
                 continue
             t = pr['record_type']
+            if G.sname(t) in D.macros:
+                stats['type name is a macro of game/'] += 1
+                continue
             ts = D.type_status.get(t)
             if ts is None:
                 stats['type has no field rows'] += 1
@@ -183,27 +296,48 @@ def process(rel, D, al, stats, apply):
             if t in G.OVERLAID:
                 stats['overlaid type'] += 1
                 continue
-            lt = D.lines.get((rel, off, wk))
-            if not lt or t not in lt:
-                stats['no layout site in file'] += 1
-                continue
+            if not ix:
+                lt = D.lines.get((rel, off, wk))
+                if not lt or t not in lt:
+                    stats['no layout site in file'] += 1
+                    continue
             row = D.table.get((t, off, wk))
             if row is None:
                 stats['no field row (offset, width)'] += 1
                 continue
             if row['status'] != 'ok':
-                stats['field %s' % {'unk': 'unnamed', 'conflict': 'in a type with conflicting widths',
+                stats['field %s' % {'unk': 'unnamed', 'conflict': 'in conflict with another named field',
                                     'name': 'name clashes with a macro', 'overlaid': 'overlaid type',
                                     'ctype': 'bad c type', 'negative': 'before the pointer'}[row['status']]] += 1
                 continue
+            mode = None
+            if ix:
+                idx, S = ix[0]
+                if not pure(idx):
+                    stats['index has a side effect'] += 1
+                    continue
+                w = int(wk.split(':')[0])
+                if S == D.strides.get(t):
+                    mode = 'IX'
+                elif S == w:
+                    nxt = [o for o in D.offs[t] if o > off]
+                    if nxt and nxt[0] - off < 2 * w:
+                        stats['index: array field overlaps the next named field'] += 1
+                        continue
+                    mode = 'A'
+                else:
+                    stats['index stride is neither the field width nor the record stride'] += 1
+                    continue
             sn = G.sname(t)
             fld = row['field']
-            if kind == 'ld':
-                new = 'LDR(%s, %s, %s)' % (sn, var, fld)
-                end = e + 1
+            if mode is None:
+                new = ('LDR(%s, %s, %s)' if kind == 'ld' else 'STR(%s, %s, %s,') % (sn, var, fld)
+            elif mode == 'A':
+                new = ('LDA(%s, %s, %s, %s)' if kind == 'ld' else 'STA(%s, %s, %s, %s,') % (sn, var, fld, idx)
             else:
-                new = 'STR(%s, %s, %s,' % (sn, var, fld)
-                end = e + 1
+                new = ('LDR_IX(%s, %s, %s, %s)' if kind == 'ld' else 'STR_IX(%s, %s, %s, %s,') % (sn, var, idx, fld)
+            end = e + 1
+            stats['REWRITTEN ' + ('indexed field array' if mode == 'A' else 'indexed record array' if mode else 'constant offset')] += 1
             out.append((m.start(), end, new))
             pos = end
             stats['REWRITTEN'] += 1
@@ -233,6 +367,7 @@ def main():
     ap.add_argument('--limit', type=int, default=0, help='stop after the file that takes the total to N sites')
     ap.add_argument('--only', nargs='*')
     ap.add_argument('--touched')
+    ap.add_argument('--strict', nargs='*', default=[], help='files where a site with several constant terms is left alone (folding them can change the object code at -O2; gate-checked per file)')
     a = ap.parse_args()
     D = Data()
     al = aliases()
@@ -240,18 +375,22 @@ def main():
                               for d, _, fs in os.walk(GAME) for f in fs if f.endswith('.c')
                               and not os.path.relpath(os.path.join(d, f), GAME).startswith(('tests/', 'runtime/'))})
     stats = collections.Counter()
+    istats = collections.Counter()
     tot = 0
     touched = []
     for rel in files:
         if rel not in D.funcs_of_file:
             continue
-        n = process(rel, D, al, stats, a.apply)
+        n = process(rel, D, al, stats, a.apply, rel in a.strict, istats)
         if n:
             touched.append(rel)
             tot += n
         if a.limit and tot >= a.limit:
             break
     for k, v in stats.most_common():
+        print('%7d  %s' % (v, k))
+    print('-- indexed addresses (var + off + idx * S):')
+    for k, v in istats.most_common():
         print('%7d  %s' % (v, k))
     print('%d sites in %d files%s' % (tot, len(touched), '' if a.apply else ' (dry run)'))
     if a.touched:

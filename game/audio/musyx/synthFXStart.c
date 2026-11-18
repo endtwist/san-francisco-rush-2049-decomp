@@ -10,6 +10,7 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#include "records.h"
 
 u32 pp_synthFXStart(u16 identifier, u8 first, u8 second);
 
@@ -26,7 +27,7 @@ u32 pp_synthFXStart(u16 identifier, u8 first, u8 second)
                     first = pp_ld_u8(preset + 6 /*Preset.default_first*/);
                 if (second == 255)
                     second = pp_ld_u8(preset + 7 /*Preset.default_second*/);
-                result = synthStartSound(((u32)pp_ld_u16(preset + 2 /*Preset.high*/) << 16) | ((u32)pp_ld_u8(preset + 5 /*Preset.middle*/) << 8) | pp_ld_u8(preset + 4 /*Preset.low*/), (u8)(pp_ld_u8(preset + 8 /*Preset.flags*/) | 128), first, second, 255, 255, 0, 255, pp_ld_u8(preset + 9 /*Preset.parameter*/), 0);
+                result = synthStartSound(((u32)pp_ld_u16(preset + 2 /*Preset.high*/) << 16) | ((u32)pp_ld_u8(preset + 5 /*Preset.middle*/) << 8) | pp_ld_u8(preset + 4 /*Preset.low*/), (u8)(pp_ld_u8(preset + 8 /*Preset.flags*/) | 128), first, second, 255, 255, 0, 255, LDR(heap_80097798_6880, preset, parameter), 0);
             }
         return result;
     }

@@ -16,6 +16,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_profile_battle_stats_accumulate(void);
 
@@ -46,13 +47,13 @@ void pp_profile_battle_stats_accumulate(void)
                         for (other = 0; other < LD(g_num_humans); other++)
                             {
                                 if (other != player)
-                                    pp_st_u16(stats + 8 /*Stats12.others*/, (u16)(pp_ld_u16(stats + 8 /*Stats12.others*/) + pp_ld_s8(0x80149428u + (u32)player * 4u + (u32)other * 1u)));
+                                    STR(ghost_48956, stats, others, (u16)(LDR(ghost_48956, stats, others) + pp_ld_s8(0x80149428u + (u32)player * 4u + (u32)other * 1u)));
                                 value = pp_ld_s8(0x80149428u + (u32)other * 4u + (u32)player * 1u);
-                                pp_st_u16(stats + 10 /*Stats12.absolute*/, (u16)(pp_ld_u16(stats + 10 /*Stats12.absolute*/) + (value >= 0 ? value : -value)));
+                                STR(ghost_48956, stats, absolute, (u16)(LDR(ghost_48956, stats, absolute) + (value >= 0 ? value : -value)));
                             }
-                        pp_st_u16(stats + 4 /*Stats12.count*/, (u16)(pp_ld_u16(stats + 4 /*Stats12.count*/) + 1));
+                        STR(ghost_48956, stats, count, (u16)(LDR(ghost_48956, stats, count) + 1));
                         if (player == pp_ld_s8(0x80143F54u) || pp_ld_s8(0x8012E67Cu + (u32)player * 1u) == pp_ld_s8(0x8012E67Cu + (u32)pp_ld_s8(0x80143F54u) * 1u) || pp_ld_s8(0x80150B68u + (u32)player * 1u) == 1)
-                            pp_st_u16(stats + 6 /*Stats12.wins*/, (u16)(pp_ld_u16(stats + 6 /*Stats12.wins*/) + 1));
+                            STR(ghost_48956, stats, wins, (u16)(LDR(ghost_48956, stats, wins) + 1));
                     }
                 refresh = (u8)LD(g_track_index);
                 profile_stats_commit(pp_ld_u32(record + 72 /*Player.handle*/), refresh);

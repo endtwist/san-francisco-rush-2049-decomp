@@ -134,7 +134,7 @@
 "sites_executed": 50,
 "sites_total": 50,
 "src": "game/hud/ZOID_AddBlit.c",
-"src_sha": "bf17fd8bf4b62e76dc99d884510eb8696851cca142ac7c0177310c00811f78bc"
+"src_sha": "46bef036598e9efdc96d97d114bf945b4c4634f09215ee6918aa91df174c0476"
 },
 "attract_demo_race": {
 "code_lines": 49,
@@ -260,7 +260,7 @@
 "sites_executed": 262,
 "sites_total": 266,
 "src": "game/objects/car_explosion_spawn.c",
-"src_sha": "6244a9957861a2935dcce00858e30e8da97c69c725da061cd87cb0e537016c94"
+"src_sha": "0bb9df524c9673a3c61621b0d9e35eec80f9d7d428e804e125b16186296a4893"
 },
 "car_shadow_quad_update": {
 "code_lines": 111,
@@ -495,7 +495,7 @@
 "sites_executed": 12,
 "sites_total": 12,
 "src": "game/audio/music_start.c",
-"src_sha": "ad3a82b4d93e8bade9fdf85a9e1de00a6453c9020201736bfaeda28cee12d03d"
+"src_sha": "bdafb5604684e4ddaf85d2413cd2a257d30ae41ed3ec96e34819386d417ac8b9"
 },
 "music_start_selected": {
 "code_lines": 33,
@@ -809,7 +809,7 @@
 "sites_executed": 1672,
 "sites_total": 1788,
 "src": "game/render/render_view.c",
-"src_sha": "54fd732d2dd90dba8324d788e58ed85a9ba48676e8594df87f3d037114cecbc4"
+"src_sha": "da2bc61b57b110cef6cf7c25583d18c01885a4083e44b2ea48fb6a81edda1cd1"
 },
 "res_load": {
 "code_lines": 62,
@@ -851,7 +851,7 @@
 "sites_executed": 204,
 "sites_total": 204,
 "src": "game/memory/res_slot_fixup.c",
-"src_sha": "d12915faecc41eebb91fe1178aef1f436609944050de794289fbc3ab03395ab0"
+"src_sha": "bded65f710aa0057d2dfb96c7d260af8d67ae1d598c60c672cb15ba6950f6c4d"
 },
 "results_menu_input": {
 "code_lines": 130,
@@ -977,7 +977,7 @@
 "sites_executed": 84,
 "sites_total": 84,
 "src": "game/audio/snd_listener_add.c",
-"src_sha": "13f41729e5cc87d08d51f73db390d464e269a0f1c9e34346ea2c7327db50b329"
+"src_sha": "2be582c836419b9fcc9855fc500ac4afae6f23fa44af4f8c223ceba2701d9fc6"
 },
 "snd_listeners_init": {
 "code_lines": 16,
@@ -1040,7 +1040,7 @@
 "sites_executed": 63,
 "sites_total": 65,
 "src": "game/audio/sound_frame_update.c",
-"src_sha": "491edf7d86d01713fbda77f7fd9726fa94bfd9de9802406b7f51c9b2e1237096"
+"src_sha": "edc167b67f0c42ea135b2a47a44541d6360e9206249aa8248eecfd893b90c536"
 },
 "syminit": {
 "code_lines": 16,
@@ -1136,7 +1136,7 @@
 "sites_executed": 643,
 "sites_total": 673,
 "src": "game/cars/update_game_data.c",
-"src_sha": "69ec5715691c1a4c86ecf705a0ff5f6d7e7e865e698568f1f7ab92258000eb61"
+"src_sha": "50ad5e464b11bdcc6b3ae18e14ba8bdcb6ba04580c3c1b43fe3a9ac95468bb3c"
 },
 "video_options_exit": {
 "code_lines": 35,

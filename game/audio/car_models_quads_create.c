@@ -17,6 +17,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_car_models_quads_create(void);
 
@@ -77,21 +78,21 @@ void pp_car_models_quads_create(void)
                     {
                         if (i == j)
                             continue;
-                        pp_st_u32(peer + 20 /*Record24.callback*/, 0x8008C884u);
-                        pp_st_s16(peer + 8 /*Record24.owner*/, i);
-                        pp_st_s16(peer + 4 /*Record24.target*/, (s16)j);
+                        STR(CarData_536, peer, callback, 0x8008C884u);
+                        STR(CarData_536, peer, owner, i);
+                        STR(CarData_536, peer, target, (s16)j);
                         if (LD(g_game_mode) == 6)
                             created = prim_alloc(4, 0x8011AD90u, pp_ld_u16(0x80161368u + 14 /*Resource16.peer*/), _fp + 0, (u16)((1 << j) | 12800), 1);
                         else
                             created = prim_alloc(4, 0x8011AD90u, pp_ld_u16(0x80161368u + 14 /*Resource16.peer*/), _fp + 0, (u16)((1 << j) | 4608), 1);
-                        pp_st_u16(created + 6 /*Record88.state*/, 1);
-                        pp_st_s16(peer + 6 /*Record24.handle*/, (s16)((s32)(created - 0x8015B268u) / 88));
+                        STR(hud_options_116, created, state, 1);
+                        STR(CarData_536, peer, handle, (s16)((s32)(created - 0x8015B268u) / 88));
                         ({ u32 _o = peer; peer += 24u; _o; });
                     }
                 while (peer < 0x80152818u + (u32)owner * 952u + 536 /*Model952.peers*/ + 2 * 24u)
                     {
-                        pp_st_u32(peer + 20 /*Record24.callback*/, 0);
-                        pp_st_s16(peer + 6 /*Record24.handle*/, -1);
+                        STR(CarData_536, peer, callback, 0);
+                        STR(CarData_536, peer, handle, -1);
                         ({ u32 _o = peer; peer += 24u; _o; });
                     }
             }

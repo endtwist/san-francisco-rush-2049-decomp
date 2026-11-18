@@ -18,6 +18,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_anim_state_update(u32 v, s16 op);
 
@@ -46,13 +47,13 @@ void pp_anim_state_update(u32 v, s16 op)
         s32 appearance;
         if (op == 0)
             {
-                scene_node_hide(pp_ld_s16(v + 6 /*Visual.object*/), 1, 15);
-                pp_st_u32(v + 20 /*Visual.callback*/, 0);
-                pp_st_s16(v + 6 /*Visual.object*/, -1);
+                scene_node_hide(LDR(CarData_x, v, object), 1, 15);
+                STR(CarData_x, v, function, 0);
+                STR(CarData_x, v, object, -1);
                 return;
             }
-        slot = pp_ld_s16(v + 8 /*Visual.slot*/);
-        tire = pp_ld_s16(v + 4 /*Visual.tire*/);
+        slot = LDR(CarData_x, v, slot_8);
+        tire = LDR(CarData_x, v, tire);
         m = 0x8014A250u + (u32)slot * 2056u;
         car = 0x80152818u + (u32)slot * 952u;
         spring = pp_ld_f32(m + 1484 /*Model2056.suspension*/ + (u32)tire * 4u);
@@ -101,12 +102,12 @@ void pp_anim_state_update(u32 v, s16 op)
                 ST(views, controller, spring_save, LD(views, controller, spring_save) * 0.75f + spring2);
             }
         vel = pp_ld_f32(m + 1080 /*Model2056.tires*/ + (u32)tire * 92u + 64 /*Tire92.angular_velocity*/);
-        lastpos = pp_ld_f32(v + 12 /*Visual.angle*/);
+        lastpos = LDR(CarData_x, v, angle);
         if (vel > 64.0f)
             lastpos = lastpos + pp_ld_f32(0x80123948u);
         else
             lastpos = lastpos + vel * (pp_ld_f32(0x801543CCu) - pp_ld_f32(v + 16 /*Visual.time*/));
-        pp_st_f32(v + 12 /*Visual.angle*/, lastpos);
+        STR(CarData_x, v, angle, lastpos);
         pp_st_f32(v + 16 /*Visual.time*/, pp_ld_f32(0x801543CCu));
         pp_st_f32(_fp + 48 + 0 * 4u, -lastpos);
         pp_st_f32(_fp + 48 + 1 * 4u, tire < 2 ? -pp_ld_f32(m + 944 /*Model2056.steering*/) : (f32)0);
@@ -127,7 +128,7 @@ void pp_anim_state_update(u32 v, s16 op)
                         if (!pp_ld_s8(0x80156994u) && pp_ld_s8(0x8015978Cu) >= 0 && pp_ld_s8(0x8015978Cu) < 6)
                             index = 16;
                     }
-                scene_node_tex_set(pp_ld_s16(v + 6 /*Visual.object*/), pp_ld_s32(0x80143F68u + (u32)index * 4u), -1);
+                scene_node_tex_set(LDR(CarData_x, v, object), pp_ld_s32(0x80143F68u + (u32)index * 4u), -1);
             }
         euler_to_matrix(_fp + 12, _fp + 48);
         if (tire >= 2)
@@ -136,11 +137,11 @@ void pp_anim_state_update(u32 v, s16 op)
             scale = pp_ld_f32(0x801112DCu + (u32)row * 52u + pp_ld_u8(m + 8 /*Model2056.car_type*/) * 4u);
         if (scale != 1.0f)
             mat3_scale(_fp + 12, _fp + 12, scale);
-        scene_node_pose_set(pp_ld_s16(v + 6 /*Visual.object*/), _fp + 0, _fp + 12);
+        scene_node_pose_set(LDR(CarData_x, v, object), _fp + 0, _fp + 12);
         if (lucent)
-            ({ u32 _t1 = 0x8012E700u + (u32)pp_ld_s16(v + 6 /*Visual.object*/) * 68u + 0 /*Object68.flags*/; pp_st_u32(_t1, pp_ld_u32(_t1) ^ 2147483648u); });
+            ({ u32 _t1 = 0x8012E700u + (u32)LDR(CarData_x, v, object) * 68u + 0 /*Object68.flags*/; pp_st_u32(_t1, pp_ld_u32(_t1) ^ 2147483648u); });
         else
-            ({ u32 _t2 = 0x8012E700u + (u32)pp_ld_s16(v + 6 /*Visual.object*/) * 68u + 0 /*Object68.flags*/; pp_st_u32(_t2, pp_ld_u32(_t2) & 2147483647u); });
+            ({ u32 _t2 = 0x8012E700u + (u32)LDR(CarData_x, v, object) * 68u + 0 /*Object68.flags*/; pp_st_u32(_t2, pp_ld_u32(_t2) & 2147483647u); });
     }
 }
 

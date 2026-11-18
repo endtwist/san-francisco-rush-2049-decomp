@@ -21,6 +21,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_res_slot_fixup(s32 slot, s32 first);
 
@@ -87,7 +88,7 @@ void pp_res_slot_fixup(s32 slot, s32 first)
                     }
                 objs = 0x801161F4u + (u32)slot * 8u;
                 pp_st_u32(r + 16 /*ResSlot.w10*/, pp_ld_u32(pp_ld_u32(r + 12 /*ResSlot.p0C*/)));
-                pp_st_u32(objs + 0 /*Tab.ptr*/, (u32)lookup_with_output(_fp + 0 + 20 /*ParseCtx.ctx*/, 1329743940, objs + 4 /*Tab.count*/));
+                STR(results_menu_x, objs, ptr, (u32)lookup_with_output(_fp + 0 + 20 /*ParseCtx.ctx*/, 1329743940, objs + 4 /*Tab.count*/));
                 texs = 0x80151AE8u + (u32)slot * 8u;
                 pp_st_u32(texs + 0 /*Tab.ptr*/, (u32)lookup_with_output(_fp + 0 + 20 /*ParseCtx.ctx*/, 1415071812, texs + 4 /*Tab.count*/));
                 pals = 0x80138670u + (u32)slot * 8u;
@@ -101,21 +102,21 @@ void pp_res_slot_fixup(s32 slot, s32 first)
                 dl_image_addrs_rebase(tx, tx + pp_ld_s32(_fp + 0 + 8 /*ParseCtx.size*/), img);
                 for (i = 0; i < pp_ld_s32(texs + 4 /*Tab.count*/); i++)
                     {
-                        ({ u32 _t1 = pp_ld_u32(texs + 0 /*Tab.ptr*/) + (u32)i * 36u + 24 /*TexRec.w18*/; pp_st_u32(_t1, pp_ld_u32(_t1) + (u32)img * 1u); });
+                        ({ u32 _t1 = pp_ld_u32(texs + 0 /*Tab.ptr*/) + (u32)i * 36u + 24 /*TexRec.w18*/; STR(heap_80097798_285280, _t1, w0, LDR(heap_80097798_285280, _t1, w0) + (u32)img * 1u); });
                     }
                 for (i = 0; i < pp_ld_s32(pals + 4 /*Tab.count*/); i++)
                     {
-                        ({ u32 _t2 = pp_ld_u32(pals + 0 /*Tab.ptr*/) + (u32)i * 24u + 20 /*PalRec.w14*/; pp_st_u32(_t2, pp_ld_u32(_t2) + (u32)img * 1u); });
+                        ({ u32 _t2 = pp_ld_u32(pals + 0 /*Tab.ptr*/) + (u32)i * 24u + 20 /*PalRec.w14*/; STR(heap_80097798_285280, _t2, w0, LDR(heap_80097798_285280, _t2, w0) + (u32)img * 1u); });
                     }
                 if (first != 0)
                     {
-                        for (i = 0; i < pp_ld_s32(objs + 4 /*Tab.count*/); i++)
+                        for (i = 0; i < LDR(results_menu_x, objs, count); i++)
                             {
                                 for (j = 0; j < pp_ld_s16(LD(model_tabs, slot, ptr) + (u32)i * 88u + 22 /*ObjRec.nsub*/); j++)
                                     {
-                                        ({ u32 _t3 = pp_ld_u32(objs + 0 /*Tab.ptr*/) + (u32)i * 88u + 32 /*ObjRec.sub*/ + (u32)j * 16u + 0 /*SubRec.a*/; pp_st_u32(_t3, pp_ld_u32(_t3) + (first != 0 ? src : base) * 1u); });
-                                        ({ u32 _t4 = pp_ld_u32(objs + 0 /*Tab.ptr*/) + (u32)i * 88u + 32 /*ObjRec.sub*/ + (u32)j * 16u + 4 /*SubRec.b*/; pp_st_u32(_t4, pp_ld_u32(_t4) + (first != 0 ? src : base) * 1u); });
-                                        dl_relocate(pp_ld_u32(pp_ld_u32(objs + 0 /*Tab.ptr*/) + (u32)i * 88u + 32 /*ObjRec.sub*/ + (u32)j * 16u + 0 /*SubRec.a*/), (s32)(first != 0 ? src : base), -1, LD(mirror_b) != 0, flags);
+                                        ({ u32 _t3 = LDR(results_menu_x, objs, ptr) + (u32)i * 88u + 32 /*ObjRec.sub*/ + (u32)j * 16u + 0 /*SubRec.a*/; STR(heap_80097798_285280, _t3, w0, LDR(heap_80097798_285280, _t3, w0) + (first != 0 ? src : base) * 1u); });
+                                        ({ u32 _t4 = LDR(results_menu_x, objs, ptr) + (u32)i * 88u + 32 /*ObjRec.sub*/ + (u32)j * 16u + 4 /*SubRec.b*/; STR(heap_80097798_285280, _t4, w0, LDR(heap_80097798_285280, _t4, w0) + (first != 0 ? src : base) * 1u); });
+                                        dl_relocate(pp_ld_u32(LDR(results_menu_x, objs, ptr) + (u32)i * 88u + 32 /*ObjRec.sub*/ + (u32)j * 16u + 0 /*SubRec.a*/), (s32)(first != 0 ? src : base), -1, LD(mirror_b) != 0, flags);
                                     }
                             }
                     }

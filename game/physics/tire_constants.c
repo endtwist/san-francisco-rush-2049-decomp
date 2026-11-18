@@ -10,6 +10,7 @@
  * ROM: 0x800D08E4 (260 bytes)
  */
 #include "pp_rt.h"
+#include "records.h"
 
 void pp_tire_constants(u32 m, u32 tdes, f32 otw);
 
@@ -17,7 +18,7 @@ void pp_tire_constants(u32 m, u32 tdes, f32 otw);
 void pp_tire_constants(u32 m, u32 tdes, f32 otw)
 {
     {
-        pp_st_f32(tdes + 24 /*Tire.Zforce*/, ((pp_ld_f32(m + 1468 /*Model.load*/) * otw) / pp_ld_f32(m + 1480 /*Model.wheelbase*/)) * 0.5f);
+        pp_st_f32(tdes + 24 /*Tire.Zforce*/, ((LDR(Car, m, mass) * otw) / LDR(Car, m, wheelbase)) * 0.5f);
         pp_st_f32(tdes + 28 /*Tire.Afmax*/, (((f32)3 * pp_ld_f32(tdes + 16 /*Tire.Cfmax*/)) * pp_ld_f32(tdes + 24 /*Tire.Zforce*/)) / pp_ld_f32(tdes + 12 /*Tire.Cstiff*/));
         pp_st_f32(tdes + 32 /*Tire.k1*/, pp_ld_f32(tdes + 12 /*Tire.Cstiff*/) / pp_ld_f32(tdes + 24 /*Tire.Zforce*/));
         pp_st_f32(tdes + 36 /*Tire.k2*/, (pp_ld_f32(tdes + 32 /*Tire.k1*/) * pp_ld_f32(tdes + 32 /*Tire.k1*/)) / ((f32)3 * pp_ld_f32(tdes + 16 /*Tire.Cfmax*/)));

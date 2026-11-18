@@ -15,6 +15,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_car_explosion_spawn(s16 car);
 
@@ -72,16 +73,16 @@ void pp_car_explosion_spawn(s16 car)
                         pp_st_f32(extra + 40 /*ExtraParticle.pos*/ + 0 * 4u, pp_ld_f32(vehicle + 8 /*Car952.pos*/ + 0 * 4u));
                         pp_st_f32(extra + 40 /*ExtraParticle.pos*/ + 1 * 4u, pp_ld_f32(vehicle + 8 /*Car952.pos*/ + 1 * 4u));
                         pp_st_f32(extra + 40 /*ExtraParticle.pos*/ + 2 * 4u, pp_ld_f32(vehicle + 8 /*Car952.pos*/ + 2 * 4u));
-                        if (pp_ld_s32(extra + 0 /*ExtraParticle.handle*/) != -1)
-                            scene_node_free((s16)pp_ld_s32(extra + 0 /*ExtraParticle.handle*/), 0, 0);
-                        pp_st_s32(extra + 0 /*ExtraParticle.handle*/, scene_node_create(pp_ld_u16(0x80142904u), extra + 4 /*ExtraParticle.matrix*/, -1, 335872));
-                        pp_st_u8(extra + 52 /*ExtraParticle.alpha*/, 95);
-                        pp_st_u8(extra + 53 /*ExtraParticle.flag*/, 0);
-                        ST(models, pp_ld_s32(extra + 0 /*ExtraParticle.handle*/), scaleA, LD(explosion_extra_scale));
-                        ST(models, pp_ld_s32(extra + 0 /*ExtraParticle.handle*/), scaleB, pp_ld_f32(0x801239BCu));
+                        if (LDR(track_8204, extra, handle) != -1)
+                            scene_node_free((s16)LDR(track_8204, extra, handle), 0, 0);
+                        STR(track_8204, extra, handle, scene_node_create(pp_ld_u16(0x80142904u), extra + 4 /*ExtraParticle.matrix*/, -1, 335872));
+                        STR(track_8204, extra, alpha, 95);
+                        STR(track_8204, extra, flag, 0);
+                        ST(models, LDR(track_8204, extra, handle), scaleA, LD(explosion_extra_scale));
+                        ST(models, LDR(track_8204, extra, handle), scaleB, pp_ld_f32(0x801239BCu));
                         pp_st_u8(_fp + 0 + 0 /*Color.c*/ + 0 /*.r*/, pp_st_u8(_fp + 0 + 0 /*Color.c*/ + 1 /*.g*/, pp_st_u8(_fp + 0 + 0 /*Color.c*/ + 2 /*.b*/, 255)));
                         pp_st_u8(_fp + 0 + 0 /*Color.c*/ + 3 /*.a*/, 95);
-                        pp_copy(0x8012E700u + (u32)pp_ld_s32(extra + 0 /*ExtraParticle.handle*/) * 68u + 60 /*Object68.color*/, _fp + 0, 4u);
+                        pp_copy(0x8012E700u + (u32)LDR(track_8204, extra, handle) * 68u + 60 /*Object68.color*/, _fp + 0, 4u);
                     }
                 ST(arr_80154660, car, life, pp_ld_f32(0x801239C0u));
                 ST(arr_80154660, car, timer, pp_ld_f32(0x801239C4u));

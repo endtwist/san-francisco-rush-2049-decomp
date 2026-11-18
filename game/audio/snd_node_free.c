@@ -19,6 +19,7 @@
  */
 #include "pp_rt.h"
 #include "state.h"
+#include "records.h"
 
 static void pp_list_insert_before(u32 list, u32 object, u32 before);
 static void pp_list_remove(u32 list, u32 object);
@@ -51,17 +52,17 @@ static void pp_list_insert_before(u32 list, u32 object, u32 before)
             {
                 if (pp_ld_u8(list + 1 /*List.doubly*/))
                     {
-                        if (pp_ld_u32(at + 4 /*Link.prev*/))
+                        if (LDR(heap_800992AC_5440, at, prev_node))
                             {
                                 if (pp_ld_u8(list + 0 /*List.indirect*/))
-                                    pp_st_u32(pp_ld_u32(pp_ld_u32(at + 4 /*Link.prev*/) + 0 /*Link.next*/) + 0 /*Link.next*/, object);
+                                    pp_st_u32(pp_ld_u32(LDR(heap_800992AC_5440, at, prev_node) + 0 /*Link.next*/) + 0 /*Link.next*/, object);
                                 else
-                                    pp_st_u32(pp_ld_u32(at + 4 /*Link.prev*/) + 0 /*Link.next*/, object);
+                                    pp_st_u32(LDR(heap_800992AC_5440, at, prev_node) + 0 /*Link.next*/, object);
                             }
                         else
                             pp_st_u32(list + 8 /*List.head*/, object);
-                        pp_st_u32(node + 4 /*Link.prev*/, pp_ld_u32(at + 4 /*Link.prev*/));
-                        pp_st_u32(at + 4 /*Link.prev*/, object);
+                        pp_st_u32(node + 4 /*Link.prev*/, LDR(heap_800992AC_5440, at, prev_node));
+                        STR(heap_800992AC_5440, at, prev_node, object);
                     }
                 else
                     if (before == pp_ld_u32(list + 8 /*List.head*/))
@@ -200,7 +201,7 @@ void pp_snd_node_free(u32 effect)
 {
     {
         u32 owner;
-        ({ u32 _t1 = effect + 12 * 1u; pp_st_u32(_t1, pp_ld_u32(_t1) & pp_ld_u32(0x80146104u)); });
+        ({ u32 _t1 = effect + 12 * 1u; STR(heap_800992AC_5440, _t1, next_node, LDR(heap_800992AC_5440, _t1, next_node) & pp_ld_u32(0x80146104u)); });
         pp_st_s32(effect + 16 * 1u, 0);
         if (pp_ld_s32(effect + 20 * 1u) == 1)
             {

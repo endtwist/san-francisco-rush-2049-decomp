@@ -9,6 +9,7 @@
  */
 #include "pp_rt.h"
 #include "state.h"
+#include "records.h"
 
 static u32 pp_vid_list_find(u32 key);
 s32 pp_vidGetInternalId(u32 key);
@@ -20,11 +21,11 @@ static u32 pp_vid_list_find(u32 key)
         node = LD(vid_list.head);
         while (node != 0)
             {
-                if (key == pp_ld_u32(node + 8 /*SequenceNode.key*/))
+                if (key == LDR(vid_list_x, node, key))
                     return node;
-                if (key < pp_ld_u32(node + 8 /*SequenceNode.key*/))
+                if (key < LDR(vid_list_x, node, key))
                     break;
-                node = pp_ld_u32(node + 0 /*SequenceNode.next*/);
+                node = LDR(vid_list_x, node, next);
             }
         return 0;
     }
@@ -38,7 +39,7 @@ s32 pp_vidGetInternalId(u32 key)
             {
                 node = pp_vid_list_find(key);
                 if (node != 0)
-                    return pp_ld_s32(node + 12 /*SequenceNode.value*/);
+                    return LDR(vid_list_x, node, value);
             }
         return -1;
     }

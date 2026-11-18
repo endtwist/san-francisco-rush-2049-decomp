@@ -83,7 +83,7 @@ u32 fe_td_venue_box(u32 e)
 u32 fe_td_arrow(u32 e)
 {
     PP_FRAME_ROM(fp, 0x38);
-    u32 v = pp_ld_u32(e + 0x2C);
+    u32 v = LDR(rec8_24, e, anim_id);
     u32 a1 = LD(shown_3B7714);
     /* the id nibbles, kept in the frame (sp + 0x36 / 34 / 32 / 30) and re-read from there by the ROM;
      * the frame is private, so the port keeps them in locals as well */

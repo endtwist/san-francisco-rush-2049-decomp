@@ -9,6 +9,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 s32 pp_AnimateTrackMap(u32 blt);
 
@@ -43,7 +44,7 @@ s32 pp_AnimateTrackMap(u32 blt)
             {
                 return 1;
             }
-        if (!(pp_ld_u32(blt + 44 /*Blit.AnimID*/) & 16))
+        if (!(LDR(rec13, blt, anim_id) & 16))
             {
                 return 1;
             }
@@ -51,12 +52,12 @@ s32 pp_AnimateTrackMap(u32 blt)
             {
                 RenameBlit(blt, 0x80120E40u, 0);
             }
-        pp_st_s32(0x801161C4u, pp_ld_s16(blt + 20 /*Blit.Width*/));
-        if (pp_ld_u32(blt + 44 /*Blit.AnimID*/) & 16)
+        pp_st_s32(0x801161C4u, LDR(rec13, blt, width));
+        if (LDR(rec13, blt, anim_id) & 16)
             {
-                pp_st_u32(blt + 44 /*Blit.AnimID*/, pp_ld_u32(blt + 44 /*Blit.AnimID*/) & 15);
-                pp_st_s16(blt + 14 /*Blit.X*/, (s16)(pp_ld_s32(0x801160A8u + (u32)(LD(g_nplayers) - 1) * 8u + 0 /*.x*/) - pp_div_s32(pp_ld_s32(0x801161C4u), 2)));
-                pp_st_s16(blt + 16 /*Blit.Y*/, (s16)(pp_ld_s32(0x801160A8u + (u32)(LD(g_nplayers) - 1) * 8u + 4 /*.y*/) - pp_div_s32(pp_ld_s32(0x801161C4u), 2)));
+                STR(rec13, blt, anim_id, LDR(rec13, blt, anim_id) & 15);
+                STR(rec13, blt, x, (s16)(pp_ld_s32(0x801160A8u + (u32)(LD(g_nplayers) - 1) * 8u + 0 /*.x*/) - pp_div_s32(pp_ld_s32(0x801161C4u), 2)));
+                STR(rec13, blt, y, (s16)(pp_ld_s32(0x801160A8u + (u32)(LD(g_nplayers) - 1) * 8u + 4 /*.y*/) - pp_div_s32(pp_ld_s32(0x801161C4u), 2)));
                 UpdateBlit(blt);
             }
         dx = LD(map_max) - LD(map_min);
@@ -79,7 +80,7 @@ s32 pp_AnimateTrackMap(u32 blt)
             {
                 for (px = 0; px < pp_div_s32(pp_ld_s32(0x801161C4u), 2); px++)
                     {
-                        pp_st_u8(pp_ld_u32(pp_ld_u32(blt + 8 /*Blit.info*/) + 24 /*TexDef.data*/) + (u32)(pp_div_s32(pz * pp_ld_s32(0x801161C4u), 2) + px) * 1u, 0);
+                        pp_st_u8(pp_ld_u32(LDR(rec13, blt, info) + 24 /*TexDef.data*/) + (u32)(pp_div_s32(pz * pp_ld_s32(0x801161C4u), 2) + px) * 1u, 0);
                     }
             }
         for (i = 0; i < LD(g_map_net); i++)
@@ -108,7 +109,7 @@ s32 pp_AnimateTrackMap(u32 blt)
                                 if (x >= 0 && x < pp_ld_s32(0x801161C4u) && y >= 0 && y < pp_ld_s32(0x801161C4u))
                                     {
                                         col = LD(mirror_b) == 0 ? pp_ld_s32(0x801161C4u) - x - 1 : x;
-                                        row = pp_ld_u32(pp_ld_u32(blt + 8 /*Blit.info*/) + 24 /*TexDef.data*/) + (u32)pp_div_s32((pp_ld_s32(0x801161C4u) - y - 1) * pp_ld_s32(0x801161C4u), 2) * 1u + (u32)pp_div_s32(col, 2) * 1u;
+                                        row = pp_ld_u32(LDR(rec13, blt, info) + 24 /*TexDef.data*/) + (u32)pp_div_s32((pp_ld_s32(0x801161C4u) - y - 1) * pp_ld_s32(0x801161C4u), 2) * 1u + (u32)pp_div_s32(col, 2) * 1u;
                                         if (x <= px - 2 || x >= px + 2 || y <= pz - 2 || y >= pz + 2)
                                             {
                                                 if (col & 1)

@@ -10,6 +10,7 @@
  */
 #include "pp_rt.h"
 #include "state.h"
+#include "records.h"
 
 void pp_hw_codebook_cache_age(void);
 
@@ -17,11 +18,11 @@ void pp_hw_codebook_cache_age(void)
 {
     {
         u32 node;
-        for (node = LD(g_active); node != 0; node = pp_ld_u32(node + 0 /*AudioNode.next*/))
+        for (node = LD(g_active); node != 0; node = LDR(heap_8010FC80_1920, node, next))
             {
-                if (pp_ld_u16(node + 16 /*AudioNode.countdown*/) != 0)
+                if (LDR(heap_8010FC80_1920, node, countdown) != 0)
                     {
-                        pp_st_u16(node + 16 /*AudioNode.countdown*/, (u16)(pp_ld_u16(node + 16 /*AudioNode.countdown*/) - 1));
+                        STR(heap_8010FC80_1920, node, countdown, (u16)(LDR(heap_8010FC80_1920, node, countdown) - 1));
                     }
             }
     }

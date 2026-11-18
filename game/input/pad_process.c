@@ -195,45 +195,45 @@ void pp_pad_process(void)
                 var_v1 = 0;
                 if ((s8)pp_ld_u8(var_a3 + 0 * 1u) == 0)
                     {
-                        pp_st_s8(var_a2 + 0 * 1u, 0);
-                        pp_st_s8(var_a2 + 1 * 1u, 0);
-                        pp_st_s8(var_a1 + 0 * 1u, 70);
-                        pp_st_s8(var_a1 + 1 * 1u, 70);
+                        STR(split_view_bounds_x, var_a2, range_x, 0);
+                        STR(split_view_bounds_x, var_a2, range_y, 0);
+                        STR(split_view_bounds_x, var_a1, range_x, 70);
+                        STR(split_view_bounds_x, var_a1, range_y, 70);
                     }
                 else
                     {
                         var_v1 = pp_ld_s32(var_a3 + 4 * 1u);
-                        pp_st_s8(var_a2 + 0 * 1u, pp_ld_s8(var_a3 + 8 * 1u));
-                        pp_st_s8(var_a2 + 1 * 1u, pp_ld_s8(var_a3 + 9 * 1u));
+                        STR(split_view_bounds_x, var_a2, range_x, pp_ld_s8(var_a3 + 8 * 1u));
+                        STR(split_view_bounds_x, var_a2, range_y, pp_ld_s8(var_a3 + 9 * 1u));
                         if (LD(stick_dpad, var_t0, enabled) != 0)
                             {
-                                if (pp_ld_s8(var_a2 + 0 * 1u) < -56)
+                                if (LDR(split_view_bounds_x, var_a2, range_x) < -56)
                                     {
                                         var_v1 = var_v1 | 4096;
                                     }
-                                if (pp_ld_s8(var_a2 + 0 * 1u) >= 57)
+                                if (LDR(split_view_bounds_x, var_a2, range_x) >= 57)
                                     {
                                         var_v1 = var_v1 | 8192;
                                     }
-                                if (pp_ld_s8(var_a2 + 1 * 1u) < -56)
+                                if (LDR(split_view_bounds_x, var_a2, range_y) < -56)
                                     {
                                         var_v1 = var_v1 | 2048;
                                     }
-                                if (pp_ld_s8(var_a2 + 1 * 1u) >= 57)
+                                if (LDR(split_view_bounds_x, var_a2, range_y) >= 57)
                                     {
                                         var_v1 = var_v1 | 1024;
                                     }
                             }
                         if (var_v1 & 262144)
                             {
-                                pp_st_s8(var_a1 + 0 * 1u, 70);
-                                pp_st_s8(var_a1 + 1 * 1u, 70);
+                                STR(split_view_bounds_x, var_a1, range_x, 70);
+                                STR(split_view_bounds_x, var_a1, range_y, 70);
                             }
-                        if ((LDR(split_view_bounds_x, var_a1, range_x) < pp_ld_s8(var_a2 + 0 * 1u) || pp_ld_s8(var_a2 + 0 * 1u) < -LDR(split_view_bounds_x, var_a1, range_x)) && LDR(split_view_bounds_x, var_a1, range_x) < 127)
+                        if ((LDR(split_view_bounds_x, var_a1, range_x) < LDR(split_view_bounds_x, var_a2, range_x) || LDR(split_view_bounds_x, var_a2, range_x) < -LDR(split_view_bounds_x, var_a1, range_x)) && LDR(split_view_bounds_x, var_a1, range_x) < 127)
                             {
                                 STR(split_view_bounds_x, var_a1, range_x, (s8)(LDR(split_view_bounds_x, var_a1, range_x) + 1));
                             }
-                        if ((LDR(split_view_bounds_x, var_a1, range_y) < pp_ld_s8(var_a2 + 1 * 1u) || pp_ld_s8(var_a2 + 1 * 1u) < -LDR(split_view_bounds_x, var_a1, range_y)) && LDR(split_view_bounds_x, var_a1, range_y) < 127)   /* b15g fix: y range byte +1 (ROM 0x800E72D8..0x800E731C) */
+                        if ((LDR(split_view_bounds_x, var_a1, range_y) < LDR(split_view_bounds_x, var_a2, range_y) || LDR(split_view_bounds_x, var_a2, range_y) < -LDR(split_view_bounds_x, var_a1, range_y)) && LDR(split_view_bounds_x, var_a1, range_y) < 127)   /* b15g fix: y range byte +1 (ROM 0x800E72D8..0x800E731C) */
                             {
                                 STR(split_view_bounds_x, var_a1, range_y, (s8)(LDR(split_view_bounds_x, var_a1, range_y) + 1));
                             }
@@ -243,8 +243,8 @@ void pp_pad_process(void)
                 pp_st_s32(var_t2, pp_ld_s32(var_t2) | temp_v0);
                 pp_st_s32(var_t1, var_v1);
                 pp_st_s32(var_t5, temp_v0);
-                STR(scenery_off_6, var_t3, stick_x, pp_pad_stick_scale(1.0f, (f32)pp_ld_s8(var_a1 + 0 * 1u), pp_ld_s8(var_a2 + 0 * 1u)));
-                temp_f0 = pp_pad_stick_scale(1.0f, (f32)pp_ld_s8(var_a1 + 1 * 1u), pp_ld_s8(var_a2 + 1 * 1u));
+                STR(scenery_off_6, var_t3, stick_x, pp_pad_stick_scale(1.0f, (f32)LDR(split_view_bounds_x, var_a1, range_x), LDR(split_view_bounds_x, var_a2, range_x)));
+                temp_f0 = pp_pad_stick_scale(1.0f, (f32)LDR(split_view_bounds_x, var_a1, range_y), LDR(split_view_bounds_x, var_a2, range_y));
                 var_t0 = var_t0 + 1;
                 var_a3 += 16 * 1u;
                 var_a2 = var_a2 + 2 * 1u;

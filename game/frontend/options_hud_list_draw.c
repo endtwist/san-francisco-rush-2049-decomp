@@ -8,6 +8,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_options_hud_list_draw(void);
 
@@ -39,11 +40,11 @@ void pp_options_hud_list_draw(void)
         for (index = 0; index < 14; index++)
             {
                 row = 0x8011650Cu + (u32)index * 64u;
-                if ((pp_ld_f32(row + 8 /*OptionRow.angle*/) > 0.6981317f && pp_ld_f32(row + 8 /*OptionRow.angle*/) < 2.443461f) || pp_ld_u8(row + 60 /*OptionRow.alpha*/) == 0)
+                if ((LDR(results_menu_x, row, angle) > 0.6981317f && LDR(results_menu_x, row, angle) < 2.443461f) || LDR(results_menu_x, row, alpha) == 0)
                     {
                         continue;
                     }
-                screen_fade_set((f32)pp_ld_u8(row + 60 /*OptionRow.alpha*/));
+                screen_fade_set((f32)LDR(results_menu_x, row, alpha));
                 text_depth_set(32384.0f);
                 title_pos_calc(0, row + 48 /*OptionRow.position*/, 0x80150B70u, 0, _fp + 0);
                 x = pp_ld_s16(_fp + 0 + 0 * 2u) + 50;

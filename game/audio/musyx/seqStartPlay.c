@@ -18,6 +18,7 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#include "records.h"
 
 u32 pp_seqStartPlay(u32 bank_a, u32 bank_b, u32 program, u32 data, u32 options);
 
@@ -101,7 +102,7 @@ u32 pp_seqStartPlay(u32 bank_a, u32 bank_b, u32 program, u32 data, u32 options)
                         pp_st_u8(0x8004F2B8u + (u32)i * 1u, 127);
                         pp_st_u32(context + 296 /*SequenceContext.streams*/ + (u32)i * 16u + 8 /*SequenceStream.time*/, pp_st_u32(context + 296 /*SequenceContext.streams*/ + (u32)i * 16u + 12 /*SequenceStream.offset*/, 0));
                         pp_st_u32(context + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 12 /*SequenceTrack.events*/, pp_st_u32(context + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 16 /*SequenceTrack.pitch*/, pp_st_u32(context + 1384 /*SequenceContext.tracks*/ + (u32)i * 40u + 20 /*SequenceTrack.modulation*/, 0)));
-                        offset = pp_ld_u32(offsets + (u32)i * 4u);
+                        offset = LDA(heap_80097798_45696, offsets, track_offsets, i);
                         if (offset)
                             pp_st_u32(context + 296 /*SequenceContext.streams*/ + (u32)i * 16u + 0 /*SequenceStream.current*/, pp_st_u32(context + 296 /*SequenceContext.streams*/ + (u32)i * 16u + 4 /*SequenceStream.start*/, data + offset * 1u));
                         else

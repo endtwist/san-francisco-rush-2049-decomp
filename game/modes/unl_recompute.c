@@ -14,6 +14,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_unl_recompute(void);
 
@@ -162,7 +163,7 @@ void pp_unl_recompute(void)
                             }
                         for (k = 0; k < 12; k++)
                             {
-                                sum = sum + pp_ld_s32(pp_ld_u32(data + 0 /*.base*/) + 140 /*.tracks*/ + (u32)k * 96u + 88 /*.unk58*/);
+                                sum = sum + pp_ld_s32(LDR(ghost_44024, data, base) + 140 /*.tracks*/ + (u32)k * 96u + 88 /*.unk58*/);
                             }
                         sum = pp_div_s32(sum, 10);
                         pp_st_s8(0x80150EB8u + (u32)i * 8u + 0 * 1u, 1);
@@ -229,8 +230,8 @@ void pp_unl_recompute(void)
                             {
                                 continue;
                             }
-                        cup2 = pp_ld_u32(data + 0 /*.base*/) + 1292 /*.cups*/;
-                        stunt = pp_ld_u32(data + 0 /*.base*/) + 1548 /*.stunts*/;
+                        cup2 = LDR(ghost_44024, data, base) + 1292 /*.cups*/;
+                        stunt = LDR(ghost_44024, data, base) + 1548 /*.stunts*/;
                         for (k = 0; k < 4; k++)
                             {
                                 total = total + pp_ld_s32(cup2 + (u32)k * 64u + 12 /*.unk0C*/);
@@ -275,7 +276,7 @@ void pp_unl_recompute(void)
                                     {
                                         continue;
                                     }
-                                base = pp_ld_u32(data4 + 0 /*.base*/);
+                                base = LDR(ghost_44024, data4, base);
                                 for (j = 0; j < 4; j++)
                                     {
                                         pp_st_s8(0x80150E88u + (u32)i * 4u + (u32)j * 1u, 0);

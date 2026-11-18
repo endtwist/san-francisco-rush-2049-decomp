@@ -8,6 +8,7 @@
  * ROM: 0x800CDE88 (80 bytes)
  */
 #include "pp_rt.h"
+#include "records.h"
 
 u8 pp_profile_car_get(u32 a0);
 
@@ -15,7 +16,7 @@ u8 pp_profile_car_get(u32 a0)
 {
     {
         u32 v = pp_ld_u32(pp_ld_u32(pp_ld_u32(a0 + 0 /*.mid*/) + 44 /*.inner*/));
-        switch ((s32)pp_ld_u8(v + 71 /*.mode*/))
+        switch ((s32)LDR(ghost_47408, v, mode))
             {
                 case 6:
                     return pp_ld_u8(v + 97 /*.b97*/);

@@ -13,6 +13,7 @@
  */
 #include "pp_rt.h"
 #include "state.h"
+#include "records.h"
 
 static u32 pp_vid_next_id(void);
 u32 pp_vidMakeNew(u32 state);
@@ -39,11 +40,11 @@ u32 pp_vidMakeNew(u32 state)
         u32 key;
         key = pp_vid_next_id();
         previous = 0;
-        for (current = LD(vid_list.head); current != 0; current = pp_ld_u32(current + 0 /*SequenceNode.next*/))
+        for (current = LD(vid_list.head); current != 0; current = LDR(vid_list_x, current, next))
             {
-                if (key < pp_ld_u32(current + 8 /*SequenceNode.key*/))
+                if (key < LDR(vid_list_x, current, key))
                     break;
-                if (key == pp_ld_u32(current + 8 /*SequenceNode.key*/))
+                if (key == LDR(vid_list_x, current, key))
                     key = pp_vid_next_id();
                 previous = current;
             }
@@ -55,13 +56,13 @@ u32 pp_vidMakeNew(u32 state)
         if (previous == 0)
             ST(vid_list.head, node);
         else
-            pp_st_u32(previous + 0 /*SequenceNode.next*/, node);
-        pp_st_u32(node + 4 /*SequenceNode.previous*/, previous);
-        pp_st_u32(node + 0 /*SequenceNode.next*/, current);
+            STR(vid_list_x, previous, next, node);
+        STR(vid_list_x, node, previous, previous);
+        STR(vid_list_x, node, next, current);
         if (current != 0)
-            pp_st_u32(current + 4 /*SequenceNode.previous*/, node);
-        pp_st_u32(node + 8 /*SequenceNode.key*/, key);
-        pp_st_s32(node + 12 /*SequenceNode.value*/, (s32)pp_ld_u32(state + 96 /*VoiceState.identifier60*/));
+            STR(vid_list_x, current, previous, node);
+        STR(vid_list_x, node, key, key);
+        STR(vid_list_x, node, value, (s32)pp_ld_u32(state + 96 /*VoiceState.identifier60*/));
         pp_st_u32(state + 24 /*VoiceState.entry18*/, node);
         return key;
     }

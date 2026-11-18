@@ -500,13 +500,13 @@ void ghost_race_setup_port(void)
                         pp_st_u32(s2 + 0x54, t7);
                         pp_st_u32(0x80140800u, s2);
                     } else {
-                        u32 s0 = pp_ld_u32(s2 + 0x4C);
+                        u32 s0 = LDR(hud_7544, s2, pos_buf);
                         rom_osRecvMesg(0x80152770u, 0, 1);
                         /* heap free (buffer, tag): C args map to ROM a1, a2 (game/tests/oracle/test/ipa_maps.txt);
                          * passing (0, s0) freed address 0 in production (a ghost race fault at 0x1C) */
                         heap_free(s0, 0);
                         rom_osSendMesg(0x80152770u, 0, 0);
-                        pp_st_u32(s2 + 0x4C, 0);
+                        STR(hud_7544, s2, pos_buf, 0);
                     }
                     a1 = LD(g_num_humans);
                 } else if (v1 > 0) {

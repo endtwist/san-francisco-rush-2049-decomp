@@ -12,6 +12,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_effect_node_free(u32 node, s32 unlink);
 
@@ -37,8 +38,8 @@ void pp_effect_node_free(u32 node, s32 unlink)
                             {
                                 previous = current;
                             }
-                        if (previous && pp_ld_u32(previous + 0 /*Node.next*/) == node)
-                            pp_st_u32(previous + 0 /*Node.next*/, pp_ld_u32(node + 0 /*Node.next*/));
+                        if (previous && LDR(ghost_42192, previous, next) == node)
+                            STR(ghost_42192, previous, next, pp_ld_u32(node + 0 /*Node.next*/));
                     }
             }
         pp_st_u32(node + 0 /*Node.next*/, LD(effect_nodes.free_list));

@@ -16,6 +16,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_frame_task_submit(void);
 
@@ -60,9 +61,9 @@ void pp_frame_task_submit(void)
         pp_st_u32(record + 16 /*TaskRecord128.list*/ + 0 /*OSTask.t*/ + 60 /*Task.yield_data_size*/, 3072);
         pp_st_u32(record + 0 /*TaskRecord128.next*/, 0);
         pp_st_u32(record + 8 /*TaskRecord128.flags*/, 99);
-        pp_st_u32(record + 80 /*TaskRecord128.msgq*/, 0x8002ECF8u);
-        pp_st_u32(record + 84 /*TaskRecord128.message*/, record + 92 /*TaskRecord128.event*/);
-        pp_st_u32(record + 12 /*TaskRecord128.framebuffer*/, pp_ld_u32(record + 124 /*TaskRecord128.next_framebuffer*/));
+        STR(StuntTrick_56, record, msgq, 0x8002ECF8u);
+        STR(StuntTrick_56, record, message, record + 92 /*TaskRecord128.event*/);
+        pp_st_u32(record + 12 /*TaskRecord128.framebuffer*/, LDR(StuntTrick_56, record, colorbuffer));
         osStopThread(0x8002E998u);
         ST(taskcount, (s16)(LD(taskcount) + 1));
         osStartThread(0x8002E998u);

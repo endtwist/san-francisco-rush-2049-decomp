@@ -23,6 +23,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_render_view(s32 view, u32 eye);
 
@@ -218,7 +219,7 @@ void pp_render_view(s32 view, u32 eye)
                     {
                         continue;
                     }
-                if (pp_ld_s16(poly + 0 /*.count*/) == 0)
+                if (LDR(hud_options_x, poly, count) == 0)
                     {
                         continue;
                     }
@@ -238,16 +239,16 @@ void pp_render_view(s32 view, u32 eye)
                                     pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 1 << 2);
                                 }
                                 ;
-                                if (depth != pp_ld_s16(poly + 6 /*.z*/))
+                                if (depth != LDR(hud_options_x, poly, z))
                                     {
                                         {
                                             u32 _g = ({ u32 _t19 = 0x801497C8u; u32 _o = pp_ld_u32(_t19); u32 _n = _o + 8; pp_st_u32(_t19, _n); _o; });
                                             pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, (238 & (u32)((1 << 8) - 1)) << 24);
-                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, (((u32)pp_ld_s16(poly + 6 /*.z*/) & ((1 << 16) - 1)) << 16) | ((0 & (u32)((1 << 16) - 1)) << 0));
+                                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, (((u32)LDR(hud_options_x, poly, z) & ((1 << 16) - 1)) << 16) | ((0 & (u32)((1 << 16) - 1)) << 0));
                                         }
                                         ;
                                     }
-                                depth = pp_ld_s16(poly + 6 /*.z*/);
+                                depth = LDR(hud_options_x, poly, z);
                             }
                     }
                 else
@@ -299,7 +300,7 @@ void pp_render_view(s32 view, u32 eye)
                         ;
                         continue;
                     }
-                for (j = 0; j < pp_ld_s16(poly + 0 /*.count*/); j++)
+                for (j = 0; j < LDR(hud_options_x, poly, count); j++)
                     {
                         if (!(pp_ld_u16(poly + 2 /*.flags*/) & 16))
                             {
@@ -379,10 +380,10 @@ void pp_render_view(s32 view, u32 eye)
                 if (pp_ld_u16(poly + 2 /*.flags*/) & 1024)
                     {
                         u32 tex;
-                        tex = LD(arr_80151AE8, pp_ld_u16(poly + 4 /*.tex*/) >> 10, first) + (u32)(pp_ld_u16(poly + 4 /*.tex*/) & 1023) * 36u;
+                        tex = LD(arr_80151AE8, LDR(hud_options_x, poly, parameter) >> 10, first) + (u32)(LDR(hud_options_x, poly, parameter) & 1023) * 36u;
                         if (tex != LD(gfx_state.last_texture))
                             {
-                                render_display_list(0x801497C8u, LD(arr_80151AE8, pp_ld_u16(poly + 4 /*.tex*/) >> 10, first) + (u32)(pp_ld_u16(poly + 4 /*.tex*/) & 1023) * 36u, 0, 0, LD(arr_80138670, pp_ld_u16(poly + 4 /*.tex*/) >> 10, pal));
+                                render_display_list(0x801497C8u, LD(arr_80151AE8, LDR(hud_options_x, poly, parameter) >> 10, first) + (u32)(LDR(hud_options_x, poly, parameter) & 1023) * 36u, 0, 0, LD(arr_80138670, LDR(hud_options_x, poly, parameter) >> 10, pal));
                                 ST(gfx_state.last_texture, tex);
                             }
                         if (pp_ld_u16(poly + 2 /*.flags*/) & 512)
@@ -495,11 +496,11 @@ void pp_render_view(s32 view, u32 eye)
                         }
                 {
                     u32 _g = ({ u32 _t45 = 0x801497C8u; u32 _o = pp_ld_u32(_t45); u32 _n = _o + 8; pp_st_u32(_t45, _n); _o; });
-                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((1 & (u32)((1 << 8) - 1)) << 24) | (((u32)pp_ld_s16(poly + 0 /*.count*/) & ((1 << 8) - 1)) << 12) | (((u32)(0 + pp_ld_s16(poly + 0 /*.count*/)) & ((1 << 7) - 1)) << 1));
+                    pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((1 & (u32)((1 << 8) - 1)) << 24) | (((u32)LDR(hud_options_x, poly, count) & ((1 << 8) - 1)) << 12) | (((u32)(0 + LDR(hud_options_x, poly, count)) & ((1 << 7) - 1)) << 1));
                     pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, pp_ld_u32(0x80161434u));
                 }
                 ;
-                pp_st_u32(0x80161434u, pp_ld_u32(0x80161434u) + (u32)(s32)pp_ld_s16(poly + 0 /*.count*/) * 16u);
+                pp_st_u32(0x80161434u, pp_ld_u32(0x80161434u) + (u32)(s32)LDR(hud_options_x, poly, count) * 16u);
                 if (pp_ld_u16(poly + 2 /*.flags*/) & 4096)
                     {
                         {
@@ -508,7 +509,7 @@ void pp_render_view(s32 view, u32 eye)
                             pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0 == 0 ? (((2 * 2) & (u32)((1 << 8) - 1)) << 16) | (((0 * 2) & (u32)((1 << 8) - 1)) << 8) | (((1 * 2) & (u32)((1 << 8) - 1)) << 0) : (0 == 1 ? (((0 * 2) & (u32)((1 << 8) - 1)) << 16) | (((1 * 2) & (u32)((1 << 8) - 1)) << 8) | (((2 * 2) & (u32)((1 << 8) - 1)) << 0) : (((1 * 2) & (u32)((1 << 8) - 1)) << 16) | (((2 * 2) & (u32)((1 << 8) - 1)) << 8) | (((0 * 2) & (u32)((1 << 8) - 1)) << 0)));
                         }
                         ;
-                        if (pp_ld_s16(poly + 0 /*.count*/) >= 4)
+                        if (LDR(hud_options_x, poly, count) >= 4)
                             {
                                 {
                                     u32 _g = ({ u32 _t48 = 0x801497C8u; u32 _o = pp_ld_u32(_t48); u32 _n = _o + 8; pp_st_u32(_t48, _n); _o; });
@@ -521,7 +522,7 @@ void pp_render_view(s32 view, u32 eye)
                 else
                     if (LD(mirror_b))
                         {
-                            if (pp_ld_s16(poly + 0 /*.count*/) == 3)
+                            if (LDR(hud_options_x, poly, count) == 3)
                                 {
                                     {
                                         u32 _g = ({ u32 _t49 = 0x801497C8u; u32 _o = pp_ld_u32(_t49); u32 _n = _o + 8; pp_st_u32(_t49, _n); _o; });
@@ -542,7 +543,7 @@ void pp_render_view(s32 view, u32 eye)
                         }
                     else
                         {
-                            if (pp_ld_s16(poly + 0 /*.count*/) == 3)
+                            if (LDR(hud_options_x, poly, count) == 3)
                                 {
                                     {
                                         u32 _g = ({ u32 _t51 = 0x801497C8u; u32 _o = pp_ld_u32(_t51); u32 _n = _o + 8; pp_st_u32(_t51, _n); _o; });

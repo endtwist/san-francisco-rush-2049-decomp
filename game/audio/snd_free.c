@@ -12,6 +12,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 static u32 pp_snd_handle_lookup(s32 h);
 static u32 pp_snd_cmd_alloc(void);
@@ -65,7 +66,7 @@ void pp_snd_free(s32 h)
                 m = pp_snd_cmd_alloc();
                 pp_st_s8(m + 2 /*Msg.type*/, 6);
                 pp_st_u32(m + 4 /*Msg.ent*/, e);
-                pp_st_u8(e + 26 /*Entity.msgCount*/, (u8)(pp_ld_u8(e + 26 /*Entity.msgCount*/) + 1));
+                STR(heap_800992AC_5440, e, msg_count, (u8)(LDR(heap_800992AC_5440, e, msg_count) + 1));
             }
         rom_osSendMesg(0x80142728u, 0, 0);
         if (m != 0)

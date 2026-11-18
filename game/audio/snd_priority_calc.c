@@ -12,6 +12,7 @@
  */
 #include "pp_rt.h"
 #include "state.h"
+#include "records.h"
 
 static f32 pp_clock_elapsed_scaled(f32 arg0, f32 arg1);
 s32 pp_snd_priority_calc(u32 record);
@@ -36,15 +37,15 @@ s32 pp_snd_priority_calc(u32 record)
     {
         s32 result;
         result = pp_ld_u8(record + 27 /*Record.value*/);
-        result = pp_f2i_s32((f32)result + (1.0f - pp_ld_f32(record + 36 /*Record.scale*/)) * 8.0e1f);
-        if (pp_ld_s8(record + 25 /*Record.flag*/))
+        result = pp_f2i_s32((f32)result + (1.0f - LDR(heap_800992AC_5440, record, pos_x)) * 8.0e1f);
+        if (LDR(heap_800992AC_5440, record, looped))
             {
                 result = result + 8;
             }
         else
-            if (pp_ld_u8(record + 27 /*Record.value*/) && pp_ld_f32(record + 32 /*Record.start*/) >= 0.0f && pp_ld_s32(record + 16 /*Record.kind*/) == 2)
+            if (pp_ld_u8(record + 27 /*Record.value*/) && LDR(heap_800992AC_5440, record, start) >= 0.0f && pp_ld_s32(record + 16 /*Record.kind*/) == 2)
                 {
-                    result = (s32)((f32)result + pp_clock_elapsed_scaled(pp_ld_f32(record + 32 /*Record.start*/), 0.25f));
+                    result = (s32)((f32)result + pp_clock_elapsed_scaled(LDR(heap_800992AC_5440, record, start), 0.25f));
                 }
         return result;
     }

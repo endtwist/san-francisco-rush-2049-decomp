@@ -14,6 +14,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 s32 pp_seqPlaySong(u16 id, u16 program_id, u32 stream, u32 options, u8 unlocked);
 
@@ -35,9 +36,9 @@ s32 pp_seqPlaySong(u16 id, u16 program_id, u32 stream, u32 options, u8 unlocked)
                             {
                                 if (pp_ld_u16(resource + 6 /*.type*/) == 0)
                                     {
-                                        bank_a = resource + pp_ld_u32(resource + 28 /*.bank_a*/) * 1u + 8 * 1u;
-                                        bank_b = resource + pp_ld_u32(resource + 32 /*.bank_b*/) * 1u + 8 * 1u;
-                                        program = resource + pp_ld_u32(resource + 36 /*.programs*/) * 1u + 8 * 1u;
+                                        bank_a = resource + LDR(heap_80097798_6880, resource, bank_a_offset) * 1u + 8 * 1u;
+                                        bank_b = resource + LDR(heap_80097798_6880, resource, bank_b_offset) * 1u + 8 * 1u;
+                                        program = resource + LDR(heap_80097798_6880, resource, programs_offset) * 1u + 8 * 1u;
                                         for (; pp_ld_u16(program + 0 /*.id*/) != 65535; ({ u32 _o = program; program += 132u; _o; }))
                                             {
                                                 if (pp_ld_u16(program + 0 /*.id*/) == program_id)

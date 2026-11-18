@@ -11,6 +11,7 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_hw_voice_advance(u32 audio, u16 samples);
 
@@ -19,30 +20,30 @@ void pp_hw_voice_advance(u32 audio, u16 samples)
     {
         f64 increment;
         f64 loop_end;
-        increment = (f64)(pp_ld_u16(audio + 4 /*AudioState.rate*/) * samples) * 0.000244140625;
-        if (pp_ld_u32(audio + 56 /*AudioState.loop_length*/) != 0 && (pp_ld_u8(audio + 1 /*AudioState.held*/) != 0 || pp_ld_u32(audio + 60 /*AudioState.stop_loop*/) == 0) && f64_trunc_u32(pp_ld_f64(audio + 8 /*AudioState.position*/)) <= (f64)(pp_ld_u32(audio + 52 /*AudioState.loop_start*/) + pp_ld_u32(audio + 56 /*AudioState.loop_length*/)))
+        increment = (f64)(LDR(heap_8010FC80_3328, audio, rate) * samples) * 0.000244140625;
+        if (LDR(heap_8010FC80_3328, audio, loop_length) != 0 && (LDR(heap_8010FC80_3328, audio, held) != 0 || LDR(heap_8010FC80_3328, audio, stop_loop) == 0) && f64_trunc_u32(LDR(heap_8010FC80_3328, audio, position)) <= (f64)(LDR(heap_8010FC80_3328, audio, loop_start) + LDR(heap_8010FC80_3328, audio, loop_length)))
             {
-                loop_end = (f64)(pp_ld_u32(audio + 52 /*AudioState.loop_start*/) + pp_ld_u32(audio + 56 /*AudioState.loop_length*/));
-                if (pp_ld_f64(audio + 8 /*AudioState.position*/) + increment < loop_end)
+                loop_end = (f64)(LDR(heap_8010FC80_3328, audio, loop_start) + LDR(heap_8010FC80_3328, audio, loop_length));
+                if (LDR(heap_8010FC80_3328, audio, position) + increment < loop_end)
                     {
-                        pp_st_f64(audio + 8 /*AudioState.position*/, pp_ld_f64(audio + 8 /*AudioState.position*/) + increment);
+                        STR(heap_8010FC80_3328, audio, position, LDR(heap_8010FC80_3328, audio, position) + increment);
                     }
                 else
                     {
-                        increment = increment - (loop_end - pp_ld_f64(audio + 8 /*AudioState.position*/));
-                        increment = increment - f64_trunc_u32(increment / (f64)pp_ld_u32(audio + 56 /*AudioState.loop_length*/)) * (f64)pp_ld_u32(audio + 56 /*AudioState.loop_length*/);
-                        pp_st_f64(audio + 8 /*AudioState.position*/, (f64)pp_ld_u32(audio + 52 /*AudioState.loop_start*/) + increment);
+                        increment = increment - (loop_end - LDR(heap_8010FC80_3328, audio, position));
+                        increment = increment - f64_trunc_u32(increment / (f64)LDR(heap_8010FC80_3328, audio, loop_length)) * (f64)LDR(heap_8010FC80_3328, audio, loop_length);
+                        STR(heap_8010FC80_3328, audio, position, (f64)LDR(heap_8010FC80_3328, audio, loop_start) + increment);
                     }
             }
         else
             {
-                if (pp_ld_f64(audio + 8 /*AudioState.position*/) + increment >= (f64)pp_ld_u32(audio + 48 /*AudioState.length*/))
+                if (LDR(heap_8010FC80_3328, audio, position) + increment >= (f64)LDR(heap_8010FC80_3328, audio, length))
                     {
-                        pp_st_f64(audio + 8 /*AudioState.position*/, (f64)(pp_ld_u32(audio + 48 /*AudioState.length*/) - 1));
+                        STR(heap_8010FC80_3328, audio, position, (f64)(LDR(heap_8010FC80_3328, audio, length) - 1));
                     }
                 else
                     {
-                        pp_st_f64(audio + 8 /*AudioState.position*/, pp_ld_f64(audio + 8 /*AudioState.position*/) + increment);
+                        STR(heap_8010FC80_3328, audio, position, LDR(heap_8010FC80_3328, audio, position) + increment);
                     }
             }
     }

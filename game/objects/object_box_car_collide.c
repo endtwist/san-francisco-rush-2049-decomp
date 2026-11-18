@@ -14,6 +14,7 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#include "records.h"
 
 s32 pp_object_box_car_collide(u32 object, u32 index, u32 arg2, s32 arg3);
 
@@ -32,7 +33,7 @@ s32 pp_object_box_car_collide(u32 object, u32 index, u32 arg2, s32 arg3)
         s32 hit;
         mnum = pp_ld_s16(index);
         car = 0x8014A250u + (u32)mnum * 2056u;
-        other = pp_ld_u32(0x80150F38u) + (u32)pp_ld_s8(object + 101 /*.index*/) * 64u;
+        other = pp_ld_u32(0x80150F38u) + (u32)LDR(Car_1640, object, index) * 64u;
         if (!pp_ld_s8(car + 2026 /*.collidable*/))
             {
                 return 0;
@@ -44,7 +45,7 @@ s32 pp_object_box_car_collide(u32 object, u32 index, u32 arg2, s32 arg3)
             {
                 distance = distance + pp_ld_f32(_fp + 0 + (u32)i * 4u) * pp_ld_f32(_fp + 0 + (u32)i * 4u);
             }
-        radius = pp_ld_f32(pp_ld_u32(other + 0 /*.body*/) + 24 /*.radius*/) + pp_ld_f32(car + 1620 /*.radius*/);
+        radius = pp_ld_f32(LDR(heap_800B2DF8_832, other, record) + 24 /*.radius*/) + pp_ld_f32(car + 1620 /*.radius*/);
         radius_squared = radius * radius;
         if (distance > radius_squared)
             {
@@ -60,17 +61,17 @@ s32 pp_object_box_car_collide(u32 object, u32 index, u32 arg2, s32 arg3)
                 pp_st_f32(_fp + 12 + 0 /*.c*/ + 4 /*.y*/, pp_ld_f32(_fp + 12 + 0 /*.c*/ + 4 /*.y*/) - pp_ld_f32(other + 40 /*.position*/ + 1 * 4u));
                 pp_st_f32(_fp + 12 + 0 /*.c*/ + 8 /*.z*/, pp_ld_f32(_fp + 12 + 0 /*.c*/ + 8 /*.z*/) - pp_ld_f32(other + 40 /*.position*/ + 2 * 4u));
                 mat3_mul_vec3(_fp + 12 + 0 /*.v*/, _fp + 24, other + 4 /*.basis*/ + 0 * 12u);
-                if (pp_ld_f32(_fp + 24 + 0 * 4u) > pp_ld_f32(pp_ld_u32(other + 0 /*.body*/) + 4 /*.xmax*/) || pp_ld_f32(_fp + 24 + 0 * 4u) < pp_ld_f32(pp_ld_u32(other + 0 /*.body*/) + 0 /*.xmin*/))
+                if (pp_ld_f32(_fp + 24 + 0 * 4u) > pp_ld_f32(LDR(heap_800B2DF8_832, other, record) + 4 /*.xmax*/) || pp_ld_f32(_fp + 24 + 0 * 4u) < pp_ld_f32(LDR(heap_800B2DF8_832, other, record) + 0 /*.xmin*/))
                     {
                         hit = 0;
                     }
                 else
-                    if (pp_ld_f32(_fp + 24 + 1 * 4u) > pp_ld_f32(pp_ld_u32(other + 0 /*.body*/) + 16 /*.ymax*/) || pp_ld_f32(_fp + 24 + 1 * 4u) < pp_ld_f32(pp_ld_u32(other + 0 /*.body*/) + 20 /*.ymin*/))
+                    if (pp_ld_f32(_fp + 24 + 1 * 4u) > pp_ld_f32(LDR(heap_800B2DF8_832, other, record) + 16 /*.ymax*/) || pp_ld_f32(_fp + 24 + 1 * 4u) < pp_ld_f32(LDR(heap_800B2DF8_832, other, record) + 20 /*.ymin*/))
                         {
                             hit = 0;
                         }
                     else
-                        if (pp_ld_f32(_fp + 24 + 2 * 4u) > pp_ld_f32(pp_ld_u32(other + 0 /*.body*/) + 8 /*.zmax*/) || pp_ld_f32(_fp + 24 + 2 * 4u) < pp_ld_f32(pp_ld_u32(other + 0 /*.body*/) + 12 /*.zmin*/))
+                        if (pp_ld_f32(_fp + 24 + 2 * 4u) > pp_ld_f32(LDR(heap_800B2DF8_832, other, record) + 8 /*.zmax*/) || pp_ld_f32(_fp + 24 + 2 * 4u) < pp_ld_f32(LDR(heap_800B2DF8_832, other, record) + 12 /*.zmin*/))
                             {
                                 hit = 0;
                             }

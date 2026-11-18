@@ -25,6 +25,7 @@
 #include "physics/physai.h"
 #include "rom_calls.h"
 #include "state.h"
+#include "records.h"
 
 #define FC_IDX_BASE   0x80152568u  /* u32: base of the packed vertex-index lists */
 #define FC_VERTS      0x8015201Cu  /* u32: vertex table (8 bytes per vertex) */
@@ -61,9 +62,9 @@ void phys_face_contact(u32 car, u32 face, u32 hit)
     trk_poly_mat(face + 4, mtx);
     for (u32 i = 0; i < 4; i++) {
         u32 c = car + (u32)(LDB(FC_CORNER + i) * 12);
-        STF(d + 0, LDF(c + 628) - LDF(org + 0));
-        STF(d + 4, LDF(c + 632) - LDF(org + 4));
-        STF(d + 8, LDF(c + 636) - LDF(org + 8));
+        STF(d + 0, LDR(Car_x, c, face_a_x) - LDF(org + 0));
+        STF(d + 4, LDR(Car_x, c, face_a_y) - LDF(org + 4));
+        STF(d + 8, LDR(Car_x, c, face_a_z) - LDF(org + 8));
         mat3_mul_vec3(d, pts + 12 * i, mtx);
     }
     s32 type = LDUH(face) & 15;
@@ -207,9 +208,9 @@ void phys_face_contact(u32 car, u32 face, u32 hit)
             continue;
         s32 k = -LDF(sp + 252) / LDF(sp + 248) < 1.0f ? ka : kb;
         u32 c = car + (u32)(LDB(FC_CORNER + (u32)k) * 12);
-        STF(org + 0, LDF(c + 628) - LDF(c + 676));
-        STF(org + 4, LDF(c + 632) - LDF(c + 680));
-        STF(org + 8, LDF(c + 636) - LDF(c + 684));
+        STF(org + 0, LDR(Car_x, c, face_a_x) - LDR(Car_x, c, face_b_x));
+        STF(org + 4, LDR(Car_x, c, face_a_y) - LDR(Car_x, c, face_b_y));
+        STF(org + 8, LDR(Car_x, c, face_a_z) - LDR(Car_x, c, face_b_z));
         STW(sp + 264, k);
         mat3_mul_vec3(org, d, mtx);
         if (0.0f <= LDF(d + 4))

@@ -18,6 +18,7 @@
 #include "state.h"
 #include <stdarg.h>
 #include "rom_calls.h"
+#include "records.h"
 
 static f32 pp_get_time(void);
 u32 pp_event_post(s32 type, f32 delay, s32 func, s32 data, s32 _a_nargs, ...);
@@ -54,22 +55,22 @@ static u32 cs_body(s32 type, f32 delay, s32 func, s32 data, s32 nargs, const u32
     u32 handle;
     rom_osRecvMesg(0x80142728u, 0, 1);
     e = event_alloc();
-    pp_st_u8(e + 52 /*Event.type*/, (u8)type);
-    pp_st_f32(e + 16 /*Event.start*/, pp_get_time());
-    pp_st_f32(e + 20 /*Event.delay*/, delay);
-    pp_st_s32(e + 48 /*Event.func*/, func);
-    pp_st_s32(e + 44 /*Event.data*/, data);
-    pp_st_u8(e + 14 /*Event.flag14*/, 0);
-    pp_st_u8(e + 24 /*Event.flag24*/, 0);
+    STR(heap_800992AC_384, e, type, (u8)type);
+    STR(heap_800992AC_384, e, start, pp_get_time());
+    STR(heap_800992AC_384, e, delay, delay);
+    STR(heap_800992AC_384, e, func, func);
+    STR(heap_800992AC_384, e, data, data);
+    STR(heap_800992AC_384, e, flag14, 0);
+    STR(heap_800992AC_384, e, flag24, 0);
     /* 0x800D1A08..0x800D1A28: for (i = 0; i < nargs; i++) e->args[i] = va_arg(ap, int) (ROM re-reads nargs each pass) */
     for (i = 0; i < nargs; i++)
         pp_st_s32(e + 28 /*Event.args*/ + (u32)i * 4u, (s32)va[i]);
     for (; i < 4; i++)
         pp_st_s32(e + 28 /*Event.args*/ + (u32)i * 4u, -1);
-    pp_st_s32(e + 56 /*Event.link*/, -1);
+    STR(heap_800992AC_384, e, link, -1);
     list_insert_before(0x80149860u, e, LD(event_list.head));
-    pp_st_u8(e + 13 /*Event.active*/, 1);
-    handle = pp_ld_u32(e + 8 /*Event.handle*/);
+    STR(heap_800992AC_384, e, active, 1);
+    handle = LDR(heap_800992AC_384, e, handle);
     rom_osSendMesg(0x80142728u, 0, 0);
     return handle;
 }

@@ -35,6 +35,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 #define CUR_SONG   0x80110240u
 #define LISTBLK    0x80144020u          /* fp in the ROM; active list head at +8 */
@@ -92,7 +93,7 @@ static u32 find_match(u32 s4, u32 obj, int want1)
                 pp_ld_u32(obj + 0x14) == pp_ld_u32(s4 + 0x14))
                 return s4;
         }
-        s4 = pp_ld_u32(s4);
+        s4 = LDR(heap_800992AC_5440, s4, next_node);
     }
     return 0;
 }
@@ -101,10 +102,10 @@ static void op_start_sound(u32 msg)
 {
     u32 s3 = pp_ld_u32(msg + 0x14), s4, v1, v0;
     f32 f0;
-    pp_st_u8(s3 + 0x1A, (u8)(pp_ld_u8(s3 + 0x1A) - 1));
+    STR(heap_800992AC_5440, s3, msg_count, (u8)(LDR(heap_800992AC_5440, s3, msg_count) - 1));
     s3 = pp_ld_u32(msg + 0x14);
     if (pp_ld_u32(s3 + 0x10) == 0) { effect_setup(s3); return; }
-    pp_st_f32(s3 + 0x24, pp_ld_f32(msg + 8));
+    STR(heap_800992AC_5440, s3, pos_x, pp_ld_f32(msg + 8));
     pp_st_f32(pp_ld_u32(msg + 0x14) + 0x28, pp_ld_f32(msg + 0xC));
     pp_st_f32(pp_ld_u32(msg + 0x14) + 0x2C, 0.0f);
     pp_st_f32(pp_ld_u32(msg + 0x14) + 0x30, 1.0f);
@@ -145,26 +146,26 @@ static void op_voice_start(u32 msg)
 {
     u32 s3 = pp_ld_u32(msg + 4), s4;
     f32 f0;
-    pp_st_u8(s3 + 0x1A, (u8)(pp_ld_u8(s3 + 0x1A) - 1));
+    STR(heap_800992AC_5440, s3, msg_count, (u8)(LDR(heap_800992AC_5440, s3, msg_count) - 1));
     s3 = pp_ld_u32(msg + 4);
     if (pp_ld_u32(s3 + 0x10) == 0) { effect_setup(s3); return; }
     {
-        u32 h = voice_request_start(pp_ld_u32(s3 + 0x34), pp_ld_f32(s3 + 0x24), pp_ld_f32(s3 + 0x28));
+        u32 h = voice_request_start(pp_ld_u32(s3 + 0x34), LDR(heap_800992AC_5440, s3, pos_x), LDR(heap_800992AC_5440, s3, pos_y));
         pp_st_u32(pp_ld_u32(msg + 4) + 0x3C, h);
     }
     s3 = pp_ld_u32(msg + 4);
     s4 = s3;
     if (pp_ld_u32(s3 + 0x3C) == 0xFFFFFFFFu) return;
-    list_remove(pp_ld_u32(s3 + 8), s3);
+    list_remove(LDR(heap_800992AC_5440, s3, owner_list), s3);
     list_insert_before(LISTBLK, s4, pp_ld_u32(LISTBLK + 8));
-    pp_st_u32(s4 + 8, LISTBLK);
+    STR(heap_800992AC_5440, s4, owner_list, LISTBLK);
     s3 = pp_ld_u32(msg + 4);
-    f0 = pp_ld_f32(s3 + 0x2C);
+    f0 = LDR(heap_800992AC_5440, s3, pos_z);
     if (!(0.0f == f0)) {
         voice_request_surround_pan_set(pp_ld_u32(s3 + 0x3C), f0);
         s3 = pp_ld_u32(msg + 4);
     }
-    f0 = pp_ld_f32(s3 + 0x30);
+    f0 = LDR(heap_800992AC_5440, s3, pos_w);
     if (!(1.0f == f0)) {
         voice_request_doppler_set(pp_ld_u32(s3 + 0x3C), f0);
         s3 = pp_ld_u32(msg + 4);
@@ -177,7 +178,7 @@ static void op_update_sound(u32 msg)
 {
     u32 s3 = pp_ld_u32(msg + 0x14), v1;
     f32 f0;
-    pp_st_u8(s3 + 0x1A, (u8)(pp_ld_u8(s3 + 0x1A) - 1));
+    STR(heap_800992AC_5440, s3, msg_count, (u8)(LDR(heap_800992AC_5440, s3, msg_count) - 1));
     s3 = pp_ld_u32(msg + 0x14);
     v1 = pp_ld_u32(s3 + 0x10);
     if (v1 == 0) { effect_setup(s3); return; }
@@ -188,7 +189,7 @@ static void op_update_sound(u32 msg)
             s3 = pp_ld_u32(msg + 0x14);
             f0 = pp_ld_f32(msg + 4);
         }
-        pp_st_f32(s3 + 0x24, f0);
+        STR(heap_800992AC_5440, s3, pos_x, f0);
     }
     f0 = pp_ld_f32(msg + 8);
     if (!(UNCHANGED == f0)) {
@@ -199,7 +200,7 @@ static void op_update_sound(u32 msg)
             s3 = pp_ld_u32(msg + 0x14);
             f0 = pp_ld_f32(msg + 8);
         }
-        pp_st_f32(s3 + 0x28, f0);
+        STR(heap_800992AC_5440, s3, pos_y, f0);
     }
     f0 = pp_ld_f32(msg + 0xC);
     if (!(UNCHANGED == f0)) {
@@ -209,7 +210,7 @@ static void op_update_sound(u32 msg)
             s3 = pp_ld_u32(msg + 0x14);
             f0 = pp_ld_f32(msg + 0xC);
         }
-        pp_st_f32(s3 + 0x2C, f0);
+        STR(heap_800992AC_5440, s3, pos_z, f0);
     }
     f0 = pp_ld_f32(msg + 0x10);
     if (UNCHANGED == f0) return;
@@ -219,18 +220,18 @@ static void op_update_sound(u32 msg)
         s3 = pp_ld_u32(msg + 0x14);
         f0 = pp_ld_f32(msg + 0x10);
     }
-    pp_st_f32(s3 + 0x30, f0);
+    STR(heap_800992AC_5440, s3, pos_w, f0);
 }
 
 static void op_stop_sound(u32 msg)
 {
     u32 s3 = pp_ld_u32(msg + 4);
-    pp_st_u8(s3 + 0x1A, (u8)(pp_ld_u8(s3 + 0x1A) - 1));
+    STR(heap_800992AC_5440, s3, msg_count, (u8)(LDR(heap_800992AC_5440, s3, msg_count) - 1));
     s3 = pp_ld_u32(msg + 4);
     if (pp_ld_u32(s3 + 0x10) == 0) { effect_setup(s3); return; }
     voice_request_stop(pp_ld_u32(s3 + 0x3C));
     s3 = pp_ld_u32(msg + 4);
-    if (pp_ld_s8(s3 + 0x19) != 0)
+    if (LDR(heap_800992AC_5440, s3, looped) != 0)
         snd_node_requeue_state3(s3);
     else
         effect_setup(s3);
@@ -239,7 +240,7 @@ static void op_stop_sound(u32 msg)
 static void op_free_sound(u32 msg)
 {
     u32 s3 = pp_ld_u32(msg + 4), v0;
-    pp_st_u8(s3 + 0x1A, (u8)(pp_ld_u8(s3 + 0x1A) - 1));
+    STR(heap_800992AC_5440, s3, msg_count, (u8)(LDR(heap_800992AC_5440, s3, msg_count) - 1));
     s3 = pp_ld_u32(msg + 4);
     v0 = pp_ld_u32(s3 + 0x10);
     if (v0 == 0) { effect_setup(s3); return; }
@@ -253,7 +254,7 @@ static void op_free_sound(u32 msg)
 static void free_list(u32 s4)
 {
     while (s4 != 0) {
-        u32 s3 = pp_ld_u32(s4);
+        u32 s3 = LDR(heap_800992AC_5440, s4, next_node);
         effect_setup(s4);
         s4 = s3;
     }
@@ -289,14 +290,14 @@ static void op_resume_all(void)
     u32 s4, s3;
     for (s4 = pp_ld_u32(LISTBLK + 8); s4 != 0; s4 = s3) {
         s8 paused = pp_ld_s8(s4 + 0x18);
-        s3 = pp_ld_u32(s4);
+        s3 = LDR(heap_800992AC_5440, s4, next_node);
         if (paused != 0 && pp_ld_u32(s4 + 0x10) == 2) {
             pp_st_u8(s4 + 0x18, 0);
-            voice_request_doppler_set(pp_ld_u32(s4 + 0x3C), pp_ld_f32(s4 + 0x30));
+            voice_request_doppler_set(pp_ld_u32(s4 + 0x3C), LDR(heap_800992AC_5440, s4, pos_w));
         }
     }
     for (s4 = LD(list2); s4 != 0; s4 = s3) {
-        s3 = pp_ld_u32(s4);
+        s3 = LDR(heap_800992AC_5440, s4, next_node);
         pp_st_u8(s4 + 0x18, 0);
     }
 }

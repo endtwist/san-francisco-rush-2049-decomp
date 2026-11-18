@@ -9,6 +9,7 @@
  */
 #include "pp_rt.h"
 #include "state.h"
+#include "records.h"
 
 void pp_vidInit(void);
 
@@ -25,10 +26,10 @@ void pp_vidInit(void)
             {
                 ST(arr_80050A50, i, previous, previous);
                 if (previous != 0)
-                    pp_st_u32(previous + 0 /*SequenceNode.next*/, 0x80050A50u + (u32)i * 16u);
+                    STR(vid_list_x, previous, next, 0x80050A50u + (u32)i * 16u);
                 previous = 0x80050A50u + (u32)i * 16u;
             }
-        pp_st_u32(previous + 0 /*SequenceNode.next*/, 0);
+        STR(vid_list_x, previous, next, 0);
     }
 }
 

@@ -9,6 +9,7 @@
  */
 #include "pp_rt.h"
 #include "state.h"
+#include "records.h"
 
 void pp_hw_voice_reset(u16 index, u16 flags);
 
@@ -17,10 +18,10 @@ void pp_hw_voice_reset(u16 index, u16 flags)
     {
         u32 audio;
         audio = LD(g_hw.voice_slots) + index * 104u;
-        pp_st_u8(audio + 0 /*AudioState.active*/, 0);
+        STR(heap_8010FC80_3328, audio, active, 0);
         pp_st_u16(audio + 2 /*AudioState.flags*/, flags);
-        pp_st_u16(audio + 4 /*AudioState.gain*/, 4096);
-        pp_st_u8(audio + 1 /*AudioState.enabled*/, 1);
+        STR(heap_8010FC80_3328, audio, rate, 4096);
+        STR(heap_8010FC80_3328, audio, held, 1);
         pp_st_u16(audio + 24 /*AudioState.fields18*/ + 0 * 2u, 0);
         pp_st_u16(audio + 24 /*AudioState.fields18*/ + 1 * 2u, 0);
         pp_st_u16(audio + 24 /*AudioState.fields18*/ + 2 * 2u, 0);

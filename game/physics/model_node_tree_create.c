@@ -16,6 +16,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_model_node_tree_create(u32 node, s16 parent);
 static u32 pp_node_flags(u32 n);
@@ -85,6 +86,6 @@ static
 u32 pp_node_flags(u32 n)
 {
     {
-        return pp_ld_u32(n + 64 /*Node104.flags*/);
+        return LDR(heap_80097798_17056, n, node_flags);
     }
 }

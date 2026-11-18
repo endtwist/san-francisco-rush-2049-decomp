@@ -26,6 +26,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 static void pp_voice_request_post(u32 node);
 static u32 pp_voice_req_find(u32 entry);
@@ -67,9 +68,9 @@ static u32 pp_voice_req_find(u32 entry)
         u32 p = LD(voice_req_active_list.tail);
         while (p)
             {
-                if (entry == pp_ld_u32(p + 12 /*Node.entry*/) && pp_ld_u8(p + 8 /*Node.kind*/) == 3)
+                if (entry == pp_ld_u32(p + 12 /*Node.entry*/) && LDR(heap_800A4CB8_1536, p, kind) == 3)
                     return p;
-                p = pp_ld_u32(p + 4 /*Node.next*/);
+                p = LDR(heap_800A4CB8_1536, p, prev_link);
             }
         return 0;
     }
@@ -89,12 +90,12 @@ void pp_voice_request_volume_set(s32 handle, f32 value)
                         if (node == 0)
                             {
                                 node = LD(voice_req_free_list.tail);
-                                pp_st_u8(node + 9 /*Node.busy*/, 0);
+                                STR(heap_800A4CB8_1536, node, busy, 0);
                                 list_remove(0x80146138u, node);
-                                pp_st_u8(node + 8 /*Node.kind*/, 3);
+                                STR(heap_800A4CB8_1536, node, kind, 3);
                                 pp_st_f32(node + 20 /*Node.stream*/, -2.0f);
                                 pp_st_u32(node + 12 /*Node.entry*/, (u32)offset * 1u + LD(snd_voices.table));
-                                pp_st_f32(node + 24 /*Node.priority*/, -2.0f);
+                                STR(heap_800A4CB8_1536, node, priority, -2.0f);
                                 pp_st_f32(node + 28 /*Node.route*/, -2.0f);
                                 pp_st_f32(node + 16 /*Node.value*/, value);
                                 pp_voice_request_post(node);

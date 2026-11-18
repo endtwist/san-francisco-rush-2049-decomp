@@ -13,6 +13,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 static void pp_stunt_award(s32 idx, s32 code, s32 hits);
 void pp_stunt_detect_roll(s32 idx);
@@ -201,13 +202,13 @@ void pp_stunt_detect_roll(s32 idx)
                 else
                     {
                         c = 0x80152818u + (u32)idx * 952u;
-                        pp_st_f32(p + 4 /*Ply.a04*/, pp_ld_f32(p + 4 /*Ply.a04*/) + pp_ld_f32(c + 872 /*PCar.vx*/));
-                        pp_st_f32(p + 8 /*Ply.a08*/, pp_ld_f32(p + 8 /*Ply.a08*/) + pp_ld_f32(c + 876 /*PCar.vy*/));
-                        pp_st_f32(p + 12 /*Ply.a0C*/, pp_ld_f32(p + 12 /*Ply.a0C*/) + pp_ld_f32(c + 880 /*PCar.vz*/));
+                        STR(StuntTrick, p, a04, LDR(StuntTrick, p, a04) + pp_ld_f32(c + 872 /*PCar.vx*/));
+                        STR(StuntTrick, p, a08, LDR(StuntTrick, p, a08) + pp_ld_f32(c + 876 /*PCar.vy*/));
+                        STR(StuntTrick, p, a0c, LDR(StuntTrick, p, a0c) + pp_ld_f32(c + 880 /*PCar.vz*/));
                     }
-                pp_st_f32(_fp + 0 + 0 * 4u, fabsf(pp_ld_f32(p + 4 /*Ply.a04*/)));
-                pp_st_f32(_fp + 0 + 1 * 4u, fabsf(pp_ld_f32(p + 8 /*Ply.a08*/)));
-                pp_st_f32(_fp + 0 + 2 * 4u, fabsf(pp_ld_f32(p + 12 /*Ply.a0C*/)));
+                pp_st_f32(_fp + 0 + 0 * 4u, fabsf(LDR(StuntTrick, p, a04)));
+                pp_st_f32(_fp + 0 + 1 * 4u, fabsf(LDR(StuntTrick, p, a08)));
+                pp_st_f32(_fp + 0 + 2 * 4u, fabsf(LDR(StuntTrick, p, a0c)));
                 if (LD(stunt_roll.off_axis_limit_x) < pp_ld_f32(_fp + 0 + 0 * 4u) || LD(stunt_roll.off_axis_limit_y) < pp_ld_f32(_fp + 0 + 1 * 4u))
                     {
                         pp_st_s32(p + 0 /*Ply.flags*/, pp_ld_s32(p + 0 /*Ply.flags*/) & ~32);
@@ -216,18 +217,18 @@ void pp_stunt_detect_roll(s32 idx)
                 if ((LD(stunt_roll.window_min) < pp_ld_f32(_fp + 0 + 2 * 4u) && pp_ld_f32(_fp + 0 + 2 * 4u) < LD(stunt_roll.window_max)) || ((LD(stunt_tricks, 6, endo_start) != 0 || LD(g_mode_addr) > 0 || (pp_ld_s32(0x80152818u + (u32)idx * 952u + 232 /*PCar.fE8*/) & 1048576)) && LD(stunt_roll.assist_min) < pp_ld_f32(_fp + 0 + 2 * 4u)))
                     {
                         pp_st_s32(p + 0 /*Ply.flags*/, pp_ld_s32(p + 0 /*Ply.flags*/) & ~128);
-                        if (pp_ld_f32(p + 12 /*Ply.a0C*/) > 0.0f)
+                        if (LDR(StuntTrick, p, a0c) > 0.0f)
                             {
                                 pp_stunt_award(idx, 3, 0);
-                                pp_st_f32(p + 12 /*Ply.a0C*/, pp_ld_f32(p + 12 /*Ply.a0C*/) + LD(stunt_roll.turn_adjust_pos));
+                                STR(StuntTrick, p, a0c, LDR(StuntTrick, p, a0c) + LD(stunt_roll.turn_adjust_pos));
                             }
                         else
                             {
                                 pp_stunt_award(idx, 2, 0);
-                                pp_st_f32(p + 12 /*Ply.a0C*/, pp_ld_f32(p + 12 /*Ply.a0C*/) + LD(stunt_roll.turn_adjust_neg));
+                                STR(StuntTrick, p, a0c, LDR(StuntTrick, p, a0c) + LD(stunt_roll.turn_adjust_neg));
                             }
-                        pp_st_f32(p + 8 /*Ply.a08*/, 0.0f);
-                        pp_st_f32(p + 4 /*Ply.a04*/, 0.0f);
+                        STR(StuntTrick, p, a08, 0.0f);
+                        STR(StuntTrick, p, a04, 0.0f);
                     }
             }
         else
@@ -235,9 +236,9 @@ void pp_stunt_detect_roll(s32 idx)
                 {
                     pp_st_s32(p + 0 /*Ply.flags*/, fl | 32);
                     c = 0x80152818u + (u32)idx * 952u;
-                    pp_st_f32(p + 4 /*Ply.a04*/, pp_ld_f32(c + 872 /*PCar.vx*/));
-                    pp_st_f32(p + 8 /*Ply.a08*/, pp_ld_f32(c + 876 /*PCar.vy*/));
-                    pp_st_f32(p + 12 /*Ply.a0C*/, pp_ld_f32(c + 880 /*PCar.vz*/));
+                    STR(StuntTrick, p, a04, pp_ld_f32(c + 872 /*PCar.vx*/));
+                    STR(StuntTrick, p, a08, pp_ld_f32(c + 876 /*PCar.vy*/));
+                    STR(StuntTrick, p, a0c, pp_ld_f32(c + 880 /*PCar.vz*/));
                 }
     }
 }

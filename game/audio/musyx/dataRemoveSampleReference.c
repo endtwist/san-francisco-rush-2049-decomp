@@ -12,6 +12,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 s32 pp_dataRemoveSampleReference(u16 id);
 
@@ -33,7 +34,7 @@ s32 pp_dataRemoveSampleReference(u16 id)
                                 found = 1;
                                 if (({ u32 _t1 = resource + 2 /*SampleRecord.references*/; u16 _o = pp_ld_u16(_t1); u16 _n = (u16)(_o - 1); pp_st_u16(_t1, _n); _n; }) == 0)
                                     {
-                                        hwRemoveSample(resource + 12 /*SampleRecord.descriptor*/, pp_ld_u32(resource + 4 /*SampleRecord.offset*/));
+                                        hwRemoveSample(resource + 12 /*SampleRecord.descriptor*/, LDR(heap_80097798_5472, resource, offset));
                                     }
                             }
                         if (pp_ld_u16(resource + 2 /*SampleRecord.references*/) != 0)

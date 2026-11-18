@@ -14,6 +14,7 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_tire_force_calc(u32 m, u32 tirev, u32 tireuvs, u32 tire, f32 torque, u32 forcevec, f32 suscomp, f32 otsuscomp, f32 springrate, f32 arspringrate, f32 cdamping, f32 rdamping, s32 poortract);
 
@@ -73,20 +74,20 @@ void pp_tire_force_calc(u32 m, u32 tirev, u32 tireuvs, u32 tire, f32 torque, u32
                 pp_st_f32(_fp + 8 + 1 * 4u, (f32)0);
             }
         else
-            if (normal > pp_ld_f32(m + 1468 /*.weight*/))
+            if (normal > LDR(Car, m, mass))
                 {
-                    normal = pp_ld_f32(m + 1468 /*.weight*/);
+                    normal = LDR(Car, m, mass);
                 }
         tire_friction_circle(m, tirev, normal, torque, tire, _fp + 0, _fp + 4);
         if (tire == m + 1072 /*.tires*/ + 2 * 92u || tire == m + 1072 /*.tires*/ + 3 * 92u)
             {
-                pp_st_f32(_fp + 4, pp_ld_f32(_fp + 4) * pp_ld_f32(0x80111130u + (u32)pp_ld_s8(m + 12 /*.unkC*/) * 12u + (u32)pp_ld_s8(m + 11 /*.unkB*/) * 4u));
-                ({ u32 _t3 = _fp + 4; pp_st_f32(_t3, pp_ld_f32(_t3) * (1.0f + (pp_ld_f32(0x80110F80u + (u32)pp_ld_s8(m + 9 /*.unk9*/) * 24u + (u32)pp_ld_s16(m + 1012 /*.unk3F4*/) * 4u) - (f32)1) * (1.0f - fabsf(pp_ld_f32(m + 1824 /*.unk720*/))))); });
+                pp_st_f32(_fp + 4, pp_ld_f32(_fp + 4) * pp_ld_f32(0x80111130u + (u32)LDR(Car, m, category) * 12u + (u32)pp_ld_s8(m + 11 /*.unkB*/) * 4u));
+                ({ u32 _t3 = _fp + 4; pp_st_f32(_t3, pp_ld_f32(_t3) * (1.0f + (pp_ld_f32(0x80110F80u + (u32)pp_ld_s8(m + 9 /*.unk9*/) * 24u + (u32)LDR(Car, m, gear_3f4) * 4u) - (f32)1) * (1.0f - fabsf(pp_ld_f32(m + 1824 /*.unk720*/))))); });
                 pp_st_f32(_fp + 4, pp_ld_f32(_fp + 4) * pp_ld_f32(pp_ld_u32(m + 4 /*.sub*/) + 24 /*.unk18*/));
-                pp_st_f32(_fp + 0, pp_ld_f32(_fp + 0) * (pp_ld_f32(m + 1456 /*.unk5B0*/) * (1.0f - pp_ld_f32(pp_ld_u32(m + 4 /*.sub*/) + 28 /*.unk1C*/) * pp_ld_f32(0x80123E18u))));
+                pp_st_f32(_fp + 0, pp_ld_f32(_fp + 0) * (LDR(Car, m, rolling_resistance) * (1.0f - pp_ld_f32(pp_ld_u32(m + 4 /*.sub*/) + 28 /*.unk1C*/) * pp_ld_f32(0x80123E18u))));
                 if (poortract)
                     {
-                        pp_st_f32(_fp + 0, pp_ld_f32(_fp + 0) * (pp_ld_s8(0x80142DB0u) == 2 ? pp_ld_f32(0x80123E1Cu) : pp_ld_f32(m + 1460 /*.unk5B4*/) * pp_ld_f32(0x80123E20u) + pp_ld_f32(0x80123E24u)));
+                        pp_st_f32(_fp + 0, pp_ld_f32(_fp + 0) * (pp_ld_s8(0x80142DB0u) == 2 ? pp_ld_f32(0x80123E1Cu) : LDR(Car, m, torque_scale) * pp_ld_f32(0x80123E20u) + pp_ld_f32(0x80123E24u)));
                     }
             }
         pp_st_f32(_fp + 8 + 2 * 4u, pp_ld_f32(_fp + 4));

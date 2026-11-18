@@ -11,6 +11,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 static s32 pp_visual_show_set(s32 flag, u32 obj);
 static s32 pp_rand(void);
@@ -26,11 +27,11 @@ s32 pp_visual_show_set(s32 flag, u32 obj)
     {
         if (flag)
             {
-                scene_node_show(pp_ld_s16(obj + 6 /*.model*/), 0, 15);
+                scene_node_show(LDR(CarData_368, obj, model), 0, 15);
             }
         else
             {
-                scene_node_hide(pp_ld_s16(obj + 6 /*.model*/), 1, 15);
+                scene_node_hide(LDR(CarData_368, obj, model), 1, 15);
             }
         return flag;
     }
@@ -86,62 +87,62 @@ void pp_car_spark_update(u32 ipa_s1, s32 arg1, s32 ipa_s2, f32 ipa_f20, f32 ipa_
         u32 car;
         s16 t;
         u32 m;
-        car = 0x80152818u + (u32)pp_ld_s16(ipa_s1 + 8 /*.player*/) * 952u;
+        car = 0x80152818u + (u32)LDR(CarData_368, ipa_s1, player) * 952u;
         if (arg0 != 0 && !(pp_ld_s32(0x801174B4u) & 8))
             {
-                if (pp_ld_s16(ipa_s1 + 4 /*.state*/) < 0)
+                if (LDR(CarData_368, ipa_s1, state) < 0)
                     {
                         if (arg1 == 0)
                             {
                                 goto reload;
                             }
-                        pp_st_s16(ipa_s1 + 4 /*.state*/, 0);
-                        pp_scene_node_orient_place(pp_ld_s16(ipa_s1 + 6 /*.model*/), pp_ld_f32(car + 164 * 1u), pp_ld_f32(car + 168 * 1u), pp_ld_f32(car + 172 * 1u), ipa_f20, ipa_f22, ipa_f24);
-                        t = (s16)pp_f2i_s32(LD(cars, pp_ld_s16(ipa_s1 + 8 /*.player*/), magvel));
+                        STR(CarData_368, ipa_s1, state, 0);
+                        pp_scene_node_orient_place(LDR(CarData_368, ipa_s1, model), pp_ld_f32(car + 164 * 1u), pp_ld_f32(car + 168 * 1u), pp_ld_f32(car + 172 * 1u), ipa_f20, ipa_f22, ipa_f24);
+                        t = (s16)pp_f2i_s32(LD(cars, LDR(CarData_368, ipa_s1, player), magvel));
                         if (t < 100)
                             {
-                                m = pp_model_mat(pp_ld_s16(ipa_s1 + 6 /*.model*/));
+                                m = pp_model_mat(LDR(CarData_368, ipa_s1, model));
                                 mat3_scale(m, m, (f32)t / 1.0e2f);
                             }
                     }
                 else
                     if (arg1 != 0)
                         {
-                            pp_scene_node_orient_place(pp_ld_s16(ipa_s1 + 6 /*.model*/), pp_ld_f32(car + 164 * 1u), pp_ld_f32(car + 168 * 1u), pp_ld_f32(car + 172 * 1u), ipa_f20, ipa_f22, ipa_f24);
-                            t = (s16)pp_f2i_s32(LD(cars, pp_ld_s16(ipa_s1 + 8 /*.player*/), magvel));
+                            pp_scene_node_orient_place(LDR(CarData_368, ipa_s1, model), pp_ld_f32(car + 164 * 1u), pp_ld_f32(car + 168 * 1u), pp_ld_f32(car + 172 * 1u), ipa_f20, ipa_f22, ipa_f24);
+                            t = (s16)pp_f2i_s32(LD(cars, LDR(CarData_368, ipa_s1, player), magvel));
                             if (t < 100)
                                 {
-                                    m = pp_model_mat(pp_ld_s16(ipa_s1 + 6 /*.model*/));
+                                    m = pp_model_mat(LDR(CarData_368, ipa_s1, model));
                                     mat3_scale(m, m, (f32)t / 1.0e2f);
                                 }
-                            pp_st_s16(ipa_s1 + 4 /*.state*/, (s16)(pp_ld_s16(ipa_s1 + 4 /*.state*/) + 1));
-                            if (pp_ld_s16(ipa_s1 + 4 /*.state*/) >= 3)
+                            STR(CarData_368, ipa_s1, state, (s16)(LDR(CarData_368, ipa_s1, state) + 1));
+                            if (LDR(CarData_368, ipa_s1, state) >= 3)
                                 {
-                                    pp_st_s16(ipa_s1 + 4 /*.state*/, pp_f2i_s16(pp_Random(4.0f) + 2.0f));
+                                    STR(CarData_368, ipa_s1, state, pp_f2i_s16(pp_Random(4.0f) + 2.0f));
                                 }
                         }
                     else
-                        if (pp_ld_s16(ipa_s1 + 4 /*.state*/) >= 4)
+                        if (LDR(CarData_368, ipa_s1, state) >= 4)
                             {
-                                pp_st_s16(ipa_s1 + 4 /*.state*/, 3);
+                                STR(CarData_368, ipa_s1, state, 3);
                             }
                         else
                             {
-                                pp_st_s16(ipa_s1 + 4 /*.state*/, (s16)(pp_ld_s16(ipa_s1 + 4 /*.state*/) - 1));
+                                STR(CarData_368, ipa_s1, state, (s16)(LDR(CarData_368, ipa_s1, state) - 1));
                             }
-                if (pp_ld_s16(ipa_s1 + 4 /*.state*/) >= 6)
+                if (LDR(CarData_368, ipa_s1, state) >= 6)
                     {
-                        pp_st_s16(ipa_s1 + 4 /*.state*/, 5);
+                        STR(CarData_368, ipa_s1, state, 5);
                     }
-                if (pp_visual_show_set(pp_ld_s16(ipa_s1 + 4 /*.state*/) >= 0, ipa_s1) != 0)
+                if (pp_visual_show_set(LDR(CarData_368, ipa_s1, state) >= 0, ipa_s1) != 0)
                     {
-                        model_part_set((s32)LD(texframes, ipa_s2, tex_id), 0, (s32)pp_ld_u16(0x80161368u + (u32)pp_ld_s16(ipa_s1 + 4 /*.state*/) * 2u));
+                        model_part_set((s32)LD(texframes, ipa_s2, tex_id), 0, (s32)pp_ld_u16(0x80161368u + (u32)LDR(CarData_368, ipa_s1, state) * 2u));
                         return;
                     }
             }
 reload:
-        scene_node_hide(pp_ld_s16(ipa_s1 + 6 /*.model*/), 1, 15);
-        pp_st_s16(ipa_s1 + 4 /*.state*/, -1);
+        scene_node_hide(LDR(CarData_368, ipa_s1, model), 1, 15);
+        STR(CarData_368, ipa_s1, state, -1);
     }
 }
 
@@ -154,8 +155,8 @@ void pp_car_spark_update_tire2(u32 arg0, s16 arg1)
         s32 flag;
         s16 lvl;
         f32 f24;
-        car = 0x80152818u + (u32)pp_ld_s16(arg0 + 8 /*.player*/) * 952u;
-        rec = 0x8014A250u + (u32)pp_ld_s16(arg0 + 8 /*.player*/) * 2056u;
+        car = 0x80152818u + (u32)LDR(CarData_368, arg0, player) * 952u;
+        rec = 0x8014A250u + (u32)LDR(CarData_368, arg0, player) * 2056u;
         lvl = (s16)pp_f2i_s32(pp_ld_f32(rec + 1008 * 1u));
         flag = lvl >= 21 && (pp_ld_s32(car + 232 * 1u) & 16384) != 0;
         f24 = pp_ld_f32(car + 208 * 1u);

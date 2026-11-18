@@ -13,6 +13,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 static void pp_seq_notes_release(u32 state);
 static void pp_seq_notes_kill(u32 context);
@@ -24,7 +25,7 @@ static void pp_seq_notes_release(u32 state)
 {
     {
         u32 node;
-        node = pp_ld_u32(state + 3960 /*SequenceContext.active*/);
+        node = LDR(seq_8, state, active_head);
         if (node != 0)
             {
                 while (pp_ld_u32(node + 0 /*SequenceNode.next*/) != 0)
@@ -36,10 +37,10 @@ static void pp_seq_notes_release(u32 state)
                         pp_st_u32(node + 0 /*SequenceNode.next*/, LD(st_seq.note_free_list));
                         pp_st_u32(LD(st_seq.note_free_list) + 4 /*SequenceNode.previous*/, node);
                     }
-                ST(st_seq.note_free_list, pp_ld_u32(state + 3960 /*SequenceContext.active*/));
-                pp_st_u32(state + 3960 /*SequenceContext.active*/, 0);
+                ST(st_seq.note_free_list, LDR(seq_8, state, active_head));
+                STR(seq_8, state, active_head, 0);
             }
-        node = pp_ld_u32(state + 3964 /*SequenceContext.pending*/);
+        node = LDR(seq_8, state, pending_head);
         if (node != 0)
             {
                 while (pp_ld_u32(node + 0 /*SequenceNode.next*/) != 0)
@@ -51,8 +52,8 @@ static void pp_seq_notes_release(u32 state)
                         pp_st_u32(node + 0 /*SequenceNode.next*/, LD(st_seq.note_free_list));
                         pp_st_u32(LD(st_seq.note_free_list) + 4 /*SequenceNode.previous*/, node);
                     }
-                ST(st_seq.note_free_list, pp_ld_u32(state + 3964 /*SequenceContext.pending*/));
-                pp_st_u32(state + 3964 /*SequenceContext.pending*/, 0);
+                ST(st_seq.note_free_list, LDR(seq_8, state, pending_head));
+                STR(seq_8, state, pending_head, 0);
             }
     }
 }
@@ -61,13 +62,13 @@ static void pp_seq_notes_kill(u32 context)
 {
     {
         u32 entry;
-        entry = pp_ld_u32(context + 3960 /*SequenceContext.active*/);
+        entry = LDR(seq_8, context, active_head);
         while (entry != 0)
             {
                 voiceKillSound(pp_ld_u32(entry + 8 /*SequenceNode.identifier*/));
                 entry = pp_ld_u32(entry + 0 /*SequenceNode.next*/);
             }
-        entry = pp_ld_u32(context + 3964 /*SequenceContext.pending*/);
+        entry = LDR(seq_8, context, pending_head);
         while (entry != 0)
             {
                 voiceKillSound(pp_ld_u32(entry + 8 /*SequenceNode.identifier*/));

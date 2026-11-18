@@ -13,6 +13,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 static s8 pp_controller_present(u8 port);
 s32 pp_blit_controllers_present_update(u32 spr);
@@ -37,9 +38,9 @@ s32 pp_blit_controllers_present_update(u32 spr)
                         flag = 0;
                     }
             }
-        if (flag != pp_ld_s8(spr + 26 /*.unk1A*/))
+        if (flag != LDR(rec7_40, spr, hide))
             {
-                pp_st_s8(spr + 26 /*.unk1A*/, (s8)flag);
+                STR(rec7_40, spr, hide, (s8)flag);
                 UpdateBlit(spr);
             }
         return 1;

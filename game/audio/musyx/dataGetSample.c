@@ -13,6 +13,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 s32 pp_dataGetSample(u16 identifier, u32 sample);
 
@@ -29,13 +30,13 @@ s32 pp_dataGetSample(u16 identifier, u32 sample)
                 if (record != 0)
                     {
                         payload = record + 12 /*SampleRecord.descriptor*/;
-                        pp_st_u32(sample + 0 /*SampleInfo.frequency*/, pp_ld_u32(payload + 0 /*SamplePayload.frequency*/));
-                        pp_st_u32(sample + 4 /*SampleInfo.data*/, pp_ld_u32(record + 8 /*SampleRecord.data*/));
-                        pp_st_u32(sample + 8 /*SampleInfo.offset*/, 0);
-                        pp_st_u32(sample + 16 /*SampleInfo.loopStart*/, pp_ld_u32(payload + 8 /*SamplePayload.loopStart*/));
-                        pp_st_u32(sample + 12 /*SampleInfo.length*/, pp_ld_u32(payload + 4 /*SamplePayload.lengthFormat*/) & 16777215);
-                        pp_st_u32(sample + 20 /*SampleInfo.loopLength*/, pp_ld_u32(payload + 12 /*SamplePayload.loopLength*/));
-                        pp_st_u8(sample + 24 /*SampleInfo.format*/, (u8)(pp_ld_u32(payload + 4 /*SamplePayload.lengthFormat*/) >> 24));
+                        STR(unk_80056208, sample, frequency, pp_ld_u32(payload + 0 /*SamplePayload.frequency*/));
+                        STR(unk_80056208, sample, data, LDR(heap_80097798_5472, record, data));
+                        STR(unk_80056208, sample, offset, 0);
+                        STR(unk_80056208, sample, loopstart, LDR(heap_80097798_5472, payload, data));
+                        STR(unk_80056208, sample, length, LDR(heap_80097798_5472, payload, offset) & 16777215);
+                        STR(unk_80056208, sample, looplength, LDR(heap_80097798_5472, payload, looplength));
+                        STR(unk_80056208, sample, format, (u8)(LDR(heap_80097798_5472, payload, offset) >> 24));
                         pp_st_u32(0x80042668u, payload);
                         pp_st_u32(0x80042664u, record);
                         return 0;

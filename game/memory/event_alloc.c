@@ -14,6 +14,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 u32 pp_event_alloc(void);
 
@@ -23,8 +24,8 @@ u32 pp_event_alloc(void)
     {
         u32 node = LD(event_free_list.head);
         list_remove(0x80149808u, node);
-        pp_st_u8(node + 12 /*Node16.busy*/, 0);
-        pp_st_u32(node + 8 /*Node16.value*/, (LD(snd_handle.event_serial) << (pp_ld_u32(0x801460F8u) & 31)) | (pp_ld_u32(node + 8 /*Node16.value*/) & pp_ld_u32(0x80146104u)));
+        STR(heap_800992AC_384, node, busy, 0);
+        STR(heap_800992AC_384, node, handle, (LD(snd_handle.event_serial) << (pp_ld_u32(0x801460F8u) & 31)) | (LDR(heap_800992AC_384, node, handle) & pp_ld_u32(0x80146104u)));
         if (LD(snd_handle.event_serial) >= (~pp_ld_u32(0x80146104u) >> ((pp_ld_u32(0x801460F8u) + 1) & 31)))
             ST(snd_handle.event_serial, 1);
         else

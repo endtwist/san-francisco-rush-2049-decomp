@@ -11,6 +11,7 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#include "records.h"
 
 u8 pp_synth_mcmd_set_adsr(u32 state, u32 command);
 
@@ -23,8 +24,8 @@ u8 pp_synth_mcmd_set_adsr(u32 state, u32 command)
             {
                 pp_st_u16(_fp + 0 + 0 /*Envelope.attack*/, (u16)((pp_ld_u16(table + 0 /*PackedEnvelope.attack*/) >> 8) | (pp_ld_u16(table + 0 /*PackedEnvelope.attack*/) << 8)));
                 pp_st_u16(_fp + 0 + 2 /*Envelope.decay*/, (u16)((pp_ld_u16(table + 2 /*PackedEnvelope.decay*/) >> 8) | (pp_ld_u16(table + 2 /*PackedEnvelope.decay*/) << 8)));
-                pp_st_u16(_fp + 0 + 4 /*Envelope.sustain*/, (u16)((pp_ld_u16(table + 4 /*PackedEnvelope.sustain*/) >> 8) | (pp_ld_u16(table + 4 /*PackedEnvelope.sustain*/) << 8)));
-                pp_st_u16(_fp + 0 + 6 /*Envelope.release*/, (u16)((pp_ld_u16(table + 6 /*PackedEnvelope.release*/) >> 8) | (pp_ld_u16(table + 6 /*PackedEnvelope.release*/) << 8)));
+                pp_st_u16(_fp + 0 + 4 /*Envelope.sustain*/, (u16)((LDR(heap_80097798_12544, table, id) >> 8) | (LDR(heap_80097798_12544, table, id) << 8)));
+                pp_st_u16(_fp + 0 + 6 /*Envelope.release*/, (u16)((LDR(heap_80097798_12544, table, release) >> 8) | (LDR(heap_80097798_12544, table, release) << 8)));
                 hwSetADSR(pp_ld_u32(state + 96 /*MacroState.identifier60*/) & 255, _fp + 0);
                 pp_st_u32(state + 36 /*MacroState.flags24*/, pp_ld_u32(state + 36 /*MacroState.flags24*/) | 512);
             }

@@ -20,6 +20,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_race_stats_commit_mode2(void);
 
@@ -84,13 +85,13 @@ void pp_race_stats_commit_mode2(void)
                                             }
                                     }
                             }
-                        pp_st_u16(stats + 70 /*Stats96.count*/, (u16)(pp_ld_u16(stats + 70 /*Stats96.count*/) + 1));
-                        pp_st_u16(stats + 84 /*Stats96.updates*/, (u16)(pp_ld_u16(stats + 84 /*Stats96.updates*/) + 1));
-                        pp_st_u16(stats + 78 /*Stats96.samples*/, (u16)(pp_ld_u16(stats + 78 /*Stats96.samples*/) + pp_ld_u16(record + 64 /*Player.count*/)));
-                        pp_st_u16(stats + 68 /*Stats96.flagged*/, (u16)(pp_ld_u16(stats + 68 /*Stats96.flagged*/) + pp_ld_u8(0x80144018u + (u32)player * 1u)));
+                        STR(ghost_47548, stats, count, (u16)(LDR(ghost_47548, stats, count) + 1));
+                        STR(ghost_47548, stats, updates, (u16)(LDR(ghost_47548, stats, updates) + 1));
+                        STR(ghost_47548, stats, samples, (u16)(LDR(ghost_47548, stats, samples) + pp_ld_u16(record + 64 /*Player.count*/)));
+                        STR(ghost_47548, stats, flagged, (u16)(LDR(ghost_47548, stats, flagged) + pp_ld_u8(0x80144018u + (u32)player * 1u)));
                         for (sample = 0; sample < pp_ld_u8(0x80144018u + (u32)player * 1u); sample++)
-                            pp_st_f32(stats + 64 /*Stats96.sum*/, pp_ld_f32(stats + 64 /*Stats96.sum*/) + pp_ld_f32(0x80149A78u + (u32)player * 32u + (u32)sample * 4u));
-                        pp_st_u32(stats + 88 /*Stats96.distance*/, pp_f2i_u32((f32)pp_ld_u32(stats + 88 /*Stats96.distance*/) + pp_ld_f32(model + 264 /*Model952.distance*/) / 528.0f));
+                            STR(ghost_47548, stats, sum, LDR(ghost_47548, stats, sum) + pp_ld_f32(0x80149A78u + (u32)player * 32u + (u32)sample * 4u));
+                        STR(ghost_47548, stats, distance, pp_f2i_u32((f32)LDR(ghost_47548, stats, distance) + pp_ld_f32(model + 264 /*Model952.distance*/) / 528.0f));
                     }
                 profile_stats_commit(pp_ld_u32(record + 72 /*Player.handle*/), (u8)refresh);
             }

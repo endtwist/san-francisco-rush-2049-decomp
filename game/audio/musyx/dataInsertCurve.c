@@ -13,6 +13,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 s32 pp_dataInsertCurve(u16 id, u32 payload);
 
@@ -29,7 +30,7 @@ s32 pp_dataInsertCurve(u16 id, u32 payload)
         if (i < LD(data_registry.curve_count))
             {
                 entry = 0x80038610u + (u32)i * 8u;
-                if (pp_ld_u16(entry + 4 /*ResourceEntry.id*/) != id)
+                if (LDR(data_registry_112, entry, id) != id)
                     {
                         if (LD(data_registry.curve_count) < 2048)
                             {
@@ -48,7 +49,7 @@ s32 pp_dataInsertCurve(u16 id, u32 payload)
                 else
                     {
                         hwEnableIrq();
-                        pp_st_u16(entry + 6 /*ResourceEntry.references*/, (u16)(pp_ld_u16(entry + 6 /*ResourceEntry.references*/) + 1));
+                        STR(data_registry_112, entry, references, (u16)(LDR(data_registry_112, entry, references) + 1));
                         return 0;
                     }
             }
@@ -63,9 +64,9 @@ s32 pp_dataInsertCurve(u16 id, u32 payload)
                     hwEnableIrq();
                     return 0;
                 }
-        pp_st_u32(entry + 0 /*ResourceEntry.payload*/, payload);
-        pp_st_u16(entry + 4 /*ResourceEntry.id*/, id);
-        pp_st_u16(entry + 6 /*ResourceEntry.references*/, 1);
+        STR(data_registry_112, entry, payload, payload);
+        STR(data_registry_112, entry, id, id);
+        STR(data_registry_112, entry, references, 1);
         hwEnableIrq();
         return 1;
     }

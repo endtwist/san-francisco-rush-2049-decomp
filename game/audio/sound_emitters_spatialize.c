@@ -32,7 +32,7 @@ void pp_sound_emitters_spatialize(void)
         u32 next = LDR(heap_800C84FC_2816, s4, next);
         u32 v0 = snd_handle_lookup(LDR(heap_800C84FC_2816, s4, tag));
         u32 s0 = v0;
-        if (pp_ld_u32(v0 + 0x10) == 2 && pp_ld_u8(v0 + 0x1A) == 0 && pp_ld_s8(v0 + 0x19) == 0 &&
+        if (pp_ld_u32(v0 + 0x10) == 2 && LDR(heap_800992AC_5440, v0, msg_count) == 0 && LDR(heap_800992AC_5440, v0, looped) == 0 &&
             voice_is_active(pp_ld_u32(v0 + 0x3C)) == 0) {
             snd_node_free(s0);     /* s0 = v0 */
             s4 = next;

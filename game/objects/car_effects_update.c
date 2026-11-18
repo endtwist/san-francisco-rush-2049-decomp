@@ -14,6 +14,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_car_effects_update(s16 player);
 
@@ -85,9 +86,9 @@ void pp_car_effects_update(s16 player)
                 }
         for (i = 0; i < 21; i++, ({ u32 _o = callback; callback += 24u; _o; }))
             {
-                if (pp_ld_u32(callback + 20 /*C119Callback.function*/) != 0)
+                if (LDR(CarData_x, callback, function) != 0)
                     {
-                        pp_call_v(pp_ld_u32(callback + 20 /*C119Callback.function*/), "ii", "indirect", 2, pp_ai(callback), pp_ai(1));
+                        pp_call_v(LDR(CarData_x, callback, function), "ii", "indirect", 2, pp_ai(callback), pp_ai(1));
                     }
             }
         car_skids_update((s32)player);

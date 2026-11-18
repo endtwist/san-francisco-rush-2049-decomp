@@ -15,6 +15,7 @@
 #include "runtime/pp_rt.h"
 #include "race/race.h"
 #include "state.h"
+#include "records.h"
 
 #define G_TICK_LEN   0x8002AFB8u
 #define G_NO_PLAY    0x80114738u
@@ -48,25 +49,25 @@ s32 race_replay_step(s32 player, u32 dt_out)
         pp_st_f32(dt_out, pp_ld_f32(s + 0x34));
         f32 rate = pp_ld_f32(s + 0x34);
         if (LD(g_tick_len) != rate && LD(dt_pal_addr) == rate && tick_phase2(6)) return -1;
-        u32 pos = pp_ld_u32(s + 0x50);
-        if (pp_ld_u32(s + 0x54) == pos) {             /* end of stream: neutral controls */
+        u32 pos = LDR(hud_7544, s, pos);
+        if (LDR(hud_7544, s, len) == pos) {             /* end of stream: neutral controls */
             pp_st_s8(car + 0x732, 0);
             pp_st_s8(car + 0x731, 0);
             pp_st_f32(car + 0x720, 0.0f);
             pp_st_f32(car + 0x72C, 0.0f);
             pp_st_f32(car + 0x728, 0.0f);
         } else {
-            u32 base = pp_ld_u32(s + 0x4C);
+            u32 base = LDR(hud_7544, s, pos_buf);
             pp_st_s8(car + 0x730, (s8)((pp_ld_u8(base + pos) & 7) - 1));
-            pp_st_s8(car + 0x732, (s8)((pp_ld_u8(pp_ld_u32(s + 0x4C) + pp_ld_u32(s + 0x50)) & 8) >> 3));
-            pp_st_s8(car + 0x731, (s8)((pp_ld_u8(pp_ld_u32(s + 0x4C) + pp_ld_u32(s + 0x50)) & 0x10) >> 4));
-            u32 n = pp_ld_u32(s + 0x54);
-            pp_st_f32(car + 0x720, (f32)pp_ld_s8(pp_ld_u32(s + 0x4C) + pp_ld_u32(s + 0x50) + n) / 127.0f);
-            n = pp_ld_u32(s + 0x54);
-            pp_st_f32(car + 0x72C, (f32)(pp_ld_u8(pp_ld_u32(s + 0x4C) + pp_ld_u32(s + 0x50) + n + n) >> 4) / 15.0f);
-            n = pp_ld_u32(s + 0x54);
-            pp_st_f32(car + 0x728, (f32)(pp_ld_u8(pp_ld_u32(s + 0x4C) + pp_ld_u32(s + 0x50) + n + n) & 15) / 15.0f);
-            pp_st_u32(s + 0x50, pp_ld_u32(s + 0x50) + 1);
+            pp_st_s8(car + 0x732, (s8)((pp_ld_u8(LDR(hud_7544, s, pos_buf) + LDR(hud_7544, s, pos)) & 8) >> 3));
+            pp_st_s8(car + 0x731, (s8)((pp_ld_u8(LDR(hud_7544, s, pos_buf) + LDR(hud_7544, s, pos)) & 0x10) >> 4));
+            u32 n = LDR(hud_7544, s, len);
+            pp_st_f32(car + 0x720, (f32)pp_ld_s8(LDR(hud_7544, s, pos_buf) + LDR(hud_7544, s, pos) + n) / 127.0f);
+            n = LDR(hud_7544, s, len);
+            pp_st_f32(car + 0x72C, (f32)(pp_ld_u8(LDR(hud_7544, s, pos_buf) + LDR(hud_7544, s, pos) + n + n) >> 4) / 15.0f);
+            n = LDR(hud_7544, s, len);
+            pp_st_f32(car + 0x728, (f32)(pp_ld_u8(LDR(hud_7544, s, pos_buf) + LDR(hud_7544, s, pos) + n + n) & 15) / 15.0f);
+            STR(hud_7544, s, pos, LDR(hud_7544, s, pos) + 1);
         }
         rate = pp_ld_f32(s + 0x34);
         if (LD(g_tick_len) != rate && LD(dt_ntsc_addr) == rate && tick_phase2(5)) return 1;
@@ -75,18 +76,18 @@ s32 race_replay_step(s32 player, u32 dt_out)
 
     /* record (mode < 0): not once the car has finished, not past the end */
     if (LD(game_car, player, place_locked) != 0) return 0;
-    u32 pos = pp_ld_u32(s + 0x50);
-    if (!(pos < pp_ld_u32(s + 0x54))) return 0;
-    pp_st_u8(pp_ld_u32(s + 0x4C) + pos,
+    u32 pos = LDR(hud_7544, s, pos);
+    if (!(pos < LDR(hud_7544, s, len))) return 0;
+    pp_st_u8(LDR(hud_7544, s, pos_buf) + pos,
              (u8)(((u32)pp_ld_s8(car + 0x731) << 4) | (u32)(pp_ld_s8(car + 0x730) + 1) | ((u32)pp_ld_s8(car + 0x732) << 3)));
     f32 st = pp_ld_f32(car + 0x720) * 127.0f;
     f32 r = st < 0.0f ? pp_ld_f32(car + 0x720) * 127.0f - 0.5f : pp_ld_f32(car + 0x720) * 127.0f + 0.5f;
-    u32 n = pp_ld_u32(s + 0x54);
-    pp_st_u8(pp_ld_u32(s + 0x4C) + pp_ld_u32(s + 0x50) + n, (u8)pp_f2i_s32(r));
-    n = pp_ld_u32(s + 0x54);
+    u32 n = LDR(hud_7544, s, len);
+    pp_st_u8(LDR(hud_7544, s, pos_buf) + LDR(hud_7544, s, pos) + n, (u8)pp_f2i_s32(r));
+    n = LDR(hud_7544, s, len);
     u32 brake = pp_f2i_u32(pp_ld_f32(car + 0x728) * 15.0f + 0.5f) & 0xFFu;
     u32 gas = pp_f2i_u32(pp_ld_f32(car + 0x72C) * 15.0f + 0.5f);
-    pp_st_u8(pp_ld_u32(s + 0x4C) + pp_ld_u32(s + 0x50) + n + n, (u8)(brake | (gas << 4)));
-    pp_st_u32(s + 0x50, pp_ld_u32(s + 0x50) + 1);
+    pp_st_u8(LDR(hud_7544, s, pos_buf) + LDR(hud_7544, s, pos) + n + n, (u8)(brake | (gas << 4)));
+    STR(hud_7544, s, pos, LDR(hud_7544, s, pos) + 1);
     return 0;
 }

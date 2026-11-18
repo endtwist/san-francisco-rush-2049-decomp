@@ -8,6 +8,7 @@
  * ROM: 0x80098574 (128 bytes)
  */
 #include "pp_rt.h"
+#include "records.h"
 
 void pp_tree_walk(s32 arg0, u32 n, u32 count, u32 fn);
 
@@ -17,10 +18,10 @@ void pp_tree_walk(s32 arg0, u32 n, u32 count, u32 fn)
     {
         if (n != 0)
             {
-                pp_tree_walk(arg0, pp_ld_u32(n + 0 /*Node.child*/), count, fn);
+                pp_tree_walk(arg0, LDR(heap_800992AC_960, n, child), count, fn);
                 pp_call_v(fn, "ii", "indirect", 2, pp_ai(n), pp_ai((u32)pp_ld_s32(count)));
                 pp_st_s32(count, pp_ld_s32(count) + 1);
-                pp_tree_walk(arg0, pp_ld_u32(n + 4 /*Node.next*/), count, fn);
+                pp_tree_walk(arg0, LDR(heap_800992AC_960, n, next), count, fn);
             }
     }
 }

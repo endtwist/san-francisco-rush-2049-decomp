@@ -13,6 +13,7 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#include "records.h"
 
 u32 pp_heap_alloc_at(u32 addr, u32 size);
 
@@ -48,32 +49,32 @@ u32 pp_heap_alloc_at(u32 addr, u32 size)
         if (addr != result)
             {
                 n = addr - 32;
-                pp_st_u32(n + 4 /*Block.next*/, pp_ld_u32(b + 4 /*Block.next*/));
-                if (pp_ld_u32(n + 4 /*Block.next*/) != 0)
+                STR(unk_8038A3E0, n, next, pp_ld_u32(b + 4 /*Block.next*/));
+                if (LDR(unk_8038A3E0, n, next) != 0)
                     {
-                        pp_st_u32(pp_ld_u32(n + 4 /*Block.next*/) + 8 /*Block.prev*/, n);
+                        pp_st_u32(LDR(unk_8038A3E0, n, next) + 8 /*Block.prev*/, n);
                     }
                 else
                     {
                         pp_st_u32(heap + 12 /*Heap.last*/, n);
                     }
-                pp_st_u32(n + 16 /*Block.owner*/, 0);
-                pp_st_s8(n + 20 /*Block.used*/, 1);
-                pp_st_u8(n + 21 /*Block.tag*/, 0);
+                STR(unk_8038A3E0, n, owner, 0);
+                STR(unk_8038A3E0, n, used, 1);
+                STR(unk_8038A3E0, n, tag, 0);
                 pp_st_u8(n + 22 /*Block.pad16*/ + 0 * 1u, 0);
-                pp_st_u32(n + 0 /*Block.magic*/, 4275878552u);
+                STR(unk_8038A3E0, n, magic, 4275878552u);
                 before = addr - b - 32;
-                pp_st_u32(n + 12 /*Block.size*/, pp_ld_u32(b + 12 /*Block.size*/) - before);
+                STR(unk_8038A3E0, n, size, pp_ld_u32(b + 12 /*Block.size*/) - before);
                 if (before >= 64)
                     {
-                        pp_st_u32(n + 8 /*Block.prev*/, b);
+                        STR(unk_8038A3E0, n, prev, b);
                         pp_st_u32(b + 4 /*Block.next*/, n);
-                        pp_st_u32(b + 12 /*Block.size*/, pp_ld_u32(b + 12 /*Block.size*/) - pp_ld_u32(n + 12 /*Block.size*/) - 32);
+                        pp_st_u32(b + 12 /*Block.size*/, pp_ld_u32(b + 12 /*Block.size*/) - LDR(unk_8038A3E0, n, size) - 32);
                     }
                 else
                     {
                         prev = pp_ld_u32(b + 8 /*Block.prev*/);
-                        pp_st_u32(n + 8 /*Block.prev*/, prev);
+                        STR(unk_8038A3E0, n, prev, prev);
                         pp_st_u32(pp_ld_u32(b + 8 /*Block.prev*/) + 4 /*Block.next*/, n);
                         prev = pp_ld_u32(b + 8 /*Block.prev*/);
                         pp_st_u32(prev + 12 /*Block.size*/, pp_ld_u32(prev + 12 /*Block.size*/) + addr - b - 32);
@@ -84,22 +85,22 @@ u32 pp_heap_alloc_at(u32 addr, u32 size)
         if (pp_ld_u32(b + 12 /*Block.size*/) - size >= 64)
             {
                 n = b + size * 1u + 32 * 1u;
-                pp_st_u32(n + 4 /*Block.next*/, pp_ld_u32(b + 4 /*Block.next*/));
-                if (pp_ld_u32(n + 4 /*Block.next*/) != 0)
+                STR(unk_8038A3E0, n, next, pp_ld_u32(b + 4 /*Block.next*/));
+                if (LDR(unk_8038A3E0, n, next) != 0)
                     {
-                        pp_st_u32(pp_ld_u32(n + 4 /*Block.next*/) + 8 /*Block.prev*/, n);
+                        pp_st_u32(LDR(unk_8038A3E0, n, next) + 8 /*Block.prev*/, n);
                     }
                 else
                     {
                         pp_st_u32(heap + 12 /*Heap.last*/, n);
                     }
-                pp_st_u32(n + 8 /*Block.prev*/, b);
-                pp_st_u32(n + 12 /*Block.size*/, pp_ld_u32(b + 12 /*Block.size*/) - size - 32);
-                pp_st_u32(n + 16 /*Block.owner*/, 0);
-                pp_st_s8(n + 20 /*Block.used*/, 0);
-                pp_st_u8(n + 21 /*Block.tag*/, 0);
+                STR(unk_8038A3E0, n, prev, b);
+                STR(unk_8038A3E0, n, size, pp_ld_u32(b + 12 /*Block.size*/) - size - 32);
+                STR(unk_8038A3E0, n, owner, 0);
+                STR(unk_8038A3E0, n, used, 0);
+                STR(unk_8038A3E0, n, tag, 0);
                 pp_st_u8(n + 22 /*Block.pad16*/ + 0 * 1u, 0);
-                pp_st_u32(n + 0 /*Block.magic*/, 4275878552u);
+                STR(unk_8038A3E0, n, magic, 4275878552u);
                 pp_st_u32(b + 4 /*Block.next*/, n);
                 pp_st_u32(b + 12 /*Block.size*/, size);
             }

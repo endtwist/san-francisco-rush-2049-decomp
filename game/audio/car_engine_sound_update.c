@@ -21,6 +21,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 static void pp_eng_volume(s32 h, f32 value);
 void pp_car_engine_sound_update(u32 m);
@@ -63,7 +64,7 @@ void pp_car_engine_sound_update(u32 m)
             {
                 rpm = (f32)pp_ld_s16(m + 2000 /*.rpm*/);
             }
-        load = pp_ld_f32(m + 1028 /*.f404*/);
+        load = LDR(Car, m, engine_torque);
         if (!(LD(g_gstate) & 4194304) && pp_ld_s8(m + 1996 /*.unk7CC*/) != 2 && !(rpm < 8.9e2f))
             {
                 rpm = 8.9e2f;

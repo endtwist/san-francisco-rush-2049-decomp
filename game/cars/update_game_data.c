@@ -22,6 +22,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_update_game_data(void);
 
@@ -50,7 +51,7 @@ void pp_update_game_data(void)
                         continue;
                     }
                 m = 0x8014A250u + (u32)i * 2056u;
-                pp_st_u32(gc + 0 /*CarData.u0*/, pp_ld_u32(m + 1808 /*Model.u710*/));
+                STR(CarData_x, gc, u0, pp_ld_u32(m + 1808 /*Model.u710*/));
                 pp_st_f32(gc + 4 /*CarData.f4*/, pp_ld_f32(m + 1812 /*Model.f714*/));
                 pp_st_f32(gc + 8 /*CarData.dr_pos*/ + 0 * 4u, pp_ld_f32(m + 1940 /*Model.pos*/ + 0 * 4u));
                 pp_st_f32(gc + 8 /*CarData.dr_pos*/ + 1 * 4u, pp_ld_f32(m + 1940 /*Model.pos*/ + 1 * 4u));

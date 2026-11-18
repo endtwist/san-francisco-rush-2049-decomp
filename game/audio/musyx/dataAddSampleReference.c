@@ -14,6 +14,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 s32 pp_dataAddSampleReference(u16 id, u32 records);
 
@@ -31,7 +32,7 @@ s32 pp_dataAddSampleReference(u16 id, u32 records)
                     {
                         if (pp_ld_u16(records + 2 /*SampleRecord.references*/) == 0)
                             {
-                                pp_st_u32(records + 8 /*SampleRecord.data*/, LD(arr_800385A8, index, base) + pp_ld_u32(records + 4 /*SampleRecord.offset*/) * 1u);
+                                STR(heap_80097798_5472, records, data, LD(arr_800385A8, index, base) + LDR(heap_80097798_5472, records, offset) * 1u);
                                 pp_st_u32(_fp + 0, records + 12 /*SampleRecord.descriptor*/);
                                 hwSaveSample(_fp + 0, records + 8 /*SampleRecord.data*/);
                             }

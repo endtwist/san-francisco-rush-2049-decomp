@@ -15,6 +15,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 static u32 pp_snd_handle_lookup(s32 h);
 static void pp_voice_slot_hook_noop(u32 c);
@@ -59,7 +60,7 @@ s32 pp_voice_is_playing(s32 h)
                 rom_osSendMesg(0x80142728u, 0, 0);
                 return 0;
             }
-        pp_voice_slot_hook_noop(pp_ld_u32(e + 64 /*Entity.cam*/));
+        pp_voice_slot_hook_noop(LDR(heap_800992AC_5440, e, camera));
         rom_osSendMesg(0x80142728u, 0, 0);
         return pp_voice_playing_check(h);
     }

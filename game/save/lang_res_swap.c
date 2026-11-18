@@ -12,6 +12,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_lang_res_swap(s32 arg0, s32 arg1);
 
@@ -36,8 +37,8 @@ void pp_lang_res_swap(s32 arg0, s32 arg1)
                         res_debug_hook(v, 1, 1);
                         r = 0x80156D38u + (u32)v * 20u;
                         pp_st_s8(r + 0 /*ResSlot.f0*/, 0);
-                        pp_st_s8(r + 1 /*ResSlot.loaded*/, 0);
-                        pp_st_u8(r + 6 /*ResSlot.type*/, (u8)arg1);
+                        STR(track_17812, r, loaded, 0);
+                        STR(track_17812, r, type, (u8)arg1);
                         pp_st_s8(r + 4 /*ResSlot.f4*/, 0);
                         res_slot_type_init(v);
                         res_load(v);

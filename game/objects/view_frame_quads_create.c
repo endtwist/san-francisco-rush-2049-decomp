@@ -12,6 +12,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_view_frame_quads_create(void);
 
@@ -55,7 +56,7 @@ void pp_view_frame_quads_create(void)
                 if (pp_ld_s32(0x8011463Cu + (u32)(LD(g_nplayers) - 1) * 4u) == 1)
                     {
                         list = pp_ld_u32(0x80114628u + (u32)i * 4u);
-                        for (k = 0; k < pp_ld_s16(list + 0 /*.count*/); k++)
+                        for (k = 0; k < LDR(hud_options_x, list, count); k++)
                             {
                                 pp_st_s16(list + 20 /*.pts*/ + (u32)k * 20u + 0 /*.x*/, pp_f2i_s16(pp_ld_f32(0x80114264u + (u32)(LD(g_nplayers) - 1) * 224u + 0 /*.slot*/ + (u32)i * 56u + 24 /*.xs*/ + (u32)k * 4u)));
                                 pp_st_s16(list + 20 /*.pts*/ + (u32)k * 20u + 2 /*.y*/, pp_f2i_s16(pp_ld_f32(0x80114264u + (u32)(LD(g_nplayers) - 1) * 224u + 0 /*.slot*/ + (u32)i * 56u + 40 /*.ys*/ + (u32)k * 4u)));
