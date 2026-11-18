@@ -25,7 +25,7 @@ import argparse, collections, glob, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WIDTH = {'u8': 1, 's8': 1, 'bool': 1, 'u16': 2, 's16': 2, 'u32': 4, 's32': 4, 'f32': 4, 'u64': 8, 's64': 8, 'f64': 8}
-LANE = re.compile(r'^N\d+\.tsv$')
+LANE = re.compile(r'^N\d+[a-z]?\.tsv$')
 
 
 def main():

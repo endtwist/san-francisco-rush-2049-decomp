@@ -1,0 +1,179 @@
+key	struct_path	name	type	confidence	evidence
+0x8004BE80	seq	current_context	u32	high	pointer to the SequenceContext being stepped; seqHandle sets it per instance, seq_note_alloc/note_free reach the +0xF78/+0xF7C lists through it
+0x80043EB0	seq	note_free_list	u32	high	head of the free SequenceNode pool: seq_note_pool_init links 256 nodes, seq_note_alloc pops it, seq_note_free pushes
+0x8004BE78	seq	current_index	u32	medium	seqHandle stores the instance index i here; passed as the set argument to synthStartSound and inpSetMidiCtrl in the track handlers
+0x8004BE7B	seq	current_index_byte	u8	medium	low byte of seq.current_index (big-endian) read as the set argument of inpSetMidiCtrl by seq_channel_volume_set/ctrl130_set
+0x8004BE7C	seq	current_fade_out_active	u8	medium	seqHandle stores synthIsFadeOutActive(channel) for the current instance; read in seq_track_events_handle
+0x8004BE84	seq	public_id_counter	u32	high	seqInit/seq_id_counter_reset zero it; seq_public_id_new post-increments it (31-bit public sequence id)
+0x801392D8+0x0	carflags[i]	flags	u32	medium	per-car u32 flag word: car_wheel_fx_spawn sets (256<<type) once-flags, car_effect_entities_update clears them, car_vis_flag_clear clears visibility bits, effect_entity_pool_init zeroes it
+0x8002AFC8+0x0	gViewportBoundsTable[i]	left_min	s16	high	update_viewport accepts a moved viewport only while left/right/top/bottom stay inside this per-TV-type row (stride 16: left lo/hi, right lo/hi, top lo/hi, bottom lo/hi)
+0x8002AFC8+0x2	gViewportBoundsTable[i]	left_max	s16	high	update_viewport limit row field 1: upper bound for the left edge
+0x8002AFC8+0x4	gViewportBoundsTable[i]	right_min	s16	high	update_viewport limit row field 2: lower bound for the right edge
+0x8002AFC8+0x6	gViewportBoundsTable[i]	right_max	s16	high	update_viewport limit row field 3: upper bound for the right edge
+0x8002AFC8+0x8	gViewportBoundsTable[i]	top_min	s16	high	update_viewport limit row field 4: lower bound for the top edge
+0x8002AFC8+0xA	gViewportBoundsTable[i]	top_max	s16	high	update_viewport limit row field 5: upper bound for the top edge
+0x8002AFC8+0xC	gViewportBoundsTable[i]	bottom_min	s16	high	update_viewport limit row field 6: lower bound for the bottom edge
+0x8002AFC8+0xE	gViewportBoundsTable[i]	bottom_max	s16	high	update_viewport limit row field 7: upper bound for the bottom edge
+0x80143FF8	snd_free_list	indirect	u8	high	List header byte 0 (list_insert_before/list_remove); boot_gfx list_head_init; free list of sound-source nodes (snd_node_free pushes, snd_play/voice_play_3d pop)
+0x80143FF9	snd_free_list	doubly	u8	high	List header byte 1 (doubly-linked flag) of the sound-source free list
+0x80143FFC	snd_free_list	count	u32	high	List header +4: list_insert_before increments, list_remove decrements
+0x80144000	snd_free_list	head	u32	high	List header +8: snd_play and voice_play_3d take node = *(0x80143FF8+8); snd_node_free inserts before it
+0x80144004	snd_free_list	tail	u32	high	List header +0xC (tail), appended by list_insert_before when before=0
+0x80144C50	snd_wait_list	indirect	u8	high	List header byte 0 of the waiting-sound list (boot_gfx list_head_init; snd_play/voice_play_3d insert new voices here, sound_frame_update drains it)
+0x80144C51	snd_wait_list	doubly	u8	high	List header byte 1 of the waiting-sound list
+0x80144C54	snd_wait_list	count	u32	high	List header +4 of the waiting-sound list
+0x80144C5C	snd_wait_list	tail	u32	high	List header +0xC of the waiting-sound list (head +8 is the existing list2)
+0x80144C48	snd_voices	table	u32	high	pointer to the voice table, 24-byte entries (voice_is_active: id at +8, flag bytes +0/+1; voices_update walks it)
+0x8002C630	snd_engine	initialized	u8	high	snd_init_engine sets 1, snd_reinit clears 0; snd_fx_volume/sndSeqContinue/sndSeqSpeed/s3d_emitters_remove_all act only when set
+0x8017A638	gfx_state	tlut_mode	s32	high	render_display_list/scene_node_model_draw cache the last G_SETOTHERMODE_H TEXTLUT value emitted: 0 = G_TT_NONE (fmt 0), 1 = G_TT_RGBA16 (fmt 2)
+0x80142780+0x0	old_trans[i]	unlocked	s8	high	snapshot copy of the per-player transmission unlock bytes (UNL_TRANS u8[p][8]) taken by results_flow_update and compared by unl_recompute
+0x801427C0+0x0	texframes[i]	tex_id	u16	medium	u16 texture/sprite id table: battle_hud2/3 and fe10_attract index it by icon/frame, car_trail_slot_init takes texture ids from it
+0x80146104	snd_handle	index_mask	s32	high	boot_gfx sets 2^k-1 for the sound-source count; event_alloc/voice_play_3d/snd_play keep (handle & mask) as the pool index
+0x801460F8	snd_handle	serial_shift	s32	high	boot_gfx stores k (highest set bit of the count, rounded up); the handle serial is shifted left by it in event_alloc/voice_play_3d/snd_play
+0x80110254	snd_handle	source_serial	u32	high	serial counter stamped into sound-source node tags in voice_play_3d/snd_play/snd_start_cmd; wraps to 1
+0x80110258	snd_handle	event_serial	u32	high	serial counter stamped into event node handles in event_alloc; wraps to 1
+0x80110244	snd_sources	table	u32	high	pool of 68-byte sound-source nodes allocated in boot_gfx (count*0x44); indexed by handle & index_mask in entity_hierarchy_update
+0x80110264	snd_sources	capacity	s32	high	boot_gfx: min(2*v,0x40) raised to v+s4; sizes the 0x44-byte node pool and its free list
+0x8011025C	snd_buffers	listener	u32	medium	heap pointer freed by voice_buffers_free/game_late_init; snd_listener_add returns -1 while it is zero
+0x80110260	snd_buffers	voice_manager	u32	medium	heap pointer freed by voice_buffers_free/game_late_init; voice_play_3d returns -1 while it is zero
+0x8004FA18	snd_engine	voice_count	u8	high	snd_reinit stores the voice count (or 32); streamInit/streamHandle loop to it; voiceAllocate compares class limits against it
+0x8004FF20	s3d	group_count	u8	high	s3d_starting_emitter_add scans EmitGroup records (0x8004FDA0, 12 bytes) up to it and appends at it (max 32); s3d_start_lists_clear zeroes it
+0x800502A8	s3d	start_queue_count	u8	high	s3d_starting_emitter_add takes 28-byte LargeNodes at 0x8004FF28 + count*28 (max 32) and increments it; s3d_start_lists_clear zeroes it
+0x80050430	s3d	running_entry_count	u8	high	s3d_running_emitter_add takes 12-byte small nodes at 0x800502B0 indexed by it; s3d_start_lists_clear zeroes it
+0x8004FD50	s3d	emitter_list	u32	high	head of the emitter StateNode list: s3dInit clears it, s3d_emitters_remove_all walks and unlinks it
+0x800504C0	voice_pool	free_head	u8	high	voiceFree: free-list head (255 = empty); voiceAllocate takes the head voice
+0x800504C1	voice_pool	free_tail	u8	high	voiceFree appends the freed voice after this tail index
+0x800504C2	voice_pool	external_in_use	u8	high	count of external (sound effect) voices in use; voiceAllocate compares it with limit 0x8004FA1A, voiceFree decrements when the voice's external flag is set
+0x800504C3	voice_pool	sequenced_in_use	u8	high	count of sequenced voices in use; voiceAllocate compares it with limit 0x8004FA19, voiceFree decrements otherwise
+0x8004FA19	voice_pool	sequenced_limit	u8	medium	voiceAllocate limit for sequenced voices (header comment)
+0x8004FA1A	voice_pool	external_limit	u8	medium	voiceAllocate limit for external voices (header comment)
+0x8004BE94	voice_pool	alloc_locked	u8	high	voiceAllocate returns -1 while it is non-zero; snd_init_engine/sndIsIdle also read it
+0x80038390	snd_group_stack	count	s16	high	sndPushGroup stores the group at 0x80038398 + count*4 and increments it (max 128); sndPopGroup decrements; dataInitStack clears
+0x800385A0	data_registry	sample_dir_count	s32	high	dataInit zeroes it; dataInsertSDir/dataRemoveSDir/dataGetSample walk the RegisteredSamples array at 0x800385A8
+0x80038608	data_registry	curve_count	s32	high	dataInit zeroes it; dataInsertCurve/dataRemoveCurve/dataGetCurve keep the sorted ResourceEntry array (max 2048) at 0x80038610
+0x8003C610	data_registry	keymap_count	s32	high	dataInit zeroes it; dataGetKeymap/dataInsertKeymap/dataRemoveKeymap
+0x8003CE18	data_registry	layer_count	s32	high	dataInit zeroes it; dataGetLayer/dataInsertLayer/dataRemoveLayer
+0x80042228	data_registry	fx_count	s32	high	dataInit zeroes it; dataGetFX/dataInsertFX/dataRemoveFX
+0x8003DA20	data_registry	macro_count	s32	high	dataInit zeroes it; dataInsertMacro/dataRemoveMacro
+0x801527C8	heap	default_heap	u32	high	heap argument 0 resolves to *0x801527C8 in heap_alloc/heap_free/heap_compact; heap_system_init stores the header there
+0x801613B4	prim_pool	count	s32	high	prim_alloc scans the 88-byte records at 0x8015B268 up to it (max 200) and grows it; 0x8014269C is the high-water mark
+0x801551D8+0x0	chase_follow_timer[i]	timer	f32	high	View3Cam header: per-view follow-distance timer; rises or falls by the frame time with speed, clamped at 0
+0x8011F010+0x0	asin_acos_coef[i]	coef	f32	medium	scene_walk/scene_node_model_draw read the constants of the rational asin/acos approximation from this table
+0x8012E638+0x0	fixed_camera_pos[i]	x	f32	high	fix_camera_in_space stores the fixed camera point at 0x8012E638 + view*12 (+0 x, +4 y, +8 z)
+0x8012E638+0x4	fixed_camera_pos[i]	y	f32	high	fix_camera_in_space stores the fixed camera point at 0x8012E638 + view*12 (+4 y)
+0x8012E638+0x8	fixed_camera_pos[i]	z	f32	high	fix_camera_in_space stores the fixed camera point at 0x8012E638 + view*12 (+8 z)
+0x80050548+0x0	voice_channel_head[i]	voice_index	u8	high	voiceSetPriority pushes a voice at the head of its channel list (255 = empty); voiceRemovePriority unlinks
+0x80050A48	voice_group_list	head	u16	high	voiceSetPriority compares and links GroupLink nodes against it (0xFFFF = empty)
+0x80050C50	vid_list	head	u32	high	head of the sorted voice-id node list searched by vid_list_find/vidMakeNew/vidGetInternalId (audio-musyx.md handle list)
+0x80050C54	vid_list	free_nodes	u32	high	head of the free vid node list; voiceKill returns the voice's node to it
+0x80043EB8+0xFEE	arr_80043EB8[i]	flags	u8	high	SequenceContext flags byte: seqPause/seqVolume set 8, sndSeqContinue clears 8, seqMute 16, seqSpeed 32, seqVolume 128
+0x8003828C	hw	ai_sample_rate	u32	high	hw_ai_init stores the rate osAiSetFrequency actually obtained; hw_ai_thread compares it with 22050, hw_env_update divides by it
+0x800382A4	hw	subframes_per_frame	u32	high	hw_init_common: rate/60/192 rounded; 0x800382A0 is its countdown copy and 0x8004F808 gets it times 192
+0x800382A0	hw	subframes_left	u32	high	hw_init_common copies subframes_per_frame into it; hw_subframe_process counts it down
+0x8004F808	synth	frame_samples	s32	high	hw_init_common stores subframes_per_frame*192 (samples per video frame); seqHandle/synth_update act only when non-zero, seq_tick_rate_update scales by it
+0x8004F800	synth	mixer_rate	s32	high	synthInit stores the mixer rate configuration; hwFrq2Pitch and seq_tick_rate_update divide by it
+0x8004F2F8	synth	mono	u8	high	synthInit clears it; snd_set_mono sets it; synth_voices_update forces pan centre and no surround when set
+0x800382CC	hw	dma_busy	u8	high	hw_dma_init clears it; hw_dma_exit spins until the audio thread clears it
+0x800382CD	hw	task_pending	u8	high	hw_init_common clears it; hw_task_submit sets it; hw_task_wait waits only while set
+0x800382E4	hw	work_buffer	u32	high	hw_voices_alloc allocates 664 bytes (zeroed) here; hw_voices_free frees it; hw_subframe_build stores it in AudioBlock.work
+0x800382E8	hw	delay_loop	u32	high	active delay (AudioLoop) pointer set by hw_delay_alloc; hw_subframe_build stores it in AudioBlock.loop and reads its length (+4)
+0x800382EC	hw	delay_position	s32	high	hw_subframe_build: advances by 192 per subframe, stored/192 in AudioBlock.sample, wraps to 0 at the loop length
+0x800382F0	hw	delay_buffer	u32	high	hw_delay_alloc allocates the 2-bytes-per-frame delay buffer here; hw_delay_exit frees it
+0x800382A8	hw	dma_slot_count	u16	medium	hw_dma_init: count*((rate/50*k)/192+1); sizes the 12-byte records at 0x8003802C (x2)
+0x80038024	hw	pre_frame_hook	u32	medium	snd_audio_frame calls the optional hook at the start of a frame
+0x80038020	hw	frame_hook	u32	medium	snd_audio_frame calls the optional hook after the previous DMA list is reset
+0x80038030	hw	cmd_cursor	u32	medium	hw_frame_begin/hw_subframe_build: record allocation cursor at AudioBlock.commands
+0x80038034	hw	cmd_cursor_aligned	u32	medium	hw_frame_begin/hw_subframe_build: same cursor rounded down to 16 bytes
+0x80038360	hw	last_built_index	u16	medium	snd_audio_frame builds subframes from it up to the AI play index (0xFFFF until the first position is recorded)
+0x80038228+0x0	ai_buffers[i]	ptr	u32	high	hw_ai_thread allocates 768-byte buffers in a chain; audio_thread queues ptr[playing_index] with osAiSetNextBuffer(buf, 768)
+0x80038228	hw	ai_buffer0	u32	high	first AI ring buffer pointer, allocated in hw_ai_thread (count*768), zeroed with rom_bzero
+0x8002CC50	snd_rand	seed	u32	high	sndRand multiplies it by 2822053219 and returns the top bits (LCG)
+0x80050A4C	vid_list	next_id	u32	high	vid_next_id/vidMakeNew post-increment it (skipping 0xFFFFFFFF); vidInit resets it
+0x800561E0+0x0	last_started[i]	voice_index	u8	high	voiceInitLastStarted sets 255 for the 32 external voices; voiceSetLastStarted stores the index; voiceIsLastStarted compares
+0x80042640	data_lookup	macro_result	u32	medium	dataGetMacro stores the sndBSearch result here and returns its value field
+0x80042678	data_lookup	curve_result	u32	medium	dataGetCurve stores the sndBSearch result here and returns its value field
+0x80042688	data_lookup	keymap_result	u32	medium	dataGetKeymap stores the sndBSearch result here and returns its value field
+0x80146140	voice_req_free_list	head	u32	high	List header +8 of the free list at 0x80146138: voice_request_start/volume_set return nodes to it, voices_init links the 32-byte pool nodes into it
+0x80146144	voice_req_free_list	tail	u32	high	List header +0xC of the voice-request free list (0x80146138)
+0x80146168	voice_req_active_list	head	u32	high	List header +8 of the active voice-request list 0x80146160 (voice_request_start puts nodes on its front, voices_update walks it)
+0x8014616C	voice_req_active_list	tail	u32	high	List header +0xC of the active voice-request list
+0x80146160	voice_req_active_list	indirect	u8	high	List header byte 0 (pp_list_init at snd_listener_voice_pools_init)
+0x80146161	voice_req_active_list	doubly	u8	high	List header byte 1
+0x80146164	voice_req_active_list	count	u32	high	List header +4
+0x80146178	snd_listener_free_list	head	u32	high	List header +8 of the listener packet free list 0x80146170 (snd_listener_add takes the head, snd_listeners_free returns packets)
+0x8014617C	snd_listener_free_list	tail	u32	high	List header +0xC of the listener packet free list
+0x80146170	snd_listener_free_list	indirect	u8	high	List header byte 0 (pp_list_init in snd_listener_voice_pools_init)
+0x80146171	snd_listener_free_list	doubly	u8	high	List header byte 1
+0x80146174	snd_listener_free_list	count	u32	high	List header +4
+0x80146188	snd_listener_list	indirect	u8	high	List header byte 0 of the active listener list (snd_listener_add inserts packets, snd_listeners_free removes)
+0x80146189	snd_listener_list	doubly	u8	high	List header byte 1 of the active listener list
+0x8014618C	snd_listener_list	count	s32	high	List header +4 of the active listener list
+0x80146190	snd_listener_list	head	u32	high	List header +8 of the active listener list
+0x80146194	snd_listener_list	tail	u32	high	List header +0xC of the active listener list
+0x801461B0	voice_entity_free_list	indirect	u8	high	List header byte 0 of the voice entity free list (voice_entity_alloc takes the head, snd_node_free pushes owners)
+0x801461B1	voice_entity_free_list	doubly	u8	high	List header byte 1 of the voice entity free list
+0x801461B4	voice_entity_free_list	count	u32	high	List header +4 of the voice entity free list
+0x801461B8	voice_entity_free_list	head	u32	high	List header +8 of the voice entity free list (voice_entity_alloc reads *(0x801461B0+8))
+0x801461BC	voice_entity_free_list	tail	u32	high	List header +0xC of the voice entity free list
+0x801461E8	voice_entity_active_list	indirect	u8	high	List header byte 0 of the active voice entity list (voice_play_3d inserts, snd_node_free removes)
+0x80144021	snd_playing_list	doubly	u8	high	List header byte 1 of the playing-sound list 0x80144020 (boot_gfx list_head_init)
+0x80144024	snd_playing_list	count	u32	high	List header +4: sound_frame_update copies it to 0x80110278 (playing count)
+0x80144028	snd_playing_list	head	u32	high	List header +8: sound_frame_update walks the playing list from *(0x80144020+8)
+0x8014402C	snd_playing_list	tail	u32	high	List header +0xC of the playing-sound list
+0x801460F4	snd_voices	count	s32	high	voice_request_start scans this many 24-byte entries of the table at *0x80144C48; voices_update loops to it
+0x80110288	snd_voices	handle_counter	u32	high	voice_request_start builds handle = (counter << 8) | index; counter wraps to 1 at 0xFFFFFF
+0x8011028C	snd_voices	stop_pending	s32	high	voices_stop_all sets it to 1 (stop-pending byte); voices_update clears it after processing
+0x80146100	voice_req	pool	u32	high	voices_init heap-allocates n*32 bytes here and links every node into the free list 0x80146138; voices_shutdown frees it
+0x8011024C	snd_cmds	start_count	s32	high	snd_voice_rank_apply stores start commands in 0x80143AE8[count++]; sound_frame_update resets and sends them
+0x80110250	snd_cmds	stop_count	s32	high	snd_voice_rank_apply stores stop commands in 0x80143CF0[count++]; sound_frame_update resets and sends them
+0x80146200	snd_manager	voice_limit	s32	high	boot_gfx stores its first argument; snd_voice_rank_apply stops sounds ranked at 0.75 times it; sizes the node pool
+0x8011023C	snd_manager	running	s8	high	boot_gfx sets 1 at the end of setup; sound_frame_update and voice_manager_shutdown act only while set
+0x80110248	snd_priority_tree	nodes	u32	high	boot_gfx allocates n*3*4 bytes (12-byte tree nodes); sound_frame_update indexes it by the tree count at 0x80143F58+4; freed by voice_manager_shutdown
+0x80110270	events	pool	u32	high	boot_gfx allocates 6 records of 0x3C bytes and links them into the event free list 0x80149808 (event_alloc)
+0x8015B250	gfx_frame	block	u32	high	per-frame graphics data block: +0 viewports, +64 vtx, +128 proj, +384 look, +640 lookat, +1664 identity matrix, display list from +40128 (render_view, frame_task_submit)
+0x8015B260	gfx_frame	mtx_cursor	u32	high	gfx_frame_begin sets it to block+1728; scene_walk emits matrices at it and advances it by 64 per node
+0x8015B254	scene	root	s16	high	index of the main scene root node (68-byte nodes at 0x8012E700, -1 = none); scene_reset sets -1, scene_node_free moves it to the sibling, render_view walks it
+0x8017A508	gfx_state	last_texture	u32	medium	render_view caches the last texture record whose commands it emitted; cleared at view start and in scene_walk/ui_frame_draw
+0x801613B8	scene	view_scale	f32	medium	scene_reset/race_prepare_step set 1.0; render_view scales the look-at rotation and vertex positions by it when not 1
+0x80124FC4	scene_extra	root_a_filter	s16	medium	scene_walk skips nodes whose flag bit 0x40000 disagrees with it; render_view draws the extra root 0x80124FCC under it
+0x80124FCC	scene_extra	root_a	s16	high	scene_walk stores the first skipped node index (node-0x8012E700)/68 here (-1 = none); render_view draws it as an extra scene root
+0x80124FE0	scene_extra	root_b_filter	s16	medium	scene_walk skips nodes whose flag bit 0x800000 disagrees with it
+0x80124FE2	scene_extra	root_b	s16	high	scene_walk stores the first skipped node index here; render_view draws it as the second extra scene root
+0x8011EAA0	music	song_handle	s32	high	audio_init sets -1; music_start stores the sndSeqPlayEx handle, music_stop clears it
+0x80151AD4	music	resource_slot	s32	high	music_start stores the res_request(n+10) slot, activates it and reads its data
+0x801147C4	frame_callbacks	initialized	s8	high	frame_callbacks_init/frame_callback_add clear the table once when it is 0, then set it to 1
+0x801551E8+0x0	frame_callbacks[i]	fn	s32	high	ten word slots filled by frame_callback_add and run by frame_callbacks_run
+0x80110284	snd_manager	voices_running	s8	high	voices_init sets 1 (voice-system-running byte); voices_update acts only while set
+0x80110268	snd_buffers	listener_count	s32	high	snd_listener_voice_pools_init stores numA and allocates numA*60 bytes at *0x8011025C
+0x8011026C	snd_buffers	voice_manager_count	s32	high	snd_listener_voice_pools_init stores numB and allocates numB*44 bytes at *0x80110260
+0x80149868	event_list	head	u32	high	List header +8 of the event list at 0x80149860: event_post inserts at its head, sound_emitter_schedule walks it (next at +0)
+0x80149810	event_free_list	head	u32	high	List header +8 of the event free list at 0x80149808: event_alloc takes the head
+0x801461F0	voice_entity_active_list	head	u32	high	List header +8 of the active voice entity list at 0x801461E8; sound_emitters_spatialize walks *0x801461F0
+0x80143F60	snd_priority_tree	root	u32	high	Tree.root of the priority tree 0x80143F58 (header: compare fn, count +4, root +8); sound_frame_update clears and tree_insert fills it
+0x80110278	snd_stats	playing_count	s32	high	sound_frame_update stores the playing-list count (0x80144020+4)
+0x8011027C	snd_stats	waiting_state1_count	s32	high	sound_frame_update counts waiting sounds in state 1 (header comment)
+0x80110280	snd_stats	waiting_other_count	s32	high	sound_frame_update counts waiting sounds in other states (header comment)
+0x80151A6C	music	current_song	s32	high	music_start compares the requested song n with it and stores n; audio_shutdown passes it to music_stop
+0x8011EAA4	audio	initialized	s8	high	audio_init: first call when 0, sets it to 1; later calls re-initialise
+0x801525FC	audio	sample_bank_rom_offset	u32	high	audio_init stores 0x39B40 (ROM offset of the sample bank); passed to sndPushGroup for the four sample groups
+0x8004FA20+0x0	synth_tick_rate[i]	rate	u32	high	synthSetBpm stores bpm*8*1536/240 per MIDI set; synthGetTicksPerSecond reads it (set 255 uses the last slot)
+0x80152468+0x0	zlib_length_code[i]	code	u8	high	deflate _length_code table: _tr_init fills it, _tr_tally/_tr_flush_block index it by match length
+0x80152260+0x0	zlib_dist_code[i]	code	u8	high	deflate _dist_code table: _tr_init fills it, _tr_tally/_tr_flush_block index it by dist (or 256+(dist>>7))
+0x8011E9C0+0x0	zlib_bl_order[i]	code_length_index	u8	high	deflate bl_order table indexed by rank in deflate_slow's bit-length tree trimming and sending
+0x8002B184+0x0	t_mask[i]	mask	u16	high	boot_inflate mask_bits table (header: mask_bits at 0x8002B184), 2^i-1
+0x80050D00+0x0	midi_ctrl_block[i]	ctrl	u8	medium	MIDI controller blocks at 0x80050D00 + set*2144 + channel*134 (audio-musyx.md); inpSetMidiCtrl/inpGetMidiCtrl index the bytes
+0x80055000+0x0	midi_ctrl_block[i]	ctrl	u8	medium	MIDI controller block row of set 255 at 0x80055000 + channel*134 (audio-musyx.md); inpFXCopyCtrl copies rows
+0x801238C0	atanf_coef	p0	f32	high	atanf_poly: constant term of the numerator and the denominator's last term of the rational approximation
+0x801238C4	atanf_coef	p4	f32	high	atanf_poly numerator coefficient of s^4
+0x801238C8	atanf_coef	p3	f32	high	atanf_poly numerator coefficient of s^3
+0x801238CC	atanf_coef	p2	f32	high	atanf_poly numerator coefficient of s^2
+0x801238D0	atanf_coef	p1	f32	high	atanf_poly numerator coefficient of s^1
+0x801238D4	atanf_coef	q4	f32	high	atanf_poly denominator coefficient of s^4 (denominator is s^5 + q4 s^4 + ... + p0)
+0x801238D8	atanf_coef	q3	f32	high	atanf_poly denominator coefficient of s^3
+0x801238DC	atanf_coef	q2	f32	high	atanf_poly denominator coefficient of s^2
+0x801238E0	atanf_coef	q1	f32	high	atanf_poly denominator coefficient of s^1
+0x801238E4	atanf_range	small_limit	f32	high	atanf_pos uses atanf_poly directly below it
+0x801238E8	atanf_range	large_limit	f32	high	atanf_pos uses pi/2 - atanf_poly(1/x) above it
+0x801238EC	atanf_range	half_pi	f32	high	atanf_pos returns it minus atanf_poly(1/x)
+0x801238F0	atanf_range	quarter_pi	f32	high	atanf_pos adds it to atanf_poly((x-1)/(x+1))
+0x80123888	vec3_inv_len	min_length_sq	f32	high	vec3_inv_len clamps the squared length to it so a zero vector does not divide by zero
