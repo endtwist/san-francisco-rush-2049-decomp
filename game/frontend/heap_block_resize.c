@@ -7,178 +7,105 @@
  * ROM: 0x800CBBD4 (564 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_heap.h"
 #include "rom_calls.h"
 
-static u32 pp_heap_find(u32 arg0);
-static u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag);
 void pp_heap_block_resize(u32 address, u32 desired);
 
-static
-u32 pp_heap_find(u32 arg0)
+/* The header of a free block that starts after `block`'s payload shrinks to `payload` bytes (or absorbs the free neighbour):
+ * it is made at block + 32 + payload, in front of the bytes the block gives up. */
+static Block *block_carve(Block *block, u32 payload)
 {
-    {
-        s32 var_v0;
-        s32 var_v1;
-        var_v0 = pp_ld_s32(0x801527C8u);
-        var_v1 = 0;
-        if (var_v0 != 0)
-            {
-                do
-                    {
-                        if (arg0 >= pp_ld_u32((u32)var_v0 + 8 * 1u) && arg0 < pp_ld_u32((u32)var_v0 + 16 * 1u))
-                            {
-                                var_v1 = var_v0;
-                            }
-                        var_v0 = pp_ld_s32((u32)var_v0 + 4 * 1u);
-                    }
-                while (var_v0 != 0);
-            }
-        return (u32)var_v1;
-    }
+    return nat_obj_new(NAT_SID_Block, nat_obj_n64(block) + 32 + payload);
 }
 
-static
-u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag)
+static void block_make_free(Block *b, Block *next, Block *prev, u32 size)
 {
-    {
-        u32 p;
-        u32 b;
-        p = heap + 24 /*Heap.pool*/;
-        while (1)
-            {
-                if (p == 0 || pp_ld_u32(p + 4 /*Pool.base*/) == 0)
-                    break;
-                if (addr >= pp_ld_u32(p + 4 /*Pool.base*/) && addr < pp_ld_u32(p + 4 /*Pool.base*/) + (u32)pp_ld_s32(p + 0 /*Pool.count*/) * 4u)
-                    {
-                        addr = pp_ld_u32(addr);
-                        break;
-                    }
-                p = pp_ld_u32(p + 8 /*Pool.next*/);
-            }
-        b = pp_ld_u32(heap + 8 /*Heap.blocks*/);
-        while (b != 0)
-            {
-                if (tag != pp_ld_s8(b + 21 /*Block.tag*/) || addr < b || (pp_ld_u32(b + 4 /*Block.next*/) != 0 && addr >= pp_ld_u32(b + 4 /*Block.next*/)))
-                    {
-                        b = pp_ld_u32(b + 4 /*Block.next*/);
-                    }
-                else
-                    break;
-            }
-        return b;
-    }
+    b->next = next;
+    b->prev = prev;
+    b->size = size;
+    b->owner = NULL;
+    b->used = 0;
+    b->tag = 0;
+    b->lock = 0;
+    b->magic = NAT_HEAP_MAGIC;
 }
 
 void pp_heap_block_resize(u32 address, u32 desired)
 {
-    {
-        u32 heap;
-        u32 block;
-        u32 next;
-        u32 moved;
-        u32 size;
+    Heap *heap;
+    Block *block;
+    Block *next;
+    Block *moved;
+    u32 size;
+
+    rom_osRecvMesg(0x80152770u, 0, 1);
+    desired = (desired + 31) & ~31u;
+    heap = nat_heap_find(address);
+    block = nat_heap_block_find(heap, address, 0);
+    size = block->size;
+    if (size >= desired) {
+        next = block->next;
+        if (next == NULL || next->used != 0) {
+            /* no free neighbour: the surplus (at least 64 bytes) becomes a free block of its own */
+            if (size - desired >= 64) {
+                moved = block_carve(block, desired);
+                block_make_free(moved, block->next, block, block->size - desired - 32);
+                if (moved->next != NULL)
+                    moved->next->prev = moved;
+                else
+                    heap->last = moved;
+                block->next = moved;
+                block->size = desired;
+            }
+        } else {
+            /* the surplus (at least 32 bytes) joins the free neighbour, whose header moves up */
+            if (size - desired >= 32) {
+                u32 nsize = next->size;
+                Block *after = next->next;
+                nat_obj_free(next);
+                moved = block_carve(block, desired);
+                block_make_free(moved, after, block, block->size - desired + nsize);
+                if (moved->next != NULL)
+                    moved->next->prev = moved;
+                else
+                    heap->last = moved;
+                block->next = moved;
+                block->size = desired;
+            }
+        }
+    } else {
+        /* grow into the free neighbour behind the block */
         u32 nsize;
-        rom_osRecvMesg(0x80152770u, 0, 1);
-        desired = (desired + 31) & ~31u;
-        heap = pp_heap_find(address);
-        block = pp_heap_block_find(heap, address, 0);
-        size = pp_ld_u32(block + 12 /*MBlock.size*/);
-        if (size >= desired)
-            {
-                next = pp_ld_u32(block + 4 /*MBlock.next*/);
-                if (pp_ld_u32(block + 4 /*MBlock.next*/) == 0 || pp_ld_s8(next + 20 /*MBlock.used*/) != 0)
-                    {
-                        if (size - desired >= 64)
-                            {
-                                moved = block + desired * 1u + 32 * 1u;
-                                pp_st_u32(moved + 4 /*MBlock.next*/, pp_ld_u32(block + 4 /*MBlock.next*/));
-                                if (pp_ld_u32(moved + 4 /*MBlock.next*/) != 0)
-                                    {
-                                        pp_st_u32(pp_ld_u32(moved + 4 /*MBlock.next*/) + 8 /*MBlock.prev*/, moved);
-                                    }
-                                else
-                                    {
-                                        pp_st_u32(heap + 12 /*MHeap.tail*/, moved);
-                                    }
-                                pp_st_u32(moved + 8 /*MBlock.prev*/, block);
-                                pp_st_u32(moved + 12 /*MBlock.size*/, pp_ld_u32(block + 12 /*MBlock.size*/) - desired - 32);
-                                pp_st_u32(moved + 16 /*MBlock.owner*/, 0);
-                                pp_st_s8(moved + 20 /*MBlock.used*/, 0);
-                                pp_st_s8(moved + 21 /*MBlock.tag*/, 0);
-                                pp_st_u8(moved + 22 /*MBlock.count*/, 0);
-                                pp_st_u32(moved + 0 /*MBlock.magic*/, 4275878552u);
-                                pp_st_u32(block + 4 /*MBlock.next*/, moved);
-                                pp_st_u32(block + 12 /*MBlock.size*/, desired);
-                            }
-                    }
-                else
-                    {
-                        if (size - desired >= 32)
-                            {
-                                moved = block + desired * 1u + 32 * 1u;
-                                pp_st_u32(moved + 4 /*MBlock.next*/, pp_ld_u32(next + 4 /*MBlock.next*/));
-                                if (pp_ld_u32(moved + 4 /*MBlock.next*/) != 0)
-                                    {
-                                        pp_st_u32(pp_ld_u32(moved + 4 /*MBlock.next*/) + 8 /*MBlock.prev*/, moved);
-                                    }
-                                else
-                                    {
-                                        pp_st_u32(heap + 12 /*MHeap.tail*/, moved);
-                                    }
-                                pp_st_u32(moved + 8 /*MBlock.prev*/, block);
-                                pp_st_u32(moved + 12 /*MBlock.size*/, pp_ld_u32(block + 12 /*MBlock.size*/) - desired + pp_ld_u32(next + 12 /*MBlock.size*/));
-                                pp_st_u32(moved + 16 /*MBlock.owner*/, 0);
-                                pp_st_s8(moved + 20 /*MBlock.used*/, 0);
-                                pp_st_s8(moved + 21 /*MBlock.tag*/, 0);
-                                pp_st_u8(moved + 22 /*MBlock.count*/, 0);
-                                pp_st_u32(moved + 0 /*MBlock.magic*/, 4275878552u);
-                                pp_st_u32(block + 4 /*MBlock.next*/, moved);
-                                pp_st_u32(block + 12 /*MBlock.size*/, desired);
-                            }
-                    }
-            }
-        else
-            {
-                next = pp_ld_u32(block + 4 /*MBlock.next*/);
-                nsize = pp_ld_u32(next + 12 /*MBlock.size*/);
-                if (nsize - desired + size < 32)
-                    {
-                        pp_st_u32(block + 4 /*MBlock.next*/, pp_ld_u32(next + 4 /*MBlock.next*/));
-                        if (pp_ld_u32(block + 4 /*MBlock.next*/) != 0)
-                            {
-                                pp_st_u32(pp_ld_u32(block + 4 /*MBlock.next*/) + 8 /*MBlock.prev*/, block);
-                            }
-                        else
-                            {
-                                pp_st_u32(heap + 12 /*MHeap.tail*/, block);
-                            }
-                        desired = pp_ld_u32(block + 12 /*MBlock.size*/) + pp_ld_u32(next + 12 /*MBlock.size*/) + 32;
-                    }
-                else
-                    {
-                        moved = block + desired * 1u + 32 * 1u;
-                        pp_st_u32(moved + 4 /*MBlock.next*/, pp_ld_u32(next + 4 /*MBlock.next*/));
-                        if (pp_ld_u32(moved + 4 /*MBlock.next*/) != 0)
-                            {
-                                pp_st_u32(pp_ld_u32(moved + 4 /*MBlock.next*/) + 8 /*MBlock.prev*/, moved);
-                            }
-                        else
-                            {
-                                pp_st_u32(heap + 12 /*MHeap.tail*/, moved);
-                            }
-                        pp_st_u32(moved + 8 /*MBlock.prev*/, block);
-                        pp_st_u32(moved + 12 /*MBlock.size*/, pp_ld_u32(block + 12 /*MBlock.size*/) + pp_ld_u32(next + 12 /*MBlock.size*/) - desired);
-                        pp_st_u32(moved + 16 /*MBlock.owner*/, 0);
-                        pp_st_s8(moved + 20 /*MBlock.used*/, 0);
-                        pp_st_s8(moved + 21 /*MBlock.tag*/, 0);
-                        pp_st_u8(moved + 22 /*MBlock.count*/, 0);
-                        pp_st_u32(moved + 0 /*MBlock.magic*/, 4275878552u);
-                        pp_st_u32(block + 4 /*MBlock.next*/, moved);
-                    }
-                pp_st_u32(block + 12 /*MBlock.size*/, desired);
-            }
-        rom_osSendMesg(0x80152770u, 0, 0);
+        Block *after;
+
+        next = block->next;
+        nsize = next->size;
+        after = next->next;
+        if (nsize - desired + size < 32) {
+            /* the neighbour is used up whole */
+            nat_obj_free(next);
+            block->next = after;
+            if (block->next != NULL)
+                block->next->prev = block;
+            else
+                heap->last = block;
+            desired = block->size + nsize + 32;
+        } else {
+            nat_obj_free(next);
+            moved = block_carve(block, desired);
+            block_make_free(moved, after, block, block->size + nsize - desired);
+            if (moved->next != NULL)
+                moved->next->prev = moved;
+            else
+                heap->last = moved;
+            block->next = moved;
+        }
+        block->size = desired;
     }
+    rom_osSendMesg(0x80152770u, 0, 0);
 }
 
 PPRet pp_thunk_heap_block_resize(const PPArg *a)
