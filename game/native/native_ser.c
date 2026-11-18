@@ -247,11 +247,14 @@ static u32 n64_off_in_struct(const NatStruct *s, size_t rem)
     return ~0u;
 }
 
+static int cell_n64(const void *p, u32 *n64);       /* a pointer to a cell of a word of the caller's frame (nat_cell) */
+
 u32 nat_map_n64(const void *p)
 {
     init_tables();
     if (!p) return 0;
     if (nat_is_token(p)) return *(const u32 *)p;
+    { u32 c; if (cell_n64(p, &c)) return c; }
     /* heap objects (the arena is bump allocated) */
     if ((const u8 *)p >= g_arena && (const u8 *)p < g_arena + g_arena_used) {
         for (u32 i = 0; i < g_nobj; i++) {
@@ -673,6 +676,13 @@ void nat_scratch_import(const u8 *scratch)
     memcpy(g_scr, scratch, SCRATCH_SIZE);
     memcpy(g_scr0, scratch, SCRATCH_SIZE);
     g_ncell = 0;
+}
+
+static int cell_n64(const void *p, u32 *n64)
+{
+    for (u32 i = 0; i < g_ncell; i++)
+        if ((const void *)&g_cell[i].v == p) { *n64 = 0x80000000u | g_cell[i].phys; return 1; }
+    return 0;
 }
 
 u32 *nat_cell(u32 n64)

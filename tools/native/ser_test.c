@@ -50,6 +50,15 @@ int main(int argc, char **argv)
     g_img = malloc(GC_RDRAM_SIZE);
     g_out = malloc(GC_RDRAM_SIZE);
     int rc = 0;
+    {   /* a pointer into the caller's frame (nat_cell) maps back to its N64 address (text_draw passes frame strings on) */
+        static u8 scr[0x40000];
+        nat_scratch_import(scr);
+        u32 a = 0x8081A670u;
+        u32 *c = nat_cell(a);
+        void *q = nat_ptr(a + 0);
+        if (q != (void *)c || nat_map_n64(c) != a) { printf("FAIL frame cell: map_n64 %08X, want %08X\n", nat_map_n64(c), a); rc = 1; }
+        else printf("PASS frame cell round trip\n");
+    }
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--random") && i + 2 < argc) {
             int n = atoi(argv[++i]);
