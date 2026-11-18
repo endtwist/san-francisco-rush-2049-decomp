@@ -74,6 +74,13 @@ def scan_file(job):
             if r is not None and r.kind == K.FUNCTION_DECL:
                 if RUNTIME.match(name) or name.startswith('__'):
                     continue
+                if 'call' in name:
+                    # a local wrapper of the registry call (fe_t3_call(0x800D2128u, ...)): the first argument is the ROM address
+                    a = list(c.get_arguments())
+                    v = const_value(a[0]) if a else None
+                    if v is not None and 0x80000400 <= v < 0x80800000:
+                        rows[(fn.spelling, fpath, 'rom', '0x%08X' % v)] += 1
+                        continue
                 dl = r.location.file
                 if dl and os.path.abspath(dl.name).startswith(tree + os.sep) and not os.path.abspath(dl.name).startswith(os.path.join(tree, 'runtime')):
                     rows[(fn.spelling, fpath, 'c', name)] += 1
