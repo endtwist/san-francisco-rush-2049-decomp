@@ -149,7 +149,9 @@ int nl_res_bad_pointers(const NlRes *r);   /* pointer fields whose target was no
 typedef struct NlCoverage {
     size_t total;        /* file bytes */
     size_t typed;        /* bytes held in typed struct fields (named or unk_NN fields of a described record) */
-    size_t blob;         /* bytes kept as an opaque byte run (display lists, vertex pools, texels, sample data...) */
+    size_t image;        /* OBJS: texel and palette data (IMAG), byte buffers by design */
+    size_t display_list; /* OBJS: display lists and vertex pools (TXLD, OBJS): byte command buffers by design */
+    size_t other;        /* any other bytes kept as an opaque run (event streams, packed lists, string text, samples) */
     size_t pointers;     /* number of pointer fields converted */
 } NlCoverage;
 void nl_res_coverage(const NlRes *r, NlCoverage *c);

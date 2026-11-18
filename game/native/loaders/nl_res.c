@@ -133,9 +133,12 @@ size_t nl_res_serialize_loaded(const NlRes *r, u8 *out, size_t cap)
 
 void nl_res_coverage(const NlRes *r, NlCoverage *c)
 {
+    const NlObjs *o = nl_res_objs(r);
     c->total = r->size;
     c->typed = r->typed;
-    c->blob = r->size - r->typed;
+    c->image = o ? o->imag_size : 0;
+    c->display_list = o ? (size_t)o->txld_size + o->objs_size : 0;
+    c->other = r->size - r->typed - c->image - c->display_list;
     c->pointers = r->nptr;
 }
 

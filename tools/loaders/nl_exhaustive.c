@@ -64,8 +64,9 @@ static void file_round_trip(int id)
     }
     if (ok && nl_res_bad_pointers(r)) { ok = 0; snprintf(detail, sizeof detail, "bad-pointers=%d", nl_res_bad_pointers(r)); }
     if (ok && nl_res_dl_problems(r)) { ok = 0; snprintf(detail, sizeof detail, "dl-problems=%d", nl_res_dl_problems(r)); }
-    fprintf(nl_log, "NLEXH %d %s roundtrip %s size=%u typed=%zu ptrs=%zu %s\n", id, nl_format_name(nl_format_of_id(id)),
-            ok ? "OK" : "FAIL", fs, cv.typed, cv.pointers, detail);
+    fprintf(nl_log, "NLEXH %d %s roundtrip %s size=%u typed=%zu image=%zu dl=%zu other=%zu ptrs=%zu %s\n", id,
+            nl_format_name(nl_format_of_id(id)), ok ? "OK" : "FAIL", fs, cv.typed, cv.image, cv.display_list, cv.other,
+            cv.pointers, detail);
     nl_res_free(r);
     free(file);
 }
