@@ -1,0 +1,191 @@
+key	struct_path	name	type	confidence	evidence
+0x8014A250+0x10	cars[i]	F[0]	f32	medium	body-axis force sum (rushtherock F[3]); update_model sums |F| for the crash level; car-physics.md
+0x8014A250+0x14	cars[i]	F[1]	f32	medium	body-axis force sum (rushtherock F[3]); update_model sums |F| for the crash level; car-physics.md
+0x8014A250+0x18	cars[i]	F[2]	f32	medium	body-axis force sum (rushtherock F[3]); update_model sums |F| for the crash level; car-physics.md
+0x8014A250+0x64	cars[i].TIREFORCE[0]	TIREFORCE[0][0]	f32	medium	tire force block, 4x3 f32 at +0x64 (car-physics.md); update_game_data sums the four wheels (Model.force); current name force[k] is flat
+0x8014A250+0x68	cars[i].TIREFORCE[0]	TIREFORCE[0][1]	f32	medium	tire force block, 4x3 f32 at +0x64 (car-physics.md); update_game_data sums the four wheels (Model.force); current name force[k] is flat
+0x8014A250+0x6C	cars[i].TIREFORCE[0]	TIREFORCE[0][2]	f32	medium	tire force block, 4x3 f32 at +0x64 (car-physics.md); update_game_data sums the four wheels (Model.force); current name force[k] is flat
+0x8014A250+0x70	cars[i].TIREFORCE[1]	TIREFORCE[1][0]	f32	medium	tire force block, 4x3 f32 at +0x64 (car-physics.md); update_game_data sums the four wheels (Model.force); current name force[k] is flat
+0x8014A250+0x74	cars[i].TIREFORCE[1]	TIREFORCE[1][1]	f32	medium	tire force block, 4x3 f32 at +0x64 (car-physics.md); update_game_data sums the four wheels (Model.force); current name force[k] is flat
+0x8014A250+0x78	cars[i].TIREFORCE[1]	TIREFORCE[1][2]	f32	medium	tire force block, 4x3 f32 at +0x64 (car-physics.md); update_game_data sums the four wheels (Model.force); current name force[k] is flat
+0x8014A250+0x7C	cars[i].TIREFORCE[2]	TIREFORCE[2][0]	f32	medium	tire force block, 4x3 f32 at +0x64 (car-physics.md); update_game_data sums the four wheels (Model.force); current name force[k] is flat
+0x8014A250+0x80	cars[i].TIREFORCE[2]	TIREFORCE[2][1]	f32	medium	tire force block, 4x3 f32 at +0x64 (car-physics.md); update_game_data sums the four wheels (Model.force); current name force[k] is flat
+0x8014A250+0x84	cars[i].TIREFORCE[2]	TIREFORCE[2][2]	f32	medium	tire force block, 4x3 f32 at +0x64 (car-physics.md); update_game_data sums the four wheels (Model.force); current name force[k] is flat
+0x8014A250+0x88	cars[i].TIREFORCE[3]	TIREFORCE[3][0]	f32	medium	tire force block 4x3 at +0x64, wheel 3; update_game_data sums the four wheels (Model.force)
+0x8014A250+0x8C	cars[i].TIREFORCE[3]	TIREFORCE[3][1]	f32	medium	tire force block 4x3 at +0x64, wheel 3; update_game_data sums the four wheels (Model.force)
+0x8014A250+0x90	cars[i].TIREFORCE[3]	TIREFORCE[3][2]	f32	medium	tire force block 4x3 at +0x64, wheel 3; update_game_data sums the four wheels (Model.force)
+0x8014A250+0xC4	cars[i].BODYFORCE[0]	BODYFORCE[0][0]	f32	high	sym.c indexes MODELDAT.BODYFORCE at +196 + corner*12 + axis*4; zeroed by phase A; phys_contact_apply adds to car+196+12*corner; current name bodyforce[k] has the wrong base (+0xC0)
+0x8014A250+0xD0	cars[i].BODYFORCE[1]	BODYFORCE[1][0]	f32	high	sym.c indexes MODELDAT.BODYFORCE at +196 + corner*12 + axis*4; zeroed by phase A; phys_contact_apply adds to car+196+12*corner; current name bodyforce[k] has the wrong base (+0xC0)
+0x8014A250+0xDC	cars[i].BODYFORCE[2]	BODYFORCE[2][0]	f32	high	sym.c indexes MODELDAT.BODYFORCE at +196 + corner*12 + axis*4; zeroed by phase A; phys_contact_apply adds to car+196+12*corner; current name bodyforce[k] has the wrong base (+0xC0)
+0x8014A250+0xE8	cars[i].BODYFORCE[3]	BODYFORCE[3][0]	f32	high	sym.c indexes MODELDAT.BODYFORCE at +196 + corner*12 + axis*4; zeroed by phase A; phys_contact_apply adds to car+196+12*corner; current name bodyforce[k] has the wrong base (+0xC0)
+0x8014A250+0x2E0	cars[i]	euler_sum[0]	f32	medium	Euler angle sum, stunt mode only: car_integrate accumulates it when the mode word is 4; update_game_data moves it to game_car+0x368 and zeroes it
+0x8014A250+0x2E4	cars[i]	euler_sum[1]	f32	medium	Euler angle sum, stunt mode only: car_integrate accumulates it when the mode word is 4; update_game_data moves it to game_car+0x368 and zeroes it
+0x8014A250+0x2E8	cars[i]	euler_sum[2]	f32	medium	Euler angle sum, stunt mode only: car_integrate accumulates it when the mode word is 4; update_game_data moves it to game_car+0x368 and zeroes it
+0x8014A250+0x430	cars[i].tires[0]	tradius	f32	high	tire struct stride 0x5C from +0x430; carsetup brake gain uses tires[j] field 4 (rushtherock tiredes layout, field 0 = tradius); car_reckon_snapshot uses it as the rear wheel radius; spark effects add 2*tradius
+0x8014A250+0x48C	cars[i].tires[1]	tradius	f32	high	tire struct stride 0x5C from +0x430; carsetup brake gain uses tires[j] field 4 (rushtherock tiredes layout, field 0 = tradius); car_reckon_snapshot uses it as the rear wheel radius; spark effects add 2*tradius
+0x8014A250+0x4E8	cars[i].tires[2]	tradius	f32	high	tire struct stride 0x5C from +0x430; carsetup brake gain uses tires[j] field 4 (rushtherock tiredes layout, field 0 = tradius); car_reckon_snapshot uses it as the rear wheel radius; spark effects add 2*tradius
+0x8014A250+0x544	cars[i].tires[3]	tradius	f32	high	tire struct stride 0x5C from +0x430; carsetup brake gain uses tires[j] field 4 (rushtherock tiredes layout, field 0 = tradius); car_reckon_snapshot uses it as the rear wheel radius; spark effects add 2*tradius
+0x8014A250+0x624	cars[i].roadboost[0]	roadboost[0]	s16	medium	follows sviscode[4] (+0x61C) as in rushtherock; update_model scales the time factor by (roadboost * 0x8012447C + 1.0)
+0x8014A250+0x641	cars[i]	topscrape	u8	medium	roof-scrape flag next to crashflag (+0x640); car_spark_bottom_update emits sparks while set (rushtherock topscrape)
+0x8014A250+0x660	cars[i].resurrect.pos	pos[0]	f32	medium	update_resurrecting_car interpolates init_pos (+0x6D4) to res_pos (+0x660..); respawn_node_select picks the node (rushtherock resurrect.pos)
+0x8014A250+0x668	cars[i].resurrect.pos	pos[2]	f32	medium	as +0x660, z component
+0x8014A250+0x788	cars[i]	reckonRWA[0]	f32	medium	update_game_data copies +0x788 (Model.acc) to game_car dr_acc; follows reckon velocity (+0x77C) and precedes reckon position (+0x794)
+0x8014A250+0x78C	cars[i]	reckonRWA[1]	f32	medium	update_game_data copies +0x788 (Model.acc) to game_car dr_acc; follows reckon velocity (+0x77C) and precedes reckon position (+0x794)
+0x8014A250+0x790	cars[i]	reckonRWA[2]	f32	medium	update_game_data copies +0x788 (Model.acc) to game_car dr_acc; follows reckon velocity (+0x77C) and precedes reckon position (+0x794)
+0x8014A250+0x77C	cars[i]	reckonRWV[0]	f32	medium	update_game_data copies +0x77C (Model.vel) to game_car dr_vel; car_reckon_snapshot base vectors; current name vel is a decomp guess
+0x8014A250+0x780	cars[i]	reckonRWV[1]	f32	medium	update_game_data copies +0x77C (Model.vel) to game_car dr_vel; car_reckon_snapshot base vectors; current name vel is a decomp guess
+0x8014A250+0x784	cars[i]	reckonRWV[2]	f32	medium	update_game_data copies +0x77C (Model.vel) to game_car dr_vel; car_reckon_snapshot base vectors; current name vel is a decomp guess
+0x8014A250+0x794	cars[i]	reckonRWR[0]	f32	medium	race_car_snapshot copies pos here; update_game_data copies it to game_car dr_pos and the race record position; current name pos is a decomp guess
+0x8014A250+0x798	cars[i]	reckonRWR[1]	f32	medium	race_car_snapshot copies pos here; update_game_data copies it to game_car dr_pos and the race record position; current name pos is a decomp guess
+0x8014A250+0x79C	cars[i]	reckonRWR[2]	f32	medium	race_car_snapshot copies pos here; update_game_data copies it to game_car dr_pos and the race record position; current name pos is a decomp guess
+0x8014A250+0x61C	cars[i]	sviscode[0]	u16	medium	per-wheel surface visual code (8 = airborne); wheel_surface_flags_update reads car+0x61C; code annotates Model.sviscode; current names terrain/effects are wrong
+0x8014A250+0x61E	cars[i]	sviscode[1]	u16	medium	per-wheel surface visual code (8 = airborne); wheel_surface_flags_update reads car+0x61C; code annotates Model.sviscode; current names terrain/effects are wrong
+0x8014A250+0x620	cars[i]	sviscode[2]	u16	medium	per-wheel surface visual code (8 = airborne); wheel_surface_flags_update reads car+0x61C; code annotates Model.sviscode; current names terrain/effects are wrong
+0x8014A250+0x3F0	cars[i]	magvel	f32	high	speed = length of the velocity (car-physics.md +0x3F0); rushtherock magvel
+0x8014A250+0x7C8	cars[i]	in_game	s16	high	race.h CAR_ACTIVE; update_model/update_game_data test it; code annotates Model.in_game
+0x80152818+0xB0	game_car[i].TIRER[0]	TIRER[0][0]	f32	medium	body-frame tire position; car_spark_update_tire0 reads game_car+176..+184 as x,y,z for the effect node (rushtherock TIRER)
+0x80152818+0xB4	game_car[i].TIRER[0]	TIRER[0][1]	f32	medium	body-frame tire position; car_spark_update_tire0 reads game_car+176..+184 as x,y,z for the effect node (rushtherock TIRER)
+0x80152818+0xB8	game_car[i].TIRER[0]	TIRER[0][2]	f32	medium	body-frame tire position; car_spark_update_tire0 reads game_car+176..+184 as x,y,z for the effect node (rushtherock TIRER)
+0x80152818+0xC0	game_car[i].TIRER[1]	TIRER[1][1]	f32	medium	body-frame tire position; car_spark_update_tire1 reads game_car+188..+196 as x,y,z for the effect node (rushtherock TIRER)
+0x80152818+0xC4	game_car[i].TIRER[1]	TIRER[1][2]	f32	medium	body-frame tire position; car_spark_update_tire1 reads game_car+188..+196 as x,y,z for the effect node (rushtherock TIRER)
+0x80152818+0xC8	game_car[i].TIRER[2]	TIRER[2][0]	f32	medium	body-frame tire position; car_spark_update_tire2 reads game_car+200..+208 as x,y,z for the effect node (rushtherock TIRER)
+0x80152818+0xCC	game_car[i].TIRER[2]	TIRER[2][1]	f32	medium	body-frame tire position; car_spark_update_tire2 reads game_car+200..+208 as x,y,z for the effect node (rushtherock TIRER)
+0x80152818+0xD0	game_car[i].TIRER[2]	TIRER[2][2]	f32	medium	body-frame tire position; car_spark_update_tire2 reads game_car+200..+208 as x,y,z for the effect node (rushtherock TIRER)
+0x80152818+0xD4	game_car[i].TIRER[3]	TIRER[3][0]	f32	medium	body-frame tire position; car_spark_update_tire3 reads game_car+212..+220 as x,y,z for the effect node (rushtherock TIRER)
+0x80152818+0xD8	game_car[i].TIRER[3]	TIRER[3][1]	f32	medium	body-frame tire position; car_spark_update_tire3 reads game_car+212..+220 as x,y,z for the effect node (rushtherock TIRER)
+0x80152818+0xDC	game_car[i].TIRER[3]	TIRER[3][2]	f32	medium	body-frame tire position; car_spark_update_tire3 reads game_car+212..+220 as x,y,z for the effect node (rushtherock TIRER)
+0x80152818+0x74	game_car[i].dr_tirepos[0]	dr_tirepos[0][0]	f32	medium	dead-reckoned tire position, 4x3 f32 at +0x74 (code annotates CarData.dr_tirepos); update_game_data rotates the tire points by the orientation and offsets by position; current name wheelPos[...] indexes it wrongly
+0x80152818+0x78	game_car[i].dr_tirepos[0]	dr_tirepos[0][1]	f32	medium	dead-reckoned tire position, 4x3 f32 at +0x74 (code annotates CarData.dr_tirepos); update_game_data rotates the tire points by the orientation and offsets by position; current name wheelPos[...] indexes it wrongly
+0x80152818+0x7C	game_car[i].dr_tirepos[0]	dr_tirepos[0][2]	f32	medium	dead-reckoned tire position, 4x3 f32 at +0x74 (code annotates CarData.dr_tirepos); update_game_data rotates the tire points by the orientation and offsets by position; current name wheelPos[...] indexes it wrongly
+0x80152818+0x309	game_car[i]	collidable	s8	high	code annotates CarData.collidable; update_game_data/blink_resurrecting_cars manage it; rushtherock collidable
+0x80152818+0x30C	game_car[i]	collide_time	f32	high	code annotates CarData.collide_time; time stamp while the car is not collidable
+0x80152818+0x311	game_car[i]	collide_count	s8	high	code annotates CarData.collide_count; countdown in blink_resurrecting_cars
+0x80152818+0xE0	game_car[i]	roll	f32	high	update_game_data low-passes body roll from the summed wheel forces (0.6/0.4)
+0x80152818+0xE4	game_car[i]	pitch	f32	high	update_game_data low-passes body pitch from the summed wheel forces (0.7/0.3)
+0x80152818+0xF8	game_car[i]	mph	s16	medium	code annotates CarData.mph; speedometer value (rushtherock mph)
+0x80153E88+0x2	slots[i]	type	u8	medium	car_slots_shuffle_load stores table 0x80111604[model] into selection+2 (code annotates Selection8.type); current name payload is wrong
+0x80152808+0x0	ai_list[i]	car_index	s16	high	sim_step G_AI_LIST: s16 indices of AI cars; update_model shifts entries out when a car retires (element 0)
+0x80152808+0x2	ai_list[i]	car_index	s16	high	as element 0 (element 1 of the AI car index list)
+0x801427A1	cheats	super_speed	s8	high	references/unlocks-and-cheats.md cheat 5 SUPER SPEED; read by init_road, update_resurrecting_car, positions, initialize; car_integrate resets the matrix when set
+0x80110DA4+0x0	car_type_brake_gain_scale[i]	scale	f32	medium	carsetup: brake_gain[w] = mass * tires[w].field4 * table[car_type (+8)]
+0x80110DD8+0x0	car_type_base_mass[i]	mass	f32	medium	car_mass_scale_calc: base mass for car type (+8)
+0x80110E0C+0x0	car_type_spring_base[i]	rate	f32	medium	carsetup: spring rate (+0x5C4) = table[type] + mass delta * 1000
+0x80110E44+0x0	car_type_damping_base[i]	rate	f32	medium	carsetup: damping (+0x63C) = table[type] + mass delta * constant
+0x80111274+0x0	mass_part_value[i]	value	f32	medium	car_mass_scale_calc/carsetup: indexed by car +14 (mass part), minus a reference constant, scaled into the mass
+0x801114E4+0x0	car_type_drive_flags[i]	flags	s8	medium	carsetup: bit 0 and bit 1 go to the two flag bytes at car+0x5A8/0x5A9 (limited slip, no thrust)
+0x801116D4+0x0	tune_table[i]	mass_factor	f32	medium	car_mass_scale_calc: factor from the tune entry (stride 44, index car +11)
+0x80111560+0x0	body_force_curve[i]	curve	u32	medium	update_game_data: pointer to the body roll/pitch curve, row picked by 0x8011156C[car_type]
+0x8011156C+0x0	car_type_body_class[i]	class	s8	medium	update_game_data picks the curve row with it; antispin_gain_get adds/subtracts a constant when it is 0 or 2
+0x801111E0+0x0	antispin_gain[i]	gain	f32	medium	antispin_gain_get: gain looked up by two car descriptor bytes (+13 row, +11 column), stored at car+0x5AC
+0x80110EC0+0x0	gear_ratio[i]	ratio	f32	medium	transmission: ratio = params ratio * table[type (+9) * 24 + gear * 4]
+0x80110EBC+0x4	gear_ratio[i]	ratio	f32	medium	same table as 0x80110EC0 (transmission, find_best_gear); stride 0x18 per transmission type
+0x801110C4+0x0	engine_torque_scale[i]	scale	f32	medium	enginetorque: torque multiplied by a table value indexed by two bytes of the model
+0x8011157C+0x0	car_variant_tex_index[i]	index	s8	medium	car_model_build: index = table[variant*13 + car] picks the texture handle in 0x80143F74
+0x80143F74+0x0	car_variant_tex[i]	tex	u32	medium	car_model_build: scene_node_tex_set with the handle chosen through 0x8011157C
+0x80111604+0x0	car_model_type[i]	type	s8	medium	car_slots_shuffle_load: selection type = table[model]
+0x801428F8	car_models	detail_model_id	u16	medium	car_model_build: resource id of the first four detail nodes of a car
+0x80142944	car_models	extra_detail_model_id	u16	medium	car_model_build: resource id of the five extra detail nodes built in mode != 0
+0x80161450+0x0	resurrect_nodes[i]	pos	f32	medium	update_resurrecting_car: 12-byte per-node interpolation scratch position (x,y,z)
+0x80161450+0x4	resurrect_nodes[i]	pos[1]	f32	medium	as +0
+0x80140A08+0x0	impact_state[i]	scrape_state	s16	medium	car_impact_feedback: switch state of the looping scrape sound per player; cleared by impact_state_reset
+0x80140B10+0x0	impact_state[i]	scrape_time	f32	medium	car_impact_feedback: timer_sec value at the start of the scrape; cleared with the state
+0x80140BE0+0x0	impact_state[i]	hit_sound_time	f32	medium	car_impact_feedback: timestamp of the hit sound, cleared after 1.0 s
+0x80142518+0x0	impact_state[i]	kind_sound_time	f32	medium	car_impact_feedback: timestamp of the collision-kind change sound, cleared after the constant at 0x8012436C
+0x8011EA40	split_viewports	two_player_top	struct	high	split_views_setup_2p_*: view_setup viewport for this layout slot (view_setup arg 2)
+0x8011EA50	split_viewports	two_player_bottom	struct	high	split_views_setup_2p_*: view_setup viewport for this layout slot (view_setup arg 2)
+0x8011EA60	split_viewports	quad_top_left	struct	high	split_views_setup_2p_*: view_setup viewport for this layout slot (view_setup arg 2)
+0x8011EA70	split_viewports	quad_top_right	struct	high	split_views_setup_2p_*: view_setup viewport for this layout slot (view_setup arg 2)
+0x8011EA80	split_viewports	quad_bottom_left	struct	high	split_views_setup_2p_*: view_setup viewport for this layout slot (view_setup arg 2)
+0x8011EA90	split_viewports	quad_bottom_right	struct	high	split_views_setup_2p_*: view_setup viewport for this layout slot (view_setup arg 2)
+0x80149870	split_view_bounds.full	left	s16	high	Rectangle8 clip rectangle written by split_views_setup_2p_full_width/narrow and viewport_fullscreen_set; entry of the view table at 0x8017A510
+0x80149872	split_view_bounds.full	top	s16	high	Rectangle8 clip rectangle written by split_views_setup_2p_full_width/narrow and viewport_fullscreen_set; entry of the view table at 0x8017A510
+0x80149874	split_view_bounds.full	right	s16	high	Rectangle8 clip rectangle written by split_views_setup_2p_full_width/narrow and viewport_fullscreen_set; entry of the view table at 0x8017A510
+0x80149876	split_view_bounds.full	bottom	s16	high	Rectangle8 clip rectangle written by split_views_setup_2p_full_width/narrow and viewport_fullscreen_set; entry of the view table at 0x8017A510
+0x80149B00	split_view_bounds.two_player_top	left	s16	high	Rectangle8 clip rectangle written by split_views_setup_2p_full_width/narrow and viewport_fullscreen_set; entry of the view table at 0x8017A510
+0x80149B02	split_view_bounds.two_player_top	top	s16	high	Rectangle8 clip rectangle written by split_views_setup_2p_full_width/narrow and viewport_fullscreen_set; entry of the view table at 0x8017A510
+0x80149B04	split_view_bounds.two_player_top	right	s16	high	Rectangle8 clip rectangle written by split_views_setup_2p_full_width/narrow and viewport_fullscreen_set; entry of the view table at 0x8017A510
+0x80149B06	split_view_bounds.two_player_top	bottom	s16	high	Rectangle8 clip rectangle written by split_views_setup_2p_full_width/narrow and viewport_fullscreen_set; entry of the view table at 0x8017A510
+0x80149B20	split_view_bounds.two_player_bottom	left	s16	high	Rectangle8 clip rectangle written by split_views_setup_2p_full_width/narrow and viewport_fullscreen_set; entry of the view table at 0x8017A510
+0x80149B22	split_view_bounds.two_player_bottom	top	s16	high	Rectangle8 clip rectangle written by split_views_setup_2p_full_width/narrow and viewport_fullscreen_set; entry of the view table at 0x8017A510
+0x80149B24	split_view_bounds.two_player_bottom	right	s16	high	Rectangle8 clip rectangle written by split_views_setup_2p_full_width/narrow and viewport_fullscreen_set; entry of the view table at 0x8017A510
+0x80149B26	split_view_bounds.two_player_bottom	bottom	s16	high	Rectangle8 clip rectangle written by split_views_setup_2p_full_width/narrow and viewport_fullscreen_set; entry of the view table at 0x8017A510
+0x80149B40	split_view_bounds.quad_top_left	left	s16	high	Rectangle8 clip rectangle written by split_views_setup_2p_full_width/narrow and viewport_fullscreen_set; entry of the view table at 0x8017A510
+0x80149B42	split_view_bounds.quad_top_left	top	s16	high	Rectangle8 clip rectangle written by split_views_setup_2p_full_width/narrow and viewport_fullscreen_set; entry of the view table at 0x8017A510
+0x80149B44	split_view_bounds.quad_top_left	right	s16	high	Rectangle8 clip rectangle written by split_views_setup_2p_full_width/narrow and viewport_fullscreen_set; entry of the view table at 0x8017A510
+0x80149B46	split_view_bounds.quad_top_left	bottom	s16	high	Rectangle8 clip rectangle written by split_views_setup_2p_full_width/narrow and viewport_fullscreen_set; entry of the view table at 0x8017A510
+0x80149B5A	split_view_bounds.quad_top_right	top	s16	high	Rectangle8 clip rectangle written by split_views_setup_2p_full_width/narrow and viewport_fullscreen_set; entry of the view table at 0x8017A510
+0x80149B5C	split_view_bounds.quad_top_right	right	s16	high	Rectangle8 clip rectangle written by split_views_setup_2p_full_width/narrow and viewport_fullscreen_set; entry of the view table at 0x8017A510
+0x80149B5E	split_view_bounds.quad_top_right	bottom	s16	high	Rectangle8 clip rectangle written by split_views_setup_2p_full_width/narrow and viewport_fullscreen_set; entry of the view table at 0x8017A510
+0x80149B68	split_view_bounds.quad_bottom_left	left	s16	high	Rectangle8 clip rectangle written by split_views_setup_2p_full_width/narrow and viewport_fullscreen_set; entry of the view table at 0x8017A510
+0x80149B6A	split_view_bounds.quad_bottom_left	top	s16	high	Rectangle8 clip rectangle written by split_views_setup_2p_full_width/narrow and viewport_fullscreen_set; entry of the view table at 0x8017A510
+0x80149B6C	split_view_bounds.quad_bottom_left	right	s16	high	Rectangle8 clip rectangle written by split_views_setup_2p_full_width/narrow and viewport_fullscreen_set; entry of the view table at 0x8017A510
+0x80149B6E	split_view_bounds.quad_bottom_left	bottom	s16	high	Rectangle8 clip rectangle written by split_views_setup_2p_full_width/narrow and viewport_fullscreen_set; entry of the view table at 0x8017A510
+0x80149B78	split_view_bounds.quad_bottom_right	left	s16	high	Rectangle8 clip rectangle written by split_views_setup_2p_full_width/narrow and viewport_fullscreen_set; entry of the view table at 0x8017A510
+0x80149B7A	split_view_bounds.quad_bottom_right	top	s16	high	Rectangle8 clip rectangle written by split_views_setup_2p_full_width/narrow and viewport_fullscreen_set; entry of the view table at 0x8017A510
+0x80149B7C	split_view_bounds.quad_bottom_right	right	s16	high	Rectangle8 clip rectangle written by split_views_setup_2p_full_width/narrow and viewport_fullscreen_set; entry of the view table at 0x8017A510
+0x80149B7E	split_view_bounds.quad_bottom_right	bottom	s16	high	Rectangle8 clip rectangle written by split_views_setup_2p_full_width/narrow and viewport_fullscreen_set; entry of the view table at 0x8017A510
+0x80123BEC	k_split_views	narrow_quad_fov_scale[0]	f32	high	split_views_setup_2p_narrow: field-of-view scale of quadrant view 0 (header: 0x80123BEC..F8)
+0x80123BF0	k_split_views	narrow_quad_fov_scale[1]	f32	high	split_views_setup_2p_narrow: field-of-view scale of quadrant view 1 (header: 0x80123BEC..F8)
+0x80123BF4	k_split_views	narrow_quad_fov_scale[2]	f32	high	split_views_setup_2p_narrow: field-of-view scale of quadrant view 2 (header: 0x80123BEC..F8)
+0x80123BF8	k_split_views	narrow_quad_fov_scale[3]	f32	high	split_views_setup_2p_narrow: field-of-view scale of quadrant view 3 (header: 0x80123BEC..F8)
+0x801102B4+0x0	audio_options.rows[i]	res_name_index	s32	medium	audio_options_setup: index into the name table 0x80110290 for res_record_find_by_name when the node is created
+0x801102B4+0xC	audio_options.rows[i]	mat	f32	high	audio_options_anim/setup: 36-byte 3x3 matrix of the row scene node (code field .mat)
+0x80110290+0x0	audio_options.res_names[i]	name	u32	medium	audio_options_setup: pointer to the resource name of row i
+0x80110500	audio_options.rows[9]	mat	f32	high	audio_options_setup copies identity from 0x8011418C, tilts and scales it (record 9, +0xC)
+0x80110524	audio_options.rows[9].pos	pos[0]	f32	medium	audio_options_setup sets the fixed position of record 9 (+0x30, code field .pos)
+0x80110528	audio_options.rows[9].pos	pos[1]	f32	medium	audio_options_setup sets the fixed position of record 9 (+0x30, code field .pos)
+0x8011052C	audio_options.rows[9].pos	pos[2]	f32	medium	audio_options_setup sets the fixed position of record 9 (+0x30, code field .pos)
+0x80110540	audio_options.rows[10]	mat	f32	high	audio_options_setup copies identity from 0x8011418C, tilts and scales it (record 10, +0xC)
+0x80110564	audio_options.rows[10].pos	pos[0]	f32	medium	audio_options_setup sets the fixed position of record 10 (+0x30, code field .pos)
+0x80110568	audio_options.rows[10].pos	pos[1]	f32	medium	audio_options_setup sets the fixed position of record 10 (+0x30, code field .pos)
+0x8011056C	audio_options.rows[10].pos	pos[2]	f32	medium	audio_options_setup sets the fixed position of record 10 (+0x30, code field .pos)
+0x80110580	audio_options.rows[11]	mat	f32	high	audio_options_setup copies identity from 0x8011418C, tilts and scales it (record 11, +0xC)
+0x801105A4	audio_options.rows[11].pos	pos[0]	f32	medium	audio_options_setup sets the fixed position of record 11 (+0x30, code field .pos)
+0x801105A8	audio_options.rows[11].pos	pos[1]	f32	medium	audio_options_setup sets the fixed position of record 11 (+0x30, code field .pos)
+0x801105AC	audio_options.rows[11].pos	pos[2]	f32	medium	audio_options_setup sets the fixed position of record 11 (+0x30, code field .pos)
+0x801104BA	audio_options.rows[8]	node	s16	medium	low half of the s32 scene-node handle at +4 (code field .handle); set with scene_node_tex_set in audio_options_setup
+0x801104FA	audio_options.rows[9]	node	s16	medium	low half of the s32 scene-node handle at +4 (code field .handle); set with scene_node_tex_set in audio_options_setup
+0x8011057A	audio_options.rows[11]	node	s16	medium	low half of the s32 scene-node handle at +4 (code field .handle); set with scene_node_tex_set in audio_options_setup
+0x8011062C	audio_options	open	s8	high	audio_options_input builds the screen while it is 0; audio_options_setup sets 1; audio_options_exit frees the nodes when set
+0x80110630	audio_options	blit	s32	medium	audio_options_setup: NewMultiBlit id stored here; audio_options_exit RemoveBlit it
+0x8011063C	audio_options	leave_state	s32	medium	audio_options_input sets 2 on confirm (leave); audio_options_exit/setup test it
+0x80110650	audio_options.layout	x	s32	high	audio_options_layout_measure: [0] x = 160 - width/2
+0x80110654	audio_options.layout	width	s32	high	audio_options_layout_measure: [1] width = w0 + w1 + 10
+0x80110658	audio_options.layout	height	s32	high	audio_options_layout_measure: [2] height = line height * rows
+0x8011065C	audio_options.layout	value_x	s32	high	audio_options_layout_measure: [3] value column x = x + w0 + 5; audio_options_draw centres the label on it
+0x801105B8	audio_options	snap	s32	medium	audio_options_anim: when 1 the row y follows without the 180/s limit; set in audio_options_setup
+0x801239D0	k_rot	rot_y_deadzone_neg	f32	medium	rot_y: no rotation when -1e-4 <= a <= 1e-4 (helpers.c)
+0x801239D4	k_rot	rot_y_deadzone_pos	f32	medium	rot_y upper dead-zone threshold
+0x801239D8	k_rot	rot_x_deadzone_neg	f32	medium	rot_x lower dead-zone threshold
+0x801239DC	k_rot	rot_x_deadzone_pos	f32	medium	rot_x upper dead-zone threshold
+0x80123B04	k_rot	rot_z_deadzone_neg	f32	medium	rot_z lower dead-zone threshold
+0x80123B08	k_rot	rot_z_deadzone_pos	f32	medium	rot_z upper dead-zone threshold
+0x80123C08	k_skid	road_lift	f32	medium	skid_quad_init/skid_segment_update lift the quad off the road by it
+0x80123F54	k_contact	mass_numerator	f32	medium	phys_contact_apply: f12 = constant / car mass (car+1472)
+0x80123F58	k_contact	response_wall	f32	medium	phys_contact_apply response factor for face types 5, 6 and wall faces (header)
+0x80123F5C	k_contact	response_rest	f32	medium	phys_contact_apply response factor for the other face types (header)
+0x801240FC	k_force_apart	min_len2	f32	medium	ForceApart: below this squared length the push is a fixed vector along x
+0x80124100	k_force_apart	fixed_x_push	f32	medium	ForceApart: x value of the fixed push vector
+0x80124104	k_force_apart	scale	f32	medium	ForceApart: direction scaled by this / length
+0x80124134	k_steer	gain_scale	f32	medium	steer_constants: steering gain = 540 / params[+0x50] * this
+0x80124148	k_antispin	gain_plus	f32	medium	antispin_gain_get: added when the body class byte is 0
+0x8012414C	k_antispin	gain_minus	f32	medium	antispin_gain_get: subtracted when the body class byte is 2
+0x80124150	k_car_mass	scale_per_unit	f32	medium	car_mass_scale_calc: multiplies (mass part value - reference) and the MASS cheat byte
+0x80124154	k_car_mass	part_reference	f32	medium	car_mass_scale_calc: mass part value reference
+0x80124158	k_car_mass	part_reference_spring	f32	medium	carsetup: mass part value reference for spring and damping
+0x8012415C	k_car_mass	damping_per_mass_delta	f32	medium	carsetup: damping = table + mass delta * this
+0x80124320	k_impact	point_age_limit	f32	medium	impact_point_record: a point older than this gets its flag set
+0x801243D8	k_engine	min_angvel	f32	medium	car_engine: engine speed (+0x408) clamped to at least this
+0x801243DC	k_engine	torque_limit	f32	medium	car_engine: throttle demand compared with this torque limit
+0x8012447C	k_car	roadboost_scale	f32	medium	update_model: time factor *= roadboost * this + 1.0
+0x80124480	k_car	collidable_grace_modes_5_6	f32	medium	update_model: grace time before the car is collidable again in modes 5 and 6 (5.0 s otherwise)
+0x80124484	k_auto_clutch	gas_limit	f32	medium	car_auto_clutch: clutch stays in below rpm 1000 while gas is under this
+0x80124488	k_auto_clutch	brake_threshold	f32	medium	car_auto_clutch: brake level above which the clutch ramps
+0x8012448C	k_auto_clutch	ramp	f32	medium	car_auto_clutch: (5000 - rpm) * this between rpm 4000 and 5000
+0x801247FC	k_car_push	magnitude_normal	f32	medium	car_push_apply: magnitude while the car flag +0x640 is 0
+0x80124800	k_car_push	magnitude_crashed	f32	medium	car_push_apply: magnitude while the car flag +0x640 is non-zero
+0x80124804	k_car_push	min_len2	f32	medium	car_push_apply: below this squared length the push is a fixed vector along x
+0x80123890	k_spark	tire2_x_offset	f32	medium	car_spark_update_tire2: x = TIRER[2][0] + this
+0x80123894	k_spark	tire0_x_offset	f32	medium	car_spark_update_tire0: x = TIRER[0][0] + this
+0x80123898	k_spark	tire3_x_offset	f32	medium	car_spark_update_tire3: x = TIRER[3][0] - this
+0x8012389C	k_spark	tire1_x_offset	f32	medium	car_spark_update_tire1: x = TIRER[1][0] - this
