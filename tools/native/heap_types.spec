@@ -178,3 +178,50 @@ root default_view 0x8011EA18 ViewRecord 1
 # word is a pointer to the viewport record
 global viewport_ptr 0x801406B8 ptr
 ptrglobal viewport_ptr ViewRecord
+
+# ---- U2-types-model, part 2: the pointee of the global pointer words typed from the trace.
+# Each line is a ptrfield (a member of a state struct that types.h declared u32) or a ptrglobal (a global pointer word, a root of kind ptr). The
+# pointee is the record type that took all the observed bases of the word in the 22 sessions (pointer_types_extra.tsv; the share is in the comment).
+ptrfield hw_t 652 heap_8010FC80_3328   # hw.voice_slots 0x80038294: 16934276/16934276 of the observed bases in heap_8010FC80_3328 (trace)
+ptrfield hw_t 656 heap_8010FC80_3328   # hw.voice_block 0x80038298: 1056/1056 of the observed bases in heap_8010FC80_3328 (trace)
+ptrfield hw_t 712 heap_8010FC80_7744   # hw.sfd_current 0x800382D0: 140832/140832 of the observed bases in heap_8010FC80_7744 (trace)
+ptrglobal unk_80038338 heap_8010FC80_1920   # 0x80038338: 1122/1122 of the observed bases in heap_8010FC80_1920 (trace)
+ptrglobal unk_80038350 heap_8010FC80_6144   # 0x80038350: 1122/1122 of the observed bases in heap_8010FC80_6144 (trace)
+ptrglobal head_038358 heap_8010FC80_6144   # 0x80038358: 932/932 of the observed bases in heap_8010FC80_6144 (trace)
+ptrglobal unk_8003835C heap_8010FC80_6144   # 0x8003835C: 320/320 of the observed bases in heap_8010FC80_6144 (trace)
+ptrfield data_lookup_t 0 data_registry_t   # data_lookup.macro_result 0x80042640: 8485/8485 of the observed bases in data_registry (trace)
+ptrfield data_lookup_t 56 data_registry_t   # data_lookup.curve_result 0x80042678: 589/589 of the observed bases in data_registry (trace)
+ptrfield seq_t 8 seq_t   # seq.current_context 0x8004BE80: 34763/37699 of the observed bases in seq (trace)
+ptrfield vid_list_t 520 vid_list_t   # vid_list.free_nodes 0x80050C54: 91094/91094 of the observed bases in vid_list (trace)
+ptrfield snd_buffers_t 0 heap_800C84FC_320   # snd_buffers.listener 0x8011025C: 220/220 of the observed bases in heap_800C84FC_320 (trace)
+ptrfield snd_buffers_t 4 heap_800C84FC_2816   # snd_buffers.voice_manager 0x80110260: 704/704 of the observed bases in heap_800C84FC_2816 (trace)
+ptrglobal unk_80114638 heap_80097798_285280   # 0x80114638: 1206856/1206856 of the observed bases in heap_80097798_285280 (trace)
+ptrfield ghost_8012E6F8_t 0 heap_800CDEEC_160   # ghost_8012E6F8.slot_table 0x8012E6F8: 352/352 of the observed bases in heap_800CDEEC_160 (trace)
+ptrglobal venue_scene_records heap_80097798_1194272   # 0x801392D0: 1738/1738 of the observed bases in heap_80097798_1194272 (trace)
+ptrfield road_graph_t 4 heap_80097798_30656   # road_graph.branches 0x801407FC: 465118/725614 of the observed bases in heap_80097798_30656 (trace)
+ptrfield snd_voices_t 0 heap_800A4CB8_384   # snd_voices.table 0x80144C48: 1259323/1259323 of the observed bases in heap_800A4CB8_384 (trace)
+ptrfield level_t 80 heap_80097798_17056   # level.placement_keys 0x801497C0: 242606/281381 of the observed bases in heap_80097798_17056 (trace)
+ptrfield text_t 112 heap_80097798_1088   # text.bank 0x801497F0: 39981435/61077271 of the observed bases in heap_80097798_1088 (trace)
+ptrfield text_t 128 heap_80097798_17952   # text.glyphs 0x80149800: 1150920/1155684 of the observed bases in heap_80097798_17952 (trace)
+# 0x801407F4 (stunt_rules.route_pts): the pointee has no native struct (heap_80097798_4896: the sessions' accesses through the word name no
+# member); the block is the route point list, 4896 bytes, typed as that block of bytes
+struct RoutePtsBlock 4896
+  raw 0 s8[4896]
+ptrglobal route_pts RoutePtsBlock
+# 0x801526F0: the word right after the four chase_cam[] floats (0x801526E0..0x801526EF; the state map's array of 6 had grown over it): the
+# pointee is the 351456-byte heap block (heap_80097798_351456) that took all the observed bases
+global chase_cam_target 0x801526F0 ptr
+ptrglobal chase_cam_target heap_80097798_351456
+
+# ---- U2-types-model, part 2, the pointer words with no trace evidence: the pointee decided from the code that uses the word.
+#   tail 0x80038354: the other end of the sample cache's line list whose head (0x80038358) the trace types as heap_8010FC80_6144
+#   (hw_sample_cache_resolve.c moves nodes between the two, node links next_node / prev_node)
+ptrglobal tail heap_8010FC80_6144
+#   heap_8010FC80_6144.next_node (+0): the node's other link, same type (hw_sample_cache_resolve.c, unlink / move to front)
+ptrfield heap_8010FC80_6144 0 heap_8010FC80_6144
+#   heap_800CA3B4_89056.next (+4): this record type is the heap block header at the places heap_compact.c reads it (Block.next at +4,
+#   written as `STR(heap_800CA3B4_89056, tail, next, ...)` and `cursor + 4 /*Block.next*/` in the same statement): the pointee is Block
+ptrfield heap_800CA3B4_89056 4 Block
+#   a 3x3 matrix, the pointee of the matrix argument car_orient_on_path.m (nine floats: matrix_heading and the stores m[0], m[5], ...)
+struct Mat3x3 36
+  m 0 f32[9]

@@ -7,6 +7,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat.h"
 
 void pp_hw_voices_free(void);
 
@@ -14,7 +15,7 @@ void pp_hw_voices_free(void)
 {
     pp_call_v(hw.free_fn, "i", "indirect", 1, pp_ai(hw.sfd_buffer0));
     pp_call_v(hw.free_fn, "i", "indirect", 1, pp_ai(hw.sfd_buffer1));
-    pp_call_v(hw.free_fn, "i", "indirect", 1, pp_ai(hw.voice_block));
+    pp_call_v(hw.free_fn, "i", "indirect", 1, pp_ai(nat_map_n64(hw.voice_block)));
     pp_call_v(hw.free_fn, "i", "indirect", 1, pp_ai(hw.work_buffer));
 }
 

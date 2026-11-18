@@ -2,7 +2,7 @@ callee	kind	name	units_with_site	disposition	native_interface	why
 pp_call_i	host	pp_call_i	185	dispatch	direct C call of the callee, or a function pointer / enum + table where the target is data	the callee is the escape, not pp_call: judged by the targets observed for the caller
 0x800075E0	rom	osSendMesg	122	platform	osSendMesg(OSMesgQueue *, OSMesg, s32)	game/core/os_shim.c has it with native pointers; queue objects are platform state
 0x80007270	rom	osRecvMesg	120	platform	osRecvMesg(OSMesgQueue *, OSMesg *, s32)	game/core/os_shim.c; queue objects are platform state, declared as OSMesgQueue (not a sim-state block)
-pp_call_v	host	pp_call_v	120	dispatch	as pp_call_i	as pp_call_i
+pp_call_v	host	pp_call_v	119	dispatch	as pp_call_i	as pp_call_i
 pp_copy	host	pp_copy	17	native	memcpy(dst, src, n) on typed pointers, or struct assignment	a copy of N bytes between two typed objects
 0x80006A00	rom	osCreateMesgQueue	16	platform	osCreateMesgQueue(OSMesgQueue *, OSMesg *, s32)	game/core/os_shim.c
 0x800B4360	rom	?	12	convert	native signature when the function is converted	sprintf wrapper of the text renderer (render/render_adapters.c, frontend/fe_ext.c)

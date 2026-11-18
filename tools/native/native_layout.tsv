@@ -5167,7 +5167,8 @@ root	slot_table		0x80152698	0	4	1	4	be	struct	slot_table_t
 root	ghost_8015269C		0x8015269C	0	12	1	12	be	struct	ghost_8015269C_t			
 root	vec		0x801526A8	0	12	4	12	be	struct	vec_t			
 root	unk_801526D8		0x801526D8	0	8	1	8	be	struct	unk_801526D8_t			
-root	chase_cam		0x801526E0	0	4	6	4	be	struct	chase_cam_t			
+root	chase_cam		0x801526E0	0	4	4	4	be	struct	chase_cam_t			
+root	chase_cam_target		0x801526F0	0	4	1	4	be	ptr				1000000
 root	chase_cam_801526F8		0x801526F8	0	4	4	4	be	struct	chase_cam_801526F8_t			
 root	arr_80152708		0x80152708	0	4	4	4	be	f32				13
 root	race_over_b		0x80152718	0	1	1	1	be	s8				10
@@ -15685,28 +15686,28 @@ member	hw_t	ai_sample_rate	0x284	48	4	1	4	be	u32			N4b.tsv	8
 member	hw_t	ai_ring_24	0x288	52	1	1	1	be	u8			N4.tsv	5
 member	hw_t	ai_paused	0x289	53	1	1	1	be	u8			N4.tsv	4
 member	hw_t	ai_buffer_count	0x28A	54	2	1	2	be	u16			N4.tsv	13
-member	hw_t	voice_slots	0x28C	56	4	1	4	be	u32			N4.tsv	54
-member	hw_t	voice_block	0x290	60	4	1	4	be	u32			N4.tsv	6
-member	hw_t	voice_count	0x294	64	2	1	2	be	u16			N4.tsv	5
-member	hw_t	sfd_buffer_index	0x296	66	1	1	1	be	u8			N4.tsv	6
-member	hw_t	subframes_left	0x298	68	4	1	4	be	u32			N4b.tsv	4
-member	hw_t	subframes_per_frame	0x29C	72	4	1	4	be	u32			N4b.tsv	4
-member	hw_t	dma_slot_count	0x2A0	76	2	1	2	be	u16			N4b.tsv	5
-member	hw_t	dma_busy	0x2C4	78	1	1	1	be	u8			N4b.tsv	5
-member	hw_t	task_pending	0x2C5	79	1	1	1	be	u8			N4b.tsv	4
-member	hw_t	sfd_block_count	0x2C6	80	2	1	2	be	u16			N4.tsv	8
-member	hw_t	sfd_current	0x2C8	84	4	1	4	be	u32			N4.tsv	20
-member	hw_t	sfd_used_ptr	0x2CC	88	4	1	4	be	u32			N4.tsv	21
-member	hw_t	sfd_buffer0	0x2D0	92	4	1	4	be	u32			N4.tsv	2
-member	hw_t	sfd_buffer1	0x2D4	96	4	1	4	be	u32			N4.tsv	2
-member	hw_t	sfd_used0	0x2D8	100	2	1	2	be	u16			N4.tsv	1
-member	hw_t	sfd_used1	0x2DA	102	2	1	2	be	u16			N4.tsv	1
-member	hw_t	work_buffer	0x2DC	104	4	1	4	be	u32			N4b.tsv	5
-member	hw_t	delay_loop	0x2E0	108	4	1	4	be	u32			N4b.tsv	7
-member	hw_t	delay_position	0x2E4	112	4	1	4	be	s32			N4b.tsv	6
-member	hw_t	delay_buffer	0x2E8	116	4	1	4	be	u32			N4b.tsv	6
-member	hw_t	last_built_index	0x358	120	2	1	2	be	u16			N4b.tsv	8
-member	hw_t	frame_callback_drain	0x35A	122	2	1	2	be	s16			N4.tsv	4
+member	hw_t	voice_slots	0x28C	56	4	1	4	be	ptr	heap_8010FC80_3328		N4.tsv	54
+member	hw_t	voice_block	0x290	64	4	1	4	be	ptr	heap_8010FC80_3328		N4.tsv	6
+member	hw_t	voice_count	0x294	72	2	1	2	be	u16			N4.tsv	5
+member	hw_t	sfd_buffer_index	0x296	74	1	1	1	be	u8			N4.tsv	6
+member	hw_t	subframes_left	0x298	76	4	1	4	be	u32			N4b.tsv	4
+member	hw_t	subframes_per_frame	0x29C	80	4	1	4	be	u32			N4b.tsv	4
+member	hw_t	dma_slot_count	0x2A0	84	2	1	2	be	u16			N4b.tsv	5
+member	hw_t	dma_busy	0x2C4	86	1	1	1	be	u8			N4b.tsv	5
+member	hw_t	task_pending	0x2C5	87	1	1	1	be	u8			N4b.tsv	4
+member	hw_t	sfd_block_count	0x2C6	88	2	1	2	be	u16			N4.tsv	8
+member	hw_t	sfd_current	0x2C8	96	4	1	4	be	ptr	heap_8010FC80_7744		N4.tsv	20
+member	hw_t	sfd_used_ptr	0x2CC	104	4	1	4	be	u32			N4.tsv	21
+member	hw_t	sfd_buffer0	0x2D0	108	4	1	4	be	u32			N4.tsv	2
+member	hw_t	sfd_buffer1	0x2D4	112	4	1	4	be	u32			N4.tsv	2
+member	hw_t	sfd_used0	0x2D8	116	2	1	2	be	u16			N4.tsv	1
+member	hw_t	sfd_used1	0x2DA	118	2	1	2	be	u16			N4.tsv	1
+member	hw_t	work_buffer	0x2DC	120	4	1	4	be	u32			N4b.tsv	5
+member	hw_t	delay_loop	0x2E0	124	4	1	4	be	u32			N4b.tsv	7
+member	hw_t	delay_position	0x2E4	128	4	1	4	be	s32			N4b.tsv	6
+member	hw_t	delay_buffer	0x2E8	132	4	1	4	be	u32			N4b.tsv	6
+member	hw_t	last_built_index	0x358	136	2	1	2	be	u16			N4b.tsv	8
+member	hw_t	frame_callback_drain	0x35A	138	2	1	2	be	s16			N4.tsv	4
 member	snd_engine_t	initialized	0x0	0	1	1	1	be	u8			N4b.tsv	35
 member	snd_engine_8004FA18_t	voice_count	0x0	0	1	1	1	be	u8			N4b.tsv	24
 member	snd_rand_t	seed	0x0	0	4	1	4	be	u32			N4b.tsv	3
@@ -15796,9 +15797,9 @@ member	arr_8003E228_t	references	0x6	6	2	1	2	be	u16			decomp struct field Resour
 member	arr_80042230_t	id	0x0	0	2	1	2	be	u16			decomp struct field .id (port generator comment)	3
 member	arr_80042230_t	count	0x2	2	2	1	2	be	u16			decomp struct field .count (port generator comment)	2
 member	arr_80042230_t	descriptors	0x4	4	4	1	4	be	u32			decomp struct field .descriptors (port generator comment)	2
-member	data_lookup_t	macro_result	0x0	0	4	1	4	be	u32			N4b.tsv	3
-member	data_lookup_t	curve_result	0x38	4	4	1	4	be	u32			N4b.tsv	3
-member	data_lookup_t	keymap_result	0x48	8	4	1	4	be	u32			N4b.tsv	3
+member	data_lookup_t	macro_result	0x0	0	4	1	4	be	ptr	data_registry_t		N4b.tsv	3
+member	data_lookup_t	curve_result	0x38	8	4	1	4	be	ptr	data_registry_t		N4b.tsv	3
+member	data_lookup_t	keymap_result	0x48	16	4	1	4	be	u32			N4b.tsv	3
 member	unk_80042648_t	key	0x0	0	2	1	2	be	u16			rec H5	13
 member	unk_800426A0_t	key	0x0	0	2	1	2	be	u16			rec H5+review-ok	13
 member	arr_800426B0_t	previous	0x4	0	4	1	4	be	u32			decomp struct field SequenceNode.previous (port generator comment)	2
@@ -15816,8 +15817,8 @@ member	seq_80043EB0_t	scale	0xFCA	40	2	1	2	be	u16			rec H3	13
 member	seq_80043EB0_t	loop_count	0xFCE	42	2	1	2	be	u16			rec H5	13
 member	seq_t	current_index	0x0	0	4	1	4	be	u32		current_index_byte:u8@0,raw_2:u8@1,raw_1:u8@2,raw_0:u8@3	N4b.tsv	9
 member	seq_t	current_fade_out_active	0x4	4	1	1	1	be	u8			N4b.tsv	2
-member	seq_t	current_context	0x8	8	4	1	4	be	u32			N4b.tsv	175
-member	seq_t	public_id_counter	0xC	12	4	1	4	be	u32			N4b.tsv	6
+member	seq_t	current_context	0x8	8	4	1	4	be	ptr	seq_t		N4b.tsv	175
+member	seq_t	public_id_counter	0xC	16	4	1	4	be	u32			N4b.tsv	6
 member	arr_80043EB8_t	identifier	0x0	0	4	1	4	be	u32			decomp struct field SequenceContext.identifier (port generator comment)	16
 member	arr_80043EB8_t	bank_b	0x88	4	4	1	4	be	u32			decomp struct field SequenceContext.bank_b (port generator comment)	3
 member	arr_80043EB8_t	enabled	0x110	8	4	1	4	be	u32			decomp struct field SequenceContext.enabled (port generator comment)	5
@@ -15968,7 +15969,7 @@ member	arr_80050648_t	previous	0x2	2	2	1	2	be	u16			decomp struct field GroupLin
 member	voice_group_list_t	head	0x0	0	2	1	2	be	u16			N4b.tsv	12
 member	vid_list_t	next_id	0x0	0	4	1	4	be	u32			N4b.tsv	5
 member	vid_list_t	head	0x204	4	4	1	4	be	u32			N4b.tsv	11
-member	vid_list_t	free_nodes	0x208	8	4	1	4	be	u32			N4b.tsv	25
+member	vid_list_t	free_nodes	0x208	8	4	1	4	be	ptr	vid_list_t		N4b.tsv	25
 member	arr_80050A50_t	previous	0x4	0	4	1	4	be	u32			decomp struct field SequenceNode.previous (port generator comment)	1
 member	midi_ctrl_block_80050D00_t	ctrl	0x0	0	1	1	1	be	u8			N4b.tsv	4
 member	midi_ctrl_block_t	ctrl	0x0	0	1	1	1	be	u8			N4b.tsv	6
@@ -16018,17 +16019,17 @@ member	snd_handle_80110254_t	source_serial	0x0	0	4	1	4	be	u32			N4b.tsv	20
 member	snd_handle_80110254_t	event_serial	0x4	4	4	1	4	be	u32			N4b.tsv	5
 member	snd_handle_t	serial_shift	0x0	0	4	1	4	be	s32			N4b.tsv	12
 member	snd_handle_t	index_mask	0xC	4	4	1	4	be	s32			N4b.tsv	35
-member	snd_buffers_t	listener	0x0	0	4	1	4	be	u32			N4b.tsv	14
-member	snd_buffers_t	voice_manager	0x4	4	4	1	4	be	u32			N4b.tsv	14
-member	snd_buffers_t	listener_count	0xC	8	4	1	4	be	s32			N4b.tsv	3
-member	snd_buffers_t	voice_manager_count	0x10	12	4	1	4	be	s32			N4b.tsv	3
+member	snd_buffers_t	listener	0x0	0	4	1	4	be	ptr	heap_800C84FC_320		N4b.tsv	14
+member	snd_buffers_t	voice_manager	0x4	8	4	1	4	be	ptr	heap_800C84FC_2816		N4b.tsv	14
+member	snd_buffers_t	listener_count	0xC	16	4	1	4	be	s32			N4b.tsv	3
+member	snd_buffers_t	voice_manager_count	0x10	20	4	1	4	be	s32			N4b.tsv	3
 member	events_t	pool	0x0	0	4	1	4	be	u32			N4b.tsv	8
 member	snd_stats_t	playing_count	0x0	0	4	1	4	be	s32			N4b.tsv	1
 member	snd_stats_t	waiting_state1_count	0x4	4	4	1	4	be	s32			N4b.tsv	3
 member	snd_stats_t	waiting_other_count	0x8	8	4	1	4	be	s32			N4b.tsv	3
 member	snd_voices_80110288_t	handle_counter	0x0	0	4	1	4	be	u32			N4b.tsv	5
 member	snd_voices_80110288_t	stop_pending	0x4	4	4	1	4	be	s32			N4b.tsv	5
-member	snd_voices_t	table	0x0	0	4	1	4	be	u32			N4b.tsv	37
+member	snd_voices_t	table	0x0	0	4	1	4	be	ptr	heap_800A4CB8_384		N4b.tsv	37
 member	snd_voices_801460F4_t	count	0x0	0	4	1	4	be	s32			N4b.tsv	9
 member	audio_options_res_names_t	name	0x0	0	4	1	4	be	u32			N1.tsv	1
 member	audio_options_rows_t	res_name_index	0x0	0	4	1	4	be	s32			N1.tsv	2
@@ -16160,19 +16161,19 @@ member	text_80118E28_t	shadow_color_a	0x0	0	4	1	4	be	u32			N3.tsv	8
 member	text_80118E28_t	shadow_color_b	0x4	4	4	1	4	be	u32			N3.tsv	8
 member	text_t	font_slot	0x0	0	4	1	4	be	s32			N3.tsv	23
 member	text_t	tex_slot	0x24	4	4	1	4	be	s32			N3.tsv	18
-member	text_t	bank	0x70	8	4	1	4	be	u32			N3.tsv	145
-member	text_t	glyphs	0x80	12	4	1	4	be	u32			N3.tsv	38
-member	text_t	page_tex_A0_	0xA0	16	4	1	4	be	s32		page_tex_A0:u32	N3.tsv	11
-member	text_t	char_to_glyph	0xF8	20	2	1	2	be	s16			N3.tsv	23
-member	text_t	tex_fmt	0x388	24	4	1	4	be	s32			N3.tsv	11
-member	text_t	tex_siz	0x3A8	28	4	1	4	be	s32			N3.tsv	11
-member	text_t	color	0x3C8	32	4	1	4	be	u32		color_a:u8@0,color_b:u8@1,color_g:u8@2,raw_3C8:u8@3	N3.tsv	4
-member	text_t	line_gap	0x3E0	36	1	1	1	be	s8			N3.tsv	17
-member	text_t	char_gap	0x3F0	37	1	1	1	be	u8			N3.tsv	23
-member	text_t	flags	0x408	40	4	1	4	be	u32			N3.tsv	19
-member	text_t	x	0x612	44	2	1	2	be	s16			N3.tsv	11
-member	text_t	y	0x61E	46	2	1	2	be	s16			N3.tsv	10
-member	text_t	font	0x620	48	1	1	1	be	s8			N3.tsv	32
+member	text_t	bank	0x70	8	4	1	4	be	ptr	heap_80097798_1088		N3.tsv	145
+member	text_t	glyphs	0x80	16	4	1	4	be	ptr	heap_80097798_17952		N3.tsv	38
+member	text_t	page_tex_A0_	0xA0	24	4	1	4	be	s32		page_tex_A0:u32	N3.tsv	11
+member	text_t	char_to_glyph	0xF8	28	2	1	2	be	s16			N3.tsv	23
+member	text_t	tex_fmt	0x388	32	4	1	4	be	s32			N3.tsv	11
+member	text_t	tex_siz	0x3A8	36	4	1	4	be	s32			N3.tsv	11
+member	text_t	color	0x3C8	40	4	1	4	be	u32		color_a:u8@0,color_b:u8@1,color_g:u8@2,raw_3C8:u8@3	N3.tsv	4
+member	text_t	line_gap	0x3E0	44	1	1	1	be	s8			N3.tsv	17
+member	text_t	char_gap	0x3F0	45	1	1	1	be	u8			N3.tsv	23
+member	text_t	flags	0x408	48	4	1	4	be	u32			N3.tsv	19
+member	text_t	x	0x612	52	2	1	2	be	s16			N3.tsv	11
+member	text_t	y	0x61E	54	2	1	2	be	s16			N3.tsv	10
+member	text_t	font	0x620	56	1	1	1	be	s8			N3.tsv	32
 member	results_menu_80114728_t	shown	0x0	0	1	1	1	be	s8			N2.tsv	3
 member	results_menu_80114728_t	handle	0x4	4	4	1	4	be	u32			N2.tsv	4
 member	results_menu_80114728_t	y_1C2	0x1C2	8	2	1	2	be	s16			rec H5+review-ok	13
@@ -16565,38 +16566,38 @@ member	fixed_camera_pos_t	y	0x4	4	4	1	4	be	f32			N4b.tsv	19
 member	arr_8012E690_t	x	0x0	0	4	1	4	be	s32			decomp struct field V3.x (port generator comment)	18
 member	arr_8012E690_t	y	0x4	4	4	1	4	be	f32			decomp struct field V3.y (port generator comment)	14
 member	arr_8012E690_t	z	0x8	8	4	1	4	be	u32			decomp struct field V3.z (port generator comment)	27
-member	ghost_8012E6F8_t	slot_table	0x0	0	4	1	4	be	u32			N3.tsv	7
-member	ghost_8012E6F8_t	flags	0x103C	4	4	1	4	be	u32			rec H5	13
-member	ghost_8012E6F8_t	unk_0_3060	0x3060	8	4	1	4	be	u32			rec H5+low-demoted	3
-member	ghost_8012E6F8_t	unk_2c	0xAB2C	12	4	1	4	be	u32			rec H5	3
-member	ghost_8012E6F8_t	base	0xABF8	16	4	1	4	be	u32			rec H5	13
-member	ghost_8012E6F8_t	model	0xACBC	20	4	1	4	be	s32			rec H5	13
-member	ghost_8012E6F8_t	unk_0_B928	0xB928	24	1	1	1	be	u8			rec H5	3
-member	ghost_8012E6F8_t	mode_B977	0xB977	25	1	1	1	be	u8			rec H5	13
-member	ghost_8012E6F8_t	unk_4d	0xB97D	26	1	1	1	be	u8			rec H5	3
-member	ghost_8012E6F8_t	unk_61	0xB991	27	1	1	1	be	u8			rec H5	3
-member	ghost_8012E6F8_t	unk_71	0xB9A1	28	1	1	1	be	u8			rec H5	3
-member	ghost_8012E6F8_t	unk_85	0xB9B5	29	1	1	1	be	u8			rec H5	3
-member	ghost_8012E6F8_t	checksum_B9BC	0xB9BC	32	4	1	4	be	u32			rec H4	13
-member	ghost_8012E6F8_t	bits_3c	0xB9F8	36	2	1	2	be	u16			rec H4	13
-member	ghost_8012E6F8_t	sum	0xB9FC	40	4	1	4	be	f32			rec H4	13
-member	ghost_8012E6F8_t	flagged	0xBA00	44	2	1	2	be	u16			rec H4	13
-member	ghost_8012E6F8_t	count_BA02	0xBA02	46	2	1	2	be	u16			rec H4	13
-member	ghost_8012E6F8_t	samples	0xBA0A	48	2	1	2	be	u16			rec H4	13
-member	ghost_8012E6F8_t	updates	0xBA10	50	2	1	2	be	u16			rec H4	13
-member	ghost_8012E6F8_t	distance_BA14	0xBA14	52	4	1	4	be	u32			rec H4	13
-member	ghost_8012E6F8_t	bits_5c	0xBA18	56	2	1	2	be	u16			rec H4	13
-member	ghost_8012E6F8_t	count_BF40	0xBF40	58	2	1	2	be	u16			rec H5	13
-member	ghost_8012E6F8_t	wins	0xBF42	60	2	1	2	be	u16			rec H5	13
-member	ghost_8012E6F8_t	others	0xBF44	62	2	1	2	be	u16			rec H5	13
-member	ghost_8012E6F8_t	absolute	0xBF46	64	2	1	2	be	u16			rec H5	13
-member	ghost_8012E6F8_t	checksum_C024	0xC024	68	4	1	4	be	u32			rec H4	13
-member	ghost_8012E6F8_t	unk_4	0xC028	72	1	1	1	be	u8			rec H4	3
-member	ghost_8012E6F8_t	unk_0_C029	0xC029	73	1	1	1	be	u8			rec H5	3
-member	ghost_8012E6F8_t	flag6	0xC02A	74	1	1	1	be	u8			rec H4+review-ok	13
-member	ghost_8012E6F8_t	mode_C02C	0xC02C	75	1	1	1	be	s8			rec H4+review-ok	13
-member	ghost_8012E6F8_t	lim	0xC02D	76	1	1	1	be	s8			rec H4	13
-member	ghost_8012E6F8_t	seed	0xC030	80	4	1	4	be	u32			rec H4	13
+member	ghost_8012E6F8_t	slot_table	0x0	0	4	1	4	be	ptr	heap_800CDEEC_160		N3.tsv	7
+member	ghost_8012E6F8_t	flags	0x103C	8	4	1	4	be	u32			rec H5	13
+member	ghost_8012E6F8_t	unk_0_3060	0x3060	12	4	1	4	be	u32			rec H5+low-demoted	3
+member	ghost_8012E6F8_t	unk_2c	0xAB2C	16	4	1	4	be	u32			rec H5	3
+member	ghost_8012E6F8_t	base	0xABF8	20	4	1	4	be	u32			rec H5	13
+member	ghost_8012E6F8_t	model	0xACBC	24	4	1	4	be	s32			rec H5	13
+member	ghost_8012E6F8_t	unk_0_B928	0xB928	28	1	1	1	be	u8			rec H5	3
+member	ghost_8012E6F8_t	mode_B977	0xB977	29	1	1	1	be	u8			rec H5	13
+member	ghost_8012E6F8_t	unk_4d	0xB97D	30	1	1	1	be	u8			rec H5	3
+member	ghost_8012E6F8_t	unk_61	0xB991	31	1	1	1	be	u8			rec H5	3
+member	ghost_8012E6F8_t	unk_71	0xB9A1	32	1	1	1	be	u8			rec H5	3
+member	ghost_8012E6F8_t	unk_85	0xB9B5	33	1	1	1	be	u8			rec H5	3
+member	ghost_8012E6F8_t	checksum_B9BC	0xB9BC	36	4	1	4	be	u32			rec H4	13
+member	ghost_8012E6F8_t	bits_3c	0xB9F8	40	2	1	2	be	u16			rec H4	13
+member	ghost_8012E6F8_t	sum	0xB9FC	44	4	1	4	be	f32			rec H4	13
+member	ghost_8012E6F8_t	flagged	0xBA00	48	2	1	2	be	u16			rec H4	13
+member	ghost_8012E6F8_t	count_BA02	0xBA02	50	2	1	2	be	u16			rec H4	13
+member	ghost_8012E6F8_t	samples	0xBA0A	52	2	1	2	be	u16			rec H4	13
+member	ghost_8012E6F8_t	updates	0xBA10	54	2	1	2	be	u16			rec H4	13
+member	ghost_8012E6F8_t	distance_BA14	0xBA14	56	4	1	4	be	u32			rec H4	13
+member	ghost_8012E6F8_t	bits_5c	0xBA18	60	2	1	2	be	u16			rec H4	13
+member	ghost_8012E6F8_t	count_BF40	0xBF40	62	2	1	2	be	u16			rec H5	13
+member	ghost_8012E6F8_t	wins	0xBF42	64	2	1	2	be	u16			rec H5	13
+member	ghost_8012E6F8_t	others	0xBF44	66	2	1	2	be	u16			rec H5	13
+member	ghost_8012E6F8_t	absolute	0xBF46	68	2	1	2	be	u16			rec H5	13
+member	ghost_8012E6F8_t	checksum_C024	0xC024	72	4	1	4	be	u32			rec H4	13
+member	ghost_8012E6F8_t	unk_4	0xC028	76	1	1	1	be	u8			rec H4	3
+member	ghost_8012E6F8_t	unk_0_C029	0xC029	77	1	1	1	be	u8			rec H5	3
+member	ghost_8012E6F8_t	flag6	0xC02A	78	1	1	1	be	u8			rec H4+review-ok	13
+member	ghost_8012E6F8_t	mode_C02C	0xC02C	79	1	1	1	be	s8			rec H4+review-ok	13
+member	ghost_8012E6F8_t	lim	0xC02D	80	1	1	1	be	s8			rec H4	13
+member	ghost_8012E6F8_t	seed	0xC030	84	4	1	4	be	u32			rec H4	13
 member	ghost_8012E6F8_t	unk_0_DA30	0xDA30	88	4	1	4	be	ptr			rec H3+low-demoted	3
 member	ghost_t	save_port	0x0	0	1	1	1	be	s8			N3.tsv	30
 member	ghost_t	compressed	0xE8	4	4	1	4	be	u32			N3.tsv	10
@@ -16701,7 +16702,7 @@ member	stunt_rules_t	win_type	0x0	0	4	1	4	be	s32			N2.tsv	7
 member	stunt_rules_t	time_limit_minutes	0x48	4	4	1	4	be	s32			N2.tsv	6
 member	stunt_rules_t	score_limit	0x244	8	4	1	4	be	s32			N2.tsv	4
 member	road_graph_t	branch_count	0x0	0	1	1	1	be	u8			N12.tsv	19
-member	road_graph_t	branches	0x4	4	4	1	4	be	u32			N12.tsv	150
+member	road_graph_t	branches	0x4	8	4	1	4	be	ptr	heap_80097798_30656		N12.tsv	150
 member	arr_80140808_t	unk_0	0x0	0	4	1	4	be	u32		point_vj_point:f32		10
 member	arr_80140808_t	vector_vj_vector	0x4	4	4	1	4	be	f32			decomp struct field Impact24.vector (port generator comment)	1
 member	arr_80140808_t	raw_8	0x8	8	4	2	4	be	f32			view bytes	0
@@ -16887,7 +16888,7 @@ member	cont_status_t	status	0x2	0	1	1	1	be	u8			decomp struct field OSContStatus
 member	cont_status_t	unk_3	0x3	1	1	1	1	be	u8				3
 member	blit_pool_t	blit	0x0	0	4	1	4	be	ptr	Blit		N3.tsv	6
 member	level_t	object_tree	0x0	0	4	1	4	be	u32			N2.tsv	4
-member	level_t	placement_keys	0x50	4	4	1	4	be	u32			N2.tsv	6
+member	level_t	placement_keys	0x50	8	4	1	4	be	ptr	heap_80097798_17056		N2.tsv	6
 member	unk_80149774_t	unk_0	0x0	0	1	1	1	be	u8				3
 member	results_title_boxes_t	handle	0x0	0	4	1	4	be	u32			N3.tsv	5
 member	results_menu_boxes_t	handle	0x0	0	4	1	4	be	u32			N3.tsv	5
@@ -22051,7 +22052,7 @@ member	heap_800CA3B4_390080	unk_1C	0x1C	20	4	1	4	be	u32			rec H4+review-ok	3
 member	heap_800CA3B4_390080	unk_20	0x20	24	4	1	4	be	u32			rec H4	3
 member	heap_800CA3B4_390080	unk_24	0x24	28	4	1	4	be	u32			rec H4	3
 member	heap_800CA3B4_89056	magic	0x0	0	4	1	4	be	u32			rec H4	13
-member	heap_800CA3B4_89056	next	0x4	8	4	1	4	be	ptr	heap_80097798_30656		rec H4	13
+member	heap_800CA3B4_89056	next	0x4	8	4	1	4	be	ptr	Block		rec H4	13
 member	heap_800CA3B4_89056	prev	0x8	16	4	1	4	be	u32			rec H4	13
 member	heap_800CA3B4_89056	size	0xC	20	4	1	4	be	u32			rec H4	13
 member	heap_800CA3B4_89056	ref	0x10	24	4	1	4	be	u32		unk_12:u16@0,raw_11:u8@2,raw_10:u8@3	rec H4	13
@@ -22203,6 +22204,8 @@ member	Xform	pos_x	0x24	36	4	1	4	be	f32			heap_types.spec	20
 member	Xform	pos_y	0x28	40	4	1	4	be	f32			heap_types.spec	20
 member	Xform	pos_z	0x2C	44	4	1	4	be	f32			heap_types.spec	20
 member	ViewRecord	w	0x0	0	4	6	4	be	u32			heap_types.spec	20
+member	RoutePtsBlock	raw	0x0	0	1	4896	1	be	s8			heap_types.spec	20
+member	Mat3x3	m	0x0	0	4	9	4	be	f32			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35
