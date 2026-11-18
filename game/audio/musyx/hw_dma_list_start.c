@@ -8,18 +8,16 @@
  * ROM: 0x80011D24 (80 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 
 void pp_hw_dma_list_start(void);
 
 void pp_hw_dma_list_start(void)
 {
-    {
-        if (LD(nrec) != 0)
-            {
-                ST(g_hw.dma_busy, 1);
-                pp_call_v(LD(g_hw.dma_request_fn), "iii", "indirect", 3, pp_ai(LD(g_recs)), pp_ai(LD(nrec)), pp_ai(0x800382B0u));
-            }
+    if (nrec != 0) {
+        hw.dma_busy = 1;
+        pp_call_v(hw.dma_request_fn, "iii", "indirect", 3, pp_ai(nat_map_n64(recs)), pp_ai(nrec), pp_ai(0x800382B0u));
     }
 }
 

@@ -5,19 +5,16 @@
  * ROM: 0x800110C4 (64 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
 #include "rom_calls.h"
 
 void pp_hw_delay_exit(void);
 
 void pp_hw_delay_exit(void)
 {
-    {
-        hw_delay_release();
-        if (LD(g_hw.delay_buffer) != 0)
-            {
-                pp_call_v(LD(g_hw.free_fn), "i", "indirect", 1, pp_ai(LD(g_hw.delay_buffer)));
-            }
+    hw_delay_release();
+    if (hw.delay_buffer != 0) {
+        pp_call_v(hw.free_fn, "i", "indirect", 1, pp_ai(hw.delay_buffer));
     }
 }
 

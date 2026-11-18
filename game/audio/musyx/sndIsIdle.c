@@ -8,35 +8,28 @@
  * ROM: 0x800202C4 (172 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
 #include "rom_calls.h"
 
 u8 pp_sndIsIdle(void);
 
 u8 pp_sndIsIdle(void)
 {
-    {
-        u8 active;
-        s32 i;
-        active = 0;
-        if (LD(snd_engine.initialized))
-            {
-                ST(voice_pool.alloc_locked, 1);
-                if (hwGlobalActivity() == 0)
-                    {
-                        for (i = 0; i < LD(snd_engine.voice_count); i++)
-                            {
-                                active = (u8)(active | (u8)hwIsActive(i));
-                            }
-                    }
-                else
-                    {
-                        active = 1;
-                    }
-                ST(voice_pool.alloc_locked, 0);
+    u8 active;
+    s32 i;
+    active = 0;
+    if (snd_engine.initialized) {
+        voice_pool_8004BE94.alloc_locked = 1;
+        if (hwGlobalActivity() == 0) {
+            for (i = 0; i < snd_engine_8004FA18.voice_count; i++) {
+                active = (u8)(active | (u8)hwIsActive(i));
             }
-        return (u8)(active == 0);
+        } else {
+            active = 1;
+        }
+        voice_pool_8004BE94.alloc_locked = 0;
     }
+    return (u8)(active == 0);
 }
 
 PPRet pp_thunk_sndIsIdle(const PPArg *a)

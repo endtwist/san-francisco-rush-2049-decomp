@@ -6,20 +6,17 @@
  * ROM: 0x80011074 (80 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
 #include "rom_calls.h"
 
 void pp_hw_delay_release(void);
 
 void pp_hw_delay_release(void)
 {
-    {
-        if (LD(g_hw.delay_loop) != 0)
-            {
-                hw_task_wait();
-                pp_call_v(LD(g_hw.free_fn), "i", "indirect", 1, pp_ai(LD(g_hw.delay_loop)));
-                ST(g_hw.delay_loop, 0);
-            }
+    if (hw.delay_loop != 0) {
+        hw_task_wait();
+        pp_call_v(hw.free_fn, "i", "indirect", 1, pp_ai(hw.delay_loop));
+        hw.delay_loop = 0;
     }
 }
 

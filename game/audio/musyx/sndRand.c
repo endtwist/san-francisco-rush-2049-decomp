@@ -7,16 +7,14 @@
  * ROM: 0x8001E790 (44 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
 
 u16 pp_sndRand(void);
 
 u16 pp_sndRand(void)
 {
-    {
-        ST(snd_rand.seed, LD(snd_rand.seed) * 2822053219u);
-        return (u16)(LD(snd_rand.seed) >> 6);
-    }
+    snd_rand.seed = snd_rand.seed * 2822053219u;
+    return (u16)(snd_rand.seed >> 6);
 }
 
 PPRet pp_thunk_sndRand(const PPArg *a)

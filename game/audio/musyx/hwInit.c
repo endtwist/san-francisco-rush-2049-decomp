@@ -11,21 +11,19 @@
  * ROM: 0x800143C0 (116 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
 #include "rom_calls.h"
 
 s32 pp_hwInit(u32 frequency, u16 count, u16 size, u32 flags);
 
 s32 pp_hwInit(u32 frequency, u16 count, u16 size, u32 flags)
 {
-    {
-        ST(g_hw.ai_paused, 0);
-        hw_lock_init();
-        ST(g_hw.ai_ring_24, (u8)((flags & 1048576) != 0));
-        hw_ai_init(frequency);
-        hw_init_common(frequency, count, size, (u8)hw_flags_to_mode(flags));
-        return 0;
-    }
+    hw.ai_paused = 0;
+    hw_lock_init();
+    hw.ai_ring_24 = (u8)((flags & 1048576) != 0);
+    hw_ai_init(frequency);
+    hw_init_common(frequency, count, size, (u8)hw_flags_to_mode(flags));
+    return 0;
 }
 
 PPRet pp_thunk_hwInit(const PPArg *a)

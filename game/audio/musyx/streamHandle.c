@@ -13,42 +13,35 @@
  * ROM: 0x8001C3CC (316 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "musyx_native.h"
 #include "rom_calls.h"
 
 void pp_streamHandle(void);
 
 void pp_streamHandle(void)
 {
-    {
-        s32 i;
-        u32 position;
-        for (i = 0; i < LD(snd_engine.voice_count); i++)
-            {
-                if (LD(arr_8004FA50, i, mode) == 1)
-                    {
-                        position = hwGetPos(i);
-                        if (position != LD(arr_8004FA50, i, position))
-                            {
-                                if (position > LD(arr_8004FA50, i, position))
-                                    {
-                                        if ((s32)pp_call_i(LD(arr_8004FA50, i, callback), "iiiii", "indirect", 5, pp_ai(LD(arr_8004FA50, i, buffer) + LD(arr_8004FA50, i, position) * 2u), pp_ai(position - LD(arr_8004FA50, i, position)), pp_ai(0), pp_ai(0), pp_ai(LD(arr_8004FA50, i, context))))
-                                            {
-                                                hwFlushStream(LD(arr_8004FA50, i, buffer) + LD(arr_8004FA50, i, position) * 2u, position - LD(arr_8004FA50, i, position));
-                                            }
-                                    }
-                                else
-                                    {
-                                        if ((s32)pp_call_i(LD(arr_8004FA50, i, callback), "iiiii", "indirect", 5, pp_ai(LD(arr_8004FA50, i, buffer) + LD(arr_8004FA50, i, position) * 2u), pp_ai(LD(arr_8004FA50, i, samples) - LD(arr_8004FA50, i, position)), pp_ai(LD(arr_8004FA50, i, buffer)), pp_ai(position), pp_ai(LD(arr_8004FA50, i, context))))
-                                            {
-                                                hwFlushStream(LD(arr_8004FA50, i, buffer) + LD(arr_8004FA50, i, position) * 2u, LD(arr_8004FA50, i, samples) - LD(arr_8004FA50, i, position));
-                                                hwFlushStream(LD(arr_8004FA50, i, buffer), position);
-                                            }
-                                    }
-                            }
-                        ST(arr_8004FA50, i, position, position);
+    s32 i;
+    u32 position;
+    assert(snd_engine_8004FA18.voice_count <= MX_COUNT(arr_8004FA50));
+    for (i = 0; i < snd_engine_8004FA18.voice_count; i++) {
+        MX_CHECK(i, arr_8004FA50);
+        if (arr_8004FA50[i].mode == 1) {
+            position = hwGetPos(i);
+            if (position != arr_8004FA50[i].position) {
+                if (position > arr_8004FA50[i].position) {
+                    if ((s32)pp_call_i(arr_8004FA50[i].callback, "iiiii", "indirect", 5, pp_ai(arr_8004FA50[i].buffer + arr_8004FA50[i].position * 2u), pp_ai(position - arr_8004FA50[i].position), pp_ai(0), pp_ai(0), pp_ai(arr_8004FA50[i].context))) {
+                        hwFlushStream(arr_8004FA50[i].buffer + arr_8004FA50[i].position * 2u, position - arr_8004FA50[i].position);
                     }
+                } else {
+                    if ((s32)pp_call_i(arr_8004FA50[i].callback, "iiiii", "indirect", 5, pp_ai(arr_8004FA50[i].buffer + arr_8004FA50[i].position * 2u), pp_ai(arr_8004FA50[i].samples - arr_8004FA50[i].position), pp_ai(arr_8004FA50[i].buffer), pp_ai(position), pp_ai(arr_8004FA50[i].context))) {
+                        hwFlushStream(arr_8004FA50[i].buffer + arr_8004FA50[i].position * 2u, arr_8004FA50[i].samples - arr_8004FA50[i].position);
+                        hwFlushStream(arr_8004FA50[i].buffer, position);
+                    }
+                }
             }
+            arr_8004FA50[i].position = position;
+        }
     }
 }
 

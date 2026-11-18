@@ -8,32 +8,28 @@
  * ROM: 0x800161A0 (268 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "musyx_native.h"
 #include "rom_calls.h"
 
 s32 pp_dataRemoveSDir(u32 records);
 
 s32 pp_dataRemoveSDir(u32 records)
 {
-    {
-        s32 index;
-        s32 following;
-        for (index = 0; index < LD(data_registry.sample_dir_count) && LD(arr_800385A8, index, records) != records; ++index)
-            {
-            }
-        if (index != LD(data_registry.sample_dir_count))
-            {
-                hwDisableIrq();
-                for (following = index + 1; following < LD(data_registry.sample_dir_count); ++following)
-                    {
-                        pp_copy(0x800385A8u + (u32)(following - 1) * 12u, 0x800385A8u + (u32)following * 12u, 12u);
-                    }
-                ST(data_registry.sample_dir_count, LD(data_registry.sample_dir_count) - 1);
-                hwEnableIrq();
-                return 1;
-            }
-        return 0;
+    s32 index;
+    s32 following;
+    assert(data_registry_800385A0.sample_dir_count <= MX_COUNT(arr_800385A8));
+    for (index = 0; index < data_registry_800385A0.sample_dir_count && arr_800385A8[index].records != records; ++index) {}
+    if (index != data_registry_800385A0.sample_dir_count) {
+        hwDisableIrq();
+        for (following = index + 1; following < data_registry_800385A0.sample_dir_count; ++following) {
+            arr_800385A8[following - 1] = arr_800385A8[following];
+        }
+        data_registry_800385A0.sample_dir_count = data_registry_800385A0.sample_dir_count - 1;
+        hwEnableIrq();
+        return 1;
     }
+    return 0;
 }
 
 PPRet pp_thunk_dataRemoveSDir(const PPArg *a)

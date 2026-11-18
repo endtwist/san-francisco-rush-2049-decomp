@@ -5,15 +5,13 @@
  * ROM: 0x80014D1C (20 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
 
 void pp_hw_ai_halt(void);
 
 void pp_hw_ai_halt(void)
 {
-    {
-        ST(g_hw.ai_paused, 1);
-    }
+    hw.ai_paused = 1;
 }
 
 PPRet pp_thunk_hw_ai_halt(const PPArg *a)

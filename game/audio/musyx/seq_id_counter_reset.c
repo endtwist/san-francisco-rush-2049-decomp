@@ -5,15 +5,13 @@
  * ROM: 0x800175A8 (12 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
 
 void pp_seq_id_counter_reset(void);
 
 void pp_seq_id_counter_reset(void)
 {
-    {
-        ST(st_seq.public_id_counter, 0);
-    }
+    seq.public_id_counter = 0;
 }
 
 PPRet pp_thunk_seq_id_counter_reset(const PPArg *a)

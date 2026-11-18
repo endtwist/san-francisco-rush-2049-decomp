@@ -6,17 +6,15 @@
  * ROM: 0x8001D928 (28 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
 
 void pp_s3d_start_lists_clear(void);
 
 void pp_s3d_start_lists_clear(void)
 {
-    {
-        ST(s3d.group_count, 0);
-        ST(s3d.start_queue_count, 0);
-        ST(s3d.running_entry_count, 0);
-    }
+    s3d.group_count = 0;
+    s3d.start_queue_count = 0;
+    s3d.running_entry_count = 0;
 }
 
 PPRet pp_thunk_s3d_start_lists_clear(const PPArg *a)

@@ -7,24 +7,21 @@
  * ROM: 0x8001FE58 (76 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
 #include "rom_calls.h"
 
 s32 pp_sndFXKeyOff(u32 identifier);
 
 s32 pp_sndFXKeyOff(u32 identifier)
 {
-    {
-        s32 result;
-        result = -1;
-        if (LD(snd_engine.initialized))
-            {
-                hwDisableIrq();
-                result = synthSendKeyOff(identifier);
-                hwEnableIrq();
-            }
-        return result;
+    s32 result;
+    result = -1;
+    if (snd_engine.initialized) {
+        hwDisableIrq();
+        result = synthSendKeyOff(identifier);
+        hwEnableIrq();
     }
+    return result;
 }
 
 PPRet pp_thunk_sndFXKeyOff(const PPArg *a)

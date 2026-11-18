@@ -5,6 +5,7 @@
  * ROM: 0x8001EAEC (36 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
 
 u32 pp_vid_next_id(void);
 
@@ -14,7 +15,7 @@ u32 pp_vid_next_id(void)
         u32 value;
         do
             {
-                value = ({ u32 _t1 = 0x80050A4Cu; u32 _o = pp_ld_u32(_t1); u32 _n = _o + 1; pp_st_u32(_t1, _n); _o; });
+                value = vid_list.next_id++;
             }
         while (value == 4294967295u);
         return value;

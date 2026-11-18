@@ -8,26 +8,25 @@
  * ROM: 0x80011A10 (44 bytes)
  */
 #include "pp_rt.h"
-#include "records.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-void pp_hw_env_attack(u32 audio);
+void pp_hw_env_attack(heap_8010FC80_3328 *audio);
 
-void pp_hw_env_attack(u32 audio)
+void pp_hw_env_attack(heap_8010FC80_3328 *audio)
 {
-    {
-        STR(heap_8010FC80_3328, audio, env_state, 0);
-        STR(heap_8010FC80_3328, audio, step, 0);
-        STR(heap_8010FC80_3328, audio, saved_value, 0.0f);
-        STR(heap_8010FC80_3328, audio, value, 0.0f);
-        STR(heap_8010FC80_3328, audio, count, LDR(heap_8010FC80_3328, audio, initial_count));
-        STR(heap_8010FC80_3328, audio, scale, 1.0f);
-    }
+    audio->env_state = 0;
+    audio->step = 0;
+    audio->saved_value = 0.0f;
+    audio->value = 0.0f;
+    audio->count = audio->initial_count;
+    audio->scale = 1.0f;
 }
 
 PPRet pp_thunk_hw_env_attack(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hw_env_attack(a[0].v.i);
+    pp_hw_env_attack((heap_8010FC80_3328 *)nat_obj_at(NAT_SID_heap_8010FC80_3328, a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_hw_env_attack = { "hw_env_attack", 0x80011A10u, "i", 'v', 32, pp_thunk_hw_env_attack, 'g' };

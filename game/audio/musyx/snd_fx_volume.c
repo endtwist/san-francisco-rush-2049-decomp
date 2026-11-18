@@ -6,24 +6,21 @@
  * ROM: 0x8001FEA4 (84 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
 #include "rom_calls.h"
 
 s32 pp_snd_fx_volume(u32 identifier, u8 value);
 
 s32 pp_snd_fx_volume(u32 identifier, u8 value)
 {
-    {
-        s32 result;
-        result = -1;
-        if (LD(snd_engine.initialized))
-            {
-                hwDisableIrq();
-                result = synth_fx_set_volume(identifier, value);
-                hwEnableIrq();
-            }
-        return result;
+    s32 result;
+    result = -1;
+    if (snd_engine.initialized) {
+        hwDisableIrq();
+        result = synth_fx_set_volume(identifier, value);
+        hwEnableIrq();
     }
+    return result;
 }
 
 PPRet pp_thunk_snd_fx_volume(const PPArg *a)
