@@ -132,3 +132,25 @@ struct TimeDigitRow 8
 root time_digits 0x801439D8 TimeDigitRow 4
 # merge of the c2 lanes: the catch-up mode byte (game/ai/set_catchup.c reads 0x80150F14); the table unlock_tires ends at 0x80150F13
 global unk_80150F14 0x80150F14 s8
+
+# ---- U2-types-model, part 5: the language text.
+# The text context lang_text_parse fills (0x8017A4E0, 40 bytes; game/frontend/lang_text_parse.c) and the data block it parses: the language
+# resource, read into the heap block that res_slot_data_get(unk_80140AF0) names (heap record heap_80097798_12864 at 0x8019D4E0: the resource
+# data starts 0x20 bytes into it). The data is a byte stream (u32 counts, u16 / u32 tables, text) that lang_text_parse relocates in place,
+# so the block is bytes (the biggest language the sessions load ends at 0x801A0758, 12888 bytes: the array is 12896): every byte of it has a home, which is what a replay of the loader callees (res_slot_activate writes the whole
+# resource) needs. Table pointers are into that byte run.
+struct LangText 40
+  count0   0 u16
+  strs     4 ptr
+  count1   8 u16
+  count2  10 u16
+  header  12 ptr
+  strings 16 ptr
+  count3  20 u16
+  count4  22 u16
+  count5  24 u16
+  data3   28 ptr
+  data4   32 ptr
+  ptrs5   36 ptr
+root lang_text 0x8017A4E0 LangText 1
+array lang_data 0x8019D500 u8 12896
