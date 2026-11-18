@@ -54,3 +54,6 @@ root effect_node_pool 0x80138880 EffectNode 100
 global effect_node_count 0x8012E66C s16
 global effect_node_peak 0x8012E678 s16
 global effect_free_list 0x801392C8 ptr
+# Lane S2-frontend-1: a byte of the attract demo that the access trace shows (game/frontend/attract_demo_race.c: set once the demo race
+# has been set up, cleared when it ends) and no state-map block holds. The name is the unnamed-state convention (address), no meaning is claimed.
+global unk_80114154 0x80114154 s8

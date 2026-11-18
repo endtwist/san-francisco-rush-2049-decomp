@@ -1,49 +1,40 @@
 /*
  * attract_slots_setup — fills the player slots for a demo race.
  *
- * Stores the owner in 0x8014978C and a player count of 6 (0x801543CA), and sets the six slot records (0x80153E88, 8 bytes each) to owner, ordinal 0..5 and flags 0xB0. It then advances the demo track
- * number (0x801163F4, wrapping at 6) and stores it in the first player record and 0x80150C04, and sets 0x80150F14 to 2.
+ * Stores the owner in track_index and a player count of 6 (track_801527A4.nslots), and sets the six slot records (slots[0..5]) to owner, ordinal 0..5 and flags 0xB0. It then advances the demo track
+ * number (unk_801163F4, wrapping at 6) and stores it in the first player record and views[0].player, and sets unlock_tires[4].item0_0_ to 2.
  *
  * ROM: 0x800EC190 (224 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 
 void pp_attract_slots_setup(s8 owner);
 
 void pp_attract_slots_setup(s8 owner)
 {
-    {
-        s16 i;
-        s16 n;
-        s16 v;
-        ST(g_track_index, owner);
-        pp_st_s16(0x801543CAu, 6);
-        for (i = 0, n = 0; i < 6; i++)
-            {
-                if (i >= 6)
-                    {
-                        pp_st_u8(0x80153E88u + (u32)i * 8u + 6 /*Slot.flags*/, 0);
-                        pp_st_s8(0x80153E88u + (u32)i * 8u + 7 /*Slot.index*/, (s8)(i + 6));
-                    }
-                else
-                    {
-                        pp_st_s8(0x80153E88u + (u32)i * 8u + 7 /*Slot.index*/, 0);
-                        pp_st_s8(0x80153E88u + (u32)i * 8u + 5 /*Slot.ordinal*/, (s8)n++);
-                        ST(slots, i, owner, LD(g_track_index));
-                        pp_st_u8(0x80153E88u + (u32)i * 8u + 6 /*Slot.flags*/, 176);
-                    }
-            }
-        v = (s16)(pp_ld_s16(0x801163F4u) + 1);
-        if (v >= 6)
-            {
-                v = 0;
-            }
-        pp_st_s8(0x8014A118u, (s8)v);
-        ST(views, 0, player, (s8)v);
-        pp_st_s8(0x80150F14u, 2);
-        pp_st_s16(0x801163F4u, v);
-    }
+    s16 i;
+    s16 v;
+
+    track_index = owner;
+    track_801527A4.nslots = 6;
+    for (i = 0; i < 6; i++)
+        {
+            slots[i].kind_7 = 0;
+            slots[i].selection_5 = (u8)i;
+            slots[i].track = track_index;
+            slots[i].flags_6_ = 176;
+        }
+    v = (s16)(unk_801163F4 + 1);
+    if (v >= 6)
+        {
+            v = 0;
+        }
+    players[0].raw_0[0] = (u8)v;
+    views[0].player = (s8)v;
+    unlock_tires[4].item0_0_ = 2;
+    unk_801163F4 = v;
 }
 
 PPRet pp_thunk_attract_slots_setup(const PPArg *a)

@@ -2624,6 +2624,7 @@ root	unk_801140EC		0x801140EC	0	4	1	4	be	u32				1
 root	unk_801140F0		0x801140F0	0	4	1	4	be	u32				1
 root	arr_801140F8		0x801140F8	0	12	7	12	be	struct	arr_801140F8_t			
 root	attract_blit		0x80114150	0	4	1	4	be	u32				7
+root	unk_80114154		0x80114154	0	1	1	1	be	s8				1000000
 root	attract_step		0x80114158	0	2	1	2	be	s16				8
 root	unk_8011415C		0x8011415C	0	1	1	1	be	s8				3
 root	unk_80114160		0x80114160	0	4	1	4	be	f32				2

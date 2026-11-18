@@ -1,24 +1,22 @@
 {
 "attract_slots_setup": {
-"code_lines": 33,
-"equivalent": 2,
-"executed_lines": 26,
-"killed": 5,
+"cases": 142,
+"code_lines": 22,
+"equivalent": 0,
+"executed_lines": 22,
+"killed": 4,
 "log": [
-"' >= ' -> ' > ' line 36: SURVIVED",
-"' < ' -> ' <= ' line 20: killed",
-"'pp_ld_s16(' -> 'pp_ld_u16(' line 35: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 32: killed",
-"' + ' -> ' - ' line 31: killed",
-"' + ' -> ' - ' line 30: killed",
-"' >= ' -> ' > ' line 22: EQUIVALENT (identical object)",
-"' + ' -> ' - ' line 29: killed"
+"' < ' -> ' <= ' line 22: killed",
+"' >= ' -> ' > ' line 30: killed",
+"' + ' -> ' - ' line 29: killed",
+"' + 1)' -> ' + 5)' line 29: killed"
 ],
-"mutants": 6,
-"sites_executed": 22,
-"sites_total": 32,
+"mutants": 4,
+"sites_executed": 4,
+"sites_total": 4,
 "src": "game/frontend/attract_slots_setup.c",
-"src_sha": "eced7bd1d025e36a6a96f4a5a0a1c23a9e213f8906c4ba9173cc2192a50c0df6"
+"src_sha": "ebb81194ca9f7f0d993bbe0e95cf587fb3776b4a44e6df39118e83ef8a534c28",
+"via": "native-diffcheck"
 },
 "audio_options_boxes_create_once": {
 "code_lines": 19,
