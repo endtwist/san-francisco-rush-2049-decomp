@@ -269,6 +269,12 @@ def load_leaves(report):
     skipped_bytes = collections.Counter()
     heap_blocks = []
     addr_passed = []
+    static_rows = []        # (address, size, reason) of every state-map row the model does not place as a leaf
+    def keyaddr(key):
+        if '+' in key:
+            b, o = key.split('+')
+            return hx(b) + hx(o)
+        return hx(key)
     for r in tsv(os.path.join(REF, 'state_map.tsv')):
         if r[0] == 'addr':
             continue
@@ -279,6 +285,7 @@ def load_leaves(report):
         ctype, size = r[2], int(r[1] or 0)
         if ctype == '(heap block)':
             heap_blocks.append((hx(key), size, r[5]))
+            static_rows.append((hx(key), size, 'heap block'))
             skipped['heap block (no layout)'] += 1
             skipped_bytes['heap block (no layout)'] += size
             continue
@@ -291,20 +298,24 @@ def load_leaves(report):
             continue
         if size not in (1, 2, 4, 8):
             skipped['odd size'] += 1
+            static_rows.append((keyaddr(key), size, 'odd size'))
             continue
         ct = pick_ctype(ctype, size, r[3])
         if ct is None:
             skipped['no type'] += 1
+            static_rows.append((keyaddr(key), size, 'no type'))
             continue
         comps = parse_path(r[5])
         if comps is None:
             skipped['path'] += 1
+            static_rows.append((keyaddr(key), size, 'path'))
             continue
         name = r[6]
         if comps[-1][0] + ''.join('[%s]' % s for s in comps[-1][1]) != name:
             nc = parse_path(name)
             if nc is None or len(nc) != 1:
                 skipped['name'] += 1
+                static_rows.append((keyaddr(key), size, 'name'))
                 continue
             comps = comps + nc
         lf = Leaf()
@@ -337,6 +348,7 @@ def load_leaves(report):
                 lf.count_hint = int(m.group(2))
             if not lf.stride:
                 skipped['array without stride'] += 1
+                static_rows.append((keyaddr(key), size, 'array without stride'))
                 continue
         else:
             lf.base = lf.addr = hx(key)
@@ -348,6 +360,7 @@ def load_leaves(report):
     report['skipped_bytes'] = skipped_bytes
     report['heap_blocks'] = heap_blocks
     report['addr_passed'] = addr_passed
+    report['static_rows'] = static_rows
     return leaves
 
 
@@ -588,64 +601,66 @@ def cluster_unions(kept, views):
             clusters[-1][1] = max(clusters[-1][1], m.off + m.w)
         else:
             clusters.append([[m], m.off + m.w])
-    others = [m for m in kept if m not in sc]
     names = set(m.name for m in kept) | set(v.name for v in views)
-    new_kept = list(kept)
-    new_views = list(views)
+    ext = max([m.hi() if m.ctype != 'bytes' else m.off + m.count for m in kept + views] + [0])
+    occ = [None] * (ext + 8)            # byte -> the kept member that covers it
+    for m in kept:
+        if m.ctype == 'bytes':
+            for x in range(m.off, m.off + m.count):
+                occ[x] = m
+        else:
+            for a_, b_ in m.ranges():
+                for x in range(a_, b_):
+                    occ[x] = m
+    kept_ids = {id(m): m for m in kept}
+    view_ids = {id(v): v for v in views}
     for mems, hi in clusters:
-        if not any(m in new_views for m in mems):
+        if not any(id(m) in view_ids for m in mems):
             continue
         lo = min(m.off for m in mems)
         span = hi - lo
         if span > 8:
             continue
         L = 1 if span == 1 else 2 if span <= 2 else 4 if span <= 4 else 8
+        mem_ids = set(id(m) for m in mems)
         ok = False
         for wlo in ((lo & ~(L - 1)), lo):
             if wlo <= lo and wlo + L >= hi:
-                cl = [m for m in new_kept if m not in mems and any(a < wlo + L and wlo < b for a, b in m.ranges())]
-                if not cl:
+                if all(occ[x] is None or id(occ[x]) in mem_ids for x in range(wlo, wlo + L)):
                     ok = True
                     break
         if not ok:
             continue
-        # the member the serializer fills
         whole = None
         for m in sorted(mems, key=lambda m: (-m.weight, -int(m.named))):
-            if m.off == wlo and m.w == L and m in new_kept:
+            if m.off == wlo and m.w == L and id(m) in kept_ids:
                 whole = m
                 break
         if whole is None:
             cand = [m for m in mems if m.off == wlo and m.w == L]
             if cand:
-                c = max(cand, key=lambda m: (m.weight, int(m.named)))
-                whole = c
-                if c in new_views:
-                    new_views.remove(c)
-                new_kept.append(c)
+                whole = max(cand, key=lambda m: (m.weight, int(m.named)))
+                view_ids.pop(id(whole), None)
+                kept_ids[id(whole)] = whole
             else:
                 nm = 'unk_%X' % wlo
                 while nm in names:
                     nm += '_'
                 names.add(nm)
                 whole = Member(nm, uint_of(L), wlo, L, 1, None, 0, False, 'union storage')
-                new_kept.append(whole)
+                kept_ids[id(whole)] = whole
         rest = [m for m in mems if m is not whole and not (m.off == wlo and m.w == L)]
         same = [m for m in mems if m is not whole and m.off == wlo and m.w == L]
         for m in same:
-            if m in new_views:
-                new_views.remove(m)
-            if m in new_kept:
-                new_kept.remove(m)
+            view_ids.pop(id(m), None)
+            kept_ids.pop(id(m), None)
             if (m.name, m.ctype) not in whole.alts and m.ctype != whole.ctype:
                 whole.alts.append((m.name, m.ctype))
             whole.alts.extend(m.alts)
         layers = []
         for m in sorted(rest, key=lambda m: (-m.weight, -int(m.named), m.off)):
-            if m in new_views:
-                new_views.remove(m)
-            if m in new_kept:
-                new_kept.remove(m)
+            view_ids.pop(id(m), None)
+            kept_ids.pop(id(m), None)
             noff = L - (m.off - wlo) - m.w
             ent = (m.name, m.ctype, noff, m.w, m.off, list(m.alts))
             for ly in layers:
@@ -655,6 +670,10 @@ def cluster_unions(kept, views):
             else:
                 layers.append([ent])
         whole.altst = [sorted(ly, key=lambda e: e[2]) for ly in layers]
+        for x in range(wlo, wlo + L):
+            occ[x] = whole
+    new_kept = [m for m in kept_ids.values()]
+    new_views = [v for v in view_ids.values()]
     return new_kept, new_views
 
 
@@ -663,10 +682,23 @@ def settle_struct(members, report_views):
     order = sorted(members, key=lambda m: (-m.weight, -int(m.named), m.off, m.w))
     kept = []
     views = []
+    ext = max((m.hi() if m.ctype != 'bytes' else m.off + m.count for m in members), default=0)
+    occ = [0] * (ext + 1)       # byte -> index + 1 of the kept member that covers it
+
+    def spans(m):
+        return [(m.off, m.off + m.count)] if m.ctype == 'bytes' else m.ranges()
     for m in order:
-        clash = [k for k in kept if overlaps(k, m)]
+        hit = set()
+        for a, b in spans(m):
+            for x in range(a, b):
+                if occ[x]:
+                    hit.add(occ[x])
+        clash = [kept[i - 1] for i in sorted(hit)]
         if not clash:
             kept.append(m)
+            for a, b in spans(m):
+                for x in range(a, b):
+                    occ[x] = len(kept)
             continue
         # a same-shape view of one kept member becomes an alternative of its union
         for k in clash:
@@ -1250,6 +1282,7 @@ def resolve_ownership(M):
     M.live_roots = sorted(keep, key=lambda r: (r.base, r.name))
     M.owner = owner
     M.report['ownership'] = dropped
+    extend_arrays(M, owner, load_trace()[0])
     # structs no root uses any more (all members dropped) stay in the type list: records and heap types are types, not blocks
 
 
@@ -1311,6 +1344,290 @@ def add_raw_runs(M):
         raw.append(r)
     M.live_roots = sorted(M.live_roots + raw, key=lambda r: (r.base, r.name))
     M.report['raw_runs'] = (len(raw), sum(r.count for r in raw))
+
+
+_TRACE = None
+
+
+def load_trace():
+    """(touched bytes, leaves) of the access trace: leaves[phys addr] = {(width, type): count}"""
+    global _TRACE
+    if _TRACE is None:
+        touched = bytearray(0x800000)
+        leaves = {}
+        for l in gzip.open(TRACE_FILE, 'rt'):
+            f = l.rstrip('\n').split('\t')
+            if f[0] == 'fn':
+                continue
+            p = int(f[1], 16) & 0x1FFFFFFF
+            w = int(f[2])
+            if p + w > 0x800000:
+                continue
+            touched[p:p + w] = b'\x01' * w
+            d = leaves.setdefault(p, {})
+            k = (w, f[3])
+            d[k] = d.get(k, 0) + int(f[5])
+        _TRACE = (touched, leaves)
+    return _TRACE
+
+
+def trace_ctype(w, t):
+    if t == 'f' and w in (4, 8):
+        return 'f32' if w == 4 else 'f64'
+    return ('s' if t == 's' else 'u') + str(8 * w)
+
+
+def extend_arrays(M, owner, touched):
+    """The element count of a table is the highest element any session touched, not the count of the first instance: an
+    array root grows over free bytes while the next element has a member byte the trace touched."""
+    grown = []
+    for r in M.live_roots:
+        if not r.array or r.count < 1:
+            continue
+        if r.struct is not None:
+            stride = r.stride
+            foot = []
+            for m in r.struct.members:
+                for k in range(m.count):
+                    foot.append((m.off + k * m.es, m.w if m.ctype != 'bytes' else 1))
+            base = r.base
+        else:
+            w = SIZE.get(r.ctype, 4)
+            stride = r.stride
+            foot = [(0, w)]
+            base = r.base + getattr(r, 'off0', 0)
+        if stride <= 0 or not foot or max(a + w for a, w in foot) > stride:
+            continue
+        k0 = r.count
+        k = r.count
+        while True:
+            eb = base + k * stride
+            if (eb & 0x1FFFFFFF) + stride > 0x800000:
+                break
+            ok = True
+            hit = False
+            for a, w in foot:
+                q = (eb + a) & 0x1FFFFFFF
+                if any(owner[q:q + w]):
+                    ok = False
+                    break
+                if any(touched[q:q + w]):
+                    hit = True
+            if not ok or not hit:
+                break
+            for a, w in foot:
+                q = (eb + a) & 0x1FFFFFFF
+                owner[q:q + w] = b'\x01' * w
+            k += 1
+        if k > k0:
+            r.count = k
+            grown.append((r.name, hex(r.base), k0, k))
+    M.report['grown'] = grown
+
+
+def add_placeholders(M):
+    """Every byte a session touched, and every byte a state-map row names without placing it, that no member covers gets a home:
+    a typed member of an unk_ placeholder block (one block per run of nearby bytes), widths and signs from the access trace.
+    Bytes only a static row names (no session touched them: no access shape is known) are `bytes` members."""
+    touched, leaves = load_trace()
+    owner = M.owner
+    n = 0x800000
+    static = bytearray(n)
+    sstat = collections.Counter()
+    for a, sz, why in M.report.get('static_rows', []):
+        pa = a & 0x1FFFFFFF
+        if sz > 0 and pa + sz <= n:
+            for i in range(pa, pa + sz):
+                if not owner[i] and not touched[i]:
+                    sstat[why] += 1
+            static[pa:pa + sz] = b'\x01' * sz
+    M.report['static_unowned'] = sstat
+    M.report['touched'] = sum(touched)
+    M.report['touched_typed'] = sum(1 for i in range(n) if touched[i] and owner[i])
+    M.report['owned_before'] = sum(owner)
+    atoms = []      # (addr, width, [ctypes] or None for bytes, weight)
+    for p in sorted(leaves):
+        d = leaves[p]
+        bywidth = collections.defaultdict(list)
+        for (w, t), c in d.items():
+            bywidth[w].append((c, t))
+        for w, lst in bywidth.items():
+            lst.sort(reverse=True)
+            if not any(owner[p:p + w]):
+                atoms.append((p, w, [trace_ctype(w, t) for c, t in lst], sum(c for c, t in lst)))
+            elif not all(owner[p:p + w]):
+                q = p
+                while q < p + w:
+                    if owner[q]:
+                        q += 1
+                        continue
+                    e = q
+                    while e < p + w and not owner[e]:
+                        e += 1
+                    while q < e:
+                        piece = 4 if (q % 4 == 0 and e - q >= 4) else 2 if (q % 2 == 0 and e - q >= 2) else 1
+                        atoms.append((q, piece, ['u%d' % (8 * piece)], 1))
+                        q += piece
+    covered = bytearray(n)
+    for a, w, ct, wt in atoms:
+        covered[a:a + w] = b'\x01' * w
+    i = 0
+    while i < n:
+        if (touched[i] or static[i]) and not owner[i] and not covered[i]:
+            j = i
+            while j < n and (touched[j] or static[j]) and not owner[j] and not covered[j]:
+                j += 1
+            atoms.append((i, j - i, None, 0))
+            i = j
+        else:
+            i += 1
+    atoms.sort(key=lambda a: (a[0], -a[1]))
+    groups = []
+    for at in atoms:
+        if groups and at[0] - groups[-1][1] <= 64:
+            groups[-1][2].append(at)
+            groups[-1][1] = max(groups[-1][1], at[0] + at[1])
+        else:
+            groups.append([at[0], at[0] + at[1], [at]])
+    names = M.names
+    made = 0
+    for lo, hi, ats in groups:
+        base = 0x80000000 + lo
+        members = []
+        used = set()
+
+        def nm(off):
+            x = 'unk_%X' % off
+            while x in used:
+                x += '_'
+            used.add(x)
+            return x
+        scal = [a for a in ats if a[2] is not None]
+        byt = [a for a in ats if a[2] is None]
+        for a, w, ct, wt in byt:
+            members.append(Member('raw_%X' % (a - lo), 'bytes', a - lo, 1, w, 1, 0, False, 'static row'))
+        scal.sort(key=lambda a: (a[0], a[1]))
+        i = 0
+        while i < len(scal):
+            a, w, ct, wt = scal[i]
+            j = i + 1
+            if j < len(scal) and scal[j][1] == w and scal[j][2][0] == ct[0] and scal[j][0] - a >= w:
+                d = scal[j][0] - a
+                while j < len(scal) and scal[j][1] == w and scal[j][2][0] == ct[0] and scal[j][0] - scal[j - 1][0] == d:
+                    j += 1
+                cnt = j - i
+                last = a + (cnt - 1) * d + w
+                inside = [x for x in (scal[max(0, i - 8):i] + scal[j:j + 8]) if x[0] < last and x[0] + x[1] > a]
+                if cnt >= 3 and not inside:
+                    members.append(Member(nm(a - lo), ct[0], a - lo, w, cnt, d, sum(x[3] for x in scal[i:j]), False, 'access trace'))
+                    i = j
+                    continue
+            m = Member(nm(a - lo), ct[0], a - lo, w, 1, None, wt, False, 'access trace')
+            for c2 in ct[1:]:
+                if c2 != ct[0]:
+                    m.alts.append((m.name + '_' + c2, c2))
+            members.append(m)
+            i += 1
+        if len(members) == 1 and members[0].ctype != 'bytes' and members[0].off == 0:
+            m = members[0]
+            r = Root('unk_%08X' % base)
+            r.base = base
+            r.array = m.count > 1
+            r.count = m.count
+            r.stride = m.es if m.count > 1 else 0
+            r.ctype = m.ctype
+            r.struct = None
+            r.members = None
+            r.off0 = 0
+            r.weight = m.weight
+            r.named = False
+            r.cname_want = r.name
+            r.size = m.w
+            r.placeholder = True
+            M.live_roots.append(r)
+            for k in range(m.count):
+                owner[lo + k * m.es: lo + k * m.es + m.w] = b'\x01' * m.w
+            made += 1
+            continue
+        kept, views = settle_struct(members, [])
+        st = Struct(names.ident('unk_%08X_t' % base, 'type'))
+        st.members = kept
+        extent = max((m.off + ((m.count - 1) * m.es + m.w if m.ctype != 'bytes' else m.count)) for m in kept)
+        st.n64_size = extent
+        st.views = [(v.name, v.ctype, v.off, v.w, v.count, v.es) for v in views]
+        st.sid = len(M.structs)
+        layout_struct(st, names)
+        M.structs.append(st)
+        r = Root('unk_%08X' % base)
+        r.base = base
+        r.array = False
+        r.count = 1
+        r.stride = 0
+        r.struct = st
+        r.ctype = None
+        r.members = list(kept)
+        r.off0 = 0
+        r.weight = 0
+        r.named = False
+        r.cname_want = r.name
+        r.size = extent
+        r.placeholder = True
+        M.live_roots.append(r)
+        for m in kept:
+            for k in range(m.count):
+                a = lo + m.off + k * m.es
+                w = m.w if m.ctype != 'bytes' else 1
+                owner[a:a + w] = b'\x01' * w
+        made += 1
+    M.live_roots = sorted(M.live_roots, key=lambda r: (r.base, r.name))
+    M.report['placeholders'] = (made, len(atoms))
+    M.report['raw_runs'] = (0, 0)
+    M.report['owned_typed'] = sum(owner)
+
+
+def coverage(M):
+    """kind of the home of every byte: 1 scalar / pointer member, 2 bytes member; touched and static-row bytes counted by kind"""
+    touched, leaves = load_trace()
+    kind = bytearray(0x800000)
+    for r in M.live_roots:
+        if getattr(r, 'raw', False):
+            continue
+        if r.struct is None:
+            w = SIZE.get(r.ctype, 4)
+            base = r.base + getattr(r, 'off0', 0)
+            es = r.stride if r.array else w
+            for k in range(r.count):
+                a = (base + k * es) & 0x1FFFFFFF
+                kind[a:a + w] = b'\x01' * w
+        else:
+            cnt = r.count if r.array else 1
+            for e in range(cnt):
+                eb = r.base + e * (r.stride if r.array else 0)
+                for m in r.struct.members:
+                    for k in range(m.count):
+                        a = (eb + m.off + k * m.es) & 0x1FFFFFFF
+                        if m.ctype == 'bytes':
+                            # view-only bytes of an access shape no union expresses: a named u8 array (typed home, PUNNING rule);
+                            # bytes of a static row no session touched: shape unknown
+                            kind[a:a + 1] = b'\x01' if m.src == 'view bytes' else b'\x02'
+                        else:
+                            kind[a:a + m.w] = b'\x01' * m.w
+    t = collections.Counter()
+    for i in range(0x800000):
+        if touched[i]:
+            t[kind[i]] += 1
+    M.report['cov_touched'] = dict(t)
+    st = bytearray(0x800000)
+    for a, sz, why in M.report.get('static_rows', []):
+        pa = a & 0x1FFFFFFF
+        if sz > 0 and pa + sz <= 0x800000:
+            st[pa:pa + sz] = b'\x01' * sz
+    c = collections.Counter()
+    for i in range(0x800000):
+        if st[i] and not touched[i]:
+            c[kind[i]] += 1
+    M.report['cov_static_only'] = dict(c)
+    return kind
 
 
 def finalize(M):
@@ -1549,9 +1866,15 @@ def emit_report(M):
     L.append('')
     L.append('## Coverage of the access trace (tools/refactor/data/access_trace.tsv.gz: every address a port touched in the 22 sessions)')
     t, tt = R.get('touched', 0), R.get('touched_typed', 0)
-    L.append('- bytes touched in the sessions: %d; of them in a typed member: %d (%.1f%%); in an untyped byte run (`raw_*`, no layout known): %d (%d runs)' %
-             (t, tt, 100.0 * tt / max(1, t), t - tt, R.get('raw_runs', (0, 0))[0]))
-    L.append('- typed bytes mapped in total: %d (touched or not); every N64 byte has at most one native home' % R.get('owned_typed', 0))
+    ct = R.get('cov_touched', {})
+    L.append('- bytes touched in the sessions: %d; in a scalar or pointer member (or a u8 array of view-only bytes): %d; in a `bytes` member: %d; with no native member: %d'
+             % (t, ct.get(1, 0), ct.get(2, 0), t - sum(ct.values())))
+    L.append('- of them, before the placeholder pass (blocks the state map and the record tables place): %d; the placeholder pass made %d blocks (%d access atoms)'
+             % (tt, R.get('placeholders', (0, 0))[0], R.get('placeholders', (0, 0))[1]))
+    cs = R.get('cov_static_only', {})
+    L.append('- bytes only a state-map row names (no session touched them): in a scalar member %d, in a `bytes` member %d (static heap-block rows with no access shape), with no member %d'
+             % (cs.get(1, 0), cs.get(2, 0), cs.get(0, 0)))
+    L.append('- arrays that grew to the highest element a session touched: %d (%s)' % (len(R.get('grown', [])), ', '.join('%s %d->%d' % (g[0], g[2], g[3]) for g in R.get('grown', [])[:6]) + ' ...'))
     nb = nu = 0
     nmem = nnamed = 0
     for r in M.live_roots:
@@ -1620,7 +1943,8 @@ def main():
     M = build_model()
     finalize(M)
     resolve_ownership(M)
-    add_raw_runs(M)
+    add_placeholders(M)
+    M.kind = coverage(M)
     finalize_names(M)
     ok = True
     for path, text in ((OUT_H, emit_header(M)), (OUT_C, emit_layout_c(M)), (OUT_T, emit_tsv(M)), (OUT_R, emit_raw(M)), (OUT_M, emit_report(M))):
