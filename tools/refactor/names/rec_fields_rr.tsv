@@ -521,10 +521,25 @@ SlotStatus	5	1:u	slots	selection	u8	medium	ours game/camera/race_slot_configs_as
 SlotStatus	6	1:u	slots	flags	u8	medium	rushtherock game/dis.h	slot flag bits (0xB0 / 0xA0 / 0) set by race_slot_configs_assign; LinkInfo.flags
 SlotStatus	7	1:u	slots	kind	u8	high	ours game/race/race.h	slot kind 0 human, 6/7 others; RACE_SLOT_STATUS +7
 StuntTrick	0	4:s	stunt_tricks	flags	s32	high	ours game/modes/stunt_detect_flip.c	detector flag bits: 64 flip, 32 roll, 16 spin, 2 endo, 4 wheelie; no arcade field
+StuntTrick	4	4:u	stunt_tricks	unk_4	u32	low	ours game/modes/stunt_detect_flip.c	drafted names (a04.., ucode, msgq, ...) are OSTask fields, not the detector; offset left unnamed
+StuntTrick	8	4:u	stunt_tricks	unk_8	u32	low	ours game/modes/stunt_detect_flip.c	drafted names (a04.., ucode, msgq, ...) are OSTask fields, not the detector; offset left unnamed
+StuntTrick	12	4:u	stunt_tricks	unk_c	u32	low	ours game/modes/stunt_detect_flip.c	drafted names (a04.., ucode, msgq, ...) are OSTask fields, not the detector; offset left unnamed
 StuntTrick	16	4:f	stunt_tricks	flip_x	f32	high	ours game/modes/stunt_detect_flip.c	accumulated x-axis rotation while a flip is tracked; no arcade field
 StuntTrick	20	4:f	stunt_tricks	flip_y	f32	high	ours game/modes/stunt_detect_flip.c	accumulated y-axis rotation of the tracked trick; no arcade field
 StuntTrick	24	4:f	stunt_tricks	flip_z	f32	high	ours game/modes/stunt_detect_flip.c	accumulated z-axis rotation of the tracked trick; no arcade field
+StuntTrick	32	4:u	stunt_tricks	unk_20	u32	low	ours game/modes/stunt_detect_flip.c	drafted names (a04.., ucode, msgq, ...) are OSTask fields, not the detector; offset left unnamed
+StuntTrick	36	4:u	stunt_tricks	unk_24	u32	low	ours game/modes/stunt_detect_flip.c	drafted names (a04.., ucode, msgq, ...) are OSTask fields, not the detector; offset left unnamed
+StuntTrick	40	4:u	stunt_tricks	unk_28	u32	low	ours game/modes/stunt_detect_flip.c	drafted names (a04.., ucode, msgq, ...) are OSTask fields, not the detector; offset left unnamed
+StuntTrick	44	4:u	stunt_tricks	unk_2c	u32	low	ours game/modes/stunt_detect_flip.c	drafted names (a04.., ucode, msgq, ...) are OSTask fields, not the detector; offset left unnamed
+StuntTrick	48	4:u	stunt_tricks	unk_30	u32	low	ours game/modes/stunt_detect_flip.c	drafted names (a04.., ucode, msgq, ...) are OSTask fields, not the detector; offset left unnamed
+StuntTrick	52	4:u	stunt_tricks	unk_34	u32	low	ours game/modes/stunt_detect_flip.c	drafted names (a04.., ucode, msgq, ...) are OSTask fields, not the detector; offset left unnamed
+StuntTrick	56	4:u	stunt_tricks	unk_38	u32	low	ours game/modes/stunt_detect_flip.c	drafted names (a04.., ucode, msgq, ...) are OSTask fields, not the detector; offset left unnamed
+StuntTrick	60	4:u	stunt_tricks	unk_3c	u32	low	ours game/modes/stunt_detect_flip.c	drafted names (a04.., ucode, msgq, ...) are OSTask fields, not the detector; offset left unnamed
+StuntTrick	64	4:u	stunt_tricks	unk_40	u32	low	ours game/modes/stunt_detect_flip.c	drafted names (a04.., ucode, msgq, ...) are OSTask fields, not the detector; offset left unnamed
 StuntTrick	68	4:f	stunt_tricks	endo_start	f32	high	ours game/modes/stunt_detect_endo.c	endo start time; no arcade field
 StuntTrick	72	4:f	stunt_tricks	endo_end	f32	high	ours game/modes/stunt_detect_endo.c	endo end time; no arcade field
 StuntTrick	76	4:f	stunt_tricks	wheelie_start	f32	high	ours game/modes/stunt_detect_wheelie.c	wheelie start time; no arcade field
 StuntTrick	80	4:f	stunt_tricks	wheelie_end	f32	high	ours game/modes/stunt_detect_wheelie.c	wheelie end time; no arcade field
+StuntTrick	84	4:u	stunt_tricks	unk_54	u32	low	ours game/modes/stunt_detect_flip.c	drafted names (a04.., ucode, msgq, ...) are OSTask fields, not the detector; offset left unnamed
+StuntTrick	88	4:u	stunt_tricks	unk_58	u32	low	ours game/modes/stunt_detect_flip.c	drafted names (a04.., ucode, msgq, ...) are OSTask fields, not the detector; offset left unnamed
+StuntTrick	124	4:u	stunt_tricks	unk_7c	u32	low	ours game/modes/stunt_detect_flip.c	drafted names (a04.., ucode, msgq, ...) are OSTask fields, not the detector; offset left unnamed

@@ -675,17 +675,32 @@ StuntScore+*	108	4:s	stunt_scores	prev_mult	s32	medium	H3
 StuntScore+*	112	4:s	stunt_scores	unk_70	s32	low	H3	
 StuntScore+*	116	4:s	stunt_scores	unk_74	s32	low	H3+low-demoted	flag
 StuntTrick	0	4:s	stunt_tricks	flags	s32	high	rr+ours_game/modes/stunt_detect_flip.c	
-StuntTrick	4	4:f	stunt_tricks	a04	f32	high	H4+review-ok	
-StuntTrick	8	4:f	stunt_tricks	a08	f32	high	H4	
-StuntTrick	12	4:f	stunt_tricks	a0c	f32	high	H4	
+StuntTrick	4	4:f	stunt_tricks	unk_4_f32	f32	low	H4+rr-overlap	a04
+StuntTrick	4	4:u	stunt_tricks	unk_4_u32	u32	low	rr+ours_game/modes/stunt_detect_flip.c	
+StuntTrick	8	4:f	stunt_tricks	unk_8_f32	f32	low	H4+rr-overlap	a08
+StuntTrick	8	4:u	stunt_tricks	unk_8_u32	u32	low	rr+ours_game/modes/stunt_detect_flip.c	
+StuntTrick	12	4:f	stunt_tricks	unk_c_f32	f32	low	H4+rr-overlap	a0c
+StuntTrick	12	4:u	stunt_tricks	unk_c_u32	u32	low	rr+ours_game/modes/stunt_detect_flip.c	
 StuntTrick	16	4:f	stunt_tricks	flip_x	f32	high	rr+ours_game/modes/stunt_detect_flip.c	
 StuntTrick	20	4:f	stunt_tricks	flip_y	f32	high	rr+ours_game/modes/stunt_detect_flip.c	
 StuntTrick	24	4:f	stunt_tricks	flip_z	f32	high	rr+ours_game/modes/stunt_detect_flip.c	
-StuntTrick	36	4:f	stunt_tricks	a24	f32	high	H4	
+StuntTrick	32	4:u	stunt_tricks	unk_20	u32	low	rr+ours_game/modes/stunt_detect_flip.c	
+StuntTrick	36	4:f	stunt_tricks	unk_24_f32	f32	low	H4+rr-overlap	a24
+StuntTrick	36	4:u	stunt_tricks	unk_24_u32	u32	low	rr+ours_game/modes/stunt_detect_flip.c	
+StuntTrick	40	4:u	stunt_tricks	unk_28	u32	low	rr+ours_game/modes/stunt_detect_flip.c	
+StuntTrick	44	4:u	stunt_tricks	unk_2c	u32	low	rr+ours_game/modes/stunt_detect_flip.c	
+StuntTrick	48	4:u	stunt_tricks	unk_30	u32	low	rr+ours_game/modes/stunt_detect_flip.c	
+StuntTrick	52	4:u	stunt_tricks	unk_34	u32	low	rr+ours_game/modes/stunt_detect_flip.c	
+StuntTrick	56	4:u	stunt_tricks	unk_38	u32	low	rr+ours_game/modes/stunt_detect_flip.c	
+StuntTrick	60	4:u	stunt_tricks	unk_3c	u32	low	rr+ours_game/modes/stunt_detect_flip.c	
+StuntTrick	64	4:u	stunt_tricks	unk_40	u32	low	rr+ours_game/modes/stunt_detect_flip.c	
 StuntTrick	68	4:f	stunt_tricks	endo_start	f32	high	rr+ours_game/modes/stunt_detect_endo.c	
 StuntTrick	72	4:f	stunt_tricks	endo_end	f32	high	rr+ours_game/modes/stunt_detect_endo.c	
 StuntTrick	76	4:f	stunt_tricks	wheelie_start	f32	high	rr+ours_game/modes/stunt_detect_wheelie.c	
 StuntTrick	80	4:f	stunt_tricks	wheelie_end	f32	high	rr+ours_game/modes/stunt_detect_wheelie.c	
+StuntTrick	84	4:u	stunt_tricks	unk_54	u32	low	rr+ours_game/modes/stunt_detect_flip.c	
+StuntTrick	88	4:u	stunt_tricks	unk_58	u32	low	rr+ours_game/modes/stunt_detect_flip.c	
+StuntTrick	124	4:u	stunt_tricks	unk_7c	u32	low	rr+ours_game/modes/stunt_detect_flip.c	
 StuntTrick+56	32	4:u	stunt_tricks	ucode	u32	medium	H4	
 StuntTrick+56	40	4:u	stunt_tricks	ucode_data	u32	medium	H4	
 StuntTrick+56	44	4:u	stunt_tricks	ucode_data_size	u32	medium	H4+review-ok	
