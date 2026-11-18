@@ -6,21 +6,24 @@
  * ROM: 0x80021BC0 (48 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
-u8 pp_synth_mcmd_end(u32 state, u32 command);
+u8 pp_synth_mcmd_end(VoiceState *state, cmd_t *command);
 
-u8 pp_synth_mcmd_end(u32 state, u32 command)
+u8 pp_synth_mcmd_end(VoiceState *state, cmd_t *command)
 {
-    vidRemoveVoiceReferences(state);
-    voiceFree(state);
+    (void)command;
+    vidRemoveVoiceReferences(nat_map_n64(state));
+    voiceFree(nat_map_n64(state));
     return 1;
 }
 
 PPRet pp_thunk_synth_mcmd_end(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_end(a[0].v.i, a[1].v.i);
+    r.i = pp_synth_mcmd_end((VoiceState *)nat_ptr(a[0].v.i), (cmd_t *)nat_ptr(a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_synth_mcmd_end = { "synth_mcmd_end", 0x80021BC0u, "ii", 'i', 8, pp_thunk_synth_mcmd_end, 'g' };

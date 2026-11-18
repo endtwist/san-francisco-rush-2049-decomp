@@ -132,3 +132,58 @@ struct TimeDigitRow 8
 root time_digits 0x801439D8 TimeDigitRow 4
 # merge of the c2 lanes: the catch-up mode byte (game/ai/set_catchup.c reads 0x80150F14); the table unlock_tires ends at 0x80150F13
 global unk_80150F14 0x80150F14 s8
+
+# ---- lane r1-B3 (round 1, batch B3): MusyX voice manager state that the state map holds in fragments. A spec root takes its
+# declared bytes before every other block; only the members declared here are taken, the rest of each voice stays where it was.
+#   VidNode: the 32 public voice-id nodes (16 bytes) of the sorted used list and the free list; vid_list.head and .free_nodes point at them
+struct VidNode 16
+  next      0  ptr VidNode
+  previous  4  ptr VidNode
+  key       8  u32
+  value    12  s32
+root vid_nodes 0x80050A50 VidNode 32
+ptrfield vid_list_t 516 VidNode
+ptrfield vid_list_t 520 VidNode
+#   ChannelLink: 4-byte links of the voice free list (0x80050440, one per voice; head/tail in voice_pool); the priority lists at 0x800504C8
+#   have the same shape (arr_800504C8)
+struct ChannelLink 4
+  previous  0  u8
+  next      1  u8
+  active    2  u16
+root voice_free_links 0x80050440 ChannelLink 32
+#   portamento-active bytes (set * 16 + channel) and last-started voice bytes (set * 16 + channel) of the 8 MIDI sets
+array porta_active 0x800560C0 u8 128
+array last_started_sets 0x80056160 u8 128
+#   VoiceState: one SoundMacro voice of the synth, 416 bytes, from 0x8004BEB8 (the engine setting is 32 voices; the trace shows
+#   fields of two more at 0x8004F2B8, so 34). Names are the decomp's (VoiceState.* of
+#   the ported code, rec2 and arr_8004BEB8 of the state map) where there is one.
+struct VoiceState 416
+  command00        0  ptr
+  current04        4  ptr
+  next_identifier 16  u32
+  parent_identifier 20 u32
+  entry18         24  ptr VidNode
+  trap1C          28  u32
+  trap20          32  u32
+  flags           36  u32
+  age_count       40  u32
+  age_speed       44  u16
+  channel2E       46  u8
+  midi_channel    74  u8
+  midi_set        75  u8
+  is_external     76  u8
+  note            80  u16
+  identifier      96  u32
+  vibrato_time   108  u32
+  vibrato_period 112  u32
+  vibrato_key_range 120 u8
+  vibrato_cent_range 121 u8
+  glide_start    140  u32
+  glide_end      144  u32
+  glide_current  148  u32
+  deadline       156  u32
+  wait_base      160  u32
+  wait_clock     164  u32
+  detune         192  s8
+  variables      384  s16[16]
+root voices 0x8004BEB8 VoiceState 34

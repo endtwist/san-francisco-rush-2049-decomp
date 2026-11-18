@@ -6,20 +6,21 @@
  * ROM: 0x80020FDC (76 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "musyx_native.h"
 
 void pp_synth_porta_flag_set(u8 channel, u8 set, u8 value);
 
+/* Set 255 is the table of the 32 external voices; the other sets are 16 channels each. */
 void pp_synth_porta_flag_set(u8 channel, u8 set, u8 value)
 {
-    {
-        if (set != 255)
-            {
-                pp_st_u8(0x800560C0u + set * 16u + channel * 1u, value);
-            }
-        else
-            {
-                pp_st_u8(0x80056140u + channel * 1u, value);
-            }
+    if (set != 255) {
+        MX_CHECK(set * 16 + channel, porta_active);
+        porta_active[set * 16 + channel] = value;
+    } else {
+        MX_CHECK(channel, arr_80056140);
+        arr_80056140[channel] = value;
     }
 }
 
