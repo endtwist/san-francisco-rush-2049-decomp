@@ -82,6 +82,9 @@ u32 pp_heap_block_alloc(u32 heap, u32 size, u32 owner, s32 tag)
         pp_st_s8(b + 20 /*Block.used*/, 1);
         pp_st_u32(b + 16 /*Block.owner*/, owner);
         pp_st_u8(b + 21 /*Block.tag*/, (u8)tag);
+#ifdef PP_TRACE
+        pp_trace_alloc(b + 32);
+#endif
         return b + 32 * 1u;
     }
 }

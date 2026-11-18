@@ -92,6 +92,9 @@ u32 pp_heap_alloc_top(u32 heap, u32 size)
                 pp_st_u8(b + 21 /*Block.tag*/, 0);
             }
         rom_osSendMesg(0x80152770u, 0, 0);
+#ifdef PP_TRACE
+        pp_trace_alloc(b + 32);
+#endif
         return b + 32 * 1u;
     }
 }
