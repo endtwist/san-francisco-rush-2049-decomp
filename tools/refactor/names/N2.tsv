@@ -1,0 +1,80 @@
+key	struct_path	name	type	confidence	evidence
+0x801407BC	stunt_rules	win_type	s32	high	race_state.c stunt_end switches on it: 0 time deadline, 1 score >= limit, 2 trick count >= limit; hud_time_remaining_clock hides the clock when 1; go() uses deadline only when 0
+0x80140804	stunt_rules	time_limit_minutes	s32	high	race_state.c go(): mode 4 with win_type 0 -> deadline = value * 60 s
+0x80140A00	stunt_rules	score_limit	s32	high	race_state.c stunt_end case 1: each human score record +0x14 >= value ends the round
+0x80140B08	battle_rules	win_type	s32	high	race_state.c battle_end: 0 = kill limit, 1 = timed (deadline); go() mode 6 uses value*60 only when 1; hud_time_remaining_clock hides clock when 0
+0x80140BD8	battle_rules	time_limit_minutes	s32	high	race_state.c go(): mode 6 with win_type 1 -> deadline = value * 60 s
+0x80142510	battle_rules	kill_limit	s32	high	race_state.c battle_end: round ends when a team total >= value; match-point sfx at value - 1
+0x80114654	battle_state	match_point_sfx_played	s8	medium	race_state.c battle_end: set to 1 once, with sfx(2,2), when a team total reaches kill_limit - 1; cleared in race_prepare_step
+0x8015256C+0x0	team_kills[i]	kills	s8	medium	race_state.c battle_end: sums each human car record +0x3A3 into the team entry 0x8012E67C[i]; compared with kill_limit; results_sort reads it
+0x80143F10	race_state	local_finished_all_laps	s32	medium	race_state.c lap_end sets 1 when a human car laps (+0x7E8) == total_laps (0x80152734); race_all_finished_check tests it with elimination rule
+0x8011EAE4	rumble	enabled	s8	high	rumble_thread_main: 0 switches the motor off; rumble_init_all clears it; race_go_start and race_prepare_step set it to 1
+0x8016137C	hud_options	show_lap_place_counters	s8	medium	copied from options byte 7; hud_place_counter_draw and hud_lap_counter_anim draw nothing when 0
+0x8015B24C	hud_options	clock_enabled	s8	high	copied from options byte 3; hud_time_remaining_clock returns when 0 (its own comment: clock-enabled byte)
+0x80138870	results_menu	mode	s32	high	results_menu_boxes_set(mode): early out when equal, releases boxes when old mode == 1, stores the new mode
+0x80114728	results_menu	shown	s8	medium	finish_state_alt shows the results menu boxes once while 0; results_menu_close clears it
+0x8011472C	results_menu	handle	u32	medium	results_menu_close releases the handle stored here (if any) and clears it
+0x80143FD8	race_state	level_object_list	u32	medium	head of a singly linked list (next at +0); RaceStateMachine_Update and battle_main walk it; battle takes objects with flag 0x20
+0x801497C0	level	placement_keys	u32	medium	venue_placements_spawn resolves the key table at this pointer to nodes, one u32 per placement
+0x80149770	level	object_tree	u32	high	race_car_object_hit_test: pointer to 28-byte spatial tree nodes with x/z bounds (+8 maxx, +16 maxz, +24 child2)
+0x80143A18	track_res_slots[0]	id	s32	high	track_data_release releases the three resource slots whose ids are held at 0x80143A18/20/28
+0x80143A20	track_res_slots[1]	id	s32	high	track_data_release (see 0x80143A18)
+0x80143A28	track_res_slots[2]	id	s32	high	track_data_release (see 0x80143A18)
+0x801527A4	track	vertex_count	u16	high	road_data_load copies the u16 count; track_bounds_compute loops i < count over 6-byte vertices at 0x801409E8
+0x801407D6	track_bounds	min_y	s16	high	track_bounds_compute: minimum s16 x,y,z at 0x801407D4 (y at +2); fe_track_screen reads it as y0
+0x801407B6	track_bounds	max_y	s16	high	track_bounds_compute: maximum s16 x,y,z at 0x801407B4 (y at +2); fe10_tracksetup reads it as y1
+0x80151610	coins	next_number_special	s32	medium	coin_object_update: number = counter + 8 for the flag-64 kind, counter then incremented; cleared in level_object_pools_init
+0x80151964	coins	next_number	s32	medium	coin_object_update: number = counter for the ordinary kind, counter then incremented; cleared in level_object_pools_init
+0x8013C094	blast_effects	next_slot	s16	high	blast_effect_spawn: index into the ring of 50 slots; car_effect_pools_init clears it
+0x8013C238+0x0	blast_effects[i]	node	u32	high	blast_effect_spawn: slot = table[next_slot]; ring of 50 node pointers
+0x801392C8	effect_nodes	free_list	u32	high	effect_node_pool_init links 100 24-byte nodes at 0x80138880 into it; effect_node_alloc pops (returns 0 when empty), effect_node_free pushes
+0x8013F1DC	camera_list	count	s32	high	camera_list_clear zeroes it with the 30-entry pointer list at 0x8013C300; anim_object_start appends; camera_scene_dir_get loops to it
+0x8013C300+0x0	camera_list[i]	camera	u32	high	camera_list_clear: 30-entry camera pointer list; camera_scene_dir_get scans it for a matching scene id
+0x8011A31C+0x0	tex_flipbook_table[track]	sequence	u32	high	tex_anim_init: per-track pointer (index byte 0x8014978C) to flipbook entries of 20 bytes
+0x8011A840+0x0	tex_anim_table[track]	row	u32	high	tex_anim_init: per-track pointer to the texture animation rows of 20 bytes; timers set to 1/30
+0x80124FC8	gfx	fill_color_word	u32	high	fill_color_set stores (color << 16) | color; view_fog_set also writes it; gfx_frame_begin reads it for the frame clear
+0x80124EE8	track_render	last_distance	f32	medium	track_render.c: distance the ROM stores here, written from the lod walk (comment "ROM global: last distance")
+0x80124F78	track_render	node_obj_pos[0]	f32	medium	track_render copies obj+0x24 (3 floats) here per node; scene_node_model_draw subtracts v.pos from it
+0x80124F7C	track_render	node_obj_pos[1]	f32	medium	see 0x80124F78
+0x80124F80	track_render	node_obj_pos[2]	f32	medium	see 0x80124F78
+0x80124F84	track_render	lookat_count	s8	medium	scene_node_model_draw indexes lookat slots (0x8015B250+640, 32 bytes each) with it and increments per use
+0x8017A4B0	track_render	last_palette_table	s32	high	scene_node_model_draw: reloads the palette when tex+20 table differs from the last one loaded here; cleared at the end of the walk
+0x80151AA0	fog	value	f32	medium	view_fog_update blends the nearest fog zone .fog value into it; scene_walk tests it < 2000.0
+0x8011EA30	viewport	scale_x	s16	high	view_setup stores width*2 at +0 (Viewport16.scale[0]); viewport_fullscreen_set passes the block
+0x80152720+0x0	rear_view_blend[i]	blend	f32	high	update_rear_camera sets it 0 or 1 - speed/100 per player; cam_view_follow and DeathCam read it as the blend factor
+0x801526E0+0x0	chase_cam[i]	offset_dir_scale	f32	low	View3Cam: sp90 scales the smoothed back direction when building the camera offset; init_view3 sets 5 (demo) or the track default; grows with speed
+0x801526F8+0x0	chase_cam[i]	offset_axis_scale	f32	low	View3Cam: sp94 scales the car axis vector (fp+24) when building the camera offset; init_view3 sets 20 (demo) or the track default
+0x80110668+0x0	finish_cam[i]	circle_clock	f32	medium	circle_camera_around_car: race clock at the last 10 s step; angle = (clock*1000 mod 6000)/6000 * 2 pi
+0x801106A4+0x0	last_cam_change[i]	clock	f32	medium	race/player_update.c G_LAST: last camera change time; attract_camera and CheckCameraView
+0x801106B4+0x0	cam_hold[i]	time	f32	medium	race/player_update.c G_DELAY: camera hold time; init_view clears it per view
+0x80150B70+0x60	views[i]	right[0]	f32	medium	View3Cam: forward = -(normalised camera offset) at +0x78; right = world_up x forward at +0x60; up = forward x right at +0x6C (record stride 152)
+0x80150B70+0x64	views[i]	right[1]	f32	medium	View3Cam: forward = -(normalised camera offset) at +0x78; right = world_up x forward at +0x60; up = forward x right at +0x6C (record stride 152)
+0x80150B70+0x68	views[i]	right[2]	f32	medium	View3Cam: forward = -(normalised camera offset) at +0x78; right = world_up x forward at +0x60; up = forward x right at +0x6C (record stride 152)
+0x80150B70+0x6C	views[i]	up[0]	f32	medium	View3Cam: forward = -(normalised camera offset) at +0x78; right = world_up x forward at +0x60; up = forward x right at +0x6C (record stride 152)
+0x80150B70+0x70	views[i]	up[1]	f32	medium	View3Cam: forward = -(normalised camera offset) at +0x78; right = world_up x forward at +0x60; up = forward x right at +0x6C (record stride 152)
+0x80150B70+0x74	views[i]	up[2]	f32	medium	View3Cam: forward = -(normalised camera offset) at +0x78; right = world_up x forward at +0x60; up = forward x right at +0x6C (record stride 152)
+0x80150B70+0x78	views[i]	forward[0]	f32	medium	View3Cam: forward = -(normalised camera offset) at +0x78; right = world_up x forward at +0x60; up = forward x right at +0x6C (record stride 152)
+0x80150B70+0x7C	views[i]	forward[1]	f32	medium	View3Cam: forward = -(normalised camera offset) at +0x78; right = world_up x forward at +0x60; up = forward x right at +0x6C (record stride 152)
+0x80150B70+0x80	views[i]	forward[2]	f32	medium	View3Cam: forward = -(normalised camera offset) at +0x78; right = world_up x forward at +0x60; up = forward x right at +0x6C (record stride 152)
+0x801141C8	math	default_dir[0]	f32	medium	fallback unit vector used when a direction is shorter than 0.01 (View3Cam, LookInDir)
+0x801141CC	math	default_dir[1]	f32	medium	see 0x801141C8
+0x801141D0	math	default_dir[2]	f32	medium	see 0x801141C8
+0x8014A250+0x710	cars[i]	tick	s32	medium	race/sim_step.c car_timebase: dt = (ticks - this) * tick_len, then stores ticks; physics car_integrate renormalises the matrix when (value & 0x3FF) == 0x3FF (every 1024 steps), so not flags
+0x8014A250+0x718	cars[i]	step_dt	f32	medium	sim_step.c car_timebase: (ticks - tick) * tick_len; race_init keeps it across a reset; drone catch-up scales it. Current name preserved is wrong
+0x8014A250+0x7C4	cars[i]	path_node	s16	medium	race_init clears it; respawn_node_select (mode 5) uses the player own node at +0x7C4
+0x8014A250+0x7EC	cars[i]	speed_scale	f32	medium	drone_catchup.c: speed scale per drone approaches the target each frame, 1.0 for kind 1 cars
+0x8014A250+0x7F0	cars[i]	time_scale	f32	medium	drone_catchup.c: time boost per drone approaches the target (time_scale)
+0x80152818+0x33C	game_car[i]	route	s16	high	race_record_init: AI cars (kind 1) get a round-robin 0..3 value, others 0; respawn.c indexes the route table 0x801407F0 and the section +0x30 entry with it
+0x801569B8+0x28	stunt_tricks[i]	spin_acc[0]	f32	high	stunt_frame.c spin: |rate x| (rec+0x368) summed while airborne; 3 axes >= 0.4712 and sum >= pi -> spin scored
+0x801569B8+0x2C	stunt_tricks[i]	spin_acc[1]	f32	high	stunt_frame.c spin: |rate y| (rec+0x36C) summed while airborne
+0x801569B8+0x30	stunt_tricks[i]	spin_acc[2]	f32	high	stunt_frame.c spin: |rate z| (rec+0x370) summed while airborne
+0x80151CF4+0x24	checkpoints[i]	first_point[j]	s16	high	path_dist_to_section / path_pos_advance / path_point_next: TrackRecord.first at record+48 (= this key), s16 per path j; second at +56
+0x8011AD40+0x0	video_options.slot_active[i]	active	s8	high	video_options_names_layout counts the slots with value 1 and measures their names; video_options_draw hides rows flagged 0; fe10_video draws the name per flagged player
+0x8011AD34	video_options	multiblit	s32	high	video_options_screen_setup stores NewMultiBlit(...) here; video_options_exit releases it
+0x8011AD70	video_options.name_box	x	s32	high	video_options_names_layout: x = 160 - width / 2
+0x8011AD74	video_options.name_box	width	u32	high	video_options_names_layout: width = widest name + widest label + 10
+0x8011AD78	video_options.name_box	height	u32	high	video_options_names_layout: height = line height * slot count
+0x8011AD7C	video_options.name_box	label_x	u32	high	video_options_names_layout: label column x = x + widest name + 5; fe10_video uses it as the column base
+0x8011AD54	video_options	adjust_on[0]	s8	medium	fe10_video: per-player adjust view flag (k ? 0x8011AD58 : 0x8011AD54); cleared by video_options_screen_setup
+0x8011AD58	video_options	adjust_on[1]	s8	medium	see 0x8011AD54
+0x8011AD5C	video_options	swap_rows	s8	low	fe10_video picks the row order 0x16/1 by this byte; cleared in video_options_screen_setup
