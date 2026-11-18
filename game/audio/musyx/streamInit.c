@@ -5,19 +5,16 @@
  * ROM: 0x8001C390 (60 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "musyx_native.h"
 
 void pp_streamInit(void)
 {
-    u32 n = LD(snd_engine.voice_count);
-    u32 p = 0x8004FA50u, end;
-    if ((s32)n <= 0)
-        return;
-    end = p + n * 0x18u;
-    do {                                  /* do-while as in the ROM (sltu after the step) */
-        p += 0x18u;
-        pp_st_u8(p - 0x18u, 0);
-    } while (p < end);
+    s32 i;
+    assert(snd_engine_8004FA18.voice_count <= MX_COUNT(arr_8004FA50));
+    for (i = 0; i < snd_engine_8004FA18.voice_count; i++) {
+        arr_8004FA50[i].mode = 0;
+    }
 }
 
 PPRet pp_thunk_streamInit(const PPArg *a)

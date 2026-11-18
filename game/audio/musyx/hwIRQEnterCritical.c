@@ -15,9 +15,7 @@ void pp_hwIRQEnterCritical(void);
 
 void pp_hwIRQEnterCritical(void)
 {
-    {
-        rom_osRecvMesg(0x80038368u, 0, 1);
-    }
+    rom_osRecvMesg(0x80038368u, 0, 1);
 }
 
 PPRet pp_thunk_hwIRQEnterCritical(const PPArg *a)

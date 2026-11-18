@@ -8,20 +8,17 @@
  * ROM: 0x80011CD8 (76 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
 #include "rom_calls.h"
 
 void pp_hw_dma_wait(void);
 
 void pp_hw_dma_wait(void)
 {
-    {
-        if (LD(g_hw.dma_busy) != 0)
-            {
-                rom_osRecvMesg(0x800382B0u, 0, 1);
-                ST(g_hw.dma_busy, 0);
-                osYieldThread();
-            }
+    if (hw.dma_busy != 0) {
+        rom_osRecvMesg(0x800382B0u, 0, 1);
+        hw.dma_busy = 0;
+        osYieldThread();
     }
 }
 

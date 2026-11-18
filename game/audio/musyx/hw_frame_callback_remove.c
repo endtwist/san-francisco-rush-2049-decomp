@@ -10,20 +10,17 @@
  * ROM: 0x80014140 (88 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
 
 void pp_hw_frame_callback_remove(void);
 
 void pp_hw_frame_callback_remove(void)
 {
-    {
-        ST(g_hw.frame_callback_drain, (s16)LD(g_hw.ai_buffer_count));
-        while (LD(g_hw.frame_callback_drain) > 0)
-            {
-                pp_spin();   /* ROM: lh / bgtzl self on 0x80038362, counted down by the audio thread */
-            }
-        pp_call_v(LD(g_hw.frame_callback_remove_fn), "i", "indirect", 1, pp_ai(0x80013DECu));
+    hw.frame_callback_drain = (s16)hw.ai_buffer_count;
+    while (hw.frame_callback_drain > 0) {
+        pp_spin();   /* ROM: lh / bgtzl self on 0x80038362, counted down by the audio thread */
     }
+    pp_call_v(hw.frame_callback_remove_fn, "i", "indirect", 1, pp_ai(0x80013DECu));
 }
 
 PPRet pp_thunk_hw_frame_callback_remove(const PPArg *a)

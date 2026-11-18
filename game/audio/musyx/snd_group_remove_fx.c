@@ -11,9 +11,7 @@ void pp_snd_group_remove_fx(u16 id);
 
 void pp_snd_group_remove_fx(u16 id)
 {
-    {
-        dataRemoveFX(id);
-    }
+    dataRemoveFX(id);
 }
 
 PPRet pp_thunk_snd_group_remove_fx(const PPArg *a)

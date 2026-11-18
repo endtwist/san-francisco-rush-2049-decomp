@@ -11,13 +11,10 @@ u32 pp_sndFXCheck(u32 value);
 
 u32 pp_sndFXCheck(u32 value)
 {
-    {
-        if (vidGetInternalId(value) != -1)
-            {
-                return value;
-            }
-        return 4294967295u;
+    if (vidGetInternalId(value) != -1) {
+        return value;
     }
+    return 4294967295u;
 }
 
 PPRet pp_thunk_sndFXCheck(const PPArg *a)

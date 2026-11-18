@@ -7,22 +7,19 @@
  * ROM: 0x80020274 (80 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
 #include "rom_calls.h"
 
 void pp_sndSilence(void);
 
 void pp_sndSilence(void)
 {
-    {
-        if (LD(snd_engine.initialized))
-            {
-                hwDisableIrq();
-                seqKillAllInstances();
-                s3d_emitters_remove_all();
-                synthKillAllVoices(0);
-                hwEnableIrq();
-            }
+    if (snd_engine.initialized) {
+        hwDisableIrq();
+        seqKillAllInstances();
+        s3d_emitters_remove_all();
+        synthKillAllVoices(0);
+        hwEnableIrq();
     }
 }
 

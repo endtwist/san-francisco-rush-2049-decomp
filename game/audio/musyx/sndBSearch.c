@@ -13,38 +13,29 @@ u32 pp_sndBSearch(u32 key, u32 base, s32 count, s32 size, u32 compare);
 
 u32 pp_sndBSearch(u32 key, u32 base, s32 count, s32 size, u32 compare)
 {
-    {
-        s32 low;
-        s32 high;
-        s32 middle;
-        s32 result;
-        u32 element;
-        if (count != 0)
-            {
-                low = 1;
-                high = count;
-                do
-                    {
-                        middle = (low + high) >> 1;
-                        element = base + (u32)(size * (middle - 1)) * 1u;
-                        result = (s32)pp_call_i(compare, "ii", "indirect", 2, pp_ai(key), pp_ai(element));
-                        if (result == 0)
-                            {
-                                return element;
-                            }
-                        if (result < 0)
-                            {
-                                high = middle - 1;
-                            }
-                        else
-                            {
-                                low = middle + 1;
-                            }
-                    }
-                while (high >= low);
+    s32 low;
+    s32 high;
+    s32 middle;
+    s32 result;
+    u32 element;
+    if (count != 0) {
+        low = 1;
+        high = count;
+        do {
+            middle = (low + high) >> 1;
+            element = base + (u32)(size * (middle - 1)) * 1u;
+            result = (s32)pp_call_i(compare, "ii", "indirect", 2, pp_ai(key), pp_ai(element));
+            if (result == 0) {
+                return element;
             }
-        return 0;
+            if (result < 0) {
+                high = middle - 1;
+            } else {
+                low = middle + 1;
+            }
+        } while (high >= low);
     }
+    return 0;
 }
 
 PPRet pp_thunk_sndBSearch(const PPArg *a)

@@ -8,32 +8,28 @@
  * ROM: 0x8001661C (256 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "musyx_native.h"
 #include "rom_calls.h"
 
 s32 pp_dataRemoveFX(u16 id);
 
 s32 pp_dataRemoveFX(u16 id)
 {
-    {
-        s32 i;
-        s32 j;
-        for (i = 0; i < LD(data_registry.fx_count) && id != LD(arr_80042230, i, id); i++)
-            {
-            }
-        if (i != LD(data_registry.fx_count))
-            {
-                hwDisableIrq();
-                for (j = i + 1; j < LD(data_registry.fx_count); j++)
-                    {
-                        pp_copy(0x80042230u + (u32)(j - 1) * 8u, 0x80042230u + (u32)j * 8u, 8u);
-                    }
-                ST(data_registry.fx_count, LD(data_registry.fx_count) - 1);
-                hwEnableIrq();
-                return 1;
-            }
-        return 0;
+    s32 i;
+    s32 j;
+    assert(data_registry_80042228.fx_count <= MX_COUNT(arr_80042230));
+    for (i = 0; i < data_registry_80042228.fx_count && id != arr_80042230[i].id; i++) {}
+    if (i != data_registry_80042228.fx_count) {
+        hwDisableIrq();
+        for (j = i + 1; j < data_registry_80042228.fx_count; j++) {
+            arr_80042230[j - 1] = arr_80042230[j];
+        }
+        data_registry_80042228.fx_count = data_registry_80042228.fx_count - 1;
+        hwEnableIrq();
+        return 1;
     }
+    return 0;
 }
 
 PPRet pp_thunk_dataRemoveFX(const PPArg *a)

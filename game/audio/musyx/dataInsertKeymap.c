@@ -11,63 +11,49 @@
  * ROM: 0x80015720 (440 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "musyx_native.h"
 #include "rom_calls.h"
 
 s32 pp_dataInsertKeymap(u16 id, u32 payload);
 
 s32 pp_dataInsertKeymap(u16 id, u32 payload)
 {
-    {
-        s32 i;
-        s32 j;
-        hwDisableIrq();
-        for (i = 0; i < LD(data_registry.keymap_count) && LD(arr_8003C618, i, id) < id; i++)
-            {
+    s32 i;
+    s32 j;
+    hwDisableIrq();
+    for (i = 0; i < data_registry.keymap_count && arr_8003C618[i].id < id; i++) {}
+    if (i < data_registry.keymap_count) {
+        if (arr_8003C618[i].id != id) {
+            if (data_registry.keymap_count < 2048) {
+                MX_CHECK(data_registry.keymap_count, arr_8003C618);
+                for (j = data_registry.keymap_count - 1; j >= i; j--) {
+                    arr_8003C618[j + 1] = arr_8003C618[j];
+                }
+                data_registry.keymap_count = data_registry.keymap_count + 1;
+            } else {
+                hwEnableIrq();
+                return 0;
             }
-        if (i < LD(data_registry.keymap_count))
-            {
-                if (LD(arr_8003C618, i, id) != id)
-                    {
-                        if (LD(data_registry.keymap_count) < 2048)
-                            {
-                                for (j = LD(data_registry.keymap_count) - 1; j >= i; j--)
-                                    {
-                                        pp_copy(0x8003C618u + (u32)(j + 1) * 8u, 0x8003C618u + (u32)j * 8u, 8u);
-                                    }
-                                ST(data_registry.keymap_count, LD(data_registry.keymap_count) + 1);
-                            }
-                        else
-                            {
-                                hwEnableIrq();
-                                return 0;
-                            }
-                    }
-                else
-                    {
-                        ST(arr_8003C618, i, references, (u16)(LD(arr_8003C618, i, references) + 1));
-                        hwEnableIrq();
-                        return 0;
-                    }
-            }
-        else
-            {
-                if (LD(data_registry.keymap_count) < 2048)
-                    {
-                        ST(data_registry.keymap_count, LD(data_registry.keymap_count) + 1);
-                    }
-                else
-                    {
-                        hwEnableIrq();
-                        return 0;
-                    }
-            }
-        ST(arr_8003C618, i, payload, payload);
-        ST(arr_8003C618, i, id, id);
-        ST(arr_8003C618, i, references, 1);
-        hwEnableIrq();
-        return 1;
+        } else {
+            arr_8003C618[i].references = (u16)(arr_8003C618[i].references + 1);
+            hwEnableIrq();
+            return 0;
+        }
+    } else {
+        if (data_registry.keymap_count < 2048) {
+            MX_CHECK(data_registry.keymap_count, arr_8003C618);
+            data_registry.keymap_count = data_registry.keymap_count + 1;
+        } else {
+            hwEnableIrq();
+            return 0;
+        }
     }
+    arr_8003C618[i].payload = payload;
+    arr_8003C618[i].id = id;
+    arr_8003C618[i].references = 1;
+    hwEnableIrq();
+    return 1;
 }
 
 PPRet pp_thunk_dataInsertKeymap(const PPArg *a)

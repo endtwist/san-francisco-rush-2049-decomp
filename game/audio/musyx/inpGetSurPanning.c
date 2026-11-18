@@ -11,9 +11,7 @@ u16 pp_inpGetSurPanning(u32 voice);
 
 u16 pp_inpGetSurPanning(u32 voice)
 {
-    {
-        return (u16)synth_input_eval(voice, voice + 232 * 1u);
-    }
+    return (u16)synth_input_eval(voice, voice + 232 * 1u);
 }
 
 PPRet pp_thunk_inpGetSurPanning(const PPArg *a)

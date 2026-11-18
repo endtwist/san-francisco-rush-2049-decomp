@@ -5,16 +5,15 @@
  * ROM: 0x800121BC (68 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 
 void pp_hw_codebook_cache_free(void);
 
 void pp_hw_codebook_cache_free(void)
 {
-    {
-        pp_call_v(LD(g_hw.free_fn), "i", "indirect", 1, pp_ai(pp_ld_u32(0x8003833Cu)));
-        pp_call_v(LD(g_hw.free_fn), "i", "indirect", 1, pp_ai(pp_ld_u32(0x80038338u)));
-    }
+    pp_call_v(hw.free_fn, "i", "indirect", 1, pp_ai(unk_8003833C));
+    pp_call_v(hw.free_fn, "i", "indirect", 1, pp_ai(nat_map_n64(unk_80038338)));
 }
 
 PPRet pp_thunk_hw_codebook_cache_free(const PPArg *a)

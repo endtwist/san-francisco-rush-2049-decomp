@@ -9,28 +9,27 @@
  * ROM: 0x80012200 (52 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
-#include "records.h"
+#include "native/types.h"
+#include "native/nat.h"
 
 void pp_hw_codebook_cache_age(void);
 
 void pp_hw_codebook_cache_age(void)
 {
-    {
-        u32 node;
-        for (node = LD(g_active); node != 0; node = LDR(heap_8010FC80_1920, node, next))
-            {
-                if (LDR(heap_8010FC80_1920, node, countdown) != 0)
-                    {
-                        STR(heap_8010FC80_1920, node, countdown, (u16)(LDR(heap_8010FC80_1920, node, countdown) - 1));
-                    }
-            }
+    heap_8010FC80_1920 *node;
+    for (node = (heap_8010FC80_1920 *)active; node != NULL; node = node->next) {
+        if (node->countdown != 0) {
+            node->countdown = (u16)(node->countdown - 1);
+        }
     }
 }
 
 PPRet pp_thunk_hw_codebook_cache_age(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
+    /* the list head is a global pointer of the model (void *): adopt its nodes as typed heap objects */
+    if (active != NULL)
+        active = nat_obj_at(NAT_SID_heap_8010FC80_1920, nat_map_n64(active));
     pp_hw_codebook_cache_age();
     return r;
 }

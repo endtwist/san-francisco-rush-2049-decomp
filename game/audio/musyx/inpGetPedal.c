@@ -11,9 +11,7 @@ u16 pp_inpGetPedal(u32 voice);
 
 u16 pp_inpGetPedal(u32 voice)
 {
-    {
-        return (u16)synth_input_eval(voice, voice + 304 * 1u);
-    }
+    return (u16)synth_input_eval(voice, voice + 304 * 1u);
 }
 
 PPRet pp_thunk_inpGetPedal(const PPArg *a)

@@ -9,15 +9,13 @@
  * ROM: 0x80014D30 (208 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
 
 u32 pp_hwFrq2Pitch(u32 rate);
 
 u32 pp_hwFrq2Pitch(u32 rate)
 {
-    {
-        return pp_f2i_u32(((f32)rate * 4096.0f) / (f32)LD(g_synth.mixer_rate));
-    }
+    return pp_f2i_u32(((f32)rate * 4096.0f) / (f32)synth.mixer_rate);
 }
 
 PPRet pp_thunk_hwFrq2Pitch(const PPArg *a)

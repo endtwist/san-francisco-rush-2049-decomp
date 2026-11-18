@@ -14,12 +14,10 @@ s32 pp_hw_reinit(u32 frequency, u16 count, u16 size, u32 flags);
 
 s32 pp_hw_reinit(u32 frequency, u16 count, u16 size, u32 flags)
 {
-    {
-        hw_lock_init();
-        hw_ai_set_frequency(frequency);
-        hw_init_common(frequency, count, size, (u8)hw_flags_to_mode(flags));
-        return 0;
-    }
+    hw_lock_init();
+    hw_ai_set_frequency(frequency);
+    hw_init_common(frequency, count, size, (u8)hw_flags_to_mode(flags));
+    return 0;
 }
 
 PPRet pp_thunk_hw_reinit(const PPArg *a)

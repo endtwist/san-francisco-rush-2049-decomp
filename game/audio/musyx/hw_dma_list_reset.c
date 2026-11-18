@@ -9,19 +9,18 @@
  * ROM: 0x80011894 (44 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 
 void pp_hw_dma_list_reset(void);
 
 void pp_hw_dma_list_reset(void)
 {
-    {
-        u32 value;
-        value = LD(g_recs);
-        ST(g_handle, value & ~15u);
-        ST(g_counter, value);
-        ST(nrec, 0);
-    }
+    u32 value;
+    value = nat_map_n64(recs);
+    handle = value & ~15u;
+    counter = value;
+    nrec = 0;
 }
 
 PPRet pp_thunk_hw_dma_list_reset(const PPArg *a)

@@ -8,24 +8,21 @@
  * ROM: 0x80020174 (92 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
 #include "rom_calls.h"
 
 s32 pp_sndFXStartEx(u16 item, u8 channel, u8 value);
 
 s32 pp_sndFXStartEx(u16 item, u8 channel, u8 value)
 {
-    {
-        s32 result;
-        result = -1;
-        if (LD(snd_engine.initialized))
-            {
-                hwDisableIrq();
-                result = synthFXStart(item, channel, value);
-                hwEnableIrq();
-            }
-        return result;
+    s32 result;
+    result = -1;
+    if (snd_engine.initialized) {
+        hwDisableIrq();
+        result = synthFXStart(item, channel, value);
+        hwEnableIrq();
     }
+    return result;
 }
 
 PPRet pp_thunk_sndFXStartEx(const PPArg *a)

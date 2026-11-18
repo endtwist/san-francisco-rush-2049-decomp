@@ -12,11 +12,9 @@ u8 pp_synth_mcmd_end(u32 state, u32 command);
 
 u8 pp_synth_mcmd_end(u32 state, u32 command)
 {
-    {
-        vidRemoveVoiceReferences(state);
-        voiceFree(state);
-        return 1;
-    }
+    vidRemoveVoiceReferences(state);
+    voiceFree(state);
+    return 1;
 }
 
 PPRet pp_thunk_synth_mcmd_end(const PPArg *a)

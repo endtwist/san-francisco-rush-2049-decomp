@@ -9,22 +9,21 @@
  * ROM: 0x8001C508 (120 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "musyx_native.h"
 #include "rom_calls.h"
 
 void pp_stream_buffers_flush(void);
 
 void pp_stream_buffers_flush(void)
 {
-    {
-        s32 i;
-        for (i = 0; i < LD(snd_engine.voice_count); i++)
-            {
-                if (LD(arr_8004FA50, i, mode) == 1)
-                    {
-                        hw_stream_loop_pad(LD(arr_8004FA50, i, buffer), LD(arr_8004FA50, i, samples));
-                    }
-            }
+    s32 i;
+    assert(snd_engine_8004FA18.voice_count <= MX_COUNT(arr_8004FA50));
+    for (i = 0; i < snd_engine_8004FA18.voice_count; i++) {
+        MX_CHECK(i, arr_8004FA50);
+        if (arr_8004FA50[i].mode == 1) {
+            hw_stream_loop_pad(arr_8004FA50[i].buffer, arr_8004FA50[i].samples);
+        }
     }
 }
 

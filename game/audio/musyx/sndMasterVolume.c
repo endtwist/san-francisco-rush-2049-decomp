@@ -9,23 +9,20 @@
  * ROM: 0x80020494 (132 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
 #include "rom_calls.h"
 
 void pp_sndMasterVolume(u8 channel, u16 duration, u8 first, u8 second);
 
 void pp_sndMasterVolume(u8 channel, u16 duration, u8 first, u8 second)
 {
-    {
-        if (LD(snd_engine.initialized))
-            {
-                hwDisableIrq();
-                if (first)
-                    synthVolume(channel, duration, 21, 0, 0);
-                if (second)
-                    synthVolume(channel, duration, 22, 0, 0);
-                hwEnableIrq();
-            }
+    if (snd_engine.initialized) {
+        hwDisableIrq();
+        if (first)
+            synthVolume(channel, duration, 21, 0, 0);
+        if (second)
+            synthVolume(channel, duration, 22, 0, 0);
+        hwEnableIrq();
     }
 }
 

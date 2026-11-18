@@ -9,18 +9,16 @@
  * ROM: 0x800140F8 (72 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
 
 void pp_hw_frame_callback_install(void);
 
 void pp_hw_frame_callback_install(void)
 {
-    {
-        ST(g_hw.last_built_index, 65535);
-        ST(g_hw.frame_hook, 0);
-        ST(g_hw.pre_frame_hook, 0);
-        pp_call_v(LD(g_hw.frame_callback_install_fn), "i", "indirect", 1, pp_ai(0x80013DECu));
-    }
+    hw.last_built_index = 65535;
+    hw.frame_hook = 0;
+    hw.pre_frame_hook = 0;
+    pp_call_v(hw.frame_callback_install_fn, "i", "indirect", 1, pp_ai(0x80013DECu));
 }
 
 PPRet pp_thunk_hw_frame_callback_install(const PPArg *a)

@@ -13,10 +13,8 @@ void pp_hw_lock_init(void);
 
 void pp_hw_lock_init(void)
 {
-    {
-        rom_osCreateMesgQueue(0x80038368u, 0x80038380u, 1);
-        rom_osSendMesg(0x80038368u, 0, 0);
-    }
+    rom_osCreateMesgQueue(0x80038368u, 0x80038380u, 1);
+    rom_osSendMesg(0x80038368u, 0, 0);
 }
 
 PPRet pp_thunk_hw_lock_init(const PPArg *a)
