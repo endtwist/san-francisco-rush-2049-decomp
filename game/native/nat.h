@@ -67,11 +67,29 @@ void nat_compose(const u8 *src, u8 *dst);
 typedef void (*NatRangeFn)(u32 phys, u32 len, void *ud);
 void nat_each_mapped(NatRangeFn fn, void *ud);
 
-/* Heap objects. nat_obj_at(sid, n64, rdram) makes the native object of struct `sid` at N64 address n64 (imported from the image
- * when rdram is not NULL), registers it in the address map and takes its bytes over from the global blocks. Calling it again
- * for a live object returns it. nat_reset (and so nat_import) forgets every object. */
-void *nat_obj_at(s32 sid, u32 n64, const u8 *rdram);
+/* Heap objects. nat_obj_at(sid, n64) makes the native object of struct `sid` at N64 address n64, read from the copy of the image
+ * taken by the last nat_import (typed pointer members of the object get their target objects the same way), registers it in the
+ * address map and takes its bytes over from the global blocks and the raw runs. Calling it again for a live object returns it.
+ * nat_obj_new makes an object that did not exist before (zeroed): what the native allocator hands out. nat_reset (and so
+ * nat_import) forgets every object. nat_obj_n64 is the N64 address an object was registered at (0: not an object). */
+void *nat_obj_at(s32 sid, u32 n64);
+void *nat_obj_new(s32 sid, u32 n64);
+void nat_obj_free(const void *obj);
+u32 nat_obj_n64(const void *obj);
+/* The effect of image words that changed behind the native state's back (a callee the harness ran): word i at physical address
+ * phys[i] (multiple of 4) now holds val[i] (as the game reads a u32). Updates members, objects and the image copy. */
+void nat_patch_words(const u32 *phys, const u32 *val, int n);
+/* A word of the state as the game would read it (the native member that holds the byte, else the image copy) / write it. */
+u32 nat_peek_u32(u32 n64);
+void nat_poke_u32(u32 n64, u32 v);
 u64 nat_member_bytes(void);                   /* sum of the member sizes of the global blocks (overlap counted twice) */
+
+/* Foreign objects: native objects owned by someone else that sit at N64 addresses (the resource loaders' arrays). The map
+ * resolves addresses into [n64, n64+size) to host pointers and back; elem_n64 / elem_host describe an array of records whose
+ * native size differs from the N64 one (0: a plain byte run). The bytes of the range leave the global blocks. */
+void nat_foreign_add(u32 n64, u32 size, void *host, u32 host_size, u32 elem_n64, u32 elem_host, const char *what);
+void nat_foreign_remove(const void *host);
+void nat_foreign_clear(void);
 
 /* ---- address map */
 void *nat_map_host(u32 n64);                  /* N64 address -> native pointer (a token when the address is no member boundary) */

@@ -11,6 +11,9 @@
  *            [--dump-first STATE_HEX FILE] [--timeout SECONDS]
  *            [--dump-at FIELD FILE] [--poke-at FIELD ADDR_HEX BYTES_HEX]...   (development: plans/online.md mockups)
  *            [--ram-hash FILE] [--ram-dump-at FIELD PREFIX]   (G-ram, : per-field RDRAM + scratch hashes)
+ *            [--native-image]   (G-ram adapter, needs -DGC_NATIVE: the RDRAM hash / dump of every field is taken from the image the
+ *                         native serializer composes (game/native/native_ser.c nat_compose), and the run says at the end whether
+ *                         that image equalled the direct one on every field: "NATIVE-IMAGE name fields=.. mismatches=..")
  *            [--online]   the ONLINE screens (NEW, not original behaviour; references/front-end-screens.md)
  *            [--unlock-all]   "Unlock all" (NEW, not original behaviour; references/unlocks-and-cheats.md): the app option RUSH_UNLOCK_ALL,
  *                         same code (Rush2049-Mac/Sources/GameCoreBridge/gcb_unlock_all.h); at the end a line
@@ -84,21 +87,53 @@ static u64 ram_hash(const u8 *p, u32 n)
     for (int k = 0; k < 4; k++) { r ^= h[k]; r *= 0xFF51AFD7ED558CCDull; r ^= r >> 33; }
     return r ^ n;
 }
+#ifdef GC_NATIVE
+#include "native/nat.h"
+/* G-ram adapter: the image of a field taken from the native state. nat_compose copies the direct image, poisons every byte the
+ * model maps and exports the native state over it: the result equals the direct image iff the serializer is lossless. */
+static int g_native_img; static u8 *g_native_buf;
+static u32 g_nat_fields, g_nat_mismatch, g_nat_first_field, g_nat_first_addr; static u64 g_nat_bytes_bad;
+static u64 g_nat_ptr_fields, g_nat_ptr_tokens, g_nat_ptr_members, g_nat_ptr_null;
+static const u8 *native_image(u32 field)
+{
+    if (!g_native_buf) g_native_buf = malloc(GC_RDRAM_SIZE);
+    nat_import(gc_rdram);
+    g_nat_ptr_fields += nat_stats.ptr_fields; g_nat_ptr_tokens += nat_stats.ptr_token; g_nat_ptr_members += nat_stats.ptr_member; g_nat_ptr_null += nat_stats.ptr_null;
+    nat_compose(gc_rdram, g_native_buf);
+    g_nat_fields++;
+    if (memcmp(g_native_buf, gc_rdram, GC_RDRAM_SIZE)) {
+        u32 bad = 0, first = 0;
+        for (u32 i = 0; i < GC_RDRAM_SIZE; i++) if (g_native_buf[i] != gc_rdram[i]) { if (!bad) first = i; bad++; }
+        if (!g_nat_mismatch) { g_nat_first_field = field; g_nat_first_addr = 0x80000000u | first; }
+        g_nat_mismatch++; g_nat_bytes_bad += bad;
+    }
+    return g_native_buf;
+}
+#endif
 static void ram_gate(u32 field)
 {
+    const u8 *img = gc_rdram;
+#ifdef GC_NATIVE
+    if (g_native_img) img = native_image(field);
+#endif
     if (g_ramhash)
-        fprintf(g_ramhash, "%u %016llx %016llx\n", field, (unsigned long long)ram_hash(gc_rdram, GC_RDRAM_SIZE),
+        fprintf(g_ramhash, "%u %016llx %016llx\n", field, (unsigned long long)ram_hash(img, GC_RDRAM_SIZE),
                 (unsigned long long)ram_hash(pp_scratch, PP_SCRATCH_SIZE));
     if (g_ramdump_prefix && field == g_ramdump_field) {
         char fn[1024]; FILE *d;
         snprintf(fn, sizeof fn, "%s.rdram", g_ramdump_prefix);
-        if (!(d = fopen(fn, "wb")) || fwrite(gc_rdram, 1, GC_RDRAM_SIZE, d) != GC_RDRAM_SIZE) { fprintf(stderr, "run: cannot write %s\n", fn); _exit(2); }
+        if (!(d = fopen(fn, "wb")) || fwrite(img, 1, GC_RDRAM_SIZE, d) != GC_RDRAM_SIZE) { fprintf(stderr, "run: cannot write %s\n", fn); _exit(2); }
         fclose(d);
         snprintf(fn, sizeof fn, "%s.scratch", g_ramdump_prefix);
         if (!(d = fopen(fn, "wb")) || fwrite(pp_scratch, 1, PP_SCRATCH_SIZE, d) != PP_SCRATCH_SIZE) { fprintf(stderr, "run: cannot write %s\n", fn); _exit(2); }
         fclose(d);
     }
 }
+#ifdef GC_NATIVE
+#define g_native_img_on() (g_native_img)
+#else
+#define g_native_img_on() 0
+#endif
 static unsigned g_timeout;
 static int g_timeout_set, g_rep_fd = -1;
 static const char *g_dump_first; static u32 g_dump_state; static int g_dumped;   /* --dump-first STATE FILE */
@@ -278,7 +313,7 @@ static void poll_stubs(u32 field)
 static int on_retrace(void *user, u32 field)
 {
     (void)user;
-    if (g_ramhash || g_ramdump_prefix) ram_gate(field);
+    if (g_ramhash || g_ramdump_prefix || g_native_img_on()) ram_gate(field);
     poll_stubs(field);
     u32 st = pp_ld_u32(0x801174B4u), pv = pp_ld_u32(0x801174B8u);
     /* the session clock starts with the first gfx task, as in the emulator frontends (m64cov / m64sbs: the
@@ -479,6 +514,9 @@ int main(int argc, char **argv)
             if (!(g_ramhash = fopen(argv[++i], "w"))) { fprintf(stderr, "run: cannot write %s\n", argv[i]); return 2; }
             setvbuf(g_ramhash, NULL, _IOFBF, 1 << 16);
         }
+#ifdef GC_NATIVE
+        else if (!strcmp(argv[i], "--native-image")) g_native_img = 1;
+#endif
         else if (!strcmp(argv[i], "--ram-dump-at") && i + 2 < argc) { g_ramdump_field = (u32)strtoul(argv[++i], 0, 0); g_ramdump_prefix = argv[++i]; }
         else if (!strcmp(argv[i], "--pak-dump") && i + 2 < argc) { int port = atoi(argv[++i]) - 1; const char *fn = argv[++i]; if (port >= 0 && port < 4) g_pak_dump[port] = fn; }
         else { fprintf(stderr, "run: unknown argument %s\n", argv[i]); return 2; }
@@ -542,6 +580,11 @@ int main(int argc, char **argv)
         }
     if (gcb_ua_on) out("UNLOCKALL %s applied=%ld recomputes=%ld\n", g_name, gcb_ua_applied, gcb_ua_recomputes);
     sbs_finish();
+#ifdef GC_NATIVE
+    if (g_native_img) out("NATIVE-IMAGE %s fields=%u mismatches=%u bad_bytes=%llu first_field=%u first_addr=0x%08X ptr_fields=%llu members=%llu tokens=%llu null=%llu\n", g_name, g_nat_fields, g_nat_mismatch,
+                          (unsigned long long)g_nat_bytes_bad, g_nat_first_field, g_nat_first_addr, (unsigned long long)g_nat_ptr_fields, (unsigned long long)g_nat_ptr_members,
+                          (unsigned long long)g_nat_ptr_tokens, (unsigned long long)g_nat_ptr_null);
+#endif
     if (g_ramhash) fclose(g_ramhash);
     if (g_rep) fclose(g_rep);
     fflush(stdout);

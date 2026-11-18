@@ -95,7 +95,24 @@ def system_idents():
                             gm.add(m.group(1))
                 except OSError:
                     pass
-    return macros | ids | KEYWORDS, gm
+    # global symbols the game's own objects define (functions and variables with external linkage): a native global of the same
+    # name would be merged with them by the linker
+    gsyms = set()
+    fn_rx = re.compile(r'^(?!static\b|typedef\b|#|//|/\*|\*|\s)[A-Za-z_][\w \t\*]*?\b([A-Za-z_]\w*)\s*\(')
+    var_rx = re.compile(r'^(?!static\b|typedef\b|#|//|/\*|\*|return\b|\s)(?:extern\s+)?[A-Za-z_][\w \t\*]*?\b([A-Za-z_]\w*)\s*(?:\[[^\]]*\])*\s*(?:=|;)')
+    for d, _, fs in os.walk(os.path.join(ROOT, 'game')):
+        if '/native' in d:
+            continue
+        for f in fs:
+            if f.endswith(('.h', '.c', '.inc')):
+                try:
+                    for l in open(os.path.join(d, f), errors='replace'):
+                        m = fn_rx.match(l) or var_rx.match(l)
+                        if m:
+                            gsyms.add(m.group(1))
+                except OSError:
+                    pass
+    return macros | ids | gsyms | KEYWORDS, gm
 
 
 class Names:
@@ -677,6 +694,34 @@ class Model:
     pass
 
 
+SPEC = os.path.join(HERE, 'heap_types.spec')
+
+
+def load_spec(names):
+    """structs of tools/native/heap_types.spec (no access table has them)"""
+    out = []
+    st = None
+    for l in open(SPEC):
+        l = l.split('#')[0].rstrip()
+        if not l.strip():
+            continue
+        f = l.split()
+        if f[0] == 'struct':
+            st = Struct(names.ident(f[1], 'type'))
+            st.n64_size = int(f[2], 0)
+            st.spec = True
+            out.append(st)
+            continue
+        nm, off, kind = f[0], int(f[1], 0), f[2]
+        if kind == 'ptr':
+            m = Member(nm, 'ptr', off, 4, 1, None, 20, True, 'heap_types.spec')
+            m.target = f[3] if len(f) > 3 else ''
+        else:
+            m = Member(nm, kind, off, SIZE[kind], 1, None, 20, True, 'heap_types.spec')
+        st.members.append(m)
+    return out
+
+
 def build_model():
     import bisect
     names = Names()
@@ -898,6 +943,8 @@ def build_model():
         st.rec_type = t
         structs.append(st)
 
+    structs.extend(load_spec(names))
+
     M = Model()
     M.names, M.roots, M.structs, M.report, M.cur = names, roots, structs, report, cur
     M.ptr_t = ptr_t
@@ -935,6 +982,13 @@ def resolve_ownership(M):
     for r in order:
         if r.struct is None:
             base, es, w = root_elems(r)
+            if r.count > 1 and es < w:
+                # elements that overlap each other: a byte buffer read at several widths; its home is a u8 array
+                dropped['plain roots with overlapping elements: u8 array'] += 1
+                r.base, r.off0 = base, 0
+                r.count = (r.count - 1) * es + w
+                r.stride, r.ctype, r.array = 1, 'u8', True
+                base, es, w = root_elems(r)
             n = 0
             while n < r.count and free(base + n * es, w):
                 n += 1
@@ -952,6 +1006,16 @@ def resolve_ownership(M):
         members = list(st.members)
         count = r.count if r.array else 1
         stride = r.stride if r.array else 0
+        if r.array and count > 1:
+            # members that reach past the element would overlap the next element
+            over = [m for m in members if m.hi() > stride]
+            for m in over:
+                members.remove(m)
+                dropped['struct members past the element end'] += 1
+                st.views.append((m.name, m.ctype, m.off, m.w, m.count, m.es))
+            if not members:
+                dropped['struct roots wholly owned elsewhere'] += 1
+                continue
         while True:
             bad_first = None
             bad_members = set()
@@ -1029,9 +1093,9 @@ def add_raw_runs(M):
             # bridge small gaps of free, untouched bytes
             while j < n and j - i < 0x4000:
                 k = j
-                while k < n and not touched[k] and not owner[k] and k - j < 4:
+                while k < n and not touched[k] and not owner[k] and k - j < 64:
                     k += 1
-                if k < n and touched[k] and not owner[k] and k - j < 4:
+                if k < n and touched[k] and not owner[k] and k - j < 64:
                     while k < n and touched[k] and not owner[k]:
                         k += 1
                     j = k
@@ -1123,6 +1187,12 @@ def emit_header(M):
     A('')
     for st in M.structs:
         A('typedef struct %s %s;' % (st.name, st.name))
+    A('')
+    A('/* struct ids of the serializer tables (nat_obj_at, nat_structs[]) */')
+    A('enum {')
+    for st in M.structs:
+        A('    NAT_SID_%s = %d,' % (st.name, st.sid))
+    A('};')
     A('')
     for st in M.structs:
         A('/* %s: %d bytes native, %d bytes N64%s */' % (st.name, st.native_size, st.n64_size,

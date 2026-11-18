@@ -16,6 +16,9 @@ dumps both images (run.c --ram-dump-at) and prints the differing address ranges 
   tools/refactor/gram.py --sets modes,pak         only these session sets (modes, playthru, pak)
   -j N  sessions in parallel (default 5; each session runs its two runs one after the other)
   --selftest  identical trees pass; a copy with one behaviour byte changed is caught at the right field
+  --native-head  the G-ram adapter of the native state (game/native/native_ser.c): the HEAD runs hash the image that the native
+                 serializer composes from the native state (run.c --native-image) instead of the direct image, so PASS says
+                 serializer path == direct path on every field; the line of each session also reports the native counters
 
 Sessions (the existing gate scripts, same arguments as their gates):
   modes     tools/playable/scripts/*.txt                 (`tools/playable/run --modes`; `# fields N`, else 1800)
@@ -228,6 +231,7 @@ def main():
     ap.add_argument('--work', default=os.path.join(os.environ.get('TMPDIR', '/tmp'), 'gram'))
     ap.add_argument('--timeout', type=int, default=int(os.environ.get('PLAYTHRU_TIMEOUT', '1800')))
     ap.add_argument('--selftest', action='store_true')
+    ap.add_argument('--native-head', action='store_true', help='head runs take their image from the native serializer')
     a = ap.parse_args()
     if a.selftest:
         sys.exit(selftest(a))
@@ -283,12 +287,20 @@ def gate2(a, work, t0, base, head):
         ts = time.time()
         pa, pb = os.path.join(out, name + '.base'), os.path.join(out, name + '.head')
         ra, ea = run_session(bins[base], res, args, pa, ['--ram-hash', pa + '.h'], a.timeout)
-        rb, eb = run_session(bins[head], res, args, pb, ['--ram-hash', pb + '.h'], a.timeout)
+        rb, eb = run_session(bins[head], res, args, pb, ['--ram-hash', pb + '.h'] + (['--native-image'] if a.native_head else []), a.timeout)
         ha, hb = read_hashes(pa + '.h'), read_hashes(pb + '.h')
+        nat = ''
+        if a.native_head:
+            m = [l for l in open(pb + '.log') if l.startswith('NATIVE-IMAGE')]
+            if not m:
+                return (name, 'FAIL', len(ha), 'no NATIVE-IMAGE line: the head runner was built without game/native', [], time.time() - ts)
+            nat = ' [%s]' % m[-1].strip().split(' ', 2)[2]
+            if ' mismatches=0 ' not in m[-1]:
+                return (name, 'FAIL', len(ha), 'the serializer image differs from the direct image: %s' % m[-1].strip(), [], time.time() - ts)
         mm = first_mismatch(ha, hb)
         rep = []
         if mm is None and ea == eb and ra == rb:
-            return (name, 'PASS', len(ha), '%s, %d fields identical' % (ea or 'end?', len(ha)), rep, time.time() - ts)
+            return (name, 'PASS', len(ha), '%s, %d fields identical%s' % (ea or 'end?', len(ha), nat), rep, time.time() - ts)
         if mm is None:
             return (name, 'FAIL', len(ha), 'hashes identical but runs ended differently: base %s rc %d / head %s rc %d'
                     % (ea, ra, eb, rb), rep, time.time() - ts)
