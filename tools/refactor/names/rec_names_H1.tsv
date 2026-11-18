@@ -1,0 +1,357 @@
+type	offset	width_kind	struct_name	field_name	c_type	confidence	evidence
+heap_800CA3B4_200576	-92	4:s	playgame_state	name_y	s32	medium	ry = pp_ld_s32(rec - 0x5C) in fe_md_name
+heap_800CA3B4_200576	-80	4:s	playgame_state	name_x	s32	medium	rx = pp_ld_s32(rec - 0x50) in fe_md_name
+heap_800CA3B4_200576	-11	1:s	playgame_state	row_highlight	s8	low	pp_ld_s8(s3 - 0xB) == 1 shifts row y by ROWH*SCALE
+heap_800CA3B4_200576	-1	1:u	playgame_state	page_kind	u8	medium	pp_st_u8(v1 - 1, 1) in fe_rec_page_kind
+heap_800CA3B4_200576	0	4:u	playgame_state	text_ref	u32	medium	pp_ld_u32(0x803B65F0 + r*4) string table lookup
+heap_800CA3B4_200576	0	4:f	playgame_state	pos_x	f32	medium	f18 = pp_ld_f32(pos) in fe_title_pos_calc
+heap_800CA3B4_200576	0	1:s	playgame_state	row_state	s8	low	s8 v = pp_ld_s8(p) compared to 1 in fe_players_rows
+heap_800CA3B4_200576	0	4:s	playgame_state	selected_index	s32	medium	r = pp_ld_s32(sel) + 1 in menu_next_enabled
+heap_800CA3B4_200576	0	1:u	playgame_state	changed_flag	u8	low	pp_st_u8(chg, 0) then compared to 1
+heap_800CA3B4_200576	0	2:s	playgame_state	scene_node_id	s16	medium	scene_node_tex_set((s32)pp_ld_s16(hp), ...)
+heap_800CA3B4_200576	0	2:u	playgame_state	cursor_index	u16	low	pp_st_u16(cur, v % 9 == 8 ? v - 8 : v + 1)
+heap_800CA3B4_200576	1	1:u	playgame_state	unk_1	u8	low	unclear: pp_st_u8(a + 1, 1);
+heap_800CA3B4_200576	1	1:s	playgame_state	unk_1	s8	low	unclear: pp_st_u8(b + 1, four ? 1 : pp_ld_s8(a + 1) != 0);
+heap_800CA3B4_200576	2	1:u	playgame_state	unk_2	u8	low	unclear: pp_st_u8(a + 2, 0);
+heap_800CA3B4_200576	2	1:s	playgame_state	unk_2	s8	low	unclear: if (pp_ld_s8(s0 + 2) == 0) {
+heap_800CA3B4_200576	2	2:u	playgame_state	unk_2	u16	low	unclear: pp_st_u16(r + 2, 0);
+heap_800CA3B4_200576	3	1:u	playgame_state	unk_3	u8	low	unclear: pp_st_u8(r + 3, 0);
+heap_800CA3B4_200576	3	1:s	playgame_state	unk_3	s8	low	unclear: if (pp_ld_s8(s0 + 3) == 0) {
+heap_800CA3B4_200576	4	4:u	playgame_state	scene_handle	u32	low	scene_node_hide(pp_ld_u32(r + 4), 0, 0xF)
+heap_800CA3B4_200576	4	4:f	playgame_state	pos_y	f32	medium	pp_ld_f32(node + 4) in fe_title_pos_calc
+heap_800CA3B4_200576	4	4:s	playgame_state	node_handle	s32	medium	if (pp_ld_s32(r + 4) != -1) continue
+heap_800CA3B4_200576	4	1:u	playgame_state	unk_4	u8	low	unclear: pp_st_u8(q + 4, 0);
+heap_800CA3B4_200576	5	1:u	playgame_state	unk_5	u8	low	unclear: pp_st_u8(q + 5, 0xFF);
+heap_800CA3B4_200576	5	1:s	playgame_state	unk_5	s8	low	unclear: if (t0 == pp_ld_s8(v1 + 5) && pp_ld_s8(v1 + 4) != 0) {
+heap_800CA3B4_200576	6	2:s	playgame_state	unk_6	s16	low	unclear: scene_node_tex_set((s32)pp_ld_s16(s0 + 6), s1, 0xFFFFFFFFu);
+heap_800CA3B4_200576	6	1:u	playgame_state	unk_6	u8	low	unclear: pp_st_u8(a + 6, v1 < t3);
+heap_800CA3B4_200576	7	1:u	playgame_state	unk_7	u8	low	unclear: pp_st_u8(L + 7, 0);
+heap_800CA3B4_200576	8	4:f	playgame_state	pos_z	f32	medium	pp_ld_f32(node + 8) in fe_menu_update
+heap_800CA3B4_200576	8	4:u	playgame_state	unk_8	u32	low	unclear: pp_st_u32(g + 0x20, pp_ld_u32(src + 8));
+heap_800CA3B4_200576	8	1:u	playgame_state	color_r	u8	medium	pp_st_u8(s0 + 8, (u8)x) in fe_car_model
+heap_800CA3B4_200576	8	1:s	playgame_state	color_r	s8	medium	pp_ld_s8(s0 + 8) == r in fe_car_model
+heap_800CA3B4_200576	9	1:s	playgame_state	color_g	s8	medium	pp_ld_s8(s0 + 9) == g in fe_car_model
+heap_800CA3B4_200576	9	1:u	playgame_state	color_g	u8	medium	pp_st_u8(s0 + 9, (u8)y) in fe_car_model
+heap_800CA3B4_200576	10	1:s	playgame_state	color_b	s8	medium	pp_ld_s8(s0 + 0xA) == b in fe_car_model
+heap_800CA3B4_200576	10	1:u	playgame_state	color_b	u8	medium	pp_st_u8(s0 + 0xA, (u8)z) in fe_car_model
+heap_800CA3B4_200576	11	1:u	playgame_state	unk_b	u8	low	unclear: pp_st_u8(a + 0xB, (u8)v);
+heap_800CA3B4_200576	11	1:s	playgame_state	unk_b	s8	low	unclear: pp_st_u8(b + 0xB, (u8)pp_ld_s8(a + 0xB));
+heap_800CA3B4_200576	12	4:u	playgame_state	tyre_model	u32	low	pp_st_u32(s0 + 0xC, (u32)tyre), pointer_edge heap
+heap_800CA3B4_200576	12	1:u	playgame_state	unk_c	u8	low	unclear: pp_st_u8(a + 0xC, 0 < s7);
+heap_800CA3B4_200576	12	4:f	playgame_state	turn_angle	f32	medium	mat3_turn_z(-F(s7 + 0xC), s3)
+heap_800CA3B4_200576	12	1:s	playgame_state	unk_c	s8	low	unclear: pp_st_u8(b + 0xC, (u8)pp_ld_s8(a + 0xC));
+heap_800CA3B4_200576	12	4:s	playgame_state	tyre_model	s32	low	pp_ld_s32(s0 + 0xC) != tyre in fe_car_model
+heap_800CA3B4_200576	13	1:u	playgame_state	unk_d	u8	low	unclear: pp_st_u8(a + 0xD, 0);
+heap_800CA3B4_200576	13	1:s	playgame_state	unk_d	s8	low	unclear: pp_st_u8(b + 0xD, (u8)pp_ld_s8(a + 0xD));
+heap_800CA3B4_200576	16	4:f	playgame_state	pos2d_x	f32	low	pp_st_f32(r + 16, -1.0f) compared to f0 in fe_car_model
+heap_800CA3B4_200576	20	4:f	playgame_state	pos2d_y	f32	low	pp_st_f32(r + 20, -1.0f) compared to table 0x80111414
+heap_800CA3B4_200576	20	1:s	playgame_state	slot_index	s8	low	pp_ld_s8(v0 + 0x14) in fe_track_frame
+heap_800CA3B4_200576	20	1:u	playgame_state	slot_index	u8	low	pp_st_u8(v0 + 0x14, (u8)v1) in fe_track_frame
+heap_800CA3B4_200576	28	4:f	playgame_state	unk_1c	f32	low	unclear: pp_st_f32(L + 0x1C, 225.0f);
+heap_800CA3B4_200576	36	4:f	playgame_state	unk_24	f32	low	unclear: pp_st_f32(b0 + 0x24, 0.0f);
+heap_800CA3B4_200576	40	4:f	playgame_state	unk_28	f32	low	unclear: pp_st_f32(b0 + 0x28, f2);
+heap_800CA3B4_200576	44	4:f	playgame_state	unk_2c	f32	low	unclear: pp_st_f32(b0 + 0x2C, 45.0f);
+heap_800CA3B4_200576	48	4:f	playgame_state	unk_30	f32	low	unclear: pp_st_f32(r + 0x30, pp_ld_f32(0x803B6A58u));
+heap_800CA3B4_200576	48	4:u	playgame_state	unk_30	u32	low	unclear: pp_st_u32(r + 0x30, pp_ld_u32(0x803B4644u));
+heap_800CA3B4_200576	52	4:f	playgame_state	unk_34	f32	low	unclear: pp_st_f32(r + 0x34, f20);
+heap_800CA3B4_200576	56	4:f	playgame_state	unk_38	f32	low	unclear: pp_st_f32(r + 0x38, pp_ld_f32(0x803B6A60u));
+heap_800CA3B4_200576	56	4:u	playgame_state	unk_38	u32	low	unclear: pp_st_u32(r + 0x38, pp_ld_u32(0x803B464Cu));
+heap_800CA3B4_200576	60	1:u	playgame_state	alpha	u8	medium	al = pp_ld_u8(row + 0x3C) in fe10_cardraw
+heap_800CA3B4_200576	60	4:f	playgame_state	venue_pos_x	f32	medium	pp_st_f32(r + 0x3C, pp_ld_f32(pos)) in tracksetup
+heap_800CA3B4_200576	64	4:f	playgame_state	venue_pos_y	f32	medium	pp_st_f32(r + 0x40, pp_ld_f32(pos + 4))
+heap_800CA3B4_200576	68	4:f	playgame_state	venue_pos_z	f32	medium	pp_st_f32(r + 0x44, pp_ld_f32(pos + 8))
+heap_800CA3B4_200576	72	4:u	playgame_state	track_id	u32	medium	profile_track_set(pp_ld_u32(rec + 0x48), ...)
+heap_800CA3B4_200576	84	4:f	playgame_state	unk_54	f32	low	unclear: pp_st_f32(b0 + 0x54, 0.0f);
+heap_800CA3B4_200576	84	4:u	playgame_state	unk_54	u32	low	unclear: u32 press = pp_ld_u32(e + 0x54), hold = pp_ld_u32(e + 4);
+heap_800CA3B4_200576	88	4:f	playgame_state	unk_58	f32	low	unclear: pp_st_f32(b0 + 0x58, f2);
+heap_800CA3B4_200576	92	4:f	playgame_state	unk_5c	f32	low	unclear: pp_st_f32(b0 + 0x5C, 45.0f);
+heap_800CA3B4_200576	390	2:s	playgame_state	scene_node_id	s16	medium	scene_node_tex_set((s32)pp_ld_s16(s0 + 0x186))
+heap_800CA3B4_200576	432	4:f	playgame_state	unk_1b0	f32	low	unclear: SF(s0 + 0x1B0, 0.0f);
+heap_800CA3B4_200576	436	4:f	playgame_state	unk_1b4	f32	low	unclear: SF(s0 + 0x1B4, 115.0f);
+heap_800CA3B4_200576	440	4:f	playgame_state	unk_1b8	f32	low	unclear: SF(s0 + 0x1B8, 200.0f);
+heap_800CA3B4_200576	452	4:u	playgame_state	scene_handle	u32	medium	scene_node_show(pp_ld_u32(s1 + 0x1C4), 0, 0xF)
+heap_800CA3B4_200576	454	2:s	playgame_state	scene_node_id	s16	medium	scene_node_tex_set(pp_ld_s16(s0 + 0x1C6))
+heap_800CA3B4_200576	456	4:f	playgame_state	anim_time	f32	medium	R + 0x1C8 += f2 * LD(tick_dt)
+heap_800CA3B4_200576	496	4:f	playgame_state	unk_1f0	f32	low	unclear: pp_st_f32(R + 0x1F0, pp_ld_f32(0x803B4644u) - 80.0f);
+heap_800CA3B4_200576	500	4:f	playgame_state	unk_1f4	f32	low	unclear: pp_st_f32(R + 0x1F4, (pp_ld_f32(fp + 0x3C) * d) / pp_ld_f32(0x803B464Cu));
+heap_800CA3B4_200576	504	4:f	playgame_state	unk_1f8	f32	low	unclear: pp_st_f32(R + 0x1F8, d);
+heap_800CA3B4_200576	518	2:s	playgame_state	scene_node_id	s16	medium	scene_node_tex_set(pp_ld_s16(s0 + 0x206))
+heap_800CA3B4_200576	560	4:f	playgame_state	cir_e0_pos_x	f32	medium	SF(s0 + 0x230, f10) in fe10_ptcir
+heap_800CA3B4_200576	560	4:u	playgame_state	cir_e0_pos_x	u32	medium	pp_st_u32(R + 0x230, pp_ld_u32(0x803B9534))
+heap_800CA3B4_200576	564	4:f	playgame_state	cir_e0_pos_y	f32	medium	pp_st_f32(R + 0x234, y)
+heap_800CA3B4_200576	568	4:f	playgame_state	cir_e0_pos_z	f32	medium	pp_st_f32(R + 0x238, z)
+heap_800CA3B4_200576	580	4:u	playgame_state	scene_handle	u32	medium	scene_node_show(pp_ld_u32(s1 + 0x244), 0, 0xF)
+heap_800CA3B4_200576	608	4:f	playgame_state	unk_260	f32	low	unclear: pp_st_f32(R + 0x260, pp_ld_f32(r + 8));
+heap_800CA3B4_200576	624	4:f	playgame_state	cir_e1_pos_x	f32	medium	SF(s0 + 0x270, f4) in fe10_ptcir
+heap_800CA3B4_200576	624	4:u	playgame_state	cir_e1_pos_x	u32	medium	pp_st_u32(R + 0x270, pp_ld_u32(0x803B953C))
+heap_800CA3B4_200576	628	4:f	playgame_state	cir_e1_pos_y	f32	medium	pp_st_f32(R + 0x274, y)
+heap_800CA3B4_200576	632	4:f	playgame_state	cir_e1_pos_z	f32	medium	pp_st_f32(R + 0x278, z)
+heap_800CA3B4_200576	646	2:s	playgame_state	scene_node_id	s16	medium	scene_node_tex_set(pp_ld_s16(s0 + 0x286))
+heap_800CA3B4_200576	648	4:f	playgame_state	menu_pos_x	f32	medium	pp_st_f32(R + 0x288, LD(menu_rec, 0, x) + 160.0f * f2)
+heap_800CA3B4_200576	652	4:f	playgame_state	menu_pos_y	f32	medium	pp_st_f32(R + 0x28C, LD(menu_rec, 0, y))
+heap_800CA3B4_200576	656	4:f	playgame_state	menu_pos_z	f32	medium	pp_st_f32(R + 0x290, LD(menu_rec, 0, z))
+heap_800CA3B4_200576	688	4:f	playgame_state	cir_e2_pos_x	f32	medium	SF(s0 + 0x2B0, f6) in fe10_ptcir
+heap_800CA3B4_200576	688	4:u	playgame_state	cir_e2_pos_x	u32	medium	pp_st_u32(R + 0x2B0, pp_ld_u32(0x803B9540))
+heap_800CA3B4_200576	692	4:f	playgame_state	cir_e2_pos_y	f32	medium	pp_st_f32(R + 0x2B4, y)
+heap_800CA3B4_200576	696	4:f	playgame_state	cir_e2_pos_z	f32	medium	pp_st_f32(R + 0x2B8, z)
+heap_800CA3B4_200576	708	4:f	playgame_state	unk_2c4	f32	low	unclear: pp_st_f32(R + 0x2C4, 0.0f);
+heap_800CA3B4_200576	712	4:f	playgame_state	unk_2c8	f32	low	unclear: pp_st_f32(R + 0x2C8, 115.0f);
+heap_800CA3B4_200576	716	4:f	playgame_state	unk_2cc	f32	low	unclear: pp_st_f32(R + 0x2CC, 200.0f);
+heap_800CA3B4_200576	752	4:f	playgame_state	cir_e3_pos_x	f32	medium	SF(s0 + 0x2F0, f8) in fe10_ptcir
+heap_800CA3B4_200576	752	4:u	playgame_state	cir_e3_pos_x	u32	medium	pp_st_u32(R + 0x2F0, pp_ld_u32(0x803B9544))
+heap_800CA3B4_200576	756	4:f	playgame_state	cir_e3_pos_y	f32	medium	pp_st_f32(R + 0x2F4, y)
+heap_800CA3B4_200576	760	4:f	playgame_state	cir_e3_pos_z	f32	medium	pp_st_f32(R + 0x2F8, z)
+heap_800CA3B4_200576	764	1:u	playgame_state	records_page	u8	low	u32 v = pp_ld_u8(s2 + 0x2FC) in fe_records_page
+heap_800CA3B4_200576	768	4:f	playgame_state	unk_300	f32	low	unclear: pp_st_f32(R + 0x300, pp_ld_f32(0x803B93E8u));
+heap_800CA3B4_200576	772	4:f	playgame_state	unk_304	f32	low	unclear: pp_st_f32(R + 0x304, f24);
+heap_800CA3B4_200576	776	4:f	playgame_state	unk_308	f32	low	unclear: pp_st_f32(R + 0x308, f22);
+heap_800CA3B4_200576	816	4:f	playgame_state	unk_330	f32	low	unclear: pp_st_f32(R + 0x330, 0.0f);
+heap_800CA3B4_200576	820	4:f	playgame_state	unk_334	f32	low	unclear: pp_st_f32(R + 0x334, 115.0f);
+heap_800CA3B4_200576	824	4:f	playgame_state	unk_338	f32	low	unclear: pp_st_f32(R + 0x338, 200.0f);
+heap_800CA3B4_200576	828	4:f	playgame_state	unk_33c	f32	low	unclear: pp_st_f32(R + 0x33C, pp_ld_f32(0x803B93F0u));
+heap_800CA3B4_200576	832	4:f	playgame_state	unk_340	f32	low	unclear: pp_st_f32(R + 0x340, f24);
+heap_800CA3B4_200576	836	4:f	playgame_state	unk_344	f32	low	unclear: pp_st_f32(R + 0x344, f22);
+heap_800CA3B4_200576	836	4:u	playgame_state	scene_handle	u32	medium	scene_node_hide(pp_ld_u32(s1 + 0x344), 1, 15)
+heap_800CA3B4_200576	840	4:f	playgame_state	unk_348	f32	low	unclear: pp_st_f32(s1 + 0x348, 0.0f);
+heap_800CA3B4_200576	888	4:f	playgame_state	unk_378	f32	low	unclear: pp_st_f32(R + 0x378, pp_ld_f32(0x803B93F8u));
+heap_800CA3B4_200576	892	4:f	playgame_state	unk_37c	f32	low	unclear: pp_st_f32(R + 0x37C, f24);
+heap_800CA3B4_200576	896	4:f	playgame_state	unk_380	f32	low	unclear: pp_st_f32(R + 0x380, f22);
+heap_800CA3B4_200576	900	4:u	playgame_state	scene_handle	u32	medium	hide(pp_ld_u32(b + 0x384))
+heap_800CA3B4_200576	902	2:s	playgame_state	scene_node_id	s16	medium	scene_node_tex_set(pp_ld_s16(b + 0x386))
+heap_800CA3B4_200576	904	4:f	playgame_state	unk_388	f32	low	unclear: f32 f0 = pp_ld_f32(blk + 0x388);
+heap_800CA3B4_200576	944	4:f	playgame_state	ply_pos_x	f32	medium	SF(b + 0x3B0, 120.0f * f18 + F(K18)) in fe_players_draw
+heap_800CA3B4_200576	948	4:f	playgame_state	ply_pos_y	f32	medium	SF(b + 0x3B4, F(e + 0x34)) in fe_players_draw
+heap_800CA3B4_200576	952	4:f	playgame_state	ply_pos_z	f32	medium	SF(b + 0x3B8, F(e + 0x38)) in fe_players_draw
+heap_800CA3B4_200576	956	1:u	playgame_state	alpha	u8	medium	al = pp_ld_u8(blk + 0x3BC) in fe_md_panel
+heap_800CA3B4_200576	956	4:f	playgame_state	unk_3bc	f32	low	unclear: pp_st_f32(R + 0x3BC, f22);
+heap_800CA3B4_200576	964	4:u	playgame_state	scene_handle	u32	medium	show(pp_ld_u32(b + 0x3C4), ...) in fe_players_draw
+heap_800CA3B4_200576	966	2:s	playgame_state	scene_node_id	s16	medium	scene_node_tex_set(pp_ld_s16(b + 0x3C6))
+heap_800CA3B4_200576	968	4:f	playgame_state	unk_3c8	f32	low	unclear: pp_st_f32(R + 0x3C8, pp_ld_f32(R + 0x3C8) + f2 * LD(tick_dt));
+heap_800CA3B4_200576	1008	4:f	playgame_state	unk_3f0	f32	low	unclear: pp_st_f32(R + 0x3F0, (pp_ld_f32(0x803B6A58u) * d) / z + -60.0f * f2);
+heap_800CA3B4_200576	1012	4:f	playgame_state	unk_3f4	f32	low	unclear: pp_st_f32(R + 0x3F4, (pp_ld_f32(fp + 0x34) * d) / z);
+heap_800CA3B4_200576	1016	4:f	playgame_state	unk_3f8	f32	low	unclear: pp_st_f32(R + 0x3F8, d);
+heap_800CA3B4_200576	1020	1:u	playgame_state	ply_alpha	u8	medium	pp_st_u8(b + 0x3FC, pp_ld_u8(e + 0x3C))
+heap_800CA3B4_200576	1068	4:f	playgame_state	unk_42c	f32	low	unclear: pp_st_f32(R + 0x42C, (pp_ld_f32(0x803B6A58u) * d) / z + off);
+heap_800CA3B4_200576	1072	4:f	playgame_state	unk_430	f32	low	unclear: pp_st_f32(R + 0x430, (pp_ld_f32(0x803B6A5Cu) * d) / z);
+heap_800CA3B4_200576	1076	4:f	playgame_state	unk_434	f32	low	unclear: pp_st_f32(R + 0x434, d);
+heap_800CA3B4_200576	1080	4:f	playgame_state	depth	f32	medium	DEPTH(pp_ld_f32(blk + 0x438) - 10.0f) in fe_md_panel
+heap_800CA3B4_200576	1094	2:s	playgame_state	scene_node_id	s16	medium	scene_node_tex_set(pp_ld_s16(OBJ + 0x446))
+heap_800CA3B4_200576	1096	4:f	playgame_state	turn_angle	f32	medium	mat3_turn_z(F(b + 0x448), m) in fe_players_draw
+heap_800CA3B4_200576	1136	4:f	playgame_state	unk_470	f32	low	unclear: SF(b + 0x470, x);
+heap_800CA3B4_200576	1140	4:f	playgame_state	unk_474	f32	low	unclear: SF(b + 0x474, (f24 * k28) / k24);
+heap_800CA3B4_200576	1144	4:f	playgame_state	unk_478	f32	low	unclear: SF(b + 0x478, k28);
+heap_800CA3B4_200576	1158	2:s	playgame_state	scene_node_id	s16	medium	scene_node_tex_set(pp_ld_s16(OBJ + 0x486))
+heap_800CA3B4_200576	1160	4:f	playgame_state	title_angle	f32	medium	mat3_turn_z(pp_ld_f32(OBJ + 0x488)) in title_matrix
+heap_800CA3B4_200576	1200	4:f	playgame_state	title_pos_x	f32	medium	pp_st_f32(OBJ + 0x4B0, x0 / f2b + m) in title_block
+heap_800CA3B4_200576	1200	4:u	playgame_state	unk_4b0	u32	low	unclear: pp_st_u32(B + 0x4B0, pp_ld_u32(0x803B94C0u));
+heap_800CA3B4_200576	1204	4:f	playgame_state	title_pos_y	f32	medium	pp_st_f32(OBJ + 0x4B4, yy / f2b) in title_block
+heap_800CA3B4_200576	1208	4:f	playgame_state	unk_4b8	f32	low	unclear: pp_st_f32(B + 0x4B8, hundred);
+heap_800CA3B4_200576	1220	4:u	playgame_state	scene_handle	u32	medium	scene_node_hide(pp_ld_u32(s0 + 0x4C4), 1, 15)
+heap_800CA3B4_200576	1222	2:s	playgame_state	scene_node_id	s16	medium	scene_node_tex_set(pp_ld_s16(s0 + 0x4C6))
+heap_800CA3B4_200576	1224	4:f	playgame_state	unk_4c8	f32	low	unclear: pp_st_f32(s0 + 0x4C8, pp_ld_f32(s0 + 8));
+heap_800CA3B4_200576	1264	4:f	playgame_state	car_pos_x	f32	medium	pp_st_f32(s0 + 0x4F0, 120.0f * f18 + f20)
+heap_800CA3B4_200576	1264	4:u	playgame_state	car_pos_x	u32	low	pp_st_u32(B + 0x4F0, pp_ld_u32(0x803B94D8))
+heap_800CA3B4_200576	1268	4:f	playgame_state	car_pos_y	f32	medium	pp_st_f32(s0 + 0x4F4, y)
+heap_800CA3B4_200576	1272	4:f	playgame_state	car_pos_z	f32	medium	pp_st_f32(s0 + 0x4F8, z)
+heap_800CA3B4_200576	1276	1:u	playgame_state	car_alpha	u8	medium	pp_st_u8(s0 + 0x4FC, al) in fe_car_rows_update
+heap_800CA3B4_200576	1328	4:f	playgame_state	unk_530	f32	low	unclear: pp_st_f32(B + 0x530, pp_ld_f32(B + 0x530) * one);
+heap_800CA3B4_200576	1328	4:u	playgame_state	unk_530	u32	low	unclear: pp_st_u32(B + 0x530, pp_ld_u32(0x803B94DCu));
+heap_800CA3B4_200576	1332	4:f	playgame_state	unk_534	f32	low	unclear: pp_st_f32(B + 0x534, NPL() < 2 ? y1 : y2);
+heap_800CA3B4_200576	1336	4:f	playgame_state	unk_538	f32	low	unclear: pp_st_f32(B + 0x538, z);
+heap_800CA3B4_200576	1348	4:u	playgame_state	scene_handle	u32	medium	scene_node_hide(pp_ld_u32(s0 + 0x544), 0, 0xF)
+heap_800CA3B4_200576	1350	2:s	playgame_state	scene_node_id	s16	medium	scene_node_tex_set(pp_ld_s16(s0 + 0x546))
+heap_800CA3B4_200576	1352	4:f	playgame_state	unk_548	f32	low	unclear: f0 = pp_ld_f32(r + 0x548);
+heap_800CA3B4_200576	1352	4:u	playgame_state	unk_548	u32	low	unclear: else pp_st_u32(s0 + 0x548, pp_ld_u32(s0 + 8));
+heap_800CA3B4_200576	1368	4:s	playgame_state	venue_id	s32	medium	if (pp_ld_s32(V + 0x558) == -1) goto out
+heap_800CA3B4_200576	1392	4:f	playgame_state	unk_570	f32	low	unclear: pp_st_f32(B + 0x570, pp_ld_f32(B + 0x570) * one);
+heap_800CA3B4_200576	1392	4:u	playgame_state	unk_570	u32	low	unclear: pp_st_u32(B + 0x570, pp_ld_u32(0x803B94E0u));
+heap_800CA3B4_200576	1396	4:f	playgame_state	unk_574	f32	low	unclear: pp_st_f32(B + 0x574, NPL() < 2 ? y1 : y2);
+heap_800CA3B4_200576	1400	4:f	playgame_state	unk_578	f32	low	unclear: pp_st_f32(B + 0x578, z);
+heap_800CA3B4_200576	1404	1:u	playgame_state	venue_alpha	u8	low	al = pp_ld_u8(r + 0x57C) in fe_td_text
+heap_800CA3B4_200576	1428	4:f	playgame_state	venue_anim_x	f32	medium	SF(S0 + 0x594, o0) in fe_track_venue_anim
+heap_800CA3B4_200576	1428	4:u	playgame_state	venue_anim_x	u32	medium	pp_st_u32(V + 0x594, x) in fe_track_venue_load
+heap_800CA3B4_200576	1432	4:f	playgame_state	venue_anim_y	f32	medium	SF(S0 + 0x598, o1) in fe_track_venue_anim
+heap_800CA3B4_200576	1432	4:u	playgame_state	venue_anim_y	u32	medium	pp_st_u32(V + 0x598, y) in fe_track_venue_load
+heap_800CA3B4_200576	1436	4:f	playgame_state	venue_anim_z	f32	medium	SF(S0 + 0x59C, o2) in fe_track_venue_anim
+heap_800CA3B4_200576	1436	4:u	playgame_state	venue_anim_z	u32	medium	pp_st_u32(V + 0x59C, z) in fe_track_venue_load
+heap_800CA3B4_200576	2436	4:u	playgame_state	scene_handle	u32	medium	scene_node_show(pp_ld_u32(s0 + 0x984), 0, 15)
+heap_800CA3B4_200576	2438	2:s	playgame_state	scene_node_id	s16	medium	scene_node_tex_set(pp_ld_s16(s0 + 0x986))
+heap_800CA3B4_200576	2480	4:f	playgame_state	unk_9b0	f32	low	unclear: pp_st_f32(s0 + 0x9B0, 0.0f);
+heap_800CA3B4_200576	2484	4:f	playgame_state	unk_9b4	f32	low	unclear: pp_st_f32(s0 + 0x9B4, LD(g_nplayers) >= 2 ? 105.0f : 115.0f);
+heap_800CA3B4_200576	2488	4:f	playgame_state	unk_9b8	f32	low	unclear: pp_st_f32(s0 + 0x9B8, 200.0f * f0);
+heap_800CA3B4_200576	2502	2:s	playgame_state	scene_node_id	s16	medium	scene_node_tex_set(pp_ld_s16(s0 + 0x9C6))
+heap_800CA3B4_200576	2504	4:f	playgame_state	car_anim_time	f32	medium	ob + 0x9C8 += f2 * pp_ld_f32(FT)
+heap_800CA3B4_200576	2544	4:f	playgame_state	unk_9f0	f32	low	unclear: pp_st_f32(ob + 0x9F0, f8 / f2 + g4);
+heap_800CA3B4_200576	2548	4:f	playgame_state	unk_9f4	f32	low	unclear: pp_st_f32(ob + 0x9F4, f6 / f2);
+heap_800CA3B4_200576	2552	4:f	playgame_state	unk_9f8	f32	low	unclear: pp_st_f32(ob + 0x9F8, f0);
+heap_800CA3B4_200576	2566	2:s	playgame_state	scene_node_id	s16	medium	scene_node_tex_set(pp_ld_s16(s0 + 0xA06))
+heap_800CA3B4_200576	2608	4:f	playgame_state	unk_a30	f32	low	unclear: pp_st_f32(s0 + 0xA30, pp_ld_f32(0x803B96FCu));
+heap_800CA3B4_200576	2612	4:f	playgame_state	unk_a34	f32	low	unclear: pp_st_f32(s0 + 0xA34, f24);
+heap_800CA3B4_200576	2616	4:f	playgame_state	unk_a38	f32	low	unclear: pp_st_f32(s0 + 0xA38, f20);
+heap_800CA3B4_200576	2672	4:f	playgame_state	unk_a70	f32	low	unclear: pp_st_f32(s0 + 0xA70, pp_ld_f32(0x803B9714u));
+heap_800CA3B4_200576	2676	4:f	playgame_state	unk_a74	f32	low	unclear: pp_st_f32(s0 + 0xA74, LD(g_nplayers) >= 2 ? f24 : f26);
+heap_800CA3B4_200576	2680	4:f	playgame_state	unk_a78	f32	low	unclear: pp_st_f32(s0 + 0xA78, f20);
+heap_800CA3B4_200576	2694	2:s	playgame_state	scene_node_id	s16	medium	scene_node_tex_set(pp_ld_s16(s0 + 0xA86))
+heap_800CA3B4_200576	2736	4:f	playgame_state	unk_ab0	f32	low	unclear: pp_st_f32(s0 + 0xAB0, pp_ld_f32(0x803B9718u));
+heap_800CA3B4_200576	2740	4:f	playgame_state	unk_ab4	f32	low	unclear: pp_st_f32(s0 + 0xAB4, LD(g_nplayers) < 2 ? f26 : f24);
+heap_800CA3B4_200576	2744	4:f	playgame_state	unk_ab8	f32	low	unclear: pp_st_f32(s0 + 0xAB8, 200.0f);
+heap_800CA3B4_200576	2758	2:s	playgame_state	scene_node_id	s16	medium	scene_node_tex_set(pp_ld_s16(s0 + 0xAC6))
+heap_800CA3B4_200576	2760	4:f	playgame_state	track_anim_time	f32	medium	SF(R + 0xAC8, F(R + 0xAC8) + f2 * F(DT))
+heap_800CA3B4_200576	2800	4:f	playgame_state	unk_af0	f32	low	unclear: pp_st_f32(s0 + 0xAF0, pp_ld_f32(0x803B971Cu));
+heap_800CA3B4_200576	2804	4:f	playgame_state	unk_af4	f32	low	unclear: pp_st_f32(s0 + 0xAF4, LD(g_nplayers) < 2 ? f26 : f24);
+heap_800CA3B4_200576	2808	4:f	playgame_state	unk_af8	f32	low	unclear: SF(R + 0xAF8, f0);
+heap_800CA3B4_200576	2822	2:s	playgame_state	scene_node_id	s16	medium	scene_node_tex_set(pp_ld_s16(s0 + 0xB06))
+heap_800CA3B4_200576	2864	4:f	playgame_state	unk_b30	f32	low	unclear: pp_st_f32(s0 + 0xB30, pp_ld_f32(0x803B9314u));
+heap_800CA3B4_200576	2868	4:f	playgame_state	unk_b34	f32	low	unclear: pp_st_f32(s0 + 0xB34, f24);
+heap_800CA3B4_200576	2872	4:f	playgame_state	unk_b38	f32	low	unclear: pp_st_f32(s0 + 0xB38, f20);
+heap_800CA3B4_200576	2928	4:f	playgame_state	unk_b70	f32	low	unclear: pp_st_f32(s0 + 0xB70, pp_ld_f32(0x803B931Cu));
+heap_800CA3B4_200576	2932	4:f	playgame_state	unk_b74	f32	low	unclear: pp_st_f32(s0 + 0xB74, f24);
+heap_800CA3B4_200576	2936	4:f	playgame_state	unk_b78	f32	low	unclear: pp_st_f32(s0 + 0xB78, f20);
+heap_800CA3B4_200576	2950	2:s	playgame_state	scene_node_id	s16	medium	scene_node_tex_set(pp_ld_s16(s0 + 0xB86))
+heap_800CA3B4_200576	2992	4:f	playgame_state	unk_bb0	f32	low	unclear: pp_st_f32(s0 + 0xBB0, pp_ld_f32(0x803B9324u));
+heap_800CA3B4_200576	2996	4:f	playgame_state	unk_bb4	f32	low	unclear: pp_st_f32(s0 + 0xBB4, f24);
+heap_800CA3B4_200576	3000	4:f	playgame_state	unk_bb8	f32	low	unclear: pp_st_f32(s0 + 0xBB8, f20);
+heap_800CA3B4_200576	3056	4:f	playgame_state	unk_bf0	f32	low	unclear: pp_st_f32(s0 + 0xBF0, pp_ld_f32(0x803B9328u));
+heap_800CA3B4_200576	3060	4:f	playgame_state	unk_bf4	f32	low	unclear: pp_st_f32(s0 + 0xBF4, f24);
+heap_800CA3B4_200576	3064	4:f	playgame_state	unk_bf8	f32	low	unclear: pp_st_f32(s0 + 0xBF8, f20);
+heap_800CA3B4_200576	2148615852	4:u	playgame_state	unk_801146ac	u32	low	absolute global address, not a field: STY(pp_ld_u32(0x801146ACu + off));
+heap_800CA3B4_200576	2148722300	1:s	playgame_state	unk_8012e67c	s8	low	absolute global address, not a field: u8 c = pp_ld_u8(0x80138664u + (u32)(s32)pp_ld_s8(0x8012E67Cu + (u32)p));
+heap_800CA3B4_200576	2151362576	1:s	playgame_state	unk_803b3010	s8	low	absolute global address, not a field: pp_st_u8(row + (u32)v, (u8)pp_ld_s8(0x803B3010u + j));
+heap_800CA3B4_200576	2151368376	4:u	playgame_state	unk_803b46b8	u32	low	absolute global address, not a field: pp_st_u32(fp + 0x44 + o, pp_ld_u32(0x803B46B8u + o));
+heap_800CA3B4_200576	2151368380	4:u	playgame_state	unk_803b46bc	u32	low	absolute global address, not a field: pp_st_u32(fp + 0x48 + o, pp_ld_u32(0x803B46BCu + o));
+heap_800CA3B4_200576	2151368384	4:u	playgame_state	unk_803b46c0	u32	low	absolute global address, not a field: pp_st_u32(fp + 0x4C + o, pp_ld_u32(0x803B46C0u + o));
+heap_800CA3B4_200576	2151376180	1:s	playgame_state	unk_803b6534	s8	low	absolute global address, not a field: } while (pp_ld_s8(0x803B6534u + (u32)v0) == 0);
+heap_800CA3B4_200576	2151390096	4:u	playgame_state	unk_803b9b90	u32	low	absolute global address, not a field: if (pp_ld_u32(0x803B9B90u + v1) == 0) return;
+heap_800CA3B4_200576	2151391184	1:s	playgame_state	unk_803b9fd0	s8	low	absolute global address, not a field: u32 a2 = 0x803B28C8u + 16u * (u32)pp_ld_s8(0x80110E85u + o + (u32)pp_ld_s8(0x803B9FD0u + (
+heap_800CA3B4_200576	2151391272	1:s	playgame_state	unk_803ba028	s8	low	absolute global address, not a field: if (pp_ld_s8(0x803BA028u + s6) != 1) {
+heap_800CA3B4_200576	2151391272	1:u	playgame_state	unk_803ba028	u8	low	absolute global address, not a field: pp_st_u8(0x803BA028u + (u32)p, 0);
+heap_800CA3B4_200576	2151391304	1:u	playgame_state	unk_803ba048	u8	low	absolute global address, not a field: pp_st_u8(0x803BA048u + (u32)p, 1);
+heap_800CA3B4_200576	2151391312	4:s	playgame_state	unk_803ba050	s32	low	absolute global address, not a field: f32 f2 = (f32)(pp_ld_s32(0x803BA050u + v1) - 1);
+heap_800CA3B4_200576	2151393384	4:u	playgame_state	unk_803ba868	u32	low	absolute global address, not a field: if (pp_ld_u32(0x803BA868u + pw) == 0) return;
+heap_800CA3B4_200576	2151394312	4:u	playgame_state	unk_803bac08	u32	low	absolute global address, not a field: ui_box_move(pp_ld_u32(0x803BAC08u + off), -0x14, 0, -0xA, 0xA);
+heap_800CA3B4_200576	2151394680	1:s	playgame_state	unk_803bad78	s8	low	absolute global address, not a field: f32 f2 = (f32)(pp_ld_s8(0x803BAD78u + (u32)p) - 1);
+heap_800CA3B4_200576	2151394688	4:s	playgame_state	unk_803bad80	s32	low	absolute global address, not a field: if (v0 == 0) sel = k == pp_ld_s32(0x803BAD80u + pw);
+heap_800CA3B4_200576	2151394744	1:s	playgame_state	unk_803badb8	s8	low	absolute global address, not a field: if (row == pp_ld_s32(kp)) STY(pp_ld_s8(0x803BADB8u + (u32)p) != 0 ? 1 : 0x16);
+heap_800CA3B4_200576	2151394744	1:u	playgame_state	unk_803badb8	u8	low	absolute global address, not a field: pp_st_u8(0x803BADB8u + (u32)p, 0);
+heap_800CA3B4_200576	2151394748	1:u	playgame_state	unk_803badbc	u8	low	absolute global address, not a field: if (st != 3 && st != 4) pp_st_u8(0x803BADBCu + (u32)p, pp_ld_u8(rec + 1));
+heap_800CA3B4_200576	2151394748	1:s	playgame_state	unk_803badbc	s8	low	absolute global address, not a field: s32 q = pp_ld_s8(0x803BADBCu + (u32)i);
+ghost+*	0	4:u	ghost	next	u32	medium	pp_st_u32(animation + 0 /*Animation24.next*/, LD(freelist))
+ghost+*	0	4:s	ghost	root_handle	s32	medium	slot + 0 /*Slot64.root*/ and handles + 0 /*.root*/ value
+ghost+*	0	1:s	ghost	option_value	s8	medium	if (value == pp_ld_s8(field)) in profile_option_set
+ghost+*	0	1:u	ghost	checksum_byte	u8	medium	value = pp_ld_u8(cursor) in pak_block_checksum
+ghost+*	0	4:f	ghost	unk_0	f32	low	unclear: ({ u32 _t9 = 0x8012E700u + (u32)pp_ld_s32(puff + 52 /*Puff.id*/ + 0 /*Id.handle*/) * 68u +
+ghost+*	0	2:u	ghost	model_id	u16	medium	pp_st_u16(p, v) in pp_scene_node_model_id_set
+ghost+*	2	2:s	ghost	part_color_a	s16	medium	a = pp_ld_s16(r + 2 /*PlayerRec.a*/) in car_parts_color_set
+ghost+*	4	2:s	ghost	anim_state	s16	medium	pp_st_s16(node + 4 /*CamNode.s04*/, 0); Animation24.state
+ghost+*	4	4:u	ghost	node_lights	u32	low	pp_ld_u32(node + 4 /*Node.lights*/) & 7 in scene_walk
+ghost+*	4	4:s	ghost	tab_count	s32	medium	i < pp_ld_s32(pals + 4 /*Tab.count*/) in res_slot_fixup
+ghost+*	6	2:s	ghost	node_handle	s16	medium	pp_st_s16(node + 6 /*Node.field6*/, -1); Node.handle >= 0 check
+ghost+*	8	2:s	ghost	state	s16	medium	pp_st_s16(node + 8 /*Node.state*/, car)
+ghost+*	8	4:u	ghost	obj	u32	medium	pp_ld_u32(node + 8 /*Node.obj*/) + 36 in scene_walk
+ghost+*	8	1:s	ghost	session_mode	s8	medium	pp_ld_s8(session + 8 /*Session76.mode*/) == 3
+ghost+*	9	1:s	ghost	session_length	s8	medium	pp_st_s8(session + 9 /*Session76.length*/, +1)
+ghost+*	12	4:u	ghost	anim_node	u32	low	pp_st_u32(animation + 12 /*Animation24.node*/, node)
+ghost+*	12	4:f	ghost	scale	f32	medium	pp_ld_f32(node + 12 /*Node.scale*/) != 1.0f
+ghost+*	16	4:f	ghost	time	f32	medium	pp_st_f32(animation + 16 /*Animation24.time*/, 0.0f)
+ghost+*	16	4:s	ghost	body_handle	s32	medium	pp_resource_set_object(slot + 16 /*Slot64.body*/, ...)
+ghost+*	16	2:u	ghost	frames	u16	medium	pp_st_u16(stats + 16 /*.frames*/, ...)
+ghost+*	16	4:u	ghost	scene_handle	u32	medium	scene_node_hide(pp_ld_u32(v1 + 0x10), 1, MODEL_I(0xC0))
+ghost+*	18	2:s	ghost	part_color_b	s16	medium	b = pp_ld_s16(r + 18 /*PlayerRec.b*/)
+ghost+*	18	2:u	ghost	extra	u16	medium	pp_st_u16(stats + 18 /*.extra*/, ...)
+ghost+*	20	4:u	ghost	callback	u32	medium	pp_st_u32(node + 20 /*Node.callback*/, 0x80090FEC)
+ghost+*	20	2:u	ghost	model	u16	medium	pp_ld_u16(node + 20 /*Node.model*/) >> 10
+ghost+*	20	4:s	ghost	unk_14	s32	low	unclear: pp_st_s32(node + 20 /*CamNode.w14*/, pp_ld_s32(tbl + 12 /*CamTbl.w0C*/));
+ghost+*	22	2:s	ghost	child	s16	medium	pp_st_s16(n + 22 /*Node.child*/, -1)
+ghost+*	24	2:s	ghost	sibling	s16	medium	pp_ld_s16(n + 24 /*Node.sibling*/) in scene_node_free
+ghost+*	26	2:s	ghost	mode	s16	medium	pp_ld_s16(node + 26 /*Node.mode*/) >= 0
+ghost+*	30	2:s	ghost	part_color_c	s16	medium	c = pp_ld_s16(r + 30 /*PlayerRec.c*/)
+ghost+*	34	2:s	ghost	part_color_d	s16	medium	d = pp_ld_s16(r + 34 /*PlayerRec.d*/)
+ghost+*	38	2:s	ghost	part_color_e	s16	medium	e = pp_ld_s16(r + 38 /*PlayerRec.e*/)
+ghost+*	40	4:f	ghost	pos_x	f32	medium	pp_st_f32(ent + 0x28, x) in crash_effect_spawn
+ghost+*	42	2:s	ghost	part_color_f	s16	medium	f = pp_ld_s16(r + 42 /*PlayerRec.f*/)
+ghost+*	44	4:f	ghost	pos_y	f32	medium	pp_st_f32(ent + 0x2C, y) in crash_effect_spawn
+ghost+*	48	4:u	ghost	rect	u32	medium	pp_ld_u32(node + 48 /*Node.rect*/) in scene_walk
+ghost+*	48	4:f	ghost	pos_z	f32	medium	pp_st_f32(ent + 0x30, z) in crash_effect_spawn
+ghost+*	52	4:u	ghost	clip	u32	medium	pp_st_u32(node + 52 /*Node.clip*/, _fp + 4)
+ghost+*	52	4:s	ghost	id_handle	s32	medium	pp_ld_s32(puff + 52 /*Puff.id*/ + 0 /*Id.handle*/)
+ghost+*	54	2:s	ghost	part_index	s16	medium	scene_node_tex_set(ent + 0x36); Id.part.index
+ghost+*	56	4:u	ghost	pal	u32	medium	pp_ld_u32(node + 56 /*Node.pal*/) in scene_walk
+ghost+*	60	4:f	ghost	life	f32	medium	pp_ld_f32(puff + 60 /*Puff.life*/) in car_effect_entities_update
+ghost+*	60	2:u	ghost	unk_3c	u16	low	unclear: n2 = n2 + unl_bitcount(pp_ld_u16(cup + 60 /*.unk3C*/) & 255, 16);
+ghost+*	60	4:u	ghost	texture0	u32	medium	pp_st_u32(model + 60 /*.texture0*/, ...) in car_model_build
+ghost+*	64	4:f	ghost	timer	f32	medium	pp_st_f32(puff + 64 /*Puff.timer*/, ...) in car_effect_entities_update
+ghost+*	64	4:u	ghost	texture1	u32	medium	pp_st_u32(model + 64 /*.texture1*/, ...) in car_model_build
+ghost+*	68	4:f	ghost	unk_44	f32	low	unclear: pp_st_f32(ent + 0x44, pp_ld_f32(rec + 0x14));
+ghost+*	68	2:u	ghost	sample_count	u16	medium	pp_st_u16(stats + 68 /*RaceStats.sample_count*/) in race_stats_commit
+ghost+*	70	2:u	ghost	finished_count	u16	medium	pp_st_u16(stats + 70 /*RaceStats.finished_count*/)
+ghost+*	72	4:f	ghost	unk_48	f32	low	unclear: pp_st_f32(ent + 0x48, pp_ld_f32(rec + 0x18));
+ghost+*	76	4:f	ghost	unk_4c	f32	low	unclear: pp_st_f32(ent + 0x4C, pp_ld_f32(rec + 0x1C));
+ghost+*	78	2:u	ghost	event_count	u16	medium	pp_st_u16(stats + 78 /*RaceStats.event_count*/)
+ghost+*	80	4:u	ghost	flags	u32	medium	pp_st_u32(ent + 0x50, ... | 1u); Puff.flags
+ghost+*	84	2:s	ghost	car	s16	medium	pp_st_s16(ent + 0x54, slot); Puff.car
+ghost+*	86	2:s	ghost	frame	s16	medium	pp_st_s16(ent + 0x56, -1); Puff.frame
+ghost+*	92	2:u	ghost	unk_5c	u16	low	unclear: n0 = n0 + unl_bitcount(pp_ld_u16(track + 92 /*.unk5C*/) & 255, 16);
+unk_80073D50	0	4:u	unk_80073D50	word0	u32	medium	Gfx.w0 command word in gfx_frame_begin
+unk_80073D50	4	4:u	unk_80073D50	word1	u32	medium	Gfx.w1 command word in gfx_frame_begin
+Car+*	0	4:s	cars	wheel_code	s32	low	STW(code, LDUH(best) & 15) in pa_wheel_force
+Car+*	4	1:u	cars	node_flags	u8	medium	pp_ld_u8(node + 4 /*Node.flags*/) & 16, & 8, = 2
+Car+*	8	4:s	cars	key	s32	medium	pp_st_s32(node + 8 /*Node.key*/, res_record_find_by_name(...))
+Car+*	12	4:s	cars	node_handle	s32	medium	pp_st_s32(node + 12 /*Node.handle*/, scene_node_create(...))
+Car+*	12	4:f	cars	cstiff	f32	medium	tdes + 12 /*Tire.Cstiff*/ in pp_tire_constants
+Car+*	14	2:s	cars	slot	s16	medium	pp_scene_node_model_id_set(pp_ld_s16(cam + 14 /*Camera.slot*/))
+Car+*	16	2:s	cars	metadata_index	s16	medium	pp_st_s16(node + 16 /*Node.metadata*/, (s16)i)
+Car+*	16	4:f	cars	cfmax	f32	medium	tire + 16 /*.Cfmax*/ in pp_tire_friction_circle
+Car+*	20	4:f	cars	invmi	f32	medium	tire + 20 /*.invmi*/ in pp_tire_friction_circle
+Car+*	24	4:f	cars	zforce	f32	medium	tdes + 24 /*Tire.Zforce*/ in pp_tire_constants
+Car+*	28	4:f	cars	afmax	f32	medium	tire + 28 /*.Afmax*/ in pp_tire_friction_circle
+Car+*	32	4:f	cars	k1	f32	medium	tire + 32 /*.k1*/ in pp_tire_friction_circle
+Car+*	36	4:f	cars	k2	f32	medium	tire + 36 /*.k2*/ in pp_tire_friction_circle
+Car+*	40	4:f	cars	k3	f32	medium	tire + 40 /*.k3*/ in pp_tire_friction_circle
+Car+*	44	4:f	cars	l2	f32	medium	tdes + 44 /*Tire.l2*/ in pp_tire_constants
+Car+*	48	4:f	cars	l3	f32	medium	tdes + 48 /*Tire.l3*/ in pp_tire_constants
+Car+*	52	4:f	cars	m1	f32	medium	tdes + 52 /*Tire.m1*/ in pp_tire_constants
+Car+*	56	4:f	cars	m2	f32	medium	tdes + 56 /*Tire.m2*/ in pp_tire_constants
+Car+*	60	4:f	cars	m3	f32	medium	tdes + 60 /*Tire.m3*/ in pp_tire_constants
+Car+*	64	4:f	cars	m4	f32	medium	tdes + 64 /*Tire.m4*/ in pp_tire_constants
+Car+*	68	4:f	cars	patchy	f32	medium	tire + 68 /*.patchy*/ in pp_tire_friction_circle
+Car+*	72	4:f	cars	angvel	f32	medium	tire + 72 /*.angvel*/ in pp_tire_friction_circle
+Car+*	76	4:f	cars	sliptorque	f32	medium	tire + 76 /*.sliptorque*/ in pp_tire_friction_circle
+Car+*	80	2:s	cars	shape	s16	medium	pp_st_s16(node + 80 /*Node.f80*/, shape)
+Car+*	80	4:f	cars	sideforce	f32	medium	tire + 80 /*.sideforce*/ in pp_tire_force_calc
+Car+*	84	4:f	cars	traction	f32	medium	tire + 84 /*.traction*/ in pp_tire_force_calc
+Car+*	88	1:s	cars	slipflag	s8	medium	pp_st_s8(tire + 88 /*.slipflag*/, 40)
+Car+*	88	2:s	cars	texture	s16	medium	pp_st_s16(node + 88 /*Node.texture*/, shape)
+Car+*	90	2:s	cars	unk_5a	s16	low	unclear: pp_st_s16(node + 90 /*Node.f90*/, 0);
+Car+*	92	1:s	cars	unk_5c	s8	low	unclear: pp_st_s8(node + 92 /*Node.f92*/, -1);
+Car+*	96	4:s	cars	voice_handle	s32	medium	voice_release(pp_ld_s32(cam + 96 /*Camera.handle*/))
+Car+*	96	4:u	cars	voice_handle	u32	medium	s32 h = pp_ld_u32(obj + 0x60) in anim_object_sound_update
+Car+*	100	1:s	cars	cam_state	s8	medium	pp_st_s8(cam + 100 /*Camera.state*/, 2)
+Car+*	100	1:u	cars	cam_state	u8	medium	pp_st_u8(obj + 0x64, 1) in anim_object_sound_update
+Car+*	101	1:s	cars	index	s8	medium	pp_ld_s8(node + 101 /*Node.index*/)
+Car+*	104	4:f	cars	unk_68	f32	low	unclear: pp_st_f32(node + 104 /*Node.f104*/, 0.0f);
+Car+*	108	4:u	cars	ctl	u32	low	pp_ld_u32(cam + 108 /*Camera.ctl*/) in anim_object_start
+Car+*	628	4:f	cars	face_a_x	f32	medium	STF(org + 0, LDF(c + 628) - LDF(c + 676))
+Car+*	632	4:f	cars	face_a_y	f32	medium	STF(org + 4, LDF(c + 632) - LDF(c + 680))
+Car+*	636	4:f	cars	face_a_z	f32	medium	STF(org + 8, LDF(c + 636) - LDF(c + 684))
+Car+*	676	4:f	cars	face_b_x	f32	medium	LDF(c + 676) in phys_face_contact
+Car+*	680	4:f	cars	face_b_y	f32	medium	LDF(c + 680) in phys_face_contact
+Car+*	684	4:f	cars	face_b_z	f32	medium	LDF(c + 684) in phys_face_contact
+Car+*	928	4:u	cars	coll_quad_ptr	u32	low	coll_quad_find(LDUW(c4 + 0x3A0), ...) in pp_wheel_force
+Car+*	972	4:f	cars	clutch	f32	medium	m + 972 /*MODELDAT.clutch*/ in sym
+Car+*	976	4:f	cars	throttle	f32	medium	m + 976 /*MODELDAT.throttle*/ in sym
+Car+*	1032	4:f	cars	engangvel	f32	medium	pp_ld_f32(m + 1032 /*MODELDAT.engangvel*/) * 9.549305f
+Car+*	1040	4:f	cars	dwtorque	f32	medium	m + 1040 /*Model2056.dwtorque*/ in drivetrain
+Car+*	1048	4:f	cars	efdwinvmi	f32	medium	m + 1048 /*Model2056.efdwinvmi*/ in drivetrain
+Car+*	1052	4:f	cars	dwangvel	f32	medium	m + 1052 /*Model2056.dwangvel*/ in drivetrain
+Car+*	1328	4:f	cars	rear2_angvel	f32	medium	ModelSnapshot.rear2_angvel in car_reckon_snapshot
+Car+*	1420	4:f	cars	rear3_angvel	f32	medium	ModelSnapshot.rear3_angvel in car_reckon_snapshot
+Car+*	1440	2:u	cars	polylist_len	u16	low	trk_polylist_decode(src + 1, n, list, LDUH(c2 + 0x5A0))
+Car+*	1448	1:s	cars	magicdif	s8	medium	pp_ld_s8(m + 1448 /*Model2056.magicdif*/) in drivetrain
+Car+*	1464	4:f	cars	unk_5b8	f32	low	unclear: f32 g = LDF(car + 0x5B8), k = LDF(car + 0x3F0);
+Car+*	1472	4:f	cars	mass	f32	medium	pp_ld_f32(m + 1472 /*Car.mass*/) in surface_push_apply
+Car+*	1476	4:f	cars	mass_b	f32	low	pp_ld_f32(m + 1476 /*.mass*/) in car_object_collide
+Car+*	1564	2:s	cars	unk_61c	s16	low	unclear: STH(c2 + 0x61C, (s16)((LDUH(best) & 0xF0) >> 4));
+Car+*	1572	2:s	cars	unk_624	s16	low	unclear: STH(c2 + 0x624, (s16)((LDUH(best) & 0xF00) >> 8));
+Car+*	1580	2:u	cars	unk_62c	u16	low	unclear: pp_st_u16(c2 + 0x62C, LDUH(best + 2));
+Car+*	1596	4:f	cars	unk_63c	f32	low	unclear: if (pp_ld_s8(0x8017A634u) == 1
+Car+*	1608	4:s	cars	unk_648	s32	low	unclear: STW(car + 0x648, 0);
