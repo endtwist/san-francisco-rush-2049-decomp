@@ -16,113 +16,77 @@
  * ROM: 0x800E3430 (756 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include <assert.h>
 
-void pp_controls(u32 m);
+void controls(Car *car);
 
-
-void pp_controls(u32 m)
+void controls(Car *car)
 {
-    {
+    const CarData *data;
+    f32 *torque[4]    = { &car->torque_0, &car->torque_1, &car->torque_2, &car->torque_3 };
+    f32 *brakegain[4] = { &car->brakegain_0, &car->brakegain_1, &car->brakegain_2, &car->brakegain_3 };
+    f32 *angvel[4]    = { &car->tire0_angvel, &car->tire1_angvel, &car->tire2_angvel, &car->tire3_angvel };
+    s32 i;
+
+    assert(car->slot_7C6 >= 0 && car->slot_7C6 < 6);   /* game_car has 6 entries (audit rule R6) */
+    data = &game_car[car->slot_7C6];
+    car->dt_634_ = car->fastin_modeltime;
+    car->idt_638_ = 1.0f / car->dt_634_;
+    car->steerangle = car->steergain * car->steer;
+    car->clutch = car->mainin_clutch;
+    if (data->place_locked_EF == 1)
+        car->throttle = 0.0f;
+    else
+        car->throttle = car->gas;
+    if (race_over_b || data->place_locked_EF) {
+        car->brake_3D4 = 0.7f;
+        car->throttle = 0.0f;
+        car->clutch = 1.0f;
+    } else if (race_over.unk_0_0) {
+        car->brake_3D4 = 0.33f;
+        car->throttle = 0.0f;
+        car->clutch = 1.0f;
+    } else {
+        car->brake_3D4 = car->brake_728;
+    }
+    if (car->brake_3D4 > 0.99f)
+        car->brake_3D4 = 1.0f;
+    if (!car->autotrans) {
+        car->gear_3F4 = car->gear_730;
+        car->commandgear = car->gear_3F4;
+    } else {
+        car->commandgear = car->gear_730;
+    }
+    if (car->fastin_lasttime < 0) {
+        car->commandgear = 0;
+        car->gear_3F4 = 0;
+        car->clutch = 1.0f;
+        car->brake_3D4 = 1.0f;
+    }
+    for (i = 0; i < 4; i++) {
+        f32 w = *angvel[i];
         f32 rolloff;
-        s32 i;
-        u32 td;
-        u32 gc = 0x80152818u + (u32)pp_ld_s16(m + 1990 /*MODELDAT.net_node*/) * 952u;
-        pp_st_f32(m + 1588 /*MODELDAT.dt*/, pp_ld_f32(m + 1816 /*MODELDAT.in_modeltime*/));
-        pp_st_f32(m + 1592 /*MODELDAT.idt*/, (f32)1 / pp_ld_f32(m + 1588 /*MODELDAT.dt*/));
-        pp_st_f32(m + 944 /*MODELDAT.steerangle*/, pp_ld_f32(m + 964 /*MODELDAT.steergain*/) * pp_ld_f32(m + 1824 /*MODELDAT.in_wheel*/));
-        pp_st_f32(m + 972 /*MODELDAT.clutch*/, pp_ld_f32(m + 1828 /*MODELDAT.in_clutch*/));
-        if (pp_ld_s8(gc + 239 /*CAR_DATA.place_locked*/) == 1)
-            {
-                pp_st_f32(m + 976 /*MODELDAT.throttle*/, 0.0f);
-            }
-        else
-            {
-                pp_st_f32(m + 976 /*MODELDAT.throttle*/, pp_ld_f32(m + 1836 /*MODELDAT.in_throttle*/));
-            }
-        if (LD(race_over_b) || pp_ld_s8(gc + 239 /*CAR_DATA.place_locked*/))
-            {
-                pp_st_f32(m + 980 /*MODELDAT.brake*/, 0.7f);
-                pp_st_f32(m + 976 /*MODELDAT.throttle*/, 0.0f);
-                pp_st_f32(m + 972 /*MODELDAT.clutch*/, 1.0f);
-            }
-        else
-            if (LD(race_over))
-                {
-                    pp_st_f32(m + 980 /*MODELDAT.brake*/, 0.33f);
-                    pp_st_f32(m + 976 /*MODELDAT.throttle*/, 0.0f);
-                    pp_st_f32(m + 972 /*MODELDAT.clutch*/, 1.0f);
-                }
+        if (w > 0.0f) {
+            if (w < 10.0f)
+                rolloff = w < 2.0f ? 0.0f : w * 0.05f;
             else
-                {
-                    pp_st_f32(m + 980 /*MODELDAT.brake*/, pp_ld_f32(m + 1832 /*MODELDAT.in_brake*/));
-                }
-        if (pp_ld_f32(m + 980 /*MODELDAT.brake*/) > 0.99f)
-            {
-                pp_st_f32(m + 980 /*MODELDAT.brake*/, 1.0f);
-            }
-        if (!pp_ld_s8(m + 10 /*MODELDAT.autotrans*/))
-            {
-                pp_st_s16(m + 1014 /*MODELDAT.commandgear*/, pp_st_s16(m + 1012 /*MODELDAT.gear*/, pp_ld_s8(m + 1840 /*MODELDAT.in_gear*/)));
-            }
-        else
-            {
-                pp_st_s16(m + 1014 /*MODELDAT.commandgear*/, pp_ld_s8(m + 1840 /*MODELDAT.in_gear*/));
-            }
-        if (pp_ld_s32(m + 1808 /*MODELDAT.flags*/) < 0)
-            {
-                pp_st_s16(m + 1014 /*MODELDAT.commandgear*/, 0);
-                pp_st_s16(m + 1012 /*MODELDAT.gear*/, 0);
-                pp_st_f32(m + 972 /*MODELDAT.clutch*/, 1.0f);
-                pp_st_f32(m + 980 /*MODELDAT.brake*/, 1.0f);
-            }
-        for (i = 0, td = m + 1072 /*MODELDAT.tires*/ + 0 * 92u; i < 4; ++i, ({ u32 _o = td; td += 92u; td; }))
-            {
-                if (pp_ld_f32(td + 72 /*tiredes.angvel*/) > 0.0f)
-                    {
-                        if (pp_ld_f32(td + 72 /*tiredes.angvel*/) < 1.0e1f)
-                            {
-                                if (pp_ld_f32(td + 72 /*tiredes.angvel*/) < 2.0f)
-                                    {
-                                        rolloff = 0.0f;
-                                    }
-                                else
-                                    {
-                                        rolloff = pp_ld_f32(td + 72 /*tiredes.angvel*/) * 0.05f;
-                                    }
-                            }
-                        else
-                            {
-                                rolloff = 1.0f;
-                            }
-                    }
-                else
-                    {
-                        if (pp_ld_f32(td + 72 /*tiredes.angvel*/) > -1.0e1f)
-                            {
-                                if (pp_ld_f32(td + 72 /*tiredes.angvel*/) > -2.0f)
-                                    {
-                                        rolloff = 0.0f;
-                                    }
-                                else
-                                    {
-                                        rolloff = pp_ld_f32(td + 72 /*tiredes.angvel*/) * 0.05f;
-                                    }
-                            }
-                        else
-                            {
-                                rolloff = -1.0f;
-                            }
-                    }
-                pp_st_f32(m + 948 /*MODELDAT.torque*/ + (u32)i * 4u, (-pp_ld_f32(m + 988 /*MODELDAT.brakegain*/ + (u32)i * 4u) * pp_ld_f32(m + 980 /*MODELDAT.brake*/)) * rolloff);
-            }
+                rolloff = 1.0f;
+        } else {
+            if (w > -10.0f)
+                rolloff = w > -2.0f ? 0.0f : w * 0.05f;
+            else
+                rolloff = -1.0f;
+        }
+        *torque[i] = (-*brakegain[i] * car->brake_3D4) * rolloff;
     }
 }
 
 PPRet pp_thunk_controls(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_controls(a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    controls((Car *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_controls = { "controls", 0x800E3430u, "i", 'v', 32, pp_thunk_controls, 'g' };
