@@ -6,42 +6,32 @@
  * ROM: 0x800F84B0 (204 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
 
-s32 pp_results_menu_row_enabled(s32 arg0);
+s32 pp_results_menu_row_enabled(s32 row);
 
-s32 pp_results_menu_row_enabled(s32 arg0)
+s32 pp_results_menu_row_enabled(s32 row)
 {
-    {
-        s32 result = 1;
-        if (LD(g_game_mode) == 3)
-            {
-                if (arg0 == 1 || arg0 == 2 || arg0 == 3 || arg0 == 4)
-                    {
-                        result = 0;
-                    }
-                if (arg0 == 5 && pp_ld_s8(0x80152907u + (u32)(pp_ld_u8(0x801543D4u) * 952) * 1u) == 0)
-                    {
-                        result = 0;
-                    }
-            }
-        else
-            if (LD(g_game_mode) == 1)
-                {
-                    if (arg0 == 0 || arg0 == 1 || arg0 == 2 || arg0 == 5)
-                        {
-                            result = 0;
-                        }
-                }
-            else
-                {
-                    if (arg0 == 5 || arg0 == 2)
-                        {
-                            result = 0;
-                        }
-                }
-        return result;
+    s32 result = 1;
+
+    if (game_mode == 3) {
+        if (row >= 1 && row <= 4) {
+            result = 0;
+        }
+        /* the player's car record: the index is the byte at 0x801543D4, and cars are 6 (audit rule R6) */
+        if (row == 5 && (unk_801543D4 >= 6 || game_car[unk_801543D4].place_locked_EF == 0)) {
+            result = 0;
+        }
+    } else if (game_mode == 1) {
+        if (row == 0 || row == 1 || row == 2 || row == 5) {
+            result = 0;
+        }
+    } else {
+        if (row == 5 || row == 2) {
+            result = 0;
+        }
     }
+    return result;
 }
 
 PPRet pp_thunk_results_menu_row_enabled(const PPArg *a)

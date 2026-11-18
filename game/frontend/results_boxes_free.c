@@ -7,47 +7,44 @@
  * ROM: 0x800F1114 (252 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat_idx.h"
 #include "rom_calls.h"
 
 void pp_results_boxes_free(void);
 
 void pp_results_boxes_free(void)
 {
-    {
-        s32 i;
-        if (LD(g_results.sound_handles) != 0)
-            {
-                ui_box_release(LD(g_results.sound_handles));
-                ST(g_results.sound_handles, 0);
-            }
-        for (i = 0; i < LD(g_num_humans); i++)
-            {
-                if (pp_ld_u32(0x80149418u + (u32)i * 4u) != 0)
-                    {
-                        ui_box_release(pp_ld_u32(0x80149418u + (u32)i * 4u));
-                        pp_st_u32(0x80149418u + (u32)i * 4u, 0);
-                    }
-            }
-        for (i = 0; i < 2; i++)
-            {
-                if (pp_ld_u32(0x80149778u + (u32)i * 4u) != 0)
-                    {
-                        ui_box_release(pp_ld_u32(0x80149778u + (u32)i * 4u));
-                        pp_st_u32(0x80149778u + (u32)i * 4u, 0);
-                    }
-            }
-        for (i = 0; i < 3; i++)
-            {
-                if (pp_ld_u32(0x80149798u + (u32)i * 4u) != 0)
-                    {
-                        ui_box_release(pp_ld_u32(0x80149798u + (u32)i * 4u));
-                        pp_st_u32(0x80149798u + (u32)i * 4u, 0);
-                    }
-            }
-        ST(g_results.started, 0);
-        ST(g_gstate_next, 8388608);
+    s32 i;
+
+    if (results_80146208.sound_handles != 0) {
+        ui_box_release(results_80146208.sound_handles);
+        results_80146208.sound_handles = 0;
     }
+    /* one box per human player; the table has room for 4 */
+    for (i = 0; i < num_humans; i++) {
+        u32 *box = &results_boxes[nat_idx(i, 4)].handle;
+        if (*box != 0) {
+            ui_box_release(*box);
+            *box = 0;
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        u32 *box = &results_title_boxes[nat_idx(i, 2)].handle;
+        if (*box != 0) {
+            ui_box_release(*box);
+            *box = 0;
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        u32 *box = &results_menu_boxes[nat_idx(i, 3)].handle;
+        if (*box != 0) {
+            ui_box_release(*box);
+            *box = 0;
+        }
+    }
+    results.started = 0;
+    gstate_next = 8388608;
 }
 
 PPRet pp_thunk_results_boxes_free(const PPArg *a)

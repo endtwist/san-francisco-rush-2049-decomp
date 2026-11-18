@@ -7,33 +7,33 @@
  * ROM: 0x8010E8B4 (340 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat_idx.h"
 #include "rom_calls.h"
 
 s32 pp_notice_box_create_once(s32 arg0);
 
 s32 pp_notice_box_create_once(s32 arg0)
 {
-    {
-        s32 sp44;
-        s16 temp_t0;
-        if (pp_ld_s8(0x8011AD38u) == 0)
-            {
-                if (!(pp_ld_s32(0x801174B4u) & 2080636926))
-                    {
-                        rom_osRecvMesg(0x801461D0u, 0, 1);
-                        sp44 = text_font_set(13);
-                        rom_osSendMesg(0x801461D0u, 0, 0);
-                        ST(video_options.controller_flag, (s8)(pp_ld_u8(0x80156CF0u + (u32)(pp_ld_s32(0x8015698Cu) * 16) * 1u) == 0));
-                        video_options_title_box_set();
-                        temp_t0 = (s16)(text_line_height() * 2 + 10);
-                        ui_box_create(LD(video_options.name_box.x) - 8, temp_t0 - 4, LD(video_options.name_box.x) + pp_ld_s32(0x8011AD70u + 4 * 1u) + 8, temp_t0 + pp_ld_s32(0x8011AD70u + 8 * 1u) + 4, 176, 0, 0, 0);
-                    }
-                ui_box_create(20, 136, 300, 204, 176, 0, 0, 0);
-                pp_st_s8(0x8011AD38u, 1);
-            }
-        return 1;
+    s16 line_y;
+
+    (void)arg0;
+    if (unk_8011AD38 == 0) {
+        if (!(gstate & 2080636926)) {
+            rom_osRecvMesg(0x801461D0u, 0, 1);
+            text_font_set(13);
+            rom_osSendMesg(0x801461D0u, 0, 0);
+            /* the controller flag is set when the pad of the player at 0x8015698C is not connected */
+            video_options.controller_flag = (s8)(pads[nat_idx(unk_8015698C, 4)].connected == 0);
+            video_options_title_box_set();
+            line_y = (s16)(text_line_height() * 2 + 10);
+            ui_box_create(video_options.name_box_x - 8, line_y - 4, video_options.name_box_x + (s32)video_options.name_box_width + 8,
+                          line_y + (s32)video_options.name_box_height + 4, 176, 0, 0, 0);
+        }
+        ui_box_create(20, 136, 300, 204, 176, 0, 0, 0);
+        unk_8011AD38 = 1;
     }
+    return 1;
 }
 
 PPRet pp_thunk_notice_box_create_once(const PPArg *a)

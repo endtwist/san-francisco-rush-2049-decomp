@@ -7,133 +7,80 @@
  * ROM: 0x800F7F3C (1396 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat_idx.h"
 
 void pp_results_sort(void);
 
+/* the sort key of a player: a function of the car slot the player drives */
+typedef s32 (*SortKey)(s16 slot);
+
+static s32 key_stunt_score(s16 slot) { return stunt_scores[nat_idx(slot, 4)].key; }
+static s32 key_pl_3a3(s16 slot) { return game_car[nat_idx(slot, 6)].pl_3a3; }
+static s32 key_team_kills(s16 slot) { return team_kills[nat_idx(team_table[nat_idx(slot, 20)], 4)].kills; }
+static s32 key_place(s16 slot) { return game_car[nat_idx(slot, 6)].place_EE; }
+
+/* the car slot of the player in position pos of the order table */
+static s16 slot_at(s32 pos)
+{
+    return cars[nat_idx(slots_80143F54_s1[nat_idx(pos, 4)].player, 6)].slot_7C6;
+}
+
+/* bubble sort of the human players: a pair is swapped when the key says so (descending: the later one is larger) */
+static void sort_humans(SortKey key, s32 descending)
+{
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < num_humans - 1; i++) {
+        for (j = 0; j < num_humans - 1; j++) {
+            s8 a = slots_80143F54_s1[nat_idx(j, 4)].player;
+            s8 b = slots_80143F54_s1[nat_idx(j + 1, 4)].player;
+            s16 ia = cars[nat_idx(a, 6)].slot_7C6;
+            s16 ib = cars[nat_idx(b, 6)].slot_7C6;
+            s32 swap = descending ? key(ia) < key(ib) : key(ib) < key(ia);
+
+            if (swap) {
+                slots_80143F54_s1[nat_idx(j + 1, 4)].player = a;
+                slots_80143F54_s1[nat_idx(j, 4)].player = b;
+            }
+        }
+    }
+}
+
+/* counts the players that tie with the leader and flags them */
+static void mark_ties(SortKey key)
+{
+    s32 i;
+
+    for (i = 1; i < num_humans; i++) {
+        s16 f = slot_at(0);
+        s16 c = slot_at(i);
+
+        if (key(f) == key(c)) {
+            unk_80150B60 = unk_80150B60 + 1;
+            arr_80150B68[nat_idx(i, 8)] = 1;
+        }
+    }
+}
+
 void pp_results_sort(void)
 {
-    {
-        s32 i;
-        s32 j;
-        s8 a;
-        s8 b;
-        for (i = 0; i < LD(g_nplayers); i++)
-            {
-                pp_st_s8(0x80143F54u + (u32)i * 1u, (s8)i);
-            }
-        if (LD(g_game_mode) == 4)
-            {
-                s16 ia;
-                s16 ib;
-                s16 f;
-                s16 c;
-                for (i = 0; i < LD(g_num_humans) - 1; i++)
-                    {
-                        for (j = 0; j < LD(g_num_humans) - 1; j++)
-                            {
-                                a = pp_ld_s8(0x80143F54u + (u32)j * 1u);
-                                b = pp_ld_s8(0x80143F54u + (u32)(j + 1) * 1u);
-                                ia = LD(cars, a, slot);
-                                ib = LD(cars, b, slot);
-                                if (LD(stunt_scores, ia, key) < LD(stunt_scores, ib, key))
-                                    {
-                                        pp_st_s8(0x80143F54u + (u32)(j + 1) * 1u, a);
-                                        pp_st_s8(0x80143F54u + (u32)j * 1u, b);
-                                    }
-                            }
-                    }
-                for (i = 1; i < LD(g_num_humans); i++)
-                    {
-                        f = LD(cars, pp_ld_s8(0x80143F54u + 0 * 1u), slot);
-                        c = LD(cars, pp_ld_s8(0x80143F54u + (u32)i * 1u), slot);
-                        if (LD(stunt_scores, f, key) == LD(stunt_scores, c, key))
-                            {
-                                pp_st_s32(0x80150B60u, pp_ld_s32(0x80150B60u) + 1);
-                                pp_st_s8(0x80150B68u + (u32)i * 1u, 1);
-                            }
-                    }
-            }
-        else
-            if (LD(g_game_mode) == 6)
-                {
-                    s16 ia;
-                    s16 ib;
-                    s16 f;
-                    s16 c;
-                    for (i = 0; i < LD(g_num_humans) - 1; i++)
-                        {
-                            for (j = 0; j < LD(g_num_humans) - 1; j++)
-                                {
-                                    a = pp_ld_s8(0x80143F54u + (u32)j * 1u);
-                                    b = pp_ld_s8(0x80143F54u + (u32)(j + 1) * 1u);
-                                    ia = LD(cars, a, slot);
-                                    ib = LD(cars, b, slot);
-                                    if (LD(game_car, ia, pl_3a3) < LD(game_car, ib, pl_3a3))
-                                        {
-                                            pp_st_s8(0x80143F54u + (u32)(j + 1) * 1u, a);
-                                            pp_st_s8(0x80143F54u + (u32)j * 1u, b);
-                                        }
-                                }
-                        }
-                    for (i = 0; i < LD(g_num_humans) - 1; i++)
-                        {
-                            for (j = 0; j < LD(g_num_humans) - 1; j++)
-                                {
-                                    a = pp_ld_s8(0x80143F54u + (u32)j * 1u);
-                                    b = pp_ld_s8(0x80143F54u + (u32)(j + 1) * 1u);
-                                    ia = LD(cars, a, slot);
-                                    ib = LD(cars, b, slot);
-                                    if (LD(team_kills, pp_ld_s8(0x8012E67Cu + (u32)ia * 1u), kills) < LD(team_kills, pp_ld_s8(0x8012E67Cu + (u32)ib * 1u), kills))
-                                        {
-                                            pp_st_s8(0x80143F54u + (u32)(j + 1) * 1u, a);
-                                            pp_st_s8(0x80143F54u + (u32)j * 1u, b);
-                                        }
-                                }
-                        }
-                    for (i = 1; i < LD(g_num_humans); i++)
-                        {
-                            f = LD(cars, pp_ld_s8(0x80143F54u + 0 * 1u), slot);
-                            c = LD(cars, pp_ld_s8(0x80143F54u + (u32)i * 1u), slot);
-                            if (LD(game_car, f, pl_3a3) == LD(game_car, c, pl_3a3))
-                                {
-                                    pp_st_s32(0x80150B60u, pp_ld_s32(0x80150B60u) + 1);
-                                    pp_st_s8(0x80150B68u + (u32)i * 1u, 1);
-                                }
-                        }
-                }
-            else
-                {
-                    s16 ia;
-                    s16 ib;
-                    s16 f;
-                    s16 c;
-                    for (i = 0; i < LD(g_num_humans) - 1; i++)
-                        {
-                            for (j = 0; j < LD(g_num_humans) - 1; j++)
-                                {
-                                    a = pp_ld_s8(0x80143F54u + (u32)j * 1u);
-                                    b = pp_ld_s8(0x80143F54u + (u32)(j + 1) * 1u);
-                                    ia = LD(cars, a, slot);
-                                    ib = LD(cars, b, slot);
-                                    if (LD(game_car, ib, place) < LD(game_car, ia, place))
-                                        {
-                                            pp_st_s8(0x80143F54u + (u32)(j + 1) * 1u, a);
-                                            pp_st_s8(0x80143F54u + (u32)j * 1u, b);
-                                        }
-                                }
-                        }
-                    for (i = 1; i < LD(g_num_humans); i++)
-                        {
-                            f = LD(cars, pp_ld_s8(0x80143F54u + 0 * 1u), slot);
-                            c = LD(cars, pp_ld_s8(0x80143F54u + (u32)i * 1u), slot);
-                            if (LD(game_car, f, place) == LD(game_car, c, place))
-                                {
-                                    pp_st_s32(0x80150B60u, pp_ld_s32(0x80150B60u) + 1);
-                                    pp_st_s8(0x80150B68u + (u32)i * 1u, 1);
-                                }
-                        }
-                }
+    s32 i;
+
+    for (i = 0; i < nplayers; i++) {
+        slots_80143F54_s1[nat_idx(i, 4)].player = (s8)i;
+    }
+    if (game_mode == 4) {
+        sort_humans(key_stunt_score, 1);
+        mark_ties(key_stunt_score);
+    } else if (game_mode == 6) {
+        sort_humans(key_pl_3a3, 1);
+        sort_humans(key_team_kills, 1);
+        mark_ties(key_pl_3a3);
+    } else {
+        sort_humans(key_place, 0);
+        mark_ties(key_place);
     }
 }
 

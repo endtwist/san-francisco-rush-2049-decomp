@@ -57,3 +57,21 @@ global effect_free_list 0x801392C8 ptr
 # Lane S2-frontend-1: a byte of the attract demo that the access trace shows (game/frontend/attract_demo_race.c: set once the demo race
 # has been set up, cleared when it ends) and no state-map block holds. The name is the unnamed-state convention (address), no meaning is claimed.
 global unk_80114154 0x80114154 s8
+# lane S2-frontend-3 proposals (names for the naming lane; unk_ names are the generator's own for an address with no name)
+global unk_801543D4 0x801543D4 u8
+count arr_8011650C 32
+count results_boxes 4
+count results_title_boxes 2
+count results_menu_boxes 3
+count players 4
+global unk_801439D8 0x801439D8 u8 32
+global unk_80140800 0x80140800 s32
+global unk_8015698C 0x8015698C s32
+# the sound command pool (game/audio/snd_cmd_alloc.c): 128 blocks of 24 bytes; +0 marker, +2 command kind (written by the front end), +3 busy
+struct SndCmdSlot 24
+  id    0 s16
+  kind  2 u8
+  used  3 s8
+global arr_80142DD8 0x80142DD8 SndCmdSlot 128
+global unk_80156998 0x80156998 u32 4
+global unk_80146119 0x80146119 u8

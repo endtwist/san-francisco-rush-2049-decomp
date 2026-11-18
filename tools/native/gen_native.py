@@ -703,11 +703,12 @@ class Model:
 
 
 SPEC = os.path.join(HERE, 'heap_types.spec')
+CNT_OVERRIDE = {}   # `count BLOCK N` lines of the spec: the real element count of an array block whose trace-based count is too small
 
 
 def load_spec(names):
     """structs, global scalars and pointer fields of tools/native/heap_types.spec (what no access table has).
-    Returns (structs, globals [(name, addr, kind)], ptrfields [(record type, offset, target type)],
+    Returns (structs, globals [(name, addr, kind, count)], ptrfields [(record type, offset, target type)],
     spec roots [(form, name, addr, struct or kind, count, stride)])"""
     out = []
     glob = []
@@ -720,7 +721,7 @@ def load_spec(names):
             continue
         f = l.split()
         if f[0] == 'global':
-            glob.append((f[1], int(f[2], 0), f[3]))
+            glob.append((f[1], int(f[2], 0), f[3], int(f[4], 0) if len(f) > 4 else 1))
             continue
         if f[0] == 'ptrfield':
             ptrf.append((f[1], int(f[2], 0), f[3]))
@@ -729,6 +730,9 @@ def load_spec(names):
             # root NAME ADDR STRUCT COUNT [STRIDE]: a global array of a spec struct (stride defaults to the struct's N64 size)
             # array NAME ADDR KIND COUNT [STRIDE]: a global array of scalars (stride defaults to the width)
             sroots.append((f[0], f[1], int(f[2], 0), f[3], int(f[4], 0), int(f[5], 0) if len(f) > 5 else 0))
+            continue
+        if f[0] == 'count':
+            CNT_OVERRIDE[f[1]] = int(f[2], 0)
             continue
         if f[0] == 'struct':
             st = Struct(names.ident(f[1], 'type'))
@@ -994,9 +998,19 @@ def build_model():
                 break
         else:
             raise SystemExit('heap_types.spec: ptrfield %s +%d: no 4-byte member there' % (tname, off))
-    for gname, addr, kind in sglob:
+    spec_by_name = {st.name: st for st in sst}
+    for gname, addr, kind, gcount in sglob:
         r = Root(gname)
-        r.base, r.array, r.count, r.stride = addr, False, 1, 0
+        if kind in spec_by_name or kind + '_t' in spec_by_name:
+            # an array (or single instance) of a record type of the spec: `global NAME ADDR RECORD [COUNT]`
+            st = spec_by_name.get(kind) or spec_by_name[kind + '_t']
+            r.base, r.array, r.count, r.stride = addr, gcount > 1, gcount, st.n64_size
+            r.struct, r.ctype, r.members, r.off0 = st, None, list(st.members), 0
+            r.views = []
+            r.weight, r.named, r.cname_want, r.size = 10 ** 6, True, gname, st.n64_size
+            roots.append(r)
+            continue
+        r.base, r.array, r.count, r.stride = addr, gcount > 1, gcount, (SIZE.get(kind, 4) if gcount > 1 else 0)
         r.struct, r.ctype, r.members, r.off0 = None, kind, None, 0
         r.weight, r.named, r.cname_want, r.size = 10 ** 6, True, gname, SIZE.get(kind, 4)
         roots.append(r)
@@ -1015,6 +1029,10 @@ def build_model():
             r.size = SIZE[what]
         roots.append(r)
 
+    for r in roots:
+        if r.name in CNT_OVERRIDE and CNT_OVERRIDE[r.name] > r.count:
+            r.count = CNT_OVERRIDE[r.name]
+            r.array = r.count > 1 or r.array
     M = Model()
     M.names, M.roots, M.structs, M.report, M.cur = names, roots, structs, report, cur
     M.ptr_t = ptr_t
