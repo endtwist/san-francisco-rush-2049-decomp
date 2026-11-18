@@ -45,7 +45,7 @@ s32 pp_results_order_build(s32 arg0)
     }
     i = 0;
     for (j = 0; j < local_player_count; j++) {
-        arr_80142DB4[nat_idx(num - j - 1, 6)] = (s8)players[nat_idx(j, 4)].raw_0[0];    /* raw_0[0]: the slot byte of the player record */
+        arr_80142DB4[nat_idx(num - j - 1, 6)] = (s8)players[nat_idx(j, 4)].raw_0;    /* raw_0: the slot byte of the player record */
     }
     for (; i < num; i++) {
         idx = by_place[nat_idx(i, 6)];

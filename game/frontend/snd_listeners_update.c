@@ -23,7 +23,7 @@ void pp_snd_listeners_update(void)
     for (i = 0; i < num_humans; i++) {
         assert(i < (s32)(sizeof players / sizeof players[0]) && i < (s32)(sizeof views / sizeof views[0]));
         if (players[i].handle_44 != -1) {
-            u8 model = players[i].raw_0[0];
+            u8 model = players[i].raw_0;
             assert(model < sizeof cars / sizeof cars[0]);
             snd_listener_vectors_set((u32)players[i].handle_44, nat_map_n64(&cars[model].RWR), nat_map_n64(&unk_801141B0),
                                      nat_map_n64(&views[i].rot_0[6]), nat_map_n64(&views[i].rot_0[3]));

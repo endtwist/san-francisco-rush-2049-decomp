@@ -269,6 +269,7 @@ def load_leaves(report):
     skipped_bytes = collections.Counter()
     heap_blocks = []
     addr_passed = []
+    leaf_atoms = []         # (address, width, ctype) of every state-map leaf the model places
     static_rows = []        # (address, size, reason) of every state-map row the model does not place as a leaf
     def keyaddr(key):
         if '+' in key:
@@ -356,6 +357,8 @@ def load_leaves(report):
             lf.array = False
             lf.stride = 0
         leaves.append(lf)
+        leaf_atoms.append((lf.addr, lf.w, lf.ctype))
+    report['leaf_atoms'] = leaf_atoms
     report['skipped'] = skipped
     report['skipped_bytes'] = skipped_bytes
     report['heap_blocks'] = heap_blocks
@@ -669,6 +672,20 @@ def cluster_unions(kept, views):
                     break
             else:
                 layers.append([ent])
+        # accessed bytes of the cluster that no narrower member names (a wide view over bytes nothing else touches): u8 members
+        cov = set()
+        for m in rest:
+            cov.update(range(m.off, m.off + m.w))
+        for o in range(lo, hi):
+            if o not in cov and not any(m.off == o and m.w == 1 for m in same):
+                noff = L - (o - wlo) - 1
+                ent = ('raw_%X' % o, 'u8', noff, 1, o, [])
+                for ly in layers:
+                    if all(e[2] + e[3] <= noff or noff + 1 <= e[2] for e in ly):
+                        ly.append(ent)
+                        break
+                else:
+                    layers.append([ent])
         whole.altst = [sorted(ly, key=lambda e: e[2]) for ly in layers]
         for x in range(wlo, wlo + L):
             occ[x] = whole
@@ -1468,6 +1485,35 @@ def add_placeholders(M):
                         piece = 4 if (q % 4 == 0 and e - q >= 4) else 2 if (q % 2 == 0 and e - q >= 2) else 1
                         atoms.append((q, piece, ['u%d' % (8 * piece)], 1))
                         q += piece
+    # state-map leaves (static access analysis) whose bytes still have no home: the root that held them lost its bytes or was cut
+    have = set((a, w) for a, w, ct, wt in atoms)
+    nleaf = 0
+    for a, w, ct in sorted(M.report.get('leaf_atoms', [])):
+        pa = a & 0x1FFFFFFF
+        if pa + w <= n and not any(owner[pa:pa + w]) and (pa, w) not in have:
+            atoms.append((pa, w, [ct], 1))
+            have.add((pa, w))
+            nleaf += 1
+    M.report['leaf_atoms_unowned'] = nleaf
+    # literal addresses of the static scan (tools/native/data/access_scan.tsv.gz: tools/refactor/scan.py over the production sources)
+    sw = {'u8': 1, 's8': 1, 'u16': 2, 's16': 2, 'u32': 4, 's32': 4, 'f32': 4, 'u64': 8, 's64': 8, 'f64': 8}
+    nscan = 0
+    scan_path = os.path.join(HERE, 'data', 'access_scan.tsv.gz')
+    if os.path.exists(scan_path):
+        for l in gzip.open(scan_path, 'rt'):
+            f = l.rstrip('\n').split('\t')
+            if len(f) < 8 or f[4] not in ('ld', 'st') or f[6] not in ('abs', 'indexed') or f[5] not in sw:
+                continue
+            try:
+                pa = int(f[7], 16) & 0x1FFFFFFF
+            except ValueError:
+                continue
+            w = sw[f[5]]
+            if pa + w <= n and not any(owner[pa:pa + w]) and (pa, w) not in have:
+                atoms.append((pa, w, [f[5]], 1))
+                have.add((pa, w))
+                nscan += 1
+    M.report['scan_atoms_unowned'] = nscan
     covered = bytearray(n)
     for a, w, ct, wt in atoms:
         covered[a:a + w] = b'\x01' * w
@@ -1874,6 +1920,8 @@ def emit_report(M):
     cs = R.get('cov_static_only', {})
     L.append('- bytes only a state-map row names (no session touched them): in a scalar member %d, in a `bytes` member %d (static heap-block rows with no access shape), with no member %d'
              % (cs.get(1, 0), cs.get(2, 0), cs.get(0, 0)))
+    L.append('- state-map leaves (static access analysis) whose bytes no root kept and no session touched: %d, given placeholder members' % R.get('leaf_atoms_unowned', 0))
+    L.append('- literal addresses of the static scan (every ld/st at a constant address in the production sources) whose bytes nothing else covered: %d, given placeholder members' % R.get('scan_atoms_unowned', 0))
     L.append('- arrays that grew to the highest element a session touched: %d (%s)' % (len(R.get('grown', [])), ', '.join('%s %d->%d' % (g[0], g[2], g[3]) for g in R.get('grown', [])[:6]) + ' ...'))
     nb = nu = 0
     nmem = nnamed = 0

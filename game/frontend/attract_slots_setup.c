@@ -31,7 +31,7 @@ void pp_attract_slots_setup(s8 owner)
         {
             v = 0;
         }
-    players[0].raw_0[0] = (u8)v;
+    players[0].raw_0 = (u8)v;
     views[0].player = (s8)v;
     unk_80150F14 = 2; /* byte 4 of the unlock_tires rows: the catch-up mode, 0x80150F14 */
     unk_801163F4 = v;

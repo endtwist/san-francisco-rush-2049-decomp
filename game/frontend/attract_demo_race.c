@@ -57,10 +57,10 @@ void pp_attract_demo_race(s32 start)
             for (i = 0; i < num_cars; i++)
                 car_visuals_hide(i);
             /* the index byte of the four input slots: the byte of slots 0 to 3 is the first byte of players[0..3] */
-            players[0].raw_0[0] = 0;
-            players[1].raw_0[0] = 1;
-            players[2].raw_0[0] = 2;
-            players[3].raw_0[0] = 3;
+            players[0].raw_0 = 0;
+            players[1].raw_0 = 1;
+            players[2].raw_0 = 2;
+            players[3].raw_0 = 3;
             if (!(gstate & 0x2000000u))
                 track_data_release(track_index);
         }

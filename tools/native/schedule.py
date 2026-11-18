@@ -260,7 +260,7 @@ def main():
             if not r['native_replacement'].strip():
                 out.append('audit %s row %s has no native replacement' % (r['class'], r['id']))
             elif r['class'] in DESIGN_CLASSES:
-                out.append('design: audit %s (%s)' % (r['class'], r['subcategory'] or r['slice_category']))
+                out.append('audit %s (%s)' % (r['class'], r['subcategory'] or r['slice_category']))
         return out
     local = {}
     for a in todo:
@@ -300,7 +300,7 @@ def main():
                 callee = callee or r['written']
                 local.setdefault(a, []).append((r['kind'], callee, r['addr']))
         for s in audit_reasons(u['name']):
-            why.setdefault('design' if s.startswith('design') else 'audit', s)
+            why.setdefault('design' if not s.startswith('audit ' + '$') and 'no native replacement' not in s else 'audit', ('design: ' + s) if 'no native replacement' not in s else s)
         reasons[a] = why
     # escape check needs the callees' final verdict: iterate to a fixed point on the units
     def verdict(a):
