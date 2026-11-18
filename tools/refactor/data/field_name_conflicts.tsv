@@ -13,6 +13,7 @@ size_warn	0x80111604	N3.tsv	default	type s8 is 1 bytes, row size 0 (applied)
 size_warn	0x80111648	N3.tsv	default	type s8 is 1 bytes, row size 0 (applied)
 size_warn	0x8011168C	N3.tsv	default	type s8 is 1 bytes, row size 0 (applied)
 size_warn	0x80116D14	N3.tsv	row_enabled	type s32 is 4 bytes, row size 0 (applied)
+size_warn	0x8012E638+0x8	N4b.tsv	z	type f32 is 4 bytes, row size 8 (applied)
 ambiguous_row	0x801426F0+0x0	N3.tsv	car1	2 state_map rows with different sizes ['1', '2']: a union, name one explicitly
 size_warn	0x80144030+0x84	N3.tsv	files	type u8 is 1 bytes, row size 0 (applied)
 size_warn	0x80144030+0x96	N3.tsv	files[j].ext_name	type u8 is 1 bytes, row size 0 (applied)

@@ -19,14 +19,14 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8002AFC2	2	u16	u16:3	R	unk_8002AFC2	unk_8002AFC2			split_views_setup_2p_full_width@0x800A6404;viewport_fullscreen_set@0x800A5A40	
 0x8002AFC4	4	s32	s32:45/u32:2	R	video	height	N3.tsv	high	lane: framebuffer height: scissor/clip use height-1; text_style_reset tests it; ui_frame_draw >240 sets a draw flag | ui_frame_draw@0x800A04C4;gfx_frame_begin@0x800EDDC0;text_glyphs_emit@0x800B6788;split_views_setup_2p_full_width@0x800A6404;view_projection_set@0x800A5744 (+8 more)	
 0x8002AFC6	2	u16	u16:2	R	unk_8002AFC6	unk_8002AFC6			split_views_setup_2p_full_width@0x800A6404;viewport_fullscreen_set@0x800A5A40	
-0x8002AFC8+0x0	2	s16	s16:1	R	gViewportBoundsTable[i].unk_0	unk_0			update_viewport@0x80001F2C | array 0x8002AFC8 stride 0x10 (decomp symbol_addrs.us.txt) | decomp array name gViewportBoundsTable	
-0x8002AFC8+0x2	2	s16	s16:1	R	gViewportBoundsTable[i].unk_2	unk_2			update_viewport@0x80001F2C | array 0x8002AFC8 stride 0x10 (decomp symbol_addrs.us.txt)	
-0x8002AFC8+0x4	2	s16	s16:1	R	gViewportBoundsTable[i].unk_4	unk_4			update_viewport@0x80001F2C | array 0x8002AFC8 stride 0x10 (decomp symbol_addrs.us.txt)	
-0x8002AFC8+0x6	2	s16	s16:1	R	gViewportBoundsTable[i].unk_6	unk_6			update_viewport@0x80001F2C | array 0x8002AFC8 stride 0x10 (decomp symbol_addrs.us.txt)	
-0x8002AFC8+0x8	2	s16	s16:1	R	gViewportBoundsTable[i].unk_8	unk_8			update_viewport@0x80001F2C | array 0x8002AFC8 stride 0x10 (decomp symbol_addrs.us.txt)	
-0x8002AFC8+0xA	2	s16	s16:1	R	gViewportBoundsTable[i].unk_A	unk_A			update_viewport@0x80001F2C | array 0x8002AFC8 stride 0x10 (decomp symbol_addrs.us.txt)	
-0x8002AFC8+0xC	2	s16	s16:1	R	gViewportBoundsTable[i].unk_C	unk_C			update_viewport@0x80001F2C | array 0x8002AFC8 stride 0x10 (decomp symbol_addrs.us.txt)	
-0x8002AFC8+0xE	2	s16	s16:1	R	gViewportBoundsTable[i].unk_E	unk_E			update_viewport@0x80001F2C | array 0x8002AFC8 stride 0x10 (decomp symbol_addrs.us.txt)	
+0x8002AFC8+0x0	2	s16	s16:1	R	gViewportBoundsTable[i]	left_min	N4b.tsv	high	lane: update_viewport accepts a moved viewport only while left/right/top/bottom stay inside this per-TV-type row (stride 16: left lo/hi, right lo/hi, top lo/hi, bottom lo/hi) | update_viewport@0x80001F2C | array 0x8002AFC8 stride 0x10 (decomp symbol_addrs.us.txt) | decomp array name gViewportBoundsTable	
+0x8002AFC8+0x2	2	s16	s16:1	R	gViewportBoundsTable[i]	left_max	N4b.tsv	high	lane: update_viewport limit row field 1: upper bound for the left edge | update_viewport@0x80001F2C | array 0x8002AFC8 stride 0x10 (decomp symbol_addrs.us.txt)	
+0x8002AFC8+0x4	2	s16	s16:1	R	gViewportBoundsTable[i]	right_min	N4b.tsv	high	lane: update_viewport limit row field 2: lower bound for the right edge | update_viewport@0x80001F2C | array 0x8002AFC8 stride 0x10 (decomp symbol_addrs.us.txt)	
+0x8002AFC8+0x6	2	s16	s16:1	R	gViewportBoundsTable[i]	right_max	N4b.tsv	high	lane: update_viewport limit row field 3: upper bound for the right edge | update_viewport@0x80001F2C | array 0x8002AFC8 stride 0x10 (decomp symbol_addrs.us.txt)	
+0x8002AFC8+0x8	2	s16	s16:1	R	gViewportBoundsTable[i]	top_min	N4b.tsv	high	lane: update_viewport limit row field 4: lower bound for the top edge | update_viewport@0x80001F2C | array 0x8002AFC8 stride 0x10 (decomp symbol_addrs.us.txt)	
+0x8002AFC8+0xA	2	s16	s16:1	R	gViewportBoundsTable[i]	top_max	N4b.tsv	high	lane: update_viewport limit row field 5: upper bound for the top edge | update_viewport@0x80001F2C | array 0x8002AFC8 stride 0x10 (decomp symbol_addrs.us.txt)	
+0x8002AFC8+0xC	2	s16	s16:1	R	gViewportBoundsTable[i]	bottom_min	N4b.tsv	high	lane: update_viewport limit row field 6: lower bound for the bottom edge | update_viewport@0x80001F2C | array 0x8002AFC8 stride 0x10 (decomp symbol_addrs.us.txt)	
+0x8002AFC8+0xE	2	s16	s16:1	R	gViewportBoundsTable[i]	bottom_max	N4b.tsv	high	lane: update_viewport limit row field 7: upper bound for the bottom edge | update_viewport@0x80001F2C | array 0x8002AFC8 stride 0x10 (decomp symbol_addrs.us.txt)	
 0x8002AFF8+0x0	4	u16	s16:3/s32:1/s8:2/u16:3/u32:2/u8:1	RW	gViewportOffsetXExtra[i].unk_0	unk_0			boot_res_load_code@boot/boot_res.c;bs_vi_mode_tick@0x80001D60;bsp_lock_init@0x80002540;bsp_lock_take@0x80002598;bsp_main@boot/boot_spine.c (+5 more) | array 0x8002AFF8 stride 0x8 (decomp symbol_addrs.us.txt) | decomp array name gViewportOffsetXExtra | absolute accesses to element(s) 3,5,6,7	union? s16/s32/s8/u16/u32/u8
 0x8002AFF8+0x2	2	u16	u16:1	R	gViewportOffsetXExtra[i].unk_2	unk_2			bv_viewport_setup@0x80001B44 | array 0x8002AFF8 stride 0x8 (decomp symbol_addrs.us.txt) | decomp names 0x8002AFFA gViewportOffsetYExtra (inside an array record)	overlaps previous field
 0x8002AFF8+0x4	4	u32	s16:1/s32:1/u16:1/u32:43	RW	gViewportOffsetXExtra[i].unk_4	unk_4			overlay_b_load@0x800A1244;boot_res_load_code@boot/boot_res.c;bs_vi_mode_tick@0x80001D60;bv_mode_build@0x800015F0;bv_viewport_setup@0x80001B44 (+2 more) | array 0x8002AFF8 stride 0x8 (decomp symbol_addrs.us.txt) | decomp names 0x8002AFFC gViewportOffsetX (inside an array record) | absolute accesses to element(s) 3,5	union? s16/s32/u16/u32
@@ -35,7 +35,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8002B0CC	0	(address passed)			t_cplext	t_cplext	ours boot/boot_inflate.c:56 (T_CPLEXT)	medium	bi_inflate_dynamic@0x80005D44;bi_inflate_fixed@0x80005B7C | decomp name gInflateCplext	
 0x8002B10C	0	(address passed)			t_cpdist	t_cpdist	ours boot/boot_inflate.c:57 (T_CPDIST)	medium	bi_inflate_dynamic@0x80005D44;bi_inflate_fixed@0x80005B7C | decomp name gInflateCpdist	
 0x8002B148	0	(address passed)			t_cpdext	t_cpdext	ours boot/boot_inflate.c:58 (T_CPDEXT)	medium	bi_inflate_dynamic@0x80005D44;bi_inflate_fixed@0x80005B7C | decomp name gInflateCpdext	
-0x8002B184+0x0	2	u16	u16:7	R	t_mask[i].unk_0	unk_0			bi_inflate_codes@0x80005464;bi_inflate_dynamic@0x80005D44 | array 0x8002B184 stride 0x2 (ours boot/boot_inflate.c:59 (T_MASK)) | decomp array name gInflateMaskBits	
+0x8002B184+0x0	2	u16	u16:7	R	t_mask[i]	mask	N4b.tsv	high	lane: boot_inflate mask_bits table (header: mask_bits at 0x8002B184), 2^i-1 | bi_inflate_codes@0x80005464;bi_inflate_dynamic@0x80005D44 | array 0x8002B184 stride 0x2 (ours boot/boot_inflate.c:59 (T_MASK)) | decomp array name gInflateMaskBits	
 0x8002B1A8	4	u32	u32:1	R	t_lbits	t_lbits	ours boot/boot_inflate.c:60 (T_LBITS)	medium	bi_inflate_dynamic@0x80005D44 | decomp name gInflateHuftPointerLit	
 0x8002B1AC	4	u32	u32:1	R	t_dbits	t_dbits	ours boot/boot_inflate.c:61 (T_DBITS)	medium	bi_inflate_dynamic@0x80005D44 | decomp name gInflateHuftPointerDist	
 0x8002B1B0+0x0	0	(address passed)			gViModeTableBase[i].unk_0	unk_0			bs_create_scheduler@boot/boot_sched.c | array 0x8002B1B0 stride 0x50 (decomp symbol_addrs.us.txt) | decomp array name gViModeTableBase	
@@ -71,10 +71,10 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8002C4C0	4	s32	s32:2	RW	__osContLastChannel	__osContLastChannel	decomp symbol_addrs.us.txt	low	__osContRamWrite@0x8000F680 | decomp: last accessed controller channel (u8)	
 0x8002C5D0+0x0	2	u16	u16:1	R	arr_8002C5D0[i].unk_0	unk_0			hw_dma_init@0x800114C0 | array 0x8002C5D0 stride 0x2	
 0x8002C5DC	4	s32	s32:6	RW	hw	engine_lock_depth	N4.tsv	medium	lane: hwDisableIrq / hwEnableIrq nest on it (reference: engine lock depth) | hwDisableIrq@0x80014594;hwEnableIrq@0x800145DC	
-0x8002C630	1	u8	u8:35	RW	unk_8002C630	unk_8002C630			snd_init_engine@0x800107E0;sndInit@0x80010840;snd_reinit@0x800108E0;sndQuit@0x800109C0;func_80010A00@0x80010A00 (+27 more)	
+0x8002C630	1	u8	u8:35	RW	snd_engine	initialized	N4b.tsv	high	lane: snd_init_engine sets 1, snd_reinit clears 0; snd_fx_volume/sndSeqContinue/sndSeqSpeed/s3d_emitters_remove_all act only when set | snd_init_engine@0x800107E0;sndInit@0x80010840;snd_reinit@0x800108E0;sndQuit@0x800109C0;func_80010A00@0x80010A00 (+27 more)	
 0x8002C640+0x0	4	f32	f32:1	R	arr_8002C640[i].unk_0[j]	unk_0			sndGetPitch@0x8001E50C | array 0x8002C640 stride 0x4	
 0x8002C840+0x0	4	f32	f32:1	R	arr_8002C840[i].unk_0[j]	unk_0			sndGetPitch@0x8001E50C | array 0x8002C840 stride 0x4	
-0x8002CC50	4	u32	u32:3	RW	unk_8002CC50	unk_8002CC50			sndRand@0x8001E790	
+0x8002CC50	4	u32	u32:3	RW	snd_rand	seed	N4b.tsv	high	lane: sndRand multiplies it by 2822053219 and returns the top bits (LCG) | sndRand@0x8001E790	
 0x8002CC54+0x0	2	s16	s16:2	R	arr_8002CC54[i].unk_0	unk_0			sndSin@0x8001E7BC | array 0x8002CC54 stride 0x2	
 0x8002CC54+0x7FE	2	s16	s16:2	R	arr_8002CC54[i].unk_7FE	unk_7FE			sndSin@0x8001E7BC | array 0x8002CC54 stride 0x2	
 0x8002D476+0x0	2	u16	u16:6	R	arr_8002D476[i].unk_0	unk_0			synth_mcmd_set_pitch@0x80022CD4 | array 0x8002D476 stride 0x2	
@@ -282,12 +282,12 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80038014	4	u32	u32:1	R	hw	addr_translate_fn	N4.tsv	medium	lane: hwTransAddr calls it for addresses outside KSEG0/KSEG1 | hwTransAddr@0x80014CAC	
 0x80038018	4	u32	u32:13	R	hw	alloc_fn	N4.tsv	medium	lane: hw_ai_thread / hw_voices_alloc / hw_delay_alloc call it as alloc(size, flag) | hw_ai_thread@0x80010A40;hw_ai_init@0x80010C68;hw_delay_alloc@0x80010DD8;func_80010E80@0x80010E80;hw_voices_alloc@0x80011104 (+3 more)	
 0x8003801C	4	u32	u32:17	R	hw	free_fn	N4.tsv	medium	lane: hw_voices_free / hw_delay_release call it with the block | hw_delay_release@0x80011074;hw_delay_exit@0x800110C4;hw_voices_free@0x8001144C;hw_dma_exit@0x80011848;hw_codebook_cache_free@0x800121BC (+4 more)	
-0x80038020	4	u32	u32:8	RW	unk_80038020	unk_80038020			func_800105C4@0x800105C4;func_8001061C@0x8001061C;snd_audio_frame@0x80013DEC;hw_frame_callback_install@0x800140F8	
-0x80038024	4	u32	u32:4	RW	unk_80038024	unk_80038024			snd_audio_frame@0x80013DEC;hw_frame_callback_install@0x800140F8;func_80025DC0@0x80025DC0	
+0x80038020	4	u32	u32:8	RW	hw	frame_hook	N4b.tsv	medium	lane: snd_audio_frame calls the optional hook after the previous DMA list is reset | func_800105C4@0x800105C4;func_8001061C@0x8001061C;snd_audio_frame@0x80013DEC;hw_frame_callback_install@0x800140F8	
+0x80038024	4	u32	u32:4	RW	hw	pre_frame_hook	N4b.tsv	medium	lane: snd_audio_frame calls the optional hook at the start of a frame | snd_audio_frame@0x80013DEC;hw_frame_callback_install@0x800140F8;func_80025DC0@0x80025DC0	
 0x80038028	2	u16	u16:14	RW	nrec	nrec	ours wave2/musyx/overrides/hw_codebook_fetch.c:22 (NREC)	medium	hw_dma_list_reset@0x80011894;hw_dma_list_start@0x80011D24;hw_codebook_fetch@0x80012234;hw_sample_cache_resolve@0x80012730 | also named NREQ	
 0x8003802C	4	u32	u32:10	RW	recs	recs	ours wave2/musyx/overrides/hw_codebook_fetch.c:23 (RECS)	medium	hw_dma_init@0x800114C0;hw_dma_exit@0x80011848;hw_dma_list_reset@0x80011894;hw_dma_list_start@0x80011D24;hw_codebook_fetch@0x80012234 (+1 more) | also named REQS	
-0x80038030	4	u32	u32:4	RW	unk_80038030	unk_80038030			hw_voice_build_sfd@0x80012D18;hw_frame_begin@0x80013964;hw_subframe_build@0x800139D4	
-0x80038034	4	u32	u32:4	RW	unk_80038034	unk_80038034			hw_voice_build_sfd@0x80012D18;hw_frame_begin@0x80013964;hw_subframe_build@0x800139D4	
+0x80038030	4	u32	u32:4	RW	hw	cmd_cursor	N4b.tsv	medium	lane: hw_frame_begin/hw_subframe_build: record allocation cursor at AudioBlock.commands | hw_voice_build_sfd@0x80012D18;hw_frame_begin@0x80013964;hw_subframe_build@0x800139D4	
+0x80038034	4	u32	u32:4	RW	hw	cmd_cursor_aligned	N4b.tsv	medium	lane: hw_frame_begin/hw_subframe_build: same cursor rounded down to 16 bytes | hw_voice_build_sfd@0x80012D18;hw_frame_begin@0x80013964;hw_subframe_build@0x800139D4	
 0x80038038	4	u32	u32:5	RW	counter	counter	ours wave2/musyx/overrides/hw_codebook_fetch.c:20 (COUNTER)	medium	dma_call@wave2/musyx/overrides/hw_sample_cache_resolve.c;hw_dma_list_reset@0x80011894;hw_codebook_fetch@0x80012234 | also named CNT	
 0x8003803C	4	u32	u32:5	RW	handle	handle	ours wave2/musyx/overrides/hw_codebook_fetch.c:21 (HANDLE)	medium	dma_call@wave2/musyx/overrides/hw_sample_cache_resolve.c;hw_dma_list_reset@0x80011894;hw_codebook_fetch@0x80012234 | also named PTR	
 0x80038040	0	(address passed)			unk_80038040	unk_80038040			hw_ai_init@0x80010C68	
@@ -296,10 +296,10 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80038210	0	(address passed)			unk_80038210	unk_80038210			hw_ai_init@0x80010C68	
 0x80038220	1	u8	u8:1	W	unk_80038220	unk_80038220			hw_ai_init@0x80010C68	
 0x80038224+0x0	4	u32	u32:1	R	arr_80038224[i].unk_0	unk_0			hw_ai_thread@0x80010A40 | array 0x80038224 stride 0x4	
-0x80038228	4	u32	u32:4	RW	unk_80038228	unk_80038228			hw_ai_thread@0x80010A40	
-0x80038228+0x0	4	u32	u32:4	RW	arr_80038228[i].unk_0	unk_0			hw_ai_thread@0x80010A40;hw_subframe_process@0x80013D70;gc_audio_ai_step@audio/audio_thread.c | array 0x80038228 stride 0x4	
+0x80038228	4	u32	u32:4	RW	hw	ai_buffer0	N4b.tsv	high	lane: first AI ring buffer pointer, allocated in hw_ai_thread (count*768), zeroed with rom_bzero | hw_ai_thread@0x80010A40	
+0x80038228+0x0	4	u32	u32:4	RW	ai_buffers[i]	ptr	N4b.tsv	high	lane: hw_ai_thread allocates 768-byte buffers in a chain; audio_thread queues ptr[playing_index] with osAiSetNextBuffer(buf, 768) | hw_ai_thread@0x80010A40;hw_subframe_process@0x80013D70;gc_audio_ai_step@audio/audio_thread.c | array 0x80038228 stride 0x4	
 0x80038288	1	u8	u8:9	RW	hw	ai_playing_index	N4.tsv	high	lane: hw_ai_thread advances it modulo the buffer count on each AI buffer done; reference: playing index | hw_ai_thread@0x80010A40;snd_audio_frame@0x80013DEC;gc_audio_ai_step@audio/audio_thread.c	
-0x8003828C	4	u32	u32:8	RW	unk_8003828C	unk_8003828C			hw_ai_thread@0x80010A40;hw_ai_init@0x80010C68;hw_ai_set_frequency@0x80010D3C;func_80010E80@0x80010E80;hw_env_update@0x80011A64	
+0x8003828C	4	u32	u32:8	RW	hw	ai_sample_rate	N4b.tsv	high	lane: hw_ai_init stores the rate osAiSetFrequency actually obtained; hw_ai_thread compares it with 22050, hw_env_update divides by it | hw_ai_thread@0x80010A40;hw_ai_init@0x80010C68;hw_ai_set_frequency@0x80010D3C;func_80010E80@0x80010E80;hw_env_update@0x80011A64	
 0x80038290	1	u8	u8:5	RW	hw	ai_ring_24	N4.tsv	high	lane: hwInit sets it from flag bit 20; hw_ai_thread uses 24 buffers when set, else 16 | hw_ai_thread@0x80010A40;hw_voices_alloc@0x80011104;hw_dma_init@0x800114C0;hwInit@0x800143C0;func_80024FB0@0x80024FB0	
 0x80038291	1	u8	u8:4	RW	hw	ai_paused	N4.tsv	medium	lane: hw_ai_halt sets it to 1; reference: pause flag | hw_ai_thread@0x80010A40;hwInit@0x800143C0;hw_ai_halt@0x80014D1C;gc_audio_ai_step@audio/audio_thread.c	
 0x80038292	2	u16	u16:13	RW	hw	ai_buffer_count	N4.tsv	high	lane: hw_ai_thread sets 24, 16 or halves it for low sample rates; the ring has this many 768-byte buffers | hw_ai_thread@0x80010A40;snd_audio_frame@0x80013DEC;hw_frame_callback_remove@0x80014140;gc_audio_ai_step@audio/audio_thread.c	
@@ -307,14 +307,14 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80038298	4	u32	u32:6	RW	hw	voice_block	N4.tsv	high	lane: hw_voices_alloc stores the allocation (count * 104 bytes); hw_voices_free releases it | hw_voices_alloc@0x80011104;hw_voices_free@0x8001144C	
 0x8003829C	2	u16	u16:5	RW	hw	voice_count	N4.tsv	high	lane: hw_voices_alloc stores the hardware voice count; the voice loops run to it | hw_voices_alloc@0x80011104;hw_subframe_build@0x800139D4;hw_voice_positions_latch@0x80013C84	
 0x8003829E	1	u8	u8:6	RW	hw	sfd_buffer_index	N4.tsv	medium	lane: hw_frame_begin indexes the two SFD buffers with it | hw_voices_alloc@0x80011104;hw_frame_begin@0x80013964;snd_audio_frame@0x80013DEC	
-0x800382A0	4	u32	u32:4	RW	unk_800382A0	unk_800382A0			hw_subframe_process@0x80013D70;hw_init_common@0x80014198	
-0x800382A4	4	u32	u32:4	RW	unk_800382A4	unk_800382A4			hw_subframe_process@0x80013D70;hw_init_common@0x80014198	
-0x800382A8	2	u16	u16:5	RW	unk_800382A8	unk_800382A8			hw_dma_init@0x800114C0	
+0x800382A0	4	u32	u32:4	RW	hw	subframes_left	N4b.tsv	high	lane: hw_init_common copies subframes_per_frame into it; hw_subframe_process counts it down | hw_subframe_process@0x80013D70;hw_init_common@0x80014198	
+0x800382A4	4	u32	u32:4	RW	hw	subframes_per_frame	N4b.tsv	high	lane: hw_init_common: rate/60/192 rounded; 0x800382A0 is its countdown copy and 0x8004F808 gets it times 192 | hw_subframe_process@0x80013D70;hw_init_common@0x80014198	
+0x800382A8	2	u16	u16:5	RW	hw	dma_slot_count	N4b.tsv	medium	lane: hw_dma_init: count*((rate/50*k)/192+1); sizes the 12-byte records at 0x8003802C (x2) | hw_dma_init@0x800114C0	
 0x800382AC	4	u32	u32:7	RW	unk_800382AC	unk_800382AC			hw_dma_init@0x800114C0	
 0x800382B0	0	(address passed)			unk_800382B0	unk_800382B0			hw_dma_init@0x800114C0;hw_dma_wait@0x80011CD8;hw_dma_list_start@0x80011D24	
 0x800382C8	0	(address passed)			unk_800382C8	unk_800382C8			hw_dma_init@0x800114C0	
-0x800382CC	1	u8	u8:5	RW	unk_800382CC	unk_800382CC			hw_dma_init@0x800114C0;hw_dma_exit@0x80011848;hw_dma_wait@0x80011CD8;hw_dma_list_start@0x80011D24	
-0x800382CD	1	u8	u8:4	RW	unk_800382CD	unk_800382CD			hw_task_wait@0x800118C0;hw_task_submit@0x80011910;hw_init_common@0x80014198	
+0x800382CC	1	u8	u8:5	RW	hw	dma_busy	N4b.tsv	high	lane: hw_dma_init clears it; hw_dma_exit spins until the audio thread clears it | hw_dma_init@0x800114C0;hw_dma_exit@0x80011848;hw_dma_wait@0x80011CD8;hw_dma_list_start@0x80011D24	
+0x800382CD	1	u8	u8:4	RW	hw	task_pending	N4b.tsv	high	lane: hw_init_common clears it; hw_task_submit sets it; hw_task_wait waits only while set | hw_task_wait@0x800118C0;hw_task_submit@0x80011910;hw_init_common@0x80014198	
 0x800382CE	2	u16	u16:8	RW	hw	sfd_block_count	N4.tsv	medium	lane: hw_voices_alloc sizes each of the two SFD buffers as this many 0xA10-byte blocks | hw_voices_alloc@0x80011104;hw_subframe_build@0x800139D4;snd_audio_frame@0x80013DEC	
 0x800382D0	4	u32	u32:20	RW	hw	sfd_current	N4.tsv	medium	lane: hw_frame_begin sets it to the current SFD buffer (0x800382D8[sfd_buffer_index]) | hw_task_submit_frame@0x800119E0;hw_voice_build_sfd@0x80012D18;hw_frame_begin@0x80013964;hw_subframe_build@0x800139D4;snd_audio_frame@0x80013DEC	
 0x800382D4	4	u32	u32:21	RW	hw	sfd_used_ptr	N4.tsv	medium	lane: hw_frame_begin points it at the used-block counter 0x800382E0 + 2 * sfd_buffer_index | hw_task_submit_frame@0x800119E0;hw_voice_build_sfd@0x80012D18;hw_frame_begin@0x80013964;hw_subframe_build@0x800139D4;snd_audio_frame@0x80013DEC	
@@ -323,10 +323,10 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x800382DC	4	u32	u32:2	RW	hw	sfd_buffer1	N4.tsv	medium	lane: hw_voices_alloc allocates SFD buffer 1 here | hw_voices_alloc@0x80011104;hw_voices_free@0x8001144C	
 0x800382E0	2	u16	u16:1	W	hw	sfd_used0	N4.tsv	medium	lane: per-buffer SFD block counter of buffer 0 (cleared by hw_voices_alloc) | hw_voices_alloc@0x80011104	
 0x800382E2	2	u16	u16:1	W	hw	sfd_used1	N4.tsv	medium	lane: per-buffer SFD block counter of buffer 1 | hw_voices_alloc@0x80011104	
-0x800382E4	4	u32	u32:5	RW	unk_800382E4	unk_800382E4			hw_voices_alloc@0x80011104;hw_voices_free@0x8001144C;hw_subframe_build@0x800139D4	
-0x800382E8	4	u32	u32:7	RW	unk_800382E8	unk_800382E8			hw_delay_alloc@0x80010DD8;func_80010E80@0x80010E80;hw_delay_release@0x80011074;hw_subframe_build@0x800139D4	
-0x800382EC	4	s32	s32:5/u32:1	RW	unk_800382EC	unk_800382EC			func_80010E80@0x80010E80;hw_subframe_build@0x800139D4	
-0x800382F0	4	u32	u32:6	RW	unk_800382F0	unk_800382F0			hw_delay_alloc@0x80010DD8;func_80010E80@0x80010E80;hw_delay_exit@0x800110C4	
+0x800382E4	4	u32	u32:5	RW	hw	work_buffer	N4b.tsv	high	lane: hw_voices_alloc allocates 664 bytes (zeroed) here; hw_voices_free frees it; hw_subframe_build stores it in AudioBlock.work | hw_voices_alloc@0x80011104;hw_voices_free@0x8001144C;hw_subframe_build@0x800139D4	
+0x800382E8	4	u32	u32:7	RW	hw	delay_loop	N4b.tsv	high	lane: active delay (AudioLoop) pointer set by hw_delay_alloc; hw_subframe_build stores it in AudioBlock.loop and reads its length (+4) | hw_delay_alloc@0x80010DD8;func_80010E80@0x80010E80;hw_delay_release@0x80011074;hw_subframe_build@0x800139D4	
+0x800382EC	4	s32	s32:5/u32:1	RW	hw	delay_position	N4b.tsv	high	lane: hw_subframe_build: advances by 192 per subframe, stored/192 in AudioBlock.sample, wraps to 0 at the loop length | func_80010E80@0x80010E80;hw_subframe_build@0x800139D4	
+0x800382F0	4	u32	u32:6	RW	hw	delay_buffer	N4b.tsv	high	lane: hw_delay_alloc allocates the 2-bytes-per-frame delay buffer here; hw_delay_exit frees it | hw_delay_alloc@0x80010DD8;func_80010E80@0x80010E80;hw_delay_exit@0x800110C4	
 0x800382F4	4	u32	u32:1	W	unk_800382F4	unk_800382F4			hw_delay_alloc@0x80010DD8	
 0x800382F8	4	u32	u32:1	W	unk_800382F8	unk_800382F8			hw_task_submit@0x80011910	
 0x800382FC	4	u32	u32:1	W	unk_800382FC	unk_800382FC			hw_task_submit@0x80011910	
@@ -348,34 +348,34 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80038354	4	u32	u32:7	RW	tail	tail	ours wave2/musyx/overrides/hw_sample_cache_resolve.c:30 (TAIL)	medium	hw_sample_cache_init@0x800123A8;hw_sample_cache_take_line@0x80012660;hw_sample_cache_resolve@0x80012730	
 0x80038358	4	u32	u32:14	RW	head_038358	head_038358	ours wave2/musyx/overrides/hw_sample_cache_resolve.c:29 (HEAD)	medium	hw_sample_cache_init@0x800123A8;hw_sample_cache_take_line@0x80012660;hw_sample_cache_resolve@0x80012730	name shared with another address
 0x8003835C	4	u32	u32:6	RW	unk_8003835C	unk_8003835C			hw_sample_cache_init@0x800123A8;hw_sample_cache_take_line@0x80012660	
-0x80038360	2	u16	u16:8	RW	unk_80038360	unk_80038360			snd_audio_frame@0x80013DEC;hw_frame_callback_install@0x800140F8	
+0x80038360	2	u16	u16:8	RW	hw	last_built_index	N4b.tsv	medium	lane: snd_audio_frame builds subframes from it up to the AI play index (0xFFFF until the first position is recorded) | snd_audio_frame@0x80013DEC;hw_frame_callback_install@0x800140F8	
 0x80038362	2	s16	s16:4	RW	hw	frame_callback_drain	N4.tsv	medium	lane: hw_frame_callback_remove sets it to the AI buffer count and waits for the audio thread to count it to 0 | snd_audio_frame@0x80013DEC;hw_frame_callback_remove@0x80014140	
 0x80038368	0	(address passed)			unk_80038368	unk_80038368			hw_lock_init@0x80014550;hwDisableIrq@0x80014594;hwEnableIrq@0x800145DC;hwIRQEnterCritical@0x80014624;hwIRQLeaveCritical@0x80014650	
 0x80038380	0	(address passed)			unk_80038380	unk_80038380			hw_lock_init@0x80014550	
-0x80038390	2	s16	s16:8/u16:1	RW	unk_80038390	unk_80038390			dataInitStack@0x80014E10;sndPushGroup@0x8001536C;sndPopGroup@0x800154A4;seqPlaySong@0x8001558C	
+0x80038390	2	s16	s16:8/u16:1	RW	snd_group_stack	count	N4b.tsv	high	lane: sndPushGroup stores the group at 0x80038398 + count*4 and increments it (max 128); sndPopGroup decrements; dataInitStack clears | dataInitStack@0x80014E10;sndPushGroup@0x8001536C;sndPopGroup@0x800154A4;seqPlaySong@0x8001558C	
 0x80038394+0x0	4	u32	u32:1	R	arr_80038394[i].unk_0	unk_0			sndPopGroup@0x800154A4 | array 0x80038394 stride 0x4	
 0x80038398+0x0	4	u32	u32:2	RW	arr_80038398[i].unk_0	unk_0			sndPushGroup@0x8001536C;seqPlaySong@0x8001558C | array 0x80038398 stride 0x4	
-0x800385A0	4	s32	s32:17	RW	unk_800385A0	unk_800385A0			dataInsertSDir@0x8001605C;dataRemoveSDir@0x800161A0;dataAddSampleReference@0x800162AC;dataRemoveSampleReference@0x800163A8;dataGetSample@0x80016CF0 (+1 more)	
+0x800385A0	4	s32	s32:17	RW	data_registry	sample_dir_count	N4b.tsv	high	lane: dataInit zeroes it; dataInsertSDir/dataRemoveSDir/dataGetSample walk the RegisteredSamples array at 0x800385A8 | dataInsertSDir@0x8001605C;dataRemoveSDir@0x800161A0;dataAddSampleReference@0x800162AC;dataRemoveSampleReference@0x800163A8;dataGetSample@0x80016CF0 (+1 more)	
 0x800385A8+0x0	4	u32	u32:7	RW	arr_800385A8[i].records	records	decomp struct field RegisteredSamples.records (port generator comment)	low	dataInsertSDir@0x8001605C;dataRemoveSDir@0x800161A0;dataAddSampleReference@0x800162AC;dataRemoveSampleReference@0x800163A8;dataGetSample@0x80016CF0 | array 0x800385A8 stride 0xC	
 0x800385A8+0x4	4	u32	u32:2	RW	arr_800385A8[i].base	base	decomp struct field RegisteredSamples.base (port generator comment)	low	dataInsertSDir@0x8001605C;dataAddSampleReference@0x800162AC | array 0x800385A8 stride 0xC	
 0x800385A8+0x8	2	u16	u16:2	RW	arr_800385A8[i].count	count	decomp struct field RegisteredSamples.count (port generator comment)	low	dataInsertSDir@0x8001605C;dataGetSample@0x80016CF0 | array 0x800385A8 stride 0xC	
-0x80038608	4	s32	s32:16	RW	unk_80038608	unk_80038608			dataInsertCurve@0x80015D68;dataRemoveCurve@0x80015F28;dataGetCurve@0x80016E68;dataInit@0x80017108	
+0x80038608	4	s32	s32:16	RW	data_registry	curve_count	N4b.tsv	high	lane: dataInit zeroes it; dataInsertCurve/dataRemoveCurve/dataGetCurve keep the sorted ResourceEntry array (max 2048) at 0x80038610 | dataInsertCurve@0x80015D68;dataRemoveCurve@0x80015F28;dataGetCurve@0x80016E68;dataInit@0x80017108	
 0x80038610+0x0	4	u32	u32:1	W	arr_80038610[i].payload	payload	decomp struct field ResourceEntry.payload (port generator comment)	low	dataInsertCurve@0x80015D68;dataGetCurve@0x80016E68 | array 0x80038610 stride 0x8 | absolute accesses to element(s) 0	
 0x80038610+0x4	2	u16	u16:4	RW	arr_80038610[i].id	id	decomp struct field ResourceEntry.id (port generator comment)	low	dataInsertCurve@0x80015D68;dataRemoveCurve@0x80015F28 | array 0x80038610 stride 0x8 | other decomp names .id	
 0x80038610+0x6	2	u16	u16:5	RW	arr_80038610[i].references	references	decomp struct field ResourceEntry.references (port generator comment)	low	dataInsertCurve@0x80015D68;dataRemoveCurve@0x80015F28 | array 0x80038610 stride 0x8	
 0x8003C4C0	4	s32	s32:4	RW	lastch	lastch	ours boot/boot_pfs.c:51 (LASTCH)	medium	pf_ram_read@boot/boot_pfs.c;pf_ram_write@boot/boot_pfs.c	
 0x8003C4D0	4	s32	s32:2	RW	icache_ch	icache_ch	ours boot/boot_pfs.c:53 (ICACHE_CH)	medium	pf_rw_inode@boot/boot_pfs.c	
 0x8003C4D4	1	u8	u8:3	RW	icache_bk	icache_bk	ours boot/boot_pfs.c:54 (ICACHE_BK)	medium	pf_get_status@boot/boot_pfs.c;pf_rw_inode@boot/boot_pfs.c	
-0x8003C610	4	s32	s32:16	RW	unk_8003C610	unk_8003C610			dataInsertKeymap@0x80015720;dataRemoveKeymap@0x800158D8;dataGetKeymap@0x80016EE0;dataInit@0x80017108	
+0x8003C610	4	s32	s32:16	RW	data_registry	keymap_count	N4b.tsv	high	lane: dataInit zeroes it; dataGetKeymap/dataInsertKeymap/dataRemoveKeymap | dataInsertKeymap@0x80015720;dataRemoveKeymap@0x800158D8;dataGetKeymap@0x80016EE0;dataInit@0x80017108	
 0x8003C618+0x0	4	u32	u32:1	W	arr_8003C618[i].payload	payload	decomp struct field .payload (port generator comment)	low	dataInsertKeymap@0x80015720;dataGetKeymap@0x80016EE0 | array 0x8003C618 stride 0x8 | absolute accesses to element(s) 0	
 0x8003C618+0x4	2	u16	u16:4	RW	arr_8003C618[i].id	id	decomp struct field .id (port generator comment)	low	dataInsertKeymap@0x80015720;dataRemoveKeymap@0x800158D8 | array 0x8003C618 stride 0x8	
 0x8003C618+0x6	2	u16	u16:5	RW	arr_8003C618[i].references	references	decomp struct field .references (port generator comment)	low	dataInsertKeymap@0x80015720;dataRemoveKeymap@0x800158D8 | array 0x8003C618 stride 0x8	
-0x8003CE18	4	s32	s32:16	RW	unk_8003CE18	unk_8003CE18			dataInsertLayer@0x80015A0C;dataRemoveLayer@0x80015C0C;dataGetLayer@0x80016F80;dataInit@0x80017108	
+0x8003CE18	4	s32	s32:16	RW	data_registry	layer_count	N4b.tsv	high	lane: dataInit zeroes it; dataGetLayer/dataInsertLayer/dataRemoveLayer | dataInsertLayer@0x80015A0C;dataRemoveLayer@0x80015C0C;dataGetLayer@0x80016F80;dataInit@0x80017108	
 0x8003CE20+0x0	4	u32	u32:1	W	arr_8003CE20[i].payload	payload	decomp struct field ResourceEntry.payload (port generator comment)	low	dataInsertLayer@0x80015A0C;dataGetLayer@0x80016F80 | array 0x8003CE20 stride 0xC | absolute accesses to element(s) 0	
 0x8003CE20+0x4	2	u16	u16:4	RW	arr_8003CE20[i].id	id	decomp struct field ResourceEntry.id (port generator comment)	low	dataInsertLayer@0x80015A0C;dataRemoveLayer@0x80015C0C | array 0x8003CE20 stride 0xC | other decomp names .id	
 0x8003CE20+0x6	2	u16	u16:1	W	arr_8003CE20[i].parameter	parameter	decomp struct field ResourceEntry.parameter (port generator comment)	low	dataInsertLayer@0x80015A0C | array 0x8003CE20 stride 0xC	
 0x8003CE20+0x8	2	u16	u16:5	RW	arr_8003CE20[i].references	references	decomp struct field ResourceEntry.references (port generator comment)	low	dataInsertLayer@0x80015A0C;dataRemoveLayer@0x80015C0C | array 0x8003CE20 stride 0xC	
-0x8003DA20	4	s32	s32:9	RW	unk_8003DA20	unk_8003DA20			dataInsertMacro@0x8001671C;dataRemoveMacro@0x80016998;dataInit@0x80017108	
+0x8003DA20	4	s32	s32:9	RW	data_registry	macro_count	N4b.tsv	high	lane: dataInit zeroes it; dataInsertMacro/dataRemoveMacro | dataInsertMacro@0x8001671C;dataRemoveMacro@0x80016998;dataInit@0x80017108	
 0x8003DA28+0x0	2	u16	u16:12	RW	arr_8003DA28[i].count	count	decomp struct field ResourceRange.count (port generator comment)	low	dataInsertMacro@0x8001671C;dataRemoveMacro@0x80016998;dataGetMacro@0x80016C20;dataInit@0x80017108 | array 0x8003DA28 stride 0x4 | other decomp names LookupGroup.count	
 0x8003DA28+0x2	2	u16	u16:11	RW	arr_8003DA28[i].first	first	decomp struct field ResourceRange.first (port generator comment)	low	dataInsertMacro@0x8001671C;dataRemoveMacro@0x80016998;dataGetMacro@0x80016C20;dataInit@0x80017108 | array 0x8003DA28 stride 0x4 | other decomp names LookupGroup.first	
 0x8003E228+0x0	4	u32	u32:1	W	arr_8003E228[i].payload	payload	decomp struct field ResourceEntry.payload (port generator comment)	low	dataInsertMacro@0x8001671C;dataGetMacro@0x80016C20 | array 0x8003E228 stride 0x8	
@@ -383,7 +383,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8003E228+0x4	2	u16	u16:2	R	arr_8003E228[i].id[j]	id	decomp struct field ResourceEntry.id (port generator comment)	low	dataInsertMacro@0x8001671C;dataRemoveMacro@0x80016998 | array 0x8003E228 stride 0x8	overlaps previous field
 0x8003E228+0x6	2	u16	u16:3	RW	arr_8003E228[i].references	references	decomp struct field ResourceEntry.references (port generator comment)	low	dataInsertMacro@0x8001671C | array 0x8003E228 stride 0x8	
 0x8003E228+0x6	2	u16	u16:3	RW	arr_8003E228[i].references[j]	references	decomp struct field ResourceEntry.references (port generator comment)	low	dataRemoveMacro@0x80016998 | array 0x8003E228 stride 0x8	overlaps previous field
-0x80042228	4	s32	s32:15	RW	unk_80042228	unk_80042228			dataInsertFX@0x800164D0;dataRemoveFX@0x8001661C;dataGetFX@0x80017040;dataInit@0x80017108	
+0x80042228	4	s32	s32:15	RW	data_registry	fx_count	N4b.tsv	high	lane: dataInit zeroes it; dataGetFX/dataInsertFX/dataRemoveFX | dataInsertFX@0x800164D0;dataRemoveFX@0x8001661C;dataGetFX@0x80017040;dataInit@0x80017108	
 0x80042230+0x0	2	u16	u16:3	RW	arr_80042230[i].id	id	decomp struct field .id (port generator comment)	low	dataInsertFX@0x800164D0;dataRemoveFX@0x8001661C | array 0x80042230 stride 0x8	
 0x80042230+0x2	2	u16	u16:2	RW	arr_80042230[i].count	count	decomp struct field .count (port generator comment)	low	dataInsertFX@0x800164D0;dataGetFX@0x80017040 | array 0x80042230 stride 0x8 | other decomp names LookupBank.count	
 0x80042230+0x4	4	u32	u32:2	RW	arr_80042230[i].descriptors	descriptors	decomp struct field .descriptors (port generator comment)	low	dataInsertFX@0x800164D0;dataGetFX@0x80017040 | array 0x80042230 stride 0x8 | other decomp names LookupBank.entries	
@@ -391,22 +391,22 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80042634	4	s32	s32:1	W	unk_80042634	unk_80042634			dataGetMacro@0x80016C20	
 0x80042638	0	(address passed)			unk_80042638	unk_80042638			dataGetMacro@0x80016C20	
 0x8004263C	2	u16	u16:1	W	unk_8004263C	unk_8004263C			dataGetMacro@0x80016C20	
-0x80042640	4	u32	u32:3	RW	unk_80042640	unk_80042640			dataGetMacro@0x80016C20	
+0x80042640	4	u32	u32:3	RW	data_lookup	macro_result	N4b.tsv	medium	lane: dataGetMacro stores the sndBSearch result here and returns its value field | dataGetMacro@0x80016C20	
 0x80042648	2	u16	u16:1	W	unk_80042648	unk_80042648			dataGetSample@0x80016CF0	
 0x80042664	4	u32	u32:2	W	unk_80042664	unk_80042664			dataGetSample@0x80016CF0	
 0x80042668	4	u32	u32:1	W	unk_80042668	unk_80042668			dataGetSample@0x80016CF0	
 0x80042670	0	(address passed)			unk_80042670	unk_80042670			dataGetCurve@0x80016E68	
 0x80042674	2	u16	u16:1	W	unk_80042674	unk_80042674			dataGetCurve@0x80016E68	
-0x80042678	4	u32	u32:3	RW	unk_80042678	unk_80042678			dataGetCurve@0x80016E68	
+0x80042678	4	u32	u32:3	RW	data_lookup	curve_result	N4b.tsv	medium	lane: dataGetCurve stores the sndBSearch result here and returns its value field | dataGetCurve@0x80016E68	
 0x80042680	0	(address passed)			unk_80042680	unk_80042680			dataGetKeymap@0x80016EE0	
 0x80042684	2	u16	u16:1	W	unk_80042684	unk_80042684			dataGetKeymap@0x80016EE0	
-0x80042688	4	u32	u32:3	RW	unk_80042688	unk_80042688			dataGetKeymap@0x80016EE0	
+0x80042688	4	u32	u32:3	RW	data_lookup	keymap_result	N4b.tsv	medium	lane: dataGetKeymap stores the sndBSearch result here and returns its value field | dataGetKeymap@0x80016EE0	
 0x80042690	0	(address passed)			unk_80042690	unk_80042690			dataGetLayer@0x80016F80	
 0x80042694	2	u16	u16:1	W	unk_80042694	unk_80042694			dataGetLayer@0x80016F80	
 0x8004269C	4	u32	u32:2	W	unk_8004269C	unk_8004269C			dataGetLayer@0x80016F80	
 0x800426A0	2	u16	u16:1	W	unk_800426A0	unk_800426A0			dataGetFX@0x80017040	
 0x800426B0+0x4	4	u32	u32:2	W	arr_800426B0[i].previous	previous	decomp struct field SequenceNode.previous (port generator comment)	low	seq_note_pool_init@0x800171C0 | array 0x800426B0 stride 0x18	
-0x80043EB0	4	u32	u32:58	RW	unk_80043EB0	unk_80043EB0			seq_note_pool_init@0x800171C0;seq_notes_release@0x8001729C;seq_note_alloc@0x800173B4;seq_note_free@0x80017410;seq_keyoff_note_free@0x80017470	
+0x80043EB0	4	u32	u32:58	RW	seq	note_free_list	N4b.tsv	high	lane: head of the free SequenceNode pool: seq_note_pool_init links 256 nodes, seq_note_alloc pops it, seq_note_free pushes | seq_note_pool_init@0x800171C0;seq_notes_release@0x8001729C;seq_note_alloc@0x800173B4;seq_note_free@0x80017410;seq_keyoff_note_free@0x80017470	
 0x80043EB8+0x0	4	u32	u32:16	RW	arr_80043EB8[i].identifier	identifier	decomp struct field SequenceContext.identifier (port generator comment)	low	seq_public_id_new@0x800175B4;seqGetPrivateId@0x80017644;seqStartPlay@0x800178B0;seqKillAllInstances@0x80018E6C | array 0x80043EB8 stride 0xFF8	
 0x80043EB8+0x4	4	u32	u32:2	RW	arr_80043EB8[i].bank_a	bank_a	decomp struct field SequenceContext.bank_a (port generator comment)	low	seqStartPlay@0x800178B0 | array 0x80043EB8 stride 0xFF8	
 0x80043EB8+0x8	0	(address passed)			arr_80043EB8[i].unk_8	unk_8			seqStartPlay@0x800178B0 | array 0x80043EB8 stride 0xFF8	
@@ -441,17 +441,17 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80043EB8+0xFE4	4	u32	u32:2	W	arr_80043EB8[i].firstFE4	firstFE4	decomp struct field SequenceContext.firstFE4 (port generator comment)	low	seqMute@0x800190AC | array 0x80043EB8 stride 0xFF8	
 0x80043EB8+0xFE8	4	u32	u32:2	W	arr_80043EB8[i].secondFE8	secondFE8	decomp struct field SequenceContext.secondFE8 (port generator comment)	low	seqMute@0x800190AC | array 0x80043EB8 stride 0xFF8	
 0x80043EB8+0xFEC	2	u16	u16:2	W	arr_80043EB8[i].valueFEC	valueFEC	decomp struct field SequenceContext.valueFEC (port generator comment)	low	seqSpeed@0x80018F20 | array 0x80043EB8 stride 0xFF8	
-0x80043EB8+0xFEE	1	u8	u8:24	RW	arr_80043EB8[i].unk_FEE	unk_FEE			seqPause@0x80018C2C;seqSpeed@0x80018F20;seqContinue@0x80018FEC;seqMute@0x800190AC;seqVolume@0x80019194 (+1 more) | array 0x80043EB8 stride 0xFF8	
+0x80043EB8+0xFEE	1	u8	u8:24	RW	arr_80043EB8[i]	flags	N4b.tsv	high	lane: SequenceContext flags byte: seqPause/seqVolume set 8, sndSeqContinue clears 8, seqMute 16, seqSpeed 32, seqVolume 128 | seqPause@0x80018C2C;seqSpeed@0x80018F20;seqContinue@0x80018FEC;seqMute@0x800190AC;seqVolume@0x80019194 (+1 more) | array 0x80043EB8 stride 0xFF8	
 0x80043EB8+0xFF0	4	u32	u32:6	W	arr_80043EB8[i].pendingFF0	pendingFF0	decomp struct field SequenceContext.pendingFF0 (port generator comment)	low	seqStop@0x80018D40;seqVolume@0x80019194;seqCrossFade@0x80019490 | array 0x80043EB8 stride 0xFF8 | other decomp names SequenceContext.pendingResult	
 0x80043EB8+0xFF4	1	u8	u8:2	W	arr_80043EB8[i].pending	pending	decomp struct field SequenceContext.pending (port generator comment)	low	seqStartPlay@0x800178B0;seqCrossFade@0x80019490 | array 0x80043EB8 stride 0xFF8	
-0x8004BE78	4	u32	u32:9	RW	unk_8004BE78	unk_8004BE78			seq_track_events_handle@0x80017D38;seq_pitchbend_stream_handle@0x8001824C;seq_modwheel_stream_handle@0x80018448;seq_tempo_track_handle@0x80018A30;seqHandle@0x800198C8	
+0x8004BE78	4	u32	u32:9	RW	seq	current_index	N4b.tsv	medium	lane: seqHandle stores the instance index i here; passed as the set argument to synthStartSound and inpSetMidiCtrl in the track handlers | seq_track_events_handle@0x80017D38;seq_pitchbend_stream_handle@0x8001824C;seq_modwheel_stream_handle@0x80018448;seq_tempo_track_handle@0x80018A30;seqHandle@0x800198C8	
 0x8004BE78+0x0	2	s16	s16:2	RW	arr_8004BE78[i].unk_0	unk_0			synth_var_get@0x80023AD4;synth_var_set@0x80023B50 | array 0x8004BE78 stride 0x2	
-0x8004BE7B	1	u8	u8:3	R	unk_8004BE7B	unk_8004BE7B			seq_channel_ctrl130_set@0x800177EC;seq_channel_volume_set@0x80017824;seq_track_events_handle@0x80017D38	
-0x8004BE7C	1	u8	u8:2	RW	unk_8004BE7C	unk_8004BE7C			seq_track_events_handle@0x80017D38;seqHandle@0x800198C8	
-0x8004BE80	4	u32	u32:175	RW	unk_8004BE80	unk_8004BE80			seq_note_alloc@0x800173B4;seq_note_free@0x80017410;seq_keyoff_note_free@0x80017470;seq_note_to_keyoff@0x800174D0;seq_keyoff_notes_reap@0x80017540 (+11 more)	
-0x8004BE84	4	u32	u32:6	RW	unk_8004BE84	unk_8004BE84			seq_id_counter_reset@0x800175A8;seq_public_id_new@0x800175B4	
+0x8004BE7B	1	u8	u8:3	R	seq	current_index_byte	N4b.tsv	medium	lane: low byte of seq.current_index (big-endian) read as the set argument of inpSetMidiCtrl by seq_channel_volume_set/ctrl130_set | seq_channel_ctrl130_set@0x800177EC;seq_channel_volume_set@0x80017824;seq_track_events_handle@0x80017D38	
+0x8004BE7C	1	u8	u8:2	RW	seq	current_fade_out_active	N4b.tsv	medium	lane: seqHandle stores synthIsFadeOutActive(channel) for the current instance; read in seq_track_events_handle | seq_track_events_handle@0x80017D38;seqHandle@0x800198C8	
+0x8004BE80	4	u32	u32:175	RW	seq	current_context	N4b.tsv	high	lane: pointer to the SequenceContext being stepped; seqHandle sets it per instance, seq_note_alloc/note_free reach the +0xF78/+0xF7C lists through it | seq_note_alloc@0x800173B4;seq_note_free@0x80017410;seq_keyoff_note_free@0x80017470;seq_note_to_keyoff@0x800174D0;seq_keyoff_notes_reap@0x80017540 (+11 more)	
+0x8004BE84	4	u32	u32:6	RW	seq	public_id_counter	N4b.tsv	high	lane: seqInit/seq_id_counter_reset zero it; seq_public_id_new post-increments it (31-bit public sequence id) | seq_id_counter_reset@0x800175A8;seq_public_id_new@0x800175B4	
 0x8004BE90	4	u32	u32:12	RW	ticks_04BE90	ticks_04BE90	ours wave2/musyx/overrides/macHandle.c:32 (TICKS)	medium	synth_portamento_apply@0x80019AD4;synth_voices_update@0x8001A658;synth_update@0x8001B154;macHandle@0x80023E9C;lfo@wave2/musyx/overrides/synth_voices_update.c | "u32 ticks per audio frame"	name shared with another address
-0x8004BE94	1	u8	u8:4	RW	unk_8004BE94	unk_8004BE94			snd_init_engine@0x800107E0;voiceAllocate@0x8001F13C;sndIsIdle@0x800202C4	
+0x8004BE94	1	u8	u8:4	RW	voice_pool	alloc_locked	N4b.tsv	high	lane: voiceAllocate returns -1 while it is non-zero; snd_init_engine/sndIsIdle also read it | snd_init_engine@0x800107E0;voiceAllocate@0x8001F13C;sndIsIdle@0x800202C4	
 0x8004BE98+0x0	2	s16	s16:1/u16:1	W	arr_8004BE98[i].word	word	decomp struct field MacroCommand_800225AC.word (port generator comment)	low	synthInit@0x8001C1D8;synth_mcmd_send_flag@0x800225AC | array 0x8004BE98 stride 0x2	
 0x8004BEB8+0x0	4	u32	u32:7	RW	arr_8004BEB8[i].command00	command00	decomp struct field VoiceState.command00 (port generator comment)	low	synth_legato_retrigger@0x80019C8C;synth_layer_start@0x80019F48;synth_voices_update@0x8001A658;synthInit@0x8001C1D8;func_8001F898@0x8001F898 (+4 more) | array 0x8004BEB8 stride 0x1A0 | other decomp names VoiceState_80019C8C.command00,MacroState.start00	
 0x8004BEB8+0x4	4	u32	u32:1	W	arr_8004BEB8[i].current04	current04	decomp struct field MacroState.current04 (port generator comment)	low	macStart@0x80024988 | array 0x8004BEB8 stride 0x1A0	
@@ -523,7 +523,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8004BEB8+0x178	4	u32	u32:1	W	synth_voices[i].lfo[1]	period	N4.tsv	medium	lane: synthInit (0x8001C1D8) clears it; it is lfo[1].period (+0x16C + 0xC) | synthInit@0x8001C1D8 | array 0x8004BEB8 stride 0x1A0	
 0x8004BEB8+0x17C	2	u16	u16:1	W	synth_voices[i].lfo[1]	value	N4.tsv	medium	lane: synthInit clears it; it is lfo[1].value (+0x170 + 0xC) | synthInit@0x8001C1D8 | array 0x8004BEB8 stride 0x1A0	
 0x8004F2B8+0x0	1	u8	u8:2	RW	arr_8004F2B8[i].unk_0	unk_0			seqStartPlay@0x800178B0;synth_voices_update@0x8001A658 | array 0x8004F2B8 stride 0x1	
-0x8004F2F8	1	u8	u8:3	RW	unk_8004F2F8	unk_8004F2F8			synth_voices_update@0x8001A658;synthInit@0x8001C1D8;snd_set_mono@0x80020518	
+0x8004F2F8	1	u8	u8:3	RW	synth	mono	N4b.tsv	high	lane: synthInit clears it; snd_set_mono sets it; synth_voices_update forces pan centre and no surround when set | synth_voices_update@0x8001A658;synthInit@0x8001C1D8;snd_set_mono@0x80020518	
 0x8004F300+0x0	4	u32	u32:10	RW	arr_8004F300[i].volume	volume	decomp struct field MasterFader.volume (port generator comment)	low	synth_voices_update@0x8001A658;synthVolume@0x8001B9F8;synthInit@0x8001C1D8 | array 0x8004F300 stride 0x28	
 0x8004F300+0x4	4	u32	u32:11	RW	arr_8004F300[i].target	target	decomp struct field MasterFader.target (port generator comment)	low	synth_voices_update@0x8001A658;synthVolume@0x8001B9F8;synthInit@0x8001C1D8 | array 0x8004F300 stride 0x28	
 0x8004F300+0x8	4	s32	s32:5/u32:1	RW	arr_8004F300[i].delta	delta	decomp struct field MasterFader.delta (port generator comment)	low	synth_voices_update@0x8001A658;synthVolume@0x8001B9F8;synthIsFadeOutActive@0x8001BDB8 | array 0x8004F300 stride 0x28 | other decomp names ChannelState.flags08	
@@ -539,17 +539,17 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8004F648	4	u32	u32:1	W	unk_8004F648	unk_8004F648			synthInit@0x8001C1D8	
 0x8004F670	4	u32	u32:1	W	unk_8004F670	unk_8004F670			synthInit@0x8001C1D8	
 0x8004F7EC	1	u8	u8:1	W	unk_8004F7EC	unk_8004F7EC			synthInit@0x8001C1D8	
-0x8004F800	4	s32	s32:5	RW	unk_8004F800	unk_8004F800			hwFrq2Pitch@0x80014D30;seq_tick_rate_update@0x8001897C;synth_update@0x8001B154;synthInit@0x8001C1D8;sndGetPitch@0x8001E50C	
+0x8004F800	4	s32	s32:5	RW	synth	mixer_rate	N4b.tsv	high	lane: synthInit stores the mixer rate configuration; hwFrq2Pitch and seq_tick_rate_update divide by it | hwFrq2Pitch@0x80014D30;seq_tick_rate_update@0x8001897C;synth_update@0x8001B154;synthInit@0x8001C1D8;sndGetPitch@0x8001E50C	
 0x8004F804	4	u32	u32:1	W	unk_8004F804	unk_8004F804			synthInit@0x8001C1D8	
-0x8004F808	4	s32	s32:3/u32:2	RW	unk_8004F808	unk_8004F808			hw_init_common@0x80014198;seq_tick_rate_update@0x8001897C;seqHandle@0x800198C8;synth_update@0x8001B154	
+0x8004F808	4	s32	s32:3/u32:2	RW	synth	frame_samples	N4b.tsv	high	lane: hw_init_common stores subframes_per_frame*192 (samples per video frame); seqHandle/synth_update act only when non-zero, seq_tick_rate_update scales by it | hw_init_common@0x80014198;seq_tick_rate_update@0x8001897C;seqHandle@0x800198C8;synth_update@0x8001B154	
 0x8004F810	4	u32	u32:1	W	unk_8004F810	unk_8004F810			hw_init_common@0x80014198	
 0x8004F810+0x106	1	s8	s8:2	W	arr_8004F810[i].text	text	decomp struct field AudioConfiguration.text (port generator comment)	low	hw_init_common@0x80014198 | array 0x8004F810 stride 0x1	
 0x8004F814	1	u8	u8:1	W	unk_8004F814	unk_8004F814			hw_init_common@0x80014198	
 0x8004F815	1	u8	u8:1	W	unk_8004F815	unk_8004F815			hw_init_common@0x80014198	
-0x8004FA18	1	u8	u8:24	RW	unk_8004FA18	unk_8004FA18			sndInit@0x80010840;snd_reinit@0x800108E0;synth_legato_retrigger@0x80019C8C;synth_voices_update@0x8001A658;streamInit@0x8001C390 (+8 more)	
-0x8004FA19	1	u8	u8:2	W	unk_8004FA19	unk_8004FA19			sndInit@0x80010840;snd_reinit@0x800108E0	
-0x8004FA1A	1	u8	u8:2	W	unk_8004FA1A	unk_8004FA1A			sndInit@0x80010840;snd_reinit@0x800108E0	
-0x8004FA20+0x0	4	u32	u32:2	RW	arr_8004FA20[i].unk_0	unk_0			synthSetBpm@0x80019A60;synthGetTicksPerSecond@0x80019AA8 | array 0x8004FA20 stride 0x4	
+0x8004FA18	1	u8	u8:24	RW	snd_engine	voice_count	N4b.tsv	high	lane: snd_reinit stores the voice count (or 32); streamInit/streamHandle loop to it; voiceAllocate compares class limits against it | sndInit@0x80010840;snd_reinit@0x800108E0;synth_legato_retrigger@0x80019C8C;synth_voices_update@0x8001A658;streamInit@0x8001C390 (+8 more)	
+0x8004FA19	1	u8	u8:2	W	voice_pool	sequenced_limit	N4b.tsv	medium	lane: voiceAllocate limit for sequenced voices (header comment) | sndInit@0x80010840;snd_reinit@0x800108E0	
+0x8004FA1A	1	u8	u8:2	W	voice_pool	external_limit	N4b.tsv	medium	lane: voiceAllocate limit for external voices (header comment) | sndInit@0x80010840;snd_reinit@0x800108E0	
+0x8004FA20+0x0	4	u32	u32:2	RW	synth_tick_rate[i]	rate	N4b.tsv	high	lane: synthSetBpm stores bpm*8*1536/240 per MIDI set; synthGetTicksPerSecond reads it (set 255 uses the last slot) | synthSetBpm@0x80019A60;synthGetTicksPerSecond@0x80019AA8 | array 0x8004FA20 stride 0x4	
 0x8004FA38+0x0	1	u8	u8:1	W	arr_8004FA38[i].unk_0	unk_0			streamInit@0x8001C390 | array 0x8004FA38 stride 0x18	
 0x8004FA50+0x0	1	u8	u8:2	R	arr_8004FA50[i].mode	mode	decomp struct field SampleBuffer.mode (port generator comment)	low	streamHandle@0x8001C3CC;stream_buffers_flush@0x8001C508 | array 0x8004FA50 stride 0x18	
 0x8004FA50+0x4	4	u32	u32:2	R	arr_8004FA50[i].callback	callback	decomp struct field SampleBuffer.callback (port generator comment)	low	streamHandle@0x8001C3CC | array 0x8004FA50 stride 0x18	
@@ -557,12 +557,12 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8004FA50+0xC	4	u32	u32:3	R	arr_8004FA50[i].samples	samples	decomp struct field SampleBuffer.samples (port generator comment)	low	streamHandle@0x8001C3CC;stream_buffers_flush@0x8001C508 | array 0x8004FA50 stride 0x18	
 0x8004FA50+0x10	4	u32	u32:11	RW	arr_8004FA50[i].position	position	decomp struct field SampleBuffer.position (port generator comment)	low	streamHandle@0x8001C3CC | array 0x8004FA50 stride 0x18	
 0x8004FA50+0x14	4	u32	u32:2	R	arr_8004FA50[i].context	context	decomp struct field SampleBuffer.context (port generator comment)	low	streamHandle@0x8001C3CC | array 0x8004FA50 stride 0x18	
-0x8004FD50	4	u32	u32:7	RW	unk_8004FD50	unk_8004FD50			s3d_emitter_shutdown@0x8001D084;s3d_emitters_remove_all@0x8001D578;s3dHandle@0x8001DDE0;s3dInit@0x8001E0C0	
+0x8004FD50	4	u32	u32:7	RW	s3d	emitter_list	N4b.tsv	high	lane: head of the emitter StateNode list: s3dInit clears it, s3d_emitters_remove_all walks and unlinks it | s3d_emitter_shutdown@0x8001D084;s3d_emitters_remove_all@0x8001D578;s3dHandle@0x8001DDE0;s3dInit@0x8001E0C0	
 0x8004FD54	4	u32	u32:2	RW	unk_8004FD54	unk_8004FD54			s3d_emitter_calc@0x8001C860;s3dInit@0x8001E0C0	
 0x8004FDA0+0x0	4	u32	u32:4	RW	arr_8004FDA0[i].identifier	identifier	decomp struct field EmitGroup.identifier (port generator comment)	low	s3d_running_emitter_add@0x8001D944;s3d_starting_emitter_add@0x8001DA74 | array 0x8004FDA0 stride 0xC	
 0x8004FDA0+0x4	4	u32	u32:5	RW	arr_8004FDA0[i].large	large	decomp struct field EmitGroup.large (port generator comment)	low	s3d_running_emitter_add@0x8001D944;s3d_starting_emitter_add@0x8001DA74;s3d_emitters_start@0x8001DC08 | array 0x8004FDA0 stride 0xC | other decomp names SpatialGroup.pending	
 0x8004FDA0+0x8	4	u32	u32:9	RW	arr_8004FDA0[i].active	active	decomp struct field SpatialGroup.active (port generator comment)	low	s3d_running_emitter_add@0x8001D944;s3d_starting_emitter_add@0x8001DA74;s3d_emitters_start@0x8001DC08 | array 0x8004FDA0 stride 0xC | other decomp names EmitGroup.small	
-0x8004FF20	1	u8	u8:13	RW	unk_8004FF20	unk_8004FF20			s3d_start_lists_clear@0x8001D928;s3d_running_emitter_add@0x8001D944;s3d_starting_emitter_add@0x8001DA74;s3d_emitters_start@0x8001DC08	
+0x8004FF20	1	u8	u8:13	RW	s3d	group_count	N4b.tsv	high	lane: s3d_starting_emitter_add scans EmitGroup records (0x8004FDA0, 12 bytes) up to it and appends at it (max 32); s3d_start_lists_clear zeroes it | s3d_start_lists_clear@0x8001D928;s3d_running_emitter_add@0x8001D944;s3d_starting_emitter_add@0x8001DA74;s3d_emitters_start@0x8001DC08	
 0x8004FF28+0x0	4	u32	u32:2	W	arr_8004FF28[i].next	next	decomp struct field LargeNode.next (port generator comment)	low	s3d_starting_emitter_add@0x8001DA74 | array 0x8004FF28 stride 0x1C	
 0x8004FF28+0x4	4	f32	f32:1	W	arr_8004FF28[i].distance	distance	decomp struct field LargeNode.distance (port generator comment)	low	s3d_starting_emitter_add@0x8001DA74 | array 0x8004FF28 stride 0x1C	
 0x8004FF28+0x8	4	f32	f32:1	W	arr_8004FF28[i].first	first	decomp struct field LargeNode.first (port generator comment)	low	s3d_starting_emitter_add@0x8001DA74 | array 0x8004FF28 stride 0x1C	
@@ -570,43 +570,43 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8004FF28+0x10	4	f32	f32:1	W	arr_8004FF28[i].third	third	decomp struct field LargeNode.third (port generator comment)	low	s3d_starting_emitter_add@0x8001DA74 | array 0x8004FF28 stride 0x1C	
 0x8004FF28+0x14	4	f32	f32:1	W	arr_8004FF28[i].fourth	fourth	decomp struct field LargeNode.fourth (port generator comment)	low	s3d_starting_emitter_add@0x8001DA74 | array 0x8004FF28 stride 0x1C	
 0x8004FF28+0x18	4	u32	u32:1	W	arr_8004FF28[i].object	object	decomp struct field LargeNode.object (port generator comment)	low	s3d_starting_emitter_add@0x8001DA74 | array 0x8004FF28 stride 0x1C	
-0x800502A8	1	u8	u8:8	RW	unk_800502A8	unk_800502A8			s3d_start_lists_clear@0x8001D928;s3d_starting_emitter_add@0x8001DA74	
+0x800502A8	1	u8	u8:8	RW	s3d	start_queue_count	N4b.tsv	high	lane: s3d_starting_emitter_add takes 28-byte LargeNodes at 0x8004FF28 + count*28 (max 32) and increments it; s3d_start_lists_clear zeroes it | s3d_start_lists_clear@0x8001D928;s3d_starting_emitter_add@0x8001DA74	
 0x800502B0+0x0	4	u32	u32:1	W	arr_800502B0[i].next	next	decomp struct field SmallNode.next (port generator comment)	low	s3d_running_emitter_add@0x8001D944 | array 0x800502B0 stride 0xC	
 0x800502B0+0x4	4	f32	f32:1	W	arr_800502B0[i].distance	distance	decomp struct field SmallNode.distance (port generator comment)	low	s3d_running_emitter_add@0x8001D944 | array 0x800502B0 stride 0xC	
 0x800502B0+0x8	4	u32	u32:1	W	arr_800502B0[i].object	object	decomp struct field SmallNode.object (port generator comment)	low	s3d_running_emitter_add@0x8001D944 | array 0x800502B0 stride 0xC	
-0x80050430	1	u8	u8:9	RW	unk_80050430	unk_80050430			s3d_start_lists_clear@0x8001D928;s3d_running_emitter_add@0x8001D944	
+0x80050430	1	u8	u8:9	RW	s3d	running_entry_count	N4b.tsv	high	lane: s3d_running_emitter_add takes 12-byte small nodes at 0x800502B0 indexed by it; s3d_start_lists_clear zeroes it | s3d_start_lists_clear@0x8001D928;s3d_running_emitter_add@0x8001D944	
 0x8005043D+0x0	1	u8	u8:2	W	arr_8005043D[i].unk_0	unk_0			voice_free_list_init@0x8001F7EC | array 0x8005043D stride 0x4	
 0x80050440	1	u8	u8:2	W	unk_80050440	unk_80050440			voice_free_list_init@0x8001F7EC	
 0x80050440+0x0	1	u8	u8:8	RW	arr_80050440[i].previous	previous	decomp struct field FreeLink.previous (port generator comment)	low	voiceAllocate@0x8001F13C;voiceFree@0x8001F6EC;voice_free_list_init@0x8001F7EC | array 0x80050440 stride 0x4 | other decomp names ChannelLink.previous	
 0x80050440+0x1	1	u8	u8:9	RW	arr_80050440[i].next	next	decomp struct field FreeLink.next (port generator comment)	low	voiceAllocate@0x8001F13C;voiceFree@0x8001F6EC;voice_free_list_init@0x8001F7EC | array 0x80050440 stride 0x4 | other decomp names ChannelLink.next	
 0x80050440+0x2	2	u16	u16:6	RW	arr_80050440[i].active	active	decomp struct field FreeLink.active (port generator comment)	low	voiceAllocate@0x8001F13C;voiceFree@0x8001F6EC;voice_free_list_init@0x8001F7EC | array 0x80050440 stride 0x4 | other decomp names ChannelLink.flags	
-0x800504C0	1	u8	u8:6	RW	unk_800504C0	unk_800504C0			voiceAllocate@0x8001F13C;voiceFree@0x8001F6EC;voice_free_list_init@0x8001F7EC	
-0x800504C1	1	u8	u8:7	RW	unk_800504C1	unk_800504C1			voiceAllocate@0x8001F13C;voiceFree@0x8001F6EC;voice_free_list_init@0x8001F7EC	
-0x800504C2	1	u8	u8:7	RW	unk_800504C2	unk_800504C2			voiceAllocate@0x8001F13C;voiceFree@0x8001F6EC;voiceInit@0x8001F864	
-0x800504C3	1	u8	u8:7	RW	unk_800504C3	unk_800504C3			voiceAllocate@0x8001F13C;voiceFree@0x8001F6EC;voiceInit@0x8001F864	
+0x800504C0	1	u8	u8:6	RW	voice_pool	free_head	N4b.tsv	high	lane: voiceFree: free-list head (255 = empty); voiceAllocate takes the head voice | voiceAllocate@0x8001F13C;voiceFree@0x8001F6EC;voice_free_list_init@0x8001F7EC	
+0x800504C1	1	u8	u8:7	RW	voice_pool	free_tail	N4b.tsv	high	lane: voiceFree appends the freed voice after this tail index | voiceAllocate@0x8001F13C;voiceFree@0x8001F6EC;voice_free_list_init@0x8001F7EC	
+0x800504C2	1	u8	u8:7	RW	voice_pool	external_in_use	N4b.tsv	high	lane: count of external (sound effect) voices in use; voiceAllocate compares it with limit 0x8004FA1A, voiceFree decrements when the voice's external flag is set | voiceAllocate@0x8001F13C;voiceFree@0x8001F6EC;voiceInit@0x8001F864	
+0x800504C3	1	u8	u8:7	RW	voice_pool	sequenced_in_use	N4b.tsv	high	lane: count of sequenced voices in use; voiceAllocate compares it with limit 0x8004FA19, voiceFree decrements otherwise | voiceAllocate@0x8001F13C;voiceFree@0x8001F6EC;voiceInit@0x8001F864	
 0x800504C8+0x0	1	u8	u8:7	RW	arr_800504C8[i].previous	previous	decomp struct field ChannelLink_8001EE9C.previous (port generator comment)	low	voiceRemovePriority@0x8001EE9C;voiceSetPriority@0x8001EF8C | array 0x800504C8 stride 0x4 | other decomp names ChannelLink.previous	
 0x800504C8+0x1	1	u8	u8:9	RW	arr_800504C8[i].next	next	decomp struct field ChannelLink_8001EE9C.next (port generator comment)	low	voiceRemovePriority@0x8001EE9C;voiceSetPriority@0x8001EF8C;voiceAllocate@0x8001F13C | array 0x800504C8 stride 0x4 | other decomp names ChannelLink.next	
 0x800504C8+0x2	2	u16	u16:6	RW	arr_800504C8[i].active	active	decomp struct field ChannelLink_8001EE9C.active (port generator comment)	low	voiceInitPrioSort@0x8001EE34;voiceRemovePriority@0x8001EE9C;voiceSetPriority@0x8001EF8C | array 0x800504C8 stride 0x4 | other decomp names ChannelLink.active	
-0x80050548+0x0	1	u8	u8:10	RW	arr_80050548[i].unk_0	unk_0			voiceInitPrioSort@0x8001EE34;voiceRemovePriority@0x8001EE9C;voiceSetPriority@0x8001EF8C;voiceAllocate@0x8001F13C | array 0x80050548 stride 0x1	
+0x80050548+0x0	1	u8	u8:10	RW	voice_channel_head[i]	voice_index	N4b.tsv	high	lane: voiceSetPriority pushes a voice at the head of its channel list (255 = empty); voiceRemovePriority unlinks | voiceInitPrioSort@0x8001EE34;voiceRemovePriority@0x8001EE9C;voiceSetPriority@0x8001EF8C;voiceAllocate@0x8001F13C | array 0x80050548 stride 0x1	
 0x80050648+0x0	2	u16	u16:13	RW	arr_80050648[i].next	next	decomp struct field GroupLink_8001EE9C.next (port generator comment)	low	voiceRemovePriority@0x8001EE9C;voiceSetPriority@0x8001EF8C;voiceAllocate@0x8001F13C | array 0x80050648 stride 0x4 | other decomp names GroupLink.next	
 0x80050648+0x2	2	u16	u16:9	RW	arr_80050648[i].previous	previous	decomp struct field GroupLink.previous (port generator comment)	low	voiceRemovePriority@0x8001EE9C;voiceSetPriority@0x8001EF8C | array 0x80050648 stride 0x4 | other decomp names GroupLink_8001EE9C.previous	
-0x80050A48	2	u16	u16:12	RW	unk_80050A48	unk_80050A48			voiceInitPrioSort@0x8001EE34;voiceRemovePriority@0x8001EE9C;voiceSetPriority@0x8001EF8C;voiceAllocate@0x8001F13C	
-0x80050A4C	4	u32	u32:5	RW	unk_80050A4C	unk_80050A4C			vidInit@0x8001E9B0;vid_next_id@0x8001EAEC	
+0x80050A48	2	u16	u16:12	RW	voice_group_list	head	N4b.tsv	high	lane: voiceSetPriority compares and links GroupLink nodes against it (0xFFFF = empty) | voiceInitPrioSort@0x8001EE34;voiceRemovePriority@0x8001EE9C;voiceSetPriority@0x8001EF8C;voiceAllocate@0x8001F13C	
+0x80050A4C	4	u32	u32:5	RW	vid_list	next_id	N4b.tsv	high	lane: vid_next_id/vidMakeNew post-increment it (skipping 0xFFFFFFFF); vidInit resets it | vidInit@0x8001E9B0;vid_next_id@0x8001EAEC	
 0x80050A50+0x4	4	u32	u32:1	W	arr_80050A50[i].previous	previous	decomp struct field SequenceNode.previous (port generator comment)	low	vidInit@0x8001E9B0 | array 0x80050A50 stride 0x10	
-0x80050C50	4	u32	u32:11	RW	unk_80050C50	unk_80050C50			vidInit@0x8001E9B0;vid_list_find@0x8001EAA0;vidRemoveVoiceReferences@0x8001EB10;vidMakeNew@0x8001ECE0	
-0x80050C54	4	u32	u32:25	RW	unk_80050C54	unk_80050C54			vidInit@0x8001E9B0;vidRemoveVoiceReferences@0x8001EB10;vidMakeNew@0x8001ECE0	
+0x80050C50	4	u32	u32:11	RW	vid_list	head	N4b.tsv	high	lane: head of the sorted voice-id node list searched by vid_list_find/vidMakeNew/vidGetInternalId (audio-musyx.md handle list) | vidInit@0x8001E9B0;vid_list_find@0x8001EAA0;vidRemoveVoiceReferences@0x8001EB10;vidMakeNew@0x8001ECE0	
+0x80050C54	4	u32	u32:25	RW	vid_list	free_nodes	N4b.tsv	high	lane: head of the free vid node list; voiceKill returns the voice's node to it | vidInit@0x8001E9B0;vidRemoveVoiceReferences@0x8001EB10;vidMakeNew@0x8001ECE0	
 0x80050C60+0x0	1	u8	u8:2	RW	arr_80050C60[i].unk_0[j]	unk_0			inpSetMidiLastNote@0x80020F4C;inpGetMidiLastNote@0x80020F98 | array 0x80050C60 stride 0x10	
 0x80050CE0+0x0	1	u8	u8:2	RW	arr_80050CE0[i].unk_0	unk_0			inpSetMidiLastNote@0x80020F4C;inpGetMidiLastNote@0x80020F98 | array 0x80050CE0 stride 0x1	
-0x80050D00+0x0	1	u8	u8:4	RW	arr_80050D00[i].unk_0[j]	unk_0			inpSetMidiCtrl@0x80020610;inpResetMidiCtrl@0x80020820;inpGetMidiCtrl@0x80020A04 | array 0x80050D00 stride 0x860	
-0x80055000+0x0	1	u8	u8:6	RW	arr_80055000[i].unk_0[j]	unk_0			inpSetMidiCtrl@0x80020610;inpResetMidiCtrl@0x80020820;inpGetMidiCtrl@0x80020A04;inpFXCopyCtrl@0x80020DA8 | array 0x80055000 stride 0x86	
-0x80055000+0x0	1	u8	u8:6	RW	arr_80055000[i].unk_0	unk_0			inpFXCopyCtrl@0x80020DA8 | array 0x80055000 stride 0x87	
+0x80050D00+0x0	1	u8	u8:4	RW	midi_ctrl_block[i]	ctrl	N4b.tsv	medium	lane: MIDI controller blocks at 0x80050D00 + set*2144 + channel*134 (audio-musyx.md); inpSetMidiCtrl/inpGetMidiCtrl index the bytes | inpSetMidiCtrl@0x80020610;inpResetMidiCtrl@0x80020820;inpGetMidiCtrl@0x80020A04 | array 0x80050D00 stride 0x860	
+0x80055000+0x0	1	u8	u8:6	RW	midi_ctrl_block[i]	ctrl	N4b.tsv	medium	lane: MIDI controller block row of set 255 at 0x80055000 + channel*134 (audio-musyx.md); inpFXCopyCtrl copies rows | inpSetMidiCtrl@0x80020610;inpResetMidiCtrl@0x80020820;inpGetMidiCtrl@0x80020A04;inpFXCopyCtrl@0x80020DA8 | array 0x80055000 stride 0x86	
+0x80055000+0x0	1	u8	u8:6	RW	midi_ctrl_block[i]	ctrl	N4b.tsv	medium	lane: MIDI controller block row of set 255 at 0x80055000 + channel*134 (audio-musyx.md); inpFXCopyCtrl copies rows | inpFXCopyCtrl@0x80020DA8 | array 0x80055000 stride 0x87	
 0x80055000+0x1	1	u8	u8:4	RW	arr_80055000[i].unk_1	unk_1			inpFXCopyCtrl@0x80020DA8 | array 0x80055000 stride 0x87	
 0x80055000+0x20	1	u8	u8:2	RW	arr_80055000[i].unk_20	unk_20			inpFXCopyCtrl@0x80020DA8 | array 0x80055000 stride 0x87	
 0x800560C0+0x0	1	u8	u8:2	RW	arr_800560C0[i].unk_0[j]	unk_0			synth_porta_flag_set@0x80020FDC;synth_porta_flag_get@0x80021028 | array 0x800560C0 stride 0x10	
 0x80056140+0x0	1	u8	u8:2	RW	arr_80056140[i].unk_0	unk_0			synth_porta_flag_set@0x80020FDC;synth_porta_flag_get@0x80021028 | array 0x80056140 stride 0x1	
 0x80056160+0x0	1	u8	u8:1	W	arr_80056160[i].unk_0[j]	unk_0			voiceInitLastStarted@0x800218CC | array 0x80056160 stride 0x10	
 0x80056160+0x0	1	u8	u8:4	RW	arr_80056160[i].unk_0	unk_0			voiceIsLastStarted@0x80021764;voiceSetLastStarted@0x800217E4;voiceResetLastStarted@0x80021844 | array 0x80056160 stride 0x11	
-0x800561E0+0x0	1	u8	u8:5	RW	arr_800561E0[i].unk_0	unk_0			voiceIsLastStarted@0x80021764;voiceSetLastStarted@0x800217E4;voiceResetLastStarted@0x80021844;voiceInitLastStarted@0x800218CC | array 0x800561E0 stride 0x1	
+0x800561E0+0x0	1	u8	u8:5	RW	last_started[i]	voice_index	N4b.tsv	high	lane: voiceInitLastStarted sets 255 for the 32 external voices; voiceSetLastStarted stores the index; voiceIsLastStarted compares | voiceIsLastStarted@0x80021764;voiceSetLastStarted@0x800217E4;voiceResetLastStarted@0x80021844;voiceInitLastStarted@0x800218CC | array 0x800561E0 stride 0x1	
 0x80056200	1	u8	u8:3	RW	count	count	ours wave2/musyx/overrides/macHandle.c:31 (COUNT)	high	macHandle@0x80023E9C | "u8 commands executed in this slice"	
 0x80056208	4	u32	u32:1	R	unk_80056208	unk_80056208			synth_mcmd_start_sample@0x80022874	
 0x8005620C	4	u32	u32:1	R	unk_8005620C	unk_8005620C			synth_mcmd_start_sample@0x80022874	
@@ -643,27 +643,27 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8010FFD4+0x0	4	s32	s32:1	R	arr_8010FFD4[i].unk_0	unk_0			music_start_selected@0x800D6160 | array 0x8010FFD4 stride 0x4	
 0x80110020+0x0	4	f32	f32:4	RW	arr_80110020[i].unk_0	unk_0			car_sound_update@0x800E05F0 | array 0x80110020 stride 0x4	
 0x80110030+0x0	4	u32	u32:3	R	arr_80110030[i].unk_0	unk_0			audio_options_layout_measure@0x800D6E7C;audio_options_draw@0x800FF298;audio_options_slide_draw@0x800FEE04 | array 0x80110030 stride 0x4	
-0x8011023C	1	s8	s8:4/u8:1	RW	unk_8011023C	unk_8011023C			bg_gfx_init@boot/boot_gfx.c;sound_frame_update@0x80098FB8;voice_manager_shutdown@0x800C8918	
+0x8011023C	1	s8	s8:4/u8:1	RW	snd_manager	running	N4b.tsv	high	lane: boot_gfx sets 1 at the end of setup; sound_frame_update and voice_manager_shutdown act only while set | bg_gfx_init@boot/boot_gfx.c;sound_frame_update@0x80098FB8;voice_manager_shutdown@0x800C8918	
 0x80110240	4	u32	u32:4	RW	cur_song	cur_song	ours wave2/musyx/overrides/sound_cmd_thread.c:46 (CUR_SONG)	medium	dispatch@wave2/musyx/overrides/sound_cmd_thread.c	
-0x80110244	4	u32	u32:25	RW	unk_80110244	unk_80110244			bg_gfx_init@boot/boot_gfx.c;snd_handle_lookup@0x80091BA8;voice_manager_shutdown@0x800C8918	
-0x80110248	4	u32	u32:4	RW	unk_80110248	unk_80110248			bg_gfx_init@boot/boot_gfx.c;sound_frame_update@0x80098FB8;voice_manager_shutdown@0x800C8918	
-0x8011024C	4	s32	s32:4/u32:1	RW	unk_8011024C	unk_8011024C			bg_gfx_init@boot/boot_gfx.c;sound_frame_update@0x80098FB8;snd_voice_rank_apply@0x800951E0	
-0x80110250	4	s32	s32:4/u32:1	RW	unk_80110250	unk_80110250			bg_gfx_init@boot/boot_gfx.c;sound_frame_update@0x80098FB8;snd_voice_rank_apply@0x800951E0	
-0x80110254	4	u32	u32:20	RW	unk_80110254	unk_80110254			snd_node_alloc@0x80092278	
-0x80110258	4	u32	u32:5	RW	unk_80110258	unk_80110258			event_alloc@0x800D18D8	
-0x8011025C	4	u32	u32:14	RW	unk_8011025C	unk_8011025C			voice_buffers_free@0x800C885C;voice_manager_shutdown@0x800C8918;snd_listener_add@0x800D63EC;game_late_init@0x800EEA7C;snd_listener_voice_pools_init@0x800C84FC	
-0x80110260	4	u32	s32:1/u32:13	RW	unk_80110260	unk_80110260			voice_play_3d@0x800AED64;voice_buffers_free@0x800C885C;voice_manager_shutdown@0x800C8918;game_late_init@0x800EEA7C;snd_listener_voice_pools_init@0x800C84FC	
-0x80110264	4	s32	s32:8	RW	unk_80110264	unk_80110264			bg_gfx_init@boot/boot_gfx.c	
-0x80110268	4	s32	s32:3	RW	unk_80110268	unk_80110268			snd_listener_voice_pools_init@0x800C84FC	
-0x8011026C	4	s32	s32:3	RW	unk_8011026C	unk_8011026C			snd_listener_voice_pools_init@0x800C84FC	
-0x80110270	4	u32	u32:8	RW	unk_80110270	unk_80110270			bg_gfx_init@boot/boot_gfx.c;voice_manager_shutdown@0x800C8918;func_800FE79C@0x800FE79C	
+0x80110244	4	u32	u32:25	RW	snd_sources	table	N4b.tsv	high	lane: pool of 68-byte sound-source nodes allocated in boot_gfx (count*0x44); indexed by handle & index_mask in entity_hierarchy_update | bg_gfx_init@boot/boot_gfx.c;snd_handle_lookup@0x80091BA8;voice_manager_shutdown@0x800C8918	
+0x80110248	4	u32	u32:4	RW	snd_priority_tree	nodes	N4b.tsv	high	lane: boot_gfx allocates n*3*4 bytes (12-byte tree nodes); sound_frame_update indexes it by the tree count at 0x80143F58+4; freed by voice_manager_shutdown | bg_gfx_init@boot/boot_gfx.c;sound_frame_update@0x80098FB8;voice_manager_shutdown@0x800C8918	
+0x8011024C	4	s32	s32:4/u32:1	RW	snd_cmds	start_count	N4b.tsv	high	lane: snd_voice_rank_apply stores start commands in 0x80143AE8[count++]; sound_frame_update resets and sends them | bg_gfx_init@boot/boot_gfx.c;sound_frame_update@0x80098FB8;snd_voice_rank_apply@0x800951E0	
+0x80110250	4	s32	s32:4/u32:1	RW	snd_cmds	stop_count	N4b.tsv	high	lane: snd_voice_rank_apply stores stop commands in 0x80143CF0[count++]; sound_frame_update resets and sends them | bg_gfx_init@boot/boot_gfx.c;sound_frame_update@0x80098FB8;snd_voice_rank_apply@0x800951E0	
+0x80110254	4	u32	u32:20	RW	snd_handle	source_serial	N4b.tsv	high	lane: serial counter stamped into sound-source node tags in voice_play_3d/snd_play/snd_start_cmd; wraps to 1 | snd_node_alloc@0x80092278	
+0x80110258	4	u32	u32:5	RW	snd_handle	event_serial	N4b.tsv	high	lane: serial counter stamped into event node handles in event_alloc; wraps to 1 | event_alloc@0x800D18D8	
+0x8011025C	4	u32	u32:14	RW	snd_buffers	listener	N4b.tsv	medium	lane: heap pointer freed by voice_buffers_free/game_late_init; snd_listener_add returns -1 while it is zero | voice_buffers_free@0x800C885C;voice_manager_shutdown@0x800C8918;snd_listener_add@0x800D63EC;game_late_init@0x800EEA7C;snd_listener_voice_pools_init@0x800C84FC	
+0x80110260	4	u32	s32:1/u32:13	RW	snd_buffers	voice_manager	N4b.tsv	medium	lane: heap pointer freed by voice_buffers_free/game_late_init; voice_play_3d returns -1 while it is zero | voice_play_3d@0x800AED64;voice_buffers_free@0x800C885C;voice_manager_shutdown@0x800C8918;game_late_init@0x800EEA7C;snd_listener_voice_pools_init@0x800C84FC	
+0x80110264	4	s32	s32:8	RW	snd_sources	capacity	N4b.tsv	high	lane: boot_gfx: min(2*v,0x40) raised to v+s4; sizes the 0x44-byte node pool and its free list | bg_gfx_init@boot/boot_gfx.c	
+0x80110268	4	s32	s32:3	RW	snd_buffers	listener_count	N4b.tsv	high	lane: snd_listener_voice_pools_init stores numA and allocates numA*60 bytes at *0x8011025C | snd_listener_voice_pools_init@0x800C84FC	
+0x8011026C	4	s32	s32:3	RW	snd_buffers	voice_manager_count	N4b.tsv	high	lane: snd_listener_voice_pools_init stores numB and allocates numB*44 bytes at *0x80110260 | snd_listener_voice_pools_init@0x800C84FC	
+0x80110270	4	u32	u32:8	RW	events	pool	N4b.tsv	high	lane: boot_gfx allocates 6 records of 0x3C bytes and links them into the event free list 0x80149808 (event_alloc) | bg_gfx_init@boot/boot_gfx.c;voice_manager_shutdown@0x800C8918;func_800FE79C@0x800FE79C	
 0x80110274	1	s8	s8:1/u8:1	RW	unk_80110274	unk_80110274			bg_gfx_init@boot/boot_gfx.c	
-0x80110278	4	s32	s32:1	W	unk_80110278	unk_80110278			sound_frame_update@0x80098FB8	
-0x8011027C	4	s32	s32:3	RW	unk_8011027C	unk_8011027C			sound_frame_update@0x80098FB8	
-0x80110280	4	s32	s32:3	RW	unk_80110280	unk_80110280			sound_frame_update@0x80098FB8	
-0x80110284	1	s8	s8:3	RW	unk_80110284	unk_80110284			voices_update@0x80097CA0;voices_init@0x800A4CB8;voices_shutdown@0x800A4B6C	
-0x80110288	4	u32	u32:5	RW	unk_80110288	unk_80110288			voice_request_start@0x80095D04	
-0x8011028C	4	s32	s32:2/s8:2/u8:1	RW	unk_8011028C	unk_8011028C			voices_update@0x80097CA0;voices_stop_all@0x800958B8;voices_init@0x800A4CB8;voices_shutdown@0x800A4B6C	union? s32/s8/u8
+0x80110278	4	s32	s32:1	W	snd_stats	playing_count	N4b.tsv	high	lane: sound_frame_update stores the playing-list count (0x80144020+4) | sound_frame_update@0x80098FB8	
+0x8011027C	4	s32	s32:3	RW	snd_stats	waiting_state1_count	N4b.tsv	high	lane: sound_frame_update counts waiting sounds in state 1 (header comment) | sound_frame_update@0x80098FB8	
+0x80110280	4	s32	s32:3	RW	snd_stats	waiting_other_count	N4b.tsv	high	lane: sound_frame_update counts waiting sounds in other states (header comment) | sound_frame_update@0x80098FB8	
+0x80110284	1	s8	s8:3	RW	snd_manager	voices_running	N4b.tsv	high	lane: voices_init sets 1 (voice-system-running byte); voices_update acts only while set | voices_update@0x80097CA0;voices_init@0x800A4CB8;voices_shutdown@0x800A4B6C	
+0x80110288	4	u32	u32:5	RW	snd_voices	handle_counter	N4b.tsv	high	lane: voice_request_start builds handle = (counter << 8) | index; counter wraps to 1 at 0xFFFFFF | voice_request_start@0x80095D04	
+0x8011028C	4	s32	s32:2/s8:2/u8:1	RW	snd_voices	stop_pending	N4b.tsv	high	lane: voices_stop_all sets it to 1 (stop-pending byte); voices_update clears it after processing | voices_update@0x80097CA0;voices_stop_all@0x800958B8;voices_init@0x800A4CB8;voices_shutdown@0x800A4B6C	union? s32/s8/u8
 0x80110290+0x0	4	u32	u32:1	R	audio_options.res_names[i]	name	N1.tsv	medium	lane: audio_options_setup: pointer to the resource name of row i | audio_options_setup@0x800D71D0 | array 0x80110290 stride 0x4	
 0x801102B4+0x0	4	s32	s32:2	R	audio_options.rows[i]	res_name_index	N1.tsv	medium	lane: audio_options_setup: index into the name table 0x80110290 for res_record_find_by_name when the node is created | audio_options_setup@0x800D71D0 | array 0x801102B4 stride 0x40	
 0x801102B4+0x4	4	s32	s32:4	RW	arr_801102B4[i].handle	handle	decomp struct field .handle (port generator comment)	low	audio_options_setup@0x800D71D0;audio_options_anim@0x800D6914 | array 0x801102B4 stride 0x40	
@@ -947,7 +947,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80114750+0x0	4	f32	f32:3	R	arr_80114750[i].x	x	decomp struct field .x (port generator comment)	low	screen_dim_curve_set@0x800F6928 | array 0x80114750 stride 0x8	
 0x80114750+0x4	4	f32	f32:1	R	arr_80114750[i].y	y	decomp struct field .y (port generator comment)	low	screen_dim_curve_set@0x800F6928 | array 0x80114750 stride 0x8	
 0x801147C0	1	s8	s8:4	RW	unk_801147C0	unk_801147C0			game_late_init@0x800EEA7C;sync_init_conditional@0x800EE7BC	
-0x801147C4	1	s8	s8:6	RW	unk_801147C4	unk_801147C4			frame_callbacks_init@0x800B73E4;frame_callback_add@0x800B7438;frame_callbacks_run@0x800C9528	
+0x801147C4	1	s8	s8:6	RW	frame_callbacks	initialized	N4b.tsv	high	lane: frame_callbacks_init/frame_callback_add clear the table once when it is 0, then set it to 1 | frame_callbacks_init@0x800B73E4;frame_callback_add@0x800B7438;frame_callbacks_run@0x800C9528	
 0x801147C8+0x0	4	u32	u32:2	R	gPlayerInputEnabled[i].unk_0	unk_0			fe_cir_standings@0x803A5658;results_standings_text@0x800F0914 | array 0x801147C8 stride 0x4 (decomp symbol_addrs.us.txt) | decomp array name gPlayerInputEnabled	
 0x801148A4	1	u8	s8:1/u8:2	RW	results	started	N3.tsv	medium	lane: 0 until results_screen_step runs results_flow_update on its first frame; results_flow_update sets it to 1; results_boxes_free clears it | results_screen_step@0x800F64D4;results_boxes_free@0x800F1114;results_flow_update@0x800F5F90	
 0x801148A8	0	(address passed)			unk_801148A8	unk_801148A8			results_screen_mode_set@0x800F1210	
@@ -1337,7 +1337,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8011E838+0x6	2	u16	u16:1	R	arr_8011E838[i].max_chain	max_chain	decomp struct field config_s.max_chain (port generator comment)	low	deflate_mem@0x800AAE68 | array 0x8011E838 stride 0x8	
 0x8011E888+0x0	4	s32	s32:4	R	arr_8011E888[i].unk_0	unk_0			compress_block@0x800A8284;tr_static_init@0x00000000 | array 0x8011E888 stride 0x4	
 0x8011E8FC+0x0	4	s32	s32:7	R	arr_8011E8FC[i].unk_0	unk_0			compress_block@0x800A8284;_tr_tally@0x800AA028;tr_static_init@0x00000000 | array 0x8011E8FC stride 0x4	
-0x8011E9C0+0x0	1	u8	u8:6	R	arr_8011E9C0[i].unk_0	unk_0			build_bl_tree@0x00000000;send_all_trees@0x00000000 | array 0x8011E9C0 stride 0x1	
+0x8011E9C0+0x0	1	u8	u8:6	R	zlib_bl_order[i]	code_length_index	N4b.tsv	high	lane: deflate bl_order table indexed by rank in deflate_slow's bit-length tree trimming and sending | build_bl_tree@0x00000000;send_all_trees@0x00000000 | array 0x8011E9C0 stride 0x1	
 0x8011EA10	4	s32	s32:2	RW	unk_8011EA10	unk_8011EA10			tr_static_init@0x00000000	
 0x8011EA30	2	s16	s16:1	W	viewport	scale_x	N2.tsv	high	lane: view_setup stores width*2 at +0 (Viewport16.scale[0]); viewport_fullscreen_set passes the block | view_setup@0x800A5908;split_views_setup_2p_full_width@0x800A6404;viewport_fullscreen_set@0x800A5A40;split_views_setup_2p_narrow@0x800A6BE4	
 0x8011EA32	2	s16	s16:1	W	unk_8011EA32	unk_8011EA32			view_setup@0x800A5908	
@@ -1349,8 +1349,8 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8011EA70	0	struct			split_viewports	quad_top_right	N1.tsv	high	lane: split_views_setup_2p_*: view_setup viewport for this layout slot (view_setup arg 2) | split_views_setup_2p_full_width@0x800A6404;split_views_setup_2p_narrow@0x800A6BE4	
 0x8011EA80	0	struct			split_viewports	quad_bottom_left	N1.tsv	high	lane: split_views_setup_2p_*: view_setup viewport for this layout slot (view_setup arg 2) | split_views_setup_2p_full_width@0x800A6404;split_views_setup_2p_narrow@0x800A6BE4	
 0x8011EA90	0	struct			split_viewports	quad_bottom_right	N1.tsv	high	lane: split_views_setup_2p_*: view_setup viewport for this layout slot (view_setup arg 2) | split_views_setup_2p_full_width@0x800A6404;split_views_setup_2p_narrow@0x800A6BE4	
-0x8011EAA0	4	s32	s32:7/u32:1	RW	unk_8011EAA0	unk_8011EAA0			music_stop@0x80096238;music_start@0x800979A0;func_800A4CA8@0x800A4CA8;audio_init@0x800A5D34	
-0x8011EAA4	1	s8	s8:2/u8:1	RW	unk_8011EAA4	unk_8011EAA4			audio_init@0x800A5D34	
+0x8011EAA0	4	s32	s32:7/u32:1	RW	music	song_handle	N4b.tsv	high	lane: audio_init sets -1; music_start stores the sndSeqPlayEx handle, music_stop clears it | music_stop@0x80096238;music_start@0x800979A0;func_800A4CA8@0x800A4CA8;audio_init@0x800A5D34	
+0x8011EAA4	1	s8	s8:2/u8:1	RW	audio	initialized	N4b.tsv	high	lane: audio_init: first call when 0, sets it to 1; later calls re-initialise | audio_init@0x800A5D34	
 0x8011EAA8	4	u32	s32:2/u32:4	RW	cb_frame	cb_frame	ours audio/audio_thread.c:21 (CB_FRAME)	high	audio_thread_main@0x8008AA40;audio_frame_callback_set@0x8010FC60;audio_frame_callback_clear@0x8010FC70;gc_audio_thread_step@audio/audio_thread.c | "audio thread callback (snd_audio_frame)"	
 0x8011EAAC	0	(address passed)			unk_8011EAAC	unk_8011EAAC			audio_init@0x800A5D34	
 0x8011EACC	0	(address passed)			unk_8011EACC	unk_8011EACC			ui_fade_apply@0x8008A38C	
@@ -1366,7 +1366,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8011ED08	0	(address passed)			unk_8011ED08	unk_8011ED08			ui_frame_draw@0x800A04C4	
 0x8011ED0B	1	u8	u8:1	W	unk_8011ED0B	unk_8011ED0B			ui_frame_draw@0x800A04C4	
 0x8011ED0C+0x0	2	u16	u16:1	R	arr_8011ED0C[i].unk_0	unk_0			ui_frame_draw@0x800A04C4 | array 0x8011ED0C stride 0x2	
-0x8011F010+0x0	4	f32	f32:24	R	arr_8011F010[i].unk_0	unk_0			asin_acos_kernel@0x8009C3F8 | array 0x8011F010 stride 0x4	
+0x8011F010+0x0	4	f32	f32:24	R	asin_acos_coef[i]	coef	N4b.tsv	medium	lane: scene_walk/scene_node_model_draw read the constants of the rational asin/acos approximation from this table | asin_acos_kernel@0x8009C3F8 | array 0x8011F010 stride 0x4	
 0x8011F010+0x8	4	f32	f32:12	R	arr_8011F010[i].unk_8	unk_8			asin_acos_kernel@0x8009C3F8 | array 0x8011F010 stride 0x4	
 0x8011F020+0x0	2	s16	s16:7	R	arr_8011F020[i].unk_0	unk_0			car_impact_feedback@0x800DEF68;car_sfx_play_at@0x800FEA00 | array 0x8011F020 stride 0x2	
 0x8011F040+0x0	2	s16	s16:7	R	arr_8011F040[i].unk_0	unk_0			car_impact_feedback@0x800DEF68;car_sfx_play_at@0x800FEA00 | array 0x8011F040 stride 0x2	
@@ -1542,24 +1542,24 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x801234A4	0	(address passed)			unk_801234A4	unk_801234A4			car_draw_cb@0x80093B20	
 0x801234AC+0x0	1	s8	s8:1	R	arr_801234AC[i].unk_0	unk_0			res_slot_type_init@0x800972C4 | array 0x801234AC stride 0x1	
 0x80123564+0x0	4	s32	s32:1	R	arr_80123564[i].unk_0	unk_0			res_load@0x80097164 | array 0x80123564 stride 0x4	
-0x80123888	4	f32	f32:3	R	unk_80123888	unk_80123888			vec3_inv_len@0x8008B424;vec3_inv_len@0x8008B424	
+0x80123888	4	f32	f32:3	R	vec3_inv_len	min_length_sq	N4b.tsv	high	lane: vec3_inv_len clamps the squared length to it so a zero vector does not divide by zero | vec3_inv_len@0x8008B424;vec3_inv_len@0x8008B424	
 0x80123890	4	f32	f32:1	R	k_spark	tire2_x_offset	N1.tsv	medium	lane: car_spark_update_tire2: x = TIRER[2][0] + this | car_spark_update_tire2@0x8008BA84	
 0x80123894	4	f32	f32:1	R	k_spark	tire0_x_offset	N1.tsv	medium	lane: car_spark_update_tire0: x = TIRER[0][0] + this | car_spark_update_tire0@0x8008BB8C	
 0x80123898	4	f32	f32:1	R	k_spark	tire3_x_offset	N1.tsv	medium	lane: car_spark_update_tire3: x = TIRER[3][0] - this | car_spark_update_tire3@0x8008BC94	
 0x8012389C	4	f32	f32:1	R	k_spark	tire1_x_offset	N1.tsv	medium	lane: car_spark_update_tire1: x = TIRER[1][0] - this | car_spark_update_tire1@0x8008BD9C	
-0x801238C0	4	f32	f32:2	R	unk_801238C0	unk_801238C0			atanf_poly@0x8008C5E0	
-0x801238C4	4	f32	f32:2	R	unk_801238C4	unk_801238C4			atanf_poly@0x8008C5E0	
-0x801238C8	4	f32	f32:2	R	unk_801238C8	unk_801238C8			atanf_poly@0x8008C5E0	
-0x801238CC	4	f32	f32:2	R	unk_801238CC	unk_801238CC			atanf_poly@0x8008C5E0	
-0x801238D0	4	f32	f32:2	R	unk_801238D0	unk_801238D0			atanf_poly@0x8008C5E0	
-0x801238D4	4	f32	f32:2	R	unk_801238D4	unk_801238D4			atanf_poly@0x8008C5E0	
-0x801238D8	4	f32	f32:2	R	unk_801238D8	unk_801238D8			atanf_poly@0x8008C5E0	
-0x801238DC	4	f32	f32:2	R	unk_801238DC	unk_801238DC			atanf_poly@0x8008C5E0	
-0x801238E0	4	f32	f32:2	R	unk_801238E0	unk_801238E0			atanf_poly@0x8008C5E0	
-0x801238E4	4	f32	f32:1	R	unk_801238E4	unk_801238E4			atanf_pos@0x8008C680	
-0x801238E8	4	f32	f32:1	R	unk_801238E8	unk_801238E8			atanf_pos@0x8008C680	
-0x801238EC	4	f32	f32:1	R	unk_801238EC	unk_801238EC			atanf_pos@0x8008C680	
-0x801238F0	4	f32	f32:1	R	unk_801238F0	unk_801238F0			atanf_pos@0x8008C680	
+0x801238C0	4	f32	f32:2	R	atanf_coef	p0	N4b.tsv	high	lane: atanf_poly: constant term of the numerator and the denominator's last term of the rational approximation | atanf_poly@0x8008C5E0	
+0x801238C4	4	f32	f32:2	R	atanf_coef	p4	N4b.tsv	high	lane: atanf_poly numerator coefficient of s^4 | atanf_poly@0x8008C5E0	
+0x801238C8	4	f32	f32:2	R	atanf_coef	p3	N4b.tsv	high	lane: atanf_poly numerator coefficient of s^3 | atanf_poly@0x8008C5E0	
+0x801238CC	4	f32	f32:2	R	atanf_coef	p2	N4b.tsv	high	lane: atanf_poly numerator coefficient of s^2 | atanf_poly@0x8008C5E0	
+0x801238D0	4	f32	f32:2	R	atanf_coef	p1	N4b.tsv	high	lane: atanf_poly numerator coefficient of s^1 | atanf_poly@0x8008C5E0	
+0x801238D4	4	f32	f32:2	R	atanf_coef	q4	N4b.tsv	high	lane: atanf_poly denominator coefficient of s^4 (denominator is s^5 + q4 s^4 + ... + p0) | atanf_poly@0x8008C5E0	
+0x801238D8	4	f32	f32:2	R	atanf_coef	q3	N4b.tsv	high	lane: atanf_poly denominator coefficient of s^3 | atanf_poly@0x8008C5E0	
+0x801238DC	4	f32	f32:2	R	atanf_coef	q2	N4b.tsv	high	lane: atanf_poly denominator coefficient of s^2 | atanf_poly@0x8008C5E0	
+0x801238E0	4	f32	f32:2	R	atanf_coef	q1	N4b.tsv	high	lane: atanf_poly denominator coefficient of s^1 | atanf_poly@0x8008C5E0	
+0x801238E4	4	f32	f32:1	R	atanf_range	small_limit	N4b.tsv	high	lane: atanf_pos uses atanf_poly directly below it | atanf_pos@0x8008C680	
+0x801238E8	4	f32	f32:1	R	atanf_range	large_limit	N4b.tsv	high	lane: atanf_pos uses pi/2 - atanf_poly(1/x) above it | atanf_pos@0x8008C680	
+0x801238EC	4	f32	f32:1	R	atanf_range	half_pi	N4b.tsv	high	lane: atanf_pos returns it minus atanf_poly(1/x) | atanf_pos@0x8008C680	
+0x801238F0	4	f32	f32:1	R	atanf_range	quarter_pi	N4b.tsv	high	lane: atanf_pos adds it to atanf_poly((x-1)/(x+1)) | atanf_pos@0x8008C680	
 0x801238F4	4	f32	f32:1	R	unk_801238F4	unk_801238F4			atan2f@0x8008C768	
 0x801238F8	4	f32	f32:1	R	unk_801238F8	unk_801238F8			atan2f@0x8008C768	
 0x801238FC	4	f32	f32:1	R	unk_801238FC	unk_801238FC			atan2f@0x8008C768	
@@ -1924,19 +1924,19 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80124F80	4	f32	f32:5	RW	track_render	node_obj_pos[2]	N2.tsv	medium	lane: see 0x80124F78 | scene_node_model_draw@0x8009C8F0;scene_walk@0x8009DD88;scene_node_model_draw@0x8009C8F0	
 0x80124F84	1	s8	s8:11	RW	track_render	lookat_count	N2.tsv	medium	lane: scene_node_model_draw indexes lookat slots (0x8015B250+640, 32 bytes each) with it and increments per use | ui_frame_draw@0x800A04C4;scene_node_model_draw@0x8009C8F0;scene_node_model_draw@0x8009C8F0	
 0x80124F88+0x0	4	s32	s32:4	RW	visited[i].unk_0	unk_0			race_branch_map@0x800D2FA8;race_branch_map@0x800D2FA8 | array 0x80124F88 stride 0x4 (ours race/branch.c:33 (G_VISITED))	
-0x80124FC4	2	s16	s16:5	RW	unk_80124FC4	unk_80124FC4			render_view@0x8009F058;scene_walk@0x8009DD88	
+0x80124FC4	2	s16	s16:5	RW	scene_extra	root_a_filter	N4b.tsv	medium	lane: scene_walk skips nodes whose flag bit 0x40000 disagrees with it; render_view draws the extra root 0x80124FCC under it | render_view@0x8009F058;scene_walk@0x8009DD88	
 0x80124FC8	4	u32	s32:1/u32:2	RW	gfx	fill_color_word	N2.tsv	high	lane: fill_color_set stores (color << 16) | color; view_fog_set also writes it; gfx_frame_begin reads it for the frame clear | gfx_frame_begin@0x800EDDC0;fill_color_set@0x800A5560;view_fog_set@0x800A7480	
-0x80124FCC	2	s16	s16:5	RW	unk_80124FCC	unk_80124FCC			render_view@0x8009F058;scene_walk@0x8009DD88	
+0x80124FCC	2	s16	s16:5	RW	scene_extra	root_a	N4b.tsv	high	lane: scene_walk stores the first skipped node index (node-0x8012E700)/68 here (-1 = none); render_view draws it as an extra scene root | render_view@0x8009F058;scene_walk@0x8009DD88	
 0x80124FD0+0x0	4	s32	s32:4	RW	arr_80124FD0[i].unk_0	unk_0			view_scene_nodes_create@0x800BB69C;player_xform_table_clear@0x800B90F8;view_record_pos_to_player_node@0x800B80C8 | array 0x80124FD0 stride 0x4	
-0x80124FE0	2	s16	s16:5	RW	unk_80124FE0	unk_80124FE0			render_view@0x8009F058;scene_walk@0x8009DD88	
-0x80124FE2	2	s16	s16:5	RW	unk_80124FE2	unk_80124FE2			render_view@0x8009F058;scene_walk@0x8009DD88	
+0x80124FE0	2	s16	s16:5	RW	scene_extra	root_b_filter	N4b.tsv	medium	lane: scene_walk skips nodes whose flag bit 0x800000 disagrees with it | render_view@0x8009F058;scene_walk@0x8009DD88	
+0x80124FE2	2	s16	s16:5	RW	scene_extra	root_b	N4b.tsv	high	lane: scene_walk stores the first skipped node index here; render_view draws it as the second extra scene root | render_view@0x8009F058;scene_walk@0x8009DD88	
 0x80124FE8+0x0	0	(address passed)			gfx2base[i].unk_0	unk_0			rdl_live_check@render/rdl_live.c | array 0x80124FE8 stride 0x4B00 (ours render/rdl_live.c:19 (A_GFX2BASE))	
 0x8012E5E8+0x0	4	u16	s32:21/u16:30/u32:23	RW	routes[i].numPoints	numPoints	decomp struct field .numPoints (port generator comment)	low	ai_path_nearest@0x800E4300;road_data_load@0x800BAAA0;car_orient_on_path@0x800C46D0;path_dist_to_section@0x800D2A74;ui_draw_mode_set@0x80086A50 (+17 more) | other decomp names PathDesc.count,Count.total,.n | absolute accesses to element(s) 0,4,5	union? s32/u16/u32
 0x8012E5E8+0x4	4	u32	s32:13/u32:62	RW	routes[i].points	points	decomp struct field .points (port generator comment)	low	ai_path_nearest@0x800E4300;ai_steer_target@0x800E398C;road_data_load@0x800BAAA0;car_orient_on_path@0x800C46D0;draw_tex_rect@0x80087110 (+18 more) | other decomp names Route8.points,Path8.points,PathDesc.points | absolute accesses to element(s) 0,4	
 0x8012E618+0x0	1	u8	u8:16	RW	code_bits	data	N3.tsv	high	lane: 32-byte bit buffer cleared by code_bits_begin and filled five bits per character | code_string_decode@0x800DC248;code_bits_checksum@0x800DC120;code_bits_write@0x800DC1AC;code_bits_read@0x800DC57C;code_bits_begin@0x800DC628 (+1 more) | array 0x8012E618 stride 0x1	
-0x8012E638+0x0	4	s32	f32:3/s32:25	RW	arr_8012E638[i].unk_0	unk_0			draw_tex_rect@0x80087110;ui_clip_rect_set@0x8008A3E4;ui_fill_rect@0x8008A46C;fix_camera_in_space@0x800E9C70;tex_image_load_emit@0x80087A08 (+1 more) | array 0x8012E638 stride 0xC | absolute accesses to element(s) 4,5,6	union? f32/s32
-0x8012E638+0x4	4	s16	f32:3/s16:13/u32:3	RW	arr_8012E638[i].unk_4	unk_4			effect_node_free@0x8009079C;effect_node_alloc@0x80090284;effect_node_pool_init@0x800B2BDC;fix_camera_in_space@0x800E9C70;tex_image_load_emit@0x80087A08 (+1 more) | array 0x8012E638 stride 0xC | absolute accesses to element(s) 4,5,6	union? f32/s16/u32
-0x8012E638+0x8	8	f32	f32:3/s64:3	RW	arr_8012E638[i].unk_8	unk_8			fix_camera_in_space@0x800E9C70;tex_image_load_emit@0x80087A08;ui_dl_begin@0x800A4934 | array 0x8012E638 stride 0xC | absolute accesses to element(s) 6	union? f32/s64
+0x8012E638+0x0	4	f32	f32:3/s32:25	RW	fixed_camera_pos[i]	x	N4b.tsv	high	lane: fix_camera_in_space stores the fixed camera point at 0x8012E638 + view*12 (+0 x, +4 y, +8 z) | draw_tex_rect@0x80087110;ui_clip_rect_set@0x8008A3E4;ui_fill_rect@0x8008A46C;fix_camera_in_space@0x800E9C70;tex_image_load_emit@0x80087A08 (+1 more) | array 0x8012E638 stride 0xC | absolute accesses to element(s) 4,5,6	union? f32/s32
+0x8012E638+0x4	4	f32	f32:3/s16:13/u32:3	RW	fixed_camera_pos[i]	y	N4b.tsv	high	lane: fix_camera_in_space stores the fixed camera point at 0x8012E638 + view*12 (+4 y) | effect_node_free@0x8009079C;effect_node_alloc@0x80090284;effect_node_pool_init@0x800B2BDC;fix_camera_in_space@0x800E9C70;tex_image_load_emit@0x80087A08 (+1 more) | array 0x8012E638 stride 0xC | absolute accesses to element(s) 4,5,6	union? f32/s16/u32
+0x8012E638+0x8	8	f32	f32:3/s64:3	RW	fixed_camera_pos[i]	z	N4b.tsv	high	lane: fix_camera_in_space stores the fixed camera point at 0x8012E638 + view*12 (+8 z) | fix_camera_in_space@0x800E9C70;tex_image_load_emit@0x80087A08;ui_dl_begin@0x800A4934 | array 0x8012E638 stride 0xC | absolute accesses to element(s) 6	union? f32/s64
 0x8012E670+0x0	1	s8	s8:3	RW	arr_8012E670[i].unk_0	unk_0			fix_camera_in_space@0x800E9C70 | array 0x8012E670 stride 0x1	
 0x8012E67A	2	s16	s16:3	RW	unk_8012E67A	unk_8012E67A			ui_prim_depth_set@0x8008A644;ui_dl_begin@0x800A4934	
 0x8012E67A+0x0	1	s8	s8:1	R	arr_8012E67A[i].unk_0	unk_0			kills_table_draw@frontend/fe10_ptu.c | array 0x8012E67A stride 0x1	
@@ -1996,7 +1996,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x801392C8	4	u32	u32:6	RW	effect_nodes	free_list	N2.tsv	high	lane: effect_node_pool_init links 100 24-byte nodes at 0x80138880 into it; effect_node_alloc pops (returns 0 when empty), effect_node_free pushes | effect_node_free@0x8009079C;effect_node_alloc@0x80090284;effect_node_pool_init@0x800B2BDC	
 0x801392D0	4	u32	u32:32	RW	unk_801392D0	unk_801392D0			venue_placements_spawn@0x800B2DF8;res_slot_fixup@0x80096CA8;sound_node_state_assign@0x800AB7D0;venue_object_spawn_node@0x800ABCC8	
 0x801392D4	4	s32	s32:3	R	unk_801392D4	unk_801392D4			venue_placements_spawn@0x800B2DF8;res_slot_fixup@0x80096CA8	
-0x801392D8+0x0	4	u32	s32:7/u32:43	RW	carflags[i].unk_0	unk_0			crash_effect_spawn@0x8008EA10;flag_toggle@crash/crash_effect.c;car_wheel_fx_spawn@0x8008E408;car_vis_flag_clear@0x80092484;func_800CB718@0x800CB718 (+4 more) | array 0x801392D8 stride 0x4 (ours crash/crash_effect.c:44 (G_CARFLAGS))	
+0x801392D8+0x0	4	u32	s32:7/u32:43	RW	carflags[i]	flags	N4b.tsv	medium	lane: per-car u32 flag word: car_wheel_fx_spawn sets (256<<type) once-flags, car_effect_entities_update clears them, car_vis_flag_clear clears visibility bits, effect_entity_pool_init zeroes it | crash_effect_spawn@0x8008EA10;flag_toggle@crash/crash_effect.c;car_wheel_fx_spawn@0x8008E408;car_vis_flag_clear@0x80092484;func_800CB718@0x800CB718 (+4 more) | array 0x801392D8 stride 0x4 (ours crash/crash_effect.c:44 (G_CARFLAGS))	
 0x801392F0+0x0	4	u32	u32:1	W	arr_801392F0[i].unk_0	unk_0			profile_slots_init@0x800CDEEC | array 0x801392F0 stride 0x4	
 0x80139300+0x0	1	s8	s8:2/u8:1	RW	arr_80139300[i].unk_0	unk_0			controls_map_apply@0x800D7E88;fe_mainui_frame@0x800D91A0 | array 0x80139300 stride 0x1	
 0x80139308+0x0	4	f32	f32:4	RW	arr_80139308[i].unk_0	unk_0			cam_path_follow@0x800E8F10 | array 0x80139308 stride 0x4	
@@ -2181,12 +2181,12 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80142764	4	f32	f32:10	RW	force_scale	force_scale	ours physics/pa_phase_f.c:14 (G_FORCE_SCALE)	medium	b_8038E114_weapons_update@battle/src/battle_update.c;b_8038FCE0_battle_frame@battle/src/battle_update.c;race_prepare_step@0x800FB2C8;accelerations@0x800E1540;forces2@0x800E1C30 (+3 more) | also named GRAVITY	
 0x80142768	0	(address passed)			unk_80142768	unk_80142768			bg_gfx_init@boot/boot_gfx.c	
 0x80142770+0x0	4	f32	f32:3	RW	split_time[i].unk_0	unk_0			race_split_time@0x800D2458;hud_laptime_popup_anim@0x801084D4;race_split_time@0x800D2458 | array 0x80142770 stride 0x4 (ours race/race.h:68 (RACE_G_SPLIT_TIME))	
-0x80142780+0x0	1	s8	s8:17/u8:13	RW	old_trans[i].unk_0	unk_0			voice_play_3d@0x800AED64;audio_options_exit@0x800D6698;race_prepare_step@0x800FB2C8;audio_options_setup@0x800D71D0;snd_play@0x80092360 (+28 more) | array 0x80142780 stride 0x8 (ours unlocks/unlocks.h:37 (UNL_OLD_TRANS)) | absolute accesses to element(s) 0,4,5	
+0x80142780+0x0	1	s8	s8:17/u8:13	RW	old_trans[i]	unlocked	N4b.tsv	high	lane: snapshot copy of the per-player transmission unlock bytes (UNL_TRANS u8[p][8]) taken by results_flow_update and compared by unl_recompute | voice_play_3d@0x800AED64;audio_options_exit@0x800D6698;race_prepare_step@0x800FB2C8;audio_options_setup@0x800D71D0;snd_play@0x80092360 (+28 more) | array 0x80142780 stride 0x8 (ours unlocks/unlocks.h:37 (UNL_OLD_TRANS)) | absolute accesses to element(s) 0,4,5	
 0x801427A1	1	s8	s8:12/u8:2	RW	cheats	super_speed	N1.tsv	high	lane: references/unlocks-and-cheats.md cheat 5 SUPER SPEED; read by init_road, update_resurrecting_car, positions, initialize; car_integrate resets the matrix when set | car_integrate@0x800D0424;fe_cheats_screen@0x8039C910;flip@frontend/fe10_cheats.c;positions@0x800D0424;initialize@0x800D1004 (+5 more) | via param-extra addr,param-extra b	
-0x801427C0+0x0	2	u16	s16:2/u16:17	RW	texframes[i].unk_0	unk_0			b_8038AA8C_player_hud@battle/src/battle_hud3.c;b_80391864_weapon_icons@battle/src/battle_hud2.c;venue_object_node_activate@0x800AB7D8;car_spark_update@0x8008B69C;car_model_tables_init@0x800B2928 (+2 more) | array 0x801427C0 stride 0x2 (ours objects/objects.h:171 (OBJ_G_TEXFRAMES))	
-0x801427C0+0x0	2	u16	u16:2	R	texframes[i].unk_0[j]	unk_0			anim_object_update@objects/anim_path.c;anim_object_update@0x800C0AC0 | array 0x801427C0 stride 0x2 (ours objects/objects.h:171 (OBJ_G_TEXFRAMES))	overlaps previous field
-0x801427C0+0x0	2	u16	u16:1	R	texframes[i].unk_0	unk_0			effect_node_texture_anim_step@0x80094888 | array 0x801427C0 stride 0x4 (ours objects/objects.h:171 (OBJ_G_TEXFRAMES))	
-0x801427C0+0x0	2	u16	u16:2	R	texframes[i].unk_0	unk_0			car_model_texture_get@0x80092B80;car_model_build@0x800B15B4 | array 0x801427C0 stride 0x6 (ours objects/objects.h:171 (OBJ_G_TEXFRAMES))	
+0x801427C0+0x0	2	u16	s16:2/u16:17	RW	texframes[i]	tex_id	N4b.tsv	medium	lane: u16 texture/sprite id table: battle_hud2/3 and fe10_attract index it by icon/frame, car_trail_slot_init takes texture ids from it | b_8038AA8C_player_hud@battle/src/battle_hud3.c;b_80391864_weapon_icons@battle/src/battle_hud2.c;venue_object_node_activate@0x800AB7D8;car_spark_update@0x8008B69C;car_model_tables_init@0x800B2928 (+2 more) | array 0x801427C0 stride 0x2 (ours objects/objects.h:171 (OBJ_G_TEXFRAMES))	
+0x801427C0+0x0	2	u16	u16:2	R	texframes[i]	tex_id	N4b.tsv	medium	lane: u16 texture/sprite id table: battle_hud2/3 and fe10_attract index it by icon/frame, car_trail_slot_init takes texture ids from it | anim_object_update@objects/anim_path.c;anim_object_update@0x800C0AC0 | array 0x801427C0 stride 0x2 (ours objects/objects.h:171 (OBJ_G_TEXFRAMES))	overlaps previous field
+0x801427C0+0x0	2	u16	u16:1	R	texframes[i]	tex_id	N4b.tsv	medium	lane: u16 texture/sprite id table: battle_hud2/3 and fe10_attract index it by icon/frame, car_trail_slot_init takes texture ids from it | effect_node_texture_anim_step@0x80094888 | array 0x801427C0 stride 0x4 (ours objects/objects.h:171 (OBJ_G_TEXFRAMES))	
+0x801427C0+0x0	2	u16	u16:2	R	texframes[i]	tex_id	N4b.tsv	medium	lane: u16 texture/sprite id table: battle_hud2/3 and fe10_attract index it by icon/frame, car_trail_slot_init takes texture ids from it | car_model_texture_get@0x80092B80;car_model_build@0x800B15B4 | array 0x801427C0 stride 0x6 (ours objects/objects.h:171 (OBJ_G_TEXFRAMES))	
 0x801427C0+0x2	2	u16	u16:3	R	texframes[i].unk_2	unk_2			car_draw_cb@0x80093B20;car_model_build@0x800B15B4;car_model_appearance_set@0x800B200C | array 0x801427C0 stride 0x6 (ours objects/objects.h:171 (OBJ_G_TEXFRAMES))	
 0x801427C0+0x4	2	u16	u16:1	R	texframes[i].unk_4	unk_4			car_model_build@0x800B15B4 | array 0x801427C0 stride 0x6 (ours objects/objects.h:171 (OBJ_G_TEXFRAMES))	
 0x801427C0+0x1C0	2	u16	u16:2	R	texframes[i].unk_1C0[j]	unk_1C0			car_trail_slot_init@0x800B0A88 | array 0x801427C0 stride 0x8 (ours objects/objects.h:171 (OBJ_G_TEXFRAMES))	
@@ -2282,7 +2282,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80143F54+0x0	1	s8	s8:12	RW	slots[i]	player	N3.tsv	high	lane: player slot per results row (results_sort, results_standings_stunt_draw) | results_sort@0x800F7F3C | array 0x80143F54 stride 0x1 (ours wave2/ui/gen/results_standings_stunt_draw.c:22 (SLOTS))	
 0x80143F54+0x1	1	s8	s8:8	RW	slots[i].unk_1	unk_1			results_sort@0x800F7F3C | array 0x80143F54 stride 0x1 (ours wave2/ui/gen/results_standings_stunt_draw.c:22 (SLOTS))	
 0x80143F58	4	u32	u32:1	W	unk_80143F58	unk_80143F58			bg_gfx_init@boot/boot_gfx.c;sound_frame_update@0x80098FB8	
-0x80143F60	4	u32	u32:3	RW	unk_80143F60	unk_80143F60			bg_gfx_init@boot/boot_gfx.c;sound_frame_update@0x80098FB8	
+0x80143F60	4	u32	u32:3	RW	snd_priority_tree	root	N4b.tsv	high	lane: Tree.root of the priority tree 0x80143F58 (header: compare fn, count +4, root +8); sound_frame_update clears and tree_insert fills it | bg_gfx_init@boot/boot_gfx.c;sound_frame_update@0x80098FB8	
 0x80143F68+0x0	4	u32	s32:1/u32:2	RW	arr_80143F68[i].unk_0	unk_0			anim_state_update@0x8008D93C;car_model_tables_init@0x800B2928 | array 0x80143F68 stride 0x4	
 0x80143F68+0xC	4	u32	u32:1	R	arr_80143F68[i].unk_C	unk_C			fe_car_model@0x80390DCC | array 0x80143F68 stride 0x4	
 0x80143F74+0x0	4	u32	u32:2	R	car_variant_tex[i]	tex	N1.tsv	medium	lane: car_model_build: scene_node_tex_set with the handle chosen through 0x8011157C | car_model_build@0x800B15B4;car_model_appearance_set@0x800B200C | array 0x80143F74 stride 0x4	
@@ -2294,20 +2294,20 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80143FD8	4	u32	u32:5	R	race_state	level_object_list	N2.tsv	medium	lane: head of a singly linked list (next at +0); RaceStateMachine_Update and battle_main walk it; battle takes objects with flag 0x20 | RaceStateMachine_Update@0x800DB81C;b_8039133C_pickup_setup@battle/src/battle_main.c;venue_placements_spawn@0x800B2DF8;func_800BEA6C@0x800BEA6C	
 0x80143FE0+0x0	4	u32	u32:4	RW	arr_80143FE0[i].unk_0	unk_0			results_standings_text@0x800F0914;postrace_screen_draw@0x80105480 | array 0x80143FE0 stride 0x4	
 0x80143FF4	4	s32	s32:14/u32:2	RW	framecount	framecount	ours modes/ghost.h:28 (GHOST_FRAMECOUNT)	high	car_timebase@race/sim_step.c;ghost_frame@0x800E5D64;race_clock_preset@0x800E762C;munge_gLink_data@0x800EC914;ghost_rate_check@modes/ghost.c (+3 more) | "s32 frame counter" | also named G_TICKS,RACE_G_TICKS	
-0x80143FF8	1	u8	u8:21	RW	unk_80143FF8	unk_80143FF8			bg_gfx_init@boot/boot_gfx.c;list_insert_before@0x80091FBC;list_remove@0x8009211C;list_head_init@boot/boot_gfx.c | via param h,param list	
-0x80143FF9	1	u8	u8:7	RW	unk_80143FF9	unk_80143FF9			list_insert_before@0x80091FBC;list_remove@0x8009211C;list_head_init@boot/boot_gfx.c | via param h,param list	
-0x80143FFC	4	u32	u32:11	RW	unk_80143FFC	unk_80143FFC			list_insert_before@0x80091FBC;list_remove@0x8009211C;list_head_init@boot/boot_gfx.c | via param h,param list	
-0x80144000	4	u32	u32:37	RW	unk_80144000	unk_80144000			snd_node_free@0x80095800;bg_gfx_init@boot/boot_gfx.c;list_insert_before@0x80091FBC;list_remove@0x8009211C;snd_node_alloc@0x80092278 (+1 more) | via param h,param list	
-0x80144004	4	u32	u32:22	RW	unk_80144004	unk_80144004			list_insert_before@0x80091FBC;list_remove@0x8009211C;list_head_init@boot/boot_gfx.c | via param h,param list	
+0x80143FF8	1	u8	u8:21	RW	snd_free_list	indirect	N4b.tsv	high	lane: List header byte 0 (list_insert_before/list_remove); boot_gfx list_head_init; free list of sound-source nodes (snd_node_free pushes, snd_play/voice_play_3d pop) | bg_gfx_init@boot/boot_gfx.c;list_insert_before@0x80091FBC;list_remove@0x8009211C;list_head_init@boot/boot_gfx.c | via param h,param list	
+0x80143FF9	1	u8	u8:7	RW	snd_free_list	doubly	N4b.tsv	high	lane: List header byte 1 (doubly-linked flag) of the sound-source free list | list_insert_before@0x80091FBC;list_remove@0x8009211C;list_head_init@boot/boot_gfx.c | via param h,param list	
+0x80143FFC	4	u32	u32:11	RW	snd_free_list	count	N4b.tsv	high	lane: List header +4: list_insert_before increments, list_remove decrements | list_insert_before@0x80091FBC;list_remove@0x8009211C;list_head_init@boot/boot_gfx.c | via param h,param list	
+0x80144000	4	u32	u32:37	RW	snd_free_list	head	N4b.tsv	high	lane: List header +8: snd_play and voice_play_3d take node = *(0x80143FF8+8); snd_node_free inserts before it | snd_node_free@0x80095800;bg_gfx_init@boot/boot_gfx.c;list_insert_before@0x80091FBC;list_remove@0x8009211C;snd_node_alloc@0x80092278 (+1 more) | via param h,param list	
+0x80144004	4	u32	u32:22	RW	snd_free_list	tail	N4b.tsv	high	lane: List header +0xC (tail), appended by list_insert_before when before=0 | list_insert_before@0x80091FBC;list_remove@0x8009211C;list_head_init@boot/boot_gfx.c | via param h,param list	
 0x80144008	4	u32	s32:2/u32:9	RW	pak	error_callback	N3.tsv	high	lane: pak_system_init stores its mode/callback here; pak_poll, pak_note_load and pak_note_delete call it with the error code and retry on its answer | pak_note_delete@0x800A2680;pak_system_init@0x800A4508;pak_note_load@0x800A2990;func_800A44D0@0x800A44D0;track_data_decompress_port@frontend/fe10_ptpak.c (+2 more)	
 0x80144010+0x0	2	s16	s16:62	RW	arr_80144010[i].unk_0	unk_0			GetHighScoreName@0x800F207C;name_entry_init@0x800F2888;hs_entry_draw@frontend/fe10_ptend.c | array 0x80144010 stride 0x2	
 0x80144018+0x0	1	u8	u8:27	RW	lap_index[i].unk_0	unk_0			race_stats_commit_mode2@0x800F4FEC;race_lap_time_record@0x800D2054;race_stats_commit@0x800F56E0;race_lap_state_reset@0x800F7EB0;hud_finish_panel_anim@0x80105EA8 (+4 more) | array 0x80144018 stride 0x1 (ours race/race.h:71 (RACE_G_LAP_INDEX))	
 0x8014401C	4	f32	f32:6	RW	lastping	lastping	ours race/race_state.c:58 (G_LASTPING)	medium	race_state_update@0x800FBF88;go@race/race_state.c;racing@race/race_state.c	
 0x80144020	1	u8	u8:1	W	listblk	listblk	ours wave2/musyx/overrides/sound_cmd_thread.c:47 (LISTBLK)	high	bg_gfx_init@boot/boot_gfx.c;list_head_init@boot/boot_gfx.c;op_voice_start@wave2/musyx/overrides/sound_cmd_thread.c | "fp in the ROM; active list head at +8" | via param-extra h	
-0x80144021	1	u8	u8:1	W	unk_80144021	unk_80144021			list_head_init@boot/boot_gfx.c | via param-extra h	
-0x80144024	4	u32	u32:2	RW	unk_80144024	unk_80144024			sound_frame_update@0x80098FB8;list_head_init@boot/boot_gfx.c | via param-extra h	
-0x80144028	4	u32	u32:7	RW	unk_80144028	unk_80144028			sound_frame_update@0x80098FB8;list_head_init@boot/boot_gfx.c;op_pause_all@wave2/musyx/overrides/sound_cmd_thread.c;op_resume_all@wave2/musyx/overrides/sound_cmd_thread.c;op_start_sound@wave2/musyx/overrides/sound_cmd_thread.c (+2 more) | via param-extra h	
-0x8014402C	4	u32	u32:1	W	unk_8014402C	unk_8014402C			list_head_init@boot/boot_gfx.c | via param-extra h	
+0x80144021	1	u8	u8:1	W	snd_playing_list	doubly	N4b.tsv	high	lane: List header byte 1 of the playing-sound list 0x80144020 (boot_gfx list_head_init) | list_head_init@boot/boot_gfx.c | via param-extra h	
+0x80144024	4	u32	u32:2	RW	snd_playing_list	count	N4b.tsv	high	lane: List header +4: sound_frame_update copies it to 0x80110278 (playing count) | sound_frame_update@0x80098FB8;list_head_init@boot/boot_gfx.c | via param-extra h	
+0x80144028	4	u32	u32:7	RW	snd_playing_list	head	N4b.tsv	high	lane: List header +8: sound_frame_update walks the playing list from *(0x80144020+8) | sound_frame_update@0x80098FB8;list_head_init@boot/boot_gfx.c;op_pause_all@wave2/musyx/overrides/sound_cmd_thread.c;op_resume_all@wave2/musyx/overrides/sound_cmd_thread.c;op_start_sound@wave2/musyx/overrides/sound_cmd_thread.c (+2 more) | via param-extra h	
+0x8014402C	4	u32	u32:1	W	snd_playing_list	tail	N4b.tsv	high	lane: List header +0xC of the playing-sound list | list_head_init@boot/boot_gfx.c | via param-extra h	
 0x80144030+0x0	1	s8	s8:6	RW	paks[i]	has_pak	N3.tsv	medium	lane: pak_present_get returns it; pak_poll writes it at the end of each poll | pak_present_get@0x800A361C;pak_state_reset@0x800A3724;pak_note_scan@0x800C813C;pak_poll@0x800A377C | decomp array name player_slots | decomp global player_slots at 0x80144030 is element 0 of this array | absolute accesses to element(s) 0,1,2,3	
 0x80144030+0x1	1	s8	s8:20	RW	paks[i].enabled	enabled	decomp struct field Pak772.enabled (port generator comment)	low	fe_mainui_frame@0x800D91A0;pak_is_disabled@0x8008A6A4;pak_enabled_get@0x800A1A3C;pak_file_active_set@0x800A3424;pak_note_scan@0x800C813C (+6 more) | other decomp names Car.enabled | via param pak	
 0x80144030+0x2	1	s8	s8:5	RW	paks[i].inserted	inserted	decomp struct field Pak772.inserted (port generator comment)	low	pak_insert_poll@0x800A43FC;pak_poll@0x800A377C	
@@ -2348,12 +2348,12 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80144030+0x96	0	u8			paks[i]	files[j].ext_name	N3.tsv	medium	lane: OSPfsState.ext_name (passed as file+10 to osPfsDeleteFile) | pak_note_delete@0x800A2680 | array 0x80144030 stride 0x32C (ours modes/pak.h:21 (PAK_STATE_BASE))	
 0x80144030+0x9A	0	u8			paks[i]	files[j].game_name	N3.tsv	medium	lane: OSPfsState.game_name (passed as file+14 to osPfsDeleteFile) | pak_note_delete@0x800A2680 | array 0x80144030 stride 0x32C (ours modes/pak.h:21 (PAK_STATE_BASE))	
 0x80144C40+0x0	2	s16	s16:21	RW	arr_80144C40[i].unk_0	unk_0			GetHighScoreName@0x800F207C;name_entry_init@0x800F2888 | array 0x80144C40 stride 0x2	
-0x80144C48	4	u32	s32:4/u32:33	RW	unk_80144C48	unk_80144C48			voice_request_volume_set@0x80095BFC;voice_request_doppler_set@0x8009570C;voice_request_start@0x80095D04;voice_request_pan_set@0x80095B10;voice_request_stop@0x80095924 (+7 more)	
-0x80144C50	1	u8	u8:17	RW	unk_80144C50	unk_80144C50			snd_node_requeue_state3@0x800959DC;bg_gfx_init@boot/boot_gfx.c;list_insert_before@0x80091FBC;list_head_init@boot/boot_gfx.c | via param list,param-extra h	
-0x80144C51	1	u8	u8:9	RW	unk_80144C51	unk_80144C51			list_insert_before@0x80091FBC;list_head_init@boot/boot_gfx.c | via param list,param-extra h	
-0x80144C54	4	u32	u32:9	RW	unk_80144C54	unk_80144C54			list_insert_before@0x80091FBC;list_head_init@boot/boot_gfx.c | via param list,param-extra h	
+0x80144C48	4	u32	s32:4/u32:33	RW	snd_voices	table	N4b.tsv	high	lane: pointer to the voice table, 24-byte entries (voice_is_active: id at +8, flag bytes +0/+1; voices_update walks it) | voice_request_volume_set@0x80095BFC;voice_request_doppler_set@0x8009570C;voice_request_start@0x80095D04;voice_request_pan_set@0x80095B10;voice_request_stop@0x80095924 (+7 more)	
+0x80144C50	1	u8	u8:17	RW	snd_wait_list	indirect	N4b.tsv	high	lane: List header byte 0 of the waiting-sound list (boot_gfx list_head_init; snd_play/voice_play_3d insert new voices here, sound_frame_update drains it) | snd_node_requeue_state3@0x800959DC;bg_gfx_init@boot/boot_gfx.c;list_insert_before@0x80091FBC;list_head_init@boot/boot_gfx.c | via param list,param-extra h	
+0x80144C51	1	u8	u8:9	RW	snd_wait_list	doubly	N4b.tsv	high	lane: List header byte 1 of the waiting-sound list | list_insert_before@0x80091FBC;list_head_init@boot/boot_gfx.c | via param list,param-extra h	
+0x80144C54	4	u32	u32:9	RW	snd_wait_list	count	N4b.tsv	high	lane: List header +4 of the waiting-sound list | list_insert_before@0x80091FBC;list_head_init@boot/boot_gfx.c | via param list,param-extra h	
 0x80144C58	4	u32	u32:35	RW	list2	list2	ours wave2/musyx/overrides/sound_cmd_thread.c:48 (LIST2)	medium	snd_node_requeue_state3@0x800959DC;list_insert_before@0x80091FBC;snd_node_alloc@0x80092278;sound_frame_update@0x80098FB8;list_head_init@boot/boot_gfx.c (+4 more) | via param list,param-extra h	
-0x80144C5C	4	u32	u32:21	RW	unk_80144C5C	unk_80144C5C			list_insert_before@0x80091FBC;list_head_init@boot/boot_gfx.c | via param list,param-extra h	
+0x80144C5C	4	u32	u32:21	RW	snd_wait_list	tail	N4b.tsv	high	lane: List header +0xC of the waiting-sound list (head +8 is the existing list2) | list_insert_before@0x80091FBC;list_head_init@boot/boot_gfx.c | via param list,param-extra h	
 0x80144C60+0x0	4	u32	u32:1	W	arr_80144C60[i].unk_0	unk_0			pak_system_init@0x800A4508 | array 0x80144C60 stride 0x4	
 0x80144D60+0x0	0	(address passed)			gObjectArrayStart[i].unk_0	unk_0			pak_poll@0x800A377C | array 0x80144D60 stride 0x1 (decomp symbol_addrs.us.txt) | decomp array name gObjectArrayStart	
 0x80144D60+0x8	4	u32	u32:1	R	gObjectArrayStart[i].unk_8	unk_8			pak_poll@0x800A377C | array 0x80144D60 stride 0x1 (decomp symbol_addrs.us.txt)	
@@ -2375,11 +2375,11 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x801460E8	4	u32	s32:1/u32:6	RW	unk_801460E8	unk_801460E8			pak_note_delete@0x800A2680;pak_system_init@0x800A4508;pak_notes_close_all@0x800A3640;track_process_main_port@frontend/fe10_ptpak.c;pak_poll@0x800A377C	
 0x801460EC	4	s32	s32:1	W	unk_801460EC	unk_801460EC			pak_system_init@0x800A4508	
 0x801460F0	1	s8	s8:4	RW	unk_801460F0	unk_801460F0			ghost_save_update@0x800F1930;ghost_save_draw@frontend/fe10_ptu.c	
-0x801460F4	4	s32	s32:8/u32:1	RW	unk_801460F4	unk_801460F4			voice_request_start@0x80095D04;voices_update@0x80097CA0;voices_stop_all@0x800958B8;voices_init@0x800A4CB8;func_800FE73C@0x800FE73C	
-0x801460F8	4	u32	s32:2/u32:10	RW	unk_801460F8	unk_801460F8			bg_gfx_init@boot/boot_gfx.c;snd_node_alloc@0x80092278;event_alloc@0x800D18D8	
+0x801460F4	4	s32	s32:8/u32:1	RW	snd_voices	count	N4b.tsv	high	lane: voice_request_start scans this many 24-byte entries of the table at *0x80144C48; voices_update loops to it | voice_request_start@0x80095D04;voices_update@0x80097CA0;voices_stop_all@0x800958B8;voices_init@0x800A4CB8;func_800FE73C@0x800FE73C	
+0x801460F8	4	s32	s32:2/u32:10	RW	snd_handle	serial_shift	N4b.tsv	high	lane: boot_gfx stores k (highest set bit of the count, rounded up); the handle serial is shifted left by it in event_alloc/voice_play_3d/snd_play | bg_gfx_init@boot/boot_gfx.c;snd_node_alloc@0x80092278;event_alloc@0x800D18D8	
 0x801460FC	1	s8	s8:5	RW	unk_801460FC	unk_801460FC			ghost_save_update@0x800F1930;ghost_save_draw@frontend/fe10_ptu.c	
-0x80146100	4	u32	u32:5	RW	unk_80146100	unk_80146100			voices_init@0x800A4CB8;voices_shutdown@0x800A4B6C	
-0x80146104	4	s32	s32:22/u32:13	RW	unk_80146104	unk_80146104			snd_node_free@0x80095800;bg_gfx_init@boot/boot_gfx.c;event_free@0x80098874;snd_handle_lookup@0x80091BA8;snd_node_alloc@0x80092278 (+2 more)	
+0x80146100	4	u32	u32:5	RW	voice_req	pool	N4b.tsv	high	lane: voices_init heap-allocates n*32 bytes here and links every node into the free list 0x80146138; voices_shutdown frees it | voices_init@0x800A4CB8;voices_shutdown@0x800A4B6C	
+0x80146104	4	s32	s32:22/u32:13	RW	snd_handle	index_mask	N4b.tsv	high	lane: boot_gfx sets 2^k-1 for the sound-source count; event_alloc/voice_play_3d/snd_play keep (handle & mask) as the pool index | snd_node_free@0x80095800;bg_gfx_init@boot/boot_gfx.c;event_free@0x80098874;snd_handle_lookup@0x80091BA8;snd_node_alloc@0x80092278 (+2 more)	
 0x80146108	1	s8	s8:4	R	opt	opt	ours wave2/loop/overrides/options_menu_input.c:17 (W2_OPT)	medium	options_defaults_init@0x800DE45C;options_hud_list_draw@0x8010A8D0;options_screen_draw@0x8010AEAC;init_state_begin@0x800C9BE0 | also named OPT	
 0x80146108+0x0	1	s8	s8:13/u8:9	RW	options	value	N3.tsv	high	lane: element of the 41-byte option table indexed by option selector (options_defaults_init fills it from option_default_get) | draw_speedometer_port@frontend/fe10_ptpak.c;flip@frontend/fe10_track.c;profile_options_sync@0x800B4DA4;options_menu_input@0x800DB1E0;options_defaults_init@0x800DE45C (+5 more) | array 0x80146108 stride 0x1 (ours wave2/loop/overrides/options_menu_input.c:17 (W2_OPT))	
 0x80146109	1	s8	s8:4	R	options	radar_on	N3.tsv	high	lane: copied to 0x80156CE8, the radar option AnimateRadar/AnimateTraffic test | options_defaults_init@0x800DE45C;options_hud_list_draw@0x8010A8D0;options_screen_draw@0x8010AEAC;init_state_begin@0x800C9BE0	
@@ -2427,47 +2427,47 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80146138	1	u8	u8:1	W	unk_80146138	unk_80146138			voice_request_volume_set@0x80095BFC;voice_request_doppler_set@0x8009570C;voice_request_post@0x800953CC;voice_request_start@0x80095D04;voice_request_pan_set@0x80095B10 (+6 more) | via param list	
 0x80146139	1	u8	u8:1	W	unk_80146139	unk_80146139			list_init@0x00000000 | via param list	
 0x8014613C	4	u32	u32:1	W	unk_8014613C	unk_8014613C			list_head_clear@0x800A370C | via param list	
-0x80146140	4	u32	u32:18	RW	unk_80146140	unk_80146140			voice_request_post@0x800953CC;voices_update@0x80097CA0;list_head_clear@0x800A370C;voices_init@0x800A4CB8 | via param list	
-0x80146144	4	u32	u32:8	RW	unk_80146144	unk_80146144			voice_request_volume_set@0x80095BFC;voice_request_doppler_set@0x8009570C;voice_request_start@0x80095D04;voice_request_pan_set@0x80095B10;voice_request_stop@0x80095924 (+3 more) | via param list	
+0x80146140	4	u32	u32:18	RW	voice_req_free_list	head	N4b.tsv	high	lane: List header +8 of the free list at 0x80146138: voice_request_start/volume_set return nodes to it, voices_init links the 32-byte pool nodes into it | voice_request_post@0x800953CC;voices_update@0x80097CA0;list_head_clear@0x800A370C;voices_init@0x800A4CB8 | via param list	
+0x80146144	4	u32	u32:8	RW	voice_req_free_list	tail	N4b.tsv	high	lane: List header +0xC of the voice-request free list (0x80146138) | voice_request_volume_set@0x80095BFC;voice_request_doppler_set@0x8009570C;voice_request_start@0x80095D04;voice_request_pan_set@0x80095B10;voice_request_stop@0x80095924 (+3 more) | via param list	
 0x80146148	1	s8	s8:6	RW	unk_80146148	unk_80146148			ghost_save_update@0x800F1930;ghost_save_draw@frontend/fe10_ptu.c	
 0x80146150+0x0	4	u32	u32:13	RW	arr_80146150[i].unk_0	unk_0			controls_map_apply@0x800D7E88;fe_mainui_frame@0x800D91A0;fe_md_wait@0x803A87D4;fe_rec_records_input@0x8039338C;track_coin_collected@0x800F7A98 (+2 more) | array 0x80146150 stride 0x4	
-0x80146160	1	u8	u8:1	W	unk_80146160	unk_80146160			voice_request_post@0x800953CC;voices_update@0x80097CA0;list_init@0x00000000 | via param-extra list	
-0x80146161	1	u8	u8:1	W	unk_80146161	unk_80146161			list_init@0x00000000 | via param-extra list	
-0x80146164	4	u32	u32:1	W	unk_80146164	unk_80146164			list_head_clear@0x800A370C | via param-extra list	
-0x80146168	4	u32	u32:8	RW	unk_80146168	unk_80146168			voice_request_post@0x800953CC;list_head_clear@0x800A370C;voices_shutdown@0x800A4B6C | via param-extra list	
-0x8014616C	4	u32	u32:14	RW	unk_8014616C	unk_8014616C			voice_request_post@0x800953CC;voices_update@0x80097CA0;voice_req_find@0x800956BC;list_head_clear@0x800A370C | via param-extra list	
-0x80146170	1	u8	u8:1	W	unk_80146170	unk_80146170			snd_listener_add@0x800D63EC;snd_listener_voice_pools_init@0x800C84FC;list_init@0x00000000;object_action_clear@0x800D63B8;object_activate@0x800D52D4 | via param list	
-0x80146171	1	u8	u8:1	W	unk_80146171	unk_80146171			list_init@0x00000000 | via param list	
-0x80146174	4	u32	u32:1	W	unk_80146174	unk_80146174			list_head_clear@0x800A370C | via param list	
-0x80146178	4	u32	u32:6	RW	unk_80146178	unk_80146178			list_head_clear@0x800A370C;snd_listener_add@0x800D63EC;snd_listener_voice_pools_init@0x800C84FC;object_action_clear@0x800D63B8;object_activate@0x800D52D4 | via param list	
-0x8014617C	4	u32	u32:1	W	unk_8014617C	unk_8014617C			list_head_clear@0x800A370C | via param list	
+0x80146160	1	u8	u8:1	W	voice_req_active_list	indirect	N4b.tsv	high	lane: List header byte 0 (pp_list_init at snd_listener_voice_pools_init) | voice_request_post@0x800953CC;voices_update@0x80097CA0;list_init@0x00000000 | via param-extra list	
+0x80146161	1	u8	u8:1	W	voice_req_active_list	doubly	N4b.tsv	high	lane: List header byte 1 | list_init@0x00000000 | via param-extra list	
+0x80146164	4	u32	u32:1	W	voice_req_active_list	count	N4b.tsv	high	lane: List header +4 | list_head_clear@0x800A370C | via param-extra list	
+0x80146168	4	u32	u32:8	RW	voice_req_active_list	head	N4b.tsv	high	lane: List header +8 of the active voice-request list 0x80146160 (voice_request_start puts nodes on its front, voices_update walks it) | voice_request_post@0x800953CC;list_head_clear@0x800A370C;voices_shutdown@0x800A4B6C | via param-extra list	
+0x8014616C	4	u32	u32:14	RW	voice_req_active_list	tail	N4b.tsv	high	lane: List header +0xC of the active voice-request list | voice_request_post@0x800953CC;voices_update@0x80097CA0;voice_req_find@0x800956BC;list_head_clear@0x800A370C | via param-extra list	
+0x80146170	1	u8	u8:1	W	snd_listener_free_list	indirect	N4b.tsv	high	lane: List header byte 0 (pp_list_init in snd_listener_voice_pools_init) | snd_listener_add@0x800D63EC;snd_listener_voice_pools_init@0x800C84FC;list_init@0x00000000;object_action_clear@0x800D63B8;object_activate@0x800D52D4 | via param list	
+0x80146171	1	u8	u8:1	W	snd_listener_free_list	doubly	N4b.tsv	high	lane: List header byte 1 | list_init@0x00000000 | via param list	
+0x80146174	4	u32	u32:1	W	snd_listener_free_list	count	N4b.tsv	high	lane: List header +4 | list_head_clear@0x800A370C | via param list	
+0x80146178	4	u32	u32:6	RW	snd_listener_free_list	head	N4b.tsv	high	lane: List header +8 of the listener packet free list 0x80146170 (snd_listener_add takes the head, snd_listeners_free returns packets) | list_head_clear@0x800A370C;snd_listener_add@0x800D63EC;snd_listener_voice_pools_init@0x800C84FC;object_action_clear@0x800D63B8;object_activate@0x800D52D4 | via param list	
+0x8014617C	4	u32	u32:1	W	snd_listener_free_list	tail	N4b.tsv	high	lane: List header +0xC of the listener packet free list | list_head_clear@0x800A370C | via param list	
 0x80146180	1	u8	s8:1/u8:1	W	unk_80146180	unk_80146180			fe_car_setup@0x803A0FD8;options_defaults_init@0x800DE45C | ours: G_PADKIND (race/race_init.c:58) | "s8[]"	
 0x80146180+0x0	1	s8	s8:4	R	padkind[i].unk_0	unk_0			init_slot@race/race_init.c;car_model_appearance_set@0x800B200C;race_init@0x800EC2F8 | array 0x80146180 stride 0x1 (ours race/race_init.c:58 (G_PADKIND))	
 0x80146181	1	u8	s8:1/u8:1	W	unk_80146181	unk_80146181			fe_car_setup@0x803A0FD8;options_defaults_init@0x800DE45C	
 0x80146182	1	u8	s8:1/u8:1	W	unk_80146182	unk_80146182			fe_car_setup@0x803A0FD8;options_defaults_init@0x800DE45C	
 0x80146183	1	u8	s8:1/u8:1	W	unk_80146183	unk_80146183			fe_car_setup@0x803A0FD8;options_defaults_init@0x800DE45C	
-0x80146188	1	u8	u8:1	W	unk_80146188	unk_80146188			snd_listener_add@0x800D63EC;list_init@0x00000000;object_activate@0x800D52D4 | via param-extra list	
-0x80146189	1	u8	u8:1	W	unk_80146189	unk_80146189			list_init@0x00000000 | via param-extra list	
-0x8014618C	4	s32	s32:1/u32:1	RW	unk_8014618C	unk_8014618C			sound_emitters_spatialize@0x80098AE4;list_head_clear@0x800A370C | via param-extra list	
-0x80146190	4	u32	u32:3	RW	unk_80146190	unk_80146190			sound_emitters_spatialize@0x80098AE4;list_head_clear@0x800A370C;snd_listener_add@0x800D63EC | via param-extra list	
-0x80146194	4	u32	u32:1	W	unk_80146194	unk_80146194			list_head_clear@0x800A370C | via param-extra list	
+0x80146188	1	u8	u8:1	W	snd_listener_list	indirect	N4b.tsv	high	lane: List header byte 0 of the active listener list (snd_listener_add inserts packets, snd_listeners_free removes) | snd_listener_add@0x800D63EC;list_init@0x00000000;object_activate@0x800D52D4 | via param-extra list	
+0x80146189	1	u8	u8:1	W	snd_listener_list	doubly	N4b.tsv	high	lane: List header byte 1 of the active listener list | list_init@0x00000000 | via param-extra list	
+0x8014618C	4	s32	s32:1/u32:1	RW	snd_listener_list	count	N4b.tsv	high	lane: List header +4 of the active listener list | sound_emitters_spatialize@0x80098AE4;list_head_clear@0x800A370C | via param-extra list	
+0x80146190	4	u32	u32:3	RW	snd_listener_list	head	N4b.tsv	high	lane: List header +8 of the active listener list | sound_emitters_spatialize@0x80098AE4;list_head_clear@0x800A370C;snd_listener_add@0x800D63EC | via param-extra list	
+0x80146194	4	u32	u32:1	W	snd_listener_list	tail	N4b.tsv	high	lane: List header +0xC of the active listener list | list_head_clear@0x800A370C | via param-extra list	
 0x80146198+0x0	4	u32	s32:2/u32:2	RW	arr_80146198[i].unk_0	unk_0			ghost_record_match@0x800F0F44;ghost_save_draw@frontend/fe10_ptu.c | array 0x80146198 stride 0x4	
 0x801461A8	4	u32	s32:3/u32:7	RW	ghost	compressed	N3.tsv	medium	lane: result of pak_ghost_compress stored by results_screen_step; passed to pak_ghost_save; cleared by results_flow_update | results_screen_step@0x800F64D4;ghost_save_update@0x800F1930;ghost_save_draw@frontend/fe10_ptu.c;results_flow_update@0x800F5F90	
-0x801461B0	1	u8	u8:5	RW	unk_801461B0	unk_801461B0			list_insert_before@0x80091FBC;voice_entity_alloc@0x800AED20;snd_listener_voice_pools_init@0x800C84FC;list_init@0x00000000 | via param-extra list	
-0x801461B1	1	u8	u8:3	RW	unk_801461B1	unk_801461B1			list_insert_before@0x80091FBC;list_init@0x00000000 | via param-extra list	
-0x801461B4	4	u32	u32:3	RW	unk_801461B4	unk_801461B4			list_insert_before@0x80091FBC;list_head_clear@0x800A370C | via param-extra list	
-0x801461B8	4	u32	u32:12	RW	unk_801461B8	unk_801461B8			snd_node_free@0x80095800;list_insert_before@0x80091FBC;list_head_clear@0x800A370C;voice_entity_alloc@0x800AED20;snd_listener_voice_pools_init@0x800C84FC | via param-extra list	
-0x801461BC	4	u32	u32:6	RW	unk_801461BC	unk_801461BC			list_insert_before@0x80091FBC;list_head_clear@0x800A370C | via param-extra list	
+0x801461B0	1	u8	u8:5	RW	voice_entity_free_list	indirect	N4b.tsv	high	lane: List header byte 0 of the voice entity free list (voice_entity_alloc takes the head, snd_node_free pushes owners) | list_insert_before@0x80091FBC;voice_entity_alloc@0x800AED20;snd_listener_voice_pools_init@0x800C84FC;list_init@0x00000000 | via param-extra list	
+0x801461B1	1	u8	u8:3	RW	voice_entity_free_list	doubly	N4b.tsv	high	lane: List header byte 1 of the voice entity free list | list_insert_before@0x80091FBC;list_init@0x00000000 | via param-extra list	
+0x801461B4	4	u32	u32:3	RW	voice_entity_free_list	count	N4b.tsv	high	lane: List header +4 of the voice entity free list | list_insert_before@0x80091FBC;list_head_clear@0x800A370C | via param-extra list	
+0x801461B8	4	u32	u32:12	RW	voice_entity_free_list	head	N4b.tsv	high	lane: List header +8 of the voice entity free list (voice_entity_alloc reads *(0x801461B0+8)) | snd_node_free@0x80095800;list_insert_before@0x80091FBC;list_head_clear@0x800A370C;voice_entity_alloc@0x800AED20;snd_listener_voice_pools_init@0x800C84FC | via param-extra list	
+0x801461BC	4	u32	u32:6	RW	voice_entity_free_list	tail	N4b.tsv	high	lane: List header +0xC of the voice entity free list | list_insert_before@0x80091FBC;list_head_clear@0x800A370C | via param-extra list	
 0x801461C0+0x0	4	s32	s32:16/u32:3	RW	arr_801461C0[i].unk_0	unk_0			ghost_record_match@0x800F0F44;ghost_save_update@0x800F1930;ghost_save_draw@frontend/fe10_ptu.c | array 0x801461C0 stride 0x4	
 0x801461D0	0	(address passed)			gfx_mq	gfx_mq	ours render/rdl_hud.c:30 (A_GFX_MQ)	high	prompt_box_title_draw@0x800DC88C;hud_elapsed_bg_anim@0x801073D8;prompt_box_update@0x800DD4AC;controller_missing_ticker@0x800FBC30;audio_options_layout_measure@0x800D6E7C (+58 more) | "gfx lock message queue" | also named LOCK,MESGQ,MQ | decomp name gMainGameStruct	
-0x801461E8	1	u8	u8:5	RW	unk_801461E8	unk_801461E8			list_insert_before@0x80091FBC;list_init@0x00000000 | via param-extra list	
+0x801461E8	1	u8	u8:5	RW	voice_entity_active_list	indirect	N4b.tsv	high	lane: List header byte 0 of the active voice entity list (voice_play_3d inserts, snd_node_free removes) | list_insert_before@0x80091FBC;list_init@0x00000000 | via param-extra list	
 0x801461E9	1	u8	u8:3	RW	unk_801461E9	unk_801461E9			list_insert_before@0x80091FBC;list_init@0x00000000 | via param-extra list	
 0x801461EC	4	u32	u32:3	RW	unk_801461EC	unk_801461EC			list_insert_before@0x80091FBC;list_head_clear@0x800A370C | via param-extra list	
-0x801461F0	4	u32	u32:9	RW	unk_801461F0	unk_801461F0			voice_play_3d@0x800AED64;sound_emitters_spatialize@0x80098AE4;list_insert_before@0x80091FBC;list_head_clear@0x800A370C | via param-extra list	
+0x801461F0	4	u32	u32:9	RW	voice_entity_active_list	head	N4b.tsv	high	lane: List header +8 of the active voice entity list at 0x801461E8; sound_emitters_spatialize walks *0x801461F0 | voice_play_3d@0x800AED64;sound_emitters_spatialize@0x80098AE4;list_insert_before@0x80091FBC;list_head_clear@0x800A370C | via param-extra list	
 0x801461F4	4	u32	u32:6	RW	unk_801461F4	unk_801461F4			list_insert_before@0x80091FBC;list_head_clear@0x800A370C | via param-extra list	
 0x801461F8	1	u8	s8:1/u8:4	RW	unk_801461F8	unk_801461F8			dm_main_menu_handler@debugmenu/debugmenu.c;fe_after_title@boot/boot_frontend.c;fe_main_menu@boot/boot_frontend.c;playgame_state_change@0x800CA3B4	
 0x801461FC	0	(address passed)			unk_801461FC	unk_801461FC			game_late_init@0x800EEA7C;sync_init_conditional@0x800EE7BC	
-0x80146200	4	u32	s32:2/u32:2	RW	unk_80146200	unk_80146200			bg_gfx_init@boot/boot_gfx.c;snd_voice_rank_apply@0x800951E0	
+0x80146200	4	s32	s32:2/u32:2	RW	snd_manager	voice_limit	N4b.tsv	high	lane: boot_gfx stores its first argument; snd_voice_rank_apply stops sounds ranked at 0.75 times it; sizes the node pool | bg_gfx_init@boot/boot_gfx.c;snd_voice_rank_apply@0x800951E0	
 0x80146204	1	u8	s8:2/u8:5	RW	nviews	nviews	ours render/rdl_live.c:22 (A_NVIEWS)	medium	ui_frame_draw@0x800A04C4;split_views_setup_2p_full_width@0x800A6404;viewport_fullscreen_set@0x800A5A40;func_800A73FC@0x800A73FC;viewport_scale@0x800A7508 (+1 more)	
 0x80146205	1	u8	u8:1	W	unk_80146205	unk_80146205			playgame_state_change@0x800CA3B4	
 0x80146208	4	u32	u32:6	RW	results	sound_handles	N3.tsv	low	lane: sound handle array results_boxes_free clears; results_screen_mode_set clears with w2_clear | results_boxes_free@0x800F1114;results_screen_mode_set@0x800F1210;w2_clear@wave2/loop/overrides/results_screen_mode_set.c | via param slot	
@@ -2514,7 +2514,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80149808	1	u8	u8:1	W	unk_80149808	unk_80149808			bg_gfx_init@boot/boot_gfx.c;event_free@0x80098874;event_alloc@0x800D18D8;list_head_init@boot/boot_gfx.c | via param-extra h	
 0x80149809	1	u8	u8:1	W	unk_80149809	unk_80149809			list_head_init@boot/boot_gfx.c | via param-extra h	
 0x8014980C	4	u32	u32:1	W	unk_8014980C	unk_8014980C			list_head_init@boot/boot_gfx.c | via param-extra h	
-0x80149810	4	u32	u32:4	RW	unk_80149810	unk_80149810			bg_gfx_init@boot/boot_gfx.c;event_free@0x80098874;event_alloc@0x800D18D8;list_head_init@boot/boot_gfx.c | via param-extra h	
+0x80149810	4	u32	u32:4	RW	event_free_list	head	N4b.tsv	high	lane: List header +8 of the event free list at 0x80149808: event_alloc takes the head | bg_gfx_init@boot/boot_gfx.c;event_free@0x80098874;event_alloc@0x800D18D8;list_head_init@boot/boot_gfx.c | via param-extra h	
 0x80149814	4	u32	u32:1	W	unk_80149814	unk_80149814			list_head_init@boot/boot_gfx.c | via param-extra h	
 0x80149818	4	u32	s32:2/u32:2	RW	unk_80149818	unk_80149818			func_800AB528@0x800AB528;track_data_release@0x800B912C;race_load_venue@0x800BB9B0	
 0x80149820	4	u32	u32:1	R	text	page_tex	N3.tsv	medium	lane: first page texture pointer; text_char_spacing_set fills the page table from 0x80151AE8 slot + i*36 | text_glyphs_emit@0x800B6788	
@@ -2522,7 +2522,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80149860	1	u8	u8:1	W	unk_80149860	unk_80149860			bg_gfx_init@boot/boot_gfx.c;cs_body@0x800D197C;event_free@0x80098874;list_head_init@boot/boot_gfx.c | via param-extra h	
 0x80149861	1	u8	u8:1	W	unk_80149861	unk_80149861			list_head_init@boot/boot_gfx.c | via param-extra h	
 0x80149864	4	u32	u32:1	W	unk_80149864	unk_80149864			list_head_init@boot/boot_gfx.c | via param-extra h	
-0x80149868	4	u32	s32:1/u32:3	RW	unk_80149868	unk_80149868			cs_body@0x800D197C;sound_emitter_schedule@0x800988D8;list_head_init@boot/boot_gfx.c;op_stop_all@wave2/musyx/overrides/sound_cmd_thread.c | via param-extra h	
+0x80149868	4	u32	s32:1/u32:3	RW	event_list	head	N4b.tsv	high	lane: List header +8 of the event list at 0x80149860: event_post inserts at its head, sound_emitter_schedule walks it (next at +0) | cs_body@0x800D197C;sound_emitter_schedule@0x800988D8;list_head_init@boot/boot_gfx.c;op_stop_all@wave2/musyx/overrides/sound_cmd_thread.c | via param-extra h	
 0x8014986C	4	u32	u32:1	W	unk_8014986C	unk_8014986C			list_head_init@boot/boot_gfx.c | via param-extra h	
 0x80149870	2	s16	s16:2/u16:1	W	split_view_bounds.full	left	N1.tsv	high	lane: Rectangle8 clip rectangle written by split_views_setup_2p_full_width/narrow and viewport_fullscreen_set; entry of the view table at 0x8017A510 | split_views_setup_2p_full_width@0x800A6404;viewport_fullscreen_set@0x800A5A40;split_views_setup_2p_narrow@0x800A6BE4	
 0x80149872	2	s16	s16:2/u16:1	W	split_view_bounds.full	top	N1.tsv	high	lane: Rectangle8 clip rectangle written by split_views_setup_2p_full_width/narrow and viewport_fullscreen_set; entry of the view table at 0x8017A510 | split_views_setup_2p_full_width@0x800A6404;viewport_fullscreen_set@0x800A5A40;split_views_setup_2p_narrow@0x800A6BE4	
@@ -3022,7 +3022,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80151960	1	u8	u8:2	RW	unk_80151960	unk_80151960			music_start@0x800979A0;audio_init@0x800A5D34	
 0x80151964	4	s32	s32:5	RW	coins	next_number	N2.tsv	medium	lane: coin_object_update: number = counter for the ordinary kind, counter then incremented; cleared in level_object_pools_init | level_object_pools_init@0x800BB834;coin_object_update@0x8010E0FC	
 0x80151968+0x0	1	u8	u8:1	R	names[i]	chars	N3.tsv	medium	lane: 13-byte name entries; name_entry_init copies 0x80151968 + idx*13 into the entry buffer | records_reset@0x800C9480;name_table_find_or_add@0x800F1D04;name_entry_init@0x800F2888 | array 0x80151968 stride 0xD | absolute accesses to element(s) 0	
-0x80151A6C	4	s32	s32:4	RW	unk_80151A6C	unk_80151A6C			music_start@0x800979A0;audio_shutdown@0x800A4C54;resource_update_global@0x800A4B48	
+0x80151A6C	4	s32	s32:4	RW	music	current_song	N4b.tsv	high	lane: music_start compares the requested song n with it and stores n; audio_shutdown passes it to music_stop | music_start@0x800979A0;audio_shutdown@0x800A4C54;resource_update_global@0x800A4B48	
 0x80151A70	4	u32	u32:2	RW	unk_80151A70	unk_80151A70			level_object_pools_init@0x800BB834	
 0x80151A78	0	(address passed)			unk_80151A78	unk_80151A78			records_reset@0x800C9480	
 0x80151A78+0x0	2	u16	u16:8	RW	arr_80151A78[i].unk_0	unk_0			name_table_find_or_add@0x800F1D04 | array 0x80151A78 stride 0x2	
@@ -3040,7 +3040,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80151AC0+0xA	1	s8	s8:2	W	arr_80151AC0[i].unk_A	unk_A			race_stats_commit_mode2@0x800F4FEC | array 0x80151AC0 stride 0x1	
 0x80151AC0+0x0	1	s8	s8:4	RW	places[i]	player	N3.tsv	medium	lane: GetHighScoreName compares row*5+place with the player to find a record entry | GetHighScoreName@0x800F207C;name_entry_init@0x800F2888;race_lap_state_reset@0x800F7EB0;team_color@wave2/world/overrides/postrace_screen_draw.c | array 0x80151AC0 stride 0x5	
 0x80151AD0	2	s16	s16:222/u16:22	RW	nplayers	nplayers	ours hud/hud.h:30 (HUD_A_NPLAYERS)	high	view_records_update@0x800B811C;RaceStateMachine_Update@0x800DB81C;gfx_frame_begin@0x800EDDC0;race_countdown_numbers_draw@0x800B61FC;b_803914B4_hit_event@0x803940D0 (+78 more) | "s16 screen/player count" | also named A_NPLAYERS,G_NVIEWS,NPL,NPLAYERS,VIEWS,W2_NP	
-0x80151AD4	4	s32	s32:4	RW	unk_80151AD4	unk_80151AD4			music_stop@0x80096238;music_start@0x800979A0	
+0x80151AD4	4	s32	s32:4	RW	music	resource_slot	N4b.tsv	high	lane: music_start stores the res_request(n+10) slot, activates it and reads its data | music_stop@0x80096238;music_start@0x800979A0	
 0x80151AD8	1	s8	s8:8/u8:2	RW	mirror_a	mirror_a	ours input/input.h:73 (IN_A_MIRROR_A)	high	view_screen_point_unproject@0x800A6094;race_prepare_step@0x800FB2C8;render_view@0x8009F058;options_defaults_init@0x800DE45C;car_steer_input@0x800E627C (+2 more) | "s8 steering mirror flag"	
 0x80151ADC	4	u32	u32:2	RW	unk_80151ADC	unk_80151ADC			music_start@0x800979A0	
 0x80151AE0	4	s32	s32:3	RW	unk_80151AE0	unk_80151AE0			frame_event_dispatch@0x800EE5DC	
@@ -3114,12 +3114,12 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80152218+0x0	4	f32	f32:6	RW	prev_pos[i].unk_0	unk_0			race_check_checkpoints@0x800F8EC8;race_go_reset@0x800FBE60;race_check_checkpoints@0x800F8EC8;race_go_reset@0x800FBE60 | array 0x80152218 stride 0xC (ours race/race.h:44 (RACE_PREV_POS))	
 0x80152218+0x4	4	f32	f32:6	RW	prev_pos[i].unk_4	unk_4			race_check_checkpoints@0x800F8EC8;race_go_reset@0x800FBE60;race_check_checkpoints@0x800F8EC8;race_go_reset@0x800FBE60 | array 0x80152218 stride 0xC (ours race/race.h:44 (RACE_PREV_POS))	
 0x80152218+0x8	4	f32	f32:6	RW	prev_pos[i].unk_8	unk_8			race_check_checkpoints@0x800F8EC8;race_go_reset@0x800FBE60;race_check_checkpoints@0x800F8EC8;race_go_reset@0x800FBE60 | array 0x80152218 stride 0xC (ours race/race.h:44 (RACE_PREV_POS))	
-0x80152260+0x0	1	u8	u8:6	RW	arr_80152260[i].unk_0	unk_0			compress_block@0x800A8284;_tr_tally@0x800AA028;tr_static_init@0x00000000 | array 0x80152260 stride 0x1	
+0x80152260+0x0	1	u8	u8:6	RW	zlib_dist_code[i]	code	N4b.tsv	high	lane: deflate _dist_code table: _tr_init fills it, _tr_tally/_tr_flush_block index it by dist (or 256+(dist>>7)) | compress_block@0x800A8284;_tr_tally@0x800AA028;tr_static_init@0x00000000 | array 0x80152260 stride 0x1	
 0x80152260+0x100	1	u8	u8:6	RW	arr_80152260[i].unk_100	unk_100			compress_block@0x800A8284;_tr_tally@0x800AA028;tr_static_init@0x00000000 | array 0x80152260 stride 0x1	
 0x80152460	4	u32	u32:7	RW	g_polylists	g_polylists	ours track/track_collision.h:26 (TRK_G_POLYLISTS)	high	trk_surface_probe@0x800C4200;wheel_pre_pass@0x800C6404;road_tables_init@0x800AB638;world_raycast@0x800ADD58;phys_wheel_force@0x800C6AA0 (+3 more) | also named FACE_LISTS	
 0x80152464	4	u32	u32:2	R	unk_80152464	unk_80152464			music_start@0x800979A0;audio_init@0x800A5D34	
 0x80152467+0x0	1	u8	u8:1	W	arr_80152467[i].unk_0	unk_0			tr_static_init@0x00000000 | array 0x80152467 stride 0x1	
-0x80152468+0x0	1	u8	u8:6	RW	arr_80152468[i].unk_0	unk_0			compress_block@0x800A8284;_tr_tally@0x800AA028;tr_static_init@0x00000000 | array 0x80152468 stride 0x1	
+0x80152468+0x0	1	u8	u8:6	RW	zlib_length_code[i]	code	N4b.tsv	high	lane: deflate _length_code table: _tr_init fills it, _tr_tally/_tr_flush_block index it by match length | compress_block@0x800A8284;_tr_tally@0x800AA028;tr_static_init@0x00000000 | array 0x80152468 stride 0x1	
 0x80152568	4	u32	s32:2/u32:3	RW	g_vidx	g_vidx	ours track/track_collision.h:28 (TRK_G_VIDX)	high	road_tables_init@0x800AB638;trk_poly_test@0x800C3AD0;trk_poly_segment_test@0x800AD734;phys_face_contact@0x800C5644;trk_poly_test@track/track_collision.c | also named FC_IDX_BASE	
 0x8015256C	4	u32	u32:1	W	unk_8015256C	unk_8015256C			audio_update_c@0x800F7E70;battle_end@race/race_state.c;race_state_update@0x800FBF88;race_prepare_step@0x800FB2C8;m_800F7E70_score_reset@battle/src/battle_rules.c	
 0x8015256C+0x0	1	s8	s8:10	RW	team_kills[i]	kills	N2.tsv	medium	lane: race_state.c battle_end: sums each human car record +0x3A3 into the team entry 0x8012E67C[i]; compared with kill_limit; results_sort reads it | battle_end@race/race_state.c;race_state_update@0x800FBF88;results_sort@0x800F7F3C | array 0x8015256C stride 0x1	
@@ -3130,7 +3130,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x801525F0	2	s16	s16:5/u16:4	RW	running	running	ours race/race.h:202 (RACE_G_RUNNING)	high	bsp_sim_thread@boot/boot_spine.c;race_go_start@0x800D60AC;race_car_reset@0x800E543C;players_frame_update@0x800D5798;race_car_reset@0x800E543C (+3 more) | "u16 race running" | also named G_RUN	
 0x801525F4	4	f32	f32:7	RW	unk_801525F4	unk_801525F4			race_state_update@0x800FBF88;race_all_finished_check@0x800E7DD0;lap_end@race/race_state.c	
 0x801525F8+0x0	1	s8	s8:17	RW	contacts[i].unk_0	unk_0			View3Cam@0x800EA3F4;CheckCameraView@0x800EB90C;wheel_contacts@race/player_update.c | array 0x801525F8 stride 0x1 (ours race/player_update.c:62 (G_CONTACTS))	
-0x801525FC	4	u32	u32:3	RW	unk_801525FC	unk_801525FC			music_start@0x800979A0;audio_init@0x800A5D34	
+0x801525FC	4	u32	u32:3	RW	audio	sample_bank_rom_offset	N4b.tsv	high	lane: audio_init stores 0x39B40 (ROM offset of the sample bank); passed to sndPushGroup for the four sample groups | music_start@0x800979A0;audio_init@0x800A5D34	
 0x80152600+0x0	4	s32	s32:5	RW	arr_80152600[i].unk_0	unk_0			compress_block@0x800A8284;tr_static_init@0x00000000 | array 0x80152600 stride 0x4	
 0x8015265C+0x0	4	u32	u32:2	RW	arr_8015265C[i].unk_0	unk_0			player_input@frontend/fe10_car.c | array 0x8015265C stride 0x4	
 0x80152678	4	f32	f32:13	RW	unk_80152678	unk_80152678			video_options_draw@0x800B59F0	
@@ -3171,7 +3171,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x801527A0	0	(address passed)			unk_801527A0	unk_801527A0			heap_system_init@0x800E7D0C	
 0x801527A4	2	u16	u16:3	R	track	vertex_count	N2.tsv	high	lane: road_data_load copies the u16 count; track_bounds_compute loops i < count over 6-byte vertices at 0x801409E8 | road_data_load@0x800BAAA0;track_bounds_compute@0x800B9740	
 0x801527A8	0	(address passed)			unk_801527A8	unk_801527A8			audio_thread_main@0x8008AA40	
-0x801527C8	4	s32	s32:16/u32:14	RW	unk_801527C8	unk_801527C8			heap_find@0x80095F8C;heap_resolve_arg@0x80097468;heap_resolve_arg_compact@0x800A51D8;func_800E7C2C@0x800E7C2C;heap_region_init@0x800E7D04 (+2 more)	
+0x801527C8	4	u32	s32:16/u32:14	RW	heap	default_heap	N4b.tsv	high	lane: heap argument 0 resolves to *0x801527C8 in heap_alloc/heap_free/heap_compact; heap_system_init stores the header there | heap_find@0x80095F8C;heap_resolve_arg@0x80097468;heap_resolve_arg_compact@0x800A51D8;func_800E7C2C@0x800E7C2C;heap_region_init@0x800E7D04 (+2 more)	
 0x801527D0+0x0	2	s16	s16:1	W	arr_801527D0[i].unk_0	unk_0			road_data_load@0x800BAAA0 | array 0x801527D0 stride 0x2	
 0x801527D8+0x0	2	s16	s16:5/u16:1	RW	rr_list[i].unk_0	unk_0			ai_path_search@0x800E451C;ai_path_search@0x800E451C;munge_gLink_data@0x800EC914;order_push@wave2/world/overrides/race_prepare_step.c | array 0x801527D8 stride 0x2 (ours ai/ai_path_search.c:35 (RR_LIST))	
 0x801527E4	0	u32			pak	lock_msgs	N3.tsv	high	lane: 1-entry message buffer of the pak lock queue (osCreateMesgQueue(0x801497D0, 0x801527E4, 1)) | pak_note_delete@0x800A2680;bsp_pad_read@boot/boot_spine.c;pak_note_load@0x800A2990;pak_lock_init@0x8008A6FC;maxpath_zero_controls@frontend/fe10_ptpak.c (+5 more)	
@@ -3496,8 +3496,8 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x801551A8+0x0	4	f32	f32:2	RW	arr_801551A8[i].unk_0	unk_0			View3Cam@0x800EA3F4 | array 0x801551A8 stride 0xC	
 0x801551A8+0x4	4	f32	f32:2	RW	arr_801551A8[i].unk_4	unk_4			View3Cam@0x800EA3F4 | array 0x801551A8 stride 0xC	
 0x801551A8+0x8	4	f32	f32:2	RW	arr_801551A8[i].unk_8	unk_8			View3Cam@0x800EA3F4 | array 0x801551A8 stride 0xC	
-0x801551D8+0x0	4	f32	f32:14	RW	arr_801551D8[i].unk_0	unk_0			View3Cam@0x800EA3F4 | array 0x801551D8 stride 0x4	
-0x801551E8+0x0	4	s32	s32:4/u32:2	RW	arr_801551E8[i].unk_0	unk_0			frame_callbacks_init@0x800B73E4;frame_callback_add@0x800B7438;frame_callbacks_run@0x800C9528 | array 0x801551E8 stride 0x4	
+0x801551D8+0x0	4	f32	f32:14	RW	chase_follow_timer[i]	timer	N4b.tsv	high	lane: View3Cam header: per-view follow-distance timer; rises or falls by the frame time with speed, clamped at 0 | View3Cam@0x800EA3F4 | array 0x801551D8 stride 0x4	
+0x801551E8+0x0	4	s32	s32:4/u32:2	RW	frame_callbacks[i]	fn	N4b.tsv	high	lane: ten word slots filled by frame_callback_add and run by frame_callbacks_run | frame_callbacks_init@0x800B73E4;frame_callback_add@0x800B7438;frame_callbacks_run@0x800C9528 | array 0x801551E8 stride 0x4	
 0x80155210+0x0	4	f32	f32:16	RW	arr_80155210[i].unk_0	unk_0			View3Cam@0x800EA3F4 | array 0x80155210 stride 0x4	
 0x80155220	1	u8	u8:1	W	unk_80155220	unk_80155220			skid_marks_fade@0x800B066C;skid_mark_alloc@0x800AFB30;poly_pool_reset@0x800B0580	
 0x80155224	4	s32	s32:1	W	unk_80155224	unk_80155224			poly_pool_reset@0x800B0580	
@@ -3599,11 +3599,11 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8015978C	1	s8	s8:4	R	unk_8015978C	unk_8015978C			anim_state_update@0x8008D93C	
 0x8015B248	4	s32	s32:10	RW	wl	wl	ours race/stunt_frame.c:51 (G_WL)	medium	func_800C2418@0x800C2418;inc@race/stunt_frame.c;race_stunt_frame@0x800C2BE0;two_wheels@race/stunt_frame.c | via param-extra a	
 0x8015B24C	1	s8	s8:3	RW	hud_options	clock_enabled	N2.tsv	high	lane: copied from options byte 3; hud_time_remaining_clock returns when 0 (its own comment: clock-enabled byte) | hud_time_remaining_clock@0x800EEDB0;options_defaults_init@0x800DE45C;init_state_begin@0x800C9BE0	
-0x8015B250	4	u32	u32:32	RW	unk_8015B250	unk_8015B250			gfx_frame_begin@0x800EDDC0;render_view@0x8009F058;game_late_init@0x800EEA7C;scene_node_model_draw@0x8009C8F0;scene_walk@0x8009DD88 (+3 more)	
-0x8015B254	2	s16	s16:12/u16:1	RW	unk_8015B254	unk_8015B254			scene_node_reparent@0x800A7AE4;race_prepare_step@0x800FB2C8;scene_node_free@0x80090088;render_view@0x8009F058;scene_reset@0x800A5B3C (+3 more)	
+0x8015B250	4	u32	u32:32	RW	gfx_frame	block	N4b.tsv	high	lane: per-frame graphics data block: +0 viewports, +64 vtx, +128 proj, +384 look, +640 lookat, +1664 identity matrix, display list from +40128 (render_view, frame_task_submit) | gfx_frame_begin@0x800EDDC0;render_view@0x8009F058;game_late_init@0x800EEA7C;scene_node_model_draw@0x8009C8F0;scene_walk@0x8009DD88 (+3 more)	
+0x8015B254	2	s16	s16:12/u16:1	RW	scene	root	N4b.tsv	high	lane: index of the main scene root node (68-byte nodes at 0x8012E700, -1 = none); scene_reset sets -1, scene_node_free moves it to the sibling, render_view walks it | scene_node_reparent@0x800A7AE4;race_prepare_step@0x800FB2C8;scene_node_free@0x80090088;render_view@0x8009F058;scene_reset@0x800A5B3C (+3 more)	
 0x8015B258	4	s32	s32:10	RW	wr	wr	ours race/stunt_frame.c:52 (G_WR)	medium	func_800C2418@0x800C2418;inc@race/stunt_frame.c;race_stunt_frame@0x800C2BE0;two_wheels@race/stunt_frame.c | via param-extra a	
 0x8015B25C	1	s8	s8:3	RW	hud	tach_on	N3.tsv	medium	lane: set from options.tach_on (+4); AnimateTach hides while 0 | options_defaults_init@0x800DE45C;AnimateTach@0x800EF62C;init_state_begin@0x800C9BE0	
-0x8015B260	4	u32	u32:11	RW	unk_8015B260	unk_8015B260			gfx_frame_begin@0x800EDDC0;game_late_init@0x800EEA7C;scene_walk@0x8009DD88;world_effect_update@0x800EE8B4	
+0x8015B260	4	u32	u32:11	RW	gfx_frame	mtx_cursor	N4b.tsv	high	lane: gfx_frame_begin sets it to block+1728; scene_walk emits matrices at it and advances it by 64 per node | gfx_frame_begin@0x800EDDC0;game_late_init@0x800EEA7C;scene_walk@0x8009DD88;world_effect_update@0x800EE8B4	
 0x8015B268+0x0	2	s16	s16:9	R	slots[i].count	count	decomp struct field .count (port generator comment)	low	car_shadow_quad_update@0x8008D120;render_view@0x8009F058;prim_alloc@0x800A78BC;quad_draw@race/rf_quad.c | array 0x8015B268 stride 0x58 (ours race/rf_quad.c:39 (SLOTS)) | other decomp names Record88.active	
 0x8015B268+0x2	2	u16	u16:23	RW	slots[i].flags	flags	decomp struct field .flags (port generator comment)	low	car_shadow_quad_update@0x8008D120;render_view@0x8009F058;prim_alloc@0x800A78BC;rf_car_quad@0x8008C884 | array 0x8015B268 stride 0x58 (ours race/rf_quad.c:39 (SLOTS)) | other decomp names Record88.flags	
 0x8015B268+0x4	2	u16	u16:6	RW	slots[i].tex	tex	decomp struct field .tex (port generator comment)	low	render_view@0x8009F058;prim_alloc@0x800A78BC | array 0x8015B268 stride 0x58 (ours race/rf_quad.c:39 (SLOTS)) | other decomp names Record88.parameter	
@@ -3652,8 +3652,8 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x801613AB	1	s8	s8:21/u8:6	RW	unk_801613AB	unk_801613AB			fe_car_model@0x80390DCC;fe_cheats_screen@0x8039C910;fe_md_cheats_draw@0x803A5358;options_defaults_init@0x800DE45C;car_matrix_frame_scale@0x800E8CB8 (+3 more) | via param-extra addr,param-extra b	
 0x801613AC	4	s32	s32:7/u32:2	RW	ui	sprite_count	N3.tsv	high	lane: element count of the 0x80140BF0 table walked by ui_frame_draw and fe_frontend_draw | ui_frame_draw@0x800A04C4;race_prepare_step@0x800FB2C8;fe_frontend_draw@frontend/fe_frontend.c;scene_reset@0x800A5B3C;ZOID_AddBlit@0x800A79F4 (+2 more)	
 0x801613B0	4	s32	s32:1	W	unk_801613B0	unk_801613B0			controller_missing_ticker@0x800FBC30	
-0x801613B4	4	s32	s32:12/u32:2	RW	unk_801613B4	unk_801613B4			race_prepare_step@0x800FB2C8;poly_record_free@0x8008D0C0;render_view@0x8009F058;scene_reset@0x800A5B3C;prim_alloc@0x800A78BC (+2 more)	
-0x801613B8	4	f32	f32:6	RW	unk_801613B8	unk_801613B8			race_prepare_step@0x800FB2C8;render_view@0x8009F058;scene_reset@0x800A5B3C;race_load_slots_reset@0x800A5BB8;race_load_slots_reset@0x800A5BB8	
+0x801613B4	4	s32	s32:12/u32:2	RW	prim_pool	count	N4b.tsv	high	lane: prim_alloc scans the 88-byte records at 0x8015B268 up to it (max 200) and grows it; 0x8014269C is the high-water mark | race_prepare_step@0x800FB2C8;poly_record_free@0x8008D0C0;render_view@0x8009F058;scene_reset@0x800A5B3C;prim_alloc@0x800A78BC (+2 more)	
+0x801613B8	4	f32	f32:6	RW	scene	view_scale	N4b.tsv	medium	lane: scene_reset/race_prepare_step set 1.0; render_view scales the look-at rotation and vertex positions by it when not 1 | race_prepare_step@0x800FB2C8;render_view@0x8009F058;scene_reset@0x800A5B3C;race_load_slots_reset@0x800A5BB8;race_load_slots_reset@0x800A5BB8	
 0x801613C0+0x0	1	u8	u8:1	W	los[i].unk_0	unk_0			race_frame_human_visibility@0x800AEB54 | array 0x801613C0 stride 0x1 (ours race/load_frame.c:20 (LOS))	
 0x801613C0+0x0	1	u8	s8:1/u8:2	RW	los[i].unk_0[j]	unk_0			race_frame_human_visibility@0x800AEB54;rf_car_quad@0x8008C884 | array 0x801613C0 stride 0x4 (ours race/load_frame.c:20 (LOS))	
 0x801613D0+0x0	2	s16	s16:2	RW	arr_801613D0[i].unk_0	unk_0			track_point_list_advance@0x800B9284 | array 0x801613D0 stride 0x2	
@@ -3682,7 +3682,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8017A4FC	4	u32	u32:3	RW	unk_8017A4FC	unk_8017A4FC			fe_md_cheats_draw@0x803A5358;lang_text_parse@0x800A4E58	
 0x8017A500	4	u32	u32:3	RW	unk_8017A500	unk_8017A500			fe_md_cheats_draw@0x803A5358;lang_text_parse@0x800A4E58	
 0x8017A504	4	u32	u32:4	RW	unk_8017A504	unk_8017A504			fe_md_cheats_draw@0x803A5358;lang_text_parse@0x800A4E58	
-0x8017A508	4	u32	u32:7	RW	unk_8017A508	unk_8017A508			ui_frame_draw@0x800A04C4;render_view@0x8009F058;scene_walk@0x8009DD88	
+0x8017A508	4	u32	u32:7	RW	gfx_state	last_texture	N4b.tsv	medium	lane: render_view caches the last texture record whose commands it emitted; cleared at view start and in scene_walk/ui_frame_draw | ui_frame_draw@0x800A04C4;render_view@0x8009F058;scene_walk@0x8009DD88	
 0x8017A510+0x0	4	u32	f32:17/s32:1/u32:17	RW	arr_8017A510[i].first	first	decomp struct field Descriptor72.first (port generator comment)	low	view_setup@0x800A5908;split_views_setup_2p_full_width@0x800A6404;text_color_set@0x800B74A0;text_pulse_update@0x800947F0;render_view@0x8009F058 (+5 more) | array 0x8017A510 stride 0x48 | other decomp names ViewConfig.viewport,.vp,Record.first | absolute accesses to element(s) 0,1,2,3,4	union? f32/s32/u32
 0x8017A510+0x4	4	u32	s32:1/s8:17/u32:28/u8:6	RW	arr_8017A510[i].bounds	bounds	decomp struct field Record.bounds (port generator comment)	low	view_setup@0x800A5908;split_views_setup_2p_full_width@0x800A6404;fe_cheats_screen@0x8039C910;render_view@0x8009F058;func_800A5518@0x800A5518 (+9 more) | array 0x8017A510 stride 0x48 | other decomp names Descriptor72.bounds,ViewConfig.clip,.scissor | absolute accesses to element(s) 0,1,2,3,4	union? s32/s8/u32/u8
 0x8017A510+0x8	4	s32	s32:39	RW	arr_8017A510[i].ortho	ortho	decomp struct field View.ortho (port generator comment)	low	ui_frame_draw@0x800A04C4;view_projection_set@0x800A5744;render_view@0x8009F058;scene_node_model_draw@0x8009C8F0;render_display_list@0x80099BFC (+1 more) | array 0x8017A510 stride 0x48 | other decomp names .ortho | absolute accesses to element(s) 4	
@@ -36041,7 +36041,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x801543CA	2	s16	s16:30/u16:1	RW	unk_801543CA	unk_801543CA	split		split from 0x80152818+0x1AA (game_car[i].unk_1AA): element 7 of an array with 6 real records (trace) | b_8038D498_sonic_ring@battle/src/battle_weapons.c;b_8038D798_radial_damage@0x801543CA;b_8038DA78_sweep_hit@battle/src/battle_weapons.c;b_8038DDDC_homing_steer@battle/src/battle_weapons.c;b_8038F568_auto_aim@battle/src/battle_weapons.c;b_8038FCE0_battle_frame@battle/src/battle_update.c;pp_AnimateDot@0x80109A60;pp_AnimateRadar@0x80108DA8;pp_AnimateTraffic@0x80108F40;pp_attract_slots_setup@0x800EC190;pp_hud_place_counter_draw@0x80107AF4;pp_munge_gLink_data@0x800EC914;pp_race_slot_configs_assign@0x800FAF6C;race_check_checkpoints@0x800F8EC8;race_finish_place@0x800D1CE0;race_init@0x800EC2F8;race_load_ghosts@0x800F6AB8;rs_race_draw@0x80100E58;viewed_car_cycle@race/player_update.c	split: array 0x80152818 stride 0x3B8 element 7
 0x8017A630	4	f32	f32:17	RW	unk_8017A630	unk_8017A630	split		split from 0x8017A510+0x0 (arr_8017A510[i].first): element 4 of an array with 4 real records (trace) | pp_AnimateWrongWay@0x80108AB0;pp_text_color_set@0x800B74A0;pp_text_pulse_update@0x800947F0;pp_text_scale_get@0x800BEA30	split: array 0x8017A510 stride 0x48 element 4
 0x8017A634	1	s8	s8:9	RW	unk_8017A634	unk_8017A634	split		split from 0x8017A510+0x4 (arr_8017A510[i].bounds): element 4 of an array with 4 real records (trace) | fe_cheats_screen@0x8039C910;pp_car_object_collide@0x800FD9F8;pp_options_defaults_init@0x800DE45C;pp_setFBCollisionForce@0x800CE358;unl_cheats_screen@unlocks/cheats.c	split: array 0x8017A510 stride 0x48 element 4
-0x8017A638	4	s32	s32:36	RW	unk_8017A638	unk_8017A638	split		split from 0x8017A510+0x8 (arr_8017A510[i].ortho): element 4 of an array with 4 real records (trace) | pp_render_display_list@0x80099BFC;pp_render_view@0x8009F058;pp_scene_node_model_draw@0x8009C8F0;pp_ui_frame_draw@0x800A04C4	split: array 0x8017A510 stride 0x48 element 4
+0x8017A638	4	s32	s32:36	RW	gfx_state	tlut_mode	N4b.tsv	high	lane: render_display_list/scene_node_model_draw cache the last G_SETOTHERMODE_H TEXTLUT value emitted: 0 = G_TT_NONE (fmt 0), 1 = G_TT_RGBA16 (fmt 2) | split from 0x8017A510+0x8 (arr_8017A510[i].ortho): element 4 of an array with 4 real records (trace) | pp_render_display_list@0x80099BFC;pp_render_view@0x8009F058;pp_scene_node_model_draw@0x8009C8F0;pp_ui_frame_draw@0x800A04C4	split: array 0x8017A510 stride 0x48 element 4
 0x8017A63C	1	s8	s8:9/u8:1	RW	unk_8017A63C	unk_8017A63C	split		split from 0x8017A510+0xC (arr_8017A510[i].fovx): element 4 of an array with 4 real records (trace) | pp_split_views_setup_2p_full_width@0x800A6404;pp_split_views_setup_2p_narrow@0x800A6BE4;pp_viewport_fullscreen_set@0x800A5A40;rf_car_quad@0x8008C884	split: array 0x8017A510 stride 0x48 element 4
 0x8017A650	4	u32	u32:2	RW	unk_8017A650	unk_8017A650	split		split from 0x8017A510+0x20 (arr_8017A510[i].invy): element 4 of an array with 4 real records (trace) | pp_heap_region_init@0x800E7D04	split: array 0x8017A510 stride 0x48 element 4
 0x803B25A8	4	f32	f32:1	W	unk_803B25A8	unk_803B25A8	split		split from 0x803AF9A8+0x0 (scr[i].unk_0): element 4 of an array with 2 real records (trace) | fe_car_setup@0x803A0FD8	split: array 0x803AF9A8 stride 0xB00 element 4
