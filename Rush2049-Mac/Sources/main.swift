@@ -12,6 +12,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ aNotification: Notification) {
         NSLog("Rush2049: didFinishLaunching")
         NSApp.setActivationPolicy(.regular)
+        NSApp.mainMenu = AppDelegate.makeMainMenu()
         
         // Create window
         let screen = NSScreen.main!
@@ -71,6 +72,32 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         game.run()
     }
     
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+
+    /// The standard app menu. The app is built without a nib, so without this there is no Quit item and
+    /// Cmd-Q (Hide, Minimize, Full Screen) does nothing.
+    static func makeMainMenu() -> NSMenu {
+        let name = "San Francisco Rush 2049"
+        let main = NSMenu()
+        let appItem = NSMenuItem(); main.addItem(appItem)
+        let appMenu = NSMenu()
+        appMenu.addItem(withTitle: "Hide \(name)", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        let others = appMenu.addItem(withTitle: "Hide Others", action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
+        others.keyEquivalentModifierMask = [.command, .option]
+        appMenu.addItem(withTitle: "Show All", action: #selector(NSApplication.unhideAllApplications(_:)), keyEquivalent: "")
+        appMenu.addItem(.separator())
+        appMenu.addItem(withTitle: "Quit \(name)", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appItem.submenu = appMenu
+        let winItem = NSMenuItem(); main.addItem(winItem)
+        let winMenu = NSMenu(title: "Window")
+        winMenu.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+        let fs = winMenu.addItem(withTitle: "Enter Full Screen", action: #selector(NSWindow.toggleFullScreen(_:)), keyEquivalent: "f")
+        fs.keyEquivalentModifierMask = [.command, .control]
+        winItem.submenu = winMenu
+        NSApp.windowsMenu = winMenu
+        return main
+    }
+
     func applicationWillTerminate(_ aNotification: Notification) {
         AudioOutput.shared.saveRecording()
         game.quit()
