@@ -1,0 +1,13 @@
+# names/rr_struct_map.tsv -- N64 record type -> rushtherock struct (names only). Interior-base types (T+N) use the parent's row.
+n64_type	rushtherock_struct	confidence	evidence
+Car	MODELDAT (game/modeldat.h)	high	N64 vehicle record has the arcade model order (F,M,A,AA,V,W,D, tire forces, body forces, RWA/RWV/RWR, UV, controls, drivetrain, tires, suspension, road codes, dt, resurrect, reckon, slot, drone fields); tire block is tiredes minus Cstiff and Cfmax; layout is shifted, the fields are not at the arcade offsets
+CarData	CAR_DATA (game/modeldat.h)	high	update_game_data copies model state into it: dr_pos, dr_acc, dr_vel, dr_uvs, dr_tirepos, V, TIRER, appearance, data_valid, mph, collidable, collide_*, sound_flags, in_tunnel; N64 adds roll, pitch and a tilted matrix
+SlotStatus	LinkInfo (game/dis.h)	low	8-byte slot record: track (+0), car (+1) and flags (+6) do what LinkInfo.track, car and flags do; +2..+5 and +7 differ from the arcade fields
+PlayerRec	none	medium	76-byte per-player input state (selector, previous, current, pressed, horizontal, vertical, bindings, handle); the arcade reads switches and pots directly, no matching struct
+StuntTrick	none	high	the arcade source has no stunt mode; fields are named from the detector code
+Car+N	MODELDAT (game/modeldat.h)	medium	interior pointer at Car offset N; field offset k is Car offset N+k
+Car+*	MODELDAT (game/modeldat.h)	low	interior base varies per site; no rows named
+CarData+N	CAR_DATA (game/modeldat.h)	medium	interior pointer at CarData offset N; named only where N+k is a CarData field start; CarData+788 and CarData+320/296/344/368 are N64 race-record data with no CAR_DATA match (mpath is a different layout)
+CarData+*	CAR_DATA (game/modeldat.h)	low	interior base varies per site; no rows named
+PlayerRec+*	none	medium	see PlayerRec
+StuntTrick+N	none	high	see StuntTrick

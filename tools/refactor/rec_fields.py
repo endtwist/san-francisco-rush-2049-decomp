@@ -5,9 +5,15 @@ Input:  names/rec_names_H1..H5.tsv   Haiku drafts (type, offset, width_kind, str
         names/rec_review.tsv         sample review of those drafts (verdict ok / wrong + fixed_name / unclear)
         data/record_field_map.tsv    existing named fields of linked types (reserved: no duplicate within a type)
         game/runtime/state.h         macro names (a field must not share a name with a macro)
+        names/rec_fields_rr.tsv      names taken from the arcade source rushtherock (or from behaviour where it has no field), curated:
+                                     type, offset, width_kind, struct_name, field_name, c_type, confidence, source, evidence
 Output: names/rec_fields.tsv   type, offset, width_kind, struct_name, field_name, c_type, confidence, source, guess
 
 Rules (names/rec_review.tsv gives the measured error rates behind them):
+  * names/rec_fields_rr.tsv rows win over drafted rows: a drafted row at the same (type, offset) is replaced (the rr row keeps
+    its own c_type and confidence; source `rr+<source>`); a drafted row of another width at that offset, or overlapping an rr
+    row, is demoted to unk_ and keeps its drafted name in the guess column (two named rows overlapping would make
+    gen_records_h.py drop the whole type). The type's struct_name becomes the rr one.
   * offsets >= 0x80000000 are global-address indices (H1 batch 4), not fields: dropped.
   * one struct_name per type (the most common draft; ties to the first).
   * review: `wrong` takes fixed_name, `unclear` is demoted to unk_.
@@ -81,6 +87,24 @@ def load_review():
     return rv
 
 
+def load_rr():
+    out = []
+    p = os.path.join(NAMES, 'rec_fields_rr.tsv')
+    if not os.path.exists(p):
+        return out
+    for l in open(p):
+        f = l.rstrip('\n').split('\t')
+        if l.startswith('#') or len(f) < 9 or f[0] == 'type':
+            continue
+        out.append(dict(type=f[0], off=int(f[1]), wk=f[2], struct=f[3], name=f[4], ctype=f[5], conf=f[6], src=f[7], evidence=f[8]))
+    return out
+
+
+def wbytes(wk):
+    w = wk.partition(':')[0]
+    return int(w) if w.isdigit() else 4
+
+
 def main():
     rows = load_drafts()
     review = load_review()
@@ -103,10 +127,27 @@ def main():
         votes[r['type']][r['struct']] += 1
         first.setdefault((r['type'], r['struct']), len(first))
     sname = {t: sorted(c, key=lambda s: (-c[s], first[(t, s)]))[0] for t, c in votes.items()}
+    rr = load_rr()
+    rr_at = {}
+    for r in rr:
+        rr_at[(r['type'], r['off'], r['wk'])] = r
+        sname[r['type']] = r['struct']
+    rr_span = collections.defaultdict(list)
+    for r in rr:
+        rr_span[r['type']].append((r['off'], r['off'] + wbytes(r['wk']), r['off'], r['wk']))
     stats['types_with_struct_name_conflict'] = sum(1 for t, c in votes.items() if len(c) > 1)
     out = []
     for r in kept:
         name, conf, src, guess = sanitize(r['name']), r['conf'], r['lane'], ''
+        if (r['type'], r['off'], r['wk']) in rr_at:
+            stats['drafted_row_replaced_by_rr'] += 1
+            continue
+        clash = [x for x in rr_span.get(r['type'], ()) if x[0] < r['off'] + wbytes(r['wk']) and r['off'] < x[1]]
+        if clash and not name.startswith('unk_') and r['conf'] != 'low':
+            stats['drafted_row_demoted_by_rr'] += 1
+            out.append(dict(type=r['type'], off=r['off'], wk=r['wk'], struct=sname[r['type']], name=unk_name(r['off']), ctype=r['ctype'],
+                            conf='low', src=r['lane'] + '+rr-overlap', guess=name))
+            continue
         verdict, fixed = review.get((r['type'], r['off'], r['wk']), ('', ''))
         if verdict == 'wrong' and fixed:
             name, src = sanitize(fixed), src + '+review-fixed'
@@ -123,6 +164,10 @@ def main():
             conf = 'low'
         out.append(dict(type=r['type'], off=r['off'], wk=r['wk'], struct=sname[r['type']], name=name, ctype=r['ctype'],
                         conf=conf, src=src, guess=guess))
+    for r in rr:
+        stats['rr_rows'] += 1
+        out.append(dict(type=r['type'], off=r['off'], wk=r['wk'], struct=r['struct'], name=sanitize(r['name']), ctype=r['ctype'],
+                        conf=r['conf'], src='rr+' + r['src'].replace(' ', '_'), guess=''))
     # reserved names: macros, keywords, existing named fields of the type
     reserved = macros() | KEYWORDS
     existing = collections.defaultdict(dict)   # type -> name -> offset
@@ -130,6 +175,8 @@ def main():
         f = l.rstrip('\n').split('\t')
         if l.startswith('#') or f[0] == 'record_type' or len(f) < 9 or f[8] != 'yes':
             continue
+        if any(x[2] == int(f[1]) for x in rr_span.get(f[0], ())):
+            continue        # the state-map name at an offset the rr table names is superseded by the rr name
         existing[f[0]].setdefault(f[5], int(f[1]))
     for r in out:
         while r['name'] in reserved:

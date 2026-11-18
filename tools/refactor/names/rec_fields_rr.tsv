@@ -1,0 +1,530 @@
+# names/rec_fields_rr.tsv -- record field names taken from the arcade source rushtherock (names and facts only, plans/refactor.md) or named from the N64 behaviour where no arcade field exists. Merged by rec_fields.py with precedence over the drafted names.
+# A rushtherock name is used only where the N64 field does the same thing (checked against the N64 code); the ROM decides. source = rushtherock <file> | ours <file>. Array and vector elements: <name>_x/_y/_z, <name>_<i>, <name>_<row><col>; tires tire<i>_<tiredes field>.
+type	offset	width_kind	struct_name	field_name	c_type	confidence	source	evidence
+Car	10	1:s	cars	autotrans	s8	high	rushtherock game/modeldat.h	drivetrain runs autoshift when set; MODELDAT.autotrans
+Car	16	4:f	cars	F_x	f32	high	rushtherock game/modeldat.h	force sum; phase F scales it into the acceleration; MODELDAT.F
+Car	20	4:f	cars	F_y	f32	high	rushtherock game/modeldat.h	force sum; phase F scales it into the acceleration; MODELDAT.F
+Car	24	4:f	cars	F_z	f32	high	rushtherock game/modeldat.h	force sum; phase F scales it into the acceleration; MODELDAT.F
+Car	28	4:f	cars	M_x	f32	high	rushtherock game/modeldat.h	torque sum from cross products (phase E), calcaa turns it into AA; MODELDAT.M
+Car	32	4:f	cars	M_y	f32	high	rushtherock game/modeldat.h	torque sum from cross products (phase E), calcaa turns it into AA; MODELDAT.M
+Car	36	4:f	cars	M_z	f32	high	rushtherock game/modeldat.h	torque sum from cross products (phase E), calcaa turns it into AA; MODELDAT.M
+Car	40	4:f	cars	A_x	f32	high	rushtherock game/modeldat.h	linear acceleration written by phase F, positions rotates it to RWA; MODELDAT.A
+Car	44	4:f	cars	A_y	f32	high	rushtherock game/modeldat.h	linear acceleration written by phase F, positions rotates it to RWA; MODELDAT.A
+Car	48	4:f	cars	A_z	f32	high	rushtherock game/modeldat.h	linear acceleration written by phase F, positions rotates it to RWA; MODELDAT.A
+Car	52	4:f	cars	AA_x	f32	high	rushtherock game/modeldat.h	angular acceleration written by calcaa from M; MODELDAT.AA
+Car	56	4:f	cars	AA_y	f32	high	rushtherock game/modeldat.h	angular acceleration written by calcaa from M; MODELDAT.AA
+Car	60	4:f	cars	AA_z	f32	high	rushtherock game/modeldat.h	angular acceleration written by calcaa from M; MODELDAT.AA
+Car	64	4:f	cars	V_x	f32	high	rushtherock game/modeldat.h	local velocity rotated by UV into RWV in positions; MODELDAT.V
+Car	68	4:f	cars	V_y	f32	high	rushtherock game/modeldat.h	local velocity rotated by UV into RWV in positions; MODELDAT.V
+Car	72	4:f	cars	V_z	f32	high	rushtherock game/modeldat.h	local velocity rotated by UV into RWV in positions; MODELDAT.V
+Car	76	4:f	cars	W_x	f32	high	rushtherock game/modeldat.h	local angular velocity integrated into UV by rotateuv; MODELDAT.W
+Car	80	4:f	cars	W_y	f32	high	rushtherock game/modeldat.h	local angular velocity integrated into UV by rotateuv; MODELDAT.W
+Car	84	4:f	cars	W_z	f32	high	rushtherock game/modeldat.h	local angular velocity integrated into UV by rotateuv; MODELDAT.W
+Car	88	4:f	cars	D_x	f32	high	rushtherock game/modeldat.h	drag force vector set in phase B from speed squared; MODELDAT.D
+Car	92	4:f	cars	D_y	f32	high	rushtherock game/modeldat.h	drag force vector set in phase B from speed squared; MODELDAT.D
+Car	96	4:f	cars	D_z	f32	high	rushtherock game/modeldat.h	drag force vector set in phase B from speed squared; MODELDAT.D
+Car	100	4:f	cars	TIREFORCE_0_x	f32	high	rushtherock game/modeldat.h	per-wheel tire force written by tire_force_calc, summed in phase C; MODELDAT.TIREFORCE
+Car	104	4:f	cars	TIREFORCE_0_y	f32	high	rushtherock game/modeldat.h	per-wheel tire force written by tire_force_calc, summed in phase C; MODELDAT.TIREFORCE
+Car	108	4:f	cars	TIREFORCE_0_z	f32	high	rushtherock game/modeldat.h	per-wheel tire force written by tire_force_calc, summed in phase C; MODELDAT.TIREFORCE
+Car	112	4:f	cars	TIREFORCE_1_x	f32	high	rushtherock game/modeldat.h	per-wheel tire force written by tire_force_calc, summed in phase C; MODELDAT.TIREFORCE
+Car	116	4:f	cars	TIREFORCE_1_y	f32	high	rushtherock game/modeldat.h	per-wheel tire force written by tire_force_calc, summed in phase C; MODELDAT.TIREFORCE
+Car	120	4:f	cars	TIREFORCE_1_z	f32	high	rushtherock game/modeldat.h	per-wheel tire force written by tire_force_calc, summed in phase C; MODELDAT.TIREFORCE
+Car	124	4:f	cars	TIREFORCE_2_x	f32	high	rushtherock game/modeldat.h	per-wheel tire force written by tire_force_calc, summed in phase C; MODELDAT.TIREFORCE
+Car	128	4:f	cars	TIREFORCE_2_y	f32	high	rushtherock game/modeldat.h	per-wheel tire force written by tire_force_calc, summed in phase C; MODELDAT.TIREFORCE
+Car	132	4:f	cars	TIREFORCE_2_z	f32	high	rushtherock game/modeldat.h	per-wheel tire force written by tire_force_calc, summed in phase C; MODELDAT.TIREFORCE
+Car	136	4:f	cars	TIREFORCE_3_x	f32	high	rushtherock game/modeldat.h	per-wheel tire force written by tire_force_calc, summed in phase C; MODELDAT.TIREFORCE
+Car	140	4:f	cars	TIREFORCE_3_y	f32	high	rushtherock game/modeldat.h	per-wheel tire force written by tire_force_calc, summed in phase C; MODELDAT.TIREFORCE
+Car	144	4:f	cars	TIREFORCE_3_z	f32	high	rushtherock game/modeldat.h	per-wheel tire force written by tire_force_calc, summed in phase C; MODELDAT.TIREFORCE
+Car	148	4:f	cars	TIREV_0_x	f32	medium	rushtherock game/modeldat.h	per-wheel contact velocity from wheel_contact_frame_build, zeroed by carsetup; MODELDAT.TIREV
+Car	152	4:f	cars	TIREV_0_y	f32	medium	rushtherock game/modeldat.h	per-wheel contact velocity from wheel_contact_frame_build, zeroed by carsetup; MODELDAT.TIREV
+Car	156	4:f	cars	TIREV_0_z	f32	medium	rushtherock game/modeldat.h	per-wheel contact velocity from wheel_contact_frame_build, zeroed by carsetup; MODELDAT.TIREV
+Car	160	4:f	cars	TIREV_1_x	f32	medium	rushtherock game/modeldat.h	per-wheel contact velocity from wheel_contact_frame_build, zeroed by carsetup; MODELDAT.TIREV
+Car	164	4:f	cars	TIREV_1_y	f32	medium	rushtherock game/modeldat.h	per-wheel contact velocity from wheel_contact_frame_build, zeroed by carsetup; MODELDAT.TIREV
+Car	168	4:f	cars	TIREV_1_z	f32	medium	rushtherock game/modeldat.h	per-wheel contact velocity from wheel_contact_frame_build, zeroed by carsetup; MODELDAT.TIREV
+Car	172	4:f	cars	TIREV_2_x	f32	medium	rushtherock game/modeldat.h	per-wheel contact velocity from wheel_contact_frame_build, zeroed by carsetup; MODELDAT.TIREV
+Car	176	4:f	cars	TIREV_2_y	f32	medium	rushtherock game/modeldat.h	per-wheel contact velocity from wheel_contact_frame_build, zeroed by carsetup; MODELDAT.TIREV
+Car	180	4:f	cars	TIREV_2_z	f32	medium	rushtherock game/modeldat.h	per-wheel contact velocity from wheel_contact_frame_build, zeroed by carsetup; MODELDAT.TIREV
+Car	184	4:f	cars	TIREV_3_x	f32	medium	rushtherock game/modeldat.h	per-wheel contact velocity from wheel_contact_frame_build, zeroed by carsetup; MODELDAT.TIREV
+Car	188	4:f	cars	TIREV_3_y	f32	medium	rushtherock game/modeldat.h	per-wheel contact velocity from wheel_contact_frame_build, zeroed by carsetup; MODELDAT.TIREV
+Car	192	4:f	cars	TIREV_3_z	f32	medium	rushtherock game/modeldat.h	per-wheel contact velocity from wheel_contact_frame_build, zeroed by carsetup; MODELDAT.TIREV
+Car	196	4:f	cars	BODYFORCE_0_x	f32	high	rushtherock game/modeldat.h	per-corner body force, compared into the peak force in sym; MODELDAT.BODYFORCE
+Car	200	4:f	cars	BODYFORCE_0_y	f32	high	rushtherock game/modeldat.h	per-corner body force, compared into the peak force in sym; MODELDAT.BODYFORCE
+Car	204	4:f	cars	BODYFORCE_0_z	f32	high	rushtherock game/modeldat.h	per-corner body force, compared into the peak force in sym; MODELDAT.BODYFORCE
+Car	208	4:f	cars	BODYFORCE_1_x	f32	high	rushtherock game/modeldat.h	per-corner body force, compared into the peak force in sym; MODELDAT.BODYFORCE
+Car	212	4:f	cars	BODYFORCE_1_y	f32	high	rushtherock game/modeldat.h	per-corner body force, compared into the peak force in sym; MODELDAT.BODYFORCE
+Car	216	4:f	cars	BODYFORCE_1_z	f32	high	rushtherock game/modeldat.h	per-corner body force, compared into the peak force in sym; MODELDAT.BODYFORCE
+Car	220	4:f	cars	BODYFORCE_2_x	f32	high	rushtherock game/modeldat.h	per-corner body force, compared into the peak force in sym; MODELDAT.BODYFORCE
+Car	224	4:f	cars	BODYFORCE_2_y	f32	high	rushtherock game/modeldat.h	per-corner body force, compared into the peak force in sym; MODELDAT.BODYFORCE
+Car	228	4:f	cars	BODYFORCE_2_z	f32	high	rushtherock game/modeldat.h	per-corner body force, compared into the peak force in sym; MODELDAT.BODYFORCE
+Car	232	4:f	cars	BODYFORCE_3_x	f32	high	rushtherock game/modeldat.h	per-corner body force, compared into the peak force in sym; MODELDAT.BODYFORCE
+Car	236	4:f	cars	BODYFORCE_3_y	f32	high	rushtherock game/modeldat.h	per-corner body force, compared into the peak force in sym; MODELDAT.BODYFORCE
+Car	240	4:f	cars	BODYFORCE_3_z	f32	high	rushtherock game/modeldat.h	per-corner body force, compared into the peak force in sym; MODELDAT.BODYFORCE
+Car	244	4:f	cars	BODYR_0_x	f32	high	rushtherock game/modeldat.h	body corner positions set by carsetup from the size table; MODELDAT.BODYR
+Car	248	4:f	cars	BODYR_0_y	f32	high	rushtherock game/modeldat.h	body corner positions set by carsetup from the size table; MODELDAT.BODYR
+Car	252	4:f	cars	BODYR_0_z	f32	high	rushtherock game/modeldat.h	body corner positions set by carsetup from the size table; MODELDAT.BODYR
+Car	256	4:f	cars	BODYR_1_x	f32	high	rushtherock game/modeldat.h	body corner positions set by carsetup from the size table; MODELDAT.BODYR
+Car	260	4:f	cars	BODYR_1_y	f32	high	rushtherock game/modeldat.h	body corner positions set by carsetup from the size table; MODELDAT.BODYR
+Car	264	4:f	cars	BODYR_1_z	f32	high	rushtherock game/modeldat.h	body corner positions set by carsetup from the size table; MODELDAT.BODYR
+Car	268	4:f	cars	BODYR_2_x	f32	high	rushtherock game/modeldat.h	body corner positions set by carsetup from the size table; MODELDAT.BODYR
+Car	272	4:f	cars	BODYR_2_y	f32	high	rushtherock game/modeldat.h	body corner positions set by carsetup from the size table; MODELDAT.BODYR
+Car	276	4:f	cars	BODYR_2_z	f32	high	rushtherock game/modeldat.h	body corner positions set by carsetup from the size table; MODELDAT.BODYR
+Car	280	4:f	cars	BODYR_3_x	f32	high	rushtherock game/modeldat.h	body corner positions set by carsetup from the size table; MODELDAT.BODYR
+Car	284	4:f	cars	BODYR_3_y	f32	high	rushtherock game/modeldat.h	body corner positions set by carsetup from the size table; MODELDAT.BODYR
+Car	288	4:f	cars	BODYR_3_z	f32	high	rushtherock game/modeldat.h	body corner positions set by carsetup from the size table; MODELDAT.BODYR
+Car	292	4:f	cars	CENTERFORCE_x	f32	high	rushtherock game/modeldat.h	collision and surface forces added here; sym copies it to lastforce and clears it; MODELDAT.CENTERFORCE
+Car	296	4:f	cars	CENTERFORCE_y	f32	high	rushtherock game/modeldat.h	collision and surface forces added here; sym copies it to lastforce and clears it; MODELDAT.CENTERFORCE
+Car	300	4:f	cars	CENTERFORCE_z	f32	high	rushtherock game/modeldat.h	collision and surface forces added here; sym copies it to lastforce and clears it; MODELDAT.CENTERFORCE
+Car	304	4:f	cars	lastforce_x	f32	medium	ours game/physics/sym.c	copy of CENTERFORCE taken by sym before it is cleared; no arcade field
+Car	308	4:f	cars	lastforce_y	f32	medium	ours game/physics/sym.c	copy of CENTERFORCE taken by sym before it is cleared; no arcade field
+Car	312	4:f	cars	lastforce_z	f32	medium	ours game/physics/sym.c	copy of CENTERFORCE taken by sym before it is cleared; no arcade field
+Car	316	4:f	cars	CENTERMOMENT_x	f32	high	rushtherock game/modeldat.h	moment about the centre; y part is the phase D yaw accumulator; MODELDAT.CENTERMOMENT
+Car	320	4:f	cars	CENTERMOMENT_y	f32	high	rushtherock game/modeldat.h	moment about the centre; y part is the phase D yaw accumulator; MODELDAT.CENTERMOMENT
+Car	324	4:f	cars	CENTERMOMENT_z	f32	high	rushtherock game/modeldat.h	moment about the centre; y part is the phase D yaw accumulator; MODELDAT.CENTERMOMENT
+Car	328	4:f	cars	peak_body_force_0_x	f32	high	rushtherock game/modeldat.h	running max/min of BODYFORCE in sym; MODELDAT.peak_body_force
+Car	332	4:f	cars	peak_body_force_0_y	f32	high	rushtherock game/modeldat.h	running max/min of BODYFORCE in sym; MODELDAT.peak_body_force
+Car	336	4:f	cars	peak_body_force_0_z	f32	high	rushtherock game/modeldat.h	running max/min of BODYFORCE in sym; MODELDAT.peak_body_force
+Car	340	4:f	cars	peak_body_force_1_x	f32	high	rushtherock game/modeldat.h	running max/min of BODYFORCE in sym; MODELDAT.peak_body_force
+Car	344	4:f	cars	peak_body_force_1_y	f32	high	rushtherock game/modeldat.h	running max/min of BODYFORCE in sym; MODELDAT.peak_body_force
+Car	348	4:f	cars	peak_body_force_1_z	f32	high	rushtherock game/modeldat.h	running max/min of BODYFORCE in sym; MODELDAT.peak_body_force
+Car	352	4:f	cars	peak_center_force_0_x	f32	high	rushtherock game/modeldat.h	running max/min of CENTERFORCE in sym; MODELDAT.peak_center_force
+Car	356	4:f	cars	peak_center_force_0_y	f32	high	rushtherock game/modeldat.h	running max/min of CENTERFORCE in sym; MODELDAT.peak_center_force
+Car	360	4:f	cars	peak_center_force_0_z	f32	high	rushtherock game/modeldat.h	running max/min of CENTERFORCE in sym; MODELDAT.peak_center_force
+Car	364	4:f	cars	peak_center_force_1_x	f32	high	rushtherock game/modeldat.h	running max/min of CENTERFORCE in sym; MODELDAT.peak_center_force
+Car	368	4:f	cars	peak_center_force_1_y	f32	high	rushtherock game/modeldat.h	running max/min of CENTERFORCE in sym; MODELDAT.peak_center_force
+Car	372	4:f	cars	peak_center_force_1_z	f32	high	rushtherock game/modeldat.h	running max/min of CENTERFORCE in sym; MODELDAT.peak_center_force
+Car	520	4:f	cars	G_x	f32	high	rushtherock game/modeldat.h	gravity rotated into the car frame by phase C; MODELDAT.G
+Car	524	4:f	cars	G_y	f32	high	rushtherock game/modeldat.h	gravity rotated into the car frame by phase C; MODELDAT.G
+Car	528	4:f	cars	G_z	f32	high	rushtherock game/modeldat.h	gravity rotated into the car frame by phase C; MODELDAT.G
+Car	532	4:f	cars	RWA_x	f32	high	rushtherock game/modeldat.h	world acceleration from A rotated by UV in positions; MODELDAT.RWA
+Car	536	4:f	cars	RWA_y	f32	high	rushtherock game/modeldat.h	world acceleration from A rotated by UV in positions; MODELDAT.RWA
+Car	540	4:f	cars	RWA_z	f32	high	rushtherock game/modeldat.h	world acceleration from A rotated by UV in positions; MODELDAT.RWA
+Car	544	4:f	cars	RWV_x	f32	high	rushtherock game/modeldat.h	world velocity from V rotated by UV, times dt added to RWR; MODELDAT.RWV
+Car	548	4:f	cars	RWV_y	f32	high	rushtherock game/modeldat.h	world velocity from V rotated by UV, times dt added to RWR; MODELDAT.RWV
+Car	552	4:f	cars	RWV_z	f32	high	rushtherock game/modeldat.h	world velocity from V rotated by UV, times dt added to RWR; MODELDAT.RWV
+Car	556	4:f	cars	RWR_x	f32	high	rushtherock game/modeldat.h	world position advanced by RWV*dt in positions; MODELDAT.RWR
+Car	560	4:f	cars	RWR_y	f32	high	rushtherock game/modeldat.h	world position advanced by RWV*dt in positions; MODELDAT.RWR
+Car	564	4:f	cars	RWR_z	f32	high	rushtherock game/modeldat.h	world position advanced by RWV*dt in positions; MODELDAT.RWR
+Car	568	4:f	cars	lastRWR_x	f32	medium	ours game/physics/positions.c	RWR saved at the start of positions; no arcade field
+Car	572	4:f	cars	lastRWR_y	f32	medium	ours game/physics/positions.c	RWR saved at the start of positions; no arcade field
+Car	576	4:f	cars	lastRWR_z	f32	medium	ours game/physics/positions.c	RWR saved at the start of positions; no arcade field
+Car	580	4:f	cars	TIRERWR_0_x	f32	high	rushtherock game/modeldat.h	world positions of the tire contacts rebuilt in positions; MODELDAT.TIRERWR
+Car	584	4:f	cars	TIRERWR_0_y	f32	high	rushtherock game/modeldat.h	world positions of the tire contacts rebuilt in positions; MODELDAT.TIRERWR
+Car	588	4:f	cars	TIRERWR_0_z	f32	high	rushtherock game/modeldat.h	world positions of the tire contacts rebuilt in positions; MODELDAT.TIRERWR
+Car	592	4:f	cars	TIRERWR_1_x	f32	high	rushtherock game/modeldat.h	world positions of the tire contacts rebuilt in positions; MODELDAT.TIRERWR
+Car	596	4:f	cars	TIRERWR_1_y	f32	high	rushtherock game/modeldat.h	world positions of the tire contacts rebuilt in positions; MODELDAT.TIRERWR
+Car	600	4:f	cars	TIRERWR_1_z	f32	high	rushtherock game/modeldat.h	world positions of the tire contacts rebuilt in positions; MODELDAT.TIRERWR
+Car	604	4:f	cars	TIRERWR_2_x	f32	high	rushtherock game/modeldat.h	world positions of the tire contacts rebuilt in positions; MODELDAT.TIRERWR
+Car	608	4:f	cars	TIRERWR_2_y	f32	high	rushtherock game/modeldat.h	world positions of the tire contacts rebuilt in positions; MODELDAT.TIRERWR
+Car	612	4:f	cars	TIRERWR_2_z	f32	high	rushtherock game/modeldat.h	world positions of the tire contacts rebuilt in positions; MODELDAT.TIRERWR
+Car	616	4:f	cars	TIRERWR_3_x	f32	high	rushtherock game/modeldat.h	world positions of the tire contacts rebuilt in positions; MODELDAT.TIRERWR
+Car	620	4:f	cars	TIRERWR_3_y	f32	high	rushtherock game/modeldat.h	world positions of the tire contacts rebuilt in positions; MODELDAT.TIRERWR
+Car	624	4:f	cars	TIRERWR_3_z	f32	high	rushtherock game/modeldat.h	world positions of the tire contacts rebuilt in positions; MODELDAT.TIRERWR
+Car	628	4:f	cars	BODYRWR_0_x	f32	high	rushtherock game/modeldat.h	world positions of the body corners rebuilt in positions; MODELDAT.BODYRWR
+Car	632	4:f	cars	BODYRWR_0_y	f32	high	rushtherock game/modeldat.h	world positions of the body corners rebuilt in positions; MODELDAT.BODYRWR
+Car	636	4:f	cars	BODYRWR_0_z	f32	high	rushtherock game/modeldat.h	world positions of the body corners rebuilt in positions; MODELDAT.BODYRWR
+Car	640	4:f	cars	BODYRWR_1_x	f32	high	rushtherock game/modeldat.h	world positions of the body corners rebuilt in positions; MODELDAT.BODYRWR
+Car	644	4:f	cars	BODYRWR_1_y	f32	high	rushtherock game/modeldat.h	world positions of the body corners rebuilt in positions; MODELDAT.BODYRWR
+Car	648	4:f	cars	BODYRWR_1_z	f32	high	rushtherock game/modeldat.h	world positions of the body corners rebuilt in positions; MODELDAT.BODYRWR
+Car	652	4:f	cars	BODYRWR_2_x	f32	high	rushtherock game/modeldat.h	world positions of the body corners rebuilt in positions; MODELDAT.BODYRWR
+Car	656	4:f	cars	BODYRWR_2_y	f32	high	rushtherock game/modeldat.h	world positions of the body corners rebuilt in positions; MODELDAT.BODYRWR
+Car	660	4:f	cars	BODYRWR_2_z	f32	high	rushtherock game/modeldat.h	world positions of the body corners rebuilt in positions; MODELDAT.BODYRWR
+Car	664	4:f	cars	BODYRWR_3_x	f32	high	rushtherock game/modeldat.h	world positions of the body corners rebuilt in positions; MODELDAT.BODYRWR
+Car	668	4:f	cars	BODYRWR_3_y	f32	high	rushtherock game/modeldat.h	world positions of the body corners rebuilt in positions; MODELDAT.BODYRWR
+Car	672	4:f	cars	BODYRWR_3_z	f32	high	rushtherock game/modeldat.h	world positions of the body corners rebuilt in positions; MODELDAT.BODYRWR
+Car	724	4:f	cars	GRW_x	f32	high	rushtherock game/modeldat.h	world gravity vector set by carsetup, rotated into G by phase C; MODELDAT.GRW
+Car	728	4:f	cars	GRW_y	f32	high	rushtherock game/modeldat.h	world gravity vector set by carsetup, rotated into G by phase C; MODELDAT.GRW
+Car	732	4:f	cars	GRW_z	f32	high	rushtherock game/modeldat.h	world gravity vector set by carsetup, rotated into G by phase C; MODELDAT.GRW
+Car	748	4:f	cars	UV_00	f32	high	rushtherock game/modeldat.h	orientation matrix rotated by rotateuv in positions; MODELDAT.UV.fpuvs
+Car	752	4:f	cars	UV_01	f32	high	rushtherock game/modeldat.h	orientation matrix rotated by rotateuv in positions; MODELDAT.UV.fpuvs
+Car	756	4:f	cars	UV_02	f32	high	rushtherock game/modeldat.h	orientation matrix rotated by rotateuv in positions; MODELDAT.UV.fpuvs
+Car	760	4:f	cars	UV_10	f32	high	rushtherock game/modeldat.h	orientation matrix rotated by rotateuv in positions; MODELDAT.UV.fpuvs
+Car	764	4:f	cars	UV_11	f32	high	rushtherock game/modeldat.h	orientation matrix rotated by rotateuv in positions; MODELDAT.UV.fpuvs
+Car	768	4:f	cars	UV_12	f32	high	rushtherock game/modeldat.h	orientation matrix rotated by rotateuv in positions; MODELDAT.UV.fpuvs
+Car	772	4:f	cars	UV_20	f32	high	rushtherock game/modeldat.h	orientation matrix rotated by rotateuv in positions; MODELDAT.UV.fpuvs
+Car	776	4:f	cars	UV_21	f32	high	rushtherock game/modeldat.h	orientation matrix rotated by rotateuv in positions; MODELDAT.UV.fpuvs
+Car	780	4:f	cars	UV_22	f32	high	rushtherock game/modeldat.h	orientation matrix rotated by rotateuv in positions; MODELDAT.UV.fpuvs
+Car	944	4:f	cars	steerangle	f32	high	rushtherock game/modeldat.h	front wheel steer angle passed to wheel_contact_frame_build; MODELDAT.steerangle
+Car	948	4:f	cars	torque_0	f32	medium	rushtherock game/modeldat.h	per-wheel torque argument of tire_force_calc, drive torque added to wheels 2,3; MODELDAT.torque[4]
+Car	952	4:f	cars	torque_1	f32	medium	rushtherock game/modeldat.h	per-wheel torque argument of tire_force_calc, drive torque added to wheels 2,3; MODELDAT.torque[4]
+Car	956	4:f	cars	torque_2	f32	medium	rushtherock game/modeldat.h	per-wheel torque argument of tire_force_calc, drive torque added to wheels 2,3; MODELDAT.torque[4]
+Car	960	4:f	cars	torque_3	f32	medium	rushtherock game/modeldat.h	per-wheel torque argument of tire_force_calc, drive torque added to wheels 2,3; MODELDAT.torque[4]
+Car	964	4:f	cars	steergain	f32	high	rushtherock game/modeldat.h	steering gain set by steer_constants, angle = gain x wheel input; MODELDAT.steergain
+Car	972	4:f	cars	clutch	f32	high	rushtherock game/modeldat.h	clutch input copied in controls; MODELDAT.clutch
+Car	976	4:f	cars	throttle	f32	high	rushtherock game/modeldat.h	throttle x128 passed to enginetorque; MODELDAT.throttle
+Car	980	4:f	cars	brake	f32	high	rushtherock game/modeldat.h	brake input copied in controls, zeroed by carsetup; MODELDAT.brake
+Car	984	4:f	cars	brakeroll	f32	high	rushtherock game/modeldat.h	initialize sets 3.0 as the arcade initialiser does; MODELDAT.brakeroll
+Car	988	4:f	cars	brakegain_0	f32	high	rushtherock game/modeldat.h	carsetup: mass x tire friction x per-type scale per wheel; MODELDAT.brakegain[4]
+Car	992	4:f	cars	brakegain_1	f32	high	rushtherock game/modeldat.h	carsetup: mass x tire friction x per-type scale per wheel; MODELDAT.brakegain[4]
+Car	996	4:f	cars	brakegain_2	f32	high	rushtherock game/modeldat.h	carsetup: mass x tire friction x per-type scale per wheel; MODELDAT.brakegain[4]
+Car	1000	4:f	cars	brakegain_3	f32	high	rushtherock game/modeldat.h	carsetup: mass x tire friction x per-type scale per wheel; MODELDAT.brakegain[4]
+Car	1004	4:f	cars	pitchangle	f32	high	rushtherock game/modeldat.h	initialize sets 0.0 as the arcade initialiser does; MODELDAT.pitchangle
+Car	1008	4:f	cars	magvel	f32	high	rushtherock game/modeldat.h	speed (length of the velocity) read by crash_detect and appearance flags; MODELDAT.magvel
+Car	1012	2:s	cars	gear	s16	high	rushtherock game/modeldat.h	current gear, -1 reverse, indexes the ratio table in transmission; MODELDAT.gear
+Car	1014	2:s	cars	commandgear	s16	high	rushtherock game/modeldat.h	gear commanded by controls/autoshift; MODELDAT.commandgear
+Car	1028	4:f	cars	engtorque	f32	high	rushtherock game/modeldat.h	engine torque from enginetorque in phase input_smooth; MODELDAT.engtorque
+Car	1032	4:f	cars	engangvel	f32	high	rushtherock game/modeldat.h	engine angular speed, x constant gives rpm for enginetorque; MODELDAT.engangvel
+Car	1036	4:s	cars	torquecurve	s32	high	rushtherock game/modeldat.h	pointer to the torque curve passed to enginetorque; set by carsetup; MODELDAT.torquecurve
+Car	1040	4:f	cars	dwtorque	f32	high	rushtherock game/modeldat.h	drive torque split onto the rear wheels in drivetrain; MODELDAT.dwtorque
+Car	1044	4:f	cars	dwinvmi	f32	high	rushtherock game/modeldat.h	carsetup: rear tire inverse inertia / 2; MODELDAT.dwinvmi
+Car	1048	4:f	cars	efdwinvmi	f32	high	rushtherock game/modeldat.h	effective driveline inverse inertia, doubled into rear tires in drivetrain; MODELDAT.efdwinvmi
+Car	1052	4:f	cars	dwangvel	f32	high	rushtherock game/modeldat.h	mean of the two rear tire angular speeds in drivetrain; MODELDAT.dwangvel
+Car	1056	4:f	cars	clutchtorque	f32	medium	rushtherock game/modeldat.h	clutch slip stage between engine and driveshaft, zeroed by carsetup; MODELDAT.clutchtorque
+Car	1060	4:f	cars	clutchangvel	f32	medium	rushtherock game/modeldat.h	clutch stage angular speed, zeroed by carsetup; MODELDAT.clutchangvel
+Car	1064	4:f	cars	transratio	f32	high	rushtherock game/modeldat.h	transmission: car-type factor x ratio-table entry for the gear; MODELDAT.transratio
+Car	1068	4:f	cars	totalratio	f32	high	rushtherock game/modeldat.h	transmission: final drive x transratio; MODELDAT.totalratio
+Car	1072	4:f	cars	tire0_tradius	f32	high	rushtherock game/tiredes.h	carsetup divides the wheel speed by it for angvel; tiredes.tradius (arcade order minus Cstiff,Cfmax)
+Car	1076	4:f	cars	tire0_springK	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.springK (arcade order minus Cstiff,Cfmax)
+Car	1080	4:f	cars	tire0_rubdamp	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.rubdamp (arcade order minus Cstiff,Cfmax)
+Car	1084	4:f	cars	tire0_PaveCstiff	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.PaveCstiff (arcade order minus Cstiff,Cfmax)
+Car	1088	4:f	cars	tire0_PaveCfmax	f32	high	rushtherock game/tiredes.h	carsetup brake gain uses it as the friction limit; tiredes.PaveCfmax (arcade order minus Cstiff,Cfmax)
+Car	1092	4:f	cars	tire0_invmi	f32	high	rushtherock game/tiredes.h	drivetrain writes the doubled driveline inverse inertia here; tiredes.invmi (arcade order minus Cstiff,Cfmax)
+Car	1096	4:f	cars	tire0_Zforce	f32	high	rushtherock game/tiredes.h	tire_constants stores mass x weight share / wheelbase; tiredes.Zforce (arcade order minus Cstiff,Cfmax)
+Car	1100	4:f	cars	tire0_Afmax	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.Afmax (arcade order minus Cstiff,Cfmax)
+Car	1104	4:f	cars	tire0_k1	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.k1 (arcade order minus Cstiff,Cfmax)
+Car	1108	4:f	cars	tire0_k2	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.k2 (arcade order minus Cstiff,Cfmax)
+Car	1112	4:f	cars	tire0_k3	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.k3 (arcade order minus Cstiff,Cfmax)
+Car	1116	4:f	cars	tire0_l2	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.l2 (arcade order minus Cstiff,Cfmax)
+Car	1120	4:f	cars	tire0_l3	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.l3 (arcade order minus Cstiff,Cfmax)
+Car	1124	4:f	cars	tire0_m1	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.m1 (arcade order minus Cstiff,Cfmax)
+Car	1128	4:f	cars	tire0_m2	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.m2 (arcade order minus Cstiff,Cfmax)
+Car	1132	4:f	cars	tire0_m3	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.m3 (arcade order minus Cstiff,Cfmax)
+Car	1136	4:f	cars	tire0_m4	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.m4 (arcade order minus Cstiff,Cfmax)
+Car	1140	4:f	cars	tire0_patchy	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.patchy (arcade order minus Cstiff,Cfmax)
+Car	1144	4:f	cars	tire0_angvel	f32	high	rushtherock game/tiredes.h	drivetrain averages wheels 2,3 into dwangvel; tiredes.angvel (arcade order minus Cstiff,Cfmax)
+Car	1148	4:f	cars	tire0_sliptorque	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.sliptorque (arcade order minus Cstiff,Cfmax)
+Car	1152	4:f	cars	tire0_sideforce	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.sideforce (arcade order minus Cstiff,Cfmax)
+Car	1156	4:f	cars	tire0_traction	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.traction (arcade order minus Cstiff,Cfmax)
+Car	1160	1:s	cars	tire0_slipflag	s8	medium	rushtherock game/tiredes.h	last byte of the tire block; tiredes.slipflag
+Car	1164	4:f	cars	tire1_tradius	f32	high	rushtherock game/tiredes.h	carsetup divides the wheel speed by it for angvel; tiredes.tradius (arcade order minus Cstiff,Cfmax)
+Car	1168	4:f	cars	tire1_springK	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.springK (arcade order minus Cstiff,Cfmax)
+Car	1172	4:f	cars	tire1_rubdamp	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.rubdamp (arcade order minus Cstiff,Cfmax)
+Car	1176	4:f	cars	tire1_PaveCstiff	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.PaveCstiff (arcade order minus Cstiff,Cfmax)
+Car	1180	4:f	cars	tire1_PaveCfmax	f32	high	rushtherock game/tiredes.h	carsetup brake gain uses it as the friction limit; tiredes.PaveCfmax (arcade order minus Cstiff,Cfmax)
+Car	1184	4:f	cars	tire1_invmi	f32	high	rushtherock game/tiredes.h	drivetrain writes the doubled driveline inverse inertia here; tiredes.invmi (arcade order minus Cstiff,Cfmax)
+Car	1188	4:f	cars	tire1_Zforce	f32	high	rushtherock game/tiredes.h	tire_constants stores mass x weight share / wheelbase; tiredes.Zforce (arcade order minus Cstiff,Cfmax)
+Car	1192	4:f	cars	tire1_Afmax	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.Afmax (arcade order minus Cstiff,Cfmax)
+Car	1196	4:f	cars	tire1_k1	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.k1 (arcade order minus Cstiff,Cfmax)
+Car	1200	4:f	cars	tire1_k2	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.k2 (arcade order minus Cstiff,Cfmax)
+Car	1204	4:f	cars	tire1_k3	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.k3 (arcade order minus Cstiff,Cfmax)
+Car	1208	4:f	cars	tire1_l2	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.l2 (arcade order minus Cstiff,Cfmax)
+Car	1212	4:f	cars	tire1_l3	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.l3 (arcade order minus Cstiff,Cfmax)
+Car	1216	4:f	cars	tire1_m1	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.m1 (arcade order minus Cstiff,Cfmax)
+Car	1220	4:f	cars	tire1_m2	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.m2 (arcade order minus Cstiff,Cfmax)
+Car	1224	4:f	cars	tire1_m3	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.m3 (arcade order minus Cstiff,Cfmax)
+Car	1228	4:f	cars	tire1_m4	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.m4 (arcade order minus Cstiff,Cfmax)
+Car	1232	4:f	cars	tire1_patchy	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.patchy (arcade order minus Cstiff,Cfmax)
+Car	1236	4:f	cars	tire1_angvel	f32	high	rushtherock game/tiredes.h	drivetrain averages wheels 2,3 into dwangvel; tiredes.angvel (arcade order minus Cstiff,Cfmax)
+Car	1240	4:f	cars	tire1_sliptorque	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.sliptorque (arcade order minus Cstiff,Cfmax)
+Car	1244	4:f	cars	tire1_sideforce	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.sideforce (arcade order minus Cstiff,Cfmax)
+Car	1248	4:f	cars	tire1_traction	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.traction (arcade order minus Cstiff,Cfmax)
+Car	1252	1:s	cars	tire1_slipflag	s8	medium	rushtherock game/tiredes.h	last byte of the tire block; tiredes.slipflag
+Car	1256	4:f	cars	tire2_tradius	f32	high	rushtherock game/tiredes.h	carsetup divides the wheel speed by it for angvel; tiredes.tradius (arcade order minus Cstiff,Cfmax)
+Car	1260	4:f	cars	tire2_springK	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.springK (arcade order minus Cstiff,Cfmax)
+Car	1264	4:f	cars	tire2_rubdamp	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.rubdamp (arcade order minus Cstiff,Cfmax)
+Car	1268	4:f	cars	tire2_PaveCstiff	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.PaveCstiff (arcade order minus Cstiff,Cfmax)
+Car	1272	4:f	cars	tire2_PaveCfmax	f32	high	rushtherock game/tiredes.h	carsetup brake gain uses it as the friction limit; tiredes.PaveCfmax (arcade order minus Cstiff,Cfmax)
+Car	1276	4:f	cars	tire2_invmi	f32	high	rushtherock game/tiredes.h	drivetrain writes the doubled driveline inverse inertia here; tiredes.invmi (arcade order minus Cstiff,Cfmax)
+Car	1280	4:f	cars	tire2_Zforce	f32	high	rushtherock game/tiredes.h	tire_constants stores mass x weight share / wheelbase; tiredes.Zforce (arcade order minus Cstiff,Cfmax)
+Car	1284	4:f	cars	tire2_Afmax	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.Afmax (arcade order minus Cstiff,Cfmax)
+Car	1288	4:f	cars	tire2_k1	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.k1 (arcade order minus Cstiff,Cfmax)
+Car	1292	4:f	cars	tire2_k2	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.k2 (arcade order minus Cstiff,Cfmax)
+Car	1296	4:f	cars	tire2_k3	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.k3 (arcade order minus Cstiff,Cfmax)
+Car	1300	4:f	cars	tire2_l2	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.l2 (arcade order minus Cstiff,Cfmax)
+Car	1304	4:f	cars	tire2_l3	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.l3 (arcade order minus Cstiff,Cfmax)
+Car	1308	4:f	cars	tire2_m1	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.m1 (arcade order minus Cstiff,Cfmax)
+Car	1312	4:f	cars	tire2_m2	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.m2 (arcade order minus Cstiff,Cfmax)
+Car	1316	4:f	cars	tire2_m3	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.m3 (arcade order minus Cstiff,Cfmax)
+Car	1320	4:f	cars	tire2_m4	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.m4 (arcade order minus Cstiff,Cfmax)
+Car	1324	4:f	cars	tire2_patchy	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.patchy (arcade order minus Cstiff,Cfmax)
+Car	1328	4:f	cars	tire2_angvel	f32	high	rushtherock game/tiredes.h	drivetrain averages wheels 2,3 into dwangvel; tiredes.angvel (arcade order minus Cstiff,Cfmax)
+Car	1332	4:f	cars	tire2_sliptorque	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.sliptorque (arcade order minus Cstiff,Cfmax)
+Car	1336	4:f	cars	tire2_sideforce	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.sideforce (arcade order minus Cstiff,Cfmax)
+Car	1340	4:f	cars	tire2_traction	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.traction (arcade order minus Cstiff,Cfmax)
+Car	1344	1:s	cars	tire2_slipflag	s8	medium	rushtherock game/tiredes.h	last byte of the tire block; tiredes.slipflag
+Car	1348	4:f	cars	tire3_tradius	f32	high	rushtherock game/tiredes.h	carsetup divides the wheel speed by it for angvel; tiredes.tradius (arcade order minus Cstiff,Cfmax)
+Car	1352	4:f	cars	tire3_springK	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.springK (arcade order minus Cstiff,Cfmax)
+Car	1356	4:f	cars	tire3_rubdamp	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.rubdamp (arcade order minus Cstiff,Cfmax)
+Car	1360	4:f	cars	tire3_PaveCstiff	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.PaveCstiff (arcade order minus Cstiff,Cfmax)
+Car	1364	4:f	cars	tire3_PaveCfmax	f32	high	rushtherock game/tiredes.h	carsetup brake gain uses it as the friction limit; tiredes.PaveCfmax (arcade order minus Cstiff,Cfmax)
+Car	1368	4:f	cars	tire3_invmi	f32	high	rushtherock game/tiredes.h	drivetrain writes the doubled driveline inverse inertia here; tiredes.invmi (arcade order minus Cstiff,Cfmax)
+Car	1372	4:f	cars	tire3_Zforce	f32	high	rushtherock game/tiredes.h	tire_constants stores mass x weight share / wheelbase; tiredes.Zforce (arcade order minus Cstiff,Cfmax)
+Car	1376	4:f	cars	tire3_Afmax	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.Afmax (arcade order minus Cstiff,Cfmax)
+Car	1380	4:f	cars	tire3_k1	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.k1 (arcade order minus Cstiff,Cfmax)
+Car	1384	4:f	cars	tire3_k2	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.k2 (arcade order minus Cstiff,Cfmax)
+Car	1388	4:f	cars	tire3_k3	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.k3 (arcade order minus Cstiff,Cfmax)
+Car	1392	4:f	cars	tire3_l2	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.l2 (arcade order minus Cstiff,Cfmax)
+Car	1396	4:f	cars	tire3_l3	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.l3 (arcade order minus Cstiff,Cfmax)
+Car	1400	4:f	cars	tire3_m1	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.m1 (arcade order minus Cstiff,Cfmax)
+Car	1404	4:f	cars	tire3_m2	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.m2 (arcade order minus Cstiff,Cfmax)
+Car	1408	4:f	cars	tire3_m3	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.m3 (arcade order minus Cstiff,Cfmax)
+Car	1412	4:f	cars	tire3_m4	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.m4 (arcade order minus Cstiff,Cfmax)
+Car	1416	4:f	cars	tire3_patchy	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.patchy (arcade order minus Cstiff,Cfmax)
+Car	1420	4:f	cars	tire3_angvel	f32	high	rushtherock game/tiredes.h	drivetrain averages wheels 2,3 into dwangvel; tiredes.angvel (arcade order minus Cstiff,Cfmax)
+Car	1424	4:f	cars	tire3_sliptorque	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.sliptorque (arcade order minus Cstiff,Cfmax)
+Car	1428	4:f	cars	tire3_sideforce	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.sideforce (arcade order minus Cstiff,Cfmax)
+Car	1432	4:f	cars	tire3_traction	f32	medium	rushtherock game/tiredes.h	order within the tire block; tiredes.traction (arcade order minus Cstiff,Cfmax)
+Car	1436	1:s	cars	tire3_slipflag	s8	medium	rushtherock game/tiredes.h	last byte of the tire block; tiredes.slipflag
+Car	1448	1:s	cars	magicdif	s8	high	rushtherock game/modeldat.h	drivetrain: limited-slip torque split when set; MODELDAT.magicdif
+Car	1449	1:s	cars	nothrusttorque	s8	medium	rushtherock game/modeldat.h	carsetup sets the second bit of the type flags here; MODELDAT.nothrusttorque
+Car	1468	4:f	cars	mass	f32	high	rushtherock game/modeldat.h	phase F: acceleration = force x force_scale / mass; MODELDAT.mass
+Car	1480	4:f	cars	wheelbase	f32	high	rushtherock game/modeldat.h	front-rear tire x distance set by carsetup, used by tire_constants; MODELDAT.wheelbase
+Car	1484	4:f	cars	suscomp_0	f32	high	rushtherock game/modeldat.h	per-wheel suspension compression, zeroed by carsetup, fed to tire_force_calc; MODELDAT.suscomp
+Car	1488	4:f	cars	suscomp_1	f32	high	rushtherock game/modeldat.h	per-wheel suspension compression, zeroed by carsetup, fed to tire_force_calc; MODELDAT.suscomp
+Car	1492	4:f	cars	suscomp_2	f32	high	rushtherock game/modeldat.h	per-wheel suspension compression, zeroed by carsetup, fed to tire_force_calc; MODELDAT.suscomp
+Car	1496	4:f	cars	suscomp_3	f32	high	rushtherock game/modeldat.h	per-wheel suspension compression, zeroed by carsetup, fed to tire_force_calc; MODELDAT.suscomp
+Car	1500	4:f	cars	tpcomp_0	f32	high	rushtherock game/modeldat.h	per-wheel tire compression/load, positions resets to 0.5, crash_detect load levels; MODELDAT.tpcomp
+Car	1504	4:f	cars	tpcomp_1	f32	high	rushtherock game/modeldat.h	per-wheel tire compression/load, positions resets to 0.5, crash_detect load levels; MODELDAT.tpcomp
+Car	1508	4:f	cars	tpcomp_2	f32	high	rushtherock game/modeldat.h	per-wheel tire compression/load, positions resets to 0.5, crash_detect load levels; MODELDAT.tpcomp
+Car	1512	4:f	cars	tpcomp_3	f32	high	rushtherock game/modeldat.h	per-wheel tire compression/load, positions resets to 0.5, crash_detect load levels; MODELDAT.tpcomp
+Car	1516	4:f	cars	airdist_0	f32	medium	rushtherock game/modeldat.h	per-wheel height above road read by the crash_detect roof test; MODELDAT.airdist
+Car	1520	4:f	cars	airdist_1	f32	medium	rushtherock game/modeldat.h	per-wheel height above road read by the crash_detect roof test; MODELDAT.airdist
+Car	1524	4:f	cars	airdist_2	f32	medium	rushtherock game/modeldat.h	per-wheel height above road read by the crash_detect roof test; MODELDAT.airdist
+Car	1528	4:f	cars	airdist_3	f32	medium	rushtherock game/modeldat.h	per-wheel height above road read by the crash_detect roof test; MODELDAT.airdist
+Car	1532	4:f	cars	airvel_0	f32	medium	rushtherock game/modeldat.h	per-wheel air velocity; MODELDAT.airvel
+Car	1536	4:f	cars	airvel_1	f32	medium	rushtherock game/modeldat.h	per-wheel air velocity; MODELDAT.airvel
+Car	1540	4:f	cars	airvel_2	f32	medium	rushtherock game/modeldat.h	per-wheel air velocity; MODELDAT.airvel
+Car	1544	4:f	cars	airvel_3	f32	medium	rushtherock game/modeldat.h	per-wheel air velocity; MODELDAT.airvel
+Car	1548	4:s	cars	roadcode_0	s32	high	rushtherock game/modeldat.h	per-wheel road code, 8 = airborne, tested in phase B; MODELDAT.roadcode
+Car	1552	4:s	cars	roadcode_1	s32	high	rushtherock game/modeldat.h	per-wheel road code, 8 = airborne, tested in phase B; MODELDAT.roadcode
+Car	1556	4:s	cars	roadcode_2	s32	high	rushtherock game/modeldat.h	per-wheel road code, 8 = airborne, tested in phase B; MODELDAT.roadcode
+Car	1560	4:s	cars	roadcode_3	s32	high	rushtherock game/modeldat.h	per-wheel road code, 8 = airborne, tested in phase B; MODELDAT.roadcode
+Car	1564	2:u	cars	sviscode_0	u16	high	rushtherock game/modeldat.h	per-wheel visual code copied for sounds in update_game_data; MODELDAT.sviscode
+Car	1566	2:u	cars	sviscode_1	u16	high	rushtherock game/modeldat.h	per-wheel visual code copied for sounds in update_game_data; MODELDAT.sviscode
+Car	1568	2:u	cars	sviscode_2	u16	high	rushtherock game/modeldat.h	per-wheel visual code copied for sounds in update_game_data; MODELDAT.sviscode
+Car	1570	2:u	cars	sviscode_3	u16	high	rushtherock game/modeldat.h	per-wheel visual code copied for sounds in update_game_data; MODELDAT.sviscode
+Car	1580	2:s	cars	sound_flags_0	s16	high	rushtherock game/modeldat.h	per-wheel sound flags copied to the game record; MODELDAT.sound_flags
+Car	1582	2:s	cars	sound_flags_1	s16	high	rushtherock game/modeldat.h	per-wheel sound flags copied to the game record; MODELDAT.sound_flags
+Car	1584	2:s	cars	sound_flags_2	s16	high	rushtherock game/modeldat.h	per-wheel sound flags copied to the game record; MODELDAT.sound_flags
+Car	1586	2:s	cars	sound_flags_3	s16	high	rushtherock game/modeldat.h	per-wheel sound flags copied to the game record; MODELDAT.sound_flags
+Car	1588	4:f	cars	dt	f32	high	rushtherock game/modeldat.h	step length copied by controls, multiplies RWV and W in positions; MODELDAT.dt
+Car	1592	4:f	cars	idt	f32	high	rushtherock game/modeldat.h	reciprocal of dt set by controls; MODELDAT.idt
+Car	1596	4:f	cars	crashthreshold	f32	medium	rushtherock game/modeldat.h	crash_detect compares the force magnitude with it; set per car type; MODELDAT.crashthreshold (f32 here)
+Car	1600	1:s	cars	crashflag	s8	high	rushtherock game/modeldat.h	crash byte set by crash_detect, zeroes the throttle; MODELDAT.crashflag
+Car	1601	1:s	cars	topscrape	s8	medium	rushtherock game/modeldat.h	roof crash flag set by the crash_detect roof test; MODELDAT.topscrape
+Car	1602	1:s	cars	thumpflag	s8	medium	rushtherock game/modeldat.h	wheel load level 0..3 sets the thump appearance bit; MODELDAT.thumpflag
+Car	1616	4:f	cars	forceavg	f32	medium	rushtherock game/modeldat.h	length of summed body forces used by crash detection; MODELDAT.forceavg
+Car	1620	4:f	cars	colrad	f32	high	rushtherock game/modeldat.h	collision radius computed by carsetup from the size table; MODELDAT.colrad
+Car	1624	4:f	cars	shifttime	f32	high	rushtherock game/modeldat.h	automatic-gear shift lockout time; MODELDAT.shifttime
+Car	1628	2:s	cars	bog_state	s16	high	rushtherock game/modeldat.h	engine bog state, set to 1/3 for a manual car at full throttle; MODELDAT.bog_state
+Car	1644	4:f	cars	resurrect_pos_x	f32	medium	rushtherock game/modeldat.h	respawn target position written by car_place_on_path; MODELDAT.resurrect.pos
+Car	1648	4:f	cars	resurrect_pos_y	f32	medium	rushtherock game/modeldat.h	respawn target position written by car_place_on_path; MODELDAT.resurrect.pos
+Car	1652	4:f	cars	resurrect_pos_z	f32	medium	rushtherock game/modeldat.h	respawn target position written by car_place_on_path; MODELDAT.resurrect.pos
+Car	1656	4:f	cars	resurrect_uvs_00	f32	medium	rushtherock game/modeldat.h	respawn orientation matrix; MODELDAT.resurrect.uvs
+Car	1660	4:f	cars	resurrect_uvs_01	f32	medium	rushtherock game/modeldat.h	respawn orientation matrix; MODELDAT.resurrect.uvs
+Car	1664	4:f	cars	resurrect_uvs_02	f32	medium	rushtherock game/modeldat.h	respawn orientation matrix; MODELDAT.resurrect.uvs
+Car	1668	4:f	cars	resurrect_uvs_10	f32	medium	rushtherock game/modeldat.h	respawn orientation matrix; MODELDAT.resurrect.uvs
+Car	1672	4:f	cars	resurrect_uvs_11	f32	medium	rushtherock game/modeldat.h	respawn orientation matrix; MODELDAT.resurrect.uvs
+Car	1676	4:f	cars	resurrect_uvs_12	f32	medium	rushtherock game/modeldat.h	respawn orientation matrix; MODELDAT.resurrect.uvs
+Car	1680	4:f	cars	resurrect_uvs_20	f32	medium	rushtherock game/modeldat.h	respawn orientation matrix; MODELDAT.resurrect.uvs
+Car	1684	4:f	cars	resurrect_uvs_21	f32	medium	rushtherock game/modeldat.h	respawn orientation matrix; MODELDAT.resurrect.uvs
+Car	1688	4:f	cars	resurrect_uvs_22	f32	medium	rushtherock game/modeldat.h	respawn orientation matrix; MODELDAT.resurrect.uvs
+Car	1728	4:f	cars	resurrect_velocity	f32	medium	rushtherock game/modeldat.h	respawn flight speed; MODELDAT.resurrect.velocity
+Car	1732	2:s	cars	resurrect_moving_state	s16	medium	rushtherock game/modeldat.h	-1 driving, >=0 during the respawn flight; MODELDAT.resurrect.moving_state
+Car	1736	4:f	cars	resurrect_time	f32	high	rushtherock game/modeldat.h	time stamp when the respawn started; MODELDAT.resurrect.resurrect_time
+Car	1808	4:s	cars	fastin_lasttime	s32	medium	rushtherock game/modeldat.h	tick of the last model step, low bits drive the renormalise cycle; MODELDAT.fastin.lasttime
+Car	1816	4:f	cars	fastin_modeltime	f32	high	rushtherock game/modeldat.h	step length set by the sim step, copied to dt; MODELDAT.fastin.modeltime
+Car	1824	4:f	cars	fastin_wheel	f32	high	rushtherock game/modeldat.h	steering input -1..1 copied to the steer angle; MODELDAT.fastin.wheel (f32 here)
+Car	1828	4:f	cars	mainin_clutch	f32	medium	rushtherock game/modeldat.h	clutch input; MODELDAT.mainin.clutch (f32 here)
+Car	1832	4:f	cars	mainin_brake	f32	medium	rushtherock game/modeldat.h	brake input; MODELDAT.mainin.brake (f32 here)
+Car	1836	4:f	cars	mainin_throttle	f32	medium	rushtherock game/modeldat.h	gas input; MODELDAT.mainin.throttle (compiled out of the arcade struct)
+Car	1840	1:s	cars	mainin_gear	s8	medium	rushtherock game/modeldat.h	gear input; MODELDAT.mainin.gear
+Car	1880	2:s	cars	mph	s16	medium	rushtherock game/modeldat.h	speed read copied to the game record by update_game_data; MODELDAT.mph (s16 here)
+Car	1916	4:f	cars	reckon_RWV_x	f32	medium	rushtherock game/modeldat.h	dead-reckoned velocity copied to the game record dr_vel; RECKON.RWV
+Car	1920	4:f	cars	reckon_RWV_y	f32	medium	rushtherock game/modeldat.h	dead-reckoned velocity copied to the game record dr_vel; RECKON.RWV
+Car	1924	4:f	cars	reckon_RWV_z	f32	medium	rushtherock game/modeldat.h	dead-reckoned velocity copied to the game record dr_vel; RECKON.RWV
+Car	1928	4:f	cars	reckon_RWA_x	f32	medium	rushtherock game/modeldat.h	reckon acceleration copied to the game record dr_acc; RECKON.base_RWA
+Car	1932	4:f	cars	reckon_RWA_y	f32	medium	rushtherock game/modeldat.h	reckon acceleration copied to the game record dr_acc; RECKON.base_RWA
+Car	1936	4:f	cars	reckon_RWA_z	f32	medium	rushtherock game/modeldat.h	reckon acceleration copied to the game record dr_acc; RECKON.base_RWA
+Car	1940	4:f	cars	reckon_RWR_x	f32	medium	rushtherock game/modeldat.h	dead-reckoned position copied to the game record dr_pos; RECKON.RWR
+Car	1944	4:f	cars	reckon_RWR_y	f32	medium	rushtherock game/modeldat.h	dead-reckoned position copied to the game record dr_pos; RECKON.RWR
+Car	1948	4:f	cars	reckon_RWR_z	f32	medium	rushtherock game/modeldat.h	dead-reckoned position copied to the game record dr_pos; RECKON.RWR
+Car	1952	4:f	cars	reckon_UV_00	f32	medium	rushtherock game/modeldat.h	dead-reckoned orientation copied to the game record dr_uvs; RECKON.UV
+Car	1956	4:f	cars	reckon_UV_01	f32	medium	rushtherock game/modeldat.h	dead-reckoned orientation copied to the game record dr_uvs; RECKON.UV
+Car	1960	4:f	cars	reckon_UV_02	f32	medium	rushtherock game/modeldat.h	dead-reckoned orientation copied to the game record dr_uvs; RECKON.UV
+Car	1964	4:f	cars	reckon_UV_10	f32	medium	rushtherock game/modeldat.h	dead-reckoned orientation copied to the game record dr_uvs; RECKON.UV
+Car	1968	4:f	cars	reckon_UV_11	f32	medium	rushtherock game/modeldat.h	dead-reckoned orientation copied to the game record dr_uvs; RECKON.UV
+Car	1972	4:f	cars	reckon_UV_12	f32	medium	rushtherock game/modeldat.h	dead-reckoned orientation copied to the game record dr_uvs; RECKON.UV
+Car	1976	4:f	cars	reckon_UV_20	f32	medium	rushtherock game/modeldat.h	dead-reckoned orientation copied to the game record dr_uvs; RECKON.UV
+Car	1980	4:f	cars	reckon_UV_21	f32	medium	rushtherock game/modeldat.h	dead-reckoned orientation copied to the game record dr_uvs; RECKON.UV
+Car	1984	4:f	cars	reckon_UV_22	f32	medium	rushtherock game/modeldat.h	dead-reckoned orientation copied to the game record dr_uvs; RECKON.UV
+Car	1990	2:s	cars	slot	s16	high	rushtherock game/modeldat.h	player slot, indexes the race records; MODELDAT.slot
+Car	1992	2:s	cars	in_game	s16	medium	rushtherock game/modeldat.h	update_game_data skips cars not set; MODELDAT.in_game
+Car	1996	1:s	cars	drone_type	s8	high	rushtherock game/modeldat.h	kind 2 human, 1 drone, 0 none; MODELDAT.drone_type
+Car	2000	2:s	cars	rpm	s16	high	rushtherock game/modeldat.h	rpm from engine angular speed x 9.5493 in controls; MODELDAT.rpm
+Car	2004	4:u	cars	appearance	u32	high	rushtherock game/modeldat.h	visual appearance bits set in update_game_data and copied to the game record; MODELDAT.appearance
+Car	2008	4:f	cars	stuck_time	f32	high	rushtherock game/modeldat.h	drone stuck timer, abort after 6 s; MODELDAT.stuck_time (f32 here)
+Car	2013	1:s	cars	data_valid	s8	high	rushtherock game/modeldat.h	copied to the game record data_valid; MODELDAT.data_valid
+Car	2015	1:s	cars	hide_car	s8	medium	rushtherock game/modeldat.h	hide flag read when resurrecting; MODELDAT.hide_car
+Car	2018	2:s	cars	last_cp_index	s16	high	rushtherock game/modeldat.h	last checkpoint index; MODELDAT.last_cp_index
+Car	2020	2:s	cars	next_cp_index	s16	high	rushtherock game/modeldat.h	next checkpoint index; MODELDAT.next_cp_index
+Car	2024	1:s	cars	laps	s8	high	rushtherock game/modeldat.h	laps completed; MODELDAT.laps
+Car	2027	1:s	cars	collidable	s8	high	rushtherock game/modeldat.h	copied to the game record collidable in update_game_data; MODELDAT.collidable
+Car	2028	4:f	cars	drone_scale	f32	high	rushtherock game/modeldat.h	catch-up speed scale applied to drone speed; MODELDAT.drone_scale
+Car	2032	4:f	cars	time_boost	f32	high	rushtherock game/modeldat.h	time boost set from the place; MODELDAT.time_boost
+Car	2036	4:f	cars	time_fudge	f32	high	rushtherock game/modeldat.h	time fudge used by game_reckon_all; MODELDAT.time_fudge
+Car+100	100	4:f	cars	BODYFORCE_0_y	f32	high	rushtherock game/modeldat.h	per-corner body force, compared into the peak force in sym; MODELDAT.BODYFORCE; interior base +100 of Car
+Car+1012	1012	1:s	cars	laps	s8	high	rushtherock game/modeldat.h	laps completed; MODELDAT.laps; interior base +1012 of Car
+Car+1014	1014	4:f	cars	drone_scale	f32	high	rushtherock game/modeldat.h	catch-up speed scale applied to drone speed; MODELDAT.drone_scale; interior base +1014 of Car
+Car+104	104	4:f	cars	BODYFORCE_1_x	f32	high	rushtherock game/modeldat.h	per-corner body force, compared into the peak force in sym; MODELDAT.BODYFORCE; interior base +104 of Car
+Car+108	108	4:f	cars	BODYFORCE_1_z	f32	high	rushtherock game/modeldat.h	per-corner body force, compared into the peak force in sym; MODELDAT.BODYFORCE; interior base +108 of Car
+Car+112	112	4:f	cars	BODYFORCE_2_y	f32	high	rushtherock game/modeldat.h	per-corner body force, compared into the peak force in sym; MODELDAT.BODYFORCE; interior base +112 of Car
+Car+116	116	4:f	cars	BODYFORCE_3_x	f32	high	rushtherock game/modeldat.h	per-corner body force, compared into the peak force in sym; MODELDAT.BODYFORCE; interior base +116 of Car
+Car+120	120	4:f	cars	BODYFORCE_3_z	f32	high	rushtherock game/modeldat.h	per-corner body force, compared into the peak force in sym; MODELDAT.BODYFORCE; interior base +120 of Car
+Car+124	124	4:f	cars	BODYR_0_y	f32	high	rushtherock game/modeldat.h	body corner positions set by carsetup from the size table; MODELDAT.BODYR; interior base +124 of Car
+Car+128	128	4:f	cars	BODYR_1_x	f32	high	rushtherock game/modeldat.h	body corner positions set by carsetup from the size table; MODELDAT.BODYR; interior base +128 of Car
+Car+132	0	4:f	cars	TIREFORCE_2_z	f32	high	rushtherock game/modeldat.h	per-wheel tire force written by tire_force_calc, summed in phase C; MODELDAT.TIREFORCE; interior base +132 of Car
+Car+132	132	4:f	cars	BODYR_1_z	f32	high	rushtherock game/modeldat.h	body corner positions set by carsetup from the size table; MODELDAT.BODYR; interior base +132 of Car
+Car+136	136	4:f	cars	BODYR_2_y	f32	high	rushtherock game/modeldat.h	body corner positions set by carsetup from the size table; MODELDAT.BODYR; interior base +136 of Car
+Car+140	140	4:f	cars	BODYR_3_x	f32	high	rushtherock game/modeldat.h	body corner positions set by carsetup from the size table; MODELDAT.BODYR; interior base +140 of Car
+Car+144	144	4:f	cars	BODYR_3_z	f32	high	rushtherock game/modeldat.h	body corner positions set by carsetup from the size table; MODELDAT.BODYR; interior base +144 of Car
+Car+1548	0	4:s	cars	roadcode_0	s32	high	rushtherock game/modeldat.h	per-wheel road code, 8 = airborne, tested in phase B; MODELDAT.roadcode; interior base +1548 of Car
+Car+1548	4	4:s	cars	roadcode_1	s32	high	rushtherock game/modeldat.h	per-wheel road code, 8 = airborne, tested in phase B; MODELDAT.roadcode; interior base +1548 of Car
+Car+1548	8	4:s	cars	roadcode_2	s32	high	rushtherock game/modeldat.h	per-wheel road code, 8 = airborne, tested in phase B; MODELDAT.roadcode; interior base +1548 of Car
+Car+1548	12	4:s	cars	roadcode_3	s32	high	rushtherock game/modeldat.h	per-wheel road code, 8 = airborne, tested in phase B; MODELDAT.roadcode; interior base +1548 of Car
+Car+1560	0	4:s	cars	roadcode_3	s32	high	rushtherock game/modeldat.h	per-wheel road code, 8 = airborne, tested in phase B; MODELDAT.roadcode; interior base +1560 of Car
+Car+16	16	4:f	cars	M_y	f32	high	rushtherock game/modeldat.h	torque sum from cross products (phase E), calcaa turns it into AA; MODELDAT.M; interior base +16 of Car
+Car+1644	0	4:f	cars	resurrect_pos_x	f32	medium	rushtherock game/modeldat.h	respawn target position written by car_place_on_path; MODELDAT.resurrect.pos; interior base +1644 of Car
+Car+1644	4	4:f	cars	resurrect_pos_y	f32	medium	rushtherock game/modeldat.h	respawn target position written by car_place_on_path; MODELDAT.resurrect.pos; interior base +1644 of Car
+Car+1644	8	4:f	cars	resurrect_pos_z	f32	medium	rushtherock game/modeldat.h	respawn target position written by car_place_on_path; MODELDAT.resurrect.pos; interior base +1644 of Car
+Car+1976	0	4:f	cars	reckon_UV_20	f32	medium	rushtherock game/modeldat.h	dead-reckoned orientation copied to the game record dr_uvs; RECKON.UV; interior base +1976 of Car
+Car+20	20	4:f	cars	A_x	f32	high	rushtherock game/modeldat.h	linear acceleration written by phase F, positions rotates it to RWA; MODELDAT.A; interior base +20 of Car
+Car+24	24	4:f	cars	A_z	f32	high	rushtherock game/modeldat.h	linear acceleration written by phase F, positions rotates it to RWA; MODELDAT.A; interior base +24 of Car
+Car+260	260	4:f	cars	G_x	f32	high	rushtherock game/modeldat.h	gravity rotated into the car frame by phase C; MODELDAT.G; interior base +260 of Car
+Car+264	264	4:f	cars	G_z	f32	high	rushtherock game/modeldat.h	gravity rotated into the car frame by phase C; MODELDAT.G; interior base +264 of Car
+Car+268	268	4:f	cars	RWA_y	f32	high	rushtherock game/modeldat.h	world acceleration from A rotated by UV in positions; MODELDAT.RWA; interior base +268 of Car
+Car+272	272	4:f	cars	RWV_x	f32	high	rushtherock game/modeldat.h	world velocity from V rotated by UV, times dt added to RWR; MODELDAT.RWV; interior base +272 of Car
+Car+276	276	4:f	cars	RWV_z	f32	high	rushtherock game/modeldat.h	world velocity from V rotated by UV, times dt added to RWR; MODELDAT.RWV; interior base +276 of Car
+Car+28	28	4:f	cars	AA_y	f32	high	rushtherock game/modeldat.h	angular acceleration written by calcaa from M; MODELDAT.AA; interior base +28 of Car
+Car+280	280	4:f	cars	RWR_y	f32	high	rushtherock game/modeldat.h	world position advanced by RWV*dt in positions; MODELDAT.RWR; interior base +280 of Car
+Car+284	284	4:f	cars	lastRWR_x	f32	medium	ours game/physics/positions.c	RWR saved at the start of positions; no arcade field; interior base +284 of Car
+Car+288	288	4:f	cars	lastRWR_z	f32	medium	ours game/physics/positions.c	RWR saved at the start of positions; no arcade field; interior base +288 of Car
+Car+292	292	4:f	cars	TIRERWR_0_y	f32	high	rushtherock game/modeldat.h	world positions of the tire contacts rebuilt in positions; MODELDAT.TIRERWR; interior base +292 of Car
+Car+296	296	4:f	cars	TIRERWR_1_x	f32	high	rushtherock game/modeldat.h	world positions of the tire contacts rebuilt in positions; MODELDAT.TIRERWR; interior base +296 of Car
+Car+300	300	4:f	cars	TIRERWR_1_z	f32	high	rushtherock game/modeldat.h	world positions of the tire contacts rebuilt in positions; MODELDAT.TIRERWR; interior base +300 of Car
+Car+304	304	4:f	cars	TIRERWR_2_y	f32	high	rushtherock game/modeldat.h	world positions of the tire contacts rebuilt in positions; MODELDAT.TIRERWR; interior base +304 of Car
+Car+308	308	4:f	cars	TIRERWR_3_x	f32	high	rushtherock game/modeldat.h	world positions of the tire contacts rebuilt in positions; MODELDAT.TIRERWR; interior base +308 of Car
+Car+312	312	4:f	cars	TIRERWR_3_z	f32	high	rushtherock game/modeldat.h	world positions of the tire contacts rebuilt in positions; MODELDAT.TIRERWR; interior base +312 of Car
+Car+316	316	4:f	cars	BODYRWR_0_y	f32	high	rushtherock game/modeldat.h	world positions of the body corners rebuilt in positions; MODELDAT.BODYRWR; interior base +316 of Car
+Car+32	32	4:f	cars	V_x	f32	high	rushtherock game/modeldat.h	local velocity rotated by UV into RWV in positions; MODELDAT.V; interior base +32 of Car
+Car+320	320	4:f	cars	BODYRWR_1_x	f32	high	rushtherock game/modeldat.h	world positions of the body corners rebuilt in positions; MODELDAT.BODYRWR; interior base +320 of Car
+Car+324	324	4:f	cars	BODYRWR_1_z	f32	high	rushtherock game/modeldat.h	world positions of the body corners rebuilt in positions; MODELDAT.BODYRWR; interior base +324 of Car
+Car+36	36	4:f	cars	V_z	f32	high	rushtherock game/modeldat.h	local velocity rotated by UV into RWV in positions; MODELDAT.V; interior base +36 of Car
+Car+40	40	4:f	cars	W_y	f32	high	rushtherock game/modeldat.h	local angular velocity integrated into UV by rotateuv; MODELDAT.W; interior base +40 of Car
+Car+44	44	4:f	cars	D_x	f32	high	rushtherock game/modeldat.h	drag force vector set in phase B from speed squared; MODELDAT.D; interior base +44 of Car
+Car+48	48	4:f	cars	D_z	f32	high	rushtherock game/modeldat.h	drag force vector set in phase B from speed squared; MODELDAT.D; interior base +48 of Car
+Car+52	52	4:f	cars	TIREFORCE_0_y	f32	high	rushtherock game/modeldat.h	per-wheel tire force written by tire_force_calc, summed in phase C; MODELDAT.TIREFORCE; interior base +52 of Car
+Car+56	56	4:f	cars	TIREFORCE_1_x	f32	high	rushtherock game/modeldat.h	per-wheel tire force written by tire_force_calc, summed in phase C; MODELDAT.TIREFORCE; interior base +56 of Car
+Car+60	60	4:f	cars	TIREFORCE_1_z	f32	high	rushtherock game/modeldat.h	per-wheel tire force written by tire_force_calc, summed in phase C; MODELDAT.TIREFORCE; interior base +60 of Car
+Car+64	64	4:f	cars	TIREFORCE_2_y	f32	high	rushtherock game/modeldat.h	per-wheel tire force written by tire_force_calc, summed in phase C; MODELDAT.TIREFORCE; interior base +64 of Car
+Car+68	68	4:f	cars	TIREFORCE_3_x	f32	high	rushtherock game/modeldat.h	per-wheel tire force written by tire_force_calc, summed in phase C; MODELDAT.TIREFORCE; interior base +68 of Car
+Car+72	72	4:f	cars	TIREFORCE_3_z	f32	high	rushtherock game/modeldat.h	per-wheel tire force written by tire_force_calc, summed in phase C; MODELDAT.TIREFORCE; interior base +72 of Car
+Car+740	740	4:f	cars	wheelbase	f32	high	rushtherock game/modeldat.h	front-rear tire x distance set by carsetup, used by tire_constants; MODELDAT.wheelbase; interior base +740 of Car
+Car+744	744	4:f	cars	suscomp_1	f32	high	rushtherock game/modeldat.h	per-wheel suspension compression, zeroed by carsetup, fed to tire_force_calc; MODELDAT.suscomp; interior base +744 of Car
+Car+748	0	4:f	cars	UV_00	f32	high	rushtherock game/modeldat.h	orientation matrix rotated by rotateuv in positions; MODELDAT.UV.fpuvs; interior base +748 of Car
+Car+752	4	4:f	cars	UV_02	f32	high	rushtherock game/modeldat.h	orientation matrix rotated by rotateuv in positions; MODELDAT.UV.fpuvs; interior base +752 of Car
+Car+756	8	4:f	cars	UV_11	f32	high	rushtherock game/modeldat.h	orientation matrix rotated by rotateuv in positions; MODELDAT.UV.fpuvs; interior base +756 of Car
+Car+76	76	4:f	cars	TIREV_0_y	f32	medium	rushtherock game/modeldat.h	per-wheel contact velocity from wheel_contact_frame_build, zeroed by carsetup; MODELDAT.TIREV; interior base +76 of Car
+Car+760	12	4:f	cars	UV_20	f32	high	rushtherock game/modeldat.h	orientation matrix rotated by rotateuv in positions; MODELDAT.UV.fpuvs; interior base +760 of Car
+Car+764	16	4:f	cars	UV_22	f32	high	rushtherock game/modeldat.h	orientation matrix rotated by rotateuv in positions; MODELDAT.UV.fpuvs; interior base +764 of Car
+Car+772	772	4:f	cars	airvel_3	f32	medium	rushtherock game/modeldat.h	per-wheel air velocity; MODELDAT.airvel; interior base +772 of Car
+Car+776	776	4:s	cars	roadcode_1	s32	high	rushtherock game/modeldat.h	per-wheel road code, 8 = airborne, tested in phase B; MODELDAT.roadcode; interior base +776 of Car
+Car+780	780	4:s	cars	roadcode_3	s32	high	rushtherock game/modeldat.h	per-wheel road code, 8 = airborne, tested in phase B; MODELDAT.roadcode; interior base +780 of Car
+Car+8	8	4:f	cars	F_x	f32	high	rushtherock game/modeldat.h	force sum; phase F scales it into the acceleration; MODELDAT.F; interior base +8 of Car
+Car+80	80	4:f	cars	TIREV_1_x	f32	medium	rushtherock game/modeldat.h	per-wheel contact velocity from wheel_contact_frame_build, zeroed by carsetup; MODELDAT.TIREV; interior base +80 of Car
+Car+84	84	4:f	cars	TIREV_1_z	f32	medium	rushtherock game/modeldat.h	per-wheel contact velocity from wheel_contact_frame_build, zeroed by carsetup; MODELDAT.TIREV; interior base +84 of Car
+CarData	8	4:f	game_car	dr_pos_x	f32	high	rushtherock game/modeldat.h	update_game_data copies the car reckon position here; CAR_DATA.dr_pos
+CarData	12	4:f	game_car	dr_pos_y	f32	high	rushtherock game/modeldat.h	update_game_data copies the car reckon position here; CAR_DATA.dr_pos
+CarData	16	4:f	game_car	dr_pos_z	f32	high	rushtherock game/modeldat.h	update_game_data copies the car reckon position here; CAR_DATA.dr_pos
+CarData	20	4:f	game_car	dr_acc_x	f32	medium	rushtherock game/modeldat.h	reckon acceleration copied from the car model; CAR_DATA.dr_acc
+CarData	24	4:f	game_car	dr_acc_y	f32	medium	rushtherock game/modeldat.h	reckon acceleration copied from the car model; CAR_DATA.dr_acc
+CarData	28	4:f	game_car	dr_acc_z	f32	medium	rushtherock game/modeldat.h	reckon acceleration copied from the car model; CAR_DATA.dr_acc
+CarData	32	4:f	game_car	dr_vel_x	f32	high	rushtherock game/modeldat.h	reckon velocity copied from the car model; CAR_DATA.dr_vel
+CarData	36	4:f	game_car	dr_vel_y	f32	high	rushtherock game/modeldat.h	reckon velocity copied from the car model; CAR_DATA.dr_vel
+CarData	40	4:f	game_car	dr_vel_z	f32	high	rushtherock game/modeldat.h	reckon velocity copied from the car model; CAR_DATA.dr_vel
+CarData	44	4:f	game_car	dr_uvs_00	f32	high	rushtherock game/modeldat.h	orientation matrix copied from the car model; CAR_DATA.dr_uvs
+CarData	48	4:f	game_car	dr_uvs_01	f32	high	rushtherock game/modeldat.h	orientation matrix copied from the car model; CAR_DATA.dr_uvs
+CarData	52	4:f	game_car	dr_uvs_02	f32	high	rushtherock game/modeldat.h	orientation matrix copied from the car model; CAR_DATA.dr_uvs
+CarData	56	4:f	game_car	dr_uvs_10	f32	high	rushtherock game/modeldat.h	orientation matrix copied from the car model; CAR_DATA.dr_uvs
+CarData	60	4:f	game_car	dr_uvs_11	f32	high	rushtherock game/modeldat.h	orientation matrix copied from the car model; CAR_DATA.dr_uvs
+CarData	64	4:f	game_car	dr_uvs_12	f32	high	rushtherock game/modeldat.h	orientation matrix copied from the car model; CAR_DATA.dr_uvs
+CarData	68	4:f	game_car	dr_uvs_20	f32	high	rushtherock game/modeldat.h	orientation matrix copied from the car model; CAR_DATA.dr_uvs
+CarData	72	4:f	game_car	dr_uvs_21	f32	high	rushtherock game/modeldat.h	orientation matrix copied from the car model; CAR_DATA.dr_uvs
+CarData	76	4:f	game_car	dr_uvs_22	f32	high	rushtherock game/modeldat.h	orientation matrix copied from the car model; CAR_DATA.dr_uvs
+CarData	80	4:f	game_car	dr_uvs_tilt_00	f32	medium	ours game/cars/update_game_data.c	copy of dr_uvs with the smoothed roll and pitch applied; no arcade field
+CarData	84	4:f	game_car	dr_uvs_tilt_01	f32	medium	ours game/cars/update_game_data.c	copy of dr_uvs with the smoothed roll and pitch applied; no arcade field
+CarData	88	4:f	game_car	dr_uvs_tilt_02	f32	medium	ours game/cars/update_game_data.c	copy of dr_uvs with the smoothed roll and pitch applied; no arcade field
+CarData	92	4:f	game_car	dr_uvs_tilt_10	f32	medium	ours game/cars/update_game_data.c	copy of dr_uvs with the smoothed roll and pitch applied; no arcade field
+CarData	96	4:f	game_car	dr_uvs_tilt_11	f32	medium	ours game/cars/update_game_data.c	copy of dr_uvs with the smoothed roll and pitch applied; no arcade field
+CarData	100	4:f	game_car	dr_uvs_tilt_12	f32	medium	ours game/cars/update_game_data.c	copy of dr_uvs with the smoothed roll and pitch applied; no arcade field
+CarData	104	4:f	game_car	dr_uvs_tilt_20	f32	medium	ours game/cars/update_game_data.c	copy of dr_uvs with the smoothed roll and pitch applied; no arcade field
+CarData	108	4:f	game_car	dr_uvs_tilt_21	f32	medium	ours game/cars/update_game_data.c	copy of dr_uvs with the smoothed roll and pitch applied; no arcade field
+CarData	112	4:f	game_car	dr_uvs_tilt_22	f32	medium	ours game/cars/update_game_data.c	copy of dr_uvs with the smoothed roll and pitch applied; no arcade field
+CarData	116	4:f	game_car	dr_tirepos_0_x	f32	high	rushtherock game/modeldat.h	tire body positions rotated by dr_uvs plus dr_pos; CAR_DATA.dr_tirepos
+CarData	120	4:f	game_car	dr_tirepos_0_y	f32	high	rushtherock game/modeldat.h	tire body positions rotated by dr_uvs plus dr_pos; CAR_DATA.dr_tirepos
+CarData	124	4:f	game_car	dr_tirepos_0_z	f32	high	rushtherock game/modeldat.h	tire body positions rotated by dr_uvs plus dr_pos; CAR_DATA.dr_tirepos
+CarData	128	4:f	game_car	dr_tirepos_1_x	f32	high	rushtherock game/modeldat.h	tire body positions rotated by dr_uvs plus dr_pos; CAR_DATA.dr_tirepos
+CarData	132	4:f	game_car	dr_tirepos_1_y	f32	high	rushtherock game/modeldat.h	tire body positions rotated by dr_uvs plus dr_pos; CAR_DATA.dr_tirepos
+CarData	136	4:f	game_car	dr_tirepos_1_z	f32	high	rushtherock game/modeldat.h	tire body positions rotated by dr_uvs plus dr_pos; CAR_DATA.dr_tirepos
+CarData	140	4:f	game_car	dr_tirepos_2_x	f32	high	rushtherock game/modeldat.h	tire body positions rotated by dr_uvs plus dr_pos; CAR_DATA.dr_tirepos
+CarData	144	4:f	game_car	dr_tirepos_2_y	f32	high	rushtherock game/modeldat.h	tire body positions rotated by dr_uvs plus dr_pos; CAR_DATA.dr_tirepos
+CarData	148	4:f	game_car	dr_tirepos_2_z	f32	high	rushtherock game/modeldat.h	tire body positions rotated by dr_uvs plus dr_pos; CAR_DATA.dr_tirepos
+CarData	152	4:f	game_car	dr_tirepos_3_x	f32	high	rushtherock game/modeldat.h	tire body positions rotated by dr_uvs plus dr_pos; CAR_DATA.dr_tirepos
+CarData	156	4:f	game_car	dr_tirepos_3_y	f32	high	rushtherock game/modeldat.h	tire body positions rotated by dr_uvs plus dr_pos; CAR_DATA.dr_tirepos
+CarData	160	4:f	game_car	dr_tirepos_3_z	f32	high	rushtherock game/modeldat.h	tire body positions rotated by dr_uvs plus dr_pos; CAR_DATA.dr_tirepos
+CarData	164	4:f	game_car	V_x	f32	medium	rushtherock game/modeldat.h	copy of the car model V; CAR_DATA.V
+CarData	168	4:f	game_car	V_y	f32	medium	rushtherock game/modeldat.h	copy of the car model V; CAR_DATA.V
+CarData	172	4:f	game_car	V_z	f32	medium	rushtherock game/modeldat.h	copy of the car model V; CAR_DATA.V
+CarData	176	4:f	game_car	TIRER_0_x	f32	high	rushtherock game/modeldat.h	tire body positions copied from the car type; CAR_DATA.TIRER
+CarData	180	4:f	game_car	TIRER_0_y	f32	high	rushtherock game/modeldat.h	tire body positions copied from the car type; CAR_DATA.TIRER
+CarData	184	4:f	game_car	TIRER_0_z	f32	high	rushtherock game/modeldat.h	tire body positions copied from the car type; CAR_DATA.TIRER
+CarData	188	4:f	game_car	TIRER_1_x	f32	high	rushtherock game/modeldat.h	tire body positions copied from the car type; CAR_DATA.TIRER
+CarData	192	4:f	game_car	TIRER_1_y	f32	high	rushtherock game/modeldat.h	tire body positions copied from the car type; CAR_DATA.TIRER
+CarData	196	4:f	game_car	TIRER_1_z	f32	high	rushtherock game/modeldat.h	tire body positions copied from the car type; CAR_DATA.TIRER
+CarData	200	4:f	game_car	TIRER_2_x	f32	high	rushtherock game/modeldat.h	tire body positions copied from the car type; CAR_DATA.TIRER
+CarData	204	4:f	game_car	TIRER_2_y	f32	high	rushtherock game/modeldat.h	tire body positions copied from the car type; CAR_DATA.TIRER
+CarData	208	4:f	game_car	TIRER_2_z	f32	high	rushtherock game/modeldat.h	tire body positions copied from the car type; CAR_DATA.TIRER
+CarData	212	4:f	game_car	TIRER_3_x	f32	high	rushtherock game/modeldat.h	tire body positions copied from the car type; CAR_DATA.TIRER
+CarData	216	4:f	game_car	TIRER_3_y	f32	high	rushtherock game/modeldat.h	tire body positions copied from the car type; CAR_DATA.TIRER
+CarData	220	4:f	game_car	TIRER_3_z	f32	high	rushtherock game/modeldat.h	tire body positions copied from the car type; CAR_DATA.TIRER
+CarData	224	4:f	game_car	roll	f32	medium	ours game/cars/update_game_data.c	low-passed body roll from summed wheel forces; no arcade field
+CarData	228	4:f	game_car	pitch	f32	medium	ours game/cars/update_game_data.c	low-passed body pitch from summed wheel forces; no arcade field
+CarData	232	4:u	game_car	appearance	u32	high	rushtherock game/modeldat.h	copied from the car model appearance; CAR_DATA.appearance
+CarData	236	1:s	game_car	data_valid	s8	high	rushtherock game/modeldat.h	copied from the car model data_valid; CAR_DATA.data_valid
+CarData	238	1:s	game_car	place	s8	high	rushtherock game/modeldat.h	race position, ranked by distance; CAR_DATA.place
+CarData	239	1:s	game_car	place_locked	s8	high	rushtherock game/modeldat.h	set when the finish locks the place; CAR_DATA.place_locked
+CarData	248	2:s	game_car	mph	s16	medium	rushtherock game/modeldat.h	copied from the car model mph (s16 here); CAR_DATA.mph
+CarData	256	4:f	game_car	distance	f32	high	rushtherock game/modeldat.h	race distance that ranks the cars; CAR_DATA.distance
+CarData	260	4:f	game_car	last_distance	f32	medium	rushtherock game/modeldat.h	previous distance marker; CAR_DATA.last_distance
+CarData	777	1:s	game_car	collidable	s8	high	rushtherock game/modeldat.h	copied from the car model collidable; CAR_DATA.collidable
+CarData	780	4:f	game_car	collide_time	f32	high	rushtherock game/modeldat.h	time stamp set while the car is not collidable; CAR_DATA.collide_time
+CarData	784	1:s	game_car	collide_state	s8	high	rushtherock game/modeldat.h	transparency state, -1 on start of the non-collidable period; CAR_DATA.collide_state
+CarData	785	1:s	game_car	collide_count	s8	high	rushtherock game/modeldat.h	count-down to the next state, -1 on start; CAR_DATA.collide_count
+CarData	836	2:s	game_car	sound_flags_0	s16	high	rushtherock game/modeldat.h	per-wheel sound flags copied from the car model; CAR_DATA.sound_flags
+CarData	838	2:s	game_car	sound_flags_1	s16	high	rushtherock game/modeldat.h	per-wheel sound flags copied from the car model; CAR_DATA.sound_flags
+CarData	840	2:s	game_car	sound_flags_2	s16	high	rushtherock game/modeldat.h	per-wheel sound flags copied from the car model; CAR_DATA.sound_flags
+CarData	842	2:s	game_car	sound_flags_3	s16	high	rushtherock game/modeldat.h	per-wheel sound flags copied from the car model; CAR_DATA.sound_flags
+CarData	858	1:s	game_car	in_tunnel	s8	high	rushtherock game/modeldat.h	bit 8 of the most common wheel sound flag; CAR_DATA.in_tunnel
+CarData+232	0	4:s	game_car	appearance	s32	high	rushtherock game/modeldat.h	copied from the car model appearance; CAR_DATA.appearance; interior base +232 of CarData
+CarData+24	116	4:f	game_car	dr_tirepos_2_x	f32	high	rushtherock game/modeldat.h	tire body positions rotated by dr_uvs plus dr_pos; CAR_DATA.dr_tirepos; interior base +24 of CarData
+CarData+24	120	4:f	game_car	dr_tirepos_2_y	f32	high	rushtherock game/modeldat.h	tire body positions rotated by dr_uvs plus dr_pos; CAR_DATA.dr_tirepos; interior base +24 of CarData
+CarData+24	124	4:f	game_car	dr_tirepos_2_z	f32	high	rushtherock game/modeldat.h	tire body positions rotated by dr_uvs plus dr_pos; CAR_DATA.dr_tirepos; interior base +24 of CarData
+CarData+28	0	4:f	game_car	dr_acc_z	f32	medium	rushtherock game/modeldat.h	reckon acceleration copied from the car model; CAR_DATA.dr_acc; interior base +28 of CarData
+CarData+8	0	4:f	game_car	dr_pos_x	f32	high	rushtherock game/modeldat.h	update_game_data copies the car reckon position here; CAR_DATA.dr_pos; interior base +8 of CarData
+CarData+8	4	4:f	game_car	dr_pos_y	f32	high	rushtherock game/modeldat.h	update_game_data copies the car reckon position here; CAR_DATA.dr_pos; interior base +8 of CarData
+CarData+8	8	4:f	game_car	dr_pos_z	f32	high	rushtherock game/modeldat.h	update_game_data copies the car reckon position here; CAR_DATA.dr_pos; interior base +8 of CarData
+SlotStatus	0	1:s	slots	track	s8	high	rushtherock game/dis.h	race_slot_configs_assign stores the track index; LinkInfo.track
+SlotStatus	1	1:u	slots	car	u8	high	rushtherock game/dis.h	selected car model index read by car_slots_shuffle_load; LinkInfo.car
+SlotStatus	2	1:u	slots	car_type	u8	medium	ours game/cars/car_slots_shuffle_load.c	car type from the model table; no arcade field
+SlotStatus	3	1:u	slots	tune	u8	medium	ours game/cars/car_slots_shuffle_load.c	tune from the model table; no arcade field
+SlotStatus	4	1:u	slots	variant	u8	medium	ours game/cars/car_slots_shuffle_load.c	variant from the model table; no arcade field
+SlotStatus	5	1:u	slots	selection	u8	medium	ours game/camera/race_slot_configs_assign.c	unique selection ordinal assigned to the slot; no arcade field
+SlotStatus	6	1:u	slots	flags	u8	medium	rushtherock game/dis.h	slot flag bits (0xB0 / 0xA0 / 0) set by race_slot_configs_assign; LinkInfo.flags
+SlotStatus	7	1:u	slots	kind	u8	high	ours game/race/race.h	slot kind 0 human, 6/7 others; RACE_SLOT_STATUS +7
+StuntTrick	0	4:s	stunt_tricks	flags	s32	high	ours game/modes/stunt_detect_flip.c	detector flag bits: 64 flip, 32 roll, 16 spin, 2 endo, 4 wheelie; no arcade field
+StuntTrick	16	4:f	stunt_tricks	flip_x	f32	high	ours game/modes/stunt_detect_flip.c	accumulated x-axis rotation while a flip is tracked; no arcade field
+StuntTrick	20	4:f	stunt_tricks	flip_y	f32	high	ours game/modes/stunt_detect_flip.c	accumulated y-axis rotation of the tracked trick; no arcade field
+StuntTrick	24	4:f	stunt_tricks	flip_z	f32	high	ours game/modes/stunt_detect_flip.c	accumulated z-axis rotation of the tracked trick; no arcade field
+StuntTrick	68	4:f	stunt_tricks	endo_start	f32	high	ours game/modes/stunt_detect_endo.c	endo start time; no arcade field
+StuntTrick	72	4:f	stunt_tricks	endo_end	f32	high	ours game/modes/stunt_detect_endo.c	endo end time; no arcade field
+StuntTrick	76	4:f	stunt_tricks	wheelie_start	f32	high	ours game/modes/stunt_detect_wheelie.c	wheelie start time; no arcade field
+StuntTrick	80	4:f	stunt_tricks	wheelie_end	f32	high	ours game/modes/stunt_detect_wheelie.c	wheelie end time; no arcade field
