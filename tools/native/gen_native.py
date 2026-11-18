@@ -142,13 +142,14 @@ class Names:
 
 # ---------------------------------------------------------------------------------------------------- data classes
 class Member:
-    __slots__ = ('name', 'ctype', 'off', 'w', 'count', 'es', 'weight', 'named', 'alts', 'target', 'src', 'native_off', 'lit')
+    __slots__ = ('name', 'ctype', 'off', 'w', 'count', 'es', 'weight', 'named', 'alts', 'target', 'src', 'native_off', 'lit', 'altst')
 
     def __init__(self, name, ctype, off, w, count=1, es=None, weight=1, named=False, src='', target=None):
         self.name, self.ctype, self.off, self.w, self.count = name, ctype, off, w, count
         self.es = es or w
         self.weight, self.named, self.src, self.target = weight, named, src, target
         self.alts = []          # [(name, ctype)] same offset/width/shape views
+        self.altst = []         # layers of narrower members inside the storage of this member (union views): [[(name, ctype, native offset, width, n64 offset, alts)]]
         self.native_off = None
         self.lit = None
 
@@ -563,6 +564,100 @@ def resolve_array_counts(members, extent):
         m.count = k
 
 
+def uint_of(w):
+    return {1: 'u8', 2: 'u16', 4: 'u32', 8: 'u64'}[w]
+
+
+def cluster_unions(kept, views):
+    """Differently sized overlapping accesses of scalars become union views that the serializer writes back correctly.
+    A cluster is a set of scalar members that overlap each other (transitively). Its storage is one scalar of the width
+    L = 1, 2, 4 or 8 that covers it (the widest member when one has that width, else a new unsigned member); the serializer
+    fills and writes back that member only. The narrower members are laid out inside it in anonymous structs, in reversed byte
+    order (a member of width w at N64 offset o inside the window [lo, lo + L) is at native offset L - (o - lo) - w: the N64
+    side is big-endian, the host little-endian, so reversing the window makes every nested access value-exact).
+    Clusters wider than 8 bytes, or with a pointer, an array or a `bytes` member in them, stay views."""
+    sc = [m for m in kept if m.count == 1 and m.ctype not in ('bytes', 'ptr')]
+    sv = [v for v in views if v.count == 1 and v.ctype not in ('bytes', 'ptr')]
+    if not sv:
+        return kept, views
+    items = sorted(sc + sv, key=lambda m: (m.off, -m.w))
+    clusters = []
+    for m in items:
+        if clusters and m.off < clusters[-1][1]:
+            clusters[-1][0].append(m)
+            clusters[-1][1] = max(clusters[-1][1], m.off + m.w)
+        else:
+            clusters.append([[m], m.off + m.w])
+    others = [m for m in kept if m not in sc]
+    names = set(m.name for m in kept) | set(v.name for v in views)
+    new_kept = list(kept)
+    new_views = list(views)
+    for mems, hi in clusters:
+        if not any(m in new_views for m in mems):
+            continue
+        lo = min(m.off for m in mems)
+        span = hi - lo
+        if span > 8:
+            continue
+        L = 1 if span == 1 else 2 if span <= 2 else 4 if span <= 4 else 8
+        ok = False
+        for wlo in ((lo & ~(L - 1)), lo):
+            if wlo <= lo and wlo + L >= hi:
+                cl = [m for m in new_kept if m not in mems and any(a < wlo + L and wlo < b for a, b in m.ranges())]
+                if not cl:
+                    ok = True
+                    break
+        if not ok:
+            continue
+        # the member the serializer fills
+        whole = None
+        for m in sorted(mems, key=lambda m: (-m.weight, -int(m.named))):
+            if m.off == wlo and m.w == L and m in new_kept:
+                whole = m
+                break
+        if whole is None:
+            cand = [m for m in mems if m.off == wlo and m.w == L]
+            if cand:
+                c = max(cand, key=lambda m: (m.weight, int(m.named)))
+                whole = c
+                if c in new_views:
+                    new_views.remove(c)
+                new_kept.append(c)
+            else:
+                nm = 'unk_%X' % wlo
+                while nm in names:
+                    nm += '_'
+                names.add(nm)
+                whole = Member(nm, uint_of(L), wlo, L, 1, None, 0, False, 'union storage')
+                new_kept.append(whole)
+        rest = [m for m in mems if m is not whole and not (m.off == wlo and m.w == L)]
+        same = [m for m in mems if m is not whole and m.off == wlo and m.w == L]
+        for m in same:
+            if m in new_views:
+                new_views.remove(m)
+            if m in new_kept:
+                new_kept.remove(m)
+            if (m.name, m.ctype) not in whole.alts and m.ctype != whole.ctype:
+                whole.alts.append((m.name, m.ctype))
+            whole.alts.extend(m.alts)
+        layers = []
+        for m in sorted(rest, key=lambda m: (-m.weight, -int(m.named), m.off)):
+            if m in new_views:
+                new_views.remove(m)
+            if m in new_kept:
+                new_kept.remove(m)
+            noff = L - (m.off - wlo) - m.w
+            ent = (m.name, m.ctype, noff, m.w, m.off, list(m.alts))
+            for ly in layers:
+                if all(e[2] + e[3] <= noff or noff + m.w <= e[2] for e in ly):
+                    ly.append(ent)
+                    break
+            else:
+                layers.append([ent])
+        whole.altst = [sorted(ly, key=lambda e: e[2]) for ly in layers]
+    return new_kept, new_views
+
+
 def settle_struct(members, report_views):
     """overlap resolution. Returns (kept members, views)"""
     order = sorted(members, key=lambda m: (-m.weight, -int(m.named), m.off, m.w))
@@ -587,6 +682,7 @@ def settle_struct(members, report_views):
             continue
         if not any(k.off == m.off and k.w == m.w and k.count == m.count for k in clash):
             views.append(m)
+    kept, views = cluster_unions(kept, views)
     # bytes of views no kept member covers
     cover = []
     for k in kept:
@@ -1257,8 +1353,25 @@ def cdecl(m):
         return '%s%s%s;' % (t, name, arr)
     if m.ctype == 'bytes':
         return 'u8 %s[%d];' % (m.name, m.count)
-    if m.alts:
-        return 'union { ' + one(m.name, m.ctype, m.target) + ' ' + ' '.join(one(n, c, None) for n, c in m.alts) + ' };'
+    if m.alts or m.altst:
+        parts = [one(m.name, m.ctype, m.target)] + [one(n, c, None) for n, c in m.alts]
+        for li, ly in enumerate(m.altst):
+            # one layer of narrower members at their reversed native offsets, padding in between; packed when one is misaligned
+            pos = 0
+            body = []
+            packed = False
+            for (nm, ct, noff, w, n64, alts) in ly:
+                if noff > pos:
+                    body.append('u8 _pad_%s_%d_%d[%d];' % (m.name, li, pos, noff - pos))
+                if noff % w:
+                    packed = True
+                if alts:
+                    body.append('union { %s %s };' % (ct + ' ' + nm + ';', ' '.join('%s %s;' % (c, n) for n, c in alts)))
+                else:
+                    body.append('%s %s;' % (ct, nm))
+                pos = noff + w
+            parts.append('struct%s { %s };' % (' __attribute__((packed))' if packed else '', ' '.join(body)))
+        return 'union { ' + ' '.join(parts) + ' };'
     return one(m.name, m.ctype, m.target)
 
 
@@ -1404,7 +1517,7 @@ def emit_tsv(M):
         for m in st.members:
             L.append('\t'.join(map(str, ['member', st.name, m.name, '0x%X' % m.off, m.native_off, m.w, m.count, m.es, 'be', m.ctype,
                                          m.target.name if (m.ctype == 'ptr' and m.target is not None) else '',
-                                         ','.join('%s:%s' % a for a in m.alts), m.src, m.weight])))
+                                         ','.join(['%s:%s' % a for a in m.alts] + ['%s:%s@%d' % (e[0], e[1], e[2]) for ly in m.altst for e in ly]), m.src, m.weight])))
     return '\n'.join(L) + '\n'
 
 

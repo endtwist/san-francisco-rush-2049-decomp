@@ -35,7 +35,7 @@ void set_catchup(void)
     f32 bd;
     f32 k1;
     f32 k2;
-    s8 mode = (s8)unlock_tires[0].item0_0_; /* the catch-up mode byte at 0x80150F14 */
+    s8 mode = unk_80150F14; /* the catch-up mode byte at 0x80150F14 */
 
     if ((num_humans == 1 && diff < 5) || mode == 0) {
         for (j = 0; j < 6; j++) {

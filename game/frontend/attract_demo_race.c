@@ -56,11 +56,11 @@ void pp_attract_demo_race(s32 start)
             poly_pool_reset();
             for (i = 0; i < num_cars; i++)
                 car_visuals_hide(i);
-            /* the index byte of the four input slots: the model holds slots 0 and 1 as players[] and the byte of slots 2 and 3 as scalars */
+            /* the index byte of the four input slots: the byte of slots 0 to 3 is the first byte of players[0..3] */
             players[0].raw_0[0] = 0;
             players[1].raw_0[0] = 1;
-            unk_8014A1B0 = 2;
-            unk_8014A1FC = 3;
+            players[2].raw_0[0] = 2;
+            players[3].raw_0[0] = 3;
             if (!(gstate & 0x2000000u))
                 track_data_release(track_index);
         }

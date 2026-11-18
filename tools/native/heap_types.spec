@@ -64,7 +64,6 @@ count results_boxes 4
 count results_title_boxes 2
 count results_menu_boxes 3
 count players 4
-global unk_801439D8 0x801439D8 u8 32
 global unk_80140800 0x80140800 s32
 global unk_8015698C 0x8015698C s32
 # the sound command pool (game/audio/snd_cmd_alloc.c): 128 blocks of 24 bytes; +0 marker, +2 command kind (written by the front end), +3 busy
@@ -130,4 +129,6 @@ root unlock_frames 0x80150F40 UnlockFrameRow 4
 #   Digit rows of time_to_digits' caller (results_order_build): six rows of eight digits, terminated by 0.
 struct TimeDigitRow 8
   digit 0 u8[8]
-root time_digits 0x801439D8 TimeDigitRow 6
+root time_digits 0x801439D8 TimeDigitRow 4
+# merge of the c2 lanes: the catch-up mode byte (game/ai/set_catchup.c reads 0x80150F14); the table unlock_tires ends at 0x80150F13
+global unk_80150F14 0x80150F14 s8
