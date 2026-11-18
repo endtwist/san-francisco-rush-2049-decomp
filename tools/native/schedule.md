@@ -20,28 +20,39 @@
 | total | 1011 | 115 | 896 |
 
 ## Blocked, by reason (a unit counts once per reason it has)
-- escape: 695 units (280 with it as the first reason)
-- pointer: 449 units (426 with it as the first reason)
-- opaque: 263 units (179 with it as the first reason)
+- escape: 695 units (281 with it as the first reason)
+- pointer: 449 units (430 with it as the first reason)
+- opaque: 263 units (178 with it as the first reason)
 - design: 16 units (7 with it as the first reason)
-- access: 5 units (4 with it as the first reason)
+
+Blocked units by the set of reasons they have (what clearing one reason alone would free):
+- escape only: 281 units
+- escape+pointer only: 210 units
+- pointer only: 132 units
+- escape+opaque only: 112 units
+- escape+opaque+pointer only: 77 units
+- opaque only: 44 units
+- opaque+pointer only: 24 units
+- design+escape only: 7 units
+- design+escape+opaque+pointer only: 3 units
+- design+escape+pointer only: 3 units
 
 Top reasons in detail:
 - 263 x opaque: non-linear address expression at SITE
-- 179 x escape: address 0xADDR is an argument of a call the scan could not resolve to a callee
-- 90 x escape: address 0xADDR passed to ROM-only function 0xADDR (no C source)
+- 182 x escape: address 0xADDR is an argument of a call the scan could not resolve to a callee
+- 89 x escape: address 0xADDR passed to ROM-only function 0xADDR (no C source)
 - 51 x pointer: pointer variable arg0 has no record type (unknown)
-- 37 x pointer: pointer loaded from 0xADDR has no typed target
+- 36 x pointer: pointer loaded from 0xADDR has no typed target
 - 30 x pointer: pointer variable state has no record type (unknown)
 - 28 x pointer: pointer variable command has no record type (unknown)
-- 20 x escape: address 0 passed to UpdateBlit, which is not convertible
-- 19 x escape: address 0 passed to ROM-only function 0xADDR (no C source)
+- 20 x escape: address 0 passed to ROM-only function 0xADDR (no C source)
+- 19 x escape: address 0 passed to UpdateBlit, which is not convertible
 - 17 x pointer: pointer variable m has no record type (unknown)
 - 13 x escape: address 0xADDR passed to list_remove, which is not convertible
 - 12 x escape: address 0 passed to pak_note_mark_dirty, which is not convertible
+- 11 x pointer: pointer variable s has no record type (unknown)
 - 11 x pointer: pointer variable arg1 has no record type (unknown)
 - 11 x pointer: pointer variable handle has no record type (unknown)
-- 10 x pointer: pointer variable s has no record type (unknown)
 - 10 x pointer: pointer variable out has no record type (unknown)
 - 10 x pointer: pointer variable h has no record type (unknown)
 - 10 x pointer: pointer variable blt has no record type (unknown)
@@ -50,8 +61,8 @@ Top reasons in detail:
 - 9 x escape: address 0 passed to synth_input_select, which is not convertible
 - 9 x pointer: pointer variable voice has no record type (unknown)
 - 9 x escape: address 0 passed to synth_input_eval, which is not convertible
-- 8 x escape: address 0 passed to text_width, which is not convertible
 - 8 x pointer: pointer variable car has no record type (unknown)
+- 8 x pointer: pointer variable object has no record type (unknown)
 
 ## Largest SCCs (units to convert)
 

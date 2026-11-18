@@ -380,6 +380,11 @@ def main():
     for k, v in rc.most_common():
         L.append('- %s: %d units (%d with it as the first reason)' % (k, v, first[k]))
     L.append('')
+    L.append('Blocked units by the set of reasons they have (what clearing one reason alone would free):')
+    combo = collections.Counter(tuple(sorted(reasons[a])) for a in todo if reasons[a])
+    for k, v in combo.most_common(10):
+        L.append('- %s only: %d units' % ('+'.join(k), v))
+    L.append('')
     L.append('Top reasons in detail:')
     det = collections.Counter()
     for a in todo:

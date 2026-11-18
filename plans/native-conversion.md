@@ -314,3 +314,55 @@ The serializer and the allocator on their own (`tools/native/core_tests.sh`, ASa
 - The generated files `game/native/types.h`, `native_layout.c` and `tools/native/native_*.tsv`, `native_model.md`: edit the inputs,
   rerun `gen_native.py`.
 - Anything ROM-derived in git.
+
+## Model 2 and the conversion schedule (branch `native/model2`)
+
+Measured on this branch; generated files: `tools/native/{native_model.md,schedule.tsv,schedule.md,converted.tsv}`.
+
+**Merge.** The 12 `native/c2-*` branches that have commits are merged (`c2-memory-math`, `c2-render`, `c2-track` have none). Conflicts were
+generated files (regenerated), `heap_types.spec` (lines unioned), `gen_native.py` (the `root`/`array` spec lines two lanes wrote, one
+`count` override), `nat_idx.h` (two helpers kept), mutation JSON (merged per function). Four cross-lane name clashes broke the build and
+were fixed in the lanes' files: `time_digits` is 4 rows (hud guessed 6; the trace touches 4 and the next word is another table), the
+catch-up byte 0x80150F14 is `unk_80150F14` (not `unlock_tires[..]`), `players[2..3]` hold the slot bytes, `PlayerRec.raw_0` is a union byte.
+`tools/native/converted.tsv` lists the 174 converted functions with their diffcheck status (recorded cases of the unconverted ports,
+the merged tree): 122 PASS, 1 FAIL (`text_draw`, 62 of 106 cases), 51 NOCASES (no session calls them; 39 are musyx).
+**A tree with converted functions cannot run in the playable runner or in G-ram**: the converted functions read the native globals,
+which nothing fills from the mirror outside the harness thunks (`heap_block_resize` dereferences a null heap at the first call). Until
+the state is native end to end, converted files are verified by diffcheck only.
+
+**Model gaps closed** (`gen_native.py`):
+- Every byte any port touched has a typed home: before, 1,365,617 touched bytes (42.3%) sat in untyped runs at `native/core`
+  (1,362,029 after the merge); now 0 (3,229,474 of 3,229,474 in scalar members). State-map rows and literal addresses of the static scan
+  (`tools/native/data/access_scan.tsv.gz`) that no member covered: 4,311 bytes before, 0 now. 4,329 bytes of static heap-block rows that no
+  session touched have no access shape: they are `bytes` members.
+- Placeholder blocks (`unk_<addr>`, members `unk_<off>`, widths and signs from the trace) replace `native_raw.tsv`; the raw store is empty.
+- Array counts: 2,852 arrays grew to the highest element any session touched (on free bytes only); curated counts (cars 6) stay.
+  Not verified against loaders: the new counts are trace evidence.
+- Differently sized overlapping scalars are union views: the storage member is one scalar of width 1/2/4/8 (the serializer fills and writes
+  back that member), the narrower members sit inside it in reversed byte order (host little-endian, N64 big-endian), so every nested access
+  is value-exact; 19,454 union alternatives now (99 before). Views that remain (1,972) are arrays over scalars, clusters wider than 8 bytes
+  and members dropped by the one-home-per-byte rule; their bytes have a typed home (`raw_` members), access by the PUNNING rule.
+- **Not done**: heap blocks by allocation site. The 6,090 `heap_blk_*` rows are address-keyed placeholder blocks of the one session
+  layout; a type per allocation site needs an allocation log (site, size, address, session) that no table has.
+- Checks: `core_tests.sh` ser_test 4 random images 0 bad bytes, 8,096 ranges, one home per byte; G-ram `--native-head` on the tree
+  without converted functions: see the commit message of the last model2 commit.
+
+**Schedule** (`tools/native/schedule.py`: libclang call edges + 22-session registry calls + scan + address audit + pointer types). See
+`tools/native/schedule.md` for the numbers. A unit is convertible only if every literal access has a member, every pointer variable has a
+record type with a native struct, no access is opaque, no address escapes to a callee that stays address-taking, and no audit row is of a
+class that needs a design decision.
+
+**Needs a decision (not mechanical)**
+1. How converted and unconverted functions coexist before the end: today only the harness thunk syncs state. A bridge at every
+   `pp_call` boundary (import/export of the touched members), or convert whole call subtrees in one wave and keep the rest on the mirror.
+2. Functions that keep taking addresses: host/runtime callees (`pp_copy`, `pp_list_head_clear`, `pp_call_i`, `pp_read_buf`, `pp_interp`,
+   `guOrthoF`/`guPerspectiveF` and 17 others) and ROM-only callees with no C source (22 functions; 0x80007270 alone blocks 75 units).
+3. Hardware / DMA paths (audit class DMA_CACHE_SEG, 16 units: `hw_*`, `audio_task_submit`, `audio_init`, `music_start`,
+   `car_scene_slots_init`, `venue_placements_spawn`, `car_model_tables_init`): they vanish into the loader and the audio host layer or stay at the
+   host boundary; the audio-must-not-touch-sim rule (slice B R19) decides.
+4. Pointer record types: 449 units have a pointer variable with no record type; the 28 `T+*` types (interior base varies) have no struct. The
+   naming lane types them on `main`; the model cannot invent them.
+5. Opaque address expressions (263 units): non-linear indexing and masks; each needs a hand reading of the expression.
+6. Heap objects: allocation-site types (above), `heap_compact` / `heap_block_relocate` (move payload bytes), handle tables.
+7. Function-pointer targets are known only from the 22 sessions (1,499 edges not seen statically); an unseen target would be a missing edge.
+8. `game/runtime` stays untouched until the last wave; display lists stay a byte command buffer.

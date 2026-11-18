@@ -199,14 +199,14 @@ options_title_box_place	frontend/options_title_box_place.c	0x800DA174	todo	0	S82
 profile_progress_erase	frontend/profile_progress_erase.c	0x800CD544	todo	0	S755	1	no	pointer: pointer variable arg0 has no record type (unknown); escape: address 0 passed to profile_load, which is not convertible
 prompt_box_mark_done	frontend/prompt_box_mark_done.c	0x800DCCE0	todo	0	S838	1	yes	
 prompt_box_mode_clear	frontend/prompt_box_mode_clear.c	0x800DD45C	todo	0	S842	1	yes	
-prompt_box_text_draw	frontend/prompt_box_text_draw.c	0x800DD0C0	todo	0	S841	1	no	opaque: non-linear address expression at frontend/prompt_box_text_draw.c:36:5; escape: address 0 passed to text_strcpy, which is not convertible
+prompt_box_text_draw	frontend/prompt_box_text_draw.c	0x800DD0C0	todo	0	S841	1	no	opaque: non-linear address expression at frontend/prompt_box_text_draw.c:36:5; escape: address 0x801461D0 passed to ROM-only function 0x80007270 (no C source)
 prompt_box_title_draw	frontend/prompt_box_title_draw.c	0x800DC88C	todo	0	S836	1	no	escape: address 0x801461D0 passed to ROM-only function 0x80007270 (no C source)
 prompt_box_title_three_options_draw	frontend/prompt_box_title_three_options_draw.c	0x800DC99C	todo	0	S837	1	no	escape: address 0 passed to text_draw_wrapped, which is not convertible
 prompt_box_title_two_options_draw	frontend/prompt_box_title_two_options_draw.c	0x800DCDF4	todo	0	S840	1	no	opaque: non-linear address expression at frontend/prompt_box_title_two_options_draw.c:43:5; escape: address 0 passed to text_draw_wrapped, which is not convertible
 prompt_box_toggle_enable	frontend/prompt_box_toggle_enable.c	0x800DCD58	todo	0	S839	1	no	escape: address 0 passed to menu_input_sound_leftright, which is not convertible
 results_cell_box_draw	frontend/results_cell_box_draw.c	0x80100D5C	todo	0	S960	1	no	pointer: pointer loaded from 0x80149438 has no typed target
-results_menu_row_blit_update	frontend/results_menu_row_blit_update.c	0x800FF724	todo	0	S955	1	no	pointer: pointer variable arg0 has no record type (unknown); access: literal address 0x80112A9C (ld f32) has no member; escape: address 0x8014A100 is an argument of a call the scan could not resolve to a callee
-results_player_panel_anim	frontend/results_player_panel_anim.c	0x80100564	todo	0	S957	1	no	opaque: non-linear address expression at frontend/results_player_panel_anim.c:23:12; escape: address 0 passed to text_width, which is not convertible
+results_menu_row_blit_update	frontend/results_menu_row_blit_update.c	0x800FF724	todo	0	S955	1	no	pointer: pointer variable arg0 has no record type (unknown); escape: address 0x8014A100 is an argument of a call the scan could not resolve to a callee
+results_player_panel_anim	frontend/results_player_panel_anim.c	0x80100564	todo	0	S957	1	no	opaque: non-linear address expression at frontend/results_player_panel_anim.c:53:29; escape: address 0 passed to game_results_exit, which is not convertible
 screen_point_lists_scroll	frontend/screen_point_lists_scroll.c	0x800FC9F8	todo	0	S939	1	no	pointer: pointer loaded from 0x80114638 has no typed target
 sync_acquire_menu	frontend/sync_acquire_menu.c	0x8010FBB4	todo	0	S1004	1	no	escape: address 0x80152750 passed to ROM-only function 0x80007270 (no C source)
 text_byte_len	frontend/text_byte_len.c	0x800B66B0	todo	0	S620	1	no	opaque: non-linear address expression at frontend/text_byte_len.c:26:29
@@ -228,7 +228,7 @@ time_to_digits	hud/time_to_digits.c	0x800D2128	todo	0	S791	1	no	pointer: pointer
 _tr_tally	inflate/_tr_tally.c	0x800AA028	todo	0	S519	1	no	pointer: pointer variable s has no record type (unknown); opaque: non-linear address expression at inflate/_tr_tally.c:23:9; escape: address 0x80152468 is an argument of a call the scan could not resolve to a callee
 bi_windup	inflate/bi_windup.c	0x800A8174	todo	0	S508	1	no	pointer: pointer variable s has no record type (unknown); opaque: non-linear address expression at inflate/bi_windup.c:21:25
 compress_block	inflate/compress_block.c	0x800A8284	todo	0	S510	1	no	pointer: pointer variable s has no record type (unknown); opaque: non-linear address expression at inflate/compress_block.c:30:26; escape: address 0x80152468 is an argument of a call the scan could not resolve to a callee
-fill_window	inflate/fill_window.c	0x800AA454	todo	0	S521	1	no	pointer: pointer variable strm has no record type (unknown); opaque: non-linear address expression at inflate/fill_window.c:91:68; escape: address 0x0 passed to pp_read_buf (host / runtime function: it keeps taking addresses)
+fill_window	inflate/fill_window.c	0x800AA454	todo	0	S521	1	no	pointer: pointer variable s has no record type (unknown); opaque: non-linear address expression at inflate/fill_window.c:91:68; escape: address 0x0 passed to pp_read_buf (host / runtime function: it keeps taking addresses)
 flush_pending	inflate/flush_pending.c	0x800A80D0	todo	0	S507	1	no	pointer: pointer variable strm has no record type (unknown)
 gen_bitlen	inflate/gen_bitlen.c	0x800A9054	todo	0	S514	1	no	pointer: pointer variable desc has no record type (unknown)
 gen_codes	inflate/gen_codes.c	0x800A8F64	todo	0	S513	1	no	pointer: pointer variable bl_count has no record type (unknown)
@@ -315,7 +315,7 @@ res_slot_find	memory/res_slot_find.c	0x80097694	todo	0	S421	1	no	escape: address
 res_slot_loaded_get	memory/res_slot_loaded_get.c	0x80092D80	todo	0	S366	1	yes	
 res_slot_type_init	memory/res_slot_type_init.c	0x800972C4	todo	0	S416	1	no	escape: address 0x80156D38 is an argument of a call the scan could not resolve to a callee
 slot_deactivate	memory/slot_deactivate.c	0x800AC840	todo	0	S535	1	yes	
-circuit_session_rebuild	modes/circuit_session_rebuild.c	0x800F34D8	todo	0	S911	1	no	opaque: non-linear address expression at modes/circuit_session_rebuild.c:58:33; pointer: pointer variable seed has no record type (unknown); escape: address 0x8014A118 is an argument of a call the scan could not resolve to a callee
+circuit_session_rebuild	modes/circuit_session_rebuild.c	0x800F34D8	todo	0	S911	1	no	pointer: pointer variable seed has no record type (unknown); opaque: non-linear address expression at modes/circuit_session_rebuild.c:58:33; escape: address 0x80154658 passed to pp_rand_r (host / runtime function: it keeps taking addresses)
 unl_recompute	modes/unl_recompute.c	0x800F2A28	todo	0	S910	1	no	opaque: non-linear address expression at modes/unl_recompute.c:125:39; escape: address 0x8014A118 is an argument of a call the scan could not resolve to a callee
 OverlapTarget	objects/OverlapTarget.c	0x8010C448	todo	0	S990	1	no	pointer: pointer variable slotp has no record type (unknown); escape: address 0x8014A250 is an argument of a call the scan could not resolve to a callee
 debris_object_update	objects/debris_object_update.c	0x8010E4E4	todo	0	S1000	1	no	pointer: pointer variable k has no record type (unknown); escape: address 0x80143FC8 passed to pool_node_remove, which is not convertible
@@ -330,14 +330,14 @@ target_hit_turn_start	objects/target_hit_turn_start.c	0x8010DBB8	todo	0	S997	1	n
 target_knockdown_start	objects/target_knockdown_start.c	0x8010D9CC	todo	0	S995	1	no	pointer: pointer variable arg0 has no record type (unknown); opaque: non-linear address expression at objects/target_knockdown_start.c:30:17; escape: address 20 passed to LookInDir, which is not convertible
 target_overlap_low	objects/target_overlap_low.c	0x8010C588	todo	0	S991	1	no	pointer: pointer variable slotp has no record type (unknown); escape: address 0x8014A250 is an argument of a call the scan could not resolve to a callee
 target_pickup_collect	objects/target_pickup_collect.c	0x8010DF90	todo	0	S998	1	no	pointer: pointer variable arg0 has no record type (unknown); escape: address 0 passed to scene_node_hide, which is not convertible
-target_visual_start	objects/target_visual_start.c	0x8010E72C	todo	0	S1002	1	no	opaque: non-linear address expression at objects/target_visual_start.c:38:9; pointer: pointer variable t has no record type (unknown); escape: address 0 passed to LookInDir, which is not convertible
+target_visual_start	objects/target_visual_start.c	0x8010E72C	todo	0	S1002	1	no	opaque: non-linear address expression at objects/target_visual_start.c:38:9; pointer: pointer variable t has no record type (unknown); escape: address 0x80117530 is an argument of a call the scan could not resolve to a callee
 view_record_pos_to_player_node	objects/view_record_pos_to_player_node.c	0x800B80C8	todo	0	S630	1	yes	
 ForceApart	physics/ForceApart.c	0x800CE1EC	todo	0	S770	1	no	pointer: pointer variable dir has no record type (unknown); escape: address 1952 passed to mat3_mul_vec3, which is not convertible
 antispin_gain_get	physics/antispin_gain_get.c	0x800D0A34	todo	0	S783	1	no	pointer: pointer variable arg0 has no record type (unknown)
 calcaa	physics/calcaa.c	0x800E1500	todo	0	S852	1	no	pointer: pointer variable arg2 has no record type (unknown)
 car_proximity_test	physics/car_proximity_test.c	0x8010C6C8	todo	0	S992	1	no	pointer: pointer variable player_index has no record type (unknown); escape: address 0x8014A250 is an argument of a call the scan could not resolve to a callee
 car_push_apply	physics/car_push_apply.c	0x800FD8DC	todo	0	S944	1	no	pointer: pointer variable car has no record type (unknown); escape: address 1952 passed to mat3_mul_vec3, which is not convertible
-car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	0x8008E408	todo	0	S338	1	no	pointer: pointer variable o has no record type (unknown); opaque: non-linear address expression at physics/car_wheel_fx_spawn.c:97:9; escape: address 4 passed to scene_node_create, which is not convertible
+car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	0x8008E408	todo	0	S338	1	no	opaque: non-linear address expression at physics/car_wheel_fx_spawn.c:97:9; pointer: pointer variable o has no record type (unknown); escape: address 0x8013F1E0 passed to obj_pool_alloc, which is not convertible
 enginetorque	physics/enginetorque.c	0x800E2D18	todo	0	S856	1	no	pointer: pointer variable m has no record type (unknown); escape: address 0x0 passed to pp_interp (host / runtime function: it keeps taking addresses)
 find_best_gear	physics/find_best_gear.c	0x800E313C	todo	0	S857	1	no	pointer: pointer variable arg0 has no record type (unknown)
 gate_path_lengths_compute	physics/gate_path_lengths_compute.c	0x800B93A8	todo	0	S643	1	no	opaque: non-linear address expression at physics/gate_path_lengths_compute.c:122:22; escape: address 0x8012E5E8 is an argument of a call the scan could not resolve to a callee
@@ -398,7 +398,7 @@ scene_node_hide	render/scene_node_hide.c	0x8008AE8C	todo	0	S301	1	no	escape: add
 scene_node_id_set	render/scene_node_id_set.c	0x80090770	todo	0	S345	1	no	escape: address 0x8012E700 is an argument of a call the scan could not resolve to a callee
 scene_node_last_sibling	render/scene_node_last_sibling.c	0x8008E144	todo	0	S333	1	yes	
 scene_node_matrix_get	render/scene_node_matrix_get.c	0x8008B3A0	todo	0	S305	1	yes	
-scene_node_orient_place	render/scene_node_orient_place.c	0x8008B640	todo	0	S310	1	no	opaque: non-linear address expression at render/scene_node_orient_place.c:32:9; escape: address 0x0 passed to pp_model_mat (host / runtime function: it keeps taking addresses)
+scene_node_orient_place	render/scene_node_orient_place.c	0x8008B640	todo	0	S310	1	no	opaque: non-linear address expression at render/scene_node_orient_place.c:32:9; escape: address 0x8012E700 is an argument of a call the scan could not resolve to a callee
 scene_node_release	render/scene_node_release.c	0x80090228	todo	0	S342	1	no	escape: address 0 passed to scene_node_free, which is not convertible
 scene_node_reparent	render/scene_node_reparent.c	0x800A7AE4	todo	0	S502	1	no	escape: address 0 passed to scene_node_link, which is not convertible
 scene_node_show	render/scene_node_show.c	0x8008B0D8	todo	0	S303	1	no	escape: address 0x8012E700 is an argument of a call the scan could not resolve to a callee
@@ -437,10 +437,10 @@ code_bits_read	save/code_bits_read.c	0x800DC57C	todo	0	S832	1	no	pointer: pointe
 code_bits_write	save/code_bits_write.c	0x800DC1AC	todo	0	S829	1	no	escape: address 0x8012E618 is an argument of a call the scan could not resolve to a callee
 ghost_entries_drop	save/ghost_entries_drop.c	0x80094C28	todo	0	S375	1	no	escape: address 0x8012E690 is an argument of a call the scan could not resolve to a callee
 ghost_load_inflate	save/ghost_load_inflate.c	0x800CBE08	todo	0	S742	1	no	pointer: pointer variable h has no record type (unknown); escape: address 0 passed to heap_handle_alloc, which is not convertible
-ghost_record_insert	save/ghost_record_insert.c	0x800CB748	todo	0	S740	1	no	pointer: pointer variable entry has no record type (unknown); escape: address 0x0 passed to pp_release_handle (host / runtime function: it keeps taking addresses)
+ghost_record_insert	save/ghost_record_insert.c	0x800CB748	todo	0	S740	1	no	pointer: pointer variable entry has no record type (unknown); escape: address 0x80152770 passed to ROM-only function 0x80007270 (no C source)
 ghost_record_match	save/ghost_record_match.c	0x800F0F44	todo	0	S903	1	no	opaque: non-linear address expression at save/ghost_record_match.c:27:17; escape: address 0x8014A118 is an argument of a call the scan could not resolve to a callee
 ghost_ref_replace	save/ghost_ref_replace.c	0x800949D4	todo	0	S373	1	no	escape: address 0x8012E690 is an argument of a call the scan could not resolve to a callee
-ghost_save_update	save/ghost_save_update.c	0x800F1930	todo	0	S905	1	no	access: literal address 0x80144DA0 (ld s32) has no member; escape: address 0 passed to ROM-only function 0x800CC040 (no C source)
+ghost_save_update	save/ghost_save_update.c	0x800F1930	todo	0	S905	1	no	escape: address 0 passed to ROM-only function 0x800CC040 (no C source)
 option_default_get	save/option_default_get.c	0x800CCB40	todo	0	S750	1	yes	
 pak_block_checksum	save/pak_block_checksum.c	0x800B466C	todo	0	S600	1	yes	
 pak_block_verify	save/pak_block_verify.c	0x800C7110	todo	0	S713	1	no	pointer: pointer variable handle has no record type (unknown); escape: address 0 passed to pak_note_delete, which is not convertible
@@ -451,7 +451,7 @@ pak_free_notes_count	save/pak_free_notes_count.c	0x800A3518	todo	0	S466	1	yes
 pak_free_pages	save/pak_free_pages.c	0x800A35BC	todo	0	S467	1	yes	
 pak_insert_poll	save/pak_insert_poll.c	0x800A43FC	todo	0	S473	1	no	escape: address 0x80149440 is an argument of a call the scan could not resolve to a callee
 pak_is_disabled	save/pak_is_disabled.c	0x8008A6A4	todo	0	S293	1	yes	
-pak_lock	save/pak_lock.c	0x8008A704	todo	0	S294	1	no	escape: address 0x801497D0 passed to ROM-only function 0x80007270 (no C source)
+pak_lock	save/pak_lock.c	0x8008A704	todo	0	S294	1	no	escape: address 0x801497D0 passed to ROM-only function 0x80006A00 (no C source)
 pak_note_delete	save/pak_note_delete.c	0x800A2680	todo	0	S462	1	no	pointer: pointer variable node has no record type (unknown); escape: address 0x801497D0 passed to ROM-only function 0x80006A00 (no C source)
 pak_note_load	save/pak_note_load.c	0x800A2990	todo	0	S463	1	no	pointer: pointer variable node has no record type (unknown); opaque: non-linear address expression at save/pak_note_load.c:47:9; escape: address 0 passed to ROM-only function 0x800084E0 (no C source)
 pak_note_mark_dirty	save/pak_note_mark_dirty.c	0x800A2504	todo	0	S460	1	no	pointer: pointer variable h has no record type (unknown); escape: address 0 passed to ROM-only function 0x800A1DD4 (no C source)
@@ -504,7 +504,7 @@ trk_rot12	track/trk_rot12.c	0x800ACFF8	todo	0	S543	1	no	pointer: pointer variabl
 trk_vidx_decode	track/trk_vidx_decode.c	0x800AD5D0	todo	0	S546	1	yes	
 unlocks_msg_update	unlocks/unlocks_msg_update.c	0x800F2718	todo	0	S908	1	no	escape: address 0x80142694 is an argument of a call the scan could not resolve to a callee
 audio_task_submit	audio/audio_task_submit.c	0x8010FBE0	todo	1	S1005	1	no	design: design: audit DMA_CACHE_SEG (task-submit); escape: address 0x80155248 passed to pp_call_i (host / runtime function: it keeps taking addresses)
-car_model_appearance_set	audio/car_model_appearance_set.c	0x800B200C	todo	1	S577	1	no	escape: address 0x8012E700 is an argument of a call the scan could not resolve to a callee
+car_model_appearance_set	audio/car_model_appearance_set.c	0x800B200C	todo	1	S577	1	no	escape: address 0x80034840 passed to ROM-only function 0x8000BD90 (no C source)
 gate_cross_indices_update	audio/gate_cross_indices_update.c	0x800BA7C4	todo	1	S652	1	no	escape: address 0x80151CF5 is an argument of a call the scan could not resolve to a callee
 gate_table_load	audio/gate_table_load.c	0x800BADE0	todo	1	S655	1	no	escape: address 0x80151CE8 passed to pp_call_i (host / runtime function: it keeps taking addresses)
 movcoll_restore_tag	audio/movcoll_restore_tag.c	0x800B2D20	todo	1	S584	1	yes	
@@ -572,23 +572,23 @@ FilterBadChars	frontend/FilterBadChars.c	0x800F084C	todo	1	S901	1	no	escape: add
 lang_text_parse	frontend/lang_text_parse.c	0x800A4E58	todo	1	S484	1	no	opaque: non-linear address expression at frontend/lang_text_parse.c:42:61; pointer: pointer loaded from 0x8017A504 has no typed target; escape: address 0 passed to res_slot_data_get, which is not convertible
 name_entry_init	frontend/name_entry_init.c	0x800F2888	todo	1	S909	1	no	opaque: non-linear address expression at frontend/name_entry_init.c:24:31; escape: address 0x8014A118 is an argument of a call the scan could not resolve to a callee
 name_table_find_or_add	frontend/name_table_find_or_add.c	0x800F1D04	todo	1	S906	1	no	escape: address 0x80151968 passed to pp_call_i (host / runtime function: it keeps taking addresses)
-res_record_find_by_name	frontend/res_record_find_by_name.c	0x80092E2C	todo	1	S368	1	no	opaque: non-linear address expression at frontend/res_record_find_by_name.c:17:14; pointer: pointer variable name has no record type (unknown); escape: address 0x80120E68 passed to pp_strcpy_ (host / runtime function: it keeps taking addresses)
+res_record_find_by_name	frontend/res_record_find_by_name.c	0x80092E2C	todo	1	S368	1	no	pointer: pointer variable name has no record type (unknown); opaque: non-linear address expression at frontend/res_record_find_by_name.c:17:14; escape: address 0x80120E68 passed to pp_strcpy_ (host / runtime function: it keeps taking addresses)
 ui_dl_begin	frontend/ui_dl_begin.c	0x800A4934	todo	1	S480	1	no	pointer: pointer loaded from 0x80149438 has no typed target; escape: address 0x8012E6C0 is an argument of a call the scan could not resolve to a callee
 ui_draw_flags_clear	frontend/ui_draw_flags_clear.c	0x8008705C	todo	1	S285	1	no	pointer: pointer loaded from 0x80149438 has no typed target; escape: address 0 passed to ui_draw_mode_set, which is not convertible
 ui_draw_flags_set	frontend/ui_draw_flags_set.c	0x800878E0	todo	1	S287	1	no	pointer: pointer loaded from 0x80149438 has no typed target; escape: address 0 passed to ui_draw_mode_set, which is not convertible
 AnimateWrongWay	hud/AnimateWrongWay.c	0x80108AB0	todo	1	S974	1	no	opaque: non-linear address expression at hud/AnimateWrongWay.c:56:9; escape: address 0x801543B8 is an argument of a call the scan could not resolve to a callee
 MBOX_FindTexture_Err	hud/MBOX_FindTexture_Err.c	0x800B24EC	todo	1	S578	1	no	pointer: pointer variable out has no record type (unknown); escape: address 0 passed to strcpy, which is not convertible
 UpdateBlit	hud/UpdateBlit.c	0x80094EC8	todo	1	S380	1	no	pointer: pointer variable spr has no record type (unknown); escape: address 0x80140BF0 is an argument of a call the scan could not resolve to a callee
-_tr_init	inflate/_tr_init.c	0x800AAB3C	todo	1	S523	1	no	pointer: pointer variable s has no record type (unknown); escape: address 0 passed to init_block, which is not convertible
-_tr_stored_block	inflate/_tr_stored_block.c	0x800A8D9C	todo	1	S512	1	no	pointer: pointer variable s has no record type (unknown); opaque: non-linear address expression at inflate/_tr_stored_block.c:31:29; escape: address 0x0 passed to pp_copy_block (host / runtime function: it keeps taking addresses)
+_tr_init	inflate/_tr_init.c	0x800AAB3C	todo	1	S523	1	no	pointer: pointer variable s has no record type (unknown); escape: address 0x80152468 is an argument of a call the scan could not resolve to a callee
+_tr_stored_block	inflate/_tr_stored_block.c	0x800A8D9C	todo	1	S512	1	no	pointer: pointer variable s has no record type (unknown); opaque: non-linear address expression at inflate/_tr_stored_block.c:108:25; escape: address 0 passed to bi_windup, which is not convertible
 build_tree	inflate/build_tree.c	0x800A9390	todo	1	S516	1	no	pointer: pointer variable desc has no record type (unknown); opaque: non-linear address expression at inflate/build_tree.c:164:25; escape: address 0 passed to pqdownheap, which is not convertible
 car_controls	input/car_controls.c	0x800E681C	todo	1	S862	1	no	pointer: pointer variable st has no record type (unknown); escape: address 0x8014A250 passed to car_pedal_input, which is not convertible
 frame_callbacks_run	input/frame_callbacks_run.c	0x800C9528	todo	1	S733	1	yes	
 input_init	input/input_init.c	0x800E7038	todo	1	S863	1	no	escape: address 0x801497A8 passed to ROM-only function 0x80006A00 (no C source)
-pad_init	input/pad_init.c	0x800E7710	todo	1	S865	1	no	escape: address 0x801497D0 passed to ROM-only function 0x800075E0 (no C source)
+pad_init	input/pad_init.c	0x800E7710	todo	1	S865	1	no	escape: address 0x80035458 passed to ROM-only function 0x80006A00 (no C source)
 process_inputs	input/process_inputs.c	0x800C997C	todo	1	S735	1	no	escape: address 0x80156978 is an argument of a call the scan could not resolve to a callee
-rumble_init_all	input/rumble_init_all.c	0x800A13E8	todo	1	S453	1	no	pointer: pointer variable p has no record type (unknown); escape: address 0x80144030 passed to pp_motor_init (host / runtime function: it keeps taking addresses)
-trk_poly_segment_test	input/trk_poly_segment_test.c	0x800AD734	todo	1	S548	1	no	pointer: pointer variable a has no record type (unknown); opaque: non-linear address expression at input/trk_poly_segment_test.c:142:45; escape: address 0x0 passed to pp_lsq (host / runtime function: it keeps taking addresses)
+rumble_init_all	input/rumble_init_all.c	0x800A13E8	todo	1	S453	1	no	pointer: pointer variable p has no record type (unknown); escape: address 0x80035458 passed to ROM-only function 0x8000A194 (no C source)
+trk_poly_segment_test	input/trk_poly_segment_test.c	0x800AD734	todo	1	S548	1	no	pointer: pointer variable poly has no record type (unknown); opaque: non-linear address expression at input/trk_poly_segment_test.c:142:45; escape: address 4 passed to trk_poly_mat, which is not convertible
 tanf	libc/tanf.c	0x800A557C	todo	1	S488	1	yes	
 atan2f	math/atan2f.c	0x8008C768	todo	1	S321	1	yes	
 quat_slerp	math/quat_slerp.c	0x800BFD8C	todo	1	S689	1	no	pointer: pointer variable qr has no record type (unknown); escape: address 0x0 passed to pp_select_screen_update (host / runtime function: it keeps taking addresses)
@@ -621,7 +621,7 @@ profile_mode_set	objects/profile_mode_set.c	0x800CDA90	todo	1	S761	1	no	pointer:
 view_record_reset	objects/view_record_reset.c	0x800B821C	todo	1	S632	1	no	escape: address 0x80150B70 is an argument of a call the scan could not resolve to a callee
 car_object_collide	physics/car_object_collide.c	0x800FD9F8	todo	1	S945	1	no	pointer: pointer variable m has no record type (unknown); escape: address 4 passed to mat3_mul_vec3, which is not convertible
 car_reckon_snapshot	physics/car_reckon_snapshot.c	0x800D4DFC	todo	1	S799	1	no	pointer: pointer variable object has no record type (unknown); escape: address 748 passed to mat3_copy, which is not convertible
-car_spark_update	physics/car_spark_update.c	0x8008B69C	todo	1	S311	1	no	pointer: pointer variable ipa_s1 has no record type (unknown); escape: address 0x8012E700 is an argument of a call the scan could not resolve to a callee
+car_spark_update	physics/car_spark_update.c	0x8008B69C	todo	1	S311	1	no	pointer: pointer variable ipa_s1 has no record type (unknown); escape: address 0 passed to scene_node_orient_place, which is not convertible
 drivetrain	physics/drivetrain.c	0x800E32CC	todo	1	S858	1	no	pointer: pointer variable m has no record type (unknown); escape: address 0 passed to ROM-only function 0x800E31D4 (no C source)
 init_road	physics/init_road.c	0x800CF374	todo	1	S772	1	no	pointer: pointer variable m has no record type (unknown); escape: address 1760 passed to mat3_copy, which is not convertible
 movcoll_body_set	physics/movcoll_body_set.c	0x800AB750	todo	1	S529	1	no	pointer: pointer loaded from 0x80150F38 has no typed target; escape: address 0 passed to mat3_copy, which is not convertible
@@ -659,7 +659,7 @@ profile_option_get	save/profile_option_get.c	0x800B4B94	todo	1	S604	1	no	pointer
 profile_stats_commit	save/profile_stats_commit.c	0x800CD8EC	todo	1	S759	1	no	pointer: pointer variable handle has no record type (unknown); escape: address 0 passed to pak_note_mark_dirty, which is not convertible
 profile_view_set	save/profile_view_set.c	0x800CC8C8	todo	1	S748	1	no	pointer: pointer variable handle has no record type (unknown); escape: address 0 passed to pak_note_mark_dirty, which is not convertible
 records_tables_clear	save/records_tables_clear.c	0x800C9404	todo	1	S731	1	no	escape: address 0x80150F88 passed to memset, which is not convertible
-rumble_thread_main	save/rumble_thread_main.c	0x8008A77C	todo	1	S295	1	no	escape: address 0x80154378 passed to ROM-only function 0x80006A00 (no C source)
+rumble_thread_main	save/rumble_thread_main.c	0x8008A77C	todo	1	S295	1	no	escape: address 0x801497D0 passed to ROM-only function 0x800075E0 (no C source)
 coll_quad_find	track/coll_quad_find.c	0x800ACA9C	todo	1	S539	1	no	escape: address 0 passed to trk_grid_descend, which is not convertible
 path_nearest_point_set	track/path_nearest_point_set.c	0x800C4CF8	todo	1	S710	1	no	opaque: non-linear address expression at track/path_nearest_point_set.c:41:28; pointer: pointer variable state has no record type (unknown); escape: address 0x80151CF4 is an argument of a call the scan could not resolve to a callee
 path_walk_next	track/path_walk_next.c	0x800D2DCC	todo	1	S796	1	no	pointer: pointer variable dist has no record type (unknown); opaque: non-linear address expression at track/path_walk_next.c:61:34; escape: address 0 passed to road_node_walk_check, which is not convertible
@@ -670,13 +670,13 @@ trk_poly_test	track/trk_poly_test.c	0x800C3AD0	todo	1	S703	1	no	pointer: pointer
 trk_seg_local	track/trk_seg_local.c	0x800ACB74	todo	1	S540	1	no	pointer: pointer variable position has no record type (unknown); escape: address 0 passed to mat3_mul_vec3, which is not convertible
 race_stats_commit_mode2	ai/race_stats_commit_mode2.c	0x800F4FEC	todo	2	S918	1	no	escape: address 0x80151AC0 is an argument of a call the scan could not resolve to a callee
 audio_options_anim	audio/audio_options_anim.c	0x800D6914	todo	2	S815	1	no	escape: address 0x801102B4 is an argument of a call the scan could not resolve to a callee
-blit_controllers_present_update	audio/blit_controllers_present_update.c	0x80094FE8	todo	2	S383	1	no	escape: address 0x80144030 is an argument of a call the scan could not resolve to a callee
+blit_controllers_present_update	audio/blit_controllers_present_update.c	0x80094FE8	todo	2	S383	1	no	escape: address 0x8014A118 is an argument of a call the scan could not resolve to a callee
 car_model_ids_lookup	audio/car_model_ids_lookup.c	0x800B2828	todo	2	S581	1	no	escape: address 0x801233B8 passed to ROM-only function 0x80004990 (no C source)
 car_paint_palette_build	audio/car_paint_palette_build.c	0x800B10D4	todo	2	S573	1	no	opaque: non-linear address expression at audio/car_paint_palette_build.c:73:9; escape: address 0x80123498 passed to ROM-only function 0x80004990 (no C source)
 car_part_texture_set	audio/car_part_texture_set.c	0x800B2658	todo	2	S579	1	no	escape: address 0 passed to scene_node_hide, which is not convertible
 music_start_selected	audio/music_start_selected.c	0x800D6160	todo	2	S810	1	no	escape: address 0 passed to sync_entry_register, which is not convertible
 hw_task_submit	audio/musyx/hw_task_submit.c	0x80011910	todo	2	S27	1	no	design: design: audit DMA_CACHE_SEG (task-submit); escape: address 0 passed to ROM-only function 0x80007CA0 (no C source)
-hw_voice_build_sfd	audio/musyx/hw_voice_build_sfd.c	0x80012D18	todo	2	S36	1	no	opaque: non-linear address expression at audio/musyx/hw_voice_build_sfd.c:53:10; pointer: pointer variable a0 has no record type (unknown); design: design: audit DMA_CACHE_SEG (cart-address); escape: address 0 passed to hw_codebook_fetch, which is not convertible
+hw_voice_build_sfd	audio/musyx/hw_voice_build_sfd.c	0x80012D18	todo	2	S36	1	no	pointer: pointer variable k has no record type (unknown); opaque: non-linear address expression at audio/musyx/hw_voice_build_sfd.c:53:10; design: design: audit DMA_CACHE_SEG (cart-address); escape: address 0 passed to hw_sample_cache_resolve, which is not convertible
 inpGetDoppler	audio/musyx/inpGetDoppler.c	0x800214A8	todo	2	S209	1	no	escape: address 0 passed to synth_input_eval, which is not convertible
 inpGetModulation	audio/musyx/inpGetModulation.c	0x800214C8	todo	2	S210	1	no	escape: address 0 passed to synth_input_eval, which is not convertible
 inpGetPanning	audio/musyx/inpGetPanning.c	0x80021448	todo	2	S206	1	no	escape: address 0 passed to synth_input_eval, which is not convertible
@@ -755,8 +755,8 @@ InitBlit	hud/InitBlit.c	0x800B362C	todo	2	S588	1	no	pointer: pointer variable bl
 car_effect_entities_update	hud/car_effect_entities_update.c	0x800CADA4	todo	2	S739	1	no	pointer: pointer variable out has no record type (unknown); escape: address 0 passed to scene_node_hide, which is not convertible
 hud_crossbones_anim	hud/hud_crossbones_anim.c	0x80105DA8	todo	2	S964	1	no	pointer: pointer variable arg0 has no record type (unknown); escape: address 0 passed to UpdateBlit, which is not convertible
 hud_odometer_anim	hud/hud_odometer_anim.c	0x80106D94	todo	2	S968	1	no	pointer: pointer variable blt has no record type (unknown); escape: address 0x80152818 is an argument of a call the scan could not resolve to a callee
-snd_listener_voice_pools_init	hud/snd_listener_voice_pools_init.c	0x800C84FC	todo	2	S721	1	no	opaque: non-linear address expression at hud/snd_listener_voice_pools_init.c:53:25; pointer: pointer variable list has no record type (unknown); escape: address 0x80146170 passed to pp_list_init (host / runtime function: it keeps taking addresses)
-_tr_flush_block	inflate/_tr_flush_block.c	0x800A99C8	todo	2	S518	1	no	pointer: pointer variable s has no record type (unknown); opaque: non-linear address expression at inflate/_tr_flush_block.c:819:41; escape: address 0 passed to build_tree, which is not convertible
+snd_listener_voice_pools_init	hud/snd_listener_voice_pools_init.c	0x800C84FC	todo	2	S721	1	no	pointer: pointer variable list has no record type (unknown); opaque: non-linear address expression at hud/snd_listener_voice_pools_init.c:53:25; escape: address 0x0 passed to pp_list_head_clear (host / runtime function: it keeps taking addresses)
+_tr_flush_block	inflate/_tr_flush_block.c	0x800A99C8	todo	2	S518	1	no	pointer: pointer variable s has no record type (unknown); opaque: non-linear address expression at inflate/_tr_flush_block.c:630:29; escape: address 0x8011E9C0 is an argument of a call the scan could not resolve to a callee
 blit_hide_set	input/blit_hide_set.c	0x80094F88	todo	2	S381	1	no	pointer: pointer variable arg0 has no record type (unknown); escape: address 0 passed to UpdateBlit, which is not convertible
 pad_process	input/pad_process.c	0x800E7134	todo	2	S864	1	no	escape: address 0x801497A8 passed to ROM-only function 0x80007270 (no C source)
 LookInDir	math/LookInDir.c	0x8008B4C4	todo	2	S309	1	no	pointer: pointer variable m has no record type (unknown); escape: address 24 passed to vector_copy_scale, which is not convertible
@@ -764,7 +764,7 @@ matrix_heading	math/matrix_heading.c	0x800C4180	todo	2	S706	1	no	pointer: pointe
 event_post	memory/event_post.c	0x800D197C	todo	2	S790	1	no	opaque: non-linear address expression at memory/event_post.c:67:9; escape: address 0x0 passed to __builtin_va_start (host / runtime function: it keeps taking addresses)
 heap_compact	memory/heap_compact.c	0x800A51E0	todo	2	S486	1	no	opaque: non-linear address expression at memory/heap_compact.c:51:17; escape: address 0x80152770 passed to ROM-only function 0x80007270 (no C source)
 heap_free_locked	memory/heap_free_locked.c	0x800960D4	todo	2	S402	1	no	escape: address 0x80152770 passed to ROM-only function 0x80007270 (no C source)
-heap_system_init	memory/heap_system_init.c	0x800E7D0C	todo	2	S867	1	no	escape: address 0x80152770 passed to ROM-only function 0x80006A00 (no C source)
+heap_system_init	memory/heap_system_init.c	0x800E7D0C	todo	2	S867	1	no	escape: address 0x8017A640 is an argument of a call the scan could not resolve to a callee
 res_slot_fixup	memory/res_slot_fixup.c	0x80096CA8	todo	2	S414	1	no	opaque: non-linear address expression at memory/res_slot_fixup.c:115:49; escape: address 0 passed to res_chunks_init, which is not convertible
 resource_alloc_init	memory/resource_alloc_init.c	0x8010FC80	todo	2	S1008	1	no	escape: address 0 passed to heap_alloc, which is not convertible
 speed_mode0_wrapper	memory/speed_mode0_wrapper.c	0x800C92DC	todo	2	S729	1	no	escape: address 0 passed to snd_master_volume_queue, which is not convertible
@@ -861,16 +861,16 @@ view_setup	camera/view_setup.c	0x800A5908	todo	3	S490	1	no	escape: address 0x801
 voices_update	camera/voices_update.c	0x80097CA0	todo	3	S423	1	no	opaque: non-linear address expression at camera/voices_update.c:88:37; escape: address 0 passed to voice_request_stop, which is not convertible
 car_slots_shuffle_load	cars/car_slots_shuffle_load.c	0x800BB140	todo	3	S657	1	no	escape: address 0 passed to ROM-only function 0x8039156C (no C source)
 update_game_data	cars/update_game_data.c	0x800E847C	todo	3	S869	1	no	opaque: non-linear address expression at cars/update_game_data.c:77:55; escape: address 0x80034840 passed to ROM-only function 0x8000BD90 (no C source)
-audio_options_slide_draw	frontend/audio_options_slide_draw.c	0x800FEE04	todo	3	S953	1	no	opaque: non-linear address expression at frontend/audio_options_slide_draw.c:50:13; escape: address 0x801461D0 passed to ROM-only function 0x80007270 (no C source)
+audio_options_slide_draw	frontend/audio_options_slide_draw.c	0x800FEE04	todo	3	S953	1	no	opaque: non-linear address expression at frontend/audio_options_slide_draw.c:50:13; escape: address 0 passed to ROM-only function 0x800A6244 (no C source)
 audio_options_title_box_set	frontend/audio_options_title_box_set.c	0x800D67C0	todo	3	S814	1	no	opaque: non-linear address expression at frontend/audio_options_title_box_set.c:54:151; escape: address 0x801461D0 passed to ROM-only function 0x80007270 (no C source)
 ghost_entry_images_release	frontend/ghost_entry_images_release.c	0x800CBE8C	todo	3	S743	1	no	pointer: pointer variable h has no record type (unknown); escape: address 0x80152770 passed to ROM-only function 0x80007270 (no C source)
 pause_menu_draw	frontend/pause_menu_draw.c	0x8010B7FC	todo	3	S986	1	no	pointer: pointer variable arg0 has no record type (unknown); opaque: non-linear address expression at frontend/pause_menu_draw.c:55:35; escape: address 0 passed to UpdateBlit, which is not convertible
 results_standings_text	frontend/results_standings_text.c	0x800F0914	todo	3	S902	1	no	pointer: pointer loaded from 0x8017A4EC has no typed target; escape: address 0x80143F20 passed to ROM-only function 0x80004990 (no C source)
-text_glyphs_emit	frontend/text_glyphs_emit.c	0x800B6788	todo	3	S621	1	no	pointer: pointer variable v0 has no record type (unknown); opaque: non-linear address expression at frontend/text_glyphs_emit.c:59:24; escape: address 0 passed to tex_image_load_emit, which is not convertible
-AnimateDot	hud/AnimateDot.c	0x80109A60	todo	3	S978	1	no	pointer: pointer variable blt has no record type (unknown); escape: address 0 passed to UpdateBlit, which is not convertible
+text_glyphs_emit	frontend/text_glyphs_emit.c	0x800B6788	todo	3	S621	1	no	pointer: pointer variable s2in has no record type (unknown); opaque: non-linear address expression at frontend/text_glyphs_emit.c:59:24; escape: address 0 passed to ui_draw_flags_set, which is not convertible
+AnimateDot	hud/AnimateDot.c	0x80109A60	todo	3	S978	1	no	pointer: pointer variable blt has no record type (unknown); escape: address 0x0 passed to pp_Hidden (host / runtime function: it keeps taking addresses)
 AnimateFlag	hud/AnimateFlag.c	0x80109F54	todo	3	S979	1	no	pointer: pointer variable arg0 has no record type (unknown); escape: address 0 passed to UpdateBlit, which is not convertible
 AnimateSpeed	hud/AnimateSpeed.c	0x800EF8F4	todo	3	S897	1	no	opaque: non-linear address expression at hud/AnimateSpeed.c:87:18; escape: address 0x80152818 is an argument of a call the scan could not resolve to a callee
-AnimateTraffic	hud/AnimateTraffic.c	0x80108F40	todo	3	S976	1	no	pointer: pointer variable blt has no record type (unknown); escape: address 0 passed to UpdateBlit, which is not convertible
+AnimateTraffic	hud/AnimateTraffic.c	0x80108F40	todo	3	S976	1	no	pointer: pointer variable blt has no record type (unknown); escape: address 0x0 passed to pp_Hidden (host / runtime function: it keeps taking addresses)
 NewBlit	hud/NewBlit.c	0x800B3704	todo	3	S589	1	no	opaque: non-linear address expression at hud/NewBlit.c:23:9; escape: address 0x80149450 is an argument of a call the scan could not resolve to a callee
 hud_coin_icons_draw	hud/hud_coin_icons_draw.c	0x800B7A40	todo	3	S628	1	no	opaque: non-linear address expression at hud/hud_coin_icons_draw.c:61:47; escape: address 0x801461D0 passed to ROM-only function 0x80007270 (no C source)
 hud_elapsed_bg_anim	hud/hud_elapsed_bg_anim.c	0x801073D8	todo	3	S969	1	no	escape: address 0 passed to UpdateBlit, which is not convertible
@@ -878,7 +878,7 @@ hud_laptime_box_anim	hud/hud_laptime_box_anim.c	0x80108154	todo	3	S972	1	no	poin
 hud_laptime_popup_anim	hud/hud_laptime_popup_anim.c	0x801084D4	todo	3	S973	1	no	escape: address 0x801461D0 passed to ROM-only function 0x80007270 (no C source)
 hud_player_name_anim	hud/hud_player_name_anim.c	0x80106B3C	todo	3	S967	1	no	pointer: pointer variable blt has no record type (unknown); opaque: non-linear address expression at hud/hud_player_name_anim.c:41:13; escape: address 0 passed to UpdateBlit, which is not convertible
 hud_speed_bg_anim	hud/hud_speed_bg_anim.c	0x800EFEA8	todo	3	S898	1	no	pointer: pointer variable obj has no record type (unknown); escape: address 0 passed to UpdateBlit, which is not convertible
-pause_confirm_draw	hud/pause_confirm_draw.c	0x8010B9C8	todo	3	S987	1	no	pointer: pointer variable blt has no record type (unknown); opaque: non-linear address expression at hud/pause_confirm_draw.c:50:22; escape: address 0x801461D0 passed to ROM-only function 0x80007270 (no C source)
+pause_confirm_draw	hud/pause_confirm_draw.c	0x8010B9C8	todo	3	S987	1	no	pointer: pointer variable blt has no record type (unknown); opaque: non-linear address expression at hud/pause_confirm_draw.c:50:22; escape: address 0 passed to UpdateBlit, which is not convertible
 deflate_mem	inflate/deflate_mem.c	0x800AAE68	todo	3	S524	1	no	escape: address 0x8011E838 is an argument of a call the scan could not resolve to a callee
 deflate_slow	inflate/deflate_slow.c	0x800AA708	todo	3	S522	1	no	pointer: pointer variable s has no record type (unknown); opaque: non-linear address expression at inflate/deflate_slow.c:1395:174; escape: address 0 passed to fill_window, which is not convertible
 car_impact_feedback	input/car_impact_feedback.c	0x800DEF68	todo	3	S849	1	no	pointer: pointer variable m has no record type (unknown); escape: address 0 passed to impact_point_record, which is not convertible
@@ -886,8 +886,8 @@ prompt_box_update	input/prompt_box_update.c	0x800DD4AC	todo	3	S843	1	no	pointer:
 sign_extend_call	math/sign_extend_call.c	0x8008E398	todo	3	S336	1	no	escape: address 0 passed to scene_node_create, which is not convertible
 res_load	memory/res_load.c	0x80097164	todo	3	S415	1	no	escape: address 0 passed to ROM-only function 0x80008460 (no C source)
 init_state_begin	modes/init_state_begin.c	0x800C9BE0	todo	3	S737	1	no	opaque: non-linear address expression at modes/init_state_begin.c:135:25; escape: address 0x8014A118 is an argument of a call the scan could not resolve to a callee
-anim_object_sound_start_a	objects/anim_object_sound_start_a.c	0x800BF394	todo	3	S684	1	no	pointer: pointer variable cam has no record type (unknown); escape: address 56 passed to voice_play_3d, which is not convertible
-anim_object_sound_start_b	objects/anim_object_sound_start_b.c	0x800BF1C8	todo	3	S682	1	no	pointer: pointer variable cam has no record type (unknown); escape: address 0 passed to voice_is_playing, which is not convertible
+anim_object_sound_start_a	objects/anim_object_sound_start_a.c	0x800BF394	todo	3	S684	1	no	pointer: pointer variable cam has no record type (unknown); escape: address 0 passed to voice_release, which is not convertible
+anim_object_sound_start_b	objects/anim_object_sound_start_b.c	0x800BF1C8	todo	3	S682	1	no	pointer: pointer variable cam has no record type (unknown); escape: address 56 passed to voice_play_3d, which is not convertible
 car_explosion_spawn	objects/car_explosion_spawn.c	0x80090308	todo	3	S344	1	no	opaque: non-linear address expression at objects/car_explosion_spawn.c:34:17; escape: address 0x8011B550 passed to pp_copy (host / runtime function: it keeps taking addresses)
 coin_object_update	objects/coin_object_update.c	0x8010E0FC	todo	3	S999	1	no	pointer: pointer variable node has no record type (unknown); escape: address 0x80143FC8 passed to pool_node_remove, which is not convertible
 hud_time_remaining_clock	objects/hud_time_remaining_clock.c	0x800EEDB0	todo	3	S893	1	no	escape: address 0x801461D0 passed to ROM-only function 0x80007270 (no C source)
@@ -900,7 +900,7 @@ car_spark_update_tire2	physics/car_spark_update_tire2.c	0x8008BA84	todo	3	S313	1
 car_spark_update_tire3	physics/car_spark_update_tire3.c	0x8008BC94	todo	3	S315	1	no	pointer: pointer variable arg0 has no record type (unknown); escape: address 0 passed to car_spark_update, which is not convertible
 syminit	physics/syminit.c	0x800D11BC	todo	3	S786	1	no	pointer: pointer variable arg0 has no record type (unknown); escape: address 0 passed to initialize, which is not convertible
 venue_object_spawn_node	physics/venue_object_spawn_node.c	0x800ABCC8	todo	3	S533	1	no	pointer: pointer variable rec has no record type (unknown); opaque: non-linear address expression at physics/venue_object_spawn_node.c:228:17; escape: address 0 passed to strstr, which is not convertible
-hud_place_counter_draw	race/hud_place_counter_draw.c	0x80107AF4	todo	3	S970	1	no	escape: address 0x801461D0 passed to ROM-only function 0x80007270 (no C source)
+hud_place_counter_draw	race/hud_place_counter_draw.c	0x80107AF4	todo	3	S970	1	no	escape: address 0 passed to ROM-only function 0x800CF604 (no C source)
 player_conditional_check	race/player_conditional_check.c	0x800D54E0	todo	3	S803	1	no	pointer: pointer variable arg0 has no record type (unknown); escape: address 0 passed to voice_release, which is not convertible
 race_car_object_hit_test	race/race_car_object_hit_test.c	0x800BEAA0	todo	3	S677	1	no	opaque: non-linear address expression at race/race_car_object_hit_test.c:75:21; escape: address 0x80151AA8 passed to pool_node_remove, which is not convertible
 race_teardown	race/race_teardown.c	0x800D5A04	todo	3	S806	1	no	opaque: non-linear address expression at race/race_teardown.c:37:9; escape: address 0 passed to RemoveBlit, which is not convertible
@@ -915,7 +915,7 @@ profile_init	save/profile_init.c	0x800CCCCC	todo	3	S751	1	no	pointer: pointer va
 profile_options_sync	save/profile_options_sync.c	0x800B4DA4	todo	3	S605	1	no	escape: address 0 passed to profile_option_get, which is not convertible
 scene_node_create_owned	save/scene_node_create_owned.c	0x800AF5E0	todo	3	S556	1	no	escape: address 0 passed to scene_node_create, which is not convertible
 audio_init	audio/audio_init.c	0x800A5D34	todo	4	S493	1	no	opaque: non-linear address expression at audio/audio_init.c:53:17; design: design: audit DMA_CACHE_SEG (cart-address); escape: address 0x80152750 passed to ROM-only function 0x80006A00 (no C source)
-car_engine_sound_update	audio/car_engine_sound_update.c	0x800E0050	todo	4	S850	1	no	pointer: pointer variable m has no record type (unknown); escape: address 0x80142728 passed to ROM-only function 0x80007270 (no C source)
+car_engine_sound_update	audio/car_engine_sound_update.c	0x800E0050	todo	4	S850	1	no	pointer: pointer variable m has no record type (unknown); escape: address 0x0 passed to pp_eng_volume (host / runtime function: it keeps taking addresses)
 car_sounds_stop	audio/car_sounds_stop.c	0x800D5524	todo	4	S804	1	no	pointer: pointer variable m has no record type (unknown); escape: address 0x80140424 passed to player_conditional_check, which is not convertible
 hw_init_common	audio/musyx/hw_init_common.c	0x80014198	todo	4	S42	1	no	pointer: pointer variable frequency has no record type (unknown); escape: address 0 passed to hw_voices_alloc, which is not convertible
 macHandle	audio/musyx/macHandle.c	0x80023E9C	todo	4	S280	1	no	pointer: pointer variable v has no record type (unknown); escape: address 0 passed to voiceFree, which is not convertible
@@ -935,11 +935,11 @@ viewport_fullscreen_set	camera/viewport_fullscreen_set.c	0x800A5A40	todo	4	S491	
 car_model_build	cars/car_model_build.c	0x800B15B4	todo	4	S574	1	no	escape: address 0 passed to scene_node_create_owned, which is not convertible
 check_if_finished_resurrecting	cars/check_if_finished_resurrecting.c	0x800D1248	todo	4	S787	1	no	pointer: pointer variable arg0 has no record type (unknown); escape: address 0x8014A250 is an argument of a call the scan could not resolve to a callee
 GetHighScoreName	frontend/GetHighScoreName.c	0x800F207C	todo	4	S907	1	no	opaque: non-linear address expression at frontend/GetHighScoreName.c:153:137; escape: address 0 passed to menu_input_sound_updown, which is not convertible
-audio_options_draw	frontend/audio_options_draw.c	0x800FF298	todo	4	S954	1	no	opaque: non-linear address expression at frontend/audio_options_draw.c:51:23; escape: address 0 passed to text_width, which is not convertible
-game_results_exit	frontend/game_results_exit.c	0x800FFDE8	todo	4	S956	1	no	access: literal address 0x80112A9C (ld f32) has no member; opaque: non-linear address expression at frontend/game_results_exit.c:79:17; escape: address 0 passed to ROM-only function 0x800A6244 (no C source)
+audio_options_draw	frontend/audio_options_draw.c	0x800FF298	todo	4	S954	1	no	opaque: non-linear address expression at frontend/audio_options_draw.c:21:63; escape: address 0 passed to text_width, which is not convertible
+game_results_exit	frontend/game_results_exit.c	0x800FFDE8	todo	4	S956	1	no	opaque: non-linear address expression at frontend/game_results_exit.c:38:12; escape: address 20 passed to text_ellipsize_to_width, which is not convertible
 pause_panel_clear	frontend/pause_panel_clear.c	0x800B4E68	todo	4	S606	1	no	escape: address 0 passed to profile_options_sync, which is not convertible
 postrace_screen_draw	frontend/postrace_screen_draw.c	0x80105480	todo	4	S963	1	no	opaque: non-linear address expression at frontend/postrace_screen_draw.c:79:44; escape: address 0x801461D0 passed to ROM-only function 0x80007270 (no C source)
-profile_slots_init	frontend/profile_slots_init.c	0x800CDEEC	todo	4	S769	1	no	pointer: pointer variable list has no record type (unknown); opaque: non-linear address expression at frontend/profile_slots_init.c:50:17; escape: address 0x0 passed to pp_list_head_clear (host / runtime function: it keeps taking addresses)
+profile_slots_init	frontend/profile_slots_init.c	0x800CDEEC	todo	4	S769	1	no	opaque: non-linear address expression at frontend/profile_slots_init.c:50:17; pointer: pointer variable list has no record type (unknown); escape: address 0x80146150 is an argument of a call the scan could not resolve to a callee
 results_standings_stunt_draw	frontend/results_standings_stunt_draw.c	0x80101D84	todo	4	S961	1	no	opaque: non-linear address expression at frontend/results_standings_stunt_draw.c:83:26; escape: address 0 passed to text_ellipsize_to_width, which is not convertible
 text_draw_string	frontend/text_draw_string.c	0x800B6BEC	todo	4	S622	1	no	escape: address 0 passed to text_byte_len, which is not convertible
 ui_box_create	frontend/ui_box_create.c	0x800B3B4C	todo	4	S592	1	no	escape: address 0 passed to NewBlit, which is not convertible
@@ -963,30 +963,30 @@ car_scene_slots_init	audio/car_scene_slots_init.c	0x800B0C48	todo	5	S571	1	no	de
 car_sound_update	audio/car_sound_update.c	0x800E05F0	todo	5	S851	1	no	pointer: pointer variable model has no record type (unknown); escape: address 0 passed to car_engine_sound_update, which is not convertible
 music_start	audio/music_start.c	0x800979A0	todo	5	S422	1	no	design: design: audit DMA_CACHE_SEG (cart-address); escape: address 10 passed to ROM-only function 0x80097798 (no C source)
 seqHandle	audio/musyx/seqHandle.c	0x800198C8	todo	5	S142	1	no	escape: address 0x80043EB8 is an argument of a call the scan could not resolve to a callee
-synth_voices_update	audio/musyx/synth_voices_update.c	0x8001A658	todo	5	S153	1	no	access: literal address 0x8004F31C (ld u32) has no member; opaque: non-linear address expression at audio/musyx/synth_voices_update.c:46:19; pointer: pointer variable ph_addr has no record type (unknown); escape: address 0x8004BEB8 passed to macHandle, which is not convertible
+synth_voices_update	audio/musyx/synth_voices_update.c	0x8001A658	todo	5	S153	1	no	pointer: pointer variable ph_addr has no record type (unknown); opaque: non-linear address expression at audio/musyx/synth_voices_update.c:46:19; escape: address 0x8004BEB8 passed to macHandle, which is not convertible
 camera_race_setup	camera/camera_race_setup.c	0x800F8D9C	todo	5	S931	1	yes	
 init_camera_on_track	camera/init_camera_on_track.c	0x800EB690	todo	5	S882	1	no	pointer: pointer variable object has no record type (unknown); opaque: non-linear address expression at camera/init_camera_on_track.c:28:43; escape: address 0x8012E5E8 is an argument of a call the scan could not resolve to a callee
 init_steady_move_cam	camera/init_steady_move_cam.c	0x800FAD50	todo	5	S933	1	no	pointer: pointer variable o has no record type (unknown); escape: address 0 passed to steady_move_cam, which is not convertible
-setcamview	camera/setcamview.c	0x800EB028	todo	5	S881	1	no	pointer: pointer variable e has no record type (unknown); escape: address 0 passed to pos_pull_toward_target_if_blocked, which is not convertible
+setcamview	camera/setcamview.c	0x800EB028	todo	5	S881	1	no	pointer: pointer variable e has no record type (unknown); escape: address 0 passed to car_matrix_frame_scale, which is not convertible
 text_draw_wrapped	camera/text_draw_wrapped.c	0x800BE078	todo	5	S671	1	no	pointer: pointer variable text has no record type (unknown); escape: address 0 passed to text_wrap_line_count, which is not convertible
 car_place_on_path	cars/car_place_on_path.c	0x800C4F68	todo	5	S711	1	no	pointer: pointer variable state has no record type (unknown); opaque: non-linear address expression at cars/car_place_on_path.c:49:88; escape: address 1656 passed to car_orient_on_path, which is not convertible
 gfx_frame_begin	frontend/gfx_frame_begin.c	0x800EDDC0	todo	5	S889	1	no	pointer: pointer loaded from 0x801497C8 has no typed target; escape: address 0x80156BE0 is an argument of a call the scan could not resolve to a callee
-pause_panel_setup	frontend/pause_panel_setup.c	0x800B4FB0	todo	5	S607	1	no	opaque: non-linear address expression at frontend/pause_panel_setup.c:59:49; escape: address 0 passed to ui_box_create, which is not convertible
+pause_panel_setup	frontend/pause_panel_setup.c	0x800B4FB0	todo	5	S607	1	no	opaque: non-linear address expression at frontend/pause_panel_setup.c:39:37; escape: address 0 passed to ui_box_create, which is not convertible
 results_menu_boxes_set	frontend/results_menu_boxes_set.c	0x800F857C	todo	5	S929	1	no	opaque: non-linear address expression at frontend/results_menu_boxes_set.c:67:25; escape: address 0x801461D0 passed to ROM-only function 0x80007270 (no C source)
 results_menu_draw	frontend/results_menu_draw.c	0x8010221C	todo	5	S962	1	no	opaque: non-linear address expression at frontend/results_menu_draw.c:24:5; escape: address 0x801461D0 passed to ROM-only function 0x80007270 (no C source)
-results_screen_mode_set	frontend/results_screen_mode_set.c	0x800F1210	todo	5	S904	1	no	access: literal address 0x80144DA0 (st s32) has no member; pointer: pointer loaded from 0x8017A4EC has no typed target; escape: address 0 passed to text_width, which is not convertible
+results_screen_mode_set	frontend/results_screen_mode_set.c	0x800F1210	todo	5	S904	1	no	pointer: pointer variable slot has no record type (unknown); escape: address 0 passed to text_width, which is not convertible
 hud_rumble_insert_prompt	hud/hud_rumble_insert_prompt.c	0x80106874	todo	5	S966	1	no	opaque: non-linear address expression at hud/hud_rumble_insert_prompt.c:40:19; pointer: pointer variable arg0 has no record type (unknown); escape: address 0x801461D0 passed to ROM-only function 0x80007270 (no C source)
 view_frame_quads_create	objects/view_frame_quads_create.c	0x800B8374	todo	5	S634	1	no	escape: address 0x8011464C passed to pp_copy (host / runtime function: it keeps taking addresses)
 view_records_update	objects/view_records_update.c	0x800B811C	todo	5	S631	1	no	escape: address 0x80150B70 is an argument of a call the scan could not resolve to a callee
 PhysicsObjectList_Update	physics/PhysicsObjectList_Update.c	0x800B0868	todo	5	S568	1	no	pointer: pointer loaded from 0x801391F0 has no typed target
 attract_state_run	physics/attract_state_run.c	0x800FD024	todo	5	S940	1	no	escape: address 0x80114128 passed to NewMultiBlit, which is not convertible
-race_hud_and_hint_update	physics/race_hud_and_hint_update.c	0x800F0100	todo	5	S899	1	no	opaque: non-linear address expression at physics/race_hud_and_hint_update.c:37:41; escape: address 0 passed to text_width, which is not convertible
+race_hud_and_hint_update	physics/race_hud_and_hint_update.c	0x800F0100	todo	5	S899	1	no	opaque: non-linear address expression at physics/race_hud_and_hint_update.c:37:41; escape: address 0 passed to NewMultiBlit, which is not convertible
 venue_ids_init_and_spawn	physics/venue_ids_init_and_spawn.c	0x800B338C	todo	5	S586	1	no	escape: address 0 passed to res_record_find_by_name, which is not convertible
 scene_reset	render/scene_reset.c	0x800A5B3C	todo	5	S492	1	no	escape: address 0x80140640 is an argument of a call the scan could not resolve to a callee
 frame_task_submit	track/frame_task_submit.c	0x800EDACC	todo	5	S887	1	no	pointer: pointer loaded from 0x801497C8 has no typed target; escape: address 0x80156BE0 is an argument of a call the scan could not resolve to a callee
 car_models_quads_create	audio/car_models_quads_create.c	0x800B1B48	todo	6	S575	1	no	escape: address 0x8014A250 is an argument of a call the scan could not resolve to a callee
 hw_subframe_process	audio/musyx/hw_subframe_process.c	0x80013D70	todo	6	S40	1	no	escape: address 0 passed to hw_subframe_build, which is not convertible
-sound_cmd_thread	audio/sound_cmd_thread.c	0x800992AC	todo	6	S430	1	no	pointer: pointer variable msg has no record type (gc_aud_sched); escape: address 0 passed to snd_node_free, which is not convertible
+sound_cmd_thread	audio/sound_cmd_thread.c	0x800992AC	todo	6	S430	1	no	pointer: pointer variable msg has no record type (gc_aud_sched); escape: address 0 passed to voice_request_stop, which is not convertible
 init_view	camera/init_view.c	0x800FADE0	todo	6	S934	1	no	escape: address 0x80152818 passed to pp_call_v (host / runtime function: it keeps taking addresses)
 update_model	cars/update_model.c	0x800E56F8	todo	6	S859	1	no	escape: address 0x80152808 is an argument of a call the scan could not resolve to a callee
 results_flow_update	frontend/results_flow_update.c	0x800F5F90	todo	6	S921	1	no	opaque: non-linear address expression at frontend/results_flow_update.c:32:9; escape: address 0x80142728 passed to ROM-only function 0x80007270 (no C source)
@@ -1002,7 +1002,7 @@ game_late_init	boot/game_late_init.c	0x800EEA7C	todo	7	S892	1	no	escape: address
 options_hud_list_draw	frontend/options_hud_list_draw.c	0x8010A8D0	todo	7	S981	1	no	opaque: non-linear address expression at frontend/options_hud_list_draw.c:35:17; escape: address 0x80116CFC passed to ROM-only function 0x800A6244 (no C source)
 options_menu_setup	frontend/options_menu_setup.c	0x800DABDC	todo	7	S825	1	no	escape: address 0x801461D0 passed to ROM-only function 0x80007270 (no C source)
 video_options_screen_setup	objects/video_options_screen_setup.c	0x800B8820	todo	7	S636	1	no	escape: address 0x8011A9A0 passed to pp_call_i (host / runtime function: it keeps taking addresses)
-race_prepare_step	render/race_prepare_step.c	0x800FB2C8	todo	7	S937	1	no	opaque: non-linear address expression at render/race_prepare_step.c:47:5; escape: address 0 passed to car_model_appearance_set, which is not convertible
+race_prepare_step	render/race_prepare_step.c	0x800FB2C8	todo	7	S937	1	no	opaque: non-linear address expression at render/race_prepare_step.c:47:5; escape: address 0 passed to memset, which is not convertible
 audio_options_input	audio/audio_options_input.c	0x800D7634	todo	8	S819	1	no	opaque: non-linear address expression at audio/audio_options_input.c:84:29; escape: address 0x80142728 passed to ROM-only function 0x80007270 (no C source)
 audio_thread_main	audio/audio_thread_main.c	0x8008AA40	todo	8	S296	1	no	escape: address 0x80152788 passed to ROM-only function 0x80006A00 (no C source)
 options_screen_draw	frontend/options_screen_draw.c	0x8010AEAC	todo	8	S982	1	no	opaque: non-linear address expression at frontend/options_screen_draw.c:36:151; escape: address 0x801461D0 passed to ROM-only function 0x80007270 (no C source)
