@@ -1,0 +1,306 @@
+type	offset	width_kind	struct_name	field_name	c_type	confidence	evidence
+heap_800A4CB8_1536	0	4:u	voice_request_node	next_link	u32	high	list_insert_before sets node+0 Link.next
+heap_800A4CB8_1536	4	4:u	voice_request_node	prev_link	u32	medium	Link.prev at +4 in list_insert_before; tail walk in voice_req_find
+heap_800A4CB8_1536	8	1:u	voice_request_node	kind	u8	high	Node.kind compared to 3 in voice_req_find
+heap_800A4CB8_1536	9	1:u	voice_request_node	busy	u8	high	Node.busy cleared on request setup
+heap_800A4CB8_1536	12	4:u	voice_request_node	key	u32	medium	same slot as Node.key; read signed in voice_req_find
+heap_800A4CB8_1536	12	4:s	voice_request_node	key	s32	high	Node.key compared to key in voice_req_find
+heap_800A4CB8_1536	16	4:f	voice_request_node	value	f32	high	Node.value set to -2.0f or value arg
+heap_800A4CB8_1536	16	4:u	voice_request_node	value_bits	u32	high	0xC0000000u raw bits of -2.0f in pan_set
+heap_800A4CB8_1536	20	4:f	voice_request_node	stream	f32	high	Node.stream set to -2.0f or stream arg
+heap_800A4CB8_1536	20	4:u	voice_request_node	stream_bits	u32	high	raw u32 store of value_bits in pan_set
+heap_800A4CB8_1536	24	4:f	voice_request_node	priority	f32	high	Node.priority set to -2.0f or value
+heap_800A4CB8_1536	24	4:u	voice_request_node	priority_bits	u32	high	0xC0000000u raw store in pan_set
+heap_800A4CB8_1536	28	4:f	voice_request_node	route	f32	high	Node.route set from value or -2.0f
+heap_800A4CB8_1536	28	4:u	voice_request_node	route_bits	u32	high	0xC0000000u raw store in pan_set
+g_segs+4	0	2:s	g_segs	active	s16	high	Stunt.active set to 1 in stunt_award
+g_segs+4	2	2:s	g_segs	done	s16	medium	Stunt.done compared to 0 in stunt_award
+g_segs+4	4	4:f	g_segs	time	f32	medium	Stunt.time set from global time in stunt_award
+g_segs+4	8	4:s	g_segs	best	s32	medium	Stunt.best compared with cur in stunt_award
+g_segs+4	12	4:s	g_segs	cur	s32	high	Stunt.cur scaled by mult in stunt_award
+g_segs+4	16	4:s	g_segs	last	s32	medium	Stunt.last = cur in stunt_award
+g_segs+4	20	4:s	g_segs	total	s32	high	total += cur in stunt_award
+g_segs+4	24	4:s	g_segs	count	s32	medium	Stunt.count reset to 0; checked in stunt_frame
+g_segs+4	28	4:s	g_segs	last_code	s32	medium	code compared to Stunt.lastcode
+g_segs+4	96	4:f	g_segs	elapsed_timer	f32	medium	stunt_frame adds G_DT to s+0x60; zeroed in award
+g_segs+4	100	1:s	g_segs	flag_a	s8	low	set to 1; copied to +101
+g_segs+4	101	1:s	g_segs	flag_b	s8	low	copied from +100
+g_segs+4	102	1:s	g_segs	hit_count	s8	medium	Stunt.s66 set from hits count
+g_segs+4	103	1:s	g_segs	hit_count_last	s8	low	copy of +102
+g_segs+4	104	4:s	g_segs	mult	s32	high	mult incremented by 7 in stunt_award
+g_segs+4	108	4:s	g_segs	prev_mult	s32	medium	Stunt.prev = mult
+g_segs+4	112	4:s	g_segs	unk_70	s32	low	zeroed; no other use seen
+g_segs+4	116	4:s	g_segs	flag	s32	low	zeroed; only written here
+heap_800B2DF8_1536	0	4:u	anim_cam_ctl	scene	u32	medium	CamCtl.scene read as pointer in anim_object_start
+heap_800B2DF8_1536	4	4:f	anim_cam_ctl	t	f32	high	CamCtl.t zeroed and += FT in fe10_attract
+heap_800B2DF8_1536	12	2:s	anim_cam_ctl	idx	s16	high	CamCtl.idx stored as s16 in anim_object_start
+heap_800B2DF8_1536	14	2:u	anim_cam_ctl	mode	u16	high	CamCtl.mode set to 0 or 4
+heap_800B2DF8_1536	16	4:f	anim_cam_ctl	speed	f32	low	st+0x10 = r / FT; read back as scale
+heap_800B2DF8_1536	20	4:f	anim_cam_ctl	unk_14	f32	low	copied from mx; meaning unclear
+heap_800B2DF8_1536	24	4:f	anim_cam_ctl	pos_x	f32	medium	copied from e+0x38 in att_pos
+heap_800B2DF8_1536	28	4:f	anim_cam_ctl	pos_y	f32	medium	copied from e+0x3C in att_pos
+heap_800B2DF8_1536	32	4:f	anim_cam_ctl	pos_z	f32	medium	copied from e+0x40 in att_pos
+heap_80097798_351456	0	2:u	track_geom_pool	poly_type	u16	high	Poly.type masked by 8192 in trk_surface_probe
+heap_80097798_351456	0	2:s	track_geom_pool	vtx_x	s16	medium	packed vertex x: LDH(v+0)*32 plus w bits
+heap_80097798_351456	0	1:u	track_geom_pool	vidx_tag	u8	low	u8 >= 224 check in trk_vidx_decode
+heap_80097798_351456	2	2:s	track_geom_pool	vtx_y	s16	medium	packed vertex y: LDH(v+2)*32 plus w bits
+heap_80097798_351456	2	2:u	track_geom_pool	poly_cnt	u16	medium	Poly.cnt masked by 15 in trk_poly_test
+heap_80097798_351456	3	1:u	track_geom_pool	cell_mask	u8	medium	QNode.mask tested against 16<<slot
+heap_80097798_351456	4	2:s	track_geom_pool	vtx_z	s16	medium	packed vertex z; QNode.x0 read at same offset
+heap_80097798_351456	6	2:u	track_geom_pool	vtx_packed_w	u16	high	PV.w bit fields used by vtx_x/y/z
+heap_80097798_351456	6	2:s	track_geom_pool	quad_x1	s16	medium	QNode.x1 in coll_quad_find
+heap_80097798_351456	8	2:s	track_geom_pool	quad_y0	s16	medium	QNode.y0 in coll_quad_find
+heap_80097798_351456	10	2:s	track_geom_pool	quad_y1	s16	medium	QNode.y1 in coll_quad_find
+heap_80097798_351456	22	2:u	track_geom_pool	poly_off	u16	high	Poly.off index in trk_poly_test
+heap_80097798_351456	84	4:f	track_geom_pool	half_width	f32	high	fPathInterp .halfWidth scales lateral offset
+heap_80097798_351456	88	4:f	track_geom_pool	len0	f32	medium	fPathInterp .len0 in length calc
+heap_80097798_351456	92	4:f	track_geom_pool	skew0	f32	medium	fPathInterp .skew0 in length calc
+heap_80097798_351456	96	4:f	track_geom_pool	skew1	f32	medium	fPathInterp .skew1 in length calc
+heap_80097798_351456	100	4:f	track_geom_pool	w_l0	f32	medium	fPathInterp .wL0 in v calc
+heap_80097798_351456	104	4:f	track_geom_pool	w_l1	f32	medium	fPathInterp .wL1 in v calc
+heap_80097798_351456	108	4:f	track_geom_pool	w_r0	f32	medium	fPathInterp .wR0 in v calc
+heap_80097798_351456	112	4:f	track_geom_pool	w_r1	f32	medium	fPathInterp .wR1 in v calc
+heap_80097798_351456	116	4:f	track_geom_pool	h_l	f32	medium	fPathInterp .hL in h0 interp
+heap_80097798_351456	120	4:f	track_geom_pool	h_r	f32	medium	fPathInterp .hR in h0 interp
+battle_rules+*	0	4:u	battle_rules	pal	u32	medium	e+0 .pal passed to pp_ai in ui_frame_draw
+battle_rules+*	0	1:u	battle_rules	unk_0	u8	low	only seen as RenderRec byte in AnimateDot
+battle_rules+*	4	4:u	battle_rules	tex	u32	high	e+4 .tex read in ui_frame_draw
+battle_rules+*	8	2:s	battle_rules	model	s16	low	signed write of arg0 to PadConfig unk8
+battle_rules+*	8	2:u	battle_rules	model	u16	high	e+8 .model >> 10 selects palette array
+battle_rules+*	10	2:s	battle_rules	x	s16	high	e+10 .x read in ui_frame_draw
+battle_rules+*	10	2:u	battle_rules	half_a	u16	low	UpdateBlit writes (u16)hA to r+10
+battle_rules+*	12	2:s	battle_rules	y	s16	high	e+12 .y read in ui_frame_draw
+battle_rules+*	12	2:u	battle_rules	half_c	u16	low	UpdateBlit writes (u16)hC to r+12
+battle_rules+*	14	2:s	battle_rules	mode	s16	low	signed view; blit_slot_data_set writes temp_t6
+battle_rules+*	14	2:u	battle_rules	mode	u16	high	e+14 .mode != 0 test in ui_frame_draw
+battle_rules+*	16	2:s	battle_rules	w	s16	high	e+16 .w zero test in ui_frame_draw
+battle_rules+*	16	2:u	battle_rules	half_10	u16	low	UpdateBlit writes (u16)h10 to r+16
+battle_rules+*	18	2:s	battle_rules	h	s16	high	e+18 .h zero test in ui_frame_draw
+battle_rules+*	18	2:u	battle_rules	half_12	u16	low	UpdateBlit writes (u16)h12 to r+18
+battle_rules+*	20	1:u	battle_rules	color	u8	high	e+20 .color == 255 test in ui_frame_draw
+battle_rules+*	21	1:u	battle_rules	flags	u8	high	e+21 .flags & 128 test; bit cleared in callback flag set
+battle_rules+*	22	1:u	battle_rules	kind	u8	low	compared to 2 in ZOID_AddBlit and blit_slot_data_set
+battle_rules+*	22	1:s	battle_rules	hidden	s8	high	e+22 .hidden tested in ui_frame_draw
+battle_rules+*	24	2:s	battle_rules	t0	s16	high	th = t1 - t0 + 1 in ui_frame_draw
+battle_rules+*	26	2:s	battle_rules	s0	s16	high	sw = s1 - s0 + 1 in ui_frame_draw
+battle_rules+*	28	2:s	battle_rules	t1	s16	high	th = t1 - t0 + 1 in ui_frame_draw
+battle_rules+*	30	2:s	battle_rules	s1	s16	high	sw = s1 - s0 + 1 in ui_frame_draw
+heap_80097798_30656	0	2:s	nav_record	pos_x	s16	medium	LDH(p+0) differences in ai_drive
+heap_80097798_30656	0	1:u	nav_record	kind	u8	medium	VertexRange.kind == 1 in track_bounds_compute
+heap_80097798_30656	0	4:u	nav_record	magic	u32	high	Block.magic compared in heap_compact
+heap_80097798_30656	1	1:s	nav_record	next_index	s8	low	s8 read from r+1 in branch
+heap_80097798_30656	2	2:s	nav_record	pos_y	s16	high	LDH(p+2) differences in ai_drive
+heap_80097798_30656	2	2:u	nav_record	branch_a	u16	medium	r+2 read as a in branch
+heap_80097798_30656	4	2:s	nav_record	pos_z	s16	high	LDH(p+4) differences in ai_drive
+heap_80097798_30656	4	1:s	nav_record	branch_target	s8	medium	compared to next in branch
+heap_80097798_30656	6	1:u	nav_record	steer_factor	u8	low	LDUB(pt+6) scaled by constant
+heap_80097798_30656	6	2:u	nav_record	branch_b	u16	medium	r+6 read as b in branch
+heap_80097798_30656	7	1:s	nav_record	node_type	s8	low	s8 LDB(pt3+7) in ai_steer_target
+heap_80097798_30656	10	2:u	nav_record	count	u16	medium	VertexRange.count in track_bounds_compute
+heap_80097798_30656	12	4:u	nav_record	points	u32	high	VertexRange.points pointer in track_bounds_compute
+heap_80097798_285280	0	4:u	texture36	w0	u32	medium	Gfx.w0 command word in dl_image_addrs_rebase
+heap_80097798_285280	0	1:u	texture36	unk_0	u8	low	u8 read in strcmp; not clearly this record
+heap_80097798_285280	4	4:u	texture36	w1	u32	high	Gfx.w1 masked and rebased; .w1 writes in scene_walk
+heap_80097798_285280	16	2:u	texture36	width	u16	medium	tex .width into tex_dim_log2
+heap_80097798_285280	16	1:u	texture36	first	u8	medium	tex .first byte in scene_walk words build
+heap_80097798_285280	17	1:u	texture36	last	u8	medium	tex .last byte in scene_walk words build
+heap_80097798_285280	18	2:u	texture36	height	u16	medium	tex .height into tex_dim_log2
+heap_80097798_285280	20	1:u	texture36	siz	u8	medium	tex .siz == 2 test
+heap_80097798_285280	20	4:s	texture36	table	s32	medium	tex .table compared to last_palette_table
+heap_80097798_285280	21	1:u	texture36	fmt	u8	medium	tex .fmt == 0 test
+heap_80097798_285280	22	2:s	texture36	palette	s16	medium	tex .palette >= 0 test
+heap_80097798_285280	24	4:u	texture36	image	u32	high	tex .image copied into w1
+heap_80097798_285280	28	4:u	texture36	flags	u32	high	tex .flags & 536870912 test
+PakState+12	4	4:u	paks	buf_ptr	u32	low	data pointer passed to pf_ram_read/write
+PakState+12	8	4:s	paks	channel	s32	medium	P_CHANNEL(pfs) passed to pf_ram_read/write
+PakState+12	80	4:s	paks	dirsize	s32	high	file_no bound check against P_DIRSIZE
+PakState+12	84	4:s	paks	inode	s32	medium	P_INODE(pfs) + bank offset in pf_ram_write
+PakState+12	88	4:s	paks	minode	s32	medium	P_MINODE(pfs) + bank offset in pf_ram_write
+PakState+12	92	4:s	paks	dirtab	s32	medium	P_DIRTAB(pfs) + index in pf_ram_read/write
+PakState+12	96	4:s	paks	istart	s32	medium	P_ISTART(pfs) starts bank offset
+PakState+12	100	1:u	paks	banks	u8	medium	bank loop bound P_BANKS(pfs)
+PakState+12	101	1:u	paks	active_bank	u8	high	pfs+0x65 written with bank; P_ACTBANK compared
+hud_options+*	0	2:s	hud_options	count	s16	medium	list+0 .count loop bound; poly_record_free zeroes
+hud_options+*	0	2:u	hud_options	unk_0	u16	low	flag bits masked with 32767 for a different base
+hud_options+*	0	4:f	hud_options	unk_0	f32	low	float copied from arg1+4 in scene_node_pose_set
+hud_options+*	2	2:u	hud_options	flags	u16	high	Record88.flags tested with 16384 and 32768
+hud_options+*	4	2:u	hud_options	parameter	u16	medium	Record88.parameter stored; poly .tex index
+hud_options+*	6	2:s	hud_options	z	s16	medium	poly .z compared to depth in render_view
+hud_options+*	36	4:f	hud_options	pos_x	f32	medium	copied to obj+0x24 from rec+8
+hud_options+*	40	4:f	hud_options	pos_y	f32	medium	copied to obj+0x28 from rec+0xC; +1.25 offset
+hud_options+*	44	4:f	hud_options	pos_z	f32	medium	copied to obj+0x2C from rec+0x10
+heap_80097798_93312	16	2:u	texture36	width	u16	medium	Texture36.width in poly_record_set and tex_dim_log2
+heap_80097798_93312	16	1:u	texture36	first	u8	medium	tex .first byte in render_display_list
+heap_80097798_93312	17	1:u	texture36	last	u8	medium	tex .last byte in render_display_list
+heap_80097798_93312	18	2:u	texture36	height	u16	medium	Texture36.height in tex_dim_log2
+heap_80097798_93312	20	1:u	texture36	siz	u8	medium	tex .siz == 2 test
+heap_80097798_93312	20	4:s	texture36	table	s32	medium	tex .table compared to last_palette_table
+heap_80097798_93312	21	1:u	texture36	fmt	u8	medium	tex .fmt == 0 test
+heap_80097798_93312	22	2:s	texture36	palette	s16	medium	tex .palette >= 0 test
+heap_80097798_93312	24	4:u	texture36	image	u32	high	tex .image copied into w1
+heap_80097798_93312	28	4:u	texture36	flags	u32	high	Texture36.flags & 65536 test
+unk_80129AEC	0	4:u	unk_80129aec	w0	u32	high	_g+0 .words+0 .w0 command word writes
+unk_80129AEC	4	4:u	unk_80129aec	w1	u32	high	_g+0 .words+4 .w1 command word writes
+rec8+24	4	4:u	rec8	unk_4	u32	low	constant pointer stored at venue_sound_2+4
+rec8+24	14	2:s	rec8	x	s16	high	Blit.X computed from map origin in hud_odometer_anim
+rec8+24	16	2:s	rec8	y	s16	high	Blit.Y from origin y in hud_odometer_anim
+rec8+24	18	2:u	rec8	unk_12	u16	low	constant 0x7E00 stored at +0x12
+rec8+24	20	2:s	rec8	width	s16	high	Blit.Width halved in hud_odometer_anim
+rec8+24	24	1:u	rec8	unk_18	u8	low	byte copied from L+3 to +0x18
+rec8+24	26	1:s	rec8	hide	s8	high	Blit.Hide compared to 1 in AnimateTach
+rec8+24	28	2:s	rec8	top	s16	high	Blit.Top set from width and tenths
+rec8+24	30	2:s	rec8	bot	s16	high	Blit.Bot = top + width/2 - 1
+rec8+24	32	2:s	rec8	left	s16	high	Blit.Left read for Right computation
+rec8+24	34	2:s	rec8	right	s16	high	Blit.Right = left + width/2 - 1
+rec8+24	40	4:s	rec8	anim_dta	s32	high	Blit.AnimDTA zeroed
+rec8+24	40	4:u	rec8	anim_func	u32	high	Blit.AnimFunc zeroed in AnimateTach
+rec8+24	44	4:u	rec8	anim_id	u32	high	Blit.AnimID & 240 gives slot
+rec8+24	52	2:u	rec8	render_slot	u16	high	Blit.render_slot indexes RenderRec table
+rec10+24	14	2:s	rec10	x	s16	high	MenuNode.x / Blit.X set from radar index
+rec10+24	16	2:s	rec10	y	s16	high	MenuNode.y / Blit.Y set
+rec10+24	20	2:s	rec10	width	s16	high	Blit.Width / MenuNode.w
+rec10+24	22	2:s	rec10	height	s16	high	Blit.Height / MenuNode.h
+rec10+24	26	1:s	rec10	hide	s8	high	MenuNode.hidden compared to 1 in AnimateRadar
+rec10+24	28	2:s	rec10	top	s16	medium	e+0x1C from cell row index and h8
+rec10+24	30	2:s	rec10	bot	s16	medium	e+0x1E = top + h8 - 1
+rec10+24	32	2:s	rec10	left	s16	medium	e+0x20 zeroed
+rec10+24	34	2:s	rec10	right	s16	medium	e+0x22 from f - 1
+rec10+24	40	4:u	rec10	anim_func	u32	medium	Blit.AnimFunc zeroed
+rec10+24	40	4:s	rec10	word28	s32	low	MenuNode.word28 zeroed in AnimateRadar
+rec10+24	44	4:u	rec10	anim_id	u32	high	Blit.AnimID >> 8 & 15 view index
+rec10+24	44	4:s	rec10	index	s32	medium	MenuNode.index read in AnimateRadar
+heap_8010FC80_6144	0	4:u	audio_cache_node	next_node	u32	medium	AudioCacheNode.next followed in take_line
+heap_8010FC80_6144	4	4:u	audio_cache_node	prev_node	u32	medium	AudioCacheNode.previous cleared in take_line
+heap_8010FC80_6144	8	4:u	audio_cache_node	sample_start	u32	medium	s0+8 used as start in resolve length
+heap_8010FC80_6144	12	4:u	audio_cache_node	tag	u32	medium	tag stored at s0+0xC
+heap_8010FC80_6144	16	4:u	audio_cache_node	sample_end	u32	medium	s0+0x10 added to start in len calc
+heap_8010FC80_6144	20	4:u	audio_cache_node	piece_base	u32	low	s0+0x14 used in PIECE offset calc
+gc_aud_sched	3	1:u	gc_aud_sched	unk_3	u8	low	byte at msg+3 in sound_cmd_thread; other struct
+gc_aud_sched	32	2:u	gc_aud_sched	unk_20	u16	low	set to 4 in boot_sched; meaning unclear
+gc_aud_sched	608	4:u	gc_aud_sched	client_list	u32	high	scheduler+608 .clientList in osScAddClient
+gc_aud_sched	612	4:u	gc_aud_sched	aud_head	u32	medium	sc+0x264 head; boot_sched append pattern
+gc_aud_sched	616	4:u	gc_aud_sched	gfx_head	u32	medium	sc+0x268 head; mirrors 0x264 pattern
+gc_aud_sched	620	4:u	gc_aud_sched	aud_tail	u32	medium	sc+0x26C tail appended when non-zero
+gc_aud_sched	624	4:u	gc_aud_sched	gfx_tail	u32	medium	sc+0x270 tail appended when non-zero
+gc_aud_sched	628	4:u	gc_aud_sched	pending_a	u32	low	sc+0x274 tested in boot_sched state word
+gc_aud_sched	632	4:u	gc_aud_sched	pending_b	u32	low	sc+0x278 tested alongside 0x274
+gc_aud_sched	640	4:u	gc_aud_sched	running	u32	medium	sc+0x280 set to 1; gates aud/gfx queues
+ghost+55856	0	4:u	ghost	obj_link	u32	low	pointer chain o = ld(ld(o)) then +8 object
+heap_80097798_19072	0	2:s	track_geom_cell	vtx_x	s16	medium	PV.x in trk_poly_segment_test
+heap_80097798_19072	0	2:u	track_geom_cell	poly_type	u16	high	Poly.type & 15 in world_raycast
+heap_80097798_19072	0	1:u	track_geom_cell	vidx_tag	u8	low	u8 >= 224 check in trk_poly_segment_test
+heap_80097798_19072	2	2:s	track_geom_cell	vtx_y	s16	medium	PV.y in trk_poly_segment_test
+heap_80097798_19072	2	2:u	track_geom_cell	poly_cnt	u16	medium	Poly.cnt & 15 in trk_poly_segment_test
+heap_80097798_19072	3	1:u	track_geom_cell	cell_mask	u8	medium	QNode.mask tested in world_raycast
+heap_80097798_19072	4	2:s	track_geom_cell	vtx_z	s16	medium	PV.z; also QNode.x0 read at +4
+heap_80097798_19072	6	2:u	track_geom_cell	vtx_packed_w	u16	high	PV.w bit fields in vertex unpack
+heap_80097798_19072	6	2:s	track_geom_cell	quad_x1	s16	medium	QNode.x1 in world_raycast
+heap_80097798_19072	8	2:s	track_geom_cell	quad_y0	s16	medium	QNode.y0 in world_raycast
+heap_80097798_19072	10	2:s	track_geom_cell	quad_y1	s16	medium	QNode.y1 in world_raycast
+heap_80097798_19072	22	2:u	track_geom_cell	poly_off	u16	high	Poly.off index in trk_poly_segment_test
+heap_8010FC80_7744	0	2:u	hw_voice_block	counter	u16	medium	u16 incremented in hw_voice_build_sfd
+heap_8010FC80_7744	0	4:u	hw_voice_block	unk_0	u32	low	copied from fp+0x6C into out
+heap_8010FC80_7744	4	4:u	hw_voice_block	unk_4	u32	low	copied from fp+0x70
+heap_8010FC80_7744	8	2:u	hw_voice_block	unk_8	u16	low	u16 copied from fp+0x64
+heap_8010FC80_7744	10	2:u	hw_voice_block	unk_a	u16	low	zeroed in hw_sample_cache_resolve
+heap_8010FC80_7744	16	4:u	hw_voice_block	unk_10	u32	low	zeroed in hw_voice_build_sfd
+heap_8010FC80_7744	20	4:u	hw_voice_block	unk_14	u32	low	zeroed in hw_voice_build_sfd
+heap_8010FC80_7744	24	4:u	hw_voice_block	unk_18	u32	low	zeroed in hw_voice_build_sfd
+heap_8010FC80_7744	28	4:u	hw_voice_block	unk_1c	u32	low	zeroed in hw_voice_build_sfd
+heap_8010FC80_7744	32	2:u	hw_voice_block	pos_frac	u16	low	f2i of (s0+8 f64 - f0) * 65536
+heap_8010FC80_7744	34	2:u	hw_voice_block	unk_22	u16	low	u16 copied from s0+4
+heap_8010FC80_7744	48	4:u	hw_voice_block	unk_30	u32	low	zeroed in hw_voice_build_sfd
+heap_8010FC80_7744	60	1:u	hw_voice_block	block_count	u8	low	(sp44+t1+31)>>5 stored
+heap_8010FC80_7744	61	1:u	hw_voice_block	unk_3d	u8	low	zeroed in hw_voice_build_sfd
+heap_8010FC80_7744	62	1:u	hw_voice_block	unk_3e	u8	low	stores t1 byte
+heap_8010FC80_7744	63	1:u	hw_voice_block	unk_3f	u8	low	stores fp+0x3C byte
+heap_8010FC80_7744	64	4:u	hw_voice_block	unk_40	u32	low	stores v0 value
+heap_8010FC80_7744	68	4:u	hw_voice_block	unk_44	u32	low	zeroed in hw_voice_build_sfd
+heap_8010FC80_7744	72	2:u	hw_voice_block	unk_48	u16	low	constant 0x4000 stored
+heap_8010FC80_7744	74	2:u	hw_voice_block	unk_4a	u16	low	sp54+t1-0x20 stored
+heap_8010FC80_7744	76	2:u	hw_voice_block	unk_4c	u16	low	fp+0x44 scaled plus +0x20 field
+heap_8010FC80_7744	78	2:u	hw_voice_block	unk_4e	u16	low	stores t5
+heap_80097798_6880	0	2:u	snd_resource	id	u16	medium	PackedLeadingKey.key / program .id; 65535 terminator
+heap_80097798_6880	0	4:u	snd_resource	next_offset	u32	high	ResourceGroup.next_offset loop until 0xFFFFFFFF
+heap_80097798_6880	2	2:u	snd_resource	high	u16	medium	Preset.high in synthFXStart
+heap_80097798_6880	4	2:u	snd_resource	identifier	u16	medium	ResourceGroup.identifier compared in sndPushGroup
+heap_80097798_6880	4	1:u	snd_resource	low	u8	medium	Preset.low byte in synthFXStart
+heap_80097798_6880	5	1:u	snd_resource	middle	u8	medium	Preset.middle byte; MapRecord.key read at same offset
+heap_80097798_6880	6	2:u	snd_resource	group_type	u16	medium	ResourceGroup.type compared to 1
+heap_80097798_6880	6	1:u	snd_resource	default_first	u8	medium	Preset.default_first in synthFXStart
+heap_80097798_6880	7	1:u	snd_resource	default_second	u8	medium	Preset.default_second in synthFXStart
+heap_80097798_6880	8	1:u	snd_resource	flags	u8	medium	Preset.flags OR 128 in synthFXStart
+heap_80097798_6880	9	1:u	snd_resource	parameter	u8	medium	Preset.parameter in synthFXStart
+heap_80097798_6880	28	4:u	snd_resource	bank_a_offset	u32	high	resource + bank_a + 8 in seqPlaySong
+heap_80097798_6880	32	4:u	snd_resource	bank_b_offset	u32	high	resource + bank_b + 8 in seqPlaySong
+heap_80097798_6880	36	4:u	snd_resource	programs_offset	u32	high	resource + programs + 8 in seqPlaySong
+heap_80097798_17056	0	1:u	object_tree	unk_0	u8	low	u8 char read in strncmp; other use
+heap_80097798_17056	0	4:u	object_tree	word0	u32	low	race_load tests u32 at +0 > 0
+heap_80097798_17056	3	1:u	object_tree	flags	u8	medium	Tree.flags & 1 in race_car_object_hit_test
+heap_80097798_17056	4	4:f	object_tree	minx	f32	high	Tree.minx bound test in race_car_object_hit_test
+heap_80097798_17056	8	4:f	object_tree	maxx	f32	high	Tree.maxx bound test
+heap_80097798_17056	12	4:f	object_tree	minz	f32	high	Tree.minz bound test
+heap_80097798_17056	16	4:f	object_tree	maxz	f32	high	Tree.maxz bound test
+heap_80097798_17056	20	2:u	object_tree	count	u16	high	Tree.count loop bound
+heap_80097798_17056	22	2:u	object_tree	first	u16	high	Tree.first + i indexes placement_keys
+heap_80097798_17056	24	2:u	object_tree	child2	u16	medium	Tree.child2 index into object_tree
+heap_80097798_17056	26	2:u	object_tree	child3	u16	medium	Tree.child3 index
+heap_80097798_17056	64	4:u	object_tree	node_flags	u32	medium	Node104.flags / Place.flags read
+heap_80097798_17056	68	2:s	object_tree	sibling	s16	medium	Node104.sibling >= 0 test
+heap_80097798_17056	70	2:s	object_tree	child	s16	medium	Node104.child >= 0 test
+heap_80097798_17056	76	4:s	object_tree	key	s32	medium	Place.key copied into Node.key
+seq+8	4	4:u	seq	primary	u32	high	Context.primary table indexed by program*8
+seq+8	268	4:u	seq	sequence	u32	high	Context.sequence header read for loop_time
+seq+8	280	4:u	seq	fraction	u32	medium	Context.fraction118 accumulates TimedNode.fraction
+seq+8	284	4:s	seq	whole	s32	medium	Context.whole11C tick accumulation
+seq+8	288	4:s	seq	half	s32	medium	Context.half120 set to whole >> 1
+seq+8	292	4:u	seq	rate	u32	medium	Context.rate124 used in tick rate
+seq+8	3944	4:u	seq	timing_start	u32	medium	SequenceContext.timingStartF68 tested as flag
+seq+8	3960	4:u	seq	active_head	u32	medium	SequenceContext.active list head
+seq+8	3964	4:u	seq	pending_head	u32	medium	SequenceContext.pending list head
+seq+8	4034	2:u	seq	scale	u16	medium	Context.scaleFC2 multiplies tick value
+rec13	8	4:u	rec13	info	u32	high	Blit.Info -> TexDef.data lookup
+rec13	14	2:s	rec13	x	s16	high	Blit.X set from map origin
+rec13	16	2:s	rec13	y	s16	high	Blit.Y set from map origin
+rec13	20	2:s	rec13	width	s16	high	Blit.Width stored in AnimateTrackMap
+rec13	22	2:s	rec13	height	s16	high	Blit.Height read in AnimateDot
+rec13	24	1:u	rec13	alpha	u8	high	Blit.Alpha set to 64 or 255
+rec13	25	1:u	rec13	flip	u8	high	Blit.Flip tested in stat_race_update
+rec13	26	1:s	rec13	hide	s8	high	Blit.Hide compared in AnimateDot
+rec13	26	1:u	rec13	hide	u8	medium	hud_player_name_anim writes hide byte at 0x1A
+rec13	28	2:s	rec13	top	s16	high	Blit.Top set in stat_race_update
+rec13	30	2:s	rec13	bot	s16	high	Blit.Bot set in stat_race_update
+rec13	32	2:s	rec13	left	s16	high	Blit.Left set in stat_race_update
+rec13	34	2:s	rec13	right	s16	high	Blit.Right = left + hSize - 1
+rec13	44	4:u	rec13	anim_id	u32	high	Blit.AnimID tested in AnimateTrackMap
+rec13	52	2:u	rec13	render_slot	u16	high	Blit.render_slot indexes RenderRec
+StuntScore+*	0	2:s	stunt_scores	active	s16	high	Stunt.active = 1 in stunt_abort
+StuntScore+*	0	4:f	stunt_scores	unk_0	f32	low	out.x write in race_countdown; other struct
+StuntScore+*	2	2:s	stunt_scores	done	s16	medium	Stunt.done == 0 test in stunt_abort
+StuntScore+*	4	4:f	stunt_scores	time	f32	medium	Stunt.time set from global in stunt_abort
+StuntScore+*	8	4:u	stunt_scores	best	u32	low	live+8 .maximum in stunt_stats_add; other struct
+StuntScore+*	8	4:f	stunt_scores	unk_8	f32	low	out+8 z write in race_countdown
+StuntScore+*	12	4:s	stunt_scores	cur	s32	high	Stunt.cur read in stunt_abort
+StuntScore+*	16	4:s	stunt_scores	last	s32	medium	Stunt.last = cur in stunt_abort
+StuntScore+*	20	4:s	stunt_scores	total	s32	high	live+20 .total read in stunt_stats_add
+StuntScore+*	24	4:s	stunt_scores	count	s32	medium	Stunt.count zeroed in stunt_abort
+StuntScore+*	28	4:s	stunt_scores	last_code	s32	medium	code compared to Stunt.lastcode
+StuntScore+*	96	4:f	stunt_scores	elapsed_timer	f32	medium	Stunt.f60 zeroed in stunt_abort
+StuntScore+*	100	1:s	stunt_scores	flag_a	s8	low	Stunt.s64 copied to s65
+StuntScore+*	101	1:s	stunt_scores	flag_b	s8	low	Stunt.s65 written from s64
+StuntScore+*	102	1:s	stunt_scores	hit_count	s8	medium	Stunt.s66 copied to s67
+StuntScore+*	103	1:s	stunt_scores	hit_count_last	s8	low	Stunt.s67 written from s66
+StuntScore+*	104	4:s	stunt_scores	mult	s32	high	Stunt.mult set to 1 and incremented
+StuntScore+*	108	4:s	stunt_scores	prev_mult	s32	medium	Stunt.prev = mult
+StuntScore+*	112	4:s	stunt_scores	unk_70	s32	low	Stunt.s70 zeroed; no other use
+StuntScore+*	116	4:s	stunt_scores	flag	s32	low	Stunt.flag zeroed
+heap_80097798_1088	0	4:u	font_bank	unk_0	u32	low	memmove copy word; not a font field
+heap_80097798_1088	1	1:u	font_bank	mode	u8	medium	Bank.mode == 1 selects tex_fmt 4
+heap_80097798_1088	4	1:u	font_bank	unk_4	u8	low	Bank.f4 copied to 0x80149B60
+heap_80097798_1088	6	1:u	font_bank	fixed_width	u8	medium	FontHdr.fixedWidth added in text_width
+heap_80097798_1088	7	1:u	font_bank	space_width	u8	medium	FontHdr.spaceWidth added in text_width
+heap_80097798_1088	8	1:u	font_bank	char_gap	u8	medium	Bank.f8 assigned to g_text.char_gap
+heap_80097798_1088	9	1:u	font_bank	monospace	u8	medium	FontHdr.monospace flag in text_width
+heap_80097798_1088	10	1:u	font_bank	kerning	u8	medium	FontHdr.kerning flag in text_width
+heap_80097798_1088	11	1:u	font_bank	aux_count	u8	low	Bank.f11 loop bound
+heap_80097798_1088	12	1:u	font_bank	table_count	u8	medium	Bank.f12 * 12 advances table pointer
