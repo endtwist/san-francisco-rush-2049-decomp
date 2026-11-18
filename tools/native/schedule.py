@@ -22,11 +22,18 @@ Checks (a `todo` unit is convertible only when all pass; the first failing reaso
   access     every ld/st at a literal address lies in a byte the model maps to a typed member
   pointer    every pointer variable the scan sees has a record type that has a native struct (pointer_types.tsv), and every pointer
              loaded from a global word is a typed pointer member
-  opaque     no access with a non-linear address expression
-  escape     no literal N64 address passed to a callee that stays unconverted: the callee must be native, memfree, or a convertible
-             unit of an earlier-or-same wave
+  opaque     no access with a non-linear address expression that is not a mechanical class (opaque_rules.py: the row becomes the
+             pointer check of its base: variable, global pointer word, record pointer field, literal table)
+  escape     no literal N64 address (or pointer variable) passed to a callee that cannot take a native pointer. Coexistence rule
+             (plans/native-conversion.md): the native branch holds end-state code and a callee changes signature in the same
+             branch, so a callee that is native, memory-free, or a convertible unit of an earlier-or-same wave is fine; a callee that
+             is itself blocked blocks the caller (fixed point). Host / runtime / ROM-only callees: callee_interfaces.tsv (native,
+             platform, scalar clear it; dispatch clears it when every observed target is convertible). State macros LD()/ST()
+             are accesses, not calls. A function defined in the unit's own file is the unit's helper.
   audit      the unit's address-audit rows have a native replacement and are not of a class that needs a design decision
-             (DMA_CACHE_SEG, SYNC_LOCK, ALLOC_ORDER)
+             (DMA_CACHE_SEG, SYNC_LOCK, ALLOC_ORDER) unless design_decisions.tsv decided it (drop the op, direct call, platform layer)
+  Pointer types also come from pointer_types_extra.tsv (pointer_typing.py: trace votes, interior-base shapes, placeholder names).
+  Regenerate everything: tools/native/unblock.sh
   python3 tools/native/schedule.py
 """
 import collections, csv, glob, gzip, os, re, sys
@@ -107,7 +114,7 @@ def scc(nodes, succ):
     return comps
 
 
-def main():
+def analyze():
     import gen_native as G
     U = units()
     byname = {u['name']: a for a, u in U.items()}
@@ -141,6 +148,8 @@ def main():
     for st in M.structs:
         typed_structs.add(getattr(st, 'rec_type', None) or st.name)
         typed_structs.add(st.name)
+        if st.name.endswith('_t'):
+            typed_structs.add(st.name[:-2])       # the record type `rec14` has the native struct `rec14_t`
     ptr_words = {}
     for r in M.live_roots:
         if r.struct is None and r.ctype == 'ptr':
@@ -153,8 +162,20 @@ def main():
                         ptr_words[r.base + e * (r.stride if r.array else 0) + m.off] = m.target
     # ---- pointer variable types
     ptype = {}
+    prow = {}
     for r in read_tsv(os.path.join(ROOT, 'tools', 'refactor', 'data', 'pointer_types.tsv')):
         ptype[(r['function'], r['variable'])] = r['record_type']
+        prow[(r['function'], r['variable'])] = r
+    # pointer types of tools/native/pointer_types_extra.tsv (pointer_typing.py): trace + static flow evidence the
+    # refactor table does not carry; function, variable, record_type, source, evidence
+    extra_path = os.path.join(HERE, 'pointer_types_extra.tsv')
+    if os.path.exists(extra_path):
+        for r in read_tsv(extra_path):
+            if not ptype.get((r['function'], r['variable'])) or ptype[(r['function'], r['variable'])].endswith('+*'):
+                ptype[(r['function'], r['variable'])] = r['record_type']
+            if r['kind'] != 'native':
+                typed_structs.add(r['record_type'])        # a placeholder or shape struct of game/native/ptr_placeholders.h
+    ptr_gaps = collections.defaultdict(dict)       # unit -> (function, variable) -> (type in the table, cause)
     # ---- audit rows
     audit = collections.defaultdict(list)
     for r in read_tsv(os.path.join(HERE, 'address_audit.tsv')):
@@ -185,7 +206,7 @@ def main():
     rom_only = collections.defaultdict(set)
     ind_edges = collections.defaultdict(set)
     for a, u in U.items():
-        for k in uf[a]:
+        for k in sorted(uf[a]):
             for t in cedges[k]['rom']:
                 if t == '?':
                     continue
@@ -212,11 +233,21 @@ def main():
                 rom_only[f].add(t)
     # ---- status
     status = {}
+    # design decisions (design_decisions.tsv): what each DMA_CACHE_SEG / SYNC_LOCK / ALLOC_ORDER unit becomes
+    decisions = {}
+    dpath = os.path.join(HERE, 'design_decisions.tsv')
+    if os.path.exists(dpath):
+        for r in read_tsv(dpath):
+            decisions[(r['function'], r['subcategory'])] = r
+    platform_units = {fn for (fn, sub), r in decisions.items() if r['decision'] == 'platform'}
     for a, u in U.items():
         if u['native']:
             status[a] = 'native'
             continue
-        rows = [r for k in uf[a] for r in rows_of.get(k, [])]
+        if u['name'] in platform_units:
+            status[a] = 'platform'
+            continue
+        rows = [r for k in sorted(uf[a]) for r in rows_of.get(k, [])]
         mem = [r for r in rows if r['kind'] in ('ld', 'st', 'ref') or (r['kind'] == 'arg' and r['cls'] in ('abs', 'indexed', 'ptr', 'ptrglob'))]
         status[a] = 'memfree' if not mem else 'todo'
     todo = [a for a in U if status[a] == 'todo']
@@ -260,13 +291,56 @@ def main():
             if not r['native_replacement'].strip():
                 out.append('audit %s row %s has no native replacement' % (r['class'], r['id']))
             elif r['class'] in DESIGN_CLASSES:
-                out.append('audit %s (%s)' % (r['class'], r['subcategory'] or r['slice_category']))
+                d = decisions.get((name, r['subcategory'] or r['slice_category']))
+                if d and d['decision'] in ('drop', 'direct-call', 'platform'):
+                    continue            # decided: the audit's native replacement is mechanical (drop the op / call directly)
+                out.append('audit %s (%s)%s' % (r['class'], r['subcategory'] or r['slice_category'], (': ' + d['decision'] + ', ' + d['rule'][:80]) if d else ''))
         return out
+    # ---- opaque rules (tools/native/opaque_rules.py): classes of non-linear address expressions that are mechanical rewrites
+    opq, opq_glob = {}, {}
+    if os.path.exists(os.path.join(HERE, 'opaque_classes.tsv')):
+        for r_ in read_tsv(os.path.join(HERE, 'opaque_classes.tsv')):
+            opq[r_['key']] = r_
+        if os.path.exists(os.path.join(HERE, 'opaque_globals.tsv')):
+            for r_ in read_tsv(os.path.join(HERE, 'opaque_globals.tsv')):
+                opq_glob[r_['expr']] = int(r_['addr'], 16)
+
+    def glob_typed(wa):
+        rt = ptype.get(('*', '*[0x%08X]' % wa))
+        return bool(rt) and rt.split('+')[0] in typed_structs
+
+    def opq_key(r):
+        return '%s:%s:%s:%s:%s' % (r['file'], r['line'], r['kind'], r['acc'], r['terms'])
+    roots_by_name = {}
+    for r_ in M.live_roots:
+        roots_by_name.setdefault(r_.name, r_)
+
+    def rec_ptr_typed(root, fld):
+        r_ = roots_by_name.get(root)
+        if r_ is None or r_.struct is None:
+            return False
+        return any(m.name == fld and m.ctype == 'ptr' and m.target for m in r_.struct.members)
+
+    def chk_var(a, u, r, t, why):
+        """a pointer variable that is dereferenced needs a record type with a native struct"""
+        # pointer_types.tsv names the function as the C function (pp_<name> for a generated port)
+        rt = None
+        for fk in (r['func'], r['func'][3:] if r['func'].startswith('pp_') else 'pp_' + r['func'], u['name'], 'pp_' + u['name']):
+            rt = ptype.get((fk, t))
+            if rt:
+                break
+        base = (rt or '').split('+')[0]
+        if not rt or rt.endswith('+*') or (base not in typed_structs and not rt.startswith('stack')):
+            why.setdefault('pointer', 'pointer variable %s has no record type (%s)' % (t, rt or 'unknown'))
+            fname = r['func']
+            pr = prow.get((fname, t)) or prow.get((u['name'], t)) or prow.get(('pp_' + u['name'], t)) or {}
+            cause = 'interior' if rt and rt.endswith('+*') else 'nostruct' if rt else ('mixed' if pr.get('source') == 'mixed' else 'unknown')
+            ptr_gaps[a][(fname, t)] = (rt or '', cause)
     local = {}
     for a in todo:
         u = U[a]
         why = collections.OrderedDict()
-        rows = [r for k in uf[a] for r in rows_of.get(k, [])]
+        rows = [r for k in sorted(uf[a]) for r in rows_of.get(k, [])]
         for r in rows:
             k = r['kind']
             if k in ('ld', 'st'):
@@ -280,21 +354,54 @@ def main():
                     if ad + w <= 0x800000 and not all(kind[ad:ad + w]):
                         why.setdefault('access', 'literal address 0x%08X (%s %s) has no member' % (ad | 0x80000000, k, r['acc']))
                 elif c == 'opaque':
-                    why.setdefault('opaque', 'non-linear address expression at %s:%s' % (r['file'], r['line']))
+                    oc = opq.get(opq_key(r))
+                    if oc and oc['class'] == 'mech':
+                        # a mechanical class of opaque_rules.py: the row is the pointer check of its base
+                        bk, _, bv = oc['base'].partition(':')
+                        if bk == 'var':
+                            chk_var(a, u, r, bv, why)
+                        elif bk == 'glob':
+                            wa = opq_glob.get(bv)
+                            if wa is None or ((wa not in ptr_words or ptr_words[wa] is None) and not glob_typed(wa)):
+                                why.setdefault('pointer', 'pointer loaded from %s has no typed target' % (('0x%08X' % wa) if wa else bv))
+                                ptr_gaps[a][('*', '*[%s]' % (('0x%08X' % wa) if wa else bv))] = ('', 'global')
+                        elif bk == 'rec':
+                            root, _, fld = bv.partition(':')
+                            if not rec_ptr_typed(root, fld):
+                                why.setdefault('pointer', 'pointer field %s.%s has no typed target' % (root, fld))
+                                ptr_gaps[a][('*', '%s.%s' % (root, fld))] = ('', 'global')
+                        elif bk == 'field':
+                            vname, _, off = bv.partition(':')
+                            chk_var(a, u, r, vname, why)
+                        elif bk == 'abs':
+                            ad = int(bv, 16) & 0x1FFFFFFF
+                            if ad < 0x800000 and not kind[ad]:
+                                why.setdefault('access', 'literal address %s has no member' % bv)
+                    else:
+                        why.setdefault('opaque', 'non-linear address expression at %s:%s' % (r['file'], r['line']))
                 elif c == 'ptr':
                     for t in re.findall(r'%(\w+)', r['terms']):
-                        rt = ptype.get((u['name'], t)) or ptype.get((r['func'][3:] if r['func'].startswith('pp_') else r['func'], t))
-                        base = (rt or '').split('+')[0]
-                        if not rt or rt.endswith('+*') or (base not in typed_structs and not rt.startswith('stack')):
-                            why.setdefault('pointer', 'pointer variable %s has no record type (%s)' % (t, rt or 'unknown'))
+                        chk_var(a, u, r, t, why)
                 elif c == 'ptrglob':
                     m = re.search(r'\*\[(0x[0-9A-Fa-f]+)\]', r['terms'] or '')
                     if m:
                         wa = int(m.group(1), 16)
-                        if wa not in ptr_words or ptr_words[wa] is None:
+                        if (wa not in ptr_words or ptr_words[wa] is None) and not glob_typed(wa):
                             why.setdefault('pointer', 'pointer loaded from 0x%08X has no typed target' % wa)
+                            ptr_gaps[a][('*', '*[0x%08X]' % wa)] = ('', 'global')
         # escapes: literal addresses passed to callees
         for r in rows:
+            if r['kind'] == 'ref' and not r['hint'] and r['cls'] in ('abs', 'indexed'):
+                # LD(x) / ST(x, v) state-macro accesses: the accessor is a _Generic selection the scan cannot name, so it
+                # reports the access as an address argument of an unnamed call. It is an access, not an escape: the address
+                # needs a member (the `access` check), nothing else.
+                try:
+                    ad = int(r['addr'], 16) & 0x1FFFFFFF
+                except ValueError:
+                    continue
+                if ad < 0x800000 and not kind[ad]:
+                    why.setdefault('access', 'literal address 0x%08X (state macro) has no member' % (ad | 0x80000000))
+                continue
             if r['kind'] in ('ref', 'arg') and r['cls'] in ('abs', 'indexed', 'ptr', 'ptrglob'):
                 callee = r['hint'] if r['kind'] == 'ref' else r['hint']
                 callee = callee or r['written']
@@ -302,32 +409,66 @@ def main():
         for s in audit_reasons(u['name']):
             why.setdefault('design' if not s.startswith('audit ' + '$') and 'no native replacement' not in s else 'audit', ('design: ' + s) if 'no native replacement' not in s else s)
         reasons[a] = why
-    # escape check needs the callees' final verdict: iterate to a fixed point on the units
-    def verdict(a):
-        return not reasons[a]
+    # ---- escape check. A literal address (or pointer variable) passed to a callee is an escape unless the callee takes a native
+    # pointer. Coexistence rule (plans/native-conversion.md): the native branch holds end-state code and every callee changes
+    # signature in the same branch, so a callee that is native, memory-free, or convertible in the same or an earlier wave is fine;
+    # the callee's own verdict is what counts (fixed point below). Host / runtime / ROM-only callees are looked up in
+    # tools/native/callee_interfaces.tsv (callee_interfaces.py): a disposition that gives them a native-pointer interface
+    # (native, platform, scalar) clears the escape; keep / convert / helper keep it.
+    iface = {}
+    ipath = os.path.join(HERE, 'callee_interfaces.tsv')
+    if os.path.exists(ipath):
+        for r in read_tsv(ipath):
+            iface[r['callee']] = r
+    NONBLOCK = {'native', 'platform', 'scalar'}
+    fnames = {a: {f for (_fl, f) in uf[a]} for a in todo}
+
+    def callee_class(a, callee):
+        """-> (class, key, unit address or None); class: internal | host | rom | unit"""
+        nm = callee[2:] if callee.startswith('c:') else callee
+        if nm and (nm in fnames[a] or ('pp_' + nm) in fnames[a] or (nm.startswith('pp_') and nm[3:] in fnames[a])):
+            return 'internal', nm, None
+        v = c_unit.get(nm) or c_unit.get('pp_' + nm) or byname.get(nm)
+        if v is None:
+            m = re.match(r'rom:(0x[0-9A-Fa-f]+)', callee)
+            v = int(m.group(1), 16) if m else None
+        if v is None:
+            # a host / runtime function (memcpy, pp_*, gc_*, os*) keeps taking addresses unless callee_interfaces.tsv says otherwise;
+            # any other name is a helper function of another file (not a registry unit): not checked here (it converts with its file)
+            if re.match(r'^(pp_|gc_|mem|str|os[A-Z]|__)', nm) or not nm:
+                return 'host', nm or '<unresolved>', None
+            return 'helper', nm, None
+        if v not in U:
+            return 'rom', '0x%08X' % v, v
+        return 'unit', U[v]['name'], v
+
+    def dispatch_ok(a):
+        tg = ind_edges.get(a, set())
+        return bool(tg) and all(status.get(t) in ('native', 'memfree', 'platform') or (t in conv and conv[t]) for t in tg)
+
     changed = True
     rounds = 0
-    while changed and rounds < 20:
+    while changed and rounds < 30:
         changed = False
         rounds += 1
         for a in todo:
             if 'escape' in reasons[a]:
                 reasons[a].pop('escape')
             for kind_, callee, addr in local.get(a, []):
-                nm = callee[2:] if callee.startswith('c:') else callee
-                v = c_unit.get(nm) or c_unit.get('pp_' + nm) or byname.get(nm)
-                if v is None:
-                    m = re.match(r'rom:(0x[0-9A-Fa-f]+)', callee)
-                    v = int(m.group(1), 16) if m else None
-                if v is None:
-                    # a host / runtime function (memcpy, pp_*, gc_*): the address cannot be replaced by a pointer there
-                    if re.match(r'^(pp_|gc_|mem|str|os[A-Z]|__)', nm) or not nm:
-                        reasons[a].setdefault('escape', ('address 0x%s passed to %s (host / runtime function: it keeps taking addresses)' % (addr.replace('0x', ''), nm)) if nm else ('address 0x%s is an argument of a call the scan could not resolve to a callee' % addr.replace('0x', '')))
+                cls, key, v = callee_class(a, callee)
+                if cls in ('internal', 'helper'):
                     continue
-                if v not in U:
-                    reasons[a].setdefault('escape', 'address %s passed to ROM-only function 0x%08X (no C source)' % (addr, v))
+                if cls in ('host', 'rom'):
+                    row = iface.get(key)
+                    disp = row['disposition'] if row else 'keep'
+                    if disp in NONBLOCK:
+                        continue
+                    if disp == 'dispatch' and dispatch_ok(a):
+                        continue
+                    what = ('ROM-only function %s' % key) if cls == 'rom' else key
+                    reasons[a].setdefault('escape', 'address %s passed to %s (%s)' % (addr, what, ('disposition %s' % disp) if row else 'no native interface'))
                     continue
-                if status[v] in ('native', 'memfree'):
+                if status[v] in ('native', 'memfree', 'platform'):
                     continue
                 if reasons.get(v) or W[v] > W[a]:
                     reasons[a].setdefault('escape', 'address %s passed to %s, which is %s' % (addr, U[v]['name'], 'not convertible' if reasons.get(v) else 'in a later wave'))
@@ -335,6 +476,13 @@ def main():
             if ok != conv.get(a):
                 conv[a] = ok
                 changed = True
+    # ---- every escape site (all of them, not the first per unit), for the callee interface table
+    esc_sites = collections.defaultdict(lambda: collections.defaultdict(set))   # callee key -> class -> units
+    for a in todo:
+        for kind_, callee, addr in local.get(a, []):
+            cls, key, v = callee_class(a, callee)
+            if cls != 'internal' and not (cls == 'unit' and status[v] != 'todo'):
+                esc_sites[key][cls].add(a)
     # ---- output
     outp = os.path.join(HERE, 'schedule.tsv')
     sizes = {i: len(members[i]) for i in members}
@@ -347,11 +495,11 @@ def main():
                 f.write('\t'.join([u['name'], u['file'], '0x%08X' % a, 'todo', str(W[a]), 'S%d' % comp_of[a], str(sizes[comp_of[a]]),
                                    'yes' if not rs else 'no', '; '.join('%s: %s' % (k, v) for k, v in rs.items())]) + '\n')
             else:
-                f.write('\t'.join([u['name'], u['file'], '0x%08X' % a, status[a], '', '', '', 'done' if status[a] == 'native' else 'n/a', '']) + '\n')
+                f.write('\t'.join([u['name'], u['file'], '0x%08X' % a, status[a], '', '', '', 'done' if status[a] == 'native' else 'platform' if status[a] == 'platform' else 'n/a', '']) + '\n')
     # ---- report
     L = ['# Conversion schedule (generated by tools/native/schedule.py)', '']
     cnt = collections.Counter(status.values())
-    L.append('- registry units: %d; native (converted by a lane): %d; memory-free (nothing to convert): %d; to convert: %d' % (len(U), cnt['native'], cnt['memfree'], cnt['todo']))
+    L.append('- registry units: %d; native (converted by a lane): %d; memory-free (nothing to convert): %d; platform layer (design_decisions.tsv, leave the schedule): %d; to convert: %d' % (len(U), cnt['native'], cnt['memfree'], cnt['platform'], cnt['todo']))
     L.append('- call graph over the units to convert: %d nodes, %d static edges, %d edges seen only in the 22 sessions (function pointers and computed addresses), %d SCCs'
              % (len(todo), sum(len(v) for v in g.values()), ndyn_new, ncomp))
     selfrec = sum(1 for a in todo if a in succ[a])
@@ -402,7 +550,12 @@ def main():
     L.append('')
     L.append('SCC sizes: ' + ', '.join('%d x%d' % (k, v) for k, v in sorted(collections.Counter(len(m) for m in members.values()).items())))
     open(os.path.join(HERE, 'schedule.md'), 'w').write('\n'.join(L) + '\n')
-    print('\n'.join(L))
+    return dict(U=U, status=status, todo=todo, W=W, reasons=reasons, local=local, esc_sites=esc_sites, rows_of=rows_of, uf=uf, ptype=ptype,
+                typed_structs=typed_structs, ptr_gaps=ptr_gaps, prow=prow, ptr_words=ptr_words, kind=kind, byname=byname, c_unit=c_unit, report=L, succ=succ, M=M)
+
+
+def main():
+    print('\n'.join(analyze()['report']))
 
 
 if __name__ == '__main__':

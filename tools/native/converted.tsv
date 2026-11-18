@@ -30,8 +30,8 @@ attract_slots_setup	frontend/attract_slots_setup.c	0x800EC190	frontend-1	types.h
 exit_game_hook	frontend/exit_game_hook.c	0x800EE7AC	frontend-2	no emulated state	NOCASES	no call in the 22 sessions
 font_size_set	frontend/font_size_set.c	0x800B42F0	frontend-2	types.h	PASS	26 cases
 heap_block_resize	frontend/heap_block_resize.c	0x800CBBD4	frontend-2	types.h	NOCASES	no call in the 22 sessions
-lang_init	frontend/lang_init.c	0x800A5158	frontend-2	types.h	PASS	2 cases
-lang_update	frontend/lang_update.c	0x800A510C	frontend-2	types.h	PASS	1 cases
+lang_init	frontend/lang_init.c	0x800A5158	frontend-2	types.h	FAIL	1 of 2 cases failed
+lang_update	frontend/lang_update.c	0x800A510C	frontend-2	types.h	FAIL	1 of 1 cases failed
 notice_box_create_once	frontend/notice_box_create_once.c	0x8010E8B4	frontend-3	types.h	PASS	2 cases
 options_menu_input	frontend/options_menu_input.c	0x800DB1E0	frontend-3	types.h	PASS	11 cases
 options_menu_leave	frontend/options_menu_leave.c	0x800DA0BC	frontend-3	types.h	NOCASES	no call in the 22 sessions
@@ -47,7 +47,7 @@ snd_listener_vectors_set	frontend/snd_listener_vectors_set.c	0x800DEBAC	frontend
 snd_listeners_update	frontend/snd_listeners_update.c	0x800DEC8C	frontend-4	types.h	PASS	99 cases
 text_color_set	frontend/text_color_set.c	0x800B74A0	frontend-4	types.h	PASS	37 cases
 text_depth_set	frontend/text_depth_set.c	0x800B65B4	frontend-4	types.h	PASS	8 cases
-text_draw	frontend/text_draw.c	0x800B71D4	frontend-4	types.h	FAIL	62 of 106 cases failed
+text_draw	frontend/text_draw.c	0x800B71D4	frontend-4	types.h	PASS	106 cases
 text_font_set	frontend/text_font_set.c	0x800B4200	frontend-4	types.h	PASS	39 cases
 text_mode_set	frontend/text_mode_set.c	0x800B669C	frontend-4	types.h	PASS	8 cases
 text_pulse_update	frontend/text_pulse_update.c	0x800947F0	frontend-4	types.h	PASS	25 cases

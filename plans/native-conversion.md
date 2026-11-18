@@ -335,8 +335,8 @@ Consequences, all measured on `native/model2` (`game/run_all.sh`, 21 suites, wit
   library). Deferred stages inside suites that otherwise run: `boot` (playable smoke), `race` (hand-port oracle, first-frame keys),
   `render` (live-frame oracle build, `mutate_live`). Every other stage keeps running and keeps passing.
   `GC_NATIVE_FORCE_RUN=1` runs the deferred ones anyway.
-- The deferral ends at the switch: when the last function is converted `native_mixed` is still true (the files include `native/types.h`),
-  so the helper is deleted with the mirror, and the oracle suites are rebuilt against the native state then.
+- The deferral ends at the switch: `native_branch.sh` is deleted with the mirror and the oracle suites are rebuilt against the native
+  state then.
 - What guards correctness meanwhile: per function diffcheck + mutation against `main`; the serializer and G-ram on the tree without
   converted functions (`tools/refactor/gram.py --native-head`, `tools/native/core_tests.sh`); `run_all.sh` on the stages that do
   not link converted functions. The final integration runs G-ram with the native state end to end.
@@ -384,14 +384,14 @@ observed target of the caller is convertible, `keep` and `convert` do not):
   the interpreter: no ROM code exists in the end state, so a caller needing it is not convertible) and `pp_Hidden`.
 - Also found while classifying: 1,323 scan rows with an empty callee were not calls: `LD(x)` / `ST(x, v)` are `_Generic` selections the
   scan cannot name, so it reported the state access as an address passed to an unnamed call. They are accesses (checked by the
-  `access` rule now) and were 183 of the "escape" first reasons. And a pp_ function defined in the caller's own file is the
+  `access` rule now) and were 182 of the "escape" first reasons. And a pp_ function defined in the caller's own file is the
   unit's own helper, not a host function.
 
 ### Pointer types
 
 `tools/refactor/data/pointer_types.tsv` names the function as the C function (`pp_<name>` for a generated port) and gives a trace-found
-record as `rec14`; the schedule looked up `<name>` and `rec14`, and the struct is `rec14_t`: 150 of the 449 pointer blocks were
-lookup errors, not missing types (fixed). `pointer_typing.py` then types what is left, from the weighted votes of the sessions
+record as `rec14`; the schedule looked up `<name>` and `rec14`, and the struct is `rec14_t`: 171 of the 449 pointer-blocked units were
+lookup errors, not missing types (fixed: 449 to 278 with every other rule held). `pointer_typing.py` then types what is left, from the weighted votes of the sessions
 (which modelled container the observed values land in), from the access shape of an interior-base pointer (`T+*`: 28 types: a
 `Vec3` or a matrix inside a `Car`, a `View`, a `ghost`: typed by the offsets and widths accessed through that very variable, as
 `Vec3`, `Mat4` or `ptrshape_N`) and from the table's record type where the model has no struct (placeholder names). Placeholder and shape
@@ -417,6 +417,36 @@ units call their overlay function directly (overlays do not exist natively; the 
 (`audio_task_submit`, `hw_task_submit`) stay in the platform layer (the RSP audio task becomes a struct posted to the host mixer; slice B
 R19) and leave the schedule; 6 `cart-address` / `region-mask` units have a decided native equivalent (sample id + bank offset, a
 `SampleSource` kind) that needs a type the model does not have: they stay blocked on `design`.
+
+### Result of the unblock work (re-run schedule, `tools/native/schedule.md`)
+
+| wave | functions | convertible |
+|---:|---:|---:|
+| 0 | 505 | 277 |
+| 1 | 164 | 69 |
+| 2 | 154 | 53 |
+| 3 | 90 | 17 |
+| 4 | 45 | 9 |
+| 5 | 25 | 2 |
+| 6 to 8 | 23 | 0 |
+| 9 | 3 | 1 |
+| total | 1,009 | 428 |
+
+(`native/model2`: 1,011 and 115; 2 units left the schedule for the platform layer.) 581 are blocked: escape 431 units (280 only that:
+a callee that is itself blocked, 83 + 21 through `pp_call_i` / `pp_call_v` whose observed targets are not all convertible, 13 through a
+`convert` ROM-only callee), pointer 263 (129 only that), opaque 51 (9 only that), design 6, access 5. 428 of 1,009 is **not most of the
+functions**. What the 428 rest on, so it is not read as more than it is: the interior-base shape types (143 variables) have an
+unchecked match with native storage; 25 global pointer words are typed from the trace but their `types.h` member is still `u32`;
+dispatch targets are the ones the 22 sessions saw; the platform prototypes in `nat_platform.h` are declared, not all implemented.
+
+Pointer typing, 493 variables / global words without a type before: 217 typed (29 native struct, 45 placeholder struct name,
+143 interior shape), 276 untyped: 139 in functions no session reaches and no typed caller, 54 whose observed values are not in a modelled
+block, 39 global pointer words with no trace evidence, 20 interior variables that are only passed on, 16 with mixed evidence, 8 others
+(`pointer_untyped.tsv`). Opaque: 1,653 of 1,794 rows mechanical, 141 rows in 51 units are hand rewrites (`opaque_hand.tsv`).
+Diffcheck of the 174 converted functions on this tree, freshly recorded cases (`converted.tsv`): 121 PASS, 51 never called, 2 FAIL
+(`lang_init`, `lang_update`: after the callee `lang_text_parse` replay the exit words of the language-text buffer differ from the
+recording in bytes that no member covers; `native/model2` listed both as PASS: not diagnosed here). `text_draw` passes 106 of 106 (was
+44): `nat_map_n64` did not map a pointer to a frame cell back to its stack address, and the string it draws lives in the caller's frame.
 
 ## Model 2 and the conversion schedule (branch `native/model2`)
 
@@ -455,7 +485,7 @@ the state is native end to end, converted files are verified by diffcheck only.
 record type with a native struct, no access is opaque, no address escapes to a callee that stays address-taking, and no audit row is of a
 class that needs a design decision.
 
-**Needs a decision (not mechanical)**
+**Needs a decision (not mechanical)** (items 1 to 5 are decided or classified in "Coexistence" and "Unblock tables" above)
 1. How converted and unconverted functions coexist before the end: today only the harness thunk syncs state. A bridge at every
    `pp_call` boundary (import/export of the touched members), or convert whole call subtrees in one wave and keep the rest on the mirror.
 2. Functions that keep taking addresses: host/runtime callees (`pp_copy`, `pp_list_head_clear`, `pp_call_i`, `pp_read_buf`, `pp_interp`,
