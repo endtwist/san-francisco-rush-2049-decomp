@@ -1,0 +1,52 @@
+{
+ "car_sound_reset": {
+  "cases": 6,
+  "code_lines": 9,
+  "equivalent": 0,
+  "executed_lines": 9,
+  "killed": 0,
+  "log": [],
+  "mutants": 0,
+  "sites_executed": 0,
+  "sites_total": 0,
+  "src": "game/audio/car_sound_reset.c",
+  "src_sha": "ff7b1c1dbd8a334d3fa340f8c7152065293648ba3c0cb799e43e2ba06e544218",
+  "via": "native-diffcheck"
+ },
+ "heap_block_use_count_adjust": {
+  "cases": 12,
+  "code_lines": 17,
+  "equivalent": 0,
+  "executed_lines": 17,
+  "killed": 1,
+  "log": [
+   "' < ' -> ' <= ' line 39: SURVIVED",
+   "' != ' -> ' == ' line 31: killed",
+   "' > ' -> ' >= ' line 36: SURVIVED"
+  ],
+  "mutants": 3,
+  "sites_executed": 3,
+  "sites_total": 3,
+  "src": "game/audio/heap_block_use_count_adjust.c",
+  "src_sha": "29807d9fff2a38800c3bb47572453cb322b18eea9d1b363f5f8020bf22f0f074",
+  "via": "native-diffcheck"
+ },
+ "heap_free_bytes": {
+  "cases": 20,
+  "code_lines": 11,
+  "equivalent": 0,
+  "executed_lines": 11,
+  "killed": 3,
+  "log": [
+   "' != ' -> ' == ' line 25: killed",
+   "' != ' -> ' == ' line 21: killed",
+   "' == ' -> ' != ' line 26: killed"
+  ],
+  "mutants": 3,
+  "sites_executed": 3,
+  "sites_total": 3,
+  "src": "game/audio/heap_free_bytes.c",
+  "src_sha": "645d2101c14d640bad3a2b2a8a36cfff21548b67fb96a16d8a52812a929d9b42",
+  "via": "native-diffcheck"
+ }
+}

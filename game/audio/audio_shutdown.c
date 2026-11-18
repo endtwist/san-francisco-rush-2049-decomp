@@ -8,26 +8,19 @@
  * ROM: 0x800A4C54 (84 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
 void pp_audio_shutdown(void);
 
 void pp_audio_shutdown(void)
 {
-    {
-        voices_shutdown();
-        pp_call_v(0x80096238u, "i", "music_stop", 1, pp_ai((u32)LD(g_music.current_song)));
-        sndSilence();
-        if (sndIsIdle() == 0)
-            {
-                do
-                    {
-                        pp_spin();   /* ROM: jal sndIsIdle / beq back until the audio thread idles every voice */
-                    }
-                while (sndIsIdle() == 0);
-            }
-    }
+    voices_shutdown();
+    pp_call_v(0x80096238u, "i", "music_stop", 1, pp_ai((u32)music_80151A6C.current_song));
+    sndSilence();
+    while (sndIsIdle() == 0)
+        pp_spin();   /* ROM: jal sndIsIdle / beq back until the audio thread idles every voice */
 }
 
 PPRet pp_thunk_audio_shutdown(const PPArg *a)
