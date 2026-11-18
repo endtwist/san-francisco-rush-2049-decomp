@@ -6,33 +6,43 @@
  * and sets it with set_text_rgba.
  *
  * ROM: 0x800B74A0 (1028 bytes)
+ * Native: the pulsing flag, the amount, the two shadow words and the colour table are the globals unk_80118E1C, unk_8017A630, text_80118E28 and arr_80118E34[22] of
+ * native/types.h. A colour word is big-endian: red is the top byte. The callback address passed to frame_callback_add stays a ROM address until that function takes a function pointer.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
 #include "rom_calls.h"
 
 void pp_text_color_set(s32 mode);
 
+#include <assert.h>
+
+/* byte `i` (0 = red) of a big-endian colour word */
+static u8 color_byte(u32 word, int i)
+{
+    return (u8)(word >> (24 - 8 * i));
+}
+
 void pp_text_color_set(s32 mode)
 {
-    {
-        if (mode == 22)
-            {
-                if (!pp_ld_s8(0x80118E1Cu))
-                    {
-                        if (!pp_ld_s8(0x80118E1Cu))
-                            {
-                                pp_st_s8(0x80118E1Cu, 1);
-                                text_pulse_update();
-                                frame_callback_add(0x800947F0u);
-                            }
-                    }
-                set_text_rgba(pp_f2i_u8((f32)(s32)pp_ld_u8(0x80118E2Cu + 0 /*Color4.r*/) * (1.0f - pp_ld_f32(0x8017A630u)) + (f32)(s32)pp_ld_u8(0x80118E28u + 0 /*Color4.r*/) * pp_ld_f32(0x8017A630u)), pp_f2i_u8((f32)(s32)pp_ld_u8(0x80118E2Cu + 1 /*Color4.g*/) * (1.0f - pp_ld_f32(0x8017A630u)) + (f32)(s32)pp_ld_u8(0x80118E28u + 1 /*Color4.g*/) * pp_ld_f32(0x8017A630u)), pp_f2i_u8((f32)(s32)pp_ld_u8(0x80118E2Cu + 2 /*Color4.b*/) * (1.0f - pp_ld_f32(0x8017A630u)) + (f32)(s32)pp_ld_u8(0x80118E28u + 2 /*Color4.b*/) * pp_ld_f32(0x8017A630u)), pp_f2i_u8((f32)(s32)pp_ld_u8(0x80118E2Cu + 3 /*Color4.a*/) * (1.0f - pp_ld_f32(0x8017A630u)) + (f32)(s32)pp_ld_u8(0x80118E28u + 3 /*Color4.a*/) * pp_ld_f32(0x8017A630u)));
-            }
-        else
-            {
-                set_text_rgba(pp_ld_u8(0x80118E34u + (u32)mode * 8u + 0 /*Color8.color*/ + 0 /*Color4.r*/), pp_ld_u8(0x80118E34u + (u32)mode * 8u + 0 /*Color8.color*/ + 1 /*Color4.g*/), LD(arr_80118E34, mode, color[2]), LD(arr_80118E34, mode, color[3]));
-            }
+    if (mode == 22) {
+        f32 amount;
+        u32 from, to;
+        if (!unk_80118E1C) {
+            unk_80118E1C = 1;
+            text_pulse_update();
+            frame_callback_add(0x800947F0u);
+        }
+        from = text_80118E28.shadow_color_b;
+        to = text_80118E28.shadow_color_a;
+        amount = unk_8017A630;
+        set_text_rgba(pp_f2i_u8((f32)(s32)color_byte(from, 0) * (1.0f - amount) + (f32)(s32)color_byte(to, 0) * amount),
+                      pp_f2i_u8((f32)(s32)color_byte(from, 1) * (1.0f - amount) + (f32)(s32)color_byte(to, 1) * amount),
+                      pp_f2i_u8((f32)(s32)color_byte(from, 2) * (1.0f - amount) + (f32)(s32)color_byte(to, 2) * amount),
+                      pp_f2i_u8((f32)(s32)color_byte(from, 3) * (1.0f - amount) + (f32)(s32)color_byte(to, 3) * amount));
+    } else {
+        assert(mode >= 0 && mode < 22);
+        set_text_rgba(arr_80118E34[mode].color_0[0], arr_80118E34[mode].color_0[1], arr_80118E34[mode].color_0[2], arr_80118E34[mode].color_0[3]);
     }
 }
 

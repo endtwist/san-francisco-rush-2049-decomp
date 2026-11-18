@@ -4,25 +4,22 @@
  * Stores the value in 0x80114744. A positive value sets bit 0x10 of 0x80149B88 and passes the value to ui_prim_depth_set; otherwise the bit is cleared.
  *
  * ROM: 0x800B65B4 (232 bytes)
+ * Native: the depth is unk_80114744.unk_0, bit 0x10 of the text flag word is text.flags (native/types.h). The call to ui_prim_depth_set stays a registry call.
  */
 #include "pp_rt.h"
+#include "native/types.h"
 #include "rom_calls.h"
 
 void pp_text_depth_set(f32 value);
 
 void pp_text_depth_set(f32 value)
 {
-    {
-        pp_st_f32(0x80114744u, value);
-        if (value > 0.0f)
-            {
-                pp_st_u32(0x80149B88u, pp_ld_u32(0x80149B88u) | 16);
-                ui_prim_depth_set((u16)pp_f2i_u32(value));
-            }
-        else
-            {
-                pp_st_u32(0x80149B88u, pp_ld_u32(0x80149B88u) & (u32)~16);
-            }
+    unk_80114744.unk_0 = value;
+    if (value > 0.0f) {
+        text.flags |= 16;
+        ui_prim_depth_set((u16)pp_f2i_u32(value));
+    } else {
+        text.flags &= ~16u;
     }
 }
 

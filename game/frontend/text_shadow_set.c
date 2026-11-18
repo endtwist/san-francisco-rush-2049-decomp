@@ -4,20 +4,17 @@
  * Copies the two 4-byte colours passed in to 0x80118E28 and 0x80118E2C.
  *
  * ROM: 0x800BEA3C (28 bytes)
+ * Native: the two colours arrive as words and are the globals text_80118E28.shadow_color_a / shadow_color_b (the frame copy of the original is gone).
  */
 #include "pp_rt.h"
+#include "native/types.h"
 
-void pp_text_shadow_set(u32 _a_first_w0, u32 _a_second_w0);
+void pp_text_shadow_set(u32 first, u32 second);
 
-void pp_text_shadow_set(u32 _a_first_w0, u32 _a_second_w0)
+void pp_text_shadow_set(u32 first, u32 second)
 {
-    PP_FRAME(_fp, 8);
-    pp_st_u32(_fp + 0, _a_first_w0);
-    pp_st_u32(_fp + 4, _a_second_w0);
-    {
-        pp_copy(0x80118E28u, _fp + 0, 4u);
-        pp_copy(0x80118E2Cu, _fp + 4, 4u);
-    }
+    text_80118E28.shadow_color_a = first;
+    text_80118E28.shadow_color_b = second;
 }
 
 PPRet pp_thunk_text_shadow_set(const PPArg *a)
