@@ -1,0 +1,141 @@
+key	struct_path	name	type	confidence	evidence
+0x80152818+0x390	game_car[i]	pl_status_time	f32	high	battle: armour pickup sets it to 30.0 s (b_8010D3C0_pickup); b_8038F938_status_fx counts it down by the frame time and ends the armour at <= 0; battle-mode.md armour 30 s
+0x80152818+0x394	game_car[i]	pl_shield_phase_time	f32	medium	shield pickup initialises it; status_fx comment: status word +0x38C is followed by timer +4, phase timer +8, scale +0xC, spin +0x10 (grow/hold/shrink phase machine of the bubble)
+0x80152818+0x398	game_car[i]	pl_shield_scale	f32	medium	shield pickup sets it from 0x8012498C; status_fx grows/holds/shrinks it per phase, capped by the per-model table 0x80394358 (bubble scale at status word +0xC)
+0x80152818+0x39C	game_car[i]	pl_shield_spin	f32	medium	shield pickup zeroes it; status_fx spins the bubble (-0.005 per frame) on this field (status word +0x10)
+0x80152818+0x3A1	game_car[i]	pl_armour_alpha	u8	high	armour pickup sets 0xFF; status_fx fades it by 8 per frame with the flash state +0x3A2; read as the alpha of the car colour (car_draw_cb/rf_car_quad, owner_colour, player_hud) with a floor of 0x30; battle-mode.md armour flash alpha
+0x80152818+0x3A8	game_car[i]	pl_armour_fade_time	f32	high	armour pickup sets 0.666667 s; status_fx counts it down by the frame time (0x8002EB94) while the flash state fades in/out
+0x80152818+0x3AC	game_car[i]	pl_refire_time	f32	high	battle_frame (0x8038FCE0) decrements it by the frame time and blocks firing until it is <= 0; set to a per-weapon refire time after each shot
+0x80399AE8	battle_ovl.picktab	armour_timer	f32	high	pickup_respawn(8, 3, 2, 0x162 = type 354 armour): timer offset +8 of table 0x80399AE0; restarts at rand(60)+90 s when taken
+0x80399AEC	battle_ovl.picktab	shield_timer	f32	high	pickup shield respawn (type 359, timer offset +0xC of table 0x80399AE0); setup draws rand(45)+15 s (+45 for one of armour/shield by a coin flip)
+0x80399AF0	battle_ovl.picktab	slots	u32	high	pointer to the 8-byte pickup slot array (object, s16 tag, s16 eligible), allocated by b_8039133C_pickup_setup and indexed by every pickup_respawn
+0x80395E70+0x0	battle_ovl.hit_event[i]	active	u8	high	24-byte hit/score animation ring entry (4 slots): hit_event sets 1, scoreboard_hud skips entries with 0 and clears it when the animation ends
+0x80395E70+0x1	battle_ovl.hit_event[i]	frame	s8	high	hit_event writes 0; scoreboard_hud flies the marker over 40 frames (x = (to-from)/40*t + from) and retires the entry at t >= 41
+0x80395E70+0x2	battle_ovl.hit_event[i]	source_player	s8	medium	b_803914B4_hit_event(a, b, c) stores b here; marker starts at b's screen position (table 0x80115F28 by b) and score-matrix call is (a, b, c)
+0x80395E70+0x3	battle_ovl.hit_event[i]	score_player	s8	high	hit_event stores a here; the marker ends at a's score position (0x803940D0 by a) and the retire step adds the value to player a's score
+0x80395E70+0x4	battle_ovl.hit_event[i]	from_x	f32	high	hit_event converts the s32 table x of the source player; scoreboard_hud interpolates x from it
+0x80395E70+0x8	battle_ovl.hit_event[i]	from_y	f32	high	hit_event converts the s32 table y of the source player; scoreboard_hud interpolates y from it
+0x80395E70+0xC	battle_ovl.hit_event[i]	to_x	f32	high	hit_event converts the s32 table x of the score player (0x803940D0); end point of the marker
+0x80395E70+0x10	battle_ovl.hit_event[i]	to_y	f32	high	hit_event converts the s32 table y of the score player; end point of the marker
+0x80395E70+0x14	battle_ovl.hit_event[i]	value	s8	high	hit_event c argument (score delta, negative = loss); added to the score player's +0x3A3 on retire (and to the score matrix when positive)
+0x80394280+0x0	battle_ovl.health_colour[i]	bright_r	u8	high	healthbar writes the bright RGB triple (00 E0 00 green ... ramps to red) at 0x80394280 + 8p
+0x80394280+0x1	battle_ovl.health_colour[i]	bright_g	u8	high	healthbar: green component of the bright colour (0xE0 above 80% health)
+0x80394280+0x2	battle_ovl.health_colour[i]	bright_b	u8	high	healthbar: blue component of the bright colour (0)
+0x80394280+0x4	battle_ovl.health_colour[i]	dark_r	u8	high	healthbar writes the dark shade (00 70 00 at full health) at +4 of each 8-byte per-player pair
+0x80394280+0x5	battle_ovl.health_colour[i]	dark_g	u8	high	healthbar: green component of the dark colour (0x70 above 80% health)
+0x80394280+0x6	battle_ovl.health_colour[i]	dark_b	u8	high	healthbar: blue component of the dark colour (0)
+0x80395C00+0x0	battle_ovl.weapon_icon[i]	shown_kind	s16	high	0x34-byte slot per viewport: s16 shown weapon kind (hud_setup initialises 8 = none), weapon_icons updates it and rebuilds the icon on change
+0x80395C00+0x2	battle_ovl.weapon_icon[i]	handle	s16	high	weapon_icons: scene object handle of the icon (-1 = none), released on kind change; hud_setup writes 0xFFFF
+0x80395CD0+0x0	battle_ovl.status_icon[i]	shown_kind	u16	high	0x34-byte slot per viewport: shown status kind (0 none, 1 armour, 2 shield); status_icons recreates the object on change
+0x80395CD0+0x2	battle_ovl.status_icon[i]	handle	s16	high	status_icons: scene object handle of the status icon (-1 = none)
+0x80395DA0+0x0	battle_ovl.team_coin[i]	handle	s16	high	battle_icons: scene object handle of the team coin per viewport (hud_setup writes 0xFFFF, icons create it from the team name table 0x803942A8)
+0x80393B74+0x0	battle_ovl.view_mask[i]	mask	u32	medium	third argument of scene_node_show in status/weapon/team-coin icons, indexed by viewport/player (cf. show_in_view uses 1<<viewport)
+0x80399118+0x0	battle_ovl.hud_marker_state[i]	weapon_kind	s8	high	per player: weapon kind the lock-on markers were built for (battle_hud3: state 0 = kind-0 ring markers, 1 = kind-1 markers; rebuilt when the weapon changes)
+0x80399550+0x2	battle_ovl.lock0[i]	marker_handle[j]	s16	medium	low half of the five 32-bit marker handles at +4j; player_hud passes BS16(+4j+2) as the object id to obj_color
+0x80399550+0x106	battle_ovl.lock0[i]	centre_marker_handle	s16	medium	low half of the handle word at +0x104; player_hud passes it to obj_color/scene_node_tex_set for the pulsing centre marker
+0x80399550+0x139	battle_ovl.lock0[i]	centre_frame	s8	medium	player_hud: animation frame (0..4) of the centre marker, incremented per step, wraps at 5, indexes frame table 0x80399B08
+0x80399550+0x13A	battle_ovl.lock0[i]	centre_active	u16	low	player_hud sets 1 when the centre marker is shown; no other reader
+0x80399120+0x2	battle_ovl.lock1[i]	marker_handle[j]	s16	medium	low half of the five 32-bit marker handles at +4j (kind-1 markers), same layout as lock0
+0x80399120+0x108	battle_ovl.lock1[i]	flash_time	f32	medium	battle_hud3 comment: state 1 flash timer (+0x104/+0x108, 1/30 s)
+0x80394EB8	battle_ovl	default_refire_time	f32	medium	written to the player's refire timer +0x3AC for four weapon kinds in battle_frame
+0x80394F88	battle_ovl	hit_wall_tex_id	u16	high	battle_init zeroes it; wall_decal registers "HIT_WALL" through the resource lookup into it and uses it for the decal quad
+0x80394394+0x0	battle_ovl.trail_colour[i]	r	u8	high	trail segment colour RGBA per particle type (row 0 type 1, 1 type 2, 2 type 4, 3 other); weapons_update copies it to seg+0x14..+0x17
+0x80394394+0x1	battle_ovl.trail_colour[i]	g	u8	high	trail segment colour, green of the per-type row
+0x80394394+0x2	battle_ovl.trail_colour[i]	b	u8	high	trail segment colour, blue of the per-type row
+0x80394394+0x3	battle_ovl.trail_colour[i]	a	u8	high	trail segment alpha of the per-type row (faded by 0x17 per step until freed)
+0x80394358+0x0	battle_ovl.shield_max_scale[i]	scale	f32	medium	status_fx: maximum shield bubble scale per car model (table 0x80394358, 4 bytes per model)
+0x80399B00	battle_ovl	bomb_frame_neutral	u16	medium	bomb: body frame id alternated with the team frame 0x80399AF8[team] every 0.25 s
+0x80399B30	battle_ovl	bomb_light_res	u32	medium	bomb: resource id of the two team-coloured lights spawned with 0x8008E26C
+0x80399B2C	battle_ovl	bomb_body_res	u32	medium	bomb: resource id of the bomb body object (0x8008E26C res 0x80399B2C)
+0x80399B54	battle_ovl	shield_bubble_res	u32	medium	status_fx: resource id used to create the shield bubble object on demand
+0x80399B58	battle_ovl	lock0_centre_res	u32	medium	player_hud: resource id of the kind-0 centre marker object (created via scene_node create with record +0x108)
+0x80121D60	battle_pickup	ammo[0]	s32	high	ammo given by weapon-0 pickup (20); b_8010D3C0_pickup reads 0x80121D60[w]
+0x80121D64	battle_pickup	ammo[1]	s32	high	ammo given by weapon-1 pickup (100); also the default for unknown pickup types
+0x80121D68	battle_pickup	ammo[2]	s32	high	ammo given by weapon-2 pickup (20)
+0x80121D6C	battle_pickup	ammo[3]	s32	high	ammo given by weapon-3 (mine) pickup (3)
+0x80121D70	battle_pickup	ammo[4]	s32	high	ammo given by weapon-4 pickup (3)
+0x80121D74	battle_pickup	ammo[5]	s32	high	ammo given by weapon-5 (ram) pickup (5)
+0x80121D78	battle_pickup	ammo[6]	s32	high	ammo given by weapon-6 (rocket) pickup (20)
+0x80121D7C	battle_pickup	ammo[7]	s32	high	ammo given by weapon-7 pickup (5)
+0x8014A250+0x5EC	cars[i]	wheel_gap[0]	f32	high	per-wheel height above the surface: wheel_contacts counts a wheel in contact when < 4.0 and sums suspension +0x5CC+w; stunt_detect_wheelie/endo test 0.75 / 2.5 thresholds on pairs; battle scorch_place requires all four <= 8
+0x8014A250+0x5F0	cars[i]	wheel_gap[1]	f32	high	same table, wheel 1 (stunt_detect_wheelie front pair 5EC/5F0 > 2.5 with rear pair 5F4/5F8 low = front wheels up)
+0x8014A250+0x5F4	cars[i]	wheel_gap[2]	f32	high	same table, wheel 2 (rear pair); crash_detect roof score uses 3 < gap < 5 per wheel pair
+0x8014A250+0x5F8	cars[i]	wheel_gap[3]	f32	high	same table, wheel 3 (rear pair)
+0x80149AF9	calib[0]	range_y	s8	high	stick calibration range byte at 0x80149AF8 + 2*port + (0 x, 1 y); controller_poll/pad_process feed it to pad_stick_scale; same table as calib[i].range_x/range_y
+0x80149AFA	calib[1]	range_x	s8	high	stick calibration range byte at 0x80149AF8 + 2*port + (0 x, 1 y); controller_poll/pad_process feed it to pad_stick_scale; same table as calib[i].range_x/range_y
+0x80149AFB	calib[1]	range_y	s8	high	stick calibration range byte at 0x80149AF8 + 2*port + (0 x, 1 y); controller_poll/pad_process feed it to pad_stick_scale; same table as calib[i].range_x/range_y
+0x80149AFC	calib[2]	range_x	s8	high	stick calibration range byte at 0x80149AF8 + 2*port + (0 x, 1 y); controller_poll/pad_process feed it to pad_stick_scale; same table as calib[i].range_x/range_y
+0x80149AFD	calib[2]	range_y	s8	high	stick calibration range byte at 0x80149AF8 + 2*port + (0 x, 1 y); controller_poll/pad_process feed it to pad_stick_scale; same table as calib[i].range_x/range_y
+0x80149AFE	calib[3]	range_x	s8	high	stick calibration range byte at 0x80149AF8 + 2*port + (0 x, 1 y); controller_poll/pad_process feed it to pad_stick_scale; same table as calib[i].range_x/range_y
+0x80149AFF	calib[3]	range_y	s8	high	stick calibration range byte at 0x80149AF8 + 2*port + (0 x, 1 y); controller_poll/pad_process feed it to pad_stick_scale; same table as calib[i].range_x/range_y
+0x80149B65	or_enable[1]	enabled	s8	high	byte at 0x80149B64 + port: ports enabled here are ORed into the combined pad word (controller_poll); in_any_enable_get returns the byte for the port
+0x80149B66	or_enable[2]	enabled	s8	high	byte at 0x80149B64 + port: ports enabled here are ORed into the combined pad word (controller_poll); in_any_enable_get returns the byte for the port
+0x80149B67	or_enable[3]	enabled	s8	high	byte at 0x80149B64 + port: ports enabled here are ORed into the combined pad word (controller_poll); in_any_enable_get returns the byte for the port
+0x80149B75	stick_dpad[1]	enabled	s8	high	byte at 0x80149B74 + port: when set pad_process turns the stick into d-pad bits (beyond -56/+57); in_stick_dpad_get returns it for the port
+0x80149B76	stick_dpad[2]	enabled	s8	high	byte at 0x80149B74 + port: when set pad_process turns the stick into d-pad bits (beyond -56/+57); in_stick_dpad_get returns it for the port
+0x80149B77	stick_dpad[3]	enabled	s8	high	byte at 0x80149B74 + port: when set pad_process turns the stick into d-pad bits (beyond -56/+57); in_stick_dpad_get returns it for the port
+0x8012449C	steer_k	deadzone_low_shift	f32	high	car_steer_input/car_controls: stick below steer_k (-0.05) in linear steering mode (binding kind 25) has +0.05 added; input.c seeds 0x80124498.. = -0.05, 0.05, 0.05, 0.01, -0.01
+0x801244A0	steer_k	deadzone_high	f32	high	car_steer_input: stick above 0.05 has 0.05 subtracted, within -0.05..0.05 the steer is 0 (linear kind 25 with dead zone)
+0x801244A4	steer_k	change_up	f32	high	car_steer_input: steering value only follows the stick when it rose by more than 0.01 since the last frame (d > this)
+0x801244A8	steer_k	change_down	f32	high	car_steer_input: steering value only follows the stick when it fell by more than 0.01 (d < -0.01)
+0x801118E4+0x0	ctrl_button_table[i]	binding	u32	high	controls_map_apply: record binding word = table[configuration byte]; button mask or analog kind code (input-and-controls.md)
+0x8013C068+0x2	ctrl_config[i]	steer_kind	s8	high	ten-byte per-port configuration row at 0x8013C068 + 10*port; ctrl_map_entry_valid: entry 2 holds the steering kind (25 or 19, stick kinds)
+0x80111784+0x0	circuit_mode[i]	track_count	s32	medium	circuit_session_rebuild: n = table[mode of the session record] is the number of tracks of the circuit mode, schedule length 4n (mode 3) or 2n
+0x80154658	circuit	seed	u32	high	circuit_session_rebuild seeds the schedule generator at 0x80154658 from the session record seed (+12) and steps it with rand_r (LCG 1103515245)
+0x80154628	circuit	race_index	s8	high	init_state_begin reads schedule row 0x801543D8 + 5*race_index for the current race; circuit_session_rebuild rebuilds rows 0..race_index and sets it to min(record lim, race_count - 1)
+0x80154640	circuit	race_count	s8	high	circuit_session_rebuild: schedule length, n*4 in mode 3 else n*2; also bounds the standings loops
+0x801543D8+0x0	circuit_schedule[i]	track	u8	high	5-byte row per race: random track index (irand(n-1)); fe_track_setup reads it as the venue of the current race
+0x801543D8+0x1	circuit_schedule[i]	direction	u8	medium	row byte 1 = rand_r & 1; copied by init_state_begin into the race direction byte 0x80152570 (header: track, direction, extra flags, two random choices)
+0x801543D8+0x2	circuit_schedule[i]	mirror	u8	high	row byte 2 = irand(1); init_state_begin copies it to the mirror flag 0x80140A04
+0x801174C0	display	enabled	s32	high	display_enable(on): sets 1 once the display overlay (0x8038A400) is loaded, 0 on disable
+0x80144D60+0x1	pak_note_lists[i]	doubly_linked	u8	high	List header byte 1 (indirect, doubly-linked) set to 1 by pak_system_init for each port list at 0x80144D60 + 16*port
+0x80144D60+0x4	pak_note_lists[i]	count	s32	medium	generic List layout (list_remove/list_insert_before): +4 count; pak_system_init clears it for each port list
+0x80144D60+0x8	pak_note_lists[i]	head	u32	high	List.head of the port note list; pak_note_load/delete/close_all walk from here
+0x80144D60+0xC	pak_note_lists[i]	tail	s32	medium	generic List layout: +0xC tail; pak_system_init clears it
+0x8011742C	pak_scan	wait_frames	s8	medium	pak_note_scan: frame counter waited out after pak_poll (>= 2 decrements and returns; reset to 0 at the end of a scan)
+0x80117430	pak_scan	port	s8	medium	pak_note_scan: port currently being scanned; saved at entry and restored at the end
+0x80116FE4	code_symbols	chars	u32	high	pointer to the 32-entry symbol table: 5-bit value -> character; code_string_encode/code_bits_begin and the circuit-code entry screen index it
+0x80116FE8+0x0	code_symbols_inverse[i]	index	u8	high	code_bits_begin builds the inverse of the symbol permutation here (character -> 5-bit value); code_string_decode reads it
+0x801170E8	code_bits	byte_count	u16	high	code_bits_begin stores (data_bits + check_bits + 7) / 8, limited to 32; code_string_decode loops over it
+0x801170F8	code_bits	inverse_pending	s32	medium	non-zero until code_bits_begin has built the inverse symbol table the first time, then cleared
+0x80150F7D	circuit_placed	item1	s8	high	session flag read by unl_recompute for TRACK 5 (placed in BEGINNER this session); unlocks-and-cheats.md lists 0x80150F7C as the 4-byte table
+0x80150F7E	circuit_placed	item2	s8	high	session flag read by unl_recompute for TRACK 6 (INTERMEDIATE placed this session)
+0x80150F7F	circuit_placed	item3	s8	medium	session flag at 0x80150F7C + 3, tested by unl_recompute with the circuit-3 stats words
+0x80154198	race_hud	blit_main	u32	medium	race_hud_and_hint_update: zero before the first call of a race; stores the NewMultiBlit chain of the main race HUD (0x801158DC / 0x80115A44) and is released by race_hud_release
+0x801541A0	race_hud	blit_standard	u32	medium	race_hud_and_hint_update: NewMultiBlit chain 0x80114C58 created only when the mode is not 4/6 (battle/stunt use overlay 0x803925D0 instead)
+0x801541DC	coin_icons[0]	icon1_handle	s16	medium	hud_coin_icons_draw: per-player coin icon records at 0x801541A8 + 104*p, second icon handle at +0x34; race_hud_and_hint_update clears it to -1
+0x80123DE0	hud_icons	spin_rate	f32	high	hud_icons_task advances the icon spin angle 0x80116178 by this times the frame time
+0x80123DD8	hud_icons	scale_default	f32	low	hud_coin_icons_draw: icon scale used when the game mode is not 1 or 2
+0x80123DDC	hud_icons	scale_mode_1_2	f32	low	hud_coin_icons_draw: icon scale used when the game mode is 1 or 2
+0x801543B8+0x0	wrong_way[i]	last_ok_time	f32	medium	AnimateWrongWay: per-player time stamp rewritten every frame the player is not going the wrong way; the warning shows after 2 s of difference (only direct user; the long accessor list is block copies)
+0x801248C4	wrong_way	range_min	f32	high	AnimateWrongWay: record value +0x364 within 0x801248C4..0x801248C8 is the right way (quiet)
+0x801248C8	wrong_way	range_max	f32	high	AnimateWrongWay: upper bound of the right-way range of +0x364
+0x80124328	k_impact	hit_force_scale	f32	medium	car_impact_feedback: strongest flagged body force times this, clamped from 150 up to 235, becomes the hit sound volume
+0x80124330	k_impact	scrape_force_scale	f32	medium	car_impact_feedback: scrape force times this, floor 180, the scrape sound volume
+0x80124350	k_impact	scrape_free_delay	f32	medium	car_impact_feedback: a scrape sound is freed when the time since its stamp (0x80140B10) exceeds this
+0x8012436C	k_impact	collision_sound_delay	f32	medium	car_impact_feedback: stamp 0x80142518 is cleared when now minus the stamp exceeds this
+0x80123EEC	stunt_flip	off_axis_limit	f32	high	stunt_detect_flip: tracking is cancelled when |y| or |z| total exceeds this
+0x80123EF0	stunt_flip	window_min	f32	high	stunt_detect_flip: lower bound of the x total window around a full turn; award when within
+0x80123EF4	stunt_flip	window_max	f32	high	stunt_detect_flip: upper bound of the x total window
+0x80123EF8	stunt_flip	assist_min	f32	medium	stunt_detect_flip: x total above this also completes the trick when the assist flags (0x80156BC8, 0x80157238, car flag 0x100000) are set
+0x80123EFC	stunt_flip	turn_adjust_pos	f32	high	stunt_detect_flip: added to the x total after a back flip (positive total); one turn subtracted
+0x80123F00	stunt_flip	turn_adjust_neg	f32	high	stunt_detect_flip: added to the x total after a front flip (negative total)
+0x80123F04	stunt_spin	off_axis_limit	f32	high	stunt_detect_spin: tracking is cancelled when |x| or |z| total exceeds this
+0x80123F08	stunt_spin	window_min	f32	high	stunt_detect_spin: lower bound of the y total window around a full turn
+0x80123F0C	stunt_spin	window_max	f32	high	stunt_detect_spin: upper bound of the y total window
+0x80123F10	stunt_spin	assist_min	f32	medium	stunt_detect_spin: assist threshold, same pattern as flip
+0x80123F14	stunt_spin	turn_adjust_pos	f32	high	stunt_detect_spin: added to the y total after a spin when it was positive
+0x80123F18	stunt_spin	turn_adjust_neg	f32	high	stunt_detect_spin: added to the y total after a spin when it was negative
+0x80123F1C	stunt_roll	off_axis_limit_x	f32	high	stunt_detect_roll: tracking is cancelled when the x total exceeds this
+0x80123F20	stunt_roll	off_axis_limit_y	f32	high	stunt_detect_roll: tracking is cancelled when the y total exceeds this
+0x80123F24	stunt_roll	window_min	f32	high	stunt_detect_roll: lower bound of the z total window around a full turn
+0x80123F28	stunt_roll	window_max	f32	high	stunt_detect_roll: upper bound of the z total window
+0x80123F2C	stunt_roll	assist_min	f32	medium	stunt_detect_roll: assist threshold, same pattern as flip
+0x80123F30	stunt_roll	turn_adjust_pos	f32	high	stunt_detect_roll: added to the z total after a right roll (positive total)
+0x80123F34	stunt_roll	turn_adjust_neg	f32	high	stunt_detect_roll: added to the z total after a left roll (negative total)
+0x8016138C	rates	y_rate	f32	medium	stunt detectors compare |x|,|y|,|z| angular rate at 0x80161388 + 4k to find the dominant axis (flip x, spin y, roll z)
+0x80161390	rates	z_rate	f32	medium	third angular-rate slot at 0x80161388 + 8; stunt_detect_flip/spin/roll compare it
+0x80144010+0x0	name_entry[i]	cell	s16	high	GetHighScoreName: letter-grid cursor per player (9 columns, cell 0..53; -1..-3 = bottom row buttons); name_entry_init sets -1
+0x80146150+0x0	default_car[i]	object	u32	medium	default car-object slot per player (0x80146150 + 4p); controls_map_apply/profile code use it as the player handle when no profile handle exists
+0x80142A82	venue_ids	pickup_health_model	u16	high	entry 353 of the resource id table 0x801427C0; b_80390D38_health_respawn uses it as the pickup model
+0x80142A84	venue_ids	pickup_armour_model	u16	high	entry 354 of the resource id table 0x801427C0; armour respawn uses it as the pickup model
