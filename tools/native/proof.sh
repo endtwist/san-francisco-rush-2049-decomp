@@ -11,7 +11,7 @@ S=${1:-${TMPDIR:-/tmp}/native-proof}
 S=$(echo "$S" | sed 's#//*#/#g; s#/$##')
 rm -rf "$S"; mkdir -p "$S"
 cp -R "$ROOT/game" "$S/game"
-mkdir "$S/game/native"
+mkdir -p "$S/game/native"
 cp "$HERE/proof/native_state.h" "$HERE/proof/native_state.c" "$S/game/native/"
 cp "$HERE/proof/player_state_set.c" "$HERE/proof/race_clock_preset.c" "$S/game/race/"
 cp "$HERE/proof/tree_walk.c" "$S/game/memory/"
