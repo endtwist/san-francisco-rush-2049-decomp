@@ -13,13 +13,15 @@ f32 tire_slip_factor_get(const Car *car);
 
 f32 tire_slip_factor_get(const Car *car)
 {
-    switch (car->traction_type) {
-    case 4: return 0.75f;
-    case 3: return 0.5f;
-    case 1: return -0.25f;
-    case 2: return -0.5f;
-    default: return 0.0f;
-    }
+    if (car->traction_type == 4)
+        return 0.75f;
+    if (car->traction_type == 3)
+        return 0.5f;
+    if (car->traction_type == 1)
+        return -0.25f;
+    if (car->traction_type == 2)
+        return -0.5f;
+    return 0.0f;
 }
 
 PPRet pp_thunk_tire_slip_factor_get(const PPArg *a)
