@@ -226,7 +226,8 @@ def scan_args(s, i):
     return None
 
 
-def process(rel, D, al, stats, apply, strict=False):
+def process(rel, D, al, pstats, apply, strict=False, istats=None):
+    stats = pstats
     path = os.path.join(GAME, rel)
     src = open(path, errors='surrogateescape').read()
     lines = src.split('\n')
@@ -266,6 +267,7 @@ def process(rel, D, al, stats, apply, strict=False):
                 stats['complex address'] += 1
                 continue
             var, off, ix, nz = pa
+            stats = pstats if not ix else istats
             if nz > 1 and strict:
                 stats['several constant terms (folding them reassociates the sum: object code differs)'] += 1
                 continue
@@ -373,18 +375,22 @@ def main():
                               for d, _, fs in os.walk(GAME) for f in fs if f.endswith('.c')
                               and not os.path.relpath(os.path.join(d, f), GAME).startswith(('tests/', 'runtime/'))})
     stats = collections.Counter()
+    istats = collections.Counter()
     tot = 0
     touched = []
     for rel in files:
         if rel not in D.funcs_of_file:
             continue
-        n = process(rel, D, al, stats, a.apply, rel in a.strict)
+        n = process(rel, D, al, stats, a.apply, rel in a.strict, istats)
         if n:
             touched.append(rel)
             tot += n
         if a.limit and tot >= a.limit:
             break
     for k, v in stats.most_common():
+        print('%7d  %s' % (v, k))
+    print('-- indexed addresses (var + off + idx * S):')
+    for k, v in istats.most_common():
         print('%7d  %s' % (v, k))
     print('%d sites in %d files%s' % (tot, len(touched), '' if a.apply else ' (dry run)'))
     if a.touched:
