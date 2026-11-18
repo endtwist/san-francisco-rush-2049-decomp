@@ -1,0 +1,17 @@
+function	subcategory	decision	rule
+hwFlushStream	dcache	drop	DMA_CACHE_SEG dcache: the cache write-back vanishes (native memory has no DCache); the rest of the unit converts
+hw_stream_loop_pad	dcache	drop	as hwFlushStream: the 8 padded bytes are written to the native buffer, no write-back
+hw_ai_thread	dcache	drop	as hwFlushStream: the AI ring buffers are zero-initialised native arrays, no clear + write-back
+hw_codebook_cache_init	dcache	drop	as hwFlushStream: no cache invalidate after the allocation
+hw_sample_cache_init	dcache	drop	as hwFlushStream: no cache invalidate after the allocation
+car_model_tables_init	overlay	direct-call	DMA_CACHE_SEG overlay: overlays do not exist in the native build; the call by overlay ROM address becomes a direct call of fe_car_models_reset (a unit: the escape rule judges it)
+venue_placements_spawn	overlay	direct-call	as car_model_tables_init: the overlay call at game_mode 6 becomes a direct call
+car_scene_slots_init	overlay	direct-call	as car_model_tables_init: the stunt/battle overlay call becomes a direct call
+audio_task_submit	task-submit	platform	stays in the platform layer: it hands the RSP audio task to the scheduler. Native end state: the host mixer takes a struct AudioTask {AudioBlock *, count}; the unit is not game logic and leaves the conversion schedule (slice B R19: audio must not touch sim state)
+hw_task_submit	task-submit	platform	as audio_task_submit: the RSP microcode task does not exist natively; the platform layer posts the AudioTask struct to the host mixer
+hw_codebook_fetch	cart-address	needs-type	native equivalent decided (key = sample id, source = bank offset, memcpy from the bank into the node buffer) but it needs a SampleSource / SampleBank type that is not in the model: blocked until the type exists
+hw_voice_build_sfd	cart-address	needs-type	native equivalent decided (u32 byte offsets + SampleSource, pieces resolved by the cache); needs the SampleSource type
+hw_sample_cache_resolve	cart-address	needs-type	native equivalent decided (cache keyed by sample id and line index, no cart addresses); needs the SampleSource type
+audio_init	cart-address	needs-type	native equivalent decided (sample bank as a resource blob, SampleSource {kind=BANK, offset}); needs the type
+music_start	cart-address	needs-type	native equivalent decided (SampleBank handle for sndPushGroup); needs the type
+hwInitSamplePlayback	region-mask	needs-type	native equivalent decided (SampleInfo.source.kind decides streamed vs resident, no address-bit tests); needs the SampleSource type
