@@ -94,8 +94,8 @@ The tables are generated; the engine is table driven and knows no field by name.
 
 A **token** is a pointer to a cell that stores the N64 value: a pointer field whose value is no member boundary of any registered
 object round-trips exactly, and native code never dereferences it (it is what the audit calls an address value). Measured over the
-22 sessions (the run below), per field about 122 pointer members are imported: 79% resolve to a block or object member, 11.6% are
-null, 9.5% become tokens.
+22 sessions (the G-ram run below), about 122 pointer members are imported per field: 69.9% resolve to a block or object member, 23.0% are
+null, 7.1% become tokens.
 
 ### The native heap and the loaders (`nat_heap.h`, `nat_res.h`)
 
@@ -262,7 +262,33 @@ Results of that run on this branch (`tools/native/proof.sh`, cases from the 22 s
 
 ## Measured on the branch
 
-@MEASURED@
+Whole game (this tree, November 2026; builds in `/tmp/fsCore`):
+
+- **G-ram with the adapter** (`tools/refactor/gram.py --native-head`, the 22 sessions, base = `main` at the merge base, head = this tree with every
+  field's RDRAM hash taken from `nat_compose(import(image))`): `PASS G-ram: 22 of 22 sessions identical every field (140876 fields compared) in 385s wall`. Per session line the counters of `run.c --native-image` (`mismatches=0
+  bad_bytes=0` in all 22). Over all sessions 140876 fields were composed; 17186872 pointer members were imported: 69.9% resolved to a block or object member,
+  23.0% were null, 7.1% became tokens.
+- `game/run_all.sh`: 21 pass, 0 fail, 2 skip (`ai`: no test.sh; `track`: legacy dumps not present) in 463 s; the regcheck inside it: 1172 registry
+  entries, 240 hand entries, 0 errors.
+- G-obj (`tools/refactor/gobj.py`, base = `main` at the merge base): 1,366 production units compiled in both trees, all identical; the 12 reported
+  differences are C files that exist only in the head (`game/native/loaders/*.c` of Stage 1, `native/nat_heap.c`, `nat_res.c`, `native_layout.c`,
+  `native_ser.c`), none compiled by a production build.
+
+The serializer and the allocator on their own (`tools/native/core_tests.sh`, ASan + UBSan, about a minute; ROM-derived data only for `res_test`):
+
+- `ser_test`: random 8 MB images round-trip byte for byte (0 bad bytes, 3,341,801 bytes mapped in 5,626 ranges, the member sizes add up to the
+  mapped bytes: one home per byte); a second round trip of the result is identical. Three deliberate faults in a copy of the serializer (a flipped
+  bit in every exported `u32`, the last element of every member array not written, a pointer exported 4 bytes off) are each caught (350,763 / 1,758
+  / 34 bad bytes).
+- `heap_test`: the native heap against the game's own `heap_init`, `heap_alloc`, `heap_alloc_top`, `heap_alloc_at`, `heap_free`, `heap_block_size`
+  (`game/memory/heap_*.c` linked as the reference): random sequences of those calls on two chained heaps, every returned address and size equal and
+  every block header of the chain equal after the native state is exported over the image; 600 operations x 6 seeds in the core tests, 3,000
+  operations x 9 seeds on the final code (and x 23 seeds on an earlier build of the serializer), 0 differences.
+- `res_test`: all 183 resources loaded with `nat_res_load` into a 6 MB native heap one at a time (1,510 address-map entries compared with the
+  loaders' own map in both directions, block size equal to the file size rounded to 32, the heap one free block again after each release), then 91
+  held at once and released in a shuffled order: heap whole again.
+- `tree_test`: an object graph of `heap_800992AC_960` nodes made from an image by `nat_obj_at`, walked by the converted `tree_walk`, exported
+  unchanged.
 
 ## What is open
 
