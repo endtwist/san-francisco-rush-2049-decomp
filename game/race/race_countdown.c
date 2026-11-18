@@ -18,6 +18,7 @@
 #include "race/race.h"
 #include "rom_calls.h"
 #include "state.h"
+#include "records.h"
 
 /* 0x800FBF2C */
 void race_countdown(void)
@@ -38,7 +39,7 @@ void race_go_reset(void)
         f32 x = pp_ld_f32(rec + 8), y = pp_ld_f32(rec + 0xC), z = pp_ld_f32(rec + 0x10);
         pp_st_f32(rec + 0x108, 0.0f);
         pp_st_f32(out, x);
-        pp_st_f32(out + 4, y);
+        STR(StuntScore_x, out, time, y);
         pp_st_f32(out + 8, z);
     }
 }

@@ -13,6 +13,7 @@
 #include "race/raceframe.h"
 #include "rom_calls.h"
 #include "state.h"
+#include "records.h"
 
 #define RF(a)  pp_ld_f32(a)
 #define WF(a, v) pp_st_f32((a), (v))
@@ -23,7 +24,7 @@
 static void quad_draw(u32 task, u32 fp, u32 flags_lo)
 {
     s32 k = pp_ld_s32(fp + 0x78);
-    u32 slot = SLOTS + (u32)(pp_ld_s16(task + 6) * 0x58);
+    u32 slot = SLOTS + (u32)(LDR(CarData_536, task, handle) * 0x58);
     poly_record_set(slot, 4, fp + 0x80, 0, fp + 0x70, (1u << ((u32)k & 31u)) | flags_lo, 0);
 }
 
@@ -31,18 +32,18 @@ void rf_car_quad(u32 task, u32 a1)
 {
     PP_FRAME_ROM(fp, 0xB8);
     (void)a1;
-    s32 i = pp_ld_s16(task + 8);
+    s32 i = LDR(CarData_536, task, owner);
     u32 rec = 0x80152818u + (u32)(i * 0x3B8);
     u32 car = 0x8014A250u + (u32)(i * 0x808);
     s8 on = pp_ld_s8(0x801613A8u);
-    pp_st_s32(fp + 0x78, pp_ld_s16(task + 4));
+    pp_st_s32(fp + 0x78, LDR(CarData_536, task, target));
     pp_st_u32(fp + 0x70, pp_ld_u32(0x8011B578u));
     int hide;
     if (on == 0 || (s32)(LD(g_gstate) << 9) >= 0) hide = 1;
     else if (pp_ld_s8(rec + 0x358) == 0 && pp_ld_s16(car + 0x6C4) < 0) hide = 0;
     else hide = LD(g_game_mode) == 6;
     if (hide) {
-        u32 s = SLOTS + (u32)(pp_ld_s16(task + 6) * 0x58);
+        u32 s = SLOTS + (u32)(LDR(CarData_536, task, handle) * 0x58);
         pp_st_u16(s + 2, (u16)(pp_ld_u16(s + 2) | 0x8000));
         return;
     }
@@ -65,7 +66,7 @@ void rf_car_quad(u32 task, u32 a1)
         s32 kw = pp_ld_s32(fp + 0x78);
         if (pp_ld_s8(0x801613C0u + (u32)(sl * 4 + kw)) != 0 && !(pp_ld_u8(fp + 0x73) < 0x71))
             pp_st_u8(fp + 0x73, 0x70);
-        if (mode == 2 && pp_ld_s16(task + 8) > 0) pp_st_u8(fp + 0x73, 0x80);
+        if (mode == 2 && LDR(CarData_536, task, owner) > 0) pp_st_u8(fp + 0x73, 0x80);
     } else {
         u8 r = pp_ld_u8(0x8011B568u), g = pp_ld_u8(0x8011B569u), bl = pp_ld_u8(0x8011B56Au);
         pp_st_u8(fp + 0x70, r); pp_st_u8(fp + 0x71, g); pp_st_u8(fp + 0x72, bl);

@@ -33,6 +33,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "state.h"
+#include "records.h"
 
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
 
@@ -805,10 +806,10 @@ static PPRet t_pi_start_dma(const PPArg *a)
     RET0;
     u32 mb = AI(0), dir = AI(2), dev = AI(3), v = AI(4), n = AI(5), mq = AI(6);
     if (LD(g___osPiMgrState) == 0) { r.i = (u32)-1; return r; }
-    pp_st_u16(mb + 0, dir == 0 ? 0xB : 0xC);
-    pp_st_u8(mb + 2, (u8)AI(1));
-    pp_st_u32(mb + 4, mq); pp_st_u32(mb + 8, v); pp_st_u32(mb + 0xC, dev);
-    pp_st_u32(mb + 0x10, n); pp_st_u32(mb + 0x14, 0);
+    STR(unk_80161438, mb, type, dir == 0 ? 0xB : 0xC);
+    STR(unk_80161438, mb, pri, (u8)AI(1));
+    STR(unk_80161438, mb, mq, mq); STR(unk_80161438, mb, dram_addr, v); STR(unk_80161438, mb, dev_addr, dev);
+    STR(unk_80161438, mb, size, n); pp_st_u32(mb + 0x14, 0);
     if (dir == 0) {
         boot_stats.pi_dmas++;
         /* the PI manager's DMA routine 0x8000DDA0 writes PI_CART_ADDR = (handle

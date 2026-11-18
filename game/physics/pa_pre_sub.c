@@ -12,24 +12,25 @@
  */
 #include "physics/physai.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void phys_pre_sub(u32 car)
 {
-    f32 fact = (LDF(car + 0x3D0) + 3.0f) * 0.25f;
+    f32 fact = (LDR(Car, car, throttle) + 3.0f) * 0.25f;
     u32 params = LDUW(car + 0), tune = LDUW(car + 4);
-    f32 gain = LDF(tune + 0x14);
-    f32 up = gain * LDF(params + 0xAC) * fact;
-    f32 down = gain * LDF(params + 0xB0) * fact;
-    s16 cmd = LDH(car + 0x3F6);
+    f32 gain = LDR(snd_priority_tree_5256, tune, gain);
+    f32 up = gain * LDR(snd_priority_tree_1672, params, up_rate) * fact;
+    f32 down = gain * LDR(snd_priority_tree_1672, params, down_rate) * fact;
+    s16 cmd = LDR(Car, car, command_gear);
     if (cmd == 0 || cmd == -1) {
-        STH(car + 0x3F4, cmd);
+        STR(Car, car, gear_3f4, cmd);
         return;
     }
-    s16 gear = LDH(car + 0x3F4);
+    s16 gear = LDR(Car, car, gear_3f4);
     if (gear == 0 || gear == -1)
         find_best_gear(car, up, down);
-    if (LDF(car + 0x408) > up)
+    if (LDR(Car, car, engine_rpm) > up)
         upshift(car);
-    if (LDF(car + 0x408) < down)
+    if (LDR(Car, car, engine_rpm) < down)
         downshift(car);
 }

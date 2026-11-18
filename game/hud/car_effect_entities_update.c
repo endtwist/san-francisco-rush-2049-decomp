@@ -9,6 +9,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 static s32 pp_rand(void);
 static f32 pp_rand_float_max(f32 max);
@@ -218,7 +219,7 @@ kill:
                                 {
                                     if (pp_ld_u8(0x8012E700u + (u32)pp_ld_s32(puff + 52 /*Puff.id*/ + 0 /*Id.handle*/) * 68u + 63 /*Resource.alpha*/) >= 9)
                                         {
-                                            ({ u32 _t14 = 0x8012E700u + (u32)pp_ld_s32(puff + 52 /*Puff.id*/ + 0 /*Id.handle*/) * 68u + 63 /*Resource.alpha*/; pp_st_u8(_t14, (u8)(pp_ld_u8(_t14) - 9)); });
+                                            ({ u32 _t14 = 0x8012E700u + (u32)pp_ld_s32(puff + 52 /*Puff.id*/ + 0 /*Id.handle*/) * 68u + 63 /*Resource.alpha*/; STR(rec3_63, _t14, alpha, (u8)(LDR(rec3_63, _t14, alpha) - 9)); });
                                         }
                                 }
                             if (type == 4)
@@ -259,7 +260,7 @@ kill:
                                 }
                             else
                                 {
-                                    ({ u32 _t23 = 0x8012E700u + (u32)pp_ld_s32(puff + 52 /*Puff.id*/ + 0 /*Id.handle*/) * 68u + 12 /*Resource.scale*/; pp_st_f32(_t23, pp_ld_f32(_t23) + 0.05f); });
+                                    ({ u32 _t23 = 0x8012E700u + (u32)pp_ld_s32(puff + 52 /*Puff.id*/ + 0 /*Id.handle*/) * 68u + 12 /*Resource.scale*/; STR(rec3_12, _t23, scale, LDR(rec3_12, _t23, scale) + 0.05f); });
                                 }
                             pp_st_f32(puff + 40 /*Puff.position*/ + 0 * 4u, pp_ld_f32(puff + 40 /*Puff.position*/ + 0 * 4u) + pp_ld_f32(puff + 68 /*Puff.velocity*/ + 0 * 4u) * LD(tick_dt));
                             pp_st_f32(puff + 40 /*Puff.position*/ + 1 * 4u, pp_ld_f32(puff + 40 /*Puff.position*/ + 1 * 4u) + pp_ld_f32(puff + 68 /*Puff.velocity*/ + 1 * 4u) * LD(tick_dt));

@@ -5,13 +5,14 @@
  * ROM: 0x8001E930 (16 bytes)
  */
 #include "pp_rt.h"
+#include "records.h"
 
 void pp_sndConvertMs(u32 time);
 
 void pp_sndConvertMs(u32 time)
 {
     {
-        pp_st_u32(time, pp_ld_u32(time) * 256u);
+        STR(rec2_48, time, time, LDR(rec2_48, time, time) * 256u);
     }
 }
 

@@ -11,6 +11,7 @@
 #include <string.h>
 #include "rom_calls.h"
 #include "state.h"
+#include "records.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -39,11 +40,11 @@ s32 pause_rumble_draw(u32 blit)
 {
     s32 hidden = pp_ld_u32(0x801170FCu) != 6;
     s32 all = 1;
-    if (hidden != pp_ld_s8(blit + 0x1A)) {
+    if (hidden != LDR(rec15_4, blit, hide)) {
         pp_st_u8(blit + 0x1A, (u8)hidden);
         UpdateBlit(blit);
     }
-    if (pp_ld_s8(blit + 0x1A) != 0) return 1;
+    if (LDR(rec15_4, blit, hide) != 0) return 1;
     text_depth_set(0.0f);
     s32 n = LD(g_num_humans);
     if (n > 0) {

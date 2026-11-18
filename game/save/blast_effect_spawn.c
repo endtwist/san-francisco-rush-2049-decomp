@@ -19,6 +19,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_blast_effect_spawn(u32 src, s32 attach, f32 level, s32 cue);
 
@@ -53,13 +54,13 @@ void pp_blast_effect_spawn(u32 src, s32 attach, f32 level, s32 cue)
             cr = CARS + (u32)(s32)car * 0x3B8u;
             h = pp_ld_s32(v1);
             pp_st_f32(v1 + 0x28, pp_ld_f32(cr + 0x8));
-            pp_st_f32(v1 + 0x2C, pp_ld_f32(cr + 0xC));
-            pp_st_f32(v1 + 0x30, pp_ld_f32(cr + 0x10));
+            STR(track_10292, v1, pos_y, pp_ld_f32(cr + 0xC));
+            STR(track_10292, v1, pos_z, pp_ld_f32(cr + 0x10));
             if (h != -1)
                 scene_node_free((s32)(s16)h, 0, 0);
             nh = scene_node_create(pp_ld_u16(0x80142906u), v1 + 4, -1, 0x42000u);
             pp_st_s32(v1, nh);
-            pp_st_u8(v1 + 0x34, 0xF0);
+            STR(track_10292, v1, alpha, 0xF0);
             pp_st_u8(v1 + 0x35, 0);
             ST(models, nh, v3C, saved);
             pp_st_f32(v1 + 0x38, pp_ld_f32(0x80123C00u));
@@ -78,16 +79,16 @@ void pp_blast_effect_spawn(u32 src, s32 attach, f32 level, s32 cue)
         u32 cr;
         pp_st_s16(rec + 8, pp_ld_s16(src));
         cr = CARS + (u32)(s32)pp_ld_s16(rec + 8) * 0x3B8u;
-        pp_st_f32(slot + 0x24, pp_ld_f32(cr + 0x8));
+        STR(hud_options_x, slot, pos_x, pp_ld_f32(cr + 0x8));
         cr = CARS + (u32)(s32)pp_ld_s16(rec + 8) * 0x3B8u;
-        pp_st_f32(slot + 0x28, pp_ld_f32(cr + 0xC));
+        STR(hud_options_x, slot, pos_y, pp_ld_f32(cr + 0xC));
         cr = CARS + (u32)(s32)pp_ld_s16(rec + 8) * 0x3B8u;
-        pp_st_f32(slot + 0x2C, pp_ld_f32(cr + 0x10));
+        STR(hud_options_x, slot, pos_z, pp_ld_f32(cr + 0x10));
     } else {
         pp_st_s16(rec + 8, -1);
-        pp_st_f32(slot + 0x24, pp_ld_f32(src + 0));
-        pp_st_f32(slot + 0x28, pp_ld_f32(src + 4));
-        pp_st_f32(slot + 0x2C, pp_ld_f32(src + 8));
+        STR(hud_options_x, slot, pos_x, pp_ld_f32(src + 0));
+        STR(hud_options_x, slot, pos_y, pp_ld_f32(src + 4));
+        STR(hud_options_x, slot, pos_z, pp_ld_f32(src + 8));
     }
     pp_st_s16(rec + 4, 0);
     v0 = scene_node_create(pp_ld_u16(0x80142908u), slot, -1, 0x50000u);

@@ -12,13 +12,14 @@
  * ROM: 0x800E1AA0 (400 bytes)
  */
 #include "physics/physai.h"
+#include "records.h"
 
 void phys_phase_d(u32 car)
 {
     if (LDW(car + 0x7D4) & 0x10)
         return;
     if (LDW(car + 0x60C) != 8 || LDW(car + 0x610) != 8) {
-        f32 s = LDF(car + 0x5AC);
+        f32 s = LDR(Car, car, drag);
         s = s + LDF(car + 0x3D4) * 0.5f;
         if (s > 1.0f)
             s = 1.0f;

@@ -9,6 +9,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_race_stats_commit(void);
 
@@ -147,7 +148,7 @@ void pp_race_stats_commit(void)
                             {
                                 pp_st_f32(stats + 64 /*RaceStats.sample_sum*/, pp_ld_f32(stats + 64 /*RaceStats.sample_sum*/) + pp_ld_f32(0x80149A78u + (u32)player * 32u + (u32)shift * 4u));
                             }
-                        ({ u32 _t10 = stats + 88 /*RaceStats.distance*/; pp_st_u32(_t10, pp_cv_u32((f32)pp_ld_u32(_t10) + pp_ld_f32(car + 264 /*CarRecord.distance*/) / 528.0f)); });
+                        ({ u32 _t10 = stats + 88 /*RaceStats.distance*/; STR(ghost_47636, _t10, distance, pp_cv_u32((f32)LDR(ghost_47636, _t10, distance) + pp_ld_f32(car + 264 /*CarRecord.distance*/) / 528.0f)); });
                     }
                 profile_stats_commit(LD(players, player, handle), (u8)resource_course);
             }

@@ -18,6 +18,7 @@
 #include <string.h>
 #include "rom_calls.h"
 #include "state.h"
+#include "records.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -95,7 +96,7 @@ void fe_track_light(s32 a0)
         v1 = LD(old_trans, 4, unlocked);
     }
     u32 t = 0x80114658u + (u32)(v1 * 3);
-    s32 r = pp_ld_u8(t), g = pp_ld_u8(t + 1), b = pp_ld_u8(t + 2);
+    s32 r = LDR(battle_state_4, t, color_r), g = LDR(battle_state_4, t, color_g), b = LDR(battle_state_4, t, color_b);
     if (a0 != 0) {
         pp_st_u8(L, (u8)r);
         pp_st_u8(L + 1, (u8)g);

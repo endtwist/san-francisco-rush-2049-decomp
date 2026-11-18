@@ -144,7 +144,7 @@
 "sites_executed": 708,
 "sites_total": 813,
 "src": "game/objects/car_exhaust_flames_update.c",
-"src_sha": "ad312f60500cf422b8e3d3189659557e892d023b764641a4d6b0f3cc71c98998"
+"src_sha": "26ea5e6958a9ba756ed5945376863c2076989e4c374a059af0db651743a75cf3"
 },
 "car_explosion_particles_update": {
 "code_lines": 129,
@@ -165,7 +165,7 @@
 "sites_executed": 527,
 "sites_total": 527,
 "src": "game/objects/car_explosion_particles_update.c",
-"src_sha": "1138960faf777188fbe78bfe36b1609096a203c8c87bddf9d4cc1234287c6b66"
+"src_sha": "7006a995f1e9637586044148f4031de7773699cec53acdb410c01c3aacc1c8d5"
 },
 "car_orient_on_path": {
 "code_lines": 123,
@@ -610,7 +610,7 @@
 "sites_executed": 29,
 "sites_total": 29,
 "src": "game/save/pak_system_init.c",
-"src_sha": "d9d6968f358c1e171ba67f6bd34027db87055c331d523bd51b70722cd46e7905"
+"src_sha": "30250d7622d7867a3d272498dc855ef0f325f164dbf41dc991ccd2a1a97d2672"
 },
 "race_stats_commit_mode2": {
 "code_lines": 71,

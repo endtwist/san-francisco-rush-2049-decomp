@@ -15,6 +15,7 @@
 #include "physics/physai.h"
 #include "rom_calls.h"
 #include "state.h"
+#include "records.h"
 
 static void vadd_to(u32 dst, u32 a)            /* dst = a + dst (ROM operand order) */
 {
@@ -45,11 +46,11 @@ void phys_phase_c(u32 car)
     for (u32 i = 0; i < 3; i++) STF(f + 4 * i, LDF(tf + 4 * i) + LDF(tf + 12 + 4 * i));
     vadd_to(f, tf + 24);
     vadd_to(f, tf + 36);
-    STF(car + 0x2D8, LDF(car + 0x5C0) * LD(g_force_scale) * -1.0f);
+    STR(Car, car, gravity_y, LDR(Car, car, mass_scale) * LD(g_force_scale) * -1.0f);
     if (LDH(car + 0x3F8) != 0 && LDF(car + 0x230) <= LDF(car + 0x23C)) {
         s32 row = LDB(car + 0x7CC) == 2 ? LDH(car + 0x7C6) + 1 : 0;
         s8 k = LDB(0x8011128Cu + (u32)row * 13u + LDUB(car + 8));
-        STF(car + 0x2D8, LDF(car + 0x2D8) * LDF(0x80114178u + (u32)(s32)k * 4u));
+        STR(Car, car, gravity_y, LDR(Car, car, gravity_y) * LDF(0x80114178u + (u32)(s32)k * 4u));
     }
     mat3_mul_vec3(car + 0x2D4, car + 0x208, car + 0x2EC);
     vadd_to(f, car + 0x208);
@@ -57,7 +58,7 @@ void phys_phase_c(u32 car)
     for (u32 i = 0; i < 3; i++) STF(fp + 4 * i, LDF(bf + 4 * i) + LDF(bf + 12 + 4 * i));
     vadd_to(fp, bf + 24);
     vadd_to(fp, bf + 36);
-    STF(car + 0x650, pp_call_f(0x8008B3C8u, "i", "vec3_length", 1, pp_ai(fp)));
+    STR(Car, car, vec_length, pp_call_f(0x8008B3C8u, "i", "vec3_length", 1, pp_ai(fp)));
     vadd_to(f, fp);
     vadd_to(f, car + 0x124);
 }

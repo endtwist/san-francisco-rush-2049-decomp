@@ -18,6 +18,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 #define LB(a)  pp_ld_s8(a)
 #define LBU(a) pp_ld_u8(a)
@@ -184,7 +185,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
         s0 = 0x80150B94u;
         do {
             u32 c = 0x80114658u + (u32)(s32)LD(old_trans, 4, unlocked) * 3u;
-            view_fog_set(1000, 999, LBU(c), LBU(c + 1), LBU(c + 2), 0xFF, s1);
+            view_fog_set(1000, 999, LDR(battle_state_4, c, color_r), LDR(battle_state_4, c, color_g), LDR(battle_state_4, c, color_b), 0xFF, s1);
             view_fog_update(s1, s0);
             s1++;
             s0 += 0x98;

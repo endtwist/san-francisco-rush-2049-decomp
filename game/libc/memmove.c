@@ -8,6 +8,7 @@
  * ROM: 0x800A47C0 (252 bytes)
  */
 #include "pp_rt.h"
+#include "records.h"
 
 u32 pp_memmove(u32 dst, u32 src, u32 n);
 
@@ -41,7 +42,7 @@ u32 pp_memmove(u32 dst, u32 src, u32 n)
                     {
                         while (n >= 4)
                             {
-                                pp_st_u32(d, pp_ld_u32(s));
+                                STR(heap_800CA3B4_89056, d, magic, pp_ld_u32(s));
                                 d += 4 * 1u;
                                 s += 4 * 1u;
                                 n = n - 4;

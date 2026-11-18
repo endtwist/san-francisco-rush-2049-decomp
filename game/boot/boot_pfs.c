@@ -34,6 +34,7 @@
 #include <stdlib.h>
 #include "rom_calls.h"
 #include "state.h"
+#include "records.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -251,7 +252,7 @@ static s32 pf_select_bank(u32 pfs, u8 bank)
     PP_FRAME(fp, BLOCKSIZE);
     for (int i = 0; i < BLOCKSIZE; i++) pp_st_u8(fp + (u32)i, bank);
     s32 ret = pf_ram_write(P_QUEUE(pfs), P_CHANNEL(pfs), CONT_BLOCK_DETECT, fp, 0);
-    if (ret == 0) pp_st_u8(pfs + 0x65, bank);
+    if (ret == 0) STR(PakState_12, pfs, active_bank, bank);
     return ret;
 }
 
@@ -339,12 +340,12 @@ static void pf_set_geometry(u32 pfs, u32 id)
     m_copy(id, pfs + 0x0C, BLOCKSIZE);
     pp_st_s32(pfs + 0x4C, pp_ld_u8(id + 0x1B));
     u8 banks = pp_ld_u8(id + 0x1A);
-    pp_st_u8(pfs + 0x64, banks);
-    pp_st_s32(pfs + 0x60, 1 + DEF_DIR_PAGES + 2 * banks);
-    pp_st_s32(pfs + 0x50, DEF_DIR_PAGES * PFS_ONE_PAGE);
-    pp_st_s32(pfs + 0x54, 1 * PFS_ONE_PAGE);
-    pp_st_s32(pfs + 0x58, (1 + banks) * PFS_ONE_PAGE);
-    pp_st_s32(pfs + 0x5C, (1 + banks) * PFS_ONE_PAGE + banks * PFS_ONE_PAGE);
+    STR(PakState_12, pfs, banks, banks);
+    STR(PakState_12, pfs, istart, 1 + DEF_DIR_PAGES + 2 * banks);
+    STR(PakState_12, pfs, dirsize, DEF_DIR_PAGES * PFS_ONE_PAGE);
+    STR(PakState_12, pfs, inode, 1 * PFS_ONE_PAGE);
+    STR(PakState_12, pfs, minode, (1 + banks) * PFS_ONE_PAGE);
+    STR(PakState_12, pfs, dirtab, (1 + banks) * PFS_ONE_PAGE + banks * PFS_ONE_PAGE);
 }
 /* __osGetId 0x8000F124 (decomp name: same): re-read the ID (repairing it) */
 static s32 pf_get_id(u32 pfs)
@@ -371,7 +372,7 @@ static s32 pf_get_id(u32 pfs)
         if ((pp_ld_u16(id + 0x18) & 1) == 0) return PFS_ERR_DEVICE;
     }
     pf_set_geometry(pfs, id);
-    pp_st_s32(pfs + 0x50, 16);
+    STR(PakState_12, pfs, dirsize, 16);
     ERRCK(pf_ram_read(P_QUEUE(pfs), P_CHANNEL(pfs), PFS_LABEL_AREA, pfs + 0x2C));
     return 0;
 }
@@ -468,7 +469,7 @@ static s32 pf_init_pak(u32 queue, u32 pfs, s32 channel)
     __osSiRelAccess();
     if (ret != 0) return ret;
     pp_st_u32(pfs + 4, queue);
-    pp_st_s32(pfs + 8, channel);
+    STR(PakState_12, pfs, channel, channel);
     pp_st_s32(pfs + 0, 0);
     ERRCK(pf_check_ram_area(pfs));
     ERRCK(pf_select_bank(pfs, 0));
@@ -528,8 +529,8 @@ static s32 pf_motor_init(u32 mq, u32 pfs, s32 channel)
     PP_FRAME(fp, BLOCKSIZE);
     s32 ret;
     pp_st_u32(pfs + 4, mq);
-    pp_st_s32(pfs + 8, channel);
-    pp_st_u8(pfs + 0x65, 0xFF);
+    STR(PakState_12, pfs, channel, channel);
+    STR(PakState_12, pfs, active_bank, 0xFF);
     pp_st_s32(pfs + 0, 0);
     ret = pf_select_bank(pfs, 0xFE);
     if (ret == PFS_ERR_NEW_PACK) ret = pf_select_bank(pfs, 0x80);

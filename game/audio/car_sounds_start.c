@@ -18,6 +18,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_car_sounds_start(u32 vehicle);
 
@@ -59,7 +60,7 @@ void pp_car_sounds_start(u32 vehicle)
                 pp_st_s32(0x801407E0u + (u32)player * 4u, -1);
                 pp_st_s32(0x801407C0u + (u32)player * 4u, -1);
             }
-        pp_st_s8(ready, 1);
+        STR(sfx_enable_4, ready, ready, 1);
     }
 }
 

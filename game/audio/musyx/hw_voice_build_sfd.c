@@ -23,6 +23,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 #define BLOCK() (LD(g_hw.sfd_current) + (u32)pp_ld_u16(LD(g_hw.sfd_used_ptr)) * 0xA10u)
 
@@ -37,7 +38,7 @@ static void dma_pieces(u32 fp, u32 dst, u32 a1, u32 a2, u32 a3, u32 v1, u32 t4, 
 /* trunc.w.s of (f32)(s16) x f32 -> s16 */
 static s32 gain16(u32 s0, u32 k)
 {
-    f32 p = (f32)(s32)pp_ld_s16(s0 + 0x40 + 2 * k) * pp_ld_f32(s0 + 0x4C);
+    f32 p = (f32)(s32)pp_ld_s16(s0 + 0x40 + 2 * k) * LDR(heap_8010FC80_3328, s0, value);
     return (s16)pp_f2i_s32(p);
 }
 
@@ -50,49 +51,49 @@ void pp_hw_voice_build_sfd(u32 a0, u32 a1, u32 a2)
     (void)a1;
 
     v0 = BLOCK();
-    v1 = v0 + pp_ld_u16(v0) * 0x50u + 0x10;
+    v1 = v0 + LDR(heap_8010FC80_7744, v0, counter) * 0x50u + 0x10;
     {
         u32 na = LD(g_hw.cmd_cursor) + 0x50;
         ST(g_hw.cmd_cursor, na);
         pp_st_u32(fp + 0x40, v1);
         pp_st_u32(0x80038034u, dcache_create_dirty_range(LD(g_hw.cmd_cursor_aligned), na));
     }
-    n = ((pp_ld_u16(s0 + 4) * 192u + 0xFFFu) >> 12) + 6;
+    n = ((LDR(heap_8010FC80_3328, s0, rate) * 192u + 0xFFFu) >> 12) + 6;
     pp_st_u32(fp + 0x74, n);
-    f0 = f64_trunc_u32(pp_ld_f64(s0 + 8));
+    f0 = f64_trunc_u32(LDR(heap_8010FC80_3328, s0, position));
     pp_st_u8(fp + 0x6B, 2);
-    t0 = pp_ld_u32(s0 + 0x38);
-    a3 = pp_ld_u32(s0 + 0x34) + pp_ld_u32(s0 + 0x38);
+    t0 = LDR(heap_8010FC80_3328, s0, loop_length);
+    a3 = LDR(heap_8010FC80_3328, s0, loop_start) + LDR(heap_8010FC80_3328, s0, loop_length);
     t5 = 0;
-    if (t0 != 0 && (pp_ld_u8(s0 + 1) != 0 || pp_ld_u32(s0 + 0x3C) == 0) &&
+    if (t0 != 0 && (LDR(heap_8010FC80_3328, s0, held) != 0 || LDR(heap_8010FC80_3328, s0, stop_loop) == 0) &&
         !(a3 < (v0 = pp_f2i_u32(f0)))) {
         if (!(a3 < v0 + n)) {
             sp5C = v0; sp54 = n - 6; sp58 = 0; t4 = (u32)-1;
         } else {
-            u32 lp = pp_ld_u32(s0 + 0x34), a2w = n - a3 + v0;
+            u32 lp = LDR(heap_8010FC80_3328, s0, loop_start), a2w = n - a3 + v0;
             if (!(lp < v0)) {
                 sp5C = v0; sp58 = 0;
-                sp54 = pp_ld_u32(s0 + 0x34) - v0 + pp_ld_u32(s0 + 0x38);
+                sp54 = LDR(heap_8010FC80_3328, s0, loop_start) - v0 + LDR(heap_8010FC80_3328, s0, loop_length);
                 t5 = 0;
-                t4 = pp_ld_u32(s0 + 0x34) - v0;
+                t4 = LDR(heap_8010FC80_3328, s0, loop_start) - v0;
             } else if (t0 < a2w || !(a2w < v0 - lp)) {
                 sp5C = lp;
                 t5 = v0 - lp;
                 sp58 = 0; t4 = 0;
-                sp54 = pp_ld_u32(s0 + 0x38);
+                sp54 = LDR(heap_8010FC80_3328, s0, loop_length);
             } else {
                 sp54 = a3 - v0; sp5C = v0;
                 sp58 = a2w - 6; t4 = 0;
-                sp60 = pp_ld_u32(s0 + 0x34);
+                sp60 = LDR(heap_8010FC80_3328, s0, loop_start);
                 pp_st_u32(fp + 0x60, sp60);
             }
         }
     } else {
         t5 = 0; t4 = (u32)-1;
         v0 = pp_f2i_u32(f0);
-        if (!(v0 + n < pp_ld_u32(s0 + 0x30))) {
+        if (!(v0 + n < LDR(heap_8010FC80_3328, s0, length))) {
             sp5C = v0; t5 = 0; sp58 = 0;
-            sp54 = pp_ld_u32(s0 + 0x30) - v0 + 0x20;
+            sp54 = LDR(heap_8010FC80_3328, s0, length) - v0 + 0x20;
             t4 = (u32)-2;
             pp_st_u8(fp + 0x6B, 0);
         } else {
@@ -111,7 +112,7 @@ void pp_hw_voice_build_sfd(u32 a0, u32 a1, u32 a2)
     sp60 = pp_ld_u32(fp + 0x60);
 
     if (pp_ld_u16(s0 + 2) & 1) {                       /* resident sample: stream pieces */
-        u32 fmt = pp_ld_u8(s0 + 0x5D);
+        u32 fmt = LDR(heap_8010FC80_3328, s0, format);
         if (fmt == 0) {
             if (sp58 == 0) {
                 pp_st_u32(v1 + 0x30, 0);
@@ -178,7 +179,7 @@ void pp_hw_voice_build_sfd(u32 a0, u32 a1, u32 a2)
         }
         goto L33D8;
     } else {                                            /* sample already in RDRAM */
-        u32 fmt = pp_ld_u8(s0 + 0x5D);
+        u32 fmt = LDR(heap_8010FC80_3328, s0, format);
         if (fmt == 0) {
             if (sp58 == 0) {
                 pp_st_u32(v1 + 0x30, 0);
@@ -252,7 +253,7 @@ L34AC:
     pp_st_u32(fp + 0x40, v1);
     hw_env_update(s0, 0xC0, fp + 0x6B);
     v1 = pp_ld_u32(fp + 0x40);
-    if (pp_ld_u8(s0) == 1) {
+    if (LDR(heap_8010FC80_3328, s0, active) == 1) {
         for (u32 k = 0; k < 4; k++) {
             s32 g = gain16(s0, k);
             pp_st_u16(s0 + 0x18 + 2 * k, (u16)g);
@@ -271,17 +272,17 @@ L34AC:
             pp_st_u32(v1 + 0x10 + 4 * k, (u32)pp_div_s32((s32)(((u32)g << 16) - pp_ld_u32(v1 + 4 * k)), 192));
         }
     }
-    pp_st_u16(v1 + 0x22, pp_ld_u16(s0 + 4));
+    pp_st_u16(v1 + 0x22, LDR(heap_8010FC80_3328, s0, rate));
     pp_st_u32(fp + 0x40, v1);
-    f0 = f64_trunc_u32(pp_ld_f64(s0 + 8));
+    f0 = f64_trunc_u32(LDR(heap_8010FC80_3328, s0, position));
     v1 = pp_ld_u32(fp + 0x40);
-    pp_st_u16(v1 + 0x20, (u16)pp_f2i_u32((pp_ld_f64(s0 + 8) - f0) * 65536.0));
+    pp_st_u16(v1 + 0x20, (u16)pp_f2i_u32((LDR(heap_8010FC80_3328, s0, position) - f0) * 65536.0));
     pp_st_u32(v1 + 0x44, 0);
-    pp_st_u16(v1 + 0x4C, (u16)(pp_ld_u32(fp + 0x44) * ((u32)pp_ld_u16(s0 + 4) << 4) + pp_ld_u16(v1 + 0x20)));
+    pp_st_u16(v1 + 0x4C, (u16)(pp_ld_u32(fp + 0x44) * ((u32)LDR(heap_8010FC80_3328, s0, rate) << 4) + pp_ld_u16(v1 + 0x20)));
     v0 = BLOCK();
-    pp_st_u16(v0, (u16)(pp_ld_u16(v0) + 1));
+    STR(heap_8010FC80_7744, v0, counter, (u16)(LDR(heap_8010FC80_7744, v0, counter) + 1));
     hw_voice_advance(s0, 0xC0);
-    pp_st_u8(s0, pp_ld_u8(fp + 0x6B));
+    STR(heap_8010FC80_3328, s0, active, pp_ld_u8(fp + 0x6B));
 }
 
 PPRet pp_thunk_hw_voice_build_sfd(const PPArg *a)

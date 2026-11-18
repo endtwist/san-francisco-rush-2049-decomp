@@ -10,6 +10,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 static void w2_lock_setup(s32 v)
 {
@@ -33,11 +34,11 @@ s32 pp_pause_confirm_draw(u32 blt)
     PP_FRAME(_fp, 0x98);
     (void)_fp;
     s32 hv = LD(walk_disable) < 7;
-    s32 hide = pp_ld_s8(blt + 0x1A);
+    s32 hide = LDR(rec9_24, blt, disabled);
     if (hv != hide) {
         pp_st_u8(blt + 0x1A, (u8)hv);
         UpdateBlit(blt);
-        hide = pp_ld_s8(blt + 0x1A);
+        hide = LDR(rec9_24, blt, disabled);
     }
     if (hide != 0) return 1;
     text_depth_set(0.0f);

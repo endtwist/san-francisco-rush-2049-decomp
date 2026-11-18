@@ -7,13 +7,14 @@
  * ROM: 0x80016CE0 (16 bytes)
  */
 #include "pp_rt.h"
+#include "records.h"
 
 s32 pp_data_sdir_compare(u32 left, u32 right);
 
 s32 pp_data_sdir_compare(u32 left, u32 right)
 {
     {
-        return pp_ld_u16(left) - pp_ld_u16(right);
+        return LDR(unk_80042648, left, key) - pp_ld_u16(right);
     }
 }
 

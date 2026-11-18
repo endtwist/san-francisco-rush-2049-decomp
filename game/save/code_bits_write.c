@@ -11,6 +11,7 @@
  */
 #include "pp_rt.h"
 #include "state.h"
+#include "records.h"
 
 s32 pp_code_bits_write(u32 value, u32 nbits);
 
@@ -24,7 +25,7 @@ s32 pp_code_bits_write(u32 value, u32 nbits)
             return 0;
         for (i = 0; (u32)i < nbits; ({ u32 _t1 = 0x801170F4u; u16 _o = pp_ld_u16(_t1); u16 _n = (u16)(_o + 1); pp_st_u16(_t1, _n); _o; }), value = value >> 1, i++)
             {
-                ({ u32 _t2 = 0x8012E618u + (u32)(LD(code_bits.cursor) >> 3) * 1u; pp_st_u8(_t2, (u8)(pp_ld_u8(_t2) | ((value & 1) << (LD(code_bits.cursor) & 7 & 31)))); });
+                ({ u32 _t2 = 0x8012E618u + (u32)(LD(code_bits.cursor) >> 3) * 1u; STR(Route_x, _t2, bits, (u8)(LDR(Route_x, _t2, bits) | ((value & 1) << (LD(code_bits.cursor) & 7 & 31)))); });
             }
         return 1;
     }

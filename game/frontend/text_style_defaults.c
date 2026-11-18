@@ -6,6 +6,7 @@
  * ROM: 0x800B6748 (64 bytes)
  */
 #include "pp_rt.h"
+#include "records.h"
 
 void pp_text_style_defaults(u32 rgba, u32 amount, u32 x, u32 y, u32 bank, u32 mode, u32 variant);
 
@@ -14,7 +15,7 @@ void pp_text_style_defaults(u32 rgba, u32 amount, u32 x, u32 y, u32 bank, u32 mo
     {
         pp_st_u8(rgba + 0 * 1u, pp_st_u8(rgba + 1 * 1u, pp_st_u8(rgba + 2 * 1u, 230)));
         pp_st_u8(rgba + 3 * 1u, 255);
-        pp_st_f32(amount, -1.0f);
+        STR(unk_80114744_4, amount, amount, -1.0f);
         pp_st_s16(x, 0);
         pp_st_s16(y, 0);
         pp_st_s8(bank, -1);

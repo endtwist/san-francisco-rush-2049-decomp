@@ -15,6 +15,7 @@
 #include <math.h>
 #include "rom_calls.h"
 #include "state.h"
+#include "records.h"
 
 #define G_NCARS     0x80152744u   /* s8 active car count (rebuilt here) */
 #define G_NSLOTS    0x801543CAu   /* s16 */
@@ -102,9 +103,9 @@ static void init_slot(s32 i)
         pp_st_s8(car + 9, 0);
         pp_st_s8(car + 10, 1);
         pp_st_s8(car + 11, tab(0, 0, car));
-        pp_st_s8(car + 12, (s8)(pp_ld_s16(car + 0x7C6) & 3));
-        pp_st_s8(car + 13, tab(2, 0, car));
-        pp_st_s8(car + 14, tab(3, 0, car));
+        STR(Car, car, category, (s8)(pp_ld_s16(car + 0x7C6) & 3));
+        STR(Car, car, traction_type, tab(2, 0, car));
+        STR(Car, car, mass_type, tab(3, 0, car));
         pp_st_s8(car + 15, tab(4, 0, car));
         set_options(car, rec, slot);
     }

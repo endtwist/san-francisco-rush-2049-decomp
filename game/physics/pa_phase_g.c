@@ -17,6 +17,7 @@
 #include "physics/physai.h"
 #include "rom_calls.h"
 #include "state.h"
+#include "records.h"
 
 static f32 mag(u32 v) { return vec3_length(v); }
 
@@ -26,7 +27,7 @@ void phys_phase_g(u32 car)
     const u32 v = car + 0x40, w = car + 0x4C;
     for (u32 i = 0; i < 3; i++) d[i] = LDF(car + 0x28 + 4 * i) * LDF(car + 0x634);
     for (u32 i = 0; i < 3; i++) STF(v + 4 * i, d[i] + LDF(v + 4 * i));
-    if (LDF(car + 0x3D0) < RO_F32(0x801243B4u)) {
+    if (LDR(Car, car, throttle) < RO_F32(0x801243B4u)) {
         f32 eps = RO_F32(0x801243B8u);
         if (fabsf(LDF(v + 0)) < eps) STF(v + 0, 0.0f);
         if (fabsf(LDF(v + 8)) < eps) STF(v + 8, 0.0f);
@@ -40,7 +41,7 @@ void phys_phase_g(u32 car)
         return;
     }
     for (u32 i = 0; i < 3; i++) d[i] = LDF(car + 0x34 + 4 * i) * LDF(car + 0x634);
-    if (LDF(car + 0x650) != 0.0f) {
+    if (LDR(Car, car, vec_length) != 0.0f) {
         f32 k = RO_F32(0x801243BCu);
         for (u32 i = 0; i < 3; i++) d[i] = d[i] - LDF(w + 4 * i) * k;
     }

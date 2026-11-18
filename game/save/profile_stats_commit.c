@@ -13,6 +13,7 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_profile_stats_commit(u32 handle, u8 mode);
 
@@ -27,7 +28,7 @@ void pp_profile_stats_commit(u32 handle, u8 mode)
                     record = data + (u32)(mode * 96) * 1u - 1108 * 1u;
                 else
                     record = data + (u32)(mode * 96) * 1u + 140 * 1u;
-                pp_st_u32(record, pak_block_checksum(record + 4 * 1u, 92));
+                STR(ghost_47548, record, checksum, pak_block_checksum(record + 4 * 1u, 92));
                 pak_note_mark_dirty(pp_ld_u32(pp_ld_u32(handle + 0 /*Handle.object*/) + 8 /*Object.lookup*/), record, 96);
             }
         else

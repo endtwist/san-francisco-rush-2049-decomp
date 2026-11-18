@@ -39,7 +39,7 @@
 "sites_executed": 195,
 "sites_total": 197,
 "src": "game/hud/AnimateTraffic.c",
-"src_sha": "548d6ab3222c5a4e7fd97cca22dd52db17fb1e9bd6b3d2eb187d99017a4f133e"
+"src_sha": "72fd91f6718de16a6ae62d380c4dbcd45b63d9aa3994b23d8c12df5ff9973814"
 },
 "GetHighScoreName": {
 "code_lines": 157,
@@ -704,7 +704,7 @@
 "sites_executed": 25,
 "sites_total": 25,
 "src": "game/hud/pause_confirm_draw.c",
-"src_sha": "0fd3238726b9162b64d28c061afc79383003fdf32858bf5a68355ecb21134085"
+"src_sha": "7db1d1ef5adddba6810c357f5bb790efcc0c7a70bc02adafb9a956c98c18b608"
 },
 "pause_panel_setup": {
 "code_lines": 87,
@@ -914,7 +914,7 @@
 "sites_executed": 63,
 "sites_total": 66,
 "src": "game/frontend/results_screen_mode_set.c",
-"src_sha": "f1ef5b4481c65ae44000e16f1431cc594449ee5fbcbc0b9b1fe2b34713844fdc"
+"src_sha": "afa6113c81e385e463c75c43abf10987e1c53aca1c92a783eca5ae06754f8d47"
 },
 "results_standings_text": {
 "code_lines": 64,

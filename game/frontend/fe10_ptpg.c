@@ -22,6 +22,7 @@
 #include <string.h>
 #include "rom_calls.h"
 #include "state.h"
+#include "records.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -198,12 +199,12 @@ void fe_records_stats(void)
         u32 s4 = S16(y);
         text_draw(S16(lx), s4, s0);
         switch (s1) {
-        case 0: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8B38u), A(pp_ld_u32(s3 + 4))); break;
-        case 1: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8B3Cu), A(pp_ld_u32(s3 + 8))); break;
-        case 2: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8B40u), A(pp_ld_u32(s3 + 0xC))); break;
-        case 3: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8B44u), A(pp_ld_u16(s3 + 0x10))); break;
+        case 0: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8B38u), A(LDR(unk_80151410, s3, stat_0))); break;
+        case 1: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8B3Cu), A(LDR(unk_80151410, s3, stat_1))); break;
+        case 2: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8B40u), A(LDR(unk_80151410, s3, stat_2))); break;
+        case 3: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8B44u), A(LDR(unk_80151410, s3, stat_3))); break;
         case 4: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8B48u), A(pp_ld_u16(s3 + 0x12))); break;
-        case 5: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8B4Cu), A(pp_ld_u32(s3 + 0x14))); break;
+        case 5: CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8B4Cu), A(LDR(unk_80151410, s3, stat_4))); break;
         case 6: {
             u32 r = unl_bitcount(pp_ld_u16(s3 + 0x3C) & 0xFFu, 0x10);
             CV(0x800B4360u, "iii", "text_sprintf", 3, A(s2), A(0x803B8B50u), A(r));
@@ -497,7 +498,7 @@ static void page6(u32 fp)
         u32 yy = S16(y);
         pp_st_u32(fp + 0x84, yy);
         text_draw(S16(lx), yy, buf);
-        CV(0x800B4360u, "iii", "text_sprintf", 3, A(buf), A(0x803B8B64u), A(pp_ld_u32(s3 + 0x14)));
+        CV(0x800B4360u, "iii", "text_sprintf", 3, A(buf), A(0x803B8B64u), A(LDR(unk_80151410, s3, stat_4)));
         text_draw((s32)pp_ld_s16(fp + 0x7E), (s32)pp_ld_s16(fp + 0x86), buf);
         y += text_line_height();
     }

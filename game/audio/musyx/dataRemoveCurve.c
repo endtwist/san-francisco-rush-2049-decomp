@@ -11,6 +11,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 s32 pp_dataRemoveCurve(u16 id);
 
@@ -25,7 +26,7 @@ s32 pp_dataRemoveCurve(u16 id)
             }
         if (i != LD(data_registry.curve_count))
             {
-                if (({ u32 _t1 = 0x80038610u + (u32)i * 8u + 6 /*.references*/; u16 _o = pp_ld_u16(_t1); u16 _n = (u16)(_o - 1); pp_st_u16(_t1, _n); _n; }) == 0)
+                if (({ u32 _t1 = 0x80038610u + (u32)i * 8u + 6 /*.references*/; u16 _o = LDR(data_registry_118, _t1, references); u16 _n = (u16)(_o - 1); STR(data_registry_118, _t1, references, _n); _n; }) == 0)
                     {
                         for (j = i + 1; j < LD(data_registry.curve_count); j++)
                             {

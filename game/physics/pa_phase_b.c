@@ -18,6 +18,7 @@
  */
 #include "physics/physai.h"
 #include "rom_calls.h"
+#include "records.h"
 
 static void wheel_frame(u32 car, u32 i, f32 steer)
 {
@@ -44,7 +45,7 @@ void phys_phase_b(u32 car)
     wheel_frame(car, 3, 0.0f);
     tire_force(car, 0, 1, 0);
     tire_force(car, 1, 0, 0);
-    f32 t = 1.0f - LDF(car + 0x3D0);
+    f32 t = 1.0f - LDR(Car, car, throttle);
     if (LDF(car + 0x64 + 8) < 0.0f) STF(car + 0x64 + 8, LDF(car + 0x64 + 8) * t);
     if (LDF(car + 0x70 + 8) < 0.0f) STF(car + 0x70 + 8, LDF(car + 0x70 + 8) * t);
     s32 poor = (LDW(code + 8) == 1 || LDW(code + 8) == 2) && (LDW(code + 12) == 1 || LDW(code + 0) == 2);
@@ -55,11 +56,11 @@ void phys_phase_b(u32 car)
 
     u32 rec = PA_RECS + (u32)LDH(car + 0x7C6) * PA_REC_STRIDE;
     if (!LDB(rec + 0x35A) && LDW(code + 0) == 8 && LDW(code + 4) == 8 && LDW(code + 8) == 8 && LDW(code + 12) == 8) {
-        STF(car + 0x58, LDF(car + 0x2EC) * (f32)LDB(0x80142726u) * (f32)LDB(0x80142726u) * 80.0f);
-        STF(car + 0x5C, LDF(car + 0x2F8) * (f32)LDB(0x80142726u) * (f32)LDB(0x80142726u) * 80.0f);
+        STR(Car, car, time_x, LDF(car + 0x2EC) * (f32)LDB(0x80142726u) * (f32)LDB(0x80142726u) * 80.0f);
+        STR(Car, car, time_y, LDF(car + 0x2F8) * (f32)LDB(0x80142726u) * (f32)LDB(0x80142726u) * 80.0f);
     } else {
-        STF(car + 0x58, 0.0f);
-        STF(car + 0x5C, 0.0f);
+        STR(Car, car, time_x, 0.0f);
+        STR(Car, car, time_y, 0.0f);
     }
     f32 s;
     if (!LDB(rec + 0x35A))
@@ -76,20 +77,20 @@ void phys_phase_b(u32 car)
         k = LDF(P + 4 * 22);
     }
     if (s > 0.0f)
-        STF(car + 0x60, -(LDF(P + 4 * 23) + base + k * s * s));
+        STR(Car, car, time_z, -(LDF(P + 4 * 23) + base + k * s * s));
     else
-        STF(car + 0x60, LDF(P + 4 * 23) + base + k * s * s);
+        STR(Car, car, time_z, LDF(P + 4 * 23) + base + k * s * s);
     if (LDH(car + 0x3F8)) {
         s32 row = LDB(car + 0x7CC) == 2 ? LDH(car + 0x7C6) + 1 : 0;
         s8 idx = LDB(0x8011128Cu + (u32)row * 13u + LDUB(car + 8));
-        STF(car + 0x60, LDF(car + 0x60) * LDF(0x8011416Cu + (u32)(s32)idx * 4u));
+        STR(Car, car, time_z, LDR(Car, car, time_z) * LDF(0x8011416Cu + (u32)(s32)idx * 4u));
     }
     if (LDW(code + 12) == 1 && LDW(code + 8) == 1)
-        STF(car + 0x60, LDF(car + 0x60) +
-                            LDF(0x80114160u) * (LDB(0x80142DB0u) == 2 ? RO_F32(0x801243D0u) : 1.0f - LDF(car + 0x5B4)) * s);
+        STR(Car, car, time_z, LDR(Car, car, time_z) +
+                            LDF(0x80114160u) * (LDB(0x80142DB0u) == 2 ? RO_F32(0x801243D0u) : 1.0f - LDR(Car, car, torque_scale)) * s);
     else if (LDW(code + 12) == 2 && LDW(code + 8) == 2)
-        STF(car + 0x60, LDF(car + 0x60) +
-                            LDF(0x80114164u) * (LDB(0x80142DB0u) == 2 ? RO_F32(0x801243D4u) : 1.0f - LDF(car + 0x5B4)) * s);
+        STR(Car, car, time_z, LDR(Car, car, time_z) +
+                            LDF(0x80114164u) * (LDB(0x80142DB0u) == 2 ? RO_F32(0x801243D4u) : 1.0f - LDR(Car, car, torque_scale)) * s);
     else
-        STF(car + 0x60, LDF(car + 0x60) + LDF(0x80114168u) * (LDB(0x80142DB0u) == 2 ? 0.0f : LDF(car + 0x5B4)) * s);
+        STR(Car, car, time_z, LDR(Car, car, time_z) + LDF(0x80114168u) * (LDB(0x80142DB0u) == 2 ? 0.0f : LDR(Car, car, torque_scale)) * s);
 }

@@ -16,6 +16,7 @@
 #include "race/race.h"
 #include "rom_calls.h"
 #include "state.h"
+#include "records.h"
 
 #define G_MODE      0x8014A110u
 #define G_STATE     0x801174B4u
@@ -77,14 +78,14 @@ static void viewed_car_cycle(void)
 static s32 attract_camera(u32 rec, s32 s, s32 m)
 {
     u32 last = G_LAST + (u32)s * 4u, delay = G_DELAY + (u32)s * 4u;
-    f32 clock = pp_ld_f32(G_CLOCK), t0 = pp_ld_f32(last);
-    if (!(pp_ld_f32(delay) < clock - t0) && !(clock < t0)) return m;
+    f32 clock = pp_ld_f32(G_CLOCK), t0 = LDR(unk_801106A0_4, last, last_clock);
+    if (!(LDR(snd_priority_tree_1132, delay, delay) < clock - t0) && !(clock < t0)) return m;
     if (m == 4) return m;
     if (!(viGetTimeToDeadline() > 3.0f)) return m;
-    pp_st_f32(last, pp_ld_f32(G_CLOCK));
+    STR(unk_801106A0_4, last, last_clock, pp_ld_f32(G_CLOCK));
     u32 r1 = lcg(), r2 = lcg();
     f32 a = (f32)(s32)((r1 >> 16) & 0x7FFF) * 1.0f / 32768.0f;
-    pp_st_f32(delay, (f32)(a + 2.5));
+    STR(snd_priority_tree_1132, delay, delay, (f32)(a + 2.5));
     switch (f2u_rz((f32)(s32)((r2 >> 16) & 0x7FFF) * 11.0f / 32768.0f)) {
     case 0: return 0;
     case 1: zero_vec(G_VEC + (u32)s * 12u); return 1;
@@ -93,7 +94,7 @@ static s32 attract_camera(u32 rec, s32 s, s32 m)
     case 4: init_view3(rec); return 10;
     default:
         init_camera_on_track(rec);
-        pp_st_f32(delay, 3.0f);
+        STR(snd_priority_tree_1132, delay, delay, 3.0f);
         return 6;
     }
 }
@@ -126,15 +127,15 @@ static s32 pad_camera(u32 in, u32 rec, s32 m)
 static void wheel_contacts(u32 car, s32 s)
 {
     u32 cnt = G_CONTACTS + (u32)s, avg = G_AVERAGE + (u32)s * 4u;
-    pp_st_s8(cnt, 0);
+    STR(elimination_timer_4, cnt, count, 0);
     pp_st_f32(avg, 0.0f);
     for (u32 w = 0; w < 16u; w += 4u) {
         if (pp_ld_f32(car + 0x5EC + w) < 4.0f) {
-            pp_st_s8(cnt, (s8)(pp_ld_s8(cnt) + 1));
+            STR(elimination_timer_4, cnt, count, (s8)(LDR(elimination_timer_4, cnt, count) + 1));
             pp_st_f32(avg, pp_ld_f32(avg) + pp_ld_f32(car + 0x5CC + w));
         }
     }
-    s32 n = pp_ld_s8(cnt);
+    s32 n = LDR(elimination_timer_4, cnt, count);
     if (n >= 3) pp_st_f32(avg, pp_ld_f32(avg) / (f32)n);
     else pp_st_f32(avg, 0.0f);
 }

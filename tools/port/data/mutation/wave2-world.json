@@ -39,7 +39,7 @@
 "sites_executed": 28,
 "sites_total": 28,
 "src": "game/hud/AnimateWrongWay.c",
-"src_sha": "e6d20736425b340c5d15b6a13221a0fda5304a4365a1c4d80fbcbeb45531a040"
+"src_sha": "3e7646a0c11fc51c2ad943c62172e730c3a5a9c33713633c051fe5088fc707de"
 },
 "anim_object_sound_update": {
 "code_lines": 57,
@@ -180,7 +180,7 @@
 "sites_executed": 65,
 "sites_total": 65,
 "src": "game/audio/car_sounds_start.c",
-"src_sha": "9eff05affbceb15fd6bd4d4f3d2ff3dd28655df1149d70408770557fa3d5ec65"
+"src_sha": "90b8f6a754860114cb623f011efe92cc88c9b06cf9dbc8327b0911471b70df35"
 },
 "car_visuals_update": {
 "code_lines": 136,
@@ -679,7 +679,7 @@
 "sites_executed": 70,
 "sites_total": 70,
 "src": "game/save/profile_stats_commit.c",
-"src_sha": "9502bc17ec84f3f15f9073ff6a6194bdb94d2769fb14b1ffcc0b3e1292fa08de"
+"src_sha": "d813d4616184fd426ecb861a1fd81edde2b8ecc6a039afece13b48dfb15fda72"
 },
 "race_clock_preset": {
 "code_lines": 21,
@@ -763,7 +763,7 @@
 "sites_executed": 92,
 "sites_total": 92,
 "src": "game/render/race_prepare_step.c",
-"src_sha": "3c79246b515d1e2416b355e3d233117422934d665adcddab233b9b97bd17fed4"
+"src_sha": "cf306424d37af5d485069e1be4dad8af784f4a4e03add8396c2f2f5dedf9cb23"
 },
 "respawn_node_select": {
 "code_lines": 176,
@@ -784,7 +784,7 @@
 "sites_executed": 139,
 "sites_total": 173,
 "src": "game/cars/respawn_node_select.c",
-"src_sha": "22d7502dcfe8d6db3044456b81050ef1026bce57dd0d05c35d6bfa83eb9bac8d"
+"src_sha": "d5ea6a254b567e120e435b632816554079d5175b00f3b21f72ffdb65f364af88"
 },
 "results_cell_box_draw": {
 "code_lines": 30,

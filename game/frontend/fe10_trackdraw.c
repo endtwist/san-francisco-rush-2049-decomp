@@ -12,6 +12,7 @@
 #include <string.h>
 #include "rom_calls.h"
 #include "state.h"
+#include "records.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -225,7 +226,7 @@ static void row_value(u32 fp, s32 kind, s32 s1, s32 s2)
         break;
     case 9: printv(fp, s1, s2, 0x803B9254u, pp_ld_s8(opt + 0x26)); break;
     case 10: printv(fp, s1, s2, 0x803B9258u, pp_ld_s8(opt + 0x27)); break;
-    case 11: put(s1, s2, onoff(0x20, pp_ld_s8(opt + 0x28) != 0)); break;
+    case 11: put(s1, s2, onoff(0x20, LDR(opt, opt, toggle) != 0)); break;
     case 12: put(s1, s2, onoff(0x20, LD(hhigh) != 0)); break;
     case 13:
         if (pp_ld_u32(0x8014A110u) == 3) {

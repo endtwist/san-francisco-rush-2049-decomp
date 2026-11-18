@@ -21,6 +21,7 @@
 #include "boot.h"
 #include "rom_calls.h"
 #include "state.h"
+#include "records.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -46,7 +47,7 @@ void bv_mode_build(void)
     rom_memcpy(pp_ld_u32(0x8002B014u), LD(gViewportStruct), 0x50);
     u32 m = pp_ld_u32(0x8002B014u), base = LD(gViewportStruct);
     {
-        u32 a = pp_ld_u32(m + 0x20), b = pp_ld_u32(base + 0x20);
+        u32 a = pp_ld_u32(m + 0x20), b = LDR(t_dbits_4, base, comregs_xscale);
         f32 fa = (f32)(s32)a; if ((s32)a < 0) fa = fa + 4294967296.0f;
         f32 fb = (f32)(s32)b; if ((s32)b < 0) fb = fb + 4294967296.0f;
         f32 q = fa / fb;

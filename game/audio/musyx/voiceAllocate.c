@@ -18,6 +18,7 @@
  * ROM: 0x8001F13C (1456 bytes)
  */
 #include "pp_rt.h"
+#include "records.h"
 
 #define VOICE(i)   (0x8004BEB8u + (u32)(i) * 0x1A0u)
 #define FIRST(l)   (0x80050548u + (u32)(l))
@@ -113,18 +114,18 @@ L5C4:
         return -1;
     {
         u32 e = FREEL(best);
-        if (pp_ld_u16(e + 2) == 1) {
-            u32 p = pp_ld_u8(e), n;
+        if (LDR(unk_80050440_4, e, active) == 1) {
+            u32 p = LDR(unk_80050440_4, e, previous), n;
             if (p != 0xFF)
-                pp_st_u8(FREEL(p) + 1, pp_ld_u8(e + 1));
+                pp_st_u8(FREEL(p) + 1, LDR(unk_80050440_4, e, next));
             else
-                pp_st_u8(0x800504C0u, pp_ld_u8(e + 1));
-            n = pp_ld_u8(e + 1);
+                pp_st_u8(0x800504C0u, LDR(unk_80050440_4, e, next));
+            n = LDR(unk_80050440_4, e, next);
             if (n != 0xFF)
-                pp_st_u8(FREEL(n), pp_ld_u8(e));
+                pp_st_u8(FREEL(n), LDR(unk_80050440_4, e, previous));
             if ((u32)best == pp_ld_u8(0x800504C1u))
-                pp_st_u8(0x800504C1u, pp_ld_u8(e));
-            pp_st_u16(e + 2, 0);
+                pp_st_u8(0x800504C1u, LDR(unk_80050440_4, e, previous));
+            STR(unk_80050440_4, e, active, 0);
         } else if (pp_ld_u8(VOICE(best) + 0x4C)) {
             pp_st_u8(0x800504C2u, (u8)(pp_ld_u8(0x800504C2u) - 1));
         } else {

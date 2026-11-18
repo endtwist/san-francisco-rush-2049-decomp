@@ -10,6 +10,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 #define W2_CUR      0x80140B20u   /* current screen mode */
 #define W2_SND      0x801148CCu   /* looping sound handle */
@@ -48,7 +49,7 @@ static void w2_player_boxes(void)
         u32 slot = 0x80149418u + (u32)i * 4u;
         if (pp_ld_u32(slot) != 0) continue;
         u32 r = 0x801148E8u + (u32)(LD(g_nplayers) * 48) + (u32)(i * 12) - 0x30u;
-        s32 x = pp_ld_s16(r), y = pp_ld_s16(r + 2), w = pp_ld_s16(r + 4), h = pp_ld_s16(r + 6);
+        s32 x = LDR(unlocks_4, r, x), y = LDR(unlocks_4, r, y), w = LDR(unlocks_4, r, w), h = LDR(unlocks_4, r, h);
         pp_st_u32(slot, w2_box(x, y, w + x, h + y));
     }
     w2_wait(600.0f);

@@ -12,6 +12,7 @@
 #include <string.h>
 #include "rom_calls.h"
 #include "state.h"
+#include "records.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -26,8 +27,8 @@ static void dl(u32 w0, u32 w1)
 {
     u32 p = LD(gfx2p);
     ST(gfx2p, p + 8);
-    pp_st_u32(p + 4, w1);
-    pp_st_u32(p, w0);
+    STR(track_render_x, p, word1, w1);
+    STR(track_render_x, p, word0, w0);
 }
 
 /* FA prim colour, grey level g (byte) */

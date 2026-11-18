@@ -15,6 +15,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 #define ACTIVE   0x80038344u
 #define FREEL    0x80038348u
@@ -26,15 +27,15 @@
 u32 pp_hw_codebook_fetch(u32 id)
 {
     u32 head = LD(g_active), n, fr, c, r;
-    for (n = head; n != 0; n = pp_ld_u32(n)) {
-        if (pp_ld_u32(n + 0xC) == id) {
-            pp_st_u16(n + 0x10, 2);
+    for (n = head; n != 0; n = LDR(heap_8010FC80_1920, n, next)) {
+        if (LDR(heap_8010FC80_1920, n, id) == id) {
+            STR(heap_8010FC80_1920, n, countdown, 2);
             return pp_ld_u32(n + 8);
         }
     }
     fr = LD(g_freel);
     if (fr != 0) {
-        u32 nx = pp_ld_u32(fr);
+        u32 nx = LDR(heap_8010FC80_1920, fr, next);
         ST(g_freel, nx);
         if (nx != 0) {
             pp_st_u32(nx + 4, 0);
@@ -44,16 +45,16 @@ u32 pp_hw_codebook_fetch(u32 id)
             pp_st_u32(head + 4, fr);
             head = LD(g_active);
         }
-        pp_st_u32(fr, head);
+        STR(heap_8010FC80_1920, fr, next, head);
         ST(g_active, fr);
         n = fr;
     } else {
         n = head;
-        while (n != 0 && pp_ld_u16(n + 0x10) != 0)
-            n = pp_ld_u32(n);
+        while (n != 0 && LDR(heap_8010FC80_1920, n, countdown) != 0)
+            n = LDR(heap_8010FC80_1920, n, next);
     }
-    pp_st_u16(n + 0x10, 2);
-    pp_st_u32(n + 0xC, id);
+    STR(heap_8010FC80_1920, n, countdown, 2);
+    STR(heap_8010FC80_1920, n, id, id);
     c = LD(g_counter) + 0xC;
     pp_st_u32(pp_sp + 0, id);                         /* sw a2, 0x20(sp): caller home slot */
     ST(g_counter, c);

@@ -20,6 +20,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 #define HEAD   0x80038358u
 #define TAIL   0x80038354u
@@ -50,14 +51,14 @@ void pp_hw_sample_cache_resolve(u32 out, u32 a1, u32 a2, u32 tag)
                                   pp_st_u32(fp + 0x64u + 4u * s4, (len)); s4 = (s4 + 1) & 0xFFFF; } while (0)
     for (s0 = LD(head_038358); s0; s0 = nx) {
         u32 base;
-        nx = pp_ld_u32(s0 + 4);
-        if (tag != pp_ld_u32(s0 + 0xC))
+        nx = LDR(heap_8010FC80_6144, s0, prev_node);
+        if (tag != LDR(heap_8010FC80_6144, s0, tag))
             continue;
-        base = pp_ld_u32(s0 + 8);
+        base = LDR(heap_8010FC80_6144, s0, sample_start);
         if (!(base < end0) || !(lo0 < base))
             continue;
         {
-            u32 fill = pp_ld_u32(s0 + 0x10), rend = s5 + s3;
+            u32 fill = LDR(heap_8010FC80_6144, s0, sample_end), rend = s5 + s3;
             if (fill != 0x600u && base + fill < rend) {
                 if (!(rend < base + 0x600u))
                     s1 = 0x600u - fill;
@@ -65,44 +66,44 @@ void pp_hw_sample_cache_resolve(u32 out, u32 a1, u32 a2, u32 tag)
                     s1 = (rend - base - fill + 0xFFu) & ~0xFFu;
                 pp_st_u32(fp + 0x78u, nx);                 /* spilled across the call */
                 dma_call();
-                DMA_ENTRY(s1, pp_ld_u32(s0 + 8) + pp_ld_u32(s0 + 0x10), pp_ld_u32(s0 + 0x14) + pp_ld_u32(s0 + 0x10));
+                DMA_ENTRY(s1, LDR(heap_8010FC80_6144, s0, sample_start) + LDR(heap_8010FC80_6144, s0, sample_end), pp_ld_u32(s0 + 0x14) + LDR(heap_8010FC80_6144, s0, sample_end));
                 nx = pp_ld_u32(fp + 0x78u);
-                pp_st_u32(s0 + 0x10, pp_ld_u32(s0 + 0x10) + s1);
+                STR(heap_8010FC80_6144, s0, sample_end, LDR(heap_8010FC80_6144, s0, sample_end) + s1);
             }
         }
         if (s0 != LD(head_038358)) {                       /* move to the front */
-            u32 p = pp_ld_u32(s0), n = pp_ld_u32(s0 + 4);
+            u32 p = LDR(heap_8010FC80_6144, s0, next_node), n = LDR(heap_8010FC80_6144, s0, prev_node);
             if (p) {
-                pp_st_u32(p + 4, n);
-                p = pp_ld_u32(s0); n = pp_ld_u32(s0 + 4);
+                STR(heap_8010FC80_6144, p, prev_node, n);
+                p = LDR(heap_8010FC80_6144, s0, next_node); n = LDR(heap_8010FC80_6144, s0, prev_node);
             }
             if (n)
-                pp_st_u32(n, p);
+                STR(heap_8010FC80_6144, n, next_node, p);
             else
                 ST(g_tail, p);
             pp_st_u32(LD(head_038358), s0);
-            pp_st_u32(s0, 0);
-            pp_st_u32(s0 + 4, LD(head_038358));
+            STR(heap_8010FC80_6144, s0, next_node, 0);
+            STR(heap_8010FC80_6144, s0, prev_node, LD(head_038358));
             ST(head_038358, s0);
         }
-        base = pp_ld_u32(s0 + 8);
+        base = LDR(heap_8010FC80_6144, s0, sample_start);
         if (s5 < base) {                                   /* line covers the request's tail */
             u32 len;
             pp_st_u32(fp + 0x6Cu + 4u * s4, pp_ld_u32(s0 + 0x14));
-            pp_st_u32(fp + 0x5Cu + 4u * s4, pp_ld_u32(s0 + 8));
-            len = s3 - pp_ld_u32(s0 + 8) + s5;
+            pp_st_u32(fp + 0x5Cu + 4u * s4, LDR(heap_8010FC80_6144, s0, sample_start));
+            len = s3 - LDR(heap_8010FC80_6144, s0, sample_start) + s5;
             pp_st_u32(fp + 0x64u + 4u * s4, len);
             s4 = (s4 + 1) & 0xFFFF;
             s3 -= len;
-        } else if (base + pp_ld_u32(s0 + 0x10) < s5 + s3) { /* line covers the request's front */
+        } else if (base + LDR(heap_8010FC80_6144, s0, sample_end) < s5 + s3) { /* line covers the request's front */
             u32 len;
             pp_st_u32(fp + 0x6Cu + 4u * s4, pp_ld_u32(s0 + 0x14) + s5 - base);
             pp_st_u32(fp + 0x5Cu + 4u * s4, s5);
-            len = pp_ld_u32(s0 + 8) + pp_ld_u32(s0 + 0x10) - s5;
+            len = LDR(heap_8010FC80_6144, s0, sample_start) + LDR(heap_8010FC80_6144, s0, sample_end) - s5;
             pp_st_u32(fp + 0x64u + 4u * s4, len);
             s4 = (s4 + 1) & 0xFFFF;
             s3 -= len;
-            s5 = pp_ld_u32(s0 + 8) + pp_ld_u32(s0 + 0x10);
+            s5 = LDR(heap_8010FC80_6144, s0, sample_start) + LDR(heap_8010FC80_6144, s0, sample_end);
         } else {                                           /* request inside the line */
             PIECE(s5, s3, pp_ld_u32(s0 + 0x14) + s5 - base);
             s3 = 0;
@@ -116,28 +117,28 @@ void pp_hw_sample_cache_resolve(u32 out, u32 a1, u32 a2, u32 tag)
             s0 = hw_sample_cache_take_line(tag);
             v1 = s3 + s1;
             a2n = s5 - s1;
-            pp_st_u32(s0 + 8, a2n);
-            pp_st_u32(s0 + 0xC, tag);
+            STR(heap_8010FC80_6144, s0, sample_start, a2n);
+            STR(heap_8010FC80_6144, s0, tag, tag);
             if (!(v1 < 0x601u)) {
                 u32 len;
-                pp_st_u32(s0 + 0x10, 0x600u);
+                STR(heap_8010FC80_6144, s0, sample_end, 0x600u);
                 pp_st_u32(fp + 0x48u, a2n);
                 dma_call();
-                DMA_ENTRY(0x600u, pp_ld_u32(s0 + 8), pp_ld_u32(s0 + 0x14));
+                DMA_ENTRY(0x600u, LDR(heap_8010FC80_6144, s0, sample_start), pp_ld_u32(s0 + 0x14));
                 a2n = pp_ld_u32(fp + 0x48u);
                 pp_st_u32(fp + 0x6Cu + 4u * s4, pp_ld_u32(s0 + 0x14) + s1);
-                pp_st_u32(fp + 0x5Cu + 4u * s4, pp_ld_u32(s0 + 8) + s1);
+                pp_st_u32(fp + 0x5Cu + 4u * s4, LDR(heap_8010FC80_6144, s0, sample_start) + s1);
                 len = 0x600u - s1;
                 pp_st_u32(fp + 0x64u + 4u * s4, len);
                 s4 = (s4 + 1) & 0xFFFF;
                 s5 = a2n + 0x600u;
                 s3 -= len;
             } else {
-                pp_st_u32(s0 + 0x10, (v1 + 0xFFu) & ~0xFFu);
+                STR(heap_8010FC80_6144, s0, sample_end, (v1 + 0xFFu) & ~0xFFu);
                 dma_call();
-                DMA_ENTRY(pp_ld_u32(s0 + 0x10), pp_ld_u32(s0 + 8), pp_ld_u32(s0 + 0x14));
+                DMA_ENTRY(LDR(heap_8010FC80_6144, s0, sample_end), LDR(heap_8010FC80_6144, s0, sample_start), pp_ld_u32(s0 + 0x14));
                 pp_st_u32(fp + 0x6Cu + 4u * s4, pp_ld_u32(s0 + 0x14) + s1);
-                pp_st_u32(fp + 0x5Cu + 4u * s4, pp_ld_u32(s0 + 8) + s1);
+                pp_st_u32(fp + 0x5Cu + 4u * s4, LDR(heap_8010FC80_6144, s0, sample_start) + s1);
                 pp_st_u32(fp + 0x64u + 4u * s4, s3);
                 s4 = (s4 + 1) & 0xFFFF;
                 s3 = 0;

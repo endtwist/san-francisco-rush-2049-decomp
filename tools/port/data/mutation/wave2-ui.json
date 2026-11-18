@@ -81,7 +81,7 @@
 "sites_executed": 97,
 "sites_total": 97,
 "src": "game/save/blast_effect_spawn.c",
-"src_sha": "953ddc5fdf6b792fc1defab85823d168ccd9425f9b6c8e95d9f50ffb347b8580"
+"src_sha": "108fd3d0e602257cd10c19acd70cd4ed066837c2232df9f19bf99dc9206d3f5e"
 },
 "car_effects_update": {
 "code_lines": 74,
@@ -123,7 +123,7 @@
 "sites_executed": 327,
 "sites_total": 359,
 "src": "game/input/car_impact_feedback.c",
-"src_sha": "7287436cdfe64193b015f453ca267ee112df9413add8854a980b6444b2ceded8"
+"src_sha": "6be91e14b0376ee7d7b94175ed6be87ce3613590388e1b54f9f6ee90c238d383"
 },
 "controller_poll": {
 "code_lines": 81,
@@ -387,7 +387,7 @@
 "sites_executed": 84,
 "sites_total": 88,
 "src": "game/input/pad_process.c",
-"src_sha": "d1fe84479701d853b8f68fa1b51558d6c6f3031ffee6cc768d086b0ec819b8b8"
+"src_sha": "bdd528152860cbf0e31f1937f4e96d0e2c5d628fb22115dd62d87118840dfdf8"
 },
 "pak_poll": {
 "code_lines": 607,
@@ -703,7 +703,7 @@
 "sites_executed": 109,
 "sites_total": 132,
 "src": "game/frontend/text_draw_string.c",
-"src_sha": "93545fe7e5a9fbd9560ddcbf4e31f3fbce0984cd97b83c28cbd97e08253ef9df"
+"src_sha": "a52f85b6f3b587363e68b940f224ddc280fe216680a5c6fbd96b24be7715cf86"
 },
 "text_font_set": {
 "code_lines": 24,

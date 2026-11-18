@@ -18,6 +18,7 @@
 #include <math.h>
 #include "rom_calls.h"
 #include "state.h"
+#include "records.h"
 
 #define G_ELIM     0x80142760u
 #define G_MODE     0x8014A110u
@@ -120,7 +121,7 @@ static f32 u8f(u32 a)                       /* lbu; cvt.s.w; bgez / +2^32 */
 }
 static void st3(u32 dst, f32 x, f32 y, f32 z) { pp_st_f32(dst, x); pp_st_f32(dst + 4, y); pp_st_f32(dst + 8, z); }
 static void cp3(u32 dst, u32 src) { st3(dst, pp_ld_f32(src), pp_ld_f32(src + 4), pp_ld_f32(src + 8)); }
-static void zero_grid(u32 car) { pp_st_f32(car + 0x704, 0.0f); pp_st_f32(car + 0x708, 0.0f); pp_st_f32(car + 0x70C, 0.0f); }
+static void zero_grid(u32 car) { STR(Car, car, grid_pos_x, 0.0f); STR(Car, car, grid_pos_y, 0.0f); STR(Car, car, grid_pos_z, 0.0f); }
 static int mode_is(s32 m, s32 a, s32 b, s32 c, s32 d) { return m == a || m == b || m == c || m == d; }
 static int mode_is3(s32 m, s32 a, s32 b, s32 c) { return m == a || m == b || m == c; }
 /* arena node record: road graph nodes (+0xC: s16[3] points, stride 6) */

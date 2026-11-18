@@ -31,6 +31,7 @@
 #include "boot.h"
 #include "rom_calls.h"
 #include "state.h"
+#include "records.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -56,8 +57,8 @@ void bs_create_scheduler(u32 sc, u32 stack, s32 pri, u32 mode, u32 fields)
 {
     PP_FRAME_ROM(fp, 0x20); (void)fp;
     pp_st_u16(G_TASKCOUNT, 0);
-    pp_st_u32(sc + 0x274, 0); pp_st_u32(sc + 0x278, 0); pp_st_u32(sc + 0x260, 0); pp_st_u32(sc + 0x27C, 0);
-    pp_st_u32(sc + 0x264, 0); pp_st_u32(sc + 0x268, 0); pp_st_u32(sc + 0x26C, 0); pp_st_u32(sc + 0x270, 0);
+    pp_st_u32(sc + 0x274, 0); pp_st_u32(sc + 0x278, 0); STR(gc_aud_sched, sc, client_list, 0); pp_st_u32(sc + 0x27C, 0);
+    STR(gc_aud_sched, sc, aud_head, 0); STR(gc_aud_sched, sc, gfx_head, 0); STR(gc_aud_sched, sc, aud_tail, 0); STR(gc_aud_sched, sc, gfx_tail, 0);
     pp_st_u16(sc + 0x00, 1);
     pp_st_u16(sc + 0x20, 4);
     rom_osCreateMesgQueue(sc + 0x40, sc + 0x58, 8);
@@ -83,7 +84,7 @@ void bs_main_cmd(u32 sc)
     pp_st_u32(fp + 0x18, 0);
     while (rom_osRecvMesg(sc + 0x78, fp + 0x24, 0) != -1)
         __scAppendList(sc, pp_ld_u32(fp + 0x24));
-    if (pp_ld_u32(sc + 0x280) != 0 && pp_ld_u32(sc + 0x264) != 0 && pp_ld_u32(sc + 0x274) != 0) {
+    if (LDR(gc_aud_sched, sc, running) != 0 && LDR(gc_aud_sched, sc, aud_head) != 0 && pp_ld_u32(sc + 0x274) != 0) {
         __scYield(sc);
         return;
     }
@@ -106,7 +107,7 @@ void bs_on_retrace(u32 sc)
         ST(lastswap, pp_ld_u32(sc + 0x27C));
         ST(pending_fb, 0);
     }
-    u32 c = pp_ld_u32(sc + 0x260);
+    u32 c = LDR(gc_aud_sched, sc, client_list);
     pp_st_u32(fp + 0x28, c);
     while (c != 0) {
         rom_osSendMesg(pp_ld_u32(c + 4), sc, 0);
@@ -135,9 +136,9 @@ void bs_handle_rsp(u32 sc)
     if ((pp_ld_u32(t + 4) & 0x10) && osSpTaskYielded(t + 0x10) != 0) {
         pp_st_u32(t + 4, pp_ld_u32(t + 4) | 0x20);
         if ((pp_ld_u32(t + 8) & 7) == 3) {
-            pp_st_u32(t, pp_ld_u32(sc + 0x268));
-            pp_st_u32(sc + 0x268, t);
-            if (pp_ld_u32(sc + 0x270) == 0) pp_st_u32(sc + 0x270, t);
+            pp_st_u32(t, LDR(gc_aud_sched, sc, gfx_head));
+            STR(gc_aud_sched, sc, gfx_head, t);
+            if (LDR(gc_aud_sched, sc, gfx_tail) == 0) STR(gc_aud_sched, sc, gfx_tail, t);
         }
     } else {
         /* the ROM tests flags & 0x40 and type == 2 here; both paths continue alike */
@@ -200,12 +201,12 @@ void bs_append_list(u32 sc, u32 t)
 {
     u32 type = pp_ld_u32(t + 0x10);
     if (type == 2) {
-        if (pp_ld_u32(sc + 0x26C) != 0) pp_st_u32(pp_ld_u32(sc + 0x26C), t); else pp_st_u32(sc + 0x264, t);
-        pp_st_u32(sc + 0x26C, t);
-        pp_st_u32(sc + 0x280, 1);
+        if (LDR(gc_aud_sched, sc, aud_tail) != 0) pp_st_u32(LDR(gc_aud_sched, sc, aud_tail), t); else STR(gc_aud_sched, sc, aud_head, t);
+        STR(gc_aud_sched, sc, aud_tail, t);
+        STR(gc_aud_sched, sc, running, 1);
     } else {
-        if (pp_ld_u32(sc + 0x270) != 0) pp_st_u32(pp_ld_u32(sc + 0x270), t); else pp_st_u32(sc + 0x268, t);
-        pp_st_u32(sc + 0x270, t);
+        if (LDR(gc_aud_sched, sc, gfx_tail) != 0) pp_st_u32(LDR(gc_aud_sched, sc, gfx_tail), t); else STR(gc_aud_sched, sc, gfx_head, t);
+        STR(gc_aud_sched, sc, gfx_tail, t);
     }
     pp_st_u32(t, 0);
     pp_st_u32(t + 4, pp_ld_u32(t + 8) & 3);
@@ -255,20 +256,20 @@ s32 bs_schedule(u32 sc, u32 spp, u32 dpp, s32 av0)
 {
     PP_FRAME_ROM(fp, 0x28);
     s32 av = av0;
-    u32 gfx = pp_ld_u32(sc + 0x268);
-    u32 aud = pp_ld_u32(sc + 0x264);
+    u32 gfx = LDR(gc_aud_sched, sc, gfx_head);
+    u32 aud = LDR(gc_aud_sched, sc, aud_head);
     pp_st_u32(fp + 0x20, gfx);
     pp_st_u32(fp + 0x1C, aud);
-    if (pp_ld_u32(sc + 0x280) != 0 && (av & 2)) {
+    if (LDR(gc_aud_sched, sc, running) != 0 && (av & 2)) {
         if (gfx != 0 && (pp_ld_u32(gfx + 8) & 0x10)) {
             pp_st_u32(spp, gfx);
             av &= ~2;
         } else {
             pp_st_u32(spp, aud);
             av &= ~2;
-            pp_st_u32(sc + 0x280, 0);
-            pp_st_u32(sc + 0x264, pp_ld_u32(pp_ld_u32(sc + 0x264)));
-            if (pp_ld_u32(sc + 0x264) == 0) pp_st_u32(sc + 0x26C, 0);
+            STR(gc_aud_sched, sc, running, 0);
+            STR(gc_aud_sched, sc, aud_head, pp_ld_u32(LDR(gc_aud_sched, sc, aud_head)));
+            if (LDR(gc_aud_sched, sc, aud_head) == 0) STR(gc_aud_sched, sc, aud_tail, 0);
         }
     } else if (bs_task_ready(sc, gfx) != 0) {
         u32 kind = (pp_ld_u32(gfx + 8) & 7) - 1;   /* jump table 0x8002D4A4: 2,6,7 -> B; 3 -> A */
@@ -282,15 +283,15 @@ s32 bs_schedule(u32 sc, u32 spp, u32 dpp, s32 av0)
                         av &= ~1;
                         /* the ROM then compares sc->curRDPTask with gfx; no effect */
                     }
-                    pp_st_u32(sc + 0x268, pp_ld_u32(pp_ld_u32(sc + 0x268)));
-                    if (pp_ld_u32(sc + 0x268) == 0) pp_st_u32(sc + 0x270, 0);
+                    STR(gc_aud_sched, sc, gfx_head, pp_ld_u32(LDR(gc_aud_sched, sc, gfx_head)));
+                    if (LDR(gc_aud_sched, sc, gfx_head) == 0) STR(gc_aud_sched, sc, gfx_tail, 0);
                 }
             } else if (av == 3) {
                 pp_st_u32(spp, gfx);
                 pp_st_u32(dpp, pp_ld_u32(spp));
                 av &= ~3;
-                pp_st_u32(sc + 0x268, pp_ld_u32(pp_ld_u32(sc + 0x268)));
-                if (pp_ld_u32(sc + 0x268) == 0) pp_st_u32(sc + 0x270, 0);
+                STR(gc_aud_sched, sc, gfx_head, pp_ld_u32(LDR(gc_aud_sched, sc, gfx_head)));
+                if (LDR(gc_aud_sched, sc, gfx_head) == 0) STR(gc_aud_sched, sc, gfx_tail, 0);
             }
         } else if (kind == 1 || kind == 5 || kind == 6) {   /* OS_SC_DRAM / DP_ONLY variants */
             if (pp_ld_u32(gfx + 4) & 2) {
@@ -298,8 +299,8 @@ s32 bs_schedule(u32 sc, u32 spp, u32 dpp, s32 av0)
             } else if ((pp_ld_u32(gfx + 4) & 1) && (av & 1)) {
                 pp_st_u32(dpp, gfx);
                 av &= ~1;
-                pp_st_u32(sc + 0x268, pp_ld_u32(pp_ld_u32(sc + 0x268)));
-                if (pp_ld_u32(sc + 0x268) == 0) pp_st_u32(sc + 0x270, 0);
+                STR(gc_aud_sched, sc, gfx_head, pp_ld_u32(LDR(gc_aud_sched, sc, gfx_head)));
+                if (LDR(gc_aud_sched, sc, gfx_head) == 0) STR(gc_aud_sched, sc, gfx_tail, 0);
             }
         }
     }

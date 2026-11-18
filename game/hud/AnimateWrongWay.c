@@ -10,6 +10,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 s32 pp_AnimateWrongWay(s32 arg0)
 {
@@ -38,10 +39,10 @@ s32 pp_AnimateWrongWay(s32 arg0)
             quiet = LD(g_game_mode) == 1;
         if (quiet) {
             pp_st_s8(flg, 0);
-            pp_st_f32(tim, LD(g_timer_sec));
+            STR(track_7188, tim, wrong_way_time, LD(g_timer_sec));
             continue;
         }
-        f32 d = LD(g_timer_sec) - pp_ld_f32(tim);
+        f32 d = LD(g_timer_sec) - LDR(track_7188, tim, wrong_way_time);
         pp_st_s8(flg, 1);
         if (d < 2.0f)
             continue;

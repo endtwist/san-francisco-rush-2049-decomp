@@ -18,6 +18,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_sound_emitters_spatialize(void)
 {
@@ -28,8 +29,8 @@ void pp_sound_emitters_spatialize(void)
     rom_osRecvMesg(0x80142728u, 0, 1);
     s4 = LD(voice_entity_active_list.head);
     while (s4) {
-        u32 next = pp_ld_u32(s4);
-        u32 v0 = snd_handle_lookup(pp_ld_u32(s4 + 0x28));
+        u32 next = LDR(heap_800C84FC_2816, s4, next);
+        u32 v0 = snd_handle_lookup(LDR(heap_800C84FC_2816, s4, tag));
         u32 s0 = v0;
         if (pp_ld_u32(v0 + 0x10) == 2 && pp_ld_u8(v0 + 0x1A) == 0 && pp_ld_s8(v0 + 0x19) == 0 &&
             voice_is_active(pp_ld_u32(v0 + 0x3C)) == 0) {
@@ -40,16 +41,16 @@ void pp_sound_emitters_spatialize(void)
         if (pp_ld_s8(s0 + 0x18) != 0) { s4 = next; continue; }
         {
             f32 f20 = zero, f22 = zero, f24 = zero, gain, pan1, pan2;
-            f32 f28 = pp_ld_f32(s4 + 0x24);
+            f32 f28 = LDR(heap_800C84FC_2816, s4, f36);
             u32 a1 = fp + 0xE8, a2 = fp + 0xC0, a3 = fp + 0xD4;    /* s2 / s1 / s3 arrays */
             u32 p2 = a1, p1 = a2, p3 = a3, d = fp + 0x130;
             s32 i, n;
             s0 = LD(snd_listener_list.head);
             while (s0) {
                 f32 dist, m0x, m0y, m0z, m1x, m1y, m1z, cx, cy, cz, dx, dy, dz, P, R, f14, f2, f0;
-                pp_st_f32(d + 0, pp_ld_f32(s4 + 0xC) - pp_ld_f32(s0 + 0xC));
-                pp_st_f32(d + 4, pp_ld_f32(s4 + 0x10) - pp_ld_f32(s0 + 0x10));
-                pp_st_f32(d + 8, pp_ld_f32(s4 + 0x14) - pp_ld_f32(s0 + 0x14));
+                pp_st_f32(d + 0, LDR(heap_800C84FC_2816, s4, x_c) - pp_ld_f32(s0 + 0xC));
+                pp_st_f32(d + 4, LDR(heap_800C84FC_2816, s4, y_10) - pp_ld_f32(s0 + 0x10));
+                pp_st_f32(d + 8, LDR(heap_800C84FC_2816, s4, z) - pp_ld_f32(s0 + 0x14));
                 dist = vec3_normalize_safe(d);
                 m0x = pp_ld_f32(s0 + 0x24); m0y = pp_ld_f32(s0 + 0x28); m0z = pp_ld_f32(s0 + 0x2C);
                 m1x = pp_ld_f32(s0 + 0x30); m1y = pp_ld_f32(s0 + 0x34); m1z = pp_ld_f32(s0 + 0x38);
@@ -62,15 +63,15 @@ void pp_sound_emitters_spatialize(void)
                 R = dz * m0z + (m0x * dx + m0y * dy);
                 pp_st_f32(p2, P);
                 pp_st_f32(p3, R);
-                f14 = pp_ld_f32(s4 + 0x18);
+                f14 = LDR(heap_800C84FC_2816, s4, volume);
                 if (zero < f14) {
                     f32 f4 = dist / f14;
-                    f32 f12 = pp_ld_f32(s4 + 0x1C);
-                    pp_st_f32(p1, f12 - (f12 - pp_ld_f32(s4 + 0x20)) * f4);
+                    f32 f12 = LDR(heap_800C84FC_2816, s4, x_1c);
+                    pp_st_f32(p1, f12 - (f12 - LDR(heap_800C84FC_2816, s4, y_20)) * f4);
                     f2 = pp_ld_f32(p1);
                     if (f2 < zero) { pp_st_f32(p1, zero); f2 = pp_ld_f32(p1); }
                 } else {
-                    pp_st_f32(p1, pp_ld_f32(s4 + 0x1C));
+                    pp_st_f32(p1, LDR(heap_800C84FC_2816, s4, x_1c));
                     f2 = pp_ld_f32(p1);
                 }
                 f0 = pp_ld_f32(p2);
@@ -91,7 +92,7 @@ void pp_sound_emitters_spatialize(void)
             }
             if (f22 < -one) pan1 = -one; else pan1 = one < f22 ? one : f22;
             if (f24 < -one) pan2 = -one; else pan2 = one < f24 ? one : f24;
-            snd_params_set(pp_ld_u32(s4 + 0x28), gain, pan1, pan2, f28);
+            snd_params_set(LDR(heap_800C84FC_2816, s4, tag), gain, pan1, pan2, f28);
         }
         s4 = next;
     }

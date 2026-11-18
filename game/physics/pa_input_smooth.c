@@ -14,24 +14,25 @@
  */
 #include "physics/physai.h"
 #include "rom_calls.h"
+#include "records.h"
 
 static f32 torque(u32 car, f32 k, s32 thr)
 {
-    s16 rpm = (s16)pp_f2i_s32(LDF(car + 0x408) * k);
+    s16 rpm = (s16)pp_f2i_s32(LDR(Car, car, engine_rpm) * k);
     return (f32)(s16)enginetorque(car, (s32)rpm, (s32)(s16)thr, LDW(car + 0x40C));
 }
 
 void phys_input_smooth(u32 car)
 {
     if (LDB(car + 0x640) != 0)
-        STF(car + 0x404, torque(car, RO_F32(0x801243E0u), 0));
-    else if (LDH(car + 0x3F4) < 0)
-        STF(car + 0x404, torque(car, RO_F32(0x801243E4u), pp_f2i_s32(LDF(car + 0x3D0) * 128.0f)));
+        STR(Car, car, engine_torque, torque(car, RO_F32(0x801243E0u), 0));
+    else if (LDR(Car, car, gear_3f4) < 0)
+        STR(Car, car, engine_torque, torque(car, RO_F32(0x801243E4u), pp_f2i_s32(LDR(Car, car, throttle) * 128.0f)));
     else
-        STF(car + 0x404, torque(car, RO_F32(0x801243E8u), pp_f2i_s32(LDF(car + 0x3D0) * 128.0f)));
+        STR(Car, car, engine_torque, torque(car, RO_F32(0x801243E8u), pp_f2i_s32(LDR(Car, car, throttle) * 128.0f)));
     s32 w0 = LDW(car + 0x614), w1 = LDW(car + 0x618);
     if ((w0 == 1 || w0 == 2) && (w1 == 1 || w1 == 2))
-        STF(car + 0x404, LDF(car + 0x404) * 1.5f);
-    if (LDB(car + 0xA) != 0 && LDH(car + 0x3F4) != 4)
-        STF(car + 0x404, LDF(car + 0x404) * RO_F32(0x801243ECu));
+        STR(Car, car, engine_torque, LDR(Car, car, engine_torque) * 1.5f);
+    if (LDB(car + 0xA) != 0 && LDR(Car, car, gear_3f4) != 4)
+        STR(Car, car, engine_torque, LDR(Car, car, engine_torque) * RO_F32(0x801243ECu));
 }

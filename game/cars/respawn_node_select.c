@@ -21,6 +21,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 #define PATHS 0x801407F0u
 #define SECT  0x80151CE8u
@@ -95,7 +96,7 @@ void pp_respawn_node_select(u32 s0, u32 s2, u32 s3)
     }
     {
         s32 t3 = LD(g_map_net);
-        f32 x = pp_ld_f32(s0 + 0x66C), y = pp_ld_f32(s0 + 0x670), z = pp_ld_f32(s0 + 0x674);
+        f32 x = LDR(Car, s0, respawn_pos_x), y = LDR(Car, s0, respawn_pos_y), z = LDR(Car, s0, respawn_pos_z);
         if (t3 > 0) {
             u32 nd = LD(route_pts);
             for (s32 a3 = 0; a3 < t3; a3++, nd += 6u) {

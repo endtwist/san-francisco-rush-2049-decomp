@@ -15,6 +15,7 @@
 #include <math.h>
 #include "rom_calls.h"
 #include "state.h"
+#include "records.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -449,38 +450,38 @@ static u32 ribbon(u32 fp, u32 *s0p, u32 s3, f32 f26, f32 f28)
         /* G_VTX (the venue's unaligned vertex block + 16 t2), 4 G_TRI2 */
         if (s4 == a0) {
             u32 d = s3;
-            pp_st_u32(d, 0x01004008u);
+            STR(heap_8038CD14_4064, d, gfx_w0, 0x01004008u);
             s32 ven = LD(g_track_index);
             s3 += 8;
             u32 e = s3;
-            pp_st_u32(d + 4, pp_ld_u32(0x803BABE8u + ((u32)ven << 2)) + ((u32)t2 << 4));
-            pp_st_u32(e, 0x01004010u);
+            STR(heap_8038CD14_4064, d, gfx_w1, pp_ld_u32(0x803BABE8u + ((u32)ven << 2)) + ((u32)t2 << 4));
+            STR(heap_8038CD14_4064, e, gfx_w0, 0x01004010u);
             ven = LD(g_track_index);
             s3 += 8;
-            pp_st_u32(e + 4, pp_ld_u32(0x803BABE8u + ((u32)ven << 2)));
+            STR(heap_8038CD14_4064, e, gfx_w1, pp_ld_u32(0x803BABE8u + ((u32)ven << 2)));
         } else {
             u32 d = s3;
-            pp_st_u32(d, 0x01008010u);
+            STR(heap_8038CD14_4064, d, gfx_w0, 0x01008010u);
             s32 ven = LD(g_track_index);
             s3 += 8;
-            pp_st_u32(d + 4, pp_ld_u32(0x803BABE8u + ((u32)ven << 2)) + ((u32)t2 << 4));
+            STR(heap_8038CD14_4064, d, gfx_w1, pp_ld_u32(0x803BABE8u + ((u32)ven << 2)) + ((u32)t2 << 4));
         }
         {
             u32 d = s3;
             s3 += 8;
-            pp_st_u32(d, 0x06000802u);
-            pp_st_u32(d + 4, 0x000A0208u);
+            STR(heap_8038CD14_4064, d, gfx_w0, 0x06000802u);
+            STR(heap_8038CD14_4064, d, gfx_w1, 0x000A0208u);
             d = s3;
             s3 += 8;
-            pp_st_u32(d, 0x06020A04u);
-            pp_st_u32(d + 4, 0x000C040Au);
+            STR(heap_8038CD14_4064, d, gfx_w0, 0x06020A04u);
+            STR(heap_8038CD14_4064, d, gfx_w1, 0x000C040Au);
             d = s3;
             s3 += 8;
-            pp_st_u32(d + 4, 0x000E060Cu);
-            pp_st_u32(d, 0x06040C06u);
+            STR(heap_8038CD14_4064, d, gfx_w1, 0x000E060Cu);
+            STR(heap_8038CD14_4064, d, gfx_w0, 0x06040C06u);
             d = s3;
-            pp_st_u32(d + 4, 0x0008000Eu);
-            pp_st_u32(d, 0x06060E00u);
+            STR(heap_8038CD14_4064, d, gfx_w1, 0x0008000Eu);
+            STR(heap_8038CD14_4064, d, gfx_w0, 0x06060E00u);
         }
         n = LD(fe_ovl.track_select.vertex_rows);
         s4 = t1;
@@ -576,19 +577,19 @@ void fe_track_venue_models(void)
                 pp_st_u32(0x803BABC8u + ((u32)s5 << 2), db);
                 u32 dl = (db + 7) & ~7u;
                 pp_st_u32(0x803BAAF0u + ((u32)s5 << 4), dl);
-                pp_st_u32(dl, 0xD7000000u);
-                pp_st_u32(dl + 4, 0xFFFFFFFFu);
-                pp_st_u32(dl + 8, 0xE7000000u);
-                pp_st_u32(dl + 0xC, 0);
-                pp_st_u32(dl + 0x14, 0xC8112230u);
-                pp_st_u32(dl + 0x10, 0xE200001Cu);
-                pp_st_u32(dl + 0x1C, 0xFFFE7C38u);
-                pp_st_u32(dl + 0x18, 0xFCFFFFFFu);
+                STR(heap_8038CD14_4064, dl, gfx_w0, 0xD7000000u);
+                STR(heap_8038CD14_4064, dl, gfx_w1, 0xFFFFFFFFu);
+                STR(heap_8038CD14_4064, dl, gfx_w2, 0xE7000000u);
+                STR(heap_8038CD14_4064, dl, gfx_w3, 0);
+                STR(heap_8038CD14_4064, dl, gfx_w5, 0xC8112230u);
+                STR(heap_8038CD14_4064, dl, gfx_w4, 0xE200001Cu);
+                STR(heap_8038CD14_4064, dl, gfx_w7, 0xFFFE7C38u);
+                STR(heap_8038CD14_4064, dl, gfx_w6, 0xFCFFFFFFu);
                 u32 s3 = ribbon(fp, &s0, dl + 0x20, f26, f28);
-                pp_st_u32(s3 + 4, 0xFFFFFFFFu);
-                pp_st_u32(s3, 0xD7000002u);
-                pp_st_u32(s3 + 8, 0xDF000000u);
-                pp_st_u32(s3 + 12, 0);
+                STR(heap_8038CD14_4064, s3, gfx_w1, 0xFFFFFFFFu);
+                STR(heap_8038CD14_4064, s3, gfx_w0, 0xD7000002u);
+                STR(heap_8038CD14_4064, s3, gfx_w2, 0xDF000000u);
+                STR(heap_8038CD14_4064, s3, gfx_w3, 0);
                 {
                     u32 r = 0x803BAAE8u + ((u32)LD(g_track_index) << 4);
                     pp_st_u16(r + 2, 0);

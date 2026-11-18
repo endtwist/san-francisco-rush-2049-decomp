@@ -15,6 +15,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 s32 pp_dataInsertMacro(u16 id, u32 payload);
 
@@ -59,7 +60,7 @@ s32 pp_dataInsertMacro(u16 id, u32 payload)
                     {
                         if (first < pp_ld_u16(scan + 2 /*ResourceRange.first*/))
                             {
-                                ({ u32 _t2 = scan + 2 /*ResourceRange.first*/; u16 _o = pp_ld_u16(_t2); u16 _n = (u16)(_o + 1); pp_st_u16(_t2, _n); _n; });
+                                ({ u32 _t2 = scan + 2 /*ResourceRange.first*/; u16 _o = LDR(data_registry_21654, _t2, first); u16 _n = (u16)(_o + 1); STR(data_registry_21654, _t2, first, _n); _n; });
                             }
                     }
                 for (j = LD(data_registry.macro_count) - 1; j >= position; --j)

@@ -17,6 +17,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_car_explosion_particles_update(u32 obj, s16 mode);
 
@@ -31,7 +32,7 @@ void pp_car_explosion_particles_update(u32 obj, s16 mode)
         u32 p;
         if (LD(walk_disable) != 0)
             return;
-        ({ u32 _t1 = 0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 392 /*.life*/; pp_st_f32(_t1, pp_ld_f32(_t1) - LD(tick_dt)); });
+        ({ u32 _t1 = 0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 392 /*.life*/; STR(track_8260, _t1, life, LDR(track_8260, _t1, life) - LD(tick_dt)); });
         if (LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), life) <= 0.0f || LD(cars, pp_ld_s16(obj + 8 /*.car*/), respawn) >= 0)
             {
                 for (i = 0; i < 4; i++)
@@ -71,17 +72,17 @@ done:
         if (obj == 0)
             {
             }
-        ({ u32 _t2 = 0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 396 /*.timer*/; pp_st_f32(_t2, pp_ld_f32(_t2) - LD(tick_dt)); });
+        ({ u32 _t2 = 0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 396 /*.timer*/; STR(track_8264, _t2, timer, LDR(track_8264, _t2, timer) - LD(tick_dt)); });
         if (LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), timer) <= 0.0f)
             {
                 if (LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), phase) == 0)
                     {
-                        ({ u32 _t3 = 0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 388 /*.alpha*/; pp_st_u8(_t3, (u8)(pp_ld_u8(_t3) - 31)); });
+                        ({ u32 _t3 = 0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 388 /*.alpha*/; STR(track_8256, _t3, alpha, (u8)(LDR(track_8256, _t3, alpha) - 31)); });
                     }
                 else
                     if (LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), phase) == 1)
                         {
-                            ({ u32 _t4 = 0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 388 /*.alpha*/; pp_st_u8(_t4, (u8)(pp_ld_u8(_t4) + 31)); });
+                            ({ u32 _t4 = 0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 388 /*.alpha*/; STR(track_8256, _t4, alpha, (u8)(LDR(track_8256, _t4, alpha) + 31)); });
                         }
                     else
                         if (LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), phase) >= 2)
@@ -90,7 +91,7 @@ done:
                                 ST(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), phase, (u8)(pp_f2i_s32(((f32)((LD(g_seed) >> 16) & 32767) * 3.0f) / 32768.0f) * -1));
                                 ST(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), alpha, 95);
                             }
-                ({ u32 _t5 = 0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 389 /*.phase*/; u8 _o = pp_ld_u8(_t5); u8 _n = (u8)(_o + 1); pp_st_u8(_t5, _n); _o; });
+                ({ u32 _t5 = 0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 389 /*.phase*/; u8 _o = LDR(track_8257, _t5, phase); u8 _n = (u8)(_o + 1); STR(track_8257, _t5, phase, _n); _o; });
                 if (LD(g_num_humans) < 4 && (pp_ld_s8(0x80156994u) != 0 || LD(g_track_index) >= 6))
                     {
                         pp_st_u8(_fp + 16 + 0 * 1u, 255);

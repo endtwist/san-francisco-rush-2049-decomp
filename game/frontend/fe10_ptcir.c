@@ -25,6 +25,7 @@
 #include <math.h>
 #include "rom_calls.h"
 #include "state.h"
+#include "records.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -197,29 +198,29 @@ void fe_cir_build(void)
 void fe_cir_unl_progress(void)   /* 0x8039B120 unl_circuit_progress (renamed: game/unlocks/cheats.c keeps an older, unshipped copy under the ROM name) */
 {
     const u32 v1 = LD(g_prog);
-    u32 v0 = (u32)(pp_ld_s8(v1 + 9) < pp_ld_s8(0x80154640u));
+    u32 v0 = (u32)(LDR(ghost_49188, v1, lim) < pp_ld_s8(0x80154640u));
     if (v0 != 0) v0 = (u32)(pp_ld_u8(v1 + 4) != 0);
     pp_st_u8(KIND0, (u8)v0);
     pp_st_u8(KIND1, pp_ld_u8(v1 + 4));
-    s32 a0 = pp_ld_s8(v1 + 8);
+    s32 a0 = LDR(ghost_49188, v1, mode);
     if (a0 > 0) {
         ST(unlock_circuits, 0, item1, 1);
         ST(unlock_tracks, 0, track5, 1);
         pp_st_u8(0x80150F7Du, 1);
-        a0 = pp_ld_s8(v1 + 8);
+        a0 = LDR(ghost_49188, v1, mode);
     }
     if (!(a0 < 2) && pp_ld_s8(0x80156994u) != 0) {
         ST(unlock_circuits, 0, item2, 1);
         ST(unlock_tracks, 0, track6, 1);
         pp_st_u8(0x80150F7Eu, 1);
-        a0 = pp_ld_s8(v1 + 8);
+        a0 = LDR(ghost_49188, v1, mode);
     }
     s32 att = pp_ld_s8(0x80156994u);
     if (a0 == 3) {
         ST(unlock_circuits, 0, item3, 1);
         pp_st_u8(0x80150F7Fu, 1);
     }
-    if (att == 0 && pp_ld_s8(v1 + 8) == 2) pp_st_u8(KIND0, 0);
+    if (att == 0 && LDR(ghost_49188, v1, mode) == 2) pp_st_u8(KIND0, 0);
 }
 
 /* ---- the layout / draw text helpers (ROM: buffer in s0, player in s1 / s2; see the header) -------- */
@@ -359,11 +360,11 @@ void fe_cir_setup(void)
         profile_mode_set(prof((u32)s0), pp_ld_u32(0x8014A110u));
     pp_st_u32(CIRCUIT, 0);
     u32 v0 = LD(g_prog);
-    if (pp_ld_u8(v0 + 4) != 0 && pp_ld_s8(v0 + 9) == 0) {
+    if (pp_ld_u8(v0 + 4) != 0 && LDR(ghost_49188, v0, lim) == 0) {
         pp_st_u8(v0 + 4, 0);
         v0 = LD(g_prog);
     }
-    pp_st_s16(0x803B9A84u, pp_ld_s8(v0 + 9));
+    pp_st_s16(0x803B9A84u, LDR(ghost_49188, v0, lim));
     if (pp_ld_u8(v0 + 4) != 0) {
         circuit_session_rebuild();
         u32 t8 = LD(g_prog);
@@ -430,7 +431,7 @@ void fe_cir_screen(void)
     PP_FRAME_ROM(fp, 0x88);
     u32 t9 = pp_ld_u32(prof(pp_ld_u8(0x801543D4u)));
     u32 t6 = pp_ld_u32(t9 + 0x2C);
-    ST(g_prog, pp_ld_u32(t6) + 0x6F4);
+    ST(g_prog, LDR(ghost_44024, t6, base) + 0x6F4);
     u32 v0 = LD(g_gstate_latch);
     if (v0 != 1) {
         if (LD(g_gstate) != v0) { set_next_game_state(0x80); return; }

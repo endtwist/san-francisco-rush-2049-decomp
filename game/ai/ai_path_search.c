@@ -22,6 +22,7 @@
 #include "ai/ai.h"
 #include "rom_calls.h"
 #include "state.h"
+#include "records.h"
 
 #define CLOCK      0x801543CCu
 #define LAST_T     0x80154190u
@@ -138,5 +139,5 @@ void ai_path_search(u32 flag, u32 car, u32 nav)
     STF(nav + 0, LDF(v + 0) * dx + dz * LDF(v + 4));
     STF(nav + 4, dx * LDF(v + 4) - LDF(v + 0) * dz);
     u32 p2 = point_addr(LDH(nav + 0x28), next_point(n1, LDH(nav + 0x28)));
-    STF(nav + 8, (f32)(LDH(p2 + 0) - LDH(p0 + 0)) * LDF(v + 4) - LDF(v + 0) * (f32)(LDH(p2 + 4) - LDH(p0 + 4)));
+    STR(CarData_788, nav, cross, (f32)(LDH(p2 + 0) - LDH(p0 + 0)) * LDF(v + 4) - LDF(v + 0) * (f32)(LDH(p2 + 4) - LDH(p0 + 4)));
 }

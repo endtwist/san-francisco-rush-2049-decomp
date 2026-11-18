@@ -13,6 +13,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 static void pp_controller_poll(void);
 static f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw);
@@ -228,13 +229,13 @@ void pp_pad_process(void)
                                 pp_st_s8(var_a1 + 0 * 1u, 70);
                                 pp_st_s8(var_a1 + 1 * 1u, 70);
                             }
-                        if ((pp_ld_s8(var_a1) < pp_ld_s8(var_a2 + 0 * 1u) || pp_ld_s8(var_a2 + 0 * 1u) < -pp_ld_s8(var_a1)) && pp_ld_s8(var_a1) < 127)
+                        if ((LDR(split_view_bounds_x, var_a1, range_x) < pp_ld_s8(var_a2 + 0 * 1u) || pp_ld_s8(var_a2 + 0 * 1u) < -LDR(split_view_bounds_x, var_a1, range_x)) && LDR(split_view_bounds_x, var_a1, range_x) < 127)
                             {
-                                pp_st_s8(var_a1, (s8)(pp_ld_s8(var_a1) + 1));
+                                STR(split_view_bounds_x, var_a1, range_x, (s8)(LDR(split_view_bounds_x, var_a1, range_x) + 1));
                             }
-                        if ((pp_ld_s8(var_a1 + 1u) < pp_ld_s8(var_a2 + 1 * 1u) || pp_ld_s8(var_a2 + 1 * 1u) < -pp_ld_s8(var_a1 + 1u)) && pp_ld_s8(var_a1 + 1u) < 127)   /* b15g fix: y range byte +1 (ROM 0x800E72D8..0x800E731C) */
+                        if ((LDR(split_view_bounds_x, var_a1, range_y) < pp_ld_s8(var_a2 + 1 * 1u) || pp_ld_s8(var_a2 + 1 * 1u) < -LDR(split_view_bounds_x, var_a1, range_y)) && LDR(split_view_bounds_x, var_a1, range_y) < 127)   /* b15g fix: y range byte +1 (ROM 0x800E72D8..0x800E731C) */
                             {
-                                pp_st_s8(var_a1 + 1u, (s8)(pp_ld_s8(var_a1 + 1u) + 1));
+                                STR(split_view_bounds_x, var_a1, range_y, (s8)(LDR(split_view_bounds_x, var_a1, range_y) + 1));
                             }
                     }
                 pp_st_s32(var_s0, var_v1);
@@ -242,7 +243,7 @@ void pp_pad_process(void)
                 pp_st_s32(var_t2, pp_ld_s32(var_t2) | temp_v0);
                 pp_st_s32(var_t1, var_v1);
                 pp_st_s32(var_t5, temp_v0);
-                pp_st_f32(var_t3, pp_pad_stick_scale(1.0f, (f32)pp_ld_s8(var_a1 + 0 * 1u), pp_ld_s8(var_a2 + 0 * 1u)));
+                STR(scenery_off_6, var_t3, stick_x, pp_pad_stick_scale(1.0f, (f32)pp_ld_s8(var_a1 + 0 * 1u), pp_ld_s8(var_a2 + 0 * 1u)));
                 temp_f0 = pp_pad_stick_scale(1.0f, (f32)pp_ld_s8(var_a1 + 1 * 1u), pp_ld_s8(var_a2 + 1 * 1u));
                 var_t0 = var_t0 + 1;
                 var_a3 += 16 * 1u;

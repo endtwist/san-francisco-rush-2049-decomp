@@ -20,6 +20,7 @@
 #include <math.h>
 #include "rom_calls.h"
 #include "state.h"
+#include "records.h"
 
 #define G_NHUMANS   0x8014A108u
 #define G_TRICK     0x801569B8u   /* stride 0x7C */
@@ -179,7 +180,7 @@ void race_stunt_frame(void)
         u32 p = G_TRICK + (u32)i * 0x7Cu, c = G_PREC + (u32)i * 0x3B8u, h = G_CARS + (u32)i * 0x808u;
         u32 s = G_SCORE + (u32)i * 0x78u;
         if ((pp_ld_s32(p) & 0x1F0) && pp_ld_s16(h + 0x3F8) != 0)
-            pp_st_f32(s + 0x60, pp_ld_f32(s + 0x60) + LD(tick_dt));
+            STR(g_segs_4, s, elapsed_timer, LDR(g_segs_4, s, elapsed_timer) + LD(tick_dt));
         if (((u32)pp_ld_s32(p) & 0xC08FFFFFu) && (pp_ld_s8(c + 0x358) != 0 || pp_ld_s16(h + 0x6C4) != -1)) {
             pp_st_s32(p, 0x15000000);
             continue;
@@ -208,10 +209,10 @@ void race_stunt_frame(void)
         if (pp_ld_s32(p) & 0x1F7) {
             pp_st_f32(p + 0x54, -1.0f);
         } else if (LD(g_mode_addr) >= 3) {
-            if (pp_ld_s32(s + 0x18) == 0) pp_st_f32(s + 0x60, 0.0f);
-            if (pp_ld_f32(p + 0x54) == -1.0f && pp_ld_s32(s + 0x18) != 0) pp_st_f32(p + 0x54, pp_ld_f32(G_CLOCK));
+            if (LDR(g_segs_4, s, count) == 0) STR(g_segs_4, s, elapsed_timer, 0.0f);
+            if (pp_ld_f32(p + 0x54) == -1.0f && LDR(g_segs_4, s, count) != 0) pp_st_f32(p + 0x54, pp_ld_f32(G_CLOCK));
         }
-        if (LD(g_mode_addr) >= 3 && pp_ld_s32(s + 0x18) != 0) {
+        if (LD(g_mode_addr) >= 3 && LDR(g_segs_4, s, count) != 0) {
             if (pp_ld_f32(p + 0x38) != -1.0f && pp_ld_f32(G_CLOCK) - pp_ld_f32(p + 0x38) > 1.0f) {
                 pp_st_f32(p + 0x38, -1.0f);
                 score(i, 11);

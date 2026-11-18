@@ -15,6 +15,7 @@
 #include <math.h>
 #include "rom_calls.h"
 #include "state.h"
+#include "records.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -34,12 +35,12 @@ static void colour(u32 e, u32 w)
 /* the state s turned around: from flag `from` to `to`, time mirrored on its key */
 static void turn(u32 st, u32 d, u32 from, u32 to)
 {
-    u16 f = pp_ld_u16(st + 0xE);
-    s32 k = pp_ld_s16(st + 0xC);
-    pp_st_u16(st + 0xE, (u16)(f & ~from));
-    pp_st_u16(st + 0xE, (u16)((f & ~from) | to));
+    u16 f = LDR(heap_800B2DF8_1536, st, mode);
+    s32 k = LDR(heap_800B2DF8_1536, st, idx);
+    STR(heap_800B2DF8_1536, st, mode, (u16)(f & ~from));
+    STR(heap_800B2DF8_1536, st, mode, (u16)((f & ~from) | to));
     f32 dur = pp_ld_f32(KEY(d, k) + 0x38);
-    pp_st_f32(st + 4, dur - pp_ld_f32(st + 4));
+    STR(heap_800B2DF8_1536, st, t, dur - LDR(heap_800B2DF8_1536, st, t));
 }
 
 /* the D control flags (D flag 0x40 set); returns 1 when the function is done */
@@ -49,7 +50,7 @@ static int att_ctrl(u32 e, u32 st, u32 d)
     if (f & 0x4000) {
         if (!(f & 0x200)) {
             if (f & 0x400) return 0;
-            if (pp_ld_u16(st + 0xE) & 4) {
+            if (LDR(heap_800B2DF8_1536, st, mode) & 4) {
                 turn(st, d, 4, 8);
                 f = pp_ld_u32(d + 0x10);
             }

@@ -13,6 +13,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_car_impact_feedback(u32 m);
 
@@ -169,7 +170,7 @@ void pp_car_impact_feedback(u32 m)
                         do
                             {
                                 var_v0_3 = var_v0_3 + 4;
-                                temp_f2 = fabsf(pp_ld_f32(var_v1_2));
+                                temp_f2 = fabsf(LDR(stunt_rules_x, var_v1_2, force));
                                 if (var_f12_2 < temp_f2)
                                     {
                                         var_f12_2 = temp_f2;
@@ -255,8 +256,8 @@ void pp_car_impact_feedback(u32 m)
                                     if (var_v0_4 == 0)
                                         {
                                             temp_s0 = 0x80140AE0u + (u32)temp_s6 * 4u;
-                                            snd_free(pp_ld_s32(temp_s0));
-                                            pp_st_s32(temp_s0, -1);
+                                            snd_free(LDR(hud_808, temp_s0, snd_handle_));
+                                            STR(hud_808, temp_s0, snd_handle_, -1);
                                             pp_st_s16(temp_s2_2, 0);
 block_68:
                                             pp_st_f32(0x80140B10u + (u32)temp_s6 * 4u, 0.0f);
@@ -277,8 +278,8 @@ block_68:
                                     if (var_v0_4 == 0)
                                         {
                                             temp_s0_2 = 0x80140AE0u + (u32)temp_s6 * 4u;
-                                            snd_free(pp_ld_s32(temp_s0_2));
-                                            pp_st_s32(temp_s0_2, -1);
+                                            snd_free(LDR(hud_808, temp_s0_2, snd_handle_));
+                                            STR(hud_808, temp_s0_2, snd_handle_, -1);
                                             pp_st_s16(temp_s2_2, 0);
                                             goto block_68;
                                         }
@@ -315,8 +316,8 @@ block_68:
         else
             {
                 temp_s0_3 = 0x80140AE0u + (u32)temp_s6 * 4u;
-                snd_free(pp_ld_s32(temp_s0_3));
-                pp_st_s32(temp_s0_3, -1);
+                snd_free(LDR(hud_808, temp_s0_3, snd_handle_));
+                STR(hud_808, temp_s0_3, snd_handle_, -1);
                 ST(impact_state, temp_s6, scrape_state, 0);
                 pp_st_f32(0x80140B10u + (u32)temp_s6 * 4u, 0.0f);
             }

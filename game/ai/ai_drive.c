@@ -25,6 +25,7 @@
 #include "ai/ai.h"
 #include "rom_calls.h"
 #include "state.h"
+#include "records.h"
 
 #define CLOCK     0x801543CCu
 #define PATHS     0x8012E5E8u
@@ -167,7 +168,7 @@ void ai_drive(u32 car)
     /* steering */
     s16 slot2 = LDH(car + 0x7C6);
     STF(nav + 0x14, LDF(nav + 0x14) * (LDF(car + 0x634) * RO_F32(0x80124470u)));
-    f32 ang = rom_atan2f(LDF(nav + 0x1C), LDF(nav + 0x14));
+    f32 ang = rom_atan2f(LDR(CarData_788, nav, dir_z), LDF(nav + 0x14));
     f32 c;
     if (ang < 0.0f) {
         c = 0.0f;

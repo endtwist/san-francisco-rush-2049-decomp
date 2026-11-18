@@ -16,6 +16,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_voice_request_pan_set(s32 handle, u32 value_bits)
 {
@@ -24,7 +25,7 @@ void pp_voice_request_pan_set(s32 handle, u32 value_bits)
         return;
     idx = (u32)(handle & 0xFF) * 24u;
     rec = LD(snd_voices.table) + idx;
-    if (pp_ld_s32(rec + 8) != handle)
+    if (LDR(heap_800A4CB8_384, rec, handle) != handle)
         return;
     v = voice_req_find(rec);
     if (v != 0) {

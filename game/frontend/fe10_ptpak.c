@@ -35,6 +35,7 @@
 #include <string.h>
 #include "rom_calls.h"
 #include "state.h"
+#include "records.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -809,7 +810,7 @@ u32 ghost_note_create_port(u32 a0, u32 a1)
     u32 rec = 0x8013E5D8u + c * 0x300u + n * 0x30u;
     pp_st_u32(s5, rec);
     u32 img = pp_ld_u32(pp_ld_u32(a3) + 0x48);
-    pp_st_u32(rec + 0x2C, img);
+    STR(rec6_36, rec, img, img);
     s0 = pp_ld_u32(img);
     pp_st_u32(fp + 0xDC, s5);
     pp_st_u32(fp + 0xCC, a3);
@@ -1209,13 +1210,13 @@ u32 track_process_main_port(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)
     pp_st_u32(o + 0x44, (sz + 0xFFu) >> 8);
     pp_st_u32(o + 0x40, sz);
     u32 slot = s1 + pp_ld_u32(fp + 0x110) * 0x28u;
-    pp_st_u16(slot + 0x88, (u16)((((sz + 0x1Fu) >> 5) + 7u) >> 3));
-    u32 img = heap_handle_alloc(0, pp_ld_u16(slot + 0x88) + pp_ld_u32(o + 0x40));
+    STR(snd_playing_list_15, slot, blocks, (u16)((((sz + 0x1Fu) >> 5) + 7u) >> 3));
+    u32 img = heap_handle_alloc(0, LDR(snd_playing_list_15, slot, blocks) + pp_ld_u32(o + 0x40));
     pp_st_u32(o + 0x48, img);
     rom_memset(pp_ld_u32(img), 0, pp_ld_u32(o + 0x40));
     u32 b = pp_ld_u32(o + 0x48), sz2 = pp_ld_u32(o + 0x40);
     slot = s1 + pp_ld_u32(fp + 0x110) * 0x28u;
-    rom_memset(pp_ld_u32(b) + sz2, 0xFF, pp_ld_u16(slot + 0x88));
+    rom_memset(pp_ld_u32(b) + sz2, 0xFF, LDR(snd_playing_list_15, slot, blocks));
     slot = s1 + pp_ld_u32(fp + 0x110) * 0x28u;
     pp_st_u8(slot + 0x84, 0);
     pp_st_u8(slot + 0x85, 0);

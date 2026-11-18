@@ -18,6 +18,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 u8 pp_seq_pattern_list_handle(void);
 
@@ -60,7 +61,7 @@ u8 pp_seq_pattern_list_handle(void)
                                             {
                                                 first_loop = 0;
                                                 seq_tempo_track_restart(pp_ld_u32(pp_ld_u32(LD(st_seq.current_context) + 268 /*Context.sequence*/) + 20 /*SequenceHeader.loop_time*/));
-                                                ({ u32 _t1 = LD(st_seq.current_context) + 4038 /*Context.loop_count*/; u16 _o = pp_ld_u16(_t1); u16 _n = (u16)(_o + 1); pp_st_u16(_t1, _n); _o; });
+                                                ({ u32 _t1 = LD(st_seq.current_context) + 4038 /*Context.loop_count*/; u16 _o = LDR(seq_4046, _t1, loop_count); u16 _n = (u16)(_o + 1); STR(seq_4046, _t1, loop_count, _n); _o; });
                                             }
                                         break;
                                         default:
@@ -104,13 +105,13 @@ u8 pp_seq_pattern_list_handle(void)
                                             {
                                                 seq_channel_volume_set(pp_ld_u8(event + 5 /*SequenceEvent.controller*/), pp_ld_u8(LD(st_seq.current_context) + 1384 /*Context.playback*/ + (u32)i * 40u + 36 /*Playback.channel*/));
                                             }
-                                        ({ u32 _t2 = LD(st_seq.current_context) + 296 /*Context.tracks*/ + (u32)i * 16u + 4 /*Track.cursor*/; u32 _o = pp_ld_u32(_t2); u32 _n = _o + 12; pp_st_u32(_t2, _n); _o; });
+                                        ({ u32 _t2 = LD(st_seq.current_context) + 296 /*Context.tracks*/ + (u32)i * 16u + 4 /*Track.cursor*/; u32 _o = LDR(seq_x, _t2, track_cursor); u32 _n = _o + 12; STR(seq_x, _t2, track_cursor, _n); _o; });
                                         break;
                                     }
                             }
                         sum = pp_ld_u32(LD(st_seq.current_context) + 296 /*Context.tracks*/ + (u32)i * 16u + 8 /*Track.fraction*/) + pp_ld_u32(LD(st_seq.current_context) + 280 /*Context.step_fraction*/);
                         pp_st_u32(LD(st_seq.current_context) + 296 /*Context.tracks*/ + (u32)i * 16u + 8 /*Track.fraction*/, sum & 65535);
-                        ({ u32 _t3 = LD(st_seq.current_context) + 296 /*Context.tracks*/ + (u32)i * 16u + 12 /*Track.time*/; pp_st_u32(_t3, pp_ld_u32(_t3) + ((sum >> 16) + pp_ld_u32(LD(st_seq.current_context) + 284 /*Context.step_time*/))); });
+                        ({ u32 _t3 = LD(st_seq.current_context) + 296 /*Context.tracks*/ + (u32)i * 16u + 12 /*Track.time*/; STR(seq_x, _t3, track_cursor, LDR(seq_x, _t3, track_cursor) + ((sum >> 16) + pp_ld_u32(LD(st_seq.current_context) + 284 /*Context.step_time*/))); });
                     }
 next_track:
                 ;

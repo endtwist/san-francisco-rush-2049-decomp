@@ -8,6 +8,7 @@
  */
 #include "pp_rt.h"
 #include "state.h"
+#include "records.h"
 
 void pp_screen_point_lists_scroll(void);
 
@@ -27,8 +28,8 @@ void pp_screen_point_lists_scroll(void)
                         pp_st_f32(_fp + 0 + 1 * 4u, 0.0f);
                         for (i = 0; i < pp_ld_s16(list + 0 /*.count*/); i++)
                             {
-                                ({ u32 _t1 = list + 20 /*.pts*/ + (u32)i * 20u + 0 /*.x*/; pp_st_s16(_t1, pp_cv_s16((f32)pp_ld_s16(_t1) + (pp_ld_f32(0x80114264u + (u32)(LD(g_nplayers) - 1) * 224u + 0 /*.slot*/ + (u32)slot * 56u + 16 /*.dx*/) * LD(tick_dt)) * (f32)(pp_ld_u16(pp_ld_u32(0x80114638u) + 16 /*.width*/) << 5))); });
-                                ({ u32 _t2 = list + 20 /*.pts*/ + (u32)i * 20u + 2 /*.y*/; pp_st_s16(_t2, pp_cv_s16((f32)pp_ld_s16(_t2) + (pp_ld_f32(0x80114264u + (u32)(LD(g_nplayers) - 1) * 224u + 0 /*.slot*/ + (u32)slot * 56u + 20 /*.dy*/) * LD(tick_dt)) * (f32)(pp_ld_u16(pp_ld_u32(0x80114638u) + 18 /*.height*/) << 5))); });
+                                ({ u32 _t1 = list + 20 /*.pts*/ + (u32)i * 20u + 0 /*.x*/; STR(hud_options_x, _t1, count, pp_cv_s16((f32)LDR(hud_options_x, _t1, count) + (pp_ld_f32(0x80114264u + (u32)(LD(g_nplayers) - 1) * 224u + 0 /*.slot*/ + (u32)slot * 56u + 16 /*.dx*/) * LD(tick_dt)) * (f32)(pp_ld_u16(pp_ld_u32(0x80114638u) + 16 /*.width*/) << 5))); });
+                                ({ u32 _t2 = list + 20 /*.pts*/ + (u32)i * 20u + 2 /*.y*/; STR(hud_options_x, _t2, count, pp_cv_s16((f32)LDR(hud_options_x, _t2, count) + (pp_ld_f32(0x80114264u + (u32)(LD(g_nplayers) - 1) * 224u + 0 /*.slot*/ + (u32)slot * 56u + 20 /*.dy*/) * LD(tick_dt)) * (f32)(pp_ld_u16(pp_ld_u32(0x80114638u) + 18 /*.height*/) << 5))); });
                             }
                         for (i = 0; i < pp_ld_s16(list + 0 /*.count*/); i++)
                             {
@@ -77,8 +78,8 @@ void pp_screen_point_lists_scroll(void)
                                 }
                         for (i = 0; i < pp_ld_s16(list + 0 /*.count*/); i++)
                             {
-                                ({ u32 _t7 = list + 20 /*.pts*/ + (u32)i * 20u + 0 /*.x*/; pp_st_s16(_t7, pp_cv_s16((f32)pp_ld_s16(_t7) + pp_ld_f32(_fp + 0 + 0 * 4u))); });
-                                ({ u32 _t8 = list + 20 /*.pts*/ + (u32)i * 20u + 2 /*.y*/; pp_st_s16(_t8, pp_cv_s16((f32)pp_ld_s16(_t8) + pp_ld_f32(_fp + 0 + 1 * 4u))); });
+                                ({ u32 _t7 = list + 20 /*.pts*/ + (u32)i * 20u + 0 /*.x*/; STR(hud_options_x, _t7, count, pp_cv_s16((f32)LDR(hud_options_x, _t7, count) + pp_ld_f32(_fp + 0 + 0 * 4u))); });
+                                ({ u32 _t8 = list + 20 /*.pts*/ + (u32)i * 20u + 2 /*.y*/; STR(hud_options_x, _t8, count, pp_cv_s16((f32)LDR(hud_options_x, _t8, count) + pp_ld_f32(_fp + 0 + 1 * 4u))); });
                                 pp_st_f32(0x80114264u + (u32)(LD(g_nplayers) - 1) * 224u + 0 /*.slot*/ + (u32)slot * 56u + 24 /*.xs*/ + (u32)i * 4u, (f32)pp_ld_s16(list + 20 /*.pts*/ + (u32)i * 20u + 0 /*.x*/));
                                 pp_st_f32(0x80114264u + (u32)(LD(g_nplayers) - 1) * 224u + 0 /*.slot*/ + (u32)slot * 56u + 40 /*.ys*/ + (u32)i * 4u, (f32)pp_ld_s16(list + 20 /*.pts*/ + (u32)i * 20u + 2 /*.y*/));
                             }

@@ -14,6 +14,7 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_pak_system_init(s32 mode);
 
@@ -34,7 +35,7 @@ void pp_pak_system_init(s32 mode)
         slot = 0x80144C60u;
         do
             {
-                pp_st_u32(slot, rec);
+                STR(snd_wait_list_16, slot, next, rec);
                 list_insert_before(list, slot, pp_ld_u32(list + 8 * 1u));
                 rec += 76 * 1u;
                 ({ u32 _o = slot; slot += 4u; _o; });

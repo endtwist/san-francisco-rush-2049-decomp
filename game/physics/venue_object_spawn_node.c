@@ -29,6 +29,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 static void pp_venue_object_node_activate(u32 node);
 static void pp_sound_node_state_assign(u32 node, u32 metadata, s32 category);
@@ -218,7 +219,7 @@ s32 pp_venue_object_spawn_node(u32 rec, s16 parent, u32 pos, u32 src, s8 index, 
                 mflags = pp_ld_u16(md + 18 /*Metadata48.flags*/);
                 if (mflags & 8)
                     {
-                        ({ u32 _t1 = 0x80150E28u + (u32)pp_ld_s8(md + 22 /*Metadata48.category*/) * 1u; s8 _o = pp_ld_s8(_t1); s8 _n = (s8)(_o + 1); pp_st_s8(_t1, _n); _o; });
+                        ({ u32 _t1 = 0x80150E28u + (u32)pp_ld_s8(md + 22 /*Metadata48.category*/) * 1u; s8 _o = LDR(UnlockRec_10, _t1, count); s8 _n = (s8)(_o + 1); STR(UnlockRec_10, _t1, count, _n); _o; });
                     }
                 if (mflags & 32768)
                     {

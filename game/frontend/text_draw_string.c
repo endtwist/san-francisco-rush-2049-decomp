@@ -8,6 +8,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 static void pp_text_style_defaults(u32 rgba, u32 amount, u32 x, u32 y, u32 bank, u32 mode, u32 variant);
 void pp_text_draw_string(u32 arg0, s16 arg1);
@@ -18,12 +19,12 @@ void pp_text_style_defaults(u32 rgba, u32 amount, u32 x, u32 y, u32 bank, u32 mo
     {
         pp_st_u8(rgba + 0 * 1u, pp_st_u8(rgba + 1 * 1u, pp_st_u8(rgba + 2 * 1u, 230)));
         pp_st_u8(rgba + 3 * 1u, 255);
-        pp_st_f32(amount, -1.0f);
-        pp_st_s16(x, 0);
-        pp_st_s16(y, 0);
-        pp_st_s8(bank, -1);
-        pp_st_s8(mode, -1);
-        pp_st_s8(variant, -1);
+        STR(track_6108, amount, amount, -1.0f);
+        STR(track_6188, x, x, 0);
+        STR(track_6620, y, y, 0);
+        STR(track_6624, bank, bank, -1);
+        STR(track_6640, mode, mode, -1);
+        STR(track_6648, variant, variant, -1);
     }
 }
 

@@ -10,6 +10,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "records.h"
 
 void pp_ui_dl_begin(void);
 
@@ -27,7 +28,7 @@ void pp_ui_dl_begin(void)
                 pp_st_u8(0x8011EACFu, 255);
                 pp_st_u32(0x8012E684u, 0);
                 pp_st_s64(0x8012E688u, 0);
-                if (({ u32 _t1 = 0x8012E6C0u; s32 _o = pp_ld_s32(_t1); s32 _n = _o + 1; pp_st_s32(_t1, _n); _n; }) >= 2)
+                if (({ u32 _t1 = 0x8012E6C0u; s32 _o = LDR(track_render_38872, _t1, depth); s32 _n = _o + 1; STR(track_render_38872, _t1, depth, _n); _n; }) >= 2)
                     ST(arr_8012E690, 4, x, 0);
                 ST(gfx2p, 0x80124FE8u + (u32)LD(arr_8012E690, 4, x) * 19200u);
                 pp_st_s32(0x8014A248u, -1);

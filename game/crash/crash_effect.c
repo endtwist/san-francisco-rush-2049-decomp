@@ -19,6 +19,7 @@
 #include "crash/crash.h"
 #include "rom_calls.h"
 #include "state.h"
+#include "records.h"
 
 #define G_HUMANS   0x8014A108u   /* s16 */
 #define G_CARFLAGS 0x801392D8u   /* u32[slot] */
@@ -213,9 +214,9 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, u32 vec)
             y = pp_ld_f32(rec + 0x48) * f0;
             z = pp_ld_f32(rec + 0x4C) * f0;
             u32 w = rec + type * 12u;
-            x = pp_ld_f32(w + 0x74) + x;
-            y = pp_ld_f32(w + 0x78) + y;
-            z = pp_ld_f32(w + 0x7C) + z;
+            x = LDR(CarData_24, w, pos_x) + x;
+            y = LDR(CarData_24, w, pos_y) + y;
+            z = LDR(CarData_24, w, pos_z) + z;
             x = (rf(r1) * 2.0f / k32768 - 1.0f) * pp_ld_f32(rec + 0x2C) + x;
             y = (rf(r2) * 2.0f / k32768 - 1.0f) * pp_ld_f32(rec + 0x30) + y;
             f32 dz = (rf(r3) * 2.0f / k32768 - 1.0f) * pp_ld_f32(rec + 0x34);
