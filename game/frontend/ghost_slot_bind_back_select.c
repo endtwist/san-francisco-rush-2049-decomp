@@ -12,7 +12,9 @@ s32 pp_ghost_slot_bind_back_select(u32 h);
 
 s32 pp_ghost_slot_bind_back_select(u32 h)
 {
-    return ghost_slot_bind(h, 1, 1);
+    {
+        return ghost_slot_bind(h, 1, 1);
+    }
 }
 
 PPRet pp_thunk_ghost_slot_bind_back_select(const PPArg *a)
