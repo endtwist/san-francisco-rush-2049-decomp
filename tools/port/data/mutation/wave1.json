@@ -3503,7 +3503,7 @@
 "sites_executed": 0,
 "sites_total": 0,
 "src": "game/memory/heap_alloc.c",
-"src_sha": "c0ea527ac55743010edca59fdab3f997556275cf8c1272ea6ffd6d8936fb0946"
+"src_sha": "36da4195e59ef33abdbd6eb2915d8331286bba7310e7e63f07ef402540bb8bfc"
 },
 "heap_alloc_at": {
 "code_lines": 92,
@@ -3524,7 +3524,7 @@
 "sites_executed": 138,
 "sites_total": 138,
 "src": "game/memory/heap_alloc_at.c",
-"src_sha": "b2bc505216f42c76a30360b0db808a85a52444b967d55cfc7a847d89d5186e96"
+"src_sha": "c062fb49aa6cabc8ec97f35ade2d63fb587aaabb03a6fc663cd182fc1ddaf9b7"
 },
 "heap_alloc_top": {
 "code_lines": 63,
@@ -3545,7 +3545,7 @@
 "sites_executed": 69,
 "sites_total": 69,
 "src": "game/memory/heap_alloc_top.c",
-"src_sha": "3aee778565b2c9492702475feef7a9171c41080119face4ac342c0e44029311c"
+"src_sha": "fdd6936def6ab93b5530c1f6e079b61ff803ca7c6e039d7d3bfcb35a4e7f63f1"
 },
 "heap_block_alloc": {
 "code_lines": 53,
@@ -3566,7 +3566,7 @@
 "sites_executed": 67,
 "sites_total": 67,
 "src": "game/memory/heap_block_alloc.c",
-"src_sha": "d5283022057a894db084087a3b6005ceb64157a5a78b3b485cebb68c42cd7e02"
+"src_sha": "b63be310913e1af1d2ad7b5a6d8175ea2b713fd9322b2df511e7eadcf8050ea0"
 },
 "heap_block_find": {
 "code_lines": 29,
@@ -3785,7 +3785,7 @@
 "sites_executed": 61,
 "sites_total": 61,
 "src": "game/memory/heap_handle_alloc.c",
-"src_sha": "9a989e8fcdafbb8210ea6c368af673513ac52be086a65b64417c27855691e0d8"
+"src_sha": "480555cd7537e39b8109d91c37c740db8a742521860bfefb954e4dffbbef5174"
 },
 "heap_init": {
 "code_lines": 31,
