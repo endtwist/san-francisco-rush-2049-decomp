@@ -122,11 +122,11 @@ void fe_mode_setup(void)
     pp_st_u32(0x803B4638u, 1);
     view_records_reset_all();
     pp_st_u32(0x803B467Cu, NewMultiBlit(0, 0, 0x803B4654u, 1));
-    pp_st_u32(MCONF, 0);
+    ST(mode_confirm, 0);
     controller_and_player_input_clear();
-    u32 v = profile_mode_get(pp_ld_u32(0x8014A160u));
-    pp_st_u32(MSEL, v);
-    pp_st_u32(MSEL, v - 1 < 6 ? v : 0);
+    u32 v = profile_mode_get(LD(players, 0, handle));
+    ST(mode_sel, v);
+    ST(mode_sel, v - 1 < 6 ? v : 0);
     ST(mode_setup, 1);
 }
 
@@ -152,7 +152,7 @@ void fe_mode_animate(void)
     const f32 f22 = pp_ld_f32(0x803B9524u);
     u32 r = MREC;
     for (s32 k = 0; k != 7; k++, r += 0x40) {
-        if ((u32)k == pp_ld_u32(MSEL)) {
+        if ((u32)k == LD(mode_sel)) {
             f32 f0 = pp_ld_f32(r + 8);
             pp_st_f32(fp + 0x3C, f20);
             if (f0 < f22) { pp_st_f32(r + 8, f0 + f28 * LD(tick_dt)); f0 = pp_ld_f32(r + 8); }
@@ -252,8 +252,8 @@ void fe_mode_screen(void)
     if (enabled(pp_ld_s32(MSEL)) == 0) {
         do {
             s32 a = pp_ld_s32(MSEL) + 1;
-            pp_st_u32(MSEL, (u32)a);
-            if (a >= 7) { pp_st_u32(MSEL, 0); a = 0; }
+            ST(mode_sel, (u32)a);
+            if (a >= 7) { ST(mode_sel, 0); a = 0; }
             if (enabled(a)) break;
         } while (1);
     }
@@ -261,24 +261,24 @@ void fe_mode_screen(void)
     u32 ed = LD(g_any_edge);
     if (ed & 3) {
         menu_input_sound_play(ed);
-        pp_st_u32(MCONF, 1);
+        ST(mode_confirm, 1);
     } else if (ed & 4) {
         menu_input_sound_play(ed);
-        pp_st_u32(MCONF, 2);
+        ST(mode_confirm, 2);
     } else if (ed & 0x400) {
         menu_input_sound_updown(ed);
         for (;;) {
             s32 a = pp_ld_s32(MSEL) - 1;
-            pp_st_u32(MSEL, (u32)a);
-            if (a < 0) { a = 6; pp_st_u32(MSEL, 6); }
+            ST(mode_sel, (u32)a);
+            if (a < 0) { a = 6; ST(mode_sel, 6); }
             if (enabled(a)) break;
         }
     } else if (ed & 0x800) {
         menu_input_sound_updown(ed);
         for (;;) {
             s32 a = pp_ld_s32(MSEL) + 1;
-            pp_st_u32(MSEL, (u32)a);
-            if (a >= 7) { pp_st_u32(MSEL, 0); a = 0; }
+            ST(mode_sel, (u32)a);
+            if (a >= 7) { ST(mode_sel, 0); a = 0; }
             if (enabled(a)) break;
         }
     }
@@ -298,11 +298,11 @@ void fe_mode_screen(void)
         set_next_game_state(4);
         return;
     }
-    if (pp_ld_u32(MCONF) == 0) return;
+    if (LD(mode_confirm) == 0) return;
     mode_exit();
-    u32 c = pp_ld_u32(MCONF);
+    u32 c = LD(mode_confirm);
     if (c == 1) {
-        u32 sel = pp_ld_u32(MSEL);
+        u32 sel = LD(mode_sel);
         if (sel < 7) {
             pp_st_u32(0x8014A110u, sel);
             set_next_game_state(sel == 3 ? 0x4000 : 0x80);
@@ -310,7 +310,7 @@ void fe_mode_screen(void)
     } else if (c == 2) {
         set_next_game_state(0x20);
     }
-    pp_st_u32(MCONF, 0);
+    ST(mode_confirm, 0);
 }
 
 #define RET0 PPRet r; memset(&r, 0, sizeof r)

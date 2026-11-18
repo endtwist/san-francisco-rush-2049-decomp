@@ -38,10 +38,10 @@ void pp_hw_ai_thread(u32 argument)
             {
                 ST(ai_buffers, i, ptr, LD(ai_buffers, i - 1, ptr) + 768 * 1u);
             }
-        rom_bzero(pp_ld_u32(0x80038228u + 0 * 4u), pp_ld_u16(0x80038292u) * 768);
-        rom_osWritebackDCache(pp_ld_u32(0x80038228u + 0 * 4u), pp_ld_u16(0x80038292u) * 768);
+        rom_bzero(LD(g_hw.ai_buffer0), LD(g_hw.ai_buffer_count) * 768);
+        rom_osWritebackDCache(LD(g_hw.ai_buffer0), LD(g_hw.ai_buffer_count) * 768);
         ST(g_hw.ai_playing_index, 0);
-        osAiSetNextBuffer(pp_ld_u32(0x80038228u + 0 * 4u), 768);
+        osAiSetNextBuffer(LD(g_hw.ai_buffer0), 768);
         stop = 0;
         do
             {
@@ -52,7 +52,7 @@ void pp_hw_ai_thread(u32 argument)
                             {
                                 case 1:
                                     ST(g_hw.ai_playing_index, (u8)pp_rem_s32(LD(g_hw.ai_playing_index) + 1, LD(g_hw.ai_buffer_count)));
-                                osAiSetNextBuffer(pp_ld_u32(0x80038228u + pp_ld_u8(0x80038288u) * 4u), 768);
+                                osAiSetNextBuffer(LD(ai_buffers, LD(g_hw.ai_playing_index), ptr), 768);
                                 break;
                                 case 255:
                                     stop = 1;

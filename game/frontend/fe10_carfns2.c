@@ -144,7 +144,7 @@ void fe_car_model(u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7
 {
     PP_FRAME_ROM(fp, 0xE8);
     s32 t0 = (s16)a0;
-    s32 views = pp_ld_s16(VIEWS);
+    s32 views = LD(g_nplayers);
     u32 w65b4 = pp_ld_u32(0x803B65B4u);
     s32 m = (s16)a1;
     pp_st_u32(fp + 0xEC, a1);
@@ -339,13 +339,13 @@ void fe_car_tint(u32 a0)
     PP_FRAME_ROM(fp, 0x28);
     u32 s2 = a0 == 1 ? fp + 0x24 : fp + 0x20;
     u32 w = pp_ld_u32(a0 == 1 ? 0x803B3054u : 0x803B3058u);
-    u32 v0 = pp_ld_u32(CARMDL(pp_ld_s8(0x803B9FD0u)));
+    u32 v0 = pp_ld_u32(CARMDL(LD(caridx)));
     pp_st_u32(s2, w);
     if (v0 == 0) return;
     static const u8 parts[6] = { 0x12, 0x16, 0x1E, 0x22, 0x26, 0x2A };
     scene_node_color_set((s32)(s16)v0, s2);
     for (int k = 0; k < 6; k++)
-        scene_node_color_set((s32)pp_ld_s16(CARMDL(pp_ld_s8(0x803B9FD0u)) + parts[k]), s2);
+        scene_node_color_set((s32)pp_ld_s16(CARMDL(LD(caridx)) + parts[k]), s2);
 }
 
 /* ---- 0x8039E444 (frame 0x90): the stat bars (one player) ----------------
@@ -405,8 +405,8 @@ void fe_car_stats(u32 s6)
     pp_st_u32(s1, pp_ld_u32(0x803B303Cu));
     pp_st_u32(s1 + 4, pp_ld_u32(0x803B3040u));
     pp_st_u32(s1 + 8, pp_ld_u32(0x803B3044u));
-    if (!(pp_ld_s16(NPL) < 2)) return;
-    if (pp_ld_s32(MODE) == 2) return;
+    if (!(LD(g_num_humans) < 2)) return;
+    if (LD(g_game_mode) == 2) return;
     u32 fpr = 0, s7 = 0;
     int show = 0;
     if (pp_ld_s8(0x803BA028u + s6) != 1) {
@@ -491,7 +491,7 @@ void fe_car_stats(u32 s6)
             u32 obj = sign_extend_call(str, s1b, 0xFFFFFFFFu, 0);
             pp_st_u16(s0, (u16)obj);
             scene_node_hide((s32)pp_ld_s16(s0), 1, 0xF);
-            if (pp_ld_s16(VIEWS) == 1) {
+            if (LD(g_nplayers) == 1) {
                 pp_st_f32(s0 + 0x28, f26);
                 pp_st_f32(s0 + 0x2C, f22);
                 pp_st_f32(s0 + 0x30, f28);
@@ -562,7 +562,7 @@ static void wrap_pi(u32 a, f32 *f0, f32 f20, f32 f22, f32 f24)
 void fe_car_frame(void)
 {
     PP_FRAME_ROM(fp, 0xF8);
-    s32 npl = pp_ld_s16(NPL);
+    s32 npl = LD(g_num_humans);
     if (npl <= 0) return;
     s32 p = 0;
     f32 f24 = pp_ld_f32(0x803B9674u), f22 = pp_ld_f32(0x803B9678u);
@@ -583,10 +583,10 @@ void fe_car_frame(void)
             do {
                 /* highlight */
                 if (pp_ld_s32(fp + 0xD0) == pp_ld_s8(pp_ld_u32(fp + 0x64))) {
-                    pp_st_f32(s3, pp_ld_f32(s3) + 5.0f * pp_ld_f32(DT));
+                    pp_st_f32(s3, pp_ld_f32(s3) + 5.0f * LD(tick_dt));
                     if (1.0f < pp_ld_f32(s3)) pp_st_f32(s3, 1.0f);
                 } else {
-                    pp_st_f32(s3, pp_ld_f32(s3) - 5.0f * pp_ld_f32(DT));
+                    pp_st_f32(s3, pp_ld_f32(s3) - 5.0f * LD(tick_dt));
                     if (pp_ld_f32(s3) < 0.0f) pp_st_f32(s3, 0.0f);
                 }
                 /* heading */
@@ -604,7 +604,7 @@ void fe_car_frame(void)
                         pp_st_f32(h, pp_ld_f32(h) + pp_ld_f32(0x803B9688u));
                     }
                 } else if (pp_ld_s32(0x803BA060u + 0x4Cu * (u32)p + (pp_ld_u32(0x803B28B8u + 4u * (u32)p) << 2)) != 11) {
-                    pp_st_f32(h, pp_ld_f32(h) + pp_ld_f32(0x803B96BCu) * pp_ld_f32(DT));
+                    pp_st_f32(h, pp_ld_f32(h) + pp_ld_f32(0x803B96BCu) * LD(tick_dt));
                     f32 f0 = pp_ld_f32(h);
                     if (f20 <= f0) pp_st_f32(h, f0 - f20);
                 } else {
@@ -613,22 +613,22 @@ void fe_car_frame(void)
                     wrap_pi(h, &f0, f20, f22, f24);
                     if (pp_ld_f32(0x803B9690u) < f0) {
                         f32 f12 = f22 - f0, f2;
-                        if (pp_ld_f32(0x803B9694u) * pp_ld_f32(DT) * 4.0f < f12) f2 = pp_ld_f32(0x803B9698u) * pp_ld_f32(DT) * 4.0f;
+                        if (pp_ld_f32(0x803B9694u) * LD(tick_dt) * 4.0f < f12) f2 = pp_ld_f32(0x803B9698u) * LD(tick_dt) * 4.0f;
                         else f2 = f12;
                         pp_st_f32(h, f0 + f2);
                     } else if (f0 < pp_ld_f32(0x803B969Cu)) {
                         f32 f12 = f0 + f22, f2;
-                        if (pp_ld_f32(0x803B96A0u) * pp_ld_f32(DT) * 4.0f < f12) f2 = pp_ld_f32(0x803B96A4u) * pp_ld_f32(DT) * 4.0f;
+                        if (pp_ld_f32(0x803B96A0u) * LD(tick_dt) * 4.0f < f12) f2 = pp_ld_f32(0x803B96A4u) * LD(tick_dt) * 4.0f;
                         else f2 = f12;
                         pp_st_f32(h, f0 - f2);
                     } else if (0.0f < f0) {
                         f32 f2;
-                        if (pp_ld_f32(0x803B96A8u) * pp_ld_f32(DT) * 4.0f < f0) f2 = pp_ld_f32(0x803B96ACu) * pp_ld_f32(DT) * 4.0f;
+                        if (pp_ld_f32(0x803B96A8u) * LD(tick_dt) * 4.0f < f0) f2 = pp_ld_f32(0x803B96ACu) * LD(tick_dt) * 4.0f;
                         else f2 = f0;
                         pp_st_f32(h, f0 - f2);
                     } else {
                         f32 f12 = -f0, f2;
-                        if (pp_ld_f32(0x803B96B0u) * pp_ld_f32(DT) * 4.0f < f12) f2 = pp_ld_f32(0x803B96B4u) * pp_ld_f32(DT) * 4.0f;
+                        if (pp_ld_f32(0x803B96B0u) * LD(tick_dt) * 4.0f < f12) f2 = pp_ld_f32(0x803B96B4u) * LD(tick_dt) * 4.0f;
                         else f2 = f12;
                         pp_st_f32(h, f0 + f2);
                     }
@@ -641,15 +641,15 @@ void fe_car_frame(void)
                 s32 car = pp_ld_s8(s3 + 9);
                 s32 r = pp_rem_s32(car, 13);
                 {
-                    u32 c = r == 10 ? (pp_ld_s16(VIEWS) == 1 ? 0x803B96C4u : 0x803B96C8u)
-                                    : (pp_ld_s16(VIEWS) == 1 ? 0x803B96CCu : 0x803B96D0u);
+                    u32 c = r == 10 ? (LD(g_nplayers) == 1 ? 0x803B96C4u : 0x803B96C8u)
+                                    : (LD(g_nplayers) == 1 ? 0x803B96CCu : 0x803B96D0u);
                     f32 y = pp_ld_f32(c);
                     pp_st_f32(fp + 0xC0, 0.0f);
                     pp_st_f32(fp + 0xC4, y);
                     pp_st_f32(fp + 0xC8, 40.5f);
                 }
                 u32 s1 = pp_f2i_u32(pp_ld_f32(s3) * 255.0f) & 0xFFu;
-                if (pp_ld_s32(MODE) == 6 && LD(g_cheats.battle_paint_shop_value) == 0) {
+                if (LD(g_game_mode) == 6 && LD(g_cheats.battle_paint_shop_value) == 0) {
                     u32 c = pp_ld_u8(0x80138664u + (u32)(s32)pp_ld_s8(0x8012E67Cu + (u32)p));
                     MDL(A((u32)car), A((u32)(s32)pp_ld_s16(fp + 0x46)), A(c), A(c), A(c), A((u32)(s32)pp_ld_s16(pp_ld_u32(fp + 0x40))),
                         A(s5), A(s4), A(s1));
@@ -659,7 +659,7 @@ void fe_car_frame(void)
                         A((u32)(s32)pp_ld_s8(0x80111699u + o)), A((u32)(s32)pp_ld_s16(pp_ld_u32(fp + 0x40))), A(s5), A(s4), A(s1));
                 }
                 /* the mirror model (fewer than 3 players) */
-                if (pp_ld_s16(NPL) < 3 && pp_ld_s32(MODE) != 2) {
+                if (LD(g_num_humans) < 3 && LD(g_game_mode) != 2) {
                     s32 s0 = p != 0 ? 3 : 2;
                     mat3_scale(s4, fp + 0x90, 1.2f);
                     mat3_rotate_z(pp_ld_f32(0x803B96D4u), fp + 0x90);
@@ -675,7 +675,7 @@ void fe_car_frame(void)
                     pp_st_u8(v1 + 9, (u8)(c2 + 0x1A));
                     f32 fa = (f32)(s32)s1;
                     if ((s32)s1 < 0) fa += 4294967296.0f;
-                    if (pp_ld_s32(MODE) == 6 && LD(g_cheats.battle_paint_shop_value) == 0) {
+                    if (LD(g_game_mode) == 6 && LD(g_cheats.battle_paint_shop_value) == 0) {
                         u32 c = pp_ld_u8(0x80138664u + (u32)(s32)pp_ld_s8(0x8012E67Cu + (u32)p));
                         u32 al = pp_f2i_u32(fa / 1.5f);
                         MDL(A((u32)(s32)pp_ld_s8(v1 + 9)), A((u32)s0), A(c), A(c), A(c), A((u32)(s32)pp_ld_s16(pp_ld_u32(fp + 0x40))),
@@ -697,7 +697,7 @@ void fe_car_frame(void)
                     mat3_rotate_x(pp_ld_f32(0x803B96DCu), b0);
                     mat3_rotate_x(pp_ld_f32(0x803B96E0u), b1);
                     mat3_rotate_y(pp_ld_f32(s3 + 4), b0);
-                    if (pp_ld_s16(VIEWS) == 1) {
+                    if (LD(g_nplayers) == 1) {
                         f32 f2 = pp_ld_f32(0x803B96E4u);
                         pp_st_f32(b0 + 0x24, 0.0f);
                         pp_st_f32(b0 + 0x54, 0.0f);
@@ -714,7 +714,7 @@ void fe_car_frame(void)
                         pp_st_f32(b0 + 0x2C, 45.0f);
                         pp_st_f32(b0 + 0x5C, 45.0f);
                     }
-                    if (pp_ld_s32(MODE) == 2 && pp_ld_s8(0x803BA00Cu) + 1 >= 2) {
+                    if (LD(g_game_mode) == 2 && pp_ld_s8(0x803BA00Cu) + 1 >= 2) {
                         s32 k = 1, lim;
                         u32 s2 = 0x8015269Cu, s1p = 0x803BA01Au;
                         do {
@@ -757,9 +757,9 @@ void fe_car_frame(void)
                     s3 += 12;
                 }
             } while (pp_ld_s32(fp + 0xD0) < pp_ld_s16(pp_ld_u32(fp + 0x5C)));
-            npl = pp_ld_s16(NPL);
+            npl = LD(g_num_humans);
         }
-        if (npl == 1 && pp_ld_s32(MODE) != 2) {
+        if (npl == 1 && LD(g_game_mode) != 2) {
             u32 a0 = 0;
             if (LD(conf_3BA028) == 0) {
                 s32 kind = pp_ld_s32(0x803BA060u + 0x4Cu * (u32)p + (pp_ld_u32(0x803B28B8u + 4u * (u32)p) << 2));
@@ -772,7 +772,7 @@ void fe_car_frame(void)
             f20 = pp_ld_f32(0x803B96ECu);
             f22 = pp_ld_f32(0x803B96F0u);
             f24 = pp_ld_f32(0x803B96F4u);
-            npl = pp_ld_s16(NPL);
+            npl = LD(g_num_humans);
             p = pp_ld_s32(fp + 0xCC);
         }
         u32 o60 = pp_ld_u32(fp + 0x60), o5c = pp_ld_u32(fp + 0x5C);

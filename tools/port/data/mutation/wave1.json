@@ -165,7 +165,7 @@
 "sites_executed": 62,
 "sites_total": 62,
 "src": "game/hud/InitBlit.c",
-"src_sha": "14d2570ef24b0f1c6ff5d3803779b51d3d4ce2b67c5ba424a40e0554d1a79b13"
+"src_sha": "e33cf7c73db040466185478b17d49177d32edc43932e8fc8ba6da26c04441057"
 },
 "LookInDir": {
 "code_lines": 33,
@@ -207,7 +207,7 @@
 "sites_executed": 27,
 "sites_total": 28,
 "src": "game/hud/MBOX_FindTexture_Err.c",
-"src_sha": "b5ed4b1817b2f4d0aae742bb7949f75f503574109fc4965c84fac263e28054cc"
+"src_sha": "b6e303f928d6dae0819316b6b4f5677a35eaa47cf22b1808608f7753641bfcfb"
 },
 "NewMultiBlit": {
 "code_lines": 52,
@@ -333,7 +333,7 @@
 "sites_executed": 10,
 "sites_total": 10,
 "src": "game/hud/RenameBlit.c",
-"src_sha": "fb599d30744751b3998650789092782809a2f006a98e529f67e34902d61d12ab"
+"src_sha": "a8890f3d64f4511262f11eefc65f81e7fc90e33724cd5ca626d1567c761b7001"
 },
 "UpdateActiveObjects": {
 "code_lines": 39,
@@ -769,7 +769,7 @@
 "sites_executed": 7,
 "sites_total": 20,
 "src": "game/frontend/audio_options_title_box_set.c",
-"src_sha": "a97369a09a3878c335c7098c228e36a174f3a3f3e289eb8dd138c075e8390064"
+"src_sha": "d3c38c4724477ba01b3285d5fdb0ffb13b293156a851e21927a0d148b5493c98"
 },
 "audio_shutdown": {
 "code_lines": 15,
@@ -1245,7 +1245,7 @@
 "sites_executed": 90,
 "sites_total": 90,
 "src": "game/render/car_anim_slot_init.c",
-"src_sha": "c725c98e7e955b18fa91862842d6abe27c72fe1d478b55de2f5254797db49598"
+"src_sha": "5cb2aec3c646468a3e14272aa1045bb4e4f40fe26b7f4e6c74c3b1f428f0a86c"
 },
 "car_auto_clutch": {
 "code_lines": 25,
@@ -1413,7 +1413,7 @@
 "sites_executed": 108,
 "sites_total": 111,
 "src": "game/audio/car_model_appearance_set.c",
-"src_sha": "4e3f8f74840f6a8f8f0adc50ea975aabb87a1e1d3f1e1221b9b00db1feaffc31"
+"src_sha": "9f45b2572af4c22ca01e86a237c148666fd48e3d4e06ff2b09edeb4ad32d1654"
 },
 "car_model_ids_lookup": {
 "code_lines": 14,
@@ -1476,7 +1476,7 @@
 "sites_executed": 76,
 "sites_total": 76,
 "src": "game/audio/car_model_tables_init.c",
-"src_sha": "2c460cf3ef34aeb18bbfed1a405299b08471dfde546fa53c2ec869ff5fb35999"
+"src_sha": "0179f08169dd3dffa388bb73b6a699f99ffaae1ca61a2e5a5b8f6179ac47b54c"
 },
 "car_model_texture_get": {
 "code_lines": 9,
@@ -1556,7 +1556,7 @@
 "sites_executed": 23,
 "sites_total": 23,
 "src": "game/audio/car_part_texture_set.c",
-"src_sha": "55bc7b4c87f69e89742869f2314d07aeeb4dcfdfed8a17693e1d5c74fad9f38d"
+"src_sha": "4c84ee39be78f733eec09f7842b0d86c1712dc953c80e282519de652926d0c71"
 },
 "car_parts_color_set": {
 "code_lines": 23,
@@ -1883,7 +1883,7 @@
 "sites_executed": 40,
 "sites_total": 40,
 "src": "game/physics/car_spark_bottom_update.c",
-"src_sha": "da2afad5602be00fb05fba3085cad5d92e54b82771deb1fd3dd4444d0cfd7f0b"
+"src_sha": "685983dbe86417f5369e3f00f4c309fad2b6822f03677440289936e2563fe208"
 },
 "car_spark_update": {
 "code_lines": 63,
@@ -1904,7 +1904,7 @@
 "sites_executed": 105,
 "sites_total": 107,
 "src": "game/physics/car_spark_update.c",
-"src_sha": "20d6a6cda33ede615ae500068fd2a973510b6888785ed34191687207443e3214"
+"src_sha": "5ed6bac6783cdc90eb7898f17c0b110845d464089cce3618fcb355220f50d2c1"
 },
 "car_spark_update_tire0": {
 "code_lines": 16,
@@ -1925,7 +1925,7 @@
 "sites_executed": 28,
 "sites_total": 28,
 "src": "game/physics/car_spark_update_tire0.c",
-"src_sha": "b9e740602a83c3349bea9fc348313a2628871230f233fd86a7ba67411e42c053"
+"src_sha": "12e4a7c0ec29e5176a47b74046182859a044f02534c43f751859411671c559ad"
 },
 "car_spark_update_tire1": {
 "code_lines": 16,
@@ -1946,7 +1946,7 @@
 "sites_executed": 28,
 "sites_total": 28,
 "src": "game/physics/car_spark_update_tire1.c",
-"src_sha": "ba8a452925ba547675c8bc4aa886702aae008178438b4ce8095c72f4509c66d4"
+"src_sha": "da168294ff77c675021af7f9f1c1e77bb6d0aa1acca7e4771d913ef5b9a3a2d8"
 },
 "car_spark_update_tire2": {
 "code_lines": 16,
@@ -1967,7 +1967,7 @@
 "sites_executed": 28,
 "sites_total": 28,
 "src": "game/physics/car_spark_update_tire2.c",
-"src_sha": "0bb0b5edb56b6f18449e1742dcf6aed050b3b5a5722685efabfa9452a8a074f7"
+"src_sha": "c7a948d0181c7f6e2027265f96d9cf701de14309be96d65d4e0b913b9bc9fbd5"
 },
 "car_spark_update_tire3": {
 "code_lines": 16,
@@ -1988,7 +1988,7 @@
 "sites_executed": 28,
 "sites_total": 28,
 "src": "game/physics/car_spark_update_tire3.c",
-"src_sha": "ce465b1b798a8944f6450d1c97a0556177b0ee29a932a781dc045444ba643f8a"
+"src_sha": "e12243bccebb0c3f8278cc3ad6aadba84ca87aafc558d79e5e1a520f1cb78c62"
 },
 "car_steer_input": {
 "code_lines": 53,
@@ -2030,7 +2030,7 @@
 "sites_executed": 100,
 "sites_total": 100,
 "src": "game/render/car_trail_slot_init.c",
-"src_sha": "33ddb0bbb31daea830ab88ba11bbe86f591b5c1e66242224047b6e28239034e7"
+"src_sha": "1a96117a6eb77625e4a6cb8992ebb72c083fade3dd0b6270d91be94c3c42f75c"
 },
 "car_vis_flag_clear": {
 "code_lines": 14,
@@ -2237,7 +2237,7 @@
 "sites_executed": 147,
 "sites_total": 153,
 "src": "game/save/circuit_stats_add.c",
-"src_sha": "d4835229450f37456f2de5a1850dcb8570f0be71d6b03b4b22a380bd8ccaf5d2"
+"src_sha": "32fd117618fd7f6404f4ef3b320503431cce8d3c0b359e4fd682555faa4404ad"
 },
 "code_bits_begin": {
 "code_lines": 26,
@@ -2383,7 +2383,7 @@
 "sites_executed": 160,
 "sites_total": 182,
 "src": "game/objects/coin_object_update.c",
-"src_sha": "81f2fdde7849dd9d5c322439358745309ff4a6cc6b1afe61f156de90759a3e97"
+"src_sha": "28b5ba3502441daa77d252a42a28485bb5b9851d8b25f80d77972920dc5e93cd"
 },
 "coll_quad_find": {
 "code_lines": 21,
@@ -2739,7 +2739,7 @@
 "sites_executed": 15,
 "sites_total": 15,
 "src": "game/physics/effect_entity_pool_init.c",
-"src_sha": "96065ccc05d174b18c7995a3002859aa57721082805ba25adc2405175660d913"
+"src_sha": "8bfcde547b8adc07d31420307dc8577b9b290d2836f25648418a1887c011d456"
 },
 "effect_node_alloc": {
 "code_lines": 20,
@@ -2902,7 +2902,7 @@
 "sites_executed": 13,
 "sites_total": 13,
 "src": "game/objects/event_free.c",
-"src_sha": "7968325b2b2351c8adcb260b4d04cbf367e5df57adddacc5870d87630dbae14a"
+"src_sha": "199a95b656536c34a196705a842a2ea6a49cd2f8a875c6c5b4a94ee41bde371b"
 },
 "event_post": {
 "code_lines": 34,
@@ -2923,7 +2923,7 @@
 "sites_executed": 32,
 "sites_total": 41,
 "src": "game/memory/event_post.c",
-"src_sha": "b7c42f51b6887d9139988535a3486c123591b5a1f1a2976a135c1adc5bab42e7"
+"src_sha": "819191e88e53229ba5325dcb135b0a02fb39f3ac39c633622ea8869564e8ca57"
 },
 "explosion_ring_update": {
 "code_lines": 59,
@@ -2944,7 +2944,7 @@
 "sites_executed": 270,
 "sites_total": 270,
 "src": "game/objects/explosion_ring_update.c",
-"src_sha": "5f57a08b5ae164ee3e988f1b34f591c20f1f971310e5db87315bcf0037d6403a"
+"src_sha": "c21ff326d8c875726916678c8ec0cba30543eb0a82ffb4d46677f4dc9b111acf"
 },
 "fPathInterp": {
 "code_lines": 62,
@@ -4059,7 +4059,7 @@
 "sites_executed": 78,
 "sites_total": 175,
 "src": "game/modes/init_state_begin.c",
-"src_sha": "f9115738bffb7a251e5ee19150279e3ec01e45d2df26a320c40b62e6901fc7b6"
+"src_sha": "87e17494723137cd24368b817adb6f0a88c72b6f6aa91371ef27fddae7e94adc"
 },
 "init_steady_move_cam": {
 "code_lines": 9,
@@ -4235,7 +4235,7 @@
 "sites_executed": 6,
 "sites_total": 6,
 "src": "game/frontend/lang_update.c",
-"src_sha": "ab8d6c899a768a6d33bcc2b125e4571e3b6444d19bd501247d4eaf6e3f4ab150"
+"src_sha": "b4bcb07a5e61a581f5ed5da31eccd0935ebb3a81cd4dc42e5ae003250b879274"
 },
 "level_object_pools_init": {
 "code_lines": 37,
@@ -5025,7 +5025,7 @@
 "sites_executed": 1,
 "sites_total": 1,
 "src": "game/audio/music_stop.c",
-"src_sha": "5017d98c48520390dc6272dbc4520c4f1ae316b59f1cccc150ec82ce49e3357a"
+"src_sha": "f856b55e8cf2bd7179c2ebd9a7b635e0b5bf388ac3a9afce2448efe77091bfd9"
 },
 "name_entry_init": {
 "code_lines": 53,
@@ -5844,7 +5844,7 @@
 "sites_executed": 10,
 "sites_total": 10,
 "src": "game/frontend/pause_panel_clear.c",
-"src_sha": "e78c471064ab6044cd2f0b0fbe0f17759f0c78f9723b2b0162729baf08eee7fb"
+"src_sha": "1033147a034b01ba4a5cbbfc0bbcb16604ae7fb015df5d5f3aa298d39520b9f5"
 },
 "phys_contact_apply": {
 "code_lines": 74,
@@ -6337,7 +6337,7 @@
 "sites_executed": 32,
 "sites_total": 32,
 "src": "game/save/profile_car_parts_default_set.c",
-"src_sha": "065ad0ad41d699b6cf67848b7ee764a147cc2e690f9b42652770818ac21422b4"
+"src_sha": "7a9db4048e16e0349be4137eeab57d636940aff34dd67940b0047e983cf010ef"
 },
 "profile_car_set": {
 "code_lines": 39,
@@ -6472,7 +6472,7 @@
 "sites_executed": 35,
 "sites_total": 35,
 "src": "game/save/profile_init.c",
-"src_sha": "1e51565db5b9474cd9268368901686a012619985cca66cdfed8dac4d8d766770"
+"src_sha": "a22ac4fc53e76f09575f47604282816b9917bb33ffddf03a4ad647c575b55c38"
 },
 "profile_load": {
 "code_lines": 36,
@@ -6511,7 +6511,7 @@
 "sites_executed": 5,
 "sites_total": 5,
 "src": "game/save/profile_load_or_init.c",
-"src_sha": "0c05732c6dee309859ead056ebb8df1b93fecebb1e4e986a2eab235aed4deb14"
+"src_sha": "06300381b089013ec1dece3b921889226ac0bb76394d6493d7c3a2eb83005c28"
 },
 "profile_mode_get": {
 "code_lines": 5,
@@ -6571,7 +6571,7 @@
 "sites_executed": 88,
 "sites_total": 92,
 "src": "game/render/profile_obstacle_stats_accumulate.c",
-"src_sha": "364425f413fbc44f7b70fbe0efeb0c93994cc917794697f3518d7c70da1eddae"
+"src_sha": "9a501019c982abea919365b1f76dd61c9630ec30d23a60b8e085addb16096154"
 },
 "profile_option_get": {
 "code_lines": 27,
@@ -6613,7 +6613,7 @@
 "sites_executed": 11,
 "sites_total": 11,
 "src": "game/save/profile_options_sync.c",
-"src_sha": "bedcf3b1f039acb20c8568a62b76b157c6df68ccfb4fe5361283101683243fa4"
+"src_sha": "b92b488e6835e766853c6985184453ceeb4eac1513e7429b22d31d92248ba581"
 },
 "profile_progress_erase": {
 "code_lines": 30,
@@ -6655,7 +6655,7 @@
 "sites_executed": 40,
 "sites_total": 40,
 "src": "game/frontend/profile_slots_init.c",
-"src_sha": "5d5eb8ad409a1dea907ada030af571d903efd1c95453516a0e6a004f12ac39ff"
+"src_sha": "5ac10bdb70c8c4f3f2290460d11ebaeb9ada35326aef6c1c6c3e987952e32c85"
 },
 "profile_track_get": {
 "code_lines": 15,
@@ -7008,7 +7008,7 @@
 "sites_executed": 248,
 "sites_total": 279,
 "src": "game/race/race_stats_commit.c",
-"src_sha": "fa66ca8a128aaff5b81951bc6dfd6f4b491134ae936de916d7d5df2cd0164b20"
+"src_sha": "c243f3afccf84e16a5ed45490224caa6a3c24082564e89a940dad0fac4b182ea"
 },
 "rand": {
 "code_lines": 6,
@@ -7266,7 +7266,7 @@
 "sites_executed": 27,
 "sites_total": 27,
 "src": "game/audio/res_palette_find.c",
-"src_sha": "bf74dbca3f43a05d2d8f2683137caf7c58a70c24f32dfd01d24fd2e03e9ff971"
+"src_sha": "05d226bea02d15a783441c10f0afb15281014a3f2c529d8832ce0f11ffc714c8"
 },
 "res_record_find_by_name": {
 "code_lines": 43,
@@ -7287,7 +7287,7 @@
 "sites_executed": 36,
 "sites_total": 36,
 "src": "game/frontend/res_record_find_by_name.c",
-"src_sha": "212c6574e0802277fc6298dbae96a50ddaabcaba030f644d6272d2eb5b6465e4"
+"src_sha": "2124aa2729795374d5c127278798a331a4a4f3928011bd7fe7deaabcc30c2d45"
 },
 "res_slot_activate": {
 "code_lines": 13,
@@ -7429,7 +7429,7 @@
 "sites_executed": 26,
 "sites_total": 26,
 "src": "game/frontend/results_boxes_free.c",
-"src_sha": "43a25b24efbbb98ba4373b7e01de545dba66017e5a57aed9ecce50110f8abef6"
+"src_sha": "ed74acc61dfaeec573aab23f0162cda2ee5a2c5decaae06a1ac67674301b5c4e"
 },
 "results_menu_row_enabled": {
 "code_lines": 32,
@@ -7471,7 +7471,7 @@
 "sites_executed": 58,
 "sites_total": 58,
 "src": "game/frontend/results_order_build.c",
-"src_sha": "2151d6239054e818c1879611b2b1e6d40d2af5a947999a5c48a738261cd3cb20"
+"src_sha": "cbb8dcaab1204144822ed78bca605045247faf8fba62aaf8690b82ab1d5a75da"
 },
 "results_stats_commit_by_mode": {
 "code_lines": 26,
@@ -7772,7 +7772,7 @@
 "sites_executed": 13,
 "sites_total": 13,
 "src": "game/render/scene_find_by_name.c",
-"src_sha": "8833e3f6bd7ed457e723fc3435de4b10ec46d4df3a54fe2e233601f5cbebfc9e"
+"src_sha": "70981babaaff53ac6e605ca778b4d80d7d54c70fc585a8a817fe58e210815e41"
 },
 "scene_mtx_axes": {
 "code_lines": 68,
@@ -8094,7 +8094,7 @@
 "sites_executed": 27,
 "sites_total": 27,
 "src": "game/render/scene_node_link.c",
-"src_sha": "1ede0eb9dc362c1e10cee79b47f4efbcba5dfd53235c04caade381c89af8d063"
+"src_sha": "0c8b073a3b11fdfc920c1ebd92b25e4971b8896ce721234da7828fc63ebde0f1"
 },
 "scene_node_matrix_get": {
 "code_lines": 5,
@@ -8131,7 +8131,7 @@
 "sites_executed": 791,
 "sites_total": 919,
 "src": "game/track/scene_node_model_draw.c",
-"src_sha": "5fce85ad31df68e975d52a4a48ddac45ad627818d92c4d4377f8fbdcb7792334"
+"src_sha": "9ddf3d4d2caf6a62718fe986606d5a6a884208543c0731fee572609e9abc1f7e"
 },
 "scene_node_orient_place": {
 "code_lines": 13,
@@ -8358,7 +8358,7 @@
 "sites_executed": 667,
 "sites_total": 775,
 "src": "game/render/scene_walk.c",
-"src_sha": "788ebe57a04c858a2ce71930e7e33a7f95f44136c953a9343a3919e17f45a45f"
+"src_sha": "e45fa794683f0864577ef0f0fcb3cfb6b45367f0c588ebfa8af3d9a224e56f9d"
 },
 "screen_dim_curve_set": {
 "code_lines": 31,
@@ -8841,7 +8841,7 @@
 "sites_executed": 36,
 "sites_total": 36,
 "src": "game/hud/snd_listener_voice_pools_init.c",
-"src_sha": "48dda1f56d05531bee654edb82516bdf3002dc0faa98f60146655e20899bfad8"
+"src_sha": "5dddb239700f767fcad514a3ed561dd53d91ac33570a6f301530e844c4d84f12"
 },
 "snd_listeners_free": {
 "code_lines": 10,
@@ -8862,7 +8862,7 @@
 "sites_executed": 10,
 "sites_total": 10,
 "src": "game/audio/snd_listeners_free.c",
-"src_sha": "6884727242fcc23f4b21c44afb8118a83c2f1c57de359b8a0eb6924bacfdb515"
+"src_sha": "65f474914bbf27b3a0cf128adf6163594e9c63e792cdb33738bf8b633cc24e48"
 },
 "snd_listeners_update": {
 "code_lines": 14,
@@ -8976,7 +8976,7 @@
 "sites_executed": 8,
 "sites_total": 8,
 "src": "game/audio/snd_node_requeue_state3.c",
-"src_sha": "20ed65059124dfab1909125f1cecec96186ec1be64882e38be1014568c6f64d3"
+"src_sha": "85df40b34368d3333fd7e3ea135a629960d067b8252e8a7131a907879da2538d"
 },
 "snd_params_set": {
 "code_lines": 34,
@@ -9571,7 +9571,7 @@
 "sites_executed": 83,
 "sites_total": 83,
 "src": "game/audio/stunt_stats_add.c",
-"src_sha": "5c7577b52db76ab6db3f2aa7d151c5920a4d84a54e586a41d4a50bc6ccd178f0"
+"src_sha": "d4c67e078268b5040d9c1ed6a581d7bcb011ce66036ebe296672c076bab2957d"
 },
 "surface_push_apply": {
 "code_lines": 91,
@@ -9707,7 +9707,7 @@
 "sites_executed": 71,
 "sites_total": 71,
 "src": "game/objects/target_hit_turn_start.c",
-"src_sha": "73701b2b6235b3c30a8107db239d01b871a494cd83b9b0e85752e4292c011c12"
+"src_sha": "9614f0ada8644bfaef0319d1db8fead76df8834ad1ddf6d33f844eedd41f43e1"
 },
 "target_knockdown_start": {
 "code_lines": 29,
@@ -9823,7 +9823,7 @@
 "sites_executed": 48,
 "sites_total": 48,
 "src": "game/objects/target_visual_start.c",
-"src_sha": "feabdf1522d7ab3cd1cea1575127def27a10436eaf7ed594a7526d5dbac25161"
+"src_sha": "1dc04d804928407946e3f94048f1923889dcee1a20aec6ea9a64303e3dc54729"
 },
 "tex_anim_init": {
 "code_lines": 60,
@@ -9844,7 +9844,7 @@
 "sites_executed": 100,
 "sites_total": 110,
 "src": "game/camera/tex_anim_init.c",
-"src_sha": "68a13727c99159cb8e73bc495164b6bd338fc25792884d32dbd24ca100bdf27d"
+"src_sha": "840461fe666ee9cd3c9bf88850b98109483f85a5a1ccc7b371aadd3e2211f59e"
 },
 "tex_anim_update": {
 "code_lines": 171,
@@ -10064,7 +10064,7 @@
 "sites_executed": 73,
 "sites_total": 73,
 "src": "game/frontend/text_color_set.c",
-"src_sha": "d931480ff4563f3a4b3e5c8fac9a8619c3f12ac866824652e48399762e3a896c"
+"src_sha": "f48ee4915429197750c1617a438d321e5733530a4b08dc4b678dcd58b6343381"
 },
 "text_depth_set": {
 "code_lines": 14,
@@ -10555,7 +10555,7 @@
 "sites_executed": 72,
 "sites_total": 106,
 "src": "game/math/track_coin_mark_collected.c",
-"src_sha": "f932b9cd78c3ac4cbadd6014f427824486e0bd9831fac2766c6a55b082ca0279"
+"src_sha": "37cde31cc1be5096d6af740c60e63e85375d181b72f5b4b545da272e0008faf4"
 },
 "track_data_release": {
 "code_lines": 11,
@@ -10860,7 +10860,7 @@
 "sites_executed": 186,
 "sites_total": 232,
 "src": "game/camera/trk_surface_probe.c",
-"src_sha": "31463d799ae4fa8b1843994785784644b003f0c99dab082171f3ee1b49852466"
+"src_sha": "c1dce14641167fa19814aaa49d6a4b6b5791051530309a80921cd6022617e535"
 },
 "trk_vidx_decode": {
 "code_lines": 36,
@@ -11641,7 +11641,7 @@
 "sites_executed": 36,
 "sites_total": 36,
 "src": "game/physics/venue_ids_init_and_spawn.c",
-"src_sha": "d7ed9e7ee6b2f86a2a86fc35c73993f7c61a39336bfaf93ff18300b6bd48cdcf"
+"src_sha": "55908ca77a937c0f49c64ae15aada16522d322f69e8eda88266768a1f985a370"
 },
 "venue_object_node_activate": {
 "code_lines": 44,
@@ -11683,7 +11683,7 @@
 "sites_executed": 234,
 "sites_total": 243,
 "src": "game/physics/venue_object_spawn_node.c",
-"src_sha": "33af42be8610673705f0564854d52f5573d1c81ade192cf410196fdf6187952a"
+"src_sha": "ab15d16c6df259fec9c79c7e7013edf213b9cb32ce3da9fe3d2ea0f509e49844"
 },
 "venue_placements_spawn": {
 "code_lines": 125,
@@ -11704,7 +11704,7 @@
 "sites_executed": 196,
 "sites_total": 196,
 "src": "game/audio/venue_placements_spawn.c",
-"src_sha": "bfdcb002caef5ff2afe14db3d5022f63715dfe15672081e68fa78dea3221a65b"
+"src_sha": "615db03502b8bdf20628e60c86db9c5356849a042946817e230fc2f7ee1c0479"
 },
 "view1_suscomp_offset": {
 "code_lines": 14,
@@ -11927,7 +11927,7 @@
 "sites_executed": 13,
 "sites_total": 13,
 "src": "game/camera/view_scene_nodes_create.c",
-"src_sha": "f780ea85f3cd255d6ea935d0318d5a97d649783a4f2ac8a86043424a3c5f4677"
+"src_sha": "2ace913770ee920cee415bcb2ac593eec864ab4a2a52389fe48c9cf75754082a"
 },
 "view_screen_point_unproject": {
 "code_lines": 23,
@@ -12083,7 +12083,7 @@
 "sites_executed": 9,
 "sites_total": 9,
 "src": "game/audio/voice_entity_alloc.c",
-"src_sha": "2e46b36deb461e447b4e96c9389bb8e526d37702334f78040dfeb8a817d6ceb7"
+"src_sha": "7ee02ed1c4f547fe3a54c00326beb81f8253525a9debadc027bc0836b4a7e9d0"
 },
 "voice_is_active": {
 "code_lines": 20,
@@ -12255,7 +12255,7 @@
 "sites_executed": 16,
 "sites_total": 16,
 "src": "game/audio/voices_init.c",
-"src_sha": "1033a06b3d868307ee13138e5e3119dadc626bd5510587f5f954aa9d8187a54a"
+"src_sha": "5405d58be691af33ea41c12f883a2c82f3e5fc3887433523664aff132d95d6c7"
 },
 "voices_shutdown": {
 "code_lines": 16,

@@ -17,7 +17,7 @@ u32 pp_dataGetKeymap(u16 key)
 {
     {
         pp_st_u16(0x80042684u, key);
-        pp_st_u32(0x80042688u, sndBSearch(0x80042680u, 0x8003C618u, pp_ld_s32(0x8003C610u), 8, 0x80016E40u));
+        pp_st_u32(0x80042688u, sndBSearch(0x80042680u, 0x8003C618u, LD(data_registry.keymap_count), 8, 0x80016E40u));
         if (LD(data_lookup.keymap_result) != 0)
             {
                 return pp_ld_u32(LD(data_lookup.keymap_result) + 0 /*LookupEntry.value*/);

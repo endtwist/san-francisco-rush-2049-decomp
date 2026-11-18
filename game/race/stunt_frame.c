@@ -19,6 +19,7 @@
 #include "race/race.h"
 #include <math.h>
 #include "rom_calls.h"
+#include "state.h"
 
 #define G_NHUMANS   0x8014A108u
 #define G_TRICK     0x801569B8u   /* stride 0x7C */
@@ -59,8 +60,8 @@ static void spin(s32 i)
     u32 p = G_TRICK + (u32)i * 0x7Cu, c = G_PREC + (u32)i * 0x3B8u;
     if (pp_ld_s32(p) & 0x80) {
         s32 n = 0;
-        if (pp_ld_s32(G_WHEELS) >= 3) flags_and(p, ~0x80u);
-        else if (pp_ld_s32(G_WHEELS) == 0) {
+        if (LD(g_mode_addr) >= 3) flags_and(p, ~0x80u);
+        else if (LD(g_mode_addr) == 0) {
             pp_st_f32(p + 0x28, pp_ld_f32(p + 0x28) + fabsf(pp_ld_f32(c + 0x368)));
             pp_st_f32(p + 0x2C, pp_ld_f32(p + 0x2C) + fabsf(pp_ld_f32(c + 0x36C)));
             pp_st_f32(p + 0x30, pp_ld_f32(p + 0x30) + fabsf(pp_ld_f32(c + 0x370)));
@@ -75,7 +76,7 @@ static void spin(s32 i)
             pp_st_f32(p + 0x2C, 0.0f);
             pp_st_f32(p + 0x30, 0.0f);
         }
-    } else if (pp_ld_s32(G_AIRBORNE) != 0) {
+    } else if (LD(g_airborne) != 0) {
         flags_or(p, 0x80u);
         pp_st_f32(p + 0x28, fabsf(pp_ld_f32(c + 0x368)));
         pp_st_f32(p + 0x2C, fabsf(pp_ld_f32(c + 0x36C)));
@@ -88,7 +89,7 @@ static void air_time(s32 i)
 {
     u32 p = G_TRICK + (u32)i * 0x7Cu;
     if (pp_ld_s32(p) & 0x100) {
-        if (pp_ld_s32(G_WHEELS) > 0 || (pp_ld_s32(G_PREC + (u32)i * 0x3B8u + 0xE8) & 0x100000)) {
+        if (LD(g_mode_addr) > 0 || (pp_ld_s32(G_PREC + (u32)i * 0x3B8u + 0xE8) & 0x100000)) {
             pp_st_f32(p + 0x38, pp_ld_f32(G_CLOCK));
             f32 r = pp_ld_f32(p + 0x38) - pp_ld_f32(p + 0x34);
             flags_and(p, ~0x100u);
@@ -97,7 +98,7 @@ static void air_time(s32 i)
                 r = r - 1.0f;
             }
         }
-    } else if (pp_ld_s32(G_WHEELS) == 0) {
+    } else if (LD(g_mode_addr) == 0) {
         flags_or(p, 0x100u);
         pp_st_f32(p + 0x38, -1.0f);
         pp_st_f32(p + 0x34, pp_ld_f32(G_CLOCK));
@@ -109,7 +110,7 @@ static void two_wheels(s32 i)
 {
     u32 p = G_TRICK + (u32)i * 0x7Cu;
     if (pp_ld_s32(p) & 1) {
-        if (pp_ld_s32(G_WHEELS) >= 3 || pp_ld_s32(G_WHEELS) < 2) {
+        if (LD(g_mode_addr) >= 3 || LD(g_mode_addr) < 2) {
             pp_st_f32(p + 0x40, pp_ld_f32(G_CLOCK));
             f32 r = pp_ld_f32(p + 0x40) - pp_ld_f32(p + 0x3C);
             flags_and(p, ~1u);
@@ -121,7 +122,7 @@ static void two_wheels(s32 i)
                 }
             }
         }
-    } else if (pp_ld_s32(G_WHEELS) == 2 && (pp_ld_s32(G_WL) == 2 || pp_ld_s32(G_WR) == 2)) {
+    } else if (LD(g_mode_addr) == 2 && (LD(g_wl) == 2 || LD(st_wr) == 2)) {
         flags_or(p, 1u);
         pp_st_f32(p + 0x40, -1.0f);
         pp_st_f32(p + 0x3C, pp_ld_f32(G_CLOCK));
@@ -161,38 +162,38 @@ void race_stunt_frame(void)
     PP_FRAME_ROM(fp, 0x70);                                                 /* frame */
     (void)fp;
     s32 i;
-    if (pp_ld_s8(G_LANDING) != 0) {
+    if (LD(race_over) != 0) {
         s32 ok = 1;
-        for (i = 0; i < pp_ld_s16(G_NHUMANS); i++) {
+        for (i = 0; i < LD(g_num_humans); i++) {
             if (pp_ld_s32(G_TRICK + (u32)i * 0x7Cu) & 0x1F7) {
-                pp_st_f32(G_LTIMER, 0.0f);
+                ST(ltimer, 0.0f);
                 ok = 0;
             }
         }
         if (ok) {
-            pp_st_f32(G_LTIMER, pp_ld_f32(G_LTIMER) + pp_ld_f32(G_DT));
-            if (2.69f <= pp_ld_f32(G_LTIMER)) pp_st_s32(G_ROUNDOVER, 1);
+            ST(ltimer, LD(ltimer) + LD(tick_dt));
+            if (2.69f <= LD(ltimer)) ST(roundover, 1);
         }
     }
-    for (i = 0; i < pp_ld_s16(G_NHUMANS); i++) {
+    for (i = 0; i < LD(g_num_humans); i++) {
         u32 p = G_TRICK + (u32)i * 0x7Cu, c = G_PREC + (u32)i * 0x3B8u, h = G_CARS + (u32)i * 0x808u;
         u32 s = G_SCORE + (u32)i * 0x78u;
         if ((pp_ld_s32(p) & 0x1F0) && pp_ld_s16(h + 0x3F8) != 0)
-            pp_st_f32(s + 0x60, pp_ld_f32(s + 0x60) + pp_ld_f32(G_DT));
+            pp_st_f32(s + 0x60, pp_ld_f32(s + 0x60) + LD(tick_dt));
         if (((u32)pp_ld_s32(p) & 0xC08FFFFFu) && (pp_ld_s8(c + 0x358) != 0 || pp_ld_s16(h + 0x6C4) != -1)) {
             pp_st_s32(p, 0x15000000);
             continue;
         }
-        pp_st_s32(G_WB, 0); pp_st_s32(G_WF, 0); pp_st_s32(G_WR, 0); pp_st_s32(G_WL, 0); pp_st_s32(G_WHEELS, 0);
+        ST(g_f728_addr, 0); ST(g_f730_addr, 0); ST(st_wr, 0); ST(g_wl, 0); ST(g_mode_addr, 0);
         wheel(h, 0x61C, G_WL, G_WF);
         wheel(h, 0x61E, G_WR, G_WF);
         wheel(h, 0x620, G_WL, G_WB);
         wheel(h, 0x622, G_WR, G_WB);
-        pp_st_s32(G_AIRBORNE, pp_ld_s32(G_WHEELS) < 3 && pp_ld_s8(c + 0x358) == 0 && pp_ld_s16(h + 0x6C4) == -1);
+        ST(g_airborne, LD(g_mode_addr) < 3 && pp_ld_s8(c + 0x358) == 0 && pp_ld_s16(h + 0x6C4) == -1);
         pp_st_f32(G_RATES, fabsf(pp_ld_f32(c + 0x368)));
-        pp_st_f32(G_RATES + 4, fabsf(pp_ld_f32(c + 0x36C)));
-        pp_st_f32(G_RATES + 8, fabsf(pp_ld_f32(c + 0x370)));
-        pp_st_s32(G_FLIPZ, 0); pp_st_s32(G_FLIPY, 0); pp_st_s32(G_FLIPX, 0);
+        ST(g_rates.y_rate, fabsf(pp_ld_f32(c + 0x36C)));
+        ST(g_rates.z_rate, fabsf(pp_ld_f32(c + 0x370)));
+        ST(stunt_tricks, 6, endo_start, 0); pp_st_s32(G_FLIPY, 0); pp_st_s32(G_FLIPX, 0);
         flip(p, pp_ld_f32(c + 0x368), 0x01000000u, 0x02000000u, G_FLIPX);
         flip(p, pp_ld_f32(c + 0x36C), 0x04000000u, 0x08000000u, G_FLIPY);
         flip(p, pp_ld_f32(c + 0x370), 0x10000000u, 0x20000000u, G_FLIPZ);
@@ -206,11 +207,11 @@ void race_stunt_frame(void)
         stunt_detect_wheelie(i);
         if (pp_ld_s32(p) & 0x1F7) {
             pp_st_f32(p + 0x54, -1.0f);
-        } else if (pp_ld_s32(G_WHEELS) >= 3) {
+        } else if (LD(g_mode_addr) >= 3) {
             if (pp_ld_s32(s + 0x18) == 0) pp_st_f32(s + 0x60, 0.0f);
             if (pp_ld_f32(p + 0x54) == -1.0f && pp_ld_s32(s + 0x18) != 0) pp_st_f32(p + 0x54, pp_ld_f32(G_CLOCK));
         }
-        if (pp_ld_s32(G_WHEELS) >= 3 && pp_ld_s32(s + 0x18) != 0) {
+        if (LD(g_mode_addr) >= 3 && pp_ld_s32(s + 0x18) != 0) {
             if (pp_ld_f32(p + 0x38) != -1.0f && pp_ld_f32(G_CLOCK) - pp_ld_f32(p + 0x38) > 1.0f) {
                 pp_st_f32(p + 0x38, -1.0f);
                 score(i, 11);

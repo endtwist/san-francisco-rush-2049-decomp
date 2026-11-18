@@ -39,7 +39,7 @@ u32 pp_snd_listener_add(u32 a, u32 b, u32 c, u32 d)
         pp_st_f32(packet + 48 /*Packet.d*/ + 0 /*Vec3.x*/, pp_ld_f32(d + 0 /*Vec3.x*/));
         pp_st_f32(packet + 48 /*Packet.d*/ + 4 /*Vec3.y*/, pp_ld_f32(d + 4 /*Vec3.y*/));
         pp_st_f32(packet + 48 /*Packet.d*/ + 8 /*Vec3.z*/, pp_ld_f32(d + 8 /*Vec3.z*/));
-        list_insert_before(0x80146188u, packet + 0 /*Packet.link*/, pp_ld_u32(0x80146188u + 8 /*List.head*/));
+        list_insert_before(0x80146188u, packet + 0 /*Packet.link*/, LD(snd_listener_list.head));
         pp_st_u8(packet + 9 /*Packet.ready*/, 1);
         rom_osSendMesg(0x80142728u, 0, 0);
         return result;

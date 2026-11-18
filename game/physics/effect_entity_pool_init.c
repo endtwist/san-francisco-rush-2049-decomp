@@ -35,7 +35,7 @@ void pp_effect_entity_pool_init(void)
             {
                 for (i = 0; i < 6; i++)
                     {
-                        MBOX_FindTexture_Err(pp_ld_s32(0x80117480u + (u32)i * 4u), 0x8013F380u + (u32)i * 2u, 0, (s32)(s8)(pp_ld_u8(0x80140BDCu) - 1), 1);
+                        MBOX_FindTexture_Err(pp_ld_s32(0x80117480u + (u32)i * 4u), 0x8013F380u + (u32)i * 2u, 0, (s32)(s8)(LD(g_lang) - 1), 1);
                     }
             }
     }

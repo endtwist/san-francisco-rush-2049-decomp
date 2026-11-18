@@ -26,11 +26,11 @@ s32 pp_synth_fx_set_pan(u32 identifier, u8 value)
                         result = 0;
                         if (pp_ld_u32(0x8004BEB8u + index * 416u + 36 /*VoiceState_80019C8C.flags*/) & 2)
                             {
-                                inpSetMidiCtrl(10, (u8)index, pp_ld_u8(0x8004BEB8u + index * 416u + 85 /*VoiceState_80019C8C.channel55*/), value);
+                                inpSetMidiCtrl(10, (u8)index, LD(arr_8004BEB8, index, channel55), value);
                             }
                         else
                             {
-                                inpSetMidiCtrl(10, (u8)index, pp_ld_u8(0x8004BEB8u + index * 416u + 75 /*VoiceState_80019C8C.set*/), value);
+                                inpSetMidiCtrl(10, (u8)index, LD(arr_8004BEB8, index, set), value);
                             }
                         identifier = LD(arr_8004BEB8, index, next_identifier);
                     }

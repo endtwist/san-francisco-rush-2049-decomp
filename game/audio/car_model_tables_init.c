@@ -57,13 +57,13 @@ void pp_car_model_tables_init(s32 for_game)
             {
                 for (i = 0; i < 13; i++)
                     {
-                        car_model_ids_lookup((s16)i, (s16)pp_ld_u8(0x80153E88u + (u32)i * 8u + 1 /*CarInfo.car*/), pp_ld_s16(0x80142B08u + (u32)i * 2u));
+                        car_model_ids_lookup((s16)i, (s16)LD(slots, i, model), pp_ld_s16(0x80142B08u + (u32)i * 2u));
                         pp_st_u8(0x8013FE90u + (u32)i * 1u, 0);
                     }
             }
         for (k = 0; k < 24; k++)
             {
-                if (MBOX_FindTexture_Err(pp_ld_u32(0x8011B3A0u + (u32)k * 4u), _fp + 0, 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 0))
+                if (MBOX_FindTexture_Err(pp_ld_u32(0x8011B3A0u + (u32)k * 4u), _fp + 0, 0, (s8)(LD(g_lang) - 1), 0))
                     {
                         pp_st_u32(0x80143F68u + (u32)k * 4u, LD(arr_80151AE8, pp_ld_u16(_fp + 0) >> 10, first) + (u32)(pp_ld_u16(_fp + 0) & 1023) * 36u);
                     }
@@ -74,11 +74,11 @@ void pp_car_model_tables_init(s32 for_game)
             }
         for (k = 156; k != 157; k++)
             {
-                pp_st_s16(0x801427C0u + (u32)k * 2u, (s16)res_record_find_by_name(pp_ld_u32(0x8011B400u + (u32)(k - 156) * 4u), 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 1));
+                pp_st_s16(0x801427C0u + (u32)k * 2u, (s16)res_record_find_by_name(pp_ld_u32(0x8011B400u + (u32)(k - 156) * 4u), 0, (s8)(LD(g_lang) - 1), 1));
             }
         for (k = 0; k < 10; k++)
             {
-                MBOX_FindTexture_Err(pp_ld_u32(0x8011B404u + (u32)k * 4u), 0x80161368u + (u32)k * 2u, 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 0);
+                MBOX_FindTexture_Err(pp_ld_u32(0x8011B404u + (u32)k * 4u), 0x80161368u + (u32)k * 2u, 0, (s8)(LD(g_lang) - 1), 0);
             }
     }
 }

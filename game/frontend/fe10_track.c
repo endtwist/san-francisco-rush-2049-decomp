@@ -57,7 +57,7 @@ void fe_track_leave(void)
     }
     ST(shown_3B7714, 0);
     if (LD(fe_ovl.track_select.blit) != 0) {
-        RemoveBlit(pp_ld_u32(0x803B7CD0u));
+        RemoveBlit(LD(fe_ovl.track_select.blit));
         ST(fe_ovl.track_select.blit, 0);
     }
     view_frame_quads_free();
@@ -199,7 +199,7 @@ void fe_track_screen(void)
         return;
     }
     u32 edge = LD(g_any_edge);
-    if ((edge & 3) && (pp_ld_s8(ATTR) != 0 || pp_ld_s8(VENUE) != 5)) {
+    if ((edge & 3) && (pp_ld_s8(ATTR) != 0 || LD(g_track_index) != 5)) {
         menu_input_sound_play(edge);
         set_next_game_state(0x100);
         leave();
@@ -216,7 +216,7 @@ void fe_track_screen(void)
     if (edge & 4) {
         snd_play(0x26, 0, 1, 0);
         leave();
-        set_next_game_state(pp_ld_s32(0x8014A110u) == 3 ? 0x4000 : 0x40);
+        set_next_game_state(LD(g_game_mode) == 3 ? 0x4000 : 0x40);
         return;
     }
     s32 a1;
@@ -225,13 +225,13 @@ void fe_track_screen(void)
         s32 d = (rep & 0x1000) ? -1 : (rep & 0x2000) ? 1 : 0;
         a1 = LD(g_game_mode);
         int skip;
-        if (a1 == 3 && (LD(g_circuit.race_index) > 0 || pp_ld_s16(KIND(pp_ld_s16(CURSOR))) != 0x14)) skip = 1;
+        if (a1 == 3 && (LD(g_circuit.race_index) > 0 || pp_ld_s16(KIND(LD(cursor_3BA85A))) != 0x14)) skip = 1;
         else if (d == 0 && pp_ld_s8(0x803BA910u) == 0) skip = 1;
-        else skip = a1 == 2 && pp_ld_s16(KIND(pp_ld_s16(CURSOR))) == 2;
+        else skip = a1 == 2 && pp_ld_s16(KIND(LD(cursor_3BA85A))) == 2;
         if (skip) goto venue_check;
         menu_input_sound_leftright(rep);
         if (LD(mirror_c) >= 2) d = -d;
-        u32 kind = pp_ld_u16(KIND(pp_ld_s16(CURSOR)));
+        u32 kind = pp_ld_u16(KIND(LD(cursor_3BA85A)));
         switch (kind < 21 ? kind : 21) {
         case 0:
             if (d == 0) break;
@@ -239,14 +239,14 @@ void fe_track_screen(void)
             if (LD(vidx) < 0) ST(vidx, (s16)(LD(vcnt) - 1));
             else if (LD(vidx) >= LD(vcnt)) ST(vidx, 0);
             do {
-                pp_st_u8(VENUE, (u8)(pp_ld_s8(VENUE) + d));
-                if (pp_ld_s8(VENUE) < 0) pp_st_u8(VENUE, 0x12);
-                else if (pp_ld_s8(VENUE) >= 0x13) pp_st_u8(VENUE, 0);
-            } while (CI(0x8038B834u, "i", "fe_track_venue_ok", 1, A((u32)(s32)pp_ld_s8(VENUE))) == 0);
+                pp_st_u8(VENUE, (u8)(LD(g_track_index) + d));
+                if (LD(g_track_index) < 0) pp_st_u8(VENUE, 0x12);
+                else if (LD(g_track_index) >= 0x13) pp_st_u8(VENUE, 0);
+            } while (CI(0x8038B834u, "i", "fe_track_venue_ok", 1, A((u32)(s32)LD(g_track_index))) == 0);
             {
                 u32 s0 = 0x8014611Du;
                 for (u32 k = 0x15; k != 0x29; k++, s0++)
-                    pp_st_u8(s0, (u8)profile_option_get(pp_ld_u32(REC0 + 0x48), k & 0xFF));
+                    pp_st_u8(s0, (u8)profile_option_get(LD(players, 0, handle), k & 0xFF));
             }
             if (pp_ld_s8(ATTR) == 0) ST(fe_ovl.track_select.snap_rows, 1);
             break;
@@ -260,8 +260,8 @@ void fe_track_screen(void)
         case 8:  if (d) toggle(0x25); else pp_st_u8(OPT + 0x25, 0); break;
         case 9:
             if (d) {
-                pp_st_u8(OPT + 0x26, (u8)(pp_ld_s8(OPT + 0x26) + d * 5));
-                s32 v = pp_ld_s8(OPT + 0x26);
+                pp_st_u8(OPT + 0x26, (u8)(LD(g_options.battle_kill_limit) + d * 5));
+                s32 v = LD(g_options.battle_kill_limit);
                 if (v < 5) pp_st_u8(OPT + 0x26, 50);
                 else if (v >= 51) pp_st_u8(OPT + 0x26, 5);
             } else pp_st_u8(OPT + 0x26, 10);
@@ -287,8 +287,8 @@ void fe_track_screen(void)
         case 16: if (d) step_lohi(0x17, d, 3, 4, 0); else pp_st_u8(OPT + 0x17, 1); break;
         case 17:
             if (d) {
-                pp_st_u8(OPT + 0x16, (u8)(pp_ld_s8(OPT + 0x16) + d));
-                s32 v = pp_ld_s8(OPT + 0x16);
+                pp_st_u8(OPT + 0x16, (u8)(LD(g_options.extra_cars) + d));
+                s32 v = LD(g_options.extra_cars);
                 if (v >= 6) pp_st_u8(OPT + 0x16, 0);
                 else if (v < 0) pp_st_u8(OPT + 0x16, 5);
             } else pp_st_u8(OPT + 0x16, 5);
@@ -310,23 +310,23 @@ void fe_track_screen(void)
     } else {
         u32 rep = LD(g_any_repeat);
         if (rep & 0x400) {
-            if (pp_ld_s8(ATTR) != 0 || pp_ld_s8(VENUE) != 5) {
+            if (pp_ld_s8(ATTR) != 0 || LD(g_track_index) != 5) {
                 snd_play(0x28, 0, 1, 0);
                 stack_residue(fp, s0);
-                pp_st_s16(CURSOR, (s16)(pp_ld_s16(CURSOR) - 1));
-                if (pp_ld_s16(CURSOR) < 0) pp_st_s16(CURSOR, (s16)(LD(st_nrows) - 1));
+                ST(cursor_3BA85A, (s16)(LD(cursor_3BA85A) - 1));
+                if (LD(cursor_3BA85A) < 0) ST(cursor_3BA85A, (s16)(LD(st_nrows) - 1));
             }
         } else if (rep & 0x800) {
-            if (pp_ld_s8(ATTR) != 0 || pp_ld_s8(VENUE) != 5) {
+            if (pp_ld_s8(ATTR) != 0 || LD(g_track_index) != 5) {
                 snd_play(0x27, 0, 1, 0);
                 stack_residue(fp, s0);
-                pp_st_s16(CURSOR, (s16)(pp_ld_s16(CURSOR) + 1));
-                if (pp_ld_s16(CURSOR) >= LD(st_nrows)) pp_st_s16(CURSOR, 0);
+                ST(cursor_3BA85A, (s16)(LD(cursor_3BA85A) + 1));
+                if (LD(cursor_3BA85A) >= LD(st_nrows)) ST(cursor_3BA85A, 0);
             }
         }
     }
     {
-        s32 cur = pp_ld_s16(CURSOR), cnt = LD(st_nrows);
+        s32 cur = LD(cursor_3BA85A), cnt = LD(st_nrows);
         s32 top = LD(g_top);
         if (cur - 1 < top) { ST(g_top, (s16)(cur - 1)); top = LD(g_top); }
         if (top < cur - 2) { ST(g_top, (s16)(cur - 2)); top = LD(g_top); }
@@ -336,11 +336,11 @@ void fe_track_screen(void)
     a1 = LD(g_game_mode);
 venue_check:;
     {
-        s32 venue = pp_ld_s8(VENUE);
+        s32 venue = LD(g_track_index);
         u32 f = a1 != 3;
         if (!f) {
             f = LD(g_circuit.race_index) == 0;
-            if (f) f = pp_ld_s16(KIND(pp_ld_s16(CURSOR))) == 0x14;
+            if (f) f = pp_ld_s16(KIND(LD(cursor_3BA85A))) == 0x14;
         }
         pp_st_u8(0x803BA908u, (u8)f);
         if (LD(shown_3BA84E) != venue) {
@@ -348,7 +348,7 @@ venue_check:;
             ST(shown_3BA84E, (s16)venue);
             for (s32 p = 0; p < LD(g_num_humans); p++) {
                 u32 mode = pp_ld_u32(0x8014A110u);
-                s32 v = pp_ld_s8(VENUE), lo, hi;
+                s32 v = LD(g_track_index), lo, hi;
                 if (mode >= 7) continue;
                 switch (mode) {   /* jump table 0x803B93A8 */
                 case 0: case 1: case 2: lo = 0; hi = 6; break;
@@ -357,7 +357,7 @@ venue_check:;
                 default: continue;
                 }
                 if (v < lo || v >= hi) continue;
-                profile_track_set(pp_ld_u32(REC0 + 0x4Cu * (u32)p + 0x48), mode, (u32)(v - lo) & 0xFF);
+                profile_track_set(LD(players, p, handle), mode, (u32)(v - lo) & 0xFF);
             }
         }
     }

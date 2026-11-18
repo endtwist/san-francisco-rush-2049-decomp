@@ -15,17 +15,18 @@
 #include "runtime/pp_rt.h"
 #include "race/race.h"
 #include "rom_calls.h"
+#include "state.h"
 
 #define G_ROAD        0x801407F0u   /* road graph header */
 #define G_VISITED     0x80124F88u   /* s32[] nodes visited by the recursion */
 #define G_CPH         0x80151CE8u   /* checkpoint header / entries (0x50) */
 
-static u32 node_rec(s32 n) { return pp_ld_u32(G_ROAD + 0xC) + (u32)n * 16u; }
-static s32 main_len(void) { return pp_ld_u16(G_ROAD); }
+static u32 node_rec(s32 n) { return LD(road_graph.branches) + (u32)n * 16u; }
+static s32 main_len(void) { return LD(g_map_net); }
 /* start point of the last checkpoint segment */
 static s32 last_cp_start(void)
 {
-    return pp_ld_s16(G_CPH + (u32)(pp_ld_s16(G_CPH + 2) * 0x50) + 0x2E);
+    return pp_ld_s16(G_CPH + (u32)(LD(cp_hdr.loop_checkpoint) * 0x50) + 0x2E);
 }
 
 s32 race_branch_map(s32 node, s32 pos, u32 out_node, u32 out_pos, s32 stop_typed, s32 depth)
@@ -94,7 +95,7 @@ s32 race_branch_map(s32 node, s32 pos, u32 out_node, u32 out_pos, s32 stop_typed
 
 s32 race_branch_remap(s32 node, s32 pos, u32 out_node, u32 out_pos, s32 stop_typed)
 {
-    if (stop_typed && pp_ld_u8(pp_ld_u32(G_ROAD + 0xC) + (u32)node * 16u) != 0) {
+    if (stop_typed && pp_ld_u8(LD(road_graph.branches) + (u32)node * 16u) != 0) {
         pp_st_s32(out_node, node);
         pp_st_s32(out_pos, pos);
         return 1;

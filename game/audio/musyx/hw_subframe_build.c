@@ -38,7 +38,7 @@ void pp_hw_subframe_build(u32 output, u16 samples)
                     }
                 if (pp_ld_u8(LD(g_hw.voice_slots) + i * 104u + 0 /*AudioState.active*/) != 0)
                     {
-                        hw_voice_build_sfd(pp_ld_u32(0x80038294u) + i * 104u, samples, active);
+                        hw_voice_build_sfd(LD(g_hw.voice_slots) + i * 104u, samples, active);
                         active++;
                     }
             }

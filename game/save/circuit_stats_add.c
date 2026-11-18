@@ -76,7 +76,7 @@ void pp_circuit_stats_add(void)
                         pp_st_f32(rec + 20 /*.bestTime*/, pp_ld_f32(pp_ld_u32(pp_ld_u32(pp_ld_u32(LD(players, pp_ld_u8(0x801543D4u), handle)) + 44 /*.data*/) + 0 /*.base*/) + 1796 /*.unk704*/));
                     }
             }
-        profile_circuit_commit(pp_ld_u32(0x8014A118u + pp_ld_u8(0x801543D4u) * 76u + 72 /*.ref*/), (u8)pp_ld_s8(pp_ld_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(0x8014A118u + pp_ld_u8(0x801543D4u) * 76u + 72 /*.ref*/)) + 44 /*.data*/) + 0 /*.base*/) + 1788 /*.unk6FC*/));
+        profile_circuit_commit(LD(players, pp_ld_u8(0x801543D4u), handle), (u8)pp_ld_s8(pp_ld_u32(pp_ld_u32(pp_ld_u32(LD(players, pp_ld_u8(0x801543D4u), handle)) + 44 /*.data*/) + 0 /*.base*/) + 1788 /*.unk6FC*/));
     }
 }
 

@@ -113,15 +113,15 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
     pp_st_u32(sp + 0xAC, (u32)async);   /* frame */
     pp_st_u32(sp + 0xB0, (u32)quiet);
     u32 s;
-    if (pp_ld_s8(VT + 4) == 0) { pp_st_u32(VT + 8, vt_req(idx + 0x65, async)); pp_st_u8(VT + 4, 1); }
+    if (LD(venue_load.world_hdr_requested) == 0) { pp_st_u32(VT + 8, vt_req(idx + 0x65, async)); pp_st_u8(VT + 4, 1); }
     s = pp_ld_u32(VT + 8); slot_touch(s);
     if (slot_loaded(s) == 0) return 0;
-    pp_st_u8(VT + 5, 1); pp_st_u8(VT + 6, 1); pp_st_u8(VT + 7, 1);
-    if (pp_ld_s8(VT + 0xC) == 0) { pp_st_u32(VT + 0x10, vt_req(idx + 0x78, async)); pp_st_u8(VT + 0xC, 1); }
+    ST(venue_load.world_hdr_seen_a, 1); ST(venue_load.world_hdr_seen_b, 1); ST(venue_load.world_hdr_seen_c, 1);
+    if (LD(venue_load.chunk_file_requested) == 0) { pp_st_u32(VT + 0x10, vt_req(idx + 0x78, async)); pp_st_u8(VT + 0xC, 1); }
     s = pp_ld_u32(VT + 0x10); slot_touch(s);
     if (slot_loaded(s) == 0) return 0;
-    pp_st_u8(VT + 0xD, 1);
-    if (pp_ld_s8(VT + 0xF) == 0) {
+    ST(venue_load.chunk_file_seen, 1);
+    if (LD(venue_load.chunks_looked_up) == 0) {
         s = pp_ld_u32(VT + 0x10); slot_touch(s);
         u32 base = slot_data(s);
         pp_st_u32(sp + 0x94, base);
@@ -130,7 +130,7 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
         ST(venue_whdr, wh);
         ST(venue_whdr_entries, wh + 4);
         base = pp_ld_u32(sp + 0x94);
-        if (pp_ld_s8(VT + 0xE) == 0) {
+        if (LD(venue_load.whdr_relocated) == 0) {
             if ((s32)pp_ld_u32(wh) > 0) {
                 s32 i = 0; u32 p = wh + 4;
                 do {
@@ -144,28 +144,28 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
         pp_st_u32(0x801497C0u, lookup_with_output(sp + 0x9C, 0x47544C44u, 0x801497ECu));   /* 'GTLD' */
         pp_st_u8(VT + 0xF, 1);
     }
-    if (pp_ld_s8(VT + 0x14) == 0) { pp_st_u32(VT + 0x18, vt_req(idx + 0x8B, async)); pp_st_u8(VT + 0x14, 1); }
+    if (LD(venue_load.gdat_requested) == 0) { pp_st_u32(VT + 0x18, vt_req(idx + 0x8B, async)); pp_st_u8(VT + 0x14, 1); }
     s = pp_ld_u32(VT + 0x18); slot_touch(s);
     if (slot_loaded(s) == 0) return 0;
-    pp_st_u8(VT + 0x15, 1); pp_st_u8(VT + 0x16, 1);
-    if (pp_ld_s8(VT + 0x17) == 0) {
+    ST(venue_load.gdat_seen_a, 1); ST(venue_load.gdat_seen_b, 1);
+    if (LD(venue_load.gdat_done) == 0) {
         s = pp_ld_u32(VT + 0x18); slot_touch(s);
         pp_st_u32(0x801526DCu, slot_data(s));
         pp_st_u8(VT + 0x17, 1);
     }
-    if (pp_ld_s8(VT + 0x1C) == 0) {
+    if (LD(venue_load.track_blob_requested) == 0) {
         s32 b = LD(hhigh) ? 0xB1 : 0x9E;
-        pp_st_u32(VT + 0x20, vt_req(b + idx, async)); pp_st_u8(VT + 0x1C, 1);
+        ST(venue_load.track_blob_slot, vt_req(b + idx, async)); pp_st_u8(VT + 0x1C, 1);
     }
-    s = pp_ld_u32(VT + 0x20); slot_touch(s);
+    s = LD(venue_load.track_blob_slot); slot_touch(s);
     if (slot_loaded(s) == 0) return 0;
-    pp_st_u8(VT + 0x1D, 1); pp_st_u8(VT + 0x1E, 1);
-    if (pp_ld_s8(VT + 0x1F) == 0) {
-        s = pp_ld_u32(VT + 0x20); slot_touch(s);
+    ST(venue_load.track_blob_seen_a, 1); ST(venue_load.track_blob_seen_b, 1);
+    if (LD(venue_load.track_blob_done) == 0) {
+        s = LD(venue_load.track_blob_slot); slot_touch(s);
         pp_st_u32(0x80153F20u, slot_data(s));
         pp_st_u8(VT + 0x1F, 1);
     }
-    if (pp_ld_s8(VT + 0x24) == 0) {
+    if (LD(venue_load.shared_requested) == 0) {
         pp_st_u8(VT + 0x24, 1);
         u32 st = LD(g_gstate);
         if (!(st & 0x100u)) {
@@ -192,7 +192,7 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
             if (mode == 6) vt_req0(0x3F);
             else if (mode == 4) vt_req0(0x43);
         }
-        pp_st_u8(VT + 0x25, 1); pp_st_u8(VT + 0x27, 1); pp_st_u8(VT + 0x26, 1);
+        ST(venue_load.setup_set_a, 1); ST(venue_load.setup_set_c, 1); ST(venue_load.setup_set_b, 1);
     }
     if (pp_ld_s8(VT + 0) != 0) return 1;
     pp_st_u8(VT + 0, 1);
@@ -202,9 +202,9 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
     pp_st_s16(0x80149D90u, -1);   /* 800BC0A4: lui 0x8015 + -0x6270 (load10: was 0x80159D90) */
     pp_st_u32(sp + 0x20, ent);
     rom_strcpy(sp + 0x34, pp_ld_u32(ent));
-    u32 r = rom_bsearch(sp + 0x30, pp_ld_u32(0x80149818u), pp_ld_u32(pp_ld_u32(0x801497FCu)), 0x14, 0x8008AD48u);
+    u32 r = rom_bsearch(sp + 0x30, LD(venue_whdr_entries), pp_ld_u32(LD(venue_whdr)), 0x14, 0x8008AD48u);
     ST(scene_boxes, pp_ld_u32(r));
-    model_node_tree_create(pp_ld_u32(0x80149B80u), -1);
+    model_node_tree_create(LD(scene_boxes), -1);
     road_tables_init();
     effect_node_pool_init();
     venue_ids_init_and_spawn();
@@ -323,7 +323,7 @@ void race_load_ghosts(void)
             u32 e = RL_LW(RL_LW(sp + 0x7C));
             if (e == 0) break;
             if (ghost_slot_bind(e, 1, 1) == 0) {
-                for (s32 v = s5; v < 3; v++) pp_st_u32(0x80152698u + 4u * (u32)v, RL_LW(0x80152698u + 4u * (u32)v + 4));
+                for (s32 v = s5; v < 3; v++) ST(slot_table, v, slot, RL_LW(0x80152698u + 4u * (u32)v + 4));
             } else {
                 u32 ent = RL_LW(RL_LW(RL_LW(sp + 0x7C)));
                 s32 c = (s32)pp_ld_u32(sp + 0xA8);

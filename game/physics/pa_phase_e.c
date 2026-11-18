@@ -13,6 +13,7 @@
  * ROM: 0x800E15A0 (1280 bytes)
  */
 #include "physics/physai.h"
+#include "state.h"
 
 static void add_cross(u32 car, u32 f, const f32 r[3])
 {
@@ -42,7 +43,7 @@ void phys_phase_e(u32 car)
         add_cross(car, car + 0xC4 + 12 * i, r);
     }
     if (!(LDW(car + 0x7D4) & 0x10) && LDF(car + 0x5EC) > 5.0f && LDF(car + 0x5F0) > 5.0f && LDF(car + 0x5F4) > 5.0f &&
-        LDF(car + 0x5F8) > 5.0f && LDW(0x8014A110u) != 6) {
+        LDF(car + 0x5F8) > 5.0f && LD(g_game_mode) != 6) {
         STH(car + 0x3F8, LDB(car + 0x731) ? 1 : 0);
         if (LDH(car + 0x3F8)) {
             u32 rec = PA_RECS + (u32)LDH(car + 0x7C6) * PA_REC_STRIDE;
@@ -50,7 +51,7 @@ void phys_phase_e(u32 car)
             if (m) {
                 f32 g = LDF(car + 0x5B8), k = LDF(car + 0x3F0);
                 STF(car + 0x1C, LDF(car + 0x1C) - LDF(m + 0x14) * g * k);
-                s32 sign = LDB(0x80140A04u) ? -1 : 1;
+                s32 sign = LD(mirror_b) ? -1 : 1;
                 STF(car + 0x24, LDF(car + 0x24) + LDF(LDUW(rec + 0x380) + 0x10) * g * k * (f32)sign);
             }
         }

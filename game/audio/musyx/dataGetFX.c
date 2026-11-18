@@ -22,7 +22,7 @@ u32 pp_dataGetFX(u16 key)
         pp_st_u16(0x800426A0u, key);
         for (i = 0; i < LD(data_registry.fx_count); i++)
             {
-                entry = sndBSearch(0x800426A0u, pp_ld_u32(0x80042230u + (u32)i * 8u + 4 /*LookupBank.entries*/), (s32)pp_ld_u16(0x80042230u + (u32)i * 8u + 2 /*LookupBank.count*/), 12, 0x80017018u);
+                entry = sndBSearch(0x800426A0u, LD(arr_80042230, i, descriptors), (s32)LD(arr_80042230, i, count), 12, 0x80017018u);
                 if (entry != 0)
                     {
                         return entry;

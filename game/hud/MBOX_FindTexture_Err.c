@@ -35,7 +35,7 @@ u32 pp_MBOX_FindTexture_Err(u32 name, u32 out, s8 lo, s8 hi, s32 err)
                     {
                         continue;
                     }
-                found = rom_bsearch(_fp + 0, pp_ld_u32(0x80151AE8u + (u32)i * 8u + 0 /*NameTable.base*/), pp_ld_u32(0x80151AE8u + (u32)i * 8u + 4 /*NameTable.count*/), 36, 0x8009508Cu);
+                found = rom_bsearch(_fp + 0, LD(arr_80151AE8, i, first), pp_ld_u32(0x80151AE8u + (u32)i * 8u + 4 /*NameTable.count*/), 36, 0x8009508Cu);
                 if (found != 0)
                     {
                         break;

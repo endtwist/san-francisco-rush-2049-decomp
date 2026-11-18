@@ -70,7 +70,7 @@ void pp_audio_init(u32 a0, u32 a1, u32 a2)
         pp_st_u8(0x8011EAA4u, 1);
     }
     for (s0 = 0x8011F0A0u; s0 != 0x8011F0B0u; s0 += 4)
-        sndPushGroup(pp_ld_u32(0x80152464u), pp_ld_u16(s0 + 2), pp_ld_u32(0x801525FCu), pp_ld_u32(0x80152690u), pp_ld_u32(0x801526D8u));
+        sndPushGroup(pp_ld_u32(0x80152464u), pp_ld_u16(s0 + 2), LD(g_audio.sample_bank_rom_offset), pp_ld_u32(0x80152690u), pp_ld_u32(0x801526D8u));
     sndVolume(0x7F, 0, 0xFF);
     sndMasterVolume(0x7F, 0, 1, 1);
     voices_init(pp_ld_u32(fp + 0x34));

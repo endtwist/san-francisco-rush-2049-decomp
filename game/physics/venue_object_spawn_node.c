@@ -224,7 +224,7 @@ s32 pp_venue_object_spawn_node(u32 rec, s16 parent, u32 pos, u32 src, s8 index, 
                     {
                         pp_st_s32(0x80150F78u, pp_ld_s32(0x80150F78u) + 1);
                     }
-                pp_st_s32(node + 8 /*Node.key*/, res_record_find_by_name(pp_ld_u32(md + 4 /*Metadata48.file*/), 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 1));
+                pp_st_s32(node + 8 /*Node.key*/, res_record_find_by_name(pp_ld_u32(md + 4 /*Metadata48.file*/), 0, (s8)(LD(g_lang) - 1), 1));
                 pp_st_s16(node + 16 /*Node.metadata*/, (s16)i);
                 shape = pp_ld_s16(md + 20 /*Metadata48.f20*/);
                 pp_st_s8(node + 92 /*Node.f92*/, -1);

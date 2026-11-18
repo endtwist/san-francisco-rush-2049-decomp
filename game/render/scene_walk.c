@@ -1255,7 +1255,7 @@ s32 pp_scene_node_model_draw(u32 gp, u32 parent, s32 count, s32 flag, u32 node, 
                                 if (pp_ld_u32(node + 0 /*Node.flags*/) & 524288)
                                     {
                                         v = 0x80150B70u + (u32)view * 152u;
-                                        gfx_lookat_build(pp_ld_u32(0x8015B250u) + 640 /*.la*/ + (u32)pp_ld_s8(0x80124F84u) * 32u, -pp_ld_f32(v + 36 /*.pos*/ + 0 * 4u), pp_ld_f32(v + 36 /*.pos*/ + 1 * 4u), pp_ld_f32(v + 36 /*.pos*/ + 2 * 4u), -pp_ld_f32(0x80124F78u + 0 * 4u), pp_ld_f32(0x80124F78u + 1 * 4u), pp_ld_f32(0x80124F78u + 2 * 4u), 0.0f, 1.0f, 0.0f);
+                                        gfx_lookat_build(LD(gfx_frame.block) + 640 /*.la*/ + (u32)LD(g_track_render.lookat_count) * 32u, -pp_ld_f32(v + 36 /*.pos*/ + 0 * 4u), pp_ld_f32(v + 36 /*.pos*/ + 1 * 4u), pp_ld_f32(v + 36 /*.pos*/ + 2 * 4u), -LD(g_track_render.node_obj_pos[0]), LD(g_track_render.node_obj_pos[1]), LD(g_track_render.node_obj_pos[2]), 0.0f, 1.0f, 0.0f);
                                         {
                                             {
                                                 u32 _g = ({ u32 _t1 = _fp + 0; u32 _o = pp_ld_u32(_t1); u32 _n = _o + 8; pp_st_u32(_t1, _n); _o; });
@@ -1554,13 +1554,13 @@ s32 pp_scene_walk(u32 gp, u32 parent, u32 node, s32 view, s32 count, s32 more_in
                                                         pp_st_f32(0x801403D8u + 3 * 16u + (u32)j * 4u, pp_ld_f32(0x80124EF0u + 3 * 16u + (u32)j * 4u));
                                                         pp_st_f32(0x801403D8u + (u32)j * 16u + 3 * 4u, pp_ld_f32(0x80124EF0u + (u32)j * 16u + 3 * 4u));
                                                     }
-                                                if (!scene_mtx_axes(view, 0x801403D8u, pp_ld_u32(node + 8 /*Node.obj*/) + 36 /*.pos*/, pp_ld_u32(0x8015B260u), pp_ld_f32(node + 16 /*Node.w*/), count))
+                                                if (!scene_mtx_axes(view, 0x801403D8u, pp_ld_u32(node + 8 /*Node.obj*/) + 36 /*.pos*/, LD(gfx_frame.mtx_cursor), pp_ld_f32(node + 16 /*Node.w*/), count))
                                                     {
                                                         goto next;
                                                     }
                                             }
                                         else
-                                            if (!scene_mtx_axes(view, 0x80124EF0u, pp_ld_u32(node + 8 /*Node.obj*/) + 36 /*.pos*/, pp_ld_u32(0x8015B260u), pp_ld_f32(node + 16 /*Node.w*/), count))
+                                            if (!scene_mtx_axes(view, 0x80124EF0u, pp_ld_u32(node + 8 /*Node.obj*/) + 36 /*.pos*/, LD(gfx_frame.mtx_cursor), pp_ld_f32(node + 16 /*Node.w*/), count))
                                                 {
                                                     goto next;
                                                 }
@@ -1568,7 +1568,7 @@ s32 pp_scene_walk(u32 gp, u32 parent, u32 node, s32 view, s32 count, s32 more_in
                                 else
                                     if (pp_ld_u32(node + 0 /*Node.flags*/) & 32768)
                                         {
-                                            if (!scene_mtx_axes(view, 0x80124F30u, pp_ld_u32(node + 8 /*Node.obj*/) + 36 /*.pos*/, pp_ld_u32(0x8015B260u), pp_ld_f32(node + 16 /*Node.w*/), count))
+                                            if (!scene_mtx_axes(view, 0x80124F30u, pp_ld_u32(node + 8 /*Node.obj*/) + 36 /*.pos*/, LD(gfx_frame.mtx_cursor), pp_ld_f32(node + 16 /*Node.w*/), count))
                                                 {
                                                     goto next;
                                                 }
@@ -1576,10 +1576,10 @@ s32 pp_scene_walk(u32 gp, u32 parent, u32 node, s32 view, s32 count, s32 more_in
                                     else
                                         if (pp_ld_u32(node + 0 /*Node.flags*/) & 4194304)
                                             {
-                                                scene_mtx_far(view, pp_ld_u32(node + 8 /*Node.obj*/), pp_ld_u32(0x8015B260u), pp_ld_f32(node + 16 /*Node.w*/), count);
+                                                scene_mtx_far(view, pp_ld_u32(node + 8 /*Node.obj*/), LD(gfx_frame.mtx_cursor), pp_ld_f32(node + 16 /*Node.w*/), count);
                                             }
                                         else
-                                            if (!scene_mtx_instance(view, pp_ld_u32(node + 8 /*Node.obj*/), pp_ld_u32(0x8015B260u), pp_ld_f32(node + 16 /*Node.w*/), count))
+                                            if (!scene_mtx_instance(view, pp_ld_u32(node + 8 /*Node.obj*/), LD(gfx_frame.mtx_cursor), pp_ld_f32(node + 16 /*Node.w*/), count))
                                                 {
                                                     goto next;
                                                 }

@@ -455,8 +455,20 @@ identifier of `game/`, an array nested in a struct).
   `cars/car_mass_scale_calc.c`, `frontend/{font_size_set,gfx_frame_begin,options_menu_input,text_font_set}.c`,
   `hud/hud_icons_task.c`, `input/car_controls.c`, `physics/antispin_gain_get.c`, `render/{gfx_fill_screen,video_options_screen}.c`,
   `save/ghost_save_update.c`). Evidence re-stamped, 0 refused.
-- Left: unnamed fields, pointer and stack based addresses (heap types are the next step), type-mismatch sites, sites
-  inside local macros (`LDF` and similar), and the 18 files above. Phase 2's exit criterion (raw = 0) is not met.
+- Local macros (checkpoint 3). `fieldrw` now also rewrites a call that sits in a macro: a call written in a macro
+  argument is rewritten at its spelling in the file (`foo(pp_ld_u32(0x...))` where `foo` is a macro); a macro whose whole
+  replacement list is the call (`#define LDF(a) pp_ld_f32(a)`, an alias such as `#define F pp_ld_f32`) is rewritten at
+  every use whose address resolves to a named field; a macro of the file with no parameters whose body holds the call
+  (`#define NPL() ((s32)pp_ld_s16(0x8014A108u))`) has the call rewritten in the `#define` (every use is the same
+  address). Result: 2,193 sites in 249 files (2 of them macro bodies), G-obj 309 compile pairs identical, G-ram 22 of
+  22, `run_all.sh` 21 pass / 0 fail / 2 skip, playthrough 6 of 6, `run --modes` PASS, `reachmap.py report` 1664 of
+  1664 (unchanged), regcheck 3469 sites 0 errors, `carry_evidence` 177 re-stamped 0 refused. The 21 files whose
+  object differs (the 18 above plus `frontend/fe10_cheats.c`, `audio/snd_listeners_init.c`, `runtime/shims/shims.c`)
+  stay as they were. Left in macros: 1,268 forwarding-macro sites whose address is a pointer or local (`LDF(nav + 0xC)`,
+  `P_ACTBANK(pfs)`), 147 macro shapes the pass does not take (macro with parameters whose body is more than the call, a
+  value written outside the body).
+- Left: unnamed fields, pointer and stack based addresses (heap types are the next step), type-mismatch sites, the
+  macro sites above, and the 21 files above. Phase 2's exit criterion (raw = 0) is not met.
 
 ## Phase 3: host byte order
 

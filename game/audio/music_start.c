@@ -26,10 +26,10 @@ void pp_music_start(s32 arg0, s32 arg1)
                 if (LD(g_music.song_handle) == -1 || arg0 != LD(g_music.current_song))
                     {
                         pp_st_s32(0x80151AD4u, res_request(arg0 + 10, 0, 0, 0, 0));
-                        res_slot_activate(pp_ld_s32(0x80151AD4u));
-                        pp_st_u32(0x80151ADCu, res_slot_data_get(pp_ld_s32(0x80151AD4u)));
+                        res_slot_activate(LD(g_music.resource_slot));
+                        pp_st_u32(0x80151ADCu, res_slot_data_get(LD(g_music.resource_slot)));
                         e = 0x8011F070u + (u32)arg0 * 4u;
-                        sndPushGroup(pp_ld_u32(0x80152464u), pp_ld_u16(e + 2 /*SeqEntry.h2*/), pp_ld_u32(0x801525FCu), pp_ld_u32(0x80152690u), pp_ld_u32(0x801526D8u));
+                        sndPushGroup(pp_ld_u32(0x80152464u), pp_ld_u16(e + 2 /*SeqEntry.h2*/), LD(g_audio.sample_bank_rom_offset), pp_ld_u32(0x80152690u), pp_ld_u32(0x801526D8u));
                         pp_st_s32(0x8011EAA0u, sndSeqPlayEx(pp_ld_u16(e + 2 /*SeqEntry.h2*/), (u16)arg0, pp_ld_u32(0x80151ADCu), 0));
                         ST(g_music.current_song, arg0);
                     }

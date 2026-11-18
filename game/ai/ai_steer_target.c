@@ -20,6 +20,7 @@
  */
 #include "ai/ai.h"
 #include "rom_calls.h"
+#include "state.h"
 
 #define AI_PREV   0x80153F88u
 #define AI_BASE   0x80154138u
@@ -51,11 +52,11 @@ void ai_steer_target(u32 a_n)
         for (u32 k = 0; k < 3; k++) STF(prev + 4 * k, 0.0f);
         return;
     }
-    u32 pt = LDUW(PATHS + 8 * (u32)(s32)LDH(nav + 0x28) + 4) + (u32)(s32)LDH(nav + 0x24) * 8u;
+    u32 pt = LD(routes, LDH(nav + 0x28), points) + (u32)(s32)LDH(nav + 0x24) * 8u;
     f32 f = (f32)LDUB(pt + 6) * RO_F32(0x8012440Cu);
     if (LDF(car + 0x3F0) < f * 0.5f) {
         STF(l + 0, LDF(l + 0) * RO_F32(0x80124410u));
-        u32 pt2 = LDUW(PATHS + 8 * (u32)(s32)LDH(nav + 0x28) + 4) + (u32)(s32)LDH(nav + 0x24) * 8u;
+        u32 pt2 = LD(routes, LDH(nav + 0x28), points) + (u32)(s32)LDH(nav + 0x24) * 8u;
         STF(nav + 0x10, (f32)LDUB(pt2 + 6) * RO_F32(0x8012440Cu) * 1.5f);
         for (u32 k = 0; k < 3; k++) STF(nav + 0x14 + 4 * k, LDF(l + 4 * k));
         for (u32 k = 0; k < 3; k++) STF(prev + 4 * k, 0.0f);
@@ -76,8 +77,8 @@ void ai_steer_target(u32 a_n)
     u32 kp = fp + 24;                      /* k lives in memory: 0x800BEE2C gets &k */
     STF(kp, 1.0f);
     s16 avoid = 1;
-    for (s16 i = 0; i < LDB(AI_NCARS); i++) {
-        s16 o = LDH(PA_CARS + (u32)(s32)i * PA_CAR_STRIDE + 0x7C6);
+    for (s16 i = 0; i < LD(g_num_cars); i++) {
+        s16 o = LD(cars, i, slot);
         if (o == n)
             continue;
         u32 oc = PA_CARS + (u32)(s32)o * PA_CAR_STRIDE;
@@ -118,7 +119,7 @@ void ai_steer_target(u32 a_n)
             t[0] = -(1.0f - k) * 4.0f;
     }
     u32 base = AI_BASE + (u32)(s32)n * 12u;
-    u32 pt3 = LDUW(PATHS + 8 * (u32)(s32)LDH(nav + 0x28) + 4) + (u32)(s32)LDH(nav + 0x24) * 8u;
+    u32 pt3 = LD(routes, LDH(nav + 0x28), points) + (u32)(s32)LDH(nav + 0x24) * 8u;
     s8 ty = LDB(pt3 + 7);
     f32 p0 = LDF(prev + 0);
     if (p0 == 0.0f && LDF(prev + 8) == 0.0f) {

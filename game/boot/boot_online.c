@@ -113,7 +113,7 @@ static void fade(f32 a) { screen_fade_set(a); }
 static void depth(f32 z) { text_depth_set(z); }
 static void shadow_default(void)
 {
-    text_shadow_set(pp_ld_u32(0x801146BCu), pp_ld_u32(0x801146C0u));
+    text_shadow_set(LD(g_text.menu_shadow_a), LD(g_text.menu_shadow_b));
 }
 /* a results-screen cell box (0x80100D5C: x, w, colour bytes, y, h) */
 static void cell(s32 x, s32 y, s32 w, s32 h, u32 r, u32 g, u32 b, u32 a)

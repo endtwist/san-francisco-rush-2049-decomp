@@ -243,7 +243,7 @@ static void lap_table(u32 fp)
                 } else {
                     s5 = fp + 0x240;
                     text_color_set(1);
-                    CV(0x800B4360u, "iii", "text_sprintf", 3, A(fp + 0x240), A(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x334)),
+                    CV(0x800B4360u, "iii", "text_sprintf", 3, A(fp + 0x240), A(pp_ld_u32(LD(g_lang_strs) + 0x334)),
                        A((u32)(s3 - 2)));
                 }
             } else {

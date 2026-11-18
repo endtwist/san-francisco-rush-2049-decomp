@@ -39,7 +39,7 @@ u32 pp_res_palette_find(u32 name, u32 out, s8 lo, s8 hi)
                     {
                         continue;
                     }
-                found = rom_bsearch(_fp + 0, pp_ld_u32(0x80138670u + (u32)i * 8u + 0 /*.base*/), pp_ld_u32(0x80138670u + (u32)i * 8u + 4 /*.count*/), 24, 0x8009508Cu);
+                found = rom_bsearch(_fp + 0, LD(arr_80138670, i, pal), pp_ld_u32(0x80138670u + (u32)i * 8u + 4 /*.count*/), 24, 0x8009508Cu);
                 if (found != 0)
                     {
                         break;

@@ -32,14 +32,14 @@ s32 pp_synth_fx_set_doppler(u32 identifier, u16 value)
                         if (pp_ld_u32(0x8004BEB8u + index * 416u + 36 /*VoiceState.flags24*/) & 2)
                             {
                                 slot = (u8)index;
-                                inpSetMidiCtrl(132, slot, pp_ld_u8(0x8004BEB8u + index * 416u + 85 /*VoiceState.channel55*/), (u8)(value >> 7));
-                                inpSetMidiCtrl(133, slot, pp_ld_u8(0x8004BEB8u + index * 416u + 85 /*VoiceState.channel55*/), low);
+                                inpSetMidiCtrl(132, slot, LD(arr_8004BEB8, index, channel55), (u8)(value >> 7));
+                                inpSetMidiCtrl(133, slot, LD(arr_8004BEB8, index, channel55), low);
                             }
                         else
                             {
                                 slot = (u8)index;
-                                inpSetMidiCtrl(132, slot, pp_ld_u8(0x8004BEB8u + index * 416u + 75 /*VoiceState.channel4B*/), (u8)(value >> 7));
-                                inpSetMidiCtrl(133, slot, pp_ld_u8(0x8004BEB8u + index * 416u + 75 /*VoiceState.channel4B*/), low);
+                                inpSetMidiCtrl(132, slot, LD(arr_8004BEB8, index, set), (u8)(value >> 7));
+                                inpSetMidiCtrl(133, slot, LD(arr_8004BEB8, index, set), low);
                             }
                         identifier = LD(arr_8004BEB8, index, next_identifier);
                     }

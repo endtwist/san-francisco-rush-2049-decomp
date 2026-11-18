@@ -13,6 +13,7 @@
 #include "runtime/pp_rt.h"
 #include "race/race.h"
 #include "rom_calls.h"
+#include "state.h"
 
 /* globals (N64 addresses) */
 #define G_STATE        0x801174B4u   /* u32 game state flags */
@@ -47,29 +48,29 @@ static void car_update(s32 slot)      /* 0x800E56F8: IPA, slot in s4 */
 /* non-mode-2 timebase: dt from the tick difference, then catch up */
 static void car_timebase(u32 car, f32 tick_len)
 {
-    s32 d = pp_ld_s32(G_TICKS) - pp_ld_s32(car + 0x710);
+    s32 d = LD(g_framecount) - pp_ld_s32(car + 0x710);
     pp_st_f32(car + 0x718, (f32)d * tick_len);
-    pp_st_s32(car + 0x710, pp_ld_s32(G_TICKS));
+    pp_st_s32(car + 0x710, LD(g_framecount));
     pp_st_f32(car + 0x714, pp_ld_f32(G_CLOCK));
 }
 
 void race_sim_step(void)
 {
-    if (!(pp_ld_u32(G_STATE) & 0x00600008u)) return;
+    if (!(LD(g_gstate) & 0x00600008u)) return;
     if (pp_ld_u16(G_RUN) == 0) return;
 
     PP_FRAME(fp, 0x10);                 /* frame */ /* sp+0x70: dt out of 0x800E5D64 */
     const u32 dt_addr = fp;
 
     /* clock */
-    s32 t = pp_ld_s32(G_TICKS) + 1;
-    pp_st_s32(G_TICKS, t);
-    f32 tick_len = pp_ld_f32(G_TICK_LEN);
+    s32 t = LD(g_framecount) + 1;
+    ST(g_framecount, t);
+    f32 tick_len = LD(g_tick_len);
     pp_st_f32(G_CLOCK, (f32)t * tick_len);
 
     /* speed magnitude */
     for (u32 i = 0; i < 6; i++) {
-        if (pp_ld_u32(G_PREC + i * REC_STRIDE + 0x380) != 0) continue;
+        if (LD(game_car, i, pl_input) != 0) continue;
         u32 car = G_CARS + i * CAR_STRIDE;
         if (pp_ld_s16(car + 0x7CA) != 0) continue;
         f32 x = pp_ld_f32(car + 0x788), y = pp_ld_f32(car + 0x78C), z = pp_ld_f32(car + 0x790);
@@ -89,7 +90,7 @@ void race_sim_step(void)
         u32 car = G_CARS + pp_ld_u8(pl) * CAR_STRIDE;
         s32 again = 0;
         for (;;) {
-            s32 mode = pp_ld_s32(G_MODE);
+            s32 mode = LD(g_game_mode);
             if (mode == 2) {
                 n = ghost_frame(p, dt_addr);
                 if (n < 0) break;
@@ -103,14 +104,14 @@ void race_sim_step(void)
             car_auto_clutch(car);   /* auto clutch */
 
             if (pp_ld_s8(car + 0x732) != 0) {
-                mode = pp_ld_s32(G_MODE);
+                mode = LD(g_game_mode);
                 if ((mode != 6 || pp_ld_s8(car + 0x640) != 0)
-                    && (pp_ld_u32(G_STATE) & 0x00400000u)
+                    && (LD(g_gstate) & 0x00400000u)
                     && pp_ld_s16(car + 0x6C4) == -1) {
                     u32 rec = G_PREC + pp_ld_u8(pl) * REC_STRIDE;
-                    if (pp_ld_s8(rec + 0xEF) == 0 && pp_ld_s8(rec + 0x359) == 0 && pp_ld_s8(G_NOSTART) == 0) {
+                    if (pp_ld_s8(rec + 0xEF) == 0 && pp_ld_s8(rec + 0x359) == 0 && LD(race_over) == 0) {
                         int go = 1;
-                        if (pp_ld_s8(G_RESET_SPEED) != 0)
+                        if (LD(elimination_rule) != 0)
                             go = pp_ld_f32(car + 0x3F0) < 10.0f && pp_ld_s8(rec + 0x358) == 0;
                         if (go) {
                             if (mode == 4) stunt_abort(p);
@@ -122,10 +123,10 @@ void race_sim_step(void)
             }
 
             u32 ci = pp_ld_u8(pl);
-            if (pp_ld_s8(G_PREC + ci * REC_STRIDE + 0x359) < 2) car_update((s32)ci);
+            if (LD(game_car, ci, pl_excluded) < 2) car_update((s32)ci);
             else rom_phys_phase_a_tail(car);
 
-            if (pp_ld_s32(G_MODE) == 2 && !again && n > 0) { again = 1; continue; }
+            if (LD(g_game_mode) == 2 && !again && n > 0) { again = 1; continue; }
             break;
         }
     }
@@ -147,7 +148,7 @@ void race_sim_step(void)
             car_timebase(car, tick_len);
             car_update(pp_ld_s16(car + 0x7C6));
             pp_st_s16(G_AI_CURSOR, (s16)(pp_ld_s16(G_AI_CURSOR) + 1));
-            if (!(pp_ld_s16(G_AI_CURSOR) < pp_ld_s16(G_AI_COUNT))) pp_st_s16(G_AI_CURSOR, 0);
+            if (!(pp_ld_s16(G_AI_CURSOR) < LD(ai_count))) pp_st_s16(G_AI_CURSOR, 0);
         }
     }
     if (pp_ld_s16(G_AI_CURSOR) == 0) players_race_update();

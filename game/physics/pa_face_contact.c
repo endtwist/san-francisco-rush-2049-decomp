@@ -24,6 +24,7 @@
  */
 #include "physics/physai.h"
 #include "rom_calls.h"
+#include "state.h"
 
 #define FC_IDX_BASE   0x80152568u  /* u32: base of the packed vertex-index lists */
 #define FC_VERTS      0x8015201Cu  /* u32: vertex table (8 bytes per vertex) */
@@ -52,8 +53,8 @@ void phys_face_contact(u32 car, u32 face, u32 hit)
     const u32 idx = sp + 568, org = sp + 552, d = sp + 540, pts = sp + 444, pv = sp + 316, mtx = sp + 280;
     STW(sp + 276, 0);                                   /* conv */
     u32 n = LDUH(face + 2) & 15u;
-    trk_vidx_decode(LDUW(FC_IDX_BASE) + LDUH(face + 22), n, idx);
-    u32 v = LDUW(FC_VERTS) + (u32)LDUH(idx) * 8u;
+    trk_vidx_decode(LD(g_vidx) + LDUH(face + 22), n, idx);
+    u32 v = LD(g_g_verts) + (u32)LDUH(idx) * 8u;
     STF(org + 0, vtx_x(v));
     STF(org + 4, vtx_y(v));
     STF(org + 8, vtx_z(v));
@@ -71,7 +72,7 @@ void phys_face_contact(u32 car, u32 face, u32 hit)
         scale = -3.0f;
     } else {
         f32 dot = LDF(car + 768) * LDF(mtx + 20) + (LDF(mtx + 12) * LDF(car + 760) + LDF(mtx + 16) * LDF(car + 764));
-        scale = dot < RO_F32(FC_UP_DOT_MIN) ? -4.5f : -0.5f;
+        scale = dot < LD(fc_up_dot_min) ? -4.5f : -0.5f;
         STF(sp + 236, scale);
     }
     mat3_mul_vec3(car + 760, d, mtx);
@@ -93,7 +94,7 @@ void phys_face_contact(u32 car, u32 face, u32 hit)
             continue;
         if (LDW(sp + 276) == 0) {
             STW(sp + 276, 1);
-            u32 vt = LDUW(FC_VERTS);
+            u32 vt = LD(g_g_verts);
             for (s32 j = (s32)n - 1; j > 0; j--) {
                 u32 w = vt + (u32)LDUH(idx + 2 * (u32)j) * 8u;
                 STF(pv + 8 * (u32)j + 0, vtx_x(w));
@@ -169,7 +170,7 @@ void phys_face_contact(u32 car, u32 face, u32 hit)
         if (type == 4) {
             s32 slot = LDH(car + 1990);
             if (trigger_armed(car, slot)) {
-                s32 mode = LDW(FC_MODE);
+                s32 mode = LD(g_game_mode);
                 if (mode == 6 || mode == 4) {
                     STW(sp + 272, ka);
                     STW(sp + 268, kb);
@@ -194,7 +195,7 @@ void phys_face_contact(u32 car, u32 face, u32 hit)
             car_respawn_start(slot, 1);
             if (LDUB(FC_KIND + (u32)(LDH(car + 1990) * 8)) != 6)
                 return;
-            if (LDB(FC_SOUND_ON) == 0)
+            if (LD(g_sfx_enable) == 0)
                 return;
             snd_play(21, 0, 1, 2);
             return;

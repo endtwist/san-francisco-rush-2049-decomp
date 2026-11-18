@@ -79,7 +79,7 @@ void pp_results_standings_text(void)
     s32 width = text_width(obj, -1);
     s32 sum = text_line_height();
     s32 half = width / 2;
-    ui_box_move(pp_ld_u32(s), 0x98 - half, 6, half + 0xA8, sum + 0xE);
+    ui_box_move(LD(g_results.title_box), 0x98 - half, 6, half + 0xA8, sum + 0xE);
 }
 
 PPRet pp_thunk_results_standings_text(const PPArg *a)

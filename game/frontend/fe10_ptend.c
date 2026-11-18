@@ -60,8 +60,8 @@ void msg_box_draw(void)
     lock(0xD);
     u32 buf = fp + 0x48, w;
     if (pp_ld_s8(0x80117350u) != 0) {
-        CV(0x800B4360u, "iiii", "text_sprintf", 4, A(buf), A(0x801210B0u), A(pp_ld_u32(0x8015698Cu) + 1),
-           A(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x3A4)));
+        CV(0x800B4360u, "iiii", "text_sprintf", 4, A(buf), A(0x801210B0u), A(LD(p1_cur, 5, buttons) + 1),
+           A(pp_ld_u32(LD(g_lang_strs) + 0x3A4)));
         w = width(buf);
     } else {
         u32 st = pp_ld_u32(0x801170FCu);
@@ -81,12 +81,12 @@ void msg_box_draw(void)
     if (LD(pause_panel.box) == 0)
         pp_st_u32(0x8011734Cu, ui_box_create(-0x14, 0, -10, 10, 0xB0, 0, 0, 0));
     if (w == 0) {
-        ui_box_move(pp_ld_u32(0x8011734Cu), -0x14, 0, -10, 10);
+        ui_box_move(LD(pause_panel.box), -0x14, 0, -10, 10);
         return;
     }
     s32 h = text_line_height();
     s32 half = (s32)w / 2;
-    ui_box_move(pp_ld_u32(0x8011734Cu), x - half - 8, y - 4, half + x + 8, h + y + 4);
+    ui_box_move(LD(pause_panel.box), x - half - 8, y - 4, half + x + 8, h + y + 4);
 }
 
 /* ---- 0x80104704 ------------------------------------------------------------------------------ */

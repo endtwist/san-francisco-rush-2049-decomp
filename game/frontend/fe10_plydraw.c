@@ -11,6 +11,7 @@
 #include "runtime/pp_rt.h"
 #include <string.h>
 #include "rom_calls.h"
+#include "state.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -35,7 +36,7 @@ static void hide(u32 h)           { scene_node_hide(h, 1, 0xF); }
 static void copy3(u32 dst, u32 src) { rom_memcpy(dst, src, 0xC); }
 static u32 text(u32 fp, u32 str)
 {
-    u32 l = (u32)(s32)(s8)(pp_ld_u8(LANG) - 1);
+    u32 l = (u32)(s32)(s8)(LD(g_lang) - 1);
     pp_st_u32(fp + 0x10, 1);
     return MBOX_FindTexture_Err(str, fp + 0x6E, 0, l, 1);
 }
@@ -82,24 +83,24 @@ void fe_players_draw(u32 arg)
         s32 n = pp_ld_s8(0x803BADC8u + (u32)p);
         for (s32 i = 0; i < n; i++) if (pp_ld_s8(rows + (u32)i) != 0) cnt++;
     }
-    f32 f14 = F(K1C);
+    f32 f14 = LD(k1c);
     f32 f2 = (f32)(pp_ld_s8(0x803BAD78u + (u32)p) - 1);
     f32 f12 = F(K14), f18 = F(K10);
-    f32 f0 = f14 - F(K20);
+    f32 f0 = f14 - LD(k20);
     f32 f22 = (f32)cnt, f24;
     if (f0 < (f2 * f12) * f18) f24 = f14 - (f22 * f0) / f2;
     else f24 = f14 - (f22 * f12) * f18;
     copy3(fp + 0x84, b + 0x470);
     f32 step = F(0x803B9470u);
-    f32 a = F(b + 0x448) + step * F(DT);
+    f32 a = F(b + 0x448) + step * LD(tick_dt);
     SF(b + 0x448, a);
     if (step < F(b + 0x448)) SF(b + 0x448, F(b + 0x448) - step);
     u32 m = b + 0x44C;
     rom_memcpy(m, IDMTX, 0x24);
     {
-        f32 k28 = F(0x803B5D28u), k24 = F(K24);
+        f32 k28 = F(0x803B5D28u), k24 = LD(g_k24);
         f18 = F(K10);
-        f32 x = (F(K18) * k28) / k24 + -165.0f * f18;
+        f32 x = (LD(k18) * k28) / k24 + -165.0f * f18;
         u32 snap = 0x803BA888u + pw;
         u32 t9 = pp_ld_u32(snap);
         SF(b + 0x478, k28);
@@ -118,8 +119,8 @@ void fe_players_draw(u32 arg)
                 if (!(lo < s)) s = lo;
                 SF(sp, s);
             }
-            if (s * F(DT) + f20 < f16) SF(b + 0x474, s * F(DT) + f20);
-            else if (f16 < f20 - s * F(DT)) SF(b + 0x474, f20 - s * F(DT));
+            if (s * LD(tick_dt) + f20 < f16) SF(b + 0x474, s * LD(tick_dt) + f20);
+            else if (f16 < f20 - s * LD(tick_dt)) SF(b + 0x474, f20 - s * LD(tick_dt));
             else SF(sp, 180.0f * f18);
         }
     }
@@ -143,13 +144,13 @@ void fe_players_draw(u32 arg)
         else if (v0 == 4) sel = k == pp_ld_s8(0x803BADC8u + (u32)p);
         if (sel && pp_ld_s8(0x803BADB8u + (u32)p) == 0) {
             f32 h = F(e + 8);
-            if (h < f24) h = h + f28 * F(DT);
+            if (h < f24) h = h + f28 * LD(tick_dt);
             if (f24 < h) h = f24;
             if (pp_ld_u32(snap) != 0) h = f24;
             SF(e + 8, h);
         } else {
             f32 h = F(e + 8);
-            if (zero < h) h = h - f28 * F(DT);
+            if (zero < h) h = h - f28 * LD(tick_dt);
             if (h < zero) h = zero;
             if (pp_ld_u32(snap) != 0) h = zero;
             SF(e + 8, h);
@@ -157,11 +158,11 @@ void fe_players_draw(u32 arg)
         copy3(fp + 0x84, pp_ld_u32(fp + 0x30));
         s32 ty = pp_ld_s32(e);
         f18 = F(K10);
-        if (ty == 9) SF(e + 0x30, zero * f18 + F(K18));
-        else if (ty == 7) SF(e + 0x30, -80.0f * f18 + F(K18));
-        else SF(e + 0x30, -120.0f * f18 + F(K18));
+        if (ty == 9) SF(e + 0x30, zero * f18 + LD(k18));
+        else if (ty == 7) SF(e + 0x30, -80.0f * f18 + LD(k18));
+        else SF(e + 0x30, -120.0f * f18 + LD(k18));
         SF(e + 0x34, f30);
-        SF(e + 0x38, F(K24));
+        SF(e + 0x38, LD(g_k24));
         if (pp_ld_u32(snap) == 0) {
             f32 f20 = F(fp + 0x88), y = F(e + 0x34);
             f32 d = fabs32(y - f20);
@@ -174,19 +175,19 @@ void fe_players_draw(u32 arg)
                 if (!(lo < s)) s = lo;
                 SF(sp, s);
             }
-            if (s * F(DT) + f20 < y) { pp_st_u8(fp + 0x77, 0); SF(e + 0x34, s * F(DT) + f20); }
-            else if (y < f20 - s * F(DT)) { pp_st_u8(fp + 0x77, 0); SF(e + 0x34, f20 - s * F(DT)); }
+            if (s * LD(tick_dt) + f20 < y) { pp_st_u8(fp + 0x77, 0); SF(e + 0x34, s * LD(tick_dt) + f20); }
+            else if (y < f20 - s * LD(tick_dt)) { pp_st_u8(fp + 0x77, 0); SF(e + 0x34, f20 - s * LD(tick_dt)); }
         }
         mat3_scale(IDMTX, pp_ld_u32(fp + 0x28), f18);
         mat3_tilt_x(F(e + 8) - f26, pp_ld_u32(fp + 0x28));
         s4 = text(fp, f26 < F(e + 8) ? 0x803B89F4u : 0x803B8A04u);
         scene_node_tex_set((s32)pp_ld_s16(e + 6), s4, 0xFFFFFFFFu);
         {
-            f32 top = F(K1C), w = F(K14) * F(K10), y = F(e + 0x34);
+            f32 top = LD(k1c), w = F(K14) * F(K10), y = F(e + 0x34);
             u8 al;
             if (top + w < y) al = 0;
             else {
-                f32 bot = F(K20);
+                f32 bot = LD(k20);
                 if (y < bot - w) al = 0;
                 else if (top < y) al = pp_f2i_u8(255.0f - ((y - top) * 255.0f) / w);
                 else if (y < bot) al = pp_f2i_u8(255.0f - ((bot - y) * 255.0f) / w);
@@ -201,7 +202,7 @@ void fe_players_draw(u32 arg)
         else hide(pp_ld_u32(e + 4));
         if (k == 1) {
             f18 = F(K10);
-            SF(b + 0x3F0, 160.0f * f18 + F(K18));
+            SF(b + 0x3F0, 160.0f * f18 + LD(k18));
             SF(b + 0x3F4, F(e + 0x34));
             SF(b + 0x3F8, F(e + 0x38));
             SF(b + 0x3C8, F(e + 8));
@@ -224,16 +225,16 @@ void fe_players_draw(u32 arg)
                 hide(pp_ld_u32(b + 0x384));
             } else if (k == cur) {
                 f18 = F(K10);
-                SF(b + 0x3B0, 120.0f * f18 + F(K18));
+                SF(b + 0x3B0, 120.0f * f18 + LD(k18));
                 SF(b + 0x3B4, F(e + 0x34));
                 SF(b + 0x3B8, F(e + 0x38));
                 f32 h = F(b + 0x388);
                 if (pp_ld_s8(0x803BADB8u + (u32)p) != 0) {
-                    if (h < f24) h = h + f28 * F(DT);
+                    if (h < f24) h = h + f28 * LD(tick_dt);
                     if (f24 < h) h = f24;
                     if (pp_ld_u32(pp_ld_u32(fp + 0x34)) != 0) h = f24;
                 } else {
-                    if (zero < h) h = h - f28 * F(DT);
+                    if (zero < h) h = h - f28 * LD(tick_dt);
                     if (h < zero) h = zero;
                     if (pp_ld_u32(pp_ld_u32(fp + 0x34)) != 0) h = zero;
                 }

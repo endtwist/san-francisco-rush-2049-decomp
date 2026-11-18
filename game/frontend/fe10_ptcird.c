@@ -29,11 +29,11 @@ static s32 centre_x(u32 s, s32 x) { return text_center_x(s, (s32)(s16)x); }
 static u32 width(u32 s) { return text_width(s, 0xFFFFFFFFu); }
 static s32 line_h(void) { return text_line_height(); }
 static void mode(u32 a, u32 b) { text_mode_set(a, b); }
-static u32 txt(u32 off) { return pp_ld_u32(pp_ld_u32(TXT + 4) + off); }
+static u32 txt(u32 off) { return pp_ld_u32(LD(g_lang_strs) + off); }
 /* the string table entry k of the language record's list at +off */
 static u32 str_tab(u32 off, u32 k)
 {
-    return pp_ld_u32(pp_ld_u32(TXT + 0x10) + 4u * pp_ld_u16(pp_ld_u32(TXT + 0xC) + off) + 4u * k);
+    return pp_ld_u32(LD(menu_assets.strings) + 4u * pp_ld_u16(LD(menu_assets.header) + off) + 4u * k);
 }
 
 /* the message box width: the ROM keeps the larger of the running width w and the line's width, calling the width
@@ -64,7 +64,7 @@ static s32 msg_line(u32 buf, s32 y)
 
 static void box_at(u32 x0, u32 y0, u32 x1, u32 y1)
 {
-    ui_box_move(pp_ld_u32(BOX), x0, y0, x1, y1);
+    ui_box_move(LD(g_box), x0, y0, x1, y1);
 }
 
 /* the message box sized by w (s16), rows y0 .. y + 4 */
@@ -133,7 +133,7 @@ s32 fe_cir_draw(u32 a0)
         s1 += 0xC;
         colour(cur == -2 ? 0x16 : 1);
         text_at(centre_x(pp_ld_u32(0x803B3454u), s1 + 5), s2, pp_ld_u32(0x803B3454u));
-        if (pp_ld_u32(BOX) != 0) box_at(0x50, 0x37, 0xF0, 0xA5);
+        if (LD(g_box) != 0) box_at(0x50, 0x37, 0xF0, 0xA5);
     } else if (LD(dlg2) != 0) {
         /* YES / NO */
         mode(1, 3);
@@ -148,7 +148,7 @@ s32 fe_cir_draw(u32 a0)
         colour(pp_ld_s8(0x803BADC4u) != 0 ? 1 : 0x16);
         text_at(0xAF, s2, str_tab(0x30, 1));
         mode(0, 3);
-        if (pp_ld_u32(BOX) != 0) box_at(0x3C, 0x37, 0x104, 0x82);
+        if (LD(g_box) != 0) box_at(0x3C, 0x37, 0x104, 0x82);
     } else {
         /* the circuit list */
         font(0xB);
@@ -164,20 +164,20 @@ s32 fe_cir_draw(u32 a0)
             s32 lx = list_x(sp);
             s32 ly = pp_ld_s16(sp + 0x86);
             if (pp_ld_f32(rec + 8) < pp_ld_f32(0x803B981Cu)) {
-                text_shadow_set(pp_ld_u32(0x801146BCu), pp_ld_u32(0x801146C0u));
+                text_shadow_set(LD(g_text.menu_shadow_a), LD(g_text.menu_shadow_b));
                 colour(1);
             } else {
-                text_shadow_set(pp_ld_u32(0x801146BCu), pp_ld_u32(0x801146C0u));
+                text_shadow_set(LD(g_text.menu_shadow_a), LD(g_text.menu_shadow_b));
                 colour(0x16);
             }
-            text_at(lx, ly, pp_ld_u32(pp_ld_u32(TXT + 0x10) + 4u * pp_ld_u16(pp_ld_u32(TXT + 0xC) + 0x56) + pp_ld_u32(sp + 0x50)));
+            text_at(lx, ly, pp_ld_u32(LD(menu_assets.strings) + 4u * pp_ld_u16(LD(menu_assets.header) + 0x56) + pp_ld_u32(sp + 0x50)));
             if (k == 1) {
                 project(sp, 0x803B31F0u);
                 lx = list_x(sp);
                 s32 race = pp_ld_s16(0x803B9A84u);
                 ly = pp_ld_s16(sp + 0x86);
                 u32 s;
-                if (pp_ld_s8(pp_ld_u32(PROG) + 9) == race) s = txt(0x2C0);
+                if (pp_ld_s8(LD(g_prog) + 9) == race) s = txt(0x2C0);
                 else {
                     CV(0x800B4360u, "iiii", "text_sprintf", 4, A(buf), A(0x803B875Cu), A(txt(0x148)), A((u32)(race + 1)));
                     s = buf;
@@ -198,13 +198,13 @@ s32 fe_cir_draw(u32 a0)
             font(0xB);
             colour(1);
             CV(0x800B4360u, "iiii", "text_sprintf", 4, A(buf), A(0x803B8764u),
-               A(str_tab(0x58, (u32)(s32)pp_ld_s8(pp_ld_u32(PROG) + 8))), A(txt(0x130)));
+               A(str_tab(0x58, (u32)(s32)pp_ld_s8(LD(g_prog) + 8))), A(txt(0x130)));
             s32 w = width(buf) < 0x14 ? 0x14 : (s16)width(buf);
             text_at(centre_x(buf, 0xA0), 0x99, buf);
             s32 s5 = line_h() + 0x99;
             s5 += line_h();
             text_strcpy(buf, txt(0x138));
-            text_strcat(buf, pp_ld_u32(pp_ld_u32(TXT + 0x10) + 4u * pp_ld_u8(0x80154451u) + 4u * pp_ld_u16(pp_ld_u32(TXT + 0xC) + 0x6C)));
+            text_strcat(buf, pp_ld_u32(LD(menu_assets.strings) + 4u * LD(gShadowTextureId, 0, place) + 4u * pp_ld_u16(LD(menu_assets.header) + 0x6C)));
             text_strcat(buf, 0x803B87A4u);
             text_strcat(buf, txt(0x204));
             w = max_w(w, buf);
@@ -215,7 +215,7 @@ s32 fe_cir_draw(u32 a0)
             w = max_w(w, buf);
             s5 = msg_line(buf, s5);
             msg_box(w, 0x95, s5);
-        } else if (pp_ld_u32(MSG) == 2) {
+        } else if (LD(g_row) == 2) {
             /* points needed */
             mode(0, 3);
             font(0xB);
@@ -240,15 +240,15 @@ s32 fe_cir_draw(u32 a0)
             mode(0, 3);
             font(0xB);
             colour(1);
-            if (pp_ld_u32(MSG) == 1) {
+            if (LD(g_row) == 1) {
                 mode(0, 3);
                 CV(0x803A5658u, "", "func_803A5658", 0);
-                if (pp_ld_u32(BOX) != 0) box_at(0xC, 0x7D, 0x134, 0xCD);
+                if (LD(g_box) != 0) box_at(0xC, 0x7D, 0x134, 0xCD);
             } else {
                 s32 w, s5;
                 if (LD(kind0) != 0) {
                     CV(0x800B4360u, "iiii", "text_sprintf", 4, A(buf), A(0x803B877Cu),
-                       A(str_tab(0x58, (u32)(s32)pp_ld_s8(pp_ld_u32(PROG) + 8))), A(txt(0x10C)));
+                       A(str_tab(0x58, (u32)(s32)pp_ld_s8(LD(g_prog) + 8))), A(txt(0x10C)));
                     w = width(buf) < 0x14 ? 0x14 : (s16)width(buf);
                     text_at(centre_x(buf, 0xA0), 0x81, buf);
                     s5 = line_h() + 0x81;
@@ -264,7 +264,7 @@ s32 fe_cir_draw(u32 a0)
                     s5 = msg_line(buf, s5);
                 } else {
                     CV(0x800B4360u, "iiii", "text_sprintf", 4, A(buf), A(0x803B8784u),
-                       A(str_tab(0x58, (u32)(s32)pp_ld_s8(pp_ld_u32(PROG) + 8))), A(txt(0x130)));
+                       A(str_tab(0x58, (u32)(s32)pp_ld_s8(LD(g_prog) + 8))), A(txt(0x130)));
                     w = width(buf) < 0x14 ? 0x14 : (s16)width(buf);
                     text_at(centre_x(buf, 0xA0), 0x81, buf);
                     s5 = line_h() + 0x81;
@@ -309,7 +309,7 @@ void fe_cir_standings(void)
         u32 rec = s6 + 0x4Cu * (u32)s1;
         s32 race = pp_ld_s16(0x803B9A84u);
         s32 p;
-        if (pp_ld_s8(pp_ld_u32(PROG) + 9) == race) p = pp_ld_u8(rec + 1);
+        if (pp_ld_s8(LD(g_prog) + 9) == race) p = pp_ld_u8(rec + 1);
         else {
             p = pp_ld_u8(rec + (u32)race + 4);
             if (!(p < 6)) {
@@ -329,13 +329,13 @@ void fe_cir_standings(void)
         text_at(x, y + 1, s4);
         font(0xB);
         if (s1 < LD(g_num_humans))
-            text_strcpy(s7, pp_ld_u32(pp_ld_u32(0x8014A160u + 0x4Cu * (u32)s1)) + 0x14);
+            text_strcpy(s7, pp_ld_u32(LD(players, s1, handle)) + 0x14);
         else
             text_strcpy(s7, pp_ld_u32(0x801147C8u + 4u * pp_ld_u8(rec)));
         s32 x1 = (s16)(x0 + 0xF);
         text_draw_fitted((s32)(s16)x1, (s32)(s16)(y + 2), 0x78, s7);
         race = pp_ld_s16(0x803B9A84u);
-        u32 pts = pp_ld_s8(pp_ld_u32(PROG) + 9) == race ? pp_ld_u16(rec + 2) : pp_ld_u8(rec + (u32)race + 0x1C);
+        u32 pts = pp_ld_s8(LD(g_prog) + 9) == race ? pp_ld_u16(rec + 2) : pp_ld_u8(rec + (u32)race + 0x1C);
         CV(0x800B4360u, "iii", "text_sprintf", 3, A(s4), A(0x803B8790u), A(pts));
         text_strcat(s4, txt(0x208));
         text_at(x1, y + 0xB, s4);

@@ -61,7 +61,7 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
         s32 c = LD(snd_sources.capacity), s = v1 + (s32)s4;
         ST(snd_sources.capacity, s < c ? c : s);
     }
-    u32 pool = heap_alloc(0, pp_ld_s32(cnt) * 0x44);
+    u32 pool = heap_alloc(0, LD(snd_sources.capacity) * 0x44);
     ST(snd_sources.table, pool);
     heap_block_use_count_adjust(pool, 0);
     s32 n = LD(snd_sources.capacity);
@@ -83,7 +83,7 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
     if (vcount > 0) {
         do {
             pp_st_s32(LD(snd_sources.table) + off + 0xC, i);
-            list_insert_before(l1, off + pp_ld_u32(0x80110244u), pp_ld_u32(l1 + 8));
+            list_insert_before(l1, off + LD(snd_sources.table), LD(snd_free_list.head));
             i++;
             pp_st_u32(LD(snd_sources.table) + off + 8, l1);
             vcount = LD(snd_sources.capacity);
@@ -111,7 +111,7 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
         pp_st_s32(LD(g_events.pool) + off + 8, i);
         pp_st_u8(LD(g_events.pool) + off + 0xC, 1);
         pp_st_u8(LD(g_events.pool) + off + 0xD, 0);
-        list_insert_before(l3, off + pp_ld_u32(0x80110270u), pp_ld_u32(l3 + 8));
+        list_insert_before(l3, off + LD(g_events.pool), LD(event_free_list.head));
     }
     snd_listener_voice_pools_init(a3, s4, f5, f6, s7);
     pp_st_u8(0x8011023Cu, 1);

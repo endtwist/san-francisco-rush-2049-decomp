@@ -47,7 +47,7 @@ void pp_car_explosion_particles_update(u32 obj, s16 mode)
                 if (pp_ld_s8(0x80156994u) != 0 || LD(g_track_index) >= 6)
                     {
                         if (LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), glow) != -1)
-                            scene_node_free((s16)pp_ld_s32(0x80154660u + (u32)pp_ld_s16(obj + 8 /*.car*/) * 400u + 336 /*.glow*/), 0, 0);
+                            scene_node_free((s16)LD(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), glow), 0, 0);
                         ST(arr_80154660, pp_ld_s16(obj + 8 /*.car*/), glow, -1);
                     }
                 for (i = 0; i < 4; i++)

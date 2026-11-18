@@ -44,7 +44,7 @@ static void w2_wait(f32 t) { viScheduleTick(t); }
 /* per-player boxes: rect table 0x801148E8 + layout*48 + i*12 - 48 */
 static void w2_player_boxes(void)
 {
-    for (s32 i = 0; i < pp_ld_s16(W2_NPLAYERS); i++) {
+    for (s32 i = 0; i < LD(g_num_humans); i++) {
         u32 slot = 0x80149418u + (u32)i * 4u;
         if (pp_ld_u32(slot) != 0) continue;
         u32 r = 0x801148E8u + (u32)(LD(g_nplayers) * 48) + (u32)(i * 12) - 0x30u;
@@ -70,15 +70,15 @@ void pp_results_screen_mode_set(s32 mode)
 {
     s32 cur = pp_ld_s32(W2_CUR);
     if (mode == cur) return;
-    if (pp_ld_s32(W2_SND) != 0) {
-        RemoveBlit(pp_ld_s32(W2_SND));
-        pp_st_s32(W2_SND, 0);
+    if (LD(snd_1148CC) != 0) {
+        RemoveBlit(LD(snd_1148CC));
+        ST(snd_1148CC, 0);
         cur = pp_ld_s32(W2_CUR);
     }
     switch (cur) {                                   /* tear down the old mode */
     case 1:
     case 3:
-        for (s32 i = 0; i < pp_ld_s16(W2_NPLAYERS); i++) w2_clear(0x80149418u + (u32)i * 4u);
+        for (s32 i = 0; i < LD(g_num_humans); i++) w2_clear(0x80149418u + (u32)i * 4u);
         break;
     case 2:
         w2_clear(0x80146208u);

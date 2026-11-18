@@ -51,13 +51,13 @@ s32 pp_hud_time_remaining_clock(s32 arg0)
     } else {
         pp_st_s32(0x801161B8u, 30);
     }
-    u32 v = (u32)(pp_ld_s16(NPLAYERS) << 3) + 0x80115C68u;
+    u32 v = (u32)(LD(g_nplayers) << 3) + 0x80115C68u;
     s32 x = pp_ld_s32(v - 8), y = pp_ld_s32(v - 4);
     text_depth_set(0.0f);
     ST(justify_v, 3);
     ST(g_justify, 1);
     if (LD(g_game_mode) == 4) {
-        s32 n = pp_ld_s16(NPLAYERS);
+        s32 n = LD(g_nplayers);
         if (n >= 2) {
             u32 a = (u32)(n << 3) + 0x801160A8u;
             x = pp_ld_s32(a - 8);
@@ -71,7 +71,7 @@ s32 pp_hud_time_remaining_clock(s32 arg0)
     pp_st_u8(buf + 2, ':');
     pp_st_u8(buf + 3, (u8)(s0 / 10 % 6 + '0'));
     pp_st_u8(buf + 4, (u8)(s0 % 10 + '0'));
-    s32 n = pp_ld_s16(NPLAYERS);
+    s32 n = LD(g_nplayers);
     s32 slot = n == 1 ? 9 : n < 4 ? 8 : 5;
     rom_osRecvMesg(0x801461D0u, 0, 1);
     text_font_set(slot);

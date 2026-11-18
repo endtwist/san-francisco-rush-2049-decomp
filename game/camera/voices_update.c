@@ -129,7 +129,7 @@ block_10:
                                                         if (temp_v0_2 + var_s0_2 == pp_ld_s32(var_s1_2 + 12 * 1u))
                                                             {
                                                                 list_remove(0x80146160u, var_s1_2);
-                                                                list_insert_before(0x80146138u, var_s1_2, pp_ld_u32(0x80146138u + 8 * 1u));
+                                                                list_insert_before(0x80146138u, var_s1_2, LD(voice_req_free_list.head));
                                                             }
                                                         var_s1_2 = temp_s2;
                                                     }
@@ -155,7 +155,7 @@ block_10:
                                 if (temp_a0 != 0 && pp_ld_s8(temp_a0 + 2 * 1u) != 0 && pp_ld_u8(var_s1_3 + 8 * 1u) != 2)
                                     {
                                         list_remove(0x80146160u, var_s1_3);
-                                        list_insert_before(0x80146138u, var_s1_3, pp_ld_u32(0x80146138u + 8 * 1u));
+                                        list_insert_before(0x80146138u, var_s1_3, LD(voice_req_free_list.head));
                                     }
                                 else
                                     if (temp_a0 == 0 || pp_ld_s8(temp_a0 + 5 * 1u) == 0)
@@ -174,7 +174,7 @@ block_10:
                                                                 default:
 block_108:
                                                                     list_remove(0x80146160u, var_s1_3);
-                                                                list_insert_before(0x80146138u, var_s1_3, pp_ld_u32(0x80146138u + 8 * 1u));
+                                                                list_insert_before(0x80146138u, var_s1_3, LD(voice_req_free_list.head));
                                                             }
                                                         else
                                                             {
@@ -187,7 +187,7 @@ block_109:
                                                                 if (pp_ld_u8(var_s1_3 + 9 * 1u) >= 10 && pp_ld_u8(var_s1_3 + 8 * 1u) != 0)
                                                                     {
                                                                         list_remove(0x80146160u, var_s1_3);
-                                                                        list_insert_before(0x80146138u, var_s1_3, pp_ld_u32(0x80146138u + 8 * 1u));
+                                                                        list_insert_before(0x80146138u, var_s1_3, LD(voice_req_free_list.head));
                                                                     }
                                                             }
                                                     break;

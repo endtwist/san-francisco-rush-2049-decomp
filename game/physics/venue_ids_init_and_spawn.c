@@ -25,24 +25,24 @@ void pp_venue_ids_init_and_spawn(void)
         s32 i;
         for (i = 157; i < 216; i++)
             {
-                pp_st_u16(0x801427C0u + (u32)i * 2u, (u16)res_record_find_by_name(pp_ld_u32(0x8011B02Cu + (u32)(i - 157) * 4u), 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 0));
+                pp_st_u16(0x801427C0u + (u32)i * 2u, (u16)res_record_find_by_name(pp_ld_u32(0x8011B02Cu + (u32)(i - 157) * 4u), 0, (s8)(LD(g_lang) - 1), 0));
             }
         for (; i < 224; i++)
             {
-                pp_st_u16(0x801427C0u + (u32)i * 2u, (u16)res_record_find_by_name(pp_ld_u32(0x8011AFDCu + (u32)(i - 216) * 4u), 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 0));
+                pp_st_u16(0x801427C0u + (u32)i * 2u, (u16)res_record_find_by_name(pp_ld_u32(0x8011AFDCu + (u32)(i - 216) * 4u), 0, (s8)(LD(g_lang) - 1), 0));
             }
         for (; i < 236; i++)
             {
-                pp_st_u16(0x801427C0u + (u32)i * 2u, (u16)res_record_find_by_name(pp_ld_u32(0x8011AFFCu + (u32)(i - 224) * 4u), 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 0));
+                pp_st_u16(0x801427C0u + (u32)i * 2u, (u16)res_record_find_by_name(pp_ld_u32(0x8011AFFCu + (u32)(i - 224) * 4u), 0, (s8)(LD(g_lang) - 1), 0));
             }
         if (LD(g_cheats.cone_mines) || LD(g_cheats.car_mines))
             {
-                pp_st_u16(0x801427C0u + (u32)i * 2u, (u16)res_record_find_by_name(0x8012325Cu, 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 0));
+                pp_st_u16(0x801427C0u + (u32)i * 2u, (u16)res_record_find_by_name(0x8012325Cu, 0, (s8)(LD(g_lang) - 1), 0));
                 i++;
             }
         for (; i < 386; i++)
             {
-                pp_st_u16(0x801427C0u + (u32)i * 2u, (u16)res_record_find_by_name(pp_ld_u32(0x8011B118u + (u32)(i - 236) * 4u), 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 0));
+                pp_st_u16(0x801427C0u + (u32)i * 2u, (u16)res_record_find_by_name(pp_ld_u32(0x8011B118u + (u32)(i - 236) * 4u), 0, (s8)(LD(g_lang) - 1), 0));
             }
         venue_placements_spawn();
     }

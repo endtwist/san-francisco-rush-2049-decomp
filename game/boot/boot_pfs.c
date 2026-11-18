@@ -33,6 +33,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "rom_calls.h"
+#include "state.h"
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -124,7 +125,7 @@ static void si_cycle(u32 mq, u32 buf, u32 dummy)
  * request {01 03 cmd FF FF FF} for `channel` only (channel zero bytes before) */
 static void pf_request_one(s32 channel, u8 cmd)
 {
-    pp_st_u8(LASTCMD, 0xFE);
+    ST(lastcmd, 0xFE);
     pp_st_u32(PFSBUF + 0x3C, 1);
     u32 p = PFSBUF;
     for (s32 i = 0; i < channel; i++) pp_st_u8(p++, 0);
@@ -150,7 +151,7 @@ static s32 pf_get_status(u32 mq, s32 channel)
     PP_FRAME(fp, 0x10);
     u32 data = fp, dummy = fp + 8;
     s32 ret = 0;
-    pp_st_u8(ICACHE_BK, 0xFA);
+    ST(icache_bk, 0xFA);
     pf_request_one(channel, 0);
     si_cycle(mq, PFSBUF, dummy);
     pf_get_one(channel, data);
@@ -169,9 +170,9 @@ static s32 pf_ram_read(u32 mq, s32 channel, u16 address, u32 buffer)
     __osSiGetAccess();
     do {
         u32 ptr = PFSBUF;
-        if (pp_ld_u8(LASTCMD) != 2 || pp_ld_s32(LASTCH) != channel) {
-            pp_st_u8(LASTCMD, 2);
-            pp_st_s32(LASTCH, channel);
+        if (LD(lastcmd) != 2 || LD(lastch) != channel) {
+            ST(lastcmd, 2);
+            ST(lastch, channel);
             for (s32 i = 0; i < channel; i++) pp_st_u8(ptr++, 0);
             pp_st_u32(PFSBUF + 0x3C, 1);
             pp_st_u8(ptr + 0, 0xFF); pp_st_u8(ptr + 1, 3); pp_st_u8(ptr + 2, 0x21); pp_st_u8(ptr + 3, 2);
@@ -210,9 +211,9 @@ static s32 pf_ram_write(u32 mq, s32 channel, u16 address, u32 buffer, s32 force)
     __osSiGetAccess();
     do {
         u32 ptr = PFSBUF;
-        if (pp_ld_u8(LASTCMD) != 3 || pp_ld_s32(LASTCH) != channel) {
-            pp_st_u8(LASTCMD, 3);
-            pp_st_s32(LASTCH, channel);
+        if (LD(lastcmd) != 3 || LD(lastch) != channel) {
+            ST(lastcmd, 3);
+            ST(lastch, channel);
             for (s32 i = 0; i < channel; i++) pp_st_u8(ptr++, 0);
             pp_st_u32(PFSBUF + 0x3C, 1);
             pp_st_u8(ptr + 0, 0xFF); pp_st_u8(ptr + 1, 0x23); pp_st_u8(ptr + 2, 1); pp_st_u8(ptr + 3, 3);
@@ -402,7 +403,7 @@ static s32 pf_rw_inode(u32 pfs, u32 inode, u8 flag, u8 bank)
 {
     s32 ret;
     int j;
-    if (flag == PFS_READ && bank == pp_ld_u8(ICACHE_BK) && P_CHANNEL(pfs) == pp_ld_s32(ICACHE_CH)) {
+    if (flag == PFS_READ && bank == LD(icache_bk) && P_CHANNEL(pfs) == LD(icache_ch)) {
         m_copy(ICACHE, inode, 0x100);
         return 0;
     }
@@ -430,9 +431,9 @@ static s32 pf_rw_inode(u32 pfs, u32 inode, u8 flag, u8 bank)
                 pf_ram_write(P_QUEUE(pfs), P_CHANNEL(pfs), (u16)(P_INODE(pfs) + bank * PFS_ONE_PAGE + j), inode + (u32)j * BLOCKSIZE, 0);
         }
     }
-    pp_st_u8(ICACHE_BK, bank);
+    ST(icache_bk, bank);
     m_copy(inode, ICACHE, 0x100);
-    pp_st_s32(ICACHE_CH, P_CHANNEL(pfs));
+    ST(icache_ch, P_CHANNEL(pfs));
     return 0;
 }
 
@@ -561,7 +562,7 @@ static s32 pf_motor_access(u32 pfs, s32 flag)
     pp_st_u32(buf + 0x3C, 1);
     ptr += (u32)channel;
     for (int i = 0; i < BLOCKSIZE; i++) pp_st_u8(ptr + 6 + (u32)i, (u8)flag);
-    pp_st_u8(LASTCMD, 0xFE);
+    ST(lastcmd, 0xFE);
     __osSiRawStartDma(1, buf);
     rom_osRecvMesg(P_QUEUE(pfs), 0, 1);
     __osSiRawStartDma(0, buf);

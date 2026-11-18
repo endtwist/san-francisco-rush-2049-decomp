@@ -6,6 +6,7 @@
  * ROM: 0x80100B8C (408 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 s32 pp_title_text_draw(s32 arg0);
@@ -24,7 +25,7 @@ s32 pp_title_text_draw(s32 arg0)
                 rom_osSendMesg(0x801461D0u, 0, 0);
                 text_color_set(22);
                 text_draw_wrapped(160, 10, 320, 110, -1, 0, 0x8012029Cu);
-                text_draw_wrapped(160, 190, 320, 110, -1, 0, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 33 * 4u));
+                text_draw_wrapped(160, 190, 320, 110, -1, 0, pp_ld_u32(LD(g_lang_strs) + 33 * 4u));
             }
         else
             {
@@ -32,7 +33,7 @@ s32 pp_title_text_draw(s32 arg0)
                 old = text_font_set(11);
                 rom_osSendMesg(0x801461D0u, 0, 0);
                 text_color_set(22);
-                text_draw_wrapped(160, 185, 320, 110, -1, 0, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 32 * 4u));
+                text_draw_wrapped(160, 185, 320, 110, -1, 0, pp_ld_u32(LD(g_lang_strs) + 32 * 4u));
                 text_color_set(1);   /* 0x80100CDC: this arm only */
             }
         pp_st_s32(0x80118E24u, 3);

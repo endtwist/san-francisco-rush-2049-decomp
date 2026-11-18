@@ -33,12 +33,12 @@ void pp_video_options_title_box_set(void)
                   pp_ai(LD(p1_cur, 5, buttons) + 1), pp_ai(pp_ld_u32(LD(g_lang_strs) + 0x3A4)));
         s0 = text_width(buf, -1);
     } else {
-        s0 = text_width(pp_ld_u32(pp_ld_u32(cfg) + 0xD4), -1);
+        s0 = text_width(pp_ld_u32(LD(g_lang_strs) + 0xD4), -1);
     }
     v0 = text_line_height();
     v1 = s0 / 2;                                        /* sra with round-toward-zero fixup */
     if (LD(video_options.title_box) != 0) {
-        ui_box_move(pp_ld_u32(hslot), 0x98 - v1, 6, v1 + 0xA8, v0 + 0xE);
+        ui_box_move(LD(video_options.title_box), 0x98 - v1, 6, v1 + 0xA8, v0 + 0xE);
     } else {
         u32 h = ui_box_create(0x98 - v1, 6, v1 + 0xA8, v0 + 0xE, 0xB0, 0, 0, 0);
         ST(video_options.title_box, h);

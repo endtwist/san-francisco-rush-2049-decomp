@@ -22,7 +22,7 @@ u32 pp_voice_entity_alloc(void)
                 return 0;
             }
         sp1C = LD(voice_entity_free_list.head);
-        list_remove(0x801461B0u, pp_ld_u32(0x801461B0u + 8 * 1u));
+        list_remove(0x801461B0u, LD(voice_entity_free_list.head));
         pp_st_s8(sp1C + 8 * 1u, 0);
         return sp1C;
     }

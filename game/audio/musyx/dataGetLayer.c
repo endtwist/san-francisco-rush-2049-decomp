@@ -9,6 +9,7 @@
  * ROM: 0x80016F80 (152 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 u32 pp_dataGetLayer(u16 key, u32 auxiliary);
@@ -19,7 +20,7 @@ u32 pp_dataGetLayer(u16 key, u32 auxiliary)
         u32 entry;
         u32 value;
         pp_st_u16(0x80042694u, key);
-        entry = sndBSearch(0x80042690u, 0x8003CE20u, pp_ld_s32(0x8003CE18u), 12, 0x80016F58u);
+        entry = sndBSearch(0x80042690u, 0x8003CE20u, LD(data_registry.layer_count), 12, 0x80016F58u);
         if (entry != 0)
             {
                 pp_st_u16(auxiliary, pp_ld_u16(entry + 6 /*LookupEntry.auxiliary*/));

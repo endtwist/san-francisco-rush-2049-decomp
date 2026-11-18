@@ -45,7 +45,7 @@ void fe_mainui_close(void);
 static f32 fbits(u32 w) { f32 f; memcpy(&f, &w, 4); return f; }
 
 /* language column of the text lookups */
-static u32 lang(void) { return (u32)(s32)(s8)(pp_ld_u8(LANG) - 1); }
+static u32 lang(void) { return (u32)(s32)(s8)(LD(g_lang) - 1); }
 
 /* 0x800D8154 on column a0 (the caller's sp+0 = s4 before every call), then the
  * column's extra test: the profile byte 0x80144036 + 0x304 x profile, else
@@ -79,8 +79,8 @@ void fe_mainui_frame(void)
     PP_FRAME_ROM(fp, 0xF0);
     s32 n;
     if (pp_ld_s8(SETUP) == 0) {
-        if (pp_ld_u32(STATE) & SMASK) {
-            n = pp_ld_s16(NPL);
+        if (LD(g_gstate) & SMASK) {
+            n = LD(g_nplayers);
             s32 a0 = 1;
             if (n > 0) {
                 u32 v1 = ACT, end = (u32)n + ACT;
@@ -92,7 +92,7 @@ void fe_mainui_frame(void)
             }
             if (a0 == 1) return;
         } else {
-            n = pp_ld_s16(NPL);
+            n = LD(g_nplayers);
             if (n > 0) {
                 u32 s1 = 0;
                 s32 k = 0;
@@ -102,7 +102,7 @@ void fe_mainui_frame(void)
                     u32 a0 = pp_ld_u32(v0 - 0x60), a1 = pp_ld_u32(v0 - 0x5C);
                     u32 t9 = pp_ld_u32(v0 - 0x58), t6 = pp_ld_u32(v0 - 0x54);
                     ui_box_create(a0, a1, t9 + a0, t6 + a1, 0xB0, 0, 0, 0);
-                    n = pp_ld_s16(NPL);
+                    n = LD(g_nplayers);
                     s1 += 0x18;
                     k++;
                     pp_st_s32(fp + 0xE8, k);
@@ -114,37 +114,37 @@ void fe_mainui_frame(void)
             }
         }
         mainui_ncols_update();
-        if (pp_ld_u32(STATE) & SMASK)
+        if (LD(g_gstate) & SMASK)
             pp_st_u32(SND, NewMultiBlit(0, 0, 0x80112AB8u, 0x51));
-        else if (pp_ld_s16(NPL) == 1)
+        else if (LD(g_nplayers) == 1)
             pp_st_u32(SND, NewMultiBlit(0, 0, 0x8011361Cu, 0x15));
         else
             pp_st_u32(SND, NewMultiBlit(0, 0, 0x80113910u, 0x29));
-        n = pp_ld_s16(NPL);
+        n = LD(g_nplayers);
         if (n == 1) {
             pp_st_f32(LAY(0x00), 1.0f);
             pp_st_f32(LAY(0x04), pp_ld_f32(0x80124218u));
             pp_st_f32(LAY(0x08), 40.0f);
-            pp_st_f32(LAY(0x0C), 0.0f);
-            pp_st_f32(LAY(0x10), 120.0f);
+            ST(g_mainui.layout.y0, 0.0f);
+            ST(g_mainui.layout.z, 120.0f);
         } else if (n == 2) {
             pp_st_f32(LAY(0x00), 1.0f);
             pp_st_f32(LAY(0x04), pp_ld_f32(0x8012421Cu));
             pp_st_f32(LAY(0x08), 40.0f);
-            pp_st_f32(LAY(0x0C), 0.0f);
-            pp_st_f32(LAY(0x10), 95.0f);
+            ST(g_mainui.layout.y0, 0.0f);
+            ST(g_mainui.layout.z, 95.0f);
         } else {
             pp_st_f32(LAY(0x00), 1.0f);
             pp_st_f32(LAY(0x04), pp_ld_f32(0x80124220u));
             pp_st_f32(LAY(0x08), 40.0f);
-            pp_st_f32(LAY(0x0C), -30.0f);
-            pp_st_f32(LAY(0x10), 95.0f);
+            ST(g_mainui.layout.y0, -30.0f);
+            ST(g_mainui.layout.z, 95.0f);
         }
         pp_st_f32(LAY(0x14), -120.0f);
-        pp_st_f32(LAY(0x18), 300.0f);
+        ST(g_mainui.layout.depth, 300.0f);
         pp_st_f32(LAY(0x1C), 225.0f);
-        pp_st_u32(DONE, 0);
-        pp_st_u8(SETUP, 1);
+        ST(done_113EDC, 0);
+        ST(setup_113ED4, 1);
     }
 
     u32 rec = 0x8014A118u;
@@ -153,7 +153,7 @@ void fe_mainui_frame(void)
         if (a3 == 5) continue;
         u32 act = (u32)i + ACT;
         if (pp_ld_s8(act) == 0) {
-            if ((pp_ld_u32(STATE) & 0x7C0000u) == 0) continue;
+            if ((LD(g_gstate) & 0x7C0000u) == 0) continue;
             if ((pp_ld_u32(rec + 4) & 2) == 0) continue;
             pp_st_u8(act, 1);
             continue;
@@ -183,8 +183,8 @@ void fe_mainui_frame(void)
             if (car != 0)
                 rom_memcpy(a3 * 10u + 0x8013C068u, pp_ld_u32(car) + 0x21, 10);
             else
-                rom_memcpy(a3 * 10u + 0x8013C068u, pp_ld_u32(0x80146150u + 4u * a3) + 0x21, 10);
-            if (pp_ld_u32(STATE) & SMASK) {
+                rom_memcpy(a3 * 10u + 0x8013C068u, LD(default_car, a3, object) + 0x21, 10);
+            if (LD(g_gstate) & SMASK) {
                 pp_st_u32(fp + 0, (u32)i);   /* the player word at sp+0 (frame) */
                 rom_fe_mainui_setup(i);
             }
@@ -210,7 +210,7 @@ void fe_mainui_frame(void)
             pp_st_u32(fp + 0, s4);   /* frame */
             if (mainui_column_enabled(t0) != 0) {
                 t3++;
-                if (t3 == pp_ld_s16(NCOLS)) { last = t0; break; }
+                if (t3 == LD(g_ncols)) { last = t0; break; }
             }
             t0--;
             if (t0 < 0) break;
@@ -228,7 +228,7 @@ void fe_mainui_frame(void)
             t0 = 0;
         }
         s32 v0 = pp_ld_s16(top);
-        s32 v1 = t3 - pp_ld_s16(NCOLS) + 2;
+        s32 v1 = t3 - LD(g_ncols) + 2;
         if (v0 < v1) { pp_st_s16(top, (s16)v1); v0 = pp_ld_s16(top); }
         v1 = t3 - 1;
         if (v1 < v0) { pp_st_s16(top, (s16)v1); v0 = pp_ld_s16(top); }
@@ -291,7 +291,7 @@ void fe_mainui_frame(void)
             }
         }
         /* closing */
-        if (pp_ld_u32(STATE) & SMASK) {
+        if (LD(g_gstate) & SMASK) {
             u32 c = pp_ld_u32(rec + 0x48);
             if (c != 0) {
                 u32 o = pp_ld_u32(pp_ld_u32(c) + 8);
@@ -302,7 +302,7 @@ void fe_mainui_frame(void)
         if (closeq != 0) {
             pp_st_u8(act, 0);
             rom_fe_mainui_clear(s4);
-            pp_st_u32(DONE, 2);
+            ST(done_113EDC, 2);
         } else {
             u32 e = pp_ld_u32(rec + 4);
             if (e & 5) {
@@ -323,24 +323,24 @@ void fe_mainui_frame(void)
                     controls_map_apply(0);
                     pp_st_u8(act, 0);
                     rom_fe_mainui_clear(s4);
-                    pp_st_u32(DONE, 2);
+                    ST(done_113EDC, 2);
                 }
             }
         }
         pp_st_u8(shown, (u8)pp_ld_s8(act));
     }
-    n = pp_ld_s16(NPL);
+    n = LD(g_nplayers);
     if (n > 0) {
         u32 v1 = ACT, end = (u32)n + ACT;
         do {
             s32 b = pp_ld_s8(v1);
             v1++;
-            if (b == 1) pp_st_u32(DONE, 0);
+            if (b == 1) ST(done_113EDC, 0);
         } while (v1 < end);
     }
-    if (LD(g_abort_flag) == 0 && pp_ld_u32(DONE) == 0) return;
+    if (LD(g_abort_flag) == 0 && LD(done_113EDC) == 0) return;
     rom_fe_mainui_close();
-    if ((pp_ld_u32(STATE) & SMASK) == 0) {
+    if ((LD(g_gstate) & SMASK) == 0) {
         ui_boxes_release_all(0);
         pause_panel_setup(1);
     }
@@ -365,7 +365,7 @@ void fe_mainui_board(u32 t2)
         if (c < pp_ld_s16(cur)) before++;
     }
     f32 f2 = (f32)(cnt - 1);
-    f32 f14 = pp_ld_f32(LAY(0x10)), f4 = pp_ld_f32(LAY(0x14));
+    f32 f14 = LD(g_mainui.layout.z), f4 = pp_ld_f32(LAY(0x14));
     f32 f12 = pp_ld_f32(LAY(0x08)), f18 = pp_ld_f32(LAY(0x04));
     f32 f8 = f2 * f12;
     f32 f0 = f14 - f4;
@@ -382,13 +382,13 @@ void fe_mainui_board(u32 t2)
     pp_st_u8(fp + 0xEB, (u8)p);
     rom_memcpy(fp + 0xC8, s5 + 0x3B0, 12);
     f2 = pp_ld_f32(0x801241E8u);
-    pp_st_f32(s5 + 0x388, pp_ld_f32(s5 + 0x388) + f2 * pp_ld_f32(FTIME));
+    pp_st_f32(s5 + 0x388, pp_ld_f32(s5 + 0x388) + f2 * LD(tick_dt));
     f0 = pp_ld_f32(s5 + 0x388);
     if (f2 < f0) pp_st_f32(s5 + 0x388, f0 - f2);
     f0 = pp_ld_f32(LAY(0x1C));
-    f2 = pp_ld_f32(LAY(0x18));
+    f2 = LD(g_mainui.layout.depth);
     f18 = pp_ld_f32(LAY(0x04));
-    f8 = pp_ld_f32(LAY(0x0C));
+    f8 = LD(g_mainui.layout.y0);
     f4 = f8 * f0;
     u32 snap = 0x80154630u + t3;
     f8 = -110.0f * f18;
@@ -415,10 +415,10 @@ void fe_mainui_board(u32 t2)
             if (f0 < f2) { pp_st_f32(v0, f2); f2 = pp_ld_f32(v0); }
             else { pp_st_f32(v0, f0); f2 = pp_ld_f32(v0); }
         }
-        if (f2 * pp_ld_f32(FTIME) + f20 < f16)
-            pp_st_f32(s5 + 0x3B4, f2 * pp_ld_f32(FTIME) + f20);
-        else if (f16 < f20 - f2 * pp_ld_f32(FTIME))
-            pp_st_f32(s5 + 0x3B4, f20 - f2 * pp_ld_f32(FTIME));
+        if (f2 * LD(tick_dt) + f20 < f16)
+            pp_st_f32(s5 + 0x3B4, f2 * LD(tick_dt) + f20);
+        else if (f16 < f20 - f2 * LD(tick_dt))
+            pp_st_f32(s5 + 0x3B4, f20 - f2 * LD(tick_dt));
         else
             pp_st_f32(v0, 180.0f * f18);
     }
@@ -440,20 +440,20 @@ void fe_mainui_board(u32 t2)
         s32 lit = 1, vis = 1;
         if (s3 == pp_ld_s16(cur)) {
             f0 = pp_ld_f32(s1 + 8);
-            if (f0 < f24) { pp_st_f32(s1 + 8, f0 + f30 * pp_ld_f32(FTIME)); f0 = pp_ld_f32(s1 + 8); }
+            if (f0 < f24) { pp_st_f32(s1 + 8, f0 + f30 * LD(tick_dt)); f0 = pp_ld_f32(s1 + 8); }
             if (f24 < f0) pp_st_f32(s1 + 8, f24);
             if (pp_ld_u32(snap) != 0) pp_st_f32(s1 + 8, f24);
         } else {
             f0 = pp_ld_f32(s1 + 8);
-            if (f26 < f0) { pp_st_f32(s1 + 8, f0 - f30 * pp_ld_f32(FTIME)); f0 = pp_ld_f32(s1 + 8); }
+            if (f26 < f0) { pp_st_f32(s1 + 8, f0 - f30 * LD(tick_dt)); f0 = pp_ld_f32(s1 + 8); }
             if (f0 < f26) pp_st_f32(s1 + 8, f26);
             if (pp_ld_u32(snap) != 0) pp_st_f32(s1 + 8, f26);
         }
         rom_memcpy(fp + 0xC8, pos, 12);
         f18 = pp_ld_f32(LAY(0x04));
         pp_st_f32(s1 + 0x34, f22);
-        pp_st_f32(s1 + 0x30, -40.0f * f18 + pp_ld_f32(LAY(0x0C)));
-        pp_st_f32(s1 + 0x38, pp_ld_f32(LAY(0x18)));
+        pp_st_f32(s1 + 0x30, -40.0f * f18 + LD(g_mainui.layout.y0));
+        pp_st_f32(s1 + 0x38, LD(g_mainui.layout.depth));
         if (s3 == 10) pp_st_f32(s1 + 0x30, pp_ld_f32(s1 + 0x30) - 20.0f * f18);
         else if (s3 == 11) pp_st_f32(s1 + 0x30, pp_ld_f32(s1 + 0x30) + 20.0f * f18);
         if (pp_ld_u32(snap) == 0) {
@@ -473,12 +473,12 @@ void fe_mainui_board(u32 t2)
                 if (f0 < f2) { pp_st_f32(v0, f2); f2 = pp_ld_f32(v0); }
                 else { pp_st_f32(v0, f0); f2 = pp_ld_f32(v0); }
             }
-            if (f2 * pp_ld_f32(FTIME) + f20 < f12) {
+            if (f2 * LD(tick_dt) + f20 < f12) {
                 pp_st_u8(fp + 0xE7, 0);
-                pp_st_f32(s1 + 0x34, f2 * pp_ld_f32(FTIME) + f20);
-            } else if (f12 < f20 - f2 * pp_ld_f32(FTIME)) {
+                pp_st_f32(s1 + 0x34, f2 * LD(tick_dt) + f20);
+            } else if (f12 < f20 - f2 * LD(tick_dt)) {
                 pp_st_u8(fp + 0xE7, 0);
-                pp_st_f32(s1 + 0x34, f20 - f2 * pp_ld_f32(FTIME));
+                pp_st_f32(s1 + 0x34, f20 - f2 * LD(tick_dt));
             }
         }
         mat3_scale(ORIGIN, rot, f18);
@@ -489,7 +489,7 @@ void fe_mainui_board(u32 t2)
         else
             s4 = MBOX_FindTexture_Err(0x80120280u, fp + 0xB2, 0, lang(), 1);
         scene_node_tex_set((s32)pp_ld_s16(s1 + 6), s4, 0xFFFFFFFFu);
-        f14 = pp_ld_f32(LAY(0x10));
+        f14 = LD(g_mainui.layout.z);
         f18 = pp_ld_f32(LAY(0x04));
         f12 = pp_ld_f32(s1 + 0x34);
         f2 = pp_ld_f32(LAY(0x08)) * f18;
@@ -567,7 +567,7 @@ void fe_mainui_setup(u32 p32)
     f32 f24 = pp_ld_f32(0x801241FCu);
     mat3_tilt_x(f24, s1);
     pp_st_f32(s0 + 0x370, 0.0f);
-    if (pp_ld_s16(NPL) >= 2) pp_st_f32(s0 + 0x374, 105.0f);
+    if (LD(g_nplayers) >= 2) pp_st_f32(s0 + 0x374, 105.0f);
     else pp_st_f32(s0 + 0x374, 115.0f);
     f32 f20 = 1.0f;
     f32 a = pp_ld_f32(s0 + 0x370) * f20, b = pp_ld_f32(s0 + 0x374) * f20;
@@ -584,7 +584,7 @@ void fe_mainui_setup(u32 p32)
     mat3_copy(ORIGIN, s1);
     mat3_tilt_x(f24, s1);
     pp_st_f32(s0 + 0x3F0, pp_ld_f32(0x80124200u));
-    if (pp_ld_s16(NPL) >= 2) pp_st_f32(s0 + 0x3F4, pp_ld_f32(0x80124204u));
+    if (LD(g_nplayers) >= 2) pp_st_f32(s0 + 0x3F4, pp_ld_f32(0x80124204u));
     else pp_st_f32(s0 + 0x3F4, pp_ld_f32(0x80124208u));
     a = pp_ld_f32(s0 + 0x3F0) * f20;
     b = pp_ld_f32(s0 + 0x3F4) * f20;
@@ -597,7 +597,7 @@ void fe_mainui_setup(u32 p32)
     mat3_copy(ORIGIN, s1);
     mat3_tilt_x(f24, s1);
     pp_st_f32(s0 + 0x430, pp_ld_f32(0x8012420Cu));
-    if (pp_ld_s16(NPL) >= 2) pp_st_f32(s0 + 0x434, pp_ld_f32(0x80124210u));
+    if (LD(g_nplayers) >= 2) pp_st_f32(s0 + 0x434, pp_ld_f32(0x80124210u));
     else pp_st_f32(s0 + 0x434, pp_ld_f32(0x80124214u));
     s32 q = p;
     a = pp_ld_f32(s0 + 0x430) * f20;
@@ -636,12 +636,12 @@ void fe_mainui_close(void)
         pp_st_u8(SHOWN + (u32)i, 0);
         rom_fe_mainui_clear((s32)(s8)i);
     }
-    u32 h = pp_ld_u32(SND);
+    u32 h = LD(snd_113ED8);
     if (h != 0) {
         RemoveBlit(h);
-        pp_st_u32(SND, 0);
+        ST(snd_113ED8, 0);
     }
-    pp_st_u8(SETUP, 0);
+    ST(setup_113ED4, 0);
 }
 
 #define RET0 PPRet r; memset(&r, 0, sizeof r)

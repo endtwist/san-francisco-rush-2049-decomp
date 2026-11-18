@@ -76,7 +76,7 @@ static void pp_seq_tempo_track_handle(void)
                     {
                         if (pp_ld_u32(LD(st_seq.current_context) + 3956 /*SequenceContext.highF74*/) + pp_ld_u32(LD(st_seq.current_context) + 288 /*SequenceContext.half120*/) < pp_ld_u32(pp_ld_u32(LD(st_seq.current_context) + 3948 /*SequenceContext.currentF6C*/) + 0 /*SequenceTimedValue.time*/))
                             break;
-                        synthSetBpm(pp_st_u32(pp_ld_u32(0x8004BE80u) + 292 /*SequenceContext.rate124*/, pp_ld_u32(pp_ld_u32(pp_ld_u32(0x8004BE80u) + 3948 /*SequenceContext.currentF6C*/) + 4 /*SequenceTimedValue.value*/)), (u8)pp_ld_u32(0x8004BE78u));
+                        synthSetBpm(pp_st_u32(LD(st_seq.current_context) + 292 /*SequenceContext.rate124*/, pp_ld_u32(pp_ld_u32(LD(st_seq.current_context) + 3948 /*SequenceContext.currentF6C*/) + 4 /*SequenceTimedValue.value*/)), (u8)LD(st_seq.current_index));
                         ({ u32 _t1 = LD(st_seq.current_context) + 3948 /*SequenceContext.currentF6C*/; u32 _o = pp_ld_u32(_t1); u32 _n = _o + 8; pp_st_u32(_t1, _n); _o; });
                     }
             }
@@ -98,7 +98,7 @@ void pp_seqHandle(void)
                             {
                                 ST(st_seq.current_context, 0x80043EB8u + (u32)i * 4088u);
                                 ST(st_seq.current_index, (u32)i);
-                                pp_st_u8(0x8004BE7Cu, (u8)synthIsFadeOutActive(pp_ld_u8(0x80043EB8u + (u32)i * 4088u + 4036 /*SequenceContext.channelFC4*/)));
+                                pp_st_u8(0x8004BE7Cu, (u8)synthIsFadeOutActive(LD(arr_80043EB8, i, channelFC4)));
                                 pp_seq_tempo_track_handle();
                                 seq_tick_rate_update();
                                 seq_master_time_advance();

@@ -33,8 +33,8 @@ void pp_prompt_box_text_draw(s32 row, s32 col)
 
     slot_locked(11);
     text_color_set(1);
-    text_strcpy(buf, pp_ld_u32(pp_ld_u32(UI + 4) + 0x1A0));
-    text_strcat(buf, pp_ld_u32(pp_ld_u32(UI + 4) + (wide ? 0x19C : 0x198)));
+    text_strcpy(buf, pp_ld_u32(LD(g_lang_strs) + 0x1A0));
+    text_strcat(buf, pp_ld_u32(LD(g_lang_strs) + (wide ? 0x19C : 0x198)));
     ST(g_justify, 1);
     ST(justify_v, 1);
     v1 = wide ? 40 : 20;
@@ -55,13 +55,13 @@ void pp_prompt_box_text_draw(s32 row, s32 col)
         flag = pp_ld_s8(r + 1);
         text_color_set(flag ? 1 : 0x16);
         flag = pp_ld_s8(r + 1);
-        text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 0 : 1) + n), pp_ld_u32(pp_ld_u32(UI + 4) + 0x3B0));
+        text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 0 : 1) + n), pp_ld_u32(LD(g_lang_strs) + 0x3B0));
         flag = pp_ld_s8(r + 1);
         slot_locked(flag ? 10 : 11);
         flag = pp_ld_s8(r + 1);
         text_color_set(flag ? 0x16 : 1);
         flag = pp_ld_s8(r + 1);
-        text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 1 : 0)), pp_ld_u32(pp_ld_u32(UI + 0x10) + pp_ld_u16(pp_ld_u32(UI + 0xC) + 0x32) * 4u));
+        text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 1 : 0)), pp_ld_u32(LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x32) * 4u));
     }
     ST(justify_v, 3);
     ST(g_justify, 0);

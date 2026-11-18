@@ -72,23 +72,23 @@ void fe_pak_set_page(u32 s0)
 {
     if (s0 == 1) {
         pp_st_u32(SLOTS, 8);
-        u32 v = pak_free_pages((s32)pp_ld_s16(CTRL));
-        pp_st_s16(FREEP, (s16)v);
-        pp_st_s16(NCNT, 0x10);
-        s32 a0 = pp_ld_s16(NCNT);
+        u32 v = pak_free_pages((s32)LD(g_ctrl));
+        ST(freep, (s16)v);
+        ST(ncnt, 0x10);
+        s32 a0 = LD(ncnt);
         s32 v1 = pp_ld_s32(SLOTS);
-        if (v1 < a0) pp_st_s16(LROWS, (s16)v1);
-        else pp_st_s16(LROWS, (s16)a0);
+        if (v1 < a0) ST(lrows, (s16)v1);
+        else ST(lrows, (s16)a0);
     } else if (s0 == 2) {
-        pp_st_s8(CONF, 0);
+        ST(conf_3B9BB8, 0);
     }
-    pp_st_u32(PAGE, s0);
+    ST(page_3B9BB0, s0);
 }
 
 /* ---- 0x80398BF0 --------------------------------------------------------------------------------- */
 u32 fe_pak_note_find(u32 a0)
 {
-    u32 v1 = pp_ld_u32(0x80144D68u + ((u32)(s32)pp_ld_s16(CTRL) << 4));
+    u32 v1 = LD(pak_note_lists, LD(g_ctrl), head);
     if (v1 != 0) {
         u32 v0 = pp_ld_u32(v1);
         for (;;) {
@@ -104,39 +104,39 @@ u32 fe_pak_note_find(u32 a0)
 /* ---- 0x80398C3C --------------------------------------------------------------------------------- */
 void fe_pak_list_input(void)
 {
-    u32 v0 = pp_ld_u32(REPT);
+    u32 v0 = LD(g_any_repeat);
     if (v0 & 0x400) {
         sfx(0x28);
-        pp_st_s16(NCUR, (s16)(pp_ld_s16(NCUR) - 1));
-        if (pp_ld_s16(NCUR) < 0) pp_st_s16(NCUR, (s16)(pp_ld_s16(NCNT) - 1));
-        s32 v1 = pp_ld_s16(NCNT);
-        if (pp_ld_s16(LROWS) < v1) {
-            s32 c = pp_ld_s16(LCUR);
-            if (c != 0) pp_st_s16(LCUR, (s16)(c - 1));
+        ST(ncur, (s16)(LD(ncur) - 1));
+        if (LD(ncur) < 0) ST(ncur, (s16)(LD(ncnt) - 1));
+        s32 v1 = LD(ncnt);
+        if (LD(lrows) < v1) {
+            s32 c = LD(lcur);
+            if (c != 0) ST(lcur, (s16)(c - 1));
             else {
-                pp_st_s16(LTOP, (s16)(pp_ld_s16(LTOP) - 1));
-                if (pp_ld_s16(LTOP) < 0) pp_st_s16(LTOP, (s16)(v1 - 1));
+                ST(ltop, (s16)(LD(ltop) - 1));
+                if (LD(ltop) < 0) ST(ltop, (s16)(v1 - 1));
             }
         }
     } else if (v0 & 0x800) {
         sfx(0x27);
-        pp_st_s16(NCUR, (s16)(pp_ld_s16(NCUR) + 1));
-        s32 t9 = pp_ld_s16(NCUR), v1 = pp_ld_s16(NCNT);
-        if (!(t9 < v1)) pp_st_s16(NCUR, 0);
-        s32 a0 = pp_ld_s16(LROWS);
+        ST(ncur, (s16)(LD(ncur) + 1));
+        s32 t9 = LD(ncur), v1 = LD(ncnt);
+        if (!(t9 < v1)) ST(ncur, 0);
+        s32 a0 = LD(lrows);
         if (a0 < v1) {
-            s32 c = pp_ld_s16(LCUR);
+            s32 c = LD(lcur);
             if (a0 == c + 1) {
-                pp_st_s16(LTOP, (s16)(pp_ld_s16(LTOP) + 1));
-                if (!(pp_ld_s16(LTOP) < v1)) pp_st_s16(LTOP, 0);
-            } else pp_st_s16(LCUR, (s16)(c + 1));
+                ST(ltop, (s16)(LD(ltop) + 1));
+                if (!(LD(ltop) < v1)) ST(ltop, 0);
+            } else ST(lcur, (s16)(c + 1));
         }
     }
-    if (pp_ld_u32(REPT) & 0xC00) pp_st_u32(NOTE, fe_pak_note_find((u32)(s32)pp_ld_s16(NCUR)));
-    v0 = pp_ld_u32(EDGE);
+    if (LD(g_any_repeat) & 0xC00) pp_st_u32(NOTE, fe_pak_note_find((u32)(s32)LD(ncur)));
+    v0 = LD(g_any_edge);
     int pick = 0;
-    if ((v0 & 0x100) && (pp_ld_u32(HELD) & 0x80)) pick = 1;
-    else if ((pp_ld_u32(HELD) & 0x100) && (v0 & 0x80)) pick = 1;
+    if ((v0 & 0x100) && (LD(g_any_cur) & 0x80)) pick = 1;
+    else if ((LD(g_any_cur) & 0x100) && (v0 & 0x80)) pick = 1;
     if (pick) {
         sfx(0x2B);
         if (pp_ld_u32(NOTE) != 0) fe_pak_set_page(2);
@@ -152,40 +152,40 @@ void fe_pak_list_input(void)
 void fe_pak_ctrl_input(void)
 {
     PP_FRAME_ROM(fp, 0x20);
-    u32 a0 = pp_ld_u32(EDGE);
+    u32 a0 = LD(g_any_edge);
     if (a0 & 0x400) {
         sfx(0x28);
-        pp_st_s16(CTRL, (s16)(pp_ld_s16(CTRL) - 1));
-        if (pp_ld_s16(CTRL) < 0) pp_st_s16(CTRL, 3);
+        ST(g_ctrl, (s16)(LD(g_ctrl) - 1));
+        if (LD(g_ctrl) < 0) ST(g_ctrl, 3);
     } else if (a0 & 0x800) {
         sfx(0x27);
-        pp_st_s16(CTRL, (s16)(pp_ld_s16(CTRL) + 1));
-        if (!(pp_ld_s16(CTRL) < 4)) pp_st_s16(CTRL, 0);
+        ST(g_ctrl, (s16)(LD(g_ctrl) + 1));
+        if (!(LD(g_ctrl) < 4)) ST(g_ctrl, 0);
     }
-    a0 = pp_ld_u32(EDGE);
+    a0 = LD(g_any_edge);
     if (a0 & 2) {
         sfx(0x25);
-        u32 c = (u32)(s32)pp_ld_s16(CTRL);
+        u32 c = (u32)(s32)LD(g_ctrl);
         if (LD(pads, c, connected) == 0) {
             pp_st_u32(fp + 0x14, 0x8C);
             pp_st_u32(fp + 0x10, 0x12C);
             prompt_box_open(c, 1, 0xA, 0x32, 0x12C, 0x8C);
-            pp_st_u32(MSGBOX, 1);
+            ST(msgbox, 1);
             return;
         }
         if (pak_enabled_get(c) == 0) {
             pp_st_u32(fp + 0x14, 0x8C);
             pp_st_u32(fp + 0x10, 0x12C);
-            prompt_box_open((s32)pp_ld_s16(CTRL), 2, 0xA, 0x32, 0x12C, 0x8C);
-            pp_st_u32(MSGBOX, 2);
+            prompt_box_open((s32)LD(g_ctrl), 2, 0xA, 0x32, 0x12C, 0x8C);
+            ST(msgbox, 2);
             return;
         }
-        if (pak_state_byte5_get((s32)pp_ld_s16(CTRL)) != 0) { fe_pak_set_page(4); return; }
-        if (pak_state_byte6_get((s32)pp_ld_s16(CTRL)) != 0) { fe_pak_set_page(3); return; }
-        pp_st_s16(NCUR, 0);
-        s32 n = pp_ld_s16(NCUR);
-        pp_st_s16(LCUR, (s16)n);
-        pp_st_s16(LTOP, pp_ld_s16(LCUR));
+        if (pak_state_byte5_get((s32)LD(g_ctrl)) != 0) { fe_pak_set_page(4); return; }
+        if (pak_state_byte6_get((s32)LD(g_ctrl)) != 0) { fe_pak_set_page(3); return; }
+        ST(ncur, 0);
+        s32 n = LD(ncur);
+        ST(lcur, (s16)n);
+        ST(ltop, LD(lcur));
         pp_st_u32(NOTE, fe_pak_note_find((u32)n));
         fe_pak_set_page(1);
         return;
@@ -220,10 +220,10 @@ void fe_pak_screen(void)
         player_state_set(0xFFFFFFFFu, 1);
         pp_st_s8(SETUP, 1);
     }
-    if (pp_ld_u32(MSGBOX) != 0) {
+    if (LD(msgbox) != 0) {
         pp_st_u32(fp + 0x10, 0x8039A24Cu);
-        prompt_box_update((s32)pp_ld_s16(CTRL), fp + 0x6A, fp + 0x69, fp + 0x6B, 0x8039A24Cu);
-        if (pp_ld_s8(fp + 0x6B) != 0) pp_st_u32(MSGBOX, 0);
+        prompt_box_update((s32)LD(g_ctrl), fp + 0x6A, fp + 0x69, fp + 0x6B, 0x8039A24Cu);
+        if (pp_ld_s8(fp + 0x6B) != 0) ST(msgbox, 0);
         pp_st_s8(DRAWON, 0);
         return;
     }
@@ -235,26 +235,26 @@ void fe_pak_screen(void)
         if (v != 0) { fe_pak_set_page(0); break; }
         if (s0 == 4) break;
     }
-    u32 pg = pp_ld_u32(PAGE);
+    u32 pg = LD(page_3B9BB0);
     if (pg >= 5) return;
     switch (pg) {
     case 0: fe_pak_ctrl_input(); return;
     case 1: fe_pak_list_input(); return;
     case 2: {
-        u32 e = pp_ld_u32(EDGE);
+        u32 e = LD(g_any_edge);
         if (e & 0x3000) {
             menu_input_sound_leftright(e);
-            s8 c = pp_ld_s8(CONF);
-            pp_st_s8(CONF, (s8)((u32)(s32)c < 1u));
-            e = pp_ld_u32(EDGE);
+            s8 c = LD(conf_3B9BB8);
+            ST(conf_3B9BB8, (s8)((u32)(s32)c < 1u));
+            e = LD(g_any_edge);
         }
         if (e & 2) {
             sfx(0x25);
-            if (pp_ld_s8(CONF) != 0) {
+            if (LD(conf_3B9BB8) != 0) {
                 pak_note_delete(pp_ld_u32(NOTE));
-                u32 v = pak_free_pages((s32)pp_ld_s16(CTRL));
-                pp_st_s16(FREEP, (s16)v);
-                pp_st_u32(NOTE, fe_pak_note_find((u32)(s32)pp_ld_s16(NCUR)));
+                u32 v = pak_free_pages((s32)LD(g_ctrl));
+                ST(freep, (s16)v);
+                pp_st_u32(NOTE, fe_pak_note_find((u32)(s32)LD(ncur)));
             }
             fe_pak_set_page(1);
             return;
@@ -266,7 +266,7 @@ void fe_pak_screen(void)
         return;
     }
     default: {   /* 3, 4 */
-        u32 e = pp_ld_u32(EDGE);
+        u32 e = LD(g_any_edge);
         if (e & 7) {
             menu_input_sound_play(e);
             fe_pak_set_page(0);
@@ -308,19 +308,19 @@ void fe_pak_draw_notes(void)
         cprint(s3, 0xA0, 0x2D);
         s7 = 0x37;
     }
-    text_draw(0x23, 0x41, pp_ld_u32(pp_ld_u32(STRS) + 0x150));
-    u32 x = spdh_y(pp_ld_u32(pp_ld_u32(STRS) + 0x15C), 0xFF);
-    text_draw(x, 0x41, pp_ld_u32(pp_ld_u32(STRS) + 0x15C));
+    text_draw(0x23, 0x41, pp_ld_u32(LD(g_lang_strs) + 0x150));
+    u32 x = spdh_y(pp_ld_u32(LD(g_lang_strs) + 0x15C), 0xFF);
+    text_draw(x, 0x41, pp_ld_u32(LD(g_lang_strs) + 0x15C));
     u32 s6 = 0x50;
     font_size_set(0xE);
     s32 s5 = 0;
-    if (pp_ld_s16(LROWS) > 0) {
+    if (LD(lrows) > 0) {
         s4 = fp + 0x34;
         do {
-            s32 s0 = pp_ld_s16(LTOP) + s5, v0 = pp_ld_s16(NCNT);
+            s32 s0 = LD(ltop) + s5, v0 = LD(ncnt);
             if (!(s0 < v0)) s0 -= v0;
             u32 s1 = fe_pak_note_find((u32)s0);
-            text_color_set(s0 == pp_ld_s16(NCUR) ? 0x16u : 1u);
+            text_color_set(s0 == LD(ncur) ? 0x16u : 1u);
             CV(0x800B4360u, "iii", "text_sprintf", 3, A(s3), A(0x803B88E0u), A((u32)(s0 + 1)));
             u32 xx = spdh_y(s3, 0x17);
             u32 s2 = (u32)(s32)(s16)s6;
@@ -333,38 +333,38 @@ void fe_pak_draw_notes(void)
                     text_strcat(s3, s4);
                 }
             } else {
-                text_strcpy(s3, pp_ld_u32(pp_ld_u32(STRS) + 0x254));
+                text_strcpy(s3, pp_ld_u32(LD(g_lang_strs) + 0x254));
             }
             text_draw(0x23, s2, s3);
             u32 a2 = s1 ? pp_ld_u32(pp_ld_u32(s1) + 0x44) : 0;
             CV(0x800B4360u, "iii", "text_sprintf", 3, A(s4), A(0x803B88E8u), A(a2));
             xx = spdh_y(s4, 0xFF);
             text_draw(xx, s2, s4);
-            if (s0 == pp_ld_s16(NCUR) && s1 != 0) {
+            if (s0 == LD(ncur) && s1 != 0) {
                 text_color_set(1);
                 cprint(s3, 0xA0, s7);
                 s7 += 0xA;
             }
             s5++;
             s6 += 0xC;
-        } while (s5 < pp_ld_s16(LROWS));
+        } while (s5 < LD(lrows));
     }
     font_size_set(0xB);
     text_color_set(1);
     if (pp_ld_u32(NOTE) != 0) {
-        u32 a0 = pp_ld_u32(pp_ld_u32(STRS) + 0x14C);
+        u32 a0 = pp_ld_u32(LD(g_lang_strs) + 0x14C);
         if (a0 != 0) {
             u32 xx = spdh_y(a0, 0xA0);
-            text_draw(xx, (s32)(s16)s7, pp_ld_u32(pp_ld_u32(STRS) + 0x14C));
+            text_draw(xx, (s32)(s16)s7, pp_ld_u32(LD(g_lang_strs) + 0x14C));
         }
     }
-    CV(0x800B4360u, "iii", "text_sprintf", 3, A(s3), A(0x803B88ECu), A((u32)(s32)pp_ld_s16(FREEP)));
-    u32 a2 = pp_ld_s16(FREEP) == 1 ? pp_ld_u32(pp_ld_u32(STRS) + 0x154) : pp_ld_u32(pp_ld_u32(STRS) + 0x158);
+    CV(0x800B4360u, "iii", "text_sprintf", 3, A(s3), A(0x803B88ECu), A((u32)(s32)LD(freep)));
+    u32 a2 = LD(freep) == 1 ? pp_ld_u32(LD(g_lang_strs) + 0x154) : pp_ld_u32(LD(g_lang_strs) + 0x158);
     text_strcat(s3, a2);
-    a2 = pp_ld_s16(FREEP) == 1 ? pp_ld_u32(pp_ld_u32(STRS) + 0x16C) : pp_ld_u32(pp_ld_u32(STRS) + 0x170);
+    a2 = LD(freep) == 1 ? pp_ld_u32(LD(g_lang_strs) + 0x16C) : pp_ld_u32(LD(g_lang_strs) + 0x170);
     text_strcat(s3, a2);
     cprint(s3, 0xA0, 0xB6);
-    u32 v0 = pp_ld_u32(STRS);
+    u32 v0 = LD(g_lang_strs);
     u32 t9 = pp_ld_u8(0x803BA7EBu);
     u32 b6 = pp_ld_u32(v0 + 0x160), b7 = pp_ld_u32(v0 + 0x168);
     pp_st_u32(fp + 0x10, t9);
@@ -397,12 +397,12 @@ void fe_pak_draw_ctrls(void)
     u32 s6 = 0x80156CF0u, s3 = 0x40, s7 = fp + 0x50, s1 = fp + 0x78, s0 = 0, s5;
     const u32 G = 0x8017A4E0u;
     do {
-        font_size_set((s32)s0 == pp_ld_s16(CTRL) ? 0xAu : 0xBu);
-        text_color_set((s32)s0 == pp_ld_s16(CTRL) ? 0x16u : 1u);
+        font_size_set((s32)s0 == LD(g_ctrl) ? 0xAu : 0xBu);
+        text_color_set((s32)s0 == LD(g_ctrl) ? 0x16u : 1u);
         s5 = s0 + 1;
-        CV(0x800B4360u, "iiii", "text_sprintf", 4, A(s7), A(0x803B88D4u), A(pp_ld_u32(pp_ld_u32(G + 4) + 0x1EC)), A(s5));
+        CV(0x800B4360u, "iiii", "text_sprintf", 4, A(s7), A(0x803B88D4u), A(pp_ld_u32(LD(g_lang_strs) + 0x1EC)), A(s5));
         u32 x = spdh_y(s7, 0xA0);
-        u32 a3 = (s32)s0 == pp_ld_s16(CTRL) ? 1u : 0u;
+        u32 a3 = (s32)s0 == LD(g_ctrl) ? 1u : 0u;
         text_draw(x, (s32)(s16)(s3 - a3), s7);
         u32 fmt, off;
         if (pp_ld_s8(s6) == 0) { fmt = 0x803B889Cu; off = 0x294; }
@@ -417,9 +417,9 @@ void fe_pak_draw_ctrls(void)
                      !(pak_free_pages(s0) < pp_ld_u8(0x803BA7EBu))) { fmt = 0x803B88C4u; off = 0x278; }
             else { fmt = 0x803B88CCu; off = 0x284; }
         }
-        CV(0x800B4360u, "iii", "text_sprintf", 3, A(s1), A(fmt), A(pp_ld_u32(pp_ld_u32(G + 4) + off)));
+        CV(0x800B4360u, "iii", "text_sprintf", 3, A(s1), A(fmt), A(pp_ld_u32(LD(g_lang_strs) + off)));
         x = spdh_y(s1, 0xA0);
-        a3 = (s32)s0 == pp_ld_s16(CTRL) ? 1u : 0u;
+        a3 = (s32)s0 == LD(g_ctrl) ? 1u : 0u;
         text_draw(x, (s32)(s16)(s3 - a3 + 0xC), s1);
         s0 = s5;
         s6 += 0x10;
@@ -432,9 +432,9 @@ static void msg_panel(u32 buf, u32 o1, u32 j)
 {
     font_size_set(0xB);
     text_color_set(1);
-    text_strcpy(buf, pp_ld_u32(pp_ld_u32(STRS) + o1));
+    text_strcpy(buf, pp_ld_u32(LD(g_lang_strs) + o1));
     text_strcat(buf, j);
-    text_strcat(buf, pp_ld_u32(pp_ld_u32(STRS) + 0x198));
+    text_strcat(buf, pp_ld_u32(LD(g_lang_strs) + 0x198));
     text_mode_set(1, 1);
     u32 sp = pp_sp;
     pp_st_u32(sp + 0x18, buf);
@@ -452,10 +452,10 @@ s32 fe_pak_draw(u32 a0)
     text_depth_set(0.0f);
     font_size_set(0xD);
     text_color_set(0xC);
-    u32 x = spdh_y(pp_ld_u32(pp_ld_u32(STRS) + 0x274), 0xA0);
-    text_draw(x, 0xA, pp_ld_u32(pp_ld_u32(STRS) + 0x274));
+    u32 x = spdh_y(pp_ld_u32(LD(g_lang_strs) + 0x274), 0xA0);
+    text_draw(x, 0xA, pp_ld_u32(LD(g_lang_strs) + 0x274));
     if (pp_ld_s8(DRAWON) != 0) {
-        u32 pg = pp_ld_u32(PAGE);
+        u32 pg = LD(page_3B9BB0);
         if (pg < 5) switch (pg) {
         case 0: CV(0x803A7620u, "", "fe_pak_draw_ctrls", 0); break;   /* separate ROM functions: through pp_call */
         case 1: CV(0x803A7180u, "", "fe_pak_draw_notes", 0); break;
@@ -1012,7 +1012,7 @@ void apply_display_mode_port(void)
 {
     PP_FRAME_ROM(fp, 0x18);
     (void)fp;
-    osViSetMode(pp_ld_u32(0x8002EBFCu));
+    osViSetMode(LD(gViewportStruct));
 }
 
 /* ---- 0x803A6F2C (frame 0x140): page 2 of fe_pak_draw, the delete-confirm panel.
@@ -1034,8 +1034,8 @@ void fe_pak_draw_delete(void)
         text_strcat(s1, s2);
     }
     const u32 G = 0x8017A4E0u;
-    text_strcpy(s4, pp_ld_u32(pp_ld_u32(G + 4) + 0x234));
-    text_strcat(s1, pp_ld_u32(pp_ld_u32(G + 4) + 0x238));
+    text_strcpy(s4, pp_ld_u32(LD(g_lang_strs) + 0x234));
+    text_strcat(s1, pp_ld_u32(LD(g_lang_strs) + 0x238));
     font_size_set(0xB);
     text_color_set(1);
     s32 h = text_line_height();
@@ -1044,16 +1044,16 @@ void fe_pak_draw_delete(void)
     font_size_set(0xE);
     text_draw(0xA0, (s32)(s16)(0x82 - 2 * h), s1);
     text_mode_set(0, 3);
-    font_size_set(pp_ld_s8(CONF) != 0 ? 0xBu : 0xAu);
-    text_color_set(pp_ld_s8(CONF) != 0 ? 1u : 0x16u);
+    font_size_set(LD(conf_3B9BB8) != 0 ? 0xBu : 0xAu);
+    text_color_set(LD(conf_3B9BB8) != 0 ? 1u : 0x16u);
     u32 yes = pp_ld_u32(LD(menu_assets.strings) + 4u * pp_ld_u16(LD(menu_assets.header) + 0x30) + 4);
     s32 x = text_right_align_x(yes, 0x91);
-    s32 d = pp_ld_s8(CONF) != 0 ? 0 : 1;
-    text_draw((s32)(s16)x, (s32)(s16)(0x82 - d), pp_ld_u32(pp_ld_u32(G + 0x10) + 4u * pp_ld_u16(pp_ld_u32(G + 0xC) + 0x30) + 4));
-    font_size_set(pp_ld_s8(CONF) != 0 ? 0xAu : 0xBu);
-    text_color_set(pp_ld_s8(CONF) != 0 ? 0x16u : 1u);
-    d = pp_ld_s8(CONF) != 0 ? 1 : 0;
-    text_draw(0xAF, (s32)(s16)(0x82 - d), pp_ld_u32(pp_ld_u32(G + 0x10) + 4u * pp_ld_u16(pp_ld_u32(G + 0xC) + 0x30)));
+    s32 d = LD(conf_3B9BB8) != 0 ? 0 : 1;
+    text_draw((s32)(s16)x, (s32)(s16)(0x82 - d), pp_ld_u32(LD(menu_assets.strings) + 4u * pp_ld_u16(LD(menu_assets.header) + 0x30) + 4));
+    font_size_set(LD(conf_3B9BB8) != 0 ? 0xAu : 0xBu);
+    text_color_set(LD(conf_3B9BB8) != 0 ? 0x16u : 1u);
+    d = LD(conf_3B9BB8) != 0 ? 1 : 0;
+    text_draw(0xAF, (s32)(s16)(0x82 - d), pp_ld_u32(LD(menu_assets.strings) + 4u * pp_ld_u16(LD(menu_assets.header) + 0x30)));
 }
 
 /* ---- 0x8039A24C (frame 0x18): the message-box callback fe_pak_screen hands to

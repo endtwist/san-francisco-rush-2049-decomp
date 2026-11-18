@@ -104,12 +104,12 @@ s32 fe_startup_text(u32 obj)
     if (LD(p1_cur, 0, buttons) == 0x3C000u) {
         text_color_set(0xE);
         pp_st_u32(fp + 0x10, LD(build_time));
-        CV(0x800BE9E8u, "iiiii", "music_tempo_adjust", 5, A(0xD2), A(0x1E), A(0x803B87E8u), A(pp_ld_u32(0x8002E440u)),
-           A(pp_ld_u32(0x8002E444u)));
+        CV(0x800BE9E8u, "iiiii", "music_tempo_adjust", 5, A(0xD2), A(0x1E), A(0x803B87E8u), A(LD(build_date)),
+           A(LD(build_time)));
     }
     if (pp_ld_s8(0x80156994u) != 0) {
         text_color_set(0xE);
-        text_draw(0xA0, 0xA, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x398));
+        text_draw(0xA0, 0xA, pp_ld_u32(LD(g_lang_strs) + 0x398));
     }
     text_mode_set(0, 3);
     text_spacing_set(1);
@@ -230,7 +230,7 @@ s32 fe_pak_check_text(u32 obj)
     tg = pp_ld_s8(0x803B839Cu);
     {
         s32 y = pp_ld_s32(fp + 0x3C) - (tg ? 0 : 1);
-        text_draw(0xA0, (s32)(s16)y, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x3B0));
+        text_draw(0xA0, (s32)(s16)y, pp_ld_u32(LD(g_lang_strs) + 0x3B0));
     }
     if (pp_ld_u8(0x803B83A0u) > 0) {
         tg = pp_ld_s8(0x803B839Cu);
@@ -239,7 +239,7 @@ s32 fe_pak_check_text(u32 obj)
         text_color_set(tg ? 0x16 : 1);
         tg = pp_ld_s8(0x803B839Cu);
         s32 y = pp_ld_s32(fp + 0x3C) - (tg ? 1 : 0) + pp_ld_s32(fp + 0x38);
-        text_draw(0xA0, (s32)(s16)y, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x270));
+        text_draw(0xA0, (s32)(s16)y, pp_ld_u32(LD(g_lang_strs) + 0x270));
     }
     text_mode_set(0, 3);
     text_depth_set(-1.0f);
@@ -333,7 +333,7 @@ s32 fe_after_title_text(u32 obj)
         text_draw_wrapped(0xA0, 0xB9, 0x140, 0x6E, 0xFFFFFFFFu, 0, str);
         text_color_set(0);
         font_size_set(0xC);
-        text_draw(0xA0, 0xCD, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x3AC));
+        text_draw(0xA0, 0xCD, pp_ld_u32(LD(g_lang_strs) + 0x3AC));
     }
     text_mode_set(0, 3);
     text_depth_set(-1.0f);
@@ -381,7 +381,7 @@ s32 fe_menu_sequence(void)
 static void menu_sounds_off(void)
 {
     if (LD(menu_obj) != 0) {
-        RemoveBlit(pp_ld_u32(0x803B65E0u));
+        RemoveBlit(LD(menu_obj));
         ST(menu_obj, 0);
     }
     view_frame_quads_free();
@@ -443,7 +443,7 @@ void fe_main_menu(void)
     }
     if (pp_ld_s8(0x803B65DCu) == 0) CV(0x8038FFD8u, "", "fe_menu_enter", 0);
     const u32 sel = 0x803B6A68u, npl = 0x803B6A6Cu, cnt = 0x8014A108u;
-    if (CI(0x8038F744u, "i", "fe_menu_row_enabled", 1, A(pp_ld_u32(sel))) == 0) menu_next_enabled(1);
+    if (CI(0x8038F744u, "i", "fe_menu_row_enabled", 1, A(LD(menu_sel))) == 0) menu_next_enabled(1);
     pp_st_u32(npl, 0);
     for (u32 v = 0x80156CF0u; v != 0x80156D30u; v += 0x10) {
         if (pp_ld_s8(v) != 1) break;

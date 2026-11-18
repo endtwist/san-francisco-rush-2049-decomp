@@ -29,12 +29,12 @@ void pp_voice_manager_shutdown(void)
             {
                 if (LD(snd_buffers.listener))
                     {
-                        heap_free_locked(pp_ld_u32(0x8011025Cu));
+                        heap_free_locked(LD(snd_buffers.listener));
                         ST(snd_buffers.listener, 0);
                     }
                 if (LD(snd_buffers.voice_manager))
                     {
-                        heap_free_locked(pp_ld_u32(0x80110260u));
+                        heap_free_locked(LD(snd_buffers.voice_manager));
                         ST(snd_buffers.voice_manager, 0);
                     }
                 snd_cmd_post_music_stop();
@@ -57,9 +57,9 @@ void pp_voice_manager_shutdown(void)
                 while (m < end);
                 ST(snd_manager.running, 0);
                 audio_shutdown();
-                heap_free_locked(pp_ld_u32(0x80110244u));
-                heap_free_locked(pp_ld_u32(0x80110248u));
-                heap_free_locked(pp_ld_u32(0x80110270u));
+                heap_free_locked(LD(snd_sources.table));
+                heap_free_locked(LD(snd_priority_tree.nodes));
+                heap_free_locked(LD(g_events.pool));
             }
     }
 }

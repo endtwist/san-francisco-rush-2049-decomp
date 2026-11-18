@@ -16,7 +16,7 @@ void pp_hw_voice_quick_release(s32 index, u8 release)
         pp_st_u16(LD(g_hw.voice_slots) + (u32)index * 104u + 40 /*AudioSlot.release_count*/, 20);
         if (release)
             {
-                hw_env_release(pp_ld_u32(0x80038294u) + (u32)index * 104u);
+                hw_env_release(LD(g_hw.voice_slots) + (u32)index * 104u);
             }
     }
 }

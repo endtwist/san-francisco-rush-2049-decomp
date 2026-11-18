@@ -39,7 +39,7 @@ static s32 deadline_passed(void) { return viDeadlinePassed(); }
  * to 0x800A377C, which homes and branches on a1 (0x800A37B4, 0x800A3A44):
  * signature "ii" */
 static void ping(void) { pak_note_scan(0, 1); }
-static void over(void) { pp_st_s8(G_OVER, 1); pp_st_s8(G_OVER2, 1); }
+static void over(void) { ST(race_over, 1); ST(over2, 1); }
 static void sfx(s32 id, s32 b) { rom_sfx_play(id, 0, b, 0); }
 static void end_race(void)
 {
@@ -57,11 +57,11 @@ static void pre_go(void)
     camera_race_setup();
     rom_race_frame_players();
     tex_anim_update();
-    race_car_object_hit_test((s32)pp_ld_s16(G_CARS + 0x7C6));
-    if (pp_ld_s8(G_FIRST) != 0) {
+    race_car_object_hit_test((s32)LD(cars, 0, slot));
+    if (LD(g_first) != 0) {
         deadline(3.5f);
-        race_clock_preset(pp_f2i_s32(3.5f * pp_ld_f32(0x8002AFB4u)));
-        pp_st_s8(G_FIRST, 0);
+        race_clock_preset(pp_f2i_s32(3.5f * LD(ticks_per_sec)));
+        ST(g_first, 0);
     }
     rom_race_countdown();
     countdown_player_noop();
@@ -70,7 +70,7 @@ static void pre_go(void)
 
 static void go(void)
 {
-    s32 m = pp_ld_s32(G_MODE);
+    s32 m = LD(g_game_mode);
     if (m == 1) deadline(1800.0f);
     else if (m == 4) deadline(LD(stunt_rules.win_type) == 0 ? (f32)(LD(stunt_rules.time_limit_minutes) * 60) : 600.0f);
     else if (m == 5) deadline(300.0f);
@@ -80,23 +80,23 @@ static void go(void)
     music_start_selected(0);
     rom_race_go_reset();
     pp_st_u32(G_REQ, 0x400000u);                                 /* GO */
-    pp_st_f32(G_LASTPING, pp_ld_f32(G_CLOCK));
+    ST(lastping, pp_ld_f32(G_CLOCK));
 }
 
 /* race over (0x8013FECB set): wait for the finishers, then end */
 static void over_wait(void)
 {
     s32 ok = 1;
-    for (s32 i = 0; i < pp_ld_s16(G_NHUMANS); i++)
-        if (pp_ld_s8(G_ELIM) == 0 && rom_race_car_tracked((s32)(s16)i) == 0) ok = 0;
+    for (s32 i = 0; i < LD(g_num_humans); i++)
+        if (LD(elimination_rule) == 0 && rom_race_car_tracked((s32)(s16)i) == 0) ok = 0;
     if (race_all_finished_check() != 0 && ok) {
-        if (pp_ld_s32(G_MODE) == 4) results_sort();
+        if (LD(g_game_mode) == 4) results_sort();
         pp_st_u32(G_REQ, 0x1000000u);
         end_race();
     }
     if (deadline_passed() == 0) {
-        s32 m = pp_ld_s32(G_MODE);
-        if (m != 4 && m != 5 && m != 6) { pp_st_s8(G_OVER, 0); pp_st_s8(G_OVER2, 0); }
+        s32 m = LD(g_game_mode);
+        if (m != 4 && m != 5 && m != 6) { ST(race_over, 0); ST(over2, 0); }
     }
 }
 
@@ -107,13 +107,13 @@ static void stunt_end(void)
         if (deadline_passed()) over();
         break;
     case 1: {
-        s32 n = pp_ld_s16(G_NHUMANS), lim = LD(stunt_rules.score_limit);
+        s32 n = LD(g_num_humans), lim = LD(stunt_rules.score_limit);
         for (s32 i = 0; i < n; i++)
             if (LD(stunt_scores, i, key) >= lim) over();
         break;
     }
     case 2: {
-        s32 n = pp_ld_s16(G_NHUMANS), lim = pp_ld_s32(0x80140AD8u), cnt = 0;
+        s32 n = LD(g_num_humans), lim = pp_ld_s32(0x80140AD8u), cnt = 0;
         for (s32 i = 0; i < n; i++) {
             u32 rec = G_PREC + (u32)i * 0x3B8u;
             if (pp_ld_u16(pp_ld_u32(rec + 0x380) + 0x40) >= lim) { pp_st_s8(rec + 0x359, 1); cnt++; }
@@ -135,9 +135,9 @@ static void battle_end(void)
         return;
     }
     rom_memset(0x8015256Cu, 0, 4);
-    for (s32 i = 0; i < pp_ld_s16(G_NHUMANS); i++) {
+    for (s32 i = 0; i < LD(g_num_humans); i++) {
         u32 t = 0x8015256Cu + (u32)(s32)pp_ld_s8(0x8012E67Cu + (u32)i);
-        pp_st_s8(t, (s8)(pp_ld_s8(t) + pp_ld_s8(G_PREC + (u32)i * 0x3B8u + 0x3A3)));
+        pp_st_s8(t, (s8)(pp_ld_s8(t) + LD(game_car, i, pl_3a3)));
     }
     for (u32 t = 0x8015256Cu; t != 0x80152570u; t++) {
         if (LD(battle_state.match_point_sfx_played) == 0 && LD(g_battle_rules.kill_limit) == pp_ld_s8(t) + 1) {
@@ -153,16 +153,16 @@ static void battle_end(void)
 
 static void lap_end(void)          /* modes 0, 1, 3: the local players' laps */
 {
-    s32 n = pp_ld_s16(G_NHUMANS);
+    s32 n = LD(g_num_humans);
     for (s32 i = 0; i < n; i++)
-        if (pp_ld_s8(G_PREC + pp_ld_u8(G_INPUT + (u32)i * 0x4Cu) * 0x3B8u + 0xEF) == 0) return;
+        if (LD(game_car, pp_ld_u8(G_INPUT + (u32)i * 0x4Cu), place_locked) == 0) return;
     ST(g_race_state.local_finished_all_laps, 0);
-    s32 team = pp_ld_s16(G_TEAM);
+    s32 team = LD(total_laps);
     for (s32 i = 0; i < n; i++)
-        if (team == pp_ld_s8(G_CARS + (u32)i * 0x808u + 0x7E8)) ST(g_race_state.local_finished_all_laps, 1);
+        if (team == LD(cars, i, laps)) ST(g_race_state.local_finished_all_laps, 1);
     /* the ROM tests the 0x8013FECB value it loaded before the mode switch (0 on this path) */
-    if (pp_ld_s8(G_ELIM) != 0) ST(elimination_timer, 0.0f);
-    pp_st_s8(G_OVER, 1);
+    if (LD(elimination_rule) != 0) ST(elimination_timer, 0.0f);
+    ST(race_over, 1);
     results_sort();
     music_fade();
 }
@@ -170,31 +170,31 @@ static void lap_end(void)          /* modes 0, 1, 3: the local players' laps */
 static void other_end(void)        /* any other mode: the deadline ends the race */
 {
     if (!deadline_passed()) return;
-    if (pp_ld_s8(G_OVER) == 0) {
-        pp_st_s8(G_OVER, 1);
+    if (LD(race_over) == 0) {
+        ST(race_over, 1);
         results_sort();
         music_fade();
     }
-    s32 n = pp_ld_s16(G_NHUMANS), team = pp_ld_s16(G_TEAM);
+    s32 n = LD(g_num_humans), team = LD(total_laps);
     for (s32 i = 0; i < n; i++) {
         u32 slot = pp_ld_u8(G_INPUT + (u32)i * 0x4Cu);
-        if (team == pp_ld_s8(G_CARS + slot * 0x808u + 0x7E8)) continue;
+        if (team == LD(cars, slot, laps)) continue;
         int quiet = 0;
-        if (pp_ld_s32(G_MODE) == 2) {
+        if (LD(g_game_mode) == 2) {
             u32 r = LD(slot_table, slot, slot);
             if (r && pp_ld_s8(pp_ld_u32(pp_ld_u32(pp_ld_u32(r) + 0x28)) + 5) >= 0) quiet = 1;   /* replay playing */
         }
         if (!quiet) sfx(0x16, 1);
-        pp_st_s8(G_OVER2, 1);
+        ST(over2, 1);
         break;
     }
 }
 
 static void racing(void)
 {
-    if (pp_ld_f32(G_LASTPING) + 3.0f < pp_ld_f32(G_CLOCK)) {
+    if (LD(lastping) + 3.0f < pp_ld_f32(G_CLOCK)) {
         ping();
-        pp_st_f32(G_LASTPING, pp_ld_f32(G_CLOCK));
+        ST(lastping, pp_ld_f32(G_CLOCK));
     }
     rom_race_frame_update();
     countdown_player_noop();
@@ -204,8 +204,8 @@ static void racing(void)
         end_race();
         return;
     }
-    if (pp_ld_s8(G_OVER) != 0) { over_wait(); return; }
-    s32 m = pp_ld_s32(G_MODE);
+    if (LD(race_over) != 0) { over_wait(); return; }
+    s32 m = LD(g_game_mode);
     if (m == 4) stunt_end();
     else if (m == 6) battle_end();
     else if (m == 0 || m == 1 || m == 3) lap_end();
@@ -216,7 +216,7 @@ static void results(void)
 {
     for (s32 i = 0; i < LD(g_num_cars); i++) {
         u32 rec = G_PREC + (u32)i * 0x3B8u;
-        car_sound_reset((s32)pp_ld_s16(G_CARS + (u32)i * 0x808u + 0x7C6));
+        car_sound_reset((s32)LD(cars, i, slot));
         pp_st_s32(rec + 0xE8, pp_ld_s32(rec + 0xE8) & ~8);
         car_effects_update((s32)pp_ld_s8(rec + 0x35B));
     }
@@ -229,7 +229,7 @@ static void results(void)
 /* 0x800FBF88 */
 void race_state_update(void)
 {
-    u32 v = pp_ld_u32(G_STATE);
+    u32 v = LD(g_gstate);
     if (v & 0x40000u) {
         pp_st_s32(0x801174BCu, 1);
         init_state_begin();
@@ -241,7 +241,7 @@ void race_state_update(void)
     if (v & 0x80000u) {
 setup:
         if (race_prepare_step(1, 0) != 0) {
-            pp_st_s8(G_FIRST, 1);
+            ST(g_first, 1);
             pp_st_u32(G_REQ, 0x200000u);
             controller_and_player_input_clear();   /* a0 = 0 in the ROM; never read */
             pre_go();
@@ -255,7 +255,7 @@ setup:
     else if (v & 0x2000000u) results_screen_step();
     else if (v & 0x800000u) finish_state_alt();
 
-    if (pp_ld_u32(G_STATE) & 0x600000u) {
+    if (LD(g_gstate) & 0x600000u) {
         u32 vp = 0x80150B94u;
         for (s32 i = 0; i < LD(g_nplayers); i++, vp += 0x98u)
             view_fog_update(i, vp);

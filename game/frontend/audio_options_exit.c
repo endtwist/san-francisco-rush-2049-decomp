@@ -53,7 +53,7 @@ void pp_audio_options_exit(void)
                 ST(audio_options.open, (s8)(LD(audio_options.open) + new_var));
                 if (LD(audio_options.blit) != new_var)
                     {
-                        RemoveBlit(pp_ld_s32(0x80110630u));
+                        RemoveBlit(LD(audio_options.blit));
                         ST(audio_options.blit, 0);
                     }
                 view_frame_quads_free();

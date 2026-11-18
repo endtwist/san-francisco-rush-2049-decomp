@@ -8,6 +8,7 @@
  * ROM: 0x800B362C (216 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 void pp_InitBlit(u32 blit);
@@ -34,7 +35,7 @@ void pp_InitBlit(u32 blit)
                 }
             else
                 {
-                    pp_st_u32(blit + 8 /*Blit.info*/, MBOX_FindTexture_Err(pp_ld_u32(blit + 0 /*Blit.name*/), blit + 12 /*Blit.texIndex*/, 0, (s8)(pp_ld_u8(0x80140BDCu) - 1), 1));
+                    pp_st_u32(blit + 8 /*Blit.info*/, MBOX_FindTexture_Err(pp_ld_u32(blit + 0 /*Blit.name*/), blit + 12 /*Blit.texIndex*/, 0, (s8)(LD(g_lang) - 1), 1));
                     pp_st_u16(blit + 20 /*Blit.width*/, pp_ld_u16(pp_ld_u32(blit + 8 /*Blit.info*/) + 16 /*TexDef.width*/));
                     pp_st_u16(blit + 22 /*Blit.height*/, pp_ld_u16(pp_ld_u32(blit + 8 /*Blit.info*/) + 18 /*TexDef.height*/));
                     pp_st_u32(blit + 4 /*Blit.image*/, 0);

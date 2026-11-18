@@ -34,8 +34,8 @@ static void w2_project(s32 player, u32 pos, u32 cam, u32 out)
 
 static u32 w2_string(u32 idx_off, u32 extra)
 {
-    u32 tab = pp_ld_u32(W2_G + 0x10);
-    return pp_ld_u32(tab + pp_ld_u16(pp_ld_u32(W2_G + 0xC) + idx_off) * 4u + extra);
+    u32 tab = LD(menu_assets.strings);
+    return pp_ld_u32(tab + pp_ld_u16(LD(menu_assets.header) + idx_off) * 4u + extra);
 }
 
 void pp_game_results_exit(s32 arg);
@@ -47,7 +47,7 @@ void pp_game_results_exit(s32 arg)
     const u32 buf = _fp + 0, out = _fp + 0xE0;
     s32 player = (s8)arg;
     f32 scale = pp_ld_f32(0x80112A9Cu);
-    if (pp_ld_s16(W2_NP) >= 2) scale = scale * 0.5f;
+    if (LD(g_nplayers) >= 2) scale = scale * 0.5f;
     w2_lock(0xB);
     u32 rec = 0x8014A118u + (u32)(player * 76);
     pp_st_s32(0x80118E20u, 1);
@@ -60,9 +60,9 @@ void pp_game_results_exit(s32 arg)
         u32 cam = 0x80150B70u + (u32)(player * 152);
         w2_project(player, car + 0x370, cam, out);
         s32 x = pp_ld_s16(out), y = pp_ld_s16(out + 2);
-        w2_lock(pp_ld_s16(W2_NP) >= 2 ? 0xB : 0xD);
+        w2_lock(LD(g_nplayers) >= 2 ? 0xB : 0xD);
         w2_colour(1);
-        s32 width = pp_ld_s16(W2_NP) == 1 ? 0x96 : 0x45;
+        s32 width = LD(g_nplayers) == 1 ? 0x96 : 0x45;
         u32 nm = pp_ld_u32(pp_ld_u32(rec + 0x48));
         pp_call_v(0x800BE7BCu, "iiii", "text_ellipsize_to_width", 4, pp_ai(buf), pp_ai(nm + 0x14),
                   pp_ai((u32)(s32)(s16)width), pp_ai(nm));
@@ -71,18 +71,18 @@ void pp_game_results_exit(s32 arg)
         pp_st_s32(0x80118E24u, 1);
         if (pp_ld_s8(flag) == 0) {
             if ((LD(g_gstate) & 0x7C0000u) != 0) {
-                w2_lock(pp_ld_s16(W2_NP) == 1 ? 0xA : 0xB);
+                w2_lock(LD(g_nplayers) == 1 ? 0xA : 0xB);
                 w2_colour(1);
-                u32 b = 0x80113EE0u + (u32)(pp_ld_s16(W2_NP) * 96) + (u32)((s8)arg * 24);
+                u32 b = 0x80113EE0u + (u32)(LD(g_nplayers) * 96) + (u32)((s8)arg * 24);
                 pp_st_s32(0x80118E20u, 1);
                 pp_st_s32(0x80118E24u, 1);
-                text_draw_wrapped((s32)pp_ld_s16(b - 0x4E), (s32)pp_ld_s16(b - 0x4A), (s32)pp_ld_s16(b - 0x56), (s32)pp_ld_s16(b - 0x52), -1, 0, pp_ld_u32(pp_ld_u32(W2_G + 4) + 0x98));
+                text_draw_wrapped((s32)pp_ld_s16(b - 0x4E), (s32)pp_ld_s16(b - 0x4A), (s32)pp_ld_s16(b - 0x56), (s32)pp_ld_s16(b - 0x52), -1, 0, pp_ld_u32(LD(g_lang_strs) + 0x98));
                 pp_st_s32(0x80118E24u, 3);
                 pp_st_s32(0x80118E20u, 0);
             }
             goto end;
         }
-        w2_lock(pp_ld_s16(W2_NP) == 1 ? 0xB : 0xC);
+        w2_lock(LD(g_nplayers) == 1 ? 0xB : 0xC);
         const f32 lo = pp_ld_f32(0x80124840u), hi = pp_ld_f32(0x8012483Cu);
         u32 row = 0x80111998u + (u32)(player * 1088);
         for (s32 i = 0; i != 12; i++, row += 0x40) {

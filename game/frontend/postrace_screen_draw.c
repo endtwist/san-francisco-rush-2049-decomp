@@ -79,7 +79,7 @@ s32 pp_postrace_screen_draw(s32 arg0)
         u32 tt = LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x36) * 4u;
         u32 w = width(pp_ld_u32(tt + (u32)(LD(g_results.record_kind) * 4)));
         tt = LD(menu_assets.strings) + pp_ld_u16(LD(menu_assets.header) + 0x36) * 4u;
-        DRAW(0xA0 - (w >> 1), 10, pp_ld_u32(tt + (u32)(pp_ld_s8(0x801148D0u) * 4)));
+        DRAW(0xA0 - (w >> 1), 10, pp_ld_u32(tt + (u32)(LD(g_results.record_kind) * 4)));
         u32 buf = fp + 0x188;
         s32 y = 0x4C;
         for (s32 r = 0; r < 5; r++, y += 0x18) {

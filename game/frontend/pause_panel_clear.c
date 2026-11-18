@@ -22,7 +22,7 @@ void pp_pause_panel_clear(void)
                 case ((u32)0):
                     if (LD(pause_panel.blit_kind_1))
                         {
-                            RemoveBlit(pp_ld_u32(0x80117338u));
+                            RemoveBlit(LD(pause_panel.blit_kind_1));
                             ST(pause_panel.blit_kind_1, 0);
                         }
                 player = 0x8014A118u;
@@ -41,22 +41,22 @@ void pp_pause_panel_clear(void)
                                             case ((u32)8):
                                                 if (LD(pause_panel.blit_shared))
                                                     {
-                                                        RemoveBlit(pp_ld_u32(0x8011733Cu));
+                                                        RemoveBlit(LD(pause_panel.blit_shared));
                                                         ST(pause_panel.blit_shared, 0);
                                                     }
                 if (LD(pause_panel.blit_kind_6))
                     {
-                        RemoveBlit(pp_ld_u32(0x80117340u));
+                        RemoveBlit(LD(pause_panel.blit_kind_6));
                         ST(pause_panel.blit_kind_6, 0);
                     }
                 if (LD(pause_panel.blit_kind_8))
                     {
-                        RemoveBlit(pp_ld_u32(0x80117344u));
+                        RemoveBlit(LD(pause_panel.blit_kind_8));
                         ST(pause_panel.blit_kind_8, 0);
                     }
                 if (LD(pause_panel.blit_kind_7))
                     {
-                        RemoveBlit(pp_ld_u32(0x80117348u));
+                        RemoveBlit(LD(pause_panel.blit_kind_7));
                         ST(pause_panel.blit_kind_7, 0);
                     }
                 break;

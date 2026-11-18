@@ -67,7 +67,7 @@ static u32 cs_body(s32 type, f32 delay, s32 func, s32 data, s32 nargs, const u32
     for (; i < 4; i++)
         pp_st_s32(e + 28 /*Event.args*/ + (u32)i * 4u, -1);
     pp_st_s32(e + 56 /*Event.link*/, -1);
-    list_insert_before(0x80149860u, e, pp_ld_u32(0x80149860u + 8 /*EventList.head*/));
+    list_insert_before(0x80149860u, e, LD(event_list.head));
     pp_st_u8(e + 13 /*Event.active*/, 1);
     handle = pp_ld_u32(e + 8 /*Event.handle*/);
     rom_osSendMesg(0x80142728u, 0, 0);

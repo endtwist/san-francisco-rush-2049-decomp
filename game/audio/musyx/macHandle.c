@@ -18,6 +18,7 @@
  * ROM: 0x80023E9C (2796 bytes)
  */
 #include "pp_rt.h"
+#include "state.h"
 #include "rom_calls.h"
 
 #define CMD    0x80056228u   /* shared copy of the current 8-byte macro command */
@@ -178,28 +179,28 @@ void pp_macHandle(u32 v)
 
     if (pp_ld_u32(v + 0x9C) == 0) {
         /* run macro commands */
-        pp_st_u8(COUNT, 0);
+        ST(st_count, 0);
         for (;;) {
-            u32 n = (u32)pp_ld_u8(COUNT) + 1, pc, op;
-            pp_st_u8(COUNT, (u8)n);
+            u32 n = (u32)LD(st_count) + 1, pc, op;
+            ST(st_count, (u8)n);
             if ((n & 0xFF) >= 0x21)
                 break;
             pc = pp_ld_u32(v + 4);
-            pp_st_u32(CMD, pp_ld_u32(pc));
+            ST(g_cmd, pp_ld_u32(pc));
             pp_st_u32(CMD + 4, pp_ld_u32(pp_ld_u32(v + 4) + 4));
             pp_st_u32(v + 4, pp_ld_u32(v + 4) + 8);
-            op = pp_ld_u32(CMD) & 0x7F;
+            op = LD(g_cmd) & 0x7F;
             if (op < 0x72 && handler(v, op) != 0)
                 break;
         }
-        pp_st_u32(v + 0xA4, pp_ld_u32(v + 0xA4) + pp_ld_u32(TICKS));
+        pp_st_u32(v + 0xA4, pp_ld_u32(v + 0xA4) + LD(ticks_04BE90));
         return;
     }
 
     /* .L80024880: waiting */
     t = pp_ld_u32(v + 0xA4);
     f = pp_ld_u32(v + 0x24);
-    pp_st_u32(v + 0xA4, t + pp_ld_u32(TICKS));
+    pp_st_u32(v + 0xA4, t + LD(ticks_04BE90));
     if ((f & 4) && !(f & 0x40000000u) && (f & 8)) {
         u32 now = pp_ld_u32(v + 0xA4);
         pp_st_u32(v + 0x24, f & ~4u);

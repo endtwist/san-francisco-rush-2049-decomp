@@ -45,7 +45,7 @@ s32 pp_dataRemoveSampleReference(u16 id)
                     {
                         if (!used)
                             {
-                                dataRemoveSDir(pp_ld_u32(0x800385A8u + i * 12u + 0 /*RegisteredSamples.records*/));
+                                dataRemoveSDir(LD(arr_800385A8, i, records));
                             }
                         return 1;
                     }

@@ -75,8 +75,8 @@ void pp_seq_pitchbend_stream_handle(void)
                                                         ({ u32 _t3 = LD(st_seq.current_context) + 1384 /*Context.tracks*/ + (u32)i * 40u + 16 /*Track.first10*/; u32 _o = pp_ld_u32(_t3); u32 _n = _o + 1; pp_st_u32(_t3, _n); _n; });
                                                     }
                                                 ({ u32 _t4 = LD(st_seq.current_context) + 1384 /*Context.tracks*/ + (u32)i * 40u + 24 /*Track.first18*/; pp_st_u16(_t4, (u16)(pp_ld_u16(_t4) + change)); });
-                                                inpSetMidiCtrl(128, pp_ld_u8(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 36 /*Track.channel24*/), (u8)pp_ld_u32(0x8004BE78u), (u8)(pp_ld_u16(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 24 /*Track.first18*/) >> 7));
-                                                inpSetMidiCtrl(129, pp_ld_u8(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 36 /*Track.channel24*/), (u8)pp_ld_u32(0x8004BE78u), (u8)(pp_ld_u16(pp_ld_u32(0x8004BE80u) + 1384 /*Context.tracks*/ + (u32)i * 40u + 24 /*Track.first18*/) & 127));
+                                                inpSetMidiCtrl(128, pp_ld_u8(LD(st_seq.current_context) + 1384 /*Context.tracks*/ + (u32)i * 40u + 36 /*Track.channel24*/), (u8)LD(st_seq.current_index), (u8)(pp_ld_u16(LD(st_seq.current_context) + 1384 /*Context.tracks*/ + (u32)i * 40u + 24 /*Track.first18*/) >> 7));
+                                                inpSetMidiCtrl(129, pp_ld_u8(LD(st_seq.current_context) + 1384 /*Context.tracks*/ + (u32)i * 40u + 36 /*Track.channel24*/), (u8)LD(st_seq.current_index), (u8)(pp_ld_u16(LD(st_seq.current_context) + 1384 /*Context.tracks*/ + (u32)i * 40u + 24 /*Track.first18*/) & 127));
                                             }
                                         else
                                             {

@@ -27,7 +27,7 @@ s32 pp_notice_box_create_once(s32 arg0)
                         ST(video_options.controller_flag, (s8)(pp_ld_u8(0x80156CF0u + (u32)(pp_ld_s32(0x8015698Cu) * 16) * 1u) == 0));
                         video_options_title_box_set();
                         temp_t0 = (s16)(text_line_height() * 2 + 10);
-                        ui_box_create(pp_ld_s32(0x8011AD70u + 0 * 1u) - 8, temp_t0 - 4, pp_ld_s32(0x8011AD70u + 0 * 1u) + pp_ld_s32(0x8011AD70u + 4 * 1u) + 8, temp_t0 + pp_ld_s32(0x8011AD70u + 8 * 1u) + 4, 176, 0, 0, 0);
+                        ui_box_create(LD(video_options.name_box.x) - 8, temp_t0 - 4, LD(video_options.name_box.x) + pp_ld_s32(0x8011AD70u + 4 * 1u) + 8, temp_t0 + pp_ld_s32(0x8011AD70u + 8 * 1u) + 4, 176, 0, 0, 0);
                     }
                 ui_box_create(20, 136, 300, 204, 176, 0, 0, 0);
                 pp_st_s8(0x8011AD38u, 1);

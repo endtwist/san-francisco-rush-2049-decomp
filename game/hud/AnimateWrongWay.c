@@ -52,9 +52,9 @@ s32 pp_AnimateWrongWay(s32 arg0)
         u32 v0 = (u32)(LD(g_nplayers) << 5) + (u32)(i * 8) + 0x80115F28u;
         s32 s0 = pp_ld_s32(v0 - 0x20), s1 = pp_ld_s32(v0 - 0x1C);
         text_color_set(0);
-        text_draw((s32)(s16)(s0 + 1), (s32)(s16)(s1 + 1), pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x68));
+        text_draw((s32)(s16)(s0 + 1), (s32)(s16)(s1 + 1), pp_ld_u32(LD(g_lang_strs) + 0x68));
         text_color_set(14);
-        text_draw((s32)(s16)s0, (s32)(s16)s1, pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x68));
+        text_draw((s32)(s16)s0, (s32)(s16)s1, pp_ld_u32(LD(g_lang_strs) + 0x68));
         n = LD(g_nplayers);
     }
     pp_st_s32(0x80118E24u, 3);

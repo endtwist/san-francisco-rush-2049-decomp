@@ -78,7 +78,7 @@ void pp_circuit_code_pack(u32 values, f32 time)
                 if ((best == 0 && pp_ld_u8(session + 7 /*Session76.level*/) < 5 && difference >= 20) || (best == 0 && pp_ld_u8(session + 7 /*Session76.level*/) < 4 && difference >= 6) || (best < 2 && pp_ld_u8(session + 7 /*Session76.level*/) < 3) || (best < 3 && pp_ld_u8(session + 7 /*Session76.level*/) < 2) || (best < 4 && pp_ld_u8(session + 7 /*Session76.level*/) <= 0))
                     pp_st_u8(session + 7 /*Session76.level*/, (u8)(pp_ld_u8(session + 7 /*Session76.level*/) + 1));
             }
-        pak_note_block_checksum_update(pp_ld_u32(0x8014A118u + pp_ld_u8(0x801543D4u) * 76u + 72 /*Player76.handle*/));
+        pak_note_block_checksum_update(LD(players, pp_ld_u8(0x801543D4u), handle));
     }
 }
 

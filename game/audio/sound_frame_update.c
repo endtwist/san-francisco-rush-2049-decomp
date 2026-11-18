@@ -89,7 +89,7 @@ void pp_sound_frame_update(void)
                         effect = next;
                     }
                 pp_st_s32(_fp + 0, 0);
-                tree_walk(0x80143F58u, pp_ld_u32(0x80143F58u + 8 /*Tree.root*/), _fp + 0, 0x800951E0u);
+                tree_walk(0x80143F58u, LD(snd_priority_tree.root), _fp + 0, 0x800951E0u);
                 rom_osSendMesg(0x80142728u, 0, 0);
                 for (i = 0; i < LD(snd_cmds.stop_count); i++)
                     rom_osSendMesg(0x801427A8u, pp_ld_u32(0x80143CF0u + (u32)i * 4u), 0);

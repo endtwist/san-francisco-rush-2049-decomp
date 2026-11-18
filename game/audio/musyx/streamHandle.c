@@ -34,15 +34,15 @@ void pp_streamHandle(void)
                                     {
                                         if ((s32)pp_call_i(LD(arr_8004FA50, i, callback), "iiiii", "indirect", 5, pp_ai(LD(arr_8004FA50, i, buffer) + LD(arr_8004FA50, i, position) * 2u), pp_ai(position - LD(arr_8004FA50, i, position)), pp_ai(0), pp_ai(0), pp_ai(LD(arr_8004FA50, i, context))))
                                             {
-                                                hwFlushStream(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 8 /*SampleBuffer.buffer*/) + pp_ld_u32(0x8004FA50u + (u32)i * 24u + 16 /*SampleBuffer.position*/) * 2u, position - pp_ld_u32(0x8004FA50u + (u32)i * 24u + 16 /*SampleBuffer.position*/));
+                                                hwFlushStream(LD(arr_8004FA50, i, buffer) + LD(arr_8004FA50, i, position) * 2u, position - LD(arr_8004FA50, i, position));
                                             }
                                     }
                                 else
                                     {
                                         if ((s32)pp_call_i(LD(arr_8004FA50, i, callback), "iiiii", "indirect", 5, pp_ai(LD(arr_8004FA50, i, buffer) + LD(arr_8004FA50, i, position) * 2u), pp_ai(LD(arr_8004FA50, i, samples) - LD(arr_8004FA50, i, position)), pp_ai(LD(arr_8004FA50, i, buffer)), pp_ai(position), pp_ai(LD(arr_8004FA50, i, context))))
                                             {
-                                                hwFlushStream(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 8 /*SampleBuffer.buffer*/) + pp_ld_u32(0x8004FA50u + (u32)i * 24u + 16 /*SampleBuffer.position*/) * 2u, pp_ld_u32(0x8004FA50u + (u32)i * 24u + 12 /*SampleBuffer.samples*/) - pp_ld_u32(0x8004FA50u + (u32)i * 24u + 16 /*SampleBuffer.position*/));
-                                                hwFlushStream(pp_ld_u32(0x8004FA50u + (u32)i * 24u + 8 /*SampleBuffer.buffer*/), position);
+                                                hwFlushStream(LD(arr_8004FA50, i, buffer) + LD(arr_8004FA50, i, position) * 2u, LD(arr_8004FA50, i, samples) - LD(arr_8004FA50, i, position));
+                                                hwFlushStream(LD(arr_8004FA50, i, buffer), position);
                                             }
                                     }
                             }

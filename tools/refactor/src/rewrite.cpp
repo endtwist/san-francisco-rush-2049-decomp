@@ -1839,12 +1839,135 @@ struct FieldPass : RecursiveASTVisitor<FieldPass> {
         L.t.push_back({mul, idx_of(E)});
     }
 
+    // Is the macro body at [Sb, Se] (spelled tokens of a #define) exactly one expression, i.e. the whole replacement list?
+    // `need_pp`: the first token must be pp_ld_* / pp_st_* (a forwarding macro such as `#define LDF(a) pp_ld_f32(a)`).
+    bool body_is_whole(SourceLocation Sb, SourceLocation Se, bool need_pp)
+    {
+        if (!Sb.isFileID() || !Se.isFileID()) return false;
+        FileID f = X.SM.getFileID(Sb);
+        if (f != X.SM.getFileID(Se)) return false;
+        bool inv = false;
+        StringRef buf = X.SM.getBufferData(f, &inv);
+        if (inv) return false;
+        unsigned sb = X.SM.getFileOffset(Sb);
+        unsigned se = X.SM.getFileOffset(Se) + Lexer::MeasureTokenLength(Se, X.SM, X.C.getLangOpts());
+        if (se > buf.size() || sb >= se) return false;
+        if (need_pp && buf.substr(sb, 6) != "pp_ld_" && buf.substr(sb, 6) != "pp_st_") return false;
+        size_t ls = buf.rfind('\n', sb);
+        ls = ls == StringRef::npos ? 0 : ls + 1;
+        std::string pre = buf.substr(ls, sb - ls).str();
+        // "#  define NAME" or "#define NAME(params)" then blanks
+        size_t i = 0;
+        auto ws = [&]() { while (i < pre.size() && (pre[i] == ' ' || pre[i] == '\t')) i++; };
+        ws();
+        if (i >= pre.size() || pre[i] != '#') return false;
+        i++; ws();
+        if (pre.compare(i, 6, "define") != 0) return false;
+        i += 6; ws();
+        if (i >= pre.size() || !(isalpha((unsigned char)pre[i]) || pre[i] == '_')) return false;
+        while (i < pre.size() && (isalnum((unsigned char)pre[i]) || pre[i] == '_')) i++;
+        if (i < pre.size() && pre[i] == '(') {
+            size_t c = pre.find(')', i);
+            if (c == std::string::npos) return false;
+            i = c + 1;
+        }
+        ws();
+        if (i != pre.size()) return false;
+        size_t eol = buf.find('\n', se);
+        std::string post = buf.substr(se, (eol == StringRef::npos ? buf.size() : eol) - se).str();
+        size_t k = 0;
+        while (k < post.size() && (post[k] == ' ' || post[k] == '\t' || post[k] == '\r')) k++;
+        if (k == post.size()) return true;
+        if (post.compare(k, 2, "/*") == 0) { size_t c = post.find("*/", k + 2); if (c == std::string::npos) return false; k = c + 2; }
+        else if (post.compare(k, 2, "//") == 0) return true;
+        while (k < post.size() && (post[k] == ' ' || post[k] == '\t' || post[k] == '\r')) k++;
+        return k == post.size();
+    }
+    // The main-file range [*b, *e) that the tokens B..E are written as: file locations as they are, tokens that came in through
+    // a macro argument at their spelling, and a macro use whose whole replacement list is exactly the expression (a forwarding
+    // macro) as the use itself.
+    bool file_range(SourceLocation B, SourceLocation E, unsigned *b, unsigned *e, bool *via_body = nullptr)
+    {
+        bool first = true;
+        for (int n = 0; n < 16; n++) {
+            if (!B.isValid() || !E.isValid()) return false;
+            if (B.isFileID() && E.isFileID()) {
+                if (!in_main_file(X, B) || !in_main_file(X, E)) return false;
+                *b = off(X, B);
+                *e = tok_end(X, E);
+                return *b < *e;
+            }
+            if (B.isFileID() != E.isFileID()) {
+                // an object-like alias of the callee (#define F pp_ld_f32), the parentheses written in the text
+                if (B.isFileID() || X.SM.isMacroArgExpansion(B)) return false;
+                CharSourceRange R = X.SM.getImmediateExpansionRange(B);
+                if (R.getBegin() != R.getEnd()) return false;
+                SourceLocation Sb = X.SM.getImmediateSpellingLoc(B);
+                if (!body_is_whole(Sb, Sb, first)) return false;
+                if (via_body) *via_body = true;
+                B = R.getBegin();
+                first = false;
+                continue;
+            }
+            bool ba = X.SM.isMacroArgExpansion(B), ea = X.SM.isMacroArgExpansion(E);
+            if (ba && ea) { B = X.SM.getImmediateSpellingLoc(B); E = X.SM.getImmediateSpellingLoc(E); continue; }
+            if (ba || ea) return false;
+            CharSourceRange R1 = X.SM.getImmediateExpansionRange(B), R2 = X.SM.getImmediateExpansionRange(E);
+            if (R1.getBegin() != R2.getBegin() || R1.getEnd() != R2.getEnd()) return false;
+            if (!body_is_whole(X.SM.getImmediateSpellingLoc(B), X.SM.getImmediateSpellingLoc(E), first)) return false;
+            if (via_body) *via_body = true;
+            first = false;
+            B = R1.getBegin();
+            E = R1.getEnd();
+        }
+        return false;
+    }
+    // The call is written inside the replacement list of a macro of the main file that takes no parameters (so every use is the
+    // same address): the range of its tokens in the #define.
+    bool body_range(SourceLocation B, SourceLocation E, unsigned *b, unsigned *e)
+    {
+        if (B.isFileID() || E.isFileID() || X.SM.isMacroArgExpansion(B) || X.SM.isMacroArgExpansion(E)) return false;
+        SourceLocation Sb = X.SM.getImmediateSpellingLoc(B), Se = X.SM.getImmediateSpellingLoc(E);
+        if (!in_main_file(X, Sb) || !in_main_file(X, Se)) return false;
+        *b = off(X, Sb);
+        *e = tok_end(X, Se);
+        if (*b >= *e) return false;
+        // the #define line (one line, the call in it): "#define NAME" or "#define NAME()"
+        size_t ls = X.text.rfind('\n', *b);
+        ls = ls == std::string::npos ? 0 : ls + 1;
+        size_t le = X.text.find('\n', *e);
+        if (le == std::string::npos) le = X.text.size();
+        std::string line = X.text.substr(ls, le - ls);
+        if (!line.empty() && line.back() == '\\') return false;
+        size_t i = 0;
+        auto ws = [&]() { while (i < line.size() && (line[i] == ' ' || line[i] == '\t')) i++; };
+        ws();
+        if (i >= line.size() || line[i] != '#') return false;
+        i++; ws();
+        if (line.compare(i, 6, "define") != 0) return false;
+        i += 6; ws();
+        if (i >= line.size() || !(isalpha((unsigned char)line[i]) || line[i] == '_')) return false;
+        while (i < line.size() && (isalnum((unsigned char)line[i]) || line[i] == '_')) i++;
+        if (i < line.size() && line[i] == '(') {
+            i++; ws();
+            if (i >= line.size() || line[i] != ')') return false;
+            i++;
+        }
+        return ls + i <= *b;
+    }
+    // does the token at L sit in the written text (file location, or macro argument spelled in the file)?
+    bool written_loc(SourceLocation L)
+    {
+        for (int n = 0; n < 16 && L.isValid(); n++) {
+            if (L.isFileID()) return in_main_file(X, L);
+            if (!X.SM.isMacroArgExpansion(L)) return false;
+            L = X.SM.getImmediateSpellingLoc(L);
+        }
+        return false;
+    }
     bool plain_range(const Expr *E, unsigned *b, unsigned *e)
     {
-        if (!all_locs_plain(X, E)) return false;
-        *b = off(X, E->getBeginLoc());
-        *e = tok_end(X, E->getEndLoc());
-        return true;
+        return file_range(E->getBeginLoc(), E->getEndLoc(), b, e);
     }
     void skip(const std::string &why) { X.res.counts["fieldrw-skip:" + why]++; }
 
@@ -1856,14 +1979,36 @@ struct FieldPass : RecursiveASTVisitor<FieldPass> {
         if (!X.SM.isWrittenInMainFile(X.SM.getExpansionLoc(CE->getBeginLoc()))) return true;
         std::string acc = FD->getNameAsString().substr(6);  // u8 .. f64
         if ((int)CE->getNumArgs() != (ld ? 1 : 2)) { skip("shape"); return true; }
-        if (!all_locs_plain(X, CE)) { skip("macro"); return true; }
+        unsigned cb, ce;
+        bool via_body = false;
+        bool body_mode = false;
+        if (!file_range(CE->getBeginLoc(), CE->getEndLoc(), &cb, &ce, &via_body)) {
+          if (body_range(CE->getBeginLoc(), CE->getEndLoc(), &cb, &ce)) body_mode = true;
+          else {
+            if (getenv("RUSH_MACRO_DEBUG")) {
+                SourceLocation b = CE->getBeginLoc();
+                StringRef imm = Lexer::getImmediateMacroName(b, X.SM, X.C.getLangOpts());
+                SourceLocation el = X.SM.getExpansionLoc(b);
+                fprintf(stderr, "macrosite %s imm=%s outer=%s line %u\n", acc.c_str(), imm.str().c_str(),
+                        X.text.substr(off(X, el), 24).c_str(), X.SM.getExpansionLineNumber(b));
+            }
+            {
+                StringRef imm = Lexer::getImmediateMacroName(CE->getBeginLoc(), X.SM, X.C.getLangOpts());
+                // already a typed access (the call is the expansion of LD / ST), not a raw site
+                if (imm == "LD_1" || imm == "LD_3" || imm == "LD_4" || imm == "ST_2" || imm == "ST_4" || imm == "ST_5") { skip("typed"); return true; }
+            }
+            skip("macro");
+            return true;
+          }
+        }
         Lin L;
         lin(CE->getArg(0), L, 1);
-        if (L.t.size() > 2) { skip("unresolved"); return true; }
+        if (body_mode && !L.t.empty()) { skip("macro"); return true; }
+        if (L.t.size() > 2) { skip(via_body || body_mode ? "unresolved-macro" : "unresolved"); return true; }
         for (auto &t : L.t)
-            if (!t.idx->getType()->isIntegerType()) { skip("unresolved"); return true; }
+            if (!t.idx->getType()->isIntegerType()) { skip(via_body || body_mode ? "unresolved-macro" : "unresolved"); return true; }
         unsigned c = L.c;
-        if (!(c >= 0x80000000u && c < 0x80800000u)) { skip("unresolved"); return true; }
+        if (!(c >= 0x80000000u && c < 0x80800000u)) { skip(via_body || body_mode ? "unresolved-macro" : "unresolved"); return true; }
         auto key = [&](unsigned s, unsigned i) { return std::to_string(c) + ":" + std::to_string(s) + ":" + std::to_string(i); };
         const FieldRow *row = nullptr;
         std::vector<const Expr *> ix;
@@ -1906,8 +2051,27 @@ struct FieldPass : RecursiveASTVisitor<FieldPass> {
         if (row->tpl[0] == '!') { skip(row->tpl.substr(1)); return true; }
         if (row->ctype != acc) { skip("type"); return true; }
         FieldSite S;
-        S.b = off(X, CE->getBeginLoc());
-        S.e = ld ? tok_end(X, CE->getEndLoc()) : off(X, CE->getArg(1)->getBeginLoc());
+        S.b = cb;
+        if (ld) S.e = ce;
+        else {
+            // the stored value stays as written; a parenthesis that only the macro body put around it is not in the text
+            const Expr *v = CE->getArg(1)->IgnoreImpCasts();
+            unsigned vb, ve;
+            if (body_mode) {
+                // the value is written in the same #define, after the address
+                SourceLocation vl = v->getBeginLoc();
+                if (vl.isFileID() || X.SM.isMacroArgExpansion(vl)) { skip("macro"); return true; }
+                SourceLocation sp = X.SM.getImmediateSpellingLoc(vl);
+                if (!in_main_file(X, sp) || off(X, sp) <= S.b) { skip("macro"); return true; }
+                vb = off(X, sp);
+            } else {
+                while (auto *P = dyn_cast<ParenExpr>(v))
+                    if (written_loc(P->getBeginLoc())) break;
+                    else v = P->getSubExpr()->IgnoreImpCasts();
+                if (!file_range(v->getBeginLoc(), v->getEndLoc(), &vb, &ve)) { skip("macro"); return true; }
+            }
+            S.e = vb;
+        }
         if (!ld) {
             while (S.e > S.b && isspace((unsigned char)X.text[S.e - 1])) S.e--;
             if (X.text[S.e - 1] != ',') { skip("comma"); return true; }

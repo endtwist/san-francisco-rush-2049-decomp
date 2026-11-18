@@ -39,7 +39,7 @@
 "sites_executed": 11,
 "sites_total": 11,
 "src": "game/physics/attract_state_run.c",
-"src_sha": "e35303552aeb1d8891247f22868b535d555c8b388505bce2d6f311125defca85"
+"src_sha": "6c23600cbd0c4ed284e3f5bb08f8eaa80c304b765f590f90782985d1012e6f60"
 },
 "audio_options_exit": {
 "code_lines": 47,
@@ -60,7 +60,7 @@
 "sites_executed": 13,
 "sites_total": 14,
 "src": "game/frontend/audio_options_exit.c",
-"src_sha": "a570c7dff2850d905f0de984fdd063e2d88168f675b6391544c90b9df00a308f"
+"src_sha": "5c2a76dac0be8e5391c26746b2c0df4cac84a2f0d542bc865f70a55084ce7389"
 },
 "blast_effect_spawn": {
 "code_lines": 86,
@@ -81,7 +81,7 @@
 "sites_executed": 97,
 "sites_total": 97,
 "src": "game/save/blast_effect_spawn.c",
-"src_sha": "45c8cbfe1aaa103b48f5aac376ca19a356225ae7ee3ced9164b04a2bc2e852f8"
+"src_sha": "953ddc5fdf6b792fc1defab85823d168ccd9425f9b6c8e95d9f50ffb347b8580"
 },
 "car_effects_update": {
 "code_lines": 74,
@@ -292,7 +292,7 @@
 "sites_executed": 164,
 "sites_total": 261,
 "src": "game/frontend/options_hud_list_draw.c",
-"src_sha": "d54f5babdf760adaa1631ab895a720c9e87213ecaccf27234e97b86071e2b367"
+"src_sha": "53fffaa8e30a8b32bbb37d036e3fbd5508f09ae9447a83bf9e8f721350f40ac2"
 },
 "options_menu_setup": {
 "code_lines": 131,
@@ -345,7 +345,7 @@
 "sites_executed": 102,
 "sites_total": 102,
 "src": "game/frontend/options_menu_setup.c",
-"src_sha": "2fd6290b8fd8707acd9eff509b7de77f7d7d46589a439d25ff08d5c438964879"
+"src_sha": "e20f1c98b2c9b4268a81b12f528a1f83945e1ff910509f2d0af564c8cce18e23"
 },
 "options_screen_draw": {
 "code_lines": 93,
@@ -366,7 +366,7 @@
 "sites_executed": 231,
 "sites_total": 238,
 "src": "game/frontend/options_screen_draw.c",
-"src_sha": "b379fb5e09c2a33262bb038f1217cbd9ff227903736b99e966ec19221123ce70"
+"src_sha": "5e46ab0babc8209036a89bfd9bcadcb8989d31e82f2f3547ee5c5037097935d5"
 },
 "pad_process": {
 "code_lines": 98,
@@ -514,7 +514,7 @@
 "sites_executed": 61,
 "sites_total": 61,
 "src": "game/frontend/prompt_box_text_draw.c",
-"src_sha": "dc9a47b1aa23df5a42481769089fd4a43524da2347441556e1d4f0fe44d8cc17"
+"src_sha": "259b32f5d8bae661330880288be0e71ff6235bc476cbf6c71adb82ffb6fda413"
 },
 "prompt_box_title_draw": {
 "code_lines": 19,
@@ -577,7 +577,7 @@
 "sites_executed": 40,
 "sites_total": 40,
 "src": "game/frontend/prompt_box_title_two_options_draw.c",
-"src_sha": "cca0f04185b0624106c6b666f5d5d1c1c16360fb5ed55aa79ccac5640efcc24d"
+"src_sha": "75d8fd6dcc5095f30d34539440895a9dbe6875d5dfb00b1e602ffc6cb1306d69"
 },
 "prompt_box_update": {
 "code_lines": 274,
@@ -598,7 +598,7 @@
 "sites_executed": 325,
 "sites_total": 325,
 "src": "game/input/prompt_box_update.c",
-"src_sha": "7a15578d8c72ff34ab224f678167f0db9dce3ae137ced48e0ce9fbda5f41c5a4"
+"src_sha": "7d049ed3fd9aa7aa3ebb3a02d529a15a24f618cb1c55a27eb14cb2bd4b8689f1"
 },
 "race_car_reset_check": {
 "code_lines": 116,
@@ -787,6 +787,6 @@
 "sites_executed": 738,
 "sites_total": 762,
 "src": "game/track/world_raycast.c",
-"src_sha": "6c2b799792ac055bd29caab1c32236b7aaa619fe9ae6d688dbbe50bc66f75a0e"
+"src_sha": "22b568db8e339a03068687dc56f2e66556c4afda432878f927fe550c50f2eedf"
 }
 }

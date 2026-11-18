@@ -41,7 +41,7 @@ void pp_track_coin_mark_collected(s32 player, s32 bit)
                             mask = 1u << (bit & 31);
                             ({ u32 _t3 = pp_ld_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(record + 72 /*Player.handle*/) + 0 /*Handle.object*/) + 44 /*Object.resource*/) + 0 /*Resource.data*/) + (u32)(96 * LD(g_track_index)) * 1u + 232 * 1u; pp_st_u16(_t3, (u16)(pp_ld_u16(_t3) | mask)); });
                             ({ u32 _t4 = pp_ld_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(record + 72 /*Player.handle*/) + 0 /*Handle.object*/) + 44 /*Object.resource*/) + 0 /*Resource.data*/) + (u32)(96 * LD(g_track_index)) * 1u + 808 * 1u; pp_st_u16(_t4, (u16)(pp_ld_u16(_t4) | mask)); });
-                            profile_coins_commit(pp_ld_u32(record + 72 /*Player.handle*/), (u8)pp_ld_s8(0x8014978Cu));
+                            profile_coins_commit(pp_ld_u32(record + 72 /*Player.handle*/), (u8)LD(g_track_index));
                         }
             }
         else
@@ -55,7 +55,7 @@ void pp_track_coin_mark_collected(s32 player, s32 bit)
                     else
                         {
                             ({ u32 _t6 = pp_ld_u32(pp_ld_u32(pp_ld_u32(pp_ld_u32(record + 72 /*Player.handle*/) + 0 /*Handle.object*/) + 44 /*Object.resource*/) + 0 /*Resource.data*/) + (u32)(64 * LD(g_track_index)) * 1u + 456 * 1u; pp_st_u16(_t6, (u16)(pp_ld_u16(_t6) | (1u << (bit & 31)))); });
-                            profile_coins_commit(pp_ld_u32(record + 72 /*Player.handle*/), (u8)pp_ld_s8(0x8014978Cu));
+                            profile_coins_commit(pp_ld_u32(record + 72 /*Player.handle*/), (u8)LD(g_track_index));
                         }
                 }
     }

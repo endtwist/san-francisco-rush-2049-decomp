@@ -47,7 +47,7 @@ void pp_audio_options_slide_draw(void)
     w2_colour(1);
     w2_pos(0x801105A4u, out);
     s32 x = pp_ld_s16(out), y = pp_ld_s16(out + 2);
-    u32 w = text_width(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0xD0), -1);
+    u32 w = text_width(pp_ld_u32(LD(g_lang_strs) + 0xD0), -1);
     w2_text(x - (s32)(w >> 1), y, pp_ld_u32(LD(g_lang_strs) + 0xD0));
     w2_lock_setup(0xB);
     f32 l28 = pp_ld_f32(0x80124828u), l26 = pp_ld_f32(0x8012482Cu);

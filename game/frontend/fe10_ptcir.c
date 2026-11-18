@@ -61,7 +61,7 @@
 #define YESNO    0x803BADC4u
 
 static u32 lang(void) { return (u32)(s32)(s8)(LD(g_lang) - 1); }
-static u32 prof(u32 k) { return pp_ld_u32(REC0 + 0x48u + 0x4Cu * k); }
+static u32 prof(u32 k) { return LD(players, k, handle); }
 
 /* ---- 0x8039A448 ------------------------------------------------------------------------------ */
 u32 fe_cir_row_ok(s32 a0)
@@ -70,9 +70,9 @@ u32 fe_cir_row_ok(s32 a0)
         u32 w = pp_ld_u32(pp_ld_u32(prof(pp_ld_u8(0x801543D4u))) + 8);
         if (w != 0) return 0;
     }
-    if (a0 == 0) return pp_ld_s8(KIND0) != 0;
+    if (a0 == 0) return LD(kind0) != 0;
     if (a0 != 1) return 1;
-    return pp_ld_s8(KIND1) != 0;
+    return LD(kind1) != 0;
 }
 static u32 row_ok(u32 r) { return CI(0x8039A448u, "i", "fe_cir_row_ok", 1, A(r)); }
 
@@ -87,17 +87,17 @@ void fe_cir_leave(void)
             scene_node_release_one((s32)(s16)v0);
         pp_st_u32(s0 + 4, 0xFFFFFFFFu);
     }
-    pp_st_u32(BUILT, 0);
+    ST(models_e, 0);
     u32 a0 = pp_ld_u32(0x803B3408u);
     if (a0 != 0) { RemoveBlit(a0); pp_st_u32(0x803B3408u, 0); }
-    a0 = pp_ld_u32(BOX);
-    if (a0 != 0) { ui_box_release(a0); pp_st_u32(BOX, 0); }
-    u32 v0 = pp_ld_u32(TROPHY);
-    if (v0 != 0xFFFFFFFFu) { scene_node_release_one((s32)(s16)v0); pp_st_u32(TROPHY, 0xFFFFFFFFu); }
-    v0 = pp_ld_u32(TROPHYT);
-    if (v0 != 0xFFFFFFFFu) { scene_node_release_one((s32)(s16)v0); pp_st_u32(TROPHYT, 0xFFFFFFFFu); }
+    a0 = LD(g_box);
+    if (a0 != 0) { ui_box_release(a0); ST(g_box, 0); }
+    u32 v0 = LD(g_trophy);
+    if (v0 != 0xFFFFFFFFu) { scene_node_release_one((s32)(s16)v0); ST(g_trophy, 0xFFFFFFFFu); }
+    v0 = LD(trophyt);
+    if (v0 != 0xFFFFFFFFu) { scene_node_release_one((s32)(s16)v0); ST(trophyt, 0xFFFFFFFFu); }
     view_frame_quads_free();
-    pp_st_u8(SETUP, 0);
+    ST(setup_3B340C, 0);
 }
 
 /* the text-table string -> text object (0x800B24EC (table, out, 0, language, 1)) */
@@ -185,8 +185,8 @@ void fe_cir_build(void)
     SF(s0 + 0x2F4, f24);
     SF(s0 + 0x2F8, f20);
     SF(s0 + 0x2F0, f8);
-    pp_st_u32(BUILT, 1);
-    pp_st_u32(SNAP, 1);
+    ST(models_e, 1);
+    ST(snap_3B33C4, 1);
     view_records_reset_all();
 }
 
@@ -196,7 +196,7 @@ void fe_cir_build(void)
  * == 3 unlock bytes of the tables 0x80150E88 / 0x80150DDC / 0x80150F7C; won == 2 outside attract hides kind 0 */
 void fe_cir_unl_progress(void)   /* 0x8039B120 unl_circuit_progress (renamed: game/unlocks/cheats.c keeps an older, unshipped copy under the ROM name) */
 {
-    const u32 v1 = pp_ld_u32(PROG);
+    const u32 v1 = LD(g_prog);
     u32 v0 = (u32)(pp_ld_s8(v1 + 9) < pp_ld_s8(0x80154640u));
     if (v0 != 0) v0 = (u32)(pp_ld_u8(v1 + 4) != 0);
     pp_st_u8(KIND0, (u8)v0);
@@ -227,7 +227,7 @@ void fe_cir_unl_progress(void)   /* 0x8039B120 unl_circuit_progress (renamed: ga
 static void strcpy_(u32 d, u32 s) { text_strcpy(d, s); }
 static void strcat_(u32 d, u32 s) { text_strcat(d, s); }
 static void sprintf_(u32 d, u32 f, u32 v) { CI(0x800B4360u, "iii", "text_sprintf", 3, A(d), A(f), A(v)); }
-static u32 str_(u32 off) { return pp_ld_u32(pp_ld_u32(STRTAB + 4) + off); }
+static u32 str_(u32 off) { return pp_ld_u32(LD(g_lang_strs) + off); }
 
 /* 0x8039B908 (buffer, player): string +0x140, the player's u16 0x80154452 [0x4C p] through format 0x803B87A0,
  * string +0x208 */
@@ -248,8 +248,8 @@ void fe_cir_str_988(u32 buf, u32 p)
     PP_FRAME_ROM(fp, 0x18); (void)fp;
     strcpy_(buf, str_(0x134));
     u32 k = LD(gShadowTextureId, p, place);
-    u32 t = pp_ld_u32(STRTAB + 0x10) + k * 4u;
-    u32 i = pp_ld_u16(pp_ld_u32(STRTAB + 0xC) + 0x6C);
+    u32 t = LD(menu_assets.strings) + k * 4u;
+    u32 i = pp_ld_u16(LD(menu_assets.header) + 0x6C);
     strcat_(buf, pp_ld_u32(t + i * 4u));
     strcat_(buf, 0x803B879Cu);
     strcat_(buf, str_(0x204));
@@ -262,9 +262,9 @@ void fe_cir_str_a28(u32 buf)
     PP_FRAME_ROM(fp, 0x40);
     strcpy_(buf, str_(0x120));
     const u32 s2 = fp + 0x20;   /* frame */
-    sprintf_(s2, 0x803B8798u, (u32)(pp_ld_s8(0x80154640u) - pp_ld_s8(pp_ld_u32(PROG) + 9)));
+    sprintf_(s2, 0x803B8798u, (u32)(pp_ld_s8(0x80154640u) - pp_ld_s8(LD(g_prog) + 9)));
     strcat_(buf, s2);
-    if (pp_ld_s8(0x80154640u) - pp_ld_s8(pp_ld_u32(PROG) + 9) == 1) strcat_(buf, str_(0x118));
+    if (pp_ld_s8(0x80154640u) - pp_ld_s8(LD(g_prog) + 9) == 1) strcat_(buf, str_(0x118));
     else strcat_(buf, str_(0x11C));
     strcat_(buf, str_(0x124));
 }
@@ -276,9 +276,9 @@ void fe_cir_str_ae0(u32 buf)
     PP_FRAME_ROM(fp, 0x40);
     strcpy_(buf, str_(0x128));
     const u32 s2 = fp + 0x20;   /* frame */
-    sprintf_(s2, 0x803B8794u, (u32)pp_ld_s8(pp_ld_u32(PROG) + 9));
+    sprintf_(s2, 0x803B8794u, (u32)pp_ld_s8(LD(g_prog) + 9));
     strcat_(buf, s2);
-    if (pp_ld_s8(pp_ld_u32(PROG) + 9) == 1) strcat_(buf, str_(0x118));
+    if (pp_ld_s8(LD(g_prog) + 9) == 1) strcat_(buf, str_(0x118));
     else strcat_(buf, str_(0x11C));
     strcat_(buf, str_(0x12C));
 }
@@ -296,15 +296,15 @@ void fe_cir_layout(void)
 {
     const u32 s3 = 0x803B9A86u;
     pp_st_s16(s3, 0);
-    s32 t6 = pp_ld_s8(KIND1);
+    s32 t6 = LD(kind1);
     PP_FRAME_ROM(sp, 0xA0);
     pp_st_s16(0x803B9A88u, 0);
     if (t6 != 0) {
         font_size_set(0xB);
         u32 s6 = sp + 0x50;
-        if (pp_ld_s8(KIND0) != 0) {
+        if (LD(kind0) != 0) {
             pp_st_s16(0x803B9A88u, (s16)(pp_ld_s16(0x803B9A88u) + 0x23));
-            u32 v0 = text_width(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x10C), 0xFFFFFFFFu);
+            u32 v0 = text_width(pp_ld_u32(LD(g_lang_strs) + 0x10C), 0xFFFFFFFFu);
             maxw(v0);
             CV(0x8039BAE0u, "i", "func_8039BAE0", 1, A(s6));
             maxw(text_width(s6, 0xFFFFFFFFu));
@@ -312,7 +312,7 @@ void fe_cir_layout(void)
             maxw(text_width(s6, 0xFFFFFFFFu));
         } else {
             pp_st_s16(0x803B9A88u, (s16)(pp_ld_s16(0x803B9A88u) + 0xF));
-            u32 v0 = text_width(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0x130), 0xFFFFFFFFu);
+            u32 v0 = text_width(pp_ld_u32(LD(g_lang_strs) + 0x130), 0xFFFFFFFFu);
             maxw(v0);
         }
         u32 v0 = text_glyph_height();
@@ -331,7 +331,7 @@ void fe_cir_layout(void)
             w = text_width(s6, 0xFFFFFFFFu);
             if (!(w < s4)) s4 = w;
             u32 t8 = s5 ^ 1;
-            np = pp_ld_s16(NPLAYERS);
+            np = LD(g_num_humans);
             if (np == 1) break;
             s7++;
             s5 = t8;
@@ -355,18 +355,18 @@ void fe_cir_layout(void)
 void fe_cir_setup(void)
 {
     PP_FRAME_ROM(fp, 0x40);
-    for (s32 s0 = 0; s0 < pp_ld_s16(NPLAYERS); s0++)
+    for (s32 s0 = 0; s0 < LD(g_num_humans); s0++)
         profile_mode_set(prof((u32)s0), pp_ld_u32(0x8014A110u));
     pp_st_u32(CIRCUIT, 0);
-    u32 v0 = pp_ld_u32(PROG);
+    u32 v0 = LD(g_prog);
     if (pp_ld_u8(v0 + 4) != 0 && pp_ld_s8(v0 + 9) == 0) {
         pp_st_u8(v0 + 4, 0);
-        v0 = pp_ld_u32(PROG);
+        v0 = LD(g_prog);
     }
     pp_st_s16(0x803B9A84u, pp_ld_s8(v0 + 9));
     if (pp_ld_u8(v0 + 4) != 0) {
         circuit_session_rebuild();
-        u32 t8 = pp_ld_u32(PROG);
+        u32 t8 = LD(g_prog);
         if (!(pp_ld_s8(t8 + 9) < pp_ld_s8(0x80154640u))) {
             s32 k = pp_ld_s8(0x80154451u);
             pp_st_u8(SPIN, 1);
@@ -375,18 +375,18 @@ void fe_cir_setup(void)
                 u32 a2 = lang();
                 u32 v = res_record_find_by_name(pp_ld_u32(0x803B3430u + s0), 0, a2, 1);
                 v = sign_extend_call(v, 0x803B9A50u, 0xFFFFFFFFu, 0);
-                pp_st_u32(TROPHY, v);
+                ST(g_trophy, v);
                 a2 = lang();
                 v = res_record_find_by_name(pp_ld_u32(0x803B343Cu + s0), 0, a2, 1);
-                v = sign_extend_call(v, IDENT, pp_ld_u32(TROPHY), 0x002C6084u);
-                pp_st_u32(TROPHYT, v);
+                v = sign_extend_call(v, IDENT, LD(g_trophy), 0x002C6084u);
+                ST(trophyt, v);
                 v = txt(fp, 0x803B8750u, fp + 0x32);
                 scene_node_tex_set((s32)pp_ld_s16(TROPHYT + 2), v, 0xFFFFFFFFu);
-                u32 h = pp_ld_u32(TROPHYT);
-                SF(0x8012E710u + h * 68u, F(0x803B95B4u));
+                u32 h = LD(trophyt);
+                ST(models, h, scaleB, F(0x803B95B4u));
                 scene_node_color_set((s32)(s16)h, 0x803B3450u);
                 scene_node_color2_set((s32)pp_ld_s16(TROPHYT + 2), 0x803B3450u);
-                scene_node_show(pp_ld_u32(TROPHY), 0, 0xF);
+                scene_node_show(LD(g_trophy), 0, 0xF);
                 mat3_copy(IDENT, 0x803B9A50u);
                 SF(0x803B9A50u + 0x28, -13.0f);
                 SF(0x803B9A50u + 0x24, 0.0f);
@@ -396,10 +396,10 @@ void fe_cir_setup(void)
         }
     }
     CV(0x8039B120u, "", "unl_circuit_progress", 0);
-    pp_st_u32(ROW, 0);
+    ST(g_row, 0);
     pp_st_u8(DLG, 0);
     pp_st_u8(DLG2, 0);
-    pp_st_u8(YESNO, 0);
+    ST(yesno, 0);
     CV(0x8039BB80u, "", "fe_cir_layout", 0);
     view_frame_quads_create();
     CV(0x8039B560u, "", "fe_cir_build", 0);
@@ -409,7 +409,7 @@ void fe_cir_setup(void)
     pp_st_u32(fp + 0x1C, 0);
     pp_st_u32(BOX, ui_box_create(-0x14, 0, -10, 10, 0xC0, 0, 0, 0));
     pp_st_u32(0x803B3408u, NewMultiBlit(0, 0, 0x803B33E4u, 1));
-    pp_st_u8(SETUP, 1);
+    ST(setup_3B340C, 1);
 }
 
 /* cursor step: dir +1 / -1 until fe_cir_row_ok */
@@ -430,7 +430,7 @@ void fe_cir_screen(void)
     PP_FRAME_ROM(fp, 0x88);
     u32 t9 = pp_ld_u32(prof(pp_ld_u8(0x801543D4u)));
     u32 t6 = pp_ld_u32(t9 + 0x2C);
-    pp_st_u32(PROG, pp_ld_u32(t6) + 0x6F4);
+    ST(g_prog, pp_ld_u32(t6) + 0x6F4);
     u32 v0 = LD(g_gstate_latch);
     if (v0 != 1) {
         if (LD(g_gstate) != v0) { set_next_game_state(0x80); return; }
@@ -439,52 +439,52 @@ void fe_cir_screen(void)
     if (pp_ld_s8(SETUP) == 0) CV(0x8039BE48u, "", "fe_cir_setup", 0);
     const u32 s5 = ROW;
     if (row_ok(LD(g_row)) == 0) step_row(s5, 1);
-    if (pp_ld_s8(SPIN) != 0) {
-        f32 f6 = F(DT), f10 = F(0x803B95B8u);
+    if (LD(g_spin) != 0) {
+        f32 f6 = LD(tick_dt), f10 = F(0x803B95B8u);
         f32 f8 = -90.0f * f6;
         f32 f12 = f8 * f10;
         mat3_rotate_y(f12, 0x803B9A50u);
-        if (pp_ld_u32(EDGE) & 7) {
-            u32 h = pp_ld_u32(TROPHY);
-            if (h != 0xFFFFFFFFu) { scene_node_release_one((s32)(s16)h); pp_st_u32(TROPHY, 0xFFFFFFFFu); }
-            h = pp_ld_u32(TROPHYT);
-            if (h != 0xFFFFFFFFu) { scene_node_release_one((s32)(s16)h); pp_st_u32(TROPHYT, 0xFFFFFFFFu); }
-            menu_input_sound_play_two_way(pp_ld_u32(EDGE));
+        if (LD(g_any_edge) & 7) {
+            u32 h = LD(g_trophy);
+            if (h != 0xFFFFFFFFu) { scene_node_release_one((s32)(s16)h); ST(g_trophy, 0xFFFFFFFFu); }
+            h = LD(trophyt);
+            if (h != 0xFFFFFFFFu) { scene_node_release_one((s32)(s16)h); ST(trophyt, 0xFFFFFFFFu); }
+            menu_input_sound_play_two_way(LD(g_any_edge));
             pp_st_u8(SPIN, 0);
-            pp_st_u32(SNAP, 1);
+            ST(snap_3B33C4, 1);
         }
-    } else if (pp_ld_s8(DLG) != 0) {
+    } else if (LD(g_dlg) != 0) {
         CV(0x8039B214u, "", "func_8039B214", 0);
     } else {
-        u32 a1 = pp_ld_u32(EDGE);
+        u32 a1 = LD(g_any_edge);
         int sel = 0;
         if (a1 & 1) {
             snd_play(0x2E, 0, 1, 0);
-            if (pp_ld_s8(DLG2) != 0) { pp_st_u8(DLG2, 0); pp_st_u8(YESNO, 0); pp_st_u32(SNAP, 1); goto tail; }
+            if (LD(dlg2) != 0) { pp_st_u8(DLG2, 0); ST(yesno, 0); ST(snap_3B33C4, 1); goto tail; }
             if (row_ok(0) == 0) { ST(g_row, 2); sel = 1; }
-            else { circuit_session_rebuild(); pp_st_u32(LEAVE, 1); goto tail; }
+            else { circuit_session_rebuild(); ST(g_leave, 1); goto tail; }
         } else if (a1 & 2) {
             snd_play(0x25, 0, 1, 0);
             sel = 1;
         } else if (a1 & 4) {
             snd_play(0x26, 0, 1, 0);
-            if (pp_ld_s8(DLG2) != 0) { pp_st_u8(DLG2, 0); pp_st_u8(YESNO, 0); pp_st_u32(SNAP, 1); }
-            else pp_st_u32(LEAVE, 2);
+            if (LD(dlg2) != 0) { pp_st_u8(DLG2, 0); ST(yesno, 0); ST(snap_3B33C4, 1); }
+            else ST(g_leave, 2);
         } else if (a1 & 0x400) {
-            if (pp_ld_s8(DLG2) == 0) { menu_input_sound_updown(a1); step_row(s5, -1); }
+            if (LD(dlg2) == 0) { menu_input_sound_updown(a1); step_row(s5, -1); }
         } else if (a1 & 0x800) {
-            if (pp_ld_s8(DLG2) == 0) { menu_input_sound_updown(a1); step_row(s5, 1); }
+            if (LD(dlg2) == 0) { menu_input_sound_updown(a1); step_row(s5, 1); }
         } else if (a1 & 0x3000) {
-            if (pp_ld_s8(DLG2) != 0) {
+            if (LD(dlg2) != 0) {
                 menu_input_sound_leftright(a1);
-                pp_st_u8(YESNO, pp_ld_s8(YESNO) == 0);
+                ST(yesno, pp_ld_s8(YESNO) == 0);
             } else {
                 s32 a0 = pp_ld_s32(s5);
                 if (a0 == 2) {
                     menu_input_sound_leftright(a1);
                     const u32 v1 = CIRCUIT;
                     do {
-                        a1 = pp_ld_u32(EDGE);
+                        a1 = LD(g_any_edge);
                         if (a1 & 0x1000) pp_st_s32(v1, pp_ld_s32(v1) - 1);
                         else if (a1 & 0x2000) pp_st_s32(v1, pp_ld_s32(v1) + 1);
                         s32 c = pp_ld_s32(v1);
@@ -494,26 +494,26 @@ void fe_cir_screen(void)
                     } while (v0 == 0);
                 } else if (a0 == 1) {
                     menu_input_sound_leftright(a1);
-                    a1 = pp_ld_u32(EDGE);
+                    a1 = LD(g_any_edge);
                     const u32 v1 = 0x803B9A84u;
                     if (a1 & 0x1000) pp_st_s16(v1, (s16)(pp_ld_s16(v1) - 1));
                     else if (a1 & 0x2000) pp_st_s16(v1, (s16)(pp_ld_s16(v1) + 1));
                     s32 c = pp_ld_s16(v1);
-                    if (c < 0) { pp_st_s16(v1, pp_ld_s8(pp_ld_u32(PROG) + 9)); c = pp_ld_s16(v1); }
-                    if (pp_ld_s8(pp_ld_u32(PROG) + 9) < c) pp_st_s16(v1, 0);
+                    if (c < 0) { pp_st_s16(v1, pp_ld_s8(LD(g_prog) + 9)); c = pp_ld_s16(v1); }
+                    if (pp_ld_s8(LD(g_prog) + 9) < c) pp_st_s16(v1, 0);
                 }
             }
         }
         if (sel) {
             v0 = LD(g_row);
-            if (v0 == 0) { circuit_session_rebuild(); pp_st_u32(LEAVE, 1); }
+            if (v0 == 0) { circuit_session_rebuild(); ST(g_leave, 1); }
             else if (v0 == 2) {
-                if (pp_ld_s8(YESNO) != 0 || pp_ld_s8(KIND0) == 0) {
+                if (pp_ld_s8(YESNO) != 0 || LD(kind0) == 0) {
                     race_record_begin(pp_ld_u32(CIRCUIT));
                     circuit_session_rebuild();
-                    pp_st_u32(LEAVE, 1);
-                } else if (pp_ld_s8(DLG2) != 0) { pp_st_u8(DLG2, 0); pp_st_u8(YESNO, 0); pp_st_u32(SNAP, 1); }
-                else { pp_st_u8(YESNO, 0); pp_st_u8(DLG2, 1); }
+                    ST(g_leave, 1);
+                } else if (LD(dlg2) != 0) { pp_st_u8(DLG2, 0); ST(yesno, 0); ST(snap_3B33C4, 1); }
+                else { ST(yesno, 0); pp_st_u8(DLG2, 1); }
             } else if (v0 == 3) {
                 pp_st_u8(DLG, 1);
                 ST(codeidx, 0);
@@ -526,7 +526,7 @@ void fe_cir_screen(void)
     }
 tail:;
     s32 a1 = 0;
-    if (pp_ld_s16(NPLAYERS) > 0) {
+    if (LD(g_num_humans) > 0) {
         u32 v1 = REC0;
         do {
             u32 v = pp_ld_u32(pp_ld_u32(pp_ld_u32(v1 + 0x48)) + 8);
@@ -541,20 +541,20 @@ tail:;
             }
             a1++;
             v1 += 0x4C;
-        } while (a1 < pp_ld_s16(NPLAYERS));
+        } while (a1 < LD(g_num_humans));
     }
     if (LD(g_abort_flag) != 0) {
         CV(0x8039B00Cu, "", "fe_cir_leave", 0);
         set_next_game_state(4);
-    } else if (pp_ld_u32(LEAVE) != 0) {
+    } else if (LD(g_leave) != 0) {
         CV(0x8039B00Cu, "", "fe_cir_leave", 0);
-        v0 = pp_ld_u32(LEAVE);
+        v0 = LD(g_leave);
         if (v0 == 1) {
             v0 = LD(g_row);
             if (v0 == 0) set_next_game_state(0x80);
             else if (v0 == 2) set_next_game_state(0x80);
         } else if (v0 == 2) set_next_game_state(0x40);
-        pp_st_u32(LEAVE, 0);
+        ST(g_leave, 0);
     }
     CV(0x8039A4D4u, "", "fe_cir_models", 0);
 }
@@ -581,8 +581,8 @@ void fe_cir_models(void)
     SF(sp + 0x4C, f28);
     const u32 fp = sp + 0x3C;
     pp_st_u32(fp, pp_ld_u32(0x803B345Cu));
-    if (pp_ld_u32(BUILT) == 0) return;
-    if (pp_ld_s8(SPIN) == 1) {
+    if (LD(models_e) == 0) return;
+    if (LD(g_spin) == 1) {
         for (u32 s0 = MODELS; s0 != MODELS_E; s0 += 0x40) {
             if (s0 == 0x803B3240u || s0 == 0x803B32C0u || s0 == 0x803B3340u)
                 scene_node_show(pp_ld_u32(s0 + 4), 0, 0xF);
@@ -606,46 +606,46 @@ void fe_cir_models(void)
     f32 f18 = 0.0f;
     s0 = MODELS;
     for (u32 s3 = 0; s3 != 4; s3++, s0 += 0x40) {
-        if (pp_ld_s8(DLG) != 0 || pp_ld_s8(DLG2) != 0) {
+        if (LD(g_dlg) != 0 || LD(dlg2) != 0) {
             scene_node_hide(pp_ld_u32(s0 + 4), 0, 0xF);
             if (s3 == 1) scene_node_hide(pp_ld_u32(s1 + 0x104), 0, 0xF);
             else if (s3 == 2) scene_node_hide(pp_ld_u32(s1 + 0x144), 0, 0xF);
             continue;
         }
         u32 s2 = s0 + 0xC;
-        if (s3 == pp_ld_u32(ROW)) {
+        if (s3 == LD(g_row)) {
             f32 f0 = F(s0 + 8);
             SF(sp + 0x4C, f22);
-            if (f0 < f24) { SF(s0 + 8, f0 + F(0x803B9584u) * F(s5)); f0 = F(s0 + 8); }
+            if (f0 < f24) { SF(s0 + 8, f0 + F(0x803B9584u) * LD(tick_dt)); f0 = F(s0 + 8); }
             if (f24 < f0) SF(s0 + 8, f24);
-            if (pp_ld_u32(SNAP) != 0) SF(s0 + 8, f24);
+            if (LD(snap_3B33C4) != 0) SF(s0 + 8, f24);
         } else {
             f32 f0 = F(s0 + 8);
-            if (f28 < f0) { SF(s0 + 8, f0 - F(0x803B9588u) * F(s5)); f0 = F(s0 + 8); }
+            if (f28 < f0) { SF(s0 + 8, f0 - F(0x803B9588u) * LD(tick_dt)); f0 = F(s0 + 8); }
             if (f0 < f28) SF(s0 + 8, f28);
-            if (pp_ld_u32(SNAP) != 0) SF(s0 + 8, f28);
+            if (LD(snap_3B33C4) != 0) SF(s0 + 8, f28);
         }
         rom_memcpy(sp + 0x54, s0 + 0x30, 0xC);
-        f18 = F(s4);
-        f32 f8 = F(s7);
+        f18 = LD(scale_3B33C8);
+        f32 f8 = LD(g_xpos);
         SF(s0 + 0x34, f22);
         SF(s0 + 0x30, -100.0f * f18 + f8);
         SF(s0 + 0x38, F(0x803B33DCu));
-        if (pp_ld_u32(SNAP) == 0) {
+        if (LD(snap_3B33C4) == 0) {
             f32 f20 = F(sp + 0x58);
             f32 f2 = F(s0 + 0x34);
             f32 f16 = F(0x803BA22Cu);
             f32 f14 = fabsf(f2 - f20);
             if (f16 < (f14 * f30) / 10.0f) f16 = follow_speed(f14, f2, f30, f18);
-            if (f20 + f16 * F(s5) < f2) {
+            if (f20 + f16 * LD(tick_dt) < f2) {
                 pp_st_u8(sp + 0x4B, 0);
-                SF(s0 + 0x34, f20 + f16 * F(s5));
+                SF(s0 + 0x34, f20 + f16 * LD(tick_dt));
                 SF(0x803BA22Cu, f16);
             } else {
                 SF(0x803BA22Cu, f16);
-                if (f2 < f20 - f16 * F(s5)) {
+                if (f2 < f20 - f16 * LD(tick_dt)) {
                     pp_st_u8(sp + 0x4B, 0);
-                    SF(s0 + 0x34, f20 - f16 * F(s5));
+                    SF(s0 + 0x34, f20 - f16 * LD(tick_dt));
                     SF(0x803BA22Cu, f16);
                 }
             }
@@ -656,7 +656,7 @@ void fe_cir_models(void)
         else s2 = txt(sp, 0x803B87D8u, sp + 0x42);
         scene_node_tex_set((s32)pp_ld_s16(s0 + 6), s2, 0xFFFFFFFFu);
         {
-            f32 f14 = F(s6) * F(s4);
+            f32 f14 = LD(g_pitch) * LD(scale_3B33C8);
             f32 f0 = F(0x803B33D4u), f2 = F(s0 + 0x34);
             if (f0 + f14 < f2) pp_st_u8(s0 + 0x3C, 0);
             else {
@@ -673,9 +673,9 @@ void fe_cir_models(void)
         if (s3 == 1 || s3 == 2) {
             const u32 o = s3 == 1 ? 0x100u : 0x140u;            /* the sub-model record s1 + o */
             const u32 tr = s3 == 1 ? 0x803B31CCu : 0x803B320Cu;  /* its transform (record + 0xC) */
-            f18 = F(s4);
+            f18 = LD(scale_3B33C8);
             SF(s1 + o + 8, F(s0 + 8));
-            SF(s1 + o + 0x30, 100.0f * f18 + F(s7));
+            SF(s1 + o + 0x30, 100.0f * f18 + LD(g_xpos));
             SF(s1 + o + 0x34, F(s0 + 0x34));
             SF(s1 + o + 0x38, F(s0 + 0x38));
             mat3_scale(IDENT, tr, f18);
@@ -692,24 +692,24 @@ void fe_cir_models(void)
             scene_node_hide(pp_ld_u32(s0 + 4), 0, 0xF);
         } else if (pp_ld_u8(s0 + 0x3C) == 0) {
             scene_node_hide(pp_ld_u32(s0 + 4), 0, 0xF);
-            f22 = f22 - F(s6) * F(s4);
+            f22 = f22 - LD(g_pitch) * LD(scale_3B33C8);
         } else {
             scene_node_show(pp_ld_u32(s0 + 4), 0, 0xF);
-            f22 = f22 - F(s6) * F(s4);
+            f22 = f22 - LD(g_pitch) * LD(scale_3B33C8);
         }
     }
     /* the trophy record s1 + 0x1C0 */
     rom_memcpy(sp + 0x54, 0x803B32B0u, 0xC);
     {
         f32 f2 = F(0x803B958Cu);
-        SF(s1 + 0x1C8, F(s1 + 0x1C8) + f2 * F(s5));
+        SF(s1 + 0x1C8, F(s1 + 0x1C8) + f2 * LD(tick_dt));
         f32 f0 = F(s1 + 0x1C8);
         if (f2 < f0) SF(s1 + 0x1C8, f0 - f2);
     }
     {
-        f32 f0 = F(0x803B33E0u), f6 = F(s7), f2 = F(0x803B33DCu);
+        f32 f0 = F(0x803B33E0u), f6 = LD(g_xpos), f2 = F(0x803B33DCu);
         f32 f8 = f6 * f0;
-        f18 = F(s4);
+        f18 = LD(scale_3B33C8);
         SF(s1 + 0x1F8, f0);
         f32 f6b = -140.0f * f18;
         f32 f4 = f8 / f2;
@@ -717,13 +717,13 @@ void fe_cir_models(void)
         SF(s1 + 0x1F0, f4 + f6b);
         SF(s1 + 0x1F4, (f10 * f0) / f2);
     }
-    if (pp_ld_u32(SNAP) == 0) {
+    if (LD(snap_3B33C4) == 0) {
         f32 f20 = F(sp + 0x58), f16 = F(s1 + 0x1F4);
         f32 f2 = F(0x803BA228u);
         f32 f14 = fabsf(f16 - f20);
         if (f2 < (f14 * f30) / 10.0f) f2 = follow_speed(f14, f16, f30, f18);
-        if (f20 + f2 * F(s5) < f16) { SF(s1 + 0x1F4, f20 + f2 * F(s5)); SF(0x803BA228u, f2); }
-        else if (f16 < f20 - f2 * F(s5)) { SF(s1 + 0x1F4, f20 - f2 * F(s5)); SF(0x803BA228u, f2); }
+        if (f20 + f2 * LD(tick_dt) < f16) { SF(s1 + 0x1F4, f20 + f2 * LD(tick_dt)); SF(0x803BA228u, f2); }
+        else if (f16 < f20 - f2 * LD(tick_dt)) { SF(s1 + 0x1F4, f20 - f2 * LD(tick_dt)); SF(0x803BA228u, f2); }
         else SF(0x803BA228u, 180.0f * f18);
     }
     {
@@ -732,7 +732,7 @@ void fe_cir_models(void)
         mat3_turn_z(F(s1 + 0x1C8), t);
         mat3_tilt_x(f26, t);
     }
-    if (pp_ld_s8(DLG) != 0 || pp_ld_s8(DLG2) != 0) {
+    if (LD(g_dlg) != 0 || LD(dlg2) != 0) {
         scene_node_hide(pp_ld_u32(s1 + 0x1C4), 0, 0xF);
         scene_node_hide(pp_ld_u32(s1 + 0x244), 0, 0xF);
     } else {
@@ -740,7 +740,7 @@ void fe_cir_models(void)
         scene_node_show(pp_ld_u32(s1 + 0x244), 0, 0xF);
     }
     if (pp_ld_s8(sp + 0x4B) == 1) SF(0x803BA22Cu, f28);
-    pp_st_u32(SNAP, 0);
+    ST(snap_3B33C4, 0);
 }
 
 /* ---- 0x803A5948 (blit Info callback) --------------------------------------------------------- */
@@ -769,52 +769,52 @@ void fe_cir_code_input(void)
     u32 rp = LD(g_any_repeat);
     if (rp & 0x400) {
         code_sfx(0x28);
-        s32 v = pp_ld_s16(CODECUR);
+        s32 v = LD(codecur);
         pp_st_u16(CODECUR, (u16)(v == -2 ? 0x15 : v < 8 ? v + 0x18 : v < 12 ? -2 : v - 12));
     } else if (rp & 0x800) {
         code_sfx(0x27);
-        s32 v = pp_ld_s16(CODECUR);
+        s32 v = LD(codecur);
         pp_st_u16(CODECUR, (u16)(v == -2 ? 9 : v < 0x14 ? v + 12 : v < 0x18 ? -2 : v - 0x18));
     } else if (rp & 0x1000) {
         code_sfx(0x29);
-        s32 v = pp_ld_s16(CODECUR);
+        s32 v = LD(codecur);
         pp_st_u16(CODECUR, (u16)(v == -2 ? 0x1F : v == 0x18 ? -2 : v % 12 == 0 ? v + 11 : v - 1));
     } else if (rp & 0x2000) {
         code_sfx(0x2C);
-        s32 v = pp_ld_s16(CODECUR);
+        s32 v = LD(codecur);
         pp_st_u16(CODECUR, (u16)(v == -2 ? 0x18 : v == 0x1F ? -2 : v % 12 == 11 ? v - 11 : v + 1));
     }
-    u32 e = pp_ld_u32(EDGE);
+    u32 e = LD(g_any_edge);
     if (e & 2) {
         code_sfx(0x25);
-        s32 v = pp_ld_s16(CODECUR);
+        s32 v = LD(codecur);
         if (v == -2) {
-            s32 n = pp_ld_s16(CODEIDX);
+            s32 n = LD(codeidx);
             if (n <= 0) return;
             pp_st_u16(CODEIDX, (u16)(n - 1));
-            pp_st_u8(CODEBUF + (u32)(s32)pp_ld_s16(CODEIDX), 0x2E);
+            pp_st_u8(CODEBUF + (u32)(s32)LD(codeidx), 0x2E);
             pp_st_u8(0x803B341Cu, 0);
             pp_st_u8(0x803B3420u, 0);
             return;
         }
-        s32 n = pp_ld_s16(CODEIDX);
+        s32 n = LD(codeidx);
         if (!(n < 0x14)) return;
         pp_st_u8(CODEBUF + (u32)n, pp_ld_u8(LD(code_symbols.chars) + (u32)v));
         pp_st_u16(CODEIDX, (u16)(n + 1));
-        if (pp_ld_s16(CODEIDX) != 0x14) return;
+        if (LD(codeidx) != 0x14) return;
         s32 r = circuit_code_apply(CODEBUF);
         if (r == 0) { pp_st_u8(0x803B341Cu, 1); return; }
         if (r == -1) { pp_st_u8(0x803B3420u, 1); return; }
         pp_st_u8(DLG, 0);
         CV(0x8039B120u, "", "unl_circuit_progress", 0);
-        pp_st_u32(SNAP, 1);
-        pp_st_u16(0x803B9A84u, (u16)(s32)pp_ld_s8(pp_ld_u32(PROG) + 9));
+        ST(snap_3B33C4, 1);
+        pp_st_u16(0x803B9A84u, (u16)(s32)pp_ld_s8(LD(g_prog) + 9));
         return;
     }
     if (e & 5) {
         menu_input_sound_play_two_way(e);
         pp_st_u8(DLG, 0);
-        pp_st_u32(SNAP, 1);
+        ST(snap_3B33C4, 1);
     }
 }
 

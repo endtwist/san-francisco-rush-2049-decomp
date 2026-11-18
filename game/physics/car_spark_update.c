@@ -142,7 +142,7 @@ void pp_car_spark_update(u32 ipa_s1, s32 arg1, s32 ipa_s2, f32 ipa_f20, f32 ipa_
                     }
                 if (pp_visual_show_set(pp_ld_s16(ipa_s1 + 4 /*.state*/) >= 0, ipa_s1) != 0)
                     {
-                        model_part_set((s32)pp_ld_u16(0x801427C0u + (u32)ipa_s2 * 2u), 0, (s32)pp_ld_u16(0x80161368u + (u32)pp_ld_s16(ipa_s1 + 4 /*.state*/) * 2u));
+                        model_part_set((s32)LD(texframes, ipa_s2, tex_id), 0, (s32)pp_ld_u16(0x80161368u + (u32)pp_ld_s16(ipa_s1 + 4 /*.state*/) * 2u));
                         return;
                     }
             }

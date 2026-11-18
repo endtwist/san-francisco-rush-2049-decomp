@@ -47,7 +47,7 @@ s32 pp_audio_options_draw(u32 arg0)
     u32 s6 = 0x80146108u;
     for (s32 row = 0; row != 4; row++) {
         s32 xv = (s16)(cx + 5), xl = (s16)(cx - 5);
-        COLOR(row == pp_ld_s32(0x80110638u) ? 0x16 : 1);
+        COLOR(row == LD(audio_options.selected_row) ? 0x16 : 1);
         u32 w = width(pp_ld_u32(tbl(0x4E) + (u32)row * 4u));
         s32 yy = (s16)y;
         DRAW((u32)xl - w, yy, pp_ld_u32(tbl(0x4E) + (u32)row * 4u));

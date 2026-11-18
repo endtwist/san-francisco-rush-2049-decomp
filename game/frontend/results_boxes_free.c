@@ -18,7 +18,7 @@ void pp_results_boxes_free(void)
         s32 i;
         if (LD(g_results.sound_handles) != 0)
             {
-                ui_box_release(pp_ld_u32(0x80146208u));
+                ui_box_release(LD(g_results.sound_handles));
                 ST(g_results.sound_handles, 0);
             }
         for (i = 0; i < LD(g_num_humans); i++)

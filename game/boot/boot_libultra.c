@@ -75,10 +75,10 @@ void bl_pack_request(u32 cmd)
     PP_FRAME_ROM(fp, 0x18); (void)fp;
     u32 p;
     for (p = PIFRAM; p < 0x80037ADCu; p += 4) pp_st_u32(p, 0);
-    pp_st_u32(PIFRAM + 0x3C, 1);
+    ST(pifram, 7, mq_fullq, 1);
     const u8 blk[8] = { 0xFF, 1, 3, (u8)cmd, 0xFF, 0xFF, 0xFF, 0xFF };
     p = PIFRAM;
-    for (u32 i = 0; (s32)i < pp_ld_u8(MAXCONT); i++, p += 8)
+    for (u32 i = 0; (s32)i < LD(maxcont); i++, p += 8)
         for (int k = 0; k < 8; k++) pp_st_u8(p + (u32)k, blk[k]);
     pp_st_u8(p, 0xFE);
 }
@@ -88,10 +88,10 @@ void bl_pack_read(void)
     PP_FRAME_ROM(fp, 0x18); (void)fp;
     u32 p;
     for (p = PIFRAM; p < 0x80037ADCu; p += 4) pp_st_u32(p, 0);
-    pp_st_u32(PIFRAM + 0x3C, 1);
+    ST(pifram, 7, mq_fullq, 1);
     const u8 blk[8] = { 0xFF, 1, 4, 1, 0xFF, 0xFF, 0xFF, 0xFF };
     p = PIFRAM;
-    for (u32 i = 0; (s32)i < pp_ld_u8(MAXCONT); i++, p += 8)
+    for (u32 i = 0; (s32)i < LD(maxcont); i++, p += 8)
         for (int k = 0; k < 8; k++) pp_st_u8(p + (u32)k, blk[k]);
     pp_st_u8(p, 0xFE);
 }
@@ -100,7 +100,7 @@ void bl_pack_read(void)
 void bl_cont_get_init(u32 bitp, u32 status)
 {
     u32 bits = 0, p = PIFRAM;
-    for (u32 i = 0; (s32)i < pp_ld_u8(MAXCONT); i++, p += 8, status += 4) {
+    for (u32 i = 0; (s32)i < LD(maxcont); i++, p += 8, status += 4) {
         /* the ROM copies the 8-byte block to its frame (lwl/lwr) and reads it there */
         u8 rx = pp_ld_u8(p + 2);
         u8 err = (u8)((rx & 0xC0) >> 4);
@@ -128,14 +128,14 @@ s32 bl_cont_init(u32 mq, u32 bitp, u32 status)
         osSetTimer(fp + 0x40, 0, d >> 32, d, 0, 0, fp + 0x28, fp + 0x6C);
         rom_osRecvMesg(fp + 0x28, fp + 0x6C, 1);
     }
-    pp_st_u8(MAXCONT, 4);
+    ST(maxcont, 4);
     __osPackRequestData(0);
     __osSiRawStartDma(1, PIFRAM);
     rom_osRecvMesg(mq, fp + 0x6C, 1);
     pp_st_s32(fp + 0x68, __osSiRawStartDma(0, PIFRAM));
     rom_osRecvMesg(mq, fp + 0x6C, 1);
     __osContGetInitData(bitp, status);
-    pp_st_u8(LASTCMD, 0);
+    ST(lastcmd, 0);
     __osSiCreateAccessQueue();
     rom_osCreateMesgQueue(0x80037B08u, 0x80037B20u, 1);
     return pp_ld_s32(fp + 0x68);
@@ -146,13 +146,13 @@ s32 bl_cont_start_query(u32 mq)
 {
     PP_FRAME_ROM(fp, 0x20);
     __osSiGetAccess();
-    if (pp_ld_u8(LASTCMD) != 0) {
+    if (LD(lastcmd) != 0) {
         __osPackRequestData(0);
         __osSiRawStartDma(1, PIFRAM);
         rom_osRecvMesg(mq, 0, 1);
     }
     pp_st_s32(fp + 0x1C, __osSiRawStartDma(0, PIFRAM));
-    pp_st_u8(LASTCMD, 0);
+    ST(lastcmd, 0);
     __osSiRelAccess();
     return pp_ld_s32(fp + 0x1C);
 }
@@ -167,13 +167,13 @@ s32 bl_cont_start_read(u32 mq)
 {
     PP_FRAME_ROM(fp, 0x20);
     __osSiGetAccess();
-    if (pp_ld_u8(LASTCMD) != 1) {
+    if (LD(lastcmd) != 1) {
         __osPackReadData();
         __osSiRawStartDma(1, PIFRAM);
         rom_osRecvMesg(mq, 0, 1);
     }
     pp_st_s32(fp + 0x1C, __osSiRawStartDma(0, PIFRAM));
-    pp_st_u8(LASTCMD, 1);
+    ST(lastcmd, 1);
     __osSiRelAccess();
     return pp_ld_s32(fp + 0x1C);
 }
@@ -181,7 +181,7 @@ s32 bl_cont_start_read(u32 mq)
 void bl_cont_get_read(u32 pad)
 {
     u32 p = PIFRAM;
-    for (s32 i = 0; i < pp_ld_u8(MAXCONT); i++, p += 8, pad += 6) {
+    for (s32 i = 0; i < LD(maxcont); i++, p += 8, pad += 6) {
         u8 err = (u8)((pp_ld_u8(p + 2) & 0xC0) >> 4);
         pp_st_u8(pad + 4, err);
         if (err == 0) {
@@ -199,7 +199,7 @@ void bl_set_timer_intr(u64 v)
     PP_FRAME_ROM(fp, 0x28);
     pp_st_u32(fp + 0x1C, __osDisableInt());
     pp_st_u32(TIMERCNT, rom_osGetCount());
-    u64 c = pp_ld_u32(TIMERCNT) + v;
+    u64 c = LD(timercnt) + v;
     pp_st_u64(fp + 0x20, c);
     __osSetCompare(c);
     __osRestoreInt(pp_ld_u32(fp + 0x1C));
@@ -210,17 +210,17 @@ u64 bl_insert_timer(u32 t)
 {
     PP_FRAME_ROM(fp, 0x38);
     pp_st_u32(fp + 0x24, __osDisableInt());
-    u32 head = pp_ld_u32(TIMERLIST);
+    u32 head = LD(timerlist);
     u32 it = pp_ld_u32(head);
     u64 tim = pp_ld_u64(t + 0x10);
-    while (it != pp_ld_u32(TIMERLIST) && tim > pp_ld_u64(it + 0x10)) {
+    while (it != LD(timerlist) && tim > pp_ld_u64(it + 0x10)) {
         tim -= pp_ld_u64(it + 0x10);
         it = pp_ld_u32(it);
     }
     pp_st_u32(fp + 0x34, it);
     pp_st_u64(fp + 0x28, tim);
     pp_st_u64(t + 0x10, tim);
-    if (it != pp_ld_u32(TIMERLIST)) pp_st_u64(it + 0x10, pp_ld_u64(it + 0x10) - tim);
+    if (it != LD(timerlist)) pp_st_u64(it + 0x10, pp_ld_u64(it + 0x10) - tim);
     pp_st_u32(t, it);
     pp_st_u32(t + 4, pp_ld_u32(it + 4));
     pp_st_u32(pp_ld_u32(it + 4), t);
@@ -242,7 +242,7 @@ s32 bl_set_timer(u32 t, u64 countdown, u64 interval, u32 mq, u32 msg)
     pp_st_u32(t + 0x1C, msg);
     u64 v = __osInsertTimer(t);
     pp_st_u64(fp + 0x18, v);
-    if (pp_ld_u32(pp_ld_u32(TIMERLIST)) == t)
+    if (pp_ld_u32(LD(timerlist)) == t)
         __osSetTimerIntr(v >> 32, v);
     return 0;
 }
@@ -251,21 +251,21 @@ s32 bl_set_timer(u32 t, u64 countdown, u64 interval, u32 mq, u32 msg)
 void bl_timer_interrupt(void)
 {
     PP_FRAME_ROM(fp, 0x28);
-    u32 head = pp_ld_u32(TIMERLIST);
+    u32 head = LD(timerlist);
     if (pp_ld_u32(head) == head) return;
     for (;;) {
-        u32 t = pp_ld_u32(pp_ld_u32(TIMERLIST));
+        u32 t = pp_ld_u32(LD(timerlist));
         pp_st_u32(fp + 0x24, t);
-        if (t == pp_ld_u32(TIMERLIST)) {
+        if (t == LD(timerlist)) {
             __osSetCompare(0);
-            pp_st_u32(TIMERCNT, 0);
+            ST(timercnt, 0);
             return;
         }
         u32 count = rom_osGetCount();
         pp_st_u32(fp + 0x20, count);
-        u32 elapsed = count - pp_ld_u32(TIMERCNT);
+        u32 elapsed = count - LD(timercnt);
         pp_st_u32(fp + 0x1C, elapsed);
-        pp_st_u32(TIMERCNT, count);
+        ST(timercnt, count);
         if (elapsed < pp_ld_u64(t + 0x10)) {
             pp_st_u64(t + 0x10, pp_ld_u64(t + 0x10) - elapsed);
             u64 v = pp_ld_u64(t + 0x10);

@@ -27,7 +27,7 @@ void pp_text_cmd_queue_replay(s32 arg)
         rom_osRecvMesg(0x801461D0u, 0, 1);
         pp_st_s8(0x8011473Cu, (s8)arg);
         text_style_defaults(0x80149B48u, 0x80114748u, 0x80149D92u, 0x80149D9Eu, 0x80149DA0u, 0x80149B60u, 0x80149B70u);
-        text_font_set((s32)pp_ld_s8(0x80149DA0u));
+        text_font_set((s32)LD(g_text.font));
         pp_st_u32(0x80149B88u, pp_ld_u32(0x80149B88u) & 32768);
         n = pp_ld_s32(0x80149DD0u);
         for (i = 0; i < n; )

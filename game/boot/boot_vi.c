@@ -43,7 +43,7 @@ void bv_mode_build(void)
     pp_st_u32(fp + 0x34, osSetIntMask(1));
     if (pp_ld_u32(0x8002B014u) == 0x8002EC00u) pp_st_u32(0x8002B014u, 0x8002EC50u);
     else pp_st_u32(0x8002B014u, 0x8002EC00u);
-    rom_memcpy(pp_ld_u32(0x8002B014u), pp_ld_u32(0x8002EBFCu), 0x50);
+    rom_memcpy(pp_ld_u32(0x8002B014u), LD(gViewportStruct), 0x50);
     u32 m = pp_ld_u32(0x8002B014u), base = LD(gViewportStruct);
     {
         u32 a = pp_ld_u32(m + 0x20), b = pp_ld_u32(base + 0x20);

@@ -25,7 +25,7 @@ s32 pp_dataGetSample(u16 identifier, u32 sample)
         pp_st_u16(0x80042648u, identifier);
         for (i = 0; i < LD(data_registry.sample_dir_count); i++)
             {
-                record = sndBSearch(0x80042648u, pp_ld_u32(0x800385A8u + (u32)i * 12u + 0 /*RegisteredSamples.records*/), (s32)pp_ld_u16(0x800385A8u + (u32)i * 12u + 8 /*RegisteredSamples.count*/), 28u, 0x80016CE0u);
+                record = sndBSearch(0x80042648u, LD(arr_800385A8, i, records), (s32)LD(arr_800385A8, i, count), 28u, 0x80016CE0u);
                 if (record != 0)
                     {
                         payload = record + 12 /*SampleRecord.descriptor*/;

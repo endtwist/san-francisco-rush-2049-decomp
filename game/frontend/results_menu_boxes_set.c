@@ -22,13 +22,13 @@ s32 pp_text_font_set(s32 selection)
         ST(g_text.font, (s8)selection);
         if (selection != -1)
             {
-                if (pp_st_s32(0x80149780u, res_slot_find(pp_ld_s8(0x80149DA0u) + 38, -1)) < 0)
+                if (pp_st_s32(0x80149780u, res_slot_find(LD(g_text.font) + 38, -1)) < 0)
                     {
-                        res_slot_activate(pp_st_s32(0x80149780u, res_request(pp_ld_s8(0x80149DA0u) + 38, 0, 0, 1, 0)));
+                        res_slot_activate(pp_st_s32(0x80149780u, res_request(LD(g_text.font) + 38, 0, 0, 1, 0)));
                     }
-                if (pp_st_s32(0x801497A4u, res_slot_find(pp_ld_s8(0x80149DA0u) + 22, -1)) < 0)
+                if (pp_st_s32(0x801497A4u, res_slot_find(LD(g_text.font) + 22, -1)) < 0)
                     {
-                        res_slot_activate(pp_st_s32(0x801497A4u, res_request(pp_ld_s8(0x80149DA0u) + 22, 0, 0, 0, pp_ld_s32(0x80114740u))));
+                        res_slot_activate(pp_st_s32(0x801497A4u, res_request(LD(g_text.font) + 22, 0, 0, 0, pp_ld_s32(0x80114740u))));
                     }
                 text_font_tables_refresh(old != selection);
             }
@@ -64,7 +64,7 @@ void pp_results_menu_boxes_set(s32 mode)
                 rom_osRecvMesg(0x801461D0u, 0, 1);
                 old = pp_text_font_set(13);
                 rom_osSendMesg(0x801461D0u, 0, 0);
-                width = text_width(pp_ld_u32(pp_ld_u32(0x8017A4E0u + 4 /*.unk4*/) + 252 /*.unkFC*/), -1);
+                width = text_width(pp_ld_u32(LD(g_lang_strs) + 252 /*.unkFC*/), -1);
                 x = pp_ld_u8(0x80114724u + 0 * 1u);
                 y = pp_ld_u8(0x80114724u + 1 * 1u);
                 h = (s16)text_line_height();
@@ -78,7 +78,7 @@ void pp_results_menu_boxes_set(s32 mode)
                     {
                         if (results_menu_row_enabled(i) == 1)
                             {
-                                y = text_width(pp_ld_u32(pp_ld_u32(0x8017A4E0u + 16 /*.unk10*/) + (u32)(pp_ld_u16(pp_ld_u32(0x8017A4E0u + 12 /*.unkC*/) + 90 /*.unk5A*/) + i) * 4u), -1);
+                                y = text_width(pp_ld_u32(LD(menu_assets.strings) + (u32)(pp_ld_u16(LD(menu_assets.header) + 90 /*.unk5A*/) + i) * 4u), -1);
                                 count++;
                                 if (width < y)
                                     {

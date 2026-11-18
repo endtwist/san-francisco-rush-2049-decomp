@@ -70,16 +70,16 @@ void pp_audio_options_anim(void)
                 pp_st_f32(0x801102B4u + (u32)(i + 4) * 64u + 48 /*.pos*/ + 0 * 4u, 1.5e2f);
                 ST(arr_801102B4, i + 4, pos[1], LD(arr_801102B4, i, pos[1]));
                 ST(arr_801102B4, i + 4, pos[2], LD(arr_801102B4, i, pos[2]));
-                mat3_tilt_x(pp_ld_f32(0x801102B4u + (u32)i * 64u + 8 /*.ang*/) - 1.5707964f, 0x801102B4u + (u32)i * 64u + 12 /*.mat*/);
+                mat3_tilt_x(LD(arr_801102B4, i, ang) - 1.5707964f, 0x801102B4u + (u32)i * 64u + 12 /*.mat*/);
                 rom_memcpy(0x801102B4u + (u32)(i + 4) * 64u + 12 /*.mat*/, 0x801102B4u + (u32)i * 64u + 12 /*.mat*/, 36);
                 if (1.5707964f < LD(arr_801102B4, i, ang))
-                    name = MBOX_FindTexture_Err(2148661004u, _fp + 60, 0, (s32)(s8)(pp_ld_u8(0x80140BDCu) - 1), 1);
+                    name = MBOX_FindTexture_Err(2148661004u, _fp + 60, 0, (s32)(s8)(LD(g_lang) - 1), 1);
                 else
-                    name = MBOX_FindTexture_Err(2148661020u, _fp + 60, 0, (s32)(s8)(pp_ld_u8(0x80140BDCu) - 1), 1);
-                scene_node_tex_set((s16)pp_ld_s32(0x801102B4u + (u32)i * 64u + 4 /*.handle*/), name, -1);
-                scene_node_tex_set((s16)pp_ld_s32(0x801102B4u + (u32)(i + 4) * 64u + 4 /*.handle*/), name, -1);
-                scene_node_show(pp_ld_s32(0x801102B4u + (u32)i * 64u + 4 /*.handle*/), 0, 15);
-                scene_node_show(pp_ld_s32(0x801102B4u + (u32)(i + 4) * 64u + 4 /*.handle*/), 0, 15);
+                    name = MBOX_FindTexture_Err(2148661020u, _fp + 60, 0, (s32)(s8)(LD(g_lang) - 1), 1);
+                scene_node_tex_set((s16)LD(arr_801102B4, i, handle), name, -1);
+                scene_node_tex_set((s16)LD(arr_801102B4, i + 4, handle), name, -1);
+                scene_node_show(LD(arr_801102B4, i, handle), 0, 15);
+                scene_node_show(LD(arr_801102B4, i + 4, handle), 0, 15);
                 y = y - 4.0e1f;
             }
         rom_memcpy(_fp + 48, 0x801102B4u + 8 * 64u + 48 /*.pos*/, 12);
@@ -107,7 +107,7 @@ void pp_audio_options_anim(void)
                     else
                         pp_st_f32(0x801543D0u, 1.8e2f * LD(audio_options.speed_scale));
             }
-        mat3_turn_z(pp_ld_f32(0x801102B4u + 8 * 64u + 8 /*.ang*/), 0x801102B4u + 8 * 64u + 12 /*.mat*/);
+        mat3_turn_z(LD(audio_options.selector.angle), 0x801102B4u + 8 * 64u + 12 /*.mat*/);
         mat3_tilt_x(1.5707964f, 0x801102B4u + 8 * 64u + 12 /*.mat*/);
         mat3_scale(0x801102B4u + 8 * 64u + 12 /*.mat*/, 0x801102B4u + 8 * 64u + 12 /*.mat*/, 0.4f);
         ST(audio_options.snap, 0);

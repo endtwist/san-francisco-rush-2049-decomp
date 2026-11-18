@@ -43,7 +43,7 @@ void pp_target_hit_turn_start(u32 t)
         pp_st_u8(t + 4 /*Target.flags*/, (u8)(pp_ld_u8(t + 4 /*Target.flags*/) & ~6));
         pp_st_u32(v + 0 /*Visual.next*/, LD(freelist));
         ST(freelist, v);
-        car_sfx_play_at(pp_ld_s32(0x80117530u + (u32)pp_ld_s16(t + 16 /*Target.type*/) * 48u + 28 /*TargInfo.sound*/), (s32)pp_ld_s8(t + 92 /*Target.slot*/), t + 56 /*Target.soundPos*/, 2);
+        car_sfx_play_at(LD(object_models, pp_ld_s16(t + 16 /*Target.type*/), trackA), (s32)pp_ld_s8(t + 92 /*Target.slot*/), t + 56 /*Target.soundPos*/, 2);
     }
 }
 

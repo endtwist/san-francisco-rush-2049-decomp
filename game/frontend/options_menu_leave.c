@@ -27,7 +27,7 @@ void pp_options_menu_leave(void)
             {
                 if (LD(options_menu.blit) != 0)
                     {
-                        RemoveBlit(pp_ld_s32(0x80116D98u));
+                        RemoveBlit(LD(options_menu.blit));
                         ST(options_menu.blit, 0);
                     }
                 new_var2 = 0;

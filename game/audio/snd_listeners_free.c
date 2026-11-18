@@ -31,7 +31,7 @@ void pp_object_activate(u32 arg0)
                 list_remove(0x80146188u, arg0);
                 pp_st_s8(arg0 + 9 * 1u, 0);
             }
-        list_insert_before(0x80146170u, arg0, pp_ld_u32(0x80146170u + 8 /*List.head*/));
+        list_insert_before(0x80146170u, arg0, LD(snd_listener_free_list.head));
         pp_st_s8(arg0 + 8 * 1u, 1);
         rom_osSendMesg(0x80142728u, 0, 0);
     }

@@ -27,18 +27,18 @@ void pp_voice_request_post(u32 s4)
                 u32 s1 = pp_ld_u32(s0 + 4);
                 if (v0 == t7) {
                     list_remove(active, s0);
-                    list_insert_before(freel, s0, pp_ld_u32(freel + 8));
+                    list_insert_before(freel, s0, LD(voice_req_free_list.head));
                     v0 = pp_ld_u32(s4 + 0xC);
                 }
                 s0 = s1;
             }
             pp_st_u8(v0, 0);
             pp_st_u32(v0 + 8, 0);
-            list_insert_before(freel, s4, pp_ld_u32(freel + 8));
+            list_insert_before(freel, s4, LD(voice_req_free_list.head));
             return;
         }
     }
-    list_insert_before(active, s4, pp_ld_u32(active + 8));
+    list_insert_before(active, s4, LD(voice_req_active_list.head));
 }
 
 PPRet pp_thunk_voice_request_post(const PPArg *a)

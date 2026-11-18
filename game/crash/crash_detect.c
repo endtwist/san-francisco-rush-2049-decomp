@@ -22,6 +22,7 @@
  */
 #include "crash/crash.h"
 #include "rom_calls.h"
+#include "state.h"
 
 #define G_MODE   0x8014A110u
 #define G_PREC   0x80152818u
@@ -34,7 +35,7 @@ static f32 vmag(u32 v) { return vec3_length(v); }
 static void crash_set(u32 car)
 {
     s32 slot = pp_ld_s16(car + 0x7C6);
-    s32 mode = pp_ld_s32(G_MODE);
+    s32 mode = LD(g_game_mode);
     s32 s8slot = (s8)slot;
     if (mode == 6 || mode == 4)
         pp_call_v(0x803914B4u, "iii", "overlay_803914B4", 3, pp_ai((u32)s8slot), pp_ai((u32)s8slot), pp_ai((u32)-1));
@@ -78,7 +79,7 @@ void crash_detect(u32 car)
     }
 
     /* 3. impact / overspeed / spin (not in battle) */
-    s32 mode = pp_ld_s32(G_MODE);
+    s32 mode = LD(g_game_mode);
     int hit = 0;
     if (mode != 6) {
         if (pp_ld_f32(car + 0x63C) < m) hit = 1;
@@ -88,7 +89,7 @@ void crash_detect(u32 car)
             if (10.0f < r || r < -10.0f) hit = 1;
         }
     }
-    if (hit && pp_ld_s8(car + 0x640) == 0 && !(pp_ld_s8(car + 0x7CC) == 2 && pp_ld_s8(G_HUMAN_NOCRASH) != 0))
+    if (hit && pp_ld_s8(car + 0x640) == 0 && !(pp_ld_s8(car + 0x7CC) == 2 && LD(human_nocrash) != 0))
         pp_st_s8(car + 0x640, 1);
 
     /* 4. roof */

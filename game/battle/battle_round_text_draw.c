@@ -52,7 +52,7 @@ s32 pp_battle_round_text_draw(u32 rec)
             u32 idx = pp_ld_u16(LD(menu_assets.header) + 0x70);
             pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf), pp_ai(0x801210E0u),
                       pp_ai(pp_ld_u32(rp) + 0x14), pp_ai(pp_ld_u32(LD(menu_assets.strings) + idx * 4u)));
-            text_color_set(pp_ld_u32(0x801146ACu + pp_ld_u32(0x8015698Cu) * 4u));
+            text_color_set(pp_ld_u32(0x801146ACu + LD(p1_cur, 5, buttons) * 4u));
         }
     }
     u32 w = text_width(str, -1);

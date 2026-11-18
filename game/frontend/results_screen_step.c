@@ -38,7 +38,7 @@ void pp_results_screen_step(void)
                         {
                             if ((LD(players, i, edge) & 3) != 0 || viDeadlinePassed() != 0)
                                 {
-                                    menu_input_sound_play(pp_ld_u32(0x8014A118u + (u32)i * 76u + 4 /*Rec76.w4*/));
+                                    menu_input_sound_play(LD(players, i, edge));
                                     results_screen_mode_set(3);
                                 }
                         }
@@ -63,8 +63,8 @@ void pp_results_screen_step(void)
                     {
                         if (LD(g_game_mode) == 2 && LD(layers, 5, handle[5]) != 0)
                             {
-                                res_release_by_id(pp_ld_s8(0x8014978Cu) + 139);
-                                pp_st_s32(0x801461A8u, pak_ghost_compress(pp_ld_s32(0x80140800u), 0x803BA7EBu));
+                                res_release_by_id(LD(g_track_index) + 139);
+                                pp_st_s32(0x801461A8u, pak_ghost_compress(LD(layers, 5, handle[5]), 0x803BA7EBu));
                                 ST(layers, 5, handle[5], 0);
                                 if (LD(g_unlocks.all_unlocked) != 0)
                                     {
@@ -90,7 +90,7 @@ void pp_results_screen_step(void)
                 case 5:
                     if (LD(g_game_mode) != 2 && (LD(g_any_edge) & 12288) != 0)
                         {
-                            menu_input_sound_leftright(pp_ld_u32(0x8015694Cu));
+                            menu_input_sound_leftright(LD(g_any_edge));
                             if (LD(g_results.record_kind) == 0)
                                 ST(g_results.record_kind, 1);
                             else
@@ -109,7 +109,7 @@ void pp_results_screen_step(void)
                                     }
                                 else
                                     {
-                                        menu_input_sound_play(pp_ld_u32(0x8015694Cu));
+                                        menu_input_sound_play(LD(g_any_edge));
                                         results_screen_mode_set(0);
                                     }
                             }

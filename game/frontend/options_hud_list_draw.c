@@ -51,46 +51,46 @@ void pp_options_hud_list_draw(void)
                 switch (index)
                     {
                         case 1:
-                            options_row_draw(1, x, y, pp_ld_u32(pp_ld_u32(0x8017A4E0u + 4 /*MenuAssets.labels*/) + 13 * 4u), pp_ld_u32(pp_ld_u32(0x8017A4E0u + 16 /*MenuAssets.values*/) + (u32)(pp_ld_s8(0x80146108u + 10 * 1u) + pp_ld_u16(pp_ld_u32(0x8017A4E0u + 12 /*MenuAssets.header*/) + 32 /*ResourceHeader.string_offset*/)) * 4u));
+                            options_row_draw(1, x, y, pp_ld_u32(LD(g_lang_strs) + 13 * 4u), pp_ld_u32(LD(menu_assets.strings) + (u32)(LD(g_options.player_arrows) + pp_ld_u16(LD(menu_assets.header) + 32 /*ResourceHeader.string_offset*/)) * 4u));
                         break;
                         case 2:
-                            options_row_draw(2, x, y, pp_ld_u32(pp_ld_u32(0x8017A4E0u + 4 /*MenuAssets.labels*/) + 15 * 4u), pp_ld_u32(pp_ld_u32(0x8017A4E0u + 16 /*MenuAssets.values*/) + (u32)(pp_ld_s8(0x80146108u + 0 * 1u) + pp_ld_u16(pp_ld_u32(0x8017A4E0u + 12 /*MenuAssets.header*/) + 32 /*ResourceHeader.string_offset*/)) * 4u));
+                            options_row_draw(2, x, y, pp_ld_u32(LD(g_lang_strs) + 15 * 4u), pp_ld_u32(LD(menu_assets.strings) + (u32)(LD(g_opt) + pp_ld_u16(LD(menu_assets.header) + 32 /*ResourceHeader.string_offset*/)) * 4u));
                         break;
                         case 3:
-                            options_row_draw(3, x, y, pp_ld_u32(pp_ld_u32(0x8017A4E0u + 4 /*MenuAssets.labels*/) + 16 * 4u), pp_ld_u32(pp_ld_u32(0x8017A4E0u + 16 /*MenuAssets.values*/) + (u32)(pp_ld_s8(0x80146108u + 1 * 1u) + pp_ld_u16(pp_ld_u32(0x8017A4E0u + 12 /*MenuAssets.header*/) + 32 /*ResourceHeader.string_offset*/)) * 4u));
+                            options_row_draw(3, x, y, pp_ld_u32(LD(g_lang_strs) + 16 * 4u), pp_ld_u32(LD(menu_assets.strings) + (u32)(LD(g_options.radar_on) + pp_ld_u16(LD(menu_assets.header) + 32 /*ResourceHeader.string_offset*/)) * 4u));
                         break;
                         case 4:
-                            options_row_draw(4, x, y, pp_ld_u32(pp_ld_u32(0x8017A4E0u + 4 /*MenuAssets.labels*/) + 17 * 4u), pp_ld_u32(pp_ld_u32(0x8017A4E0u + 16 /*MenuAssets.values*/) + (u32)(pp_ld_s8(0x80146108u + 2 * 1u) + pp_ld_u16(pp_ld_u32(0x8017A4E0u + 12 /*MenuAssets.header*/) + 32 /*ResourceHeader.string_offset*/)) * 4u));
+                            options_row_draw(4, x, y, pp_ld_u32(LD(g_lang_strs) + 17 * 4u), pp_ld_u32(LD(menu_assets.strings) + (u32)(pp_ld_s8(0x80146108u + 2 * 1u) + pp_ld_u16(LD(menu_assets.header) + 32 /*ResourceHeader.string_offset*/)) * 4u));
                         break;
                         case 5:
-                            options_row_draw(5, x, y, pp_ld_u32(pp_ld_u32(0x8017A4E0u + 4 /*MenuAssets.labels*/) + 18 * 4u), pp_ld_u32(pp_ld_u32(0x8017A4E0u + 16 /*MenuAssets.values*/) + (u32)(pp_ld_s8(0x80146108u + 3 * 1u) + pp_ld_u16(pp_ld_u32(0x8017A4E0u + 12 /*MenuAssets.header*/) + 32 /*ResourceHeader.string_offset*/)) * 4u));
+                            options_row_draw(5, x, y, pp_ld_u32(LD(g_lang_strs) + 18 * 4u), pp_ld_u32(LD(menu_assets.strings) + (u32)(LD(g_options.countdown_clock_on) + pp_ld_u16(LD(menu_assets.header) + 32 /*ResourceHeader.string_offset*/)) * 4u));
                         break;
                         case 6:
-                            options_row_draw(6, x, y, pp_ld_u32(pp_ld_u32(0x8017A4E0u + 4 /*MenuAssets.labels*/) + 19 * 4u), pp_ld_u32(pp_ld_u32(0x8017A4E0u + 16 /*MenuAssets.values*/) + (u32)(pp_ld_s8(0x80146108u + 4 * 1u) + pp_ld_u16(pp_ld_u32(0x8017A4E0u + 12 /*MenuAssets.header*/) + 32 /*ResourceHeader.string_offset*/)) * 4u));
+                            options_row_draw(6, x, y, pp_ld_u32(LD(g_lang_strs) + 19 * 4u), pp_ld_u32(LD(menu_assets.strings) + (u32)(LD(g_options.tach_on) + pp_ld_u16(LD(menu_assets.header) + 32 /*ResourceHeader.string_offset*/)) * 4u));
                         break;
                         case 7:
-                            options_row_draw(7, x, y, pp_ld_u32(pp_ld_u32(0x8017A4E0u + 4 /*MenuAssets.labels*/) + 20 * 4u), pp_ld_u32(pp_ld_u32(0x8017A4E0u + 16 /*MenuAssets.values*/) + (u32)(pp_ld_s8(0x80146108u + 5 * 1u) + pp_ld_u16(pp_ld_u32(0x8017A4E0u + 12 /*MenuAssets.header*/) + 32 /*ResourceHeader.string_offset*/)) * 4u));
+                            options_row_draw(7, x, y, pp_ld_u32(LD(g_lang_strs) + 20 * 4u), pp_ld_u32(LD(menu_assets.strings) + (u32)(pp_ld_s8(0x80146108u + 5 * 1u) + pp_ld_u16(LD(menu_assets.header) + 32 /*ResourceHeader.string_offset*/)) * 4u));
                         break;
                         case 8:
-                            options_row_draw(8, x, y, pp_ld_u32(pp_ld_u32(0x8017A4E0u + 4 /*MenuAssets.labels*/) + 21 * 4u), pp_ld_u32(pp_ld_u32(0x8017A4E0u + 16 /*MenuAssets.values*/) + (u32)(pp_ld_s8(0x80146108u + 6 * 1u) + pp_ld_u16(pp_ld_u32(0x8017A4E0u + 12 /*MenuAssets.header*/) + 32 /*ResourceHeader.string_offset*/)) * 4u));
+                            options_row_draw(8, x, y, pp_ld_u32(LD(g_lang_strs) + 21 * 4u), pp_ld_u32(LD(menu_assets.strings) + (u32)(LD(g_options.odometer_on) + pp_ld_u16(LD(menu_assets.header) + 32 /*ResourceHeader.string_offset*/)) * 4u));
                         break;
                         case 9:
-                            options_row_draw(9, x, y, pp_ld_u32(pp_ld_u32(0x8017A4E0u + 4 /*MenuAssets.labels*/) + 22 * 4u), pp_ld_u32(pp_ld_u32(0x8017A4E0u + 16 /*MenuAssets.values*/) + (u32)(pp_ld_s8(0x80146108u + 7 * 1u) + pp_ld_u16(pp_ld_u32(0x8017A4E0u + 12 /*MenuAssets.header*/) + 32 /*ResourceHeader.string_offset*/)) * 4u));
+                            options_row_draw(9, x, y, pp_ld_u32(LD(g_lang_strs) + 22 * 4u), pp_ld_u32(LD(menu_assets.strings) + (u32)(LD(g_options.counters_on) + pp_ld_u16(LD(menu_assets.header) + 32 /*ResourceHeader.string_offset*/)) * 4u));
                         break;
                         case 10:
-                            options_row_draw(10, x, y, pp_ld_u32(pp_ld_u32(0x8017A4E0u + 4 /*MenuAssets.labels*/) + 23 * 4u), pp_ld_u32(pp_ld_u32(0x8017A4E0u + 16 /*MenuAssets.values*/) + (u32)(pp_ld_s8(0x80146108u + 8 * 1u) + pp_ld_u16(pp_ld_u32(0x8017A4E0u + 12 /*MenuAssets.header*/) + 32 /*ResourceHeader.string_offset*/)) * 4u));
+                            options_row_draw(10, x, y, pp_ld_u32(LD(g_lang_strs) + 23 * 4u), pp_ld_u32(LD(menu_assets.strings) + (u32)(LD(g_options.shifter_on) + pp_ld_u16(LD(menu_assets.header) + 32 /*ResourceHeader.string_offset*/)) * 4u));
                         break;
                         case 11:
-                            options_row_draw(11, x, y, pp_ld_u32(pp_ld_u32(0x8017A4E0u + 4 /*MenuAssets.labels*/) + 24 * 4u), pp_ld_u32(pp_ld_u32(0x8017A4E0u + 16 /*MenuAssets.values*/) + (u32)(pp_ld_s8(0x80146108u + 9 * 1u) + pp_ld_u16(pp_ld_u32(0x8017A4E0u + 12 /*MenuAssets.header*/) + 32 /*ResourceHeader.string_offset*/)) * 4u));
+                            options_row_draw(11, x, y, pp_ld_u32(LD(g_lang_strs) + 24 * 4u), pp_ld_u32(LD(menu_assets.strings) + (u32)(pp_ld_s8(0x80146108u + 9 * 1u) + pp_ld_u16(LD(menu_assets.header) + 32 /*ResourceHeader.string_offset*/)) * 4u));
                         break;
                         case 12:
-                            options_row_draw(12, x, y, pp_ld_u32(pp_ld_u32(0x8017A4E0u + 4 /*MenuAssets.labels*/) + 26 * 4u), pp_ld_u32(pp_ld_u32(0x8017A4E0u + 16 /*MenuAssets.values*/) + (u32)(pp_ld_s8(0x80146108u + 18 * 1u) + pp_ld_u16(pp_ld_u32(0x8017A4E0u + 12 /*MenuAssets.header*/) + 32 /*ResourceHeader.string_offset*/)) * 4u));
+                            options_row_draw(12, x, y, pp_ld_u32(LD(g_lang_strs) + 26 * 4u), pp_ld_u32(LD(menu_assets.strings) + (u32)(LD(g_options.wrong_way_on) + pp_ld_u16(LD(menu_assets.header) + 32 /*ResourceHeader.string_offset*/)) * 4u));
                         break;
                         case 13:
-                            options_row_draw(13, x, y, pp_ld_u32(pp_ld_u32(0x8017A4E0u + 4 /*MenuAssets.labels*/) + 14 * 4u), pp_ld_u32(pp_ld_u32(0x8017A4E0u + 16 /*MenuAssets.values*/) + (u32)(pp_ld_s8(0x80146108u + 11 * 1u) + pp_ld_u16(pp_ld_u32(0x8017A4E0u + 12 /*MenuAssets.header*/) + 32 /*ResourceHeader.string_offset*/)) * 4u));
+                            options_row_draw(13, x, y, pp_ld_u32(LD(g_lang_strs) + 14 * 4u), pp_ld_u32(LD(menu_assets.strings) + (u32)(LD(g_options.coin_display) + pp_ld_u16(LD(menu_assets.header) + 32 /*ResourceHeader.string_offset*/)) * 4u));
                         break;
                         case 0:
-                            options_row_draw(0, x, y, pp_ld_u32(pp_ld_u32(0x8017A4E0u + 4 /*MenuAssets.labels*/) + 25 * 4u), pp_ld_u32(0x801164D0u + (u32)pp_ld_s16(0x8013FEC8u) * 4u));
+                            options_row_draw(0, x, y, pp_ld_u32(LD(g_lang_strs) + 25 * 4u), pp_ld_u32(0x801164D0u + (u32)LD(g_language.current) * 4u));
                         break;
                     }
             }
@@ -98,7 +98,7 @@ void pp_options_hud_list_draw(void)
         pp_st_s32(0x80118E24u, 3);
         pp_st_s32(0x80118E20u, 0);
         screen_fade_set(-1.0f);
-        text_shadow_set(pp_ld_u32(0x801146BCu + 0 /*Color4.rgba*/), pp_ld_u32(0x801146C0u + 0 /*Color4.rgba*/));
+        text_shadow_set(LD(g_text.menu_shadow_a), LD(g_text.menu_shadow_b));
         text_depth_set(-1.0f);
     }
 }

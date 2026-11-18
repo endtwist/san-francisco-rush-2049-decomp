@@ -22,12 +22,12 @@ void pp_options_title_box_place(void)
                   pp_ai(LD(p1_cur, 5, buttons) + 1), pp_ai(pp_ld_u32(LD(g_lang_strs) + 0x3A4)));
         w = text_width(buf, -1);
     } else {
-        w = text_width(pp_ld_u32(pp_ld_u32(0x8017A4E4u) + 0xC8), -1);
+        w = text_width(pp_ld_u32(LD(g_lang_strs) + 0xC8), -1);
     }
     s32 half = (s32)w / 2;
     if (LD(options_menu.title_box) != 0) {
         v = text_line_height();
-        ui_box_move(pp_ld_u32(0x80116DA4u), 0x98 - half, 6, half + 0xA8, v + 14);
+        ui_box_move(LD(options_menu.title_box), 0x98 - half, 6, half + 0xA8, v + 14);
     } else {
         v = text_line_height();
         v = ui_box_create(0x98 - half, 6, half + 0xA8, v + 14, 0xB0, 0, 0, 0);

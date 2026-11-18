@@ -25,6 +25,7 @@
  */
 #include "../runtime/pp_rt.h"
 #include "rom_calls.h"
+#include "state.h"
 
 #define A_GSTATE     0x801174B4u   /* u32 game state bits                       */
 #define A_CLOCK_ON   0x8015723Cu   /* s8  clock HUD option                      */
@@ -49,10 +50,10 @@ s32 rdl_hud_race_clock(u32 obj)
 {
     (void)obj;   /* ROM spills a0 to the caller's home slot (sp+0xB8): dead store, not modelled on the packed caller frame */
     PP_FRAME_ROM(sp, 0xB8);
-    u32 gs = pp_ld_u32(A_GSTATE);
+    u32 gs = LD(g_gstate);
     if (gs & 8u) return 1;
     if (!(gs & 0x400000u)) return 1;
-    if (pp_ld_s8(A_CLOCK_ON) == 0) return 1;
+    if (LD(clock_on) == 0) return 1;
 
     f32 t = pp_ld_f32(A_RACE_TIME) * 1000.0f;   /* mul.s */
     s32 ms = pp_f2i_s32(t);                 /* trunc.w.s */
@@ -71,7 +72,7 @@ s32 rdl_hud_race_clock(u32 obj)
     text_depth_set(0.0f);
     pp_st_s32(A_JUSTIFY_V, 3);
     pp_st_s32(A_JUSTIFY, 1);
-    s32 font = pp_ld_s16(A_NPLAYERS) == 1 ? 1 : 2;
+    s32 font = LD(g_nplayers) == 1 ? 1 : 2;
     rom_osRecvMesg(A_GFX_MQ, 0, 1);
     text_font_set(font);
     rom_osSendMesg(A_GFX_MQ, 0, 0);
@@ -81,7 +82,7 @@ s32 rdl_hud_race_clock(u32 obj)
     s32 wc = font_char_width(':') + 1;
     text_spacing_set((s32)old);
 
-    u32 row = A_CLOCK_POS + 8u + (u32)(pp_ld_s16(A_NPLAYERS) * 8);
+    u32 row = A_CLOCK_POS + 8u + (u32)(LD(g_nplayers) * 8);
     s16 y = (s16)pp_ld_s32(row - 4u);
     s32 x = pp_ld_s32(row - 8u) - half_s(w8 * 5 + wc * 2);
     pp_st_u8(str + 1, 0);

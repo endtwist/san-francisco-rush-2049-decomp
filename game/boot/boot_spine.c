@@ -284,7 +284,7 @@ s32 bsp_game_loop(void)
             }
         }
         if (LD(game_state_flags) != 0) {
-            RemoveBlit(pp_ld_u32(0x801146E8u));
+            RemoveBlit(LD(game_state_flags));
             ST(game_state_flags, 0);
         }
     }
