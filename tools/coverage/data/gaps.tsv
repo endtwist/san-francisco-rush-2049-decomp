@@ -1,1 +1,6 @@
 rank	score	feature	impact	class	level_source	image	addr	name	inventory_name	subsystem	calls	hot_phase	phases	reachable	entered_by
+1	23.45	frontend_menus	5	V2	report:wave1	game	0x80097384	heap_block_alloc	heap_block_alloc	audio	4887	noexp/frontend	pakhotplug/frontend2 attract/attract bootstart/pakmgr pakhotplug/load noexp/frontend stunt4p/frontend	yes	counter
+2	23.17	frontend_menus	5	V2	report:wave1	game	0x80097470	heap_alloc	heap_alloc	audio	4314	noexp/frontend	pakhotplug/frontend2 attract/attract bootstart/pakmgr pakhotplug/load noexp/frontend stunt4p/frontend	yes	counter
+3	21.60	frontend_menus	5	V2	report:wave1	game	0x800CC3C0	heap_alloc_top	heap_alloc_top	audio	2090	pakhotplug2/frontend	pakhotplug/frontend2 attract/attract bootstart/pakmgr battle2p/frontend circuit/frontend ghost/frontend	yes	counter
+4	18.69	frontend_menus	5	V2	report:wave1	game	0x800974EC	heap_handle_alloc	heap_handle_alloc	audio	545	noexp/frontend	pakhotplug/frontend2 bootstart/pakmgr attract/attract battle2p/frontend circuit/frontend ghost/frontend	yes	counter
+5	12.66	pak_save	4	V2	report:wave1	game	0x800A0FDC	heap_alloc_at	heap_alloc_at	ai	145	bootstart/pakmgr_exit	pakhotplug/frontend2 attract/attract bootstart/pakmgr pakhotplug/load attract/boot battle2p/boot	yes	counter

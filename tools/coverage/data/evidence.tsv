@@ -124,9 +124,9 @@ wave1	res_chunks_rebase	0x80096BBC	unknown	PASS	VALIDATED	V3	4	4	2	68	3	0	5	0	3	
 wave1	res_chunks_init	0x80096C28	unknown	PASS	VALIDATED	V3	5	5	3	105	4	0	6	0	4	100	100	7/7				running	7	1	34	34	0	0			V3
 wave1	res_slot_type_init	0x800972C4	audio	PASS	VALIDATED	V3	37	37	24	35	23	0	2	0	2	100	100	7/8				running	8	0	16	16	0	0			V3
 wave1	heap_block_size	0x8009731C	audio	PASS	VALIDATED	V3	34	34	24	4	1	2	0	4	0	100	100	2/2				running	2	0	2	2	0	0			V3
-wave1	heap_block_alloc	0x80097384	audio	PASS	VALIDATED	V3	59	59	40	1489	59	2	15	0	7	86	98	6/6				running	6	2	67	67	0	0			V3
-wave1	heap_alloc	0x80097470	audio	PASS	VALIDATED	NOMUT	58	58	42	1725	58	2	0	3	1	100	100					running	0	0	0	0	0	0			NOMUT
-wave1	heap_handle_alloc	0x800974EC	audio	PASS	VALIDATED	V3	56	56	26	2339	56	2	8	8	7	100	100	8/8				running	8	0	61	61	0	0			V3
+wave1	heap_block_alloc	0x80097384	audio	PASS	VALIDATED	V2	59	59	40	1489	59	2	15	0	7	86	98					running					0	0			V2
+wave1	heap_alloc	0x80097470	audio	PASS	VALIDATED	V2	58	58	42	1725	58	2	0	3	1	100	100					running					0	0			V2
+wave1	heap_handle_alloc	0x800974EC	audio	PASS	VALIDATED	V2	56	56	26	2339	56	2	8	8	7	100	100					running					0	0			V2
 wave1	res_slot_find	0x80097694	frontend	PASS	VALIDATED	V3	56	56	33	0	0	2	0	0	17	100	94	16/18				running	18	0	18	18	0	0			V3
 wave1	snd_voice_start	0x80097AFC	ai	PASS	VALIDATED	V3	24	24	2	1260	24	2	2	3	7	88	68	8/8				running	8	0	19	19	0	0	6		V3 (6 HWONLY excluded)
 wave1	tree_walk	0x80098574	camera	PASS	VALIDATED	V3	80	80	24	42	30	0	1	2	2	100	100	6/6				running	6	1	7	7	0	0			V3
@@ -151,7 +151,7 @@ wave1	billboard_yaw_mtx	0x8009E9D8	physics	PASS	VALIDATED	V3	35	35	22	126	19	0	9
 wave1	mat3_rotate_z	0x8009EA68	physics	PASS	VALIDATED	V3	170	170	23	3199	160	0	2	2	3	100	100	6/6				running	6	2	35	35	0	0			V3
 wave1	mat3_rows_rotate_y	0x8009EB10	render	PASS	VALIDATED	V3	28	28	5	465	27	0	2	2	3	100	100	7/8				running	8	0	35	35	0	0			V3
 wave1	ui_frame_draw	0x800A04C4	render	PASS	VALIDATED	V3	49	49	16	268230	49	0	58	26	57	97	98	4/5				running	5	3	650	650	0	0	9		V3 (9 HWONLY excluded)
-wave1	heap_alloc_at	0x800A0FDC	ai	PASS	VALIDATED	V3	40	40	24	424	16	2	30	3	11	86	98	7/8				running	8	0	138	138	0	0			V3
+wave1	heap_alloc_at	0x800A0FDC	ai	PASS	VALIDATED	V2	40	40	24	424	16	2	30	3	11	86	98					running					0	0			V2
 wave1	game_load_overlay	0x800A11E4	ai	PASS	VALIDATED	V3	44	44	40	6026	4	0	1	4	1	100	100	4/4				running	4	3	7	7	0	0			V3
 wave1	overlay_b_load	0x800A1244	ai	PASS	VALIDATED	NOMUT	4	4	2	2	2	0	0	1	0	100	100					running	0	0	0	0	0	0			NOMUT
 wave1	sync_maxpath_to_checkpoint	0x800A133C	ai	VACUOUS	VACUOUS	V0	2	2	2	0	0	0	0	1	0	100	100		ROM wrote 0 compared bytes in all 2 differentials; void			running					0	0			V0
@@ -416,7 +416,7 @@ wave1	heap_block_relocate	0x800CB9D0	memory_res	PASS	VALIDATED	V3	13	13	4	130355
 wave1	heap_block_resize	0x800CBBD4	frontend	PASS	VALIDATED	V3	53	53	6	1309	51	0	39	4	10	95	97	7/7				running	7	1	140	163	0	0			V3
 wave1	ghost_entry_images_release	0x800CBE8C	frontend	PASS	VALIDATED	V3	5	5	3	118754	3	0	3	4	2	100	100	18/18				running	18	0	18	18	0	0			V3
 wave1	ghost_slot_bind	0x800CBF2C	unknown	PASS	VALIDATED	V3	14	14	2	317164	12	2	4	9	8	100	97	7/8				running	8	0	33	33	0	0			V3
-wave1	heap_alloc_top	0x800CC3C0	audio	PASS	VALIDATED	V3	99	99	40	2411	99	2	15	2	8	81	96	8/8				running	8	0	69	69	0	0			V3
+wave1	heap_alloc_top	0x800CC3C0	audio	PASS	VALIDATED	V2	99	99	40	2411	99	2	15	2	8	81	96					running					0	0			V2
 wave1	ghost_slot_bind_back_select	0x800CC804	frontend	PASS	VALIDATED	NOMUT	2	2	2	79254	2	1	0	1	0	100	100					running	0	0	0	0	0	0			NOMUT
 wave1	profile_view_set	0x800CC8C8	frontend	PASS	VALIDATED	V3	205	205	26	124	124	0	8	8	5	100	100	6/6				running	6	2	73	73	0	0			V3
 wave1	profile_car_set	0x800CCA04	frontend	PASS	VALIDATED	V3	205	205	26	124	124	0	8	8	5	100	100	5/5				running	5	3	73	73	0	0			V3
