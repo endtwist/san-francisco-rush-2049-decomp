@@ -1,0 +1,48 @@
+## Rules for the conversion lanes
+
+Each rule is tied to the categories whose rows it governs. A conversion that follows the rules is expected to keep behaviour; a row that cannot be converted by these rules is a question for the owner.
+
+**Identity and addresses**
+
+- R1 (addr-key, addr-data). No integer holds an address. A field that holds an address becomes a typed pointer, an index or a handle type. A `u32`/`s32` member with the name or role of an address is a conversion defect. Where state is serialised, compared or hashed (online desync checks), use indices and ids only; heap addresses differ between sessions (28 of 8,436 recorded heap addresses belong to different allocations in different sessions).
+- R2 (addr-identity). Pointer equality is allowed for objects of one array or pool. Compare indices where both sides are indices already (cells, faces, nodes). Never compare a pointer with a global's address to test for "none" (`n == g_grid_base` means child index 0).
+- R3 (addr-order, ptr-region, ptr-diff). No ordering, containment or difference between pointers of different objects. Replace the heap block search, vertex-range test, last-record test, wheel-from-address test and matrix-slot-by-distance with index arithmetic on the owning array. A pointer difference inside one string or array is allowed only as `p - base`, and prefer an index.
+- R4 (addr-key). The index of a scene node, pool entry or slot is its identity. Do not derive it from an address (`(node - 0x8012E700) / 68`); carry the index.
+- R5 (addr-code). Function addresses are not data. Stored callbacks become an enum with a dispatch table; calls through the registry become direct calls; data keyed by code address (`k_mask_case`, ROM jump tables) becomes a switch or table keyed by the real selector.
+
+**Arrays, pools and allocation**
+
+- R6 (ptr-stride, oor). Array sizes are declared and asserted: cars 6, level-object pool 130, effect entities 100, polygon pool 200, xform pool with a declared capacity, the 15-entry 8-byte pool of mode 6. Loops use counts, not end addresses. The `arrays.tsv` count of 8 cars is wrong for this game. Every `oor` row is fixed by testing the bound first; no read at index -1 or past the end remains.
+- R7 (alloc-order). Pools keep the ROM's slot selection and list orders: first-free scans, free lists ascending at start and LIFO after a remove, used lists newest first (their traversal order is the update order), pre-increment counters, high-water marks, and the skid-mark eviction walk (farthest mark from view 0, first maximum wins, tail node not examined). Write a test that replays the allocation sequence of the recorded sessions against the old and new pools.
+- R8 (alloc-order). No behaviour depends on heap free space. `heap_free_bytes` tests become a deterministic budget rule, identical for every peer and documented in the code.
+- R9 (alloc-order, dma-load). Overlays vanish. The overlay's `.bss` reset on each load (0x803B9A50..0x803BAE20 for the front end) becomes an explicit state reset at the same point; `heap_alloc_at(link address)` and `heap_free(0x8038A400)` are deleted.
+- R10 (prior-stale). The ROM free routines poison freed memory (0x7FFF0BAD) and shrink counters over free slots; keep the counter logic, drop the poison (debug builds only), and make sure nothing reads a freed object.
+
+**Initial values**
+
+- R11 (prior-unwritten, prior-zero). Every value that is read before any traced write is initialised explicitly: BSS words and structs are zero-initialised by the language or by a reset function called where the ROM zeroed them (`race_prepare_step` regions, the overlay `.bss`); `.data` constants become `const` tables with the same values; loaded resources are filled by the loader. No struct may rely on a previous race's leftovers unless the ROM does (list them in the conversion notes if found).
+- R12 (prior-stale). A return value that is a stale register in the ROM (`tex_dl_image_get` returns 0xDF) gets an explicit sentinel; a read of an uninitialised stack slot (`trk_scenery_cull`, track >= 19) gets a defined result and an assert.
+
+**Stack frames**
+
+- R13 (stack-local, stack-spill, stack-uninit). Frames become real locals. Out-parameter slots become local variables or arrays with declared capacity (assert on the count read from data: 36, 142). Spills into the caller frame are deleted. No code reads a slot it did not write. `PP_FRAME_ROM` frames lose their ROM-validation role.
+- R14 (stack-local). Printf-style routines that reproduce the MIPS argument area (`rdl_hud`) use real varargs.
+
+**Types and bytes**
+
+- R15 (pun-width, pun-endian, pun-float). One named field per offset and one type per field. No sub-word read of a stored word and no word read over a pair of halfwords: handles are stored and read with the same type. Where two types really share bytes, write an explicit union and say which one is active. Floats are passed as floats; bit patterns go through one helper. Resources are converted to host byte order at load (a no-op on big-endian). Pointer types from `pointer_types.tsv` that merge several record kinds (`Car+*`, `ghost+*`, `track+*`, `hud_options+*`) are split before they become struct types.
+- R16 (pun-endian). Packed bit fields of display-list words and vertex records use named bit-field helpers, not ad-hoc masks.
+
+**Display lists and graphics**
+
+- R17 (seg-kseg, seg-dl, gfx-task, dma-load). The display list stays a byte buffer of big-endian words. Every address word in it is an offset into a render-owned address space (frame arena for vertices and matrices; resource blobs for textures, palettes and sub-lists) in the 24-bit-plus-segment format the decoder reads. Game code never ORs or masks 0x80000000 and never calls a physical-address conversion; those belong to the renderer. Resource pointer fix-ups (`dl_relocate`) happen once at load. The OSTask record (`frame_task_submit`) is replaced by a submit call with sizes.
+- R18 (addr-key). Draw-time object identity (`rdl_obj`, `rdl_blend`, `rdl_tmem`) uses ids assigned when objects are created, not addresses or an RDRAM scan.
+
+**Threads**
+
+- R19 (sync-lock). The sim, game and render threads keep the same atomicity: every lock or thread stop becomes a mutex or a handoff with the same scope. Single-threaded native builds may drop the lock but not the ordering of the update.
+
+**Host code**
+
+- R20. Host mirror helpers (`track_mem`, `physics_host`, `rdl_obj` scan, the standalone `track_collision` / `track_render`) are not converted; they are removed with the mirror, after their callers use the typed code.
+
