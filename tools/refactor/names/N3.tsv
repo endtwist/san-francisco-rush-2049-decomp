@@ -1,0 +1,259 @@
+key	struct_path	name	type	confidence	evidence
+0x8002AFC0	video	width	s32	high	framebuffer width: scissor/clip use width-1 (gfx_frame_begin, ui_clip_rect_set); passed to viewport_setup
+0x8002AFC4	video	height	s32	high	framebuffer height: scissor/clip use height-1; text_style_reset tests it; ui_frame_draw >240 sets a draw flag
+0x8002EBB0	gfx	dl_buffer	u32	medium	heap block of 140832 bytes allocated by game_late_init; gfx_frame_begin converts it with osVirtualToPhysical for the first command
+0x80035458	pak	si_queue	u32	medium	message queue created by pad_init for the SI event; osMotorInit and the pad read use it
+0x80110E78+0x0	car_colour	default	s8	medium	default byte per car (base + car); fe10_car opt_plain/opt_check: car colour defaults, option row 1
+0x80110E85+0x0	car_colour	current	s8	medium	current byte per player and car at base + 13 + 13*p + car (fe10_car): car colour defaults, option row 1
+0x8011103C+0x0	car_trans	default	s8	medium	default byte per car (base + car); fe10_car opt_plain/opt_check: part id 0, option row 2
+0x80111049+0x0	car_trans	current	s8	medium	current byte per player and car at base + 13 + 13*p + car (fe10_car): part id 0, option row 2
+0x80111080+0x0	car_engine	default	s8	medium	default byte per car (base + car); fe10_car opt_plain/opt_check: part id 1, option row 3 (unl_engine_unlocked)
+0x8011108D+0x0	car_engine	current	s8	medium	current byte per player and car at base + 13 + 13*p + car (fe10_car): part id 1, option row 3 (unl_engine_unlocked)
+0x8011119C+0x0	car_tire	default	s8	medium	default byte per car (base + car); fe10_car opt_plain/opt_check: part id 2, option row 4 (unl_tire_unlocked)
+0x801111A9+0x0	car_tire	current	s8	medium	current byte per player and car at base + 13 + 13*p + car (fe10_car): part id 2, option row 4 (unl_tire_unlocked)
+0x80111230+0x0	car_frame	default	s8	medium	default byte per car (base + car); fe10_car opt_plain/opt_check: part id 3, option row 5 (unl_frame_unlocked)
+0x8011123D+0x0	car_frame	current	s8	medium	current byte per player and car at base + 13 + 13*p + car (fe10_car): part id 3, option row 5 (unl_frame_unlocked)
+0x8011128C+0x0	car_part4	default	s8	medium	default byte per car (base + car); fe10_car opt_plain/opt_check: part id 4, option row 6 (0..1, 0..2 in mode 4)
+0x80111299+0x0	car_part4	current	s8	medium	current byte per player and car at base + 13 + 13*p + car (fe10_car): part id 4, option row 6 (0..1, 0..2 in mode 4)
+0x801112DC+0x0	car_wheel_scale_front	default	f32	medium	float option table for wheels 0 and 1 (fe_t3_gen, fe10_car opt_float case 13)
+0x801113E0+0x0	car_wheel_scale_rear	default	f32	medium	float option table for wheels 2 and 3 (fe_t3_gen, fe10_car opt_float case 14)
+0x8011157C+0x0	car_part8	default	s8	medium	default byte per car (base + car); fe10_car opt_plain/opt_check: part id 8, option row 11
+0x80111589+0x0	car_part8	current	s8	medium	current byte per player and car at base + 13 + 13*p + car (fe10_car): part id 8, option row 11
+0x801115C0+0x0	car_part9	default	s8	medium	default byte per car (base + car); fe10_car opt_plain/opt_check: option row 12 (0..9, selects a sound)
+0x801115CD+0x0	car_part9	current	s8	medium	current byte per player and car at base + 13 + 13*p + car (fe10_car): option row 12 (0..9, selects a sound)
+0x80111604	car_part5	default	s8	low	base of the part5 table passed as an address to opt_plain (fe10_car/fe10_carsetup)
+0x80111648	car_part6	default	s8	low	base of the part6 table passed as an address to opt_plain (fe10_car/fe10_carsetup)
+0x8011168C	car_part7	default	s8	low	base of the part7 table passed as an address to opt_plain (fe10_car/fe10_carsetup)
+0x801146BC	text	menu_shadow_a	u32	medium	default shadow colour word the menu screens copy into 0x80118E28 via text_shadow_set
+0x801146C0	text	menu_shadow_b	u32	medium	default shadow colour word the menu screens copy into 0x80118E2C via text_shadow_set
+0x80114748+0x0	text	fade_amount	f32	low	text_style_defaults sets -1.0; text_glyphs_emit turns it into the alpha byte when flag 0x20 is set; current name x is wrong
+0x801148A4	results	started	u8	medium	0 until results_screen_step runs results_flow_update on its first frame; results_flow_update sets it to 1; results_boxes_free clears it
+0x801148D0	results	record_kind	s8	medium	track-record table selector (2 in game mode 2, else 0) read by postrace_screen_draw and results_standings_text
+0x801148E4	unlocks	all_unlocked	s8	medium	set by profile_load/unlocks cheats when ALL TRACKS and ALL PARTS are on; results_screen_step tests it
+0x801164A4+0x0	cheats	value	s16	high	cheat_value[i]: menu mirror of cheat i (21 entries); fe10_cheats/unl_cheats_screen
+0x801164A6	cheats	cone_mines_value	s16	medium	cheat_value[1] (menu mirror, s16 at 0x801164A4+2*i) of the CONE MINES cheat; cheats.c comment table, fe10_cheats VAL(1)
+0x801164A8	cheats	car_mines_value	s16	medium	cheat_value[2] (menu mirror, s16 at 0x801164A4+2*i) of the CAR MINES cheat; cheats.c comment table, fe10_cheats VAL(2)
+0x801164AA	cheats	track_orientation_value	s16	high	cheat_value[3] (menu mirror, s16 at 0x801164A4+2*i) of the TRACK ORIENTATION cheat; cheats.c comment table, fe10_cheats VAL(3)
+0x801164AC	cheats	auto_abort_value	s16	medium	cheat_value[4] (menu mirror, s16 at 0x801164A4+2*i) of the AUTO ABORT cheat; cheats.c comment table, fe10_cheats VAL(4)
+0x801164AE	cheats	super_speed_value	s16	medium	cheat_value[5] (menu mirror, s16 at 0x801164A4+2*i) of the SUPER SPEED cheat; cheats.c comment table, fe10_cheats VAL(5)
+0x801164B0	cheats	invincible_value	s16	medium	cheat_value[6] (menu mirror, s16 at 0x801164A4+2*i) of the INVINCIBLE cheat; cheats.c comment table, fe10_cheats VAL(6)
+0x801164B2	cheats	invisible_car_value	s16	medium	cheat_value[7] (menu mirror, s16 at 0x801164A4+2*i) of the INVISIBLE CAR cheat; cheats.c comment table, fe10_cheats VAL(7)
+0x801164B4	cheats	invisible_track_value	s16	medium	cheat_value[8] (menu mirror, s16 at 0x801164A4+2*i) of the INVISIBLE TRACK cheat; cheats.c comment table, fe10_cheats VAL(8)
+0x801164B6	cheats	brakes_value	s16	medium	cheat_value[9] (menu mirror, s16 at 0x801164A4+2*i) of the BRAKES cheat; cheats.c comment table, fe10_cheats VAL(9)
+0x801164B8	cheats	super_tires_value	s16	medium	cheat_value[10] (menu mirror, s16 at 0x801164A4+2*i) of the SUPER TIRES cheat; cheats.c comment table, fe10_cheats VAL(10)
+0x801164BA	cheats	mass_value	s16	medium	cheat_value[11] (menu mirror, s16 at 0x801164A4+2*i) of the MASS cheat; cheats.c comment table, fe10_cheats VAL(11)
+0x801164BC	cheats	suicide_mode_value	s16	medium	cheat_value[12] (menu mirror, s16 at 0x801164A4+2*i) of the SUICIDE MODE cheat; cheats.c comment table, fe10_cheats VAL(12)
+0x801164BE	cheats	battle_paint_shop_value	s16	high	cheat 13 value; fe10_car colour rows use team colour in battle mode only when it is 0
+0x801164C6	cheats	resurrect_in_place_value	s16	medium	cheat_value[17] (menu mirror, s16 at 0x801164A4+2*i) of the RESURRECT IN PLACE cheat; cheats.c comment table, fe10_cheats VAL(17)
+0x801164C8	cheats	frame_scale_value	s16	medium	cheat_value[18] (menu mirror, s16 at 0x801164A4+2*i) of the FRAME SCALE cheat; cheats.c comment table, fe10_cheats VAL(18)
+0x801164CA	cheats	tire_scaling_value	s16	medium	cheat_value[19] (menu mirror, s16 at 0x801164A4+2*i) of the TIRE SCALING cheat; cheats.c comment table, fe10_cheats VAL(19)
+0x801164CC	cheats	fog_color_value	s16	medium	cheat_value[20] (menu mirror, s16 at 0x801164A4+2*i) of the FOG COLOR cheat; cheats.c comment table, fe10_cheats VAL(20)
+0x80116D0C	options_menu	list_mode	s32	medium	1 draws only the HUD options list (options_screen_draw, options_row_draw, options_menu_leave)
+0x80116D14	options_menu	row_enabled	s32	medium	base of the per-row enable words (stride 4)
+0x80116D14+0x0	options_menu.rows[i]	enabled	s32	high	row enable word (0 skips the row) tested by options_menu_input, options_screen_draw, options_menu_anim
+0x80116D94	options_menu	built	s8	high	1 once options_menu_setup has built the screen; options_menu_input calls setup while 0; options_menu_leave clears
+0x80116DA8	options_menu	controller_removed	s8	medium	set when the CONTROLLER n REMOVED warning shows; selects the title string in options_title_box_place
+0x801170EC	code_bits	data_bits	u16	high	code_bits_begin stores a (data bit count); code_bits_read stops at it; code_string_encode loops to it
+0x801170F0	code_bits	check_bits	u16	high	code_bits_begin stores b (checksum field width)
+0x801170F4	code_bits	cursor	u16	high	bit cursor reset by code_bits_begin and code_string_decode, advanced by code_bits_read/write
+0x80117280	pause_panel	anchor_x	s16	medium	anchor x read by pause_panel_setup, battle_round_text_draw and fe10_ptend
+0x80117282	pause_panel	anchor_y	s16	medium	anchor y read with 0x80117280
+0x80117420	name_entry	charset	u32	medium	pointer to the glyph byte table GetHighScoreName/fe10_ptend index by letter position
+0x80117428	options	synced	s8	high	profile_options_sync: first call (0) loads the general options from the profile and sets it; later calls write back
+0x80118E28	text	shadow_color_a	u32	high	text_shadow_set copies its first colour here; text_color_set mode 22 blends it with shadow_color_b by the pulse amount
+0x80118E2C	text	shadow_color_b	u32	high	text_shadow_set copies its second colour here (see shadow_color_a)
+0x8011AD6C	video_options	controller_flag	s8	low	set by notice_box_create_once from the pad connect byte; tested by fe10_video and video_options_screen
+0x8011EACF	ui	fill_alpha	u8	medium	alpha byte of the last fill colour (ui_fill_rect stores colour+3); ui_dl_begin resets to 255
+0x8011EAE0	pak	active	s8	high	non-zero once pak_system_init has run; pak_poll and pak_insert_poll return at once while 0
+0x8011EAE8	pak	error_port	s8	medium	port currently showing an error; pak_poll visits only that port while it is set; -1 otherwise
+0x8011EAEC+0x0	pak	char_table	u16	high	256 halfwords mapping pak character codes to ASCII (pak.h PAK_CHARTAB_ADDR, pak_str_decode)
+0x8011FAD4+0x0	remap[i]	raw_bit	u32	high	raw OSContPad bit for game bit i (IN_A_REMAP)
+0x80124498+0x0	steer_k[i]	value	f32	medium	steering deadzone/hysteresis constant (-0.05, 0.05, 0.05, 0.01, -0.01) read by car_steer_input
+0x8012E618+0x0	code_bits	data	u8	high	32-byte bit buffer cleared by code_bits_begin and filled five bits per character
+0x8012E6F8	ghost	slot_table	u32	medium	profile slot/ghost table base (12 bytes x venue); set up by profile_slots_init; ghost_record_insert rows
+0x801391E0	results_menu	selected	s32	high	selected results menu row 0..6 (results_menu_draw colours it 0x16, results_menu_input acts on it)
+0x8013FEC8	language	current	s16	high	language 0..5 cycled on options row 0 and applied by lang_update
+0x8013FECC	cheats	cone_mines	s8	high	CONE MINES switch: cheats.c table and fe10_cheats VAL(1)
+0x8013FECD	cheats	car_mines	s8	high	CAR MINES switch: cheats.c table and fe10_cheats VAL(2)
+0x8013FED0+0x0	cur[i]	buttons	u32	high	IN_A_CUR: thread-side held word per port written by pad_process; car_controls tests it against the mapped masks
+0x801403D0	cheats	auto_abort	s8	high	AUTO-ABORT switch: cheats.c table; options_defaults_init clears it
+0x80140620+0x0	fstick[i]	x	f32	high	normalised stick (-1..1), x then y per port written by pad_process; car_steer_input reads x
+0x801407B8	hud.map_max	z	s16	medium	HUD_A_MAP_MAX +4: street-network bound z (AnimateTrackMap)
+0x80140BF0+0x15	ui_sprites[i]	flags	u8	high	bit 0x80 = has a draw callback (ui_frame_draw, fe_frontend_draw); struct is the 32-byte UI sprite table, not an input buffer
+0x80140BF0+0x16	ui_sprites[i]	hidden	s8	high	non-zero skips the element in ui_frame_draw/fe_frontend_draw (current name state is a guess)
+0x80142528	results	records_group	s16	medium	record group index: track (+6 when mirrored) used as 0x80151690 + group*60 by GetHighScoreName and results_standings_text
+0x80142694+0x0	new_flag[i]	flag	s8	high	per-player "something new was unlocked" flag (UNL_NEW_FLAG)
+0x801426A0+0x0	old_tracks[p]	track1	s8	high	before-race snapshot of unlock_tracks (UNL_OLD_TRACKS); fe_car_ghosts/init_state_begin/row_value
+0x801426F0+0x0	old_cars[p]	car1	s16	medium	before-race snapshot of unlock_cars (UNL_OLD_CARS)
+0x80143A00+0x0	repeat[i]	buttons	u32	high	IN_A_G_REPEAT: press plus auto-repeat pulses per pad
+0x80143F18+0x0	new_aux[i]	flag	s8	high	per-player entry flag: 1 shows the name-entry box in postrace_screen_draw; cleared by results_flow_update and the unlock diff loop
+0x80143F1C	cheats	mass	s8	medium	cheat 11 MASS value 0..2 (cheats.c, fe10_cheats)
+0x80143F54+0x0	slots[i]	player	s8	high	player slot per results row (results_sort, results_standings_stunt_draw)
+0x80144008	pak	error_callback	u32	high	pak_system_init stores its mode/callback here; pak_poll, pak_note_load and pak_note_delete call it with the error code and retry on its answer
+0x80144030+0x0	paks[i]	has_pak	s8	medium	pak_present_get returns it; pak_poll writes it at the end of each poll
+0x80144030+0x4	paks[i]	poll_pending	s8	low	pak_poll tests and sets it around osPfsInitPak
+0x80144030+0x5	paks[i]	retained	s8	medium	pak_state_byte5_get; pak_poll sets it when the error callback answers with its first result flag; pak_state_reset keeps it (current name saved is a guess)
+0x80144030+0x6	paks[i]	rumble_pak	s8	medium	pak_poll records a Rumble Pak here when osMotorInit succeeds; col_ok/prompt_box_open read it as the present test (current name present misleads)
+0x80144030+0x74	paks[i]	status	u32	high	game status code from pak_err_map of the last osPfs error (pak_poll, pak_note_load)
+0x80144030+0x78	paks[i]	free_bytes	s32	medium	destination of osPfsFreeBlocks(ctl+12, ctl+120); refreshed by pak_poll when the same pak is present
+0x80144030+0x84	paks[i]	files	u8	high	16 per-note cache slots of 0x28 bytes from +0x84 (pak.h)
+0x80144030+0x86	paks[i]	files[j].loaded_part	u8	low	byte +2 of the note cache slot; set to 0 by pak_poll; pak_note_load stores 134 = part-read flag
+0x80144030+0x88	paks[i]	files[j].dirty_len	u16	high	dirty-bitmap length in bytes of the note cache slot (pak.h +0x88)
+0x80144030+0x8C	paks[i]	files[j].file_size	u32	high	first word of the osPfsState copy in the slot (OSPfsState.file_size)
+0x80144030+0x90	paks[i]	files[j].game_code	u32	high	OSPfsState.game_code of the slot copy
+0x80144030+0x94	paks[i]	files[j].company_code	u16	high	OSPfsState.company_code of the slot copy
+0x80144030+0x96	paks[i]	files[j].ext_name	u8	medium	OSPfsState.ext_name (passed as file+10 to osPfsDeleteFile)
+0x80144030+0x9A	paks[i]	files[j].game_name	u8	medium	OSPfsState.game_name (passed as file+14 to osPfsDeleteFile)
+0x80144030+0xC	paks[i]	pfs	u32	high	OSPfs structure (0x68 bytes) passed to osPfs* calls as record + 12 (pak.h)
+0x801460C0	ghost	save_port	s8	medium	port passed to pak_ghost_save by results_screen_step; cleared in results_screen_mode_set; fe10_ptu reads it as the port
+0x801460E0	pak	free_note_list	u8	medium	free list of 64 note handles built by pak_system_init; notes return to it on delete/close
+0x80146108+0x0	options	value	s8	high	element of the 41-byte option table indexed by option selector (options_defaults_init fills it from option_default_get)
+0x80146109	options	radar_on	s8	high	copied to 0x80156CE8, the radar option AnimateRadar/AnimateTraffic test
+0x8014610A	options	clock_on	s8	high	copied to 0x8015723C (HUD_A_CLOCK_ON), the race clock
+0x8014610B	options	countdown_clock_on	s8	medium	copied to 0x8015B24C, the clock-enabled byte hud_time_remaining_clock tests
+0x8014610C	options	tach_on	s8	medium	copied to 0x8015B25C, the option AnimateTach tests
+0x8014610D	options	speedo_on	s8	high	copied to 0x8015F72C (HUD_A_SPEEDO_ON)
+0x8014610E	options	odometer_on	s8	medium	copied to 0x8015F734, which hud_odometer_anim tests
+0x8014610F	options	counters_on	s8	medium	copied to 0x8016137C, which hud_lap_counter_anim and hud_place_counter_draw test
+0x80146110	options	shifter_on	s8	medium	copied to 0x80161394, which AnimateShifter tests
+0x80146111	options	metric	s8	high	copied to 0x801613AA (metric flag); odometer and speed divide by 0.6 / scale by 10/6 when set; default from the region word 0x80000300
+0x80146112	options	player_arrows	s8	medium	copied to 0x801613A8, which rf_quad (ground quad under each car) and load_frame test; first row of the HUD options list
+0x80146113	options	coin_display	s8	high	hud_coin_icons_draw draws the coin icon only when set
+0x80146115	options	sfx_volume	s8	high	0..10, /10 into snd_master_volume_queue with flags (0,1) (sfx_flag_set_effects_volume); audio options row 0
+0x80146117	options	music_mode	s8	low	audio options row 3 toggle; passed to snd_cmd_music_fade_post
+0x80146118	options	language	s8	high	profile option 0x10; copied to 0x8013FEC8 (language 0..5) by options_defaults_init and fe10_ptu
+0x8014611A	options	wrong_way_on	s8	medium	copied to 0x801613A0, which AnimateWrongWay tests
+0x8014611D	options	laps	s8	high	per-track selector 21, copied to 0x80152734 total_laps
+0x8014611D+0x0	options	track_value	s8	medium	base of the 20 per-track option bytes (selectors 21..40) fe10_track/fe10_tracksetup read per player record
+0x8014611E	options	extra_cars	s8	medium	copied to 0x80142724, the extra-car count race_slot_configs_assign limits to 6
+0x8014611F	options	ai_difficulty	s8	medium	copied to 0x801543C8 (g_aiDifficulty)
+0x801461A8	ghost	compressed	u32	medium	result of pak_ghost_compress stored by results_screen_step; passed to pak_ghost_save; cleared by results_flow_update
+0x80146208	results	sound_handles	u32	low	sound handle array results_boxes_free clears; results_screen_mode_set clears with w2_clear
+0x80149414	screen	left_once	s8	low	boot_frontend: set once the screen has been left once; fe10_ptpak picks the next state from it; cleared by playgame_state_change
+0x80149418+0x0	results.boxes[i]	handle	u32	low	per-player results box handle array cleared by results_boxes_free; unlocks_msg_update clears entries
+0x80149450+0x0	blit_pool[i]	blit	u32	high	pointer pool of the 200 HUD element objects (hud_obj_pool_init, NewBlit, RemoveBlit swaps with the last active)
+0x80149778+0x0	results.title_boxes[i]	handle	u32	low	handle array cleared by results_boxes_free/results_screen_mode_set (title box refreshed by results_standings_text)
+0x80149780	text	font_slot	s32	high	res slot of font resource 38+font (text_font_set); its header holds the bank pointer text_font_tables_refresh reads
+0x80149788	hud	blit_active_count	s32	high	active blit count (NewBlit returns 0 at 200; RemoveBlit decrements; UpdateActiveObjects walks it)
+0x80149798+0x0	results.menu_boxes[i]	handle	u32	low	handle array cleared by results_boxes_free/results_screen_mode_set
+0x801497A4	text	tex_slot	s32	high	res slot of font resource 22+font (glyph textures); 0x80151AE8[slot].first gives the page textures
+0x801497A8	input	mutex_queue	u32	high	osCreateMesgQueue(0x801497A8, 0x80152730, 1): the input mutex taken by controller_poll and pad_process
+0x801497D0	pak	lock_queue	u32	high	pak lock queue (OSMesgQueue) created on first use; osRecvMesg takes it, held around every osPfs* call
+0x801497F0	text	bank	u32	high	pointer to the current font bank record (+2,+3 line heights, +6/+7 widths, +9 spacing, +12 glyph count); set by text_font_tables_refresh
+0x80149800	text	glyphs	u32	high	bank + 16: glyph table (12 bytes each) used by text_glyphs_emit and font_char_width
+0x80149820	text	page_tex	u32	medium	first page texture pointer; text_char_spacing_set fills the page table from 0x80151AE8 slot + i*36
+0x80149820+0x0	text	page_tex	s32	medium	array of page texture pointers (stride 4), filled as first + i*36; text_glyphs_emit page_setup reads [0]
+0x80149878+0x0	text	char_to_glyph	s16	high	256 s16 filled with -1 then glyph index per character id (text_font_tables_refresh); text_glyphs_emit indexes it by code
+0x80149AF8+0x0	calib[i]	range_x	s8	high	adaptive stick range (starts 70, +1 up to 127 while exceeded); pad_process, input_init
+0x80149AF8+0x1	calib[i]	range_y	s8	high	adaptive stick range for y (see range_x); input_init sets 0x80149AF9 to 70
+0x80149B08	text	tex_fmt	s32	medium	4 when bank+1 (mode) == 1 else 3: image format passed to ui_palette_set
+0x80149B10+0x0	latch[i]	buttons	u32	high	presses accumulated by pad_process since the last game poll
+0x80149B28	text	tex_siz	s32	medium	0 when bank+1 (mode) == 1 else 1: image size passed to ui_palette_set
+0x80149B30+0x0	prev[i]	buttons	u32	high	previous read buttons kept by pad_process
+0x80149B48	text	color	u32	high	set_text_rgba stores/compares the 4 colour bytes here; text_style_defaults writes 230,230,230,255
+0x80149B49	text	color_g	u8	medium	byte 1 of the rgba word at 0x80149B48 (text_style_defaults writes rgba+1)
+0x80149B4A	text	color_b	u8	medium	byte 2 of the rgba word at 0x80149B48
+0x80149B4B	text	color_a	u8	high	text_glyphs_emit stores the fade amount (0x80114748) here as the alpha byte; style default 255
+0x80149B50+0x0	stickb[i]	raw_x	s8	high	raw stick x byte per port (pad_process)
+0x80149B50+0x1	stickb[i]	raw_y	s8	high	raw stick y byte per port
+0x80149B60	text	line_gap	s8	medium	signed byte added to bank+2 and bank+3 for the line height (text_line_height) and per newline in text_glyphs_emit
+0x80149B64+0x0	or_enable[i]	enabled	s8	high	port contributes to the ANY words (controller_poll, in_any_enable_get, input_init)
+0x80149B70	text	char_gap	u8	medium	copied from bank+8 by text_line_spacing_set/text_char_spacing_set; read as the glyph advance extra by text_glyphs_emit
+0x80149B74+0x0	stick_dpad[i]	enabled	s8	high	port stick also drives d-pad bits (pad_process, in_stick_dpad_get)
+0x80149B84	options_menu	visible_rows	s16	medium	limit on visible rows (options_screen_draw, options_menu_input); copied from 0x80149D9C in options_menu_setup
+0x80149B88	text	flags	u32	high	draw-flag word: 0x20 alpha from fade_amount, 0x10 depth on (text_depth_set), 0x8000 kept by text_cmd_queue_replay; passed to ui_draw_flags_set
+0x80149B90+0x0	repeat_ts[i]	tick	u32	high	press tick per bit used for the 0.2 s auto-repeat (controller_poll)
+0x80149D92	text	x	s16	high	text_draw stores x here; text_glyphs_emit restarts each line at it; text_style_defaults zeroes it
+0x80149D9C	options_menu	row_count	s16	medium	zeroed by options_menu_setup; options_menu_anim divides by (count-1) for the selector y; copied to 0x80149B84
+0x80149D9E	text	y	s16	high	text_draw stores y here; text_glyphs_emit advances it per line
+0x80149DA0	text	font	s8	high	current font number; text_font_set stores it and returns the old one; -1 default
+0x80149DA2	options_menu	scroll	s16	high	scroll offset kept in range by options_menu_input; rows above it are not drawn
+0x8014A100+0x0	results_scroll[i]	position	s16	medium	per-player scroll position of the results menu rows (results_menu_row_blit_update)
+0x80150DD8+0x0	unlock_tracks[p]	track1	u8	high	unlock byte table per player (UNL_*); element 0, also indexed with a variable by unl_*_unlocked and unl_recompute
+0x80150DD8+0x1	unlock_tracks[p]	track2	u8	high	unlock byte (row p*19 + 1) set by unl_recompute; read by the unl_* getters
+0x80150DD8+0x10	unlock_tracks[p]	stunt3	u8	high	unlock byte (row p*19 + 16) set by unl_recompute; read by the unl_* getters
+0x80150DD8+0x11	unlock_tracks[p]	stunt4	u8	high	unlock byte (row p*19 + 17) set by unl_recompute; read by the unl_* getters
+0x80150DD8+0x12	unlock_tracks[p]	obstacle	u8	high	unlock byte (row p*19 + 18) set by unl_recompute; read by the unl_* getters
+0x80150DD8+0x2	unlock_tracks[p]	track3	u8	high	unlock byte (row p*19 + 2) set by unl_recompute; read by the unl_* getters
+0x80150DD8+0x3	unlock_tracks[p]	track4	u8	high	unlock byte (row p*19 + 3) set by unl_recompute; read by the unl_* getters
+0x80150DD8+0x4	unlock_tracks[p]	track5	u8	high	unlock byte (row p*19 + 4) set by unl_recompute; read by the unl_* getters
+0x80150DD8+0x5	unlock_tracks[p]	track6	u8	high	unlock byte (row p*19 + 5) set by unl_recompute; read by the unl_* getters
+0x80150DD8+0x6	unlock_tracks[p]	dm1	u8	high	unlock byte (row p*19 + 6) set by unl_recompute; read by the unl_* getters
+0x80150DD8+0x7	unlock_tracks[p]	dm2	u8	high	unlock byte (row p*19 + 7) set by unl_recompute; read by the unl_* getters
+0x80150DD8+0x8	unlock_tracks[p]	dm3	u8	high	unlock byte (row p*19 + 8) set by unl_recompute; read by the unl_* getters
+0x80150DD8+0x9	unlock_tracks[p]	dm4	u8	high	unlock byte (row p*19 + 9) set by unl_recompute; read by the unl_* getters
+0x80150DD8+0xA	unlock_tracks[p]	dm5	u8	high	unlock byte (row p*19 + 10) set by unl_recompute; read by the unl_* getters
+0x80150DD8+0xB	unlock_tracks[p]	dm6	u8	high	unlock byte (row p*19 + 11) set by unl_recompute; read by the unl_* getters
+0x80150DD8+0xC	unlock_tracks[p]	dm7	u8	high	unlock byte (row p*19 + 12) set by unl_recompute; read by the unl_* getters
+0x80150DD8+0xD	unlock_tracks[p]	dm8	u8	high	unlock byte (row p*19 + 13) set by unl_recompute; read by the unl_* getters
+0x80150DD8+0xE	unlock_tracks[p]	stunt1	u8	high	unlock byte (row p*19 + 14) set by unl_recompute; read by the unl_* getters
+0x80150DD8+0xF	unlock_tracks[p]	stunt2	u8	high	unlock byte (row p*19 + 15) set by unl_recompute; read by the unl_* getters
+0x80150E30+0x0	unlock_cars[p]	car1	u8	high	unlock byte table per player; element 0 (unl_car_unlocked, unl_recompute)
+0x80150E30+0x6	unlock_cars[p]	car7	u8	high	unlock byte (row p*13 + 6) set by unl_recompute; read by the unl_* getters
+0x80150E30+0x7	unlock_cars[p]	car8	u8	high	unlock byte (row p*13 + 7) set by unl_recompute; read by the unl_* getters
+0x80150E30+0x8	unlock_cars[p]	car9	u8	high	unlock byte (row p*13 + 8) set by unl_recompute; read by the unl_* getters
+0x80150E30+0x9	unlock_cars[p]	car10	u8	high	unlock byte (row p*13 + 9) set by unl_recompute; read by the unl_* getters
+0x80150E30+0xA	unlock_cars[p]	car11	u8	high	unlock byte (row p*13 + 10) set by unl_recompute; read by the unl_* getters
+0x80150E30+0xB	unlock_cars[p]	car12	u8	high	unlock byte (row p*13 + 11) set by unl_recompute; read by the unl_* getters
+0x80150E30+0xC	unlock_cars[p]	car13	u8	high	unlock byte (row p*13 + 12) set by unl_recompute; read by the unl_* getters
+0x80150E88+0x0	unlock_circuits[p]	item0	u8	high	unlock byte table per player (UNL_*); element 0, also indexed with a variable by unl_*_unlocked and unl_recompute
+0x80150E88+0x1	unlock_circuits[p]	item1	u8	high	unlock byte (row p*4 + 1) set by unl_recompute; read by the unl_* getters
+0x80150E88+0x2	unlock_circuits[p]	item2	u8	high	unlock byte (row p*4 + 2) set by unl_recompute; read by the unl_* getters
+0x80150E88+0x3	unlock_circuits[p]	item3	u8	high	unlock byte (row p*4 + 3) set by unl_recompute; read by the unl_* getters
+0x80150EB8+0x0	unlock_trans[p]	item0	u8	high	unlock byte table per player (UNL_*); element 0, also indexed with a variable by unl_*_unlocked and unl_recompute
+0x80150EB8+0x1	unlock_trans[p]	item1	u8	high	unlock byte (row p*8 + 1) set by unl_recompute; read by the unl_* getters
+0x80150EB8+0x2	unlock_trans[p]	item2	u8	high	unlock byte (row p*8 + 2) set by unl_recompute; read by the unl_* getters
+0x80150EB8+0x3	unlock_trans[p]	item3	u8	high	unlock byte (row p*8 + 3) set by unl_recompute; read by the unl_* getters
+0x80150EB8+0x4	unlock_trans[p]	item4	u8	high	unlock byte (row p*8 + 4) set by unl_recompute; read by the unl_* getters
+0x80150EB8+0x5	unlock_trans[p]	item5	u8	high	unlock byte (row p*8 + 5) set by unl_recompute; read by the unl_* getters
+0x80150EB8+0x6	unlock_trans[p]	item6	u8	high	unlock byte (row p*8 + 6) set by unl_recompute; read by the unl_* getters
+0x80150EB8+0x7	unlock_trans[p]	item7	u8	high	unlock byte (row p*8 + 7) set by unl_recompute; read by the unl_* getters
+0x80150ED8+0x0	unlock_engines[p]	item0	u8	high	unlock byte table per player (UNL_*); element 0, also indexed with a variable by unl_*_unlocked and unl_recompute
+0x80150ED8+0x1	unlock_engines[p]	item1	u8	high	unlock byte (row p*9 + 1) set by unl_recompute; read by the unl_* getters
+0x80150ED8+0x2	unlock_engines[p]	item2	u8	high	unlock byte (row p*9 + 2) set by unl_recompute; read by the unl_* getters
+0x80150ED8+0x3	unlock_engines[p]	item3	u8	high	unlock byte (row p*9 + 3) set by unl_recompute; read by the unl_* getters
+0x80150ED8+0x4	unlock_engines[p]	item4	u8	high	unlock byte (row p*9 + 4) set by unl_recompute; read by the unl_* getters
+0x80150ED8+0x5	unlock_engines[p]	item5	u8	high	unlock byte (row p*9 + 5) set by unl_recompute; read by the unl_* getters
+0x80150ED8+0x6	unlock_engines[p]	item6	u8	high	unlock byte (row p*9 + 6) set by unl_recompute; read by the unl_* getters
+0x80150ED8+0x7	unlock_engines[p]	item7	u8	high	unlock byte (row p*9 + 7) set by unl_recompute; read by the unl_* getters
+0x80150ED8+0x8	unlock_engines[p]	item8	u8	high	unlock byte (row p*9 + 8) set by unl_recompute; read by the unl_* getters
+0x80150F00+0x0	unlock_tires[p]	item0	u8	high	unlock byte table per player (UNL_*); element 0, also indexed with a variable by unl_*_unlocked and unl_recompute
+0x80150F00+0x1	unlock_tires[p]	item1	u8	high	unlock byte (row p*5 + 1) set by unl_recompute; read by the unl_* getters
+0x80150F00+0x2	unlock_tires[p]	item2	u8	high	unlock byte (row p*5 + 2) set by unl_recompute; read by the unl_* getters
+0x80150F00+0x3	unlock_tires[p]	item3	u8	high	unlock byte (row p*5 + 3) set by unl_recompute; read by the unl_* getters
+0x80150F00+0x4	unlock_tires[p]	item4	u8	high	unlock byte (row p*5 + 4) set by unl_recompute; read by the unl_* getters
+0x80150F40+0x0	unlock_frames[p]	item0	u8	high	unlock byte table per player (UNL_*); element 0, also indexed with a variable by unl_*_unlocked and unl_recompute
+0x80150F40+0x1	unlock_frames[p]	item1	u8	high	unlock byte (row p*6 + 1) set by unl_recompute; read by the unl_* getters
+0x80150F40+0x2	unlock_frames[p]	item2	u8	high	unlock byte (row p*6 + 2) set by unl_recompute; read by the unl_* getters
+0x80150F40+0x3	unlock_frames[p]	item3	u8	high	unlock byte (row p*6 + 3) set by unl_recompute; read by the unl_* getters
+0x80150F40+0x4	unlock_frames[p]	item4	u8	high	unlock byte (row p*6 + 4) set by unl_recompute; read by the unl_* getters
+0x80150F40+0x5	unlock_frames[p]	item5	u8	high	unlock byte (row p*6 + 5) set by unl_recompute; read by the unl_* getters
+0x80151968+0x0	names[i]	chars	u8	medium	13-byte name entries; name_entry_init copies 0x80151968 + idx*13 into the entry buffer
+0x80151AC0+0x0	places[i]	player	s8	medium	GetHighScoreName compares row*5+place with the player to find a record entry
+0x80152038+0x2	stunt_scores[i]	no_bonus	s16	medium	stunt.h SR_NO_BONUS: non-zero makes landing skip the bonus/score commit; current name done is a guess
+0x80152038+0x60	stunt_scores[i]	wing	f32	high	wing measure (0 -> NO WINGS, <=3 -> PARTIAL WINGS) cleared on commit in stunt_award
+0x80152038+0x64	stunt_scores[i]	wing_msg	s8	high	1 = NO WINGS X7, 2 = PARTIAL WINGS X2; copied to +0x65 and cleared on commit
+0x80152038+0x65	stunt_scores[i]	wing_msg_prev	s8	high	copy of wing_msg at the last commit (stunt_award)
+0x80152038+0x66	stunt_scores[i]	msg	s8	high	bonus message id; copied to +0x67 and cleared on commit
+0x80152038+0x67	stunt_scores[i]	msg_prev	s8	high	copy of msg at the last commit
+0x80152038+0x70	stunt_scores[i]	new_types	s32	high	count of new trick types after the first; cleared on commit
+0x8015269C	ghost	list_cursor0	u32	medium	first of three list cursors 0x8015269C + 4*(kind-16): ghost_name rows 16..18 in fe10_cardraw/fe10_car
+0x801526A0	ghost	list_cursor1	u32	medium	second ghost list cursor (fe10_cardraw case 17)
+0x801526A4	ghost	list_cursor2	u32	medium	third ghost list cursor (fe10_cardraw case 18)
+0x801527E4	pak	lock_msgs	u32	high	1-entry message buffer of the pak lock queue (osCreateMesgQueue(0x801497D0, 0x801527E4, 1))
+0x80156978+0x0	p1_cur[i]	buttons	u32	high	IN_A_G_CUR: held game-bit word per pad written by controller_poll/pad_process
+0x80156998+0x0	edge[i]	buttons	u32	high	IN_A_G_EDGE: newly pressed game bits per pad
+0x801569B8+0x14	stunt_tricks[i]	flip_acc_y	f32	medium	flip detector accumulates the car vy here (stunt_detect_flip)
+0x801569B8+0x18	stunt_tricks[i]	flip_acc_z	f32	medium	flip detector accumulates the car vz here
+0x801569B8+0x1C	stunt_tricks[i]	spin_acc_x	f32	medium	spin detector accumulator (stunt_detect_spin)
+0x801569B8+0x20	stunt_tricks[i]	spin_acc_y	f32	medium	spin detector accumulator (stunt_detect_spin)
+0x801569B8+0x44	stunt_tricks[i]	endo_start	s32	high	endo detector start time (game clock, f32 bits) stored by stunt_detect_endo; read by stunt_timed_awards
+0x801569B8+0x4C	stunt_tricks[i]	wheelie_start	u32	high	wheelie detector start time (f32 bits) stored by stunt_detect_wheelie
+0x801569B8+0x50	stunt_tricks[i]	wheelie_end	f32	high	wheelie end time; -1.0 while the wheelie continues; stunt_timed_awards pays per 0.15 s after 0.25 s
+0x8015B25C	hud	tach_on	s8	medium	set from options.tach_on (+4); AnimateTach hides while 0
+0x8015F734	hud	odometer_on	s8	medium	set from options.odometer_on (+6); hud_odometer_anim hides while 0
+0x80161394	hud	shifter_on	s8	medium	set from options.shifter_on (+8); AnimateShifter skips while 0
+0x801613A0	hud	wrong_way_on	s8	medium	set from options.wrong_way_on (+18); AnimateWrongWay requires it non-zero
+0x801613AC	ui	sprite_count	s32	high	element count of the 0x80140BF0 table walked by ui_frame_draw and fe_frontend_draw
+0x8017A4EC	menu_assets	header	u32	medium	pointer to the language resource header (+0x70 section index, +0x28 column, +32 string offset); read at 0x8017A4E0+12
+0x8017A4F0	menu_assets	strings	u32	high	pointer to the table of string pointers every menu labels itself from (*(0x8017A4F0) + 4*index)
