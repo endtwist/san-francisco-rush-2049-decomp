@@ -797,15 +797,15 @@ the model is regenerated). Shared files touched: `tools/native/heap_types.spec` 
 
 Measured (recorded on a reference tree of `main` plus the `PP_CALLREC` files, 22 sessions; `diffcheck` with the generated state module, `--perturb 24` for the 25 functions
 the sessions call, `--mutate --per 12 --archive`): all 28 pass every case that is inside the function's domain (recorded, perturbed, targeted seeds from `tools/native/targeted/r2_B3/`).
-1,657 perturbed cases are left out by hash, in four classes, all outside the domain: a scene-node or polygon index outside the pool (`native array index out of range`, 1,631
-cases in 15 functions: the original wrote the neighbouring global), a polygon count with bit 31 set that the original's 32-bit address arithmetic wraps back to a valid record
+1,658 perturbed cases (1,657 distinct hashes) are left out, in four classes, all outside the domain: a scene-node or polygon index outside the pool (`native array index out of range`, 1,643
+cases in 13 functions: the original wrote the neighbouring global), a polygon count with bit 31 set that the original's 32-bit address arithmetic wraps back to a valid record
 (`poly_record_free`, 5), words of a node-root word that the model does not hold (`scene_node_release_one`, 2: the low half of `scene.root`'s word), and display-list or vertex blocks
-at addresses no member covers (`dl_vtx_records_mark`, 8, where the reference writes unmapped bytes).
+at addresses no member covers (`dl_vtx_records_mark`, 7, where the reference writes unmapped bytes; one more is a pointer outside the stack).
 The three functions no session calls (`gfx_fill_screen`, `heap_free_locked_tail`, `scene_find_by_name`) are checked on reference-run seeds (288, 21, 40) and mutated on them.
-Targeted seeds were added to keep V3 for 12 functions whose boundary tests the sessions never reach (`scene_node_find_prev` 100%, `scene_node_visible` 100%, `scene_node_link` 100%,
+Targeted seeds were added for 11 functions whose boundary tests the sessions never reach (`scene_node_find_prev` 100%, `scene_node_visible` 100%, `scene_node_link` 100%,
 `mat3_rows_rotate_y` 100%, `tex_dl_scroll` 83%, `prim_alloc` 83%, `scene_node_free` 80%, ...).
 
-Mutation (12 mutants per function, tool result): at or above 80% for 21 functions (100% for 16); no killable mutant for `scene_node_hide`, `scene_node_show`, `scene_node_release_one`,
+Mutation (12 mutants per function, tool result): at or above 80% for 20 functions (100% for 14); no killable mutant for `scene_node_hide`, `scene_node_show`, `scene_node_release_one`,
 `heap_free_locked_tail` (0 executed sites). Below 80%: `view_screen_point_unproject` 3/9: the six survivors are the arithmetic of the two point components, which only reach the callee
 `vec3_mul_mat3` through words of the function's own frame, and the harness does not compare frame words (nor do the recorded calls list them as read by the callee);
 `video_options_draw` 9/12 and `scene_node_create` 3/4 (1 counted equivalent): the survivors are `<` to `<=` on a clamp or a high-water mark where the equal case assigns the same value
