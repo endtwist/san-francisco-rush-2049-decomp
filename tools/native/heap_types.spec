@@ -132,3 +132,8 @@ struct TimeDigitRow 8
 root time_digits 0x801439D8 TimeDigitRow 4
 # merge of the c2 lanes: the catch-up mode byte (game/ai/set_catchup.c reads 0x80150F14); the table unlock_tires ends at 0x80150F13
 global unk_80150F14 0x80150F14 s8
+
+# ---- B9: the resource slot table at 0x80156D38 takes the record type of the record table (arr_80156D38_t), which has every byte the slot
+# functions read (res_slot_find, res_slot_loaded_get, res_slot_type_init, res_models_mirror_apply): loaded_1 +1, mode +4 (the mirror flag the slot's
+# models were last flipped to) and type +6 (the resource id) were views kept out of the root's struct, so their bytes had no member to read.
+root arr_80156D38 0x80156D38 arr_80156D38_t 64

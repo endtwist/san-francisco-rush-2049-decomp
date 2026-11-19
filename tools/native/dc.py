@@ -482,12 +482,12 @@ def show(results, a):
             shown = 0
             for l in r['out'].splitlines():
                 if l.startswith('CASE') and ' FAIL ' in l:
-                    if shown < 5:
+                    if shown < 5 or a.v:
                         print('    ' + annotate(l.split(' FAIL ', 1)[0].split(' ', 2)[2] + ': ' + l.split(' FAIL ', 1)[1]))
                     shown += 1
                 elif not l.startswith(('SUMMARY', 'CASE')) and l.strip():
                     print('    ' + l)
-            if shown > 5:
+            if shown > 5 and not a.v:
                 print('    ... %d more failing cases' % (shown - 5))
         if a.v and st == 'PASS':
             for l in r['out'].splitlines():

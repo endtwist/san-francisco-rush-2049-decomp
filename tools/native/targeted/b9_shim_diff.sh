@@ -34,6 +34,10 @@ guOrtho runtime/shims/gen/guOrtho.c
 guPerspective runtime/shims/gen/guPerspective.c
 osSetEventMesg runtime/shims/gen/osSetEventMesg.c
 vec3_length math/vec3_length.c
+osGetThreadId runtime/shims/gen/osGetThreadId.c
+osScAddClient runtime/shims/gen/osScAddClient.c
+update_viewport runtime/shims/gen/update_viewport.c
+res_models_mirror_apply memory/res_models_mirror_apply.c
 EOF
 $CC $FL -I "$ROOT/game/runtime" -I "$ROOT/game/core" -I "$ROOT/game" -c "$HERE/b9_shim_diff.c" -o "$B/test.o"
 $CC $FL -I "$ROOT/game/runtime" -I "$ROOT/game/core" -I "$ROOT/game" -c "$ROOT/game/native/native_layout.c" -o "$B/native_layout.o"

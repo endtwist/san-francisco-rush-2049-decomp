@@ -8,6 +8,10 @@
  * the emulated memory with its callees (sinf, cosf, __osDisableInt, ...) executed for real by the production library, the native one on plain C
  * arrays and the native globals. Return value, every byte or word written and every byte or word left alone are compared (floats by their bits).
  * tools/native/targeted/b9_shim_diff.sh builds and runs it.
+ *
+ * osGetThreadId, osScAddClient and update_viewport work on platform objects (thread record, scheduler, VI mode) whose words the model keeps as plain
+ * members: for these the random state is written into the emulated memory, nat_import turns it into the native state, the reference port runs on the
+ * memory, the native thunk on the native state, and every word the routine can touch is compared through nat_peek_u32 (all of them, written or not).
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -30,6 +34,10 @@ void ref_guOrtho(u32 m, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f, f32 scale);
 void ref_guPerspective(u32 m, u32 perspNorm, f32 fovy, f32 aspect, f32 near, f32 far, f32 scale);
 void ref_osSetEventMesg(u32 event, u32 mq, u32 msg);
 f32 ref_vec3_length(u32 v);
+s32 ref_osGetThreadId(u32 thread);
+void ref_osScAddClient(u32 scheduler, u32 client, u32 queue);
+void ref_update_viewport(s32 x, s32 y);
+void ref_res_models_mirror_apply(s32 index);
 /* native side */
 u32 nat_strlen(const u8 *str);
 u8 *nat_strcat(u8 *dest, const u8 *src);
@@ -44,9 +52,15 @@ void nat_guOrtho(u32 m[16], f32 l, f32 r, f32 b, f32 t, f32 n, f32 f, f32 scale)
 void nat_guPerspective(u32 m[16], u16 *perspNorm, f32 fovy, f32 aspect, f32 near, f32 far, f32 scale);
 void nat_osSetEventMesg(u32 event, struct OSMesgQueue *mq, u32 msg);
 f32 nat_vec3_length(const f32 *v);
+PPRet nat_thunk_osGetThreadId(const PPArg *a);
+PPRet nat_thunk_osScAddClient(const PPArg *a);
+PPRet nat_thunk_update_viewport(const PPArg *a);
+PPRet nat_thunk_res_models_mirror_apply(const PPArg *a);
 
 /* the callees of the reference ports, run for real: the host's sinf / cosf and an interrupt mask that is always 1 (every call the two sides make is a scalar one) */
 #include <math.h>
+static u32 dl_log[64][5];
+static int n_dl;
 PPRet pp_unported_call(u32 addr, const char *sig, const char *label, int n, const PPArg *args)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)sig; (void)label; (void)n;
@@ -54,6 +68,11 @@ PPRet pp_unported_call(u32 addr, const char *sig, const char *label, int n, cons
     case 0x800088F0u: r.f = cosf(args[0].v.f); break;      /* cosf */
     case 0x80008730u: r.f = sinf(args[0].v.f); break;      /* sinf */
     case 0x8000C4B0u: r.i = 1; break;                      /* __osDisableInt */
+    case 0x800071D0u: r.i = 1; break;                      /* osSetIntMask (osScAddClient, update_viewport) */
+    case 0x80007C68u: for (u32 k = 0; k < args[2].v.i; k++) pp_st_u8(args[0].v.i + k, pp_ld_u8(args[1].v.i + k)); r.i = args[0].v.i; break;   /* memcpy (update_viewport's 80-byte copy) */
+    case 0x80007CA0u: break;                               /* osWritebackDCache */
+    case 0x80096288u: break;                               /* res_debug_hook */
+    case 0x800963E8u: if (n_dl < 64) { dl_log[n_dl][0] = args[0].v.i; dl_log[n_dl][1] = args[1].v.i; dl_log[n_dl][2] = args[2].v.i; dl_log[n_dl][3] = args[3].v.i; dl_log[n_dl][4] = args[4].v.i; } n_dl++; break;   /* display_list_traverse (res_models_mirror_apply) */
     case 0x8000C520u: break;                               /* __osRestoreInt */
     case 0x80009394u: ref_guMtxIdentF(args[0].v.i); break; /* guMtxIdentF: the reference port of the same batch */
     case 0x800091E0u: ref_guMtxF2L(args[0].v.i, args[1].v.i); break;   /* guMtxF2L */
@@ -217,6 +236,73 @@ int main(void)
             ref_osSetEventMesg(ev, mq, msg); nat_osSetEventMesg(ev, (struct OSMesgQueue *)nat_map_host(mq), msg);
             check("osSetEventMesg", pp_ld_u32(0x80036710u + ev * 8) == osEventStateTab[ev].messageQueue && pp_ld_u32(0x80036714u + ev * 8) == osEventStateTab[ev].message
                   && pp_ld_u32(0x8002C350u) == gEventTypeFlag, "table", i);
+        }
+
+        /* osGetThreadId, osScAddClient, update_viewport: platform objects, compared through the state (see the header) */
+        if (i % 10 == 0) {
+            u32 j;
+            /* osGetThreadId: the thread record at 0x80700000 + 0x40 * n, the running thread word 0x8002C3E0 */
+            { u32 ta = 0x80700000u + 0x40u * rn(4), tb = 0x80700000u + 0x40u * rn(4);
+              for (j = 0; j < 4; j++) { pp_st_u32(0x80700000u + 0x40u * j + 20, rnd()); }
+              pp_st_u32(0x8002C3E0u, ta);
+              nat_import(gc_rdram);
+              { u32 arg = rn(3) == 0 ? 0 : tb; PPArg pa = pp_ai(arg);
+                s32 r = ref_osGetThreadId(arg); PPRet q = nat_thunk_osGetThreadId(&pa);
+                check("osGetThreadId", (u32)r == q.i, "id", i); } }
+            /* osScAddClient */
+            { u32 sc = 0x80700400u, ca = 0x80700800u + 8u * rn(8), qa = 0x80700C00u + 0x20u * rn(4);
+              u32 w[4], k;
+              for (k = 0; k < 4; k++) w[k] = rn(3) == 0 ? 0 : 0x80700800u + 8u * rn(8);
+              pp_st_u32(sc + 608u, w[0]); pp_st_u32(ca, w[1]); pp_st_u32(ca + 4, w[2]);
+              nat_import(gc_rdram);
+              { PPArg pa[3]; pa[0] = pp_ai(sc); pa[1] = pp_ai(ca); pa[2] = pp_ai(qa);
+                ref_osScAddClient(sc, ca, qa); nat_thunk_osScAddClient(pa);
+                check("osScAddClient", pp_ld_u32(sc + 608u) == nat_peek_u32(sc + 608u) && pp_ld_u32(ca) == nat_peek_u32(ca) && pp_ld_u32(ca + 4) == nat_peek_u32(ca + 4), "words", i); } }
+            /* update_viewport */
+            { u32 k, bad = 0;
+              s16 le = (s16)(rn(200) - 20), te = (s16)(rn(100) - 10), xo = (s16)rn(8), yo = (s16)rn(8);
+              s16 re = (s16)(le + 200 + rn(500)), be = (s16)(te + 100 + rn(300));
+              u32 srcw = 0x80700100u, cur_sel = rn(4);
+              s16 xs = (s16)(rn(100) - 30), ys = (s16)(rn(100) - 30);
+              pp_st_s16(0x8002EBF8u, (s16)rn(3));
+              pp_st_s16(0x8002ECA0u, le); pp_st_s16(0x8002ECA2u, te); pp_st_s16(0x8002ECA4u, re); pp_st_s16(0x8002ECA6u, be);
+              pp_st_s16(0x8002ECA8u, xo); pp_st_s16(0x8002ECAAu, yo);
+              pp_st_s16(0x8002ECACu, (s16)(1 + rn(640))); pp_st_s16(0x8002ECAEu, (s16)(1 + rn(480)));
+              pp_st_s16(0x8002ECB0u, (s16)(rn(40) - 20)); pp_st_s16(0x8002ECB2u, (s16)(rn(40) - 20));
+              pp_st_f32(0x8002D4C0u, 0.5f + (f32)rn(100) / 50.0f); pp_st_f32(0x8002D4C4u, 0.5f + (f32)rn(100) / 50.0f);
+              for (k = 0; k < 24; k++) pp_st_s16(0x8002AFC8u + 2 * k, (s16)((k & 1) ? (rn(400) + 100) : -(s32)rn(60)));
+              for (k = 0; k < 8; k++) pp_st_s16(0x8002AFF8u + 2 * k, (s16)(rn(40) - 20));
+              pp_st_u32(0x8002EBFCu, rn(5) == 0 ? 0 : srcw);
+              for (k = 0; k < 20; k++) pp_st_u32(srcw + 4 * k, rnd());
+              pp_st_u32(srcw + 4 + 28, 256 + rn(2000));                        /* xScale: never 0 (a division) */
+              if (rn(2)) pp_st_u32(srcw + 40 + 0 * 20, pp_ld_u32(srcw + 40 + 1 * 20));   /* equal field origins: the other branch */
+              for (k = 0; k < 40; k++) pp_st_u32(0x8002EC00u + 4 * k, rnd());
+              pp_st_u32(0x8002B010u, rnd()); pp_st_u32(0x8002B014u, cur_sel == 0 ? 0 : cur_sel == 1 ? 0x8002EC00u : cur_sel == 2 ? 0x8002EC50u : 0x80700200u);
+              nat_import(gc_rdram);
+              { PPArg pa[2]; pa[0] = pp_ai((u32)xs); pa[1] = pp_ai((u32)ys);
+                ref_update_viewport(xs, ys); nat_thunk_update_viewport(pa); }
+              for (k = 0x8002EC00u; k < 0x8002ECB4u; k += 4) if (pp_ld_u32(k) != nat_peek_u32(k)) bad++;
+              if (pp_ld_u32(0x8002B010u) != nat_peek_u32(0x8002B010u) || pp_ld_u32(0x8002B014u) != nat_peek_u32(0x8002B014u)) bad++;
+              check("update_viewport", bad == 0, "words", i); }
+        }
+
+        /* res_models_mirror_apply: the traversal calls and the mode byte of a slot whose mode differs from the mirror flag (the sessions never reach it) */
+        if (i % 10 == 5) {
+            u32 k, idx = rn(64), mt = 0x80700A00u, cnt = rn(4), n_ref, bad = 0;
+            u32 slot = 0x80156D38u + 20u * idx;
+            int flag = (int)rn(2);
+            pp_st_u8(slot + 3, rn(4) == 0 ? 0 : 1 + (u8)rn(3)); pp_st_u8(slot + 4, (u8)rn(2));
+            pp_st_u8(0x80140A04u, (u8)flag);
+            pp_st_u32(0x801161F4u + 8u * idx, mt); pp_st_u32(0x801161F4u + 8u * idx + 4, cnt);
+            for (k = 0; k < cnt * 22; k++) pp_st_u32(mt + 4 * k, rn(3) == 0 ? 0 : 0x80600000u + 16u * rn(1000));
+            nat_import(gc_rdram);
+            { PPArg pa = pp_ai(idx);
+              n_dl = 0; ref_res_models_mirror_apply((s32)idx); n_ref = (u32)n_dl; u32 saved[64][5]; memcpy(saved, dl_log, sizeof saved);
+              n_dl = 0; nat_thunk_res_models_mirror_apply(&pa);
+              if ((u32)n_dl != n_ref) bad++;
+              for (k = 0; k < n_ref && k < 64; k++) if (memcmp(saved[k], dl_log[k], sizeof saved[k])) bad++;
+              if (pp_ld_u8(slot + 4) != (u8)(nat_peek_u32(slot + 4) >> 24)) bad++;
+              check("res_models_mirror_apply", bad == 0, "calls", i); }
         }
     }
     printf("b9_shim_diff: %d comparisons, %d failed\n", runs, fails);
