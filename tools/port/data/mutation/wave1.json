@@ -3842,46 +3842,50 @@
   "src_sha": "1cec6f3784f38d64f19e5163d43b7d89755838193a38d5765affe323bf2063f1"
  },
  "hud_crossbones_anim": {
-  "code_lines": 20,
-  "equivalent": 1,
-  "executed_lines": 20,
-  "killed": 6,
-  "log": [
-   "' + ' -> ' - ' line 28: killed",
-   "' + ' -> ' - ' line 29: killed",
-   "' + ' -> ' - ' line 20: SURVIVED",
-   "' + ' -> ' - ' line 25: killed",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 18: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 22: killed",
-   "' * ' -> ' + ' line 27: killed",
-   "' * ' -> ' + ' line 28: killed"
-  ],
-  "mutants": 7,
-  "sites_executed": 41,
-  "sites_total": 41,
-  "src": "game/hud/hud_crossbones_anim.c",
-  "src_sha": "70bd94c81b17bd682726d5e5f82b3aec3c11def9932ee4457d5413f6c2352450"
- },
- "hud_icons_task": {
-  "code_lines": 13,
+  "cases": 111,
+  "cases_left_out": 4,
+  "code_lines": 16,
   "equivalent": 0,
-  "executed_lines": 13,
-  "killed": 7,
+  "executed_lines": 16,
+  "killed": 8,
   "log": [
-   "' + ' -> ' - ' line 19: killed",
-   "' != ' -> ' == ' line 16: killed",
-   "' == ' -> ' != ' line 20: killed",
-   "' == ' -> ' != ' line 22: killed",
-   "' * ' -> ' + ' line 19: killed",
-   "' == ' -> ' != ' line 20: killed",
-   "' == ' -> ' != ' line 22: SURVIVED",
-   "' == ' -> ' != ' line 20: killed"
+   "' - ' -> ' + ' line 32: killed",
+   "' - ' -> ' + ' line 33: killed",
+   "' == ' -> ' != ' line 25: killed",
+   "' != ' -> ' == ' line 26: killed",
+   "' * ' -> ' + ' line 32: killed",
+   "' >= ' -> ' > ' line 25: killed",
+   "' + ' -> ' - ' line 32: killed",
+   "' == ' -> ' != ' line 25: killed"
   ],
   "mutants": 8,
-  "sites_executed": 10,
-  "sites_total": 10,
+  "sites_executed": 8,
+  "sites_total": 8,
+  "src": "game/hud/hud_crossbones_anim.c",
+  "src_sha": "8c7102de78229e9fb57995d3e76893df1c42fe93ef5a5b8fa6a38a0cbf481b75",
+  "via": "native-diffcheck"
+ },
+ "hud_icons_task": {
+  "cases": 284,
+  "code_lines": 14,
+  "equivalent": 0,
+  "executed_lines": 14,
+  "killed": 7,
+  "log": [
+   "' >= ' -> ' > ' line 26: killed",
+   "' + ' -> ' - ' line 24: killed",
+   "' == ' -> ' != ' line 29: killed",
+   "' == ' -> ' != ' line 20: killed",
+   "' <= ' -> ' < ' line 26: killed",
+   "' * ' -> ' + ' line 24: killed",
+   "' == ' -> ' != ' line 29: killed"
+  ],
+  "mutants": 7,
+  "sites_executed": 7,
+  "sites_total": 7,
   "src": "game/hud/hud_icons_task.c",
-  "src_sha": "c61d3eb68024fcd69c4839152f9f2b70f22b7e9edd42dba5df8e6a1d4e430da0"
+  "src_sha": "980e0f0cd32817a4a1239382757274fc867f19033989dd69282cacfd8d29bbf9",
+  "via": "native-diffcheck"
  },
  "hud_obj_pool_init": {
   "cases": 57,
@@ -3900,25 +3904,28 @@
   "via": "native-diffcheck"
  },
  "hud_odometer_anim": {
-  "code_lines": 92,
+  "cases": 980,
+  "cases_left_out": 10,
+  "code_lines": 81,
   "equivalent": 0,
-  "executed_lines": 86,
-  "killed": 7,
+  "executed_lines": 81,
+  "killed": 8,
   "log": [
-   "'0x1.9c80000000000p+15f' -> '(0x1.9c80000000000p+15f * 1.0001f)' line 68: SURVIVED",
-   "' + ' -> ' - ' line 86: killed",
-   "' + ' -> ' - ' line 66: killed",
-   "' + ' -> ' - ' line 85: killed",
-   "' + ' -> ' - ' line 65: killed",
-   "' + ' -> ' - ' line 77: killed",
-   "' != ' -> ' == ' line 45: killed",
-   "' == ' -> ' != ' line 57: killed"
+   "' + ' -> ' - ' line 93: killed",
+   "' + ' -> ' - ' line 89: killed",
+   "' + ' -> ' - ' line 80: killed",
+   "' == ' -> ' != ' line 48: killed",
+   "' == ' -> ' != ' line 59: killed",
+   "' + ' -> ' - ' line 71: killed",
+   "' + ' -> ' - ' line 99: killed",
+   "' != ' -> ' == ' line 38: killed"
   ],
   "mutants": 8,
-  "sites_executed": 212,
-  "sites_total": 232,
+  "sites_executed": 37,
+  "sites_total": 37,
   "src": "game/hud/hud_odometer_anim.c",
-  "src_sha": "eccf2c4456f40cc63f7239ae2fdb05d66ff9873f8220c5a348388846fb780561"
+  "src_sha": "43d45136ae9d7e6b942f2a730c50cb50309b9b2b9f189b2fc696c2686f69532a",
+  "via": "native-diffcheck"
  },
  "in_any_enable_get": {
   "cases": 69,
