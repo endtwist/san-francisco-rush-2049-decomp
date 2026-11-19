@@ -103,7 +103,7 @@ static u32 handler(VoiceState *v, u32 op)
 
 void pp_macHandle(VoiceState *v)
 {
-    u32 f = v->flags, t, i;
+    u32 f = v->flags, t;
 
     if (f & 3) {
         if (f & 1) {
@@ -158,8 +158,7 @@ void pp_macHandle(VoiceState *v)
         v->output_level = 0;
         v->output_level_lo = 0;
         v->groupBE = v->groupBF;
-        for (i = 0; i < 16; i++)
-            v->variables[i] = 0;
+        memset(v->variables, 0, sizeof v->variables);
         v->wait_base = 0;
         v->wait_clock = 0;
     }
