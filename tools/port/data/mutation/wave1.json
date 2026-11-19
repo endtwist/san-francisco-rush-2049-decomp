@@ -2939,25 +2939,22 @@
   "via": "native-diffcheck"
  },
  "event_alloc": {
-  "code_lines": 13,
+  "cases": 23,
+  "code_lines": 14,
   "equivalent": 0,
-  "executed_lines": 13,
-  "killed": 7,
+  "executed_lines": 14,
+  "killed": 3,
   "log": [
-   "' + ' -> ' - ' line 23: killed",
-   "' >= ' -> ' > ' line 20: SURVIVED",
-   "' + ' -> ' - ' line 16: killed",
-   "' + ' -> ' - ' line 19: killed",
-   "' + ' -> ' - ' line 18: killed",
-   "' + 1)' -> ' + 5)' line 23: killed",
-   "' + ' -> ' - ' line 20: killed",
-   "' + 8 /*List16.head*/)' -> ' + 12 /*List16.head*/)' line 16: killed"
+   "' >= ' -> ' > ' line 35: killed",
+   "' + ' -> ' - ' line 38: killed",
+   "' + ' -> ' - ' line 35: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 12,
-  "sites_total": 12,
+  "mutants": 3,
+  "sites_executed": 3,
+  "sites_total": 3,
   "src": "game/memory/event_alloc.c",
-  "src_sha": "a0968c024ee9af6b0dea0d6ab95f22751c138ccb923855f512aeb086a6044ea8"
+  "src_sha": "0bebbcc0c6861d8e1de3bee6ecba55f8ac4a7281b198049258bd597c39751368",
+  "via": "native-diffcheck"
  },
  "event_free": {
   "code_lines": 12,

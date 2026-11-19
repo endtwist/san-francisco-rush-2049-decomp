@@ -10,28 +10,33 @@
  * free list must not be empty.
  *
  * ROM: 0x800D18D8 (164 bytes)
+ *
+ * dc-vary: 80110258=0FFFFFFE,801460F8=3,80146104=7; 80110258=0FFFFFFF,801460F8=3,80146104=7; 80110258=10000000,801460F8=3,80146104=7
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
-#include "records.h"
 
 u32 pp_event_alloc(void);
 
-/* event_alloc @ 0x800D18D8 */
+/* event_alloc @ 0x800D18D8: the node is the heap record heap_800992AC_384; the list routine takes the header and the node by their
+ * N64 address (registry call), and the node's address is the handle the function returns. */
 u32 pp_event_alloc(void)
 {
-    {
-        u32 node = LD(event_free_list.head);
-        list_remove(0x80149808u, node);
-        STR(heap_800992AC_384, node, busy, 0);
-        STR(heap_800992AC_384, node, handle, (LD(snd_handle.event_serial) << (pp_ld_u32(0x801460F8u) & 31)) | (LDR(heap_800992AC_384, node, handle) & pp_ld_u32(0x80146104u)));
-        if (LD(snd_handle.event_serial) >= (~pp_ld_u32(0x80146104u) >> ((pp_ld_u32(0x801460F8u) + 1) & 31)))
-            ST(snd_handle.event_serial, 1);
-        else
-            ST(snd_handle.event_serial, LD(snd_handle.event_serial) + 1);
-        return node;
-    }
+    u32 n64 = event_free_list.head;
+    heap_800992AC_384 *node = (heap_800992AC_384 *)nat_obj_at(NAT_SID_heap_800992AC_384, n64);
+    u32 shift = (u32)snd_handle.serial_shift & 31u;
+    u32 mask = (u32)snd_handle.index_mask;
+
+    list_remove(nat_map_n64(&unk_80149808), n64);
+    node->busy = 0;
+    node->handle = (snd_handle_80110254.event_serial << shift) | (node->handle & mask);
+    if (snd_handle_80110254.event_serial >= (~mask >> ((shift + 1u) & 31u)))
+        snd_handle_80110254.event_serial = 1;
+    else
+        snd_handle_80110254.event_serial = snd_handle_80110254.event_serial + 1;
+    return n64;
 }
 
 PPRet pp_thunk_event_alloc(const PPArg *a)
