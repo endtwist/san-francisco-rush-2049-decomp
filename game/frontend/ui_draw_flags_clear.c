@@ -6,40 +6,30 @@
  * ROM: 0x8008705C (180 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat_gfx2d.h"
 #include "rom_calls.h"
 
 void pp_ui_draw_flags_clear(u32 mask);
 
 void pp_ui_draw_flags_clear(u32 mask)
 {
+    if (ui_draw_flags & mask)
     {
-        if (pp_ld_u32(0x8012E608u) & mask)
-            {
-                pp_st_u32(0x8012E608u, pp_ld_u32(0x8012E608u) & ~mask);
-                if (mask & 1)
-                    {
-                        {
-                            u32 _g = ({ u32 _t2 = 0x80149438u; u32 _o = pp_ld_u32(_t2); u32 _n = _o + 8; pp_st_u32(_t2, _n); _o; });
-                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((226 & (u32)((1 << 8) - 1)) << 24) | (((32 - 0 - 2) & (u32)((1 << 8) - 1)) << 8) | (((2 - 1) & (u32)((1 << 8) - 1)) << 0));
-                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0 << 0);
-                        }
-                        ;
-                    }
-                if (mask & 16)
-                    {
-                        {
-                            u32 _g = ({ u32 _t3 = 0x80149438u; u32 _o = pp_ld_u32(_t3); u32 _n = _o + 8; pp_st_u32(_t3, _n); _o; });
-                            pp_st_u32(_g + 0 /*.words*/ + 0 /*.w0*/, ((226 & (u32)((1 << 8) - 1)) << 24) | (((32 - 2 - 1) & (u32)((1 << 8) - 1)) << 8) | (((1 - 1) & (u32)((1 << 8) - 1)) << 0));
-                            pp_st_u32(_g + 0 /*.words*/ + 4 /*.w1*/, 0 << 2);
-                        }
-                        ;
-                        ui_draw_mode_set(pp_ld_s32(0x8014A248u));
-                    }
-                if (mask & 32)
-                    {
-                        ui_draw_mode_set(pp_ld_s32(0x8014A248u));
-                    }
-            }
+        ui_draw_flags = ui_draw_flags & ~mask;
+        if (mask & 1)
+        {
+            gfx2d_emit(0xE2001E01u, 0x00000000u);
+        }
+        if (mask & 16)
+        {
+            gfx2d_emit(0xE2001D00u, 0x00000000u);
+            ui_draw_mode_set(ui.draw_mode);
+        }
+        if (mask & 32)
+        {
+            ui_draw_mode_set(ui.draw_mode);
+        }
     }
 }
 

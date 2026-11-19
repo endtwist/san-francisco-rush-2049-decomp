@@ -1,26 +1,27 @@
 /*
  * scene_node_color2_set — stores a second colour word in a scene node.
  *
- * Copies the 32-bit value at *src into offset 0x40 of scene node idx
+ * Copies the 32-bit value at *src into offset 0x40 of scene node node_index
  * (68-byte records at 0x8012E700). scene_node_color_set writes offset 0x3C.
  *
  * ROM: 0x80092BC8 (44 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 
-void pp_scene_node_color2_set(s16 arg0, u32 arg1);
+void pp_scene_node_color2_set(s16 node_index, const s32 *src);
 
-void pp_scene_node_color2_set(s16 arg0, u32 arg1)
+void pp_scene_node_color2_set(s16 node_index, const s32 *src)
 {
-    {
-        pp_st_s32((u32)(arg0 * 68) + 2148728832u + (u32)-6336 * 1u, pp_ld_s32(arg1));
-    }
+    NAT_AT(models, node_index).texture1 = (u32)*src;
 }
 
 PPRet pp_thunk_scene_node_color2_set(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_scene_node_color2_set((s16)a[0].v.i, a[1].v.i);
+    pp_scene_node_color2_set((s16)a[0].v.i, (const s32 *)nat_ptr(a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_scene_node_color2_set = { "scene_node_color2_set", 0x80092BC8u, "ii", 'v', 32, pp_thunk_scene_node_color2_set, 'g' };

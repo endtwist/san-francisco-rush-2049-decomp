@@ -132,3 +132,33 @@ struct TimeDigitRow 8
 root time_digits 0x801439D8 TimeDigitRow 4
 # merge of the c2 lanes: the catch-up mode byte (game/ai/set_catchup.c reads 0x80150F14); the table unlock_tires ends at 0x80150F13
 global unk_80150F14 0x80150F14 s8
+
+# ---- lane U6-pointers-game-opaque
+# The scene-node pool: the trace-based count (61) is the highest node the access trace saw; the sessions of the recorded cases reach
+# node 219 (scene_node_tex_set, 22 sessions). The pool starts at 0x8012E700, 68 bytes per node, and cannot run into the profile
+# record at 0x8013A028 (ghost_8012E6F8_t +0xB930): (0x8013A028 - 0x8012E700) / 68 = 696.
+root models 0x8012E700 ModelRec 696
+
+# 2D UI display list (game/frontend/ui_*.c, game/render/draw_tex_rect.c): two 19200-byte command buffers at 0x80124FE8 (index
+# arr_8012E690[4].x), 8 bytes per command; the write cursor gfx2p (0x80149438) points into them. Names: the command words are w0 / w1
+# (the .words/.w0/.w1 hints of the ported code).
+struct Gfx 8
+  w0 0 u32
+  w1 4 u32
+root dl_buffers 0x80124FE8 Gfx 4800
+# The 2D state words next to the cursor. The state map names the bytes of other tables there (routes[4].numPoints, team_table[4], ...:
+# the access trace merged unrelated accesses); the ported code uses them as: draw flags (bit 0x10 / 0x20 / 0x8000 ...), the clip
+# rectangle (0 .. width - 1, 0 .. height - 1: ui_dl_begin), the primitive depth, and the image whose palette was loaded last.
+global ui_draw_flags 0x8012E608 u32
+global ui_clip_x0 0x8012E60C s32
+global ui_clip_x1 0x8012E610 s32
+global ui_clip_y0 0x8012E668 s32
+global ui_clip_y1 0x8012E674 s32
+global ui_prim_depth 0x8012E67A s16
+global ui_palette_img 0x8012E6D0 ptr
+global unk_8012E680 0x8012E680 s32
+global unk_8012E684 0x8012E684 u32
+global unk_8012E688 0x8012E688 s64
+# 0x8012E6C0: the index of the command buffer being built. ui_dl_begin adds 1 (the ported code reads it as track_render[38872].depth) and
+# sets it to 0 when it reaches 2; the buffer is 0x80124FE8 + 19200 * index (ui_dl_end). No member in the state map covers it.
+global ui_dl_index 0x8012E6C0 s32

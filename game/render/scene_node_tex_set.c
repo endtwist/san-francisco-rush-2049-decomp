@@ -1,38 +1,32 @@
 /*
  * scene_node_tex_set — sets one or all of a scene node's texture words.
  *
- * Sets a texture word of scene node `arg0`. With `arg2` < 0 the value `arg1` is
+ * Sets a texture word of scene node `node_index`. With `word` < 0 the value `value` is
  * stored in all four words at +0x20..+0x2C of the node; otherwise only in word
- * number `arg2` of that block.
+ * number `word` of that block.
  *
  * ROM: 0x8008D870 (104 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat_bounds.h"
 
-void pp_scene_node_tex_set(s16 arg0, s32 arg1, s32 arg2);
+void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
 
-void pp_scene_node_tex_set(s16 arg0, s32 arg1, s32 arg2)
+/* ModelRec.w28_1C[k] is N64 +0x1C + 4k, so the texture words +0x20..+0x2C are elements 1..4. */
+#define TEX_WORD0 1
+
+void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word)
 {
-    {
-        u32 temp_v0;
-        u32 new_var;
-        if (arg2 < 0)
-            {
-                new_var = 0x8012E700u;
-                temp_v0 = (u32)(arg0 * 68) * 1u + new_var;
-                pp_st_s32(temp_v0 + 32 * 1u, arg1);
-                pp_st_s32(temp_v0 + 36 * 1u, arg1);
-                new_var = temp_v0;
-                pp_st_s32(new_var + 40 * 1u, arg1);
-                pp_st_s32(temp_v0 + 44 * 1u, arg1);
-                return;
-                do
-                    {
-                    }
-                while (0);
-            }
-        pp_st_s32(0x8012E720u + (u32)(arg0 * 68 + arg2 * 4) * 1u, arg1);
+    ModelRec *node = &NAT_AT(models, node_index);
+    s32 i;
+
+    if (word < 0) {
+        for (i = 0; i < 4; i++)
+            node->w28_1C[TEX_WORD0 + i] = value;
+        return;
     }
+    NAT_AT(node->w28_1C, TEX_WORD0 + word) = value;
 }
 
 PPRet pp_thunk_scene_node_tex_set(const PPArg *a)

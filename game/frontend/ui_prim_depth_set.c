@@ -1,32 +1,25 @@
 /*
  * ui_prim_depth_set — emits the primitive depth command when the depth changes.
  *
- * If arg0 differs from the stored depth (s16 0x8012E67A) it appends a primitive-depth RDP command with arg0 to the display list and stores the value.
+ * If depth differs from the stored depth (s16 0x8012E67A) it appends a primitive-depth RDP command with depth to the display list and stores the value.
+ * It then sets the draw flag 0x10 through ui_draw_flags_set in every case.
  *
  * ROM: 0x8008A644 (96 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat_gfx2d.h"
 #include "rom_calls.h"
 
-void pp_ui_prim_depth_set(u16 arg0);
+void pp_ui_prim_depth_set(u16 depth);
 
-void pp_ui_prim_depth_set(u16 arg0)
+void pp_ui_prim_depth_set(u16 depth)
 {
-    {
-        s32 temp_v1;
-        if ((u16)pp_ld_s16(0x8012E67Au) != arg0)
-            {
-                temp_v1 = pp_ld_s32(0x80149438u);
-                pp_st_s32(0x80149438u, temp_v1 + 8);
-                if (arg0 << 16)
-                    {
-                    }
-                pp_st_s32((u32)(temp_v1 + 0), (s32)3992977408u);
-                pp_st_s32((u32)(temp_v1 + 4), (s32)(((arg0 & (u32)65535) << 16) | 0));
-                pp_st_s16(0x8012E67Au, (s16)arg0);
-            }
-        ui_draw_flags_set(16);
+    if ((u16)ui_prim_depth != depth) {
+        gfx2d_emit(0xEE000000u, (u32)depth << 16);        /* gDPSetPrimDepth(depth, 0) */
+        ui_prim_depth = (s16)depth;
     }
+    ui_draw_flags_set(16);
 }
 
 PPRet pp_thunk_ui_prim_depth_set(const PPArg *a)

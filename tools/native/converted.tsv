@@ -173,3 +173,12 @@ players_race_update	race/players_race_update.c	0x800D5050	race	types.h	PASS	125 
 race_all_finished_check	race/race_all_finished_check.c	0x800E7DD0	race	types.h	PASS	34 cases
 race_clock_preset	race/race_clock_preset.c	0x800E762C	race	types.h	PASS	10 cases
 race_go_start	race/race_go_start.c	0x800D60AC	race	types.h	NOCASES	no call in the 22 sessions
+scene_node_tex_set	render/scene_node_tex_set.c	0x8008D870	U6-pointers-game-opaque	types.h	PASS	750 cases, mutation 4/4 killed (4 executed sites)
+time_to_digits	hud/time_to_digits.c	0x800D2128	U6-pointers-game-opaque	types.h	PASS	737 cases, mutation 2/3 killed (3 executed sites)
+ui_dl_begin	frontend/ui_dl_begin.c	0x800A4934	U6-pointers-game-opaque	types.h	PASS	685 cases, mutation 4/5 killed (5 executed sites)
+ui_dl_end	frontend/ui_dl_end.c	0x800A48C8	U6-pointers-game-opaque	types.h	PASS	638 cases, mutation 1/1 killed (1 executed sites)
+ui_draw_flags_clear	frontend/ui_draw_flags_clear.c	0x8008705C	U6-pointers-game-opaque	types.h	PASS	338 cases, mutation 0/0 killed (0 executed sites)
+ui_draw_flags_set	frontend/ui_draw_flags_set.c	0x800878E0	U6-pointers-game-opaque	types.h	PASS	378 cases, mutation 3/3 killed (3 executed sites)
+ui_draw_mode_set	frontend/ui_draw_mode_set.c	0x80086A50	U6-pointers-game-opaque	types.h	PASS	1349 cases, mutation 7/8 killed (8 executed sites)
+ui_palette_set	frontend/ui_palette_set.c	0x8008A148	U6-pointers-game-opaque	types.h	PASS	1719 cases, mutation 8/8 killed (12 executed sites)
+ui_prim_depth_set	frontend/ui_prim_depth_set.c	0x8008A644	U6-pointers-game-opaque	types.h	PASS	418 cases, mutation 1/1 killed (1 executed sites)
