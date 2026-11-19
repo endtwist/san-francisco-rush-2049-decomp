@@ -1,6 +1,6 @@
 """Seeds for pak_note_flush_locked (0x800A2378): the lock around pak_note_flush on each of the four ports, with the lock queue present and
 absent, mode 0 and 1, a result byte left over from before, and a modified file entry whose note has no dirty run (the inline callee
-pak_note_flush then makes its own calls, not part of this function's log). Entry
+pak_note_flush is a registry call here: its return value is the seed's). Entry
 only; the reference records the result (seed_cases.py)."""
 
 H, N, S, IMG = 0x80300000, 0x80300040, 0x80300100, 0x80301000
@@ -24,7 +24,7 @@ def seeds(D):
             sh = 24 - 8 * (a & 3)
             w[wa] = (w.get(wa, 0) & ~(0xFF << sh)) | (b << sh)
 
-    def one(port, fil, mode, siq, modified, busy0=0, result0=0):
+    def one(port, fil, mode, siq, modified, busy0=0, result0=0, ret=1):
         w = {}
         put(w, H, N, 4)
         put(w, N + 0x10, port, 1)
@@ -42,13 +42,14 @@ def seeds(D):
         if not siq:
             kids += [D.kid(CREATE, [Q, QBUF, 1]), D.kid(SEND, [Q, 0, 0])]
         kids.append(D.kid(RECV, [Q, FR + 0x4C, 1]))
-        kids.append(D.kid(0x800A1F18, [H, mode]))
+        kids.append(D.kid(0x800A1F18, [H, mode], ret))
         kids.append(D.kid(SEND, [Q, 0, 0]))
         out.append({'args': [H, mode], 'words': w, 'kids': kids})
 
     for port in range(4):
         for siq in (1, 0):
             for modified in (False, True):
-                one(port, (port * 5) % 16, port & 1, siq, modified, busy0=port & 1, result0=0x7F - port)
+                one(port, (port * 5) % 16, port & 1, siq, modified, busy0=port & 1, result0=0x7F - port, ret=1 - (port & 1))
     one(2, 15, 0, 1, False, busy0=1, result0=0x80)
+    one(1, 4, 1, 1, True, ret=0x1FF)      # a result wider than a byte: the low byte is kept
     return out

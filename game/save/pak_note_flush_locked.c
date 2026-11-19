@@ -6,10 +6,9 @@
  * the port's result byte (signed).
  *
  * Native: the handle is a PakNoteHandle, the port a PakState; the lock-queue calls stay registry calls (the message slot of osRecvMesg is
- * the cell of the unconverted frame, 0x58 bytes, word 0x4C); pak_note_flush is a native function called directly.
+ * the cell of the unconverted frame, 0x58 bytes, word 0x4C); pak_note_flush is called through its registry macro with the handle's N64
+ * address until the switch (it makes registry calls of its own, which a direct call would put into this function's replay log).
  * A port outside the four records is a fault (NAT_AT).
- *
- * dc-inline: 0x800A1F18
  *
  * ROM: 0x800A2378 (396 bytes)
  */
@@ -20,10 +19,8 @@
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
 #undef pak_note_flush_locked   /* rom_calls.h: the registry call macro of this function */
-#undef pak_note_flush          /* the native function (game/save/pak_note_flush.c) is called directly */
 
 s32 pak_note_flush_locked(PakNoteHandle *h, s32 mode);
-s32 pak_note_flush(PakNoteHandle *h, s32 mode);
 
 s32 pak_note_flush_locked(PakNoteHandle *h, s32 mode)
 {
@@ -38,7 +35,7 @@ s32 pak_note_flush_locked(PakNoteHandle *h, s32 mode)
     rom_osRecvMesg(0x801497D0u, nat_map_n64(NAT_FRAME_SLOT(0x58, 0x4C)), 1);
     pk->busy = 1;
     pk->result = 0;
-    v = pak_note_flush(h, mode);
+    v = pak_note_flush(nat_map_n64(h), (u32)mode);
     pk->result = (s8)v;
     pk->busy = 0;
     rom_osSendMesg(0x801497D0u, 0, 0);

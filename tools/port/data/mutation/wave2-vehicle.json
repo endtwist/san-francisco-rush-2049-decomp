@@ -601,25 +601,23 @@
   "src_sha": "90de1bd97fb1b85f5eb509dde5897d64666468a8760efdd75cf44a2b04c53ca7"
  },
  "pak_port_flush": {
-  "code_lines": 36,
-  "equivalent": 2,
-  "executed_lines": 35,
-  "killed": 5,
+  "cases": 102,
+  "code_lines": 30,
+  "equivalent": 0,
+  "executed_lines": 30,
+  "killed": 4,
   "log": [
-   "' + ' -> ' - ' line 21: killed",
-   "' + ' -> ' - ' line 36: killed",
-   "' + ' -> ' - ' line 40: killed",
-   "' + ' -> ' - ' line 16: SURVIVED",
-   "' + ' -> ' - ' line 35: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 29: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 31: killed",
-   "' + ' -> ' - ' line 44: killed"
+   "' != ' -> ' == ' line 45: killed",
+   "' != ' -> ' == ' line 49: killed",
+   "' == ' -> ' != ' line 59: killed",
+   "' != ' -> ' == ' line 49: killed"
   ],
-  "mutants": 6,
-  "sites_executed": 34,
-  "sites_total": 34,
+  "mutants": 4,
+  "sites_executed": 4,
+  "sites_total": 4,
   "src": "game/save/pak_port_flush.c",
-  "src_sha": "9f7a7b54521bae10dd98558788bc93fb21579866b3886339d79d4fbfa0531fda"
+  "src_sha": "22014c6e4194d6f1f572dbb4abe00c54655d420af3a6ca217aad3f5778faa528",
+  "via": "native-diffcheck"
  },
  "pak_system_init": {
   "cases": 18,

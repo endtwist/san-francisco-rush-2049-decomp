@@ -165,20 +165,43 @@
   "src_sha": "1d1601ff127c941c8bd5e040e2257be9449322278aecc8a30610f8ccbe1e62f0",
   "via": "native-diffcheck"
  },
+ "pak_note_flush": {
+  "cases": 350,
+  "code_lines": 66,
+  "equivalent": 0,
+  "executed_lines": 66,
+  "killed": 8,
+  "log": [
+   "' == ' -> ' != ' line 96: killed",
+   "' == ' -> ' != ' line 91: killed",
+   "' == ' -> ' != ' line 87: killed",
+   "' != ' -> ' == ' line 94: killed",
+   "' != ' -> ' == ' line 92: killed",
+   "' == ' -> ' != ' line 65: killed",
+   "' == ' -> ' != ' line 109: killed",
+   "' != ' -> ' == ' line 105: killed"
+  ],
+  "mutants": 8,
+  "sites_executed": 13,
+  "sites_total": 13,
+  "src": "game/save/pak_note_flush.c",
+  "src_sha": "293c09c37089c7bd74fa9c4ea9a960ad342ba0e717010d4be549024cb0b2a242",
+  "via": "native-diffcheck"
+ },
  "pak_note_flush_locked": {
-  "cases": 203,
+  "cases": 83,
   "code_lines": 16,
   "equivalent": 0,
   "executed_lines": 16,
   "killed": 1,
   "log": [
-   "' == ' -> ' != ' line 33: killed"
+   "' == ' -> ' != ' line 30: killed"
   ],
   "mutants": 1,
   "sites_executed": 1,
   "sites_total": 1,
   "src": "game/save/pak_note_flush_locked.c",
-  "src_sha": "97e86a42b1de0f82d0d4e455b33dd8f4e49f9276a83fa72810a49d631bd286ba",
+  "src_sha": "e7f0c1c885ebc729d621c82391049d60402de5f78394dd422a54d3666c1fc2ef",
   "via": "native-diffcheck"
  },
  "race_car_reset": {
