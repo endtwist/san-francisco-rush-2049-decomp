@@ -10,62 +10,83 @@
  * for each inserted time.
  *
  * ROM: 0x800C734C (556 bytes)
+ *
+ * Native: the entry, its owner and its save slot are handle records the model does not type, and the best-times table and the owner
+ * table are cut across unrelated blocks of it. The function takes the handle chain and the two tables as the typed shapes of
+ * records_rows.h (the entry shape carries its own handle, which is what the owner table stores; the registry thunk builds the shapes
+ * from the image and writes the changed bytes back; the caller passes the real records once the model has them).
  */
 #include "pp_rt.h"
+#include "native/nat.h"
+#include "save/records_rows.h"
 
-void pp_records_merge_player(u32 entry);
+typedef struct SaveSlot { const StatsTables *data; } SaveSlot;
+typedef struct SaveOwner { const SaveSlot *slot; } SaveOwner;
+typedef struct SaveEntry { const SaveOwner *owner; u32 handle; } SaveEntry;
 
-void pp_records_merge_player(u32 entry)
+void records_merge_player(const SaveEntry *entry, StatsTables *best, RecordOwners *owners);
+
+/* records_merge_player @ 0x800C734C */
+void records_merge_player(const SaveEntry *entry, StatsTables *best, RecordOwners *owners)
 {
-    {
-        u32 data;
-        s32 i;
-        s32 j;
-        s32 k;
-        s32 m;
-        s32 l;
-        u32 src;
-        u32 times;
-        u32 owners;
-        if (pp_ld_u32(pp_ld_u32(entry + 0 /*Entry.owner*/) + 44 /*Owner.slot*/) == 0)
-            {
-                return;
-            }
-        data = pp_ld_u32(pp_ld_u32(pp_ld_u32(entry + 0 /*Entry.owner*/) + 44 /*Owner.slot*/) + 0 /*SaveSlot.data*/);
-        for (i = 0; i < 12; i++)
-            {
-                for (j = 0; j < 3; j++)
-                    {
-                        src = data + 140 /*SaveData.tracks*/ + (u32)i * 96u + 4 /*TrackTimes.times*/ + (u32)j * 20u;
-                        l = 0;
-                        times = 0x80150F88u + (u32)i * 96u + 4 /*TrackTimes.times*/ + (u32)j * 20u;
-                        owners = 0x80151690u + (u32)i * 60u + (u32)j * 20u;
-                        for (k = 0; k < 5; k++)
-                            {
-                                if (0.0f < pp_ld_f32(src + (u32)l * 4u))
-                                    {
-                                        if (0.0f == pp_ld_f32(times + (u32)k * 4u) || pp_ld_f32(src + (u32)l * 4u) < pp_ld_f32(times + (u32)k * 4u))
-                                            {
-                                                for (m = 4; m > k; m--)
-                                                    {
-                                                        pp_st_f32(times + (u32)m * 4u, pp_ld_f32(times + (u32)(m - 1) * 4u));
-                                                        pp_st_u32(owners + (u32)m * 4u, pp_ld_u32(owners + (u32)(m - 1) * 4u));
-                                                    }
-                                                pp_st_f32(times + (u32)k * 4u, pp_ld_f32(src + (u32)l * 4u));
-                                                pp_st_u32(owners + (u32)m * 4u, entry);
-                                                l++;
-                                            }
-                                    }
-                            }
+    const StatsTables *data;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 m;
+    s32 l;
+    if (entry->owner->slot == NULL) {
+        return;
+    }
+    data = entry->owner->slot->data;
+    for (i = 0; i < 12; i++) {
+        for (j = 0; j < 3; j++) {
+            const f32 *src = data->a[i].times[j];
+            f32 *times = best->a[i].times[j];
+            u32 *own = owners->entry[i][j];
+            l = 0;
+            for (k = 0; k < 5; k++) {
+                if (0.0f < src[l]) {
+                    if (0.0f == times[k] || src[l] < times[k]) {
+                        for (m = 4; m > k; m--) {
+                            times[m] = times[m - 1];
+                            own[m] = own[m - 1];
+                        }
+                        times[k] = src[l];
+                        own[m] = entry->handle;
+                        l++;
                     }
+                }
             }
+        }
     }
 }
 
 PPRet pp_thunk_records_merge_player(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_records_merge_player(a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    u32 owner = nat_peek_u32(a[0].v.i);
+    u32 slot = owner ? nat_peek_u32(owner + 44u) : 0;
+    u32 data = slot ? nat_peek_u32(slot) : 0;
+    SaveSlot sl; SaveOwner ow; SaveEntry en;
+    StatsTables rec, best;
+    RecordOwners owners;
+    u8 raw_rec[RR_BYTES], raw_best[RR_BYTES], raw_own[720];
+    StatsBases gb = stats_bases_global();
+    memset(&rec, 0, sizeof rec);
+    sl.data = data ? &rec : NULL;
+    ow.slot = slot ? &sl : NULL;
+    en.owner = owner ? &ow : NULL;
+    en.handle = a[0].v.i;
+    if (data) {
+        StatsBases rb = stats_bases_record(data);
+        stats_tables_get(&rb, &rec, raw_rec);
+    }
+    stats_tables_get(&gb, &best, raw_best);
+    record_owners_get(&owners, raw_own);
+    records_merge_player(&en, &best, &owners);
+    stats_tables_put(&gb, &best, raw_best);
+    record_owners_put(&owners, raw_own);
     return r;
 }
 const PPPortInfo pp_info_records_merge_player = { "records_merge_player", 0x800C734Cu, "i", 'v', 32, pp_thunk_records_merge_player, 'g' };
