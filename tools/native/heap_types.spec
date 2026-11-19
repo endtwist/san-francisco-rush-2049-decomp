@@ -1733,6 +1733,7 @@ struct TargetData 76
   mask 72 u16
   coin 74 u16
 struct Target 112
+  link 0 ptr
   flags 4 u8
   node 12 s32
   type 16 s16
@@ -1765,9 +1766,17 @@ struct AnimScene 36
   keys 28 ptr AnimKey
   cur 32 ptr AnimCtl
 struct AnimObj 112
+  link 0 ptr
   flags 4 u8
   m 20 f32[9]
   pos 56 f32[3]
   ctl 108 ptr AnimCtl
 # (round 3, B6: TargetData above, the coin record behind a coin pickup (Target.data, 76 bytes), gained matrix, position and spin) the scene node of the coin model +0 (its low halfword is the node index the
 # free call takes), the coin's matrix +4, position +40, spin rates +60 (rotation per second about x, y, z), the missing mask +72, the number +74
+# The level-object pool (level_object_pools_init: 130 records of 112 bytes from 0x8014D280, header 0x80143FC8): the first word of every record
+# links it into the pool's chain (pool_node_remove rewrites the link words of the neighbours of the node it removes, whatever type they are:
+# targets, coins, path objects). Records the code reaches through a pointer are objects (Target, AnimObj: the link is their member +0); the root
+# keeps the link of every other record.
+struct LevelObjLink 112
+  link 0 ptr
+root level_obj_links 0x8014D280 LevelObjLink 130 fixed
