@@ -2383,25 +2383,32 @@
   "via": "native-diffcheck"
  },
  "results_menu_boxes_set": {
-  "code_lines": 50,
+  "cases": 59,
+  "cases_left_out": 9,
+  "code_lines": 42,
   "equivalent": 1,
-  "executed_lines": 50,
-  "killed": 7,
+  "executed_lines": 40,
+  "killed": 11,
   "log": [
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 66: killed",
-   "' == ' -> ' != ' line 77: killed",
-   "' + ' -> ' - ' line 79: killed",
-   "' == ' -> ' != ' line 51: killed",
-   "' == ' -> ' != ' line 55: killed",
-   "' < ' -> ' <= ' line 81: EQUIVALENT (identical object)",
-   "' == ' -> ' != ' line 60: killed",
-   "' + ' -> ' - ' line 65: killed"
+   "' == ' -> ' != ' line 61: killed",
+   "' < ' -> ' <= ' line 79: EQUIVALENT (identical object)",
+   "' < ' -> ' <= ' line 75: killed",
+   "' == ' -> ' != ' line 57: killed",
+   "' == ' -> ' != ' line 76: killed",
+   "' - ' -> ' + ' line 69: killed",
+   "' + ' -> ' - ' line 77: killed",
+   "' - ' -> ' + ' line 85: killed",
+   "' == ' -> ' != ' line 54: killed",
+   "' - ' -> ' + ' line 69: killed",
+   "' * ' -> ' + ' line 77: killed",
+   "' - ' -> ' + ' line 85: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 42,
-  "sites_total": 42,
+  "mutants": 11,
+  "sites_executed": 21,
+  "sites_total": 21,
   "src": "game/frontend/results_menu_boxes_set.c",
-  "src_sha": "42e18e0c3c646ace1bfae52c3d5311e0669a009e2bcb5361a8a4f214587b9c8f"
+  "src_sha": "2c4e1473dfb5d431c60cc7008b3cd89b2be430e56d624c1db2c22875280c450c",
+  "via": "native-diffcheck"
  },
  "results_menu_close": {
   "cases": 10,

@@ -1,0 +1,4 @@
+function	reason	hashes
+results_menu_boxes_set	the callees (ui_box_create ...) overwrite bytes of input_buffer / sound_handles words that no state member covers (9 perturbed cases)	18f55435fef4a1d6,366c42cfa9357c06,d3dc1fcf39b6f3ba,34fa9596fa4b2cc6,85422e025005a766,2ac21a69f78db11d,85e8e1c9f00576c4,8bf3e4baed262a83,9cc404b2d6d8757a
+hud_player_name_anim	a perturbed byte makes the pak port 67: the original reads 67 * 772 bytes past the pak table, native code cannot (NAT_AT fault)	c5529fae13cac80d
+hud_rumble_insert_prompt	the callee overwrites bytes of a last_notch word that no state member covers	7bf7994fac1fd602

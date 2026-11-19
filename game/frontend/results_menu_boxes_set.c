@@ -5,96 +5,90 @@
  * ui_box_create; the rows' heights come from text_line_height and the letter spacing is set around the measuring.
  *
  * ROM: 0x800F857C (464 bytes)
+ * Native: the font selection the original inlined is the same code as text_font_set on text.font / text.font_slot / text.tex_slot; the row labels are `const u8 *`
+ * from the language string tables (native/nat_str.h) passed to text_width as addresses; the lock is arr_801461C0[4].
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_str.h"
 #include "rom_calls.h"
 
-static s32 pp_text_font_set(s32 selection);
 void pp_results_menu_boxes_set(s32 mode);
 
-static
-s32 pp_text_font_set(s32 selection)
+/* the body of text_font_set that the original has inlined: selects the font and loads its two resources */
+static s32 font_select(s32 selection)
 {
-    {
-        s8 old;
-        old = LD(g_text.font);
-        ST(g_text.font, (s8)selection);
-        if (selection != -1)
-            {
-                if (pp_st_s32(0x80149780u, res_slot_find(LD(g_text.font) + 38, -1)) < 0)
-                    {
-                        res_slot_activate(pp_st_s32(0x80149780u, res_request(LD(g_text.font) + 38, 0, 0, 1, 0)));
-                    }
-                if (pp_st_s32(0x801497A4u, res_slot_find(LD(g_text.font) + 22, -1)) < 0)
-                    {
-                        res_slot_activate(pp_st_s32(0x801497A4u, res_request(LD(g_text.font) + 22, 0, 0, 0, pp_ld_s32(0x80114740u))));
-                    }
-                text_font_tables_refresh(old != selection);
-            }
-        if (selection == 0)
-            {
-                text_spacing_set(1);
-            }
-        return old;
+    s8 old = text.font;
+
+    text.font = (s8)selection;
+    if (selection != -1) {
+        text.font_slot = res_slot_find(text.font + 38, -1);
+        if (text.font_slot < 0) {
+            text.font_slot = res_request(text.font + 38, 0, 0, 1, 0);
+            res_slot_activate(text.font_slot);
+        }
+        text.tex_slot = res_slot_find(text.font + 22, -1);
+        if (text.tex_slot < 0) {
+            text.tex_slot = res_request(text.font + 22, 0, 0, 0, unk_80114740);
+            res_slot_activate(text.tex_slot);
+        }
+        text_font_tables_refresh(old != selection);
     }
+    if (selection == 0) {
+        text_spacing_set(1);
+    }
+    return old;
 }
 
 void pp_results_menu_boxes_set(s32 mode)
 {
-    {
-        s32 width;
-        s32 x;
-        s32 y;
-        s32 h;
-        s32 count;
-        s32 i;
-        s32 old;
-        if (mode == LD(results_menu.mode))
-            {
-                return;
+    u32 lock = nat_map_n64(&arr_801461C0[4]);
+    s32 width;
+    s32 x;
+    s32 y;
+    s32 h;
+    s32 count;
+    s32 i;
+
+    if (mode == results_menu.mode) {
+        return;
+    }
+    if (results_menu.mode == 1) {
+        ui_boxes_release_all(0);
+    }
+    results_menu.mode = mode;
+    if (results_menu.mode == 1) {
+        rom_osRecvMesg(lock, 0, 1);
+        font_select(13);
+        rom_osSendMesg(lock, 0, 0);
+        width = text_width(nat_map_n64(nat_str_entry(lang_text.strs, 252)), -1);
+        x = unk_80114724;
+        y = unk_80114725;
+        h = (s16)text_line_height();
+        ui_box_create(x - width / 2 - 8, y - 4, width / 2 + x + 8, h + y + 4, 176, 0, 0, 0);
+        rom_osRecvMesg(lock, 0, 1);
+        font_select(10);
+        rom_osSendMesg(lock, 0, 0);
+        width = 0;
+        count = 0;
+        for (i = 0; i < 7; i++) {
+            if (results_menu_row_enabled(i) == 1) {
+                y = text_width(nat_map_n64(nat_str_entry(lang_text.strings, (u32)(nat_be16(lang_text.header, 90) + i) * 4u)), -1);
+                count++;
+                if (width < y) {
+                    width = y;
+                }
             }
-        if (LD(results_menu.mode) == 1)
-            {
-                ui_boxes_release_all(0);
-            }
-        ST(results_menu.mode, mode);
-        if (LD(results_menu.mode) == 1)
-            {
-                rom_osRecvMesg(0x801461D0u, 0, 1);
-                old = pp_text_font_set(13);
-                rom_osSendMesg(0x801461D0u, 0, 0);
-                width = text_width(pp_ld_u32(LD(g_lang_strs) + 252 /*.unkFC*/), -1);
-                x = pp_ld_u8(0x80114724u + 0 * 1u);
-                y = pp_ld_u8(0x80114724u + 1 * 1u);
-                h = (s16)text_line_height();
-                ui_box_create(x - pp_div_s32(width, 2) - 8, y - 4, pp_div_s32(width, 2) + x + 8, h + y + 4, 176, 0, 0, 0);
-                rom_osRecvMesg(0x801461D0u, 0, 1);
-                old = pp_text_font_set(10);
-                rom_osSendMesg(0x801461D0u, 0, 0);
-                width = 0;
-                count = 0;
-                for (i = 0; i < 7; i++)
-                    {
-                        if (results_menu_row_enabled(i) == 1)
-                            {
-                                y = text_width(pp_ld_u32(LD(menu_assets.strings) + (u32)(pp_ld_u16(LD(menu_assets.header) + 90 /*.unk5A*/) + i) * 4u), -1);
-                                count++;
-                                if (width < y)
-                                    {
-                                        width = y;
-                                    }
-                            }
-                    }
-                h = (s16)text_line_height();
-                ui_box_create(x - pp_div_s32(width, 2) - 8, 114, pp_div_s32(width, 2) + x + 8, h * count + 122, 176, 0, 0, 0);
-            }
+        }
+        h = (s16)text_line_height();
+        ui_box_create(x - width / 2 - 8, 114, width / 2 + x + 8, h * count + 122, 176, 0, 0, 0);
     }
 }
 
 PPRet pp_thunk_results_menu_boxes_set(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    PPRet r; memset(&r, 0, sizeof r);
     pp_results_menu_boxes_set((s32)a[0].v.i);
     return r;
 }

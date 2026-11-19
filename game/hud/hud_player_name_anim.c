@@ -6,65 +6,79 @@
  * text draw, and ends with the text justify words set to 0 and 3.
  *
  * ROM: 0x80106B3C (600 bytes)
+ * Native: the blit is a `Blit *`; the anchors are hud_name_pos (flat entry n * 4 + i), the string is the language string at +0x388 of lang_text.strs (native/nat_str.h)
+ * passed to the callees as its address; the pak slot of a player is the second byte of players[i].car as the original reads it (PlayerRec.car is the word whose
+ * bytes the state map names car and port); the lock is arr_801461C0[4].
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_str.h"
 #include "rom_calls.h"
 
-static void w2_lock_setup(s32 v)
+s32 pp_hud_player_name_anim(Blit *blt);
+
+static void font_lock_set(u32 lock, s32 v)
 {
-    rom_osRecvMesg(0x801461D0u, 0, 1);
-    text_font_set(v);     /* IPA: $s2 */
-    rom_osSendMesg(0x801461D0u, 0, 0);
+    rom_osRecvMesg(lock, 0, 1);
+    text_font_set(v);
+    rom_osSendMesg(lock, 0, 0);
 }
 
-s32 pp_hud_player_name_anim(u32 blt);
-
-s32 pp_hud_player_name_anim(u32 blt)
+s32 pp_hud_player_name_anim(Blit *blt)
 {
-    PP_FRAME(_fp, 0x40);
-    (void)_fp;
-    u32 h = LD(g_gstate) & 0x400000u;
-    s32 hide = pp_ld_s8(blt + 0x1A);
+    u32 lock = nat_map_n64(&arr_801461C0[4]);
+    u32 h = gstate & 0x400000u;
+    s32 hide = blt->hide;
+    u32 name;
+    u32 w;
+    u32 lim;
+    s32 n;
+    s32 i;
+
     if ((s32)h != hide) {
-        pp_st_u8(blt + 0x1A, (u8)h);
-        UpdateBlit(blt);
-        hide = pp_ld_s8(blt + 0x1A);
+        blt->hide = (s8)(u8)h;
+        UpdateBlit(nat_map_n64(blt));
+        hide = blt->hide;
     }
     if (hide != 0) {
-        pp_st_u32(blt + 0x28, 0);
+        blt->anim_func = 0;
         return 0;
     }
-    ST(g_justify, 1);
-    ST(justify_v, 1);
-    w2_lock_setup(0xB);
-    u32 w = text_width(pp_ld_u32(LD(g_lang_strs) + 0x388), -1);
-    s32 n = LD(g_nplayers);
-    u32 lim = n >= 3 ? 160 : n >= 2 ? 240 : 320;
+    justify = 1;
+    justify_v = 1;
+    font_lock_set(lock, 0xB);
+    name = nat_map_n64(nat_str_entry(lang_text.strs, 0x388));
+    w = (u32)text_width(name, -1);
+    n = nplayers;
+    lim = n >= 3 ? 160 : n >= 2 ? 240 : 320;
     if (lim + 8 < w) {
-        w2_lock_setup(0xC);
-        n = LD(g_nplayers);
+        font_lock_set(lock, 0xC);
+        n = nplayers;
     }
-    for (s32 i = 0; i < n; i++) {
-        if (!(LD(g_gstate) & 0x200000u)) continue;
-        if (pp_ld_u32(0x801170FCu) != 0) continue;
-        u32 sl = 0x80144030u + (u32)LD(players, i, port) * 0x304;
-        if (pp_ld_s8(sl + 6) != 0) continue;
-        u32 p = 0x80115FA8u + (u32)(n << 5) + (u32)(i * 8);
-        s32 x = pp_ld_s32(p - 0x20), y = pp_ld_s32(p - 0x1C);
-        text_color_set(pp_ld_u32(0x801146ACu + (u32)i * 4));
-        text_draw((s32)(s16)x, (s32)(s16)y, pp_ld_u32(LD(g_lang_strs) + 0x388));
-        n = LD(g_nplayers);
+    for (i = 0; i < n; i++) {
+        s32 port;
+        const HudNameSlot *at;
+
+        if (!(gstate & 0x200000u)) continue;
+        if (walk_disable != 0) continue;
+        port = (s32)(((u32)NAT_AT(players, i).car >> 16) & 0xFF);
+        if (NAT_AT(paks, port).rumble_pak != 0) continue;
+        at = &NAT_AT(hud_name_pos, n * 4 + i);
+        text_color_set(NAT_AT(arr_801146AC, i));
+        text_draw((s32)(s16)at->x, (s32)(s16)at->y, name);
+        n = nplayers;
     }
-    ST(justify_v, 3);
-    ST(g_justify, 0);
+    justify_v = 3;
+    justify = 0;
     return 1;
 }
 
 PPRet pp_thunk_hud_player_name_anim(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_hud_player_name_anim(a[0].v.i);
+    r.i = (u32)pp_hud_player_name_anim((Blit *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_hud_player_name_anim = { "hud_player_name_anim", 0x80106B3Cu, "i", 'i', 32, pp_thunk_hud_player_name_anim, 'o' };

@@ -6,119 +6,86 @@
  * anchor (once); otherwise it clears the box handle and its sound handles.
  *
  * ROM: 0x80106874 (712 bytes)
+ * Native: the blit is a `Blit *`; the anchors are hud_name_pos (flat entry n * 4 + i), the box handles rumble_box, the message the language string at +904 of lang_text.strs
+ * (native/nat_str.h); the pak slot of a player is the second byte of players[i].car as the original reads it (the word the state map names car and port);
+ * the lock is arr_801461C0[4].
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_str.h"
 #include "rom_calls.h"
 
-s32 pp_hud_rumble_insert_prompt(s32 arg0);
+s32 pp_hud_rumble_insert_prompt(Blit *blt);
 
-s32 pp_hud_rumble_insert_prompt(s32 arg0)
+static void font_lock_set(u32 lock, s32 v)
 {
-    {
-        s16 var_t4;
-        u32 var_s2;
-        s32 temp_a0;
-        s32 temp_s4;
-        s32 temp_t1;
-        s32 temp_t2;
-        s32 temp_t3;
-        s32 temp_v0;
-        s32 temp_v0_2;
-        s32 temp_v0_3;
-        s32 temp_v1;
-        s32 var_a0;
-        s32 var_s1;
-        s32 var_s5;
-        s32 var_v0;
-        s32 var_v1;
-        u32 temp_s0;
-        u32 temp_t0;
-        rom_osRecvMesg(0x801461D0u, 0, 1);
-        text_font_set(11);
-        rom_osSendMesg(0x801461D0u, 0, 0);
-        temp_v0 = text_width(pp_ld_u32(LD(g_lang_strs) + 904 * 1u), -1);
-        var_s5 = temp_v0;
-        if ((s16)pp_ld_u16(0x80151AD0u) >= 3)
-            {
-                var_v1 = 160;
-            }
-        else
-            {
-                var_a0 = 320;
-                if ((s16)pp_ld_u16(0x80151AD0u) >= 2)
-                    {
-                        var_a0 = 240;
-                    }
-                var_v1 = var_a0;
-            }
-        if (var_v1 + 8 < temp_v0)
-            {
-                rom_osRecvMesg(0x801461D0u, 0, 1);
-                text_font_set(12);
-                rom_osSendMesg(0x801461D0u, 0, 0);
-                var_s5 = text_width(pp_ld_u32(LD(g_lang_strs) + 904 * 1u), -1);
-            }
-        var_t4 = (s16)pp_ld_u16(0x80151AD0u);
-        temp_s4 = text_line_height();
-        var_s1 = 0;
-        if (var_t4 > 0)
-            {
-                var_s2 = 0x80154350u;
-                do
-                    {
-                        if ((pp_ld_s32(0x801174B4u) & 2097152) && LD(walk_disable) == 0 && pp_ld_u8(0x80144036u + (u32)(pp_ld_u8(0x8014A119u + (u32)(var_s1 * 76) * 1u) * 772) * 1u) == 0)
-                            {
-                                temp_v1 = var_s1 * 8;
-                                if (pp_ld_s32(var_s2) == 0)
-                                    {
-                                        temp_t0 = (u32)((var_t4 << 5) + temp_v1) * 1u + 0x80115FA8u;
-                                        temp_v0_2 = pp_ld_s32(temp_t0 + (u32)-32 * 1u);
-                                        temp_t1 = pp_ld_s32(temp_t0 + (u32)-28 * 1u);
-                                        temp_t2 = pp_div_s32(var_s5, 2);
-                                        temp_s0 = (u32)temp_v1 * 1u + 0x80116198u;
-                                        temp_t3 = pp_div_s32(temp_s4, 2);
-                                        temp_v0_3 = ui_box_create(temp_v0_2 - temp_t2 - 8, temp_t1 - temp_t3 - 4, temp_t2 + temp_v0_2 + 8, temp_t3 + temp_t1 + 4, 255, 0, var_s1, 1);
-                                        pp_st_s32(var_s2, temp_v0_3);
-                                        ui_box_text_pair_set(temp_v0_3, temp_s0, temp_s0 + 4 * 1u);
-                                        goto block_16;
-                                    }
-                            }
-                        else
-                            {
-                                temp_a0 = pp_ld_s32(var_s2);
-                                if (temp_a0 != 0)
-                                    {
-                                        ui_box_release(temp_a0);
-                                        pp_st_s32(var_s2, 0);
-block_16:
-                                        var_t4 = (s16)pp_ld_u16(0x80151AD0u);
-                                    }
-                            }
-                        var_s1 = var_s1 + 1;
-                        var_s2 = var_s2 + 1 * 4u;
-                    }
-                while (var_s1 < var_t4);
-            }
-        var_v0 = 1;
-        if (pp_ld_s32(0x801174B4u) & 4194304)
-            {
-                pp_st_s32((u32)arg0 + 40 * 1u, 0);
-                if (pp_ld_s8((u32)arg0 + 26 * 1u) != 1)
-                    {
-                        pp_st_s8((u32)arg0 + 26 * 1u, 1);
-                        UpdateBlit(arg0);
-                    }
-                var_v0 = 0;
-            }
-        return var_v0;
+    rom_osRecvMesg(lock, 0, 1);
+    text_font_set(v);
+    rom_osSendMesg(lock, 0, 0);
+}
+
+s32 pp_hud_rumble_insert_prompt(Blit *blt)
+{
+    u32 lock = nat_map_n64(&arr_801461C0[4]);
+    u32 message = nat_map_n64(nat_str_entry(lang_text.strs, 904));
+    s32 width;
+    s32 limit;
+    s32 line;
+    s32 count;
+    s32 i;
+    s32 result;
+
+    font_lock_set(lock, 11);
+    width = text_width(message, -1);
+    if (nplayers >= 3) {
+        limit = 160;
+    } else {
+        limit = nplayers >= 2 ? 240 : 320;
     }
+    if (limit + 8 < width) {
+        font_lock_set(lock, 12);
+        width = text_width(message, -1);
+    }
+    count = nplayers;
+    line = text_line_height();
+    for (i = 0; i < count; i++) {
+        s32 port = (s32)(((u32)NAT_AT(players, i).car >> 16) & 0xFF);
+
+        if ((gstate & 2097152) && walk_disable == 0 && NAT_AT(paks, port).rumble_pak == 0) {
+            if (NAT_AT(rumble_box, i) == 0) {
+                const HudNameSlot *at = &NAT_AT(hud_name_pos, count * 4 + i);
+                s32 half_w = width / 2;
+                s32 half_h = line / 2;
+                s32 box = ui_box_create(at->x - half_w - 8, at->y - half_h - 4, half_w + at->x + 8, half_h + at->y + 4, 255, 0, i, 1);
+
+                NAT_AT(rumble_box, i) = box;
+                ui_box_text_pair_set(box, nat_map_n64(&NAT_AT(arr_80116198, i).unk_0), nat_map_n64(&NAT_AT(arr_80116198, i).unk_4));
+                count = nplayers;
+            }
+        } else if (NAT_AT(rumble_box, i) != 0) {
+            ui_box_release(NAT_AT(rumble_box, i));
+            NAT_AT(rumble_box, i) = 0;
+            count = nplayers;
+        }
+    }
+    result = 1;
+    if (gstate & 4194304) {
+        blt->anim_func = 0;
+        if (blt->hide != 1) {
+            blt->hide = 1;
+            UpdateBlit(nat_map_n64(blt));
+        }
+        result = 0;
+    }
+    return result;
 }
 
 PPRet pp_thunk_hud_rumble_insert_prompt(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_hud_rumble_insert_prompt((s32)a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    r.i = (u32)pp_hud_rumble_insert_prompt((Blit *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_hud_rumble_insert_prompt = { "hud_rumble_insert_prompt", 0x80106874u, "i", 'i', 32, pp_thunk_hud_rumble_insert_prompt, 'g' };
