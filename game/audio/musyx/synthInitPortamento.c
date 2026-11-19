@@ -10,37 +10,37 @@
  * ROM: 0x80019BE4 (168 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
+#include "musyx_native.h"
 
-void pp_synthInitPortamento(u32 state);
+void pp_synthInitPortamento(VoiceState *state);
 
-void pp_synthInitPortamento(u32 state)
+void pp_synthInitPortamento(VoiceState *state)
 {
-    {
-        if (!(pp_ld_u32(state + 36 /*VoiceState.flags*/) & 524288))
-            {
-                if (pp_ld_u8(state + 152 /*VoiceState.mode98*/) == 1)
-                    {
-                        if (!(pp_ld_u32(state + 36 /*VoiceState.flags*/) & 8192))
-                            pp_st_u32(state + 140 /*VoiceState.current8C*/, 0);
-                        else
-                            pp_st_u32(state + 140 /*VoiceState.current8C*/, pp_ld_u32(state + 144 /*VoiceState.stored90*/));
-                    }
-                else
-                    {
-                        pp_st_u32(state + 140 /*VoiceState.current8C*/, pp_ld_u32(state + 144 /*VoiceState.stored90*/));
-                    }
-                pp_st_u32(state + 148 /*VoiceState.fixed94*/, (u32)pp_ld_u8(state + 193 /*VoiceState.lastC1*/) << 16);
+    if (!(state->flags & 524288)) {
+        if (state->state98 == 1) {
+            if (!(state->flags & 8192)) {
+                state->glide = 0;
+            } else {
+                state->glide = state->stored90;
             }
-        if (pp_ld_u8(state + 74 /*VoiceState.channel*/) != 255)
-            synth_porta_flag_set(pp_ld_u8(state + 74 /*VoiceState.channel*/), pp_ld_u8(state + 75 /*VoiceState.set*/), 1);
+        } else {
+            state->glide = state->stored90;
+        }
+        state->pitch = (u32)state->original_key << 16;
+    }
+    if (state->channel != 255) {
+        synth_porta_flag_set(state->channel, state->set, 1);
     }
 }
 
 PPRet pp_thunk_synthInitPortamento(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_synthInitPortamento(a[0].v.i);
+    pp_synthInitPortamento((VoiceState *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_synthInitPortamento = { "synthInitPortamento", 0x80019BE4u, "i", 'v', 32, pp_thunk_synthInitPortamento, 'g' };

@@ -6,19 +6,21 @@
  * ROM: 0x8001BDB8 (92 bytes)
  */
 #include "pp_rt.h"
-#include "records.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "rom_calls.h"
+#include "musyx_native.h"
 
 s32 pp_synthIsFadeOutActive(u8 index);
 
 s32 pp_synthIsFadeOutActive(u8 index)
 {
-    {
-        u32 state;
-        state = 0x8004F300u + index * 40u;
-        if (LDR(synth_928, state, kind) != 4 && LDR(synth_928, state, pending) != 0 && pp_ld_s32(state + 8 /*ChannelState.flags08*/) < 0)
-            return 1;
-        return 0;
+    ChannelState *channel = &NAT_AT(synth_channels, index);
+    if (channel->type != 4 && channel->time != 0 && channel->delta < 0) {
+        return 1;
     }
+    return 0;
 }
 
 PPRet pp_thunk_synthIsFadeOutActive(const PPArg *a)

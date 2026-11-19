@@ -59,6 +59,25 @@ static inline const u8 *mxr_ptr(u32 n64)
     return buf + (n64 - lo);
 }
 
+/* a pointer member that points into resource data: the import made it a token or a pointer to a placeholder member (resource memory
+ * is not in the model); the window gives the function something to read through, export maps it back through the foreign hook */
+static inline void mxr_fix(void **member)
+{
+    if (*member != NULL) *member = (void *)mxr_ptr(nat_map_n64(*member));
+}
+
 /* an address a callee returned, as a pointer into resource data */
 static inline const u8 *mxr_from(u32 n64) { return mxr_ptr(n64); }
+#endif
+
+/* ---- round 1, batch B2: an in/out word for a callee that still takes the address of one.
+ *
+ * sndConvertMs and hwInit read a word through the address they are given and write the converted value back to it; the end state
+ * passes `u32 *` and the callee changes with it. Until then the word is a cell of the emulated stack at the slot the original
+ * function used for it (the top word of its frame, 8 bytes below the stack pointer the function was entered with): the callee's
+ * recorded write lands in the cell (nat_patch_words) and the function reads the result from there. Native code owns no other
+ * use of the emulated stack. At the switch this helper goes away with the callees' new signatures (a plain `u32` local). */
+#ifndef MUSYX_NATIVE_SLOT_H
+#define MUSYX_NATIVE_SLOT_H
+static inline u32 *mxl_slot(void) { return nat_cell((pp_sp - 8u) & ~7u); }
 #endif

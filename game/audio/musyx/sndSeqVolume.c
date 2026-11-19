@@ -9,82 +9,67 @@
  * ROM: 0x80019370 (88 bytes)  sndSeqVolume
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
+#include "musyx_native.h"
 
-static u32 pp_seqGetPrivateId(u32 identifier);
-static void pp_seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags);
-void pp_sndSeqVolume(u8 value, u16 duration, u32 identifier, u8 mode);
-
-static u32 pp_seqGetPrivateId(u32 identifier)
+/* the context of the running sequence instance with this public id (bit 31 of the id: the instance is still queued), or -1 */
+static s32 seq_find(u32 identifier)
 {
-    {
-        s32 i;
-        for (i = 0; i < 8; ++i)
-            {
-                if (LD(arr_80043EB8, i, inactiveFC1) == 0 && LD(arr_80043EB8, i, identifier) == (identifier & 2147483647u))
-                    {
-                        return (identifier & 2147483648u) | (u32)i;
-                    }
-            }
-        return 4294967295u;
+    s32 i;
+    for (i = 0; i < 8; ++i) {
+        if (seq_contexts[i].inactiveFC1 == 0 && seq_contexts[i].identifier == (identifier & 2147483647u)) {
+            return i;
+        }
     }
+    return -1;
 }
 
 static void pp_seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags)
 {
-    {
-        u32 original;
-        s32 i;
-        original = identifier;
-        identifier = pp_seqGetPrivateId(identifier);
-        if (identifier != 4294967295u)
-            {
-                if (!(identifier & 2147483648u))
-                    {
-                        synthVolume(channel, duration, LD(arr_80043EB8, identifier, channelFC4), flags, original);
-                        for (i = 0; i < 64; i++)
-                            {
-                                if (pp_ld_u8(0x80043EB8u + identifier * 4088u + 1320 /*SequenceContext.channels528*/ + (u32)i * 1u) != LD(arr_80043EB8, identifier, channelFC4))
-                                    {
-                                        synthVolume(channel, duration, pp_ld_u8(0x80043EB8u + identifier * 4088u + 1320 /*SequenceContext.channels528*/ + (u32)i * 1u), 0, 0);
-                                    }
-                            }
-                    }
-                else
-                    {
-                        identifier = identifier & 2147483647u;
-                        switch (flags & 15)
-                            {
-                                case 0:
-                                    ST(arr_80043EB8, identifier, valueFE0, channel);
-                                break;
-                                case 1:
-                                    ST(arr_80043EB8, identifier, pendingFF0, 0);
-                                break;
-                                case 2:
-                                    ST(arr_80043EB8, identifier, valueFE0, channel);
-                                pp_st_u8(0x80043EB8u + identifier * 4088u + 4078 /*SequenceContext.flagsFEE*/, (u8)(pp_ld_u8(0x80043EB8u + identifier * 4088u + 4078 /*SequenceContext.flagsFEE*/) | 8));
-                                break;
-                                case 3:
-                                    ST(arr_80043EB8, identifier, valueFE0, channel);
-                                pp_st_u8(0x80043EB8u + identifier * 4088u + 4078 /*SequenceContext.flagsFEE*/, (u8)(pp_ld_u8(0x80043EB8u + identifier * 4088u + 4078 /*SequenceContext.flagsFEE*/) | 128));
-                                break;
-                            }
-                    }
+    u32 original = identifier;
+    s32 index = seq_find(identifier);
+    s32 i;
+    if (index >= 0) {
+        SequenceContext *ctx = &seq_contexts[index];
+        if (!(identifier & 2147483648u)) {
+            synthVolume(channel, duration, ctx->channelFC4, flags, original);
+            for (i = 0; i < 64; i++) {
+                if (ctx->channels528[i] != ctx->channelFC4) {
+                    synthVolume(channel, duration, ctx->channels528[i], 0, 0);
+                }
             }
+        } else {
+            switch (flags & 15) {
+            case 0:
+                ctx->valueFE0 = channel;
+                break;
+            case 1:
+                ctx->pendingFF0 = 0;
+                break;
+            case 2:
+                ctx->valueFE0 = channel;
+                ctx->flags = (u8)(ctx->flags | 8);
+                break;
+            case 3:
+                ctx->valueFE0 = channel;
+                ctx->flags = (u8)(ctx->flags | 128);
+                break;
+            }
+        }
     }
 }
 
+void pp_sndSeqVolume(u8 value, u16 duration, u32 identifier, u8 mode);
+
 void pp_sndSeqVolume(u8 value, u16 duration, u32 identifier, u8 mode)
 {
-    {
-        if (LD(snd_engine.initialized))
-            {
-                hwDisableIrq();
-                pp_seqVolume(value, duration, identifier, mode);
-                hwEnableIrq();
-            }
+    if (snd_engine.initialized) {
+        hwDisableIrq();
+        pp_seqVolume(value, duration, identifier, mode);
+        hwEnableIrq();
     }
 }
 

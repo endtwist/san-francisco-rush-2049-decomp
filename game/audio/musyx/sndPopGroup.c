@@ -9,36 +9,44 @@
  * ROM: 0x800154A4 (208 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
+#include "musyx_native.h"
 
 s32 pp_sndPopGroup(void);
 
+/* a resource group: {next offset u32, id u16, type u16, offsets[6] u32 (from the end of the 8-byte head)}, big-endian */
+static const u8 *group_part(const u8 *group, s32 k)
+{
+    return group + mxr_be32(group + 8 + k * 4) + 8;
+}
+
 s32 pp_sndPopGroup(void)
 {
-    {
-        u32 group;
-        if (LD(snd_engine.initialized) != 0 && LD(snd_group_stack.count) != 0)
-            {
-                group = pp_ld_u32(0x80038398u + (u32)({ u32 _t1 = 0x80038390u; s16 _o = pp_ld_s16(_t1); s16 _n = (s16)(_o - 1); pp_st_s16(_t1, _n); _n; }) * 4u);
-                snd_group_remove_macros(group + pp_ld_u32(group + 8 /*ResourceGroup.offsets*/ + 0 * 4u) * 1u + 8 * 1u);
-                snd_group_remove_sdir(group + pp_ld_u32(group + 8 /*ResourceGroup.offsets*/ + 1 * 4u) * 1u + 8 * 1u);
-                snd_group_remove_curves(group + pp_ld_u32(group + 8 /*ResourceGroup.offsets*/ + 2 * 4u) * 1u + 8 * 1u);
-                snd_group_remove_keymaps(group + pp_ld_u32(group + 8 /*ResourceGroup.offsets*/ + 3 * 4u) * 1u + 8 * 1u);
-                snd_group_remove_layers(group + pp_ld_u32(group + 8 /*ResourceGroup.offsets*/ + 4 * 4u) * 1u + 8 * 1u);
-                if (pp_ld_u16(group + 6 /*ResourceGroup.type*/) == 1)
-                    {
-                        snd_group_remove_fx(pp_ld_u16(group + 4 /*ResourceGroup.id*/));
-                    }
-                return 1;
-            }
-        return 0;
+    const u8 *group;
+    if (snd_engine.initialized != 0 && snd_group_stack.count != 0) {
+        group = (const u8 *)NAT_AT(snd_group_slots, --snd_group_stack.count).group;
+        snd_group_remove_macros(nat_map_n64(group_part(group, 0)));
+        snd_group_remove_sdir(nat_map_n64(group_part(group, 1)));
+        snd_group_remove_curves(nat_map_n64(group_part(group, 2)));
+        snd_group_remove_keymaps(nat_map_n64(group_part(group, 3)));
+        snd_group_remove_layers(nat_map_n64(group_part(group, 4)));
+        if (mxr_be16(group + 6) == 1) {
+            snd_group_remove_fx(mxr_be16(group + 4));
+        }
+        return 1;
     }
+    return 0;
 }
 
 PPRet pp_thunk_sndPopGroup(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
+    if (snd_group_stack.count > 0 && snd_group_stack.count <= MX_COUNT(snd_group_slots)) {
+        mxr_fix(&snd_group_slots[snd_group_stack.count - 1].group);
+    }
     r.i = (u32)pp_sndPopGroup();
     return r;
 }

@@ -9,21 +9,23 @@
  * ROM: 0x80018AEC (80 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "rom_calls.h"
+#include "musyx_native.h"
 
 void pp_seq_master_time_advance(void);
 
 void pp_seq_master_time_advance(void)
 {
-    {
-        u32 value;
-        if (pp_ld_u32(LD(st_seq.current_context) + 986 * 4u))
-            {
-                value = pp_ld_u32(LD(st_seq.current_context) + 70 * 4u) + pp_ld_u32(LD(st_seq.current_context) + 988 * 4u);
-                pp_st_u32(LD(st_seq.current_context) + 988 * 4u, value & 65535);
-                value = value >> 16;
-                pp_st_u32(LD(st_seq.current_context) + 989 * 4u, pp_ld_u32(LD(st_seq.current_context) + 989 * 4u) + value + pp_ld_u32(LD(st_seq.current_context) + 71 * 4u));
-            }
+    SequenceContext *ctx = seq.current_context;
+    u32 value;
+    if (ctx->timingStartF68) {
+        value = ctx->fraction118 + ctx->lowF70;
+        ctx->lowF70 = value & 65535;
+        value = value >> 16;
+        ctx->highF74 = ctx->highF74 + value + (u32)ctx->whole11C;
     }
 }
 

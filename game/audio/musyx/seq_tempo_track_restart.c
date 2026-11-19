@@ -11,45 +11,47 @@
  * ROM: 0x80018B3C (80 bytes)  seq_tempo_track_restart
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
+#include "musyx_native.h"
 
-static void pp_seq_tempo_track_handle(void);
 void pp_seq_tempo_track_restart(u32 value);
 
-static void pp_seq_tempo_track_handle(void)
+/* the tempo track: {time, value} pairs of big-endian words, the last pair's time 0xFFFFFFFF */
+static void seq_tempo_track_handle(void)
 {
-    {
-        if (pp_ld_u32(LD(st_seq.current_context) + 3944 /*SequenceContext.timingStartF68*/))
-            {
-                while (pp_ld_u32(pp_ld_u32(LD(st_seq.current_context) + 3948 /*SequenceContext.currentF6C*/) + 0 /*SequenceTimedValue.time*/) != 4294967295u)
-                    {
-                        if (pp_ld_u32(LD(st_seq.current_context) + 3956 /*SequenceContext.highF74*/) + pp_ld_u32(LD(st_seq.current_context) + 288 /*SequenceContext.half120*/) < pp_ld_u32(pp_ld_u32(LD(st_seq.current_context) + 3948 /*SequenceContext.currentF6C*/) + 0 /*SequenceTimedValue.time*/))
-                            break;
-                        synthSetBpm(pp_st_u32(LD(st_seq.current_context) + 292 /*SequenceContext.rate124*/, pp_ld_u32(pp_ld_u32(LD(st_seq.current_context) + 3948 /*SequenceContext.currentF6C*/) + 4 /*SequenceTimedValue.value*/)), (u8)LD(st_seq.current_index));
-                        ({ u32 _t1 = LD(st_seq.current_context) + 3948 /*SequenceContext.currentF6C*/; u32 _o = pp_ld_u32(_t1); u32 _n = _o + 8; pp_st_u32(_t1, _n); _o; });
-                    }
+    SequenceContext *ctx = seq.current_context;
+    if (ctx->timingStartF68) {
+        while (mxr_be32((const u8 *)ctx->currentF6C) != 4294967295u) {
+            if (ctx->highF74 + ctx->half120 < mxr_be32((const u8 *)ctx->currentF6C)) {
+                break;
             }
+            ctx->rate124 = mxr_be32((const u8 *)ctx->currentF6C + 4);
+            synthSetBpm(ctx->rate124, seq.current_index_byte);
+            ctx->currentF6C = (const u8 *)ctx->currentF6C + 8;
+        }
     }
 }
 
 void pp_seq_tempo_track_restart(u32 value)
 {
-    {
-        if (pp_ld_u32(LD(st_seq.current_context) + 3944 /*SequenceContext.timingStartF68*/))
-            {
-                pp_st_u32(LD(st_seq.current_context) + 3948 /*SequenceContext.currentF6C*/, pp_ld_u32(LD(st_seq.current_context) + 3944 /*SequenceContext.timingStartF68*/));
-                pp_st_u32(LD(st_seq.current_context) + 3956 /*SequenceContext.highF74*/, value);
-                pp_st_u32(LD(st_seq.current_context) + 3952 /*SequenceContext.lowF70*/, 0);
-                pp_seq_tempo_track_handle();
-                seq_tick_rate_update();
-            }
+    SequenceContext *ctx = seq.current_context;
+    if (ctx->timingStartF68) {
+        ctx->currentF6C = ctx->timingStartF68;
+        ctx->highF74 = value;
+        ctx->lowF70 = 0;
+        seq_tempo_track_handle();
+        seq_tick_rate_update();
     }
 }
 
 PPRet pp_thunk_seq_tempo_track_restart(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
+    mxr_fix(&seq.current_context->timingStartF68);
+    mxr_fix(&seq.current_context->currentF6C);
     pp_seq_tempo_track_restart(a[0].v.i);
     return r;
 }

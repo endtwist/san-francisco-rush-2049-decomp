@@ -9,32 +9,30 @@
  * ROM: 0x800175B4 (144 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "rom_calls.h"
+#include "musyx_native.h"
 
 u32 pp_seq_public_id_new(u32 slot);
 
 u32 pp_seq_public_id_new(u32 slot)
 {
-    {
-        u32 identifier;
-        s32 i;
-        do
-            {
-                identifier = ({ u32 _t1 = 0x8004BE84u; u32 _o = pp_ld_u32(_t1); u32 _n = _o + 1; pp_st_u32(_t1, _n); _o; });
-                ST(st_seq.public_id_counter, LD(st_seq.public_id_counter) & 2147483647u);
-                for (i = 0; i < 8; i++)
-                    {
-                        if (LD(arr_80043EB8, i, inactiveFC1) == 0 && LD(arr_80043EB8, i, identifier) == identifier)
-                            {
-                                identifier = 4294967295u;
-                                break;
-                            }
-                    }
+    u32 identifier;
+    s32 i;
+    do {
+        identifier = seq.public_id_counter++;
+        seq.public_id_counter &= 2147483647u;
+        for (i = 0; i < 8; i++) {
+            if (seq_contexts[i].inactiveFC1 == 0 && seq_contexts[i].identifier == identifier) {
+                identifier = 4294967295u;
+                break;
             }
-        while (identifier == 4294967295u);
-        ST(arr_80043EB8, slot, identifier, identifier);
-        return identifier;
-    }
+        }
+    } while (identifier == 4294967295u);
+    NAT_AT(seq_contexts, slot).identifier = identifier;
+    return identifier;
 }
 
 PPRet pp_thunk_seq_public_id_new(const PPArg *a)

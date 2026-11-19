@@ -145,3 +145,275 @@ array snd_pitch_ratio 0x8002C640 f32 385
 #   hw.free_fn from 0x80038008 (code addresses, kept as values: a proposal for function pointers when the callers are converted)
 global snd_hook_0 0x80038000 u32
 global snd_hook_1 0x80038004 u32
+
+
+# ---- lane r1-B1 (round 1, batch B1: game/audio/musyx). Tables the code indexes at run time that the state map holds as one element
+# (only the bytes some session touched have members). Struct and member names are the decomp record names of
+# game/audio/musyx/native_record_fields.tsv (ResourceRange, ResourceEntry) where there is one; the rest are proposals for the naming lane.
+#   curve table: 2048 entries {payload, id, references} sorted by id (0x80038610 .. 0x8003C610), count at 0x80038608
+struct CurveEntry 8
+  payload     0  u32
+  id          4  u16
+  references  6  u16
+root curve_table 0x80038610 CurveEntry 2048
+#   macro range index: 512 {count, first} pairs selected by id >> 6 (0x8003DA28 .. 0x8003E228)
+struct ResourceRange 4
+  count 0 u16
+  first 2 u16
+root macro_ranges 0x8003DA28 ResourceRange 512
+#   MIDI controller state: 134 bytes per channel, 16 channels per set and 8 sets (0x80050D00 .. 0x80055000), then the default set (set 255)
+#   with 32 channels (0x80055000 .. 0x800560C0): one table of 160 channels, set s channel c at s * 16 + c, the default set at 128 + c.
+#   Last note per channel: 16 bytes per set (0x80050C60 .. 0x80050CE0), the default set 32 bytes (0x80050CE0 .. 0x80050D00): one table of 160 bytes
+struct MidiChannelControls 134
+  ctrl 0 u8[134]
+root midi_ctrl_channels 0x80050D00 MidiChannelControls 160
+array midi_last_note 0x80050C60 u8 160
+#   volume gain curve of hw_volume_calc: 129 floats (0x8002CA40 .. 0x8002CC44) read from the game's data
+array hw_gain_curve 0x8002CA40 f32 129
+#   audio voices: the voice block of hw_voices_alloc (32 voices of 104 bytes, 3328 bytes, allocated at 0x801A8540 in every session).
+#   Members are those of the heap record heap_8010FC80_3328 (same names) plus the bytes hwBreak, hwSetVolume, hw_voice_reset and
+#   hw_voices_alloc touch (decomp record AudioState: fields18, value40 .. value46, bit_index, changed).
+struct AudioState 104
+  active         0  u8
+  held           1  u8
+  flags          2  u16
+  rate           4  u16
+  position       8  f64
+  current       16  u32
+  position14    20  u32
+  fields18      24  u16[4]
+  initial_count 32  u16
+  decay_count   34  u16
+  sustain       36  f32
+  release_count 40  u16
+  unk_2c        44  u32
+  length        48  u32
+  loop_start    52  u32
+  loop_length   56  u32
+  stop_loop     60  u32
+  value40       64  u16
+  value42       66  u16
+  value44       68  u16
+  value46       70  u16
+  count         72  u16
+  value         76  f32
+  step          80  u32
+  scale         84  f32
+  saved_value   88  f32
+  env_state     92  u8
+  format        93  u8
+  bit_index     96  u8
+  changed       97  u8
+root audio_voices 0x801A8540 AudioState 32
+#   node pools of hw_codebook_cache_init (96 nodes of 20 bytes at 0x801ADB00) and hw_sample_cache_init (256 nodes of 24 bytes at
+#   0x802142E0): the heap records of the nodes (heap_8010FC80_1920, heap_8010FC80_6144) as arrays; the previous link of a codebook node is a pointer
+root audio_buffer_nodes 0x801ADB00 heap_8010FC80_1920 96 20
+ptrfield heap_8010FC80_1920 4 heap_8010FC80_1920
+root audio_cache_nodes 0x802142E0 heap_8010FC80_6144 256 24
+#   sample directory: the 28-byte records of the loaded sdir (0x801A5380, 195 records and the terminator whose identifier is 0xFFFF), decomp
+#   records SampleRecord and SamplePayload (the payload starts at +12)
+struct SampleRecord 28
+  identifier       0  u16
+  references       2  u16
+  offset           4  u32
+  data             8  u32
+  frequency       12  u32
+  payload_offset  16  u32
+  payload_data    20  u32
+  looplength      24  u32
+root sample_records 0x801A5380 SampleRecord 196
+#   SFX group descriptors of the three groups the sessions register (12 bytes each: 74, 13 and 10 entries)
+struct FxDescriptor 12
+  key        0  u16
+  unk_2                    2     u16
+  flags      8  u8
+  parameter  9  u8
+root fx_descriptors_801A1B38 0x801A1B38 FxDescriptor 74
+root fx_descriptors_801A1F18 0x801A1F18 FxDescriptor 13
+root fx_descriptors_801A2014 0x801A2014 FxDescriptor 17
+#   sequence engine: the note pool (256 nodes of 24 bytes, decomp record SequenceNode) and the 8 sequence contexts (4088 bytes each,
+#   decomp record SequenceContext: the members the sequence functions of batch B1 use, named as in the state map where there is one)
+struct SequenceNode 24
+  next      0  ptr SequenceNode
+  previous  4  ptr SequenceNode
+  identifier 8 u32
+root seq_nodes 0x800426B0 SequenceNode 256
+ptrfield seq_80043EB0_t 0 SequenceNode
+struct SequenceContext 4088
+  identifier     0      u32
+  bank_b                   136   u32
+  enabled                  272   u32
+  second114                276   u32
+  fraction118  280      u32
+  whole11C     284      s32
+  half120      288      u32
+  rate124      292      u32
+  streams_vj_streams       296   u32
+  raw_12C                  300   u32[3]
+  channels528              1320  u8[64]
+  track_fraction           1384  u32[64:40]
+  track_whole              1388  s32[64:40]
+  track_active0C           1396  u32[64:40]
+  track_active10           1400  u32[64:40]
+  track_active14           1404  u32[64:40]
+  timingStartF68 3944   ptr
+  currentF6C   3948     ptr
+  lowF70       3952     u32
+  highF74      3956     u32
+  note_head    3960     ptr SequenceNode
+  note_tail    3964     ptr SequenceNode
+  programs_vj_programs     3968  u32
+  activeFC0    4032     u8
+  inactiveFC1  4033     u8
+  speed        4034     u16
+  channelFC4   4036     u8
+  state                    4037  u8
+  valueFE0                 4064  u8
+  firstFE4                 4068  u32
+  secondFE8                4072  u32
+  valueFEC                 4076  u16
+  flags        4078     u8
+  pendingFF0   4080     u32
+  pending_FF4              4084  u8
+root seq_contexts 0x80043EB8 SequenceContext 8
+ptrfield seq_t 8 SequenceContext
+global unk_8004F808 0x8004F808 u32
+#   synth voices: 32 voices of 416 bytes (0x8004BEB8 .. 0x8004F2B8), decomp record VoiceState. Members: the ones the voice input functions
+#   of batch B1 use (inpInit sets the first 9 of the control inputs: ControlInput = 4 sources of {controller, combine, scale} and a count at
+#   +16, 18 bytes each from +196; only source 0 is written), named as in the state map where there is one
+struct VoiceState 416
+  command00                0     u32
+  current04                4     u32
+  saved08                  8     u32
+  next_identifier          16    u32
+  parent_identifier        20    u32
+  entry18                  24    ptr VidNode
+  flags          36  u32
+  age28                    40    u32
+  ageSpeed2C               44    u16
+  channel2E                46    u8
+  volume_curve             47    u8
+  volume30                 48    u32
+  panning38                56    u32
+  words40                  64    u32[2]
+  pitch5C                  92    u32
+  pitch_step_reload_48_    72    u8
+  status49                 73    u8
+  channel        74  u8
+  set            75  u8
+  external4C               76    u8
+  base_key                 78    u16
+  key                      80    u16
+  volume52                 82    u8
+  panning53                83    u8
+  channel54                84    u8
+  channel55                85    u8
+  section56                86    u8
+  identifier     96  u32
+  macro64                  100   u16
+  loop68                   104   u16
+  bend_range_down          106   u8
+  bend_range_up            107   u8
+  vibrato_phase            108   u32
+  vibrato_period           112   u32
+  vibrato_value            116   u32
+  vibrato_depth_keys       120   u8
+  vibrato_depth_cents      121   u8
+  pitch_step_delta         124   u32
+  volume_target            136   u32
+  glide                    140   u32
+  stored90                 144   u32
+  pitch                    148   u32
+  state98                  152   u8
+  depth99                  153   u8
+  flag9A                   154   u8
+  deadline9C               156   u32
+  pan_ramp_time            168   u32
+  pan_target               172   u32
+  pitch_step_count         176   u8
+  volume_ramp_time         180   u32
+  pitch_bend               184   u16
+  allocationBA             186   u16
+  activeBD                 189   u8
+  groupBE                  190   u8
+  groupBF                  191   u8
+  cents                    192   s8
+  original_key             193   u8
+  output_level             194   u8
+  output_level_lo          195   u8
+  input0_controller 196 u8
+  input0_combine 197 u8
+  input0_scale 198 u16
+  input0_count 212 u8
+  input1_controller 214 u8
+  input1_combine 215 u8
+  input1_scale 216 u16
+  input1_count 230 u8
+  input2_controller 232 u8
+  input2_combine 233 u8
+  input2_scale 234 u16
+  input2_count 248 u8
+  input3_controller 250 u8
+  input3_combine 251 u8
+  input3_scale 252 u16
+  input3_count 266 u8
+  input4_controller 268 u8
+  input4_combine 269 u8
+  input4_scale 270 u16
+  input4_count 284 u8
+  input5_controller 286 u8
+  input5_combine 287 u8
+  input5_scale 288 u16
+  input5_count 302 u8
+  input6_controller 304 u8
+  input6_combine 305 u8
+  input6_scale 306 u16
+  input6_count 320 u8
+  input7_controller 322 u8
+  input7_combine 323 u8
+  input7_scale 324 u16
+  input7_count 338 u8
+  input8_controller 340 u8
+  input8_combine 341 u8
+  input8_scale 342 u16
+  input8_count 356 u8
+  lfo_vj_phase             360   u32
+  lfo_vj_period_16C        364   u32
+  lfo170        368  s16
+  lfo_1_period             376   u32
+  lfo17C        380  s16
+root synth_voice_table 0x8004BEB8 VoiceState 32
+
+# ---- round 1, batch B2 additions (game/audio/musyx): the rest of the sequence, voice and synth tables the B2 functions index
+#   SequenceContext: track_* are the 64 tracks of a context (40 bytes each: time as fraction and whole, three stream words); `speed` is the
+#   playback speed (0x100 = normal) that seq_tick_rate_update scales the tick step by; the two timing-track words are pointers into the
+#   loaded song data (the tempo track: {time, value} pairs, big-endian)
+#   ChannelState: the 32 volume channels of the synth (0x8004F300, 40 bytes each, decomp record ChannelState); `type` 4 = unused,
+#   0/1 = music, 2/3 = sound effects; `time` counts the fade ticks left (0: none), `delta` is the per-tick volume step (< 0 fading out)
+struct ChannelState 40
+  volume       0   u32
+  target       4   u32
+  delta        8   s32
+  time         12  u32
+  seqId        16  u32
+  type         20  u8
+  seqMode      21  u8
+  pauseVolume  24  u32
+  pauseTarget  28  u32
+  pauseDelta   32  u32
+  pauseTime    36  u32
+root synth_channels 0x8004F300 ChannelState 32
+#   the node pool of the voice-id list (vidInit: 32 nodes of 16 bytes at 0x80050A50, linked through next / previous, `key` the public id,
+#   `value` the voice slot) and the head / free-list words of vid_list as pointers
+struct VidNode 16
+  next      0  ptr VidNode
+  previous  4  ptr VidNode
+  key       8  u32
+  value    12  s32
+root vid_nodes 0x80050A50 VidNode 32
+ptrfield vid_list_t 516 VidNode
+ptrfield vid_list_t 520 VidNode
+#   the group stack of sndPushGroup / sndPopGroup: up to 130 pointers to the resource groups registered (0x80038398), `snd_group_stack.count` of them in use
+struct SndGroupSlot 4
+  group 0 ptr
+root snd_group_slots 0x80038398 SndGroupSlot 130

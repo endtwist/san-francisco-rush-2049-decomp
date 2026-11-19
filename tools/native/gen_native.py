@@ -904,14 +904,18 @@ def load_spec(names):
         f = f[1:] if f[0] == '\x00member' else f
         nm, off, kind = f[0], int(f[1], 0), f[2]
         cnt = 1
-        if kind.endswith(']'):           # s8[13]: an array member, elements one width apart
+        es = None
+        if kind.endswith(']'):           # s8[13]: an array member, elements one width apart; u32[64:40]: 64 elements 40 bytes apart
             kind, cnt = kind[:-1].split('[')
+            if ':' in cnt:
+                cnt, es = cnt.split(':')
+                es = int(es)
             cnt = int(cnt)
         if kind == 'ptr':
             m = Member(nm, 'ptr', off, 4, 1, None, 20, True, 'heap_types.spec')
             m.target = f[3] if len(f) > 3 else ''
         else:
-            m = Member(nm, kind, off, SIZE[kind], cnt, None, 20, True, 'heap_types.spec')
+            m = Member(nm, kind, off, SIZE[kind], cnt, es, 20, True, 'heap_types.spec')
         st.members.append(m)
     return out, glob, ptrf, sroots
 

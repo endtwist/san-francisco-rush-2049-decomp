@@ -8,48 +8,37 @@
  * ROM: 0x8001B4A4 (336 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
+#include "musyx_native.h"
 
 s32 pp_synth_fx_set_doppler(u32 identifier, u16 value);
 
 s32 pp_synth_fx_set_doppler(u32 identifier, u16 value)
 {
-    {
-        s32 result;
-        u32 index;
-        u8 slot;
-        u8 low;
-        result = -1;
-        identifier = vidGetInternalId(identifier);
-        while (identifier != 4294967295u)
-            {
-                index = identifier & 255;
-                if (LD(arr_8004BEB8, index, identifier) == identifier)
-                    {
-                        result = 0;
-                        low = (u8)(value & 127);
-                        if (pp_ld_u32(0x8004BEB8u + index * 416u + 36 /*VoiceState.flags24*/) & 2)
-                            {
-                                slot = (u8)index;
-                                inpSetMidiCtrl(132, slot, LD(arr_8004BEB8, index, channel55), (u8)(value >> 7));
-                                inpSetMidiCtrl(133, slot, LD(arr_8004BEB8, index, channel55), low);
-                            }
-                        else
-                            {
-                                slot = (u8)index;
-                                inpSetMidiCtrl(132, slot, LD(arr_8004BEB8, index, set), (u8)(value >> 7));
-                                inpSetMidiCtrl(133, slot, LD(arr_8004BEB8, index, set), low);
-                            }
-                        identifier = LD(arr_8004BEB8, index, next_identifier);
-                    }
-                else
-                    {
-                        return result;
-                    }
-            }
-        return result;
+    VoiceState *voice;
+    s32 result = -1;
+    u8 slot;
+    identifier = vidGetInternalId(identifier);
+    while (identifier != 4294967295u) {
+        voice = &NAT_AT(synth_voice_table, identifier & 255);
+        if (voice->identifier != identifier) {
+            return result;
+        }
+        result = 0;
+        slot = (u8)(identifier & 255);
+        if (voice->flags & 2) {
+            inpSetMidiCtrl(132, slot, voice->channel55, (u8)(value >> 7));
+            inpSetMidiCtrl(133, slot, voice->channel55, (u8)(value & 127));
+        } else {
+            inpSetMidiCtrl(132, slot, voice->set, (u8)(value >> 7));
+            inpSetMidiCtrl(133, slot, voice->set, (u8)(value & 127));
+        }
+        identifier = voice->next_identifier;
     }
+    return result;
 }
 
 PPRet pp_thunk_synth_fx_set_doppler(const PPArg *a)

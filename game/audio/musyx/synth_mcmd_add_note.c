@@ -8,36 +8,34 @@
  * ROM: 0x80022678 (292 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
+#include "musyx_native.h"
 
-u8 pp_synth_mcmd_add_note(u32 state, u32 command);
+u8 pp_synth_mcmd_add_note(VoiceState *state, cmd_t *command);
 
-u8 pp_synth_mcmd_add_note(u32 state, u32 command)
+u8 pp_synth_mcmd_add_note(VoiceState *state, cmd_t *command)
 {
-    {
-        if ((u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 24) == 0)
-            {
-                pp_st_u16(state + 80 /*MacroState_80022678.note50*/, (u16)(pp_ld_u16(state + 80 /*MacroState_80022678.note50*/) + (s8)(u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 8)));
-            }
-        else
-            {
-                pp_st_u16(state + 80 /*MacroState_80022678.note50*/, (u16)(pp_ld_u16(state + 78 /*MacroState_80022678.originalNote4E*/) + (s8)(u8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 8)));
-            }
-        pp_st_u16(state + 80 /*MacroState_80022678.note50*/, (u16)((s16)pp_ld_u16(state + 80 /*MacroState_80022678.note50*/) < 0 ? 0 : (pp_ld_u16(state + 80 /*MacroState_80022678.note50*/) > 127 ? 127 : (s32)pp_ld_u16(state + 80 /*MacroState_80022678.note50*/))));
-        pp_st_s8(state + 192 /*MacroState_80022678.detuneC0*/, (s8)(pp_ld_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u) >> 16));
-        if (voiceIsLastStarted(state))
-            {
-                inpSetMidiLastNote(pp_ld_u8(state + 74 /*MacroState_80022678.channel4A*/), pp_ld_u8(state + 75 /*MacroState_80022678.set4B*/), (u8)pp_ld_u16(state + 80 /*MacroState_80022678.note50*/));
-            }
-        pp_st_u32(command + 0 /*MacroCommand.word*/ + 0 * 4u, 4);
-        return (u8)synth_mcmd_wait(state, command);
+    if ((u8)(command->unk_0 >> 24) == 0) {
+        state->key = (u16)(state->key + (s8)(u8)(command->unk_0 >> 8));
+    } else {
+        state->key = (u16)(state->base_key + (s8)(u8)(command->unk_0 >> 8));
     }
+    state->key = (u16)((s16)state->key < 0 ? 0 : (state->key > 127 ? 127 : (s32)state->key));
+    state->cents = (s8)(command->unk_0 >> 16);
+    if (voiceIsLastStarted(nat_map_n64(state))) {
+        inpSetMidiLastNote(state->channel, state->set, (u8)state->key);
+    }
+    command->unk_0 = 4;
+    return (u8)synth_mcmd_wait(nat_map_n64(state), nat_map_n64(command));
 }
 
 PPRet pp_thunk_synth_mcmd_add_note(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_add_note(a[0].v.i, a[1].v.i);
+    r.i = pp_synth_mcmd_add_note((VoiceState *)nat_ptr(a[0].v.i), (cmd_t *)nat_ptr(a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_synth_mcmd_add_note = { "synth_mcmd_add_note", 0x80022678u, "ii", 'i', 8, pp_thunk_synth_mcmd_add_note, 'g' };
