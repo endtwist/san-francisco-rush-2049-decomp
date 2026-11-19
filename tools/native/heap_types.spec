@@ -215,3 +215,5 @@ global unk_80000140 0x80000140 u16 8
 array split_quad_top_right_left 0x80149B58 s16 1
 # split_views_setup_2p_full_width: the float at 0x80154188 (the ROM reads it as nav_seg_len of car 6, one record past the six cars), the field-of-view base
 array unk_80154188_f32 0x80154188 f32 1
+# tex_anim_update: the flag byte at 0x80156994 (set while a race is shown), which the state map files only under the track record
+global unk_80156994 0x80156994 s8

@@ -5011,6 +5011,7 @@ root	any_edge		0x8015694C	0	4	1	4	be	u32				68
 root	unk_80156950		0x80156950	0	2	1	2	be	s16				4
 root	p1_cur		0x80156978	0	4	1	4	be	struct	p1_cur_t			
 root	unk_8015698C		0x8015698C	0	4	1	4	be	s32				1000000
+root	unk_80156994		0x80156994	0	1	1	1	be	s8				1000000
 root	unk_80156998		0x80156998	0	4	4	4	be	u32				1000000
 root	gObjectMaxCount		0x801569A8	0	4	1	4	be	s32				2
 root	unk_801569AC		0x801569AC	0	4	1	4	be	s32				3
@@ -17569,11 +17570,10 @@ member	track_801527A4_t	unk_0_2A44	0x2A44	88	4	1	4	be	s32			rec H5	3
 member	track_801527A4_t	unk_0_41B4	0x41B4	92	4	1	4	be	f32			rec H5	3
 member	track_801527A4_t	unk_4_41B8	0x41B8	96	4	1	4	be	f32			rec H5	3
 member	track_801527A4_t	flags_a	0x41D8	100	4	1	4	be	u32			rec H5	13
-member	track_801527A4_t	unk_0_41F0	0x41F0	104	1	1	1	be	s8			rec H5+low-demoted	3
-member	track_801527A4_t	unk_0_4594	0x4594	105	1	1	1	be	s8			rec H5	3
-member	track_801527A4_t	loaded	0x4595	106	1	1	1	be	s8			rec H5	13
-member	track_801527A4_t	unk_4_4598	0x4598	107	1	1	1	be	s8			rec H5	3
-member	track_801527A4_t	type	0x459A	108	1	1	1	be	u8			rec H5	13
+member	track_801527A4_t	unk_0_4594	0x4594	104	1	1	1	be	s8			rec H5	3
+member	track_801527A4_t	loaded	0x4595	105	1	1	1	be	s8			rec H5	13
+member	track_801527A4_t	unk_4_4598	0x4598	106	1	1	1	be	s8			rec H5	3
+member	track_801527A4_t	type	0x459A	107	1	1	1	be	u8			rec H5	13
 member	heap_t	default_heap	0x0	0	4	1	4	be	u32			N4b.tsv	30
 member	ai_list_t	car_index_0	0x0	0	2	1	2	be	s16			N1.tsv	4
 member	CarData	unk_0	0x0	0	4	1	4	be	u32		raw_3:u8@0,raw_2:u8@1,raw_1:u8@2,unk_0_vj_unk_0:s8@3		1
