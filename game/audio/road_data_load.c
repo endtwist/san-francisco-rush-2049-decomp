@@ -170,9 +170,9 @@ void pp_road_data_load(void)
     sections = unk_80153E80 + (u32)road_graph.branch_count * 16u;
     rom_memcpy(nat_map_n64(&track_801527A4.vertex_count), sections, 2);
     points = sections + 2;
-    unk_801409E8.unk_0 = (s16 *)nat_map_host(points);
+    track_vertex_table = (s16 *)nat_map_host(points);
     run = points + (u32)map_net * 6u;
-    route_pts = (RoutePtsBlock *)unk_801409E8.unk_0;
+    route_pts = (RoutePtsBlock *)track_vertex_table;
     if (road_graph.branch_count > 0) {
         road_graph.branches = (RoadBranchTable *)nat_map_host(unk_80153E80);
     } else {

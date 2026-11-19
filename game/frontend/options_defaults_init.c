@@ -111,7 +111,7 @@ void pp_options_defaults_init(void)
     unk_801407DC = options.unk_21;
     stunt_rules.time_limit_minutes = options.stunt_time_limit_minutes;
     stunt_rules.score_limit = options.stunt_score_limit;
-    unk_80140AD8.unk_0 = options.unk_24;
+    unk_80140AD8 = options.unk_24;
     battle_rules.win_type = options.battle_win_type;
     battle_rules.time_limit_minutes = options.battle_time_limit_minutes;
     battle_rules_80142510.kill_limit = options.battle_kill_limit;
