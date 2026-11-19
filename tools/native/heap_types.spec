@@ -261,20 +261,37 @@ struct SequenceContext 4088
   map_a                    8     u8[128]
   bank_b                   136   ptr
   map_b                    140   u8[128]
+  sequence_data            268   ptr
   enabled                  272   u32
   second114                276   u32
   fraction118  280      u32
   whole11C     284      s32
   half120      288      u32
   rate124      292      u32
-  streams_vj_streams       296   u32
-  raw_12C                  300   u32[3]
+#   (r2-U3) the 64 pattern-list streams of the context (16 bytes each from +296: seq_pattern_list_handle, seqStartPlay): the start and the cursor
+#   point at 12-byte events of the song data (resource memory), fraction / time are the stream's position
+  list_start               296   ptr[64:16]
+  list_cursor              300   ptr[64:16]
+  list_fraction            304   u32[64:16]
+  list_time                308   u32[64:16]
   channels528              1320  u8[64]
   track_fraction           1384  u32[64:40]
   track_whole              1388  s32[64:40]
-  track_active0C           1396  u32[64:40]
-  track_active10           1400  u32[64:40]
-  track_active14           1404  u32[64:40]
+#   (r2-U3) the 64 playback records of the context (40 bytes each from +1384): fraction / whole = the track's time, event_time = the time of the
+#   last note event, events / pitch_stream / mod_stream point into the song data (resource memory; 0: the stream has ended), pitch_value /
+#   mod_value the 14-bit wheel values, pitch_time / mod_time the stream deadlines, then the channel, the velocity offset, the transpose, the track number
+  track_event_time         1392  u32[64:40]
+  track_events             1396  ptr[64:40]
+  track_pitch_stream       1400  ptr[64:40]
+  track_mod_stream         1404  ptr[64:40]
+  track_pitch_value        1408  u16[64:40]
+  track_mod_value          1410  u16[64:40]
+  track_pitch_time         1412  u32[64:40]
+  track_mod_time          1416  u32[64:40]
+  track_channel            1420  u8[64:40]
+  track_velocity_offset    1421  s8[64:40]
+  track_transpose          1422  s8[64:40]
+  track_number             1423  u8[64:40]
   timingStartF68 3944   ptr
   currentF6C   3948     ptr
   lowF70       3952     u32
@@ -287,13 +304,27 @@ struct SequenceContext 4088
   speed        4034     u16
   channelFC4   4036     u8
   state                    4037  u8
+  loop_count               4038  u16
+#   (r2-U3) the stored crossfade request (a 40-byte SequenceRequest; seqCrossFade copies a request here, valueFE0 / firstFE4 / secondFE8 / valueFEC /
+#   flags below are its channel, first, second, value and flags bytes)
+  request_identifier       4040  u32
+  request_duration         4044  u16
+  request_pad_4046         4046  u16
+  request_next_identifier  4048  u32
+  request_next_duration    4052  u16
+  request_pad_4054         4054  u16
+  request_stream           4056  u32
+  request_group            4060  u16
+  request_program          4062  u16
   valueFE0                 4064  u8
+  request_pad_4065         4065  u8[3]
   firstFE4                 4068  u32
   secondFE8                4072  u32
   valueFEC                 4076  u16
   flags        4078     u8
   pendingFF0   4080     u32
   pending_FF4              4084  u8
+  request_pad_4079         4079  u8
 root seq_contexts 0x80043EB8 SequenceContext 8
 ptrfield seq_t 8 SequenceContext
 #   (B1's `global unk_8004F808` is not taken: the word is synth.frame_samples in the state map and game/audio/musyx/synth_update.c on native/loop uses that name)

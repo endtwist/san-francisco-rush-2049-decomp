@@ -3085,25 +3085,27 @@
   "via": "native-diffcheck"
  },
  "seq_modwheel_stream_handle": {
-  "code_lines": 71,
-  "equivalent": 3,
-  "executed_lines": 71,
-  "killed": 4,
+  "cases": 97,
+  "code_lines": 53,
+  "equivalent": 0,
+  "executed_lines": 53,
+  "killed": 8,
   "log": [
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 71: SURVIVED",
-   "' + ' -> ' - ' line 28: killed",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 33: EQUIVALENT (identical object)",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 57: EQUIVALENT (identical object)",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 58: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 55: killed",
-   "' + ' -> ' - ' line 63: killed",
-   "' >= ' -> ' > ' line 53: killed"
+   "' + ' -> ' - ' line 51: killed",
+   "' + ' -> ' - ' line 48: killed",
+   "' + ' -> ' - ' line 59: killed",
+   "' != ' -> ' == ' line 28: killed",
+   "' + ' -> ' - ' line 64: killed",
+   "' + ' -> ' - ' line 62: killed",
+   "' < ' -> ' <= ' line 25: killed",
+   "' + ' -> ' - ' line 37: killed"
   ],
-  "mutants": 5,
-  "sites_executed": 132,
-  "sites_total": 132,
+  "mutants": 8,
+  "sites_executed": 11,
+  "sites_total": 11,
   "src": "game/audio/musyx/seq_modwheel_stream_handle.c",
-  "src_sha": "aa7f35bc2a10564de013f2696d5bbd2ffaf825563c38edcf96a29d92f3b77bb8"
+  "src_sha": "bd106506ab5e1998097d931d98ee19d909f34b684116bb9886d8ad82a1387972",
+  "via": "native-diffcheck"
  },
  "seq_note_alloc": {
   "code_lines": 24,
@@ -3270,25 +3272,27 @@
   "src_sha": "3abc77b6e239b09ef8014682e983a553e89058215c2c6646ceac6a0aefde4170"
  },
  "seq_pitchbend_stream_handle": {
-  "code_lines": 74,
-  "equivalent": 2,
-  "executed_lines": 74,
-  "killed": 5,
+  "cases": 261,
+  "code_lines": 56,
+  "equivalent": 0,
+  "executed_lines": 56,
+  "killed": 8,
   "log": [
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 57: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 64: killed",
-   "' >= ' -> ' > ' line 53: killed",
-   "' + ' -> ' - ' line 41: killed",
-   "' + ' -> ' - ' line 71: killed",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 75: SURVIVED",
-   "' + ' -> ' - ' line 73: killed",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 58: EQUIVALENT (identical object)"
+   "' + ' -> ' - ' line 63: killed",
+   "' + ' -> ' - ' line 46: killed",
+   "' + ' -> ' - ' line 49: killed",
+   "' + ' -> ' - ' line 65: killed",
+   "' != ' -> ' == ' line 26: killed",
+   "' >= ' -> ' > ' line 47: killed",
+   "' < ' -> ' <= ' line 23: killed",
+   "' + ' -> ' - ' line 35: killed"
   ],
-  "mutants": 6,
-  "sites_executed": 132,
-  "sites_total": 132,
+  "mutants": 8,
+  "sites_executed": 11,
+  "sites_total": 11,
   "src": "game/audio/musyx/seq_pitchbend_stream_handle.c",
-  "src_sha": "def0f5a639b743d48ef5a9466de32cdd55ddae144c8279cb717285718fe3e38a"
+  "src_sha": "aaf474a668e3930374cccf124b2a4090ebd65f6e1b6989f8c007b5f93aeebcac",
+  "via": "native-diffcheck"
  },
  "seq_program_change": {
   "cases": 375,

@@ -411,167 +411,6 @@ root	seq_nodes		0x800426B0	0	24	256	24	be	struct	SequenceNode
 root	unk_800426BC		0x800426BC	0	636	1	636	be	struct	unk_800426BC_t			
 root	seq_80043EB0		0x80043EB0	0	4048	1	4048	be	struct	seq_80043EB0_t			
 root	seq_contexts		0x80043EB8	0	4088	8	4088	be	struct	SequenceContext			
-root	unk_80043FF0		0x80043FF0	0	1008	1	1008	be	struct	unk_80043FF0_t			
-root	unk_800440F4		0x800440F4	0	4	1	4	be	u32				1
-root	unk_80044104		0x80044104	0	4	1	4	be	u32				1
-root	unk_80044114		0x80044114	0	4	1	4	be	u32				1
-root	unk_80044124		0x80044124	0	4	1	4	be	u32				1
-root	unk_80044134		0x80044134	0	4	1	4	be	u32				1
-root	unk_80044144		0x80044144	0	4	1	4	be	u32				1
-root	unk_80044154		0x80044154	0	4	1	4	be	u32				1
-root	unk_80044164		0x80044164	0	4	1	4	be	u32				1
-root	unk_80044174		0x80044174	0	4	1	4	be	u32				1
-root	unk_80044184		0x80044184	0	4	1	4	be	u32				1
-root	unk_80044194		0x80044194	0	4	1	4	be	u32				1
-root	unk_800441A4		0x800441A4	0	4	1	4	be	u32				1
-root	unk_800441B4		0x800441B4	0	4	1	4	be	u32				1
-root	unk_800441C4		0x800441C4	0	4	1	4	be	u32				1
-root	unk_800441D4		0x800441D4	0	4	1	4	be	u32				1
-root	unk_800441E4		0x800441E4	0	4	1	4	be	u32				1
-root	unk_800441F4		0x800441F4	0	4	1	4	be	u32				1
-root	unk_80044204		0x80044204	0	4	1	4	be	u32				1
-root	unk_80044214		0x80044214	0	4	1	4	be	u32				1
-root	unk_80044224		0x80044224	0	4	1	4	be	u32				1
-root	unk_80044234		0x80044234	0	4	1	4	be	u32				1
-root	unk_80044244		0x80044244	0	4	1	4	be	u32				1
-root	unk_80044254		0x80044254	0	4	1	4	be	u32				1
-root	unk_80044264		0x80044264	0	4	1	4	be	u32				1
-root	unk_80044274		0x80044274	0	4	1	4	be	u32				1
-root	unk_80044284		0x80044284	0	4	1	4	be	u32				1
-root	unk_80044294		0x80044294	0	4	1	4	be	u32				1
-root	unk_800442A4		0x800442A4	0	4	1	4	be	u32				1
-root	unk_800442B4		0x800442B4	0	4	1	4	be	u32				1
-root	unk_800442C4		0x800442C4	0	4	1	4	be	u32				1
-root	unk_800442D4		0x800442D4	0	4	1	4	be	u32				1
-root	unk_800442E4		0x800442E4	0	4	1	4	be	u32				1
-root	unk_800442F4		0x800442F4	0	4	1	4	be	u32				1
-root	unk_80044304		0x80044304	0	4	1	4	be	u32				1
-root	unk_80044314		0x80044314	0	4	1	4	be	u32				1
-root	unk_80044324		0x80044324	0	4	1	4	be	u32				1
-root	unk_80044334		0x80044334	0	4	1	4	be	u32				1
-root	unk_80044344		0x80044344	0	4	1	4	be	u32				1
-root	unk_80044354		0x80044354	0	4	1	4	be	u32				1
-root	unk_80044364		0x80044364	0	4	1	4	be	u32				1
-root	unk_80044374		0x80044374	0	4	1	4	be	u32				1
-root	unk_80044384		0x80044384	0	4	1	4	be	u32				1
-root	unk_80044394		0x80044394	0	4	1	4	be	u32				1
-root	unk_800443A4		0x800443A4	0	4	1	4	be	u32				1
-root	unk_800443B4		0x800443B4	0	4	1	4	be	u32				1
-root	unk_800443C4		0x800443C4	0	4	1	4	be	u32				1
-root	unk_800443D4		0x800443D4	0	4	1	4	be	u32				1
-root	rec1		0x80044448	0	40	63	40	be	struct	rec1_t			
-root	unk_80044450		0x80044450	0	4	1	4	be	u32				1
-root	unk_80044462		0x80044462	0	2	1	2	be	u16				1
-root	unk_80044464		0x80044464	0	4	1	4	be	u32				2
-root	unk_80044468		0x80044468	0	4	1	4	be	u32				1
-root	unk_8004446D		0x8004446D	0	1	1	1	be	s8				2
-root	unk_8004446E		0x8004446E	0	1	1	1	be	s8				2
-root	unk_8004446F		0x8004446F	0	1	1	1	be	u8				2
-root	unk_80044478		0x80044478	0	4	1	4	be	u32				1
-root	unk_8004448A		0x8004448A	0	2	1	2	be	u16				1
-root	unk_8004448C		0x8004448C	0	4	1	4	be	u32				2
-root	unk_80044490		0x80044490	0	4	1	4	be	u32				1
-root	unk_80044495		0x80044495	0	1	1	1	be	s8				2
-root	unk_80044496		0x80044496	0	1	1	1	be	s8				2
-root	unk_80044497		0x80044497	0	1	1	1	be	u8				2
-root	unk_800444A0		0x800444A0	0	4	1	4	be	u32				1
-root	unk_800444B2		0x800444B2	0	2	1	2	be	u16				1
-root	unk_800444B4		0x800444B4	0	4	1	4	be	u32				2
-root	unk_800444B8		0x800444B8	0	4	1	4	be	u32				1
-root	unk_800444BD		0x800444BD	0	1	1	1	be	s8				2
-root	unk_800444BE		0x800444BE	0	1	1	1	be	s8				2
-root	unk_800444BF		0x800444BF	0	1	1	1	be	u8				2
-root	unk_800444C8		0x800444C8	0	4	1	4	be	u32				1
-root	unk_800444DA		0x800444DA	0	2	1	2	be	u16				1
-root	unk_800444DC		0x800444DC	0	4	1	4	be	u32				2
-root	unk_800444E0		0x800444E0	0	4	1	4	be	u32				1
-root	unk_800444E5		0x800444E5	0	1	1	1	be	s8				2
-root	unk_800444E6		0x800444E6	0	1	1	1	be	s8				2
-root	unk_800444E7		0x800444E7	0	1	1	1	be	u8				2
-root	unk_800444F0		0x800444F0	0	4	1	4	be	u32				1
-root	unk_80044502		0x80044502	0	2	1	2	be	u16				1
-root	unk_80044504		0x80044504	0	4	1	4	be	u32				2
-root	unk_80044508		0x80044508	0	4	1	4	be	u32				1
-root	unk_8004450D		0x8004450D	0	1	1	1	be	s8				2
-root	unk_8004450E		0x8004450E	0	1	1	1	be	s8				2
-root	unk_8004450F		0x8004450F	0	1	1	1	be	u8				2
-root	unk_80044518		0x80044518	0	4	1	4	be	u32				1
-root	unk_8004452A		0x8004452A	0	2	1	2	be	u16				1
-root	unk_8004452C		0x8004452C	0	4	1	4	be	u32				2
-root	unk_80044530		0x80044530	0	4	1	4	be	u32				1
-root	unk_80044535		0x80044535	0	1	1	1	be	s8				2
-root	unk_80044536		0x80044536	0	1	1	1	be	s8				2
-root	unk_80044537		0x80044537	0	1	1	1	be	u8				2
-root	unk_80044540		0x80044540	0	4	1	4	be	u32				1
-root	unk_80044552		0x80044552	0	2	1	2	be	u16				1
-root	unk_80044554		0x80044554	0	4	1	4	be	u32				2
-root	unk_80044558		0x80044558	0	4	1	4	be	u32				1
-root	unk_8004455D		0x8004455D	0	1	1	1	be	s8				2
-root	unk_8004455E		0x8004455E	0	1	1	1	be	s8				2
-root	unk_8004455F		0x8004455F	0	1	1	1	be	u8				2
-root	unk_80044568		0x80044568	0	4	1	4	be	u32				1
-root	unk_8004457A		0x8004457A	0	2	1	2	be	u16				1
-root	unk_8004457C		0x8004457C	0	4	1	4	be	u32				2
-root	unk_80044580		0x80044580	0	4	1	4	be	u32				1
-root	unk_80044585		0x80044585	0	1	1	1	be	s8				2
-root	unk_80044586		0x80044586	0	1	1	1	be	s8				2
-root	unk_80044587		0x80044587	0	1	1	1	be	u8				2
-root	unk_80044590		0x80044590	0	4	1	4	be	u32				1
-root	unk_800445A2		0x800445A2	0	2	1	2	be	u16				1
-root	unk_800445A4		0x800445A4	0	4	1	4	be	u32				2
-root	unk_800445A8		0x800445A8	0	4	1	4	be	u32				1
-root	unk_800445AD		0x800445AD	0	1	1	1	be	s8				2
-root	unk_800445AE		0x800445AE	0	1	1	1	be	s8				2
-root	unk_800445AF		0x800445AF	0	1	1	1	be	u8				2
-root	unk_800445B8		0x800445B8	0	4	1	4	be	u32				1
-root	unk_800445CA		0x800445CA	0	2	1	2	be	u16				1
-root	unk_800445CC		0x800445CC	0	4	1	4	be	u32				2
-root	unk_800445D0		0x800445D0	0	4	1	4	be	u32				1
-root	unk_800445D5		0x800445D5	0	1	1	1	be	s8				2
-root	unk_800445D6		0x800445D6	0	1	1	1	be	s8				2
-root	unk_800445D7		0x800445D7	0	1	1	1	be	u8				2
-root	unk_800445E0		0x800445E0	0	4	1	4	be	u32				1
-root	unk_800445F2		0x800445F2	0	2	1	2	be	u16				1
-root	unk_800445F4		0x800445F4	0	4	1	4	be	u32				2
-root	unk_800445F8		0x800445F8	0	4	1	4	be	u32				1
-root	unk_800445FD		0x800445FD	0	1	1	1	be	s8				2
-root	unk_800445FE		0x800445FE	0	1	1	1	be	s8				2
-root	unk_800445FF		0x800445FF	0	1	1	1	be	u8				2
-root	unk_80044608		0x80044608	0	4	1	4	be	u32				1
-root	unk_8004461A		0x8004461A	0	2	1	2	be	u16				1
-root	unk_8004461C		0x8004461C	0	4	1	4	be	u32				2
-root	unk_80044620		0x80044620	0	4	1	4	be	u32				1
-root	unk_80044625		0x80044625	0	1	1	1	be	s8				2
-root	unk_80044626		0x80044626	0	1	1	1	be	s8				2
-root	unk_80044627		0x80044627	0	1	1	1	be	u8				2
-root	unk_80044630		0x80044630	0	4	1	4	be	u32				1
-root	unk_80044642		0x80044642	0	2	1	2	be	u16				1
-root	unk_80044644		0x80044644	0	4	1	4	be	u32				2
-root	unk_80044648		0x80044648	0	4	1	4	be	u32				1
-root	unk_8004464D		0x8004464D	0	1	1	1	be	s8				2
-root	unk_8004464E		0x8004464E	0	1	1	1	be	s8				2
-root	unk_8004464F		0x8004464F	0	1	1	1	be	u8				2
-root	unk_80044658		0x80044658	0	4	1	4	be	u32				1
-root	unk_8004466A		0x8004466A	0	2	1	2	be	u16				1
-root	unk_8004466C		0x8004466C	0	4	1	4	be	u32				2
-root	unk_80044670		0x80044670	0	4	1	4	be	u32				1
-root	unk_80044675		0x80044675	0	1	1	1	be	s8				2
-root	unk_80044676		0x80044676	0	1	1	1	be	s8				2
-root	unk_80044677		0x80044677	0	1	1	1	be	u8				2
-root	unk_80044680		0x80044680	0	4	1	4	be	u32				1
-root	unk_80044692		0x80044692	0	2	1	2	be	u16				1
-root	unk_80044694		0x80044694	0	4	1	4	be	u32				2
-root	unk_80044698		0x80044698	0	4	1	4	be	u32				1
-root	unk_8004469D		0x8004469D	0	1	1	1	be	s8				2
-root	unk_8004469E		0x8004469E	0	1	1	1	be	s8				2
-root	unk_8004469F		0x8004469F	0	1	1	1	be	u8				2
-root	unk_800446A8		0x800446A8	0	4	1	4	be	u32				2
-root	unk_800446BA		0x800446BA	0	2	1	2	be	u16				1
-root	unk_800446BC		0x800446BC	0	4	1	4	be	u32				2
-root	unk_800446C0		0x800446C0	0	4	1	4	be	u32				1
-root	unk_800446C5		0x800446C5	0	1	1	1	be	s8				2
-root	unk_800446C6		0x800446C6	0	1	1	1	be	s8				2
-root	unk_800446C7		0x800446C7	0	1	1	1	be	u8				2
 root	seq		0x8004BE78	0	16	1	16	be	struct	seq_t			
 root	ticks_04BE90		0x8004BE90	0	4	1	4	be	u32				12
 root	voice_pool_8004BE94		0x8004BE94	0	1	1	1	be	struct	voice_pool_8004BE94_t			
@@ -13932,8 +13771,6 @@ member	unk_80042648_t	key	0x0	0	2	1	2	be	u16			rec H5	13
 member	unk_800426A0_t	key	0x0	0	2	1	2	be	u16			rec H5+review-ok	13
 member	arr_800426B0_t	previous	0x4	0	4	1	4	be	u32			decomp struct field SequenceNode.previous (port generator comment)	2
 member	seq_80043EB0_t	note_free_list	0x0	0	4	1	4	be	ptr	SequenceNode		N4b.tsv	58
-member	seq_80043EB0_t	sequence	0x114	8	4	1	4	be	u32			rec H3	13
-member	seq_80043EB0_t	loop_count	0xFCE	12	2	1	2	be	u16			rec H5	13
 member	seq_t	current_index	0x0	0	4	1	4	be	u32		current_index_byte:u8@0,raw_2:u8@1,raw_1:u8@2,raw_0:u8@3	N4b.tsv	9
 member	seq_t	current_fade_out_active	0x4	4	1	1	1	be	u8			N4b.tsv	2
 member	seq_t	current_context	0x8	8	4	1	4	be	ptr	SequenceContext		N4b.tsv	175
@@ -16440,8 +16277,13 @@ member	tlut_scratch_t	unk_708	0x708	36	4	1	4	be	f32				1
 member	unk_8002EC71_t	unk_8002EC71_0_	0x0	0	4	1	4	be	u32		raw_3:u8@0,raw_2:u8@1,raw_1:u8@2,unk_8002EC71_0:u8@3	trace	155
 member	unk_80042A40_t	unk_80042A40	0x0	0	4	1	4	be	u32			trace	218
 member	unk_80043EC1_t	unk_80043EC1_0_	0x0	0	4	1	4	be	u32		raw_3:u8@0,raw_2:u8@1,raw_1:u8@2,unk_80043EC1_0:u8@3	trace	929
-member	rec1_t	unk_18	0x18	0	2	1	2	be	u16			trace	32
-member	rec1_t	unk_24	0x24	2	1	1	1	be	u8			trace	16
+member	rec1_t	unk_0	0x0	0	4	1	4	be	u32			trace	32
+member	rec1_t	unk_4	0x4	4	4	1	4	be	s32			trace	32
+member	rec1_t	unk_C	0xC	8	4	1	4	be	u32			trace	48
+member	rec1_t	unk_10	0x10	12	4	1	4	be	u32			trace	47
+member	rec1_t	unk_14	0x14	16	4	1	4	be	u32			trace	63
+member	rec1_t	unk_18	0x18	20	2	1	2	be	u16			trace	32
+member	rec1_t	unk_24	0x24	22	1	1	1	be	u8			trace	16
 member	unk_8004453C_t	unk_8004453C	0x0	0	4	1	4	be	u32			trace	3
 member	rec2_t	sample_address	0x174	0	4	1	4	be	u32			rec H2	13
 member	unk_8006A090_t	unk_8006A090_0__	0x0	0	4	1	4	be	s32		raw_3:u8@0,raw_2:u8@1,unk_8006A090_0:u8@3,unk_8006A090_0_:s16@2	trace	122
@@ -20280,39 +20122,63 @@ member	SequenceContext	bank_a	0x4	8	4	1	4	be	ptr			heap_types.spec	20
 member	SequenceContext	map_a	0x8	16	1	128	1	be	u8			heap_types.spec	20
 member	SequenceContext	bank_b	0x88	144	4	1	4	be	ptr			heap_types.spec	20
 member	SequenceContext	map_b	0x8C	152	1	128	1	be	u8			heap_types.spec	20
-member	SequenceContext	enabled	0x110	280	4	1	4	be	u32			heap_types.spec	20
-member	SequenceContext	second114	0x114	284	4	1	4	be	u32			heap_types.spec	20
-member	SequenceContext	fraction118	0x118	288	4	1	4	be	u32			heap_types.spec	20
-member	SequenceContext	whole11C	0x11C	292	4	1	4	be	s32			heap_types.spec	20
-member	SequenceContext	half120	0x120	296	4	1	4	be	u32			heap_types.spec	20
-member	SequenceContext	rate124	0x124	300	4	1	4	be	u32			heap_types.spec	20
-member	SequenceContext	streams_vj_streams	0x128	304	4	1	4	be	u32			heap_types.spec	20
-member	SequenceContext	raw_12C	0x12C	308	4	3	4	be	u32			heap_types.spec	20
-member	SequenceContext	channels528	0x528	320	1	64	1	be	u8			heap_types.spec	20
-member	SequenceContext	track_fraction	0x568	384	4	64	40	be	u32			heap_types.spec	20
-member	SequenceContext	track_whole	0x56C	640	4	64	40	be	s32			heap_types.spec	20
-member	SequenceContext	track_active0C	0x574	896	4	64	40	be	u32			heap_types.spec	20
-member	SequenceContext	track_active10	0x578	1152	4	64	40	be	u32			heap_types.spec	20
-member	SequenceContext	track_active14	0x57C	1408	4	64	40	be	u32			heap_types.spec	20
-member	SequenceContext	timingStartF68	0xF68	1664	4	1	4	be	ptr			heap_types.spec	20
-member	SequenceContext	currentF6C	0xF6C	1672	4	1	4	be	ptr			heap_types.spec	20
-member	SequenceContext	lowF70	0xF70	1680	4	1	4	be	u32			heap_types.spec	20
-member	SequenceContext	highF74	0xF74	1684	4	1	4	be	u32			heap_types.spec	20
-member	SequenceContext	note_head	0xF78	1688	4	1	4	be	ptr	SequenceNode		heap_types.spec	20
-member	SequenceContext	note_tail	0xF7C	1696	4	1	4	be	ptr	SequenceNode		heap_types.spec	20
-member	SequenceContext	programs	0xF80	1704	4	16	4	be	u32			heap_types.spec	20
-member	SequenceContext	activeFC0	0xFC0	1768	1	1	1	be	u8			heap_types.spec	20
-member	SequenceContext	inactiveFC1	0xFC1	1769	1	1	1	be	u8			heap_types.spec	20
-member	SequenceContext	speed	0xFC2	1770	2	1	2	be	u16			heap_types.spec	20
-member	SequenceContext	channelFC4	0xFC4	1772	1	1	1	be	u8			heap_types.spec	20
-member	SequenceContext	state	0xFC5	1773	1	1	1	be	u8			heap_types.spec	20
-member	SequenceContext	valueFE0	0xFE0	1774	1	1	1	be	u8			heap_types.spec	20
-member	SequenceContext	firstFE4	0xFE4	1776	4	1	4	be	u32			heap_types.spec	20
-member	SequenceContext	secondFE8	0xFE8	1780	4	1	4	be	u32			heap_types.spec	20
-member	SequenceContext	valueFEC	0xFEC	1784	2	1	2	be	u16			heap_types.spec	20
-member	SequenceContext	flags	0xFEE	1786	1	1	1	be	u8			heap_types.spec	20
-member	SequenceContext	pendingFF0	0xFF0	1788	4	1	4	be	u32			heap_types.spec	20
-member	SequenceContext	pending_FF4	0xFF4	1792	1	1	1	be	u8			heap_types.spec	20
+member	SequenceContext	sequence_data	0x10C	280	4	1	4	be	ptr			heap_types.spec	20
+member	SequenceContext	enabled	0x110	288	4	1	4	be	u32			heap_types.spec	20
+member	SequenceContext	second114	0x114	292	4	1	4	be	u32			heap_types.spec	20
+member	SequenceContext	fraction118	0x118	296	4	1	4	be	u32			heap_types.spec	20
+member	SequenceContext	whole11C	0x11C	300	4	1	4	be	s32			heap_types.spec	20
+member	SequenceContext	half120	0x120	304	4	1	4	be	u32			heap_types.spec	20
+member	SequenceContext	rate124	0x124	308	4	1	4	be	u32			heap_types.spec	20
+member	SequenceContext	list_start	0x128	312	4	64	16	be	ptr			heap_types.spec	20
+member	SequenceContext	list_cursor	0x12C	824	4	64	16	be	ptr			heap_types.spec	20
+member	SequenceContext	list_fraction	0x130	1336	4	64	16	be	u32			heap_types.spec	20
+member	SequenceContext	list_time	0x134	1592	4	64	16	be	u32			heap_types.spec	20
+member	SequenceContext	channels528	0x528	1848	1	64	1	be	u8			heap_types.spec	20
+member	SequenceContext	track_fraction	0x568	1912	4	64	40	be	u32			heap_types.spec	20
+member	SequenceContext	track_whole	0x56C	2168	4	64	40	be	s32			heap_types.spec	20
+member	SequenceContext	track_event_time	0x570	2424	4	64	40	be	u32			heap_types.spec	20
+member	SequenceContext	track_events	0x574	2680	4	64	40	be	ptr			heap_types.spec	20
+member	SequenceContext	track_pitch_stream	0x578	3192	4	64	40	be	ptr			heap_types.spec	20
+member	SequenceContext	track_mod_stream	0x57C	3704	4	64	40	be	ptr			heap_types.spec	20
+member	SequenceContext	track_pitch_value	0x580	4216	2	64	40	be	u16			heap_types.spec	20
+member	SequenceContext	track_mod_value	0x582	4344	2	64	40	be	u16			heap_types.spec	20
+member	SequenceContext	track_pitch_time	0x584	4472	4	64	40	be	u32			heap_types.spec	20
+member	SequenceContext	track_mod_time	0x588	4728	4	64	40	be	u32			heap_types.spec	20
+member	SequenceContext	track_channel	0x58C	4984	1	64	40	be	u8			heap_types.spec	20
+member	SequenceContext	track_velocity_offset	0x58D	5048	1	64	40	be	s8			heap_types.spec	20
+member	SequenceContext	track_transpose	0x58E	5112	1	64	40	be	s8			heap_types.spec	20
+member	SequenceContext	track_number	0x58F	5176	1	64	40	be	u8			heap_types.spec	20
+member	SequenceContext	timingStartF68	0xF68	5240	4	1	4	be	ptr			heap_types.spec	20
+member	SequenceContext	currentF6C	0xF6C	5248	4	1	4	be	ptr			heap_types.spec	20
+member	SequenceContext	lowF70	0xF70	5256	4	1	4	be	u32			heap_types.spec	20
+member	SequenceContext	highF74	0xF74	5260	4	1	4	be	u32			heap_types.spec	20
+member	SequenceContext	note_head	0xF78	5264	4	1	4	be	ptr	SequenceNode		heap_types.spec	20
+member	SequenceContext	note_tail	0xF7C	5272	4	1	4	be	ptr	SequenceNode		heap_types.spec	20
+member	SequenceContext	programs	0xF80	5280	4	16	4	be	u32			heap_types.spec	20
+member	SequenceContext	activeFC0	0xFC0	5344	1	1	1	be	u8			heap_types.spec	20
+member	SequenceContext	inactiveFC1	0xFC1	5345	1	1	1	be	u8			heap_types.spec	20
+member	SequenceContext	speed	0xFC2	5346	2	1	2	be	u16			heap_types.spec	20
+member	SequenceContext	channelFC4	0xFC4	5348	1	1	1	be	u8			heap_types.spec	20
+member	SequenceContext	state	0xFC5	5349	1	1	1	be	u8			heap_types.spec	20
+member	SequenceContext	loop_count	0xFC6	5350	2	1	2	be	u16			heap_types.spec	20
+member	SequenceContext	request_identifier	0xFC8	5352	4	1	4	be	u32			heap_types.spec	20
+member	SequenceContext	request_duration	0xFCC	5356	2	1	2	be	u16			heap_types.spec	20
+member	SequenceContext	request_pad_4046	0xFCE	5358	2	1	2	be	u16			heap_types.spec	20
+member	SequenceContext	request_next_identifier	0xFD0	5360	4	1	4	be	u32			heap_types.spec	20
+member	SequenceContext	request_next_duration	0xFD4	5364	2	1	2	be	u16			heap_types.spec	20
+member	SequenceContext	request_pad_4054	0xFD6	5366	2	1	2	be	u16			heap_types.spec	20
+member	SequenceContext	request_stream	0xFD8	5368	4	1	4	be	u32			heap_types.spec	20
+member	SequenceContext	request_group	0xFDC	5372	2	1	2	be	u16			heap_types.spec	20
+member	SequenceContext	request_program	0xFDE	5374	2	1	2	be	u16			heap_types.spec	20
+member	SequenceContext	valueFE0	0xFE0	5376	1	1	1	be	u8			heap_types.spec	20
+member	SequenceContext	request_pad_4065	0xFE1	5377	1	3	1	be	u8			heap_types.spec	20
+member	SequenceContext	firstFE4	0xFE4	5380	4	1	4	be	u32			heap_types.spec	20
+member	SequenceContext	secondFE8	0xFE8	5384	4	1	4	be	u32			heap_types.spec	20
+member	SequenceContext	valueFEC	0xFEC	5388	2	1	2	be	u16			heap_types.spec	20
+member	SequenceContext	flags	0xFEE	5390	1	1	1	be	u8			heap_types.spec	20
+member	SequenceContext	request_pad_4079	0xFEF	5391	1	1	1	be	u8			heap_types.spec	20
+member	SequenceContext	pendingFF0	0xFF0	5392	4	1	4	be	u32			heap_types.spec	20
+member	SequenceContext	pending_FF4	0xFF4	5396	1	1	1	be	u8			heap_types.spec	20
 member	VoiceState	command00	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	VoiceState	current04	0x4	4	4	1	4	be	u32			heap_types.spec	20
 member	VoiceState	saved08	0x8	8	4	1	4	be	u32			heap_types.spec	20
@@ -21176,55 +21042,6 @@ member	unk_800426BC_t	unk_260	0x260	308	4	1	4	be	s32			access trace	58294
 member	unk_800426BC_t	unk_270	0x270	312	4	1	4	be	s32		unk_270_u32:u32	access trace	23971
 member	unk_800426BC_t	unk_274	0x274	316	4	1	4	be	u32			access trace	47828
 member	unk_800426BC_t	unk_278	0x278	320	4	1	4	be	s32			access trace	71768
-member	unk_80043FF0_t	unk_0	0x0	0	4	65	4	be	u32			access trace	13626248
-member	unk_80043FF0_t	unk_108	0x108	260	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_118	0x118	272	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_128	0x128	284	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_138	0x138	296	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_148	0x148	308	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_158	0x158	320	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_168	0x168	332	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_178	0x178	344	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_188	0x188	356	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_198	0x198	368	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_1A8	0x1A8	380	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_1B8	0x1B8	392	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_1C8	0x1C8	404	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_1D8	0x1D8	416	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_1E8	0x1E8	428	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_1F8	0x1F8	440	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_208	0x208	452	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_218	0x218	464	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_228	0x228	476	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_238	0x238	488	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_248	0x248	500	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_258	0x258	512	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_268	0x268	524	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_278	0x278	536	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_288	0x288	548	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_298	0x298	560	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_2A8	0x2A8	572	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_2B8	0x2B8	584	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_2C8	0x2C8	596	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_2D8	0x2D8	608	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_2E8	0x2E8	620	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_2F8	0x2F8	632	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_308	0x308	644	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_318	0x318	656	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_328	0x328	668	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_338	0x338	680	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_348	0x348	692	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_358	0x358	704	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_368	0x368	716	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_378	0x378	728	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_388	0x388	740	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_398	0x398	752	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_3A8	0x3A8	764	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_3B8	0x3B8	776	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_3C8	0x3C8	788	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_3D8	0x3D8	800	4	3	4	be	u32			access trace	126
-member	unk_80043FF0_t	unk_3E8	0x3E8	812	4	1	4	be	u32			access trace	42
-member	unk_80043FF0_t	unk_3EC	0x3EC	816	4	1	4	be	u32			access trace	42
 member	unk_800586D0_t	unk_0_	0x0	0	2	1	2	be	s16		unk_1:u8@0,unk_0:u8@1	access trace	35089
 member	unk_800586D0_t	unk_2_	0x2	2	2	1	2	be	s16		unk_3:u8@0,unk_2:u8@1	access trace	35089
 member	unk_800586D0_t	unk_4	0x4	4	1	1	1	be	u8			access trace	35089

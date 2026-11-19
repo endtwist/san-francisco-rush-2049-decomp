@@ -20,7 +20,7 @@ void pp_seq_track_time_advance(void)
     s32 i;
     s32 sum;
     for (i = 0; i < 64; i++) {
-        if (ctx->track_active0C[i] || ctx->track_active10[i] || ctx->track_active14[i]) {
+        if (ctx->track_events[i] || ctx->track_pitch_stream[i] || ctx->track_mod_stream[i]) {
             sum = (s32)(ctx->track_fraction[i] + ctx->fraction118);
             ctx->track_fraction[i] = (u32)sum & 65535;
             sum = sum >> 16;

@@ -325,7 +325,109 @@ def hw_stream_loop_pad(D):
     return out
 
 
+# ---- the context and the song data of the sequencer units (seq_modwheel_stream_handle, seq_pitchbend_stream_handle, ...)
+SEQ, SEQCTX = 0x8004BE78, 0x80043EB8
+SONG = 0x80320000
+
+
+def put_bytes(words, addr, data):
+    data = bytes(data) + b'\0' * (-len(data) % 4)
+    for k in range(0, len(data), 4):
+        words[addr + k] = int.from_bytes(data[k:k + 4], 'big')
+
+
+def s15(v):
+    v &= 0x7FFF
+    return v - 0x8000 if v & 0x4000 else v
+
+
+def wheel_seed(D, kind, tracks, whole, half, index=3):
+    """kind 'mod' or 'pitch'; tracks: {track: (stream bytes, time, value, channel)}; one seed with the calls the stream handler makes"""
+    ctx = SEQCTX
+    ctrl = (1, 33) if kind == 'mod' else (128, 129)
+    soff, toff, voff = (20, 32, 24) if kind == 'mod' else (16, 28, 24)
+    words = {SEQ: index, SEQ + 8: ctx, ctx + 0x120: half}
+    kids = []
+    at = SONG
+    for i in range(64):
+        base = ctx + 1384 + 40 * i
+        words[base + 4] = whole
+        if i in tracks:
+            stream, time, value, channel = tracks[i]
+            put_bytes(words, at, stream)
+            words[base + soff] = at
+            words[base + toff] = time
+            words[base + voff] = (value << 16) if kind == 'pitch' else value | 0x56780000
+            words[base + 36] = channel << 24
+            p, t, v, ci = 0, time, value, channel
+            while True:
+                first, second = stream[p], stream[p + 1]
+                if first == 0x80 and second == 0:
+                    break
+                inc = ((first & 0x7F) << 8 | second) if first & 0x80 else first
+                width = 2 if first & 0x80 else 1
+                deadline = (t + inc) & 0xFFFFFFFF
+                if (whole + half) & 0xFFFFFFFF < deadline:
+                    break
+                p += width
+                t = deadline
+                first, second = stream[p], stream[p + 1]
+                if first & 0x80:
+                    change = s15(first << 8 | second)
+                    p += 2
+                else:
+                    change = (first & 0x7F) - 0x80 if first & 0x40 else first & 0x7F
+                    if kind == 'mod':
+                        change = first - 256 if first & 0x80 else first
+                    p += 1
+                v = (v + change) & 0xFFFF
+                kids.append(D.kid(0x80020610, [ctrl[0], ci, index, v >> 7], 0))
+                kids.append(D.kid(0x80020610, [ctrl[1], ci, index, v & 127], 0))
+            at += (len(stream) + 8) & ~3
+    return {'args': [], 'words': words, 'kids': kids}
+
+
+def ev(delta, change, wide=False):
+    """one stream event: the time delta (1 byte below 128, else 2) and the change (1 byte 0..127, or 2 bytes of a 15-bit value)"""
+    out = [delta] if delta < 128 else [0x80 | (delta >> 8), delta & 255]
+    if wide or not 0 <= change < 128:
+        out += [0x80 | ((change >> 8) & 0x7F), change & 255]
+    else:
+        out += [change]
+    return out
+
+
+def wheel_cases(D, kind, addr_unused=None):
+    out = []
+    end = [0x80, 0x00]
+    streams = [
+        {0: (bytes(ev(3, 5) + ev(0x102, -3) + end), 100, 0x2000, 4)},
+        {1: (bytes(ev(1, 100) + ev(2, 64, True) + ev(1, 127) + end), 10, 0x3FFF, 9), 5: (bytes(ev(0, 0) + end), 0, 0, 1)},
+        {63: (bytes(ev(40, 1) + ev(40, 2) + end), 50, 0x0080, 15), 2: (bytes(end), 0, 7, 3), 7: (bytes(ev(200, 1) + ev(5, 5) + end), 9, 9, 2)},
+        {0: (bytes(ev(0x7F, 0x7F) + ev(9, 9) + ev(0, -1) + ev(0x7FF, 0x3FFF, True) + end), 0, 0xFFFF, 11)},
+    ]
+    for wh, hf in ((120, 5), (100, 0), (60, 0), (110, 5), (0, 0), (1000, 0), (131, 0), (7, 1), (2300, 0)):
+        for tr in streams:
+            out.append(wheel_seed(D, kind, tr, wh, hf))
+    # the deadline of the first event lies within the look-ahead window: now = whole + look-ahead decides (whole - look-ahead would not)
+    for hf in (3, 5):
+        for off in (-2, -1, 0, 1, 2):
+            for stream in (bytes(ev(2, 6) + ev(1, 1) + end), bytes(ev(2, 6) + end)):
+                out.append(wheel_seed(D, kind, {0: (stream, 100 + off + hf - 2, 0x1234, 6)}, 100, hf))
+    return out
+
+
+def seq_modwheel(D):
+    return wheel_cases(D, 'mod')
+
+
+def seq_pitchbend(D):
+    return wheel_cases(D, 'pitch')
+
+
 TABLE = {
+    'seq_modwheel_stream_handle': (0x80018448, 'v', seq_modwheel),
+    'seq_pitchbend_stream_handle': (0x8001824C, 'v', seq_pitchbend),
     'hw_stream_loop_pad': (0x80014C60, 'v', hw_stream_loop_pad),
     'impact_state_reset': (0x800D5BB0, 'v', impact_state_reset),
     'hw_ai_set_frequency': (0x80010D3C, 'v', hw_ai_set_frequency),
