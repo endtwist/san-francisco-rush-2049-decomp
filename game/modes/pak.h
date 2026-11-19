@@ -40,7 +40,7 @@
 s32  pak_err_map(s32 pfs_err);                       /* 0x800A1E94 */
 void pak_str_encode(u32 dst, u32 src, s32 n);        /* 0x800A150C */
 /* 0x800A1DD4 pak_dirty_mark: native (game/save/pak_dirty_mark.c) */
-s32  pak_dirty_next(u32 handle, u32 len_out, u32 off_out, u32 ptr_out); /* 0x800A1C6C */
+/* 0x800A1C6C pak_dirty_next: native (game/save/pak_dirty_next.c) */
 
 /* ---- host PFS image reader (libultra layout) ---- */
 typedef struct {

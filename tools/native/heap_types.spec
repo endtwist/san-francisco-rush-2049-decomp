@@ -1621,6 +1621,8 @@ global hud_icon_angle 0x80116178 f32
 #   Controller Pak file entries, byte +134 of an entry (+128 + 6): the busy flag pak_note_load sets for a partial read and pak_note_image_free clears
 extend paks
   file_busy 134 s8[16:40]
+#   the dirty-bitmap length in bytes of a file entry (+136 of the entry: pak_dirty_next walks that many bytes of the image's bitmap)
+  file_bitmap 136 u16[16:40]
 #   ghost records (game/save/ghost_record_insert.c): the table at the ghost state's slot_table is 40 pointers (rows of three slots; row =
 #   (mode ? 6 : 0) + player) to 44-byte records; a record's handle word points at a heap handle slot whose first word is the payload address of
 #   the ghost block, an 88-byte header followed by the payload. The raw_ members hold bytes of the on-disk header and record no code reads here

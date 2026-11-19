@@ -657,25 +657,20 @@
   "src_sha": "d1d427e6808a49e194dba1016d16e9c225ca106c5915f007ba2b7a7bff6b3dda"
  },
  "pak_note_mark_dirty": {
-  "code_lines": 8,
+  "cases": 76,
+  "code_lines": 10,
   "equivalent": 0,
-  "executed_lines": 8,
-  "killed": 6,
+  "executed_lines": 5,
+  "killed": 1,
   "log": [
-   "' == ' -> ' != ' line 19: killed",
-   "' + ' -> ' - ' line 23: killed",
-   "' + ' -> ' - ' line 21: SURVIVED",
-   "' + ' -> ' - ' line 24: killed",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 23: killed",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 21: SURVIVED",
-   "'pp_ld_u8(' -> 'pp_ld_s8(' line 24: killed",
-   "' + ' -> ' - ' line 23: killed"
+   "' == ' -> ' != ' line 30: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 24,
-  "sites_total": 24,
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 1,
   "src": "game/save/pak_note_mark_dirty.c",
-  "src_sha": "2d56b68ea0b4927d12f287c2d5bbcd44d6b4ff3d88b6147595c9b6b37de0a15f"
+  "src_sha": "6c21637843dde8873328df48086e1c75c498e520351aa51991f550b988fa99cf",
+  "via": "native-diffcheck"
  },
  "pak_note_scan": {
   "code_lines": 149,

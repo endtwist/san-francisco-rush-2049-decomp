@@ -194,18 +194,8 @@ static int test_pak_leaf(const char* dir)
     printf("%s: pak_str_encode 0x800A150C vs ROM code: %u cases, %d mismatches\n", fe ? "FAIL" : "PASS", cnt, fe);
     /* pak_dirty_mark (0x800A1DD4) is native: tools/native/diffcheck. Its cases stay in the fixture; skip them. */
     cnt = gc_be32(c); c += 4 + cnt * (16 + 0x200);
-    cnt = gc_be32(c); c += 4;
-    for (k = 0; k < cnt; k++, c += 20 + 48 + 4 + 12) {
-        u32 size = gc_be32(c), port = gc_be32(c + 4), fil = gc_be32(c + 8), nb = gc_be32(c + 12), nul = gc_be32(c + 16);
-        u32 slot = PAK_STATE_BASE + port * PAK_STATE_STRIDE + fil * PAK_SLOT_STRIDE; s32 r; u32 i;
-        gc_w32(T_H, T_OBJ); gc_w32(T_OBJ + 0x48, nul ? 0 : T_PP); gc_w32(T_PP, T_BUF); gc_w32(T_OBJ + 0x40, size);
-        gc_w8(T_OBJ + 0x10, (u8)port); gc_w8(T_OBJ + 0x11, (u8)fil); gc_w16(slot + 0x88, (u16)nb);
-        gc_write(T_BUF + size, c + 20, 48);
-        for (i = 0; i < 12; i++) gc_w8(T_OUT + i, 0xAA);
-        r = pak_dirty_next(T_H, T_OUT, T_OUT + 4, T_OUT + 8);
-        if (r != (s32)gc_be32(c + 68) || memcmp(gc_ptr(T_OUT, 12), c + 72, 12)) fn++;
-    }
-    printf("%s: pak_dirty_next 0x800A1C6C vs ROM code: %u cases, %d mismatches\n", fn ? "FAIL" : "PASS", cnt, fn);
+    /* pak_dirty_next (0x800A1C6C) is native: tools/native/diffcheck */
+    cnt = gc_be32(c); c += 4 + cnt * (20 + 48 + 4 + 12);
     cnt = gc_be32(c); c += 4;
     for (k = 0; k < cnt; k++, c += 8)
         if (pak_err_map((s32)gc_be32(c)) != (s32)gc_be32(c + 4)) fr++;

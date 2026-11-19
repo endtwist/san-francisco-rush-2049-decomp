@@ -1,0 +1,5 @@
+hash	function	reason
+02a286cd57fb7c96	pak_dirty_next	perturbed note record whose port byte (+16) or file byte (+17) is outside the 4 ports / 16 file entries: the original reads past the port table, native code faults (NAT_AT)
+02a286dabfcaa28d	pak_dirty_next	perturbed note record whose port byte (+16) or file byte (+17) is outside the 4 ports / 16 file entries: the original reads past the port table, native code faults (NAT_AT)
+8947549778c37856	pak_dirty_next	perturbed note record whose port byte (+16) or file byte (+17) is outside the 4 ports / 16 file entries: the original reads past the port table, native code faults (NAT_AT)
+8947536049e3ecfd	pak_dirty_next	perturbed note record whose port byte (+16) or file byte (+17) is outside the 4 ports / 16 file entries: the original reads past the port table, native code faults (NAT_AT)

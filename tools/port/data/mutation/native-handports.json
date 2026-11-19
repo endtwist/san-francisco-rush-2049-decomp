@@ -119,6 +119,52 @@
   "src_sha": "25dca005be2cd047660545876ccb0dd12b706dc3b87f35ff1408d01ffe66f31b",
   "via": "native-diffcheck"
  },
+ "pak_dirty_mark": {
+  "cases": 43,
+  "code_lines": 18,
+  "equivalent": 0,
+  "executed_lines": 16,
+  "killed": 7,
+  "log": [
+   "' + ' -> ' - ' line 40: killed",
+   "' - ' -> ' + ' line 42: killed",
+   "' + ' -> ' - ' line 41: killed",
+   "' + ' -> ' - ' line 48: killed",
+   "' < ' -> ' <= ' line 44: SURVIVED",
+   "' < ' -> ' <= ' line 56: killed",
+   "' != ' -> ' == ' line 50: killed",
+   "' - ' -> ' + ' line 41: killed"
+  ],
+  "mutants": 8,
+  "sites_executed": 9,
+  "sites_total": 9,
+  "src": "game/save/pak_dirty_mark.c",
+  "src_sha": "bc366389c06ccc29c94dc7a8bb996400092b021bc6c7693bcba656b5db969696",
+  "via": "native-diffcheck"
+ },
+ "pak_dirty_next": {
+  "cases": 40,
+  "code_lines": 37,
+  "equivalent": 0,
+  "executed_lines": 35,
+  "killed": 8,
+  "log": [
+   "' + ' -> ' - ' line 42: killed",
+   "' != ' -> ' == ' line 71: killed",
+   "' < ' -> ' <= ' line 51: killed",
+   "' != ' -> ' == ' line 64: killed",
+   "' == ' -> ' != ' line 48: killed",
+   "' == ' -> ' != ' line 55: killed",
+   "' + ' -> ' - ' line 56: killed",
+   "' == ' -> ' != ' line 38: killed"
+  ],
+  "mutants": 8,
+  "sites_executed": 12,
+  "sites_total": 12,
+  "src": "game/save/pak_dirty_next.c",
+  "src_sha": "1d1601ff127c941c8bd5e040e2257be9449322278aecc8a30610f8ccbe1e62f0",
+  "via": "native-diffcheck"
+ },
  "race_car_reset": {
   "cases": 1943,
   "code_lines": 48,

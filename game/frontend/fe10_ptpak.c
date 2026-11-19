@@ -22,7 +22,6 @@
  * ROM: 0x800A2378 (396 bytes)  pak_note_flush_locked
  * ROM: 0x8010DCFC (660 bytes)  mines_object_hit
  * ROM: 0x80001E58 (44 bytes)  apply_display_mode
- * ROM: 0x800A1C6C (360 bytes)  pak_dirty_next
  * ROM: 0x800A1F18 (652 bytes)  pak_note_flush
  * ROM: 0x800DE20C (584 bytes)  pak_error_box
  * ROM: 0x800CD104 (1088 bytes)  profile_note_create
@@ -549,55 +548,7 @@ s32 maxpath_zero_controls(u32 a0, u32 a1)
     return LD(paks, pp_ld_u8(pp_ld_u32(pp_ld_u32(fp + 0x58)) + 0x10), result);
 }
 
-/* ---- 0x800A1C6C pak_dirty_next  -------------------------------------------------
- * Leaf, implicit interface (IPA): a0 = file handle, a1 = run length out, t1 = file offset out, t2 = RAM pointer
- * out (callers 0x800A1FA4 / 0x800A216C in 0x800A1F18). The note object o = *handle: o+0x48 -> {u32 buf},
- * o+0x40 = file size (the dirty bitmap follows the image at buf + size, one bit per 32-byte block), o+0x10 /
- * o+0x11 = controller / note, u16 0x80144030 + 0x304 ctrl + 0x28 note + 0x88 = bitmap bytes. Finds the first
- * run of set bits; returns 1 with *a1 = its length in bytes (and *t1 / *t2 its offset / address), else 0.
- * Every word is re-read from the mirror where the ROM re-reads it (the outputs could alias the bitmap). The ROM
- * also clobbers s0 (= 8), which no caller reads. */
-s32 pak_dirty_next_port(u32 a0, u32 a1, u32 t1, u32 t2)
-{
-    u32 v1 = pp_ld_u32(a0);
-    if (pp_ld_u32(v1 + 0x48) == 0) return 0;
-    pp_st_u32(a1, 0);
-    u32 a3 = pp_ld_u32(pp_ld_u32(v1 + 0x48)) + pp_ld_u32(v1 + 0x40);
-    u32 v0 = 0;
-#define PAKSLOT(o) (0x80144030u + pp_ld_u8((o) + 0x10) * 0x304u + pp_ld_u8((o) + 0x11) * 0x28u)
-    if (pp_ld_u16(PAKSLOT(v1) + 0x88) != 0) {
-        u32 a2 = 0;
-        do {
-            u32 a0b = 0;
-            if (pp_ld_u8(a3) != 0) {
-                do {
-                    u32 t0 = pp_ld_u32(a1);
-                    if (pp_ld_u8(a3) & (1u << a0b)) {
-                        if (t0 == 0) {
-                            u32 off = ((a2 << 3) + a0b) << 5;
-                            pp_st_u32(t1, off);
-                            pp_st_u32(t2, off + pp_ld_u32(pp_ld_u32(v1 + 0x48)));
-                            pp_st_u32(a1, 1);
-                        } else {
-                            pp_st_u32(a1, t0 + 1);
-                        }
-                    } else if (t0 != 0) {
-                        v0 = 1;
-                        break;
-                    }
-                    a0b++;
-                } while (a0b != 8);
-                if (v0 != 0) break;
-            }
-            a2++;
-            a3++;
-        } while (a2 < pp_ld_u16(PAKSLOT(v1) + 0x88));
-    }
-#undef PAKSLOT
-    u32 n = pp_ld_u32(a1) << 5;
-    pp_st_u32(a1, n);
-    return n != 0;
-}
+/* 0x800A1C6C pak_dirty_next: native, game/save/pak_dirty_next.c */
 
 /* 0x800A1DD4 pak_dirty_mark: native, game/save/pak_dirty_mark.c */
 
@@ -1342,7 +1293,6 @@ static PPRet t_ghost(const PPArg *a) { RET0; (void)a; ghost_race_setup_port(); r
 static PPRet t_maxp(const PPArg *a) { RET0; r.i = (u32)maxpath_zero_controls(a[0].v.i, a[1].v.i); return r; }
 static PPRet t_mines(const PPArg *a) { RET0; mines_object_hit(a[0].v.i); return r; }
 static PPRet t_disp(const PPArg *a) { RET0; (void)a; apply_display_mode_port(); return r; }
-static PPRet t_dnext(const PPArg *a) { RET0; r.i = (u32)pak_dirty_next_port(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i); return r; }
 static PPRet t_tdd(const PPArg *a) { RET0; r.i = (u32)track_data_decompress_port(a[0].v.i, a[1].v.i); return r; }
 static PPRet t_saves(const PPArg *a) { RET0; save_settings_port(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.i, a[4].v.i, a[5].v.i, a[6].v.i); return r; }
 static PPRet t_gnc(const PPArg *a) { RET0; r.i = ghost_note_create_port(a[0].v.i, a[1].v.i); return r; }
@@ -1365,7 +1315,7 @@ static const PPPortInfo e_mines = { "mines_object_hit",    0x8010DCFCu, "i",  'v
 static const PPPortInfo e_disp  = { "apply_display_mode",  0x80001E58u, "",   'v', 32, t_disp,  'h' };
 static const PPPortInfo e_boxcb = { "fe_pak_box_cb",       0x8039A24Cu, "i",  'i', 32, t_boxcb, 'A' };
 static const PPPortInfo e_del   = { "fe_pak_draw_delete",  0x803A6F2Cu, "",   'v', 32, t_del,   'A' };
-static const PPPortInfo e_dnext = { "pak_dirty_next",       0x800A1C6Cu, "iiii", 'i', 32, t_dnext, 'h' };
+extern const PPPortInfo pp_info_pak_dirty_next;   /* game/save/pak_dirty_next.c: native */
 static const PPPortInfo e_tdd   = { "pak_note_flush", 0x800A1F18u, "ii", 'i', 32, t_tdd, 'h' };
 static const PPPortInfo e_saves = { "pak_error_box",       0x800DE20Cu, "iiiiiii", 'v', 32, t_saves, 'h' };
 static const PPPortInfo e_gnc   = { "profile_note_create",       0x800CD104u, "ii", 'i', 32, t_gnc, 'h' };
@@ -1374,10 +1324,10 @@ extern const PPPortInfo pp_info_pak_dirty_mark;   /* game/save/pak_dirty_mark.c:
 static const PPPortInfo e_dsp   = { "pak_note_check_repair",    0x800C7818u, "ii", 'i', 32, t_dsp, 'h' };
 static const PPPortInfo e_tpm   = { "pak_note_open",  0x800A2D4Cu, "iiiiii", 'i', 32, t_tpm, 'h' };
 const PPPortInfo *const fe10_ptpak_entries[] = { &e_pak, &e_page, &e_find, &e_list, &e_ctrl, &e_draw, &e_notes,
-                                                 &e_ctrls, &e_ghost, &e_maxp, &e_mines, &e_disp, &e_dnext, &pp_info_pak_dirty_mark, &e_tdd, &e_saves, &e_gnc, &e_gsave, &e_boxcb, &e_del, &e_tpm, &e_dsp, NULL };
+                                                 &e_ctrls, &e_ghost, &e_maxp, &e_mines, &e_disp, &pp_info_pak_dirty_next, &pp_info_pak_dirty_mark, &e_tdd, &e_saves, &e_gnc, &e_gsave, &e_boxcb, &e_del, &e_tpm, &e_dsp, NULL };
 /* the ports registered in production: ghost_race_setup, the pak manager screen with its page, list, input and draw functions, apply_display_mode,
  * pak_note_flush_locked, mines_object_hit, the dirty-list pair, fe_pak_box_cb, fe_pak_draw_delete, pak_note_open, pak_note_check_repair, pak_note_flush,
  * pak_error_box, profile_note_create and pak_ghost_save */
 const PPPortInfo *const fe10_ptpak_validated[] = { &e_ghost, &e_page, &e_find, &e_disp, &e_maxp, &e_mines, &e_pak, &e_list,
-                                                   &e_ctrl, &e_draw, &e_notes, &e_ctrls, &e_dnext, &pp_info_pak_dirty_mark, &e_boxcb, &e_del,
+                                                   &e_ctrl, &e_draw, &e_notes, &e_ctrls, &pp_info_pak_dirty_next, &pp_info_pak_dirty_mark, &e_boxcb, &e_del,
                                                    &e_tdd, &e_saves, &e_gnc, &e_gsave, &e_tpm, &e_dsp, NULL };
