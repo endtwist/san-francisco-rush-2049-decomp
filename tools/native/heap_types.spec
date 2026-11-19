@@ -1330,24 +1330,11 @@ global unk_801543D0 0x801543D0 f32
 #   0x80038288. The state map has the first word as a member of `hw` and the rest in the OSMesgQueue block next to it.
 root ai_buffers 0x80038228 ai_buffers_t 24 fixed
 
-# The VIDEO options screen (game/render/video_options_draw.c): eight 64-byte button records at 0x8011A994 (rows 0..3 are the left copies of the
-# four buttons, rows 4..7 the right copies), each with the scene node handle (+4), the turn angle (+8), a 3x3 matrix (+12) and a position
-# (+48). The access trace saw the matrices only as scattered words (unk_8011A9A0) and no member for the first word (+0, kept). The ninth
-# record, the cursor model, lies over video_options: its angle and position are video_options.selector_angle / selector_x / y / z, its matrix
-# is added to video_options below (+4, the words between them).
-struct OptionsRow 64
-  unk_0   0 s32
-  handle  4 s32
-  ang     8 f32
-  mat    12 f32[9]
-  pos    48 f32[3]
-root options_rows 0x8011A994 OptionsRow 8 fixed
-extend video_options
-  selector_mat 4 f32[9]
+# The VIDEO options screen records (video_options_draw, round 2 B3; video_options_screen_setup, B6): see VideoNode below (rows 0..7 the
+# four buttons' left and right copies, 8 the cursor; the turn angle is at +8).
 # The two texture names the screen looks up (rodata, 16 bytes each: "BUTTON_SELECT" and "BUTTON"; the callee reads them by address).
-struct ButtonName 16
-  chars 0 u8[16]
-root button_names 0x801226A8 ButtonName 2 fixed
+# (a plain 24-byte run: the second name's 16 bytes would run over the palette array at 0x801226C0; "BUTTON" is at +16)
+array button_names 0x801226A8 u8 24 fixed
 # ---- lane r2-B4
 #   tire_force_calc (camera/tire_force_calc.c): the four per-tire basis matrices of the car (3x3 floats, 36 bytes apart, 0x178 .. 0x207: the tire
 #   rotation into the world, the caller passes car + 0x178 + 36 * tire), the two CarTuning floats it scales by (members of the struct CarTuning above), and two ROM float tables:
@@ -1433,9 +1420,6 @@ field Car 708 f32 lastBODYRWR_8
 field Car 712 f32 lastBODYRWR_9
 field Car 716 f32 lastBODYRWR_10
 field Car 720 f32 lastBODYRWR_11
-field Car 1748 f32 initpos_0
-field Car 1752 f32 initpos_1
-field Car 1756 f32 initpos_2
 field Car 1760 f32 inituv_0
 field Car 1764 f32 inituv_1
 field Car 1768 f32 inituv_2
@@ -1558,6 +1542,7 @@ global frame_quad_param 0x8011464C u32
 struct VideoNode 64
   kind 0  s32
   node 4  s32
+  ang  8  f32
   mat  12 f32[9]
   pos  48 f32[3]
 root video_nodes 0x8011A994 VideoNode 12 fixed

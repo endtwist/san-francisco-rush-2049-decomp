@@ -33,7 +33,6 @@
 RUN(UV_22_30C, UV_00_2EC, 9);
 RUN(reckon_UV_22, reckon_UV_00, 9);
 RUN(inituv_8, inituv_0, 9);
-RUN(initpos_2, initpos_0, 3);
 RUN(grid_pos_z, grid_pos_x, 3);
 RUN(unk_754, unk_74C, 3);
 RUN(BODYR_3_z_120, BODYR_0_x, 12);
@@ -73,9 +72,9 @@ void init_road(Car *m)
     NAT_CALL(vec3_mul_mat3(nat_map_n64(&m->grid_pos_x), NAT_FRAME_ADDR(16, 0), nat_map_n64(&m->UV_00_2EC)),
              (vec3_mul_mat3)(&m->grid_pos_x, vec, &m->UV_00_2EC),
              nat_local_f32v(NAT_FRAME_ADDR(16, 0), vec, 3));
-    m->RWR[0] = m->initpos_0 + vec[0];
-    m->RWR[1] = m->initpos_1 + vec[1];
-    m->RWR[2] = m->initpos_2 + vec[2];
+    m->RWR[0] = m->init_pos[0] + vec[0];
+    m->RWR[1] = m->init_pos[1] + vec[1];
+    m->RWR[2] = m->init_pos[2] + vec[2];
     m->reckonRWR[0] = m->RWR[0];
     m->reckonRWR[1] = m->RWR[1];
     m->reckonRWR[2] = m->RWR[2];

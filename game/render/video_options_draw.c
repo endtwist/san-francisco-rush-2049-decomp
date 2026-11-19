@@ -54,8 +54,8 @@ void video_options_draw(void)
         return;
     y = 1.0e2f;
     for (i = 0; i < ROWS; i++) {
-        OptionsRow *row = &NAT_AT(options_rows, i);
-        OptionsRow *right = &NAT_AT(options_rows, i + ROWS);
+        VideoNode *row = &NAT_AT(video_nodes, i);
+        VideoNode *right = &NAT_AT(video_nodes, i + ROWS);
         s32 name;
 
         /* the selected row turns up to pi, the others back to 0 */
@@ -90,36 +90,36 @@ void video_options_draw(void)
         mat3_tilt_x(row->ang - HALF_PI_F, nat_map_n64(&row->mat[0]));
         rom_memcpy(nat_map_n64(&right->mat[0]), nat_map_n64(&row->mat[0]), 36);
         /* BUTTON_SELECT once the button is past half way over, BUTTON before */
-        name = MBOX_FindTexture_Err(nat_map_n64(&button_names[HALF_PI_F < row->ang ? 0 : 1]), nat_map_n64(FRAME_SLOT(28)), 0,
+        name = MBOX_FindTexture_Err(nat_map_n64(&button_names[HALF_PI_F < row->ang ? 0 : 16]), nat_map_n64(FRAME_SLOT(28)), 0,
                                     (s32)(s8)(lang.unk_0_0 - 1), 1);
-        scene_node_tex_set((s16)row->handle, name, -1);
-        scene_node_tex_set((s16)right->handle, name, -1);
+        scene_node_tex_set((s16)row->node, name, -1);
+        scene_node_tex_set((s16)right->node, name, -1);
         if (NAT_AT(video_options_slot_active, i).active == 0) {
-            scene_node_hide(row->handle, 1, ALL_VIEWS);
-            scene_node_hide(right->handle, 1, ALL_VIEWS);
+            scene_node_hide(row->node, 1, ALL_VIEWS);
+            scene_node_hide(right->node, 1, ALL_VIEWS);
         } else {
-            scene_node_show(row->handle, 0, ALL_VIEWS);
+            scene_node_show(row->node, 0, ALL_VIEWS);
             if (i < 3)
-                scene_node_show(right->handle, 0, ALL_VIEWS);
+                scene_node_show(right->node, 0, ALL_VIEWS);
             else
-                scene_node_hide(right->handle, 1, ALL_VIEWS);
+                scene_node_hide(right->node, 1, ALL_VIEWS);
             y = y - 4.0e1f;
         }
     }
 
     /* the cursor model: spins once a second, sits at the selected row's height (scaled to the depth of its own plane) and follows it */
-    rom_memcpy(nat_map_n64(FRAME_SLOT(16)), nat_map_n64(&video_options.selector_x), 12);
-    video_options.selector_angle = video_options.selector_angle + TWO_PI_F * tick_dt;
-    if (TWO_PI_F < video_options.selector_angle)
-        video_options.selector_angle = video_options.selector_angle - TWO_PI_F;
-    rom_memcpy(nat_map_n64(&video_options.selector_mat[0]), nat_map_n64(&c_identity[0]), 36);
-    video_options.selector_x = -1.6e2f;
-    video_options.selector_z = 225.0f;
-    video_options.selector_y = (sel_y * 225.0f) / 3.0e2f;
+    rom_memcpy(nat_map_n64(FRAME_SLOT(16)), nat_map_n64(&NAT_AT(video_nodes, 8).pos[0]), 12);
+    NAT_AT(video_nodes, 8).ang = NAT_AT(video_nodes, 8).ang + TWO_PI_F * tick_dt;
+    if (TWO_PI_F < NAT_AT(video_nodes, 8).ang)
+        NAT_AT(video_nodes, 8).ang = NAT_AT(video_nodes, 8).ang - TWO_PI_F;
+    rom_memcpy(nat_map_n64(&NAT_AT(video_nodes, 8).mat[0]), nat_map_n64(&c_identity[0]), 36);
+    NAT_AT(video_nodes, 8).pos[0] = -1.6e2f;
+    NAT_AT(video_nodes, 8).pos[2] = 225.0f;
+    NAT_AT(video_nodes, 8).pos[1] = (sel_y * 225.0f) / 3.0e2f;
     if (video_options.snap_rows == 0) {
         f32 prev_y = frame_f32(20);
 
-        y = video_options.selector_y;
+        y = NAT_AT(video_nodes, 8).pos[1];
         if (video_options_80152678.selector_step < (fabsf(y - prev_y) * 6.0e1f) / 1.0e1f) {
             f32 step = (fabsf(y - prev_y) * 6.0e1f) / 1.0e1f;
 
@@ -128,15 +128,15 @@ void video_options_draw(void)
             video_options_80152678.selector_step = step;
         }
         if (prev_y + video_options_80152678.selector_step * tick_dt < y)
-            video_options.selector_y = prev_y + video_options_80152678.selector_step * tick_dt;
+            NAT_AT(video_nodes, 8).pos[1] = prev_y + video_options_80152678.selector_step * tick_dt;
         else if (y < prev_y - video_options_80152678.selector_step * tick_dt)
-            video_options.selector_y = prev_y - video_options_80152678.selector_step * tick_dt;
+            NAT_AT(video_nodes, 8).pos[1] = prev_y - video_options_80152678.selector_step * tick_dt;
         else
             video_options_80152678.selector_step = 1.8e2f * video_options.speed_scale;
     }
-    mat3_turn_z(video_options.selector_angle, nat_map_n64(&video_options.selector_mat[0]));
-    mat3_tilt_x(HALF_PI_F, nat_map_n64(&video_options.selector_mat[0]));
-    mat3_scale(nat_map_n64(&video_options.selector_mat[0]), nat_map_n64(&video_options.selector_mat[0]), 0.4f);
+    mat3_turn_z(NAT_AT(video_nodes, 8).ang, nat_map_n64(&NAT_AT(video_nodes, 8).mat[0]));
+    mat3_tilt_x(HALF_PI_F, nat_map_n64(&NAT_AT(video_nodes, 8).mat[0]));
+    mat3_scale(nat_map_n64(&NAT_AT(video_nodes, 8).mat[0]), nat_map_n64(&NAT_AT(video_nodes, 8).mat[0]), 0.4f);
     video_options.snap_rows = 0;
 }
 
