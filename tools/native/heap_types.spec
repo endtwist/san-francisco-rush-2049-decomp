@@ -1251,3 +1251,8 @@ extend views
 #   the angle / velocity vector a spinning object's data word (TexAnimModel.data) points at (object_rotate_*_update, track_prop_car_match_update)
 struct AngleVec 12
   v 0 f32[3]
+#   the object whose note image pak_note_image_release frees (callers pass the address of a word that holds the object's address): the image pointer
+#   at +8 and the word at +44 that says an image is attached (cleared after the free)
+struct PakImageObj 48
+  image  8 ptr
+  linked 44 s32

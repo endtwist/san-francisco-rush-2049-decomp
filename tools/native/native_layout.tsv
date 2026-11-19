@@ -20739,6 +20739,8 @@ member	MacroCommand	word1	0x4	4	4	1	4	be	u32			heap_types.spec	20
 member	SpeedoSlot	x	0x0	0	4	1	4	be	s32			heap_types.spec	20
 member	SpeedoSlot	y	0x4	4	4	1	4	be	s32			heap_types.spec	20
 member	AngleVec	v	0x0	0	4	3	4	be	f32			heap_types.spec	20
+member	PakImageObj	image	0x8	0	4	1	4	be	ptr			heap_types.spec	20
+member	PakImageObj	linked	0x2C	8	4	1	4	be	s32			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35

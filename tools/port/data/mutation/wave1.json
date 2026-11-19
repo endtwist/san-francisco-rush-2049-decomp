@@ -5131,25 +5131,24 @@
   "via": "native-diffcheck"
  },
  "object_rotate_countdown_update": {
-  "code_lines": 31,
-  "equivalent": 2,
-  "executed_lines": 31,
-  "killed": 6,
+  "cases": 104,
+  "code_lines": 17,
+  "equivalent": 0,
+  "executed_lines": 17,
+  "killed": 5,
   "log": [
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 34: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 39: killed",
-   "' != ' -> ' == ' line 35: killed",
-   "' + ' -> ' - ' line 31: killed",
-   "' == ' -> ' != ' line 25: killed",
-   "' == ' -> ' != ' line 42: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 40: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 33: killed"
+   "' == ' -> ' != ' line 27: killed",
+   "' != ' -> ' == ' line 30: killed",
+   "' == ' -> ' != ' line 35: killed",
+   "' - ' -> ' + ' line 31: killed",
+   "' == ' -> ' != ' line 25: killed"
   ],
-  "mutants": 6,
-  "sites_executed": 19,
-  "sites_total": 19,
+  "mutants": 5,
+  "sites_executed": 5,
+  "sites_total": 5,
   "src": "game/objects/object_rotate_countdown_update.c",
-  "src_sha": "9f946e611789424d4516e837293daa43fd1d6d915c0215a7b81791ac1ff4177d"
+  "src_sha": "a7a816c865b8d56fcc6092830d0218e9b338e78a16163834f19e4837d9cf96b2",
+  "via": "native-diffcheck"
  },
  "object_type_byte3_get": {
   "cases": 150,
@@ -5455,25 +5454,21 @@
   "src_sha": "1189cf66b80dfb3ba460ae66d6a7505bf2f6d19c934efa71f697074b30754438"
  },
  "pak_note_image_release": {
-  "code_lines": 16,
+  "cases": 75,
+  "code_lines": 8,
   "equivalent": 0,
-  "executed_lines": 16,
-  "killed": 8,
+  "executed_lines": 8,
+  "killed": 2,
   "log": [
-   "' + ' -> ' - ' line 25: killed",
-   "' + ' -> ' - ' line 19: killed",
-   "' != ' -> ' == ' line 22: killed",
-   "' + ' -> ' - ' line 21: killed",
-   "' * ' -> ' + ' line 25: killed",
-   "' * ' -> ' + ' line 19: killed",
-   "' * ' -> ' + ' line 21: killed",
-   "' != ' -> ' == ' line 19: killed"
+   "' != ' -> ' == ' line 21: killed",
+   "' != ' -> ' == ' line 22: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 8,
-  "sites_total": 8,
+  "mutants": 2,
+  "sites_executed": 2,
+  "sites_total": 2,
   "src": "game/objects/pak_note_image_release.c",
-  "src_sha": "5da8a82a4cfa32064a22d3365b34cf15e23748866b388907d004150936796f5b"
+  "src_sha": "6ea42c95c372300cf8767526ba4c99e36cb341e691d606dd4fa194c1e64c4073",
+  "via": "native-diffcheck"
  },
  "pak_note_link": {
   "cases": 177,
@@ -8614,34 +8609,38 @@
   "src_sha": "e4e0b369150b359cf4ef3227e65944aa45e6ad04ce089b2130808bff61a9dcee"
  },
  "snd_cmd_post_music_stop": {
-  "code_lines": 12,
+  "cases": 303,
+  "code_lines": 9,
   "equivalent": 0,
-  "executed_lines": 12,
+  "executed_lines": 9,
   "killed": 2,
   "log": [
-   "' + ' -> ' - ' line 21: killed",
-   "' * ' -> ' + ' line 21: killed"
+   "' != ' -> ' == ' line 27: killed",
+   "' != ' -> ' == ' line 30: killed"
   ],
   "mutants": 2,
   "sites_executed": 2,
   "sites_total": 2,
   "src": "game/objects/snd_cmd_post_music_stop.c",
-  "src_sha": "5dd4a1f137a22e61fe1eb5852e135f08e122084cd904aeb0c7f4a2e29281bfc9"
+  "src_sha": "16688b2e972fd8716eeb5a836c03d3e8124cefafbe9470fac48e00bd627fb9e6",
+  "via": "native-diffcheck"
  },
  "snd_cmd_post_stop_all": {
-  "code_lines": 12,
+  "cases": 303,
+  "code_lines": 9,
   "equivalent": 0,
-  "executed_lines": 12,
+  "executed_lines": 9,
   "killed": 2,
   "log": [
-   "' + ' -> ' - ' line 21: killed",
-   "' * ' -> ' + ' line 21: killed"
+   "' != ' -> ' == ' line 30: killed",
+   "' != ' -> ' == ' line 27: killed"
   ],
   "mutants": 2,
   "sites_executed": 2,
   "sites_total": 2,
   "src": "game/objects/snd_cmd_post_stop_all.c",
-  "src_sha": "1e25dcb7bb7012835bda2196a5ad08c8f06f4a63b337c0b1da540b8059b7e55f"
+  "src_sha": "ba107c706b0786fad351c7c5a9ded44c97ba0595fec352667f299f65b39a3a24",
+  "via": "native-diffcheck"
  },
  "snd_free": {
   "code_lines": 20,

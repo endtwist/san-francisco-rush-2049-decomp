@@ -8,23 +8,26 @@
  * ROM: 0x800C87F4 (104 bytes)
  */
 #include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
+
+#define SND_LOCK 0x80142728u /* message queue of the command lock (a host-owned queue) */
+#define SND_CMDQ 0x801427A8u /* the sound thread's command queue */
 
 void pp_snd_cmd_post_music_stop(void);
 
-/* snd_cmd_post_music_stop @ 0x800C87F4 */
 void pp_snd_cmd_post_music_stop(void)
 {
-    {
-        u32 sp1C;
-        u32 temp_v0;
-        rom_osRecvMesg(0x80142728u, 0, 1);
-        temp_v0 = snd_cmd_alloc();
-        sp1C = temp_v0;
-        pp_st_s8(temp_v0 + 2 * 1u, 1);
-        rom_osSendMesg(0x80142728u, 0, 0);
-        rom_osSendMesg(0x801427A8u, sp1C, 0);
-    }
+    SndCmdSlot *cmd;
+
+    rom_osRecvMesg(SND_LOCK, 0, 1);
+    cmd = (SndCmdSlot *)nat_ptr((u32)snd_cmd_alloc());
+    /* snd_cmd_alloc returns 0 when all 128 blocks are busy; the original then stores at address 2, which is no member */
+    if (cmd != NULL)
+        cmd->kind = 1;
+    rom_osSendMesg(SND_LOCK, 0, 0);
+    rom_osSendMesg(SND_CMDQ, cmd != NULL ? nat_map_n64(cmd) : 0u, 0);
 }
 
 PPRet pp_thunk_snd_cmd_post_music_stop(const PPArg *a)

@@ -7,51 +7,40 @@
  * the node is freed.
  *
  * ROM: 0x8010E828 (140 bytes)
+ * Native: the node's link is the model record (TexAnimModel, made at its address); its data word is the address of the rotation vector, which is only
+ * handed on to rotateuv (still a registry call). As in the original, a node with arg1 == 0 is freed and then goes on to the counter test.
  */
 #include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
 
-void pp_object_rotate_countdown_update(u32 arg0, s16 arg1);
+void pp_object_rotate_countdown_update(EffectNode *node, s16 mode);
 
-/* object_rotate_countdown_update @ 0x8010E828 */
-void pp_object_rotate_countdown_update(u32 arg0, s16 arg1)
+void pp_object_rotate_countdown_update(EffectNode *node, s16 mode)
 {
-    {
-        u32 new_var;
-        s32 new_var2;
-        u32 sp1C;
-        s16 var_v1;
-        u32 temp_v0;
-        if (arg1 == 0)
-            {
-                effect_node_free(arg0, 1);
-            }
-        if (LD(walk_disable) == 0)
-            {
-                new_var = pp_ld_u32(arg0 + 12 * 1u);
-                temp_v0 = new_var;
-                new_var2 = pp_ld_s32(temp_v0 + 108 * 1u);
-                var_v1 = pp_ld_s16(temp_v0 + 90 * 1u);
-                if (var_v1 != 0)
-                    {
-                        pp_st_s16(temp_v0 + 90 * 1u, (s16)(var_v1 - 1));
-                        sp1C = temp_v0;
-                        rotateuv(new_var2, temp_v0 + 20 * 1u);
-                        var_v1 = pp_ld_s16(temp_v0 + 90 * 1u);
-                    }
-                if (var_v1 == 0)
-                    {
-                        effect_node_free(arg0, 1);
-                    }
-            }
+    TexAnimModel *model;
+    s16 count;
+
+    if (mode == 0)
+        effect_node_free(nat_map_n64(node), 1);
+    if (walk_disable == 0) {
+        model = (TexAnimModel *)nat_obj_at(NAT_SID_TexAnimModel, nat_map_n64(node->link));
+        count = model->count;
+        if (count != 0) {
+            model->count = (s16)(count - 1);
+            rotateuv(nat_map_n64(model->data), nat_map_n64(&model->mat[0]));
+            count = model->count;
+        }
+        if (count == 0)
+            effect_node_free(nat_map_n64(node), 1);
     }
 }
 
 PPRet pp_thunk_object_rotate_countdown_update(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_object_rotate_countdown_update(a[0].v.i, (s16)a[1].v.i);
+    pp_object_rotate_countdown_update((EffectNode *)nat_obj_at(NAT_SID_EffectNode, a[0].v.i), (s16)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_object_rotate_countdown_update = { "object_rotate_countdown_update", 0x8010E828u, "ii", 'v', 32, pp_thunk_object_rotate_countdown_update, 'g' };
