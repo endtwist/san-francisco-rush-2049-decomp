@@ -2,6 +2,10 @@
 # Read by gen_native.py: each `struct NAME SIZE` becomes a native struct (and an enum constant NAT_SID_NAME for nat_obj_at);
 # each member line is `name N64_OFFSET KIND [TARGET]`, KIND one of s8 u8 s16 u16 s32 u32 s64 u64 f32 f64 ptr; for ptr, TARGET
 # is a struct name (omitted: untyped). Sources are named per struct; the offsets are the ones the ported code uses.
+# A member kind may be an array: KIND[N] (N elements one width apart) or KIND[N:ES] (N elements ES bytes apart, as in a table of records).
+# `root NAME ADDR STRUCT COUNT [STRIDE] [fixed]`: a global array of a spec struct; `fixed` keeps COUNT (the generator otherwise grows an array over
+# free bytes the sessions touched). `extend BLOCK` + indented member lines: members added to a generated block (a root of the state map, by its
+# name) before overlaps are settled; an extension member replaces the generated members that share a byte with it.
 
 # The game heap (game/memory/heap_*.c: heap_init, heap_block_alloc, heap_free, heap_alloc_at, heap_alloc_top, heap_compact)
 # Heap header: heap_init stores magic +0, next heap +4, first block +8, last block +12, end address +16 (set by the caller),
@@ -283,3 +287,6 @@ root scroll_points 0x80114264 ScrollPoint 16 fixed
 array scroll_done 0x8011463C s32 4
 #   the language name table the lang_res_swap reload fills (six words of a loaded block in the sessions' layout)
 array unk_8019E068 0x8019E068 u32 6
+#   text state (the text_* functions): the character-to-glyph table is 256 halfwords at text+0xF8 (the generated block holds the first one)
+extend text
+  char_to_glyph 248 s16[256]

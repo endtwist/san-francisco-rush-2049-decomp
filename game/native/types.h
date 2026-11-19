@@ -2691,7 +2691,7 @@ typedef struct unk_80144D62_t unk_80144D62_t;
 typedef struct unk_80146088_t unk_80146088_t;
 typedef struct unk_80149429_t unk_80149429_t;
 typedef struct unk_80149790_t unk_80149790_t;
-typedef struct unk_8014987A_t unk_8014987A_t;
+typedef struct unk_80149A7C_t unk_80149A7C_t;
 typedef struct unk_80149B94_t unk_80149B94_t;
 typedef struct unk_8014A3C8_t unk_8014A3C8_t;
 typedef struct unk_8014A4F4_t unk_8014A4F4_t;
@@ -5746,7 +5746,7 @@ enum {
     NAT_SID_unk_80146088_t = 2676,
     NAT_SID_unk_80149429_t = 2677,
     NAT_SID_unk_80149790_t = 2678,
-    NAT_SID_unk_8014987A_t = 2679,
+    NAT_SID_unk_80149A7C_t = 2679,
     NAT_SID_unk_80149B94_t = 2680,
     NAT_SID_unk_8014A3C8_t = 2681,
     NAT_SID_unk_8014A4F4_t = 2682,
@@ -7283,14 +7283,14 @@ struct text_80118E28_t {
     u32 shadow_color_b;  /* N64 +0x4 */
 };
 
-/* text_t: 52 bytes native, 1569 bytes N64 */
+/* text_t: 560 bytes native, 1569 bytes N64 */
 struct text_t {
     s32 font_slot;  /* N64 +0x0 */
     s32 tex_slot;  /* N64 +0x24 */
     u32 bank;  /* N64 +0x70 */
     u32 glyphs;  /* N64 +0x80 */
     union { s32 page_tex_A0_; u32 page_tex_A0; };  /* N64 +0xA0 */
-    s16 char_to_glyph;  /* N64 +0xF8 */
+    s16 char_to_glyph[256];  /* N64 +0xF8 */
     s32 tex_fmt;  /* N64 +0x388 */
     s32 tex_siz;  /* N64 +0x3A8 */
     union { u32 color; struct { u8 color_a; u8 color_b; u8 color_g; u8 raw_3C8; }; };  /* N64 +0x3C8 */
@@ -31858,13 +31858,10 @@ struct unk_80149790_t {
     union { u32 unk_94; s32 unk_94_s32; };  /* N64 +0x94 */
 };
 
-/* unk_8014987A_t: 512 bytes native, 522 bytes N64 */
-struct unk_8014987A_t {
-    s16 unk_0[233];  /* N64 +0x0 */
-    s16 unk_1D6[14];  /* N64 +0x1D6 */
-    s16 unk_1F6[4];  /* N64 +0x1F6 */
-    f32 unk_202;  /* N64 +0x202 */
-    f32 unk_206;  /* N64 +0x206 */
+/* unk_80149A7C_t: 8 bytes native, 8 bytes N64 */
+struct unk_80149A7C_t {
+    f32 unk_0;  /* N64 +0x0 */
+    f32 unk_4;  /* N64 +0x4 */
 };
 
 /* unk_80149B94_t: 500 bytes native, 510 bytes N64 */
@@ -231079,9 +231076,8 @@ extern u32 unk_80149864;
 extern event_list_t event_list;
 extern u32 unk_8014986C;
 extern split_view_bounds_t split_view_bounds;
-extern unk_8014987A_t unk_8014987A;
-extern f32 arr_80149A4C[2];
 extern lap_times_t lap_times[4];
+extern unk_80149A7C_t unk_80149A7C;
 extern calib_t calib[1];
 extern calib_80149AF9_t calib_80149AF9;
 extern latch_t latch[4];

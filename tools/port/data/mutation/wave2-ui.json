@@ -728,25 +728,21 @@
 "src_sha": "eac579410f860f47f27ea6663ef6b6dedb18889c93a95ceca9a4ae81cd37bff7"
 },
 "text_line_height": {
+"cases": 308,
 "code_lines": 9,
-"equivalent": 1,
+"equivalent": 0,
 "executed_lines": 9,
-"killed": 6,
+"killed": 2,
 "log": [
-"' + ' -> ' - ' line 84: killed",
-"'pp_ld_u8(' -> 'pp_ld_s8(' line 82: EQUIVALENT (identical object)",
-"'pp_ld_u8(' -> 'pp_ld_s8(' line 84: SURVIVED",
-"' + ' -> ' - ' line 82: killed",
-"' + ' -> ' - ' line 84: killed",
-"' * ' -> ' + ' line 82: killed",
-"' * ' -> ' + ' line 84: killed",
-"' + ' -> ' - ' line 84: killed"
+"' + ' -> ' - ' line 27: killed",
+"' + ' -> ' - ' line 27: killed"
 ],
-"mutants": 7,
-"sites_executed": 8,
-"sites_total": 8,
+"mutants": 2,
+"sites_executed": 2,
+"sites_total": 2,
 "src": "game/frontend/text_line_height.c",
-"src_sha": "c82a456b90c11eee487cec7a50fbfb0f46e1c33cdaf73a6bbf06194a5763908c"
+"src_sha": "77621ea37b2cf7acc84d78c8912908f804963b76ef4562a215af60b8f251dcf1",
+"via": "native-diffcheck"
 },
 "trk_poly_segment_test": {
 "code_lines": 125,

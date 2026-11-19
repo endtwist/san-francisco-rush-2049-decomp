@@ -4,11 +4,12 @@
  * Compares the name (strcmp) with the entries of the table at 0x80151968 / 0x80151A78 and returns the index of a match; otherwise copies it (strcpy) into a free or replaced entry and returns that index.
  *
  * ROM: 0x800F1D04 (888 bytes)
- * Native: the name table is name_table[20] (13-byte names), the ages arr_80151A78[20] and the score tables arr_80151690[12].name_index[15] (heap_types.spec); the strcmp / strcpy callees still take N64 addresses (nat_map_n64) until they are converted; the oldest-name search starts from entry 0 (the original left its result unset when no age was above 0, which the +1 on every age rules out).
+ * Native: the name table is name_table[20] (13-byte names), the ages arr_80151A78[20] and the score tables arr_80151690[12].name_index[15] (heap_types.spec); the strcmp / strcpy callees still take N64 addresses (nat_map_n64) until they are converted; an index past a table is a fault (NAT_AT); the oldest-name search starts from entry 0 (the original left its result unset when no age was above 0, which the +1 on every age rules out).
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
 s16 pp_name_table_find_or_add(const u8 *name);
@@ -29,18 +30,18 @@ s16 pp_name_table_find_or_add(const u8 *name)
     u32 victim;
 
     for (i = 0; i < 20; i++) {
-        arr_80151A78[i] = (u16)(arr_80151A78[i] + 1);
+        NAT_AT(arr_80151A78, i) = (u16)(NAT_AT(arr_80151A78, i) + 1);
     }
     for (i = 0; i < 20; i++) {
-        if (rom_strcmp(nat_map_n64(&name_table[i]), name_addr) == 0) {
-            arr_80151A78[i] = 0;
+        if (rom_strcmp(nat_map_n64(&NAT_AT(name_table, i)), name_addr) == 0) {
+            NAT_AT(arr_80151A78, i) = 0;
             return i;
         }
     }
     for (i = 0; i < 20; i++) {
-        if (name_table[i].chars[0] == 0) {
-            rom_strcpy(nat_map_n64(&name_table[i]), name_addr);
-            arr_80151A78[i] = 0;
+        if (NAT_AT(name_table, i).chars[0] == 0) {
+            rom_strcpy(nat_map_n64(&NAT_AT(name_table, i)), name_addr);
+            NAT_AT(arr_80151A78, i) = 0;
             return i;
         }
     }
@@ -49,7 +50,7 @@ s16 pp_name_table_find_or_add(const u8 *name)
     }
     for (j = 0; j < 12; j++) {
         for (k = 0; k < 15; k++) {
-            slot = arr_80151690[j].name_index[k];
+            slot = NAT_AT(NAT_AT(arr_80151690, j).name_index, k);
             if (slot >= 0 && slot < 20) {
                 uses[slot] = (s16)(uses[slot] + 1);
             }
@@ -57,28 +58,28 @@ s16 pp_name_table_find_or_add(const u8 *name)
     }
     for (i = 0; i < 20; i++) {
         if (uses[i] == 0) {
-            rom_strcpy(nat_map_n64(&name_table[i]), name_addr);
-            arr_80151A78[i] = 0;
+            rom_strcpy(nat_map_n64(&NAT_AT(name_table, i)), name_addr);
+            NAT_AT(arr_80151A78, i) = 0;
             return i;
         }
     }
     oldest = 0;
     for (i = 0; i < 20; i++) {
-        if (oldest < arr_80151A78[i]) {
-            oldest = (s16)arr_80151A78[i];
+        if (oldest < NAT_AT(arr_80151A78, i)) {
+            oldest = (s16)NAT_AT(arr_80151A78, i);
             best = i;
         }
     }
     victim = (u32)best;
     for (j = 0; j < 12; j++) {
         for (k = 0; k < 15; k++) {
-            if ((u32)arr_80151690[j].name_index[k] == victim) {
-                arr_80151690[j].name_index[k] = -1;
+            if ((u32)NAT_AT(NAT_AT(arr_80151690, j).name_index, k) == victim) {
+                NAT_AT(NAT_AT(arr_80151690, j).name_index, k) = -1;
             }
         }
     }
-    rom_strcpy(nat_map_n64(&name_table[best]), name_addr);
-    arr_80151A78[best] = 0;
+    rom_strcpy(nat_map_n64(&NAT_AT(name_table, best)), name_addr);
+    NAT_AT(arr_80151A78, best) = 0;
     return best;
 }
 
