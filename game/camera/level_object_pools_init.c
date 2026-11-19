@@ -13,8 +13,8 @@
  * small_pool_mem, 15 nodes of 8 bytes, of which the model has the link words); pool_init is the helper below, one per header type, with
  * the game's own slot size as the value it stores (the size word of the header is game data, not sizeof). The counter group cleared at
  * the end is the words the race code keeps for the level (unk_80150B64, unk_80151408, arr_80151528, movcoll_body_slots, unk_80151688,
- * unk_801515F0, coins). The heap block of the small pool and the battle counter reset are registry calls under the harness (the callees are
- * checked on their own) and direct calls in the end state; camera_list_clear is the native function, called directly.
+ * unk_801515F0, coins). The heap block of the small pool (heap_alloc: its result is an address word until the heap is typed) and the battle
+ * counter reset (func_803914A8, a ROM-only overlay function) are registry calls; camera_list_clear is the native function, called directly.
  *
  * ROM: 0x800BB834 (380 bytes)  level_object_pools_init
  * ROM: none (C helper)  pool_init
@@ -25,15 +25,12 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_idx.h"
-#include "native/nat_stage.h"
 #include "rom_calls.h"
 #undef level_object_pools_init   /* rom_calls.h: the registry call of this function */
 #undef camera_list_clear         /* the converted function, called directly */
 #undef pool_linked_list_init     /* folded into the helpers below (the same free list) */
 
 void camera_list_clear(void);
-u32 pp_heap_alloc(Heap *heap, u32 size);
-void b_803914A8_counter_clear(void);
 void pp_level_object_pools_init(s32 arg0);
 
 #define LEVEL_OBJECTS 130
@@ -100,11 +97,11 @@ void pp_level_object_pools_init(s32 arg0)
         if (level_objects_no_hud == 0) {
             u32 block;
 
-            NAT_CALL(block = heap_alloc(0, 120), block = pp_heap_alloc(NULL, 120));
+            block = (u32)heap_alloc(0, 120);
             unk_80151A70 = (SmallPoolMem *)nat_obj_new(NAT_SID_SmallPoolMem, block);
         }
         arr_80150E28[5] = 16;
-        NAT_CALL(pp_call_v(0x803914A8u, "", "func_803914A8", 0), b_803914A8_counter_clear());
+        pp_call_v(0x803914A8u, "", "func_803914A8", 0);
         small_pool_init(&small_pool, unk_80151A70, SMALL_POOL_NODES, SMALL_POOL_NODE_SIZE);
     }
     movcoll_body_slots = 0;
